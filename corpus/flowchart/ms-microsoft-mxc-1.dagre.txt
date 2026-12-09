@@ -1,0 +1,20 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3da5604a7ab71e0b
+layout	1
+graph	LR	50	20	50	8	8
+node	App		152	66
+node	SDK		152	87
+node	Backend		152	66
+node	Container		152	108
+edge	App	SDK	L_App_SDK_0	1	1	0	0	10	c
+edge	SDK	Backend	L_SDK_Backend_0	1	1	0	0	10	c
+edge	Backend	Container	L_Backend_Container_0	1	1	0	0	10	c
+size	774	124
+place	App	84	62	152	66
+place	SDK	286	62	152	87
+place	Backend	488	62	152	66
+place	Container	690	62	152	108
+route	App	SDK	L_App_SDK_0			160,62 185,62 210,62
+route	SDK	Backend	L_SDK_Backend_0			362,62 387,62 412,62
+route	Backend	Container	L_Backend_Container_0			564,62 589,62 614,62

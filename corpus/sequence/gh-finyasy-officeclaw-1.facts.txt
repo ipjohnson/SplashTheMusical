@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8676b6caa914abe9
+accept	yes
+actor	A	Audit Log	participant
+actor	G	Microsoft Graph	participant
+actor	I	Entra ID	participant
+actor	K	Key Vault	participant
+actor	R	Rust Agent Core	participant
+actor	T	TS Teams Adapter	participant
+actor	U	User	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	G	R	dashed	filled	Response
+message	I	R	dashed	filled	Access token
+message	I	T	dashed	filled	Auth code / token callback
+message	R	A	solid	filled	write AuditEvent(action=oauth_callback, result=success)
+message	R	G	solid	filled	Graph request with delegated token
+message	R	I	solid	filled	Refresh access token when needed
+message	R	K	solid	filled	Retrieve token reference
+message	R	K	solid	filled	Store encrypted refresh token reference
+message	R	T	dashed	filled	Ack
+message	T	R	solid	filled	OAuthCallback(AuthEnvelope: user_id, tenant_id, auth_context)
+message	T	R	solid	filled	SendActivity(user command)
+message	T	U	dashed	filled	Show sign-in card
+message	U	I	solid	filled	Authenticate + consent
+message	U	T	solid	filled	Trigger command requiring Graph access
+type	sequence

@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 82e340b0b11f806e
+accept	yes
+config	flowchart.curve	"linear"
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	__start__	retrieve	none	arrow	solid
+edge	critic	__end__	none	arrow	dotted	end
+edge	critic	fallback	none	arrow	dotted
+edge	critic	rewrite_query	none	arrow	dotted
+edge	fallback	__end__	none	arrow	solid
+edge	generate	critic	none	arrow	dotted
+edge	generate	fallback	none	arrow	dotted
+edge	grade_documents	fallback	none	arrow	dotted
+edge	grade_documents	generate	none	arrow	dotted
+edge	grade_documents	rewrite_query	none	arrow	dotted
+edge	retrieve	grade_documents	none	arrow	solid
+edge	rewrite_query	retrieve	none	arrow	solid
+node	__end__	__end__	stadium
+node	__start__	__start__	stadium
+node	critic	critic	rounded
+node	fallback	fallback	rounded
+node	generate	generate	rounded
+node	grade_documents	grade_documents	rounded
+node	retrieve	retrieve	rounded
+node	rewrite_query	rewrite_query	rounded
+preamble-config	flowchart.curve	"linear"
+type	flowchart-v2

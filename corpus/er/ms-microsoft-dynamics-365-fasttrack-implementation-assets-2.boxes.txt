@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ee4ca718c23fd08f
+box	entity	activities_LoyaltyPoints	222.094	214	184.75	81
+box	entity	activities_Orders	660.348	214	144.266	81
+box	entity	profiles_Customer	504.099	12	153.609	81
+box	entity	supporting_Calendar	697.708	12	169.984	81
+box	entity	supporting_Channels	270.219	12	172.328	81
+box	entity	supporting_LoyaltyPrograms	12	12	218.219	81
+box	entity	supporting_Products	907.693	12	168.422	81
+box	relation	profiles_Customer --> activities_LoyaltyPoints	355.656	93	202.979	121
+box	relation	profiles_Customer --> activities_Orders	603.172	93	116.882	121
+box	relation	supporting_Calendar --> activities_Orders	744.907	93	37.794	121
+box	relation	supporting_Channels --> activities_LoyaltyPoints	314.469	93	16.526	121
+box	relation	supporting_Channels --> activities_Orders	381.771	93	313.43	121
+box	relation	supporting_LoyaltyPrograms --> activities_LoyaltyPoints	121.109	93	152.172	121
+box	relation	supporting_Products --> activities_Orders	769.76	93	222.143	121
+box	relation-label	profiles_Customer --> activities_LoyaltyPoints	451.591	133	134.625	21
+box	relation-label	profiles_Customer --> activities_Orders	606.216	133	72.359	21
+box	relation-label	supporting_Calendar --> activities_Orders	749.7	133	65.359	21
+box	relation-label	supporting_Channels --> activities_LoyaltyPoints	282.469	133	63.828	21
+box	relation-label	supporting_Channels --> activities_Orders	366.297	133	63.828	21
+box	relation-label	supporting_LoyaltyPrograms --> activities_LoyaltyPoints	88.109	133	65.359	21
+box	relation-label	supporting_Products --> activities_Orders	972.404	133	38.906	21
+canvas	4	4	1080.115	299
+font	Liberation Sans	428

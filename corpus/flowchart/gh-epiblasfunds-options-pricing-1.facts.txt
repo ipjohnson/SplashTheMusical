@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source adc147e440c38b02
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+node	A	Ordenar por abs(logMoneyness)	rect
+node	B	Segmento 1: más ATM	rect
+node	C	Segmento 2: ATM + intermedio	rect
+node	D	Segmento 3: ATM + intermedio + alas	rect
+node	E	Modelo final	rect
+type	flowchart-v2

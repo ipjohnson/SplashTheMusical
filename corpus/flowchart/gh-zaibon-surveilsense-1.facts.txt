@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7a63d3a78c12cd06
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	CameraFeed	FrameProcessor	none	arrow	solid	FrameData
+edge	FrameProcessor	Notification	none	arrow	solid	DetectionEvent
+edge	FrameProcessor	Storage	none	arrow	solid	DetectionEvent
+group	Camera	Camera	CameraFeed,FrameProcessor
+node	CameraFeed	CameraFeedActor	rect
+node	FrameProcessor	FrameProcessorActor	rect
+node	Notification	NotificationActor	rect
+node	Storage	StorageActor	rect
+type	flowchart-v2

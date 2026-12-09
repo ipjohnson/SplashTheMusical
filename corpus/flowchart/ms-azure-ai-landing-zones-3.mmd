@@ -1,0 +1,5 @@
+flowchart LR
+    S1["Step 1<br/>usePrimaryKey=true<br/>(baseline: primary active)"] --> S2["Step 2<br/>usePrimaryKey=false<br/>(switch to secondary)"]
+    S2 --> C{"Owners confirm<br/>healthy on secondary?"}
+    C -->|Yes| S3["Step 3<br/>usePrimaryKey=false<br/>keyRotationEnabled=true<br/>(regenerate primary)"]
+    C -->|No| R["Roll back:<br/>redeploy usePrimaryKey=true"]

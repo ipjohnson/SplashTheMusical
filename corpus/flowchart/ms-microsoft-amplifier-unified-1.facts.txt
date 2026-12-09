@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1892760e68aa2813
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	M	none	arrow	solid
+edge	B	E	arrow	arrow	solid
+edge	B	I	none	arrow	solid
+edge	B	L	none	arrow	solid
+edge	C	A	arrow	arrow	solid	ACP execution where supported
+edge	E	C	arrow	arrow	solid
+edge	E	I	none	arrow	dotted	metadata changes
+edge	E	T	none	arrow	solid
+edge	L	A	none	arrow	dotted	wake / settle / retire
+edge	UI	B	arrow	arrow	solid
+node	A	Agent instance / runtime / factory	rect
+node	B	Broker: routing and admission references	rect
+node	C	Connector: agent participation	rect
+node	E	Experience: conversation and participants	rect
+node	I	Rebuildable paged metadata catalog	rect
+node	L	Existing process and resource lifecycle owners	rect
+node	M	Its own working context and memory	rect
+node	T	Shared transcript and resource references	rect
+node	UI	Web / terminal / native views	rect
+type	flowchart-v2

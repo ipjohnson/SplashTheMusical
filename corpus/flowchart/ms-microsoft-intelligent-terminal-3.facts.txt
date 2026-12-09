@@ -1,0 +1,52 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 695783c1da8eea9d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AFX	REACTOR	none	none	solid
+edge	ASC	HH	none	arrow	solid
+edge	CLI	MC	none	arrow	solid	session_notification / request_permission / terminal/* / fs/*
+edge	CLI	REG	none	arrow	dotted	ACP session/list → history rows (host + WSL)
+edge	CONN	REACTOR	none	none	solid
+edge	CSC	CLI	none	arrow	solid	ACP/stdio
+edge	CTX	REACTOR	none	none	solid
+edge	HH	CSC	none	arrow	solid	verbatim forward
+edge	HH	REG	none	arrow	dotted	session/new → upsert (Class A live)
+edge	HOOK	REG	none	arrow	dotted	upsert Class B (hook-owned)
+edge	MC	ASC	none	arrow	solid	re-dispatch to owning helper
+edge	MC	MAP	none	arrow	dotted	lookup owner by SessionId
+edge	MOD	REACTOR	none	none	solid
+edge	PERM	REACTOR	none	none	solid
+edge	REACTOR	WC	none	none	solid
+edge	REC	REACTOR	none	none	solid
+edge	REG	MC	none	arrow	dotted	answers session/list from own registry (live + agent-listed history)
+edge	SESS	REACTOR	none	none	solid
+edge	TAB	REACTOR	none	none	solid
+edge	TUI	REACTOR	none	none	solid
+edge	WATCH	REG	none	arrow	dotted	fallback status (born-bound / untracked)
+edge	WC	ASC	none	arrow	solid	ACP/pipe: initialize, session/new, prompt
+group	helper	wta-helper[1..N] — app.rs: ONE ~16K-line monolith (tangled, no module boundaries)	AFX,CONN,CTX,MOD,PERM,REACTOR,REC,SESS,TAB,TUI,WC
+group	master	wta-master (singleton) — hand-rolled N:1 multiplexer	ASC,CSC,HH,HOOK,MAP,MC,REG,WATCH
+node	AFX	autofix classify_wt_event · submit_autofix_prompt	rect
+node	ASC	AgentSideConnection ×N master = ACP agent (one per helper)	rect
+node	CLI	agent CLI (one, shared by all helpers) copilot / claude / gemini / codex	rect
+node	CONN	connection / auth / lifecycle	rect
+node	CSC	ClientSideConnection ×1 master = ACP client → the single shared CLI	rect
+node	CTX	context / prompt injection persona · planner · template	rect
+node	HH	HelperHandler (acp::Agent impl) fan-in pass-through	rect
+node	HOOK	shell hooks (Class B primary) PowerShell shell-integration → session_hook	rect
+node	MAP	session_to_helper HashMap SessionId → HelperRoute	rect
+node	MC	MasterClient (acp::Client impl) route_for / session_notification (fan-out)	rect
+node	MOD	model pinning apply_global_acp_model → set_session_model	rect
+node	PERM	permission card + explicit user choice ui/permission.rs	rect
+node	REACTOR	single event reactor App ~50 fields · AppEvent ~50-variant match	rect
+node	REC	delegate / recommendation RecommendationSet · cards	rect
+node	REG	session registry (authoritative) live: session/new (A) · hooks → watcher fallback (B) — history: agent session/list	rect
+node	SESS	session mgmt view agent_sessions.rs	rect
+node	TAB	multi-tab routing owner_tab_id / window_id	rect
+node	TUI	TUI / render / input / overlays	rect
+node	WATCH	session_watcher (Class B fallback) disk scan → status only when no hook	rect
+node	WC	impl acp::Client: WtaClient ClientSideConnection (helper = ACP client)	rect
+type	flowchart-v2

@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e820cee644938ccb
+accept	yes
+drawn	yes
+label	Engineering budget 2026
+label	Infrastructure
+label	Platform
+label	Product
+label	Research
+label	Tooling
+showdata	yes
+slice	Infrastructure	17
+slice	Platform	38
+slice	Product	24
+slice	Research	9
+slice	Tooling	12
+title	Engineering budget 2026
+type	pie

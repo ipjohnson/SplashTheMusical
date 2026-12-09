@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 46a3f2dc81deee58
+box	event	1972 / nasce C (New B) presso i Bell Labs.	200	383.72	190	63.72
+box	event	1973 / UNIX viene interamente riscritto in C.	400	383.72	190	81.016
+box	event	1978 / Kerninghan & Ritchie pubblicano The C Programming Language.	600	383.72	190	98.92
+box	event	1989 / Primo Standard C (C89)	800	383.72	190	63.712
+box	event	1999 / Secondo standard C (C99)	1000	383.72	190	63.712
+box	event	2011 / Terzo standard C (C11)	1200	383.72	190	63.712
+box	period	1972	200	183.72	190	66.12
+box	period	1973	400	183.72	190	66.12
+box	period	1978	600	183.72	190	66.12
+box	period	1989	800	183.72	190	66.12
+box	period	1999	1000	183.72	190	66.12
+box	period	2011	1200	183.72	190	66.12
+box	section	Actual C	1000	50	390	83.72
+box	section	Birth of C	200	50	390	83.72
+box	section	Definition of C Language	600	50	390	83.72
+canvas	100	0	1590	598.761
+font	Liberation Sans	514

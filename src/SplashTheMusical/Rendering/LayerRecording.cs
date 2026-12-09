@@ -149,6 +149,11 @@ internal sealed class LayerRecording
 		}
 
 		var own = resolved.TryGet("transform", out var transform) && Affine.Parse(transform) is { } parsed ? parsed : Affine.Identity;
+		if (depth > 0 && name == "svg")
+		{
+			own = own.Then(Viewport(resolved));
+		}
+
 		_matrix[depth] = depth == 0 ? own : _matrix[depth - 1].Then(own);
 		if (depth == 0)
 		{
@@ -224,7 +229,48 @@ internal sealed class LayerRecording
 		return Affine.TryNumber(text, ref at, out var width) && at == text.Length && width >= 0 ? width : 1;
 	}
 
+	/// <summary>
+	/// What a nested <c>svg</c>, such as an icon's, does to its content's coordinates: its <c>viewBox</c> fitted into its
+	/// <c>x</c>, <c>y</c>, <c>width</c> and <c>height</c>, centred and kept in proportion unless
+	/// <c>preserveAspectRatio</c> is <c>none</c>.
+	/// </summary>
+	private static Affine Viewport(ResolvedAttributes resolved)
+	{
+		var x = Number(resolved, "x") ?? 0;
+		var y = Number(resolved, "y") ?? 0;
+		if (ViewBoxOf(resolved) is not var (left, top, boxWidth, boxHeight) || boxWidth <= 0 || boxHeight <= 0
+			|| Number(resolved, "width") is not { } width || Number(resolved, "height") is not { } height)
+		{
+			return Affine.Translate(x, y);
+		}
+
+		var (sx, sy) = (width / boxWidth, height / boxHeight);
+		if (!(resolved.TryGet("preserveAspectRatio", out var ratio) && ratio.Trim().SequenceEqual("none")))
+		{
+			sx = sy = Math.Min(sx, sy);
+		}
+
+		var dx = x + ((width - (boxWidth * sx)) / 2) - (left * sx);
+		var dy = y + ((height - (boxHeight * sy)) / 2) - (top * sy);
+		return new Affine(sx, 0, 0, sy, dx, dy);
+
+		static double? Number(ResolvedAttributes resolved, string name) =>
+			resolved.TryGet(name, out var text) && double.TryParse(text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : null;
+	}
+
 	private static (double, double, double, double) RootBox(ResolvedAttributes resolved)
+	{
+		if (ViewBoxOf(resolved) is { } viewBox)
+		{
+			return viewBox;
+		}
+
+		var width = resolved.TryGet("width", out var w) && double.TryParse(w, System.Globalization.CultureInfo.InvariantCulture, out var wv) ? wv : 0;
+		var height = resolved.TryGet("height", out var h) && double.TryParse(h, System.Globalization.CultureInfo.InvariantCulture, out var hv) ? hv : 0;
+		return (0, 0, width, height);
+	}
+
+	private static (double, double, double, double)? ViewBoxOf(ResolvedAttributes resolved)
 	{
 		Span<double> numbers = stackalloc double[4];
 		if (resolved.TryGet("viewBox", out var box))
@@ -252,9 +298,7 @@ internal sealed class LayerRecording
 			}
 		}
 
-		var width = resolved.TryGet("width", out var w) && double.TryParse(w, System.Globalization.CultureInfo.InvariantCulture, out var wv) ? wv : 0;
-		var height = resolved.TryGet("height", out var h) && double.TryParse(h, System.Globalization.CultureInfo.InvariantCulture, out var hv) ? hv : 0;
-		return (0, 0, width, height);
+		return null;
 	}
 
 	private void Grow(int depth)

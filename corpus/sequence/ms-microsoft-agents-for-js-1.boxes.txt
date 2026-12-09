@@ -1,0 +1,67 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2f9ffdeb6ab869ee
+box	actor	app	359	0	150	73
+box	actor	client	1387.5	0	150	73
+box	actor	handler	820	0	169	73
+box	actor	manager	582	0	177	73
+box	actor	storage	1187.5	0	150	73
+box	actor	user	58.095	0	33.81	67.899
+box	actor-bottom	app	359	1341	150	73
+box	actor-bottom	client	1387.5	1341	150	73
+box	actor-bottom	handler	820	1341	169	73
+box	actor-bottom	manager	582	1341	177	73
+box	actor-bottom	storage	1187.5	1341	150	73
+box	actor-bottom	user	58.095	1347	33.81	67.899
+box	block	alt First-time auth (no token, no active session)	64	306	1409.5	633
+box	message	app --> app	435	1245.381	45	23.238
+box	message	app --> manager	441	208	222.5	0
+box	message	app --> manager #2	441	737	222.5	0
+box	message	app --> user	82	649	357	0
+box	message	app --> user #2	82	1321	357	0
+box	message	client --> handler	911.5	429	556	0
+box	message	client --> handler #2	911.5	1027	556	0
+box	message	handler --> app	441	473	468.5	0
+box	message	handler --> app #2	441	1071	468.5	0
+box	message	handler --> client	911.5	385	544	0
+box	message	handler --> client #2	911.5	983	544	0
+box	message	handler --> handler	905.5	867.381	45	23.238
+box	message	handler --> manager	677.5	561	232	0
+box	message	handler --> manager #2	677.5	1115	232	0
+box	message	handler --> storage	911.5	517	344	0
+box	message	manager --> app	441	605	234.5	0
+box	message	manager --> app #2	441	1203	234.5	0
+box	message	manager --> handler	677.5	296	220	0
+box	message	manager --> handler #2	677.5	825	220	0
+box	message	manager --> storage	677.5	252	578	0
+box	message	manager --> storage #2	677.5	781	578	0
+box	message	manager --> storage #3	677.5	1159	578	0
+box	message	user --> app	82	164	345	0
+box	message	user --> app #2	82	693	345	0
+box	message-text	app --> app	362.501	1223.622	144.999	18.798
+box	message-text	app --> manager	489.865	184.622	118.271	18.798
+box	message-text	app --> manager #2	489.865	713.622	118.271	18.798
+box	message-text	app --> user	194.41	625.622	127.18	18.798
+box	message-text	app --> user #2	113.491	1297.622	289.018	18.798
+box	message-text	client --> handler	1021.996	405.622	330.008	18.798
+box	message-text	client --> handler #2	1097.596	1003.622	178.809	18.798
+box	message-text	handler --> app	553.273	449.622	237.455	18.798
+box	message-text	handler --> app #2	608.851	1047.622	126.299	18.798
+box	message-text	handler --> client	1070.725	361.622	220.55	18.798
+box	message-text	handler --> client #2	1044.486	959.622	273.027	18.798
+box	message-text	handler --> handler	834.414	845.622	143.171	18.798
+box	message-text	handler --> manager	754.546	537.622	72.907	18.798
+box	message-text	handler --> manager #2	746.534	1091.622	88.931	18.798
+box	message-text	handler --> storage	937.055	493.622	287.867	18.798
+box	message-text	manager --> app	498.671	581.622	112.657	18.798
+box	message-text	manager --> app #2	517.633	1179.622	74.735	18.798
+box	message-text	manager --> handler	703.183	272.622	163.634	18.798
+box	message-text	manager --> handler #2	707.622	801.622	154.757	18.798
+box	message-text	manager --> storage	850.168	228.622	227.664	18.798
+box	message-text	manager --> storage #2	850.625	757.622	226.75	18.798
+box	message-text	manager --> storage #3	843.935	1135.622	240.131	18.798
+box	message-text	user --> app	189.405	140.622	125.189	18.798
+box	message-text	user --> app #2	165.728	669.622	172.543	18.798
+box	note	Handlers are initialized/configured before this flow	247.5	83	373	37
+canvas	-50	-10	1637.5	1465
+font	Liberation Sans	1804

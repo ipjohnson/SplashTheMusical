@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8545221e17314236
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Admit	Reject	none	arrow	solid	Reject
+edge	Admit	Wait	none	arrow	solid	Pending
+edge	Admit	Work	none	arrow	solid	Ready allow
+edge	Cheap	Admit	none	arrow	solid
+edge	Head	Cheap	none	arrow	solid
+edge	Produce	Release	none	arrow	solid
+edge	Release	Deliver	none	arrow	dotted
+edge	Wait	Reject	none	arrow	solid	Deadline or reject
+edge	Wait	Work	none	arrow	solid	Allow
+edge	Work	Produce	none	arrow	solid
+node	Admit	One concrete admission future	rect
+node	Cheap	Size, policy and runtime capacity checks	rect
+node	Deliver	Transport output and flush may remain	rect
+node	Head	Decoded head	rect
+node	Produce	Response production owns permit	rect
+node	Reject	Transport error response; close unread body	rect
+node	Release	Drop application permit	rect
+node	Wait	Finite waiter count and deadline; no body work	rect
+node	Work	Body resolution and handler	rect
+type	flowchart-v2

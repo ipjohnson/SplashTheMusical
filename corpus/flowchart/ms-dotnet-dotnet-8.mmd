@@ -1,0 +1,28 @@
+flowchart TB
+    Client["Independent .NET, TypeScript, or Java client<br/>Hub connection, protocol, and transports"]
+
+    subgraph Server["ASP.NET Core server"]
+        Integration["Endpoint and DI integration"]
+        HTTP["HTTP connection layer<br/>Negotiation and transports"]
+        HubConnection["Hub connection handler and context"]
+        Protocol["Hub protocol implementation"]
+        Dispatcher["Hub dispatcher"]
+        Application["Application hubs and filters"]
+        Lifetime["Hub lifetime manager"]
+        Local["In-process routing"]
+        Redis["Redis routing"]
+
+        Integration --> HTTP
+        Integration --> HubConnection
+        HubConnection --> Protocol
+        HubConnection --> Dispatcher
+        Dispatcher --> Application
+        HubConnection --> Lifetime
+        Dispatcher --> Lifetime
+        Lifetime --> Local
+        Lifetime --> Redis
+        HTTP <-. "duplex connection" .-> HubConnection
+    end
+
+    Client <-. "HTTP and transport data" .-> HTTP
+    Redis <-. "backplane messages" .-> Backplane["Redis and other server instances"]

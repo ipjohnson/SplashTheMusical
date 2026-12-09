@@ -1,0 +1,21 @@
+flowchart TB
+    b1(Take stories and generate an application)
+
+    subgraph Build an application
+        b21(Build CommonJS output)
+        b22(Build ESM output)
+    end
+
+    subgraph Test an application
+
+      t1(Open a browser)
+      t2(Open a page and run JS)
+      t3(Ensure that console is empty)
+      t1-->t2
+      t2-->t3
+    end
+
+    b1-->b21
+    b1-->b22
+    b21-->t1
+    b22-->t1

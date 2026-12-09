@@ -1,0 +1,72 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f89b077848533315
+accept	yes
+attribute	Date Dimension	date	DateKey
+attribute	Date Dimension	int	DayNum
+attribute	Date Dimension	int	DayOfWeekNum
+attribute	Date Dimension	int	MonthNum
+attribute	Date Dimension	int	QuarterNum
+attribute	Date Dimension	int	Year
+attribute	Date Dimension	string	DayOfWeekName
+attribute	Date Dimension	string	MonthName
+attribute	Date Dimension	string	QuarterName
+attribute	Stock Price Fact	date	DateKey
+attribute	Stock Price Fact	float	ClosePrice
+attribute	Stock Price Fact	float	MaxPrice
+attribute	Stock Price Fact	float	MinPrice
+attribute	Stock Price Fact	int	Symbol_SK
+attribute	Symbol Dimension	int	Symbol_SK
+attribute	Symbol Dimension	string	Market
+attribute	Symbol Dimension	string	Name
+attribute	Symbol Dimension	string	Symbol
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	Date Dimension	Date Dimension
+entity	Stock Price Fact	Stock Price Fact
+entity	Symbol Dimension	Symbol Dimension
+label	ClosePrice
+label	Date Dimension
+label	DateKey
+label	DateKey
+label	DateKey
+label	DayNum
+label	DayOfWeekName
+label	DayOfWeekNum
+label	Market
+label	MaxPrice
+label	MinPrice
+label	MonthName
+label	MonthNum
+label	Name
+label	QuarterName
+label	QuarterNum
+label	Stock Price Fact
+label	Symbol
+label	Symbol Dimension
+label	Symbol_SK
+label	Symbol_SK
+label	Symbol_SK
+label	Year
+label	date
+label	date
+label	float
+label	float
+label	float
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+relation	Stock Price Fact	Date Dimension	zero-or-more	one	identifying	DateKey
+relation	Stock Price Fact	Symbol Dimension	zero-or-more	one	identifying	Symbol_SK
+type	er

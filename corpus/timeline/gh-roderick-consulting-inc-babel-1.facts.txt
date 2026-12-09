@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b17f1d1301c0acce
+accept	yes
+drawn	yes
+event	2000	Perligata — Latin — Damian Conway
+event	2015	Espro — Esperanto — Timwi (idea only)
+event	2017	Tampio — Finnish — Iikka Hauhio
+event	2019	Wenyan — Classical Chinese — Lingdong Huang
+event	2026	Inflexión — Rioplatense Spanish — Ramon Rodriguez (RCI)
+label	2000
+label	2015
+label	2017
+label	2019
+label	2026
+label	Espro — Esperanto — Timwi (idea only)
+label	Inflection-driven non-English natural-language esolangs
+label	Inflexión — Rioplatense Spanish — Ramon Rodriguez (RCI)
+label	Perligata — Latin — Damian Conway
+label	Tampio — Finnish — Iikka Hauhio
+label	Wenyan — Classical Chinese — Lingdong Huang
+period		2000
+period		2015
+period		2017
+period		2019
+period		2026
+title	Inflection-driven non-English natural-language esolangs
+type	timeline

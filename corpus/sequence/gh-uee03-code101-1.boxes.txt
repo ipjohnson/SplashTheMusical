@@ -1,0 +1,27 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3964d3981524e819
+box	actor	API	473	0	150	73
+box	actor	Database	674	0	150	73
+box	actor	Member	45.664	0	58.671	67.339
+box	actor	Web	200	0	150	73
+box	actor-bottom	API	473	431	150	73
+box	actor-bottom	Database	674	431	150	73
+box	actor-bottom	Member	45.664	437	58.671	67.339
+box	actor-bottom	Web	200	431	150	73
+box	message	API --> API	549	203.381	45	23.238
+box	message	API --> Database	549	279	193	0
+box	message	API --> Web	282	367	265	0
+box	message	Database --> API	555	323	193	0
+box	message	Member --> Web	76	117	192	0
+box	message	Web --> API	276	161	265	0
+box	message	Web --> Member	82	411	192	0
+box	message-text	API --> API	413.123	182.074	271.754	17.679
+box	message-text	API --> Database	580.653	256.074	130.711	17.679
+box	message-text	API --> Web	380.766	344.074	68.468	17.679
+box	message-text	Database --> API	620.445	300.074	63.138	17.679
+box	message-text	Member --> Web	128.881	94.074	86.261	17.679
+box	message-text	Web --> API	307.651	138.074	202.697	17.679
+box	message-text	Web --> Member	141.105	388.074	73.805	17.679
+canvas	-50	-10	924	555
+font	Liberation Sans	314

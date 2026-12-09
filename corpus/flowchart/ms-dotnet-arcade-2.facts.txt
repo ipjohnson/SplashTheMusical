@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e5749d1c0ceababf
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	ArcadePublishing	IsolatedFeeds	none	arrow	solid	Stable
+edge	ArcadePublishing	PermanantFeeds	none	arrow	solid	Non-Stable
+edge	DogFoodingAndDepFlow	RepoUse	none	arrow	solid
+edge	DotnetPublic	RepoUse	none	arrow	solid
+edge	IsolatedFeeds	DogFoodingAndDepFlow	none	arrow	solid
+edge	NuGet	DotnetPublic	none	arrow	solid	Mirroring
+edge	Packages	ArcadePublishing	none	arrow	solid
+edge	Packages	NuGet	none	arrow	solid	Release final stable packages on NuGet.org
+edge	PermanantFeeds	DogFoodingAndDepFlow	none	arrow	solid
+node	ArcadePublishing	Arcade Publishing	diam
+node	DogFoodingAndDepFlow	Dog-Fooding and dependency flow	diam
+node	DotnetPublic	dotnet-public feed	rect
+node	IsolatedFeeds	Isolated Feeds	rect
+node	NuGet	NuGet.Org	rect
+node	Packages	Built Packages	rect
+node	PermanantFeeds	Permanant Feeds	rect
+node	RepoUse	Repository use	rect
+type	flowchart-v2

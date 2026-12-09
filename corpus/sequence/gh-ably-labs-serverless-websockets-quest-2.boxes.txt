@@ -1,0 +1,33 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5dcadf06e3e1b225
+box	actor	Ably	1117.5	0	150	73
+box	actor	Client	0	0	150	73
+box	actor	Function App	200	0	150	73
+box	actor	Game Engine	400	0	150	73
+box	actor	GameState (Durable Entity)	850.5	0	217	73
+box	actor	Monster (Durable Entity)	607.5	0	193	73
+box	actor-bottom	Ably	1117.5	505	150	73
+box	actor-bottom	Client	0	505	150	73
+box	actor-bottom	Function App	200	505	150	73
+box	actor-bottom	Game Engine	400	505	150	73
+box	actor-bottom	GameState (Durable Entity)	850.5	505	217	73
+box	actor-bottom	Monster (Durable Entity)	607.5	505	193	73
+box	message	Client --> Function App	76	117	192	0
+box	message	Function App --> Client	82	485	188	0
+box	message	Function App --> Game Engine	280	161	188	0
+box	message	Game Engine --> Ably	480	441	705.5	0
+box	message	Game Engine --> Game Engine	480	203.381	45	23.238
+box	message	Game Engine --> Game Engine #2	480	321.381	45	23.238
+box	message	Game Engine --> GameState (Durable Entity)	480	397	472	0
+box	message	Game Engine --> Monster (Durable Entity)	480	279	217	0
+box	message-text	Client --> Function App	126.649	94.27	90.702	17.443
+box	message-text	Function App --> Client	142.654	462.27	66.691	17.443
+box	message-text	Function App --> Game Engine	328.649	138.27	90.702	17.443
+box	message-text	Game Engine --> Ably	746.754	418.27	172.492	17.443
+box	message-text	Game Engine --> Game Engine	427.1	182.27	105.801	17.443
+box	message-text	Game Engine --> Game Engine #2	445.319	300.27	69.362	17.443
+box	message-text	Game Engine --> GameState (Durable Entity)	636.854	374.27	158.292	17.443
+box	message-text	Game Engine --> Monster (Durable Entity)	509.418	256.27	159.165	17.443
+canvas	-50	-10	1367.5	629
+font	Liberation Sans	564

@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0e515f861726ac66
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	API	INF	none	arrow	solid
+edge	APP	DOM	none	arrow	solid
+edge	INF	APP	none	arrow	solid
+node	API	🌐 Api — Controller · Program.cs dışarıyla konuşur, her şeyi bağlar	rect
+node	APP	📋 Application — Command · Query · Handler · interface'ler NE yapılır	rect
+node	DOM	💎 Domain — Entity + iş kuralları sıfır NuGet paketi	rect
+node	INF	⚙️ Infrastructure — EF Core · MassTransit · Consumer NASIL yapılır	rect
+type	flowchart-v2

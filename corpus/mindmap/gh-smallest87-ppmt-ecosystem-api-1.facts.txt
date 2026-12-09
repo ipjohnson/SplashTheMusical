@@ -1,0 +1,34 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5160bc1a251f2bb7
+accept	yes
+drawn	yes
+label	2026_11_16_133913_create_announcements_table.php
+label	announcements create
+label	announcements dropIfExists
+label	body: text
+label	category: string
+label	columns
+label	created_at,updated_at: timestamps
+label	created_by_user_id -> users
+label	created_by_user_id: foreignId
+label	foreign_keys
+label	id: id
+label	is_pinned: boolean
+label	is_published: boolean
+label	title: string
+node	2026_11_16_133913_create_announcements_table.php	circle
+node	2026_11_16_133913_create_announcements_table.php / announcements create	default
+node	2026_11_16_133913_create_announcements_table.php / announcements create / columns	default
+node	2026_11_16_133913_create_announcements_table.php / announcements create / columns / body: text	rounded
+node	2026_11_16_133913_create_announcements_table.php / announcements create / columns / category: string	rounded
+node	2026_11_16_133913_create_announcements_table.php / announcements create / columns / created_at,updated_at: timestamps	rounded
+node	2026_11_16_133913_create_announcements_table.php / announcements create / columns / created_by_user_id: foreignId	rounded
+node	2026_11_16_133913_create_announcements_table.php / announcements create / columns / id: id	rounded
+node	2026_11_16_133913_create_announcements_table.php / announcements create / columns / is_pinned: boolean	rounded
+node	2026_11_16_133913_create_announcements_table.php / announcements create / columns / is_published: boolean	rounded
+node	2026_11_16_133913_create_announcements_table.php / announcements create / columns / title: string	rounded
+node	2026_11_16_133913_create_announcements_table.php / announcements create / foreign_keys	default
+node	2026_11_16_133913_create_announcements_table.php / announcements create / foreign_keys / created_by_user_id -> users	rounded
+node	2026_11_16_133913_create_announcements_table.php / announcements dropIfExists	default
+type	mindmap

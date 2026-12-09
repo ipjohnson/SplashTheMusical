@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a08dae685689811d
+box	legend	Buena	441	180.131	104.213	18.869
+box	legend	Mala o sin señal	441	224.131	168.421	18.869
+box	legend	No sabe	441	246.131	108.91	18.869
+box	legend	Regular (lenta)	441	202.131	167.475	18.869
+box	slice	Buena	225	40	185	293.74
+box	slice	Mala o sin señal	44.043	55.994	180.957	169.006
+box	slice	No sabe	149.754	40	75.246	185
+box	slice	Regular (lenta)	40	186.536	334.668	223.463
+box	title	E4. Calidad de la señal de datos dentro de los establecimientos (n = 60)	-174.069	2.696	798.138	27.615
+canvas	-174.211	0	832.68	450
+font	Liberation Sans	288

@@ -1,0 +1,4 @@
+flowchart LR
+  A["config.json<br/>app, secret, sources"] --> D["npm run deploy<br/>(step 4)"]
+  E["exportsFolder<br/>your CSV exports"] --> D
+  D --> F["Fabric workspace<br/>Lakehouse, notebooks,<br/>model files, CSVs"]

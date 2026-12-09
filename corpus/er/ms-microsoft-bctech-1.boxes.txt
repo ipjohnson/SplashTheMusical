@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ce7a6434b0898a73
+box	entity	Test codenit	12	272	114.719	81
+box	entity	Test scenario	78.012	714	179.969	79.5
+box	entity	Test scenario result	135.016	454	263.234	159
+box	entity	Test suite	92.027	12	151.938	159
+box	entity	Test suite run	205	272	123.266	81
+box	relation	Test codenit --> Test scenario	69.359	353	71.975	361
+box	relation	Test scenario result --> Test scenario	194.658	613	71.975	101
+box	relation	Test suite --> Test codenit	69.359	171	76.647	101
+box	relation	Test suite --> Test suite run	189.986	171	76.647	101
+box	relation	Test suite run --> Test scenario result	266.633	353	0	101
+box	relation-label	Test codenit --> Test scenario	42.859	523	52.156	21
+box	relation-label	Test scenario result --> Test scenario	239.133	653	54.469	21
+box	relation-label	Test suite --> Test codenit	43.359	211	51.375	21
+box	relation-label	Test suite --> Test suite run	233.133	211	66.172	21
+box	relation-label	Test suite run --> Test scenario result	238.133	393	56.031	21
+canvas	4	4	402.25	797.5
+font	Liberation Sans	480

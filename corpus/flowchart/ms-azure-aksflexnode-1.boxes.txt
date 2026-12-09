@@ -1,0 +1,27 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8504e81ef41583e9
+box	edge	aksGateway --> flexNode	216	462.6	981.625	49.75
+box	edge	aksPods --> aksGateway	864	400	333.625	40.4
+box	edge	flexNode --> publicApi	212	520.15	448	95.35
+box	edge	flexPods --> aksGateway	212	410.75	985.625	58.25
+box	edge-label	aksGateway --> flexNode	385.062	468.5	189.875	42
+box	edge-label	aksPods --> aksGateway	1008.812	429.9	113.625	21
+box	edge-label	flexNode --> publicApi	418.914	568	122.172	21
+box	edge-label	flexPods --> aksGateway	380	405.5	200	42
+box	group	aksGwPool	1177.625	254.5	200	254
+box	group	aksRegion	640	12	785.625	660.5
+box	group	aksSystem	688	108	200	349
+box	group	aksVnet	664	60	737.625	472.5
+box	group	flexRegion	12	281.75	248	305
+box	group	flexVnet	36	329.75	200	233
+box	node	aksGateway	1201.625	418.5	152	66
+box	node	aksNode	712	272	152	45
+box	node	aksPods	712	367	152	66
+box	node	aksWg	1201.625	302.5	152	66
+box	node	flexNode	60	493.75	152	45
+box	node	flexPods	60	377.75	152	66
+box	node	publicApi	664	582.5	152	66
+box	node	unboundedAks	712	156	152	66
+canvas	4	4	1429.625	676.5
+font	Liberation Sans	740

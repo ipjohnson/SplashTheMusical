@@ -1,0 +1,55 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 630cc76f1604789f
+box	edge	AGW --> REG	892.726	792.787	144.989	412.104
+box	edge	AGW --> RLY	812.615	792.787	39.31	412.104
+box	edge	AKS --> AKSContent	1049.714	1013.446	95.79	70
+box	edge	Eng --> AGW	727.264	234	124.661	419.149
+box	edge	IR1 --> FND	122	1240.446	243.047	580.328
+box	edge	IR1 --> LAW	408.514	1240.446	191.767	580.328
+box	edge	IR2 --> FND	188.05	1517.337	77.278	303.437
+box	edge	IR2 --> LAW	308.014	1517.337	131.187	303.437
+box	edge	KV --> AKS	1103.504	633.149	21.6	216.149
+box	edge	OpsLaptop --> AGW	892.726	234	149.997	419.149
+box	edge	OpsLaptop --> AKS	1086.19	234	101.314	615.297
+box	edge	REG --> PG	957.114	1256.891	80.6	161.445
+box	edge	RLY --> PG	835.714	1256.891	80.6	161.445
+box	edge	Slack --> OC1	184.781	234	340.483	930.446
+box	edge-label	AGW --> REG	889.474	921.372	113.859	24
+box	edge-label	AGW --> RLY	755.615	921.372	113.859	24
+box	edge-label	Eng --> AGW	730.661	340	129.828	48
+box	edge-label	IR1 --> FND	60	1716.774	123.328	48
+box	edge-label	IR1 --> LAW	441.306	1728.774	77.391	24
+box	edge-label	IR2 --> FND	203.328	1728.774	123.328	24
+box	edge-label	IR2 --> LAW	346.656	1728.774	77.391	24
+box	edge-label	KV --> AKS	1049.504	713.223	107.594	24
+box	edge-label	OpsLaptop --> AGW	880.49	328	136.937	72
+box	edge-label	OpsLaptop --> AKS	1144.371	340	61.375	48
+box	edge-label	Slack --> OC1	328.589	352	64.047	24
+box	group	AKSContent	60.781	1083.446	1076.933	481.891
+box	group	Azure	36.781	470	1204.723	1538.923
+box	group	Corp	12.781	12	1252.723	2020.923
+box	group	Ops	964.456	63	200	195
+box	group	SBX1	84.781	1117.446	402	147
+box	group	SBX2	186.281	1418.337	402	123
+box	group	Users	425.264	63	402	195
+box	node	ACR	695.145	521	144	112.149
+box	node	AGW	800.325	657.149	144	136.149
+box	node	AKS	1073.504	853.297	144	160.149
+box	node	CTRL	536.781	1208.891	152	48
+box	node	Eng	651.264	114	152	120
+box	node	FND	95.65	1824.774	144	160.149
+box	node	IR1	310.781	1168.446	152	72
+box	node	IR2	210.281	1469.337	152	48
+box	node	KV	1031.504	545	144	88.149
+box	node	LAW	387.602	1824.774	144	136.149
+box	node	OC1	108.781	1168.446	152	72
+box	node	OC2	412.281	1469.337	152	48
+box	node	OpsLaptop	988.456	114	152	120
+box	node	PG	864.714	1418.337	144	88.149
+box	node	REG	961.714	1208.891	152	48
+box	node	RLY	759.714	1208.891	152	48
+box	node	Slack	449.264	138	152	96
+canvas	4.781	4	1268.723	2036.923
+font	Apple Color Emoji	22
+font	Liberation Sans	1408

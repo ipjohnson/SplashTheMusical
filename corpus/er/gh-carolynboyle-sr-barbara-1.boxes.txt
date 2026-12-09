@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7a6d4af21c470144
+box	entity	difficulty_levels	41.055	12	169.172	119.25
+box	entity	parts_of_speech	279.281	232.25	208.078	159
+box	entity	sentence_parts	85.112	492.25	223.688	198.75
+box	entity	sentence_tokens	159.339	792	255.578	238.5
+box	entity	sentences	12	232.25	227.281	159
+box	relation	difficulty_levels --> sentences	125.641	131.25	0	101
+box	relation	parts_of_speech --> sentence_parts	230.904	391.25	121.07	101
+box	relation	parts_of_speech --> sentence_tokens	326.391	391.25	88.276	400.75
+box	relation	sentence_parts --> sentence_tokens	196.956	691	50.909	101
+box	relation	sentences --> sentence_parts	125.641	391.25	37.367	101
+box	relation-label	difficulty_levels --> sentences	114.141	171.25	22.578	21
+box	relation-label	parts_of_speech --> sentence_parts	281.622	431.25	56.797	21
+box	relation-label	parts_of_speech --> sentence_tokens	386.268	581.125	56.797	21
+box	relation-label	sentence_parts --> sentence_tokens	170.456	731	52.156	21
+box	relation-label	sentences --> sentence_parts	99.141	431.25	52.156	21
+canvas	4	4	491.359	1034.5
+font	Liberation Sans	674

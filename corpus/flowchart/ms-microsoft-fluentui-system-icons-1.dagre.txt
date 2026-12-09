@@ -1,0 +1,82 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 050cf4522527944e
+layout	1
+graph	TB	50	20	50	8	8
+node	Git		0	0
+node	NPM		0	0
+node	Start		176.46609497070312	66
+node	VerCalc		161.1875	150
+node	GenIOS		152	87
+node	GenFonts		218	87
+node	VerReplace		152	108
+node	BuildNpm	NPM	152	129
+node	NxRelease	NPM	152	108
+node	DryRun		192	192
+node	Summary		152	66
+node	End		176.46609497070312	66
+node	PublishNpm		152	150
+node	GenAndroid		152	87
+node	BuildAndroid		152	87
+node	UpdateSheet		173.65625	66
+node	GitCommit	Git	152	87
+node	GitTag	Git	152	66
+node	GitPush	Git	152	66
+node	TriggerPods		240	154
+edge	Start	VerCalc	L_Start_VerCalc_0	1	1	0	0	10	c
+edge	VerCalc	GenIOS	L_VerCalc_GenIOS_0	1	1	0	0	10	c
+edge	GenIOS	GenFonts	L_GenIOS_GenFonts_0	1	1	0	0	10	c
+edge	GenFonts	VerReplace	L_GenFonts_VerReplace_0	1	1	0	0	10	c
+edge	VerReplace	BuildNpm	L_VerReplace_BuildNpm_0	1	1	0	0	10	c
+edge	BuildNpm	NxRelease	L_BuildNpm_NxRelease_0	1	1	0	0	10	c
+edge	NxRelease	DryRun	L_NxRelease_DryRun_0	1	1	0	0	10	c
+edge	DryRun	Summary	L_DryRun_Summary_0	1	1	22.84375	21	10	c
+edge	Summary	End	L_Summary_End_0	1	1	0	0	10	c
+edge	DryRun	PublishNpm	L_DryRun_PublishNpm_0	1	1	17.90625	21	10	c
+edge	PublishNpm	GenAndroid	L_PublishNpm_GenAndroid_0	1	1	0	0	10	c
+edge	GenAndroid	BuildAndroid	L_GenAndroid_BuildAndroid_0	1	1	0	0	10	c
+edge	BuildAndroid	UpdateSheet	L_BuildAndroid_UpdateSheet_0	1	1	0	0	10	c
+edge	UpdateSheet	GitCommit	L_UpdateSheet_GitCommit_0	1	1	0	0	10	c
+edge	GitCommit	GitTag	L_GitCommit_GitTag_0	1	1	0	0	10	c
+edge	GitTag	GitPush	L_GitTag_GitPush_0	1	1	0	0	10	c
+edge	GitPush	TriggerPods	L_GitPush_TriggerPods_0	1	1	0	0	10	c
+edge	TriggerPods	End	L_TriggerPods_End_0	1	1	0	0	10	c
+size	458	2693
+place	Git	330	2180.5	222	369
+place	NPM	207	924.5	222	337
+place	Start	207	41	176.46609497070312	66
+place	VerCalc	207	199	161.1875	150
+place	GenIOS	207	367.5	152	87
+place	GenFonts	207	504.5	218	87
+place	VerReplace	207	652	152	108
+place	BuildNpm	207	845.5	152	129
+place	NxRelease	207	1014	152	108
+place	DryRun	207	1239	192	192
+place	Summary	84	2492	152	66
+place	End	207	2652	176.46609497070312	66
+place	PublishNpm	330	1481	152	150
+place	GenAndroid	330	1649.5	152	87
+place	BuildAndroid	330	1786.5	152	87
+place	UpdateSheet	330	1913	173.65625	66
+place	GitCommit	330	2064.5	152	87
+place	GitTag	330	2191	152	66
+place	GitPush	330	2307	152	66
+place	TriggerPods	330	2492	240	154
+route	Start	VerCalc	L_Start_VerCalc_0			207,74 207,99 207,124
+route	VerCalc	GenIOS	L_VerCalc_GenIOS_0			207,274 207,299 207,324
+route	GenIOS	GenFonts	L_GenIOS_GenFonts_0			207,411 207,436 207,461
+route	GenFonts	VerReplace	L_GenFonts_VerReplace_0			207,548 207,573 207,598
+route	VerReplace	BuildNpm	L_VerReplace_BuildNpm_0			207,706 207,731 207,756 207,781
+route	BuildNpm	NxRelease	L_BuildNpm_NxRelease_0			207,910 207,935 207,960
+route	NxRelease	DryRun	L_NxRelease_DryRun_0			207,1068 207,1093 207,1118 207,1143
+route	DryRun	Summary	L_DryRun_Summary_0	84	1913	117.20532319391636,1335 84,1370.5 84,1481 84,1581 84,1649.5 84,1718 84,1786.5 84,1855 84,1913 84,1971 84,1996 84,2064.5 84,2133 84,2191 84,2249 84,2307 84,2365 84,2390 84,2459
+route	Summary	End	L_Summary_End_0			84,2525 84,2594 137.01724137931035,2619
+route	DryRun	PublishNpm	L_DryRun_PublishNpm_0	330	1370.5	296.79467680608366,1335 330,1370.5 330,1406
+route	PublishNpm	GenAndroid	L_PublishNpm_GenAndroid_0			330,1556 330,1581 330,1606
+route	GenAndroid	BuildAndroid	L_GenAndroid_BuildAndroid_0			330,1693 330,1718 330,1743
+route	BuildAndroid	UpdateSheet	L_BuildAndroid_UpdateSheet_0			330,1830 330,1855 330,1880
+route	UpdateSheet	GitCommit	L_UpdateSheet_GitCommit_0			330,1946 330,1971 330,1996 330,2021
+route	GitCommit	GitTag	L_GitCommit_GitTag_0			330,2108 330,2133 330,2158
+route	GitTag	GitPush	L_GitTag_GitPush_0			330,2224 330,2249 330,2274
+route	GitPush	TriggerPods	L_GitPush_TriggerPods_0			330,2340 330,2365 330,2390 330,2415
+route	TriggerPods	End	L_TriggerPods_End_0			330,2569 330,2594 276.98275862068965,2619

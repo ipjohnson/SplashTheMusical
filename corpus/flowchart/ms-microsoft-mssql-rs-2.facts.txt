@@ -1,0 +1,34 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 59a0fcefc2981283
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	E	F	none	arrow	solid
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid	No
+edge	G	I	none	arrow	solid	Yes
+edge	H	F	none	arrow	solid
+edge	I	J	none	arrow	solid
+edge	J	K	none	arrow	solid
+edge	K	L	none	arrow	solid	Not yet, author is ready
+edge	K	M	none	arrow	solid	Yes
+node	A	Make changes	rect
+node	B	Create draft PR	rect
+node	C	Link GitHub issue or ADO work item	rect
+node	D	Run local checks and PR validation	rect
+node	E	Request Copilot review if available	rect
+node	F	Address Copilot feedback and pipeline failures	rect
+node	G	All feedback addressed and latest validation green?	diam
+node	H	Push fixes	rect
+node	I	Mark PR ready for review	rect
+node	J	Request human review	rect
+node	K	Approved and ready to merge?	diam
+node	L	Author enables auto-merge	rect
+node	M	Author merges PR	rect
+type	flowchart-v2

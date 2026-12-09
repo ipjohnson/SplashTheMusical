@@ -1,0 +1,44 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bfb6bfbb991a31bc
+layout	1
+graph	TB	50	20	50	8	8
+node	root_start		14	14
+node	Allocated		136	37
+node	Active		136	37
+node	Expired		136	37
+node	Deleted		136	37
+node	root_end		14.013293266296387	14
+node	Active---Active---1		0.10000000149011612	0.10000000149011612
+node	Active---Active---2		0.10000000149011612	0.10000000149011612
+edge	root_start	Allocated	edge0	1	1	174.296875	21	10	c
+edge	Allocated	Active	edge1	1	1	111.3125	21	10	c
+edge	Active	Active---Active---1	Active-cyclic-special-0	1	1	0	0	10	c
+edge	Active---Active---1	Active---Active---2	Active-cyclic-special-1	1	1	124.53125	21	10	c
+edge	Active---Active---2	Active	Active-cyclic-special-2	1	1	0	0	10	c
+edge	Active	Expired	edge3	1	1	200	42	10	c
+edge	Active	Expired	edge4	1	1	163.390625	21	10	c
+edge	Active	Deleted	edge5	1	1	200	42	10	c
+edge	Expired	root_end	edge6	1	1	147.109375	21	10	c
+edge	Deleted	root_end	edge7	1	1	0	0	10	c
+edge	Expired	Allocated	edge8	1	1	200	42	10	c
+size	836.921875	465
+place	root_start	424.2265625	15	14	14
+place	Allocated	424.2265625	111.5	136	37
+place	Active	272.53125	222	136	37
+place	Expired	456.57421875	353.5	136	37
+place	Deleted	728.921875	353.5	136	37
+place	root_end	618.07421875	450	14.013293266296387	14
+place	Active---Active---1	70.265625	353.5	0.10000000149011612	0.10000000149011612
+place	Active---Active---2	103.265625	450	0.10000000149011612	0.10000000149011612
+route	root_start	Allocated	edge0	424.2265625	57.5	424.2265625,22 424.2265625,57.5 424.2265625,93
+route	Allocated	Active	edge1	272.53125	165.5	372.25687210648147,130 272.53125,165.5 272.53125,203.5
+route	Active	Active---Active---1	Active-cyclic-special-0			216.68178638059703,240.5 70.265625,289 70.265625,353.44999999925494
+route	Active---Active---1	Active---Active---2	Active-cyclic-special-1	70.265625	407.5	70.265625,353.55000000074506 70.265625,407.5 103.22680147000972,449.94999999925494
+route	Active---Active---2	Active	Active-cyclic-special-2			103.31562500074506,449.956866475729 152.53125,407.5 152.53125,353.5 152.53125,289 239.39692164179104,240.5
+route	Active	Expired	edge3	272.53125	289	272.53125,240.5 272.53125,289 403.78670058139534,335
+route	Active	Expired	edge4	474.2265625	289	328.22323927238807,240.5 474.2265625,289 461.6372940891473,335
+route	Active	Deleted	edge5	728.921875	289	340.53125,231.98267657228936 728.921875,289 728.921875,335
+route	Expired	root_end	edge6	456.57421875	407.5	456.57421875,372 456.57421875,407.5 611.0675721168518,448.1561456228557
+route	Deleted	root_end	edge7			728.921875,372 728.921875,407.5 625.0808653831482,447.31358792794686
+route	Expired	Allocated	edge8	608.921875	222	500.2708333333333,335 608.921875,289 608.921875,222 608.921875,165.5 487.5018084490741,130

@@ -1,0 +1,28 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4c0cb75bad2c20f0
+box	actor	Feature	0	0	253	73
+box	actor	OS	933	0	207	73
+box	actor	Rust	628	0	255	73
+box	actor	UI	303	0	275	73
+box	actor	User	1190	0	150	73
+box	actor-bottom	Feature	0	456	253	73
+box	actor-bottom	OS	933	456	207	73
+box	actor-bottom	Rust	628	456	255	73
+box	actor-bottom	UI	303	456	275	73
+box	actor-bottom	User	1190	456	150	73
+box	block	opt Desktop notification enabled	429.5	201	846.5	191
+box	message	Feature --> UI	127.5	117	306	0
+box	message	OS --> User	1037.5	382	220.5	0
+box	message	Rust --> OS	756.5	338	273	0
+box	message	UI --> Rust	441.5	294	307	0
+box	message	UI --> UI	441.5	159.381	45	23.238
+box	message	UI --> User	441.5	436	816.5	0
+box	message-text	Feature --> UI	232.985	93.524	96.03	18.368
+box	message-text	OS --> User	1082.621	358.524	130.758	18.368
+box	message-text	Rust --> OS	835.184	314.524	115.633	18.368
+box	message-text	UI --> Rust	533.625	270.524	122.75	18.368
+box	message-text	UI --> UI	300.595	137.524	282.811	18.368
+box	message-text	UI --> User	782.842	412.524	134.316	18.368
+canvas	-50	-10	1440	580
+font	Liberation Sans	828

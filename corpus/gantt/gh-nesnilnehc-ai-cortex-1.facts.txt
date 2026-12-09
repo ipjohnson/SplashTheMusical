@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 81665f5bab085347
+accept	yes
+drawn	yes
+label	MS1 验收试点成果 计划中 (目标)
+label	MS2 验收客户名称检索 计划中 (目标)
+label	V1 检索交付 (目标)
+label	V2 客户名称检索交付 (目标)
+task		MS1 验收试点成果 计划中 (目标)	MS1	2026-11-16 00:00	2026-11-16 00:00	milestone
+task		MS2 验收客户名称检索 计划中 (目标)	MS2	2026-11-30 00:00	2026-11-30 00:00	milestone
+task		V1 检索交付 (目标)	V1	2026-11-02 00:00	2026-11-16 00:00
+task		V2 客户名称检索交付 (目标)	V2	2026-11-16 00:00	2026-11-30 00:00
+type	gantt

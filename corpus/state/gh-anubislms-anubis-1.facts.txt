@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f7464fc02e601127
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	autosave	volume	none	arrow	solid
+edge	proxy	theia	none	arrow	solid
+edge	student	proxy	none	arrow	solid
+edge	theia	volume	none	arrow	solid
+group	pod	pod	autosave,theia,volume
+group	proxy	proxy	proxy1,proxy2,proxy3
+node	autosave	autosave	rounded
+node	proxy1	proxy instance	rounded
+node	proxy2	proxy instance	rounded
+node	proxy3	proxy instance	rounded
+node	student	student	rounded
+node	theia	theia	rounded
+node	volume	volume	rounded
+note	autosave	pushes to github every 5 minutes
+note	proxy	highly replicated proxy deployment
+note	theia	theia server container
+note	volume	shared PV between containers with student repo
+type	stateDiagram

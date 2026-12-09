@@ -1,0 +1,50 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1a656fdfcb3a9a12
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	AP	Arch	none	arrow	solid
+edge	ApplyFB	Merge	none	arrow	solid
+edge	Arch	DocCh	none	arrow	solid
+edge	AtS	DI	none	arrow	solid
+edge	B	D	none	arrow	solid	Deferred
+edge	B	E	none	arrow	solid	Won't Do
+edge	B	SelS	none	arrow	solid	Committed
+edge	Cost	DDec	none	arrow	solid
+edge	D	FC	none	arrow	solid
+edge	DDec	AP	none	arrow	solid
+edge	DDes	Cost	none	arrow	solid
+edge	DI	DDes	none	arrow	solid
+edge	DocCh	ApplyFB	none	arrow	solid
+edge	FC	B	none	arrow	dotted
+edge	FinalApp	RP	none	arrow	solid
+edge	Merge	FinalApp	none	arrow	solid
+edge	RP	Ship	none	arrow	solid
+edge	Refs	Clear	none	arrow	solid
+edge	SelS	AtS	none	arrow	solid
+edge	Ship	Refs	none	arrow	solid
+node	A	Feature Definition	diam
+node	AP	Approval Phase	diam
+node	ApplyFB	Apply Feedback	hex
+node	Arch	Arch Board Meeting	hex
+node	AtS	Add Issue to Sprint Plan	hex
+node	B	Feature Triage	hex
+node	Clear	Dependent Clients Ready to Ship	hex
+node	Cost	Costing of Feature	hex
+node	D	Add to Backlog	hex
+node	DDec	Document Design Changes	hex
+node	DDes	Document Design	hex
+node	DI	Design and Implementation	diam
+node	DocCh	Document any Changes	hex
+node	E	Issue Closed	hex
+node	FC	Future Consideration	hex
+node	FinalApp	Final APIView Approval	hex
+node	Merge	Merge to Main	hex
+node	RP	Release Phase	diam
+node	Refs	Fixup Core References	hex
+node	SelS	Select Shipping Sprint	hex
+node	Ship	Ship Package	hex
+type	flowchart-v2

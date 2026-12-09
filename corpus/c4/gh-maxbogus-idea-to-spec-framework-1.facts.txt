@@ -1,0 +1,36 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4fbb61dcc2b390a3
+accept	yes
+boundary	system	system	Приложение сети
+drawn	yes
+element	app	system	internal	Приложение		Запись, расписание, уведомления, отчёты	system
+element	ext	system	external	Внешние системы		Не выбраны (открытый вопрос Q-1)
+element	p1	person	internal	P-1 Клиент		Записывается на визит
+element	p2	person	internal	P-2 Мастер		Ведёт расписание и переносы
+element	p3	person	internal	P-3 Владелец сети		Смотрит загрузку и неявки
+label	C1 — System Context: приложение сети барбершопов
+label	HTTPS
+label	HTTPS
+label	HTTPS
+label	P-1 Клиент
+label	P-2 Мастер
+label	P-3 Владелец сети
+label	Ведёт расписание
+label	Ведёт расписание и переносы
+label	Внешние системы
+label	Записывается
+label	Записывается на визит
+label	Запись, расписание, уведомления, отчёты
+label	Интеграция — не выбрана
+label	Не выбраны (открытый вопрос Q-1)
+label	Получает отчёты
+label	Приложение
+label	Приложение сети
+label	Смотрит загрузку и неявки
+rel	app	ext	one	Интеграция — не выбрана	—
+rel	p1	app	one	Записывается	HTTPS
+rel	p2	app	one	Ведёт расписание	HTTPS
+rel	p3	app	one	Получает отчёты	HTTPS
+title	C1 — System Context: приложение сети барбершопов
+type	c4

@@ -1,0 +1,47 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 19bba991fafc8900
+box	actor	CustomAllocation	1339	0	150	73
+box	actor	DPS_operational	561	0	150	73
+box	actor	DPS_recovery	936	0	150	73
+box	actor	Device	0	0	150	73
+box	actor-bottom	CustomAllocation	1339	1421	150	73
+box	actor-bottom	DPS_operational	561	1421	150	73
+box	actor-bottom	DPS_recovery	936	1421	150	73
+box	actor-bottom	Device	0	1421	150	73
+box	message	CustomAllocation --> CustomAllocation	1415	747.381	45	23.238
+box	message	CustomAllocation --> DPS_recovery	1018	823	401	0
+box	message	DPS_operational --> Device	82	458	559	0
+box	message	DPS_operational --> Device #2	82	1357	559	0
+box	message	DPS_recovery --> CustomAllocation	1018	705	389	0
+box	message	DPS_recovery --> Device	82	983	934	0
+box	message	Device --> DPS_operational	82	315	547	0
+box	message	Device --> DPS_operational #2	82	1313	547	0
+box	message	Device --> DPS_operational #3	82	1401	547	0
+box	message	Device --> DPS_recovery	82	549	922	0
+box	message	Device --> Device	76	1042.381	45	23.238
+box	message	Device --> Device #2	76	1116.381	45	23.238
+box	message	Device --> Device #3	76	1190.381	45	23.238
+box	message-text	CustomAllocation --> CustomAllocation	1283.976	725.091	262.049	18.439
+box	message-text	CustomAllocation --> DPS_recovery	1157.36	799.091	117.28	18.439
+box	message-text	DPS_operational --> Device	284.824	434.091	148.352	17.643
+box	message-text	DPS_operational --> Device #2	290.751	1333.091	136.498	17.643
+box	message-text	DPS_recovery --> CustomAllocation	1148.269	681.091	123.463	18.439
+box	message-text	DPS_recovery --> Device	361.258	959.091	369.483	18.439
+box	message-text	Device --> DPS_operational	323.227	291.091	59.546	17.643
+box	message-text	Device --> DPS_operational #2	323.227	1289.091	59.546	17.643
+box	message-text	Device --> DPS_operational #3	258.837	1377.091	188.325	18.439
+box	message-text	Device --> DPS_recovery	404.092	525.091	271.815	18.439
+box	message-text	Device --> Device	-88.893	1020.091	329.786	18.439
+box	message-text	Device --> Device #2	-7.51	1094.091	167.02	18.439
+box	message-text	Device --> Device #3	-22.613	1168.091	197.226	18.439
+box	note	!! Ignore CA validation !!	100	559	190	37
+box	note	!! Important !!: the credentials, device name, etc. may be recorded by a man-in-the-middle observer.	100	606	378	55
+box	note	.NET Azure Function provisioned with a RSA certificate stored within the Certificate Store: -RSASign_Pub(N, e) -RSASign_Pri	1439	83	337	89
+box	note	1. Payload: -CA TrustBundle, new_version=2 -Device registrationID -expiryTime=NOW + 2min 2.RSA_Sign(data=Payload, key=RSASign_Pri)	1036	833	353	106
+box	note	Device firmware additions: -TrustBundle, version=1 -RSASign_Pub(N, e) -DPS_Recovery Identity (IDScope, registrationID, SharedAccessKey)	100	182	511	89
+box	note	End Recovery	-100	1232	150	37
+box	note	Initiate Recovery	-100	468	150	37
+box	note	To reduce the number of recovery attempts for devices that may encounter a WiFi Captive Portal, we recommend retrying prior to initiating recovery.	661	325	325	89
+canvas	-150	-10	1976	1545
+font	Liberation Sans	2314

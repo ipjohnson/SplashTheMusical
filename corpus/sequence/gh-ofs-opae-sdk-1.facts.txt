@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0eaa25b779c96090
+accept	yes
+actor	A	A	participant
+actor	ClientApp	ClientApp	participant
+actor	opae	opae	participant
+block	loop	ForEach(A in AdapterTables(filter))
+block	loop	ForEach(A_tok in A_tokens)
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	A	opae	dashed	filled	A_tokens
+message	ClientApp	opae	solid	filled	fpgaEnumerate(filter)
+message	opae	A	solid	filled	fpgaEnumerate(filter)
+message	opae	ClientApp	dashed	filled	tokens
+message	opae	opae	dashed	filled	wrap(A_token)
+type	sequence

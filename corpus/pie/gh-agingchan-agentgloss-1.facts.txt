@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 68e61ef2c8aa7d36
+accept	yes
+drawn	yes
+label	Open
+label	Resolved
+label	Review outcomes
+label	Stale
+slice	Open	25
+slice	Resolved	60
+slice	Stale	15
+title	Review outcomes
+type	pie

@@ -1,0 +1,12 @@
+flowchart LR
+    QI["indexer query"] --> SC["ReLU dot<br/>per head"]
+    SC --> W["weighted sum"]
+    W --> TOP["keep top-2048<br/>keys"]
+    TOP --> ATT["attend over<br/>selected keys only"]
+    QI -.->|"context <= 2048"| NOOP["no-op = dense"]
+    style QI fill:#ECE8E0,stroke:#8C8477,color:#3B372F
+    style SC fill:#E4ECF3,stroke:#5C7C9B,color:#3B372F
+    style W fill:#F2E9D4,stroke:#C0913E,color:#3B372F
+    style TOP fill:#EAE4F1,stroke:#7E6E9C,color:#3B372F
+    style ATT fill:#E7ECDD,stroke:#6E9160,color:#3B372F
+    style NOOP fill:#DDEBE7,stroke:#4E8E86,color:#3B372F

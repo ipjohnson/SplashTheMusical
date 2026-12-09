@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1c4536c6a299efde
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Open	Release	none	arrow	solid
+edge	Release	Done	none	arrow	solid	got connection
+edge	S0	Done	none	arrow	solid	got connection
+edge	S2	Open	none	arrow	solid
+edge	Start	WaitAny	none	arrow	solid
+edge	WaitAny	S0	none	arrow	solid	idle available
+edge	WaitAny	S1	none	arrow	solid	error state
+edge	WaitAny	S2	none	arrow	solid	permit to open one conn
+node	Done	Return connection	stadium
+node	Open	Open physical connection	rect
+node	Release	Semaphore.Release 1	rect
+node	S0	PoolSemaphore Semaphore 0..MAX	rect
+node	S1	ErrorEvent ManualResetEvent	rect
+node	S2	CreationSemaphore Semaphore 1,1	rect
+node	Start	Open request	stadium
+node	WaitAny	WaitHandle.WaitAny (blocking, no queue)	rect
+type	flowchart-v2

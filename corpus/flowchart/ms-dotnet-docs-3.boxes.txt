@@ -1,0 +1,24 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8eabf9646245acb0
+box	edge	AzureApp --> ManagedId	668.039	332	50.039	0
+box	edge	LocalDev --> AppSP	682.078	60	36	59.75
+box	edge	LocalDev --> UserPrincipal	682.078	145.083	36	50.917
+box	edge	NetApp --> Q1	164	332	36	0
+box	edge	OnPremApp --> ArcManagedId	672.719	577.083	45.359	62.917
+box	edge	OnPremApp --> ServicePrincipal	672.719	468	45.359	71.75
+box	edge	Q1 --> AzureApp	462	332	50.039	0
+box	edge	Q1 --> LocalDev	402.5	132.417	95.5	140.083
+box	edge	Q1 --> OnPremApp	402.5	391.5	114.219	166.917
+box	node	AppSP	722.078	12	152	96
+box	node	ArcManagedId	722.078	556	157.437	168
+box	node	AzureApp	516.039	302	152	60
+box	node	LocalDev	502	84.417	180.078	96
+box	node	ManagedId	722.078	284	157.437	96
+box	node	NetApp	12	302	152	60
+box	node	OnPremApp	520.719	492.417	152	132
+box	node	Q1	204.5	203	258	258
+box	node	ServicePrincipal	722.078	420	152	96
+box	node	UserPrincipal	722.078	148	152	96
+canvas	4	4	883.516	728
+font	Liberation Sans	384

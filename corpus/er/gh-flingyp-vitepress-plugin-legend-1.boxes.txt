@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ba94bb6b1492be69
+box	entity	商品	289.125	194	100	81
+box	entity	商品分类	318.484	376	97.125	81
+box	entity	收货地址	152	194	97.125	81
+box	entity	用户	81.281	12	100	81
+box	entity	订单	12	194	100	81
+box	entity	订单项	94.615	376	100	81
+box	relation	商品 --> 商品分类	352.458	275	14.589	101
+box	relation	商品 --> 订单项	157.948	275	167.844	101
+box	relation	用户 --> 收货地址	144.615	93	55.948	101
+box	relation	用户 --> 订单	62	93	55.948	101
+box	relation	订单 --> 订单项	62	275	69.281	101
+box	relation-label	商品 --> 商品分类	352.547	315	28.563	21
+box	relation-label	商品 --> 订单项	255.01	315	42.844	21
+box	relation-label	用户 --> 收货地址	186.063	133	28.563	21
+box	relation-label	用户 --> 订单	47.5	133	28.563	21
+box	relation-label	订单 --> 订单项	47.5	315	28.563	21
+canvas	4	-46	419.609	511
+font	蘋方-簡	72

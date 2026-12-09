@@ -1,0 +1,18 @@
+graph TD;
+    subgraph "Existing Schema (Post-ADR 001)"
+        CurrentResources["CurrentResources Table"]
+        HistoryResources["HistoryResources Table"]
+        ReferenceSearchParam["ReferenceSearchParam View"]
+    end
+
+    subgraph "Updated Schema (ADR 002)"
+        ResourceIdIntMap["ResourceIdIntMap Table"]
+        ResourceReferenceSearchParams["ResourceReferenceSearchParams"]
+        StringReferenceSearchParams["StringReferenceSearchParams"]
+    end
+
+    CurrentResources -- Uses Integer Mapping --> ResourceIdIntMap
+    HistoryResources -- Uses Integer Mapping --> ResourceIdIntMap
+    ReferenceSearchParam -- Separated Into --> ResourceReferenceSearchParams
+    ReferenceSearchParam -- Separated Into --> StringReferenceSearchParams
+    ResourceReferenceSearchParams -- Uses Integer Mapping --> ResourceIdIntMap

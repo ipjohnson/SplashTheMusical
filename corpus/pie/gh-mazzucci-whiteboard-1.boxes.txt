@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9197f961f55bde72
+box	legend	inventory.check	441	202	138.875	19
+box	legend	payments	441	224	95.703	19
+box	legend	pricing.quote	441	180	119.344	19
+box	legend	rendering	441	246	93.828	19
+box	slice	inventory.check	39.999	89.385	185.001	258.027
+box	slice	payments	99.168	44.638	125.832	180.362
+box	slice	pricing.quote	86.29	40	323.709	370
+box	slice	rendering	183.834	40	41.166	185
+box	title	Where p95 checkout time goes (ms)	24.219	2	401.563	28.188
+canvas	0	0	628.875	450
+font	Liberation Sans	176

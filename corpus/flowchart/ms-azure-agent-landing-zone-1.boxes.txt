@@ -1,0 +1,30 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f2cc0d989083c3f2
+box	edge	ACA --> Cosmos	1382.437	320.75	36	0
+box	edge	Agent --> Conv	758	50.5	468.438	42.1
+box	edge	Agent --> Router	758	114.4	56	12.1
+box	edge	GW --> Agent	582	103.5	20	0
+box	edge	Router --> Strat	980.437	126.5	20	0
+box	edge	Strat --> Toolbox	1156.438	126.5	70	30
+box	edge	Toolbox --> Ingest	1382.437	164.167	36	40.083
+box	edge	Toolbox --> Search	1382.437	108.75	36	40.083
+box	edge	UI --> ACA	356	184.75	870.437	136
+box	edge	UI --> GW	356	103.5	70	65.917
+box	edge	User --> UI	164	177.083	36	0
+box	edge-label	UI --> ACA	768.695	309.75	49.047	21
+box	group	Foundry	406	12	774.437	171.5
+box	node	ACA	1230.437	277.25	152	87
+box	node	Agent	606	60	152	87
+box	node	Conv	1230.437	17.5	152	66
+box	node	Cosmos	1422.437	277.25	152	87
+box	node	GW	430	70.5	152	66
+box	node	Ingest	1422.437	171.25	152	66
+box	node	Router	818	93.5	162.437	66
+box	node	Search	1422.437	86.25	152	45
+box	node	Strat	1004.438	93.5	152	66
+box	node	Toolbox	1230.437	123.5	152	66
+box	node	UI	204	144.083	152	66
+box	node	User	12	154.583	152	45
+canvas	4	4	1578.438	368.25
+font	Liberation Sans	696

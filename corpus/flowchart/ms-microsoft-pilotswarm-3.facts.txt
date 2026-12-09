@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 53e12b9d3c14ef50
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	T	none	arrow	solid	decide tool call
+edge	C	B	none	arrow	solid
+edge	C	L	none	arrow	solid
+edge	C	N	none	arrow	solid
+edge	C	P	none	arrow	solid
+edge	N	O	none	arrow	solid
+edge	R	C	none	arrow	solid
+edge	R	U	none	arrow	solid	none
+edge	T	R	none	arrow	solid
+edge	W	C	none	arrow	solid	effect activity
+node	A	Any agent session	rect
+node	B	Budget admission	rect
+node	C	Shared Decision core	rect
+node	L	Usage ledger claim and settle	cyl
+node	N	Validate and apply confidence policy	rect
+node	O	Answer object	rect
+node	P	Decision provider	rect
+node	R	Live model resolution argument, then Cluster Decision Default	rect
+node	T	decide handler worker, inside the turn	rect
+node	U	decision_model_unavailable	rect
+node	W	Workflow Decision node	rect
+type	flowchart-v2

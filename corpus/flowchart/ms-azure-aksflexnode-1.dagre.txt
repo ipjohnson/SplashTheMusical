@@ -1,0 +1,42 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8504e81ef41583e9
+layout	1
+graph	LR	50	20	50	8	8
+node	flexRegion		0	0
+node	flexVnet	flexRegion	0	0
+node	aksRegion		0	0
+node	aksVnet	aksRegion	0	0
+node	aksGwPool	aksVnet	0	0
+node	aksSystem	aksVnet	0	0
+node	aksNode	aksSystem	152	45
+node	aksPods	aksSystem	152	66
+node	unboundedAks	aksSystem	152	66
+node	aksGateway	aksGwPool	152	66
+node	aksWg	aksGwPool	152	66
+node	publicApi	aksRegion	152	66
+node	flexNode	flexVnet	152	45
+node	flexPods	flexVnet	152	66
+edge	flexNode	publicApi	L_flexNode_publicApi_0	1	1	122.171875	21	10	c
+edge	aksPods	aksGateway	L_aksPods_aksGateway_0	1	1	113.625	21	10	c
+edge	aksGateway	flexNode	L_aksGateway_flexNode_0	1	1	189.875	42	10	c
+edge	flexPods	aksGateway	L_flexPods_aksGateway_0	1	1	200	42	10	c
+size	1536.046875	639
+place	flexRegion	593.4375	96	1170.875	176
+place	flexVnet	593.4375	96	1120.875	136
+place	aksRegion	768.0234375	417.5	1520.046875	427
+place	aksVnet	385	417.5	704	387
+place	aksGwPool	611	465	202	252
+place	aksSystem	159	417.5	202	347
+place	aksNode	159	301.5	152	45
+place	aksPods	159	407	152	66
+place	unboundedAks	159	523	152	66
+place	aksGateway	611	407	152	66
+place	aksWg	611	523	152	66
+place	publicApi	1427.046875	417.5	152	66
+place	flexNode	1052.875	96	152	45
+place	flexPods	159	96	152	66
+route	flexNode	publicApi	L_flexNode_publicApi_0	1264.9609375	417.5	1128.875,96 1153.875,96 1178.875,96 1264.9609375,417.5 1351.046875,417.5
+route	aksPods	aksGateway	L_aksPods_aksGateway_0	385	407	235,407 260,407 385,407 510,407 535,407
+route	aksGateway	flexNode	L_aksGateway_flexNode_0	856.9375	407	687,407 712,407 737,407 856.9375,407 1038.6994573954985,118.5
+route	flexPods	aksGateway	L_flexPods_aksGateway_0	385	96	235,96 260,96 385,96 510,96 600.2829581993569,374

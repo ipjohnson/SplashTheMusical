@@ -1,0 +1,10 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c8639bdf6e2725bf
+accept	yes
+block	added		composite	1
+block	context		composite	1
+block	header		composite	1
+block	removed		composite	1
+drawn	yes
+type	block

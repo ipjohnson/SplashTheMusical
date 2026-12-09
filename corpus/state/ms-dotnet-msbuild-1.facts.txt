@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 778755e33abec8cd
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Idle	Idle	none	arrow	solid	NodeBuildComplete (connected sidecar) -- PrepareForNextBuild() resets in place
+edge	Idle	Running	none	arrow	solid	TaskHostConfiguration packet arrives
+edge	Idle	Shutdown	none	arrow	solid	NodeBuildComplete or connection loss
+edge	Running	Idle	none	arrow	solid	CompleteTask() sends result, clears config
+edge	Running	Shutdown	none	arrow	solid	_taskCancelledEvent during idle transition
+edge	Shutdown	[*]end@root	none	arrow	solid	HandleShutdown() exits
+edge	[*]start@root	Idle	none	arrow	solid	Process starts, endpoint connects
+node	Idle	Idle	rounded
+node	Running	Running	rounded
+node	Shutdown	Shutdown	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+type	stateDiagram

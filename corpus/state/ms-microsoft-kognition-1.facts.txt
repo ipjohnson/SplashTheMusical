@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8b3495420f229c84
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Degraded	Ready	none	arrow	solid	health recovers (successThreshold met)
+edge	Degraded	Terminated	none	arrow	solid	stays degraded > terminationGracePeriod
+edge	Ready	Degraded	none	arrow	solid	health probe fails
+edge	Ready	Terminated	none	arrow	solid	Tool deleted
+edge	Registered	Validating	none	arrow	solid	reconciler picks up
+edge	Terminated	[*]end@root	none	arrow	solid
+edge	Validating	Ready	none	arrow	solid	all conditions pass
+edge	[*]start@root	Registered	none	arrow	solid
+node	Degraded	Degraded	rounded
+node	Ready	Ready	rounded
+node	Registered	Registered	rounded
+node	Terminated	Terminated	rounded
+node	Validating	Validating	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+note	Registered	Tool resource created; spec validated at admission
+note	Terminated	Finalizers run: drain in-flight calls, emit event, clean up sandbox resources
+note	Validating	Schema compiled to MCP, digest verified, endpoint reachability checked, signature verified
+type	stateDiagram

@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 67bbe2abae2572a0
+accept	yes
+axis	x-left	Low effort
+axis	x-right	High effort
+axis	y-bottom	Low impact
+axis	y-top	High impact
+drawn	yes
+label	Delegate
+label	Do now
+label	Effort vs impact
+label	Feature A
+label	Feature B
+label	High effort
+label	High impact
+label	Low effort
+label	Low impact
+label	Plan
+label	Skip
+point	Feature A	0.2	0.8
+point	Feature B	0.7	0.3
+quadrant	1	Plan
+quadrant	2	Do now
+quadrant	3	Skip
+quadrant	4	Delegate
+title	Effort vs impact
+type	quadrantChart

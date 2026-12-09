@@ -1,0 +1,24 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source db6659613b7db3d8
+box	edge	[*]start@root --> extract	206.648	26	0	34.5
+box	edge	extract --> failed	225.982	103	67.333	391.5
+box	edge	extract --> transform	162.648	103	24.667	95.5
+box	edge	load --> done	80	379	1.815	115.5
+box	edge	load --> failed	120.482	379	111.333	115.5
+box	edge	transform --> failed	181.982	241	78.833	253.5
+box	edge	transform --> load	101.148	241	42.167	95.5
+box	edge-label	extract --> failed	278.315	281	29.562	21
+box	edge-label	extract --> transform	155.148	143	14.797	21
+box	edge-label	load --> done	72.5	419	14.797	21
+box	edge-label	load --> failed	105.701	419	29.563	21
+box	edge-label	transform --> failed	225.982	350	29.563	21
+box	edge-label	transform --> load	93.648	281	14.797	21
+box	node	[*]start@root	199.648	12	14	14
+box	node	done	12	500	136	37
+box	node	extract	138.648	66	136	37
+box	node	failed	192.815	500	136	37
+box	node	load	33.148	342	136	37
+box	node	transform	94.648	204	136	37
+canvas	4	4	332.815	541
+font	Liberation Sans	102

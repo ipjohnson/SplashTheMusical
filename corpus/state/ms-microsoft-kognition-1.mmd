@@ -1,0 +1,22 @@
+stateDiagram-v2
+    [*] --> Registered
+    Registered --> Validating: reconciler picks up
+    Validating --> Ready: all conditions pass
+    Ready --> Degraded: health probe fails
+    Degraded --> Ready: health recovers (successThreshold met)
+    Degraded --> Terminated: stays degraded > terminationGracePeriod
+    Ready --> Terminated: Tool deleted
+    Terminated --> [*]
+
+    note right of Registered
+        Tool resource created;
+        spec validated at admission
+    end note
+    note right of Validating
+        Schema compiled to MCP, digest verified,
+        endpoint reachability checked, signature verified
+    end note
+    note right of Terminated
+        Finalizers run: drain in-flight calls,
+        emit event, clean up sandbox resources
+    end note

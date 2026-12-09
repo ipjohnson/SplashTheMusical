@@ -1,0 +1,166 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6afb321d97852bae
+accept	yes
+drawn	yes
+label	API Key or OAuth Auth
+label	Account History
+label	Adaptive Cards
+label	Alert Enrichment
+label	Alert Triggers
+label	Approvals
+label	Atlassian Jira
+label	Audit Logs
+label	Azure AD / Entra ID
+label	Azure DevOps
+label	Azure Key Vault
+label	Bug Triage
+label	CMDB Lookups
+label	CRM & Business Apps
+label	Calendar Booking
+label	Case Management
+label	Certificate Mgmt
+label	Change Requests
+label	Channel Notifications
+label	Chat Messaging
+label	Collaboration & Workflow
+label	Custom Connectors
+label	Custom REST Calls
+label	Customer 360
+label	Data & Storage
+label	Data Pipeline Triggers
+label	Dataset Refresh
+label	Dataverse
+label	Defender for Endpoint
+label	Device Isolation
+label	Document Search
+label	Dynamics 365
+label	Email Send & Draft
+label	Employee Records
+label	HITL Approval Flows
+label	HR & Workforce
+label	HR Service Delivery
+label	HTTP with Azure AD
+label	ITSM & DevOps
+label	Incident Management
+label	Incident Response
+label	Indicator Management
+label	Integration
+label	Investigation Actions
+label	Issue Transitions
+label	Knowledge Base
+label	Lakehouse Queries
+label	Lead Scoring
+label	Leave Balance
+label	License Assignment
+label	List Operations
+label	Meeting Management
+label	Microsoft Fabric
+label	Microsoft Graph API
+label	Microsoft Sentinel
+label	Microsoft Teams
+label	Multi-stage Reviews
+label	Office 365 Outlook
+label	OpenAPI Import
+label	Opportunity Stage
+label	Opportunity Updates
+label	Org Chart
+label	Pipeline Triggers
+label	Power BI
+label	Process Flows
+label	Record CRUD
+label	Repo & Branch Ops
+label	Report Export
+label	Salesforce
+label	Secret Retrieval
+label	Security & Identity
+label	ServiceNow
+label	Session Revocation
+label	SharePoint
+label	Sprint Planning
+label	Threat Intel
+label	User & Group Mgmt
+label	Work Item Updates
+label	Workday
+label	🤖 Copilot Studio\nOrchestrator
+node	🤖 Copilot Studio\nOrchestrator	circle
+node	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps	default
+node	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Dynamics 365	default
+node	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Dynamics 365 / Case Management	default
+node	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Dynamics 365 / Customer 360	default
+node	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Dynamics 365 / Opportunity Updates	default
+node	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Salesforce	default
+node	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Salesforce / Account History	default
+node	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Salesforce / Lead Scoring	default
+node	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Salesforce / Opportunity Stage	default
+node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow	default
+node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Approvals	default
+node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Approvals / HITL Approval Flows	default
+node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Approvals / Multi-stage Reviews	default
+node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Microsoft Teams	default
+node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Microsoft Teams / Adaptive Cards	default
+node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Microsoft Teams / Channel Notifications	default
+node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Microsoft Teams / Chat Messaging	default
+node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Office 365 Outlook	default
+node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Office 365 Outlook / Calendar Booking	default
+node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Office 365 Outlook / Email Send & Draft	default
+node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Office 365 Outlook / Meeting Management	default
+node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / SharePoint	default
+node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / SharePoint / Document Search	default
+node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / SharePoint / Knowledge Base	default
+node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / SharePoint / List Operations	default
+node	🤖 Copilot Studio\nOrchestrator / Data & Storage	default
+node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Dataverse	default
+node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Dataverse / Audit Logs	default
+node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Dataverse / Process Flows	default
+node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Dataverse / Record CRUD	default
+node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Microsoft Fabric	default
+node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Microsoft Fabric / Data Pipeline Triggers	default
+node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Microsoft Fabric / Lakehouse Queries	default
+node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Power BI	default
+node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Power BI / Alert Triggers	default
+node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Power BI / Dataset Refresh	default
+node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Power BI / Report Export	default
+node	🤖 Copilot Studio\nOrchestrator / HR & Workforce	default
+node	🤖 Copilot Studio\nOrchestrator / HR & Workforce / Workday	default
+node	🤖 Copilot Studio\nOrchestrator / HR & Workforce / Workday / Employee Records	default
+node	🤖 Copilot Studio\nOrchestrator / HR & Workforce / Workday / Leave Balance	default
+node	🤖 Copilot Studio\nOrchestrator / HR & Workforce / Workday / Org Chart	default
+node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps	default
+node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Atlassian Jira	default
+node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Atlassian Jira / Bug Triage	default
+node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Atlassian Jira / Issue Transitions	default
+node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Atlassian Jira / Sprint Planning	default
+node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Azure DevOps	default
+node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Azure DevOps / Pipeline Triggers	default
+node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Azure DevOps / Repo & Branch Ops	default
+node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Azure DevOps / Work Item Updates	default
+node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / ServiceNow	default
+node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / ServiceNow / CMDB Lookups	default
+node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / ServiceNow / Change Requests	default
+node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / ServiceNow / HR Service Delivery	default
+node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / ServiceNow / Incident Management	default
+node	🤖 Copilot Studio\nOrchestrator / Integration	default
+node	🤖 Copilot Studio\nOrchestrator / Integration / Custom Connectors	default
+node	🤖 Copilot Studio\nOrchestrator / Integration / Custom Connectors / API Key or OAuth Auth	default
+node	🤖 Copilot Studio\nOrchestrator / Integration / Custom Connectors / OpenAPI Import	default
+node	🤖 Copilot Studio\nOrchestrator / Integration / HTTP with Azure AD	default
+node	🤖 Copilot Studio\nOrchestrator / Integration / HTTP with Azure AD / Custom REST Calls	default
+node	🤖 Copilot Studio\nOrchestrator / Integration / HTTP with Azure AD / Microsoft Graph API	default
+node	🤖 Copilot Studio\nOrchestrator / Security & Identity	default
+node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Azure AD / Entra ID	default
+node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Azure AD / Entra ID / License Assignment	default
+node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Azure AD / Entra ID / Session Revocation	default
+node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Azure AD / Entra ID / User & Group Mgmt	default
+node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Azure Key Vault	default
+node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Azure Key Vault / Certificate Mgmt	default
+node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Azure Key Vault / Secret Retrieval	default
+node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Defender for Endpoint	default
+node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Defender for Endpoint / Device Isolation	default
+node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Defender for Endpoint / Indicator Management	default
+node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Defender for Endpoint / Investigation Actions	default
+node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Microsoft Sentinel	default
+node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Microsoft Sentinel / Alert Enrichment	default
+node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Microsoft Sentinel / Incident Response	default
+node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Microsoft Sentinel / Threat Intel	default
+type	mindmap

@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f64ab76e19d7c58f
+box	face	Discovery / Search for solution	410	375	30	30
+box	face	Discovery / Visit help center	210	345	30	30
+box	face	Resolution / Issue resolved	610	285	30	30
+box	person	Agent	50	52.077	41.793	18.367
+box	person	Customer	50	72.077	69.326	18.367
+box	section	Discovery	150	50	350	50
+box	section	Resolution	550	50	150	50
+box	task	Discovery / Search for solution	350	110	150	50
+box	task	Discovery / Visit help center	150	110	150	50
+box	task	Resolution / Issue resolved	550	110	150	50
+box	title	Support journey	150	-5.995	261.071	38.011
+canvas	0	-25	900	540
+font	Liberation Sans	194

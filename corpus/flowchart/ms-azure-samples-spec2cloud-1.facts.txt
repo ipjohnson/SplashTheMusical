@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f7809bc71b967e0c
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	APIM	App	none	arrow	solid
+edge	App	AI	none	arrow	solid
+edge	App	Cosmos	none	arrow	solid
+edge	App	KV	none	arrow	solid
+edge	Client	APIM	none	arrow	solid
+node	AI	Application Insights	rect
+node	APIM	API Management	rect
+node	App	Container Apps: api	rect
+node	Client	Client	rect
+node	Cosmos	Cosmos DB	cyl
+node	KV	Key Vault	rect
+type	flowchart-v2

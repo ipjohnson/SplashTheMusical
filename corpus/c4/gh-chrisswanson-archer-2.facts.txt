@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7356369fea4165e4
+accept	yes
+drawn	yes
+element	client	system	internal	Client
+element	coffee_pot	system	internal	Coffee Pot
+element	firewall	system	internal	Home Firewall		Needs HTCPCP-aware configuration or upgrades
+element	user	person	internal	Coffee Pot User
+label	Client
+label	Coffee Across Firewalls
+label	Coffee Pot
+label	Coffee Pot User
+label	HTTP, port 80
+label	HTTP, port 80
+label	Home Firewall
+label	Needs HTCPCP-aware configuration or upgrades
+label	Passes HTCPCP
+label	Requests coffee
+label	Sends HTCPCP
+rel	client	firewall	one	Sends HTCPCP	HTTP, port 80
+rel	firewall	coffee_pot	one	Passes HTCPCP	HTTP, port 80
+rel	user	client	one	Requests coffee
+title	Coffee Across Firewalls
+type	c4

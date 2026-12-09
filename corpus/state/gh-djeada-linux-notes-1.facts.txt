@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0f04251cbc8b4a47
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	New	Ready	none	arrow	solid	Admit (admission scheduler)
+edge	Ready	Running	none	arrow	solid	Dispatch (scheduler)
+edge	Running	Ready	none	arrow	solid	Interrupt (preemption)
+edge	Running	Terminated	none	arrow	solid	Exit (process completion)
+edge	Running	Waiting	none	arrow	solid	I/O or event wait
+edge	Suspended_Ready	Ready	none	arrow	solid	Swap in (long-term scheduler)
+edge	Suspended_Wait	Suspended_Ready	none	arrow	solid	I/O completed
+edge	Terminated	[*]end@root	none	arrow	solid
+edge	Waiting	Ready	none	arrow	solid	I/O completed
+edge	Waiting	Suspended_Wait	none	arrow	solid	Swap out (long-term scheduler)
+edge	[*]start@root	New	none	arrow	solid	Process created
+node	New	New	rounded
+node	Ready	Ready	rounded
+node	Running	Running	rounded
+node	Suspended_Ready	Suspended_Ready	rounded
+node	Suspended_Wait	Suspended_Wait	rounded
+node	Terminated	Terminated	rounded
+node	Waiting	Waiting	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+type	stateDiagram

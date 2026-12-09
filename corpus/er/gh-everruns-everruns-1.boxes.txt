@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fac4431ec3708c39
+box	entity	Agent	166.703	12	100	81
+box	entity	Capability	557.622	194	101.484	81
+box	entity	LlmModel	166.352	194	100.703	81
+box	entity	LlmProvider	12	12	114.703	81
+box	entity	McpServer	484.15	12	107.687	81
+box	entity	Session	306.703	12	100	81
+box	entity	Tool	417.622	194	100	81
+box	relation	Agent --> LlmModel	216.703	93	0	101
+box	relation	LlmProvider --> LlmModel	69.352	93	127.176	101
+box	relation	McpServer --> Capability	552.608	93	55.756	101
+box	relation	McpServer --> Tool	467.622	93	55.756	101
+box	relation	Session --> LlmModel	236.879	93	119.824	101
+box	relation-label	Agent --> LlmModel	174.203	133	84.063	21
+box	relation-label	LlmProvider --> LlmModel	42.852	133	52.156	21
+box	relation-label	McpServer --> Capability	558.365	133	99.609	21
+box	relation-label	McpServer --> Tool	441.122	133	52.156	21
+box	relation-label	Session --> LlmModel	310.203	133	92.609	21
+canvas	4	4	663.107	279
+font	Liberation Sans	228

@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source edbb3aeffbf4ac61
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+group	lg	Legend	lg0
+node	b0	n + 0 = n + h : 1 + 1 = 2 + x✝ : 1 + 1 = 2 ──────── Proven	rounded
+node	lg0	Theorem	rect
+preamble-title	main - proof
+type	flowchart-v2

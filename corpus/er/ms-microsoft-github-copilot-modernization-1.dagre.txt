@@ -1,0 +1,26 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 65ba0b1b43680acf
+layout	1
+graph	TB	140	20	80	8	8
+node	entity-Owner-0		189.4375	278.25
+node	entity-Pet-1		184.734375	238.5
+node	entity-Visit-2		195.625	198.75
+node	entity-PetType-3		162.953125	119.25
+node	entity-Vet-4		187.828125	159
+node	entity-Specialty-5		162.953125	119.25
+edge	entity-Owner-0	entity-Pet-1	id_entity-Owner-0_entity-Pet-1_0	1	1	22.578125	21	10	c
+edge	entity-Pet-1	entity-Visit-2	id_entity-Pet-1_entity-Visit-2_1	1	1	22.578125	21	10	c
+edge	entity-Pet-1	entity-PetType-3	id_entity-Pet-1_entity-PetType-3_2	1	1	25.6875	21	10	c
+edge	entity-Vet-4	entity-Specialty-5	id_entity-Vet-4_entity-Specialty-5_3	1	1	22.578125	21	10	c
+size	696.00390625	933.5
+place	entity-Owner-0	265.45703125	147.125	189.4375	278.25
+place	entity-Pet-1	265.45703125	506.5	184.734375	238.5
+place	entity-Visit-2	105.8125	826.125	195.625	198.75
+place	entity-PetType-3	425.1015625	826.125	162.953125	119.25
+place	entity-Vet-4	594.08984375	147.125	187.828125	159
+place	entity-Specialty-5	594.08984375	506.5	162.953125	119.25
+route	entity-Owner-0	entity-Pet-1	id_entity-Owner-0_entity-Pet-1_0	265.45703125	336.75	265.45703125,286.25 265.45703125,336.75 265.45703125,387.25
+route	entity-Pet-1	entity-Visit-2	id_entity-Pet-1_entity-Visit-2_1	105.8125	676.25	173.08984375,604.7140130661381 105.8125,676.25 105.8125,726.75
+route	entity-Pet-1	entity-PetType-3	id_entity-Pet-1_entity-PetType-3_2	425.1015625	676.25	357.82421875,604.7140130661381 425.1015625,676.25 425.1015625,766.5
+route	entity-Vet-4	entity-Specialty-5	id_entity-Vet-4_entity-Specialty-5_3	594.08984375	336.75	594.08984375,226.625 594.08984375,336.75 594.08984375,446.875

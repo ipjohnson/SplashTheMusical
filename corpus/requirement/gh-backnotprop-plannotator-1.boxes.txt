@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 18e725ce205aeec5
+box	element	e1	102.25	12	104.063	103
+box	element	e2	473.688	237	104.063	103
+box	relation	e1 --> r1	54	115	155.791	346
+box	relation	e1 --> r1 #2	154.281	115	78.081	346
+box	relation	e1 --> r2	175.297	115	157.719	101
+box	relation	e2 --> r1	277.506	340	248.212	121
+box	relation	r2 --> r1	254.934	340	78.081	121
+box	relation-label	e1 --> r1	12	267.5	83.281	21
+box	relation-label	e1 --> r1 #2	115.281	267.5	77.063	21
+box	relation-label	e1 --> r2	294.016	155	77.063	21
+box	relation-label	e2 --> r1	483.719	380	83.281	21
+box	relation-label	r2 --> r1	297.516	380	70.828	21
+box	requirement	r1	177.219	461	132.859	124
+box	requirement	r2	232.344	216	201.344	124
+canvas	4	4	581.75	589
+font	Liberation Sans	374

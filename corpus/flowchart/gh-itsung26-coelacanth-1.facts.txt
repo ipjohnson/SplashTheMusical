@@ -1,0 +1,47 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1db76b963d979f0d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	E	F	none	arrow	solid
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid
+edge	H	I	none	arrow	solid
+edge	I	J	none	arrow	solid	no
+edge	I	K	none	arrow	solid	yes
+edge	I	M	none	arrow	solid	box done
+edge	J	I	none	arrow	solid
+edge	K	J	none	arrow	solid	no
+edge	K	L	none	arrow	solid	yes
+edge	L	J	none	arrow	solid
+edge	M	N	none	arrow	solid
+edge	N	O	none	arrow	solid
+edge	O	P	none	arrow	solid
+edge	P	E	none	arrow	solid	no
+edge	P	Q	none	arrow	solid	yes
+group	frame	Each frame	E,F,G,H,I,J,K,L,M,N,O
+group	once	Once at startup	A,B,C,D
+node	A	Create Window / GLFW context	rect
+node	B	GL.createCapabilities	rect
+node	C	Allocate Framebuffer color and depth	rect
+node	D	Create a GL texture for the blit	rect
+node	E	pollEvents	rect
+node	F	Clear CPU color and depth	rect
+node	G	Three vertices in screen space	rect
+node	H	Bounding box of the triangle	rect
+node	I	Pixel inside triangle?	diam
+node	J	Next pixel	rect
+node	K	Depth test pass?	diam
+node	L	Write color and depth	rect
+node	M	Upload color to GL texture	rect
+node	N	Draw a fullscreen quad	rect
+node	O	glfwSwapBuffers	rect
+node	P	shouldClose?	diam
+node	Q	Destroy window	rect
+type	flowchart-v2

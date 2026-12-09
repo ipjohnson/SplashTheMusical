@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 46d80e01ccf04bb8
+accept	yes
+actor	actor__FoodSanitationInspector	食品衛生監視員	actor
+actor	entity__Consultation	事前相談	participant
+actor	screen__ConsultationScreen	事前相談記録画面	participant
+actor	usecase__ReviewFloorPlan	図面の確認と施設基準の説明	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	actor__FoodSanitationInspector	screen__ConsultationScreen	solid	filled	図面の確認と施設基準の説明
+message	screen__ConsultationScreen	usecase__ReviewFloorPlan	solid	filled	図面の確認と施設基準の説明
+message	usecase__ReviewFloorPlan	entity__Consultation	solid	filled	read
+message	usecase__ReviewFloorPlan	screen__ConsultationScreen	dashed	filled	done
+type	sequence

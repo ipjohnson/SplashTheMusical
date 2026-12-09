@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2e7836c396c52869
+accept	yes
+actor	App	App	participant
+actor	C	falkordb client	participant
+actor	P	primary	participant
+actor	Rep	replica	participant
+actor	Sentinel	Sentinel	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	App	C	solid	filled	query("CREATE ...") (write)
+message	App	C	solid	filled	ro_query(...).prefer_replica()
+message	App	C	solid	filled	ro_query(...).primary_only()
+message	C	P	solid	filled	always routed to the primary
+message	C	P	solid	filled	read-your-writes — forced onto the primary
+message	C	Rep	solid	filled	read served from a replica (may be slightly stale)
+message	C	Sentinel	solid	filled	discover topology
+message	Sentinel	C	dashed	filled	primary + replica addresses
+note	over	C,Rep	PreferReplica falls back to the primary when no replica is available
+type	sequence

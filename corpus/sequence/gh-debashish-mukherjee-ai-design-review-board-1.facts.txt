@@ -1,0 +1,66 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source eb1d17d8c3d4f09e
+accept	yes
+actor	API	FastAPI Server	participant
+actor	LLM	Azure OpenAI API	participant
+actor	Qdrant	Qdrant Vector DB	participant
+actor	RAG	RAG Client	participant
+actor	Referee	Referee Agent	participant
+actor	SRE	SRE Agent	participant
+actor	Security	Security Agent	participant
+actor	UI	Streamlit UI	participant
+actor	User	User	actor
+block	alt	Rate limit (429)
+block	alt	Rate limit (429)
+block	alt	Rate limit (429)
+block	rect
+block	rect
+block	rect
+block	rect
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	API	RAG	solid	filled	get_kb_context(search_query)
+message	API	Referee	solid	filled	make_verdict(input, reviews)
+message	API	SRE	solid	filled	sre_review(input, kb_context)
+message	API	Security	solid	filled	security_review(input, kb_context)
+message	API	UI	dashed	filled	FullReviewResponse (reviews + verdict)
+message	LLM	Referee	dashed	filled	429 Too Many Requests
+message	LLM	Referee	dashed	filled	Final verdict JSON
+message	LLM	SRE	dashed	filled	429 Too Many Requests
+message	LLM	SRE	dashed	filled	SRE analysis JSON
+message	LLM	Security	dashed	filled	429 Too Many Requests
+message	LLM	Security	dashed	filled	Security analysis JSON
+message	Qdrant	RAG	dashed	filled	Return relevant KB chunks
+message	RAG	API	dashed	filled	KB context (top 3 matches)
+message	RAG	Qdrant	solid	filled	Search similar documents
+message	RAG	RAG	solid	filled	encode_text() with sentence-transformers
+message	Referee	API	dashed	filled	Verdict (decision, rationale, gaps)
+message	Referee	LLM	solid	filled	Retry request
+message	Referee	LLM	solid	filled	generate(referee_prompt)
+message	Referee	Referee	solid	filled	Build synthesis prompt
+message	Referee	Referee	solid	filled	Parse and validate response
+message	SRE	API	dashed	filled	AgentReview (risks, actions)
+message	SRE	LLM	solid	filled	Retry request
+message	SRE	LLM	solid	filled	generate(sre_prompt)
+message	SRE	SRE	solid	filled	Build prompt with schema
+message	SRE	SRE	solid	filled	Parse and validate response
+message	Security	API	dashed	filled	AgentReview (risks, actions)
+message	Security	LLM	solid	filled	Retry request
+message	Security	LLM	solid	filled	generate(security_prompt)
+message	Security	Security	solid	filled	Build prompt with schema
+message	Security	Security	solid	filled	Parse and validate response
+message	UI	API	solid	filled	POST /review with ReviewInput
+message	UI	User	dashed	filled	Display formatted results
+message	User	UI	solid	filled	Submit design review request
+note	over	API	Wait 15 seconds (rate limit)
+note	over	API	Wait 15 seconds (rate limit)
+note	over	API,LLM	Referee Verdict Phase
+note	over	API,LLM	SRE Review Phase
+note	over	API,LLM	Security Review Phase
+note	over	API,Qdrant	Knowledge Base Retrieval Phase
+note	over	Referee,LLM	Retry with exponential backoff 10s → 20s → 40s → 80s
+note	over	SRE,LLM	Retry with exponential backoff 10s → 20s → 40s → 80s
+note	over	Security,LLM	Retry with exponential backoff 10s → 20s → 40s → 80s
+type	sequence

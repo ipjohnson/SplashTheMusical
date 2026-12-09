@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source de3e8f4065ad8586
+box	edge	researcher --> writer	164	34.5	36	0
+box	edge	reviewer --> writer	360	38.667	249.578	11.833
+box	edge	writer --> reviewer	356	30.333	249.578	0
+box	edge-label	reviewer --> writer	396	39.5	173.578	21
+box	node	researcher	12	12	152	45
+box	node	reviewer	609.578	12	152	45
+box	node	writer	204	12	152	45
+canvas	4	4	765.578	64.5
+font	Liberation Sans	104

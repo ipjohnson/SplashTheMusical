@@ -1,0 +1,6 @@
+erDiagram
+    E-DOCUMENT ||--o{ E-DOCUMENT-SERVICE-STATUS : "has statuses"
+    E-DOCUMENT ||--o{ E-DOCUMENT-LOG : "has log entries"
+    E-DOCUMENT-LOG }o--o| E-DOC-DATA-STORAGE : "references blob"
+    E-DOCUMENT ||--o{ E-DOCUMENT-INTEGRATION-LOG : "has comms log"
+    E-DOCUMENT ||--o{ E-DOCUMENT-MESSAGE : "has messages"

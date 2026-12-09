@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 46ee24dcf1ba6bdb
+accept	yes
+annotation	ChatCompletionAgent	«Final»
+attribute	ChatCompletionAgent	+PromptExecutionSettings? ExecutionSettings
+class	Agent	Agent
+class	AgentChannel	AgentChannel
+class	ChatCompletionAgent	ChatCompletionAgent
+class	ChatHistoryChannel	ChatHistoryChannel
+class	ChatHistoryKernelAgent	ChatHistoryKernelAgent
+class	IChatHistoryHandler	IChatHistoryHandler
+class	KernelAgent	KernelAgent
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	ChatCompletionAgent	+IAsyncEnumerable<ChatMessageContent> InvokeAsync(IReadOnlyList<ChatMessageContent> history, ILogger logger)
+relation	Agent	KernelAgent	triangle	none	solid
+relation	AgentChannel	ChatHistoryChannel	triangle	none	solid
+relation	ChatHistoryKernelAgent	ChatCompletionAgent	triangle	none	solid
+relation	ChatHistoryKernelAgent	ChatHistoryChannel	none	arrow	solid
+relation	IChatHistoryHandler	ChatHistoryKernelAgent	triangle	none	solid
+relation	KernelAgent	ChatHistoryKernelAgent	triangle	none	solid
+type	classDiagram

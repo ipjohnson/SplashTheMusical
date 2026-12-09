@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d7211f3c5c6cc27d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Chat	AOAI	none	arrow	solid	HTTPS + API key
+edge	Deploy	AOAI	none	arrow	solid
+edge	Deploy	KV	none	arrow	solid
+edge	Shell	KV	none	arrow	solid	Read secret into local environment
+node	AOAI	Azure OpenAI deployment	rect
+node	Chat	Local Python chat CLI	rect
+node	Deploy	azd provision + Bicep	rect
+node	KV	Key Vault stores endpoint + API key	rect
+node	Shell	Your authenticated Azure CLI	rect
+type	flowchart-v2

@@ -1,0 +1,35 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 906f3cb86e0c674a
+accept	yes
+attribute	Esami	INTEGER	Id	PK
+attribute	Esami	INTEGER	Matricola	FK
+attribute	Esami	INTEGER	Voto
+attribute	Esami	TEXT	Corso
+attribute	Studenti	INTEGER	Matricola	PK
+attribute	Studenti	TEXT	Cognome
+attribute	Studenti	TEXT	Nome
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	Esami	Esami
+entity	Studenti	Studenti
+label	Cognome
+label	Corso
+label	Esami
+label	INTEGER
+label	INTEGER
+label	INTEGER
+label	INTEGER
+label	Id
+label	Matricola
+label	Matricola
+label	Nome
+label	Studenti
+label	TEXT
+label	TEXT
+label	TEXT
+label	Voto
+label	sostiene
+relation	Studenti	Esami	one	zero-or-more	identifying	sostiene
+type	er

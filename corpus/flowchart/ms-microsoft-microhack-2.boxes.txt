@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source acab235635d748bb
+box	edge	AGENTS --> OTLP	548	76.75	36	13.583
+box	edge	APP --> GRAFANA	932	98	36	0
+box	edge	GRAFANA --> BIZ	1124	105.667	36	45.333
+box	edge	GRAFANA --> TECH	1124	45	36	45.333
+box	edge	ORCH --> AGENTS	356	76.75	36	13.583
+box	edge	ORCH --> OTLP	356	105.667	228	0
+box	edge	OTLP --> APP	740	98	36	0
+box	edge	TX --> ORCH	164	98	36	0
+box	node	AGENTS	396	54.25	152	45
+box	node	APP	780	65	152	66
+box	node	BIZ	1164	118	152	66
+box	node	GRAFANA	972	65	152	66
+box	node	ORCH	204	65	152	66
+box	node	OTLP	588	65	152	66
+box	node	TECH	1164	12	152	66
+box	node	TX	12	75.5	152	45
+canvas	4	4	1320	188
+font	Liberation Sans	310

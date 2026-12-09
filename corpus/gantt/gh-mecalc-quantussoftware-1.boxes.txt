@@ -1,0 +1,71 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 43ca91dc2b5ac266
+box	section	**Q**Server	10	152	58.078	12.079
+box	section	Client	10	548	28.125	12
+box	section	Device	10	56	33.625	12
+box	section	Measurement	10	92	67.266	12
+box	section	Timestamps	10	260	59.5	12.283
+box	task	**Q**Server / Apply settings, starts the measurement	167	170	8	20
+box	task	**Q**Server / Set settings	158	146	9	20
+box	task	**Q**Server / Startup	125	122	33	20
+box	task	Client / Apply settings, no restart required	317	362	8	20
+box	task	Client / Apply settings, restart required	434	578	8	20
+box	task	Client / CAN/CAN FD timestamp = 0	442	650	1	20
+box	task	Client / CAN/CAN FD timestamp = Elapsed time 1	325	434	1	20
+box	task	Client / CAN/CAN FD timestamp = Elapsed time 1 + Elapsed time 2	425	530	1	20
+box	task	Client / CAN/CAN FD timestamp = Elapsed time 3	659	746	1	20
+box	task	Client / Data streaming	325	458	100	20
+box	task	Client / Data streaming #2	442	674	217	20
+box	task	Client / Sequence number = 0	442	602	1	20
+box	task	Client / Sequence number = X	325	386	1	20
+box	task	Client / Sequence number = X + Y	425	482	1	20
+box	task	Client / Sequence number = Z	659	698	1	20
+box	task	Client / Set settings	309	338	8	20
+box	task	Client / Set settings #2	425	554	9	20
+box	task	Client / Tacho timestamp = 0	442	626	1	20
+box	task	Client / Tacho timestamp = Elapsed time 1	325	410	1	20
+box	task	Client / Tacho timestamp = Elapsed time 1 + Elapsed time 2	425	506	1	20
+box	task	Client / Tacho timestamp = Elapsed time 3	659	722	1	20
+box	task	Device / Bootup Complete	75	50	50	20
+box	task	Measurement / Initial Measurement	175	74	267	20
+box	task	Measurement / Second Measurement	442	98	267	20
+box	task	Timestamps / CAN/CAN FD timestamp = 0	175	242	1	20
+box	task	Timestamps / Elapsed time 1	175	266	150	20
+box	task	Timestamps / Elapsed time 2	325	290	100	20
+box	task	Timestamps / Elapsed time 3	442	314	217	20
+box	task	Timestamps / Sequence number = 0	175	194	1	20
+box	task	Timestamps / Tacho timestamp = 0	175	218	1	20
+box	task-text	**Q**Server / Apply settings, starts the measurement	180	173.5	190.156	12.283
+box	task-text	**Q**Server / Set settings	172	149.5	57.484	12.283
+box	task-text	**Q**Server / Startup	163	125.5	35.469	12.283
+box	task-text	Client / Apply settings, no restart required	330	365.5	164.484	12.283
+box	task-text	Client / Apply settings, restart required	447	581.5	149.188	12.283
+box	task-text	Client / CAN/CAN FD timestamp = 0	448	653.5	139.672	12.283
+box	task-text	Client / CAN/CAN FD timestamp = Elapsed time 1	331	437.5	206.328	12.283
+box	task-text	Client / CAN/CAN FD timestamp = Elapsed time 1 + Elapsed time 2	431	533.5	291.625	12.283
+box	task-text	Client / CAN/CAN FD timestamp = Elapsed time 3	447.672	749.5	206.328	12.283
+box	task-text	Client / Data streaming	337.703	461.5	74.594	12.283
+box	task-text	Client / Data streaming #2	513.203	677.5	74.594	12.283
+box	task-text	Client / Sequence number = 0	448	605.5	108.563	12.283
+box	task-text	Client / Sequence number = X	331	389.5	109.781	12.283
+box	task-text	Client / Sequence number = X + Y	431	485.5	129.453	12.283
+box	task-text	Client / Sequence number = Z	544.844	701.5	109.156	12.283
+box	task-text	Client / Set settings	322	341.5	57.484	12.283
+box	task-text	Client / Set settings #2	439	557.5	57.484	12.283
+box	task-text	Client / Tacho timestamp = 0	448	629.5	101.813	12.283
+box	task-text	Client / Tacho timestamp = Elapsed time 1	331	413.5	168.453	12.283
+box	task-text	Client / Tacho timestamp = Elapsed time 1 + Elapsed time 2	431	509.5	253.75	12.283
+box	task-text	Client / Tacho timestamp = Elapsed time 3	485.547	725.5	168.453	12.283
+box	task-text	Device / Bootup Complete	130	53.5	85	12.283
+box	task-text	Measurement / Initial Measurement	260.5	77.5	96	12
+box	task-text	Measurement / Second Measurement	521.688	101.5	107.625	12
+box	task-text	Timestamps / CAN/CAN FD timestamp = 0	181	245.5	139.672	12.283
+box	task-text	Timestamps / Elapsed time 1	213.617	269.5	72.766	12.283
+box	task-text	Timestamps / Elapsed time 2	338.617	293.5	72.766	12.283
+box	task-text	Timestamps / Elapsed time 3	514.117	317.5	72.766	12.283
+box	task-text	Timestamps / Sequence number = 0	181	197.5	108.563	12.283
+box	task-text	Timestamps / Tacho timestamp = 0	181	221.5	101.813	12.283
+box	title	Measurement flow	318.469	9	147.103	20
+canvas	0	0	784	820
+font	Liberation Sans	1512

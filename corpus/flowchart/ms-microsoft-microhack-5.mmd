@@ -1,0 +1,7 @@
+flowchart LR
+	TX[Enriched transaction] --> AGENT[Regulatory Assessment Agent]
+	AGENT --> IQ[Foundry IQ agentic retrieval]
+	IQ --> GLOBAL[Global AML guidance]
+	IQ --> INTERNAL[Internal policy]
+	IQ --> ORIGIN[Origin-country rules]
+	IQ --> DEST[Destination-country rules]

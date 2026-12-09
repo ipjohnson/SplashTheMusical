@@ -1,0 +1,34 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fbe129c60d31bf5c
+accept	yes
+axis	x-left	Low timing demand
+axis	x-right	High timing demand
+axis	y-bottom	Low availability demand
+axis	y-top	High availability demand
+drawn	yes
+label	ABS controller
+label	Always on
+label	Banking app
+label	Best effort
+label	Critical and fast
+label	Fast but tolerant
+label	Five applications: timing vs availability
+label	High availability demand
+label	High timing demand
+label	Low availability demand
+label	Low timing demand
+label	Mobile Legends
+label	Moodle
+label	Telegram
+point	ABS controller	0.97	0.97
+point	Banking app	0.4	0.85
+point	Mobile Legends	0.85	0.35
+point	Moodle	0.3	0.65
+point	Telegram	0.55	0.7
+quadrant	1	Critical and fast
+quadrant	2	Always on
+quadrant	3	Best effort
+quadrant	4	Fast but tolerant
+title	Five applications: timing vs availability
+type	quadrantChart

@@ -1,0 +1,85 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b96f126a9452a67f
+accept	yes
+attribute	CREDENTIAL	string	host
+attribute	CREDENTIAL	string	id	PK
+attribute	CREDENTIAL	string	token
+attribute	CREDENTIAL	string	username
+attribute	FILE_NODE	int	size
+attribute	FILE_NODE	string	id	PK
+attribute	FILE_NODE	string	name
+attribute	FILE_NODE	string	path
+attribute	FILE_NODE	string	repoId	FK
+attribute	FILE_NODE	string	type
+attribute	REPOSITORY	datetime	lastSynced
+attribute	REPOSITORY	string	branch
+attribute	REPOSITORY	string	id	PK
+attribute	REPOSITORY	string	name
+attribute	REPOSITORY	string	url
+attribute	SYNC_LOG	datetime	finishedAt
+attribute	SYNC_LOG	datetime	startedAt
+attribute	SYNC_LOG	string	error
+attribute	SYNC_LOG	string	id	PK
+attribute	SYNC_LOG	string	repoId	FK
+attribute	SYNC_LOG	string	status
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	CREDENTIAL	CREDENTIAL
+entity	FILE_NODE	FILE_NODE
+entity	REPOSITORY	REPOSITORY
+entity	SYNC_LOG	SYNC_LOG
+label	CREDENTIAL
+label	FILE_NODE
+label	REPOSITORY
+label	SYNC_LOG
+label	branch
+label	contains
+label	datetime
+label	datetime
+label	datetime
+label	error
+label	finishedAt
+label	has
+label	host
+label	id
+label	id
+label	id
+label	id
+label	int
+label	lastSynced
+label	name
+label	name
+label	path
+label	repoId
+label	repoId
+label	size
+label	startedAt
+label	status
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	token
+label	type
+label	url
+label	username
+label	uses
+relation	REPOSITORY	CREDENTIAL	zero-or-more	one	identifying	uses
+relation	REPOSITORY	FILE_NODE	one	zero-or-more	identifying	contains
+relation	REPOSITORY	SYNC_LOG	one	zero-or-more	identifying	has
+type	er

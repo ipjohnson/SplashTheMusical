@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 80e6ef5f396846fd
+accept	yes
+actor	B	Budget Manager	participant
+actor	C	Config/Logging	participant
+actor	DB	SQLite State	participant
+actor	NS	nightshift run	participant
+actor	O	Orchestrator	participant
+actor	P	Provider Selector	participant
+actor	R	Reports	participant
+actor	S	Scheduler (cron/launchd/systemd/daemon)	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	NS	B	solid	filled	Calculate allowance(s)
+message	NS	C	solid	filled	Load config + init logging
+message	NS	DB	solid	filled	Open DB + load state
+message	NS	O	solid	filled	Plan → Implement → Review
+message	NS	P	solid	filled	Choose provider (preference + budget)
+message	NS	R	solid	filled	Save run report + daily summary
+message	NS	S	dashed	filled	Exit
+message	O	DB	solid	filled	Record task + project runs
+message	S	NS	solid	filled	Start run
+type	sequence

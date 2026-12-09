@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 25eeaa8e518dccfd
+box	edge	CAT --> SETS	164	128.5	36	0
+box	edge	S0 --> R0	582	72	316	40.15
+box	edge	S0 --> S1	582	128.5	56	0
+box	edge	S0 --> S2	582	144.85	56	120.65
+box	edge	S1 --> R1	794	128.5	104	108.15
+box	edge	S2 --> R1	794	258.45	104	7.05
+box	edge	SETS --> S0	356	128.5	70	0
+box	group	REP	878	19.05	200	296
+box	group	STAGES	406	12	412	321
+box	node	CAT	12	74.5	152	108
+box	node	R0	902	67.05	152	87
+box	node	R1	902	204.05	152	87
+box	node	S0	430	85	152	87
+box	node	S1	642	85	152	87
+box	node	S2	642	222	152	87
+box	node	SETS	204	85	152	87
+canvas	4	4	1082	337
+font	Liberation Sans	552

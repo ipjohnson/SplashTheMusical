@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d3bc8088575f9396
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	n0	n1	none	arrow	thick
+group	lg	Legend	lg0,lg1,lg2
+node	lg0	Theorem	rect
+node	lg1	Unproven gap (sorry)	rect
+node	lg2	Arrows mean uses	rect
+node	n0	main Unproven gap (sorry)	rounded
+node	n1	Unfinished helper lemma. bad_helper Unproven gap (sorry)	hex
+preamble-title	main - lemmas
+type	flowchart-v2

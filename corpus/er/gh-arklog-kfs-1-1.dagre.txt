@@ -1,0 +1,24 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e113844f5db179c7
+layout	1
+graph	TB	140	20	80	8	8
+node	entity-Host-0		100	81
+node	entity-Test-1		100	81
+node	entity-Docker-2		100	81
+node	entity-Kernel-3		100	81
+node	entity-Documentation-4		134.171875	81
+edge	entity-Host-0	entity-Test-1	id_entity-Host-0_entity-Test-1_0	1	1	48.25	21	10	c
+edge	entity-Host-0	entity-Docker-2	id_entity-Host-0_entity-Docker-2_1	1	1	20.234375	21	10	c
+edge	entity-Docker-2	entity-Kernel-3	id_entity-Docker-2_entity-Kernel-3_2	1	1	48.25	21	10	c
+edge	entity-Docker-2	entity-Documentation-4	id_entity-Docker-2_entity-Documentation-4_3	1	1	48.25	21	10	c
+size	501.62890625	461
+place	entity-Host-0	178	48.5	100	81
+place	entity-Test-1	58	230.5	100	81
+place	entity-Docker-2	298	230.5	100	81
+place	entity-Kernel-3	169.45703125	412.5	100	81
+place	entity-Documentation-4	426.54296875	412.5	134.171875	81
+route	entity-Host-0	entity-Test-1	id_entity-Host-0_entity-Test-1_0	58	139.5	128,86.41666666666666 58,139.5 58,190
+route	entity-Host-0	entity-Docker-2	id_entity-Host-0_entity-Docker-2_1	298	139.5	228,86.41666666666666 298,139.5 298,190
+route	entity-Docker-2	entity-Kernel-3	id_entity-Docker-2_entity-Kernel-3_2	169.45703125	321.5	248,265.8967241012551 169.45703125,321.5 169.45703125,372
+route	entity-Docker-2	entity-Documentation-4	id_entity-Docker-2_entity-Documentation-4_3	426.54296875	321.5	348,265.8967241012551 426.54296875,321.5 426.54296875,372

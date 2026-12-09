@@ -1,0 +1,43 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6a3630b82d7724c0
+accept	yes
+attribute	COMPONENT	string	description
+attribute	COMPONENT	string	name
+attribute	COMPONENT	string	source_files
+attribute	DATASTORE	string	status		UNKNOWN/NONE
+attribute	PROJECT	string	go_module		github.com/dshills/aperture
+attribute	PROJECT	string	name		aperture
+attribute	PROJECT	string	root_path		/Users/dshills/Development/projects/aperture
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	COMPONENT	COMPONENT
+entity	DATASTORE	DATASTORE
+entity	PROJECT	PROJECT
+label	/Users/dshills/Development/projects/aperture
+label	COMPONENT
+label	DATASTORE
+label	PROJECT
+label	UNKNOWN/NONE
+label	aperture
+label	contains
+label	description
+label	github.com/dshills/aperture
+label	go_module
+label	interacts with (None Detected)
+label	name
+label	name
+label	root_path
+label	source_files
+label	status
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+relation	COMPONENT	DATASTORE	one	zero-or-more	identifying	interacts with (None Detected)
+relation	PROJECT	COMPONENT	one	zero-or-more	identifying	contains
+type	er

@@ -1,0 +1,42 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c4818aa5587b15b4
+layout	1
+graph	TB	50	20	50	8	8
+node	Routing		0	0
+node	Triage		0	0
+node	Patient		0	0
+node	A	Patient	152	66
+node	B	Triage	152	66
+node	C	Triage	152	66
+node	D	Triage	152	45
+node	E	Triage	171	171
+node	F	Routing	152	66
+node	G	Routing	152	45
+node	H	Routing	152	45
+edge	A	B	L_A_B_0	1	1	0	0	10	c
+edge	B	C	L_B_C_0	1	1	0	0	10	c
+edge	C	D	L_C_D_0	1	1	0	0	10	c
+edge	D	E	L_D_E_0	1	1	0	0	10	c
+edge	E	F	L_E_F_0	1	1	63	21	10	c
+edge	E	G	L_E_G_0	1	1	59.125	21	10	c
+edge	E	H	L_E_H_0	1	1	90.234375	21	10	c
+size	662	917
+place	Routing	321	851	626	116
+place	Triage	313.375	448	468.75	548
+place	Patient	321	66	222	116
+place	A	321	66	152	66
+place	B	321	232	152	66
+place	C	321	348	152	66
+place	D	321	453.5	152	45
+place	E	321	611.5	171	171
+place	F	119	851	152	66
+place	G	321	851	152	45
+place	H	523	851	152	45
+route	A	B	L_A_B_0			321,99 321,124 321,149 321,174 321,199
+route	B	C	L_B_C_0			321,265 321,290 321,315
+route	C	D	L_C_D_0			321,381 321,406 321,431
+route	D	E	L_D_E_0			321,476 321,501 321,526
+route	E	F	L_E_F_0	119	757.5	235.5,658.2710396039604 119,722 119,757.5 119,793 119,818
+route	E	G	L_E_G_0	321	757.5	321,697 321,722 321,757.5 321,793 321,828.5
+route	E	H	L_E_H_0	523	757.5	406.5,658.2710396039604 523,722 523,757.5 523,793 523,828.5

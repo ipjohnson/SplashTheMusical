@@ -1,0 +1,11 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2ed915036168913c
+box	field	0-7	1	15	251	32
+box	field	16-31	513	15	507	32
+box	field	32-63	1	62	1019	32
+box	field	64-95	1	109	1019	32
+box	field	8-15	257	15	251	32
+box	title	Tiny message protocol	442.883	155.114	140.233	15.99
+canvas	0	0	1026	188
+font	Liberation Sans	172

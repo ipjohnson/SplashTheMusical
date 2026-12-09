@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9128191e27ac469f
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid	No
+edge	D	F	none	arrow	solid	Yes
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid	Approved
+edge	G	I	none	arrow	solid	Rejected
+edge	H	J	none	arrow	solid
+edge	J	K	none	arrow	solid
+node	A	Brugerforespørgsel i en MCP-klient	rect
+node	B	Klienten udfører OAuth med serveren	rect
+node	C	list_connections	rect
+node	D	Målnetværk tilsluttet?	diam
+node	E	Agent rapporterer hvilke der mangler	rect
+node	F	create_post uden scheduledTime -> kladde	rect
+node	G	Menneske gennemgår kladden	rect
+node	H	update_post: status=scheduled	rect
+node	I	delete_post	rect
+node	J	Serveren publicerer på det planlagte tidspunkt	rect
+node	K	linkedin_post_stats for engagement	rect
+type	flowchart-v2

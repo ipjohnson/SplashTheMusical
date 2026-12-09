@@ -1,0 +1,16 @@
+flowchart LR
+  CAT["neuron-lens<br>catalog:<br>image-labelled<br>neurons"] --> SETS["object sets,<br>32-64 poles<br>each"]
+  SETS --> S0
+  subgraph STAGES["Stages, Gemma 4 12B base"]
+    direction TB
+    S0["Stage 0<br>below the<br>no-object level?"] --> S1["Stage 1<br>what lifts or<br>deepens it?"]
+    S0 --> S2["Stage 2<br>repeats, delay,<br>attention window"]
+  end
+  subgraph REP["Replications"]
+    direction TB
+    R0["Stage 0 again:<br>Qwen3-8B-Base,<br>localizer sets"]
+    R1["Stage 1 again:<br>190 fresh<br>objects"]
+  end
+  S0 --> R0
+  S1 --> R1
+  S2 -.-> R1

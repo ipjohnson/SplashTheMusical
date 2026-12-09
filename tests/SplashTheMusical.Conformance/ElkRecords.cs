@@ -65,11 +65,27 @@ internal sealed record ElkSection(
 /// <summary>Reads the ELK files the oracle writes. <c>tools/oracle/README.md</c> describes the format.</summary>
 internal static class ElkRecords
 {
-	/// <summary>Every ELK file of the corpus, relative to the corpus folder, in ordinal order.</summary>
-	public static IEnumerable<string> Files(string corpus) =>
+	/// <summary>
+	/// Every ELK file of the corpus, relative to the corpus folder, in ordinal order. The layered engine's measures and
+	/// their lists of docs/layered-layout are held on the upstream, hand-written and fuzz cases, so the third-party cases
+	/// of <see cref="IsThirdParty"/> are left out unless <paramref name="thirdParty"/> is set. L0 to L4 and the ledgers
+	/// judge those.
+	/// </summary>
+	public static IEnumerable<string> Files(string corpus, bool thirdParty = false) =>
 		Directory.EnumerateFiles(corpus, "*.elk.txt", SearchOption.AllDirectories)
 			.Select(path => Path.GetRelativePath(corpus, path).Replace('\\', '/'))
+			.Where(file => thirdParty || !IsThirdParty(file))
 			.Order(StringComparer.Ordinal);
+
+	/// <summary>
+	/// Whether a case or one of its files, such as <c>flowchart/gh-owner-repo-1</c>, is a <c>gh</c> or <c>ms</c> case that
+	/// <c>mise run corpus-third-party</c> writes from <c>corpus/third-party.tsv</c>.
+	/// </summary>
+	public static bool IsThirdParty(string name)
+	{
+		var file = name[(name.LastIndexOf('/') + 1)..];
+		return file.StartsWith("gh-", StringComparison.Ordinal) || file.StartsWith("ms-", StringComparison.Ordinal);
+	}
 
 	public static List<ElkRecord> Read(string path) => Parse(File.ReadLines(path), path);
 

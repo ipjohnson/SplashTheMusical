@@ -1,0 +1,176 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8bfeca0fa14ad22e
+accept	yes
+drawn	yes
+event	D-constants-provenance	Every constant carries a provenance tag
+event	D-dense-retrieval	REJECTED Dense embeddings / RRF / cross-encoder for evidence retrie
+event	D-dynamic-confidence-rejected	REJECTED Dynamic per-message confidence scaling
+event	D-ece-recalibration	REJECTED Recalibrate confidence to reduce Expected Calibration Erro
+event	D-evidence-cap	REJECTED Cap evidence at k=1 or k=2 instead of the shipped policy
+event	D-golden-hash	Pin the output hash, and keep a RE-PIN LOG
+event	D-hermetic-default	Tests clear credentials by default
+event	D-local-asr	REJECTED Replace hosted ASR with local Whisper
+event	D-media-scoping	Image text may escalate safety but must not redefine inten
+event	D-pool-widening	REJECTED Widen the evidence candidate pool to all user history
+event	D-quiet-hours	REJECTED Per-user quiet-hours personalisation
+event	D-rerank-signals	REJECTED Temporal / metadata / behaviour re-ranking of evidence
+event	D-rule-engine	Deterministic rule engine over an LLM classifier
+event	D-visual-model	REJECTED A visual model beyond OCR
+event	F-01-dynamic-confidence	Dynamic confidence lost to a constant
+event	F-03-handler-depth	KeyError ran before the row-level exception handler
+event	F-04-strict-decoding	BOM / invalid UTF-8 aborted the whole load
+event	F-07-cwd-paths	Media paths resolved from the working directory, not the d
+event	F-11-vision-truncation	Vision output universally truncated mid-word
+event	F-16-distress-lexicon	SELF-INFLICTED - a distress rule promoted a real-estate rob
+event	F-17-deobfuscation	The fix disabled itself - de-obfuscation destroyed word bou
+event	F-19-contradictory-rules	Two rules encoded opposite policies for the same message
+event	F-20-ocr-wrong-conclusion	'The images carry no signal' was a conclusion about two ve
+event	F-21-image-mime	Image MIME type guessed from the filename extension
+event	F-23-redos	Catastrophic regex backtracking on adversarial input
+event	F-25-silent-arbitration	LLM arbitration was silently ON whenever any key was prese
+event	F-28-audio-mime	Audio MIME guessed from the filename -- same class, other
+event	F-29-pytest-abort	Bare `pytest` aborted the entire suite
+event	F-32-import-order	The suite passed only by accident of alphabetical import o
+event	F-33-nondeterministic-test	A determinism test asserted that a hosted service is bit-s
+event	F-34-audit-mutates	A performance benchmark overwrote the submission artifact
+event	F-41-unsubscribe	A marketing unsubscribe footer was not treated as promotio
+event	F-42-bm25	Similarity metric structurally preferred short boilerplate
+event	F-43-id-shape	Mention detection assumed the SHAPE of a user id
+event	F-44-timestamp-sort	History ordered by raw string sort of timestamps
+event	F-45-copied-wording	A lexicon term was copied verbatim from one sample sentenc
+event	F-48-ocr-cost	Local OCR cost 0.25s -> 45s and 7 MB -> 500 MB of heap
+event	F-ablation-harness	Ablation harness measured nothing and reported a clean zer
+event	F-leakage-false-blocker	Label-leakage audit fired a BLOCKER on a healthy repositor
+event	F-prober-artifacts	Reachability prober reported 3 dead rules and 7 shadowed -
+label	'The images carry no signal' was a conclusion about two ve
+label	1-build
+label	2-multimodal
+label	3-meta-audit
+label	4-hardening
+label	A determinism test asserted that a hosted service is bit-s
+label	A lexicon term was copied verbatim from one sample sentenc
+label	A marketing unsubscribe footer was not treated as promotio
+label	A performance benchmark overwrote the submission artifact
+label	Ablation harness measured nothing and reported a clean zer
+label	Audio MIME guessed from the filename -- same class, other
+label	BOM / invalid UTF-8 aborted the whole load
+label	Bare `pytest` aborted the entire suite
+label	Catastrophic regex backtracking on adversarial input
+label	D-constants-provenance
+label	D-dense-retrieval
+label	D-dynamic-confidence-rejected
+label	D-ece-recalibration
+label	D-evidence-cap
+label	D-golden-hash
+label	D-hermetic-default
+label	D-local-asr
+label	D-media-scoping
+label	D-pool-widening
+label	D-quiet-hours
+label	D-rerank-signals
+label	D-rule-engine
+label	D-visual-model
+label	Deterministic rule engine over an LLM classifier
+label	Dynamic confidence lost to a constant
+label	Engineering history
+label	Every constant carries a provenance tag
+label	F-01-dynamic-confidence
+label	F-03-handler-depth
+label	F-04-strict-decoding
+label	F-07-cwd-paths
+label	F-11-vision-truncation
+label	F-16-distress-lexicon
+label	F-17-deobfuscation
+label	F-19-contradictory-rules
+label	F-20-ocr-wrong-conclusion
+label	F-21-image-mime
+label	F-23-redos
+label	F-25-silent-arbitration
+label	F-28-audio-mime
+label	F-29-pytest-abort
+label	F-32-import-order
+label	F-33-nondeterministic-test
+label	F-34-audit-mutates
+label	F-41-unsubscribe
+label	F-42-bm25
+label	F-43-id-shape
+label	F-44-timestamp-sort
+label	F-45-copied-wording
+label	F-48-ocr-cost
+label	F-ablation-harness
+label	F-leakage-false-blocker
+label	F-prober-artifacts
+label	History ordered by raw string sort of timestamps
+label	Image MIME type guessed from the filename extension
+label	Image text may escalate safety but must not redefine inten
+label	KeyError ran before the row-level exception handler
+label	LLM arbitration was silently ON whenever any key was prese
+label	Label-leakage audit fired a BLOCKER on a healthy repositor
+label	Local OCR cost 0.25s -> 45s and 7 MB -> 500 MB of heap
+label	Media paths resolved from the working directory, not the d
+label	Mention detection assumed the SHAPE of a user id
+label	Pin the output hash, and keep a RE-PIN LOG
+label	REJECTED A visual model beyond OCR
+label	REJECTED Cap evidence at k=1 or k=2 instead of the shipped policy
+label	REJECTED Dense embeddings / RRF / cross-encoder for evidence retrie
+label	REJECTED Dynamic per-message confidence scaling
+label	REJECTED Per-user quiet-hours personalisation
+label	REJECTED Recalibrate confidence to reduce Expected Calibration Erro
+label	REJECTED Replace hosted ASR with local Whisper
+label	REJECTED Temporal / metadata / behaviour re-ranking of evidence
+label	REJECTED Widen the evidence candidate pool to all user history
+label	Reachability prober reported 3 dead rules and 7 shadowed -
+label	SELF-INFLICTED - a distress rule promoted a real-estate rob
+label	Similarity metric structurally preferred short boilerplate
+label	Tests clear credentials by default
+label	The fix disabled itself - de-obfuscation destroyed word bou
+label	The suite passed only by accident of alphabetical import o
+label	Two rules encoded opposite policies for the same message
+label	Vision output universally truncated mid-word
+period	1-build	D-dynamic-confidence-rejected
+period	1-build	D-rule-engine
+period	1-build	F-01-dynamic-confidence
+period	1-build	F-03-handler-depth
+period	1-build	F-04-strict-decoding
+period	1-build	F-07-cwd-paths
+period	1-build	F-11-vision-truncation
+period	1-build	F-16-distress-lexicon
+period	1-build	F-17-deobfuscation
+period	1-build	F-19-contradictory-rules
+period	2-multimodal	D-media-scoping
+period	2-multimodal	F-20-ocr-wrong-conclusion
+period	2-multimodal	F-21-image-mime
+period	2-multimodal	F-28-audio-mime
+period	3-meta-audit	D-golden-hash
+period	3-meta-audit	D-hermetic-default
+period	3-meta-audit	F-23-redos
+period	3-meta-audit	F-25-silent-arbitration
+period	3-meta-audit	F-29-pytest-abort
+period	3-meta-audit	F-32-import-order
+period	3-meta-audit	F-33-nondeterministic-test
+period	3-meta-audit	F-34-audit-mutates
+period	3-meta-audit	F-ablation-harness
+period	3-meta-audit	F-leakage-false-blocker
+period	3-meta-audit	F-prober-artifacts
+period	4-hardening	D-constants-provenance
+period	4-hardening	D-dense-retrieval
+period	4-hardening	D-ece-recalibration
+period	4-hardening	D-evidence-cap
+period	4-hardening	D-local-asr
+period	4-hardening	D-pool-widening
+period	4-hardening	D-quiet-hours
+period	4-hardening	D-rerank-signals
+period	4-hardening	D-visual-model
+period	4-hardening	F-41-unsubscribe
+period	4-hardening	F-42-bm25
+period	4-hardening	F-43-id-shape
+period	4-hardening	F-44-timestamp-sort
+period	4-hardening	F-45-copied-wording
+period	4-hardening	F-48-ocr-cost
+section	1-build
+section	2-multimodal
+section	3-meta-audit
+section	4-hardening
+title	Engineering history
+type	timeline

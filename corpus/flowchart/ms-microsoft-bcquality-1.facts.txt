@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5c0f93ea2dff6036
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	E	none	arrow	solid	2 invoke entry.md
+edge	A	S	none	arrow	solid	4 invoke dispatched skill
+edge	E	A	none	arrow	solid	3 dispatch record
+edge	O	A	none	arrow	solid	1 trigger + task context
+edge	P	R	none	arrow	solid	6 emit
+edge	R	O	none	arrow	solid	7 integrate
+edge	S	P	none	arrow	solid	5 execute
+node	A	Agent	rect
+node	E	Entry routing skill	rect
+node	O	Host or orchestrator	rect
+node	P	Source → Relevance → Worklist → Action reading READ · DO on demand	rect
+node	R	Findings report or read-only guidance report	rect
+node	S	Action skill e.g. al-code-review	rect
+type	flowchart-v2

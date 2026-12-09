@@ -1,0 +1,47 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3e503e149250da26
+accept	yes
+attribute	Environment	Architecture: TEXT;
+attribute	Environment	Context: TEXT;
+attribute	Environment	Environment_ID: INTEGER; PRIMARY KEY; AUTO INCREMENT;
+attribute	Environment	OS_name: TEXT;
+attribute	Environment	OS_version: TEXT;
+attribute	Secnetperf_builds_table	Advanced_build_config: TEXT;
+attribute	Secnetperf_builds_table	Build_date_time: TEXT;
+attribute	Secnetperf_builds_table	Secnetperf_commit: TEXT; PRIMARY KEY;
+attribute	Secnetperf_builds_table	TLS_enabled: INTEGER;
+attribute	Secnetperf_latency_stats	P0: REAL;
+attribute	Secnetperf_latency_stats	P50: REAL;
+attribute	Secnetperf_latency_stats	P90: REAL;
+attribute	Secnetperf_latency_stats	P999999: REAL;
+attribute	Secnetperf_latency_stats	P99999: REAL;
+attribute	Secnetperf_latency_stats	P9999: REAL;
+attribute	Secnetperf_latency_stats	P999: REAL;
+attribute	Secnetperf_latency_stats	P99: REAL;
+attribute	Secnetperf_latency_stats	Secnetperf_latency_stats_ID: INTEGER; PRIMARY KEY; AUTO INCREMENT;
+attribute	Secnetperf_test_runs	Client_environment_ID: INTEGER; FOREIGN KEY;
+attribute	Secnetperf_test_runs	Result: REAL;
+attribute	Secnetperf_test_runs	Run_date: TEXT;
+attribute	Secnetperf_test_runs	Secnetperf_commit: TEXT; FOREIGN KEY;
+attribute	Secnetperf_test_runs	Secnetperf_latency_stats_ID: INTEGER; FOREIGN KEY;
+attribute	Secnetperf_test_runs	Secnetperf_test_ID: TEXT; FOREIGN KEY;
+attribute	Secnetperf_test_runs	Server_environment_ID: INTEGER; FOREIGN KEY;
+attribute	Secnetperf_test_runs	io: TEXT;
+attribute	Secnetperf_test_runs	tls: TEXT;
+attribute	Secnetperf_tests	Kernel_mode: INTEGER;
+attribute	Secnetperf_tests	Run_arguments: TEXT;
+attribute	Secnetperf_tests	Secnetperf_test_ID: TEXT; PRIMARY KEY;
+class	Environment	Environment
+class	Secnetperf_builds_table	Secnetperf_builds_table
+class	Secnetperf_latency_stats	Secnetperf_latency_stats
+class	Secnetperf_test_runs	Secnetperf_test_runs
+class	Secnetperf_tests	Secnetperf_tests
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+relation	Environment	Secnetperf_test_runs	triangle	none	solid
+relation	Secnetperf_builds_table	Secnetperf_test_runs	triangle	none	solid
+relation	Secnetperf_latency_stats	Secnetperf_test_runs	triangle	none	solid
+relation	Secnetperf_tests	Secnetperf_test_runs	triangle	none	solid
+type	classDiagram

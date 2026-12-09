@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a5cef2d6255d3930
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+label	two
+set	A		10
+set	B		10
+type	venn
+union	A,B	one	2.5
+union	A,B	two	1

@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7390150e841f6911
+accept	yes
+actor	API	API	participant
+actor	Atk	Logged-in user (attacker)	actor
+actor	DB	Database	participant
+block	rect
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	API	DB	solid	filled	SELECT * WHERE id = 1001
+message	API	DB	solid	filled	SELECT * WHERE id = 1002 (no owner check)
+message	Atk	API	solid	filled	GET /invoices/1001 (own invoice)
+message	Atk	API	solid	filled	GET /invoices/1002 (someone else's)
+message	DB	Atk	dashed	filled	Leaks another customer's invoice
+message	DB	Atk	dashed	filled	OK
+note	over	API,DB	Fix: WHERE id = 1002 AND owner_id = current_user
+type	sequence

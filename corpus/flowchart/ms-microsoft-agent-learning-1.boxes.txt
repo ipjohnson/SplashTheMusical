@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0db126a8b97bcda2
+box	edge	CPE --> COSMOS	682.641	168	161.281	21
+box	edge	SPE --> STG	682.641	305	161.281	21
+box	edge	VM --> CPE	236	189	290.641	43.6
+box	edge	VM --> SPE	236	261.4	290.641	43.6
+box	edge-label	VM --> CPE	330	181.3	106.641	21
+box	edge-label	VM --> SPE	330	290.7	106.641	21
+box	group	PESUB	506.641	108	235.281	254
+box	group	RG	12	12	1011.922	398
+box	group	VMSUB	60	145	200	180
+box	group	VNET	36	60	729.922	326
+box	node	COSMOS	847.922	103.5	152	129
+box	node	CPE	530.641	156	152	66
+box	node	SPE	530.641	272	152	66
+box	node	STG	847.922	282.5	152	87
+box	node	VM	84	193	152	108
+canvas	4	4	1027.922	414
+font	Liberation Sans	590

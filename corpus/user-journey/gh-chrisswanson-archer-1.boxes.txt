@@ -1,0 +1,36 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 38df12065e057acb
+box	face	Discuss / Agent reads, changes, replies, resolves	1810	285	30	30
+box	face	Discuss / Comment, then publish held comments	1610	315	30	30
+box	face	Discuss / Select elements and ask about them	1410	315	30	30
+box	face	Explain / Validate and fix from diagnostics	810	285	30	30
+box	face	Explain / Write a diagram or a note with fences	610	285	30	30
+box	face	Explain / present_diagram opens the page	1010	315	30	30
+box	face	Explain / set_emphasis walks through a flow	1210	315	30	30
+box	face	Keep it true / Diagram edited live, change notice shown	2010	285	30	30
+box	face	Keep it true / Edit the diagram in the page	2410	345	30	30
+box	face	Keep it true / Staleness from covers and git	2210	345	30	30
+box	face	Set up / Plugin starts archer mcp in the host	410	315	30	30
+box	face	Set up / archer init writes archer.toml and .archer	210	285	30	30
+box	person	Agent	50	53.224	41.811	17.219
+box	person	Person	50	73.224	50.636	17.219
+box	section	Discuss	1350	50	550	50
+box	section	Explain	550	50	750	50
+box	section	Keep it true	1950	50	550	50
+box	section	Set up	150	50	350	50
+box	task	Discuss / Agent reads, changes, replies, resolves	1750	110	150	50
+box	task	Discuss / Comment, then publish held comments	1550	110	150	50
+box	task	Discuss / Select elements and ask about them	1350	110	150	50
+box	task	Explain / Validate and fix from diagnostics	750	110	150	50
+box	task	Explain / Write a diagram or a note with fences	550	110	150	50
+box	task	Explain / present_diagram opens the page	950	110	150	50
+box	task	Explain / set_emphasis walks through a flow	1150	110	150	50
+box	task	Keep it true / Diagram edited live, change notice shown	1950	110	150	50
+box	task	Keep it true / Edit the diagram in the page	2350	110	150	50
+box	task	Keep it true / Staleness from covers and git	2150	110	150	50
+box	task	Set up / Plugin starts archer mcp in the host	350	110	150	50
+box	task	Set up / archer init writes archer.toml and .archer	150	110	150	50
+box	title	A working session with Archer (score: how well today's code supports the step)	150	-5.995	1282.091	38.154
+canvas	0	-25	2700	540
+font	Liberation Sans	1042

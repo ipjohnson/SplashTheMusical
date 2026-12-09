@@ -1,0 +1,16 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6aa4568ecd8ceeb4
+layout	1
+graph	TB	50	20	50	8	8
+node	places_index_new_mills_html		152	129
+node	places_index_new_mills_html_s1_Page_body		152	45
+node	places_index_new_mills_html_s1_Page_body_i1		160.640625	66
+edge	places_index_new_mills_html	places_index_new_mills_html_s1_Page_body	L_places_index_new_mills_html_places_index_new_mills_html_s1_Page_body_0	1	1	0	0	10	c
+edge	places_index_new_mills_html_s1_Page_body	places_index_new_mills_html_s1_Page_body_i1	L_places_index_new_mills_html_s1_Page_body_places_index_new_mills_html_s1_Page_body_i1_0	1	1	0	0	10	c
+size	176.640625	356
+place	places_index_new_mills_html	88.3203125	72.5	152	129
+place	places_index_new_mills_html_s1_Page_body	88.3203125	209.5	152	45
+place	places_index_new_mills_html_s1_Page_body_i1	88.3203125	315	160.640625	66
+route	places_index_new_mills_html	places_index_new_mills_html_s1_Page_body	L_places_index_new_mills_html_places_index_new_mills_html_s1_Page_body_0			88.3203125,137 88.3203125,162 88.3203125,187
+route	places_index_new_mills_html_s1_Page_body	places_index_new_mills_html_s1_Page_body_i1	L_places_index_new_mills_html_s1_Page_body_places_index_new_mills_html_s1_Page_body_i1_0			88.3203125,232 88.3203125,257 88.3203125,282

@@ -1,0 +1,11 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fdeb8884c8c7324f
+box	card	t1	107.5	-275	185	44
+box	card	t2	312.5	-275	185	44
+box	card	t3	517.5	-275	185	44
+box	column	doing	305	-300	200	79
+box	column	done	510	-300	200	79
+box	column	todo	100	-300	200	79
+canvas	90	-310	630	99
+font	Liberation Sans	96

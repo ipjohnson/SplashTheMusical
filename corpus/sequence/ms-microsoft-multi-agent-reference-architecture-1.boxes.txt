@@ -1,0 +1,83 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 48d5484227a0e7da
+box	actor	AgReg	927	0	150	73
+box	actor	Agent1	1443	0	150	73
+box	actor	Agent2	1643	0	150	73
+box	actor	Class	692	0	150	73
+box	actor	KnowL	1871	0	150	73
+box	actor	Orch	461	0	150	73
+box	actor	StorL	2071	0	150	73
+box	actor	Super	1127	0	150	73
+box	actor	User	0	0	150	73
+box	actor	UserApp	246	0	150	73
+box	actor-bottom	AgReg	927	1579	150	73
+box	actor-bottom	Agent1	1443	1579	150	73
+box	actor-bottom	Agent2	1643	1579	150	73
+box	actor-bottom	Class	692	1579	150	73
+box	actor-bottom	KnowL	1871	1579	150	73
+box	actor-bottom	Orch	461	1579	150	73
+box	actor-bottom	StorL	2071	1579	150	73
+box	actor-bottom	Super	1127	1579	150	73
+box	actor-bottom	User	0	1579	150	73
+box	actor-bottom	UserApp	246	1579	150	73
+box	message	AgReg --> Class	774	455	227	0
+box	message	Agent1 --> Agent1	1519	997.381	45	23.238
+box	message	Agent1 --> KnowL	1519	823	420	0
+box	message	Agent1 --> Super	1209	1147	308	0
+box	message	Agent2 --> Agent2	1719	1071.381	45	23.238
+box	message	Agent2 --> KnowL	1719	911	220	0
+box	message	Agent2 --> Super	1209	1191	508	0
+box	message	Class --> AgReg	768	411	227	0
+box	message	Class --> Class	768	335.381	45	23.238
+box	message	Class --> Orch	543	499	223	0
+box	message	KnowL --> Agent1	1525	867	420	0
+box	message	KnowL --> Agent2	1725	955	220	0
+box	message	Orch --> Class	537	293	223	0
+box	message	Orch --> Orch	537	541.381	45	23.238
+box	message	Orch --> StorL	537	205	1602	0
+box	message	Orch --> StorL #2	537	1427	1602	0
+box	message	Orch --> Super	537	617	658	0
+box	message	Orch --> UserApp	328	1515	207	0
+box	message	StorL --> Orch	543	249	1602	0
+box	message	StorL --> Orch #2	543	1471	1602	0
+box	message	Super --> Agent1	1203	735	308	0
+box	message	Super --> Agent2	1203	779	508	0
+box	message	Super --> Orch	543	1383	658	0
+box	message	Super --> Super	1203	659.381	45	23.238
+box	message	Super --> Super #2	1203	1233.381	45	23.238
+box	message	Super --> Super #3	1203	1307.381	45	23.238
+box	message	User --> UserApp	76	117	238	0
+box	message	UserApp --> Orch	322	161	207	0
+box	message	UserApp --> User	82	1559	238	0
+box	message-text	AgReg --> Class	807.557	431.407	160.886	18.12
+box	message-text	Agent1 --> Agent1	1407.887	975.407	222.225	18.12
+box	message-text	Agent1 --> KnowL	1653.46	799.407	151.08	18.12
+box	message-text	Agent1 --> Super	1261.232	1123.407	203.537	18.12
+box	message-text	Agent2 --> Agent2	1607.888	1049.407	222.225	18.12
+box	message-text	Agent2 --> KnowL	1753.46	887.407	151.08	18.12
+box	message-text	Agent2 --> Super	1361.232	1167.407	203.537	18.12
+box	message-text	Class --> AgReg	799.336	387.407	165.327	18.12
+box	message-text	Class --> Class	651.568	313.407	232.864	18.12
+box	message-text	Class --> Orch	574.58	475.407	160.84	17.763
+box	message-text	KnowL --> Agent1	1655.898	843.407	158.203	17.763
+box	message-text	KnowL --> Agent2	1755.898	931.407	158.203	17.763
+box	message-text	Orch --> Class	589.905	269.407	118.19	18.12
+box	message-text	Orch --> Orch	438.794	519.407	196.44	17.763
+box	message-text	Orch --> StorL	1238.013	181.407	199.975	18.12
+box	message-text	Orch --> StorL #2	1266.438	1403.407	143.123	17.763
+box	message-text	Orch --> Super	683.742	593.407	364.516	18.12
+box	message-text	Orch --> UserApp	359.559	1491.407	144.881	18.12
+box	message-text	StorL --> Orch	1283.124	225.407	121.752	17.763
+box	message-text	StorL --> Orch #2	1283.54	1447.407	120.919	18.12
+box	message-text	Super --> Agent1	1233.907	711.407	246.187	18.12
+box	message-text	Super --> Agent2	1333.907	755.407	246.187	18.12
+box	message-text	Super --> Orch	773.794	1359.407	196.413	18.12
+box	message-text	Super --> Super	1022.824	637.407	360.352	18.12
+box	message-text	Super --> Super #2	1127.9	1211.407	150.201	18.12
+box	message-text	Super --> Super #3	1098.572	1285.407	208.856	18.12
+box	message-text	User --> UserApp	107.017	93.407	175.967	18.12
+box	message-text	UserApp --> Orch	358.902	137.407	134.195	18.12
+box	message-text	UserApp --> User	133.463	1535.407	135.074	18.12
+canvas	-50	-10	2321	1703
+font	Liberation Sans	1988

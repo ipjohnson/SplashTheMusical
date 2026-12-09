@@ -1,0 +1,42 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source be492059c70f6837
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	E	F	none	arrow	solid
+edge	F	G	none	arrow	solid	Sí
+edge	F	H	none	arrow	solid	No
+edge	G	I	none	arrow	solid
+edge	H	I	none	arrow	solid
+edge	I	J	none	arrow	solid	Sí
+edge	I	K	none	arrow	solid	No
+edge	K	L	none	arrow	solid
+edge	L	M	none	arrow	solid	Sí
+edge	L	N	none	arrow	solid	No
+edge	N	O	none	arrow	solid
+edge	O	P	none	arrow	solid
+edge	P	Q	none	arrow	solid
+node	A	Inicio	rect
+node	B	Inicializar	rect
+node	C	Para dia=1..7	rect
+node	D	Leer cantidad	rect
+node	E	Acumular total	rect
+node	F	cantidad<20	diam
+node	G	cont_inferior_20++	rect
+node	H	--	rect
+node	I	cantidad<10	diam
+node	J	Mostrar ALERTA	rect
+node	K	--	rect
+node	L	cantidad > mayor_cantidad	diam
+node	M	Actualizar mayor_cantidad y dia_mayor	rect
+node	N	--	rect
+node	O	Fin Para	rect
+node	P	Calcular promedio y Mostrar resultados	rect
+node	Q	Fin	rect
+type	flowchart-v2

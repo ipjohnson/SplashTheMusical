@@ -1,0 +1,68 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5e29f1a66005c7b1
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	CUSTOMER	CUSTOMER
+entity	INVENTORY_BALANCE	INVENTORY_BALANCE
+entity	ORDER_STATUS	ORDER_STATUS
+entity	PAYMENT	PAYMENT
+entity	PRODUCT	PRODUCT
+entity	PRODUCT_CATEGORY	PRODUCT_CATEGORY
+entity	REGION	REGION
+entity	SALES_ORDER	SALES_ORDER
+entity	SALES_ORDER_LINE	SALES_ORDER_LINE
+entity	STOCK_MOVEMENT	STOCK_MOVEMENT
+entity	SUPPORT_TICKET	SUPPORT_TICKET
+entity	TICKET_EVENT	TICKET_EVENT
+entity	WAREHOUSE	WAREHOUSE
+label	CUSTOMER
+label	INVENTORY_BALANCE
+label	ORDER_STATUS
+label	PAYMENT
+label	PRODUCT
+label	PRODUCT_CATEGORY
+label	REGION
+label	SALES_ORDER
+label	SALES_ORDER_LINE
+label	STOCK_MOVEMENT
+label	SUPPORT_TICKET
+label	TICKET_EVENT
+label	WAREHOUSE
+label	classifies
+label	concerns
+label	contains
+label	groups
+label	holds
+label	hosts
+label	moves
+label	opens
+label	paid_by
+label	parent_of
+label	places
+label	records
+label	records
+label	serves
+label	ships_to
+label	sold_as
+label	stocked_as
+relation	CUSTOMER	SALES_ORDER	one	zero-or-more	identifying	places
+relation	CUSTOMER	SUPPORT_TICKET	one	zero-or-more	identifying	opens
+relation	ORDER_STATUS	SALES_ORDER	one	zero-or-more	identifying	classifies
+relation	PRODUCT	INVENTORY_BALANCE	one	zero-or-more	identifying	stocked_as
+relation	PRODUCT	SALES_ORDER_LINE	one	zero-or-more	identifying	sold_as
+relation	PRODUCT	STOCK_MOVEMENT	one	zero-or-more	identifying	moves
+relation	PRODUCT_CATEGORY	PRODUCT	one	zero-or-more	identifying	groups
+relation	PRODUCT_CATEGORY	PRODUCT_CATEGORY	zero-or-one	zero-or-more	identifying	parent_of
+relation	REGION	CUSTOMER	one	zero-or-more	identifying	serves
+relation	REGION	SALES_ORDER	one	zero-or-more	identifying	ships_to
+relation	REGION	WAREHOUSE	one	zero-or-more	identifying	hosts
+relation	SALES_ORDER	PAYMENT	one	zero-or-one	identifying	paid_by
+relation	SALES_ORDER	SALES_ORDER_LINE	one	one-or-more	identifying	contains
+relation	SALES_ORDER	SUPPORT_TICKET	zero-or-one	zero-or-more	identifying	concerns
+relation	SUPPORT_TICKET	TICKET_EVENT	one	one-or-more	identifying	records
+relation	WAREHOUSE	INVENTORY_BALANCE	one	zero-or-more	identifying	holds
+relation	WAREHOUSE	STOCK_MOVEMENT	one	zero-or-more	identifying	records
+type	er

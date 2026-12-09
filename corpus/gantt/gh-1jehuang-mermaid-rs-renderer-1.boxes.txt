@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 276c8474274911fa
+box	section	Delivery	10	128	39.734	12.283
+box	section	Research	10	68	47.078	12
+box	task	Delivery / Implement	453	98	171	20
+box	task	Delivery / Ship	618.686	144.686	22.627	22.627
+box	task	Delivery / Test	624	122	85	20
+box	task	Research / Analyze	75	50	122	20
+box	task	Research / Prototype	197	74	85	20
+box	task-text	Delivery / Implement	512.82	101.5	51.359	12.283
+box	task-text	Delivery / Ship	645	149.5	22.031	12.283
+box	task-text	Delivery / Test	656.406	125.5	20.188	12
+box	task-text	Research / Analyze	116.43	53.5	39.141	12.283
+box	task-text	Research / Prototype	215.953	77.5	47.094	12.283
+box	title	Build Plan	351.469	9	81.063	20
+canvas	0	0	784	220
+font	Liberation Sans	258

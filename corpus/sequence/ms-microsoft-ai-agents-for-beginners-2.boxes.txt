@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 83ad6d4c007cec69
+box	actor	Host	201	0	150	92
+box	actor	Server	435	0	150	92
+box	actor	User	0	0	150	92
+box	actor-bottom	Host	201	457	150	92
+box	actor-bottom	Server	435	457	150	92
+box	actor-bottom	User	0	457	150	92
+box	block	loop प्रगतिको अपडेटहरू	64	198	457	137
+box	message	Host --> Server	277	188	226	0
+box	message	Host --> User	82	325	193	0
+box	message	Host --> User #2	82	437	193	0
+box	message	Server --> Host	283	279	226	0
+box	message	Server --> Host #2	283	389	226	0
+box	message	User --> Host	76	140	193	0
+box	message-text	Host --> Server	310.75	160.659	159.097	19.2
+box	message-text	Host --> User	134.054	299.419	89.885	17.816
+box	message-text	Host --> User #2	154.804	409.659	48.381	19.024
+box	message-text	Server --> Host	314.234	253.419	163.528	17.816
+box	message-text	Server --> Host #2	338.563	353.219	114.227	22
+box	message-text	User --> Host	107.625	112.659	131	19.2
+canvas	-50	-10	685	600
+font	Apple Color Emoji	2
+font	Kohinoor Devanagari	254
+font	Liberation Sans	136

@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d6a945cf6806198e
+accept	yes
+attribute	DocumentFileInfo	+SourceCodeKind SourceCodeKind
+attribute	DocumentFileInfo	+bool IsGenerated
+attribute	DocumentFileInfo	+bool IsLinked
+attribute	DocumentFileInfo	+string FilePath
+attribute	DocumentFileInfo	+string LogicalPath
+class	DocumentFileInfo	DocumentFileInfo
+class	IEquatable	IEquatable<DocumentFileInfo>
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	DocumentFileInfo	+.ctor(string FilePath, string LogicalPath, bool IsLinked, bool IsGenerated, SourceCodeKind SourceCodeKind) : DocumentFileInfo
+relation	IEquatable	DocumentFileInfo	triangle	none	solid	implements
+type	classDiagram

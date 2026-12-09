@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 66874f213ee01be8
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	q_init	none	arrow	solid	PausableWithAccessControl(adminRoleTransferDelay, admin)
+edge	q_check_receiver	q_set_receiver	none	arrow	solid	_setReceiver(receiver)
+edge	q_final	[*]end@root	none	arrow	solid
+edge	q_init	q_set_auction	none	arrow	solid	_setAuction(auction)
+edge	q_set_auction	q_check_receiver	none	arrow	solid	receiver != address(0)
+edge	q_set_auction	q_final	none	arrow	solid	receiver == address(0)
+edge	q_set_receiver	q_final	none	arrow	solid
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+node	q_check_receiver	q_check_receiver	rounded
+node	q_final	q_final	rounded
+node	q_init	q_init	rounded
+node	q_set_auction	q_set_auction	rounded
+node	q_set_receiver	q_set_receiver	rounded
+note	q_init	INV-001: admin must be non-zero (enforced by PausableWithAccessControl) INV-002: auction must pass _setAuction validation before constructor completes
+preamble-title	constructor (AuctionBidder)
+type	stateDiagram

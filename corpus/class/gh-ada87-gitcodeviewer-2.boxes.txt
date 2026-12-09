@@ -1,0 +1,15 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 45bc23ff64e9ec12
+box	class	Priority	12	758	134.5	198
+box	class	Task	111.961	364	127.75	240
+box	class	TaskManager	72.004	12	207.664	198
+box	class	TaskStatus	186.5	758	171.844	198
+box	relation	Task --> Priority	79.25	621.25	78.628	136.75
+box	relation	Task --> TaskStatus	193.794	621.25	78.628	136.75
+box	relation	TaskManager --> Task	175.836	210	0	148
+box	relation-label	Task --> Priority	67.75	676.5	22.578	21
+box	relation-label	Task --> TaskStatus	260.922	676.5	22.578	21
+box	relation-label	TaskManager --> Task	146.836	270.5	57.594	21
+canvas	4	4	362.344	960
+font	Liberation Sans	556

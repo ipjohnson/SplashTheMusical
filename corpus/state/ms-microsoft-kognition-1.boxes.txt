@@ -1,0 +1,29 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8b3495420f229c84
+box	edge	Degraded --> Ready	166.57	839.5	72.07	136.5
+box	edge	Degraded --> Terminated	152.07	1013	53.667	116.5
+box	edge	Ready --> Degraded	65.5	834	72.07	136.5
+box	edge	Ready --> Terminated	195.57	834	166.404	295.5
+box	edge	Registered --> Validating	304.771	103	136.173	291.5
+box	edge	Terminated --> [*]end@root	141.193	1172	64.544	44.5
+box	edge	Validating --> Ready	166.57	437	118.867	354.5
+box	edge	[*]start@root --> Registered	460.277	26	0	34.5
+box	edge-label	Degraded --> Ready	138.641	894	200	42
+box	edge-label	Degraded --> Terminated	52.07	1053	200	42
+box	edge-label	Ready --> Degraded	12	904.5	106.641	21
+box	edge-label	Ready --> Terminated	323.974	984	75.516	21
+box	edge-label	Registered --> Validating	246.771	241	115.937	21
+box	edge-label	Validating --> Ready	109.07	606.5	114.406	21
+box	node	Degraded	84.07	976	136	37
+box	node	Ready	98.57	797	136	37
+box	node	Registered	392.277	66	136	37
+box	node	Terminated	157.07	1135	136	37
+box	node	Validating	236.771	400	136	37
+box	node	[*]end@root	134.193	1222	14.013	14
+box	node	[*]start@root	453.277	12	14	14
+box	note	Registered	426.708	222	150	114
+box	note	Terminated	233.948	1291	150	135
+box	note	Validating	337.906	556	150	177
+canvas	4	4	604.708	1454
+font	Liberation Sans	804

@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9d3cd63e3bfa21e4
+accept	yes
+actor	Client	vipnode client	participant
+actor	ClientNode	ClientNode (nodeA)	participant
+actor	Host	vipnode host	participant
+actor	HostNode	HostNode (nodeB)	participant
+actor	Pool	vipnode pool	participant
+block	loop	Keepalive
+block	loop	Keepalive
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Client	ClientNode	solid	none	admin_addTrustedPeer(nodeB)
+message	Client	Pool	solid	filled	vipnode_client(nodeA)
+message	ClientNode	HostNode	solid	none	👋 👋
+message	ClientNode	Pool	dashed	cross	vipnode_update(peers, nodeInfo)
+message	Host	HostNode	solid	none	admin_addTrustedPeer(nodeA)
+message	Host	Pool	dashed	cross	👍
+message	Host	Pool	solid	filled	vipnode_host(nodeB)
+message	HostNode	Pool	dashed	cross	vipnode_update(peers, nodeInfo)
+message	Pool	Client	solid	filled	{"nodes": [nodeB]}
+message	Pool	Host	dashed	cross	whitelist(nodeA)
+type	sequence

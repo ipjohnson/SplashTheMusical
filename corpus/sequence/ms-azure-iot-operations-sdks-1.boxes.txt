@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d160bca7be9e3841
+box	actor	App	0	0	150	73
+box	actor	Broker	457	0	150	73
+box	actor	TelemetrySender	200	0	150	73
+box	actor-bottom	App	0	343	150	73
+box	actor-bottom	Broker	457	343	150	73
+box	actor-bottom	TelemetrySender	200	343	150	73
+box	message	App --> TelemetrySender	76	117	192	0
+box	message	Broker --> TelemetrySender	282	279	245	0
+box	message	TelemetrySender --> App	82	323	192	0
+box	message	TelemetrySender --> Broker	276	235	245	0
+box	message	TelemetrySender --> TelemetrySender	276	159.381	45	23.238
+box	message-text	App --> TelemetrySender	111.078	94.219	121.844	17.32
+box	message-text	Broker --> TelemetrySender	372.102	256.219	65.797	17.016
+box	message-text	TelemetrySender --> App	129.977	300.219	96.047	17.32
+box	message-text	TelemetrySender --> Broker	305.336	212.219	187.328	17.32
+box	message-text	TelemetrySender --> TelemetrySender	165.297	138.219	221.406	17.32
+canvas	-50	-10	707	467
+font	Liberation Sans	280

@@ -1,0 +1,56 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7099ac7a30111af8
+accept	yes
+drawn	yes
+label	AI services (669)
+label	Assets + social (687)
+label	Automation (670)
+label	Booking system (686)
+label	Chatwoot/WhatsApp (689)
+label	Dashboard (690)
+label	Data intelligence (688)
+label	Embeds / API / multi-city
+label	Host vertical (675)
+label	Lead-gen engine (684)
+label	Marketing pages host/venues (660,661)
+label	Marketplace (672)
+label	Nightclub/Restaurant/Cafe/Venue verticals
+label	P1 Foundation
+label	P2 Growth
+label	P3 Marketplace
+label	P4 Intelligence
+label	P5 Automation Platform
+label	Partner DB schema + RLS (683)
+label	Partner Platform — implementation sequence
+label	Partner copilot (685)
+label	Revenue config (668)
+label	Signals + personalization
+label	Signup wizard (665)
+label	Sponsor + Agency verticals (681,682)
+section	P1 Foundation
+section	P2 Growth
+section	P3 Marketplace
+section	P4 Intelligence
+section	P5 Automation Platform
+task	P1 Foundation	Dashboard (690)	a4	2026-06-16 00:00	2026-06-26 00:00
+task	P1 Foundation	Host vertical (675)	a7	2026-07-03 00:00	2026-07-10 00:00
+task	P1 Foundation	Lead-gen engine (684)	a2	2026-06-16 00:00	2026-06-23 00:00
+task	P1 Foundation	Marketing pages host/venues (660,661)	a5	2026-06-09 00:00	2026-06-19 00:00
+task	P1 Foundation	Partner DB schema + RLS (683)	a1	2026-06-09 00:00	2026-06-16 00:00
+task	P1 Foundation	Revenue config (668)	a6	2026-06-26 00:00	2026-07-03 00:00
+task	P1 Foundation	Signup wizard (665)	a3	2026-06-16 00:00	2026-06-26 00:00
+task	P2 Growth	AI services (669)	b1	2026-07-10 00:00	2026-07-20 00:00
+task	P2 Growth	Assets + social (687)	b5	2026-06-26 00:00	2026-07-06 00:00
+task	P2 Growth	Automation (670)	b4	2026-07-20 00:00	2026-07-27 00:00
+task	P2 Growth	Booking system (686)	b3	2026-06-26 00:00	2026-07-06 00:00
+task	P2 Growth	Chatwoot/WhatsApp (689)	b6	2026-06-16 00:00	2026-06-23 00:00
+task	P2 Growth	Data intelligence (688)	b7	2026-06-16 00:00	2026-06-26 00:00
+task	P2 Growth	Partner copilot (685)	b2	2026-06-16 00:00	2026-06-26 00:00
+task	P2 Growth	Sponsor + Agency verticals (681,682)	b8	2026-07-20 00:00	2026-07-30 00:00
+task	P3 Marketplace	Marketplace (672)	c1	2026-07-20 00:00	2026-08-03 00:00
+task	P3 Marketplace	Nightclub/Restaurant/Cafe/Venue verticals	c2	2026-07-10 00:00	2026-07-24 00:00
+task	P4 Intelligence	Signals + personalization	d1	2026-06-26 00:00	2026-07-10 00:00
+task	P5 Automation Platform	Embeds / API / multi-city	e1	2026-08-03 00:00	2026-08-24 00:00
+title	Partner Platform — implementation sequence
+type	gantt

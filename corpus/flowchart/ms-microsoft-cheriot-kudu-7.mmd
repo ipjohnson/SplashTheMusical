@@ -1,0 +1,15 @@
+flowchart LR
+  ISS[Issuer] -->|IR slot A or B| DEC[EX1<br/>decode and<br/>address generation]
+  CX[Complex unit<br/>AMO] --> DEC
+  DEC --> IF[lsu_if<br/>request staging]
+  IF --> LSU[load_store_unit]
+  LSU <-->|data bus| MEM[(Data memory)]
+  LSU <-->|CSR port| CSR[(CSR file)]
+  LSU --> WB[wb_fifo]
+  WB --> CMT[Committer]
+  WAW[waw_fifo] -.->|wrsv| CMT
+  DC[dcache] -.->|snoops requests and responses| LSU
+  DC -.->|forwarding| ISS
+  CMT -.->|committed capability loads| TRVK[cheri_trvk_stage]
+  TRVK <-->|TSMAP port| TS[(TSMAP)]
+  TRVK -.->|clear tag| RF[(Register file)]

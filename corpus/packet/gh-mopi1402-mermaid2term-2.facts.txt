@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8735f13832c3f1bc
+accept	yes
+drawn	yes
+field	0	3	Version
+field	16	31	Total Length with a very long name
+field	32	32	F
+field	4	7	IHL
+field	8	15	Type of Service
+label	F
+label	IHL
+label	Total Length with a very long name
+label	Type of Service
+label	Version
+type	packet

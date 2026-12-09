@@ -1,0 +1,10 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 05a677df1bdb73aa
+accept	yes
+class	AddOperation	AddOperation
+class	Calculator	Calculator
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+type	classDiagram

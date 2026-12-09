@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d47b1d06669e99bd
+accept	yes
+actor	REST_Preview	REST-Preview-AzureRestPreview (Learn's DevOps Org)	participant
+actor	User	User	participant
+actor	spec_api_doc_preview	spec - api-doc-preview (Azure SDK Org)	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	REST_Preview	spec_api_doc_preview	dashed	filled	Pipeline completes
+message	User	spec_api_doc_preview	solid	filled	Opens a Pull Request
+message	spec_api_doc_preview	REST_Preview	solid	filled	Launches REST-Preview-AzureRestPreview pipeline
+message	spec_api_doc_preview	REST_Preview	solid	filled	Waits for completion
+message	spec_api_doc_preview	User	solid	filled	Interprets results and sets PR status
+message	spec_api_doc_preview	spec_api_doc_preview	solid	filled	Generates onboarding info for changed files
+type	sequence

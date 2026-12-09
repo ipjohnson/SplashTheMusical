@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cf32e3e0b7ce97d0
+accept	yes
+actor	Framework	Framework	participant
+actor	PostValidation	PostValidation	participant
+actor	PreValidation	PreValidation	participant
+actor	Reporting	Reporting	participant
+actor	TestExecution	TestExecution	participant
+actor	User	User	participant
+block	alt	Pre-Validation Successful
+config	look	"neo"
+config	theme	"redux-color"
+divider	Pre-Validation Failed
+drawn	yes
+message	Framework	PostValidation	solid	filled	Run Post-Validation
+message	Framework	PreValidation	solid	filled	Run Pre-Validation Checks
+message	Framework	Reporting	solid	filled	Generate Failure Report
+message	Framework	Reporting	solid	filled	Generate Reports
+message	Framework	TestExecution	solid	filled	Execute Test Case
+message	PostValidation	Framework	dashed	filled	Validation Results
+message	PreValidation	Framework	dashed	filled	Validation Results
+message	Reporting	User	dashed	filled	Failure Report
+message	Reporting	User	dashed	filled	Test Reports
+message	TestExecution	Framework	dashed	filled	Test Results
+message	User	Framework	solid	filled	Execute Test Suite
+type	sequence

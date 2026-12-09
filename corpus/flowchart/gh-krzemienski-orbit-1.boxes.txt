@@ -1,0 +1,28 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source da5a20e8aba3647c
+box	edge	AC --> N	164	204.5	56	0
+box	edge	CB --> N	164	212.833	56	161.667
+box	edge	EV --> GAP	769.562	162	36	34.833
+box	edge	EV --> LED	769.562	212.167	36	34.833
+box	edge	GAP --> DASH	961.563	166.167	36	38.333
+box	edge	GAP --> RPT	961.563	119.5	36	38.333
+box	edge	N --> RANK	376	204.5	36	0
+box	edge	PL --> N	164	119.5	56	80.833
+box	edge	RANK --> EV	568	204.5	36	0
+box	edge	TE --> N	164	208.667	56	80.833
+box	edge	UI --> N	164	34.5	56	161.667
+box	node	AC	12	182	152	45
+box	node	CB	12	352	152	45
+box	node	DASH	1001.563	182	152	45
+box	node	EV	608	171.5	161.562	66
+box	node	GAP	809.562	139.5	152	45
+box	node	LED	809.562	224.5	152	45
+box	node	N	224	182	152	45
+box	node	PL	12	97	152	45
+box	node	RANK	416	171.5	152	66
+box	node	RPT	1001.563	97	152	45
+box	node	TE	12	267	152	45
+box	node	UI	12	12	152	45
+canvas	4	4	1157.563	401
+font	Liberation Sans	368

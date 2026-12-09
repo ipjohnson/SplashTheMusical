@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant C as client
+  participant S as system under test
+  participant I as new instance
+  Note over C: t0
+  C->>S: activate (create Pod, claim, Clone, snapshot load)
+  S-->>C: address (t_addr)
+  loop every 1 ms until a 200
+    C->>I: POST /incr
+  end
+  I-->>C: first byte of the first 200 (t_first_byte)

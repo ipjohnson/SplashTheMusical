@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b0221f046e848159
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	B	D	none	arrow	solid
+edge	C	G	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	D	F	none	arrow	solid
+edge	E	G	none	arrow	solid
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid
+node	A	Autoregressive target decoding	rect
+node	B	Speculative decoding	rect
+node	C	Independent small draft model	rect
+node	D	Architectural draft heads	rect
+node	E	Qwen3.5 MTP	rect
+node	F	EAGLE-style hidden-state drafting	rect
+node	G	Target-logit verification	rect
+node	H	Exact target distribution preserved by rejection sampling	rect
+type	flowchart-v2

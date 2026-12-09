@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 192f411ef5db4941
+box	edge	AGENT --> MCP	356	46.908	228	17.167
+box	edge	AGENT --> RESULT	356	87.074	36	72.5
+box	edge	COSMOS --> MCP	744	62.241	230.859	3.191
+box	edge	MCP --> AGENT	360	62.241	228	13.333
+box	edge	MCP --> COSMOS	740	43.716	230.859	3.191
+box	edge	TX --> AGENT	164	75.574	36	0
+box	edge-label	AGENT --> MCP	409.742	36.408	124.516	21
+box	edge-label	COSMOS --> MCP	845.816	54.932	154.859	21
+box	edge-label	MCP --> AGENT	411.695	64.574	120.609	21
+box	edge-label	MCP --> COSMOS	741.41	36.408	100.406	21
+box	node	AGENT	204	42.574	152	66
+box	node	COSMOS	974.859	12	144	85.149
+box	node	MCP	588	21.574	152	66
+box	node	RESULT	396	126.574	152	66
+box	node	TX	12	53.074	152	45
+canvas	4	4	1122.859	196.574
+font	Liberation Sans	354

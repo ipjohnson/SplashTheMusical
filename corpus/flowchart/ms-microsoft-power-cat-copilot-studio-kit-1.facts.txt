@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e2861106c5fbdacd
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AAD	App	none	arrow	solid
+edge	MSAL	AAD	arrow	arrow	solid
+edge	MSAL	Cache	none	arrow	solid
+edge	PCF	DV	none	arrow	solid
+edge	PCF	MSAL	none	arrow	solid
+edge	PCF	SDK	none	arrow	solid
+edge	SDK	Agent	arrow	arrow	solid
+group	subGraph0	Browser Environment	Cache,MSAL,PCF
+group	subGraph1	Authentication Services	AAD,App
+group	subGraph2	Power Platform Services	Agent,DV,SDK
+node	AAD	Azure Active Directory	rect
+node	Agent	Copilot Studio Agent	rect
+node	App	Azure App Registration	rect
+node	Cache	In-Memory Token Cache	rect
+node	DV	Dataverse	rect
+node	MSAL	MSAL Browser Library	rect
+node	PCF	Agent Test Runner PCF	rect
+node	SDK	Agent SDK APIs	rect
+type	flowchart-v2

@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f057204288d90303
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	F	E	none	arrow	dotted	not compared
+node	A	Use Case durable user goal	rect
+node	B	Automation Contract draft runtime anchors	rect
+node	C	Static-Demo Scenario Test tutorial and smoke candidate	rect
+node	D	Future Blazor Workflow same intended outcome	rect
+node	E	Future Parity Review compare outcome and behavior	rect
+node	F	Non-goals for parity DOM structure CSS layout component hierarchy	rect
+preamble-title	Use-Case To Automation And Parity Chain
+type	flowchart-v2

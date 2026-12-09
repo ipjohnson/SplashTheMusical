@@ -1,0 +1,21 @@
+flowchart TD
+    ExternalTraffic[External Traffic] --> AzureLB[Azure Load Balancer<br/>Public IP]
+    AzureLB --> NSG[NSG<br/>ARM, Geneva, SAW IP Tags]
+    NSG --> AKSCluster[AKS Service Cluster]
+    AKSCluster --> IstioGateway[Istio Ingress Gateway<br/>aks-istio-ingress namespace]
+    IstioGateway --> GatewayResource[Gateway Resource<br/>Hostname-based routing]
+    GatewayResource --> RPFrontend[RP Frontend API]
+    GatewayResource --> Sessiongate[Sessiongate API]
+    GatewayResource --> AdminAPI[Admin API]
+
+    KeyVault[Azure Key Vault] --> TLSCerts[TLS Certificates]
+    TLSCerts --> CSIStore[CSI Secret Store]
+    CSIStore --> IstioGateway
+
+    DNSRecords[DNS Records] --> AzureLB
+
+    style AzureLB fill:#e1f5fe
+    style IstioGateway fill:#f3e5f5
+    style RPFrontend fill:#e8f5e8
+    style Sessiongate fill:#fff3e0,stroke-dasharray: 5 5
+    style AdminAPI fill:#fff3e0,stroke-dasharray: 5 5

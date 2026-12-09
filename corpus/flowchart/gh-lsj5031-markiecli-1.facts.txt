@@ -1,0 +1,40 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 122fed7d73b8b6b7
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid	Yes
+edge	B	D	none	arrow	solid	No
+edge	C	F	none	arrow	thick
+edge	D	E	none	arrow	solid
+edge	E	C	none	arrow	solid
+edge	F	G	none	arrow	dotted	REST
+edge	F	L	none	circle	dotted
+edge	G	H	none	arrow	solid
+edge	G	I	none	arrow	solid
+edge	H	J	none	arrow	solid
+edge	I	J	none	arrow	solid
+edge	J	K	none	arrow	solid
+edge	L	M	none	cross	solid
+edge	L	N	arrow	arrow	solid
+group	Backend	Backend	F,G,H,I,J,K
+group	Frontend	Frontend	A,B,C,D,E
+group	Monitoring	Monitoring	L,M,N
+node	A	Start	stadium
+node	B	Is authenticated?	diam
+node	C	Dashboard	rect
+node	D	Login Module	fr-rect
+node	E	Session DB	cyl
+node	F	API Gateway	odd
+node	G	Load Balancer	hex
+node	H	Service A	trap-b
+node	I	Service B	trap-t
+node	J	Cache	cyl
+node	K	Central DB	circle
+node	L	Metrics	hex
+node	M	Alert System	rect
+node	N	Grafana	rect
+type	flowchart-v2

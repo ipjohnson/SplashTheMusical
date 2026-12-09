@@ -1,0 +1,36 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 576a9eea200d5166
+box	edge	browser --> nginx	-298.69	-180.083	159.825	182.036
+box	edge	controller --> model	270.052	-311.313	349.416	421.905
+box	edge	dataset --> notebooks	-210.843	304.578	0	120.735
+box	edge	fastapi --> react	55.496	-180.083	174.556	0
+box	edge	fastapi --> router	270.052	-391.313	148.757	251.23
+box	edge	model --> encoders	310.052	150.591	120.603	0
+box	edge	model --> fastapi	270.052	-140.083	0	250.675
+box	edge	model --> metadata	270.052	190.591	0	121.058
+box	edge	nginx --> react	-58.865	-180.083	34.361	182.036
+box	edge	notebooks --> model	-210.843	110.591	480.895	193.987
+box	edge	react --> browser	-298.69	-180.083	274.186	0
+box	edge	react --> fastapi	55.496	-180.083	174.556	0
+box	edge	router --> controller	458.81	-351.313	120.659	0
+box	edge	user --> browser	-499.469	-180.083	120.778	0
+box	group	backend	187.552	-433.813	514.416	353.23
+box	group	client	-621.969	-262.583	374.778	182
+box	group	data	-322.843	182.078	224	382.735
+box	group	frontend	-188.865	-262.583	286.861	364.036
+box	group	ml	171.052	68.091	382.103	383.058
+box	service	browser	-386.537	-220.083	95.694	103.807
+box	service	controller	579.468	-391.313	80	103.807
+box	service	dataset	-254.395	425.313	87.104	121.407
+box	service	encoders	430.655	110.591	80	103.807
+box	service	fastapi	230.052	-220.083	80	103.807
+box	service	metadata	230.052	311.65	80	103.807
+box	service	model	214.93	110.591	110.244	103.807
+box	service	nginx	-145.103	-38.047	92.476	103.807
+box	service	notebooks	-250.843	224.578	80	121.407
+box	service	react	-24.504	-220.083	80	103.807
+box	service	router	378.81	-391.313	80	103.807
+box	service	user	-579.469	-220.083	80	103.807
+canvas	-661.969	-473.813	1403.937	1078.627
+font	Liberation Sans	340

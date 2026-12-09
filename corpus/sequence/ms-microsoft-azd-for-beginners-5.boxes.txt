@@ -1,0 +1,39 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9f33789de1343f3c
+box	actor	AppInsights	841.5	0	158	90
+box	actor	Gateway	210.5	0	153	90
+box	actor	Order	623.5	0	160	90
+box	actor	Product	413.5	0	160	90
+box	actor	User	0	0	150	90
+box	actor-bottom	AppInsights	841.5	738	158	90
+box	actor-bottom	Gateway	210.5	738	153	90
+box	actor-bottom	Order	623.5	738	160	90
+box	actor-bottom	Product	413.5	738	160	90
+box	actor-bottom	User	0	738	150	90
+box	message	Gateway --> AppInsights	288	225	625.5	0
+box	message	Gateway --> AppInsights #2	288	671	625.5	0
+box	message	Gateway --> Order	288	448	408.5	0
+box	message	Gateway --> Product	288	269	198.5	0
+box	message	Gateway --> User	82	627	204	0
+box	message	Order --> AppInsights	704.5	539	209	0
+box	message	Order --> Gateway	294	583	408.5	0
+box	message	Product --> AppInsights	494.5	360	419	0
+box	message	Product --> Gateway	294	404	198.5	0
+box	message	User --> Gateway	76	134	204	0
+box	message-text	Gateway --> AppInsights	490.121	202.04	221.758	17.517
+box	message-text	Gateway --> AppInsights #2	486.273	648.04	229.455	17.517
+box	message-text	Gateway --> Order	443.243	425.04	97.514	17.036
+box	message-text	Gateway --> Product	319.998	246.04	134.004	17.517
+box	message-text	Gateway --> User	115.512	604.04	136.976	17.517
+box	message-text	Order --> AppInsights	735.61	516.04	146.781	17.517
+box	message-text	Order --> Gateway	448.644	560.04	98.712	17.036
+box	message-text	Product --> AppInsights	630.609	337.04	146.781	17.517
+box	message-text	Product --> Gateway	340.073	381.04	105.854	17.036
+box	message-text	User --> Gateway	106.994	111.04	142.012	17.517
+box	note	Correlation by Trace ID	828	681	185	37
+box	note	Parent ID: abc123	413.5	279	160	37
+box	note	Parent ID: abc123 #2	623.5	458	160	37
+box	note	Start Trace: abc123	207	144	160	37
+canvas	-50	-10	1113	879
+font	Liberation Sans	1008

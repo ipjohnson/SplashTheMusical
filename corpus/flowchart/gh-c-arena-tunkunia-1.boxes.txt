@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1bc01067299a9787
+box	edge	analysis_design --> business_modeling	168	37.333	228	20.583
+box	edge	analysis_design --> implementation	548	45	36	22.333
+box	edge	business_modeling --> requirements	164	73.25	36	20.583
+box	edge	implementation --> requirements	360	75.667	228	22.333
+box	edge	implementation --> testing	740	71.5	36	0
+box	edge	requirements --> analysis_design	356	52.667	36	37
+box	edge	testing --> deployment	932	71.5	36	0
+box	node	analysis_design	396	12	152	66
+box	node	business_modeling	12	32.583	152	66
+box	node	deployment	972	49	152	45
+box	node	implementation	588	49	152	45
+box	node	project_management	12	138.583	152	66
+box	node	requirements	204	71.333	152	45
+box	node	testing	780	49	152	45
+canvas	4	4	1128	208.583
+font	Liberation Sans	198

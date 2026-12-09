@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 193ffad3d76e552a
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	C	none	arrow	solid
+edge	A	F2	none	arrow	solid
+edge	A	K	none	arrow	solid
+edge	A	T	none	arrow	solid
+edge	C	F1	none	arrow	solid
+edge	F1	R	none	arrow	solid
+edge	F2	R	none	arrow	solid
+edge	H	R	none	arrow	solid
+edge	K	R	none	arrow	solid
+edge	T	L	none	arrow	solid
+edge	T	R	none	arrow	solid
+edge	U	A	none	arrow	solid
+node	A	IAA Navigator	rect
+node	C	Create IAA Adaptive Card	rect
+node	F1	Create IAA Request flow	rect
+node	F2	Advance IAA Workflow Stage flow	rect
+node	H	Authorized human reviewers	rect
+node	K	SharePoint knowledge source	rect
+node	L	IAA Line Items list	rect
+node	R	IAA Requests list	rect
+node	T	Native SharePoint tools	rect
+node	U	Authorized user	rect
+type	flowchart-v2

@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cef5400256944384
+accept	yes
+actor	AI	Application Insights	participant
+actor	App	Team alpha app	participant
+actor	Entra	Microsoft Entra ID	participant
+actor	GW	APIM gateway	participant
+actor	Model	Shared deployment (chat)	participant
+actor	Proj	Foundry project team-alpha	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	App	Entra	solid	filled	Get token for Foundry (DefaultAzureCredential)
+message	App	GW	solid	filled	POST /aigw/openai/deployments/chat/chat/completions?api-version=... api-key: alpha key, x-team: alpha
+message	App	Proj	solid	filled	connections.get("ai-gateway-team-alpha", include_credentials=True)
+message	Entra	App	dashed	filled	Access token (app or member identity)
+message	Entra	GW	dashed	filled	Gateway token
+message	GW	AI	solid	open	Token metric (Team = team-alpha, Deployment = chat)
+message	GW	App	dashed	filled	200 + x-tokens-consumed, x-remaining-tokens
+message	GW	Entra	solid	filled	Managed identity token for cognitiveservices.azure.com
+message	GW	GW	solid	filled	Delete api-key, Authorization, x-team, ?api-key
+message	GW	GW	solid	filled	Product present? Deployment allowed?
+message	GW	GW	solid	filled	Reconcile budget with actual usage
+message	GW	GW	solid	filled	Resolve subscription -> product team-alpha
+message	GW	GW	solid	filled	Token limit (counter key team-alpha): estimate prompt, check budget
+message	GW	Model	solid	filled	Same body, Authorization: Bearer gateway token
+message	Model	GW	dashed	filled	200 with usage
+message	Proj	App	dashed	filled	target = gateway URL + /aigw, credentials.api_key = alpha key
+type	sequence

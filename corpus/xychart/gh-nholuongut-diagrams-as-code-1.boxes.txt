@@ -1,0 +1,30 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ffdcc52dfb7025c5
+box	axis	x	67.359	468	632.641	27
+box	axis	y	5	42.15	61.359	424.85
+box	axis-title	y	5	183.45	17	142.25
+box	category	2023-04	67.359	479	51.391	16
+box	category	2023-05	99.651	479	51.391	16
+box	category	2023-06	131.943	479	51.391	16
+box	category	2023-07	164.234	479	51.391	16
+box	category	2023-08	196.526	479	51.391	16
+box	category	2023-09	228.818	479	51.391	16
+box	category	2023-10	261.109	479	51.391	16
+box	category	2023-11	293.924	479	50.344	16
+box	category	2023-12	325.693	479	51.391	16
+box	category	2024-01	357.984	479	51.391	16
+box	category	2024-02	390.276	479	51.391	16
+box	category	2024-03	422.568	479	51.391	16
+box	category	2024-04	454.859	479	51.391	16
+box	category	2024-05	487.151	479	51.391	16
+box	category	2024-06	519.443	479	51.391	16
+box	category	2024-07	551.734	479	51.391	16
+box	category	2024-08	584.026	479	51.391	16
+box	category	2024-09	616.318	479	51.391	16
+box	category	2024-10	648.609	479	51.391	16
+box	plot	plot	78.523	50.15	610.313	416.85
+box	series	0	78.523	50.15	610.313	416.85
+box	title	Git Commits per Month	280.875	8.356	205.609	22.15
+canvas	0	0	700	500
+font	Liberation Sans	400

@@ -1,0 +1,54 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 51694c721f95d6e9
+box	edge	A --> B	532.499	570	87.364	56
+box	edge	A --> C	401.668	570	87.364	56
+box	edge	B --> D	430.489	675	175.725	104
+box	edge	B --> E	660.811	675	207.646	104
+box	edge	B --> F	632.489	675	1.024	104
+box	edge	B --> G	205.541	675	373.374	104
+box	edge	C --> D	385.998	675	1.024	104
+box	edge	C --> E	448.677	675	359.329	104
+box	edge	C --> F	417.337	675	171.685	104
+box	edge	C --> G	139.126	675	215.533	104
+box	edge	COBOL --> A	375.304	417	135.461	104
+box	edge	DOCTOR --> ENV	737.037	126	79.267	56
+box	edge	ENV --> PROVIDERS	715.304	231	0	20
+box	edge	H --> PostLMF	841.848	974.5	0	46.5
+box	edge	I --> I	817.697	1156	12	23
+box	edge	K --> PORTAL	411.333	985	0	36
+box	edge	LMF --> H	399.333	852	442.515	46.5
+box	edge	LMF --> K	411.333	852	0	36
+box	edge	LMF --> PORTAL	216.667	852	170.667	169
+box	edge	PORTAL_SETUP --> ENV	614.304	126	79.267	56
+box	edge	PROVIDERS --> LMF	541.765	393	173.538	80
+box	edge	PostLMF --> J	841.848	1262	0	36
+box	edge-label	I --> I	704	1157	111.297	21
+box	group	CONFIG	490.304	12	450	405
+box	group	LMF	37.911	477	925.797	375
+box	group	PORTAL	12	1025	604	159
+box	group	PROVIDERS	514.304	255	402	138
+box	group	PostLMF	769.697	1025	258	237
+box	group	VSCode	793.697	1073	210	165
+box	node	A	434.765	525	152	45
+box	node	AZURE	538.304	313.5	152	45
+box	node	B	540.816	630	158.094	45
+box	node	C	312.519	630	178.297	45
+box	node	CHAT	36	1073	152	87
+box	node	COBOL	300.304	345	150	72
+box	node	COPILOT	740.304	303	152	66
+box	node	D	332.755	783	152	45
+box	node	DOCTOR	740.304	60	152	66
+box	node	E	736.755	783	202.953	45
+box	node	ENV	639.304	186	152	45
+box	node	F	534.755	783	152	45
+box	node	G	61.911	783	220.844	45
+box	node	H	766.848	902.5	150	72
+box	node	I	829.697	1121	150	93
+box	node	J	766.848	1302	150	51
+box	node	K	336.333	892	150	93
+box	node	MC	238	1083.5	152	66
+box	node	PORTAL_SETUP	538.304	60	152	66
+box	node	PS	440	1073	152	87
+canvas	4	4	1031.697	1357
+font	Liberation Sans	1112

@@ -1,0 +1,35 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fc6eecc91bd68a70
+box	edge	[*]start@root --> reserved	653.625	26	0	34.5
+box	edge	cancelling --> cancelled	154.625	418.75	58	55.75
+box	edge	cancelling --> orphaned	58.5	418.75	120.813	132.75
+box	edge	cancelling --> timed_out	183.625	418.75	205	55.75
+box	edge	orphaned --> [*]end@root	198.646	594	0	116.5
+box	edge	reserved --> running	565.625	103	68.667	95.5
+box	edge	reserved --> unobserved	672.958	103	68.667	95.5
+box	edge	running --> cancelling	154.625	241	372.333	135.25
+box	edge	running --> evaluation_failed	584.958	241	156.667	54.5
+box	edge	running --> failed	604.292	241	313.333	54.5
+box	edge	running --> orphaned	217.979	241	328.312	310.5
+box	edge	running --> succeeded	565.625	241	0	54.5
+box	edge-label	cancelling --> orphaned	12	488	92.625	21
+box	edge-label	orphaned --> [*]end@root	98.646	634	200	42
+box	edge-label	reserved --> running	506.125	143	118.297	21
+box	edge-label	reserved --> unobserved	673.125	143	137	21
+box	edge-label	running --> cancelling	101.125	309	106.641	21
+box	edge-label	running --> orphaned	376.625	378	200	42
+box	node	[*]end@root	191.646	716	14.013	14
+box	node	[*]start@root	646.625	12	14	14
+box	node	cancelled	144.625	480	136	37
+box	node	cancelling	86.625	381.75	136	37
+box	node	evaluation_failed	673.625	301	136	37
+box	node	failed	849.625	301	136	37
+box	node	orphaned	130.646	557	136	37
+box	node	reserved	585.625	66	136	37
+box	node	running	497.625	204	136	37
+box	node	succeeded	497.625	301	136	37
+box	node	timed_out	320.625	480	136	37
+box	node	unobserved	673.625	204	136	37
+canvas	4	4	989.625	734
+font	Liberation Sans	476

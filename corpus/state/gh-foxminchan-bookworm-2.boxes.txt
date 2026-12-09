@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source aac3e785756d6453
+box	edge	Cancelled --> [*]end@root	167.002	314	88.998	54.5
+box	edge	Completed --> [*]end@root	80	314	88.998	54.5
+box	edge	New --> Cancelled	187.333	170	68.667	98.5
+box	edge	New --> Completed	80	170	68.667	98.5
+box	edge	[*]start@root --> New	168	26	0	98.5
+box	edge-label	New --> Cancelled	186	210	139.625	24
+box	edge-label	New --> Completed	13.5	210	132.5	24
+box	edge-label	[*]start@root --> New	69.5	66	196.563	24
+box	node	Cancelled	188	274	136	40
+box	node	Completed	12	274	136	40
+box	node	New	100	130	136	40
+box	node	[*]end@root	161.998	374	14.013	14
+box	node	[*]start@root	161	12	14	14
+canvas	4	-49	329.625	445
+font	Liberation Sans	204

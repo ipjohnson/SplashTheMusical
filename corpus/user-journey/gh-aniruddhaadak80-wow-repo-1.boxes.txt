@@ -1,0 +1,31 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c094cbe16381addb
+box	face	Act / Copy the install command	1610	285	30	30
+box	face	Act / Install the site as a PWA on mobile	2010	315	30	30
+box	face	Act / Open the source link on GitHub	1810	285	30	30
+box	face	Decide / Compare two entries side by side	1210	315	30	30
+box	face	Decide / Read the docs on how it is built	1410	345	30	30
+box	face	Explore / Filter the registry by kind and craft	810	315	30	30
+box	face	Explore / Open a skill detail page	1010	285	30	30
+box	face	Explore / Open the command palette with Cmd+K	610	285	30	30
+box	face	Land / Read the hero, see the live catalog search	210	285	30	30
+box	face	Land / Scan the stack marquee and the rules ledger	410	315	30	30
+box	person	Visitor	50	52.332	44.143	17.602
+box	section	Act	1550	50	550	50
+box	section	Decide	1150	50	350	50
+box	section	Explore	550	50	550	50
+box	section	Land	150	50	350	50
+box	task	Act / Copy the install command	1550	110	150	50
+box	task	Act / Install the site as a PWA on mobile	1950	110	150	50
+box	task	Act / Open the source link on GitHub	1750	110	150	50
+box	task	Decide / Compare two entries side by side	1150	110	150	50
+box	task	Decide / Read the docs on how it is built	1350	110	150	50
+box	task	Explore / Filter the registry by kind and craft	750	110	150	50
+box	task	Explore / Open a skill detail page	950	110	150	50
+box	task	Explore / Open the command palette with Cmd+K	550	110	150	50
+box	task	Land / Read the hero, see the live catalog search	150	110	150	50
+box	task	Land / Scan the stack marquee and the rules ledger	350	110	150	50
+box	title	A visitor goes from wow to installed skill	150	-4.337	652.284	36.499
+canvas	0	-25	2300	540
+font	Liberation Sans	782

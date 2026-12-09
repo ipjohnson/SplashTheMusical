@@ -1,0 +1,24 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e009c0224ed40a90
+box	entity	ACCOUNT	249.188	12	119.391	79.5
+box	entity	CATEGORY	29.891	192.5	157.516	119.25
+box	entity	CUSTOMER	227.406	192.5	162.953	119.25
+box	entity	INVOICE	430.359	232.25	119.391	79.5
+box	entity	ITEM	203.176	672.75	166.063	119.25
+box	entity	ORDER	310.602	426	177.734	119.25
+box	entity	PRODUCT	12	412.75	193.297	159
+box	relation	ACCOUNT --> CUSTOMER	308.883	91.5	0	101
+box	relation	CATEGORY --> PRODUCT	108.648	311.75	0	101
+box	relation	CUSTOMER --> ORDER	308.883	311.75	64.297	114.25
+box	relation	INVOICE --> ORDER	425.758	311.75	64.297	114.25
+box	relation	ORDER --> ITEM	310.551	545.25	88.918	127.5
+box	relation	PRODUCT --> ITEM	108.648	571.75	153.215	101
+box	relation-label	ACCOUNT --> CUSTOMER	292.383	131.5	32.688	21
+box	relation-label	CATEGORY --> PRODUCT	87.148	351.75	42.813	21
+box	relation-label	CUSTOMER --> ORDER	288.383	351.75	40.469	21
+box	relation-label	INVOICE --> ORDER	477.555	351.75	24.125	21
+box	relation-label	ORDER --> ITEM	372.969	611.75	52.156	21
+box	relation-label	PRODUCT --> ITEM	78.648	611.75	59.922	21
+canvas	4	4	553.75	796
+font	Liberation Sans	426

@@ -1,0 +1,50 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1a656fdfcb3a9a12
+box	edge	A --> B	492	183	0	36
+box	edge	AP --> Arch	120	1556	0	36
+box	edge	ApplyFB --> Merge	120	1991	0	36
+box	edge	Arch --> DocCh	120	1708	0	36
+box	edge	AtS --> DI	120	699	0	36
+box	edge	B --> D	510.4	314	103.6	127.5
+box	edge	B --> E	370	314	103.6	117
+box	edge	B --> SelS	120	314	316.8	117
+box	edge	Cost --> DDec	120	1193	0	36
+box	edge	D --> FC	614	536.5	28.333	46.5
+box	edge	DDec --> AP	120	1345	0	36
+box	edge	DDes --> Cost	120	1062	0	36
+box	edge	DI --> DDes	120	931	0	36
+box	edge	DocCh --> ApplyFB	120	1860	0	36
+box	edge	FC --> B	547.2	318	188.8	269
+box	edge	FinalApp --> RP	120	2274	0	36
+box	edge	Merge --> FinalApp	120	2122	0	36
+box	edge	RP --> Ship	120	2485	0	36
+box	edge	Refs --> Clear	120	2768	0	36
+box	edge	SelS --> AtS	120	547	0	36
+box	edge	Ship --> Refs	120	2616	0	36
+box	edge-label	B --> D	586.5	374	54.469	21
+box	edge-label	B --> E	341.5	374	56.891	21
+box	edge-label	B --> SelS	86	374	67.687	21
+box	node	A	407	12	171	171
+box	node	AP	35	1385	171	171
+box	node	ApplyFB	18	1900	204	91
+box	node	Arch	12	1596	216	112
+box	node	AtS	12	587	216	112
+box	node	B	390	223	204	91
+box	node	Clear	12	2808	216	112
+box	node	Cost	18	1102	204	91
+box	node	D	512	445.5	204	91
+box	node	DDec	12	1233	216	112
+box	node	DDes	18	971	204	91
+box	node	DI	24.5	739	192	192
+box	node	DocCh	12	1748	216	112
+box	node	E	268	435	204	91
+box	node	FC	567	587	216	112
+box	node	FinalApp	12	2162	216	112
+box	node	Merge	18	2031	204	91
+box	node	RP	35	2314	171	171
+box	node	Refs	12	2656	216	112
+box	node	SelS	12	435	216	112
+box	node	Ship	18	2525	204	91
+canvas	4	4	787	2924
+font	Liberation Sans	812

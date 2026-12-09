@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d2f09238778de148
+accept	yes
+actor	A	🤖 AI Agent	participant
+actor	C	👤 Candidate	participant
+actor	P	💼 Provider	participant
+block	rect
+block	rect
+block	rect
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	A	C	dashed	filled	Here are your top matches
+message	A	C	dashed	filled	You're all set!
+message	A	P	solid	filled	Start application
+message	A	P	solid	filled	Submit answers + resume
+message	A	P	solid	filled	What jobs do you have?
+message	C	A	solid	filled	Apply to this one
+message	C	A	solid	filled	Find me a job
+message	P	A	dashed	filled	Application received ✓
+message	P	A	dashed	filled	Job listings + fit scores
+message	P	A	dashed	filled	Screening questions
+note	over	A,P	Apply
+note	over	A,P	Discover
+note	over	C,A	Consent
+type	sequence

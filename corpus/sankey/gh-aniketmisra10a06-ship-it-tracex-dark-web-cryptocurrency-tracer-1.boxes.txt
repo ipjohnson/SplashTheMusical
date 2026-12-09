@@ -1,0 +1,35 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 18da298d5ee1d921
+box	flow	Darknet market h4 --> Darknet market h5	337.778	143.173	55.556	247.18
+box	flow	Darknet market h5 --> Sanctioned entity h6	403.333	394.678	186.667	0.035
+box	flow	Darknet market h5 --> Unlabeled h6	403.333	358.356	55.556	26.692
+box	flow	Ransomware h0 --> Unlabeled h1	75.556	83.873	55.556	0.026
+box	flow	Unlabeled h1 --> Unlabeled h2	141.111	83.89	55.556	0.039
+box	flow	Unlabeled h2 --> Exchange KYC h3	206.667	133.215	383.333	13.245
+box	flow	Unlabeled h2 --> Unlabeled h3	206.667	67.457	55.556	12.938
+box	flow	Unlabeled h3 --> Darknet market h4	272.222	112.329	55.556	25.593
+box	flow	Unlabeled h3 --> Unlabeled h4	272.222	49.587	55.556	13.456
+box	flow	Unlabeled h4 --> Gambling h5	337.778	89.164	252.222	13.562
+box	flow	Unlabeled h4 --> Unlabeled h5	337.778	39.594	55.556	4.698
+box	flow	Unlabeled h5 --> Unlabeled h6	403.333	176.853	55.556	0.308
+box	flow	Unlabeled h6 --> Unlabeled h7	468.889	35.526	55.556	0.015
+box	flow	Unlabeled h7 --> Exchange no/weak KYC h8	534.444	35.224	55.556	0.293
+box	flow	Victim h-1 --> Ransomware h0	10	75.068	55.556	0.013
+box	node	Darknet market h4	327.778	133.525	10	19.295
+box	node	Darknet market h5	393.333	380.705	10	19.295
+box	node	Exchange KYC h3	590	142.944	10	7.031
+box	node	Exchange no/weak KYC h8	590	0	10	70.449
+box	node	Gambling h5	590	97.449	10	10.555
+box	node	Ransomware h0	65.556	31.028	10	105.69
+box	node	Sanctioned entity h6	590	389.427	10	10.573
+box	node	Unlabeled h1	131.111	31.054	10	105.69
+box	node	Unlabeled h2	196.667	31.092	10	105.673
+box	node	Unlabeled h3	262.222	18.154	10	98.607
+box	node	Unlabeled h4	327.778	4.698	10	89.779
+box	node	Unlabeled h5	393.333	0	10	353.705
+box	node	Unlabeled h6	458.889	0.308	10	362.392
+box	node	Unlabeled h7	524.444	0.293	10	70.466
+box	node	Victim h-1	0	31.015	10	88.105
+canvas	0	0	600	400
+font	Liberation Sans	534

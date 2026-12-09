@@ -1,0 +1,465 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 83aeef5d2e4689c7
+accept	yes
+attribute	ACTION	json	parameters
+attribute	ACTION	string	action_id	PK
+attribute	ACTION	string	description
+attribute	ACTION	string	policy_id	FK,PK
+attribute	AGENT	string	agent_id	PK
+attribute	AGENT	string	name
+attribute	AUTONOMY_ASSESSMENT	bool	eligible
+attribute	AUTONOMY_ASSESSMENT	json	criteria
+attribute	AUTONOMY_ASSESSMENT	string	authorization_basis
+attribute	AUTONOMY_ASSESSMENT	string	recommended_action_id	FK
+attribute	COMPLEXITY_ASSESSMENT	int	score
+attribute	COMPLEXITY_ASSESSMENT	json	risk_floors
+attribute	COMPLEXITY_ASSESSMENT	string	tier
+attribute	COMPLEXITY_PROFILE	bool	requires_human_approval
+attribute	COMPLEXITY_PROFILE	string	context_variability
+attribute	COMPLEXITY_PROFILE	string	decision_impact
+attribute	COMPLEXITY_PROFILE	string	intent_ambiguity
+attribute	COMPLEXITY_PROFILE	string	outcome_observability
+attribute	COMPLEXITY_PROFILE	string	policy_id	FK,PK
+attribute	COMPLEXITY_PROFILE	string	reversibility
+attribute	CRITERION_ASSESSMENT	float	disagreement_bits
+attribute	CRITERION_ASSESSMENT	float	entropy_bits
+attribute	CRITERION_ASSESSMENT	float	posterior_support
+attribute	CRITERION_ASSESSMENT	int	source_count
+attribute	CRITERION_ASSESSMENT	string	criterion_id	FK
+attribute	DECISION_AUTHORITY	enum	value	PK
+attribute	DECISION_CRITERION	float	weight
+attribute	DECISION_CRITERION	int	minimum_sources
+attribute	DECISION_CRITERION	string	criterion_id
+attribute	DECISION_FRAME	float	max_uncertainty
+attribute	DECISION_FRAME	float	minimum_margin
+attribute	DECISION_FRAME	float	uncertainty_penalty
+attribute	DECISION_FRAME	string	task
+attribute	DECISION_OPTION	json	constraint_results
+attribute	DECISION_OPTION	string	action_id	FK
+attribute	DECISION_RESOLVER	string	algorithm
+attribute	DECISION_RESULT	float	action_logprob
+attribute	DECISION_RESULT	int	policy_version
+attribute	DECISION_RESULT	string	authorization_basis
+attribute	DECISION_RESULT	string	policy_id	FK
+attribute	DECISION_RESULT	string	proposed_action_id	FK
+attribute	DECISION_RESULT	string	selected_action_id	FK
+attribute	DECISION_RESULT	string	selection_basis
+attribute	DECISION_RESULT	string	status
+attribute	DECISION_STATUS	enum	value	PK
+attribute	DECISION_TASK	string	agent_id	FK,PK
+attribute	DECISION_TASK	string	decision_context
+attribute	DECISION_TASK	string	task_id	PK
+attribute	EPISODE	float	action_logprob
+attribute	EPISODE	int	policy_version
+attribute	EPISODE	json	metadata
+attribute	EPISODE	string	action_id	FK
+attribute	EPISODE	string	agent_id	FK
+attribute	EPISODE	string	episode_id	PK
+attribute	EPISODE	string	execution_status
+attribute	EPISODE	string	policy_id	FK
+attribute	EPISODE	string	task_id	FK
+attribute	EVIDENCE_POINT	float	confidence
+attribute	EVIDENCE_POINT	float	support
+attribute	EVIDENCE_POINT	string	criterion_id	FK
+attribute	EVIDENCE_POINT	string	source
+attribute	INFORMATION_NEED	float	information_gain_bits
+attribute	INFORMATION_NEED	string	field_id
+attribute	INFORMATION_NEED	string	kind
+attribute	INFORMATION_NEED	string	option_id	FK
+attribute	METRIC_RESULT	enum	metric
+attribute	METRIC_RESULT	float	normalized
+attribute	METRIC_RESULT	string	episode_id	FK
+attribute	METRIC_RESULT	string	status
+attribute	OPTION_ASSESSMENT	bool	feasible
+attribute	OPTION_ASSESSMENT	float	expected_utility
+attribute	OPTION_ASSESSMENT	float	robust_utility
+attribute	OPTION_ASSESSMENT	float	uncertainty
+attribute	OPTION_ASSESSMENT	string	action_id	FK
+attribute	POLICY_DECISION	float	logprob
+attribute	POLICY_DECISION	json	probabilities
+attribute	POLICY_DECISION	string	action_id	FK
+attribute	POLICY_SNAPSHOT	float	baseline
+attribute	POLICY_SNAPSHOT	int	version
+attribute	POLICY_SNAPSHOT	json	logits
+attribute	POLICY_SNAPSHOT	json	metadata
+attribute	POLICY_SNAPSHOT	string	agent_id	FK
+attribute	POLICY_SNAPSHOT	string	policy_id	PK
+attribute	POLICY_SNAPSHOT	string	task_id	FK
+attribute	REINFORCE_LEARNER	float	baseline_decay
+attribute	REINFORCE_LEARNER	float	entropy_bonus
+attribute	REINFORCE_LEARNER	float	learning_rate
+attribute	REWARD	enum	source
+attribute	REWARD	float	value
+attribute	REWARD	string	episode_id	FK
+attribute	REWARD	string	reward_id	PK
+attribute	REWARD_SHAPER	float	adherence_weight
+attribute	REWARD_SHAPER	float	completion_weight
+attribute	REWARD_SHAPER	float	intent_weight
+attribute	SOFTMAX_POLICY	float	max_logit_abs
+attribute	SOFTMAX_POLICY	string	policy_id	FK
+attribute	TASK_POLICY	enum	authority
+attribute	TASK_POLICY	string	agent_id	FK
+attribute	TASK_POLICY	string	task_id	FK
+attribute	TIE_BREAK_DISPOSITION	enum	value	PK
+attribute	TRAINING_RUN	string	algorithm
+attribute	TRAINING_RUN	string	policy_id	FK
+attribute	TRAINING_RUN	string	run_id	PK
+attribute	TRAINING_RUN	string	status
+attribute	TRAINING_RUN	string	task_id	FK
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	ACTION	ACTION
+entity	AGENT	AGENT
+entity	AUTONOMY_ASSESSMENT	AUTONOMY_ASSESSMENT
+entity	COMPLEXITY_ASSESSMENT	COMPLEXITY_ASSESSMENT
+entity	COMPLEXITY_PROFILE	COMPLEXITY_PROFILE
+entity	CRITERION_ASSESSMENT	CRITERION_ASSESSMENT
+entity	DECISION_AUTHORITY	DECISION_AUTHORITY
+entity	DECISION_CRITERION	DECISION_CRITERION
+entity	DECISION_FRAME	DECISION_FRAME
+entity	DECISION_OPTION	DECISION_OPTION
+entity	DECISION_RESOLVER	DECISION_RESOLVER
+entity	DECISION_RESULT	DECISION_RESULT
+entity	DECISION_STATUS	DECISION_STATUS
+entity	DECISION_TASK	DECISION_TASK
+entity	EPISODE	EPISODE
+entity	EVIDENCE_POINT	EVIDENCE_POINT
+entity	INFORMATION_NEED	INFORMATION_NEED
+entity	METRIC_RESULT	METRIC_RESULT
+entity	OPTION_ASSESSMENT	OPTION_ASSESSMENT
+entity	POLICY_DECISION	POLICY_DECISION
+entity	POLICY_SNAPSHOT	POLICY_SNAPSHOT
+entity	REINFORCE_LEARNER	REINFORCE_LEARNER
+entity	REWARD	REWARD
+entity	REWARD_SHAPER	REWARD_SHAPER
+entity	SOFTMAX_POLICY	SOFTMAX_POLICY
+entity	TASK_POLICY	TASK_POLICY
+entity	TIE_BREAK_DISPOSITION	TIE_BREAK_DISPOSITION
+entity	TRAINING_RUN	TRAINING_RUN
+label	ACTION
+label	AGENT
+label	AUTONOMY_ASSESSMENT
+label	COMPLEXITY_ASSESSMENT
+label	COMPLEXITY_PROFILE
+label	CRITERION_ASSESSMENT
+label	DECISION_AUTHORITY
+label	DECISION_CRITERION
+label	DECISION_FRAME
+label	DECISION_OPTION
+label	DECISION_RESOLVER
+label	DECISION_RESULT
+label	DECISION_STATUS
+label	DECISION_TASK
+label	EPISODE
+label	EVIDENCE_POINT
+label	INFORMATION_NEED
+label	METRIC_RESULT
+label	OPTION_ASSESSMENT
+label	POLICY_DECISION
+label	POLICY_SNAPSHOT
+label	REINFORCE_LEARNER
+label	REWARD
+label	REWARD_SHAPER
+label	SOFTMAX_POLICY
+label	TASK_POLICY
+label	TIE_BREAK_DISPOSITION
+label	TRAINING_RUN
+label	action_id
+label	action_id
+label	action_id
+label	action_id
+label	action_id
+label	action_logprob
+label	action_logprob
+label	adherence_weight
+label	adjudicates
+label	advances
+label	agent_id
+label	agent_id
+label	agent_id
+label	agent_id
+label	agent_id
+label	algorithm
+label	algorithm
+label	assesses
+label	attributes
+label	authority
+label	authorization_basis
+label	authorization_basis
+label	baseline
+label	baseline_decay
+label	becomes_after_execution
+label	bool
+label	bool
+label	bool
+label	chooses
+label	classifies
+label	combines
+label	compares
+label	completion_weight
+label	confidence
+label	configures
+label	constrains
+label	constraint_results
+label	consumes_low_only
+label	contains
+label	contains
+label	context_variability
+label	contextualizes
+label	criteria
+label	criterion_id
+label	criterion_id
+label	criterion_id
+label	decision_context
+label	decision_impact
+label	declares
+label	decomposes_into
+label	defines
+label	delegates_full
+label	delegates_low
+label	derives
+label	description
+label	disagreement_bits
+label	eligible
+label	emits
+label	entropy_bits
+label	entropy_bonus
+label	enum
+label	enum
+label	enum
+label	enum
+label	enum
+label	enum
+label	episode_id
+label	episode_id
+label	episode_id
+label	evaluates
+label	evaluates
+label	evaluates_as
+label	executes_in
+label	execution_status
+label	expected_utility
+label	feasible
+label	field_id
+label	float
+label	float
+label	float
+label	float
+label	float
+label	float
+label	float
+label	float
+label	float
+label	float
+label	float
+label	float
+label	float
+label	float
+label	float
+label	float
+label	float
+label	float
+label	float
+label	float
+label	float
+label	float
+label	float
+label	float
+label	float
+label	float
+label	gates_low_execution
+label	has_one
+label	hydrates
+label	information_gain_bits
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	intent_ambiguity
+label	intent_weight
+label	json
+label	json
+label	json
+label	json
+label	json
+label	json
+label	json
+label	json
+label	kind
+label	learning_rate
+label	logits
+label	logprob
+label	max_logit_abs
+label	max_uncertainty
+label	measures
+label	metadata
+label	metadata
+label	metric
+label	minimum_margin
+label	minimum_sources
+label	name
+label	normalized
+label	normalizes_to
+label	optimizes_from
+label	option_id
+label	outcome_observability
+label	owns
+label	parameters
+label	policy_id
+label	policy_id
+label	policy_id
+label	policy_id
+label	policy_id
+label	policy_id
+label	policy_id
+label	policy_version
+label	policy_version
+label	posterior_support
+label	probabilities
+label	produces
+label	proposed_action_id
+label	receives
+label	recommended_action_id
+label	records
+label	references
+label	requests
+label	requires_human_approval
+label	reversibility
+label	reward_id
+label	risk_floors
+label	robust_utility
+label	run_id
+label	samples
+label	scales
+label	score
+label	selected_action_id
+label	selection_basis
+label	selects_or_proposes
+label	source
+label	source
+label	source_count
+label	status
+label	status
+label	status
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	summarizes
+label	support
+label	task
+label	task_id
+label	task_id
+label	task_id
+label	task_id
+label	task_id
+label	tier
+label	uncertainty
+label	uncertainty_penalty
+label	value
+label	value
+label	value
+label	value
+label	version
+label	versions
+label	weight
+relation	ACTION	EPISODE	one	zero-or-more	identifying	executes_in
+relation	AGENT	DECISION_TASK	one	zero-or-more	identifying	owns
+relation	AUTONOMY_ASSESSMENT	DECISION_RESULT	zero-or-one	zero-or-more	identifying	gates_low_execution
+relation	COMPLEXITY_ASSESSMENT	AUTONOMY_ASSESSMENT	one	zero-or-more	identifying	scales
+relation	COMPLEXITY_PROFILE	COMPLEXITY_ASSESSMENT	one	zero-or-more	identifying	derives
+relation	DECISION_AUTHORITY	POLICY_SNAPSHOT	one	zero-or-more	identifying	configures
+relation	DECISION_CRITERION	CRITERION_ASSESSMENT	one	zero-or-more	identifying	summarizes
+relation	DECISION_CRITERION	EVIDENCE_POINT	one	zero-or-more	identifying	measures
+relation	DECISION_FRAME	DECISION_CRITERION	one	one-or-more	identifying	defines
+relation	DECISION_FRAME	DECISION_OPTION	one	one-or-more	identifying	compares
+relation	DECISION_OPTION	ACTION	zero-or-more	one	identifying	references
+relation	DECISION_OPTION	EVIDENCE_POINT	one	zero-or-more	identifying	contains
+relation	DECISION_RESOLVER	DECISION_FRAME	one	zero-or-more	identifying	evaluates
+relation	DECISION_RESOLVER	DECISION_RESULT	zero-or-one	zero-or-more	identifying	emits
+relation	DECISION_RESULT	ACTION	zero-or-more	zero-or-one	identifying	selects_or_proposes
+relation	DECISION_RESULT	EPISODE	zero-or-one	zero-or-one	identifying	becomes_after_execution
+relation	DECISION_RESULT	INFORMATION_NEED	one	zero-or-more	identifying	requests
+relation	DECISION_RESULT	OPTION_ASSESSMENT	one	zero-or-more	identifying	contains
+relation	DECISION_STATUS	DECISION_RESULT	one	zero-or-more	identifying	classifies
+relation	DECISION_TASK	DECISION_FRAME	one	zero-or-more	identifying	contextualizes
+relation	DECISION_TASK	TASK_POLICY	one	one	identifying	has_one
+relation	EPISODE	METRIC_RESULT	one	zero-or-more	identifying	evaluates_as
+relation	EPISODE	REWARD	one	zero-or-more	identifying	receives
+relation	OPTION_ASSESSMENT	ACTION	zero-or-more	one	identifying	assesses
+relation	OPTION_ASSESSMENT	CRITERION_ASSESSMENT	one	zero-or-more	identifying	decomposes_into
+relation	POLICY_DECISION	ACTION	zero-or-more	one	identifying	chooses
+relation	POLICY_DECISION	DECISION_RESULT	zero-or-one	one	identifying	normalizes_to
+relation	POLICY_SNAPSHOT	ACTION	one	one-or-more	identifying	declares
+relation	POLICY_SNAPSHOT	AUTONOMY_ASSESSMENT	one	zero-or-more	identifying	evaluates
+relation	POLICY_SNAPSHOT	COMPLEXITY_PROFILE	one	one	identifying	constrains
+relation	POLICY_SNAPSHOT	EPISODE	one	zero-or-more	identifying	attributes
+relation	POLICY_SNAPSHOT	SOFTMAX_POLICY	one	zero-or-one	identifying	hydrates
+relation	REINFORCE_LEARNER	EPISODE	one	zero-or-more	identifying	consumes_low_only
+relation	REINFORCE_LEARNER	POLICY_SNAPSHOT	one	zero-or-more	identifying	advances
+relation	REINFORCE_LEARNER	REWARD	one	zero-or-more	identifying	optimizes_from
+relation	REINFORCE_LEARNER	TRAINING_RUN	one	zero-or-more	identifying	records
+relation	REWARD_SHAPER	METRIC_RESULT	one	zero-or-more	identifying	combines
+relation	REWARD_SHAPER	REWARD	one	zero-or-more	identifying	produces
+relation	SOFTMAX_POLICY	POLICY_DECISION	one	zero-or-more	identifying	samples
+relation	TASK_POLICY	DECISION_RESOLVER	one	zero-or-one	identifying	delegates_full
+relation	TASK_POLICY	POLICY_SNAPSHOT	one	one-or-more	identifying	versions
+relation	TASK_POLICY	SOFTMAX_POLICY	one	zero-or-one	identifying	delegates_low
+relation	TIE_BREAK_DISPOSITION	DECISION_RESULT	zero-or-one	zero-or-more	identifying	adjudicates
+type	er

@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 99c4af24d04ae3e3
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Cliente	Controller	none	arrow	solid	HTTP/JSON
+edge	Controller	Cliente	none	arrow	solid	JSON response
+edge	Controller	Service	none	arrow	solid	chama
+edge	Database	Repository	none	arrow	solid	resultado
+edge	Repository	Database	none	arrow	solid	SQL
+edge	Repository	Service	none	arrow	solid	entidade
+edge	Service	Controller	none	arrow	solid	DTO
+edge	Service	Repository	none	arrow	solid	acessa
+node	Cliente	🖥️ Cliente React / curl / Postman	rect
+node	Controller	📡 Controller app/controllers/task_controller.py Rotas e endpoints FastAPI	rect
+node	Database	🐘 PostgreSQL Persistência de dados	cyl
+node	Repository	🗄️ Repository app/repositories/task_repository.py Queries SQL / SQLAlchemy	rect
+node	Service	⚙️ Service app/services/task_service.py Lógica de negócio	rect
+type	flowchart-v2

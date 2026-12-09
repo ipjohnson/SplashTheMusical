@@ -1,0 +1,56 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 72f8e9f0d290776f
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	CODEBASE	CODEBASE
+entity	CODEBASE_REVISION	CODEBASE_REVISION
+entity	CRITERION	CRITERION
+entity	CRITERION_RESULT	CRITERION_RESULT
+entity	ITERATION	ITERATION
+entity	LOG_EVENT	LOG_EVENT
+entity	PERSONA	PERSONA
+entity	RESOURCE	RESOURCE
+entity	RESOURCE_REVISION	RESOURCE_REVISION
+entity	RUN	RUN
+entity	SCENARIO	SCENARIO
+entity	WORKER_TYPE	WORKER_TYPE
+label	CODEBASE
+label	CODEBASE_REVISION
+label	CRITERION
+label	CRITERION_RESULT
+label	ITERATION
+label	LOG_EVENT
+label	PERSONA
+label	RESOURCE
+label	RESOURCE_REVISION
+label	RUN
+label	SCENARIO
+label	WORKER_TYPE
+label	depends_on
+label	evaluated_by
+label	has
+label	has
+label	has
+label	produces
+label	produces
+label	provisions
+label	seeds
+label	targets
+label	uses
+label	uses
+relation	CODEBASE	CODEBASE_REVISION	one	zero-or-more	identifying	has
+relation	CRITERION	CRITERION	zero-or-more	zero-or-more	identifying	depends_on
+relation	CRITERION	CRITERION_RESULT	one	zero-or-more	identifying	produces
+relation	ITERATION	CRITERION_RESULT	one	zero-or-more	identifying	evaluated_by
+relation	RESOURCE	RESOURCE_REVISION	one	zero-or-more	identifying	has
+relation	RUN	CODEBASE_REVISION	zero-or-more	one	identifying	seeds
+relation	RUN	ITERATION	one	zero-or-more	identifying	has
+relation	RUN	LOG_EVENT	one	zero-or-more	identifying	produces
+relation	RUN	PERSONA	zero-or-more	one	identifying	uses
+relation	RUN	RESOURCE_REVISION	zero-or-more	zero-or-more	identifying	provisions
+relation	RUN	SCENARIO	zero-or-more	one	identifying	uses
+relation	RUN	WORKER_TYPE	zero-or-more	one	identifying	targets
+type	er

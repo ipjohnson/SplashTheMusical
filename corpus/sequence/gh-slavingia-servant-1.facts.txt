@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 28a337c45c9157d5
+accept	yes
+actor	A	Sandboxed app or prototype	participant
+actor	B	Builder in Servant	participant
+actor	G	Agent chat	participant
+actor	M	Mail command	participant
+actor	O	Business owner	participant
+actor	S	Servant server	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	A	B	dashed	filled	Bridge reports click, words and location
+message	B	A	solid	filled	Use, comment or edit with sample data
+message	B	G	solid	filled	Review drafted ask, then send
+message	B	S	solid	filled	Open own preview
+message	B	S	solid	filled	Open project preview
+message	B	S	solid	filled	Share prototype with an email
+message	O	S	solid	filled	Open /review/link and request code
+message	O	S	solid	filled	Verify code and add a comment
+message	S	B	dashed	filled	Numbered review pins
+message	S	B	dashed	filled	Servant screen with /a/project/ iframe
+message	S	B	dashed	filled	To-do and alert for the comment
+message	S	M	solid	filled	Send one-time code
+message	S	M	solid	filled	Send review link
+message	S	S	solid	filled	Store hashed session and append-only comment
+type	sequence

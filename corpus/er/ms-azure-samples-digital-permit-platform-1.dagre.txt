@@ -1,0 +1,82 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 85e7616997bc25a8
+layout	1
+graph	TB	140	20	80	8	8
+node	entity-LicenceModule-0		134.171875	81
+node	entity-ModuleVersion-1		132.625	81
+node	entity-Application-2		108.5	81
+node	entity-User-3		100	81
+node	entity-ExternalIdentity-4		136.5	81
+node	entity-Team-5		100	81
+node	entity-Document-6		103.8125	81
+node	entity-Payment-7		95.25	81
+node	entity-WorkflowEvent-8		133.109375	81
+node	entity-CaseReview-9		118.59375	81
+node	entity-CaseNote-10		102.265625	81
+node	entity-Consultation-11		117.828125	81
+node	entity-InspectionTask-12		132.609375	81
+node	entity-HearingTask-13		117.828125	81
+node	entity-Message-14		96.8125	81
+node	entity-LicensingPolicy-15		136.5	81
+node	entity-PolicySection-16		124.046875	81
+node	entity-LicenceAnalysis-17		140.390625	81
+node	entity-ApplicationPolicyInsight-18		187.09375	81
+edge	entity-LicenceModule-0	entity-ModuleVersion-1	id_entity-LicenceModule-0_entity-ModuleVersion-1_0	1	1	52.140625	21	10	c
+edge	entity-LicenceModule-0	entity-Application-2	id_entity-LicenceModule-0_entity-Application-2_1	1	1	71.59375	21	10	c
+edge	entity-ModuleVersion-1	entity-Application-2	id_entity-ModuleVersion-1_entity-Application-2_2	1	1	49.8125	21	10	c
+edge	entity-User-3	entity-Application-2	id_entity-User-3_entity-Application-2_3	1	1	48.234375	21	10	c
+edge	entity-User-3	entity-ExternalIdentity-4	id_entity-User-3_entity-ExternalIdentity-4_4	1	1	115.96875	21	10	c
+edge	entity-Team-5	entity-User-3	id_entity-Team-5_entity-User-3_5	1	1	52.15625	21	10	c
+edge	entity-Team-5	entity-ModuleVersion-1	id_entity-Team-5_entity-ModuleVersion-1_6	1	1	32.6875	21	10	c
+edge	entity-Application-2	entity-Document-6	id_entity-Application-2_entity-Document-6_7	1	1	52.15625	21	10	c
+edge	entity-Application-2	entity-Payment-7	id_entity-Application-2_entity-Payment-7_8	1	1	46.6875	21	10	c
+edge	entity-Application-2	entity-WorkflowEvent-8	id_entity-Application-2_entity-WorkflowEvent-8_9	1	1	63.8125	21	10	c
+edge	entity-Application-2	entity-CaseReview-9	id_entity-Application-2_entity-CaseReview-9_10	1	1	47.46875	21	10	c
+edge	entity-Application-2	entity-CaseNote-10	id_entity-Application-2_entity-CaseNote-10_11	1	1	34.25	21	10	c
+edge	entity-Application-2	entity-Consultation-11	id_entity-Application-2_entity-Consultation-11_12	1	1	51.359375	21	10	c
+edge	entity-Application-2	entity-InspectionTask-12	id_entity-Application-2_entity-InspectionTask-12_13	1	1	51.359375	21	10	c
+edge	entity-Application-2	entity-HearingTask-13	id_entity-Application-2_entity-HearingTask-13_14	1	1	35.03125	21	10	c
+edge	entity-Application-2	entity-Message-14	id_entity-Application-2_entity-Message-14_15	1	1	90.265625	21	10	c
+edge	entity-LicensingPolicy-15	entity-PolicySection-16	id_entity-LicensingPolicy-15_entity-PolicySection-16_16	1	1	52.15625	21	10	c
+edge	entity-LicenceAnalysis-17	entity-User-3	id_entity-LicenceAnalysis-17_entity-User-3_17	1	1	84.84375	21	10	c
+edge	entity-ApplicationPolicyInsight-18	entity-Application-2	id_entity-ApplicationPolicyInsight-18_entity-Application-2_18	1	1	58.359375	21	10	c
+size	2167.44921875	643
+place	entity-LicenceModule-0	453.453125	48.5	134.171875	81
+place	entity-ModuleVersion-1	650.015625	230.5	132.625	81
+place	entity-Application-2	1069.8984375	412.5	108.5	81
+place	entity-User-3	1311.8046875	230.5	100	81
+place	entity-ExternalIdentity-4	1635.0234375	412.5	136.5	81
+place	entity-Team-5	783.27734375	48.5	100	81
+place	entity-Document-6	59.90625	594.5	103.8125	81
+place	entity-Payment-7	299.4375	594.5	95.25	81
+place	entity-WorkflowEvent-8	553.6171875	594.5	133.109375	81
+place	entity-CaseReview-9	819.46875	594.5	118.59375	81
+place	entity-CaseNote-10	1069.8984375	594.5	102.265625	81
+place	entity-Consultation-11	1319.9453125	594.5	117.828125	81
+place	entity-InspectionTask-12	1585.1640625	594.5	132.609375	81
+place	entity-HearingTask-13	1850.3828125	594.5	117.828125	81
+place	entity-Message-14	2097.703125	594.5	96.8125	81
+place	entity-LicensingPolicy-15	1046.5703125	48.5	136.5	81
+place	entity-PolicySection-16	918.3515625	230.5	124.046875	81
+place	entity-LicenceAnalysis-17	1359.015625	48.5	140.390625	81
+place	entity-ApplicationPolicyInsight-18	1595.3515625	230.5	187.09375	81
+route	entity-LicenceModule-0	entity-ModuleVersion-1	id_entity-LicenceModule-0_entity-ModuleVersion-1_0	521.47265625	139.5	483.72555374313185,89 521.47265625,139.5 592.8069411057693,190
+route	entity-LicenceModule-0	entity-Application-2	id_entity-LicenceModule-0_entity-Application-2_1	407.3828125	230.5	432.94930460164835,89 407.3828125,139.5 407.3828125,230.5 407.3828125,321.5 1015.6484375,405.0484776302446
+route	entity-ModuleVersion-1	entity-Application-2	id_entity-ModuleVersion-1_entity-Application-2_2	650.015625	321.5	650.015625,271 650.015625,321.5 1015.6484375,400.7425527956089
+route	entity-User-3	entity-Application-2	id_entity-User-3_entity-Application-2_3	1230.75	321.5	1275.7308980082419,271 1230.75,321.5 1124.1484375,381.8086599640585
+route	entity-User-3	entity-ExternalIdentity-4	id_entity-User-3_entity-ExternalIdentity-4_4	1635.0234375	321.5	1361.8046875,244.57715363047473 1635.0234375,321.5 1635.0234375,372
+route	entity-Team-5	entity-User-3	id_entity-Team-5_entity-User-3_5	1052.36328125	139.5	833.27734375,65.40909618790465 1052.36328125,139.5 1261.8046875,212.9623213936191
+route	entity-Team-5	entity-ModuleVersion-1	id_entity-Team-5_entity-ModuleVersion-1_6	650.015625	139.5	733.27734375,82.64333870731349 650.015625,139.5 650.015625,190
+route	entity-Application-2	entity-Document-6	id_entity-Application-2_entity-Document-6_7	59.90625	503.5	1015.6484375,417.3879090958315 59.90625,503.5 59.90625,554
+route	entity-Application-2	entity-Payment-7	id_entity-Application-2_entity-Payment-7_8	299.4375	503.5	1015.6484375,418.9075279611434 299.4375,503.5 299.4375,554
+route	entity-Application-2	entity-WorkflowEvent-8	id_entity-Application-2_entity-WorkflowEvent-8_9	553.6171875	503.5	1015.6484375,422.062133042794 553.6171875,503.5 553.6171875,554
+route	entity-Application-2	entity-CaseReview-9	id_entity-Application-2_entity-CaseReview-9_10	819.46875	503.5	1015.6484375,432.2131180783029 819.46875,503.5 819.46875,554
+route	entity-Application-2	entity-CaseNote-10	id_entity-Application-2_entity-CaseNote-10_11	1069.8984375	503.5	1069.8984375,453 1069.8984375,503.5 1069.8984375,554
+route	entity-Application-2	entity-Consultation-11	id_entity-Application-2_entity-Consultation-11_12	1319.9453125	503.5	1124.1484375,432.24329813160034 1319.9453125,503.5 1319.9453125,554
+route	entity-Application-2	entity-InspectionTask-12	id_entity-Application-2_entity-InspectionTask-12_13	1585.1640625	503.5	1124.1484375,422.0809806835067 1585.1640625,503.5 1585.1640625,554
+route	entity-Application-2	entity-HearingTask-13	id_entity-Application-2_entity-HearingTask-13_14	1850.3828125	503.5	1124.1484375,418.8252387339593 1850.3828125,503.5 1850.3828125,554
+route	entity-Application-2	entity-Message-14	id_entity-Application-2_entity-Message-14_15	2097.703125	503.5	1124.1484375,417.30319856490246 2097.703125,503.5 2097.703125,554
+route	entity-LicensingPolicy-15	entity-PolicySection-16	id_entity-LicensingPolicy-15_entity-PolicySection-16_16	918.3515625	139.5	989.5059237637363,89 918.3515625,139.5 918.3515625,190
+route	entity-LicenceAnalysis-17	entity-User-3	id_entity-LicenceAnalysis-17_entity-User-3_17	1359.015625	139.5	1359.015625,89 1359.015625,139.5 1332.8161486950548,190
+route	entity-ApplicationPolicyInsight-18	entity-Application-2	id_entity-ApplicationPolicyInsight-18_entity-Application-2_18	1409.171875	321.5	1512.4913719093406,271 1409.171875,321.5 1124.1484375,397.9490524328183

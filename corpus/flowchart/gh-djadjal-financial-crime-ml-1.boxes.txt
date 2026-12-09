@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2727b884d8b3f9c5
+box	edge	__start__ --> investigator	132.561	52.797	0	36
+box	edge	human_review --> __end__	269.561	333.188	76.439	36
+box	edge	investigator --> __end__	12	139.594	182.472	229.594
+box	edge	investigator --> nudge	86.333	139.594	24.561	56
+box	edge	investigator --> tools	154.228	139.594	122.106	56
+box	edge	nudge --> investigator	129.667	143.594	2.894	56
+box	edge	tools --> __end__	232.016	246.391	44.317	122.797
+box	edge	tools --> human_review	319.667	246.391	26.333	36
+box	edge	tools --> investigator	175.894	143.594	143.772	56
+box	node	__end__	146.927	373.188	170.178	40.797
+box	node	__start__	47.472	12	170.178	40.797
+box	node	human_review	271	286.391	150	46.797
+box	node	investigator	57.561	92.797	150	46.797
+box	node	nudge	33	199.594	150	46.797
+box	node	tools	223	199.594	150	46.797
+canvas	4	4	425	417.984
+font	Liberation Sans	100

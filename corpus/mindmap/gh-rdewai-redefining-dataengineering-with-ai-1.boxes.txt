@@ -1,0 +1,40 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4a037465157ec61e
+box	edge	Mapping Engineer / Column Mappings	422.285	112.941	81.25	87.927
+box	edge	Mapping Engineer / Column Mappings / Bronze to Silver	423.56	41.684	59.799	50.556
+box	edge	Mapping Engineer / Column Mappings / Silver to Gold	315.461	48.371	83.524	46.283
+box	edge	Mapping Engineer / Column Mappings / Source to Bronze	204.14	102.188	192.967	3.393
+box	edge	Mapping Engineer / Lineage Documentation	355.716	215.63	143.474	36.996
+box	edge	Mapping Engineer / Lineage Documentation / Business rule references	233.679	262.805	93.962	44.615
+box	edge	Mapping Engineer / Lineage Documentation / Change detection	112.632	231.681	213.646	23.079
+box	edge	Mapping Engineer / Lineage Documentation / End-to-end tracking	311.309	188.42	23.844	54.22
+box	edge	Mapping Engineer / Null Handling	520.791	225.112	48.298	90.286
+box	edge	Mapping Engineer / Null Handling / Coalesce rules	588.091	337.722	64.957	49.556
+box	edge	Mapping Engineer / Null Handling / Default values	591.165	328.627	162.955	0.031
+box	edge	Mapping Engineer / Null Handling / Rejection criteria	471.277	335.253	91.432	45.041
+box	edge	Mapping Engineer / Transformation Logic	528.242	170.683	145.51	37.462
+box	edge	Mapping Engineer / Transformation Logic / Aggregations	701.129	111.622	79.037	47.584
+box	edge	Mapping Engineer / Transformation Logic / Calculations	703.279	166.994	186.13	0.627
+box	edge	Mapping Engineer / Transformation Logic / Lookups	641.269	101.205	38.285	53.537
+box	edge	Mapping Engineer / Transformation Logic / Type conversions	700.769	175.25	70.385	46.812
+box	node	Mapping Engineer	463.696	161.866	100.038	100.037
+box	node	Mapping Engineer / Column Mappings	327.629	84.924	168.953	34
+box	node	Mapping Engineer / Column Mappings / Bronze to Silver	418.346	15	152.937	34
+box	node	Mapping Engineer / Column Mappings / Silver to Gold	234.317	24.1	136.047	34
+box	node	Mapping Engineer / Column Mappings / Source to Bronze	107.33	88.844	163.625	34
+box	node	Mapping Engineer / Lineage Documentation	236.683	239.371	209.016	34
+box	node	Mapping Engineer / Lineage Documentation / Business rule references	112.082	296.854	216.094	34
+box	node	Mapping Engineer / Lineage Documentation / Change detection	15	213.07	165.438	34
+box	node	Mapping Engineer / Lineage Documentation / End-to-end tracking	215.451	157.689	179.641	34
+box	node	Mapping Engineer / Null Handling	508.579	311.624	135.172	34
+box	node	Mapping Engineer / Null Handling / Coalesce rules	592.06	379.376	145.828	34
+box	node	Mapping Engineer / Null Handling / Default values	698.424	311.66	141.391	34
+box	node	Mapping Engineer / Null Handling / Rejection criteria	378.243	369.923	159.156	34
+box	node	Mapping Engineer / Transformation Logic	593.427	149.943	189.703	34
+box	node	Mapping Engineer / Transformation Logic / Aggregations	725.868	86.885	134.297	34
+box	node	Mapping Engineer / Transformation Logic / Calculations	840.83	150.671	127.156	34
+box	node	Mapping Engineer / Transformation Logic / Lookups	582.294	72.004	100.5	34
+box	node	Mapping Engineer / Transformation Logic / Type conversions	701.386	213.369	164.516	34
+canvas	5	5	972.987	418.376
+font	Liberation Sans	564

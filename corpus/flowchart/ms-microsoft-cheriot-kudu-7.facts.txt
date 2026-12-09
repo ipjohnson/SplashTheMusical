@@ -1,0 +1,36 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 00b8854b81bab79d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	CMT	TRVK	none	arrow	dotted	committed capability loads
+edge	CX	DEC	none	arrow	solid
+edge	DC	ISS	none	arrow	dotted	forwarding
+edge	DC	LSU	none	arrow	dotted	snoops requests and responses
+edge	DEC	IF	none	arrow	solid
+edge	IF	LSU	none	arrow	solid
+edge	ISS	DEC	none	arrow	solid	IR slot A or B
+edge	LSU	CSR	arrow	arrow	solid	CSR port
+edge	LSU	MEM	arrow	arrow	solid	data bus
+edge	LSU	WB	none	arrow	solid
+edge	TRVK	RF	none	arrow	dotted	clear tag
+edge	TRVK	TS	arrow	arrow	solid	TSMAP port
+edge	WAW	CMT	none	arrow	dotted	wrsv
+edge	WB	CMT	none	arrow	solid
+node	CMT	Committer	rect
+node	CSR	CSR file	cyl
+node	CX	Complex unit AMO	rect
+node	DC	dcache	rect
+node	DEC	EX1 decode and address generation	rect
+node	IF	lsu_if request staging	rect
+node	ISS	Issuer	rect
+node	LSU	load_store_unit	rect
+node	MEM	Data memory	cyl
+node	RF	Register file	cyl
+node	TRVK	cheri_trvk_stage	rect
+node	TS	TSMAP	cyl
+node	WAW	waw_fifo	rect
+node	WB	wb_fifo	rect
+type	flowchart-v2

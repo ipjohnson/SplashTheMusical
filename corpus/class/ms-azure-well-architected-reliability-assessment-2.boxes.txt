@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8e6a55a3b124c37e
+box	class	aprlResourceObj	1075.187	332	242.68	408
+box	class	aprlResourceTypeObj	33.125	332	327.492	219
+box	class	impactedResourceFactory	421.742	33	488.953	198
+box	class	resourceTypeFactory	12	54	369.742	177
+box	class	specializedResourceFactory	1482.359	33	437.969	198
+box	class	validationResourceFactory	950.695	12	491.664	219
+box	relation	impactedResourceFactory --> aprlResourceObj	666.219	231	474.639	95
+box	relation	resourceTypeFactory --> aprlResourceTypeObj	196.871	231	0	95
+box	relation	specializedResourceFactory --> aprlResourceObj	1252.197	231	449.146	95
+box	relation	validationResourceFactory --> aprlResourceObj	1196.527	231	0	95
+box	relation-label	impactedResourceFactory --> aprlResourceObj	643.219	271	45.922	21
+box	relation-label	resourceTypeFactory --> aprlResourceTypeObj	173.871	271	45.922	21
+box	relation-label	specializedResourceFactory --> aprlResourceObj	1678.344	271	45.922	21
+box	relation-label	validationResourceFactory --> aprlResourceObj	1173.527	271	45.922	21
+canvas	4	4	1924.328	744
+font	Liberation Sans	2544

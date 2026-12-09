@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0bb9b793ad5cf35c
+box	edge	Approver1 --> Approver2	80	200	24.667	34.5
+box	edge	Approver1 --> InitiateByOrganizer	99.333	108.5	37.733	54.5
+box	edge	Approver2 --> ApproverN	124	277	24.667	34.5
+box	edge	Approver2 --> InitiateByOrganizer	143.333	108.5	16.933	131.5
+box	edge	ApproverN --> InitiateByOrganizer	183.467	108.5	29.367	208.5
+box	edge	ApproverN --> ReceivedByInitiator	168	354	0	34.5
+box	edge	BatchProcessInit --> [*]end@root	168	508	0	34.5
+box	edge	InitiateByOrganizer --> Approver1	60.667	103	53.2	54.5
+box	edge	ReceivedByInitiator --> BatchProcessInit	168	431	0	34.5
+box	edge	[*]start@root --> InitiateByOrganizer	148.667	26	0	34.5
+box	node	Approver1	12	163	136	37
+box	node	Approver2	56	240	136	37
+box	node	ApproverN	100	317	136	37
+box	node	BatchProcessInit	100	471	136	37
+box	node	InitiateByOrganizer	80.667	66	136	37
+box	node	ReceivedByInitiator	99.688	394	136.625	37
+box	node	[*]end@root	161	548	14.013	14
+box	node	[*]start@root	141.667	12	14	14
+canvas	4	4	240.313	566
+font	Liberation Sans	162

@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 794c05f887e0d5db
+accept	yes
+actor	Client	Client	participant
+actor	User	User	participant
+actor	WAF	WAF	participant
+actor	Web Server	Web Server	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Client	Client	solid	filled	Figure out action
+message	Client	User	solid	filled	Render page
+message	Client	WAF	solid	filled	Request resource
+message	User	Client	solid	filled	Interact with page
+message	WAF	Client	solid	filled	Forward response
+message	WAF	WAF	solid	filled	Inspect request
+message	WAF	WAF	solid	filled	Inspect response
+message	WAF	Web Server	solid	filled	Forward request
+message	Web Server	WAF	solid	filled	Send response
+message	Web Server	Web Server	solid	filled	Process request
+type	sequence

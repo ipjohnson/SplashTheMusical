@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 332adb55c3740ad9
+box	edge	[*]start@root --> new	26	33	34.5	0
+box	edge	closed --> handshake	383.5	33	210.5	0
+box	edge	handshake --> closed	378	12	210.5	16.75
+box	edge	handshake --> peered	378	37.25	34.5	35.25
+box	edge	new --> handshake	202	33	34.5	0
+box	edge	peered --> closed	554	37.25	34.5	35.25
+box	node	[*]start@root	12	26	14	14
+box	node	closed	594	14.5	136	37
+box	node	handshake	242	14.5	136	37
+box	node	new	66	14.5	136	37
+box	node	peered	418	54	136	37
+canvas	4	4	734	95
+font	Liberation Sans	48

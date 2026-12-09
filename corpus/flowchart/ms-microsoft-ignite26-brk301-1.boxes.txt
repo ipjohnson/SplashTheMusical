@@ -1,0 +1,28 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 560fdfe8ce60a3f6
+box	edge	Chat --> Payroll	360	415.5	32	57.583
+box	edge	Chat --> Treasurer	360	488.417	32	57.583
+box	edge	Guest --> Service	164	193	36	0
+box	edge	Human --> Chat	164	480.75	36	0
+box	edge	Ledger --> Projection	740	550.167	36	0
+box	edge	Payroll --> FinanceIQ	552	415.5	32	0
+box	edge	Service --> Knowledge	356	66	36	115.5
+box	edge	Service --> Operations	356	193	36	0
+box	edge	Service --> Workplace	356	204.5	36	105
+box	edge	Treasurer --> FinanceIQ	552	430.833	32	111
+box	edge	Treasurer --> Ledger	548	550.167	36	0
+box	node	Chat	204	447.75	152	66
+box	node	FinanceIQ	588	390.167	152	66
+box	node	Guest	12	170.5	152	45
+box	node	Human	12	447.75	152	66
+box	node	Knowledge	396	12	152	108
+box	node	Ledger	588	496.167	152	108
+box	node	Operations	396	160	152	66
+box	node	Payroll	396	393	152	45
+box	node	Projection	780	517.167	152	66
+box	node	Service	204	160	152	66
+box	node	Treasurer	396	523.5	152	45
+box	node	Workplace	396	266	152	87
+canvas	4	4	936	608.167
+font	Liberation Sans	664

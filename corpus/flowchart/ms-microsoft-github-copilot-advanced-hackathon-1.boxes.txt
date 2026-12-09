@@ -1,0 +1,15 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source aad303b4872f8490
+box	edge	Clarify --> Plan	356	45	36	0
+box	edge	Implement --> Specify	168	79.167	612	18.833
+box	edge	Plan --> Tasks	548	45	36	0
+box	edge	Specify --> Clarify	164	45	36	18.833
+box	edge	Tasks --> Implement	740	45	36	18.833
+box	node	Clarify	204	12	152	66
+box	node	Implement	780	38.5	152	66
+box	node	Plan	396	12	152	66
+box	node	Specify	12	38.5	152	66
+box	node	Tasks	588	12	152	66
+canvas	4	4	936	108.5
+font	Liberation Sans	218

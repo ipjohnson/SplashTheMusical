@@ -1,0 +1,74 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9563a627092f4478
+layout	1
+graph	LR	50	20	75	8	8
+node	X1	Estimators	150	51
+node	X2	Estimators	150	51
+node	Estimators		0	0
+size	241	238
+place	X1	120.5	68.5	150	51
+place	X2	120.5	169.5	150	51
+place	Estimators	120.5	119	225	222
+layout	2
+graph	LR	50	20	75	8	8
+node	Q1	QuantumInformation	150	51
+node	Q2	QuantumInformation	150	51
+node	Q3	QuantumInformation	150	51
+node	QuantumInformation		0	0
+size	241	339
+place	Q1	120.5	68.5	150	51
+place	Q2	120.5	169.5	150	51
+place	Q3	120.5	270.5	150	51
+place	QuantumInformation	120.5	169.5	225	323
+layout	3
+graph	LR	50	20	75	8	8
+node	G	ClassicalShadows	152	45
+node	H	ClassicalShadows	152	45
+node	I	ClassicalShadows	152	45
+node	ClassicalShadows		0	0
+edge	H	G	L_H_G_0	1	1	0	0	10	c
+edge	I	G	L_I_G_0	1	1	0	0	10	c
+size	470	226
+place	G	348.5	113	152	45
+place	H	121.5	65.5	152	45
+place	I	121.5	160.5	152	45
+place	ClassicalShadows	235	113	454	210
+route	H	G	L_H_G_0			197.5,65.5 235,65.5 294.7368421052632,90.5
+route	I	G	L_I_G_0			197.5,160.5 235,160.5 294.7368421052632,135.5
+layout	4
+graph	LR	50	20	75	8	8
+node	A	Measurement	212.53125	45
+node	B	Measurement	239	45
+node	C	Measurement	285.703125	45
+node	D	Measurement	152	45
+node	F	Measurement	156.515625	45
+node	E	Measurement	182.96875	45
+node	Measurement		0	0
+edge	B	A	L_B_A_0	1	1	0	0	10	c
+edge	C	A	L_C_A_0	1	1	0	0	10	c
+edge	D	B	L_D_B_0	1	1	29.578125	21	10	c
+edge	F	D	L_F_D_0	1	1	52.15625	21	10	c
+size	1204.484375	273.5
+place	A	1052.71875	113	212.53125	45
+place	B	728.6015625	65.5	239	45
+place	C	728.6015625	160.5	285.703125	45
+place	D	405.171875	65.5	152	45
+place	F	123.7578125	65.5	156.515625	45
+place	E	1052.71875	208	182.96875	45
+place	Measurement	602.2421875	136.75	1188.484375	257.5
+route	B	A	L_B_A_0			848.1015625,65.5 908.953125,65.5 984.6192434210526,90.5
+route	C	A	L_C_A_0			871.453125,160.5 908.953125,160.5 984.6192434210526,135.5
+route	D	B	L_D_B_0	533.4609375	65.5	481.171875,65.5 533.4609375,65.5 609.1015625,65.5
+route	F	D	L_F_D_0	265.59375	65.5	202.015625,65.5 265.59375,65.5 329.171875,65.5
+layout	5
+graph	TB	50	20	50	8	8
+node	Estimators		225	222
+node	QuantumInformation		225	323
+node	ClassicalShadows		454	210
+node	Measurement		1188.484375	257.5
+size	2258.484375	339
+place	Estimators	120.5	169.5	225	222
+place	QuantumInformation	395.5	169.5	225	323
+place	ClassicalShadows	785	169.5	454	210
+place	Measurement	1656.2421875	169.5	1188.484375	257.5

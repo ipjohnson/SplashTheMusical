@@ -1,0 +1,41 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ed4c13e4edabdb9f
+box	edge	A --> B	495.492	99	0	36
+box	edge	B --> B1	517.492	247	51	94
+box	edge	B --> C	363.008	247	110.484	446
+box	edge	B1 --> B2	568.492	432	0	20
+box	edge	B2 --> B3	568.492	522	0	20
+box	edge	C --> C1	385.008	784	43.367	94
+box	edge	C --> D	202.875	784	138.133	153.75
+box	edge	C1 --> C2	428.375	969	0	20
+box	edge	C2 --> C3	428.375	1038	0	20
+box	edge	D --> E	88	1075	77.125	194
+box	edge	D --> F	202.875	1112.75	77.125	177.25
+box	edge	D --> G	240.625	1075	231.375	215
+box	edge	E --> H	88	1423	159	36
+box	edge	F --> H	280	1402	0	57
+box	edge	G --> H	313	1402	159	57
+box	edge-label	B --> C	297.508	419.5	130.984	105
+box	edge-label	D --> E	49	1212	77.812	21
+box	edge-label	D --> F	253.5	1212	52.906	21
+box	edge-label	D --> G	399.5	1212	144.203	21
+box	group	subGraph0	468.492	297	200	360
+box	group	subGraph1	328.375	834	200	318
+box	node	A	419.492	12	152	87
+box	node	B	419.492	139	152	108
+box	node	B1	492.492	345	152	87
+box	node	B2	492.492	456	152	66
+box	node	B3	492.492	546	152	87
+box	node	C	287.008	697	152	87
+box	node	C1	352.375	882	152	87
+box	node	C2	352.375	993	152	45
+box	node	C3	352.375	1062	152	66
+box	node	D	117.875	941.75	171	171
+box	node	E	12	1273	152	150
+box	node	F	204	1294	152	108
+box	node	G	396	1294	152	108
+box	node	H	204	1463	152	66
+canvas	4	4	672.492	1533
+font	Apple Color Emoji	14
+font	Liberation Sans	1392

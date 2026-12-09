@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9b1d9304974e1926
+box	class	Asset	103.406	618	126.742	135
+box	class	Diagnostic	174.625	208	95.578	81
+box	class	Hook	12	12	198.281	156
+box	class	Reply	82.402	329	168.75	135
+box	relation	Diagnostic --> Reply	191.569	289	30.845	22.75
+box	relation	Hook --> Reply	111.141	168	30.845	155
+box	relation	Reply --> Asset	166.777	481.25	0	136.75
+box	relation-label	Hook --> Reply	87.141	227.5	47.484	42
+box	relation-label	Reply --> Asset	145.277	536.5	42.016	21
+canvas	4	4	274.203	757
+font	Liberation Sans	324

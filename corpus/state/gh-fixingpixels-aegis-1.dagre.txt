@@ -1,0 +1,30 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2feca9af3a6f0eaa
+layout	1
+graph	TB	50	20	50	8	8
+node	root_start		14	14
+node	Drafting		136	37
+node	Review		136	37
+node	Refinement		136	37
+node	FinalApproval		136	37
+node	Completed		136	37
+edge	root_start	Drafting	edge0	1	1	0	0	10	c
+edge	Drafting	Review	edge1	1	1	0	0	10	c
+edge	Review	Refinement	edge2	1	1	0	0	10	c
+edge	Refinement	FinalApproval	edge3	1	1	0	0	10	c
+edge	FinalApproval	Completed	edge4	1	1	0	0	10	c
+edge	Refinement	Drafting	edge5	1	1	0	0	10	c
+size	203.5	465
+place	root_start	127.5	15	14	14
+place	Drafting	127.5	90.5	136	37
+place	Review	76	177.5	136	37
+place	Refinement	127.5	264.5	136	37
+place	FinalApproval	127.5	351.5	136	37
+place	Completed	127.5	438.5	136	37
+route	root_start	Drafting	edge0			127.5,22 127.5,47 127.5,72
+route	Drafting	Review	edge1			105.59770114942529,109 76,134 76,159
+route	Review	Refinement	edge2			76,196 76,221 105.59770114942529,246
+route	Refinement	FinalApproval	edge3			127.5,283 127.5,308 127.5,333
+route	FinalApproval	Completed	edge4			127.5,370 127.5,395 127.5,420
+route	Refinement	Drafting	edge5			149.4022988505747,246 179,221 179,177.5 179,134 149.4022988505747,109

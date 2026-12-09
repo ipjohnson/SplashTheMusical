@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source eaa577f1379fd44d
+accept	yes
+drawn	yes
+label	Ads
+label	Budget
+label	Equipment
+label	Marketing
+label	Operations
+label	Salaries
+node	Budget
+node	Budget / Marketing
+node	Budget / Marketing / Ads	400
+node	Budget / Operations
+node	Budget / Operations / Equipment	200
+node	Budget / Operations / Salaries	700
+type	treemap

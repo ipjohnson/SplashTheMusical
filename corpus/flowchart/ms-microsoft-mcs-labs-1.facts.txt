@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 674ff423c73b03a6
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid	feed/*.json — static JSON, served over HTTP
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	E	F	none	arrow	solid
+edge	F	G	none	arrow	solid
+group	CONS	CONSUMER · any portal	C,D,E,F,G
+group	PROD	PRODUCER · the source portal	A,B
+node	A	Source content collection docs + _data/feeds.yml	rect
+node	B	build-feed.js	rect
+node	C	_data/feed_subscriptions.yml self + external + filters	rect
+node	D	consume-feed.js	rect
+node	E	.feed-build/ — materialized docs	rect
+node	F	jekyll build	rect
+node	G	Rendered pages + Syndicated pill	rect
+type	flowchart-v2

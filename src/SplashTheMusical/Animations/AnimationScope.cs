@@ -49,6 +49,12 @@ internal sealed record ScopeHop(ScopeElement From, ScopeElement To, IReadOnlyLis
 		: $"{From.SourceId}-->{To.SourceId}" + (Text is null ? "" : $" |{Text}|");
 }
 
+/// <summary>How a problem's message names the elements of a type.</summary>
+/// <param name="End">What a route's name names, such as <c>node</c>.</param>
+/// <param name="Link">What a hop names, such as <c>edge</c>.</param>
+/// <param name="Kinds">Every kind a plain name names, such as <c>node, subgraph or edge</c>.</param>
+internal sealed record ScopeWords(string End, string Link, string Kinds);
+
 /// <summary>A route's hops, in order, and the <c>"text"</c> written at its end, or <c>null</c>.</summary>
 internal sealed record ScopeRoute(IReadOnlyList<ScopeHop> Hops, string? Text)
 {
@@ -70,6 +76,10 @@ internal sealed class AnimationScope
 	private readonly List<ScopeElement> _starts = [];
 	private readonly List<ScopeElement> _ends = [];
 	private readonly Dictionary<string, string> _pseudoParent = new(StringComparer.Ordinal);
+
+	// The links a number names, in order: a C4 dynamic diagram's relations.
+	private readonly List<ScopeElement> _numbered = [];
+	private ScopeWords? _words;
 	private int _messages;
 	private int _notes;
 	private int _activations;
@@ -376,15 +386,30 @@ internal sealed class AnimationScope
 	}
 
 	/// <summary>
-	/// The scope of a graph another module than the flowchart's and the state diagram's builds: its nodes, groups and
-	/// edges in document order, and <paramref name="children"/>, the ids of each group's members, for the natural order.
+	/// The scope of a graph another module than the flowchart's and the state diagram's builds, such as a block,
+	/// architecture or C4 diagram: its nodes, groups and edges in document order, and <paramref name="children"/>, the ids
+	/// of each group's members, for the natural order.
 	/// </summary>
-	public static AnimationScope Graph(string typeName, IEnumerable<ScopeElement> elements, IReadOnlyDictionary<string, IReadOnlyList<string>> children)
+	/// <param name="words">How a problem's message names the diagram's elements, or a flowchart's words when null.</param>
+	/// <param name="numbered">
+	/// Whether each edge's source id is its number from 1, so <c>&lt;n&gt;</c> names one and
+	/// <c>&lt;first&gt;..&lt;last&gt;</c> a range of them.
+	/// </param>
+	public static AnimationScope Graph(
+		string typeName,
+		IEnumerable<ScopeElement> elements,
+		IReadOnlyDictionary<string, IReadOnlyList<string>> children,
+		ScopeWords? words = null,
+		bool numbered = false)
 	{
-		var scope = new AnimationScope(typeName) { Children = children };
+		var scope = new AnimationScope(typeName) { Children = children, _words = words };
 		foreach (var element in elements)
 		{
 			scope.Add(element);
+			if (numbered && element.Element.Kind == AnimationElementKind.Edge)
+			{
+				scope._numbered.Add(element);
+			}
 		}
 
 		return scope;
@@ -536,6 +561,25 @@ internal sealed class AnimationScope
 				: Numbered(target, "activation:", _activations, "activation", elements);
 		}
 
+		if (_numbered.Count > 0 && NumberRange(target) is var (from, to) && !_bySourceId.ContainsKey(target.Trim()))
+		{
+			var first = Number(from, _numbered.Count);
+			var last = to.Length == 0 ? first : Number(to, _numbered.Count);
+			if (first < 0 || last < first)
+			{
+				return to.Length == 0
+					? $"'{target.Trim()}' names no {LinkWord}: write a number from 1 to {_numbered.Count}"
+					: $"'{target.Trim()}' names no range of {LinkWord}s: write <first>..<last> with the first from 1 to the last and the last up to {_numbered.Count}";
+			}
+
+			for (var n = first; n <= last; n++)
+			{
+				elements.Add(_numbered[n - 1]);
+			}
+
+			return null;
+		}
+
 		if (IsRoute(target))
 		{
 			var message = Route(target, out var route, out suggestion);
@@ -593,7 +637,7 @@ internal sealed class AnimationScope
 			? $"'{plain}' names no participant or message: write a participant's id or label, a message's or a note's text, msg:<n>, msg:<first>..msg:<last>, note:<n>, activation:<n>, nodes, edges or a route such as A -> B. {Has()}"
 			: StateMachine
 				? $"'{plain}' names no state or transition of the {TypeName}: write a state's id or label, a transition's event, class:<name>, nodes, edges or a route such as A -> B. {Has()}"
-				: $"'{plain}' names no node, subgraph or edge of the {TypeName}: write an id or a label the source gives, class:<name>, nodes, edges or a route such as A -> B. {Has()}";
+				: $"'{plain}' names no {_words?.Kinds ?? "node, subgraph or edge"} of the {TypeName}: write an id or a label the source gives, {(_numbered.Count > 0 ? $"a {LinkWord}'s number, a range such as 1..{_numbered.Count}, " : "")}class:<name>, nodes, edges or a route such as A -> B. {Has()}";
 	}
 
 	/// <summary>
@@ -652,6 +696,7 @@ internal sealed class AnimationScope
 		&& !target.StartsWith("note:", StringComparison.Ordinal)
 		&& !target.StartsWith("activation:", StringComparison.Ordinal)
 		&& !IsRoute(target)
+		&& !(_numbered.Count > 0 && NumberRange(target) is not null)
 		&& !_bySourceId.ContainsKey(target.Trim());
 
 	/// <summary>Whether <paramref name="target"/> is a route, a name, an arrow <c>-&gt;</c> or <c>--&gt;</c>, and a name, and so on.</summary>
@@ -989,9 +1034,21 @@ internal sealed class AnimationScope
 	/// <summary>Every id and label a plain name can be, for a suggestion.</summary>
 	private IEnumerable<string> Names => SourceIds.Concat(_elements.Select(e => e.Label.Trim()).Where(l => l.Length > 0));
 
-	private string EndWord => Sequence ? "participant" : StateMachine ? "state" : "node";
+	private string EndWord => _words?.End ?? (Sequence ? "participant" : StateMachine ? "state" : "node");
 
-	private string LinkWord => Sequence ? "message" : StateMachine ? "transition" : "edge";
+	private string LinkWord => _words?.Link ?? (Sequence ? "message" : StateMachine ? "transition" : "edge");
+
+	/// <summary>The digits of <c>&lt;n&gt;</c>, with an empty last, or of <c>&lt;first&gt;..&lt;last&gt;</c>, or <c>null</c>.</summary>
+	private static (string First, string Last)? NumberRange(string target)
+	{
+		var text = target.Trim();
+		var range = text.IndexOf("..", StringComparison.Ordinal);
+		var first = range < 0 ? text : text[..range].Trim();
+		var last = range < 0 ? "" : text[(range + 2)..].Trim();
+		return first.Length > 0 && first.All(char.IsAsciiDigit) && last.All(char.IsAsciiDigit) && (range < 0 || last.Length > 0)
+			? (first, last)
+			: null;
+	}
 
 	private static bool Labelled(ScopeElement element, string text) => element.Label.Trim() == text.Trim();
 

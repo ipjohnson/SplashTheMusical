@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c4818aa5587b15b4
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	E	F	none	arrow	solid	ROUTINE
+edge	E	G	none	arrow	solid	URGENT
+edge	E	H	none	arrow	solid	EMERGENCY
+group	Patient	📞 Patient Call	A
+group	Routing	🔀 Routing	F,G,H
+group	Triage	🩺 Triage Agent	B,C,D,E
+node	A	Patient calls triage line	rect
+node	B	Verify patient identity	rect
+node	C	Symptom assessment	rect
+node	D	Search clinical KB	rect
+node	E	Urgency level?	diam
+node	F	Schedule appointment	rect
+node	G	Handoff to RN	rect
+node	H	Transfer to 911	rect
+type	flowchart-v2

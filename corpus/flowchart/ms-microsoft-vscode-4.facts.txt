@@ -1,0 +1,33 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 675f39f865cba92a
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	claude	mode	none	arrow	solid
+edge	claude	sink	none	arrow	dotted	Native logs and metrics
+edge	codex	mode	none	arrow	solid
+edge	codex	sink	none	arrow	dotted	Native logs and metrics
+edge	copilot	mode	none	arrow	solid
+edge	copilot	sink	none	arrow	dotted	Native metrics
+edge	host	claude	none	arrow	solid
+edge	host	codex	none	arrow	solid
+edge	host	copilot	none	arrow	solid
+edge	mode	receiver	none	arrow	solid	DB mode: OTLP/HTTP JSON
+edge	mode	sink	none	arrow	solid	Pass-through
+edge	receiver	sink	none	arrow	solid	Optional compatible fan-out
+edge	receiver	sqlite	none	arrow	solid
+edge	settings	starter	none	arrow	solid
+edge	starter	host	none	arrow	solid
+node	claude	Claude runtime	rect
+node	codex	Codex app-server	rect
+node	copilot	Copilot native runtime	rect
+node	host	Agent Host process	rect
+node	mode	Trace routing mode	diam
+node	receiver	Loopback OTLP receiver	rect
+node	settings	chat.agentHost.otel settings	rect
+node	sink	User-configured exporter	rect
+node	sqlite	SQLite span store	cyl
+node	starter	Agent Host starter settings to spawn environment	rect
+type	flowchart-v2

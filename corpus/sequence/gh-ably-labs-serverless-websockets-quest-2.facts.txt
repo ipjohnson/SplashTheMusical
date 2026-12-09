@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5dcadf06e3e1b225
+accept	yes
+actor	Ably	Ably	participant
+actor	Client	Client	participant
+actor	Function App	Function App	participant
+actor	Game Engine	Game Engine	participant
+actor	GameState (Durable Entity)	GameState (Durable Entity)	participant
+actor	Monster (Durable Entity)	Monster (Durable Entity)	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Client	Function App	solid	filled	CreateQuest
+message	Function App	Client	dashed	filled	Accepted
+message	Function App	Game Engine	solid	filled	CreateQuest
+message	Game Engine	Ably	solid	filled	PublishPhase Character
+message	Game Engine	Game Engine	solid	filled	CreateMonster
+message	Game Engine	Game Engine	solid	filled	SetPhase
+message	Game Engine	GameState (Durable Entity)	solid	filled	SignalEntity SetPhase
+message	Game Engine	Monster (Durable Entity)	solid	filled	SignalEntity SetHealth
+type	sequence

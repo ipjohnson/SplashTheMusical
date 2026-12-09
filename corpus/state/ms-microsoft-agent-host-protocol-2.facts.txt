@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4ec5a3130b16d719
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	starting	none	arrow	solid	server registered
+edge	authRequired	error	none	arrow	solid	auth abandoned / fatal
+edge	authRequired	ready	none	arrow	solid	authenticate succeeded
+edge	authRequired	stopped	none	arrow	solid	disabled or stop requested
+edge	error	starting	none	arrow	solid	retry or start requested
+edge	error	stopped	none	arrow	solid	removed
+edge	ready	authRequired	none	arrow	solid	token expired / step-up
+edge	ready	error	none	arrow	solid	crashed
+edge	ready	stopped	none	arrow	solid	disabled, stop requested, or removed
+edge	starting	authRequired	none	arrow	solid	401/403 during connect
+edge	starting	error	none	arrow	solid	startup failed
+edge	starting	ready	none	arrow	solid	connected, initialize completed
+edge	stopped	[*]end@root	none	arrow	solid
+edge	stopped	starting	none	arrow	solid	start requested
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+node	authRequired	authRequired	rounded
+node	error	error	rounded
+node	ready	ready	rounded
+node	starting	starting	rounded
+node	stopped	stopped	rounded
+type	stateDiagram

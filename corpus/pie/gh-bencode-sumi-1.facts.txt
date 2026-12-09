@@ -1,0 +1,33 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 50e555b275505fe4
+accept	yes
+drawn	yes
+label	Emacs
+label	Helix
+label	IntelliJ
+label	Kakoune
+label	Nano
+label	Neovim
+label	Notepad++
+label	Sublime Text
+label	VS Code
+label	Vim
+label	Xcode
+label	Zed
+label	ed
+preamble-title	Favorite editor, 1,000 answers
+slice	Emacs	90
+slice	Helix	60
+slice	IntelliJ	100
+slice	Kakoune	40
+slice	Nano	40
+slice	Neovim	120
+slice	Notepad++	45
+slice	Sublime Text	80
+slice	VS Code	160
+slice	Vim	140
+slice	Xcode	50
+slice	Zed	70
+slice	ed	5
+type	pie

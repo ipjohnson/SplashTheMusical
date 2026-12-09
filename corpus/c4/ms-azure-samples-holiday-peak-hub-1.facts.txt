@@ -1,0 +1,63 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source af80309466bfc687
+accept	yes
+boundary	hub	system	Holiday Peak Hub
+drawn	yes
+element	agent	person	internal	Service Agent		Customer support representative
+element	crm	system	internal	CRM Services		Profile aggregation, segmentation, campaigns	hub
+element	customer	person	internal	Customer		Shopper using e-commerce site
+element	ecommerce	system	internal	E-commerce Services		Catalog search, cart, checkout, order tracking	hub
+element	external	system	external	External Partners		Carriers, payment gateways, analytics
+element	foundry	system	external	Microsoft Foundry		GPT-4 models, embedding services
+element	inventory	system	internal	Inventory Services		Health check, JIT replenishment, alerts	hub
+element	logistics	system	internal	Logistics Services		ETA, carrier selection, returns, route detection	hub
+element	manager	person	internal	Operations Manager		Inventory/logistics planner
+element	product	system	internal	Product Mgmt Services		Normalization, ACP, assortment optimization	hub
+element	retailSystems	system	external	Retailer Legacy Systems		Inventory, pricing, CRM, ERP APIs
+label	Browses, orders
+label	CRM Services
+label	Carriers, payment gateways, analytics
+label	Catalog search, cart, checkout, order tracking
+label	Checks stock levels
+label	Customer
+label	Customer support representative
+label	E-commerce Services
+label	ETA, carrier selection, returns, route detection
+label	External Partners
+label	Fetches inventory, pricing
+label	GPT-4 models, embedding services
+label	Gets shipping rates
+label	Health check, JIT replenishment, alerts
+label	Holiday Peak Hub
+label	Inventory Services
+label	Inventory, pricing, CRM, ERP APIs
+label	Inventory/logistics planner
+label	Logistics Services
+label	Microsoft Foundry
+label	Model inference
+label	Monitors stock, triggers
+label	Normalization, ACP, assortment optimization
+label	Operations Manager
+label	Product Mgmt Services
+label	Profile aggregation, segmentation, campaigns
+label	Queries customer data
+label	Reads catalog
+label	Retailer Legacy Systems
+label	Segmentation models
+label	Service Agent
+label	Shopper using e-commerce site
+label	System Context - Holiday Peak Hub
+label	Views profiles, campaigns
+rel	agent	crm	one	Views profiles, campaigns
+rel	crm	foundry	one	Segmentation models
+rel	crm	retailSystems	one	Queries customer data
+rel	customer	ecommerce	one	Browses, orders
+rel	ecommerce	foundry	one	Model inference
+rel	ecommerce	retailSystems	one	Fetches inventory, pricing
+rel	inventory	retailSystems	one	Checks stock levels
+rel	logistics	external	one	Gets shipping rates
+rel	manager	inventory	one	Monitors stock, triggers
+rel	product	retailSystems	one	Reads catalog
+title	System Context - Holiday Peak Hub
+type	c4

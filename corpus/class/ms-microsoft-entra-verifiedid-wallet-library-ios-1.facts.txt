@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 15eeef9a25d16d47
+accept	yes
+annotation	RequestResolver	«Interface»
+annotation	VerifiedIdRequest	«Interface»
+annotation	VerifiedIdRequestInput	«Interface»
+attribute	VerifiedIdRequest	...
+class	Any	Any
+class	RequestProcessor	RequestProcessor
+class	RequestResolver	RequestResolver
+class	VerifiedIdRequest	VerifiedIdRequest
+class	VerifiedIdRequestInput	VerifiedIdRequestInput
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	RequestProcessor	~canHandle(rawRequest: Any) : Bool
+method	RequestProcessor	~handle(rawRequest: Any) : VerifiedIdRequest
+method	RequestResolver	~canResolve(input: VerifiedIdClientInput) : Bool
+method	RequestResolver	~resolve(input: VerifiedIdClientInput) : Any
+relation	RequestProcessor	Any	none	triangle	dashed	uses
+relation	RequestProcessor	VerifiedIdRequest	none	triangle	dashed	creates
+relation	RequestResolver	Any	none	triangle	dashed	creates
+relation	RequestResolver	VerifiedIdRequestInput	none	triangle	dashed	uses
+type	classDiagram

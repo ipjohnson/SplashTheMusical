@@ -1,0 +1,10 @@
+gantt
+    axisFormat .
+    section FsLSP
+        Choose LSP library :fs1, 1900-01-01, 1d
+        Add projects for FsLSP and FsLSPServer :fs2, after fs1, 1d
+        Implement dummy LSP server using the library :fs3, after fs2, 1d
+        Connect to NewVsix :after vsix2 fs3, 1d
+    section Vsix
+        Investigate options for NewVsix :vsix1, 1900-01-01, 1d
+        Implement NewVsix prototype with dummy or some existing LSP server :vsix2, after vsix1, 2d

@@ -1,0 +1,56 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 51694c721f95d6e9
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	A	C	none	arrow	solid
+edge	B	D	none	arrow	solid
+edge	B	E	none	arrow	solid
+edge	B	F	none	arrow	solid
+edge	B	G	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	C	E	none	arrow	solid
+edge	C	F	none	arrow	solid
+edge	C	G	none	arrow	solid
+edge	COBOL	A	none	arrow	solid
+edge	DOCTOR	ENV	none	arrow	solid
+edge	ENV	PROVIDERS	none	arrow	solid
+edge	H	PostLMF	none	arrow	solid
+edge	I	I	none	arrow	solid	Iterate and Refine
+edge	K	PORTAL	none	arrow	solid
+edge	LMF	H	none	arrow	solid
+edge	LMF	K	none	arrow	solid
+edge	LMF	PORTAL	none	arrow	solid
+edge	PORTAL_SETUP	ENV	none	arrow	solid
+edge	PROVIDERS	LMF	none	arrow	solid
+edge	PostLMF	J	none	arrow	solid
+group	CONFIG	Configuration	DOCTOR,ENV,PORTAL_SETUP,PROVIDERS
+group	LMF	Legacy Modernization Framework	A,B,C,D,E,F,G
+group	PORTAL	Web Portal (localhost:5028)	CHAT,MC,PS
+group	PROVIDERS	AI Providers	AZURE,COPILOT
+group	PostLMF	Code Refinement	VSCode
+group	VSCode	VSCode	I
+node	A	CobolAnalyzer	rect
+node	AZURE	Azure OpenAI	rect
+node	B	DependencyMapper	rect
+node	C	BusinessLogicExtractor	rect
+node	CHAT	Chat & Graph Q&A + dependency viz	rect
+node	COBOL	COBOL Source Code	rounded
+node	COPILOT	GitHub Copilot SDK	rect
+node	D	JavaConverter	rect
+node	DOCTOR	./doctor.sh setup (CLI)	rect
+node	E	ChunkAwareJavaConverter	rect
+node	ENV	ai-config.local.env	rect
+node	F	CSharpConverter	rect
+node	G	ChunkAwareCSharpConverter	rect
+node	H	Ok-ish Java/.NET Code	rounded
+node	I	VSCode + Agentic AI + Spec Kit	rounded
+node	J	Modernized Code	rounded
+node	K	Reverse Engineering Artifacts	rounded
+node	MC	Mission Control Start/Stop/Monitor	rect
+node	PORTAL_SETUP	Portal Setup Modal (Browser)	rect
+node	PS	Prompt Studio AI-enhanced prompts	rect
+type	flowchart-v2

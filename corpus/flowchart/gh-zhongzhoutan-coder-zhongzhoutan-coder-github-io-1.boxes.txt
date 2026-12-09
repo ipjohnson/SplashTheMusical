@@ -1,0 +1,25 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3bbac47ffad2547d
+box	edge	Base --> UT	280	120	122	36
+box	edge	Base --> YOCO	446	120	122	46.5
+box	edge	RINS --> USD	472	447.5	26	46.5
+box	edge	USD --> YOCOU	339	627	181	36
+box	edge	UT --> ParScale	280	289	0	36
+box	edge	UT --> RINS	313	289	159	46.5
+box	edge	UT --> Upper	88	289	159	36
+box	edge	Upper --> YOCOU	88	458	207	205
+box	edge	YOCO --> USD	542	278.5	26	215.5
+box	edge	YOCOU --> Win	317	775	0	36
+box	edge-label	Upper --> YOCOU	63	552	49.813	21
+box	node	Base	348	12	152	108
+box	node	ParScale	204	329	152	108
+box	node	RINS	396	339.5	152	108
+box	node	USD	444	498	152	129
+box	node	UT	204	160	152	129
+box	node	Upper	12	329	152	129
+box	node	Win	241	815	152	129
+box	node	YOCO	492	170.5	152	108
+box	node	YOCOU	241	667	152	108
+canvas	4	4	648	948
+font	Liberation Sans	1046

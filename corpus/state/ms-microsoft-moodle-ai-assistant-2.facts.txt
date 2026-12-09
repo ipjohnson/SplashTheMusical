@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fad41fdfdb6f8ddc
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	CLOSED	OPEN	none	arrow	solid	Consecutive failures >= threshold
+edge	HALF_OPEN	CLOSED	none	arrow	solid	Probe request succeeds
+edge	HALF_OPEN	OPEN	none	arrow	solid	Probe request fails
+edge	OPEN	HALF_OPEN	none	arrow	solid	Cooldown period elapsed
+edge	[*]start@root	CLOSED	none	arrow	solid
+node	CLOSED	CLOSED	rounded
+node	HALF_OPEN	HALF_OPEN	rounded
+node	OPEN	OPEN	rounded
+node	[*]start@root		sm-circ
+type	stateDiagram

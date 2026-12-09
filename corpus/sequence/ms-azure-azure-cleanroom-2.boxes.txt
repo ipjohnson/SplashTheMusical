@@ -1,0 +1,46 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2121570a7dc33786
+box	actor	CGS	1064	27	150	107
+box	actor	FE	844	27	150	107
+box	actor	Owner	669.199	61	51.603	67.753
+box	actor	User1	46.654	61	66.692	67.753
+box	actor	User2	246.194	61	67.612	67.753
+box	actor	User3	454.645	61	50.709	67.753
+box	actor-bottom	CGS	1064	828	150	107
+box	actor-bottom	FE	844	828	150	107
+box	actor-bottom	Owner	669.199	834	51.603	67.753
+box	actor-bottom	User1	46.654	834	66.692	67.753
+box	actor-bottom	User2	246.194	834	67.612	67.753
+box	actor-bottom	User3	454.645	834	50.709	67.753
+box	box	AME Tenant	819	-5	200	960
+box	box	Litware Tenant	1039	-5	200	960
+box	box	Off Azure	-20	-5	600	960
+box	message	FE --> CGS	924	273	208	0
+box	message	FE --> CGS #2	924	510	208	0
+box	message	FE --> CGS #3	924	747	208	0
+box	message	FE --> Owner	702	334	212	0
+box	message	FE --> User1	87	422	827	0
+box	message	FE --> User1 #2	87	571	827	0
+box	message	FE --> User2	287	659	627	0
+box	message	FE --> User2 #2	287	808	627	0
+box	message	Owner --> FE	696	229	212	0
+box	message	User1 --> FE	81	378	827	0
+box	message	User1 --> FE #2	81	466	827	0
+box	message	User2 --> FE	281	615	627	0
+box	message	User2 --> FE #2	281	703	627	0
+box	message-text	FE --> CGS	991.973	249.091	72.055	18.507
+box	message-text	FE --> CGS #2	975.963	486.091	104.073	18.507
+box	message-text	FE --> CGS #3	975.963	723.091	104.073	18.507
+box	message-text	FE --> Owner	808	310.091	0	18.507
+box	message-text	FE --> User1	465.853	398.091	70.293	18.507
+box	message-text	FE --> User1 #2	501	547.091	0	18.507
+box	message-text	FE --> User2	565.853	635.091	70.293	18.507
+box	message-text	FE --> User2 #2	601	784.091	0	18.507
+box	message-text	Owner --> FE	776.645	205.091	50.709	18.507
+box	message-text	User1 --> FE	475.416	354.091	39.169	18.507
+box	message-text	User1 --> FE #2	435.839	442.091	118.321	18.507
+box	message-text	User2 --> FE	575.416	591.091	39.169	18.507
+box	message-text	User2 --> FE #2	535.839	679.091	118.321	18.507
+canvas	-50	-50	1319	1036
+font	Liberation Sans	754

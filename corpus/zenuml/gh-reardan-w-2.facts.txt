@@ -1,0 +1,65 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 680739218d1c23ca
+accept	yes
+comment	Checkout starts the order
+drawn	yes
+fragment	alt	accepted
+fragment	try
+icon	Client
+icon	Repository
+icon	Service
+label	Accepted
+label	Audit
+label	Bank
+label	Checkout starts the order
+label	Client
+label	Confirmation
+label	Events
+label	Native call hierarchy
+label	Order
+label	Payments
+label	Rejected
+label	Repository
+label	Retry payment
+label	accepted
+label	audit(order)
+label	catch(declined)
+label	charge(order)
+label	checkout()
+label	debit()
+label	else
+label	finally
+label	id
+label	order
+label	result
+label	save(order)
+label	«cart»
+label	«create»
+message	async	Service	Client	Confirmation
+message	async	Service	Client	Rejected
+message	async	Service	Client	Retry payment
+message	create	Service	Audit	«create»
+message	create	Service	order:Order	«cart»
+message	return	Events	Service	Accepted
+message	return	Repository	Service	id
+message	return	Service	Client	result
+message	return	order:Order	Service	order
+message	sync	Client	Service	checkout()
+message	sync	Payments	Bank	debit()
+message	sync	Service	Payments	charge(order)
+message	sync	Service	Repository	audit(order)
+message	sync	Service	Repository	save(order)
+participant	0	Client	Client
+participant	1	Service	Order
+participant	2	Repository	Repository
+participant	3	Events	Events
+participant	4	Audit	Audit
+participant	5	order:Order	order:Order
+participant	6	Payments	Payments
+participant	7	Bank	Bank
+section	alt	else
+section	try	catch(declined)
+section	try	finally
+title	Native call hierarchy
+type	zenuml

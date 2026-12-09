@@ -1,0 +1,36 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source beba2cca21dbb371
+accept	yes
+drawn	yes
+label	Act
+label	Assess
+label	Choose entry mode
+label	Confirm disclaimer and attribution
+label	Describe repository and release surfaces
+label	Generate backlog items
+label	Inventory capabilities
+label	Map standards
+label	Planner
+label	Prioritize gaps
+label	Produce handoff and optional manifest
+label	Release manager
+label	Review evidence
+label	SSSC Planner User Journey
+label	Security reviewer
+label	Start
+label	User
+section	Act
+section	Assess
+section	Start
+task	Act	Generate backlog items	5	Planner
+task	Act	Prioritize gaps	4	Planner,User
+task	Act	Produce handoff and optional manifest	5	Planner,Release manager
+task	Assess	Inventory capabilities	4	Planner
+task	Assess	Map standards	4	Planner
+task	Assess	Review evidence	5	Security reviewer
+task	Start	Choose entry mode	5	User
+task	Start	Confirm disclaimer and attribution	4	Planner,User
+task	Start	Describe repository and release surfaces	5	Planner,User
+title	SSSC Planner User Journey
+type	journey

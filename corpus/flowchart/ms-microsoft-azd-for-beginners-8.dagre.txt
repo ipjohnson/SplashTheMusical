@@ -1,0 +1,20 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c72abb47e22ab69c
+layout	1
+graph	LR	50	20	50	8	8
+node	Client		152	45
+node	API		152	66
+node	Memory		152	66
+node	Logs		152	66
+edge	Client	API	L_Client_API_0	1	1	45.890625	21	10	c
+edge	API	Memory	L_API_Memory_0	1	1	0	0	10	c
+edge	API	Logs	L_API_Logs_0	1	1	38.140625	21	10	c
+size	656.03125	198
+place	Client	84	99	152	45
+place	API	331.890625	99	152	66
+place	Memory	572.03125	41	152	66
+place	Logs	572.03125	157	152	66
+route	Client	API	L_Client_API_0	207.9453125	99	160,99 207.9453125,99 255.890625,99
+route	API	Memory	L_API_Memory_0			400.20649245689657,66 451.9609375,41 496.03125,41
+route	API	Logs	L_API_Logs_0	451.9609375	157	400.20649245689657,132 451.9609375,157 496.03125,157

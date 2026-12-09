@@ -1,0 +1,20 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b6946fd7564de9b9
+layout	1
+graph	TB	140	20	80	8	8
+node	entity-Customer-0		148.796875	278.25
+node	entity-Order-1		198.609375	198.75
+node	entity-OrderDetail-2		124.734375	198.75
+node	entity-Product-3		135.609375	159
+edge	entity-Customer-0	entity-Order-1	id_entity-Customer-0_entity-Order-1_0	1	1	40.46875	21	10	c
+edge	entity-Order-1	entity-OrderDetail-2	id_entity-Order-1_entity-OrderDetail-2_1	1	1	52.15625	21	10	c
+edge	entity-Product-3	entity-OrderDetail-2	id_entity-Product-3_entity-OrderDetail-2_2	1	1	63.046875	21	10	c
+size	490.21875	893.75
+place	entity-Customer-0	107.3046875	147.125	148.796875	278.25
+place	entity-Order-1	107.3046875	486.625	198.609375	198.75
+place	entity-OrderDetail-2	260.859375	786.375	124.734375	198.75
+place	entity-Product-3	414.4140625	486.625	135.609375	159
+route	entity-Customer-0	entity-Order-1	id_entity-Customer-0_entity-Order-1_0	107.3046875	336.75	107.3046875,286.25 107.3046875,336.75 107.3046875,387.25
+route	entity-Order-1	entity-OrderDetail-2	id_entity-Order-1_entity-OrderDetail-2_1	107.3046875	636.5	107.3046875,586 107.3046875,636.5 198.4921875,725.5023403714067
+route	entity-Product-3	entity-OrderDetail-2	id_entity-Product-3_entity-OrderDetail-2_2	414.4140625	636.5	414.4140625,566.125 414.4140625,636.5 323.2265625,725.5023403714067

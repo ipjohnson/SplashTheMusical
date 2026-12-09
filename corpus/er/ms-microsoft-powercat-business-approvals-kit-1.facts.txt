@@ -1,0 +1,74 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6d32aea168edbe7b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	Business Approval Condition	Business Approval Condition
+entity	Business Approval Data	Business Approval Data
+entity	Business Approval Instance	Business Approval Instance
+entity	Business Approval Instance Log	Business Approval Instance Log
+entity	Business Approval Instance Override	Business Approval Instance Override
+entity	Business Approval Node	Business Approval Node
+entity	Business Approval Process	Business Approval Process
+entity	Business Approval Published Workflow	Business Approval Published Workflow
+entity	Business Approval Runtime Data	Business Approval Runtime Data
+entity	Business Approval Runtime Data Instance	Business Approval Runtime Data Instance
+entity	Business Approval Runtime Node	Business Approval Runtime Node
+entity	Business Approval Runtime Node Instance	Business Approval Runtime Node Instance
+entity	Business Approval Runtime Stage	Business Approval Runtime Stage
+entity	Business Approval Runtime Stage Instance	Business Approval Runtime Stage Instance
+entity	Business Approval Stage	Business Approval Stage
+entity	Business Approval Version	Business Approval Version
+entity	Business Approval Workflow	Business Approval Workflow
+label	Business Approval Condition
+label	Business Approval Data
+label	Business Approval Instance
+label	Business Approval Instance Log
+label	Business Approval Instance Override
+label	Business Approval Node
+label	Business Approval Process
+label	Business Approval Published Workflow
+label	Business Approval Runtime Data
+label	Business Approval Runtime Data Instance
+label	Business Approval Runtime Node
+label	Business Approval Runtime Node Instance
+label	Business Approval Runtime Stage
+label	Business Approval Runtime Stage Instance
+label	Business Approval Stage
+label	Business Approval Version
+label	Business Approval Workflow
+label	approvals
+label	condition
+label	data
+label	data
+label	input data
+label	instance
+label	logs
+label	nodes
+label	nodes
+label	nodes
+label	overrides
+label	published
+label	stages
+label	stages
+label	stages
+label	versions
+relation	Business Approval Instance	Business Approval Instance Log	one	zero-or-more	identifying	logs
+relation	Business Approval Instance	Business Approval Instance Override	one	zero-or-more	identifying	overrides
+relation	Business Approval Process	Business Approval Data	one	zero-or-more	identifying	input data
+relation	Business Approval Process	Business Approval Stage	one	zero-or-more	identifying	stages
+relation	Business Approval Process	Business Approval Version	one	zero-or-more	identifying	versions
+relation	Business Approval Runtime Node Instance	Business Approval Instance	one	zero-or-more	identifying	approvals
+relation	Business Approval Runtime Stage	Business Approval Runtime Node	one	zero-or-more	identifying	nodes
+relation	Business Approval Runtime Stage Instance	Business Approval Runtime Node Instance	one	zero-or-more	identifying	nodes
+relation	Business Approval Stage	Business Approval Condition	one	one	identifying	condition
+relation	Business Approval Stage	Business Approval Node	one	zero-or-more	identifying	nodes
+relation	Business Approval Version	Business Approval Published Workflow	one	zero-or-more	identifying	published
+relation	Business Approval Version	Business Approval Runtime Data	one	zero-or-more	identifying	data
+relation	Business Approval Version	Business Approval Runtime Stage	one	zero-or-more	identifying	stages
+relation	Business Approval Version	Business Approval Workflow	one	zero-or-more	identifying	instance
+relation	Business Approval Workflow	Business Approval Runtime Data Instance	one	zero-or-more	identifying	data
+relation	Business Approval Workflow	Business Approval Runtime Stage Instance	one	zero-or-more	identifying	stages
+type	er

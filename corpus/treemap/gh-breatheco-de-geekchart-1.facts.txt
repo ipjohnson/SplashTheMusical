@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4f38f8ea9330dae8
+accept	yes
+drawn	yes
+label	Backend
+label	Bootcamp
+label	Databases
+label	Final
+label	Frontend
+label	JS basics
+label	Prework
+label	Project
+label	Review
+label	Setup
+node	Bootcamp
+node	Bootcamp / Backend	200
+node	Bootcamp / Databases	120
+node	Bootcamp / Frontend	240
+node	Final
+node	Final / Project	160
+node	Final / Review	40
+node	Prework
+node	Prework / JS basics	80
+node	Prework / Setup	20
+type	treemap

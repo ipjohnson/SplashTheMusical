@@ -1,0 +1,40 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8de80a6b8ceb19ff
+box	edge	ChooseModel --> Dataset	213	185	0	95.5
+box	edge	Compute --> Train	213	624	0	116.5
+box	edge	Dataset --> Compute	213	323	0	34.5
+box	edge	Evaluate --> Teardown	213	1080	0	95.5
+box	edge	Evaluate --> Train	232.333	788.5	52.917	254.5
+box	edge	Export --> Evaluate	140.75	921	52.917	116.5
+box	edge	Publish --> [*]end@root	213	1377	0	34.5
+box	edge	Teardown --> Publish	213	1218	0	116.5
+box	edge	Train --> Export	140.75	783	52.917	95.5
+box	edge	[*]start@Compute --> Colab	195.733	424.526	94.267	132.974
+box	edge	[*]start@Compute --> Local	104	425	94.267	132.5
+box	edge	[*]start@root --> ChooseModel	213	26	0	116.5
+box	edge-label	ChooseModel --> Dataset	136	225	153.344	21
+box	edge-label	Compute --> Train	113	664	200	42
+box	edge-label	Evaluate --> Teardown	181	1120	63.828	21
+box	edge-label	Evaluate --> Train	248.75	892	72.375	21
+box	edge-label	Export --> Evaluate	40.75	961	200	42
+box	edge-label	Teardown --> Publish	113	1258	200	42
+box	edge-label	Train --> Export	56.75	823	167.844	21
+box	edge-label	[*]start@Compute --> Colab	190	497	200	42
+box	edge-label	[*]start@Compute --> Local	63	507.5	81.688	21
+box	edge-label	[*]start@root --> ChooseModel	113	66	200	42
+box	group	Compute	12	363	370	261
+box	node	ChooseModel	145	148	136	37
+box	node	Colab	222	563	136	37
+box	node	Dataset	145	286	136	37
+box	node	Evaluate	145	1043	136	37
+box	node	Export	72.75	884	136	37
+box	node	Local	36	563	136	37
+box	node	Publish	145	1340	136	37
+box	node	Teardown	145	1181	136	37
+box	node	Train	145	746	136	37
+box	node	[*]end@root	206	1417	14.013	14
+box	node	[*]start@Compute	191.267	411	14	14
+box	node	[*]start@root	206	12	14	14
+canvas	4	4	394	1435
+font	Liberation Sans	708

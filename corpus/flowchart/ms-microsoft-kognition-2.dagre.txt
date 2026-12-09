@@ -1,0 +1,18 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source de3e8f4065ad8586
+layout	1
+graph	LR	50	20	50	8	8
+node	researcher		152	45
+node	writer		152	45
+node	reviewer		152	45
+edge	researcher	writer	L_researcher_writer_0	1	1	0	0	10	c
+edge	writer	reviewer	L_writer_reviewer_0	1	1	0	0	10	c
+edge	reviewer	writer	L_reviewer_writer_0	1	1	173.578125	21	10	c
+size	745.578125	64.25
+place	researcher	84	30.5	152	45
+place	writer	286	30.5	152	45
+place	reviewer	661.578125	30.5	152	45
+route	researcher	writer	L_researcher_writer_0			160,30.5 185,30.5 210,30.5
+route	writer	reviewer	L_writer_reviewer_0			362,24.328181553438448 473.7890625,15.25 585.578125,24.328181553438448
+route	reviewer	writer	L_reviewer_writer_0	473.7890625	45.75	585.578125,36.67181844656155 473.7890625,45.75 362,36.67181844656155

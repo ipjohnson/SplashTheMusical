@@ -1,0 +1,28 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e23f5a6434cd9aff
+layout	1
+graph	TB	50	20	50	8	8
+node	Role		74.609375	102
+node	RoleProperties		193.65625	135
+node	StudentProperties		161.7265625	135
+node	TutorProperties		166.5078125	135
+node	TeacherProperties		169.78125	135
+node	MarkerProperties		181.1796875	135
+edge	Role	RoleProperties	id_Role_RoleProperties_1	1	1	0	0	10	c
+edge	Role	StudentProperties	id_Role_StudentProperties_2	1	1	48.265625	21	10	c
+edge	Role	TutorProperties	id_Role_TutorProperties_3	1	1	32.15625	21	10	c
+edge	Role	TeacherProperties	id_Role_TeacherProperties_4	1	1	49.8125	21	10	c
+edge	Role	MarkerProperties	id_Role_MarkerProperties_5	1	1	43.5625	21	10	c
+size	1088.8515625	324
+place	Role	546.63671875	59	74.609375	102
+place	RoleProperties	104.828125	248.5	193.65625	135
+place	StudentProperties	332.51953125	248.5	161.7265625	135
+place	TutorProperties	546.63671875	248.5	166.5078125	135
+place	TeacherProperties	764.78125	248.5	169.78125	135
+place	MarkerProperties	990.26171875	248.5	181.1796875	135
+route	Role	RoleProperties	id_Role_RoleProperties_1			509.33203125,66.30374083799722 104.828125,145.5 104.828125,181
+route	Role	StudentProperties	id_Role_StudentProperties_2	332.51953125	145.5	509.33203125,74.07051118327435 332.51953125,145.5 332.51953125,181
+route	Role	TutorProperties	id_Role_TutorProperties_3	546.63671875	145.5	546.63671875,110 546.63671875,145.5 546.63671875,181
+route	Role	TeacherProperties	id_Role_TeacherProperties_4	764.78125	145.5	583.94140625,73.79228220968753 764.78125,145.5 764.78125,181
+route	Role	MarkerProperties	id_Role_MarkerProperties_5	990.26171875	145.5	583.94140625,66.27383593970133 990.26171875,145.5 990.26171875,181

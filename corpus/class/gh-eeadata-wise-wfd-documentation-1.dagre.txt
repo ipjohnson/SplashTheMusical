@@ -1,0 +1,24 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5d4bfb95228fc207
+layout	1
+graph	TB	50	20	50	8	8
+node	dcMetadata		120.0625	72
+node	Document		120.0625	72
+node	CostRecovery		131.609375	72
+node	CostRecoveryPerService		214.34375	72
+node	VolumeRevenueCostPerService		265.59375	72
+edge	dcMetadata	Document	id_dcMetadata_Document_1	1	1	0	0	10	c
+edge	CostRecovery	dcMetadata	id_CostRecovery_dcMetadata_2	1	1	0	0	10	c
+edge	CostRecovery	CostRecoveryPerService	id_CostRecovery_CostRecoveryPerService_3	1	1	0	0	10	c
+edge	CostRecovery	VolumeRevenueCostPerService	id_CostRecovery_VolumeRevenueCostPerService_4	1	1	0	0	10	c
+size	716	332
+place	dcMetadata	68.03125	166	120.0625	72
+place	Document	68.03125	288	120.0625	72
+place	CostRecovery	285.234375	44	131.609375	72
+place	CostRecoveryPerService	285.234375	166	214.34375	72
+place	VolumeRevenueCostPerService	575.203125	166	265.59375	72
+route	dcMetadata	Document	id_dcMetadata_Document_1			68.03125,202 68.03125,227 68.03125,252
+route	CostRecovery	dcMetadata	id_CostRecovery_dcMetadata_2			219.4296875,62.48079274872312 68.03125,105 68.03125,130
+route	CostRecovery	CostRecoveryPerService	id_CostRecovery_CostRecoveryPerService_3			285.234375,80 285.234375,105 285.234375,130
+route	CostRecovery	VolumeRevenueCostPerService	id_CostRecovery_VolumeRevenueCostPerService_4			351.0390625,57.84316736717319 575.203125,105 575.203125,130

@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 357c56d33b90e730
+box	edge	aksSubnet --> virtualNetwork	308.531	55.5	36	110.25
+box	edge	bastionSubnet --> virtualNetwork	308.531	182.5	36	0
+box	edge	virtualNetwork --> bastionSubnetNsg	592.141	119	36	52.333
+box	edge	virtualNetwork --> vmSubnetNsg	592.141	193.667	36	52.333
+box	edge	vmSubnet --> virtualNetwork	308.531	199.25	36	110.25
+box	node	aksSubnet	12	12	296.531	87
+box	node	bastionSubnet	12	139	296.531	87
+box	node	bastionSubnetNsg	632.141	75.5	293.422	87
+box	node	virtualNetwork	348.531	139	243.609	87
+box	node	vmSubnet	12	266	296.531	87
+box	node	vmSubnetNsg	632.141	202.5	293.422	87
+canvas	4	4	929.563	357
+font	Liberation Sans	724

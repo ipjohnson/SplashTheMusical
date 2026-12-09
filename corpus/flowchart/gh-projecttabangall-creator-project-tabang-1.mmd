@@ -1,0 +1,18 @@
+flowchart TD
+    START([Start])
+    LOGIN_PAGE[/Display Login Page/]
+    LOGIN_INPUT[/Enter Email or Phone Number and Password/]
+    LOGIN_SUBMIT[Submit Login Form]
+    LOGIN_VALID{Credentials Valid?}
+    LOGIN_ERROR[/Display Error Message/]
+    LOAD_PROFILE[Load User Profile]
+    END([End])
+
+    START --> LOGIN_PAGE
+    LOGIN_PAGE --> LOGIN_INPUT
+    LOGIN_INPUT --> LOGIN_SUBMIT
+    LOGIN_SUBMIT --> LOGIN_VALID
+    LOGIN_VALID -- No --> LOGIN_ERROR
+    LOGIN_ERROR --> LOGIN_INPUT
+    LOGIN_VALID -- Yes --> LOAD_PROFILE
+    LOAD_PROFILE --> END

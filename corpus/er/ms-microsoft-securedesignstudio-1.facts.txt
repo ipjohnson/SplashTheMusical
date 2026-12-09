@@ -1,0 +1,77 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d9f7bc97c1033cf9
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	NodeTypeRef	NodeTypeRef
+entity	PsBoundary	PsBoundary
+entity	PsComment	PsComment
+entity	PsData	PsData
+entity	PsDeviation	PsDeviation
+entity	PsDocument	PsDocument
+entity	PsEdge	PsEdge
+entity	PsIssue	PsIssue
+entity	PsNode	PsNode
+entity	PsTextAnnotation	PsTextAnnotation
+entity	PsWorkItem	PsWorkItem
+entity	SavedDefinition	SavedDefinition
+entity	Scenario	Scenario
+label	NodeTypeRef
+label	PsBoundary
+label	PsComment
+label	PsData
+label	PsDeviation
+label	PsDocument
+label	PsEdge
+label	PsIssue
+label	PsNode
+label	PsTextAnnotation
+label	PsWorkItem
+label	SavedDefinition
+label	Scenario
+label	authentication, protocol and catalog definitions
+label	boundaries
+label	boundaryIds
+label	comments
+label	data
+label	deviations
+label	edgeIds and edgeNumbers
+label	edges
+label	issues
+label	nodeIds
+label	nodeIds
+label	nodeTypes
+label	nodes
+label	request, response and node data
+label	scenarioIds
+label	scenarios
+label	source
+label	target
+label	textAnnotations
+label	type
+label	workItems
+relation	PsBoundary	PsNode	zero-or-more	zero-or-more	identifying	nodeIds
+relation	PsComment	Scenario	zero-or-more	one	identifying	scenarioId
+relation	PsDocument	NodeTypeRef	one	zero-or-more	identifying	nodeTypes
+relation	PsDocument	PsBoundary	one	zero-or-more	identifying	boundaries
+relation	PsDocument	PsComment	one	zero-or-more	identifying	comments
+relation	PsDocument	PsData	one	zero-or-more	identifying	data
+relation	PsDocument	PsDeviation	one	zero-or-more	identifying	deviations
+relation	PsDocument	PsEdge	one	zero-or-more	identifying	edges
+relation	PsDocument	PsIssue	one	zero-or-more	identifying	issues
+relation	PsDocument	PsNode	one	zero-or-more	identifying	nodes
+relation	PsDocument	PsTextAnnotation	one	zero-or-more	identifying	textAnnotations
+relation	PsDocument	PsWorkItem	one	zero-or-more	identifying	workItems
+relation	PsDocument	SavedDefinition	one	zero-or-more	identifying	authentication, protocol and catalog definitions
+relation	PsDocument	Scenario	one	zero-or-more	identifying	scenarios
+relation	PsEdge	PsNode	zero-or-more	one	identifying	source
+relation	PsEdge	PsNode	zero-or-more	one	identifying	target
+relation	PsIssue	Scenario	zero-or-more	zero-or-more	identifying	scenarioIds
+relation	PsNode	NodeTypeRef	zero-or-more	one	identifying	type
+relation	Scenario	PsBoundary	zero-or-more	zero-or-more	identifying	boundaryIds
+relation	Scenario	PsData	one	zero-or-more	identifying	request, response and node data
+relation	Scenario	PsEdge	zero-or-more	zero-or-more	identifying	edgeIds and edgeNumbers
+relation	Scenario	PsNode	zero-or-more	zero-or-more	identifying	nodeIds
+type	er

@@ -1,0 +1,13 @@
+flowchart TB
+   Host["Host Orchestrator<br/>configuration, policy, and attachments"]
+   Vmm["OpenVMM NVX Machine Profile<br/>machine, devices, and lifecycle"]
+   Backend["Execution backend<br/>KVM, MSHV, or WHP"]
+   Guest["Guest kernel and guest agents<br/>boot, repair, and supervision"]
+   Workload["Single isolated workload"]
+   Artifacts["Immutable snapshot artifacts<br/>and external attachments"]
+
+   Host --> Vmm
+   Vmm --> Backend
+   Vmm <--> Guest
+   Guest --> Workload
+   Vmm <--> Artifacts

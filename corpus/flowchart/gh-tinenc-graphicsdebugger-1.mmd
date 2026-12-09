@@ -1,0 +1,13 @@
+flowchart TB
+  A["M1 构建与运行库兼容"] --> B["管理员启动工具 · 开启子进程捕获"]
+  B --> C["WeGame → DF · 加载捕获 DLL"]
+  C --> D["M3 接管已解析的 D3D12 延迟槽"]
+  D --> E["包装主设备与命令队列"]
+  E --> F["M4 找到适配器所属的原生 factory"]
+  F --> G["真实队列创建交换链 → 包装返回对象"]
+  G --> H["Present / Present1 → 捕获帧 → 保存 RDC"]
+  H --> I["MCP 打开 RDC → 检查 DrawCall 与最终画面"]
+  J["M2 调用方、设备、队列、窗口与呈现日志"] -. "贯穿链路核验" .-> E
+  J -.-> H
+  classDef changed fill:#e7f0ff,stroke:#315b9a,color:#172c49;
+  class A,D,F,G,J changed;

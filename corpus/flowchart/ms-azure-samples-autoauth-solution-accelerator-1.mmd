@@ -1,0 +1,19 @@
+flowchart TD
+    A[PAProcessingPipeline] --> B[ClinicalDataExtractor]
+    A --> C[AgenticRAG]
+    A --> D[AutoPADeterminator]
+
+    B --> E[AzureOpenAIManager]
+    B --> F[PromptManager]
+
+    C --> G[AzureOpenAIManager]
+    C --> H[SearchClient]
+    C --> I[AzureBlobManager]
+
+    D --> J[AzureOpenAIManager O1]
+    D --> K[AzureOpenAIManager GPT-4]
+
+    style A fill:#e1f5fe
+    style B fill:#fff3e0
+    style C fill:#f3e5f5
+    style D fill:#e8f5e8

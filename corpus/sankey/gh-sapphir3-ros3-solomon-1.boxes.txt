@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0c2c4ffc4b4f5d7d
+box	flow	Budget --> Development	10	253.672	285	27.145
+box	flow	Budget --> Infrastructure	10	39.875	580	30.372
+box	flow	Budget --> Support	10	130.675	580	3.372
+box	flow	Development --> GUI	305	237.425	285	3.517
+box	flow	Development --> TUI	305	336.642	285	23.483
+box	node	Budget	0	30.372	10	319
+box	node	Development	295	185.117	10	191.4
+box	node	GUI	590	181.6	10	111.65
+box	node	Infrastructure	590	0	10	79.75
+box	node	Support	590	106.75	10	47.85
+box	node	TUI	590	320.25	10	79.75
+canvas	0	0	600	400
+font	Liberation Sans	126

@@ -1,0 +1,8 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a1592c7d4c48e704
+accept	yes
+drawn	yes
+label	Feed the ducks
+title	Feed the ducks
+type	journey

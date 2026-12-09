@@ -1,0 +1,94 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 65ba0b1b43680acf
+accept	yes
+attribute	Owner	int	id	PK
+attribute	Owner	string	address
+attribute	Owner	string	city
+attribute	Owner	string	firstName
+attribute	Owner	string	lastName
+attribute	Owner	string	telephone
+attribute	Pet	date	birthDate
+attribute	Pet	int	id	PK
+attribute	Pet	int	ownerId	FK
+attribute	Pet	int	typeId	FK
+attribute	Pet	string	name
+attribute	PetType	int	id	PK
+attribute	PetType	string	name
+attribute	Specialty	int	id	PK
+attribute	Specialty	string	name
+attribute	Vet	int	id	PK
+attribute	Vet	string	firstName
+attribute	Vet	string	lastName
+attribute	Visit	date	visitDate
+attribute	Visit	int	id	PK
+attribute	Visit	int	petId	FK
+attribute	Visit	string	description
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	Owner	Owner
+entity	Pet	Pet
+entity	PetType	PetType
+entity	Specialty	Specialty
+entity	Vet	Vet
+entity	Visit	Visit
+label	Owner
+label	Pet
+label	PetType
+label	Specialty
+label	Vet
+label	Visit
+label	address
+label	birthDate
+label	city
+label	date
+label	date
+label	description
+label	firstName
+label	firstName
+label	has
+label	has
+label	has
+label	id
+label	id
+label	id
+label	id
+label	id
+label	id
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	is of
+label	lastName
+label	lastName
+label	name
+label	name
+label	name
+label	ownerId
+label	petId
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	telephone
+label	typeId
+label	visitDate
+relation	Owner	Pet	one	zero-or-more	identifying	has
+relation	Pet	PetType	zero-or-more	one	identifying	is of
+relation	Pet	Visit	one	zero-or-more	identifying	has
+relation	Vet	Specialty	zero-or-more	zero-or-more	identifying	has
+type	er

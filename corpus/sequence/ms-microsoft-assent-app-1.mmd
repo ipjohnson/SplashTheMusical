@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant U as User
+    participant C as Component
+    participant H as Helpers/AuthClient
+    participant AD as Azure AD
+    participant API as Backend API
+
+    U->>C: Initiate Login
+    C->>H: Request Authentication
+    H->>AD: Redirect to Login
+    AD->>H: Return Auth Code
+    H->>AD: Exchange for Tokens
+    AD->>H: Return Access Token
+    H->>API: API Call with Token
+    API->>H: Return Data
+    H->>C: Update Auth State
+    C->>U: Show Authenticated Content

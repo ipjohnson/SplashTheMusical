@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 625272b8135b2860
+accept	yes
+drawn	yes
+label	Citatos valdymas
+label	Interaktyvi sąsaja
+label	Laikmačio sistema
+label	Realaus laiko atsiliepimai
+label	Rezultatų rodymas
+label	Veiklos stebėjimas
+label	Žaidimo Funkcijos
+slice	Citatos valdymas	10
+slice	Interaktyvi sąsaja	20
+slice	Laikmačio sistema	15
+slice	Realaus laiko atsiliepimai	25
+slice	Rezultatų rodymas	10
+slice	Veiklos stebėjimas	20
+title	Žaidimo Funkcijos
+type	pie

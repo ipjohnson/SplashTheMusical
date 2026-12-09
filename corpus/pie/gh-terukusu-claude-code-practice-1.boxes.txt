@@ -1,0 +1,17 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2119e2344516c585
+box	legend	Application Layer (100%)	441	202	211.953	19
+box	legend	Domain Layer (96%)	441	180	177.906	19
+box	legend	Infrastructure (84%)	441	224	172.234	19
+box	legend	Presentation (100%)	441	246	176.984	19
+box	slice	Application Layer (100%)	206.677	225	203.298	185
+box	slice	Domain Layer (96%)	225	40	185	188.059
+box	slice	Infrastructure (84%)	40.632	225	184.368	184.09
+box	slice	Presentation (100%)	40	40	185	200.277
+box	title	"📊 テストカバレッジ分布"	75.945	2	298.109	28
+canvas	0	0	701.953	450
+font	Apple Color Emoji	2
+font	Hiragino Sans	16
+font	Liberation Sans	192
+font	蘋方-簡	4

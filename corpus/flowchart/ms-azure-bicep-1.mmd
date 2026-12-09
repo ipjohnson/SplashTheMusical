@@ -1,0 +1,8 @@
+flowchart TD
+    A[Node.js launcher] -->|@vscode/test-electron| B[VS Code]
+    B --> C[Extension host]
+    C --> D[tests/e2e/runner/extension-host.ts]
+    D --> E[Vitest controller]
+    E <--> F[In-process custom pool]
+    F --> G[E2E test modules]
+    G --> H[Real vscode API]

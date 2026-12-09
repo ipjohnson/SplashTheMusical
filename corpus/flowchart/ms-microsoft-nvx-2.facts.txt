@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d1b0c21546b5d37d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Guest	Workload	none	arrow	solid
+edge	Host	Vmm	none	arrow	solid
+edge	Vmm	Artifacts	arrow	arrow	solid
+edge	Vmm	Backend	none	arrow	solid
+edge	Vmm	Guest	arrow	arrow	solid
+node	Artifacts	Immutable snapshot artifacts and external attachments	rect
+node	Backend	Execution backend KVM, MSHV, or WHP	rect
+node	Guest	Guest kernel and guest agents boot, repair, and supervision	rect
+node	Host	Host Orchestrator configuration, policy, and attachments	rect
+node	Vmm	OpenVMM NVX Machine Profile machine, devices, and lifecycle	rect
+node	Workload	Single isolated workload	rect
+type	flowchart-v2

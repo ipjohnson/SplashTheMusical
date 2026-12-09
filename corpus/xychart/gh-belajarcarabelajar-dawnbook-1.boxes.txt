@@ -1,0 +1,15 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 08e67561965b8d94
+box	axis	x	67.68	468	632.32	27
+box	axis	y	5	40.854	61.68	426.146
+box	axis-title	y	5	202.989	17.32	103.172
+box	category	K1	112.117	479	17.125	16
+box	category	K2	287.557	479	17.125	16
+box	category	K3	462.997	479	17.125	16
+box	category	K4	638.438	479	17.125	16
+box	plot	plot	70.33	111.478	627.02	355.522
+box	series	0	70.33	111.478	627.02	355.522
+box	title	Jumlah pembaca per kuartal	257.66	8.356	252.359	22.15
+canvas	0	0	700	500
+font	Liberation Sans	136

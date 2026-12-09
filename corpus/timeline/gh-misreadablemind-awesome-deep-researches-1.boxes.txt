@@ -1,0 +1,40 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d5dcc8d2cfb2fc27
+box	event	1968 / Back offices drown in paper certificates	200	341.016	190	63.72
+box	event	1968 / NYSE closes Wednesdays and shortens hours	200	250	190	81.016
+box	event	1973 / Certificates immobilised, ownership moves by book entry	400	323.72	190	98.92
+box	event	1973 / The Depository Trust Company opens	400	250	190	63.72
+box	event	1975 / Congress adds Section 17A to the Exchange Act	600	250	190	81.32
+box	event	1975 / SEC told to build a national clearance and settlement system	600	341.32	190	98.92
+box	event	1976 / National Securities Clearing Corporation formed	800	250	190	81.016
+box	event	1976 / Three regional clearing bodies merged into one CCP	800	341.016	190	98.616
+box	event	1993 / SEC adopts Rule 15c6-1	1000	250	190	63.416
+box	event	1993 / T+5 becomes T+3, effective June 1995	1000	323.416	190	63.416
+box	event	1996 / DTC and NSCC cross-guarantees established	1200	323.416	190	81.016
+box	event	1996 / Same-day funds settlement	1200	250	190	63.416
+box	event	1999 / DTC and NSCC placed under DTCC holding company	1400	250	190	81.32
+box	event	2017 / T+3 becomes T+2 on 5 September	1600	250	190	63.72
+box	event	2021 / GameStop episode	1800	250	190	50
+box	event	2021 / NSCC calls 6.9 billion dollars of intraday margin in one day	1800	310	190	98.92
+box	event	2024 / Canada and Mexico move on 27 May	2000	323.72	190	63.72
+box	event	2024 / T+2 becomes T+1 on 28 May	2000	250	190	63.72
+box	event	2026 / NSCC moves to 24x5 operating hours on 28 June	2200	250	190	81.016
+box	event	2026 / Treasury cash clearing mandate lands 31 December	2200	341.016	190	81.016
+box	event	2027 / Treasury repo clearing mandate lands 30 June	2400	323.416	190	81.016
+box	event	2027 / UK and EU move to T+1 on 11 October	2400	250	190	63.416
+box	period	1968	200	50	190	66.12
+box	period	1973	400	50	190	66.12
+box	period	1975	600	50	190	66.12
+box	period	1976	800	50	190	66.12
+box	period	1993	1000	50	190	66.12
+box	period	1996	1200	50	190	66.12
+box	period	1999	1400	50	190	66.12
+box	period	2017	1600	50	190	66.12
+box	period	2021	1800	50	190	66.12
+box	period	2024	2000	50	190	66.12
+box	period	2026	2200	50	190	66.12
+box	period	2027	2400	50	190	66.12
+box	title	From Paper Certificates to One-Day Settlement	1045	-12.03	753.434	39.148
+canvas	100	-61	2790	617.361
+font	Liberation Sans	1866

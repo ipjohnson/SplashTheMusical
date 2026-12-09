@@ -1,0 +1,39 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ed4c13e4edabdb9f
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	B1	none	arrow	dotted
+edge	B	C	none	arrow	solid	Matched policy: • policy name & code • coverage types • limits & deductibles • exclusions
+edge	B1	B2	none	arrow	solid
+edge	B2	B3	none	arrow	solid
+edge	C	C1	none	arrow	dotted
+edge	C	D	none	arrow	solid
+edge	C1	C2	none	arrow	solid
+edge	C2	C3	none	arrow	solid
+edge	D	E	none	arrow	solid	APPROVED
+edge	D	F	none	arrow	solid	DENIED
+edge	D	G	none	arrow	solid	PARTIAL_COVERAGE
+edge	E	H	none	arrow	solid
+edge	F	H	none	arrow	solid
+edge	G	H	none	arrow	solid
+group	subGraph0	Policy Matching Agent	B1,B2,B3
+group	subGraph1	Coverage Validation Agent	C1,C2,C3
+node	A	📄 Structured Claim JSON (from Challenge 2)	rect
+node	B	🔍 Policy Matching Agent (Azure AI Search + gpt-4.1-mini)	rect
+node	B1	Search AI Search index by policy_number	rect
+node	B2	Retrieve policy document	rect
+node	B3	Extract coverage details via gpt-4.1-mini	rect
+node	C	✅ Coverage Validation Agent (gpt-4.1-mini)	rect
+node	C1	Compare claim request vs policy terms	rect
+node	C2	Check exclusions	rect
+node	C3	Render coverage determination	rect
+node	D	Coverage Decision	diam
+node	E	✅ Claim Covered • applicable coverage • deductible amount • coverage limit	rect
+node	F	❌ Claim Denied • exclusions triggered • reasoning	rect
+node	G	⚠️ Partial Coverage • covered portions • excluded portions	rect
+node	H	📋 Final Report (saved to results/)	rect
+type	flowchart-v2

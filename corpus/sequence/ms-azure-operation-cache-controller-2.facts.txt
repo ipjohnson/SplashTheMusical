@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 33c4992129c38d6f
+accept	yes
+actor	ctl	deployctl	participant
+actor	k8s	k8s	participant
+actor	user	user	actor
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	ctl	k8s	solid	filled	Check if available cache items exist
+message	ctl	k8s	solid	filled	Check if cache CR for exist
+message	ctl	k8s	solid	filled	select one cached deployment get deployid and set annotation to acquired
+message	ctl	user	dashed	filled	return DeployID
+message	k8s	ctl	dashed	filled	Annotation for cached deployment is set successfully
+message	k8s	ctl	dashed	filled	Available cache items exist
+message	k8s	ctl	dashed	filled	Cache CR exist
+message	user	ctl	solid	filled	deployctl create -f
+preamble-title	Operation Cache Controller Manager Sequence Diagram
+type	sequence

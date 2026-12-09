@@ -1,0 +1,48 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ffa8f0e5d3bc9848
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	API	CLI	none	arrow	solid	stream logs
+edge	API	Portal	none	arrow	solid	stream logs
+edge	API	Queues	none	arrow	solid	enqueue
+edge	CLI	API	none	arrow	solid	submit tasks
+edge	ESO	KV	none	arrow	solid	sync secrets
+edge	Flux	App	none	arrow	solid	deploy
+edge	GW	AI	none	arrow	solid
+edge	KEDA	Queues	none	arrow	solid	scale workers
+edge	Portal	API	none	arrow	solid	manage runs
+edge	Queues	Workers	none	arrow	solid	dequeue
+edge	Redis	API	none	arrow	solid	SSE stream
+edge	VSCodeElectron	GW	none	arrow	solid	TLS intercept HAR capture
+edge	Workers	Blob	none	arrow	solid	snapshots
+edge	Workers	CosmosDB	none	arrow	solid	persist results
+edge	Workers	Judge	none	arrow	solid	invoke
+edge	Workers	Redis	none	arrow	solid	real-time logs
+group	AI	AI Providers	AnthropicAPI,CopilotAPI
+group	AKS	AKS Cluster (GitOps)	ASO,ESO,Flux,KEDA
+group	App	scope-mt-app	API,CLI,GW,Judge,Portal,Workers
+group	Azure	Azure Managed Services	Blob,CosmosDB,KV,Queues,Redis
+group	Workers	Coding Agent Workers	Claude,Copilot,VSCodeElectron
+node	API	API (Express)	rect
+node	ASO	Azure Service Operator	rect
+node	AnthropicAPI	Anthropic API	rect
+node	Blob	Blob Storage	rect
+node	CLI	CLI	rect
+node	Claude	coder-acp-claude-code	rect
+node	Copilot	coder-acp-copilot	rect
+node	CopilotAPI	GitHub Copilot API	rect
+node	CosmosDB	CosmosDB (MongoDB API)	rect
+node	ESO	External Secrets Operator	rect
+node	Flux	FluxCD	rect
+node	GW	AI Gateway Rust TLS proxy	rect
+node	Judge	Judge	rect
+node	KEDA	KEDA (Autoscaler)	rect
+node	KV	Key Vault	rect
+node	Portal	Portal (React)	rect
+node	Queues	Storage Queues	rect
+node	Redis	Azure Managed Redis	rect
+node	VSCodeElectron	coder-vscode-electron	rect
+type	flowchart-v2

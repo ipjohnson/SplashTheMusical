@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4d777bfa89013b11
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	DEC	S1	none	arrow	solid
+edge	IF	S0	none	arrow	solid
+edge	S0	DEC	none	arrow	solid
+edge	S1	ISS	none	arrow	solid
+node	DEC	Decoder	rect
+node	IF	IF stage	rect
+node	ISS	Issuer	rect
+node	S0	S0 FIFO	rect
+node	S1	S1 FIFO (IR0 / IR1)	rect
+type	flowchart-v2

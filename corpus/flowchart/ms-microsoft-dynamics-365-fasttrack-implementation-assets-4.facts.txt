@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5a36635567c2a83f
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	BRCP	decision1	none	arrow	solid
+edge	ERCP	end1	none	arrow	solid
+edge	RCP	decision2	none	arrow	solid
+edge	decision1	ERCP	none	arrow	solid	No
+edge	decision1	RCP	none	arrow	solid	Yes
+edge	decision2	ERCP	none	arrow	solid	No
+edge	decision2	RCP	none	arrow	solid	Yes
+edge	start1	BRCP	none	arrow	solid
+group	subGraph0	Loop on changed products	RCP,decision2
+node	BRCP	BeginReadChangedProducts	rounded
+node	ERCP	EndReadChangedProducts	rounded
+node	RCP	ReadChangedProducts	rounded
+node	decision1	Are there changed products since the last session?	diam
+node	decision2	More pages of changed products?	diam
+node	end1	End	stadium
+node	start1	Start	stadium
+preamble-title	Product Publisher Flow
+type	flowchart-v2

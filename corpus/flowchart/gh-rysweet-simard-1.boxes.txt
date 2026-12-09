@@ -1,0 +1,36 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f74833d89428a12b
+box	edge	Action --> Rails	164	92.75	36	0
+box	edge	Admission --> Worktree	932	92.75	36	0
+box	edge	Agent --> PR	2369.984	45	36	0
+box	edge	Fresh --> Subordinate	1397.141	92.75	36	0
+box	edge	Live --> Repo	548	92.75	36	0
+box	edge	Merge --> Deploy	2753.984	45	36	0
+box	edge	PR --> Merge	2561.984	45	36	0
+box	edge	Prompt --> Agent	2177.984	45	36	0
+box	edge	Rails --> Live	356	92.75	36	0
+box	edge	Repo --> Admission	740	92.75	36	0
+box	edge	Single --> Prompt	1978.328	45	36	0
+box	edge	Subordinate --> Registry	1590.563	96.917	36	43.583
+box	edge	Subordinate --> Tmux	1590.563	45	37.883	43.583
+box	edge	Tmux --> Single	1784.445	45	37.883	0
+box	edge	Worktree --> Fresh	1172.609	92.75	36	0
+box	node	Action	12	59.75	152	66
+box	node	Admission	780	59.75	152	66
+box	node	Agent	2217.984	12	152	66
+box	node	Deploy	2793.984	12	152	66
+box	node	Fresh	1212.609	70.25	184.531	45
+box	node	Live	396	59.75	152	66
+box	node	Merge	2601.984	12	152	66
+box	node	PR	2409.984	12	152	66
+box	node	Prompt	2018.328	12	159.656	66
+box	node	Rails	204	59.75	152	66
+box	node	Registry	1630.563	107.5	155.766	66
+box	node	Repo	588	70.25	152	45
+box	node	Single	1826.328	12	152	66
+box	node	Subordinate	1437.141	70.25	153.422	45
+box	node	Tmux	1632.445	22.5	152	45
+box	node	Worktree	972	70.25	200.609	45
+canvas	4	4	2949.984	177.5
+font	Liberation Sans	802

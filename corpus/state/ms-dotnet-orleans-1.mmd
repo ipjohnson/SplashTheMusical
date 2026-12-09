@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> Creating: message needs activation
+    Creating --> Activating: instance and context created
+    Activating --> Valid: OnActivateAsync completes
+    Valid --> Deactivating: collection, failure, migration, or request
+    Deactivating --> Invalid: stop accepting new turns
+    Invalid --> [*]: unregister and dispose
+    Valid --> Migrating: migration selected
+    Migrating --> Deactivating: dehydrate state
+    Deactivating --> Creating: target rehydrates same grain identity

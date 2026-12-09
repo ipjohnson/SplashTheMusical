@@ -1,0 +1,49 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cef5400256944384
+box	actor	AI	1515	0	158	73
+box	actor	App	0	0	150	73
+box	actor	Entra	406	0	150	73
+box	actor	GW	872	0	150	73
+box	actor	Model	1261	0	204	73
+box	actor	Proj	606	0	216	73
+box	actor-bottom	AI	1515	964	158	73
+box	actor-bottom	App	0	964	150	73
+box	actor-bottom	Entra	406	964	150	73
+box	actor-bottom	GW	872	964	150	73
+box	actor-bottom	Model	1261	964	204	73
+box	actor-bottom	Proj	606	964	216	73
+box	message	App --> Entra	82	117	392	0
+box	message	App --> GW	82	310	858	0
+box	message	App --> Proj	82	205	625	0
+box	message	Entra --> App	82	161	404	0
+box	message	Entra --> GW	488	694	452	0
+box	message	GW --> AI	954	900	633	0
+box	message	GW --> App	82	944	870	0
+box	message	GW --> Entra	488	650	464	0
+box	message	GW --> GW	948	352.381	45	23.238
+box	message	GW --> GW #2	948	426.381	45	23.238
+box	message	GW --> GW #3	948	500.381	45	23.238
+box	message	GW --> GW #4	948	574.381	45	23.238
+box	message	GW --> GW #5	948	824.381	45	23.238
+box	message	GW --> Model	954	738	402	0
+box	message	Model --> GW	954	782	414	0
+box	message	Proj --> App	82	249	637	0
+box	message-text	App --> Entra	107.03	94.671	335.941	16.887
+box	message-text	App --> GW	391.267	287.671	233.466	16.887
+box	message-text	App --> Proj	149.983	182.671	484.035	16.887
+box	message-text	Entra --> App	144.143	138.671	273.714	16.887
+box	message-text	Entra --> GW	657.66	671.671	106.68	16.887
+box	message-text	GW --> AI	1075.153	877.671	385.694	16.887
+box	message-text	GW --> App	349.351	921.671	329.298	16.887
+box	message-text	GW --> Entra	520.142	627.671	393.715	16.887
+box	message-text	GW --> GW	793.581	331.671	308.838	16.887
+box	message-text	GW --> GW #2	808.458	405.671	279.085	16.887
+box	message-text	GW --> GW #3	705.382	479.671	485.236	16.887
+box	message-text	GW --> GW #4	783.281	553.671	329.439	16.887
+box	message-text	GW --> GW #5	822.221	803.671	251.558	16.887
+box	message-text	GW --> Model	979.259	715.671	345.481	16.887
+box	message-text	Model --> GW	1104.219	759.671	107.563	16.887
+box	message-text	Proj --> App	177.202	226.671	441.596	16.887
+canvas	-50	-10	1773	1088
+font	Liberation Sans	2016

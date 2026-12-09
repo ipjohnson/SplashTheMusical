@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a1e452c852e0ef43
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Audit	Define	none	arrow	solid
+edge	Bail	Barg	none	arrow	solid
+edge	Barg	Bail	none	arrow	solid
+edge	Code	Define	none	arrow	solid
+edge	Define	Barg	none	arrow	solid
+edge	Place	Press	none	arrow	solid
+edge	Risk	Signal	none	arrow	solid
+edge	Signal	Barg	none	arrow	solid
+node	Audit	Compliance game	rect
+node	Bail	Bailout game	rect
+node	Barg	Bargaining game	rect
+node	Code	Coding game	rect
+node	Define	Definition game	rect
+node	Place	Place	rect
+node	Press	Press	rect
+node	Risk	Risk	rect
+node	Signal	Signal	rect
+type	flowchart-v2

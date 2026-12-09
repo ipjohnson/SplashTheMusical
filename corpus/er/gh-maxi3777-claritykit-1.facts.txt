@@ -1,0 +1,81 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f77470fd22dee6d9
+accept	yes
+attribute	BOOKMARKS	text	created_at
+attribute	BOOKMARKS	text	id	PK
+attribute	BOOKMARKS	text	title
+attribute	BOOKMARKS	text	url
+attribute	BOOKMARK_TAGS	text	bookmark_id	FK
+attribute	BOOKMARK_TAGS	text	tag_id	FK
+attribute	SNAPSHOTS	text	bookmark_id	FK
+attribute	SNAPSHOTS	text	content
+attribute	SNAPSHOTS	text	fetched_at
+attribute	SYNC_LOG	text	attempted_at
+attribute	SYNC_LOG	text	bookmark_id	FK
+attribute	SYNC_LOG	text	id	PK
+attribute	SYNC_LOG	text	status
+attribute	TAGS	text	id	PK
+attribute	TAGS	text	name
+attribute	USERS	text	display_name
+attribute	USERS	text	id	PK
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	BOOKMARKS	BOOKMARKS
+entity	BOOKMARK_TAGS	BOOKMARK_TAGS
+entity	SNAPSHOTS	SNAPSHOTS
+entity	SYNC_LOG	SYNC_LOG
+entity	TAGS	TAGS
+entity	USERS	USERS
+label	BOOKMARKS
+label	BOOKMARK_TAGS
+label	SNAPSHOTS
+label	SYNC_LOG
+label	TAGS
+label	USERS
+label	applies
+label	attempted_at
+label	bookmark_id
+label	bookmark_id
+label	bookmark_id
+label	content
+label	created_at
+label	display_name
+label	fetched_at
+label	has
+label	has
+label	id
+label	id
+label	id
+label	id
+label	name
+label	owns
+label	produces
+label	status
+label	tag_id
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	title
+label	url
+relation	BOOKMARKS	BOOKMARK_TAGS	one	zero-or-more	identifying	has
+relation	BOOKMARKS	SNAPSHOTS	one	zero-or-one	identifying	has
+relation	BOOKMARKS	SYNC_LOG	one	zero-or-more	identifying	produces
+relation	TAGS	BOOKMARK_TAGS	one	zero-or-more	identifying	applies
+relation	USERS	BOOKMARKS	one	zero-or-more	identifying	owns
+type	er

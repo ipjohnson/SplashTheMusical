@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 675c167f0c528e04
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AccountDetails	LoggedIn	none	arrow	solid	Back
+edge	Household	LoggedIn	none	arrow	solid	Back To Account
+edge	HouseholdCreation	Household	none	arrow	solid	Creation Sucessful
+edge	LoggedIn	AccountDetails	none	arrow	solid	Edit Account
+edge	LoggedIn	Household	none	arrow	solid	Join New Household
+edge	LoggedIn	Household	none	arrow	solid	View Households
+edge	LoggedIn	HouseholdCreation	none	arrow	solid	Create Household
+edge	LoggedIn	RemovalConfirmation	none	arrow	solid	Remove Household
+edge	LoggedIn	[*]end@root	none	arrow	solid	Log Out
+edge	NewAccount	LoggedIn	none	arrow	solid
+edge	RemovalConfirmation	LoggedIn	none	arrow	solid	Household Removed
+edge	[*]start@root	LoggedIn	none	arrow	solid	Login
+edge	[*]start@root	NewAccount	none	arrow	solid	Create New Account
+node	AccountDetails	AccountDetails	rounded
+node	Household	Household	rounded
+node	HouseholdCreation	HouseholdCreation	rounded
+node	LoggedIn	LoggedIn	rounded
+node	NewAccount	NewAccount	rounded
+node	RemovalConfirmation	RemovalConfirmation	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+type	stateDiagram

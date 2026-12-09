@@ -1,0 +1,37 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 605eef1fd3868cb3
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	CRED	ESP	none	arrow	dotted	persisted to (uefi_filesystem)
+edge	CRED	VARS	none	arrow	dotted	persisted to
+edge	LC	CRED	none	arrow	solid	DF6: read/verify HMAC, read RV info
+edge	LC	OSIMG	none	arrow	dotted	DF7: HttpBootFetch (disabled)
+edge	LC	OWN	none	arrow	solid	DF5: HelloDevice / GetOVNextEntry / ProveDevice / ServiceInfo / Done
+edge	LC	RV	none	arrow	solid	DF4: HelloRV / ProveToRV
+edge	LC	TPM	none	arrow	solid	DF8: sign TO1/TO2 (ProveToRV/ProveDevice) / verify OV HMAC (TPM credential backend)
+edge	LC	VARS	none	arrow	solid	DF6: set OnboardingPerformed / deactivate cred / read TlsCaCertificate
+edge	MC	CRED	none	arrow	solid	DF3: save_to_credential (Plain or Tpm)
+edge	MC	MFG	none	arrow	solid	DF1: DIUN Connect / DI AppStart / ProvideKey / SetHMAC
+edge	MC	TPM	none	arrow	solid	DF2: create primary/child keys (empty auth)
+edge	MFG	MC	none	arrow	solid	DF1: Accept (cert chain, key params) / SetCredentials / Done
+edge	OSIMG	LC	none	arrow	dotted	DF7: ISO image (no signature check shown)
+edge	OWN	LC	none	arrow	solid	DF5: ProveOVHdr / OVNextEntry / SetupDevice / OwnerServiceInfo (reboot) / Done2
+edge	RV	LC	none	arrow	solid	DF4: HelloRVAck / RVRedirect (signed to1d)
+group	DEVICE	UEFI Boot Services Environment (device)	LC,MC,TB2,TB3
+group	TB1	TB1 — Network boundary	MFG,OSIMG,OWN,RV
+group	TB2	TB2 — Platform persistence boundary	CRED,ESP,VARS
+group	TB3	TB3 — TPM boundary	TPM
+node	CRED	Device Credential sign key + HMAC secret + GUID + RV info	cyl
+node	ESP	EFI System Partition \fdo_config\...	cyl
+node	LC	fdo-client.efi (TO1 + TO2 + ServiceInfo)	rounded
+node	MC	fdo-manufacturing-client.efi (DI + DIUN)	rounded
+node	MFG	Manufacturing Server http://invalid.mfg.server.com (HTTP)	rect
+node	OSIMG	HTTPS OS Image Server https://invalid.server.com (currently disabled)	rect
+node	OWN	Owner Onboarding Server HTTP/HTTPS	rect
+node	RV	Rendezvous Server HTTP/HTTPS	rect
+node	TPM	TPM 2.0 (EDK II Tpm2* FFI)	rounded
+node	VARS	UEFI Variables cred / OnboardingPerformed / TlsCaCertificate	cyl
+type	flowchart-v2

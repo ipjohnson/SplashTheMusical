@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e6c9e58fe1603f52
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Create	Version	none	arrow	solid
+edge	Deploy	Observe	none	arrow	solid
+edge	Deploy	Retire	none	arrow	solid
+edge	Evaluate	Create	none	arrow	solid	fails gate
+edge	Evaluate	Deploy	none	arrow	solid	passes gate
+edge	Improve	Create	none	arrow	solid
+edge	Observe	Improve	none	arrow	solid
+edge	Version	Evaluate	none	arrow	solid
+node	Create	Create / Author	rect
+node	Deploy	Deploy hosted	rect
+node	Evaluate	Evaluate offline	rect
+node	Improve	Collect failures	rect
+node	Observe	Observe online	rect
+node	Retire	Retire old version	rect
+node	Version	Version	rect
+type	flowchart-v2

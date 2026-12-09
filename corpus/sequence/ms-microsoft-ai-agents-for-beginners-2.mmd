@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant User
+    participant Host as होस्ट एप<br/>(MCP क्लाइन्ट)
+    participant Server as MCP सर्भर<br/>(एजेन्ट टूल)
+
+    User->>Host: लामो कार्य सुरु गर्नुहोस्
+    Host->>Server: agent_tool() कल गर्नुहोस्
+
+    loop प्रगतिको अपडेटहरू
+        Server-->>Host: प्रगति + आंशिक परिणामहरू
+        Host-->>User: स्ट्रीम अपडेटहरू
+    end
+
+    Server-->>Host: ✅ अन्तिम परिणाम
+    Host-->>User: पूरा भयो

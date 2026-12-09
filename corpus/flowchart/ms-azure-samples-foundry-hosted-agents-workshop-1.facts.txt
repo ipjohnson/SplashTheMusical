@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source feb07289444d3712
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	T	none	arrow	solid	MCP tool call
+edge	I	KS	none	arrow	solid	provision_kb.py
+edge	J	I	none	arrow	solid	provision_index.py
+edge	KS	KB	none	arrow	solid
+edge	M	KB	none	arrow	solid
+edge	T	M	none	arrow	solid	agentic-identity connection
+edge	U	A	none	arrow	solid
+group	offline	Once, from your laptop (signed in as you)	I,J,KB,KS
+group	online	On demand, deployed (as the agent's instance identity)	A,M,T,U
+node	A	TravelBuddy hosted agent	rect
+node	I	Search index your-prefix-destinations	cyl
+node	J	destinations.json	rect
+node	KB	Knowledge base your-prefix-travel-kb	rect
+node	KS	Knowledge source your-prefix-destinations-ks	rect
+node	M	Knowledge base MCP endpoint knowledge_base_retrieve	rect
+node	T	Foundry Toolbox new version	rect
+node	U	Traveler	rect
+type	flowchart-v2

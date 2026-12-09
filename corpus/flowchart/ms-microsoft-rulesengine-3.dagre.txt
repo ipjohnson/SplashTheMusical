@@ -1,0 +1,68 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fe1a92fdc478bdae
+layout	1
+graph	TB	50	20	50	8	8
+node	result		152	45
+node	which		171	171
+node	onsuccess		186.078125	45
+node	onfailure		175.953125	45
+node	has		171	171
+node	none		152	45
+node	factory		152	129
+node	which2		171	171
+node	out		152	108
+node	eval		152	87
+node	custom		152	66
+node	chain		216.9375	66
+node	result2		152	87
+node	store		152	87
+edge	result	which	L_result_which_0	1	1	0	0	10	c
+edge	which	onsuccess	L_which_onsuccess_0	1	1	24.125	21	10	c
+edge	which	onfailure	L_which_onfailure_0	1	1	29.578125	21	10	c
+edge	onsuccess	has	L_onsuccess_has_0	1	1	0	0	10	c
+edge	onfailure	has	L_onfailure_has_0	1	1	0	0	10	c
+edge	has	none	L_has_none_0	1	1	15.578125	21	10	c
+edge	has	factory	L_has_factory_0	1	1	21.796875	21	10	c
+edge	factory	which2	L_factory_which2_0	1	1	0	0	10	c
+edge	which2	out	L_which2_out_0	1	1	111.296875	21	10	c
+edge	which2	eval	L_which2_eval_0	1	1	83.28125	21	10	c
+edge	which2	custom	L_which2_custom_0	1	1	45.125	21	10	c
+edge	eval	chain	L_eval_chain_0	1	1	0	0	10	c
+edge	chain	result2	L_chain_result2_0	1	1	0	0	10	c
+edge	out	store	L_out_store_0	1	1	0	0	10	c
+edge	custom	store	L_custom_store_0	1	1	0	0	10	c
+edge	result2	store	L_result2_store_0	1	1	0	0	10	c
+edge	none	store	L_none_store_0	1	1	0	0	10	c
+size	774	1630
+place	result	488	30.5	152	45
+place	which	488	188.5	171	171
+place	onsuccess	372.4921875	367.5	186.078125	45
+place	onfailure	603.5078125	367.5	175.953125	45
+place	has	488	525.5	171	171
+place	none	690	1431	152	45
+place	factory	286	746.5	152	129
+place	which2	286	946.5	171	171
+place	out	84	1431	152	108
+place	eval	488	1146.5	152	87
+place	custom	286	1431	152	66
+place	chain	488	1294	216.9375	66
+place	result2	488	1431	152	87
+place	store	387	1578.5	152	87
+route	result	which	L_result_which_0			488,53 488,78 488,103
+route	which	onsuccess	L_which_onsuccess_0	372.4921875	309.5	406.38084323347107,274 372.4921875,309.5 372.4921875,345
+route	which	onfailure	L_which_onfailure_0	603.5078125	309.5	569.6191567665289,274 603.5078125,309.5 603.5078125,345
+route	onsuccess	has	L_onsuccess_has_0			372.4921875,390 372.4921875,415 402.5,443.7068312478864
+route	onfailure	has	L_onfailure_has_0			603.5078125,390 603.5078125,415 573.5,443.7068312478864
+route	has	none	L_has_none_0	690	1067.5	573.5,576.7153465346535 690,646.5 690,746.5 690,836 690,946.5 690,1067.5 690,1146.5 690,1225.5 690,1294 690,1352 690,1408.5
+route	has	factory	L_has_factory_0	286	646.5	402.5,576.7153465346535 286,646.5 286,682
+route	factory	which2	L_factory_which2_0			286,811 286,836 286,861
+route	which2	out	L_which2_out_0	84	1225.5	200.5,997.7153465346535 84,1067.5 84,1146.5 84,1225.5 84,1294 84,1352 84,1377
+route	which2	eval	L_which2_eval_0	488	1067.5	371.5,997.7153465346535 488,1067.5 488,1103
+route	which2	custom	L_which2_custom_0	286	1225.5	286,1032 286,1067.5 286,1146.5 286,1225.5 286,1294 286,1352 286,1398
+route	eval	chain	L_eval_chain_0			488,1190 488,1225.5 488,1261
+route	chain	result2	L_chain_result2_0			488,1327 488,1352 488,1387.5
+route	out	store	L_out_store_0			84,1485 84,1510 311,1561.3184818481848
+route	custom	store	L_custom_store_0			286,1464 286,1510 322.86131386861314,1535
+route	result2	store	L_result2_store_0			488,1474.5 488,1510 451.13868613138686,1535
+route	none	store	L_none_store_0			690,1453.5 690,1510 463,1561.3184818481848

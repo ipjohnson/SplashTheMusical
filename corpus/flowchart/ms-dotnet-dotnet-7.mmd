@@ -1,0 +1,10 @@
+flowchart
+    heap(.NET Managed Heap) --> gcheap
+    heap --> nongcheap
+    nongcheap("NonGC Heap\n(Not managed by GC)")
+    subgraph gcheap[GC Heaps]
+        soh("Small Object Heap (SOH)")
+        poh("Pinned Object Heap (POH)")
+        loh("Large Object Heap (LOH)")
+    end
+    style nongcheap stroke:green

@@ -1,0 +1,36 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2727b884d8b3f9c5
+layout	1
+graph	TB	50	20	50	8	8
+node	__start__		170.17825317382812	40.796875
+node	investigator		150	46.796875
+node	nudge		150	46.796875
+node	tools		150	46.796875
+node	human_review		150	46.796875
+node	__end__		170.17825317382812	40.796875
+edge	__start__	investigator	L___start___investigator_0	1	1	0	0	10	c
+edge	investigator	__end__	L_investigator___end___0	1	1	0	0	10	c
+edge	investigator	nudge	L_investigator_nudge_0	1	1	0	0	10	c
+edge	investigator	tools	L_investigator_tools_0	1	1	0	0	10	c
+edge	nudge	investigator	L_nudge_investigator_0	1	1	0	0	10	c
+edge	tools	__end__	L_tools___end___0	1	1	0	0	10	c
+edge	tools	human_review	L_tools_human_review_0	1	1	0	0	10	c
+edge	tools	investigator	L_tools_investigator_0	1	1	0	0	10	c
+edge	human_review	__end__	L_human_review___end___0	1	1	0	0	10	c
+size	451	437.984375
+place	__start__	193	28.3984375	170.17825317382812	40.796875
+place	investigator	193	122.1953125	150	46.796875
+place	nudge	83	218.9921875	150	46.796875
+place	tools	313	218.9921875	150	46.796875
+place	human_review	368	315.7890625	150	46.796875
+place	__end__	258	409.5859375	170.17825317382812	40.796875
+route	__start__	investigator	L___start___investigator_0			193,48.796875 193,73.796875 193,98.796875
+route	investigator	__end__	L_investigator___end___0			193,145.59375 193,170.59375 193,218.9921875 193,267.390625 193,315.7890625 193,364.1875 228.79418344519016,389.1875
+route	investigator	nudge	L_investigator_nudge_0			134.98547215496367,145.59375 73,170.59375 78.16545601291364,195.59375
+route	investigator	tools	L_investigator_tools_0			224.42453591606133,145.59375 258,170.59375 286.410008071025,195.59375
+route	nudge	investigator	L_nudge_investigator_0			104.75544794188862,195.59375 128,170.59375 161.57546408393867,145.59375
+route	tools	__end__	L_tools___end___0			286.410008071025,242.390625 258,267.390625 258,315.7890625 258,364.1875 258,389.1875
+route	tools	human_review	L_tools_human_review_0			339.589991928975,242.390625 368,267.390625 368,292.390625
+route	tools	investigator	L_tools_investigator_0			317.83454398708636,195.59375 323,170.59375 255.8490718321227,145.59375
+route	human_review	__end__	L_human_review___end___0			368,339.1875 368,364.1875 307.42522801583203,389.1875

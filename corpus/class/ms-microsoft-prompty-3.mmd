@@ -1,0 +1,20 @@
+---
+title: AzureModel
+config:
+  look: handDrawn
+  theme: colorful
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    class Model {
+        +string id
+        +string provider
+        +string apiType
+        +Connection connection
+        +ModelOptions options
+    }
+    Model <|-- AzureModel
+    class AzureModel {
+        +string provider
+    }

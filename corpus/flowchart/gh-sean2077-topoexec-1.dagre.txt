@@ -1,0 +1,24 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a368f6239fa9b8f0
+layout	1
+graph	TB	50	20	50	8	8
+node	estimator_controller_loop		0	0
+node	sensor		193.875	66
+node	estimator	estimator_controller_loop	208.640625	66
+node	controller	estimator_controller_loop	210.21875	66
+node	actuator		201.65625	66
+edge	sensor	estimator	L_sensor_estimator_0	1	1	232.671875	21	10	c
+edge	estimator	controller	L_estimator_controller_0	1	1	248.234375	21	10	c
+edge	controller	estimator	L_controller_estimator_0	1	1	232.65625	21	10	c
+edge	controller	actuator	L_controller_actuator_0	1	1	215.59375	21	10	c
+size	558.78125	543
+place	estimator_controller_loop	279.390625	271.5	542.78125	253
+place	sensor	282.33984375	41	193.875	66
+place	estimator	282.33984375	203	208.640625	66
+place	controller	282.33984375	340	210.21875	66
+place	actuator	282.33984375	502	201.65625	66
+route	sensor	estimator	L_sensor_estimator_0	282.33984375	109.5	282.33984375,74 282.33984375,109.5 282.33984375,145 282.33984375,170
+route	estimator	controller	L_estimator_controller_0	152.1171875	271.5	219.6048414689781,236 152.1171875,271.5 219.6048414689781,307
+route	controller	estimator	L_controller_estimator_0	412.5625	271.5	345.0748460310219,307 412.5625,271.5 345.0748460310219,236
+route	controller	actuator	L_controller_actuator_0	282.33984375	433.5	282.33984375,373 282.33984375,398 282.33984375,433.5 282.33984375,469

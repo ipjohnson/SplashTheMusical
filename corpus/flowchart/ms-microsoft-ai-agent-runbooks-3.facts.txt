@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e0d5998650f84bb3
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid	Read config
+edge	B	D	none	arrow	solid	Check / Create user
+edge	B	E	none	arrow	solid	Route for approval
+edge	B	F	none	arrow	solid	Provision user
+edge	D	B	none	arrow	solid	User status
+edge	E	B	none	arrow	solid	Approved / Rejected
+edge	F	G	none	arrow	solid	Outcome
+node	A	Onboarding Request (HR Admin / IT Admin)	rect
+node	B	FOUserOnboardingAgent ───────────────── Copilot Studio · GPT-4.1	rect
+node	C	OnboardAgentConfig ───────────────── Dataverse · CreateADUser flag · Approval flag · Graph API credentials	rect
+node	D	Microsoft Entra ID ───────────────── Graph API · Validate / Create user	rect
+node	E	Teams Approval ───────────────── Adaptive Card · Manager / Admin approval · (Mode 1 only)	rect
+node	F	D365 F&O Provisioning ───────────────── · Company setup · Security role assignment · User activation	rect
+node	G	Confirmation ───────────────── · Success notification · Error handling	rect
+type	flowchart-v2

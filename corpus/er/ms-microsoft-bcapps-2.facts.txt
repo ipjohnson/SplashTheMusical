@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3a64b2b38e63dfe8
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	E-DOC-DATA-STORAGE	E-DOC-DATA-STORAGE
+entity	E-DOCUMENT	E-DOCUMENT
+entity	E-DOCUMENT-INTEGRATION-LOG	E-DOCUMENT-INTEGRATION-LOG
+entity	E-DOCUMENT-LOG	E-DOCUMENT-LOG
+entity	E-DOCUMENT-MESSAGE	E-DOCUMENT-MESSAGE
+entity	E-DOCUMENT-SERVICE-STATUS	E-DOCUMENT-SERVICE-STATUS
+label	E-DOC-DATA-STORAGE
+label	E-DOCUMENT
+label	E-DOCUMENT-INTEGRATION-LOG
+label	E-DOCUMENT-LOG
+label	E-DOCUMENT-MESSAGE
+label	E-DOCUMENT-SERVICE-STATUS
+label	has comms log
+label	has log entries
+label	has messages
+label	has statuses
+label	references blob
+relation	E-DOCUMENT	E-DOCUMENT-INTEGRATION-LOG	one	zero-or-more	identifying	has comms log
+relation	E-DOCUMENT	E-DOCUMENT-LOG	one	zero-or-more	identifying	has log entries
+relation	E-DOCUMENT	E-DOCUMENT-MESSAGE	one	zero-or-more	identifying	has messages
+relation	E-DOCUMENT	E-DOCUMENT-SERVICE-STATUS	one	zero-or-more	identifying	has statuses
+relation	E-DOCUMENT-LOG	E-DOC-DATA-STORAGE	zero-or-more	zero-or-one	identifying	references blob
+type	er

@@ -1,0 +1,12 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5af89e5770d26bd1
+layout	1
+graph	TB	50	20	50	8	8
+node	McpServerApprovalMode		197.64645385742188	117.52118682861328
+node	McpServerToolAlwaysRequireApprovalMode		325.96630859375	117.2035140991211
+edge	McpServerApprovalMode	McpServerToolAlwaysRequireApprovalMode	id_McpServerApprovalMode_McpServerToolAlwaysRequireApprovalMode_1	1	1	0	0	10	c
+size	341.96630859375	300.7247009277344
+place	McpServerApprovalMode	170.983154296875	66.76059341430664	197.64645385742188	117.52118682861328
+place	McpServerToolAlwaysRequireApprovalMode	170.983154296875	234.12294387817383	325.96630859375	117.2035140991211
+route	McpServerApprovalMode	McpServerToolAlwaysRequireApprovalMode	id_McpServerApprovalMode_McpServerToolAlwaysRequireApprovalMode_1			170.983154296875,125.52118682861328 170.983154296875,150.52118682861328 170.983154296875,175.52118682861328

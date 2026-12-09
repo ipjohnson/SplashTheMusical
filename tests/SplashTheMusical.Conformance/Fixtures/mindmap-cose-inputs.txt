@@ -19,3 +19,10 @@ stm-mindmap-brackets
 stm-mindmap-text
 bug #249 SVG text whose glyphs reach below the rounded descent
 e2e-mindmap-pr-check-6-should-centre-svg-text-labels-in-all-node-shapes-issue-8387
+bug #644 third-party cases not yet sorted by cause
+gh-arcasen-markdown-utilities-1
+gh-gaurav-gosain-tuios-docs-2
+gh-markku636-vs-code-extension-super-mermaid-1
+gh-ntutangyun-wireless-comm-knowledge-base-1
+gh-qiushibang-skill-creator-pro-1
+gh-qtvhao-quickcurl-1

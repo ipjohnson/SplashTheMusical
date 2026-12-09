@@ -1,0 +1,50 @@
+RayoMD
+Copyright 2026 RayoMD contributors
+
+This product includes third-party software:
+
+- libdeflate v1.26 (its decompressor), licensed under the MIT License, in the source only:
+  the core tests' reference, linked into no executable. See third_party/libdeflate/COPYING:
+
+    Copyright 2016 Eric Biggers
+    Copyright 2024 Google LLC
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy of
+    this software and associated documentation files (the "Software"), to deal in the
+    Software without restriction, including without limitation the rights to use, copy,
+    modify, merge, publish, distribute, sublicense, and/or sell copies of the Software,
+    and to permit persons to whom the Software is furnished to do so, subject to the
+    following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+    INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+    PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+    HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+    CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+    OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Math font metrics are derived from the Adobe Core 14 AFM files, Copyright (c) 1985,
+1987, 1989, 1990, 1993, 1997 Adobe Systems Incorporated. All Rights Reserved. See the
+notice at the top of src/core/math_font_metrics.inc.
+
+The embedded formula fonts (RayoMDMath-Roman, -Italic, -Bold, -BoldItalic and -Symbol)
+carry glyph outlines of TeX Gyre Termes 2.004, Copyright 2006--2009 for TeX Gyre
+extensions by B. Jackowski and J.M. Nowacki (on behalf of TeX Users Groups), and of TeX
+Gyre Termes Math 1.543, Copyright 2012--2014 for TeX Gyre math extensions by B. Jackowski,
+P. Strzelczyk and P. Pianowski (on behalf of TeX Users Groups), licensed under the GUST
+Font License (an instance of the LaTeX Project Public License). The outlines are bundled
+in src/core/math_glyphs.inc at the Adobe advances above and renamed RayoMDMath, as the
+licence requests of derived works. See third_party/tex-gyre/GUST-FONT-LICENSE.txt.
+
+The release binaries also contain libraries linked into them:
+
+- The GCC runtime libraries (libstdc++, libgcc), licensed under the GNU GPL version 3
+  with the GCC Runtime Library Exception, in the Windows and Linux executables.
+- The GNU C Library, licensed under the GNU LGPL version 2.1 or later, in the Linux
+  static edition. Its source is that of the glibc package of the Ubuntu release the
+  edition is built on (https://launchpad.net/ubuntu/+source/glibc). RayoMD's complete
+  source (https://github.com/Butterski/rayomd) lets the edition be relinked with a
+  modified C library: cmake -DRAYOMD_STATIC=ON.

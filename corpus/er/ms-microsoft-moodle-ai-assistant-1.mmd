@@ -1,0 +1,63 @@
+erDiagram
+    local_aichat_threads {
+        bigint id PK
+        bigint userid FK
+        bigint courseid FK
+        varchar title
+        text summary
+        bigint timecreated
+        bigint timemodified
+    }
+
+    local_aichat_messages {
+        bigint id PK
+        bigint threadid FK
+        varchar role "user | assistant"
+        text message
+        bigint timecreated
+    }
+
+    local_aichat_feedback {
+        bigint id PK
+        bigint messageid FK
+        bigint userid FK
+        int feedback "1 or -1"
+        bigint timecreated
+    }
+
+    local_aichat_token_usage {
+        bigint id PK
+        bigint messageid FK
+        varchar deployment
+        int prompt_tokens
+        int completion_tokens
+        int total_tokens
+        bigint timecreated
+    }
+
+    local_aichat_embeddings {
+        bigint id PK
+        bigint courseid FK
+        varchar chunk_type
+        varchar chunk_id
+        varchar chunk_title
+        text content_text
+        varchar content_hash
+        text embedding "JSON float array"
+        int token_count
+        bigint timecreated
+        bigint timemodified
+    }
+
+    local_aichat_course_settings {
+        bigint id PK
+        bigint courseid FK
+        int enable_export
+        int enable_upload
+        bigint timecreated
+        bigint timemodified
+    }
+
+    local_aichat_threads ||--o{ local_aichat_messages : "has many"
+    local_aichat_messages ||--o| local_aichat_feedback : "has optional"
+    local_aichat_messages ||--o| local_aichat_token_usage : "tracks usage"

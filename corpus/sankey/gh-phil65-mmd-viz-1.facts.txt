@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 028dcf102f36a9fa
+accept	yes
+drawn	yes
+flow	Coder	Tests	20
+flow	Planner	Coder	35
+flow	Planner	Research	25
+flow	Prompt	Direct answer	40
+flow	Prompt	Planner	60
+label	Coder
+label	Direct answer
+label	Planner
+label	Prompt
+label	Research
+label	Tests
+type	sankey

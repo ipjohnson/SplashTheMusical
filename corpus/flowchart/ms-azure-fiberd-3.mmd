@@ -1,0 +1,5 @@
+flowchart TB
+  G{Grant endpoint mode} -- HANDOFF --> H["home's handoff address + routing key"]
+  G -- DIRECT --> F{Home's family}
+  F -- unix --> U["unix://state/run/grant/epoch-seq.sock"]
+  F -- inet4 or inet6 --> T["tcp://home-ip:port, proc binds it, other backends get fiberd's relay"]

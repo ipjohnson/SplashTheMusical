@@ -1,0 +1,106 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a82d02ebead6da24
+layout	1
+graph	TB	50	20	50	8	8
+node	Start		152	108
+node	Inputs		152	108
+node	Identity		152	108
+node	Catalog		192	192
+node	CatalogInputs		192	192
+node	RequestDetails		152	66
+node	ConfirmEmail		152	87
+node	Approved		192	192
+node	Blocked		152	66
+node	SendEmail		152	66
+node	Group		192	192
+node	CreateGroup		152	87
+node	VerifyOwners		152	66
+node	Register		152	87
+node	Package		192	192
+node	CreatePackage		152	87
+node	ConfigurePackage		152	66
+node	Policy		152	108
+node	Workspace		152	87
+node	Assignment		192	192
+node	Grant		152	87
+node	Verify		152	66
+node	Complete		152	108
+edge	Start	Inputs	L_Start_Inputs_0	1	1	0	0	10	c
+edge	Inputs	Identity	L_Inputs_Identity_0	1	1	0	0	10	c
+edge	Identity	Catalog	L_Identity_Catalog_0	1	1	0	0	10	c
+edge	Catalog	CatalogInputs	L_Catalog_CatalogInputs_0	1	1	17.90625	21	10	c
+edge	CatalogInputs	RequestDetails	L_CatalogInputs_RequestDetails_0	1	1	17.90625	21	10	c
+edge	RequestDetails	CatalogInputs	L_RequestDetails_CatalogInputs_0	1	1	0	0	10	c
+edge	CatalogInputs	ConfirmEmail	L_CatalogInputs_ConfirmEmail_0	1	1	22.84375	21	10	c
+edge	ConfirmEmail	Approved	L_ConfirmEmail_Approved_0	1	1	0	0	10	c
+edge	Approved	Blocked	L_Approved_Blocked_0	1	1	17.90625	21	10	c
+edge	Approved	SendEmail	L_Approved_SendEmail_0	1	1	22.84375	21	10	c
+edge	SendEmail	Blocked	L_SendEmail_Blocked_0	1	1	0	0	10	c
+edge	Catalog	Group	L_Catalog_Group_0	1	1	22.84375	21	10	c
+edge	Group	CreateGroup	L_Group_CreateGroup_0	1	1	17.90625	21	10	c
+edge	Group	VerifyOwners	L_Group_VerifyOwners_0	1	1	22.84375	21	10	c
+edge	CreateGroup	VerifyOwners	L_CreateGroup_VerifyOwners_0	1	1	0	0	10	c
+edge	VerifyOwners	Register	L_VerifyOwners_Register_0	1	1	0	0	10	c
+edge	Register	Package	L_Register_Package_0	1	1	0	0	10	c
+edge	Package	CreatePackage	L_Package_CreatePackage_0	1	1	17.90625	21	10	c
+edge	Package	ConfigurePackage	L_Package_ConfigurePackage_0	1	1	22.84375	21	10	c
+edge	CreatePackage	ConfigurePackage	L_CreatePackage_ConfigurePackage_0	1	1	0	0	10	c
+edge	ConfigurePackage	Policy	L_ConfigurePackage_Policy_0	1	1	0	0	10	c
+edge	Policy	Workspace	L_Policy_Workspace_0	1	1	0	0	10	c
+edge	Workspace	Assignment	L_Workspace_Assignment_0	1	1	0	0	10	c
+edge	Assignment	Grant	L_Assignment_Grant_0	1	1	17.90625	21	10	c
+edge	Assignment	Verify	L_Assignment_Verify_0	1	1	22.84375	21	10	c
+edge	Grant	Verify	L_Grant_Verify_0	1	1	0	0	10	c
+edge	Verify	Complete	L_Verify_Complete_0	1	1	0	0	10	c
+size	714.609375	2988
+place	Start	392.7109375	62	152	108
+place	Inputs	392.7109375	220	152	108
+place	Identity	392.7109375	378	152	108
+place	Catalog	392.7109375	578	192	192
+place	CatalogInputs	169.2890625	841	192	192
+place	RequestDetails	84	1051.5	152	66
+place	ConfirmEmail	286	1051.5	152	87
+place	Approved	286	1241	192	192
+place	Blocked	286	1641	152	66
+place	SendEmail	345.9765625	1451.5	152	66
+place	Group	569.3984375	841	192	192
+place	CreateGroup	630.609375	1051.5	152	87
+place	VerifyOwners	569.3984375	1241	152	66
+place	Register	569.3984375	1451.5	152	87
+place	Package	569.3984375	1641	192	192
+place	CreatePackage	630.609375	1851.5	152	87
+place	ConfigurePackage	569.3984375	1978	152	66
+place	Policy	569.3984375	2115	152	108
+place	Workspace	569.3984375	2262.5	152	87
+place	Assignment	569.3984375	2452	192	192
+place	Grant	630.609375	2662.5	152	87
+place	Verify	569.3984375	2789	152	66
+place	Complete	569.3984375	2926	152	108
+route	Start	Inputs	L_Start_Inputs_0			392.7109375,116 392.7109375,141 392.7109375,166
+route	Inputs	Identity	L_Inputs_Identity_0			392.7109375,274 392.7109375,299 392.7109375,324
+route	Identity	Catalog	L_Identity_Catalog_0			392.7109375,432 392.7109375,457 392.7109375,482
+route	Catalog	CatalogInputs	L_Catalog_CatalogInputs_0	169.2890625	709.5	296.7109375,634.5029722358207 169.2890625,709.5 169.2890625,745
+route	CatalogInputs	RequestDetails	L_CatalogInputs_RequestDetails_0	69.5234375	972.5	96.45636288022814,937 69.5234375,972.5 77.95282832278481,1018.5
+route	RequestDetails	CatalogInputs	L_RequestDetails_CatalogInputs_0			119.62707674050634,1018.5 169.2890625,972.5 169.2890625,937
+route	CatalogInputs	ConfirmEmail	L_CatalogInputs_ConfirmEmail_0	286	972.5	254.49248455323192,937 286,972.5 286,1008
+route	ConfirmEmail	Approved	L_ConfirmEmail_Approved_0			286,1095 286,1120 286,1145
+route	Approved	Blocked	L_Approved_Blocked_0	226.0234375	1451.5	242.2148288973384,1337 226.0234375,1372.5 226.0234375,1451.5 226.0234375,1520 269.6427556818182,1608
+route	Approved	SendEmail	L_Approved_SendEmail_0	345.9765625	1372.5	329.7851711026616,1337 345.9765625,1372.5 345.9765625,1418.5
+route	SendEmail	Blocked	L_SendEmail_Blocked_0			345.9765625,1484.5 345.9765625,1520 302.3572443181818,1608
+route	Catalog	Group	L_Catalog_Group_0	569.3984375	709.5	488.7109375,649.4481782808631 569.3984375,709.5 569.3984375,745
+route	Group	CreateGroup	L_Group_CreateGroup_0	630.609375	972.5	614.0847492870722,937 630.609375,972.5 630.609375,1008
+route	Group	VerifyOwners	L_Group_VerifyOwners_0	508.1875	1051.5	524.7121257129278,937 508.1875,972.5 508.1875,1051.5 508.1875,1120 552.7045454545455,1208
+route	CreateGroup	VerifyOwners	L_CreateGroup_VerifyOwners_0			630.609375,1095 630.609375,1120 586.0923295454545,1208
+route	VerifyOwners	Register	L_VerifyOwners_Register_0			569.3984375,1274 569.3984375,1372.5 569.3984375,1408
+route	Register	Package	L_Register_Package_0			569.3984375,1495 569.3984375,1520 569.3984375,1545
+route	Package	CreatePackage	L_Package_CreatePackage_0	630.609375	1772.5	614.0847492870722,1737 630.609375,1772.5 630.609375,1808
+route	Package	ConfigurePackage	L_Package_ConfigurePackage_0	508.1875	1851.5	524.7121257129278,1737 508.1875,1772.5 508.1875,1851.5 508.1875,1920 534.5715247844828,1945
+route	CreatePackage	ConfigurePackage	L_CreatePackage_ConfigurePackage_0			630.609375,1895 630.609375,1920 604.2253502155172,1945
+route	ConfigurePackage	Policy	L_ConfigurePackage_Policy_0			569.3984375,2011 569.3984375,2036 569.3984375,2061
+route	Policy	Workspace	L_Policy_Workspace_0			569.3984375,2169 569.3984375,2194 569.3984375,2219
+route	Workspace	Assignment	L_Workspace_Assignment_0			569.3984375,2306 569.3984375,2331 569.3984375,2356
+route	Assignment	Grant	L_Assignment_Grant_0	630.609375	2583.5	614.0847492870722,2548 630.609375,2583.5 630.609375,2619
+route	Assignment	Verify	L_Assignment_Verify_0	508.1875	2662.5	524.7121257129278,2548 508.1875,2583.5 508.1875,2662.5 508.1875,2731 534.5715247844828,2756
+route	Grant	Verify	L_Grant_Verify_0			630.609375,2706 630.609375,2731 604.2253502155172,2756
+route	Verify	Complete	L_Verify_Complete_0			569.3984375,2822 569.3984375,2847 569.3984375,2872

@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 67fa496eca8c1f9f
+accept	yes
+actor	CC	ChatController	participant
+actor	DB	PostgreSQL	participant
+actor	R	Destinataire	participant
+actor	S	Expéditeur	participant
+actor	WS	WebSocket /ws	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	CC	DB	solid	filled	save ChatMessage
+message	CC	WS	solid	filled	convertAndSendToUser
+message	R	WS	solid	filled	CONNECT + JWT Bearer
+message	S	WS	solid	filled	CONNECT + JWT Bearer
+message	S	WS	solid	filled	SEND /app/chat
+message	WS	CC	solid	filled	processMessage()
+message	WS	R	solid	filled	/user/queue/messages
+type	sequence

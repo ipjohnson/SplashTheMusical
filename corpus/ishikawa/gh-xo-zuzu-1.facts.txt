@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8d4c072263e8839e
+accept	yes
+cause	Supplier
+cause	Supplier / Parts arrive late from the other plant
+cause	Supplier / Wrong "parts"
+cause	Transport
+cause	Transport / Truck broken
+cause	Transport / accTitle: a cause, as Mermaid reads it
+drawn	yes
+head	Late delivery
+label	Late delivery
+label	Parts arrive late from the other plant
+label	Supplier
+label	Transport
+label	Truck broken
+label	Wrong "parts"
+label	accTitle: a cause, as Mermaid reads it
+type	ishikawa

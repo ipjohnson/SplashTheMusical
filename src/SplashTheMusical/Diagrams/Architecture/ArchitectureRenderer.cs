@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/architecture/architectureRenderer.ts and svgDraw.ts
+using SplashTheMusical.Animations;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Rendering;
@@ -13,16 +14,31 @@ namespace SplashTheMusical.Diagrams.Architecture;
 /// label is <c>createText</c>'s SVG text without the empty background <c>rect</c> and without the
 /// <c>font-style</c> and <c>font-weight</c> of each word, which are the defaults.
 /// </summary>
+/// <remarks>
+/// An animation puts each edge, service, junction and group in the layer of its <see cref="ArchitectureAnimation"/> id.
+/// The stylesheet output's class of an edge goes on the edge's own group, whose path then carries <c>data-edge</c> for
+/// the paint rules, and the class of a service, a junction or a group on a group around it. The state actions' lines
+/// and drawings follow each edge, and their rings and tokens follow the groups.
+/// </remarks>
 internal static class ArchitectureRenderer
 {
 	public static void Render(ArchitectureLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
 		var idPrefix = context.SvgId + "-";
+		var animation = context.Animation;
+		var states = context.States;
+		var messages = context.Messages;
+		var edgeWidth = states is null ? 0 : ArchitectureAnimation.EdgeWidth(context.Config);
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "architecture-edges");
 		foreach (var edge in layout.Edges)
 		{
-			WriteEdge(svg, edge, layout.FontSize, idPrefix);
+			var id = ArchitectureAnimation.EdgeId(edge.Source, edge.Target);
+			svg.BeginLayer(id);
+			WriteEdge(svg, edge, layout.FontSize, idPrefix, id, animation);
+			svg.EndLayer();
+			states?.WriteLink(svg, id, ArchitectureAnimation.PathData(edge), edgeWidth, null);
+			messages?.WriteLink(svg, id);
 		}
 
 		svg.EndElement();
@@ -30,13 +46,37 @@ internal static class ArchitectureRenderer
 		var icons = 0;
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "architecture-services");
+		if (states is not null && layout.Services.Any(s => states.DrawsBehind(s.Id)))
+		{
+			svg.StartElement(SvgName.G);
+			svg.WriteAttribute(SvgName.Class, "stm-replicas");
+			foreach (var service in layout.Services)
+			{
+				var icon = ArchitectureAnimation.Icon(service);
+				states.WriteBehind(svg, service.Id, (icon.MinX + icon.MaxX) / 2, (icon.MinY + icon.MaxY) / 2, icon.Width, icon.Height);
+			}
+
+			svg.EndElement();
+		}
+
 		foreach (var service in layout.Services)
 		{
+			svg.BeginLayer(service.Id);
+			var animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(service.Id));
 			WriteService(svg, service, layout.FontSize, idPrefix, ref icons);
+			if (animated || svg.RecordsLayers)
+			{
+				WriteExtent(svg, service.Box);
+			}
+
+			AnimationStylesheet.EndGroup(svg, animated);
+			svg.EndLayer();
 		}
 
 		foreach (var junction in layout.Junctions)
 		{
+			svg.BeginLayer(junction.Id);
+			var animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(junction.Id));
 			svg.StartElement("g");
 			svg.WriteAttribute("class", "architecture-junction");
 			svg.WriteAttribute("transform", $"translate({junction.X},{junction.Y})");
@@ -49,6 +89,8 @@ internal static class ArchitectureRenderer
 			svg.EndElement();
 			svg.EndElement();
 			svg.EndElement();
+			AnimationStylesheet.EndGroup(svg, animated);
+			svg.EndLayer();
 		}
 
 		svg.EndElement();
@@ -57,20 +99,105 @@ internal static class ArchitectureRenderer
 		svg.WriteAttribute("class", "architecture-groups");
 		foreach (var group in layout.Groups)
 		{
+			svg.BeginLayer(group.Id);
+			var animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(group.Id));
+			if (animated)
+			{
+				// A group's paint rules reach the rect of a g inside its animated group.
+				svg.StartElement("g");
+			}
+
 			WriteGroup(svg, group, layout.FontSize, idPrefix, context.Look.CornerRadius, ref icons);
+			if (animated)
+			{
+				svg.EndElement();
+			}
+
+			AnimationStylesheet.EndGroup(svg, animated);
+			svg.EndLayer();
+		}
+
+		svg.EndElement();
+		WriteStates(svg, layout, states);
+		if (messages is not null && layout.Edges.Any(e => messages.DrawsTokens(ArchitectureAnimation.EdgeId(e.Source, e.Target))))
+		{
+			svg.StartElement(SvgName.G);
+			svg.WriteAttribute(SvgName.Class, "stm-tokens");
+			foreach (var edge in layout.Edges)
+			{
+				messages.WriteTokens(svg, ArchitectureAnimation.EdgeId(edge.Source, edge.Target));
+			}
+
+			svg.EndElement();
+		}
+	}
+
+	/// <summary>
+	/// An unpainted rect over a service's icon and title, with room for the title's ink. The browser scales an animated
+	/// group about the centre of its shapes and text, and the layers of the attribute output about the centre of its
+	/// shapes alone, so this rect gives both the same centre.
+	/// </summary>
+	private static void WriteExtent(SvgWriter svg, ArchitectureBox box)
+	{
+		const double Room = 4;
+		svg.StartElement(SvgName.Rect);
+		svg.WriteAttribute(SvgName.X, box.X - Room);
+		svg.WriteAttribute(SvgName.Y, box.Y - Room);
+		svg.WriteAttribute(SvgName.Width, box.Width + (2 * Room));
+		svg.WriteAttribute(SvgName.Height, box.Height + (2 * Room));
+		svg.WriteAttribute(SvgName.Fill, "none");
+		svg.WriteAttribute(SvgName.Stroke, "none");
+		svg.EndElement();
+	}
+
+	// The state actions' drawings on the services and junctions, after the groups, so no frame is drawn over them.
+	private static void WriteStates(SvgWriter svg, ArchitectureLayout layout, StateDrawing? states)
+	{
+		if (states is null || !(layout.Services.Any(s => states.Draws(s.Id)) || layout.Junctions.Any(j => states.Draws(j.Id))))
+		{
+			return;
+		}
+
+		svg.StartElement(SvgName.G);
+		svg.WriteAttribute(SvgName.Class, "stm-states");
+		foreach (var service in layout.Services)
+		{
+			var icon = ArchitectureAnimation.Icon(service);
+			states.WriteOn(svg, service.Id, (icon.MinX + icon.MaxX) / 2, (icon.MinY + icon.MaxY) / 2, icon.Width, icon.Height);
+		}
+
+		foreach (var junction in layout.Junctions)
+		{
+			states.WriteOn(svg, junction.Id, junction.X + (junction.Size / 2), junction.Y + (junction.Size / 2), junction.Size, junction.Size);
 		}
 
 		svg.EndElement();
 	}
 
-	private static void WriteEdge(SvgWriter svg, ArchitectureEdgeDrawing edge, double fontSize, string idPrefix)
+	/// <param name="animation">The animation whose class goes on the edge's group, with the travels after its path, or <c>null</c>.</param>
+	private static void WriteEdge(SvgWriter svg, ArchitectureEdgeDrawing edge, double fontSize, string idPrefix, string id, AnimationStylesheet? animation)
 	{
+		var classes = animation?.ClassOf(id);
 		svg.StartElement("g");
+		if (classes is not null)
+		{
+			svg.WriteAttribute("class", classes);
+		}
+
 		svg.StartElement("path");
 		svg.WriteAttribute("d", $"M {edge.Start.X},{edge.Start.Y} L {edge.Middle.X},{edge.Middle.Y} L{edge.End.X},{edge.End.Y}");
 		svg.WriteAttribute("class", "edge");
 		svg.WriteAttribute("id", idPrefix + "L_" + edge.Source + "_" + edge.Target + "_0");
+		if (classes is not null)
+		{
+			svg.WriteAttribute("data-edge", "true");
+		}
+
 		svg.EndElement();
+		if (classes is not null)
+		{
+			animation!.WriteTravels(svg, id);
+		}
 		foreach (var arrow in (ReadOnlySpan<ArchitectureArrow?>)[edge.SourceArrow, edge.TargetArrow])
 		{
 			if (arrow is { } a)

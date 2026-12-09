@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ed35adc8736d67ea
+accept	yes
+drawn	yes
+label	Long history
+label	Mermaid
+label	On Automatic creation
+label	On effectiveness
+label	Origins
+label	Pen and paper
+label	Research
+label	Tools
+label	mindmap
+node	mindmap	circle
+node	mindmap / Origins	default
+node	mindmap / Origins / Long history	default
+node	mindmap / Research	default
+node	mindmap / Research / On Automatic creation	default
+node	mindmap / Research / On effectiveness	default
+node	mindmap / Tools	default
+node	mindmap / Tools / Mermaid	default
+node	mindmap / Tools / Pen and paper	default
+type	mindmap

@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6785e0bc8fa7523d
+box	edge	Client_UI --> Task_Backend	96.063	57	0	97
+box	edge	Task_Backend --> Notification_Worker	96.063	203	0	97
+box	edge-label	Client_UI --> Task_Backend	66.063	97	59.141	21
+box	edge-label	Task_Backend --> Notification_Worker	56.063	243	79.375	21
+box	node	Client_UI	20.063	12	152	45
+box	node	Notification_Worker	12	304	168.125	45
+box	node	Task_Backend	20.063	158	152	45
+canvas	4	4	184.125	353
+font	Liberation Sans	124

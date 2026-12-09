@@ -1,0 +1,48 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0d7ac823bfbb6596
+accept	yes
+drawn	yes
+event	2022	4K tokens
+event	2022	GPT-3
+event	2023	100K tokens
+event	2023	8K → 32K tokens
+event	2023	Claude 2
+event	2023	GPT-4
+event	2024	128K tokens
+event	2024	200K tokens
+event	2024	Claude 3
+event	2024	GPT-4 Turbo
+event	2025	1M tokens
+event	2025	1M tokens
+event	2025	2M tokens
+event	2025	Gemini 2.5 Pro
+event	2025	Gemini 3 Flash
+event	2025	Gemini 3 Pro
+label	100K tokens
+label	128K tokens
+label	1M tokens
+label	1M tokens
+label	200K tokens
+label	2022
+label	2023
+label	2024
+label	2025
+label	2M tokens
+label	4K tokens
+label	8K → 32K tokens
+label	Claude 2
+label	Claude 3
+label	Context Window Sizes Over Time
+label	GPT-3
+label	GPT-4
+label	GPT-4 Turbo
+label	Gemini 2.5 Pro
+label	Gemini 3 Flash
+label	Gemini 3 Pro
+period		2022
+period		2023
+period		2024
+period		2025
+title	Context Window Sizes Over Time
+type	timeline

@@ -1,0 +1,10 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source da0198a9ec9b0436
+accept	yes
+card	id1	docs	Create Documentation
+column	id1	In progress
+drawn	yes
+label	Create Documentation
+label	In progress
+type	kanban

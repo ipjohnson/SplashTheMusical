@@ -1,0 +1,49 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7099ac7a30111af8
+box	section	P1 Foundation	10	128	71.563	12
+box	section	P2 Growth	10	308	51.969	12
+box	section	P3 Marketplace	10	428	76.438	12.283
+box	section	P4 Intelligence	10	464	72.172	12.283
+box	section	P5 Automation Platform	10	488	115.563	12
+box	task	P1 Foundation / Dashboard (690)	133	146	84	20
+box	task	P1 Foundation / Host vertical (675)	275	194	59	20
+box	task	P1 Foundation / Lead-gen engine (684)	133	98	59	20
+box	task	P1 Foundation / Marketing pages host/venues (660,661)	75	74	83	20
+box	task	P1 Foundation / Partner DB schema + RLS (683)	75	50	58	20
+box	task	P1 Foundation / Revenue config (668)	217	170	58	20
+box	task	P1 Foundation / Signup wizard (665)	133	122	84	20
+box	task	P2 Growth / AI services (669)	334	290	83	20
+box	task	P2 Growth / Assets + social (687)	217	338	83	20
+box	task	P2 Growth / Automation (670)	417	362	58	20
+box	task	P2 Growth / Booking system (686)	217	314	83	20
+box	task	P2 Growth / Chatwoot/WhatsApp (689)	133	242	59	20
+box	task	P2 Growth / Data intelligence (688)	133	266	84	20
+box	task	P2 Growth / Partner copilot (685)	133	218	84	20
+box	task	P2 Growth / Sponsor + Agency verticals (681,682)	417	386	83	20
+box	task	P3 Marketplace / Marketplace (672)	417	434	117	20
+box	task	P3 Marketplace / Nightclub/Restaurant/Cafe/Venue verticals	334	410	116	20
+box	task	P4 Intelligence / Signals + personalization	217	458	117	20
+box	task	P5 Automation Platform / Embeds / API / multi-city	534	482	175	20
+box	task-text	P1 Foundation / Dashboard (690)	133.719	149.5	82.563	12.277
+box	task-text	P1 Foundation / Host vertical (675)	339	197.5	89.266	12.277
+box	task-text	P1 Foundation / Lead-gen engine (684)	197	101.5	111.313	12.283
+box	task-text	P1 Foundation / Marketing pages host/venues (660,661)	163	77.5	193.844	12.283
+box	task-text	P1 Foundation / Partner DB schema + RLS (683)	138	53.5	158.656	12.277
+box	task-text	P1 Foundation / Revenue config (668)	280	173.5	105.188	12.283
+box	task-text	P1 Foundation / Signup wizard (665)	222	125.5	97.844	12.283
+box	task-text	P2 Growth / AI services (669)	334.234	293.5	82.531	12.277
+box	task-text	P2 Growth / Assets + social (687)	305	341.5	102.406	12.277
+box	task-text	P2 Growth / Automation (670)	480	365.5	84.391	12.277
+box	task-text	P2 Growth / Booking system (686)	305	317.5	106.391	12.283
+box	task-text	P2 Growth / Chatwoot/WhatsApp (689)	197	245.5	129.016	12.283
+box	task-text	P2 Growth / Data intelligence (688)	222	269.5	110.078	12.283
+box	task-text	P2 Growth / Partner copilot (685)	222	221.5	99.672	12.283
+box	task-text	P2 Growth / Sponsor + Agency verticals (681,682)	505	389.5	183.141	12.283
+box	task-text	P3 Marketplace / Marketplace (672)	431.172	437.5	88.656	12.283
+box	task-text	P3 Marketplace / Nightclub/Restaurant/Cafe/Venue verticals	455	413.5	206.672	12.283
+box	task-text	P4 Intelligence / Signals + personalization	339	461.5	122.609	12.283
+box	task-text	P5 Automation Platform / Embeds / API / multi-city	561.898	485.5	119.203	12.283
+box	title	Partner Platform — implementation sequence	209.906	9	364.188	20
+canvas	0	0	784	556
+font	Liberation Sans	1252

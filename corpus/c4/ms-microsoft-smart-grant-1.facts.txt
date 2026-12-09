@@ -1,0 +1,41 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ad44d6a2f5bf16b3
+accept	yes
+drawn	yes
+element	foundry	system	external	Azure AI Foundry		Chat deployment · AAD keyless
+element	grants	system	external	Grants.gov		Federal opportunities
+element	nces	system	external	NCES Education Data		School records
+element	propublica	system	external	ProPublica Nonprofit Explorer		Foundation 990s
+element	sgr	system	internal	Smart Grant Request		AI-powered grant writing platform
+element	user	person	internal	Grant Coordinator		K-12 administrator
+label	AI-powered grant writing platform
+label	Azure AI Foundry
+label	Chat deployment · AAD keyless
+label	Federal opportunities
+label	Foundation 990s
+label	Foundation search
+label	Grant Coordinator
+label	Grants.gov
+label	HTTPS
+label	HTTPS
+label	HTTPS
+label	HTTPS
+label	HTTPS / Entra ID
+label	K-12 administrator
+label	NCES Education Data
+label	Opportunity search
+label	ProPublica Nonprofit Explorer
+label	Responses API
+label	School lookup
+label	School records
+label	Smart Grant Request
+label	Smart Grant Request — System Context
+label	Uses
+rel	sgr	foundry	one	Responses API	HTTPS / Entra ID
+rel	sgr	grants	one	Opportunity search	HTTPS
+rel	sgr	nces	one	School lookup	HTTPS
+rel	sgr	propublica	one	Foundation search	HTTPS
+rel	user	sgr	one	Uses	HTTPS
+title	Smart Grant Request — System Context
+type	c4

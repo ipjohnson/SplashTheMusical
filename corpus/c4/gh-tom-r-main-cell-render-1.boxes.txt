@@ -1,0 +1,10 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 20e244e387952aee
+box	element	email	150	438.125	216	86.179
+box	element	sys	466	166	216	86.179
+box	element	user	150	166	216	172.125
+box	rel-label	sys --> email	415.835	339.846	59.33	12.735
+box	rel-label	user --> sys	380.895	230.022	27.327	12.735
+canvas	0	-10	832	634.304
+font	Liberation Sans	344

@@ -1,0 +1,57 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7d4e7bdaf98881cd
+accept	yes
+drawn	yes
+edge	backend	B	data_agent	T	none	arrow
+edge	backend	B	nlp_agent	T	none	arrow
+edge	backend	B	viz_agent	T	none	arrow
+edge	backend	R	tidb_mcp	L	none	arrow
+edge	data_agent	B	rabbitmq	T	none	arrow
+edge	data_agent	R	redis	L	none	arrow
+edge	frontend	B	backend	T	none	arrow
+edge	nlp_agent	B	rabbitmq	T	none	arrow
+edge	nlp_agent	R	redis	L	none	arrow
+edge	tidb_mcp	R	redis	L	none	arrow
+edge	viz_agent	B	rabbitmq	T	none	arrow
+edge	viz_agent	R	redis	L	none	arrow
+group	agent_layer	Agent Layer
+group	backend_layer	Backend Layer
+group	data_layer	Data Layer
+group	frontend_layer	Frontend Layer
+group	messaging_layer	Messaging Layer
+icon	agent_layer	cloud
+icon	backend	server
+icon	backend_layer	server
+icon	data_agent	cloud
+icon	data_layer	database
+icon	frontend	internet
+icon	frontend_layer	internet
+icon	messaging_layer	server
+icon	nlp_agent	cloud
+icon	rabbitmq	server
+icon	redis	database
+icon	tidb_mcp	database
+icon	viz_agent	cloud
+label	Agent Layer
+label	Backend
+label	Backend Layer
+label	Data Agent
+label	Data Layer
+label	Frontend
+label	Frontend Layer
+label	Messaging Layer
+label	NLP Agent
+label	RabbitMQ
+label	Redis
+label	TiDB MCP
+label	Viz Agent
+service	backend	Backend	backend_layer
+service	data_agent	Data Agent	agent_layer
+service	frontend	Frontend	frontend_layer
+service	nlp_agent	NLP Agent	agent_layer
+service	rabbitmq	RabbitMQ	messaging_layer
+service	redis	Redis	data_layer
+service	tidb_mcp	TiDB MCP	data_layer
+service	viz_agent	Viz Agent	agent_layer
+type	architecture

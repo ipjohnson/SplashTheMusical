@@ -1,0 +1,15 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 335de520104da2a8
+box	event	t0 / 收到請求	200	250	190	50
+box	event	t1 / 開始處理	400	250	190	50
+box	event	t2 / 完成寫入	600	250	190	50
+box	event	t3 / 發出通知	800	250	190	50
+box	period	t0	200	50	190	66.12
+box	period	t1	400	50	190	66.12
+box	period	t2	600	50	190	66.12
+box	period	t3	800	50	190	66.12
+box	title	事件時間線	550	-10.357	170.476	37.947
+canvas	100	-61	1190	472.936
+font	Liberation Sans	16
+font	蘋方-簡	42

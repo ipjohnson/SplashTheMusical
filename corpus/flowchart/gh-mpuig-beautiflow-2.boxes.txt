@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3f6f9c650583dd11
+box	edge	access --> app_a	239	224	147	172
+box	edge	access --> app_b	136	224	147	172
+box	edge	app_a --> egress_a	386	445	0	20
+box	edge	app_b --> egress_b	136	445	0	20
+box	edge	egress_a --> external	235.796	514	150.204	124
+box	edge	egress_b --> external	136	514	150.204	124
+box	edge	engineers --> access	261	57	0	97
+box	edge-label	engineers --> access	215	97	91.047	21
+box	group	network	12	294	498	268
+box	group	zone_a	286	352	200	186
+box	group	zone_b	36	352	200	186
+box	node	access	185	158	152	66
+box	node	app_a	310	400	152	45
+box	node	app_b	60	400	152	45
+box	node	egress_a	310	469	152	45
+box	node	egress_b	60	469	152	45
+box	node	engineers	175.387	12	171.227	45
+box	node	external	175.387	642	171.227	45
+canvas	4	4	514	691
+font	Liberation Sans	262

@@ -1,0 +1,25 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fb6ad3b27bdb2a73
+box	edge	Active --> Maintenance	317.797	164	77.948	291.5
+box	edge	Deprecated --> Sunset	126.461	832	73.37	312.5
+box	edge	Maintenance --> Deprecated	219.164	498	79.299	291.5
+box	edge	Sunset --> [*]end@root	42	1187	65.128	312.5
+box	edge	[*]start@root --> Active	415.078	26	0	95.5
+box	edge-label	Active --> Maintenance	261.297	302	112.063	21
+box	edge-label	Deprecated --> Sunset	79.461	980.5	93.406	21
+box	edge-label	Maintenance --> Deprecated	160.164	636	117.266	21
+box	edge-label	Sunset --> [*]end@root	12	1335.5	59.922	21
+box	edge-label	[*]start@root --> Active	389.078	66	51.375	21
+box	node	Active	347.078	127	136	37
+box	node	Deprecated	151.164	795	136	37
+box	node	Maintenance	249.797	461	136	37
+box	node	Sunset	58.461	1150	136	37
+box	node	[*]end@root	35	1505	14.013	14
+box	node	[*]start@root	408.078	12	14	14
+box	note	Active	437.359	304	150	93
+box	note	Deprecated	236.867	972	150	114
+box	note	Maintenance	341.43	638	150	93
+box	note	Sunset	135.922	1327	150	114
+canvas	4	4	615.359	1523
+font	Liberation Sans	538

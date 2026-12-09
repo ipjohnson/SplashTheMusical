@@ -1,0 +1,68 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ed4c13e4edabdb9f
+layout	1
+graph	TB	50	20	50	8	8
+node	subGraph1		0	0
+node	subGraph0		0	0
+node	A		152	87
+node	B		152	108
+node	C		152	87
+node	D		171	171
+node	E		152	150
+node	F		152	108
+node	G		152	108
+node	H		152	66
+node	B1	subGraph0	152	87
+node	B2	subGraph0	152	66
+node	B3	subGraph0	152	87
+node	C1	subGraph1	152	87
+node	C2	subGraph1	152	45
+node	C3	subGraph1	152	66
+edge	A	B	L_A_B_0	1	1	0	0	10	c
+edge	B	C	L_B_C_0	1	1	130.984375	105	10	c
+edge	C	D	L_C_D_0	1	1	0	0	10	c
+edge	D	E	L_D_E_0	1	1	77.8125	21	10	c
+edge	D	F	L_D_F_0	1	1	52.90625	21	10	c
+edge	D	G	L_D_G_0	1	1	144.203125	21	10	c
+edge	E	H	L_E_H_0	1	1	0	0	10	c
+edge	F	H	L_F_H_0	1	1	0	0	10	c
+edge	G	H	L_G_H_0	1	1	0	0	10	c
+edge	B1	B2	L_B1_B2_0	1	1	0	0	10	c
+edge	B2	B3	L_B2_B3_0	1	1	0	0	10	c
+edge	C1	C2	L_C1_C2_0	1	1	0	0	10	c
+edge	C2	C3	L_C2_C3_0	1	1	0	0	10	c
+edge	B	B1	L_B_B1_0	1	1	0	0	10	c
+edge	C	C1	L_C_C1_0	1	1	0	0	10	c
+size	1071	1161
+place	subGraph1	710	861.5	222	583
+place	subGraph0	952	710	222	604
+place	A	619	51.5	152	87
+place	B	619	199	152	108
+place	C	498	476.5	152	87
+place	D	286	680.5	171	171
+place	E	84	912	152	150
+place	F	286	912	152	108
+place	G	488	912	152	108
+place	H	281.25	1095	152	66
+place	B1	952	476.5	152	87
+place	B2	952	680.5	152	66
+place	B3	952	912	152	87
+place	C1	710	680.5	152	87
+place	C2	710	912	152	45
+place	C3	710	1095	152	66
+route	A	B	L_A_B_0			619,95 619,120 619,145
+route	B	C	L_B_C_0	498	330.5	569.3117870722433,253 498,330.5 498,408 498,433
+route	C	D	L_C_D_0			422,501.0566037735849 286,545 286,570 286,595
+route	D	E	L_D_E_0	84	801.5	200.5,731.7153465346535 84,801.5 84,837
+route	D	F	L_D_F_0	286	801.5	286,766 286,801.5 286,858
+route	D	G	L_D_G_0	488	801.5	371.5,731.7153465346535 488,801.5 488,858
+route	E	H	L_E_H_0			84,987 84,1012 84,1037 205.25,1072.6527249683143
+route	F	H	L_F_H_0			286,966 286,1012 286,1037 283.95258620689657,1062
+route	G	H	L_G_H_0			488,966 488,1012 488,1037 357.25,1073.6795646916567
+route	B1	B2	L_B1_B2_0			952,520 952,545 952,570 952,647.5
+route	B2	B3	L_B2_B3_0			952,713.5 952,801.5 952,868.5
+route	C1	C2	L_C1_C2_0			710,724 710,801.5 710,889.5
+route	C2	C3	L_C2_C3_0			710,934.5 710,1012 710,1037 710,1062
+route	B	B1	L_B_B1_0			695,229.012012012012 952,330.5 952,408 952,433
+route	C	C1	L_C_C1_0			574,501.0566037735849 710,545 710,570 710,637

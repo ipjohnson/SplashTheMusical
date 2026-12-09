@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a0a47faab90e411f
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AA	FNOL	none	arrow	solid
+edge	AA	PA	none	arrow	solid
+edge	AA	SA	none	arrow	solid
+edge	FNOL	H	none	arrow	solid
+edge	FNOL	PA	none	arrow	solid
+edge	PA	FNOL	none	arrow	solid
+edge	PA	H	none	arrow	solid
+edge	SA	H	none	arrow	solid
+node	AA	AuthAgent Security Gate	rect
+node	FNOL	FNOLAgent B2C	rect
+node	H	Human Agent	rect
+node	PA	PolicyAdvisor B2C	rect
+node	SA	SubroAgent B2B	rect
+type	flowchart-v2

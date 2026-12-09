@@ -1,0 +1,26 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0ec5ea24724baaf4
+layout	1
+graph	LR	50	20	50	8	8
+node	IF		152	66
+node	IR		152	66
+node	ISS		152	87
+node	EX2		152	66
+node	WB		152	45
+edge	IF	IR	L_IF_IR_0	1	1	0	0	10	c
+edge	IR	ISS	L_IR_ISS_0	1	1	0	0	10	c
+edge	ISS	EX2	L_ISS_EX2_0	1	1	0	0	10	c
+edge	ISS	WB	L_ISS_WB_0	1	1	0	0	10	c
+edge	EX2	WB	L_EX2_WB_0	1	1	0	0	10	c
+size	976	126.5
+place	IF	84	51.5	152	66
+place	IR	286	51.5	152	66
+place	ISS	488	51.5	152	87
+place	EX2	690	85.5	152	66
+place	WB	892	51.5	152	45
+route	IF	IR	L_IF_IR_0			160,51.5 185,51.5 210,51.5
+route	IR	ISS	L_IR_ISS_0			362,51.5 387,51.5 412,51.5
+route	ISS	EX2	L_ISS_EX2_0			564,77.08415841584159 589,85.5 614,85.5
+route	ISS	WB	L_ISS_WB_0			564,25.915841584158414 589,17.5 690,17.5 791,17.5 825.1617647058823,29
+route	EX2	WB	L_EX2_WB_0			766,85.5 791,85.5 825.1617647058823,74

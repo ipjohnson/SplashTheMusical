@@ -1,0 +1,13 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7356369fea4165e4
+box	element	client	466	166	216	71.179
+box	element	coffee_pot	466	423.125	216	71.179
+box	element	firewall	150	423.125	216	99.189
+box	element	user	150	166	216	157.125
+box	rel-label	client --> firewall	424.341	324.846	86.641	12.735
+box	rel-label	firewall --> coffee_pot	416.018	460.411	91.964	12.735
+box	rel-label	user --> client	384.084	222.147	86.458	13.101
+box	title	Coffee Across Firewalls	166	5.143	166.815	18.041
+canvas	0	-70	832	692.315
+font	Liberation Sans	478

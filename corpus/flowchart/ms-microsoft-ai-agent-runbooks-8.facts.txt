@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ed53aace837a5ecd
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	K	arrow	arrow	solid	Authorized knowledge retrieval
+edge	A	W	none	arrow	solid	Returns response
+edge	M	W	none	arrow	solid	New email
+edge	U	A	arrow	arrow	solid	Teams / M365 Copilot chat
+edge	U	M	arrow	arrow	solid	Email inquiry and reply
+edge	W	A	none	arrow	solid	Calls agent
+edge	W	M	none	arrow	solid	Send an email with agent HTML
+node	A	HR Onboarding Agent	rect
+node	K	M365 Search / Semantic Index Indexed ServiceNow KB articles	rect
+node	M	Outlook Connected User Mailbox	rect
+node	U	All Employees / HR Team	rect
+node	W	Copilot Studio Workflows	rect
+type	flowchart-v2

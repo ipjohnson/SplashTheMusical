@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e13b26b37f57839c
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	CEX	BUGS	none	arrow	solid
+edge	L	S2	none	arrow	solid
+edge	M	S1	none	arrow	dotted	checks
+edge	S0	S1	none	arrow	solid
+edge	S1	S2	none	arrow	solid
+edge	S2	S3	none	arrow	solid
+edge	fv1	BUGS	none	arrow	solid
+edge	fv2	CEX	none	arrow	solid
+group	fv1	fv1: FPV	A1,A2,A3
+group	fv2	fv2: end-to-end	L,M,S0,S1,S2,S3
+node	A1	fv_kudu.tcl design assertion groups	rect
+node	A2	fv_kudu_fcov.tcl fcov SVAs + helper lemmas	rect
+node	A3	FIFO block proofs	rect
+node	BUGS	Bug logs	rect
+node	CEX	CEX_TRIAGE.md	rect
+node	L	Block lemmas: mult, div, dcache	rect
+node	M	Mutation batches	rect
+node	S0	Sail spec to SV spec_build	rect
+node	S1	Stage 1 bounded	rect
+node	S2	Stage 2 induction	rect
+node	S3	Stage 3 liveness	rect
+type	flowchart-v2

@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 89a0d85377046322
+accept	yes
+actor	A	IAgent.chats	participant
+actor	AS	AgentService	participant
+actor	PS	AgentHostProviderService	participant
+actor	SM	AgentHostStateManager	participant
+actor	UI	Sessions UI	participant
+block	opt	backingSession set (I7)
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	A	AS	dashed	filled	IAgentCreateChatResult { providerData?, backingSession? }
+message	AS	A	solid	filled	chats.createChat(chatUri, session, convOptions)
+message	AS	AS	solid	filled	_markPeerChatBacking(backingSession, chatUri)
+message	AS	AS	solid	filled	_persistPeerChat(session, chatUri, providerData)
+message	AS	PS	solid	filled	getProviderForSession(session)
+message	AS	SM	solid	filled	addChat(session, chatUri, { providerData })
+message	SM	UI	dashed	filled	ActionEnvelope (SessionChatAdded)
+message	UI	AS	solid	filled	createChat(session, chatUri, options?)
+note	over	AS	central peer membership write with legacy compatibility mirror
+note	over	AS	writes peerChatBacking marker into the backing session's DB so listSessions filters it out
+type	sequence

@@ -1,0 +1,15 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 937ec3c47387ff62
+box	entity	PLATFORM	298.672	194	115.203	81
+box	entity	RESERVE	12	194	106.672	81
+box	entity	TRADELOG	150.164	12	117.016	81
+box	entity	USER	158.672	194	100	81
+box	relation	TRADELOG --> PLATFORM	232.926	93	123.348	101
+box	relation	TRADELOG --> RESERVE	65.336	93	119.082	101
+box	relation	TRADELOG --> USER	208.672	93	0	101
+box	relation-label	TRADELOG --> PLATFORM	321.273	133	69.266	21
+box	relation-label	TRADELOG --> RESERVE	32.336	133	65.375	21
+box	relation-label	TRADELOG --> USER	185.672	133	45.922	21
+canvas	4	4	417.875	279
+font	Liberation Sans	110

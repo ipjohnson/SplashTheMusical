@@ -1,0 +1,35 @@
+flowchart LR
+  U[User browser] --> FE[Frontend SPA<br/>React + Vite]
+  subgraph ACA[Azure Container Apps Environment]
+    FE
+    BE[Backend API<br/>FastAPI]
+    FN[Ingestion worker<br/>Azure Functions]
+  end
+  FE -->|/api/* + SSE| BE
+  BE --> FDRY[Azure AI Foundry<br/>models + retrieval]
+  BE --> CS[Content Safety]
+  BE --> SPX[Speech]
+  BE --> STORE[(Azure Storage<br/>blobs + queues)]
+  STORE --> EG[Event Grid] --> FN
+  FN --> FDRY
+  subgraph STORES[Retrieval + chat history: deploy-time choice]
+    direction TB
+    SEARCH[Azure AI Search<br/>knowledge base index]
+    COSMOS[(Cosmos DB<br/>chat history)]
+    PG[(PostgreSQL + pgvector<br/>index + chat history)]
+  end
+  BE -->|databaseType = cosmosdb| SEARCH
+  BE -->|databaseType = cosmosdb| COSMOS
+  BE -->|databaseType = postgresql| PG
+  FN -->|index write| SEARCH
+  FN -->|index write| PG
+  MI[User-assigned Managed Identity + RBAC] -.-> FDRY
+  MI -.-> SEARCH
+  MI -.-> PG
+  MI -.-> STORE
+  MI -.-> CS
+  MI -.-> SPX
+  MI -.-> ACR[Container Registry]
+  ACR -.image pull.-> FE
+  ACR -.image pull.-> BE
+  ACR -.image pull.-> FN

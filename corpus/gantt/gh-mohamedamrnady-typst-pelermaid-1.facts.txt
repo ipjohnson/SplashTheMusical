@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1a98c09a2472d307
+accept	yes
+drawn	yes
+label	Code freeze
+label	Documentation
+label	Golden tests
+label	Package check
+label	Package release
+label	Prepare
+label	Publish
+label	Submit to Universe
+label	Tag release
+label	Verify
+section	Prepare
+section	Publish
+section	Verify
+task	Prepare	Code freeze		2026-01-05 00:00	2026-01-08 00:00	done
+task	Prepare	Documentation		2026-01-08 00:00	2026-01-16 00:00	active
+task	Publish	Submit to Universe		2026-01-23 00:00	2026-01-24 00:00
+task	Publish	Tag release		2026-01-23 00:00	2026-01-23 00:00	milestone
+task	Verify	Golden tests		2026-01-16 00:00	2026-01-21 00:00
+task	Verify	Package check		2026-01-21 00:00	2026-01-23 00:00
+title	Package release
+type	gantt

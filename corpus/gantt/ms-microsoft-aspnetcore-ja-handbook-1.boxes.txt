@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9d7a66f79deab338
+box	section	LTS（長期サポート）	10	68	107.766	12
+box	section	STS（標準サポート）	10	116	109.797	12
+box	task	LTS（長期サポート） / .NET 10 LTS	329	74	380	20
+box	task	LTS（長期サポート） / .NET 8 LTS	75	50	380	20
+box	task	STS（標準サポート） / .NET 11 STS	455	122	254	20
+box	task	STS（標準サポート） / .NET 9 STS	202	98	253	20
+box	task-text	LTS（長期サポート） / .NET 10 LTS	487.719	77.5	62.563	12
+box	task-text	LTS（長期サポート） / .NET 8 LTS	236.773	53.5	56.453	12
+box	task-text	STS（標準サポート） / .NET 11 STS	550.102	125.5	63.797	12
+box	task-text	STS（標準サポート） / .NET 9 STS	299.258	101.5	58.484	12
+box	title	.NET バージョン サポートスケジュール	234.18	9	315.641	20
+canvas	0	0	784	196
+font	Hiragino Sans	50
+font	Liberation Sans	168
+font	蘋方-簡	32

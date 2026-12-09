@@ -1,0 +1,10 @@
+graph TB
+R("Root: []")
+Foo("namespace Foo: []")
+Bar("namespace Bar: []")
+A("module A: [ A.fs ]")
+B("module B: [ B.fs ]")
+R --- Foo
+Foo --- Bar
+Bar --- A
+Bar --- B

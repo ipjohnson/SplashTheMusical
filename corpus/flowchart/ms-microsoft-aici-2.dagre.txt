@@ -1,0 +1,40 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6d340fb040cda3ca
+layout	1
+graph	TB	50	20	50	8	8
+node	User1		152	45
+node	LLM		152	66
+node	User2		152	45
+node	UserN		152	45
+node	GPU		152	45
+node	aicirt		152	45
+node	Worker1		152	66
+node	Worker2		152	66
+node	WorkerM		152	66
+edge	User1	LLM	L_User1_LLM_0	1	1	36.5625	21	10	c
+edge	User2	LLM	L_User2_LLM_0	1	1	36.5625	21	10	c
+edge	UserN	LLM	L_UserN_LLM_0	1	1	36.5625	21	10	c
+edge	LLM	GPU	L_LLM_GPU_0	1	1	89.46875	21	10	c
+edge	LLM	aicirt	L_LLM_aicirt_0	1	1	77.796875	21	10	c
+edge	aicirt	Worker1	L_aicirt_Worker1_0	1	1	89.09375	21	10	c
+edge	aicirt	Worker2	L_aicirt_Worker2_0	1	1	89.09375	21	10	c
+edge	aicirt	WorkerM	L_aicirt_WorkerM_0	1	1	89.09375	21	10	c
+size	572	451
+place	User1	84	30.5	152	45
+place	LLM	286	157	152	66
+place	User2	286	30.5	152	45
+place	UserN	488	30.5	152	45
+place	GPU	84	283.5	152	45
+place	aicirt	286	283.5	152	45
+place	Worker1	84	410	152	66
+place	Worker2	286	410	152	66
+place	WorkerM	488	410	152	66
+route	User1	LLM	L_User1_LLM_0	84	88.5	84,53 84,88.5 210,131.22772277227722
+route	User2	LLM	L_User2_LLM_0	286	88.5	286,53 286,88.5 286,124
+route	UserN	LLM	L_UserN_LLM_0	488	88.5	488,53 488,88.5 362,131.22772277227722
+route	LLM	GPU	L_LLM_GPU_0	84	225.5	210,182.77227722772278 84,225.5 84,261
+route	LLM	aicirt	L_LLM_aicirt_0	286	225.5	286,190 286,225.5 286,261
+route	aicirt	Worker1	L_aicirt_Worker1_0	84	341.5	210,305.3217821782178 84,341.5 84,377
+route	aicirt	Worker2	L_aicirt_Worker2_0	286	341.5	286,306 286,341.5 286,377
+route	aicirt	WorkerM	L_aicirt_WorkerM_0	488	341.5	362,305.3217821782178 488,341.5 488,377

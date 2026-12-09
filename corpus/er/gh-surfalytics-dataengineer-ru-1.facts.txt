@@ -1,0 +1,64 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0677cd365740dbfa
+accept	yes
+attribute	AUTHORS	date	date_birth
+attribute	AUTHORS	int	author_id	PK
+attribute	AUTHORS	string	author_name
+attribute	BOOKS	int	book_id	PK
+attribute	BOOKS	int	category_id	FK
+attribute	BOOKS	string	isbn
+attribute	BOOKS	string	summary
+attribute	BOOKS	string	title
+attribute	CATEGORY	int	category_id	PK
+attribute	CATEGORY	string	category_name
+attribute	PUBLISHES	date	planned_publish_date
+attribute	PUBLISHES	date	publish_date
+attribute	PUBLISHES	int	author_id	FK,PK
+attribute	PUBLISHES	int	book_id	FK,PK
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	AUTHORS	AUTHORS
+entity	BOOKS	BOOKS
+entity	CATEGORY	CATEGORY
+entity	PUBLISHES	PUBLISHES
+label	AUTHORS
+label	BOOKS
+label	CATEGORY
+label	PUBLISHES
+label	author_id
+label	author_id
+label	author_id
+label	author_name
+label	book_id
+label	book_id
+label	book_id
+label	category_id
+label	category_id
+label	category_name
+label	classifies
+label	date
+label	date
+label	date
+label	date_birth
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	isbn
+label	planned_publish_date
+label	publish_date
+label	string
+label	string
+label	string
+label	string
+label	string
+label	summary
+label	title
+relation	AUTHORS	PUBLISHES	one	zero-or-more	identifying	author_id
+relation	BOOKS	PUBLISHES	one	zero-or-more	identifying	book_id
+relation	CATEGORY	BOOKS	one	zero-or-more	identifying	classifies
+type	er

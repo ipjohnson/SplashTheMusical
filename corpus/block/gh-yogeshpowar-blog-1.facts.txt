@@ -1,0 +1,37 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4a9484af86ec41de
+accept	yes
+block	L1	Blast radius: small	rect	1
+block	L2	Blast radius: medium	rect	1
+block	L3	Blast radius: large	rect	1
+block	X1	Reversibility: easy	rect	1
+block	X2	Reversibility: moderate	rect	1
+block	X3	Reversibility: hard	rect	1
+block	c11	Autonomous	rect	1
+block	c12	Autonomous	rect	1
+block	c13	Propose and approve	rect	1
+block	c21	Autonomous	rect	1
+block	c22	Propose and approve	rect	1
+block	c23	Human in the loop for every action	rect	1
+block	c31	Propose and approve	rect	1
+block	c32	Human in the loop for every action	rect	1
+block	c33	Human in the loop for every action	rect	1
+drawn	yes
+label	Autonomous
+label	Autonomous
+label	Autonomous
+label	Blast radius: large
+label	Blast radius: medium
+label	Blast radius: small
+label	Human in the loop for every action
+label	Human in the loop for every action
+label	Human in the loop for every action
+label	Propose and approve
+label	Propose and approve
+label	Propose and approve
+label	Reversibility: easy
+label	Reversibility: hard
+label	Reversibility: moderate
+space		1
+type	block

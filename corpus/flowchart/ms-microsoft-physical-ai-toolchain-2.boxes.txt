@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5b7be1967cae0d51
+box	edge	Conv --> Fabric	1601.359	65.214	36	0
+box	edge	EGS --> DLQ	1092.922	132.418	166.266	58.871
+box	edge	EGS --> Func	1092.922	65.214	166.266	58.871
+box	edge	EGT --> EGS	660.922	128.251	276	0
+box	edge	Edge --> Raw	164	128.251	156.922	0
+box	edge	Fabric --> Lakehouse	1793.359	65.214	36	0
+box	edge	Func --> Conv	1415.187	65.214	36	0
+box	edge	Raw --> EGT	468.922	128.251	36	0
+box	edge-label	EGS --> DLQ	1132.922	180.288	90.266	21
+box	edge-label	EGS --> Func	1150.031	54.214	56.047	21
+box	edge-label	EGT --> EGS	700.922	106.751	200	42
+box	edge-label	Edge --> Raw	204	117.251	80.922	21
+box	node	Conv	1455.187	12	146.172	106.428
+box	node	DLQ	1263.188	138.214	144	106.149
+box	node	EGS	940.922	105.751	152	45
+box	node	EGT	508.922	95.251	152	66
+box	node	Edge	12	95.251	152	66
+box	node	Fabric	1641.359	42.714	152	45
+box	node	Func	1263.188	32.214	152	66
+box	node	Lakehouse	1833.359	21.714	154.188	87
+box	node	Raw	324.922	75.177	144	106.149
+canvas	4	4	1991.547	248.363
+font	Liberation Sans	548

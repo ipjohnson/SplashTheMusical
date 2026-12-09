@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 09dfe9de003e9d35
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Backend	Provider	none	arrow	solid
+edge	Decision	Cosmos	none	arrow	solid	cosmosdb (default)
+edge	Decision	PG	none	arrow	solid	postgresql
+edge	Provider	Decision	none	arrow	solid
+node	Backend	Backend authenticates with managed identity	rect
+node	Cosmos	Azure Cosmos DB conversations and messages	rect
+node	Decision	databaseType, set once at deploy time	diam
+node	PG	PostgreSQL Flexible Server conversations and messages tables	rect
+node	Provider	Databases provider identical chat experience	rect
+type	flowchart-v2

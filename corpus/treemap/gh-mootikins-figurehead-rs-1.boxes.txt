@@ -1,0 +1,15 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 81fc6618a4809259
+box	node	Engineering	10	35	540	355
+box	node	Engineering / Backend	20	70	244	310
+box	node	Engineering / Frontend	274	70	160	310
+box	node	Engineering / Infra	444	70	96	310
+box	node	Operations	560	35	276	355
+box	node	Operations / Sales	570	70	133	310
+box	node	Operations / Support	713	70	113	310
+box	node	Product	846	35	144	355
+box	node	Product / Design	856	70	124	173
+box	node	Product / Research	856	253	124	127
+canvas	2	27	996	371
+font	Liberation Sans	174

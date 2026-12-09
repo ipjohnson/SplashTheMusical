@@ -1,0 +1,35 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e089cee02cd0d10b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	App	Cache	none	arrow	solid	caching
+edge	App	DB	none	arrow	solid	persistence
+edge	App	Log	none	arrow	solid	logging
+edge	App	Messaging	none	arrow	solid	messaging
+edge	App	Sec	none	arrow	solid	security
+edge	App	Util	none	arrow	solid	utilities
+edge	App	Web	none	arrow	solid	web
+edge	SLF4J	Logback	none	arrow	dotted	implementation
+group	Cache	Caching	Redis
+group	DB	Database / ORM	Hibernate,PgDriver
+group	Log	Logging	Logback,SLF4J
+group	Messaging	Messaging	Kafka
+group	Sec	Security	SpringSec
+group	Util	Utilities	Jackson,Lombok
+group	Web	Web Frameworks	SpringMVC,Thymeleaf
+node	App	MyApplication	rect
+node	Hibernate	Hibernate 5.6	rect
+node	Jackson	Jackson 2.14	rect
+node	Kafka	Kafka Client 3.4	rect
+node	Logback	Logback 1.2	rect
+node	Lombok	Lombok 1.18	rect
+node	PgDriver	PostgreSQL Driver 42.6	rect
+node	Redis	Jedis 4.3	rect
+node	SLF4J	SLF4J 1.7	rect
+node	SpringMVC	Spring MVC 5.3.x	rect
+node	SpringSec	Spring Security 5.7	rect
+node	Thymeleaf	Thymeleaf 3.0	rect
+type	flowchart-v2

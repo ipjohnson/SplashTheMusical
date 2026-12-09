@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 31f7ca2abde6b7a4
+accept	yes
+axis	Cargo
+axis	Climbing
+axis	Comfort
+axis	Gravel
+axis	Speed
+curve	Road bike	5,1,2,1,5
+curve	Touring bike	3,5,5,3,3
+curve	Trail bike	2,2,4,5,2
+drawn	yes
+label	Cargo
+label	Choosing a bicycle
+label	Climbing
+label	Comfort
+label	Gravel
+label	Road bike
+label	Speed
+label	Touring bike
+label	Trail bike
+title	Choosing a bicycle
+type	radar

@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 75c359da361c9577
+box	event	2002 / LinkedIn	200	250	190	50
+box	event	2004 / Facebook	400	250	190	50
+box	event	2006 / Twitter	600	250	190	50
+box	period	2002	200	50	190	66.12
+box	period	2004	400	50	190	66.12
+box	period	2006	600	50	190	66.12
+box	title	History of Social Platforms	145	-10.46	432.125	38.074
+canvas	95	-61	995	472.936
+font	Liberation Sans	124

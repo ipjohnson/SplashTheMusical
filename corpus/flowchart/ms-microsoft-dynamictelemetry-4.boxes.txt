@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c6dcce82dd6cf258
+box	edge	App --> TELEMETRY_LIBRARY	141.492	105	0	65
+box	edge	Network_Egress_Application --> Database	141.492	402	0	131
+box	edge	OS --> Network_Egress_Application	141.492	333	0	20
+box	edge	TELEMETRY_LIBRARY --> OS	141.492	219	0	65
+box	edge-label	App --> TELEMETRY_LIBRARY	83.492	129	115.141	21
+box	edge-label	Network_Egress_Application --> Database	115.492	476	51.359	21
+box	edge-label	TELEMETRY_LIBRARY --> OS	84.492	243	113.063	21
+box	group	subGraph0	12	12	258.984	414
+box	node	App	65.492	60	152	45
+box	node	Database	65.492	537	152	45
+box	node	Network_Egress_Application	36	357	210.984	45
+box	node	OS	65.492	288	152	45
+box	node	TELEMETRY_LIBRARY	49.883	174	183.219	45
+canvas	4	4	274.984	586
+font	Liberation Sans	218

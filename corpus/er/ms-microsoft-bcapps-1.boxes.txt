@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9e1e7e24cb999158
+box	entity	ORDER_HEADER	614.766	214	156.703	81
+box	entity	PRODUCT	465.531	214	109.234	81
+box	entity	REGISTERED_STORE	811.469	214	186.781	81
+box	entity	SHOP	470.148	12	100	81
+box	entity	SHOP_LOCATION	267.531	214	158	81
+box	entity	SYNCHRONIZATION_INFO	12	214	215.531	81
+box	relation	SHOP --> ORDER_HEADER	533.482	93	159.635	121
+box	relation	SHOP --> PRODUCT	520.148	93	0	121
+box	relation	SHOP --> REGISTERED_STORE	546.815	93	358.044	121
+box	relation	SHOP --> SHOP_LOCATION	346.531	93	160.284	121
+box	relation	SHOP --> SYNCHRONIZATION_INFO	119.766	93	373.716	121
+box	relation-label	SHOP --> ORDER_HEADER	666.617	153	52.156	21
+box	relation-label	SHOP --> PRODUCT	493.648	153	52.156	21
+box	relation-label	SHOP --> REGISTERED_STORE	832.359	153	144.734	21
+box	relation-label	SHOP --> SHOP_LOCATION	329.031	153	34.234	21
+box	relation-label	SHOP --> SYNCHRONIZATION_INFO	100.766	153	37.344	21
+canvas	4	4	1002.25	299
+font	Liberation Sans	238

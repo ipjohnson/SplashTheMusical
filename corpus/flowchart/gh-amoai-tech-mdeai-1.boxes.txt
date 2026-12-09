@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f0c901efc0a54cfc
+box	edge	CONF --> PAY	356	45	36	0
+box	edge	DEL --> REV	740	45	36	0
+box	edge	O --> CONF	164	45	36	0
+box	edge	PAY --> DEL	548	45	36	0
+box	node	CONF	204	22.5	152	45
+box	node	DEL	588	22.5	152	45
+box	node	O	12	22.5	152	45
+box	node	PAY	396	22.5	152	45
+box	node	REV	780	12	152	66
+canvas	4	4	936	82
+font	Liberation Sans	132

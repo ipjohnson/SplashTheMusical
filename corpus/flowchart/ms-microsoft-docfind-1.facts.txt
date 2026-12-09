@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f925eb107508d85d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	B	E	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	F	none	arrow	solid
+edge	E	F	none	arrow	solid
+edge	F	G	none	arrow	solid
+node	A	documents.json	stadium
+node	B	docfind	rect
+node	C	Keyword Extraction RAKE	rect
+node	D	FST Map keywords → docs	rect
+node	E	FSST Compression document strings	rect
+node	F	Index	fr-rect
+node	G	docfind_bg.wasm + docfind.js	stadium
+type	flowchart-v2

@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 92f2fba88fb1b0bd
+accept	yes
+drawn	yes
+label	Adopsi CSS-First Configuration
+label	Estimasi Pengembangan Ekosistem Tailwind v4
+label	Integrasi Bundler Modern (Vite)
+label	Migrasi & Tooling Pendukung
+label	Otomatisasi & DX (Content Detection)
+label	Peningkatan Performa (Oxide Engine)
+slice	Adopsi CSS-First Configuration	25
+slice	Integrasi Bundler Modern (Vite)	20
+slice	Migrasi & Tooling Pendukung	5
+slice	Otomatisasi & DX (Content Detection)	10
+slice	Peningkatan Performa (Oxide Engine)	40
+title	Estimasi Pengembangan Ekosistem Tailwind v4
+type	pie

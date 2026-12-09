@@ -1,0 +1,30 @@
+---
+title: eShopLite - Model Context Protocol (MCP)
+---
+architecture-beta
+
+    group diagram(cloud)[Azure Deployment]
+
+    group acapps(cloud)[Azure Container Apps Environment]
+
+    service Store(cloud)[Store Blazor WebApp] in acapps
+    service EShopMcpServer(server)[eShopMcpSseServer MCP Server] in acapps
+    service Products(server)[Products Service] in acapps
+    service OnlineResearcher(server)[OnlineResearcher] in acapps
+    service ParkInfoAgent(server)[ParkInformation Agent] in acapps
+    service WeatherAgent(server)[Weather Agent] in acapps
+    service Sql(database)[SQL Server Database] in acapps
+
+    service ContainerRegistry(cloud)[Container Registry] in diagram
+    service ManagedIdentity(server)[Managed Identity] in diagram
+    service StorageAccount(disk)[Storage Account] in diagram
+    service AzureOpenAI(cloud)[Azure OpenAI] in diagram
+    service AppInsights(internet)[Application Insights] in diagram
+    service AzureOpenAIFoundry(cloud)[Azure AI Foundry Project] in diagram
+
+    Store:R <--> L:EShopMcpServer
+    EShopMcpServer:R -- R:Products
+    EShopMcpServer:R -- R:OnlineResearcher
+    EShopMcpServer:R -- R:ParkInfoAgent
+    EShopMcpServer:R -- R:WeatherAgent
+    Products:R -- R:Sql

@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fcd94418b344d98b
+accept	yes
+actor	p2p1	p2p1	participant
+actor	p2p2	p2p2	participant
+actor	pap1	pap1	participant
+actor	pap2	pap2	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	p2p1	p2p1	solid	filled	(if not subscribed to the topic) subscribe to the topic
+message	p2p1	p2p1	solid	filled	(if topic does not exist) create topic
+message	p2p1	p2p1	solid	filled	(if topic does not exist) register as a content provider for the topic
+message	p2p1	p2p1	solid	filled	`create policy` message published on the topic
+message	p2p1	p2p2	solid	filled	notify nodes subscribed to the topic
+message	p2p2	pap2	solid	filled	register policy
+message	pap1	p2p1	solid	filled	create policy
+type	sequence

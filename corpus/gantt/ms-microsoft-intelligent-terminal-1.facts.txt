@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ce17b9b0fa711b5f
+accept	yes
+drawn	yes
+label	1.18 becomes Stable
+label	Bugfix
+label	Features
+label	Lock down & bake
+label	Lock down & bake
+label	Proposed Terminal Releases 1.14-1.18
+label	Release 1.18
+label	Release 1.19
+label	Terminal 1.18
+label	Terminal 1.19
+section	Terminal 1.18
+section	Terminal 1.19
+task	Terminal 1.18	1.18 becomes Stable		2023-09-12 00:00	2023-09-12 00:00	milestone
+task	Terminal 1.18	Lock down & bake	l18	2023-05-09 00:00	2023-05-23 00:00
+task	Terminal 1.18	Release 1.18		2023-05-23 00:00	2023-05-23 00:00	milestone
+task	Terminal 1.19	Bugfix	b19	2023-08-01 00:00	2023-08-29 00:00
+task	Terminal 1.19	Features	f19	2023-05-23 00:00	2023-08-01 00:00
+task	Terminal 1.19	Lock down & bake	l19	2023-08-29 00:00	2023-09-12 00:00
+task	Terminal 1.19	Release 1.19		2023-09-12 00:00	2023-09-12 00:00	milestone
+title	Proposed Terminal Releases 1.14-1.18
+type	gantt

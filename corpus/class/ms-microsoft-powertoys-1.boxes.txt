@@ -1,0 +1,10 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7f7ac7b259b01539
+box	class	DdcCiController	12	397	428.984	450
+box	class	IMonitorController	128.33	12	662.586	345
+box	class	WmiController	480.984	397	423.539	345
+box	relation	IMonitorController --> DdcCiController	226.492	374.25	126.033	22.75
+box	relation	IMonitorController --> WmiController	566.721	374.25	126.033	22.75
+canvas	4	4	908.523	851
+font	Liberation Sans	3604

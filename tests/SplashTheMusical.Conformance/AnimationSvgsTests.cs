@@ -134,6 +134,10 @@ public class AnimationSvgsTests
 		("usecase/build", $"---\nanimation: build\n---\n{Usecase}"),
 		("agentflow/steps", $"---\nanimation:\n  steps:\n    - travel: Brief -> Draft copy -> spell_check\n    - highlight: Style guide\n      flow: Draft copy -> Style guide\n    - fail: spell_check\n---\n{AgentflowLine}"),
 		("agentflow/auto", $"---\nanimation: auto\n---\n{Agentflow}"),
+		.. new[] { "auto", "build", "trace", "play" }.Select(preset => ($"architecture/{preset}", $"---\nanimation: {preset}\n---\n{Architecture}")),
+		("architecture/steps", $"---\n{ArchitectureSteps}\n---\n{Architecture}"),
+		("architecture/highlights", $"---\nanimation:\n  highlights:\n    - node: Server\n      as: fail\n    - path: Gateway -> hub -> Server\n    - flow: Server -> Database\n      as: warn\n---\n{Architecture}"),
+		("c4/context-steps", $"---\n{C4ContextSteps}\n---\n{C4Context}"),
 	];
 
 	// corpus/agentflow/docs-agentflow-004.mmd
@@ -202,6 +206,65 @@ public class AnimationSvgsTests
 		  brief --> writer
 		  writer --> reviewer
 		  ok --> publish
+		""";
+
+	// Without a group, the view box starts on a whole pixel. Chromium draws a group it animates at an offset of its own, so
+	// an animated line on a half pixel is drawn a pixel wider than FrameAt draws it. AnimationArchitectureC4Tests holds groups.
+	// pulse is left out: Chromium draws the title of a service it scales a little softer than FrameAt does.
+	private const string Architecture = """
+		architecture-beta
+		  service db(database)[Database]
+		  service server(server)[Server]
+		  service gateway(internet)[Gateway]
+		  junction hub
+		  gateway:R --> L:hub
+		  hub:R -[requests]- L:server
+		  server:R --> L:db
+		""";
+
+	private const string ArchitectureSteps = """
+		animation:
+		  steps:
+		    - label: A request reaches the server
+		      travel: Gateway -> hub -> Server "GET /orders"
+		    - highlight: Database
+		      mark: { Server: ok, server -> db: warn }
+		      badge: { at: Database, text: slow, as: warn }
+		    - label: The answer comes back
+		      travel: Database -> Server -> hub -> Gateway
+		      callout: { at: Database, text: one region }
+		      focus: [Server, Database]
+		    - hide: [gateway]
+		      draw: hub -> server
+		""";
+
+	// The attribute output places a C4 label up to a pixel from where Chromium draws it, so only a case whose motion
+	// crosses no label is held here. AnimationArchitectureC4Tests holds the dynamic diagram, auto, flows and highlights.
+	private const string C4Context = """
+		C4Context
+		  title Internet banking
+		  Person(customer, "Customer", "A bank customer")
+		  System(banking, "Banking System", "Views accounts")
+		  System_Ext(mail, "E-mail system", "Sends e-mails")
+		  SystemDb_Ext(mainframe, "Mainframe", "Stores accounts")
+		  Rel(customer, banking, "Uses")
+		  Rel(banking, mail, "Sends e-mail")
+		  Rel(banking, mainframe, "Reads from")
+		  Rel(mail, customer, "Sends e-mails to")
+		""";
+
+	private const string C4ContextSteps = """
+		animation:
+		  steps:
+		    - label: The customer signs in
+		      travel: Customer -> Banking System |Uses|
+		      highlight: customer
+		    - mark: { mainframe: fail, banking -> mainframe: fail }
+		      badge: { at: Mainframe, text: down, as: fail }
+		      focus: [banking, mainframe]
+		    - travel: banking -> mail -> customer
+		      group: { nodes: [mail, customer], label: Notified }
+		    - hide: mainframe
 		""";
 
 	private const string ClassDiagram = """

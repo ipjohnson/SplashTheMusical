@@ -1,0 +1,10 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c4c884abc59a82a4
+box	edge	Browser --> YARP	164	45	36	0
+box	edge	YARP --> Vite	356	45	36	0
+box	node	Browser	12	22.5	152	45
+box	node	Vite	396	12	152	66
+box	node	YARP	204	22.5	152	45
+canvas	4	4	552	82
+font	Liberation Sans	74

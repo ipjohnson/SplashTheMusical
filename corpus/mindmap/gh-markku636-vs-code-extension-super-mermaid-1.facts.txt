@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1d139d8b3715740b
+accept	yes
+drawn	yes
+label	中小企業
+label	企業授權
+label	即時協作
+label	商業模式
+label	新產品規劃
+label	核心功能
+label	目標客群
+label	範本庫
+label	自由工作者
+label	訂閱制
+node	新產品規劃	circle
+node	新產品規劃 / 商業模式	default
+node	新產品規劃 / 商業模式 / 企業授權	default
+node	新產品規劃 / 商業模式 / 訂閱制	default
+node	新產品規劃 / 核心功能	default
+node	新產品規劃 / 核心功能 / 即時協作	default
+node	新產品規劃 / 核心功能 / 範本庫	default
+node	新產品規劃 / 目標客群	default
+node	新產品規劃 / 目標客群 / 中小企業	default
+node	新產品規劃 / 目標客群 / 自由工作者	default
+type	mindmap

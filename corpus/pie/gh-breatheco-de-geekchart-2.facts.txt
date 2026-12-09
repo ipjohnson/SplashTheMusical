@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 44b82de984c36f55
+accept	yes
+drawn	yes
+label	Backend
+label	Data
+label	Frontend
+label	Still looking
+label	Where graduates land
+slice	Backend	31
+slice	Data	15
+slice	Frontend	42
+slice	Still looking	12
+title	Where graduates land
+type	pie

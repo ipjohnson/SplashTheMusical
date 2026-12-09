@@ -1,0 +1,38 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f726599e18f918ce
+accept	yes
+drawn	yes
+label	Class and ER
+label	Diagrams
+label	ELK
+label	Flowchart
+label	Gantt
+label	Layout
+label	No browser in the test
+label	Output
+label	PNG
+label	Proof
+label	SHA-256 of every file
+label	SVG
+label	Sequence
+label	cose-bilkent
+label	dagre
+label	mmdg
+node	mmdg	circle
+node	mmdg / Diagrams	default
+node	mmdg / Diagrams / Class and ER	default
+node	mmdg / Diagrams / Flowchart	default
+node	mmdg / Diagrams / Gantt	default
+node	mmdg / Diagrams / Sequence	default
+node	mmdg / Layout	default
+node	mmdg / Layout / ELK	default
+node	mmdg / Layout / cose-bilkent	default
+node	mmdg / Layout / dagre	default
+node	mmdg / Output	default
+node	mmdg / Output / PNG	default
+node	mmdg / Output / SVG	default
+node	mmdg / Proof	default
+node	mmdg / Proof / No browser in the test	default
+node	mmdg / Proof / SHA-256 of every file	default
+type	mindmap

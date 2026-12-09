@@ -1,0 +1,13 @@
+flowchart LR
+    Table[(IMembershipTable)]
+    Manager[MembershipTableManager]
+    Service[ClusterMembershipService]
+    Agent[MembershipAgent]
+    Health[ClusterHealthMonitor]
+    Consumers[Directory, placement, gateways]
+
+    Agent -->|join and IAmAlive writes| Manager
+    Health -->|death votes| Manager
+    Manager <-->|versioned reads and writes| Table
+    Manager --> Service
+    Service --> Consumers

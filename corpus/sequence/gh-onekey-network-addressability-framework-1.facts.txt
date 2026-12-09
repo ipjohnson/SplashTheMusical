@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b811dfd07c194aac
+accept	yes
+actor	DSP1	DSP1	participant
+actor	DSP2	DSP2	participant
+actor	P	Publisher	participant
+actor	SSP	SSP	participant
+actor	U	User	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	DSP1	SSP	solid	filled	Return an OpenRTB bid response
+message	DSP2	SSP	solid	filled	Return an OpenRTB bid response
+message	P	SSP	solid	filled	Offer ad inventory
+message	P	U	solid	filled	Display the webpage with the ad.
+message	SSP	DSP1	solid	filled	Send an OpenRTB bid request
+message	SSP	DSP2	solid	filled	Send an OpenRTB bid request
+message	SSP	P	solid	filled	Return data to display the ad
+message	SSP	SSP	solid	filled	Select a winner to the bid request
+message	U	P	solid	filled	Go to publisher.com
+type	sequence

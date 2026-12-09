@@ -1,0 +1,43 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1bb7da00e150db74
+box	actor	C	54.55	0	40.9	67.712
+box	actor	F	502	0	150	73
+box	actor	L	200	0	150	73
+box	actor	SF	702	0	150	73
+box	actor-bottom	C	54.55	1023	40.9	67.713
+box	actor-bottom	F	502	1017	150	73
+box	actor-bottom	L	200	1017	150	73
+box	actor-bottom	SF	702	1017	150	73
+box	block	break	693	366	170	129
+box	block	par	264	174	524	138
+box	block	par #2	264	859	524	138
+box	message	C --> L	76	164	192	0
+box	message	C --> L #2	76	356	192	0
+box	message	L --> F	276	233	294	0
+box	message	L --> F #2	276	539	294	0
+box	message	L --> F #3	276	987	294	0
+box	message	L --> L	276	743.381	45	23.238
+box	message	L --> L #2	276	817.381	45	23.238
+box	message	L --> SF	276	302	494	0
+box	message	L --> SF #2	276	583	494	0
+box	message	L --> SF #3	276	918	494	0
+box	message	SF --> L	282	701	494	0
+box	message	SF --> SF	778	423.381	45	23.238
+box	message	SF --> SF #2	778	625.381	45	23.238
+box	message-text	C --> L	123.548	140.482	96.904	18.425
+box	message-text	C --> L #2	123.548	332.482	96.904	18.425
+box	message-text	L --> F	379.884	209.482	86.233	18.425
+box	message-text	L --> F #2	379.884	515.482	86.233	18.425
+box	message-text	L --> F #3	307.144	963.483	231.713	18.425
+box	message-text	L --> L	133.341	721.482	285.318	18.425
+box	message-text	L --> L #2	96.414	795.482	359.171	18.425
+box	message-text	L --> SF	479.884	278.482	86.233	18.425
+box	message-text	L --> SF #2	479.884	559.482	86.233	18.425
+box	message-text	L --> SF #3	417.21	894.482	211.58	18.425
+box	message-text	SF --> L	514.327	677.482	29.346	18.425
+box	message-text	SF --> SF	758.443	401.482	39.115	18.425
+box	message-text	SF --> SF #2	751.332	603.482	53.336	18.425
+box	note	Connection established	250	83	552	37
+canvas	-50	-50	963	1181
+font	Liberation Sans	716

@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 246f4c391bcef410
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Acting	Observing	none	arrow	solid	"工具执行完成"
+edge	Acting	Stopped	none	arrow	solid	"中断/权限拒绝/工具致命错误"
+edge	Finished	[*]end@root	none	arrow	solid
+edge	Observing	Ready	none	arrow	solid	"observation 写回 state"
+edge	Ready	Thinking	none	arrow	solid	"构建本轮上下文"
+edge	Stopped	[*]end@root	none	arrow	solid
+edge	Thinking	Acting	none	arrow	solid	"模型返回 tool intent"
+edge	Thinking	Finished	none	arrow	solid	"模型返回 final"
+edge	Thinking	Stopped	none	arrow	solid	"超出轮次/预算"
+edge	[*]start@root	Ready	none	arrow	solid
+node	Acting	Acting	rounded
+node	Finished	Finished	rounded
+node	Observing	Observing	rounded
+node	Ready	Ready	rounded
+node	Stopped	Stopped	rounded
+node	Thinking	Thinking	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+type	stateDiagram

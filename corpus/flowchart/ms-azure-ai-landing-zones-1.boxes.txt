@@ -1,0 +1,32 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3dbf157de379bc91
+box	edge	AI --> Portal	845.062	325.872	81.062	0
+box	edge	APIM --> AI	356	262.647	341.062	63.224
+box	edge	APIM --> EH	356	54.574	341.062	189.673
+box	edge	APIM --> LAW	356	271.847	296	194.046
+box	edge	APIM --> Metrics	356	190.223	356.083	63.224
+box	edge	Client --> APIM	164	258.047	36	0
+box	edge	Cosmos --> PBI	1266.125	115.22	36	0
+box	edge	EH --> LA	845.062	54.574	81.062	49.479
+box	edge	LA --> Cosmos	1082.125	115.22	36	0
+box	edge	LAW --> Portal	890.125	342.622	36	123.272
+box	edge	Metrics --> LA	860.083	126.386	66.042	49.479
+box	edge	Metrics --> Portal	860.083	204.581	66.042	104.541
+box	edge-label	APIM --> AI	425.328	314.872	181.344	21
+box	edge-label	APIM --> EH	467.352	43.574	97.297	21
+box	edge-label	APIM --> LAW	441.68	454.894	148.641	21
+box	edge-label	APIM --> Metrics	416	168.723	200	42
+box	node	AI	701.063	283.297	144	85.149
+box	node	APIM	204	225.047	152	66
+box	node	Client	12	235.547	152	45
+box	node	Cosmos	1122.125	51.645	144	127.149
+box	node	EH	701.063	12	144	85.149
+box	node	LA	930.125	71.72	152	87
+box	node	LAW	656	408.446	234.125	114.895
+box	node	Metrics	716.083	137.149	144	106.149
+box	node	PBI	1306.125	82.22	152	66
+box	node	Portal	930.125	282.372	152	87
+canvas	4	4	1462.125	527.341
+font	Apple Color Emoji	6
+font	Liberation Sans	638

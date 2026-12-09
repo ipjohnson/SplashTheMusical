@@ -1,0 +1,37 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 440dd60eccb2d7f1
+box	actor	Agent	1129	0	236	73
+box	actor	Auditor	0	0	150	73
+box	actor	DCW	1476.5	0	219	73
+box	actor	Dispatcher	888	0	152	73
+box	actor	Frontend	282	0	150	73
+box	actor	Registry	684	0	154	73
+box	actor	Supplier	1745.5	0	150	73
+box	actor-bottom	Agent	1129	519	236	73
+box	actor-bottom	Auditor	0	519	150	73
+box	actor-bottom	DCW	1476.5	519	219	73
+box	actor-bottom	Dispatcher	888	519	152	73
+box	actor-bottom	Frontend	282	519	150	73
+box	actor-bottom	Registry	684	519	154	73
+box	actor-bottom	Supplier	1745.5	519	150	73
+box	message	Agent --> Agent	1248	247.381	45	23.238
+box	message	Agent --> DCW	1248	411	331	0
+box	message	Agent --> Dispatcher	971	323	275	0
+box	message	Auditor --> Frontend	76	117	274	0
+box	message	DCW --> Agent	1254	499	331	0
+box	message	DCW --> Supplier	1587	455	226.5	0
+box	message	Dispatcher --> Agent	965	367	275	0
+box	message	Frontend --> Registry	358	161	396	0
+box	message	Registry --> Agent	762	205	478	0
+box	message-text	Agent --> Agent	1148.032	224.943	199.936	18.582
+box	message-text	Agent --> DCW	1279.828	386.943	268.344	18.59
+box	message-text	Agent --> Dispatcher	1002.808	298.943	212.384	18.59
+box	message-text	Auditor --> Frontend	107.106	92.943	211.788	18.59
+box	message-text	DCW --> Agent	1361.336	474.943	117.329	17.818
+box	message-text	DCW --> Supplier	1648.017	430.943	103.965	17.818
+box	message-text	Dispatcher --> Agent	1027.91	342.943	150.18	18.59
+box	message-text	Frontend --> Registry	388.956	136.943	334.088	18.59
+box	message-text	Registry --> Agent	905.467	180.943	191.067	17.818
+canvas	-50	-10	1995.5	643
+font	Liberation Sans	930

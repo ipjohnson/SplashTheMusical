@@ -1,0 +1,31 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7e8b315da51024df
+box	actor	A	460	0	150	73
+box	actor	C	0	0	150	73
+box	actor	D	861	0	150	73
+box	actor-bottom	A	460	726	150	73
+box	actor-bottom	C	0	726	150	73
+box	actor-bottom	D	861	726	150	73
+box	block	alt key not found	64	171	883	488
+box	message	A --> C	82	382	458	0
+box	message	A --> C #2	82	471	458	0
+box	message	A --> C #3	82	560	458	0
+box	message	A --> C #4	82	649	458	0
+box	message	A --> D	542	161	387	0
+box	message	A --> D #2	542	250	387	0
+box	message	A --> D #3	542	294	387	0
+box	message	A --> D #4	542	338	387	0
+box	message	C --> A	82	117	446	0
+box	message-text	A --> C	263.97	359.058	88.06	17.005
+box	message-text	A --> C #2	113.225	448.058	389.55	17.491
+box	message-text	A --> C #3	238.174	537.058	139.652	17.491
+box	message-text	A --> C #4	238.174	626.058	139.652	17.491
+box	message-text	A --> D	636.504	138.058	192.993	17.491
+box	message-text	A --> D #2	567.586	227.058	330.829	17.491
+box	message-text	A --> D #3	680.523	271.058	104.963	17.005
+box	message-text	A --> D #4	587.569	315.058	290.862	17.491
+box	message-text	C --> A	146.085	94.058	311.83	17.491
+box	note	Retrying with the same key and the same body is safe after a timeout	50	669	510	37
+canvas	-50	-10	1111	850
+font	Liberation Sans	1066

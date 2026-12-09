@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e8f1af83db8d158e
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid	a = 2 每秒
+edge	A	C	none	none	solid
+edge	B	A	none	arrow	solid	b = 3 每秒
+edge	B	D	none	none	solid
+node	A	状态 0：f0	rect
+node	B	状态 1：f1	rect
+node	C	第 0 列：负 a / 正 a	rect
+node	D	第 1 列：正 b / 负 b	rect
+type	flowchart-v2

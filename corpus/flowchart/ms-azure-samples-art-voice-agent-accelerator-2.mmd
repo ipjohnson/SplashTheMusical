@@ -1,0 +1,9 @@
+flowchart TB
+    AA[AuthAgent<br/>Security Gate] --> PA[PolicyAdvisor<br/>B2C]
+    AA --> FNOL[FNOLAgent<br/>B2C]
+    AA --> SA[SubroAgent<br/>B2B]
+    PA --> FNOL
+    FNOL --> PA
+    PA --> H[Human Agent]
+    FNOL --> H
+    SA --> H

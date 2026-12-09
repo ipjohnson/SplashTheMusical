@@ -1,0 +1,33 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 22cc6d2731889a89
+box	edge	AIExp --> DiskQ	116.781	775	0	20
+box	edge	CLI --> MW	358.08	147	42.052	189
+box	edge	DiskQ --> Upload	116.781	865	0	20
+box	edge	EXT --> MW	198.132	147	81.351	189
+box	edge	MW --> OTel	318.781	406	0	20
+box	edge	OTel --> Policy	318.781	496	0	20
+box	edge	Policy --> AIExp	116.781	628	169.4	56
+box	edge	Policy --> FileExp	318.781	628	0	56
+box	edge	Policy --> OTLPExp	351.381	628	169.4	56
+box	edge	Upload --> AppInsights	116.781	997	234.739	128
+box	edge	VSC --> AppInsights	394.987	147	245.794	978
+box	edge-label	EXT --> MW	192.609	221	154.844	21
+box	edge-label	VSC --> AppInsights	547.281	221	186.734	21
+box	group	Export	12	292	608.781	729
+box	group	Ingestion	273.254	1081	200	138
+box	group	Instrumentation	98.132	12	612.578	159
+box	node	AIExp	40.781	688	152	87
+box	node	AppInsights	297.254	1129	152	66
+box	node	CLI	324.132	60	152	87
+box	node	DiskQ	36	799	161.563	66
+box	node	EXT	122.132	60	152	87
+box	node	FileExp	242.781	688	152	66
+box	node	MW	190.086	340	257.391	66
+box	node	OTLPExp	444.781	688	152	87
+box	node	OTel	242.781	430	152	66
+box	node	Policy	242.781	520	152	108
+box	node	Upload	40.781	889	152	108
+box	node	VSC	526.132	60	160.578	87
+canvas	4	4	738.016	1223
+font	Liberation Sans	1058

@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 083cf333c6ead2f1
+accept	yes
+actor	Agent	Foundry Voice Agent	participant
+actor	Browser	Browser (camera, mic, upload)	participant
+actor	Local	Local server.py	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Agent	Local	dashed	filled	Audio deltas + transcript deltas + response.done
+message	Browser	Local	solid	filled	Text / image data URLs / JPEG frames / PCM over same-origin WebSocket
+message	Local	Agent	solid	filled	conversation.item.create (input_text + input_image)
+message	Local	Agent	solid	filled	response.create (questions only, not camera frames)
+message	Local	Browser	dashed	filled	PCM audio, transcript, first-audio latency
+message	Local	Local	solid	filled	Validate type, size and count, then build conversation items
+note	over	Local,Agent	Camera frames: keep the newest N items, delete the oldest with conversation.item.delete
+type	sequence

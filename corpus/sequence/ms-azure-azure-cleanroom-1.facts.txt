@@ -1,0 +1,35 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0aa7ec75fbe3b59e
+accept	yes
+actor	API	API Server	participant
+actor	ATT	cvm-attestation-agent	participant
+actor	CGS	CGS Service (CCF)	participant
+actor	FE	kserve-inferencing-frontend	participant
+actor	GOV	ccr-governance	participant
+actor	K	kubelet	participant
+actor	KP	api-server-proxy	participant
+actor	TPM	/dev/tpmrm0	participant
+block	alt	Signed
+box	CVM	K,KP
+box	Pod (in CVM)	ATT,GOV,TPM
+config	look	"neo"
+config	theme	"redux-color"
+divider	Unsigned
+drawn	yes
+message	API	KP	solid	filled	Pod Create Request
+message	ATT	GOV	dashed	filled	attestation report
+message	ATT	TPM	solid	filled	get report
+message	CGS	FE	dashed	filled	signed pod policy
+message	CGS	GOV	dashed	filled	outh-token
+message	FE	API	solid	filled	submit CR
+message	FE	CGS	solid	filled	/signing/sign
+message	GOV	ATT	solid	filled	get report
+message	GOV	CGS	solid	filled	get oauth-token (attestation report)
+message	K	GOV	solid	filled	start Pod
+message	KP	API	dashed	cross	✗ pods rejected
+message	KP	K	solid	filled	✓ forward to kubelet
+message	TPM	ATT	dashed	filled	attestation report
+note	over	CGS	Verify report using cvm-attestation-verifier
+note	over	KP	signing certificate provisioned
+type	sequence

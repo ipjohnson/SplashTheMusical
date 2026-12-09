@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f584a901c285201d
+accept	yes
+actor	Ably	Ably	participant
+actor	Client 1	Client 1	participant
+actor	Client 2	Client 2	participant
+actor	Client 3	Client 3	participant
+actor	Function App	Function App	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Client 1	Ably	solid	filled	Subscribe QuestId channel & Presence
+message	Client 1	Function App	solid	filled	CreateQuest
+message	Client 1	Function App	solid	filled	JoinQuest
+message	Client 1	Function App	solid	filled	StartQuest
+message	Client 2	Ably	solid	filled	Subscribe QuestId channel & Presence
+message	Client 2	Function App	solid	filled	JoinQuest
+message	Client 3	Ably	solid	filled	Subscribe QuestId channel & Presence
+message	Client 3	Function App	solid	filled	JoinQuest
+type	sequence

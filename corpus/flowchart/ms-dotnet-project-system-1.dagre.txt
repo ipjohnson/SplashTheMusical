@@ -1,0 +1,50 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a0efc1710fdadf28
+layout	1
+graph	LR	50	20	50	8	8
+node	Workspace		0	0
+node	Slice		0	0
+node	ActiveConfiguredProjectSource	Slice	226.546875	45
+node	ProjectRuleSource	Slice	152	45
+node	SourceItemsRuleSource	Slice	183.75	45
+node	ProjectBuildRuleSource	Slice	179.859375	45
+node	E1	Workspace	150	72
+node	E2	Workspace	150	72
+node	B1	Workspace	150	51
+node	B2	Workspace	150	51
+node	A	Workspace	150	51
+node	OnWorkspaceUpdateAsync	Workspace	203.71875	45
+edge	ProjectRuleSource	E1	L_ProjectRuleSource_E1_0	1	1	0	0	10	c
+edge	SourceItemsRuleSource	E1	L_SourceItemsRuleSource_E1_0	1	1	0	0	10	c
+edge	ActiveConfiguredProjectSource	E1	L_ActiveConfiguredProjectSource_E1_0	1	1	0	0	10	c
+edge	ActiveConfiguredProjectSource	B1	L_ActiveConfiguredProjectSource_B1_0	1	1	0	0	10	c
+edge	ProjectBuildRuleSource	B1	L_ProjectBuildRuleSource_B1_0	1	1	0	0	10	c
+edge	E1	E2	L_E1_E2_0	1	1	0	0	10	c
+edge	B1	B2	L_B1_B2_0	1	1	0	0	10	c
+edge	E2	A	L_E2_A_0	1	1	0	0	10	c
+edge	B2	A	L_B2_A_0	1	1	0	0	10	c
+edge	A	OnWorkspaceUpdateAsync	L_A_OnWorkspaceUpdateAsync_0	1	1	0	0	10	c
+size	1196.265625	416
+place	Workspace	761.40625	207.125	853.71875	380.75
+place	Slice	146.2734375	208	276.546875	400
+place	ActiveConfiguredProjectSource	146.2734375	255.5	226.546875	45
+place	ProjectRuleSource	146.2734375	65.5	152	45
+place	SourceItemsRuleSource	146.2734375	160.5	183.75	45
+place	ProjectBuildRuleSource	146.2734375	350.5	179.859375	45
+place	E1	434.546875	159	150	72
+place	E2	634.546875	159	150	72
+place	B1	434.546875	337	150	51
+place	B2	634.546875	337	150	51
+place	A	834.546875	255.5	150	51
+place	OnWorkspaceUpdateAsync	1061.40625	255.5	203.71875	45
+route	ProjectRuleSource	E1	L_ProjectRuleSource_E1_0			222.2734375,65.5 284.546875,65.5 309.546875,65.5 334.546875,65.5 396.04420120320856,123
+route	SourceItemsRuleSource	E1	L_SourceItemsRuleSource_E1_0			238.1484375,160.5 284.546875,160.5 309.546875,160.5 334.546875,160.5 359.546875,160.125
+route	ActiveConfiguredProjectSource	E1	L_ActiveConfiguredProjectSource_E1_0			229.2375,233 284.546875,218 309.546875,218 334.546875,218 373.5299258474576,195
+route	ActiveConfiguredProjectSource	B1	L_ActiveConfiguredProjectSource_B1_0			259.546875,277.82316797559184 284.546875,282.75 309.546875,282.75 334.546875,282.75 387.5422667050691,311.5
+route	ProjectBuildRuleSource	B1	L_ProjectBuildRuleSource_B1_0			236.203125,350.5 284.546875,350.5 309.546875,350.5 334.546875,350.5 359.546875,347.125
+route	E1	E2	L_E1_E2_0			509.546875,159 534.546875,159 559.546875,159
+route	B1	B2	L_B1_B2_0			509.546875,337 534.546875,337 559.546875,337
+route	E2	A	L_E2_A_0			709.546875,159 734.546875,159 808.1220045336787,230
+route	B2	A	L_B2_A_0			709.546875,337 734.546875,337 803.2585314417178,281
+route	A	OnWorkspaceUpdateAsync	L_A_OnWorkspaceUpdateAsync_0			909.546875,255.5 934.546875,255.5 959.546875,255.5

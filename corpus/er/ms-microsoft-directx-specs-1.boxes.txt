@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ec9889e853a4e1ed
+box	entity	client	89.823	33	107.703	81
+box	entity	compiler	358.93	215	160	102
+box	entity	psdb	558.93	215	160	123
+box	entity	psdb_entry	576.578	439	124.703	79.5
+box	entity	sodb	158.93	222	160	102
+box	entity	sodb_entry	12	439	310.938	119.25
+box	entity	toolchain	358.93	12	160	102
+box	relation	client --> sodb	158.292	114	57.305	108
+box	relation	client --> sodb_entry	96.008	114	33.049	325
+box	relation	psdb --> psdb_entry	638.93	338	0	101
+box	relation	sodb --> sodb_entry	215.958	324	22.971	115
+box	relation	toolchain --> compiler	438.93	114	0	101
+box	relation	toolchain --> psdb	473.93	114	165	101
+box	relation	toolchain --> sodb	262.263	114	141.667	108
+box	relation-label	client --> sodb	192.635	154	45.922	21
+box	relation-label	client --> sodb_entry	73.008	266	45.922	21
+box	relation-label	psdb --> psdb_entry	612.43	378	52.156	21
+box	relation-label	sodb --> sodb_entry	212.43	378	52.156	21
+box	relation-label	toolchain --> compiler	414.93	154	47.469	21
+box	relation-label	toolchain --> psdb	615.93	154	45.922	21
+box	relation-label	toolchain --> sodb	234.638	154	55.25	21
+canvas	4	4	722.93	562.25
+font	Liberation Sans	472

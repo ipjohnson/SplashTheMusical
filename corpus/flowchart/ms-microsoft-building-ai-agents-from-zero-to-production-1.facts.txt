@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d318e6249e1dcc84
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Coding	Evals	none	arrow	dotted	captured responses
+edge	Employee	Evals	none	arrow	dotted	captured responses
+edge	Learning	Coding	none	arrow	solid	kontekstiga üleandmine
+edge	Learning	Evals	none	arrow	dotted	captured responses
+edge	Triage	Employee	none	arrow	solid	organisatsiooni / inimeste küsimused
+edge	Triage	Evals	none	arrow	dotted	captured responses
+edge	Triage	Learning	none	arrow	solid	kodeerimisabi
+edge	Triage	Learning	none	arrow	solid	koolitus / õppimine
+edge	User	Triage	none	arrow	solid
+node	Coding	Kodeerimisagent koodigeneratsioon	rect
+node	Employee	Töötajate otsinguagent failiotsingu tööriist	rect
+node	Evals	Foundry Hinnangud	cyl
+node	Learning	Õppeagent Microsoft Learn MCP	rect
+node	Triage	Kriteeriumide agent koordineerija	rect
+node	User	Uus arendaja	stadium
+type	flowchart-v2

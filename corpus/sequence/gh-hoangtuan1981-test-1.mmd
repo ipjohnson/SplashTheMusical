@@ -1,0 +1,18 @@
+sequenceDiagram
+  participant Browser
+  participant WebMVC
+  participant Identity as identity.api IdentityServer4
+  participant GW as Ocelot webshoppingapigw
+  participant API as basket.api or ordering.api
+
+  Browser->>WebMVC: GET protected resource
+  WebMVC->>Browser: 302 OpenIdConnect challenge
+  Browser->>Identity: Login authorize
+  Identity->>Browser: Redirect code id_token
+  Browser->>WebMVC: Callback establish cookie
+  WebMVC->>Browser: Set auth cookie tokens
+  Browser->>WebMVC: Subsequent request
+  WebMVC->>GW: HttpClient Authorization Bearer
+  GW->>GW: Validate JWT IdentityApiKey
+  GW->>API: Proxied request
+  API->>API: UseAuthentication JWT bearer

@@ -1,0 +1,41 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 103abbf831b42329
+layout	1
+graph	TB	50	20	75	8	8
+node	writes	project_modules	152	45
+node	lib_windows_windowing_oak	project_modules	176.46609497070312	66
+node	sys	project_modules	152	45
+node	windows_constants	project_modules	152	45
+node	windows_flags	project_modules	152	45
+node	std	project_modules	152	45
+node	gui_common	project_modules	152	45
+node	project_modules		0	0
+edge	lib_windows_windowing_oak	sys	L_lib_windows_windowing_oak_sys_0	1	1	0	0	10	c
+edge	lib_windows_windowing_oak	writes	L_lib_windows_windowing_oak_writes_0	1	1	0	0	10	c
+edge	lib_windows_windowing_oak	windows_constants	L_lib_windows_windowing_oak_windows_constants_0	1	1	0	0	10	c
+edge	lib_windows_windowing_oak	windows_flags	L_lib_windows_windowing_oak_windows_flags_0	1	1	0	0	10	c
+edge	lib_windows_windowing_oak	std	L_lib_windows_windowing_oak_std_0	1	1	0	0	10	c
+edge	lib_windows_windowing_oak	gui_common	L_lib_windows_windowing_oak_gui_common_0	1	1	0	0	10	c
+edge	sys	std	L_sys_std_0	1	1	0	0	10	c
+size	1066	397
+place	writes	119	209	152	45
+place	lib_windows_windowing_oak	442	78.5	176.46609497070312	66
+place	sys	947	209	152	45
+place	windows_constants	341	209	152	45
+place	windows_flags	543	209	152	45
+place	std	588.5	329	152	45
+place	gui_common	745	209	152	45
+place	project_modules	533	198.5	1050	381
+route	lib_windows_windowing_oak	sys	L_lib_windows_windowing_oak_sys_0			530.2330474853516,90.8176828667669 947,149 947,186.5
+route	lib_windows_windowing_oak	writes	L_lib_windows_windowing_oak_writes_0			353.76695251464844,97.75829674215878 119,149 119,186.5
+route	lib_windows_windowing_oak	windows_constants	L_lib_windows_windowing_oak_windows_constants_0			394.72340425531917,111.5 341,149 341,186.5
+route	lib_windows_windowing_oak	windows_flags	L_lib_windows_windowing_oak_windows_flags_0			489.27659574468083,111.5 543,149 543,186.5
+route	lib_windows_windowing_oak	std	L_lib_windows_windowing_oak_std_0			353.76695251464844,107.84165022508154 230,149 230,209 230,269 512.5,316.2803347280335
+route	lib_windows_windowing_oak	gui_common	L_lib_windows_windowing_oak_gui_common_0			530.2330474853516,99.0294714446115 745,149 745,186.5
+route	sys	std	L_sys_std_0			947,231.5 947,269 664.5,316.2803347280335
+layout	2
+graph	LR	50	20	50	8	8
+node	project_modules		1050	381
+size	1066	397
+place	project_modules	533	198.5	1050	381

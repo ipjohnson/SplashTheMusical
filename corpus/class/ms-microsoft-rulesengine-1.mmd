@@ -1,0 +1,57 @@
+classDiagram
+    class Workflow {
+        +string WorkflowName
+        +IEnumerable~string~ WorkflowsToInject
+        +RuleExpressionType RuleExpressionType
+        +IEnumerable~ScopedParam~ GlobalParams
+        +IEnumerable~Rule~ Rules
+    }
+    class Rule {
+        +string RuleName
+        +bool Enabled
+        +string Expression
+        +string Operator
+        +IEnumerable~Rule~ Rules
+        +IEnumerable~ScopedParam~ LocalParams
+        +string ErrorMessage
+        +string SuccessEvent
+        +RuleActions Actions
+    }
+    class ScopedParam {
+        +string Name
+        +string Expression
+    }
+    class RuleActions {
+        +ActionInfo OnSuccess
+        +ActionInfo OnFailure
+    }
+    class ActionInfo {
+        +string Name
+        +Dictionary Context
+    }
+    class RuleResultTree {
+        +Rule Rule
+        +bool IsSuccess
+        +IEnumerable~RuleResultTree~ ChildResults
+        +Dictionary Inputs
+        +ActionResult ActionResult
+        +string ExceptionMessage
+    }
+    class ActionResult {
+        +object Output
+        +Exception Exception
+    }
+    class ActionRuleResult {
+        +List~RuleResultTree~ Results
+    }
+
+    Workflow "1" o-- "*" Rule : Rules
+    Workflow "1" o-- "*" ScopedParam : GlobalParams
+    Rule "1" o-- "*" Rule : child rules
+    Rule "1" o-- "*" ScopedParam : LocalParams
+    Rule "1" o-- "0..1" RuleActions : Actions
+    RuleActions "1" o-- "0..2" ActionInfo
+    RuleResultTree "1" --> "1" Rule
+    RuleResultTree "1" o-- "*" RuleResultTree : ChildResults
+    RuleResultTree "1" --> "0..1" ActionResult
+    ActionRuleResult --|> ActionResult

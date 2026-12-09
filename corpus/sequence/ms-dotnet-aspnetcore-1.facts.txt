@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 14f988a014cfc33b
+accept	yes
+actor	Browser	Browser	participant
+actor	Components	Components	participant
+actor	Endpoints	Endpoints	participant
+actor	Renderer	Server HTML renderer	participant
+block	opt	Streaming rendering
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Browser	Endpoints	solid	filled	HTTP request
+message	Components	Renderer	dashed	filled	Asynchronous update
+message	Components	Renderer	dashed	filled	Render tree
+message	Endpoints	Browser	dashed	filled	HTML response
+message	Endpoints	Renderer	solid	filled	Render root component
+message	Renderer	Browser	dashed	filled	Streamed HTML update
+message	Renderer	Components	solid	filled	Supply parameters and render
+message	Renderer	Endpoints	dashed	filled	HTML output
+type	sequence

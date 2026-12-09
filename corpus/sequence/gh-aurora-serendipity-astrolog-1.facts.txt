@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b55ace9194a2eee0
+accept	yes
+actor	Factory	折扣策略工厂	participant
+actor	Main	主模块	participant
+actor	RentalCalculator	计算模块	participant
+actor	Strategy	折扣策略	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Factory	RentalCalculator	dashed	filled	返回对应策略
+message	Main	RentalCalculator	solid	filled	calculateRentalFee(车型, 日租金, 天数)
+message	RentalCalculator	Factory	solid	filled	getDiscountStrategy(车型)
+message	RentalCalculator	Main	dashed	filled	返回最终费用
+message	RentalCalculator	RentalCalculator	solid	filled	四舍五入得到最终费用
+message	RentalCalculator	RentalCalculator	solid	filled	计算基础费用 = 日租金 × 天数
+message	RentalCalculator	RentalCalculator	solid	filled	计算折扣后费用 = 基础费用 × 折扣率
+message	RentalCalculator	Strategy	solid	filled	getDiscountRate(天数)
+message	Strategy	RentalCalculator	dashed	filled	返回折扣率
+type	sequence

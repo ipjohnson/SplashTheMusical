@@ -1,0 +1,27 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 99c4af24d04ae3e3
+box	edge	Cliente --> Controller	81.898	99	32.141	97
+box	edge	Controller --> Cliente	158.039	103	32.141	97
+box	edge	Controller --> Service	99.927	287	4.284	97
+box	edge	Database --> Repository	156.706	667	17.346	97.517
+box	edge	Repository --> Database	98.026	663	17.346	97
+box	edge	Repository --> Service	167.867	479	6.185	97
+box	edge	Service --> Controller	167.867	291	4.284	97
+box	edge	Service --> Repository	98.026	475	6.185	97
+box	edge-label	Cliente --> Controller	42.898	139	77.781	21
+box	edge-label	Controller --> Cliente	140.68	139	98.828	21
+box	edge-label	Controller --> Service	78.427	327	42.031	21
+box	edge-label	Database --> Repository	145.052	703	57.594	21
+box	edge-label	Repository --> Database	83.526	703	28.016	21
+box	edge-label	Repository --> Service	147.052	515	53.719	21
+box	edge-label	Service --> Controller	157.151	327	29.312	21
+box	edge-label	Service --> Repository	75.526	515	44.359	21
+box	node	Cliente	60.039	12	152	87
+box	node	Controller	17.703	200	236.672	87
+box	node	Database	64.039	764	144	127.149
+box	node	Repository	12	576	248.078	87
+box	node	Service	30.555	388	210.969	87
+canvas	4	4	264.078	895.149
+font	Apple Color Emoji	10
+font	Liberation Sans	622

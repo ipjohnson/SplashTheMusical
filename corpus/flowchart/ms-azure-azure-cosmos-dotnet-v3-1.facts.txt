@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e09c24747e3b1204
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	GAC1	CDBR1_BE	none	arrow	dotted
+edge	GAC1	CDBR1_GW	none	arrow	solid	NonBlockingAsyncCache
+edge	GACN	CDBRN_BE	none	arrow	dotted
+edge	GACN	CDBRN_GW	none	arrow	solid	NonBlockingAsyncCache
+group	AddressCaches	AddressCaches	GAC1,GACN
+group	CDB_Account_Endpoint	CDB_Account_Endpoint	CDB_EP
+group	CDB_Account_Region1	CDB_Account_Region1	CDBR1_BE,CDBR1_GW
+group	CDB_Account_RegionN	CDB_Account_RegionN	CDBRN_BE,CDBRN_GW
+group	CDB_account	CDB_account	CDB_Account_Endpoint,CDB_Account_Region1,CDB_Account_RegionN
+node	CDBR1_BE	CosmosDB-Account/Backend/Region1	fr-rect
+node	CDBR1_GW	CosmosDB-Account/Gateway/Region1	fr-rect
+node	CDBRN_BE	CosmosDB-Account/Backend/RegionN	fr-rect
+node	CDBRN_GW	CosmosDB-Account/Gateway/Region1	fr-rect
+node	CDB_EP	CosmosDB-Account/Endpoint	fr-rect
+node	GAC1	GatewayAddressCache/R1	rect
+node	GACN	GatewayAddressCache/RN	rect
+type	flowchart-v2

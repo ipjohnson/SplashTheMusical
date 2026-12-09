@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a19534ced37ebc2a
+box	face	After / Unpack	1010	345	30	30
+box	face	Before / Book the van	410	315	30	30
+box	face	Before / Pack the books	210	375	30	30
+box	face	The day / Carry the sofa down three floors without a lift	610	405	30	30
+box	face	The day / Lunch on the boxes	810	285	30	30
+box	person	Ana	50	52.077	28.448	18.24
+box	person	Ben	50	72.077	28.448	18.24
+box	person	Cleo	50	92.077	32.878	18.24
+box	section	After	950	50	150	50
+box	section	Before	150	50	350	50
+box	section	The day	550	50	350	50
+box	task	After / Unpack	950	110	150	50
+box	task	Before / Book the van	350	110	150	50
+box	task	Before / Pack the books	150	110	150	50
+box	task	The day / Carry the sofa down three floors without a lift	550	110	150	50
+box	task	The day / Lunch on the boxes	750	110	150	50
+box	title	Moving house	150	-4.847	227.298	37.012
+canvas	0	-25	1300	540
+font	Liberation Sans	270

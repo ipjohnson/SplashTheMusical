@@ -1,6 +1,6 @@
 ---
 name: splashthemusical-animate
-description: Animate a Mermaid flowchart, sequence, ZenUML, state, block, use case, agentflow, class, ER or requirement diagram with SplashTheMusical's animation block in its front matter. Use it when a diagram should show a request travelling, a failure, a recovery or where to look, step by step, and when `stm animate --check` reports a problem.
+description: Animate a Mermaid flowchart, sequence, ZenUML, state, block, use case, agentflow, class, ER, requirement, architecture or C4 diagram with SplashTheMusical's animation block in its front matter. Use it when a diagram should show a request travelling, a failure, a recovery or where to look, step by step, and when `stm animate --check` reports a problem.
 ---
 
 # Animating a Mermaid diagram
@@ -8,7 +8,7 @@ description: Animate a Mermaid flowchart, sequence, ZenUML, state, block, use ca
 SplashTheMusical (STM) reads an `animation:` key in a diagram's front matter and plays it as steps a viewer can pause
 and step through. mermaid.js, GitHub and other renderers ignore the key and draw the still diagram, so the source stays
 valid Mermaid. Flowcharts, sequence, ZenUML, state, class, ER and requirement diagrams animate, and so do block, use
-case and agentflow diagrams, which take a flowchart's actions. Another type reports
+case, agentflow, architecture and C4 diagrams, which take a flowchart's actions. Another type reports
 `the <type> diagram has no animation targets yet`.
 
 ## How to write one
@@ -24,8 +24,9 @@ Write `tracks:`, `at:` and `begin:` only when the user asks for exact timing.
 ## Pick the action by what the diagram should say
 
 One word animates a whole diagram. `animation: auto` gives the story its type tells: a flow along the longest path of a
-flowchart, block, use case, agentflow, class, ER or requirement diagram, each message of a sequence or ZenUML diagram
-drawn in turn, or a run of each transition of a state diagram.
+flowchart, block, use case, agentflow, class, ER, requirement, architecture or C4 diagram, each message of a sequence
+or ZenUML diagram drawn in turn, a run of each transition of a state diagram, or each numbered relation of a C4 dynamic
+diagram drawn in turn.
 
 | Preset | What it does |
 |---|---|
@@ -52,7 +53,7 @@ A step names one or more actions, which run together. Pick each by what it shoul
 | `erase` | A link is taken away. | Links |
 | `run` | A state machine takes these transitions in turn. | A route of states, such as `"[*] -> Idle -> Loading"` |
 | `try` | A state machine refuses a transition it does not have. | A route of two states, or `{ route, reason }` |
-| `play` | Messages happen one after another in this step. | Links, such as `msg:1..msg:3` |
+| `play` | Messages happen one after another in this step. | Links, such as `msg:1..msg:3`, or `1..3` on a C4 dynamic diagram |
 | `note` | A span of messages costs or means something. | `{ span: msg:4..msg:5, text: 38 ms, as }` |
 | `highlight` | Look at this for one step. | Targets |
 | `focus` | Look only at these. Everything else dims. | Targets, `{ at, close: true }` to zoom, or `all` to end it |
@@ -99,12 +100,14 @@ Do not add ids for the animation. Name what the diagram shows:
 | `msg:3` | The third message of a sequence diagram |
 | `msg:1..msg:3` | The first three messages, in order |
 | `note:1`, `activation:1` | A sequence diagram's first note, or the first activation it draws |
+| `"3"`, `1..3` | A C4 dynamic diagram's third relation, or its first three in order. Quote a number used as a key |
 | `class:hot`, `nodes`, `edges` | Every element of a class, every node, every edge |
 
 When two nodes share a label, name one by its id. A flowchart edge has an id only when the source gives one, as in
 `A e1@--> B`, and a route names it as well. Block, use case and agentflow links are named by a route too. A use case
 diagram's `include` and `extend` relationships have the text `include` or `extend`, and a composite block, a system
-boundary or an agentflow flow is a group, named by its id or title.
+boundary or an agentflow flow is a group, named by its id or title. An architecture edge and a C4 relation have no id,
+so name them by a route, such as `server -> db`, whichever sides the architecture edge leaves and enters.
 
 On the other graph types, a node is a class, an entity, a requirement or an element by its name, and a link is named
 by its ends in the direction the source writes it:
@@ -162,7 +165,7 @@ dropped. `stm animate --resolve` prints the steps with their labels, which shows
 - A step without a `label` when the default caption, such as "Step 3", says nothing.
 - Both `preset` and `steps` in one block. Pick one.
 - Animating a pie chart or other diagram. Only flowcharts, sequence, ZenUML, state, block, use case, agentflow, class,
-  ER and requirement diagrams animate.
+  ER, requirement, architecture and C4 diagrams animate.
 - Writing CSS, `<style>`, `<animate>` or times. STM writes those from the steps.
 
 ## Examples

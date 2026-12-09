@@ -1,0 +1,28 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 19239886fe72a8d0
+box	actor	Browser	0	0	150	73
+box	actor	Cognito	600	0	150	73
+box	actor	Envoy Proxy	200	0	150	73
+box	actor	S3	400	0	150	73
+box	actor-bottom	Browser	0	561	150	73
+box	actor-bottom	Cognito	600	561	150	73
+box	actor-bottom	Envoy Proxy	200	561	150	73
+box	actor-bottom	S3	400	561	150	73
+box	block	alt OK	64	319	422	222
+box	message	Browser --> Envoy Proxy	76	117	192	0
+box	message	Envoy Proxy --> Browser	82	442	192	0
+box	message	Envoy Proxy --> Browser #2	82	531	192	0
+box	message	Envoy Proxy --> Cognito	276	161	392	0
+box	message	Envoy Proxy --> Envoy Proxy	276	203.381	45	23.238
+box	message	Envoy Proxy --> Envoy Proxy #2	276	277.381	45	23.238
+box	message	Envoy Proxy --> S3	276	398	192	0
+box	message-text	Browser --> Envoy Proxy	151.256	94.124	41.488	17.347
+box	message-text	Envoy Proxy --> Browser	150.878	419.124	54.244	17.347
+box	message-text	Envoy Proxy --> Browser #2	114.87	508.124	126.26	17.347
+box	message-text	Envoy Proxy --> Cognito	385.331	138.124	173.338	17.413
+box	message-text	Envoy Proxy --> Envoy Proxy	217.919	182.124	116.163	17.347
+box	message-text	Envoy Proxy --> Envoy Proxy #2	212.574	256.124	126.852	17.413
+box	message-text	Envoy Proxy --> S3	317.036	375.124	109.929	17.347
+canvas	-50	-10	850	685
+font	Liberation Sans	348

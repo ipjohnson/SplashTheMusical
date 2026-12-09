@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c727afb36e2a061b
+box	edge	menu__root --> action__install	88	141	159	36
+box	edge	menu__root --> action__repair_infrastructure	280	141	0	36
+box	edge	menu__root --> action__status	313	141	159	36
+box	node	action__install	12	181	152	150
+box	node	action__repair_infrastructure	204	181	152	150
+box	node	action__status	396	181	152	129
+box	node	menu__root	204	12	152	129
+canvas	4	4	552	335
+font	Liberation Sans	636

@@ -1,0 +1,24 @@
+flowchart TB
+    write["1 · You write one test<br/>ODBC_TEST_F(GetDataLiveTest, Name) { body }"]
+
+    subgraph register["2 · Registration, at program start (odbc_concurrent_test.h)"]
+        cls["Generated test class<br/>your fixture + WorkerScope<br/>body becomes ConcurrentBody()"]
+        reg["Register()<br/>adds one gtest test per mode:<br/>Name · Name/CrossThread · Name/SharedEnv<br/>Name/SharedStmt · Name/SharedDbc (opt-in)"]
+        cls --> reg
+    end
+
+    subgraph run["3 · Run, one gtest test at a time (odbc_concurrent_test.h)"]
+        dispatch["RunTest(mode)<br/>picks the runner"]
+        runners["Mode runners<br/>Single: run body · RunCrossThread<br/>RunConcurrent: SharedEnv, SharedDbc<br/>RunSharedStmt"]
+        dispatch --> runners
+    end
+
+    subgraph support["Used by every runner"]
+        fixture["ODBCTest fixture<br/>(odbc_test_fixture.h / .cpp)<br/>SetUp: ENV · Connect: DBC + STMT<br/>TearDown: frees what it owns<br/>LendHandles: borrow ENV / DBC"]
+        scope["WorkerScope<br/>Worker() · Iteration()<br/>WorkerToken(): values<br/>unique to each run"]
+        helpers["Helpers<br/>LoadConfig: threads, iterations, timeout<br/>StartGate: start workers together<br/>Watchdog: dump a hung run<br/>Classify: retry 'connection busy'<br/>CheckDiagnostics · VerifyConnectionIdle"]
+    end
+
+    write --> cls
+    reg --> dispatch
+    runners --> support

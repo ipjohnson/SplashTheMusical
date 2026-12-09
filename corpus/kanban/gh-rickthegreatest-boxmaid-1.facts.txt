@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dd693c7f261c4511
+accept	yes
+card	doing	id6	Create renderer so that it works in all cases			Low
+card	done	id5	define getData
+card	todo	id1	Create Documentation
+card	todo	id2	Create Blog about the new diagram	knsv	MC-2037	High
+column	doing	In progress
+column	done	Done
+column	todo	Todo
+drawn	yes
+label	Create Blog about the new diagram
+label	Create Documentation
+label	Create renderer so that it works in all cases
+label	Done
+label	In progress
+label	MC-2037
+label	Todo
+label	define getData
+label	knsv
+type	kanban

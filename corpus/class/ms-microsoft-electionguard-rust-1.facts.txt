@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 75f95827e8add012
+accept	yes
+annotation	BallotChaining	«Enumeration»
+attribute	BallotChaining	Allowed
+attribute	BallotChaining	Prohibited
+attribute	BallotChaining	Required
+attribute	ElectionParameters	FixedParameters
+attribute	ElectionParameters	VaryingParameters
+attribute	FixedParameters	ElectionGuardDesignSpecificationVersion
+attribute	FixedParameters	Field p
+attribute	FixedParameters	FixedParameterGenerationParameters
+attribute	FixedParameters	Group q
+attribute	VaryingParameters	BallotChaining
+attribute	VaryingParameters	K integer 1..N : Quorum threshold
+attribute	VaryingParameters	N integer 1.. : Number of guardians
+attribute	VaryingParameters	String date : Optional, can be empty
+attribute	VaryingParameters	String info : Jurisdictional info, e.g. location
+class	BallotChaining	BallotChaining
+class	ElectionParameters	ElectionParameters
+class	FixedParameters	FixedParameters
+class	VaryingParameters	VaryingParameters
+config	class.hideEmptyMembersBox	true
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+preamble-config	class.hideEmptyMembersBox	true
+relation	ElectionParameters	FixedParameters	none	none	solid
+relation	ElectionParameters	VaryingParameters	none	none	solid
+relation	VaryingParameters	BallotChaining	none	none	solid
+type	classDiagram

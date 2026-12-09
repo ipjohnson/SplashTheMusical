@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3b2c4e56fa773b1b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	products	aoai	none	arrow	solid
+edge	products	appsvc	none	arrow	solid
+edge	store	products	none	arrow	solid
+node	aoai	Azure OpenAI	rect
+node	appsvc	Azure App Service	rect
+node	products	Products API	rect
+node	store	Store UI	rect
+type	flowchart-v2

@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8c97734156c5a255
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	C	L	none	arrow	solid	hostLoopback allow
+edge	C	N	none	arrow	solid	no networkProxy: CIDR and port filter
+edge	C	P	none	arrow	solid	networkProxy: proxy endpoint only
+edge	C	W	none	arrow	solid	relay to container port
+edge	M	C	none	arrow	solid	relay
+edge	P	N	none	arrow	solid
+edge	W	C	none	arrow	solid	proxy and DNS
+node	C	Controller	rect
+node	L	Windows 127.0.0.1 services	rect
+node	M	Windows 127.0.0.1 mapped port	rect
+node	N	Destination	rect
+node	P	Custom proxy	rect
+node	W	Workload	rect
+type	flowchart-v2

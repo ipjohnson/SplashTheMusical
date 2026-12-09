@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1e3d5cacf364d2a0
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	P1	P2	none	arrow	solid
+edge	P2	P3	none	arrow	solid
+edge	P3	P4	none	arrow	solid
+edge	P4	P5	none	arrow	solid
+edge	P5	Result	none	arrow	solid
+group	providers	登録されたプロバイダ（下に行くほど優先度が高い）	P1,P2,P3,P4,P5
+node	P1	① appsettings.json	rect
+node	P2	② appsettings.{Environment}.json	rect
+node	P3	③ ユーザーシークレット （Development 環境のみ）	rect
+node	P4	④ 環境変数	rect
+node	P5	⑤ コマンドライン引数	rect
+node	Result	最終的な設定値 （同一キーは後勝ち）	rect
+type	flowchart-v2

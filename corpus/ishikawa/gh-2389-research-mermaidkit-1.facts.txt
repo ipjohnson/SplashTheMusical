@@ -1,0 +1,48 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9359c5cf73581c4e
+accept	yes
+cause	Host integration
+cause	Host integration / missing clean build
+cause	Host integration / stale pin
+cause	Layout
+cause	Layout / edge through box
+cause	Layout / label collision
+cause	Layout / unstable ordering
+cause	Parsing
+cause	Parsing / input over caps
+cause	Parsing / silent syntax drop
+cause	Parsing / unknown dialect
+cause	Rendering
+cause	Rendering / stale cache key
+cause	Rendering / wrong appearance
+cause	Text metrics
+cause	Text metrics / RTL and emoji
+cause	Text metrics / measurer mismatch
+cause	Theme
+cause	Theme / low contrast
+cause	Theme / palette collision
+drawn	yes
+head	Diagram renders wrong
+label	Diagram renders wrong
+label	Host integration
+label	Layout
+label	Parsing
+label	RTL and emoji
+label	Rendering
+label	Text metrics
+label	Theme
+label	edge through box
+label	input over caps
+label	label collision
+label	low contrast
+label	measurer mismatch
+label	missing clean build
+label	palette collision
+label	silent syntax drop
+label	stale cache key
+label	stale pin
+label	unknown dialect
+label	unstable ordering
+label	wrong appearance
+type	ishikawa

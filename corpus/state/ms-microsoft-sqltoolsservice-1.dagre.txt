@@ -1,0 +1,54 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4411b350b95b50ff
+layout	1
+graph	TB	50	20	50	8	8
+node	root_start		14	14
+node	Opening		136	37
+node	Open		136	37
+node	;		136	37
+node	openId		136	37
+node	released		136	37
+node	root_end		14.013293266296387	14
+node	Closing		136	37
+node	Opening---Opening---1		0.10000000149011612	0.10000000149011612
+node	Opening---Opening---2		0.10000000149011612	0.10000000149011612
+node	Closing---Closing---1		0.10000000149011612	0.10000000149011612
+node	Closing---Closing---2		0.10000000149011612	0.10000000149011612
+edge	root_start	Opening	edge0	1	1	200	42	10	c
+edge	Opening	Open	edge1	1	1	200	42	10	c
+edge	Opening	root_end	edge2	1	1	200	42	10	c
+edge	Opening	root_end	edge3	1	1	200	42	10	c
+edge	Opening	Opening---Opening---1	Opening-cyclic-special-0	1	1	0	0	10	c
+edge	Opening---Opening---1	Opening---Opening---2	Opening-cyclic-special-1	1	1	200	42	10	c
+edge	Opening---Opening---2	Opening	Opening-cyclic-special-2	1	1	0	0	10	c
+edge	Open	Closing	edge6	1	1	200	42	10	c
+edge	Closing	root_end	edge7	1	1	116.484375	21	10	c
+edge	Closing	Closing---Closing---1	Closing-cyclic-special-0	1	1	0	0	10	c
+edge	Closing---Closing---1	Closing---Closing---2	Closing-cyclic-special-1	1	1	200	42	10	c
+edge	Closing---Closing---2	Closing	Closing-cyclic-special-2	1	1	0	0	10	c
+size	1041.62109375	617.1000000014901
+place	root_start	468.62109375	26.5	14	14
+place	Opening	468.62109375	155.5	136	37
+place	Open	788	284.5	136	37
+place	;	593.62109375	26.5	136	37
+place	openId	779.62109375	26.5	136	37
+place	released	965.62109375	26.5	136	37
+place	root_end	390.37890625	510	14.013293266296387	14
+place	Closing	788	413.5	136	37
+place	Opening---Opening---1	328	284.5	0.10000000149011612	0.10000000149011612
+place	Opening---Opening---2	328	413.5	0.10000000149011612	0.10000000149011612
+place	Closing---Closing---1	808.62109375	510	0.10000000149011612	0.10000000149011612
+place	Closing---Closing---2	827.12109375	609.0500000007451	0.10000000149011612	0.10000000149011612
+route	root_start	Opening	edge0	468.62109375	91	468.62109375,33.5 468.62109375,91 468.62109375,137
+route	Opening	Open	edge1	788	220	536.62109375,169.23290444099266 788,220 788,266
+route	Opening	root_end	edge2	108	349	400.62109375,167.66235011211126 108,220 108,284.5 108,349 108,413.5 108,467.5 383.3722596168518,508.9454506858768
+route	Opening	root_end	edge3	568	349	497.125121124031,174 568,220 568,284.5 568,349 568,413.5 568,467.5 397.3855528831482,508.32349595635344
+route	Opening	Opening---Opening---1	Opening-cyclic-special-0			428.28791182170545,174 328,220 328,284.44999999925494
+route	Opening---Opening---1	Opening---Opening---2	Opening-cyclic-special-1	328	349	328,284.55000000074506 328,349 328,413.44999999925494
+route	Opening---Opening---2	Opening	Opening-cyclic-special-2			328.05000000074506,413.4731249995995 448,349 448,284.5 448,220 462.7065164728682,174
+route	Open	Closing	edge6	788	349	788,303 788,349 788,395
+route	Closing	root_end	edge7	698.62109375	467.5	757.3794487847222,432 698.62109375,467.5 397.3855528831482,509.0339334004733
+route	Closing	Closing---Closing---1	Closing-cyclic-special-0			795.0646339699074,432 808.62109375,467.5 808.62109375,509.94999999925494
+route	Closing---Closing---1	Closing---Closing---2	Closing-cyclic-special-1	808.62109375	563	808.62109375,510.05000000074506 808.62109375,563 827.1010068875946,609
+route	Closing---Closing---2	Closing	Closing-cyclic-special-2			827.1710937507451,609.0273152713427 928.62109375,563 928.62109375,510 928.62109375,467.5 836.1757450810185,432

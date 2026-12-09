@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Architecture;
@@ -7,10 +8,24 @@ namespace SplashTheMusical.Diagrams.Architecture;
 /// The architecture diagram of <c>packages/mermaid/src/diagrams/architecture</c>: the detector
 /// <c>/^\s*architecture/</c> of <c>architectureDetector.ts</c>, the parser of <see cref="ArchitectureParser"/> and the
 /// writer of <see cref="ArchitectureWriter"/>, the layout of <see cref="ArchitectureLayoutStep"/> with the port of
-/// cytoscape-fcose, and the renderer of <see cref="ArchitectureRenderer"/>.
+/// cytoscape-fcose, and the renderer of <see cref="ArchitectureRenderer"/>. It animates as a flowchart does, on the
+/// elements <see cref="ArchitectureAnimation"/> names.
 /// </summary>
-public sealed class ArchitectureModule : DiagramModule<ArchitectureDocument, ArchitectureLayout>, IDiagramStyles
+public sealed class ArchitectureModule : DiagramModule<ArchitectureDocument, ArchitectureLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => ArchitectureAnimation.Scope((ArchitectureDocument)document);
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
+		AnimationOrder.Graph(scope, scope.Children, from);
+
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
+		AnimationOrder.LongestPath(scope, from) is { Count: >= 2 } path ? new AnimationAuto("flow", path) : new AnimationAuto("flow");
+
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+		ArchitectureAnimation.Target((ArchitectureLayout)layout, context.Config, element);
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => ArchitectureAnimation.Place((ArchitectureLayout)layout, element);
+
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => ArchitectureStyles.Rules(config);
 
 	public override string DiagramType => "architecture";

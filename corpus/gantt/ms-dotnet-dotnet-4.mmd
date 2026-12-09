@@ -1,0 +1,27 @@
+gantt
+  title Alt Branch Model
+  dateFormat  YYYY-MM-DD
+  axisFormat  %m/%d
+
+  section General Servicing (GS)
+  GS-Feb Branch Cut (from GS HEAD)                     :milestone, rs_mar_cut, 2026-01-20, 0d
+  GS-Rebrand -> March (from GS HEAD)                   :milestone, gs_to_mar, 2026-01-20, 0d
+  GS-March Dev                            :gs_mar_dev, 2026-01-20, 35d
+  GS-Merge From Feb Release Tag                        :milestone, 2026-02-10, 0d
+  GS-Mar Branch Cut (from GS HEAD)                     :milestone, rs_mar_cut, 2026-02-24, 0d
+  GS Rebrand → April                                :milestone, gs_to_apr, 2026-02-24, 0d
+  GS April Development                          :gs_apr_dev, 2026-02-24, 29d
+  GS-Merge From Mar Release Tag                        :milestone, 2026-03-10, 0d
+
+  section RS-Feb (internal/release/10.0.103)
+  RS-Feb Stabilization / Late Fixes                    :rs_feb_stab, 2026-01-20, 7d
+  RS-Feb Validation                            :rs_feb_validation, 2026-01-27, 5d
+  RS-Feb Staging / Release                             :rs_feb_staging, 2026-02-01, 9d
+  RS-Feb Release                                        :milestone, 2026-02-10, 0d
+
+
+  section RS-Mar (internal/release/10.0.104)
+  RS-Mar Stabilization Phase / Late Fixes               :rs_mar_stab, 2026-02-24, 3d
+  RS-Mar Validation                                     :rs_mar_build2, 2026-02-27, 3d
+  RS-Mar Staging / Release                              :rs_mar_staging, 2026-03-01, 9d
+  RS-Mar Release                                       :milestone, 2026-03-10, 0d

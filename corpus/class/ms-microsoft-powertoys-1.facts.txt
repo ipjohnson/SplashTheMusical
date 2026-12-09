@@ -1,0 +1,54 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7f7ac7b259b01539
+accept	yes
+annotation	IMonitorController	«interface»
+attribute	DdcCiController	+Name: "DDC/CI Monitor Controller"
+attribute	DdcCiController	-_discoveryHelper: MonitorDiscoveryHelper
+attribute	DdcCiController	-_handleManager: PhysicalMonitorHandleManager
+attribute	IMonitorController	+Name: string
+attribute	WmiController	+Name: "WMI Monitor Controller"
+class	DdcCiController	DdcCiController
+class	IMonitorController	IMonitorController
+class	WmiController	WmiController
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	DdcCiController	+DiscoverMonitorsAsync()
+method	DdcCiController	+GetBrightnessAsync(monitor)
+method	DdcCiController	+GetCapabilitiesStringAsync(monitor) : string
+method	DdcCiController	+GetColorTemperatureAsync(monitor)
+method	DdcCiController	+GetInputSourceAsync(monitor)
+method	DdcCiController	+SetBrightnessAsync(monitor, brightness)
+method	DdcCiController	+SetColorTemperatureAsync(monitor, colorTemperature)
+method	DdcCiController	+SetContrastAsync(monitor, contrast)
+method	DdcCiController	+SetInputSourceAsync(monitor, inputSource)
+method	DdcCiController	+SetVolumeAsync(monitor, volume)
+method	DdcCiController	-CollectCandidateMonitorsAsync()
+method	DdcCiController	-FetchCapabilitiesInParallelAsync()
+method	DdcCiController	-GetPhysicalMonitorsWithRetryAsync()
+method	DdcCiController	-GetVcpFeatureAsync(monitor, vcpCode)
+method	IMonitorController	+DiscoverMonitorsAsync(cancellationToken) : IEnumerable<Monitor>
+method	IMonitorController	+Dispose()
+method	IMonitorController	+GetBrightnessAsync(monitor, cancellationToken) : VcpFeatureValue
+method	IMonitorController	+GetColorTemperatureAsync(monitor, cancellationToken) : VcpFeatureValue
+method	IMonitorController	+GetInputSourceAsync(monitor, cancellationToken) : VcpFeatureValue
+method	IMonitorController	+SetBrightnessAsync(monitor, brightness, cancellationToken) : MonitorOperationResult
+method	IMonitorController	+SetColorTemperatureAsync(monitor, vcpValue, cancellationToken) : MonitorOperationResult
+method	IMonitorController	+SetContrastAsync(monitor, contrast, cancellationToken) : MonitorOperationResult
+method	IMonitorController	+SetInputSourceAsync(monitor, inputSource, cancellationToken) : MonitorOperationResult
+method	IMonitorController	+SetVolumeAsync(monitor, volume, cancellationToken) : MonitorOperationResult
+method	WmiController	+DiscoverMonitorsAsync()
+method	WmiController	+GetBrightnessAsync(monitor)
+method	WmiController	+GetColorTemperatureAsync(monitor)
+method	WmiController	+GetInputSourceAsync(monitor)
+method	WmiController	+SetBrightnessAsync(monitor, brightness)
+method	WmiController	+SetColorTemperatureAsync(monitor, colorTemperature)
+method	WmiController	+SetContrastAsync(monitor, contrast)
+method	WmiController	+SetInputSourceAsync(monitor, inputSource)
+method	WmiController	+SetVolumeAsync(monitor, volume)
+method	WmiController	-ExtractHardwareIdFromInstanceName()
+method	WmiController	-GetMonitorDisplayInfoByHardwareId()
+relation	IMonitorController	DdcCiController	triangle	none	dashed
+relation	IMonitorController	WmiController	triangle	none	dashed
+type	classDiagram

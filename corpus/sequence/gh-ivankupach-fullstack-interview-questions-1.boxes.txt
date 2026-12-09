@@ -1,0 +1,29 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 812d7d373c4cfd4d
+box	actor	A	0	0	150	73
+box	actor	App	259	0	182	73
+box	actor	M	709	0	188	73
+box	actor	V	491	0	150	73
+box	actor-bottom	A	0	566	150	73
+box	actor-bottom	App	259	566	182	73
+box	actor-bottom	M	709	566	188	73
+box	actor-bottom	V	491	566	150	73
+box	block	alt Allowlist + IP check	64	171	750	310
+box	message	A --> App	76	117	267	0
+box	message	App --> A	82	294	267	0
+box	message	App --> A #2	82	471	267	0
+box	message	App --> V	351	161	208	0
+box	message	M --> App	357	427	445	0
+box	message	V --> App	357	250	208	0
+box	message	V --> M	567	383	229	0
+box	message-text	A --> App	107.523	94.204	204.953	17.839
+box	message-text	App --> A	156.429	271.204	119.141	17.839
+box	message-text	App --> A #2	114.22	448.204	203.56	17.839
+box	message-text	App --> V	411.437	138.204	87.126	17.839
+box	message-text	M --> App	524.889	404.204	110.222	17.839
+box	message-text	V --> App	433.435	227.204	55.131	17.839
+box	message-text	V --> M	598.428	360.204	167.144	17.839
+box	note	IMDSv2 / network policy is a second layer	707	491	192	55
+canvas	-50	-10	999	690
+font	Liberation Sans	696

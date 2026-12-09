@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dbe4f5fe706173da
+accept	yes
+drawn	yes
+label	Direct
+label	Email
+label	Referral
+label	Search
+label	Social
+label	Traffic sources
+showdata	yes
+slice	Direct	23
+slice	Email	7
+slice	Referral	12
+slice	Search	42
+slice	Social	16
+title	Traffic sources
+type	pie

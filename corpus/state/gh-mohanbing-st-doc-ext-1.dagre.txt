@@ -1,0 +1,26 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 353f51833d81a949
+layout	1
+graph	TB	50	20	50	8	8
+node	def		136	37
+node	file_up		136	37
+node	schema_builder		136	37
+node	text_analyze		136	37
+node	llm_output		136	37
+edge	def	file_up	edge0	1	1	136.1875	21	10	c
+edge	file_up	schema_builder	edge1	1	1	84.0625	21	10	c
+edge	schema_builder	text_analyze	edge2	1	1	115.953125	21	10	c
+edge	text_analyze	llm_output	edge3	1	1	141.625	21	10	c
+edge	llm_output	def	edge4	1	1	119.0625	21	10	c
+size	308.875	485
+place	def	160.078125	26.5	136	37
+place	file_up	78.8125	134.5	136	37
+place	schema_builder	78.8125	242.5	136	37
+place	text_analyze	78.8125	350.5	136	37
+place	llm_output	160.078125	458.5	136	37
+route	def	file_up	edge0	78.8125	80.5	132.23712384259258,45 78.8125,80.5 78.8125,116
+route	file_up	schema_builder	edge1	78.8125	188.5	78.8125,153 78.8125,188.5 78.8125,224
+route	schema_builder	text_analyze	edge2	78.8125	296.5	78.8125,261 78.8125,296.5 78.8125,332
+route	text_analyze	llm_output	edge3	78.8125	404.5	78.8125,369 78.8125,404.5 132.23712384259258,440
+route	llm_output	def	edge4	241.34375	242.5	187.91912615740742,440 241.34375,404.5 241.34375,350.5 241.34375,296.5 241.34375,242.5 241.34375,188.5 241.34375,134.5 241.34375,80.5 187.91912615740742,45

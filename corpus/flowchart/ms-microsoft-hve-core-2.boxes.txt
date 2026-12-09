@@ -1,0 +1,9 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 137a60178e5e9a25
+box	edge	componentA --> componentB	44	24	36	0
+box	edge	componentB --> componentC	116	24	36	0
+box	node	componentA	12	12	32	24
+box	node	componentB	84	12	32	24
+box	node	componentC	156	12	32	24
+canvas	4	4	192	40

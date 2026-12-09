@@ -58,6 +58,8 @@ usecase/e2e-usecase-pr-check-themed-elements-neutral-theme	fail
 usecase/fuzz-empty-boundary-dagre	n/a
 usecase/fuzz-empty-boundary-elk	pass
 usecase/fuzz-empty-boundary-nested	n/a
+usecase/gh-gosuda-elegant-mermaid-2	pass
+usecase/gh-raktim-mondol-cc-mod-academic-harness-2	pass
 usecase/mermaider-parser-usecase-parser-049	pass
 usecase/mermaider-usecase-ordering	pass
 usecase/mermaider-usecase-relationships	pass

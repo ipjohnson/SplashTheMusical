@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e2ca3455f7fb8c01
+accept	yes
+attribute	CUSTOMER	int	id
+attribute	CUSTOMER	string	name
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	CUSTOMER	CUSTOMER
+entity	LINE_ITEM	LINE_ITEM
+entity	ORDER	ORDER
+label	CUSTOMER
+label	LINE_ITEM
+label	ORDER
+label	contains
+label	id
+label	int
+label	name
+label	places
+label	string
+relation	CUSTOMER	ORDER	one	zero-or-more	identifying	places
+relation	ORDER	LINE_ITEM	one	one-or-more	identifying	contains
+type	er

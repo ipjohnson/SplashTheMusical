@@ -1,0 +1,48 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7cb3a6564ce445b5
+layout	1
+graph	TB	50	20	50	8	8
+node	GameObject		198.6796875	177
+node	MovableObject		207.28125	141
+node	TemporaryObject		193.1328125	135
+node	InteractiveObject		189.8828125	141
+node	Hero		55.90625	81
+node	Enemy		69.921875	81
+node	Bullet		62.890625	81
+node	PowerUp		84.6875	81
+node	Explosion		90.90625	81
+node	Collectible		94.796875	81
+node	Obstacle		83.140625	81
+edge	GameObject	MovableObject	id_GameObject_MovableObject_1	1	1	0	0	10	c
+edge	GameObject	TemporaryObject	id_GameObject_TemporaryObject_2	1	1	0	0	10	c
+edge	GameObject	InteractiveObject	id_GameObject_InteractiveObject_3	1	1	0	0	10	c
+edge	MovableObject	Hero	id_MovableObject_Hero_4	1	1	0	0	10	c
+edge	MovableObject	Enemy	id_MovableObject_Enemy_5	1	1	0	0	10	c
+edge	MovableObject	Bullet	id_MovableObject_Bullet_6	1	1	0	0	10	c
+edge	TemporaryObject	PowerUp	id_TemporaryObject_PowerUp_7	1	1	0	0	10	c
+edge	TemporaryObject	Explosion	id_TemporaryObject_Explosion_8	1	1	0	0	10	c
+edge	InteractiveObject	Collectible	id_InteractiveObject_Collectible_9	1	1	0	0	10	c
+edge	InteractiveObject	Obstacle	id_InteractiveObject_Obstacle_10	1	1	0	0	10	c
+size	863.255859375	515
+place	GameObject	462.966796875	96.5	198.6796875	177
+place	MovableObject	148.8671875	305.5	207.28125	141
+place	TemporaryObject	462.966796875	305.5	193.1328125	135
+place	InteractiveObject	744.201171875	305.5	189.8828125	141
+place	Hero	35.953125	466.5	55.90625	81
+place	Enemy	148.8671875	466.5	69.921875	81
+place	Bullet	270.279296875	466.5	62.890625	81
+place	PowerUp	394.068359375	466.5	84.6875	81
+place	Explosion	531.865234375	466.5	90.90625	81
+place	Collectible	674.716796875	466.5	94.796875	81
+place	Obstacle	813.685546875	466.5	83.140625	81
+route	GameObject	MovableObject	id_GameObject_MovableObject_1			363.626953125,132.39648611171566 148.8671875,210 148.8671875,235
+route	GameObject	TemporaryObject	id_GameObject_TemporaryObject_2			462.966796875,185 462.966796875,210 462.966796875,238
+route	GameObject	InteractiveObject	id_GameObject_InteractiveObject_3			562.306640625,136.59137313184067 744.201171875,210 744.201171875,235
+route	MovableObject	Hero	id_MovableObject_Hero_4			65.51178010471205,376 35.953125,401 35.953125,426
+route	MovableObject	Enemy	id_MovableObject_Enemy_5			148.8671875,376 148.8671875,401 148.8671875,426
+route	MovableObject	Bullet	id_MovableObject_Bullet_6			238.49602216950262,376 270.279296875,401 270.279296875,426
+route	TemporaryObject	PowerUp	id_TemporaryObject_PowerUp_7			414.2689483802356,373 394.068359375,401 394.068359375,426
+route	TemporaryObject	Explosion	id_TemporaryObject_Explosion_8			511.6646453697644,373 531.865234375,401 531.865234375,426
+route	InteractiveObject	Collectible	id_InteractiveObject_Collectible_9			692.9064238383507,376 674.716796875,401 674.716796875,426
+route	InteractiveObject	Obstacle	id_InteractiveObject_Obstacle_10			795.4959199116493,376 813.685546875,401 813.685546875,426

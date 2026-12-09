@@ -1,0 +1,5 @@
+sequenceDiagram
+    CheckoutService ->> CardService: Charge(card)
+    CardService -->> CheckoutService: OK, payment cleared
+    CheckoutService -) ShippingService: Ship(cart)
+    ShippingService -->> CheckoutService: OK, "shipping cart content"

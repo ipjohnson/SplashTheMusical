@@ -1,0 +1,60 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 695783c1da8eea9d
+box	edge	AFX --> REACTOR	930.812	168	0	96
+box	edge	ASC --> HH	880.867	1702	0	56
+box	edge	CLI --> MC	542.594	1445	141.485	800
+box	edge	CLI --> REG	322.594	1169	202.24	1076
+box	edge	CONN --> REACTOR	516	168	388.732	96
+box	edge	CSC --> CLI	590.834	2068	268.3	173
+box	edge	CTX --> REACTOR	943.853	168	199.773	96
+box	edge	HH --> CSC	859.134	1870	0	65
+box	edge	HH --> REG	470.441	1169	366.96	593
+box	edge	HOOK --> REG	492.174	868	167.033	122
+box	edge	MC --> ASC	752.318	1441	103.595	149
+box	edge	MC --> MAP	639.594	1441	78.604	149
+box	edge	MOD --> REACTOR	982.972	168	800.692	96
+box	edge	PERM --> REACTOR	112	168	766.653	96
+box	edge	REACTOR --> WC	930.812	393	0	24
+box	edge	REC --> REACTOR	956.893	168	396.053	96
+box	edge	REG --> MC	503.041	1165	215.157	143
+box	edge	SESS --> REACTOR	969.933	168	592.333	96
+box	edge	TAB --> REACTOR	718	168	199.773	96
+box	edge	TUI --> REACTOR	314	168	577.693	96
+box	edge	WATCH --> REG	448.708	868	0	122
+box	edge	WC --> ASC	905.822	525	24.991	1065
+box	edge-label	CLI --> MC	442.594	2142	200	63
+box	edge-label	CLI --> REG	222.594	2152.5	200	42
+box	edge-label	CSC --> CLI	745.114	2163	62.25	21
+box	edge-label	HH --> CSC	806.634	1894	104.266	21
+box	edge-label	HH --> REG	370.441	1355.5	200	42
+box	edge-label	HOOK --> REG	568.708	902.5	180.531	21
+box	edge-label	MC --> ASC	742.922	1513	175.891	21
+box	edge-label	MC --> MAP	555.594	1513	167.328	21
+box	edge-label	REG --> MC	618.198	1225	200	63
+box	edge-label	WATCH --> REG	348.708	892	200	42
+box	edge-label	WC --> ASC	830.813	599	200	42
+box	group	helper	12	12	1891.063	537
+box	group	master	348.708	691	641.824	1401
+box	node	AFX	844	81	173.625	87
+box	node	ASC	795.203	1594	171.328	108
+box	node	CLI	481.834	2245	152	129
+box	node	CONN	440	102	152	66
+box	node	CSC	773.868	1939	170.531	129
+box	node	CTX	1067.625	60	152	108
+box	node	HH	783.134	1762	152	108
+box	node	HOOK	583.208	739	152	129
+box	node	MAP	563.594	1594	152	108
+box	node	MC	639.159	1312	158.078	129
+box	node	MOD	1688.266	81	190.797	87
+box	node	PERM	36	81	152	87
+box	node	REACTOR	854.812	264	152	129
+box	node	REC	1269.625	60	166.641	108
+box	node	REG	394.441	994	152	171
+box	node	SESS	1486.266	102	152	66
+box	node	TAB	642	81	152	87
+box	node	TUI	238	102	152	66
+box	node	WATCH	372.708	739	152	129
+box	node	WC	845.547	417	170.531	108
+canvas	4	4	1907.063	2378
+font	Liberation Sans	3352

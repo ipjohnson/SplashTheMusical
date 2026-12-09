@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dba8e497b846cc7d
+accept	yes
+attribute	Input1	color red
+attribute	Input1	fontWeight bold
+attribute	Input2	color blue
+attribute	Result	color blue
+attribute	Result	fontWeight bold
+class	Input1	Input1
+class	Input2	Input2
+class	Result	Result
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+relation	Result	Input1	arrow	none	solid
+relation	Result	Input2	arrow	none	solid
+type	classDiagram

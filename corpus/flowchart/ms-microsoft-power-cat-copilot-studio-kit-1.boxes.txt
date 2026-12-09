@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e2861106c5fbdacd
+box	edge	AAD --> App	112	608	0	20
+box	edge	MSAL --> AAD	112	268	283.6	270
+box	edge	MSAL --> Cache	307.6	264	22.267	56
+box	edge	PCF --> DV	445.2	126	108.8	412
+box	edge	PCF --> MSAL	351.6	126	28.4	68
+box	edge	PCF --> SDK	352	126	87.6	412
+box	edge	SDK --> Agent	352	591	0	16
+box	group	subGraph0	207.6	12	305	402
+box	group	subGraph1	12	494	200	228
+box	group	subGraph2	252	494	402	207
+box	node	AAD	36	542	152	66
+box	node	Agent	276	611	152	66
+box	node	App	36	632	152	66
+box	node	Cache	231.6	324	152	66
+box	node	DV	478	542	152	45
+box	node	MSAL	275.6	198	152	66
+box	node	PCF	336.6	60	152	66
+box	node	SDK	276	542	152	45
+canvas	4	4	658	726
+font	Liberation Sans	428

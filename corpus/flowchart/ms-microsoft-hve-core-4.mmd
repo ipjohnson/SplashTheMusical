@@ -1,0 +1,8 @@
+graph TD
+    A["{{start_event}}"] --> B["{{activity_1}}"]
+    B --> C{{"{{decision_point}}"}}
+    C -->|{{option_a}}| D["{{activity_2a}}"]
+    C -->|{{option_b}}| E["{{activity_2b}}"]
+    D --> F["{{activity_3}}"]
+    E --> F
+    F --> G["{{end_event}}"]

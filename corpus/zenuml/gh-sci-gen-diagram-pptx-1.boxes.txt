@@ -1,0 +1,13 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4944fb95ede3eb46
+box	message	Customer --> Store	65.813	105	124.188	19.25
+box	message	Payment --> Store	180.313	169	110.688	19.25
+box	message	Store --> Customer	65.813	201	124.188	19.25
+box	message	Store --> Payment	180.313	137	110.688	19.25
+box	participant	Customer	19.824	63	111.352	38
+box	participant	Payment	252	63	78	38
+box	participant	Store	151	63	78	38
+box	title	Checkout	5	8.25	72.906	17
+canvas	0	0	352	275
+font	Liberation Sans	142

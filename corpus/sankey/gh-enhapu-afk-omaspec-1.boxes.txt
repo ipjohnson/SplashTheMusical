@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2f254e7500873d51
+box	flow	Gas --> Grid	10	302.635	186.667	33.558
+box	flow	Grid --> Homes	206.667	67.481	383.333	20.442
+box	flow	Grid --> Industry	206.667	278.096	186.667	27.067
+box	flow	Grid --> Losses	206.667	186.077	383.333	6.558
+box	flow	Industry --> Heat	403.333	351.787	186.667	33.49
+box	flow	Industry --> Products	403.333	290.441	186.667	6.49
+box	flow	Solar --> Grid	10	73.615	186.667	20.442
+box	flow	Wind --> Grid	10	216.75	186.667	6.558
+box	node	Gas	0	299.385	10	73.615
+box	node	Grid	196.667	20.442	10	319
+box	node	Heat	590	370.554	10	29.446
+box	node	Homes	590	0	10	134.962
+box	node	Industry	393.333	243.817	10	122.692
+box	node	Losses	590	161.962	10	61.346
+box	node	Products	590	250.308	10	93.246
+box	node	Solar	0	0	10	147.231
+box	node	Wind	0	174.231	10	98.154
+canvas	0	0	600	400
+font	Liberation Sans	150

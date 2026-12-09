@@ -1,0 +1,32 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 53643b57801004ad
+layout	1
+graph	LR	50	20	50	8	8
+node	DB		158.859375	108
+node	Backend		186.890625	87
+node	MQTT		182.1875	66
+node	React		152	66
+node	Cards		159.609375	66
+node	Charts		152	66
+node	Streams		152	87
+edge	DB	Backend	L_DB_Backend_0	1	1	184.4375	21	10	c
+edge	Backend	React	L_Backend_React_0	1	1	149.046875	21	10	c
+edge	MQTT	React	L_MQTT_React_0	1	1	108.1875	21	10	c
+edge	React	Cards	L_React_Cards_0	1	1	0	0	10	c
+edge	React	Charts	L_React_Charts_0	1	1	0	0	10	c
+edge	React	Streams	L_React_Streams_0	1	1	0	0	10	c
+size	1156.84375	335
+place	DB	87.4296875	99	158.859375	108
+place	Backend	494.7421875	99	186.890625	87
+place	MQTT	494.7421875	225.5	182.1875	66
+place	React	863.234375	157	152	66
+place	Cards	1069.0390625	41	159.609375	66
+place	Charts	1069.0390625	157	152	66
+place	Streams	1069.0390625	283.5	152	87
+route	DB	Backend	L_DB_Backend_0	284.078125	99	166.859375,99 284.078125,99 401.296875,99
+route	Backend	React	L_Backend_React_0	687.7109375	99	588.1875,99 687.7109375,99 787.234375,131.88654471001914
+route	MQTT	React	L_MQTT_React_0	687.7109375	225.5	585.8359375,225.5 687.7109375,225.5 787.234375,186.6598566786843
+route	React	Cards	L_React_Cards_0			891.9671336206897,124 964.234375,41 989.234375,41
+route	React	Charts	L_React_Charts_0			939.234375,157 964.234375,157 993.0390625,157
+route	React	Streams	L_React_Streams_0			889.5822010869565,190 964.234375,283.5 993.0390625,283.5

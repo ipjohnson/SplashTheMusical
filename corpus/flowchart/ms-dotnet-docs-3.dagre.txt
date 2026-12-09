@@ -1,0 +1,44 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8eabf9646245acb0
+layout	1
+graph	LR	50	20	50	8	8
+node	NetApp		152	60
+node	Q1		258	258
+node	LocalDev		180.078125	96
+node	AppSP		152	96
+node	UserPrincipal		152	96
+node	AzureApp		152	60
+node	ManagedId		157.4375	96
+node	OnPremApp		152	132
+node	ServicePrincipal		152	96
+node	ArcManagedId		157.4375	168
+edge	NetApp	Q1	L_NetApp_Q1_0	1	1	0	0	10	c
+edge	Q1	LocalDev	L_Q1_LocalDev_0	1	1	0	0	10	c
+edge	LocalDev	AppSP	L_LocalDev_AppSP_0	1	1	0	0	10	c
+edge	LocalDev	UserPrincipal	L_LocalDev_UserPrincipal_0	1	1	0	0	10	c
+edge	Q1	AzureApp	L_Q1_AzureApp_0	1	1	0	0	10	c
+edge	AzureApp	ManagedId	L_AzureApp_ManagedId_0	1	1	0	0	10	c
+edge	Q1	OnPremApp	L_Q1_OnPremApp_0	1	1	0	0	10	c
+edge	OnPremApp	ServicePrincipal	L_OnPremApp_ServicePrincipal_0	1	1	0	0	10	c
+edge	OnPremApp	ArcManagedId	L_OnPremApp_ArcManagedId_0	1	1	0	0	10	c
+size	913.515625	768
+place	NetApp	84	348	152	60
+place	Q1	339	348	258	258
+place	LocalDev	608.0390625	129	180.078125	96
+place	AppSP	826.796875	56	152	96
+place	UserPrincipal	826.796875	202	152	96
+place	AzureApp	608.0390625	348	152	60
+place	ManagedId	826.796875	348	157.4375	96
+place	OnPremApp	608.0390625	585	152	132
+place	ServicePrincipal	826.796875	494	152	96
+place	ArcManagedId	826.796875	676	157.4375	168
+route	NetApp	Q1	L_NetApp_Q1_0			160,348 185,348 210,348
+route	Q1	LocalDev	L_Q1_LocalDev_0			429.71232876712327,219 493,129 518,129
+route	LocalDev	AppSP	L_LocalDev_AppSP_0			683.6811857876712,81 723.078125,56 750.796875,56
+route	LocalDev	UserPrincipal	L_LocalDev_UserPrincipal_0			683.6811857876712,177 723.078125,202 750.796875,202
+route	Q1	AzureApp	L_Q1_AzureApp_0			468,348 493,348 532.0390625,348
+route	AzureApp	ManagedId	L_AzureApp_ManagedId_0			684.0390625,348 723.078125,348 748.078125,348
+route	Q1	OnPremApp	L_Q1_OnPremApp_0			422.82278481012656,477 493,585 532.0390625,585
+route	OnPremApp	ServicePrincipal	L_OnPremApp_ServicePrincipal_0			684.0390625,524.8812903225806 723.078125,494 750.796875,494
+route	OnPremApp	ArcManagedId	L_OnPremApp_ArcManagedId_0			684.0390625,645.1187096774194 723.078125,676 748.078125,676

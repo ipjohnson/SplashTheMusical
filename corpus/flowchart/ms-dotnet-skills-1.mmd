@@ -1,0 +1,11 @@
+flowchart TD
+    Cron["cron: every hour"] --> Batch["pr-triage-batch.yml<br/>(orchestrator)"]
+    WCron["cron: weekly (Mon)"] --> Sweep["pr-triage-batch.yml<br/>(stale-sweep job)"]
+    Batch -->|workflow_dispatch| Worker["pr-triage.yml<br/>(per-PR worker)"]
+    Batch -->|workflow_dispatch| Scan["pr-malicious-scan.agent.lock.yml<br/>(per-PR scanner)"]
+    Worker -->|workflow_dispatch: pr_number| Eval["evaluation.yml<br/>(existing)"]
+    Worker -->|adds pr-state/* label| PR[("PR")]
+    Worker -->|posts ping comment| PR
+    Scan -->|code-scanning alert + comment| PR
+    Sweep -->|warn / close stale| PR
+    PR -.->|human adds label: evaluate-now| Eval

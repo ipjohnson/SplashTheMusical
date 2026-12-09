@@ -1,0 +1,29 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 39ae5f487045d693
+box	actor	OS	745	0	150	73
+box	actor	User	0	0	150	73
+box	actor	pybroom	419	0	150	73
+box	actor-bottom	OS	745	579	150	73
+box	actor-bottom	User	0	579	150	73
+box	actor-bottom	pybroom	419	579	150	73
+box	message	OS --> pybroom	501	279	318	0
+box	message	OS --> pybroom #2	501	515	318	0
+box	message	User --> pybroom	76	117	411	0
+box	message	pybroom --> OS	495	235	318	0
+box	message	pybroom --> OS #2	495	471	318	0
+box	message	pybroom --> User	82	559	411	0
+box	message	pybroom --> pybroom	495	159.381	45	23.238
+box	message	pybroom --> pybroom #2	495	321.381	45	23.238
+box	message	pybroom --> pybroom #3	495	395.381	45	23.238
+box	message-text	OS --> pybroom	568.898	256.263	182.205	17.768
+box	message-text	OS --> pybroom #2	601.341	492.263	117.319	17.768
+box	message-text	User --> pybroom	107.767	94.263	348.466	17.768
+box	message-text	pybroom --> OS	525.993	212.263	256.015	17.768
+box	message-text	pybroom --> OS #2	553.752	448.263	200.255	17.768
+box	message-text	pybroom --> User	142.214	536.263	291.571	17.768
+box	message-text	pybroom --> pybroom	367.459	138.263	255.083	17.768
+box	message-text	pybroom --> pybroom #2	424.779	300.263	140.441	17.768
+box	message-text	pybroom --> pybroom #3	373.209	374.263	243.581	17.768
+canvas	-50	-10	995	703
+font	Liberation Sans	628

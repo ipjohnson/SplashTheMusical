@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 34f319167c48ae70
+box	axis	x	52.117	301	647.883	54
+box	axis	y	5	40.854	46.117	259.146
+box	axis-title	x	346.426	338	59.266	17
+box	axis-title	y	5	93.7	17.32	154.75
+box	category	1	52.117	312	7.797	16
+box	category	2	143.558	312	7.797	16
+box	category	3	234.999	312	7.797	16
+box	category	4	326.44	312	7.797	16
+box	category	5	417.881	312	7.797	16
+box	category	6	509.321	312	7.797	16
+box	category	7	600.762	312	7.797	16
+box	category	8	692.203	312	7.797	16
+box	plot	plot	56.016	89.384	640.086	175.744
+box	series	0	56.016	89.384	640.086	175.744
+box	title	bocpy speedup vs. worker count (chain-ring benchmark, CPython 3.14)	60.895	8.356	630.328	22.15
+canvas	0	0	700	360
+font	Liberation Sans	224

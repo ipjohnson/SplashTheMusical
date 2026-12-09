@@ -1,0 +1,17 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9c8826c07dc1c0de
+box	legend	1. Autonomous Localization	441	168.709	229.845	19.369
+box	legend	2. Dynamic Obstacle Avoidance	441	190.709	261.622	19.369
+box	legend	3. Transit Precision & Dwell Time	441	212.709	270.382	19.369
+box	legend	4. Return to Home Dock	441	234.709	204.305	19.369
+box	legend	5. Oral Defense & Architecture	441	256.709	251.524	19.369
+box	slice	1. Autonomous Localization	225	40	175.945	185
+box	slice	2. Dynamic Obstacle Avoidance	225	167.832	184.999	233.113
+box	slice	3. Transit Precision & Dwell Time	75.332	225	206.836	184.999
+box	slice	4. Return to Home Dock	40	167.832	185	165.908
+box	slice	5. Oral Defense & Architecture	49.055	40	175.945	185
+box	title	สัดส่วนคะแนนการสอบปฏิบัติการปลายภาค (100%)	-38.673	2.573	527.347	29.271
+canvas	-38.727	0	799.195	450
+font	Liberation Sans	324
+font	Thonburi	60

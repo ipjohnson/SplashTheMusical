@@ -1,0 +1,40 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 25bd9c5044f6dbef
+accept	yes
+branch	dev
+branch	feat
+branch	main
+branch	side
+commit	0	side	normal			S
+commit	1	main	normal			A
+commit	10	side	cherry-pick	cherry-pick:D1
+commit	11	side	normal			T
+commit	2	dev	normal			B
+commit	3	feat	normal			C
+commit	4	main	normal			D1
+commit	5	dev	normal			E
+commit	6	main	merge		dev	M
+commit	7	feat	normal			F
+commit	8	feat	normal			G
+commit	9	main	merge		feat	N
+config	gitGraph.parallelCommits	true
+drawn	yes
+label	A
+label	B
+label	C
+label	D1
+label	E
+label	F
+label	G
+label	M
+label	N
+label	S
+label	T
+label	cherry-pick:D1
+label	dev
+label	feat
+label	main
+label	side
+preamble-config	gitGraph.parallelCommits	true
+type	gitGraph

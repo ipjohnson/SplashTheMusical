@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3b99b13885bc0add
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	LBL	RUN	none	arrow	solid
+group	music_market_share_ingest	music_market_share_ingest	SCR
+group	setup_musicbrainz_data	setup_musicbrainz_data	LBL,RUN
+node	LBL	load_labels_to_duckdb python scripts/load_musicbrainz.py	rect
+node	RUN	run_dbt_models dbt run --select stg_musicbrainz_labels int_label_relationships dim_labels	rect
+node	SCR	scrape_kworb_data python scripts/scrape_kworb.py	rect
+type	flowchart-v2

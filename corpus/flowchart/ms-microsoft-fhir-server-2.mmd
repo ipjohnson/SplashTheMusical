@@ -1,0 +1,13 @@
+graph TD;
+  A[Original Bundle Search] -->|If included items ≤ 1000| B[Included items in Bundle];
+  A -->|If included items > 1000| C[First 'page' of includes is in Bundle];
+  C --> D[Add related link to $includes operation];
+  D --> E[$includes Operation Bundle];
+  E -->|Supports pagination| F[Retrieve included items in chunks];
+  E -->|Includes original link| G[Reference to Original Search];
+  E -->|Follows regular search syntax| H[Returns only include items];
+  A -->|Exceeds limit| I[OperationOutcome added to Bundle];
+  I --> J[Explains limit and provides related link];
+  E -->|Monitor usage| K[Audit and Log Performance];
+  E -->|Includes next link| O[Next link for pagination];
+  O --> P[Retrieve next set of included items];

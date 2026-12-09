@@ -1,0 +1,33 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e91516b64aba9023
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AKSCluster	IstioGateway	none	arrow	solid
+edge	AzureLB	NSG	none	arrow	solid
+edge	CSIStore	IstioGateway	none	arrow	solid
+edge	DNSRecords	AzureLB	none	arrow	solid
+edge	ExternalTraffic	AzureLB	none	arrow	solid
+edge	GatewayResource	AdminAPI	none	arrow	solid
+edge	GatewayResource	RPFrontend	none	arrow	solid
+edge	GatewayResource	Sessiongate	none	arrow	solid
+edge	IstioGateway	GatewayResource	none	arrow	solid
+edge	KeyVault	TLSCerts	none	arrow	solid
+edge	NSG	AKSCluster	none	arrow	solid
+edge	TLSCerts	CSIStore	none	arrow	solid
+node	AKSCluster	AKS Service Cluster	rect
+node	AdminAPI	Admin API	rect
+node	AzureLB	Azure Load Balancer Public IP	rect
+node	CSIStore	CSI Secret Store	rect
+node	DNSRecords	DNS Records	rect
+node	ExternalTraffic	External Traffic	rect
+node	GatewayResource	Gateway Resource Hostname-based routing	rect
+node	IstioGateway	Istio Ingress Gateway aks-istio-ingress namespace	rect
+node	KeyVault	Azure Key Vault	rect
+node	NSG	NSG ARM, Geneva, SAW IP Tags	rect
+node	RPFrontend	RP Frontend API	rect
+node	Sessiongate	Sessiongate API	rect
+node	TLSCerts	TLS Certificates	rect
+type	flowchart-v2

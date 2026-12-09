@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3c858ace28ae5959
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Agent	Intake	none	arrow	solid
+edge	Manager	Agent	none	arrow	solid
+node	Agent	Hiring Agent	rect
+node	Intake	Application Intake Agent	rect
+node	Manager	Hiring Manager	rect
+type	flowchart-v2

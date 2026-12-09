@@ -1,0 +1,76 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 17b89149deca57d8
+accept	yes
+drawn	yes
+label	Actions + tests + CI
+label	Auth0 example + middleware
+label	Bootstrap + solar/storage SDKs
+label	Bootstrap dev tenant
+label	DEVOPS-647 stage+prod imports
+label	FGA + OpenAPI/zod + route analyzer
+label	Horizon UI APIs (PCS/sub-block/pricing)
+label	ITT storage pricing + DB tooling
+label	Ingestion cleanup + BESS removal
+label	M2M + self-signup + legacy middleware purge
+label	Node 24 LTS
+label	OpenAPI autogen + deploy-dev-watch
+label	OpenTofu + M2M + reusable workflows + logos
+label	PLAT ingestion stabilization
+label	QA endpoints + cleanup
+label	RBAC enforce DEV + role-purge (PLAT-528/590)
+label	RBAC enforce stage/prod (PLAT-836)
+label	RBAC groundwork (middleware shim)
+label	Sentry upgrade + observability
+label	Settings package fix + cleanup
+label	Sidebar v3 + CLI (init/clone)
+label	Snapshot/diff system rebuild
+label	Stale patch
+label	Stor-755 notifications + schema 180
+label	Storage ingestion v2 rewrite
+label	Terraform Auth0 mgmt prototype
+label	Tooling modernization (ESM/ESLint9/Prettier10)
+label	Vitest + unit tests + husky
+label	Workspaces + user assignment + roles
+label	anza-app-api
+label	auth0-terraform
+label	getAll + sidebar polish
+label	gsheet-sdk
+label	wattry — 16mo cross-repo impact (Feb 2025 → May 2026)
+label	workos-demo
+section	anza-app-api
+section	auth0-terraform
+section	gsheet-sdk
+section	workos-demo
+task	anza-app-api	Horizon UI APIs (PCS/sub-block/pricing)	a9	2025-11-01 00:00	2025-11-30 00:00
+task	anza-app-api	ITT storage pricing + DB tooling	a1	2025-02-07 00:00	2025-03-31 00:00
+task	anza-app-api	Ingestion cleanup + BESS removal	a5	2025-08-01 00:00	2025-08-31 00:00
+task	anza-app-api	M2M + self-signup + legacy middleware purge	a14	2026-05-01 00:00	2026-05-21 00:00	crit
+task	anza-app-api	Node 24 LTS	a15	2026-05-21 00:00	2026-05-22 00:00
+task	anza-app-api	PLAT ingestion stabilization	a3	2025-06-01 00:00	2025-06-30 00:00
+task	anza-app-api	QA endpoints + cleanup	a10	2026-01-01 00:00	2026-01-31 00:00
+task	anza-app-api	RBAC enforce DEV + role-purge (PLAT-528/590)	a12	2026-03-01 00:00	2026-03-31 00:00	crit
+task	anza-app-api	RBAC enforce stage/prod (PLAT-836)	a13	2026-04-01 00:00	2026-04-30 00:00	crit
+task	anza-app-api	RBAC groundwork (middleware shim)	a11	2026-02-01 00:00	2026-02-28 00:00
+task	anza-app-api	Sentry upgrade + observability	a8	2025-12-15 00:00	2025-12-31 00:00
+task	anza-app-api	Snapshot/diff system rebuild	a7	2025-10-01 00:00	2025-12-15 00:00	crit
+task	anza-app-api	Stor-755 notifications + schema 180	a2	2025-04-01 00:00	2025-05-15 00:00
+task	anza-app-api	Storage ingestion v2 rewrite	a4	2025-07-01 00:00	2025-07-31 00:00	crit
+task	anza-app-api	Tooling modernization (ESM/ESLint9/Prettier10)	a6	2025-09-01 00:00	2025-09-30 00:00	crit
+task	auth0-terraform	Actions + tests + CI	t2	2026-01-25 00:00	2026-01-26 00:00
+task	auth0-terraform	Bootstrap dev tenant	t1	2026-01-24 00:00	2026-01-25 00:00	crit
+task	auth0-terraform	DEVOPS-647 stage+prod imports	t3	2026-01-28 00:00	2026-01-29 00:00	crit
+task	auth0-terraform	Settings package fix + cleanup	t4	2026-02-02 00:00	2026-02-03 00:00
+task	gsheet-sdk	Bootstrap + solar/storage SDKs	g1	2025-05-07 00:00	2025-05-20 00:00	crit
+task	gsheet-sdk	OpenAPI autogen + deploy-dev-watch	g4	2025-06-02 00:00	2025-06-09 00:00	crit
+task	gsheet-sdk	Sidebar v3 + CLI (init/clone)	g2	2025-05-21 00:00	2025-05-26 00:00
+task	gsheet-sdk	Vitest + unit tests + husky	g3	2025-05-25 00:00	2025-05-31 00:00
+task	gsheet-sdk	getAll + sidebar polish	g5	2025-06-09 00:00	2025-06-27 00:00
+task	workos-demo	Auth0 example + middleware	w1	2025-12-13 00:00	2025-12-19 00:00
+task	workos-demo	FGA + OpenAPI/zod + route analyzer	w3	2026-01-02 00:00	2026-01-12 00:00	crit
+task	workos-demo	OpenTofu + M2M + reusable workflows + logos	w6	2026-05-10 00:00	2026-05-24 00:00	crit
+task	workos-demo	Stale patch	w5	2026-04-02 00:00	2026-04-03 00:00
+task	workos-demo	Terraform Auth0 mgmt prototype	w4	2026-01-17 00:00	2026-01-21 00:00	crit
+task	workos-demo	Workspaces + user assignment + roles	w2	2025-12-21 00:00	2025-12-27 00:00
+title	wattry — 16mo cross-repo impact (Feb 2025 → May 2026)
+type	gantt

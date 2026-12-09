@@ -1,0 +1,36 @@
+---
+  config:
+    class:
+      hideEmptyMembersBox: true
+---
+classDiagram
+  direction LR
+  class ElectionParameters {
+    FixedParameters
+    VaryingParameters
+  }
+  ElectionParameters -- FixedParameters
+  ElectionParameters -- VaryingParameters
+
+  class FixedParameters {
+    ElectionGuardDesignSpecificationVersion
+    FixedParameterGenerationParameters
+    Field p
+    Group q
+  }
+
+  class VaryingParameters {
+    N integer 1.. : Number of guardians
+    K integer 1..N : Quorum threshold
+    String info : Jurisdictional info, e.g. location
+    String date : Optional, can be empty
+    BallotChaining
+  }
+
+  VaryingParameters -- BallotChaining
+  class BallotChaining{
+    <<Enumeration>>
+    Prohibited
+    Allowed
+    Required
+  }

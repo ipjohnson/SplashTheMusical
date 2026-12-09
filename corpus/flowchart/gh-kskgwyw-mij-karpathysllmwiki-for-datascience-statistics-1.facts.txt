@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a92c953e9a2cd668
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	W	none	arrow	solid	2 · kompiliert und pflegt
+edge	J	A	none	arrow	solid	4 · Frage, quiz, lint
+edge	R	A	none	arrow	solid	1 · ingest
+edge	S	A	none	arrow	dotted	steuert
+edge	W	J	none	arrow	solid	3 · lernen
+node	A	LLM-Agent Claude Code Codex	circle
+node	J	Jan in Obsidian	circle
+node	R	raw/ · Rohquellen Folien · Übungen Altklausuren nur lokal	cyl
+node	S	AGENTS.md Schema: Regeln und Abläufe	rect
+node	W	wiki/ · Wissen Konzepte · Methoden Aufgaben · Formeln index · log	rect
+type	flowchart-v2

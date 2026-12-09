@@ -1,0 +1,1122 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7263623af7a810f3
+accept	yes
+drawn	yes
+label	**Activity Feed**
+label	**Admin Panel**
+label	**Authentication**
+label	**Data Export**
+label	**Error Handling**
+label	**Gantt Chart View**
+label	**Internationalization**
+label	**Kanban Board View**
+label	**Keyboard Shortcuts**
+label	**List View**
+label	**Navigation & Header**
+label	**Onboarding Tour**
+label	**Real-Time Features**
+label	**Reports Module**
+label	**Search & Filtering**
+label	**Task Details Panel**
+label	**Task Linking**
+label	**Task Page - Full Page View**
+label	**Theme**
+label	**Tools & View Controls**
+label	**User Profile**
+label	Account Activation
+label	Account Deletion
+label	Achievements & Badges
+label	Achievements Toggle
+label	Action Description
+label	Active Sprint Toggle
+label	Activity Feed Toggle
+label	Activity Feed Visibility
+label	Activity Items
+label	Add Child Task
+label	Add Column
+label	Add Comment Inline
+label	Add Comment with Rich Text
+label	Add Dependencies via Drag
+label	Add New Board
+label	Add New User
+label	Add Tag
+label	Add Tags from List
+label	Add/Remove Collaborators
+label	Add/Remove Column Names
+label	Add/Remove Tags
+label	Add/Remove Watchers
+label	Admin Only
+label	Admin Panel
+label	Admin Tour Steps
+label	All Boards Export
+label	All Task Detail Fields
+label	Allowed File Types by MIME
+label	App Language
+label	App Settings
+label	App Settings Tab
+label	Archive
+label	Archive Task
+label	Arrow Keys Board Scroll
+label	Assign Member Colors
+label	Assignee
+label	Assignee Avatar
+label	Assignee Selector
+label	Assignees
+label	Assignment
+label	Associations
+label	Attachment Count
+label	Attachments
+label	Auto-Set Start and Due Date
+label	Avatar Delete
+label	Avatar Upload
+label	Back to Board Navigation
+label	Backend Availability Check
+label	Backend Health Check
+label	Backlog View
+label	Batch Update Dates
+label	Board & Column Context
+label	Board Changes
+label	Board Filter
+label	Board Filter
+label	Board Filter
+label	Board Limit & Count
+label	Board Management
+label	Board Metrics Widget
+label	Board Tabs
+label	Bold, Italic, Strikethrough
+label	Bullet Lists
+label	Burndown Chart
+label	CPU Usage Bar
+label	CSV Export
+label	Cancel Linking
+label	Change Assignee
+label	Change Assignee
+label	Change Column/Status
+label	Change Dates
+label	Change Priority
+label	Change Sprint
+label	Child
+label	Child Tasks
+label	Choose Sprint Dropdown
+label	Clear All
+label	Clear All Selections
+label	Click Avatar to Filter
+label	Click on Timeline to Create
+label	Click-Drag Zoom
+label	Close Panel
+label	Code Blocks
+label	Collaborations Count
+label	Collaborator Avatars
+label	Collaborators
+label	Collaborators
+label	Collaborators Avatars
+label	Collapsible Advanced Filters
+label	Collapsible Sections
+label	Column Changes
+label	Column Filter Dropdown
+label	Column Management
+label	Column Resize Handle
+label	Column Visibility Filtering
+label	Column Visibility Toggle
+label	Column/Status Display
+label	Comment Attachments
+label	Comment Author Display
+label	Comment Changes
+label	Comment Count
+label	Comment Timestamps
+label	Comments Added
+label	Comments Count
+label	Comments Section
+label	Comments Section
+label	Compact
+label	Compact View
+label	Completed
+label	Completed Tasks Count
+label	Completion Percentage
+label	Confirmation Input
+label	Copy Task
+label	Copy Task
+label	Copy Task
+label	Create New Tag Inline
+label	Create Priorities
+label	Create Sprints
+label	Create Tags
+label	Created Date
+label	Cross-Board Task Move
+label	Current Board Export
+label	Current Sprint
+label	Current vs New Version
+label	Custom Site Name
+label	Custom Site URL
+label	Customer Portal Link
+label	Dark Mode
+label	Date Range Filter - Due Date
+label	Date Range Filter - Start Date
+label	Date Range Presets
+label	Date Range Selector
+label	Date Range Selector
+label	Date Range Selector
+label	Day/Week/Month Scale
+label	Default Columns
+label	Default Notification Types
+label	Delete Attachments
+label	Delete Board
+label	Delete Column with Confirmation
+label	Delete Own Comments
+label	Delete Priorities
+label	Delete Sprints
+label	Delete Tags
+label	Delete Task
+label	Delete Task
+label	Delete Task
+label	Delete User
+label	Demo Mode Credentials
+label	Dependency Arrows
+label	Description Rich Text Editor
+label	Description with Rich Text
+label	Direct URL Access
+label	Disk Usage Bar
+label	Dismiss
+label	Display Name Edit
+label	Download Attachments
+label	Drag Handle
+label	Drag Preview Ghost
+label	Drag Rows to Reorder
+label	Drag Task onto Board Tab
+label	Drag and Drop
+label	Drag to Move Dates
+label	Drag to Resize Dates
+label	Drag to Resize Width
+label	Draggable Position
+label	Due Date
+label	Due Date
+label	Due Date Picker
+label	Easy Kanban
+label	Edit Description
+label	Edit Own Comments
+label	Edit Priorities
+label	Edit Sprints
+label	Edit Tags
+label	Edit Task
+label	Edit Title
+label	Edit User Profile
+label	Effort Completed
+label	Effort Points
+label	Email & Password
+label	Email Invitation Link
+label	Email Reset Link
+label	Enable/Disable Email
+label	Enable/Disable Reports
+label	Enable/Disable SSO Debug
+label	Enforce Limits Toggle
+label	English - EN
+label	Enter to Submit Forms
+label	Error Boundary
+label	Error Messages
+label	Error Recovery
+label	Escape to Close Modals
+label	Excel Export
+label	Expandable Row Details
+label	Expanded
+label	Expanded View
+label	Export All Boards CSV
+label	Export All Boards Excel
+label	Export Current Board CSV
+label	Export Current Board Excel
+label	Export Menu
+label	Fallback UI
+label	File Size Limits
+label	File Type Restrictions
+label	File Uploads
+label	Filter Tasks by Sprint
+label	Filter by Role Type
+label	Filtered Task Count
+label	Finished Column Names
+label	Floating Panel
+label	Forgot Password
+label	French - FR
+label	From Email
+label	From Name
+label	Full Task Editing
+label	Full Task Table
+label	Fullscreen Mode
+label	Gamification Toggle
+label	Gantt Chart
+label	Gantt Header Controls
+label	GitHub Link
+label	Google / GitHub / Microsoft 365 OAuth SSO
+label	Google Callback URL
+label	Google Client ID
+label	Google Client Secret
+label	Guided Walkthrough
+label	Header Language Toggle
+label	Headings
+label	Help Modal
+label	Hold to Continuous Scroll
+label	Horizontal Scroll Navigation
+label	Horizontal Scroll Navigation
+label	Host
+label	Hover Highlighting
+label	Ideal vs Actual Lines
+label	Images
+label	In Progress
+label	Info Messages
+label	Inline Editing
+label	Instance Owner Badge
+label	Invite User via Email
+label	Jump to Today
+label	Kanban Board
+label	Kanban Board
+label	Keyboard Arrow Keys
+label	Language Toggle EN/FR
+label	Language Toggle on Login
+label	Last Month
+label	Last Sprint
+label	Last Year
+label	Leaderboard
+label	Leaderboard Toggle
+label	Left/Right Chevron Buttons
+label	Legend Toggle
+label	Licensing
+label	Light Mode
+label	Link Mode Activation
+label	Link to Another Task
+label	Links
+label	List View
+label	Load Saved Filter
+label	Loading State
+label	Login
+label	Login Page Language Toggle
+label	Logout
+label	Mail Server
+label	Manage Saved Filters
+label	Managed vs Custom SMTP
+label	Manual Data Refresh
+label	Mark as Archived Column
+label	Mark as Finished Column
+label	Mark as Read
+label	Max File Size
+label	Member Avatars
+label	Member Changes
+label	Member Name
+label	Minimize/Maximize
+label	Month to Date
+label	Monthly Breakdown Table
+label	Move Between Columns
+label	Move to Column
+label	Move to Column
+label	Multi-Select Mode
+label	Navigate Forward/Back
+label	Navigate to Related Task
+label	Navigate to Related Tasks
+label	Network Status Detection
+label	Network Status Indicator
+label	Notification Preferences
+label	Notification Queue
+label	Notifications
+label	Notifications
+label	Notifications Tab
+label	Numbered Lists
+label	Offline Warning Banner
+label	Online/Offline Indicator
+label	Open Links in New Tab Toggle
+label	Open Task Details
+label	Open Task Details
+label	Open in New Tab Toggle
+label	Overdue Indicator
+label	Overdue Task Highlighting
+label	Page Navigation
+label	Parent
+label	Parent Task Link
+label	Password
+label	Pending/Failed/Sent List
+label	Per-Board Column Visibility
+label	Per-Board Lines
+label	Per-Member Table
+label	Persistent Language Preference
+label	Persistent Theme Choice
+label	Personal Performance
+label	Point Values Configuration
+label	Port
+label	Position & Size Persisted
+label	Position Indicators
+label	Print Support
+label	Print Support
+label	Print Support
+label	Priorities Management
+label	Priority
+label	Priority Colors
+label	Priority Colors
+label	Priority Filter Multi-Select
+label	Priority Selector
+label	Priority with Color
+label	Profile Avatar
+label	Profile Dropdown
+label	Profile Tab
+label	Progress Bar
+label	Progress Indicator
+label	Project ID Filter
+label	Project Settings
+label	Project-Based URL
+label	Promote/Demote Admin
+label	Quick Actions
+label	RAM Usage Bar
+label	Rank Among Members
+label	Rate Limiting Protection
+label	Readiness Checker
+label	Reconnection Handling
+label	Refresh Queue
+label	Refresh to Update
+label	Related
+label	Relationship Types
+label	Reload OAuth Config
+label	Remove Avatars
+label	Remove Child Task
+label	Remove Dependencies
+label	Remove Tags
+label	Rename Board
+label	Rename Column
+label	Reorder Boards via Drag
+label	Reorder Columns via Drag
+label	Reorder Within Column
+label	Reorder via Drag
+label	Reporting Settings
+label	Reports
+label	Requester Selector
+label	Requesters
+label	Resend Invitations
+label	Reset Password
+label	Reset Zoom
+label	Resizable Dimensions
+label	Resizable Panel Width
+label	Resizable Side Panel
+label	Retention Days
+label	Rich Text Description
+label	Right-Click Context Menu
+label	Row Actions
+label	Row Reordering
+label	SMTP Configuration
+label	SSO Configuration
+label	Save Current Filter
+label	Saved Filter Views
+label	Schedule
+label	Scroll Position Memory
+label	Search Activities
+label	Search Interface
+label	Search Notifications
+label	Search Toggle
+label	Search and Navigate to Task
+label	Section State Persisted
+label	Secure/TLS Toggle
+label	Select & Delete
+label	Select & Send Immediately
+label	Select Active Sprint
+label	Select All Members
+label	Select Board
+label	Select Multiple Tasks
+label	Set Default Priority
+label	Set Password on First Login
+label	Settings Changes
+label	Share Filter Views
+label	Show/Hide Search Panel
+label	Show/Hide Specific Columns
+label	Show/Hide Table Columns
+label	Shrink
+label	Shrink/Mini View
+label	Site Branding
+label	Site Name
+label	Site Settings
+label	Site URL
+label	Skip/Continue Controls
+label	Snapshot Frequency
+label	Sort Ascending/Descending
+label	Sortable Columns
+label	Sprint
+label	Sprint Assignment
+label	Sprint Assignment
+label	Sprint Description
+label	Sprint Name & Dates
+label	Sprint Search
+label	Sprint Selector
+label	Sprint Settings
+label	Sprint Usage Counts
+label	Start Date
+label	Start Date
+label	Start Date Picker
+label	Status / Column
+label	Status Filter
+label	Status Filter
+label	Step-by-Step Highlights
+label	Storage Limit & Usage
+label	Subscription Management
+label	Success Confirmation
+label	Success Messages
+label	Summary Metric Cards
+label	Summary Metrics
+label	Support Type Badge
+label	System Monitor Panel
+label	System Preference Detection
+label	System Tasks
+label	Tabular Task Display
+label	Tag Color Display
+label	Tag Colors
+label	Tag Descriptions
+label	Tag Filter Multi-Select
+label	Tags
+label	Tags
+label	Tags
+label	Tags Management
+label	Tags Management
+label	Tags with Colors
+label	Task Attachments
+label	Task Bars with Duration
+label	Task Card Actions
+label	Task Card Size Toggle
+label	Task Cards
+label	Task Changes
+label	Task Count Badge
+label	Task Count per Sprint
+label	Task Count per User
+label	Task Creation
+label	Task Delete Confirmation
+label	Task Delete Confirmation
+label	Task Dependencies
+label	Task Display Modes
+label	Task Fields
+label	Task Flow
+label	Task Flow Chart
+label	Task ID Filter
+label	Task Info
+label	Task Information
+label	Task Jump Dropdown
+label	Task Limit & Count
+label	Task List Panel
+label	Task List Report
+label	Task Navigation Link
+label	Task Relationships
+label	Task Relationships
+label	Task Rows
+label	Task Title
+label	Tasks & Effort Metrics
+label	Tasks Completed
+label	Team Member Filtering
+label	Team Performance
+label	Team Rankings by Points
+label	Test Email
+label	Testing
+label	Text Search
+label	Theme Toggle Light/Dark
+label	Ticket ID
+label	Ticket ID / Badge
+label	Ticket ID Display
+label	Ticket-Based URL
+label	Timeline Display
+label	Timestamp
+label	Title Edit
+label	Title with Inline Edit
+label	To Do
+label	Toast Notifications
+label	Today Marker
+label	Today Marker
+label	Toggle Visibility
+label	Token-Based Reset
+label	Top 3 Highlighting
+label	Total Points
+label	Total Tasks Count
+label	Trophy/Medal Icons
+label	Unread Count Badge
+label	Upload Files
+label	Upload Files to Comments
+label	Usage Counts
+label	Usage Counts
+label	Usage Overview
+label	User Interface
+label	User Limit & Count
+label	User List with Avatars
+label	User Menu
+label	User Stats Dashboard
+label	User Tour Steps
+label	Username
+label	Users Management
+label	Version Update Banner
+label	View Attachments
+label	View Attachments
+label	View Mode Toggle
+label	View Profile
+label	Visibility - All vs Admin
+label	Visual Dependency Tree
+label	Visual Linking Line
+label	Watcher Avatars
+label	Watchers
+label	Watchers
+label	Watchers & Collaborators
+label	Watchers Avatars
+label	WebSocket Updates
+label	Website URL Display
+label	Weekend Shading
+label	Weekend Shading
+label	Width Persisted
+label	Year to Date
+label	Year/Month Filters
+label	Zoom & Pan
+label	Zoom In/Out
+node	Easy Kanban	circle
+node	Easy Kanban / **Activity Feed**	default
+node	Easy Kanban / **Activity Feed** / Activity Items	default
+node	Easy Kanban / **Activity Feed** / Activity Items / Action Description	default
+node	Easy Kanban / **Activity Feed** / Activity Items / Board & Column Context	default
+node	Easy Kanban / **Activity Feed** / Activity Items / Member Name	default
+node	Easy Kanban / **Activity Feed** / Activity Items / Task Navigation Link	default
+node	Easy Kanban / **Activity Feed** / Activity Items / Timestamp	default
+node	Easy Kanban / **Activity Feed** / Floating Panel	default
+node	Easy Kanban / **Activity Feed** / Floating Panel / Draggable Position	default
+node	Easy Kanban / **Activity Feed** / Floating Panel / Minimize/Maximize	default
+node	Easy Kanban / **Activity Feed** / Floating Panel / Resizable Dimensions	default
+node	Easy Kanban / **Activity Feed** / Notifications	default
+node	Easy Kanban / **Activity Feed** / Notifications / Clear All	default
+node	Easy Kanban / **Activity Feed** / Notifications / Mark as Read	default
+node	Easy Kanban / **Activity Feed** / Notifications / Unread Count Badge	default
+node	Easy Kanban / **Activity Feed** / Position & Size Persisted	default
+node	Easy Kanban / **Activity Feed** / Search Activities	default
+node	Easy Kanban / **Admin Panel**	default
+node	Easy Kanban / **Admin Panel** / App Settings	default
+node	Easy Kanban / **Admin Panel** / App Settings / File Uploads	default
+node	Easy Kanban / **Admin Panel** / App Settings / File Uploads / Allowed File Types by MIME	default
+node	Easy Kanban / **Admin Panel** / App Settings / File Uploads / Enforce Limits Toggle	default
+node	Easy Kanban / **Admin Panel** / App Settings / File Uploads / Max File Size	default
+node	Easy Kanban / **Admin Panel** / App Settings / Notifications	default
+node	Easy Kanban / **Admin Panel** / App Settings / Notifications / Default Notification Types	default
+node	Easy Kanban / **Admin Panel** / App Settings / User Interface	default
+node	Easy Kanban / **Admin Panel** / App Settings / User Interface / Activity Feed Visibility	default
+node	Easy Kanban / **Admin Panel** / App Settings / User Interface / App Language	default
+node	Easy Kanban / **Admin Panel** / App Settings / User Interface / Task Delete Confirmation	default
+node	Easy Kanban / **Admin Panel** / Licensing	default
+node	Easy Kanban / **Admin Panel** / Licensing / Customer Portal Link	default
+node	Easy Kanban / **Admin Panel** / Licensing / Subscription Management	default
+node	Easy Kanban / **Admin Panel** / Licensing / Support Type Badge	default
+node	Easy Kanban / **Admin Panel** / Licensing / Usage Overview	default
+node	Easy Kanban / **Admin Panel** / Licensing / Usage Overview / Board Limit & Count	default
+node	Easy Kanban / **Admin Panel** / Licensing / Usage Overview / Storage Limit & Usage	default
+node	Easy Kanban / **Admin Panel** / Licensing / Usage Overview / Task Limit & Count	default
+node	Easy Kanban / **Admin Panel** / Licensing / Usage Overview / User Limit & Count	default
+node	Easy Kanban / **Admin Panel** / Mail Server	default
+node	Easy Kanban / **Admin Panel** / Mail Server / Enable/Disable Email	default
+node	Easy Kanban / **Admin Panel** / Mail Server / Managed vs Custom SMTP	default
+node	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration	default
+node	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration / From Email	default
+node	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration / From Name	default
+node	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration / Host	default
+node	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration / Password	default
+node	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration / Port	default
+node	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration / Secure/TLS Toggle	default
+node	Easy Kanban / **Admin Panel** / Mail Server / SMTP Configuration / Username	default
+node	Easy Kanban / **Admin Panel** / Mail Server / Test Email	default
+node	Easy Kanban / **Admin Panel** / Notification Queue	default
+node	Easy Kanban / **Admin Panel** / Notification Queue / Expandable Row Details	default
+node	Easy Kanban / **Admin Panel** / Notification Queue / Pending/Failed/Sent List	default
+node	Easy Kanban / **Admin Panel** / Notification Queue / Refresh Queue	default
+node	Easy Kanban / **Admin Panel** / Notification Queue / Search Notifications	default
+node	Easy Kanban / **Admin Panel** / Notification Queue / Select & Delete	default
+node	Easy Kanban / **Admin Panel** / Notification Queue / Select & Send Immediately	default
+node	Easy Kanban / **Admin Panel** / Priorities Management	default
+node	Easy Kanban / **Admin Panel** / Priorities Management / Create Priorities	default
+node	Easy Kanban / **Admin Panel** / Priorities Management / Delete Priorities	default
+node	Easy Kanban / **Admin Panel** / Priorities Management / Edit Priorities	default
+node	Easy Kanban / **Admin Panel** / Priorities Management / Priority Colors	default
+node	Easy Kanban / **Admin Panel** / Priorities Management / Reorder via Drag	default
+node	Easy Kanban / **Admin Panel** / Priorities Management / Set Default Priority	default
+node	Easy Kanban / **Admin Panel** / Priorities Management / Usage Counts	default
+node	Easy Kanban / **Admin Panel** / Project Settings	default
+node	Easy Kanban / **Admin Panel** / Project Settings / Add/Remove Column Names	default
+node	Easy Kanban / **Admin Panel** / Project Settings / Finished Column Names	default
+node	Easy Kanban / **Admin Panel** / Project Settings / Overdue Task Highlighting	default
+node	Easy Kanban / **Admin Panel** / Reporting Settings	default
+node	Easy Kanban / **Admin Panel** / Reporting Settings / Achievements Toggle	default
+node	Easy Kanban / **Admin Panel** / Reporting Settings / Enable/Disable Reports	default
+node	Easy Kanban / **Admin Panel** / Reporting Settings / Gamification Toggle	default
+node	Easy Kanban / **Admin Panel** / Reporting Settings / Leaderboard Toggle	default
+node	Easy Kanban / **Admin Panel** / Reporting Settings / Point Values Configuration	default
+node	Easy Kanban / **Admin Panel** / Reporting Settings / Retention Days	default
+node	Easy Kanban / **Admin Panel** / Reporting Settings / Snapshot Frequency	default
+node	Easy Kanban / **Admin Panel** / Reporting Settings / Visibility - All vs Admin	default
+node	Easy Kanban / **Admin Panel** / SSO Configuration	default
+node	Easy Kanban / **Admin Panel** / SSO Configuration / Enable/Disable SSO Debug	default
+node	Easy Kanban / **Admin Panel** / SSO Configuration / Google Callback URL	default
+node	Easy Kanban / **Admin Panel** / SSO Configuration / Google Client ID	default
+node	Easy Kanban / **Admin Panel** / SSO Configuration / Google Client Secret	default
+node	Easy Kanban / **Admin Panel** / SSO Configuration / Reload OAuth Config	default
+node	Easy Kanban / **Admin Panel** / Site Settings	default
+node	Easy Kanban / **Admin Panel** / Site Settings / Open in New Tab Toggle	default
+node	Easy Kanban / **Admin Panel** / Site Settings / Site Name	default
+node	Easy Kanban / **Admin Panel** / Site Settings / Site URL	default
+node	Easy Kanban / **Admin Panel** / Site Settings / Website URL Display	default
+node	Easy Kanban / **Admin Panel** / Sprint Settings	default
+node	Easy Kanban / **Admin Panel** / Sprint Settings / Active Sprint Toggle	default
+node	Easy Kanban / **Admin Panel** / Sprint Settings / Create Sprints	default
+node	Easy Kanban / **Admin Panel** / Sprint Settings / Delete Sprints	default
+node	Easy Kanban / **Admin Panel** / Sprint Settings / Edit Sprints	default
+node	Easy Kanban / **Admin Panel** / Sprint Settings / Sprint Description	default
+node	Easy Kanban / **Admin Panel** / Sprint Settings / Sprint Name & Dates	default
+node	Easy Kanban / **Admin Panel** / Sprint Settings / Sprint Usage Counts	default
+node	Easy Kanban / **Admin Panel** / Tags Management	default
+node	Easy Kanban / **Admin Panel** / Tags Management / Create Tags	default
+node	Easy Kanban / **Admin Panel** / Tags Management / Delete Tags	default
+node	Easy Kanban / **Admin Panel** / Tags Management / Edit Tags	default
+node	Easy Kanban / **Admin Panel** / Tags Management / Tag Colors	default
+node	Easy Kanban / **Admin Panel** / Tags Management / Tag Descriptions	default
+node	Easy Kanban / **Admin Panel** / Tags Management / Usage Counts	default
+node	Easy Kanban / **Admin Panel** / Users Management	default
+node	Easy Kanban / **Admin Panel** / Users Management / Add New User	default
+node	Easy Kanban / **Admin Panel** / Users Management / Assign Member Colors	default
+node	Easy Kanban / **Admin Panel** / Users Management / Delete User	default
+node	Easy Kanban / **Admin Panel** / Users Management / Edit User Profile	default
+node	Easy Kanban / **Admin Panel** / Users Management / Instance Owner Badge	default
+node	Easy Kanban / **Admin Panel** / Users Management / Promote/Demote Admin	default
+node	Easy Kanban / **Admin Panel** / Users Management / Remove Avatars	default
+node	Easy Kanban / **Admin Panel** / Users Management / Resend Invitations	default
+node	Easy Kanban / **Admin Panel** / Users Management / Task Count per User	default
+node	Easy Kanban / **Admin Panel** / Users Management / User List with Avatars	default
+node	Easy Kanban / **Authentication**	default
+node	Easy Kanban / **Authentication** / Account Activation	default
+node	Easy Kanban / **Authentication** / Account Activation / Email Invitation Link	default
+node	Easy Kanban / **Authentication** / Account Activation / Set Password on First Login	default
+node	Easy Kanban / **Authentication** / Forgot Password	default
+node	Easy Kanban / **Authentication** / Forgot Password / Email Reset Link	default
+node	Easy Kanban / **Authentication** / Forgot Password / Rate Limiting Protection	default
+node	Easy Kanban / **Authentication** / Login	default
+node	Easy Kanban / **Authentication** / Login / Backend Availability Check	default
+node	Easy Kanban / **Authentication** / Login / Demo Mode Credentials	default
+node	Easy Kanban / **Authentication** / Login / Email & Password	default
+node	Easy Kanban / **Authentication** / Login / Google / GitHub / Microsoft 365 OAuth SSO	default
+node	Easy Kanban / **Authentication** / Login / Language Toggle on Login	default
+node	Easy Kanban / **Authentication** / Reset Password	default
+node	Easy Kanban / **Authentication** / Reset Password / Success Confirmation	default
+node	Easy Kanban / **Authentication** / Reset Password / Token-Based Reset	default
+node	Easy Kanban / **Data Export**	default
+node	Easy Kanban / **Data Export** / All Boards Export	default
+node	Easy Kanban / **Data Export** / CSV Export	default
+node	Easy Kanban / **Data Export** / Current Board Export	default
+node	Easy Kanban / **Data Export** / Excel Export	default
+node	Easy Kanban / **Error Handling**	default
+node	Easy Kanban / **Error Handling** / Error Boundary	default
+node	Easy Kanban / **Error Handling** / Error Boundary / Error Recovery	default
+node	Easy Kanban / **Error Handling** / Error Boundary / Fallback UI	default
+node	Easy Kanban / **Error Handling** / Readiness Checker	default
+node	Easy Kanban / **Error Handling** / Readiness Checker / Backend Health Check	default
+node	Easy Kanban / **Error Handling** / Readiness Checker / Loading State	default
+node	Easy Kanban / **Error Handling** / Toast Notifications	default
+node	Easy Kanban / **Error Handling** / Toast Notifications / Error Messages	default
+node	Easy Kanban / **Error Handling** / Toast Notifications / Info Messages	default
+node	Easy Kanban / **Error Handling** / Toast Notifications / Success Messages	default
+node	Easy Kanban / **Gantt Chart View**	default
+node	Easy Kanban / **Gantt Chart View** / Gantt Header Controls	default
+node	Easy Kanban / **Gantt Chart View** / Gantt Header Controls / Jump to Today	default
+node	Easy Kanban / **Gantt Chart View** / Gantt Header Controls / Navigate Forward/Back	default
+node	Easy Kanban / **Gantt Chart View** / Gantt Header Controls / Scroll Position Memory	default
+node	Easy Kanban / **Gantt Chart View** / Gantt Header Controls / Zoom In/Out	default
+node	Easy Kanban / **Gantt Chart View** / Multi-Select Mode	default
+node	Easy Kanban / **Gantt Chart View** / Multi-Select Mode / Batch Update Dates	default
+node	Easy Kanban / **Gantt Chart View** / Multi-Select Mode / Select Multiple Tasks	default
+node	Easy Kanban / **Gantt Chart View** / Right-Click Context Menu	default
+node	Easy Kanban / **Gantt Chart View** / Right-Click Context Menu / Copy Task	default
+node	Easy Kanban / **Gantt Chart View** / Right-Click Context Menu / Delete Task	default
+node	Easy Kanban / **Gantt Chart View** / Row Reordering	default
+node	Easy Kanban / **Gantt Chart View** / Row Reordering / Drag Rows to Reorder	default
+node	Easy Kanban / **Gantt Chart View** / Task Creation	default
+node	Easy Kanban / **Gantt Chart View** / Task Creation / Auto-Set Start and Due Date	default
+node	Easy Kanban / **Gantt Chart View** / Task Creation / Click on Timeline to Create	default
+node	Easy Kanban / **Gantt Chart View** / Task Dependencies	default
+node	Easy Kanban / **Gantt Chart View** / Task Dependencies / Add Dependencies via Drag	default
+node	Easy Kanban / **Gantt Chart View** / Task Dependencies / Dependency Arrows	default
+node	Easy Kanban / **Gantt Chart View** / Task Dependencies / Remove Dependencies	default
+node	Easy Kanban / **Gantt Chart View** / Task Jump Dropdown	default
+node	Easy Kanban / **Gantt Chart View** / Task Jump Dropdown / Search and Navigate to Task	default
+node	Easy Kanban / **Gantt Chart View** / Task List Panel	default
+node	Easy Kanban / **Gantt Chart View** / Task List Panel / Member Avatars	default
+node	Easy Kanban / **Gantt Chart View** / Task List Panel / Priority Colors	default
+node	Easy Kanban / **Gantt Chart View** / Task List Panel / Resizable Panel Width	default
+node	Easy Kanban / **Gantt Chart View** / Task List Panel / Task Rows	default
+node	Easy Kanban / **Gantt Chart View** / Timeline Display	default
+node	Easy Kanban / **Gantt Chart View** / Timeline Display / Day/Week/Month Scale	default
+node	Easy Kanban / **Gantt Chart View** / Timeline Display / Drag to Move Dates	default
+node	Easy Kanban / **Gantt Chart View** / Timeline Display / Drag to Resize Dates	default
+node	Easy Kanban / **Gantt Chart View** / Timeline Display / Task Bars with Duration	default
+node	Easy Kanban / **Gantt Chart View** / Timeline Display / Today Marker	default
+node	Easy Kanban / **Gantt Chart View** / Timeline Display / Weekend Shading	default
+node	Easy Kanban / **Internationalization**	default
+node	Easy Kanban / **Internationalization** / English - EN	default
+node	Easy Kanban / **Internationalization** / French - FR	default
+node	Easy Kanban / **Internationalization** / Header Language Toggle	default
+node	Easy Kanban / **Internationalization** / Login Page Language Toggle	default
+node	Easy Kanban / **Internationalization** / Persistent Language Preference	default
+node	Easy Kanban / **Kanban Board View**	default
+node	Easy Kanban / **Kanban Board View** / Board Management	default
+node	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs	default
+node	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs / Add New Board	default
+node	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs / Delete Board	default
+node	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs / Filtered Task Count	default
+node	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs / Rename Board	default
+node	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs / Reorder Boards via Drag	default
+node	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs / Select Board	default
+node	Easy Kanban / **Kanban Board View** / Board Management / Board Tabs / Task Count Badge	default
+node	Easy Kanban / **Kanban Board View** / Board Management / Cross-Board Task Move	default
+node	Easy Kanban / **Kanban Board View** / Board Management / Cross-Board Task Move / Drag Task onto Board Tab	default
+node	Easy Kanban / **Kanban Board View** / Board Metrics Widget	default
+node	Easy Kanban / **Kanban Board View** / Board Metrics Widget / Completed Tasks Count	default
+node	Easy Kanban / **Kanban Board View** / Board Metrics Widget / Completion Percentage	default
+node	Easy Kanban / **Kanban Board View** / Board Metrics Widget / Progress Bar	default
+node	Easy Kanban / **Kanban Board View** / Board Metrics Widget / Total Tasks Count	default
+node	Easy Kanban / **Kanban Board View** / Column Management	default
+node	Easy Kanban / **Kanban Board View** / Column Management / Add Column	default
+node	Easy Kanban / **Kanban Board View** / Column Management / Column Resize Handle	default
+node	Easy Kanban / **Kanban Board View** / Column Management / Column Visibility Filtering	default
+node	Easy Kanban / **Kanban Board View** / Column Management / Default Columns	default
+node	Easy Kanban / **Kanban Board View** / Column Management / Default Columns / Archive	default
+node	Easy Kanban / **Kanban Board View** / Column Management / Default Columns / Completed	default
+node	Easy Kanban / **Kanban Board View** / Column Management / Default Columns / In Progress	default
+node	Easy Kanban / **Kanban Board View** / Column Management / Default Columns / Testing	default
+node	Easy Kanban / **Kanban Board View** / Column Management / Default Columns / To Do	default
+node	Easy Kanban / **Kanban Board View** / Column Management / Delete Column with Confirmation	default
+node	Easy Kanban / **Kanban Board View** / Column Management / Mark as Archived Column	default
+node	Easy Kanban / **Kanban Board View** / Column Management / Mark as Finished Column	default
+node	Easy Kanban / **Kanban Board View** / Column Management / Rename Column	default
+node	Easy Kanban / **Kanban Board View** / Column Management / Reorder Columns via Drag	default
+node	Easy Kanban / **Kanban Board View** / Horizontal Scroll Navigation	default
+node	Easy Kanban / **Kanban Board View** / Horizontal Scroll Navigation / Hold to Continuous Scroll	default
+node	Easy Kanban / **Kanban Board View** / Horizontal Scroll Navigation / Keyboard Arrow Keys	default
+node	Easy Kanban / **Kanban Board View** / Horizontal Scroll Navigation / Left/Right Chevron Buttons	default
+node	Easy Kanban / **Kanban Board View** / Task Cards	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Drag and Drop	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Drag and Drop / Drag Preview Ghost	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Drag and Drop / Move Between Columns	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Drag and Drop / Position Indicators	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Drag and Drop / Reorder Within Column	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Add Comment Inline	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Add Tag	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Archive Task	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Change Assignee	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Copy Task	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Delete Task	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Drag Handle	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Edit Task	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Link to Another Task	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Move to Column	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Card Actions / Open Task Details	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Display Modes	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Display Modes / Compact View	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Display Modes / Expanded View	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Display Modes / Shrink/Mini View	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Assignee Avatar	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Attachment Count	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Collaborators Avatars	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Comment Count	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Description with Rich Text	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Due Date	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Overdue Indicator	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Priority with Color	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Sprint Assignment	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Start Date	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Tags with Colors	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Ticket ID / Badge	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Title with Inline Edit	default
+node	Easy Kanban / **Kanban Board View** / Task Cards / Task Information / Watchers Avatars	default
+node	Easy Kanban / **Keyboard Shortcuts**	default
+node	Easy Kanban / **Keyboard Shortcuts** / Arrow Keys Board Scroll	default
+node	Easy Kanban / **Keyboard Shortcuts** / Enter to Submit Forms	default
+node	Easy Kanban / **Keyboard Shortcuts** / Escape to Close Modals	default
+node	Easy Kanban / **List View**	default
+node	Easy Kanban / **List View** / Column Visibility Toggle	default
+node	Easy Kanban / **List View** / Column Visibility Toggle / Show/Hide Table Columns	default
+node	Easy Kanban / **List View** / Export Menu	default
+node	Easy Kanban / **List View** / Export Menu / Export All Boards CSV	default
+node	Easy Kanban / **List View** / Export Menu / Export All Boards Excel	default
+node	Easy Kanban / **List View** / Export Menu / Export Current Board CSV	default
+node	Easy Kanban / **List View** / Export Menu / Export Current Board Excel	default
+node	Easy Kanban / **List View** / Horizontal Scroll Navigation	default
+node	Easy Kanban / **List View** / Inline Editing	default
+node	Easy Kanban / **List View** / Inline Editing / Add/Remove Tags	default
+node	Easy Kanban / **List View** / Inline Editing / Change Assignee	default
+node	Easy Kanban / **List View** / Inline Editing / Change Column/Status	default
+node	Easy Kanban / **List View** / Inline Editing / Change Dates	default
+node	Easy Kanban / **List View** / Inline Editing / Change Priority	default
+node	Easy Kanban / **List View** / Inline Editing / Change Sprint	default
+node	Easy Kanban / **List View** / Inline Editing / Edit Description	default
+node	Easy Kanban / **List View** / Inline Editing / Edit Title	default
+node	Easy Kanban / **List View** / Row Actions	default
+node	Easy Kanban / **List View** / Row Actions / Copy Task	default
+node	Easy Kanban / **List View** / Row Actions / Delete Task	default
+node	Easy Kanban / **List View** / Row Actions / Move to Column	default
+node	Easy Kanban / **List View** / Row Actions / Open Task Details	default
+node	Easy Kanban / **List View** / Tabular Task Display	default
+node	Easy Kanban / **List View** / Tabular Task Display / Sort Ascending/Descending	default
+node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns	default
+node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Assignee	default
+node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Comments Count	default
+node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Created Date	default
+node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Due Date	default
+node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Priority	default
+node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Sprint	default
+node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Start Date	default
+node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Status / Column	default
+node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Tags	default
+node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Task Title	default
+node	Easy Kanban / **List View** / Tabular Task Display / Sortable Columns / Ticket ID	default
+node	Easy Kanban / **Navigation & Header**	default
+node	Easy Kanban / **Navigation & Header** / Network Status Indicator	default
+node	Easy Kanban / **Navigation & Header** / Network Status Indicator / Offline Warning Banner	default
+node	Easy Kanban / **Navigation & Header** / Page Navigation	default
+node	Easy Kanban / **Navigation & Header** / Page Navigation / Admin Panel	default
+node	Easy Kanban / **Navigation & Header** / Page Navigation / Kanban Board	default
+node	Easy Kanban / **Navigation & Header** / Page Navigation / Reports	default
+node	Easy Kanban / **Navigation & Header** / Quick Actions	default
+node	Easy Kanban / **Navigation & Header** / Quick Actions / GitHub Link	default
+node	Easy Kanban / **Navigation & Header** / Quick Actions / Help Modal	default
+node	Easy Kanban / **Navigation & Header** / Quick Actions / Invite User via Email	default
+node	Easy Kanban / **Navigation & Header** / Quick Actions / Language Toggle EN/FR	default
+node	Easy Kanban / **Navigation & Header** / Quick Actions / Manual Data Refresh	default
+node	Easy Kanban / **Navigation & Header** / Quick Actions / Theme Toggle Light/Dark	default
+node	Easy Kanban / **Navigation & Header** / Site Branding	default
+node	Easy Kanban / **Navigation & Header** / Site Branding / Custom Site Name	default
+node	Easy Kanban / **Navigation & Header** / Site Branding / Custom Site URL	default
+node	Easy Kanban / **Navigation & Header** / Site Branding / Open Links in New Tab Toggle	default
+node	Easy Kanban / **Navigation & Header** / Sprint Selector	default
+node	Easy Kanban / **Navigation & Header** / Sprint Selector / Backlog View	default
+node	Easy Kanban / **Navigation & Header** / Sprint Selector / Filter Tasks by Sprint	default
+node	Easy Kanban / **Navigation & Header** / Sprint Selector / Select Active Sprint	default
+node	Easy Kanban / **Navigation & Header** / Sprint Selector / Sprint Search	default
+node	Easy Kanban / **Navigation & Header** / Sprint Selector / Task Count per Sprint	default
+node	Easy Kanban / **Navigation & Header** / System Monitor Panel	default
+node	Easy Kanban / **Navigation & Header** / System Monitor Panel / Admin Only	default
+node	Easy Kanban / **Navigation & Header** / System Monitor Panel / CPU Usage Bar	default
+node	Easy Kanban / **Navigation & Header** / System Monitor Panel / Disk Usage Bar	default
+node	Easy Kanban / **Navigation & Header** / System Monitor Panel / RAM Usage Bar	default
+node	Easy Kanban / **Navigation & Header** / System Monitor Panel / Toggle Visibility	default
+node	Easy Kanban / **Navigation & Header** / User Menu	default
+node	Easy Kanban / **Navigation & Header** / User Menu / Logout	default
+node	Easy Kanban / **Navigation & Header** / User Menu / Profile Avatar	default
+node	Easy Kanban / **Navigation & Header** / User Menu / Profile Dropdown	default
+node	Easy Kanban / **Navigation & Header** / User Menu / View Profile	default
+node	Easy Kanban / **Navigation & Header** / Version Update Banner	default
+node	Easy Kanban / **Navigation & Header** / Version Update Banner / Current vs New Version	default
+node	Easy Kanban / **Navigation & Header** / Version Update Banner / Dismiss	default
+node	Easy Kanban / **Navigation & Header** / Version Update Banner / Refresh to Update	default
+node	Easy Kanban / **Onboarding Tour**	default
+node	Easy Kanban / **Onboarding Tour** / Guided Walkthrough	default
+node	Easy Kanban / **Onboarding Tour** / Guided Walkthrough / Admin Tour Steps	default
+node	Easy Kanban / **Onboarding Tour** / Guided Walkthrough / Progress Indicator	default
+node	Easy Kanban / **Onboarding Tour** / Guided Walkthrough / Skip/Continue Controls	default
+node	Easy Kanban / **Onboarding Tour** / Guided Walkthrough / Step-by-Step Highlights	default
+node	Easy Kanban / **Onboarding Tour** / Guided Walkthrough / User Tour Steps	default
+node	Easy Kanban / **Real-Time Features**	default
+node	Easy Kanban / **Real-Time Features** / Network Status Detection	default
+node	Easy Kanban / **Real-Time Features** / Network Status Detection / Online/Offline Indicator	default
+node	Easy Kanban / **Real-Time Features** / Network Status Detection / Reconnection Handling	default
+node	Easy Kanban / **Real-Time Features** / WebSocket Updates	default
+node	Easy Kanban / **Real-Time Features** / WebSocket Updates / Board Changes	default
+node	Easy Kanban / **Real-Time Features** / WebSocket Updates / Column Changes	default
+node	Easy Kanban / **Real-Time Features** / WebSocket Updates / Comment Changes	default
+node	Easy Kanban / **Real-Time Features** / WebSocket Updates / Member Changes	default
+node	Easy Kanban / **Real-Time Features** / WebSocket Updates / Settings Changes	default
+node	Easy Kanban / **Real-Time Features** / WebSocket Updates / Task Changes	default
+node	Easy Kanban / **Reports Module**	default
+node	Easy Kanban / **Reports Module** / Burndown Chart	default
+node	Easy Kanban / **Reports Module** / Burndown Chart / Board Filter	default
+node	Easy Kanban / **Reports Module** / Burndown Chart / Click-Drag Zoom	default
+node	Easy Kanban / **Reports Module** / Burndown Chart / Date Range Selector	default
+node	Easy Kanban / **Reports Module** / Burndown Chart / Ideal vs Actual Lines	default
+node	Easy Kanban / **Reports Module** / Burndown Chart / Legend Toggle	default
+node	Easy Kanban / **Reports Module** / Burndown Chart / Per-Board Lines	default
+node	Easy Kanban / **Reports Module** / Burndown Chart / Print Support	default
+node	Easy Kanban / **Reports Module** / Burndown Chart / Reset Zoom	default
+node	Easy Kanban / **Reports Module** / Burndown Chart / Today Marker	default
+node	Easy Kanban / **Reports Module** / Burndown Chart / Weekend Shading	default
+node	Easy Kanban / **Reports Module** / Date Range Presets	default
+node	Easy Kanban / **Reports Module** / Date Range Presets / Choose Sprint Dropdown	default
+node	Easy Kanban / **Reports Module** / Date Range Presets / Current Sprint	default
+node	Easy Kanban / **Reports Module** / Date Range Presets / Last Month	default
+node	Easy Kanban / **Reports Module** / Date Range Presets / Last Sprint	default
+node	Easy Kanban / **Reports Module** / Date Range Presets / Last Year	default
+node	Easy Kanban / **Reports Module** / Date Range Presets / Month to Date	default
+node	Easy Kanban / **Reports Module** / Date Range Presets / Year to Date	default
+node	Easy Kanban / **Reports Module** / Leaderboard	default
+node	Easy Kanban / **Reports Module** / Leaderboard / Tasks & Effort Metrics	default
+node	Easy Kanban / **Reports Module** / Leaderboard / Team Rankings by Points	default
+node	Easy Kanban / **Reports Module** / Leaderboard / Top 3 Highlighting	default
+node	Easy Kanban / **Reports Module** / Leaderboard / Trophy/Medal Icons	default
+node	Easy Kanban / **Reports Module** / Leaderboard / Year/Month Filters	default
+node	Easy Kanban / **Reports Module** / Task List Report	default
+node	Easy Kanban / **Reports Module** / Task List Report / Board Filter	default
+node	Easy Kanban / **Reports Module** / Task List Report / Date Range Selector	default
+node	Easy Kanban / **Reports Module** / Task List Report / Full Task Table	default
+node	Easy Kanban / **Reports Module** / Task List Report / Print Support	default
+node	Easy Kanban / **Reports Module** / Task List Report / Status Filter	default
+node	Easy Kanban / **Reports Module** / Task List Report / Summary Metrics	default
+node	Easy Kanban / **Reports Module** / Team Performance	default
+node	Easy Kanban / **Reports Module** / Team Performance / Board Filter	default
+node	Easy Kanban / **Reports Module** / Team Performance / Date Range Selector	default
+node	Easy Kanban / **Reports Module** / Team Performance / Per-Member Table	default
+node	Easy Kanban / **Reports Module** / Team Performance / Print Support	default
+node	Easy Kanban / **Reports Module** / Team Performance / Summary Metric Cards	default
+node	Easy Kanban / **Reports Module** / User Stats Dashboard	default
+node	Easy Kanban / **Reports Module** / User Stats Dashboard / Achievements & Badges	default
+node	Easy Kanban / **Reports Module** / User Stats Dashboard / Collaborations Count	default
+node	Easy Kanban / **Reports Module** / User Stats Dashboard / Comments Added	default
+node	Easy Kanban / **Reports Module** / User Stats Dashboard / Effort Completed	default
+node	Easy Kanban / **Reports Module** / User Stats Dashboard / Monthly Breakdown Table	default
+node	Easy Kanban / **Reports Module** / User Stats Dashboard / Personal Performance	default
+node	Easy Kanban / **Reports Module** / User Stats Dashboard / Rank Among Members	default
+node	Easy Kanban / **Reports Module** / User Stats Dashboard / Tasks Completed	default
+node	Easy Kanban / **Reports Module** / User Stats Dashboard / Total Points	default
+node	Easy Kanban / **Search & Filtering**	default
+node	Easy Kanban / **Search & Filtering** / Column Filter Dropdown	default
+node	Easy Kanban / **Search & Filtering** / Column Filter Dropdown / Per-Board Column Visibility	default
+node	Easy Kanban / **Search & Filtering** / Column Filter Dropdown / Show/Hide Specific Columns	default
+node	Easy Kanban / **Search & Filtering** / Saved Filter Views	default
+node	Easy Kanban / **Search & Filtering** / Saved Filter Views / Load Saved Filter	default
+node	Easy Kanban / **Search & Filtering** / Saved Filter Views / Manage Saved Filters	default
+node	Easy Kanban / **Search & Filtering** / Saved Filter Views / Save Current Filter	default
+node	Easy Kanban / **Search & Filtering** / Saved Filter Views / Share Filter Views	default
+node	Easy Kanban / **Search & Filtering** / Search Interface	default
+node	Easy Kanban / **Search & Filtering** / Search Interface / Collapsible Advanced Filters	default
+node	Easy Kanban / **Search & Filtering** / Search Interface / Date Range Filter - Due Date	default
+node	Easy Kanban / **Search & Filtering** / Search Interface / Date Range Filter - Start Date	default
+node	Easy Kanban / **Search & Filtering** / Search Interface / Priority Filter Multi-Select	default
+node	Easy Kanban / **Search & Filtering** / Search Interface / Project ID Filter	default
+node	Easy Kanban / **Search & Filtering** / Search Interface / Tag Filter Multi-Select	default
+node	Easy Kanban / **Search & Filtering** / Search Interface / Task ID Filter	default
+node	Easy Kanban / **Search & Filtering** / Search Interface / Text Search	default
+node	Easy Kanban / **Search & Filtering** / Team Member Filtering	default
+node	Easy Kanban / **Search & Filtering** / Team Member Filtering / Clear All Selections	default
+node	Easy Kanban / **Search & Filtering** / Team Member Filtering / Click Avatar to Filter	default
+node	Easy Kanban / **Search & Filtering** / Team Member Filtering / Filter by Role Type	default
+node	Easy Kanban / **Search & Filtering** / Team Member Filtering / Filter by Role Type / Assignees	default
+node	Easy Kanban / **Search & Filtering** / Team Member Filtering / Filter by Role Type / Collaborators	default
+node	Easy Kanban / **Search & Filtering** / Team Member Filtering / Filter by Role Type / Requesters	default
+node	Easy Kanban / **Search & Filtering** / Team Member Filtering / Filter by Role Type / System Tasks	default
+node	Easy Kanban / **Search & Filtering** / Team Member Filtering / Filter by Role Type / Watchers	default
+node	Easy Kanban / **Search & Filtering** / Team Member Filtering / Select All Members	default
+node	Easy Kanban / **Task Details Panel**	default
+node	Easy Kanban / **Task Details Panel** / Close Panel	default
+node	Easy Kanban / **Task Details Panel** / Collaborators	default
+node	Easy Kanban / **Task Details Panel** / Collaborators / Add/Remove Collaborators	default
+node	Easy Kanban / **Task Details Panel** / Collaborators / Collaborator Avatars	default
+node	Easy Kanban / **Task Details Panel** / Comments Section	default
+node	Easy Kanban / **Task Details Panel** / Comments Section / Add Comment with Rich Text	default
+node	Easy Kanban / **Task Details Panel** / Comments Section / Comment Attachments	default
+node	Easy Kanban / **Task Details Panel** / Comments Section / Comment Attachments / Download Attachments	default
+node	Easy Kanban / **Task Details Panel** / Comments Section / Comment Attachments / Upload Files to Comments	default
+node	Easy Kanban / **Task Details Panel** / Comments Section / Comment Attachments / View Attachments	default
+node	Easy Kanban / **Task Details Panel** / Comments Section / Comment Author Display	default
+node	Easy Kanban / **Task Details Panel** / Comments Section / Comment Timestamps	default
+node	Easy Kanban / **Task Details Panel** / Comments Section / Delete Own Comments	default
+node	Easy Kanban / **Task Details Panel** / Comments Section / Edit Own Comments	default
+node	Easy Kanban / **Task Details Panel** / Resizable Side Panel	default
+node	Easy Kanban / **Task Details Panel** / Resizable Side Panel / Drag to Resize Width	default
+node	Easy Kanban / **Task Details Panel** / Resizable Side Panel / Width Persisted	default
+node	Easy Kanban / **Task Details Panel** / Tags Management	default
+node	Easy Kanban / **Task Details Panel** / Tags Management / Add Tags from List	default
+node	Easy Kanban / **Task Details Panel** / Tags Management / Create New Tag Inline	default
+node	Easy Kanban / **Task Details Panel** / Tags Management / Remove Tags	default
+node	Easy Kanban / **Task Details Panel** / Tags Management / Tag Color Display	default
+node	Easy Kanban / **Task Details Panel** / Task Attachments	default
+node	Easy Kanban / **Task Details Panel** / Task Attachments / Delete Attachments	default
+node	Easy Kanban / **Task Details Panel** / Task Attachments / File Size Limits	default
+node	Easy Kanban / **Task Details Panel** / Task Attachments / File Type Restrictions	default
+node	Easy Kanban / **Task Details Panel** / Task Attachments / Upload Files	default
+node	Easy Kanban / **Task Details Panel** / Task Attachments / View Attachments	default
+node	Easy Kanban / **Task Details Panel** / Task Fields	default
+node	Easy Kanban / **Task Details Panel** / Task Fields / Assignee Selector	default
+node	Easy Kanban / **Task Details Panel** / Task Fields / Column/Status Display	default
+node	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor	default
+node	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor / Bold, Italic, Strikethrough	default
+node	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor / Bullet Lists	default
+node	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor / Code Blocks	default
+node	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor / Headings	default
+node	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor / Images	default
+node	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor / Links	default
+node	Easy Kanban / **Task Details Panel** / Task Fields / Description Rich Text Editor / Numbered Lists	default
+node	Easy Kanban / **Task Details Panel** / Task Fields / Due Date Picker	default
+node	Easy Kanban / **Task Details Panel** / Task Fields / Effort Points	default
+node	Easy Kanban / **Task Details Panel** / Task Fields / Priority Selector	default
+node	Easy Kanban / **Task Details Panel** / Task Fields / Requester Selector	default
+node	Easy Kanban / **Task Details Panel** / Task Fields / Sprint Assignment	default
+node	Easy Kanban / **Task Details Panel** / Task Fields / Start Date Picker	default
+node	Easy Kanban / **Task Details Panel** / Task Fields / Ticket ID Display	default
+node	Easy Kanban / **Task Details Panel** / Task Fields / Title Edit	default
+node	Easy Kanban / **Task Details Panel** / Task Relationships	default
+node	Easy Kanban / **Task Details Panel** / Task Relationships / Add Child Task	default
+node	Easy Kanban / **Task Details Panel** / Task Relationships / Child Tasks	default
+node	Easy Kanban / **Task Details Panel** / Task Relationships / Navigate to Related Task	default
+node	Easy Kanban / **Task Details Panel** / Task Relationships / Parent Task Link	default
+node	Easy Kanban / **Task Details Panel** / Task Relationships / Remove Child Task	default
+node	Easy Kanban / **Task Details Panel** / Watchers	default
+node	Easy Kanban / **Task Details Panel** / Watchers / Add/Remove Watchers	default
+node	Easy Kanban / **Task Details Panel** / Watchers / Watcher Avatars	default
+node	Easy Kanban / **Task Linking**	default
+node	Easy Kanban / **Task Linking** / Link Mode Activation	default
+node	Easy Kanban / **Task Linking** / Link Mode Activation / Cancel Linking	default
+node	Easy Kanban / **Task Linking** / Link Mode Activation / Hover Highlighting	default
+node	Easy Kanban / **Task Linking** / Link Mode Activation / Relationship Types	default
+node	Easy Kanban / **Task Linking** / Link Mode Activation / Relationship Types / Child	default
+node	Easy Kanban / **Task Linking** / Link Mode Activation / Relationship Types / Parent	default
+node	Easy Kanban / **Task Linking** / Link Mode Activation / Relationship Types / Related	default
+node	Easy Kanban / **Task Linking** / Link Mode Activation / Visual Linking Line	default
+node	Easy Kanban / **Task Page - Full Page View**	default
+node	Easy Kanban / **Task Page - Full Page View** / Back to Board Navigation	default
+node	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections	default
+node	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections / Assignment	default
+node	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections / Associations	default
+node	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections / Schedule	default
+node	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections / Section State Persisted	default
+node	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections / Tags	default
+node	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections / Task Flow	default
+node	Easy Kanban / **Task Page - Full Page View** / Collapsible Sections / Task Info	default
+node	Easy Kanban / **Task Page - Full Page View** / Direct URL Access	default
+node	Easy Kanban / **Task Page - Full Page View** / Direct URL Access / Project-Based URL	default
+node	Easy Kanban / **Task Page - Full Page View** / Direct URL Access / Ticket-Based URL	default
+node	Easy Kanban / **Task Page - Full Page View** / Full Task Editing	default
+node	Easy Kanban / **Task Page - Full Page View** / Full Task Editing / All Task Detail Fields	default
+node	Easy Kanban / **Task Page - Full Page View** / Full Task Editing / Attachments	default
+node	Easy Kanban / **Task Page - Full Page View** / Full Task Editing / Comments Section	default
+node	Easy Kanban / **Task Page - Full Page View** / Full Task Editing / Rich Text Description	default
+node	Easy Kanban / **Task Page - Full Page View** / Full Task Editing / Tags	default
+node	Easy Kanban / **Task Page - Full Page View** / Full Task Editing / Task Relationships	default
+node	Easy Kanban / **Task Page - Full Page View** / Full Task Editing / Watchers & Collaborators	default
+node	Easy Kanban / **Task Page - Full Page View** / Task Flow Chart	default
+node	Easy Kanban / **Task Page - Full Page View** / Task Flow Chart / Fullscreen Mode	default
+node	Easy Kanban / **Task Page - Full Page View** / Task Flow Chart / Navigate to Related Tasks	default
+node	Easy Kanban / **Task Page - Full Page View** / Task Flow Chart / Status Filter	default
+node	Easy Kanban / **Task Page - Full Page View** / Task Flow Chart / Visual Dependency Tree	default
+node	Easy Kanban / **Task Page - Full Page View** / Task Flow Chart / Zoom & Pan	default
+node	Easy Kanban / **Theme**	default
+node	Easy Kanban / **Theme** / Dark Mode	default
+node	Easy Kanban / **Theme** / Light Mode	default
+node	Easy Kanban / **Theme** / Persistent Theme Choice	default
+node	Easy Kanban / **Theme** / System Preference Detection	default
+node	Easy Kanban / **Tools & View Controls**	default
+node	Easy Kanban / **Tools & View Controls** / Search Toggle	default
+node	Easy Kanban / **Tools & View Controls** / Search Toggle / Show/Hide Search Panel	default
+node	Easy Kanban / **Tools & View Controls** / Task Card Size Toggle	default
+node	Easy Kanban / **Tools & View Controls** / Task Card Size Toggle / Compact	default
+node	Easy Kanban / **Tools & View Controls** / Task Card Size Toggle / Expanded	default
+node	Easy Kanban / **Tools & View Controls** / Task Card Size Toggle / Shrink	default
+node	Easy Kanban / **Tools & View Controls** / View Mode Toggle	default
+node	Easy Kanban / **Tools & View Controls** / View Mode Toggle / Gantt Chart	default
+node	Easy Kanban / **Tools & View Controls** / View Mode Toggle / Kanban Board	default
+node	Easy Kanban / **Tools & View Controls** / View Mode Toggle / List View	default
+node	Easy Kanban / **User Profile**	default
+node	Easy Kanban / **User Profile** / App Settings Tab	default
+node	Easy Kanban / **User Profile** / App Settings Tab / Activity Feed Toggle	default
+node	Easy Kanban / **User Profile** / App Settings Tab / Task Delete Confirmation	default
+node	Easy Kanban / **User Profile** / Notifications Tab	default
+node	Easy Kanban / **User Profile** / Notifications Tab / Notification Preferences	default
+node	Easy Kanban / **User Profile** / Profile Tab	default
+node	Easy Kanban / **User Profile** / Profile Tab / Account Deletion	default
+node	Easy Kanban / **User Profile** / Profile Tab / Account Deletion / Confirmation Input	default
+node	Easy Kanban / **User Profile** / Profile Tab / Avatar Delete	default
+node	Easy Kanban / **User Profile** / Profile Tab / Avatar Upload	default
+node	Easy Kanban / **User Profile** / Profile Tab / Display Name Edit	default
+type	mindmap

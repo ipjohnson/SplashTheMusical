@@ -1,0 +1,30 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a341d6e300136392
+layout	1
+graph	TB	50	20	50	8	8
+node	proj		237.65625	45
+node	program		152	45
+node	factory		152.84375	45
+node	runner		152.34375	45
+node	yaml		152	66
+node	agent		157.296875	45
+edge	runner	factory	L_runner_factory_0	1	1	29.578125	21	10	c
+edge	factory	yaml	L_factory_yaml_0	1	1	33.46875	21	10	c
+edge	factory	agent	L_factory_agent_0	1	1	0	0	10	c
+edge	program	runner	L_program_runner_0	1	1	0	0	10	c
+edge	program	yaml	L_program_yaml_0	1	1	0	0	10	c
+edge	program	agent	L_program_agent_0	1	1	0	0	10	c
+size	498.3046875	409
+place	proj	126.828125	30.5	237.65625	45
+place	program	371.65625	30.5	152	45
+place	factory	141.296875	241.5	152.84375	45
+place	runner	141.296875	125.5	152.34375	45
+place	yaml	207.0078125	368	152	66
+place	agent	411.65625	368	157.296875	45
+route	runner	factory	L_runner_factory_0	141.296875	183.5	141.296875,148 141.296875,183.5 141.296875,219
+route	factory	yaml	L_factory_yaml_0	141.296875	299.5	141.296875,264 141.296875,299.5 175.3514484489051,335
+route	factory	agent	L_factory_agent_0			206.48292699353448,264 309.33203125,299.5 378.0461051551095,345.5
+route	program	runner	L_program_runner_0			295.65625,46.17116597707387 141.296875,78 141.296875,103
+route	program	yaml	L_program_yaml_0			332.6605674342105,53 289.33203125,78 289.33203125,125.5 289.33203125,183.5 289.33203125,241.5 289.33203125,299.5 246.66765510948906,335
+route	program	agent	L_program_agent_0			390.6036184210526,53 411.65625,78 411.65625,125.5 411.65625,183.5 411.65625,241.5 411.65625,299.5 411.65625,345.5

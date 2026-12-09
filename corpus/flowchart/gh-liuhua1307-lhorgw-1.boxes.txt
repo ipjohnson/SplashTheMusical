@@ -1,0 +1,27 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e9ad8d40fd379872
+box	edge	AdminAPI --> AC1	164	430.65	282	46.983
+box	edge	AdminAPI --> AC2	164	485.967	282	47.483
+box	edge	DEL --> AC1	390	438.45	56	39.7
+box	edge	DEL --> AC2	390	485.95	56	39.7
+box	edge	L1 --> L2	390	216.4	56	45.35
+box	edge	L2 --> L3	602	158.4	56	50.6
+box	edge	LOCK --> L3	602	93	56	50.6
+box	edge	Query --> L1	164	261.75	70	0
+box	edge	STALE --> L2	390	156.25	56	45.35
+box	group	AdminCache	214	358.75	440.641	217.3
+box	group	GWCache	214	12	631.625	306.75
+box	node	AC1	450	412.05	168.188	45
+box	node	AC2	450	507.05	180.641	45
+box	node	AdminAPI	12	459.3	152	45
+box	node	DEL	238	459.55	152	45
+box	node	L1	238	228.75	152	66
+box	node	L2	450	176	152	66
+box	node	L3	662	118	159.625	66
+box	node	LOCK	450	60	152	66
+box	node	Query	12	239.25	152	45
+box	node	STALE	238	133.75	152	45
+canvas	4	4	849.625	580.05
+font	Liberation Sans	332
+font	蘋方-簡	48

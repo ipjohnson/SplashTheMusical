@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7d8317ca099c0a5d
+accept	yes
+card	Done	Design data model	Design data model
+card	Done	Parse AST	Parse AST
+card	In Progress	Implement renderer	Implement renderer
+card	Todo	Write docs	Write docs
+card	Todo	Write tests	Write tests
+column	Done	Done
+column	In Progress	In Progress
+column	Todo	Todo
+drawn	yes
+label	Design data model
+label	Done
+label	Implement renderer
+label	In Progress
+label	Parse AST
+label	Todo
+label	Write docs
+label	Write tests
+type	kanban

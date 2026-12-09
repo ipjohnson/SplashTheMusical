@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant W as Workflow
+    participant P as apm-prep job
+    participant A as apm job (matrix)
+    participant Ext as create-github-app-token
+    participant R as agent job
+
+    W->>P: trigger
+    rect rgb(255, 247, 200)
+        Note over P,A: NEW: matrix fan-out per credential group
+        P->>A: groups[] (JSON)
+        A->>Ext: mint installation token (per group)
+        Ext-->>A: token
+        A->>A: pack and upload apm-<group-id>
+    end
+    A-->>R: artifacts apm-*
+    Note over R: validate count vs manifest, restore via bundles-file

@@ -1,0 +1,27 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fcd94418b344d98b
+box	actor	p2p1	200	0	150	73
+box	actor	p2p2	521	0	150	73
+box	actor	pap1	0	0	150	73
+box	actor	pap2	721	0	150	73
+box	actor-bottom	p2p1	200	521	150	73
+box	actor-bottom	p2p2	521	521	150	73
+box	actor-bottom	pap1	0	521	150	73
+box	actor-bottom	pap2	721	521	150	73
+box	message	p2p1 --> p2p1	276	159.381	45	23.238
+box	message	p2p1 --> p2p1 #2	276	233.381	45	23.238
+box	message	p2p1 --> p2p1 #3	276	307.381	45	23.238
+box	message	p2p1 --> p2p1 #4	276	381.381	45	23.238
+box	message	p2p1 --> p2p2	276	457	313	0
+box	message	p2p2 --> pap2	597	501	192	0
+box	message	pap1 --> p2p1	76	117	192	0
+box	message-text	p2p1 --> p2p1	152.467	137.356	247.066	18.578
+box	message-text	p2p1 --> p2p1 #2	46.254	211.356	459.492	18.578
+box	message-text	p2p1 --> p2p1 #3	93.356	285.356	365.287	18.578
+box	message-text	p2p1 --> p2p1 #4	111.122	359.356	329.757	18.578
+box	message-text	p2p1 --> p2p2	307.667	433.356	250.666	18.578
+box	message-text	p2p2 --> pap2	643.672	477.356	98.656	18.578
+box	message-text	pap1 --> p2p1	127.113	93.356	89.774	18.578
+canvas	-50	-10	971	645
+font	Liberation Sans	610

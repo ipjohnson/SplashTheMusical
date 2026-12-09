@@ -1,0 +1,5 @@
+flowchart TD
+  A[azd auth login] --> B[azd up]
+  B --> C[Provision infra via Bicep]
+  C --> D[Print post-deployment steps]
+  D --> E[Application URL printed]

@@ -1,0 +1,64 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ae788dc7f2b0372c
+accept	yes
+drawn	yes
+edge	domainchecker	B	fastapi	T	none	none
+edge	fastapi	R	aimodel	L	none	none
+edge	main	B	privacy	T	none	none
+edge	main	R	renderer	L	none	none
+edge	privacy	B	blocklists	T	none	none
+edge	privacy	R	tracker	L	none	none
+edge	renderer	B	webview	T	none	none
+edge	renderer	R	ui	L	none	none
+edge	threateye	B	domainchecker	T	none	none
+edge	tracker	R	threateye	L	none	none
+group	backend	Backend Services
+group	browser	Bharat Browser Core
+group	extensions	Extensions
+group	security	Security Layer
+icon	aimodel	disk
+icon	backend	disk
+icon	blocklists	disk
+icon	browser	cloud
+icon	domainchecker	database
+icon	extensions	database
+icon	fastapi	server
+icon	i18n	database
+icon	main	server
+icon	privacy	server
+icon	renderer	server
+icon	security	server
+icon	threateye	server
+icon	tracker	server
+icon	ui	server
+icon	webview	internet
+label	AI Threat Model
+label	Backend Services
+label	Bharat Browser Core
+label	Domain Checker
+label	Extensions
+label	FastAPI Backend
+label	Internationalization
+label	Main Process
+label	Privacy Blocker
+label	Privacy Lists
+label	Renderer Process
+label	Security Layer
+label	ThreatEye Scanner
+label	Tracker Blocking
+label	UI Components
+label	WebView Engine
+service	aimodel	AI Threat Model	backend
+service	blocklists	Privacy Lists	backend
+service	domainchecker	Domain Checker	extensions
+service	fastapi	FastAPI Backend	backend
+service	i18n	Internationalization	extensions
+service	main	Main Process	browser
+service	privacy	Privacy Blocker	security
+service	renderer	Renderer Process	browser
+service	threateye	ThreatEye Scanner	security
+service	tracker	Tracker Blocking	security
+service	ui	UI Components	browser
+service	webview	WebView Engine	browser
+type	architecture

@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 17ec9e665ef1ebef
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AUTH	POLICY	none	arrow	solid
+edge	CLIENT	TLS	none	arrow	solid	HTTPS
+edge	DIRECT	AUTH	none	arrow	dotted	403 without valid gateway secret
+edge	HEADER	AUTH	none	arrow	solid	HTTPS
+edge	POLICY	FOUNDRY	none	arrow	solid	HTTPS + managed identity token
+edge	TLS	WAF	none	arrow	solid
+edge	WAF	HEADER	none	arrow	solid
+group	AGW	Application Gateway (WAF_v2)	HEADER,TLS,WAF
+group	APIM	Azure API Management	AUTH,POLICY
+node	AUTH	Verify gateway secret and organization key	rect
+node	CLIENT	GitHub Copilot client GitHub.com, VS Code, or CLI	rect
+node	DIRECT	Direct call to public APIM hostname	rect
+node	FOUNDRY	Microsoft Foundry Model deployment	rect
+node	HEADER	Set X-AppGw-Secret	rect
+node	POLICY	Apply per-org policies and select backend	rect
+node	TLS	Terminate client TLS	rect
+node	WAF	WAF inspection	rect
+type	flowchart-v2

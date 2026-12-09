@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 503975770540735a
+accept	yes
+actor	A	plugin A	participant
+actor	ClientApp	ClientApp	participant
+actor	opae	opae	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	A	opae	dashed	filled	A_handle
+message	ClientApp	opae	solid	filled	fpgaOpen(token)
+message	opae	A	solid	filled	fpgaOpen(A_token)
+message	opae	ClientApp	dashed	filled	handle
+message	opae	opae	solid	filled	unwrap(token)->(adapter_table, A_token)
+message	opae	opae	solid	filled	wrap(A_handle)->handle
+type	sequence

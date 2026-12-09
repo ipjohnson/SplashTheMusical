@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4fcc7de231d30a03
+accept	yes
+actor	Export	export_trial()	participant
+actor	Job	Job	participant
+actor	MLflow	MLflow	participant
+actor	Plugin	OtelPlugin	participant
+block	loop	each trial completes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Export	Export	solid	filled	ATIF → OTel ResourceSpans
+message	Export	MLflow	solid	filled	POST /v1/traces (protobuf)
+message	Job	Plugin	solid	filled	on_job_start(job)
+message	Job	Plugin	solid	filled	on_trial_ended(event)
+message	Plugin	Export	solid	filled	export_trial(trial_dir, uploader)
+message	Plugin	Plugin	solid	filled	create uploader, register hook
+type	sequence

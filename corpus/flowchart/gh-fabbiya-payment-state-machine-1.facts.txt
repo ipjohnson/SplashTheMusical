@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c9f9a3eedfaefc43
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid	success
+edge	D	F	none	arrow	solid	failure
+edge	E	G	none	arrow	solid
+edge	F	I	none	arrow	solid
+edge	G	H	none	arrow	solid
+group	Terminal	Terminal	A,B
+node	A	Sale queued locally	rect
+node	B	OFFLINE_QUEUED	rect
+node	C	Connectivity restored	rect
+node	D	RETRY_REQUESTED => OFFLINE_SYNCING	rect
+node	E	OFFLINE_SYNC_SUCCEEDED	rect
+node	F	OFFLINE_SYNC_FAILED	rect
+node	G	CAPTURED	rect
+node	H	SETTLEMENT_RECEIVED => RECONCILIATION_PENDING	rect
+node	I	OFFLINE_REJECTED	rect
+type	flowchart-v2

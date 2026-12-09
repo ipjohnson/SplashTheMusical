@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 215775fbea79d617
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	X	none	arrow	solid
+edge	B	X	none	arrow	solid
+edge	D	Z	none	arrow	solid
+edge	E	Z	none	arrow	solid
+edge	X	Z	none	arrow	solid
+edge	Z	Y	none	arrow	solid	Notify Property Changed
+node	A	Text Change	rect
+node	B	Compilation Change	rect
+node	D	Expand Node	rect
+node	E	Filter Data	rect
+node	X	documentSymbolQueue	rounded
+node	Y	WPF TreeView	rect
+node	Z	updateViewModelStateQueue	rounded
+type	flowchart-v2

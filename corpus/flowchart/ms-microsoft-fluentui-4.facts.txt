@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dc6a1cb68a5f316c
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	E2E	none	arrow	solid	e2e
+edge	C	T	none	arrow	solid	test
+edge	C	TC	none	arrow	solid	type-check
+edge	E2E	END	none	arrow	solid
+edge	START	A	none	arrow	solid
+edge	T	END	none	arrow	solid
+edge	TC	END	none	arrow	solid
+node	A	A: Install dependencies shared react- root tmp/rit/react-	rect
+node	B	B: Scaffold project -react--	rect
+node	C	C: Run selected scripts	diam
+node	E2E	e2e (Cypress)	rect
+node	END	End	circle
+node	START	Start	circle
+node	T	test (Jest)	rect
+node	TC	type-check (tsc)	rect
+type	flowchart-v2

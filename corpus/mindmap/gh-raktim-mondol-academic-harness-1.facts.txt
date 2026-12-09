@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 327c6c48816ef9c3
+accept	yes
+drawn	yes
+label	Goals
+label	Project
+label	Risks
+label	Scope creep
+label	Ship v1
+node	Project	circle
+node	Project / Goals	default
+node	Project / Goals / Ship v1	default
+node	Project / Risks	default
+node	Project / Risks / Scope creep	default
+type	mindmap

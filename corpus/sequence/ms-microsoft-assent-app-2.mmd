@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant U as User
+    participant C as Component
+    participant S as Shared/Sagas
+    participant A as Auth Service
+    participant B as Backend API
+
+    U->>C: Login Request
+    C->>S: Dispatch Login Action
+    S->>A: Authenticate User
+    A->>S: Return Tokens
+    S->>B: API Call with Token
+    B->>S: Return User Data
+    S->>C: Update State
+    C->>U: Show Authenticated UI

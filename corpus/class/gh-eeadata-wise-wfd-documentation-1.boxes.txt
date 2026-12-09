@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5d4bfb95228fc207
+box	class	CostRecovery	219.43	8	131.609	72
+box	class	CostRecoveryPerService	178.063	130	214.344	72
+box	class	Document	8	252	120.063	72
+box	class	VolumeRevenueCostPerService	442.406	130	265.594	72
+box	class	dcMetadata	8	130	120.063	72
+box	relation	CostRecovery --> CostRecoveryPerService	285.234	80	0	50
+box	relation	CostRecovery --> VolumeRevenueCostPerService	351.039	57.843	224.164	72.157
+box	relation	CostRecovery --> dcMetadata	68.031	62.481	151.399	67.519
+box	relation	dcMetadata --> Document	68.031	202	0	44
+canvas	0	0	716	332
+font	Liberation Sans	304

@@ -1,0 +1,43 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fe1a92fdc478bdae
+box	edge	chain --> result2	409.469	1381	0	57
+box	edge	custom --> store	370.209	1518.5	231.259	66.5
+box	edge	eval --> chain	409.469	1254	0	57
+box	edge	factory --> which2	409.469	855	0	36
+box	edge	has --> factory	273.901	599.833	135.568	122.167
+box	edge	has --> none	88	599.833	135.568	354.167
+box	edge	none --> store	88	1003	203.009	582
+box	edge	onfailure --> has	273.901	414	85.341	61.167
+box	edge	onsuccess --> has	138.227	414	85.341	61.167
+box	edge	out --> store	185	1402	132.409	183
+box	edge	result --> which	248.734	57	0	36
+box	edge	result2 --> store	343.809	1529	65.659	56
+box	edge	which --> onfailure	273.901	242.833	85.341	122.167
+box	edge	which --> onsuccess	138.227	242.833	85.341	122.167
+box	edge	which2 --> custom	447.219	1028.25	154.25	420.25
+box	edge	which2 --> eval	409.469	1066	0	97
+box	edge	which2 --> out	185	1028.25	186.719	261.75
+box	edge-label	has --> factory	398.469	665	21.797	21
+box	edge-label	has --> none	80	665	15.578	21
+box	edge-label	which --> onfailure	344.242	308	29.578	21
+box	edge-label	which --> onsuccess	125.727	308	24.125	21
+box	edge-label	which2 --> custom	578.469	1200	45.125	21
+box	edge-label	which2 --> eval	367.469	1106	83.281	21
+box	edge-label	which2 --> out	129	1106	111.297	21
+box	node	chain	301	1315	216.938	66
+box	node	custom	525.469	1452.5	152	66
+box	node	eval	333.469	1167	152	87
+box	node	factory	333.469	726	152	129
+box	node	has	163.734	454	171	171
+box	node	none	12	958	152	45
+box	node	onfailure	271.266	369	175.953	45
+box	node	onsuccess	45.188	369	186.078	45
+box	node	out	109	1294	152	108
+box	node	result	172.734	12	152	45
+box	node	result2	333.469	1442	152	87
+box	node	store	254.609	1589	152	87
+box	node	which	163.734	97	171	171
+box	node	which2	324.469	895	171	171
+canvas	4	4	681.469	1680
+font	Liberation Sans	930

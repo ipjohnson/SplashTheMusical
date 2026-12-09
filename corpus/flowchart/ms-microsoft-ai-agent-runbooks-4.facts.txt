@@ -1,0 +1,41 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 55371ba82b8f6bcc
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	C	R	none	arrow	solid
+edge	C	S	none	arrow	solid
+edge	D	G	none	arrow	solid
+edge	E	G	none	arrow	solid	Yes
+edge	E	X	none	arrow	solid	No
+edge	G	O	none	arrow	solid
+edge	H	Q	none	arrow	solid
+edge	K	H	none	arrow	solid
+edge	M	G	none	arrow	solid
+edge	O	H	none	arrow	solid
+edge	O	K	none	arrow	solid
+edge	P	S	none	arrow	solid
+edge	Q	SH	none	arrow	solid	Email, Teams post or share
+edge	Q	W	none	arrow	solid	queue-pulse only: priority, follow-up by or queue, batch cap 10
+edge	R	S	none	arrow	dotted
+edge	S	E	none	arrow	solid
+edge	U	C	none	arrow	solid
+node	C	Cowork session	rect
+node	D	Service plugin cases, SLA KPI instances, incidents, accounts, knowledge articles	rect
+node	E	Selected environment matches the approved one?	diam
+node	G	Gather evidence built-in Service skills as plan steps	rect
+node	H	Human review	rect
+node	K	service-review-deck, optional PowerPoint via the built-in skill	rect
+node	M	Outlook, Teams, calendar, OneDrive and SharePoint signals	rect
+node	O	Brief, ledgers, patterns or outlines record links and source gaps	rect
+node	P	Prompt parameters environment, queues, key accounts, window, thresholds	rect
+node	Q	Cowork approval dialog per action during the pilot	diam
+node	R	service-concierge route only, no data access	rect
+node	S	One package skill leader 360 / escalation brief / queue pulse queue pattern / knowledge gap pattern	rect
+node	SH	Recipients or destination	rect
+node	U	Service leader or chief of staff on demand or approved Monday schedule	rect
+node	W	Dynamics 365 record update	rect
+node	X	State the mismatch in Source gaps and stop	rect
+type	flowchart-v2

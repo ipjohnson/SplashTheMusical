@@ -172,11 +172,12 @@ internal static class FlowchartWriter
 	};
 
 	/// <summary>
-	/// The text of a label in brackets or pipes, or <c>null</c> when it would not read back the same. An empty plain label
-	/// is a space, which the parser trims.
+	/// The text of a label in brackets or pipes, or <c>null</c> when it would not read back the same. An empty plain or
+	/// string label is a space, which the parser trims.
 	/// </summary>
 	private static string? Encode(string label, FlowchartLabelType type, bool trapezoid) => type switch
 	{
+		FlowchartLabelType.String when label.Length == 0 => "\" \"",
 		FlowchartLabelType.String => IsStringText(label) ? "\"" + label + "\"" : null,
 		FlowchartLabelType.Markdown => IsMarkdownText(label) ? "\"`" + label + "`\"" : null,
 		_ when label.Length == 0 => " ",

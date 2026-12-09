@@ -1,0 +1,36 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 54f083d420a5c153
+accept	yes
+annotation	Comment	«Entity»
+annotation	Issue	«Entity»
+annotation	User	«Entity»
+attribute	Comment	+DateTime CreatedAt
+attribute	Comment	+DateTime DeletedAt
+attribute	Comment	+DateTime UpdatedAt
+attribute	Comment	+String CommentId
+attribute	Comment	+String IssueId
+attribute	Comment	+String Text
+attribute	Comment	+String UserId
+attribute	Issue	+DateTime CreatedAt
+attribute	Issue	+DateTime DeletedAt
+attribute	Issue	+DateTime UpdatedAt
+attribute	Issue	+String IssueId
+attribute	Issue	+String Label
+attribute	Issue	+String UserId
+attribute	User	+DateTime CreatedAt
+attribute	User	+DateTime DeletedAt
+attribute	User	+DateTime UpdatedAt
+attribute	User	+String FirstName
+attribute	User	+String LastName
+attribute	User	+String UserId
+class	Comment	Comment
+class	Issue	Issue
+class	User	User
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+relation	Issue	Comment	arrow	none	dashed	contained in	1	*
+relation	User	Comment	arrow	none	dashed	created by	1	*
+relation	User	Issue	arrow	none	dashed	created by	1	*
+type	classDiagram

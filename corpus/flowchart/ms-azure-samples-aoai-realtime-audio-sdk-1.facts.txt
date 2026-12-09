@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 02289ead23a8a2fb
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	arrow	arrow	solid	WebSocket
+edge	B	C	arrow	arrow	solid	RT Protocol
+node	A	Browser Client	rect
+node	B	Intermediary Service	rect
+node	C	Azure OpenAI/OpenAI	rect
+type	flowchart-v2

@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 93821328293cd71d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Agent	Tools	none	arrow	solid
+edge	Draft	Human	none	arrow	solid
+edge	Lead	Agent	none	arrow	solid
+edge	Sales	Draft	none	arrow	solid
+edge	Search	Draft	none	arrow	solid
+edge	Support	Draft	none	arrow	solid
+edge	Tools	Sales	none	arrow	solid
+edge	Tools	Search	none	arrow	solid
+edge	Tools	Support	none	arrow	solid
+node	Agent	Copilot agent mode	rect
+node	Draft	Draft floor handoff	rect
+node	Human	Human checks evidence	rect
+node	Lead	Floor lead prompt	rect
+node	Sales	SalesOrders and SalesOrderLines	rect
+node	Search	Docs vector search	rect
+node	Support	SupportTickets and SupportChats	rect
+node	Tools	SQL MCP tools	rect
+type	flowchart-v2

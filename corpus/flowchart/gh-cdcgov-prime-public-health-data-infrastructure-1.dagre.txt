@@ -1,0 +1,16 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2af10f320ff9b593
+layout	1
+graph	LR	50	20	50	8	8
+node	SFTP		152	45
+node	raw		152	45
+node	decrypted		152	45
+edge	SFTP	raw	L_SFTP_raw_0	1	1	91.84375	21	10	c
+edge	raw	decrypted	L_raw_decrypted_0	1	1	101.9375	21	10	c
+size	765.78125	61
+place	SFTP	84	30.5	152	45
+place	raw	377.84375	30.5	152	45
+place	decrypted	681.78125	30.5	152	45
+route	SFTP	raw	L_SFTP_raw_0	230.921875	30.5	160,30.5 230.921875,30.5 301.84375,30.5
+route	raw	decrypted	L_raw_decrypted_0	529.8125	30.5	453.84375,30.5 529.8125,30.5 605.78125,30.5

@@ -1,0 +1,32 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7a971254c7e4676c
+box	actor	Agent1	429	0	150	73
+box	actor	Agent2	629	0	150	73
+box	actor	Agent3	831.5	0	150	73
+box	actor	Orchestrator	229	0	150	73
+box	actor	User	0	0	150	73
+box	actor-bottom	Agent1	429	492	150	73
+box	actor-bottom	Agent2	629	492	150	73
+box	actor-bottom	Agent3	831.5	492	150	73
+box	actor-bottom	Orchestrator	229	492	150	73
+box	actor-bottom	User	0	492	150	73
+box	message	Agent1 --> Orchestrator	311	205	192	0
+box	message	Agent2 --> Orchestrator	311	293	392	0
+box	message	Agent3 --> Orchestrator	311	381	594.5	0
+box	message	Orchestrator --> Agent1	305	161	192	0
+box	message	Orchestrator --> Agent2	305	249	392	0
+box	message	Orchestrator --> Agent3	305	337	594.5	0
+box	message	Orchestrator --> User	82	425	221	0
+box	message	User --> Orchestrator	76	117	221	0
+box	message-text	Agent1 --> Orchestrator	347.014	182.43	119.971	16.554
+box	message-text	Agent2 --> Orchestrator	466.122	270.43	81.755	16.554
+box	message-text	Agent3 --> Orchestrator	567.122	358.43	81.755	16.554
+box	message-text	Orchestrator --> Agent1	347.675	138.43	106.651	17.113
+box	message-text	Orchestrator --> Agent2	404.297	226.43	193.407	17.113
+box	message-text	Orchestrator --> Agent3	542.004	314.43	119.993	17.113
+box	message-text	Orchestrator --> User	138.78	402.43	108.44	16.554
+box	message-text	User --> Orchestrator	107.713	94.43	158.575	16.554
+box	note	Sequential: Each step waits for previous	50	435	881.5	37
+canvas	-50	-10	1081.5	616
+font	Liberation Sans	576

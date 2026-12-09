@@ -1,0 +1,33 @@
+flowchart TD
+    subgraph Patient["📞 Patient Call"]
+        A[Patient calls triage line]
+    end
+
+    subgraph Triage["🩺 Triage Agent"]
+        B[Verify patient identity]
+        C[Symptom assessment]
+        D[Search clinical KB]
+        E{Urgency level?}
+    end
+
+    subgraph Routing["🔀 Routing"]
+        F[Schedule appointment]
+        G[Handoff to RN]
+        H[Transfer to 911]
+    end
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E -->|"ROUTINE"| F
+    E -->|"URGENT"| G
+    E -->|"EMERGENCY"| H
+
+    classDef patient fill:#3498db,stroke:#2c3e50,color:#fff
+    classDef triage fill:#2ecc71,stroke:#27ae60,color:#fff
+    classDef routing fill:#e67e22,stroke:#d35400,color:#fff
+
+    class A patient
+    class B,C,D,E triage
+    class F,G,H routing

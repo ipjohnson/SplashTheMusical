@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a0fa4eedcad9e24b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	E	L	none	arrow	solid
+edge	I	E	none	arrow	solid
+edge	L	P	none	arrow	solid
+edge	P	S	none	arrow	solid
+edge	S	F	none	arrow	solid
+edge	S	R	none	arrow	solid
+node	E	Source and GitHub evidence	rect
+node	F	Separate remediation issues	rect
+node	I	Closed sprint inventory	rect
+node	L	Specialist review lanes	rect
+node	P	Separate findings-first packets	rect
+node	R	Canonical review register handoff	rect
+node	S	Cross-sprint synthesis	rect
+type	flowchart-v2

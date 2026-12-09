@@ -1,0 +1,29 @@
+flowchart TB
+    subgraph Frontend["Frontend - Angular - Port 4200"]
+        UI[Angular UI]
+    end
+
+    subgraph API["TypeScript API - Express.js - Port 4000"]
+        subgraph LLAMA["LlamaIndex.TS Orchestration Layer"]
+            subgraph AGENTS["Multi-Agent Workflow"]
+                TA[TravelAgent<br/>Triage/Root]
+                CQA[CustomerQueryAgent]
+                DRA[DestinationRecommendationAgent]
+                IPA[ItineraryPlanningAgent]
+                EA[EchoAgent]
+            end
+            subgraph MCP_CLIENT["MCP Client Integration"]
+                HTTP[HTTP MCP Client<br/>TypeScript]
+                SSE[SSE MCP Client<br/>TypeScript]
+            end
+        end
+    end
+
+    subgraph TOOLS["MCP Tool Servers"]
+        CQ[Customer Query<br/>C#/.NET<br/>Port 5001]
+        DR[Destination Recommend<br/>Java<br/>Port 5002]
+        IP[Itinerary Planning<br/>Python<br/>Port 5003]
+    end
+
+    UI -->|HTTP/SSE| API
+    LLAMA -->|MCP Protocol| TOOLS

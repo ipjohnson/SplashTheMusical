@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0fb469374593f86f
+box	axis	x-left	67.406	476.203	159.188	17
+box	axis	x-right	297.625	476.203	162.75	17.32
+box	axis	y-bottom	2.203	315.867	17.32	94.266
+box	axis	y-top	2.203	102.094	17.32	97.813
+box	point	Coggle	243.984	167.2	38.031	21.797
+box	point	ConceptMap AI	268.369	252	82.063	21.797
+box	point	MindMeister	323.12	209.6	65.359	21.797
+box	point	Miro	390.528	294.4	23.344	21.797
+box	point	Our Target Product	398.014	124.8	101.172	21.797
+box	point	XMind	338.792	252	34.016	21.797
+box	quadrant	1	263	45	232	212
+box	quadrant	2	31	45	232	212
+box	quadrant	3	31	257	232	212
+box	quadrant	4	263	257	232	212
+box	title	"Feature Richness vs. Usability"	108.406	6.406	283.188	22.15
+canvas	0	0	500	500
+font	Liberation Sans	442

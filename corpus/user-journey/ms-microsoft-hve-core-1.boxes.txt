@@ -1,0 +1,31 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source beba2cca21dbb371
+box	face	Act / Generate backlog items	1736.297	285	30	30
+box	face	Act / Prioritize gaps	1536.297	315	30	30
+box	face	Act / Produce handoff and optional manifest	1936.297	285	30	30
+box	face	Assess / Inventory capabilities	936.297	315	30	30
+box	face	Assess / Map standards	1136.297	315	30	30
+box	face	Assess / Review evidence	1336.297	285	30	30
+box	face	Start / Choose entry mode	336.297	285	30	30
+box	face	Start / Confirm disclaimer and attribution	536.297	315	30	30
+box	face	Start / Describe repository and release surfaces	736.297	285	30	30
+box	person	Planner	50	51.996	55.139	18.005
+box	person	Release manager	50	71.996	126.266	18.323
+box	person	Security reviewer	50	91.996	122.703	18.323
+box	person	User	50	111.996	33.805	18.005
+box	section	Act	1476.297	50	550	50
+box	section	Assess	876.297	50	550	50
+box	section	Start	276.297	50	550	50
+box	task	Act / Generate backlog items	1676.297	110	150	50
+box	task	Act / Prioritize gaps	1476.297	110	150	50
+box	task	Act / Produce handoff and optional manifest	1876.297	110	150	50
+box	task	Assess / Inventory capabilities	876.297	110	150	50
+box	task	Assess / Map standards	1076.297	110	150	50
+box	task	Assess / Review evidence	1276.297	110	150	50
+box	task	Start / Choose entry mode	276.297	110	150	50
+box	task	Start / Confirm disclaimer and attribution	476.297	110	150	50
+box	task	Start / Describe repository and release surfaces	676.297	110	150	50
+box	title	SSSC Planner User Journey	276.297	-5.008	450.723	37.019
+canvas	0	-25	2352.594	540
+font	Liberation Sans	586

@@ -1,0 +1,34 @@
+sequenceDiagram
+title Configuring a Managed Clean Room
+
+box green Off Azure
+    actor User1 as Fabrikam
+    actor User2 as Contosso
+    actor User3 as Auditor
+end
+
+actor Owner as Litware
+
+box brown AME Tenant
+    participant FE as Workload<br>Frontend<br>(Dataplane API)
+end
+
+box purple Litware Tenant
+    participant CGS as Clean Room<br>Governance
+end
+
+    Owner->>+FE: Add Users:<br>Fabrikam@live<br>Contosso@facebook<br>Auditor
+    FE->>CGS: Add users
+    FE--)-Owner: <br>
+
+    User1->>+FE: Login
+    FE--)-User1: Logged in
+    User1->>+FE: Publish dataset1
+    FE->>CGS: Store dataset1
+    FE--)-User1: <br>
+
+    User2->>+FE: Login
+    FE--)-User2: Logged in
+    User2->>+FE: Publish dataset2
+    FE->>CGS: Store dataset2
+    FE--)-User2: <br>

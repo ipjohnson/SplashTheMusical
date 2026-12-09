@@ -1,0 +1,24 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 164a513ee9d0a732
+box	actor	app	0	0	150	73
+box	actor	mts	544	0	150	73
+box	actor	sensor	272	0	150	73
+box	actor	soo	876	0	150	73
+box	actor-bottom	app	0	360	150	73
+box	actor-bottom	mts	544	360	150	73
+box	actor-bottom	sensor	272	360	150	73
+box	actor-bottom	soo	876	360	150	73
+box	message	app --> sensor	76	208	264	0
+box	message	mts --> sensor	354	296	264	0
+box	message	sensor --> app	82	340	264	0
+box	message	sensor --> mts	348	252	264	0
+box	message	soo --> mts	626	117	324	0
+box	message-text	app --> sensor	107.147	184.856	201.706	17.235
+box	message-text	mts --> sensor	428.706	272.856	114.587	17.235
+box	message-text	sensor --> app	156.706	316.856	114.587	17.235
+box	message-text	sensor --> mts	379.147	228.856	201.706	17.235
+box	message-text	soo --> mts	680.482	93.856	215.036	17.68
+box	note	SOO provides config for each sensor	644	127	282	37
+canvas	-50	-10	1126	484
+font	Liberation Sans	420

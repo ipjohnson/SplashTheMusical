@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7a4f91a2f925feaa
+box	edge	DataAnalysis / StandardWorkflows	260.132	130.136	32.876	97.48
+box	edge	DataAnalysis / StandardWorkflows / Grafana	78.856	117.148	161.532	13.235
+box	edge	DataAnalysis / StandardWorkflows / Prometheus	260.718	46.002	21.488	55.919
+box	node	DataAnalysis	239.597	183.624	116.41	116.41
+box	node	DataAnalysis / StandardWorkflows	166.119	98.923	178.438	34
+box	node	DataAnalysis / StandardWorkflows / Grafana	15	114.607	97.812	34
+box	node	DataAnalysis / StandardWorkflows / Prometheus	224.454	15	126.266	34
+canvas	5	5	361.007	305.034
+font	Liberation Sans	92

@@ -21,6 +21,12 @@ zenuml/fuzz-61d15d8b779a83bb	pass
 zenuml/fuzz-975fb7d26af731a8	pass
 zenuml/fuzz-cfb8867f0e6c96ed	pass
 zenuml/fuzz-d01b31387ea4476e	pass
+zenuml/gh-bvolpato-mermaid-go-renderer-1	pass
+zenuml/gh-evotecit-chartforgex-1	pass
+zenuml/gh-mohammadraziei-mermaidx-2	pass
+zenuml/gh-reardan-w-2	pass
+zenuml/gh-robog-two-mermaid-compiler-rust-2	pass
+zenuml/gh-sci-gen-diagram-pptx-1	pass
 zenuml/mermaider-zenuml-assigned-creation	pass
 zenuml/mermaider-zenuml-booking	pass
 zenuml/mermaider-zenuml-call-context	pass

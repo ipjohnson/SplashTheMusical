@@ -1,0 +1,66 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b53995cf688c7ecb
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	C	EG1	none	arrow	solid
+edge	C	EG2	none	arrow	solid
+edge	C	HTML	none	arrow	solid
+edge	E	HTML	none	arrow	solid
+edge	F	HTML	none	arrow	solid
+edge	FO	HTML	none	arrow	solid
+edge	H	HTML	none	arrow	solid
+edge	HE	HTML	none	arrow	solid
+edge	IDX	C	none	arrow	solid	events
+edge	IDX	E	none	arrow	solid	ecosystem
+edge	IDX	F	none	arrow	solid	featured
+edge	IDX	FO	none	arrow	solid	navigation.footer
+edge	IDX	H	none	arrow	solid	navigation.header + searchIndex
+edge	IDX	HE	none	arrow	solid	hero
+edge	IDX	L	none	arrow	solid	learningPaths
+edge	IDX	Q	none	arrow	solid	quickLinks
+edge	IDX	T	none	arrow	solid	technologies
+edge	IDX	TM	none	arrow	solid	team
+edge	IDX	V	none	arrow	solid	videos
+edge	L	HTML	none	arrow	solid
+edge	LAYOUT	HTML	none	arrow	solid
+edge	Q	HTML	none	arrow	solid
+edge	SITE	LAYOUT	none	arrow	solid
+edge	T	HTML	none	arrow	solid
+edge	TM	HTML	none	arrow	solid
+edge	TYPES	data	none	arrow	dotted	validates
+edge	V	HTML	none	arrow	solid
+edge	data	IDX	none	arrow	solid
+group	data	src/data (JSON)	CE,ECO,FC,HERO,LP,NAV,QL,SITE,TEAM,TECH,VID
+group	page	src/pages/index.astro	IDX
+node	C	CommunityEvents	rect
+node	CE	community-events.json	rect
+node	E	Ecosystem	rect
+node	ECO	ecosystem.json	rect
+node	EG1	EventGroup first-party	rect
+node	EG2	EventGroup community	rect
+node	F	FeaturedContent	rect
+node	FC	featured-content.json	rect
+node	FO	Footer	rect
+node	H	Header	rect
+node	HE	Hero	rect
+node	HERO	hero.json	rect
+node	HTML	dist/index.html static HTML + CSS + small JS	cyl
+node	IDX	import JSON → typed constants buildSearchIndex	rect
+node	L	LearningPaths	rect
+node	LAYOUT	BaseLayout	rect
+node	LP	learning-paths.json	rect
+node	NAV	navigation.json	rect
+node	Q	QuickLinks	rect
+node	QL	quick-links.json	rect
+node	SITE	site.json	rect
+node	T	Technologies	rect
+node	TEAM	team.json	rect
+node	TECH	technologies.json	rect
+node	TM	Team	rect
+node	TYPES	types/config.ts contracts	fr-rect
+node	V	Videos	rect
+node	VID	video.json	rect
+type	flowchart-v2

@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 81b9eaeab5dcb0ce
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	change	draft	none	arrow	solid
+edge	draft	watch	none	arrow	solid
+edge	final	approve	none	arrow	solid
+edge	ratify	record	none	arrow	solid
+edge	record	final	none	arrow	solid
+edge	watch	change	none	arrow	solid	no
+edge	watch	ratify	none	arrow	solid	yes
+node	approve	Approve	rect
+node	change	Change the file	rect
+node	draft	Draft	rect
+node	final	Final build	rect
+node	ratify	Ratify	rect
+node	record	Record	rect
+node	watch	Right?	diam
+type	flowchart-v2

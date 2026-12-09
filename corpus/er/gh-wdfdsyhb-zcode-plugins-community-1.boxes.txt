@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 22b3a6111865328a
+box	entity	书签	150.563	194	100	81
+box	entity	同步记录	289.125	376	97.125	81
+box	entity	抓取快照	152	376	97.125	81
+box	entity	标签	12	376	100	81
+box	entity	用户	150.563	12	100	81
+box	relation	书签 --> 同步记录	220.563	275	117.125	101
+box	relation	书签 --> 抓取快照	200.563	275	0	101
+box	relation	书签 --> 标签	62	275	118.563	101
+box	relation	用户 --> 书签	200.563	93	0	101
+box	relation-label	书签 --> 同步记录	323.188	315	28.563	21
+box	relation-label	书签 --> 抓取快照	186.063	315	28.563	21
+box	relation-label	书签 --> 标签	47.5	315	28.563	21
+box	relation-label	用户 --> 书签	186.063	133	28.563	21
+canvas	4	4	390.25	461
+font	蘋方-簡	44

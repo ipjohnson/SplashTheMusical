@@ -1,0 +1,24 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d7211f3c5c6cc27d
+layout	1
+graph	LR	50	20	50	8	8
+node	Deploy		152	66
+node	AOAI		152	66
+node	KV		152	66
+node	Shell		152	87
+node	Chat		152	66
+edge	Deploy	AOAI	L_Deploy_AOAI_0	1	1	0	0	10	c
+edge	Deploy	KV	L_Deploy_KV_0	1	1	0	0	10	c
+edge	Shell	KV	L_Shell_KV_0	1	1	200	42	10	c
+edge	Chat	AOAI	L_Chat_AOAI_0	1	1	109.328125	21	10	c
+size	570	335
+place	Deploy	84	41	152	66
+place	AOAI	486	41	152	66
+place	KV	486	263	152	66
+place	Shell	84	283.5	152	87
+place	Chat	84	157	152	66
+route	Deploy	AOAI	L_Deploy_AOAI_0			160,41 285,41 410,41
+route	Deploy	KV	L_Deploy_KV_0			122.12068965517241,74 285,215 410,244.8507462686567
+route	Shell	KV	L_Shell_KV_0	285	283.5	160,283.5 285,283.5 410,270.7512437810945
+route	Chat	AOAI	L_Chat_AOAI_0	285	157	160,157 285,157 428.8189655172414,74

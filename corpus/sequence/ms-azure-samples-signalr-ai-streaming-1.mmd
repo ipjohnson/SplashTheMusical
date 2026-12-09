@@ -1,0 +1,8 @@
+sequenceDiagram
+    Client->>+Server: @gpt instructions?
+    Server->>+OpenAI: instruction
+    OpenAI->>Server: Partial Completion data token
+    OpenAI->>Server: Partial Completion data token
+    Server->>Client:Batch Partial Data
+    OpenAI->>-Server: Partial Completion data token
+    Server->>-Client:Batch Partial Data

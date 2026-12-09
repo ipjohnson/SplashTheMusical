@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0157bf074e7aa642
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	s0	none	arrow	solid
+edge	s0	s1	none	arrow	solid	Up
+edge	s1	s2	none	arrow	solid	Up
+edge	s2	s1	none	arrow	solid	Back
+group	legend	Legend	lg0,lg1
+node	[*]start@root		sm-circ
+node	lg0	Path to the ReachesThree bug	rounded
+node	lg1	Repeats forever, so ReachesThree breaks	rounded
+node	s0	0	rounded
+node	s1	1	rounded
+node	s2	2	rounded
+type	stateDiagram

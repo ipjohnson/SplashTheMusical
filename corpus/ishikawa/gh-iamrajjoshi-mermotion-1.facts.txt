@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9a58a6145e3a3641
+accept	yes
+cause	Process
+cause	Process / Serial steps
+cause	Tools
+cause	Tools / Old compiler
+drawn	yes
+head	Slow build
+label	Old compiler
+label	Process
+label	Serial steps
+label	Slow build
+label	Tools
+type	ishikawa

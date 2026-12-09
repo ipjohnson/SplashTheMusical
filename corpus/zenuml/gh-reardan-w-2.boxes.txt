@@ -1,0 +1,30 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 680739218d1c23ca
+box	fragment	alt accepted	-8.686	773.5	269.186	181
+box	fragment	try	-8.686	424.5	917.186	332
+box	message	Client --> Service	61.826	125.092	131.674	19.158
+box	message	Events --> Service	187.814	235.092	253.686	19.158
+box	message	Payments --> Bank	716.31	497.092	125.69	19.158
+box	message	Repository --> Service	178.821	390.092	134.179	19.158
+box	message	Service --> Audit	187.814	162.092	318.186	19.158
+box	message	Service --> Client	41.821	614.092	151.679	19.158
+box	message	Service --> Client #2	41.821	834.092	151.679	19.158
+box	message	Service --> Client #3	41.821	911.092	151.679	19.158
+box	message	Service --> Client #4	51.814	971.092	141.686	19.158
+box	message	Service --> Payments	177.821	465.092	564.179	19.158
+box	message	Service --> Repository	187.814	357.092	124.186	19.158
+box	message	Service --> Repository #2	177.821	691.092	134.179	19.158
+box	message	Service --> order:Order	187.814	272.092	410.338	19.158
+box	message	order:Order --> Service	178.821	324.092	462.679	19.158
+box	participant	Audit	507	159	78	38
+box	participant	Bank	810	63	78	38
+box	participant	Client	30.047	63	82.906	38
+box	participant	Events	396.043	63	90.914	38
+box	participant	Payments	706.43	63	85.141	38
+box	participant	Repository	259.762	63	118.477	38
+box	participant	Service	159.051	63	82.898	38
+box	participant	order:Order	599.152	269	96.695	38
+box	title	Native call hierarchy	5	7.949	155.597	17.602
+canvas	0	0	920	1046
+font	Liberation Sans	656

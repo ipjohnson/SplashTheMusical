@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 46038ee11467bd48
+accept	yes
+drawn	yes
+label	任务创建
+label	失败重试
+label	对比分析
+label	导出与分享
+label	执行与计算
+label	报告生成
+label	指标计算
+label	推理调度
+label	结果交付
+label	评测平台能力
+label	选择数据集
+label	选择评估对象
+label	配置策略
+node	评测平台能力	circle
+node	评测平台能力 / 任务创建	default
+node	评测平台能力 / 任务创建 / 选择数据集	default
+node	评测平台能力 / 任务创建 / 选择评估对象	default
+node	评测平台能力 / 任务创建 / 配置策略	default
+node	评测平台能力 / 执行与计算	default
+node	评测平台能力 / 执行与计算 / 失败重试	default
+node	评测平台能力 / 执行与计算 / 指标计算	default
+node	评测平台能力 / 执行与计算 / 推理调度	default
+node	评测平台能力 / 结果交付	default
+node	评测平台能力 / 结果交付 / 对比分析	default
+node	评测平台能力 / 结果交付 / 导出与分享	default
+node	评测平台能力 / 结果交付 / 报告生成	default
+type	mindmap

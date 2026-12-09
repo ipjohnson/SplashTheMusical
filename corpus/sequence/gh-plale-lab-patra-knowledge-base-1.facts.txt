@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 718fc06ff1016709
+accept	yes
+actor	EMB	Embedding Service	participant
+actor	HF	HuggingFace / GitHub	participant
+actor	ING	Ingestion Service	participant
+actor	LLM	LLM	participant
+actor	MC	Model Cards / Data Sheet Service	participant
+block	alt	Duplicate found
+config	look	"neo"
+config	sequence.mirrorActors	false
+config	theme	"redux-color"
+divider	New card
+drawn	yes
+message	EMB	ING	dashed	filled	Similar existing cards
+message	HF	ING	dashed	filled	Raw content
+message	HF	ING	solid	filled	Webhook (new model / update)
+message	ING	EMB	solid	filled	Check for duplicates
+message	ING	HF	solid	filled	Fetch README + metadata
+message	ING	LLM	solid	filled	Extract structured fields
+message	ING	MC	solid	filled	Create model card / data sheet
+message	ING	MC	solid	filled	Update existing card
+message	LLM	ING	dashed	filled	Structured model card draft
+preamble-config	sequence.mirrorActors	false
+type	sequence

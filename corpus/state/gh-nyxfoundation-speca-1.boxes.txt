@@ -1,0 +1,25 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 66874f213ee01be8
+box	edge	[*]start@root --> q_init	347.5	26	0	116.5
+box	edge	q_check_receiver --> q_set_receiver	82.5	699	0	95.5
+box	edge	q_final --> [*]end@root	171.75	914	0	34.5
+box	edge	q_init --> q_set_auction	171.75	185	156.417	333.5
+box	edge	q_set_auction --> q_check_receiver	82.5	561	69.917	95.5
+box	edge	q_set_auction --> q_final	191.083	561	69.917	310.5
+box	edge	q_set_receiver --> q_final	82.5	837	69.917	34.5
+box	edge-label	[*]start@root --> q_init	176	66	342.359	42
+box	edge-label	q_check_receiver --> q_set_receiver	12	739	140.828	21
+box	edge-label	q_init --> q_set_auction	107.75	344	127.641	21
+box	edge-label	q_set_auction --> q_check_receiver	14	601	136.563	21
+box	edge-label	q_set_auction --> q_final	190.5	670	140.844	21
+box	node	[*]end@root	164.75	954	14.013	14
+box	node	[*]start@root	340.5	12	14	14
+box	node	q_check_receiver	14.5	662	136	37
+box	node	q_final	103.75	877	136	37
+box	node	q_init	279.5	148	136	37
+box	node	q_set_auction	103.75	524	136	37
+box	node	q_set_receiver	14.5	800	136	37
+box	note	q_init	417.602	304	211.297	156
+canvas	4	-49	656.898	1025
+font	Liberation Sans	748

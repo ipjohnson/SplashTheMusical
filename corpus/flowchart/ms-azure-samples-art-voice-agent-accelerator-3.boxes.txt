@@ -1,0 +1,24 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ae66d0b4b34ad2f7
+box	edge	DEMO --> NEXT	184	646	0	36
+box	edge	LOCAL --> DEMO	206	540	74	36
+box	edge	NEXT --> ARCH	88	831.833	70.833	61.167
+box	edge	NEXT --> CUSTOM	209.167	831.833	70.833	61.167
+box	edge	Q1 --> LOCAL	212.667	281.333	67.333	125.667
+box	edge	Q1 --> QUICK	88	281.333	67.333	146.667
+box	edge	QUICK --> DEMO	88	519	74	57
+box	edge	START --> Q1	184	78	0	36
+box	edge-label	Q1 --> LOCAL	268.5	350	22.844	21
+box	edge-label	Q1 --> QUICK	79	350	17.906	21
+box	node	ARCH	12	897	152	87
+box	node	CUSTOM	204	897	152	87
+box	node	DEMO	108	580	152	66
+box	node	LOCAL	204	411	152	129
+box	node	NEXT	99	686	171	171
+box	node	Q1	88.5	118	192	192
+box	node	QUICK	12	432	152	87
+box	node	START	95.767	12	176.466	66
+canvas	4	4	360	988
+font	Apple Color Emoji	10
+font	Liberation Sans	476

@@ -1,0 +1,10 @@
+gantt
+    title Concurrency improvements (#135)
+    dateFormat  YYYY-MM-DD
+    section Phase 1 (high impact, low risk)
+    R2 Singleton Copilot client          :a1, 2026-04-28, 3d
+    R3 Auto-size workers + docs          :a2, after a1, 1d
+    section Phase 2 (refactor)
+    R1 Unified worker pool               :b1, after a2, 5d
+    section Phase 3 (only if needed)
+    R4 Split workers vs. sessions        :c1, after b1, 3d

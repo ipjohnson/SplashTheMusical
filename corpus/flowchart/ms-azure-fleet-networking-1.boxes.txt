@@ -1,0 +1,54 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 39dff9a7cbc152cd
+box	edge	CLIENT --> PROFILE	164	220.8	70	0
+box	edge	CTRL --> PROFILE	394	231.7	3129.844	147.5
+box	edge	DOMAIN --> OG	814	145.75	20	0
+box	edge	ENDPOINT --> DOMAIN	602	156.65	56	41.85
+box	edge	GC --> GW	2638	334.2	20	0
+box	edge	GW --> HR	2814	236.5	62.922	93.8
+box	edge	GW --> MODEL	2814	258.1	493.844	80
+box	edge	HR --> MODEL	3032.922	236.5	274.922	0
+box	edge	HR --> SI	3032.922	124.4	62.922	104.3
+box	edge	ILB --> POD	2202	109.975	20	0
+box	edge	ISE --> SI	3039.844	116.6	56	0
+box	edge	MODEL --> CTRL	3463.844	236.5	56	49.95
+box	edge	MPE --> PLS	1342	81.725	528	64.025
+box	edge	OG --> ORIGIN	990	145.75	20	0
+box	edge	ORIGIN --> MPE	1166	145.75	20	0
+box	edge	PLS --> ILB	2026	109.975	20	0
+box	edge	PROFILE --> ENDPOINT	390	198.5	56	11.4
+box	edge	RG --> HR	2638	228.7	238.922	0
+box	edge	SI --> MODEL	3251.844	120.5	56	94.4
+box	edge	SVC --> PLS	1814	120.875	56	17.35
+box	edge	SVCEXP --> ISE	1602	116.6	1268	77.125
+box	edge	SVCEXP --> SVC	1602	138.225	56	23.85
+box	edge	WAF --> DOMAIN	602	93	56	41.85
+box	edge-label	CTRL --> PROFILE	1338.414	221.2	115.172	21
+box	edge-label	RG --> HR	2705.703	217.7	64.594	21
+box	group	AzureEdge	214	12	1152	276.3
+box	group	Hub	2462	25.1	1237.844	381.75
+box	group	Members	1426	18.475	976	194
+box	node	CLIENT	12	198.3	152	45
+box	node	CTRL	3523.844	232.85	152	150
+box	node	DOMAIN	662	102.25	152	87
+box	node	ENDPOINT	450	176	152	45
+box	node	GC	2486	301.2	152	66
+box	node	GW	2662	311.7	152	45
+box	node	HR	2880.922	210.1	152	45
+box	node	ILB	2050	66.475	152	87
+box	node	ISE	2874	73.1	165.844	87
+box	node	MODEL	3311.844	182.5	152	108
+box	node	MPE	1190	112.75	152	66
+box	node	OG	838	102.25	152	87
+box	node	ORIGIN	1014	102.25	152	87
+box	node	PLS	1874	66.475	152	87
+box	node	POD	2226	76.975	152	66
+box	node	PROFILE	238	177.3	152	87
+box	node	RG	2486	206.2	152	45
+box	node	SI	3099.844	98	152	45
+box	node	SVC	1662	94.725	152	87
+box	node	SVCEXP	1450	143.475	152	45
+box	node	WAF	450	60	152	66
+canvas	4	4	3703.844	410.85
+font	Liberation Sans	1348

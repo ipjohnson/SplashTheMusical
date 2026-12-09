@@ -1,0 +1,70 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 13af1626ed1ecc95
+accept	yes
+attribute	actionItem	file	actionItem
+attribute	feedbackBoard	file	feedbackBoard
+attribute	feedbackBoardContainer	file	feedbackBoardContainer
+attribute	feedbackBoardMetadataForm	file	feedbackBoardMetadataForm
+attribute	feedbackColumn	file	feedbackColumn
+attribute	feedbackColumnItem	file	feedbackItem
+attribute	feedbackGroup	file	feedbackItemGroup
+attribute	feedbackItem	file	feedbackItem
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	actionItem	actionItem
+entity	feedbackBoard	feedbackBoard
+entity	feedbackBoardContainer	feedbackBoardContainer
+entity	feedbackBoardMetadataForm	feedbackBoardMetadataForm
+entity	feedbackColumn	feedbackColumn
+entity	feedbackColumnItem	feedbackColumnItem
+entity	feedbackGroup	feedbackGroup
+entity	feedbackItem	feedbackItem
+label	References
+label	actionItem
+label	actionItem
+label	contains
+label	contains
+label	feedbackBoard
+label	feedbackBoard
+label	feedbackBoardContainer
+label	feedbackBoardContainer
+label	feedbackBoardMetadataForm
+label	feedbackBoardMetadataForm
+label	feedbackColumn
+label	feedbackColumn
+label	feedbackColumnItem
+label	feedbackGroup
+label	feedbackItem
+label	feedbackItem
+label	feedbackItem
+label	feedbackItemGroup
+label	file
+label	file
+label	file
+label	file
+label	file
+label	file
+label	file
+label	file
+label	has
+label	has
+label	has
+label	has/is
+label	has/is
+label	has/is
+label	references
+label	references
+relation	actionItem	feedbackBoard	one	one	non-identifying	references
+relation	feedbackBoard	feedbackColumn	one	zero-or-more	identifying	has
+relation	feedbackBoardContainer	actionItem	one	zero-or-more	non-identifying	references
+relation	feedbackBoardContainer	feedbackBoard	one	one-or-more	identifying	has
+relation	feedbackBoardContainer	feedbackBoardMetadataForm	one	one-or-more	identifying	has
+relation	feedbackColumn	feedbackColumnItem	one	zero-or-more	identifying	contains
+relation	feedbackColumnItem	actionItem	one	zero-or-more	identifying	has/is
+relation	feedbackColumnItem	feedbackGroup	one	zero-or-more	identifying	has/is
+relation	feedbackColumnItem	feedbackItem	one	one	identifying	has/is
+relation	feedbackGroup	feedbackItem	one	one-or-more	identifying	contains
+relation	feedbackItem	actionItem	one	zero-or-more	non-identifying	References
+type	er

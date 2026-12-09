@@ -1,0 +1,28 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d1193ae51c7ef067
+layout	1
+graph	TB	22	20	26	8	8
+node	G		152	48
+node	matrix		231.015625	120
+node	tied		209.875	120
+node	vec		198.25	96
+node	upd		152	48
+edge	G	matrix	L_G_matrix_0	1	1	0	0	10	c
+edge	matrix	upd	L_matrix_upd_0	1	1	0	0	10	c
+edge	G	tied	L_G_tied_0	1	1	0	0	10	c
+edge	tied	upd	L_tied_upd_0	1	1	0	0	10	c
+edge	G	vec	L_G_vec_0	1	1	0	0	10	c
+edge	vec	upd	L_vec_upd_0	1	1	0	0	10	c
+size	699.140625	284
+place	G	365.953125	32	152	48
+place	matrix	123.5078125	142	231.015625	120
+place	tied	365.953125	142	209.875	120
+place	vec	592.015625	142	198.25	96
+place	upd	365.953125	252	152	48
+route	G	matrix	L_G_matrix_0			289.953125,43.59849192794767 123.5078125,69 123.5078125,82
+route	matrix	upd	L_matrix_upd_0			123.5078125,202 123.5078125,215 289.953125,240.40150807205234
+route	G	tied	L_G_tied_0			365.953125,56 365.953125,69 365.953125,82
+route	tied	upd	L_tied_upd_0			365.953125,202 365.953125,215 365.953125,228
+route	G	vec	L_G_vec_0			441.953125,44.43903787669339 592.015625,69 592.015625,94
+route	vec	upd	L_vec_upd_0			592.015625,190 592.015625,215 441.953125,239.5609621233066

@@ -1,0 +1,17 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2feca9af3a6f0eaa
+box	edge	Drafting --> Review	80	103	24.667	34.5
+box	edge	FinalApproval --> Completed	124	334	0	34.5
+box	edge	Refinement --> Drafting	143.333	108.5	24.667	111.5
+box	edge	Refinement --> FinalApproval	124	257	0	34.5
+box	edge	Review --> Refinement	80	180	24.667	34.5
+box	edge	[*]start@root --> Drafting	124	26	0	34.5
+box	node	Completed	56	374	136	37
+box	node	Drafting	56	66	136	37
+box	node	FinalApproval	56	297	136	37
+box	node	Refinement	56	220	136	37
+box	node	Review	12	143	136	37
+box	node	[*]start@root	117	12	14	14
+canvas	4	4	196	415
+font	Liberation Sans	92

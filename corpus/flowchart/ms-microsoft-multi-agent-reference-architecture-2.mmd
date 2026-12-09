@@ -1,0 +1,7 @@
+flowchart LR
+    A[Build <br>a working solution] --> B[Measure: accuracy, latency, cost, resources usage]
+    B --> C{Requirements <br> met?}
+    C -- Yes --> D[Continue: new features or adjustments]
+    D --> B
+    C -- No --> E[Optimize]
+    E --> B

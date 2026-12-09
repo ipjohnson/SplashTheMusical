@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ac715af91ebad51b
+box	event	Feb 2026 / Architecture design	400	366.12	190	50
+box	event	Feb 2026 / System design	400	426.12	190	50
+box	event	Jan 2026 / Requirements gathering	200	366.12	190	63.72
+box	period	Feb 2026	400	166.12	190	66.12
+box	period	Jan 2026	200	166.12	190	66.12
+box	section	Planning	200	50	390	66.12
+box	title	Software Project Timeline	45	-10.823	412.65	37.838
+canvas	-5	-61	895	645.481
+font	Liberation Sans	204

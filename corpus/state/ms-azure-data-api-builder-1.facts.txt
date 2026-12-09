@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 334d8a1aaa05614b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Actor	Character	none	arrow	solid
+edge	Character	Actor	none	arrow	solid
+edge	Character_Species	Character	none	arrow	solid
+edge	Character_Species	Species	none	arrow	solid
+edge	Series_Character	Character	none	arrow	solid
+edge	Series_Character	Series	none	arrow	solid
+group	Tables	Tables	Actor,Character,Character_Species,Series,Series_Character,Species
+node	Actor	Actor	rounded
+node	Character	Character	rounded
+node	Character_Species	Character_Species	rounded
+node	Series	Series	rounded
+node	Series_Character	Series_Character	rounded
+node	Species	Species	rounded
+type	stateDiagram

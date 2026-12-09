@@ -1,0 +1,24 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fb599e1007372f65
+layout	1
+graph	TB	50	20	50	8	8
+node	BaseWebApplication		317.578125	120
+node	WebappWebApplication		331.5625	81
+node	GalaxyWebApplication		394.328125	81
+node	DefaultWebTransaction		367.390625	81
+node	GalaxyWebTransaction		379.84375	81
+edge	BaseWebApplication	WebappWebApplication	id_BaseWebApplication_WebappWebApplication_1	1	1	0	0	10	c
+edge	WebappWebApplication	GalaxyWebApplication	id_WebappWebApplication_GalaxyWebApplication_2	1	1	0	0	10	c
+edge	BaseWebApplication	DefaultWebTransaction	id_BaseWebApplication_DefaultWebTransaction_3	1	1	0	0	10	c
+edge	DefaultWebTransaction	GalaxyWebTransaction	id_DefaultWebTransaction_GalaxyWebTransaction_4	1	1	0	0	10	c
+size	840.171875	398
+place	BaseWebApplication	423.70703125	68	317.578125	120
+place	WebappWebApplication	205.1640625	218.5	331.5625	81
+place	GalaxyWebApplication	205.1640625	349.5	394.328125	81
+place	DefaultWebTransaction	642.25	218.5	367.390625	81
+place	GalaxyWebTransaction	642.25	349.5	379.84375	81
+route	BaseWebApplication	WebappWebApplication	id_BaseWebApplication_WebappWebApplication_1			269.44140625,128 205.1640625,153 205.1640625,178
+route	WebappWebApplication	GalaxyWebApplication	id_WebappWebApplication_GalaxyWebApplication_2			205.1640625,259 205.1640625,284 205.1640625,309
+route	BaseWebApplication	DefaultWebTransaction	id_BaseWebApplication_DefaultWebTransaction_3			577.97265625,128 642.25,153 642.25,178
+route	DefaultWebTransaction	GalaxyWebTransaction	id_DefaultWebTransaction_GalaxyWebTransaction_4			642.25,259 642.25,284 642.25,309

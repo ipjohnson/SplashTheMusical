@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source db4c5b940867636e
+accept	yes
+annotation	CriteriaProvider	«interface»
+attribute	FileSystemCriteriaProvider	-registry: Map<string, CriteriaConfig>
+attribute	RestApiCriteriaProvider	-allCache: AllCacheEntry | null
+attribute	RestApiCriteriaProvider	-apiUrl: string
+attribute	RestApiCriteriaProvider	-cache: Map<string, CacheEntry>
+attribute	RestApiCriteriaProvider	-maxSize: number
+attribute	RestApiCriteriaProvider	-ttlMs: number
+class	CriteriaProvider	CriteriaProvider
+class	FileSystemCriteriaProvider	FileSystemCriteriaProvider
+class	RestApiCriteriaProvider	RestApiCriteriaProvider
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	CriteriaProvider	+get(id) : Promise<CriteriaConfig>
+method	CriteriaProvider	+getAll() : Promise<CriteriaConfig[]>
+method	CriteriaProvider	+has(id) : Promise<boolean>
+method	CriteriaProvider	+resolveWithAncestors(ids) : Promise<CriteriaConfig[]>
+method	CriteriaProvider	+size() : Promise<number>
+method	FileSystemCriteriaProvider	+constructor(criteriaDir: string)
+method	RestApiCriteriaProvider	+clear() : void
+method	RestApiCriteriaProvider	+invalidate(id) : void
+relation	CriteriaProvider	FileSystemCriteriaProvider	triangle	none	dashed
+relation	CriteriaProvider	RestApiCriteriaProvider	triangle	none	dashed
+type	classDiagram

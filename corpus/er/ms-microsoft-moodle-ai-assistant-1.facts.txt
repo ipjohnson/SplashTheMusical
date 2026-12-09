@@ -1,0 +1,152 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d47f1ce0c7ca28fa
+accept	yes
+attribute	local_aichat_course_settings	bigint	courseid	FK
+attribute	local_aichat_course_settings	bigint	id	PK
+attribute	local_aichat_course_settings	bigint	timecreated
+attribute	local_aichat_course_settings	bigint	timemodified
+attribute	local_aichat_course_settings	int	enable_export
+attribute	local_aichat_course_settings	int	enable_upload
+attribute	local_aichat_embeddings	bigint	courseid	FK
+attribute	local_aichat_embeddings	bigint	id	PK
+attribute	local_aichat_embeddings	bigint	timecreated
+attribute	local_aichat_embeddings	bigint	timemodified
+attribute	local_aichat_embeddings	int	token_count
+attribute	local_aichat_embeddings	text	content_text
+attribute	local_aichat_embeddings	text	embedding		JSON float array
+attribute	local_aichat_embeddings	varchar	chunk_id
+attribute	local_aichat_embeddings	varchar	chunk_title
+attribute	local_aichat_embeddings	varchar	chunk_type
+attribute	local_aichat_embeddings	varchar	content_hash
+attribute	local_aichat_feedback	bigint	id	PK
+attribute	local_aichat_feedback	bigint	messageid	FK
+attribute	local_aichat_feedback	bigint	timecreated
+attribute	local_aichat_feedback	bigint	userid	FK
+attribute	local_aichat_feedback	int	feedback		1 or -1
+attribute	local_aichat_messages	bigint	id	PK
+attribute	local_aichat_messages	bigint	threadid	FK
+attribute	local_aichat_messages	bigint	timecreated
+attribute	local_aichat_messages	text	message
+attribute	local_aichat_messages	varchar	role		user | assistant
+attribute	local_aichat_threads	bigint	courseid	FK
+attribute	local_aichat_threads	bigint	id	PK
+attribute	local_aichat_threads	bigint	timecreated
+attribute	local_aichat_threads	bigint	timemodified
+attribute	local_aichat_threads	bigint	userid	FK
+attribute	local_aichat_threads	text	summary
+attribute	local_aichat_threads	varchar	title
+attribute	local_aichat_token_usage	bigint	id	PK
+attribute	local_aichat_token_usage	bigint	messageid	FK
+attribute	local_aichat_token_usage	bigint	timecreated
+attribute	local_aichat_token_usage	int	completion_tokens
+attribute	local_aichat_token_usage	int	prompt_tokens
+attribute	local_aichat_token_usage	int	total_tokens
+attribute	local_aichat_token_usage	varchar	deployment
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	local_aichat_course_settings	local_aichat_course_settings
+entity	local_aichat_embeddings	local_aichat_embeddings
+entity	local_aichat_feedback	local_aichat_feedback
+entity	local_aichat_messages	local_aichat_messages
+entity	local_aichat_threads	local_aichat_threads
+entity	local_aichat_token_usage	local_aichat_token_usage
+label	1 or -1
+label	JSON float array
+label	bigint
+label	bigint
+label	bigint
+label	bigint
+label	bigint
+label	bigint
+label	bigint
+label	bigint
+label	bigint
+label	bigint
+label	bigint
+label	bigint
+label	bigint
+label	bigint
+label	bigint
+label	bigint
+label	bigint
+label	bigint
+label	bigint
+label	bigint
+label	bigint
+label	bigint
+label	bigint
+label	chunk_id
+label	chunk_title
+label	chunk_type
+label	completion_tokens
+label	content_hash
+label	content_text
+label	courseid
+label	courseid
+label	courseid
+label	deployment
+label	embedding
+label	enable_export
+label	enable_upload
+label	feedback
+label	has many
+label	has optional
+label	id
+label	id
+label	id
+label	id
+label	id
+label	id
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	local_aichat_course_settings
+label	local_aichat_embeddings
+label	local_aichat_feedback
+label	local_aichat_messages
+label	local_aichat_threads
+label	local_aichat_token_usage
+label	message
+label	messageid
+label	messageid
+label	prompt_tokens
+label	role
+label	summary
+label	text
+label	text
+label	text
+label	text
+label	threadid
+label	timecreated
+label	timecreated
+label	timecreated
+label	timecreated
+label	timecreated
+label	timecreated
+label	timemodified
+label	timemodified
+label	timemodified
+label	title
+label	token_count
+label	total_tokens
+label	tracks usage
+label	user | assistant
+label	userid
+label	userid
+label	varchar
+label	varchar
+label	varchar
+label	varchar
+label	varchar
+label	varchar
+label	varchar
+relation	local_aichat_messages	local_aichat_feedback	one	zero-or-one	identifying	has optional
+relation	local_aichat_messages	local_aichat_token_usage	one	zero-or-one	identifying	tracks usage
+relation	local_aichat_threads	local_aichat_messages	one	zero-or-more	identifying	has many
+type	er

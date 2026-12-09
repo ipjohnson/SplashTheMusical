@@ -1,0 +1,58 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b7cde3470efa3607
+box	event	1 Aug 2024 / Act enters into force (12 Jul 2024)	200	439.231	190	63.712
+box	event	1 Aug 2024 / Published in Official Journal of the EU	200	365.816	190	63.416
+box	event	10 Oct 2025 / ✅ Italy Legge 132/2025 enters into force (first national AI law in the EU)	1000	365.816	190	101.913
+box	event	2 Aug 2025 / ✅ GPAI Code of Practice published (10 Jul 2025)	600	460.128	190	84.313
+box	event	2 Aug 2025 / ✅ GPAI model obligations apply (Art. 53–55)	600	365.816	190	84.313
+box	event	2 Aug 2025 / ✅ Governance & penalties chapters apply	600	554.441	190	84.32
+box	event	2 Aug 2026 / (until OJ publication of the Omnibus)	1800	492.031	190	63.712
+box	event	2 Aug 2026 / Pre-Omnibus binding date for high-risk Annex III, Art. 50, Art. 57 sandboxes	1800	365.816	190	116.216
+box	event	2 Aug 2027 / Legacy GPAI models must comply	2400	527.536	190	63.72
+box	event	2 Aug 2027 / National AI regulatory sandboxes operational (Omnibus, postponed by 1 year)	2400	365.816	190	151.72
+box	event	2 Aug 2028 / High-risk AI in regulated products (Art. 6.1) (Omnibus)	2800	365.816	190	81.313
+box	event	2 Aug 2028 / Medical devices, machinery, vehicles, etc.	2800	457.128	190	81.016
+box	event	2 Aug 2030 / Legacy public sector AI systems must comply	3000	365.816	190	81.32
+box	event	2 Dec 2026 / AI-generated content watermarking requirements	2000	474.736	190	81.32
+box	event	2 Dec 2026 / Art. 50 transparency obligations apply (Omnibus, 3-month grace from OJ)	2000	365.816	190	98.92
+box	event	2 Dec 2027 / Full Title III requirements for new high-risk systems	2600	474.728	190	98.92
+box	event	2 Dec 2027 / Full penalty regime active	2600	583.648	190	63.416
+box	event	2 Dec 2027 / High-risk AI obligations apply (Annex III) (Omnibus)	2600	365.816	190	98.913
+box	event	2 Feb 2025 / Fines up to €35M / 7% turnover for prohibited practices	400	536.848	190	81.32
+box	event	2 Feb 2025 / ✅ AI literacy obligations (Art. 4)	400	460.128	190	66.72
+box	event	2 Feb 2025 / ✅ Prohibited AI practices apply (Art. 5)	400	365.816	190	84.313
+box	event	2 Feb 2026 / ✅ Commission guidelines on high-risk classification (Art. 6)	1200	365.816	190	101.913
+box	event	20 Jan 2026 / ✅ EDPB-EDPS Joint Opinion 1/2026 on the Digital Omnibus on AI	1400	365.816	190	101.616
+box	event	31 Dec 2030 / Large-scale IT system AI components must comply	3200	365.816	190	98.92
+box	event	6 Oct 2025 / ✅ AI Liability Directive (AILD) proposal formally withdrawn (OJ notice)	800	365.816	190	119.512
+box	event	7 May 2026 / 9th Article 5 prohibition added (non-consensual intimate content & CSAM)	1600	551.152	190	116.513
+box	event	7 May 2026 / Council and Parliament provisional agreement	1600	442.231	190	98.92
+box	event	7 May 2026 / ✅ Digital Omnibus on AI	1600	365.816	190	66.416
+box	event	9 Dec 2026 / Revised Product Liability Directive transposition deadline	2200	365.816	190	98.616
+box	period	1 Aug 2024	200	165.816	190	66.12
+box	period	10 Oct 2025	1000	165.816	190	66.12
+box	period	2 Aug 2025	600	165.816	190	66.12
+box	period	2 Aug 2026	1800	165.816	190	66.12
+box	period	2 Aug 2027	2400	165.816	190	66.12
+box	period	2 Aug 2028	2800	165.816	190	66.12
+box	period	2 Aug 2030	3000	165.816	190	66.12
+box	period	2 Dec 2026	2000	165.816	190	66.12
+box	period	2 Dec 2027	2600	165.816	190	66.12
+box	period	2 Feb 2025	400	165.816	190	66.12
+box	period	2 Feb 2026	1200	165.816	190	66.12
+box	period	20 Jan 2026	1400	165.816	190	66.12
+box	period	31 Dec 2030	3200	165.816	190	66.12
+box	period	6 Oct 2025	800	165.816	190	66.12
+box	period	7 May 2026	1600	165.816	190	66.12
+box	period	9 Dec 2026	2200	165.816	190	66.12
+box	section	2024	200	50	190	65.816
+box	section	2025	400	50	790	65.816
+box	section	2026	1200	50	1190	65.816
+box	section	2027	2400	50	390	65.816
+box	section	2028	2800	50	190	65.816
+box	section	2030	3000	50	390	65.816
+box	title	EU AI Act Enforcement Timeline (Regulation 2024/1689, updated with Digital Omnibus on AI provisional agreement of 7 May 2026)	1445	-12.054	2076.365	41.212
+canvas	100	-61	3590	844.784
+font	Apple Color Emoji	20
+font	Liberation Sans	3360

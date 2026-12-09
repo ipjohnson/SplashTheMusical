@@ -1,0 +1,62 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d9f7bc97c1033cf9
+box	entity	NodeTypeRef	601.302	1104	125.609	81
+box	entity	PsBoundary	315.712	720	116.281	81
+box	entity	PsComment	600.38	315	117.031	81
+box	entity	PsData	881.273	720	100	81
+box	entity	PsDeviation	897.411	315	114.703	81
+box	entity	PsDocument	672.489	12	120.156	81
+box	entity	PsEdge	82.746	720	100	81
+box	entity	PsIssue	757.411	315	100	81
+box	entity	PsNode	112.599	922	100	81
+box	entity	PsTextAnnotation	311.49	315	148.969	81
+box	entity	PsWorkItem	1053.115	315	115.984	81
+box	entity	SavedDefinition	1241.068	315	138.063	81
+box	entity	Scenario	611.263	497	95.266	81
+box	relation	PsBoundary --> PsNode	175.932	801	197.92	121
+box	relation	PsComment --> Scenario	658.896	396	0	101
+box	relation	PsDocument --> NodeTypeRef	681.708	93	507.391	1011
+box	relation	PsDocument --> PsBoundary	290.49	93	415.112	627
+box	relation	PsDocument --> PsComment	658.896	93	69.819	222
+box	relation	PsDocument --> PsData	751.828	93	280.287	627
+box	relation	PsDocument --> PsDeviation	744.123	93	210.64	222
+box	relation	PsDocument --> PsEdge	80.583	93	617.314	627
+box	relation	PsDocument --> PsIssue	736.419	93	70.992	222
+box	relation	PsDocument --> PsNode	31.5	93	658.693	829
+box	relation	PsDocument --> PsTextAnnotation	385.974	93	327.332	222
+box	relation	PsDocument --> PsWorkItem	759.532	93	351.575	222
+box	relation	PsDocument --> SavedDefinition	774.941	93	535.158	222
+box	relation	PsDocument --> Scenario	530.458	93	190.552	404
+box	relation	PsEdge --> PsNode	119.413	801	29.852	121
+box	relation	PsEdge --> PsNode #2	146.08	801	16.519	121
+box	relation	PsIssue --> Scenario	677.712	396	129.699	101
+box	relation	PsNode --> NodeTypeRef	162.599	1003	483.906	101
+box	relation	Scenario --> PsBoundary	389.899	578	261.47	142
+box	relation	Scenario --> PsData	681.476	578	236.464	142
+box	relation	Scenario --> PsEdge	146.08	578	490.236	142
+box	relation	Scenario --> PsNode	189.266	578	477.157	344
+box	relation-label	PsBoundary --> PsNode	348.852	841	49.828	21
+box	relation-label	PsComment --> Scenario	626.396	436	64.594	21
+box	relation-label	PsDocument --> NodeTypeRef	1154.599	648.5	68.5	21
+box	relation-label	PsDocument --> PsBoundary	255.49	436	69.281	21
+box	relation-label	PsDocument --> PsComment	626.396	243.5	64.578	21
+box	relation-label	PsDocument --> PsData	1018.115	436	27.25	21
+box	relation-label	PsDocument --> PsDeviation	922.763	243.5	63.047	21
+box	relation-label	PsDocument --> PsEdge	61.083	436	38.156	21
+box	relation-label	PsDocument --> PsIssue	787.411	243.5	39.687	21
+box	relation-label	PsDocument --> PsNode	12	527	38.156	21
+box	relation-label	PsDocument --> PsTextAnnotation	337.474	243.5	96.516	21
+box	relation-label	PsDocument --> PsWorkItem	1079.107	243.5	63.797	21
+box	relation-label	PsDocument --> SavedDefinition	1210.099	233	200	42
+box	relation-label	PsDocument --> Scenario	500.458	345	59.922	21
+box	relation-label	PsEdge --> PsNode	90.27	841	42.031	21
+box	relation-label	PsEdge --> PsNode #2	136.301	841	35.812	21
+box	relation-label	PsIssue --> Scenario	771.411	436	71.594	21
+box	relation-label	PsNode --> NodeTypeRef	149.099	1043	26.469	21
+box	relation-label	Scenario --> PsBoundary	568.059	648.5	77.063	21
+box	relation-label	Scenario --> PsData	686.121	638	200	42
+box	relation-label	Scenario --> PsEdge	101.583	648.5	168.906	21
+box	relation-label	Scenario --> PsNode	641.508	750	49.828	21
+canvas	4	4	1414.099	1189
+font	Liberation Sans	758

@@ -1,0 +1,10 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4ec1d05a746a91e5
+box	block	erp	121.234	-20	113.234	40
+box	block	web	0	-20	113.234	40
+box	block	wh	242.469	-20	113.234	40
+box	edge	erp --> wh	234.469	0	4	0
+box	edge	web --> erp	113.234	0	4	0
+canvas	-5	-25	365.703	50
+font	Liberation Sans	40

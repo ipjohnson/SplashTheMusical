@@ -1,1 +1,6 @@
 # The parity ledger of user-journey. corpus/ledger/README.md describes it.
+bug #644
+gh-aniruddhaadak80-cogitatome-1	L3
+gh-goaskaway-supramark-2	L1
+gh-goaskaway-supramark-2	L2
+gh-monsau-arcap-1	L3

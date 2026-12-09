@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bf6062f6a0ee7b8d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@r0	s1	none	arrow	solid
+edge	[*]start@r1	s2	none	arrow	solid
+edge	s0	s1	none	arrow	solid	the transport drops
+edge	s1	s0	none	arrow	solid	the transport reconnects
+edge	s2	s3	none	arrow	solid	the pass writes the box
+group	all	At the same time	divider-id-1,divider-id-3
+group	divider-id-1		r0
+group	divider-id-3		r1
+group	legend	Legend	lg0,lg1,lg2
+group	r0	Transport	[*]start@r0,s0,s1
+group	r1	Resync	[*]start@r1,s2,s3
+node	[*]start@r0		sm-circ
+node	[*]start@r1		sm-circ
+node	lg0	Box in step	rounded
+node	lg1	Box stale	rounded
+node	lg2	Breaks a rule	rounded
+node	s0	Connected	rounded
+node	s1	Offline	rounded
+node	s2	box stale	rounded
+node	s3	box in step	rounded
+type	stateDiagram

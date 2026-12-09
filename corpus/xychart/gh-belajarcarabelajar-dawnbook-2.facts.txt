@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1b3c17f399d03204
+accept	yes
+drawn	yes
+label	2022
+label	2023
+label	2024
+label	2025
+label	Persen
+label	Tingkat inflasi tahunan
+series	line	5.5,3.7,2.8,3.1
+title	Tingkat inflasi tahunan
+type	xychart
+x-axis		2022,2023,2024,2025
+y-axis	Persen

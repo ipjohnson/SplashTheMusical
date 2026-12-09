@@ -1,0 +1,33 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7aaff85fa396dba8
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	A	C	none	arrow	solid
+edge	A	D	none	arrow	solid
+edge	B	E	none	arrow	solid
+edge	C	F	none	arrow	solid
+edge	E	F	none	arrow	solid
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid	yes
+edge	G	L	none	arrow	solid	no
+edge	H	I	none	arrow	solid
+edge	I	J	none	arrow	solid
+edge	J	K	none	arrow	solid	yes
+edge	J	L	none	arrow	solid	no
+node	A	📤 Push to 0D_base_	rect
+node	B	⚙️ agent-auth-delegation	rect
+node	C	📋 pre-merge-validation	rect
+node	D	🚪 workflow-execution-gate	rect
+node	E	🔧 auto_fix_all_missing()	rect
+node	F	📊 Pattern 30 Scorecard (10 dimensions)	rect
+node	G	Score ≥ 98%?	diam
+node	H	🟢 Merge Ready	rect
+node	I	�� CodeQL Gate (< 25 alerts)	rect
+node	J	All Pass?	diam
+node	K	🎉 Merge to main	rect
+node	L	🔴 Require Fixes (block merge)	rect
+type	flowchart-v2

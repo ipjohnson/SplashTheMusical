@@ -1,0 +1,31 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4b3d012b0da7dd11
+accept	yes
+boundary	blockchain	enterprise	Cardano Blockchain
+drawn	yes
+element	cardano_node	system	external	Cardano Node		Full node: source of truth for chain state, mempool, and block data	blockchain
+element	ogmios	system	external	Ogmios v6		WebSocket bridge to Cardano Node: exposes ChainSync, LocalTxMonitor, and LocalStateQuery via JSON-RPC 2.0	blockchain
+element	tms	system	internal	Transaction Monitoring System		Ingests Cardano blockchain data in real time. Tracks transaction lifecycle (PENDING → CONFIRMED → ROLLED_BACK). Provides 9-class Polimi detection engine for risk scoring, clustering, and anomaly detection.
+element	user	person	internal	User		Monitors, queries, and investigates Cardano transactions via dashboard and REST API
+label	Blocks + mempool
+label	Browse and investigate
+label	Cardano Blockchain
+label	Cardano Node
+label	Chain state
+label	Full node: source of truth for chain state, mempool, and block data
+label	HTTPS
+label	Ingests Cardano blockchain data in real time. Tracks transaction lifecycle (PENDING → CONFIRMED → ROLLED_BACK). Provides 9-class Polimi detection engine for risk scoring, clustering, and anomaly detection.
+label	Monitors, queries, and investigates Cardano transactions via dashboard and REST API
+label	Node-to-Client IPC
+label	Ogmios v6
+label	System Context: Cardano Transaction Monitoring System
+label	Transaction Monitoring System
+label	User
+label	WebSocket :1337
+label	WebSocket bridge to Cardano Node: exposes ChainSync, LocalTxMonitor, and LocalStateQuery via JSON-RPC 2.0
+rel	ogmios	cardano_node	one	Chain state	Node-to-Client IPC
+rel	tms	ogmios	one	Blocks + mempool	WebSocket :1337
+rel	user	tms	one	Browse and investigate	HTTPS
+title	System Context: Cardano Transaction Monitoring System
+type	c4

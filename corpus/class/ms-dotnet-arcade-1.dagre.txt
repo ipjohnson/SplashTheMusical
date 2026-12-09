@@ -1,0 +1,48 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 68e70770825d0a67
+layout	1
+graph	TB	50	20	50	8	8
+node	WorkloadTemplateBase		181.421875	102
+node	MsiBase		89.375	102
+node	SwixProjectBase		136.84375	102
+node	MsiPayloadPackageProject		205.3125	81
+node	WorkloadManifestMsi		167.65625	81
+node	WorkloadPackGroupMsi		185.5625	81
+node	WorkloadPackMsi		143.5625	81
+node	WorkloadSetMsi		132.65625	81
+node	ComponentSwixProject		181.140625	81
+node	MsiSwixProject		126.703125	81
+node	PackageGroupSwixProject		202.1875	81
+edge	WorkloadTemplateBase	MsiBase	id_WorkloadTemplateBase_MsiBase_1	1	1	0	0	10	c
+edge	WorkloadTemplateBase	SwixProjectBase	id_WorkloadTemplateBase_SwixProjectBase_2	1	1	0	0	10	c
+edge	WorkloadTemplateBase	MsiPayloadPackageProject	id_WorkloadTemplateBase_MsiPayloadPackageProject_3	1	1	0	0	10	c
+edge	MsiBase	WorkloadManifestMsi	id_MsiBase_WorkloadManifestMsi_4	1	1	0	0	10	c
+edge	MsiBase	WorkloadPackGroupMsi	id_MsiBase_WorkloadPackGroupMsi_5	1	1	0	0	10	c
+edge	MsiBase	WorkloadPackMsi	id_MsiBase_WorkloadPackMsi_6	1	1	0	0	10	c
+edge	MsiBase	WorkloadSetMsi	id_MsiBase_WorkloadSetMsi_7	1	1	0	0	10	c
+edge	SwixProjectBase	ComponentSwixProject	id_SwixProjectBase_ComponentSwixProject_8	1	1	0	0	10	c
+edge	SwixProjectBase	MsiSwixProject	id_SwixProjectBase_MsiSwixProject_9	1	1	0	0	10	c
+edge	SwixProjectBase	PackageGroupSwixProject	id_SwixProjectBase_PackageGroupSwixProject_10	1	1	0	0	10	c
+size	1460.34765625	401
+place	WorkloadTemplateBase	1131.9296875	59	181.421875	102
+place	MsiBase	412.55078125	211	89.375	102
+place	SwixProjectBase	1128.61328125	211	136.84375	102
+place	MsiPayloadPackageProject	1349.69140625	211	205.3125	81
+place	WorkloadManifestMsi	91.828125	352.5	167.65625	81
+place	WorkloadPackGroupMsi	318.4375	352.5	185.5625	81
+place	WorkloadPackMsi	533	352.5	143.5625	81
+place	WorkloadSetMsi	721.109375	352.5	132.65625	81
+place	ComponentSwixProject	928.0078125	352.5	181.140625	81
+place	MsiSwixProject	1131.9296875	352.5	126.703125	81
+place	PackageGroupSwixProject	1346.375	352.5	202.1875	81
+route	WorkloadTemplateBase	MsiBase	id_WorkloadTemplateBase_MsiBase_1			1041.21875,68.58331025570017 412.55078125,135 412.55078125,160
+route	WorkloadTemplateBase	SwixProjectBase	id_WorkloadTemplateBase_SwixProjectBase_2			1129.7042043585527,110 1128.61328125,135 1128.61328125,160
+route	WorkloadTemplateBase	MsiPayloadPackageProject	id_WorkloadTemplateBase_MsiPayloadPackageProject_3			1222.640625,90.65860046280517 1349.69140625,135 1349.69140625,170.5
+route	MsiBase	WorkloadManifestMsi	id_MsiBase_WorkloadManifestMsi_4			367.86328125,221.58936727361305 91.828125,287 91.828125,312
+route	MsiBase	WorkloadPackGroupMsi	id_MsiBase_WorkloadPackGroupMsi_5			367.86328125,247.08683019964306 318.4375,287 318.4375,312
+route	MsiBase	WorkloadPackMsi	id_MsiBase_WorkloadPackMsi_6			457.23828125,239.19652991730177 533,287 533,312
+route	MsiBase	WorkloadSetMsi	id_MsiBase_WorkloadSetMsi_7			457.23828125,222.00682356217797 721.109375,287 721.109375,312
+route	SwixProjectBase	ComponentSwixProject	id_SwixProjectBase_ComponentSwixProject_8			1060.19140625,236.92183818518157 928.0078125,287 928.0078125,312
+route	SwixProjectBase	MsiSwixProject	id_SwixProjectBase_MsiSwixProject_9			1130.8387643914473,262 1131.9296875,287 1131.9296875,312
+route	SwixProjectBase	PackageGroupSwixProject	id_SwixProjectBase_PackageGroupSwixProject_10			1197.03515625,234.8795989021831 1346.375,287 1346.375,312

@@ -1,0 +1,33 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d1f589a5c8cd04f4
+box	edge	AC --> AP	156.5	665	0	65
+box	edge	AD --> MG	112	1169	0	155
+box	edge	AG --> AC	133.733	368	22.767	101
+box	edge	AG --> AD	67.5	368	22.767	731
+box	edge	AP --> AD	138.078	968	18.422	131
+box	edge	L --> AG	112	99	0	94
+box	edge	MC --> MP	156.5	1754	0	65
+box	edge	MG --> MC	133.733	1499	22.767	101
+box	edge	MG --> MD	67.5	1499	22.767	689
+box	edge	MP --> MD	139.837	2057	16.663	131
+box	edge-label	AC --> AP	93	689	126.844	21
+box	edge-label	AD --> MG	67	1209	89.484	21
+box	edge-label	AG --> AC	134.5	428	43.594	21
+box	edge-label	AG --> AD	52.454	1042	66.938	21
+box	edge-label	MC --> MP	115.5	1778	81.719	21
+box	edge-label	MG --> MC	134.5	1559	43.594	21
+box	edge-label	MG --> MD	34	2131	66.938	21
+box	group	A	12	149	244.5	843
+box	group	M	12	1280	244.5	801
+box	node	AC	80.5	473	152	192
+box	node	AD	23.767	1103	176.466	66
+box	node	AG	36	197	152	171
+box	node	AP	80.5	734	152	234
+box	node	L	18.49	12	187.02	87
+box	node	MC	80.5	1604	152	150
+box	node	MD	18.49	2192	187.02	87
+box	node	MG	36	1328	152	171
+box	node	MP	80.5	1823	152	234
+canvas	4	4	260.5	2283
+font	Liberation Sans	1794

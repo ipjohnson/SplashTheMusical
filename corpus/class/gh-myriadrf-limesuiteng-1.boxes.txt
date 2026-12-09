@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 358808ac456bf328
+box	class	FPGA	391.023	224	94.063	66
+box	class	IDMA	389.875	12	94.063	66
+box	class	ISerialPort	526.234	152.417	94.063	66
+box	class	LMS7002M	389.875	118	96.359	66
+box	class	RFStream	12	202.567	94.063	66
+box	class	RFStream_X8	186.063	271.75	115.047	45
+box	class	StreamComposite	186.063	186.75	143.813	45
+box	class	TRXLooper	219.332	101.75	99.453	45
+box	relation	FPGA --> ISerialPort	485.086	193.083	35.148	63.917
+box	relation	LMS7002M --> ISerialPort	486.234	151	34	26.75
+box	relation	RFStream --> RFStream_X8	123.313	249.367	62.75	44.883
+box	relation	RFStream --> StreamComposite	123.313	205.083	62.75	25.883
+box	relation	RFStream --> TRXLooper	123.313	124.25	96.02	97.517
+box	relation	StreamComposite --> RFStream	106.063	213.417	62.75	26.75
+box	relation	TRXLooper --> FPGA	318.785	130.5	66.238	126.5
+box	relation	TRXLooper --> IDMA	318.785	45	65.09	73
+box	relation	TRXLooper --> LMS7002M	318.785	124.25	65.09	26.75
+canvas	4	4	624.297	320.75
+font	Liberation Sans	250

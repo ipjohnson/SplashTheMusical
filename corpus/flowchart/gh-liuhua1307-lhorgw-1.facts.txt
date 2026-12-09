@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e9ad8d40fd379872
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AdminAPI	AC1	none	arrow	solid
+edge	AdminAPI	AC2	none	arrow	solid
+edge	DEL	AC1	none	arrow	solid
+edge	DEL	AC2	none	arrow	solid
+edge	L1	L2	none	arrow	solid
+edge	L2	L3	none	arrow	solid
+edge	LOCK	L3	none	arrow	solid
+edge	Query	L1	none	arrow	solid
+edge	STALE	L2	none	arrow	solid
+group	AdminCache	后台查询缓存	AC1,AC2,DEL
+group	GWCache	LHORGW 运行时配置缓存	L1,L2,L3,LOCK,STALE
+node	AC1	admin:cache:domains	rect
+node	AC2	admin:cache:upstreams	rect
+node	AdminAPI	Admin API	rect
+node	DEL	写操作失效	rect
+node	L1	L1: lua-resty-lrucache	rect
+node	L2	L2: ngx.shared.DICT	rect
+node	L3	L3: Redis gw:config:data:latest	rect
+node	LOCK	resty.lock single-flight	rect
+node	Query	配置/列表查询	rect
+node	STALE	stale fallback	rect
+type	flowchart-v2

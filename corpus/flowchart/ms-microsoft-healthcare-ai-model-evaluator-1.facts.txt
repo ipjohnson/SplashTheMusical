@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bd072e8390b4549a
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	EvalApp	EvalJobs	none	arrow	solid	Reads/Writes
+edge	EvalApp	EvalResults	none	arrow	solid	Writes
+edge	EvalResults	EvalOutput	none	arrow	solid	Output
+edge	MainApp	MetricJobs	none	arrow	solid	Reads/Writes
+edge	MainApp	MetricResults	none	arrow	solid	Writes
+edge	MetricResults	MainOutput	none	arrow	solid	Output
+group	AzureFunctionApps	Azure Function Apps	EvalApp,MainApp
+group	Storage	Azure Storage Account	EvalJobs,EvalResults,MetricJobs,MetricResults
+node	EvalApp	Summary Evaluator Add-on	rect
+node	EvalJobs	evaluatorjobs	rect
+node	EvalOutput	{name}-summary-results.json	rect
+node	EvalResults	evaluatorresults	rect
+node	MainApp	Main Metrics Function App	rect
+node	MainOutput	{name}-results.json	rect
+node	MetricJobs	metricjobs	rect
+node	MetricResults	metricresults	rect
+type	flowchart-v2

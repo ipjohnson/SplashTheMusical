@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d7a6155ab89972e2
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	A	C	none	arrow	solid
+edge	A	D	none	arrow	solid
+edge	B	E	none	arrow	solid
+edge	B	F	none	arrow	solid
+edge	C	G	none	arrow	solid
+edge	C	H	none	arrow	solid
+edge	C	I	none	arrow	solid
+edge	D	J	none	arrow	solid
+edge	D	K	none	arrow	solid
+node	A	PAProcessingPipeline	rect
+node	B	ClinicalDataExtractor	rect
+node	C	AgenticRAG	rect
+node	D	AutoPADeterminator	rect
+node	E	AzureOpenAIManager	rect
+node	F	PromptManager	rect
+node	G	AzureOpenAIManager	rect
+node	H	SearchClient	rect
+node	I	AzureBlobManager	rect
+node	J	AzureOpenAIManager O1	rect
+node	K	AzureOpenAIManager GPT-4	rect
+type	flowchart-v2

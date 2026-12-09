@@ -1,0 +1,159 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 01065cde53d22b24
+accept	yes
+drawn	yes
+edge	iRepo	B	iRepoTxn	T	none	none
+edge	iRepo	R	iRepoConn	L	none	none
+edge	iRepo	R	iRepoCtx	L	none	none
+edge	iRepo	R	iRepoProv	L	none	none
+edge	objDataRepo	R	dbProvider	L	none	none
+edge	objDataRepo	T	iRepo	B	none	none
+edge	pgConn	T	iRepoConn	B	none	none
+edge	pgProv	T	iRepoProv	B	none	none
+edge	scyllaConn	T	iRepoConn	B	none	none
+edge	scyllaProv	T	iRepoProv	B	none	none
+edge	sqlConn	T	iRepoConn	B	none	none
+edge	sqlProv	T	iRepoProv	B	none	none
+group	core	Core Abstractions	storage
+group	datareaders	File/URI Data Readers	storage
+group	impl	Repository Implementations	storage
+group	mapping	Data Mapping	storage
+group	postgres	Postgres Provider	storage
+group	scylladb	ScyllaDb Provider	storage
+group	sqlserver	SqlServer Provider	storage
+group	storage	TomasAI.IFM.Framework.Storage
+group	util	Utilities	storage
+icon	core	server
+icon	csvReader	disk
+icon	csvWriter	disk
+icon	datareaders	server
+icon	dbMap	disk
+icon	dbProvider	server
+icon	fileReader	disk
+icon	httpReader	internet
+icon	iDataMapper	disk
+icon	iDataRecord	disk
+icon	iMapReader	disk
+icon	iRepo	database
+icon	iRepoConn	server
+icon	iRepoCtx	server
+icon	iRepoProv	server
+icon	iRepoTxn	server
+icon	iSpanReader	disk
+icon	impl	server
+icon	jsonReader	disk
+icon	linqVisitor	server
+icon	mapping	server
+icon	objDataRepo	database
+icon	pgConn	database
+icon	pgParam	server
+icon	pgProv	server
+icon	pgReader	disk
+icon	pgTxn	server
+icon	poolBuf	server
+icon	poolRoBuf	server
+icon	postgres	server
+icon	propType	disk
+icon	repoParam	server
+icon	scalar	server
+icon	scyllaConn	database
+icon	scyllaMapper	disk
+icon	scyllaProv	server
+icon	scyllaSerial	disk
+icon	scylladb	server
+icon	sqlConn	database
+icon	sqlParam	server
+icon	sqlProv	server
+icon	sqlReader	disk
+icon	sqlTxn	server
+icon	sqlserver	server
+icon	storage	cloud
+icon	typeMapper	disk
+icon	util	server
+label	Core Abstractions
+label	CsvDataReader
+label	CsvDataWriter
+label	Data Mapping
+label	DbMap / DbMapCollection
+label	File/URI Data Readers
+label	FileStringReader
+label	HttpStringReader
+label	IObjectDataMapper
+label	IObjectDataRecord
+label	IObjectMapReader
+label	IObjectRepository
+label	IObjectRepositoryConnection
+label	IObjectRepositoryContext
+label	IObjectRepositoryProvider
+label	IObjectRepositoryTransaction
+label	IObjectSpanReader
+label	JsonDataReader
+label	LinqExpressionTreeVisitor
+label	ObjectDataDbProvider
+label	ObjectDataPropertyType
+label	ObjectDataRepository
+label	ObjectDataRepositoryParameter
+label	ObjectDataTypeMapper
+label	PooledBufferBuilder
+label	PooledReadOnlyBuffer
+label	Postgres Provider
+label	PostgresConnection
+label	PostgresDataReader
+label	PostgresParameter
+label	PostgresProvider
+label	PostgresTransaction
+label	Repository Implementations
+label	Scalar
+label	ScyllaDb Provider
+label	ScyllaDbConnection
+label	ScyllaDbMapper
+label	ScyllaDbProvider
+label	SqlServer Provider
+label	SqlServerConnection
+label	SqlServerDataReader
+label	SqlServerParameter
+label	SqlServerProvider
+label	SqlServerTransaction
+label	TomasAI.IFM.Framework.Storage
+label	TypeSerializers
+label	Utilities
+service	csvReader	CsvDataReader	datareaders
+service	csvWriter	CsvDataWriter	datareaders
+service	dbMap	DbMap / DbMapCollection	mapping
+service	dbProvider	ObjectDataDbProvider	impl
+service	fileReader	FileStringReader	datareaders
+service	httpReader	HttpStringReader	datareaders
+service	iDataMapper	IObjectDataMapper	mapping
+service	iDataRecord	IObjectDataRecord	mapping
+service	iMapReader	IObjectMapReader	mapping
+service	iRepo	IObjectRepository	core
+service	iRepoConn	IObjectRepositoryConnection	core
+service	iRepoCtx	IObjectRepositoryContext	core
+service	iRepoProv	IObjectRepositoryProvider	core
+service	iRepoTxn	IObjectRepositoryTransaction	core
+service	iSpanReader	IObjectSpanReader	mapping
+service	jsonReader	JsonDataReader	datareaders
+service	linqVisitor	LinqExpressionTreeVisitor	util
+service	objDataRepo	ObjectDataRepository	impl
+service	pgConn	PostgresConnection	postgres
+service	pgParam	PostgresParameter	postgres
+service	pgProv	PostgresProvider	postgres
+service	pgReader	PostgresDataReader	postgres
+service	pgTxn	PostgresTransaction	postgres
+service	poolBuf	PooledBufferBuilder	util
+service	poolRoBuf	PooledReadOnlyBuffer	util
+service	propType	ObjectDataPropertyType	mapping
+service	repoParam	ObjectDataRepositoryParameter	impl
+service	scalar	Scalar	util
+service	scyllaConn	ScyllaDbConnection	scylladb
+service	scyllaMapper	ScyllaDbMapper	scylladb
+service	scyllaProv	ScyllaDbProvider	scylladb
+service	scyllaSerial	TypeSerializers	scylladb
+service	sqlConn	SqlServerConnection	sqlserver
+service	sqlParam	SqlServerParameter	sqlserver
+service	sqlProv	SqlServerProvider	sqlserver
+service	sqlReader	SqlServerDataReader	sqlserver
+service	sqlTxn	SqlServerTransaction	sqlserver
+service	typeMapper	ObjectDataTypeMapper	mapping
+type	architecture

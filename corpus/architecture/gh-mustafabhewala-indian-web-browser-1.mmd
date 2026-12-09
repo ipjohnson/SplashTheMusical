@@ -1,0 +1,32 @@
+architecture-beta
+    group browser(cloud)[Bharat Browser Core]
+    group security(server)[Security Layer]
+    group extensions(database)[Extensions]
+    group backend(disk)[Backend Services]
+
+    service main(server)[Main Process] in browser
+    service renderer(server)[Renderer Process] in browser
+    service webview(internet)[WebView Engine] in browser
+    service ui(server)[UI Components] in browser
+
+    service privacy(server)[Privacy Blocker] in security
+    service threateye(server)[ThreatEye Scanner] in security
+    service tracker(server)[Tracker Blocking] in security
+
+    service domainchecker(database)[Domain Checker] in extensions
+    service i18n(database)[Internationalization] in extensions
+
+    service fastapi(server)[FastAPI Backend] in backend
+    service aimodel(disk)[AI Threat Model] in backend
+    service blocklists(disk)[Privacy Lists] in backend
+
+    main:R -- L:renderer
+    renderer:B -- T:webview
+    renderer:R -- L:ui
+    main:B -- T:privacy
+    privacy:R -- L:tracker
+    tracker:R -- L:threateye
+    threateye:B -- T:domainchecker
+    domainchecker:B -- T:fastapi
+    fastapi:R -- L:aimodel
+    privacy:B -- T:blocklists

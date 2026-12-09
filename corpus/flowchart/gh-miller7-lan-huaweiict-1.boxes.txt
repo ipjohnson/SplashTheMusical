@@ -1,0 +1,28 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 935ce514bc11bc06
+box	edge	nbudget --> nopen	184	245	0	97
+box	edge	ncontext --> nbudget	184	78	0	97
+box	edge	nopen --> nret	184	412	0	97
+box	edge	nreceipt --> nfinal	88	892	74	97
+box	edge	nreceipt --> nstop	206	892	74	97
+box	edge	nret --> nverify	184	579	0	97
+box	edge	nverify --> nreceipt	184	725	0	97
+box	edge-label	nbudget --> nopen	155	285	57.125	21
+box	edge-label	ncontext --> nbudget	155	118	57.125	21
+box	edge-label	nopen --> nret	160.5	452	46.719	21
+box	edge-label	nreceipt --> nfinal	59	932	57.125	21
+box	edge-label	nreceipt --> nstop	208.5	932	142.813	21
+box	edge-label	nret --> nverify	156.5	619	54.469	21
+box	edge-label	nverify --> nreceipt	144.5	765	78.906	21
+box	node	nbudget	108	179	152	66
+box	node	ncontext	108	12	152	66
+box	node	nfinal	12	993	152	66
+box	node	nopen	108	346	152	66
+box	node	nreceipt	108	826	152	66
+box	node	nret	108	513	152	66
+box	node	nstop	204	993	152	66
+box	node	nverify	108	680	152	45
+canvas	4	4	360	1063
+font	Liberation Sans	92
+font	蘋方-簡	184

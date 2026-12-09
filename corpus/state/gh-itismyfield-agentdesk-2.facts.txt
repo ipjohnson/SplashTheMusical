@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 35f962ab50d6c5da
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	s0	none	arrow	solid
+edge	s0	s1	none	arrow	solid	owner drive
+edge	s1	s2	none	arrow	solid	held_watch 2초 깨움
+edge	s1	s3	none	arrow	solid	held_watch 2초 깨움
+edge	s2	s1	none	arrow	solid	owner drive
+edge	s3	s4	none	arrow	solid	owner drive
+edge	s4	s5	none	arrow	solid	상한: 옛 episode·행 정리(mute)
+edge	s5	s6	none	arrow	solid	owner 기한 tick 깨움
+edge	s6	s7	none	arrow	solid	owner drive
+edge	s7	s8	none	arrow	solid	새 턴 종료
+node	[*]start@root		sm-circ
+node	s0	사람 입력 front 대기	rounded
+node	s1	보류(시계 진행)	rounded
+node	s2	보류 뒤 재구동	rounded
+node	s3	상한 시각 뒤 재구동	rounded
+node	s4	보류(Idle 연속 관측됨)	rounded
+node	s5	행 정리됨, 기한 tick 대기	rounded
+node	s6	옛 턴 정리됨, 전달 대기	rounded
+node	s7	상한 정리 뒤 1회 전달	rounded
+node	s8	새 턴 완료	rounded
+preamble-title	Issue 8430: held human input is delivered once the session is Idle
+type	stateDiagram

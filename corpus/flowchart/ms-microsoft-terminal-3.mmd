@@ -1,0 +1,24 @@
+graph TD
+    Renderer["Renderer (base/renderer.cpp)<br><small>breaks the text buffer down into GDI-oriented graphics<br>primitives (#quot;change brush to color X#quot;, #quot;draw string Y#quot;, ...)</small>"]
+    RenderEngineBase[/"RenderEngineBase<br>(base/RenderEngineBase.cpp)<br><small>abstracts 24 LOC 👻</small>"\]
+    GdiEngine["GdiEngine (gdi/...)"]
+
+    subgraph AtlasEngine["AtlasEngine (atlas/...)"]
+        AtlasEngine.cpp["AtlasEngine.cpp<br><small>Implements IRenderEngine text rendering API<br>breaks GDI graphics primitives down into DWRITE_GLYPH_RUNs</small>"]
+        AtlasEngine.api.cpp["AtlasEngine.api.cpp<br><small>Implements the parts run inside the console<br>lock (many IRenderEngine setters)<small>"]
+        AtlasEngine.r.cpp["AtlasEngine.r.cpp<br><small>Implements the parts run<br>outside of the console lock<small>"]
+        Backend.cpp["Backend.cpp<br><small>Implements common functionality/helpers</small>"]
+        BackendD2D.cpp["BackendD2D.cpp<br><small>Pure Direct2D text renderer (for low latency<br>remote desktop and older/no GPUs)</small>"]
+        BackendD3D.cpp["BackendD3D.cpp<br><small>Custom, performant text renderer<br>with our own glyph cache</small>"]
+    end
+
+    Renderer -.-> RenderEngineBase
+    %% Mermaid.js has no support for backwards arrow at the moment
+    RenderEngineBase <-.->|extends| GdiEngine
+    Renderer ----> AtlasEngine
+    AtlasEngine.cpp <--> AtlasEngine.api.cpp
+    AtlasEngine.cpp <--> AtlasEngine.r.cpp
+    AtlasEngine.r.cpp --> BackendD2D.cpp
+    AtlasEngine.r.cpp --> BackendD3D.cpp
+    BackendD2D.cpp -.- Backend.cpp
+    BackendD3D.cpp -.- Backend.cpp
