@@ -4,7 +4,8 @@ A diagram can carry an animation in its front matter's `animation:` block. STM's
 plays, pauses and steps it with a control bar. mermaid.js, GitHub and every other Mermaid renderer ignore the block and
 draw the finished diagram, so an animated source stays a valid Mermaid source.
 
-STM animates flowcharts and sequence diagrams. Each example below is the SVG `stm render` writes from the source shown
+STM animates flowcharts, sequence diagrams, and class, ER and requirement diagrams, whose relations a route names by
+their ends. Each example below is the SVG `stm render` writes from the source shown
 above it, with the control bar this site draws. Each diagram plays as soon as it is shown. After its last step it
 holds the final state for a rest and plays again, without the leading steps that only reveal the diagram.
 

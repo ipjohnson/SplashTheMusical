@@ -1,4 +1,7 @@
+using SplashTheMusical.Diagrams.Class;
+using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sequence;
 
 namespace SplashTheMusical.Animations;
@@ -108,6 +111,100 @@ internal sealed class AnimationScope
 
 		return scope;
 	}
+
+	/// <summary>
+	/// The classes, by their names, and the lollipops' interfaces, by their labels, as nodes, the namespaces as groups and
+	/// the relations as edges, each from the class written first to the one written second. A relation's label is its
+	/// text. Notes are no target, so they and their links are visible from the start.
+	/// </summary>
+	public static AnimationScope Of(ClassData data)
+	{
+		var scope = new AnimationScope("class diagram");
+		foreach (var node in data.Classes.Values)
+		{
+			scope.Add(new ScopeElement(new AnimationElement(node.Id, AnimationElementKind.Node), node.Id, node.Label, null, null, Words(node.CssClasses)));
+		}
+
+		foreach (var face in data.Interfaces)
+		{
+			scope.Add(new ScopeElement(new AnimationElement(face.Id, AnimationElementKind.Node), face.Id, face.Label, null, null, []));
+		}
+
+		foreach (var space in data.Namespaces.Values)
+		{
+			scope.Add(new ScopeElement(new AnimationElement(space.Id, AnimationElementKind.Group), space.Id, space.Label, null, null, []));
+		}
+
+		var count = 0;
+		foreach (var relation in data.Relations)
+		{
+			count++;
+			var id = ClassLayoutStep.RelationId(relation, count);
+			scope.Add(new ScopeElement(new AnimationElement(id, AnimationElementKind.Edge), null, relation.Title ?? "", relation.Id1, relation.Id2, []));
+		}
+
+		return scope;
+	}
+
+	/// <summary>
+	/// The entities, by their names, as nodes, the subgraphs as groups and the relationships as edges, each from the
+	/// entity written first. A relationship's label is its role. An entity is drawn by the id <c>ErDB</c> gives it.
+	/// </summary>
+	public static AnimationScope Of(ErDb db)
+	{
+		var scope = new AnimationScope("ER diagram");
+		foreach (var entity in db.Entities)
+		{
+			if (!db.IsSubgraph(entity.Name))
+			{
+				var label = entity.Alias.Length > 0 ? entity.Alias : entity.Name;
+				scope.Add(new ScopeElement(new AnimationElement(entity.Id, AnimationElementKind.Node), entity.Name, label, null, null, Words(entity.CssClasses)));
+			}
+		}
+
+		foreach (var subgraph in db.Subgraphs)
+		{
+			scope.Add(new ScopeElement(new AnimationElement(subgraph.Id, AnimationElementKind.Group), subgraph.Id, subgraph.Title, null, null, subgraph.Classes));
+		}
+
+		for (var i = 0; i < db.Relationships.Count; i++)
+		{
+			var relationship = db.Relationships[i];
+			var source = relationship.Source;
+			scope.Add(new ScopeElement(new AnimationElement(ErData.EdgeId(relationship, i), AnimationElementKind.Edge), null, source.Role, source.EntityA, source.EntityB, []));
+		}
+
+		return scope;
+	}
+
+	/// <summary>
+	/// The requirements and then the elements, by their names, as nodes, and the relationships as edges, each from its
+	/// source to its target. A relationship's label is its type, such as <c>satisfies</c>.
+	/// </summary>
+	public static AnimationScope Of(RequirementDb db)
+	{
+		var scope = new AnimationScope("requirement diagram");
+		foreach (var node in db.Requirements.Concat(db.Elements))
+		{
+			scope.Add(new ScopeElement(new AnimationElement(node.Name, AnimationElementKind.Node), node.Name, node.Name, null, null, node.Classes));
+		}
+
+		for (var i = 0; i < db.Relationships.Count; i++)
+		{
+			var relationship = db.Relationships[i];
+			scope.Add(new ScopeElement(
+				new AnimationElement(RequirementData.EdgeId(relationship, i), AnimationElementKind.Edge),
+				null,
+				RequirementData.RelationshipName(relationship.Type),
+				relationship.Source,
+				relationship.Target,
+				[]));
+		}
+
+		return scope;
+	}
+
+	private static string[] Words(string classes) => classes.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
 	/// <summary>
 	/// The participants in the order they first appear, declared or not, and the messages in source order, each

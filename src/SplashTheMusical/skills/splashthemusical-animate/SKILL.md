@@ -1,13 +1,13 @@
 ---
 name: splashthemusical-animate
-description: Animate a Mermaid flowchart or sequence diagram with SplashTheMusical's animation block in its front matter. Use it when a diagram should show a request travelling, a failure, a recovery or where to look, step by step, and when `stm animate --check` reports a problem.
+description: Animate a Mermaid flowchart, sequence, class, ER or requirement diagram with SplashTheMusical's animation block in its front matter. Use it when a diagram should show a request travelling, a failure, a recovery or where to look, step by step, and when `stm animate --check` reports a problem.
 ---
 
 # Animating a Mermaid diagram
 
 SplashTheMusical (STM) reads an `animation:` key in a diagram's front matter and plays it as steps a viewer can pause
 and step through. mermaid.js, GitHub and other renderers ignore the key and draw the still diagram, so the source stays
-valid Mermaid. Flowcharts and sequence diagrams animate. Another type reports `the <type> diagram has no animation
+valid Mermaid. Flowcharts, sequence diagrams, and class, ER and requirement diagrams animate. Another type reports `the <type> diagram has no animation
 targets yet`.
 
 ## How to write one
@@ -23,7 +23,7 @@ Write `tracks:`, `at:` and `begin:` only when the user asks for exact timing.
 ## Pick the action by what the diagram should say
 
 One word animates a whole diagram. `animation: auto` gives the story its type tells: a flow along the longest path of a
-flowchart, or a dot along each message of a sequence diagram.
+flowchart, class, ER or requirement diagram, or a dot along each message of a sequence diagram.
 
 | Preset | What it does |
 |---|---|
@@ -95,6 +95,17 @@ Do not add ids for the animation. Name what the diagram shows:
 When two nodes share a label, name one by its id. A flowchart edge has an id only when the source gives one, as in
 `A e1@--> B`, and a route names it as well.
 
+On the other graph types, a node is a class, an entity, a requirement or an element by its name, and a link is named
+by its ends in the direction the source writes it:
+
+| Type | `A -> B` names | `\|text\|` matches |
+|---|---|---|
+| Class | The relation `A <\|-- B`, `A --> B` or any other written from A | The relation's label |
+| ER | The relationship `A \|\|--o{ B : places` | Its role, `places` |
+| Requirement | The relationship `A - satisfies -> B` | Its type, `satisfies` |
+
+A class's members, an entity's attributes, a requirement's fields and a class diagram's notes are no target.
+
 ## YAML traps
 
 The block is YAML, so a few values need quotes:
@@ -139,7 +150,7 @@ dropped. `stm animate --resolve` prints the steps with their labels, which shows
 - A label that two nodes share. Use the id.
 - A step without a `label` when the default caption, such as "Step 3", says nothing.
 - Both `preset` and `steps` in one block. Pick one.
-- Animating a state, class or other diagram. Only flowcharts and sequence diagrams animate.
+- Animating a state, block or other diagram. Only flowcharts, sequence, class, ER and requirement diagrams animate.
 - Writing CSS, `<style>`, `<animate>` or times. STM writes those from the steps.
 
 ## Examples
@@ -266,6 +277,23 @@ sequenceDiagram
   API->>DB: SELECT
   DB-->>API: rows
   API-->>Client: 200 OK
+```
+
+An order through an ER diagram, named by its relationships' roles:
+
+```mermaid
+---
+animation:
+  steps:
+    - label: A customer places an order
+      travel: CUSTOMER -> ORDER |places|
+    - label: The order holds its line items
+      travel: ORDER -> LINE-ITEM
+      mark: { ORDER: ok }
+---
+erDiagram
+  CUSTOMER ||--o{ ORDER : places
+  ORDER ||--|{ LINE-ITEM : contains
 ```
 
 One point without a story:

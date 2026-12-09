@@ -2,13 +2,14 @@
 
 The design for ipjohnson/SplashTheMusical#414. Of its [rollout](#rollout), the first step, mermaid.js parity, is built,
 and so is the model: `MermaidDocument.Animation`, read by `AnimationReader` in `src/SplashTheMusical/Animations`, which
-expands the basic syntax into tracks and marks, and `stm animate`. The stylesheet output is built for flowcharts and
-sequence diagrams by `AnimationStylesheet`. So is the layered attribute output: `Mermaid.Render`, whose `RenderedSvg`
+expands the basic syntax into tracks and marks, and `stm animate`. The stylesheet output is built for flowcharts,
+sequence diagrams, and the class, ER and requirement diagrams of [other graph types](#other-graph-types), by
+`AnimationStylesheet`. So is the layered attribute output: `Mermaid.Render`, whose `RenderedSvg`
 holds an `AnimatedSvg` with its `FrameAt` and `FrameAtStep`, and `stm render --animated`. The browser's host controls are built in the
 documentation site: `site/.vitepress/theme/animation/controller.js`, which `tools/site/animation.test.mjs` tests,
 plays, pauses and steps the stylesheet output, and the site's [animation guide](../site/guide/animation.md) and
 playground show it with a control bar. The [state actions](#state-actions) `mark`, `badge`, `count` and `fill` of
-ipjohnson/SplashTheMusical#502 are built for flowcharts and sequence diagrams by `AnimationStates` and `StateDrawing`, and
+ipjohnson/SplashTheMusical#502 are built for every type that animates by `AnimationStates` and `StateDrawing`, and
 so are the [attention actions](#attention-actions) `focus`, `callout`, `group` and `because` of
 ipjohnson/SplashTheMusical#501, by `FocusLowering` and `AttentionDrawing`, the [failure actions](#failure-actions)
 `hang`, `fail`, `cut`, `restore`, `cascade`, `retry`, `scale`, `recover` and `ghost` of ipjohnson/SplashTheMusical#503,
@@ -216,7 +217,7 @@ tells. `auto` never builds, because showing a diagram piece by piece tells no st
 
 | Type | `auto` becomes |
 |---|---|
-| Flowchart | `flow` along the longest path from a starting node |
+| Flowchart, class, ER, requirement | `flow` along the longest path from a starting node |
 | Sequence | `trace`: a dot along each message in source order |
 
 The longest path starts at `from`, or else at a root, a node no edge enters, or at the first node no pass from the
@@ -840,6 +841,23 @@ These are problems, of code `UnknownTarget`, and each says what the diagram has:
 
 A mark's `from` and `to` and a preset's `from` take a name too, and the steps and the manifest keep the node's id.
 
+### Other graph types
+
+Class, ER and requirement diagrams animate as a flowchart does, because `FlowchartRenderer` draws them. Every preset,
+action and highlight plays on them in both outputs. mermaid gives their links no ids, so a link is named by its ends:
+
+| Type | Nodes and groups | `A -> B` names | `\|text\|` matches |
+|---|---|---|---|
+| Class | Each class by its name, each lollipop's interface by its label, and each namespace | A relation, in the direction it is written: `Animal <\|-- Duck` is `Animal -> Duck` | The relation's label |
+| ER | Each entity by its name, and each subgraph | A relationship, from the entity written first | Its role |
+| Requirement | Each requirement and element by its name | A relationship, from its source to its target | Its type, such as `satisfies` |
+
+A class's member, an entity's attribute and a requirement's fields are no target. A class diagram's notes are no
+target either, so they and their links are visible from the start, as a sequence diagram's notes are. An ER entity is
+drawn by the id `ErDB` gives it, such as `entity-CUSTOMER-0`, so its layer and its `stm-anim-N` class carry that id,
+while a step's `from` and `to` keep its name. `AnimationScope.Of` builds each type's targets, and `AnimationOrder.Graph`
+keys the natural order by source id.
+
 ### Mixing the two
 
 A document may have a preset or steps and tracks together. STM expands the basic form first and applies the tracks
@@ -1310,7 +1328,9 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   byte, `FrameAt` at sampled times and `FrameAtStep` at each step,
   the limits, the deadline, the token and the allocations of `Render`, and that `Render` of a still diagram allocates
   no more than `RenderSvg`. `StmRenderAnimatedTests` holds `stm render`, `--animated` and `--bundle`.
-  `AnimationSkillTests` parses each `mermaid` example of the agent skill and fails on a diagnostic or a problem, and
+  `AnimationGraphTypesTests` holds the class, ER and requirement diagrams: their targets, natural order and auto, each
+  preset and highlights in both outputs on a corpus case of each, and the `FrameAt` stills of a build, a trace and
+  highlights. `AnimationSkillTests` parses each `mermaid` example of the agent skill and fails on a diagnostic or a problem, and
   fails when the skill has no table row for a preset or an action the reader takes.
 
 ## Rejected

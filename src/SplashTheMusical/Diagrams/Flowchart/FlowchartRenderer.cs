@@ -491,14 +491,16 @@ internal static class FlowchartRenderer
 	/// What the stylesheet output's animation needs of an element: a node's and a subgraph's theme paint, and an edge's
 	/// stroke colour and path. A self loop's segments carry ids of their own, so an animation does not find them.
 	/// </summary>
-	internal static AnimationTarget TargetOf(FlowchartLayout layout, AnimationElement element)
+	internal static AnimationTarget TargetOf(FlowchartLayout layout, AnimationElement element) => TargetOf(layout.Root, layout.Style, element);
+
+	/// <inheritdoc cref="TargetOf(FlowchartLayout, AnimationElement)"/>
+	internal static AnimationTarget TargetOf(FlowchartDrawing root, FlowchartStyle style, AnimationElement element)
 	{
-		var style = layout.Style;
 		return element.Kind switch
 		{
 			AnimationElementKind.Node => new(style.NodeFill, style.NodeStroke, null),
 			AnimationElementKind.Group => new(style.ClusterFill, style.ClusterStroke, null),
-			_ => FindEdge(layout.Root, element.Id) is { } edge
+			_ => FindEdge(root, element.Id) is { } edge
 				? new(null, edge.StrokePaint ?? style.LineColor, edge.PathData, edge.Invisible ? 0 : edge.Thick ? 3.5 : 1)
 				: new(null, style.LineColor, null),
 		};
