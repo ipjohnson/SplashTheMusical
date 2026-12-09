@@ -101,6 +101,9 @@ These come from sections 3 and 6 of the plan. The build and the tests enforce wh
   `Math` with `JsSort`, `JsObject` and `JsMath`. A fixture its `mise` task writes from the pinned library holds it.
 - A file a `mise` task writes, such as `src/SplashTheMusical/Config/Generated`, `docs/api/SplashTheMusical.txt`,
   `corpus/l4` and the test fixtures, changes only by running that task.
+- main owns `corpus/l4`. CI's `l4` job fails a pull request only when an L4 case is worse than its committed outcome,
+  and a run on main that finds `corpus/l4` stale opens or updates one bot pull request from `records/l4`. A pull request
+  may still commit `corpus/l4` from `mise run raster`, and must when it adds cases or accepts a worse outcome.
 - Each parser source starts with one `// Upstream grammar: <path in mermaid-js/mermaid>` line per grammar file it
   implements. `GrammarHeaderTests` fails without one.
 - A list of known failures, such as `tools/oracle/same-picture-exceptions.txt`, `docs/benchmarks/over-budget.txt` and

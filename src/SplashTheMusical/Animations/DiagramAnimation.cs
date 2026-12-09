@@ -195,6 +195,12 @@ public enum AnimationProperty
 	/// node's box stacked behind it with a ×n tag, added or removed one by one between two keys.
 	/// </summary>
 	Replicas,
+
+	/// <summary>
+	/// <c>note</c>, an <see cref="AnimationNote"/> or <see cref="AnimationNone"/>: a bracket clear of the diagram beside
+	/// the span of messages the target names, with what the span costs or means.
+	/// </summary>
+	Note,
 }
 
 /// <summary>The role a <c>mark</c> gives an element, and the colours of a badge or a count.</summary>
@@ -227,10 +233,10 @@ public enum AnimationElementKind
 	/// <summary>A flowchart edge.</summary>
 	Edge,
 
-	/// <summary>A sequence diagram's participant or actor.</summary>
+	/// <summary>A sequence or ZenUML diagram's participant or actor.</summary>
 	Participant,
 
-	/// <summary>A sequence diagram's message.</summary>
+	/// <summary>A sequence or ZenUML diagram's message.</summary>
 	Message,
 
 	/// <summary>
@@ -241,6 +247,12 @@ public enum AnimationElementKind
 	/// animate.
 	/// </summary>
 	Overlay,
+
+	/// <summary>A sequence diagram's note, <c>note:&lt;n&gt;</c>.</summary>
+	Note,
+
+	/// <summary>A sequence diagram's activation or a ZenUML diagram's occurrence, <c>activation:&lt;n&gt;</c>.</summary>
+	Activation,
 }
 
 /// <summary>A value at a time. <paramref name="Ease"/> is the easing of the change from the keyframe before it.</summary>
@@ -335,9 +347,9 @@ public sealed record AnimationFocus(bool Close) : AnimationValue
 }
 
 /// <summary>
-/// The value of <c>callout</c>, <c>group</c> and <c>because</c>: the callout's text, the group's label or the reason,
-/// which is empty for a group or a reason without one, and the role whose colours it takes, or <c>null</c> for the
-/// theme's.
+/// The value of <c>callout</c>, <c>group</c>, <c>because</c> and <c>note</c>: the callout's or the note's text, the
+/// group's label or the reason, which is empty for a group or a reason without one, and the role whose colours it takes,
+/// or <c>null</c> for the theme's.
 /// </summary>
 public sealed record AnimationNote(string Text, AnimationRole? Role) : AnimationValue;
 

@@ -1,4 +1,5 @@
 // Upstream: @zenuml/core 3.50.1 src/svg/renderToSvg.ts and src/svg/components/*.ts
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.ZenUml;
@@ -21,10 +22,17 @@ internal static class ZenUmlRenderer
 	private const string ArrowPath = "M1 1.25 L6.15 4.5 L1 7.75";
 
 	/// <summary>Writes the layout. The checkpoint is checked before each group, lifeline, participant, occurrence, message, fragment, divider and comment.</summary>
-	public static void Render(ZenUmlLayout layout, SvgWriter svg, Checkpoint checkpoint)
+	/// <param name="animation">
+	/// The animation of the stylesheet output, whose classes go on a group around each participant, lifeline, occurrence
+	/// and message, or <c>null</c>.
+	/// </param>
+	/// <param name="states">The states' overlays: each message's after it, and the participants' after the messages, or <c>null</c>.</param>
+	/// <param name="messages">The travels' drawings, which follow each message, and their tokens, after the participants' states, or <c>null</c>.</param>
+	public static void Render(ZenUmlLayout layout, SvgWriter svg, Checkpoint checkpoint, AnimationStylesheet? animation = null, StateDrawing? states = null, MessageDrawing? messages = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
+		var ids = animation is not null || states is not null || messages is not null || svg.RecordsLayers ? new ZenUmlAnimation.Ids(layout) : null;
 		var box = layout.ViewBox!.Value;
 		var width = box.Width;
 		var height = box.Height;
@@ -48,7 +56,11 @@ internal static class ZenUmlRenderer
 		foreach (var lifeline in layout.Lifelines)
 		{
 			checkpoint.Check();
+			svg.BeginLayer(lifeline.Participant);
+			var faded = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(lifeline.Participant, AnimationPart.Fade));
 			Lifeline(svg, lifeline);
+			AnimationStylesheet.EndGroup(svg, faded);
+			svg.EndLayer();
 		}
 
 		var created = new HashSet<string>(layout.Creations.Select(c => c.Participant.Name), StringComparer.Ordinal);
@@ -57,13 +69,21 @@ internal static class ZenUmlRenderer
 			checkpoint.Check();
 			if (!created.Contains(p.Name))
 			{
-				Participant(svg, p);
+				AnimatedParticipant(svg, p, animation);
 			}
 		}
 
 		foreach (var o in layout.Occurrences)
 		{
 			checkpoint.Check();
+			var index = ids?.Activation(o.Number) ?? -1;
+			var animated = false;
+			if (index >= 0)
+			{
+				svg.BeginNumberedLayer("activation:", index + 1);
+				animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(ZenUmlAnimation.ActivationId(index)));
+			}
+
 			svg.StartElement("rect");
 			svg.WriteAttribute("x", o.X + 1);
 			svg.WriteAttribute("y", o.Y + 1);
@@ -73,6 +93,11 @@ internal static class ZenUmlRenderer
 			svg.WriteAttribute("class", "occurrence");
 			svg.WriteAttribute("data-participant", o.Participant);
 			svg.EndElement();
+			if (index >= 0)
+			{
+				AnimationStylesheet.EndGroup(svg, animated);
+				svg.EndLayer();
+			}
 		}
 
 		foreach (var p in layout.Participants)
@@ -80,32 +105,44 @@ internal static class ZenUmlRenderer
 			checkpoint.Check();
 			if (created.Contains(p.Name))
 			{
-				Participant(svg, p);
+				AnimatedParticipant(svg, p, animation);
 			}
 		}
 
 		foreach (var m in layout.Messages)
 		{
 			checkpoint.Check();
+			var index = ids?.Message(m.Number) ?? -1;
+			var animated = BeginMessage(svg, index, animation);
 			Message(svg, m);
+			EndMessage(svg, layout, index, animated, animation, states, messages, null);
 		}
 
 		foreach (var s in layout.SelfCalls)
 		{
 			checkpoint.Check();
+			var index = ids?.Message(s.Number) ?? -1;
+			var animated = BeginMessage(svg, index, animation);
 			SelfCall(svg, s);
+			EndMessage(svg, layout, index, animated, animation, states, messages, null);
 		}
 
 		foreach (var c in layout.Creations)
 		{
 			checkpoint.Check();
+			var index = ids?.Message(c.Message.Number) ?? -1;
+			var animated = BeginMessage(svg, index, animation);
 			Creation(svg, c);
+			EndMessage(svg, layout, index, animated, animation, states, messages, "6, 4");
 		}
 
 		foreach (var r in layout.Returns)
 		{
 			checkpoint.Check();
+			var index = ids?.Message(r.Number) ?? -1;
+			var animated = BeginMessage(svg, index, animation);
 			Return(svg, r);
+			EndMessage(svg, layout, index, animated, animation, states, messages, r.IsSelf ? null : "6, 4");
 		}
 
 		foreach (var f in layout.Fragments)
@@ -126,7 +163,85 @@ internal static class ZenUmlRenderer
 			Comment(svg, c);
 		}
 
+		if (states is not null && layout.Participants.Exists(p => states.Draws(p.Name)))
+		{
+			svg.StartElement("g");
+			svg.WriteAttribute("class", "stm-states");
+			foreach (var p in layout.Participants)
+			{
+				states.WriteOn(svg, p.Name, p.X, p.Y + (p.Height / 2), p.Width, p.Height);
+			}
+
+			svg.EndElement();
+		}
+
+		if (messages is not null && Enumerable.Range(0, layout.Sent.Count).Any(i => messages.DrawsTokens(ZenUmlAnimation.MessageId(i))))
+		{
+			svg.StartElement("g");
+			svg.WriteAttribute("class", "stm-tokens");
+			for (var i = 0; i < layout.Sent.Count; i++)
+			{
+				messages.WriteTokens(svg, ZenUmlAnimation.MessageId(i));
+			}
+
+			svg.EndElement();
+		}
+
 		svg.EndElement();
+	}
+
+	/// <summary>A participant in the layer and the stylesheet output's group of its name.</summary>
+	private static void AnimatedParticipant(SvgWriter svg, ZenUmlParticipantGeometry p, AnimationStylesheet? animation)
+	{
+		svg.BeginLayer(p.Name);
+		var animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(p.Name));
+		Participant(svg, p);
+		AnimationStylesheet.EndGroup(svg, animated);
+		svg.EndLayer();
+	}
+
+	/// <summary>Starts the layer and the group of the message at <paramref name="index"/> of the animation's messages, when it has one.</summary>
+	private static bool BeginMessage(SvgWriter svg, int index, AnimationStylesheet? animation)
+	{
+		if (index < 0)
+		{
+			return false;
+		}
+
+		svg.BeginNumberedLayer("msg:", index + 1);
+		return AnimationStylesheet.StartGroup(svg, animation?.ClassOf(ZenUmlAnimation.MessageId(index)));
+	}
+
+	/// <summary>
+	/// Ends what <see cref="BeginMessage"/> started, with the message's travels inside its group, and its state's line
+	/// and its drawings after it.
+	/// </summary>
+	private static void EndMessage(SvgWriter svg, ZenUmlLayout layout, int index, bool animated, AnimationStylesheet? animation, StateDrawing? states, MessageDrawing? messages, string? dashes)
+	{
+		if (index < 0)
+		{
+			return;
+		}
+
+		var id = animation is null && states is null && messages is null ? null : ZenUmlAnimation.MessageId(index);
+		if (id is not null)
+		{
+			animation?.WriteTravels(svg, id);
+		}
+
+		AnimationStylesheet.EndGroup(svg, animated);
+		svg.EndLayer();
+		if (id is null)
+		{
+			return;
+		}
+
+		if (states is not null && ZenUmlAnimation.Target(layout, new AnimationElement(id, AnimationElementKind.Message)).Path is { } path)
+		{
+			states.WriteLink(svg, id, path, 2, dashes);
+		}
+
+		messages?.WriteLink(svg, id);
 	}
 
 	private static string N(double value) => JsNumber.ToString(value);

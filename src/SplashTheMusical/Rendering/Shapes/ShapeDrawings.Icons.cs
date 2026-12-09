@@ -20,7 +20,7 @@ internal static partial class ShapeDrawings
 		var iconSize = IconSize(node);
 		var label = Measure(node, Math.Max(iconSize, node.WrappingWidth ?? 0));
 		var diameter = iconSize * Math.Sqrt(2) + padding * 2;
-		var circle = Circle(0, 0, diameter / 2, rough: true);
+		var circle = Circle(0, 0, diameter / 2, rough: true) with { Attributes = FramePaints(node) };
 		return Pictured(node, label, circle, diameter, diameter, iconSize);
 	}
 
@@ -45,11 +45,17 @@ internal static partial class ShapeDrawings
 		var imageWidth = constrained && Truthy(node.AssetHeight) ? node.AssetHeight!.Value * aspectRatio : rawWidth;
 		var imageHeight = constrained ? imageWidth / aspectRatio : node.AssetHeight ?? naturalHeight;
 		var label = Measure(node, Math.Max(imageWidth, defaultWidth));
-		var frame = Rect(-imageWidth / 2, -imageHeight / 2, imageWidth, imageHeight, null, rough: true);
+		var frame = Rect(-imageWidth / 2, -imageHeight / 2, imageWidth, imageHeight, null, rough: true) with { Attributes = RoughStrokeWidth };
 		return Pictured(node, label, frame, imageWidth, imageHeight, null);
 	}
 
 	private static IReadOnlyList<KeyValuePair<string, string>> Hidden { get; } = [new("stroke-opacity", "0"), new("fill-opacity", "0")];
+
+	// The node's g is no .node, so no stylesheet rule replaces roughjs's own stroke width.
+	private static IReadOnlyList<KeyValuePair<string, string>> RoughStrokeWidth { get; } = [new("stroke-width", "1.3")];
+
+	/// <summary>The frame of an icon: stroked in <c>mainBkg</c>, as the shapes set <c>options.stroke</c>.</summary>
+	private static KeyValuePair<string, string>[] FramePaints(ShapeNode node) => Paints(null, node.Colors.MainBackground, "1.3");
 
 	private static double IconSize(ShapeNode node) => Math.Max(node.AssetHeight ?? 48, node.AssetWidth ?? 48);
 
@@ -58,7 +64,7 @@ internal static partial class ShapeDrawings
 		var iconSize = IconSize(node);
 		var label = Measure(node, Math.Max(iconSize, node.WrappingWidth ?? 0));
 		var size = iconSize + (node.Padding ?? 0);
-		var frame = RoughPath(ShapePaths.RoundedRect(-size / 2, -size / 2, size, size, radius));
+		var frame = RoughPath(ShapePaths.RoundedRect(-size / 2, -size / 2, size, size, radius)) with { Attributes = FramePaints(node) };
 		return Pictured(node, label, frame, size, size, iconSize);
 	}
 

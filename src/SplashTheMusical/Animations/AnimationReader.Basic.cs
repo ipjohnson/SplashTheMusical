@@ -13,9 +13,11 @@ internal sealed partial class AnimationReader
 		"hang", "fail", "cut", "restore", "cascade", "retry", "scale", "recover", "ghost",
 		"ping", "stream", "draw", "erase",
 		"run", "try",
+		"play", "note",
 	];
 
 	private static readonly string[] StepKeys = [.. ActionNames, "label", "duration"];
+	private static readonly string[] NoteActionKeys = ["span", "text", "as"];
 	private static readonly string[] BadgeActionKeys = ["at", "text", "as"];
 	private static readonly string[] CountActionKeys = ["at", "from", "to", "unit", "as"];
 	private static readonly string[] FillActionKeys = ["at", "value"];
@@ -28,7 +30,7 @@ internal sealed partial class AnimationReader
 	private static readonly string[] PingActionKeys = ["route", "from", "to", "request", "reply", "as", "speed"];
 	private static readonly string[] StreamActionKeys = ["route", "from", "to", "rate", "always"];
 	private static readonly string[] TryKeys = ["route", "reason"];
-	private const string ActionList = "show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, ping, stream, draw, erase, run or try";
+	private const string ActionList = "show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, ping, stream, draw, erase, run, try, play or note";
 
 	/// <summary>How much longer than a step a <c>speed: slow</c> message takes.</summary>
 	private const double SlowSpeed = 2;
@@ -103,6 +105,8 @@ internal sealed partial class AnimationReader
 		Erase,
 		Run,
 		Try,
+		Play,
+		Note,
 	}
 
 	/// <summary>
@@ -316,7 +320,7 @@ internal sealed partial class AnimationReader
 				Report(
 					AnimationProblemCode.OptionNotApplicable,
 					node,
-					$"the {_scope.TypeName} has no auto yet, so the preset 'auto' animates nothing: write build, trace, flow or pulse");
+					$"the {_scope.TypeName} has no auto yet, so the preset 'auto' animates nothing: write build, trace, flow, pulse or play");
 				return new Expansion([], [], TimeSpan.Zero);
 			}
 
@@ -385,6 +389,48 @@ internal sealed partial class AnimationReader
 					if (traced.Add(TargetOf(edge)))
 					{
 						Step(ActionKind.Travel, [edge]);
+					}
+				}
+
+				break;
+			case "play" when path is not null:
+				foreach (var hop in path.Hops)
+				{
+					StepOf(ActionKind.Play, Hop(hop));
+				}
+
+				break;
+			case "play" when _scope.Sequence:
+				// A message draws with the notes and activations that come with it, which show as it lands.
+				foreach (var position in order.Positions)
+				{
+					_checkpoint.Check();
+					var links = Targets(position.Where(e => e.Element.Kind == AnimationElementKind.Message).Where(Keep));
+					var shownWith = Targets(position.Where(e => e.Element.Kind != AnimationElementKind.Message).Where(Keep));
+					if (links.Count == 0)
+					{
+						StepOf(ActionKind.Show, shownWith);
+						continue;
+					}
+
+					var actions = new List<ActionDraft> { new(ActionKind.Play, node, links) };
+					if (shownWith.Count > 0)
+					{
+						actions.Add(new ActionDraft(ActionKind.Show, node, shownWith));
+					}
+
+					steps.Add(new StepDraft(node, null, null, actions));
+				}
+
+				break;
+			case "play":
+				var drawn = new HashSet<string>(StringComparer.Ordinal);
+				foreach (var edge in order.Edges)
+				{
+					_checkpoint.Check();
+					if (drawn.Add(TargetOf(edge)))
+					{
+						Step(ActionKind.Play, [edge]);
 					}
 				}
 
@@ -460,10 +506,15 @@ internal sealed partial class AnimationReader
 		return targets;
 	}
 
-	/// <summary>The target that names <paramref name="element"/>: its source id, <c>msg:&lt;n&gt;</c>, or <c>A--&gt;B</c> for an edge without an id.</summary>
+	/// <summary>
+	/// The target that names <paramref name="element"/>: its source id, <c>msg:&lt;n&gt;</c>, <c>note:&lt;n&gt;</c>,
+	/// <c>activation:&lt;n&gt;</c>, or <c>A--&gt;B</c> for an edge without an id.
+	/// </summary>
 	private static string TargetOf(ScopeElement element) =>
 		element.SourceId
-		?? (element.Element.Kind == AnimationElementKind.Message ? element.Element.Id : $"{element.From}-->{element.To}");
+		?? (element.Element.Kind is AnimationElementKind.Message or AnimationElementKind.Note or AnimationElementKind.Activation
+			? element.Element.Id
+			: $"{element.From}-->{element.To}");
 
 	/// <summary>The elements <c>only</c> names, or <c>null</c> when it names none.</summary>
 	private HashSet<AnimationElement>? ReadOnly(Node node)
@@ -571,7 +622,7 @@ internal sealed partial class AnimationReader
 	{
 		string? message = preset switch
 		{
-			"trace" => "trace takes the edges in the order the source declares them, so 'from' does not apply: remove it, or use path or only",
+			"trace" or "play" => $"{preset} takes the edges in the order the source declares them, so 'from' does not apply: remove it, or use path or only",
 			"flow" => "flow runs every edge in one step, so 'from' does not apply: remove it, or use path or only",
 			_ when hasPath => "path gives the order, so 'from' does not apply: remove it, or start the path at that node",
 			_ => null,
@@ -639,7 +690,7 @@ internal sealed partial class AnimationReader
 						continue;
 					}
 
-					if (kind is ActionKind.Focus or ActionKind.Callout or ActionKind.Group or ActionKind.Because)
+					if (kind is ActionKind.Focus or ActionKind.Callout or ActionKind.Group or ActionKind.Because or ActionKind.Note)
 					{
 						ReadAttention(kind, key, node, actions);
 						continue;
@@ -887,6 +938,7 @@ internal sealed partial class AnimationReader
 		{
 			ActionKind.Callout => ("{ at: Orders DB, text: pool exhausted, as: fail }", BadgeActionKeys),
 			ActionKind.Group => ("{ nodes: [Billing, Ledger], label: Payments }", GroupActionKeys),
+			ActionKind.Note => ("{ span: msg:4..msg:5, text: 38 ms, as: warn }", NoteActionKeys),
 			_ => ("{ route: Cron -> Orders DB, text: table locks }", BecauseActionKeys),
 		};
 		var maps = new List<Node>();
@@ -981,6 +1033,7 @@ internal sealed partial class AnimationReader
 		{
 			ActionKind.Callout => "at",
 			ActionKind.Group => "nodes",
+			ActionKind.Note => "span",
 			_ => "route",
 		};
 		foreach (var (key, child) in Entries(map))
@@ -997,7 +1050,7 @@ internal sealed partial class AnimationReader
 			else if (key == textKey)
 			{
 				state.Text = Scalar(child.Value);
-				if (state.Text is null || (kind == ActionKind.Callout && string.IsNullOrWhiteSpace(state.Text)))
+				if (state.Text is null || (kind is ActionKind.Callout or ActionKind.Note && string.IsNullOrWhiteSpace(state.Text)))
 				{
 					Report(AnimationProblemCode.InvalidValue, child, $"{Describe(child.Value)} is not the {textKey} of a {name}: write a short text, such as {form}");
 					valid = false;
@@ -1010,7 +1063,7 @@ internal sealed partial class AnimationReader
 			}
 		}
 
-		if (kind == ActionKind.Callout && state.Text is null && valid)
+		if (kind is ActionKind.Callout or ActionKind.Note && state.Text is null && valid)
 		{
 			Report(AnimationProblemCode.InvalidValue, map, $"the {name} has no text: write a map such as {form}");
 			return null;
@@ -1710,7 +1763,8 @@ internal sealed partial class AnimationReader
 
 		var property = action switch
 		{
-			ActionKind.Travel or ActionKind.Ping or ActionKind.Stream or ActionKind.Draw or ActionKind.Erase => AnimationProperty.Travel,
+			ActionKind.Travel or ActionKind.Ping or ActionKind.Stream or ActionKind.Draw or ActionKind.Erase or ActionKind.Play => AnimationProperty.Travel,
+			ActionKind.Note => AnimationProperty.Note,
 			ActionKind.Flow => AnimationProperty.Dash,
 			ActionKind.Mark => AnimationProperty.Role,
 			ActionKind.Badge => AnimationProperty.Badge,
@@ -1732,7 +1786,7 @@ internal sealed partial class AnimationReader
 		{
 			if (Scalar(item.Value) is not { Length: > 0 } text)
 			{
-				Report(AnimationProblemCode.InvalidValue, item, $"{Describe(item.Value)} is not a target: write an id or a label, class:<name>, nodes, edges, msg:<n> or a route such as A -> B");
+				Report(AnimationProblemCode.InvalidValue, item, $"{Describe(item.Value)} is not a target: write an id or a label, class:<name>, nodes, edges, msg:<n>, msg:<first>..msg:<last> or a route such as A -> B");
 				continue;
 			}
 
@@ -1867,6 +1921,18 @@ internal sealed partial class AnimationReader
 				.SelectMany(a => a.Targets)
 				.Select(t => t.Target)
 				.ToHashSet(StringComparer.Ordinal);
+
+			// A mark of a link a play draws waits until the drawing is halfway, so it shows by the step's end.
+			var landed = new Dictionary<string, TimeSpan>(StringComparer.Ordinal);
+			foreach (var play in step.Actions.Where(a => a.Kind == ActionKind.Play))
+			{
+				var each = Targets(play.Targets.SelectMany(t => t.Elements).Distinct());
+				for (var k = 0; k < each.Count; k++)
+				{
+					var (start, length) = Part(begin, duration, k, each.Count);
+					landed.TryAdd(each[k].Target, Add(start, Half(length)));
+				}
+			}
 			foreach (var action in step.Actions)
 			{
 				if (action.Kind == ActionKind.Cascade)
@@ -1903,13 +1969,31 @@ internal sealed partial class AnimationReader
 					continue;
 				}
 
-				if (action.Kind is ActionKind.Group or ActionKind.Because)
+				if (action.Kind == ActionKind.Play)
 				{
-					// A group or a reason is a track of its own, which holds for the rest of its step.
-					var property = action.Kind == ActionKind.Group ? AnimationProperty.Group : AnimationProperty.Because;
+					// Each link draws from its sender to its receiver in an equal share of the step, in the order written.
+					var each = Targets(action.Targets.SelectMany(t => t.Elements).Distinct());
+					for (var k = 0; k < each.Count; k++)
+					{
+						var (start, length) = Part(begin, duration, k, each.Count);
+						builders.Add(TravelBuilder(each[k], action.Node, start, length, dot: false, highlight: false, link: AnimationLinkChange.Draw));
+					}
+
+					continue;
+				}
+
+				if (action.Kind is ActionKind.Group or ActionKind.Because or ActionKind.Note)
+				{
+					// A group, a reason or a note is a track of its own, which holds for the rest of its step.
+					var property = action.Kind switch
+					{
+						ActionKind.Group => AnimationProperty.Group,
+						ActionKind.Note => AnimationProperty.Note,
+						_ => AnimationProperty.Because,
+					};
 					var elements = action.Targets.SelectMany(t => Taking(t, property)).Distinct().ToList();
 					var attention = new TrackBuilder(action.Targets[0].Target, property, action.Node, elements);
-					if (action.Kind == ActionKind.Group)
+					if (action.Kind is ActionKind.Group || (action.Kind == ActionKind.Note && action.Targets.Count > 1))
 					{
 						attention.TargetValue = MermaidValue.FromItems([.. action.Targets.Select(t => MermaidValue.FromString(t.Target))]);
 					}
@@ -2058,8 +2142,13 @@ internal sealed partial class AnimationReader
 							builders.Add(MessageBuilder(action, target, token, becomes, begin, duration, bases[i], total));
 							break;
 						case ActionKind.Mark:
-							State(target, AnimationProperty.Role, action.Node, begin)
-								.Set(begin, action.State!.Clear ? None : MermaidValue.FromString(RoleNames[(int)action.State.Role!.Value]), null);
+							var role = action.State!.Clear ? None : MermaidValue.FromString(RoleNames[(int)action.State.Role!.Value]);
+							foreach (var marked in landed.Count > 0 && target.Elements.Exists(e => landed.ContainsKey(TargetOf(e))) ? Each(target) : [target])
+							{
+								var at = landed.GetValueOrDefault(marked.Target, begin);
+								State(marked, AnimationProperty.Role, action.Node, at).Set(at, role, null);
+							}
+
 							break;
 						case ActionKind.Badge:
 							State(target, AnimationProperty.Badge, action.Node, begin).Set(begin, BadgeValue(action.State!.Text!, action.State.Role), null);
@@ -2680,7 +2769,7 @@ internal sealed partial class AnimationReader
 			["at"] = Time(end),
 			["label"] = MermaidValue.FromString(step.Label ?? DefaultLabel(step, number)),
 		};
-		if (step.Actions.Find(a => a.Kind is ActionKind.Travel or ActionKind.Stream or ActionKind.Draw or ActionKind.Erase or ActionKind.Run or ActionKind.Try) is { } travel)
+		if (step.Actions.Find(a => a.Kind is ActionKind.Travel or ActionKind.Stream or ActionKind.Draw or ActionKind.Erase or ActionKind.Run or ActionKind.Try or ActionKind.Play) is { } travel)
 		{
 			if (travel.Targets[0].Ends is ({ } from, { } to))
 			{
@@ -2712,7 +2801,7 @@ internal sealed partial class AnimationReader
 			return StepLabel(number);
 		}
 
-		if (step.Actions[0] is { Kind: ActionKind.Callout or ActionKind.Group or ActionKind.Because, State.Text: { } note } && !string.IsNullOrWhiteSpace(note))
+		if (step.Actions[0] is { Kind: ActionKind.Callout or ActionKind.Group or ActionKind.Because or ActionKind.Note, State.Text: { } note } && !string.IsNullOrWhiteSpace(note))
 		{
 			return note;
 		}

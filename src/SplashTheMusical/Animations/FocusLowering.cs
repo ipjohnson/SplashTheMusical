@@ -88,13 +88,18 @@ internal static class FocusLowering
 	/// <summary>
 	/// <paramref name="tracks"/> with the opacity of each element of <paramref name="scope"/> the focus dims, and of the
 	/// overlays drawn on it, multiplied by the dim: one opacity track per such element, which replaces the element in its
-	/// own opacity tracks.
+	/// own opacity tracks. A note or an activation keeps its opacity, as the parts no target names do.
 	/// </summary>
 	public static List<AnimationTrack> Dim(List<AnimationTrack> tracks, IReadOnlyList<FocusChange> focus, AnimationScope scope, IReadOnlyList<StateOverlay> overlays, TimeSpan duration)
 	{
 		foreach (var scoped in scope.Elements)
 		{
 			var element = scoped.Element;
+			if (element.Kind is AnimationElementKind.Note or AnimationElementKind.Activation)
+			{
+				continue;
+			}
+
 			var dims = Factors(focus, element, duration);
 			if (dims is null)
 			{

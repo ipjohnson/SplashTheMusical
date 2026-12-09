@@ -4,6 +4,7 @@
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/elk/find-common-ancestor.ts
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/common/index.ts
 // Upstream: packages/mermaid/src/rendering-util/createGraph.ts
+using System.Globalization;
 using SplashTheMusical.Config;
 
 namespace SplashTheMusical.Diagrams.Flowchart;
@@ -62,6 +63,9 @@ internal sealed class ElkGraph
 	/// <summary><c>nodeDb</c>: every node of the graph but the root, by id.</summary>
 	public Dictionary<string, ElkGraphNode> Nodes { get; } = new(StringComparer.Ordinal);
 
+	/// <summary>The ids made for the nodes whose id an earlier node of the tree has, or null when no id repeats.</summary>
+	public Dictionary<ElkGraphNode, string>? MadeEngineIds { get; set; }
+
 	/// <summary><c>parentLookupDb.parentById</c>: the group of each node a group holds.</summary>
 	public Dictionary<string, string> ParentById { get; } = new(StringComparer.Ordinal);
 
@@ -70,6 +74,13 @@ internal sealed class ElkGraph
 
 	/// <summary><c>data4Layout.edges</c>: the measured layout edges, in the layout data's order, which the output step routes.</summary>
 	public IReadOnlyList<FlowEdge> LayoutEdges { get; init; } = [];
+
+	/// <summary>
+	/// The node's id in the layered engine's graph and result: its <see cref="ElkGraphNode.Id"/>, or the id made for it
+	/// when an earlier node of the tree has that id. ELK lays out a namespace and a class of one id as two nodes, where
+	/// the engine wants an id each.
+	/// </summary>
+	public string EngineId(ElkGraphNode node) => MadeEngineIds is { } made && made.TryGetValue(node, out var id) ? id : node.Id;
 }
 
 /// <summary>
@@ -87,6 +98,9 @@ internal sealed partial class FlowchartElk
 
 	/// <summary><c>SUBGRAPH_PADDING</c> as an ELK padding.</summary>
 	private const string SubgraphPadding = "[top=24,left=24,bottom=24,right=24]";
+
+	/// <summary>The width and height <c>configureSubgraphNodes</c> gives the label of a node without <c>labelData</c>.</summary>
+	private const double UnmeasuredLabelSize = 50;
 
 	/// <summary><c>TERMINAL_LABEL_MARKER_CLEARANCE</c>: half the width of the relation markers.</summary>
 	private const double TerminalLabelMarkerClearance = 6;
@@ -465,7 +479,11 @@ internal sealed partial class FlowchartElk
 		}
 	}
 
-	/// <summary><c>addVertices</c> and <c>addVertex</c>: the nodes whose parent is <paramref name="parentId"/>, each with its children.</summary>
+	/// <summary>
+	/// <c>addVertices</c> and <c>addVertex</c>: the nodes whose parent is <paramref name="parentId"/>, each with its
+	/// children. A group's children are the nodes whose parent has its id, so a class in the namespace of its own id is
+	/// the namespace's child, and <c>nodeDb</c> keeps the class.
+	/// </summary>
 	private static void AddVertices(List<FlowNode> nodes, ElkGraphNode parent, ElkGraph graph, string? parentId)
 	{
 		foreach (var node in nodes.Where(node => ParentOf(node) == parentId))
@@ -483,10 +501,33 @@ internal sealed partial class FlowchartElk
 					: null,
 			};
 			parent.Children!.Add(child);
+			if (graph.Nodes.ContainsKey(node.Id))
+			{
+				MakeEngineId(child, nodes, graph);
+			}
+
 			graph.Nodes[node.Id] = child;
 			if (node.IsGroup)
 			{
 				AddVertices(nodes, child, graph, node.Id);
+			}
+		}
+	}
+
+	/// <summary>
+	/// Gives <paramref name="child"/>, whose id a node added before has, the engine id <c>id#2</c>, <c>id#3</c> or on,
+	/// past the layout nodes' ids and the ids made before.
+	/// </summary>
+	private static void MakeEngineId(ElkGraphNode child, List<FlowNode> nodes, ElkGraph graph)
+	{
+		var made = graph.MadeEngineIds ??= new(ReferenceEqualityComparer.Instance);
+		for (var n = 2; ; n++)
+		{
+			var candidate = child.Id + "#" + n.ToString(CultureInfo.InvariantCulture);
+			if (!nodes.Exists(node => node.Id == candidate) && !made.ContainsValue(candidate))
+			{
+				made.Add(child, candidate);
+				return;
 			}
 		}
 	}
@@ -539,8 +580,10 @@ internal sealed partial class FlowchartElk
 				continue;
 			}
 
+			// addVertex gives a group its labelData, and a class that shares a namespace's id takes the label's default.
 			var source = node.Node!;
-			var (labelWidth, labelHeight) = LabelData(source);
+			var (labelWidth, labelHeight) = source.IsGroup ? LabelData(source) : (UnmeasuredLabelSize, UnmeasuredLabelSize);
+			node.Labels.Clear();
 			node.Labels.Add(new ElkGraphLabel(LabelText(source.Label), labelWidth, labelHeight, []));
 			node.LayoutOptions = SubgraphOptions(source, labelWidth, elk, algorithm);
 			node.Width = null;

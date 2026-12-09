@@ -1,4 +1,5 @@
 using System.Text;
+using System.Xml.Linq;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Tests.Rendering;
 
@@ -55,7 +56,7 @@ public class IconTests
 
 		diagnostics.Should().BeEmpty();
 		svg.Should().Contain("""<svg width="48" height="48" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z" fill="currentColor"/></svg>""");
-		svg.Should().Contain("""<g class="icon" transform="translate(-24, -""");
+		svg.Should().Contain("""<g transform="translate(-24, -""");
 		svg.Should().Contain("""color="#28253D"><svg width="48" """);
 	}
 
@@ -110,6 +111,78 @@ public class IconTests
 			0,
 			0));
 		svg.Should().Contain("""viewBox="0 0 80 80"><g><rect width="80" height="80" fill="#087ebf" stroke-width="0px"/><text transform="translate(21.16 64.67)" fill="#fff" font-family="ArialMT, Arial" font-size="67.75px"><tspan x="0" y="0">?</tspan></text></g></svg>""");
+	}
+
+	// The attribute output resolves the stylesheet into each element's paints, as Chromium's cascade does, so the paints it
+	// writes are those a browser draws. The markup alone cannot show that a .node rule paints over the icon's own fill.
+	[Test]
+	[Arguments("")]
+	[Arguments(", form: \"square\"")]
+	[Arguments(", form: \"circle\"")]
+	[Arguments(", form: \"rounded\"")]
+	public void TheUnknownIconsPlaceholderIsDrawnBlueWithAWhiteQuestionMark(string form)
+	{
+		var svg = Mermaid.Default.RenderSvg(
+			$"flowchart TD\n  A@{{ icon: \"aws:arch-amazon-cloudwatch\", label: \"Watch\"{form} }}",
+			new RenderOptions { Output = SvgOutput.Attributes, Diagnostics = [] });
+
+		var document = XDocument.Parse(svg);
+		var placeholder = document.Descendants().Single(e => e.Name.LocalName == "rect" && e.Parent?.Name.LocalName != "clipPath" && (string?)e.Attribute("width") == "80" && (string?)e.Attribute("height") == "80");
+		var mark = document.Descendants().Single(e => e.Name.LocalName == "text" && e.Value == "?");
+		Effective(placeholder, "fill").Should().Be("#087ebf");
+		Effective(placeholder, "stroke").Should().Be("none");
+		Effective(mark, "fill").Should().Be("#ffffff");
+	}
+
+	[Test]
+	[Arguments("icon: \"fa:user\", form: \"square\"", "icon-shape default")]
+	[Arguments("img: \"https://example.com/a.svg\"", "image-shape default")]
+	public void TheLabelOfAnIconOrImageNodeHasMermaidsGreyBackground(string picture, string classes)
+	{
+		var svg = Mermaid.Default.RenderSvg($"flowchart TD\n  A@{{ {picture}, label: \"User\", pos: \"t\" }}", new RenderOptions { Output = SvgOutput.Attributes, Diagnostics = [] });
+
+		var document = XDocument.Parse(svg);
+		var node = document.Descendants().Single(e => (string?)e.Attribute("data-id") == "A");
+		((string?)node.Attribute("class")).Should().Be(classes);
+		var label = node.Elements().Single(e => (string?)e.Attribute("class") == "label");
+		var boxes = label.Elements().Where(e => e.Name.LocalName == "path").ToList();
+		boxes.Select(b => $"{Effective(b, "fill")} {Effective(b, "fill-opacity")}").ToList().Should().Equal(["#cccccc 0.5", "#cccccc 1"]);
+		label.Elements().Last().Name.LocalName.Should().Be("text");
+	}
+
+	[Test]
+	public void AnSvgLabelOfAnIconNodeHasTheHalfOpaqueBackgroundRect()
+	{
+		var svg = Mermaid.Default.RenderSvg(
+			"---\nconfig:\n  htmlLabels: false\n---\nflowchart TD\n  A@{ icon: \"fa:user\", form: \"square\", label: \"User\" }",
+			new RenderOptions { Output = SvgOutput.Attributes, Diagnostics = [] });
+
+		var document = XDocument.Parse(svg);
+		var label = document.Descendants().Single(e => (string?)e.Attribute("data-id") == "A").Elements().Single(e => (string?)e.Attribute("class") == "label");
+		var background = label.Elements().First();
+		background.Name.LocalName.Should().Be("rect");
+		Effective(background, "fill").Should().Be("#cccccc");
+		Effective(background, "opacity").Should().Be("0.5");
+	}
+
+	// The value a viewer without CSS takes: the element's attribute, an ancestor's for an inherited property, or the
+	// initial value.
+	private static string Effective(XElement element, string property)
+	{
+		for (var e = element; e is not null; e = property is "opacity" ? null : e.Parent)
+		{
+			if (e.Attribute(property) is { } attribute)
+			{
+				return attribute.Value;
+			}
+		}
+
+		return property switch
+		{
+			"fill" => "#000000",
+			"stroke" => "none",
+			_ => "1",
+		};
 	}
 
 	[Test]

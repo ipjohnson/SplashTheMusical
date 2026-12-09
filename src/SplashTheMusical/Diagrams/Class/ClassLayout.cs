@@ -139,7 +139,7 @@ internal static class ClassLayoutStep
 		{
 			HandDrawn = HandDrawn.For(config, context),
 		};
-		var data = ClassData.From(document);
+		var data = ClassData.From(document, context);
 		var (nodes, edges) = Get(data, config, measure.Look);
 		return (measure, data, nodes, edges);
 	}

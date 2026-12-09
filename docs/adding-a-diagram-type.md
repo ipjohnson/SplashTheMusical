@@ -197,8 +197,10 @@ box kind a role for L3's overlap check. Correct the type's row if its box kinds 
 - `corpus/tolerances/<type>.json` holds the L3 and L4 thresholds. `corpus/tolerances/README.md` has the format. Start
   from 0.05, 0.8 and 0.9 and tighten when the type allows it. Looser values need a `reason`.
 - L4 outcomes are in `corpus/l4/<type>.txt`, which `mise run raster` rewrites with Node and Chromium. A full run takes
-  about 25 minutes. CI's `l4` job fails when a committed file is stale. The ledger does not hold L4: a case that fails
-  L4 stays `fail` in `corpus/l4/<type>.txt`, and the pull request names the open issue that covers it.
+  about 25 minutes. CI's `l4` job fails only when a case is worse than its committed outcome, and main's `l4-records`
+  pull request refreshes a stale file. `RasterOutcomesTests` still needs a line for every case, so a pull request that
+  adds cases commits their lines. The ledger does not hold L4: a case that fails L4 stays `fail` in
+  `corpus/l4/<type>.txt`, and the pull request names the open issue that covers it.
 
 ## Tests and benchmarks
 

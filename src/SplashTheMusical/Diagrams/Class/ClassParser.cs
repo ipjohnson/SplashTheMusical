@@ -31,10 +31,14 @@ namespace SplashTheMusical.Diagrams.Class;
 internal ref struct ClassParser
 {
 	private readonly ReadOnlySpan<char> _text;
+	private readonly ReadOnlySpan<char> _source;
+	private readonly int _bodyStart;
 	private readonly ReadOnlySpan<ClassToken> _tokens;
 	private readonly ClassDocument _document;
 	private ResourceGuard _guard;
 	private SourceCursor _cursor;
+	private SourceCursor _sourceCursor;
+	private int _bodyLine;
 	private int _at;
 	private int _depth;
 	private string? _expected;
@@ -44,9 +48,11 @@ internal ref struct ClassParser
 	private PooledList<char> _scratch;
 	private PooledList<char> _name;
 
-	private ClassParser(ReadOnlySpan<char> text, ReadOnlySpan<ClassToken> tokens, DiagramParseContext context, ClassDocument document)
+	private ClassParser(ReadOnlySpan<char> source, ReadOnlySpan<char> text, ReadOnlySpan<ClassToken> tokens, DiagramParseContext context, ClassDocument document)
 	{
 		_text = text;
+		_source = source;
+		_bodyStart = context.BodyStart;
 		_tokens = tokens;
 		_document = document;
 		_guard = ResourceGuard.Start(text, context);
@@ -63,7 +69,7 @@ internal ref struct ClassParser
 			FlowchartText.Prepare(body, ref text, foldSpaceAfterBraces: false);
 			ClassLexer.Lex(text.AsSpan(), ref tokens);
 			var document = new ClassDocument();
-			var parser = new ClassParser(text.AsSpan(), tokens.AsSpan(), context, document);
+			var parser = new ClassParser(source, text.AsSpan(), tokens.AsSpan(), context, document);
 			try
 			{
 				if (!parser.ParseStart())
@@ -322,7 +328,13 @@ internal ref struct ClassParser
 
 		if (Peek == Kind.Label)
 		{
-			statements.Add(new ClassMemberStatement(from) { Member = CleanupLabel(Take()) });
+			var label = Take();
+			var member = CleanupLabel(label);
+			statements.Add(new ClassMemberStatement(from)
+			{
+				Member = member,
+				MemberPosition = member.Contains('<', StringComparison.Ordinal) ? Position(member, label.Start) : null,
+			});
 			return true;
 		}
 
@@ -511,10 +523,16 @@ internal ref struct ClassParser
 			var start = _at;
 			while (Peek == Kind.Member)
 			{
-				var member = ClassLexer.Trim(Take().Text(_text));
+				var token = Take();
+				var member = ClassLexer.Trim(token.Text(_text));
 				if (member.Length > 0)
 				{
-					members.Add(Plain(member));
+					var text = Plain(member);
+					members.Add(text);
+					if (text.Contains('<', StringComparison.Ordinal))
+					{
+						(definition.MemberPositions ??= []).Add(Position(text, token.Start));
+					}
 				}
 			}
 
@@ -735,6 +753,48 @@ internal ref struct ClassParser
 
 	/// <summary><c>cleanupLabel</c>: the text after the colon, trimmed.</summary>
 	private string CleanupLabel(ClassToken token) => Plain(ClassLexer.Trim(token.Text(_text)[1..]));
+
+	/// <summary>
+	/// Where <paramref name="member"/>, the text of the token at <paramref name="offset"/>, starts in the source. The
+	/// prepared text the lexer reads has no comment lines and has placeholders for entity codes, so the member is looked
+	/// for in the source from its line in the prepared text, which is never after its line in the source, and after the
+	/// member found before it. A member not found there is placed at its line and column in the prepared text.
+	/// </summary>
+	private ClassMemberPosition Position(string member, int offset)
+	{
+		_cursor.Advance(Math.Min(offset, _text.Length) - _cursor.Position);
+		if (_bodyLine == 0)
+		{
+			_sourceCursor = new SourceCursor(_source);
+			_sourceCursor.Advance(_bodyStart);
+			_bodyLine = _sourceCursor.Line;
+		}
+
+		var line = _cursor.Line + _bodyLine - 1;
+		while (_sourceCursor.Line < line && !_sourceCursor.IsAtEnd)
+		{
+			var lineBreak = _sourceCursor.Remaining.IndexOfAny('\r', '\n');
+			if (lineBreak < 0)
+			{
+				_sourceCursor.Advance(_sourceCursor.Remaining.Length);
+				break;
+			}
+
+			_sourceCursor.Advance(lineBreak);
+			_ = _sourceCursor.SkipLineBreak();
+		}
+
+		var at = _sourceCursor.Remaining.IndexOf(member, StringComparison.Ordinal);
+		if (at < 0)
+		{
+			return new ClassMemberPosition(member, line, _cursor.Column);
+		}
+
+		_sourceCursor.Advance(at);
+		var position = new ClassMemberPosition(member, _sourceCursor.Line, _sourceCursor.Column);
+		_sourceCursor.Advance(member.Length);
+		return position;
+	}
 
 	/// <summary>A name, interned, with mermaid.js's entity placeholders turned back into the source's text.</summary>
 	private string Id(ReadOnlySpan<char> text)

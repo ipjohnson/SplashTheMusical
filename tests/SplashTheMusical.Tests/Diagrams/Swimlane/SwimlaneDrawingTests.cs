@@ -142,34 +142,33 @@ public class SwimlaneDrawingTests
 		graph.Edges.Add(new SwimlaneEdge { Id = "layout", Start = "A", End = "B", IsLayoutOnly = true });
 		graph.Edges.Add(new SwimlaneEdge { Id = "loop", Start = "A", End = "A" });
 
-		SwimlaneRouter.Route(graph);
+		SwimlaneRouter.RouteEdgesOrthogonal(graph, "TB");
 
-		var ab = graph.Edges[0].Points!;
-		var ac = graph.Edges[1].Points!;
-		ab.Should().HaveCount(2);
+		VerifyEquivalent(graph.Edges.Select(e => e.Id).ToList(), new List<string> { "ab", "ac", "loop" });
+		var ab = NotNull(graph.Edges[0].Points);
+		var ac = NotNull(graph.Edges[1].Points);
 		ab[0].Should().Be(new SwimlanePoint(0, 10));
-		ab[1].Should().Be(new SwimlanePoint(0, 90));
+		ab[^1].Should().Be(new SwimlanePoint(0, 90));
+		ab.Select(p => p.X).Distinct().Should().HaveCount(1);
 		ac[0].Should().Be(new SwimlanePoint(20, 0));
 		ac[^1].Should().Be(new SwimlanePoint(200, 90));
 		ac.Zip(ac.Skip(1)).All(p => p.First.X == p.Second.X || p.First.Y == p.Second.Y).Should().BeTrue();
 		graph.Edges[2].Points.Should().BeNull();
-		graph.Edges[3].Points.Should().BeNull();
 	}
 
 	[Test]
-	public void ARouteEndsOnTheFacesOfItsNodes()
+	public void EndpointClipMovesAnEndInsideItsNodeOntoTheFace()
 	{
 		var graph = new SwimlaneGraph();
 		graph.Nodes.Add(new SwimlaneNode { Id = "A", Width = 40, Height = 20, X = 0, Y = 0 });
 		graph.Nodes.Add(new SwimlaneNode { Id = "B", Width = 40, Height = 20, X = 100, Y = 200 });
-		graph.Edges.Add(new SwimlaneEdge { Id = "ab", Start = "A", End = "B", Points = [new(5, 40), new(5, 150), new(60, 150), new(60, 200)] });
-		graph.Edges.Add(new SwimlaneEdge { Id = "apart", Start = "A", End = "B", Points = [new(5, 40), new(5, 150), new(100, 150), new(100, 180)] });
+		graph.Edges.Add(new SwimlaneEdge { Id = "ab", Start = "A", End = "B", Points = [new(5, 0), new(5, 150), new(100, 150), new(100, 200)] });
 
-		SwimlaneRouter.SnapEnds(graph);
+		SwimlaneEndpointClip.ClipEdgeEndpointsToNodeBoundaries(graph.Edges, new SwimlaneNodeMap(graph.Nodes));
 
-		graph.Edges[0].Points![0].Should().Be(new SwimlanePoint(5, 10));
-		graph.Edges[0].Points![^1].Should().Be(new SwimlanePoint(60, 200));
-		graph.Edges[1].Points![^1].Should().Be(new SwimlanePoint(100, 190));
+		var points = NotNull(graph.Edges[0].Points);
+		points[0].Should().Be(new SwimlanePoint(5, 10));
+		points[^1].Should().Be(new SwimlanePoint(100, 190));
 	}
 
 	[Test]
@@ -182,9 +181,9 @@ public class SwimlaneDrawingTests
 		graph.Edges.Add(new SwimlaneEdge { Id = "ba", Start = "B", End = "A" });
 		graph.Edges.Add(new SwimlaneEdge { Id = "ca", Start = "C", End = "A" });
 
-		SwimlaneRouter.Route(graph);
+		SwimlaneRouter.RouteEdgesOrthogonal(graph, "TB");
 
-		graph.Edges[0].Points![^1].Should().Be(new SwimlanePoint(-10, 190));
-		graph.Edges[1].Points![^1].Should().Be(new SwimlanePoint(10, 190));
+		NotNull(graph.Edges[0].Points)[^1].Should().Be(new SwimlanePoint(-10, 190));
+		NotNull(graph.Edges[1].Points)[^1].Should().Be(new SwimlanePoint(10, 190));
 	}
 }

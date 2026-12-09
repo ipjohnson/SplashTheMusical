@@ -863,7 +863,7 @@ internal sealed class FlowchartDagre
 		{
 			Id = node.Id,
 			DomId = node.DomId,
-			Classes = node.IsGroup ? "node cluster" : ((RoughNodeClass(node) ? "rough-node " : "node ") + node.Classes).TrimEnd(),
+			Classes = node.IsGroup ? "node cluster" : PictureClasses(node.Shape) ?? ((RoughNodeClass(node) ? "rough-node " : "node ") + node.Classes).TrimEnd(),
 			X = node.X,
 			Y = node.Y,
 			Geometry = node.Geometry,
@@ -882,6 +882,18 @@ internal sealed class FlowchartDagre
 	}
 
 	/// <summary>
+	/// The classes an icon or image shape passes <c>labelHelper</c> in place of the node's: <c>icon-shape default</c> or
+	/// <c>image-shape default</c>. The node's <c>g</c> is then no <c>.node</c>, so the stylesheet's <c>.node rect</c> and
+	/// <c>.node path</c> rules leave its frame and its icon's own paints alone. It is <c>null</c> for any other shape.
+	/// </summary>
+	internal static string? PictureClasses(string shape) => shape switch
+	{
+		"icon" or "iconCircle" or "iconRounded" or "iconSquare" => "icon-shape default",
+		"imageSquare" => "image-shape default",
+		_ => null,
+	};
+
+	/// <summary>
 	/// Whether the node's group has <c>getNodeClasses</c>' <c>rough-node</c> class, as a node of a shape that takes its
 	/// classes from it has in the <c>handDrawn</c> look.
 	/// </summary>
@@ -894,6 +906,22 @@ internal sealed class FlowchartDagre
 	/// because the ELK output has already clipped them at the node borders.
 	/// </summary>
 	internal FlowchartEdgeDrawing SkipIntersectEdge(FlowEdge edge) => InsertEdge(edge, null, null);
+
+	/// <summary>
+	/// <c>insertEdge</c> with the <c>swimlane</c> layout, which docks a route's ends on its nodes' shapes. <paramref name="docked"/>
+	/// is the points drawn, which mermaid writes to <c>data-points</c> and the line jumps read.
+	/// </summary>
+	internal FlowchartEdgeDrawing SwimlaneEdge(FlowEdge edge, FlowNode? tail, FlowNode? head, out List<PathPoint> docked)
+	{
+		// orthogonalizeToLabelClippedPoints changes only the -to-label edges, which the swimlane router drops.
+		docked = [.. edge.Points ?? []];
+		if (tail is not null && head is not null && HasIntersect(tail) && HasIntersect(head) && docked.Count >= 2)
+		{
+			docked = SwimlaneDock(docked, tail, head, edge.ArrowTypeEnd);
+		}
+
+		return InsertEdge(edge, null, null, docked: docked);
+	}
 
 	/// <summary><c>insertCluster</c>'s <c>rect</c>: a frame at least as wide as its title and the padding, with the title at its top.</summary>
 	internal FlowchartClusterDrawing InsertCluster(FlowNode node) => Roughen(
@@ -1070,6 +1098,12 @@ internal sealed class FlowchartDagre
 		var y = node.Y - (height / 2);
 		var innerY = node.Y - (node.Height / 2) + label.Height + 2;
 		var innerHeight = node.Height - label.Height - 6;
+		var (labelX, labelY) = (node.X - (label.Width / 2), y + 1 - (label.Html ? 0 : 3));
+		if (node.Unplaced)
+		{
+			(x, y, width, height, innerY, innerHeight, labelX, labelY) = (0, 0, 0, 0, 0, 0, 0, 0);
+		}
+
 		var (nodeStyles, labelStyles) = FlowchartStyles.NodeStyles(node.CssCompiledStyles, node.CssStyles);
 		var cluster = new FlowchartClusterDrawing
 		{
@@ -1086,8 +1120,8 @@ internal sealed class FlowchartDagre
 			NodeStyles = nodeStyles,
 			LabelStyles = labelStyles,
 			ColorId = ColorId(node),
-			LabelX = node.X - (label.Width / 2),
-			LabelY = y + 1 - (label.Html ? 0 : 3),
+			LabelX = labelX,
+			LabelY = labelY,
 		};
 		node.Width = width;
 		node.Height = height;
@@ -1134,6 +1168,12 @@ internal sealed class FlowchartDagre
 		var height = node.Height;
 		var x = node.X - (width / 2);
 		var y = node.Y - (height / 2);
+		var (labelX, labelY) = (node.X - (label.Width / 2), node.Y - (node.Height / 2) + _titleTopMargin);
+		if (node.Unplaced)
+		{
+			(x, y, width, height, labelX, labelY) = (0, 0, 0, 0, 0, 0);
+		}
+
 		var (nodeStyles, labelStyles) = FlowchartStyles.NodeStyles(node.CssCompiledStyles, node.CssStyles);
 		var cluster = new FlowchartClusterDrawing
 		{
@@ -1148,8 +1188,8 @@ internal sealed class FlowchartDagre
 			NodeStyles = nodeStyles,
 			LabelStyles = labelStyles,
 			ColorId = ColorId(node),
-			LabelX = node.X - (label.Width / 2),
-			LabelY = node.Y - (node.Height / 2) + _titleTopMargin,
+			LabelX = labelX,
+			LabelY = labelY,
 		};
 		node.Width = width;
 		node.Height = height;
@@ -1341,11 +1381,11 @@ internal sealed class FlowchartDagre
 	/// </summary>
 	internal FlowchartEdgeDrawing PlacedEdge(FlowEdge edge, FlowNode? tail, FlowNode? head) => InsertEdge(edge, tail, head, placed: true);
 
-	private FlowchartEdgeDrawing InsertEdge(FlowEdge edge, FlowNode? tail, FlowNode? head, bool placed = false)
+	private FlowchartEdgeDrawing InsertEdge(FlowEdge edge, FlowNode? tail, FlowNode? head, bool placed = false, List<PathPoint>? docked = null)
 	{
 		var look = placed ? "" : _measure.Look;
 		var original = edge.Points ?? [];
-		List<PathPoint> points = [.. original];
+		List<PathPoint> points = docked is null ? [.. original] : [.. docked];
 		var changed = false;
 		if (tail is not null && head is not null && HasIntersect(tail) && HasIntersect(head) && points.Count >= 3)
 		{
@@ -1583,6 +1623,95 @@ internal sealed class FlowchartDagre
 			? geometry.IntersectFrom(center, target)
 			: ShapeIntersect.RectPoint(center, node.Width, node.Height, target);
 		return new PathPoint(found.X, found.Y);
+	}
+
+	private const double AxisTolerance = 0.5;
+
+	private static bool SharesColumn(PathPoint a, PathPoint b) => Math.Abs(a.X - b.X) < AxisTolerance;
+
+	private static bool SharesRow(PathPoint a, PathPoint b) => Math.Abs(a.Y - b.Y) < AxisTolerance;
+
+	private static bool Coincides(PathPoint a, PathPoint b) => SharesColumn(a, b) && SharesRow(a, b);
+
+	/// <summary>
+	/// The swimlane branch of <c>insertEdge</c>: a straight route clips each end on its node's shape, and a longer one keeps
+	/// its inner points and docks its ends with <c>dockFinalPoint</c> and <c>finalDockPoint</c>.
+	/// </summary>
+	private static List<PathPoint> SwimlaneDock(List<PathPoint> points, FlowNode tail, FlowNode head, string? arrowTypeEnd)
+	{
+		if (points.Count == 2)
+		{
+			var (first, last) = (points[0], points[1]);
+			return SharesColumn(first, last) || SharesRow(first, last)
+				? [Intersect(tail, first), Intersect(head, last)]
+				: [Intersect(tail, last), Intersect(head, first)];
+		}
+
+		var inner = points.GetRange(1, points.Count - 2);
+		var firstInner = inner[0];
+		var lastInner = inner[^1];
+		var newFirst = Intersect(tail, firstInner);
+		var originalLast = points[^1];
+		var candidateLast = Intersect(head, lastInner);
+		var before = inner.Count >= 2 ? inner[^2] : points[0];
+		var newLast = DockFinalPoint(originalLast, lastInner, before, candidateLast);
+		var pullBack = MarkerOffsets.LineOffset(arrowTypeEnd) is { } offset && double.IsFinite(offset) ? offset : 0;
+		var finalPoint = FinalDockPoint(originalLast, lastInner, newLast, pullBack);
+		var firstIsDuplicate = Math.Abs(newFirst.X - firstInner.X) < AxisTolerance && Math.Abs(newFirst.Y - firstInner.Y) < AxisTolerance;
+		var result = new List<PathPoint>(inner.Count + 2);
+		if (!firstIsDuplicate)
+		{
+			result.Add(newFirst);
+		}
+
+		result.AddRange(inner);
+		if (finalPoint is { } end)
+		{
+			result.Add(end);
+		}
+
+		return result;
+	}
+
+	/// <summary><c>dockFinalPoint</c>: where a swimlane edge docks on its head shape, on the axis it arrived on.</summary>
+	private static PathPoint DockFinalPoint(PathPoint originalLast, PathPoint lastInner, PathPoint before, PathPoint candidate)
+	{
+		var wasOrthogonal = SharesColumn(originalLast, lastInner) || SharesRow(originalLast, lastInner);
+		var keepsArrivalAxis = SharesColumn(originalLast, lastInner) && !SharesRow(originalLast, lastInner) ? SharesColumn(candidate, lastInner)
+			: SharesRow(originalLast, lastInner) && !SharesColumn(originalLast, lastInner) ? SharesRow(candidate, lastInner)
+			: SharesColumn(candidate, lastInner) || SharesRow(candidate, lastInner);
+		if (wasOrthogonal && !keepsArrivalAxis)
+		{
+			return originalLast;
+		}
+
+		var (heading, from) = Coincides(originalLast, lastInner) ? (lastInner, before) : (originalLast, lastInner);
+		if (((heading.X - from.X) * (candidate.X - lastInner.X)) + ((heading.Y - from.Y) * (candidate.Y - lastInner.Y)) < 0)
+		{
+			return lastInner;
+		}
+
+		if (SharesRow(heading, from) && !SharesColumn(heading, from))
+		{
+			return new PathPoint(candidate.X, lastInner.Y);
+		}
+
+		return SharesColumn(heading, from) && !SharesRow(heading, from) ? new PathPoint(lastInner.X, candidate.Y) : candidate;
+	}
+
+	/// <summary>
+	/// <c>finalDockPoint</c>: the point a swimlane edge ends on after its last bend, or null when it ends on the bend.
+	/// </summary>
+	private static PathPoint? FinalDockPoint(PathPoint originalLast, PathPoint lastInner, PathPoint newLast, double minLength)
+	{
+		var turned = !Coincides(originalLast, lastInner);
+		var length = JsMath.Hypot(newLast.X - lastInner.X, newLast.Y - lastInner.Y);
+		if (length >= Math.Max(AxisTolerance, minLength))
+		{
+			return newLast;
+		}
+
+		return turned && length >= AxisTolerance ? originalLast : null;
 	}
 
 	private static bool OutsideNode(FlowNode node, PathPoint point) =>

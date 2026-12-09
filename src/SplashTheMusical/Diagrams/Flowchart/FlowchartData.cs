@@ -73,6 +73,12 @@ internal sealed class FlowNode
 
 	public double Y { get; set; }
 
+	/// <summary>
+	/// The ELK output step never placed the node, because no node of the ELK graph has its id or a later node of its id
+	/// took its place. mermaid.js paints a group's frame and title at <c>NaN</c>, which the browser draws at 0.
+	/// </summary>
+	public bool Unplaced { get; set; }
+
 	public ShapeGeometry? Geometry { get; set; }
 
 	/// <summary>

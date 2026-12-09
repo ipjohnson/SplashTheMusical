@@ -25,7 +25,7 @@
 # here. One that makes it allocate more, or changes a time line, rewrites the line with what `budget
 # docs/benchmarks/mermaider-baseline.md --paired --jobs <job>` prints for it on CI's budget job, run with
 # STM_BENCH_PARAMETERS set to the case's render, such as state-medium/render, and says why the numbers moved.
-JIT	class-large	render	bytes	3376120	look handDrawn. Mermaider draws plain shapes.
+JIT	class-large	render	bytes	3376296look handDrawn. Mermaider draws plain shapes.
 JIT	class-large	render	time	15.896	look handDrawn. Mermaider draws plain shapes.
 JIT	requirement-small	render	bytes	215600	look handDrawn. Mermaider draws plain shapes.
 JIT	requirement-small	render	time	12.922	look handDrawn. Mermaider draws plain shapes.
@@ -34,7 +34,7 @@ JIT	state-medium	render	time	10.629	look handDrawn. Mermaider draws plain shapes
 JIT	swimlanes-medium	render	open	#623	look handDrawn. Mermaider does not render swimlanes. Its bytes and ratio differ between runs.
 JIT	venn-large	render	bytes	327856	look handDrawn. Mermaider draws plain shapes.
 JIT	venn-large	render	time	3.766	look handDrawn. Mermaider draws plain shapes.
-AOT	class-large	render	bytes	3376928	look handDrawn. Mermaider draws plain shapes.
+AOT	class-large	render	bytes	3377104look handDrawn. Mermaider draws plain shapes.
 AOT	class-large	render	time	21.774	look handDrawn. Mermaider draws plain shapes.
 AOT	requirement-small	render	bytes	215616	look handDrawn. Mermaider draws plain shapes.
 AOT	requirement-small	render	time	12.616	look handDrawn. Mermaider draws plain shapes.

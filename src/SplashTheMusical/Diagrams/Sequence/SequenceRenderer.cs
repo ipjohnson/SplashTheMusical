@@ -91,7 +91,7 @@ internal static class SequenceRenderer
 		{
 			WriteMarkers(svg, svgId, neo, layout.Theme);
 		}
-		WriteMessageItems(svg, layout, neo, checkpoint, svgId);
+		WriteMessageItems(svg, layout, neo, checkpoint, svgId, animation);
 		for (var i = 0; i <= last; i++)
 		{
 			checkpoint.Check();
@@ -167,27 +167,42 @@ internal static class SequenceRenderer
 
 	/// <summary>
 	/// The notes, activations and blocks, each where the message loop of <c>draw</c> appends it: a note and a block at
-	/// the message that draws them, and an activation's group at the message that starts it.
+	/// the message that draws them, and an activation's group at the message that starts it. A note is the animation's
+	/// <c>note:n</c> in source order, and an activation its <c>activation:n</c> in the order they start.
 	/// </summary>
-	private static void WriteMessageItems(SvgWriter svg, SequenceLayout layout, bool neo, Checkpoint checkpoint, string svgId)
+	private static void WriteMessageItems(SvgWriter svg, SequenceLayout layout, bool neo, Checkpoint checkpoint, string svgId, AnimationStylesheet? animation)
 	{
-		var items = new List<(int Id, object Item)>(layout.Notes.Count + layout.Activations.Count + layout.Blocks.Count);
-		items.AddRange(layout.Notes.Select(n => (n.Id, (object)n)));
-		items.AddRange(layout.Activations.Select(a => (a.StartId, (object)a)));
-		items.AddRange(layout.Blocks.Select(b => (b.Id, (object)b)));
-		foreach (var (_, item) in items.OrderBy(i => i.Id))
+		var items = new List<(int Id, object Item, int Number)>(layout.Notes.Count + layout.Activations.Count + layout.Blocks.Count);
+		items.AddRange(layout.Notes.Select((n, i) => (n.Id, (object)n, i + 1)));
+		items.AddRange(layout.Activations.OrderBy(a => a.StartId).Select((a, i) => (a.StartId, (object)a, i + 1)));
+		items.AddRange(layout.Blocks.Select(b => (b.Id, (object)b, 0)));
+		foreach (var (_, item, number) in items.OrderBy(i => i.Id))
 		{
 			checkpoint.Check();
 			switch (item)
 			{
 				case SequenceNotePlace note:
-					WriteNote(svg, note, layout.Conf, neo, layout.CornerRadius, layout, svgId);
-					break;
+					{
+						svg.BeginNumberedLayer("note:", number);
+						var animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(NoteId(number - 1)));
+						WriteNote(svg, note, layout.Conf, neo, layout.CornerRadius, layout, svgId);
+						AnimationStylesheet.EndGroup(svg, animated);
+						svg.EndLayer();
+						break;
+					}
+
 				case SequenceActivationPlace activation:
-					svg.StartElement("g");
-					WriteRect(svg, activation.Rect, NoteFill, NoteStroke, Classes("activation" + activation.Level.ToString(CultureInfo.InvariantCulture), activation.PaletteClass), null, neo);
-					svg.EndElement();
-					break;
+					{
+						svg.BeginNumberedLayer("activation:", number);
+						var animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(ActivationId(number - 1)));
+						svg.StartElement("g");
+						WriteRect(svg, activation.Rect, NoteFill, NoteStroke, Classes("activation" + activation.Level.ToString(CultureInfo.InvariantCulture), activation.PaletteClass), null, neo);
+						svg.EndElement();
+						AnimationStylesheet.EndGroup(svg, animated);
+						svg.EndLayer();
+						break;
+					}
+
 				case SequenceBlockPlace block:
 					WriteBlock(svg, block, layout.Conf);
 					break;
@@ -206,6 +221,21 @@ internal static class SequenceRenderer
 
 	/// <summary>The animation id of the message at <paramref name="index"/> of the layout's messages, <c>msg:</c> and its number from 1.</summary>
 	internal static string MessageId(int index) => "msg:" + (index + 1).ToString(CultureInfo.InvariantCulture);
+
+	/// <summary>The animation id of the note at <paramref name="index"/> of the layout's notes, <c>note:</c> and its number from 1.</summary>
+	internal static string NoteId(int index) => "note:" + (index + 1).ToString(CultureInfo.InvariantCulture);
+
+	/// <summary>
+	/// The animation id of the activation at <paramref name="index"/> of the layout's activations in the order they
+	/// start, <c>activation:</c> and its number from 1.
+	/// </summary>
+	internal static string ActivationId(int index) => "activation:" + (index + 1).ToString(CultureInfo.InvariantCulture);
+
+	/// <summary>The index of the animation id <paramref name="id"/> that starts with <paramref name="prefix"/>, or -1 for another id.</summary>
+	internal static int IndexOf(string id, string prefix) =>
+		id.StartsWith(prefix, StringComparison.Ordinal) && int.TryParse(id.AsSpan(prefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+			? number - 1
+			: -1;
 
 	/// <summary>The path of a message's line or self loop, in the diagram's coordinates.</summary>
 	internal static string MessagePath(SequenceMessagePlace message) =>

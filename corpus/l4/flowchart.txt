@@ -67,8 +67,8 @@ flowchart/docs-flowchart-065	pass
 flowchart/docs-flowchart-066	pass
 flowchart/docs-flowchart-067	pass
 flowchart/docs-flowchart-068	pass
-flowchart/docs-flowchart-069	fail
-flowchart/docs-flowchart-070	fail
+flowchart/docs-flowchart-069	pass
+flowchart/docs-flowchart-070	pass
 flowchart/docs-flowchart-071	pass
 flowchart/docs-flowchart-072	pass
 flowchart/docs-flowchart-073	pass
@@ -496,12 +496,12 @@ flowchart/e2e-flowchart-visual-check-should-render-a-collapsed-subgraph-as-a-sin
 flowchart/e2e-flowchart-visual-check-should-render-a-diamond-shaped-node-using-shape-config	pass
 flowchart/e2e-flowchart-visual-check-should-render-a-rounded-rectangle-and-a-normal-rectangle	pass
 flowchart/e2e-flowchart-visual-check-should-render-a-stadium-shaped-node	pass
-flowchart/e2e-flowchart-visual-check-should-render-aws-icons-with-labels-and-rect-elements	fail
+flowchart/e2e-flowchart-visual-check-should-render-aws-icons-with-labels-and-rect-elements	pass
 flowchart/e2e-flowchart-visual-check-should-render-labeled-self-loops	pass
-flowchart/e2e-flowchart-visual-check-should-render-multiple-aws-icons-with-rect-elements-in-a-flowchart	fail
+flowchart/e2e-flowchart-visual-check-should-render-multiple-aws-icons-with-rect-elements-in-a-flowchart	pass
 flowchart/e2e-flowchart-visual-check-should-render-self-loops-in-non-tb-directions	pass
 flowchart/e2e-flowchart-visual-check-should-render-self-loops	pass
-flowchart/e2e-flowchart-visual-check-should-render-single-aws-icon-with-rect-elements-without-unintended-opacity	fail
+flowchart/e2e-flowchart-visual-check-should-render-single-aws-icon-with-rect-elements-without-unintended-opacity	pass
 flowchart/e2e-flowchart-visual-check-should-render-subgraphs-with-title-margins-and-edge-labels	pass
 flowchart/e2e-flowchart-visual-check-should-render-subgraphs-with-title-margins-set-lr-and-htmllabels-set-to-false	pass
 flowchart/e2e-flowchart-visual-check-should-render-subgraphs-with-title-margins-set-lr	pass
@@ -636,7 +636,7 @@ flowchart/mermaider-flowchart-default-class	pass
 flowchart/mermaider-flowchart-edges	pass
 flowchart/mermaider-flowchart-expanded-shapes	pass
 flowchart/mermaider-flowchart-fa-label	pass
-flowchart/mermaider-flowchart-icon-image	fail
+flowchart/mermaider-flowchart-icon-image	pass
 flowchart/mermaider-flowchart-invisible	pass
 flowchart/mermaider-flowchart-long-edges	pass
 flowchart/mermaider-flowchart-markdown	pass
