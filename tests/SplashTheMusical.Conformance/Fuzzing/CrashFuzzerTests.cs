@@ -155,8 +155,12 @@ public class CrashFuzzerTests
 		run.Sources.Should().BeLessThan(1_000_000);
 	}
 
-	/// <summary>A render past <see cref="ResourceLimits.Default"/>'s deadline is a find, so the test is in the <c>Deadline</c> category.</summary>
+	/// <summary>
+	/// A render past <see cref="ResourceLimits.Default"/>'s deadline is a find, so the test is in the <c>Deadline</c> category.
+	/// The time is measured on the wall clock, as the deadline is, so the test runs alone.
+	/// </summary>
 	[Test]
+	[NotInParallel]
 	[Category("Deadline")]
 	public void RunsMutatedCorpusCasesOfEveryFuzzedTypeThroughStmWithoutACrash()
 	{
