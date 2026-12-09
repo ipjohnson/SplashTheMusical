@@ -99,29 +99,72 @@ public sealed class DiagramRenderContext
 	/// </summary>
 	internal Rendering.RenderScratch? Scratch { get; init; }
 
+	// The drawings of an animated render, in one object a still render does not allocate.
+	private AnimationDrawings? _drawings;
+
 	/// <summary>
 	/// The animation the renderer draws in the stylesheet output, set after the layout, or <c>null</c> when it draws
 	/// none, as in the attribute output.
 	/// </summary>
-	internal Animations.AnimationStylesheet? Animation { get; set; }
+	internal Animations.AnimationStylesheet? Animation
+	{
+		get => _drawings?.Animation;
+		set
+		{
+			if (value is not null || _drawings is not null)
+			{
+				(_drawings ??= new()).Animation = value;
+			}
+		}
+	}
 
 	/// <summary>
 	/// The rings, badges, counts and meters the state actions draw, which the renderer writes after each element, or
 	/// <c>null</c> when the animation has none or is off.
 	/// </summary>
-	internal Animations.StateDrawing? States { get; set; }
+	internal Animations.StateDrawing? States
+	{
+		get => _drawings?.States;
+		set
+		{
+			if (value is not null || _drawings is not null)
+			{
+				(_drawings ??= new()).States = value;
+			}
+		}
+	}
 
 	/// <summary>
 	/// The tokens, trails, streams and drawings of the travels, which the renderer writes after each link and after the
 	/// nodes, or <c>null</c> when the output plays no animation or it has none.
 	/// </summary>
-	internal Animations.MessageDrawing? Messages { get; set; }
+	internal Animations.MessageDrawing? Messages
+	{
+		get => _drawings?.Messages;
+		set
+		{
+			if (value is not null || _drawings is not null)
+			{
+				(_drawings ??= new()).Messages = value;
+			}
+		}
+	}
 
 	/// <summary>
 	/// The ids of the elements a scale track of the played animation names, so a renderer that scales an element in
 	/// several groups gives each group the element's whole extent, or <c>null</c> when the output plays no animation.
 	/// </summary>
-	internal IReadOnlySet<string>? Scaled { get; set; }
+	internal IReadOnlySet<string>? Scaled
+	{
+		get => _drawings?.Scaled;
+		set
+		{
+			if (value is not null || _drawings is not null)
+			{
+				(_drawings ??= new()).Scaled = value;
+			}
+		}
+	}
 
 	/// <summary>Whether a layout that calls dagre keeps each call's input for its <c>DagreInputs</c>, as the conformance tests ask.</summary>
 	internal bool RecordDagreInputs { get; init; }
@@ -165,4 +208,16 @@ public sealed class DiagramRenderContext
 
 		return null;
 	}
+}
+
+/// <summary>What an animated render draws besides the diagram, which <see cref="DiagramRenderContext"/> holds apart.</summary>
+internal sealed class AnimationDrawings
+{
+	public Animations.AnimationStylesheet? Animation { get; set; }
+
+	public Animations.StateDrawing? States { get; set; }
+
+	public Animations.MessageDrawing? Messages { get; set; }
+
+	public IReadOnlySet<string>? Scaled { get; set; }
 }
