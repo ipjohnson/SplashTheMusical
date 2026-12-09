@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Journey;
@@ -8,8 +9,37 @@ namespace SplashTheMusical.Diagrams.Journey;
 /// <c>journeyDetector.ts</c>, the parser of <see cref="JourneyParser"/>, the writer of <see cref="JourneyWriter"/>, the
 /// layout of <see cref="JourneyLayoutStep"/> and the renderer of <see cref="JourneyRenderer"/>.
 /// </summary>
-public sealed class JourneyModule : DiagramModule<JourneyDocument, JourneyLayout>, IDiagramStyles
+public sealed class JourneyModule : DiagramModule<JourneyDocument, JourneyLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => JourneyAnimation.Scope((JourneyDocument)document);
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => JourneyAnimation.Order((JourneyDocument)document, scope);
+
+	/// <remarks>No steps, and the lowest-scored tasks ringed as failures, breathing.</remarks>
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
+		scope.Lowest.Count > 0 ? new(AnimationAuto.Lowest) : null;
+
+	/// <remarks>A task has its card's fill. A section has none of its own here.</remarks>
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
+	{
+		var tasks = 0;
+		foreach (var part in ((JourneyLayout)layout).Drawing.Parts)
+		{
+			if (part is JourneyTaskPart task && JourneyAnimation.TaskId(tasks++) == element.Id)
+			{
+				return new(task.Rect.Fill, null, null);
+			}
+		}
+
+		return default;
+	}
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element)
+	{
+		var journey = (JourneyLayout)layout;
+		return JourneyAnimation.Place(journey, journey.Sections, element);
+	}
+
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => JourneyStyles.Rules(config);
 
 	public override string DiagramType => "journey";
@@ -26,6 +56,10 @@ public sealed class JourneyModule : DiagramModule<JourneyDocument, JourneyLayout
 
 	public override JourneyLayout Layout(JourneyDocument document, DiagramRenderContext context) => JourneyLayoutStep.Run(document, context);
 
-	public override void Render(JourneyDocument document, JourneyLayout layout, SvgWriter svg, DiagramRenderContext context) =>
-		JourneyRenderer.Render(layout, svg);
+	public override void Render(JourneyDocument document, JourneyLayout layout, SvgWriter svg, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(layout);
+		ArgumentNullException.ThrowIfNull(context);
+		JourneyRenderer.Render(layout, svg, layout.Sections, context.Animation, context.States);
+	}
 }

@@ -159,7 +159,11 @@ internal static class GanttLayoutStep
 				_conf.UseMaxWidth == false ? _height : null,
 				new SvgViewBox(0, 0, _width, _height),
 				drawing,
-				todayRules);
+				todayRules)
+			{
+				Time = new GanttTimeAxis(_scale, _leftPadding, _titleTopMargin, _height - _titleTopMargin),
+				Sections = _db.Sections,
+			};
 		}
 
 		/// <summary><c>categoryHeights[name] = height</c>, which keeps the place of a name it already has.</summary>

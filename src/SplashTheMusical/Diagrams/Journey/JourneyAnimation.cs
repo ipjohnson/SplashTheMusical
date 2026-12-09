@@ -1,0 +1,134 @@
+using System.Globalization;
+using SplashTheMusical.Animations;
+using SplashTheMusical.Rendering.Shapes;
+
+namespace SplashTheMusical.Diagrams.Journey;
+
+/// <summary>
+/// What an animation names on a user journey: each task by its text or <c>task:&lt;n&gt;</c> in source order, and each
+/// section by its name or <c>section:&lt;n&gt;</c>, a name written again being the same section. The highlight
+/// <c>lowest</c> picks the tasks of the lowest score, and <c>biggest</c> those of the highest.
+/// </summary>
+internal static class JourneyAnimation
+{
+	public const string TaskPrefix = "task:";
+	public const string SectionPrefix = "section:";
+
+	/// <summary>The radius of a task's face, which a mark rings.</summary>
+	private const double FaceRadius = 15;
+
+	private const string Hint = "write a task's text, task:<n>, task:<first>..task:<last>, a section's name, section:<n>, nodes, or the highlight lowest or biggest";
+
+	public static string TaskId(int index) => TaskPrefix + (index + 1).ToString(CultureInfo.InvariantCulture);
+
+	/// <summary>The sections' names, each once, in the order they are first written, which number the sections.</summary>
+	public static List<string> Sections(JourneyDocument document) =>
+		[.. document.Statements.OfType<JourneySection>().Select(s => s.Name).Distinct(StringComparer.Ordinal)];
+
+	/// <summary>The animation id of the section of <paramref name="name"/>, or <c>null</c>.</summary>
+	public static string? SectionId(IReadOnlyList<string> sections, string name)
+	{
+		for (var i = 0; i < sections.Count; i++)
+		{
+			if (sections[i] == name)
+			{
+				return SectionPrefix + (i + 1).ToString(CultureInfo.InvariantCulture);
+			}
+		}
+
+		return null;
+	}
+
+	/// <summary>The tasks in source order, then the sections, with the tasks the lowest and the highest score pick.</summary>
+	public static AnimationScope Scope(JourneyDocument document)
+	{
+		var elements = new List<(string, ScopeElement)>();
+		var scores = new List<(ScopeElement Task, double Score)>();
+		foreach (var task in document.Statements.OfType<JourneyTask>())
+		{
+			var element = new ScopeElement(new AnimationElement(TaskId(elements.Count), AnimationElementKind.Node), null, task.Name.Trim(), null, null, []);
+			elements.Add((TaskPrefix, element));
+			if (double.TryParse(task.Score, NumberStyles.Float, CultureInfo.InvariantCulture, out var score) && double.IsFinite(score))
+			{
+				scores.Add((element, score));
+			}
+		}
+
+		var sections = Sections(document);
+		foreach (var name in sections)
+		{
+			elements.Add((SectionPrefix, new ScopeElement(new AnimationElement(SectionId(sections, name)!, AnimationElementKind.Group), null, name.Trim(), null, null, [])));
+		}
+
+		IReadOnlyList<ScopeElement> Scored(double? score) => [.. scores.Where(s => s.Score == score).Select(s => s.Task)];
+		return AnimationScope.Numbered(
+			"user journey",
+			"task",
+			Hint,
+			elements,
+			notesBelow: true,
+			lowest: Scored(scores.Count > 0 ? scores.Min(s => s.Score) : null),
+			biggest: Scored(scores.Count > 0 ? scores.Max(s => s.Score) : null));
+	}
+
+	/// <summary>Each task a position, in source order, and each section with its first task.</summary>
+	public static AnimationOrder Order(JourneyDocument document, AnimationScope scope)
+	{
+		var positions = new List<List<ScopeElement>>();
+		var sections = Sections(document);
+		string? section = null;
+		var placed = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var statement in document.Statements)
+		{
+			if (statement is JourneySection named)
+			{
+				section = SectionId(sections, named.Name);
+				continue;
+			}
+
+			if (statement is JourneyTask && scope.Elements.FirstOrDefault(e => e.Element.Id == TaskId(positions.Count)) is { } task)
+			{
+				var position = new List<ScopeElement> { task };
+				if (section is not null && placed.Add(section) && scope.Elements.FirstOrDefault(e => e.Element.Id == section) is { } group)
+				{
+					position.Add(group);
+				}
+
+				positions.Add(position);
+			}
+		}
+
+		return new AnimationOrder([.. positions], []);
+	}
+
+	/// <summary>Where a task or a section is drawn: a task's card with its face and line, anchored at its card, and a section's header.</summary>
+	public static AttentionPlace? Place(JourneyLayout layout, IReadOnlyList<string> sections, AnimationElement element)
+	{
+		var tasks = 0;
+		foreach (var part in layout.Drawing.Parts)
+		{
+			switch (part)
+			{
+				case JourneyTaskPart task when TaskId(tasks++) == element.Id:
+					var card = Box(task.Rect);
+					var face = Face(task.Face);
+					return new AttentionPlace(card.Union(face).Union(new ShapeBounds(task.Center, task.LineTop, task.Center, task.LineBottom)), card);
+				case JourneySectionPart section when SectionId(sections, section.Name) == element.Id:
+					var header = Box(section.Rect);
+					return new AttentionPlace(header, header);
+			}
+		}
+
+		return null;
+	}
+
+	/// <summary>The box a mark rings on a task: its face.</summary>
+	public static ShapeBounds Face(JourneyFace face)
+	{
+		var cx = JourneyFace.Drawn(face.Cx);
+		var cy = JourneyFace.Drawn(face.Cy);
+		return new ShapeBounds(cx - FaceRadius, cy - FaceRadius, cx + FaceRadius, cy + FaceRadius);
+	}
+
+	private static ShapeBounds Box(JourneyRect rect) => new(rect.X, rect.Y, rect.X + rect.Width, rect.Y + rect.Height);
+}

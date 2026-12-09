@@ -24,23 +24,59 @@ internal sealed class MessageDrawing(AnimationMessages messages, AnimationRoles 
 		{
 			foreach (var overlay in messages.Of(ownerId))
 			{
-				if (overlay.Kind != kind)
+				if (overlay.Kind == kind)
 				{
-					continue;
+					WritePath(svg, overlay);
 				}
+			}
+		}
+	}
 
+	/// <summary>Whether the animation has a sweep's playhead to draw.</summary>
+	public bool DrawsPlayheads => messages.Overlays.Any(o => o.Kind == MessageOverlayKind.Playhead);
+
+	/// <summary>Writes each sweep's playhead, in the chart's coordinates.</summary>
+	public void WritePlayheads(SvgWriter svg)
+	{
+		foreach (var overlay in messages.Overlays)
+		{
+			if (overlay.Kind == MessageOverlayKind.Playhead)
+			{
+				WritePath(svg, overlay);
+			}
+		}
+	}
+
+	private void WritePath(SvgWriter svg, MessageOverlay overlay)
+	{
+		Begin(svg, overlay);
+		svg.StartElement(SvgName.Path);
+		svg.WriteAttribute(SvgName.D, overlay.Path);
+		svg.WriteAttribute(SvgName.Fill, "none");
+		svg.WriteAttribute(SvgName.Stroke, overlay.Kind != MessageOverlayKind.Stream && overlay.Token.Role is { } role ? roles[role].Color : Paint(overlay.Stroke));
+		svg.WriteAttribute("stroke-width", overlay.Width);
+		if (overlay.Opacity < 1)
+		{
+			svg.WriteAttribute("stroke-opacity", overlay.Opacity);
+		}
+
+		svg.EndElement();
+		End(svg, overlay);
+	}
+
+	/// <summary>
+	/// Writes each copy of the name of the task with the id that a sweep shows, each in its layer and group, drawn by
+	/// <paramref name="write"/> as the task's own name is, without its id.
+	/// </summary>
+	public void WriteName(SvgWriter svg, string ownerId, Action<SvgWriter> write)
+	{
+		ArgumentNullException.ThrowIfNull(write);
+		foreach (var overlay in messages.Of(ownerId))
+		{
+			if (overlay.Kind == MessageOverlayKind.Name)
+			{
 				Begin(svg, overlay);
-				svg.StartElement(SvgName.Path);
-				svg.WriteAttribute(SvgName.D, overlay.Path);
-				svg.WriteAttribute(SvgName.Fill, "none");
-				svg.WriteAttribute(SvgName.Stroke, kind == MessageOverlayKind.Trail && overlay.Token.Role is { } role ? roles[role].Color : Paint(overlay.Stroke));
-				svg.WriteAttribute("stroke-width", overlay.Width);
-				if (overlay.Opacity < 1)
-				{
-					svg.WriteAttribute("stroke-opacity", overlay.Opacity);
-				}
-
-				svg.EndElement();
+				write(svg);
 				End(svg, overlay);
 			}
 		}
@@ -122,6 +158,8 @@ internal sealed class MessageDrawing(AnimationMessages messages, AnimationRoles 
 			MessageOverlayKind.Token => "stm-message stm-message-token",
 			MessageOverlayKind.Trail => "stm-message stm-message-trail",
 			MessageOverlayKind.Stream => "stm-message stm-message-stream",
+			MessageOverlayKind.Name => "stm-message stm-message-name",
+			MessageOverlayKind.Playhead => "stm-message stm-message-playhead",
 			_ => "stm-message stm-message-draw",
 		});
 		svg.WriteAttribute("aria-hidden", "true");

@@ -28,7 +28,7 @@ internal readonly record struct ViewKey(TimeSpan At, double X, double Y, double 
 /// Places and draws what the attention actions draw beside the diagram, each in a layer of its overlay's id and, in the
 /// stylesheet output, a group of its animated class: a callout's text in a box clear of the diagram with a leader to
 /// its element, a group's dashed outline with its label, a reason's dashed curve with an arrowhead and its text beside
-/// the bend, and a note's bracket beside its span of messages, or below a git graph's span of commits, with its text. It also gives the view's transform for a close focus. Every place comes from the layout and the
+/// the bend, and a note's bracket beside its span of messages with its text. It also gives the view's transform for a close focus. Every place comes from the layout and the
 /// measurer alone, so each output draws them alike.
 /// </summary>
 /// <param name="all">
@@ -115,7 +115,8 @@ internal sealed class AttentionDrawing
 				StateOverlayKind.Group => PlaceGroup(overlay, Place, measurer),
 				StateOverlayKind.Because when Place(overlay.Members[0]) is { } from && Place(overlay.Members[1]) is { } to =>
 					PlaceBecause(overlay, from, to, clear, obstacles, measurer),
-				StateOverlayKind.Note => PlaceNote(overlay, Place, clear, callouts, Shown(overlay, duration), measurer, scope.NotesBelow),
+				StateOverlayKind.Note when scope.NotesBelow => PlaceNoteBelow(overlay, Place, clear, callouts, Shown(overlay, duration), measurer),
+				StateOverlayKind.Note => PlaceNote(overlay, Place, clear, callouts, Shown(overlay, duration), measurer),
 				_ => null,
 			};
 			if (placed is not null)
@@ -199,6 +200,9 @@ internal sealed class AttentionDrawing
 				case PlacedNote note:
 					WriteNote(svg, note, paint, line);
 					break;
+				case PlacedNoteBelow note:
+					WriteNoteBelow(svg, note, paint, line);
+					break;
 			}
 
 			svg.EndElement();
@@ -213,12 +217,9 @@ internal sealed class AttentionDrawing
 
 	private sealed record PlacedGroup(ShapeBounds Extent, ShapeBounds Outline, ShapeBounds? Label, string Text) : Placed(Extent);
 
-	/// <summary>
-	/// A note's bracket, its spine at <paramref name="At"/> and its ticks at <paramref name="From"/> and
-	/// <paramref name="To"/>: right of the diagram, an x and the top and bottom of its span, or <paramref name="Below"/>
-	/// it, a y and the left and right of its span.
-	/// </summary>
-	private sealed record PlacedNote(ShapeBounds Extent, double At, double From, double To, bool Below, ShapeBounds Label, string Text) : Placed(Extent);
+	private sealed record PlacedNote(ShapeBounds Extent, double X, double Top, double Bottom, ShapeBounds Label, string Text) : Placed(Extent);
+
+	private sealed record PlacedNoteBelow(ShapeBounds Extent, double Y, double Left, double Right, ShapeBounds Label, string Text) : Placed(Extent);
 
 	private sealed record PlacedBecause(
 		ShapeBounds Extent,
@@ -350,10 +351,64 @@ internal sealed class AttentionDrawing
 	}
 
 	/// <summary>
+	/// A bracket under the diagram from the left of its span's boxes to their right, its ticks towards the diagram, with
+	/// its text on a pill under its middle, moved down past the callouts and notes already placed that show at the same
+	/// time and that it would overlap. A timeline's periods and a journey's tasks run across the diagram, so their notes
+	/// go under it.
+	/// </summary>
+	private Placed? PlaceNoteBelow(
+		StateOverlay overlay,
+		Func<AnimationElement, AttentionPlace?> places,
+		ShapeBounds clear,
+		List<(ShapeBounds Box, List<(TimeSpan From, TimeSpan To)> Shown)> beside,
+		List<(TimeSpan From, TimeSpan To)> shown,
+		ITextMeasurer measurer)
+	{
+		var span = ShapeBounds.None;
+		foreach (var member in overlay.Members)
+		{
+			if (places(member) is { } place)
+			{
+				span = span.Union(place.Box);
+			}
+		}
+
+		if (span.IsEmpty)
+		{
+			return null;
+		}
+
+		var pill = TextWidth(overlay.Text, measurer) + (2 * PillPadding);
+		var middle = CenterX(span);
+		var height = BracketDepth + BracketGap + PillHeight;
+		var box = new ShapeBounds(Math.Min(span.MinX, middle - (pill / 2)), clear.MaxY + Clearance, Math.Max(span.MaxX, middle + (pill / 2)), clear.MaxY + Clearance + height);
+		for (var pass = 0; pass <= beside.Count; pass++)
+		{
+			var moved = false;
+			foreach (var (other, times) in beside)
+			{
+				if (Overlaps(shown, times) && Intersects(Grow(box, StackGap / 2), Grow(other, StackGap / 2)))
+				{
+					box = Rect(box.MinX, other.MaxY + StackGap, box.Width, box.Height);
+					moved = true;
+				}
+			}
+
+			if (!moved)
+			{
+				break;
+			}
+		}
+
+		beside.Add((box, shown));
+		var label = Rect(middle - (pill / 2), box.MinY + BracketDepth + BracketGap, pill, PillHeight);
+		return new PlacedNoteBelow(Grow(box, Edge), box.MinY, span.MinX, span.MaxX, label, overlay.Text);
+	}
+
+	/// <summary>
 	/// A bracket right of the diagram from the top of its span's boxes to their bottom, its ticks towards the diagram, with
 	/// its text on a pill right of it, moved right past the callouts and notes already placed that show at the same time
-	/// and that it would overlap. <paramref name="below"/>, the bracket is below the diagram from the left of its span's
-	/// boxes to their right, with the pill under its middle, and moves down past them.
+	/// and that it would overlap.
 	/// </summary>
 	private Placed? PlaceNote(
 		StateOverlay overlay,
@@ -361,14 +416,8 @@ internal sealed class AttentionDrawing
 		ShapeBounds clear,
 		List<(ShapeBounds Box, List<(TimeSpan From, TimeSpan To)> Shown)> beside,
 		List<(TimeSpan From, TimeSpan To)> shown,
-		ITextMeasurer measurer,
-		bool below)
+		ITextMeasurer measurer)
 	{
-		if (below)
-		{
-			return PlaceNoteBelow(overlay, places, clear, beside, shown, measurer);
-		}
-
 		var span = ShapeBounds.None;
 		foreach (var member in overlay.Members)
 		{
@@ -406,56 +455,7 @@ internal sealed class AttentionDrawing
 
 		beside.Add((box, shown));
 		var label = Rect(box.MinX + BracketDepth + BracketGap, middle - (PillHeight / 2), box.Width - BracketDepth - BracketGap, PillHeight);
-		return new PlacedNote(Grow(box, Edge), box.MinX, span.MinY, span.MaxY, false, label, overlay.Text);
-	}
-
-	private Placed? PlaceNoteBelow(
-		StateOverlay overlay,
-		Func<AnimationElement, AttentionPlace?> places,
-		ShapeBounds clear,
-		List<(ShapeBounds Box, List<(TimeSpan From, TimeSpan To)> Shown)> beside,
-		List<(TimeSpan From, TimeSpan To)> shown,
-		ITextMeasurer measurer)
-	{
-		var span = ShapeBounds.None;
-		foreach (var member in overlay.Members)
-		{
-			if (places(member) is { } place)
-			{
-				span = span.Union(place.Anchor);
-			}
-		}
-
-		if (span.IsEmpty)
-		{
-			return null;
-		}
-
-		var pill = TextWidth(overlay.Text, measurer) + (2 * PillPadding);
-		var middle = CenterX(span);
-		var top = clear.MaxY + Clearance;
-		var box = new ShapeBounds(Math.Min(span.MinX, middle - (pill / 2)), top, Math.Max(span.MaxX, middle + (pill / 2)), top + BracketDepth + BracketGap + PillHeight);
-		for (var pass = 0; pass <= beside.Count; pass++)
-		{
-			var moved = false;
-			foreach (var (other, times) in beside)
-			{
-				if (Overlaps(shown, times) && Intersects(Grow(box, StackGap / 2), Grow(other, StackGap / 2)))
-				{
-					box = Rect(box.MinX, other.MaxY + StackGap, box.Width, box.Height);
-					moved = true;
-				}
-			}
-
-			if (!moved)
-			{
-				break;
-			}
-		}
-
-		beside.Add((box, shown));
-		var label = Rect(middle - (pill / 2), box.MinY + BracketDepth + BracketGap, pill, PillHeight);
-		return new PlacedNote(Grow(box, Edge), box.MinY, span.MinX, span.MaxX, true, label, overlay.Text);
+		return new PlacedNote(Grow(box, Edge), box.MinX, span.MinY, span.MaxY, label, overlay.Text);
 	}
 
 	/// <summary>
@@ -632,18 +632,21 @@ internal sealed class AttentionDrawing
 		}
 	}
 
+	private void WriteNoteBelow(SvgWriter svg, PlacedNoteBelow note, RolePaint paint, string line)
+	{
+		svg.StartElement(SvgName.Path);
+		svg.WriteAttribute(SvgName.D, $"M{note.Left},{note.Y}V{note.Y + BracketDepth}H{note.Right}V{note.Y}");
+		svg.WriteAttribute(SvgName.Fill, "none");
+		svg.WriteAttribute(SvgName.Stroke, line);
+		svg.WriteAttribute("stroke-width", 1.5);
+		svg.EndElement();
+		WritePill(svg, note.Label, note.Text, paint, line);
+	}
+
 	private void WriteNote(SvgWriter svg, PlacedNote note, RolePaint paint, string line)
 	{
 		svg.StartElement(SvgName.Path);
-		if (note.Below)
-		{
-			svg.WriteAttribute(SvgName.D, $"M{note.From},{note.At}V{note.At + BracketDepth}H{note.To}V{note.At}");
-		}
-		else
-		{
-			svg.WriteAttribute(SvgName.D, $"M{note.At},{note.From}H{note.At + BracketDepth}V{note.To}H{note.At}");
-		}
-
+		svg.WriteAttribute(SvgName.D, $"M{note.X},{note.Top}H{note.X + BracketDepth}V{note.Bottom}H{note.X}");
 		svg.WriteAttribute(SvgName.Fill, "none");
 		svg.WriteAttribute(SvgName.Stroke, line);
 		svg.WriteAttribute("stroke-width", 1.5);
