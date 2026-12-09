@@ -1,0 +1,30 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 50e555b275505fe4
+box	legend	Emacs	441	169	73.969	19
+box	legend	Helix	441	235	59.797	19
+box	legend	IntelliJ	441	147	70.188	19
+box	legend	Kakoune	441	323	89.125	19
+box	legend	Nano	441	301	62.641	19
+box	legend	Neovim	441	125	79.625	19
+box	legend	Notepad++	441	279	106.141	19
+box	legend	Sublime Text	441	191	119.016	19
+box	legend	VS Code	441	81	90.047	19
+box	legend	Vim	441	103	50.984	19
+box	legend	Xcode	441	257	70.203	19
+box	legend	Zed	441	213	51.297	19
+box	legend	ed	441	345	40.922	19
+box	slice	Emacs	104.353	225	120.647	183.136
+box	slice	Helix	40.697	141.924	184.303	83.076
+box	slice	IntelliJ	198.803	225	113.164	185
+box	slice	Kakoune	178.766	40	46.234	185
+box	slice	Nano	135.466	45.87	89.534	179.13
+box	slice	Neovim	225	225	175.396	163.284
+box	slice	Notepad++	93.67	63.109	131.33	161.891
+box	slice	Sublime Text	51.549	225	173.451	140.247
+box	slice	VS Code	225	40	156.699	185
+box	slice	Vim	225	126.662	185	157.17
+box	slice	Xcode	59.702	94.703	165.298	130.297
+box	slice	Zed	40	208.957	185	80.383
+canvas	0	0	609.016	450
+font	Liberation Sans	268

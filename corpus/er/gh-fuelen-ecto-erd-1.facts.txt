@@ -1,0 +1,35 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 82667213b770d60d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	api_keys	api_keys
+entity	categories	categories
+entity	comments	comments
+entity	plans	plans
+entity	posts	posts
+entity	posts_tags	posts_tags
+entity	subscriptions	subscriptions
+entity	tags	tags
+entity	users	users
+label	api_keys
+label	categories
+label	comments
+label	plans
+label	posts
+label	posts_tags
+label	subscriptions
+label	tags
+label	users
+relation	categories	posts	one	one-or-more	identifying
+relation	plans	subscriptions	one	one-or-more	identifying
+relation	posts	comments	one	one-or-more	identifying
+relation	posts	posts_tags	one	one-or-more	identifying
+relation	tags	posts_tags	one	one-or-more	identifying
+relation	users	api_keys	one	zero-or-one	identifying
+relation	users	comments	one	one-or-more	identifying
+relation	users	posts	one	one-or-more	identifying
+relation	users	subscriptions	one	one-or-more	identifying
+type	er

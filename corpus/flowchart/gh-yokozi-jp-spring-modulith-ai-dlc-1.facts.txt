@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 66bc702eb4116daf
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	b0	b1	none	arrow	solid	red, green, blue
+group	lg	Legend	lg0,lg1
+node	b0	score c = 1	rounded
+node	b1	×3 (red, green, blue) ──────── Proven	rounded
+node	lg0	Theorem	rect
+node	lg1	Folded branches (same steps)	rect
+preamble-title	main - proof
+type	flowchart-v2

@@ -1,0 +1,52 @@
+block-beta
+columns 3
+  block:MAUI:3
+    columns 3
+    MAUINote["MAUI"]
+    style MAUINote fill:#0000,stroke-width:0
+    App["FaceAnalyzerSample (C# App)"]:2
+    space:4
+    MC["FaceLivenessDetectorControl (C#)"]
+    App --> MC
+  end
+  block:Binding:3
+    columns 3
+    iB["AzureAIVisionFaceUIBindings (C#)"]
+    BindingNote["Binding"]
+    style BindingNote fill:#0000,stroke-width:0
+    AB["Maui.NativeLibraryInterop (C#)"]
+    space:3
+    iW["FaceLivenessDetectorWrapper (ObjC UIKit)"]
+    space
+    AW["FaceLivenessDetectorWrapper (Kotlin Activity)"]
+    MC --"for iOS"--> iB
+    iB --> iW
+    MC --"for Android"--> AB
+    AB --> AW
+  end
+  block:SDK:3
+    columns 3
+    space
+    SDKNote["Azure AI Vision Face UI SDK"]
+    style SDKNote fill:#0000,stroke-width:0
+    space
+    iN["FaceLivenessDetectorView (Swift SwiftUI)"]
+    space
+    AN["FaceLivenessDetector (Kotlin Jetpack Compose)"]
+    space:3
+    iW --> iN
+    AW --> AN
+  end
+  block:iOSDevice:1
+    columns 1
+    iD(("iOS<br>Device"))
+  end
+  style iOSDevice fill:#0000,stroke-width:0
+  iN --> iD
+  space
+  block:Android:1
+    columns 1
+    AD(("Android<br>Device"))
+  end
+  style Android fill:#0000,stroke-width:0
+  AN --> AD

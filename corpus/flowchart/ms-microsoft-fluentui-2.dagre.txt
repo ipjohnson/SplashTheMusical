@@ -1,0 +1,36 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 75532e7930fedc4d
+layout	1
+graph	LR	50	20	50	8	8
+node	S		152	45
+node	SB		152	66
+node	W		152	45
+node	StoryWright		152	45
+node	GI		152	66
+node	VRA		152	45
+node	BC		152	66
+node	GR		152	87
+edge	S	SB	L_S_SB_0	1	1	0	0	10	c
+edge	SB	W	L_SB_W_0	1	1	0	0	10	c
+edge	StoryWright	W	L_StoryWright_W_0	1	1	0	0	10	c
+edge	W	GI	L_W_GI_0	1	1	0	0	10	c
+edge	VRA	GI	L_VRA_GI_0	1	1	0	0	10	c
+edge	GI	BC	L_GI_BC_0	1	1	0	0	10	c
+edge	BC	GR	L_BC_GR_0	1	1	0	0	10	c
+size	1178	219.25
+place	S	84	41	152	45
+place	SB	286	41	152	66
+place	W	488	93.75	152	45
+place	StoryWright	286	146.5	152	45
+place	GI	690	141.25	152	66
+place	VRA	488	188.75	152	45
+place	BC	892	141.25	152	66
+place	GR	1094	141.25	152	87
+route	S	SB	L_S_SB_0			160,41 185,41 210,41
+route	SB	W	L_SB_W_0			362,41 387,41 444.9194312796209,71.25
+route	StoryWright	W	L_StoryWright_W_0			362,146.5 387,146.5 444.9194312796209,116.25
+route	W	GI	L_W_GI_0			564,93.75 589,93.75 619.8315789473684,108.25
+route	VRA	GI	L_VRA_GI_0			564,188.75 589,188.75 619.8315789473684,174.25
+route	GI	BC	L_GI_BC_0			766,141.25 791,141.25 816,141.25
+route	BC	GR	L_BC_GR_0			968,141.25 993,141.25 1018,141.25

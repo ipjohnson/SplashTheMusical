@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant CNI
+    participant Filesystem queue
+    participant CNS
+    loop
+    CNS->>Filesystem queue: List-watch for Pod deletes
+    Filesystem queue->>CNS:
+    end
+    CNI->>+CNS: Release IP
+    alt CNS Responds
+    alt IP Released
+    CNS->>CNI: Released IP
+    else Error response
+    CNS->>CNI: Error
+    else CNS unresponsive
+    CNS->>-CNI: [No response]
+    CNI->>Filesystem queue: Write delete Pod intent
+    end
+    end

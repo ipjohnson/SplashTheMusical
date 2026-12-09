@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c056e545c60d2b14
+accept	yes
+branch	develop
+branch	feat-bias-lab
+branch	main
+commit	0	main	normal			init
+commit	1	develop	normal			atlas
+commit	2	develop	normal			dreams
+commit	3	feat-bias-lab	normal			biases
+commit	4	develop	merge		feat-bias-lab
+commit	5	main	merge	v0.1.0	develop
+drawn	yes
+label	atlas
+label	biases
+label	develop
+label	dreams
+label	feat-bias-lab
+label	init
+label	main
+label	v0.1.0
+type	gitGraph

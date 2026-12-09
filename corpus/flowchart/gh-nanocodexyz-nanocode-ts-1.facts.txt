@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 881e554fe237eb0f
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	dispatch	provider	none	arrow	solid
+edge	host	module	none	arrow	solid	command
+edge	module	dispatch	none	arrow	solid	http_start
+edge	module	published	none	arrow	solid	events
+edge	module	sql	none	arrow	solid	store and log
+edge	module	tools	none	arrow	solid	tool_call
+node	dispatch	dispatch	rect
+node	host	TypeScript host	rect
+node	module	nanocode_wasm.wasm	rect
+node	provider	Provider or gateway	rect
+node	published	published	rect
+node	sql	SqlHost	cyl
+node	tools	Host tools	rect
+type	flowchart-v2

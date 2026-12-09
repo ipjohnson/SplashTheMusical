@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 75783dbc975396d3
+box	actor	C	0	0	150	73
+box	actor	I	623	0	150	73
+box	actor	S	423	0	150	73
+box	actor-bottom	C	0	371	150	73
+box	actor-bottom	I	623	371	150	73
+box	actor-bottom	S	423	371	150	73
+box	block	loop every 1 ms until a 200	64	218	645	89
+box	message	C --> I	76	297	615	0
+box	message	C --> S	76	164	415	0
+box	message	I --> C	82	351	615	0
+box	message	S --> C	82	208	415	0
+box	message-text	C --> I	345.044	273.752	77.912	17.817
+box	message-text	C --> S	107.566	140.752	352.868	17.817
+box	message-text	I --> C	260.247	327.752	259.505	17.817
+box	message-text	S --> C	231.339	184.752	117.321	17.817
+box	note	t0	0	83	150	37
+canvas	-50	-10	873	495
+font	Liberation Sans	436

@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d47b1d06669e99bd
+box	actor	REST_Preview	636.5	0	421	73
+box	actor	User	0	0	150	73
+box	actor	spec_api_doc_preview	250	0	306	73
+box	actor-bottom	REST_Preview	636.5	387	421	73
+box	actor-bottom	User	0	387	150	73
+box	actor-bottom	spec_api_doc_preview	250	387	306	73
+box	message	REST_Preview --> spec_api_doc_preview	410	323	436	0
+box	message	User --> spec_api_doc_preview	76	117	320	0
+box	message	spec_api_doc_preview --> REST_Preview	404	235	436	0
+box	message	spec_api_doc_preview --> REST_Preview #2	404	279	436	0
+box	message	spec_api_doc_preview --> User	82	367	320	0
+box	message	spec_api_doc_preview --> spec_api_doc_preview	404	159.381	45	23.238
+box	message-text	REST_Preview --> spec_api_doc_preview	560.892	299.457	134.215	18.082
+box	message-text	User --> spec_api_doc_preview	158.223	93.457	155.554	18.082
+box	message-text	spec_api_doc_preview --> REST_Preview	434.922	211.457	374.155	18.082
+box	message-text	spec_api_doc_preview --> REST_Preview #2	549.875	255.457	144.25	18.082
+box	message-text	spec_api_doc_preview --> User	113.137	343.457	257.726	18.082
+box	message-text	spec_api_doc_preview --> spec_api_doc_preview	248.435	137.458	311.131	18.082
+canvas	-50	-10	1157.5	511
+font	Liberation Sans	738

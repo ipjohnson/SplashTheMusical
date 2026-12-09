@@ -1,0 +1,33 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 794c05f887e0d5db
+box	actor	Client	200	0	150	73
+box	actor	User	0	0	150	73
+box	actor	WAF	400	0	150	73
+box	actor	Web Server	600	0	150	73
+box	actor-bottom	Client	200	653	150	73
+box	actor-bottom	User	0	653	150	73
+box	actor-bottom	WAF	400	653	150	73
+box	actor-bottom	Web Server	600	653	150	73
+box	message	Client --> Client	280	159.381	45	23.238
+box	message	Client --> User	82	633	188	0
+box	message	Client --> WAF	280	235	184	0
+box	message	User --> Client	76	117	188	0
+box	message	WAF --> Client	286	589	184	0
+box	message	WAF --> WAF	480	277.381	45	23.238
+box	message	WAF --> WAF #2	480	513.381	45	23.238
+box	message	WAF --> Web Server	480	353	184	0
+box	message	Web Server --> WAF	486	471	184	0
+box	message	Web Server --> Web Server	680	395.381	45	23.238
+box	message-text	Client --> Client	220.41	138.049	119.179	17.498
+box	message-text	Client --> User	129.744	610.049	92.511	17.498
+box	message-text	Client --> WAF	308.857	212.049	126.285	17.498
+box	message-text	User --> Client	106.849	94.049	126.302	17.498
+box	message-text	WAF --> Client	313.528	566.048	128.943	17.498
+box	message-text	WAF --> WAF	425.301	256.049	109.398	17.497
+box	message-text	WAF --> WAF #2	419.073	492.048	121.855	17.498
+box	message-text	WAF --> Web Server	513.757	330.049	116.487	17.497
+box	message-text	Web Server --> WAF	524.187	448.049	107.626	17.497
+box	message-text	Web Server --> Web Server	622.2	374.049	115.601	17.498
+canvas	-50	-10	855	777
+font	Liberation Sans	396

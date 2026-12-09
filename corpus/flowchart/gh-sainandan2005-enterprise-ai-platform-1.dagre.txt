@@ -1,0 +1,30 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f8144a6b7c9f7ad4
+layout	1
+graph	LR	50	20	50	8	8
+node	Req		152	45
+node	Log		152	45
+node	QDrant		152	66
+node	traced		152	45
+node	LLM		152	45
+node	StdoutJSON		152	66
+node	Admin		152	66
+edge	Req	Log	L_Req_Log_0	1	1	117.53125	21	10	c
+edge	QDrant	traced	L_QDrant_traced_0	1	1	0	0	10	c
+edge	LLM	traced	L_LLM_traced_0	1	1	0	0	10	c
+edge	traced	StdoutJSON	L_traced_StdoutJSON_0	1	1	0	0	10	c
+edge	StdoutJSON	Admin	L_StdoutJSON_Admin_0	1	1	0	0	10	c
+size	891.53125	272
+place	Req	84	30.5	152	45
+place	Log	403.53125	30.5	152	45
+place	QDrant	84	136	152	66
+place	traced	403.53125	188.75	152	45
+place	LLM	84	241.5	152	45
+place	StdoutJSON	605.53125	188.75	152	66
+place	Admin	807.53125	188.75	152	66
+route	Req	Log	L_Req_Log_0	243.765625	30.5	160,30.5 243.765625,30.5 327.53125,30.5
+route	QDrant	traced	L_QDrant_traced_0			160,136 243.765625,136 335.3847748815166,166.25
+route	LLM	traced	L_LLM_traced_0			160,241.5 243.765625,241.5 335.3847748815166,211.25
+route	traced	StdoutJSON	L_traced_StdoutJSON_0			479.53125,188.75 504.53125,188.75 529.53125,188.75
+route	StdoutJSON	Admin	L_StdoutJSON_Admin_0			681.53125,188.75 706.53125,188.75 731.53125,188.75

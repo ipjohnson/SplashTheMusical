@@ -1,0 +1,35 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5b33060821526ab0
+accept	yes
+drawn	yes
+label	Act
+label	Check delivery receipts
+label	Confirm
+label	Decide
+label	Detect
+label	File DOE compliance note
+label	Morning smog response at Anand Vihar school
+label	Officer
+label	Open observatory dashboard
+label	Parents
+label	Review GRAP Stage III actions
+label	Run autopilot plan
+label	Send EN + HI parent SMS
+label	Shift sports indoors
+label	Spot AQI 340 Severe
+label	Teachers
+section	Act
+section	Confirm
+section	Decide
+section	Detect
+task	Act	Send EN + HI parent SMS	5	Officer,Parents
+task	Act	Shift sports indoors	4	Teachers
+task	Confirm	Check delivery receipts	4	Officer
+task	Confirm	File DOE compliance note	3	Officer
+task	Decide	Review GRAP Stage III actions	4	Officer
+task	Decide	Run autopilot plan	5	Officer
+task	Detect	Open observatory dashboard	5	Officer
+task	Detect	Spot AQI 340 Severe	4	Officer
+title	Morning smog response at Anand Vihar school
+type	journey

@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1b478af90a80241a
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+node	A	🟢 Week 1-2 Foundations 'Why won't this compile?'	rect
+node	B	🟡 Week 3-4 Core Concepts 'Oh, it's protecting me'	rect
+node	C	🟡 Month 2 Intermediate 'I see why this matters'	rect
+node	D	🔴 Month 3+ Advanced 'Caught a bug at compile time!'	rect
+node	E	🏆 Month 6 Fluent 'Better programmer everywhere'	rect
+type	flowchart-v2

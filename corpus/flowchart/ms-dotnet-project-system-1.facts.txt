@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a0efc1710fdadf28
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	OnWorkspaceUpdateAsync	none	arrow	solid
+edge	ActiveConfiguredProjectSource	B1	none	arrow	solid
+edge	ActiveConfiguredProjectSource	E1	none	arrow	solid
+edge	B1	B2	none	arrow	solid
+edge	B2	A	none	arrow	solid
+edge	E1	E2	none	arrow	solid
+edge	E2	A	none	arrow	solid
+edge	ProjectBuildRuleSource	B1	none	arrow	solid
+edge	ProjectRuleSource	E1	none	arrow	solid
+edge	SourceItemsRuleSource	E1	none	arrow	solid
+group	Slice	Slice	ActiveConfiguredProjectSource,ProjectBuildRuleSource,ProjectRuleSource,SourceItemsRuleSource
+group	Workspace	Workspace	A,B1,B2,E1,E2,OnWorkspaceUpdateAsync
+node	A	Action	rounded
+node	ActiveConfiguredProjectSource	ActiveConfiguredProjectSource	rect
+node	B1	Build sync link	rounded
+node	B2	Build transform	rounded
+node	E1	Evaluation sync link	rounded
+node	E2	Evaluation transform	rounded
+node	OnWorkspaceUpdateAsync	OnWorkspaceUpdateAsync	rect
+node	ProjectBuildRuleSource	ProjectBuildRuleSource	rect
+node	ProjectRuleSource	ProjectRuleSource	rect
+node	SourceItemsRuleSource	SourceItemsRuleSource	rect
+type	flowchart-v2

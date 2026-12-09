@@ -1,0 +1,82 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d2ae84a04bbfbddd
+box	actor	Chainlit	658.5	0	150	78
+box	actor	ImageGen	1481	0	166	78
+box	actor	LLM	1281	0	150	78
+box	actor	Memory	1060	0	171	78
+box	actor	MongoDB	1900	0	150	78
+box	actor	Response	2100	0	178	78
+box	actor	Router	858.5	0	150	78
+box	actor	TTSpeech	1697	0	153	78
+box	actor	User	0	0	157	78
+box	actor	WA	228.5	0	150	78
+box	actor	Webhook	428.5	0	180	78
+box	actor-bottom	Chainlit	658.5	1831	150	78
+box	actor-bottom	ImageGen	1481	1831	166	78
+box	actor-bottom	LLM	1281	1831	150	78
+box	actor-bottom	Memory	1060	1831	171	78
+box	actor-bottom	MongoDB	1900	1831	150	78
+box	actor-bottom	Response	2100	1831	178	78
+box	actor-bottom	Router	858.5	1831	150	78
+box	actor-bottom	TTSpeech	1697	1831	153	78
+box	actor-bottom	User	0	1831	157	78
+box	actor-bottom	WA	228.5	1831	150	78
+box	actor-bottom	Webhook	428.5	1831	180	78
+box	block	alt Message Type = Text	918.5	541	1067.5	856
+box	message	Chainlit --> User	85.5	1811	647	0
+box	message	ImageGen --> Router	944.5	1237	614.5	0
+box	message	LLM --> LLM	1361	906.381	45	23.238
+box	message	LLM --> Router	944.5	982	406.5	0
+box	message	Memory --> MongoDB	1150.5	698	817.5	0
+box	message	Memory --> MongoDB #2	1146.5	1087	821.5	0
+box	message	Memory --> Router	944.5	786	196	0
+box	message	MongoDB --> Memory	1156.5	742	817.5	0
+box	message	MongoDB --> Router	944.5	1502	1025.5	0
+box	message	MongoDB --> Webhook	529.5	379	1440.5	0
+box	message	Response --> WA	310.5	1624	1873.5	0
+box	message	Router --> ImageGen	938.5	1193	618.5	0
+box	message	Router --> LLM	938.5	847	410.5	0
+box	message	Router --> Memory	938.5	637	200	0
+box	message	Router --> Memory #2	938.5	1043	200	0
+box	message	Router --> MongoDB	938.5	1458	1029.5	0
+box	message	Router --> Response	938.5	1563	1243.5	0
+box	message	Router --> Router	938.5	499.381	45	23.238
+box	message	Router --> TTSpeech	938.5	1343	828	0
+box	message	TTSpeech --> Router	944.5	1387	824	0
+box	message	User --> WA	79.5	122	217	0
+box	message	WA --> User	85.5	1685	217	0
+box	message	WA --> Webhook	304.5	183	207	0
+box	message	Webhook --> MongoDB	523.5	335	1444.5	0
+box	message	Webhook --> Router	523.5	440	403	0
+box	message	Webhook --> Webhook	523.5	242.381	45	23.238
+box	message-text	Chainlit --> User	360.564	1787.052	96.872	18.475
+box	message-text	ImageGen --> Router	1206.384	1213.052	91.232	18.483
+box	message-text	LLM --> LLM	1322.351	884.052	77.299	18.475
+box	message-text	LLM --> Router	1102.218	958.052	91.564	18.483
+box	message-text	Memory --> MongoDB	1495.469	674.052	127.062	18.475
+box	message-text	Memory --> MongoDB #2	1471.242	1063.052	171.517	18.483
+box	message-text	Memory --> Router	979.469	762.052	127.062	18.199
+box	message-text	MongoDB --> Memory	1503.27	718.052	123.46	18.199
+box	message-text	MongoDB --> Router	1413.445	1478.052	87.109	18.199
+box	message-text	MongoDB --> Webhook	1198.009	355.052	103.981	18.199
+box	message-text	Response --> WA	1204.796	1600.052	84.408	18.475
+box	message-text	Router --> ImageGen	1196.033	1169.052	103.934	18.483
+box	message-text	Router --> LLM	1045.825	823.052	196.351	18.475
+box	message-text	Router --> Memory	989.829	613.052	98.341	18.483
+box	message-text	Router --> Memory #2	967.934	1019.052	142.133	18.483
+box	message-text	Router --> MongoDB	1409.445	1434.052	87.109	18.483
+box	message-text	Router --> Response	1496.019	1539.052	127.962	18.483
+box	message-text	Router --> Router	875.019	477.052	127.962	18.483
+box	message-text	Router --> TTSpeech	1297.028	1319.052	111.943	18.483
+box	message-text	TTSpeech --> Router	1321.455	1363.052	71.09	18.199
+box	message-text	User --> WA	110.678	98.052	154.645	18.483
+box	message-text	WA --> User	168.668	1661.052	50.664	18.199
+box	message-text	WA --> Webhook	340.014	159.052	135.972	18.483
+box	message-text	Webhook --> MongoDB	1195.36	311.052	101.28	18.483
+box	message-text	Webhook --> Router	659.669	416.052	130.64	18.199
+box	message-text	Webhook --> Webhook	463.573	220.052	120.853	18.343
+box	note	(Parallel: Chainlit UI also gets response via same graph)	618.5	1695	230	55
+canvas	-50	-10	2378	1960
+font	Apple Color Emoji	40
+font	Liberation Sans	2158

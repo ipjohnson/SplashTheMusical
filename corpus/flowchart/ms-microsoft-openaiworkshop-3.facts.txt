@@ -1,0 +1,35 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4ef085c27decd8ba
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	ACR	CAE	none	arrow	solid	Pull Images
+edge	Backend	CosmosPE	none	arrow	dotted	Private Link
+edge	Backend	MCP	none	arrow	solid	Internal HTTP
+edge	Backend	ManagedID	none	arrow	solid	Managed Identity
+edge	Backend	OpenAIPE	none	arrow	dotted	Private Link
+edge	CosmosPE	CosmosDB	none	arrow	solid
+edge	MCP	CosmosPE	none	arrow	dotted	Private Link
+edge	MCP	ManagedID	none	arrow	solid	Managed Identity
+edge	OpenAIPE	OpenAI	none	arrow	solid
+edge	User	Backend	none	arrow	solid	HTTPS
+group	Azure	☁️ Azure Resource Group	ACR,LogAnalytics,ManagedID,Services,VNet
+group	CAE	Container Apps Environment	Backend,MCP
+group	CASubnet	Container Apps Subnet	CAE
+group	Internet	Internet	User
+group	PESubnet	Private Endpoints Subnet	CosmosPE,OpenAIPE
+group	Services	Azure PaaS Services	CosmosDB,OpenAI
+group	VNet	🔒 Virtual Network	CASubnet,PESubnet
+node	ACR	📦 Container Registry	rect
+node	Backend	🖥️ Backend App	rect
+node	CosmosDB	🗄️ Cosmos DB	rect
+node	CosmosPE	🔗 Cosmos DB PE	rect
+node	LogAnalytics	📊 Log Analytics	rect
+node	MCP	🔧 MCP Service	rect
+node	ManagedID	🔐 Managed Identities	rect
+node	OpenAI	🧠 Azure OpenAI	rect
+node	OpenAIPE	🔗 OpenAI PE	rect
+node	User	👤 Users	rect
+type	flowchart-v2

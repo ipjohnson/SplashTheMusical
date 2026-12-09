@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 68e70770825d0a67
+accept	yes
+annotation	MsiBase	«abstract»
+annotation	SwixProjectBase	«abstract»
+annotation	WorkloadTemplateBase	«abstract»
+class	ComponentSwixProject	ComponentSwixProject
+class	MsiBase	MsiBase
+class	MsiPayloadPackageProject	MsiPayloadPackageProject
+class	MsiSwixProject	MsiSwixProject
+class	PackageGroupSwixProject	PackageGroupSwixProject
+class	SwixProjectBase	SwixProjectBase
+class	WorkloadManifestMsi	WorkloadManifestMsi
+class	WorkloadPackGroupMsi	WorkloadPackGroupMsi
+class	WorkloadPackMsi	WorkloadPackMsi
+class	WorkloadSetMsi	WorkloadSetMsi
+class	WorkloadTemplateBase	WorkloadTemplateBase
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+relation	MsiBase	WorkloadManifestMsi	triangle	none	solid
+relation	MsiBase	WorkloadPackGroupMsi	triangle	none	solid
+relation	MsiBase	WorkloadPackMsi	triangle	none	solid
+relation	MsiBase	WorkloadSetMsi	triangle	none	solid
+relation	SwixProjectBase	ComponentSwixProject	triangle	none	solid
+relation	SwixProjectBase	MsiSwixProject	triangle	none	solid
+relation	SwixProjectBase	PackageGroupSwixProject	triangle	none	solid
+relation	WorkloadTemplateBase	MsiBase	triangle	none	solid
+relation	WorkloadTemplateBase	MsiPayloadPackageProject	triangle	none	solid
+relation	WorkloadTemplateBase	SwixProjectBase	triangle	none	solid
+type	classDiagram

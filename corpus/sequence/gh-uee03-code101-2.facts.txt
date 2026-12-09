@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7e8b315da51024df
+accept	yes
+actor	A	Backend API	participant
+actor	C	Client	participant
+actor	D	Database	participant
+block	alt	key not found
+config	look	"neo"
+config	theme	"redux-color"
+divider	key found, different request hash
+divider	key found, first request still running
+divider	key found, same request hash, response saved
+drawn	yes
+message	A	C	dashed	filled	201 Created
+message	A	C	dashed	filled	409 problem details
+message	A	C	dashed	filled	422 problem details
+message	A	C	dashed	filled	saved response with header Idempotent-Replayed true
+message	A	D	solid	filled	create the task
+message	A	D	solid	filled	look up key K1 for this user
+message	A	D	solid	filled	record K1 as in progress with the request hash
+message	A	D	solid	filled	save status and response body under K1
+message	C	A	solid	filled	POST create task with Idempotency-Key K1
+note	over	C,A	Retrying with the same key and the same body is safe after a timeout
+type	sequence

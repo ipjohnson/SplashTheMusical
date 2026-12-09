@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4411b350b95b50ff
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Closing	Closing	none	arrow	solid	v2/connection.close / result {} (idempotent)
+edge	Closing	[*]end@root	none	arrow	solid	effect.res / result {}
+edge	Open	Closing	none	arrow	solid	v2/connection.close / effect driver.close
+edge	Opening	Open	none	arrow	solid	effect.res ok / result(connectionId, serverInfo)
+edge	Opening	Opening	none	arrow	solid	v2/connection.cancel / result {} + effect driver.cancelOpen (CancelRequested)
+edge	Opening	Opening	none	arrow	solid	v2/connection.close / result {} + effect driver.cancelOpen
+edge	Opening	[*]end@root	none	arrow	solid	effect.res canceled / error(Sts2.Canceled)
+edge	Opening	[*]end@root	none	arrow	solid	effect.res error / error(Sts2.ConnectionFailed.*)
+edge	[*]start@root	Opening	none	arrow	solid	v2/connection.open / effect driver.open (openId indexed)
+node	;	;	rounded
+node	Closing	Closing	rounded
+node	Open	Open	rounded
+node	Opening	Opening	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+node	openId	openId	rounded
+node	released	released	rounded
+type	stateDiagram

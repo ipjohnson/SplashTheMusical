@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 44110f2a60add044
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	AGENT	none	arrow	solid
+edge	AGENT	OUT	none	arrow	solid
+edge	B	AGENT	none	arrow	solid
+edge	C	AGENT	none	arrow	solid
+node	A	Natural-language intent 'Deploy a .NET web app with SQL'	rect
+node	AGENT	@git-ape reasons over live Azure API specs + your security & naming policy	rect
+node	B	Reference architecture URL learn.microsoft.com/architecture/...	rect
+node	C	Diagram or screenshot your hand-drawn whiteboard	rect
+node	OUT	ARM template + security gate + cost estimate + deployment trace	rect
+type	flowchart-v2

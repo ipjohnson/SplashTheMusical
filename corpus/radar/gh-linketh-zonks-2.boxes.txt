@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 31f7ca2abde6b7a4
+box	axis	Cargo	653.387	240.424	32.688	14
+box	axis	Climbing	326.656	20	46.688	14
+box	axis	Comfort	537.503	605.873	42.688	14
+box	axis	Gravel	127.153	605.873	35.344	14
+box	axis	Speed	11.91	240.424	34.703	14
+box	legend	Road bike	612.5	85.297	70.047	14.203
+box	legend	Touring bike	612.5	105.297	80.719	14.203
+box	legend	Trail bike	612.5	125.297	64.234	14.203
+box	title	Choosing a bicycle	282.852	-2.797	134.297	17.32
+canvas	0	0	700	700
+font	Liberation Sans	160

@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5ad9d75d225100bb
+accept	yes
+actor	API	basket.api or ordering.api	participant
+actor	Browser	Browser	participant
+actor	GW	Ocelot webshoppingapigw	participant
+actor	Identity	identity.api IdentityServer4	participant
+actor	WebMVC	WebMVC	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	API	API	solid	filled	UseAuthentication JWT bearer
+message	Browser	Identity	solid	filled	Login authorize
+message	Browser	WebMVC	solid	filled	Callback establish cookie
+message	Browser	WebMVC	solid	filled	GET protected resource
+message	Browser	WebMVC	solid	filled	Subsequent request
+message	GW	API	solid	filled	Proxied request
+message	GW	GW	solid	filled	Validate JWT IdentityApiKey
+message	Identity	Browser	solid	filled	Redirect code id_token
+message	WebMVC	Browser	solid	filled	302 OpenIdConnect challenge
+message	WebMVC	Browser	solid	filled	Set auth cookie tokens
+message	WebMVC	GW	solid	filled	HttpClient Authorization Bearer
+type	sequence

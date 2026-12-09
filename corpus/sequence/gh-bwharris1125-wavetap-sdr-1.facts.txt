@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a00604f708eb5d60
+accept	yes
+actor	API	API	participant
+actor	Arbiter	Coordinator	participant
+actor	Bus	Message Bus	participant
+actor	Capture	SDR Capture	participant
+actor	Decoders	Decoders	participant
+actor	UI	UI	participant
+actor	User	User	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	API	Arbiter	solid	filled	validateAndQueue()
+message	API	UI	dashed	filled	202 Accepted / ack
+message	API	UI	dashed	filled	Updated passband + availability
+message	Arbiter	Bus	solid	filled	publish tuning event
+message	Arbiter	Capture	solid	filled	applyTuning()
+message	Capture	Arbiter	dashed	filled	ack + params
+message	Capture	Bus	solid	filled	IQ frames (new center)
+message	Decoders	Bus	solid	filled	Adjust filtering
+message	UI	API	solid	filled	GET /status / subscribe WS
+message	UI	API	solid	filled	POST /tune { freq, span }
+message	User	UI	solid	filled	Select new frequency
+type	sequence

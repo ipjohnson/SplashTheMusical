@@ -1,0 +1,48 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 085ae163937ddcb1
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	ACR	BE	none	arrow	dotted	image pull
+edge	ACR	FE	none	arrow	dotted	image pull
+edge	ACR	FN	none	arrow	dotted	image pull
+edge	BE	COSMOS	none	arrow	solid	databaseType = cosmosdb
+edge	BE	CS	none	arrow	solid
+edge	BE	FDRY	none	arrow	solid
+edge	BE	PG	none	arrow	solid	databaseType = postgresql
+edge	BE	SEARCH	none	arrow	solid	databaseType = cosmosdb
+edge	BE	SPX	none	arrow	solid
+edge	BE	STORE	none	arrow	solid
+edge	EG	FN	none	arrow	solid
+edge	FE	BE	none	arrow	solid	/api/* + SSE
+edge	FN	FDRY	none	arrow	solid
+edge	FN	PG	none	arrow	solid	index write
+edge	FN	SEARCH	none	arrow	solid	index write
+edge	MI	ACR	none	arrow	dotted
+edge	MI	CS	none	arrow	dotted
+edge	MI	FDRY	none	arrow	dotted
+edge	MI	PG	none	arrow	dotted
+edge	MI	SEARCH	none	arrow	dotted
+edge	MI	SPX	none	arrow	dotted
+edge	MI	STORE	none	arrow	dotted
+edge	STORE	EG	none	arrow	solid
+edge	U	FE	none	arrow	solid
+group	ACA	Azure Container Apps Environment	BE,FE,FN
+group	STORES	Retrieval + chat history: deploy-time choice	COSMOS,PG,SEARCH
+node	ACR	Container Registry	rect
+node	BE	Backend API FastAPI	rect
+node	COSMOS	Cosmos DB chat history	cyl
+node	CS	Content Safety	rect
+node	EG	Event Grid	rect
+node	FDRY	Azure AI Foundry models + retrieval	rect
+node	FE	Frontend SPA React + Vite	rect
+node	FN	Ingestion worker Azure Functions	rect
+node	MI	User-assigned Managed Identity + RBAC	rect
+node	PG	PostgreSQL + pgvector index + chat history	cyl
+node	SEARCH	Azure AI Search knowledge base index	rect
+node	SPX	Speech	rect
+node	STORE	Azure Storage blobs + queues	cyl
+node	U	User browser	rect
+type	flowchart-v2

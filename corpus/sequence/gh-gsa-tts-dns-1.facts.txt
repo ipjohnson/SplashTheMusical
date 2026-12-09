@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 68c62d8d0efabf23
+accept	yes
+actor	AWS	AWS	participant
+actor	CI	CI	participant
+actor	Deployer	Deployer	participant
+actor	Github	Github	participant
+block	loop	Github dns repo change request
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	CI	Github	dashed	filled	Delete pull request branch
+message	Deployer	AWS	solid	filled	update dns, save terraform state
+message	Github	CI	solid	filled	Opened pull request
+message	Github	Deployer	solid	filled	Deploys updated deploy branch
+note	over	CI	Merges pull request on success
+note	over	CI	Runs terraform validation tests
+note	over	Deployer	Report dns nameserver information
+note	over	Deployer	terraform apply
+note	over	Github	deploy pipeline
+note	over	Github	dns repo
+note	over	Github	dns repo
+type	sequence

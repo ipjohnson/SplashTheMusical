@@ -1,0 +1,31 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 60b5fef979a4d039
+accept	yes
+actor	CP	ACA control plane	participant
+actor	Cust	Customer (browser)	actor
+actor	GH	GitHub (api.github.com, *.enterprise.githubcopilot.com)	participant
+actor	Op	Operator	actor
+actor	Px	Egress proxy	participant
+actor	Script	run.sh	participant
+actor	W	Copilot CLI (in sandbox)	participant
+block	rect
+block	rect
+block	rect
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Cust	CP	solid	filled	replace "PASTE_PAT_HERE" with real PAT (via portal Egress Policy panel)
+message	GH	Px	dashed	filled	200 OK
+message	Op	Cust	solid	filled	hand off URL
+message	Op	Script	solid	filled	run script
+message	Px	GH	solid	filled	GET ... + Authorization: token
+message	Px	W	dashed	filled	200 OK
+message	Script	CP	solid	filled	create sandbox install Copilot apply egress policy with Authorization: "Bearer PASTE_PAT_HERE"
+message	Script	Op	dashed	filled	print sandboxes.azure.com URL
+message	W	Px	solid	filled	GET https://api.github.com/... (no Authorization)
+note	over	Cust,CP	PAT crosses one trust boundary only
+note	over	Op,CP	One-time setup (operator)
+note	over	W,GH	Every Copilot request
+note	right	Px	match Transform rule for host → Set Authorization header from policy
+type	sequence

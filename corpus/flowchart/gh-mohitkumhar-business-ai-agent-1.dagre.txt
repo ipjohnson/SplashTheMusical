@@ -1,0 +1,28 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f4286bfe14a2954f
+layout	1
+graph	TB	50	20	50	8	8
+node	__start__		170.17825317382812	40.796875
+node	parse_logs_query		150	46.796875
+node	fetch_logs		150	46.796875
+node	analyze_logs		150	46.796875
+node	format_logs_response		168.53125	46.796875
+node	__end__		170.17825317382812	40.796875
+edge	__start__	parse_logs_query	L___start___parse_logs_query_0	1	1	0	0	10	c
+edge	analyze_logs	format_logs_response	L_analyze_logs_format_logs_response_0	1	1	0	0	10	c
+edge	fetch_logs	analyze_logs	L_fetch_logs_analyze_logs_0	1	1	0	0	10	c
+edge	parse_logs_query	fetch_logs	L_parse_logs_query_fetch_logs_0	1	1	0	0	10	c
+edge	format_logs_response	__end__	L_format_logs_response___end___0	1	1	0	0	10	c
+size	186.17825317382812	534.78125
+place	__start__	93.08912658691406	28.3984375	170.17825317382812	40.796875
+place	parse_logs_query	93.08912658691406	122.1953125	150	46.796875
+place	fetch_logs	93.08912658691406	218.9921875	150	46.796875
+place	analyze_logs	93.08912658691406	315.7890625	150	46.796875
+place	format_logs_response	93.08912658691406	412.5859375	168.53125	46.796875
+place	__end__	93.08912658691406	506.3828125	170.17825317382812	40.796875
+route	__start__	parse_logs_query	L___start___parse_logs_query_0			93.08912658691406,48.796875 93.08912658691406,73.796875 93.08912658691406,98.796875
+route	analyze_logs	format_logs_response	L_analyze_logs_format_logs_response_0			93.08912658691406,339.1875 93.08912658691406,364.1875 93.08912658691406,389.1875
+route	fetch_logs	analyze_logs	L_fetch_logs_analyze_logs_0			93.08912658691406,242.390625 93.08912658691406,267.390625 93.08912658691406,292.390625
+route	parse_logs_query	fetch_logs	L_parse_logs_query_fetch_logs_0			93.08912658691406,145.59375 93.08912658691406,170.59375 93.08912658691406,195.59375
+route	format_logs_response	__end__	L_format_logs_response___end___0			93.08912658691406,435.984375 93.08912658691406,460.984375 93.08912658691406,485.984375

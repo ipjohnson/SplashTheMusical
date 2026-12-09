@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bb8aef06765605ac
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	CA	Component1	none	arrow	dotted	Enforces policy
+edge	Component1	Component2	none	arrow	solid
+edge	Component2	Resource1	none	arrow	solid
+edge	Devices	Component1	none	arrow	solid
+group	Entra	Microsoft Entra	CA,Component1,Component2
+group	Target	{target-environment}	Resource1
+group	Users	Users & Devices	Devices,PilotUsers
+node	CA	Conditional Access	rect
+node	Component1	{component-1}	rect
+node	Component2	{component-2}	rect
+node	Devices	{device-type}	rect
+node	PilotUsers	{pilot-group-name}	rect
+node	Resource1	{resource-1}	rect
+type	flowchart-v2

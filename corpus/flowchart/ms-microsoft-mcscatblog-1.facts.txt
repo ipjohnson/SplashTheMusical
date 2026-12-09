@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source de3308cc6a8a9dbd
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	B1	M	none	arrow	solid
+edge	M	B2	none	arrow	solid
+edge	M	B3	none	arrow	solid
+edge	WITHOUT	WITHMEM	none	none	invisible
+group	WITHMEM	With memory	B1,B2,B3,M
+group	WITHOUT	Without memory	A1,A2,A3
+node	A1	Session 1 learns your context	rect
+node	A2	Session 2 starts from zero	rect
+node	A3	Session 3 starts from zero	rect
+node	B1	Session 1	rect
+node	B2	Session 2 recalls and builds on it	rect
+node	B3	Session 3 recalls and builds on it	rect
+node	M	durable memory store	cyl
+type	flowchart-v2

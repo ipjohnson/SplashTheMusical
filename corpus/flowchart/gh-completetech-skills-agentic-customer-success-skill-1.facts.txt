@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 330e886abeceb1d5
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid	Healthy
+edge	D	F	none	arrow	solid	Risk
+edge	E	G	none	arrow	solid
+edge	F	C	none	arrow	solid
+node	A	Verified account facts	rect
+node	B	Contact routing	rect
+node	C	Follow-ups and commitments	rect
+node	D	Account signal	diam
+node	E	Renewal or expansion plan	rect
+node	F	Recovery or escalation plan	rect
+node	G	Advocacy timing	rect
+type	flowchart-v2

@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3dbf157de379bc91
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AI	Portal	none	arrow	solid
+edge	APIM	AI	none	arrow	solid	applicationinsights diagnostic
+edge	APIM	EH	none	arrow	solid	log-to-eventhub
+edge	APIM	LAW	none	arrow	solid	azuremonitor diagnostic
+edge	APIM	Metrics	none	arrow	solid	emit-metric / llm-emit-token-metric
+edge	Client	APIM	none	arrow	solid
+edge	Cosmos	PBI	none	arrow	solid
+edge	EH	LA	none	arrow	solid
+edge	LA	Cosmos	none	arrow	solid
+edge	LAW	Portal	none	arrow	solid
+edge	Metrics	LA	none	arrow	solid
+edge	Metrics	Portal	none	arrow	solid
+node	AI	App Insights	cyl
+node	APIM	🚪 APIM AI Gateway	rect
+node	Client	Agents & Apps	rect
+node	Cosmos	Cosmos DB llm-usage-container	cyl
+node	EH	Event Hub	cyl
+node	LA	⚡ Usage Ingestion Logic App	rect
+node	LAW	Log Analytics ApiManagementGatewayLlmLogs	cyl
+node	Metrics	App Insights Metrics	cyl
+node	PBI	📊 Power BI Dashboard	rect
+node	Portal	Azure Monitor Portal APIM Analytics	rect
+type	flowchart-v2

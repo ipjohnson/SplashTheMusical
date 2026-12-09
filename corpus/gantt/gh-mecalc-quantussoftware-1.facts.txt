@@ -1,0 +1,78 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 43ca91dc2b5ac266
+accept	yes
+drawn	yes
+label	**Q**Server
+label	Apply settings, no restart required
+label	Apply settings, restart required
+label	Apply settings, starts the measurement
+label	Bootup Complete
+label	CAN/CAN FD timestamp = 0
+label	CAN/CAN FD timestamp = 0
+label	CAN/CAN FD timestamp = Elapsed time 1
+label	CAN/CAN FD timestamp = Elapsed time 1 + Elapsed time 2
+label	CAN/CAN FD timestamp = Elapsed time 3
+label	Client
+label	Data streaming
+label	Data streaming
+label	Device
+label	Elapsed time 1
+label	Elapsed time 2
+label	Elapsed time 3
+label	Initial Measurement
+label	Measurement
+label	Measurement flow
+label	Second Measurement
+label	Sequence number = 0
+label	Sequence number = 0
+label	Sequence number = X
+label	Sequence number = X + Y
+label	Sequence number = Z
+label	Set settings
+label	Set settings
+label	Set settings
+label	Startup
+label	Tacho timestamp = 0
+label	Tacho timestamp = 0
+label	Tacho timestamp = Elapsed time 1
+label	Tacho timestamp = Elapsed time 1 + Elapsed time 2
+label	Tacho timestamp = Elapsed time 3
+label	Timestamps
+section	**Q**Server
+section	Client
+section	Device
+section	Measurement
+section	Timestamps
+task	**Q**Server	Apply settings, starts the measurement	applySettings1	2021-01-06 12:00	2021-01-07 00:00
+task	**Q**Server	Set settings	setSettings1	2021-01-06 00:00	2021-01-06 12:00
+task	**Q**Server	Startup	startup	2021-01-04 00:00	2021-01-06 00:00
+task	Client	Apply settings, no restart required	clientApplySettings1	2021-01-15 12:00	2021-01-16 00:00
+task	Client	Apply settings, restart required	clientApplySettings2	2021-01-22 12:00	2021-01-23 00:00
+task	Client	CAN/CAN FD timestamp = 0		2021-01-23 00:00	2021-01-23 01:00
+task	Client	CAN/CAN FD timestamp = Elapsed time 1		2021-01-16 00:00	2021-01-16 01:00
+task	Client	CAN/CAN FD timestamp = Elapsed time 1 + Elapsed time 2		2021-01-22 00:00	2021-01-22 01:00
+task	Client	CAN/CAN FD timestamp = Elapsed time 3		2021-02-05 00:00	2021-02-05 01:00
+task	Client	Data streaming	clientStreaming1	2021-01-16 00:00	2021-01-22 00:00
+task	Client	Data streaming	clientStreaming2	2021-01-23 00:00	2021-02-05 00:00
+task	Client	Sequence number = 0		2021-01-23 00:00	2021-01-23 01:00
+task	Client	Sequence number = X		2021-01-16 00:00	2021-01-16 01:00
+task	Client	Sequence number = X + Y		2021-01-22 00:00	2021-01-22 01:00
+task	Client	Sequence number = Z		2021-02-05 00:00	2021-02-05 01:00
+task	Client	Set settings	clientSetSettings1	2021-01-15 00:00	2021-01-15 12:00
+task	Client	Set settings	clientSetSettings2	2021-01-22 00:00	2021-01-22 12:00
+task	Client	Tacho timestamp = 0		2021-01-23 00:00	2021-01-23 01:00
+task	Client	Tacho timestamp = Elapsed time 1		2021-01-16 00:00	2021-01-16 01:00
+task	Client	Tacho timestamp = Elapsed time 1 + Elapsed time 2		2021-01-22 00:00	2021-01-22 01:00
+task	Client	Tacho timestamp = Elapsed time 3		2021-02-05 00:00	2021-02-05 01:00
+task	Device	Bootup Complete	bootup	2021-01-01 00:00	2021-01-04 00:00
+task	Measurement	Initial Measurement	initialMeasurement	2021-01-07 00:00	2021-01-23 00:00
+task	Measurement	Second Measurement	secondMeasurement	2021-01-23 00:00	2021-02-08 00:00
+task	Timestamps	CAN/CAN FD timestamp = 0		2021-01-07 00:00	2021-01-07 01:00
+task	Timestamps	Elapsed time 1	elapsedtime1	2021-01-07 00:00	2021-01-16 00:00
+task	Timestamps	Elapsed time 2	elapsedtime2	2021-01-16 00:00	2021-01-22 00:00
+task	Timestamps	Elapsed time 3	elapsedtime3	2021-01-23 00:00	2021-02-05 00:00
+task	Timestamps	Sequence number = 0		2021-01-07 00:00	2021-01-07 01:00
+task	Timestamps	Tacho timestamp = 0		2021-01-07 00:00	2021-01-07 01:00
+title	Measurement flow
+type	gantt

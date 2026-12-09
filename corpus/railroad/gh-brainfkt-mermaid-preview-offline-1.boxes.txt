@@ -1,0 +1,32 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 265022963a7921ed
+box	nonterminal	command / environment	265	30.16	108.047	37
+box	nonterminal	command / flag	650.656	30	45.797	37.32
+box	nonterminal	command / service	403.047	30.16	70.688	37
+box	nonterminal	command / strategy	523.734	30	76.922	37.32
+box	nonterminal	flag / seconds	192.719	538.742	79.594	37
+box	nonterminal	service / service-name	195.813	227.461	116.031	37
+box	rule	command	0	10	731.453	77.32
+box	rule	environment	0	115.32	291.562	82.641
+box	rule	flag	0	448.422	307.312	127.32
+box	rule	seconds	0	671.582	282.703	37.32
+box	rule	service	0	227.461	326.844	37
+box	rule	service-name	0	605.242	403.594	37
+box	rule	strategy	0	292.461	359.781	127.961
+box	special	seconds / positive integer	113.391	671.582	154.313	37.32
+box	special	service-name / lowercase service identifier	149.828	605.242	238.766	37
+box	terminal	command / atlas	124.047	30.16	53.797	37
+box	terminal	command / deploy	187.844	30	67.156	37.32
+box	terminal	environment / production	161.844	160.641	94.719	37.32
+box	terminal	environment / staging	173.406	115.32	71.594	37.32
+box	terminal	flag / --dry-run	145.281	448.422	81.344	37.32
+box	terminal	flag / --timeout	99.594	538.742	83.125	37
+box	terminal	flag / --wait	156.398	493.742	59.109	37
+box	terminal	service / --service	104.469	227.461	81.344	37
+box	terminal	strategy / --strategy	110.703	337.781	87.578	37.32
+box	terminal	strategy / blue-green	228.281	383.102	96.5	37.32
+box	terminal	strategy / canary	242.516	337.781	68.031	37.32
+box	terminal	strategy / rolling	245.187	292.461	62.688	37.32
+canvas	0	0	751.453	746.902
+font	Liberation Sans	530

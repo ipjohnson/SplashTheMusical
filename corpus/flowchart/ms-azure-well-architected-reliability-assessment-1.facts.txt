@@ -1,0 +1,42 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5e1a65c0620b0233
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A1	A2	none	arrow	solid
+edge	A2	A3	none	arrow	solid
+edge	A3	A4	none	arrow	solid
+edge	A4	AOut	none	arrow	solid
+edge	Analyzer	Reporter	none	arrow	solid
+edge	C1	C2	none	arrow	solid
+edge	C2	C3	none	arrow	solid
+edge	C3	C4	none	arrow	solid
+edge	C4	C5	none	arrow	solid
+edge	C5	COut	none	arrow	solid
+edge	Collector	Analyzer	none	arrow	solid
+edge	R1	R2	none	arrow	solid
+edge	R2	R3	none	arrow	solid
+edge	R3	R4	none	arrow	solid
+edge	R4	ROut	none	arrow	solid
+group	Analyzer	Start-WARAAnalyzer	A1,A2,A3,A4,AOut
+group	Collector	Start-WARACollector	C1,C2,C3,C4,C5,COut
+group	Reporter	Start-WARAReport	R1,R2,R3,R4,ROut
+node	A1	Read JSON	rect
+node	A2	Process Recommendations	rect
+node	A3	Calculate Impacts	rect
+node	A4	Determine Actions	rect
+node	AOut	Excel Action Plan	rect
+node	C1	Connect to Azure	rect
+node	C2	Gather Resources	rect
+node	C3	Process Inventory	rect
+node	C4	Get Recommendations	rect
+node	C5	Process Health Data	rect
+node	COut	JSON Output	rect
+node	R1	Read Excel	rect
+node	R2	Process Findings	rect
+node	R3	Generate Charts	rect
+node	R4	Create Documents	rect
+node	ROut	PowerPoint & Word	rect
+type	flowchart-v2

@@ -1,0 +1,38 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bd072e8390b4549a
+layout	1
+graph	LR	50	20	50	8	8
+node	Storage		0	0
+node	AzureFunctionApps		0	0
+node	MainApp	AzureFunctionApps	152	66
+node	EvalApp	AzureFunctionApps	152	87
+node	MetricJobs	Storage	152	45
+node	EvalJobs	Storage	152	45
+node	MetricResults	Storage	152	45
+node	EvalResults	Storage	152	45
+node	MainOutput		152	45
+node	EvalOutput		152	66
+edge	MainApp	MetricJobs	L_MainApp_MetricJobs_0	1	1	83.78125	21	10	c
+edge	MainApp	MetricResults	L_MainApp_MetricResults_0	1	1	39.421875	21	10	c
+edge	EvalApp	EvalJobs	L_EvalApp_EvalJobs_0	1	1	83.78125	21	10	c
+edge	EvalApp	EvalResults	L_EvalApp_EvalResults_0	1	1	39.421875	21	10	c
+edge	MetricResults	MainOutput	L_MetricResults_MainOutput_0	1	1	42.03125	21	10	c
+edge	EvalResults	EvalOutput	L_EvalResults_EvalOutput_0	1	1	42.03125	21	10	c
+size	797.8125	416
+place	Storage	444.78125	208	202	400
+place	AzureFunctionApps	109	205.625	202	388.25
+place	MainApp	109	113	152	66
+place	EvalApp	109	303	152	87
+place	MetricJobs	444.78125	65.5	152	45
+place	EvalJobs	444.78125	255.5	152	45
+place	MetricResults	444.78125	160.5	152	45
+place	EvalResults	444.78125	350.5	152	45
+place	MainOutput	713.8125	160.5	152	45
+place	EvalOutput	713.8125	350.5	152	66
+route	MainApp	MetricJobs	L_MainApp_MetricJobs_0	276.890625	65.5	179.16842105263157,80 210,65.5 276.890625,65.5 343.78125,65.5 368.78125,65.5
+route	MainApp	MetricResults	L_MainApp_MetricResults_0	276.890625	160.5	179.16842105263157,146 210,160.5 276.890625,160.5 343.78125,160.5 368.78125,160.5
+route	EvalApp	EvalJobs	L_EvalApp_EvalJobs_0	276.890625	255.5	185,267.25742574257424 210,255.5 276.890625,255.5 343.78125,255.5 368.78125,255.5
+route	EvalApp	EvalResults	L_EvalApp_EvalResults_0	276.890625	350.5	185,338.74257425742576 210,350.5 276.890625,350.5 343.78125,350.5 368.78125,350.5
+route	MetricResults	MainOutput	L_MetricResults_MainOutput_0	591.796875	160.5	520.78125,160.5 545.78125,160.5 591.796875,160.5 637.8125,160.5
+route	EvalResults	EvalOutput	L_EvalResults_EvalOutput_0	591.796875	350.5	520.78125,350.5 545.78125,350.5 591.796875,350.5 637.8125,350.5

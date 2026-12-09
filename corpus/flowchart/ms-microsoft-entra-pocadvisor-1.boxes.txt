@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bb8aef06765605ac
+box	edge	CA --> Component1	226	282	22.267	101
+box	edge	Component1 --> Component2	270	432	0	20
+box	edge	Component2 --> Resource1	270	501	0	128
+box	edge	Devices --> Component1	291.733	105	22.267	278
+box	edge-label	CA --> Component1	178.5	306	94.938	21
+box	group	Entra	126	189	244	336
+box	group	Target	170	585	200	117
+box	group	Users	12	12	402	117
+box	node	CA	150	237	152	45
+box	node	Component1	194	387	152	45
+box	node	Component2	194	456	152	45
+box	node	Devices	238	60	152	45
+box	node	PilotUsers	36	60	152	45
+box	node	Resource1	194	633	152	45
+canvas	4	4	418	706
+font	Liberation Sans	304

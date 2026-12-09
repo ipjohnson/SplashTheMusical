@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 36327b5df1b4933c
+accept	yes
+drawn	yes
+field	0	7	Version
+field	128	255	Order Number
+field	16	31	Header Length
+field	256	319	Amount (minor unit)
+field	32	63	Timestamp
+field	320	351	Currency
+field	352	383	Nonce
+field	384	639	Signature
+field	64	127	Merchant ID
+field	8	15	Message Type
+label	Amount (minor unit)
+label	Currency
+label	Header Length
+label	Merchant ID
+label	Message Type
+label	Nonce
+label	Order Number
+label	Signature
+label	Timestamp
+label	Version
+label	支付回调消息数据包结构（示意）
+title	支付回调消息数据包结构（示意）
+type	packet

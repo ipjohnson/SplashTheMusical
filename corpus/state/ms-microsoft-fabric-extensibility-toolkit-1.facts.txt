@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 96da658434bc3469
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	DefaultView	EmptyView	none	arrow	solid	Reset/Clear
+edge	DefaultView	[*]end@root	none	arrow	solid	Item Saved
+edge	EmptyView	DefaultView	none	arrow	solid	User Clicks Start
+edge	[*]start@root	EmptyView	none	arrow	solid	New Item Created
+node	DefaultView	DefaultView	rounded
+node	EmptyView	EmptyView	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+type	stateDiagram

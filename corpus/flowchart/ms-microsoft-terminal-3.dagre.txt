@@ -1,0 +1,49 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 27e75ae2f89f84f5
+layout	1
+graph	LR	50	20	75	8	8
+node	AtlasEngine.cpp	AtlasEngine	160.703125	171
+node	AtlasEngine.api.cpp	AtlasEngine	155.765625	129
+node	AtlasEngine.r.cpp	AtlasEngine	152	129
+node	BackendD2D.cpp	AtlasEngine	152	150
+node	BackendD3D.cpp	AtlasEngine	152	129
+node	Backend.cpp	AtlasEngine	152	87
+node	AtlasEngine		0	0
+edge	AtlasEngine.cpp	AtlasEngine.api.cpp	L_AtlasEngine.cpp_AtlasEngine.api.cpp_0	1	1	0	0	10	c
+edge	AtlasEngine.cpp	AtlasEngine.r.cpp	L_AtlasEngine.cpp_AtlasEngine.r.cpp_0	1	1	0	0	10	c
+edge	AtlasEngine.r.cpp	BackendD2D.cpp	L_AtlasEngine.r.cpp_BackendD2D.cpp_0	1	1	0	0	10	c
+edge	AtlasEngine.r.cpp	BackendD3D.cpp	L_AtlasEngine.r.cpp_BackendD3D.cpp_0	1	1	0	0	10	c
+edge	BackendD2D.cpp	Backend.cpp	L_BackendD2D.cpp_Backend.cpp_0	1	1	0	0	10	c
+edge	BackendD3D.cpp	Backend.cpp	L_BackendD3D.cpp_Backend.cpp_0	1	1	0	0	10	c
+size	936.46875	520.25
+place	AtlasEngine.cpp	125.8515625	218	160.703125	171
+place	AtlasEngine.api.cpp	359.0859375	118	155.765625	129
+place	AtlasEngine.r.cpp	359.0859375	307.5	152	129
+place	BackendD2D.cpp	587.96875	212.75	152	150
+place	BackendD3D.cpp	587.96875	402.25	152	129
+place	Backend.cpp	814.96875	307.5	152	87
+place	AtlasEngine	468.234375	260.125	920.46875	504.25
+route	AtlasEngine.cpp	AtlasEngine.api.cpp	L_AtlasEngine.cpp_AtlasEngine.api.cpp_0			206.203125,149.81968843221745 243.703125,118 281.203125,118
+route	AtlasEngine.cpp	AtlasEngine.r.cpp	L_AtlasEngine.cpp_AtlasEngine.r.cpp_0			206.203125,279.0213788531654 243.703125,307.5 283.0859375,307.5
+route	AtlasEngine.r.cpp	BackendD2D.cpp	L_AtlasEngine.r.cpp_BackendD2D.cpp_0			435.0859375,245.09035818267995 474.46875,212.75 511.96875,212.75
+route	AtlasEngine.r.cpp	BackendD3D.cpp	L_AtlasEngine.r.cpp_BackendD3D.cpp_0			435.0859375,369.90964181732005 474.46875,402.25 511.96875,402.25
+route	BackendD2D.cpp	Backend.cpp	L_BackendD2D.cpp_Backend.cpp_0			663.96875,212.75 701.46875,212.75 762.8605705804749,264
+route	BackendD3D.cpp	Backend.cpp	L_BackendD3D.cpp_Backend.cpp_0			663.96875,402.25 701.46875,402.25 762.8605705804749,351
+layout	2
+graph	TB	50	20	50	8	8
+node	AtlasEngine		920.46875	504.25
+node	Renderer		154.171875	192
+node	RenderEngineBase		299.46875	78
+node	GdiEngine		152	45
+edge	Renderer	RenderEngineBase	L_Renderer_RenderEngineBase_0	1	1	0	0	10	c
+edge	RenderEngineBase	GdiEngine	L_RenderEngineBase_GdiEngine_0	1	1	49.046875	21	10	c
+edge	Renderer	AtlasEngine	L_Renderer_AtlasEngine_0	3	1	0	0	10	c
+size	936.46875	1006.25
+place	AtlasEngine	468.234375	746.125	920.46875	504.25
+place	Renderer	375.8671875	104	154.171875	192
+place	RenderEngineBase	283.5	289	299.46875	78
+place	GdiEngine	283.5	421.5	152	45
+route	Renderer	RenderEngineBase	L_Renderer_RenderEngineBase_0			302.5841296487603,200 283.5,225 283.5,250
+route	RenderEngineBase	GdiEngine	L_RenderEngineBase_GdiEngine_0	283.5	363.5	283.5,328 283.5,363.5 283.5,399
+route	Renderer	AtlasEngine	L_Renderer_AtlasEngine_0			449.1502453512397,200 468.234375,225 468.234375,289 468.234375,363.5 468.234375,421.5 468.234375,469 468.234375,494

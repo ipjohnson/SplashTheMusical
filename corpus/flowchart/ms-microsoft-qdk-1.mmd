@@ -1,0 +1,10 @@
+flowchart LR
+  subgraph Agent["agent (no network)"]
+    A["copilot / tools"] -->|"127.0.0.1:3128"| AR["socat"]
+  end
+  AR --> S[("relay volume: proxy.sock<br/>agent read-only")]
+  subgraph Proxy["proxy (rootless egress only)"]
+    PR["socat"] -->|"127.0.0.1:3128"| SQ["Squid allowlist"]
+  end
+  S --> PR
+  SQ --> Internet

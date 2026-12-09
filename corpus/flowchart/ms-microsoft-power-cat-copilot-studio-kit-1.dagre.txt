@@ -1,0 +1,42 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e2861106c5fbdacd
+layout	1
+graph	TB	50	20	50	8	8
+node	subGraph2		0	0
+node	subGraph1		0	0
+node	subGraph0		0	0
+node	PCF	subGraph0	152	66
+node	MSAL	subGraph0	152	66
+node	Cache	subGraph0	152	66
+node	AAD	subGraph1	152	66
+node	App	subGraph1	152	66
+node	SDK	subGraph2	152	45
+node	Agent	subGraph2	152	66
+node	DV	subGraph2	152	45
+edge	PCF	MSAL	L_PCF_MSAL_0	1	1	0	0	10	c
+edge	MSAL	Cache	L_MSAL_Cache_0	1	1	0	0	10	c
+edge	MSAL	AAD	L_MSAL_AAD_0	1	1	0	0	10	c
+edge	AAD	App	L_AAD_App_0	1	1	0	0	10	c
+edge	PCF	SDK	L_PCF_SDK_0	1	1	0	0	10	c
+edge	SDK	Agent	L_SDK_Agent_0	1	1	0	0	10	c
+edge	PCF	DV	L_PCF_DV_0	1	1	0	0	10	c
+size	944	555
+place	subGraph2	220	277.5	424	257
+place	subGraph1	563	418.5	222	257
+place	subGraph0	815	207	242	398
+place	PCF	805	66	152	66
+place	MSAL	815	207	152	66
+place	Cache	825	348	152	66
+place	AAD	563	348	152	66
+place	App	563	489	152	66
+place	SDK	119	207	152	45
+place	Agent	119	348	152	66
+place	DV	321	207	152	45
+route	PCF	MSAL	L_PCF_MSAL_0			810.6896551724138,99 815,124 815,149 815,174
+route	MSAL	Cache	L_MSAL_Cache_0			820.6896551724138,240 825,265 825,290 825,315
+route	MSAL	AAD	L_MSAL_AAD_0			789.1120689655172,240 769.5,265 769.5,290 639,326.6537530266344
+route	AAD	App	L_AAD_App_0			563,381 563,406 563,431 563,456
+route	PCF	SDK	L_PCF_SDK_0			773.4224137931035,99 749.5,124 749.5,149 195,200.00872323552736
+route	SDK	Agent	L_SDK_Agent_0			119,229.5 119,265 119,290 119,315
+route	PCF	DV	L_PCF_DV_0			799.3103448275862,99 795,124 795,149 397,197.70042194092827

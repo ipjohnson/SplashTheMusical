@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 22777d2100bf360d
+accept	yes
+drawn	yes
+label	Browser Market Share
+label	Chrome
+label	Edge
+label	Firefox
+label	Other
+label	Safari
+showdata	yes
+slice	Chrome	65
+slice	Edge	5
+slice	Firefox	8
+slice	Other	3
+slice	Safari	19
+title	Browser Market Share
+type	pie

@@ -1,0 +1,26 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7a6d4af21c470144
+layout	1
+graph	TB	140	20	80	8	8
+node	entity-difficulty_levels-0		169.171875	119.25
+node	entity-sentences-1		227.28125	159
+node	entity-parts_of_speech-2		208.078125	159
+node	entity-sentence_parts-3		223.6875	198.75
+node	entity-sentence_tokens-4		255.578125	238.5
+edge	entity-difficulty_levels-0	entity-sentences-1	id_entity-difficulty_levels-0_entity-sentences-1_0	1	1	22.578125	21	10	c
+edge	entity-sentences-1	entity-sentence_parts-3	id_entity-sentences-1_entity-sentence_parts-3_1	1	1	52.15625	21	10	c
+edge	entity-parts_of_speech-2	entity-sentence_parts-3	id_entity-parts_of_speech-2_entity-sentence_parts-3_2	1	1	56.796875	21	10	c
+edge	entity-sentence_parts-3	entity-sentence_tokens-4	id_entity-sentence_parts-3_entity-sentence_tokens-4_3	1	1	52.15625	21	10	c
+edge	entity-parts_of_speech-2	entity-sentence_tokens-4	id_entity-parts_of_speech-2_entity-sentence_tokens-4_4	1	1	56.796875	21	10	c
+size	591.359375	1034.5
+place	entity-difficulty_levels-0	121.640625	67.625	169.171875	119.25
+place	entity-sentences-1	121.640625	307.75	227.28125	159
+place	entity-parts_of_speech-2	479.3203125	307.75	208.078125	159
+place	entity-sentence_parts-3	158.87890625	587.625	223.6875	198.75
+place	entity-sentence_tokens-4	300.48046875	907.25	255.578125	238.5
+route	entity-difficulty_levels-0	entity-sentences-1	id_entity-difficulty_levels-0_entity-sentences-1_0	121.640625	177.75	121.640625,127.25 121.640625,177.75 121.640625,228.25
+route	entity-sentences-1	entity-sentence_parts-3	id_entity-sentences-1_entity-sentence_parts-3_1	121.640625	437.75	121.640625,387.25 121.640625,437.75 134.1879691409508,488.25
+route	entity-parts_of_speech-2	entity-sentence_parts-3	id_entity-parts_of_speech-2_entity-sentence_parts-3_2	337.71875	437.75	392.7255108173077,387.25 337.71875,437.75 270.72265625,493.89542788808075
+route	entity-sentence_parts-3	entity-sentence_tokens-4	id_entity-sentence_parts-3_entity-sentence_tokens-4_3	158.87890625	737.5	158.87890625,687 158.87890625,737.5 201.00484973306334,788
+route	entity-parts_of_speech-2	entity-sentence_tokens-4	id_entity-parts_of_speech-2_entity-sentence_tokens-4_4	503.51953125	587.625	494.1190655048077,387.25 503.51953125,437.75 503.51953125,587.625 503.51953125,737.5 428.26953125,800.4124629651006

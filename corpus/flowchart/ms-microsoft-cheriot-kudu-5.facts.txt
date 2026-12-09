@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0ec5ea24724baaf4
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	EX2	WB	none	arrow	solid
+edge	IF	IR	none	arrow	solid
+edge	IR	ISS	none	arrow	solid
+edge	ISS	EX2	none	arrow	solid
+edge	ISS	WB	none	arrow	solid
+node	EX2	EX2 LS and MULT only	rect
+node	IF	IF fetch + predict	rect
+node	IR	IR buffer + decode	rect
+node	ISS	ISSUE / EX1 hazards, dispatch, early execution	rect
+node	WB	COMMIT / WB	rect
+type	flowchart-v2

@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bfe4acea08e1be25
+accept	yes
+actor	API	Your MCP Server / API	participant
+actor	Copilot	Microsoft 365 Copilot (or Cowork)	participant
+actor	Entra	Microsoft Entra ID	participant
+actor	TokenStore	Enterprise Token Store (ab3be6b7-...)	participant
+actor	User	User	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	API	API	solid	filled	Validate token (audience, scope, issuer)
+message	API	Copilot	dashed	filled	Response data
+message	Copilot	API	solid	filled	API call + Bearer token
+message	Copilot	TokenStore	solid	filled	"Get me a token for this auth config ID"
+message	Copilot	User	dashed	filled	Formatted answer
+message	Entra	TokenStore	dashed	filled	Access token (audience = your API)
+message	TokenStore	Copilot	dashed	filled	Access token
+message	TokenStore	Entra	solid	filled	SSO token request (on behalf of user)
+message	User	Copilot	solid	filled	Invokes plugin
+type	sequence

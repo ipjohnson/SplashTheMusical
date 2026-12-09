@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 85d32cae0e40c795
+accept	yes
+drawn	yes
+flow	Signup	Exit	17
+flow	Signup	Trial	48
+flow	Trial	Exit	22
+flow	Trial	Paid	26
+flow	Visitors	Exit	35
+flow	Visitors	Signup	65
+label	Exit
+label	Paid
+label	Signup
+label	Trial
+label	Visitors
+type	sankey

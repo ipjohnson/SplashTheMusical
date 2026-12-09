@@ -1,0 +1,37 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c094cbe16381addb
+accept	yes
+drawn	yes
+label	A visitor goes from wow to installed skill
+label	Act
+label	Compare two entries side by side
+label	Copy the install command
+label	Decide
+label	Explore
+label	Filter the registry by kind and craft
+label	Install the site as a PWA on mobile
+label	Land
+label	Open a skill detail page
+label	Open the command palette with Cmd+K
+label	Open the source link on GitHub
+label	Read the docs on how it is built
+label	Read the hero, see the live catalog search
+label	Scan the stack marquee and the rules ledger
+label	Visitor
+section	Act
+section	Decide
+section	Explore
+section	Land
+task	Act	Copy the install command	5	Visitor
+task	Act	Install the site as a PWA on mobile	4	Visitor
+task	Act	Open the source link on GitHub	5	Visitor
+task	Decide	Compare two entries side by side	4	Visitor
+task	Decide	Read the docs on how it is built	3	Visitor
+task	Explore	Filter the registry by kind and craft	4	Visitor
+task	Explore	Open a skill detail page	5	Visitor
+task	Explore	Open the command palette with Cmd+K	5	Visitor
+task	Land	Read the hero, see the live catalog search	5	Visitor
+task	Land	Scan the stack marquee and the rules ledger	4	Visitor
+title	A visitor goes from wow to installed skill
+type	journey

@@ -1,0 +1,75 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1cf75936e44cd81b
+accept	yes
+attribute	purchase_order_line	bigint	po_line_sk	PK
+attribute	purchase_order_line	bigint	product_sk	FK
+attribute	purchase_order_line	bigint	store_sk	FK
+attribute	purchase_order_line	bigint	supplier_sk	FK
+attribute	purchase_order_line	date	actual_delivery_date
+attribute	purchase_order_line	date	order_date
+attribute	purchase_order_line	date	promised_date
+attribute	purchase_order_line	decimal	unit_price
+attribute	purchase_order_line	int	defective_qty
+attribute	purchase_order_line	int	ordered_qty
+attribute	purchase_order_line	int	received_qty
+attribute	purchase_order_line	int	returned_qty
+attribute	purchase_order_line	string	po_id
+attribute	purchase_order_line	string	po_line_id
+attribute	purchase_order_line	string	product_id
+attribute	purchase_order_line	string	store_id
+attribute	purchase_order_line	string	supplier_id
+config	er.theme	"dark"
+config	look	"neo"
+config	theme	"dark"
+drawn	yes
+entity	product	product
+entity	purchase_order_line	purchase_order_line
+entity	store	store
+entity	supplier	supplier
+label	actual_delivery_date
+label	bigint
+label	bigint
+label	bigint
+label	bigint
+label	date
+label	date
+label	date
+label	decimal
+label	defective_qty
+label	int
+label	int
+label	int
+label	int
+label	order_date
+label	ordered_qty
+label	po_id
+label	po_line_id
+label	po_line_sk
+label	product
+label	product_id
+label	product_sk
+label	product_sk
+label	promised_date
+label	purchase_order_line
+label	received_qty
+label	returned_qty
+label	store
+label	store_id
+label	store_sk
+label	store_sk
+label	string
+label	string
+label	string
+label	string
+label	string
+label	supplier
+label	supplier_id
+label	supplier_sk
+label	supplier_sk
+label	unit_price
+preamble-config	theme	"dark"
+relation	product	purchase_order_line	one	zero-or-more	identifying	product_sk
+relation	store	purchase_order_line	one	zero-or-more	identifying	store_sk
+relation	supplier	purchase_order_line	one	zero-or-more	identifying	supplier_sk
+type	er

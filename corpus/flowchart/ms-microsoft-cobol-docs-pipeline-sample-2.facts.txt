@@ -1,0 +1,40 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6639299d173524b6
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	E	F	none	arrow	solid
+edge	E	H	none	arrow	solid
+edge	E	I	none	arrow	solid
+edge	E	L	none	arrow	solid
+edge	F	G	none	arrow	solid
+edge	F	J	none	arrow	solid
+edge	G	K	none	arrow	solid
+edge	I	J	none	arrow	solid
+edge	I	M	none	arrow	solid
+edge	J	K	none	arrow	solid
+edge	K	N	none	arrow	solid
+edge	L	M	none	arrow	solid
+edge	L	N	none	arrow	solid
+edge	M	N	none	arrow	solid
+node	A	A chunk	rect
+node	B	B facts	rect
+node	C	C chunk-text	rect
+node	D	D sections	rect
+node	E	E finalize index + complete	rect
+node	F	F requirements	rect
+node	G	G functional-analysis	rect
+node	H	H diagrams	rect
+node	I	I group docs	rect
+node	J	J group requirements	rect
+node	K	K group FA	rect
+node	L	L technical-analysis + docx	rect
+node	M	M group TA + docx	rect
+node	N	N portal	rect
+type	flowchart-v2

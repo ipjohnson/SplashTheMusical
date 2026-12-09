@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f7809bc71b967e0c
+box	edge	APIM --> App	356	159.649	36	0
+box	edge	App --> AI	548	171.149	36	84
+box	edge	App --> Cosmos	548	54.574	36	93.574
+box	edge	App --> KV	548	159.649	36	0
+box	edge	Client --> APIM	164	159.649	36	0
+box	node	AI	588	222.149	152	66
+box	node	APIM	204	137.149	152	45
+box	node	App	396	126.649	152	66
+box	node	Client	12	137.149	152	45
+box	node	Cosmos	588	12	144	85.149
+box	node	KV	588	137.149	152	45
+canvas	4	4	744	292.149
+font	Liberation Sans	154

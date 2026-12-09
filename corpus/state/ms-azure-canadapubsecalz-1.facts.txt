@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 190a43a69c586a28
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Archetypes	[*]end@root	none	arrow	solid
+edge	CustomRoles	Logging	none	arrow	solid
+edge	HubNetworking	Archetypes	none	arrow	solid
+edge	HubNetworking	Identity	none	arrow	solid
+edge	HubNetworking	[*]end@root	none	arrow	solid
+edge	Identity	[*]end@root	none	arrow	solid
+edge	Logging	Policy	none	arrow	solid
+edge	ManagementGroups	CustomRoles	none	arrow	solid
+edge	ManagementGroups	Logging	none	arrow	solid
+edge	Policy	Archetypes	none	arrow	solid
+edge	Policy	HubNetworking	none	arrow	solid
+edge	Policy	[*]end@root	none	arrow	solid
+edge	[*]start@root	ManagementGroups	none	arrow	solid
+node	Archetypes	Archetypes (Spokes)	rounded
+node	CustomRoles	Custom Roles	rounded
+node	HubNetworking	Hub Networking (NVAs or Azure Firewall)	rounded
+node	Identity	Identity	rounded
+node	Logging	Logging	rounded
+node	ManagementGroups	Management Groups	rounded
+node	Policy	Azure Policy	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+type	stateDiagram

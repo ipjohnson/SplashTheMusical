@@ -1,0 +1,20 @@
+stateDiagram-v2
+    [*] --> starting : server registered
+
+    starting --> ready : connected, initialize completed
+    starting --> authRequired : 401/403 during connect
+    starting --> error : startup failed
+
+    ready --> authRequired : token expired / step-up
+    ready --> error : crashed
+    ready --> stopped : disabled, stop requested, or removed
+
+    authRequired --> ready : authenticate succeeded
+    authRequired --> error : auth abandoned / fatal
+    authRequired --> stopped : disabled or stop requested
+
+    error --> starting : retry or start requested
+    error --> stopped : removed
+
+    stopped --> starting : start requested
+    stopped --> [*]

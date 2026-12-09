@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c727afb36e2a061b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	menu__root	action__install	none	arrow	solid
+edge	menu__root	action__repair_infrastructure	none	arrow	solid
+edge	menu__root	action__status	none	arrow	solid
+node	action__install	Install / repair storage Install persistent storage, recovery, units, and keep lists.	rect
+node	action__repair_infrastructure	Repair boot infrastructure Validate and repair an established home-backed mount.	rect
+node	action__status	Show status Show mount source, recovery integration, and keep-list paths.	rect
+node	menu__root	BC-250 persistent storage Install, repair, or inspect persistent privileged storage.	rect
+type	flowchart-v2

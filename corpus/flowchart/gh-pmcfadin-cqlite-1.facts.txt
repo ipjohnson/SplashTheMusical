@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 828130ecb322097f
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	B	T	none	arrow	dotted	components listed
+edge	C	T	none	arrow	dotted	components listed
+edge	D	T	none	arrow	dotted	components listed
+edge	E	T	none	arrow	dotted	components listed
+edge	F	T	none	arrow	dotted	components listed
+edge	FP	B	none	arrow	solid
+edge	FP	C	none	arrow	solid
+edge	FP	D	none	arrow	solid
+edge	FP	E	none	arrow	solid
+edge	FP	F	none	arrow	solid
+edge	FP	G	none	arrow	solid
+edge	G	T	none	arrow	dotted	components listed
+edge	M	W	none	arrow	solid
+edge	W	FP	none	arrow	solid
+node	B	Data.db	rect
+node	C	Index.db	rect
+node	D	Summary.db	rect
+node	E	Filter.db	rect
+node	F	Statistics.db	rect
+node	FP	Flush Pipeline	rect
+node	G	CompressionInfo.db	rect
+node	M	Memtable	rect
+node	T	TOC.txt	rect
+node	W	Write Commit Log	rect
+type	flowchart-v2

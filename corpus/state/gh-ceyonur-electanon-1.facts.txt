@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d93ebf95ebebaa6a
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Commit	Reveal	none	arrow	solid	BlockNumber > CommitLifetime
+edge	Commit	Reveal	none	arrow	solid	CommittedCount == VoterCount
+edge	Proposal	Commit	none	arrow	solid	BlockNumber > ProposalLifetime
+edge	Proposal	Commit	none	arrow	solid	ProposedCount == MaxProposalCount
+edge	Proposal	Commit	none	arrow	solid	ProposedCount == ProposerCount
+edge	Register	Proposal	none	arrow	solid	Manual Transition by EA
+edge	Reveal	Completed	none	arrow	solid	BlockNumber > RevealLifetime
+edge	Reveal	Completed	none	arrow	solid	RevealedCount == CommittedCount
+edge	Setup	Register	none	arrow	solid	Smart Contract Deployed
+node	Commit	Commit	rounded
+node	Completed	Completed	rounded
+node	Proposal	Proposal	rounded
+node	Register	Register	rounded
+node	Reveal	Reveal	rounded
+node	Setup	Setup	rounded
+type	stateDiagram

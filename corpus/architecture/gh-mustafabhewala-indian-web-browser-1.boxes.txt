@@ -1,0 +1,31 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ae788dc7f2b0372c
+box	edge	domainchecker --> fastapi	-153.51	354.952	0	40
+box	edge	fastapi --> aimodel	-113.51	434.952	40	0
+box	edge	main --> privacy	-581.746	-759.559	0	150.011
+box	edge	main --> renderer	-541.746	-799.559	137.81	0
+box	edge	privacy --> blocklists	-581.746	-529.548	0	129.048
+box	edge	privacy --> tracker	-541.746	-569.548	137.81	0
+box	edge	renderer --> ui	-323.937	-799.559	130.427	0
+box	edge	renderer --> webview	-363.937	-1040.58	0	281.022
+box	edge	threateye --> domainchecker	-153.51	-529.548	0	804.5
+box	edge	tracker --> threateye	-323.937	-569.548	130.427	0
+box	group	backend	-670.746	-443	737.737	977.452
+box	group	browser	-674.246	-1083.08	620.737	383.022
+box	group	extensions	-257.01	232.452	1042.256	981.629
+box	group	security	-681.246	-652.048	639.237	182
+box	service	aimodel	-90.283	394.952	113.547	104.168
+box	service	blocklists	-626.654	-400.5	89.815	104.168
+box	service	domainchecker	-213.088	274.952	119.157	104.168
+box	service	fastapi	-193.51	394.952	80	121.768
+box	service	i18n	615.493	1074.58	116.506	121.768
+box	service	main	-630.229	-839.559	96.965	104.168
+box	service	privacy	-636.871	-609.548	110.25	104.168
+box	service	renderer	-403.937	-839.559	80	121.768
+box	service	threateye	-193.51	-609.548	80	121.768
+box	service	tracker	-423.222	-609.548	118.571	104.168
+box	service	ui	-209.112	-839.559	111.205	104.168
+box	service	webview	-403.937	-1040.58	80	121.768
+canvas	-721.246	-1123.08	1546.493	2377.161
+font	Liberation Sans	470

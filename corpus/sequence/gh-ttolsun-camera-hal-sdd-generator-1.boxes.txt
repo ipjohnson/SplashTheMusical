@@ -1,0 +1,11 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4a68ad91f35a8da9
+box	actor	CameraDevice	200	0	150	73
+box	actor	CameraModule	0	0	150	73
+box	actor-bottom	CameraDevice	200	137	150	73
+box	actor-bottom	CameraModule	0	137	150	73
+box	message	CameraModule --> CameraDevice	76	117	192	0
+box	message-text	CameraModule --> CameraDevice	113.766	94.219	116.469	17.313
+canvas	-50	-10	450	261
+font	Liberation Sans	124

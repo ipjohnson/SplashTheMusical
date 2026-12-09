@@ -1,0 +1,38 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2c91ef73cc7c86b9
+box	edge	AIGen --> API	358.827	881	67.618	149
+box	edge	AIGen --> GoogleAI	66	581	214.587	449
+box	edge	API --> AIGen	332.747	877	27.402	149
+box	edge	API --> Firebase	349.283	581	13.773	209
+box	edge	API --> QResults	414.483	280	365.237	510
+box	edge	Firebase --> InterviewPage	286.72	109	258.4	360
+box	edge	GoogleAI --> AIGen	182.79	577	123.877	449
+box	edge	InterviewPage --> QResults	610.32	105	169.4	101
+box	edge	InterviewPage --> QSettings	577.72	105	0	101
+box	edge	QSettings --> API	381.883	276	195.837	510
+box	edge	SignIn --> Firebase	375.72	276	23.671	189
+box	edge-label	AIGen --> API	379.445	937	93.375	21
+box	edge-label	AIGen --> GoogleAI	12	651	107.406	21
+box	edge-label	API --> AIGen	314.32	937	45.125	21
+box	edge-label	API --> Firebase	298.783	651	100.391	21
+box	edge-label	API --> QResults	683.134	500.5	108.953	21
+box	edge-label	Firebase --> InterviewPage	249.282	350	85.609	21
+box	edge-label	GoogleAI --> AIGen	139.406	651	115.953	21
+box	edge-label	InterviewPage --> QResults	753.22	165	52.906	21
+box	edge-label	InterviewPage --> QSettings	549.72	165	55.266	21
+box	edge-label	QSettings --> API	517.673	500.5	108.922	21
+box	edge-label	SignIn --> Firebase	354.891	350	88.734	21
+box	group	Backend	219.707	742	262.176	420
+box	group	ExternalServices	61.056	421	402	180
+box	group	Frontend	275.72	12	604	288
+box	node	AIGen	243.707	1030	152	108
+box	node	API	305.883	790	152	87
+box	node	Firebase	287.056	469	152	108
+box	node	GoogleAI	85.056	490	152	87
+box	node	InterviewPage	501.72	60	152	45
+box	node	QResults	703.72	210	152	66
+box	node	QSettings	501.72	210	152	66
+box	node	SignIn	299.72	231	152	45
+canvas	4	4	883.72	1166
+font	Liberation Sans	836

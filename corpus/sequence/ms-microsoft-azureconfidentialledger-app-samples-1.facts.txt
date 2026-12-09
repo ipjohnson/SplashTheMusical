@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f01bd426971ca846
+accept	yes
+actor	A	ACL	participant
+actor	Admin	Admin	participant
+actor	P	Processor	participant
+actor	S	Attestation Sidecar	participant
+block	loop
+block	loop	Check for available job
+box	C-ACI host	P,S
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	A	P	solid	filled	Job(incident, policy)
+message	Admin	A	solid	filled	Set valid processor specification
+message	P	A	solid	filled	Decision
+message	P	A	solid	filled	Register(attestation)
+message	P	A	solid	filled-both
+message	P	S	dashed	filled	Attest(key)
+message	S	P	dashed	filled	Attestation
+note	over	P	Generate key
+note	over	P	Use Phi 3 to process job
+type	sequence

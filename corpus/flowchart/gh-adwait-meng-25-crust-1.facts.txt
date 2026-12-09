@@ -1,0 +1,51 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d5bc2890d07cef81
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid	Binary
+edge	C	E	none	arrow	solid	Library
+edge	D	F	none	arrow	solid
+edge	E	I	none	arrow	solid
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid
+edge	H	I	none	arrow	solid
+edge	I	J	none	arrow	solid
+edge	J	K	none	arrow	solid
+edge	K	L	none	arrow	solid
+edge	L	M	none	arrow	solid
+edge	M	N	none	arrow	solid
+edge	N	O	none	arrow	solid
+edge	O	P	none	arrow	solid
+edge	P	Q	none	arrow	solid
+edge	Q	R	none	arrow	solid
+edge	R	S	none	arrow	solid	Yes
+edge	R	T	none	arrow	solid	No, attributed
+edge	R	U	none	arrow	solid	No, terminal
+edge	T	L	none	arrow	solid
+node	A	User CLI or API call	rect
+node	B	OrchestratorAPI	rect
+node	C	Binary or library project?	diam
+node	D	Source discovery and entry selection	rect
+node	E	Library vectors and runner setup	rect
+node	F	SerializerAPI rewrites C wrappers	rect
+node	G	binstr / cspecminer LLVM instrumentation	rect
+node	H	Run instrumented binary	rect
+node	I	cserialize_dump.jsonl + struct_info.json	rect
+node	J	CodeGeneratorAPI	rect
+node	K	CSlicer dependency plan	rect
+node	L	LLM translates functions to Rust	rect
+node	M	Stitch Rust + infer imports + compile checks	rect
+node	N	Function mapping + struct cache	rect
+node	O	EqTestAPI	rect
+node	P	Generate deserializer and Rust test harness	rect
+node	Q	Cargo test	rect
+node	R	Pass?	diam
+node	S	orchestrator_result.json success	rect
+node	T	Selective regeneration feedback	rect
+node	U	Failure artifact and diagnostics	rect
+type	flowchart-v2

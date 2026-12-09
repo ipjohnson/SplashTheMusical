@@ -1,0 +1,76 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bf6062f6a0ee7b8d
+layout	1
+graph	TB	50	20	75	8	8
+node	lg0	legend	136	37
+node	lg1	legend	136	37
+node	lg2	legend	136	37
+node	legend		0	0
+size	594	128
+place	lg0	111	64	136	37
+place	lg1	297	64	136	37
+place	lg2	483	64	136	37
+place	legend	297	64	578	112
+layout	2
+graph	TB	50	20	125	8	8
+node	s0	r0	136	37
+node	r0_start	r0	14	14
+node	s1	r0	136	37
+node	r0		0	0
+edge	r0_start	s1	edge0	1	1	0	0	10	c
+edge	s0	s1	edge1	1	1	117.515625	21	10	c
+edge	s1	s0	edge2	1	1	150.984375	21	10	c
+size	414.0078125	361
+place	s0	259.50390625	89	136	37
+place	r0_start	50	89	14	14
+place	s1	151.87890625	272	136	37
+place	r0	206.6875	180.5	397.375	345
+route	r0_start	s1	edge0			50,96 50,180.5 131.28043886612022,253.5
+route	s0	s1	edge1	151.87890625	180.5	237.74366034836066,107.5 151.87890625,180.5 151.87890625,253.5
+route	s1	s0	edge2	306.12890625	180.5	183.06606471994536,253.5 306.12890625,180.5 268.930818818306,107.5
+layout	3
+graph	TB	50	20	125	8	8
+node	s2	r1	136	37
+node	r1_start	r1	14	14
+node	s3	r1	136	37
+node	r1		0	0
+edge	r1_start	s2	edge3	1	1	0	0	10	c
+edge	s2	s3	edge4	1	1	143.1875	21	10	c
+size	222	500
+place	s2	111	228	136	37
+place	r1_start	111	77.5	14	14
+place	s3	111	411	136	37
+place	r1	111	250	206	484
+route	r1_start	s2	edge3			111,84.5 111,147 111,209.5
+route	s2	s3	edge4	111	319.5	111,246.5 111,319.5 111,392.5
+layout	4
+graph	TB	50	20	100	8	8
+node	r0	divider-id-1	397.375	345
+node	divider-id-1		0	0
+size	483.375	461
+place	r0	241.6875	230.5	397.375	345
+place	divider-id-1	241.6875	230.5	467.375	445
+layout	5
+graph	TB	50	20	100	8	8
+node	r1	id-oa60z97ic6d-1	206	484
+node	id-oa60z97ic6d-1		0	0
+size	292	600
+place	r1	146	300	206	484
+place	id-oa60z97ic6d-1	146	300	276	584
+layout	6
+graph	TB	50	20	75	8	8
+node	divider-id-1	all	467.375	445
+node	id-oa60z97ic6d-1	all	276	584
+node	all		0	0
+size	879.375	675
+place	divider-id-1	276.6875	337.5	467.375	445
+place	id-oa60z97ic6d-1	698.375	337.5	276	584
+place	all	439.6875	337.5	863.375	659
+layout	7
+graph	LR	50	20	50	8	8
+node	legend		578	112
+node	all		863.375	659
+size	879.375	837
+place	legend	439.6875	64	578	112
+place	all	439.6875	499.5	863.375	659

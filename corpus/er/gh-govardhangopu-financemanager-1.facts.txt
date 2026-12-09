@@ -1,0 +1,46 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c63937ddea082329
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	BUDGETS	BUDGETS
+entity	BUDGET_CATEGORIES	BUDGET_CATEGORIES
+entity	BUDGET_TRANSACTIONS	BUDGET_TRANSACTIONS
+entity	CATEGORIES	CATEGORIES
+entity	SCENARIOS	SCENARIOS
+entity	SCENARIO_OPERATIONS	SCENARIO_OPERATIONS
+entity	TRANSACTIONS	TRANSACTIONS
+entity	USERS	USERS
+label	BUDGETS
+label	BUDGET_CATEGORIES
+label	BUDGET_TRANSACTIONS
+label	CATEGORIES
+label	SCENARIOS
+label	SCENARIO_OPERATIONS
+label	TRANSACTIONS
+label	USERS
+label	classifies
+label	contains
+label	contains
+label	contains
+label	linked
+label	linked
+label	modifies
+label	owns
+label	owns
+label	owns
+label	parent_of
+relation	BUDGETS	BUDGET_CATEGORIES	one	zero-or-more	identifying	contains
+relation	BUDGETS	BUDGET_TRANSACTIONS	one	zero-or-more	identifying	contains
+relation	CATEGORIES	BUDGET_CATEGORIES	one	zero-or-more	identifying	linked
+relation	CATEGORIES	CATEGORIES	one	zero-or-more	identifying	parent_of
+relation	CATEGORIES	TRANSACTIONS	one	zero-or-more	identifying	classifies
+relation	SCENARIOS	SCENARIO_OPERATIONS	one	zero-or-more	identifying	contains
+relation	TRANSACTIONS	BUDGET_TRANSACTIONS	one	zero-or-more	identifying	linked
+relation	TRANSACTIONS	SCENARIO_OPERATIONS	one	zero-or-more	identifying	modifies
+relation	USERS	BUDGETS	one	zero-or-more	identifying	owns
+relation	USERS	SCENARIOS	one	zero-or-more	identifying	owns
+relation	USERS	TRANSACTIONS	one	zero-or-more	identifying	owns
+type	er

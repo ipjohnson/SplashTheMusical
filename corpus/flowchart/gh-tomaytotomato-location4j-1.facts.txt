@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 78cb014acca28cbe
+accept	yes
+config	flowchart.theme	"redux"
+config	look	"neo"
+config	theme	"redux"
+drawn	yes
+edge	A	B	none	arrow	solid	text input
+edge	B	D	none	arrow	solid	Yes
+edge	B	n2	none	arrow	solid	No
+edge	D	n1	none	arrow	solid
+edge	n1	n3	none	arrow	solid
+edge	n3	n5	none	arrow	solid	No
+edge	n3	n8	none	arrow	solid	Yes
+edge	n5	n6	none	arrow	solid
+edge	n6	n7	none	arrow	solid
+edge	n7	n8	none	arrow	solid
+edge	n8	n9	none	arrow	solid
+node	A	Search	stadium
+node	B	Is Valid?	diam
+node	D	Normalise text	rect
+node	n1	Direct match text	rect
+node	n2	Return invalid response	rect
+node	n3	Is there a match?	diam
+node	n5	Tokenise text	rect
+node	n6	Find token matches	rect
+node	n7	Compute token matches into score	rect
+node	n8	Build result(s)	rect
+node	n9	Return result(s)	rect
+preamble-config	theme	"redux"
+type	flowchart-v2

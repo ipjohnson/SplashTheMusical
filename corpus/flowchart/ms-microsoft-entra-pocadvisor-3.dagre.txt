@@ -1,0 +1,38 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 06108f518a8e48e9
+layout	1
+graph	LR	50	20	50	8	8
+node	YourTenant		0	0
+node	Partner		0	0
+node	ExtUser	Partner	152	45
+node	PartnerIdP	Partner	152	66
+node	CTA	YourTenant	152	66
+node	Invite	YourTenant	152	45
+node	Guest	YourTenant	152	45
+node	CA	YourTenant	152	45
+node	App	YourTenant	152	45
+edge	ExtUser	Invite	L_ExtUser_Invite_0	1	1	132.296875	21	10	c
+edge	Invite	Guest	L_Invite_Guest_0	1	1	102.734375	21	10	c
+edge	ExtUser	PartnerIdP	L_ExtUser_PartnerIdP_0	1	1	99.640625	21	10	c
+edge	PartnerIdP	CTA	L_PartnerIdP_CTA_0	1	1	52.671875	21	10	c
+edge	CTA	CA	L_CTA_CA_0	1	1	114.40625	21	10	c
+edge	CA	App	L_CA_App_0	1	1	84.828125	21	10	c
+edge	Guest	App	L_Guest_App_0	1	1	45.125	21	10	c
+size	1427.546875	247
+place	YourTenant	1016.9296875	123.5	805.234375	231
+place	Partner	259.8203125	116.75	503.640625	217.5
+place	ExtUser	109	128.75	152	45
+place	PartnerIdP	410.640625	76	152	66
+place	CTA	715.3125	76	152	66
+place	Invite	715.3125	181.5	152	45
+place	Guest	1031.71875	181.5	152	45
+place	CA	1031.71875	76	152	45
+place	App	1318.546875	128.75	152	45
+route	ExtUser	Invite	L_ExtUser_Invite_0	410.640625	181.5	173.33093898104266,151.25 259.8203125,181.5 410.640625,181.5 511.640625,181.5 562.9765625,181.5 614.3125,181.5 639.3125,181.5
+route	Invite	Guest	L_Invite_Guest_0	873.515625	181.5	791.3125,181.5 873.515625,181.5 955.71875,181.5
+route	ExtUser	PartnerIdP	L_ExtUser_PartnerIdP_0	259.8203125	76	173.33093898104266,106.25 259.8203125,76 334.640625,76
+route	PartnerIdP	CTA	L_PartnerIdP_CTA_0	562.9765625	76	486.640625,76 511.640625,76 562.9765625,76 614.3125,76 639.3125,76
+route	CTA	CA	L_CTA_CA_0	873.515625	76	791.3125,76 873.515625,76 955.71875,76
+route	CA	App	L_CA_App_0	1175.1328125	76	1107.71875,76 1175.1328125,76 1257.375,106.25
+route	Guest	App	L_Guest_App_0	1175.1328125	181.5	1107.71875,181.5 1175.1328125,181.5 1257.375,151.25

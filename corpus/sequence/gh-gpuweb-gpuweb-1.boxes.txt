@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 70ba95b4d6a8d528
+box	actor	Content timeline	0	0	150	73
+box	actor	Device timeline	226	0	150	73
+box	actor-bottom	Content timeline	0	673	150	73
+box	actor-bottom	Device timeline	226	673	150	73
+box	message	Content timeline --> Device timeline	76	229	218	0
+box	message	Content timeline --> Device timeline #2	76	541	218	0
+box	message	Device timeline --> Content timeline	82	385	218	0
+box	message-text	Content timeline --> Device timeline	142.32	206.219	85.359	17.32
+box	message-text	Content timeline --> Device timeline #2	155.211	518.219	59.578	17.32
+box	message-text	Device timeline --> Content timeline	113.188	362.219	155.625	17.32
+box	note	[[internal state]] is "available"	189	148	224	37
+box	note	[[internal state]] is "available" #2	189	616	224	37
+box	note	[[internal state]] is "unavailable"	180	304	242	37
+box	note	[[internal state]] is "unavailable" #2	180	395	242	37
+box	note	[[mapping]] is non-null [[pending_map]] is null	-15	442	180	55
+box	note	[[mapping]] is null [[pending_map]] is non-null	-31	239	212	55
+box	note	[[mapping]] is null [[pending_map]] is null	-15	83	180	55
+box	note	[[mapping]] is null [[pending_map]] is null #2	-15	551	180	55
+canvas	-81	-10	553	797
+font	Liberation Sans	820

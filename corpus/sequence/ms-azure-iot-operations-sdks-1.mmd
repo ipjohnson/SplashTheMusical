@@ -1,0 +1,10 @@
+sequenceDiagram;
+    participant App
+    participant TelemetrySender
+    participant Broker
+
+    App ->> TelemetrySender: Send( Message )
+    TelemetrySender->>TelemetrySender: Serializer::Serialize( Message )
+    TelemetrySender ->>+ Broker: PUBLISH( Bytes ) to Topic
+    Broker -->> TelemetrySender: PUBACK
+    TelemetrySender -->> App: [confirmation]

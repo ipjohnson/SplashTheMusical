@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fee1cfd74c94c0ae
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid	Write mermaid code
+edge	B	C	none	arrow	solid	Add to source control
+edge	B	G	none	arrow	solid	Export as .png
+edge	G	C	none	arrow	solid	Add to source control
+node	A	Diagram Idea	rect
+node	B	mermaid.mmd file	rounded
+node	C	Code repo	diam
+node	G	.png file of diagram	rounded
+type	flowchart-v2

@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 22394a9931a4c1bc
+box	axis	x	40.359	468	659.641	27
+box	axis	y	5	40.854	34.359	426.146
+box	category	Q1	87.016	479	18.688	16
+box	category	Q2	269.563	479	18.688	16
+box	category	Q3	452.109	479	18.688	16
+box	category	Q4	634.656	479	18.688	16
+box	plot	plot	43.159	50.15	654.041	416.85
+box	series	0	43.159	50.15	654.041	416.85
+box	title	Quarterly Sales	301.258	8.356	137.844	22.15
+canvas	0	0	700	500
+font	Liberation Sans	136

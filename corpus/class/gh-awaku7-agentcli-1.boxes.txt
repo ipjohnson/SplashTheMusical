@@ -1,0 +1,27 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2308232b449ca541
+box	class	CallRelation	981.437	66	104.906	81
+box	class	Class	1172.625	248	61.359	81
+box	class	Enum	637.891	39	62.891	81
+box	class	Function	992.336	248	83.109	81
+box	class	ImportRelation	740.781	12	200.656	135
+box	class	InheritanceRelation	1126.344	66	153.922	81
+box	class	Interface	411.078	39	82.359	81
+box	class	Project	12	39	71.469	81
+box	class	ScanStats	1320.266	39	91.703	81
+box	class	SourceFile	193.375	12	177.703	135
+box	class	Struct	533.438	39	64.453	81
+box	class	Symbol	203.285	248	157.883	156
+box	relation	CallRelation --> Function	1033.891	147	0	95
+box	relation	InheritanceRelation --> Class	1203.305	147	0	95
+box	relation	SourceFile --> SourceFile	173.375	61	20	37
+box	relation	SourceFile --> Symbol	305.207	147	3.303	95
+box	relation	Symbol --> SourceFile	255.943	153	3.303	95
+box	relation-label	CallRelation --> Function	1019.391	187	28.016	21
+box	relation-label	InheritanceRelation --> Class	1180.305	187	45.141	21
+box	relation-label	SourceFile --> SourceFile	123.469	69	45.906	21
+box	relation-label	SourceFile --> Symbol	285.51	187	45.156	21
+box	relation-label	Symbol --> SourceFile	246.943	187	17.906	21
+canvas	4	4	1415.969	408
+font	Liberation Sans	490

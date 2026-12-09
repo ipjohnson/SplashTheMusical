@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 85a55070936d8662
+accept	yes
+actor	p0	client	actor
+actor	p1	shop.billing	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	p0	p1	solid	filled	invoice_list
+message	p1	p0	dashed	filled	HTTP response
+type	sequence

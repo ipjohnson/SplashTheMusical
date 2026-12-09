@@ -1,0 +1,20 @@
+flowchart TB
+    subgraph Safe ["Safe Rust (99% of code)"]
+        S1["Your application logic"]
+        S2["pub fn safe_api(&self) -> Result"]
+    end
+    subgraph Unsafe ["unsafe block (minimal, audited)"]
+        U1["Raw pointer dereference"]
+        U2["FFI call to C/Python"]
+    end
+    subgraph External ["External (C / Python / OS)"]
+        E1["libc / PyO3 / system calls"]
+    end
+    S1 --> S2
+    S2 --> U1
+    S2 --> U2
+    U1 --> E1
+    U2 --> E1
+    style Safe fill:#d4edda,stroke:#28a745
+    style Unsafe fill:#fff3cd,stroke:#ffc107
+    style External fill:#f8d7da,stroke:#dc3545

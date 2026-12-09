@@ -1,6 +1,7 @@
 // Upstream: packages/mermaid/src/diagrams/c4/c4Renderer.ts
 // Upstream: packages/mermaid/src/diagrams/c4/svgDraw.ts
 using System.Globalization;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
 using SplashTheMusical.Text;
@@ -25,20 +26,56 @@ internal static class C4Renderer
 	/// With <see cref="Looks.LookOptions.OpaqueEdgeLabels"/>, the colour of the box behind each line of a relation's text
 	/// and the measurer that sizes it. The texts then follow every relation's line. <c>null</c> draws them as mermaid.js does.
 	/// </param>
-	public static void Render(C4Layout layout, SvgWriter svg, string svgId, Checkpoint checkpoint, MermaidStyles? styles = null, (string Paint, Text.ITextMeasurer Measurer)? labelBox = null)
+	/// <param name="animation">
+	/// The animation of the stylesheet output, whose classes go on a group around each shape, boundary and relation, or
+	/// <c>null</c>. Each is in the layer of its <see cref="C4Animation"/> id.
+	/// </param>
+	/// <param name="states">The state actions' drawings: each relation's line after it, and the shapes' rings after the relations, or <c>null</c>.</param>
+	/// <param name="messages">The travels' drawings, which follow each relation, and their tokens, after the shapes' rings, or <c>null</c>.</param>
+	public static void Render(
+		C4Layout layout,
+		SvgWriter svg,
+		string svgId,
+		Checkpoint checkpoint,
+		MermaidStyles? styles = null,
+		(string Paint, Text.ITextMeasurer Measurer)? labelBox = null,
+		AnimationStylesheet? animation = null,
+		StateDrawing? states = null,
+		MessageDrawing? messages = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
+		var shapes = layout.Drawings.OfType<C4ShapeDrawing>();
+		if (states is not null && shapes.Any(s => states.DrawsBehind(s.Alias)))
+		{
+			svg.StartElement(SvgName.G);
+			svg.WriteAttribute(SvgName.Class, "stm-replicas");
+			foreach (var shape in shapes)
+			{
+				states.WriteBehind(svg, shape.Alias, shape.CenterX, shape.CenterY, shape.Width, shape.Height);
+			}
+
+			svg.EndElement();
+		}
+
 		foreach (var drawing in layout.Drawings)
 		{
 			checkpoint.Check();
 			switch (drawing)
 			{
 				case C4ShapeDrawing shape:
+					svg.BeginLayer(shape.Alias);
+					var animatedShape = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(shape.Alias));
 					WriteShape(svg, shape, svgId);
+					AnimationStylesheet.EndGroup(svg, animatedShape);
+					svg.EndLayer();
 					break;
 				case C4BoundaryDrawing boundary:
+					svg.BeginLayer(boundary.Alias);
+					var animatedBoundary = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(boundary.Alias));
 					WriteBoundary(svg, boundary);
+					AnimationStylesheet.EndGroup(svg, animatedBoundary);
+					svg.EndLayer();
 					break;
 			}
 		}
@@ -52,26 +89,65 @@ internal static class C4Renderer
 			WriteMarkers(svg, svgId);
 		}
 		svg.StartElement("g");
-		foreach (var rel in layout.Rels)
+		for (var i = 0; i < layout.Rels.Count; i++)
 		{
 			checkpoint.Check();
-			WriteRel(svg, rel, svgId, labelBox is null);
+			var rel = layout.Rels[i];
+			var id = C4Animation.RelId(i);
+			var classes = animation?.ClassOf(id);
+			svg.BeginLayer(id);
+			var animated = AnimationStylesheet.StartGroup(svg, classes);
+			WriteRel(svg, rel, svgId, labelBox is null, animated);
+			animation?.WriteTravels(svg, id);
+			AnimationStylesheet.EndGroup(svg, animated);
+			svg.EndLayer();
+			states?.WriteLink(svg, id, C4Animation.PathData(rel), 1, null);
+			messages?.WriteLink(svg, id);
 		}
 
 		if (labelBox is var (paint, measurer))
 		{
-			foreach (var rel in layout.Rels)
+			for (var i = 0; i < layout.Rels.Count; i++)
 			{
 				checkpoint.Check();
-				foreach (var text in rel.Texts)
+				var id = C4Animation.RelId(i);
+				svg.BeginLayer(id);
+				var animated = layout.Rels[i].Texts.Count > 0 && AnimationStylesheet.StartGroup(svg, animation?.ClassOf(id));
+				foreach (var text in layout.Rels[i].Texts)
 				{
 					WriteLabelBox(svg, text, paint, measurer);
 					WriteLine(svg, text);
 				}
+
+				AnimationStylesheet.EndGroup(svg, animated);
+				svg.EndLayer();
 			}
 		}
 
 		svg.EndElement();
+		if (states is not null && shapes.Any(s => states.Draws(s.Alias)))
+		{
+			svg.StartElement(SvgName.G);
+			svg.WriteAttribute(SvgName.Class, "stm-states");
+			foreach (var shape in shapes)
+			{
+				states.WriteOn(svg, shape.Alias, shape.CenterX, shape.CenterY, shape.Width, shape.Height);
+			}
+
+			svg.EndElement();
+		}
+
+		if (messages is not null && Enumerable.Range(0, layout.Rels.Count).Any(i => messages.DrawsTokens(C4Animation.RelId(i))))
+		{
+			svg.StartElement(SvgName.G);
+			svg.WriteAttribute(SvgName.Class, "stm-tokens");
+			for (var i = 0; i < layout.Rels.Count; i++)
+			{
+				messages.WriteTokens(svg, C4Animation.RelId(i));
+			}
+
+			svg.EndElement();
+		}
 		if (layout.Title is { } title)
 		{
 			svg.StartElement("text");
@@ -268,7 +344,8 @@ internal static class C4Renderer
 	/// <c>svgDraw.drawRels</c>: the first relation as a <c>line</c> and the others as a quadratic <c>path</c>, each followed
 	/// by its texts.
 	/// </summary>
-	private static void WriteRel(SvgWriter svg, C4RelDrawing rel, string svgId, bool texts)
+	/// <param name="animated">Whether the relation is in a group of the stylesheet output's animation, whose paint rules reach the line by its <c>data-edge</c>.</param>
+	private static void WriteRel(SvgWriter svg, C4RelDrawing rel, string svgId, bool texts, bool animated)
 	{
 		if (rel.IsLine)
 		{
@@ -298,6 +375,11 @@ internal static class C4Renderer
 		if (rel.ArrowStart)
 		{
 			svg.WriteAttribute("marker-start", "url(#" + svgId + "-arrowend)");
+		}
+
+		if (animated)
+		{
+			svg.WriteAttribute("data-edge", "true");
 		}
 
 		svg.EndElement();

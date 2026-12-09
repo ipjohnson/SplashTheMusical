@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f720ee7ce6a3a162
+accept	yes
+drawn	yes
+label	digit
+label	exponent
+label	expression
+label	expression
+label	factor
+label	number
+label	number
+label	term
+label	term
+rule	expression	(<term> {(("+" | "-") <term>)}0..)
+rule	factor	(<number> | ("(" <expression> ")"))
+rule	number	(["-"] {<digit>}1.. ?exponent?)
+title	Expression Grammar
+type	railroad

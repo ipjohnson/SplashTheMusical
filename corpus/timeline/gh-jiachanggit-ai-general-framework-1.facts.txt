@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 335de520104da2a8
+accept	yes
+config	fontFamily	"Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif"
+config	look	"neo"
+config	theme	"neutral"
+drawn	yes
+event	t0	收到請求
+event	t1	開始處理
+event	t2	完成寫入
+event	t3	發出通知
+label	t0
+label	t1
+label	t2
+label	t3
+label	事件時間線
+label	完成寫入
+label	收到請求
+label	發出通知
+label	開始處理
+period		t0
+period		t1
+period		t2
+period		t3
+preamble-config	fontFamily	"Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif"
+preamble-config	look	"neo"
+preamble-config	theme	"neutral"
+title	事件時間線
+type	timeline

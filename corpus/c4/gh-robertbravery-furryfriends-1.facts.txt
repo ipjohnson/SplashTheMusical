@@ -1,0 +1,54 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 47159f65ae577bdc
+accept	yes
+boundary	c1	system	FurryFriends App
+boundary	c2	system	Payment Gateway
+boundary	c3	system	Notification Service
+boundary	c4	system	Location Service
+boundary	c5	system	Database
+drawn	yes
+element	app	system	internal	FurryFriends App		Mobile and Web application for pet owners and walkers.	c1
+element	locationService	system	internal	Google Maps API		Provides maps and location data.	c4
+element	notificationService	system	internal	Twilio/Mailkit		Sends SMS and emails.	c3
+element	paymentGateway	system	internal	Stripe		Processes payments securely.	c2
+element	petOwner	person	internal	Pet Owner		A person who owns a pet and needs walking services.
+element	petWalker	person	internal	Pet Walker		A person who provides pet walking services.
+element	userDb	system	internal	User Database		Stores user profiles, pets, and bookings.	c5
+label	A person who owns a pet and needs walking services.
+label	A person who provides pet walking services.
+label	Database
+label	For location-based services
+label	For payment processing
+label	FurryFriends App
+label	FurryFriends App
+label	Google Maps API
+label	Location Service
+label	Mobile and Web application for pet owners and walkers.
+label	Notification Service
+label	Payment Gateway
+label	Pet Owner
+label	Pet Walker
+label	Processes payments securely.
+label	Provides maps and location data.
+label	Reads/Writes
+label	Sends SMS and emails.
+label	Stores user profiles, pets, and bookings.
+label	Stripe
+label	System Context diagram for FurryFriends Pet Walking App
+label	To send notifications
+label	Twilio/Mailkit
+label	User Database
+label	Uses
+label	Uses
+label	Uses
+label	Uses
+label	Uses
+rel	app	locationService	one	Uses	For location-based services
+rel	app	notificationService	one	Uses	To send notifications
+rel	app	paymentGateway	one	Uses	For payment processing
+rel	app	userDb	one	Reads/Writes
+rel	petOwner	app	one	Uses
+rel	petWalker	app	one	Uses
+title	System Context diagram for FurryFriends Pet Walking App
+type	c4

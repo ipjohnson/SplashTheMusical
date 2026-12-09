@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6427765749b65ae1
+box	edge	[*]start@root --> pending	256	26	0	34.5
+box	edge	pending --> cancelled	60.667	103	166.333	111.5
+box	edge	pending --> failed	285	103	166.333	111.5
+box	edge	pending --> running	256	103	0	34.5
+box	edge	running --> cancelled	99.333	180	127.667	34.5
+box	edge	running --> completed	256	180	0	34.5
+box	edge	running --> failed	285	180	127.667	34.5
+box	node	[*]start@root	249	12	14	14
+box	node	cancelled	12	220	136	37
+box	node	completed	188	220	136	37
+box	node	failed	364	220	136	37
+box	node	pending	188	66	136	37
+box	node	running	188	143	136	37
+canvas	4	4	504	261
+font	Liberation Sans	76

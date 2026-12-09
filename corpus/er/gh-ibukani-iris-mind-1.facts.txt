@@ -1,0 +1,73 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2ac285e792c15874
+accept	yes
+attribute	ORDER	date	created_at
+attribute	ORDER	decimal	total
+attribute	ORDER	string	id	PK
+attribute	ORDER	string	user_id	FK
+attribute	ORDER_ITEM	decimal	price
+attribute	ORDER_ITEM	int	quantity
+attribute	ORDER_ITEM	string	id	PK
+attribute	ORDER_ITEM	string	order_id	FK
+attribute	ORDER_ITEM	string	product_id	FK
+attribute	PRODUCT	decimal	price
+attribute	PRODUCT	int	stock
+attribute	PRODUCT	string	id	PK
+attribute	PRODUCT	string	name
+attribute	USER	date	created_at
+attribute	USER	string	email
+attribute	USER	string	id	PK
+attribute	USER	string	name
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	ORDER	ORDER
+entity	ORDER_ITEM	ORDER_ITEM
+entity	PRODUCT	PRODUCT
+entity	USER	USER
+label	ORDER
+label	ORDER_ITEM
+label	PRODUCT
+label	USER
+label	contains
+label	created_at
+label	created_at
+label	date
+label	date
+label	decimal
+label	decimal
+label	decimal
+label	email
+label	id
+label	id
+label	id
+label	id
+label	int
+label	int
+label	name
+label	name
+label	order_id
+label	places
+label	price
+label	price
+label	product_id
+label	quantity
+label	references
+label	stock
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	total
+label	user_id
+relation	ORDER	ORDER_ITEM	one	one-or-more	identifying	contains
+relation	ORDER_ITEM	PRODUCT	zero-or-more	one	identifying	references
+relation	USER	ORDER	one	zero-or-more	identifying	places
+type	er

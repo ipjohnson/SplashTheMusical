@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9b1d9304974e1926
+accept	yes
+attribute	Asset	+String name
+attribute	Asset	+bytes data
+attribute	Hook	+String socket
+attribute	Reply	+List<Asset> assets
+attribute	Reply	+String body
+class	Asset	Asset
+class	Diagnostic	Diagnostic
+class	Hook	Hook
+class	Reply	Reply
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	Hook	+describe() : Reply
+method	Hook	+transform(block) : Reply
+relation	Diagnostic	Reply	none	triangle	solid
+relation	Hook	Reply	none	arrow	dashed	one per request
+relation	Reply	Asset	diamond-filled	none	solid	carries	1	0..*
+type	classDiagram

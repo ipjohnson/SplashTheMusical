@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 52b6618f7b18dbcc
+box	element	dev	150	166	216	197.381
+box	element	harness	150	463.381	216	111.817
+box	element	market	466	463.381	216	111.435
+box	element	releases	466	675.199	216	111.435
+box	element	repo	150	675.199	216	151.953
+box	element	uze	466	166	216	99.189
+box	rel-label	dev --> harness	258.175	407.941	172.649	13.101
+box	rel-label	dev --> uze	401.04	237.188	300.644	13.101
+box	rel-label	harness --> repo	258.049	619.892	256.901	13.101
+box	rel-label	harness --> uze	419.328	358.979	364.915	13.101
+box	rel-label	uze --> harness	419.293	358.979	321.985	13.101
+box	rel-label	uze --> market	573.845	358.979	115.31	13.101
+box	rel-label	uze --> releases	574.006	464.888	161.987	13.101
+box	rel-label	uze --> repo	423.833	465.602	406.9	13.101
+canvas	0	-10	832	937.151
+font	Liberation Sans	2070

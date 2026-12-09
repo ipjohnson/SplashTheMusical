@@ -1,0 +1,59 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2e0c3ac3f2159363
+box	edge	BuiltOnLatestBase --> IsDotnetVuln	464.417	862.833	84.333	129.167
+box	edge	BuiltOnLatestBase --> RebuildImageBase	315.75	862.833	84.333	129.167
+box	edge	BuiltOnSupportedBase --> BuiltOnLatestBase	356.667	545.333	75.583	132.667
+box	edge	BuiltOnSupportedBase --> UpdateBaseImageTag	209.75	545.333	75.583	132.667
+box	edge	HiSeverity --> LogDotnetDocker	898.868	2771.333	78	125.667
+box	edge	HiSeverity --> WaitForDotnetServicing	806.868	2771.333	34.667	125.667
+box	edge	InLinuxBaseImage --> InstalledByDotnet	693.868	2178.333	70.333	132.667
+box	edge	InLinuxBaseImage --> WaitForLinuxBaseUpdate	552.202	2178.333	70.333	132.667
+box	edge	InstalledByDotnet --> HiSeverity	792.869	2478.333	77.333	125.667
+box	edge	InstalledByDotnet --> RebuildImagePackage	658.202	2478.333	77.333	125.667
+box	edge	IsDotnetVuln --> LogDotnetDocker	584.417	1194.333	436.452	1702.667
+box	edge	IsDotnetVuln --> PlatformType	424.667	1194.333	88.417	132.667
+box	edge	LinuxFixAvailability --> InLinuxBaseImage	577.368	1843.333	80.833	132.667
+box	edge	LinuxFixAvailability --> WaitForFix	425.202	1843.333	80.833	132.667
+box	edge	PlatformType --> LinuxFixAvailability	456.833	1511.833	84.869	129.167
+box	edge	PlatformType --> WindowsVuln	307.631	1511.833	84.869	129.167
+box	edge	ScanningLatest --> BuiltOnSupportedBase	240.167	210.333	80.833	132.667
+box	edge	ScanningLatest --> RescanLatest	88	210.333	80.833	132.667
+box	edge-label	BuiltOnLatestBase --> IsDotnetVuln	537.25	935	22.844	21
+box	edge-label	BuiltOnLatestBase --> RebuildImageBase	306.75	935	17.906	21
+box	edge-label	BuiltOnSupportedBase --> BuiltOnLatestBase	420.75	621	22.844	21
+box	edge-label	BuiltOnSupportedBase --> UpdateBaseImageTag	200.75	621	17.906	21
+box	edge-label	HiSeverity --> LogDotnetDocker	943.702	2840	22.844	21
+box	edge-label	HiSeverity --> WaitForDotnetServicing	797.868	2840	17.906	21
+box	edge-label	InLinuxBaseImage --> InstalledByDotnet	755.202	2254	17.906	21
+box	edge-label	InLinuxBaseImage --> WaitForLinuxBaseUpdate	540.702	2254	22.844	21
+box	edge-label	InstalledByDotnet --> HiSeverity	858.702	2547	22.844	21
+box	edge-label	InstalledByDotnet --> RebuildImagePackage	649.202	2547	17.906	21
+box	edge-label	IsDotnetVuln --> LogDotnetDocker	1009.447	2086.5	22.844	21
+box	edge-label	IsDotnetVuln --> PlatformType	415.667	1270	17.906	21
+box	edge-label	LinuxFixAvailability --> InLinuxBaseImage	646.702	1919	22.844	21
+box	edge-label	LinuxFixAvailability --> WaitForFix	416.202	1919	17.906	21
+box	edge-label	PlatformType --> LinuxFixAvailability	524.702	1584	33.469	21
+box	edge-label	PlatformType --> WindowsVuln	279.131	1584	56.797	21
+box	edge-label	ScanningLatest --> BuiltOnSupportedBase	309.5	286	22.844	21
+box	edge-label	ScanningLatest --> RescanLatest	79	286	17.906	21
+box	node	BuiltOnLatestBase	326.25	682	213	213
+box	node	BuiltOnSupportedBase	204.5	347	234	234
+box	node	HiSeverity	774.702	2608	192	192
+box	node	InLinuxBaseImage	541.702	1980	234	234
+box	node	InstalledByDotnet	668.702	2315	192	192
+box	node	IsDotnetVuln	432.25	996	234	234
+box	node	LinuxFixAvailability	425.202	1645	234	234
+box	node	LogDotnetDocker	922.868	2901	152	87
+box	node	PlatformType	318.667	1331	213	213
+box	node	RebuildImageBase	239.75	996	152	108
+box	node	RebuildImagePackage	582.202	2608	152	108
+box	node	RescanLatest	12	347	152	66
+box	node	ScanningLatest	88	12	234	234
+box	node	UpdateBaseImageTag	133.75	682	152	87
+box	node	WaitForDotnetServicing	730.868	2901	152	87
+box	node	WaitForFix	349.202	1980	152	108
+box	node	WaitForLinuxBaseUpdate	476.202	2315	152	129
+box	node	WindowsVuln	230.561	1645	154.141	87
+canvas	4	4	1078.868	2992
+font	Liberation Sans	1694

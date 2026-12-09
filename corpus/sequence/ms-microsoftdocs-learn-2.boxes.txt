@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5eca6536a876edbd
+box	actor	CardService	220	0	150	73
+box	actor	CheckoutService	0	0	150	73
+box	actor	ShippingService	420	0	150	73
+box	actor-bottom	CardService	220	269	150	73
+box	actor-bottom	CheckoutService	0	269	150	73
+box	actor-bottom	ShippingService	420	269	150	73
+box	message	CardService --> CheckoutService	82	161	212	0
+box	message	CheckoutService --> CardService	76	117	212	0
+box	message	CheckoutService --> ShippingService	76	205	412	0
+box	message	ShippingService --> CheckoutService	82	249	412	0
+box	message-text	CardService --> CheckoutService	112.852	138.219	150.297	17.32
+box	message-text	CheckoutService --> CardService	134.867	94.219	94.266	17.32
+box	message-text	CheckoutService --> ShippingService	247.32	182.219	69.359	17.32
+box	message-text	ShippingService --> CheckoutService	192.492	226.219	191.016	17.32
+canvas	-50	-10	670	393
+font	Liberation Sans	300

@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2d51f30dd0b8acf6
+accept	yes
+cause	Editor scope
+cause	Editor scope / Document URI
+cause	Editor scope / Language mode
+cause	Raw user-configuration
+cause	Raw user-configuration / File
+cause	Raw user-configuration / File / Editor
+cause	Raw user-configuration / File / Workspace
+cause	Raw user-configuration / Scope
+cause	Raw user-configuration / Scope / Language-specific
+cause	Raw user-configuration / Scope / Top-level
+drawn	yes
+head	Recompile user-configuration
+label	Document URI
+label	Editor
+label	Editor scope
+label	File
+label	Language mode
+label	Language-specific
+label	Raw user-configuration
+label	Recompile user-configuration
+label	Scope
+label	Top-level
+label	Workspace
+type	ishikawa

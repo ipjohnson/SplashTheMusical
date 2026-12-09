@@ -1,0 +1,13 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c16b750e75cf89a4
+box	element	delivery	466	438.125	216	86.561
+box	element	editor	150	438.125	216	172.125
+box	element	reader	150	166	216	172.125
+box	element	studio	466	166	216	86.179
+box	rel-label	editor --> studio	418.528	358.811	42.001	12.735
+box	rel-label	reader --> studio	381.222	230.022	34.672	12.735
+box	rel-label	studio --> delivery	573.988	339.846	80.023	13.101
+box	title	A story studio	166	5.143	96.008	18.176
+canvas	0	-70	832	780.251
+font	Liberation Sans	376

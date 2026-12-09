@@ -1,0 +1,32 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3b1db5c387b97835
+layout	1
+graph	TB	140	20	80	8	8
+node	entity-User-0		171.40625	159
+node	entity-Profile-1		146.5	119.25
+node	entity-Group-2		180.75	119.25
+node	entity-Post-3		176.078125	119.25
+node	entity-Comment-4		207.1875	119.25
+node	entity-Like-5		162.84375	79.5
+edge	entity-User-0	entity-Profile-1	id_entity-User-0_entity-Profile-1_0	1	1	49.828125	21	10	c
+edge	entity-User-0	entity-Group-2	id_entity-User-0_entity-Group-2_1	1	1	156.453125	21	10	c
+edge	entity-Post-3	entity-User-0	id_entity-Post-3_entity-User-0_2	1	1	64.609375	21	10	c
+edge	entity-Comment-4	entity-User-0	id_entity-Comment-4_entity-User-0_3	1	1	64.609375	21	10	c
+edge	entity-Comment-4	entity-Post-3	id_entity-Comment-4_entity-Post-3_4	1	1	64.609375	21	10	c
+edge	entity-Like-5	entity-User-0	id_entity-Like-5_entity-User-0_5	1	1	64.609375	21	10	c
+edge	entity-Like-5	entity-Post-3	id_entity-Like-5_entity-Post-3_6	1	1	64.609375	21	10	c
+size	629.98828125	835.75
+place	entity-User-0	384.87109375	528	171.40625	159
+place	entity-Profile-1	206.90625	768.125	146.5	119.25
+place	entity-Group-2	510.53125	768.125	180.75	119.25
+place	entity-Post-3	96.0390625	287.875	176.078125	119.25
+place	entity-Comment-4	196.2109375	67.625	207.1875	119.25
+place	entity-Like-5	521.2265625	67.625	162.84375	79.5
+route	entity-User-0	entity-Profile-1	id_entity-User-0_entity-Profile-1_0	206.90625	658	299.16796875,590.6045347790777 206.90625,658 206.90625,708.5
+route	entity-User-0	entity-Group-2	id_entity-User-0_entity-Group-2_1	510.53125	658	461.7171123798077,607.5 510.53125,658 510.53125,708.5
+route	entity-Post-3	entity-User-0	id_entity-Post-3_entity-User-0_2	96.0390625	398	96.0390625,347.5 96.0390625,398 299.16796875,489.4260018122557
+route	entity-Comment-4	entity-User-0	id_entity-Comment-4_entity-User-0_3	384.87109375	287.875	298.35724230278095,127.25 384.87109375,177.75 384.87109375,287.875 384.87109375,398 384.87109375,448.5
+route	entity-Comment-4	entity-Post-3	id_entity-Comment-4_entity-Post-3_4	53.734375	177.75	119.06982477298524,127.25 53.734375,177.75 73.13402738365494,228.25
+route	entity-Like-5	entity-User-0	id_entity-Like-5_entity-User-0_5	589.68359375	287.875	545.9363649262202,107.375 589.68359375,177.75 589.68359375,287.875 589.68359375,398 470.57421875,473.6019224900824
+route	entity-Like-5	entity-Post-3	id_entity-Like-5_entity-Post-3_6	258.546875	177.75	439.8046875,101.76004892484312 258.546875,177.75 184.02569877979568,228.25

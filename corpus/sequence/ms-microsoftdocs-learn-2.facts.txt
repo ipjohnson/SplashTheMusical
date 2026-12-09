@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5eca6536a876edbd
+accept	yes
+actor	CardService	CardService	participant
+actor	CheckoutService	CheckoutService	participant
+actor	ShippingService	ShippingService	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	CardService	CheckoutService	dashed	filled	OK, payment cleared
+message	CheckoutService	CardService	solid	filled	Charge(card)
+message	CheckoutService	ShippingService	solid	open	Ship(cart)
+message	ShippingService	CheckoutService	dashed	filled	OK, "shipping cart content"
+type	sequence

@@ -1,0 +1,58 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6befb546b0655a20
+accept	yes
+annotation	IGitRepo	«interface»
+annotation	IGitRepoCloner	«interface»
+annotation	ILocalGitClient	«interface»
+annotation	ILocalLibGit2Client	«interface»
+annotation	IRemoteGitRepo	«interface»
+attribute	AzureDevOpsClient	AzDO client lib
+attribute	AzureDevOpsClient	Implementation via
+attribute	GitHubClient	Implementation via
+attribute	GitHubClient	Octokit
+attribute	IGitRepo	Parent interface for repo
+attribute	IGitRepo	management
+attribute	IGitRepoCloner	Can clone a remote repo
+attribute	ILocalGitClient	Can manage local git folder
+attribute	ILocalLibGit2Client	Extended functionality
+attribute	ILocalLibGit2Client	via LibGit2Sharp
+attribute	IRemoteGitRepo	Can manage repo remotely
+attribute	LocalGitClient	Implemented by calling
+attribute	LocalGitClient	git out-of-proc
+attribute	LocalLibGit2Client	Extended using
+attribute	LocalLibGit2Client	LibGit2Sharp
+class	AzureDevOpsClient	AzureDevOpsClient
+class	GitHubClient	GitHubClient
+class	IGitRepo	IGitRepo
+class	IGitRepoCloner	IGitRepoCloner
+class	ILocalGitClient	ILocalGitClient
+class	ILocalLibGit2Client	ILocalLibGit2Client
+class	IRemoteGitRepo	IRemoteGitRepo
+class	LocalGitClient	LocalGitClient
+class	LocalLibGit2Client	LocalLibGit2Client
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	IGitRepo	CommitFilesAsync()
+method	IGitRepo	GetFilesAsync()
+method	IGitRepoCloner	CloneAsync()
+method	ILocalGitClient	...()
+method	ILocalGitClient	AddRemote()
+method	ILocalGitClient	Checkout()
+method	ILocalGitClient	Commit()
+method	ILocalLibGit2Client	Checkout()
+method	ILocalLibGit2Client	Push()
+method	ILocalLibGit2Client	SafeCheckout()
+method	IRemoteGitRepo	...()
+method	IRemoteGitRepo	Create/DeleteBranch()
+method	IRemoteGitRepo	Get/CreatePullRequest()
+relation	IGitRepo	ILocalLibGit2Client	triangle	none	solid
+relation	IGitRepo	IRemoteGitRepo	triangle	none	solid
+relation	IGitRepoCloner	IRemoteGitRepo	triangle	none	solid
+relation	ILocalGitClient	LocalGitClient	triangle	none	solid
+relation	ILocalGitClient	LocalLibGit2Client	triangle	none	solid
+relation	ILocalLibGit2Client	LocalLibGit2Client	triangle	none	solid
+relation	IRemoteGitRepo	AzureDevOpsClient	triangle	none	solid
+relation	IRemoteGitRepo	GitHubClient	triangle	none	solid
+type	classDiagram

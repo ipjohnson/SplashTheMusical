@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 192f411ef5db4941
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AGENT	MCP	none	arrow	solid	Calls evidence tools
+edge	AGENT	RESULT	none	arrow	solid
+edge	COSMOS	MCP	none	arrow	solid	Returns financial records
+edge	MCP	AGENT	none	arrow	solid	Returns tool results
+edge	MCP	COSMOS	none	arrow	solid	Reads evidence
+edge	TX	AGENT	none	arrow	solid
+node	AGENT	Evidence Enrichment Agent	rect
+node	COSMOS	Azure Cosmos DB	cyl
+node	MCP	Financial Evidence MCP	rect
+node	RESULT	Enriched transaction	rect
+node	TX	Transaction JSON	rect
+type	flowchart-v2

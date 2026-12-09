@@ -1,0 +1,9 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 941baed7ec6ff9e7
+box	element	auth	29.102	12	104.063	103
+box	relation	auth --> login	81.133	115	0	101
+box	relation-label	auth --> login	39.133	155	83.281	21
+box	requirement	login	12	216	138.266	166
+canvas	4	4	154.266	386
+font	Liberation Sans	228

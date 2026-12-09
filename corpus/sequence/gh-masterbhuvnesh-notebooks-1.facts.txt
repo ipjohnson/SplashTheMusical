@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8d5022ea890d6519
+accept	yes
+actor	C	Client browser	participant
+actor	D	CDN authoritative DNS	participant
+actor	E	Nearest edge server	participant
+actor	L	Local DNS resolver	participant
+actor	O	Origin server	participant
+block	alt	cached at the edge
+config	flowchart.wrappingWidth	260
+config	sequence.look	"classic"
+config	sequence.theme	"default"
+divider	cache miss
+drawn	yes
+message	C	E	solid	filled	GET /images/logo.png
+message	C	L	solid	filled	resolve images.example.com
+message	D	L	dashed	filled	IP of the replica closest to the resolver
+message	E	C	dashed	filled	object from cache
+message	E	C	dashed	filled	object, now cached
+message	E	O	solid	filled	fetch object
+message	L	C	dashed	filled	edge server IP
+message	L	D	solid	filled	query (CNAME points to the CDN)
+message	O	E	dashed	filled	object
+preamble-config	flowchart.curve	"basis"
+preamble-config	flowchart.wrappingWidth	260
+preamble-config	look	"classic"
+preamble-config	theme	"default"
+type	sequence

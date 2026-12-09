@@ -1,0 +1,13 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 538c93a2ee8b25f8
+box	node	Section 1	691	35	299	355
+box	node	Section 1 / Leaf 1.1	701	70	135	310
+box	node	Section 1 / Section 1.2	846	70	134	310
+box	node	Section 1 / Section 1.2 / Leaf 1.2.1	856	105	114	265
+box	node	Section 2	10	35	671	355
+box	node	Section 2 / Leaf 2.1	332	70	240	310
+box	node	Section 2 / Leaf 2.2	20	70	302	310
+box	node	Section 2 / Leaf 2.3	582	70	89	310
+canvas	2	27	996	371
+font	Liberation Sans	172

@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 195c00283fbea702
+accept	yes
+actor	AWS	AWS	participant
+actor	Actions	Actions	participant
+actor	Dev	Dev	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Actions	AWS	solid	filled	AssumeRole (OIDC, ApplyRole)
+message	Actions	AWS	solid	filled	AssumeRole (OIDC, PlanRole)
+message	Actions	AWS	solid	filled	terraform apply (lock DynDB)
+message	Actions	Actions	solid	filled	fmt/validate/lint/security/cost
+message	Actions	Actions	solid	filled	terraform plan (artefacto)
+message	Actions	Dev	solid	filled	Evidencias + health checks + notificaciones
+message	Dev	Actions	solid	filled	Merge a main (aprobaciones)
+message	Dev	Actions	solid	filled	PR (cambios IaC)
+type	sequence

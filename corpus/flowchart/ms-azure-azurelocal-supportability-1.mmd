@@ -1,0 +1,20 @@
+flowchart TD
+    A["NCHostAgent calls <b>FindSdnCert()</b>"] --> B["Query Cert:\LocalMachine\My<br/>for certificates with NC OID"]
+    B --> C{"How many FQDN certs<br/>with NC OID found?"}
+    C -- "1 certificate" --> D["✅ Select that certificate<br/><i>Normal behavior</i>"]
+    D --> K["NCHostAgent connects<br/>to ApiService successfully"]
+    C -- "2+ certificates" --> E["Tiebreaker: compare<br/><b>NotAfter</b> property"]
+    E --> F["<b>SCVMM Certificate</b><br/>SCVMM_CERTIFICATE_KEY_CONTAINER<br/>NotAfter: <b>~10 years</b>"]
+    E --> G["<b>Azure Stack Certificate</b><br/>Issued by AzureStackCertificationAuthority<br/>NotAfter: <b>~2 years</b>"]
+    F --> H{"Which has the<br/>latest NotAfter?"}
+    G --> H
+    H -- "SCVMM wins<br/>(10 yr > 2 yr)" --> I["❌ NCHostAgent selects<br/><b>SCVMM certificate</b>"]
+    I --> J["Mutual TLS fails against<br/>Network Controller ApiService<br/><i>SCVMM cert is not trusted by NC</i>"]
+
+    style A fill:#4a90d9,color:#fff
+    style D fill:#27ae60,color:#fff
+    style K fill:#27ae60,color:#fff
+    style I fill:#e74c3c,color:#fff
+    style J fill:#e74c3c,color:#fff
+    style F fill:#f39c12,color:#fff
+    style G fill:#2ecc71,color:#fff

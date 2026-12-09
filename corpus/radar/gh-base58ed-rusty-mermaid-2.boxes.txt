@@ -1,0 +1,13 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 46784a81e465f498
+box	axis	A	345.992	20	8.016	14
+box	axis	B	653.387	240.424	8.016	14
+box	axis	C	537.503	605.873	8.672	14
+box	axis	D	153.825	605.873	8.672	14
+box	axis	E	38.597	240.424	8.016	14
+box	curve	Self	113.429	140	466.491	436.242
+box	legend	Self	612.5	85.297	36.695	14.203
+box	title	Solo	333.984	-2.797	32.031	17
+canvas	0	0	700	700
+font	Liberation Sans	26

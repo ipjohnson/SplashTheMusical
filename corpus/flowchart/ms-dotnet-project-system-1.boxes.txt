@@ -1,0 +1,27 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a0efc1710fdadf28
+box	edge	A --> OnWorkspaceUpdateAsync	1044.547	221.25	20	0
+box	edge	ActiveConfiguredProjectSource --> B1	262.547	170.4	244	3.2
+box	edge	ActiveConfiguredProjectSource --> E1	262.547	181.4	244	83
+box	edge	B1 --> B2	660.547	165.5	20	0
+box	edge	B2 --> A	834.547	165.5	56	50.85
+box	edge	E1 --> E2	660.547	277	20	0
+box	edge	E2 --> A	834.547	226.15	56	50.85
+box	edge	ProjectBuildRuleSource --> B1	262.547	82.5	244	78.1
+box	edge	ProjectRuleSource --> E1	262.547	289.6	244	77.9
+box	edge	SourceItemsRuleSource --> E1	262.547	272.5	244	4.5
+box	group	Slice	12	12	274.547	402
+box	group	Workspace	486.547	92	809.719	245
+box	node	A	894.547	195.75	150	51
+box	node	ActiveConfiguredProjectSource	36	155	226.547	45
+box	node	B1	510.547	140	150	51
+box	node	B2	684.547	140	150	51
+box	node	E1	510.547	241	150	72
+box	node	E2	684.547	241	150	72
+box	node	OnWorkspaceUpdateAsync	1068.547	198.75	203.719	45
+box	node	ProjectBuildRuleSource	82.687	60	179.859	45
+box	node	ProjectRuleSource	110.547	345	152	45
+box	node	SourceItemsRuleSource	78.797	250	183.75	45
+canvas	4	4	1300.266	418
+font	Liberation Sans	402

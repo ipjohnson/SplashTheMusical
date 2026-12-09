@@ -1,0 +1,10 @@
+flowchart TD
+    User([Mtu mpya wa programu]) --> Triage[Mratibu wa Wakala wa Triage<br/>]
+    Triage -->|maswali ya shirika / watu| Employee[Wakala wa Utafutaji Waajiri<br/>kifaa cha kutafuta faili]
+    Triage -->|mafunzo / kujifunza| Learning[Wakala wa Kujifunza<br/>Microsoft Learn MCP]
+    Triage -->|msaada wa uandishi wa programu| Learning
+    Learning -->|kutokuweka mikono na muktadha| Coding[Wakala wa Uandishi wa Programu<br/>uzalishaji wa msimbo]
+    Employee -. captured responses .-> Evals[(Foundry<br/>Tathmini)]
+    Learning -. captured responses .-> Evals
+    Coding -. captured responses .-> Evals
+    Triage -. captured responses .-> Evals

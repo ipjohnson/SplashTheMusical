@@ -1,0 +1,16 @@
+flowchart TD
+  CLIENT["GitHub Copilot client<br/>GitHub.com, VS Code, or CLI"] -->|"HTTPS"| TLS
+
+  subgraph AGW["Application Gateway (WAF_v2)"]
+    TLS["Terminate client TLS"] --> WAF["WAF inspection"]
+    WAF --> HEADER["Set X-AppGw-Secret"]
+  end
+
+  HEADER -->|"HTTPS"| AUTH
+
+  subgraph APIM["Azure API Management"]
+    AUTH["Verify gateway secret<br/>and organization key"] --> POLICY["Apply per-org policies<br/>and select backend"]
+  end
+
+  POLICY -->|"HTTPS + managed identity token"| FOUNDRY["Microsoft Foundry<br/>Model deployment"]
+  DIRECT["Direct call to public APIM hostname"] -.->|"403 without valid gateway secret"| AUTH

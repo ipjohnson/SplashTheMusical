@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1ce85a64a3181915
+box	card	DAG-of-DAGs: Snakemake/Airflow/dbt lineage	107.5	16	185	92
+box	card	Docs: USAGE examples for the 5 new scripts	517.5	-275	185	92
+box	card	Mind-map feature map in READMEs	722.5	90	185	68
+box	card	Narrated Explainer: reverse-explain + TTS + video	107.5	-81	185	92
+box	card	Staff-Engineer review: SPOF & smell critique	312.5	-275	185	68
+box	card	Threat-Model overlay: trust boundaries + STRIDE	312.5	-202	185	92
+box	card	Trace2Seq: OTel/Jaeger trace to sequence diagram	107.5	-275	185	92
+box	card	Tube-Map Mode: subway-style restyle of any graph	107.5	-178	185	92
+box	card	buildup: node-by-node build-up animation	722.5	-202	185	68
+box	card	compress: big diagram to exec summary	722.5	-129	185	68
+box	card	prdiff: PR diagram diff bot + Action	722.5	17	185	68
+box	card	raster2drawio: image to editable .drawio	722.5	-275	185	68
+box	card	runbook: click-through triage runbook	722.5	-56	185	68
+box	column	Backlog	100	-300	200	418
+box	column	Done	715	-300	200	468
+box	column	In Progress	510	-300	200	127
+box	column	Todo	305	-300	200	200
+canvas	90	-310	835	488
+font	Liberation Sans	1134

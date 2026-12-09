@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 941baed7ec6ff9e7
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+element	auth	service
+label	1
+label	Users sign in.
+label	auth
+label	login
+label	satisfies
+label	service
+relation	auth	login	satisfies
+requirement	login	requirement	1	Users sign in.	high	test
+type	requirement

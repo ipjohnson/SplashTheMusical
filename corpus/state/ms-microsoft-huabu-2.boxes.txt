@@ -1,0 +1,29 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d77d75c7972f9dc8
+box	edge	Cancelled --> [*]end@root	437.113	445	221.554	54.5
+box	edge	CompletedDrag --> [*]end@root	438.609	445	0	54.5
+box	edge	CompletedTap --> [*]end@root	86	304.5	354.106	195
+box	edge	Locked --> Cancelled	505.333	304.5	134	98
+box	edge	Locked --> CompletedDrag	438.609	304.5	28.057	98
+box	edge	Locked --> Locked	398	283.833	20	4.333
+box	edge	Pending --> Cancelled	515	164	163	238.5
+box	edge	Pending --> CompletedTap	86	164	371	98
+box	edge	Pending --> Locked	486	164	0	98
+box	edge	[*]start@root --> Pending	486	26	0	95.5
+box	edge-label	Locked --> Cancelled	520.333	347	87.172	21
+box	edge-label	Locked --> CompletedDrag	407.109	347	62.281	21
+box	edge-label	Locked --> Locked	194	265	200	42
+box	edge-label	Pending --> Cancelled	578.383	275.5	199.234	21
+box	edge-label	Pending --> CompletedTap	12	204	147.875	21
+box	edge-label	Pending --> Locked	407	204	157.969	21
+box	edge-label	[*]start@root --> Pending	445.5	66	80.172	21
+box	node	Cancelled	590.667	408	136	37
+box	node	CompletedDrag	370.609	408	136	37
+box	node	CompletedTap	18	267.5	136	37
+box	node	Locked	418	267.5	136	37
+box	node	Pending	418	127	136	37
+box	node	[*]end@root	433.106	505	14.013	14
+box	node	[*]start@root	479	12	14	14
+canvas	4	4	781.617	523
+font	Liberation Sans	396

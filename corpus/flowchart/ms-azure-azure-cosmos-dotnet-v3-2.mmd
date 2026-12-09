@@ -1,0 +1,6 @@
+flowchart LR
+    PublicApi[Public API]
+    PublicApi <--> ClientContext[Client Context]
+    ClientContext <--> Pipeline[Handler Pipeline]
+    Pipeline <--> TransportClient[Configured Transport]
+    TransportClient <--> Service[(Cosmos DB Service)]

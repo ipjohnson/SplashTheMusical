@@ -1,0 +1,8 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7cbe647c87af000e
+box	class	CustomParser	32.625	190.402	149.163	117.363
+box	class	ParserConfig	12.047	12.112	189.58	138.331
+box	relation	ParserConfig --> CustomParser	106.495	167.443	0.627	22.927
+canvas	4.047	-46	205.58	361.765
+font	Liberation Sans	158

@@ -1,0 +1,32 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e8c5a22e7c6b25db
+layout	1
+graph	TB	50	20	50	8	8
+node	subGraph1		0	0
+node	subGraph0		0	0
+node	CurrentResources	subGraph0	152	66
+node	HistoryResources	subGraph0	152	66
+node	ReferenceSearchParam	subGraph0	186.078125	66
+node	ResourceIdIntMap	subGraph1	152	66
+node	ResourceReferenceSearchParams	subGraph1	249.109375	45
+node	StringReferenceSearchParams	subGraph1	225.765625	45
+edge	CurrentResources	ResourceIdIntMap	L_CurrentResources_ResourceIdIntMap_0	1	1	136.96875	21	10	c
+edge	HistoryResources	ResourceIdIntMap	L_HistoryResources_ResourceIdIntMap_0	1	1	136.96875	21	10	c
+edge	ReferenceSearchParam	ResourceReferenceSearchParams	L_ReferenceSearchParam_ResourceReferenceSearchParams_0	1	1	91.859375	21	10	c
+edge	ReferenceSearchParam	StringReferenceSearchParams	L_ReferenceSearchParam_StringReferenceSearchParams_0	1	1	91.859375	21	10	c
+edge	ResourceReferenceSearchParams	ResourceIdIntMap	L_ResourceReferenceSearchParams_ResourceIdIntMap_0	1	1	136.96875	21	10	c
+size	992.359375	435
+place	subGraph1	507.4375	311	953.84375	232
+place	subGraph0	459.248046875	66	902.49609375	116
+place	CurrentResources	119	66	152	66
+place	HistoryResources	321	66	152	66
+place	ReferenceSearchParam	692.7578125	66	186.078125	66
+place	ResourceIdIntMap	321	369	152	66
+place	ResourceReferenceSearchParams	549.0390625	242.5	249.109375	45
+place	StringReferenceSearchParams	836.4765625	242.5	225.765625	45
+route	CurrentResources	ResourceIdIntMap	L_CurrentResources_ResourceIdIntMap_0	119	242.5	119,99 119,124 119,159.5 119,195 119,242.5 119,300.5 245,343.2277227722772
+route	HistoryResources	ResourceIdIntMap	L_HistoryResources_ResourceIdIntMap_0	321	242.5	321,99 321,124 321,159.5 321,195 321,242.5 321,300.5 321,336
+route	ReferenceSearchParam	ResourceReferenceSearchParams	L_ReferenceSearchParam_ResourceReferenceSearchParams_0	549.0390625	159.5	610.9867995689656,99 549.0390625,124 549.0390625,159.5 549.0390625,195 549.0390625,220
+route	ReferenceSearchParam	StringReferenceSearchParams	L_ReferenceSearchParam_StringReferenceSearchParams_0	836.4765625	159.5	774.5288254310344,99 836.4765625,124 836.4765625,159.5 836.4765625,195 836.4765625,220
+route	ResourceReferenceSearchParams	ResourceIdIntMap	L_ResourceReferenceSearchParams_ResourceIdIntMap_0	549.0390625	300.5	549.0390625,265 549.0390625,300.5 397,346.1705779574497

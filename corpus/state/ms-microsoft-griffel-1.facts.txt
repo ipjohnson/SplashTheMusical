@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2560a0e3170fb13f
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	COMPUTE_CSS_CLASSES	COMPUTE_CSS_RULES	none	arrow	solid
+edge	COMPUTE_CSS_RULES	INSERT_CSS	none	arrow	solid
+edge	COMPUTE_RTL_STYLES	COMPUTE_CSS_CLASSES	none	arrow	solid
+edge	INVOKE_USE_STYLES	COMPUTE_RTL_STYLES	none	arrow	solid
+node	COMPUTE_CSS_CLASSES	Compute CSS classes	rounded
+node	COMPUTE_CSS_RULES	Compute CSS rules	rounded
+node	COMPUTE_RTL_STYLES	Compute RTL styles	rounded
+node	INSERT_CSS	Insert CSS	rounded
+node	INVOKE_USE_STYLES	useStyles() invocation	rounded
+note	COMPUTE_CSS_CLASSES	{ // .f10xn8zz paddingLeft:'1px', // .f136y8j8 paddingRight:'1px', // .f22iagw display:'flex' }
+note	COMPUTE_CSS_RULES	.f10xn8zz { padding-left:1px } .f136y8j8 { padding-right:1px } .f22iagw { display:flex }
+note	COMPUTE_RTL_STYLES	{ paddingLeft:'1px', paddingRight:'1px', display:'flex', }
+note	INVOKE_USE_STYLES	{ paddingLeft:'1px', display:'flex', }
+type	stateDiagram

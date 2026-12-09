@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b8dffcc1d9da8dfa
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	M	none	arrow	solid
+edge	C	IC	none	arrow	solid
+edge	F	M	none	arrow	solid
+edge	IC	O	none	arrow	solid
+edge	M	C	none	arrow	solid
+node	A	image.yaml	rect
+node	C	cells	rect
+node	F	by-<axis>/<value>.yaml fragments	rect
+node	IC	Image Customizer container	rect
+node	M	matrix expansion	rect
+node	O	artifacts	rect
+type	flowchart-v2

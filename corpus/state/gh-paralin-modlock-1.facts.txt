@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7c9fc9c1e1614616
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	s0	none	arrow	solid
+edge	s0	s1	none	arrow	solid	The mod redraws
+edge	s0	s2	none	arrow	solid	The mod redraws
+edge	s0	s3	none	arrow	solid	The mod redraws
+edge	s1	s0	none	arrow	solid	The mod redraws
+edge	s1	s2	none	arrow	solid	The mod redraws
+edge	s1	s3	none	arrow	solid	The mod redraws
+edge	s2	s0	none	arrow	solid	The mod redraws
+edge	s2	s1	none	arrow	solid	The mod redraws
+edge	s2	s3	none	arrow	solid	The mod redraws
+edge	s3	s0	none	arrow	solid	The mod redraws
+edge	s3	s1	none	arrow	solid	The mod redraws
+edge	s3	s2	none	arrow	solid	The mod redraws
+node	[*]start@root		sm-circ
+node	s0	Slider hidden	rounded
+node	s1	Slider disabled	rounded
+node	s2	Drag to seek	rounded
+node	s3	Drag to seek or wheel to zoom	rounded
+preamble-title	Slider input
+type	stateDiagram

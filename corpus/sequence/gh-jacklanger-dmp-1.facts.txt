@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 295c4ed34a7da878
+accept	yes
+actor	B	Cocaine	participant
+actor	C	Portal / Client	participant
+actor	F	FileServer	participant
+actor	G	AuthGate	participant
+actor	S	SearchService	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	B	S	dashed	filled	Distribute FileUploaded event
+message	C	B	solid	filled	Publish FileUploaded event
+message	C	G	solid	filled	Upload file
+message	F	F	solid	filled	Store file
+message	F	G	dashed	filled	Document data
+message	F	G	dashed	filled	Upload successful (file ID)
+message	G	C	dashed	filled	Upload successful (file ID)
+message	G	F	solid	filled	Authorized read request
+message	G	F	solid	filled	Forward authorized upload
+message	G	S	dashed	filled	Document data
+message	S	G	solid	filled	Request document
+type	sequence

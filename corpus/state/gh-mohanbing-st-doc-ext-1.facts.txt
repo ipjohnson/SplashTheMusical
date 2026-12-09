@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 353f51833d81a949
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	def	file_up	none	arrow	solid	Enter OpenAI API key
+edge	file_up	schema_builder	none	arrow	solid	File uploaded
+edge	llm_output	def	none	arrow	solid	Analyze more docs
+edge	schema_builder	text_analyze	none	arrow	solid	Schema submitted
+edge	text_analyze	llm_output	none	arrow	solid	OCR and OpenAI calls
+node	def	Default	rounded
+node	file_up	File Upload	rounded
+node	llm_output	LLM Output	rounded
+node	schema_builder	Schema Builder	rounded
+node	text_analyze	Text Analyze	rounded
+type	stateDiagram

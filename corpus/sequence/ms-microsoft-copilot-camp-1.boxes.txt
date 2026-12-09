@@ -1,0 +1,33 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bfe4acea08e1be25
+box	actor	API	1095	0	182	90
+box	actor	Copilot	200	0	170	90
+box	actor	Entra	895	0	150	90
+box	actor	TokenStore	540	0	182	90
+box	actor	User	0	0	150	90
+box	actor-bottom	API	1095	536	182	90
+box	actor-bottom	Copilot	200	536	170	90
+box	actor-bottom	Entra	895	536	150	90
+box	actor-bottom	TokenStore	540	536	182	90
+box	actor-bottom	User	0	536	150	90
+box	message	API --> API	1187	396.381	45	23.238
+box	message	API --> Copilot	292	472	893	0
+box	message	Copilot --> API	286	354	893	0
+box	message	Copilot --> TokenStore	286	178	338	0
+box	message	Copilot --> User	82	516	202	0
+box	message	Entra --> TokenStore	638	266	331	0
+box	message	TokenStore --> Copilot	292	310	338	0
+box	message	TokenStore --> Entra	632	222	331	0
+box	message	User --> Copilot	76	134	202	0
+box	message-text	API --> API	1045.302	374.637	283.395	18.221
+box	message-text	API --> Copilot	685.177	448.637	107.647	18.221
+box	message-text	Copilot --> API	650.962	330.637	164.075	18.221
+box	message-text	Copilot --> TokenStore	316.818	154.637	276.363	18.221
+box	message-text	Copilot --> User	118.529	492.637	128.943	18.221
+box	message-text	Entra --> TokenStore	677.05	242.637	253.9	18.221
+box	message-text	TokenStore --> Copilot	413.426	286.637	95.148	18.221
+box	message-text	TokenStore --> Entra	663.263	198.637	269.473	18.221
+box	message-text	User --> Copilot	125.853	110.637	102.295	18.221
+canvas	-50	-10	1428.5	677
+font	Liberation Sans	902

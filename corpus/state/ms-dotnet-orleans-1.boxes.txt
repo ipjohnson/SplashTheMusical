@@ -1,0 +1,31 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f69a88aaa5ba8b60
+box	edge	Activating --> Valid	216	302	0	98.833
+box	edge	Creating --> Activating	216	164	84.667	95.5
+box	edge	Deactivating --> Creating	339.333	169.5	119	519.5
+box	edge	Deactivating --> Invalid	320	726	0	95.5
+box	edge	Invalid --> [*]end@root	320	864	0	95.5
+box	edge	Migrating --> Deactivating	320	585.5	0	98
+box	edge	Valid --> Deactivating	112	443.333	179	240.167
+box	edge	Valid --> Migrating	235.333	443.333	84.667	99.667
+box	edge	[*]start@root --> Creating	320	26	0	95.5
+box	edge-label	Activating --> Valid	128.5	342	174.297	21
+box	edge-label	Creating --> Activating	126	204	179.016	21
+box	edge-label	Deactivating --> Creating	358.333	403	200	42
+box	edge-label	Deactivating --> Invalid	242.5	766	154.875	21
+box	edge-label	Invalid --> [*]end@root	249	904	141.656	21
+box	edge-label	Migrating --> Deactivating	271.5	628	96.516	21
+box	edge-label	Valid --> Deactivating	12	546	200	42
+box	edge-label	Valid --> Migrating	263	485	113.625	21
+box	edge-label	[*]start@root --> Creating	239	66	161.875	21
+box	node	Activating	148	265	136	37
+box	node	Creating	252	127	136	37
+box	node	Deactivating	252	689	136	37
+box	node	Invalid	252	827	136	37
+box	node	Migrating	252	548.5	136	37
+box	node	Valid	148	406.333	136	37
+box	node	[*]end@root	313	965	14.013	14
+box	node	[*]start@root	313	12	14	14
+canvas	4	4	562.333	983
+font	Liberation Sans	572

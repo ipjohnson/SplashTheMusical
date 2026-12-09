@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bfb6bfbb991a31bc
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Active	Active	none	arrow	solid	call inside cooldown
+edge	Active	Deleted	none	arrow	solid	conversation ends (broker deletes)
+edge	Active	Expired	none	arrow	solid	cooldown elapses without activity
+edge	Active	Expired	none	arrow	solid	maximum lifetime reached
+edge	Allocated	Active	none	arrow	solid	execute or upload
+edge	Deleted	[*]end@root	none	arrow	solid
+edge	Expired	Allocated	none	arrow	solid	next call, state loss surfaced to model
+edge	Expired	[*]end@root	none	arrow	solid	files and variables gone
+edge	[*]start@root	Allocated	none	arrow	solid	first call for derived identifier
+node	Active	Active	rounded
+node	Allocated	Allocated	rounded
+node	Deleted	Deleted	rounded
+node	Expired	Expired	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+type	stateDiagram

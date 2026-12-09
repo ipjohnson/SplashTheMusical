@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bfba79e4d22dc696
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	GW	Q2	none	arrow	solid
+edge	OA	Q3	none	arrow	solid
+edge	Q1	GW	none	arrow	solid	Yes
+edge	Q1	Q2	none	arrow	solid	No, single team
+edge	Q2	OA	none	arrow	solid	Yes
+edge	Q2	Q3	none	arrow	solid	No (managed identity / service)
+edge	Q3	BI	none	arrow	solid	Yes
+node	BI	backend-identity-propagation	rect
+node	GW	multi-tenant-mcp-gateway	rect
+node	OA	mcp-oauth-front-door	rect
+node	Q1	Publishing MCP tools to more than one tenant, customer, or team?	diam
+node	Q2	Do MCP clients sign in with OAuth 2.1 discovery?	diam
+node	Q3	Does the backend need the end user's identity?	diam
+type	flowchart-v2

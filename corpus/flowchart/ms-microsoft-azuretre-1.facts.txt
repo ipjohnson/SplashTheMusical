@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d2f77b724b6b9c1e
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid	1. Request to
+edge	A	E	none	arrow	solid	7. Stores Certificate
+edge	B	A	none	arrow	solid	6. Acquires certificate
+edge	B	C	none	arrow	solid	2. Attempts to hit
+edge	C	B	none	arrow	solid	5. Responds
+edge	C	D	none	arrow	solid	3. App Gateway routes
+edge	D	C	none	arrow	solid	4. Responds
+edge	F	E	none	arrow	solid	8. Pulls Certificate
+group	External	External	B
+group	TRE	TRE	VNet,subGraph3
+group	VM	VM	F
+group	VNet	VNet	E,G,VM
+group	subGraph0	.dev Container	A
+group	subGraph2	Storage Account	D
+group	subGraph3	Core VNet	C,subGraph2
+node	A	letsencrypt process runs	rounded
+node	B	letsencrypt authority	rect
+node	C	Public IP Domain Label: < web-app-name > Endpoint: < web-app-name >.< location >.cloudapp.net	rect
+node	D	SA Static Site	rect
+node	E	Key Vault kv-< tre_id >	rect
+node	F	Web App	rect
+node	G	Private DNS Zone < web-app-name >.< location >.cloudapp.net	rect
+type	flowchart-v2

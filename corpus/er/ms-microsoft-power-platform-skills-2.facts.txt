@@ -1,0 +1,48 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4dd078f8d98eccf1
+accept	yes
+attribute	contact	guid	contactid	PK
+attribute	contact	string	fullname
+attribute	cr123_inspection	datetime	cr123_scheduleddate
+attribute	cr123_inspection	guid	cr123_contactid	FK
+attribute	cr123_inspection	guid	cr123_inspectionid	PK
+attribute	cr123_inspection	guid	cr123_jobsiteid	FK
+attribute	cr123_inspection	string	cr123_title
+attribute	cr123_jobsite	guid	cr123_jobsiteid	PK
+attribute	cr123_jobsite	string	cr123_address
+attribute	cr123_jobsite	string	cr123_sitename
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	contact	contact
+entity	cr123_inspection	cr123_inspection
+entity	cr123_jobsite	cr123_jobsite
+label	contact
+label	contactid
+label	cr123_address
+label	cr123_contactid
+label	cr123_inspection
+label	cr123_inspectionid
+label	cr123_jobsite
+label	cr123_jobsiteid
+label	cr123_jobsiteid
+label	cr123_scheduleddate
+label	cr123_sitename
+label	cr123_title
+label	datetime
+label	fullname
+label	guid
+label	guid
+label	guid
+label	guid
+label	guid
+label	has
+label	located at
+label	string
+label	string
+label	string
+label	string
+relation	contact	cr123_inspection	one	zero-or-more	identifying	has
+relation	cr123_jobsite	cr123_inspection	one	zero-or-more	identifying	located at
+type	er

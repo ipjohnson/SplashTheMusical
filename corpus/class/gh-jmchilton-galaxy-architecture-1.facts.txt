@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fb599e1007372f65
+accept	yes
+class	BaseWebApplication	galaxy.web.framework.base.WebApplication
+class	DefaultWebTransaction	galaxy.web.framework.base.DefaultWebTransaction
+class	GalaxyWebApplication	galaxy.webapps.galaxy.buildapp.GalaxyWebApplication
+class	GalaxyWebTransaction	galaxy.webapps.base.webapp.GalaxyWebTransaction
+class	WebappWebApplication	galaxy.webapps.base.webapp.WebApplication
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	BaseWebApplication	handle_request()
+relation	BaseWebApplication	DefaultWebTransaction	diamond-filled	none	solid
+relation	BaseWebApplication	WebappWebApplication	triangle	none	solid
+relation	DefaultWebTransaction	GalaxyWebTransaction	triangle	none	solid
+relation	WebappWebApplication	GalaxyWebApplication	triangle	none	solid
+type	classDiagram

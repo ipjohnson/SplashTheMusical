@@ -1,0 +1,44 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8545221e17314236
+layout	1
+graph	LR	50	20	50	8	8
+node	Head		152	45
+node	Cheap		152	87
+node	Admit		152	66
+node	Wait		152	87
+node	Work		152	66
+node	Reject		152	87
+node	Produce		152	87
+node	Release		152	66
+node	Deliver		152	87
+edge	Head	Cheap	L_Head_Cheap_0	1	1	0	0	10	c
+edge	Cheap	Admit	L_Cheap_Admit_0	1	1	0	0	10	c
+edge	Admit	Wait	L_Admit_Wait_0	1	1	51.390625	21	10	c
+edge	Wait	Work	L_Wait_Work_0	1	1	33.46875	21	10	c
+edge	Admit	Work	L_Admit_Work_0	1	1	76.265625	21	10	c
+edge	Admit	Reject	L_Admit_Reject_0	1	1	39.6875	21	10	c
+edge	Wait	Reject	L_Wait_Reject_0	1	1	109.734375	21	10	c
+edge	Work	Produce	L_Work_Produce_0	1	1	0	0	10	c
+edge	Produce	Release	L_Produce_Release_0	1	1	0	0	10	c
+edge	Release	Deliver	L_Release_Deliver_0	1	1	0	0	10	c
+size	1743.125	250.5
+place	Head	84	125.25	152	45
+place	Cheap	286	125.25	152	87
+place	Admit	488	125.25	152	66
+place	Wait	741.390625	125.25	152	87
+place	Work	1053.125	51.5	152	66
+place	Reject	1053.125	199	152	87
+place	Produce	1255.125	51.5	152	87
+place	Release	1457.125	51.5	152	66
+place	Deliver	1659.125	51.5	152	87
+route	Head	Cheap	L_Head_Cheap_0			160,125.25 185,125.25 210,125.25
+route	Cheap	Admit	L_Cheap_Admit_0			362,125.25 387,125.25 412,125.25
+route	Admit	Wait	L_Admit_Wait_0	614.6953125	125.25	564,125.25 614.6953125,125.25 665.390625,125.25
+route	Wait	Work	L_Wait_Work_0	897.2578125	96	817.390625,110.98785775149115 897.2578125,96 977.125,73.19796000200492
+route	Admit	Work	L_Admit_Work_0	741.390625	36.25	534.9769136235955,92.25 614.6953125,36.25 741.390625,36.25 897.2578125,36.25 977.125,44.06418224650393
+route	Admit	Reject	L_Admit_Reject_0	741.390625	214.25	534.9769136235955,158.25 614.6953125,214.25 741.390625,214.25 897.2578125,214.25 977.125,206.43581775349605
+route	Wait	Reject	L_Wait_Reject_0	897.2578125	154.5	817.390625,139.51214224850884 897.2578125,154.5 977.125,177.30203999799508
+route	Work	Produce	L_Work_Produce_0			1129.125,51.5 1154.125,51.5 1179.125,51.5
+route	Produce	Release	L_Produce_Release_0			1331.125,51.5 1356.125,51.5 1381.125,51.5
+route	Release	Deliver	L_Release_Deliver_0			1533.125,51.5 1558.125,51.5 1583.125,51.5

@@ -1,0 +1,37 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f4ca28b0569f7ecc
+box	edge	A --> B	164	194.25	36	0
+box	edge	B --> C	356	150.25	36	36.333
+box	edge	C --> D	548	97.5	36	45.083
+box	edge	D --> E	733.833	55	124.011	17.333
+box	edge	D --> F	733.833	122.667	124.011	17.333
+box	edge	E --> G	1013.844	55	36	38.333
+box	edge	F --> G	1013.844	101.667	36	38.333
+box	edge	G --> H	1205.844	97.5	61.167	17.083
+box	edge	H --> C	552	157.917	719.011	45.083
+box	edge	H --> I	1416.844	139.75	98.844	0
+box	edge	I --> J	1671.687	139.75	36	0
+box	edge	J --> K	1863.687	139.75	36	48.583
+box	edge	K --> B	360	196.667	1543.687	62.5
+box	edge	K --> L	2055.687	192.5	93.906	0
+box	edge-label	D --> E	799	44	22.844	21
+box	edge-label	D --> F	801.469	129	17.906	21
+box	edge-label	H --> C	801.469	192	17.906	21
+box	edge-label	H --> I	1456.844	128.75	22.844	21
+box	edge-label	K --> B	1118.422	248.167	22.844	21
+box	edge-label	K --> L	2095.688	181.5	17.906	21
+box	node	A	12	171.75	152	45
+box	node	B	204	161.25	152	66
+box	node	C	396	117.25	152	66
+box	node	D	588.5	12	171	171
+box	node	E	861.844	32.5	152	45
+box	node	F	861.844	117.5	152	45
+box	node	G	1053.844	75	152	45
+box	node	H	1246.344	54.25	171	171
+box	node	I	1519.688	117.25	152	45
+box	node	J	1711.688	117.25	152	45
+box	node	K	1903.688	170	152	45
+box	node	L	2153.594	170	152	45
+canvas	4	4	2309.594	273.167
+font	Liberation Sans	404

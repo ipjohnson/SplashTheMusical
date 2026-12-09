@@ -3,10 +3,11 @@ using SplashTheMusical.Animations;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// Writes STM's stylesheet output of animated flowcharts, sequence diagrams and ZenUML diagrams, with
-/// <see cref="AnimatedSvg.FrameAt"/> at sampled times and <see cref="AnimatedSvg.FrameAtStep"/> at each step, for
-/// <c>tools/oracle/same-picture-animation.mjs</c>, which holds Chromium's paused animation to them. Each case is a folder
-/// with <c>stylesheet.svg</c>, <c>time-&lt;ms&gt;.svg</c> per sampled time and <c>step-&lt;n&gt;.svg</c> per step.
+/// Writes STM's stylesheet output of animated flowcharts, sequence, ZenUML, state, class, ER, requirement, architecture
+/// and C4 diagrams, with <see cref="AnimatedSvg.FrameAt"/> at sampled times and <see cref="AnimatedSvg.FrameAtStep"/> at
+/// each step, for <c>tools/oracle/same-picture-animation.mjs</c>, which holds Chromium's paused animation to them. Each
+/// case is a folder with <c>stylesheet.svg</c>, <c>time-&lt;ms&gt;.svg</c> per sampled time and <c>step-&lt;n&gt;.svg</c>
+/// per step.
 /// </summary>
 public class AnimationSvgsTests
 {
@@ -116,10 +117,118 @@ public class AnimationSvgsTests
 		("state/auto", $"---\nanimation: auto\n---\n{StateMachine}"),
 		("state/composite-build", $"---\nanimation: build\n---\n{CompositeMachine}"),
 		("state/composite-run", $"---\n{CompositeRun}\n---\n{CompositeMachine}"),
+		.. new[] { "auto", "build", "trace", "pulse" }.SelectMany(preset => new[]
+		{
+			($"class/{preset}", $"---\nanimation: {preset}\n---\n{ClassDiagram}"),
+			($"er/{preset}", $"---\nanimation: {preset}\n---\n{ErDiagram}"),
+			($"requirement/{preset}", $"---\nanimation: {preset}\n---\n{RequirementDiagram}"),
+		}),
+		("class/steps", $"---\nanimation:\n  steps:\n    - travel: Customer -> Order |places|\n      mark: {{ Order: ok }}\n    - travel: Payment -> Order\n      focus: [Order, Payment]\n  highlights:\n    - node: LineItem\n      as: warn\n---\n{ClassDiagram}"),
+		("er/highlights", $"---\nanimation:\n  highlights:\n    - node: ORDER\n    - path: CUSTOMER -> ORDER |places|\n      as: ok\n    - flow: ORDER -> LINE-ITEM\n---\n{ErDiagram}"),
+		("requirement/steps", $"---\nanimation:\n  steps:\n    - show: [checkout_req]\n    - travel: checkout_service -> payment_req |satisfies|\n      badge: {{ at: payment_req, text: verified, as: ok }}\n---\n{RequirementDiagram}"),
 		("sequence/play-note", $"---\n{SequencePlay}\n---\n{SequenceNotes}"),
 		("zenuml/play", $"---\n{ZenUmlPlay}\n---\n{ZenUml}"),
 		("zenuml/auto", $"---\nanimation: auto\n---\n{ZenUml}"),
+		.. new[] { "auto", "build", "trace", "play" }.Select(preset => ($"architecture/{preset}", $"---\nanimation: {preset}\n---\n{Architecture}")),
+		("architecture/steps", $"---\n{ArchitectureSteps}\n---\n{Architecture}"),
+		("architecture/highlights", $"---\nanimation:\n  highlights:\n    - node: Server\n      as: fail\n    - path: Gateway -> hub -> Server\n    - flow: Server -> Database\n      as: warn\n---\n{Architecture}"),
+		("c4/context-steps", $"---\n{C4ContextSteps}\n---\n{C4Context}"),
 	];
+
+	// Without a group, the view box starts on a whole pixel. Chromium draws a group it animates at an offset of its own, so
+	// an animated line on a half pixel is drawn a pixel wider than FrameAt draws it. AnimationArchitectureC4Tests holds groups.
+	// pulse is left out: Chromium draws the title of a service it scales a little softer than FrameAt does.
+	private const string Architecture = """
+		architecture-beta
+		  service db(database)[Database]
+		  service server(server)[Server]
+		  service gateway(internet)[Gateway]
+		  junction hub
+		  gateway:R --> L:hub
+		  hub:R -[requests]- L:server
+		  server:R --> L:db
+		""";
+
+	private const string ArchitectureSteps = """
+		animation:
+		  steps:
+		    - label: A request reaches the server
+		      travel: Gateway -> hub -> Server "GET /orders"
+		    - highlight: Database
+		      mark: { Server: ok, server -> db: warn }
+		      badge: { at: Database, text: slow, as: warn }
+		    - label: The answer comes back
+		      travel: Database -> Server -> hub -> Gateway
+		      callout: { at: Database, text: one region }
+		      focus: [Server, Database]
+		    - hide: [gateway]
+		      draw: hub -> server
+		""";
+
+	// The attribute output places a C4 label up to a pixel from where Chromium draws it, so only a case whose motion
+	// crosses no label is held here. AnimationArchitectureC4Tests holds the dynamic diagram, auto, flows and highlights.
+	private const string C4Context = """
+		C4Context
+		  title Internet banking
+		  Person(customer, "Customer", "A bank customer")
+		  System(banking, "Banking System", "Views accounts")
+		  System_Ext(mail, "E-mail system", "Sends e-mails")
+		  SystemDb_Ext(mainframe, "Mainframe", "Stores accounts")
+		  Rel(customer, banking, "Uses")
+		  Rel(banking, mail, "Sends e-mail")
+		  Rel(banking, mainframe, "Reads from")
+		  Rel(mail, customer, "Sends e-mails to")
+		""";
+
+	private const string C4ContextSteps = """
+		animation:
+		  steps:
+		    - label: The customer signs in
+		      travel: Customer -> Banking System |Uses|
+		      highlight: customer
+		    - mark: { mainframe: fail, banking -> mainframe: fail }
+		      badge: { at: Mainframe, text: down, as: fail }
+		      focus: [banking, mainframe]
+		    - travel: banking -> mail -> customer
+		      group: { nodes: [mail, customer], label: Notified }
+		    - hide: mainframe
+		""";
+
+	private const string ClassDiagram = """
+		classDiagram
+		  class Customer {
+		    +String name
+		  }
+		  class Order {
+		    +total() Money
+		  }
+		  Customer "1" --> "*" Order : places
+		  Order "1" *-- "*" LineItem : contains
+		  Order --> Payment : settled by
+		""";
+
+	private const string ErDiagram = """
+		erDiagram
+		  CUSTOMER ||--o{ ORDER : places
+		  ORDER ||--|{ LINE-ITEM : contains
+		  CUSTOMER }|..|{ DELIVERY-ADDRESS : uses
+		""";
+
+	private const string RequirementDiagram = """
+		requirementDiagram
+		  requirement checkout_req {
+		    id: 1
+		    risk: high
+		  }
+		  functionalRequirement payment_req {
+		    id: 1.1
+		  }
+		  element checkout_service {
+		    type: service
+		  }
+		  checkout_req - contains -> payment_req
+		  checkout_service - satisfies -> payment_req
+		""";
 
 	private const string SequenceNotes = """
 		sequenceDiagram

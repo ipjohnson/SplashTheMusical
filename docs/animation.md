@@ -2,13 +2,14 @@
 
 The design for ipjohnson/SplashTheMusical#414. Of its [rollout](#rollout), the first step, mermaid.js parity, is built,
 and so is the model: `MermaidDocument.Animation`, read by `AnimationReader` in `src/SplashTheMusical/Animations`, which
-expands the basic syntax into tracks and marks, and `stm animate`. The stylesheet output is built for flowcharts and
-sequence diagrams by `AnimationStylesheet`. So is the layered attribute output: `Mermaid.Render`, whose `RenderedSvg`
+expands the basic syntax into tracks and marks, and `stm animate`. The stylesheet output is built for flowcharts,
+sequence diagrams, and the class, ER and requirement diagrams of [other graph types](#other-graph-types), by
+`AnimationStylesheet`. So is the layered attribute output: `Mermaid.Render`, whose `RenderedSvg`
 holds an `AnimatedSvg` with its `FrameAt` and `FrameAtStep`, and `stm render --animated`. The browser's host controls are built in the
 documentation site: `site/.vitepress/theme/animation/controller.js`, which `tools/site/animation.test.mjs` tests,
 plays, pauses and steps the stylesheet output, and the site's [animation guide](../site/guide/animation.md) and
 playground show it with a control bar. The [state actions](#state-actions) `mark`, `badge`, `count` and `fill` of
-ipjohnson/SplashTheMusical#502 are built for flowcharts and sequence diagrams by `AnimationStates` and `StateDrawing`, and
+ipjohnson/SplashTheMusical#502 are built for every type that animates by `AnimationStates` and `StateDrawing`, and
 so are the [attention actions](#attention-actions) `focus`, `callout`, `group` and `because` of
 ipjohnson/SplashTheMusical#501, by `FocusLowering` and `AttentionDrawing`, the [failure actions](#failure-actions)
 `hang`, `fail`, `cut`, `restore`, `cascade`, `retry`, `scale`, `recover` and `ghost` of ipjohnson/SplashTheMusical#503,
@@ -17,7 +18,8 @@ the [message actions](#message-actions) of ipjohnson/SplashTheMusical#504, by `A
 `AnimationEndings`, and the [sequence actions](#sequence-actions) `play` and `note` of ipjohnson/SplashTheMusical#512,
 with ZenUML diagrams and the notes and activations of a sequence diagram as targets. State diagrams animate too, with
 the [state diagram](#state-diagrams) actions `run` and `try` of ipjohnson/SplashTheMusical#511, and every action and
-highlight the flowchart has. Its
+highlight the flowchart has. So do [architecture and C4 diagrams](#architecture-and-c4-diagrams), of
+ipjohnson/SplashTheMusical#514, where a C4 dynamic diagram plays its numbered relations in order. Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -221,9 +223,11 @@ tells. `auto` never builds, because showing a diagram piece by piece tells no st
 
 | Type | `auto` becomes |
 |---|---|
-| Flowchart | `flow` along the longest path from a starting node |
+| Flowchart, class, ER, requirement | `flow` along the longest path from a starting node |
 | Sequence, ZenUML | `play`: each message drawn from its sender to its receiver, in natural order, with its notes and activations |
 | State | A `run` of each transition in the order the source gives them, one per step |
+| Architecture, C4 other than dynamic | `flow` along the longest path from a starting node, as a flowchart's |
+| C4 dynamic | `play` of each relation in the order it numbers them, one per step |
 
 The longest path starts at `from`, or else at a root, a node no edge enters, or at the first node no pass from the
 roots reaches. A depth-first pass from each start leaves out each edge back to a node the pass is still in, so the path
@@ -242,7 +246,7 @@ the layered engine, and `stm animate --expand` needs no layout.
 
 | Type | Natural order |
 |---|---|
-| Flowchart, state, class, ER, requirement, block | Breadth first from the roots, a root being a node no edge enters, in declaration order. Nodes a breadth-first pass does not reach start a pass from the first of them in declaration order, after the positions of the passes before it. An edge comes in the step after its source. A subgraph or composite state comes with its first child. A pass follows a composite state to each of its regions and to its own start state, so a composite comes with the transition that enters it and its start state after it. |
+| Flowchart, state, architecture, C4, class, ER, requirement, block | Breadth first from the roots, a root being a node no edge enters, in declaration order. Nodes a breadth-first pass does not reach start a pass from the first of them in declaration order, after the positions of the passes before it. An edge comes in the step after its source. A subgraph, composite state, architecture group or C4 boundary comes with its first child. A pass follows a composite state to each of its regions and to its own start state, so a composite comes with the transition that enters it and its start state after it. |
 | Sequence, ZenUML | Participants are visible from the start and are no step. Each message is a step, in the order the messages happen, with the notes and activations that come with it: those after it in the source and before the next message, and those before every message with the first. A ZenUML diagram's messages are its calls, creations and returns, a call's implicit return after its block, and its activations are the occurrences its calls and creations start. |
 | Gantt | Tasks by start, then in source order. Sections come with their first task. |
 | Pie, quadrant, XY chart | Entries in source order. Axes and titles come first, in one step. |
@@ -691,6 +695,51 @@ They expand to tracks as the other actions do:
 The ring is `info`'s, so it draws as a `mark` of `info` does, and a `mark` or `clear` of the state changes the same
 `role` track. Each `run` and `try` moves the ring from where the last one left it.
 
+### Architecture and C4 diagrams
+
+An architecture diagram animates as a flowchart does, with every preset, action and highlight. Its services and
+junctions are nodes, named by their id, and a service also by its title. Its groups are subgraphs, named by their id
+or title. `A -> B` names the edge between two nodes whichever sides it leaves and enters, and `|text|` matches the
+edge's title. An edge runs from its left-hand node to its right-hand one, as mermaid.js draws its path, so
+`server -> gateway` on `gateway:R --> L:server` is the reply and travels back from `server`. A junction has no label,
+so its id is its label in a caption.
+
+A C4 diagram's persons, systems, containers and components are nodes, and its boundaries and deployment nodes are
+subgraphs, each named by its alias or its label. A relation runs from its first argument to its second, `Rel_Back` too,
+and is named by its ends, as `customer -> banking`, with its label as its `|text|`. A C4 dynamic diagram tells its story
+by the numbers it draws before each label, so a relation is also named by its number, and `1..3` names a range:
+
+```yaml
+animation:
+  steps:
+    - label: The controller checks the user
+      play: 1..2
+      mark: { "2": warn }
+    - play: 3
+      callout: { at: "3", text: one row }
+```
+
+A number names a relation only on a C4 dynamic diagram, and an alias that is the same number names its element
+instead. A number or a range past the last relation is an `UnknownTarget` problem that says how many there are.
+
+`ArchitectureAnimation` and `C4Animation` give the scopes, the paint and path of each target and its place.
+`ArchitectureRenderer` and `C4Renderer` put each edge, relation, service, junction, shape, group and boundary in its
+layer and, in the stylesheet output, in a group of its class. An animated edge or relation's line carries
+`data-edge`, which the stylesheet's paint rules reach. A service's ring, badge, count and meter sit on its icon. A C4
+relation's id is `rel:<n>` in the db's order, the order a dynamic diagram numbers them, and an architecture edge's is
+cytoscape's `lhs-rhs`. A service's icon is a nested `svg`, whose `viewBox` `LayerRecording` maps into the root's
+coordinates. A browser scales a group about the centre of its shapes and text, and the manifest about the centre of
+its shapes, so an animated service also draws an unpainted rect over its icon and title, and both scale it about the
+rect's centre.
+
+The browser check holds the architecture cases on a diagram without a group. Chromium draws a group it animates at a
+sub-pixel offset of its own, and a group's frame puts an architecture diagram's view box on a half pixel, which widens
+a faded edge by a pixel. It leaves out `pulse`, whose scaled titles Chromium draws a little softer than `FrameAt`. It
+holds one C4 case, `c4/context-steps`, whose motion crosses no label: the attribute output places a C4 label, which
+has `dominant-baseline="middle"` and a `tspan` with `alignment-baseline="mathematical"`, up to a pixel from where
+Chromium draws it, and draws a relation's italic technology upright, as flutter_svg does. `AnimationArchitectureC4Tests`
+holds the other forms.
+
 ### Highlights
 
 A diagram can make its point without a story. `highlights` lists standing highlights, which hold for the whole
@@ -921,6 +970,7 @@ flowchart edges (`A e1@--> B`), so a route is how a target names a sequence mess
 | `msg:<n>` | The `n`th message of a sequence or ZenUML diagram, from 1. `#3` is not taken, because `- #3` is a YAML comment |
 | `msg:<first>..msg:<last>` | The messages from the first to the last, in order |
 | `note:<n>`, `activation:<n>` | The `n`th note of a sequence diagram in source order, or the `n`th activation it draws in the order they start, from 1. A note is also named by its text |
+| `<n>`, `<first>..<last>` | On a C4 dynamic diagram, the relation with the number it draws, or the relations from the first to the last, in order. A YAML key or value that is only a number is quoted where it must stay text, such as `mark: { "2": warn }` |
 | `A -> B` | The links from A to B: a flowchart's edges or a sequence diagram's messages. `-->` is taken too, so `A-->B` names the same |
 | `A -> B -> C` | The links of each hop, in order |
 | `B -> A`, where only A has a link to B | The same links, as the reply: a `travel` runs them from B back to A |
@@ -944,6 +994,23 @@ These are problems, of code `UnknownTarget`, and each says what the diagram has:
 | A route with an empty name, two texts on a hop, or a text without its opening quote | What to write instead |
 
 A mark's `from` and `to` and a preset's `from` take a name too, and the steps and the manifest keep the node's id.
+
+### Other graph types
+
+Class, ER and requirement diagrams animate as a flowchart does, because `FlowchartRenderer` draws them. Every preset,
+action and highlight plays on them in both outputs. mermaid gives their links no ids, so a link is named by its ends:
+
+| Type | Nodes and groups | `A -> B` names | `\|text\|` matches |
+|---|---|---|---|
+| Class | Each class by its name, each lollipop's interface by its label, and each namespace | A relation, in the direction it is written: `Animal <\|-- Duck` is `Animal -> Duck` | The relation's label |
+| ER | Each entity by its name, and each subgraph | A relationship, from the entity written first | Its role |
+| Requirement | Each requirement and element by its name | A relationship, from its source to its target | Its type, such as `satisfies` |
+
+A class's member, an entity's attribute and a requirement's fields are no target. A class diagram's notes are no
+target either, so they and their links are visible from the start, as a sequence diagram's notes are. An ER entity is
+drawn by the id `ErDB` gives it, such as `entity-CUSTOMER-0`, so its layer and its `stm-anim-N` class carry that id,
+while a step's `from` and `to` keep its name. `AnimationScope.Of` builds each type's targets, and `AnimationOrder.Graph`
+keys the natural order by source id.
 
 ### Mixing the two
 
@@ -1415,13 +1482,18 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   `state/auto`, `state/composite-build` and `state/composite-run`. `AnimationSequenceTests` holds the sequence actions:
   `play` and its marks, `note` and its bracket in both outputs and each step's frame, the message ranges, the notes and
   activations as targets and in the natural order, and ZenUML's messages and outputs, and the browser check draws
-  `sequence/play-note`, `zenuml/play` and `zenuml/auto`. `AnimatedSvgTests`
+  `sequence/play-note`, `zenuml/play` and `zenuml/auto`. `AnimationArchitectureC4Tests` holds architecture and C4
+  diagrams: their edges by either end, `auto` and `build`, the problems, a C4 dynamic diagram's numbered relations and
+  ranges, both outputs, a still diagram's markup and a service's centre in the manifest, and the browser check draws
+  `architecture/auto`, `build`, `trace`, `play`, `steps` and `highlights`, and `c4/context-steps`. `AnimatedSvgTests`
   holds the fixtures' manifests, the rules of `manifest.schema.json` on every preset of both types and on tracks of
   each property, the base and the layers stacked in manifest order against the still's elements in order, byte for
   byte, `FrameAt` at sampled times and `FrameAtStep` at each step,
   the limits, the deadline, the token and the allocations of `Render`, and that `Render` of a still diagram allocates
   no more than `RenderSvg`. `StmRenderAnimatedTests` holds `stm render`, `--animated` and `--bundle`.
-  `AnimationSkillTests` parses each `mermaid` example of the agent skill and fails on a diagnostic or a problem, and
+  `AnimationGraphTypesTests` holds the class, ER and requirement diagrams: their targets, natural order and auto, each
+  preset and highlights in both outputs on a corpus case of each, and the `FrameAt` stills of a build, a trace and
+  highlights. `AnimationSkillTests` parses each `mermaid` example of the agent skill and fails on a diagnostic or a problem, and
   fails when the skill has no table row for a preset or an action the reader takes.
 
 ## Rejected

@@ -1,0 +1,35 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 07b8ba4e55562710
+box	actor	CNI	200	0	150	73
+box	actor	CNS	400	0	150	73
+box	actor	CRI	0	0	150	73
+box	actor	Filesystem queue	600	0	150	73
+box	actor-bottom	CNI	200	699	150	73
+box	actor-bottom	CNS	400	699	150	73
+box	actor-bottom	CRI	0	699	150	73
+box	actor-bottom	Filesystem queue	600	699	150	73
+box	block	alt CNS Responds	54	171	642	508
+box	block	alt IP Released	64	216	622	453
+box	message	CNI --> CNS	280	161	184	0
+box	message	CNI --> CRI	82	339	188	0
+box	message	CNI --> CRI #2	82	472	188	0
+box	message	CNI --> CRI #3	82	659	188	0
+box	message	CNI --> Filesystem queue	280	605	388	0
+box	message	CNS --> CNI	286	295	184	0
+box	message	CNS --> CNI #2	286	428	184	0
+box	message	CNS --> CNI #3	286	561	184	0
+box	message	CRI --> CNI	76	117	188	0
+box	message	Filesystem queue --> CNI	286	615	388	0
+box	message-text	CNI --> CNS	332.885	138.124	78.231	17.347
+box	message-text	CNI --> CRI	127.542	316.124	96.916	17.413
+box	message-text	CNI --> CRI #2	111.11	449.124	129.781	17.413
+box	message-text	CNI --> CRI #3	127.542	636.124	96.916	17.413
+box	message-text	CNI --> Filesystem queue	393.245	582.124	161.51	17.347
+box	message-text	CNS --> CNI	334.438	272.124	87.125	17.347
+box	message-text	CNS --> CNI #2	360.229	405.124	35.541	17.347
+box	message-text	CNS --> CNI #3	328.221	538.124	99.559	17.413
+box	message-text	CRI --> CNI	130.436	94.124	79.129	17.347
+box	message-text	Filesystem queue --> CNI	480	626.124	0	17.347
+canvas	-50	-10	850	823
+font	Liberation Sans	468

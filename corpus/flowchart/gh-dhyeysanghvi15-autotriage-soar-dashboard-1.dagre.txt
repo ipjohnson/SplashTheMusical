@@ -1,0 +1,44 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ca47d8de4b038c48
+layout	1
+graph	TB	50	20	50	8	8
+node	ingested		152	45
+node	normalized		152	45
+node	fingerprinted		152	45
+node	deduped		152	45
+node	correlated		152	45
+node	enriched		152	45
+node	scored		152	45
+node	decided		152	45
+node	routed		152	45
+node	ticketed		152	45
+edge	ingested	normalized	L_ingested_normalized_0	1	1	0	0	10	c
+edge	normalized	fingerprinted	L_normalized_fingerprinted_0	1	1	0	0	10	c
+edge	fingerprinted	deduped	L_fingerprinted_deduped_0	1	1	0	0	10	c
+edge	deduped	correlated	L_deduped_correlated_0	1	1	0	0	10	c
+edge	correlated	enriched	L_correlated_enriched_0	1	1	0	0	10	c
+edge	enriched	scored	L_enriched_scored_0	1	1	0	0	10	c
+edge	scored	decided	L_scored_decided_0	1	1	0	0	10	c
+edge	decided	routed	L_decided_routed_0	1	1	0	0	10	c
+edge	routed	ticketed	L_routed_ticketed_0	1	1	0	0	10	c
+size	168	916
+place	ingested	84	30.5	152	45
+place	normalized	84	125.5	152	45
+place	fingerprinted	84	220.5	152	45
+place	deduped	84	315.5	152	45
+place	correlated	84	410.5	152	45
+place	enriched	84	505.5	152	45
+place	scored	84	600.5	152	45
+place	decided	84	695.5	152	45
+place	routed	84	790.5	152	45
+place	ticketed	84	885.5	152	45
+route	ingested	normalized	L_ingested_normalized_0			84,53 84,78 84,103
+route	normalized	fingerprinted	L_normalized_fingerprinted_0			84,148 84,173 84,198
+route	fingerprinted	deduped	L_fingerprinted_deduped_0			84,243 84,268 84,293
+route	deduped	correlated	L_deduped_correlated_0			84,338 84,363 84,388
+route	correlated	enriched	L_correlated_enriched_0			84,433 84,458 84,483
+route	enriched	scored	L_enriched_scored_0			84,528 84,553 84,578
+route	scored	decided	L_scored_decided_0			84,623 84,648 84,673
+route	decided	routed	L_decided_routed_0			84,718 84,743 84,768
+route	routed	ticketed	L_routed_ticketed_0			84,813 84,838 84,863

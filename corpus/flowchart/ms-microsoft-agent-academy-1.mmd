@@ -1,0 +1,13 @@
+graph TD
+  Manager["Hiring Manager"]
+  Agent["Hiring Agent"]
+  Intake["Application Intake Agent"]
+
+  Manager --> Agent
+  Agent --> Intake
+
+  classDef person fill:#e6f0ff,stroke:#3b82f6,color:#0b3660
+  classDef agent fill:#e8f9ef,stroke:#10b981,color:#064e3b
+
+  class Manager person
+  class Agent,Intake agent

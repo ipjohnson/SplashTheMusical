@@ -1,0 +1,12 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8500b7baa763ceb0
+layout	1
+graph	TB	50	20	50	8	8
+node	httpAgent		500.96875	141
+node	Response		211.9296875	156
+edge	httpAgent	Response	id_httpAgent_Response_1	1	1	0	0	10	c
+size	516.96875	363
+place	httpAgent	258.484375	78.5	500.96875	141
+place	Response	258.484375	277	211.9296875	156
+route	httpAgent	Response	id_httpAgent_Response_1			258.484375,149 258.484375,174 258.484375,199

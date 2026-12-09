@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> Pending
+    Pending --> Resolving: install start
+    Resolving --> Cached: hit
+    Resolving --> Downloading: miss
+    note right of Downloading
+        NEW: per-group token mint
+    end note
+    Downloading --> Cached
+    Cached --> [*]

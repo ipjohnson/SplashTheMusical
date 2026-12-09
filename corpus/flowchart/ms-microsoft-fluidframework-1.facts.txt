@@ -1,0 +1,39 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3e706b12c0b27224
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AFD	GeneralPool	none	arrow	solid	alfred, nexus, historian
+edge	Client	AFD	none	arrow	solid
+edge	GeneralPool	Cosmos	none	arrow	solid
+edge	GeneralPool	EventHubs	none	arrow	solid	Kafka over SASL_SSL/PLAIN :9093
+edge	GeneralPool	Gitrest	none	arrow	solid	historian
+edge	GeneralPool	KV	none	arrow	dotted	reads secrets
+edge	GeneralPool	Redis	none	arrow	solid
+edge	Gitrest	Storage	none	arrow	solid
+edge	N1	N2	none	none	invisible
+edge	N2	N3	none	none	invisible
+edge	N3	More	none	none	invisible
+group	AKS	AKS cluster	GeneralPool,GitrestNode
+group	DataServices		Cosmos,EventHubs,KV,Redis
+group	GeneralPool	general node pool	More,N1,N2,N3
+group	GitrestNode	gitrestpool	Gitrest
+group	N1	node 1	A1
+group	N2	node 2	A2
+group	N3	node 3	A3
+group	RG	AKS resource group — single resource group	AFD,AKS,DataServices,Storage
+node	A1	app pods	rect
+node	A2	app pods	rect
+node	A3	app pods	rect
+node	AFD	Azure Front Door (Premium) 3 endpoints: alfred, nexus, historian origin NSG-restricted to AFD only	rect
+node	Client	Fluid clients	rect
+node	Cosmos	Cosmos DB for MongoDB Private Endpoint	cyl
+node	EventHubs	Azure Event Hubs (Kafka) rawdeltas + deltas Private Endpoint	cyl
+node	Gitrest	gitrest	rect
+node	KV	Key Vault Private Endpoint	cyl
+node	More	...	rect
+node	Redis	Azure Managed Redis Private Endpoint	cyl
+node	Storage	Storage Account (Azure Files) Private Endpoint	cyl
+type	flowchart-v2

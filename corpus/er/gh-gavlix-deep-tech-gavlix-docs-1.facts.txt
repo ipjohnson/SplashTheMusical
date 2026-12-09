@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d1d5ee993fba2dc4
+accept	yes
+attribute	DOCUMENTS	content	TEXT
+attribute	DOCUMENTS	created_at	TIMESTAMP
+attribute	DOCUMENTS	id	INTEGER	PK
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	DOCUMENTS	DOCUMENTS
+label	DOCUMENTS
+label	INTEGER
+label	TEXT
+label	TIMESTAMP
+label	content
+label	created_at
+label	id
+type	er

@@ -1,0 +1,29 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 68c62d8d0efabf23
+box	actor	AWS	757	0	150	73
+box	actor	CI	257	0	150	73
+box	actor	Deployer	457	0	150	73
+box	actor	Github	0	0	150	73
+box	actor-bottom	AWS	757	653	150	73
+box	actor-bottom	CI	257	653	150	73
+box	actor-bottom	Deployer	457	653	150	73
+box	actor-bottom	Github	0	653	150	73
+box	block	loop Github dns repo change request	64	130	400.5	227
+box	message	CI --> Github	82	347	245	0
+box	message	Deployer --> AWS	533	586	292	0
+box	message	Github --> CI	76	209	245	0
+box	message	Github --> Deployer	76	495	449	0
+box	message-text	CI --> Github	111.656	324.086	186.689	17.982
+box	message-text	Deployer --> AWS	563.88	563.086	230.24	17.982
+box	message-text	Github --> CI	126.98	186.086	144.041	17.982
+box	message-text	Github --> Deployer	188.529	472.086	224.942	17.982
+box	note	Merges pull request on success	209.5	266	245	37
+box	note	Report dns nameserver information	396.5	596	271	37
+box	note	Runs terraform validation tests	213.5	219	237	37
+box	note	deploy pipeline	0	414	150	37
+box	note	dns repo	0	83	150	37
+box	note	dns repo #2	0	367	150	37
+box	note	terraform apply	457	505	150	37
+canvas	-50	-10	1007	777
+font	Liberation Sans	640

@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3a8e5c2041da0198
+accept	no
+# error The created participant undefined does not have an associated creating message after its declaration. Please check the sequence diagram.

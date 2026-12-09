@@ -1,0 +1,39 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6578e0aa48fa49b0
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	C	E	none	arrow	solid
+edge	C	F	none	arrow	solid
+edge	D	G	none	arrow	solid
+edge	E	H	none	arrow	solid
+edge	F	I	none	arrow	solid
+edge	G	J	none	arrow	solid
+edge	H	K	none	arrow	solid
+edge	I	L	none	arrow	solid
+edge	J	M	none	arrow	solid
+edge	K	M	none	arrow	solid
+edge	L	M	none	arrow	solid
+edge	M	N	none	arrow	solid
+edge	N	O	none	arrow	solid
+node	A	User Input: 'Show me how much AAPL I own and how it's performing'	rect
+node	B	Gemini AI: Intent Analysis	rect
+node	C	Function Planning: What data is needed?	diam
+node	D	get_position('AAPL'): Get portfolio position	rect
+node	E	get_stock_quote('AAPL'): Get current price	rect
+node	F	get_stock_news(['AAPL']): Get recent news	rect
+node	G	Alpaca Trading API: Live brokerage data	rect
+node	H	Alpaca Market Data API: Real-time quotes	rect
+node	I	Alpaca News API: Recent headlines	rect
+node	J	Position Data: 10 shares, $247.90 avg cost, $2,687 market value	rect
+node	K	Current Quote: $268.72 current price, $268.50 bid, $268.90 ask	rect
+node	L	News Headlines: 'Apple reports strong Q4', 'iPhone 16 sales exceed expectations'	rect
+node	M	Gemini AI: Data Synthesis	rect
+node	N	Natural Language Response: 'You own 10 shares of AAPL worth $2,687 (up 8.4% from your avg cost of $247.90). Latest news shows strong Q4 performance.'	rect
+node	O	Result: User receives actionable portfolio insights	rect
+type	flowchart-v2

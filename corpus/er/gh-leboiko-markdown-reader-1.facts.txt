@@ -1,0 +1,73 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e009c0224ed40a90
+accept	yes
+attribute	ACCOUNT	int	id	PK
+attribute	CATEGORY	int	id	PK
+attribute	CATEGORY	string	label
+attribute	CUSTOMER	int	id	PK
+attribute	CUSTOMER	string	name
+attribute	INVOICE	int	id	PK
+attribute	ITEM	int	orderId	FK
+attribute	ITEM	int	productId	FK
+attribute	ORDER	int	customerId	FK
+attribute	ORDER	int	id	PK
+attribute	PRODUCT	int	categoryId	FK
+attribute	PRODUCT	int	id	PK
+attribute	PRODUCT	string	name
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	ACCOUNT	ACCOUNT
+entity	CATEGORY	CATEGORY
+entity	CUSTOMER	CUSTOMER
+entity	INVOICE	INVOICE
+entity	ITEM	ITEM
+entity	ORDER	ORDER
+entity	PRODUCT	PRODUCT
+label	ACCOUNT
+label	CATEGORY
+label	CUSTOMER
+label	INVOICE
+label	ITEM
+label	ORDER
+label	PRODUCT
+label	bills
+label	categoryId
+label	contains
+label	customerId
+label	describes
+label	groups
+label	id
+label	id
+label	id
+label	id
+label	id
+label	id
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	label
+label	name
+label	name
+label	orderId
+label	owns
+label	places
+label	productId
+label	string
+label	string
+label	string
+relation	ACCOUNT	CUSTOMER	one	one	identifying	owns
+relation	CATEGORY	PRODUCT	one	zero-or-more	identifying	groups
+relation	CUSTOMER	ORDER	one	zero-or-more	identifying	places
+relation	INVOICE	ORDER	one	one-or-more	identifying	bills
+relation	ORDER	ITEM	one	one-or-more	identifying	contains
+relation	PRODUCT	ITEM	one	zero-or-more	identifying	describes
+type	er

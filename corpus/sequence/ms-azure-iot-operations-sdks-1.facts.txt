@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d160bca7be9e3841
+accept	yes
+actor	App	App	participant
+actor	Broker	Broker	participant
+actor	TelemetrySender	TelemetrySender	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	App	TelemetrySender	solid	filled	Send( Message )
+message	Broker	TelemetrySender	dashed	filled	PUBACK
+message	TelemetrySender	App	dashed	filled	[confirmation]
+message	TelemetrySender	Broker	solid	filled	PUBLISH( Bytes ) to Topic
+message	TelemetrySender	TelemetrySender	solid	filled	Serializer::Serialize( Message )
+type	sequence

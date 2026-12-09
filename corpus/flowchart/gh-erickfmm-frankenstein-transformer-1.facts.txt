@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d1193ae51c7ef067
+accept	yes
+config	flowchart.nodeSpacing	22
+config	flowchart.rankSpacing	26
+config	flowchart.theme	"neutral"
+config	flowchart.wrappingWidth	260
+config	look	"neo"
+config	theme	"neutral"
+drawn	yes
+edge	G	matrix	none	arrow	solid
+edge	G	tied	none	arrow	solid
+edge	G	vec	none	arrow	solid
+edge	matrix	upd	none	arrow	solid
+edge	tied	upd	none	arrow	solid
+edge	vec	upd	none	arrow	solid
+node	G	G = ∇f(W)	rect
+node	matrix	hidden matrix (m×n): M ← μM + (1−μ)G Z ← (1−μ)G + μM O ← NS_K(Z)·√max(1, m/n)	rect
+node	tied	tied table (V×d): B ← μB + G uᵢ ← sign(bᵢ)·min(c, τᵢ|bᵢ|) η_tie = η(ρ_out/ρ_hid)s/d	rect
+node	upd	W ← W − η·O	rect
+node	vec	1D auxiliary: B ← μB + G O ← B/max(RMS(B), ε)	rect
+preamble-config	flowchart.nodeSpacing	22
+preamble-config	flowchart.rankSpacing	26
+preamble-config	flowchart.wrappingWidth	260
+preamble-config	theme	"neutral"
+type	flowchart-v2

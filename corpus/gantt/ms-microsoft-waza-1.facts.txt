@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 51c79c40d9e0da1f
+accept	yes
+drawn	yes
+label	Concurrency improvements (#135)
+label	Phase 1 (high impact, low risk)
+label	Phase 2 (refactor)
+label	Phase 3 (only if needed)
+label	R1 Unified worker pool
+label	R2 Singleton Copilot client
+label	R3 Auto-size workers + docs
+label	R4 Split workers vs. sessions
+section	Phase 1 (high impact, low risk)
+section	Phase 2 (refactor)
+section	Phase 3 (only if needed)
+task	Phase 1 (high impact, low risk)	R2 Singleton Copilot client	a1	2026-04-28 00:00	2026-05-01 00:00
+task	Phase 1 (high impact, low risk)	R3 Auto-size workers + docs	a2	2026-05-01 00:00	2026-05-02 00:00
+task	Phase 2 (refactor)	R1 Unified worker pool	b1	2026-05-02 00:00	2026-05-07 00:00
+task	Phase 3 (only if needed)	R4 Split workers vs. sessions	c1	2026-05-07 00:00	2026-05-10 00:00
+title	Concurrency improvements (#135)
+type	gantt

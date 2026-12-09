@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6fc9d414e3244fdf
+accept	yes
+drawn	yes
+edge	frontend	L	api	R	none	arrow
+icon	api	logos:dotnet
+icon	frontend	aspire:blazor
+label	API service
+label	Blazor front end
+service	api	API service
+service	frontend	Blazor front end
+type	architecture

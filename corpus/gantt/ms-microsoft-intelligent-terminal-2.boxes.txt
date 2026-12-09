@@ -1,0 +1,53 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b6ecd6c1203a6d39
+box	section	Terminal 1.14	10	68	66.047	12
+box	section	Terminal 1.15	10	152	66.047	12
+box	section	Terminal 1.16	10	272	66.047	12
+box	section	Terminal 1.17	10	392	66.047	12
+box	section	Terminal 1.18	10	500	66.047	12
+box	task	Terminal 1.14 / Lock down & bake	75	50	51	20
+box	task	Terminal 1.14 / Release 1.14	121.686	72.686	22.627	22.627
+box	task	Terminal 1.15 / 1.15 becomes Stable	393.686	192.686	22.627	22.627
+box	task	Terminal 1.15 / Bugfix	176	122	26	20
+box	task	Terminal 1.15 / Features	75	98	101	20
+box	task	Terminal 1.15 / Lock down & bake	202	146	25	20
+box	task	Terminal 1.15 / Release 1.15	230.686	168.686	22.627	22.627
+box	task	Terminal 1.16 / 1.16 becomes Stable	545.686	312.686	22.627	22.627
+box	task	Terminal 1.16 / Bugfix	303	242	51	20
+box	task	Terminal 1.16 / Features	202	218	101	20
+box	task	Terminal 1.16 / Lock down & bake	354	266	51	20
+box	task	Terminal 1.16 / Release 1.16	393.686	288.686	22.627	22.627
+box	task	Terminal 1.17 / 1.17 becomes Stable	697.686	432.686	22.627	22.627
+box	task	Terminal 1.17 / Bugfix	455	362	51	20
+box	task	Terminal 1.17 / Features	354	338	101	20
+box	task	Terminal 1.17 / Lock down & bake	506	386	51	20
+box	task	Terminal 1.17 / Release 1.17	545.686	408.686	22.627	22.627
+box	task	Terminal 1.18 / Bugfix	608	482	50	20
+box	task	Terminal 1.18 / Features	506	458	102	20
+box	task	Terminal 1.18 / Lock down & bake	658	506	51	20
+box	task	Terminal 1.18 / Release 1.18	697.686	528.686	22.627	22.627
+box	task-text	Terminal 1.14 / Lock down & bake	131	53.5	89.891	12
+box	task-text	Terminal 1.14 / Release 1.14	148	77.5	64.828	12
+box	task-text	Terminal 1.15 / 1.15 becomes Stable	420	197.5	103.359	12
+box	task-text	Terminal 1.15 / Bugfix	207	125.5	30.578	12.283
+box	task-text	Terminal 1.15 / Features	103.789	101.5	43.422	12
+box	task-text	Terminal 1.15 / Lock down & bake	232	149.5	89.891	12
+box	task-text	Terminal 1.15 / Release 1.15	257	173.5	64.851	12
+box	task-text	Terminal 1.16 / 1.16 becomes Stable	572	317.5	103.359	12
+box	task-text	Terminal 1.16 / Bugfix	313.211	245.5	30.578	12.283
+box	task-text	Terminal 1.16 / Features	230.789	221.5	43.422	12
+box	task-text	Terminal 1.16 / Lock down & bake	410	269.5	89.891	12
+box	task-text	Terminal 1.16 / Release 1.16	420	293.5	64.828	12
+box	task-text	Terminal 1.17 / 1.17 becomes Stable	590.641	437.5	103.359	12
+box	task-text	Terminal 1.17 / Bugfix	465.211	365.5	30.578	12.283
+box	task-text	Terminal 1.17 / Features	382.789	341.5	43.422	12
+box	task-text	Terminal 1.17 / Lock down & bake	562	389.5	89.891	12
+box	task-text	Terminal 1.17 / Release 1.17	572	413.5	65.162	12
+box	task-text	Terminal 1.18 / Bugfix	617.711	485.5	30.578	12.283
+box	task-text	Terminal 1.18 / Features	535.289	461.5	43.422	12
+box	task-text	Terminal 1.18 / Lock down & bake	563.109	509.5	89.891	12
+box	task-text	Terminal 1.18 / Release 1.18	629.172	533.5	64.828	12
+box	title	Proposed Terminal Releases 1.14-1.18	236.57	9	310.859	20
+canvas	0	0	784	604
+font	Liberation Sans	768

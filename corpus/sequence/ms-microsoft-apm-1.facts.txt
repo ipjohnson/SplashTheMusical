@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 774a11dd7ee3f136
+accept	yes
+actor	A	apm job (matrix)	participant
+actor	Ext	create-github-app-token	participant
+actor	P	apm-prep job	participant
+actor	R	agent job	participant
+actor	W	Workflow	participant
+block	rect
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	A	A	solid	filled	pack and upload apm-
+message	A	Ext	solid	filled	mint installation token (per group)
+message	A	R	dashed	filled	artifacts apm-*
+message	Ext	A	dashed	filled	token
+message	P	A	solid	filled	groups[] (JSON)
+message	W	P	solid	filled	trigger
+note	over	P,A	NEW: matrix fan-out per credential group
+note	over	R	validate count vs manifest, restore via bundles-file
+type	sequence

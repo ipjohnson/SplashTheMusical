@@ -1,0 +1,44 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2e0c3ac3f2159363
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	BuiltOnLatestBase	IsDotnetVuln	none	arrow	solid	Yes
+edge	BuiltOnLatestBase	RebuildImageBase	none	arrow	solid	No
+edge	BuiltOnSupportedBase	BuiltOnLatestBase	none	arrow	solid	Yes
+edge	BuiltOnSupportedBase	UpdateBaseImageTag	none	arrow	solid	No
+edge	HiSeverity	LogDotnetDocker	none	arrow	solid	Yes
+edge	HiSeverity	WaitForDotnetServicing	none	arrow	solid	No
+edge	InLinuxBaseImage	InstalledByDotnet	none	arrow	solid	No
+edge	InLinuxBaseImage	WaitForLinuxBaseUpdate	none	arrow	solid	Yes
+edge	InstalledByDotnet	HiSeverity	none	arrow	solid	Yes
+edge	InstalledByDotnet	RebuildImagePackage	none	arrow	solid	No
+edge	IsDotnetVuln	LogDotnetDocker	none	arrow	solid	Yes
+edge	IsDotnetVuln	PlatformType	none	arrow	solid	No
+edge	LinuxFixAvailability	InLinuxBaseImage	none	arrow	solid	Yes
+edge	LinuxFixAvailability	WaitForFix	none	arrow	solid	No
+edge	PlatformType	LinuxFixAvailability	none	arrow	solid	Linux
+edge	PlatformType	WindowsVuln	none	arrow	solid	Windows
+edge	ScanningLatest	BuiltOnSupportedBase	none	arrow	solid	Yes
+edge	ScanningLatest	RescanLatest	none	arrow	solid	No
+node	BuiltOnLatestBase	E. Is your image built from the latest .NET image?	diam
+node	BuiltOnSupportedBase	C. Is your image built from a supported .NET image?	diam
+node	HiSeverity	P. Is it Critical severity?	diam
+node	InLinuxBaseImage	L. Is the package in the Linux distro base image?	diam
+node	InstalledByDotnet	N. Is the package installed by .NET?	diam
+node	IsDotnetVuln	G. Is .NET the source of the vulnerability?	diam
+node	LinuxFixAvailability	J. Is a fix available for the package from the Linux distro?	diam
+node	LogDotnetDocker	R. Log an issue at dotnet/dotnet-docker	rect
+node	PlatformType	H. Which OS platform is this for?	diam
+node	RebuildImageBase	F. Rebuild your image to get the latest base	rect
+node	RebuildImagePackage	O. Rebuild your image to get the latest package	rect
+node	RescanLatest	B. Scan your latest image	rect
+node	ScanningLatest	A. Is your scanner targeting the latest version of your image?	diam
+node	UpdateBaseImageTag	D. Update base image tag to supported image	rect
+node	WaitForDotnetServicing	Q. Wait for the next .NET servicing release	rect
+node	WaitForFix	K. Wait for a fix to be available from the Linux distro	rect
+node	WaitForLinuxBaseUpdate	M. Upgrade packages or wait for an updated Linux distro base image	rect
+node	WindowsVuln	I. Log an issue at microsoft/Windows-Containers	rect
+type	flowchart-v2

@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fac585dd5d62485a
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid	RBG found RBAC created
+edge	A	D	none	arrow	solid	Invalid spec
+edge	B	C	none	arrow	solid	Profiling done Planner deployed
+edge	B	D	none	arrow	solid	Profiling failed
+node	A	Pending	rect
+node	B	Initializing	rect
+node	C	Ready	rect
+node	D	Failed	rect
+type	flowchart-v2

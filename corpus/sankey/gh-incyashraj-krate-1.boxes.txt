@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0a67bb7c6b9cba19
+box	flow	Agricultural waste --> Bio-conversion	10	127.857	285	0.013
+box	flow	Bio-conversion --> Gas	305	362.43	285	4.3
+box	flow	Bio-conversion --> Liquid	305	0.246	285	76.7
+box	flow	Bio-conversion --> Losses	305	38.487	285	49.7
+box	flow	Bio-conversion --> Solid	305	191.47	285	22.7
+box	node	Agricultural waste	0	76.713	10	102.313
+box	node	Bio-conversion	295	76.7	10	319
+box	node	Gas	590	333.46	10	66.54
+box	node	Liquid	590	0	10	0.492
+box	node	Losses	590	27.492	10	21.989
+box	node	Solid	590	76.481	10	229.979
+canvas	0	-12.754	600	412.754
+font	Liberation Sans	168

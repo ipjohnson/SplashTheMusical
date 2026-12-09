@@ -1,0 +1,32 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b55ace9194a2eee0
+box	actor	Factory	607	0	150	73
+box	actor	Main	0	0	150	73
+box	actor	RentalCalculator	350	0	150	73
+box	actor	Strategy	807	0	150	73
+box	actor-bottom	Factory	607	579	150	73
+box	actor-bottom	Main	0	579	150	73
+box	actor-bottom	RentalCalculator	350	579	150	73
+box	actor-bottom	Strategy	807	579	150	73
+box	message	Factory --> RentalCalculator	432	279	249	0
+box	message	Main --> RentalCalculator	76	117	342	0
+box	message	RentalCalculator --> Factory	426	235	249	0
+box	message	RentalCalculator --> Main	82	559	342	0
+box	message	RentalCalculator --> RentalCalculator	426	159.381	45	23.238
+box	message	RentalCalculator --> RentalCalculator #2	426	409.381	45	23.238
+box	message	RentalCalculator --> RentalCalculator #3	426	483.381	45	23.238
+box	message	RentalCalculator --> Strategy	426	323	449	0
+box	message	Strategy --> RentalCalculator	432	367	449	0
+box	message-text	Factory --> RentalCalculator	508.063	255.404	97.874	18.875
+box	message-text	Main --> RentalCalculator	107.257	93.404	279.485	18.875
+box	message-text	RentalCalculator --> Factory	457.361	211.404	187.278	18.875
+box	message-text	RentalCalculator --> Main	204.063	535.404	97.874	18.875
+box	message-text	RentalCalculator --> RentalCalculator	318.067	137.404	215.865	18.875
+box	message-text	RentalCalculator --> RentalCalculator #2	293.599	387.404	264.802	18.875
+box	message-text	RentalCalculator --> RentalCalculator #3	344.442	461.404	163.116	18.875
+box	message-text	RentalCalculator --> Strategy	570.253	299.404	161.493	18.875
+box	message-text	Strategy --> RentalCalculator	616.216	343.404	81.568	18.875
+canvas	-50	-10	1057	703
+font	Liberation Sans	148
+font	蘋方-簡	194

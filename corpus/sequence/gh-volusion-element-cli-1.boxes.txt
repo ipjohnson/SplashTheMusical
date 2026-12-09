@@ -1,0 +1,17 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e535f70125744ff7
+box	actor	BlockThemeCli	0	0	150	73
+box	actor	BlockThemeRegistry	200	0	168	73
+box	actor-bottom	BlockThemeCli	0	269	150	73
+box	actor-bottom	BlockThemeRegistry	200	269	168	73
+box	message	BlockThemeCli --> BlockThemeRegistry	76	117	201	0
+box	message	BlockThemeCli --> BlockThemeRegistry #2	76	205	201	0
+box	message	BlockThemeRegistry --> BlockThemeCli	82	161	201	0
+box	message	BlockThemeRegistry --> BlockThemeCli #2	82	249	201	0
+box	message-text	BlockThemeCli --> BlockThemeRegistry	151.648	94.219	50.703	17.32
+box	message-text	BlockThemeCli --> BlockThemeRegistry #2	152.531	182.219	48.938	17.32
+box	message-text	BlockThemeRegistry --> BlockThemeCli	157.648	138.219	50.703	17.016
+box	message-text	BlockThemeRegistry --> BlockThemeCli #2	157.648	226.219	50.703	17.016
+canvas	-50	-10	468	393
+font	Liberation Sans	178

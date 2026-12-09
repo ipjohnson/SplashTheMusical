@@ -1,0 +1,28 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c1f7301d54d1dc74
+box	edge	core --> formats	-0.435	-374.401	40	0
+box	edge	core --> plan	-40.435	-530.445	795.118	196.044
+box	edge	core --> yolo	-40.435	-334.401	0	898.845
+box	edge	formats --> pillars	119.565	-490.445	957.517	116.044
+box	edge	mode --> strategy	-726.874	-490.445	224.175	116.044
+box	edge	pillars --> closeout	876.497	-490.445	280.585	0
+box	edge	plan --> closeout	794.683	-490.445	81.814	0
+box	edge	strategy --> core	-422.699	-374.401	342.264	0
+box	edge	user --> mode	-927.582	-490.445	120.707	0
+box	edge	yolo --> closeout	-0.435	-490.445	876.932	1094.889
+box	group	esc	757.997	-572.945	491.085	182
+box	group	input	-1056.582	-572.945	399.207	182
+box	group	inv	-628.199	-456.901	876.264	182
+box	group	pm	-197.435	-572.945	1099.618	1276.889
+box	service	closeout	861.865	-530.445	109.262	138.475
+box	service	core	-94.187	-414.401	107.503	121.147
+box	service	formats	34.229	-414.401	90.672	138.747
+box	service	mode	-812.21	-530.445	90.672	120.875
+box	service	pillars	1058.433	-530.445	117.298	120.875
+box	service	plan	714.683	-530.445	80	138.475
+box	service	strategy	-510.246	-414.401	95.094	138.475
+box	service	user	-1012.442	-530.445	89.721	103.547
+box	service	yolo	-98.609	564.445	116.347	120.875
+canvas	-1096.582	-612.945	2385.663	1356.889
+font	Liberation Sans	620

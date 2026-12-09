@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7ae9d7831164e793
+accept	yes
+block	receive	Receive	rect	1
+block	save	Save	rect	1
+block	validate	Validate	rect	1
+drawn	yes
+edge	receive	validate	none	arrow
+edge	validate	save	none	arrow
+label	Receive
+label	Save
+label	Validate
+type	block

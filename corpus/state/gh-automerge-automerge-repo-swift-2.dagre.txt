@@ -1,0 +1,28 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 134a8052b579fca6
+layout	1
+graph	TB	50	20	50	8	8
+node	root_start		14	14
+node	new		136	37
+node	handshake		136	37
+node	closed		136	37
+node	peered		136	37
+edge	root_start	new	edge0	1	1	202.0625	21	10	c
+edge	new	handshake	edge1	1	1	200	42	10	c
+edge	handshake	closed	edge2	1	1	200	42	10	c
+edge	handshake	peered	edge3	1	1	159.546875	21	10	c
+edge	peered	closed	edge4	1	1	200	42	10	c
+edge	closed	handshake	edge5	1	1	94.9375	21	10	c
+size	516.9375	509
+place	root_start	311	15	14	14
+place	new	311	111.5	136	37
+place	handshake	311	240.5	136	37
+place	closed	311	482.5	136	37
+place	peered	311	351	136	37
+route	root_start	new	edge0	311	57.5	311,22 311,57.5 311,93
+route	new	handshake	edge1	311	176	311,130 311,176 311,222
+route	handshake	closed	edge2	108	351	243,258.5886699507389 108,294.5 108,351 108,418 252.7751937984496,464
+route	handshake	peered	edge3	311	294.5	311,259 311,294.5 311,332.5
+route	peered	closed	edge4	311	418	311,369.5 311,418 311,464
+route	closed	handshake	edge5	461.46875	351	354.1577034883721,464 461.46875,418 461.46875,351 461.46875,294.5 362.5494791666667,259

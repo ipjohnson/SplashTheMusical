@@ -1,0 +1,8 @@
+flowchart TD
+    C[Clients / Agents] --> GLB{Global load balancer<br/>Front Door / Traffic Manager}
+    GLB -->|healthy| R1[Region 1 Governance Hub<br/>APIM + Cosmos + KV + Foundry conn]
+    GLB -->|healthy| R2[Region 2 Governance Hub<br/>APIM + Cosmos + KV + Foundry conn]
+    R1 <-->|multi-write replication| COSMOS[(Cosmos DB<br/>global, multi-master)]
+    R2 <-->|multi-write replication| COSMOS
+    R1 -->|priority: local, failover: remote| BE[(AI Backends<br/>Foundry / OpenAI / Bedrock / ...)]
+    R2 -->|priority: local, failover: remote| BE

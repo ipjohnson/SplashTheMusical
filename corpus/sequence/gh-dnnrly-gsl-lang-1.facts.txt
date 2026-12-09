@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d569617a29a42043
+accept	yes
+actor	Cache	Cache	participant
+actor	Client	Client	participant
+actor	Client -.	Client -.	participant
+actor	Database	Database	participant
+actor	Server	Server	participant
+actor	Server -.	Server -.	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Client	Server	solid	filled	Login
+message	Client	Server	solid	filled	Request
+message	Client -.	Cache	solid	none	Lookup session
+message	Database	Server	dashed	filled	Result set
+message	Server	Client	dashed	filled	Response
+message	Server	Client	dashed	filled	Token
+message	Server	Database	solid	filled	Update
+message	Server	Database	solid	filled	Write user record
+message	Server	Database	solid	open	Audit log
+message	Server	Database	solid	open	Query
+message	Server -.	Cache	solid	none	Check cache
+type	sequence

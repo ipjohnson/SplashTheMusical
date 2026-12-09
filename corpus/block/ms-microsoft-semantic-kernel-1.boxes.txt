@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 82569015fcfe6936
+box	block	Agent	489.938	232	232.969	64
+box	block	Clients	0	-128	730.906	80
+box	block	ConnectorTypeClientA	8	-120	232.969	64
+box	block	ConnectorTypeClientB	248.969	-120	232.969	64
+box	block	ConnectorTypeClientC	489.938	-120	232.969	64
+box	block	Connectors	0	-40	730.906	80
+box	block	Function	8	232	232.969	64
+box	block	Kernel	0	224	730.906	80
+box	block	Models	0	-304	730.906	80
+box	block	Planner	248.969	232	232.969	64
+box	block	SemanticKernel	0	136	730.906	80
+box	block	blockArrowId1	334.781	-196	61.344	40
+box	block	blockArrowId2	334.781	68	61.344	40
+canvas	-5	-309	740.906	618
+font	Liberation Sans	368

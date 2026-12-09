@@ -1,0 +1,20 @@
+flowchart TB
+    S[("<b>Customer balances</b><br/>Spend, tier and store")]
+    L["<b>Loyalty operations</b><br/>Identifies new<br/>Gold milestones"]
+    subgraph GAP["Gap: A milestone alone does not<br/>identify a usable campaign"]
+        M["<b>Marketing planner</b><br/>Matches tier and store<br/>to the campaign catalog"]:::businessGap
+        D{"What is the campaign<br/>status?"}:::businessGap
+    end
+    C[("<b>Campaign catalog</b><br/>Status and benefit codes")]
+    P[("<b>Campaign candidates</b><br/>Customer and campaign<br/>Benefit details")]
+    R[("<b>Campaign setup review</b><br/>Missing catalog match")]
+    N["<b>Campaign exclusion</b><br/>Inactive match;<br/>no candidate"]
+    S -->|"Review milestones"| L
+    L -->|"Milestone context"| M
+    C -->|"Campaign details"| M
+    M -->|"Check match"| D
+    D -->|"Active"| P
+    D -->|"Missing"| R
+    D -->|"Inactive"| N
+    classDef businessGap fill:#FFF4CE,stroke:#C88700,color:#000000
+    style GAP fill:none,stroke:#C88700,stroke-width:1.5px

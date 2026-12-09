@@ -1,0 +1,15 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1b3c17f399d03204
+box	axis	x	63.469	468	636.531	27
+box	axis	y	5	40.854	57.469	426.146
+box	axis-title	y	5	229.224	17	50.703
+box	category	2022	63.469	479	31.156	16
+box	category	2023	265.26	479	31.156	16
+box	category	2024	467.052	479	31.156	16
+box	category	2025	668.844	479	31.156	16
+box	plot	plot	79.047	84.221	605.375	183.983
+box	series	0	79.047	84.221	605.375	183.983
+box	title	Tingkat inflasi tahunan	282.039	8.356	199.391	22.15
+canvas	0	0	700	500
+font	Liberation Sans	140

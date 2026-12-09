@@ -1,0 +1,17 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ad44d6a2f5bf16b3
+box	element	foundry	150	438.125	216	86.561
+box	element	grants	150	624.687	216	86.561
+box	element	nces	466	438.125	216	86.179
+box	element	propublica	466	624.687	216	101.579
+box	element	sgr	466	166	216	86.561
+box	element	user	150	166	216	172.125
+box	rel-label	sgr --> foundry	416.001	340.037	81.997	13.101
+box	rel-label	sgr --> grants	415.834	433.318	101.332	13.101
+box	rel-label	sgr --> nces	573.826	340.037	75.348	13.101
+box	rel-label	sgr --> propublica	573.829	433.318	99.342	12.735
+box	rel-label	user --> sgr	380.883	230.098	27.327	12.735
+box	title	Smart Grant Request — System Context	166	5.143	288.872	18.176
+canvas	0	-70	832	896.266
+font	Liberation Sans	958

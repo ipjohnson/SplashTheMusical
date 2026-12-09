@@ -1,0 +1,7 @@
+flowchart LR
+  PC[Fetch address] --> MEM[Instruction memory] --> FIFO[Fetch FIFO] --> AL[Alignment]
+  AL --> BP[Branch predictor] --> IR[IR stage] --> ISS[Issuer]
+  BP -. predicted target .-> PC
+  FIFO -. save fall-through .-> ALT[ALT table]
+  ALT -. restore on mispredict .-> FIFO
+  ISS -. redirect .-> PC

@@ -1,0 +1,38 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 778755e33abec8cd
+layout	1
+graph	TB	50	20	50	8	8
+node	root_start		14	14
+node	Idle		136	37
+node	Running		136	37
+node	Shutdown		136	37
+node	root_end		14.013293266296387	14
+node	Idle---Idle---1		0.10000000149011612	0.10000000149011612
+node	Idle---Idle---2		0.10000000149011612	0.10000000149011612
+edge	root_start	Idle	edge0	1	1	200	42	10	c
+edge	Idle	Running	edge1	1	1	200	42	10	c
+edge	Running	Idle	edge2	1	1	200	42	10	c
+edge	Idle	Idle---Idle---1	Idle-cyclic-special-0	1	1	0	0	10	c
+edge	Idle---Idle---1	Idle---Idle---2	Idle-cyclic-special-1	1	1	200	84	10	c
+edge	Idle---Idle---2	Idle	Idle-cyclic-special-2	1	1	0	0	10	c
+edge	Idle	Shutdown	edge4	1	1	200	42	10	c
+edge	Running	Shutdown	edge5	1	1	200	42	10	c
+edge	Shutdown	root_end	edge6	1	1	148.640625	21	10	c
+size	767.5	549
+place	root_start	489.5	15	14	14
+place	Idle	489.5	132.5	136	37
+place	Running	379.5	264	136	37
+place	Shutdown	278	437.5	136	37
+place	root_end	278	534	14.013293266296387	14
+place	Idle---Idle---1	659.5	264	0.10000000149011612	0.10000000149011612
+place	Idle---Idle---2	719.5	437.5	0.10000000149011612	0.10000000149011612
+route	root_start	Idle	edge0	489.5	68	489.5,22 489.5,68 489.5,114
+route	Idle	Running	edge1	269.5	197	426.3992248062016,151 269.5,197 349.1268656716418,245.5
+route	Running	Idle	edge2	489.5	197	409.8731343283582,245.5 489.5,197 489.5,151
+route	Idle	Idle---Idle---1	Idle-cyclic-special-0			538.2596899224807,151 659.5,197 659.5,263.94999999925494
+route	Idle---Idle---1	Idle---Idle---2	Idle-cyclic-special-1	659.5	352	659.5,264.05000000074506 659.5,352 719.4649122801789,437.44999999925494
+route	Idle---Idle---2	Idle	Idle-cyclic-special-2			719.5350877198211,437.44999999925494 779.5,352 779.5,264 779.5,197 557.5,147.62413793103448
+route	Idle	Shutdown	edge4	108	264	421.5,143.9967234600262 108,197 108,264 108,352 241.21637426900585,419
+route	Running	Shutdown	edge5	379.5	352	379.5,282.5 379.5,352 299.96198830409355,419
+route	Shutdown	root_end	edge6	278	491.5	278,456 278,491.5 278,527

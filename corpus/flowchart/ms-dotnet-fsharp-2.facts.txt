@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c81a07d8b7812039
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Bar	A	none	none	solid
+edge	Bar	B	none	none	solid
+edge	Foo	Bar	none	none	solid
+edge	R	Foo	none	none	solid
+node	A	module A: [ A.fs ]	rounded
+node	B	module B: [ B.fs ]	rounded
+node	Bar	namespace Bar: []	rounded
+node	Foo	namespace Foo: []	rounded
+node	R	Root: []	rounded
+type	flowchart-v2

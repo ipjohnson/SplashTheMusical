@@ -1,0 +1,35 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 35f962ab50d6c5da
+box	edge	[*]start@root --> s0	191.234	26	0	34.5
+box	edge	s0 --> s1	191.234	103	0	95.5
+box	edge	s1 --> s2	73.5	241	88.734	95.5
+box	edge	s1 --> s3	220.234	241	108.021	95.5
+box	edge	s2 --> s1	151.701	246.5	39.534	95.5
+box	edge	s3 --> s4	328.255	379	0	95.5
+box	edge	s4 --> s5	328.255	538	0	95.5
+box	edge	s5 --> s6	328.255	697	0	95.5
+box	edge	s6 --> s7	328.255	856	0	95.5
+box	edge	s7 --> s8	328.255	1015	0	95.5
+box	edge-label	s0 --> s1	154.734	143	72.375	21
+box	edge-label	s1 --> s2	12	281	122.734	21
+box	edge-label	s1 --> s3	266.755	281	122.734	21
+box	edge-label	s2 --> s1	154.734	281	72.375	21
+box	edge-label	s3 --> s4	291.755	419	72.375	21
+box	edge-label	s4 --> s5	236.755	578	182.375	21
+box	edge-label	s5 --> s6	268.255	737	119.25	21
+box	edge-label	s6 --> s7	291.755	896	72.375	21
+box	edge-label	s7 --> s8	299.755	1055	56.234	21
+box	node	[*]start@root	184.234	12	14	14
+box	node	s0	123.234	66	136	37
+box	node	s1	123.234	204	136	37
+box	node	s2	64.367	342	136	37
+box	node	s3	260.255	342	136	37
+box	node	s4	260.255	480	136	58
+box	node	s5	260.255	639	136	58
+box	node	s6	260.255	798	136	58
+box	node	s7	260.255	957	136	58
+box	node	s8	260.255	1116	136	37
+canvas	-54.607	-49	540.344	1210
+font	Apple SD Gothic Neo	164
+font	Liberation Sans	426

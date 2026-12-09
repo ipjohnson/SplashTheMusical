@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e188d9fd9d9aaa05
+accept	yes
+drawn	yes
+label	Cup
+label	Cup of tea
+label	Customer
+label	Hot water
+label	Kettle
+label	Tea leaves
+label	Tea shop
+link	Cup of tea	Cup		none
+link	Cup of tea	Hot water		none
+link	Cup of tea	Tea leaves		none
+link	Customer	Cup of tea		none
+link	Hot water	Kettle		none
+link	Tea shop	Cup of tea		none
+node	Cup	Cup	component	32	56
+node	Cup of tea	Cup of tea	component	50	75
+node	Customer	Customer	anchor	58	88
+node	Hot water	Hot water	component	60	56
+node	Kettle	Kettle	component	60	42
+node	Tea leaves	Tea leaves	component	46	46
+node	Tea shop	Tea shop	anchor	42	88
+size	1280	720
+type	wardley

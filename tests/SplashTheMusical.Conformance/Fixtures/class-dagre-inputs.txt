@@ -16,3 +16,6 @@ fuzz-152ad74f46b40f20
 fuzz-76fdb31d9e8f7429
 bug #351
 fuzz-ccf07391c8fd42a2
+# Third-party cases not yet sorted by cause.
+bug #644
+gh-alps-asd-app-state-diagram-1

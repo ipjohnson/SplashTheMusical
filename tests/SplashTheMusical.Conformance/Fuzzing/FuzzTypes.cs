@@ -25,9 +25,14 @@ public static class FuzzTypes
 		return folders;
 	}
 
-	/// <summary>The text of every case of a corpus folder, in name order.</summary>
-	public static IReadOnlyList<string> Sources(string corpus, string folder) =>
-		[.. CorpusCheck.Cases(Path.Combine(corpus, folder)).Select(name => CorpusComparison.Source(Path.Combine(corpus, folder), name))];
+	/// <summary>
+	/// The text of every case of a corpus folder, in name order, without the third-party cases of
+	/// <see cref="CorpusCheck.IsThirdParty"/> when <paramref name="thirdParty"/> is false.
+	/// </summary>
+	public static IReadOnlyList<string> Sources(string corpus, string folder, bool thirdParty = true) =>
+		[.. CorpusCheck.Cases(Path.Combine(corpus, folder))
+			.Where(name => thirdParty || !CorpusCheck.IsThirdParty(name))
+			.Select(name => CorpusComparison.Source(Path.Combine(corpus, folder), name))];
 
 	/// <summary>
 	/// The path in mermaid-js/mermaid of the grammar the type's parser implements: the first <c>// Upstream grammar:</c>

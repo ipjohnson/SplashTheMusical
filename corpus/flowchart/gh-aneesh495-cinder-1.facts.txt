@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 23e9b71515699c54
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	E	none	arrow	solid
+edge	B	F	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	B	none	arrow	solid
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid
+edge	I	F	none	arrow	solid
+edge	J	K	none	arrow	solid
+edge	K	E	none	arrow	solid
+node	A	Named struct prefix	rect
+node	B	Fixed size and tail padding	rect
+node	C	Final incomplete array	rect
+node	D	Element alignment and member offset	rect
+node	E	Fixed initializer and ABI transfer	rect
+node	F	Actual containing object extent	rect
+node	G	Whole tail elements and pointer bounds	rect
+node	H	Typed initialized lifetime-checked access	rect
+node	I	Native allocator	rect
+node	J	Canonical CIR type graph	rect
+node	K	Independent layout and placement checks	rect
+type	flowchart-v2

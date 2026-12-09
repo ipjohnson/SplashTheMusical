@@ -1,0 +1,60 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 70741f892aac821a
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	ACTIVITY	ACTIVITY
+entity	ACTIVITY_TYPE	ACTIVITY_TYPE
+entity	DEAL	DEAL
+entity	LOST_REASON	LOST_REASON
+entity	NOTE	NOTE
+entity	ORGANIZATION	ORGANIZATION
+entity	PERSON	PERSON
+entity	PIPELINE	PIPELINE
+entity	STAGE	STAGE
+entity	USER	USER
+label	ACTIVITY
+label	ACTIVITY_TYPE
+label	DEAL
+label	LOST_REASON
+label	NOTE
+label	ORGANIZATION
+label	PERSON
+label	PIPELINE
+label	STAGE
+label	USER
+label	classifies
+label	contact of
+label	employs
+label	explains (by text)
+label	follows
+label	has
+label	has
+label	has
+label	has
+label	has
+label	has ordered
+label	holds
+label	linked to
+label	owns
+label	owns
+label	participates in
+relation	ACTIVITY_TYPE	ACTIVITY	one	zero-or-more	identifying	classifies
+relation	DEAL	ACTIVITY	one	zero-or-more	identifying	has
+relation	DEAL	NOTE	one	zero-or-more	identifying	has
+relation	LOST_REASON	DEAL	one	zero-or-more	identifying	explains (by text)
+relation	ORGANIZATION	ACTIVITY	one	zero-or-more	identifying	has
+relation	ORGANIZATION	DEAL	one	zero-or-more	identifying	linked to
+relation	ORGANIZATION	NOTE	one	zero-or-more	identifying	has
+relation	ORGANIZATION	PERSON	one	zero-or-more	identifying	employs
+relation	PERSON	ACTIVITY	zero-or-more	zero-or-more	identifying	participates in
+relation	PERSON	DEAL	one	zero-or-more	identifying	contact of
+relation	PERSON	NOTE	one	zero-or-more	identifying	has
+relation	PIPELINE	STAGE	one	one-or-more	identifying	has ordered
+relation	STAGE	DEAL	one	zero-or-more	identifying	holds
+relation	USER	ACTIVITY	one	zero-or-more	identifying	owns
+relation	USER	DEAL	one	zero-or-more	identifying	owns
+relation	USER	DEAL	zero-or-more	zero-or-more	identifying	follows
+type	er

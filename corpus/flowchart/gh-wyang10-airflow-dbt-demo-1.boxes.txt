@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 943cbf5914ca88e1
+box	edge	br_run --> br_test	356	39	36	0
+box	edge	br_test --> si_run	548	39	36	0
+box	edge	deps --> br_run	164	39	36	0
+box	edge	go_run --> go_test	1124	39	36	0
+box	edge	go_test --> dataset	1316	39	36	0
+box	edge	si_run --> si_test	740	39	36	0
+box	edge	si_test --> go_run	932	39	36	0
+box	node	br_run	204	16.5	152	45
+box	node	br_test	396	16.5	152	45
+box	node	dataset	1356	12	167.734	54
+box	node	deps	12	16.5	152	45
+box	node	go_run	972	16.5	152	45
+box	node	go_test	1164	16.5	152	45
+box	node	si_run	588	16.5	152	45
+box	node	si_test	780	16.5	152	45
+canvas	4	4	1527.734	70
+font	Liberation Sans	210

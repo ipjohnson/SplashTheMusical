@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 36373b1284b7ee0a
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	S	CA	none	arrow	solid
+edge	S	CB	none	arrow	solid
+edge	S	CC	none	arrow	solid
+node	CA	Chat A subset: [repo-a, repo-b]	rect
+node	CB	Chat B subset: [repo-c]	rect
+node	CC	Chat C no subset → whole set	rect
+node	S	Session workingDirectories: [repo-a, repo-b, repo-c] equal peers — no primary	rect
+type	flowchart-v2

@@ -1,0 +1,35 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 184d40c6df4a6bde
+accept	yes
+annotation	ManRepository	«abstract»
+attribute	ManInteractor	-repository: ManRepository
+attribute	ManInteractor	-validator: ManValidator
+class	Man	Man
+class	ManInteractor	ManInteractor
+class	ManRepository	ManRepository
+class	ManValidator	ManValidator
+class	Mock	Mock
+class	MockManRepository	MockManRepository
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	ManInteractor	addMan() : : void
+method	ManInteractor	getMan() : : Man
+method	ManInteractor	getMen() : : Man[0..*]
+method	ManInteractor	removeMan() : : void
+method	ManInteractor	saveMan() : : void
+method	ManRepository	addMan() : : void
+method	ManRepository	getMan() : : Man
+method	ManRepository	getMen() : : Man[0..*]
+method	ManRepository	removeMan() : : void
+method	ManRepository	saveMan() : : void
+method	ManValidator	checkId() : : void
+method	ManValidator	checkMan() : : void
+method	ManValidator	checkPageElementsCount() : : void
+method	ManValidator	checkPageNumber() : : void
+relation	ManInteractor	ManRepository	none	arrow	dashed
+relation	ManInteractor	ManValidator	none	arrow	dashed
+relation	Mock	MockManRepository	triangle	none	solid
+relation	MockManRepository	ManRepository	none	triangle	dashed
+type	classDiagram

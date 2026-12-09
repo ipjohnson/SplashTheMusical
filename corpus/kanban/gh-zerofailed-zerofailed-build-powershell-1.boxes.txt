@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5b576bace8c6508d
+box	card	ensurePlatyPSModule	517.5	-275	185	44
+box	card	genMarkdownDocs	517.5	-226	185	68
+box	card	installPester	722.5	-275	185	44
+box	card	publishModule	1337.5	-275	185	68
+box	card	runMarkdownLinting	517.5	-153	185	68
+box	card	runPester	722.5	-226	185	44
+box	column	analysis	920	-300	200	50
+box	column	build	510	-300	200	225
+box	column	init	100	-300	200	50
+box	column	package	1125	-300	200	50
+box	column	publish	1330	-300	200	103
+box	column	test	715	-300	200	128
+box	column	version	305	-300	200	50
+canvas	90	-310	1450	245
+font	Liberation Sans	322

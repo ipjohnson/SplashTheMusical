@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 881e2e86ebd05a45
+box	class	DotNetAppHostProject	12	334	175.672	81
+box	class	GuestAppHostProject	227.672	334	359.781	156
+box	class	GuestRuntime	280.781	530	253.563	177
+box	class	IAppHostProject	124.59	12	258.219	282
+box	relation	GuestAppHostProject --> GuestRuntime	407.563	490	0	34
+box	relation	IAppHostProject --> DotNetAppHostProject	99.836	311.25	114.16	22.75
+box	relation	IAppHostProject --> GuestAppHostProject	293.402	311.25	114.16	22.75
+canvas	4	4	591.453	711
+font	Liberation Sans	784

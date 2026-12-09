@@ -1,0 +1,8 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b4905dbcfa7a00e6
+box	class	Model	12.356	12.052	201.037	201.088
+box	class	OpenAIModel	27.595	253.291	170.261	117.314
+box	relation	Model --> OpenAIModel	112.29	230.529	0.47	23.029
+canvas	4.356	-46	217.037	424.604
+font	Liberation Sans	254

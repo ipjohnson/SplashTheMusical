@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6725d8fe44385b88
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	s0	none	arrow	solid
+edge	s0	s1	none	arrow	solid	Batch
+edge	s0	s2	none	arrow	solid	Request
+edge	s1	s3	none	arrow	solid	Batch
+edge	s1	s4	none	arrow	solid	Request
+edge	s2	s0	none	arrow	solid	Finish
+edge	s3	s5	none	arrow	solid	Batch
+edge	s3	s6	none	arrow	solid	Request
+edge	s4	s1	none	arrow	solid	Finish
+edge	s5	s7	none	arrow	solid	Request
+edge	s6	s3	none	arrow	solid	Finish
+edge	s7	s5	none	arrow	solid	Finish
+node	[*]start@root		sm-circ
+node	s0	3 batches, queued, writer free	rounded
+node	s1	2 batches, queued, writer free	rounded
+node	s2	3 batches, queued, writer waiting	rounded
+node	s3	1 batches, queued, writer free	rounded
+node	s4	2 batches, queued, writer waiting	rounded
+node	s5	0 batches, idle, writer free	rounded
+node	s6	1 batches, queued, writer waiting	rounded
+node	s7	0 batches, idle, writer waiting	rounded
+preamble-title	Bounded release batches retain their continuation
+type	stateDiagram

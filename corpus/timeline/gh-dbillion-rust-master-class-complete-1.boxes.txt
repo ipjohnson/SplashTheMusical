@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0fcb5c0b7575b65c
+box	event	compare lengths / 'a valid	600	366.12	190	50
+box	event	parameters drop / 'a complete	1200	366.12	190	50
+box	event	return reference / 'a continues	800	366.12	190	50
+box	event	return to caller / 'a ends	1000	366.12	190	50
+box	event	x received / lifetime 'a starts	200	366.12	190	50
+box	event	y received / 'a continues	400	366.12	190	50
+box	period	compare lengths	600	166.12	190	66.12
+box	period	parameters drop	1200	166.12	190	66.12
+box	period	return reference	800	166.12	190	66.12
+box	period	return to caller	1000	166.12	190	66.12
+box	period	x received	200	166.12	190	66.12
+box	period	y received	400	166.12	190	66.12
+box	section	Function Body	600	50	390	66.12
+box	section	Function End	1000	50	390	66.12
+box	section	Function Start	200	50	390	66.12
+box	title	Lifetime Annotation Example	445	-10.422	464.631	38.534
+canvas	100	-61	1590	589.361
+font	Liberation Sans	432

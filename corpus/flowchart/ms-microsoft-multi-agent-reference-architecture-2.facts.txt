@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1de6c8e2c850a4e8
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid	Yes
+edge	C	E	none	arrow	solid	No
+edge	D	B	none	arrow	solid
+edge	E	B	none	arrow	solid
+node	A	Build a working solution	rect
+node	B	Measure: accuracy, latency, cost, resources usage	rect
+node	C	Requirements met?	diam
+node	D	Continue: new features or adjustments	rect
+node	E	Optimize	rect
+type	flowchart-v2

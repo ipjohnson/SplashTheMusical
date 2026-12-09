@@ -1,0 +1,9 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a5cef2d6255d3930
+box	set	A	39.939	15	420	420
+box	set	B	340.061	15	420	420
+box	union	A,B	340.061	78.093	119.878	293.814
+box	union	A,B #2	340.061	78.093	119.878	293.814
+canvas	0	0	800	450
+font	Liberation Sans	16

@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4ec1d05a746a91e5
+accept	yes
+block	erp	ERP	rect	1
+block	web	Web shop	rect	1
+block	wh	Warehouse	rect	1
+drawn	yes
+edge	erp	wh	none	arrow
+edge	web	erp	none	arrow
+label	ERP
+label	Warehouse
+label	Web shop
+type	block

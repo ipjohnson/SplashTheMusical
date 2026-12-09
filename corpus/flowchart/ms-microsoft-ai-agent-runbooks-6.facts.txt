@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source defa3205ef9873d6
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid	Trigger
+edge	B	C	none	arrow	solid	Grounding & Retrieval
+edge	B	D	none	arrow	solid	Output
+edge	C	B	none	arrow	solid	Relevant Activity
+node	A	Employee Question (e.g., 'What did I accomplish this week?')	rect
+node	B	Status Update Agent ───────────────── Declarative Agent Microsoft 365 Copilot	rect
+node	C	Knowledge Sources ───────────────── · Outlook (Mailbox) · Teams Chats & Meetings · SharePoint / OneDrive · People · Code Interpreter	rect
+node	D	Structured Response ───────────────── · Five meaningful wins · Encouraging summary · Brag doc / Status email	rect
+type	flowchart-v2

@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source db6659613b7db3d8
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	extract	none	arrow	solid
+edge	extract	failed	none	arrow	solid	error
+edge	extract	transform	none	arrow	solid	ok
+edge	load	done	none	arrow	solid	ok
+edge	load	failed	none	arrow	solid	error
+edge	transform	failed	none	arrow	solid	error
+edge	transform	load	none	arrow	solid	ok
+node	[*]start@root		sm-circ
+node	done	done	rounded
+node	extract	extract	rounded
+node	failed	failed	rounded
+node	load	load	rounded
+node	transform	transform	rounded
+type	stateDiagram

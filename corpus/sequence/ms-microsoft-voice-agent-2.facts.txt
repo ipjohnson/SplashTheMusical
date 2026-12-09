@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 587fe90a4a780d53
+accept	yes
+actor	Agent	Reader's Foundry Voice Agent	participant
+actor	Local	Loopback Python server	participant
+actor	UI	Browser	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Agent	Local	dashed	filled	Audio, original captions and interruption events
+message	Agent	Local	dashed	filled	Saved configuration and greeting in the saved voice
+message	Local	Agent	solid	filled	Microphone audio
+message	Local	Agent	solid	filled	Open voice WebSocket with version override and structured inputs
+message	Local	Agent	solid	filled	Read and validate the pinned saved definition
+message	Local	UI	dashed	filled	Confirm selected model/voice, then greeting audio
+message	Local	UI	dashed	filled	Playback and captions
+message	UI	Local	solid	filled	24 kHz mono PCM16 microphone packets
+message	UI	Local	solid	filled	Close call
+message	UI	Local	solid	filled	Selected model, voice, scenario and language
+type	sequence

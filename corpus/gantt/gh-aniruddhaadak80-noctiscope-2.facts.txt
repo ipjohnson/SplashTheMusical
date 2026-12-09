@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a2718cb00cf8a3a9
+accept	yes
+drawn	yes
+label	1M-line scale pass
+label	Atlas + dreams
+label	Bias lab
+label	Mobile PWA
+label	Noctiscope roadmap
+label	Public launch
+label	Time machine + 3D brain
+label	v0.1
+label	v0.2
+label	v1.0
+section	v0.1
+section	v0.2
+section	v1.0
+task	v0.1	Atlas + dreams		2026-09-01 00:00	2026-09-15 00:00	done
+task	v0.1	Bias lab		2026-09-15 00:00	2026-09-29 00:00	done
+task	v0.2	Mobile PWA		2026-11-02 00:00	2026-11-23 00:00
+task	v0.2	Time machine + 3D brain		2026-10-12 00:00	2026-11-02 00:00	active
+task	v1.0	1M-line scale pass		2026-12-01 00:00	2026-12-31 00:00
+task	v1.0	Public launch		2026-12-31 00:00	2026-12-31 00:00	milestone
+title	Noctiscope roadmap
+type	gantt

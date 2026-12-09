@@ -1,0 +1,40 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e5749d1c0ceababf
+layout	1
+graph	LR	50	20	50	8	8
+node	Packages		152	45
+node	ArcadePublishing		171	171
+node	PermanantFeeds		152	45
+node	IsolatedFeeds		152	45
+node	DogFoodingAndDepFlow		192	192
+node	NuGet		152	45
+node	DotnetPublic		152	45
+node	RepoUse		152	45
+edge	Packages	ArcadePublishing	L_Packages_ArcadePublishing_0	1	1	0	0	10	c
+edge	ArcadePublishing	PermanantFeeds	L_ArcadePublishing_PermanantFeeds_0	1	1	70.046875	21	10	c
+edge	ArcadePublishing	IsolatedFeeds	L_ArcadePublishing_IsolatedFeeds_0	1	1	39.703125	21	10	c
+edge	IsolatedFeeds	DogFoodingAndDepFlow	L_IsolatedFeeds_DogFoodingAndDepFlow_0	1	1	0	0	10	c
+edge	PermanantFeeds	DogFoodingAndDepFlow	L_PermanantFeeds_DogFoodingAndDepFlow_0	1	1	0	0	10	c
+edge	Packages	NuGet	L_Packages_NuGet_0	1	1	200	42	10	c
+edge	NuGet	DotnetPublic	L_NuGet_DotnetPublic_0	1	1	55.234375	21	10	c
+edge	DotnetPublic	RepoUse	L_DotnetPublic_RepoUse_0	1	1	0	0	10	c
+edge	DogFoodingAndDepFlow	RepoUse	L_DogFoodingAndDepFlow_RepoUse_0	1	1	0	0	10	c
+size	1189.28125	313.75
+place	Packages	84	125.5	152	45
+place	ArcadePublishing	310	209.75	171	171
+place	PermanantFeeds	606.046875	257.25	152	45
+place	IsolatedFeeds	606.046875	162.25	152	45
+place	DogFoodingAndDepFlow	883.28125	209.75	192	192
+place	NuGet	606.046875	30.5	152	45
+place	DotnetPublic	883.28125	30.5	152	45
+place	RepoUse	1105.28125	125.5	152	45
+route	Packages	ArcadePublishing	L_Packages_ArcadePublishing_0			110.973293768546,148 185,209.75 224.5,209.75
+route	ArcadePublishing	PermanantFeeds	L_ArcadePublishing_PermanantFeeds_0	470.0234375	257.25	395.5,235.12909485915148 470.0234375,257.25 530.046875,257.25
+route	ArcadePublishing	IsolatedFeeds	L_ArcadePublishing_IsolatedFeeds_0	470.0234375	162.25	395.5,184.37090514084852 470.0234375,162.25 530.046875,162.25
+route	IsolatedFeeds	DogFoodingAndDepFlow	L_IsolatedFeeds_DogFoodingAndDepFlow_0			682.046875,162.25 734.6640625,162.25 787.28125,179.0671424065605
+route	PermanantFeeds	DogFoodingAndDepFlow	L_PermanantFeeds_DogFoodingAndDepFlow_0			682.046875,257.25 734.6640625,257.25 787.28125,240.4328575934395
+route	Packages	NuGet	L_Packages_NuGet_0	310	30.5	107.92105263157895,103 185,30.5 310,30.5 470.0234375,30.5 530.046875,30.5
+route	NuGet	DotnetPublic	L_NuGet_DotnetPublic_0	734.6640625	30.5	682.046875,30.5 734.6640625,30.5 807.28125,30.5
+route	DotnetPublic	RepoUse	L_DotnetPublic_RepoUse_0			959.28125,30.5 1004.28125,30.5 1081.360197368421,103
+route	DogFoodingAndDepFlow	RepoUse	L_DogFoodingAndDepFlow_RepoUse_0			979.28125,209.75 1004.28125,209.75 1078.307956231454,148

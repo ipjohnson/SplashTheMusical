@@ -1,0 +1,63 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6e5571c209e2d84f
+box	event	Phase 0 / Define schema owner, domain stewards	200	475.033	190	81.016
+box	event	Phase 0 / Document breaking-change policy	200	566.048	190	81.32
+box	event	Phase 0 / Establish ex:inScope annotation	200	657.369	190	63.416
+box	event	Phase 0 / Governance & Scope	200	401.313	190	63.72
+box	event	Phase 0 / Map sh:severity to governance meaning	200	730.784	190	63.72
+box	event	Phase 1 / Define shared sh:prefixes resource	400	535.033	190	63.72
+box	event	Phase 1 / Establish IRI naming conventions	400	608.753	190	63.416
+box	event	Phase 1 / Namespace Strategy	400	401.313	190	50
+box	event	Phase 1 / Select namespace pattern	400	461.313	190	63.72
+box	event	Phase 1 / Sketch owl:imports hierarchy	400	682.169	190	63.72
+box	event	Phase 2 / Elicit use cases with domain stewards	600	475.033	190	63.416
+box	event	Phase 2 / LLM comparison pass — observations only	600	639.761	190	81.32
+box	event	Phase 2 / Sketch Turtle exemplars (2–4 per UC)	600	548.448	190	81.313
+box	event	Phase 2 / Use Case Development	600	401.313	190	63.72
+box	event	Phase 3 / Explore reification candidates	800	565.744	190	63.416
+box	event	Phase 3 / Identify SKOS taxonomy candidates	800	474.728	190	81.016
+box	event	Phase 3 / Sketch sh:reifierShape forms	800	639.159	190	81.016
+box	event	Phase 3 / Taxonomy & Reification	800	401.313	190	63.416
+box	event	Phase 4 / Apply guard-rail checklist	1000	535.033	190	63.416
+box	event	Phase 4 / First-Pass Schema	1000	401.313	190	50
+box	event	Phase 4 / LLM-assisted SHACL generation	1000	461.313	190	63.72
+box	event	Phase 4 / Validate against happy-path exemplars	1000	608.448	190	81.32
+box	event	Phase 5 / Abstract Shapes	1200	401.313	190	50
+box	event	Phase 5 / Build abstract shapes (no sh:targetClass)	1200	534.728	190	81.32
+box	event	Phase 5 / Compose via sh:and	1200	626.048	190	50
+box	event	Phase 5 / Extract to owl:imports modules	1200	686.048	190	63.72
+box	event	Phase 5 / Identify shared structure candidates	1200	461.313	190	63.416
+box	event	Phase 6 / Build W3C-format test suite	1400	461.313	190	63.416
+box	event	Phase 6 / Route failures to correct phase	1400	594.728	190	63.72
+box	event	Phase 6 / Set up CI pipeline	1400	534.728	190	50
+box	event	Phase 6 / Validation & Testing	1400	401.313	190	50
+box	event	Phase 7 / Decide	1600	681.864	190	50
+box	event	Phase 7 / Generate per-use-case ERDs	1600	461.313	190	63.72
+box	event	Phase 7 / Governed review — domain stewards	1600	535.033	190	63.416
+box	event	Phase 7 / Stakeholder Review	1600	401.313	190	50
+box	event	Phase 7 / Track revisions with annotations	1600	608.448	190	63.416
+box	event	Phase 7 / advance or iterate	1600	741.864	190	50
+box	event	Phase 8 / Build source-to-schema mapping matrix	1800	475.033	190	81.32
+box	event	Phase 8 / Implement SPARQL-Anything / TARQL transformers	1800	566.353	190	81.023
+box	event	Phase 8 / Transformers & Integration	1800	401.313	190	63.72
+box	event	Phase 8 / Validate transformer output against SHACL	1800	657.377	190	81.016
+box	event	Phase 9 / Breaking change management	2000	548.144	190	63.72
+box	event	Phase 9 / Ongoing Governance	2000	401.313	190	63.416
+box	event	Phase 9 / Quarterly review cadence	2000	474.728	190	63.416
+box	event	Phase 9 / SHACL-on-SHACL revision history	2000	621.864	190	63.72
+box	period	Phase 0	200	201.313	190	66.12
+box	period	Phase 1	400	201.313	190	66.12
+box	period	Phase 2	600	201.313	190	66.12
+box	period	Phase 3	800	201.313	190	66.12
+box	period	Phase 4	1000	201.313	190	66.12
+box	period	Phase 5	1200	201.313	190	66.12
+box	period	Phase 6	1400	201.313	190	66.12
+box	period	Phase 7	1600	201.313	190	66.12
+box	period	Phase 8	1800	201.313	190	66.12
+box	period	Phase 9	2000	201.313	190	66.12
+box	section	Foundations (Once)	200	50	390	101.312
+box	section	Iterative Cycle (Repeat until exit criteria met)	600	50	1190	101.312
+box	section	Post-Cycle	1800	50	390	101.312
+canvas	100	0	2390	910.625
+font	Liberation Sans	2720

@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5b91e782f237d82e
+box	axis	x	45.867	468	668.164	27
+box	axis	y	5	40.854	61.68	426.146
+box	axis-title	y	5	190.255	17.32	128.641
+box	category	1nic-aligned (same NUMA)	299.809	479	168.063	16
+box	category	1nic-unaligned (cross-NUMA)	45.867	479	183.625	16
+box	category	2nic-aligned (same NUMA)	545.969	479	168.063	16
+box	plot	plot	71.18	77.407	625.32	389.593
+box	series	0	71.18	77.407	625.32	389.593
+box	title	NCCL all_reduce_perf — Avg Bus Bandwidth (GB/s)	152.059	8.356	463.563	22.15
+canvas	0	0	700	500
+font	Liberation Sans	332

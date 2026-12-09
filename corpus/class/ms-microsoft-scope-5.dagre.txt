@@ -1,0 +1,16 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source db4c5b940867636e
+layout	1
+graph	TB	50	20	50	8	8
+node	CriteriaProvider		420.4296875	225
+node	FileSystemCriteriaProvider		343.40625	135
+node	RestApiCriteriaProvider		311.90625	240
+edge	CriteriaProvider	FileSystemCriteriaProvider	id_CriteriaProvider_FileSystemCriteriaProvider_1	1	1	0	0	10	c
+edge	CriteriaProvider	RestApiCriteriaProvider	id_CriteriaProvider_RestApiCriteriaProvider_2	1	1	0	0	10	c
+size	721.3125	531
+place	CriteriaProvider	368.53125	120.5	420.4296875	225
+place	FileSystemCriteriaProvider	179.703125	403	343.40625	135
+place	RestApiCriteriaProvider	557.359375	403	311.90625	240
+route	CriteriaProvider	FileSystemCriteriaProvider	id_CriteriaProvider_FileSystemCriteriaProvider_1			214.03551136363637,233 179.703125,258 179.703125,335.5
+route	CriteriaProvider	RestApiCriteriaProvider	id_CriteriaProvider_RestApiCriteriaProvider_2			523.0269886363636,233 557.359375,258 557.359375,283

@@ -1,0 +1,46 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2f491c396720815a
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	V	none	arrow	solid
+edge	C	P	none	arrow	solid
+edge	DM	P	none	arrow	solid
+edge	E	V	none	arrow	solid
+edge	F	P	none	arrow	solid
+edge	FV	X	none	arrow	solid
+edge	G	V	none	arrow	solid
+edge	L	X	none	arrow	solid
+edge	P	O	none	arrow	solid
+edge	R	V	none	arrow	solid
+edge	S	P	none	arrow	solid
+edge	T	FV	none	arrow	solid
+edge	V	C	none	arrow	solid
+edge	V	DM	none	arrow	solid
+edge	V	F	none	arrow	solid
+edge	V	M	none	arrow	solid
+edge	V	S	none	arrow	solid
+edge	X	C	none	arrow	solid
+edge	X	DM	none	arrow	solid
+edge	X	F	none	arrow	solid
+edge	X	M	none	arrow	solid
+edge	X	S	none	arrow	solid
+node	A	主人配置的人设与角色背景	rect
+node	C	B站评论与互动	rect
+node	DM	普通 / 主人私信	rect
+node	E	连续模拟情绪	rect
+node	F	待办完成回访	rect
+node	FV	按 UID / 渠道 / 时间过滤的事实视图	rect
+node	G	已批准成长 / 当前成长人格	rect
+node	L	当前允许回忆的人生经历	rect
+node	M	主 Session	rect
+node	O	平台真实回执	rect
+node	P	原有权限与发送前事实核验	rect
+node	R	当前收件人关系线索	rect
+node	S	自主分享与生活动态	rect
+node	T	真实待办执行成功回执	rect
+node	V	统一人格上下文装配	rect
+node	X	场景专属事实与记忆上下文	rect
+type	flowchart-v2

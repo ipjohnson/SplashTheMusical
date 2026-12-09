@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fb599e1007372f65
+box	class	BaseWebApplication	263.918	12	317.578	120
+box	class	DefaultWebTransaction	452.555	172	367.391	81
+box	class	GalaxyWebApplication	12	293	394.328	81
+box	class	GalaxyWebTransaction	446.328	293	379.844	81
+box	class	WebappWebApplication	43.383	172	331.562	81
+box	relation	BaseWebApplication --> DefaultWebTransaction	472.303	149.25	163.947	22.75
+box	relation	BaseWebApplication --> WebappWebApplication	209.164	149.25	163.947	22.75
+box	relation	DefaultWebTransaction --> GalaxyWebTransaction	636.25	270.25	0	22.75
+box	relation	WebappWebApplication --> GalaxyWebApplication	209.164	270.25	0	22.75
+canvas	4	4	830.172	378
+font	Liberation Sans	484

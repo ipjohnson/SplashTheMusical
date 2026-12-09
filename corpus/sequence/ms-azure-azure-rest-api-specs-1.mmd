@@ -1,0 +1,11 @@
+sequenceDiagram
+   participant User
+   participant spec_api_doc_preview as spec - api-doc-preview (Azure SDK Org)
+   participant REST_Preview as REST-Preview-AzureRestPreview (Learn's DevOps Org)
+
+   User->>spec_api_doc_preview: Opens a Pull Request
+   spec_api_doc_preview->>spec_api_doc_preview: Generates onboarding info for changed files
+   spec_api_doc_preview->>REST_Preview: Launches REST-Preview-AzureRestPreview pipeline
+   spec_api_doc_preview->>REST_Preview: Waits for completion
+   REST_Preview-->>spec_api_doc_preview: Pipeline completes
+   spec_api_doc_preview->>User: Interprets results and sets PR status

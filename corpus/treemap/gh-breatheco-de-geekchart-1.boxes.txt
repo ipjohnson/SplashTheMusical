@@ -1,0 +1,15 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4f38f8ea9330dae8
+box	node	Bootcamp	10	65	635	355
+box	node	Bootcamp / Backend	288	100	347	190
+box	node	Bootcamp / Databases	288	300	347	110
+box	node	Bootcamp / Frontend	20	100	258	310
+box	node	Final	655	65	220	355
+box	node	Final / Project	665	100	200	246
+box	node	Final / Review	665	356	200	54
+box	node	Prework	885	65	105	355
+box	node	Prework / JS basics	895	100	85	246
+box	node	Prework / Setup	895	356	85	54
+canvas	2	-2.068	996	430.068
+font	Liberation Sans	230

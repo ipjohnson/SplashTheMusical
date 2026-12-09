@@ -1,0 +1,47 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 48d5484227a0e7da
+accept	yes
+actor	AgReg	Agent Registry	participant
+actor	Agent1	Agent 1 (Local)	participant
+actor	Agent2	Agent 2 (Local)	participant
+actor	Class	Classifier	participant
+actor	KnowL	Knowledge Layer	participant
+actor	Orch	Orchestrator	participant
+actor	StorL	Storage Layer	participant
+actor	Super	Supervisor Agent	participant
+actor	User	User	participant
+actor	UserApp	User Application	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	AgReg	Class	dashed	filled	8. Return Agents 1 & 2
+message	Agent1	Agent1	solid	filled	19. Generate response Agent 1
+message	Agent1	KnowL	solid	filled	15. Query knowledge
+message	Agent1	Super	dashed	filled	21. Return response Agent 1
+message	Agent2	Agent2	solid	filled	20. Generate response Agent 2
+message	Agent2	KnowL	solid	filled	17. Query knowledge
+message	Agent2	Super	dashed	filled	22. Return response Agent 2
+message	Class	AgReg	solid	filled	7. Get matching agents
+message	Class	Class	solid	filled	6. Determine multi-agent needed
+message	Class	Orch	dashed	filled	9. Return classification
+message	KnowL	Agent1	dashed	filled	16. Return information
+message	KnowL	Agent2	dashed	filled	18. Return information
+message	Orch	Class	solid	filled	5. Classify query
+message	Orch	Orch	solid	filled	10. Allocate context window
+message	Orch	StorL	solid	filled	26. Store interaction
+message	Orch	StorL	solid	filled	3. Load conversation history
+message	Orch	Super	solid	filled	11. Send user's request & agents info to be invoked
+message	Orch	UserApp	dashed	filled	28. Return response
+message	StorL	Orch	dashed	filled	27. Acknowledge
+message	StorL	Orch	dashed	filled	4. Return context
+message	Super	Agent1	solid	filled	13. Request within agent 1 domain
+message	Super	Agent2	solid	filled	14. Request within agent 2 domain
+message	Super	Orch	dashed	filled	25. Return unified response
+message	Super	Super	solid	filled	12. Decompose request based on agents' domains
+message	Super	Super	solid	filled	23. Merge responses
+message	Super	Super	solid	filled	24. Synthesize final response
+message	User	UserApp	solid	filled	1. Submit complex query
+message	UserApp	Orch	solid	filled	2. Forward request
+message	UserApp	User	dashed	filled	29. Display answer
+type	sequence

@@ -1,0 +1,31 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 393b1e3a2ea26d73
+accept	yes
+block	Input	Graph	lean-r	1
+block	Options	Options	trap-b	1
+block	Output	Graph	lean-r	1
+block	Program	Reasoner	rect	1
+drawn	yes
+edge	Input	Program	none	arrow	input
+edge	Options	Program	none	arrow
+edge	Program	Output	none	arrow	output
+label	Graph
+label	Graph
+label	Options
+label	Reasoner
+label	input
+label	output
+preamble-title	Data flow for reasoners
+space		1
+space		1
+space		2
+space		2
+space		2
+space		2
+space		5
+space		5
+space		5
+space		5
+space		5
+type	block

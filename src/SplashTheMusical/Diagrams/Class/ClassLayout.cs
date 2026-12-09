@@ -261,7 +261,7 @@ internal static class ClassLayoutStep
 			count++;
 			edges.Add(new FlowEdge
 			{
-				Id = $"id_{relation.Id1}_{relation.Id2}_{count.ToString(System.Globalization.CultureInfo.InvariantCulture)}",
+				Id = RelationId(relation, count),
 				Index = edges.Count,
 				Start = relation.Id1,
 				End = relation.Id2,
@@ -279,6 +279,10 @@ internal static class ClassLayoutStep
 
 		return (nodes, edges);
 	}
+
+	/// <summary>The edge id <c>getData</c> gives a relation, <paramref name="count"/> counting the relations from 1.</summary>
+	internal static string RelationId(ClassDataRelation relation, int count) =>
+		$"id_{relation.Id1}_{relation.Id2}_{count.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
 
 	private static ClassBoxLine Line(ClassMemberText member) => new(member.Text, member.Classifier == "*", member.Classifier == "$");
 

@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0076c306c02dce47
+accept	yes
+drawn	yes
+icon	w / libs / mermaid / parser.w	mdi:code
+label	Diagram dispatch
+label	Native scenes
+label	README.md
+label	libs
+label	mermaid
+label	parser.w
+label	render.w
+label	w
+node	w	dir
+node	w / README.md	file
+node	w / libs	dir
+node	w / libs / mermaid	dir
+node	w / libs / mermaid / parser.w	file	Diagram dispatch
+node	w / libs / mermaid / render.w	file	Native scenes
+type	treeView

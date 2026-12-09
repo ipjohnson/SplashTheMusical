@@ -1,0 +1,141 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 18bd5af682e3b788
+accept	yes
+attribute	agent_group_members	string	agent_group_id	FK
+attribute	agent_group_members	string	user_id	FK
+attribute	agent_groups	int	id
+attribute	agent_groups	json	container_config
+attribute	agent_groups	string	agent_provider
+attribute	agent_groups	string	folder
+attribute	agent_groups	string	name
+attribute	messaging_group_agents	int	agent_group_id
+attribute	messaging_group_agents	int	messaging_group_id
+attribute	messaging_group_agents	int	priority
+attribute	messaging_group_agents	json	trigger_rules
+attribute	messaging_group_agents	string	session_mode		agent-shared | shared | per-thread
+attribute	messaging_groups	bool	is_group
+attribute	messaging_groups	int	id
+attribute	messaging_groups	string	channel_type
+attribute	messaging_groups	string	name
+attribute	messaging_groups	string	platform_id
+attribute	messaging_groups	string	unknown_sender_policy		strict | request_approval | public
+attribute	sessions	int	agent_group_id
+attribute	sessions	int	id
+attribute	sessions	int	messaging_group_id
+attribute	sessions	string	sdk_session_id
+attribute	sessions	string	status
+attribute	user_dms	string	channel_type
+attribute	user_dms	string	messaging_group_id	FK
+attribute	user_dms	string	user_id	FK
+attribute	user_roles	string	agent_group_id	FK	null = global
+attribute	user_roles	string	role		owner | admin
+attribute	user_roles	string	user_id	FK
+attribute	users	string	display_name
+attribute	users	string	id	PK	namespaced :
+attribute	users	string	kind
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	agent_destinations	agent_destinations
+entity	agent_group_members	agent_group_members
+entity	agent_groups	agent_groups
+entity	messaging_group_agents	messaging_group_agents
+entity	messaging_groups	messaging_groups
+entity	pending_approvals	pending_approvals
+entity	sessions	sessions
+entity	user_dms	user_dms
+entity	user_roles	user_roles
+entity	users	users
+label	agent-shared | shared | per-thread
+label	agent_destinations
+label	agent_group_id
+label	agent_group_id
+label	agent_group_id
+label	agent_group_id
+label	agent_group_members
+label	agent_groups
+label	agent_provider
+label	bool
+label	channel_type
+label	channel_type
+label	container_config
+label	context
+label	display_name
+label	folder
+label	id
+label	id
+label	id
+label	id
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	is_group
+label	json
+label	json
+label	kind
+label	messaging_group_agents
+label	messaging_group_id
+label	messaging_group_id
+label	messaging_group_id
+label	messaging_groups
+label	name
+label	name
+label	namespaced :
+label	null = global
+label	owner | admin
+label	owns
+label	pending_approvals
+label	platform_id
+label	priority
+label	requests
+label	role
+label	runs
+label	sdk_session_id
+label	session_mode
+label	sessions
+label	status
+label	strict | request_approval | public
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	trigger_rules
+label	unknown_sender_policy
+label	user_dms
+label	user_id
+label	user_id
+label	user_id
+label	user_roles
+label	users
+label	wired
+label	wired
+relation	agent_groups	agent_destinations	one	zero-or-more	identifying	owns
+relation	agent_groups	messaging_group_agents	one	zero-or-more	identifying	wired
+relation	agent_groups	pending_approvals	one	zero-or-more	identifying	requests
+relation	agent_groups	sessions	one	zero-or-more	identifying	runs
+relation	messaging_groups	messaging_group_agents	one	zero-or-more	identifying	wired
+relation	messaging_groups	sessions	one	zero-or-more	identifying	context
+type	er

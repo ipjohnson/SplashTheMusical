@@ -1,0 +1,20 @@
+erDiagram
+    LicenceModule ||--o{ ModuleVersion : versions
+    LicenceModule ||--o{ Application : categorises
+    ModuleVersion ||--o{ Application : governs
+    User ||--o{ Application : submits
+    User ||--o{ ExternalIdentity : authenticates_with
+    Team ||--o{ User : contains
+    Team ||--o{ ModuleVersion : owns
+    Application ||--o{ Document : contains
+    Application ||--o{ Payment : records
+    Application ||--o{ WorkflowEvent : transitions
+    Application ||--o{ CaseReview : reviews
+    Application ||--o{ CaseNote : notes
+    Application ||--o{ Consultation : consults
+    Application ||--o{ InspectionTask : inspects
+    Application ||--o{ HearingTask : hears
+    Application ||--o{ Message : communicates
+    LicensingPolicy ||--o{ PolicySection : contains
+    LicenceAnalysis }o--|| User : requested_by
+    ApplicationPolicyInsight }o--|| Application : assesses

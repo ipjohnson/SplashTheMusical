@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bdb57f23b62c202d
+accept	yes
+attribute	Animal	+String gender
+attribute	Animal	+int age
+attribute	Duck	+String beakColor
+attribute	Fish	-int sizeInFeet
+attribute	Zebra	+bool is_wild
+class	Animal	Animal
+class	Duck	Duck
+class	Fish	Fish
+class	Zebra	Zebra
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	Animal	+isMammal()
+method	Animal	+mate()
+method	Duck	+quack()
+method	Duck	+swim()
+method	Fish	-canEat()
+method	Zebra	+run()
+relation	Animal	Duck	triangle	none	solid
+relation	Animal	Fish	triangle	none	solid
+relation	Animal	Zebra	triangle	none	solid
+type	classDiagram

@@ -1,0 +1,17 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6af5768685c4cbfc
+box	class	DynamicStaticsInfo	12	369	295.172	135
+box	class	GenericStaticsInfo	347.172	369	253.914	114
+box	class	MethodTable	314.344	12	319.57	114
+box	class	MethodTableAuxiliaryData	374.738	166	198.781	81
+box	class	ThreadStaticsInfo	641.086	369	246.531	135
+box	relation	MethodTable --> MethodTableAuxiliaryData	474.129	126	0	34
+box	relation	MethodTableAuxiliaryData --> DynamicStaticsInfo	159.586	247	269.848	116
+box	relation	MethodTableAuxiliaryData --> GenericStaticsInfo	474.129	247	0	116
+box	relation	MethodTableAuxiliaryData --> ThreadStaticsInfo	518.824	247	245.527	116
+box	relation-label	MethodTableAuxiliaryData --> DynamicStaticsInfo	94.086	297.5	130.734	21
+box	relation-label	MethodTableAuxiliaryData --> GenericStaticsInfo	374.129	287	200	42
+box	relation-label	MethodTableAuxiliaryData --> ThreadStaticsInfo	664.352	287	200	42
+canvas	4	4	891.617	508
+font	Liberation Sans	686

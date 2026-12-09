@@ -1,0 +1,6 @@
+stateDiagram-v2
+    [*] --> CLOSED
+    CLOSED --> OPEN : Consecutive failures >= threshold
+    OPEN --> HALF_OPEN : Cooldown period elapsed
+    HALF_OPEN --> CLOSED : Probe request succeeds
+    HALF_OPEN --> OPEN : Probe request fails

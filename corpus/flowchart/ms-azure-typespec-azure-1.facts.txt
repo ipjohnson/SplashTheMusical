@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1c02c7bf29b89763
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AGENT	KB	none	arrow	solid
+edge	AGENT	VALIDATE	none	arrow	solid
+edge	Config	PRECOMPUTE	none	arrow	solid
+edge	DISCOVER	DISPATCH	none	arrow	solid
+edge	DISPATCH	PRECOMPUTE	none	arrow	solid
+edge	KB	PRECOMPUTE	none	arrow	solid
+edge	PR	PRECOMPUTE	none	arrow	solid	human review + merge
+edge	PRECOMPUTE	AGENT	none	arrow	solid	context.json (code diffs only)
+edge	PROMPT	AGENT	none	arrow	solid
+edge	VALIDATE	PR	none	arrow	solid
+group	Config	Config	PROMPT,YAML
+group	subGraph1	Scheduler (traditional workflow)	DISCOVER,DISPATCH
+group	subGraph2	Agentic Workflow (per config)	AGENT,PRECOMPUTE,VALIDATE
+node	AGENT	Agent (copilot, gpt-6.1-sol) Update docs + knowledge + update-meta.ts	rect
+node	DISCOVER	Discover configs (find configs/*.yaml)	rect
+node	DISPATCH	Dispatch per config	rect
+node	KB	knowledge/.md	cyl
+node	PR	safe-output: create-pull-request	rect
+node	PRECOMPUTE	steps: setup tools + caches, precompute.ts, build workspace (deterministic, no untrusted text)	rect
+node	PROMPT	doc-update.md	rect
+node	VALIDATE	post-steps: validate file scope	rect
+node	YAML	configs/*.yaml (auto-discovered)	rect
+type	flowchart-v2

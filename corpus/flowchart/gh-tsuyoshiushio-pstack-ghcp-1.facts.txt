@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2f4f33fe078c581a
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	n0	n1	none	arrow	solid
+edge	n0	n2	none	arrow	solid
+group	g0	Mutual definitions	n1,n2
+group	lg	Legend	lg0,lg1
+node	lg0	Theorem	rect
+node	lg1	Arrows mean uses	rect
+node	n0	Combines both mutual theorems. main	rounded
+node	n1	Every even step is reflexive. even_ge	rect
+node	n2	Every odd step is reflexive. odd_ge	rect
+preamble-title	main - lemmas
+type	flowchart-v2

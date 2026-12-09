@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 730f79185a86f034
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	s0	none	arrow	solid
+edge	s0	s1	none	arrow	solid	Next
+edge	s1	s2	none	arrow	solid	Next
+edge	s2	s3	none	arrow	solid	Next
+group	legend	Legend	lg0,lg1
+node	[*]start@root		sm-circ
+node	lg0	Breaks CHECK_DEADLOCK or NoDeadlock	rounded
+node	lg1	Path to the CHECK_DEADLOCK or NoDeadlock bug	rounded
+node	s0	0	rounded
+node	s1	1	rounded
+node	s2	2	rounded
+node	s3	3	rounded
+type	stateDiagram

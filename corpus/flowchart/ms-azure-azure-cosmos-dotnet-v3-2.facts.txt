@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c58bf74f5ab3f25a
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	ClientContext	Pipeline	arrow	arrow	solid
+edge	Pipeline	TransportClient	arrow	arrow	solid
+edge	PublicApi	ClientContext	arrow	arrow	solid
+edge	TransportClient	Service	arrow	arrow	solid
+node	ClientContext	Client Context	rect
+node	Pipeline	Handler Pipeline	rect
+node	PublicApi	Public API	rect
+node	Service	Cosmos DB Service	cyl
+node	TransportClient	Configured Transport	rect
+type	flowchart-v2

@@ -28,6 +28,10 @@ venn/e2e-venn-pr-check-3-should-render-a-venn-diagram-with-a-title	pass
 venn/e2e-venn-pr-check-6-should-render-a-venn-diagram-with-text-nodes	pass
 venn/e2e-venn-pr-check-7-should-render-a-venn-diagram-with-custom-colors-via-style	pass
 venn/e2e-venn-pr-check-8-should-render-a-venn-diagram-with-string-identifiers	pass
+venn/gh-ai-markdown-ai-markdown-1	pass
+venn/gh-moonbit-community-mermaid-mbt-1	pass
+venn/gh-moonbit-community-mermaid-mbt-2	pass
+venn/gh-polestorm-gomermaidgo-1	pass
 venn/mermaider-venn-three	pass
 venn/mermaider-venn-two	pass
 venn/parser-venn-001	pass

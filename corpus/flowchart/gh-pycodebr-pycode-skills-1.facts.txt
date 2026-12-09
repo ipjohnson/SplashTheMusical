@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 45b1e79a89924488
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	E	none	arrow	solid	não
+edge	A	N	none	arrow	solid	sim
+edge	D	J	none	arrow	solid
+edge	J	S	none	arrow	solid
+edge	N	D	none	arrow	solid
+edge	P	R	none	arrow	solid
+edge	R	A	none	arrow	solid
+node	A	Chave válida?	diam
+node	D	Banco de dados	cyl
+node	E	401: acesso negado	rect
+node	J	Resposta em JSON	rect
+node	N	Regras do negócio	rect
+node	P	Pedido chega	stadium
+node	R	Rota	rect
+node	S	200 OK	stadium
+type	flowchart-v2

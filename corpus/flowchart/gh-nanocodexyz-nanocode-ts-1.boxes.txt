@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 881e554fe237eb0f
+box	edge	dispatch --> provider	816.719	159.649	36	0
+box	edge	host --> module	164	202.149	137.469	0
+box	edge	module --> dispatch	483.766	159.649	176.953	40
+box	edge	module --> published	483.766	209.649	176.953	120
+box	edge	module --> sql	483.766	54.574	176.953	140.074
+box	edge	module --> tools	483.766	204.649	176.953	40
+box	edge-label	host --> module	204	191.149	61.469	21
+box	edge-label	module --> dispatch	555.055	148.649	58.375	21
+box	edge-label	module --> published	563.617	318.649	41.25	21
+box	edge-label	module --> sql	543.766	43.574	80.953	21
+box	edge-label	module --> tools	558.555	233.649	51.375	21
+box	node	dispatch	664.719	137.149	152	45
+box	node	host	12	179.649	152	45
+box	node	module	305.469	179.649	178.297	45
+box	node	provider	856.719	126.649	152	66
+box	node	published	664.719	307.149	152	45
+box	node	sql	664.719	12	144	85.149
+box	node	tools	664.719	222.149	152	45
+canvas	4	4	1012.719	356.149
+font	Liberation Sans	262

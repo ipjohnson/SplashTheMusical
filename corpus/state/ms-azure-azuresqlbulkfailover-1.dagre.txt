@@ -1,0 +1,81 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2438a143a2069c2b
+layout	1
+graph	TB	50	20	75	8	8
+node	GetFile	DownloadAllFiles	136	58
+node	DownloadAllFiles_start	DownloadAllFiles	14	14
+node	AddParameters	DownloadAllFiles	136	79
+node	DownloadAllFiles_end	DownloadAllFiles	14.013293266296387	14
+node	DownloadAllFiles		0	0
+edge	DownloadAllFiles_start	GetFile	edge0	1	1	0	0	10	c
+edge	GetFile	AddParameters	edge1	1	1	0	0	10	c
+edge	AddParameters	DownloadAllFiles_end	edge2	1	1	0	0	10	c
+size	222	481
+place	GetFile	111	163.5	136	58
+place	DownloadAllFiles_start	111	52.5	14	14
+place	AddParameters	111	307	136	79
+place	DownloadAllFiles_end	111	428.5	14.013293266296387	14
+place	DownloadAllFiles	111	240.5	206	465
+route	DownloadAllFiles_start	GetFile	edge0			111,59.5 111,97 111,134.5
+route	GetFile	AddParameters	edge1			111,192.5 111,230 111,267.5
+route	AddParameters	DownloadAllFiles_end	edge2			111,346.5 111,384 111,421.5
+layout	2
+graph	TB	50	20	100	8	8
+node	ScriptProperties	ExecuteScript	136	79
+node	ExecuteScript_start	ExecuteScript	14	14
+node	RunScript	ExecuteScript	136	37
+node	ExecuteScript_end	ExecuteScript	14.013293266296387	14
+node	ExecuteScript		0	0
+edge	ExecuteScript_start	ScriptProperties	edge5	1	1	0	0	10	c
+edge	ScriptProperties	RunScript	edge6	1	1	0	0	10	c
+edge	RunScript	ExecuteScript_end	edge7	1	1	0	0	10	c
+size	222	560
+place	ScriptProperties	111	211.5	136	79
+place	ExecuteScript_start	111	65	14	14
+place	RunScript	111	369.5	136	37
+place	ExecuteScript_end	111	495	14.013293266296387	14
+place	ExecuteScript	111	280	206	544
+route	ExecuteScript_start	ScriptProperties	edge5			111,72 111,122 111,172
+route	ScriptProperties	RunScript	edge6			111,251 111,301 111,351
+route	RunScript	ExecuteScript_end	edge7			111,388 111,438 111,488
+layout	3
+graph	TB	50	20	75	8	8
+node	ExecuteScripts_start	ExecuteScripts	14	14
+node	ExecuteScript	ExecuteScripts	250.78125	544
+node	ExecuteScripts_end	ExecuteScripts	14.013293266296387	14
+node	ExecuteScripts		0	0
+edge	ExecuteScripts_start	ExecuteScript	edge3	1	1	0	0	10	c
+edge	ExecuteScript	ExecuteScripts_end	edge4	1	1	0	0	10	c
+size	336.78125	813
+place	ExecuteScripts_start	168.390625	52.5	14	14
+place	ExecuteScript	168.390625	406.5	250.78125	544
+place	ExecuteScripts_end	168.390625	760.5	14.013293266296387	14
+place	ExecuteScripts	168.390625	406.5	320.78125	797
+route	ExecuteScripts_start	ExecuteScript	edge3			168.390625,59.5 168.390625,97 168.390625,134.5
+route	ExecuteScript	ExecuteScripts_end	edge4			168.390625,678.5 168.390625,716 168.390625,753.5
+layout	4
+graph	TB	50	20	50	8	8
+node	Initialize		136	79
+node	GetManifest		136	100
+node	DownloadAllFiles		259.375	465
+node	ExecuteScripts		320.78125	797
+node	root_start		14	14
+node	root_end		14.013293266296387	14
+edge	root_start	Initialize	edge8	1	1	0	0	10	c
+edge	Initialize	GetManifest	edge9	1	1	0	0	10	c
+edge	GetManifest	DownloadAllFiles	edge10	1	1	0	0	10	c
+edge	DownloadAllFiles	ExecuteScripts	edge11	1	1	0	0	10	c
+edge	ExecuteScripts	root_end	edge12	1	1	0	0	10	c
+size	336.78125	1735
+place	Initialize	168.390625	111.5	136	79
+place	GetManifest	168.390625	251	136	100
+place	DownloadAllFiles	168.390625	583.5	259.375	465
+place	ExecuteScripts	168.390625	1264.5	320.78125	797
+place	root_start	168.390625	15	14	14
+place	root_end	168.390625	1720	14.013293266296387	14
+route	root_start	Initialize	edge8			168.390625,22 168.390625,47 168.390625,72
+route	Initialize	GetManifest	edge9			168.390625,151 168.390625,176 168.390625,201
+route	GetManifest	DownloadAllFiles	edge10			168.390625,301 168.390625,326 168.390625,351
+route	DownloadAllFiles	ExecuteScripts	edge11			168.390625,816 168.390625,841 168.390625,866
+route	ExecuteScripts	root_end	edge12			168.390625,1663 168.390625,1688 168.390625,1713

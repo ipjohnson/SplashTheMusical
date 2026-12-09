@@ -1,0 +1,36 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0ceae9324a8a1087
+layout	1
+graph	TB	50	20	50	8	8
+node	Listing		325.4140625	345
+node	Payment		189.7421875	177
+node	ListingReservation		253.953125	240
+node	ListingFee		197.1328125	135
+node	ListingFeeType		125.65625	81
+node	ListingImage		110.359375	81
+node	Contact		76.125	81
+edge	Listing	ListingFee	id_Listing_ListingFee_1	1	1	26.46875	21	10	c
+edge	ListingFee	ListingFeeType	id_ListingFee_ListingFeeType_2	1	1	0	0	10	c
+edge	Listing	ListingImage	id_Listing_ListingImage_3	1	1	45.140625	21	10	c
+edge	Listing	ListingImage	id_Listing_ListingImage_4	1	1	88.703125	21	10	c
+edge	ListingReservation	Listing	id_ListingReservation_Listing_5	1	1	35.796875	21	10	c
+edge	Payment	ListingReservation	id_Payment_ListingReservation_6	1	1	69.265625	21	10	c
+edge	ListingReservation	Contact	id_ListingReservation_Contact_7	1	1	57.578125	21	10	c
+edge	Payment	Contact	id_Payment_Contact_8	1	1	66.15625	21	10	c
+size	487.4140625	1257
+place	Listing	170.70703125	739.5	325.4140625	345
+place	Payment	384.54296875	96.5	189.7421875	177
+place	ListingReservation	237.39453125	376	253.953125	240
+place	ListingFee	123.896484375	1050.5	197.1328125	135
+place	ListingFeeType	123.896484375	1208.5	125.65625	81
+place	ListingImage	327.642578125	1050.5	110.359375	81
+place	Contact	432.44921875	739.5	76.125	81
+route	Listing	ListingFee	id_Listing_ListingFee_1	123.896484375	947.5	131.88578444260816,912 123.896484375,947.5 123.896484375,983
+route	ListingFee	ListingFeeType	id_ListingFee_ListingFeeType_2			123.896484375,1118 123.896484375,1143 123.896484375,1168
+route	Listing	ListingImage	id_Listing_ListingImage_3	253.671875	947.5	239.51200984074518,912 253.671875,947.5 298.55701039138347,1010
+route	Listing	ListingImage	id_Listing_ListingImage_4	371.103515625	947.5	333.4140625,908.3805200627662 371.103515625,947.5 344.7315875303398,1010
+route	ListingReservation	Listing	id_ListingReservation_Listing_5	170.70703125	531.5	185.9315087419614,496 170.70703125,531.5 170.70703125,567
+route	Payment	ListingReservation	id_Payment_ListingReservation_6	237.39453125	220.5	289.671875,176.44658879745157 237.39453125,220.5 237.39453125,256
+route	ListingReservation	Contact	id_ListingReservation_Contact_7	310.52734375	531.5	293.8314283561093,496 310.52734375,531.5 408.70962289663464,699
+route	Payment	Contact	id_Payment_Contact_8	432.44921875	376	418.734122983871,185 432.44921875,220.5 432.44921875,376 432.44921875,531.5 432.44921875,699

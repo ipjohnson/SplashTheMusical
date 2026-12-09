@@ -1,0 +1,39 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4440612d5bdf23cd
+box	edge	K8s1 --> ASG1_ML	444.907	147	143.327	215
+box	edge	K8s1 --> ASG1_Web	165.767	147	226.98	215
+box	edge	K8s1 --> ASG2_ML	470.987	147	199.091	780
+box	edge	K8s1 --> ASG2_Web	90.267	147	328.56	780
+box	edge	K8s2 --> ASG1_DB	364.5	457	78.767	189
+box	edge	K8s2 --> ASG1_ML	486.733	457	79.767	189
+box	edge	K8s2 --> ASG2_DB	335.733	712	107.533	215
+box	edge	K8s2 --> ASG2_ML	486.733	712	29.267	215
+box	edge	NSG1 --> ASG1_DB	364.5	306	0	56
+box	edge	NSG1 --> ASG1_ML	397.1	306	147.667	56
+box	edge	NSG1 --> ASG1_Web	209.233	306	122.667	56
+box	edge	NSG2 --> ASG2_DB	238.5	859	53.767	68
+box	edge	NSG2 --> ASG2_ML	271.1	859	212.3	68
+box	edge	NSG2 --> ASG2_Web	133.733	859	72.167	68
+box	edge-label	K8s1 --> ASG1_ML	563.233	252	49.031	21
+box	edge-label	K8s1 --> ASG1_Web	140.767	252	49.031	21
+box	edge-label	K8s1 --> ASG2_ML	611.578	527	116.719	21
+box	edge-label	K8s1 --> ASG2_Web	117.835	527	116.719	21
+box	edge-label	K8s2 --> ASG1_DB	335.75	527	116.719	21
+box	edge-label	K8s2 --> ASG1_ML	474.859	527	116.719	21
+box	edge-label	K8s2 --> ASG2_DB	364.5	805	49.031	21
+box	edge-label	K8s2 --> ASG2_ML	491	805	49.031	21
+box	group	Sub1	87.5	12	579	465
+box	group	Sub2	12	598	604	444
+box	node	ASG1_DB	288.5	366	152	87
+box	node	ASG1_ML	490.5	366	152	87
+box	node	ASG1_Web	111.5	366	152	87
+box	node	ASG2_DB	238	931	152	87
+box	node	ASG2_ML	440	931	152	87
+box	node	ASG2_Web	36	931	152	87
+box	node	K8s1	355.867	60	152	87
+box	node	K8s2	389	646	152	66
+box	node	NSG1	288.5	219	152	87
+box	node	NSG2	162.5	772	152	87
+canvas	4	4	732.297	1046
+font	Liberation Sans	898

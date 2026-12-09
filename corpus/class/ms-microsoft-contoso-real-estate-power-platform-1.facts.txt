@@ -1,0 +1,48 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0ceae9324a8a1087
+accept	yes
+attribute	Listing	+ auto ListingID
+attribute	Listing	+ choices Features
+attribute	Listing	+ currency PricePerMonth
+attribute	Listing	+ int MaximumGuests
+attribute	Listing	+ int NumberOfBathrooms
+attribute	Listing	+ int NumberOfBedrooms
+attribute	Listing	+ string Address
+attribute	Listing	+ string Description
+attribute	Listing	+ string DisplayName
+attribute	Listing	+ string Name
+attribute	ListingFee	+bool PerGuest
+attribute	ListingFee	+currency FeeAmount
+attribute	ListingReservation	+choice ReservationStatus
+attribute	ListingReservation	+currency Amount
+attribute	ListingReservation	+date From
+attribute	ListingReservation	+date ReservationDate
+attribute	ListingReservation	+date To
+attribute	ListingReservation	+int Guests
+attribute	ListingReservation	+int Nights
+attribute	Payment	+choice Status
+attribute	Payment	+date CreatedOn
+attribute	Payment	+decimal Amount
+attribute	Payment	+string CurrencyCode
+class	Contact	Contact
+class	Listing	Listing
+class	ListingFee	ListingFee
+class	ListingFeeType	ListingFeeType
+class	ListingImage	ListingImage
+class	ListingReservation	ListingReservation
+class	Payment	Payment
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	Listing	+IsListingAvailable(ListingId, From, To) : bool
+method	Listing	+Reserve(ListingId) : ReservationId
+relation	Listing	ListingFee	none	arrow	solid	fees	1	1..*
+relation	Listing	ListingImage	none	arrow	solid	images	1	1..*
+relation	Listing	ListingImage	none	arrow	solid	primary image	1	1
+relation	ListingFee	ListingFeeType	none	arrow	solid		0..*
+relation	ListingReservation	Contact	none	arrow	solid	customer	0..*	1
+relation	ListingReservation	Listing	none	arrow	solid	listing	0..*	1
+relation	Payment	Contact	none	arrow	solid	portal user	0..*	1
+relation	Payment	ListingReservation	none	arrow	solid	reservation	1..*	1
+type	classDiagram

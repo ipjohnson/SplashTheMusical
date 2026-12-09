@@ -1,0 +1,42 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0a5bbcf85e86e8d0
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+element	brake_controller	hardware	specs/brake-controller
+element	road_test_suite	test suite	qa/road-tests
+label	1
+label	1.1
+label	1.2
+label	1.3
+label	Brake electronics must be IP67 rated.
+label	Brakes engage within 100 ms of lever pull.
+label	Riders must be able to stop safely in all conditions.
+label	Stop from 25 km/h within 4 m on dry pavement.
+label	brake_controller
+label	brake_response
+label	contains
+label	contains
+label	derives
+label	hardware
+label	qa/road-tests
+label	rider_safety
+label	road_test_suite
+label	satisfies
+label	specs/brake-controller
+label	stopping_distance
+label	test suite
+label	verifies
+label	water_resistance
+relation	brake_controller	brake_response	satisfies
+relation	brake_response	water_resistance	derives
+relation	rider_safety	brake_response	contains
+relation	rider_safety	stopping_distance	contains
+relation	road_test_suite	stopping_distance	verifies
+requirement	brake_response	functional-requirement	1.1	Brakes engage within 100 ms of lever pull.	medium	test
+requirement	rider_safety	requirement	1	Riders must be able to stop safely in all conditions.	high	test
+requirement	stopping_distance	performance-requirement	1.2	Stop from 25 km/h within 4 m on dry pavement.	medium	demonstration
+requirement	water_resistance	design-constraint	1.3	Brake electronics must be IP67 rated.	low	inspection
+type	requirement

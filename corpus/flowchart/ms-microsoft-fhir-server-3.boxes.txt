@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e8c5a22e7c6b25db
+box	edge	CurrentResources --> ResourceIdIntMap	512.529	126	60.346	429.969
+box	edge	HistoryResources --> ResourceIdIntMap	578.475	126	136.171	429.969
+box	edge	ReferenceSearchParam --> ResourceReferenceSearchParams	160.555	126	105.639	267.969
+box	edge	ReferenceSearchParam --> StringReferenceSearchParams	321.02	126	126.973	267.969
+box	edge	ResourceReferenceSearchParams --> ResourceIdIntMap	160.555	442.969	352.72	113
+box	edge-label	CurrentResources --> ResourceIdIntMap	444.029	278.969	136.969	21
+box	edge-label	HistoryResources --> ResourceIdIntMap	623.513	278.969	136.969	21
+box	edge-label	ReferenceSearchParam --> ResourceReferenceSearchParams	114.555	278.969	91.859	21
+box	edge-label	ReferenceSearchParam --> StringReferenceSearchParams	332.17	278.969	91.859	21
+box	edge-label	ResourceReferenceSearchParams --> ResourceIdIntMap	92.055	466.969	136.969	21
+box	group	subGraph0	176.567	12	638.078	138
+box	group	subGraph1	12	349.969	633.875	300
+box	node	CurrentResources	436.646	60	152	66
+box	node	HistoryResources	638.646	60	152	66
+box	node	ReferenceSearchParam	200.567	60	186.078	66
+box	node	ResourceIdIntMap	469.875	559.969	152	66
+box	node	ResourceReferenceSearchParams	36	397.969	249.109	45
+box	node	StringReferenceSearchParams	335.109	397.969	225.766	45
+canvas	4	4	818.646	653.969
+font	Liberation Sans	578

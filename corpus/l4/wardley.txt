@@ -28,6 +28,9 @@ wardley/e2e-wardley-pr-check-theme-test-base	pass
 wardley/e2e-wardley-pr-check-theme-test-dark	pass
 wardley/e2e-wardley-pr-check-theme-test-forest	pass
 wardley/e2e-wardley-pr-check-theme-test-neutral	pass
+wardley/gh-cjjohansen-ddd-belgium-wardley-mapping-2026-1	pass
+wardley/gh-cjjohansen-ddd-belgium-wardley-mapping-2026-2	pass
+wardley/gh-mohammadraziei-novasvg-1	pass
 wardley/mermaider-wardley-keyword-prefix	n/a
 wardley/mermaider-wardley-pipeline	pass
 wardley/mermaider-wardley-platform	pass

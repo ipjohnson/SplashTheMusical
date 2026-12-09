@@ -1,0 +1,31 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9ef4f2ddab83027e
+box	actor	Ably	500	0	150	73
+box	actor	Client	0	0	150	73
+box	actor	Other Clients	700	0	150	73
+box	actor	Vuex	300	0	150	73
+box	actor-bottom	Ably	500	549	150	73
+box	actor-bottom	Client	0	549	150	73
+box	actor-bottom	Other Clients	700	549	150	73
+box	actor-bottom	Vuex	300	549	150	73
+box	message	Ably --> Other Clients	580	353	188	0
+box	message	Client --> Vuex	76	117	292	0
+box	message	Client --> Vuex #2	80	397	284	0
+box	message	Client --> Vuex #3	80	485	284	0
+box	message	Vuex --> Ably	380	309	188	0
+box	message	Vuex --> Client	86	441	284	0
+box	message	Vuex --> Client #2	86	529	284	0
+box	message	Vuex --> Vuex	380	159.381	45	23.238
+box	message	Vuex --> Vuex #2	380	233.381	45	23.238
+box	message-text	Ably --> Other Clients	619.31	329.681	109.38	18.176
+box	message-text	Client --> Vuex	134.441	93.681	175.118	18.176
+box	message-text	Client --> Vuex #2	106.873	373.681	230.253	18.176
+box	message-text	Client --> Vuex #3	118.868	461.681	206.264	18.176
+box	message-text	Vuex --> Ably	428.209	285.681	91.583	18.176
+box	message-text	Vuex --> Client	208.432	417.681	39.136	18.176
+box	message-text	Vuex --> Client #2	208.432	505.681	39.136	18.176
+box	message-text	Vuex --> Vuex	305.761	137.681	148.478	18.176
+box	message-text	Vuex --> Vuex #2	287.963	211.681	184.074	18.176
+canvas	-50	-10	950	673
+font	Liberation Sans	424

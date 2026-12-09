@@ -1,0 +1,13 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c390108448e83a2c
+box	element	app	250	850.753	216	86.561
+box	element	github	250	1623.876	216	86.561
+box	element	llm	250	1237.315	216	86.561
+box	element	user	250	366	216	184.753
+box	rel-label	app --> github	358.174	1275.391	104.651	12.896
+box	rel-label	app --> llm	357.84	1082.111	121.321	12.896
+box	rel-label	user --> app	358.001	695.415	81.997	12.896
+box	title	Dope Notes — system context	158	5.429	216.052	17.891
+canvas	0	-70	816	2080.437
+font	Liberation Sans	594

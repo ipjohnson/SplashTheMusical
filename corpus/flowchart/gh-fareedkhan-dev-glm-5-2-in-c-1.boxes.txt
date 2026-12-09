@@ -1,0 +1,17 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2f7cabbfed618634
+box	edge	QI --> NOOP	164	91.667	228	38.333
+box	edge	QI --> SC	164	45	36	38.333
+box	edge	SC --> W	356	45	36	0
+box	edge	TOP --> ATT	740	45	36	0
+box	edge	W --> TOP	548	45	36	0
+box	edge-label	QI --> NOOP	229.789	119	100.422	21
+box	node	ATT	780	12	152	66
+box	node	NOOP	396	107.5	152	45
+box	node	QI	12	65	152	45
+box	node	SC	204	12	152	66
+box	node	TOP	588	12	152	66
+box	node	W	396	22.5	152	45
+canvas	4	4	936	156.5
+font	Liberation Sans	230

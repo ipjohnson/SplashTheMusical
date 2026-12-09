@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3e503e149250da26
+box	class	Environment	12	96	474.32	198
+box	class	Secnetperf_builds_table	1160.914	117	373.227	177
+box	class	Secnetperf_latency_stats	526.32	12	594.594	282
+box	class	Secnetperf_test_runs	860.053	354	451.039	282
+box	class	Secnetperf_tests	1574.141	138	347.961	156
+box	relation	Environment --> Secnetperf_test_runs	249.16	311.25	707.1	42.75
+box	relation	Secnetperf_builds_table --> Secnetperf_test_runs	1128.676	311.25	218.851	42.75
+box	relation	Secnetperf_latency_stats --> Secnetperf_test_runs	823.617	311.25	218.851	42.75
+box	relation	Secnetperf_tests --> Secnetperf_test_runs	1214.884	311.25	533.237	42.75
+canvas	4	4	1926.102	640
+font	Liberation Sans	1626

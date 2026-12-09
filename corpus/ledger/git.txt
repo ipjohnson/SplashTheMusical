@@ -43,3 +43,9 @@ parser-gitgraph-013	L3
 parser-gitgraph-031	L3
 parser-langium-gitgraph-002	L3
 parser-langium-gitgraph-004	L3
+bug #644
+gh-clearclown-tsmonorepotemp-1	L3
+gh-demaconsulting-canvasnet-2	L3
+ms-dotnet-runtime-1	L3
+ms-microsoft-finops-toolkit-1	L3
+ms-microsoft-frontier-ghcp-ttt-rvas-1	L3

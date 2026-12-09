@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ec403a1fb244602d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	App	DB	none	arrow	solid
+edge	Browser	App	none	arrow	solid
+edge	Evidence	App	none	arrow	solid
+edge	Users	Browser	none	arrow	solid
+node	App	FastAPI	rect
+node	Browser	ResearchHub web arayüzü	rect
+node	DB	PostgreSQL 18	cyl
+node	Evidence	Temizlenmiş akademik kanıt	rect
+node	Users	Öğrenci, lider, danışman, koordinatör, değerlendirici, yönetici, denetçi	rect
+type	flowchart-v2

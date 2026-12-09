@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ba2834187294f61e
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	E	P	none	arrow	solid
+edge	M	R	none	arrow	solid
+edge	P	M	none	arrow	solid
+edge	R	E	none	arrow	solid
+node	E	Re-evaluate eval run + Doctor	rect
+node	M	Monitor traces + telemetry	rect
+node	P	Prove evidence pack	rect
+node	R	Regress promote traces to dataset	rect
+type	flowchart-v2

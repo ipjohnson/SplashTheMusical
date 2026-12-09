@@ -1,0 +1,71 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f6b0b9d27320e543
+accept	yes
+branch	alpha-v12
+branch	alpha-v13
+branch	draft-v10
+branch	draft-v11
+branch	draft-v12
+branch	draft-v13
+branch	draft-v8
+branch	draft-v9
+branch	main
+branch	standard-v7
+branch	v10-alpha
+branch	v11-alpha
+branch	v9-alpha
+commit	0	main	normal			standard-v5
+commit	1	main	normal			standard-v6
+commit	10	draft-v11	normal			v11 base
+commit	11	draft-v11	normal			v11 reviewed features
+commit	12	v11-alpha	normal			v11 alpha feature PRs
+commit	13	draft-v12	normal			v12 base
+commit	14	draft-v12	normal			v12 reviewed features
+commit	15	alpha-v12	normal			v12 alpha feature PRs
+commit	16	draft-v13	normal			v13 base
+commit	17	draft-v13	normal			v13 reviewed features
+commit	18	alpha-v13	normal			v13 alpha feature PRs
+commit	2	standard-v7	normal			v7 features
+commit	3	draft-v8	normal			v8 features
+commit	4	draft-v9	normal			v9 base
+commit	5	draft-v9	normal			v9 reviewed features
+commit	6	v9-alpha	normal			v9 alpha feature PRs
+commit	7	draft-v10	normal			v10 base
+commit	8	draft-v10	normal			v10 reviewed features
+commit	9	v10-alpha	normal			v10 alpha feature PRs
+drawn	yes
+label	alpha-v12
+label	alpha-v13
+label	draft-v10
+label	draft-v11
+label	draft-v12
+label	draft-v13
+label	draft-v8
+label	draft-v9
+label	main
+label	standard-v5
+label	standard-v6
+label	standard-v7
+label	v10 alpha feature PRs
+label	v10 base
+label	v10 reviewed features
+label	v10-alpha
+label	v11 alpha feature PRs
+label	v11 base
+label	v11 reviewed features
+label	v11-alpha
+label	v12 alpha feature PRs
+label	v12 base
+label	v12 reviewed features
+label	v13 alpha feature PRs
+label	v13 base
+label	v13 reviewed features
+label	v7 features
+label	v8 features
+label	v9 alpha feature PRs
+label	v9 base
+label	v9 reviewed features
+label	v9-alpha
+preamble-title	C# Standard - Version and Feature Branches
+type	gitGraph

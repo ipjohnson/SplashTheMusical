@@ -1,0 +1,29 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1c02c7bf29b89763
+box	edge	AGENT --> KB	994.578	347.442	282	7.958
+box	edge	AGENT --> VALIDATE	994.578	391.2	56	5.1
+box	edge	Config --> PRECOMPUTE	388	317.9	80	67.6
+box	edge	DISCOVER --> DISPATCH	188	103.5	20	0
+box	edge	DISPATCH --> PRECOMPUTE	364	103.5	104	157.6
+box	edge	KB --> PRECOMPUTE	628	289.5	652.578	36.226
+box	edge	PR --> PRECOMPUTE	628	232.509	836.578	115.224
+box	edge	PRECOMPUTE --> AGENT	624	332.1	214.578	23.3
+box	edge	PROMPT --> AGENT	364	391.2	474.578	6.3
+box	edge	VALIDATE --> PR	1206.578	363.067	254	36.091
+box	edge-label	PR --> PRECOMPUTE	1309	211.009	87.156	42
+box	edge-label	PRECOMPUTE --> AGENT	684	333.9	98.578	42
+box	group	Config	188	211	200	233
+box	group	subGraph1	12	12	376	159
+box	group	subGraph2	448	145.5	782.578	316.3
+box	node	AGENT	842.578	308.8	152	129
+box	node	DISCOVER	36	60	152	87
+box	node	DISPATCH	212	81	152	45
+box	node	KB	1280.578	294.009	144	85.149
+box	node	PR	1464.578	322.4	152	66
+box	node	PRECOMPUTE	472	193.5	152	192
+box	node	PROMPT	212	375	152	45
+box	node	VALIDATE	1054.578	363.3	152	66
+box	node	YAML	212	259	152	66
+canvas	4	4	1620.578	465.8
+font	Liberation Sans	964

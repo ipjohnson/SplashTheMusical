@@ -1,0 +1,13 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cb88eb8d2c11646d
+box	nonterminal	route / id	509.469	97.5	32.453	37
+box	nonterminal	route / resource	342.766	97.5	82.25	37
+box	rule	route	0	10	576.922	192
+box	terminal	route / /api/	262.516	97.34	50.25	37.32
+box	terminal	route / DELETE	130.266	165	82.25	37
+box	terminal	route / GET	144.945	30	52.891	37
+box	terminal	route / POST	139.609	75	63.563	37
+box	terminal	route / PUT	145.391	120	52	37
+canvas	0	0	596.922	240
+font	Liberation Sans	78

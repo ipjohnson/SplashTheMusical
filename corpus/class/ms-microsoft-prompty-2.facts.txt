@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d60571da572e69d4
+accept	yes
+annotation	StreamChunk	«abstract»
+attribute	StreamChunk	+string kind
+attribute	TextChunk	+string kind
+attribute	TextChunk	+string value
+class	StreamChunk	StreamChunk
+class	TextChunk	TextChunk
+config	class.hideEmptyMembersBox	true
+config	class.look	"handDrawn"
+config	look	"handDrawn"
+config	theme	"redux-color"
+drawn	yes
+preamble-config	class.hideEmptyMembersBox	true
+preamble-config	look	"handDrawn"
+preamble-config	theme	"colorful"
+preamble-title	TextChunk
+relation	StreamChunk	TextChunk	triangle	none	solid
+type	classDiagram

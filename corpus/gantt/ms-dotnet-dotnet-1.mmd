@@ -1,0 +1,16 @@
+gantt
+    title Execution of a PR in our CI
+    dateFormat DDDD
+    axisFormat %j
+    section GH PR
+    Send PR using AZDO Plugin   : prCreate, 001, 1d
+    Workitem Analysis           : analysis, after lookup, 1d
+    Merge Step                  : after analysis, 1d
+    section Azure DevOps
+    Build Runtimes and Libs   : build, after prCreate, 1d
+    Build Tests               : buildTest, after build, 1d
+    section Helix
+    Run Tests                       : test, after buildTest, 1d
+    Report Tests to Azure DevOps    : testReport, after test, 1d
+    section Known Issues Infrastructure
+    Lookup known strings in issues  : lookup, after testReport, 1d

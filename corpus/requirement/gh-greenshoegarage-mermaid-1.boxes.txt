@@ -1,0 +1,9 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f01af46f0d119684
+box	element	offline_test	69.984	12	166.813	124
+box	relation	offline_test --> local_first	153.391	136	0	101
+box	relation-label	offline_test --> local_first	114.391	176	77.063	21
+box	requirement	local_first	12	237	282.781	166
+canvas	4	4	298.781	407
+font	Liberation Sans	344

@@ -4,7 +4,8 @@ A diagram can carry an animation in its front matter's `animation:` block. STM's
 plays, pauses and steps it with a control bar. mermaid.js, GitHub and every other Mermaid renderer ignore the block and
 draw the finished diagram, so an animated source stays a valid Mermaid source.
 
-STM animates flowcharts, sequence diagrams and state diagrams. Each example below is the SVG `stm render` writes from the source shown
+STM animates flowcharts, sequence diagrams, ZenUML diagrams, state diagrams, and class, ER and requirement diagrams, whose relations a
+route names by their ends. Each example below is the SVG `stm render` writes from the source shown
 above it, with the control bar this site draws. Each diagram plays as soon as it is shown. After its last step it
 holds the final state for a rest and plays again, without the leading steps that only reveal the diagram.
 
@@ -26,8 +27,9 @@ gives in short.
 A preset is one word. `build` reveals the diagram in its natural order, `trace` runs a dot along each edge or message in
 the order the source writes them, `pulse` raises each node in turn, `flow` marches dashes along every edge and `play`
 draws each edge or message from its sender to its receiver. `auto` picks the story of the diagram's type: a flowchart
-flows along its longest path, a sequence or ZenUML diagram plays its messages, and a state diagram runs each of its
-transitions in turn. A
+flows along its longest path, a sequence or ZenUML diagram plays its messages, a state diagram runs each of its
+transitions in turn, an architecture or C4 diagram flows along its longest path, and a C4 dynamic diagram plays its
+numbered relations in order. A
 preset takes options as a map, such as the time of one step and whether the animation repeats.
 
 <<< @/public/animation/flowchart-preset.mmd{yaml}
@@ -160,6 +162,24 @@ does not have is a problem that names the transitions the state has.
 <<< @/public/animation/state-run.mmd{yaml}
 
 <AnimatedDiagram name="state-run" />
+
+## Architecture and C4 diagrams
+
+An architecture or C4 diagram animates as a flowchart does. Name a service, a junction, a group, a C4 element or a
+boundary by its id or alias, or by its title or label. `A -> B` names the edge or relation between two of them,
+whichever sides an architecture edge leaves and enters, and `|text|` its title or label. A C4 dynamic diagram numbers
+its relations, so `play: 1..3` draws the first three in one step and `3` names the third. Quote a number that is a key,
+as in `mark: { "2": warn }`.
+
+```yaml
+animation:
+  steps:
+    - label: The controller checks the user
+      play: 1..2
+      mark: { "2": warn }
+    - play: 3
+      callout: { at: "3", text: one row }
+```
 
 ## Tracks and marks
 

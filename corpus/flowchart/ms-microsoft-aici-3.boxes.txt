@@ -1,0 +1,39 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 155467f0bc35be90
+box	edge	0 --> const	164	350.51	124.383	111.685
+box	edge	0 --> i	164	132.441	124.016	205.57
+box	edge	0 --> id	164	200.089	891.998	149.455
+box	edge	const --> bot	385.686	462.195	103.602	0
+box	edge	const --> const	327.484	395.544	23.101	21.453
+box	edge	i --> id	382.257	23	673.741	145.32
+box	edge	i --> if	382.257	150.95	144.573	109.137
+box	edge	i --> in	386.053	132.441	148.621	5.284
+box	edge	id --> id	1082.587	130.378	14.551	20.792
+box	edge	if --> id	607.745	192.147	444.291	67.94
+box	edge	in --> id	621.219	148.378	430.817	35.827
+box	edge	in --> int	621.219	85.96	179.427	41.11
+box	edge	int --> id	888.568	85.96	163.469	90.302
+box	edge-label	0 --> const	224	451.195	28.016	21
+box	edge-label	0 --> i	232.562	121.441	10.891	21
+box	edge-label	0 --> id	544.006	338.544	50.563	21
+box	edge-label	const --> bot	426.053	451.195	27.234	21
+box	edge-label	const --> const	325.027	370.544	28.016	21
+box	edge-label	i --> id	685.287	12	79.359	21
+box	edge-label	i --> if	433.834	249.086	11.672	21
+box	edge-label	i --> in	431.881	126.724	15.578	21
+box	edge-label	id --> id	1066.129	105.378	47.469	21
+box	edge-label	if --> id	822.873	249.086	47.469	21
+box	edge-label	in --> id	810.818	167.921	71.578	21
+box	edge-label	in --> int	719.131	74.96	11.672	21
+box	edge-label	int --> id	928.568	74.96	47.469	21
+box	node	0	12	321.76	152	45
+box	node	bot	493.287	439.695	152	45
+box	node	const	292.383	415.544	93.303	93.303
+box	node	i	292.016	85.422	94.037	94.037
+box	node	id	1056.036	150.378	67.653	67.653
+box	node	if	530.83	221.629	76.915	76.915
+box	node	in	538.674	95.764	83.921	83.921
+box	node	int	804.647	44	83.921	83.921
+canvas	4	4	1127.69	512.847
+font	Liberation Sans	326

@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 19239886fe72a8d0
+accept	yes
+actor	Browser	Browser	participant
+actor	Cognito	Cognito	participant
+actor	Envoy Proxy	Envoy Proxy	participant
+actor	S3	S3	participant
+block	alt	OK
+config	look	"neo"
+config	theme	"redux-color"
+divider	Unauthorized
+drawn	yes
+message	Browser	Envoy Proxy	solid	filled	GET /
+message	Envoy Proxy	Browser	solid	filled	200 OK
+message	Envoy Proxy	Browser	solid	filled	401 Unauthorized
+message	Envoy Proxy	Cognito	solid	filled	Get and cache jwks.json
+message	Envoy Proxy	Envoy Proxy	solid	filled	Validate iss, aud
+message	Envoy Proxy	Envoy Proxy	solid	filled	Validate signature
+message	Envoy Proxy	S3	solid	filled	GET /index.hml
+type	sequence

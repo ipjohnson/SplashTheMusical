@@ -1,0 +1,45 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ece92b52e519ea0d
+box	edge	Agent --> DTS	904.694	601.54	666.047	183.46
+box	edge	Agent --> OpenAI	900.694	75	670.047	506.38
+box	edge	Agent --> Orch	900.694	408	117.797	183.46
+box	edge	Agent --> Redis	900.694	611.62	670.047	202.911
+box	edge	DestAgent --> OpenAI	1198.491	493	372.25	14.75
+box	edge	ItinAgent --> OpenAI	1198.491	383	372.25	111.017
+box	edge	LocalAgent --> OpenAI	1198.491	163	372.25	322.377
+box	edge	Orch --> DTS	1226.491	583.531	344.25	19.469
+box	edge	Redis --> UI	514.444	745.181	1060.297	149.319
+box	edge	Stream --> Redis	1198.491	621.183	372.25	130.42
+box	edge	UI --> Agent	510.444	596.5	234.25	139.881
+box	edge	User --> UI	183.975	740.781	170.469	0
+box	edge-label	Agent --> DTS	1340.272	719.934	34.688	24
+box	edge-label	Agent --> OpenAI	1342.054	218.75	31.125	24
+box	edge-label	Agent --> Orch	972.694	395.5	25.797	24
+box	edge-label	Agent --> Redis	1333.163	802.031	48.906	24
+box	edge-label	DestAgent --> OpenAI	1342.054	495.25	31.125	24
+box	edge-label	ItinAgent --> OpenAI	1342.054	417.75	31.125	24
+box	edge-label	LocalAgent --> OpenAI	1342.054	285.25	31.125	24
+box	edge-label	Orch --> DTS	1340.272	571.031	34.688	24
+box	edge-label	Redis --> UI	974.585	882	32.016	24
+box	edge-label	Stream --> Redis	1326.491	673.434	62.25	24
+box	edge-label	UI --> Agent	644.444	584	30.25	24
+box	edge-label	User --> UI	223.975	728.281	60.469	24
+box	group	Backend	724.694	12	521.797	785
+box	group	Client	334.444	665.781	200	123
+box	group	Orch	1022.491	88	200	685
+box	group	Services	1550.741	407.017	200	429.297
+box	node	Agent	748.694	560.5	152	72
+box	node	Approve	1046.491	237	152	72
+box	node	Book	1046.491	579	152	48
+box	node	DTS	1574.741	562.017	144	112.149
+box	node	DestAgent	1046.491	457	152	72
+box	node	ItinAgent	1046.491	359	152	48
+box	node	LocalAgent	1046.491	139	152	48
+box	node	OpenAI	1574.741	464.017	152	48
+box	node	Redis	1574.741	724.166	144	88.149
+box	node	Stream	1046.491	677	152	72
+box	node	UI	358.444	716.781	152	48
+box	node	User	12	716.781	171.975	48
+canvas	4	4	1754.741	910
+font	Liberation Sans	540

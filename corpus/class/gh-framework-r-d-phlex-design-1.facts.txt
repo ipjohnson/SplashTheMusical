@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source acb4db344b9a6ba3
+accept	yes
+class	SRBeamBranch	SRBeamBranch
+class	SRCommonRecoBranch	SRCommonRecoBranch
+class	SRDetectorMetaBranch	SRDetectorMetaBranch
+class	SRFDBranch	SRFDBranch
+class	SRNDBranch	SRNDBranch
+class	SRTruthBranch	SRTruthBranch
+class	StandardRecord	StandardRecord
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+relation	StandardRecord	SRBeamBranch	diamond-filled	none	solid	beam	1
+relation	StandardRecord	SRCommonRecoBranch	diamond-filled	none	solid	common	1
+relation	StandardRecord	SRDetectorMetaBranch	diamond-filled	none	solid	meta	1
+relation	StandardRecord	SRFDBranch	diamond-filled	none	solid	fd	1
+relation	StandardRecord	SRNDBranch	diamond-filled	none	solid	nd	1
+relation	StandardRecord	SRTruthBranch	diamond-filled	none	solid	mc	1
+type	classDiagram

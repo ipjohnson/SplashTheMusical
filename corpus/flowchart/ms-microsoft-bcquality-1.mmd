@@ -1,0 +1,8 @@
+flowchart LR
+    O[Host or orchestrator] -->|1 trigger + task context| A[Agent]
+    A -->|2 invoke entry.md| E[Entry<br/>routing skill]
+    E -->|3 dispatch record| A
+    A -->|4 invoke dispatched skill| S[Action skill<br/>e.g. al-code-review]
+    S -->|5 execute| P[Source → Relevance<br/>→ Worklist → Action<br/>reading READ · DO on demand]
+    P -->|6 emit| R[Findings report<br/>or read-only guidance report]
+    R -->|7 integrate| O

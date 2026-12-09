@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0db126a8b97bcda2
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	CPE	COSMOS	none	arrow	solid
+edge	SPE	STG	none	arrow	solid
+edge	VM	CPE	none	arrow	solid	managed identity
+edge	VM	SPE	none	arrow	solid	managed identity
+group	PESUB	private-endpoints subnet 10.0.2.0/24	CPE,SPE
+group	RG	Resource group	COSMOS,STG,VNET
+group	VMSUB	vm subnet 10.0.1.0/24	VM
+group	VNET	VNet 10.0.0.0/16	PESUB,VMSUB
+node	COSMOS	Cosmos DB serverless, AAD-only public access Disabled	rect
+node	CPE	Cosmos private endpoint	rect
+node	SPE	Blob private endpoint	rect
+node	STG	Storage account public access Disabled	rect
+node	VM	Linux VM system-assigned identity runs the SDK	rect
+type	flowchart-v2

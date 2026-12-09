@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a96df85bbc7a5cc5
+box	entity	CODEBASE	12	12	383.172	357.75
+box	entity	CODEBASE_REVISION	151.605	470.75	389.391	318
+box	entity	REQUEST	435.172	288.75	107.688	81
+box	relation	CODEBASE --> CODEBASE_REVISION	203.586	369.75	81.15	101
+box	relation	REQUEST --> CODEBASE_REVISION	407.866	369.75	81.15	101
+box	relation-label	CODEBASE --> CODEBASE_REVISION	192.086	409.75	22.578	21
+box	relation-label	REQUEST --> CODEBASE_REVISION	470.016	409.75	37.359	21
+canvas	4	4	546.859	792.75
+font	Liberation Sans	1016

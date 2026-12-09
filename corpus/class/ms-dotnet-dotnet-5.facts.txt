@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6af5768685c4cbfc
+accept	yes
+attribute	DynamicStaticsInfo	StaticsPointer m_pGCStatics
+attribute	DynamicStaticsInfo	StaticsPointer m_pNonGCStatics
+attribute	GenericStaticsInfo	FieldDesc* m_pFieldDescs
+attribute	MethodTable	MethodTableAuxiliaryData* m_pAuxData
+attribute	ThreadStaticsInfo	TLSIndex GCTlsIndex
+attribute	ThreadStaticsInfo	TLSIndex NonGCTlsIndex
+class	DynamicStaticsInfo	DynamicStaticsInfo
+class	GenericStaticsInfo	GenericStaticsInfo
+class	MethodTable	MethodTable
+class	MethodTableAuxiliaryData	MethodTableAuxiliaryData
+class	ThreadStaticsInfo	ThreadStaticsInfo
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+relation	MethodTable	MethodTableAuxiliaryData	none	arrow	solid
+relation	MethodTableAuxiliaryData	DynamicStaticsInfo	none	arrow	solid	If has static variables
+relation	MethodTableAuxiliaryData	GenericStaticsInfo	none	arrow	solid	If is generic and has static variables
+relation	MethodTableAuxiliaryData	ThreadStaticsInfo	none	arrow	solid	If has thread local static variables
+type	classDiagram

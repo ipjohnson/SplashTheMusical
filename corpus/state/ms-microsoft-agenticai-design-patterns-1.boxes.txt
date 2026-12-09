@@ -1,0 +1,28 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bfb6bfbb991a31bc
+box	edge	Active --> Active	195.445	285.083	20	4.333
+box	edge	Active --> Deleted	312.445	305.75	232.445	234.75
+box	edge	Active --> Expired	112	305.75	173	157.75
+box	edge	Active --> Expired #2	283.445	305.75	30.555	157.75
+box	edge	Allocated --> Active	283.445	164	141.362	99.25
+box	edge	Deleted --> [*]end@root	413.698	583	131.193	54.5
+box	edge	Expired --> Allocated	343	169.5	321.891	299.5
+box	edge	Expired --> [*]end@root	314	506	101.693	131.5
+box	edge	[*]start@root --> Allocated	444.141	26	0	95.5
+box	edge-label	Active --> Active	66.914	276.75	124.531	21
+box	edge-label	Active --> Deleted	415.391	367	200	42
+box	edge-label	Active --> Expired	12	367	200	42
+box	edge-label	Active --> Expired #2	232	377.5	163.391	21
+box	edge-label	Allocated --> Active	227.445	204	111.313	21
+box	edge-label	Expired --> Allocated	564.891	265	200	42
+box	edge-label	Expired --> [*]end@root	240	554	147.109	21
+box	edge-label	[*]start@root --> Allocated	356.641	66	174.297	21
+box	node	Active	215.445	268.75	136	37
+box	node	Allocated	376.141	127	136	37
+box	node	Deleted	476.891	546	136	37
+box	node	Expired	246	469	136	37
+box	node	[*]end@root	408.693	643	14.013	14
+box	node	[*]start@root	437.141	12	14	14
+canvas	4	4	768.891	661
+font	Liberation Sans	506

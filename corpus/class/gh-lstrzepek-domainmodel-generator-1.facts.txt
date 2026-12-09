@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e84c4ead2703e9d9
+accept	yes
+annotation	CustomerType	«enumeration»
+attribute	Address	+String City
+attribute	Address	+String Street
+attribute	Customer	+Address BusinessAddress
+attribute	Customer	+CustomerType Type
+attribute	Customer	+DateTime CreateDate
+attribute	Customer	+Guid Id
+attribute	Customer	+Int32 Age
+attribute	Customer	+List<ContactDetails> Contacts
+attribute	CustomerType	+Company
+attribute	CustomerType	+Individual
+attribute	Sale	+List<Guid> CustomerId
+class	Address	Address
+class	ContactDetails	ContactDetails
+class	Customer	Customer
+class	CustomerType	CustomerType
+class	Sale	Sale
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+relation	Customer	Address	none	arrow	solid
+relation	Customer	ContactDetails	none	arrow	solid
+relation	Customer	CustomerType	none	arrow	solid
+relation	Sale	Customer	none	arrow	solid
+type	classDiagram

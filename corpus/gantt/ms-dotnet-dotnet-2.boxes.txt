@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2ab37d7b82ae4509
+box	section	FsLSP	10	92	33.016	12
+box	section	Vsix	10	164	20.781	12
+box	task	FsLSP / Add projects for FsLSP and FsLSPServer	234	74	158	20
+box	task	FsLSP / Choose LSP library	75	50	159	20
+box	task	FsLSP / Connect to NewVsix	551	122	158	20
+box	task	FsLSP / Implement dummy LSP server using the library	392	98	159	20
+box	task	Vsix / Implement NewVsix prototype with dummy or some existing LSP server	234	170	317	20
+box	task	Vsix / Investigate options for NewVsix	75	146	159	20
+box	task-text	FsLSP / Add projects for FsLSP and FsLSPServer	397	77.5	202.781	12.283
+box	task-text	FsLSP / Choose LSP library	107.211	53.5	94.578	12.283
+box	task-text	FsLSP / Connect to NewVsix	580.477	125.5	99.047	12
+box	task-text	FsLSP / Implement dummy LSP server using the library	158.547	101.5	228.453	12.283
+box	task-text	Vsix / Implement NewVsix prototype with dummy or some existing LSP server	-119.266	173.5	348.266	12.283
+box	task-text	Vsix / Investigate options for NewVsix	77.766	149.5	153.469	12.283
+canvas	0	0	784	244
+font	Liberation Sans	466

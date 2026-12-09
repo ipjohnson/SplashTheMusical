@@ -6,3 +6,8 @@ docs-c4-003	L3
 e2e-c4-nightly-check-elements-person-and-person-ext	L3
 bug #257
 docs-c4-006	L3
+bug #644
+gh-creadri-sebastianjs-1	L3
+gh-maxbogus-idea-to-spec-framework-2	L3
+gh-rickalves-ibieats-1	L3
+ms-azure-samples-holiday-peak-hub-1	L3

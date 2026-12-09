@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 27b1242e30c40880
+accept	yes
+actor	CNI	CNI	participant
+actor	CNS	CNS	participant
+actor	Filesystem queue	Filesystem queue	participant
+block	alt	CNS Responds
+block	alt	IP Released
+block	loop
+config	look	"neo"
+config	theme	"redux-color"
+divider	CNS unresponsive
+divider	Error response
+drawn	yes
+message	CNI	CNS	solid	filled	Release IP
+message	CNI	Filesystem queue	solid	filled	Write delete Pod intent
+message	CNS	CNI	solid	filled	Error
+message	CNS	CNI	solid	filled	Released IP
+message	CNS	CNI	solid	filled	[No response]
+message	CNS	Filesystem queue	solid	filled	List-watch for Pod deletes
+message	Filesystem queue	CNS	solid	filled
+type	sequence

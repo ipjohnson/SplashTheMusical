@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ceef2dc0202d8e65
+accept	yes
+actor	Connection	Connection	participant
+actor	DB	Database	participant
+actor	Game	Game	participant
+actor	Profile	Profile	participant
+actor	Publisher	Publisher	participant
+actor	Runtime	Room runtime	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Connection	Runtime	solid	filled	Packet plus receive timestamp
+message	Game	Connection	solid	filled	Game-host packet
+message	Profile	DB	solid	filled	Persist result or tournament event
+message	Profile	Publisher	dashed	filled	Publish accepted standings or status
+message	Publisher	Game	dashed	filled	Send bounded packet updates
+message	Runtime	Profile	solid	filled	Capture receipt context
+message	Runtime	Profile	solid	filled	Deliver confirmed packet or transfer event
+message	Runtime	Runtime	solid	filled	Update roster and transfer state
+type	sequence

@@ -1,0 +1,39 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2438a143a2069c2b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AddParameters	[*]end@DownloadAllFiles	none	arrow	solid
+edge	DownloadAllFiles	ExecuteScripts	none	arrow	solid
+edge	ExecuteScript	[*]end@ExecuteScripts	none	arrow	solid
+edge	ExecuteScripts	[*]end@root	none	arrow	solid
+edge	GetFile	AddParameters	none	arrow	solid
+edge	GetManifest	DownloadAllFiles	none	arrow	solid
+edge	Initialize	GetManifest	none	arrow	solid
+edge	RunScript	[*]end@ExecuteScript	none	arrow	solid
+edge	ScriptProperties	RunScript	none	arrow	solid
+edge	[*]start@DownloadAllFiles	GetFile	none	arrow	solid
+edge	[*]start@ExecuteScript	ScriptProperties	none	arrow	solid
+edge	[*]start@ExecuteScripts	ExecuteScript	none	arrow	solid
+edge	[*]start@root	Initialize	none	arrow	solid
+group	DownloadAllFiles	Download All Files: Loop through all files	AddParameters,GetFile,[*]end@DownloadAllFiles,[*]start@DownloadAllFiles
+group	ExecuteScript	Execute Script passing script file object	RunScript,ScriptProperties,[*]end@ExecuteScript,[*]start@ExecuteScript
+group	ExecuteScripts	Execute All Scripts: Loop through all files	ExecuteScript,[*]end@ExecuteScripts,[*]start@ExecuteScripts
+node	AddParameters	Add file parameters to script file object	rounded
+node	GetFile	Download File to local folder	rounded
+node	GetManifest	Download and parse manifest file (get script files information)	rounded
+node	Initialize	Get source URI (github branch) and target folder	rounded
+node	RunScript	RunScript	rounded
+node	ScriptProperties	Receives ScriptProperties object (file)	rounded
+node	[*]end@DownloadAllFiles		fr-circ
+node	[*]end@ExecuteScript		fr-circ
+node	[*]end@ExecuteScripts		fr-circ
+node	[*]end@root		fr-circ
+node	[*]start@DownloadAllFiles		sm-circ
+node	[*]start@ExecuteScript		sm-circ
+node	[*]start@ExecuteScripts		sm-circ
+node	[*]start@root		sm-circ
+preamble-title	Runbook Entrypoint Script (bootstrap)
+type	stateDiagram

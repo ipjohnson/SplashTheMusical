@@ -1,0 +1,37 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5ad9d75d225100bb
+box	actor	API	1000	0	201	73
+box	actor	Browser	0	0	150	73
+box	actor	GW	743	0	207	73
+box	actor	Identity	486	0	207	73
+box	actor	WebMVC	286	0	150	73
+box	actor-bottom	API	1000	637	201	73
+box	actor-bottom	Browser	0	637	150	73
+box	actor-bottom	GW	743	637	207	73
+box	actor-bottom	Identity	486	637	207	73
+box	actor-bottom	WebMVC	286	637	150	73
+box	message	API --> API	1101.5	585.381	45	23.238
+box	message	Browser --> Identity	76	205	506.5	0
+box	message	Browser --> WebMVC	76	117	278	0
+box	message	Browser --> WebMVC #2	76	293	278	0
+box	message	Browser --> WebMVC #3	76	381	278	0
+box	message	GW --> API	847.5	543	246	0
+box	message	GW --> GW	847.5	467.381	45	23.238
+box	message	Identity --> Browser	82	249	506.5	0
+box	message	WebMVC --> Browser	82	161	278	0
+box	message	WebMVC --> Browser #2	82	337	278	0
+box	message	WebMVC --> GW	362	425	477.5	0
+box	message-text	API --> API	993.215	563.187	217.57	18.388
+box	message-text	Browser --> Identity	274.294	181.187	109.412	18.388
+box	message-text	Browser --> WebMVC	129.787	93.187	170.426	18.388
+box	message-text	Browser --> WebMVC #2	125.19	269.187	179.62	18.388
+box	message-text	Browser --> WebMVC #3	143.395	357.187	143.21	18.388
+box	message-text	GW --> API	914.975	519.187	112.05	18.388
+box	message-text	GW --> GW	747.821	445.187	200.358	18.388
+box	message-text	Identity --> Browser	253.183	225.187	163.635	18.388
+box	message-text	WebMVC --> Browser	112.933	137.187	216.134	18.388
+box	message-text	WebMVC --> Browser #2	140.071	313.187	161.859	18.388
+box	message-text	WebMVC --> GW	491.17	401.187	219.66	18.388
+canvas	-50	-10	1310.5	761
+font	Liberation Sans	864

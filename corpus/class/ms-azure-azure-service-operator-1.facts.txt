@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e23f5a6434cd9aff
+accept	yes
+annotation	Role	«oneof»
+attribute	MarkerProperties	Exam string
+attribute	MarkerProperties	Strictness string
+attribute	RoleProperties	FinishDate optional
+attribute	RoleProperties	StartDate date
+attribute	StudentProperties	Class string
+attribute	StudentProperties	Grade string
+attribute	TeacherProperties	Subject string
+attribute	TeacherProperties	Tenure bool
+attribute	TutorProperties	Class string
+attribute	TutorProperties	Timeslot string
+class	MarkerProperties	MarkerProperties
+class	Role	Role
+class	RoleProperties	RoleProperties
+class	StudentProperties	StudentProperties
+class	TeacherProperties	TeacherProperties
+class	TutorProperties	TutorProperties
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+relation	Role	MarkerProperties	none	arrow	solid	Marker
+relation	Role	RoleProperties	diamond-filled	none	solid
+relation	Role	StudentProperties	none	arrow	solid	Student
+relation	Role	TeacherProperties	none	arrow	solid	Teacher
+relation	Role	TutorProperties	none	arrow	solid	Tutor
+type	classDiagram

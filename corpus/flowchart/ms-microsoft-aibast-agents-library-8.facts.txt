@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0458e27cf26f999d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	n_WL_01	n_WL_02	none	arrow	solid
+edge	n_WL_02	n_WL_03	none	arrow	solid
+edge	n_WL_03	n_WL_04	none	arrow	solid
+edge	n_WL_04	n_WL_05	none	arrow	solid
+edge	n_WL_05	n_WL_06	none	arrow	solid
+node	n_WL_01	WL-01: win_loss_overview Sales Operations Manager Perform pattern recognition and trend analysis to identify actionable …	rect
+node	n_WL_02	WL-02: root_cause_analysis Enablement Manager Analyze buyer feedback and loss reasons to prioritize addressable gaps…	rect
+node	n_WL_03	WL-03: counter_strategies Enablement Manager Generate targeted strategies and enablement content to equip teams for…	rect
+node	n_WL_04	WL-04: revenue_impact Sales Leader Generate targeted strategies and enablement content to equip teams for…	rect
+node	n_WL_05	WL-05: board_presentation Sales Leader Perform pattern recognition and trend analysis to identify actionable …	rect
+node	n_WL_06	WL-06: action_summary Sales Operations Manager Generate targeted strategies and enablement content to equip teams for…	rect
+type	flowchart-v2

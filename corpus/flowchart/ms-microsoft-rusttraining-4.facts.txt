@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 714fa958f0d8c27c
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	E	I	none	arrow	solid
+edge	E	M	none	arrow	solid
+edge	E	Q	none	arrow	solid
+edge	E	T	none	arrow	solid
+node	E	enum Message	rect
+node	I	Image { url, width, height } 🏷️ tag=1 + 3 fields	rect
+node	M	Move { x, y } 🏷️ tag=3 + 2 fields	rect
+node	Q	Quit 🏷️ tag=2 + no data	rect
+node	T	Text(String) 🏷️ tag=0 + String data	rect
+type	flowchart-v2

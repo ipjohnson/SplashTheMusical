@@ -1,0 +1,41 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a00604f708eb5d60
+box	actor	API	519	0	150	73
+box	actor	Arbiter	731	0	150	73
+box	actor	Bus	1165	0	150	73
+box	actor	Capture	931	0	150	73
+box	actor	Decoders	1365	0	150	73
+box	actor	UI	223	0	150	73
+box	actor	User	0	0	150	73
+box	actor-bottom	API	519	577	150	73
+box	actor-bottom	Arbiter	731	577	150	73
+box	actor-bottom	Bus	1165	577	150	73
+box	actor-bottom	Capture	931	577	150	73
+box	actor-bottom	Decoders	1365	577	150	73
+box	actor-bottom	UI	223	577	150	73
+box	actor-bottom	User	0	577	150	73
+box	message	API --> Arbiter	601	205	198	0
+box	message	API --> UI	305	381	294	0
+box	message	API --> UI #2	305	557	294	0
+box	message	Arbiter --> Bus	813	337	420	0
+box	message	Arbiter --> Capture	813	249	186	0
+box	message	Capture --> Arbiter	813	293	198	0
+box	message	Capture --> Bus	1013	425	220	0
+box	message	Decoders --> Bus	1247	469	198	0
+box	message	UI --> API	305	161	282	0
+box	message	UI --> API #2	305	513	282	0
+box	message	User --> UI	82	117	209	0
+box	message-text	API --> Arbiter	625.897	181.796	142.207	18.54
+box	message-text	API --> UI	381.453	357.796	135.107	18.54
+box	message-text	API --> UI #2	335.907	533.796	226.185	18.54
+box	message-text	Arbiter --> Bus	948.897	313.796	142.207	18.54
+box	message-text	Arbiter --> Capture	854.412	225.796	97.176	18.54
+box	message-text	Capture --> Arbiter	860.798	269.796	96.403	18.54
+box	message-text	Capture --> Bus	1038.259	401.796	163.483	18.54
+box	message-text	Decoders --> Bus	1292.787	445.796	100.427	18.54
+box	message-text	UI --> API	353.823	137.796	178.354	18.54
+box	message-text	UI --> API #2	344.971	489.796	196.057	18.54
+box	message-text	User --> UI	107.57	93.796	152.861	18.54
+canvas	-50	-50	1615	741
+font	Liberation Sans	726

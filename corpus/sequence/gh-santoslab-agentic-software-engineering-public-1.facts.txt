@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7c7af77ab1cb92ae
+accept	yes
+actor	H	Host / client	participant
+actor	M	Model API	participant
+actor	S	Learn server	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	H	M	solid	filled	Adapted tool results
+message	H	M	solid	filled	Documentation task and available tool context
+message	H	S	solid	filled	Route each request through tools/call
+message	M	H	dashed	filled	Explanation and citation
+message	M	H	dashed	filled	Search + fetch requests in one response
+message	S	H	dashed	filled	Source material for each request
+note	over	H,S	Configured provider, discovered tools, selected schemas loaded
+note	over	H,S	Schematic routing, execution concurrency not measured
+type	sequence

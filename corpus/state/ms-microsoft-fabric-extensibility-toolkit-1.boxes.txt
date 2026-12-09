@@ -1,0 +1,17 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 96da658434bc3469
+box	edge	DefaultView --> EmptyView	138.201	169.5	35.034	95.5
+box	edge	DefaultView --> [*]end@root	118.867	302	0	95.5
+box	edge	EmptyView --> DefaultView	64.5	164	35.034	95.5
+box	edge	[*]start@root --> EmptyView	118.867	26	0	95.5
+box	edge-label	DefaultView --> EmptyView	136.234	204	73.922	21
+box	edge-label	DefaultView --> [*]end@root	83.367	342	70.828	21
+box	edge-label	EmptyView --> DefaultView	12	204	104.234	21
+box	edge-label	[*]start@root --> EmptyView	62.367	66	112.828	21
+box	node	DefaultView	50.867	265	136	37
+box	node	EmptyView	50.867	127	136	37
+box	node	[*]end@root	111.867	403	14.013	14
+box	node	[*]start@root	111.867	12	14	14
+canvas	4	4	214.156	421
+font	Liberation Sans	148

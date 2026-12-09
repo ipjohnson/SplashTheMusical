@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8ece160ba5d41656
+accept	yes
+actor	S0	shard-0	participant
+actor	S1	shard-1	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	S0	S1	solid	filled	CreatedStream event
+message	S1	S1	dashed	filled	Yield to executor
+message	S1	S1	dashed	filled	Yield to executor
+message	S1	S1	solid	filled	Handle CreateStream (local request)
+message	S1	S1	solid	filled	Handle CreatedStream (background task)
+message	S1	S1	solid	filled	Resume order is non-deterministic
+note	over	S0,S1	T2: shard-0 broadcasts CreatedStream event
+note	over	S1	T0: shard-1 receives local CreateStream request
+note	over	S1	T1: local handler hits .await and yields
+note	over	S1	T3: background event task on shard-1 starts
+note	over	S1	T4: background handler hits .await and yields
+note	over	S1	T5: executor can resume either task first
+type	sequence

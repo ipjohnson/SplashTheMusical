@@ -1,0 +1,15 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0677cd365740dbfa
+box	entity	AUTHORS	264.375	311.75	210.438	159
+box	entity	BOOKS	24.063	232.25	200.313	238.5
+box	entity	CATEGORY	12	12	224.438	119.25
+box	entity	PUBLISHES	107.039	571.75	279.734	198.75
+box	relation	AUTHORS --> PUBLISHES	290.195	470.75	79.398	101
+box	relation	BOOKS --> PUBLISHES	124.219	470.75	79.398	101
+box	relation	CATEGORY --> BOOKS	124.219	131.25	0	101
+box	relation-label	AUTHORS --> PUBLISHES	340.094	510.75	58.391	21
+box	relation-label	BOOKS --> PUBLISHES	99.219	510.75	49.047	21
+box	relation-label	CATEGORY --> BOOKS	95.719	171.25	56.797	21
+canvas	4	4	478.813	774.5
+font	Liberation Sans	538

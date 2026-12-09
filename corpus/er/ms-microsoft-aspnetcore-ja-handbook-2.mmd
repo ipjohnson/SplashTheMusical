@@ -1,0 +1,19 @@
+erDiagram
+    accTitle: Blogs と Posts のテーブル構成
+    accDescr: Blogs テーブルと Posts テーブルが 1 対多で関連する。Blogs は Id・Name・Rating を、Posts は Id・Title・PublishedAt・外部キー BlogId を持つ。
+    Blogs ||--o{ Posts : "1 対多"
+
+    Blogs {
+        型 列名 "制約と説明"
+        int Id PK "ブログ ID（自動採番）"
+        nvarchar Name "ブログ名（必須）"
+        int Rating "評価（必須）"
+    }
+
+    Posts {
+        型 列名 "制約と説明"
+        int Id PK "投稿 ID（自動採番）"
+        nvarchar Title "投稿のタイトル（必須）"
+        datetimeoffset PublishedAt "公開日時（必須）"
+        int BlogId FK "所属するブログの Id"
+    }

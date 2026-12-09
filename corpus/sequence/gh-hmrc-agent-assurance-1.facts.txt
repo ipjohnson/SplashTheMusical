@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 04816aed14f75ea1
+accept	yes
+actor	Upstream	Upstream	participant
+actor	agent-assurance	agent-assurance	participant
+actor	agent-assurance-mongo	agent-assurance-mongo	participant
+actor	des	des	participant
+block	alt	if UK AMLS details found
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Upstream	agent-assurance	solid	filled	GET /amls/arn/:arn
+message	agent-assurance	Upstream	dashed	filled	AMLS details response
+message	agent-assurance	agent-assurance-mongo	solid	filled	Read: Get AMLS details by ARN
+message	agent-assurance	des	solid	filled	GET /anti-money-laundering/subscription/:amlsRegistrationNumber/status
+message	agent-assurance-mongo	agent-assurance	dashed	filled	AMLS details
+message	des	agent-assurance	dashed	filled	AMLS subscription status
+type	sequence

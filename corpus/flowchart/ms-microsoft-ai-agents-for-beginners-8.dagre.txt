@@ -1,0 +1,36 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e6c9e58fe1603f52
+layout	1
+graph	LR	50	20	50	8	8
+node	Create		152	45
+node	Version		152	45
+node	Evaluate		152	45
+node	Deploy		152	45
+node	Observe		152	45
+node	Improve		152	45
+node	Retire		152	45
+edge	Create	Version	L_Create_Version_0	1	1	0	0	10	c
+edge	Version	Evaluate	L_Version_Evaluate_0	1	1	0	0	10	c
+edge	Evaluate	Deploy	L_Evaluate_Deploy_0	1	1	75.5	21	10	c
+edge	Evaluate	Create	L_Evaluate_Create_0	1	1	56.046875	21	10	c
+edge	Deploy	Observe	L_Deploy_Observe_0	1	1	0	0	10	c
+edge	Observe	Improve	L_Observe_Improve_0	1	1	0	0	10	c
+edge	Improve	Create	L_Improve_Create_0	1	1	0	0	10	c
+edge	Deploy	Retire	L_Deploy_Retire_0	1	1	0	0	10	c
+size	1253.5	169.5
+place	Create	84	139	152	45
+place	Version	286	44	152	45
+place	Evaluate	488	78	152	45
+place	Deploy	765.5	78	152	45
+place	Observe	967.5	30.5	152	45
+place	Improve	1169.5	106.75	152	45
+place	Retire	967.5	125.5	152	45
+route	Create	Version	L_Create_Version_0			107.92105263157895,116.5 185,44 210,44
+route	Version	Evaluate	L_Version_Evaluate_0			362,44 387,44 421.1617647058823,55.5
+route	Evaluate	Deploy	L_Evaluate_Deploy_0	626.75	78	564,78 626.75,78 689.5,78
+route	Evaluate	Create	L_Evaluate_Create_0	286	139	450.74590163934425,100.5 387,139 286,139 185,139 160,139
+route	Deploy	Observe	L_Deploy_Observe_0			813.3421052631579,55.5 866.5,30.5 891.5,30.5
+route	Observe	Improve	L_Observe_Improve_0			1043.5,30.5 1068.5,30.5 1139.6967213114754,84.25
+route	Improve	Create	L_Improve_Create_0			1139.6967213114754,129.25 1068.5,183 967.5,183 866.5,183 765.5,183 626.75,183 488,183 387,183 286,183 185,183 135.64772727272728,161.5
+route	Deploy	Retire	L_Deploy_Retire_0			813.3421052631579,100.5 866.5,125.5 891.5,125.5

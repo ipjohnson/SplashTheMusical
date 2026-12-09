@@ -1,0 +1,17 @@
+flowchart TB
+    subgraph Users["Users & Devices"]
+        PilotUsers["{pilot-group-name}"]
+        Devices["{device-type}"]
+    end
+    subgraph Entra["Microsoft Entra"]
+        Component1["{component-1}"]
+        Component2["{component-2}"]
+        CA["Conditional Access"]
+    end
+    subgraph Target["{target-environment}"]
+        Resource1["{resource-1}"]
+    end
+    Devices --> Component1
+    Component1 --> Component2
+    Component2 --> Resource1
+    CA -.->|"Enforces policy"| Component1

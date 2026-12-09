@@ -1,0 +1,67 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a82d02ebead6da24
+box	edge	Approved --> Blocked	231.5	1332.333	26.5	423.667
+box	edge	Approved --> SendEmail	308.667	1332.333	19.833	254.667
+box	edge	Assignment --> Grant	505.167	2537.333	19.333	125.667
+box	edge	Assignment --> Verify	575.167	2537.333	26	252.667
+box	edge	Catalog --> CatalogInputs	110	619.333	186	125.667
+box	edge	Catalog --> Group	353.333	619.333	199.833	125.667
+box	edge	CatalogInputs --> ConfirmEmail	153	898	127	140
+box	edge	CatalogInputs --> RequestDetails	66	898	1	140
+box	edge	ConfigurePackage --> Policy	553.167	2059	0	36
+box	edge	ConfirmEmail --> Approved	280	1129	0	36
+box	edge	CreateGroup --> VerifyOwners	505.167	1129	26	78
+box	edge	CreatePackage --> ConfigurePackage	505.167	1953	26	36
+box	edge	Grant --> Verify	505.167	2754	26	36
+box	edge	Group --> CreateGroup	505.167	912.333	19.333	125.667
+box	edge	Group --> VerifyOwners	575.167	912.333	26	294.667
+box	edge	Identity --> Catalog	324.667	416	0	36
+box	edge	Inputs --> Identity	324.667	268	0	36
+box	edge	Package --> ConfigurePackage	575.167	1691.333	26	297.667
+box	edge	Package --> CreatePackage	505.167	1691.333	19.333	170.667
+box	edge	Policy --> Workspace	553.167	2207	0	36
+box	edge	Register --> Package	553.167	1488	0	36
+box	edge	RequestDetails --> CatalogInputs	110	945	0	97
+box	edge	SendEmail --> Blocked	302	1657	26.5	99
+box	edge	Start --> Inputs	324.667	120	0	36
+box	edge	Verify --> Complete	553.167	2860	0	36
+box	edge	VerifyOwners --> Register	553.167	1277	0	120
+box	edge	Workspace --> Assignment	553.167	2334	0	36
+box	edge-label	Approved --> Blocked	222.5	1434	17.906	21
+box	edge-label	Approved --> SendEmail	317	1434	22.844	21
+box	edge-label	Assignment --> Grant	496.167	2606	17.906	21
+box	edge-label	Assignment --> Verify	589.667	2606	22.844	21
+box	edge-label	Catalog --> CatalogInputs	101	688	17.906	21
+box	edge-label	Catalog --> Group	541.667	688	22.844	21
+box	edge-label	CatalogInputs --> ConfirmEmail	268.5	981	22.844	21
+box	edge-label	CatalogInputs --> RequestDetails	57	981	17.906	21
+box	edge-label	Group --> CreateGroup	496.167	981	17.906	21
+box	edge-label	Group --> VerifyOwners	589.667	981	22.844	21
+box	edge-label	Package --> ConfigurePackage	589.667	1782.5	22.844	21
+box	edge-label	Package --> CreatePackage	496.167	1782.5	17.906	21
+box	node	Approved	184.5	1169	192	192
+box	node	Assignment	457.667	2374	192	192
+box	node	Blocked	204	1760	152	66
+box	node	Catalog	229.167	456	192	192
+box	node	CatalogInputs	14.5	749	192	192
+box	node	Complete	477.167	2900	152	108
+box	node	ConfigurePackage	477.167	1993	152	66
+box	node	ConfirmEmail	204	1042	152	87
+box	node	CreateGroup	429.167	1042	152	87
+box	node	CreatePackage	429.167	1866	152	87
+box	node	Grant	429.167	2667	152	87
+box	node	Group	457.667	749	192	192
+box	node	Identity	248.667	308	152	108
+box	node	Inputs	248.667	160	152	108
+box	node	Package	457.667	1528	192	192
+box	node	Policy	477.167	2099	152	108
+box	node	Register	477.167	1401	152	87
+box	node	RequestDetails	12	1042	152	66
+box	node	SendEmail	252.5	1591	152	66
+box	node	Start	248.667	12	152	108
+box	node	Verify	477.167	2794	152	66
+box	node	VerifyOwners	477.167	1211	152	66
+box	node	Workspace	477.167	2247	152	87
+canvas	4	4	653.667	3012
+font	Liberation Sans	1796

@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 503975770540735a
+box	actor	A	410	0	150	73
+box	actor	ClientApp	0	0	150	73
+box	actor	opae	200	0	150	73
+box	actor-bottom	A	410	417	150	73
+box	actor-bottom	ClientApp	0	417	150	73
+box	actor-bottom	opae	200	417	150	73
+box	message	A --> opae	282	279	202	0
+box	message	ClientApp --> opae	76	117	192	0
+box	message	opae --> A	276	235	202	0
+box	message	opae --> ClientApp	82	397	192	0
+box	message	opae --> opae	276	159.381	45	23.238
+box	message	opae --> opae #2	276	321.381	45	23.238
+box	message-text	A --> opae	349.188	256.219	67.625	17.18
+box	message-text	ClientApp --> opae	111.961	94.219	120.078	17.32
+box	message-text	opae --> A	307.172	212.219	139.656	17.32
+box	message-text	opae --> ClientApp	153.977	374.219	48.047	17.016
+box	message-text	opae --> opae	129.906	138.219	292.188	17.32
+box	message-text	opae --> opae #2	188.141	300.219	175.695	17.32
+canvas	-50	-10	660	541
+font	Liberation Sans	298

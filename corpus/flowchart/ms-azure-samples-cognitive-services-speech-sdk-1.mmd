@@ -1,0 +1,7 @@
+flowchart LR
+    A[Persist job ID and input identity] --> B[PUT job]
+    B -->|Accepted or response lost| C[GET same ID and reconcile]
+    C -->|Running| C
+    C -->|Succeeded| D[Validate each result and download]
+    D --> E[Persist artifacts before application success]
+    C -->|Failed or local deadline| F[Keep identity for recovery]

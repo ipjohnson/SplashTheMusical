@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 75963c4b11a8bec3
+accept	yes
+actor	Agent	Pulling agent	participant
+actor	Consumer	Consumer	participant
+actor	Queue	Azure Queue Storage	participant
+actor	Receiver	AzureQueueAdapterReceiver	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Agent	Consumer	solid	filled	Deliver
+message	Agent	Receiver	solid	filled	GetQueueMessagesAsync
+message	Agent	Receiver	solid	filled	MessagesDeliveredAsync
+message	Consumer	Agent	dashed	filled	Completed
+message	Queue	Receiver	dashed	filled	Messages + pop receipts
+message	Receiver	Agent	dashed	filled	Batch containers
+message	Receiver	Queue	solid	filled	Delete with pop receipt
+message	Receiver	Queue	solid	filled	Receive visible messages
+type	sequence

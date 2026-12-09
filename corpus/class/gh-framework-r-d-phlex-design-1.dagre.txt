@@ -1,0 +1,32 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source acb4db344b9a6ba3
+layout	1
+graph	TB	50	20	50	8	8
+node	StandardRecord		132.921875	81
+node	SRDetectorMetaBranch		180.375	81
+node	SRBeamBranch		129.828125	81
+node	SRTruthBranch		126.6875	81
+node	SRCommonRecoBranch		186.59375	81
+node	SRFDBranch		110.359375	81
+node	SRNDBranch		111.90625	81
+edge	StandardRecord	SRDetectorMetaBranch	id_StandardRecord_SRDetectorMetaBranch_1	1	1	31.125	21	10	c
+edge	StandardRecord	SRBeamBranch	id_StandardRecord_SRBeamBranch_2	1	1	35.03125	21	10	c
+edge	StandardRecord	SRTruthBranch	id_StandardRecord_SRTruthBranch_3	1	1	18.671875	21	10	c
+edge	StandardRecord	SRCommonRecoBranch	id_StandardRecord_SRCommonRecoBranch_4	1	1	53.6875	21	10	c
+edge	StandardRecord	SRFDBranch	id_StandardRecord_SRFDBranch_5	1	1	11.6875	21	10	c
+edge	StandardRecord	SRNDBranch	id_StandardRecord_SRNDBranch_6	1	1	15.578125	21	10	c
+size	1111.75	249
+place	StandardRecord	584.8671875	48.5	132.921875	81
+place	SRDetectorMetaBranch	98.1875	200.5	180.375	81
+place	SRBeamBranch	303.2890625	200.5	129.828125	81
+place	SRTruthBranch	481.546875	200.5	126.6875	81
+place	SRCommonRecoBranch	688.1875	200.5	186.59375	81
+place	SRFDBranch	886.6640625	200.5	110.359375	81
+place	SRNDBranch	1047.796875	200.5	111.90625	81
+route	StandardRecord	SRDetectorMetaBranch	id_StandardRecord_SRDetectorMetaBranch_1	98.1875	124.5	518.40625,58.87855365599165 98.1875,124.5 98.1875,160
+route	StandardRecord	SRBeamBranch	id_StandardRecord_SRBeamBranch_2	303.2890625	124.5	518.40625,66.43829421230787 303.2890625,124.5 303.2890625,160
+route	StandardRecord	SRTruthBranch	id_StandardRecord_SRTruthBranch_3	481.546875	124.5	529.8083367598684,89 481.546875,124.5 481.546875,160
+route	StandardRecord	SRCommonRecoBranch	id_StandardRecord_SRCommonRecoBranch_4	688.1875	124.5	639.9260382401316,89 688.1875,124.5 688.1875,160
+route	StandardRecord	SRFDBranch	id_StandardRecord_SRFDBranch_5	886.6640625	124.5	651.328125,65.23652601604971 886.6640625,124.5 886.6640625,160
+route	StandardRecord	SRNDBranch	id_StandardRecord_SRNDBranch_6	1047.796875	124.5	651.328125,59.41101172896802 1047.796875,124.5 1047.796875,160

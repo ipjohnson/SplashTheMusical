@@ -1,0 +1,24 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d47f1ce0c7ca28fa
+layout	1
+graph	TB	140	20	80	8	8
+node	entity-local_aichat_threads-0		219.75	318
+node	entity-local_aichat_messages-1		332.4375	238.5
+node	entity-local_aichat_feedback-2		265.78125	238.5
+node	entity-local_aichat_token_usage-3		257.125	318
+node	entity-local_aichat_embeddings-4		352.9375	477
+node	entity-local_aichat_course_settings-5		229.78125	278.25
+edge	entity-local_aichat_threads-0	entity-local_aichat_messages-1	id_entity-local_aichat_threads-0_entity-local_aichat_messages-1_0	1	1	60.703125	21	10	c
+edge	entity-local_aichat_messages-1	entity-local_aichat_feedback-2	id_entity-local_aichat_messages-1_entity-local_aichat_feedback-2_1	1	1	75.515625	21	10	c
+edge	entity-local_aichat_messages-1	entity-local_aichat_token_usage-3	id_entity-local_aichat_messages-1_entity-local_aichat_token_usage-3_2	1	1	79.375	21	10	c
+size	1322.2109375	1251.5
+place	entity-local_aichat_threads-0	341.6171875	246.5	219.75	318
+place	entity-local_aichat_messages-1	341.6171875	705.25	332.4375	238.5
+place	entity-local_aichat_feedback-2	140.890625	1084.5	265.78125	238.5
+place	entity-local_aichat_token_usage-3	542.34375	1084.5	257.125	318
+place	entity-local_aichat_embeddings-4	767.9609375	246.5	352.9375	477
+place	entity-local_aichat_course_settings-5	1199.3203125	246.5	229.78125	278.25
+route	entity-local_aichat_threads-0	entity-local_aichat_messages-1	id_entity-local_aichat_threads-0_entity-local_aichat_messages-1_0	341.6171875	535.5	341.6171875,405.5 341.6171875,535.5 341.6171875,586
+route	entity-local_aichat_messages-1	entity-local_aichat_feedback-2	id_entity-local_aichat_messages-1_entity-local_aichat_feedback-2_1	140.890625	875	200.6060382916053,824.5 140.890625,875 140.890625,965.25
+route	entity-local_aichat_messages-1	entity-local_aichat_token_usage-3	id_entity-local_aichat_messages-1_entity-local_aichat_token_usage-3_2	542.34375	875	482.6283367083947,824.5 542.34375,875 542.34375,925.5

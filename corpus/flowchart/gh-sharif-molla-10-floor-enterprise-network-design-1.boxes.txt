@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b292e1ff9ed297db
+box	edge	CORE --> SW1	164	119.5	36	123.333
+box	edge	CORE --> SW2	164	251.167	36	123.333
+box	edge	SW1 --> APs	356	131	36	73.5
+box	edge	SW1 --> PCs	356	34.5	36	73.5
+box	edge	SW1 --> Phones	356	119.5	36	0
+box	edge	SW2 --> CCTV	356	374.5	36	0
+box	edge	SW2 --> Extra	356	386	36	84
+box	edge	SW2 --> Printers	356	289.5	36	73.5
+box	node	APs	396	182	152	45
+box	node	CCTV	396	352	152	45
+box	node	CORE	12	224.5	152	45
+box	node	Extra	396	437	152	66
+box	node	PCs	396	12	152	45
+box	node	Phones	396	97	152	45
+box	node	Printers	396	267	152	45
+box	node	SW1	204	86.5	152	66
+box	node	SW2	204	341.5	152	66
+canvas	4	4	552	507
+font	Liberation Sans	246

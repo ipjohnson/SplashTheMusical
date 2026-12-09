@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8de1385394064473
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	P	S	none	arrow	solid
+edge	S	C	none	arrow	solid
+node	C	cpu_ctrl CSR run-time enables	rect
+node	P	Top-level parameters CHERIoTEn, CFG, ...	rect
+node	S	Static inputs cheri_pmode_i, boot_addr_i, hart_id_i	rect
+type	flowchart-v2

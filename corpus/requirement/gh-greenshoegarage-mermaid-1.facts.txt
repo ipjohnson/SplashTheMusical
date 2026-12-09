@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f01af46f0d119684
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+element	offline_test	test	Test record 01
+label	R1
+label	Test record 01
+label	Works without an internet connection
+label	local_first
+label	offline_test
+label	test
+label	verifies
+relation	offline_test	local_first	verifies
+requirement	local_first	requirement	R1	Works without an internet connection	medium	test
+type	requirement

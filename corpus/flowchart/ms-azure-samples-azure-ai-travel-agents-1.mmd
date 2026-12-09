@@ -1,0 +1,20 @@
+graph TD
+    A[User Query] --> B{Query Complexity}
+
+    B -->|Simple| C[Synchronous Processing]
+    B -->|Complex| D[Asynchronous Processing]
+
+    C --> E[Single Agent]
+    E --> F[Direct MCP Call]
+    F --> G[Immediate Response]
+
+    D --> H[Multi-Agent Workflow]
+    H --> I[Parallel Processing]
+    H --> J[Sequential Processing]
+
+    I --> K[Concurrent MCP Calls]
+    J --> L[Dependent MCP Calls]
+
+    K --> M[Result Aggregation]
+    L --> M
+    M --> N[Streaming Response]

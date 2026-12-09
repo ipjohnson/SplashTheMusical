@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c12541cfbc8bf867
+accept	yes
+actor	Client	Client	participant
+actor	L1 Contract	L1 Contract	participant
+actor	L2 Contract	L2 Contract	participant
+block	rect
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Client	L1 Contract	solid	filled	getOperationHandler(calldata)
+message	Client	L2 Contract	solid	filled	call(calldata)
+message	L1 Contract	Client	dashed	filled	revert OperationHandledOnchain(chainId, contract)
+note	over	Client	calldata = encode(func(...args))
+note	over	Client,L1 Contract	view call
+type	sequence

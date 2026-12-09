@@ -1,0 +1,46 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4d498b9e854b6017
+accept	yes
+drawn	yes
+label	Alt Branch Model
+label	GS April Development
+label	GS Rebrand → April
+label	GS-Feb Branch Cut (from GS HEAD)
+label	GS-Mar Branch Cut (from GS HEAD)
+label	GS-March Dev
+label	GS-Merge From Feb Release Tag
+label	GS-Merge From Mar Release Tag
+label	GS-Rebrand -> March (from GS HEAD)
+label	General Servicing (GS)
+label	RS-Feb (internal/release/10.0.103)
+label	RS-Feb Release
+label	RS-Feb Stabilization / Late Fixes
+label	RS-Feb Staging / Release
+label	RS-Feb Validation
+label	RS-Mar (internal/release/10.0.104)
+label	RS-Mar Release
+label	RS-Mar Stabilization Phase / Late Fixes
+label	RS-Mar Staging / Release
+label	RS-Mar Validation
+section	General Servicing (GS)
+section	RS-Feb (internal/release/10.0.103)
+section	RS-Mar (internal/release/10.0.104)
+task	General Servicing (GS)	GS April Development	gs_apr_dev	2026-02-24 00:00	2026-03-25 00:00
+task	General Servicing (GS)	GS Rebrand → April	gs_to_apr	2026-02-24 00:00	2026-02-24 00:00	milestone
+task	General Servicing (GS)	GS-Feb Branch Cut (from GS HEAD)	rs_mar_cut	2026-01-20 00:00	2026-01-20 00:00	milestone
+task	General Servicing (GS)	GS-Mar Branch Cut (from GS HEAD)	rs_mar_cut	2026-02-24 00:00	2026-02-24 00:00	milestone
+task	General Servicing (GS)	GS-March Dev	gs_mar_dev	2026-01-20 00:00	2026-02-24 00:00
+task	General Servicing (GS)	GS-Merge From Feb Release Tag		2026-02-10 00:00	2026-02-10 00:00	milestone
+task	General Servicing (GS)	GS-Merge From Mar Release Tag		2026-03-10 00:00	2026-03-10 00:00	milestone
+task	General Servicing (GS)	GS-Rebrand -> March (from GS HEAD)	gs_to_mar	2026-01-20 00:00	2026-01-20 00:00	milestone
+task	RS-Feb (internal/release/10.0.103)	RS-Feb Release		2026-02-10 00:00	2026-02-10 00:00	milestone
+task	RS-Feb (internal/release/10.0.103)	RS-Feb Stabilization / Late Fixes	rs_feb_stab	2026-01-20 00:00	2026-01-27 00:00
+task	RS-Feb (internal/release/10.0.103)	RS-Feb Staging / Release	rs_feb_staging	2026-02-01 00:00	2026-02-10 00:00
+task	RS-Feb (internal/release/10.0.103)	RS-Feb Validation	rs_feb_validation	2026-01-27 00:00	2026-02-01 00:00
+task	RS-Mar (internal/release/10.0.104)	RS-Mar Release		2026-03-10 00:00	2026-03-10 00:00	milestone
+task	RS-Mar (internal/release/10.0.104)	RS-Mar Stabilization Phase / Late Fixes	rs_mar_stab	2026-02-24 00:00	2026-02-27 00:00
+task	RS-Mar (internal/release/10.0.104)	RS-Mar Staging / Release	rs_mar_staging	2026-03-01 00:00	2026-03-10 00:00
+task	RS-Mar (internal/release/10.0.104)	RS-Mar Validation	rs_mar_build2	2026-02-27 00:00	2026-03-02 00:00
+title	Alt Branch Model
+type	gantt

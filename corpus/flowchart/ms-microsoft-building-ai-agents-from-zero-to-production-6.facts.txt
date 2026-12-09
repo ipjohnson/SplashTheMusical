@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c8d7273cce53ae8a
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	T1	none	arrow	solid
+edge	A	T2	none	arrow	solid
+edge	B	A	none	arrow	solid	Foundry 回應 API
+edge	U	B	none	arrow	solid	HTTP / SSE
+group	F	Microsoft Foundry（託管代理）	A,T1,T2
+node	A	DevOnboardingAgent model: gpt-5.1	rect
+node	B	ChatKit 後端 FastAPI + SQLite 儲存 localhost:8001	rect
+node	T1	檔案搜尋工具 員工目錄向量儲存	rect
+node	T2	Microsoft Learn MCP 工具 learn.microsoft.com/api/mcp	rect
+node	U	User's Browser ChatKit React frontend localhost:3000	rect
+type	flowchart-v2

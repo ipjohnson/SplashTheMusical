@@ -1,0 +1,33 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b811dfd07c194aac
+box	actor	DSP1	892	0	150	73
+box	actor	DSP2	1092	0	150	73
+box	actor	P	305	0	150	73
+box	actor	SSP	580	0	150	73
+box	actor	U	0	0	150	73
+box	actor-bottom	DSP1	892	519	150	73
+box	actor-bottom	DSP2	1092	519	150	73
+box	actor-bottom	P	305	519	150	73
+box	actor-bottom	SSP	580	519	150	73
+box	actor-bottom	U	0	519	150	73
+box	message	DSP1 --> SSP	662	249	304	0
+box	message	DSP2 --> SSP	662	337	504	0
+box	message	P --> SSP	381	161	267	0
+box	message	P --> U	82	499	297	0
+box	message	SSP --> DSP1	656	205	304	0
+box	message	SSP --> DSP2	656	293	504	0
+box	message	SSP --> P	387	455	267	0
+box	message	SSP --> SSP	656	379.381	45	23.238
+box	message	U --> P	76	117	297	0
+box	message-text	DSP1 --> SSP	693.269	226.532	241.463	17.117
+box	message-text	DSP2 --> SSP	793.269	314.532	241.463	17.117
+box	message-text	P --> SSP	451.599	138.532	126.803	17.117
+box	message-text	P --> U	113.679	476.532	234.642	17.117
+box	message-text	SSP --> DSP1	698.823	182.532	218.354	17.117
+box	message-text	SSP --> DSP2	798.823	270.532	218.354	17.117
+box	message-text	SSP --> P	418.777	432.532	204.446	17.117
+box	message-text	SSP --> SSP	537.342	358.532	237.317	17.117
+box	message-text	U --> P	153.896	94.532	142.208	17.117
+canvas	-50	-10	1342	643
+font	Liberation Sans	588

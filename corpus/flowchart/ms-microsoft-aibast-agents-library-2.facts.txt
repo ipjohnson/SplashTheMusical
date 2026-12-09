@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5b5944338a9c61a8
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	n_CS_01	n_CS_02	none	arrow	solid
+edge	n_CS_02	n_CS_03	none	arrow	solid
+edge	n_CS_03	n_CS_04	none	arrow	solid
+node	n_CS_01	CS-01: opportunity_scan Sales Operations Manager Analyze product usage trends and benchmarking gaps across accounts to …	rect
+node	n_CS_02	CS-02: product_affinity Enablement Manager Analyze product usage trends and benchmarking gaps across accounts to …	rect
+node	n_CS_03	CS-03: recommendation_engine Enablement Manager Generate prioritized opportunity lists and personalize outreach plans …	rect
+node	n_CS_04	CS-04: revenue_impact Sales Leader Generate prioritized opportunity lists and personalize outreach plans …	rect
+type	flowchart-v2

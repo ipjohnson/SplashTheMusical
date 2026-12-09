@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 30ffdbc9293996d0
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	B	D	none	arrow	solid
+edge	C	E	none	arrow	solid
+edge	D	E	none	arrow	solid
+node	A	Discover GitHub Copilot harness agents	rect
+node	B	Identify the environments they belong to	rect
+node	C	Classify each environment as maker development or funded production usage	rect
+node	D	Identify the agent owner and accountable cost owner	rect
+node	E	Review allocation and consumption controls for the environment and agent	rect
+type	flowchart-v2

@@ -1,0 +1,53 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d8c9f6d058ecc280
+box	face	Advanced / API integration	3707.844	345	30	30
+box	face	Advanced / Custom transformations	3507.844	345	30	30
+box	face	Advanced / Performance tuning	3907.844	345	30	30
+box	face	Analytics / Create reports	3107.844	315	30	30
+box	face	Analytics / Share insights	3307.844	285	30	30
+box	face	Analytics / View dashboards	2907.844	285	30	30
+box	face	Discovery / Check architecture	707.844	315	30	30
+box	face	Discovery / Explore docs	507.844	315	30	30
+box	face	Discovery / Read README	307.844	285	30	30
+box	face	Ingestion / Configure Airbyte destination	1707.844	315	30	30
+box	face	Ingestion / Configure Airbyte source	1507.844	315	30	30
+box	face	Ingestion / Create sync connection	1907.844	285	30	30
+box	face	Ingestion / Monitor sync jobs	2107.844	315	30	30
+box	face	Processing / Access Dremio	2307.844	285	30	30
+box	face	Processing / Run dbt models	2507.844	315	30	30
+box	face	Processing / Validate data quality	2707.844	285	30	30
+box	face	Setup / Install dependencies	907.844	345	30	30
+box	face	Setup / Start services	1107.844	345	30	30
+box	face	Setup / Verify setup	1307.844	315	30	30
+box	person	DataAnalyst	50	50.562	86.297	21.917
+box	person	DataEngineer	50	70.562	97.855	21.917
+box	person	Developer	50	90.562	72.942	21.917
+box	section	Advanced	3447.844	50	550	50
+box	section	Analytics	2847.844	50	550	50
+box	section	Discovery	247.844	50	550	50
+box	section	Ingestion	1447.844	50	750	50
+box	section	Processing	2247.844	50	550	50
+box	section	Setup	847.844	50	550	50
+box	task	Advanced / API integration	3647.844	110	150	50
+box	task	Advanced / Custom transformations	3447.844	110	150	50
+box	task	Advanced / Performance tuning	3847.844	110	150	50
+box	task	Analytics / Create reports	3047.844	110	150	50
+box	task	Analytics / Share insights	3247.844	110	150	50
+box	task	Analytics / View dashboards	2847.844	110	150	50
+box	task	Discovery / Check architecture	647.844	110	150	50
+box	task	Discovery / Explore docs	447.844	110	150	50
+box	task	Discovery / Read README	247.844	110	150	50
+box	task	Ingestion / Configure Airbyte destination	1647.844	110	150	50
+box	task	Ingestion / Configure Airbyte source	1447.844	110	150	50
+box	task	Ingestion / Create sync connection	1847.844	110	150	50
+box	task	Ingestion / Monitor sync jobs	2047.844	110	150	50
+box	task	Processing / Access Dremio	2247.844	110	150	50
+box	task	Processing / Run dbt models	2447.844	110	150	50
+box	task	Processing / Validate data quality	2647.844	110	150	50
+box	task	Setup / Install dependencies	847.844	110	150	50
+box	task	Setup / Start services	1047.844	110	150	50
+box	task	Setup / Verify setup	1247.844	110	150	50
+box	title	Data Citizen Journey	247.844	-7.875	334.402	39.891
+canvas	0	-25	4295.688	540
+font	Liberation Sans	846

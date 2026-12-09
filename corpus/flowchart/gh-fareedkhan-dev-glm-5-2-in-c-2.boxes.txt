@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 869e3180a8d63344
+box	edge	FP8 --> I4	164	45	36	0
+box	edge	I4 --> STREAM	356	45	36	0
+box	edge	SERVE --> ANS	932	45	36	0
+box	edge	SPEC --> SERVE	740	45	36	0
+box	edge	STREAM --> SPEC	548	45	36	0
+box	node	ANS	972	12	152	66
+box	node	FP8	12	22.5	152	45
+box	node	I4	204	22.5	152	45
+box	node	SERVE	780	22.5	152	45
+box	node	SPEC	588	22.5	152	45
+box	node	STREAM	396	12	152	66
+canvas	4	4	1128	82
+font	Liberation Sans	212

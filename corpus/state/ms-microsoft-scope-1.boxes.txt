@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f028c2c7f22e1ac0
+box	edge	[*]start@root --> queued	168	26	0	34.5
+box	edge	processing --> done	80	180	68.667	34.5
+box	edge	processing --> failed	187.333	180	68.667	34.5
+box	edge	queued --> processing	168	103	0	34.5
+box	node	[*]start@root	161	12	14	14
+box	node	done	12	220	136	37
+box	node	failed	188	220	136	37
+box	node	processing	100	143	136	37
+box	node	queued	100	66	136	37
+canvas	4	4	328	261
+font	Liberation Sans	52

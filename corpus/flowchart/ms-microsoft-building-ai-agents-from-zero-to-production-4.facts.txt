@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 078b81d0bc517931
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	T1	none	arrow	solid
+edge	A	T2	none	arrow	solid
+edge	B	A	none	arrow	solid	फाउंड्री रिस्पांसिस API
+edge	U	B	none	arrow	solid	HTTP / SSE
+group	F	माइक्रोसॉफ्ट फाउंड्री (होस्टेड एजेंट)	A,T1,T2
+node	A	DevOnboardingAgent model: gpt-5.1	rect
+node	B	ChatKit बैकएंड FastAPI + SQLite स्टोर localhost:8001	rect
+node	T1	फ़ाइल खोज उपकरण कर्मचारी-निर्देशिका वेक्टर स्टोर	rect
+node	T2	माइक्रोसॉफ्ट लर्न MCP उपकरण learn.microsoft.com/api/mcp	rect
+node	U	User's Browser ChatKit React frontend localhost:3000	rect
+type	flowchart-v2

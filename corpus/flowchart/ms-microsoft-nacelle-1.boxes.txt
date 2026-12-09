@@ -1,0 +1,29 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8545221e17314236
+box	edge	Admit --> Reject	548	23.667	469.125	83
+box	edge	Admit --> Wait	548	118.167	127.391	0
+box	edge	Admit --> Work	548	129.667	469.125	83
+box	edge	Cheap --> Admit	356	118.167	36	0
+box	edge	Head --> Cheap	164	118.167	36	0
+box	edge	Produce --> Release	1365.125	180.833	36	0
+box	edge	Release --> Deliver	1557.125	180.833	36	0
+box	edge	Wait --> Reject	831.391	66.667	185.734	40.333
+box	edge	Wait --> Work	831.391	129.333	185.734	43.833
+box	edge	Work --> Produce	1173.125	180.833	36	0
+box	edge-label	Admit --> Reject	735.547	12.667	39.687	21
+box	edge-label	Admit --> Wait	588	107.167	51.391	21
+box	edge-label	Admit --> Work	717.258	201.667	76.266	21
+box	edge-label	Wait --> Reject	871.391	96.5	109.734	21
+box	edge-label	Wait --> Work	909.523	118.833	33.469	21
+box	node	Admit	396	85.167	152	66
+box	node	Cheap	204	74.667	152	87
+box	node	Deliver	1597.125	137.333	152	87
+box	node	Head	12	95.667	152	45
+box	node	Produce	1213.125	137.333	152	87
+box	node	Reject	1021.125	12	152	87
+box	node	Release	1405.125	147.833	152	66
+box	node	Wait	679.391	74.667	152	87
+box	node	Work	1021.125	147.833	152	66
+canvas	4	4	1753.125	228.333
+font	Liberation Sans	670

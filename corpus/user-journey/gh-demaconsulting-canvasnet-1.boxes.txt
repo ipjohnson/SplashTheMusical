@@ -1,0 +1,6 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a1592c7d4c48e704
+box	title	Feed the ducks	150	-6	246.141	38
+canvas	0	-25	400	90
+font	Liberation Sans	28

@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b91705c57685b1b2
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Agent	AgentController	none	arrow	solid	Actions
+edge	AgentController	Agent	none	arrow	solid	State
+edge	AgentController	EventStream	none	arrow	solid	Actions
+edge	EventStream	AgentController	none	arrow	solid	Observations
+edge	EventStream	Runtime	none	arrow	solid	Actions
+edge	Frontend	EventStream	none	arrow	solid	Actions
+edge	Runtime	EventStream	none	arrow	solid	Observations
+node	Agent	Agent	rect
+node	AgentController	AgentController	rect
+node	EventStream	EventStream	rect
+node	Frontend	Frontend	rect
+node	Runtime	Runtime	rect
+type	flowchart-v2

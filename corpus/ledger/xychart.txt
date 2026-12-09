@@ -3,3 +3,5 @@ bug #306
 # Chromium's box of a category label holds the ink of a j left of its advance, which the font tables do not have.
 e2e-xychart-nightly-check-should-use-all-the-config-from-directive	L3
 e2e-xychart-nightly-check-should-use-all-the-config-from-yaml	L3
+bug #644
+gh-lnxpy-pypi-chart-1	L3

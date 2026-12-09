@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1bc01067299a9787
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	analysis_design	business_modeling	none	arrow	solid
+edge	analysis_design	implementation	none	arrow	solid
+edge	business_modeling	requirements	none	arrow	solid
+edge	implementation	requirements	none	arrow	solid
+edge	implementation	testing	none	arrow	solid
+edge	requirements	analysis_design	none	arrow	solid
+edge	testing	deployment	none	arrow	solid
+node	analysis_design	Análisis y Diseño	rect
+node	business_modeling	Modelado del Negocio	rect
+node	deployment	Despliegue	rect
+node	implementation	Implementación	rect
+node	project_management	Gestión del Proyecto	rect
+node	requirements	Requerimientos	rect
+node	testing	Pruebas	rect
+type	flowchart-v2

@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4639b01aa4ba573f
+accept	yes
+drawn	yes
+field	0	15	Option Length
+field	16	23	Option Type
+field	24	24	Discardable Flag
+field	25	31	Reserved = 0x00
+label	Discardable Flag
+label	Option Length
+label	Option Type
+label	Reserved = 0x00
+type	packet

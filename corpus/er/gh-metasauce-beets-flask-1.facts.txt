@@ -1,0 +1,58 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5f65abe4fdb3caeb
+accept	yes
+attribute	candidate	TEXT	mapping
+attribute	candidate	VARCHAR	duplicate_ids
+attribute	candidate	VARCHAR	id	PK
+attribute	candidate	VARCHAR	match_id	FK
+attribute	candidate	VARCHAR	task_id	FK
+attribute	matches	VARCHAR	distance_id	FK
+attribute	matches	VARCHAR	id	PK
+attribute	matches	VARCHAR	type
+attribute	matches_album	VARCHAR	id	FK,PK
+attribute	matches_album	VARCHAR	info_id	FK
+attribute	matches_track	VARCHAR	id	FK,PK
+attribute	matches_track	VARCHAR	info_id	FK
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	candidate	candidate
+entity	matches	matches
+entity	matches_album	matches_album
+entity	matches_track	matches_track
+label	TEXT
+label	VARCHAR
+label	VARCHAR
+label	VARCHAR
+label	VARCHAR
+label	VARCHAR
+label	VARCHAR
+label	VARCHAR
+label	VARCHAR
+label	VARCHAR
+label	VARCHAR
+label	VARCHAR
+label	candidate
+label	distance_id
+label	duplicate_ids
+label	id
+label	id
+label	id
+label	id
+label	id
+label	id
+label	info_id
+label	info_id
+label	mapping
+label	match_id
+label	match_id
+label	matches
+label	matches_album
+label	matches_track
+label	task_id
+label	type
+relation	matches	candidate	one	zero-or-more	identifying	match_id
+relation	matches	matches_album	one	zero-or-one	identifying	id
+relation	matches	matches_track	one	zero-or-one	identifying	id
+type	er

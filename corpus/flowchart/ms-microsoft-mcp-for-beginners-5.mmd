@@ -1,0 +1,11 @@
+flowchart TD
+    A[User prompt sa isang MCP client] --> B[Client nagsasagawa ng OAuth sa server]
+    B --> C[list_connections]
+    C --> D{Nakakonekta ba ang mga target na network?}
+    D -- No --> E[Nag-uulat ang agent kung alin ang nawawala]
+    D -- Yes --> F[create_post nang walang scheduledTime -> draft]
+    F --> G[Sinasuri ng tao ang draft]
+    G -- Approved --> H[update_post: status=scheduled]
+    G -- Rejected --> I[delete_post]
+    H --> J[Naglalathala ang server sa naka-schedule na oras]
+    J --> K[linkedin_post_stats para sa pakikipag-ugnayan]

@@ -1,0 +1,10 @@
+sequenceDiagram
+    participant U as User
+    participant A as Qwen Agent (local)
+    participant T as Local Tool
+    U->>A: "What does auth.py do?"
+    A->>A: Decide: call read_file
+    A->>T: read_file("auth.py")
+    T-->>A: file contents
+    A->>A: Reason over contents
+    A-->>U: Explanation

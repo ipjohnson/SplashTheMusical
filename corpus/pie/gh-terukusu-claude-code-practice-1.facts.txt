@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2119e2344516c585
+accept	yes
+drawn	yes
+label	"📊 テストカバレッジ分布"
+label	Application Layer (100%)
+label	Domain Layer (96%)
+label	Infrastructure (84%)
+label	Presentation (100%)
+slice	Application Layer (100%)	100
+slice	Domain Layer (96%)	96
+slice	Infrastructure (84%)	84
+slice	Presentation (100%)	100
+title	"📊 テストカバレッジ分布"
+type	pie

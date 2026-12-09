@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2af10f320ff9b593
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	SFTP	raw	none	arrow	solid	IngestFunction
+edge	raw	decrypted	none	arrow	solid	DecryptFunction
+node	SFTP	VDH SFTP	rect
+node	decrypted	bronze/decrypted	rect
+node	raw	bronze/raw	rect
+type	flowchart-v2

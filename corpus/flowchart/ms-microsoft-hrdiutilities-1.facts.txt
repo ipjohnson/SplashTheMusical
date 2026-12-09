@@ -1,0 +1,81 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3cb5d43ebf0d54d5
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	D1	none	arrow	solid
+edge	D	D2	none	arrow	solid
+edge	D	D3	none	arrow	solid
+edge	D1	E	none	arrow	solid
+edge	D2	E	none	arrow	solid
+edge	D3	E	none	arrow	solid
+edge	E	F	none	arrow	solid
+edge	F	F1	none	arrow	solid
+edge	F1	F2	none	arrow	solid
+edge	F10	F11	none	arrow	solid
+edge	F11	G	none	arrow	solid
+edge	F2	F3	none	arrow	solid
+edge	F3	F4	none	arrow	solid
+edge	F4	F5	none	arrow	solid
+edge	F5	F6	none	arrow	solid
+edge	F6	F7	none	arrow	solid
+edge	F7	F8	none	arrow	solid
+edge	F8	F9	none	arrow	solid
+edge	F9	F10	none	arrow	solid
+edge	G	G1	none	arrow	solid
+edge	G1	H	none	arrow	solid	No
+edge	G1	I	none	arrow	solid	Yes
+edge	H	G1	none	arrow	solid
+edge	I	I1	none	arrow	solid
+edge	I	I2	none	arrow	solid
+edge	I	I3	none	arrow	solid
+edge	I	I4	none	arrow	solid
+edge	I1	J	none	arrow	solid
+edge	I2	J	none	arrow	solid
+edge	I3	J	none	arrow	solid
+edge	I4	J	none	arrow	solid
+edge	J	K	none	arrow	solid
+edge	J	L	none	arrow	solid
+edge	J	M	none	arrow	solid
+edge	J	N	none	arrow	solid
+edge	J	O	none	arrow	solid
+node	A	🚀 User Invokes Prompt (provides subject input)	rect
+node	B	📋 Step 1: Parse Subject Extract key concepts for naming e.g. 'weather for 12 states' → weather_12_states	rect
+node	C	📁 Step 2: Create Project Folder {parsed_subject}/	rect
+node	D	🔧 Step 3: Environment Setup	rect
+node	D1	Configure Python Environment	rect
+node	D2	Configure Notebook Environment	rect
+node	D3	Install Packages pandas, numpy, matplotlib, seaborn, scipy	rect
+node	E	📓 Step 4: Create Jupyter Notebook synth_{parsed_subject}.ipynb	rect
+node	F	📝 Step 5: Build Notebook Cells (Create & Run Each Cell Immediately)	rect
+node	F1	Cell 1: Title (Markdown)	rect
+node	F10	Cell: Summary Statistics	rect
+node	F11	Cell: Validation & Quality Checks	rect
+node	F2	Cell 2: Package Installation	rect
+node	F3	Cell 3: Library Imports	rect
+node	F4	Cell 4: Data Structure Explanation (Markdown)	rect
+node	F5	Cell 5: Data Generation Function - Realistic distributions - Correlations & dependencies - Domain-specific patterns - Natural noise & outliers	rect
+node	F6	Cell 6: Parameter Configuration (Markdown)	rect
+node	F7	Cell 7: Execute Data Generation	rect
+node	F8	Cell 8: Export to CSV synthetic_{parsed_subject}_data.csv	rect
+node	F9	Cells 9+: Visualizations matplotlib & seaborn charts	rect
+node	G	✅ Step 6: Validation	rect
+node	G1	All cells executed successfully?	diam
+node	H	🔄 Fix Errors & Re-run Cells	rect
+node	I	📊 Step 7: Verify Outputs	rect
+node	I1	✔ Realistic data patterns?	rect
+node	I2	✔ Proper distributions?	rect
+node	I3	✔ CSV file generated?	rect
+node	I4	✔ Visualizations render?	rect
+node	J	📦 Final Deliverables	rect
+node	K	📁 Project Folder	rect
+node	L	📓 Jupyter Notebook	rect
+node	M	📄 CSV Data File	rect
+node	N	📈 Visualizations	rect
+node	O	📋 Documentation & Stats	rect
+type	flowchart-v2

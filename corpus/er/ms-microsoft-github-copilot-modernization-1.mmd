@@ -1,0 +1,39 @@
+erDiagram
+    Owner ||--o{ Pet : "has"
+    Pet ||--o{ Visit : "has"
+    Pet }o--|| PetType : "is of"
+    Vet }o--o{ Specialty : "has"
+    Owner {
+        int id PK
+        string firstName
+        string lastName
+        string address
+        string city
+        string telephone
+    }
+    Pet {
+        int id PK
+        string name
+        date birthDate
+        int ownerId FK
+        int typeId FK
+    }
+    PetType {
+        int id PK
+        string name
+    }
+    Visit {
+        int id PK
+        int petId FK
+        date visitDate
+        string description
+    }
+    Vet {
+        int id PK
+        string firstName
+        string lastName
+    }
+    Specialty {
+        int id PK
+        string name
+    }

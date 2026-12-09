@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c72abb47e22ab69c
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	API	Logs	none	arrow	solid	stdout
+edge	API	Memory	none	arrow	solid
+edge	Client	API	none	arrow	solid	HTTPS
+node	API	Flask API — Container App	rect
+node	Client	Client	rect
+node	Logs	Container Apps / Log Analytics	rect
+node	Memory	Process-local item dictionary	rect
+type	flowchart-v2

@@ -1,0 +1,31 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ba94bb6b1492be69
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	商品	商品
+entity	商品分类	商品分类
+entity	收货地址	收货地址
+entity	用户	用户
+entity	订单	订单
+entity	订单项	订单项
+label	下单
+label	使用
+label	包含
+label	商品
+label	商品分类
+label	属于
+label	收货地址
+label	用户
+label	被购买
+label	订单
+label	订单项
+preamble-title	电商系统数据模型
+relation	商品	商品分类	zero-or-more	one	identifying	属于
+relation	商品	订单项	one	zero-or-more	identifying	被购买
+relation	用户	收货地址	one-or-more	one-or-more	non-identifying	使用
+relation	用户	订单	one	zero-or-more	identifying	下单
+relation	订单	订单项	one	one-or-more	identifying	包含
+type	er

@@ -1,0 +1,76 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e49233ebf68bc566
+accept	yes
+drawn	yes
+label	Agents
+label	Approvals
+label	Build server
+label	Catppuccin
+label	Checkpoints
+label	Claude Code
+label	Codex
+label	Collie
+label	Copy mode
+label	Floating
+label	Grid
+label	Harnesses
+label	Hosts
+label	Inbox
+label	Laptop
+label	Libraries
+label	Master and stack
+label	Mermaid
+label	Nord
+label	Omarchy
+label	Panes
+label	Phone
+label	Pure Go
+label	Replies
+label	SVG and PNG
+label	Search
+label	Themes
+label	Tiling
+label	Vim motions
+label	libghostty
+label	loom
+label	plot
+label	sketch
+label	tuios
+label	vt
+node	tuios	circle
+node	tuios / Agents	default
+node	tuios / Agents / Checkpoints	bang
+node	tuios / Agents / Harnesses	default
+node	tuios / Agents / Harnesses / Claude Code	default
+node	tuios / Agents / Harnesses / Codex	default
+node	tuios / Agents / Inbox	default
+node	tuios / Agents / Inbox / Approvals	default
+node	tuios / Agents / Inbox / Replies	default
+node	tuios / Hosts	default
+node	tuios / Hosts / Build server	cloud
+node	tuios / Hosts / Laptop	rect
+node	tuios / Hosts / Phone	hex
+node	tuios / Hosts / Phone / Collie	default
+node	tuios / Libraries	default
+node	tuios / Libraries / loom	default
+node	tuios / Libraries / plot	default
+node	tuios / Libraries / sketch	default
+node	tuios / Libraries / sketch / Mermaid	default
+node	tuios / Libraries / sketch / SVG and PNG	default
+node	tuios / Libraries / vt	default
+node	tuios / Libraries / vt / Pure Go	default
+node	tuios / Libraries / vt / libghostty	default
+node	tuios / Panes	default
+node	tuios / Panes / Copy mode	default
+node	tuios / Panes / Copy mode / Search	default
+node	tuios / Panes / Copy mode / Vim motions	default
+node	tuios / Panes / Floating	default
+node	tuios / Panes / Tiling	default
+node	tuios / Panes / Tiling / Grid	default
+node	tuios / Panes / Tiling / Master and stack	default
+node	tuios / Themes	default
+node	tuios / Themes / Catppuccin	default
+node	tuios / Themes / Nord	default
+node	tuios / Themes / Omarchy	default
+type	mindmap

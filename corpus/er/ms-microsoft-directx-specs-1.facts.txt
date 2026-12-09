@@ -1,0 +1,45 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ec9889e853a4e1ed
+accept	yes
+attribute	psdb_entry	byte*	isa
+attribute	sodb_entry	D3D12_STATE_OBJECT_DESC	desc
+attribute	sodb_entry	byte*	bytecode
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	client	D3D Client
+entity	compiler	IHV Compiler Plugin
+entity	psdb	Precompiled Shader Database (PSDB)
+entity	psdb_entry	PSDB Entry
+entity	sodb	State Object Database (SODB)
+entity	sodb_entry	SODB Entry
+entity	toolchain	Offline Compile Toolchain
+label	D3D Client
+label	D3D12_STATE_OBJECT_DESC
+label	IHV Compiler Plugin
+label	Offline Compile Toolchain
+label	PSDB Entry
+label	Precompiled Shader Database (PSDB)
+label	SODB Entry
+label	State Object Database (SODB)
+label	byte*
+label	byte*
+label	bytecode
+label	compiles
+label	contains
+label	contains
+label	creates
+label	creates
+label	creates
+label	desc
+label	invokes
+label	isa
+relation	client	sodb	one	one-or-more	identifying	creates
+relation	client	sodb_entry	one	one-or-more	identifying	creates
+relation	psdb	psdb_entry	one	one-or-more	identifying	contains
+relation	sodb	sodb_entry	one	one-or-more	identifying	contains
+relation	toolchain	compiler	one	one-or-more	identifying	invokes
+relation	toolchain	psdb	one	one-or-more	identifying	creates
+relation	toolchain	sodb	one	one-or-more	identifying	compiles
+type	er

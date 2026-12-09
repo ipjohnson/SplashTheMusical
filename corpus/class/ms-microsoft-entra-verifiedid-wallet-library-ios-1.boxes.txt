@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 15eeef9a25d16d47
+box	class	Any	389.783	275	50.453	81
+box	class	RequestProcessor	426.977	33	373.422	141
+box	class	RequestResolver	12	12	374.977	162
+box	class	VerifiedIdRequest	601.458	275	142.266	135
+box	class	VerifiedIdRequestInput	52.091	275	176.469	102
+box	relation	RequestProcessor --> Any	420.085	174	134.699	83.75
+box	relation	RequestProcessor --> VerifiedIdRequest	672.591	174	0	83.75
+box	relation	RequestResolver --> Any	258.651	174	151.283	83.75
+box	relation	RequestResolver --> VerifiedIdRequestInput	140.326	174	0	83.75
+box	relation-label	RequestProcessor --> Any	539.995	214	29.578	21
+box	relation-label	RequestProcessor --> VerifiedIdRequest	649.591	214	45.922	21
+box	relation-label	RequestResolver --> Any	235.69	214	45.922	21
+box	relation-label	RequestResolver --> VerifiedIdRequestInput	125.326	214	29.578	21
+canvas	4	4	804.398	414
+font	Liberation Sans	602

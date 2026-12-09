@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dc9b705623e87773
+box	task	/ Phase_III___Planetary_Expansion_Mesh	75	98	317	20
+box	task	/ Phase_II___Mainnet_Pilot_Cohort	75	74	106	20
+box	task	/ Phase_IV___Governance_Acceleration	75	122	634	20
+box	task	/ Phase_I___Testnet_Supremacy	75	50	32	20
+box	task-text	/ Phase_III___Planetary_Expansion_Mesh	132.594	101.5	201.813	12.283
+box	task-text	/ Phase_II___Mainnet_Pilot_Cohort	186	77.5	167.563	12.186
+box	task-text	/ Phase_IV___Governance_Acceleration	295.68	125.5	192.641	12.186
+box	task-text	/ Phase_I___Testnet_Supremacy	112	53.5	155.938	12.283
+box	title	Global Expansion Cadence — normalized horizons (starts unspecified)	109.852	9	564.297	20
+canvas	0	0	784	196
+font	Liberation Sans	512

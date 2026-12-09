@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c6a1ef0ddce32d90
+accept	yes
+actor	A	ACL	participant
+actor	Admin	Admin	participant
+actor	C	Client	participant
+actor	P	Processor	participant
+actor	S	Attestation Sidecar	participant
+block	loop	Poll for Decision
+block	loop	Poll for available job
+box	C-ACI host	P,S
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	A	C	solid	filled	Decision for caseId
+message	A	P	solid	filled	Job(caseId, incident, policy)
+message	Admin	A	solid	filled	Register(client, policy) PUT /app/user
+message	Admin	A	solid	filled	Set valid processor specification PUT /app/processor/policy
+message	C	A	solid	filled	RegisterClaim(incident) POST /app/cases returning caseId
+message	C	A	solid	filled-both	GET /cases/indexed/{caseId}
+message	P	A	solid	filled	GET /app/cases/next
+message	P	A	solid	filled	Get ccf formatting of key GET /app/ccf-cert
+message	P	A	solid	filled	Register(attestation) PUT /app/processor
+message	P	A	solid	filled	Store decision for caseId POST /app/cases/indexed/{caseId}/decision
+message	P	S	dashed	filled-both	Attest(key)
+note	over	Admin,S	Case processing
+note	over	Admin,S	Client policy registration
+note	over	Admin,S	Processor registration
+note	over	P	Generate key
+note	over	P	Use Phi 3 to process job
+type	sequence

@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 334d8a1aaa05614b
+box	edge	Actor --> Character	309.067	199.5	0	18.5
+box	edge	Character --> Actor	270.933	194	0	18.5
+box	edge	Character_Species --> Character	206.533	97	64.4	54.5
+box	edge	Character_Species --> Species	104	97	64.4	54.5
+box	edge	Series_Character --> Character	309.067	97	64.4	54.5
+box	edge	Series_Character --> Series	411.6	97	64.4	54.5
+box	group	Tables	12	12	556	267
+box	node	Actor	222	218	136	37
+box	node	Character	222	157	136	37
+box	node	Character_Species	119.467	60	136	37
+box	node	Series	408	157	136	37
+box	node	Series_Character	324.533	60	136	37
+box	node	Species	36	157	136	37
+canvas	4	4	572	283
+font	Liberation Sans	132

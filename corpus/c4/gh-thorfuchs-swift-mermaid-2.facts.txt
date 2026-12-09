@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c16b750e75cf89a4
+accept	yes
+drawn	yes
+element	delivery	system	external	Delivery		Sends updates
+element	editor	person	internal	Editor		Curates collections
+element	reader	person	internal	Reader		Discovers stories
+element	studio	system	internal	Story Studio		A home for stories
+label	A home for stories
+label	A story studio
+label	Curates
+label	Curates collections
+label	Delivery
+label	Discovers stories
+label	Editor
+label	Reader
+label	Reads
+label	Sends updates
+label	Sends updates
+label	Story Studio
+rel	editor	studio	one	Curates
+rel	reader	studio	one	Reads
+rel	studio	delivery	one	Sends updates
+title	A story studio
+type	c4

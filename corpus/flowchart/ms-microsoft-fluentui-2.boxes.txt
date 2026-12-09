@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 75532e7930fedc4d
+box	edge	BC --> GR	932	135.25	36	0
+box	edge	GI --> BC	740	135.25	36	0
+box	edge	S --> SB	164	45	36	0
+box	edge	SB --> W	356	45	36	43.583
+box	edge	StoryWright --> W	356	96.917	36	43.583
+box	edge	VRA --> GI	548	142.917	36	34.833
+box	edge	W --> GI	548	92.75	36	34.833
+box	node	BC	780	102.25	152	66
+box	node	GI	588	102.25	152	66
+box	node	GR	972	91.75	152	87
+box	node	S	12	22.5	152	45
+box	node	SB	204	12	152	66
+box	node	StoryWright	204	118	152	45
+box	node	VRA	396	155.25	152	45
+box	node	W	396	70.25	152	45
+canvas	4	4	1128	204.25
+font	Liberation Sans	322

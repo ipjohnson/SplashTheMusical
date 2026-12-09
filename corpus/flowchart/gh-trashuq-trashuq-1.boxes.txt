@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 53643b57801004ad
+box	edge	Backend --> React	622.188	104.667	225.047	38.667
+box	edge	DB --> Backend	170.859	104.667	260.438	0
+box	edge	MQTT --> React	622.188	158.667	225.047	62.5
+box	edge	React --> Cards	1003.234	45	36	94.5
+box	edge	React --> Charts	1003.234	151	36	0
+box	edge	React --> Streams	1003.234	162.5	36	105
+box	edge-label	Backend --> React	662.188	93.667	149.047	21
+box	edge-label	DB --> Backend	210.859	93.667	184.438	21
+box	edge-label	MQTT --> React	682.617	210.167	108.188	21
+box	node	Backend	435.297	61.167	186.891	87
+box	node	Cards	1043.234	12	159.609	66
+box	node	Charts	1043.234	118	152	66
+box	node	DB	12	50.667	158.859	108
+box	node	MQTT	440	188.167	182.188	66
+box	node	React	851.234	118	152	66
+box	node	Streams	1043.234	224	152	87
+canvas	4	4	1206.844	315
+font	Liberation Sans	670

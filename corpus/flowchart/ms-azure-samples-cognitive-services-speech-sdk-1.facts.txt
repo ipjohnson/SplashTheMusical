@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8af2ad99e4fc0a7e
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid	Accepted or response lost
+edge	C	C	none	arrow	solid	Running
+edge	C	D	none	arrow	solid	Succeeded
+edge	C	F	none	arrow	solid	Failed or local deadline
+edge	D	E	none	arrow	solid
+node	A	Persist job ID and input identity	rect
+node	B	PUT job	rect
+node	C	GET same ID and reconcile	rect
+node	D	Validate each result and download	rect
+node	E	Persist artifacts before application success	rect
+node	F	Keep identity for recovery	rect
+type	flowchart-v2

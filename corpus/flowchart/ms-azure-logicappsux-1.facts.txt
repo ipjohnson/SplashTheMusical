@@ -1,0 +1,79 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 65a968315428bb0b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	A	C	none	arrow	solid
+edge	A	G	none	arrow	solid
+edge	AC	AF	none	arrow	solid
+edge	AD	AF	none	arrow	solid
+edge	AE	AF	none	arrow	solid
+edge	AF	AG	none	arrow	solid
+edge	AG	AH	none	arrow	solid
+edge	B	D	none	arrow	solid
+edge	B	J	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	AA	none	arrow	solid
+edge	D	AB	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	D	F	none	arrow	solid
+edge	D	O	none	arrow	solid
+edge	D	R	none	arrow	solid
+edge	D	T	none	arrow	solid
+edge	D	X	none	arrow	solid
+edge	D	Z	none	arrow	solid
+edge	E	K	none	arrow	solid
+edge	G	H	none	arrow	solid
+edge	H	I	none	arrow	solid
+edge	J	L	none	arrow	solid
+edge	K	L	none	arrow	solid
+edge	L	M	none	arrow	solid
+edge	M	N	none	arrow	solid
+edge	O	AC	none	arrow	solid
+edge	O	P	none	arrow	solid
+edge	O	Q	none	arrow	solid
+edge	R	AD	none	arrow	solid
+edge	R	S	none	arrow	solid
+edge	T	AE	none	arrow	solid
+edge	T	U	none	arrow	solid
+edge	T	V	none	arrow	solid
+edge	U	W	none	arrow	solid
+edge	X	Y	none	arrow	solid
+node	A	Design Tokens Audit	rect
+node	AA	Overview Components	rect
+node	AB	Table Components	rect
+node	AC	Card Testing	rect
+node	AD	Panel Testing	rect
+node	AE	Editor Testing	rect
+node	AF	Performance Testing	rect
+node	AG	Feature Flag Rollout	rect
+node	AH	LESS Cleanup	rect
+node	B	Token Categories Enhancement	rect
+node	C	Token Type Safety	rect
+node	D	Core Style Utilities	rect
+node	E	LESS Mixin Conversions	rect
+node	F	Testing Utilities	rect
+node	G	Build System Preparation	rect
+node	H	Developer Tools	rect
+node	I	Documentation	rect
+node	J	Variables.less Migration	rect
+node	K	Mixins.less Migration	rect
+node	L	Common.less Migration	rect
+node	M	Theme Structure	rect
+node	N	Theme Testing	rect
+node	O	Card Base Component	rect
+node	P	Card Variants	rect
+node	Q	Card States & Animations	rect
+node	R	Panel Container	rect
+node	S	Panel Sub-components	rect
+node	T	Editor Base	rect
+node	U	Monaco Editor	rect
+node	V	Expression Editor	rect
+node	W	HTML Editor	rect
+node	X	Basic Inputs	rect
+node	Y	Complex Form Components	rect
+node	Z	Monitoring Components	rect
+type	flowchart-v2

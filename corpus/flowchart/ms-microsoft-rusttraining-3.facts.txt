@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1476e956602ba772
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	CONFLICT	ERR	none	arrow	solid
+edge	IMM	SAFE	none	arrow	solid
+edge	MUT	SAFE2	none	arrow	solid
+edge	R	CONFLICT	none	arrow	solid
+edge	R	IMM	none	arrow	solid
+edge	R	MUT	none	arrow	solid
+node	CONFLICT	❌ &T + &mut T (NEVER at same time)	rect
+node	ERR	Compile error!	rect
+node	IMM	✅ Many &T (shared/immutable)	rect
+node	MUT	✅ One &mut T (exclusive/mutable)	rect
+node	R	Borrowing Rules	rect
+node	SAFE	Multiple readers, safe	rect
+node	SAFE2	Single writer, safe	rect
+type	flowchart-v2

@@ -1,0 +1,54 @@
+graph TD
+    %% Phase 1: Foundation
+    A[Design Tokens Audit] --> B[Token Categories Enhancement]
+    A --> C[Token Type Safety]
+    B --> D[Core Style Utilities]
+    C --> D
+    D --> E[LESS Mixin Conversions]
+    D --> F[Testing Utilities]
+
+    %% Infrastructure can start in parallel
+    A --> G[Build System Preparation]
+    G --> H[Developer Tools]
+    H --> I[Documentation]
+
+    %% Phase 2: Shared Resources
+    B --> J[Variables.less Migration]
+    E --> K[Mixins.less Migration]
+    J --> L[Common.less Migration]
+    K --> L
+    L --> M[Theme Structure]
+    M --> N[Theme Testing]
+
+    %% Phase 3: Components (can start after utilities are ready)
+    D --> O[Card Base Component]
+    O --> P[Card Variants]
+    O --> Q[Card States & Animations]
+
+    D --> R[Panel Container]
+    R --> S[Panel Sub-components]
+
+    D --> T[Editor Base]
+    T --> U[Monaco Editor]
+    T --> V[Expression Editor]
+    U --> W[HTML Editor]
+
+    D --> X[Basic Inputs]
+    X --> Y[Complex Form Components]
+
+    %% Parallel tracks
+    D --> Z[Monitoring Components]
+    D --> AA[Overview Components]
+    D --> AB[Table Components]
+
+    %% Testing can happen per component
+    O --> AC[Card Testing]
+    R --> AD[Panel Testing]
+    T --> AE[Editor Testing]
+
+    %% Final phases
+    AC --> AF[Performance Testing]
+    AD --> AF
+    AE --> AF
+    AF --> AG[Feature Flag Rollout]
+    AG --> AH[LESS Cleanup]

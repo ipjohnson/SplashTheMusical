@@ -1,0 +1,81 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9df38cb2fe1bc9ca
+accept	yes
+annotation	CollisionReport	«perspective»
+annotation	Physics	«namespace»
+annotation	SpaceObject	«abstract»
+annotation	csvLog	«namespace»
+annotation	logs	«namespace»
+attribute	CollisionReport	- coordinates: SimpleVector
+attribute	CollisionReport	- object_1: SpaceObject
+attribute	CollisionReport	- object_2: SpaceObject
+attribute	FreeObject	# acceleration: SimpleVector
+attribute	FreeObject	# velocity: SimpleVector
+attribute	Physics	+ GRAVITATIONAL_CONSTANT double
+attribute	SimpleVector	- x: double
+attribute	SimpleVector	- y: double
+attribute	Simulation	- current_tick: uint64_t = 0
+attribute	Simulation	- last_tick: uint64_t
+attribute	Simulation	- objects: vector
+attribute	SpaceObject	# appliedForce: SimpleVector
+attribute	SpaceObject	# id: int <readOnly, unique>
+attribute	SpaceObject	# mass: double
+attribute	SpaceObject	# position: SimpleVector
+attribute	csvLog	+ $DEFAULT_FILE_NAME: string = "simulation_result.csv"
+class	CollisionReport	CollisionReport
+class	FixedObject	FixedObject
+class	FreeObject	FreeObject
+class	Physics	Physics
+class	SimpleVector	SimpleVector
+class	Simulation	Simulation
+class	SpaceObject	SpaceObject
+class	csvLog	csvLog
+class	logs	logs
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	CollisionReport	+ getCoordinates() : SimpleVector
+method	CollisionReport	+ getObject1() : SpaceObject
+method	CollisionReport	+ getObject2() : SpaceObject
+method	CollisionReport	+ printReport() : void
+method	FreeObject	+ recalculateVelocity(dt: double) : SimpleVector
+method	Physics	+ calculateGravitationalForce(m1: double, m2: double, dist: double) : double
+method	SimpleVector	+ abs() : double
+method	SimpleVector	+ getUnitVector() : SimpleVector
+method	SimpleVector	+ getX() : double
+method	SimpleVector	+ getY() : double
+method	SimpleVector	+ operator*(double: scalar) : SimpleVector
+method	SimpleVector	+ operator*=(double: scalar) : void
+method	SimpleVector	+ operator+(vec&: SimpleVector) : SimpleVector
+method	SimpleVector	+ operator+=(vec&: SimpleVector) : void
+method	SimpleVector	+ operator-(vec&: SimpleVector) : SimpleVector
+method	SimpleVector	+ operator-=(vec&: SimpleVector) : void
+method	SimpleVector	+ operator<<(double scalar) : void
+method	SimpleVector	+ setX(x: double) : *SimpleVector
+method	SimpleVector	+ setY(y: double) : *SimpleVector
+method	Simulation	+ addObject(SpaceObject&: object) : void
+method	Simulation	+ calculateSystem() : void
+method	Simulation	+ checkCollisions() : CollisionReport <>
+method	Simulation	+ nextStep() : void
+method	Simulation	+ removeObject(SpaceObject&: object) : void
+method	SpaceObject	+ calculateAppliedForce(const SpaceObject&: object) : <isAbstract>
+method	SpaceObject	+ getAppliedForce() : SimpleVector
+method	SpaceObject	+ getId() : int
+method	SpaceObject	+ getMass() : double
+method	SpaceObject	+ getPosition() : SimpleVector
+method	SpaceObject	+ recalculatePos(dt: double) : <isAbstract>
+method	csvLog	+ closeLog(myFile: fstream&)
+method	csvLog	+ startLog() : : fstream
+method	logs	logFullObjectInfo(stream: ostream&, obj: SpaceObject*, tick: int)
+method	logs	startLogTable(stream: ostream&) : void
+relation	CollisionReport	SimpleVector	diamond-filled	none	solid	collision point (composition)
+relation	FreeObject	Physics	none	arrow	dashed	uses for gravity
+relation	Simulation	CollisionReport	none	arrow	dashed	creates
+relation	Simulation	SpaceObject	diamond	none	solid	manages (aggregation)
+relation	SpaceObject	FixedObject	triangle	none	solid
+relation	SpaceObject	FreeObject	triangle	none	solid
+relation	SpaceObject	SimpleVector	diamond-filled	none	solid	has position/force (composition)
+relation	csvLog	logs	none	arrow	dashed	provides stream
+relation	logs	SpaceObject	none	arrow	dashed	logs data
+type	classDiagram

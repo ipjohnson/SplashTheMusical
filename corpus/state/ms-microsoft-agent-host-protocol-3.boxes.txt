@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e4020894f191a75e
+box	edge	[*]start@root --> starting	372.734	26	0	95.5
+box	edge	authRequired --> starting	204.312	169.5	143.565	315.5
+box	edge	error --> starting	414.163	169.5	366.861	156.5
+box	edge	ready --> authRequired	233.312	363	139.422	116.5
+box	edge	ready --> starting	381.02	169.5	49.316	156.5
+box	edge	starting --> authRequired	68	164	263.306	315.5
+box	edge	starting --> error	397.592	164	275.599	156.5
+box	edge	starting --> ready	315.133	164	49.316	156.5
+box	edge-label	[*]start@root --> starting	318.234	66	108.172	21
+box	edge-label	authRequired --> starting	143.313	334	121.422	21
+box	edge-label	error --> starting	724.023	254.5	113.656	21
+box	edge-label	ready --> authRequired	272.734	403	200	42
+box	edge-label	ready --> starting	375.836	254.5	108.188	21
+box	edge-label	starting --> authRequired	12	334	111.313	21
+box	edge-label	starting --> error	504.023	244	200	42
+box	edge-label	starting --> ready	274.133	254.5	81.703	21
+box	node	[*]start@root	365.734	12	14	14
+box	node	authRequired	136.312	485	136	37
+box	node	error	624.523	326	136	37
+box	node	ready	304.734	326	136	37
+box	node	starting	304.734	127	136	37
+canvas	4	4	841.68	526
+font	Liberation Sans	426

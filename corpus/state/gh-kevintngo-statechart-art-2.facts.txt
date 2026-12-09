@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3adbb9e1fad0f43a
+accept	yes
+config	look	"neo"
+config	state.nodeSpacing	60
+config	state.rankSpacing	26
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	s0	none	arrow	solid
+edge	s0	s1	none	arrow	solid	you order
+edge	s1	s2	none	arrow	solid	you pay
+edge	s2	s3	none	arrow	solid	the barista starts [if there are pearls]
+edge	s2	s5	none	arrow	solid	money back [if the pearls ran out]
+edge	s3	s4	none	arrow	solid	your number is called
+edge	s4	s3	none	arrow	solid	it's the wrong drink
+edge	s4	s6	none	arrow	solid	you pick it up
+node	[*]start@root		sm-circ
+node	s0	in line	rounded
+node	s1	ordered	rounded
+node	s2	paid	rounded
+node	s3	being made	rounded
+node	s4	ready	rounded
+node	s5	refunded	rounded
+node	s6	in your hand	rounded
+preamble-config	state.nodeSpacing	60
+preamble-config	state.rankSpacing	26
+preamble-title	an order of boba
+type	stateDiagram

@@ -1,0 +1,44 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ef0e9ed9419c4962
+layout	1
+graph	TB	50	20	50	8	8
+node	UI		152	87
+node	Service		201.640625	66
+node	Providers		224.21875	66
+node	Connection		295.0625	66
+node	Cloud		172.875	87
+node	CloudStore		216.4375	87
+node	GitHub		152	66
+node	Projection		201.65625	87
+node	Authority		214.875	66
+node	Archive		152	87
+edge	UI	Service	L_UI_Service_0	1	1	0	0	10	c
+edge	Service	Providers	L_Service_Providers_0	1	1	0	0	10	c
+edge	Providers	Connection	L_Providers_Connection_0	1	1	0	0	10	c
+edge	Providers	Cloud	L_Providers_Cloud_0	1	1	0	0	10	c
+edge	Cloud	CloudStore	L_Cloud_CloudStore_0	1	1	0	0	10	c
+edge	CloudStore	GitHub	L_CloudStore_GitHub_0	1	1	0	0	10	c
+edge	Connection	Projection	L_Connection_Projection_0	1	1	0	0	10	c
+edge	Projection	Authority	L_Projection_Authority_0	1	1	0	0	10	c
+edge	Archive	Projection	L_Archive_Projection_0	1	1	0	0	10	c
+size	781.0234375	725
+place	UI	421.8203125	51.5	152	87
+place	Service	421.8203125	178	201.640625	66
+place	Providers	421.8203125	294	224.21875	66
+place	Connection	155.53125	420.5	295.0625	66
+place	Cloud	664.8046875	420.5	172.875	87
+place	CloudStore	664.8046875	557.5	216.4375	87
+place	GitHub	664.8046875	684	152	66
+place	Projection	292.296875	557.5	201.65625	87
+place	Authority	292.296875	684	214.875	66
+place	Archive	429.0625	420.5	152	87
+route	UI	Service	L_UI_Service_0			421.8203125,95 421.8203125,120 421.8203125,145
+route	Service	Providers	L_Service_Providers_0			421.8203125,211 421.8203125,236 421.8203125,261
+route	Providers	Connection	L_Providers_Connection_0			309.7109375,318.4183658500807 155.53125,352 155.53125,387.5
+route	Providers	Cloud	L_Providers_Cloud_0			533.9296875,320.76033695582277 664.8046875,352 664.8046875,377
+route	Cloud	CloudStore	L_Cloud_CloudStore_0			664.8046875,464 664.8046875,489 664.8046875,514
+route	CloudStore	GitHub	L_CloudStore_GitHub_0			664.8046875,601 664.8046875,626 664.8046875,651
+route	Connection	Projection	L_Connection_Projection_0			155.53125,453.5 155.53125,489 205.4457116788321,514
+route	Projection	Authority	L_Projection_Authority_0			292.296875,601 292.296875,626 292.296875,651
+route	Archive	Projection	L_Archive_Projection_0			429.0625,464 429.0625,489 379.14803832116786,514

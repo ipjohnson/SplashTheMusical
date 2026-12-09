@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 94295cbecea2ca94
+accept	yes
+actor	C	Client	actor
+actor	F	Follower	participant
+actor	L	Leader	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	C	F	solid	filled	read(X,consensus_index=2)
+message	C	L	solid	filled	write(X,5)
+message	F	C	solid	filled	X:5
+message	F	F	dashed	open	wait for latest consensus_index
+message	L	C	solid	filled	consensus_index:2
+message	L	F	solid	filled	write(X,5,consensus_index=2)
+note	over	F	X:1 consensus_index:1
+note	over	F	X:5 consensus_index:2
+note	over	L	X:5 consensus_index:2
+note	over	L,F	X:1 consensus_index:1
+preamble-title	Follower reads(RYOW)
+type	sequence

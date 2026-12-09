@@ -1,0 +1,13 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9052f5a1e30f37a7
+box	card	Book dentist appointment	107.5	-226	185	68
+box	card	Buy groceries	107.5	-275	185	44
+box	card	Pay electricity bill	517.5	-275	185	44
+box	card	Plan weekend trip	312.5	-275	185	44
+box	card	Renew gym membership	517.5	-226	185	68
+box	column	Done	510	-300	200	152
+box	column	In progress	305	-300	200	79
+box	column	Todo	100	-300	200	152
+canvas	90	-310	630	172
+font	Liberation Sans	226

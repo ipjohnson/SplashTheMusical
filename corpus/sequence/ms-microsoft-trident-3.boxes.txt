@@ -1,0 +1,70 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9a8c860e3d2bb2a7
+box	actor	dep	256	0	150	73
+box	actor	docker	1389	0	150	73
+box	actor	fs	971	0	150	73
+box	actor	ipt	1189	0	150	73
+box	actor	lv	1823.5	0	150	73
+box	actor	sushy	1589	0	157	73
+box	actor	vdc	456	0	150	73
+box	actor	vdr	656	0	150	73
+box	actor	you	62.107	0	25.787	67.105
+box	actor-bottom	dep	256	1292	150	73
+box	actor-bottom	docker	1389	1292	150	73
+box	actor-bottom	fs	971	1292	150	73
+box	actor-bottom	ipt	1189	1292	150	73
+box	actor-bottom	lv	1823.5	1292	150	73
+box	actor-bottom	sushy	1589	1292	157	73
+box	actor-bottom	vdc	456	1292	150	73
+box	actor-bottom	vdr	656	1292	150	73
+box	actor-bottom	you	62.107	1298	25.787	67.105
+box	message	dep --> sushy	336	1086	1324.5	0
+box	message	dep --> sushy #2	336	1218	1324.5	0
+box	message	docker --> sushy	1465	789	195.5	0
+box	message	docker --> vdr	747	833	716	0
+box	message	fs --> dep	342	1042	703	0
+box	message	fs --> vdr	747	657	298	0
+box	message	lv --> vdc	542	448	1355.5	0
+box	message	sushy --> lv	1672.5	1130	219	0
+box	message	sushy --> lv #2	1672.5	1174	219	0
+box	message	sushy --> lv #3	1672.5	1262	219	0
+box	message	vdc --> fs	536	492	503	0
+box	message	vdc --> lv	536	228	1355.5	0
+box	message	vdc --> lv #2	536	272	1355.5	0
+box	message	vdc --> lv #3	536	316	1355.5	0
+box	message	vdc --> lv #4	536	360	1355.5	0
+box	message	vdc --> lv #5	536	404	1355.5	0
+box	message	vdr --> docker	741	745	716	0
+box	message	vdr --> fs	741	877	298	0
+box	message	vdr --> ipt	741	701	516	0
+box	message	you --> dep	76	998	248	0
+box	message	you --> vdc	76	184	448	0
+box	message	you --> vdr	76	613	648	0
+box	message-text	dep --> sushy	925.185	1063.991	145.629	16.539
+box	message-text	dep --> sushy #2	963.804	1195.991	68.393	15.869
+box	message-text	docker --> sushy	1546.119	766.991	33.762	15.869
+box	message-text	docker --> vdr	1060.596	810.991	88.807	15.869
+box	message-text	fs --> dep	625.628	1019.991	136.744	15.869
+box	message-text	fs --> vdr	832.938	634.991	126.124	15.869
+box	message-text	lv --> vdc	1152.95	425.991	134.099	15.869
+box	message-text	sushy --> lv	1708.297	1107.991	147.406	15.869
+box	message-text	sushy --> lv #2	1701.623	1151.991	160.754	15.869
+box	message-text	sushy --> lv #3	1747.804	1239.991	68.393	15.869
+box	message-text	vdc --> fs	712.665	469.991	150.671	15.869
+box	message-text	vdc --> lv	1134.078	205.991	159.845	16.539
+box	message-text	vdc --> lv #2	1111.431	249.991	205.137	15.869
+box	message-text	vdc --> lv #3	1120.316	293.991	187.367	16.539
+box	message-text	vdc --> lv #4	1129.201	337.991	169.598	16.539
+box	message-text	vdc --> lv #5	1157.612	381.991	112.776	15.869
+box	message-text	vdr --> docker	967.566	722.991	262.868	16.539
+box	message-text	vdr --> fs	816.008	854.991	147.985	15.869
+box	message-text	vdr --> ipt	876.761	678.991	244.479	15.869
+box	message-text	you --> dep	176.465	975.991	47.069	15.869
+box	message-text	you --> vdc	276.465	161.991	47.069	15.869
+box	message-text	you --> vdr	376.465	590.991	47.069	15.869
+box	note	Deploying with your agent	100	917	204	37
+box	note	Starting VirtDeploy Create	100	103	206	37
+box	note	Starting VirtDeploy Run	100	532	187	37
+canvas	-50	-10	2073.5	1416
+font	Liberation Sans	1296

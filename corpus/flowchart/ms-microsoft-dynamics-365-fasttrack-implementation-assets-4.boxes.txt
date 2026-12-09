@@ -1,0 +1,25 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5a36635567c2a83f
+box	edge	BRCP --> decision1	434.586	241.5	36	0
+box	edge	ERCP --> end1	1631.196	241.5	36	0
+box	edge	RCP --> decision2	999.977	160.9	131.244	23.5
+box	edge	decision1 --> ERCP	655.419	246.667	771.307	80.333
+box	edge	decision1 --> RCP	655.419	156	165.011	53.333
+box	edge	decision2 --> ERCP	1298.821	156	127.906	80.333
+box	edge	decision2 --> RCP	1003.977	127.6	131.244	23.5
+box	edge	start1 --> BRCP	183.227	241.5	36	0
+box	edge-label	decision1 --> ERCP	1052.672	316	17.906	21
+box	edge-label	decision1 --> RCP	727.586	145	22.844	21
+box	edge-label	decision2 --> ERCP	1372.821	145	17.906	21
+box	edge-label	decision2 --> RCP	1059.977	116.6	22.844	21
+box	group	subGraph0	800.43	12	522.391	264
+box	node	BRCP	223.227	216	211.359	51
+box	node	ERCP	1430.727	216	200.469	51
+box	node	RCP	824.43	130.5	175.547	51
+box	node	decision1	475.086	135	213	213
+box	node	decision2	1107.321	60	192	192
+box	node	end1	1671.196	219	171.227	45
+box	node	start1	12	219	171.227	45
+canvas	4	-49	1846.422	405
+font	Liberation Sans	420

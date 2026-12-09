@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 32e2938a94044636
+accept	yes
+block	L1		composite	1
+block	L2		composite	1
+block	L3		composite	1
+block	L4		composite	1
+block	amb	modules/amb\nAgent Message Bus	rect	1	L2
+block	atr	modules/atr\nAgent Tool Registry	rect	1	L2
+block	caas	modules/caas\nContext-as-a-Service	rect	1	L1
+block	cmvk	modules/cmvk\nCMVK — Verification Kernel	rect	1	L1
+block	cp	modules/control-plane\nPolicy Engine · Signals · VFS\nKernel/User Space	rect	1	L3
+block	emk	modules/emk\nEpisodic Memory Kernel	rect	1	L1
+block	iatp	modules/iatp\nInter-Agent Trust Protocol\n(+ Sidecar)	rect	1	L2
+block	mcp	modules/mcp-kernel-server\nMCP Kernel Server	rect	1	L4
+block	obs	modules/observability\nPrometheus + OTel	rect	1	L3
+block	prim	modules/primitives\nCore Primitives	rect	1	L1
+drawn	yes
+edge	L2	L1	none	arrow
+edge	L3	L2	none	arrow
+edge	L4	L3	none	arrow
+type	block

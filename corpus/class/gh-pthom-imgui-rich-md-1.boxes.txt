@@ -1,0 +1,15 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 899e86871a23b42e
+box	class	Client	101.117	12	62.891	81
+box	class	Facade	96.438	249	72.25	81
+box	class	Repository	84	517	97.125	81
+box	class	Service	95.648	412	73.828	81
+box	namespace	Company	12	143	241.125	527
+box	namespace	Company.Product	36	201	193.125	445
+box	namespace	Company.Product.Module	60	364	145.125	258
+box	relation	Client --> Facade	132.563	93	0	150
+box	relation	Facade --> Service	132.563	330	0	76
+box	relation	Service --> Repository	132.563	493	0	18
+canvas	4	4	257.125	674
+font	Liberation Sans	98

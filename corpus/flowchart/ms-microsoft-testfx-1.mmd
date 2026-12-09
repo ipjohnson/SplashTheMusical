@@ -1,0 +1,10 @@
+flowchart TD
+    Author[Test author] --> Framework[MSTest attributes and assertions]
+    Framework --> Tests[Test assembly or test application]
+    SDK[MSTest.Sdk and package build assets] --> Tests
+    Tests --> Adapter[MSTest adapter and engine]
+    Adapter --> VSTest[VSTest integration]
+    Adapter --> MTP[MTP test-framework integration]
+    Other[Other test frameworks] --> MTP
+    MTP --> Extensions[Platform extensions]
+    Tools[CLI, IDE, and MSBuild clients] <--> MTP

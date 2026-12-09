@@ -1,0 +1,21 @@
+sequenceDiagram
+    actor U as User
+    participant W as Web App
+    participant C as Catalog API
+    participant R as Redis
+    participant H as History API
+    U->>W: View a product
+    W->>+C: Get product details
+    C->>R: Add a product viewing entry <br>to Redis Streams
+    H->>R: Get the product viewing event
+    H->>H: Transform the event
+    H->>R: Store the event in a capped Redis List
+    C-->>-W: Product details
+    W-->U: Product page
+    U->>W: Get browsing history
+    W->>+H: Get user browsing history
+    H->>R: Fetch the browsing events' list
+    R-->>H: List of serialized events
+    H->>H: Tranform the event list
+    H-->>-W: Browsing event list
+    W-->>U: Browsing history

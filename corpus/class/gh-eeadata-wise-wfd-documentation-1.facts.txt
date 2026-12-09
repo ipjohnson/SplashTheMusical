@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5d4bfb95228fc207
+accept	yes
+annotation	CostRecovery	«descriptive»
+annotation	CostRecoveryPerService	«descriptive»
+annotation	Document	«documents»
+annotation	VolumeRevenueCostPerService	«descriptive»
+annotation	dcMetadata	«documents»
+class	CostRecovery	CostRecovery
+class	CostRecoveryPerService	CostRecoveryPerService
+class	Document	Document
+class	VolumeRevenueCostPerService	VolumeRevenueCostPerService
+class	dcMetadata	dcMetadata
+config	class.hideEmptyMembersBox	true
+config	class.theme	"neutral"
+config	layout	"dagre"
+config	look	"neo"
+config	theme	"neutral"
+drawn	yes
+preamble-config	class.hideEmptyMembersBox	true
+preamble-config	layout	"dagre"
+preamble-config	theme	"neutral"
+relation	CostRecovery	CostRecoveryPerService	none	none	solid		1	n
+relation	CostRecovery	VolumeRevenueCostPerService	none	none	solid		1	n
+relation	CostRecovery	dcMetadata	none	none	solid		0..1	0..n
+relation	dcMetadata	Document	none	arrow	dashed
+type	classDiagram

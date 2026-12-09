@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 64bca9f564259dd0
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	n_PI_01	n_PI_02	none	arrow	solid
+edge	n_PI_02	n_PI_03	none	arrow	solid
+edge	n_PI_03	n_PI_04	none	arrow	solid
+node	n_PI_01	PI-01: intake_readiness Front Desk Staff Deliver tailored digital packets with all required pre-visit forms	rect
+node	n_PI_02	PI-02: coverage_evidence Patient Access Representative Verify insurance, referrals, and network status during patient intake	rect
+node	n_PI_03	PI-03: appointment_availability Scheduling Coordinator Ensure clinicians’ availability and readiness through up-to-date sched…	rect
+node	n_PI_04	PI-04: pre_visit_summary Front Desk Staff Automate intake checks and coordination to ensure patients are fully p…	rect
+type	flowchart-v2

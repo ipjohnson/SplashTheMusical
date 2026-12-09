@@ -1,0 +1,41 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 265022963a7921ed
+accept	yes
+drawn	yes
+label	--dry-run
+label	--service
+label	--strategy
+label	--timeout
+label	--wait
+label	atlas
+label	blue-green
+label	canary
+label	command
+label	deploy
+label	environment
+label	environment
+label	flag
+label	flag
+label	lowercase service identifier
+label	positive integer
+label	production
+label	rolling
+label	seconds
+label	seconds
+label	service
+label	service
+label	service-name
+label	service-name
+label	staging
+label	strategy
+label	strategy
+rule	command	("atlas" "deploy" <environment> {<service>}1.. [<strategy>] {<flag>}0..)
+rule	environment	("staging" | "production")
+rule	flag	("--dry-run" | "--wait" | ("--timeout" <seconds>))
+rule	seconds	?positive integer?
+rule	service	("--service" <service-name>)
+rule	service-name	?lowercase service identifier?
+rule	strategy	("--strategy" ("rolling" | "canary" | "blue-green"))
+title	Deployment command grammar
+type	railroad

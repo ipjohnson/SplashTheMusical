@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1c4536c6a299efde
+box	edge	Open --> Release	474.648	457	0	36
+box	edge	Release --> Done	306.529	563	168.12	97
+box	edge	S0 --> Done	88	351	168.12	309
+box	edge	S2 --> Open	474.648	340.5	0	46.5
+box	edge	Start --> WaitAny	280	57	0	36
+box	edge	WaitAny --> S0	88	163	157.164	97
+box	edge	WaitAny --> S1	280	163	0	97
+box	edge	WaitAny --> S2	314.836	163	159.812	107.5
+box	edge-label	Release --> Done	428.648	603	91.078	21
+box	edge-label	S0 --> Done	42	519.5	91.078	21
+box	edge-label	WaitAny --> S0	47.5	203	80.953	21
+box	edge-label	WaitAny --> S1	248	203	63.812	21
+box	edge-label	WaitAny --> S2	399.148	203	151	21
+box	node	Done	195.711	664	171.227	45
+box	node	Open	398.648	391	152	66
+box	node	Release	392.883	497	163.531	66
+box	node	S0	12	264	152	87
+box	node	S1	204	264	152	66
+box	node	S2	396	274.5	157.297	66
+box	node	Start	194.387	12	171.227	45
+box	node	WaitAny	200.328	97	159.344	66
+canvas	4	4	560.414	713
+font	Liberation Sans	542

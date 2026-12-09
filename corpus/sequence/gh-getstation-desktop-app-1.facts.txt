@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7d635bc3e87c0430
+accept	yes
+actor	Channel	Channel	participant
+actor	ImplPeer	ImplPeer	participant
+actor	NodePeer	NodePeer	participant
+actor	ServiceImpl	ServiceImpl	participant
+actor	ServiceNode	ServiceNode	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Channel	ImplPeer	dashed	filled	connected
+message	Channel	NodePeer	dashed	filled	connected
+message	ImplPeer	Channel	solid	filled	connect
+message	NodePeer	Channel	solid	filled	connect
+message	ServiceImpl	ImplPeer	solid	cross	create peer 'uuid1'
+message	ServiceImpl	ImplPeer	solid	cross	setHandlers
+message	ServiceNode	NodePeer	solid	cross	create peer 'uuid1'
+note	over	ImplPeer	Peer created
+note	over	NodePeer	Peer created
+note	over	NodePeer,ImplPeer	1-1 link between the 2 peers
+type	sequence

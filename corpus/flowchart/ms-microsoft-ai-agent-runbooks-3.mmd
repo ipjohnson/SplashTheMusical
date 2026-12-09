@@ -1,0 +1,31 @@
+flowchart TD
+    A["Onboarding Request<br/>(HR Admin / IT Admin)"]
+
+    B["FOUserOnboardingAgent<br/>─────────────────<br/>Copilot Studio · GPT-4.1"]
+
+    C["OnboardAgentConfig<br/>─────────────────<br/>Dataverse<br/>· CreateADUser flag<br/>· Approval flag<br/>· Graph API credentials"]
+
+    D["Microsoft Entra ID<br/>─────────────────<br/>Graph API<br/>· Validate / Create user"]
+
+    E["Teams Approval<br/>─────────────────<br/>Adaptive Card<br/>· Manager / Admin approval<br/>· (Mode 1 only)"]
+
+    F["D365 F&O Provisioning<br/>─────────────────<br/>· Company setup<br/>· Security role assignment<br/>· User activation"]
+
+    G["Confirmation<br/>─────────────────<br/>· Success notification<br/>· Error handling"]
+
+    A --> B
+    B -->|"Read config"| C
+    B -->|"Check / Create user"| D
+    D -->|"User status"| B
+    B -->|"Route for approval"| E
+    E -->|"Approved / Rejected"| B
+    B -->|"Provision user"| F
+    F -->|"Outcome"| G
+
+    style A fill:#0078D4,color:#fff,stroke:#005A9E
+    style B fill:#107C10,color:#fff,stroke:#004B00
+    style C fill:#E07000,color:#fff,stroke:#A05000
+    style D fill:#E07000,color:#fff,stroke:#A05000
+    style E fill:#5C2D91,color:#fff,stroke:#3B1A6B
+    style F fill:#5C2D91,color:#fff,stroke:#3B1A6B
+    style G fill:#107C10,color:#fff,stroke:#004B00

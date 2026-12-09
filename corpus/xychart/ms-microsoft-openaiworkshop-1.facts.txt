@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c4a8b03e0f7d2569
+accept	yes
+config	theme	"base"
+drawn	yes
+label	Backend
+label	DTS
+label	MCP Server
+label	Scaling Dimension
+label	Scaling Profile by Component
+label	Worker
+preamble-config	theme	"base"
+series	bar	5,3,2,5
+title	Scaling Profile by Component
+type	xychart
+x-axis		Worker,Backend,MCP Server,DTS
+y-axis	Scaling Dimension

@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fad41fdfdb6f8ddc
+box	edge	CLOSED --> OPEN	169.75	103	72.417	116.5
+box	edge	HALF_OPEN --> CLOSED	277.5	108.5	92.201	254.5
+box	edge	HALF_OPEN --> OPEN	189.083	267.5	59.417	95.5
+box	edge	OPEN --> HALF_OPEN	91	262	128.5	95.5
+box	edge	[*]start@root --> CLOSED	261.5	26	0	34.5
+box	edge-label	CLOSED --> OPEN	69.75	143	200	42
+box	edge-label	HALF_OPEN --> CLOSED	294.201	233	150.984	21
+box	edge-label	HALF_OPEN --> OPEN	190	302	116.734	21
+box	edge-label	OPEN --> HALF_OPEN	12	302	158	21
+box	node	CLOSED	193.5	66	136	37
+box	node	HALF_OPEN	180.5	363	136	37
+box	node	OPEN	101.75	225	136	37
+box	node	[*]start@root	254.5	12	14	14
+canvas	4	4	449.185	404
+font	Liberation Sans	232

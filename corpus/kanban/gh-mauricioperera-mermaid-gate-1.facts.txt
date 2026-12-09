@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1c09471333730143
+accept	yes
+card	doing	task3	Tarea 3
+card	done	task4	Tarea 4
+card	todo	task1	Tarea 1
+card	todo	task2	Tarea 2
+column	doing	Doing
+column	done	Done
+column	todo	Todo
+drawn	yes
+label	Doing
+label	Done
+label	Tarea 1
+label	Tarea 2
+label	Tarea 3
+label	Tarea 4
+label	Todo
+type	kanban

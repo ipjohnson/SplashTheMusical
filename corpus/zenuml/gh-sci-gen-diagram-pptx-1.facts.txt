@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4944fb95ede3eb46
+accept	yes
+drawn	yes
+icon	Customer
+label	Checkout
+label	Customer
+label	Payment
+label	Store
+label	approved
+label	authorize()
+label	confirmation
+label	submit()
+message	async	Customer	Store	submit()
+message	async	Store	Payment	authorize()
+message	return	Payment	Store	approved
+message	return	Store	Customer	confirmation
+participant	0	Customer	Customer
+participant	1	Store	Store
+participant	2	Payment	Payment
+title	Checkout
+type	zenuml

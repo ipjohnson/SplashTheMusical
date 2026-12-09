@@ -1,0 +1,56 @@
+sequenceDiagram
+actor you
+participant dep as Deploy Agent
+participant vdc as VirtDeploy Create
+participant vdr as VirtDeploy Run
+participant fs as Filesystem
+participant vdr as VirtDeploy Run
+participant ipt as iptables
+participant docker as Docker
+participant sushy as BMC (Sushy Tools)
+participant lv as Libvirt
+
+rect rgb(60, 2, 82)
+note right of you: Starting VirtDeploy Create
+you->>vdc: Invoke
+activate vdc
+vdc->>lv: Cleanup old resources
+vdc->>lv: Create virtual routed network
+vdc->>lv: Create virtual storage pool
+vdc->>lv: Create storage volumes
+vdc->>lv: Create domains
+lv-->>vdc: Domains metadata
+vdc-->>fs: Write metadata to file
+deactivate vdc
+end
+
+rect rgb(17, 54, 6)
+note right of you: Starting VirtDeploy Run
+you->>vdr: Invoke
+activate vdr
+activate vdr
+fs-->>vdr: Domain Metadata
+vdr->>ipt: Create NAT rule for virtual network
+vdr->>docker: Create a sushy-container per domain
+docker->>sushy: Start
+docker-->>vdr: Container IP
+vdr-->>fs: Write BMC metadata
+deactivate vdr
+end
+
+rect rgb(130, 61, 0)
+note right of you: Deploying with your agent
+you->>dep: Invoke
+activate dep
+fs-->>dep: Get BMC metadata
+dep->>sushy: Upload virtual media
+activate sushy
+sushy->>lv: Attach CD to domain
+sushy->>lv: Set CD as default boot
+deactivate sushy
+dep->>sushy: Start host
+activate sushy
+sushy->>lv: Start host
+deactivate sushy
+deactivate dep
+end

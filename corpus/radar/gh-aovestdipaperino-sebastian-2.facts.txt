@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cb730a68fc5bcfde
+accept	yes
+axis	luck
+axis	magic
+axis	speed
+axis	strength
+curve	hero	8,6,3,5
+drawn	yes
+label	Skills
+label	luck
+label	magic
+label	speed
+label	strength
+title	Skills
+type	radar

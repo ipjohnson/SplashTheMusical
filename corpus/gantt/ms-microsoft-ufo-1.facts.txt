@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5dd37e42f483acaf
+accept	yes
+drawn	yes
+label	CONTINUE
+label	CONTINUE
+label	CONTINUE
+label	Constellation Agent State Timeline
+label	FINISH
+label	START
+label	States
+section	States
+task	States	CONTINUE	cont1	2024-01-01 00:00	2024-01-01 00:00
+task	States	CONTINUE	cont2	2024-01-01 00:00	2024-01-01 00:00
+task	States	CONTINUE	cont3	2024-01-01 00:00	2024-01-01 00:01
+task	States	FINISH	finish1	2024-01-01 00:01	2024-01-01 00:01
+task	States	START	start1	2024-01-01 00:00	2024-01-01 00:00
+title	Constellation Agent State Timeline
+type	gantt

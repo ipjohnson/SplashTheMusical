@@ -18,7 +18,8 @@ public class SankeyCorpusTests
 	{
 		var problems = new List<string>();
 		var cases = 0;
-		foreach (var name in CorpusCheck.Cases(CorpusCheck.CorpusRoot).Where(n => n.Split('/', '\\')[0] == "sankey"))
+		var listed = LedgerFolder.ListedThirdParty();
+		foreach (var name in CorpusCheck.Cases(CorpusCheck.CorpusRoot).Where(n => n.Split('/', '\\')[0] == "sankey" && !listed.Lists(n)))
 		{
 			var oracle = OracleFiles.Read(CorpusCheck.CorpusRoot, name);
 			if (!oracle.Accepted)

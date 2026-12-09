@@ -1,0 +1,10 @@
+flowchart TB
+    subgraph providers ["登録されたプロバイダ（下に行くほど優先度が高い）"]
+        P1["① appsettings.json"]
+        P2["② appsettings.{Environment}.json"]
+        P3["③ ユーザーシークレット\n（Development 環境のみ）"]
+        P4["④ 環境変数"]
+        P5["⑤ コマンドライン引数"]
+    end
+    P1 --> P2 --> P3 --> P4 --> P5
+    P5 --> Result["最終的な設定値\n（同一キーは後勝ち）"]

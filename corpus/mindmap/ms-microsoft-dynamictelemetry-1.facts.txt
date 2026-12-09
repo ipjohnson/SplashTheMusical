@@ -1,0 +1,8 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8d7d05be49010372
+accept	yes
+drawn	yes
+label	ProjectManagement
+node	ProjectManagement	circle
+type	mindmap

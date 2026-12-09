@@ -1,0 +1,40 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8502e6a3bce16960
+layout	1
+graph	TB	140	20	80	8	8
+node	entity-Site-0		213.40625	198.75
+node	entity-SiteNodeSlice-1		146.5	159
+node	entity-Node-2		211.078125	238.5
+node	entity-GatewayPool-3		166.75	198.75
+node	entity-GatewayPoolNode-4		166.75	159
+node	entity-SitePeering-5		158.9375	198.75
+node	entity-SiteGatewayPoolAssignment-6		230.546875	198.75
+node	entity-GatewayPoolPeering-7		181.53125	159
+edge	entity-Site-0	entity-SiteNodeSlice-1	id_entity-Site-0_entity-SiteNodeSlice-1_0	1	1	32.6875	21	10	c
+edge	entity-Site-0	entity-Node-2	id_entity-Site-0_entity-Node-2_1	1	1	52.15625	21	10	c
+edge	entity-GatewayPool-3	entity-GatewayPoolNode-4	id_entity-GatewayPool-3_entity-GatewayPoolNode-4_2	1	1	52.15625	21	10	c
+edge	entity-GatewayPool-3	entity-Node-2	id_entity-GatewayPool-3_entity-Node-2_3	1	1	43.578125	21	10	c
+edge	entity-SitePeering-5	entity-Site-0	id_entity-SitePeering-5_entity-Site-0_4	1	1	35.03125	21	10	c
+edge	entity-SiteGatewayPoolAssignment-6	entity-Site-0	id_entity-SiteGatewayPoolAssignment-6_entity-Site-0_5	1	1	47.46875	21	10	c
+edge	entity-SiteGatewayPoolAssignment-6	entity-GatewayPool-3	id_entity-SiteGatewayPoolAssignment-6_entity-GatewayPool-3_6	1	1	47.46875	21	10	c
+edge	entity-GatewayPoolPeering-7	entity-GatewayPool-3	id_entity-GatewayPoolPeering-7_entity-GatewayPool-3_7	1	1	35.03125	21	10	c
+edge	entity-Node-2	entity-Site-0	id_entity-Node-2_entity-Site-0_8	1	1	64.609375	21	10	c
+size	884.796875	854
+place	entity-Site-0	268.85546875	407.125	213.40625	198.75
+place	entity-SiteNodeSlice-1	87.46875	726.75	146.5	159
+place	entity-Node-2	422.796875	726.75	211.078125	238.5
+place	entity-GatewayPool-3	768.25	407.125	166.75	198.75
+place	entity-GatewayPoolNode-4	793.421875	726.75	166.75	159
+place	entity-SitePeering-5	87.46875	107.375	158.9375	198.75
+place	entity-SiteGatewayPoolAssignment-6	422.2109375	107.375	230.546875	198.75
+place	entity-GatewayPoolPeering-7	768.25	107.375	181.53125	159
+route	entity-Site-0	entity-SiteNodeSlice-1	id_entity-Site-0_entity-SiteNodeSlice-1_0	87.46875	557	162.15234375,495.29094163885 87.46875,557 87.46875,647.25
+route	entity-Site-0	entity-Node-2	id_entity-Site-0_entity-Node-2_1	294.61328125	557	285.9342518505004,506.5 294.61328125,557 332.74742843335787,607.5
+route	entity-GatewayPool-3	entity-GatewayPoolNode-4	id_entity-GatewayPool-3_entity-GatewayPoolNode-4_2	793.421875	557	784.9402757506256,506.5 793.421875,557 793.421875,647.25
+route	entity-GatewayPool-3	entity-Node-2	id_entity-GatewayPool-3_entity-Node-2_3	385.1640625	557	684.875,439.7438640766799 385.1640625,557 396.35968565905745,607.5
+route	entity-SitePeering-5	entity-Site-0	id_entity-SitePeering-5_entity-Site-0_4	87.46875	257.25	87.46875,206.75 87.46875,257.25 162.15234375,318.95905836115
+route	entity-SiteGatewayPoolAssignment-6	entity-Site-0	id_entity-SiteGatewayPoolAssignment-6_entity-Site-0_5	388.4765625	257.25	399.84327434320267,206.75 388.4765625,257.25 348.17053925145956,307.75
+route	entity-SiteGatewayPoolAssignment-6	entity-GatewayPool-3	id_entity-SiteGatewayPoolAssignment-6_entity-GatewayPool-3_6	455.9453125	257.25	444.57860065679733,206.75 455.9453125,257.25 684.875,367.1133427141964
+route	entity-GatewayPoolPeering-7	entity-GatewayPool-3	id_entity-GatewayPoolPeering-7_entity-GatewayPool-3_7	768.25	257.25	768.25,186.875 768.25,257.25 768.25,307.75
+route	entity-Node-2	entity-Site-0	id_entity-Node-2_entity-Site-0_8	589.7734375	557	528.3359375,619.457960978805 589.7734375,557 375.55859375,456.9574569411478

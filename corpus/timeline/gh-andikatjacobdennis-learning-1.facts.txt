@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ac715af91ebad51b
+accept	yes
+drawn	yes
+event	Feb 2026	Architecture design
+event	Feb 2026	System design
+event	Jan 2026	Requirements gathering
+label	Architecture design
+label	Feb 2026
+label	Jan 2026
+label	Planning
+label	Requirements gathering
+label	Software Project Timeline
+label	System design
+period	Planning	Feb 2026
+period	Planning	Jan 2026
+section	Planning
+title	Software Project Timeline
+type	timeline

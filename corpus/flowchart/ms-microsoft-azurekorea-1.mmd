@@ -1,0 +1,24 @@
+flowchart TD
+    DEV["👨‍💻 개발자 git push"]
+    PP["🔐 Push Protection
+    CI 시작 전에 동작
+    (네트워크 레벨 차단)"]
+    DEC{"Secret 감지?"}
+    BLOCK["🚫 push 차단
+    개발자 수정 후 재시도"]
+    REPO["✅ 원격 저장소 반영"]
+    CI["⚙️ CI 파이프라인 진행"]
+
+    DEV --> PP
+    PP --> DEC
+    DEC -->|"YES"| BLOCK
+    BLOCK -.->|"수정 후 재시도"| DEV
+    DEC -->|"NO"| REPO
+    REPO --> CI
+
+    style DEV fill:#dbeafe,stroke:#3b82f6,color:#1e3a5f
+    style PP fill:#fef3c7,stroke:#f59e0b,color:#78350f
+    style DEC fill:#fff7ed,stroke:#f97316,color:#7c2d12
+    style BLOCK fill:#fee2e2,stroke:#ef4444,color:#7f1d1d
+    style REPO fill:#dcfce7,stroke:#22c55e,color:#14532d
+    style CI fill:#ede9fe,stroke:#7c3aed,color:#3b0764

@@ -1,0 +1,8 @@
+stateDiagram-v2
+  [*] --> pending
+  pending --> running
+  pending --> failed
+  pending --> cancelled
+  running --> completed
+  running --> failed
+  running --> cancelled

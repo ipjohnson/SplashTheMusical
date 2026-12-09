@@ -1,0 +1,18 @@
+---
+title: Jinja2Format
+config:
+  look: handDrawn
+  theme: colorful
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    class FormatConfig {
+        +string kind
+        +boolean strict
+        +dictionary options
+    }
+    FormatConfig <|-- Jinja2Format
+    class Jinja2Format {
+        +string kind
+    }

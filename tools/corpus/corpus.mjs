@@ -27,6 +27,8 @@
 //
 // --add copies the hand-written cases of a folder in as <type>/<source>-<name>.mmd, and leaves out the ones that are
 // already in the corpus or have no diagram header.
+//
+// third-party.mjs imports the header and normalization functions this file exports.
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -101,10 +103,10 @@ const rstrip = s => {
 	return s.slice(0, b)
 }
 // Reads a text file with Python's universal newlines, as the original scripts did.
-const readText = file => fs.readFileSync(file, 'utf8').replace(/\r\n?/g, '\n')
+export const readText = file => fs.readFileSync(file, 'utf8').replace(/\r\n?/g, '\n')
 
 /** The folder of the diagram type a header line starts, or undefined. */
-function typeOf(line) {
+export function typeOf(line) {
 	for (const [keyword, folder, flags] of headers) {
 		const head = line.slice(0, keyword.length)
 		const same = flags === 'i' ? head.toLowerCase() === keyword.toLowerCase() : head === keyword
@@ -114,7 +116,7 @@ function typeOf(line) {
 }
 
 /** The first line that is not front matter, blank or a %% comment. */
-function firstLine(body) {
+export function firstLine(body) {
 	let inFrontMatter = false
 	for (const raw of body.split('\n')) {
 		const line = strip(raw)
@@ -128,7 +130,7 @@ function firstLine(body) {
 	return ''
 }
 
-function normalize(body) {
+export function normalize(body) {
 	const lines = body.replace(/\r\n/g, '\n').split('\n').map(rstrip)
 	while (lines.length && !lines[0]) lines.shift()
 	while (lines.length && !lines[lines.length - 1]) lines.pop()
@@ -305,7 +307,7 @@ function walk(dir, visit) {
 	for (const d of dirs) walk(path.join(dir, d), visit)
 }
 
-const caseFiles = corpus =>
+export const caseFiles = corpus =>
 	fs.readdirSync(corpus, { withFileTypes: true })
 		.filter(e => e.isDirectory())
 		.flatMap(e => fs.readdirSync(path.join(corpus, e.name)).filter(f => f.endsWith('.mmd')).map(f => [e.name, f]))
@@ -411,6 +413,11 @@ function extract(checkout, corpus) {
 		'',
 		license,
 		'',
+		'The gh-* and ms-* cases come from public GitHub repositories, each at a pinned commit. corpus/third-party.tsv names',
+		'the repository, commit, path, fence, SHA-256, SPDX licence and URL of each. mise run corpus-third-party writes them',
+		'with tools/corpus/third-party.mjs. Each is under the licence of its repository, whose licence file, and NOTICE file',
+		'for an Apache-2.0 repository, is in corpus/third-party/<owner>/<repository>.',
+		'',
 	].join('\n'))
 	console.log(`${counts.docs} docs, ${counts.e2e} e2e and ${counts.parser} parser cases written. `
 		+ `${counts.duplicate} already in the corpus and ${counts['other type']} without a diagram header left out`)
@@ -446,17 +453,19 @@ function add(folder, source, corpus) {
 	console.log(`${added} cases added, ${duplicate} already in the corpus left out`)
 }
 
-const args = process.argv.slice(2)
-const usage = [
-	'usage: node tools/corpus/corpus.mjs <mermaid checkout> [corpus-dir]',
-	'       node tools/corpus/corpus.mjs --add <folder> <source> [corpus-dir]',
-].join('\n')
-const corpusArg = dir => path.resolve(dir ?? path.join(repo, 'corpus'))
-if (args[0] === '--add' && args.length >= 3) {
-	add(path.resolve(args[1]), args[2], corpusArg(args[3]))
-} else if (args.length && !args[0].startsWith('--')) {
-	extract(path.resolve(args[0]), corpusArg(args[1]))
-} else {
-	console.error(usage)
-	process.exit(2)
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	const args = process.argv.slice(2)
+	const usage = [
+		'usage: node tools/corpus/corpus.mjs <mermaid checkout> [corpus-dir]',
+		'       node tools/corpus/corpus.mjs --add <folder> <source> [corpus-dir]',
+	].join('\n')
+	const corpusArg = dir => path.resolve(dir ?? path.join(repo, 'corpus'))
+	if (args[0] === '--add' && args.length >= 3) {
+		add(path.resolve(args[1]), args[2], corpusArg(args[3]))
+	} else if (args.length && !args[0].startsWith('--')) {
+		extract(path.resolve(args[0]), corpusArg(args[1]))
+	} else {
+		console.error(usage)
+		process.exit(2)
+	}
 }

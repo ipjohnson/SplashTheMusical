@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 86771bacbeb14595
+box	actor	Clerk	96	19.5	76	121
+box	actor	Customer	212	68	80.687	144
+box	relation	Clerk --> Customer	172	96.833	22.75	43.167
+box	relation	Clerk --> Order	172	20	176.249	101
+box	relation	Customer --> Order	292.687	140	36	0
+box	relation	Order --> Pay	492.687	140	122.813	0
+box	relation	Refund --> Order	172	159	176.249	101
+box	relation-label	Clerk --> Order	235.062	12	34.562	15
+box	relation-label	Order --> Pay	532.687	132	46.813	15
+box	relation-label	Refund --> Order	229.766	252	45.156	15
+box	usecase	Order	332.687	111	160	58
+box	usecase	Pay	619.5	111	160	58
+box	usecase	Refund	12	231	160	58
+canvas	-8	-8	807.5	317
+font	Liberation Sans	166

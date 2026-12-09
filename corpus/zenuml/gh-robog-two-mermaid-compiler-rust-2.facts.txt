@@ -1,0 +1,71 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e59d332fac52128e
+accept	yes
+comment	POST /orders
+drawn	yes
+fragment	alt	order != null
+fragment	loop	pending
+fragment	par
+fragment	try
+group	BusinessService	PurchaseService,InvoiceService
+icon	Client
+icon	DB
+icon	InvoiceService
+icon	OrderController
+icon	OrderService
+icon	PurchaseService
+label	BusinessService
+label	Client
+label	DB
+label	InvoiceService
+label	Order Service
+label	OrderController
+label	OrderService
+label	POST /orders
+label	PurchaseService
+label	already submitted
+label	catch(DuplicateKey)
+label	create(payload)
+label	createInvoice(order)
+label	createPO(order)
+label	else
+label	invalid order
+label	order
+label	order
+label	order != null
+label	order.id
+label	order:Order
+label	pending
+label	poll()
+label	post(payload)
+label	receipt
+label	result
+label	save(order)
+label	«payload»
+message	async	OrderService	Client	already submitted
+message	create	OrderService	order:Order	«payload»
+message	return	OrderController	Client	receipt
+message	return	OrderService	OrderController	invalid order
+message	return	OrderService	OrderController	order.id
+message	return	OrderService	OrderController	result
+message	return	order:Order	OrderService	order
+message	sync	Client	OrderController	post(payload)
+message	sync	OrderController	OrderService	create(payload)
+message	sync	OrderService	DB	save(order)
+message	sync	OrderService	InvoiceService	createInvoice(order)
+message	sync	OrderService	OrderService	poll()
+message	sync	OrderService	PurchaseService	createPO(order)
+participant	0	Client	Client
+participant	1	OrderController	OrderController
+participant	2	OrderService	OrderService
+participant	3	PurchaseService	PurchaseService
+participant	4	InvoiceService	InvoiceService
+participant	5	DB	DB
+participant	6	order:Order	order:Order
+participant	7	order	order
+section	alt	else
+section	par
+section	try	catch(DuplicateKey)
+title	Order Service
+type	zenuml

@@ -1,0 +1,24 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ca47d8de4b038c48
+box	edge	correlated --> enriched	88	397	0	36
+box	edge	decided --> routed	88	652	0	36
+box	edge	deduped --> correlated	88	312	0	36
+box	edge	enriched --> scored	88	482	0	36
+box	edge	fingerprinted --> deduped	88	227	0	36
+box	edge	ingested --> normalized	88	57	0	36
+box	edge	normalized --> fingerprinted	88	142	0	36
+box	edge	routed --> ticketed	88	737	0	36
+box	edge	scored --> decided	88	567	0	36
+box	node	correlated	12	352	152	45
+box	node	decided	12	607	152	45
+box	node	deduped	12	267	152	45
+box	node	enriched	12	437	152	45
+box	node	fingerprinted	12	182	152	45
+box	node	ingested	12	12	152	45
+box	node	normalized	12	97	152	45
+box	node	routed	12	692	152	45
+box	node	scored	12	522	152	45
+box	node	ticketed	12	777	152	45
+canvas	4	4	168	826
+font	Liberation Sans	166

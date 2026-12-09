@@ -1,0 +1,30 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 227a285aa1db4f7f
+box	edge	App --> Core	232	163	74	36
+box	edge	CLI --> Core	350	163	74	36
+box	edge	Core --> Helper	367.6	269	192.4	182.074
+box	edge	Core --> Persistence	280	269	34.8	56
+box	edge	Core --> Rules	88	269	200.4	66.5
+box	edge	Core --> Win	341.2	269	34.8	308.149
+box	edge	Helper --> OS	490	521.074	70	141.074
+box	edge	Persistence --> DB	280	395	0	36
+box	edge	Rules --> Packs	88	384.5	0	46.5
+box	edge	User --> App	232	57	74	36
+box	edge	User --> CLI	350	57	74	36
+box	edge	Win --> OS	376	626.149	70	36
+box	edge-label	Core --> Helper	461	351.5	197.297	21
+box	edge-label	Helper --> OS	492	593.149	135.406	21
+box	node	App	156	97	152	66
+box	node	CLI	348	97	152	66
+box	node	Core	252	203	152	66
+box	node	DB	208	435	144	85.149
+box	node	Helper	484	455.074	152	66
+box	node	OS	392	666.149	152	87
+box	node	Packs	16	435	144	106.149
+box	node	Persistence	204	329	152	66
+box	node	Rules	12	339.5	152	45
+box	node	User	252	12	152	45
+box	node	Win	300	581.149	152	45
+canvas	4	4	662.297	757.149
+font	Liberation Sans	542

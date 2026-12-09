@@ -1,0 +1,5 @@
+flowchart TB
+    S["Session<br/>workingDirectories: [repo-a, repo-b, repo-c]<br/><i>equal peers — no primary</i>"]
+    S --> CA["Chat A<br/>subset: [repo-a, repo-b]"]
+    S --> CB["Chat B<br/>subset: [repo-c]"]
+    S --> CC["Chat C<br/>no subset → whole set"]

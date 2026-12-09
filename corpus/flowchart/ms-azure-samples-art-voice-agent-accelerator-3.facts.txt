@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ae66d0b4b34ad2f7
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	DEMO	NEXT	none	arrow	solid
+edge	LOCAL	DEMO	none	arrow	solid
+edge	NEXT	ARCH	none	arrow	solid
+edge	NEXT	CUSTOM	none	arrow	solid
+edge	Q1	LOCAL	none	arrow	solid	Yes
+edge	Q1	QUICK	none	arrow	solid	No
+edge	QUICK	DEMO	none	arrow	solid
+edge	START	Q1	none	arrow	solid
+node	ARCH	📐 Architecture Understand the system	rect
+node	CUSTOM	🔧 Customize Build your own agents	rect
+node	DEMO	🎮 Demo Guide Try the voice agent	rect
+node	LOCAL	💻 Local Development Run backend/frontend locally	rect
+node	NEXT	What's next?	diam
+node	Q1	Have Azure resources?	diam
+node	QUICK	📦 Quickstart Deploy everything with azd up	rect
+node	START	New to the project?	stadium
+type	flowchart-v2

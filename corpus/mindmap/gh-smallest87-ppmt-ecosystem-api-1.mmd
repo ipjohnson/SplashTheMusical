@@ -1,0 +1,15 @@
+mindmap
+  root((2026_11_16_133913_create_announcements_table.php))
+    announcements create
+      columns
+        (id: id)
+        (title: string)
+        (category: string)
+        (body: text)
+        (is_pinned: boolean)
+        (is_published: boolean)
+        (created_by_user_id: foreignId)
+        (created_at,updated_at: timestamps)
+      foreign_keys
+        (created_by_user_id -> users)
+    announcements dropIfExists

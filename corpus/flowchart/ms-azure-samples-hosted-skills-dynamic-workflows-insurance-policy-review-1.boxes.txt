@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ee261274e73f46d7
+box	edge	form --> report	1000	86.417	36	43.583
+box	edge	license --> report	1000	34.5	36	43.583
+box	edge	model --> scheduler	432	82.25	36	0
+box	edge	queue --> model	176	82.25	36	0
+box	edge	report --> blob	1192	82.25	36	0
+box	edge	scheduler --> validate	616	82.25	36	0
+box	edge	validate --> form	808	86.417	36	43.583
+box	edge	validate --> license	808	34.5	36	43.583
+box	node	blob	1232	39.676	144	85.149
+box	node	form	848	97	152	66
+box	node	license	848	12	152	45
+box	node	model	216	26.25	216	112
+box	node	queue	12	65.75	164	33
+box	node	report	1040	59.75	152	45
+box	node	scheduler	472	29.176	144	106.149
+box	node	validate	656	59.75	152	45
+canvas	4	4	1380	167
+font	Liberation Sans	246

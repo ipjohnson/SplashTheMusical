@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3e225e6f4ae3b047
+box	legend	Go	441	246	44.688	19
+box	legend	Java	441	224	57.922	19
+box	legend	JavaScript	441	158	101.375	19
+box	legend	Other	441	268	64.531	19
+box	legend	Python	441	202	74.938	19
+box	legend	TypeScript	441	180	102.313	19
+box	slice	Go	146.231	43.277	78.769	181.723
+box	slice	Java	52.991	57.607	172.009	167.393
+box	slice	JavaScript	225	40	185	293.74
+box	slice	Other	190.334	40	34.666	185
+box	slice	Python	40	156.897	185	194.744
+box	slice	TypeScript	90.141	225	284.527	185
+box	title	Technology Stack Distribution	61.023	2	327.953	28.188
+canvas	0	0	592.313	450
+font	Liberation Sans	164

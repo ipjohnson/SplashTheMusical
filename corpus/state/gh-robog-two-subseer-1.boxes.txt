@@ -1,0 +1,38 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 675c167f0c528e04
+box	edge	AccountDetails --> LoggedIn	99.695	266.5	390.247	175.5
+box	edge	Household --> LoggedIn	460.336	266.5	64.406	333.5
+box	edge	HouseholdCreation --> Household	483.536	479	453.461	115.5
+box	edge	LoggedIn --> AccountDetails	61.028	261	417.314	175.5
+box	edge	LoggedIn --> Household	242.361	261	259.181	333.5
+box	edge	LoggedIn --> Household #2	380.783	261	132.359	333.5
+box	edge	LoggedIn --> HouseholdCreation	559.542	261	377.455	175.5
+box	edge	LoggedIn --> RemovalConfirmation	536.342	261	145.707	175.5
+box	edge	LoggedIn --> [*]end@root	571.142	261	483.855	175.5
+box	edge	NewAccount --> LoggedIn	544.076	184	31.049	34.5
+box	edge	RemovalConfirmation --> LoggedIn	547.942	266.5	237.412	175.5
+box	edge	[*]start@root --> LoggedIn	474.359	26	51.383	192.5
+box	edge	[*]start@root --> NewAccount	523.742	25.708	51.383	115.792
+box	edge-label	AccountDetails --> LoggedIn	109.828	381	31.125	21
+box	edge-label	Household --> LoggedIn	464.69	450	103.25	21
+box	edge-label	HouseholdCreation --> Household	877.997	519	117.516	21
+box	edge-label	LoggedIn --> AccountDetails	22.114	381	77.828	21
+box	edge-label	LoggedIn --> Household	188.361	450	107.922	21
+box	edge-label	LoggedIn --> Household #2	316.283	450	128.406	21
+box	edge-label	LoggedIn --> HouseholdCreation	880.497	381	112.859	21
+box	edge-label	LoggedIn --> RemovalConfirmation	576.885	381	122.969	21
+box	edge-label	LoggedIn --> [*]end@root	1029.997	381	49.828	21
+box	edge-label	RemovalConfirmation --> LoggedIn	719.854	381	130.75	21
+box	edge-label	[*]start@root --> LoggedIn	456.859	86	34.266	21
+box	edge-label	[*]start@root --> NewAccount	511.125	86	127.625	21
+box	node	AccountDetails	12.361	442	136	37
+box	node	Household	380.736	600	136	37
+box	node	HouseholdCreation	868.997	442	136	37
+box	node	LoggedIn	456.742	224	136	37
+box	node	NewAccount	507.125	147	136	37
+box	node	RemovalConfirmation	628.513	442	150.609	37
+box	node	[*]end@root	1047.997	442	14.013	14
+box	node	[*]start@root	518.742	12	14	14
+canvas	4.361	4	1083.464	641
+font	Liberation Sans	476

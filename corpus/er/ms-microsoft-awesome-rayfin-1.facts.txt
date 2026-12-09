@@ -1,0 +1,162 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 50878557b01b2464
+accept	yes
+attribute	Customer	email	email
+attribute	Customer	text	address
+attribute	Customer	text	name
+attribute	Customer	text	phone
+attribute	Customer	uuid	id	PK
+attribute	Equipment	text	name
+attribute	Equipment	text	notes
+attribute	Equipment	text	serialNumber
+attribute	Equipment	uuid	id	PK
+attribute	Job	boolean	isOnSite
+attribute	Job	boolean	needsHelp
+attribute	Job	date	completedAt
+attribute	Job	date	createdAt
+attribute	Job	date	scheduledAt
+attribute	Job	date	updatedAt
+attribute	Job	set	status		new | scheduled | investigating | in-progress | blocked | complete | abandoned
+attribute	Job	text	description
+attribute	Job	text	helpDescription
+attribute	Job	text	title
+attribute	Job	uuid	id	PK
+attribute	JobLog	date	createdAt
+attribute	JobLog	set	type		note | status_change | assignment | help_request
+attribute	JobLog	text	actor_id
+attribute	JobLog	text	imageUrl
+attribute	JobLog	text	message
+attribute	JobLog	uuid	id	PK
+attribute	Region	text	description
+attribute	Region	text	name
+attribute	Region	uuid	id	PK
+attribute	TaskItem	boolean	isComplete
+attribute	TaskItem	int	sortOrder
+attribute	TaskItem	text	description
+attribute	TaskItem	uuid	id	PK
+attribute	UserProfile	set	role		technician | dispatcher
+attribute	UserProfile	text	displayName
+attribute	UserProfile	text	phone
+attribute	UserProfile	uuid	id	PK
+attribute	UserProfile	uuid	user_id	UK
+attribute	UserRegion	uuid	id	PK
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	Customer	Customer
+entity	Equipment	Equipment
+entity	Job	Job
+entity	JobLog	JobLog
+entity	Region	Region
+entity	TaskItem	TaskItem
+entity	UserProfile	UserProfile
+entity	UserRegion	UserRegion
+label	Customer
+label	Equipment
+label	Job
+label	JobLog
+label	Region
+label	TaskItem
+label	UserProfile
+label	UserRegion
+label	actor_id
+label	address
+label	assigned as technician
+label	assigned to
+label	belongs to
+label	boolean
+label	boolean
+label	boolean
+label	completedAt
+label	contains
+label	covers
+label	created by
+label	createdAt
+label	createdAt
+label	date
+label	date
+label	date
+label	date
+label	date
+label	description
+label	description
+label	description
+label	displayName
+label	email
+label	email
+label	has
+label	helpDescription
+label	id
+label	id
+label	id
+label	id
+label	id
+label	id
+label	id
+label	id
+label	imageUrl
+label	includes
+label	int
+label	isComplete
+label	isOnSite
+label	logs
+label	message
+label	name
+label	name
+label	name
+label	needsHelp
+label	new | scheduled | investigating | in-progress | blocked | complete | abandoned
+label	note | status_change | assignment | help_request
+label	notes
+label	phone
+label	phone
+label	role
+label	scheduledAt
+label	serialNumber
+label	set
+label	set
+label	set
+label	sortOrder
+label	status
+label	technician | dispatcher
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	text
+label	title
+label	type
+label	updatedAt
+label	user_id
+label	uuid
+label	uuid
+label	uuid
+label	uuid
+label	uuid
+label	uuid
+label	uuid
+label	uuid
+label	uuid
+relation	Customer	Job	one	zero-or-more	identifying	has
+relation	Job	Equipment	one	zero-or-more	identifying	includes
+relation	Job	JobLog	one	zero-or-more	identifying	logs
+relation	Job	TaskItem	one	zero-or-more	identifying	contains
+relation	Region	Job	one	zero-or-more	identifying	covers
+relation	Region	UserRegion	one	zero-or-more	identifying	assigned to
+relation	UserProfile	Job	one	zero-or-more	identifying	assigned as technician
+relation	UserProfile	Job	one	zero-or-more	identifying	created by
+relation	UserProfile	UserRegion	one	zero-or-more	identifying	belongs to
+type	er

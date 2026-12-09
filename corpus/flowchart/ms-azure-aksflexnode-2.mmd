@@ -1,0 +1,16 @@
+flowchart LR
+    RP[AKS RP]
+    ARM[ARM machine resource<br/>authoritative goal state]
+    K8S[Kubernetes Node<br/>operation signal]
+    Agent[AKS Flex Node agent]
+    Host[VM host]
+    SideA[nspawn side kube1]
+    SideB[nspawn side kube2]
+
+    RP -->|writes desired state| ARM
+    RP -->|cordon, drain, delete, annotate| K8S
+    Agent -->|fetches| ARM
+    Agent -->|watches| K8S
+    Agent -->|reconciles host state| Host
+    Host --> SideA
+    Host --> SideB

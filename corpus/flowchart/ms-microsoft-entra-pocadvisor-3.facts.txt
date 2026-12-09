@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 06108f518a8e48e9
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	CA	App	none	arrow	solid	6. Grant/deny
+edge	CTA	CA	none	arrow	solid	5. Trust evaluation
+edge	ExtUser	Invite	none	arrow	solid	1. Receives invitation
+edge	ExtUser	PartnerIdP	none	arrow	solid	3. Authenticates
+edge	Guest	App	none	arrow	dotted	Access
+edge	Invite	Guest	none	arrow	solid	2. Creates guest
+edge	PartnerIdP	CTA	none	arrow	solid	4. Token
+group	Partner	Partner Organization	ExtUser,PartnerIdP
+group	YourTenant	Your Workforce Tenant	App,CA,CTA,Guest,Invite
+node	App	Target App / Group	rect
+node	CA	Conditional Access	rect
+node	CTA	Cross-Tenant Access Policy	rect
+node	ExtUser	External User	rect
+node	Guest	Guest User Object	rect
+node	Invite	Invitation Service	rect
+node	PartnerIdP	Partner IdP / Email OTP	rect
+type	flowchart-v2

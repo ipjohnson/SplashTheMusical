@@ -1,0 +1,4 @@
+flowchart LR
+    UI["Web UI<br/>Thymeleaf · /"] --> SVC
+    MCP["MCP server<br/>/mcp"] --> SVC
+    SVC["TodoService<br/>(shared logic)"] --> REPO["TodoRepository<br/>in-memory"]

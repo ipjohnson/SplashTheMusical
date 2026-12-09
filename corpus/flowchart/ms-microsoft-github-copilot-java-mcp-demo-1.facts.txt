@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dacced328a5dab63
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	MCP	SVC	none	arrow	solid
+edge	SVC	REPO	none	arrow	solid
+edge	UI	SVC	none	arrow	solid
+node	MCP	MCP server /mcp	rect
+node	REPO	TodoRepository in-memory	rect
+node	SVC	TodoService (shared logic)	rect
+node	UI	Web UI Thymeleaf · /	rect
+type	flowchart-v2

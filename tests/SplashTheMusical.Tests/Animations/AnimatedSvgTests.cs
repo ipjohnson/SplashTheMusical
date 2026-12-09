@@ -720,7 +720,7 @@ public class AnimatedSvgTests
 
 	// Each element without element children, as its bytes in the SVG after the bytes of the start tags around it, in the
 	// SVG's order. The writer escapes every < and > in attribute values and text, so a tag ends at the next >.
-	private static List<string> ElementsInOrder(string svg)
+	internal static List<string> ElementsInOrder(string svg)
 	{
 		var elements = new List<string>();
 		var open = new List<(int Start, string Tag, bool HasChildren)>();

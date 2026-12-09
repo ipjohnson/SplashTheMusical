@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 22777d2100bf360d
+box	legend	Chrome	441	169	115.547	19
+box	legend	Edge	441	235	85.328	19
+box	legend	Firefox	441	213	97.594	19
+box	legend	Other	441	257	88.141	19
+box	legend	Safari	441	191	99.5	19
+box	slice	Chrome	75.332	40	334.668	370
+box	slice	Edge	135.876	43.277	89.124	181.723
+box	slice	Firefox	68.799	62.883	156.201	162.117
+box	slice	Other	190.334	40	34.666	185
+box	slice	Safari	40	125.872	185	207.868
+box	title	Browser Market Share	100.648	2	248.703	28
+canvas	0	0	605.547	450
+font	Liberation Sans	164

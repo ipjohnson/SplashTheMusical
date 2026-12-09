@@ -1,0 +1,8 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 811265a784480433
+box	class	FormatConfig	11.963	12.205	191.849	159.577
+box	class	Jinja2Format	36.268	211.638	144.642	117.115
+box	relation	FormatConfig --> Jinja2Format	107.81	188.658	0.38	22.935
+canvas	3.963	-46	207.849	382.753
+font	Liberation Sans	188

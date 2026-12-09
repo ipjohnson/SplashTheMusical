@@ -1,0 +1,60 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b6ecd6c1203a6d39
+accept	yes
+drawn	yes
+label	1.15 becomes Stable
+label	1.16 becomes Stable
+label	1.17 becomes Stable
+label	Bugfix
+label	Bugfix
+label	Bugfix
+label	Bugfix
+label	Features
+label	Features
+label	Features
+label	Features
+label	Lock down & bake
+label	Lock down & bake
+label	Lock down & bake
+label	Lock down & bake
+label	Lock down & bake
+label	Proposed Terminal Releases 1.14-1.18
+label	Release 1.14
+label	Release 1.15
+label	Release 1.16
+label	Release 1.17
+label	Release 1.18
+label	Terminal 1.14
+label	Terminal 1.15
+label	Terminal 1.16
+label	Terminal 1.17
+label	Terminal 1.18
+section	Terminal 1.14
+section	Terminal 1.15
+section	Terminal 1.16
+section	Terminal 1.17
+section	Terminal 1.18
+task	Terminal 1.14	Lock down & bake		2022-05-06 00:00	2022-05-20 00:00	done
+task	Terminal 1.14	Release 1.14		2022-05-20 00:00	2022-05-24 00:00	milestone
+task	Terminal 1.15	1.15 becomes Stable		2022-08-05 00:00	2022-08-05 00:00	milestone
+task	Terminal 1.15	Bugfix	a2	2022-06-03 00:00	2022-06-10 00:00	active
+task	Terminal 1.15	Features	a1	2022-05-06 00:00	2022-06-03 00:00	done
+task	Terminal 1.15	Lock down & bake		2022-06-10 00:00	2022-06-17 00:00
+task	Terminal 1.15	Release 1.15		2022-06-21 00:00	2022-06-21 00:00	milestone
+task	Terminal 1.16	1.16 becomes Stable		2022-09-16 00:00	2022-09-16 00:00	milestone
+task	Terminal 1.16	Bugfix	b2	2022-07-08 00:00	2022-07-22 00:00
+task	Terminal 1.16	Features	b1	2022-06-10 00:00	2022-07-08 00:00
+task	Terminal 1.16	Lock down & bake	b3	2022-07-22 00:00	2022-08-05 00:00
+task	Terminal 1.16	Release 1.16		2022-08-05 00:00	2022-08-05 00:00	milestone
+task	Terminal 1.17	1.17 becomes Stable		2022-10-28 00:00	2022-10-28 00:00	milestone
+task	Terminal 1.17	Bugfix	c2	2022-08-19 00:00	2022-09-02 00:00
+task	Terminal 1.17	Features	c1	2022-07-22 00:00	2022-08-19 00:00
+task	Terminal 1.17	Lock down & bake	c3	2022-09-02 00:00	2022-09-16 00:00
+task	Terminal 1.17	Release 1.17		2022-09-16 00:00	2022-09-16 00:00	milestone
+task	Terminal 1.18	Bugfix	d2	2022-09-30 00:00	2022-10-14 00:00
+task	Terminal 1.18	Features	d1	2022-09-02 00:00	2022-09-30 00:00
+task	Terminal 1.18	Lock down & bake	d3	2022-10-14 00:00	2022-10-28 00:00
+task	Terminal 1.18	Release 1.18		2022-10-28 00:00	2022-10-28 00:00	milestone
+title	Proposed Terminal Releases 1.14-1.18
+type	gantt

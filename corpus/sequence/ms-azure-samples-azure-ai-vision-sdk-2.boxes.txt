@@ -1,0 +1,57 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4419eef86cde6cac
+box	actor	App	343	0	208	73
+box	actor	Backend	930	0	150	73
+box	actor	Face	1243.5	0	157	73
+box	actor	Website	0	0	150	73
+box	actor-bottom	App	343	1229	208	73
+box	actor-bottom	Backend	930	1229	150	73
+box	actor-bottom	Face	1243.5	1229	157	73
+box	actor-bottom	Website	0	1229	150	73
+box	message	App --> Backend	448	431	550	0
+box	message	App --> Backend #2	448	519	550	0
+box	message	App --> Backend #3	448	628	550	0
+box	message	App --> Backend #4	448	763	550	0
+box	message	App --> Backend #5	448	942	550	0
+box	message	App --> Face	448	898	867	0
+box	message	App --> Website	82	1033	364	0
+box	message	Backend --> App	454	475	550	0
+box	message	Backend --> App #2	454	672	550	0
+box	message	Backend --> App #3	454	807	550	0
+box	message	Backend --> Face	1006	208	309	0
+box	message	Backend --> Face #2	1006	1121	309	0
+box	message	Backend --> Website	82	296	922	0
+box	message	Backend --> Website #2	82	1209	922	0
+box	message	Face --> Backend	1012	252	309	0
+box	message	Face --> Backend #2	1012	1165	309	0
+box	message	Website --> App	76	340	364	0
+box	message	Website --> Backend	76	164	922	0
+box	message	Website --> Backend #2	76	1077	922	0
+box	message-text	App --> Backend	610.751	406.905	224.498	19.139
+box	message-text	App --> Backend #2	501.747	494.905	442.507	19.139
+box	message-text	App --> Backend #3	479.093	603.905	487.813	19.139
+box	message-text	App --> Backend #4	559.912	738.905	326.176	19.139
+box	message-text	App --> Backend #5	555.262	917.905	335.476	19.139
+box	message-text	App --> Face	764.742	873.905	234.516	19.139
+box	message-text	App --> Website	112.979	1008.905	302.042	19.139
+box	message-text	Backend --> App	642.813	450.905	172.373	19.139
+box	message-text	Backend --> App #2	586.427	647.905	285.146	19.139
+box	message-text	Backend --> App #3	578.428	782.905	301.145	19.139
+box	message-text	Backend --> Face	1110.356	183.905	101.289	19.139
+box	message-text	Backend --> Face #2	1037.536	1096.905	246.927	19.139
+box	message-text	Backend --> Website	426.624	271.905	232.774	19.139
+box	message-text	Backend --> Website #2	506.575	1184.905	72.849	19.139
+box	message-text	Face --> Backend	1086.809	227.905	160.381	19.139
+box	message-text	Face --> Backend #2	1106.592	1140.905	120.817	19.139
+box	message-text	Website --> App	171.828	315.905	172.344	19.139
+box	message-text	Website --> Backend	422.628	139.905	228.745	19.139
+box	message-text	Website --> Backend #2	454.536	1052.905	164.927	19.139
+box	note	1. Create session on the website	50	83	1297	37
+box	note	2. Prove the device is genuine	422	350	608	37
+box	note	3. Release the Face token — only to attested devices	422	682	608	37
+box	note	4. Run the liveness check	422	817	925	37
+box	note	5. Return the outcome	50	952	1297	37
+box	note	Verify App Attest / Key Attestation + Play Integrity	1030	529	237	55
+canvas	-50	-10	1500.5	1353
+font	Liberation Sans	2012

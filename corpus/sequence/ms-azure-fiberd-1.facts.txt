@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 75783dbc975396d3
+accept	yes
+actor	C	client	participant
+actor	I	new instance	participant
+actor	S	system under test	participant
+block	loop	every 1 ms until a 200
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	C	I	solid	filled	POST /incr
+message	C	S	solid	filled	activate (create Pod, claim, Clone, snapshot load)
+message	I	C	dashed	filled	first byte of the first 200 (t_first_byte)
+message	S	C	dashed	filled	address (t_addr)
+note	over	C	t0
+type	sequence

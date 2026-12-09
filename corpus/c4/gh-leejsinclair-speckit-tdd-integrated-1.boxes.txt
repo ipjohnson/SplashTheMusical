@@ -1,0 +1,9 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f15591bd2ca47489
+box	element	app	466	166	216	86.561
+box	element	user	150	166	216	172.508
+box	rel-label	user --> app	380.8	230.226	27.327	12.735
+box	title	Tiny	166	5.142	29.632	18.176
+canvas	0	-70	832	508.508
+font	Liberation Sans	126

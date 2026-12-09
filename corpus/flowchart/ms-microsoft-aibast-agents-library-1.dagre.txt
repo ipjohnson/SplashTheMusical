@@ -1,0 +1,28 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 30ec0235ac82d117
+layout	1
+graph	TB	50	20	50	8	8
+node	n_HR_01		152	192
+node	n_HR_02		152	171
+node	n_HR_03		152	192
+node	n_HR_04		152	192
+node	n_HR_05		152	192
+node	n_HR_06		152	213
+edge	n_HR_01	n_HR_02	L_n_HR_01_n_HR_02_0	1	1	0	0	10	c
+edge	n_HR_02	n_HR_03	L_n_HR_02_n_HR_03_0	1	1	0	0	10	c
+edge	n_HR_03	n_HR_04	L_n_HR_03_n_HR_04_0	1	1	0	0	10	c
+edge	n_HR_04	n_HR_05	L_n_HR_04_n_HR_05_0	1	1	0	0	10	c
+edge	n_HR_05	n_HR_06	L_n_HR_05_n_HR_06_0	1	1	0	0	10	c
+size	168	1418
+place	n_HR_01	84	104	152	192
+place	n_HR_02	84	335.5	152	171
+place	n_HR_03	84	567	152	192
+place	n_HR_04	84	809	152	192
+place	n_HR_05	84	1051	152	192
+place	n_HR_06	84	1303.5	152	213
+route	n_HR_01	n_HR_02	L_n_HR_01_n_HR_02_0			84,200 84,225 84,250
+route	n_HR_02	n_HR_03	L_n_HR_02_n_HR_03_0			84,421 84,446 84,471
+route	n_HR_03	n_HR_04	L_n_HR_03_n_HR_04_0			84,663 84,688 84,713
+route	n_HR_04	n_HR_05	L_n_HR_04_n_HR_05_0			84,905 84,930 84,955
+route	n_HR_05	n_HR_06	L_n_HR_05_n_HR_06_0			84,1147 84,1172 84,1197

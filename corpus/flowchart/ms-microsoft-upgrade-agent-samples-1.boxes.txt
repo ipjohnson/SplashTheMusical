@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a8535d17ce120c9b
+box	edge	CT --> GATE	548	144.167	36	69.833
+box	edge	GATE --> SKILLS	740	140	36	0
+box	edge	PROJ --> CT	356	214	36	0
+box	edge	REPO --> PROJ	164	144.167	36	69.833
+box	edge	REPO --> SCAN	164	66	36	69.833
+box	edge	SCAN --> ST	356	66	36	0
+box	edge	ST --> GATE	548	66	36	69.833
+box	node	CT	396	170.5	152	87
+box	node	GATE	588	117.5	152	45
+box	node	PROJ	204	160	152	108
+box	node	REPO	12	117.5	152	45
+box	node	SCAN	204	12	152	108
+box	node	SKILLS	780	107	152	66
+box	node	ST	396	22.5	152	87
+canvas	4	4	936	272
+font	Liberation Sans	486

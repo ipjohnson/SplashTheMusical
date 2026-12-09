@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2e810d2f7b5e2bed
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	CLS	HARD	none	arrow	solid
+edge	CLS	SOFT	none	arrow	solid
+edge	EVT	OUT2	none	arrow	solid
+edge	FLAG	OUT	none	arrow	solid
+edge	GR	CLS	none	arrow	solid	no
+edge	GR	FLAG	none	arrow	solid	yes
+edge	HARD	EVT	none	arrow	solid
+edge	RAW	GR	none	arrow	solid
+edge	SOFT	EVT	none	arrow	solid
+node	CLS	classify against the constraint taxonomy	rect
+node	EVT	DisruptionEvent (typed, classified)	rect
+node	FLAG	DisruptionEvent security_flag = true severity = high	rect
+node	GR	guardrail: injection in free text?	diam
+node	HARD	hard hits: capacity · tooling · dependencies · safety · material	rect
+node	OUT	to orchestrator: straight to reject	stadium
+node	OUT2	to scenario-simulator	stadium
+node	RAW	raw feed event (MES / ERP / IoT)	rect
+node	SOFT	soft hits: sequencing · changeovers · labor · tiers · energy	rect
+type	flowchart-v2

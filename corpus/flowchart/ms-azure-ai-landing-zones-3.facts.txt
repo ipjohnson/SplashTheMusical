@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source af5cac0d71dcda39
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	C	R	none	arrow	solid	No
+edge	C	S3	none	arrow	solid	Yes
+edge	S1	S2	none	arrow	solid
+edge	S2	C	none	arrow	solid
+node	C	Owners confirm healthy on secondary?	diam
+node	R	Roll back: redeploy usePrimaryKey=true	rect
+node	S1	Step 1 usePrimaryKey=true (baseline: primary active)	rect
+node	S2	Step 2 usePrimaryKey=false (switch to secondary)	rect
+node	S3	Step 3 usePrimaryKey=false keyRotationEnabled=true (regenerate primary)	rect
+type	flowchart-v2

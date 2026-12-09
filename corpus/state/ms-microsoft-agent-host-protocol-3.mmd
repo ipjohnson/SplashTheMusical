@@ -1,0 +1,12 @@
+stateDiagram-v2
+    [*] --> starting : source registered
+
+    starting --> authRequired : credential needed
+    starting --> ready : models listed
+    starting --> error : invalid definition, or declined by policy
+
+    authRequired --> starting : credential accepted
+
+    ready --> authRequired : credential expired, rejected, or revoked
+    ready --> starting : credential rotated
+    error --> starting : definition changed

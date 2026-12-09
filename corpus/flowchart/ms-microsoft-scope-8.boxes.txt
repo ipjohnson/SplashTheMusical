@@ -1,0 +1,60 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ffa8f0e5d3bc9848
+box	edge	API --> CLI	870.733	829.672	66.227	211.609
+box	edge	API --> Portal	989.12	829.672	110.489	211.609
+box	edge	API --> Queues	822.686	387.031	105.58	397.641
+box	edge	CLI --> API	801.344	833.672	109.536	211.609
+box	edge	ESO --> KV	316.82	126	80.133	194.031
+box	edge	Flux --> App	34.687	126	241.312	473.453
+box	edge	GW --> AI	445	1111.281	0	70
+box	edge	KEDA --> Queues	518.82	126	282.133	208.031
+box	edge	Portal --> API	963.04	833.672	66.227	211.609
+box	edge	Queues --> Workers	312	383.031	467.22	324.422
+box	edge	Redis --> API	971.733	390.031	74.009	390.641
+box	edge	VSCodeElectron --> GW	445	825.453	95	215.828
+box	edge	Workers --> Blob	180.383	394.031	107.617	317.422
+box	edge	Workers --> CosmosDB	300	394.031	298.953	317.422
+box	edge	Workers --> Judge	552	861.281	95	180
+box	edge	Workers --> Redis	324	394.031	657.22	317.422
+box	edge-label	API --> CLI	860.156	953.781	72.359	21
+box	edge-label	API --> Portal	1063.109	953.781	72.359	21
+box	edge-label	API --> Queues	810.711	512.453	54.516	21
+box	edge-label	CLI --> API	762.344	953.781	77.812	21
+box	edge-label	ESO --> KV	357.953	205.031	77.812	21
+box	edge-label	Flux --> App	13.687	348.742	41.266	21
+box	edge-label	KEDA --> Queues	606.859	205.031	85.594	21
+box	edge-label	Portal --> API	961.391	953.781	81.719	21
+box	edge-label	Queues --> Workers	537.86	512.453	54.516	21
+box	edge-label	Redis --> API	1008.242	512.453	74.703	21
+box	edge-label	VSCodeElectron --> GW	403	943.281	83.266	42
+box	edge-label	Workers --> Blob	148.383	512.453	63.828	21
+box	edge-label	Workers --> CosmosDB	260.578	512.453	86.359	21
+box	edge-label	Workers --> Judge	626.5	953.781	40.469	21
+box	edge-label	Workers --> Redis	904.211	512.453	84.031	21
+box	group	AI	244	1185.281	402	117
+box	group	AKS	14.82	12	806	138
+box	group	App	12	603.453	1139	531.828
+box	group	Azure	94.953	276.031	1008	138
+box	group	Workers	36	711.453	604	149.828
+box	node	API	874	784.672	152	45
+box	node	ASO	644.82	60	152	66
+box	node	AnthropicAPI	470	1233.281	152	45
+box	node	Blob	118.953	345.031	152	45
+box	node	CLI	773	1045.281	152	45
+box	node	Claude	60	759.453	152	66
+box	node	Copilot	262	769.953	152	45
+box	node	CopilotAPI	268	1233.281	152	45
+box	node	CosmosDB	522.953	324.031	152	66
+box	node	ESO	240.82	60	152	66
+box	node	Flux	38.82	81	152	45
+box	node	GW	369	1045.281	152	66
+box	node	Judge	571	1045.281	152	45
+box	node	KEDA	442.82	81	152	45
+box	node	KV	320.953	324.031	152	45
+box	node	Portal	975	1045.281	152	45
+box	node	Queues	724.953	338.031	152	45
+box	node	Redis	926.953	324.031	152	66
+box	node	VSCodeElectron	464	759.453	152	66
+canvas	4	4	1155	1306.281
+font	Liberation Sans	1098

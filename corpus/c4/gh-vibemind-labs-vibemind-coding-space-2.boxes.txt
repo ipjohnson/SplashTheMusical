@@ -1,0 +1,9 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 597924104a5cfbed
+box	element	user	150	166	216	172.125
+box	element	videosSendenSystem	466	166	216	98.807
+box	rel-label	user --> videosSendenSystem	380.517	232.523	85.348	12.735
+box	title	Videos senden System Context Diagram	166	5.142	287.733	18.176
+canvas	0	-70	832	508.125
+font	Liberation Sans	334

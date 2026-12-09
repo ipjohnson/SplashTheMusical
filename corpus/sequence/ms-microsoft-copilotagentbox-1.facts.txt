@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ff56b193318fe5ac
+accept	yes
+actor	ContextManager	ContextManager	participant
+actor	Integration	Integration	participant
+actor	LLM	LLM	participant
+actor	Orchestrator	Orchestrator	participant
+actor	Presentation	Presentation	participant
+actor	PromptEngine	PromptEngine	participant
+actor	User	User	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	ContextManager	Orchestrator	dashed	filled	context
+message	Integration	LLM	solid	filled	API call
+message	Integration	Orchestrator	dashed	filled	processed response
+message	LLM	Integration	dashed	filled	response
+message	Orchestrator	ContextManager	solid	filled	load(input)
+message	Orchestrator	ContextManager	solid	filled	save(output)
+message	Orchestrator	Integration	solid	filled	callLLM(prompt)
+message	Orchestrator	Presentation	dashed	filled	formatted response
+message	Orchestrator	PromptEngine	solid	filled	generate(input, context)
+message	Presentation	Orchestrator	solid	filled	process(input)
+message	Presentation	User	dashed	filled	Exibe resposta
+message	PromptEngine	Orchestrator	dashed	filled	prompt
+message	User	Presentation	solid	filled	Envia mensagem
+type	sequence

@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d116c7d0710ec889
+box	edge	[*]start@root --> pending	80	26	0	34.5
+box	edge	closed --> [*]end@root	80	379	0	34.5
+box	edge	paid --> closed	80	241	0	95.5
+box	edge	pending --> paid	80	103	0	95.5
+box	edge-label	paid --> closed	31.5	281	96.531	21
+box	edge-label	pending --> paid	15	143	129.203	21
+box	node	[*]end@root	73	419	14.013	14
+box	node	[*]start@root	73	12	14	14
+box	node	closed	12	342	136	37
+box	node	paid	12	204	136	37
+box	node	pending	12	66	136	37
+canvas	4	4	152	437
+font	Liberation Sans	106

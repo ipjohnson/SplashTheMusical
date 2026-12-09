@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dc9780eeff743cd6
+box	entity	DOCUMENT	12	194	176.172	119.25
+box	entity	IMAGE	15.109	414.25	169.953	119.25
+box	entity	WORKSPACE	35.094	12	129.984	81
+box	relation	DOCUMENT --> IMAGE	100.086	313.25	0	101
+box	relation	WORKSPACE --> DOCUMENT	100.086	93	0	101
+box	relation-label	DOCUMENT --> IMAGE	66.586	353.25	66.156	21
+box	relation-label	WORKSPACE --> DOCUMENT	73.586	133	52.156	21
+canvas	4	4	192.172	537.5
+font	Liberation Sans	170

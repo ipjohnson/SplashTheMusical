@@ -14,3 +14,8 @@ bug #358
 fuzz-4d7a0fe008c51b98
 fuzz-73e8c87f8b3ddf1a
 fuzz-9a2b0026681e4853
+# Third-party cases not yet sorted by cause.
+bug #644
+gh-flingyp-vitepress-plugin-legend-1
+gh-wdfdsyhb-zcode-plugins-community-1
+ms-microsoft-aspnetcore-ja-handbook-2

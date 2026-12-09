@@ -1,0 +1,53 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6357feaff7652337
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AFXDP1	DEMUX	none	arrow	solid
+edge	AFXDP2	DEMUX	none	arrow	solid
+edge	BIND	CONN1	none	arrow	solid
+edge	BIND	CONN2	none	arrow	solid
+edge	BIND	CONN3	none	arrow	solid
+edge	BIND	LIST1	none	arrow	solid
+edge	BIND	LIST2	none	arrow	solid
+edge	CX1	BIND	none	arrow	solid
+edge	CX2	BIND	none	arrow	solid
+edge	CX3	BIND	none	arrow	solid
+edge	CX4	BIND	none	arrow	solid
+edge	DEMUX	CX1	none	arrow	solid
+edge	DEMUX	CX2	none	arrow	solid
+edge	DEMUX	CX3	none	arrow	solid
+edge	DEMUX	CX4	none	arrow	solid
+edge	NIC	RSS1	none	arrow	solid
+edge	NIC	RSS2	none	arrow	solid
+edge	RSS1	XDP_PROG1	none	arrow	solid	packet data
+edge	RSS2	XDP_PROG2	none	arrow	solid	packet data
+edge	XDP_PROG1	XDP_RULES	none	arrow	solid
+edge	XDP_PROG2	XDP_RULES	none	arrow	solid
+edge	XDP_RULES	AFXDP1	none	arrow	solid
+edge	XDP_RULES	AFXDP2	none	arrow	solid
+group	CXPLAT_POOL	CXPLAT SOCKET POOL HASH TABLE	CX1,CX2,CX3,CX4
+group	MSQUIC_OBJECTS	MSQUIC OBJECTS	CONN1,CONN2,CONN3,LIST1,LIST2
+group	XDP_ENGINE	XDP FILTER ENGINE	AFXDP1,AFXDP2,RSS1,RSS2,XDP_PROG1,XDP_PROG2,XDP_RULES
+node	AFXDP1	AF_XDP Socket	rect
+node	AFXDP2	AF_XDP Socket	rect
+node	BIND	FIND BINDING LOGIC	rect
+node	CONN1	Connection	rect
+node	CONN2	Connection	rect
+node	CONN3	Connection	rect
+node	CX1	CXPLAT Socket	rect
+node	CX2	CXPLAT Socket	rect
+node	CX3	CXPLAT Socket	rect
+node	CX4	CXPLAT Socket	rect
+node	DEMUX	Packet DE-MUX logic	rect
+node	LIST1	Listener	rect
+node	LIST2	Listener	rect
+node	NIC	NIC interface	rect
+node	RSS1	RSS queue	rect
+node	RSS2	RSS queue	rect
+node	XDP_PROG1	XDP::XDP program	rect
+node	XDP_PROG2	XDP::XDP program	rect
+node	XDP_RULES	XDP::XDP RULES	rect
+type	flowchart-v2

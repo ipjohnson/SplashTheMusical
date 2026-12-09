@@ -44,6 +44,7 @@ public class FlowchartWriterTests
 	[Arguments("flowchart TD\nA[Text] --> B(\"A string\") --> C[\"`**Markdown**`\"]")]
 	[Arguments("flowchart TD\nA[\"line one\nline two\"]")]
 	[Arguments("flowchart TD\nA[\"#quot;quoted#quot; #9829;\"]")]
+	[Arguments("flowchart TD\nA[\" \"] --> B")]
 	[Arguments("flowchart TD\nA(( )) --> B([stadium]) --> C[[sub]] --> D[(db)] --> E{{hex}} --> F>odd] --> G(((double)))")]
 	[Arguments("flowchart TD\nA[/trap\\] --> B[\\inv/] --> C[/right/] --> D[\\left\\]")]
 	[Arguments("flowchart TD\nA[|borders:lt|Label]")]

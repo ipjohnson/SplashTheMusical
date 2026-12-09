@@ -1,0 +1,42 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 00b8854b81bab79d
+box	edge	CMT --> TRVK	1659.844	303.677	240.188	0
+box	edge	CX --> DEC	699.844	223.14	36	2.917
+box	edge	DC --> ISS	164	142.056	141.375	0
+box	edge	DC --> LSU	164	98.556	955.844	77
+box	edge	DEC --> IF	891.844	211.973	36	0
+box	edge	IF --> LSU	1083.844	183.89	36	28.083
+box	edge	ISS --> DEC	461.375	142.056	274.469	58.75
+box	edge	LSU --> CSR	1279.844	179.723	224	0
+box	edge	LSU --> MEM	1279.844	54.574	224	118.899
+box	edge	LSU --> WB	1275.844	185.973	36	80.954
+box	edge	TRVK --> RF	2056.031	307.844	152	58.408
+box	edge	TRVK --> TS	2060.031	241.103	148	58.408
+box	edge	WAW --> CMT	1275.844	307.844	228	32.583
+box	edge	WB --> CMT	1467.844	266.927	36	32.583
+box	edge-label	CMT --> TRVK	1699.844	292.677	164.188	21
+box	edge-label	DC --> ISS	204	131.056	65.375	21
+box	edge-label	DC --> LSU	501.375	87.556	198.469	21
+box	edge-label	ISS --> DEC	560.141	131.056	80.937	21
+box	edge-label	LSU --> CSR	1363.055	168.723	57.578	21
+box	edge-label	LSU --> MEM	1364.984	43.574	53.719	21
+box	edge-label	TRVK --> RF	2107.18	355.251	53.703	21
+box	edge-label	TRVK --> TS	2096.031	230.103	76	21
+box	edge-label	WAW --> CMT	1377.453	329.427	28.781	21
+box	node	CMT	1507.844	281.177	152	45
+box	node	CSR	1507.844	137.149	144	85.149
+box	node	CX	547.844	193.056	152	66
+box	node	DC	12	115.39	152	45
+box	node	DEC	739.844	168.473	152	87
+box	node	IF	931.844	178.973	152	66
+box	node	ISS	309.375	119.556	152	45
+box	node	LSU	1123.844	157.223	152	45
+box	node	MEM	1507.844	12	144	85.149
+box	node	RF	2212.031	323.677	144	85.149
+box	node	TRVK	1904.031	281.177	152	45
+box	node	TS	2212.031	198.528	144	85.149
+box	node	WAW	1123.844	317.927	152	45
+box	node	WB	1315.844	244.427	152	45
+canvas	4	4	2360.031	412.826
+font	Liberation Sans	578

@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 30ec0235ac82d117
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	n_HR_01	n_HR_02	none	arrow	solid
+edge	n_HR_02	n_HR_03	none	arrow	solid
+edge	n_HR_03	n_HR_04	none	arrow	solid
+edge	n_HR_04	n_HR_05	none	arrow	solid
+edge	n_HR_05	n_HR_06	none	arrow	solid
+node	n_HR_01	HR-01: leave_balance Employee Provides personalized, policy-based answers to reduce inquiry volume v…	rect
+node	n_HR_02	HR-02: submit_time_off Employee Automates core HR transactions like time-off requests to reduce operat…	rect
+node	n_HR_03	HR-03: parental_leave Employee Provides personalized, policy-based answers to reduce inquiry volume v…	rect
+node	n_HR_04	HR-04: health_insurance Employee Provides personalized, policy-based answers to reduce inquiry volume v…	rect
+node	n_HR_05	HR-05: remote_work Manager Provides personalized, policy-based answers to reduce inquiry volume v…	rect
+node	n_HR_06	HR-06: benefits_summary HR Operations Specialist Provides personalized, policy-based answers to reduce inquiry volume v…	rect
+type	flowchart-v2

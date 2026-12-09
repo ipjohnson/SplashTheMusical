@@ -1,0 +1,70 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5a32d1873b8e81cd
+accept	yes
+attribute	SKILL	string	_id		owner/repo/skillName
+attribute	SKILL	string	description		optional
+attribute	SKILL	string	name		display name
+attribute	SKILL	string	skillName		skill name
+attribute	SKILL	string	source		owner/repo
+attribute	SKILL_REVISION	string	_id		auto-generated
+attribute	SKILL_REVISION	string	commitHash		GitHub commit SHA
+attribute	SKILL_REVISION	string	content		full SKILL.md content
+attribute	SKILL_REVISION	string	description		from frontmatter
+attribute	SKILL_REVISION	string	name		from frontmatter
+attribute	SKILL_REVISION	string	ref		owner/repo/skillName@commitHash
+attribute	SKILL_REVISION	string	skillName		skill name
+attribute	SKILL_REVISION	string	source		owner/repo
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	RUN	RUN
+entity	SKILL	SKILL
+entity	SKILL_REVISION	SKILL_REVISION
+label	GitHub commit SHA
+label	RUN
+label	SKILL
+label	SKILL_REVISION
+label	_id
+label	_id
+label	auto-generated
+label	commitHash
+label	content
+label	description
+label	description
+label	display name
+label	from frontmatter
+label	from frontmatter
+label	full SKILL.md content
+label	has
+label	name
+label	name
+label	optional
+label	owner/repo
+label	owner/repo
+label	owner/repo/skillName
+label	owner/repo/skillName@commitHash
+label	ref
+label	skill name
+label	skill name
+label	skillName
+label	skillName
+label	source
+label	source
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	uses
+relation	RUN	SKILL_REVISION	zero-or-more	zero-or-more	identifying	uses
+relation	SKILL	SKILL_REVISION	one	zero-or-more	identifying	has
+type	er

@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b1d9e07657b4ff10
+box	boundary	jet	150	444.125	632	264.069
+box	element	customer	150	166	216	172.125
+box	element	reviews	200	544.125	216	86.179
+box	element	store	516	544.125	216	114.069
+box	element	trust	466	166	216	86.561
+box	rel-label	customer --> reviews	286.299	435.642	77.772	13.077
+box	rel-label	reviews --> store	465.83	588.838	69.339	13.077
+box	rel-label	reviews --> trust	441.096	392.994	32.673	13.188
+box	title	Consumer reviews	216	5.735	132.401	17.832
+canvas	0	-70	932	878.194
+font	Liberation Sans	522

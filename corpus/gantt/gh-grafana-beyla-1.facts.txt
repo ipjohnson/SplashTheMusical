@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 989e3c14d5a6d202
+accept	no
+# error Parse error on line 3:

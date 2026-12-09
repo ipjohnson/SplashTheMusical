@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9455ad58f385bf18
+accept	yes
+drawn	yes
+label	Animation
+label	Docs
+label	Layout
+label	Theming
+label	Where the time goes
+slice	Animation	28
+slice	Docs	12
+slice	Layout	42
+slice	Theming	18
+title	Where the time goes
+type	pie

@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 724a5af124109f9c
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	R	none	arrow	solid
+edge	A	T1	none	arrow	solid	decides which tool
+edge	A	T2	none	arrow	solid	decides which tool
+edge	A	T3	none	arrow	solid	decides which tool
+edge	T1	A	none	arrow	solid
+edge	T2	A	none	arrow	solid
+edge	T3	A	none	arrow	solid
+edge	U	A	none	arrow	solid
+node	A	Local SLM Agent	rect
+node	R	Answer, fully on-device	rect
+node	T1	read_file	rect
+node	T2	search_docs RAG	rect
+node	T3	analyze_code	rect
+node	U	Developer	rect
+type	flowchart-v2

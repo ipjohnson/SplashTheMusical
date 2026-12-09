@@ -74,3 +74,17 @@ fuzz-123fb30a7756c89b	L3
 fuzz-19b221aa64829d0f	L3
 fuzz-47c5685bbbc1348e	L3
 fuzz-6f220ee96d5de966	L3
+bug #644
+gh-alps-asd-app-state-diagram-1	L3
+gh-asmilex-raytracing-1	L3
+gh-default-writer-c-json-parser-1	L3
+gh-knight-owl-dev-keystone-hook-diagrams-1	L3
+gh-myriadrf-limesuiteng-1	L3
+gh-oussamatabdev-lib-app-django-1	L3
+gh-pthom-imgui-rich-md-1	L3
+gh-sascha-ko-simple-orbit-simulator-1	L3
+ms-microsoft-agentschema-1	L3
+ms-microsoft-prompty-1	L3
+ms-microsoft-prompty-2	L3
+ms-microsoft-rulesengine-1	L3
+ms-microsoft-web-dev-for-beginners-2	L3

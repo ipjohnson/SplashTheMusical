@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 85d32cae0e40c795
+box	flow	Signup --> Exit	206.667	162.255	383.333	13.573
+box	flow	Signup --> Trial	206.667	297.053	186.667	13.427
+box	flow	Trial --> Exit	403.333	234.99	186.667	27
+box	flow	Trial --> Paid	403.333	351.51	186.667	0
+box	flow	Visitors --> Exit	10	65.275	580	0
+box	flow	Visitors --> Signup	10	251.775	186.667	13.573
+box	node	Exit	590	0	10	276.02
+box	node	Paid	590	303.02	10	96.98
+box	node	Signup	196.667	144.123	10	242.45
+box	node	Trial	393.333	220.96	10	179.04
+box	node	Visitors	0	0	10	373
+canvas	0	0	600	400
+font	Liberation Sans	86

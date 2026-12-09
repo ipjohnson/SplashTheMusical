@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ac1ce523f93e4b3d
+box	edge	copilot --> gherkin_gen	410.924	171.268	73.479	24.368
+box	edge	copilot --> jira	410.924	102.386	478.631	18.096
+box	edge	gherkin_gen --> python_impl	602.509	195.636	72.563	26.945
+box	edge	github --> pull_request	408.85	468.636	20	0
+box	edge	human_review --> github	159.363	332.146	129.869	136.49
+box	edge	human_review --> python_impl	165.232	266.211	509.839	39.026
+box	edge	jira --> copilot	420.403	125.583	473.152	20.293
+box	edge	python_impl --> human_review	163.363	244.396	511.145	33.934
+box	edge	user_trigger --> copilot	165.232	135.123	124	10.752
+box	group	ai_engine	269.232	36.29	538.138	286.537
+box	group	external_tools	867.37	12	164.359	188.359
+box	group	user_layer	12	31.625	177.232	362.229
+box	group	vcs_layer	269.232	362.827	301.739	187.617
+box	node	copilot	293.232	84.29	123.17	123.17
+box	node	gherkin_gen	488.403	138.583	114.106	114.106
+box	node	github	293.232	410.827	115.617	115.617
+box	node	human_review	36	240.622	129.232	129.232
+box	node	jira	891.371	60	116.359	116.359
+box	node	pull_request	432.85	411.575	114.121	114.121
+box	node	python_impl	674.509	189.965	108.862	108.862
+box	node	user_trigger	54.236	79.625	110.996	110.997
+canvas	4	4	1035.729	554.444
+font	Liberation Sans	324

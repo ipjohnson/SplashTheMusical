@@ -1,0 +1,36 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d93ebf95ebebaa6a
+layout	1
+graph	TB	50	20	50	8	8
+node	Setup		136	37
+node	Register		136	37
+node	Proposal		136	37
+node	Commit		136	37
+node	Reveal		136	37
+node	Completed		136	37
+edge	Setup	Register	edge0	1	1	157.1875	21	10	c
+edge	Register	Proposal	edge1	1	1	151.75	21	10	c
+edge	Proposal	Commit	edge2	1	1	200	42	10	c
+edge	Proposal	Commit	edge3	1	1	200	42	10	c
+edge	Proposal	Commit	edge4	1	1	200	42	10	c
+edge	Commit	Reveal	edge5	1	1	199.234375	21	10	c
+edge	Commit	Reveal	edge6	1	1	197.234375	21	10	c
+edge	Reveal	Completed	edge7	1	1	200	42	10	c
+edge	Reveal	Completed	edge8	1	1	192.59375	21	10	c
+size	656	635
+place	Setup	328	26.5	136	37
+place	Register	328	134.5	136	37
+place	Proposal	328	242.5	136	37
+place	Commit	328	371.5	136	37
+place	Reveal	328	479.5	136	37
+place	Completed	328	608.5	136	37
+route	Setup	Register	edge0	328	80.5	328,45 328,80.5 328,116
+route	Register	Proposal	edge1	328	188.5	328,153 328,188.5 328,224
+route	Proposal	Commit	edge2	108	307	264.8992248062016,261 108,307 264.8992248062016,353
+route	Proposal	Commit	edge3	328	307	328,261 328,307 328,353
+route	Proposal	Commit	edge4	548	307	391.1007751937984,261 548,307 391.1007751937984,353
+route	Commit	Reveal	edge5	218.8828125	425.5	290.61725983796293,390 218.8828125,425.5 290.61725983796293,461
+route	Commit	Reveal	edge6	437.1171875	425.5	365.38274016203707,390 437.1171875,425.5 365.38274016203707,461
+route	Reveal	Completed	edge7	219.8515625	544	296.98068071705427,498 219.8515625,544 296.98068071705427,590
+route	Reveal	Completed	edge8	436.1484375	544	359.01931928294573,498 436.1484375,544 359.01931928294573,590

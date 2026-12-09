@@ -1,0 +1,8 @@
+flowchart TD
+A[Evidence attach with status] --> B{Claim supplied?}
+B -->|no| C[Reject]
+B -->|yes| D{Identity mode}
+D -->|enforced| E{Registered verifier UID differs from author UID?}
+E -->|no| C
+E -->|yes| F[Record uid_isolated]
+D -->|single_user| G[Record advisory]

@@ -1,0 +1,30 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b91705c57685b1b2
+layout	1
+graph	LR	50	20	50	8	8
+node	Agent		152	45
+node	AgentController		152	45
+node	EventStream		152	45
+node	Runtime		152	45
+node	Frontend		152	45
+edge	Agent	AgentController	L_Agent_AgentController_0	1	1	45.921875	21	10	c
+edge	AgentController	Agent	L_AgentController_Agent_0	1	1	32.703125	21	10	c
+edge	AgentController	EventStream	L_AgentController_EventStream_0	1	1	45.921875	21	10	c
+edge	EventStream	AgentController	L_EventStream_AgentController_0	1	1	82.484375	21	10	c
+edge	Runtime	EventStream	L_Runtime_EventStream_0	1	1	82.484375	21	10	c
+edge	EventStream	Runtime	L_EventStream_Runtime_0	1	1	45.921875	21	10	c
+edge	Frontend	EventStream	L_Frontend_EventStream_0	1	1	45.921875	21	10	c
+size	984.890625	164.5
+place	Agent	84	39	152	45
+place	AgentController	331.921875	39	152	45
+place	EventStream	616.40625	59.5	152	45
+place	Runtime	900.890625	59.5	152	45
+place	Frontend	331.921875	134	152	45
+route	Agent	AgentController	L_Agent_AgentController_0	207.9609375	18.5	160,26.43152454780362 207.9609375,18.5 255.921875,26.43152454780362
+route	AgentController	Agent	L_AgentController_Agent_0	207.9609375	59.5	255.921875,51.56847545219638 207.9609375,59.5 160,51.56847545219638
+route	AgentController	EventStream	L_AgentController_EventStream_0	474.1640625	18.5	407.921875,28.046850112594058 474.1640625,18.5 540.40625,37.593700225188115
+route	EventStream	AgentController	L_EventStream_AgentController_0	474.1640625	59.5	540.40625,59.5 474.1640625,59.5 407.921875,49.95314988740594
+route	Runtime	EventStream	L_Runtime_EventStream_0	758.6484375	100.5	824.890625,81.40629977481188 758.6484375,100.5 692.40625,81.40629977481188
+route	EventStream	Runtime	L_EventStream_Runtime_0	758.6484375	59.5	692.40625,59.5 758.6484375,59.5 824.890625,59.5
+route	Frontend	EventStream	L_Frontend_EventStream_0	474.1640625	134	407.921875,134 474.1640625,134 573.4472000838927,82

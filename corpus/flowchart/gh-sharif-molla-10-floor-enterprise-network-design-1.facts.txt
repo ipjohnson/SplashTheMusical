@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b292e1ff9ed297db
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	CORE	SW1	none	arrow	solid
+edge	CORE	SW2	none	arrow	solid
+edge	SW1	APs	none	arrow	solid
+edge	SW1	PCs	none	arrow	solid
+edge	SW1	Phones	none	arrow	solid
+edge	SW2	CCTV	none	arrow	solid
+edge	SW2	Extra	none	arrow	solid
+edge	SW2	Printers	none	arrow	solid
+node	APs	Wireless APs	rect
+node	CCTV	CCTV Cameras	rect
+node	CORE	Core Layer	rect
+node	Extra	Spare / Future Devices	rect
+node	PCs	User PCs	rect
+node	Phones	IP Phones	rect
+node	Printers	Printers	rect
+node	SW1	Floor Access Switch 1	rect
+node	SW2	Floor Access Switch 2	rect
+type	flowchart-v2

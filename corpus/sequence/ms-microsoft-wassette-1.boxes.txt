@@ -1,0 +1,71 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dd36556bc58566c5
+box	actor	Client	0	0	150	73
+box	actor	Engine	857	0	150	73
+box	actor	LM	626	0	150	73
+box	actor	Policy	1273	0	150	73
+box	actor	Registry	1057	0	166	73
+box	actor	Server	240.5	0	177	73
+box	actor-bottom	Client	0	1789	150	73
+box	actor-bottom	Engine	857	1789	150	73
+box	actor-bottom	LM	626	1789	150	73
+box	actor-bottom	Policy	1273	1789	150	73
+box	actor-bottom	Registry	1057	1789	166	73
+box	actor-bottom	Server	240.5	1789	177	73
+box	block	alt OCI Registry	617	171	170	387
+box	message	Client --> Server	76	117	246	0
+box	message	Client --> Server #2	76	1239	246	0
+box	message	Engine --> Engine	933	644.381	45	23.238
+box	message	Engine --> Engine #2	933	718.381	45	23.238
+box	message	Engine --> Engine #3	933	1531.381	45	23.238
+box	message	Engine --> Engine #4	933	1605.381	45	23.238
+box	message	Engine --> LM	708	1681	223	0
+box	message	LM --> Engine	702	602	223	0
+box	message	LM --> Engine #2	702	1489	223	0
+box	message	LM --> LM	702	248.381	45	23.238
+box	message	LM --> LM #2	702	367.381	45	23.238
+box	message	LM --> LM #3	702	486.381	45	23.238
+box	message	LM --> Policy	702	986	639	0
+box	message	LM --> Policy #2	702	1327	639	0
+box	message	LM --> Registry	702	794	431	0
+box	message	LM --> Server	336	1104	364	0
+box	message	LM --> Server #2	336	1725	364	0
+box	message	Policy --> Engine	939	1445	408	0
+box	message	Policy --> Policy	1349	1028.381	45	23.238
+box	message	Policy --> Policy #2	1349	1369.381	45	23.238
+box	message	Registry --> Registry	1141	836.381	45	23.238
+box	message	Registry --> Registry #2	1141	910.381	45	23.238
+box	message	Server --> Client	82	1148	246	0
+box	message	Server --> Client #2	82	1769	246	0
+box	message	Server --> LM	330	161	364	0
+box	message	Server --> LM #2	330	1283	364	0
+box	message-text	Client --> Server	120.793	94.386	156.413	17.805
+box	message-text	Client --> Server #2	107.038	1216.387	183.924	17.805
+box	message-text	Engine --> Engine	850.528	623.386	164.945	17.805
+box	message-text	Engine --> Engine #2	858.086	697.386	149.829	17.805
+box	message-text	Engine --> Engine #3	851.702	1510.387	162.595	17.805
+box	message-text	Engine --> Engine #4	861.903	1584.387	142.194	17.805
+box	message-text	Engine --> LM	793.339	1658.387	53.323	17.805
+box	message-text	LM --> Engine	746.458	579.386	135.084	17.805
+box	message-text	LM --> Engine #2	733.568	1466.387	160.864	17.805
+box	message-text	LM --> LM	631.815	227.386	140.37	17.805
+box	message-text	LM --> LM #2	628.26	346.386	147.48	17.805
+box	message-text	LM --> LM #3	630.038	465.386	143.925	17.805
+box	message-text	LM --> Policy	950.919	963.386	142.163	17.805
+box	message-text	LM --> Policy #2	910.795	1304.387	222.41	17.805
+box	message-text	LM --> Registry	844.693	771.387	146.614	17.805
+box	message-text	LM --> Server	416.919	1081.387	202.162	17.805
+box	message-text	LM --> Server #2	458.464	1702.387	119.072	17.805
+box	message-text	Policy --> Engine	1029.137	1422.387	227.726	17.805
+box	message-text	Policy --> Policy	1247.27	1007.387	203.461	17.805
+box	message-text	Policy --> Policy #2	1274.364	1348.386	149.272	17.805
+box	message-text	Registry --> Registry	1052.593	815.386	176.815	17.805
+box	message-text	Registry --> Registry #2	1052.283	889.386	177.433	17.805
+box	message-text	Server --> Client	148.138	1125.387	113.724	17.805
+box	message-text	Server --> Client #2	165.448	1746.387	79.103	17.805
+box	message-text	Server --> LM	438.693	138.386	146.614	17.805
+box	message-text	Server --> LM #2	361.383	1260.387	301.234	17.805
+box	note	Component is now loaded and ready	50	1158	1323	37
+canvas	-50	-10	1551	1913
+font	Liberation Sans	1574

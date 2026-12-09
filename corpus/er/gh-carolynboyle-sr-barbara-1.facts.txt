@@ -1,0 +1,79 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7a6d4af21c470144
+accept	yes
+attribute	difficulty_levels	int	id	PK
+attribute	difficulty_levels	varchar	level
+attribute	parts_of_speech	int	id	PK
+attribute	parts_of_speech	varchar	description
+attribute	parts_of_speech	varchar	name
+attribute	sentence_parts	int	id	PK
+attribute	sentence_parts	int	part_of_speech_id	FK
+attribute	sentence_parts	int	position
+attribute	sentence_parts	int	sentence_id	FK
+attribute	sentence_tokens	int	id	PK
+attribute	sentence_tokens	int	part_of_speech_id	FK
+attribute	sentence_tokens	int	position
+attribute	sentence_tokens	int	sentence_part_id	FK
+attribute	sentence_tokens	varchar	token
+attribute	sentences	int	difficulty_id	FK
+attribute	sentences	int	id	PK
+attribute	sentences	timestamp	created_at
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	difficulty_levels	difficulty_levels
+entity	parts_of_speech	parts_of_speech
+entity	sentence_parts	sentence_parts
+entity	sentence_tokens	sentence_tokens
+entity	sentences	sentences
+label	classifies
+label	classifies
+label	contains
+label	contains
+label	created_at
+label	description
+label	difficulty_id
+label	difficulty_levels
+label	has
+label	id
+label	id
+label	id
+label	id
+label	id
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	int
+label	level
+label	name
+label	part_of_speech_id
+label	part_of_speech_id
+label	parts_of_speech
+label	position
+label	position
+label	sentence_id
+label	sentence_part_id
+label	sentence_parts
+label	sentence_tokens
+label	sentences
+label	timestamp
+label	token
+label	varchar
+label	varchar
+label	varchar
+label	varchar
+relation	difficulty_levels	sentences	one	zero-or-more	identifying	has
+relation	parts_of_speech	sentence_parts	one	zero-or-more	identifying	classifies
+relation	parts_of_speech	sentence_tokens	one	zero-or-more	identifying	classifies
+relation	sentence_parts	sentence_tokens	one	one-or-more	identifying	contains
+relation	sentences	sentence_parts	one	one-or-more	identifying	contains
+type	er

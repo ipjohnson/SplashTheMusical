@@ -1,0 +1,41 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 60b5fef979a4d039
+box	actor	CP	789	0	150	107
+box	actor	Cust	209.926	34	141.149	68.249
+box	actor	GH	1684	0	236	107
+box	actor	Op	43.477	34	63.046	68.257
+box	actor	Px	1396	0	150	107
+box	actor	Script	411	0	150	107
+box	actor	W	989	0	150	107
+box	actor-bottom	CP	789	886	150	107
+box	actor-bottom	Cust	209.926	892	141.149	68.249
+box	actor-bottom	GH	1684	886	236	107
+box	actor-bottom	Op	43.477	892	63.046	68.257
+box	actor-bottom	Px	1396	886	150	107
+box	actor-bottom	Script	411	886	150	107
+box	actor-bottom	W	989	886	150	107
+box	message	Cust --> CP	287.5	539	569.5	0
+box	message	GH --> Px	1478	812	329	0
+box	message	Op --> Cust	82	478	191.5	0
+box	message	Op --> Script	82	218	397	0
+box	message	Px --> GH	1478	768	317	0
+box	message	Px --> W	1071	856	405	0
+box	message	Script --> CP	493	313	364	0
+box	message	Script --> Op	82	357	409	0
+box	message	W --> Px	1071	660	393	0
+box	message-text	Cust --> CP	458.891	514.768	220.217	18.775
+box	message-text	GH --> Px	1612.906	787.768	54.189	18.036
+box	message-text	Op --> Cust	128.078	453.768	93.844	18.036
+box	message-text	Op --> Script	245.149	193.768	65.703	18.775
+box	message-text	Px --> GH	1503.681	743.768	260.638	18.036
+box	message-text	Px --> W	1243.906	831.768	54.189	18.036
+box	message-text	Script --> CP	518.049	289.768	307.902	18.634
+box	message-text	Script --> Op	169.885	332.768	228.229	18.775
+box	message-text	W --> Px	1096.878	635.768	336.244	18.775
+box	note	Every Copilot request	1039	579	788	37
+box	note	One-time setup (operator)	50	137	839	37
+box	note	PAT crosses one trust boundary only	255.5	397	633.5	37
+box	note	match Transform rule for host → Set Authorization header from policy	1496	670	277	54
+canvas	-50	-10	2020	1044
+font	Liberation Sans	1480

@@ -1,0 +1,40 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 358808ac456bf328
+layout	1
+graph	LR	50	20	50	8	8
+node	RFStream		94.0625	66
+node	TRXLooper		99.453125	45
+node	StreamComposite		143.8125	45
+node	RFStream_X8		115.046875	45
+node	IDMA		94.0625	66
+node	LMS7002M		96.359375	66
+node	FPGA		94.0625	66
+node	ISerialPort		94.0625	66
+edge	RFStream	TRXLooper	id_RFStream_TRXLooper_1	1	1	0	0	10	c
+edge	RFStream	StreamComposite	id_RFStream_StreamComposite_2	1	1	0	0	10	c
+edge	RFStream	RFStream_X8	id_RFStream_RFStream_X8_3	1	1	0	0	10	c
+edge	StreamComposite	RFStream	id_StreamComposite_RFStream_4	1	1	0	0	10	c
+edge	TRXLooper	IDMA	id_TRXLooper_IDMA_5	1	1	0	0	10	c
+edge	TRXLooper	LMS7002M	id_TRXLooper_LMS7002M_6	1	1	0	0	10	c
+edge	TRXLooper	FPGA	id_TRXLooper_FPGA_7	1	1	0	0	10	c
+edge	LMS7002M	ISerialPort	id_LMS7002M_ISerialPort_8	1	1	0	0	10	c
+edge	FPGA	ISerialPort	id_FPGA_ISerialPort_9	1	1	0	0	10	c
+size	594.296875	340.5
+place	RFStream	55.03125	252	94.0625	66
+place	TRXLooper	223.96875	120	99.453125	45
+place	StreamComposite	223.96875	215	143.8125	45
+place	RFStream_X8	223.96875	310	115.046875	45
+place	IDMA	394.0546875	41	94.0625	66
+place	LMS7002M	394.0546875	157	96.359375	66
+place	FPGA	394.0546875	273	94.0625	66
+place	ISerialPort	539.265625	194	94.0625	66
+route	RFStream	TRXLooper	id_RFStream_TRXLooper_1			73.0390625,219 127.0625,120 174.2421875,120
+route	RFStream	StreamComposite	id_RFStream_StreamComposite_2			79.92162958115183,219 127.0625,156.5 186.6971153846154,192.5
+route	RFStream	RFStream_X8	id_RFStream_RFStream_X8_3			96.01454741379311,285 127.0625,310 166.4453125,310
+route	StreamComposite	RFStream	id_StreamComposite_RFStream_4			152.0625,227.24330861012578 127.0625,231.5 102.0625,238.61496746203903
+route	TRXLooper	IDMA	id_TRXLooper_IDMA_5			251.5686313291139,97.5 320.875,41 347.0234375,41
+route	TRXLooper	LMS7002M	id_TRXLooper_LMS7002M_6			273.6953125,138.98621412447596 320.875,157 345.875,157
+route	TRXLooper	FPGA	id_TRXLooper_FPGA_7			238.21966911764707,142.5 320.875,273 347.0234375,273
+route	LMS7002M	ISerialPort	id_LMS7002M_ISerialPort_8			442.234375,157 467.234375,157 492.234375,169.8416485900217
+route	FPGA	ISerialPort	id_FPGA_ISerialPort_9			441.0859375,273 467.234375,273 509.17662183544303,227

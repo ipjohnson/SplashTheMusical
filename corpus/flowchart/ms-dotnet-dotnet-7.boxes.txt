@@ -1,0 +1,13 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b7b9e0b9e5921b99
+box	edge	heap --> gcheap	311	84	185.333	36
+box	edge	heap --> nongcheap	539.667	84	185.333	36
+box	group	gcheap	12	124	598	144
+box	node	heap	443	12	150	72
+box	node	loh	36	172	150	72
+box	node	nongcheap	650	124	150	93
+box	node	poh	436	172	150	72
+box	node	soh	236	172	150	72
+canvas	4	4	804	272
+font	Liberation Sans	248

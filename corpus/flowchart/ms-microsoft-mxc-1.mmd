@@ -1,0 +1,4 @@
+flowchart LR
+    App["Your application<br/>Launch API"] --> SDK["MXC SDK<br/>Rust / .NET / Node<br/>(in process)"]
+    SDK --> Backend["Selected backend<br/>(in process)"]
+    Backend --> Container["Isolated workload<br/>ProcessContainer / WSLC / Bubblewrap / ..."]

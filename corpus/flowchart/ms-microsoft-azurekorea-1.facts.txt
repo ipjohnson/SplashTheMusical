@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e448cbcc9d20e7b0
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	BLOCK	DEV	none	arrow	dotted	수정 후 재시도
+edge	DEC	BLOCK	none	arrow	solid	YES
+edge	DEC	REPO	none	arrow	solid	NO
+edge	DEV	PP	none	arrow	solid
+edge	PP	DEC	none	arrow	solid
+edge	REPO	CI	none	arrow	solid
+node	BLOCK	🚫 push 차단 개발자 수정 후 재시도	rect
+node	CI	⚙️ CI 파이프라인 진행	rect
+node	DEC	Secret 감지?	diam
+node	DEV	👨‍💻 개발자 git push	rect
+node	PP	🔐 Push Protection CI 시작 전에 동작 (네트워크 레벨 차단)	rect
+node	REPO	✅ 원격 저장소 반영	rect
+type	flowchart-v2

@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9052f5a1e30f37a7
+accept	yes
+card	Done	Pay electricity bill	Pay electricity bill
+card	Done	Renew gym membership	Renew gym membership
+card	In progress	Plan weekend trip	Plan weekend trip
+card	Todo	Book dentist appointment	Book dentist appointment
+card	Todo	Buy groceries	Buy groceries
+column	Done	Done
+column	In progress	In progress
+column	Todo	Todo
+drawn	yes
+label	Book dentist appointment
+label	Buy groceries
+label	Done
+label	In progress
+label	Pay electricity bill
+label	Plan weekend trip
+label	Renew gym membership
+label	Todo
+type	kanban

@@ -1,0 +1,22 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7a63d3a78c12cd06
+layout	1
+graph	TB	50	20	50	8	8
+node	Camera		0	0
+node	CameraFeed	Camera	152	45
+node	FrameProcessor	Camera	168.15625	45
+node	Notification		152	45
+node	Storage		152	45
+edge	CameraFeed	FrameProcessor	L_CameraFeed_FrameProcessor_0	1	1	70.03125	21	10	c
+edge	FrameProcessor	Notification	L_FrameProcessor_Notification_0	1	1	94.953125	21	10	c
+edge	FrameProcessor	Storage	L_FrameProcessor_Storage_0	1	1	94.953125	21	10	c
+size	373.5390625	343
+place	Camera	183.5390625	113.5	351.078125	211
+place	CameraFeed	188.5390625	55.5	152	45
+place	FrameProcessor	188.5390625	171.5	168.15625	45
+place	Notification	87.5390625	312.5	152	45
+place	Storage	289.5390625	312.5	152	45
+route	CameraFeed	FrameProcessor	L_CameraFeed_FrameProcessor_0	188.5390625	113.5	188.5390625,78 188.5390625,113.5 188.5390625,149
+route	FrameProcessor	Notification	L_FrameProcessor_Notification_0	87.5390625	254.5	140.6969572368421,194 87.5390625,219 87.5390625,254.5 87.5390625,290
+route	FrameProcessor	Storage	L_FrameProcessor_Storage_0	289.5390625	254.5	236.3811677631579,194 289.5390625,219 289.5390625,254.5 289.5390625,290

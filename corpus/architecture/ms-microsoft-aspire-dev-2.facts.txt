@@ -1,0 +1,31 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 13115deddc51641f
+accept	yes
+drawn	yes
+edge	pghosting	R	postgres	L	none	arrow
+edge	postgres	R	app	L	none	arrow
+edge	redis	R	app	T	none	arrow
+edge	redishosting	R	redis	L	none	arrow
+group	apphost	AppHost
+group	consumer	Consuming app
+icon	app	iconoir:code
+icon	apphost	iconoir:network
+icon	consumer	iconoir:app-window
+icon	pghosting	iconoir:puzzle
+icon	postgres	logos:postgresql
+icon	redis	logos:redis
+icon	redishosting	iconoir:puzzle
+label	App
+label	AppHost
+label	Consuming app
+label	PostgreSQL hosting integration
+label	PostgreSQL server
+label	Redis cache
+label	Redis hosting integration
+service	app	App	consumer
+service	pghosting	PostgreSQL hosting integration	apphost
+service	postgres	PostgreSQL server	apphost
+service	redis	Redis cache	apphost
+service	redishosting	Redis hosting integration	apphost
+type	architecture

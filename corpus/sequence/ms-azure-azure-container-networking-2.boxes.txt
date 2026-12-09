@@ -1,0 +1,28 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 27b1242e30c40880
+box	actor	CNI	0	0	150	73
+box	actor	CNS	486	0	150	73
+box	actor	Filesystem queue	232	0	150	73
+box	actor-bottom	CNI	0	602	150	73
+box	actor-bottom	CNS	486	602	150	73
+box	actor-bottom	Filesystem queue	232	602	150	73
+box	block	alt CNS Responds	54	216	532	366
+box	block	alt IP Released	64	261	512	311
+box	block	loop	296	83	276	79
+box	message	CNI --> CNS	76	206	474	0
+box	message	CNI --> Filesystem queue	76	562	224	0
+box	message	CNS --> CNI	82	340	474	0
+box	message	CNS --> CNI #2	82	429	474	0
+box	message	CNS --> CNI #3	82	518	474	0
+box	message	CNS --> Filesystem queue	314	142	246	0
+box	message	Filesystem queue --> CNS	308	152	246	0
+box	message-text	CNI --> CNS	273.867	183.219	78.266	17.016
+box	message-text	CNI --> Filesystem queue	107.211	539.219	161.578	17.016
+box	message-text	CNS --> CNI	275.414	317.219	87.172	17.016
+box	message-text	CNS --> CNI #2	301.219	406.219	35.563	17.016
+box	message-text	CNS --> CNI #3	269.195	495.219	99.609	17.32
+box	message-text	CNS --> Filesystem queue	344.953	119.219	184.094	17.016
+box	message-text	Filesystem queue --> CNS	431	163.219	0	17.016
+canvas	-50	-10	736	726
+font	Liberation Sans	410

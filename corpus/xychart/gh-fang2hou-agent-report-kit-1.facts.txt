@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source af73009b8847c831
+accept	yes
+drawn	yes
+label	KB
+label	v51
+label	v52
+label	v53
+label	v54
+label	v55
+label	v56
+label	近六次构建产物体积（KB）
+series	line	184,176,190,171,188,194
+title	近六次构建产物体积（KB）
+type	xychart
+x-axis		v51,v52,v53,v54,v55,v56
+y-axis	KB

@@ -1,0 +1,28 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 830946ccf2a3ea86
+box	face	Game Polish / Balance challenge and reward	1610	285	30	30
+box	face	Game Polish / Create engaging gameplay	1810	285	30	30
+box	face	Game Polish / User experience design	1410	285	30	30
+box	face	Player Feedback / Design reward systems	610	315	30	30
+box	face	Player Feedback / Learn visual communication	410	315	30	30
+box	face	Player Feedback / Understand scoring psychology	210	345	30	30
+box	face	Technical Implementation / Canvas text rendering	810	315	30	30
+box	face	Technical Implementation / Event-driven updates	1210	285	30	30
+box	face	Technical Implementation / State management	1010	285	30	30
+box	person	Student	50	53.607	55.162	16.071
+box	section	Game Polish	1350	50	550	50
+box	section	Player Feedback	150	50	550	50
+box	section	Technical Implementation	750	50	550	50
+box	task	Game Polish / Balance challenge and reward	1550	110	150	50
+box	task	Game Polish / Create engaging gameplay	1750	110	150	50
+box	task	Game Polish / User experience design	1350	110	150	50
+box	task	Player Feedback / Design reward systems	550	110	150	50
+box	task	Player Feedback / Learn visual communication	350	110	150	50
+box	task	Player Feedback / Understand scoring psychology	150	110	150	50
+box	task	Technical Implementation / Canvas text rendering	750	110	150	50
+box	task	Technical Implementation / Event-driven updates	1150	110	150	50
+box	task	Technical Implementation / State management	950	110	150	50
+box	title	Your Game Design Journey	150	-4.464	440.834	37.5
+canvas	0	-25	2100	540
+font	Liberation Sans	560

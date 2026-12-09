@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 21e6b744718106c0
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid	Yes
+edge	B	D	none	arrow	solid	No
+edge	C	E	none	arrow	solid
+edge	D	E	none	arrow	solid
+node	A	Start	stadium
+node	B	Is it valid?	diam
+node	C	Process data	rect
+node	D	Show error	rect
+node	E	End	stadium
+type	flowchart-v2

@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 81665f5bab085347
+box	task	/ MS1 验收试点成果 计划中 (目标)	380.686	72.686	22.627	22.627
+box	task	/ MS2 验收客户名称检索 计划中 (目标)	697.686	120.686	22.627	22.627
+box	task	/ V1 检索交付 (目标)	75	50	317	20
+box	task	/ V2 客户名称检索交付 (目标)	392	98	317	20
+box	task-text	/ MS1 验收试点成果 计划中 (目标)	407	77.5	162.781	12.277
+box	task-text	/ MS2 验收客户名称检索 计划中 (目标)	508.734	125.5	185.266	12.277
+box	task-text	/ V1 检索交付 (目标)	186.32	53.5	94.359	12.277
+box	task-text	/ V2 客户名称检索交付 (目标)	480.836	101.5	139.328	12.277
+canvas	0	0	784	196
+font	Liberation Sans	196
+font	蘋方-簡	80

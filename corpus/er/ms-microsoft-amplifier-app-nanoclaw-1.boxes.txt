@@ -1,0 +1,27 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 18bd5af682e3b788
+box	entity	agent_destinations	1477.008	411.25	157.547	81
+box	entity	agent_group_members	1172.984	91.5	224.437	119.25
+box	entity	agent_groups	1437.422	51.75	186.984	238.5
+box	entity	messaging_group_agents	351.859	411.25	451.953	238.5
+box	entity	messaging_groups	379.266	12	456.609	278.25
+box	entity	pending_approvals	1674.555	411.25	158.328	81
+box	entity	sessions	1132.35	411.25	214.219	238.5
+box	entity	user_dms	875.875	71.625	257.109	159
+box	entity	user_roles	1664.406	71.625	337.125	159
+box	entity	users	12	71.625	327.266	159
+box	relation	agent_groups --> agent_destinations	1547.613	290.25	8.169	121
+box	relation	agent_groups --> messaging_group_agents	649.828	290.25	830.991	121
+box	relation	agent_groups --> pending_approvals	1581.009	290.25	172.709	121
+box	relation	agent_groups --> sessions	1271.829	290.25	242.386	121
+box	relation	messaging_groups --> messaging_group_agents	505.844	290.25	28.958	121
+box	relation	messaging_groups --> sessions	680.339	290.25	526.751	121
+box	relation-label	agent_groups --> agent_destinations	1539.281	350.25	32.688	21
+box	relation-label	agent_groups --> messaging_group_agents	632.828	350.25	33.469	21
+box	relation-label	agent_groups --> pending_approvals	1726.719	350.25	53.703	21
+box	relation-label	agent_groups --> sessions	1420.158	350.25	27.234	21
+box	relation-label	messaging_groups --> messaging_group_agents	517.802	350.25	33.469	21
+box	relation-label	messaging_groups --> sessions	790.925	350.25	45.141	21
+canvas	4	4	2005.531	653.75
+font	Liberation Sans	1540

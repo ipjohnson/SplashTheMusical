@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f638ac7df58b1d69
+box	axis	x	68.722	387.928	831.278	27.072
+box	axis	y	5	42.063	62.722	344.866
+box	axis-title	y	5	105.15	18.368	219.587
+box	category	1 día	76.112	398.928	31.139	16.072
+box	category	15 días	539.937	398.928	45.919	16.072
+box	category	3 días	229.686	398.928	38.135	16.072
+box	category	30 días	697.009	398.928	45.919	16.072
+box	category	60 días	854.081	398.928	45.919	16.072
+box	category	7 días	386.758	398.928	38.135	16.072
+box	plot	plot	91.682	50.996	785.358	327.896
+box	series	0	91.682	50.996	785.358	288.549
+box	series	1	91.682	50.996	785.358	327.896
+box	title	D2/D3. Días tras los cuales dejaría de confiar en un precio (% acumulado)	155.339	8.404	658.045	22.96
+canvas	0	0	900	420
+font	Liberation Sans	322

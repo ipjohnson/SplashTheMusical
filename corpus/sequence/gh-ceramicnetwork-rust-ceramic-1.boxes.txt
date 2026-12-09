@@ -1,0 +1,36 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 98cdcb1a04860ede
+box	actor	Initiator	0	0	150	73
+box	actor	Responder	200	0	150	73
+box	actor-bottom	Initiator	0	726	150	73
+box	actor-bottom	Responder	200	726	150	73
+box	block	loop	64	284	222	201
+box	block	loop #2	54	171	242	324
+box	block	loop #3	64	549	222	113
+box	message	Initiator --> Responder	76	117	192	0
+box	message	Initiator --> Responder #2	76	230	192	0
+box	message	Initiator --> Responder #3	76	343	192	0
+box	message	Initiator --> Responder #4	76	475	192	0
+box	message	Initiator --> Responder #5	76	539	192	0
+box	message	Initiator --> Responder #6	76	652	192	0
+box	message	Responder --> Initiator	82	161	192	0
+box	message	Responder --> Initiator #2	82	274	192	0
+box	message	Responder --> Initiator #3	82	387	192	0
+box	message	Responder --> Initiator #4	82	431	192	0
+box	message	Responder --> Initiator #5	82	608	192	0
+box	message	Responder --> Initiator #6	82	706	192	0
+box	message-text	Initiator --> Responder	115.523	94.219	112.953	17.32
+box	message-text	Initiator --> Responder #2	118.625	207.219	106.75	17.32
+box	message-text	Initiator --> Responder #3	122.336	320.219	99.328	17.32
+box	message-text	Initiator --> Responder #4	116.109	452.219	111.781	17.32
+box	message-text	Initiator --> Responder #5	142.648	516.219	58.703	17.32
+box	message-text	Initiator --> Responder #6	116.109	629.219	111.781	17.32
+box	message-text	Responder --> Initiator	115.297	138.219	125.406	17.32
+box	message-text	Responder --> Initiator #2	118.398	251.219	119.203	17.32
+box	message-text	Responder --> Initiator #3	122.109	364.219	111.781	17.32
+box	message-text	Responder --> Initiator #4	128.336	408.219	99.328	17.32
+box	message-text	Responder --> Initiator #5	128.336	585.219	99.328	17.32
+box	message-text	Responder --> Initiator #6	148.648	683.219	58.703	17.32
+canvas	-50	-10	450	850
+font	Liberation Sans	388

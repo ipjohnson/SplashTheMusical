@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0a5bbcf85e86e8d0
+box	element	brake_controller	12	54	216.078	124
+box	element	road_test_suite	675.922	54	160.062	124
+box	relation	brake_controller --> brake_response	120.039	178	80.186	101
+box	relation	brake_response --> water_resistance	249.642	445	0	101
+box	relation	rider_safety --> brake_response	299.059	178	94.967	101
+box	relation	rider_safety --> stopping_distance	509.974	178	68.521	101
+box	relation	road_test_suite --> stopping_distance	687.432	178	68.521	101
+box	relation-label	brake_controller --> brake_response	78.039	218	83.281	21
+box	relation-label	brake_response --> water_resistance	210.642	485	77.844	21
+box	relation-label	rider_safety --> brake_response	351.596	218	84.859	21
+box	relation-label	rider_safety --> stopping_distance	467.474	218	84.859	21
+box	relation-label	road_test_suite --> stopping_distance	716.953	218	77.062	21
+box	requirement	brake_response	91.392	279	316.5	166
+box	requirement	rider_safety	268.078	12	367.844	166
+box	requirement	stopping_distance	459.557	279	346.813	166
+box	requirement	water_resistance	106.189	546	286.906	166
+canvas	4	4	839.984	716
+font	Liberation Sans	1402

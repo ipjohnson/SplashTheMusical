@@ -1,0 +1,19 @@
+gitGraph
+    commit id: "初始提交"
+    commit id: "添加基础配置"
+    branch feature/auth
+    checkout feature/auth
+    commit id: "实现登录功能"
+    commit id: "添加权限验证"
+    checkout main
+    commit id: "修复紧急bug"
+    checkout feature/auth
+    commit id: "完善登录逻辑"
+    checkout main
+    merge feature/auth id: "合并认证功能"
+    branch feature/payment
+    commit id: "集成支付SDK"
+    commit id: "实现支付流程"
+    checkout main
+    merge feature/payment id: "合并支付功能"
+    commit id: "发布v1.0版本"

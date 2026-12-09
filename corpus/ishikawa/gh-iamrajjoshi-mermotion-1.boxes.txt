@@ -1,0 +1,10 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9a58a6145e3a3641
+box	cause	Process	-103.692	-20.348	97.797	21.016
+box	cause	Process / Serial steps	-150.945	116.435	83.548	17.319
+box	cause	Tools	-93.473	496.786	77.359	21.016
+box	cause	Tools / Old compiler	-157.148	364.002	89.751	17.319
+box	head	Slow build	0	214	91.2	72
+canvas	-177.209	-40.348	288.409	578.15
+font	Liberation Sans	92
