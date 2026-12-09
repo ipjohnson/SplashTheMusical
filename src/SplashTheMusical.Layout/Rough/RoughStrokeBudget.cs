@@ -16,14 +16,20 @@ internal sealed class RoughStrokeBudget
 
 	private readonly long _maxChars;
 	private readonly Action<long>? _exceeded;
+	private readonly int _charsPerStroke;
 	private long _strokes;
 
 	/// <param name="maxChars">The characters the render's output may have.</param>
 	/// <param name="exceeded">Gets the characters the output has at least, past <paramref name="maxChars"/>, and throws, or <c>null</c> for no limit.</param>
-	public RoughStrokeBudget(long maxChars, Action<long>? exceeded)
+	/// <param name="charsPerStroke">
+	/// The fewest characters a stroke of a fill writes: <see cref="MinCharsPerStroke"/>, or
+	/// <see cref="RoughLightPath.MinCharsPerStroke"/> for paths that <see cref="RoughLightPath"/> writes.
+	/// </param>
+	public RoughStrokeBudget(long maxChars, Action<long>? exceeded, int charsPerStroke = MinCharsPerStroke)
 	{
 		_maxChars = maxChars;
 		_exceeded = exceeded;
+		_charsPerStroke = charsPerStroke;
 	}
 
 	/// <summary>Counts nothing.</summary>
@@ -38,7 +44,7 @@ internal sealed class RoughStrokeBudget
 		}
 
 		_strokes = strokes >= long.MaxValue - _strokes ? long.MaxValue : _strokes + (long)strokes;
-		var chars = _strokes >= long.MaxValue / MinCharsPerStroke ? long.MaxValue : _strokes * MinCharsPerStroke;
+		var chars = _strokes >= long.MaxValue / _charsPerStroke ? long.MaxValue : _strokes * _charsPerStroke;
 		if (chars > _maxChars)
 		{
 			_exceeded(chars);

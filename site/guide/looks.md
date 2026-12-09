@@ -179,6 +179,32 @@ sealed class CompactLook : IDiagramLook
 }
 ```
 
+## Light handDrawn drawing
+
+A diagram in the `handDrawn` look draws each roughjs stroke as mermaid.js does, so it matches mermaid.js exactly. That
+costs size: the large benchmark class diagram is 438,744 characters, 20 times its classic look. With
+`LookOptions.HandDrawnDetail` set to `HandDrawnDetail.Light`, the same diagram still has sketchy outlines and hatched
+fills in the same colours, at the same angle and gap, but each outline is one stroke, each hatch line one straight
+segment, and each number has at most 2 decimals. The large class diagram is then 12% of the characters, and its
+render allocates fewer bytes and takes less time. A diagram whose text outweighs its shapes saves less. The light
+drawing is STM's own, so it is not held to mermaid.js, and a node can be a little smaller. Both outputs draw it the
+same. The default, `HandDrawnDetail.Exact`, is mermaid.js's drawing:
+
+```csharp
+using SplashTheMusical.Looks;
+
+var light = new Mermaid(new MermaidOptions { Look = "light-sketch" }, looks: [new LightSketchLook()]);
+
+sealed class LightSketchLook : IDiagramLook
+{
+	public string Name => "light-sketch";
+
+	public MermaidValue? ConfigDefaults => null;
+
+	public LookOptions Options { get; } = new() { HandDrawnDetail = HandDrawnDetail.Light };
+}
+```
+
 ## Colour schemes
 
 `ColorSchemeLook` draws every diagram type in colours derived from a background and a foreground colour, and

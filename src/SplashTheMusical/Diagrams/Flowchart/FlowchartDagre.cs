@@ -1419,7 +1419,8 @@ internal sealed class FlowchartDagre
 		}
 		// The handDrawn branch of insertEdge draws the path through roughjs and keeps the drawable's one path.
 		var hand = look == "handDrawn" ? _measure.HandDrawn : null;
-		var drawn = hand is not null && data.Length > 0 ? RoughSvg.OpsToPath(RoughGenerator.Path(data, hand.Defaults() with { Roughness = 0.3 }).Sets[0]) : data;
+		var drawable = hand is not null && data.Length > 0 ? RoughGenerator.Path(data, hand.Defaults() with { Roughness = 0.3 }) : null;
+		var drawn = drawable is not null ? RoughSvg.DrawnPath(drawable, drawable.Sets[0]) : data;
 		var classes = " " + StrokeClasses(edge) + (hand is not null ? " transition" : "") + (edge.Classes.Length > 0 ? " " + edge.Classes : "") + (edge.AnimationClass is { } animation ? " " + animation : "");
 		var useMargin = !edge.Animated && look == "neo";
 		var markerStart = EdgeMarkers.MarkerId(_measure.SvgId, _measure.DiagramType, edge.ArrowTypeStart, MarkerEnd.Start, useMargin);

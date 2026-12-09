@@ -257,9 +257,10 @@ site config's.
 
 ### Options
 
-Seven options are known now. Each is off in the mermaid.js look, so the corpus does not change. The two label options
-follow, then the two ipjohnson/SplashTheMusical#266 added, then the shadow and the sheen, and
-[compact output](#compact-output) has a section of its own.
+Eight options are known now. Each is off in the mermaid.js look, so the corpus does not change. The two label options
+follow, then the two ipjohnson/SplashTheMusical#266 added, then the shadow and the sheen.
+[Compact output](#compact-output) and [the light handDrawn drawing](#light-handdrawn-drawing) have sections of their
+own.
 
 - **Opaque edge labels.** `FlowchartRenderer.WriteEdgeLabel` already draws a `rect` behind a label when
   `FlowchartStyle.EdgeLabelBackground` is set. ipjohnson/SplashTheMusical#268 turns it on where mermaid.js draws a
@@ -442,6 +443,52 @@ mermaid.js look and `CompactLook`, and `TheStyleCacheGivesAnStmLookNoBytesOfALoo
 `calm` with the option off. Each renders a flowchart, a sequence diagram and a C4 diagram, the three types whose
 renderers keep markers in `MermaidStyles`, in both outputs through one shared cache, in both orders, and through the
 other look's `RenderOptions.Styles`, and compares each with a render that has no cache.
+
+### Light handDrawn drawing
+
+The `handDrawn` look ports roughjs 4.6.6 call for call, so STM's strokes land where mermaid.js's do, and L4 holds it to
+that. roughjs draws each side of an outline twice and each line of a hachure fill as two bowed curves, and writes every
+number in full. The large benchmark class diagram,
+`corpus/class/e2e-class-diagram-nightly-check-handdrawn-hd-should-render-nested-namespaces-with-dot-notation`, is
+438,744 characters in the stylesheet output, 418,710 of them in path `d` values. mermaid.js 12.3.0 writes 453,314.
+
+`LookOptions.HandDrawnDetail` picks how much a handDrawn diagram draws. `HandDrawnDetail.Exact`, the default, is the
+port as it was. `HandDrawnDetail.Light` is STM's own drawing, not mermaid.js's:
+
+- `HandDrawn.Defaults` and `HandDrawn.NodeOverrides`, from which every roughjs call of a flowchart, state, class, ER,
+  requirement, venn, use case and agentflow diagram takes its options, set roughjs's own `disableMultiStroke` and
+  `disableMultiStrokeFill`. The port's code paths stay the ones that run, so an outline is one rough stroke and each
+  line of a fill one stroke, with the same random offsets for a given `handDrawnSeed`.
+- They also set `RoughOptions.Light`, which `RoughElements.WritePaths` and `RoughSvg.DrawnPath` read to write each
+  `d` through `RoughLightPath` rather than `opsToPath`. It writes each number with at most 2 decimals and each command
+  relative to the current point where that is shorter. It keeps the current point in rounded hundredths, so the
+  rounding does not add up along a path. A curve of a hachure, cross-hatch, zigzag or dashed fill is written as a
+  straight line between the ends roughjs gives it, starting at whichever end is nearer the last one, and all of a
+  fill's lines stay one `path`. A `dots` fill keeps its curves.
+- The fill's colour, weight, angle and gap are roughjs's, and nothing is drawn with a `pattern`, which flutter_svg
+  does not draw. Both outputs write the same elements and the same `d` values.
+- `RoughStrokeBudget` counts a light fill's strokes at `RoughLightPath.MinCharsPerStroke`, 8, rather than 19, so
+  `ResourceLimits.MaxOutputLength` stops a light render where its output would pass the limit.
+
+A node's size comes from the drawn strokes, as `insertMeasuredNode` measures it, so a light node can be a little smaller
+than an exact one and its edges can meet it in other places. The light drawing is not held to mermaid.js. L4 and the
+ledgers hold the exact one, and `MermaidStyleKey` holds no look option, so both share one style cache.
+
+At the commit that added the option, in characters of the stylesheet output:
+
+| Case | Exact | Light |
+|---|---|---|
+| class-large | 438,744 | 52,936 (12.1%) |
+| requirement-small | 62,617 | 12,951 (20.7%) |
+| venn-large | 71,798 | 10,384 (14.5%) |
+
+The paths' share of a diagram sets the saving. ER cases with many attribute rows draw in 12.6% to 14.5% of the
+exact characters. Small ones, whose text and markup alone are about 11% of the exact SVG, draw in 17% to 25%.
+`HandDrawnDetailTests` holds class-large, venn-large and
+`er/e2e-er-diagram-visual-check-entities-with-keys-and-comments-handdrawn-look` to 15% of the exact characters and to
+fewer bytes allocated, the paint of every path to the exact one's, and both outputs to the same elements and `d`
+values. It holds the default to the exact drawing and to the bytes, numbers to 2 decimals, an ER case drew before the
+option. `RoughLightPathTests` holds the path text.
 
 ### Choosing a look
 

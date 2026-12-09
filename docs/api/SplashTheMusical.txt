@@ -3497,6 +3497,9 @@ public sealed class ColorSchemeLook : IDiagramLook
   public const string BuiltInPrefix = "scheme-"
   public static IReadOnlyList<ColorSchemeLook> BuiltIn { get; }
   public string Name { get; }
+public enum HandDrawnDetail : int
+  Exact = 0
+  Light = 1
 public interface IDiagramLook
   public IReadOnlyList<LookClass> Classes { get; }
   public IThemeProvider? Themes { get; }
@@ -3518,6 +3521,7 @@ public sealed record LookDesign : IEquatable<LookDesign>
   public bool Dark { get; init; }
   public string Name { get; init; }
 public sealed record LookOptions : IEquatable<LookOptions>
+  public HandDrawnDetail HandDrawnDetail { get; init; }
   public LookOptions()
   public LookShadow? Shadow { get; init; }
   public LookSheen? Sheen { get; init; }
