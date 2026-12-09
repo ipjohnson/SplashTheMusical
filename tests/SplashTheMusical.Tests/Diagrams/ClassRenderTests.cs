@@ -104,6 +104,53 @@ public class ClassRenderTests
 		(user.Y + user.Height <= group.Y || user.Y >= group.Y + group.Height).Should().BeTrue();
 	}
 
+	// The members of corpus/class/fuzz-*.mmd for #349 and the text mermaid.js draws for each.
+	[Test]
+	[Arguments("class Ledger{<<interface}", "Ledger", "&lt;", "&lt;")]
+	[Arguments("class Animal{<<abstract}", "Animal", "&lt;", "&lt;")]
+	[Arguments("class Shape{<<abstract>>()}", "Shape", "&lt;&gt;()", "&lt;&gt;()")]
+	[Arguments("class Shape{<<interface}", "Shape", "&lt;", "&lt;")]
+	[Arguments("class Shape{<<interface>>()}", "Shape", "&lt;&gt;()", "&lt;&gt;()")]
+	[Arguments("class IGate{<<interface}", "IGate", "&lt;", "&lt;")]
+	[Arguments("class C1[\"label\"]{<<interface}", "C1", "&lt;", "&lt;")]
+	[Arguments("Class1:test()<<interface", "Class1", "test() : &lt;", "test() : &lt;")]
+	[Arguments("Car:<<List)", "Car", "&lt;", "&lt;")]
+	public void AMemberWithTagLikeTextShowsTheTextMermaidJsSanitizesItTo(string statement, string className, string text, string drawn)
+	{
+		var source = "classDiagram\n" + statement + "\n";
+		var node = ClassData.From((ClassDocument)Mermaid.Default.Parse(source)).Classes[className];
+
+		node.Attributes.Concat(node.Methods).Should().ContainSingle().Which.Text.Should().Be(text);
+		SvgDocuments.Checked(Mermaid.Default.RenderSvg(source)).Should().Contain($">{drawn}</tspan>");
+	}
+
+	[Test]
+	public void AnAnnotationMemberIsSanitized()
+	{
+		var node = ClassData.From((ClassDocument)Mermaid.Default.Parse("classDiagram\nclass Shape{<<<<interface>>}\n")).Classes["Shape"];
+
+		node.Annotations.Should().Equal(["&lt;"]);
+	}
+
+	// corpus/class/fuzz-21afb6d6987d8a0b.mmd for #353: markdownToHTML leaves \n in a note as text.
+	[Test]
+	[Arguments("note\"\\nDo\"%%", "\\nDo")]
+	[Arguments("note \"I love this diagram!\\nDo you love it?\"", "I love this diagram!\\nDo you love it?")]
+	public void ABackslashNInANoteIsText(string statement, string drawn)
+	{
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("classDiagram\n" + statement + "\n"));
+
+		svg.Should().Contain($">{drawn}</tspan>");
+	}
+
+	[Test]
+	public void ANoteIsSanitizedBeforeItIsDrawn()
+	{
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("classDiagram\nnote \"x <abstract>y</abstract> <g>z</g>\"\n"));
+
+		svg.Should().Contain(">x y</tspan>");
+	}
+
 	[Test]
 	public void ANoteIsANodeWithADottedEdgeToItsClass()
 	{

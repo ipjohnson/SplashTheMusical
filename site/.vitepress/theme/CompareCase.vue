@@ -1,7 +1,21 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import { withBase } from 'vitepress'
-import { load, imageUrl, sourceUrl, typeUrl, issueUrl, formatScore, hasWorst, passRule, worstText, regionStyle, repository } from './data.js'
+import {
+	load,
+	imageUrl,
+	sourceUrl,
+	typeUrl,
+	issueUrl,
+	formatScore,
+	hasWorst,
+	hasLabels,
+	issueLink,
+	passRule,
+	worstText,
+	regionStyle,
+	repository,
+} from './data.js'
 
 const name = ref('')
 const history = ref()
@@ -103,6 +117,43 @@ const searchUrl = computed(() => `${repository}/issues?q=${encodeURIComponent(`i
 				<span v-else class="compare-missing">STM drew nothing</span>
 			</figure>
 		</div>
+		<h2>Labels</h2>
+		<p v-if="!hasLabels(entry)">This snapshot has no label comparison.</p>
+		<p v-else-if="!entry.labels.length">Every label reads as mermaid.js's.</p>
+		<template v-else>
+			<p>
+				{{ entry.labels.length }} {{ entry.labels.length === 1 ? 'label reads' : 'labels read' }} differently from
+				mermaid.js's in the L1 and L2 facts of the conformance tests. They do not decide the outcome. A side shows
+				none when it has no text of that fact to set beside the other's.
+			</p>
+			<table class="compare-labels">
+				<thead>
+					<tr><th>Fact</th><th>Level</th><th>mermaid.js</th><th>STM</th><th>Ledger</th></tr>
+				</thead>
+				<tbody>
+					<tr v-for="(d, i) in entry.labels" :key="i">
+						<td><code>{{ d.fact }}</code></td>
+						<td>{{ d.level }}</td>
+						<td>
+							<code v-if="d.oracle">{{ d.oracle }}</code>
+							<span v-else class="compare-none">{{ d.oracle === null ? 'none' : 'empty' }}</span>
+						</td>
+						<td>
+							<code v-if="d.stm">{{ d.stm }}</code>
+							<span v-else class="compare-none">{{ d.stm === null ? 'none' : 'empty' }}</span>
+						</td>
+						<td>
+							<template v-if="d.ledger">
+								{{ d.ledger.category }}
+								<a v-if="d.ledger.issue" :href="issueLink(d.ledger.issue)" target="_blank" rel="noopener">{{ d.ledger.issue }}</a>
+								<div v-if="d.ledger.comment" class="compare-ledger-comment">{{ d.ledger.comment }}</div>
+							</template>
+							<span v-else class="compare-none">not in the ledger</span>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</template>
 		<template v-if="entries.length > 1">
 			<h2>History</h2>
 			<p>STM's drawing at each snapshot where this case changed. Pick one to show it above.</p>

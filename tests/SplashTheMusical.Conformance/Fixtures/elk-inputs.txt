@@ -27,10 +27,6 @@ flowchart/e2e-flowchart-visual-check-should-render-self-loops-in-non-tb-directio
 flowchart/e2e-flowchart-visual-check-sub-graphs-and-markdown-strings-2
 requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-default
 requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-elk-layout
-bug #166
-state/e2e-state-diagram-nightly-check-should-render-a-transition-descriptions-with-new-lines
-state/e2e-state-diagram-v2-nightly-check-v2-should-render-a-transition-descriptions-with-new-lines
-state/mermaider-rfc-migration-lifecycle
 bug #187
 class/fuzz-15e95ad6eed81d46
 class/fuzz-65ae97014bbd3f29
@@ -56,16 +52,6 @@ state/fuzz-b2a4be051b4d2640
 bug #336
 state/fuzz-3561f81d5ead6553
 state/fuzz-d1f62f22d550d903
-bug #349
-class/fuzz-1a93c1d943238082
-class/fuzz-3dbbd9b961186c27
-class/fuzz-5a7f71bf82b2b02d
-class/fuzz-90190dfec573d601
-class/fuzz-94ba939d0f24c676
-class/fuzz-95ab20e11f6296b6
-class/fuzz-bf733e4600c6d5a9
-class/fuzz-cf54d9ecab54b7fd
-class/fuzz-f6e8a3ba9f6e4885
 bug #350
 class/fuzz-019339636c9d2c78
 class/fuzz-115741e3e18acb8d
@@ -73,5 +59,3 @@ class/fuzz-152ad74f46b40f20
 class/fuzz-76fdb31d9e8f7429
 bug #351
 class/fuzz-ccf07391c8fd42a2
-bug #353
-class/fuzz-21afb6d6987d8a0b

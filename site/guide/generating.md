@@ -33,7 +33,7 @@ flowchart LR
 A document made with `new` starts empty. Its properties have the names of mermaid.js's own model, so a node's `Shape`
 is one of the shapes mermaid.js's parser gives, such as `square` for `A[...]` and `diamond` for `A{...}`:
 
-```csharp
+```csharp continues
 var order = new FlowchartDocument { Direction = "TD" };
 order.Nodes.Add(new FlowchartNode("A") { Label = "Order placed", Shape = "square" });
 order.Nodes.Add(new FlowchartNode("B") { Label = "In stock?", Shape = "diamond" });
@@ -48,7 +48,7 @@ Every diagram type has a document class in `SplashTheMusical.Diagrams.<Type>`, a
 title, the accessibility title and description, the front matter's config and the directives are on `MermaidDocument`,
 so they work the same way in every type:
 
-```csharp
+```csharp continues
 order.Title = "Orders";
 order.AccessibilityDescription = "How an order is shipped or back-ordered.";
 order.FrontMatterConfig = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>
@@ -61,7 +61,7 @@ order.FrontMatterConfig = MermaidValue.FromEntries(new OrderedDictionary<string,
 
 `WriteOptions.NewLine` sets the line break between statements, LF by default:
 
-```csharp
+```csharp continues
 string crlf = Mermaid.Default.Write(order, new WriteOptions { NewLine = "\r\n" });
 ```
 

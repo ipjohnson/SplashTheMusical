@@ -375,6 +375,9 @@ internal ref struct YamlReader
 				return ReadSingleQuoted();
 			case '&':
 				return Fail("Anchors are not supported.");
+			case '*' when _cursor.Remaining.StartsWith("*]", StringComparison.Ordinal):
+				// A state diagram's [*] starts a flow sequence of an alias.
+				return Fail("Aliases are not supported. A value that starts with [*], such as a state diagram's route, is quoted: write \"[*] -> Idle\".");
 			case '*':
 				return Fail("Aliases are not supported.");
 			case '!':
