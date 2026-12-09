@@ -17,6 +17,9 @@ public class StmLookSnapshotTests
 
 	private static readonly Mermaid Attributes = new(new MermaidOptions { Output = SvgOutput.Attributes });
 
+	// The test checks text, so a busy runner's slow render is no failure.
+	private static readonly ResourceLimits NoDeadline = ResourceLimits.Default with { RenderDeadline = null };
+
 	private static string Folder => Repository.Resolve("tests/SplashTheMusical.Tests/Fixtures/Looks");
 
 	public static IEnumerable<string> LookNames() => StmLook.All.Select(l => l.Name);
@@ -29,7 +32,7 @@ public class StmLookSnapshotTests
 		var problems = new List<string>();
 		foreach (var (name, source) in LookSpread.Cases(Repository.Resolve("corpus")))
 		{
-			var svg = SvgDocuments.Checked(Attributes.RenderSvg(source, new RenderOptions { Look = look })) + "\n";
+			var svg = SvgDocuments.Checked(Attributes.RenderSvg(source, new RenderOptions { Look = look, Limits = NoDeadline })) + "\n";
 			var path = Path.Combine(Folder, look, name.Replace('/', Path.DirectorySeparatorChar) + ".svg");
 			if (write)
 			{
