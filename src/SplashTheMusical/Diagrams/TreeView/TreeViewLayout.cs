@@ -5,8 +5,8 @@ namespace SplashTheMusical.Diagrams.TreeView;
 
 /// <summary>
 /// The layout of a tree view, as <c>drawTree</c> in <c>renderer.ts</c> places it: a row per node, the db's root
-/// <c>/</c> first and then the document's nodes depth first, each with the line from its parent's line, and after the
-/// rows below a node the line down to its last child.
+/// <c>/</c> first and then the document's nodes depth first, each with the line from its parent's line, and the line
+/// down to a node's last child.
 /// </summary>
 public sealed class TreeViewLayout : DiagramLayout
 {
@@ -16,7 +16,10 @@ public sealed class TreeViewLayout : DiagramLayout
 		ViewBox = viewBox;
 	}
 
-	/// <summary>The rows and lines in the order <c>drawTree</c> appends them to <c>g.tree-view</c>.</summary>
+	/// <summary>
+	/// The rows and lines in the order <c>drawTree</c> appends them to <c>g.tree-view</c>, except that the line down to a
+	/// node's last child comes right after that child's row and the line into it, not after the rows below the child.
+	/// </summary>
 	internal IReadOnlyList<TreeViewPart> Parts { get; init; } = [];
 
 	/// <summary>The <c>stroke-width</c> of every line, the config's <c>lineThickness</c>.</summary>

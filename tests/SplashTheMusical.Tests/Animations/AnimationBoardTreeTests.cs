@@ -207,6 +207,18 @@ public class AnimationBoardTreeTests
 	}
 
 	[Test]
+	public void EachAnimatedGroupOfATreeViewHoldsARow()
+	{
+		// Chromium draws a group of only a line, between composited groups, half a pixel off and grey.
+		var stylesheet = XDocument.Parse(SvgDocuments.Checked(Mermaid.Default.RenderSvg(Framed("animation:\n  steps:\n    - expand: /\n    - focus: src", Files))));
+		var groups = stylesheet.Descendants()
+			.Where(e => e.Name.LocalName == "g" && ((string?)e.Attribute("class"))?.StartsWith("stm-anim ", StringComparison.Ordinal) == true)
+			.ToList();
+		groups.Should().HaveCount(6);
+		groups.Where(g => !g.Descendants().Any(e => e.Name.LocalName == "text")).Select(g => g.ToString()).Should().BeEmpty();
+	}
+
+	[Test]
 	public void AFocusOnATreesNodeKeepsItsSubtreeLit()
 	{
 		var mindmap = Animate("steps:\n  - focus: Origins", Ideas).Tracks.Single();

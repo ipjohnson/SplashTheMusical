@@ -89,31 +89,33 @@ internal static class TreeViewLayoutStep
 			return row;
 		}
 
-		// processNode, depth first, with the line down to a node's last child after the rows below it.
-		var stack = new Stack<(Row Row, List<TreeViewNode> Children, int Next, Row? Last)>();
-		stack.Push((Draw(null, 0), document.Nodes, 0, null));
+		// processNode, depth first. mermaid.js draws the line down to a node's last child after the rows below that child.
+		// It is drawn here right after the child's row and the line into it, which draws the same, so that an animated
+		// tree view has it in the child's group. Chromium draws a run of only that line, between composited groups, half a
+		// pixel off and grey.
+		var stack = new Stack<(Row Row, List<TreeViewNode> Children, int Next)>();
+		stack.Push((Draw(null, 0), document.Nodes, 0));
 		while (stack.TryPop(out var frame))
 		{
 			if (frame.Next < frame.Children.Count)
 			{
 				var child = frame.Children[frame.Next];
 				var drawn = Draw(child, stack.Count + 1);
-				stack.Push((frame.Row, frame.Children, frame.Next + 1, drawn));
-				stack.Push((drawn, child.Children, 0, null));
-				continue;
-			}
-
-			if (frame.Last is { } last)
-			{
-				var box = frame.Row.Box;
-				parts.Add(new TreeViewLine(
-					box.X + paddingX,
-					box.Y + box.Height,
-					box.X + paddingX,
-					last.Box.Y + (last.Box.Height / 2) + (lineThickness / 2))
+				if (frame.Next == frame.Children.Count - 1)
 				{
-					Owner = last.Owner,
-				});
+					var box = frame.Row.Box;
+					parts.Add(new TreeViewLine(
+						box.X + paddingX,
+						box.Y + box.Height,
+						box.X + paddingX,
+						drawn.Box.Y + (drawn.Box.Height / 2) + (lineThickness / 2))
+					{
+						Owner = drawn.Owner,
+					});
+				}
+
+				stack.Push((frame.Row, frame.Children, frame.Next + 1));
+				stack.Push((drawn, child.Children, 0));
 			}
 		}
 
