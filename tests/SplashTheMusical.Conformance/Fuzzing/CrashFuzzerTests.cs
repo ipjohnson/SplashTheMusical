@@ -155,7 +155,12 @@ public class CrashFuzzerTests
 		run.Sources.Should().BeLessThan(1_000_000);
 	}
 
-	/// <summary>A render past <see cref="ResourceLimits.Default"/>'s deadline is a find, so the test is in the <c>Deadline</c> category.</summary>
+	/// <summary>
+	/// A render past <see cref="ResourceLimits.Default"/>'s deadline is a find, so the test is in the <c>Deadline</c>
+	/// category. Its seeds leave out the third-party cases: the Debug build draws the largest of them, the 559-line
+	/// mindmap gh-drenlia-inc-agila-1, in 4 to 5 s unmutated, where the Release build of the nightly fuzz-crash workflow,
+	/// which mutates every case, takes 2 s.
+	/// </summary>
 	[Test]
 	[Category("Deadline")]
 	public void RunsMutatedCorpusCasesOfEveryFuzzedTypeThroughStmWithoutACrash()
@@ -168,7 +173,7 @@ public class CrashFuzzerTests
 		fuzzed.All(folders.Contains).Should().BeTrue($"{string.Join(",", folders)}");
 		foreach (var folder in folders)
 		{
-			var run = CrashFuzzer.Run(folder, FuzzTypes.Sources(corpus, folder), 300, 1, CrashFuzzer.Stm, ResourceLimits.Default.RenderDeadline!.Value, Environment.ProcessorCount);
+			var run = CrashFuzzer.Run(folder, FuzzTypes.Sources(corpus, folder, thirdParty: false), 300, 1, CrashFuzzer.Stm, ResourceLimits.Default.RenderDeadline!.Value, Environment.ProcessorCount);
 
 			run.Finds.Select(f => $"{f.Index}: {f.Problem}\n{Mutator.Escape(f.Source)}").Should().BeEmpty($"{(string.Join("\n", run.Finds.Select(f => $"{f.Index}: {f.Problem}\n{Mutator.Escape(f.Source)}")))}");
 			run.Sources.Should().Be(300);
