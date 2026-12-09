@@ -67,6 +67,8 @@ A step names one or more actions, which run together. Pick each by what it shoul
 | `scale` | A node scales out. | `{ API: 3 }` |
 | `recover` | A node comes back from `hang`, `fail` or `cascade`. | Nodes |
 | `ghost` | An element is planned or missing. | Targets, or `{ Cache: clear }` to end it |
+| `run` | A state machine follows its transitions. On a state diagram only. | A route of states, such as `"[*] -> Idle -> Loading"` |
+| `try` | A state machine refuses a transition. On a state diagram only. | `{ route: Ready -> Error, reason }` |
 
 `as` takes a role: `ok`, `fail`, `warn` or `info`. A step also takes `label`, its caption, and `duration`.
 
