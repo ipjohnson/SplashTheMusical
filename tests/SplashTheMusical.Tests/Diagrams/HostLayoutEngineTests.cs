@@ -229,6 +229,32 @@ public class HostLayoutEngineTests
 	}
 
 	[Test]
+	public void ANamespaceAndAClassOfOneIdAreAGroupAndANodeOfTheEngine()
+	{
+		var engine = new GridLayoutEngine("grid");
+
+		var svg = Mermaid(engine).RenderSvg(WithLayout("grid", "classDiagram\nnamespace A{class A}"));
+
+		var graph = engine.Graphs.Single();
+		graph.Groups.Single().Id.Should().Be("A");
+		graph.Nodes.Single().Id.Should().Be("A#2");
+		graph.Groups[0].Nodes.Should().HaveCount(1);
+		svg.Should().Contain("data-id=\"A\"");
+	}
+
+	[Test]
+	public void ACompositeStateThatDeclaresItsOwnIdGivesTheEngineNoNode()
+	{
+		var engine = new GridLayoutEngine("grid");
+
+		Mermaid(engine).RenderSvg(WithLayout("grid", "stateDiagram state  a\n{state\ta[[choice]]}"));
+
+		var graph = engine.Graphs.Single();
+		graph.Nodes.Should().BeEmpty();
+		graph.Groups.Should().BeEmpty();
+	}
+
+	[Test]
 	public void AnEngineThatDropsAnEdgeIsRefused()
 	{
 		var engine = new GridLayoutEngine("grid") { Before = (graph, _) => graph.Edges.RemoveAt(0) };
