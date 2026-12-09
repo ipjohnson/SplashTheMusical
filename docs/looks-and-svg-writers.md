@@ -459,7 +459,8 @@ port as it was. `HandDrawnDetail.Light` is STM's own drawing, not mermaid.js's:
   requirement, venn, use case and agentflow diagram takes its options, set roughjs's own `disableMultiStroke` and
   `disableMultiStrokeFill`. The port's code paths stay the ones that run, so an outline is one rough stroke and each
   line of a fill one stroke, with the same random offsets for a given `handDrawnSeed`.
-- They also set `RoughOptions.Light`, which `RoughElements.WritePaths` and `RoughSvg.DrawnPath` read to write each
+- Their `RoughStrokeBudget`, which every option set of the render shares, gives `RoughOptions.Light`, which
+  `RoughElements.WritePaths` and `RoughSvg.DrawnPath` read to write each
   `d` through `RoughLightPath` rather than `opsToPath`. It writes each number with at most 2 decimals and each command
   relative to the current point where that is shorter. It keeps the current point in rounded hundredths, so the
   rounding does not add up along a path. A curve of a hachure, cross-hatch, zigzag or dashed fill is written as a
@@ -468,7 +469,9 @@ port as it was. `HandDrawnDetail.Light` is STM's own drawing, not mermaid.js's:
 - The fill's colour, weight, angle and gap are roughjs's, and nothing is drawn with a `pattern`, which flutter_svg
   does not draw. Both outputs write the same elements and the same `d` values.
 - `RoughStrokeBudget` counts a light fill's strokes at `RoughLightPath.MinCharsPerStroke`, 8, rather than 19, so
-  `ResourceLimits.MaxOutputLength` stops a light render where its output would pass the limit.
+  `ResourceLimits.MaxOutputLength` stops a light render where its output would pass the limit. The flag lives in the
+  budget, and the budget holds its limit as an `int`, so neither it nor `RoughOptions` grows, and an exact render
+  allocates the bytes it did before the option.
 
 A node's size comes from the drawn strokes, as `insertMeasuredNode` measures it, so a light node can be a little smaller
 than an exact one and its edges can meet it in other places. The light drawing is not held to mermaid.js. L4 and the

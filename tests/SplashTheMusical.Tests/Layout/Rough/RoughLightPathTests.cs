@@ -87,7 +87,7 @@ public class RoughLightPathTests
 	public void TheLightOptionsDrawEachOutlineSideAndEachFillLineOnce()
 	{
 		var light = RoughGenerator.Rectangle(0, 0, 40, 30, Options("hachure"));
-		var exact = RoughGenerator.Rectangle(0, 0, 40, 30, Options("hachure") with { DisableMultiStroke = false, DisableMultiStrokeFill = false, Light = false });
+		var exact = RoughGenerator.Rectangle(0, 0, 40, 30, Options("hachure") with { DisableMultiStroke = false, DisableMultiStrokeFill = false, Budget = RoughStrokeBudget.None });
 		var fill = RoughSvg.DrawnPath(light, light.Sets[0]);
 		var outline = RoughSvg.DrawnPath(light, light.Sets[1]);
 
@@ -116,7 +116,7 @@ public class RoughLightPathTests
 		HachureGap = 4,
 		DisableMultiStroke = true,
 		DisableMultiStrokeFill = true,
-		Light = true,
+		Budget = new RoughStrokeBudget(int.MaxValue, null, light: true),
 	};
 
 	private static int Moves(string data) => data.Count(c => c is 'M' or 'm');

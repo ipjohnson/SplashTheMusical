@@ -18,19 +18,17 @@ internal sealed class HandDrawn
 	private readonly MermaidConfig _config;
 	private readonly LayoutCheck _check;
 	private readonly RoughStrokeBudget _budget;
-	private readonly bool _light;
 	private List<(int Texts, int Order, Action Draw)>? _queue;
 
 	private HandDrawn(MermaidConfig config, uint randomSeed, Checkpoint checkpoint, ResourceLimits limits, HandDrawnDetail detail)
 	{
 		_config = config;
 		_check = new LayoutCheck(checkpoint.IsActive ? () => checkpoint.Check() : null);
-		_light = detail == HandDrawnDetail.Light;
 		var maxLength = limits.MaxOutputLength;
 		_budget = new RoughStrokeBudget(
 			maxLength,
 			chars => throw new MermaidResourceLimitException(nameof(ResourceLimits.MaxOutputLength), chars, maxLength),
-			_light ? RoughLightPath.MinCharsPerStroke : RoughStrokeBudget.MinCharsPerStroke);
+			detail == HandDrawnDetail.Light);
 		Seed = SeedOf(config.HandDrawnSeed);
 		_random = new Mulberry32(randomSeed);
 		MathRandom = _random.Next;
@@ -118,8 +116,8 @@ internal sealed class HandDrawn
 
 	/// <summary>
 	/// roughjs's defaults with the render's seed and <c>Math.random</c>, the options of a call that passes only <c>seed</c>.
-	/// In <see cref="HandDrawnDetail.Light"/> these and <see cref="NodeOverrides"/> also set <c>disableMultiStroke</c>,
-	/// <c>disableMultiStrokeFill</c> and <see cref="RoughOptions.Light"/>.
+	/// In <see cref="HandDrawnDetail.Light"/> these and <see cref="NodeOverrides"/> also set <c>disableMultiStroke</c> and
+	/// <c>disableMultiStrokeFill</c>, and their budget gives <see cref="RoughOptions.Light"/>.
 	/// </summary>
 	public RoughOptions Defaults() => new()
 	{
@@ -127,9 +125,8 @@ internal sealed class HandDrawn
 		Unseeded = MathRandom,
 		Check = _check,
 		Budget = _budget,
-		DisableMultiStroke = _light,
-		DisableMultiStrokeFill = _light,
-		Light = _light,
+		DisableMultiStroke = _budget.Light,
+		DisableMultiStrokeFill = _budget.Light,
 	};
 
 	/// <summary>
@@ -156,9 +153,8 @@ internal sealed class HandDrawn
 			StrokeWidth = strokeWidth,
 			FillLineDash = [0, 0],
 			StrokeLineDash = StrokeDashArray(map.GetValueOrDefault("stroke-dasharray")),
-			DisableMultiStroke = _light,
-			DisableMultiStrokeFill = _light,
-			Light = _light,
+			DisableMultiStroke = _budget.Light,
+			DisableMultiStrokeFill = _budget.Light,
 		};
 	}
 
