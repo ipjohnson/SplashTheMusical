@@ -16,6 +16,9 @@ public sealed class JourneyLayout : DiagramLayout
 	}
 
 	internal JourneyDrawing Drawing { get; }
+
+	/// <summary>The sections' names, each once, which number the sections an animation names.</summary>
+	internal IReadOnlyList<string> Sections { get; set; } = [];
 }
 
 /// <summary>The parts of a user journey, each list in the order mermaid.js appends its elements.</summary>

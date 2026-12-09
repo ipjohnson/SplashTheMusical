@@ -42,7 +42,14 @@ public sealed class TimelineLayout : DiagramLayout
 }
 
 /// <summary>A part of the drawing.</summary>
-internal abstract class TimelinePart;
+internal abstract class TimelinePart
+{
+	/// <summary>
+	/// The animation id of the period or section the part belongs to, <c>period:&lt;n&gt;</c> or <c>section:&lt;n&gt;</c>,
+	/// or <c>null</c> for the axis. A period's events and lines belong to it.
+	/// </summary>
+	public string? Owner { get; set; }
+}
 
 /// <summary>What a node draws: a section, a period or an event.</summary>
 internal enum TimelineNodeKind

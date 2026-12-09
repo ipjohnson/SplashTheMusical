@@ -151,9 +151,23 @@
       "additionalProperties": false
     },
     "highlight": {
-      "description": "One standing highlight: node, path or flow and its target, with an optional role.",
+      "description": "One standing highlight: node, path or flow and its target, with an optional role, or biggest or lowest, which the diagram's data picks, such as a journey's highest or lowest-scored tasks.",
+      "oneOf": [
+        { "$ref": "#/$defs/standingHighlight" },
+        { "enum": ["biggest", "lowest"] }
+      ]
+    },
+    "standingHighlight": {
       "type": "object",
       "properties": {
+        "biggest": {
+          "description": "Rings and breathes the elements of the highest value, as node does, such as a journey's highest-scored tasks.",
+          "const": true
+        },
+        "lowest": {
+          "description": "Rings and breathes the elements of the lowest value, as node does, such as a journey's lowest-scored tasks.",
+          "const": true
+        },
         "node": {
           "description": "Rings the target nodes, subgraphs or participants in the role's colour, else info's, and breathes them.",
           "$ref": "#/$defs/targets"
@@ -171,7 +185,9 @@
       "oneOf": [
         { "required": ["node"] },
         { "required": ["path"] },
-        { "required": ["flow"] }
+        { "required": ["flow"] },
+        { "required": ["biggest"] },
+        { "required": ["lowest"] }
       ],
       "additionalProperties": false
     },
@@ -225,11 +241,15 @@
           "$ref": "#/$defs/targets"
         },
         "note": {
-          "description": "Brackets a span of sequence messages clear of the diagram, with what it costs or means, until the step ends.",
+          "description": "Brackets a span of sequence messages or gantt tasks beside the diagram, or of timeline periods or journey tasks under it, with what it costs or means, until the step ends.",
           "oneOf": [
             { "$ref": "#/$defs/noteAction" },
             { "type": "array", "items": { "$ref": "#/$defs/noteAction" }, "minItems": 1 }
           ]
+        },
+        "sweep": {
+          "description": "On a gantt chart, moves the playhead over the step to a date in the chart's dateFormat or ISO 8601, to the end of a task, or to end. Each task grows behind it from its start, and its name shows when it is reached.",
+          "type": ["string", "number"]
         },
         "flow": {
           "description": "Marches dashes along the target edges from this step to the end of the cycle.",
@@ -418,7 +438,8 @@
         { "required": ["run"] },
         { "required": ["try"] },
         { "required": ["play"] },
-        { "required": ["note"] }
+        { "required": ["note"] },
+        { "required": ["sweep"] }
       ]
     },
     "tryAction": {
@@ -588,7 +609,8 @@
         "cut": { "$ref": "#/$defs/flagKeys" },
         "ghost": { "$ref": "#/$defs/flagKeys" },
         "replicas": { "$ref": "#/$defs/replicaKeys" },
-        "note": { "$ref": "#/$defs/noteKeys" }
+        "note": { "$ref": "#/$defs/noteKeys" },
+        "sweep": { "$ref": "#/$defs/sweepKeys" }
       },
       "required": ["target"],
       "additionalProperties": false,
@@ -612,8 +634,20 @@
         { "required": ["cut"] },
         { "required": ["ghost"] },
         { "required": ["replicas"] },
-        { "required": ["note"] }
+        { "required": ["note"] },
+        { "required": ["sweep"] }
       ]
+    },
+    "sweepKeys": {
+      "description": "On a gantt chart's tasks, such as nodes: where the playhead stands, linear between two keys with the later key's ease. A value is a date in the chart's dateFormat or ISO 8601, a task, whose end it names, start or end.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": { "type": ["string", "number"] }
+        }
+      }
     },
     "flagKeys": {
       "description": "cut on an edge or a message, or ghost on any element but a subgraph. Each key holds from just after its time: true draws it, and false or none does not.",
@@ -1020,7 +1054,7 @@
       ]
     },
     "target": {
-      "description": "An id such as A or e1, else the one element with that label, such as Orders DB; class:<name>; nodes; edges; msg:<n> from 1; a range of messages msg:<first>..msg:<last>; a sequence diagram's note:<n> or activation:<n>; a C4 dynamic diagram's relation <n> or range <first>..<last>; or a route of names joined by -> or -->, such as Client -> API -> DB, which names the link of each hop. A hop with only a link the other way names that link as the reply, which a travel runs backwards. |text| after a hop picks the links with that label, event or message text, and \"text\" at the route's end labels a step that travels it.",
+      "description": "An id such as A or e1, else the one element with that label, such as Orders DB; class:<name>; nodes; edges; msg:<n> from 1; a range of messages msg:<first>..msg:<last>; a sequence diagram's note:<n> or activation:<n>; a C4 dynamic diagram's relation <n> or range <first>..<last>; a git graph's commit:<n> or range of commits <first>..<last>, each end an id, a message or commit:<n>; or a route of names joined by -> or -->, such as Client -> API -> DB, which names the link of each hop. A hop with only a link the other way names that link as the reply, which a travel runs backwards. |text| after a hop picks the links with that label, event or message text, and \"text\" at the route's end labels a step that travels it.",
       "type": "string",
       "pattern": "^(?:msg:[1-9][0-9]*(?:\\.\\.msg:[1-9][0-9]*)?|(?:note|activation):[1-9][0-9]*|class:\\S+|(?!msg:|class:|note:[0-9]|activation:[0-9])\\S(?:.*\\S)?)$"
     },

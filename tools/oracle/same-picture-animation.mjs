@@ -14,8 +14,8 @@
 // - moved: the mean similarity of the windows where either raster differs from its own frame at the cycle's end, under
 //   0.97. The whole score dilutes a difference in one edge's highlight with the rest of the diagram.
 // - dots: the travel dots Chromium shows, .stm-anim-dot, and those FrameAt draws, circles without a class outside a
-//   node and outside the clipped groups the attribute output draws its markers in, such as the requirement diagram's
-//   contains, differ in
+//   node, outside the clipped groups the attribute output draws its markers in, such as the requirement diagram's
+//   contains, and other than a journey face's eyes, differ in
 //   number or a centre moves by more than a pixel. A dot of radius 4 changes too few windows for either similarity.
 //
 // The run also fails on a case whose steps differ in number from its step files, and on a case without an animation of
@@ -215,8 +215,9 @@ async function emulate(handle, { reduced = false, print = false } = {}) {
 }
 
 const browserDots = '.stm-anim-dot'
-// A state diagram's end state is two circles without a class in its node, and an architecture service's icon may draw some.
-const stillDots = 'circle:not([class]):not(g.node circle):not([clip-path] *):not(.architecture-service circle)'
+// A state diagram's end state is two circles without a class in its node, an architecture service's icon may draw some,
+// and a journey face's eyes are two in the group after the face.
+const stillDots = 'circle:not([class]):not(g.node circle):not([clip-path] *):not(.architecture-service circle):not(circle.face + g circle)'
 
 fs.rmSync(outDir, { recursive: true, force: true })
 fs.mkdirSync(outDir, { recursive: true })

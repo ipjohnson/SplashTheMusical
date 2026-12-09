@@ -54,19 +54,13 @@ public sealed record OwnBudget(IReadOnlyList<OwnRow> Lines, IReadOnlyDictionary<
 /// instead. The attribute output's <c>render-attributes</c> is held to STM's own <c>render</c>: no more bytes, and at
 /// most <see cref="AttributeTimeFactor"/> of its time. The <c>render</c> of a case Mermaider draws unlike STM, which has
 /// no Mermaider row, is held to its lines of <see cref="OwnPath"/>. Only a row over its line fails. A row under its line
-/// prints the line to set and passes, because the exact numbers come from main's runner, and main's
-/// <see cref="RecordBranch"/> pull request sets the bytes lines of <see cref="OwnPath"/>.
+/// prints the line to set and passes, because the exact numbers come from main's runner, and CI's
+/// <c>own-budget-record</c> job commits the bytes lines of <see cref="OwnPath"/> to main.
 /// </summary>
 public static class Budget
 {
 	/// <summary>The committed budget of STM's own, relative to the repository root.</summary>
 	public const string OwnPath = "docs/benchmarks/own-budget.txt";
-
-	/// <summary>
-	/// The branch of the pull request that CI's <c>own-budget-record</c> job opens or updates after a push to main, with
-	/// the bytes lines of <see cref="OwnPath"/> that <see cref="WriteOwnBytes"/> measured.
-	/// </summary>
-	public const string RecordBranch = "records/own-budget";
 
 	/// <summary>
 	/// The paired program's stage that times STM's <c>render</c> of a case against STM's render of the same source in the
@@ -360,7 +354,7 @@ public static class Budget
 
 		if (bytes < limit)
 		{
-			output.WriteLine($"{key}: allocation {bytes} B is under its line's {limit} B in {OwnPath}, to {classicBytes} B in the classic look, so the line to set is {bytes}. The {RecordBranch} pull request sets it after the merge to main.");
+			output.WriteLine($"{key}: allocation {bytes} B is under its line's {limit} B in {OwnPath}, to {classicBytes} B in the classic look, so the line to set is {bytes}. CI commits it to main after the merge.");
 			return 0;
 		}
 

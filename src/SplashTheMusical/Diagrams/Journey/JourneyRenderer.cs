@@ -1,5 +1,6 @@
 // Upstream: packages/mermaid/src/diagrams/user-journey/journeyRenderer.ts
 // Upstream: packages/mermaid/src/diagrams/user-journey/svgDraw.js
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Journey;
@@ -22,7 +23,13 @@ internal static class JourneyRenderer
 	/// <summary><c>d3.arc</c> from 3π/2 to 5π/2 between the same radii.</summary>
 	private const string SadPath = "M-7.5,0A7.5,7.5,0,1,1,7.5,0L6.818,0A6.818,6.818,0,1,0,-6.818,0Z";
 
-	public static void Render(JourneyLayout layout, SvgWriter svg)
+	/// <param name="sections">The sections' names, each once, which number the sections an animation names.</param>
+	/// <param name="animation">
+	/// The animation of the stylesheet output, whose classes go on a group around each section's header and each task,
+	/// or <c>null</c>.
+	/// </param>
+	/// <param name="states">The states' overlays, drawn on each task's face after the tasks, or <c>null</c>.</param>
+	public static void Render(JourneyLayout layout, SvgWriter svg, IReadOnlyList<string>? sections = null, AnimationStylesheet? animation = null, StateDrawing? states = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -58,8 +65,21 @@ internal static class JourneyRenderer
 			}
 		}
 
+		var tasks = 0;
 		foreach (var part in drawing.Parts)
 		{
+			var id = part switch
+			{
+				JourneyTaskPart => JourneyAnimation.TaskId(tasks++),
+				JourneySectionPart header => JourneyAnimation.SectionId(sections ?? [], header.Name),
+				_ => null,
+			};
+			if (id is not null)
+			{
+				svg.BeginLayer(id);
+			}
+
+			var animated = AnimationStylesheet.StartGroup(svg, id is null ? null : animation?.ClassOf(id));
 			svg.StartElement("g");
 			if (part is JourneySectionPart section)
 			{
@@ -69,6 +89,25 @@ internal static class JourneyRenderer
 			else if (part is JourneyTaskPart task)
 			{
 				Task(svg, task, drawing);
+			}
+
+			svg.EndElement();
+			AnimationStylesheet.EndGroup(svg, animated);
+			if (id is not null)
+			{
+				svg.EndLayer();
+			}
+		}
+
+		var faces = drawing.Parts.OfType<JourneyTaskPart>().ToList();
+		if (states is not null && Enumerable.Range(0, faces.Count).Any(i => states.Draws(JourneyAnimation.TaskId(i))))
+		{
+			svg.StartElement("g");
+			svg.WriteAttribute("class", "stm-states");
+			for (var i = 0; i < faces.Count; i++)
+			{
+				var face = JourneyAnimation.Face(faces[i].Face);
+				states.WriteOn(svg, JourneyAnimation.TaskId(i), (face.MinX + face.MaxX) / 2, (face.MinY + face.MaxY) / 2, face.Width, face.Height);
 			}
 
 			svg.EndElement();

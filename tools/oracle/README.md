@@ -960,7 +960,7 @@ The run writes these files:
 fails when a corpus case has no line or a file lists a case of another type. The scores and images are build
 artifacts. Scores are not committed, because small differences between machines would change them.
 
-### The committed outcomes and main's pull request
+### The committed outcomes and main's records commit
 
 main owns `corpus/l4`. A pull request need not commit the outcomes its change gives, and CI's `l4` job fails only when
 a case is worse than its committed outcome. `l4-compare.mjs` makes that comparison:
@@ -981,16 +981,13 @@ or from the job's `oracle-corpus` artifact, so the review shows the change. A pu
 when no case is worse.
 
 On main, the job fails on no outcome. When `corpus/l4` differs from what the run wrote, it uploads the rewritten files
-and the comparison as the `l4-records` artifact. The `l4-records` job then commits them on the branch `records/l4` and
-opens one pull request, titled `Refresh corpus/l4 from main`, or updates the open one. Its body is the comparison, so a
-`worse` line there names a case that a merge to main made worse. When `corpus/l4` on main is current, the job closes the
-open pull request. With the secret `RECORDS_PR_TOKEN`, a fine-grained token with contents and pull requests write
-access, CI runs on that pull request as on any other. Without it, the job pushes with `GITHUB_TOKEN`, which starts no
-workflow, so it starts `ci.yml` on `records/l4` with `workflow_dispatch`. That needs the repository setting "Allow GitHub
-Actions to create and approve pull requests".
+and the comparison as the `l4-records` artifact. The `l4-records` job then commits them to main with `GITHUB_TOKEN`, in a
+commit titled `Refresh corpus/l4 from main at <commit>`. Its message is the comparison, so a `worse` line there names a
+case that a merge to main made worse. main's ruleset requires no pull request, and a push of `GITHUB_TOKEN` starts no
+workflow, so the commit needs no token or setting of its own and runs no CI. When `corpus/l4` on main changed after the
+run's commit, the run of that change records it, and the job writes nothing.
 
-While a merge to main has made a case worse and the records pull request is open, the `l4` job of every other pull
-request names that case. Merge the records pull request, or fix the case, and merge main into the branch.
+A pull request whose `l4` job names a case that main made worse merges main once the records commit is there.
 
 ### Named cases
 
@@ -1052,7 +1049,7 @@ of emoji and CJK text change some of its scores, and `same-picture-exceptions.tx
 file under `corpus/` outside `corpus/l4` then differs from the commit, which catches oracle output that the pinned
 mermaid.js no longer writes. Off main, it also fails when `l4-compare.mjs` finds a case worse than its committed
 outcome. The `l4-records` job keeps `corpus/l4` on main current, as
-[the committed outcomes and main's pull request](#the-committed-outcomes-and-mains-pull-request) describes.
+[the committed outcomes and main's records commit](#the-committed-outcomes-and-mains-records-commit) describes.
 
 The `oracle-roundtrip` job runs the oracle round trip on Linux with
 `ORACLE_CASE_CACHE`, because a case whose facts differ from the committed ones is compared with the oracle's facts of

@@ -42,7 +42,9 @@ internal static class JourneyLayoutStep
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		return new Step(document, context).Run();
+		var layout = new Step(document, context).Run();
+		layout.Sections = JourneyAnimation.Sections(document);
+		return layout;
 	}
 
 	/// <summary>The db's task: its section and name, the score <c>Number</c> reads, and its people.</summary>

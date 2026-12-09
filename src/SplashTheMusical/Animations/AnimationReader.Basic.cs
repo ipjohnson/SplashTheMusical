@@ -14,6 +14,7 @@ internal sealed partial class AnimationReader
 		"ping", "stream", "draw", "erase",
 		"run", "try",
 		"play", "note",
+		"sweep",
 	];
 
 	private static readonly string[] StepKeys = [.. ActionNames, "label", "duration"];
@@ -30,7 +31,7 @@ internal sealed partial class AnimationReader
 	private static readonly string[] PingActionKeys = ["route", "from", "to", "request", "reply", "as", "speed"];
 	private static readonly string[] StreamActionKeys = ["route", "from", "to", "rate", "always"];
 	private static readonly string[] TryKeys = ["route", "reason"];
-	private const string ActionList = "show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, ping, stream, draw, erase, run, try, play or note";
+	private const string ActionList = "show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, ping, stream, draw, erase, run, try, play, note or sweep";
 
 	/// <summary>How much longer than a step a <c>speed: slow</c> message takes.</summary>
 	private const double SlowSpeed = 2;
@@ -107,6 +108,7 @@ internal sealed partial class AnimationReader
 		Try,
 		Play,
 		Note,
+		Sweep,
 	}
 
 	/// <summary>
@@ -124,7 +126,12 @@ internal sealed partial class AnimationReader
 		Expansion? expansion;
 		BlockParts? parts = null;
 		List<EndingDraft> endings = [];
-		if (root.Value.Kind == MermaidValueKind.String && Presets.Contains(root.Value.String))
+		if (root.Value is { Kind: MermaidValueKind.String, String: "auto" } && AutoHighlights(root) is { } picked)
+		{
+			_hold ??= TimeSpan.Zero;
+			expansion = Highlight(null, picked, new BlockParts());
+		}
+		else if (root.Value.Kind == MermaidValueKind.String && Presets.Contains(root.Value.String))
 		{
 			expansion = ExpandPreset(root, root.Value.String, null);
 		}
@@ -423,6 +430,15 @@ internal sealed partial class AnimationReader
 				}
 
 				break;
+			case "play" when _scope.Lands:
+				// Each node lands in its own step, with the links into it.
+				foreach (var position in order.Positions)
+				{
+					_checkpoint.Check();
+					Step(ActionKind.Play, position.Where(e => e.Element.Kind == AnimationElementKind.Node));
+				}
+
+				break;
 			case "play":
 				var drawn = new HashSet<string>(StringComparer.Ordinal);
 				foreach (var edge in order.Edges)
@@ -475,6 +491,19 @@ internal sealed partial class AnimationReader
 				}
 
 				break;
+			case AnimationAuto.Sweep when _scope.Plan is { } plan:
+				// Each step sweeps to where the next position's tasks start, and the last to the plan's end.
+				var starts = order.Positions
+					.Select(p => p.Where(e => plan.Tasks.ContainsKey(e.Element.Id)).Select(e => plan.Tasks[e.Element.Id].Start).DefaultIfEmpty(double.NaN).Min())
+					.Where(double.IsFinite)
+					.ToList();
+				for (var k = 0; k < starts.Count; k++)
+				{
+					var to = k + 1 < starts.Count ? starts[k + 1] : plan.End;
+					steps.Add(new StepDraft(node, null, null, [new ActionDraft(ActionKind.Sweep, node, [SweptTasks()], new StateDraft { Date = to })]));
+				}
+
+				break;
 			default:
 				foreach (var position in order.Positions)
 				{
@@ -487,6 +516,28 @@ internal sealed partial class AnimationReader
 
 		return Generate(steps);
 	}
+
+	/// <summary>
+	/// The highlights <c>auto</c> becomes when the type's auto is one, such as a journey's <c>lowest</c> as <c>fail</c>,
+	/// at the place of <paramref name="node"/>, or <c>null</c> when it is a preset.
+	/// </summary>
+	private Node? AutoHighlights(Node node)
+	{
+		if (_order?.Auto(null) is not { Preset: AnimationAuto.Lowest })
+		{
+			return null;
+		}
+
+		var highlight = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
+		{
+			[AnimationAuto.Lowest] = MermaidValue.FromString("true"),
+			["as"] = MermaidValue.FromString(RoleNames[(int)AnimationRole.Fail]),
+		};
+		return new Node(MermaidValue.FromItems([MermaidValue.FromEntries(highlight)]), node.Span, node.Path);
+	}
+
+	/// <summary>What a <c>sweep</c> grows: every task of the chart, as <c>nodes</c>.</summary>
+	private TargetDraft SweptTasks() => new("nodes", [.. _scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Node)]);
 
 	/// <summary>The targets of <paramref name="elements"/>, each once, with the elements each names.</summary>
 	private List<TargetDraft> Targets(IEnumerable<ScopeElement> elements)
@@ -508,11 +559,11 @@ internal sealed partial class AnimationReader
 
 	/// <summary>
 	/// The target that names <paramref name="element"/>: its source id, <c>msg:&lt;n&gt;</c>, <c>note:&lt;n&gt;</c>,
-	/// <c>activation:&lt;n&gt;</c>, or <c>A--&gt;B</c> for an edge without an id.
+	/// <c>activation:&lt;n&gt;</c>, a numbered id such as <c>task:&lt;n&gt;</c>, or <c>A--&gt;B</c> for an edge without an id.
 	/// </summary>
 	private static string TargetOf(ScopeElement element) =>
 		element.SourceId
-		?? (element.Element.Kind is AnimationElementKind.Message or AnimationElementKind.Note or AnimationElementKind.Activation
+		?? (element.Element.Kind is AnimationElementKind.Message or AnimationElementKind.Note or AnimationElementKind.Activation || element.From is null
 			? element.Element.Id
 			: $"{element.From}-->{element.To}");
 
@@ -622,7 +673,7 @@ internal sealed partial class AnimationReader
 	{
 		string? message = preset switch
 		{
-			"trace" or "play" => $"{preset} takes the edges in the order the source declares them, so 'from' does not apply: remove it, or use path or only",
+			"trace" or "play" when preset == "trace" || !_scope.Lands => $"{preset} takes the edges in the order the source declares them, so 'from' does not apply: remove it, or use path or only",
 			"flow" => "flow runs every edge in one step, so 'from' does not apply: remove it, or use path or only",
 			_ when hasPath => "path gives the order, so 'from' does not apply: remove it, or start the path at that node",
 			_ => null,
@@ -711,6 +762,16 @@ internal sealed partial class AnimationReader
 					if (kind is ActionKind.Run or ActionKind.Try)
 					{
 						ReadMachine(kind, key, node, actions);
+						continue;
+					}
+
+					if (kind == ActionKind.Sweep)
+					{
+						if (ReadSweepDate(node) is { } date)
+						{
+							actions.Add(new ActionDraft(ActionKind.Sweep, node, [SweptTasks()], new StateDraft { Date = date }));
+						}
+
 						continue;
 					}
 
@@ -1806,7 +1867,7 @@ internal sealed partial class AnimationReader
 				for (var hop = 0; hop < route!.Hops.Count; hop++)
 				{
 					var links = route.Hops[hop].Links.ToList();
-					if (property is { } linked && !links.Exists(e => Takes(e.Element.Kind, linked)))
+					if (property is { } linked && !links.Exists(e => TakesHere(e.Element.Kind, linked, action)))
 					{
 						Report(AnimationProblemCode.PropertyNotApplicable, item, NotApplicable(linked, name, links[0]));
 						break;
@@ -1827,7 +1888,7 @@ internal sealed partial class AnimationReader
 
 			if (property is { } taken)
 			{
-				var taking = found.Where(e => Takes(e.Element.Kind, taken)).ToList();
+				var taking = found.Where(e => TakesHere(e.Element.Kind, taken, action)).ToList();
 				if (taking.Count == 0)
 				{
 					Report(AnimationProblemCode.PropertyNotApplicable, item, NotApplicable(taken, name, found[0]));
@@ -1878,6 +1939,15 @@ internal sealed partial class AnimationReader
 			pulsed[i] = new HashSet<string>(StringComparer.Ordinal);
 			foreach (var action in steps[i].Actions)
 			{
+				// A node a play lands is hidden until it lands.
+				if (action.Kind == ActionKind.Play && _scope.Lands)
+				{
+					foreach (var element in action.Targets.SelectMany(t => t.Elements).Where(e => e.Element.Kind == AnimationElementKind.Node))
+					{
+						visible.TryAdd(TargetOf(element), false);
+					}
+				}
+
 				foreach (var target in action.Targets)
 				{
 					if (action.Kind is ActionKind.Show or ActionKind.Hide)
@@ -1907,6 +1977,9 @@ internal sealed partial class AnimationReader
 
 		// The state a run or a try left the machine in, which its ring marks.
 		TargetDraft? ring = null;
+
+		// Where the last sweep left the playhead, which starts at the plan's start.
+		double? playhead = null;
 		var marks = new List<Node>();
 		for (var i = 0; i < steps.Count; i++)
 		{
@@ -1959,6 +2032,12 @@ internal sealed partial class AnimationReader
 					continue;
 				}
 
+				if (action.Kind == ActionKind.Sweep)
+				{
+					Sweep(action, begin, duration);
+					continue;
+				}
+
 				if (action.Kind == ActionKind.Focus && action.State is { All: true })
 				{
 					foreach (var lifted in builders.Where(b => b.Property == AnimationProperty.Focus && b.Keys.Count > 0 && b.Keys[^1]["value"] is not { Kind: MermaidValueKind.String, String: "none" }))
@@ -1971,11 +2050,18 @@ internal sealed partial class AnimationReader
 
 				if (action.Kind == ActionKind.Play)
 				{
-					// Each link draws from its sender to its receiver in an equal share of the step, in the order written.
+					// Each link draws from its sender to its receiver in an equal share of the step, in the order written, and
+					// each node that lands draws the links into it in the first half of its share and fades in after them.
 					var each = Targets(action.Targets.SelectMany(t => t.Elements).Distinct());
 					for (var k = 0; k < each.Count; k++)
 					{
 						var (start, length) = Part(begin, duration, k, each.Count);
+						if (each[k].Elements[0].Element.Kind == AnimationElementKind.Node)
+						{
+							Land(each[k], action.Node, start, length);
+							continue;
+						}
+
 						builders.Add(TravelBuilder(each[k], action.Node, start, length, dot: false, highlight: false, link: AnimationLinkChange.Draw));
 					}
 
@@ -1991,7 +2077,7 @@ internal sealed partial class AnimationReader
 						ActionKind.Note => AnimationProperty.Note,
 						_ => AnimationProperty.Because,
 					};
-					var elements = action.Targets.SelectMany(t => Taking(t, property)).Distinct().ToList();
+					var elements = action.Targets.SelectMany(t => t.Elements).Where(e => TakesHere(e.Element.Kind, property)).Select(e => e.Element).Distinct().ToList();
 					var attention = new TrackBuilder(action.Targets[0].Target, property, action.Node, elements);
 					if (action.Kind is ActionKind.Group || (action.Kind == ActionKind.Note && action.Targets.Count > 1))
 					{
@@ -2232,6 +2318,29 @@ internal sealed partial class AnimationReader
 			return (message.Role is { } role ? (carried ?? new AnimationToken("", null)) with { Role = role } : carried, null);
 		}
 
+		// The playhead moves, linear over the step, from where the last sweep left it, and the step's label names the tasks
+		// it reaches, or else the date it moves to.
+		void Sweep(ActionDraft action, TimeSpan begin, TimeSpan duration)
+		{
+			var plan = _scope.Plan!;
+			var to = action.State!.Date!.Value;
+			var from = playhead ?? plan.Start;
+			var head = Merged(action.Targets[0], AnimationProperty.Sweep, action.Node);
+			if (head.Keys.Count == 0 || head.LastKey < begin)
+			{
+				head.Key(begin, MermaidValue.FromString(plan.Format(from)), null);
+			}
+
+			head.Key(Add(begin, duration), MermaidValue.FromString(plan.Format(to)), "linear");
+			var reached = action.Targets[0].Elements
+				.Where(e => plan.Tasks.TryGetValue(e.Element.Id, out var span) && span.Start >= Math.Min(from, to) && span.Start < Math.Max(from, to))
+				.OrderBy(e => plan.Tasks[e.Element.Id].Start)
+				.Select(e => e.Label)
+				.ToList();
+			action.State.Text = reached.Count > 0 ? string.Join(", ", reached) : plan.Format(to);
+			playhead = to;
+		}
+
 		// A state track starts at none, so the state shows from its step and not from the start.
 		TrackBuilder State(TargetDraft target, AnimationProperty property, Node origin, TimeSpan begin)
 		{
@@ -2242,6 +2351,34 @@ internal sealed partial class AnimationReader
 			}
 
 			return builder;
+		}
+
+		// A node that lands draws the links into it in the first half of its span and fades in over the half after them,
+		// or over the first half without links. A node that shows already lands no more.
+		void Land(TargetDraft node, Node origin, TimeSpan start, TimeSpan length)
+		{
+			if (visible.GetValueOrDefault(node.Target, true))
+			{
+				return;
+			}
+
+			visible[node.Target] = true;
+			var id = node.Elements[0].SourceId;
+			var links = Targets(_scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Edge && e.To == id));
+			var landing = start;
+			if (links.Count > 0)
+			{
+				foreach (var link in links)
+				{
+					builders.Add(TravelBuilder(link, origin, start, Half(length), dot: false, highlight: false, link: AnimationLinkChange.Draw));
+				}
+
+				landing = Add(start, Half(length));
+			}
+
+			var fade = Merged(node, AnimationProperty.Opacity, origin);
+			fade.Key(landing, MermaidValue.FromNumber(0), null);
+			fade.Key(Add(landing, Half(length)), MermaidValue.FromNumber(1), "ease-out");
 		}
 
 		StateMemory Memory(string target)
@@ -2801,7 +2938,7 @@ internal sealed partial class AnimationReader
 			return StepLabel(number);
 		}
 
-		if (step.Actions[0] is { Kind: ActionKind.Callout or ActionKind.Group or ActionKind.Because or ActionKind.Note, State.Text: { } note } && !string.IsNullOrWhiteSpace(note))
+		if (step.Actions[0] is { Kind: ActionKind.Callout or ActionKind.Group or ActionKind.Because or ActionKind.Note or ActionKind.Sweep, State.Text: { } note } && !string.IsNullOrWhiteSpace(note))
 		{
 			return note;
 		}
@@ -3040,6 +3177,9 @@ internal sealed partial class AnimationReader
 
 		/// <summary>A <c>focus</c> of <c>all</c>, which lifts every focus.</summary>
 		public bool All { get; set; }
+
+		/// <summary>The time a <c>sweep</c> moves the playhead to.</summary>
+		public double? Date { get; set; }
 	}
 
 	/// <summary>What the failure actions did to a node, which a <c>recover</c> of it undoes.</summary>

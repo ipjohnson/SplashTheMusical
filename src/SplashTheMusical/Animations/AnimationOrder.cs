@@ -23,6 +23,15 @@ internal sealed record AnimationAuto(string Preset, IReadOnlyList<string>? Path 
 {
 	/// <summary>A state diagram's auto: a <c>run</c> of each transition in the order the source gives them, one per step.</summary>
 	public const string Run = "run";
+
+	/// <summary>
+	/// A gantt chart's auto: a <c>sweep</c> through the plan, a step per position of the natural order, each to the start
+	/// of the next position's tasks and the last to the plan's end.
+	/// </summary>
+	public const string Sweep = "sweep";
+
+	/// <summary>A journey's auto: no steps, and the standing highlight <c>lowest</c> as <c>fail</c>.</summary>
+	public const string Lowest = "lowest";
 }
 
 /// <summary>The natural order and the auto of one document, as its module's <see cref="IAnimationOrder"/> gives them.</summary>
@@ -310,6 +319,50 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 		}
 
 		return (vertices, known, outgoing, entered);
+	}
+
+	/// <summary>
+	/// The order of a diagram whose nodes land one after another, such as a git graph's commits: each node is a position,
+	/// in the order it lands, with the links into it and the groups it is the first member of. From
+	/// <paramref name="from"/>, the nodes before it are no position and are visible from the start, as are the groups
+	/// without a member. The edges come in the order of the nodes they enter.
+	/// </summary>
+	public static AnimationOrder Landing(AnimationScope scope, string? from)
+	{
+		var nodes = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Node).ToList();
+		var index = new Dictionary<string, int>(StringComparer.Ordinal);
+		for (var i = 0; i < nodes.Count; i++)
+		{
+			index.TryAdd(Key(nodes[i]), i);
+		}
+
+		var start = from is not null && index.TryGetValue(from, out var named) ? named : 0;
+		var positions = nodes.Skip(start).Select(n => new List<ScopeElement> { n }).ToList();
+		var edges = scope.Elements
+			.Where(e => e.Element.Kind == AnimationElementKind.Edge)
+			.Select((e, i) => (Edge: e, At: e.To is not null && index.TryGetValue(e.To, out var to) ? to : -1, Order: i))
+			.OrderBy(e => e.At)
+			.ThenBy(e => e.Order)
+			.Select(e => e.Edge)
+			.ToList();
+		foreach (var edge in edges)
+		{
+			if (edge.To is not null && index.TryGetValue(edge.To, out var to) && to >= start)
+			{
+				positions[to - start].Add(edge);
+			}
+		}
+
+		foreach (var group in scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Group))
+		{
+			if (scope.Children.TryGetValue(Key(group), out var members) && members.Count > 0
+				&& index.TryGetValue(members[0], out var first) && first >= start)
+			{
+				positions[first - start].Add(group);
+			}
+		}
+
+		return new AnimationOrder([.. positions], edges);
 	}
 
 	/// <summary>

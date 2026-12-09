@@ -102,7 +102,7 @@ These come from sections 3 and 6 of the plan. The build and the tests enforce wh
 - A file a `mise` task writes, such as `src/SplashTheMusical/Config/Generated`, `docs/api/SplashTheMusical.txt`,
   `corpus/l4` and the test fixtures, changes only by running that task.
 - main owns `corpus/l4`. CI's `l4` job fails a pull request only when an L4 case is worse than its committed outcome,
-  and a run on main that finds `corpus/l4` stale opens or updates one bot pull request from `records/l4`. A pull request
+  and a run on main that finds `corpus/l4` stale commits the rewritten files to main itself. A pull request
   may still commit `corpus/l4` from `mise run raster`, and must when it adds cases or accepts a worse outcome.
 - Each parser source starts with one `// Upstream grammar: <path in mermaid-js/mermaid>` line per grammar file it
   implements. `GrammarHeaderTests` fails without one.
@@ -114,7 +114,7 @@ These come from sections 3 and 6 of the plan. The build and the tests enforce wh
   which only Linux CI runs. A test that checks text lifts the deadline.
 - The committed benchmark files come from CI, not from a local run: `docs/benchmarks/stm.md` and
   `docs/benchmarks/mermaider-baseline.md` from the `benchmarks` artifact, and the bytes lines of
-  `docs/benchmarks/own-budget.txt` from the bot pull request on `records/own-budget` that CI opens after a push to main.
+  `docs/benchmarks/own-budget.txt` from the commit that CI makes on main after a push to main.
   A pull request fails only over its line, so it does not lower a line itself.
 - No committed file restates what the corpus and the code show. Reports go to `.artifacts`, and no test holds a count
   of corpus cases.
