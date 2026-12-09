@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Cynefin;
@@ -9,8 +10,20 @@ namespace SplashTheMusical.Diagrams.Cynefin;
 /// the layout of <see cref="CynefinLayoutStep"/> and the renderer of <see cref="CynefinRenderer"/>, which port
 /// <c>cynefinRenderer.ts</c> and <c>cynefinBoundaries.ts</c>, and the styles of <see cref="CynefinStyles"/>.
 /// </summary>
-public sealed class CynefinModule : DiagramModule<CynefinDocument, CynefinLayout>, IDiagramStyles
+public sealed class CynefinModule : DiagramModule<CynefinDocument, CynefinLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => CynefinAnimation.Scope((CynefinDocument)document);
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => CynefinAnimation.Order((CynefinDocument)document, scope);
+
+	/// <remarks><c>build</c>: the items domain by domain, then each transition.</remarks>
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => new("build");
+
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+		CynefinAnimation.Target((CynefinLayout)layout, context.Config, element);
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => CynefinAnimation.Place((CynefinLayout)layout, element);
+
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => CynefinStyles.Rules(config);
 
 	public override string DiagramType => "cynefin";
@@ -29,5 +42,5 @@ public sealed class CynefinModule : DiagramModule<CynefinDocument, CynefinLayout
 
 	public override CynefinLayout Layout(CynefinDocument document, DiagramRenderContext context) => CynefinLayoutStep.Run(document, context);
 
-	public override void Render(CynefinDocument document, CynefinLayout layout, SvgWriter svg, DiagramRenderContext context) => CynefinRenderer.Render(layout, svg);
+	public override void Render(CynefinDocument document, CynefinLayout layout, SvgWriter svg, DiagramRenderContext context) => CynefinRenderer.Render(layout, svg, context);
 }

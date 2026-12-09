@@ -55,11 +55,11 @@ internal static class IshikawaLayoutStep
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		return document.Root is { } root ? new Step(context).Run(root) : new IshikawaLayout(EmptyWidth, EmptyHeight);
+		return document.Root is { } root ? new Step(context, IshikawaAnimation.Ids(document)).Run(root) : new IshikawaLayout(EmptyWidth, EmptyHeight);
 	}
 
 	/// <summary>An entry of <c>flattenTree</c>: a cause below a cause, with its text wrapped at 15 characters.</summary>
-	private readonly record struct Entry(string Text, int Depth, int ParentIndex, int ChildCount);
+	private readonly record struct Entry(string Text, int Depth, int ParentIndex, int ChildCount, IshikawaNode Node);
 
 	/// <summary>A bone causes below it attach to: its line and how many of its children are drawn.</summary>
 	private sealed class Bone(double x0, double y0, double x1, double y1, int childCount)
@@ -77,7 +77,8 @@ internal static class IshikawaLayoutStep
 		public int ChildrenDrawn { get; set; }
 	}
 
-	private sealed class Step(DiagramRenderContext context)
+	/// <param name="ids">The animation id of each node, which its drawing carries as its owner.</param>
+	private sealed class Step(DiagramRenderContext context, Dictionary<IshikawaNode, string> ids)
 	{
 		private readonly ITextMeasurer _measurer = context.TextMeasurer;
 		private readonly double _fontSize = context.Config.FontSize ?? FontSizeDefault;
@@ -93,7 +94,7 @@ internal static class IshikawaLayoutStep
 
 			var spineX = 0.0;
 			var spineY = SpineBaseLength;
-			var head = Head(DbText(root.Text));
+			var head = Head(DbText(root.Text)) with { Owner = ids[root] };
 			var pairs = new List<IshikawaPair>();
 			if (causes.Count > 0)
 			{
@@ -202,7 +203,7 @@ internal static class IshikawaLayoutStep
 			var labelBox = new IshikawaBox(tb.X - 20, tb.Y - 2, tb.Width + 40, tb.Height + 4);
 			if (children.Count == 0)
 			{
-				return new IshikawaBranch(line, labelBox, label, []);
+				return new IshikawaBranch(line, labelBox, label, []) { Owner = ids[node] };
 			}
 
 			var (entries, yOrder) = FlattenTree(children, direction);
@@ -236,7 +237,7 @@ internal static class IshikawaLayoutStep
 					by0 = y;
 					bx1 = bx0 - (e.ChildCount > 0 ? BoneBase + (e.ChildCount * BonePerChild) : BoneStub);
 					text = Text("ishikawa-label align", "end", "end", "middle", bx1, y, e.Text, _labelFont);
-					drawn.Add(new IshikawaBone(new IshikawaLine(bx0, y, bx1, y), text));
+					drawn.Add(new IshikawaBone(new IshikawaLine(bx0, y, bx1, y), text) { Owner = ids[e.Node] });
 				}
 				else
 				{
@@ -245,7 +246,7 @@ internal static class IshikawaLayoutStep
 					by0 = par.Y0;
 					bx1 = bx0 + (diagonalX * ((y - by0) / diagonalY));
 					text = Text(oddClass, "end", "end", oddBaseline, bx1, y, e.Text, _labelFont);
-					drawn.Add(new IshikawaBone(new IshikawaLine(bx0, by0, bx1, y), text));
+					drawn.Add(new IshikawaBone(new IshikawaLine(bx0, by0, bx1, y), text) { Owner = ids[e.Node] });
 				}
 
 				if (e.ChildCount > 0)
@@ -254,7 +255,7 @@ internal static class IshikawaLayoutStep
 				}
 			}
 
-			return new IshikawaBranch(line, labelBox, label, drawn);
+			return new IshikawaBranch(line, labelBox, label, drawn) { Owner = ids[node] };
 		}
 
 		/// <summary>
@@ -286,7 +287,7 @@ internal static class IshikawaLayoutStep
 				var child = nodes[direction == -1 ? nodes.Count - 1 - next : next];
 				var index = entries.Count;
 				var grandchildren = child.Children;
-				entries.Add(new Entry(Wrap(DbText(child.Text), 15), depth, parentIndex, grandchildren.Count));
+				entries.Add(new Entry(Wrap(DbText(child.Text), 15), depth, parentIndex, grandchildren.Count, child));
 				if (depth % 2 == 0)
 				{
 					yOrder.Add(index);

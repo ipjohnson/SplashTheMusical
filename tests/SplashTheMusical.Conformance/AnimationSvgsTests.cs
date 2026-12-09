@@ -152,7 +152,92 @@ public class AnimationSvgsTests
 		("mindmap/expand", $"---\nanimation:\n  steps:\n    - expand: Origins\n    - expand: Research\n      focus: Research\n---\n{MindmapTree}"),
 		("treeview/auto", $"---\nanimation: auto\n---\n{TreeViewFiles}"),
 		("treeview/expand", $"---\nanimation:\n  steps:\n    - expand: /\n    - focus: src\n---\n{TreeViewFiles}"),
+		("ishikawa/auto", $"---\nanimation: auto\n---\n{Fishbone}"),
+		("ishikawa/steps", $"---\nanimation:\n  steps:\n    - show: Blurry Photo\n    - expand: Equipment\n      mark: {{ Lens: warn }}\n    - highlight: Dirty lens\n      callout: {{ at: Dirty lens, text: clean it }}\n    - focus: Process\n      badge: {{ at: User, text: often, as: fail }}\n---\n{Fishbone}"),
+		("cynefin/auto", $"---\nanimation: auto\n---\n{Cynefin}"),
+		("cynefin/steps", $"---\nanimation:\n  steps:\n    - travel: complex -> complicated \"Pattern identified\"\n      mark: {{ Complex: warn }}\n    - highlight: Competitive analysis\n      badge: {{ at: clear, text: next }}\n    - callout: {{ at: Standard pricing, text: cheap }}\n      focus: [chaotic, Crisis management]\n---\n{Cynefin}"),
+		("cynefin/highlights", $"---\nanimation:\n  highlights:\n    - path: complex -> complicated -> clear\n      as: ok\n    - flow: clear -> chaotic\n---\n{Cynefin}"),
+		("wardley/auto", $"---\nanimation: auto\n---\n{Wardley}"),
+		("wardley/build", $"---\nanimation: build\n---\n{Wardley}"),
+		("wardley/steps", $"---\nanimation:\n  steps:\n    - travel: Business -> Cup of Tea -> Hot Water -> Kettle\n      mark: {{ Kettle: warn }}\n    - travel: evolve:Kettle\n      badge: {{ at: Kettle, text: commodity }}\n    - highlight: Power\n      callout: {{ at: Power, text: grid }}\n    - cut: Kettle -> Power\n---\n{Wardley}"),
+		("swimlane/auto", $"---\nanimation: auto\n---\n{Swimlane}"),
+		("swimlane/steps", $"---\nanimation:\n  steps:\n    - travel: Browse -> Pay -> Pick\n    - focus: Warehouse\n      highlight: Ship\n---\n{Swimlane}"),
 	];
+
+	// corpus/ishikawa/docs-ishikawa-001.mmd, shortened
+	private const string Fishbone = """
+		ishikawa-beta
+		    Blurry Photo
+		    Process
+		        Out of focus
+		        Shutter speed too slow
+		    User
+		        Shaky hands
+		    Equipment
+		        Lens
+		            Dirty lens
+		        Sensor
+		    Environment
+		        Too dark
+		""";
+
+	// corpus/cynefin/docs-cynefin-002.mmd
+	private const string Cynefin = """
+		cynefin-beta
+		  title Strategy Categorization
+		  complex
+		    "Market research"
+		  complicated
+		    "Competitive analysis"
+		  clear
+		    "Standard pricing"
+		  chaotic
+		    "Crisis management"
+		  complex --> complicated : "Pattern identified"
+		  complicated --> clear : "Best practice codified"
+		  clear --> chaotic : "Complacency"
+		  chaotic --> complex : "Stabilized"
+		""";
+
+	// corpus/wardley/docs-wardley-001.mmd
+	private const string Wardley = """
+		wardley-beta
+		title Tea Shop Value Chain
+		anchor Business [0.95, 0.63]
+		component Cup of Tea [0.79, 0.61]
+		component Tea [0.63, 0.81]
+		component Hot Water [0.52, 0.80]
+		component Kettle [0.43, 0.35]
+		component Power [0.10, 0.70]
+		Business -> Cup of Tea
+		Cup of Tea -> Tea
+		Cup of Tea -> Hot Water
+		Hot Water -> Kettle
+		Kettle -> Power
+		evolve Kettle 0.62
+		evolve Power 0.89
+		note "Standardising power allows Kettles to evolve faster" [0.30, 0.49]
+		""";
+
+	// corpus/swimlanes/docs-swimlanes-001.mmd
+	private const string Swimlane = """
+		swimlane-beta LR
+		  subgraph Customer
+		    Browse[Browse catalogue]
+		    Pay[Pay]
+		  end
+		  subgraph Warehouse
+		    Pick[Pick items]
+		    Ship[Ship order]
+		  end
+		  subgraph Finance
+		    Invoice[Raise invoice]
+		  end
+		  Browse --> Pay
+		  Pay --> Pick
+		  Pick --> Ship
+		  Pay --> Invoice
+		""";
 
 	private const string KanbanBoard = """
 		kanban

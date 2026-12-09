@@ -24,7 +24,9 @@ ipjohnson/SplashTheMusical#514, where a C4 dynamic diagram plays its numbered re
 [gantt charts, timelines and journeys](#gantt-charts-timelines-and-journeys) of ipjohnson/SplashTheMusical#515, with a
 gantt's `sweep`, and the [git graphs](#git-graphs) of the same issue, whose commits land in order. So do the
 [kanban boards, mindmaps and tree views](#kanban-boards-mindmaps-and-tree-views) of ipjohnson/SplashTheMusical#516,
-with a board's `move` and a tree's `expand`. Its
+with a board's `move` and a tree's `expand`. So do the
+[Ishikawa diagrams, Cynefin diagrams, Wardley maps and swimlanes](#ishikawa-diagrams-cynefin-diagrams-wardley-maps-and-swimlanes)
+of ipjohnson/SplashTheMusical#518. Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -239,6 +241,10 @@ tells. `auto` builds only a timeline, whose story is its periods arriving in tur
 | Git graph | `play` of each commit in the order it lands, one per step |
 | Kanban | No steps, and the highlight `node` on the busiest column, the first with the most cards |
 | Mindmap, tree view | No steps, and the highlight `node` on the root |
+| Ishikawa | `build`: the effect, then each of its causes with every cause below it |
+| Cynefin | `build`: the items domain by domain, then each transition |
+| Wardley map | `flow` along the longest chain of links from a node no link enters, as a flowchart's |
+| Swimlane | `flow` along the longest path from a starting node, as a flowchart's |
 
 The longest path starts at `from`, or else at a root, a node no edge enters, or at the first node no pass from the
 roots reaches. A depth-first pass from each start leaves out each edge back to a node the pass is still in, so the path
@@ -265,6 +271,9 @@ the layered engine, and `stm animate --expand` needs no layout.
 | Pie, quadrant, XY chart | Entries in source order. Axes and titles come first, in one step. |
 | Kanban | Cards column by column, one per position. A column comes with its first card, or alone when it has none. |
 | Mindmap, tree view | The root, or the node `from` names, then each level below it, a node with the edge into it. |
+| Ishikawa | The effect, or the cause `from` names, then each of its causes in source order, each in one position with every cause below it. |
+| Cynefin | The domains are visible from the start. The items of each domain in one position, in the order the source first gives the domains, then each transition in a position of its own. |
+| Wardley map, swimlane | As a flowchart's, breadth first from the nodes no link enters. A Wardley map's `evolve` comes in the step after its component. A lane comes with its first node. |
 
 A preset counts one step per position in this order, so elements at the same position run together. `trace` is the
 exception on graphs: it takes the edges in the order the source declares them, because an author writes a request
@@ -1218,6 +1227,50 @@ subtree with it, in the step form and in a track. `expand` on another type is `P
 `KanbanAnimation`, `MindmapAnimation` and `TreeViewAnimation` build each type's targets, and `AnimationScope.Branches`
 holds a tree's children.
 
+### Ishikawa diagrams, Cynefin diagrams, Wardley maps and swimlanes
+
+These types get the basics: a natural order, their targets named by text and by `A -> B` where they have links, every
+step action and the highlights, in both outputs.
+
+```yaml
+animation:
+  steps:
+    - show: Blurry Photo
+    - expand: Equipment
+      mark: { Lens: warn }
+    - highlight: Equipment/Lens/Dirty lens
+      callout: { at: Dirty lens, text: clean it }
+```
+
+| Type | Nodes and groups | `A -> B` names | Drawn as one element |
+|---|---|---|---|
+| Ishikawa | The effect by its text, and each cause by its text or its path, the texts of the causes above it and its own joined by `/`, such as `Equipment/Lens`. A path an earlier node has takes ` (2)` and on | Nothing: the diagram has no links | The head. A cause of the effect's line and labelled box. A cause below it, its bone and text |
+| Cynefin | Each domain by its name, such as `complex`, or its label, `Complex`. Each item the diagram draws by its text or as `<domain>/<text>`, and confusion's `+N more` badge as `confusion/more` | A transition, from the domain written first, with its label as its `\|text\|` | A domain's label and its descriptions, in two groups. An item's badge. A transition's arrow and label |
+| Wardley map | Each anchor and component by its name | A link, from its first name to its second, with its label as its `\|text\|`. `evolve:<name>`, or `<name> evolves`, names a component's `evolve` arrow, an edge from the component to itself | A node's group. A link's line, and its label in a second group. An `evolve`'s arrow |
+| Swimlane | A node as a flowchart's, and each lane, a subgraph, as a group | An edge, as a flowchart's | As a flowchart draws them, because a swimlane is a flowchart with the `swimlane` layout |
+
+An Ishikawa cause's causes are its branches, so `expand` grows them out of it level by level and a `focus` on it lights
+them. A Cynefin domain's quadrant, the boundaries and the confusion ellipse are no target, nor are confusion's items
+past its third, which the diagram does not draw. A Wardley map's pipeline box and the links in it, its notes, its
+annotations and its accelerators are no target, so they are visible from the start. A Cynefin transition and a Wardley
+link have no id, so a route names them by their ends, as `complex -> complicated`.
+
+`IshikawaAnimation`, `CynefinAnimation` and `WardleyAnimation` give the scopes, the order, the paint and path of each
+link and the place of each element. `IshikawaRenderer`, `CynefinRenderer` and `WardleyRenderer` put each element in its
+layer and, in the stylesheet output, in a group of its class, and a link's line carries `data-edge`. A domain's label
+and descriptions, and a Wardley node's label beside its circle, are text a group's box takes in the browser and not in
+the manifest. So when a track scales an element, each of its groups ends with an unpainted rect four pixels round the
+whole element, `AnimationStylesheet.WriteExtent`, which gives both players the same centre. The render context's
+`Scaled` names the elements a scale track names, so a still or an unscaled element draws no such rect.
+
+The browser check leaves out a standing `node` highlight on these types. While its group breathes, Chromium draws
+the scaled text a pixel off, and draws a Cynefin domain's descriptions italic where the attribute output draws them
+upright. It holds a swimlane's travel along `Browse -> Pay -> Pick` and a focus on a lane. A travel along the edge from
+`Pay` to `Invoice` of `swimlanes/docs-swimlanes-001`, which runs down the lanes' right border, fails it: from the start
+of the animation, Chromium draws the lanes' top border and the arrowheads a pixel from where `FrameAt` draws them.
+`AnimationIshikawaCynefinWardleyTests` holds those forms in both outputs. The check counts a Wardley component's circle
+as no travel dot.
+
 ### Mixing the two
 
 A document may have a preset or steps and tracks together. STM expands the basic form first and applies the tracks
@@ -1712,6 +1765,11 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   `move` and its slides, counts and grown columns, `expand` level by level, `focus` on a subtree, the problems, and both
   outputs on a corpus case of each, and the browser check draws `kanban/auto`, `kanban/move`, `mindmap/auto`,
   `mindmap/expand`, `treeview/auto` and `treeview/expand`.
+  `AnimationIshikawaCynefinWardleyTests` holds the Ishikawa diagram, the Cynefin diagram, the Wardley map and the
+  swimlane: their names, natural order and auto, `expand` and `focus` on a cause, confusion's undrawn items, the
+  extents of a scaled element, and both outputs on a corpus case of each, and the browser check draws
+  `ishikawa/auto`, `ishikawa/steps`, `cynefin/auto`, `cynefin/steps`, `cynefin/highlights`,
+  `wardley/auto`, `wardley/build`, `wardley/steps`, `swimlane/auto` and `swimlane/steps`.
   `AnimationSkillTests` parses each `mermaid` example of the agent skill and fails on a diagnostic or a problem, and
   fails when the skill has no table row for a preset or an action the reader takes.
 

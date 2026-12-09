@@ -83,7 +83,11 @@ internal sealed record IshikawaText(
 /// <param name="LabelDx">The x of the text's <c>translate</c>.</param>
 /// <param name="LabelDy">The y of the text's <c>translate</c>.</param>
 /// <param name="Box">The group's box in the diagram's coordinates.</param>
-internal sealed record IshikawaHead(double Y, double Width, double Height, IshikawaText Label, double LabelDx, double LabelDy, IshikawaBox Box);
+internal sealed record IshikawaHead(double Y, double Width, double Height, IshikawaText Label, double LabelDx, double LabelDy, IshikawaBox Box)
+{
+	/// <summary>The animation id of the effect, as <see cref="IshikawaAnimation.Ids"/> gives it.</summary>
+	public string Owner { get; init; } = "";
+}
 
 /// <summary>A <c>g.ishikawa-pair</c>: the branches of two causes, or of one for the last of an odd count.</summary>
 internal sealed record IshikawaPair(IReadOnlyList<IshikawaBranch> Branches);
@@ -94,7 +98,21 @@ internal sealed record IshikawaPair(IReadOnlyList<IshikawaBranch> Branches);
 /// </summary>
 /// <param name="LabelBox">The <c>rect.ishikawa-label-box</c> round the label.</param>
 /// <param name="Bones">The causes below the cause, in drawing order.</param>
-internal sealed record IshikawaBranch(IshikawaLine Line, IshikawaBox LabelBox, IshikawaText Label, IReadOnlyList<IshikawaBone> Bones);
+internal sealed record IshikawaBranch(IshikawaLine Line, IshikawaBox LabelBox, IshikawaText Label, IReadOnlyList<IshikawaBone> Bones)
+{
+	/// <summary>The animation id of the cause, as <see cref="IshikawaAnimation.Ids"/> gives it.</summary>
+	public string Owner { get; init; } = "";
+
+	/// <summary>The line and the label's box, which the cause's ring and scale are about.</summary>
+	public IshikawaBox Extent => IshikawaBox.Of(Line).Union(LabelBox).Union(Label.Box);
+}
 
 /// <summary>A <c>g.ishikawa-sub-group</c>: the <c>line.ishikawa-sub-branch</c> of a cause below a cause, and its text.</summary>
-internal sealed record IshikawaBone(IshikawaLine Line, IshikawaText Label);
+internal sealed record IshikawaBone(IshikawaLine Line, IshikawaText Label)
+{
+	/// <summary>The animation id of the cause, as <see cref="IshikawaAnimation.Ids"/> gives it.</summary>
+	public string Owner { get; init; } = "";
+
+	/// <summary>The line and the text's box.</summary>
+	public IshikawaBox Extent => IshikawaBox.Of(Line).Union(Label.Box);
+}

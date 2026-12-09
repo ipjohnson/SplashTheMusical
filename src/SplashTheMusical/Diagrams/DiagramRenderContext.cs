@@ -117,6 +117,12 @@ public sealed class DiagramRenderContext
 	/// </summary>
 	internal Animations.MessageDrawing? Messages { get; set; }
 
+	/// <summary>
+	/// The ids of the elements a scale track of the played animation names, so a renderer that scales an element in
+	/// several groups gives each group the element's whole extent, or <c>null</c> when the output plays no animation.
+	/// </summary>
+	internal IReadOnlySet<string>? Scaled { get; set; }
+
 	/// <summary>Whether a layout that calls dagre keeps each call's input for its <c>DagreInputs</c>, as the conformance tests ask.</summary>
 	internal bool RecordDagreInputs { get; init; }
 

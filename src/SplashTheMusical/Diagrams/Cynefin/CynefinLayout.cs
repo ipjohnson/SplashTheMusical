@@ -68,6 +68,12 @@ public sealed class CynefinLayout : DiagramLayout
 
 	/// <summary>The font family of the text, from the theme.</summary>
 	internal string FontFamily { get; init; } = "";
+
+	/// <summary>
+	/// The box of each domain's label and descriptions in the group, by its <see cref="CynefinAnimation"/> id, which the
+	/// domain's ring and scale are about.
+	/// </summary>
+	internal IReadOnlyDictionary<string, Rendering.Shapes.ShapeBounds> DomainExtents { get; init; } = new Dictionary<string, Rendering.Shapes.ShapeBounds>(StringComparer.Ordinal);
 }
 
 /// <summary>A <c>rect</c> with its <c>fill</c> attribute, or <c>null</c> for none.</summary>
@@ -77,7 +83,8 @@ internal readonly record struct CynefinRect(double X, double Y, double Width, do
 internal readonly record struct CynefinEllipse(double X, double Y, double RadiusX, double RadiusY, string? Fill);
 
 /// <summary>A <c>text</c> centred on <see cref="X"/> and <see cref="Y"/>.</summary>
-internal readonly record struct CynefinText(string Text, double X, double Y);
+/// <param name="Owner">The <see cref="CynefinAnimation"/> id of the domain a label or a description belongs to, or <c>null</c>.</param>
+internal readonly record struct CynefinText(string Text, double X, double Y, string? Owner = null);
 
 /// <summary>
 /// An item's badge: a <c>g</c> moved to <see cref="X"/> and <see cref="Y"/>, with a <c>rect</c> <see cref="Width"/>
@@ -85,7 +92,11 @@ internal readonly record struct CynefinText(string Text, double X, double Y);
 /// </summary>
 /// <param name="Text">The text as the SVG shows it.</param>
 /// <param name="Overflow">Whether the badge is the <c>+N more</c> of confusion's items past the third.</param>
-internal sealed record CynefinItemDrawing(CynefinDomain Domain, string Text, double X, double Y, double Width, string? Fill, bool Overflow);
+internal sealed record CynefinItemDrawing(CynefinDomain Domain, string Text, double X, double Y, double Width, string? Fill, bool Overflow)
+{
+	/// <summary>The item's <see cref="CynefinAnimation"/> id.</summary>
+	public string Owner { get; init; } = "";
+}
 
 /// <summary>A transition's <c>path.cynefinArrowLine</c>, a quadratic curve, and its label, or <c>null</c>.</summary>
 internal sealed record CynefinArrow(
@@ -97,4 +108,8 @@ internal sealed record CynefinArrow(
 	double ControlY,
 	double X2,
 	double Y2,
-	string? Label);
+	string? Label)
+{
+	/// <summary>The transition's <see cref="CynefinAnimation"/> id.</summary>
+	public string Owner { get; init; } = "";
+}

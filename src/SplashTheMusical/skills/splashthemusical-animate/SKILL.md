@@ -1,6 +1,6 @@
 ---
 name: splashthemusical-animate
-description: Animate a Mermaid flowchart, sequence, ZenUML, state, block, use case, agentflow, class, ER, requirement, architecture or C4 diagram, git graph, gantt chart, timeline or user journey with SplashTheMusical's animation block in its front matter. Use it when a diagram should show a request travelling, a failure, a recovery or where to look, step by step, and when `stm animate --check` reports a problem.
+description: Animate a Mermaid flowchart, sequence, ZenUML, state, block, use case, agentflow, class, ER, requirement, architecture or C4 diagram, git graph, gantt chart, timeline, user journey, kanban board, mindmap, tree view, Ishikawa or Cynefin diagram, Wardley map or swimlane with SplashTheMusical's animation block in its front matter. Use it when a diagram should show a request travelling, a failure, a recovery or where to look, step by step, and when `stm animate --check` reports a problem.
 ---
 
 # Animating a Mermaid diagram
@@ -9,7 +9,8 @@ SplashTheMusical (STM) reads an `animation:` key in a diagram's front matter and
 and step through. mermaid.js, GitHub and other renderers ignore the key and draw the still diagram, so the source stays
 valid Mermaid. Flowcharts, sequence, ZenUML, state, class, ER and requirement diagrams, git graphs, gantt charts,
 timelines and user journeys animate, and so do block, use case, agentflow, architecture and C4 diagrams, which take a flowchart's
-actions. Another type reports
+actions. Kanban boards, mindmaps, tree views, Ishikawa and Cynefin diagrams, Wardley maps and swimlanes animate too.
+Another type reports
 `the <type> diagram has no animation targets yet`.
 
 ## How to write one
@@ -29,7 +30,9 @@ flowchart, block, use case, agentflow, class, ER, requirement, architecture or C
 or ZenUML diagram drawn in turn, a run of each transition of a state diagram, each numbered relation of a C4 dynamic
 diagram drawn in turn, or each commit of a git graph landing in turn. A gantt chart sweeps its playhead through the
 plan, a timeline's periods arrive in turn, and a journey rings its lowest-scored task as a failure. A kanban board's
-busiest column breathes, and a mindmap's or a tree view's root is ringed and breathes.
+busiest column breathes, and a mindmap's or a tree view's root is ringed and breathes. An Ishikawa diagram shows its
+effect and then each cause with the causes below it, a Cynefin diagram its items domain by domain and then each
+transition, and a Wardley map and a swimlane flow along their longest chain of links.
 
 | Preset | What it does |
 |---|---|
@@ -134,6 +137,30 @@ Gantt charts, timelines and journeys have no links. Name a task, a period or a s
 id too, or by number: `task:2`, `period:3`, `section:1`, and a range such as `task:1..task:3` for a `note`. A
 timeline's period comes with its events. A journey's `mark` rings the task's face, and `highlights: [lowest]` rings
 its lowest-scored task. A period that is a year names it bare or quoted, `show: "2020"`.
+
+An Ishikawa diagram's effect and causes are named by their text, or a cause by its path when two share a text, such as
+`Equipment/Lens`. `expand: Equipment` grows a cause's causes out of it. A Cynefin domain is named `complex` or
+`Complex`, an item by its text, and a transition by its ends, such as `complex -> complicated`. A Wardley map's
+component is named by its name, a link by its ends, such as `Kettle -> Power`, and a component's `evolve` arrow as
+`evolve:Kettle`. A swimlane's lane is a group, named by its subgraph's id or title.
+
+```mermaid
+---
+animation:
+  steps:
+    - travel: Business -> Cup of Tea -> Kettle
+      mark: { Kettle: warn }
+    - label: The kettle becomes a commodity
+      travel: evolve:Kettle
+---
+wardley-beta
+anchor Business [0.95, 0.63]
+component Cup of Tea [0.79, 0.61]
+component Kettle [0.43, 0.35]
+Business -> Cup of Tea
+Cup of Tea -> Kettle
+evolve Kettle 0.62
+```
 
 ## YAML traps
 

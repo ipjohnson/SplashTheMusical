@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/wardley/wardleyRenderer.ts
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Wardley;
@@ -12,10 +13,17 @@ namespace SplashTheMusical.Diagrams.Wardley;
 /// mermaid.js appends its <c>defs</c> after the map, and STM writes them before it, so the attribute output has read
 /// each marker before a line names it. Both draw the same. A paint outside <see cref="SvgValues.IsAllowedPaint"/> is
 /// left out, as the browser ignores it.
+/// <para>
+/// An animation puts each node's group, each link's line and label, and each evolve's arrow in the layer of its
+/// <see cref="WardleyAnimation"/> id and, in the stylesheet output, in a group of its class. A link's or an evolve's
+/// line then carries <c>data-edge</c> for the paint rules, and is followed by its travels, its state lines and its
+/// drawings. The rings and tokens follow the map.
+/// </para>
 /// </remarks>
 internal static class WardleyRenderer
 {
-	public static void Render(WardleyLayout layout, SvgWriter svg, string svgId)
+	/// <param name="context">The render's context, whose animation, state drawings and travels the renderer draws, or <c>null</c> for none.</param>
+	public static void Render(WardleyLayout layout, SvgWriter svg, string svgId, DiagramRenderContext? context = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -24,7 +32,117 @@ internal static class WardleyRenderer
 		Marker(svg, "link-arrow-end-" + svgId, "5", "auto", 9, "M 0 0 L 10 5 L 0 10 z", layout.LinkStroke);
 		Marker(svg, "link-arrow-start-" + svgId, "5", "auto", 1, "M 10 0 L 0 5 L 10 10 z", layout.LinkStroke);
 		svg.EndElement();
-		Write(svg, layout.Map, svgId);
+		var drawing = new Drawing(svg, svgId, context?.Animation, context?.States, context?.Messages, context?.Scaled);
+		drawing.Write(layout.Map);
+		drawing.WriteAfter(layout.Map);
+	}
+
+	/// <summary>The writer, the SVG's id and the animation's drawings, which every shape of the map is written with.</summary>
+	private sealed class Drawing(SvgWriter svg, string svgId, AnimationStylesheet? animation, StateDrawing? states, MessageDrawing? messages, IReadOnlySet<string>? scaled)
+	{
+		public void Write(WardleyShape shape)
+		{
+			if (shape is not WardleyGroup group)
+			{
+				WardleyRenderer.Write(svg, shape, svgId, edge: false);
+				return;
+			}
+
+			svg.StartElement("g");
+			Class(svg, group.Class);
+
+			// The children of one element that follow each other are one run of its layer, in one group.
+			var at = 0;
+			while (at < group.Children.Count)
+			{
+				var owner = group.Children[at].Owner;
+				var end = at + 1;
+				while (owner is not null && end < group.Children.Count && group.Children[end].Owner == owner)
+				{
+					end++;
+				}
+
+				if (owner is null)
+				{
+					Write(group.Children[at]);
+				}
+				else
+				{
+					WriteRun(group.Children, at, end, owner);
+				}
+
+				at = end;
+			}
+
+			svg.EndElement();
+		}
+
+		private void WriteRun(List<WardleyShape> shapes, int start, int end, string owner)
+		{
+			svg.BeginLayer(owner);
+			var classed = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(owner));
+			WardleyLine? edge = null;
+			for (var i = start; i < end; i++)
+			{
+				if (shapes[i] is WardleyLine { Class: "wardley-trend" or "wardley-link" or "wardley-link wardley-link--dashed" } line)
+				{
+					edge = line;
+					WardleyRenderer.Write(svg, line, svgId, edge: classed);
+					if (classed)
+					{
+						animation!.WriteTravels(svg, owner);
+					}
+				}
+				else
+				{
+					Write(shapes[i]);
+				}
+
+				if (shapes[i] is WardleyGroup { Extent: { } extent } && scaled?.Contains(owner) == true)
+				{
+					AnimationStylesheet.WriteExtent(svg, extent);
+				}
+			}
+
+			AnimationStylesheet.EndGroup(svg, classed);
+			svg.EndLayer();
+			if (edge is not null && WardleyAnimation.PathData(edge) is { } path)
+			{
+				states?.WriteLink(svg, owner, path, edge.StrokeWidth, edge.DashArray);
+				messages?.WriteLink(svg, owner);
+			}
+		}
+
+		/// <summary>The rings, badges and counts on the nodes, and the travels' tokens, after the map.</summary>
+		public void WriteAfter(WardleyGroup map)
+		{
+			var nodes = WardleyAnimation.Shapes(map).OfType<WardleyGroup>().Where(g => g.NodeId is not null && g.Mark is not null).ToList();
+			if (states is not null && nodes.Exists(n => states.Draws(n.NodeId!)))
+			{
+				svg.StartElement(SvgName.G);
+				svg.WriteAttribute(SvgName.Class, "stm-states");
+				foreach (var node in nodes)
+				{
+					var box = node.Mark!.Value;
+					states.WriteOn(svg, node.NodeId!, (box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2, box.Width, box.Height);
+				}
+
+				svg.EndElement();
+			}
+
+			var edges = WardleyAnimation.Shapes(map).OfType<WardleyLine>().Select(l => l.Owner).OfType<string>().Distinct().ToList();
+			if (messages is not null && edges.Exists(messages.DrawsTokens))
+			{
+				svg.StartElement(SvgName.G);
+				svg.WriteAttribute(SvgName.Class, "stm-tokens");
+				foreach (var edge in edges)
+				{
+					messages.WriteTokens(svg, edge);
+				}
+
+				svg.EndElement();
+			}
+		}
 	}
 
 	private static void Marker(SvgWriter svg, string id, string size, string orient, double refX, string path, string? fill)
@@ -45,20 +163,11 @@ internal static class WardleyRenderer
 		svg.EndElement();
 	}
 
-	private static void Write(SvgWriter svg, WardleyShape shape, string svgId)
+	/// <param name="edge">Whether a line is a link's in a group of the stylesheet output's animation, so it carries <c>data-edge</c>.</param>
+	private static void Write(SvgWriter svg, WardleyShape shape, string svgId, bool edge)
 	{
 		switch (shape)
 		{
-			case WardleyGroup group:
-				svg.StartElement("g");
-				Class(svg, group.Class);
-				foreach (var child in group.Children)
-				{
-					Write(svg, child, svgId);
-				}
-
-				svg.EndElement();
-				break;
 			case WardleyLine line:
 				svg.StartElement("line");
 				Class(svg, line.Class);
@@ -84,6 +193,11 @@ internal static class WardleyRenderer
 
 				MarkerAttribute(svg, "marker-end", line.MarkerEnd, svgId);
 				MarkerAttribute(svg, "marker-start", line.MarkerStart, svgId);
+				if (edge)
+				{
+					svg.WriteAttribute("data-edge", "true");
+				}
+
 				svg.EndElement();
 				break;
 			case WardleyCircle circle:

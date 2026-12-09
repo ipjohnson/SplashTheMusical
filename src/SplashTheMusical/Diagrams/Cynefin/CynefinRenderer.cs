@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/cynefin/cynefinRenderer.ts
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Cynefin;
@@ -11,11 +12,21 @@ namespace SplashTheMusical.Diagrams.Cynefin;
 /// <remarks>
 /// mermaid.js appends the arrowhead's <c>defs</c> after the group. STM writes it before, because the attribute output
 /// draws a marker only at a path that follows it. Where the <c>defs</c> sits does not change the picture.
+/// An animation puts each domain's label, its descriptions, each item and each arrow with its label in the layer of
+/// its <see cref="CynefinAnimation"/> id and, in the stylesheet output, in a group of its class. A domain's label and
+/// its descriptions are two groups, and when a track scales the domain each holds the domain's whole extent.
 /// </remarks>
 internal static class CynefinRenderer
 {
-	public static void Render(CynefinLayout layout, SvgWriter svg)
+	/// <param name="context">
+	/// The render's context, whose animation, state drawings and travels the renderer draws, or <c>null</c> for none.
+	/// </param>
+	public static void Render(CynefinLayout layout, SvgWriter svg, DiagramRenderContext? context = null)
 	{
+		var animation = context?.Animation;
+		var states = context?.States;
+		var messages = context?.Messages;
+		var scaled = context?.Scaled;
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		WriteText(svg, "title", layout.AccessibilityTitle);
@@ -83,7 +94,9 @@ internal static class CynefinRenderer
 		svg.WriteAttribute("class", "cynefin-labels");
 		foreach (var label in layout.DomainLabels)
 		{
+			var classed = Begin(svg, label.Owner, animation);
 			WriteText(svg, "cynefinDomainLabel", label, "middle");
+			End(svg, label.Owner, layout, classed, scaled);
 		}
 
 		svg.EndElement();
@@ -92,9 +105,25 @@ internal static class CynefinRenderer
 		{
 			svg.StartElement("g");
 			svg.WriteAttribute("class", "cynefin-subtitles");
-			foreach (var subtitle in layout.Subtitles)
+			// A domain's descriptions follow each other, and are one run of its layer.
+			var start = 0;
+			while (start < layout.Subtitles.Count)
 			{
-				WriteText(svg, "cynefinSubtitle", subtitle, "middle");
+				var owner = layout.Subtitles[start].Owner;
+				var end = start + 1;
+				while (end < layout.Subtitles.Count && layout.Subtitles[end].Owner == owner)
+				{
+					end++;
+				}
+
+				var classed = Begin(svg, owner, animation);
+				for (var i = start; i < end; i++)
+				{
+					WriteText(svg, "cynefinSubtitle", layout.Subtitles[i], "middle");
+				}
+
+				End(svg, owner, layout, classed, scaled);
+				start = end;
 			}
 
 			svg.EndElement();
@@ -104,6 +133,7 @@ internal static class CynefinRenderer
 		svg.WriteAttribute("class", "cynefin-items");
 		foreach (var item in layout.Items)
 		{
+			var classed = Begin(svg, item.Owner, animation);
 			svg.StartElement("g");
 			svg.WriteAttribute("transform", new SvgTranslate(item.X, item.Y));
 			svg.StartElement("rect");
@@ -119,6 +149,8 @@ internal static class CynefinRenderer
 			svg.EndElement();
 			WriteText(svg, "cynefinItemText", new CynefinText(item.Text, item.Width / 2, 13), "central");
 			svg.EndElement();
+			AnimationStylesheet.EndGroup(svg, classed);
+			svg.EndLayer();
 		}
 
 		svg.EndElement();
@@ -130,16 +162,49 @@ internal static class CynefinRenderer
 			var marker = "url(#" + layout.MarkerId + ")";
 			foreach (var arrow in layout.Arrows)
 			{
+				var classed = Begin(svg, arrow.Owner, animation);
 				svg.StartElement("path");
 				svg.WriteAttribute("class", "cynefinArrowLine");
 				svg.WriteAttribute("d", $"M{arrow.X1},{arrow.Y1} Q{arrow.ControlX},{arrow.ControlY} {arrow.X2},{arrow.Y2}");
 				svg.WriteAttribute("fill", "none");
 				svg.WriteAttribute("marker-end", marker);
+				if (classed)
+				{
+					svg.WriteAttribute("data-edge", "true");
+				}
+
 				svg.EndElement();
+				if (classed)
+				{
+					animation!.WriteTravels(svg, arrow.Owner);
+				}
+
 				if (arrow.Label is { } text)
 				{
 					WriteText(svg, "cynefinArrowLabel", new CynefinText(text, arrow.ControlX, arrow.ControlY - 6), "auto");
 				}
+
+				AnimationStylesheet.EndGroup(svg, classed);
+				svg.EndLayer();
+				if (states is not null)
+				{
+					states.WriteLink(svg, arrow.Owner, CynefinAnimation.PathData(arrow), CynefinAnimation.ArrowWidth(context!.Config), null);
+				}
+
+				messages?.WriteLink(svg, arrow.Owner);
+			}
+
+			svg.EndElement();
+		}
+
+		WriteStates(svg, layout, states);
+		if (messages is not null && layout.Arrows.Any(a => messages.DrawsTokens(a.Owner)))
+		{
+			svg.StartElement(SvgName.G);
+			svg.WriteAttribute(SvgName.Class, "stm-tokens");
+			foreach (var arrow in layout.Arrows)
+			{
+				messages.WriteTokens(svg, arrow.Owner);
 			}
 
 			svg.EndElement();
@@ -148,6 +213,58 @@ internal static class CynefinRenderer
 		if (layout.Title is { } title)
 		{
 			WriteText(svg, "cynefinTitle", title, "middle");
+		}
+
+		svg.EndElement();
+	}
+
+	private static bool Begin(SvgWriter svg, string? id, AnimationStylesheet? animation)
+	{
+		if (id is null)
+		{
+			return false;
+		}
+
+		svg.BeginLayer(id);
+		return AnimationStylesheet.StartGroup(svg, animation?.ClassOf(id));
+	}
+
+	/// <summary>Ends a domain's group, with the domain's extent in it when a track scales the domain.</summary>
+	private static void End(SvgWriter svg, string? id, CynefinLayout layout, bool classed, IReadOnlySet<string>? scaled)
+	{
+		if (id is null)
+		{
+			return;
+		}
+
+		if (scaled?.Contains(id) == true && layout.DomainExtents.TryGetValue(id, out var extent))
+		{
+			AnimationStylesheet.WriteExtent(svg, extent);
+		}
+
+		AnimationStylesheet.EndGroup(svg, classed);
+		svg.EndLayer();
+	}
+
+	// The state actions' drawings on the domains and the items, after the arrows, so no arrow is drawn over them.
+	private static void WriteStates(SvgWriter svg, CynefinLayout layout, StateDrawing? states)
+	{
+		if (states is null || !(layout.DomainExtents.Keys.Any(states.Draws) || layout.Items.Any(i => states.Draws(i.Owner))))
+		{
+			return;
+		}
+
+		svg.StartElement(SvgName.G);
+		svg.WriteAttribute(SvgName.Class, "stm-states");
+		foreach (var (id, box) in layout.DomainExtents)
+		{
+			states.WriteOn(svg, id, (box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2, box.Width, box.Height);
+		}
+
+		foreach (var item in layout.Items)
+		{
+			var box = CynefinAnimation.Badge(item);
+			states.WriteOn(svg, item.Owner, (box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2, box.Width, box.Height);
 		}
 
 		svg.EndElement();
