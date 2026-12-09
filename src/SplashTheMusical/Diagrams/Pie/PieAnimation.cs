@@ -1,0 +1,79 @@
+using System.Globalization;
+using SplashTheMusical.Animations;
+using SplashTheMusical.Rendering.Shapes;
+
+namespace SplashTheMusical.Diagrams.Pie;
+
+/// <summary>
+/// What an animation names on a pie chart: each slice it draws by its label or <c>slice:&lt;n&gt;</c> in the order of
+/// the sections. A slice's highlight pulls it out along the middle of its arc. The highlight <c>biggest</c> picks the
+/// slices of the largest value, and <c>lowest</c> those of the smallest.
+/// </summary>
+internal static class PieAnimation
+{
+	public const string SlicePrefix = "slice:";
+
+	private const string Hint = "write a slice's label, slice:<n>, slice:<first>..slice:<last>, nodes, or the highlight biggest or lowest";
+
+	public static string SliceId(int index) => SlicePrefix + (index + 1).ToString(CultureInfo.InvariantCulture);
+
+	/// <summary>The unit direction from the centre through the middle of an arc, as d3 measures angles clockwise from 12 o'clock.</summary>
+	public static (double X, double Y) Bisector(PieAngles angles)
+	{
+		var middle = (angles.StartAngle + angles.EndAngle) / 2;
+		return (Math.Round(Math.Sin(middle), 6), Math.Round(-Math.Cos(middle), 6));
+	}
+
+	/// <summary>The slices the chart draws, in order, each pulling out along its bisector.</summary>
+	public static AnimationScope Scope(PieDocument document)
+	{
+		var sections = PieLayoutStep.Sections(document);
+		var elements = new List<(string, ScopeElement)>();
+		var values = new List<(ScopeElement Slice, double Value)>();
+		foreach (var (index, angles) in PieLayoutStep.DrawnSlices(sections))
+		{
+			var (label, value) = sections[index];
+			var element = new ScopeElement(new AnimationElement(SliceId(elements.Count), AnimationElementKind.Node), null, label.Trim(), null, null, [])
+			{
+				Pull = Bisector(angles),
+			};
+			elements.Add((SlicePrefix, element));
+			values.Add((element, value));
+		}
+
+		IReadOnlyList<ScopeElement> Valued(double? value) => [.. values.Where(v => v.Value == value).Select(v => v.Slice)];
+		return AnimationScope.Numbered(
+			"pie chart",
+			"slice",
+			Hint,
+			elements,
+			lowest: Valued(values.Count > 0 ? values.Min(v => v.Value) : null),
+			biggest: Valued(values.Count > 0 ? values.Max(v => v.Value) : null));
+	}
+
+	/// <summary>Where a slice is drawn: the box of its arc.</summary>
+	public static AttentionPlace? Place(PieLayout layout, AnimationElement element)
+	{
+		for (var i = 0; i < layout.Slices.Count; i++)
+		{
+			if (SliceId(i) == element.Id)
+			{
+				var box = Box(layout.Slices[i].Box);
+				return new AttentionPlace(box, box);
+			}
+		}
+
+		return null;
+	}
+
+	/// <summary>The box a mark rings on a slice: its arc's, and the same moved out as far as a highlight pulls it.</summary>
+	public static ShapeBounds Ring(PieSliceDrawing slice)
+	{
+		var box = Box(slice.Box);
+		var (x, y) = slice.Bisector;
+		var pull = AnimationReader.HighlightPull;
+		return box.Union(new ShapeBounds(box.MinX + (x * pull), box.MinY + (y * pull), box.MaxX + (x * pull), box.MaxY + (y * pull)));
+	}
+
+	private static ShapeBounds Box(PieBox box) => new(box.X, box.Y, box.X + box.Width, box.Y + box.Height);
+}

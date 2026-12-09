@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Quadrant;
@@ -9,8 +10,33 @@ namespace SplashTheMusical.Diagrams.Quadrant;
 /// <see cref="QuadrantWriter"/>, the layout of <see cref="QuadrantLayoutStep"/> and the renderer of
 /// <see cref="QuadrantRenderer"/>. A quadrant chart has no styles of its own.
 /// </summary>
-public sealed class QuadrantModule : DiagramModule<QuadrantDocument, QuadrantLayout>, IStrictStylingModule
+public sealed class QuadrantModule : DiagramModule<QuadrantDocument, QuadrantLayout>, IStrictStylingModule, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => QuadrantAnimation.Scope((QuadrantDocument)document);
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Entries(scope);
+
+	/// <remarks>No steps, and the point nearest the top right corner ringed and moving towards it and back.</remarks>
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
+		scope.Biggest.Count > 0 ? new(AnimationAuto.Biggest) : null;
+
+	/// <remarks>A point has its circle's fill and stroke.</remarks>
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
+	{
+		var quadrant = (QuadrantLayout)layout;
+		for (var i = 0; i < quadrant.Points.Count; i++)
+		{
+			if (QuadrantAnimation.DrawnId(quadrant, i) == element.Id)
+			{
+				return new(quadrant.Points[i].Fill, quadrant.Points[i].Stroke, null);
+			}
+		}
+
+		return default;
+	}
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => QuadrantAnimation.Place((QuadrantLayout)layout, element);
+
 	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => QuadrantStrict.Strip((QuadrantDocument)document, styler);
 
 	public override string DiagramType => "quadrantChart";
@@ -31,6 +57,9 @@ public sealed class QuadrantModule : DiagramModule<QuadrantDocument, QuadrantLay
 		return QuadrantLayoutStep.Run(document, context.Config);
 	}
 
-	public override void Render(QuadrantDocument document, QuadrantLayout layout, SvgWriter svg, DiagramRenderContext context) =>
-		QuadrantRenderer.Render(layout, svg);
+	public override void Render(QuadrantDocument document, QuadrantLayout layout, SvgWriter svg, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		QuadrantRenderer.Render(layout, svg, context.Animation, context.States);
+	}
 }
