@@ -834,7 +834,7 @@ internal sealed class FlowchartDagre
 		{
 			Id = node.Id,
 			DomId = node.DomId,
-			Classes = node.IsGroup ? "node cluster" : ((RoughNodeClass(node) ? "rough-node " : "node ") + node.Classes).TrimEnd(),
+			Classes = node.IsGroup ? "node cluster" : PictureClasses(node.Shape) ?? ((RoughNodeClass(node) ? "rough-node " : "node ") + node.Classes).TrimEnd(),
 			X = node.X,
 			Y = node.Y,
 			Geometry = node.Geometry,
@@ -851,6 +851,18 @@ internal sealed class FlowchartDagre
 			IsDummy = node.IsDummy,
 		};
 	}
+
+	/// <summary>
+	/// The classes an icon or image shape passes <c>labelHelper</c> in place of the node's: <c>icon-shape default</c> or
+	/// <c>image-shape default</c>. The node's <c>g</c> is then no <c>.node</c>, so the stylesheet's <c>.node rect</c> and
+	/// <c>.node path</c> rules leave its frame and its icon's own paints alone. It is <c>null</c> for any other shape.
+	/// </summary>
+	internal static string? PictureClasses(string shape) => shape switch
+	{
+		"icon" or "iconCircle" or "iconRounded" or "iconSquare" => "icon-shape default",
+		"imageSquare" => "image-shape default",
+		_ => null,
+	};
 
 	/// <summary>
 	/// Whether the node's group has <c>getNodeClasses</c>' <c>rough-node</c> class, as a node of a shape that takes its
