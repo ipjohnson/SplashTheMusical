@@ -72,14 +72,14 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 
 		var groupPositions = new Dictionary<string, int>(StringComparer.Ordinal);
 		var positions = new List<List<ScopeElement>>();
-		foreach (var node in nodes.OrderBy(n => visits[n.Element.Id]))
+		foreach (var node in nodes.OrderBy(n => visits[Key(n)]))
 		{
-			At(level[node.Element.Id]).Add(node);
+			At(level[Key(node)]).Add(node);
 		}
 
 		foreach (var group in groups)
 		{
-			At(GroupPosition(group.Element.Id, 0)).Add(group);
+			At(GroupPosition(Key(group), 0)).Add(group);
 		}
 
 		foreach (var edge in edges)
@@ -156,8 +156,12 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 		}
 	}
 
+	/// <summary>The <c>auto</c> of a graph: <c>flow</c> along the <see cref="LongestPath"/>, or of nothing when it has no edge.</summary>
+	public static AnimationAuto GraphAuto(AnimationScope scope, string? from) =>
+		LongestPath(scope, from) is { Count: >= 2 } path ? new AnimationAuto("flow", path) : new AnimationAuto("flow");
+
 	/// <summary>
-	/// The source ids of the nodes of the longest path of a graph, which the flowchart's <c>auto</c> flows along. The
+	/// The source ids of the nodes of the longest path of a graph, which a graph's <c>auto</c> flows along. The
 	/// path starts at <paramref name="from"/>, or else at a root, a node no edge enters, or at the first node no pass
 	/// from the roots reaches, as <see cref="Graph"/> starts its passes. A depth-first pass from each start leaves out
 	/// each edge back to a node the pass is still in, so the path visits each node once. Of the longest paths, the one
@@ -256,6 +260,12 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 	}
 
 	/// <summary>
+	/// The id an edge's ends and a group's members name a node by: its source id, which an ER diagram's entity draws under
+	/// another id.
+	/// </summary>
+	private static string Key(ScopeElement node) => node.SourceId ?? node.Element.Id;
+
+	/// <summary>
 	/// The vertices of a graph, its nodes and then the ends of its edges no node declares, in declaration order, and the
 	/// targets of each vertex's edges in declaration order.
 	/// </summary>
@@ -267,9 +277,9 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 		var known = new HashSet<string>(StringComparer.Ordinal);
 		foreach (var node in nodes)
 		{
-			if (known.Add(node.Element.Id))
+			if (known.Add(Key(node)))
 			{
-				vertices.Add(node.Element.Id);
+				vertices.Add(Key(node));
 			}
 		}
 

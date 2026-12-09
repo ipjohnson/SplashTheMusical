@@ -34,8 +34,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		return AnimationOrder.Graph(scope, children, from);
 	}
 
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
-		AnimationOrder.LongestPath(scope, from) is { Count: >= 2 } path ? new AnimationAuto("flow", path) : new AnimationAuto("flow");
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.GraphAuto(scope, from);
 
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(MermaidConfig config) => FlowchartStyles.Rules(config);
 

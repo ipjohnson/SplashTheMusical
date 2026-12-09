@@ -3,10 +3,10 @@ using SplashTheMusical.Animations;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// Writes STM's stylesheet output of animated flowcharts, sequence diagrams and ZenUML diagrams, with
-/// <see cref="AnimatedSvg.FrameAt"/> at sampled times and <see cref="AnimatedSvg.FrameAtStep"/> at each step, for
-/// <c>tools/oracle/same-picture-animation.mjs</c>, which holds Chromium's paused animation to them. Each case is a folder
-/// with <c>stylesheet.svg</c>, <c>time-&lt;ms&gt;.svg</c> per sampled time and <c>step-&lt;n&gt;.svg</c> per step.
+/// Writes STM's stylesheet output of animated flowcharts, sequence, ZenUML, state, class, ER and requirement diagrams,
+/// with <see cref="AnimatedSvg.FrameAt"/> at sampled times and <see cref="AnimatedSvg.FrameAtStep"/> at each step,
+/// for <c>tools/oracle/same-picture-animation.mjs</c>, which holds Chromium's paused animation to them. Each case is a
+/// folder with <c>stylesheet.svg</c>, <c>time-&lt;ms&gt;.svg</c> per sampled time and <c>step-&lt;n&gt;.svg</c> per step.
 /// </summary>
 public class AnimationSvgsTests
 {
@@ -116,10 +116,55 @@ public class AnimationSvgsTests
 		("state/auto", $"---\nanimation: auto\n---\n{StateMachine}"),
 		("state/composite-build", $"---\nanimation: build\n---\n{CompositeMachine}"),
 		("state/composite-run", $"---\n{CompositeRun}\n---\n{CompositeMachine}"),
+		.. new[] { "auto", "build", "trace", "pulse" }.SelectMany(preset => new[]
+		{
+			($"class/{preset}", $"---\nanimation: {preset}\n---\n{ClassDiagram}"),
+			($"er/{preset}", $"---\nanimation: {preset}\n---\n{ErDiagram}"),
+			($"requirement/{preset}", $"---\nanimation: {preset}\n---\n{RequirementDiagram}"),
+		}),
+		("class/steps", $"---\nanimation:\n  steps:\n    - travel: Customer -> Order |places|\n      mark: {{ Order: ok }}\n    - travel: Payment -> Order\n      focus: [Order, Payment]\n  highlights:\n    - node: LineItem\n      as: warn\n---\n{ClassDiagram}"),
+		("er/highlights", $"---\nanimation:\n  highlights:\n    - node: ORDER\n    - path: CUSTOMER -> ORDER |places|\n      as: ok\n    - flow: ORDER -> LINE-ITEM\n---\n{ErDiagram}"),
+		("requirement/steps", $"---\nanimation:\n  steps:\n    - show: [checkout_req]\n    - travel: checkout_service -> payment_req |satisfies|\n      badge: {{ at: payment_req, text: verified, as: ok }}\n---\n{RequirementDiagram}"),
 		("sequence/play-note", $"---\n{SequencePlay}\n---\n{SequenceNotes}"),
 		("zenuml/play", $"---\n{ZenUmlPlay}\n---\n{ZenUml}"),
 		("zenuml/auto", $"---\nanimation: auto\n---\n{ZenUml}"),
 	];
+
+	private const string ClassDiagram = """
+		classDiagram
+		  class Customer {
+		    +String name
+		  }
+		  class Order {
+		    +total() Money
+		  }
+		  Customer "1" --> "*" Order : places
+		  Order "1" *-- "*" LineItem : contains
+		  Order --> Payment : settled by
+		""";
+
+	private const string ErDiagram = """
+		erDiagram
+		  CUSTOMER ||--o{ ORDER : places
+		  ORDER ||--|{ LINE-ITEM : contains
+		  CUSTOMER }|..|{ DELIVERY-ADDRESS : uses
+		""";
+
+	private const string RequirementDiagram = """
+		requirementDiagram
+		  requirement checkout_req {
+		    id: 1
+		    risk: high
+		  }
+		  functionalRequirement payment_req {
+		    id: 1.1
+		  }
+		  element checkout_service {
+		    type: service
+		  }
+		  checkout_req - contains -> payment_req
+		  checkout_service - satisfies -> payment_req
+		""";
 
 	private const string SequenceNotes = """
 		sequenceDiagram

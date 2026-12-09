@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Class;
@@ -10,9 +11,34 @@ namespace SplashTheMusical.Diagrams.Class;
 /// the engine <see cref="GraphLayoutChoice"/> picks, as flowchart does, and <see cref="Flowchart.FlowchartRenderer"/>
 /// draws it.
 /// </summary>
-public sealed class ClassModule : DiagramModule<ClassDocument, ClassLayout>, IDiagramStyles, IStrictStylingModule
+public sealed class ClassModule : DiagramModule<ClassDocument, ClassLayout>, IDiagramStyles, IStrictStylingModule, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
 	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => ClassStrict.Strip((ClassDocument)document, styler);
+
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => Animations.AnimationScope.Of(ClassData.From((ClassDocument)document));
+
+	/// <remarks>A namespace comes with the first of its classes and namespaces.</remarks>
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from)
+	{
+		var children = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+		foreach (var space in ClassData.From((ClassDocument)document).Namespaces.Values)
+		{
+			children.TryAdd(space.Id, [.. space.Classes, .. space.Children]);
+		}
+
+		return AnimationOrder.Graph(scope, children, from);
+	}
+
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.GraphAuto(scope, from);
+
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
+	{
+		var drawn = (ClassLayout)layout;
+		return Flowchart.FlowchartRenderer.TargetOf(drawn.Root, drawn.Style, element);
+	}
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) =>
+		Flowchart.FlowchartRenderer.PlaceOf(((ClassLayout)layout).Root, element, 0, 0);
 
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => ClassStyles.Rules(config);
 
@@ -44,6 +70,6 @@ public sealed class ClassModule : DiagramModule<ClassDocument, ClassLayout>, IDi
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
-		Flowchart.FlowchartRenderer.Render(layout.Root, layout.Title, Flowchart.EdgeLabelBackground.InLook(layout.Style, context), svg, context.SvgId, context.Checkpoint, styles: context.Styles);
+		Flowchart.FlowchartRenderer.Render(layout.Root, layout.Title, Flowchart.EdgeLabelBackground.InLook(layout.Style, context), svg, context.SvgId, context.Checkpoint, styles: context.Styles, animation: context.Animation, states: context.States, messages: context.Messages);
 	}
 }
