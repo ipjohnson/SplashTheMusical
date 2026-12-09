@@ -176,8 +176,11 @@ The `benchmarks` job took 80 to 90 minutes of a macOS runner on each push to mai
 main's later pushes were cancelled while they waited. It now runs only on the weekly schedule, on `workflow_dispatch`
 and on a pull request with the `benchmarks` label. The `budget` job holds every pull request's rows meanwhile.
 
-`fuzz-differential.yml` holds all 5 macOS runners for about 3 hours each night, one shard of the diagram types on each.
-It starts at 03:41 UTC, so it ends before most daytime pull requests start.
+`fuzz-differential.yml` runs 5 shards of the diagram types for about 3 hours each, 2 at a time on macOS runners, so a
+run takes about 9 hours and leaves pull requests 3 of the 5 macOS runners. Its cron was 03:41 UTC, and from 5 to 8
+December 2026 GitHub created the scheduled runs between 12:34 and 14:52 UTC instead, when they held all 5 runners and
+every pull request's macOS jobs queued behind them. The cron is now 00:00 UTC, 7pm in New York, so a run that starts
+as late still starts in the night there.
 
 The `crash-fuzz` job of the table above left `ci.yml`, because new seeds on main found crashes the push did not cause.
 `fuzz-crash.yml` runs the crash fuzzer at 01:17 UTC on 8 Linux runners.
@@ -195,4 +198,19 @@ The `stm-svg` job became its last steps. The matrices fail fast. A pull request 
 Windows runner. A green pull request's `l4` job starts after the gate's build, test and formatting check, about 6
 minutes later than it started after `stm-svg`. A run with failures in both the gate and `l4` now shows the second only
 after the first is fixed.
+
+## The committed L4 outcomes
+
+The `l4` job used to fail when any file under `corpus/` differed after `raster.mjs`, whether a case got better or worse.
+Most pull requests that change rendering rewrite a `corpus/l4/<type>.txt`, so such a pull request went stale whenever
+another one merged, and one whose author did not run `mise run raster` failed once on every change. Each failure cost
+another macOS run.
+
+The oracle output under `corpus/` is still checked as strictly as before, because it depends only on the pinned
+mermaid.js and the case. `corpus/l4` is compared with `tools/oracle/l4-compare.mjs` instead, and a pull request fails
+only when a case is worse than its committed outcome. main owns `corpus/l4`: when a run on main finds it stale, the
+`l4-records` job opens or updates one pull request from the branch `records/l4` with the rewritten files. A pull request
+may still commit `corpus/l4` from `mise run raster`. The
+[oracle README](../tools/oracle/README.md#the-committed-outcomes-and-mains-pull-request) describes the comparison and
+the records pull request.
 

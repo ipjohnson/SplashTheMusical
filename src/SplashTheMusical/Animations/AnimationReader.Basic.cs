@@ -6,12 +6,13 @@ namespace SplashTheMusical.Animations;
 /// </summary>
 internal sealed partial class AnimationReader
 {
-	private static readonly string[] ActionNames =
+	internal static readonly string[] ActionNames =
 	[
 		"show", "hide", "highlight", "travel", "flow", "mark", "badge", "count", "fill", "clear",
 		"focus", "callout", "group", "because",
 		"hang", "fail", "cut", "restore", "cascade", "retry", "scale", "recover", "ghost",
 		"ping", "stream", "draw", "erase",
+		"run", "try",
 	];
 
 	private static readonly string[] StepKeys = [.. ActionNames, "label", "duration"];
@@ -26,7 +27,8 @@ internal sealed partial class AnimationReader
 	private static readonly string[] TravelActionKeys = ["route", "from", "to", "token", "becomes", "as", "each", "ends", "speed"];
 	private static readonly string[] PingActionKeys = ["route", "from", "to", "request", "reply", "as", "speed"];
 	private static readonly string[] StreamActionKeys = ["route", "from", "to", "rate", "always"];
-	private const string ActionList = "show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, ping, stream, draw or erase";
+	private static readonly string[] TryKeys = ["route", "reason"];
+	private const string ActionList = "show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, ping, stream, draw, erase, run or try";
 
 	/// <summary>How much longer than a step a <c>speed: slow</c> message takes.</summary>
 	private const double SlowSpeed = 2;
@@ -57,6 +59,12 @@ internal sealed partial class AnimationReader
 
 	private const double FlowDash = 9;
 	private const double FlowGap = 5;
+
+	/// <summary>
+	/// The steps a <c>run</c> rests on its last state after its last transition, so the ring has moved before the step's
+	/// end and the step's still shows it.
+	/// </summary>
+	private const double RunRest = 0.5;
 
 	/// <summary>The scale a <c>highlight</c> pulses a node to.</summary>
 	private const double PulsePeak = 1.12;
@@ -93,6 +101,8 @@ internal sealed partial class AnimationReader
 		Stream,
 		Draw,
 		Erase,
+		Run,
+		Try,
 	}
 
 	/// <summary>
@@ -254,7 +264,7 @@ internal sealed partial class AnimationReader
 			Report(
 				AnimationProblemCode.InvalidValue,
 				preset,
-				$"{Describe(preset.Value)} is not a preset: write build, trace, flow or pulse",
+				$"{Describe(preset.Value)} is not a preset: write {PresetList}",
 				Scalar(preset.Value) is { } text ? Suggestions.Closest(text, Presets) : null);
 			return null;
 		}
@@ -281,7 +291,8 @@ internal sealed partial class AnimationReader
 
 	/// <summary>
 	/// The steps of preset <paramref name="name"/> along the diagram's natural order, limited by the options
-	/// <c>path</c>, <c>only</c> and <c>from</c> of <paramref name="options"/>.
+	/// <c>path</c>, <c>only</c> and <c>from</c> of <paramref name="options"/>. <c>auto</c> is the preset the type's
+	/// <see cref="IAnimationOrder.Auto"/> gives, along its path when the block has no <c>path</c> of its own.
 	/// </summary>
 	private Expansion ExpandPreset(Node node, string name, Dictionary<string, Node>? options)
 	{
@@ -298,7 +309,22 @@ internal sealed partial class AnimationReader
 		var only = options.TryGetValue("only", out var onlyNode) ? ReadOnly(onlyNode) : null;
 		var path = options.TryGetValue("path", out var pathNode) ? ReadPath(pathNode) : null;
 		var from = options.TryGetValue("from", out var fromNode) ? ReadFrom(fromNode, name, path is not null) : null;
-		var order = _order(from);
+		if (name == "auto")
+		{
+			if (_order.Auto(from) is not { } auto)
+			{
+				Report(
+					AnimationProblemCode.OptionNotApplicable,
+					node,
+					$"the {_scope.TypeName} has no auto yet, so the preset 'auto' animates nothing: write build, trace, flow or pulse");
+				return new Expansion([], [], TimeSpan.Zero);
+			}
+
+			name = auto.Preset;
+			path ??= auto.Path is { } route ? PathOf(route) : null;
+		}
+
+		var order = _order.Natural(from);
 		bool Keep(ScopeElement element) => only is null || only.Contains(element.Element);
 
 		var steps = new List<StepDraft>();
@@ -310,6 +336,9 @@ internal sealed partial class AnimationReader
 				steps.Add(new StepDraft(node, null, null, [new ActionDraft(kind, node, targets)]));
 			}
 		}
+
+		void RunStep(TargetDraft transition) =>
+			steps.Add(new StepDraft(node, null, null, [new ActionDraft(ActionKind.Run, node, [transition], Message: new MessageDraft { Speed = 1 + RunRest })]));
 
 		// A hop whose links only keeps whole is named as the hop, so a reply stays one.
 		List<TargetDraft> Hop(ScopeHop hop) => hop.Links.All(Keep)
@@ -378,6 +407,25 @@ internal sealed partial class AnimationReader
 				foreach (var hop in path.Hops)
 				{
 					StepOf(ActionKind.Highlight, Hop(hop));
+				}
+
+				break;
+			case AnimationAuto.Run when path is not null:
+				foreach (var hop in path.Hops.Where(h => !h.Reply && h.Links.All(Keep)))
+				{
+					RunStep(new TargetDraft(hop.Target, [.. hop.Links], new ScopeRoute([hop], null)));
+				}
+
+				break;
+			case AnimationAuto.Run:
+				foreach (var transition in order.Edges.Where(Keep))
+				{
+					_checkpoint.Check();
+					if (transition.From is { } source && _scope.Find(source) is { } first && transition.To is { } reached && _scope.Find(reached) is { } next)
+					{
+						var hop = new ScopeHop(first, next, [transition], false, null);
+						RunStep(new TargetDraft(_scope.NameOf(transition), [transition], new ScopeRoute([hop], null)));
+					}
 				}
 
 				break;
@@ -490,6 +538,34 @@ internal sealed partial class AnimationReader
 		return new PathDraft(nodes, hops);
 	}
 
+	/// <summary>The path along the nodes of <paramref name="ids"/>, each linked to the next, or <c>null</c> when one is not in the scope or not linked.</summary>
+	private PathDraft? PathOf(IReadOnlyList<string> ids)
+	{
+		var nodes = new List<ScopeElement>(ids.Count);
+		foreach (var id in ids)
+		{
+			if (_scope.Find(id) is not { } element)
+			{
+				return null;
+			}
+
+			nodes.Add(element);
+		}
+
+		var hops = new List<ScopeHop>(ids.Count - 1);
+		for (var i = 0; i + 1 < nodes.Count; i++)
+		{
+			if (_scope.Hop(nodes[i], nodes[i + 1], null, ids[i], ids[i + 1], out _) is not { } hop)
+			{
+				return null;
+			}
+
+			hops.Add(hop);
+		}
+
+		return hops.Count > 0 ? new PathDraft(nodes, hops) : null;
+	}
+
 	/// <summary>The node <c>from</c> names, or <c>null</c> when it names none or does not apply to the preset.</summary>
 	private string? ReadFrom(Node node, string preset, bool hasPath)
 	{
@@ -578,6 +654,12 @@ internal sealed partial class AnimationReader
 					if (kind is ActionKind.Cascade or ActionKind.Retry)
 					{
 						ReadRouted(kind, key, node, actions);
+						continue;
+					}
+
+					if (kind is ActionKind.Run or ActionKind.Try)
+					{
+						ReadMachine(kind, key, node, actions);
 						continue;
 					}
 
@@ -1483,6 +1565,126 @@ internal sealed partial class AnimationReader
 	}
 
 	/// <summary>
+	/// The action of <c>run</c>, a route of a state diagram's transitions, each hop of which the machine has, or of
+	/// <c>try</c>, one transition as a route or <c>{ route, reason }</c>, or a list of them, which the machine refuses. A
+	/// <c>try</c>'s transition need not be one the machine has. Its target is the hop, with the transition's links when
+	/// the machine has it, and else the two states.
+	/// </summary>
+	private void ReadMachine(ActionKind kind, string name, Node node, List<ActionDraft> actions)
+	{
+		var example = kind == ActionKind.Run ? "\"[*] -> Idle -> Loading\"" : "{ route: Ready -> Error, reason: no transition }";
+		if (!_scope.StateMachine)
+		{
+			Report(AnimationProblemCode.PropertyNotApplicable, node, $"{name} follows the transitions of a state diagram: on a {_scope.TypeName} write travel and a route, such as A -> B");
+			return;
+		}
+
+		var items = new List<Node>();
+		if (kind == ActionKind.Try && node.Value.Kind == MermaidValueKind.Sequence && node.Value.Items.Count > 0)
+		{
+			for (var i = 0; i < node.Value.Items.Count; i++)
+			{
+				items.Add(Item(node, i));
+			}
+		}
+		else
+		{
+			items.Add(node);
+		}
+
+		foreach (var item in items)
+		{
+			var routeNode = item;
+			string? reason = null;
+			if (kind == ActionKind.Try && item.Value.Kind == MermaidValueKind.Mapping)
+			{
+				Node? found = null;
+				var valid = true;
+				foreach (var (key, child) in Entries(item))
+				{
+					if (key == "route")
+					{
+						found = child;
+					}
+					else if (key == "reason" && Scalar(child.Value) is { Length: > 0 } text)
+					{
+						reason = text;
+					}
+					else if (key == "reason")
+					{
+						Report(AnimationProblemCode.InvalidValue, child, $"{Describe(child.Value)} is not a reason: write a short text, such as no transition");
+						valid = false;
+					}
+					else
+					{
+						Report(AnimationProblemCode.InvalidValue, child, $"'{key}' is not a key of try: write a map such as {example}", Suggestions.Closest(key, TryKeys), onKey: true);
+						valid = false;
+					}
+				}
+
+				if (found is not { } written)
+				{
+					Report(AnimationProblemCode.InvalidValue, item, $"the try has no route: write a map such as {example}");
+					continue;
+				}
+
+				if (!valid)
+				{
+					continue;
+				}
+
+				routeNode = written;
+			}
+
+			if (Scalar(routeNode.Value) is not { } route || !AnimationScope.IsRoute(route))
+			{
+				Report(
+					AnimationProblemCode.InvalidValue,
+					routeNode,
+					$"{Describe(routeNode.Value)} is not a route: write the states it runs through, such as {example}, and quote a route that starts with {AnimationScope.StartOrEnd}");
+				continue;
+			}
+
+			if (_scope.Route(route, out var read, out var suggestion, missing: kind == ActionKind.Try) is { } message)
+			{
+				Report(AnimationProblemCode.UnknownTarget, routeNode, message, suggestion);
+				continue;
+			}
+
+			if (kind == ActionKind.Try)
+			{
+				if (read!.Hops.Count != 1)
+				{
+					Report(AnimationProblemCode.InvalidValue, routeNode, $"a try refuses one transition, so '{route}' has one hop too many: write two states, such as Ready -> Error");
+					continue;
+				}
+
+				var hop = read.Hops[0];
+				if (hop.From == hop.To && (hop.Links.Count == 0 || hop.Reply))
+				{
+					Report(AnimationProblemCode.UnknownTarget, routeNode, $"'{route}' runs from {_scope.Display(hop.From.Element.Id)} to itself, which has no transition: name a state it has a transition to, or none");
+					continue;
+				}
+
+				var target = hop.Links.Count > 0 && !hop.Reply
+					? new TargetDraft(hop.Target, [.. hop.Links], read)
+					: new TargetDraft($"{hop.From.SourceId} -> {hop.To.SourceId}", [hop.From, hop.To], read);
+				actions.Add(new ActionDraft(kind, item, [target], new StateDraft { Text = reason }));
+				continue;
+			}
+
+			if (read!.Hops.FirstOrDefault(h => h.Reply) is { } back)
+			{
+				Report(AnimationProblemCode.UnknownTarget, routeNode, _scope.NoLink(back.From, _scope.Display(back.From.Element.Id), _scope.Display(back.To.Element.Id)));
+				continue;
+			}
+
+			// Each transition takes a step's time, as a slow message takes two, and the ring rests on the last state.
+			actions.Add(new ActionDraft(kind, item, [.. read.Hops.Select((h, k) => new TargetDraft(h.Target, [.. h.Links], read, k))], Message: new MessageDraft { Speed = read.Hops.Count + RunRest }));
+		}
+	}
+
+	/// <summary>
 	/// The targets of an action or of <c>only</c>: one target or a list. A target that names nothing, or only elements
 	/// the action does not apply to, is reported and left out.
 	/// </summary>
@@ -1648,6 +1850,9 @@ internal sealed partial class AnimationReader
 		var cut = new HashSet<string>(StringComparer.Ordinal);
 		var ghosted = new HashSet<string>(StringComparer.Ordinal);
 		var replicas = new Dictionary<string, int>(StringComparer.Ordinal);
+
+		// The state a run or a try left the machine in, which its ring marks.
+		TargetDraft? ring = null;
 		var marks = new List<Node>();
 		for (var i = 0; i < steps.Count; i++)
 		{
@@ -1673,6 +1878,18 @@ internal sealed partial class AnimationReader
 				if (action.Kind == ActionKind.Retry)
 				{
 					Retry(action, begin, duration);
+					continue;
+				}
+
+				if (action.Kind == ActionKind.Run)
+				{
+					Run(action, begin, duration);
+					continue;
+				}
+
+				if (action.Kind == ActionKind.Try)
+				{
+					Try(action, i);
 					continue;
 				}
 
@@ -2183,7 +2400,89 @@ internal sealed partial class AnimationReader
 				roles[r].Set(end, rolesBefore[r], null);
 			}
 		}
+
+		// The machine starts in the route's first state, and each hop's event travels its transition, an equal share of
+		// the step before its rest, and moves the ring to the state it reaches.
+		void Run(ActionDraft action, TimeSpan begin, TimeSpan duration)
+		{
+			var route = action.Targets[0].Route!;
+			var end = Add(begin, duration);
+			var moving = Scale(duration, action.Targets.Count / (action.Targets.Count + RunRest));
+			Ring(route.First, action.Node, begin);
+			foreach (var hop in action.Targets)
+			{
+				var (start, length) = Part(begin, moving, hop.Hop, action.Targets.Count);
+				var name = Event(route.Hops[hop.Hop]);
+				builders.Add(TravelBuilder(hop, action.Node, start, length, dot: name is null, until: end, token: name is null ? null : new AnimationToken(name, null)));
+				Ring(route.Hops[hop.Hop].To, action.Node, Add(start, length));
+			}
+		}
+
+		// The machine is in the transition's first state, and stays there. A transition it has runs its event in fail's
+		// colour, which stops short, with the reason as a callout on it. One it lacks draws the reason from state to state.
+		void Try(ActionDraft action, int step)
+		{
+			var begin = begins[step];
+			var target = action.Targets[0];
+			var hop = target.Route!.Hops[0];
+			var reason = action.State!.Text;
+			Ring(hop.From, action.Node, begin);
+			if (target.Elements[0].Element.Kind is AnimationElementKind.Edge)
+			{
+				var end = Add(begin, durations[step]);
+				var token = new AnimationToken(Event(hop) ?? "", AnimationRole.Fail);
+				builders.Add(TravelBuilder(target, action.Node, begin, durations[step], dot: false, until: end, token: token, ends: AnimationTravelEnd.Stall));
+				if (reason is not null)
+				{
+					var callout = State(target, AnimationProperty.Callout, action.Node, begin);
+					callout.Set(begin, NoteValue("text", reason, AnimationRole.Fail), null);
+					if (step + 1 < steps.Count)
+					{
+						callout.Key(begins[step + 1], None, null);
+					}
+				}
+
+				return;
+			}
+
+			var refused = new TrackBuilder(target.Target, AnimationProperty.Because, action.Node, [.. target.Elements.Select(e => e.Element)]);
+			if (begin > TimeSpan.Zero)
+			{
+				refused.Key(TimeSpan.Zero, None, null);
+			}
+
+			refused.Key(begin, NoteValue("text", reason, AnimationRole.Fail), null);
+			if (step + 1 < steps.Count)
+			{
+				refused.Key(begins[step + 1], None, null);
+			}
+
+			builders.Add(refused);
+		}
+
+		// Moves the ring to the state at the time: info's ring, which a composite state does not take.
+		void Ring(ScopeElement state, Node origin, TimeSpan at)
+		{
+			var next = Takes(state.Element.Kind, AnimationProperty.Role) && Targets([state]) is [var only] ? only : null;
+			if (ring is not null && ring.Target != next?.Target)
+			{
+				State(ring, AnimationProperty.Role, origin, at).Set(at, None, null);
+			}
+
+			if (next is not null && ring?.Target != next.Target)
+			{
+				State(next, AnimationProperty.Role, origin, at).Set(at, RoleValue(AnimationRole.Info), null);
+			}
+
+			ring = next;
+		}
 	}
+
+	/// <summary>The event of a transition: the hop's <c>|text|</c>, or the label its transitions share, or <c>null</c>.</summary>
+	private static string? Event(ScopeHop hop) =>
+		hop.Text is { Length: > 0 } text ? text
+		: hop.Links.Select(l => l.Label.Trim()).Distinct(StringComparer.Ordinal).ToList() is [{ Length: > 0 } label] ? label
+		: null;
 
 	/// <summary>
 	/// The targets that name one element each of <paramref name="target"/>'s, by its source id, or <c>A--&gt;B</c> for an
@@ -2381,7 +2680,7 @@ internal sealed partial class AnimationReader
 			["at"] = Time(end),
 			["label"] = MermaidValue.FromString(step.Label ?? DefaultLabel(step, number)),
 		};
-		if (step.Actions.Find(a => a.Kind is ActionKind.Travel or ActionKind.Stream or ActionKind.Draw or ActionKind.Erase) is { } travel)
+		if (step.Actions.Find(a => a.Kind is ActionKind.Travel or ActionKind.Stream or ActionKind.Draw or ActionKind.Erase or ActionKind.Run or ActionKind.Try) is { } travel)
 		{
 			if (travel.Targets[0].Ends is ({ } from, { } to))
 			{
@@ -2398,7 +2697,8 @@ internal sealed partial class AnimationReader
 	/// first target of its first action, and "Step n" for <c>hide</c>, <c>flow</c>, <c>clear</c> and <c>focus: all</c>.
 	/// A <c>callout</c>, a <c>group</c> or a <c>because</c> gives its text or label, and a <c>because</c> without one
 	/// "cause → effect". An edge or a message without a label, and the route of a <c>cascade</c> or a <c>retry</c>, is
-	/// "from → to" with the labels of the ends the target runs between.
+	/// "from → to" with the labels of the ends the target runs between. A <c>run</c> of one transition gives its event, and
+	/// a <c>try</c> its reason, and otherwise each gives "from → to" with the labels of its route's first and last states.
 	/// </summary>
 	private string DefaultLabel(StepDraft step, int number)
 	{
@@ -2420,6 +2720,13 @@ internal sealed partial class AnimationReader
 		if (step.Actions[0] is { Kind: ActionKind.Because, Targets: [{ Elements: [var cause, var effect] }] })
 		{
 			return $"{cause.Label} → {effect.Label}";
+		}
+
+		if (step.Actions[0] is { Kind: ActionKind.Run or ActionKind.Try } machine && machine.Targets[0].Route is { } route)
+		{
+			return machine.State?.Text is { } reason && !string.IsNullOrWhiteSpace(reason) ? reason
+				: route.Hops.Count == 1 && machine.Kind == ActionKind.Run && Event(route.Hops[0]) is { } name ? name
+				: $"{route.First.Label} → {route.Last.Label}";
 		}
 
 		var target = step.Actions[0].Targets[0];

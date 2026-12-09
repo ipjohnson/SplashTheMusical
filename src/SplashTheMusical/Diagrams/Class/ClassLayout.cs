@@ -207,7 +207,8 @@ internal static class ClassLayoutStep
 			nodes.Add(new FlowNode
 			{
 				Id = note.Id,
-				Label = note.Text,
+				// labelHelper sanitizes the label before createText.
+				Label = FlowchartLabels.Sanitized(note.Text),
 				LabelType = FlowchartLabelType.Markdown,
 				Shape = "note",
 				Padding = padding ?? 6,

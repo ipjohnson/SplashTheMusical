@@ -88,10 +88,10 @@ block/e2e-block-visual-check-user-styled-redux-dark-color-theme	pass
 block/e2e-block-visual-check-user-styled-redux-dark-theme	pass
 block/e2e-block-visual-check-user-styled-redux-theme	pass
 block/fuzz-0e8605b49ae403dc	pass
-block/fuzz-33b3ce62d7e38df3	fail
+block/fuzz-33b3ce62d7e38df3	pass
 block/fuzz-7a8ac9bb40f52d58	fail
 block/fuzz-8f491e67b106cdaa	fail
-block/fuzz-cc46f141d54b7b78	fail
+block/fuzz-cc46f141d54b7b78	pass
 block/mermaider-block-grid	pass
 block/mermaider-block-labelled-edges	pass
 block/mermaider-block-layers	pass

@@ -22,9 +22,11 @@ if (args is ["dump", .. var dumpFile])
 // reference's median ns per call, the median ratio of STM's time to the reference's, and the bytes one call of each
 // allocates. The reference is Mermaider's call, except for render-attributes, whose reference is STM's own render, and
 // render-classic, whose STM side is render and whose reference is STM's render of the same source in the classic look.
+// With --bytes-only the program warms up and skips the rounds, so the rounds, calls and times are 0.
 var warmup = TimeSpan.FromMilliseconds(500);
 var rounds = 300;
 var round = TimeSpan.FromMilliseconds(5);
+var bytesOnly = false;
 var pairs = new List<(string Parameter, string File)>();
 for (var i = 0; i < args.Length; i++)
 {
@@ -38,6 +40,9 @@ for (var i = 0; i < args.Length; i++)
 			break;
 		case "--round-ms" when i + 1 < args.Length:
 			round = TimeSpan.FromMilliseconds(double.Parse(args[++i], CultureInfo.InvariantCulture));
+			break;
+		case "--bytes-only":
+			bytesOnly = true;
 			break;
 		case var parameter when i + 1 < args.Length && !parameter.StartsWith("--", StringComparison.Ordinal):
 			pairs.Add((parameter, args[++i]));
@@ -82,9 +87,11 @@ foreach (var (parameter, file) in pairs)
 			return 2;
 	}
 
-	var result = PairedTiming.Measure(stm, mermaider, warmup, rounds, round);
+	var result = bytesOnly
+		? new PairedResult(0, 0, 0, 0, 0) { WarmupNanoseconds = PairedTiming.WarmUp(stm, mermaider, warmup) }
+		: PairedTiming.Measure(stm, mermaider, warmup, rounds, round);
 	Console.Error.WriteLine(string.Create(CultureInfo.InvariantCulture,
-		$"{parameter}: warmup {result.WarmupNanoseconds / 1e6:F0} ms, {result.CompiledDuringRounds} methods compiled during the rounds"));
+		$"{parameter}: warmup {result.WarmupNanoseconds / 1e6:F0} ms{(bytesOnly ? ", bytes only" : $", {result.CompiledDuringRounds} methods compiled during the rounds")}"));
 	var stmBytes = PairedTiming.Bytes(stm);
 	var mermaiderBytes = PairedTiming.Bytes(mermaider);
 	Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
@@ -96,10 +103,11 @@ return 0;
 static int Usage()
 {
 	Console.Error.WriteLine("""
-		usage: SplashTheMusical.Benchmarks.Paired [--warmup-ms 500] [--rounds 300] [--round-ms 5] <case/stage> <source file> ...
+		usage: SplashTheMusical.Benchmarks.Paired [--warmup-ms 500] [--rounds 300] [--round-ms 5] [--bytes-only] <case/stage> <source file> ...
 		Times STM and Mermaider on each source in alternating rounds of one process, and counts the bytes one call of each
 		allocates. The stage is parse, render, render-attributes, which times STM's attribute output against its render, or
-		render-classic, which times STM's render against its render of the same source in the classic look.
+		render-classic, which times STM's render against its render of the same source in the classic look. With
+		--bytes-only it warms up, counts the bytes and times nothing.
 		""");
 	return 2;
 }

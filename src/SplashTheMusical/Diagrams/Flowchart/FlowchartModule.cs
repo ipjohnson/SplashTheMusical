@@ -34,6 +34,9 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		return AnimationOrder.Graph(scope, children, from);
 	}
 
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
+		AnimationOrder.LongestPath(scope, from) is { Count: >= 2 } path ? new AnimationAuto("flow", path) : new AnimationAuto("flow");
+
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(MermaidConfig config) => FlowchartStyles.Rules(config);
 
 	public const string FlowchartV2 = "flowchart-v2";
@@ -257,7 +260,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 	}
 
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
-		FlowchartRenderer.TargetOf((FlowchartLayout)layout, element);
+		FlowchartRenderer.TargetOf(((FlowchartLayout)layout).Root, ((FlowchartLayout)layout).Style, element);
 
 	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) =>
 		FlowchartRenderer.PlaceOf(((FlowchartLayout)layout).Root, element, 0, 0);

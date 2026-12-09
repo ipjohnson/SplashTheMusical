@@ -89,15 +89,27 @@ internal sealed partial class FcoseLayout
 	private int _coolingCycle;
 	private double _maxCoolingCycle;
 
-	// The FR grid, by column and row, and each node's first and last cells, NaN until a cell holds it.
+	// The FR grid, by column and row, and each node's first and last cells, NaN until a cell holds it. A node that
+	// covers more than WideNodeCells cells is kept in _wideNodes instead of in its cells, because a layout that drifts
+	// apart grows its groups to millions of cells.
+	private const double WideNodeCells = 64;
 	private readonly Dictionary<(double, double), List<CoseNode>> _cells = [];
 	private readonly Stack<List<CoseNode>> _spareCells = new();
+	private readonly List<CoseNode> _wideNodes = [];
 	private double _gridColumns;
 	private double _gridRows;
 	private readonly double[] _startX;
 	private readonly double[] _finishX;
 	private readonly double[] _startY;
 	private readonly double[] _finishY;
+
+	// Whether the last grid update put the node in a cell, its index in getAllNodes, and the index of the last node of
+	// its graph there.
+	private readonly bool[] _inGrid;
+	private readonly int[] _order;
+	private readonly int[] _lastSibling;
+	private readonly HashSet<CoseNode> _seen = [];
+	private Candidate[] _candidates = new Candidate[16];
 
 	private FcoseLayout(FcoseGraph graph, FcoseLayoutOptions options, Func<double> random, LayoutCheck check)
 	{
@@ -111,6 +123,9 @@ internal sealed partial class FcoseLayout
 		_finishX = new double[graph.Count];
 		_startY = new double[graph.Count];
 		_finishY = new double[graph.Count];
+		_inGrid = new bool[graph.Count];
+		_order = new int[graph.Count];
+		_lastSibling = new int[graph.Count];
 		Array.Fill(_startX, double.NaN);
 		Array.Fill(_finishX, double.NaN);
 		Array.Fill(_startY, double.NaN);
@@ -453,15 +468,12 @@ internal sealed partial class FcoseLayout
 		}
 
 		var nodes = _graphManager.AllNodes();
-		var processed = update ? new HashSet<CoseNode>() : null;
-		var surrounding = update ? new HashSet<CoseNode>() : null;
 		foreach (var nodeA in nodes)
 		{
 			_check.Tick();
 			if (update)
 			{
-				UpdateSurrounding(nodeA, processed!, surrounding!);
-				processed!.Add(nodeA);
+				UpdateSurrounding(nodeA, nodes);
 			}
 
 			for (var k = 0; k < nodeA.SurroundingCount; k++)
@@ -472,37 +484,127 @@ internal sealed partial class FcoseLayout
 	}
 
 	// The part of FDLayout.calculateRepulsionForceOfANode that finds the nodes of the same graph in the cells around
-	// the node's whose boxes come within the repulsion range and that have not found the node themselves.
-	private void UpdateSurrounding(CoseNode nodeA, HashSet<CoseNode> processed, HashSet<CoseNode> surrounding)
+	// the node's whose boxes come within the repulsion range and that come after it in getAllNodes. layout-base walks
+	// the cells by column, then row, and each cell's nodes in getAllNodes order, so the surrounding is in the order of
+	// the first cell of the walk that holds each node, then of getAllNodes. Where the node's cells outnumber its later
+	// siblings, the port reads that order from the siblings' cells instead of walking the grid.
+	private void UpdateSurrounding(CoseNode nodeA, List<CoseNode> nodes)
 	{
-		surrounding.Clear();
 		nodeA.SurroundingCount = 0;
 		var a = nodeA.Index;
-		for (var i = _startX[a] - 1; i < _finishX[a] + 2; i++)
+		var left = _startX[a] - 1;
+		var right = _finishX[a] + 1;
+		var top = _startY[a] - 1;
+		var bottom = _finishY[a] + 1;
+		if (!(left <= right && top <= bottom))
 		{
-			for (var j = _startY[a] - 1; j < _finishY[a] + 2; j++)
-			{
-				if (i < 0 || j < 0 || i >= _gridColumns || j >= _gridRows || !_cells.TryGetValue((i, j), out var cell))
-				{
-					continue;
-				}
+			return;
+		}
 
-				foreach (var nodeB in cell)
+		var count = 0;
+		var sorted = true;
+		var order = _order[a];
+		var lastSibling = _lastSibling[a];
+		if ((right - left + 1) * (bottom - top + 1) > lastSibling - order)
+		{
+			for (var k = order + 1; k <= lastSibling; k++)
+			{
+				var nodeB = nodes[k];
+				if (_inGrid[nodeB.Index] && FirstCell(nodeB, left, right, top, bottom) is var (column, row) && WithinRange(nodeA, nodeB))
 				{
-					if (nodeA.Owner != nodeB.Owner || nodeA == nodeB || processed.Contains(nodeB) || surrounding.Contains(nodeB))
+					Add(ref count, new Candidate(column, row, k, nodeB));
+				}
+			}
+
+			sorted = false;
+		}
+		else
+		{
+			_seen.Clear();
+			for (var i = left; i <= right; i++)
+			{
+				for (var j = top; j <= bottom; j++)
+				{
+					if (i < 0 || j < 0 || i >= _gridColumns || j >= _gridRows || !_cells.TryGetValue((i, j), out var cell))
 					{
 						continue;
 					}
 
-					var distanceX = Math.Abs(nodeA.CenterX - nodeB.CenterX) - ((nodeA.Width / 2) + (nodeB.Width / 2));
-					var distanceY = Math.Abs(nodeA.CenterY - nodeB.CenterY) - ((nodeA.Height / 2) + (nodeB.Height / 2));
-					if (distanceX <= _repulsionRange && distanceY <= _repulsionRange)
+					foreach (var nodeB in cell)
 					{
-						surrounding.Add(nodeB);
-						nodeA.AddSurrounding(nodeB);
+						if (nodeA.Owner == nodeB.Owner && _order[nodeB.Index] > order && !_seen.Contains(nodeB) && WithinRange(nodeA, nodeB))
+						{
+							_seen.Add(nodeB);
+							Add(ref count, new Candidate(i, j, _order[nodeB.Index], nodeB));
+						}
 					}
 				}
 			}
+
+			foreach (var nodeB in _wideNodes)
+			{
+				if (nodeA.Owner == nodeB.Owner && _order[nodeB.Index] > order && FirstCell(nodeB, left, right, top, bottom) is var (column, row) && WithinRange(nodeA, nodeB))
+				{
+					Add(ref count, new Candidate(column, row, _order[nodeB.Index], nodeB));
+					sorted = false;
+				}
+			}
+		}
+
+		if (!sorted)
+		{
+			Array.Sort(_candidates, 0, count, CandidateOrder.Instance);
+		}
+
+		for (var k = 0; k < count; k++)
+		{
+			nodeA.AddSurrounding(_candidates[k].Node);
+		}
+	}
+
+	private void Add(ref int count, Candidate candidate)
+	{
+		if (count == _candidates.Length)
+		{
+			Array.Resize(ref _candidates, count * 2);
+		}
+
+		_candidates[count++] = candidate;
+	}
+
+	// The first cell of the window from left to right and top to bottom, by column, then row, that holds the node, or
+	// null when none does.
+	private (double Column, double Row)? FirstCell(CoseNode node, double left, double right, double top, double bottom)
+	{
+		var b = node.Index;
+		var column = Math.Max(left, _startX[b]);
+		var row = Math.Max(top, _startY[b]);
+		return column <= Math.Min(right, _finishX[b]) && row <= Math.Min(bottom, _finishY[b]) ? (column, row) : null;
+	}
+
+	private bool WithinRange(CoseNode nodeA, CoseNode nodeB)
+	{
+		var distanceX = Math.Abs(nodeA.CenterX - nodeB.CenterX) - ((nodeA.Width / 2) + (nodeB.Width / 2));
+		var distanceY = Math.Abs(nodeA.CenterY - nodeB.CenterY) - ((nodeA.Height / 2) + (nodeB.Height / 2));
+		return distanceX <= _repulsionRange && distanceY <= _repulsionRange;
+	}
+
+	private readonly record struct Candidate(double Column, double Row, int Order, CoseNode Node);
+
+	private sealed class CandidateOrder : IComparer<Candidate>
+	{
+		public static readonly CandidateOrder Instance = new();
+
+		public int Compare(Candidate x, Candidate y)
+		{
+			var byColumn = x.Column.CompareTo(y.Column);
+			if (byColumn != 0)
+			{
+				return byColumn;
+			}
+
+			var byRow = x.Row.CompareTo(y.Row);
+			return byRow != 0 ? byRow : x.Order.CompareTo(y.Order);
 		}
 	}
 
@@ -665,27 +767,55 @@ internal sealed partial class FcoseLayout
 		}
 
 		_cells.Clear();
-		foreach (var node in _graphManager.AllNodes())
+		_wideNodes.Clear();
+		var nodes = _graphManager.AllNodes();
+		for (var k = 0; k < nodes.Count; k++)
 		{
 			_check.Tick();
+			var node = nodes[k];
+			_order[node.Index] = k;
+			_inGrid[node.Index] = false;
 			var startX = ParseInt(Math.Floor((node.X - root.Left) / _repulsionRange));
 			var finishX = ParseInt(Math.Floor((node.Width + node.X - root.Left) / _repulsionRange));
 			var startY = ParseInt(Math.Floor((node.Y - root.Top) / _repulsionRange));
 			var finishY = ParseInt(Math.Floor((node.Height + node.Y - root.Top) / _repulsionRange));
+			if (!(startX <= finishX && startY <= finishY))
+			{
+				continue;
+			}
+
+			// The walk by column, then row, meets a bad first column, then a bad row of the first column, then a bad
+			// later column.
+			if (startX < 0 || startX >= columns || startX != Math.Floor(startX))
+			{
+				throw new FcoseException($"Cannot read properties of undefined (reading '{JsString(startY)}')");
+			}
+
+			if (startY < 0 || startY >= rows || startY != Math.Floor(startY) || finishY >= rows)
+			{
+				throw new FcoseException("Cannot read properties of undefined (reading 'push')");
+			}
+
+			if (finishX >= columns)
+			{
+				throw new FcoseException($"Cannot read properties of undefined (reading '{JsString(startY)}')");
+			}
+
+			_inGrid[node.Index] = true;
+			_startX[node.Index] = startX;
+			_finishX[node.Index] = finishX;
+			_startY[node.Index] = startY;
+			_finishY[node.Index] = finishY;
+			if ((finishX - startX + 1) * (finishY - startY + 1) > WideNodeCells)
+			{
+				_wideNodes.Add(node);
+				continue;
+			}
+
 			for (var i = startX; i <= finishX; i++)
 			{
 				for (var j = startY; j <= finishY; j++)
 				{
-					if (i < 0 || i >= columns || i != Math.Floor(i))
-					{
-						throw new FcoseException($"Cannot read properties of undefined (reading '{JsString(j)}')");
-					}
-
-					if (j < 0 || j >= rows || j != Math.Floor(j))
-					{
-						throw new FcoseException("Cannot read properties of undefined (reading 'push')");
-					}
-
 					if (!_cells.TryGetValue((i, j), out var cell))
 					{
 						cell = _spareCells.Count > 0 ? _spareCells.Pop() : [];
@@ -693,12 +823,13 @@ internal sealed partial class FcoseLayout
 					}
 
 					cell.Add(node);
-					_startX[node.Index] = startX;
-					_finishX[node.Index] = finishX;
-					_startY[node.Index] = startY;
-					_finishY[node.Index] = finishY;
 				}
 			}
+		}
+
+		for (var k = nodes.Count - 1; k >= 0; k--)
+		{
+			_lastSibling[nodes[k].Index] = k + 1 < nodes.Count && nodes[k + 1].Owner == nodes[k].Owner ? _lastSibling[nodes[k + 1].Index] : k;
 		}
 	}
 

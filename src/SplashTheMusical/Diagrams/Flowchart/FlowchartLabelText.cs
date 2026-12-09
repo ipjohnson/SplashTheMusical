@@ -152,7 +152,7 @@ internal static class FlowchartLabelText
 				foreach (var (text, bold, italic) in MarkdownRuns(segment.Trim(' ')))
 				{
 					var shown = html && !autoWrap ? text.Replace(' ', NoBreakSpace) : text;
-					AddRun(runs, FlowchartLabels.Text(shown, FlowchartLabelType.Text, html), bold, italic);
+					AddRun(runs, FlowchartLabels.MarkdownRunText(shown, html), bold, italic);
 				}
 			}
 			else
@@ -791,82 +791,122 @@ internal static class FlowchartLabelText
 	}
 
 	/// <summary>
-	/// The runs of a line of inline Markdown: a run of <c>*</c> or <c>_</c> with a matching run later in the line wraps
-	/// strong text when it is two or more long, and emphasized text when it is one or three, and the text inside it is
-	/// read for runs again. A run of <c>_</c> between two letters or digits is text, as in <c>officer_of_firm</c>.
+	/// The runs of a line of inline Markdown, with the strong and emphasis <c>marked</c> reads in it. Whether a run of
+	/// <c>*</c> or <c>_</c> can open or close follows CommonMark's flanking rules, so <c>* *</c> and
+	/// <c>officer_of_firm</c> are text. <see cref="FlowchartLabels.MatchEmphasis"/> pairs each closer with the nearest
+	/// opener before it. Text inside a pair that took two characters from each run is bold, and text inside a pair that
+	/// took one is italic. The characters a run has left are text.
 	/// </summary>
 	public static List<(string Text, bool Bold, bool Italic)> MarkdownRuns(string line)
 	{
-		var runs = new List<(string, bool, bool)>();
-		AddMarkdownRuns(line, false, false, runs);
-		return runs;
-	}
-
-	private static void AddMarkdownRuns(ReadOnlySpan<char> text, bool bold, bool italic, List<(string Text, bool Bold, bool Italic)> runs)
-	{
-		var plain = new StringBuilder();
-		for (var i = 0; i < text.Length; i++)
+		if (!line.AsSpan().ContainsAny('*', '_'))
 		{
-			var c = text[i];
+			return line.Length > 0 ? [(line, false, false)] : [];
+		}
+
+		// A piece is a stretch of text, with Run -1, or the delimiter run at index Run.
+		var pieces = new List<(int Start, int Run)>();
+		var delimiters = new List<FlowchartLabels.DelimiterRun>();
+		var textStart = 0;
+		for (var i = 0; i < line.Length; i++)
+		{
+			var c = line[i];
 			if (c is not ('*' or '_'))
 			{
-				plain.Append(c);
 				continue;
 			}
 
-			var run = 1;
-			while (i + run < text.Length && text[i + run] == c)
+			var length = 1;
+			while (i + length < line.Length && line[i + length] == c)
 			{
-				run++;
+				length++;
 			}
 
-			var close = Intraword(text, i, run) ? -1 : CloseOf(text, i + run, run);
-			if (close <= 0)
+			if (i > textStart)
 			{
-				plain.Append(text.Slice(i, run));
-				i += run - 1;
-				continue;
+				pieces.Add((textStart, -1));
 			}
 
-			if (plain.Length > 0)
-			{
-				runs.Add((plain.ToString(), bold, italic));
-				plain.Clear();
-			}
-
-			AddMarkdownRuns(text.Slice(i + run, close), bold || run >= 2, italic || run is 1 or >= 3, runs);
-			i += run + close + run - 1;
+			delimiters.Add(FlowchartLabels.DelimiterRun.Of(c, length, i > 0 ? line[i - 1] : ' ', i + length < line.Length ? line[i + length] : ' '));
+			pieces.Add((i, delimiters.Count - 1));
+			i += length - 1;
+			textStart = i + 1;
 		}
 
-		if (plain.Length > 0)
+		if (textStart < line.Length)
 		{
-			runs.Add((plain.ToString(), bold, italic));
+			pieces.Add((textStart, -1));
 		}
-	}
 
-	/// <summary>The offset from <paramref name="start"/> of the first run of the same <paramref name="run"/> characters that is not inside a word, or -1.</summary>
-	private static int CloseOf(ReadOnlySpan<char> text, int start, int run)
-	{
-		var delimiter = text.Slice(start - run, run);
-		for (var from = start; from < text.Length;)
+		var matches = new List<(int Opener, int Closer, bool Strong)>();
+		FlowchartLabels.MatchEmphasis(delimiters, matches);
+
+		var opens = new bool[delimiters.Count];
+		var closes = new bool[delimiters.Count];
+		foreach (var (opener, closer, _) in matches)
 		{
-			var at = text[from..].IndexOf(delimiter);
-			if (at < 0)
-			{
-				return -1;
-			}
-
-			if (!Intraword(text, from + at, run))
-			{
-				return from + at - start;
-			}
-
-			from += at + 1;
+			opens[opener] = true;
+			closes[closer] = true;
 		}
 
-		return -1;
-	}
+		// marked's text tokens end where strong or emphasis starts or ends, and markdownToLines starts a word at each.
+		// The characters an opener has left come before what it opens, and those a closer has left come after.
+		var runs = new List<(string, bool, bool)>();
+		var text = new StringBuilder();
+		var (bold, italic) = (false, false);
+		void Flush()
+		{
+			if (text.Length > 0)
+			{
+				runs.Add((text.ToString(), bold, italic));
+				text.Clear();
+			}
+		}
 
-	private static bool Intraword(ReadOnlySpan<char> text, int at, int run) =>
-		text[at] == '_' && at > 0 && at + run < text.Length && char.IsLetterOrDigit(text[at - 1]) && char.IsLetterOrDigit(text[at + run]);
+		var lastRun = -1;
+		for (var p = 0; p < pieces.Count; p++)
+		{
+			var (start, run) = pieces[p];
+			if (run >= 0 && closes[run])
+			{
+				Flush();
+			}
+
+			var end = p + 1 < pieces.Count ? pieces[p + 1].Start : line.Length;
+			var count = run < 0 ? end - start : delimiters[run].Count;
+			if (count > 0)
+			{
+				// Text after delimiter run k lies inside each pair whose opener is at k or before it and whose closer is after it.
+				var (pieceBold, pieceItalic) = (false, false);
+				foreach (var (opener, closer, strong) in matches)
+				{
+					if (run < 0 ? opener <= lastRun && lastRun < closer : opener < run && run < closer)
+					{
+						pieceBold |= strong;
+						pieceItalic |= !strong;
+					}
+				}
+
+				if ((pieceBold, pieceItalic) != (bold, italic))
+				{
+					Flush();
+					(bold, italic) = (pieceBold, pieceItalic);
+				}
+
+				text.Append(line.AsSpan(start, count));
+			}
+
+			if (run >= 0)
+			{
+				lastRun = run;
+				if (opens[run])
+				{
+					Flush();
+				}
+			}
+		}
+
+		Flush();
+		return runs;
+	}
 }

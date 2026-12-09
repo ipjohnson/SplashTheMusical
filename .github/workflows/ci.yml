@@ -49,7 +49,11 @@ jobs:
       - name: Build
         run: dotnet build SplashTheMusical.slnx
 
+      # LedgerTests writes the label differences of every corpus case into the stm-svg artifact, and the l4 job passes
+      # them on to the site in the comparison artifact.
       - name: Test
+        env:
+          STM_LABEL_REPORT: ${{ github.workspace }}/.artifacts/stm/labels.json
         run: dotnet test --solution SplashTheMusical.slnx --no-build
 
       - name: Check formatting
@@ -244,11 +248,13 @@ jobs:
   # process, and allocates no byte more, or is held to its row of docs/benchmarks/over-budget.txt. Each render-attributes
   # row is held to a factor of STM's render. The render of a case Mermaider draws unlike STM, such as one in the handDrawn
   # look, is held to its lines of docs/benchmarks/own-budget.txt instead of Mermaider's row. It runs on macOS, as the benchmarks job does, because the listed ratios are
-  # that runner's. The benchmarks job holds the same rows on main, weekly and on a labelled pull request.
+  # that runner's. The benchmarks job holds the same rows on main, weekly and on a labelled pull request. Only a row over
+  # its line fails. A row under its line prints the line to set, and after the merge the own-budget-record job sets the
+  # bytes lines. It also runs when that job dispatches CI on its branch, so the bot pull request gets this check.
   budget:
     name: budget (${{ matrix.job }})
     needs: gate
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/records/'))
     runs-on: macos-latest
     timeout-minutes: 45
     strategy:
@@ -266,6 +272,128 @@ jobs:
       - name: Fail when a parse or render row is over its budget
         run: dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- budget docs/benchmarks/mermaider-baseline.md --paired --jobs ${{ matrix.job }}
 
+  # The bytes lines of docs/benchmarks/own-budget.txt on each push to main, counted on macos-latest, the runner whose
+  # numbers the file holds. A pull request fails only when a row allocates more than its line, so main owns the lines.
+  # The writer counts each row in a process of its own after its warmup, the JIT ones with PairedRuns.WithoutDynamicPgo,
+  # as the budget job does, and rewrites only the bytes lines. The job can only read, and hands the file on as the
+  # own-budget artifact when it changed. A newer push to main cancels the count of an older one.
+  own-budget-bytes:
+    name: own-budget bytes
+    needs: gate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    concurrency:
+      group: own-budget-bytes
+      cancel-in-progress: true
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Count the bytes of the own-budget rows under JIT and native AOT
+        run: dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- budget --bytes-only --write-own --jobs JIT,AOT
+
+      - name: Compare the lines with main's
+        id: diff
+        run: |
+          if git diff --quiet -- docs/benchmarks/own-budget.txt; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff -- docs/benchmarks/own-budget.txt
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload the rewritten file
+        if: steps.diff.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: own-budget
+          path: docs/benchmarks/own-budget.txt
+          retention-days: 7
+
+  # The only job of this workflow that may write. It runs no code of the repository, only git and gh. When the bytes
+  # changed it pushes main and the rewritten file to records/own-budget, Budget.RecordBranch, and opens one pull request
+  # from it or updates the open one. When they did not, it closes an open one, whose lines main already has. A push or
+  # pull request of GITHUB_TOKEN starts no workflow, so without the secret RECORDS_PR_TOKEN, a fine-grained token with
+  # contents and pull requests write access, it starts ci.yml on the branch with workflow_dispatch. GITHUB_TOKEN needs
+  # the repository setting "Allow GitHub Actions to create and approve pull requests".
+  own-budget-record:
+    name: own-budget pull request
+    needs: own-budget-bytes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: own-budget-record
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ secrets.RECORDS_PR_TOKEN || github.token }}
+      DISPATCH_CI: ${{ secrets.RECORDS_PR_TOKEN == '' }}
+      BRANCH: records/own-budget
+      CHANGED: ${{ needs.own-budget-bytes.outputs.changed }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.own-budget-bytes.outputs.changed == 'true'
+        with:
+          name: own-budget
+          path: .artifacts/own-budget
+
+      - name: Push the lines and open or update the pull request, or close it
+        shell: bash
+        run: |
+          set -euo pipefail
+          pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')"
+          if [ "$CHANGED" != true ]; then
+            if [ -n "$pr" ]; then
+              gh pr close "$pr" --repo "$GITHUB_REPOSITORY" --delete-branch \
+                --comment "Main at $GITHUB_SHA allocates what docs/benchmarks/own-budget.txt says on every row, so these lines are not needed. $RUN_URL"
+            fi
+            exit 0
+          fi
+
+          cp .artifacts/own-budget/own-budget.txt docs/benchmarks/own-budget.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh auth setup-git
+          git switch -c "$BRANCH"
+          git commit -m "Set the bytes lines of own-budget.txt to main's at ${GITHUB_SHA::9}" -- docs/benchmarks/own-budget.txt
+          {
+            echo "Sets the bytes lines of \`docs/benchmarks/own-budget.txt\` to what main at $GITHUB_SHA allocates on macos-latest,"
+            echo "as \`mise run own-budget-bytes\` counted them in $RUN_URL. A pull request fails only when a render allocates more"
+            echo "than its line, so main owns the lines and this pull request lowers or raises them after a merge."
+            echo
+            echo '```diff'
+            git diff HEAD~1 -- docs/benchmarks/own-budget.txt
+            echo '```'
+          } > .artifacts/own-budget/body.md
+          # The branch is main and one commit, so a newer count replaces it.
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --repo "$GITHUB_REPOSITORY" --body-file .artifacts/own-budget/body.md
+          else
+            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+              --title "Set own-budget.txt's bytes lines to main's" --body-file .artifacts/own-budget/body.md
+          fi
+
+          if [ "$DISPATCH_CI" = true ]; then
+            gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+          fi
+
   # STM's stages and the Mermaider baseline, measured on the same runner. docs/benchmarks/stm.md and
   # docs/benchmarks/mermaider-baseline.md are committed from this job's artifact, because a developer's machine runs other
   # work while it measures. The budget step holds STM's parse rows to Mermaider's rows of this run. A shared runner can slow
@@ -274,10 +402,11 @@ jobs:
   # Mermaider's is over 1. Allocation is read from the two files, and a row that allocates more fails at once.
   # It runs on the weekly schedule, on workflow_dispatch and on a pull request with the benchmarks label, and not on a push
   # to main, because it takes 80 to 90 minutes of a macOS runner and the budget job already holds every pull request.
+  # The dispatch of a records/ branch's bot pull request does not run it.
   benchmarks:
     name: benchmarks
     needs: gate
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'benchmarks')
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/records/')) || contains(github.event.pull_request.labels.*.name, 'benchmarks')
     runs-on: macos-latest
     timeout-minutes: 120
     steps:
@@ -323,11 +452,17 @@ jobs:
   # each under the hash of the inputs it was made from, so a run redraws only the cases whose inputs changed. Only a push
   # to main saves it, and every run restores the newest. The weekly scheduled run skips it, because a runner image can change the fonts Chromium falls
   # back to without changing ImageOS.
+  #
+  # The oracle output must match the commit. corpus/l4 need not: a run off main fails only when a case is worse than
+  # its committed outcome, and a run on main hands a stale corpus/l4 to the l4-records job.
   l4:
     name: l4 and oracle freshness
     needs: gate
     runs-on: macos-latest
     timeout-minutes: 120
+    outputs:
+      l4-compared: ${{ steps.l4.outputs.compared }}
+      l4-stale: ${{ steps.l4.outputs.stale }}
     env:
       ORACLE_CASE_CACHE: ${{ github.event_name != 'schedule' && format('{0}/.artifacts/cache/oracle-corpus', github.workspace) || '' }}
       STM_RASTER_CACHE: ${{ github.event_name != 'schedule' && format('{0}/.artifacts/cache/stm-raster', github.workspace) || '' }}
@@ -431,8 +566,8 @@ jobs:
             .artifacts/corpus/raster
           key: l4-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.image.outputs.name }}-${{ github.run_id }}
 
-      # .github/workflows/site.yml adds these rasters and scores to the site's comparison data as a snapshot of this
-      # commit, also when a later step of this job fails.
+      # .github/workflows/site.yml, which the site job starts when this job ends, adds these rasters, scores and label
+      # differences to the site's comparison data as a snapshot of this commit, also when a later step of this job fails.
       - name: Upload the comparison artifact
         if: ${{ !cancelled() && steps.raster.outcome == 'success' && github.event_name == 'push' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -441,22 +576,60 @@ jobs:
           path: |
             .artifacts/corpus/raster/**/*.png
             .artifacts/stm/raster
+            .artifacts/stm/labels.json
             .artifacts/raster/scores.txt
           if-no-files-found: error
           retention-days: 7
 
-      # The oracle output is every facts, boxes, dagre and ELK file of corpus/, so a committed .elk.txt that differs from
-      # what the pinned mermaid.js writes, a missing one and a stale one all fail here.
-      - name: Fail when the committed oracle output or corpus/l4 is stale
+      # The oracle output is every facts, boxes, dagre and ELK file of corpus/ outside corpus/l4, so a committed .elk.txt
+      # that differs from what the pinned mermaid.js writes, a missing one and a stale one all fail here.
+      - name: Fail when the committed oracle output is stale
         if: ${{ !cancelled() && steps.raster.outcome == 'success' }}
         run: |
-          changed=$(git status --porcelain -- corpus)
+          changed=$(git status --porcelain -- corpus ':(exclude)corpus/l4')
           if [ -n "$changed" ]; then
             echo "$changed" | head -50
-            git diff --stat -- corpus | tail -1
-            echo "::error::The committed corpus output differs from what the pinned mermaid.js and STM write. Run mise run raster and commit corpus/, or take the files of this run's oracle-corpus artifact."
+            git diff --stat -- corpus ':(exclude)corpus/l4' | tail -1
+            echo "::error::The committed oracle output differs from what the pinned mermaid.js writes. Run mise run oracle and commit corpus/, or take the files of this run's oracle-corpus artifact."
             exit 1
           fi
+
+      # raster.mjs rewrote corpus/l4, so the committed files are read from the commit. A run off main fails only when a
+      # case is worse than its committed outcome. A run on main does not fail here, and the l4-records job takes a stale
+      # corpus/l4 from it.
+      - name: Fail when an L4 outcome is worse than the committed one
+        id: l4
+        if: ${{ !cancelled() && steps.raster.outcome == 'success' }}
+        env:
+          ON_MAIN: ${{ github.ref == 'refs/heads/main' }}
+        run: |
+          mkdir -p .artifacts/l4-committed .artifacts/l4-records
+          git archive HEAD corpus/l4 | tar -xf - -C .artifacts/l4-committed
+          status=0
+          node tools/oracle/l4-compare.mjs .artifacts/l4-committed/corpus/l4 corpus/l4 > .artifacts/l4-records/compare.txt || status=$?
+          cat .artifacts/l4-records/compare.txt
+          echo "compared=true" >> "$GITHUB_OUTPUT"
+          if [ -n "$(git status --porcelain -- corpus/l4)" ]; then
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+            cp -R corpus/l4 .artifacts/l4-records/l4
+          fi
+          if [ "$status" -ne 0 ]; then
+            if [ "$ON_MAIN" = true ]; then
+              echo "::warning::An L4 outcome of this commit is worse than the committed one. The l4-records pull request records it."
+            else
+              echo "::error::An L4 outcome is worse than the committed one. Each worse line above names the case, the committed outcome and this run's. Fix the case, or commit corpus/l4 from mise run raster or this run's oracle-corpus artifact to accept it."
+              exit 1
+            fi
+          fi
+
+      - name: Upload the corpus/l4 this run wrote
+        if: ${{ !cancelled() && steps.l4.outputs.stale == 'true' && github.ref == 'refs/heads/main' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: l4-records
+          path: .artifacts/l4-records
+          if-no-files-found: error
+          retention-days: 7
 
       # The oracle output depends on the runner's fonts, so a machine other than macOS cannot write the committed files.
       # When the check above fails, this run's rewritten and new corpus files, such as the .elk.txt files, are uploaded
@@ -495,6 +668,112 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # main owns corpus/l4. When the l4 job of a run on main rewrote it, this job commits the rewritten files on the branch
+  # records/l4 and opens one pull request, or updates the open one. When corpus/l4 is current, it closes the open one.
+  # It runs no code of the commit, only git and gh, so the l4 job, which runs the commit's code, needs no write access.
+  #
+  # A pull request or push of GITHUB_TOKEN starts no workflow. With the secret RECORDS_PR_TOKEN, a fine-grained token
+  # with contents and pull requests write access, the job pushes and opens the pull request with it, and CI runs as on
+  # any pull request. Without it, the job uses GITHUB_TOKEN, which needs the repository setting "Allow GitHub Actions to
+  # create and approve pull requests", and starts ci.yml on the branch with workflow_dispatch.
+  l4-records:
+    name: l4 records pull request
+    needs: l4
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.l4.outputs.l4-compared == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: l4-records
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      BRANCH: records/l4
+      TITLE: Refresh corpus/l4 from main
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.l4.outputs.l4-stale == 'true'
+        with:
+          name: l4-records
+          path: .artifacts/l4-records
+
+      # GitHub refuses a pull request body over 65,536 characters, and the comparison can be longer.
+      - name: Push corpus/l4 and open or update the pull request, or close it when corpus/l4 is current
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RECORDS_PR_TOKEN || github.token }}
+          DISPATCH_CI: ${{ secrets.RECORDS_PR_TOKEN == '' }}
+          STALE: ${{ needs.l4.outputs.l4-stale == 'true' }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.ref_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open=$(gh pr list --repo "$REPO" --head "$BRANCH" --base "$BASE" --state open --json number --jq '.[0].number // empty')
+          if [ "$STALE" != true ]; then
+            if [ -n "$open" ]; then
+              gh pr close "$open" --repo "$REPO" --delete-branch --comment "corpus/l4 on $BASE at $GITHUB_SHA matches what STM draws, as $RUN_URL found."
+            fi
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh auth setup-git
+          rm -rf corpus/l4
+          cp -R .artifacts/l4-records/l4 corpus/l4
+          git switch -c "$BRANCH"
+          git add -A corpus/l4
+          git commit -m "$TITLE at ${GITHUB_SHA::9}"
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          {
+            echo "Rewrites \`corpus/l4\` with the outcomes that the l4 job of $RUN_URL found on $BASE at $GITHUB_SHA."
+            echo "A pull request's l4 job fails only on a case that is worse than its committed outcome, so a merge leaves \`corpus/l4\` stale until this pull request merges."
+            echo "Each line below is the kind of change, the case and its outcomes, committed first. A \`worse\` line is a case that $BASE made worse."
+            echo
+            echo '```'
+            cat .artifacts/l4-records/compare.txt
+            echo '```'
+          } > .artifacts/l4-records/body.md
+          if [ "$(wc -c < .artifacts/l4-records/body.md)" -gt 60000 ]; then
+            head -c 60000 .artifacts/l4-records/body.md > .artifacts/l4-records/body-cut.md
+            printf '\n```\n\n---\nThe comparison is cut here. The log of %s has all of it.\n' "$RUN_URL" >> .artifacts/l4-records/body-cut.md
+            mv .artifacts/l4-records/body-cut.md .artifacts/l4-records/body.md
+          fi
+          if [ -n "$open" ]; then
+            gh pr edit "$open" --repo "$REPO" --title "$TITLE" --body-file .artifacts/l4-records/body.md
+          else
+            gh pr create --repo "$REPO" --base "$BASE" --head "$BRANCH" --title "$TITLE" --body-file .artifacts/l4-records/body.md
+          fi
+          if [ "$DISPATCH_CI" = true ]; then
+            gh workflow run ci.yml --repo "$REPO" --ref "$BRANCH"
+          fi
+
+  # Starts .github/workflows/site.yml once the l4 job ends, so the site gets this commit's comparison artifact without
+  # waiting for the macOS build and the own-budget job. A run whose gate failed has no artifact, and the site is then
+  # deployed with the data it has.
+  site:
+    name: start the site deploy
+    needs: l4
+    if: ${{ !cancelled() && github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Start the site workflow
+        env:
+          COMMIT_DATE: ${{ github.event.head_commit.timestamp }}
+        run: |
+          gh workflow run site.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+            -f ci-run="$GITHUB_RUN_ID" -f commit="$GITHUB_SHA" -f commit-date="$COMMIT_DATE"
+
   # The oracle round trip of the parity plan's section 7, which mise run oracle-roundtrip runs locally: mermaid.js must read
   # STM's text of every accepted corpus case of a supported type as it reads the case, and accept a sample of random
   # documents of each generator. The random documents come from OracleSampleTests.DefaultSeed, so each run tests the same
@@ -528,8 +807,8 @@ jobs:
       - name: Let Chromium start its sandbox
         run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
 
-      - name: Test the upstream tools' version choice, mermaid 12 and 13 layouts, the ELK probe, the curve names, L4's scores and caches, the stage totals and the site's scripts
-        run: node --test tools/oracle/raster.test.mjs tools/upstream/versions.test.mjs tools/corpus/layout.test.mjs tools/oracle/dumps.test.mjs tools/oracle/elk-probe.test.mjs tools/oracle/curve-names.test.mjs tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/layered-layout/stage-totals.test.mjs
+      - name: Test the upstream tools' version choice, mermaid 12 and 13 layouts, the ELK probe, the curve names, L4's scores, caches and comparison with the committed outcomes, the stage totals and the site's scripts
+        run: node --test tools/oracle/raster.test.mjs tools/oracle/l4-compare.test.mjs tools/upstream/versions.test.mjs tools/corpus/layout.test.mjs tools/oracle/dumps.test.mjs tools/oracle/elk-probe.test.mjs tools/oracle/curve-names.test.mjs tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/layered-layout/stage-totals.test.mjs
 
       - name: Write STM's text of every accepted case and of random documents
         run: |

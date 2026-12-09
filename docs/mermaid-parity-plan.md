@@ -613,8 +613,14 @@ mermaid.js accepts 4,055 of today's 4,364 cases and refuses 309. The refused one
   and order of nodes per axis, each box overlapping its counterpart by at least 80%, and no overlap that mermaid.js
   does not have. Tolerances are set per diagram type and only tighten.
 - **L4** rasterizes both SVGs in the same Chromium, so differences come from the SVG and not from the rasterizer. It
-  scores structural similarity. The starting threshold is 0.90 for types on a ported layout, and L4 is report-only for
-  force-directed types.
+  scores structural similarity over the whole raster, and a case passes when that mean is at least the type's threshold.
+  The starting threshold is 0.90 for types on a ported layout, and L4 is report-only for force-directed types. L4 also
+  reports the worst region, the least mean over one 32 by 32 pixel block, and marks it on the side-by-side image,
+  because a local difference such as one label with another text barely moves the mean. The worst region is reported
+  and not judged. A floor of 0.6 on it failed only 53 of 133 one-word label changes planted in passing cases, and it
+  failed 192 cases that pass today, many of them for text or arrows 1 to 3 pixels off. Random text that mermaid.js draws
+  by design, gitGraph's generated commit ids, is drawn the same on both sides before scoring. `tools/oracle/README.md`
+  describes both scores.
 
 ### Font control
 
@@ -625,8 +631,9 @@ the same font files. Text width then stops being a source of difference, and wha
 ### Parity ledger
 
 - One ledger file per diagram type lists every accepted difference at L0 to L3 under a category: `by-design`,
-  `out-of-scope` or `bug` with an issue reference. L4 outcomes are committed per case in `corpus/l4/<type>.txt`, and the L4
-  job fails when they change.
+  `out-of-scope` or `bug` with an issue reference. L4 outcomes are committed per case in `corpus/l4/<type>.txt`. A pull
+  request's L4 job fails only when a case is worse than its committed outcome. main owns the files: a run on main that
+  finds them stale opens or updates one bot pull request with the rewritten files.
 - A new difference fails. A listed difference that no longer occurs fails, so the ledger cannot go stale.
 - The count of `bug` entries per type is published in the parity report, counted from the ledger, and should
   only go down within a mermaid version.
@@ -657,6 +664,7 @@ oracle and STM and keeps any case where acceptance or facts differ. Minimized fi
 - Pull request CI runs unit tests, L0 to L3 on JIT and native AOT, the budget check of the committed benchmarks and of
   the pull request's own parse and render rows, the size check and the API diff. None of them needs Node.
 - A second job with Node runs L4 and checks that the committed oracle output is what the pinned mermaid.js produces.
+  It fails a pull request on an L4 case that is worse than its committed outcome, not on a stale `corpus/l4`.
 
 ## 8. Staying current with mermaid.js
 

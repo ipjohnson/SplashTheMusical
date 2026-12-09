@@ -4,7 +4,7 @@ A look decides how STM draws every diagram: its colours, line weights, corners, 
 names. With no look named, STM draws mermaid.js's own look. Every `Mermaid` also knows ten looks of STM's own: three
 looks each in a light and a dark palette, and four that draw shadows, glows and sheens:
 
-```cs
+```csharp
 var mermaid = new Mermaid(new MermaidOptions { Look = "calm" });
 
 // Or per render, such as when the app switches to dark mode.
@@ -89,7 +89,9 @@ A `LookDesign` describes a look as STM's own are described: a name, a `LookPalet
 a `LookShadow` and a `LookSheen`, which may be `null`. `ToLook` makes the look, and the host writes no theme variable and
 no CSS. Each of STM's looks gives its design, as a starting point:
 
-```cs
+```csharp
+using SplashTheMusical.Looks;
+
 var lift = StmLook.Lift.Design;
 var acme = (lift with
 {
@@ -120,8 +122,88 @@ outlines and wide spacing take more room than an app's panels give.
 
 ## A look of your own
 
-A host can write its own look by implementing `IDiagramLook`: config defaults, a theme, styles for class names and
-options. The
-[README](https://github.com/ipjohnson/SplashTheMusical#a-look-of-your-own) shows one, and
+A host implements `IDiagramLook`, gives its looks to `Mermaid`, and names one in `MermaidOptions.Look` or
+`RenderOptions.Look`. Or it passes the object in `DiagramLook`, where the cache compares it by reference. A look gives
+config defaults, themes, styles for class names and options. Each but the name has a default.
+
+```csharp
+using SplashTheMusical;
+using SplashTheMusical.Looks;
+
+var mermaid = new Mermaid(new MermaidOptions { Look = "my-calm" }, looks: [new CalmLook()]);
+
+sealed class CalmLook : IDiagramLook
+{
+	public string Name => "my-calm";
+
+	// Under the site config, the front matter and the directives, which override it unless LockedKeys locks a key.
+	public MermaidValue? ConfigDefaults { get; } = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>
+	{
+		["theme"] = MermaidValue.FromString("neutral"),
+		["fontFamily"] = MermaidValue.FromString("Liberation Sans"),
+	});
+
+	public IReadOnlyList<LookClass> Classes { get; } = [new LookClass("done", ["fill:#2e7d32", "stroke:#1b5e20"])];
+
+	// Opaque boxes behind edge labels, no edge label on another label or a node, and a smaller SVG.
+	public LookOptions Options { get; } = new() { OpaqueEdgeLabels = true, SeparateEdgeLabels = true, CompactOutput = true };
+}
+```
+
+A `classDef done` in a diagram wins over the look's class `done`. A look of the same name as one of STM's own replaces
+it. With dependency injection, every `IDiagramLook` the container holds is given to the `Mermaid` it registers.
+`LookOptions` can hold a `Shadow` and a `Sheen` too.
 [docs/looks-and-svg-writers.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/looks-and-svg-writers.md)
 is the design.
+
+## Compact output
+
+`LookOptions.CompactOutput` writes a smaller SVG that draws the same picture, in either output. It writes only the
+markers, filters and gradients the diagram names, coordinates to 2 decimals, each class name once and no empty groups.
+The large benchmark flowchart is 21% smaller in the stylesheet output and 30% smaller in the attribute output. STM's own
+looks turn it on, and mermaid.js's look leaves it off. A look that changes nothing else draws mermaid.js's diagrams
+smaller:
+
+```csharp
+using SplashTheMusical.Looks;
+
+var compact = new Mermaid(new MermaidOptions { Look = "compact" }, looks: [new CompactLook()]);
+
+sealed class CompactLook : IDiagramLook
+{
+	public string Name => "compact";
+
+	public MermaidValue? ConfigDefaults => null;
+
+	public LookOptions Options { get; } = new() { CompactOutput = true };
+}
+```
+
+## Colour schemes
+
+`ColorSchemeLook` draws every diagram type in colours derived from a background and a foreground colour, and
+optionally an accent, a line and a muted colour. Label text has a contrast of at least 4.5 to 1 on its fill, and the
+classes `idle`, `active`, `done` and `blocked` get colours of the scheme. Give two colours:
+
+```csharp
+using SplashTheMusical.Looks;
+
+var brand = new ColorSchemeLook("brand", new ColorScheme("#fdfcf8", "#2b2b2b"));
+var branded = new Mermaid(new MermaidOptions { Look = "brand" }, looks: [brand]);
+```
+
+Or name one of the 15 built-in schemes, the palettes of Mermaider, which every `Mermaid` knows: `scheme-zinc-light`,
+`scheme-zinc-dark`, `scheme-tokyo-night`, `scheme-tokyo-night-storm`, `scheme-tokyo-night-light`,
+`scheme-catppuccin-mocha`, `scheme-catppuccin-latte`, `scheme-nord`, `scheme-nord-light`, `scheme-dracula`,
+`scheme-github-light`, `scheme-github-dark`, `scheme-solarized-light`, `scheme-solarized-dark` and `scheme-one-dark`.
+
+```csharp
+var nord = new Mermaid(new MermaidOptions { Look = "scheme-nord" });
+string dark = nord.RenderSvg(source);
+string light = nord.RenderSvg(source, new RenderOptions { Look = "scheme-nord-light" });
+```
+
+STM draws no background, so paint the scheme's `ColorScheme.Background` behind the SVG. `ColorSchemeLook.BuiltIn`
+gives the colours of each built-in scheme. A colour the scheme refuses, such as one that is not opaque, throws
+`ArgumentException` when the look is made. The scheme is a theme, so it works in both SVG outputs, and a site config or
+a diagram that names another `theme` draws in that theme.

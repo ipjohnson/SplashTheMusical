@@ -44,7 +44,12 @@
 .compare-large { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .compare-large figure { margin: 0; }
 .compare-large figcaption { font-weight: 600; margin-bottom: 4px; }
-.compare-large img { display: block; max-width: 100%; background: #fff; border: 1px solid var(--vp-c-divider); border-radius: 4px; }
+.compare-marked {
+	position: relative; width: fit-content; max-width: 100%;
+	background: #fff; border: 1px solid var(--vp-c-divider); border-radius: 4px;
+}
+.compare-large img { display: block; max-width: 100%; }
+.compare-region { position: absolute; box-sizing: border-box; border: 2px solid #e00000; pointer-events: none; }
 .compare-large .compare-missing { min-height: 120px; border-radius: 4px; }
 .compare-slider { width: 100%; }
 .compare-history { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0; }
@@ -54,6 +59,10 @@
 }
 .compare-step.active { border-color: var(--vp-c-brand-1); }
 .compare-step img, .compare-step .compare-missing { height: 80px; width: 100%; object-fit: contain; background: #fff; }
+.compare-none { font-style: italic; color: var(--vp-c-text-2); }
+.vp-doc .compare-labels code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.compare-ledger-comment { margin-top: 4px; font-size: 12px; line-height: 1.4; color: var(--vp-c-text-2); }
+.compare-labels-differ { color: var(--vp-c-yellow-1); font-weight: 600; }
 .compare-source { max-height: 400px; overflow: auto; }
 .vp-doc .compare-source code { white-space: pre; }
 

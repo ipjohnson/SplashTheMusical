@@ -9,8 +9,8 @@
   ],
   "$defs": {
     "presetName": {
-      "description": "build shows each element in natural order, trace runs a dot along each edge in source order, flow marches dashes along every edge, and pulse pulses each node's outline in natural order.",
-      "enum": ["build", "trace", "flow", "pulse"]
+      "description": "auto plays the preset that fits the diagram's type, build shows each element in natural order, trace runs a dot along each edge in source order, flow marches dashes along every edge, and pulse pulses each node's outline in natural order.",
+      "enum": ["auto", "build", "trace", "flow", "pulse"]
     },
     "block": {
       "type": "object",
@@ -355,6 +355,17 @@
             }
           ]
         },
+        "run": {
+          "description": "A state diagram runs the route: a ring marks the current state, and each transition's event travels its edge. [*] is a start or end state, and a value that starts with it is quoted, such as \"[*] -> Idle -> Loading\".",
+          "$ref": "#/$defs/route"
+        },
+        "try": {
+          "description": "A state diagram refuses one transition: the token stops short, or the reason runs from state to state when the machine has no such transition, and the ring stays where it was.",
+          "oneOf": [
+            { "$ref": "#/$defs/tryAction" },
+            { "type": "array", "items": { "$ref": "#/$defs/tryAction" }, "minItems": 1 }
+          ]
+        },
         "label": {
           "description": "The step's caption.",
           "type": "string"
@@ -392,7 +403,23 @@
         { "required": ["ping"] },
         { "required": ["stream"] },
         { "required": ["draw"] },
-        { "required": ["erase"] }
+        { "required": ["erase"] },
+        { "required": ["run"] },
+        { "required": ["try"] }
+      ]
+    },
+    "tryAction": {
+      "oneOf": [
+        { "$ref": "#/$defs/route" },
+        {
+          "type": "object",
+          "properties": {
+            "route": { "$ref": "#/$defs/route" },
+            "reason": { "type": ["string", "number"] }
+          },
+          "required": ["route"],
+          "additionalProperties": false
+        }
       ]
     },
     "route": {

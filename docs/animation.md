@@ -14,7 +14,8 @@ ipjohnson/SplashTheMusical#501, by `FocusLowering` and `AttentionDrawing`, the [
 `hang`, `fail`, `cut`, `restore`, `cascade`, `retry`, `scale`, `recover` and `ghost` of ipjohnson/SplashTheMusical#503,
 the [message actions](#message-actions) of ipjohnson/SplashTheMusical#504, by `AnimationMessages` and
 `MessageDrawing`, and the [endings](#endings) of ipjohnson/SplashTheMusical#506, by `AnimationReader` and
-`AnimationEndings`. Its
+`AnimationEndings`. State diagrams animate too, with the [state diagram](#state-diagrams) actions `run` and `try` of
+ipjohnson/SplashTheMusical#511, and every action and highlight the flowchart has. Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -37,6 +38,10 @@ caption for each step. So steps are part of the model, and every output can be p
   as a choice.
 - `stm animate --expand` prints the tracks and marks any basic form becomes, so an author can start with a word and
   edit the result.
+- An agent that has the `SplashTheMusical` package finds the skill `skills/splashthemusical-animate/SKILL.md` in it,
+  which says which action tells which story, how to name targets and which YAML values need quotes. Its source is
+  `src/SplashTheMusical/skills/splashthemusical-animate/SKILL.md`. A change that adds a preset or an action adds its
+  row to the skill's tables.
 - Every form resolves to a list of steps, each with a begin, an end and a label, which a host shows as "Step 3 of 6"
   with previous and next buttons.
 - A diagram plays as soon as it is shown. After its last step it holds the final state for a rest, returns to the
@@ -169,6 +174,7 @@ A preset is one word, or a map with `preset` and its options.
 
 | Preset | What it does |
 |---|---|
+| `auto` | Plays the story that fits the diagram's type, as [auto](#auto) gives it. |
 | `build` | Starts empty and shows each element in the diagram's natural order. |
 | `trace` | Shows the whole diagram and runs a dot along each edge, one edge per step, in the order the source declares the edges, with the edge highlighted during its step. |
 | `flow` | Shows the whole diagram and marches dashes along every edge for the whole cycle. It has one step. |
@@ -201,8 +207,29 @@ actions, given under [step labels](#step-labels). In steps, the presets are:
 | `flow` | One step, `flow` of every edge | One step, `flow` of the route's edges |
 | `pulse` | `highlight` of each position's nodes, or of each message on a sequence diagram | `highlight` of each node of the route, or of the messages between each two participants |
 
-`only` leaves out the elements it does not name, and each step it leaves empty. `from` applies to `build` and `pulse` on a
-graph, and only without `path`.
+`only` leaves out the elements it does not name, and each step it leaves empty. `from` applies to `auto`, `build` and
+`pulse` on a graph, and only without `path`.
+
+### Auto
+
+`auto` becomes one of the other presets, so an author animates a diagram with one word and gets the story its type
+tells. `auto` never builds, because showing a diagram piece by piece tells no story.
+
+| Type | `auto` becomes |
+|---|---|
+| Flowchart | `flow` along the longest path from a starting node |
+| Sequence | `trace`: a dot along each message in source order |
+| State | A `run` of each transition in the order the source gives them, one per step |
+
+The longest path starts at `from`, or else at a root, a node no edge enters, or at the first node no pass from the
+roots reaches. A depth-first pass from each start leaves out each edge back to a node the pass is still in, so the path
+visits each node once. Of the longest paths, the one with the earliest start and then the earliest declared edges is
+taken. A flowchart without edges has no path, and `auto` flows nothing. With `path`, `auto` runs its preset along that
+route instead, and on a state diagram runs each transition of the route in its own step.
+
+A diagram module gives its auto through `IAnimationOrder.Auto`, as an `AnimationAuto` with the preset and the path. A
+type whose module returns no auto reports `OptionNotApplicable`, and its message names the presets the type has.
+`stm animate --expand` prints the tracks and marks `auto` became.
 
 ### Natural order
 
@@ -211,7 +238,7 @@ the layered engine, and `stm animate --expand` needs no layout.
 
 | Type | Natural order |
 |---|---|
-| Flowchart, state, class, ER, requirement, block | Breadth first from the roots, a root being a node no edge enters, in declaration order. Nodes a breadth-first pass does not reach start a pass from the first of them in declaration order, after the positions of the passes before it. An edge comes in the step after its source. A subgraph or composite state comes with its first child. |
+| Flowchart, state, class, ER, requirement, block | Breadth first from the roots, a root being a node no edge enters, in declaration order. Nodes a breadth-first pass does not reach start a pass from the first of them in declaration order, after the positions of the passes before it. An edge comes in the step after its source. A subgraph or composite state comes with its first child. A pass follows a composite state to each of its regions and to its own start state, so a composite comes with the transition that enters it and its start state after it. |
 | Sequence, ZenUML | Participants are visible from the start and are no step. Each message is a step, in source order, with its notes and activations. Notes and activations are no target yet, so they are visible from the start. |
 | Gantt | Tasks by start, then in source order. Sections come with their first task. |
 | Pie, quadrant, XY chart | Entries in source order. Axes and titles come first, in one step. |
@@ -261,6 +288,7 @@ animation:
 | `stream` | Runs a continuous flow of tokens along the target links for the step, or for the whole animation. |
 | `draw` | Draws the target links from their source, their arrowheads landing on arrival. They are hidden until then. |
 | `erase` | Takes the target links back to their source and hides them. |
+| `run`, `try` | On a state diagram, the [state diagram](#state-diagrams) actions: the machine follows a route of transitions, or refuses one. |
 
 `travel`, `ping` and `stream` also take a map, which [message actions](#message-actions) gives.
 
@@ -305,7 +333,8 @@ The actions expand to tracks as follows, and the [fixtures](#contract) hold the 
 | `stream` | `travel` from the step's begin for the whole step, or from 0 for the cycle with `always`, with `stream` of its rate |
 | `draw`, `erase` | `travel` from the step's begin for the whole step, a route's hops one after another, with `draw: true` or `erase: true` |
 
-The failure actions expand as [failure actions](#failure-actions) says.
+The failure actions expand as [failure actions](#failure-actions) says, and `run` and `try` as
+[state diagrams](#state-diagrams) says.
 
 A step's tracks follow its actions in source order, and each action's tracks follow its targets. The `opacity`,
 `scale`, `dash`, `role`, `badge`, `count`, `meter`, `focus`, `callout`, `cut`, `ghost` and `replicas` of one target are
@@ -567,6 +596,49 @@ The root's size and view box grow to hold them. `FocusLowering` multiplies the d
 `opacity`, one track per element, so both players and `FrameAt` read one opacity. The manifest's `view` and the
 stylesheet output's view group carry the view.
 
+### State diagrams
+
+A state diagram animates as a machine running:
+
+```yaml
+animation:
+  steps:
+    - label: A fetch that times out
+      run: "[*] -> Idle -> Loading -> Error"
+    - label: Retry, and this time it loads
+      run: Error -> Idle -> Loading -> Ready
+    - label: Ready cannot go straight to Error
+      try: { route: Ready -> Error, reason: no transition }
+```
+
+| Action | Form | What the viewer sees |
+|---|---|---|
+| `run` | A route of transitions | A ring marks the current state. Each transition's event, its label, travels its edge as a token, or a dot when it has none, and the ring moves to the state it reaches |
+| `try` | A route of one transition, `{ route, reason }`, or a list of them | A refused transition. When the machine has it, its event travels in `fail`'s colour and stops short, with the reason as a `fail` callout on the transition. When it has none, the reason runs from state to state as a `because` in `fail`'s colour. The ring stays where it was |
+
+A route names states by id or label, as [targets](#targets) says. `A -> B` names the transition, `|fetch|` its event,
+and `[*]` the start or end state: as a route's first name, the start state with a transition to the next name, and as a
+later name, the end state with a transition from the name before. YAML reads a value that starts with `[` as a list,
+so a route that starts with `[*]` is quoted, and YAML's error for an unquoted one says so. A composite state is a
+group: a route enters it through a transition to it, `Idle -> Active`, goes on to a child through the composite's start
+state, `Active -> Working`, and leaves it through its end state, `Working -> [*] -> Done`, the hop from the end state
+taking the composite's transition to `Done`. A composite takes no ring, so the ring shows on no state between entering
+it and reaching its child.
+
+A `run` through a transition the machine does not have is an `UnknownTarget` problem that names the transitions the
+state has, such as `Ready has no transition to Error. Ready has transitions from Loading`, and so is a hop the machine
+has only the other way. `run` and `try` on another type are `PropertyNotApplicable`.
+
+They expand to tracks as the other actions do:
+
+| Action | Tracks |
+|---|---|
+| `run` | `role` of `info` on the route's first state at the step's begin, and `none` on the state the ring was on. Per hop, a `travel` of the transition with its event as the `token`, highlighted until the step ends, and at its end `none` on the state it left and `info` on the state it reaches. A step without its own `duration` lasts a `stepDuration` per hop and half of one more, `AnimationReader.RunRest`, in which the ring rests on the last state, so the step's still shows it |
+| `try` | `role` as `run` gives it to the transition's first state. A transition the machine has: a `travel` for the step with a `token` of its event `as: fail` and `ends: stall`, and with `reason` a `callout` of `{ text, as: fail }` on it until the next step begins. One it lacks: a `because` track on `from -> to` of `{ text, as: fail }` until the next step begins |
+
+The ring is `info`'s, so it draws as a `mark` of `info` does, and a `mark` or `clear` of the state changes the same
+`role` track. Each `run` and `try` moves the ring from where the last one left it.
+
 ### Highlights
 
 A diagram can make its point without a story. `highlights` lists standing highlights, which hold for the whole
@@ -690,6 +762,8 @@ name. Otherwise it is the default label of its first action:
 | `callout`, `because` | Its text, or for a `because` without one "cause → effect" with the two labels |
 | `group` | Its label, or the first node's label |
 | `cascade`, `retry` | "from → to" with the labels of the route's first and last nodes |
+| `run` | The event of a run of one transition, or else "from → to" with the labels of the route's first and last states, `[*]` for a start or end state |
+| `try` | Its reason, or "from → to" with the labels of its two states |
 | `hide`, `flow`, `clear`, `focus: all` | "Step n" |
 
 The first target is the first one of the first action that names an element the action applies to.
@@ -1279,12 +1353,17 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   sequence diagram, its round trip, their problems, their overlays and tracks, each step's frame, the manifest and the
   stylesheet output. `AnimationEndingTests` holds the endings: each ending's steps, tracks and state, the shared
   marks, the intro, the problems and the limits, the expansion, the ending the stylesheet output plays, its `metadata`
-  and its `desc`, and the manifest with each other ending's. `AnimatedSvgTests`
+  and its `desc`, and the manifest with each other ending's. `AnimationStateMachineTests` holds the state diagram:
+  the ring and the events of `run`, both forms of `try`, `[*]` and composite states in a route, `auto`, `build` of a
+  composite, the problems, the round trip of the expansion and both outputs, and the browser check draws `state/run-try`,
+  `state/auto`, `state/composite-build` and `state/composite-run`. `AnimatedSvgTests`
   holds the fixtures' manifests, the rules of `manifest.schema.json` on every preset of both types and on tracks of
   each property, the base and the layers stacked in manifest order against the still's elements in order, byte for
   byte, `FrameAt` at sampled times and `FrameAtStep` at each step,
   the limits, the deadline, the token and the allocations of `Render`, and that `Render` of a still diagram allocates
   no more than `RenderSvg`. `StmRenderAnimatedTests` holds `stm render`, `--animated` and `--bundle`.
+  `AnimationSkillTests` parses each `mermaid` example of the agent skill and fails on a diagnostic or a problem, and
+  fails when the skill has no table row for a preset or an action the reader takes.
 
 ## Rejected
 
@@ -1328,6 +1407,9 @@ Each of these changes only an expansion or a host's default, so reversing it cha
 | How a close focus moves the view | A `view` member of the manifest and a group around the stylesheet output's drawing, not `translate` and `scale` on each layer | The base and the `static:<n>` layers do not move, and parts no target names, such as notes, must zoom with the rest | Lower it to tracks on every layer, which needs the base and the static layers to take tracks |
 | Where a callout goes | Clear of the diagram's box, on the first side of right, left, above and below whose leader crosses no node | A callout over the diagram would cover what it explains | Change `AttentionDrawing.PlaceCallout` and its tests |
 | How the manifest carries another ending | A whole manifest of its own per ending, with its own base and layers, not one set of layers with a track list per ending | Each ending lowers its states to overlays and places its callouts by its own tracks, so one set of layers would draw an ending other than its stylesheet output and `FrameAt` | Lower the union of the endings' tracks once and give each ending its tracks over the shared layers, in `Render` and the manifest's writer |
+| How `run` marks the current state | `info`'s ring, as a `mark` of `info` draws it | A ring is an overlay both players draw already, and a role of its own would add a value to `role` that every player and the schema must read | Add a role without a glyph to `AnimationRole`, `StateDrawing` and the schema, and change the `run` expansion |
+| How `try` draws a transition the machine lacks | A `because` from state to state in `fail`'s colour, with the reason | A token needs a path to run along, and no edge is drawn between the two states | Give the `because` overlay a travel along its curve, and change the `try` expansion |
+| How long a `run` takes | A `stepDuration` per transition and half of one to rest | The ring lands on the last state before the step's end, so the step's still shows it, and a ring that moves every third of a second is hard to follow | Change `AnimationReader.RunRest` and the speed `ReadMachine` gives a run |
 | Which steps an ending's intro may cover | Only the shared steps | Every ending then has the same intro, which the expansion writes once | Compute the intro per ending, and give an ending an `intro` of its own |
 
 ## Rollout

@@ -1,6 +1,4 @@
 # The parity ledger of state. corpus/ledger/README.md describes it.
-bug #166
-mermaider-rfc-migration-lifecycle	L3
 bug #332
 fuzz-38057d84ad5666ec	L0
 fuzz-38057d84ad5666ec	L1
@@ -18,15 +16,11 @@ fuzz-7f01108488fcf776	L1
 fuzz-bd0d203bc502d930	L1
 fuzz-bfafa571db9bb2f5	L1
 bug #334
-fuzz-39425ec09eabea56	L1
-fuzz-39425ec09eabea56	L3
 fuzz-84b5d01ea030dd20	L1
 fuzz-84b5d01ea030dd20	L3
 fuzz-b2a4be051b4d2640	L1
 fuzz-b2a4be051b4d2640	L3
 bug #335
-fuzz-13d5e04098581aef	L1
-fuzz-13d5e04098581aef	L3
 fuzz-3ffcae73fa3c274c	L1
 fuzz-3ffcae73fa3c274c	L2
 fuzz-49e48f73eceec9b4	L1

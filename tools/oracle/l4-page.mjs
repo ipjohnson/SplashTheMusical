@@ -10,6 +10,9 @@ const root = path.dirname(fileURLToPath(import.meta.url))
 // The longest side of a raster, in CSS pixels. A larger SVG is scaled down to it.
 export const maxSide = 800
 
+// The side of the square blocks, in raster pixels, whose least similarity is a raster's worst region.
+export const regionSide = 32
+
 export const fontFaces = [
 	{ file: 'LiberationSans-Regular.ttf', weight: '400', style: 'normal' },
 	{ file: 'LiberationSans-Bold.ttf', weight: '700', style: 'normal' },
@@ -112,10 +115,13 @@ export async function openPage({ fullSize = false } = {}) {
 		return png
 	}
 
-	// The mean structural similarity of two PNGs of the same size, over the luma of 8 by 8 windows a stride of 4 apart,
-	// with the constants of Wang et al. 2004. An image smaller than a window is one window.
+	// The structural similarity of two PNGs of the same size, over the luma of 8 by 8 windows a stride of 4 apart, with
+	// the constants of Wang et al. 2004. An image smaller than a window is one window. mean is the mean of every window.
+	// worst is the least mean of the windows of one regionSide by regionSide block of the image, where a window belongs to
+	// the block its top left corner is in, so a block at the right or bottom edge has the windows that start in it. region
+	// is the first such block in row order, as its top left corner and side.
 	async function similarity(a, b) {
-		return page.evaluate(async (a, b) => {
+		return page.evaluate(async (a, b, regionSide) => {
 			const luma = async png => {
 				const image = new Image()
 				image.src = 'data:image/png;base64,' + png
@@ -142,6 +148,9 @@ export async function openPage({ fullSize = false } = {}) {
 			}
 			let total = 0
 			let count = 0
+			const columns = Math.ceil(x.width / regionSide)
+			const blockTotals = new Float64Array(columns * Math.ceil(x.height / regionSide))
+			const blockCounts = new Uint32Array(blockTotals.length)
 			for (const top of starts(x.height, h)) {
 				for (const left of starts(x.width, w)) {
 					let mx = 0, my = 0
@@ -162,26 +171,44 @@ export async function openPage({ fullSize = false } = {}) {
 					vx /= n - 1 || 1
 					vy /= n - 1 || 1
 					cov /= n - 1 || 1
-					total += ((2 * mx * my + c1) * (2 * cov + c2)) / ((mx * mx + my * my + c1) * (vx + vy + c2))
+					const s = ((2 * mx * my + c1) * (2 * cov + c2)) / ((mx * mx + my * my + c1) * (vx + vy + c2))
+					total += s
 					count++
+					const block = Math.floor(top / regionSide) * columns + Math.floor(left / regionSide)
+					blockTotals[block] += s
+					blockCounts[block]++
 				}
 			}
-			return total / count
-		}, a, b)
+			let worst = Infinity
+			let at = 0
+			for (let i = 0; i < blockTotals.length; i++) {
+				if (blockCounts[i] && blockTotals[i] / blockCounts[i] < worst) {
+					worst = blockTotals[i] / blockCounts[i]
+					at = i
+				}
+			}
+			const region = { x: (at % columns) * regionSide, y: Math.floor(at / columns) * regionSide, side: regionSide }
+			return { mean: total / count, worst, region }
+		}, a, b, regionSide)
 	}
 
-	// Two rasters side by side under a caption with the case and the score, each under its label. A side without a
-	// raster is grey. The image is written to <imagesDir>/<name>.png.
-	async function sideBySide(imagesDir, name, [left, right], width, height, caption) {
-		const base64 = await page.evaluate(async (name, sides, width, height, caption) => {
+	// Two rasters side by side under a caption with the case and the score, each under its label, on an image wide
+	// enough for the caption. A side without a raster is grey. With a region, such as similarity's, a red square marks it on both sides. The image is written to
+	// <imagesDir>/<name>.png.
+	async function sideBySide(imagesDir, name, [left, right], width, height, caption, region) {
+		const base64 = await page.evaluate(async (name, sides, width, height, caption, region) => {
 			const gap = 16
 			const top = 40
-			const canvas = new OffscreenCanvas(width * 2 + gap * 3, height + top + gap)
+			const font = '12px "Liberation Sans"'
+			const measure = new OffscreenCanvas(1, 1).getContext('2d')
+			measure.font = font
+			const captionWidth = Math.ceil(measure.measureText(`${name}: ${caption}`).width) + gap * 2
+			const canvas = new OffscreenCanvas(Math.max(width * 2 + gap * 3, captionWidth), height + top + gap)
 			const context = canvas.getContext('2d')
 			context.fillStyle = '#ffffff'
 			context.fillRect(0, 0, canvas.width, canvas.height)
 			context.fillStyle = '#000000'
-			context.font = '12px "Liberation Sans"'
+			context.font = font
 			context.fillText(`${name}: ${caption}`, gap, 16)
 			for (let i = 0; i < 2; i++) {
 				const x = gap + i * (width + gap)
@@ -199,13 +226,17 @@ export async function openPage({ fullSize = false } = {}) {
 				}
 				context.strokeStyle = '#999999'
 				context.strokeRect(x - 0.5, top - 0.5, width + 1, height + 1)
+				if (region) {
+					context.strokeStyle = '#e00000'
+					context.strokeRect(x + region.x - 0.5, top + region.y - 0.5, Math.min(region.side, width - region.x) + 1, Math.min(region.side, height - region.y) + 1)
+				}
 			}
 			const blob = await canvas.convertToBlob({ type: 'image/png' })
 			const bytes = new Uint8Array(await blob.arrayBuffer())
 			let text = ''
 			for (const b of bytes) text += String.fromCharCode(b)
 			return btoa(text)
-		}, name, [left, right], width, height, caption)
+		}, name, [left, right], width, height, caption, region)
 		const file = path.join(imagesDir, name + '.png')
 		fs.mkdirSync(path.dirname(file), { recursive: true })
 		fs.writeFileSync(file, Buffer.from(base64, 'base64'))

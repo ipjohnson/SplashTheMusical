@@ -21,6 +21,17 @@ for id in SplashTheMusical SplashTheMusical.Layout SplashTheMusical.Layout.Sugiy
 	fi
 done
 
+# The files of a package that no build of the sample reads.
+for entry in SplashTheMusical:skills/splashthemusical-animate/SKILL.md; do
+	id=${entry%%:*}
+	file=${entry#*:}
+	listing=$(unzip -Z1 "$packages/$id.$version.nupkg")
+	if ! grep -qxF "$file" <<< "$listing"; then
+		echo "$id.$version.nupkg has no $file." >&2
+		exit 1
+	fi
+done
+
 mkdir -p "$check"
 cat > "$check/nuget.config" <<CONFIG
 <?xml version="1.0" encoding="utf-8"?>
