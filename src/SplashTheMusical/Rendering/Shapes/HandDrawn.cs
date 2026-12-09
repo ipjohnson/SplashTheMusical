@@ -17,6 +17,7 @@ internal sealed class HandDrawn
 	private readonly MermaidConfig _config;
 	private readonly LayoutCheck _check;
 	private readonly RoughStrokeBudget _budget;
+	private List<(int Texts, int Order, Action Draw)>? _queue;
 
 	private HandDrawn(MermaidConfig config, uint randomSeed, Checkpoint checkpoint, ResourceLimits limits)
 	{
@@ -62,6 +63,44 @@ internal sealed class HandDrawn
 				_ => null,
 			}
 			: null;
+
+	/// <summary>
+	/// Runs a node's roughjs calls, or keeps them for <see cref="DrawQueued"/> after <see cref="BeginQueue"/>. mermaid.js
+	/// inserts the nodes of a graph under one <c>Promise.all</c>, and a shape makes its roughjs calls once the texts it
+	/// measures before them are done, so a node that measures fewer texts draws first, and nodes that measure as many
+	/// draw in their order.
+	/// </summary>
+	/// <param name="texts">The texts the shape measures before the calls, each one <c>await</c> of <c>createText</c>.</param>
+	public void Queue(int texts, Action draw)
+	{
+		ArgumentNullException.ThrowIfNull(draw);
+		if (_queue is { } queue)
+		{
+			queue.Add((texts, queue.Count, draw));
+		}
+		else
+		{
+			draw();
+		}
+	}
+
+	/// <summary>Keeps the calls <see cref="Queue"/> is given from now until <see cref="DrawQueued"/>.</summary>
+	public void BeginQueue() => _queue ??= [];
+
+	/// <summary>Runs the kept calls, fewest texts first and then in the order they came, and stops keeping them.</summary>
+	public void DrawQueued()
+	{
+		if (_queue is not { } queue)
+		{
+			return;
+		}
+
+		_queue = null;
+		foreach (var (_, _, draw) in queue.OrderBy(q => q.Texts).ThenBy(q => q.Order))
+		{
+			draw();
+		}
+	}
 
 	/// <summary>Draws <paramref name="count"/> numbers from <see cref="MathRandom"/>, for what mermaid.js draws before or between its roughjs calls.</summary>
 	public void Skip(int count)

@@ -210,6 +210,13 @@ public enum AnimationProperty
 	Sweep,
 
 	/// <summary>
+	/// <c>move</c>, an <see cref="AnimationColumn"/>: the kanban column a card stands in. Between two keys of other
+	/// columns the card slides to the bottom of the later one, the cards below it close up, the columns' counts change
+	/// and a column grows to hold its cards.
+	/// </summary>
+	Move,
+
+	/// <summary>
 	/// <c>value</c>, an <see cref="AnimationNumber"/>: the value an XY chart's bar shows, which it grows or shrinks to from
 	/// its baseline, eased between two keys, with the number beyond its end once it holds still.
 	/// </summary>
@@ -275,7 +282,8 @@ public readonly record struct AnimationKeyframe(TimeSpan At, AnimationValue Valu
 /// A keyframe's value: an <see cref="AnimationNumber"/>, <see cref="AnimationPoint"/>, <see cref="AnimationColor"/>,
 /// <see cref="AnimationDash"/>, <see cref="AnimationRoleValue"/>, <see cref="AnimationBadge"/>,
 /// <see cref="AnimationCount"/>, <see cref="AnimationMeter"/>, <see cref="AnimationFocus"/>,
-/// <see cref="AnimationNote"/>, <see cref="AnimationDate"/>, <see cref="AnimationOn"/> or <see cref="AnimationNone"/>.
+/// <see cref="AnimationNote"/>, <see cref="AnimationDate"/>, <see cref="AnimationColumn"/>, <see cref="AnimationOn"/>
+/// or <see cref="AnimationNone"/>.
 /// </summary>
 public abstract record AnimationValue
 {
@@ -371,6 +379,9 @@ public sealed record AnimationNote(string Text, AnimationRole? Role) : Animation
 /// reads the chart's dates in local time.
 /// </summary>
 public sealed record AnimationDate(double Time) : AnimationValue;
+
+/// <summary>The value of <c>move</c>: the id of the kanban column a card stands in.</summary>
+public sealed record AnimationColumn(string Column) : AnimationValue;
 
 /// <summary>A cubic Bézier easing from (0, 0) to (1, 1), as CSS's <c>cubic-bezier</c> takes it.</summary>
 public readonly record struct AnimationEase(double X1, double Y1, double X2, double Y2)

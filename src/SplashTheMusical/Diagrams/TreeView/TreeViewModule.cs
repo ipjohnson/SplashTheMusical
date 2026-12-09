@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.TreeView;
@@ -9,8 +10,20 @@ namespace SplashTheMusical.Diagrams.TreeView;
 /// layout of <see cref="TreeViewLayoutStep"/> and the renderer of <see cref="TreeViewRenderer"/>, which port
 /// <c>renderer.ts</c>, and the styles of <see cref="TreeViewStyles"/>.
 /// </summary>
-public sealed class TreeViewModule : DiagramModule<TreeViewDocument, TreeViewLayout>, IDiagramStyles
+public sealed class TreeViewModule : DiagramModule<TreeViewDocument, TreeViewLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => TreeViewAnimation.Scope((TreeViewDocument)document);
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Tree(scope, from);
+
+	/// <remarks>The root, highlighted with no steps.</remarks>
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.TreeAuto(scope);
+
+	/// <remarks>A row and its lines take their paint from the stylesheet's rules, so none has one of its own here.</remarks>
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => TreeViewAnimation.Place((TreeViewLayout)layout, element);
+
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => TreeViewStyles.Rules(config);
 
 	public override string DiagramType => "treeView";
@@ -30,6 +43,6 @@ public sealed class TreeViewModule : DiagramModule<TreeViewDocument, TreeViewLay
 	public override void Render(TreeViewDocument document, TreeViewLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		TreeViewRenderer.Render(layout, svg, context.SvgId);
+		TreeViewRenderer.Render(layout, svg, context.SvgId, context.Animation, context.States);
 	}
 }

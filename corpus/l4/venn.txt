@@ -14,13 +14,13 @@ venn/e2e-venn-nightly-check-4-should-render-a-venn-diagram-with-custom-set-sizes
 venn/e2e-venn-nightly-check-5-should-render-a-venn-diagram-with-labels	pass
 venn/e2e-venn-nightly-check-9-should-render-with-dark-theme	pass
 venn/e2e-venn-nightly-check-explicit-set-style-over-redux-palette	pass
-venn/e2e-venn-nightly-check-handdrawn-14-should-render-a-two-set-venn-diagram-with-handdrawn-look	fail
-venn/e2e-venn-nightly-check-handdrawn-18-should-render-a-handdrawn-venn-with-custom-styles-and-text-nodes	fail
+venn/e2e-venn-nightly-check-handdrawn-14-should-render-a-two-set-venn-diagram-with-handdrawn-look	pass
+venn/e2e-venn-nightly-check-handdrawn-18-should-render-a-handdrawn-venn-with-custom-styles-and-text-nodes	pass
 venn/e2e-venn-nightly-check-three-sets-redux-color-theme	pass
 venn/e2e-venn-nightly-check-three-sets-redux-dark-color-theme	pass
 venn/e2e-venn-pr-check-1-should-render-a-simple-two-set-venn-diagram	pass
 venn/e2e-venn-pr-check-11-should-render-a-venn-diagram-with-custom-text-colors-via-style	pass
-venn/e2e-venn-pr-check-15-should-render-a-three-set-venn-with-handdrawn-look-and-title	fail
+venn/e2e-venn-pr-check-15-should-render-a-three-set-venn-with-handdrawn-look-and-title	pass
 venn/e2e-venn-pr-check-16-should-render-a-venn-diagram-with-a-3-set-union-without-explicit-pairwise-subsets	pass
 venn/e2e-venn-pr-check-17-should-render-a-venn-diagram-with-partial-pairwise-subsets	pass
 venn/e2e-venn-pr-check-2-should-render-a-three-set-venn-diagram	pass

@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Kanban;
@@ -9,8 +10,22 @@ namespace SplashTheMusical.Diagrams.Kanban;
 /// of <see cref="KanbanLayoutStep"/> and the renderer of <see cref="KanbanRenderer"/>, which port
 /// <c>kanbanRenderer.ts</c>, and the styles of <see cref="KanbanStyles"/>.
 /// </summary>
-public sealed class KanbanModule : DiagramModule<KanbanDocument, KanbanLayout>, IDiagramStyles
+public sealed class KanbanModule : DiagramModule<KanbanDocument, KanbanLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer, IBoardRenderer
 {
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => KanbanAnimation.Scope((KanbanDocument)document);
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => KanbanAnimation.Order(scope);
+
+	/// <remarks>The busiest column, highlighted with no steps.</remarks>
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => KanbanAnimation.Auto(scope);
+
+	/// <remarks>A card and a column take their paint from the stylesheet's rules, so neither has one of its own here.</remarks>
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => KanbanAnimation.Place((KanbanLayout)layout, element);
+
+	BoardGeometry IBoardRenderer.Board(DiagramLayout layout, DiagramRenderContext context) => KanbanAnimation.Board((KanbanLayout)layout);
+
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => KanbanStyles.Rules(config);
 
 	public override string DiagramType => "kanban";
@@ -31,6 +46,6 @@ public sealed class KanbanModule : DiagramModule<KanbanDocument, KanbanLayout>, 
 	public override void Render(KanbanDocument document, KanbanLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		KanbanRenderer.Render(layout, svg, context.SvgId);
+		KanbanRenderer.Render(layout, svg, context.SvgId, context.Animation, context.States, context.Messages);
 	}
 }

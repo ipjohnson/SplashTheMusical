@@ -58,7 +58,11 @@ internal sealed record VennAreaDrawing(
 	string Label,
 	double LabelX,
 	double LabelY,
-	string? LabelStyleClass);
+	string? LabelStyleClass)
+{
+	/// <summary>The roughjs drawable written in place of the path in the <c>handDrawn</c> look, or null.</summary>
+	public Layout.Rough.RoughDrawable? Rough { get; init; }
+}
 
 /// <summary>A <c>g.venn-text-area</c>: the text nodes of one area, with the debug circle when <c>useDebugLayout</c> is on.</summary>
 internal sealed record VennTextAreaDrawing(string FontSize, VennDebugCircle? Debug, IReadOnlyList<VennTextNodeDrawing> Nodes);

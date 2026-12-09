@@ -443,10 +443,28 @@ public sealed class SvgWriter
 	}
 
 	/// <inheritdoc cref="WriteAttribute{T}(string, T)"/>
-	internal void WriteAttribute<T>(SvgName name, T value)
+	/// <param name="length">The characters to make room for before the first try.</param>
+	/// <remarks>
+	/// The attribute output formats the value after its document's characters, where the element keeps it, so a long
+	/// value is not held twice.
+	/// </remarks>
+	internal void WriteAttribute<T>(SvgName name, T value, int length = 0)
 		where T : ISvgValue
 	{
 		int written;
+		if (_output is AttributeOutput styles)
+		{
+			var room = styles.Elements.Room(Math.Max(length, 64));
+			while (!value.TryFormat(room, out written))
+			{
+				room = styles.Elements.Room(room.Length + 64);
+			}
+
+			WriteAttribute(name, room[..written]);
+			return;
+		}
+
+		ValueBuffer(length);
 		while (!value.TryFormat(_value, out written))
 		{
 			ValueBuffer(_value.Length + 64);

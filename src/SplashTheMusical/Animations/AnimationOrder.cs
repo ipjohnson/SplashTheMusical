@@ -33,6 +33,12 @@ internal sealed record AnimationAuto(string Preset, IReadOnlyList<string>? Path 
 	/// <summary>A journey's auto: no steps, and the standing highlight <c>lowest</c> as <c>fail</c>.</summary>
 	public const string Lowest = "lowest";
 
+	/// <summary>
+	/// A kanban board's, a mindmap's or a tree view's auto: no steps, and the standing highlight <c>node</c> on the one
+	/// element <see cref="Path"/> names, such as the busiest column or the root.
+	/// </summary>
+	public const string Highlight = "node";
+
 	/// <summary>A chart's auto: no steps, and the standing highlight <c>biggest</c>.</summary>
 	public const string Biggest = "biggest";
 }
@@ -54,6 +60,37 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 {
 	/// <summary>The order of a chart: each element its own position, in document order, as a chart's entries come in source order.</summary>
 	public static AnimationOrder Entries(AnimationScope scope) => new([.. scope.Elements.Select(e => (IReadOnlyList<ScopeElement>)[e])], []);
+
+	/// <summary>
+	/// The order of a tree, a mindmap or a tree view: its root, or the node <paramref name="from"/> names, then each level
+	/// below it, a node with the edge into it, and its edges in the order the scope gives them.
+	/// </summary>
+	public static AnimationOrder Tree(AnimationScope scope, string? from)
+	{
+		var edges = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Edge).ToList();
+		if (TreeRoot(scope, from) is not { } root)
+		{
+			return new AnimationOrder([], edges);
+		}
+
+		return new AnimationOrder([[root], .. scope.Levels(root)], edges);
+	}
+
+	/// <summary>A tree's auto: no steps, and the standing highlight <c>node</c> on its root.</summary>
+	public static AnimationAuto? TreeAuto(AnimationScope scope) =>
+		TreeRoot(scope, null) is { SourceId: { } root } ? new AnimationAuto(AnimationAuto.Highlight, [root]) : null;
+
+	/// <summary>The node <paramref name="from"/> names, or else the first node no branch leads to.</summary>
+	private static ScopeElement? TreeRoot(AnimationScope scope, string? from)
+	{
+		if (from is not null && scope.Find(from) is { Element.Kind: AnimationElementKind.Node } named)
+		{
+			return named;
+		}
+
+		var children = scope.Branches.Values.SelectMany(b => b).Select(b => b.Child.Element.Id).ToHashSet(StringComparer.Ordinal);
+		return scope.Elements.FirstOrDefault(e => e.Element.Kind == AnimationElementKind.Node && !children.Contains(e.Element.Id));
+	}
 
 	/// <summary>
 	/// The order of a graph: breadth first from the roots, a root being a node no edge enters, in declaration order, or

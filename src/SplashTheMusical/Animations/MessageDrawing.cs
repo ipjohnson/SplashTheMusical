@@ -85,6 +85,27 @@ internal sealed class MessageDrawing(AnimationMessages messages, AnimationRoles 
 		}
 	}
 
+	/// <summary>Whether a move grows the column with the id.</summary>
+	public bool DrawsGrown(string ownerId) => messages.Of(ownerId).Any(o => o.Kind == MessageOverlayKind.Grow);
+
+	/// <summary>
+	/// Writes each copy of the rect of the column with the id that a move grows it to, each in its layer and group,
+	/// drawn by <paramref name="write"/> with the copy's box as the column's own rect is.
+	/// </summary>
+	public void WriteGrown(SvgWriter svg, string ownerId, Action<SvgWriter, (double X, double Y, double Width, double Height)> write)
+	{
+		ArgumentNullException.ThrowIfNull(write);
+		foreach (var overlay in messages.Of(ownerId))
+		{
+			if (overlay.Kind == MessageOverlayKind.Grow)
+			{
+				Begin(svg, overlay);
+				write(svg, overlay.Box);
+				End(svg, overlay);
+			}
+		}
+	}
+
 	/// <summary>
 	/// Writes each value the bar with the id holds still at, a pill above the end the value reaches, or right of it on a
 	/// bar that lies.
@@ -192,6 +213,7 @@ internal sealed class MessageDrawing(AnimationMessages messages, AnimationRoles 
 			MessageOverlayKind.Stream => "stm-message stm-message-stream",
 			MessageOverlayKind.Name => "stm-message stm-message-name",
 			MessageOverlayKind.Playhead => "stm-message stm-message-playhead",
+			MessageOverlayKind.Grow => "stm-message stm-message-grow",
 			MessageOverlayKind.Value => "stm-message stm-message-value",
 			_ => "stm-message stm-message-draw",
 		});

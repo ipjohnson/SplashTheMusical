@@ -28,9 +28,10 @@ One word animates a whole diagram. `animation: auto` gives the story its type te
 flowchart, block, use case, agentflow, class, ER, requirement, architecture or C4 diagram, each message of a sequence
 or ZenUML diagram drawn in turn, a run of each transition of a state diagram, each numbered relation of a C4 dynamic
 diagram drawn in turn, or each commit of a git graph landing in turn. A gantt chart sweeps its playhead through the
-plan, a timeline's periods arrive in turn, and a journey rings its lowest-scored task as a failure. A chart rings its
-biggest entry: an XY chart's biggest bar, a pie's biggest slice, which pulls out, a radar's widest curve and the quadrant
-point nearest the top right.
+plan, a timeline's periods arrive in turn, and a journey rings its lowest-scored task as a failure. A kanban board's
+busiest column breathes, and a mindmap's or a tree view's root is ringed and breathes. A chart rings its biggest entry:
+an XY chart's biggest bar, a pie's biggest slice, which pulls out, a radar's widest curve and the quadrant point nearest
+the top right.
 
 | Preset | What it does |
 |---|---|
@@ -60,6 +61,8 @@ A step names one or more actions, which run together. Pick each by what it shoul
 | `play` | Messages happen one after another in this step, or commits land. | Links, such as `msg:1..msg:3`, `1..3` on a C4 dynamic diagram, or commits, such as `commit:2..commit:4` |
 | `note` | A span of messages, tasks, periods or commits costs or means something. | `{ span: msg:4..msg:5, text: 38 ms, as }` |
 | `sweep` | A gantt chart's plan gets this far: each task grows as the playhead passes it. | A date such as `2024-01-16`, a task, or `end` |
+| `move` | Work moves on a kanban board: the cards slide to the bottom of another column. | `{ cards: [Fix login], to: Review }`, by id or label |
+| `expand` | A mindmap's or a tree view's node opens: its subtree grows out of it, level by level. | Nodes, such as `Research` or `src/lib` |
 | `set` | An XY chart's bar changes: it grows or shrinks from its baseline to the value, which shows beside it. | `{ bar: Q3, value: 75 }`, or a list of them |
 | `highlight` | Look at this for one step. | Targets |
 | `focus` | Look only at these. Everything else dims. | Targets, `{ at, close: true }` to zoom, or `all` to end it |
@@ -379,6 +382,43 @@ gantt
   Build UI :ui, after des1, 10d
   section Launch
   Ship :milestone, ship, after ui, 0d
+```
+
+A board where the work moves on:
+
+```mermaid
+---
+animation:
+  steps:
+    - label: Review picks up the login fix
+      move: { cards: [Fix login], to: Review }
+    - label: The docs are done
+      move: { cards: [Write docs], to: Done }
+---
+kanban
+  todo[Todo]
+    login[Fix login]
+    docs[Write docs]
+  review[Review]
+  done[Done]
+```
+
+A mindmap that opens branch by branch. A `focus` on a tree's node keeps its subtree lit:
+
+```mermaid
+---
+animation:
+  steps:
+    - expand: Origins
+    - expand: Research
+      focus: Research
+---
+mindmap
+  root((Ideas))
+    Origins
+      History
+    Research
+      Effects
 ```
 
 A quarter that falls short:

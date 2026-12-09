@@ -1,5 +1,6 @@
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/erBox.ts
 using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Layout.Rough;
 using SplashTheMusical.Rendering.Shapes;
 using SplashTheMusical.Text;
 
@@ -133,6 +134,137 @@ internal static class ErBox
 			labels.Add((comment, left + maxType + maxName + maxKeys, rowY));
 		}
 
+		var right = x + w;
+		if (!html)
+		{
+			// Chromium's getBBox of the group takes in an empty SVG text at its origin, so the empty keys and comment
+			// texts at the right of a row widen the node past the rectangle.
+			foreach (var (box, labelX, _) in labels)
+			{
+				if (box.Lines.Count == 0 || box.Width == 0)
+				{
+					right = Math.Max(right, labelX);
+				}
+			}
+		}
+
+		node.Labels = labels;
+		var columns = new Columns(x, y, w, h, nameHeight, maxType, maxName, maxKeys, keysPresent, commentPresent);
+		if (measure.HandDrawn is { } hand)
+		{
+			// The background erBox measures the name and the four texts of each attribute, then the entity measures them
+			// again.
+			var texts = 1 + (4 * attributes.Count);
+			var styles = BackgroundStyles(hand);
+			hand.Queue(texts, () =>
+			{
+				var options = hand.NodeOverrides(node.CssCompiledStyles, styles) with { Roughness = 0, FillStyle = "solid" };
+				var elements = RoughBox(settings, options, columns, rows);
+				node.Background = Geometry(new ShapeBounds(x, y, right, y + h), elements);
+				node.BackgroundStyles = styles;
+			});
+			hand.Queue(2 * texts, () =>
+			{
+				var elements = RoughBox(settings, hand.NodeOverrides(node.CssCompiledStyles, node.CssStyles), columns, rows);
+				// The node is as large as its group, whose strokes stray past the rectangle.
+				var drawn = ShapeDrawings.BoundsOf(elements, null, default);
+				Place(node, Geometry(drawn with { MaxX = Math.Max(drawn.MaxX, right) }, elements));
+			});
+			return;
+		}
+
+		Place(node, Geometry(new ShapeBounds(x, y, right, y + h), Classic(node, settings, columns, rows)));
+	}
+
+	/// <summary>The box of an entity with attributes and the places of its dividers.</summary>
+	private sealed record Columns(double X, double Y, double W, double H, double NameHeight, double MaxType, double MaxName, double MaxKeys, bool KeysPresent, bool CommentPresent);
+
+	/// <summary>The <c>cssStyles</c> of <c>erBox</c>'s background node: no stroke, and the theme's <c>background</c> as the fill.</summary>
+	private static string[] BackgroundStyles(HandDrawn hand) => ["stroke: none", "fill: " + (hand.Theme("background") ?? "undefined")];
+
+	private static ShapeGeometry Geometry(ShapeBounds bounds, List<ShapeElement> elements) => new()
+	{
+		Width = bounds.Width,
+		Height = bounds.Height,
+		Bounds = bounds,
+		Elements = elements,
+		Intersect = ShapeIntersect.Rect,
+	};
+
+	private static void Place(FlowNode node, ShapeGeometry geometry)
+	{
+		node.Geometry = geometry;
+		node.Width = geometry.Width;
+		node.Height = geometry.Height;
+	}
+
+	/// <summary>
+	/// <c>erBox</c>'s roughjs calls in their order: the frame, a rectangle per attribute row filled with the theme's
+	/// <c>rowOdd</c> or <c>rowEven</c> and stroked with its <c>nodeBorder</c>, and a polygon per divider, the line under the
+	/// name twice.
+	/// </summary>
+	private static List<ShapeElement> RoughBox(ErBoxSettings settings, RoughOptions options, Columns c, List<(double Y, double Height)> rows)
+	{
+		var (x, y, w, h) = (c.X, c.Y, c.W, c.H);
+		var elements = new List<ShapeElement>(rows.Count + 6)
+		{
+			new() { Kind = ShapeElementKind.Rect, Class = "outer-path", Rough = true, X = x, Y = y, Width = w, Height = h, Drawable = RoughGenerator.Rectangle(x, y, w, h, options) },
+		};
+		for (var i = 0; i < rows.Count; i++)
+		{
+			var (rowY, rowHeight) = rows[i];
+			var even = (i + 1) % 2 == 0 && rowY != 0;
+			var fill = even ? settings.RowEven : settings.RowOdd;
+			var rowOptions = options with { Fill = string.IsNullOrEmpty(fill) ? null : fill, Stroke = settings.NodeBorder ?? "undefined" };
+			var top = c.NameHeight + y + rowY;
+			elements.Add(new ShapeElement
+			{
+				Kind = ShapeElementKind.Rect,
+				Class = even ? "row-rect-even" : "row-rect-odd",
+				Rough = true,
+				X = x,
+				Y = top,
+				Width = w,
+				Height = rowHeight,
+				Drawable = RoughGenerator.Rectangle(x, top, w, rowHeight, rowOptions),
+			});
+		}
+
+		var bottom = h + y;
+		var nameLine = c.NameHeight + y;
+		ShapeElement Divider(double x1, double y1, double x2, double y2)
+		{
+			var points = LineToPolygon(x1, y1, x2, y2, 0.0001);
+			return new() { Kind = ShapeElementKind.Polygon, Class = "divider", Rough = true, Points = points, Drawable = RoughGenerator.Polygon([.. points.Select(p => new RoughPoint(p.X, p.Y))], options) };
+		}
+
+		elements.Add(Divider(x, nameLine, w + x, nameLine));
+		elements.Add(Divider(c.MaxType + x, nameLine, c.MaxType + x, bottom));
+		if (c.KeysPresent)
+		{
+			elements.Add(Divider(c.MaxType + c.MaxName + x, nameLine, c.MaxType + c.MaxName + x, bottom));
+		}
+
+		if (c.CommentPresent)
+		{
+			elements.Add(Divider(c.MaxType + c.MaxName + c.MaxKeys + x, nameLine, c.MaxType + c.MaxName + c.MaxKeys + x, bottom));
+		}
+
+		elements.Add(Divider(x, nameLine, w + x, nameLine));
+		return elements;
+	}
+
+	/// <summary><c>lineToPolygon</c> of <c>erBox</c>: an axis-aligned line widened by the thickness.</summary>
+	private static ShapePoint[] LineToPolygon(double x1, double y1, double x2, double y2, double thickness) =>
+		x1 == x2
+			? [new(x1 - (thickness / 2), y1), new(x1 + (thickness / 2), y1), new(x2 + (thickness / 2), y2), new(x2 - (thickness / 2), y2)]
+			: [new(x1, y1 - (thickness / 2)), new(x1, y1 + (thickness / 2)), new(x2, y2 + (thickness / 2)), new(x2, y2 - (thickness / 2))];
+
+	/// <summary>The frame, rows and dividers roughjs draws at roughness 0 with a solid fill, in any look but <c>handDrawn</c>.</summary>
+	private static List<ShapeElement> Classic(FlowNode node, ErBoxSettings settings, Columns c, List<(double Y, double Height)> rows)
+	{
+		var (x, y, w, h, nameHeight, maxType, maxName, maxKeys) = (c.X, c.Y, c.W, c.H, c.NameHeight, c.MaxType, c.MaxName, c.MaxKeys);
+		var (keysPresent, commentPresent) = (c.KeysPresent, c.CommentPresent);
 		var paint = RoughOutline.Paint(node);
 		var elements = new List<ShapeElement>(rows.Count + 6)
 		{
@@ -177,32 +309,7 @@ internal static class ErBox
 		}
 
 		elements.Add(Divider(x, nameLine, w + x, nameLine, paint));
-		var right = x + w;
-		if (!html)
-		{
-			// Chromium's getBBox of the group takes in an empty SVG text at its origin, so the empty keys and comment
-			// texts at the right of a row widen the node past the rectangle.
-			foreach (var (box, labelX, _) in labels)
-			{
-				if (box.Lines.Count == 0 || box.Width == 0)
-				{
-					right = Math.Max(right, labelX);
-				}
-			}
-		}
-
-		var bounds = new ShapeBounds(x, y, right, y + h);
-		node.Geometry = new ShapeGeometry
-		{
-			Width = right - x,
-			Height = h,
-			Bounds = bounds,
-			Elements = elements,
-			Intersect = ShapeIntersect.Rect,
-		};
-		node.Labels = labels;
-		node.Width = right - x;
-		node.Height = h;
+		return elements;
 	}
 
 	/// <summary>
@@ -228,17 +335,19 @@ internal static class ErBox
 		var h = label.Height + (paddingY * 2);
 		var x = -w / 2;
 		var y = -h / 2;
-		node.Geometry = new ShapeGeometry
-		{
-			Width = w,
-			Height = h,
-			Bounds = new ShapeBounds(x, y, x + w, y + h),
-			Elements = [new ShapeElement { Kind = ShapeElementKind.Rect, Class = "basic label-container", X = x, Y = y, Width = w, Height = h }],
-			Intersect = ShapeIntersect.Rect,
-		};
+		var rect = new ShapeElement { Kind = ShapeElementKind.Rect, Class = "basic label-container", X = x, Y = y, Width = w, Height = h };
+		var geometry = Geometry(new ShapeBounds(x, y, x + w, y + h), [rect]);
 		node.Labels = [(label, -label.Width / 2, -label.Height / 2)];
-		node.Width = w;
-		node.Height = h;
+		if (measure.HandDrawn is { } hand)
+		{
+			// The background is drawRect's rect in the default look, which roughjs does not draw.
+			node.Background = geometry;
+			node.BackgroundStyles = BackgroundStyles(hand);
+			hand.Queue(2, () => Place(node, hand.Apply(Geometry(geometry.Bounds, [rect with { Rough = true }]), node.CssCompiledStyles, node.CssStyles)));
+			return;
+		}
+
+		Place(node, geometry);
 	}
 
 	/// <summary>

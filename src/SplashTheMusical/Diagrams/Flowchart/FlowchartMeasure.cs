@@ -248,9 +248,16 @@ internal sealed class FlowchartMeasure
 		var geometry = shape is not null ? shape.Draw(shapeNode) : draw!(shapeNode);
 		if (HandDrawn is { } handDrawn)
 		{
-			geometry = handDrawn.Apply(geometry, node.CssCompiledStyles, node.CssStyles);
+			handDrawn.Queue(1, () => Place(node, handDrawn.Apply(geometry, node.CssCompiledStyles, node.CssStyles), measurer));
 		}
+		else
+		{
+			Place(node, geometry, measurer);
+		}
+	}
 
+	private static void Place(FlowNode node, ShapeGeometry geometry, LabelMeasurer measurer)
+	{
 		node.Geometry = geometry;
 		node.LabelBox = geometry.Label is null ? null : measurer.Box;
 		node.Width = geometry.Width;

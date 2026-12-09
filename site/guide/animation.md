@@ -7,9 +7,9 @@ draw the finished diagram, so an animated source stays a valid Mermaid source.
 STM animates flowcharts, sequence diagrams, ZenUML diagrams, state diagrams, block, use case, agentflow, architecture
 and C4 diagrams, and class, ER and requirement diagrams, whose relations a route names by their ends. It animates gantt
 charts, timelines and user journeys too, whose tasks and periods are named by their text or their number, such as
-`task:2`, and a gantt chart's `sweep` moves a playhead through its plan. A git graph's commits land in order. XY, pie,
-radar and quadrant charts animate too, and an XY chart's `set` grows a bar to a new value. Each
-example below is the SVG
+`task:2`, and a gantt chart's `sweep` moves a playhead through its plan. A git graph's commits land in order. It moves a
+kanban board's cards between columns, and opens a mindmap's or a tree view's branches. XY, pie, radar and quadrant charts
+animate too, and an XY chart's `set` grows a bar to a new value. Each example below is the SVG
 `stm render` writes from the source shown
 above it, with the control bar this site draws. Each diagram plays as soon as it is shown. After its last step it
 holds the final state for a rest and plays again, without the leading steps that only reveal the diagram.
@@ -191,6 +191,24 @@ span of them.
 <<< @/public/animation/gantt-sweep.mmd{yaml}
 
 <AnimatedDiagram name="gantt-sweep" />
+
+## Boards and trees
+
+A kanban board tells how work moves. `move: { cards: [Fix login], to: Review }` slides the cards to the bottom of
+another column, the cards below close up, each column's count changes, and a column grows to hold its cards. A card or
+a column is named by its id or its label. `animation: auto` highlights the busiest column.
+
+<<< @/public/animation/kanban-move.mmd{yaml}
+
+<AnimatedDiagram name="kanban-move" />
+
+A mindmap or a tree view opens branch by branch. `expand` grows a node's subtree out of it, a level at a time, and the
+subtree is hidden until then. A `focus` on a node keeps its subtree lit, and `animation: auto` highlights the root. A
+tree view's node is named by its path, such as `src/lib`, or its name.
+
+<<< @/public/animation/mindmap-expand.mmd{yaml}
+
+<AnimatedDiagram name="mindmap-expand" />
 
 ## Architecture and C4 diagrams
 

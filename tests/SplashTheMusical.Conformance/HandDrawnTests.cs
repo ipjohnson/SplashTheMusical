@@ -3,8 +3,9 @@ namespace SplashTheMusical.Conformance;
 /// <summary>
 /// The <c>handDrawn</c> look with <c>handDrawnSeed</c> 0, drawn with <c>Math.random</c> as tools/oracle/oracle.mjs
 /// seeds it for each case: a node's roughjs paths are mermaid.js's within a relative 1e-9 of each number, which holds the
-/// render's draws of <c>Math.random</c> in mermaid.js's order. On macOS they are mermaid.js's to the last digit. The
-/// expected paths are the first of the oracle's SVG of each case.
+/// render's draws of <c>Math.random</c> in mermaid.js's order. The expected paths come from the oracle's SVG of each
+/// case. A class, ER or requirement case's are of a node that measures more texts than another, so it draws later, and a
+/// venn intersection's path is parsed from venn.js's arcs, whose last digits STM writes differently.
 /// </summary>
 public class HandDrawnTests
 {
@@ -31,6 +32,22 @@ public class HandDrawnTests
 		"state/e2e-state-diagram-v2-nightly-check-nested-composite-containers-handdrawn-look-redux-color-theme",
 		"M4.697971707635281 6.1371256901454245 C4.697971707635281 6.1371256901454245,",
 		"")]
+	[Arguments(
+		"class/e2e-class-diagram-nightly-check-handdrawn-hd-10-should-render-a-simple-class-diagram-with-clickable-callback",
+		"M-69.95829594272129 -78.03898777676493 C-69.95829594272129 -78.03898777676493,",
+		"M-71.1844224954024 -77.20539184696972 C-21.075864542310587 -77.52202492430176,")]
+	[Arguments(
+		"er/e2e-er-diagram-visual-check-entities-and-attributes-with-big-and-small-entity-names-handdrawn-look",
+		"M-142.01018762713332 -59.84694905831805 C-142.01018762713332 -59.84694905831805,",
+		"M-142.93930810229048 -59.64180076926587 C-53.21319622535876 -60.13956184580695,")]
+	[Arguments(
+		"requirement/e2e-requirement-nightly-check-a-simple-requirement-diagram-handdrawn-look",
+		"M-66.46845985454709 -82.95539750825546 C-66.46845985454709 -82.95539750825546,",
+		"M-66.95112667540089 -21.881008096039295 C-33.40897943087184 -20.802317329190387,")]
+	[Arguments(
+		"venn/e2e-venn-nightly-check-handdrawn-18-should-render-a-handdrawn-venn-with-custom-styles-and-text-nodes",
+		"M101.2454863397575 90.66138452560276 C101.2454863397575 90.66138452560276,",
+		"M399.95719917515703 387.25381017568304 C399.95719917515703 387.25381017568304,")]
 	public void ANodeTakesMermaidJssStrokes(string name, string fill, string outline)
 	{
 		var svg = new StmFactsProvider().Facts(CorpusComparison.Source(CorpusCheck.CorpusRoot, name), name).Svg;
@@ -68,7 +85,10 @@ public class HandDrawnTests
 		return nearest;
 	}
 
-	/// <summary>The command letters and the numbers of a path's <c>d</c>, or of its start.</summary>
+	/// <summary>
+	/// The command letters and the numbers of a path's <c>d</c>, or of its start. A <c>d</c> written otherwise than
+	/// roughjs writes one, such as a marker's <c>M0 0H5V5Z</c>, gives no letters.
+	/// </summary>
 	private static (string Letters, List<double> Numbers) Parse(string d)
 	{
 		var letters = new System.Text.StringBuilder();
@@ -82,10 +102,17 @@ public class HandDrawnTests
 				number = token[1..];
 			}
 
-			if (number.Length > 0)
+			if (number.Length == 0)
 			{
-				numbers.Add(double.Parse(number, System.Globalization.CultureInfo.InvariantCulture));
+				continue;
 			}
+
+			if (!double.TryParse(number, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var value))
+			{
+				return ("", []);
+			}
+
+			numbers.Add(value);
 		}
 
 		return (letters.ToString(), numbers);

@@ -1,0 +1,16 @@
+---
+animation:
+  steps:
+    - label: Review picks up the login fix
+      move: { cards: [Fix login], to: Review }
+    - label: The docs and the tests are done
+      move: { cards: [Write docs, Add tests], to: Done }
+---
+kanban
+  todo[Todo]
+    login[Fix login]
+    docs[Write docs]
+    tests[Add tests]
+  review[Review]
+    api[API review]
+  done[Done]

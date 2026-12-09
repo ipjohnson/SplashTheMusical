@@ -99,13 +99,6 @@ internal static class ErStyles
 		return rules;
 	}
 
-	/// <summary>The <c>classDef</c> classes, in the order the source first defines them.</summary>
-	public static List<StyleClass> Classes(ErDb db)
-	{
-		ArgumentNullException.ThrowIfNull(db);
-		return [.. db.Classes.Select(c => new StyleClass(c.Id, c.Styles, c.TextStyles))];
-	}
-
 	// genColor: a colour theme's palettes on the entities, by the data-color-id erBox gives them. The requirement
 	// diagram's genColor is the same.
 	internal static void AddColorSlots(List<CssRule> rules, MermaidConfig config, MermaidValue? borders, MermaidValue? backgrounds)

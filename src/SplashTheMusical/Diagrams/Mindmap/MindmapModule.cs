@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Mindmap;
@@ -9,8 +10,21 @@ namespace SplashTheMusical.Diagrams.Mindmap;
 /// <see cref="MindmapLayoutStep"/> lays it out with the port of cytoscape-cose-bilkent, or the layout the config
 /// names, and <see cref="Flowchart.FlowchartRenderer"/> draws it.
 /// </summary>
-public sealed class MindmapModule : DiagramModule<MindmapDocument, MindmapLayout>, IDiagramStyles
+public sealed class MindmapModule : DiagramModule<MindmapDocument, MindmapLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => MindmapAnimation.Scope((MindmapDocument)document);
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Tree(scope, from);
+
+	/// <remarks>The root, highlighted with no steps.</remarks>
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.TreeAuto(scope);
+
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+		((MindmapLayout)layout) is { Root: { } root } drawn ? Flowchart.FlowchartRenderer.TargetOf(root, drawn.Style, element) : default;
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) =>
+		((MindmapLayout)layout).Root is { } root ? Flowchart.FlowchartRenderer.PlaceOf(root, element, 0, 0) : null;
+
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => MindmapStyles.Rules(config);
 
 	public override string DiagramType => "mindmap";
@@ -34,7 +48,7 @@ public sealed class MindmapModule : DiagramModule<MindmapDocument, MindmapLayout
 		ArgumentNullException.ThrowIfNull(context);
 		if (layout.Root is { } root)
 		{
-			Flowchart.FlowchartRenderer.Render(root, null, layout.Style, svg, context.SvgId, context.Checkpoint, styles: context.Styles);
+			Flowchart.FlowchartRenderer.Render(root, null, layout.Style, svg, context.SvgId, context.Checkpoint, styles: context.Styles, animation: context.Animation, states: context.States, messages: context.Messages);
 		}
 	}
 }

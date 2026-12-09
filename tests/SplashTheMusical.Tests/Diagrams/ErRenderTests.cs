@@ -356,6 +356,26 @@ public class ErRenderTests
 		svg.Should().NotContain("<line ");
 	}
 
+	[Test]
+	public void AClassDefWritesNoStylesheetRuleOfItsOwn()
+	{
+		var svg = Mermaid.Default.RenderSvg("""
+			---
+			config:
+			  htmlLabels: false
+			---
+			erDiagram
+			  CAR {
+			    string reg PK
+			  }
+			  classDef blue stroke:lightblue
+			  class CAR blue
+			""");
+
+		svg.Should().NotContain(".blue path");
+		svg.Should().Contain("stroke:lightblue");
+	}
+
 	private static FlowchartNodeDrawing Node(ErLayout layout, string id) => layout.Root.Nodes.Single(node => node.Id == id);
 
 	private static int Dividers(FlowchartNodeDrawing node) => node.Geometry!.Elements.Count(element => element.Kind == ShapeElementKind.Polygon && element.Class == "divider");

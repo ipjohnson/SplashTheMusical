@@ -155,7 +155,43 @@ public class AnimationSvgsTests
 		("c4/context-steps", $"---\n{C4ContextSteps}\n---\n{C4Context}"),
 		.. new[] { "auto", "build", "pulse" }.Select(preset => ($"git/{preset}", $"---\nanimation: {preset}\n---\n{GitGraph}")),
 		("git/steps", $"---\n{GitSteps}\n---\n{GitGraph}"),
+		("kanban/auto", $"---\nanimation: auto\n---\n{KanbanBoard}"),
+		("kanban/move", $"---\nanimation:\n  steps:\n    - label: Review picks up the login fix\n      move: {{ cards: [Fix login], to: Review }}\n    - move: {{ cards: [Write docs, Add tests], to: Done }}\n---\n{KanbanBoard}"),
+		("mindmap/auto", $"---\nanimation: auto\n---\n{MindmapTree}"),
+		("mindmap/expand", $"---\nanimation:\n  steps:\n    - expand: Origins\n    - expand: Research\n      focus: Research\n---\n{MindmapTree}"),
+		("treeview/auto", $"---\nanimation: auto\n---\n{TreeViewFiles}"),
+		("treeview/expand", $"---\nanimation:\n  steps:\n    - expand: /\n    - focus: src\n---\n{TreeViewFiles}"),
 	];
+
+	private const string KanbanBoard = """
+		kanban
+		  todo[Todo]
+		    login[Fix login]
+		    docs[Write docs]
+		    tests[Add tests]
+		  review[Review]
+		    api[API review]
+		  done[Done]
+		""";
+
+	private const string MindmapTree = """
+		mindmap
+		  root((Ideas))
+		    Origins
+		      History
+		      Popularisation
+		    Research
+		      Effects
+		""";
+
+	private const string TreeViewFiles = """
+		treeView-beta
+		  src/
+		    app.ts
+		    lib/
+		      util.ts
+		  README.md
+		""";
 
 	// corpus/agentflow/docs-agentflow-004.mmd
 	private const string AgentflowLine = """
