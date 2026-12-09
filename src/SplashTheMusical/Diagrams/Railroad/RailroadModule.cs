@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Railroad;
@@ -11,8 +12,20 @@ namespace SplashTheMusical.Diagrams.Railroad;
 /// of <see cref="RailroadWriter"/>, the layout of <see cref="RailroadLayoutStep"/> and the renderer of
 /// <see cref="RailroadRenderer"/>, which port <c>railroadRenderer.ts</c>, and the styles of <see cref="RailroadStyles"/>.
 /// </summary>
-public sealed class RailroadModule : DiagramModule<RailroadDocument, RailroadLayout>, IDiagramStyles
+public sealed class RailroadModule : DiagramModule<RailroadDocument, RailroadLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => RailroadAnimation.Scope((RailroadDocument)document);
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => RailroadAnimation.Order(scope);
+
+	/// <remarks><c>build</c>: each rule with its boxes, in source order.</remarks>
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => new("build");
+
+	/// <remarks>The boxes and the lines take their paint from the stylesheet's rules, so none has one of its own here.</remarks>
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => RailroadAnimation.Place((RailroadLayout)layout, element);
+
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => RailroadStyles.Rules(config);
 
 	private readonly RailroadNotation _notation;
@@ -52,5 +65,9 @@ public sealed class RailroadModule : DiagramModule<RailroadDocument, RailroadLay
 
 	public override RailroadLayout Layout(RailroadDocument document, DiagramRenderContext context) => RailroadLayoutStep.Run(document, context);
 
-	public override void Render(RailroadDocument document, RailroadLayout layout, SvgWriter svg, DiagramRenderContext context) => RailroadRenderer.Render(layout, svg);
+	public override void Render(RailroadDocument document, RailroadLayout layout, SvgWriter svg, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		RailroadRenderer.Render(layout, svg, context.Animation, context.States, context.Scaled);
+	}
 }

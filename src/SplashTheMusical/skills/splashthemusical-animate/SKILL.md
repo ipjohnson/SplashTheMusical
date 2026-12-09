@@ -1,6 +1,6 @@
 ---
 name: splashthemusical-animate
-description: Animate a Mermaid flowchart, sequence, ZenUML, state, block, use case, agentflow, class, ER, requirement, architecture or C4 diagram, git graph, gantt chart, timeline, user journey, XY chart, pie, radar or quadrant chart, kanban board, mindmap, tree view, Ishikawa or Cynefin diagram, Wardley map or swimlane with SplashTheMusical's animation block in its front matter. Use it when a diagram should show a request travelling, a failure, a recovery or where to look, step by step, and when `stm animate --check` reports a problem.
+description: Animate a Mermaid flowchart, sequence, ZenUML, state, block, use case, agentflow, class, ER, requirement, architecture or C4 diagram, git graph, gantt chart, timeline, user journey, XY chart, pie, radar or quadrant chart, kanban board, mindmap, tree view, Ishikawa or Cynefin diagram, Wardley map, swimlane, railroad or event modeling diagram with SplashTheMusical's animation block in its front matter. Use it when a diagram should show a request travelling, a failure, a recovery or where to look, step by step, and when `stm animate --check` reports a problem.
 ---
 
 # Animating a Mermaid diagram
@@ -9,7 +9,8 @@ SplashTheMusical (STM) reads an `animation:` key in a diagram's front matter and
 and step through. mermaid.js, GitHub and other renderers ignore the key and draw the still diagram, so the source stays
 valid Mermaid. Flowcharts, sequence, ZenUML, state, class, ER and requirement diagrams, git graphs, gantt charts,
 timelines, user journeys, XY charts, pie charts, radar charts and quadrant charts animate, and so do block, use case, agentflow, architecture and C4 diagrams, which take a flowchart's
-actions. Kanban boards, mindmaps, tree views, Ishikawa and Cynefin diagrams, Wardley maps and swimlanes animate too.
+actions. Kanban boards, mindmaps, tree views, Ishikawa and Cynefin diagrams, Wardley maps, swimlanes, railroad diagrams and
+event modeling diagrams animate too.
 Another type reports
 `the <type> diagram has no animation targets yet`.
 
@@ -34,7 +35,9 @@ busiest column breathes, and a mindmap's or a tree view's root is ringed and bre
 an XY chart's biggest bar, a pie's biggest slice, which pulls out, a radar's widest curve and the quadrant point nearest
 the top right.
 An Ishikawa diagram shows its effect and then each cause with the causes below it, a Cynefin diagram its items domain
-by domain and then each transition, and a Wardley map and a swimlane flow along their longest chain of links.
+by domain and then each transition, and a Wardley map and a swimlane flow along their longest chain of links. A
+railroad diagram shows each rule with its boxes in turn, and an event modeling diagram each frame from the left with
+the relations into it.
 
 | Preset | What it does |
 |---|---|
@@ -153,6 +156,27 @@ An Ishikawa diagram's effect and causes are named by their text, or a cause by i
 component is named by its name, a link by its ends, such as `Kettle -> Power`, and a component's `evolve` arrow as
 `evolve:Kettle`. A swimlane's lane is a group, named by its subgraph's id or title.
 
+A railroad diagram's rule is named by its name, and a box by its text or as `<rule>/<text>`, such as `number/digit`,
+when two boxes share a text. `expand: digit` grows a rule's boxes out of it. An event modeling diagram's frame is
+named by its name in quotes, such as `"01"`, because a bare `01` is the number 1, or by its entity, such as
+`AddItem`. A lane is a group named by its label, such as `"Stream: Cart"`, and a relation is named by its ends, such
+as `01 -> 02`.
+
+```mermaid
+---
+animation:
+  steps:
+    - travel: 01 -> 02 -> 03
+      mark: { ItemAdded: ok }
+    - focus: Events
+---
+eventmodeling
+
+tf 01 ui CartUI
+tf 02 cmd AddItem
+tf 03 evt ItemAdded
+```
+
 ```mermaid
 ---
 animation:
@@ -180,6 +204,8 @@ The block is YAML, so a few values need quotes:
 - Quote a value that holds `: `, such as `'Client -> API "POST: login"'`. Use single quotes around a value with double
   quotes in it.
 - Quote a value that holds ` #`, such as `"order #42"`. YAML reads the rest of the line as a comment.
+- Quote a name of digits that starts with `0`, such as an event modeling frame's `"01"`. YAML reads a bare `01` as
+  the number 1.
 - Write `msg:3`, not `#3`, for a message by number.
 - Indent the step's actions under the `-` of the step, two spaces in from it.
 

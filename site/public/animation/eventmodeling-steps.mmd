@@ -1,0 +1,20 @@
+---
+animation:
+  steps:
+    - travel: "01 -> 02 -> 03"
+      mark: { ItemAdded: ok }
+    - label: An outside event changes the cart
+      travel: "04 -> 05 -> 06 -> 07"
+      badge: { at: ChangeInventory, text: retry, as: warn }
+    - focus: "Stream: Cart"
+---
+eventmodeling
+
+tf 01 ui CartUI
+tf 02 cmd AddItem
+tf 03 evt ItemAdded
+
+rf 04 evt External.InventoryChanged
+tf 05 pcr InventoryProcessor
+tf 06 cmd ChangeInventory
+tf 07 evt Cart.InventoryChanged

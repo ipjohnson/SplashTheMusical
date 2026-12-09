@@ -132,7 +132,7 @@ internal static class EventModelingLayoutStep
 			var y = box.Lane.Y + SwimlanePadding;
 			var (fill, stroke) = Colours(theme, frames[box.Index].EntityType);
 			var lines = Lines(box.Html, box.X + BoxPadding, y + 10, box.Width - (2 * BoxPadding), box.Height - (2 * BoxPadding), measurer, drawFamily);
-			boxDrawings.Add(new EventModelingBoxDrawing(box.Index, box.X, y, box.Width, box.Height, fill, stroke, lines));
+			boxDrawings.Add(new EventModelingBoxDrawing(box.Index, frames[box.Index].Name, box.X, y, box.Width, box.Height, fill, stroke, lines));
 			bounds.Add(box.X, y, box.Width, box.Height);
 		}
 

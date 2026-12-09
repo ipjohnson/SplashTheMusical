@@ -28,7 +28,8 @@ with a board's `move` and a tree's `expand`. So do the
 [XY, pie, radar and quadrant charts](#xy-pie-radar-and-quadrant-charts) of ipjohnson/SplashTheMusical#517, with an XY
 chart's `set`. So do the
 [Ishikawa diagrams, Cynefin diagrams, Wardley maps and swimlanes](#ishikawa-diagrams-cynefin-diagrams-wardley-maps-and-swimlanes)
-of ipjohnson/SplashTheMusical#518. Its
+of ipjohnson/SplashTheMusical#518, and so do its
+[railroad and event modeling diagrams](#railroad-and-event-modeling-diagrams). Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -251,6 +252,8 @@ tells. `auto` builds only a timeline, whose story is its periods arriving in tur
 | Cynefin | `build`: the items domain by domain, then each transition |
 | Wardley map | `flow` along the longest chain of links from a node no link enters, as a flowchart's |
 | Swimlane | `flow` along the longest path from a starting node, as a flowchart's |
+| Railroad | `build`: each rule with its boxes, in source order |
+| Event modeling | `build`: the frames from the left, each with the relations into it |
 
 The longest path starts at `from`, or else at a root, a node no edge enters, or at the first node no pass from the
 roots reaches. A depth-first pass from each start leaves out each edge back to a node the pass is still in, so the path
@@ -280,6 +283,8 @@ the layered engine, and `stm animate --expand` needs no layout.
 | Ishikawa | The effect, or the cause `from` names, then each of its causes in source order, each in one position with every cause below it. |
 | Cynefin | The domains are visible from the start. The items of each domain in one position, in the order the source first gives the domains, then each transition in a position of its own. |
 | Wardley map, swimlane | As a flowchart's, breadth first from the nodes no link enters. A Wardley map's `evolve` comes in the step after its component. A lane comes with its first node. |
+| Railroad | Each rule in source order, in one position with its boxes. |
+| Event modeling | Each frame in source order, the order the diagram places them from the left. A frame comes with the relations into it, and a lane with its first frame. |
 
 A preset counts one step per position in this order, so elements at the same position run together. `trace` is the
 exception on graphs: it takes the edges in the order the source declares them, because an author writes a request
@@ -1335,6 +1340,40 @@ of the animation, Chromium draws the lanes' top border and the arrowheads a pixe
 `AnimationIshikawaCynefinWardleyTests` holds those forms in both outputs. The check counts a Wardley component's circle
 as no travel dot.
 
+### Railroad and event modeling diagrams
+
+These types get the basics too: a natural order, their targets named by text and by `A -> B` where they have links,
+every step action and the highlights, in both outputs.
+
+```yaml
+animation:
+  steps:
+    - show: number
+      mark: { number/sign: warn }
+    - expand: digit
+      callout: { at: "9", text: the last digit }
+```
+
+| Type | Nodes and groups | `A -> B` names | Drawn as one element |
+|---|---|---|---|
+| Railroad | Each rule by its name, as a node. Each terminal, nonterminal and special box by its text, or as `<rule>/<text>`, such as `number/digit`. An id an earlier rule or box has takes ` (2)` and on | Nothing: a rule's lines join no two targets | A box. The rest of a rule: its name, markers and lines |
+| Event modeling | Each frame by its name, such as `"01"`, or its entity's name, such as `AddItem`. Each lane, as a group, by its label, such as `Events` or `"Stream: Cart"`, with ` (2)` and on after a label an earlier lane has | A relation, from its source frame to its target frame | A frame's box. A lane's rect and label. A relation's line |
+
+A rule's boxes are its branches, so `expand` grows them out of the rule and a `focus` on the rule keeps them lit. A
+rule's lines are no target, and a box has no lines of its own. An exception `a - b` draws a terminal `-`, named
+`<rule>/-`, and a PEG lookahead a special box such as `? !"x" ?`. A frame name of digits is quoted in YAML where a
+number would lose its zeros. A frame's lane is a group, so a `focus` on a lane lights only the lane. A relation has no
+id, so a route names it by its ends, as `01 -> 02`. An event modeling diagram's data, notes and given-when-then blocks
+are no target.
+
+`RailroadAnimation` and `EventModelingAnimation` give the scopes, the order, a relation's paint and path and the place
+of each element. `EventModelingRenderer` puts each lane, box and relation in its layer and, in the stylesheet output, in
+a group of its class, and a relation's path carries `data-edge`. `RailroadRenderer` puts each box in its layer. A rule's
+boxes sit inside its drawing, so the rule's layer is cut round them: each run of lines between boxes, and then the
+name, markers and joining lines, is a span of the rule's layer in a group of its class. When a track scales a rule,
+each of those groups ends with `AnimationStylesheet.WriteExtent` of the whole rule, moved into the group's own
+coordinates, so the browser and the manifest scale every part about the rule's centre.
+
 ### Mixing the two
 
 A document may have a preset or steps and tracks together. STM expands the basic form first and applies the tracks
@@ -1834,6 +1873,10 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   extents of a scaled element, and both outputs on a corpus case of each, and the browser check draws
   `ishikawa/auto`, `ishikawa/steps`, `cynefin/auto`, `cynefin/steps`, `cynefin/highlights`,
   `wardley/auto`, `wardley/build`, `wardley/steps`, `swimlane/auto` and `swimlane/steps`.
+  `AnimationRailroadEventModelingTests` holds the railroad and event modeling diagrams: their names, natural order,
+  auto and `trace`, `expand` and `focus` on a rule, the extents of a scaled rule, and both outputs on two corpus cases
+  of each, and the browser check draws `railroad/auto`, `railroad/steps`, `eventmodeling/auto` and
+  `eventmodeling/steps`.
   `AnimationSkillTests` parses each `mermaid` example of the agent skill and fails on a diagnostic or a problem, and
   fails when the skill has no table row for a preset or an action the reader takes.
 
