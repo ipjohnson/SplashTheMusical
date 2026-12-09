@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0553c83739c0fbe2
+accept	yes
+drawn	yes
+label	Apr
+label	Feb
+label	Jan
+label	Jun
+label	Mar
+label	May
+label	Monthly Revenue
+label	Revenue
+series	bar	3200,4100,3800,5200,4900,6100
+series	line	3000,3700,4200,4600,5300,5900
+title	Monthly Revenue
+type	xychart
+x-axis		Jan,Feb,Mar,Apr,May,Jun
+y-axis	Revenue

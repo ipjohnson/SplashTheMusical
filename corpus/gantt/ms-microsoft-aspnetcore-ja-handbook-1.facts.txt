@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9d7a66f79deab338
+accept	yes
+drawn	yes
+label	.NET 10 LTS
+label	.NET 11 STS
+label	.NET 8 LTS
+label	.NET 9 STS
+label	.NET バージョン サポートスケジュール
+label	LTS（長期サポート）
+label	STS（標準サポート）
+section	LTS（長期サポート）
+section	STS（標準サポート）
+task	LTS（長期サポート）	.NET 10 LTS		2025-11-01 00:00	2028-11-01 00:00
+task	LTS（長期サポート）	.NET 8 LTS		2023-11-01 00:00	2026-11-01 00:00
+task	STS（標準サポート）	.NET 11 STS		2026-11-01 00:00	2028-11-01 00:00
+task	STS（標準サポート）	.NET 9 STS		2024-11-01 00:00	2026-11-01 00:00
+title	.NET バージョン サポートスケジュール
+type	gantt

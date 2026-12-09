@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c72abb47e22ab69c
+box	edge	API --> Logs	441.891	94.667	228	34.333
+box	edge	API --> Memory	441.891	45	36	34.333
+box	edge	Client --> API	164	87	121.891	0
+box	edge-label	API --> Logs	538.82	118	38.141	21
+box	edge-label	Client --> API	204	76	45.891	21
+box	node	API	289.891	54	152	66
+box	node	Client	12	64.5	152	45
+box	node	Logs	673.891	96	152	66
+box	node	Memory	481.891	12	152	66
+canvas	4	4	829.891	166
+font	Liberation Sans	202

@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3271e989281d0080
+accept	yes
+attribute	Environment	+State state
+class	Agent	Agent
+class	Environment	Environment
+class	EtaCtrl	EtaCtrl
+class	ExternalModel	ExternalModel
+class	ScenarioManager	ScenarioManager
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	Agent	+predict(observations)
+method	Environment	+reset()
+method	Environment	+step(actions)
+method	EtaCtrl	+learn()
+method	EtaCtrl	+play()
+method	ExternalModel	+read()
+method	ExternalModel	+step(external_inputs)
+method	ScenarioManager	+get_scenario_value(state variable, timestep)
+relation	Agent	EtaCtrl	none	diamond-filled	solid			1
+relation	Environment	ExternalModel	diamond-filled	none	solid		1
+relation	Environment	ScenarioManager	diamond-filled	none	solid		1
+relation	EtaCtrl	Environment	diamond-filled	none	solid		1
+type	classDiagram

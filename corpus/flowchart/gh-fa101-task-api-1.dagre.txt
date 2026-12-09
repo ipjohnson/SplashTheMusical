@@ -1,0 +1,32 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 99c4af24d04ae3e3
+layout	1
+graph	TB	50	20	50	8	8
+node	Cliente		152	87
+node	Controller		236.671875	87
+node	Service		210.96875	87
+node	Repository		248.078125	87
+node	Database		144	127.148681640625
+edge	Cliente	Controller	L_Cliente_Controller_0	1	1	77.78125	21	10	c
+edge	Controller	Service	L_Controller_Service_0	1	1	42.03125	21	10	c
+edge	Service	Repository	L_Service_Repository_0	1	1	44.359375	21	10	c
+edge	Repository	Database	L_Repository_Database_0	1	1	28.015625	21	10	c
+edge	Database	Repository	L_Database_Repository_0	1	1	57.59375	21	10	c
+edge	Repository	Service	L_Repository_Service_0	1	1	53.71875	21	10	c
+edge	Service	Controller	L_Service_Controller_0	1	1	29.3125	21	10	c
+edge	Controller	Cliente	L_Controller_Cliente_0	1	1	98.828125	21	10	c
+size	264.078125	775.148681640625
+place	Cliente	132.0390625	51.5	152	87
+place	Controller	132.0390625	209.5	236.671875	87
+place	Service	132.0390625	367.5	210.96875	87
+place	Repository	132.0390625	525.5	248.078125	87
+place	Database	132.0390625	703.5743408203125	144	127.148681640625
+route	Cliente	Controller	L_Cliente_Controller_0	77.88671875	130.5	102.22099980221519,95 77.88671875,130.5 102.22099980221519,166
+route	Controller	Service	L_Controller_Service_0	104.203125	288.5	116.71167919303798,253 104.203125,288.5 116.71167919303798,324
+route	Service	Repository	L_Service_Repository_0	97.51953125	446.5	113.03147250791139,411 97.51953125,446.5 113.03147250791139,482
+route	Repository	Database	L_Repository_Database_0	100.63671875	604.5	114.7478985363924,569 100.63671875,604.5 111.88870583257713,640
+route	Database	Repository	L_Database_Repository_0	163.44140625	604.5	152.18941916742287,640 163.44140625,604.5 149.3302264636076,569
+route	Repository	Service	L_Repository_Service_0	166.55859375	446.5	151.0466524920886,482 166.55859375,446.5 151.0466524920886,411
+route	Service	Controller	L_Service_Controller_0	159.875	288.5	147.36644580696202,324 159.875,288.5 147.36644580696202,253
+route	Controller	Cliente	L_Controller_Cliente_0	186.19140625	130.5	161.8571251977848,166 186.19140625,130.5 161.8571251977848,95

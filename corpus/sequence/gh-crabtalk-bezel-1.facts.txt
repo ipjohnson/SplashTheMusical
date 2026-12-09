@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 86ae8707e4a9154d
+accept	yes
+actor	Agent	Agent	participant
+actor	Composer	Composer	participant
+actor	Transcript	Transcript	participant
+actor	You	You	actor
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Agent	Agent	solid	filled	tool calls, folded by verb
+message	Agent	Transcript	dashed	filled	diff to review
+message	Agent	Transcript	dashed	filled	reasoning, streamed
+message	Composer	Agent	solid	filled	send
+message	You	Composer	solid	filled	a message
+type	sequence

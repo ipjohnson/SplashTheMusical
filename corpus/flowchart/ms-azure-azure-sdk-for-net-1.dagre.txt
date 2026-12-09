@@ -1,0 +1,90 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1a656fdfcb3a9a12
+layout	1
+graph	TB	50	20	50	8	8
+node	A		171	171
+node	B		204	91
+node	SelS		216	112
+node	AtS		216	112
+node	DI		192	192
+node	DDes		204	91
+node	Cost		204	91
+node	DDec		216	112
+node	AP		171	171
+node	Arch		216	112
+node	DocCh		216	112
+node	ApplyFB		204	91
+node	Merge		204	91
+node	FinalApp		216	112
+node	RP		171	171
+node	Ship		204	91
+node	Refs		216	112
+node	Clear		216	112
+node	E		204	91
+node	D		204	91
+node	FC		216	112
+edge	A	B	L_A_B_0	1	1	0	0	10	c
+edge	B	SelS	L_B_SelS_0	1	1	67.6875	21	10	c
+edge	SelS	AtS	L_SelS_AtS_0	1	1	0	0	10	c
+edge	AtS	DI	L_AtS_DI_0	1	1	0	0	10	c
+edge	DI	DDes	L_DI_DDes_0	1	1	0	0	10	c
+edge	DDes	Cost	L_DDes_Cost_0	1	1	0	0	10	c
+edge	Cost	DDec	L_Cost_DDec_0	1	1	0	0	10	c
+edge	DDec	AP	L_DDec_AP_0	1	1	0	0	10	c
+edge	AP	Arch	L_AP_Arch_0	1	1	0	0	10	c
+edge	Arch	DocCh	L_Arch_DocCh_0	1	1	0	0	10	c
+edge	DocCh	ApplyFB	L_DocCh_ApplyFB_0	1	1	0	0	10	c
+edge	ApplyFB	Merge	L_ApplyFB_Merge_0	1	1	0	0	10	c
+edge	Merge	FinalApp	L_Merge_FinalApp_0	1	1	0	0	10	c
+edge	FinalApp	RP	L_FinalApp_RP_0	1	1	0	0	10	c
+edge	RP	Ship	L_RP_Ship_0	1	1	0	0	10	c
+edge	Ship	Refs	L_Ship_Refs_0	1	1	0	0	10	c
+edge	Refs	Clear	L_Refs_Clear_0	1	1	0	0	10	c
+edge	B	E	L_B_E_0	1	1	56.890625	21	10	c
+edge	B	D	L_B_D_0	1	1	54.46875	21	10	c
+edge	D	FC	L_D_FC_0	1	1	0	0	10	c
+edge	FC	B	L_FC_B_0	1	1	0	0	10	c
+size	814.5	3034
+place	A	503	93.5	171	171
+place	B	503	274.5	204	91
+place	SelS	116	447	216	112
+place	AtS	116	609	216	112
+place	DI	116	811	192	192
+place	DDes	116	1002.5	204	91
+place	Cost	116	1143.5	204	91
+place	DDec	116	1295	216	112
+place	AP	116	1486.5	171	171
+place	Arch	116	1678	216	112
+place	DocCh	116	1840	216	112
+place	ApplyFB	116	1991.5	204	91
+place	Merge	116	2132.5	204	91
+place	FinalApp	116	2284	216	112
+place	RP	116	2475.5	171	171
+place	Ship	116	2656.5	204	91
+place	Refs	116	2808	216	112
+place	Clear	116	2970	216	112
+place	E	376	447	204	91
+place	D	630	447	204	91
+place	FC	698.5	609	216	112
+route	A	B	L_A_B_0			503,179 503,204 503,229
+route	B	SelS	L_B_SelS_0	116	355.5	401,295.8488372093023 116,355.5 116,391
+route	SelS	AtS	L_SelS_AtS_0			116,503 116,528 116,553
+route	AtS	DI	L_AtS_DI_0			116,665 116,690 116,715
+route	DI	DDes	L_DI_DDes_0			116,907 116,932 116,957
+route	DDes	Cost	L_DDes_Cost_0			116,1048 116,1073 116,1098
+route	Cost	DDec	L_Cost_DDec_0			116,1189 116,1214 116,1239
+route	DDec	AP	L_DDec_AP_0			116,1351 116,1376 116,1401
+route	AP	Arch	L_AP_Arch_0			116,1572 116,1597 116,1622
+route	Arch	DocCh	L_Arch_DocCh_0			116,1734 116,1759 116,1784
+route	DocCh	ApplyFB	L_DocCh_ApplyFB_0			116,1896 116,1921 116,1946
+route	ApplyFB	Merge	L_ApplyFB_Merge_0			116,2037 116,2062 116,2087
+route	Merge	FinalApp	L_Merge_FinalApp_0			116,2178 116,2203 116,2228
+route	FinalApp	RP	L_FinalApp_RP_0			116,2340 116,2365 116,2390
+route	RP	Ship	L_RP_Ship_0			116,2561 116,2586 116,2611
+route	Ship	Refs	L_Ship_Refs_0			116,2702 116,2727 116,2752
+route	Refs	Clear	L_Refs_Clear_0			116,2864 116,2889 116,2914
+route	B	E	L_B_E_0	376	355.5	431.6604938271605,320 376,355.5 376,401.5
+route	B	D	L_B_D_0	630	355.5	574.3395061728395,320 630,355.5 630,401.5
+route	D	FC	L_D_FC_0			630,492.5 630,528 651.141975308642,553
+route	FC	B	L_FC_B_0			745.858024691358,553 767,528 767,447 767,355.5 605,305.79545454545456

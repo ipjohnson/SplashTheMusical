@@ -1,0 +1,44 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5bc7a81551866c88
+accept	yes
+drawn	yes
+label	GetConnection
+label	GetTableClient1
+label	GetTableClient2
+label	QueryResultSummarize
+label	QueryTable1
+label	QueryTable2
+label	WaitPrecedingTasks
+label	WaitPrecedingTasks
+label	WaitPrecedingTasks
+label	WaitPrecedingTasks
+label	WaitPrecedingTasks
+label	WaitPrecedingTasks
+label	asyncjob.Start()
+label	userFunction
+label	userFunction
+label	userFunction
+label	userFunction
+label	userFunction
+label	userFunction
+section	GetConnection
+section	GetTableClient1
+section	GetTableClient2
+section	QueryResultSummarize
+section	QueryTable1
+section	QueryTable2
+task	GetConnection	WaitPrecedingTasks	des11	2000-01-01 00:00	2000-01-01 00:00
+task	GetConnection	userFunction	des12	2000-01-01 00:00	2000-01-01 00:00
+task	GetTableClient1	WaitPrecedingTasks	des21	2000-01-01 00:00	2000-01-01 00:00
+task	GetTableClient1	userFunction	des22	2000-01-01 00:00	2000-01-01 00:00
+task	GetTableClient2	WaitPrecedingTasks	des31	2000-01-01 00:00	2000-01-01 00:00
+task	GetTableClient2	userFunction	des32	2000-01-01 00:00	2000-01-01 00:00
+task	QueryResultSummarize	WaitPrecedingTasks	des61	2000-01-01 00:00	2000-01-01 00:00
+task	QueryResultSummarize	userFunction	des62	2000-01-01 00:00	2000-01-01 00:00
+task	QueryTable1	WaitPrecedingTasks	des41	2000-01-01 00:00	2000-01-01 00:00
+task	QueryTable1	userFunction	des42	2000-01-01 00:00	2000-01-01 00:00
+task	QueryTable2	WaitPrecedingTasks	des51	2000-01-01 00:00	2000-01-01 00:00
+task	QueryTable2	userFunction	des52	2000-01-01 00:00	2000-01-01 00:00
+title	asyncjob.Start()
+type	gantt

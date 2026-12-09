@@ -1,0 +1,36 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 675f39f865cba92a
+box	edge	claude --> mode	764.531	156.204	76	53.833
+box	edge	claude --> sink	764.531	212.371	975.344	92.703
+box	edge	codex --> mode	764.531	199.204	119	161.037
+box	edge	codex --> sink	764.531	260.324	975.344	108.25
+box	edge	copilot --> mode	764.531	52.667	119	60.537
+box	edge	copilot --> sink	764.531	37.333	975.344	192.324
+box	edge	host --> claude	552.531	214.204	56	4.75
+box	edge	host --> codex	552.531	230.454	56	133.954
+box	edge	host --> copilot	552.531	45	56	162.454
+box	edge	mode --> receiver	1007.865	184.871	288.792	18.083
+box	edge	mode --> sink	1007.865	86.213	732.01	151.112
+box	edge	receiver --> sink	1452.656	210.621	287.219	39.121
+box	edge	receiver --> sqlite	1452.656	156.167	36	39.12
+box	edge	settings --> starter	168.531	218.954	36	0
+box	edge	starter --> host	360.531	218.954	36	0
+box	edge-label	claude --> sink	1095.836	294.074	145.516	21
+box	edge-label	codex --> sink	1095.836	357.574	145.516	21
+box	edge-label	copilot --> sink	1124.25	26.833	88.688	21
+box	edge-label	mode --> receiver	1076.531	191.954	184.125	21
+box	edge-label	mode --> sink	1335.016	75.213	83.281	21
+box	edge-label	receiver --> sink	1492.656	238.741	171.219	21
+box	node	claude	612.531	191.704	152	45
+box	node	codex	612.531	341.908	152	45
+box	node	copilot	612.531	12	152	66
+box	node	host	400.531	185.954	152	66
+box	node	mode	845.031	60.204	192	192
+box	node	receiver	1300.656	169.954	152	66
+box	node	settings	12	185.954	156.531	66
+box	node	sink	1743.875	211.991	152	66
+box	node	sqlite	1492.656	113.592	144	85.149
+box	node	starter	208.531	175.454	152	87
+canvas	4	4	1899.875	390.908
+font	Liberation Sans	696

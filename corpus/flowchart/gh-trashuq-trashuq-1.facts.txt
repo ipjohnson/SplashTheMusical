@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 53643b57801004ad
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Backend	React	none	arrow	solid	initial snapshot + polling
+edge	DB	Backend	none	arrow	solid	persisted historical/latest data
+edge	MQTT	React	none	arrow	solid	live topic updates
+edge	React	Cards	none	arrow	solid
+edge	React	Charts	none	arrow	solid
+edge	React	Streams	none	arrow	solid
+node	Backend	Backend bootstrap GET /api/dashboard/bootstrap	rect
+node	Cards	Device cards CPU/RAM/heartbeat	rect
+node	Charts	Charts accuracy/loss/drift	rect
+node	DB	PostgreSQL mqtt_messages device_status_latest coordinator_metrics	rect
+node	MQTT	MQTT WebSocket ws://localhost:9001/mqtt	rect
+node	React	React dashboard state	rect
+node	Streams	Event, log, help, classification streams	rect
+type	flowchart-v2

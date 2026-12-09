@@ -1,0 +1,34 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 490f4572eadbc214
+accept	yes
+drawn	yes
+edge	cloudfront	R	lambda	L	none	arrow
+edge	cloudfront	R	s3static	L	none	arrow
+edge	lambda	R	dynamodb	L	none	arrow
+edge	lambda	R	s3cache	L	none	arrow
+edge	user	R	cloudfront	L	none	arrow
+group	aws	AWS Cloud
+group	cache	Cache Layer	aws
+icon	aws	logos:aws
+icon	cloudfront	logos:aws-cloudfront
+icon	dynamodb	logos:aws-dynamodb
+icon	lambda	logos:aws-lambda
+icon	s3cache	logos:aws-s3
+icon	s3static	logos:aws-s3
+icon	user	internet
+label	AWS Cloud
+label	Cache Layer
+label	CloudFront Distribution
+label	DynamoDB Table
+label	Lambda Function
+label	S3 Cache Bucket
+label	S3 Static Assets
+label	User
+service	cloudfront	CloudFront Distribution	aws
+service	dynamodb	DynamoDB Table	cache
+service	lambda	Lambda Function	aws
+service	s3cache	S3 Cache Bucket	cache
+service	s3static	S3 Static Assets	aws
+service	user	User
+type	architecture

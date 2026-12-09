@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2e6ac866c9167a22
+box	edge	APIM --> Policy	768	177.5	20	0
+box	edge	Agent --> Conn	188	181.4	164	4.35
+box	edge	Conn --> APIM	508	177.5	104	0
+box	edge	Policy --> AOAI	944	90.75	164	82.85
+box	edge	Policy --> Models	944	181.4	164	4.35
+box	edge	Project --> Conn	188	90.75	164	82.85
+box	group	Backend	1088	20.25	200	212
+box	group	Connection	332	12	200	212
+box	group	Foundry	12	20.25	200	212
+box	group	Gateway	592	96.5	376	138
+box	node	AOAI	1112	68.25	152	45
+box	node	APIM	616	144.5	152	66
+box	node	Agent	36	163.25	152	45
+box	node	Conn	356	155	152	45
+box	node	Creds	356	60	152	45
+box	node	Models	1112	163.25	152	45
+box	node	Policy	792	155	152	45
+box	node	Project	36	68.25	152	45
+canvas	4	4	1292	238.5
+font	Liberation Sans	354

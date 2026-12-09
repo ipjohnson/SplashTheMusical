@@ -1,0 +1,44 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 46b8f853fa1942ce
+accept	yes
+drawn	yes
+event	Day 0	Empty tenant, ad-hoc ClickOps
+event	Week 1	Identity wired, OIDC live Workspaces created via PR Drift detected nightly
+event	Week 3	Items, domains, labels, RBAC, and network rules all flow through PRs Quarterly access reviews automated
+event	Week 5	Medallion declared in one manifest Governance report and Activator alerts OneLake security roles and tenant settings as code
+event	Week 7	dev → stg → prd promotion via pipelines Rollback by reverting the merge Governed data agents live Catalog metadata as code
+event	Week 8	Purview Data Governance inventory and gap register One domain piloted in Fabric
+event	Week 9	One business scenario delivered end-to-end through the customer's own governance plane
+label	After 00 + 01
+label	After 02 + 03 + 04 + 11
+label	After 05 + 07 + 10 + 12
+label	After 08 + 06 + 09
+label	After 13
+label	Capstone
+label	Customer maturity progression
+label	Day 0
+label	Empty tenant, ad-hoc ClickOps
+label	Foundation
+label	Week 1
+label	Week 3
+label	Week 5
+label	Week 7
+label	Week 8
+label	Week 9
+period	After 00 + 01	Week 1
+period	After 02 + 03 + 04 + 11	Week 3
+period	After 05 + 07 + 10 + 12	Week 5
+period	After 08 + 06 + 09	Week 7
+period	After 13	Week 8
+period	Capstone	Week 9
+period	Foundation	Day 0
+section	After 00 + 01
+section	After 02 + 03 + 04 + 11
+section	After 05 + 07 + 10 + 12
+section	After 08 + 06 + 09
+section	After 13
+section	Capstone
+section	Foundation
+title	Customer maturity progression
+type	timeline

@@ -1,0 +1,29 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fba902d2cffcad87
+box	actor	Agent1	0	0	150	75
+box	actor	Agent2	598	0	150	75
+box	actor	Agent3	798	0	150	75
+box	actor	Agent4	998	0	150	75
+box	actor	EventBus	285	0	150	75
+box	actor-bottom	Agent1	0	419	150	75
+box	actor-bottom	Agent2	598	419	150	75
+box	actor-bottom	Agent3	798	419	150	75
+box	actor-bottom	Agent4	998	419	150	75
+box	actor-bottom	EventBus	285	419	150	75
+box	message	Agent1 --> EventBus	76	121	277	0
+box	message	Agent2 --> EventBus	367	353	305	0
+box	message	EventBus --> Agent2	361	167	305	0
+box	message	EventBus --> Agent3	361	213	505	0
+box	message	EventBus --> Agent3 #2	361	399	505	0
+box	message	EventBus --> Agent4	361	259	705	0
+box	message-text	Agent1 --> EventBus	107.394	95.43	215.191	17.982
+box	message-text	Agent2 --> EventBus	398.627	327.43	242.744	18.119
+box	message-text	EventBus --> Agent2	419.353	141.43	189.281	17.982
+box	message-text	EventBus --> Agent3	535.484	187.901	157.015	18.791
+box	message-text	EventBus --> Agent3 #2	501.506	373.43	224.974	17.982
+box	message-text	EventBus --> Agent4	625.285	233.43	177.426	17.982
+box	note	सर्व सदस्य स्वतंत्रपणे प्रक्रिया करतात	50	269	1048	38
+canvas	-50	-10	1248	545
+font	Kohinoor Devanagari	402
+font	Liberation Sans	158

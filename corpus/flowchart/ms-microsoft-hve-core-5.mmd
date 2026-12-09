@@ -1,0 +1,25 @@
+flowchart TD
+    accTitle: Session Log Canvas Update Data Flow
+    accDescr: The event-schema CLI reads schema and manifest files from installed Copilot packages or operator-named paths, reads the baseline, imports the canvas indexer or an operator-named module, prints reports, and writes only the skill baseline.
+    subgraph HOST["Operator process and repository checkout (trust zone)"]
+        CLI["event-schema.mjs<br/>list / snapshot / diff"]
+        BASE["assets/event-shapes.json<br/>(baseline)"]
+        IDX["Canvas indexer<br/>(default module)"]
+        OUT["stdout and stderr<br/>(reports, JSON, errors)"]
+    end
+    subgraph DATA["Schema inputs (untrusted data)"]
+        SCH["Installed Copilot packages<br/>session-events.schema.json"]
+        MAN["package.json manifests"]
+        XF["--schema and --baseline files"]
+    end
+    subgraph CODE["Operator-named module (code)"]
+        XI["--indexer module"]
+    end
+    SCH -->|"file read: O_NOFOLLOW, 16 MiB cap, JSON.parse"| CLI
+    MAN -->|"file read: O_NOFOLLOW, 1 MiB cap, regex-checked fields"| CLI
+    XF -->|"file read: O_NOFOLLOW, 16 MiB cap, JSON.parse"| CLI
+    BASE -->|"file read (diff)"| CLI
+    IDX -->|"ESM import, runs in-process (diff)"| CLI
+    XI -->|"ESM import, runs in-process (diff --indexer)"| CLI
+    CLI -->|"file write (snapshot --write only)"| BASE
+    CLI -->|"text and JSON"| OUT

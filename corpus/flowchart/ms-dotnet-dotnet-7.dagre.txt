@@ -1,0 +1,27 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b7b9e0b9e5921b99
+layout	1
+graph	LR	50	20	75	8	8
+node	soh	gcheap	150	72
+node	poh	gcheap	150	72
+node	loh	gcheap	150	72
+node	gcheap		0	0
+size	241	402
+place	soh	120.5	79	150	72
+place	poh	120.5	201	150	72
+place	loh	120.5	323	150	72
+place	gcheap	120.5	201	225	386
+layout	2
+graph	TB	50	20	50	8	8
+node	gcheap		225	386
+node	heap		150	72
+node	nongcheap		150	93
+edge	heap	nongcheap	L_heap_nongcheap_0	1	1	0	0	10	c
+edge	heap	gcheap	L_heap_gcheap_0	1	1	0	0	10	c
+size	441	524
+place	gcheap	320.5	323	225	386
+place	heap	201.75	44	150	72
+place	nongcheap	83	323	150	93
+route	heap	nongcheap	L_heap_nongcheap_0			131.66803278688525,80 83,105 83,276.5
+route	heap	gcheap	L_heap_gcheap_0			271.83196721311475,80 320.5,105 320.5,130

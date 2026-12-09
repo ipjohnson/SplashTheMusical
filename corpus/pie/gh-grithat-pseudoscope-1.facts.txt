@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f4f2b4a5e154ce85
+accept	yes
+drawn	yes
+label	Analysis
+label	Back ends
+label	Front end
+label	Tools
+label	Where a compiler's code goes
+slice	Analysis	20
+slice	Back ends	35
+slice	Front end	25
+slice	Tools	20
+title	Where a compiler's code goes
+type	pie

@@ -1,0 +1,38 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ee261274e73f46d7
+layout	1
+graph	LR	50	20	50	8	8
+node	queue		164	33
+node	model		216	112
+node	scheduler		144	106.14868927001953
+node	validate		152	45
+node	license		152	45
+node	form		152	66
+node	report		152	45
+node	blob		144	85.14869689941406
+edge	queue	model	L_queue_model_0	1	1	0	0	10	c
+edge	model	scheduler	L_model_scheduler_0	1	1	0	0	10	c
+edge	scheduler	validate	L_scheduler_validate_0	1	1	0	0	10	c
+edge	validate	license	L_validate_license_0	1	1	0	0	10	c
+edge	validate	form	L_validate_form_0	1	1	0	0	10	c
+edge	license	report	L_license_report_0	1	1	0	0	10	c
+edge	form	report	L_form_report_0	1	1	0	0	10	c
+edge	report	blob	L_report_blob_0	1	1	0	0	10	c
+size	1440	177
+place	queue	90	83.25	164	33
+place	model	330	83.25	216	112
+place	scheduler	560	83.25	144	106.14868927001953
+place	validate	758	83.25	152	45
+place	license	960	30.5	152	45
+place	form	960	136	152	66
+place	report	1162	83.25	152	45
+place	blob	1360	83.25	144	85.14869689941406
+route	queue	model	L_queue_model_0			172,83.25 197,83.25 222,83.25
+route	model	scheduler	L_model_scheduler_0			438,83.25 463,83.25 488,83.25
+route	scheduler	validate	L_scheduler_validate_0			632,83.25 657,83.25 682,83.25
+route	validate	license	L_validate_license_0			801.0805687203791,60.75 859,30.5 884,30.5
+route	validate	form	L_validate_form_0			801.0805687203791,105.75 859,136 884,136
+route	license	report	L_license_report_0			1036,30.5 1061,30.5 1118.9194312796208,60.75
+route	form	report	L_form_report_0			1036,136 1061,136 1118.9194312796208,105.75
+route	report	blob	L_report_blob_0			1238,83.25 1263,83.25 1288,83.25

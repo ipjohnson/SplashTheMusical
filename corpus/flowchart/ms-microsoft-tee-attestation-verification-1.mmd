@@ -1,0 +1,18 @@
+flowchart LR
+    attestation["attestation (SNP)"]
+    caci[caci]
+    cbor[cbor]
+    cose[cose]
+    crypto[crypto]
+    ffi[ffi]
+
+    crypto --> attestation
+    attestation --> caci
+    cose --> caci
+    crypto --> caci
+    cbor --> cose
+    crypto --> cose
+    attestation --> ffi
+    caci --> ffi
+    cose --> ffi
+    crypto --> ffi

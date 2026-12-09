@@ -1,0 +1,35 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 753267de8f3b1b52
+accept	yes
+annotation	Scene	«enumeration»
+attribute	ModelInfo	+mat4f transform
+attribute	ModelInfo	+string obj_path
+attribute	Scene	any_hit
+attribute	Scene	cornell_box_blanca
+attribute	Scene	cornell_box_esferas
+attribute	Scene	cornell_box_glossy
+attribute	Scene	cornell_box_iow
+attribute	Scene	cornell_box_mirror
+attribute	Scene	cornell_box_original
+attribute	Scene	cornell_box_saturada
+attribute	Scene	cornell_box_vacia
+attribute	Scene	cornell_box_vacia_an
+attribute	Scene	cube_default
+attribute	Scene	cube_reflective
+attribute	Scene	cubes
+attribute	Scene	medieval_building
+attribute	SceneInfo	+vector<ModelInfo> models
+class	ModelInfo	ModelInfo
+class	Scene	Scene
+class	SceneInfo	SceneInfo
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	ModelInfo	+ModelInfo(string obj_path)
+method	ModelInfo	+ModelInfo(string obj_path, mat4f transform)
+method	ModelInfo	+ModelInfo(string obj_path, vector<mat4f> transforms)
+method	SceneInfo	+SceneInfo(Scene scene)
+relation	SceneInfo	ModelInfo	none	arrow	solid			many
+relation	SceneInfo	Scene	none	arrow	solid
+type	classDiagram

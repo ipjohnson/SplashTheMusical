@@ -1,0 +1,56 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e91516b64aba9023
+layout	1
+graph	TB	50	20	50	8	8
+node	ExternalTraffic		152	45
+node	AzureLB		152	87
+node	NSG		152	87
+node	AKSCluster		152	66
+node	IstioGateway		152	108
+node	GatewayResource		152	87
+node	RPFrontend		152	45
+node	Sessiongate		152	45
+node	AdminAPI		152	45
+node	KeyVault		152	45
+node	TLSCerts		152	45
+node	CSIStore		152	45
+node	DNSRecords		152	45
+edge	ExternalTraffic	AzureLB	L_ExternalTraffic_AzureLB_0	1	1	0	0	10	c
+edge	AzureLB	NSG	L_AzureLB_NSG_0	1	1	0	0	10	c
+edge	NSG	AKSCluster	L_NSG_AKSCluster_0	1	1	0	0	10	c
+edge	AKSCluster	IstioGateway	L_AKSCluster_IstioGateway_0	1	1	0	0	10	c
+edge	IstioGateway	GatewayResource	L_IstioGateway_GatewayResource_0	1	1	0	0	10	c
+edge	GatewayResource	RPFrontend	L_GatewayResource_RPFrontend_0	1	1	0	0	10	c
+edge	GatewayResource	Sessiongate	L_GatewayResource_Sessiongate_0	1	1	0	0	10	c
+edge	GatewayResource	AdminAPI	L_GatewayResource_AdminAPI_0	1	1	0	0	10	c
+edge	KeyVault	TLSCerts	L_KeyVault_TLSCerts_0	1	1	0	0	10	c
+edge	TLSCerts	CSIStore	L_TLSCerts_CSIStore_0	1	1	0	0	10	c
+edge	CSIStore	IstioGateway	L_CSIStore_IstioGateway_0	1	1	0	0	10	c
+edge	DNSRecords	AzureLB	L_DNSRecords_AzureLB_0	1	1	0	0	10	c
+size	572	841
+place	ExternalTraffic	84	30.5	152	45
+place	AzureLB	185	146.5	152	87
+place	NSG	185	283.5	152	87
+place	AKSCluster	185	410	152	66
+place	IstioGateway	286	547	152	108
+place	GatewayResource	286	694.5	152	87
+place	RPFrontend	84	810.5	152	45
+place	Sessiongate	286	810.5	152	45
+place	AdminAPI	488	810.5	152	45
+place	KeyVault	387	146.5	152	45
+place	TLSCerts	387	283.5	152	45
+place	CSIStore	387	410	152	45
+place	DNSRecords	286	30.5	152	45
+route	ExternalTraffic	AzureLB	L_ExternalTraffic_AzureLB_0			84,53 84,78 120.86131386861314,103
+route	AzureLB	NSG	L_AzureLB_NSG_0			185,190 185,215 185,240
+route	NSG	AKSCluster	L_NSG_AKSCluster_0			185,327 185,352 185,377
+route	AKSCluster	IstioGateway	L_AKSCluster_IstioGateway_0			185,443 185,468 216.9620253164557,493
+route	IstioGateway	GatewayResource	L_IstioGateway_GatewayResource_0			286,601 286,626 286,651
+route	GatewayResource	RPFrontend	L_GatewayResource_RPFrontend_0			210,720.2722772277227 84,763 84,788
+route	GatewayResource	Sessiongate	L_GatewayResource_Sessiongate_0			286,738 286,763 286,788
+route	GatewayResource	AdminAPI	L_GatewayResource_AdminAPI_0			362,720.2722772277227 488,763 488,788
+route	KeyVault	TLSCerts	L_KeyVault_TLSCerts_0			387,169 387,215 387,261
+route	TLSCerts	CSIStore	L_TLSCerts_CSIStore_0			387,306 387,352 387,387.5
+route	CSIStore	IstioGateway	L_CSIStore_IstioGateway_0			387,432.5 387,468 355.0379746835443,493
+route	DNSRecords	AzureLB	L_DNSRecords_AzureLB_0			286,53 286,78 249.13868613138686,103

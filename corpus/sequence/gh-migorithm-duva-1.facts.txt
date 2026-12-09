@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1bb7da00e150db74
+accept	yes
+actor	C	Client	actor
+actor	F	Follower	participant
+actor	L	Leader	participant
+actor	SF	Second Follower	participant
+block	break
+block	par
+block	par
+config	look	"neo"
+config	theme	"redux-color"
+divider
+divider
+drawn	yes
+message	C	L	solid	filled	set x 1 (log 1)
+message	C	L	solid	filled	set y 1 (log 2)
+message	L	F	solid	filled	replicate x 1
+message	L	F	solid	filled	replicate y 1
+message	L	F	solid	filled	send AppendRPC WITHOUT log
+message	L	L	dashed	filled	store watermark for Second Follower (1)
+message	L	L	dashed	none	create append entries individually for each follower
+message	L	SF	solid	cross	replicate y 1
+message	L	SF	solid	filled	replicate x 1
+message	L	SF	solid	filled	send AppendRPC WITH log 2
+message	SF	L	dashed	filled	Join
+message	SF	SF	dashed	cross	crash
+message	SF	SF	dashed	filled	recover
+note	over	L,SF	Connection established
+preamble-title	Partial Sync
+type	sequence

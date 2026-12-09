@@ -1,0 +1,32 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2a483bd356c198cc
+box	edge	BASE --> CLI	331.26	726.109	62.946	137
+box	edge	CLI --> BASE	210.433	722.109	151.174	137
+box	edge	CLI --> OUT	426.807	722.109	84.72	137
+box	edge	IDX --> CLI	297.767	494.109	52.973	158
+box	edge	MAN --> CLI	332	168.766	99.133	483.344
+box	edge	SCH --> CLI	112	168.766	297.767	483.344
+box	edge	XF --> CLI	415.94	168.766	136.06	483.344
+box	edge	XI --> CLI	437.673	105	344.327	547.109
+box	edge-label	BASE --> CLI	327.167	782.109	81.453	21
+box	edge-label	CLI --> BASE	113.433	782.109	193.734	21
+box	edge-label	CLI --> OUT	465.527	782.109	91.047	21
+box	edge-label	IDX --> CLI	197.767	518.109	200	42
+box	edge-label	MAN --> CLI	232	268.109	200	42
+box	edge-label	SCH --> CLI	12	268.109	200	42
+box	edge-label	XF --> CLI	452	268.109	200	42
+box	edge-label	XI --> CLI	682	268.109	200	42
+box	group	CODE	679.945	12	204.109	117
+box	group	DATA	27.199	12.766	607.734	180
+box	group	HOST	186.433	380.109	425.094	594
+box	node	BASE	233.527	863.109	152	87
+box	node	CLI	318.207	656.109	152	66
+box	node	IDX	221.767	428.109	152	66
+box	node	MAN	256.934	102.766	152	66
+box	node	OUT	435.527	863.109	152	87
+box	node	SCH	51.199	60.766	155.734	108
+box	node	XF	458.934	102.766	152	66
+box	node	XI	706	60	152	45
+canvas	4	4	888.055	978.109
+font	Liberation Sans	1314

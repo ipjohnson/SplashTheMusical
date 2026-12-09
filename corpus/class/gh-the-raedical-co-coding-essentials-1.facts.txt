@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4672001952a4310a
+accept	yes
+class	Command	Command
+class	Repository	Repository
+class	RepositoryPatternImplementation	RepositoryPatternImplementation
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	Command	implement()\n execute()\n configure()
+method	Repository	implement()\n execute()\n configure()
+method	RepositoryPatternImplementation	implement()\n execute()\n configure()\n implement()
+type	classDiagram

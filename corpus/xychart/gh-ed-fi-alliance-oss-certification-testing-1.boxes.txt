@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c1aea265219108a4
+box	axis	x	59.898	468	640.102	27
+box	axis	y	5	40.854	53.898	426.146
+box	axis-title	y	5	170.981	17.32	167.188
+box	category	Sprint 1 End (Jun 10)	229.167	479	132.297	16
+box	category	Sprint 2 End (Jun 24)	398.435	479	132.297	16
+box	category	Sprint 3 End (Jul 8)	573.93	479	119.844	16
+box	category	Start (May 28)	81.695	479	88.703	16
+box	plot	plot	65.745	91.035	628.408	375.965
+box	series	0	126.047	91.035	507.805	367.965
+box	series	1	65.745	91.035	628.408	375.965
+box	title	Story Point Burndown — Remaining Dev Points	168.738	8.356	422.422	22.15
+canvas	0	0	700	500
+font	Liberation Sans	314

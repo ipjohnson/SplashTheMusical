@@ -1,0 +1,34 @@
+flowchart LR
+    subgraph aksRegion[AKS region]
+        subgraph aksVnet[AKS VNet]
+            subgraph aksSystem[AKS system node pool]
+                aksNode[AKS worker node]
+                aksPods[AKS pods<br/>cluster pod CIDR]
+                unboundedAks[unbounded-net-node]
+            end
+
+            subgraph aksGwPool[AKS public gateway node pool]
+                aksGateway[AKS gateway node<br/>NodeExternalIP]
+                aksWg[WireGuard gateway ports]
+            end
+        end
+
+        publicApi[Public AKS API server]
+    end
+
+    subgraph flexRegion[Flex VM region]
+        subgraph flexVnet[Flex VM VNet]
+            flexNode[Flex Node VM]
+            flexPods[Flex pods<br/>flex pod CIDR]
+        end
+    end
+
+    flexNode -->|kubelet HTTPS 443| publicApi
+    aksPods -->|site gateway route| aksGateway
+    aksGateway <-->|WireGuard over public internet<br/>UDP 51820-51899| flexNode
+    flexPods -->|outbound WireGuard to AKS gateway| aksGateway
+
+    classDef unbounded fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0f172a;
+    classDef gateway fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a;
+    class unboundedAks unbounded;
+    class aksGateway gateway;

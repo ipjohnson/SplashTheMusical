@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 44b82de984c36f55
+box	legend	Backend	441	202	88.172	19
+box	legend	Data	441	224	57.922	19
+box	legend	Frontend	441	180	90.047	19
+box	legend	Still looking	441	246	108	19
+box	slice	Backend	41.459	225	272.665	185
+box	slice	Data	40	90.141	185	158.046
+box	slice	Frontend	225	40	185	347.117
+box	slice	Still looking	98.359	40	126.641	185
+box	title	Where graduates land	102.008	2	245.984	28.188
+canvas	0	0	598	450
+font	Liberation Sans	128

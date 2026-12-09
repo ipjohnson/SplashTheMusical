@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dfb459eaff42185a
+accept	yes
+drawn	yes
+label	2026_11_21_191035_add_carport_side_to_units_table.php
+label	carport_side: enum
+label	columns
+label	units table
+label	units table
+node	2026_11_21_191035_add_carport_side_to_units_table.php	circle
+node	2026_11_21_191035_add_carport_side_to_units_table.php / units table	default
+node	2026_11_21_191035_add_carport_side_to_units_table.php / units table	default
+node	2026_11_21_191035_add_carport_side_to_units_table.php / units table / columns	default
+node	2026_11_21_191035_add_carport_side_to_units_table.php / units table / columns / carport_side: enum	rounded
+type	mindmap

@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source da4e3eb6643070d7
+accept	yes
+drawn	yes
+field	0	7	FragmentType
+field	16	16	Padding
+field	17	24	ChannelType
+field	25	25	FrameType
+field	26	41	SequenceNum
+field	42	57	Size
+field	58	89	Timestamp
+field	8	15	Version
+field	90	122	SSRC
+label	ChannelType
+label	FragmentType
+label	FrameType
+label	Padding
+label	SSRC
+label	SequenceNum
+label	Size
+label	Timestamp
+label	Version
+type	packet

@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c244e79a01891f99
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	rx	wpf	none	arrow	solid	TypeForwarder to DispatcherScheduler
+edge	wpf	rx	none	arrow	solid	IScheduler type reference
+node	rx	System.Reactive	rect
+node	wpf	System.Reactive.Wpf (also contains DispatcherScheduler)	rect
+type	flowchart-v2

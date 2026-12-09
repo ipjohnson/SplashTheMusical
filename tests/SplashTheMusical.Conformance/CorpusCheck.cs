@@ -47,6 +47,12 @@ internal static class CorpusCheck
 			.Select(f => Path.GetRelativePath(corpus, f)[..^".mmd".Length].Replace('\\', '/'))
 			.Order(StringComparer.Ordinal)];
 
+	/// <summary>
+	/// Whether a case, such as <c>flowchart/gh-owner-repo-1</c>, is a <c>gh</c> or <c>ms</c> case that
+	/// <c>mise run corpus-third-party</c> writes from <c>corpus/third-party.tsv</c>.
+	/// </summary>
+	public static bool IsThirdParty(string name) => ElkRecords.IsThirdParty(name);
+
 	/// <summary>The first 16 hex digits of the SHA-256 of a case's text with CRLF folded to LF, as the oracle writes it.</summary>
 	public static string SourceHash(string source) =>
 		Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(source.Replace("\r\n", "\n", StringComparison.Ordinal))))[..16];

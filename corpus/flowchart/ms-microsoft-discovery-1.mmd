@@ -1,0 +1,6 @@
+flowchart LR
+  A[Query dataset<br/>suite-evaluators.json] --> B[DiscoveryAgentClient<br/>invoke online agent]
+  B -->|real tools run| C[Captured OpenAI<br/>Responses object]
+  C --> D[response_to_row<br/>restore tool_call_id,<br/>extract docs + ground truth]
+  D --> E[Foundry eval<br/>static JSONL, no re-invoke]
+  E --> F[Per-criterion results<br/>+ summary.json / summary.md]

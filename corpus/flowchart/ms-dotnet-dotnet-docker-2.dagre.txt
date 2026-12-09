@@ -1,0 +1,78 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2e0c3ac3f2159363
+layout	1
+graph	TB	50	20	50	8	8
+node	ScanningLatest		234	234
+node	RescanLatest		152	66
+node	BuiltOnSupportedBase		234	234
+node	UpdateBaseImageTag		152	87
+node	BuiltOnLatestBase		213	213
+node	RebuildImageBase		152	108
+node	IsDotnetVuln		234	234
+node	PlatformType		213	213
+node	LogDotnetDocker		152	87
+node	WindowsVuln		154.140625	87
+node	LinuxFixAvailability		234	234
+node	WaitForFix		152	108
+node	InLinuxBaseImage		234	234
+node	WaitForLinuxBaseUpdate		152	129
+node	InstalledByDotnet		192	192
+node	RebuildImagePackage		152	108
+node	HiSeverity		192	192
+node	WaitForDotnetServicing		152	87
+edge	ScanningLatest	RescanLatest	L_ScanningLatest_RescanLatest_0	1	1	17.90625	21	10	c
+edge	ScanningLatest	BuiltOnSupportedBase	L_ScanningLatest_BuiltOnSupportedBase_0	1	1	22.84375	21	10	c
+edge	BuiltOnSupportedBase	UpdateBaseImageTag	L_BuiltOnSupportedBase_UpdateBaseImageTag_0	1	1	17.90625	21	10	c
+edge	BuiltOnSupportedBase	BuiltOnLatestBase	L_BuiltOnSupportedBase_BuiltOnLatestBase_0	1	1	22.84375	21	10	c
+edge	BuiltOnLatestBase	RebuildImageBase	L_BuiltOnLatestBase_RebuildImageBase_0	1	1	17.90625	21	10	c
+edge	BuiltOnLatestBase	IsDotnetVuln	L_BuiltOnLatestBase_IsDotnetVuln_0	1	1	22.84375	21	10	c
+edge	IsDotnetVuln	PlatformType	L_IsDotnetVuln_PlatformType_0	1	1	17.90625	21	10	c
+edge	IsDotnetVuln	LogDotnetDocker	L_IsDotnetVuln_LogDotnetDocker_0	1	1	22.84375	21	10	c
+edge	PlatformType	WindowsVuln	L_PlatformType_WindowsVuln_0	1	1	56.796875	21	10	c
+edge	PlatformType	LinuxFixAvailability	L_PlatformType_LinuxFixAvailability_0	1	1	33.46875	21	10	c
+edge	LinuxFixAvailability	WaitForFix	L_LinuxFixAvailability_WaitForFix_0	1	1	17.90625	21	10	c
+edge	LinuxFixAvailability	InLinuxBaseImage	L_LinuxFixAvailability_InLinuxBaseImage_0	1	1	22.84375	21	10	c
+edge	InLinuxBaseImage	WaitForLinuxBaseUpdate	L_InLinuxBaseImage_WaitForLinuxBaseUpdate_0	1	1	22.84375	21	10	c
+edge	InLinuxBaseImage	InstalledByDotnet	L_InLinuxBaseImage_InstalledByDotnet_0	1	1	17.90625	21	10	c
+edge	InstalledByDotnet	RebuildImagePackage	L_InstalledByDotnet_RebuildImagePackage_0	1	1	17.90625	21	10	c
+edge	InstalledByDotnet	HiSeverity	L_InstalledByDotnet_HiSeverity_0	1	1	22.84375	21	10	c
+edge	HiSeverity	WaitForDotnetServicing	L_HiSeverity_WaitForDotnetServicing_0	1	1	17.90625	21	10	c
+edge	HiSeverity	LogDotnetDocker	L_HiSeverity_LogDotnetDocker_0	1	1	22.84375	21	10	c
+size	1215.28515625	2722
+place	ScanningLatest	205.5	125	234	234
+place	RescanLatest	84	430	152	66
+place	BuiltOnSupportedBase	327	430	234	234
+place	UpdateBaseImageTag	210.75	724.5	152	87
+place	BuiltOnLatestBase	443.25	724.5	213	213
+place	RebuildImageBase	321.75	1019	152	108
+place	IsDotnetVuln	564.75	1019	234	234
+place	PlatformType	483.0390625	1313.5	213	213
+place	LogDotnetDocker	1131.28515625	2670.5	152	87
+place	WindowsVuln	361.00390625	1608	154.140625	87
+place	LinuxFixAvailability	605.07421875	1608	234	234
+place	WaitForFix	483.57421875	1913	152	108
+place	InLinuxBaseImage	726.57421875	1913	234	234
+place	WaitForLinuxBaseUpdate	615.57421875	2197	152	129
+place	InstalledByDotnet	837.57421875	2197	192	192
+place	RebuildImagePackage	726.57421875	2460	152	108
+place	HiSeverity	948.57421875	2460	192	192
+place	WaitForDotnetServicing	928.38671875	2670.5	152	87
+route	ScanningLatest	RescanLatest	L_ScanningLatest_RescanLatest_0	84	277.5	112.28360655737706,242 84,277.5 84,397
+route	ScanningLatest	BuiltOnSupportedBase	L_ScanningLatest_BuiltOnSupportedBase_0	327	277.5	298.7163934426229,242 327,277.5 327,313
+route	BuiltOnSupportedBase	UpdateBaseImageTag	L_BuiltOnSupportedBase_UpdateBaseImageTag_0	210.75	582.5	237.81147540983608,547 210.75,582.5 210.75,681
+route	BuiltOnSupportedBase	BuiltOnLatestBase	L_BuiltOnSupportedBase_BuiltOnLatestBase_0	443.25	582.5	416.1885245901639,547 443.25,582.5 443.25,618
+route	BuiltOnLatestBase	RebuildImageBase	L_BuiltOnLatestBase_RebuildImageBase_0	321.75	866.5	352.125,831 321.75,866.5 321.75,965
+route	BuiltOnLatestBase	IsDotnetVuln	L_BuiltOnLatestBase_IsDotnetVuln_0	564.75	866.5	534.375,831 564.75,866.5 564.75,902
+route	IsDotnetVuln	PlatformType	L_IsDotnetVuln_PlatformType_0	483.0390625	1171.5	502.06029713114754,1136 483.0390625,1171.5 483.0390625,1207
+route	IsDotnetVuln	LogDotnetDocker	L_IsDotnetVuln_LogDotnetDocker_0	1146.99609375	1913	681.75,1049.644258830633 1146.99609375,1171.5 1146.99609375,1313.5 1146.99609375,1455.5 1146.99609375,1608 1146.99609375,1760.5 1146.99609375,1913 1146.99609375,2065.5 1146.99609375,2197 1146.99609375,2328.5 1146.99609375,2460 1146.99609375,2591.5 1139.936115506329,2627
+route	PlatformType	WindowsVuln	L_PlatformType_WindowsVuln_0	361.00390625	1455.5	391.5126953125,1420 361.00390625,1455.5 361.00390625,1564.5
+route	PlatformType	LinuxFixAvailability	L_PlatformType_LinuxFixAvailability_0	605.07421875	1455.5	574.5654296875,1420 605.07421875,1455.5 605.07421875,1491
+route	LinuxFixAvailability	WaitForFix	L_LinuxFixAvailability_WaitForFix_0	483.57421875	1760.5	511.8578253073771,1725 483.57421875,1760.5 483.57421875,1859
+route	LinuxFixAvailability	InLinuxBaseImage	L_LinuxFixAvailability_InLinuxBaseImage_0	726.57421875	1760.5	698.2906121926229,1725 726.57421875,1760.5 726.57421875,1796
+route	InLinuxBaseImage	WaitForLinuxBaseUpdate	L_InLinuxBaseImage_WaitForLinuxBaseUpdate_0	615.57421875	2065.5	641.4135630122951,2030 615.57421875,2065.5 615.57421875,2132.5
+route	InLinuxBaseImage	InstalledByDotnet	L_InLinuxBaseImage_InstalledByDotnet_0	837.57421875	2065.5	811.7348744877049,2030 837.57421875,2065.5 837.57421875,2101
+route	InstalledByDotnet	RebuildImagePackage	L_InstalledByDotnet_RebuildImagePackage_0	726.57421875	2328.5	756.5399982176806,2293 726.57421875,2328.5 726.57421875,2406
+route	InstalledByDotnet	HiSeverity	L_InstalledByDotnet_HiSeverity_0	948.57421875	2328.5	918.6084392823194,2293 948.57421875,2328.5 948.57421875,2364
+route	HiSeverity	WaitForDotnetServicing	L_HiSeverity_WaitForDotnetServicing_0	928.38671875	2591.5	933.8365761644486,2556 928.38671875,2591.5 928.38671875,2627
+route	HiSeverity	LogDotnetDocker	L_HiSeverity_LogDotnetDocker_0	1049.57421875	2591.5	1022.3080590541825,2556 1049.57421875,2591.5 1086.2924248417721,2627

@@ -1,0 +1,19 @@
+---
+title: ModelResource
+config:
+  look: handDrawn
+  theme: colorful
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    class Resource {
+        +string name
+        +string kind
+    }
+    Resource <|-- ModelResource
+    class ModelResource {
+
+        +string kind
+        +string id
+    }

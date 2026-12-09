@@ -1,0 +1,13 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a9e9f86347fa6ef4
+box	section	Implementación	10	80	77.656	12.283
+box	task	Implementación / Markdown	75	50	254	20
+box	task	Implementación / Mermaid	329	74	253	20
+box	task	Implementación / Validación	582	98	127	20
+box	task-text	Implementación / Markdown	176.625	53.5	50.75	12
+box	task-text	Implementación / Mermaid	434.102	77.5	42.797	12
+box	task-text	Implementación / Validación	620.523	101.5	49.953	12
+box	title	Preview Markdown	315.969	9	152.063	20
+canvas	0	0	784	172
+font	Liberation Sans	330

@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c948a9a5ba8da9e1
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+label	Benchmarks
+label	Deterministic
+label	Stories
+label	Tests
+set	benchmarks	Benchmarks	10
+set	stories	Stories	10
+set	tests	Tests	10
+type	venn
+union	benchmarks,tests	Deterministic	2.5

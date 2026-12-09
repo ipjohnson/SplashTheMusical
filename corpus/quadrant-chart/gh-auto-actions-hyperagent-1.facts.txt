@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 94195a7ea4737d23
+accept	yes
+axis	x-left	Low Integration
+axis	x-right	High Integration
+axis	y-bottom	Low Code Generation Capability
+axis	y-top	High Code Generation Capability
+drawn	yes
+label	"AI Code Generation and Integration Capabilities"
+label	Codex by OpenAI
+label	DeepCode
+label	GitHub Copilot
+label	GitLab Auto DevOps
+label	High Code Generation Capability
+label	High Integration
+label	Low Code Generation Capability
+label	Low Integration
+label	Our Target Product
+label	SourceAI
+point	Our Target Product	0.8	0.9
+point	SourceAI	0.25	0.75
+quadrant	1	DeepCode
+quadrant	2	GitLab Auto DevOps
+quadrant	3	GitHub Copilot
+quadrant	4	Codex by OpenAI
+title	"AI Code Generation and Integration Capabilities"
+type	quadrantChart

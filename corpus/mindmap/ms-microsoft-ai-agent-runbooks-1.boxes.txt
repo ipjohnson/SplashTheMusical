@@ -1,0 +1,165 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6afb321d97852bae
+box	edge	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps	791.456	238.769	107.252	181.399
+box	edge	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Dynamics 365	736.078	137.672	40.602	74.994
+box	edge	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Dynamics 365 / Case Management	577.77	74.116	136.936	45.624
+box	edge	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Dynamics 365 / Customer 360	743.456	82.711	146.422	38.002
+box	edge	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Dynamics 365 / Opportunity Updates	735.005	49.162	27.25	61.601
+box	edge	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Salesforce	568.588	222.974	200.235	2.682
+box	edge	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Salesforce / Account History	543.455	152.319	7.999	55.607
+box	edge	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Salesforce / Lead Scoring	524.394	236.713	23.656	59.536
+box	edge	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Salesforce / Opportunity Stage	566.632	230.183	127.508	72.438
+box	edge	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow	600.008	362.45	291.718	67.26
+box	edge	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Approvals	594.972	284.348	52.444	63.19
+box	edge	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Approvals / HITL Approval Flows	671.995	272.351	172.321	0.418
+box	edge	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Approvals / Multi-stage Reviews	661.678	194.845	20.931	63.71
+box	edge	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Microsoft Teams	348.072	359.211	222.32	1.93
+box	edge	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Microsoft Teams / Adaptive Cards	259.733	371.449	62.321	57.566
+box	edge	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Microsoft Teams / Channel Notifications	251.472	314.507	68.586	39.306
+box	edge	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Microsoft Teams / Chat Messaging	107.787	348.001	210.312	12.388
+box	edge	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Office 365 Outlook	450.024	363.722	121.104	39.405
+box	edge	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Office 365 Outlook / Calendar Booking	173.386	399.412	247.382	7.878
+box	edge	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Office 365 Outlook / Email Send & Draft	449.985	412.528	202.96	67.911
+box	edge	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Office 365 Outlook / Meeting Management	377.538	418.525	47.768	49.15
+box	edge	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / SharePoint	412.548	277.468	159.28	75.208
+box	edge	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / SharePoint / Document Search	187.171	259.427	196.835	10.814
+box	edge	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / SharePoint / Knowledge Base	402.644	193.236	15.924	63.281
+box	edge	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / SharePoint / List Operations	265.53	219.662	119.456	46.01
+box	edge	🤖 Copilot Studio\nOrchestrator / Data & Storage	919.844	280.684	301.432	145.863
+box	edge	🤖 Copilot Studio\nOrchestrator / Data & Storage / Dataverse	1249.207	219.578	177.564	50.471
+box	edge	🤖 Copilot Studio\nOrchestrator / Data & Storage / Dataverse / Audit Logs	1389.872	163.979	40.738	40.874
+box	edge	🤖 Copilot Studio\nOrchestrator / Data & Storage / Dataverse / Process Flows	1451.946	141.965	64.751	63.048
+box	edge	🤖 Copilot Studio\nOrchestrator / Data & Storage / Dataverse / Record CRUD	1455.901	179.055	165.313	33.448
+box	edge	🤖 Copilot Studio\nOrchestrator / Data & Storage / Microsoft Fabric	1242.143	209.151	29.266	51.932
+box	edge	🤖 Copilot Studio\nOrchestrator / Data & Storage / Microsoft Fabric / Data Pipeline Triggers	1231.856	125.406	38.622	58.18
+box	edge	🤖 Copilot Studio\nOrchestrator / Data & Storage / Microsoft Fabric / Lakehouse Queries	1094.857	181.176	168.966	13.695
+box	edge	🤖 Copilot Studio\nOrchestrator / Data & Storage / Power BI	1249.714	275.545	181.89	16.99
+box	edge	🤖 Copilot Studio\nOrchestrator / Data & Storage / Power BI / Alert Triggers	1460.043	300.46	95.639	46.248
+box	edge	🤖 Copilot Studio\nOrchestrator / Data & Storage / Power BI / Dataset Refresh	1460.829	247.492	131.236	41.878
+box	edge	🤖 Copilot Studio\nOrchestrator / Data & Storage / Power BI / Report Export	1461.518	294.716	161.976	8.496
+box	edge	🤖 Copilot Studio\nOrchestrator / HR & Workforce	914.138	245.868	106.092	174.397
+box	edge	🤖 Copilot Studio\nOrchestrator / HR & Workforce / Workday	1029.878	138.423	9.924	79.744
+box	edge	🤖 Copilot Studio\nOrchestrator / HR & Workforce / Workday / Employee Records	1006.558	45.675	28.932	64.188
+box	edge	🤖 Copilot Studio\nOrchestrator / HR & Workforce / Workday / Leave Balance	900.637	127.703	126.607	36.596
+box	edge	🤖 Copilot Studio\nOrchestrator / HR & Workforce / Workday / Org Chart	1055.041	67.641	97.201	49.13
+box	edge	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps	676.745	440.287	216.442	118.576
+box	edge	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Atlassian Jira	510.297	521.529	138.888	40.356
+box	edge	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Atlassian Jira / Bug Triage	322.642	519.127	158.357	18.968
+box	edge	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Atlassian Jira / Issue Transitions	506.399	450.733	54.852	55.903
+box	edge	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Atlassian Jira / Sprint Planning	466.026	530.624	22.894	43.608
+box	edge	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Azure DevOps	671.598	578.753	37.009	58.617
+box	edge	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Azure DevOps / Pipeline Triggers	729.916	656.987	82.082	42.788
+box	edge	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Azure DevOps / Repo & Branch Ops	670.798	663.168	38.536	69.415
+box	edge	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Azure DevOps / Work Item Updates	730.736	603.901	114.729	41.094
+box	edge	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / ServiceNow	503.58	572.161	146.302	65.007
+box	edge	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / ServiceNow / CMDB Lookups	299.172	646.469	176.048	38.577
+box	edge	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / ServiceNow / Change Requests	289.32	621.332	185.641	20.296
+box	edge	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / ServiceNow / HR Service Delivery	503.873	648.641	97.462	37.465
+box	edge	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / ServiceNow / Incident Management	429.08	654.87	51.296	62.728
+box	edge	🤖 Copilot Studio\nOrchestrator / Integration	915.246	445.152	117.99	159.949
+box	edge	🤖 Copilot Studio\nOrchestrator / Integration / Custom Connectors	1056.222	622.34	145.796	53.509
+box	edge	🤖 Copilot Studio\nOrchestrator / Integration / Custom Connectors / API Key or OAuth Auth	1230.633	684.727	161.122	41.126
+box	edge	🤖 Copilot Studio\nOrchestrator / Integration / Custom Connectors / OpenAPI Import	1195.734	695.459	16.311	58.099
+box	edge	🤖 Copilot Studio\nOrchestrator / Integration / HTTP with Azure AD	1022.772	631.813	16.105	72.244
+box	edge	🤖 Copilot Studio\nOrchestrator / Integration / HTTP with Azure AD / Custom REST Calls	962.796	729.968	46.813	53.298
+box	edge	🤖 Copilot Studio\nOrchestrator / Integration / HTTP with Azure AD / Microsoft Graph API	936.221	668.21	70.46	42.712
+box	edge	🤖 Copilot Studio\nOrchestrator / Security & Identity	921.169	435.35	256.23	39.215
+box	edge	🤖 Copilot Studio\nOrchestrator / Security & Identity / Azure AD / Entra ID	1207.226	474.715	237.863	1.994
+box	edge	🤖 Copilot Studio\nOrchestrator / Security & Identity / Azure AD / Entra ID / License Assignment	1474.598	429.611	156.876	41.171
+box	edge	🤖 Copilot Studio\nOrchestrator / Security & Identity / Azure AD / Entra ID / Session Revocation	1432.092	407.658	22.209	53.093
+box	edge	🤖 Copilot Studio\nOrchestrator / Security & Identity / Azure AD / Entra ID / User & Group Mgmt	1475.081	475.071	225.645	7.247
+box	edge	🤖 Copilot Studio\nOrchestrator / Security & Identity / Azure Key Vault	1127.235	487.035	53.994	50.077
+box	edge	🤖 Copilot Studio\nOrchestrator / Security & Identity / Azure Key Vault / Certificate Mgmt	1131.021	549.851	170.638	29.306
+box	edge	🤖 Copilot Studio\nOrchestrator / Security & Identity / Azure Key Vault / Secret Retrieval	1126.928	557.834	54.995	54.119
+box	edge	🤖 Copilot Studio\nOrchestrator / Security & Identity / Defender for Endpoint	1146.865	402.812	37.524	61.233
+box	edge	🤖 Copilot Studio\nOrchestrator / Security & Identity / Defender for Endpoint / Device Isolation	1153.465	394.092	129.991	36.641
+box	edge	🤖 Copilot Studio\nOrchestrator / Security & Identity / Defender for Endpoint / Indicator Management	1153.545	346.517	152.762	39.73
+box	edge	🤖 Copilot Studio\nOrchestrator / Security & Identity / Defender for Endpoint / Investigation Actions	1103.522	319.963	28.725	56.679
+box	edge	🤖 Copilot Studio\nOrchestrator / Security & Identity / Microsoft Sentinel	1206.562	481.25	155.808	47.992
+box	edge	🤖 Copilot Studio\nOrchestrator / Security & Identity / Microsoft Sentinel / Alert Enrichment	1390.997	538.211	144.238	45.947
+box	edge	🤖 Copilot Studio\nOrchestrator / Security & Identity / Microsoft Sentinel / Incident Response	1380.024	548.286	14.948	65.887
+box	edge	🤖 Copilot Studio\nOrchestrator / Security & Identity / Microsoft Sentinel / Threat Intel	1391.68	523.318	161.907	9.464
+box	node	🤖 Copilot Studio\nOrchestrator	793.502	320.241	225.679	225.679
+box	node	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps	683.345	208.857	200.953	34
+box	node	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Dynamics 365	658.249	107.481	141.375	34
+box	node	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Dynamics 365 / Case Management	475.945	52.375	175.188	34
+box	node	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Dynamics 365 / Customer 360	834.147	61.943	140.5	34
+box	node	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Dynamics 365 / Opportunity Updates	674.948	18.445	186.75	34
+box	node	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Salesforce	495.793	205.773	115.594	34
+box	node	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Salesforce / Account History	465.296	120.471	152.047	34
+box	node	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Salesforce / Lead Scoring	451.706	293.188	134.297	34
+box	node	🤖 Copilot Studio\nOrchestrator / CRM & Business Apps / Salesforce / Opportunity Stage	622.698	293.03	168.969	34
+box	node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow	475.72	342.08	219.344	34
+box	node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Approvals	601.417	255.805	111.156	34
+box	node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Approvals / HITL Approval Flows	765.808	255.315	187.016	34
+box	node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Approvals / Multi-stage Reviews	595.713	163.595	183.156	34
+box	node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Microsoft Teams	254.979	344.271	156.187	34
+box	node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Microsoft Teams / Adaptive Cards	174.019	422.193	149.391	34
+box	node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Microsoft Teams / Channel Notifications	142.856	290.049	191.203	34
+box	node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Microsoft Teams / Chat Messaging	15	330.119	155.625	34
+box	node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Office 365 Outlook	349.643	390.768	172.234	34
+box	node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Office 365 Outlook / Calendar Booking	74.792	381.935	167.203	34
+box	node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Office 365 Outlook / Email Send & Draft	579.138	468.199	176.063	34
+box	node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / Office 365 Outlook / Meeting Management	269.701	461.432	194.766	34
+box	node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / SharePoint	339.398	254.063	119.172	34
+box	node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / SharePoint / Document Search	88.162	241.604	168.063	34
+box	node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / SharePoint / Knowledge Base	342.182	161.69	160.094	34
+box	node	🤖 Copilot Studio\nOrchestrator / Collaboration & Workflow / SharePoint / List Operations	177.728	197.27	147.609	34
+box	node	🤖 Copilot Studio\nOrchestrator / Data & Storage	1160.075	257.15	149.406	34
+box	node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Dataverse	1384.738	198.477	112.922	34
+box	node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Dataverse / Audit Logs	1321.478	136.355	115.609	34
+box	node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Dataverse / Process Flows	1455.428	114.501	144.031	34
+box	node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Dataverse / Record CRUD	1564.792	159.08	142.25	34
+box	node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Microsoft Fabric	1201.875	179.083	153.797	34
+box	node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Microsoft Fabric / Data Pipeline Triggers	1124.849	95.909	197.422	34
+box	node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Microsoft Fabric / Lakehouse Queries	990.523	162.964	178.766	34
+box	node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Power BI	1394.078	276.93	104.922	34
+box	node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Power BI / Alert Triggers	1501.616	336.238	135.141	34
+box	node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Power BI / Dataset Refresh	1528.551	225.932	155.609	34
+box	node	🤖 Copilot Studio\nOrchestrator / Data & Storage / Power BI / Report Export	1569.115	286.998	138.719	34
+box	node	🤖 Copilot Studio\nOrchestrator / HR & Workforce	950.385	216.053	155.281	34
+box	node	🤖 Copilot Studio\nOrchestrator / HR & Workforce / Workday	990.232	106.538	102.844	34
+box	node	🤖 Copilot Studio\nOrchestrator / HR & Workforce / Workday / Employee Records	912.808	15	175.172	34
+box	node	🤖 Copilot Studio\nOrchestrator / HR & Workforce / Workday / Leave Balance	813.297	151.464	145.859	34
+box	node	🤖 Copilot Studio\nOrchestrator / HR & Workforce / Workday / Org Chart	1110.504	43.875	110.25	34
+box	node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps	585.8	549.07	155.578	34
+box	node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Atlassian Jira	428.315	500.343	135.156	34
+box	node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Atlassian Jira / Bug Triage	249.053	522.879	117.391	34
+box	node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Atlassian Jira / Issue Transitions	491.726	423.027	160.063	34
+box	node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Atlassian Jira / Sprint Planning	384.795	570.513	148.516	34
+box	node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Azure DevOps	644.591	633.053	144.047	34
+box	node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Azure DevOps / Pipeline Triggers	745.714	689.708	159.172	34
+box	node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Azure DevOps / Repo & Branch Ops	572.369	728.698	182.297	34
+box	node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / Azure DevOps / Work Item Updates	771.266	581.843	176.641	34
+box	node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / ServiceNow	427.192	626.259	125.359	34
+box	node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / ServiceNow / CMDB Lookups	208.496	671.257	152.047	34
+box	node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / ServiceNow / Change Requests	190.362	602.701	168.094	34
+box	node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / ServiceNow / HR Service Delivery	523.766	674.488	183.141	34
+box	node	🤖 Copilot Studio\nOrchestrator / ITSM & DevOps / ServiceNow / Incident Management	322.647	712.21	193.875	34
+box	node	🤖 Copilot Studio\nOrchestrator / Integration	984.336	600.172	115.609	34
+box	node	🤖 Copilot Studio\nOrchestrator / Integration / Custom Connectors	1125.404	664.017	181.391	34
+box	node	🤖 Copilot Studio\nOrchestrator / Integration / Custom Connectors / API Key or OAuth Auth	1304.906	712.563	202.766	34
+box	node	🤖 Copilot Studio\nOrchestrator / Integration / Custom Connectors / OpenAPI Import	1114.32	751	154.719	34
+box	node	🤖 Copilot Studio\nOrchestrator / Integration / HTTP with Azure AD	926.743	701.698	185.531	34
+box	node	🤖 Copilot Studio\nOrchestrator / Integration / HTTP with Azure AD / Custom REST Calls	861.912	777.536	181.969	34
+box	node	🤖 Copilot Studio\nOrchestrator / Integration / HTTP with Azure AD / Microsoft Graph API	831.808	643.434	183.172	34
+box	node	🤖 Copilot Studio\nOrchestrator / Security & Identity	1107.75	459.834	168.953	34
+box	node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Azure AD / Entra ID	1370.284	457.589	179.609	34
+box	node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Azure AD / Entra ID / License Assignment	1554.826	408.803	182.312	34
+box	node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Azure AD / Entra ID / Session Revocation	1335.593	376.819	181.422	34
+box	node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Azure AD / Entra ID / User & Group Mgmt	1624.586	465.799	182.266	34
+box	node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Azure Key Vault	1039.464	530.312	153.547	34
+box	node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Azure Key Vault / Certificate Mgmt	1238.208	564.696	156.469	34
+box	node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Azure Key Vault / Secret Retrieval	1115.7	605.474	153.828	34
+box	node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Defender for Endpoint	1040.754	373.022	196.547	34
+box	node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Defender for Endpoint / Device Isolation	1221.417	417.802	152.953	34
+box	node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Defender for Endpoint / Indicator Management	1221.223	325.742	199.203	34
+box	node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Defender for Endpoint / Investigation Actions	1003.803	289.584	185.875	34
+box	node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Microsoft Sentinel	1293.119	516.658	167.172	34
+box	node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Microsoft Sentinel / Alert Enrichment	1470.395	571.71	158.266	34
+box	node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Microsoft Sentinel / Incident Response	1312.025	611.801	172.531	34
+box	node	🤖 Copilot Studio\nOrchestrator / Security & Identity / Microsoft Sentinel / Threat Intel	1508.093	505.442	120.938	34
+canvas	5	5	1811.851	816.536
+font	Apple Color Emoji	2
+font	Liberation Sans	2486

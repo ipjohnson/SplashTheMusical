@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5cb67b28d97cabdb
+accept	yes
+annotation	ContentPart	«abstract»
+attribute	ContentPart	+string kind
+attribute	TextPart	+string kind
+attribute	TextPart	+string value
+class	ContentPart	ContentPart
+class	TextPart	TextPart
+config	class.hideEmptyMembersBox	true
+config	class.look	"handDrawn"
+config	look	"handDrawn"
+config	theme	"redux-color"
+drawn	yes
+preamble-config	class.hideEmptyMembersBox	true
+preamble-config	look	"handDrawn"
+preamble-config	theme	"colorful"
+preamble-title	TextPart
+relation	ContentPart	TextPart	triangle	none	solid
+type	classDiagram

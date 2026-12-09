@@ -1,0 +1,48 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 79e00ef180553465
+accept	yes
+attribute	AUTHOR	string	name	PK	unique
+attribute	PAPER	int	year
+attribute	PAPER	string	paper_id	PK	unique
+attribute	PAPER	string	source		scifact | arxiv
+attribute	PAPER	string	title
+attribute	TOPIC	string	name	PK	unique (arxiv category, e.g. cs.CL)
+attribute	VENUE	string	name	PK	deferred — arXiv has no venue metadata
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	AUTHOR	AUTHOR
+entity	PAPER	PAPER
+entity	TOPIC	TOPIC
+entity	VENUE	VENUE
+label	ABOUT
+label	AUTHOR
+label	PAPER
+label	PUBLISHED_IN
+label	TOPIC
+label	VENUE
+label	WROTE
+label	deferred — arXiv has no venue metadata
+label	int
+label	name
+label	name
+label	name
+label	paper_id
+label	scifact | arxiv
+label	source
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	title
+label	unique
+label	unique
+label	unique (arxiv category, e.g. cs.CL)
+label	year
+relation	AUTHOR	PAPER	one	zero-or-more	identifying	WROTE
+relation	PAPER	TOPIC	one	zero-or-more	identifying	ABOUT
+relation	PAPER	VENUE	zero-or-more	one	identifying	PUBLISHED_IN
+type	er

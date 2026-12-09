@@ -1,0 +1,55 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b74c76a9b557f056
+accept	yes
+attribute	ActionInfo	+Dictionary Context
+attribute	ActionInfo	+string Name
+attribute	ActionResult	+Exception Exception
+attribute	ActionResult	+object Output
+attribute	ActionRuleResult	+List<RuleResultTree> Results
+attribute	Rule	+IEnumerable<Rule> Rules
+attribute	Rule	+IEnumerable<ScopedParam> LocalParams
+attribute	Rule	+RuleActions Actions
+attribute	Rule	+bool Enabled
+attribute	Rule	+string ErrorMessage
+attribute	Rule	+string Expression
+attribute	Rule	+string Operator
+attribute	Rule	+string RuleName
+attribute	Rule	+string SuccessEvent
+attribute	RuleActions	+ActionInfo OnFailure
+attribute	RuleActions	+ActionInfo OnSuccess
+attribute	RuleResultTree	+ActionResult ActionResult
+attribute	RuleResultTree	+Dictionary Inputs
+attribute	RuleResultTree	+IEnumerable<RuleResultTree> ChildResults
+attribute	RuleResultTree	+Rule Rule
+attribute	RuleResultTree	+bool IsSuccess
+attribute	RuleResultTree	+string ExceptionMessage
+attribute	ScopedParam	+string Expression
+attribute	ScopedParam	+string Name
+attribute	Workflow	+IEnumerable<Rule> Rules
+attribute	Workflow	+IEnumerable<ScopedParam> GlobalParams
+attribute	Workflow	+IEnumerable<string> WorkflowsToInject
+attribute	Workflow	+RuleExpressionType RuleExpressionType
+attribute	Workflow	+string WorkflowName
+class	ActionInfo	ActionInfo
+class	ActionResult	ActionResult
+class	ActionRuleResult	ActionRuleResult
+class	Rule	Rule
+class	RuleActions	RuleActions
+class	RuleResultTree	RuleResultTree
+class	ScopedParam	ScopedParam
+class	Workflow	Workflow
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+relation	ActionRuleResult	ActionResult	none	triangle	solid
+relation	Rule	Rule	diamond	none	solid	child rules	1	*
+relation	Rule	RuleActions	diamond	none	solid	Actions	1	0..1
+relation	Rule	ScopedParam	diamond	none	solid	LocalParams	1	*
+relation	RuleActions	ActionInfo	diamond	none	solid		1	0..2
+relation	RuleResultTree	ActionResult	none	arrow	solid		1	0..1
+relation	RuleResultTree	Rule	none	arrow	solid		1	1
+relation	RuleResultTree	RuleResultTree	diamond	none	solid	ChildResults	1	*
+relation	Workflow	Rule	diamond	none	solid	Rules	1	*
+relation	Workflow	ScopedParam	diamond	none	solid	GlobalParams	1	*
+type	classDiagram

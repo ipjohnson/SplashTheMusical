@@ -1,0 +1,28 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 06108f518a8e48e9
+box	edge	CA --> App	1270.344	139.15	164.828	48.85
+box	edge	CTA --> CA	955.938	188	158.406	0
+box	edge	ExtUser --> Invite	188	82.5	611.937	48.85
+box	edge	ExtUser --> PartnerIdP	188	139.15	179.641	19.1
+box	edge	Guest --> App	1270.344	82.5	164.828	48.85
+box	edge	Invite --> Guest	955.938	82.5	158.406	0
+box	edge	PartnerIdP --> CTA	523.641	158.25	276.297	29.75
+box	edge-label	CA --> App	1294.344	177	84.828	21
+box	edge-label	CTA --> CA	979.938	177	114.406	21
+box	edge-label	ExtUser --> Invite	597.641	71.5	132.297	21
+box	edge-label	ExtUser --> PartnerIdP	248	147.25	99.641	21
+box	edge-label	Guest --> App	1314.195	71.5	45.125	21
+box	edge-label	Invite --> Guest	985.773	71.5	102.734	21
+box	edge-label	PartnerIdP --> CTA	637.453	177	52.672	21
+box	group	Partner	12	52.25	535.641	163
+box	group	YourTenant	779.938	12	835.234	233
+box	node	App	1439.172	112.75	152	45
+box	node	CA	1118.344	165.5	152	45
+box	node	CTA	803.938	155	152	66
+box	node	ExtUser	36	112.75	152	45
+box	node	Guest	1118.344	60	152	45
+box	node	Invite	803.938	60	152	45
+box	node	PartnerIdP	371.641	125.25	152	66
+canvas	4	4	1619.172	249
+font	Liberation Sans	548

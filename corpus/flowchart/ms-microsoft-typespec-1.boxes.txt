@@ -1,0 +1,51 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9e9fc58ed517bc58
+box	edge	add-area-label --> remove-needs-area	265.86	973	85.383	56
+box	edge	add-needs-area --> add-area-label	236.977	847	28.883	56
+box	edge	add_bug_label --> start	378.827	310.5	175.627	66.5
+box	edge	add_feature_label --> start	333.227	321	0	56
+box	edge	auto-area-label --> remove-needs-area	394.71	962.5	85.383	66.5
+box	edge	auto-triage --> add-needs-area	215.244	676	79.583	101
+box	edge	auto-triage --> auto-area-label	371.627	676	108.466	237.5
+box	edge	bug_template --> add_bug_label	554.454	231	0	30.5
+box	edge	feature_template --> add_feature_label	333.227	231	0	20
+box	edge	plain --> start	121.613	310.5	166.013	66.5
+box	edge	remove-needs-area --> team-triage	353.148	1099	19.829	128
+box	edge	remove_area --> add-needs-area	164.627	851	28.883	633
+box	edge	select_template --> bug_template	371.943	126	182.51	56
+box	edge	select_template --> feature_template	333.227	126	0	56
+box	edge	select_template --> plain	121.613	126	172.897	135.5
+box	edge	start --> auto-triage	333.227	472	0	128
+box	edge	team-triage --> remove_area	234.332	1343	86.416	137
+box	edge	team-triage --> triage	385.548	1343	47.692	137
+box	edge-label	auto-triage --> add-needs-area	207.244	736	15.578	21
+box	edge-label	auto-triage --> auto-area-label	469.093	736	21.797	21
+box	edge-label	team-triage --> remove_area	218.194	1403	70.047	21
+box	edge-label	team-triage --> triage	395.74	1403	74.703	21
+box	group	Legend	704.067	177.5	956.227	163
+box	group	subGraph1	12	12	652.067	484
+box	group	subGraph2	115.244	556	464.85	567
+box	group	subGraph3	99.78	1183	445.693	391
+box	node	a	930.067	248.5	171.227	45
+box	node	add-area-label	177.627	907	176.466	66
+box	node	add-needs-area	139.244	781	152	66
+box	node	add_bug_label	478.454	265.5	152	45
+box	node	add_feature_label	257.227	255	152	66
+box	node	auto-area-label	404.093	917.5	152	45
+box	node	auto-triage	207.227	604	252	72
+box	node	b	1151.294	245.5	231	51
+box	node	bug_template	468.84	186	171.227	45
+box	node	c	728.067	248.5	152	45
+box	node	d	1432.294	225.5	204	91
+box	node	feature_template	247.613	186	171.227	45
+box	node	plain	36	265.5	171.227	45
+box	node	remove-needs-area	296.977	1033	152	66
+box	node	remove_area	123.78	1484	171.227	45
+box	node	select_template	244.994	60	176.466	66
+box	node	start	231.227	381	204	91
+box	node	team-triage	245.148	1231	216	112
+box	node	triage	345.007	1484	176.466	66
+canvas	4	4	1664.294	1578
+font	Apple Color Emoji	14
+font	Liberation Sans	774

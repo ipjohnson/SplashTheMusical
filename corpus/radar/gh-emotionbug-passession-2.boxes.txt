@@ -1,0 +1,13 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a17e53be578c3d9f
+box	axis	Cost	337.656	666.797	24.688	14
+box	axis	Reliability	669	343	51.359	14
+box	axis	Security	328.32	20	43.359	14
+box	axis	Velocity	-10.359	343	41.359	14
+box	curve	Legacy	230	230	300	360
+box	curve	Platform	110	110	540	420
+box	legend	Legacy	612.5	105.297	54.703	14.203
+box	legend	Platform	612.5	85.297	60.688	14.203
+canvas	0	0	700	700
+font	Liberation Sans	90

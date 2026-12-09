@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9540db18a1f9d1db
+box	flow	Income --> Savings	10	137.744	580	6.056
+box	flow	Income --> Spending	10	239.944	285	27.516
+box	flow	Income --> Taxes	10	43.8	580	20.944
+box	flow	Spending --> Food	305	274.76	285	32.54
+box	flow	Spending --> Housing	305	223.66	285	5.54
+box	flow	Spending --> Other	305	318.56	285	59.54
+box	node	Food	590	285.4	10	43.8
+box	node	Housing	590	200	10	58.4
+box	node	Income	0	20.944	10	292
+box	node	Other	590	356.2	10	43.8
+box	node	Savings	590	114.6	10	58.4
+box	node	Spending	295	194.46	10	146
+box	node	Taxes	590	0	10	87.6
+canvas	0	0	600	400
+font	Liberation Sans	128

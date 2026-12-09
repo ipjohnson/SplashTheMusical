@@ -1,0 +1,11 @@
+flowchart LR
+  Specify[Specify<br/>/speckit.specify] --> Clarify[Clarify<br/>/speckit.clarify]
+  Clarify --> Plan[Plan<br/>/speckit.plan]
+  Plan --> Tasks[Tasks<br/>/speckit.tasks]
+  Tasks --> Implement[Implement<br/>/speckit.implement]
+  Implement --> Specify
+  style Specify stroke:#4F8EF7,stroke-width:2px
+  style Clarify stroke:#4F8EF7,stroke-width:2px
+  style Plan stroke:#4F8EF7,stroke-width:2px
+  style Tasks stroke:#4F8EF7,stroke-width:2px
+  style Implement stroke:#4F8EF7,stroke-width:2px

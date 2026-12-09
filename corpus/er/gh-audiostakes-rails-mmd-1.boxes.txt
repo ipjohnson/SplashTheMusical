@@ -1,0 +1,9 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4f27cfbad573787d
+box	entity	ACCOUNT	12	194	109.234	81
+box	entity	USER	16.617	12	100	81
+box	relation	USER --> ACCOUNT	66.617	93	0	101
+box	relation-label	USER --> ACCOUNT	41.617	133	49.047	21
+canvas	4	4	125.234	279
+font	Liberation Sans	36

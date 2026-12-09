@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6befb546b0655a20
+box	class	AzureDevOpsClient	583.318	509	206.867	135
+box	class	GitHubClient	830.185	509	184.289	135
+box	class	IGitRepo	51.178	12	209.625	198
+box	class	IGitRepoCloner	727.909	54	229.43	156
+box	class	ILocalGitClient	276.773	250	243.836	219
+box	class	ILocalLibGit2Client	12	250	224.773	219
+box	class	IRemoteGitRepo	680.29	260.5	248.5	198
+box	class	LocalGitClient	328.677	509	214.641	135
+box	class	LocalLibGit2Client	60.262	509	182.375	135
+box	relation	IGitRepo --> ILocalLibGit2Client	124.387	227.25	0	22.75
+box	relation	IGitRepo --> IRemoteGitRepo	187.595	227.25	578.862	33.25
+box	relation	IGitRepoCloner --> IRemoteGitRepo	842.624	227.25	0	33.25
+box	relation	ILocalGitClient --> LocalGitClient	435.997	486.25	0	22.75
+box	relation	ILocalGitClient --> LocalLibGit2Client	178.512	486.25	182.874	22.75
+box	relation	ILocalLibGit2Client --> LocalLibGit2Client	124.387	486.25	0	22.75
+box	relation	IRemoteGitRepo --> AzureDevOpsClient	686.751	475.75	79.706	33.25
+box	relation	IRemoteGitRepo --> GitHubClient	842.624	475.75	79.706	33.25
+canvas	4	4	1018.474	648
+font	Liberation Sans	1224

@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c97971a0b5b4e960
+accept	yes
+actor	Alpha	Alpha	participant
+actor	Beta	Beta	participant
+actor	Controller	Controller	participant
+actor	Daemon	Daemon	participant
+actor	Gamma	Gamma	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Alpha	Daemon	solid	filled	SUB temp
+message	Beta	Daemon	solid	filled	SUB temp
+message	Controller	Daemon	solid	filled	0aac
+message	Controller	Daemon	solid	filled	0aad
+message	Controller	Daemon	solid	filled	0aae
+message	Daemon	Alpha	solid	filled	PUB temp 273.2
+message	Daemon	Alpha	solid	filled	PUB temp 273.3
+message	Daemon	Alpha	solid	filled	PUB temp 273.4
+message	Daemon	Beta	solid	filled
+message	Daemon	Controller	solid	filled	RI02
+message	Daemon	Controller	solid	filled	RI02
+message	Daemon	Controller	solid	filled	RI02
+message	Daemon	Gamma	solid	filled
+message	Daemon	Gamma	solid	filled
+message	Daemon	Gamma	solid	filled
+message	Gamma	Daemon	solid	filled
+type	sequence

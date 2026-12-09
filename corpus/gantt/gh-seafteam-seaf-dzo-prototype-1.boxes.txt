@@ -1,0 +1,17 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2a58f9458eb03b74
+box	section	IaaS Реверс	10	104	62.125	12.283
+box	task	IaaS Реверс / Адаптация кейса реверса слоя приложений (Gitlab, Ansible, LinkerD)	75	146	634	20
+box	task	IaaS Реверс / Взаимодействие со скриптом по API	341	122	143	20
+box	task	IaaS Реверс / Реверс Cloud.ru Enterprise	75	74	95	20
+box	task	IaaS Реверс / Реверс Managed Kubernetes	129	50	95	20
+box	task	IaaS Реверс / Реверс VmWare Private Cloud (vCenter, PowerCLI)	208	98	143	20
+box	task-text	IaaS Реверс / Адаптация кейса реверса слоя приложений (Gitlab, Ansible, LinkerD)	217.227	149.5	349.547	12.283
+box	task-text	IaaS Реверс / Взаимодействие со скриптом по API	489	125.5	186.313	12.283
+box	task-text	IaaS Реверс / Реверс Cloud.ru Enterprise	175	77.5	134.266	12.283
+box	task-text	IaaS Реверс / Реверс Managed Kubernetes	229	53.5	144.672	12.283
+box	task-text	IaaS Реверс / Реверс VmWare Private Cloud (vCenter, PowerCLI)	356	101.5	253.656	12.283
+box	title	Дорожная карта развития IaaS extension SEAF 2024	173.602	9	436.797	20
+canvas	0	0	784	220
+font	Liberation Sans	632

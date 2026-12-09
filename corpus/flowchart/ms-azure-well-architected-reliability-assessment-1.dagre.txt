@@ -1,0 +1,89 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5e1a65c0620b0233
+layout	1
+graph	LR	50	20	75	8	8
+node	R1	Reporter	152	45
+node	R2	Reporter	152	45
+node	R3	Reporter	152	45
+node	R4	Reporter	152	45
+node	ROut	Reporter	152	66
+node	Reporter		0	0
+edge	R1	R2	L_R1_R2_0	1	1	0	0	10	c
+edge	R2	R3	L_R2_R3_0	1	1	0	0	10	c
+edge	R3	R4	L_R3_R4_0	1	1	0	0	10	c
+edge	R4	ROut	L_R4_ROut_0	1	1	0	0	10	c
+size	1151	152
+place	R1	121.5	76	152	45
+place	R2	348.5	76	152	45
+place	R3	575.5	76	152	45
+place	R4	802.5	76	152	45
+place	ROut	1029.5	76	152	66
+place	Reporter	575.5	76	1135	136
+route	R1	R2	L_R1_R2_0			197.5,76 235,76 272.5,76
+route	R2	R3	L_R2_R3_0			424.5,76 462,76 499.5,76
+route	R3	R4	L_R3_R4_0			651.5,76 689,76 726.5,76
+route	R4	ROut	L_R4_ROut_0			878.5,76 916,76 953.5,76
+layout	2
+graph	LR	50	20	75	8	8
+node	A1	Analyzer	152	45
+node	A2	Analyzer	152	66
+node	A3	Analyzer	152	45
+node	A4	Analyzer	152	45
+node	AOut	Analyzer	152	45
+node	Analyzer		0	0
+edge	A1	A2	L_A1_A2_0	1	1	0	0	10	c
+edge	A2	A3	L_A2_A3_0	1	1	0	0	10	c
+edge	A3	A4	L_A3_A4_0	1	1	0	0	10	c
+edge	A4	AOut	L_A4_AOut_0	1	1	0	0	10	c
+size	1151	152
+place	A1	121.5	76	152	45
+place	A2	348.5	76	152	66
+place	A3	575.5	76	152	45
+place	A4	802.5	76	152	45
+place	AOut	1029.5	76	152	45
+place	Analyzer	575.5	76	1135	136
+route	A1	A2	L_A1_A2_0			197.5,76 235,76 272.5,76
+route	A2	A3	L_A2_A3_0			424.5,76 462,76 499.5,76
+route	A3	A4	L_A3_A4_0			651.5,76 689,76 726.5,76
+route	A4	AOut	L_A4_AOut_0			878.5,76 916,76 953.5,76
+layout	3
+graph	LR	50	20	75	8	8
+node	C1	Collector	152	45
+node	C2	Collector	152	45
+node	C3	Collector	152	45
+node	C4	Collector	152	66
+node	C5	Collector	152	66
+node	COut	Collector	152	45
+node	Collector		0	0
+edge	C1	C2	L_C1_C2_0	1	1	0	0	10	c
+edge	C2	C3	L_C2_C3_0	1	1	0	0	10	c
+edge	C3	C4	L_C3_C4_0	1	1	0	0	10	c
+edge	C4	C5	L_C4_C5_0	1	1	0	0	10	c
+edge	C5	COut	L_C5_COut_0	1	1	0	0	10	c
+size	1378	152
+place	C1	121.5	76	152	45
+place	C2	348.5	76	152	45
+place	C3	575.5	76	152	45
+place	C4	802.5	76	152	66
+place	C5	1029.5	76	152	66
+place	COut	1256.5	76	152	45
+place	Collector	689	76	1362	136
+route	C1	C2	L_C1_C2_0			197.5,76 235,76 272.5,76
+route	C2	C3	L_C2_C3_0			424.5,76 462,76 499.5,76
+route	C3	C4	L_C3_C4_0			651.5,76 689,76 726.5,76
+route	C4	C5	L_C4_C5_0			878.5,76 916,76 953.5,76
+route	C5	COut	L_C5_COut_0			1105.5,76 1143,76 1180.5,76
+layout	4
+graph	TB	50	20	50	8	8
+node	Reporter		1135	136
+node	Analyzer		1135	136
+node	Collector		1362	136
+edge	Collector	Analyzer	L_Collector_Analyzer_0	1	1	0	0	10	c
+edge	Analyzer	Reporter	L_Analyzer_Reporter_0	1	1	0	0	10	c
+size	1378	524
+place	Reporter	689	448	1135	136
+place	Analyzer	689	262	1135	136
+place	Collector	689	76	1362	136
+route	Collector	Analyzer	L_Collector_Analyzer_0			689,144 689,169 689,194
+route	Analyzer	Reporter	L_Analyzer_Reporter_0			689,330 689,355 689,380

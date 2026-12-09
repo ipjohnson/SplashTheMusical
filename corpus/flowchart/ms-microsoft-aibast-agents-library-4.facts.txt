@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 13e86b6eafedf560
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	n_DP_01	n_DP_02	none	arrow	solid
+edge	n_DP_02	n_DP_03	none	arrow	solid
+edge	n_DP_03	n_DP_04	none	arrow	solid
+edge	n_DP_04	n_DP_05	none	arrow	solid
+edge	n_DP_05	n_DP_06	none	arrow	solid
+node	n_DP_01	DP-01: pipeline_health Sales Director Perform proactive pipeline analysis to improve forecast confidence	rect
+node	n_DP_02	DP-02: stalled_deals Account Executive Detect stalled deals to reduce slippage and protect revenue commitment…	rect
+node	n_DP_03	DP-03: action_plans Account Executive Generate action plans that accelerate deal progress and improve close …	rect
+node	n_DP_04	DP-04: acceleration Sales Director Generate action plans that accelerate deal progress and improve close …	rect
+node	n_DP_05	DP-05: assign_tasks Sales Director Generate action plans that accelerate deal progress and improve close …	rect
+node	n_DP_06	DP-06: executive_summary Sales Director Perform proactive pipeline analysis to improve forecast confidence	rect
+type	flowchart-v2

@@ -1,0 +1,28 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5aa25de988b3beb7
+box	actor	NR	481	0	150	73
+box	actor	client	0	0	150	73
+box	actor	js	809	0	150	73
+box	actor-bottom	NR	481	492	150	73
+box	actor-bottom	client	0	492	150	73
+box	actor-bottom	js	809	492	150	73
+box	message	NR --> client	82	161	479	0
+box	message	NR --> client #2	82	249	479	0
+box	message	NR --> client #3	82	384	475	0
+box	message	NR --> client #4	82	428	475	0
+box	message	client --> NR	82	117	467	0
+box	message	client --> NR #2	82	205	467	0
+box	message	client --> NR #3	82	293	467	0
+box	message	client --> NR #4	82	472	463	0
+box	message-text	NR --> client	283.879	137.362	70.241	18.911
+box	message-text	NR --> client #2	289.652	225.362	58.696	18.911
+box	message-text	NR --> client #3	229.431	360.362	175.139	18.911
+box	message-text	NR --> client #4	122.665	404.362	388.67	18.911
+box	message-text	client --> NR	175.81	93.363	274.38	18.911
+box	message-text	client --> NR #2	175.356	181.362	275.287	18.911
+box	message-text	client --> NR #3	182.49	269.363	261.02	18.911
+box	message-text	client --> NR #4	105.553	448.362	410.894	18.911
+box	note	Headers/cookies no longer available	581	303	278	37
+canvas	-50	-50	1059	656
+font	Liberation Sans	742

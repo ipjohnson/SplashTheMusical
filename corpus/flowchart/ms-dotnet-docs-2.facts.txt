@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f004ed502fbe07e7
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	APP	SP	none	arrow	solid
+edge	SP	AS	none	arrow	solid
+node	APP	Local .NET app	rect
+node	AS	Azure services	rect
+node	SP	App service principal stored in environment variables	rect
+type	flowchart-v2

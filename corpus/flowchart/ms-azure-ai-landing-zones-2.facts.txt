@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4485f457d3811445
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	C	GLB	none	arrow	solid
+edge	GLB	R1	none	arrow	solid	healthy
+edge	GLB	R2	none	arrow	solid	healthy
+edge	R1	BE	none	arrow	solid	priority: local, failover: remote
+edge	R1	COSMOS	arrow	arrow	solid	multi-write replication
+edge	R2	BE	none	arrow	solid	priority: local, failover: remote
+edge	R2	COSMOS	arrow	arrow	solid	multi-write replication
+node	BE	AI Backends Foundry / OpenAI / Bedrock / ...	cyl
+node	C	Clients / Agents	rect
+node	COSMOS	Cosmos DB global, multi-master	cyl
+node	GLB	Global load balancer Front Door / Traffic Manager	diam
+node	R1	Region 1 Governance Hub APIM + Cosmos + KV + Foundry conn	rect
+node	R2	Region 2 Governance Hub APIM + Cosmos + KV + Foundry conn	rect
+type	flowchart-v2

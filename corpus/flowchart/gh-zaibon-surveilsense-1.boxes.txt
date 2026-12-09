@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7a63d3a78c12cd06
+box	edge	CameraFeed --> FrameProcessor	184	105	0	65
+box	edge	FrameProcessor --> Notification	88	219	71.574	131
+box	edge	FrameProcessor --> Storage	208.426	219	71.574	131
+box	edge-label	CameraFeed --> FrameProcessor	148.5	129	70.031	21
+box	edge-label	FrameProcessor --> Notification	40.5	293	94.953	21
+box	edge-label	FrameProcessor --> Storage	232.5	293	94.953	21
+box	group	Camera	75.922	12	216.156	231
+box	node	CameraFeed	108	60	152	45
+box	node	FrameProcessor	99.922	174	168.156	45
+box	node	Notification	12	354	152	45
+box	node	Storage	204	354	152	45
+canvas	4	4	360	403
+font	Liberation Sans	212

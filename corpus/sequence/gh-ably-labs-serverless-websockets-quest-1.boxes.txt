@@ -1,0 +1,31 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f584a901c285201d
+box	actor	Ably	800	0	150	73
+box	actor	Client 1	0	0	150	73
+box	actor	Client 2	200	0	150	73
+box	actor	Client 3	400	0	150	73
+box	actor	Function App	600	0	150	73
+box	actor-bottom	Ably	800	445	150	73
+box	actor-bottom	Client 1	0	445	150	73
+box	actor-bottom	Client 2	200	445	150	73
+box	actor-bottom	Client 3	400	445	150	73
+box	actor-bottom	Function App	600	445	150	73
+box	message	Client 1 --> Ably	76	205	792	0
+box	message	Client 1 --> Function App	76	117	592	0
+box	message	Client 1 --> Function App #2	76	161	592	0
+box	message	Client 1 --> Function App #3	76	425	592	0
+box	message	Client 2 --> Ably	276	293	592	0
+box	message	Client 2 --> Function App	276	249	392	0
+box	message	Client 3 --> Ably	476	381	392	0
+box	message	Client 3 --> Function App	476	337	192	0
+box	message-text	Client 1 --> Ably	332.429	181.495	279.143	18.75
+box	message-text	Client 1 --> Function App	326.662	93.495	90.676	18.75
+box	message-text	Client 1 --> Function App #2	335.995	137.495	72.009	18.75
+box	message-text	Client 1 --> Function App #3	333.777	401.495	76.446	18.75
+box	message-text	Client 2 --> Ably	432.429	269.495	279.143	18.75
+box	message-text	Client 2 --> Function App	435.995	225.495	72.009	18.75
+box	message-text	Client 3 --> Ably	532.429	357.495	279.143	18.75
+box	message-text	Client 3 --> Function App	535.995	313.495	72.009	18.75
+canvas	-50	-10	1050	569
+font	Liberation Sans	472

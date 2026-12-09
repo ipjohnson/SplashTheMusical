@@ -1,0 +1,24 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ef0e9ed9419c4962
+box	edge	Archive --> Projection	556.229	438	101.49	36
+box	edge	Cloud --> CloudStore	120.219	438	0	36
+box	edge	CloudStore --> GitHub	120.219	565	0	36
+box	edge	Connection --> Projection	394.188	427.5	101.49	46.5
+box	edge	Projection --> Authority	525.953	565	0	36
+box	edge	Providers --> Cloud	120.219	311	102.948	36
+box	edge	Providers --> Connection	291.24	311	102.948	46.5
+box	edge	Service --> Providers	257.203	205	0	36
+box	edge	UI --> Service	257.203	99	0	36
+box	node	Archive	581.719	351	152	87
+box	node	Authority	418.516	605	214.875	66
+box	node	Cloud	33.781	351	172.875	87
+box	node	CloudStore	12	478	216.438	87
+box	node	Connection	246.656	361.5	295.063	66
+box	node	GitHub	44.219	605	152	66
+box	node	Projection	425.125	478	201.656	87
+box	node	Providers	145.094	245	224.219	66
+box	node	Service	156.383	139	201.641	66
+box	node	UI	181.203	12	152	87
+canvas	4	4	737.719	675
+font	Liberation Sans	996

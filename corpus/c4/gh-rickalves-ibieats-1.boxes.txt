@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 85b5aa4a7cfe31b5
+box	boundary	externals	516	742.271	316	473.629
+box	boundary	ibieats	150	742.271	316	249.24
+box	element	customer	150	166	216	184.753
+box	element	deliveryman	466	166	216	185.136
+box	element	ibieatsSystem	200	842.271	216	99.24
+box	element	notificationProvider	566	1054.089	216	111.812
+box	element	paymentGateway	566	842.271	216	111.817
+box	element	restaurant	150	451.136	216	185.136
+box	rel-label	customer --> ibieatsSystem	284.634	590.742	154.085	13.778
+box	rel-label	deliveryman --> ibieatsSystem	431.987	590.933	146.1	13.778
+box	rel-label	ibieatsSystem --> notificationProvider	485.865	992.163	96.721	13.816
+box	rel-label	ibieatsSystem --> paymentGateway	490.798	889.399	119.404	13.778
+box	rel-label	restaurant --> ibieatsSystem	286.178	733.501	152.773	13.778
+box	title	IbiEats - Diagrama de Contexto (C4 Level 1)	241	4.969	314.726	18.788
+canvas	0	-70	982	1385.9
+font	Liberation Sans	1458

@@ -1,0 +1,30 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7d4e7bdaf98881cd
+box	edge	backend --> data_agent	-250.984	-135.838	176.979	162.658
+box	edge	backend --> nlp_agent	-250.984	-135.838	282.116	362.663
+box	edge	backend --> tidb_mcp	-210.984	-175.838	302.449	0
+box	edge	backend --> viz_agent	-250.984	-135.838	0	286.217
+box	edge	data_agent --> rabbitmq	-250.984	106.82	176.979	365.713
+box	edge	data_agent --> redis	-34.005	-175.838	324.989	242.658
+box	edge	frontend --> backend	-250.984	-358.533	0	142.695
+box	edge	nlp_agent --> rabbitmq	-250.984	306.824	282.116	165.709
+box	edge	nlp_agent --> redis	71.132	-175.838	219.852	442.663
+box	edge	tidb_mcp --> redis	171.465	-175.838	119.519	0
+box	edge	viz_agent --> rabbitmq	-250.984	230.378	0	242.155
+box	edge	viz_agent --> redis	-210.984	-175.838	501.968	366.217
+box	group	agent_layer	-333.484	-15.68	447.116	382.004
+box	group	backend_layer	-333.484	-258.338	165	182
+box	group	data_layer	48.965	-258.338	364.519	182
+box	group	frontend_layer	-333.484	-481.033	165	182
+box	group	messaging_layer	-333.484	430.033	165	182
+box	service	backend	-290.984	-215.838	80	103.384
+box	service	data_agent	-114.005	26.82	80	103.538
+box	service	frontend	-290.984	-438.533	80	103.384
+box	service	nlp_agent	-8.868	226.824	80	103.538
+box	service	rabbitmq	-290.984	472.533	80	103.384
+box	service	redis	290.984	-215.838	80	103.384
+box	service	tidb_mcp	91.465	-215.838	80	103.384
+box	service	viz_agent	-290.984	150.378	80	103.538
+canvas	-373.484	-521.033	826.968	1173.066
+font	Liberation Sans	254

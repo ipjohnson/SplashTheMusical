@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4c5d003486638625
+accept	yes
+branch	feature
+branch	main
+commit	0	main	normal			a
+commit	1	main	normal			b
+commit	2	feature	normal			f
+commit	3	feature	normal			g
+commit	4	main	normal			c
+commit	5	main	normal			d
+config	logLevel	"debug"
+config	theme	"base"
+drawn	yes
+label	a
+label	b
+label	c
+label	d
+label	f
+label	feature
+label	g
+label	main
+preamble-config	gitGraph.showBranches	true
+preamble-config	gitGraph.showCommitLabel	true
+preamble-config	logLevel	"debug"
+preamble-config	theme	"base"
+type	gitGraph

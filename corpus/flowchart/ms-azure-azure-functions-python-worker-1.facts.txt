@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f7c72c202fa39734
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	H1	M1	arrow	arrow	solid	gRPC (grpcio + protobuf)
+edge	H2	P2	arrow	arrow	solid	gRPC (grpcio + protobuf)
+edge	H3	P3	arrow	arrow	solid	Same gRPC Wire (Rust tonic + prost)
+edge	M1	U1	none	arrow	solid
+edge	P2	R2	none	arrow	solid	In-Proc WorkerRequest + injected protos
+edge	P3	R3	none	arrow	solid	PyO3 FFI (GIL): Hot Datum Tuples / Control Dicts
+edge	R2	U2	none	arrow	solid
+edge	R3	U3	none	arrow	solid
+group	E1	Python <= 3.12 (Monolith)	H1,M1,U1
+group	E2	Python 3.13 - 3.14 (Proxy + Runtime Split)	H2,P2,R2,U2
+group	E3	Python 3.15+ (R2P2 — Rust to Python Proxy)	H3,P3,R3,U3
+node	H1	Functions Host (.NET)	rect
+node	H2	Functions Host (.NET)	rect
+node	H3	Functions Host (.NET)	rect
+node	M1	azure_functions_worker Transport + Indexing + Bindings + Executor	rect
+node	P2	proxy_worker Thin Transport Shell	rect
+node	P3	r2p2 Native Binary Zero Python grpcio / protobuf	rect
+node	R2	azure-functions-runtime (v2 / v1 / Agent) Independently Shipped on PyPI	rect
+node	R3	Embedded CPython 3.15 native_invocation.py + runtimes (v2 / v1)	rect
+node	U1	Customer Function App	rect
+node	U2	Customer Function App	rect
+node	U3	Customer Function App	rect
+type	flowchart-v2

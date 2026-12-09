@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ed3b0b64e0157cad
+accept	yes
+config	flowchart.theme	"forest"
+config	look	"neo"
+config	theme	"forest"
+drawn	yes
+edge	from	to	none	arrow	dotted
+edge	status	https	none	none	invisible
+group	https	https	from,to
+node	from		sm-circ
+node	status	test/trace lookup/connect security download	brace
+node	to		fr-circ
+preamble-config	theme	"forest"
+type	flowchart-v2

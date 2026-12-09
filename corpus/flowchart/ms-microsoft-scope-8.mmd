@@ -1,0 +1,50 @@
+flowchart TB
+    subgraph App["scope-mt-app"]
+        CLI["CLI"]
+        Portal["Portal (React)"]
+        API["API (Express)"]
+        Judge["Judge"]
+        GW["AI Gateway<br/><i>Rust TLS proxy</i>"]
+        subgraph Workers["Coding Agent Workers"]
+            Claude["coder-acp-claude-code"]
+            Copilot["coder-acp-copilot"]
+            VSCodeElectron["coder-vscode-electron"]
+        end
+    end
+
+    subgraph Azure["Azure Managed Services"]
+        Queues["Storage Queues"]
+        CosmosDB["CosmosDB (MongoDB API)"]
+        Redis["Azure Managed Redis"]
+        KV["Key Vault"]
+        Blob["Blob Storage"]
+    end
+
+    subgraph AKS["AKS Cluster (GitOps)"]
+        Flux["FluxCD"]
+        ESO["External Secrets Operator"]
+        ASO["Azure Service Operator"]
+        KEDA["KEDA (Autoscaler)"]
+    end
+
+    subgraph AI["AI Providers"]
+        CopilotAPI["GitHub Copilot API"]
+        AnthropicAPI["Anthropic API"]
+    end
+
+    CLI -->|submit tasks| API
+    Portal -->|manage runs| API
+    API -->|enqueue| Queues
+    Queues -->|dequeue| Workers
+    Workers -->|persist results| CosmosDB
+    Workers -->|snapshots| Blob
+    Workers -->|real-time logs| Redis
+    Workers -->|invoke| Judge
+    VSCodeElectron -->|"TLS intercept<br/>HAR capture"| GW
+    GW --> AI
+    Redis -->|SSE stream| API
+    API -->|stream logs| CLI
+    API -->|stream logs| Portal
+    ESO -->|sync secrets| KV
+    KEDA -->|scale workers| Queues
+    Flux -->|deploy| App

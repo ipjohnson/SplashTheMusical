@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e113844f5db179c7
+box	entity	Docker	152	194	100	81
+box	entity	Documentation	213.457	376	134.172	81
+box	entity	Host	82	12	100	81
+box	entity	Kernel	73.457	376	100	81
+box	entity	Test	12	194	100	81
+box	relation	Docker --> Documentation	215.333	275	65.21	101
+box	relation	Docker --> Kernel	123.457	275	65.21	101
+box	relation	Host --> Docker	145.333	93	56.667	101
+box	relation	Host --> Test	62	93	56.667	101
+box	relation-label	Docker --> Documentation	256.043	315	48.25	21
+box	relation-label	Docker --> Kernel	98.957	315	48.25	21
+box	relation-label	Host --> Docker	191.5	133	20.234	21
+box	relation-label	Host --> Test	37.5	133	48.25	21
+canvas	4	4	351.629	461
+font	Liberation Sans	114

@@ -1,0 +1,8 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7ab2bf54200f2efc
+box	class	funcionario	89.703	12	210.773	135
+box	relation	funcionario --> funcionario	69.703	61	20	37
+box	relation-label	funcionario --> funcionario	12	52.5	53.703	21
+canvas	4	4	304.477	151
+font	Liberation Sans	138

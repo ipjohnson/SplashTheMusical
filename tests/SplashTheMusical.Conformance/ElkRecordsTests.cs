@@ -11,7 +11,7 @@ public class ElkRecordsTests
 		var files = 0;
 		var layouts = 0;
 		var problems = new List<string>();
-		foreach (var file in ElkRecords.Files(CorpusCheck.CorpusRoot))
+		foreach (var file in ElkRecords.Files(CorpusCheck.CorpusRoot, thirdParty: true))
 		{
 			files++;
 			var records = ElkRecords.Read(Path.Combine(CorpusCheck.CorpusRoot, file));
@@ -36,7 +36,7 @@ public class ElkRecordsTests
 	public void NoCaseDrawnWithDagreHasAnElkFile()
 	{
 		var problems = new List<string>();
-		foreach (var file in ElkRecords.Files(CorpusCheck.CorpusRoot))
+		foreach (var file in ElkRecords.Files(CorpusCheck.CorpusRoot, thirdParty: true))
 		{
 			var facts = Path.Combine(CorpusCheck.CorpusRoot, file[..^".elk.txt".Length] + ".facts.txt");
 			var lines = File.ReadAllLines(facts);

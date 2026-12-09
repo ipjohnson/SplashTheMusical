@@ -1,0 +1,26 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 79a74201ceafacac
+layout	1
+graph	TB	50	20	50	8	8
+node	root_Account		80	81
+node	root_AdminUser		98.6875	81
+node	root_LegacyAudit		123.9765625	120
+node	root_OrderService		242.6953125	135
+node	root_PaymentGateway		139.953125	81
+node	root_Receipt		124.3984375	114
+node	root_User		123.2421875	135
+edge	root_User	root_AdminUser	id_root_User_root_AdminUser_1	1	1	0	0	10	c
+edge	root_OrderService	root_PaymentGateway	id_root_OrderService_root_PaymentGateway_2	1	1	52.15625	21	10	c
+edge	root_Account	root_User	id_root_Account_root_User_3	1	1	0	0	10	c
+size	737.0703125	488
+place	root_Account	514.671875	75.5	80	81
+place	root_AdminUser	514.671875	439.5	98.6875	81
+place	root_LegacyAudit	362.68359375	75.5	123.9765625	120
+place	root_OrderService	129.34765625	75.5	242.6953125	135
+place	root_PaymentGateway	129.34765625	281.5	139.953125	81
+place	root_Receipt	666.87109375	75.5	124.3984375	114
+place	root_User	514.671875	281.5	123.2421875	135
+route	root_User	root_AdminUser	id_root_User_root_AdminUser_1			514.671875,349 514.671875,374 514.671875,399
+route	root_OrderService	root_PaymentGateway	id_root_OrderService_root_PaymentGateway_2	129.34765625	178.5	129.34765625,143 129.34765625,178.5 129.34765625,241
+route	root_Account	root_User	id_root_Account_root_User_3			514.671875,116 514.671875,178.5 514.671875,214

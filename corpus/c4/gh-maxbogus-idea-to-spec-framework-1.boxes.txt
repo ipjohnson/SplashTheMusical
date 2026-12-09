@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4fbb61dcc2b390a3
+box	boundary	system	150	717.015	316	249.189
+box	element	app	200	817.015	216	99.189
+box	element	ext	466	438.508	216	99.184
+box	element	p1	150	166	216	172.125
+box	element	p2	466	166	216	172.508
+box	element	p3	150	438.508	216	172.508
+box	rel-label	app --> ext	441.09	672.047	148.822	13.101
+box	rel-label	p1 --> app	284.599	572.13	78.747	12.735
+box	rel-label	p2 --> app	433.075	572.321	102.094	13.101
+box	rel-label	p3 --> app	285.679	708.575	94.964	13.101
+box	title	C1 — System Context: приложение сети барбершопов	166	5.143	400.7	18.176
+canvas	0	-70	832	1136.205
+font	Liberation Sans	846

@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4a2678aa0292b4fb
+accept	yes
+drawn	yes
+element	client	component	internal	Client
+element	server	system	internal	Server
+label	Architecture Diagram
+label	Client
+label	Server
+rel	client	server	one
+title	Architecture Diagram
+type	c4

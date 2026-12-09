@@ -1,0 +1,123 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6e5571c209e2d84f
+accept	yes
+drawn	yes
+event	Phase 0	Define schema owner, domain stewards
+event	Phase 0	Document breaking-change policy
+event	Phase 0	Establish ex:inScope annotation
+event	Phase 0	Governance & Scope
+event	Phase 0	Map sh:severity to governance meaning
+event	Phase 1	Define shared sh:prefixes resource
+event	Phase 1	Establish IRI naming conventions
+event	Phase 1	Namespace Strategy
+event	Phase 1	Select namespace pattern
+event	Phase 1	Sketch owl:imports hierarchy
+event	Phase 2	Elicit use cases with domain stewards
+event	Phase 2	LLM comparison pass — observations only
+event	Phase 2	Sketch Turtle exemplars (2–4 per UC)
+event	Phase 2	Use Case Development
+event	Phase 3	Explore reification candidates
+event	Phase 3	Identify SKOS taxonomy candidates
+event	Phase 3	Sketch sh:reifierShape forms
+event	Phase 3	Taxonomy & Reification
+event	Phase 4	Apply guard-rail checklist
+event	Phase 4	First-Pass Schema
+event	Phase 4	LLM-assisted SHACL generation
+event	Phase 4	Validate against happy-path exemplars
+event	Phase 5	Abstract Shapes
+event	Phase 5	Build abstract shapes (no sh:targetClass)
+event	Phase 5	Compose via sh:and
+event	Phase 5	Extract to owl:imports modules
+event	Phase 5	Identify shared structure candidates
+event	Phase 6	Build W3C-format test suite
+event	Phase 6	Route failures to correct phase
+event	Phase 6	Set up CI pipeline
+event	Phase 6	Validation & Testing
+event	Phase 7	Decide
+event	Phase 7	Generate per-use-case ERDs
+event	Phase 7	Governed review — domain stewards
+event	Phase 7	Stakeholder Review
+event	Phase 7	Track revisions with annotations
+event	Phase 7	advance or iterate
+event	Phase 8	Build source-to-schema mapping matrix
+event	Phase 8	Implement SPARQL-Anything / TARQL transformers
+event	Phase 8	Transformers & Integration
+event	Phase 8	Validate transformer output against SHACL
+event	Phase 9	Breaking change management
+event	Phase 9	Ongoing Governance
+event	Phase 9	Quarterly review cadence
+event	Phase 9	SHACL-on-SHACL revision history
+label	Abstract Shapes
+label	Apply guard-rail checklist
+label	Breaking change management
+label	Build W3C-format test suite
+label	Build abstract shapes (no sh:targetClass)
+label	Build source-to-schema mapping matrix
+label	Compose via sh:and
+label	Decide
+label	Define schema owner, domain stewards
+label	Define shared sh:prefixes resource
+label	Document breaking-change policy
+label	Elicit use cases with domain stewards
+label	Establish IRI naming conventions
+label	Establish ex:inScope annotation
+label	Explore reification candidates
+label	Extract to owl:imports modules
+label	First-Pass Schema
+label	Foundations (Once)
+label	Generate per-use-case ERDs
+label	Governance & Scope
+label	Governed review — domain stewards
+label	Identify SKOS taxonomy candidates
+label	Identify shared structure candidates
+label	Implement SPARQL-Anything / TARQL transformers
+label	Iterative Cycle (Repeat until exit criteria met)
+label	LLM comparison pass — observations only
+label	LLM-assisted SHACL generation
+label	Map sh:severity to governance meaning
+label	Namespace Strategy
+label	Ongoing Governance
+label	Phase 0
+label	Phase 1
+label	Phase 2
+label	Phase 3
+label	Phase 4
+label	Phase 5
+label	Phase 6
+label	Phase 7
+label	Phase 8
+label	Phase 9
+label	Post-Cycle
+label	Quarterly review cadence
+label	Route failures to correct phase
+label	SHACL-on-SHACL revision history
+label	Select namespace pattern
+label	Set up CI pipeline
+label	Sketch Turtle exemplars (2–4 per UC)
+label	Sketch owl:imports hierarchy
+label	Sketch sh:reifierShape forms
+label	Stakeholder Review
+label	Taxonomy & Reification
+label	Track revisions with annotations
+label	Transformers & Integration
+label	Use Case Development
+label	Validate against happy-path exemplars
+label	Validate transformer output against SHACL
+label	Validation & Testing
+label	advance or iterate
+period	Foundations (Once)	Phase 0
+period	Foundations (Once)	Phase 1
+period	Iterative Cycle (Repeat until exit criteria met)	Phase 2
+period	Iterative Cycle (Repeat until exit criteria met)	Phase 3
+period	Iterative Cycle (Repeat until exit criteria met)	Phase 4
+period	Iterative Cycle (Repeat until exit criteria met)	Phase 5
+period	Iterative Cycle (Repeat until exit criteria met)	Phase 6
+period	Iterative Cycle (Repeat until exit criteria met)	Phase 7
+period	Post-Cycle	Phase 8
+period	Post-Cycle	Phase 9
+preamble-title	SHACL Methodology — Phase Overview
+section	Foundations (Once)
+section	Iterative Cycle (Repeat until exit criteria met)
+section	Post-Cycle
+type	timeline

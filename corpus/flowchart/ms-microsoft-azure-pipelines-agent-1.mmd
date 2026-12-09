@@ -1,0 +1,22 @@
+graph TB
+  subgraph App
+  Agent.Listener
+  Agent.Worker
+  Agent.PluginHost
+  Agent.Plugins
+  end
+  subgraph Platform
+  agentcore[MS.VS.Services.Agent]
+  agentsdk[Agent.SDK]
+  end
+  subgraph Infrastructure
+  webapi[MS.VS.Services.*.WebAPI]
+  tf[Microsoft.TeamFoundation.*]
+  end
+  Agent.Listener --> agentcore
+  Agent.Worker --> agentcore
+  Agent.PluginHost --> agentsdk
+  Agent.Plugins --> agentsdk
+  agentcore --> agentsdk
+  agentcore --> webapi
+  agentsdk --> tf

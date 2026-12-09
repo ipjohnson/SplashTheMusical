@@ -1,0 +1,9 @@
+flowchart LR
+    queue[[Queue request]] --> model{{Model plans workflow}}
+    model --> scheduler[(Durable Task Scheduler)]
+    scheduler --> validate[Validate]
+    validate --> license[Inspect license]
+    validate --> form[Inspect signed request]
+    license --> report[Build report]
+    form --> report
+    report --> blob[(Blob report)]

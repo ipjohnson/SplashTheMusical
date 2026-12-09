@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 28029ae062ee6a61
+box	entity	Storage bottle	89.777	761	127.172	81
+box	entity	Storage bucket	86.277	579	134.172	81
+box	entity	Storage shed	91.715	215	123.297	81
+box	entity	Storage shelf	92.113	397	122.5	81
+box	entity	Traversable navigable	160.484	12	160	102
+box	entity	User agent	12	33	108.484	81
+box	relation	Storage bucket --> Storage bottle	153.363	660	0	101
+box	relation	Storage shed --> Storage shelf	153.363	296	0	101
+box	relation	Storage shelf --> Storage bucket	153.363	478	0	101
+box	relation	Traversable navigable --> Storage shed	170.579	114	69.905	101
+box	relation	User agent --> Storage shed	66.242	114	69.905	101
+box	relation-label	Storage bucket --> Storage bottle	73.863	700	158.781	21
+box	relation-label	Storage shed --> Storage shelf	89.863	336	126.859	21
+box	relation-label	Storage shelf --> Storage bucket	108.863	518	88.719	21
+box	relation-label	Traversable navigable --> Storage shed	192.984	154	94.156	21
+box	relation-label	User agent --> Storage shed	28.242	154	75.484	21
+canvas	4	4	324.484	846
+font	Liberation Sans	344

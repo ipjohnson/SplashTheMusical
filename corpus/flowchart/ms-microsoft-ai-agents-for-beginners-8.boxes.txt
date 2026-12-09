@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e6c9e58fe1603f52
+box	edge	Create --> Version	164	40.25	36	67.25
+box	edge	Deploy --> Observe	855.5	34.5	36	38.333
+box	edge	Deploy --> Retire	855.5	81.167	36	38.333
+box	edge	Evaluate --> Create	168	81.167	228	32.583
+box	edge	Evaluate --> Deploy	548	77	151.5	0
+box	edge	Improve --> Create	168	102.417	919.5	59.583
+box	edge	Observe --> Improve	1047.5	34.5	36	59.583
+box	edge	Version --> Evaluate	356	40.25	36	32.583
+box	edge-label	Evaluate --> Create	251.977	102.75	56.047	21
+box	edge-label	Evaluate --> Deploy	588	66	75.5	21
+box	node	Create	12	91.25	152	45
+box	node	Deploy	703.5	54.5	152	45
+box	node	Evaluate	396	54.5	152	45
+box	node	Improve	1087.5	75.75	152	45
+box	node	Observe	895.5	12	152	45
+box	node	Retire	895.5	97	152	45
+box	node	Version	204	17.75	152	45
+canvas	4	4	1243.5	166
+font	Liberation Sans	240

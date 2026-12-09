@@ -1,0 +1,50 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8c6a300d40e3b252
+accept	yes
+attribute	Blogs	int	Id	PK	ブログ ID（自動採番）
+attribute	Blogs	int	Rating		評価（必須）
+attribute	Blogs	nvarchar	Name		ブログ名（必須）
+attribute	Blogs	型	列名		制約と説明
+attribute	Posts	datetimeoffset	PublishedAt		公開日時（必須）
+attribute	Posts	int	BlogId	FK	所属するブログの Id
+attribute	Posts	int	Id	PK	投稿 ID（自動採番）
+attribute	Posts	nvarchar	Title		投稿のタイトル（必須）
+attribute	Posts	型	列名		制約と説明
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	Blogs	Blogs
+entity	Posts	Posts
+label	1 対多
+label	BlogId
+label	Blogs
+label	Id
+label	Id
+label	Name
+label	Posts
+label	PublishedAt
+label	Rating
+label	Title
+label	datetimeoffset
+label	int
+label	int
+label	int
+label	int
+label	nvarchar
+label	nvarchar
+label	ブログ ID（自動採番）
+label	ブログ名（必須）
+label	公開日時（必須）
+label	列名
+label	列名
+label	制約と説明
+label	制約と説明
+label	型
+label	型
+label	所属するブログの Id
+label	投稿 ID（自動採番）
+label	投稿のタイトル（必須）
+label	評価（必須）
+relation	Blogs	Posts	one	zero-or-more	identifying	1 対多
+type	er

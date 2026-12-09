@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a0b2a68520ab4f44
+accept	yes
+attribute	Parser	+dictionary options
+attribute	Parser	+string kind
+class	Parser	Parser
+config	class.hideEmptyMembersBox	true
+config	class.look	"handDrawn"
+config	look	"handDrawn"
+config	theme	"redux-color"
+drawn	yes
+preamble-config	class.hideEmptyMembersBox	true
+preamble-config	look	"handDrawn"
+preamble-config	theme	"colorful"
+preamble-title	Parser
+type	classDiagram

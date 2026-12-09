@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 899e86871a23b42e
+accept	yes
+class	Client	Client
+class	Facade	Facade
+class	Repository	Repository
+class	Service	Service
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+namespace	Company	Company.Product
+namespace	Company.Product	Company.Product.Module,Facade
+namespace	Company.Product.Module	Repository,Service
+relation	Client	Facade	none	arrow	solid
+relation	Facade	Service	none	arrow	solid
+relation	Service	Repository	none	arrow	solid
+type	classDiagram

@@ -1,0 +1,25 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3b1db5c387b97835
+box	entity	Comment	12	12	207.187	119.25
+box	entity	Group	233.353	712.5	180.75	119.25
+box	entity	Like	259.187	51.75	162.844	79.5
+box	entity	Post	143.753	232.25	176.078	119.25
+box	entity	Profile	46.853	712.5	146.5	119.25
+box	entity	User	146.089	452.5	171.406	159
+box	relation	Comment --> Post	146.792	131.25	58.987	101
+box	relation	Comment --> User	84.396	131.25	109.544	321.25
+box	relation	Like --> Post	257.805	131.25	58.997	101
+box	relation	Like --> User	269.643	131.25	122.688	321.25
+box	relation	Post --> User	231.792	351.5	0	101
+box	relation	User --> Group	257.026	611.5	66.702	101
+box	relation	User --> Profile	120.103	611.5	86.454	101
+box	relation-label	Comment --> Post	156.987	171.25	64.609	21
+box	relation-label	Comment --> User	52.091	281.375	64.609	21
+box	relation-label	Like --> Post	248.427	171.25	64.609	21
+box	relation-label	Like --> User	359.831	281.375	64.609	21
+box	relation-label	Post --> User	199.292	391.5	64.609	21
+box	relation-label	User --> Group	245.228	651.5	156.453	21
+box	relation-label	User --> Profile	95.103	651.5	49.828	21
+canvas	4	4	428.44	835.75
+font	Liberation Sans	566

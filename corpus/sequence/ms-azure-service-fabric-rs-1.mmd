@@ -1,0 +1,40 @@
+sequenceDiagram
+    autonumber
+    participant SF as SF Naming
+    participant Agent as mssf-xds-agent<br/>(client's node)
+    participant Xds as tonic-xds<br/>(in client process)
+    participant Chan as XdsChannelGrpc
+    participant App as gRPC client app
+    participant N1 as Replica on N1<br/>(old primary)
+    participant N2 as Replica on N2<br/>(new primary)
+
+    Note over SF,N2: Steady state: primary on N1
+    App->>Chan: rpc Greeter.SayHi
+    Chan->>Xds: pick endpoint
+    Xds-->>Chan: N1
+    Chan->>N1: HTTP/2 request
+    N1-->>Chan: response
+    Chan-->>App: Ok
+
+    Note over SF,N2: Failover begins
+    SF->>N1: ChangeRole(Primary → Secondary)
+    SF->>N2: ChangeRole(Secondary → Primary)
+    SF-->>Agent: ServiceNotification<br/>(RSP version bump,<br/> primary now N2)
+
+    Note over Agent: Translate to xDS
+    Agent->>Agent: build new EDS resource:<br/>endpoints = [N2], version v+1<br/>(optionally reflect N1 DRAINING<br/> if SF gave advance notice)
+    Agent-->>Xds: DiscoveryResponse(EDS, v+1)
+    Xds-->>Agent: DiscoveryRequest ACK(v+1)
+
+    Note over Xds: LB state update
+    Xds->>Xds: remove subchannel N1<br/>create + connect subchannel N2
+    Xds->>N2: TCP + HTTP/2 handshake
+    N2-->>Xds: subchannel READY
+
+    Note over SF,N2: Next client request hits new primary
+    App->>Chan: rpc Greeter.SayHi
+    Chan->>Xds: pick endpoint
+    Xds-->>Chan: N2
+    Chan->>N2: HTTP/2 request
+    N2-->>Chan: response
+    Chan-->>App: Ok

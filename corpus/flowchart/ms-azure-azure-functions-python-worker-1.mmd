@@ -1,0 +1,17 @@
+flowchart TB
+    subgraph E1["Python <= 3.12 (Monolith)"]
+        H1["Functions Host (.NET)"] <-->|"gRPC (grpcio + protobuf)"| M1["azure_functions_worker<br/>Transport + Indexing + Bindings + Executor"]
+        M1 --> U1["Customer Function App"]
+    end
+
+    subgraph E2["Python 3.13 - 3.14 (Proxy + Runtime Split)"]
+        H2["Functions Host (.NET)"] <-->|"gRPC (grpcio + protobuf)"| P2["proxy_worker<br/>Thin Transport Shell"]
+        P2 -->|"In-Proc WorkerRequest<br/>+ injected protos"| R2["azure-functions-runtime (v2 / v1 / Agent)<br/>Independently Shipped on PyPI"]
+        R2 --> U2["Customer Function App"]
+    end
+
+    subgraph E3["Python 3.15+ (R2P2 — Rust to Python Proxy)"]
+        H3["Functions Host (.NET)"] <-->|"Same gRPC Wire<br/>(Rust tonic + prost)"| P3["r2p2 Native Binary<br/>Zero Python grpcio / protobuf"]
+        P3 -->|"PyO3 FFI (GIL):<br/>Hot Datum Tuples / Control Dicts"| R3["Embedded CPython 3.15<br/>native_invocation.py + runtimes (v2 / v1)"]
+        R3 --> U3["Customer Function App"]
+    end

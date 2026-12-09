@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 597924104a5cfbed
+accept	yes
+drawn	yes
+element	user	person	internal	User		A user who wants to send videos
+element	videosSendenSystem	system	internal	Videos senden System		A system that supports sending videos
+label	A system that supports sending videos
+label	A user who wants to send videos
+label	Sends videos to
+label	User
+label	Videos senden System
+label	Videos senden System Context Diagram
+preamble-config	theme	"default"
+rel	user	videosSendenSystem	one	Sends videos to
+title	Videos senden System Context Diagram
+type	c4

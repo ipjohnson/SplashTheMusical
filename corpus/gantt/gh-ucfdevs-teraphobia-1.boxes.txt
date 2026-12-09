@@ -1,0 +1,76 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e3d46b6788a61d5d
+box	section	Dry run fixes	10	584	61.75	12.283
+box	section	M0 Planning	10	104	61.156	12.283
+box	section	M1 Foundations	10	272	78.891	12
+box	section	M2 Playable core	10	464	85	12.283
+box	section	M3 Polish and ship	10	728	92.953	12.283
+box	task	Dry run fixes / Bot dry run (Teresa)	582.686	600.686	22.627	22.627
+box	task	Dry run fixes / Group Day vote, timers, host fixes (all)	498	578	173	20
+box	task	Dry run fixes / Team dry run on teraphobia.com	466.686	552.686	22.627	22.627
+box	task	M0 Planning / Droplet + domain + HTTPS (Cameron)	152	122	77	20
+box	task	M0 Planning / Instructor check-in	217.686	144.686	22.627	22.627
+box	task	M0 Planning / PRD (Gui)	75	50	38	20
+box	task	M0 Planning / Repo scaffold (Cameron, Gui)	133	98	96	20
+box	task	M0 Planning / UML diagrams (all, Gui leads)	113	74	116	20
+box	task	M1 Foundations / Auth, email verify, reset (Teresa)	248	170	134	20
+box	task	M1 Foundations / CI pipeline + web auto deploy (Cameron)	306	314	115	20
+box	task	M1 Foundations / Design tokens + costume art v1 (Lili, Cameron)	248	290	173	20
+box	task	M1 Foundations / OpenAPI spec (Gui)	306	338	115	20
+box	task	M1 Foundations / REST API + MongoDB models (Bernardo)	248	194	134	20
+box	task	M1 Foundations / Shared socket schemas + quicktype (Bernardo)	248	218	77	20
+box	task	M1 Foundations / Test harness + REST unit tests (Bernardo)	325	362	96	20
+box	task	M1 Foundations / Web shell + account pages (Lili, Cameron)	267	242	154	20
+box	task	M1 Foundations / iOS shell + join + sign in (Gui)	267	266	154	20
+box	task	M2 Playable core / Actions, powers, vote, win check (Teresa, Bernardo)	517	434	77	20
+box	task	M2 Playable core / Full game playable	563.686	528.686	22.627	22.627
+box	task	M2 Playable core / Lobby, rejoin tokens (Teresa)	421	386	77	20
+box	task	M2 Playable core / Phase engine + timers (Bernardo)	421	410	96	20
+box	task	M2 Playable core / Web game screens (Lili, Cameron)	421	458	173	20
+box	task	M2 Playable core / Xcode Cloud builds (Cameron)	421	506	57	20
+box	task	M2 Playable core / iOS game screens (Gui)	421	482	173	20
+box	task	M3 Polish and ship / Balance simulation script (Bernardo)	594	650	77	20
+box	task	M3 Polish and ship / E2E + reconnect tests (all)	517	674	173	20
+box	task	M3 Polish and ship / Final demo	697.686	816.686	22.627	22.627
+box	task	M3 Polish and ship / Lighthouse 95+ pass (Cameron)	613	722	58	20
+box	task	M3 Polish and ship / Load test, 5 games on the Droplet (Cameron)	594	698	38	20
+box	task	M3 Polish and ship / Presentation rehearsal (all)	671	794	38	20
+box	task	M3 Polish and ship / Slides + AI disclosure (Gui)	632	770	58	20
+box	task	M3 Polish and ship / Stats + history (Teresa, Cameron, Gui)	594	626	77	20
+box	task	M3 Polish and ship / TestFlight public build (Gui)	613	746	58	20
+box	task-text	Dry run fixes / Bot dry run (Teresa)	609	605.5	97.422	12.283
+box	task-text	Dry run fixes / Group Day vote, timers, host fixes (all)	305.938	581.5	187.063	12.283
+box	task-text	Dry run fixes / Team dry run on teraphobia.com	493	557.5	158.578	12.283
+box	task-text	M0 Planning / Droplet + domain + HTTPS (Cameron)	234	125.5	188.297	12.283
+box	task-text	M0 Planning / Instructor check-in	244	149.5	89.875	12
+box	task-text	M0 Planning / PRD (Gui)	118	53.5	50.734	12.277
+box	task-text	M0 Planning / Repo scaffold (Cameron, Gui)	234	101.5	145.922	12.283
+box	task-text	M0 Planning / UML diagrams (all, Gui leads)	234	77.5	145.094	12.283
+box	task-text	M1 Foundations / Auth, email verify, reset (Teresa)	387	173.5	157.516	12.283
+box	task-text	M1 Foundations / CI pipeline + web auto deploy (Cameron)	426	317.5	200.266	12.283
+box	task-text	M1 Foundations / Design tokens + costume art v1 (Lili, Cameron)	426	293.5	229.578	12.283
+box	task-text	M1 Foundations / OpenAPI spec (Gui)	314.281	341.5	98.438	12.283
+box	task-text	M1 Foundations / REST API + MongoDB models (Bernardo)	387	197.5	204.922	12.283
+box	task-text	M1 Foundations / Shared socket schemas + quicktype (Bernardo)	330	221.5	232.031	12.283
+box	task-text	M1 Foundations / Test harness + REST unit tests (Bernardo)	426	365.5	206.75	12.277
+box	task-text	M1 Foundations / Web shell + account pages (Lili, Cameron)	426	245.5	207.375	12.283
+box	task-text	M1 Foundations / iOS shell + join + sign in (Gui)	271.242	269.5	145.516	12.283
+box	task-text	M2 Playable core / Actions, powers, vote, win check (Teresa, Bernardo)	258.266	437.5	253.734	12.283
+box	task-text	M2 Playable core / Full game playable	590	533.5	92.344	12.283
+box	task-text	M2 Playable core / Lobby, rejoin tokens (Teresa)	503	389.5	141.047	12.283
+box	task-text	M2 Playable core / Phase engine + timers (Bernardo)	522	413.5	165.406	12.283
+box	task-text	M2 Playable core / Web game screens (Lili, Cameron)	422.625	461.5	169.75	12.283
+box	task-text	M2 Playable core / Xcode Cloud builds (Cameron)	483	509.5	150.422	12.277
+box	task-text	M2 Playable core / iOS game screens (Gui)	448.508	485.5	117.984	12.283
+box	task-text	M3 Polish and ship / Balance simulation script (Bernardo)	411.688	653.5	177.313	12.283
+box	task-text	M3 Polish and ship / E2E + reconnect tests (all)	538.844	677.5	129.313	12.277
+box	task-text	M3 Polish and ship / Final demo	639.578	821.5	54.422	12
+box	task-text	M3 Polish and ship / Lighthouse 95+ pass (Cameron)	450.531	725.5	157.469	12.283
+box	task-text	M3 Polish and ship / Load test, 5 games on the Droplet (Cameron)	367.656	701.5	221.344	12.283
+box	task-text	M3 Polish and ship / Presentation rehearsal (all)	533.922	797.5	132.078	12.277
+box	task-text	M3 Polish and ship / Slides + AI disclosure (Gui)	494.625	773.5	132.375	12.277
+box	task-text	M3 Polish and ship / Stats + history (Teresa, Cameron, Gui)	401.016	629.5	187.984	12.283
+box	task-text	M3 Polish and ship / TestFlight public build (Gui)	475.328	749.5	132.672	12.283
+canvas	0	0	784	892
+font	Liberation Sans	2244

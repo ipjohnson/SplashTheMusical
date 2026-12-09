@@ -1,0 +1,12 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 75f95827e8add012
+box	class	BallotChaining	652.969	239.5	136.437	177
+box	class	ElectionParameters	12	146.75	208.164	135
+box	class	FixedParameters	260.164	12	338.797	177
+box	class	VaryingParameters	260.164	229	352.805	198
+box	relation	ElectionParameters --> FixedParameters	220.164	100.5	40	94.583
+box	relation	ElectionParameters --> VaryingParameters	220.164	233.417	40	94.583
+box	relation	VaryingParameters --> BallotChaining	612.969	328	40	0
+canvas	4	4	793.406	431
+font	Liberation Sans	774

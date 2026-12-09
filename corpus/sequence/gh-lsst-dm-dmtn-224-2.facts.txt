@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3468b2c518b50528
+accept	yes
+actor	Gafaelfawr	Gafaelfawr	participant
+actor	JupyterHub	JupyterHub	participant
+actor	browser	browser	participant
+actor	lab	lab	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Gafaelfawr	JupyterHub	dashed	filled	user metadata
+message	JupyterHub	Gafaelfawr	solid	filled	/auth/api/v1/user-info
+message	JupyterHub	browser	dashed	filled	redirect to /nb/gafaelfawr/login
+message	JupyterHub	browser	dashed	filled	redirect to lab
+message	JupyterHub	browser	dashed	filled	spawn page
+message	JupyterHub	lab	dashed	filled	OAuth information
+message	JupyterHub	lab	solid	filled	create lab
+message	JupyterHub	lab	solid	filled	wait for startup
+message	browser	JupyterHub	solid	filled	/nb/gafaelfawr/login
+message	browser	JupyterHub	solid	filled	request spawn page
+message	browser	JupyterHub	solid	filled	spawn request
+message	browser	lab	solid	filled	request UI
+message	lab	JupyterHub	dashed	filled	finish startup
+message	lab	JupyterHub	solid	filled	OAuth authentication
+message	lab	browser	dashed	filled	lab UI
+type	sequence

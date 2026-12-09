@@ -1,0 +1,18 @@
+flowchart LR
+    subgraph PROD["PRODUCER · the source portal"]
+        direction TB
+        A["Source content<br/>collection docs + _data/feeds.yml"] --> B["build-feed.js"]
+    end
+    subgraph CONS["CONSUMER · any portal"]
+        direction TB
+        C["_data/feed_subscriptions.yml<br/>self + external + filters"] --> D["consume-feed.js"]
+        D --> E[".feed-build/ — materialized docs"]
+        E --> F["jekyll build"]
+        F --> G["Rendered pages<br/>+ Syndicated pill"]
+    end
+    B -->|"feed/*.json — static JSON, served over HTTP"| C
+
+    classDef prod fill:#e8effc,stroke:#2f5bd7,color:#13294f;
+    classDef cons fill:#f1e9fb,stroke:#6b2fb3,color:#33124f;
+    class A,B prod;
+    class C,D,E,F,G cons;

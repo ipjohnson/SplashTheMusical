@@ -1,0 +1,58 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a82d02ebead6da24
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Approved	Blocked	none	arrow	solid	No
+edge	Approved	SendEmail	none	arrow	solid	Yes
+edge	Assignment	Grant	none	arrow	solid	No
+edge	Assignment	Verify	none	arrow	solid	Yes
+edge	Catalog	CatalogInputs	none	arrow	solid	No
+edge	Catalog	Group	none	arrow	solid	Yes
+edge	CatalogInputs	ConfirmEmail	none	arrow	solid	Yes
+edge	CatalogInputs	RequestDetails	none	arrow	solid	No
+edge	ConfigurePackage	Policy	none	arrow	solid
+edge	ConfirmEmail	Approved	none	arrow	solid
+edge	CreateGroup	VerifyOwners	none	arrow	solid
+edge	CreatePackage	ConfigurePackage	none	arrow	solid
+edge	Grant	Verify	none	arrow	solid
+edge	Group	CreateGroup	none	arrow	solid	No
+edge	Group	VerifyOwners	none	arrow	solid	Yes
+edge	Identity	Catalog	none	arrow	solid
+edge	Inputs	Identity	none	arrow	solid
+edge	Package	ConfigurePackage	none	arrow	solid	Yes
+edge	Package	CreatePackage	none	arrow	solid	No
+edge	Policy	Workspace	none	arrow	solid
+edge	Register	Package	none	arrow	solid
+edge	RequestDetails	CatalogInputs	none	arrow	solid
+edge	SendEmail	Blocked	none	arrow	solid
+edge	Start	Inputs	none	arrow	solid
+edge	Verify	Complete	none	arrow	solid
+edge	VerifyOwners	Register	none	arrow	solid
+edge	Workspace	Assignment	none	arrow	solid
+node	Approved	User explicitly approves sending?	diam
+node	Assignment	Group role assignment exists?	diam
+node	Blocked	Stop: catalog creation is required	rect
+node	Catalog	Entitlement catalog exists?	diam
+node	CatalogInputs	Catalog request details complete?	diam
+node	Complete	Complete: report verified resources and useful audit IDs	rect
+node	ConfigurePackage	Verify package resource role	rect
+node	ConfirmEmail	Show recipient and exact catalog request email	rect
+node	CreateGroup	Create Entra security group and assign owners	rect
+node	CreatePackage	Create AP-group-name access package	rect
+node	Grant	Grant requested Fabric workspace role	rect
+node	Group	Security group exists?	diam
+node	Identity	Check sign-in and resolve named owners to exact Entra users	rect
+node	Inputs	Collect catalog, owners, group, workspace, and role inputs	rect
+node	Package	Access package exists?	diam
+node	Policy	Configure request, approval, expiry, and access review policy	rect
+node	Register	Register group as an entitlement catalog resource	rect
+node	RequestDetails	Request missing catalog details	rect
+node	SendEmail	Send catalog creation request	rect
+node	Start	Start: Fabric access onboarding request	rect
+node	Verify	Verify persistent state	rect
+node	VerifyOwners	Verify requested owners	rect
+node	Workspace	Resolve Fabric workspace ID by exact display name	rect
+type	flowchart-v2

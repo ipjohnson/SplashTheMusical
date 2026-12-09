@@ -1,0 +1,60 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8af536a8f9c57780
+layout	1
+graph	LR	50	20	50	8	8
+node	Intent		152	87
+node	Execution		152	66
+node	MemoryPlane		152	66
+node	KnowledgePlane		152	66
+node	Evaluation		152	87
+node	Capabilities		152	87
+node	Identity		152	66
+node	Governance		152	87
+node	Autonomy		152	87
+node	Kubernetes		152	87
+edge	Intent	Execution	L_Intent_Execution_0	1	1	67.6875	21	10	c
+edge	Intent	MemoryPlane	L_Intent_MemoryPlane_0	1	1	131.5	21	10	c
+edge	Execution	MemoryPlane	L_Execution_MemoryPlane_0	1	1	29.578125	21	10	c
+edge	Execution	KnowledgePlane	L_Execution_KnowledgePlane_0	1	1	56.8125	21	10	c
+edge	Evaluation	Execution	L_Evaluation_Execution_0	1	1	101.9375	21	10	c
+edge	Evaluation	Capabilities	L_Evaluation_Capabilities_0	1	1	71.59375	21	10	c
+edge	Execution	Capabilities	L_Execution_Capabilities_0	1	1	47.46875	21	10	c
+edge	Governance	Intent	L_Governance_Intent_0	1	1	63.8125	21	10	c
+edge	Governance	Execution	L_Governance_Execution_0	1	1	63.8125	21	10	c
+edge	Identity	Execution	L_Identity_Execution_0	1	1	143.203125	21	10	c
+edge	Identity	MemoryPlane	L_Identity_MemoryPlane_0	1	1	189.859375	21	10	c
+edge	Identity	KnowledgePlane	L_Identity_KnowledgePlane_0	1	1	189.859375	21	10	c
+edge	Identity	Capabilities	L_Identity_Capabilities_0	1	1	189.859375	21	10	c
+edge	Autonomy	Execution	L_Autonomy_Execution_0	1	1	82.5	21	10	c
+edge	Autonomy	Capabilities	L_Autonomy_Capabilities_0	1	1	82.46875	21	10	c
+edge	Execution	Kubernetes	L_Execution_Kubernetes_0	1	1	74.703125	21	10	c
+edge	KnowledgePlane	Kubernetes	L_KnowledgePlane_Kubernetes_0	1	1	115.984375	21	10	c
+size	1393.671875	710
+place	Intent	349.8125	105.5	152	87
+place	Execution	713.9453125	349.75	152	66
+place	MemoryPlane	991.6875	41	152	66
+place	KnowledgePlane	991.6875	669	152	66
+place	Evaluation	349.8125	242.5	152	87
+place	Capabilities	991.6875	389	152	87
+place	Identity	349.8125	468.75	152	66
+place	Governance	84	194.5	152	87
+place	Autonomy	349.8125	595.25	152	87
+place	Kubernetes	1309.671875	391.25	152	87
+route	Intent	Execution	L_Intent_Execution_0	522.4140625	189.25	425.8125,142.37683881772506 522.4140625,189.25 674.5650554906542,316.75
+route	Intent	MemoryPlane	L_Intent_MemoryPlane_0	713.9453125	25.75	425.8125,70.38444303625582 522.4140625,25.75 713.9453125,25.75 862.28125,25.75 915.6875,32.04370924897368
+route	Execution	MemoryPlane	L_Execution_MemoryPlane_0	862.28125	56.25	730.6236291524701,316.75 862.28125,56.25 915.6875,49.95629075102632
+route	Execution	KnowledgePlane	L_Execution_KnowledgePlane_0	862.28125	621	731.9917122695853,382.75 862.28125,621 915.6875,640.8097078000483
+route	Evaluation	Execution	L_Evaluation_Execution_0	522.4140625	278.25	425.8125,258.24145656995427 522.4140625,278.25 637.9453125,321.37865067710885
+route	Evaluation	Capabilities	L_Evaluation_Capabilities_0	713.9453125	158.75	425.8125,205.62316118227494 522.4140625,158.75 713.9453125,158.75 862.28125,158.75 967.2394136807818,345.5
+route	Execution	Capabilities	L_Execution_Capabilities_0	862.28125	349.75	789.9453125,349.75 862.28125,349.75 915.6875,365.94856314899783
+route	Governance	Intent	L_Governance_Intent_0	216.90625	105.5	148.95979634831463,151 216.90625,105.5 273.8125,105.5
+route	Governance	Execution	L_Governance_Execution_0	349.8125	338	124.28865418118467,238 216.90625,338 349.8125,338 522.4140625,338 637.9453125,345.08757546092346
+route	Identity	Execution	L_Identity_Execution_0	522.4140625	392.5	424.5121926229508,435.75 522.4140625,392.5 637.9453125,366.7132892804699
+route	Identity	MemoryPlane	L_Identity_MemoryPlane_0	713.9453125	86.75	364.723106184555,435.75 522.4140625,86.75 713.9453125,86.75 862.28125,86.75 915.6875,67.86887225307896
+route	Identity	KnowledgePlane	L_Identity_KnowledgePlane_0	713.9453125	684.25	376.24336571925755,501.75 522.4140625,684.25 713.9453125,684.25 862.28125,684.25 915.6875,677.9562907510264
+route	Identity	Capabilities	L_Identity_Capabilities_0	713.9453125	506.75	425.8125,485.48217761281853 522.4140625,506.75 713.9453125,506.75 862.28125,506.75 943.8813694267516,432.5
+route	Autonomy	Execution	L_Autonomy_Execution_0	522.4140625	476.25	412.90634847689074,551.75 522.4140625,476.25 663.9806385869565,382.75
+route	Autonomy	Capabilities	L_Autonomy_Capabilities_0	713.9453125	590.5	425.8125,593.1584777983977 522.4140625,590.5 713.9453125,590.5 862.28125,590.5 963.7511631513647,432.5
+route	Execution	Kubernetes	L_Execution_Kubernetes_0	991.6875	120.75	735.3212336244542,316.75 862.28125,120.75 991.6875,120.75 1150.6796875,120.75 1284.1038152726433,347.75
+route	KnowledgePlane	Kubernetes	L_KnowledgePlane_Kubernetes_0	1150.6796875	669	1067.6875,669 1150.6796875,669 1284.771208370837,434.75

@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bb45b1b6c2e12605
+accept	yes
+actor	A	AI Agent	participant
+actor	M	MCP Server	participant
+actor	P	Provider	participant
+actor	R	OJCP Registry	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	A	M	solid	filled	MCP initialize
+message	A	M	solid	filled	get_job_detail(job_id)
+message	A	M	solid	filled	search_jobs(query, candidate)
+message	A	P	solid	filled	GET /.well-known/ojcp.json
+message	A	R	solid	filled	find_ojcp_providers(industry)
+message	M	A	dashed	filled	JobPosting[] + fit_score
+message	M	A	dashed	filled	full JobPosting
+message	M	A	dashed	filled	tools/list
+message	P	A	dashed	filled	manifest
+message	R	A	dashed	filled	provider list
+note	over	A,M	Discovery
+note	over	A,M	Search
+type	sequence

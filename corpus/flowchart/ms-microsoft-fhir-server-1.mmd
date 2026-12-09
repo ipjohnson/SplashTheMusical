@@ -1,0 +1,11 @@
+flowchart TD
+    A[Pull baseline image<br/>master tag from ACR] --> C[Deploy baseline ACA<br/>auth disabled]
+    B[Build local branch image] --> D[Deploy branch ACA<br/>auth disabled]
+    C --> E[Health check baseline]
+    D --> F[Health check branch]
+    E --> G[Run E2E tests<br/>against baseline]
+    F --> H[Run E2E tests<br/>against branch]
+    G --> I[Parse TRX results]
+    H --> I
+    I --> J[Generate comparison report]
+    J --> K[Cleanup Azure resources]

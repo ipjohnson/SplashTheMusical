@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d429d4d260a5319c
+box	legend	clean	441	158	95.734	19
+box	legend	injection	441	246	117.453	19
+box	legend	missing_data	441	202	155.25	19
+box	legend	noisy	441	180	94.766	19
+box	legend	red_herring	441	224	142.031	19
+box	legend	subtle	441	268	91	19
+box	slice	clean	225	40	185	205.713
+box	slice	injection	80.361	44.638	144.639	180.362
+box	slice	missing_data	44.638	225	180.362	180.362
+box	slice	noisy	183.834	225	225.003	185
+box	slice	red_herring	40	109.654	185	156.512
+box	slice	subtle	183.834	40	41.166	185
+box	title	Benchmark incidents by difficulty tier (112)	-8.672	2	467.344	28.188
+canvas	-8.672	0	653.922	450
+font	Liberation Sans	276

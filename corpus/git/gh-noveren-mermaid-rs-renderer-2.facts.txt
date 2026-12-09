@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 12883156699a3bbe
+accept	yes
+branch	hotfix
+branch	main
+branch	release
+commit	0	main	normal			C0
+commit	1	release	normal			R1
+commit	2	hotfix	normal			H1
+commit	3	release	merge		hotfix
+commit	4	main	merge		release
+commit	5	main	normal			C1
+drawn	yes
+label	C0
+label	C1
+label	H1
+label	R1
+label	hotfix
+label	main
+label	release
+type	gitGraph

@@ -1,0 +1,36 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4790a588e0ebfaec
+layout	1
+graph	TB	50	20	50	8	8
+node	User		176.46609497070312	66
+node	Triage		152	66
+node	Employee		152	108
+node	Learning		152	87
+node	Coding		152	87
+node	Evals		144	106.14868927001953
+edge	User	Triage	L_User_Triage_0	1	1	0	0	10	c
+edge	Triage	Employee	L_Triage_Employee_0	1	1	200	42	10	c
+edge	Triage	Learning	L_Triage_Learning_0	1	1	131.703125	21	10	c
+edge	Triage	Learning	L_Triage_Learning_2	1	1	159.734375	21	10	c
+edge	Learning	Coding	L_Learning_Coding_0	1	1	148.9375	21	10	c
+edge	Employee	Evals	L_Employee_Evals_0	1	1	122.96875	21	10	c
+edge	Learning	Evals	L_Learning_Evals_0	1	1	122.96875	21	10	c
+edge	Coding	Evals	L_Coding_Evals_0	1	1	122.96875	21	10	c
+edge	Triage	Evals	L_Triage_Evals_0	1	1	122.96875	21	10	c
+size	697.6640625	712.1486892700195
+place	User	385.984375	41	176.46609497070312	66
+place	Triage	385.984375	157	152	66
+place	Employee	108	473	152	108
+place	Learning	385.984375	304.5	152	87
+place	Coding	472.2265625	473	152	87
+place	Evals	385.984375	651.0743446350098	144	106.14868927001953
+route	User	Triage	L_User_Triage_0			385.984375,74 385.984375,99 385.984375,124
+route	Triage	Employee	L_Triage_Employee_0	108	304.5	309.984375,175.72767129447473 108,225.5 108,304.5 108,383.5 108,419
+route	Triage	Learning	L_Triage_Learning_0	256.42578125	225.5	323.569286040146,190 256.42578125,225.5 314.6451493275316,261
+route	Triage	Learning	L_Triage_Learning_2	500.26953125	225.5	441.0414575729927,190 500.26953125,225.5 448.91354331487344,261
+route	Learning	Coding	L_Learning_Coding_0	472.2265625	383.5	433.4721617879747,348 472.2265625,383.5 472.2265625,429.5
+route	Employee	Evals	L_Employee_Evals_0	108	562.5	108,527 108,562.5 313.984375,628.1329371774118
+route	Learning	Evals	L_Learning_Evals_0	299.7421875	473	338.4965882120253,348 299.7421875,383.5 299.7421875,473 299.7421875,562.5 334.30747464794325,598
+route	Coding	Evals	L_Coding_Evals_0	472.2265625	562.5	472.2265625,516.5 472.2265625,562.5 437.66127535205675,598
+route	Triage	Evals	L_Triage_Evals_0	628.1796875	383.5	461.984375,178.49504854682107 628.1796875,225.5 628.1796875,304.5 628.1796875,383.5 628.1796875,473 628.1796875,562.5 457.984375,624.7428985475851

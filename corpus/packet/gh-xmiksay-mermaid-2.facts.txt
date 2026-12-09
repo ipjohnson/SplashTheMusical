@@ -1,0 +1,34 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9c413859be43e611
+accept	yes
+drawn	yes
+field	0	15	Source Port
+field	100	105	Reserved
+field	106	106	URG
+field	107	107	ACK
+field	108	108	PSH
+field	109	109	RST
+field	110	110	SYN
+field	111	111	FIN
+field	112	127	Window
+field	16	31	Destination Port
+field	32	63	Sequence Number
+field	64	95	Acknowledgement Number
+field	96	99	Data Offset
+label	ACK
+label	Acknowledgement Number
+label	Data Offset
+label	Destination Port
+label	FIN
+label	PSH
+label	RST
+label	Reserved
+label	SYN
+label	Sequence Number
+label	Source Port
+label	TCP header
+label	URG
+label	Window
+title	TCP header
+type	packet

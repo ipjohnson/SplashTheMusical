@@ -1,0 +1,31 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9963c37625ece086
+accept	yes
+actor	Blob	Azure Blob (cache, optional)	participant
+actor	HF	HuggingFace Hub	participant
+actor	NVMe0	hostPath /mnt/nvme/models on rank-0 node	participant
+actor	NVMen	hostPath /mnt/nvme/models on each other node	participant
+actor	R0	MPI rank 0 (one GPU node)	participant
+actor	Rn	MPI ranks 1..N-1 (all other GPU nodes)	participant
+block	alt	marker missing, blob cache hit
+block	loop	per file, 64 MiB chunks
+config	look	"neo"
+config	theme	"redux-color"
+divider	marker missing, blob cache miss
+drawn	yes
+message	Blob	NVMe0	dashed	filled	model files
+message	HF	NVMe0	dashed	filled	model files
+message	R0	Blob	solid	filled	azcopy list / copy --recursive
+message	R0	Blob	solid	filled	azcopy upload (populate cache)
+message	R0	HF	solid	filled	hf_hub snapshot_download (HF_TRANSFER)
+message	R0	NVMe0	solid	filled	check download-complete marker
+message	R0	NVMe0	solid	filled	touch download-complete
+message	R0	Rn	solid	filled	bcast chunk
+message	R0	Rn	solid	filled	bcast file_list
+message	Rn	NVMen	solid	filled	append chunk
+message	Rn	NVMen	solid	filled	touch download-complete
+note	over	R0,Rn	MPI Allreduce — who still needs data?
+note	over	R0,Rn	MPI Barrier — distribution complete
+note	over	R0,Rn	MPIJob launcher runs mpirun -np N distribute-model.sh
+type	sequence

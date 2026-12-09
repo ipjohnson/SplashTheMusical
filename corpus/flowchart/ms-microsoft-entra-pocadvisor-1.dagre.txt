@@ -1,0 +1,32 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bb8aef06765605ac
+layout	1
+graph	TB	50	20	50	8	8
+node	Target		0	0
+node	Entra		0	0
+node	Users		0	0
+node	PilotUsers	Users	152	45
+node	Devices	Users	152	45
+node	Component1	Entra	152	45
+node	Component2	Entra	152	45
+node	CA	Entra	152	45
+node	Resource1	Target	152	45
+edge	Devices	Component1	L_Devices_Component1_0	1	1	0	0	10	c
+edge	Component1	Component2	L_Component1_Component2_0	1	1	0	0	10	c
+edge	Component2	Resource1	L_Component2_Resource1_0	1	1	0	0	10	c
+edge	CA	Component1	L_CA_Component1_0	1	1	94.9375	21	10	c
+size	715.734375	492
+place	Target	563	436.5	222	95
+place	Entra	579.8671875	173.5	255.734375	331
+place	Users	220	55.5	424	95
+place	PilotUsers	119	55.5	152	45
+place	Devices	321	55.5	152	45
+place	Component1	563	196.5	152	45
+place	Component2	563	291.5	152	45
+place	CA	596.734375	55.5	152	45
+place	Resource1	563	436.5	152	45
+route	Devices	Component1	L_Devices_Component1_0			321,78 321,103 517.5,138.5 545.3491379310345,174
+route	Component1	Component2	L_Component1_Component2_0			563,219 563,244 563,269
+route	Component2	Resource1	L_Component2_Resource1_0			563,314 563,339 563,364 563,389 563,414
+route	CA	Component1	L_CA_Component1_0	596.734375	138.5	596.734375,78 596.734375,103 596.734375,138.5 576.0866109913793,174

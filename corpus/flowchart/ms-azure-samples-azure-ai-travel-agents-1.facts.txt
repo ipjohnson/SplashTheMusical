@@ -1,0 +1,36 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f506ba5f358f1d77
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid	Simple
+edge	B	D	none	arrow	solid	Complex
+edge	C	E	none	arrow	solid
+edge	D	H	none	arrow	solid
+edge	E	F	none	arrow	solid
+edge	F	G	none	arrow	solid
+edge	H	I	none	arrow	solid
+edge	H	J	none	arrow	solid
+edge	I	K	none	arrow	solid
+edge	J	L	none	arrow	solid
+edge	K	M	none	arrow	solid
+edge	L	M	none	arrow	solid
+edge	M	N	none	arrow	solid
+node	A	User Query	rect
+node	B	Query Complexity	diam
+node	C	Synchronous Processing	rect
+node	D	Asynchronous Processing	rect
+node	E	Single Agent	rect
+node	F	Direct MCP Call	rect
+node	G	Immediate Response	rect
+node	H	Multi-Agent Workflow	rect
+node	I	Parallel Processing	rect
+node	J	Sequential Processing	rect
+node	K	Concurrent MCP Calls	rect
+node	L	Dependent MCP Calls	rect
+node	M	Result Aggregation	rect
+node	N	Streaming Response	rect
+type	flowchart-v2

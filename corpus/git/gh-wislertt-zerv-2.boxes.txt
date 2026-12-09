@@ -1,0 +1,51 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8f5ab3eac323e8d9
+box	branch	develop	0	268	750	0
+box	branch	feature/auth	0	358	750	0
+box	branch	hotfix/critical	0	88	750	0
+box	branch	main	0	-2	750	0
+box	branch	release/1	0	178	750	0
+box	branch-label	develop	-109.047	257.34	74.047	21.32
+box	branch-label	feature/auth	-138.406	347.5	103.406	21
+box	branch-label	hotfix/critical	-141.031	77.5	106.031	21
+box	branch-label	main	-87.688	-12.5	52.688	21
+box	branch-label	release/1	-118.828	167.5	83.828	21
+box	commit	0	0	-12	20	20
+box	commit	1	50	258	20	20
+box	commit	10	500	168	20	20
+box	commit	11	550	168	20	20
+box	commit	12	600	168	20	20
+box	commit	13	650	-12	20	20
+box	commit	14	700	258	20	20
+box	commit	2	100	348	20	20
+box	commit	3	150	348	20	20
+box	commit	4	200	258	20	20
+box	commit	5	250	78	20	20
+box	commit	6	300	-12	20	20
+box	commit	7	350	258	20	20
+box	commit	8	400	258	20	20
+box	commit	9	450	168	20	20
+box	commit-label	0	-12.419	8.759	29.168	29.168
+box	commit-label	1	-7.28	277.93	72.465	72.465
+box	commit-label	10	450.892	188.081	64.588	64.588
+box	commit-label	11	446.793	187.082	116.737	116.737
+box	commit-label	12	550.892	188.081	64.588	64.588
+box	commit-label	13	637.581	8.759	29.168	29.168
+box	commit-label	14	642.72	277.93	72.465	72.465
+box	commit-label	2	22.731	367.561	91.734	91.734
+box	commit-label	3	72.731	367.561	91.734	91.734
+box	commit-label	4	142.72	277.93	72.465	72.465
+box	commit-label	5	173.281	97.571	91.204	91.204
+box	commit-label	6	287.581	8.759	29.168	29.168
+box	commit-label	7	292.72	277.93	72.465	72.465
+box	commit-label	8	342.72	277.93	72.465	72.465
+box	commit-label	9	400.892	188.081	64.588	64.588
+box	tag	11 / uncommitted	519.375	151.3	73.25	15
+box	tag	13 / release 1.1.0	619.086	-28.7	73.828	15
+box	tag	14 / sync release	669.93	241.262	72.141	15.075
+box	tag	4 / feature merged	164.086	241.262	83.828	15.075
+box	tag	6 / hotfix released	265.477	-28.7	81.047	15
+box	tag	7 / sync main	325.492	241.262	61.016	15.075
+canvas	-149.031	-36.7	907.031	503.995
+font	Liberation Sans	774

@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d1f27c3b15405d73
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AGW	APIM	none	arrow	solid
+edge	APIM	APIM	none	arrow	solid	validate token, derive tenant
+edge	APIM	B	none	arrow	solid	managed identity, gateway tenant header
+edge	APIM	DIR	none	arrow	solid	managed identity
+edge	APIM	EH	none	arrow	solid	audit event
+edge	APIM	KV	none	arrow	solid	managed identity
+edge	AS	C	none	arrow	solid	access token: aud, scp, tenant_id
+edge	C	AGW	none	arrow	solid	Bearer token
+edge	C	AS	none	arrow	solid	OAuth sign-in
+edge	U	C	none	arrow	solid
+node	AGW	Application Gateway WAF	rect
+node	APIM	API Management	rect
+node	AS	Authorization server	rect
+node	B	Tenant cell backend	rect
+node	C	MCP client	rect
+node	DIR	Tenant directory	rect
+node	EH	Event Hubs	rect
+node	KV	Key Vault	rect
+node	U	User	rect
+type	flowchart-v2

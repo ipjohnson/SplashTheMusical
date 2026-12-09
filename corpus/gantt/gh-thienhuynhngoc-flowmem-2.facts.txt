@@ -1,0 +1,39 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 443af7dc06900d91
+accept	yes
+drawn	yes
+label	16 Mermaid chart templates
+label	8 extraction scripts
+label	CI/CD auto-refresh action
+label	Core SKILL.md (3 modes)
+label	FlowMem Development Roadmap
+label	GitHub Pages landing site
+label	Go language support
+label	Interactive chart editor
+label	Java/Kotlin support
+label	MCP server mode
+label	OSS README + Apache 2.0
+label	Rust language support
+label	Team memory sync
+label	v1.0 — Released
+label	v1.1 — Planned
+label	v2.0 — Future
+preamble-config	theme	"default"
+section	v1.0 — Released
+section	v1.1 — Planned
+section	v2.0 — Future
+task	v1.0 — Released	16 Mermaid chart templates	s3	2026-05-01 00:00	2026-05-03 00:00	done
+task	v1.0 — Released	8 extraction scripts	s2	2026-05-01 00:00	2026-05-03 00:00	done
+task	v1.0 — Released	Core SKILL.md (3 modes)	s1	2026-05-01 00:00	2026-05-03 00:00	done
+task	v1.0 — Released	GitHub Pages landing site	s5	2026-05-01 00:00	2026-05-03 00:00	done
+task	v1.0 — Released	OSS README + Apache 2.0	s4	2026-05-01 00:00	2026-05-03 00:00	done
+task	v1.1 — Planned	CI/CD auto-refresh action	p4	2026-05-10 00:00	2026-05-24 00:00
+task	v1.1 — Planned	Go language support	p1	2026-05-10 00:00	2026-05-17 00:00
+task	v1.1 — Planned	Java/Kotlin support	p3	2026-05-24 00:00	2026-05-31 00:00
+task	v1.1 — Planned	Rust language support	p2	2026-05-17 00:00	2026-05-24 00:00
+task	v2.0 — Future	Interactive chart editor	f2	2026-06-15 00:00	2026-07-06 00:00
+task	v2.0 — Future	MCP server mode	f1	2026-06-01 00:00	2026-07-01 00:00
+task	v2.0 — Future	Team memory sync	f3	2026-07-01 00:00	2026-07-31 00:00
+title	FlowMem Development Roadmap
+type	gantt

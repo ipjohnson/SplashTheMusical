@@ -1,0 +1,100 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source def54fdd6323b41b
+accept	yes
+drawn	yes
+label	8-Week Development Timeline - Pharmacy Management System
+label	Bug fixes
+label	Cart & checkout flow
+label	Charts & visualizations
+label	Chatbot UI
+label	Customer management
+label	Dashboard UI components
+label	Dashboard analytics backend
+label	Database migration
+label	Database schema design
+label	Drug interaction checking
+label	Environment setup
+label	Final testing & launch
+label	Git repository setup
+label	Integration testing
+label	Inventory management backend
+label	Inventory tracking UI
+label	Invoice generation
+label	JWT authentication
+label	Login/Register UI
+label	Medicine CRUD UI
+label	Medicine management backend
+label	NLP chatbot (Natural.js)
+label	OpenFDA API integration
+label	POS UI development
+label	POS backend API
+label	Payment integration
+label	Phase 1: Setup
+label	Phase 2: Authentication
+label	Phase 3: Core Features
+label	Phase 4: POS & Sales
+label	Phase 5: AI Features
+label	Phase 6: Dashboard
+label	Phase 7: Testing
+label	Phase 8: Deployment
+label	Prescription upload UI
+label	Production build
+label	Project initialization
+label	Render deployment (Backend)
+label	Reports generation
+label	Role-based access control
+label	Supplier management
+label	Tesseract OCR integration
+label	Unit testing
+label	User acceptance testing
+label	User model & database
+label	Vercel deployment (Frontend)
+section	Phase 1: Setup
+section	Phase 2: Authentication
+section	Phase 3: Core Features
+section	Phase 4: POS & Sales
+section	Phase 5: AI Features
+section	Phase 6: Dashboard
+section	Phase 7: Testing
+section	Phase 8: Deployment
+task	Phase 1: Setup	Database schema design		2024-12-02 00:00	2024-12-05 00:00	done
+task	Phase 1: Setup	Environment setup		2024-12-03 00:00	2024-12-05 00:00	done
+task	Phase 1: Setup	Git repository setup		2024-12-01 00:00	2024-12-02 00:00	done
+task	Phase 1: Setup	Project initialization		2024-12-01 00:00	2024-12-03 00:00	done
+task	Phase 2: Authentication	JWT authentication		2024-12-08 00:00	2024-12-11 00:00	done
+task	Phase 2: Authentication	Login/Register UI		2024-12-10 00:00	2024-12-12 00:00	done
+task	Phase 2: Authentication	Role-based access control		2024-12-12 00:00	2024-12-14 00:00	done
+task	Phase 2: Authentication	User model & database		2024-12-06 00:00	2024-12-09 00:00	done
+task	Phase 3: Core Features	Customer management		2024-12-22 00:00	2024-12-24 00:00	done
+task	Phase 3: Core Features	Inventory management backend		2024-12-17 00:00	2024-12-20 00:00	done
+task	Phase 3: Core Features	Inventory tracking UI		2024-12-19 00:00	2024-12-22 00:00	done
+task	Phase 3: Core Features	Medicine CRUD UI		2024-12-16 00:00	2024-12-19 00:00	done
+task	Phase 3: Core Features	Medicine management backend		2024-12-14 00:00	2024-12-17 00:00	done
+task	Phase 3: Core Features	Supplier management		2024-12-20 00:00	2024-12-22 00:00	done
+task	Phase 4: POS & Sales	Cart & checkout flow		2024-12-27 00:00	2024-12-30 00:00	done
+task	Phase 4: POS & Sales	Invoice generation		2024-12-29 00:00	2024-12-31 00:00	done
+task	Phase 4: POS & Sales	POS UI development		2024-12-26 00:00	2024-12-30 00:00	done
+task	Phase 4: POS & Sales	POS backend API		2024-12-24 00:00	2024-12-27 00:00	done
+task	Phase 4: POS & Sales	Payment integration		2024-12-30 00:00	2025-01-01 00:00	done
+task	Phase 5: AI Features	Chatbot UI		2025-01-09 00:00	2025-01-11 00:00	done
+task	Phase 5: AI Features	Drug interaction checking		2025-01-06 00:00	2025-01-08 00:00	done
+task	Phase 5: AI Features	NLP chatbot (Natural.js)		2025-01-07 00:00	2025-01-10 00:00	done
+task	Phase 5: AI Features	OpenFDA API integration		2025-01-04 00:00	2025-01-07 00:00	done
+task	Phase 5: AI Features	Prescription upload UI		2025-01-03 00:00	2025-01-05 00:00	done
+task	Phase 5: AI Features	Tesseract OCR integration		2025-01-01 00:00	2025-01-04 00:00	done
+task	Phase 6: Dashboard	Charts & visualizations		2025-01-17 00:00	2025-01-19 00:00	done
+task	Phase 6: Dashboard	Dashboard UI components		2025-01-13 00:00	2025-01-16 00:00	done
+task	Phase 6: Dashboard	Dashboard analytics backend		2025-01-11 00:00	2025-01-14 00:00	done
+task	Phase 6: Dashboard	Reports generation		2025-01-15 00:00	2025-01-18 00:00	done
+task	Phase 7: Testing	Bug fixes		2025-01-25 00:00	2025-01-27 00:00	done
+task	Phase 7: Testing	Integration testing		2025-01-21 00:00	2025-01-24 00:00	done
+task	Phase 7: Testing	Unit testing		2025-01-19 00:00	2025-01-22 00:00	done
+task	Phase 7: Testing	User acceptance testing		2025-01-23 00:00	2025-01-26 00:00	done
+task	Phase 8: Deployment	Database migration		2025-01-30 00:00	2025-01-31 00:00	done
+task	Phase 8: Deployment	Final testing & launch		2025-01-31 00:00	2025-02-01 00:00	done
+task	Phase 8: Deployment	Production build		2025-01-27 00:00	2025-01-29 00:00	done
+task	Phase 8: Deployment	Render deployment (Backend)		2025-01-29 00:00	2025-01-31 00:00	done
+task	Phase 8: Deployment	Vercel deployment (Frontend)		2025-01-28 00:00	2025-01-29 00:00	done
+title	8-Week Development Timeline - Pharmacy Management System
+type	gantt

@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d27670cbf9cab42f
+accept	yes
+drawn	yes
+label	Desarrollo
+label	Distribución de tareas
+label	Documentación
+label	Testing
+preamble-config	theme	"default"
+slice	Desarrollo	60
+slice	Documentación	15
+slice	Testing	25
+title	Distribución de tareas
+type	pie

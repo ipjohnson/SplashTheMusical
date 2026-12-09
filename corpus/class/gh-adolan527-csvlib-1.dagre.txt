@@ -1,0 +1,16 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 91302b5f4b59efda
+layout	1
+graph	TB	50	20	50	8	8
+node	CSV		148.1171875	198
+node	Dimensions		221.6171875	177
+node	CSVSettings		153.1640625	177
+edge	CSV	Dimensions	id_CSV_Dimensions_1	1	1	0	0	10	c
+edge	CSV	CSVSettings	id_CSV_CSVSettings_2	1	1	0	0	10	c
+size	440.78125	441
+place	CSV	237.50390625	107	148.1171875	198
+place	Dimensions	118.80859375	344.5	221.6171875	177
+place	CSVSettings	356.19921875	344.5	153.1640625	177
+route	CSV	Dimensions	id_CSV_Dimensions_1			163.4453125,184.3683933390377 118.80859375,231 118.80859375,256
+route	CSV	CSVSettings	id_CSV_CSVSettings_2			311.5625,184.3683933390377 356.19921875,231 356.19921875,256

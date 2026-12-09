@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 63f7e054e4f6e670
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid	Human-led
+edge	B	C	none	arrow	solid	AI-owned
+edge	C	D	none	arrow	solid	Yes
+edge	C	E	none	arrow	solid	No
+edge	D	F	none	arrow	solid	Hybrid
+node	A	Requestor submits	rect
+node	B	Intake agent extract+validate	rounded
+node	C	Fields valid?	diam
+node	D	Triage agent routes	rect
+node	E	Validator reviews	rect
+node	F	Operator confirms edge cases	rect
+type	flowchart-v2

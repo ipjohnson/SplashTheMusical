@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2f254e7500873d51
+accept	yes
+drawn	yes
+flow	Gas	Grid	30
+flow	Grid	Homes	55
+flow	Grid	Industry	50
+flow	Grid	Losses	25
+flow	Industry	Heat	12
+flow	Industry	Products	38
+flow	Solar	Grid	60
+flow	Wind	Grid	40
+label	Gas
+label	Grid
+label	Heat
+label	Homes
+label	Industry
+label	Losses
+label	Products
+label	Solar
+label	Wind
+preamble-title	Where the energy goes
+type	sankey

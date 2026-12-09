@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source de161c72bdfa1fef
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	s0	none	arrow	solid
+edge	s0	s1	none	arrow	solid	Go
+edge	s0	s2	none	arrow	solid	Go
+edge	s1	s3	none	arrow	solid	Stop
+edge	s2	s4	none	arrow	solid	Stop
+group	legend	Legend	lg0,lg1
+node	[*]start@root		sm-circ
+node	lg0	Breaks Going or NoDeadlock	rounded
+node	lg1	Path to the Going or NoDeadlock bug	rounded
+node	s0	s="" t="z"	rounded
+node	s1	s="a b" t="c"	rounded
+node	s2	s="a" t="z"	rounded
+node	s3	s="!" t="c"	rounded
+node	s4	s="!" t="z"	rounded
+type	stateDiagram

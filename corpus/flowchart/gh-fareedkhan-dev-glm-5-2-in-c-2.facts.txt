@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 869e3180a8d63344
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	FP8	I4	none	arrow	solid
+edge	I4	STREAM	none	arrow	solid
+edge	SERVE	ANS	none	arrow	solid
+edge	SPEC	SERVE	none	arrow	solid
+edge	STREAM	SPEC	none	arrow	solid
+node	ANS	744B answers on one box	rect
+node	FP8	FP8 checkpoint	rect
+node	I4	int4 + scales	rect
+node	SERVE	OpenAI server	rect
+node	SPEC	speculative decode	rect
+node	STREAM	stream experts disk to VRAM	rect
+type	flowchart-v2

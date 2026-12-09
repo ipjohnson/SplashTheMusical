@@ -1,0 +1,36 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 18da298d5ee1d921
+accept	yes
+drawn	yes
+flow	Darknet market h4	Darknet market h5	0.548
+flow	Darknet market h5	Sanctioned entity h6	0.3
+flow	Darknet market h5	Unlabeled h6	0.247
+flow	Ransomware h0	Unlabeled h1	2.999
+flow	Unlabeled h1	Unlabeled h2	2.999
+flow	Unlabeled h2	Exchange KYC h3	0.2
+flow	Unlabeled h2	Unlabeled h3	2.798
+flow	Unlabeled h3	Darknet market h4	0.25
+flow	Unlabeled h3	Unlabeled h4	2.548
+flow	Unlabeled h4	Gambling h5	0.3
+flow	Unlabeled h4	Unlabeled h5	2.247
+flow	Unlabeled h5	Unlabeled h6	10.037
+flow	Unlabeled h6	Unlabeled h7	2
+flow	Unlabeled h7	Exchange no/weak KYC h8	1.999
+flow	Victim h-1	Ransomware h0	2.5
+label	Darknet market h4
+label	Darknet market h5
+label	Exchange KYC h3
+label	Exchange no/weak KYC h8
+label	Gambling h5
+label	Ransomware h0
+label	Sanctioned entity h6
+label	Unlabeled h1
+label	Unlabeled h2
+label	Unlabeled h3
+label	Unlabeled h4
+label	Unlabeled h5
+label	Unlabeled h6
+label	Unlabeled h7
+label	Victim h-1
+type	sankey

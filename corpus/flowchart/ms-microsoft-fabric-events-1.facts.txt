@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 84de22d6389e48be
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	BE	C	none	arrow	solid	Delivery attempt
+edge	BE	C	none	arrow	solid	Retries automatically for up to 24 hours
+edge	BE	X	none	arrow	solid	After 24 hours no more retries
+edge	C	BE	none	arrow	solid	Delivery fails
+edge	P	BE	none	arrow	solid	Publishes event
+node	BE	Business Event 'Retail.Inventory.LowStockThreshold'	rect
+node	C	Consumer	rect
+node	P	Publisher	rect
+node	X	Event expired	rect
+type	flowchart-v2

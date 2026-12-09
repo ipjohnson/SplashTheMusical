@@ -1,0 +1,7 @@
+flowchart LR
+A[Text Change] -->X(documentSymbolQueue)
+B[Compilation Change] -->X(documentSymbolQueue)
+X(documentSymbolQueue) -->Z(updateViewModelStateQueue)
+D[Expand Node] -->Z(updateViewModelStateQueue)
+E[Filter Data] -->Z(updateViewModelStateQueue)
+Z(updateViewModelStateQueue) -->|Notify Property Changed| Y[WPF TreeView]

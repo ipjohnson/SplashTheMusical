@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f15591bd2ca47489
+accept	yes
+drawn	yes
+element	app	system	internal	App		Does things
+element	user	person	internal	User		Uses the app
+label	App
+label	Does things
+label	Tiny
+label	User
+label	Uses
+label	Uses the app
+rel	user	app	one	Uses
+title	Tiny
+type	c4

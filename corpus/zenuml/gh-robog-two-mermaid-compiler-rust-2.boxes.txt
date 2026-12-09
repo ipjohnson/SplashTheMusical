@@ -1,0 +1,32 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e59d332fac52128e
+box	fragment	alt order != null	82.318	280.5	728.182	311
+box	fragment	loop pending	252.318	808.5	203.182	140
+box	fragment	par	252.296	342.5	558.204	161
+box	fragment	try	-18.682	608.5	919.182	183
+box	group	BusinessService	451.527	41.5	333.996	1048
+box	message	Client --> OrderController	61.818	125.085	138.182	19.165
+box	message	OrderController --> Client	52.818	1015.085	148.182	19.165
+box	message	OrderController --> OrderService	194.318	157.085	167.682	19.165
+box	message	OrderService --> Client	31.796	748.085	330.204	19.165
+box	message	OrderService --> DB	336.296	649.085	497.704	19.165
+box	message	OrderService --> InvoiceService	326.296	438.085	375.704	19.165
+box	message	OrderService --> OrderController	174.296	565.085	187.704	19.165
+box	message	OrderService --> OrderController #2	184.318	965.085	177.682	19.165
+box	message	OrderService --> OrderController #3	185.318	981.085	177.682	19.165
+box	message	OrderService --> OrderService	336.296	869.085	76.803	33.165
+box	message	OrderService --> PurchaseService	326.296	383.085	203.204	19.165
+box	message	OrderService --> order:Order	346.318	194.085	546.834	19.165
+box	message	order:Order --> OrderService	337.296	246.085	599.204	19.165
+box	participant	Client	30.047	63	82.906	38
+box	participant	DB	802	63	78	38
+box	participant	InvoiceService	635.977	63	146.047	38
+box	participant	OrderController	130.871	63	152.258	38
+box	participant	OrderService	300.875	63	136.25	38
+box	participant	PurchaseService	455.027	63	162.945	38
+box	participant	order	1005	63	78	38
+box	participant	order:Order	894.152	191	96.695	38
+box	title	Order Service	5	8.14	104.955	17.22
+canvas	0	0	1125	1090
+font	Liberation Sans	854

@@ -1,0 +1,43 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 464ffe29cd926d2b
+box	edge	Agent --> CP	837.75	211.014	219.203	59.61
+box	edge	Agent --> SoR	837.75	285.957	219.203	55.371
+box	edge	CP --> Audit	1212.953	213.514	261.734	61.56
+box	edge	CP --> MS	1212.953	23	570.797	180.514
+box	edge	CP --> Q	1212.953	128	261.734	80.514
+box	edge	CP --> SS	1212.953	218.514	264.401	277.244
+box	edge	Caller --> FD	164	278.291	154.609	0
+box	edge	Erase --> MS	1212.953	140.526	570.797	382.615
+box	edge	Erase --> SS	1212.953	538.475	264.401	0
+box	edge	FD --> Agent	474.609	278.291	207.141	0
+box	edge	MS --> FM	1931.75	113.739	141.391	0
+box	edge	Q --> MS	1630.688	113.739	153.062	14.261
+box	edge	SS --> Cosmos	1625.354	517.117	158.396	0
+box	edge-label	Agent --> CP	877.75	200.014	143.203	21
+box	edge-label	Agent --> SoR	887.477	330.328	123.75	21
+box	edge-label	CP --> Audit	1293.562	264.074	124.516	21
+box	edge-label	CP --> MS	1489.703	12	129.969	21
+box	edge-label	CP --> Q	1321.961	117	67.719	21
+box	edge-label	CP --> SS	1272.953	321.612	165.734	21
+box	edge-label	Caller --> FD	204	267.291	78.609	21
+box	edge-label	Erase --> MS	1516.547	381.042	76.281	21
+box	edge-label	Erase --> SS	1322.742	527.475	66.156	21
+box	edge-label	FD --> Agent	514.609	267.291	131.141	21
+box	edge-label	MS --> FM	1971.75	102.739	65.391	21
+box	edge-label	Q --> MS	1670.687	117	77.063	21
+box	edge-label	SS --> Cosmos	1676.523	506.117	65.391	21
+box	node	Agent	685.75	245.291	152	66
+box	node	Audit	1478.687	222	144	106.149
+box	node	CP	1060.953	188.514	152	45
+box	node	Caller	12	255.791	152	45
+box	node	Cosmos	1787.75	443.042	144	148.149
+box	node	Erase	1060.953	497.808	152	66
+box	node	FD	322.609	245.291	152	66
+box	node	FM	2077.141	50.165	144	127.149
+box	node	MS	1787.75	50.165	144	127.149
+box	node	Q	1478.687	74	152	108
+box	node	SS	1481.354	443.042	144	148.149
+box	node	SoR	1060.953	277.753	144	127.149
+canvas	4	4	2225.141	595.191
+font	Liberation Sans	1162

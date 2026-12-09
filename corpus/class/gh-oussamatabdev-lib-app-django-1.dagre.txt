@@ -1,0 +1,30 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 571c83d5bb4acbf5
+layout	1
+graph	TB	50	20	50	8	8
+node	Utilisateur		303	303
+node	Categorie		231.0078125	219
+node	Livre		294.046875	429
+node	Exemplaire		246.21875	303
+node	Emprunter		224.7578125	429
+node	Reservation		237.09375	240
+edge	Utilisateur	Emprunter	id_Utilisateur_Emprunter_1	1	1	41.234375	21	10	c
+edge	Utilisateur	Reservation	id_Utilisateur_Reservation_2	1	1	41.234375	21	10	c
+edge	Livre	Exemplaire	id_Livre_Exemplaire_3	1	1	22.578125	21	10	c
+edge	Livre	Categorie	id_Livre_Categorie_4	1	1	64.609375	21	10	c
+edge	Livre	Reservation	id_Livre_Reservation_5	1	1	22.578125	21	10	c
+edge	Exemplaire	Emprunter	id_Exemplaire_Emprunter_6	1	1	91.046875	21	10	c
+size	1040.75390625	1319
+place	Utilisateur	159.5	659.5	303	303
+place	Categorie	476.50390625	659.5	231.0078125	219
+place	Livre	709.353515625	222.5	294.046875	429
+place	Exemplaire	765.1171875	659.5	246.21875	303
+place	Emprunter	159.5	1096.5	224.7578125	429
+place	Reservation	914.20703125	1096.5	237.09375	240
+route	Utilisateur	Emprunter	id_Utilisateur_Emprunter_1	103.736328125	846.5	114.3224797376337,811 103.736328125,846.5 111.65476953125,882
+route	Utilisateur	Reservation	id_Utilisateur_Reservation_2	816.814453125	846.5	311,702.6003758784115 816.814453125,846.5 867.45859375,976.5
+route	Livre	Exemplaire	id_Livre_Exemplaire_3	765.1171875	472.5	757.1987460937501,437 765.1171875,472.5 765.1171875,508
+route	Livre	Categorie	id_Livre_Categorie_4	476.50390625	472.5	562.330078125,380.3523557486642 476.50390625,472.5 476.50390625,550
+route	Livre	Reservation	id_Livre_Reservation_5	934.515625	659.5	856.376953125,385.7417615780297 934.515625,472.5 934.515625,659.5 934.515625,846.5 923.95515625,976.5
+route	Exemplaire	Emprunter	id_Exemplaire_Emprunter_6	709.353515625	846.5	719.9396672376337,811 709.353515625,846.5 271.87890625,1045.4050705976379

@@ -1,0 +1,40 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2f9ffdeb6ab869ee
+accept	yes
+actor	app	AgentApplication	participant
+actor	client	UserTokenClient	participant
+actor	handler	AuthorizationHandler	participant
+actor	manager	AuthorizationManager	participant
+actor	storage	HandlerStorage	participant
+actor	user	User	actor
+block	alt	First-time auth (no token, no active session)
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	app	app	solid	filled	invoke route handler
+message	app	manager	solid	filled	process(context)
+message	app	manager	solid	filled	process(context)
+message	app	user	dashed	filled	Return provider data (e.g., Graph profile)
+message	app	user	dashed	filled	Show sign-in card
+message	client	handler	dashed	filled	{ signInResource, tokenResponse: undefined }
+message	client	handler	dashed	filled	{ tokenResponse: token }
+message	handler	app	solid	filled	send oAuthCard(signInResource)
+message	handler	app	solid	filled	setContext(token)
+message	handler	client	solid	filled	getTokenOrSignInResource(...)
+message	handler	client	solid	filled	getTokenOrSignInResource(..., code?)
+message	handler	handler	solid	filled	verify code (6 digits)
+message	handler	manager	dashed	filled	APPROVED
+message	handler	manager	dashed	filled	PENDING
+message	handler	storage	solid	filled	write({ activity, handler, attemptsLeft: 2 })
+message	manager	app	dashed	filled	NOT authorized
+message	manager	app	dashed	filled	authorized
+message	manager	handler	solid	filled	signin(context, active)
+message	manager	handler	solid	filled	signin(context, active?)
+message	manager	storage	solid	filled	delete() // ensure no stale session
+message	manager	storage	solid	filled	read() // active handler session?
+message	manager	storage	solid	filled	read() // resumes active session
+message	user	app	solid	filled	Enter 6-digit magic code
+message	user	app	solid	filled	onMessage "/me"
+note	over	app	Handlers are initialized/configured before this flow
+type	sequence

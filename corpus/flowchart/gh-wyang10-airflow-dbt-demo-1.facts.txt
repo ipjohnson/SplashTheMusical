@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 943cbf5914ca88e1
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	br_run	br_test	none	arrow	solid
+edge	br_test	si_run	none	arrow	solid
+edge	deps	br_run	none	arrow	solid
+edge	go_run	go_test	none	arrow	solid
+edge	go_test	dataset	none	arrow	solid
+edge	si_run	si_test	none	arrow	solid
+edge	si_test	go_run	none	arrow	solid
+node	br_run	bronze.run	rect
+node	br_test	bronze.test	rect
+node	dataset	Publish Dataset: dbt://gold/fct_orders	fr-rect
+node	deps	dbt_deps	rect
+node	go_run	gold.run	rect
+node	go_test	gold.test	rect
+node	si_run	silver.run	rect
+node	si_test	silver.test	rect
+type	flowchart-v2

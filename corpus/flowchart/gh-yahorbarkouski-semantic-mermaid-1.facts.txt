@@ -1,0 +1,37 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 94f3d8376a60d755
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	B1	S1	none	arrow	solid
+edge	B2	I1	none	arrow	solid
+edge	B3	I3	none	arrow	solid
+edge	B4	S3	none	arrow	solid
+edge	I1	I2	none	arrow	solid
+edge	I2	I3	none	arrow	solid	No
+edge	I2	I4	none	arrow	solid	Yes
+edge	I3	B3	none	arrow	solid
+edge	I3	I4	none	arrow	solid
+edge	I4	B4	none	arrow	solid
+edge	S1	S2	none	arrow	solid
+edge	S2	B2	none	arrow	solid
+edge	S3	S4	none	arrow	solid
+edge	S4	B1	none	arrow	solid
+group	IdP	Identity Provider	I1,I2,I3,I4
+group	SP	Service Provider app	S1,S2,S3,S4
+group	UA	User Agent	B1,B2,B3,B4
+node	B1	Open protected app URL	rect
+node	B2	Follow redirect to IdP	rect
+node	B3	Submit credentials / MFA	rect
+node	B4	POST SAML response to SP	rect
+node	I1	Parse AuthnRequest	rect
+node	I2	Existing IdP session?	diam
+node	I3	Authenticate user	rect
+node	I4	Generate signed SAML assertion	rect
+node	S1	Detect no session	rect
+node	S2	Build AuthnRequest	rect
+node	S3	Validate signature & assertion	rect
+node	S4	Create session cookie	rect
+type	flowchart-v2

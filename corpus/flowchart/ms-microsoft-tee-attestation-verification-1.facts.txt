@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3f26eeeb85c97bbc
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	attestation	caci	none	arrow	solid
+edge	attestation	ffi	none	arrow	solid
+edge	caci	ffi	none	arrow	solid
+edge	cbor	cose	none	arrow	solid
+edge	cose	caci	none	arrow	solid
+edge	cose	ffi	none	arrow	solid
+edge	crypto	attestation	none	arrow	solid
+edge	crypto	caci	none	arrow	solid
+edge	crypto	cose	none	arrow	solid
+edge	crypto	ffi	none	arrow	solid
+node	attestation	attestation (SNP)	rect
+node	caci	caci	rect
+node	cbor	cbor	rect
+node	cose	cose	rect
+node	crypto	crypto	rect
+node	ffi	ffi	rect
+type	flowchart-v2

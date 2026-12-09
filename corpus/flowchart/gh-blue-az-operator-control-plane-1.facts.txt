@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6b0c21e83fbe6d50
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid	no
+edge	B	D	none	arrow	solid	yes
+edge	D	E	none	arrow	solid	enforced
+edge	D	G	none	arrow	solid	single_user
+edge	E	C	none	arrow	solid	no
+edge	E	F	none	arrow	solid	yes
+node	A	Evidence attach with status	rect
+node	B	Claim supplied?	diam
+node	C	Reject	rect
+node	D	Identity mode	diam
+node	E	Registered verifier UID differs from author UID?	diam
+node	F	Record uid_isolated	rect
+node	G	Record advisory	rect
+type	flowchart-v2

@@ -1,0 +1,18 @@
+flowchart TB
+    User[Customer] --> Frontend[Frontend — must build]
+    Frontend --> Router[Authenticated router — must build]
+    Router --> Customer[Customer agent — must build]
+    Router --> Inventory[Inventory agent — must build]
+    Customer --> Chat[Primary chat deployment]
+    Inventory --> Mini[Optional mini deployment]
+    Customer --> Search[AI Search — empty service]
+    Inventory --> Stock[Inventory source + tool — must build]
+    Search --> Index[Index + ingestion — must build]
+    Blob[Blob documents] --> Processor[Document pipeline — must build]
+    Processor --> DocAI[Document Intelligence]
+    Processor --> Embeddings[Optional embeddings deployment]
+    Processor --> Index
+    Router --> Cosmos[Cosmos DB chat-history container]
+    Router -. instrument .-> Insights[Optional Application Insights]
+    Customer -. instrument .-> Insights
+    Eval[Evaluation runner — must build] --> Grader[Grader deployment]

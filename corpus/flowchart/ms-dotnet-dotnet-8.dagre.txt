@@ -1,0 +1,54 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8ac9e42b83d4fe07
+layout	1
+graph	TB	50	20	50	8	8
+node	Server		0	0
+node	Client		152	150
+node	Integration	Server	152	66
+node	HTTP	Server	152	108
+node	HubConnection	Server	152	87
+node	Protocol	Server	152	66
+node	Dispatcher	Server	152	45
+node	Application	Server	152	66
+node	Lifetime	Server	152	66
+node	Local	Server	152	45
+node	Redis	Server	152	45
+node	Backplane		152	66
+edge	Integration	HTTP	L_Integration_HTTP_0	1	1	0	0	10	c
+edge	Integration	HubConnection	L_Integration_HubConnection_0	1	1	0	0	10	c
+edge	HubConnection	Protocol	L_HubConnection_Protocol_0	1	1	0	0	10	c
+edge	HubConnection	Dispatcher	L_HubConnection_Dispatcher_0	1	1	0	0	10	c
+edge	Dispatcher	Application	L_Dispatcher_Application_0	1	1	0	0	10	c
+edge	HubConnection	Lifetime	L_HubConnection_Lifetime_0	1	1	0	0	10	c
+edge	Dispatcher	Lifetime	L_Dispatcher_Lifetime_0	1	1	0	0	10	c
+edge	Lifetime	Local	L_Lifetime_Local_0	1	1	0	0	10	c
+edge	Lifetime	Redis	L_Lifetime_Redis_0	1	1	0	0	10	c
+edge	HTTP	HubConnection	L_HTTP_HubConnection_0	1	1	112.875	21	10	c
+edge	Client	HTTP	L_Client_HTTP_0	1	1	153.828125	21	10	c
+edge	Redis	Backplane	L_Redis_Backplane_0	1	1	131.53125	21	10	c
+size	884.5	1017
+place	Server	535.75	440	681.5	864
+place	Client	84	108	152	150
+place	Integration	765.5	108	152	66
+place	HTTP	388.828125	308	152	108
+place	HubConnection	508	476.5	152	87
+place	Protocol	306	603	152	66
+place	Dispatcher	508	603	152	45
+place	Application	407	719	152	66
+place	Lifetime	664.5	719	152	66
+place	Local	508	824.5	152	45
+place	Redis	765.5	824.5	152	45
+place	Backplane	765.5	976	152	66
+route	Integration	HTTP	L_Integration_HTTP_0			731.1304440045249,141 650.4140625,218.5 464.828125,281.9970731415942
+route	Integration	HubConnection	L_Integration_HubConnection_0			779.0882352941177,141 811,218.5 811,308 811,397.5 584,456.6848184818482
+route	HubConnection	Protocol	L_HubConnection_Protocol_0			432,502.2722772277228 306,545 306,570
+route	HubConnection	Dispatcher	L_HubConnection_Dispatcher_0			508,520 508,545 508,580.5
+route	Dispatcher	Application	L_Dispatcher_Application_0			468.8189655172414,625.5 407,661 407,686
+route	HubConnection	Lifetime	L_HubConnection_Lifetime_0			584,493.68151815181517 811,545 811,603 811,661 740.5,688.9112627986348
+route	Dispatcher	Lifetime	L_Dispatcher_Lifetime_0			547.1810344827586,625.5 609,661 632.9224137931035,686
+route	Lifetime	Local	L_Lifetime_Local_0			588.5,747.1661341853035 508,777 508,802
+route	Lifetime	Redis	L_Lifetime_Redis_0			721.9655172413793,752 765.5,777 765.5,802
+route	HTTP	HubConnection	L_HTTP_HubConnection_0	388.828125	397.5	388.828125,362 388.828125,397.5 442.38004351265823,433
+route	Client	HTTP	L_Client_HTTP_0	298.95703125	218.5	160,147.06827309236948 298.95703125,218.5 334.6042248603352,254
+route	Redis	Backplane	L_Redis_Backplane_0	765.5	907.5	765.5,847 765.5,872 765.5,907.5 765.5,943

@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source af73009b8847c831
+box	axis	x	67.359	468	632.641	27
+box	axis	y	5	40.703	61.359	426.297
+box	axis-title	y	5	243.828	17	21.344
+box	category	v51	67.359	479	22.578	16
+box	category	v52	189.372	479	22.578	16
+box	category	v53	311.384	479	22.578	16
+box	category	v54	433.397	479	22.578	16
+box	category	v55	555.409	479	22.578	16
+box	category	v56	677.422	479	22.578	16
+box	plot	plot	78.648	201.914	610.063	134.386
+box	series	0	78.648	201.914	610.063	134.386
+box	title	近六次构建产物体积（KB）	258.242	8.281	250.875	22
+canvas	0	0	700	500
+font	Liberation Sans	134
+font	蘋方-簡	22

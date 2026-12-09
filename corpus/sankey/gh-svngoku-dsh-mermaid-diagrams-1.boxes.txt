@@ -1,0 +1,15 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 95121872fed762a8
+box	flow	Infrastructure --> Compute	10	45.035	580	1.578
+box	flow	Infrastructure --> Storage	10	112.29	580	25.422
+box	flow	Team --> Engineers	10	257.842	580	11.952
+box	flow	Team --> Tools	10	351.666	580	38.952
+box	node	Compute	590	0	10	90.071
+box	node	Engineers	590	185.353	10	168.882
+box	node	Infrastructure	0	1.578	10	131.353
+box	node	Storage	590	117.071	10	41.282
+box	node	Team	0	173.401	10	187.647
+box	node	Tools	590	381.235	10	18.765
+canvas	0	0	600	400
+font	Liberation Sans	130

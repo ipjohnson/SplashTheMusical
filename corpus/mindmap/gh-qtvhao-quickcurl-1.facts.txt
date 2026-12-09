@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ac09ecbbd42c7d9c
+accept	yes
+drawn	yes
+label	⏳🌟 Cân bằng công việc & cuộc sống
+label	❤️ Dành thời gian cho gia đình 👨‍👩‍👧‍👦💬
+label	🌴 Nghỉ ngơi và du lịch 🏝️🛫
+label	🎶 Liệu pháp âm nhạc 🎵🎧
+label	🏃‍♀️ Tập thể dục thường xuyên 🏋️‍♂️🧗‍♀️
+label	💧 Uống đủ nước mỗi ngày 🚰🍋
+label	📖 Đọc sách thư giãn 📚☕
+label	🗓️ Lên lịch làm việc khoa học 📅✅
+label	😌🧠 Giảm căng thẳng + Cải thiện tinh thần
+label	🥗🌼 Khuyến khích lối sống lành mạnh
+label	🥦 Dinh dưỡng cân bằng 🍎🥩
+label	🧘‍♀️💚 Sức khỏe + Lối sống
+label	🧘‍♂️ Thực hành thiền định 🕉️🌿
+node	🧘‍♀️💚 Sức khỏe + Lối sống	rounded
+node	🧘‍♀️💚 Sức khỏe + Lối sống / ⏳🌟 Cân bằng công việc & cuộc sống	rounded
+node	🧘‍♀️💚 Sức khỏe + Lối sống / ⏳🌟 Cân bằng công việc & cuộc sống / ❤️ Dành thời gian cho gia đình 👨‍👩‍👧‍👦💬	rounded
+node	🧘‍♀️💚 Sức khỏe + Lối sống / ⏳🌟 Cân bằng công việc & cuộc sống / 🌴 Nghỉ ngơi và du lịch 🏝️🛫	rounded
+node	🧘‍♀️💚 Sức khỏe + Lối sống / ⏳🌟 Cân bằng công việc & cuộc sống / 🗓️ Lên lịch làm việc khoa học 📅✅	rounded
+node	🧘‍♀️💚 Sức khỏe + Lối sống / 😌🧠 Giảm căng thẳng + Cải thiện tinh thần	rounded
+node	🧘‍♀️💚 Sức khỏe + Lối sống / 😌🧠 Giảm căng thẳng + Cải thiện tinh thần / 🎶 Liệu pháp âm nhạc 🎵🎧	rounded
+node	🧘‍♀️💚 Sức khỏe + Lối sống / 😌🧠 Giảm căng thẳng + Cải thiện tinh thần / 📖 Đọc sách thư giãn 📚☕	rounded
+node	🧘‍♀️💚 Sức khỏe + Lối sống / 😌🧠 Giảm căng thẳng + Cải thiện tinh thần / 🧘‍♂️ Thực hành thiền định 🕉️🌿	rounded
+node	🧘‍♀️💚 Sức khỏe + Lối sống / 🥗🌼 Khuyến khích lối sống lành mạnh	rounded
+node	🧘‍♀️💚 Sức khỏe + Lối sống / 🥗🌼 Khuyến khích lối sống lành mạnh / 🏃‍♀️ Tập thể dục thường xuyên 🏋️‍♂️🧗‍♀️	rounded
+node	🧘‍♀️💚 Sức khỏe + Lối sống / 🥗🌼 Khuyến khích lối sống lành mạnh / 💧 Uống đủ nước mỗi ngày 🚰🍋	rounded
+node	🧘‍♀️💚 Sức khỏe + Lối sống / 🥗🌼 Khuyến khích lối sống lành mạnh / 🥦 Dinh dưỡng cân bằng 🍎🥩	rounded
+type	mindmap

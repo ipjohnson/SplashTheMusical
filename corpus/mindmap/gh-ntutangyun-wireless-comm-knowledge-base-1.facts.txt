@@ -1,0 +1,46 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e2dd7712f4250b96
+accept	yes
+drawn	yes
+label	20 MHz Wi-Fi 7 IoT 认证
+label	AMP-IoT 电池寿命试点
+label	M ms 内交付 - 主在时延桶
+label	R-TWT 能耗侧
+label	TWT 能耗预算
+label	Wi-Fi 6 上的确定性 TWT
+label	Wi-Fi 8 深睡眠电流
+label	amp-iot 能量收集
+label	mlo 每链路开销
+label	rtwt-latency 时延侧
+label	交叉引用
+label	今日（次要出现）
+label	关注
+label	分桶规则
+label	机制
+label	深睡眠调度
+label	电池感知客户端行为
+label	能效与省电
+label	节省 N% 能耗 - 主在此
+label	逐类 MLO 能耗测量
+node	能效与省电	circle
+node	能效与省电 / 交叉引用	default
+node	能效与省电 / 交叉引用 / amp-iot 能量收集	default
+node	能效与省电 / 交叉引用 / mlo 每链路开销	default
+node	能效与省电 / 交叉引用 / rtwt-latency 时延侧	default
+node	能效与省电 / 今日（次要出现）	default
+node	能效与省电 / 今日（次要出现） / 20 MHz Wi-Fi 7 IoT 认证	default
+node	能效与省电 / 今日（次要出现） / Wi-Fi 6 上的确定性 TWT	default
+node	能效与省电 / 关注	default
+node	能效与省电 / 关注 / AMP-IoT 电池寿命试点	default
+node	能效与省电 / 关注 / Wi-Fi 8 深睡眠电流	default
+node	能效与省电 / 关注 / 逐类 MLO 能耗测量	default
+node	能效与省电 / 分桶规则	default
+node	能效与省电 / 分桶规则 / M ms 内交付 - 主在时延桶	default
+node	能效与省电 / 分桶规则 / 节省 N% 能耗 - 主在此	default
+node	能效与省电 / 机制	default
+node	能效与省电 / 机制 / R-TWT 能耗侧	default
+node	能效与省电 / 机制 / TWT 能耗预算	default
+node	能效与省电 / 机制 / 深睡眠调度	default
+node	能效与省电 / 机制 / 电池感知客户端行为	default
+type	mindmap

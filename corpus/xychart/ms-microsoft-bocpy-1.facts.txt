@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 34f319167c48ae70
+accept	yes
+config	xyChart.height	360
+drawn	yes
+label	1
+label	2
+label	3
+label	4
+label	5
+label	6
+label	7
+label	8
+label	Speedup vs. 1 worker
+label	Workers
+label	bocpy speedup vs. worker count (chain-ring benchmark, CPython 3.14)
+preamble-config	xyChart.height	360
+preamble-config	xyChart.width	700
+series	line	1,1.97,2.94,3.9,4.87,5.82,6.75,7.54
+title	bocpy speedup vs. worker count (chain-ring benchmark, CPython 3.14)
+type	xychart
+x-axis	Workers	1,2,3,4,5,6,7,8
+y-axis	Speedup vs. 1 worker

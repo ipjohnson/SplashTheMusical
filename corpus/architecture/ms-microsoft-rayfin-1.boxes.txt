@@ -1,0 +1,17 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 83391da75769e89b
+box	edge	data_api --> cosmos_db	-30.582	55.362	0	142.011
+box	edge	data_api --> sql_db	9.418	-46.638	239.176	0
+box	group	azure	-369.095	198.872	425.513	342.249
+box	group	fabric	-196.082	-416.121	608.676	551.982
+box	group	mwc	-154.582	-374.621	525.676	468.982
+box	group	rayfin_workload	-113.082	-333.121	281.068	385.982
+box	service	ACS	-296.755	315.63	93.32	121.122
+box	service	auth	45.486	-290.621	80	103.522
+box	service	cosmos_db	-73.249	241.372	85.335	103.522
+box	service	data_api	-70.582	-86.638	80	103.522
+box	service	key_vault	-120.714	401.621	80	103.543
+box	service	sql_db	248.595	-86.638	80	103.522
+canvas	-409.095	-456.121	861.689	1037.242
+font	Liberation Sans	200

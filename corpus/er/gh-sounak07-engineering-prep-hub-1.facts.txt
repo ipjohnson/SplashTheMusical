@@ -1,0 +1,56 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4a64b892bd876357
+accept	yes
+attribute	MESSAGES	int	attempt_count
+attribute	MESSAGES	text	payload
+attribute	MESSAGES	timestamp	created_at
+attribute	MESSAGES	timestamp	updated_at
+attribute	MESSAGES	uuid	message_id	PK
+attribute	MESSAGES	uuid	recipient_id	FK
+attribute	MESSAGES	varchar	format
+attribute	MESSAGES	varchar	status
+attribute	RECEIVERS	boolean	active
+attribute	RECEIVERS	timestamp	created_at
+attribute	RECEIVERS	timestamp	updated_at
+attribute	RECEIVERS	uuid	recipient_id	PK
+attribute	RECEIVERS	varchar	channel_type
+attribute	RECEIVERS	varchar	endpoint
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	MESSAGES	MESSAGES
+entity	RECEIVERS	RECEIVERS
+label	MESSAGES
+label	RECEIVERS
+label	active
+label	attempt_count
+label	boolean
+label	channel_type
+label	created_at
+label	created_at
+label	endpoint
+label	format
+label	int
+label	message_id
+label	payload
+label	receives
+label	recipient_id
+label	recipient_id
+label	status
+label	text
+label	timestamp
+label	timestamp
+label	timestamp
+label	timestamp
+label	updated_at
+label	updated_at
+label	uuid
+label	uuid
+label	uuid
+label	varchar
+label	varchar
+label	varchar
+label	varchar
+relation	RECEIVERS	MESSAGES	one	zero-or-more	identifying	receives
+type	er

@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5cb714ff51ee321c
+accept	yes
+actor	Agent1	ਡਾਟਾ ਇਕੱਠਾ ਕਰਨ ਵਾਲਾ	participant
+actor	Agent2	ਵਿਸ਼ਲੇਸ਼ਕ	participant
+actor	Agent3	ਸੂਚਨਾ ਭੇਜਣ ਵਾਲਾ	participant
+actor	Agent4	ਆਰਕਾਈਵਰ	participant
+actor	EventBus	Azure ਸਰਵਿਸ ਬੱਸ	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Agent1	EventBus	solid	filled	ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ "ਡਾਟਾ ਪ੍ਰਾਪਤ" ਘਟਨਾ
+message	Agent2	EventBus	solid	filled	ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ "ਵਿਸ਼ਲੇਸ਼ਣ ਪੂਰਾ" ਘਟਨਾ
+message	EventBus	Agent2	solid	filled	ਸਬਸਕ੍ਰਾਈਬ: ਡਾਟਾ ਦਾ ਵਿਸ਼ਲੇਸ਼ਣ ਕਰੋ
+message	EventBus	Agent3	solid	filled	ਸਬਸਕ੍ਰਾਈਬ: ਵਿਸ਼ਲੇਸ਼ਣ ਦੀ ਰਿਪੋਰਟ ਭੇਜੋ
+message	EventBus	Agent3	solid	filled	ਸਬਸਕ੍ਰਾਈਬ: ਸੂਚਨਾ ਭੇਜੋ
+message	EventBus	Agent4	solid	filled	ਸਬਸਕ੍ਰਾਈਬ: ਡਾਟਾ ਆਰਕਾਈਵ ਕਰੋ
+note	over	Agent1,Agent4	ਸਾਰੇ ਸਬਸਕ੍ਰਾਈਬਰ ਅਲੱਗ ਅਲੱਗ ਤੌਰ ਤੇ ਪ੍ਰਕਿਰਿਆ ਕਰਦੇ ਹਨ
+type	sequence

@@ -1,0 +1,9 @@
+sequenceDiagram
+    participant core as ASP.NET Core
+    participant framework as ASP.NET
+    participant session as Session Store
+    core ->> +framework: GET /session
+    framework ->> session: Request session
+    session -->> framework: Session
+    framework -->> -core: Session
+    core ->> core: Run request

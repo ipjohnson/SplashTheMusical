@@ -1,0 +1,24 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b868e4fe8a765075
+box	edge	Command --> Policy	96.5	302	0	95.5
+box	edge	Playing --> [*]end@root	96.5	716	0	95.5
+box	edge	Policy --> Resolved	96.5	440	0	95.5
+box	edge	Resolved --> Playing	96.5	578	0	95.5
+box	edge	Tap --> Command	96.5	164	0	95.5
+box	edge	[*]start@root --> Tap	96.5	26	0	95.5
+box	edge-label	Command --> Policy	12	342	168.125	21
+box	edge-label	Playing --> [*]end@root	78.5	756	35.797	21
+box	edge-label	Policy --> Resolved	40	480	112.453	21
+box	edge-label	Resolved --> Playing	37	618	118.031	21
+box	edge-label	Tap --> Command	47	204	98.844	21
+box	edge-label	[*]start@root --> Tap	63.5	66	65.375	21
+box	node	Command	28.5	265	136	37
+box	node	Playing	28.5	679	136	37
+box	node	Policy	28.5	403	136	37
+box	node	Resolved	28.5	541	136	37
+box	node	Tap	28.5	127	136	37
+box	node	[*]end@root	89.5	817	14.013	14
+box	node	[*]start@root	89.5	12	14	14
+canvas	4	4	184.125	835
+font	Liberation Sans	246

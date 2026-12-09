@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3f26eeeb85c97bbc
+box	edge	attestation --> caci	376	127.833	56	26
+box	edge	attestation --> ffi	376	113.5	268	7.667
+box	edge	caci --> ffi	588	126.167	56	27.667
+box	edge	cbor --> cose	164	34.5	56	0
+box	edge	cose --> caci	376	42.833	56	104.75
+box	edge	cose --> ffi	376	34.5	268	81.667
+box	edge	crypto --> attestation	164	123.667	56	11.125
+box	edge	crypto --> caci	164	139.792	268	26.375
+box	edge	crypto --> cose	164	42.833	56	86.958
+box	edge	crypto --> ffi	164	131.167	480	65.167
+box	node	attestation	224	101.167	152	45
+box	node	caci	436	131.333	152	45
+box	node	cbor	12	12	152	45
+box	node	cose	224	16.167	152	45
+box	node	crypto	12	114.792	152	45
+box	node	ffi	648	101.167	152	45
+canvas	4	4	804	200.333
+font	Liberation Sans	76

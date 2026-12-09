@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6012b0996183a81c
+box	legend	Apples	441	169	73.984	19
+box	legend	Bananas	441	191	89.125	19
+box	legend	Cherries	441	213	86.25	19
+box	legend	He said 'Hi'	441	235	106.922	19
+box	legend	She said "Yo"	441	257	124.188	19
+box	slice	Apples	225	40	185	192.449
+box	slice	Bananas	81.698	225	328.152	185
+box	slice	Cherries	40	145.692	185	196.31
+box	slice	He said 'Hi'	57.862	77.103	167.138	147.897
+box	slice	She said "Yo"	113.863	40	111.137	185
+box	title	"Sales Q1"	164.703	2	120.594	28
+canvas	0	0	614.188	450
+font	Liberation Sans	140

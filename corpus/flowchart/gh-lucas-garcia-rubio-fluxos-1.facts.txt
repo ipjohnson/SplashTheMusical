@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ad83d8726387bb7b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	m_10373ee5a41d	m_f121243d1d9b	none	arrow	solid
+edge	m_f121243d1d9b	m_24d939780e06	none	arrow	solid
+edge	m_f121243d1d9b	m_859de30c2f97	none	arrow	solid
+node	m_10373ee5a41d	References.Nested.run()	rect
+node	m_24d939780e06	IllegalArgumentException.() [unresolved]	rect
+node	m_859de30c2f97	String.isEmpty() [unresolved]	rect
+node	m_f121243d1d9b	Validator.require(String)	rect
+type	flowchart-v2

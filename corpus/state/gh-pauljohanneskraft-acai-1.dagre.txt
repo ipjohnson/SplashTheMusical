@@ -1,0 +1,32 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2e877f60d0801335
+layout	1
+graph	TB	50	20	50	8	8
+node	state_IDLE		136	37
+node	state_REQUESTED		136	37
+node	state_DOWNLOADING		136	37
+node	state_VERIFYING		136	37
+node	state_FINISHED		136	37
+node	state_FAILED		136	37
+node	root_start		14	14
+edge	root_start	state_IDLE	edge0	1	1	0	0	10	c
+edge	root_start	state_REQUESTED	edge1	1	1	29.5625	21	10	c
+edge	state_REQUESTED	state_DOWNLOADING	edge2	1	1	29.5625	21	10	c
+edge	state_DOWNLOADING	state_VERIFYING	edge3	1	1	29.5625	21	10	c
+edge	state_VERIFYING	state_FINISHED	edge4	1	1	29.5625	21	10	c
+edge	root_start	state_FAILED	edge5	1	1	27.234375	21	10	c
+size	524	462
+place	state_IDLE	76	111.5	136	37
+place	state_REQUESTED	262	111.5	136	37
+place	state_DOWNLOADING	262	219.5	136	37
+place	state_VERIFYING	262	327.5	136	37
+place	state_FINISHED	262	435.5	136	37
+place	state_FAILED	448	111.5	136	37
+place	root_start	262	15	14	14
+route	root_start	state_IDLE	edge0			255,16.599462365591396 76,57.5 76,93
+route	root_start	state_REQUESTED	edge1	262	57.5	262,22 262,57.5 262,93
+route	state_REQUESTED	state_DOWNLOADING	edge2	262	165.5	262,130 262,165.5 262,201
+route	state_DOWNLOADING	state_VERIFYING	edge3	262	273.5	262,238 262,273.5 262,309
+route	state_VERIFYING	state_FINISHED	edge4	262	381.5	262,346 262,381.5 262,417
+route	root_start	state_FAILED	edge5	448	57.5	269,16.599462365591396 448,57.5 448,93

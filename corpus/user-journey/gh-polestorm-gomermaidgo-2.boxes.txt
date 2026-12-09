@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a7b019fe12059b8e
+box	face	Closure / Replacement shipped	1210	285	30	30
+box	face	Handling / Answer follow-up questions	1010	345	30	30
+box	face	Handling / Wait without news	810	405	30	30
+box	face	Reporting / Describe the problem	410	315	30	30
+box	face	Reporting / Find the form on the website	210	375	30	30
+box	face	Reporting / Receive a confirmation	610	285	30	30
+box	person	Customer	50	51.694	69.356	19.133
+box	person	Quality	50	71.694	49.805	19.133
+box	section	Closure	1150	50	150	50
+box	section	Handling	750	50	350	50
+box	section	Reporting	150	50	550	50
+box	task	Closure / Replacement shipped	1150	110	150	50
+box	task	Handling / Answer follow-up questions	950	110	150	50
+box	task	Handling / Wait without news	750	110	150	50
+box	task	Reporting / Describe the problem	350	110	150	50
+box	task	Reporting / Find the form on the website	150	110	150	50
+box	task	Reporting / Receive a confirmation	550	110	150	50
+box	title	A complaint from the customer's side	150	-5.612	602.32	38.265
+canvas	0	-25	1500	540
+font	Liberation Sans	404

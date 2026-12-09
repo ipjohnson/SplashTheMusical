@@ -1,0 +1,41 @@
+flowchart TB
+    subgraph Internet
+        User["👤 Users"]
+    end
+
+    subgraph Azure["☁️ Azure Resource Group"]
+        subgraph VNet["🔒 Virtual Network"]
+            subgraph CASubnet["Container Apps Subnet"]
+                subgraph CAE["Container Apps Environment"]
+                    Backend["🖥️ Backend App"]
+                    MCP["🔧 MCP Service"]
+                end
+            end
+
+            subgraph PESubnet["Private Endpoints Subnet"]
+                CosmosPE["🔗 Cosmos DB PE"]
+                OpenAIPE["🔗 OpenAI PE"]
+            end
+        end
+
+        ACR["📦 Container Registry"]
+        LogAnalytics["📊 Log Analytics"]
+
+        subgraph Services["Azure PaaS Services"]
+            CosmosDB["🗄️ Cosmos DB"]
+            OpenAI["🧠 Azure OpenAI"]
+        end
+
+        ManagedID["🔐 Managed Identities"]
+    end
+
+    User -->|HTTPS| Backend
+    Backend -->|Internal HTTP| MCP
+    Backend -.->|Private Link| CosmosPE
+    Backend -.->|Private Link| OpenAIPE
+    MCP -.->|Private Link| CosmosPE
+    CosmosPE --> CosmosDB
+    OpenAIPE --> OpenAI
+    Backend -->|Managed Identity| ManagedID
+    MCP -->|Managed Identity| ManagedID
+    ACR -->|Pull Images| CAE

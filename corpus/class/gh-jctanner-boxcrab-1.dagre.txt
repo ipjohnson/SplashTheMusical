@@ -1,0 +1,20 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 87d54be49adb5799
+layout	1
+graph	TB	50	20	50	8	8
+node	Animal		139.5625	177
+node	Dog		122.0625	156
+node	Cat		112.734375	156
+node	Shelter		197.515625	177
+edge	Animal	Dog	id_Animal_Dog_1	1	1	0	0	10	c
+edge	Animal	Cat	id_Animal_Cat_2	1	1	0	0	10	c
+edge	Shelter	Animal	id_Shelter_Animal_3	1	1	45.15625	21	10	c
+size	300.796875	647
+place	Animal	152.73046875	344.5	139.5625	177
+place	Dog	69.03125	561	122.0625	156
+place	Cat	236.4296875	561	112.734375	156
+place	Shelter	152.73046875	96.5	197.515625	177
+route	Animal	Dog	id_Animal_Dog_1			87.46720126651982,433 69.03125,458 69.03125,483
+route	Animal	Cat	id_Animal_Cat_2			217.99373623348018,433 236.4296875,458 236.4296875,483
+route	Shelter	Animal	id_Shelter_Animal_3	152.73046875	220.5	152.73046875,185 152.73046875,220.5 152.73046875,256

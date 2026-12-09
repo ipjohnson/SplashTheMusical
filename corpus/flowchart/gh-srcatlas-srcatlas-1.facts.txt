@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c8e167d0ed5764aa
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	n0	n1	none	arrow	solid	imports
+edge	n1	n4	none	arrow	solid	contains
+edge	n2	n5	none	arrow	dotted	contains
+edge	n6	n3	none	arrow	thick	injects
+edge	n6	n5	none	arrow	dotted	injects
+node	n0	module:api/AppModule	rect
+node	n1	BillingModule	rect
+node	n2	module:api/OrdersModule	rect
+node	n3	AuditService	rect
+node	n4	BillingService	rect
+node	n5	OldCache	rect
+node	n6	OrdersService	rect
+node	n7	POST /orders	rect
+type	flowchart-v2

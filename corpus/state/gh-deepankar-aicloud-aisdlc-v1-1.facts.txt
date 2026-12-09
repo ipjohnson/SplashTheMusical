@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 51893dd76991c153
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Closed	[*]end@root	none	arrow	solid
+edge	ItProcessing	Provisioned	none	arrow	solid	ItAdmin approves
+edge	ItProcessing	Rejected	none	arrow	solid	ItAdmin rejects
+edge	Provisioned	Closed	none	arrow	solid	requester POST /confirm
+edge	Rejected	[*]end@root	none	arrow	solid
+edge	SecurityApproval	ItProcessing	none	arrow	solid	SecurityReviewer approves
+edge	SecurityApproval	Rejected	none	arrow	solid	SecurityReviewer rejects
+edge	Submitted	ItProcessing	none	arrow	solid	Manager approves (other category)
+edge	Submitted	Rejected	none	arrow	solid	Manager rejects
+edge	Submitted	SecurityApproval	none	arrow	solid	Manager approves (sensitive category)
+edge	[*]start@root	Submitted	none	arrow	solid	POST /api/requests
+node	Closed	Closed	rounded
+node	ItProcessing	ItProcessing	rounded
+node	Provisioned	Provisioned	rounded
+node	Rejected	Rejected	rounded
+node	SecurityApproval	SecurityApproval	rounded
+node	Submitted	Submitted	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+note	Submitted	Draft, ManagerApproval and AwaitingConfirmation exist in the enum but no endpoint sets them
+type	stateDiagram

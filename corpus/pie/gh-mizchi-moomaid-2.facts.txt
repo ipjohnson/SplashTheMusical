@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2d53cbcb2505e8c8
+accept	yes
+drawn	yes
+label	Language share
+label	MoonBit
+label	Other
+slice	MoonBit	40
+slice	Other	60
+title	Language share
+type	pie

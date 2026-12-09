@@ -1,0 +1,81 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7a7325d55877c1db
+accept	yes
+attribute	drinks	INTEGER	created_at		NOT NULL, epoch seconds
+attribute	drinks	INTEGER	id	PK
+attribute	drinks	INTEGER	price_cents		nullable
+attribute	drinks	INTEGER	shop_id	FK	NOT NULL, CASCADE
+attribute	drinks	TEXT	day		NOT NULL, YYYY-MM-DD local date
+attribute	drinks	TEXT	name		nullable
+attribute	drinks	TEXT	note		nullable
+attribute	shops	INTEGER	id	PK
+attribute	shops	TEXT	name		NOT NULL
+attribute	shops	TEXT	username	FK	NOT NULL, CASCADE
+attribute	users	INTEGER	created_at		NOT NULL, epoch seconds
+attribute	users	INTEGER	id	PK
+attribute	users	INTEGER	sessions_valid_after		NOT NULL, DEFAULT 0, epoch seconds
+attribute	users	TEXT	currency		NOT NULL, DEFAULT 'USD'
+attribute	users	TEXT	hashed_password		NOT NULL
+attribute	users	TEXT	username	UK	NOT NULL
+config	er.theme	"redux-dark-color"
+config	look	"neo"
+config	theme	"redux-dark-color"
+drawn	yes
+entity	drinks	drinks
+entity	shops	shops
+entity	users	users
+label	INTEGER
+label	INTEGER
+label	INTEGER
+label	INTEGER
+label	INTEGER
+label	INTEGER
+label	INTEGER
+label	INTEGER
+label	NOT NULL
+label	NOT NULL
+label	NOT NULL
+label	NOT NULL, CASCADE
+label	NOT NULL, CASCADE
+label	NOT NULL, DEFAULT 'USD'
+label	NOT NULL, DEFAULT 0, epoch seconds
+label	NOT NULL, YYYY-MM-DD local date
+label	NOT NULL, epoch seconds
+label	NOT NULL, epoch seconds
+label	TEXT
+label	TEXT
+label	TEXT
+label	TEXT
+label	TEXT
+label	TEXT
+label	TEXT
+label	TEXT
+label	created_at
+label	created_at
+label	currency
+label	day
+label	drinks
+label	has
+label	hashed_password
+label	id
+label	id
+label	id
+label	name
+label	name
+label	note
+label	nullable
+label	nullable
+label	nullable
+label	owns
+label	price_cents
+label	sessions_valid_after
+label	shop_id
+label	shops
+label	username
+label	username
+label	users
+preamble-config	theme	"redux-dark-color"
+relation	shops	drinks	one	zero-or-more	identifying	has
+relation	users	shops	one	zero-or-more	identifying	owns
+type	er

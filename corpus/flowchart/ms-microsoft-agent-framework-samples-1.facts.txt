@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a341d6e300136392
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	factory	agent	none	arrow	solid
+edge	factory	yaml	none	arrow	solid	loads
+edge	program	agent	none	arrow	solid
+edge	program	runner	none	arrow	solid
+edge	program	yaml	none	arrow	solid
+edge	runner	factory	none	arrow	solid	uses
+node	agent	AzureAgentProvider	rect
+node	factory	WorkflowFactory.cs	rect
+node	program	Program.cs	rect
+node	proj	CreateWorkflowWithYAML.csproj	rect
+node	runner	WorkflowRunner.cs	rect
+node	yaml	workflowv2.yaml (external)	rect
+type	flowchart-v2

@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4084e41bc1b8f0e0
+box	section	Group 1	10	68	39.75	12.283
+box	section	Group 2	10	116	39.75	12.283
+box	section	Group 3	10	152	39.75	12.283
+box	task	Group 1 / opacity, 0 => 1 (1000ms)	75	50	254	20
+box	task	Group 1 / transformX, 0 => 100px (500ms)	75	74	127	20
+box	task	Group 2 / transformX, 100px => 200px (500ms)	75	74	127	20
+box	task	Group 2 / transformY, 0 => 200px (1000ms)	75	74	127	20
+box	task	Group 3 / opacity, 1 => 0 (500ms)	75	74	127	20
+box	task-text	Group 1 / opacity, 0 => 1 (1000ms)	141.563	53.5	120.875	12.283
+box	task-text	Group 1 / transformX, 0 => 100px (500ms)	207	77.5	158.359	12.283
+box	task-text	Group 2 / transformX, 100px => 200px (500ms)	207	77.5	158.359	12.283
+box	task-text	Group 2 / transformY, 0 => 200px (1000ms)	207	77.5	158.359	12.283
+box	task-text	Group 3 / opacity, 1 => 0 (500ms)	207	77.5	158.359	12.283
+box	title	Balloon movement motion	287.945	9	208.109	20
+canvas	0	0	784	220
+font	Liberation Sans	528

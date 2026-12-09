@@ -1,0 +1,24 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f028c2c7f22e1ac0
+layout	1
+graph	TB	50	20	50	8	8
+node	root_start		14	14
+node	queued		136	37
+node	processing		136	37
+node	done		136	37
+node	failed		136	37
+edge	root_start	queued	edge0	1	1	0	0	10	c
+edge	queued	processing	edge1	1	1	0	0	10	c
+edge	processing	done	edge2	1	1	0	0	10	c
+edge	processing	failed	edge3	1	1	0	0	10	c
+size	338	291
+place	root_start	169	15	14	14
+place	queued	169	90.5	136	37
+place	processing	169	177.5	136	37
+place	done	76	264.5	136	37
+place	failed	262	264.5	136	37
+route	root_start	queued	edge0			169,22 169,47 169,72
+route	queued	processing	edge1			169,109 169,134 169,159
+route	processing	done	edge2			129.44827586206895,196 76,221 76,246
+route	processing	failed	edge3			208.55172413793105,196 262,221 262,246

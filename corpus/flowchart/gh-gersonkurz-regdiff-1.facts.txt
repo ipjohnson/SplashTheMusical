@@ -1,0 +1,34 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 09dfd27b73a2a67f
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid	.REG file
+edge	B	D	none	arrow	solid	Registry path
+edge	B	E	none	arrow	solid	/REGISTRY
+edge	C	F	none	arrow	solid
+edge	D	F	none	arrow	solid
+edge	E	F	none	arrow	solid
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid	/DIFF
+edge	G	I	none	arrow	solid	/MERGE
+edge	G	I	none	arrow	solid	/WRITE only
+edge	H	J	none	arrow	solid
+edge	H	K	none	arrow	solid
+edge	I	J	none	arrow	solid
+edge	I	K	none	arrow	solid
+node	A	CLI args cmd/regdiff	rect
+node	B	Input type?	diam
+node	C	go-regis3 ParseFile KeyEntry tree	rect
+node	D	internal/registry ReadRegistryPath	rect
+node	E	internal/registry LoadLiveRegistry	rect
+node	F	diff.NewRegDiff collect mismatches	rect
+node	G	Output mode	diam
+node	H	CreateDiffKeyEntry	rect
+node	I	CreateMergeKeyEntry	rect
+node	J	go-regis3 RegWriter .REG output	rect
+node	K	internal/registry WriteToRegistry	rect
+type	flowchart-v2

@@ -1,0 +1,32 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f01bd426971ca846
+box	actor	A	299	27	150	73
+box	actor	Admin	0	27	150	73
+box	actor	P	518	27	150	73
+box	actor	S	718	27	154	73
+box	actor-bottom	A	299	609	150	73
+box	actor-bottom	Admin	0	609	150	73
+box	actor-bottom	P	518	609	150	73
+box	actor-bottom	S	718	609	154	73
+box	block	loop	353	333	325	256
+box	block	loop Check for available job	363	358	241	69
+box	box	C-ACI host	493	-5	404	707
+box	message	A --> P	375	471	207	0
+box	message	Admin --> A	76	144	291	0
+box	message	P --> A	381	323	211	0
+box	message	P --> A #2	381	417	205	0
+box	message	P --> A #3	381	579	207	0
+box	message	P --> S	594	235	194	0
+box	message	S --> P	600	279	194	0
+box	message-text	A --> P	408.347	447.271	141.306	18.693
+box	message-text	Admin --> A	107.799	120.271	228.403	18.693
+box	message-text	P --> A	415.013	299.271	143.973	18.693
+box	message-text	P --> A #2	484	427.271	0	18.693
+box	message-text	P --> A #3	454.342	555.271	61.316	18.693
+box	message-text	P --> S	652.797	211.271	76.407	18.693
+box	message-text	S --> P	659.225	255.271	75.55	18.693
+box	note	Generate key	518	154	150	37
+box	note	Use Phi 3 to process job	518	481	150	54
+canvas	-50	-10	977	743
+font	Liberation Sans	512

@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 63ddab5752e45d4d
+accept	yes
+actor	C	Catalog API	participant
+actor	H	History API	participant
+actor	R	Redis	participant
+actor	U	User	actor
+actor	W	Web App	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	C	R	solid	filled	Add a product viewing entry to Redis Streams
+message	C	W	dashed	filled	Product details
+message	H	H	solid	filled	Tranform the event list
+message	H	H	solid	filled	Transform the event
+message	H	R	solid	filled	Fetch the browsing events' list
+message	H	R	solid	filled	Get the product viewing event
+message	H	R	solid	filled	Store the event in a capped Redis List
+message	H	W	dashed	filled	Browsing event list
+message	R	H	dashed	filled	List of serialized events
+message	U	W	solid	filled	Get browsing history
+message	U	W	solid	filled	View a product
+message	W	C	solid	filled	Get product details
+message	W	H	solid	filled	Get user browsing history
+message	W	U	dashed	filled	Browsing history
+message	W	U	dashed	none	Product page
+type	sequence

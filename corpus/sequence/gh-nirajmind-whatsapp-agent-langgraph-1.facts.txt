@@ -1,0 +1,49 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d2ae84a04bbfbddd
+accept	yes
+actor	Chainlit	💬 Chainlit App	participant
+actor	ImageGen	🎨 Image Generator	participant
+actor	LLM	🧠 LLM Node	participant
+actor	Memory	💾 Memory Manager	participant
+actor	MongoDB	🗄️ MongoDB	participant
+actor	Response	📤 Response Handler	participant
+actor	Router	🎯 Router	participant
+actor	TTSpeech	🔊 Text-to-Speech	participant
+actor	User	👤 WhatsApp User	participant
+actor	WA	WhatsApp API	participant
+actor	Webhook	🔗 Webhook Endpoint	participant
+block	alt	Message Type = Text
+config	look	"neo"
+config	theme	"redux-color"
+divider	Message Type = Audio
+divider	Message Type = Image
+drawn	yes
+message	Chainlit	User	dashed	filled	Display in UI (if connected)
+message	ImageGen	Router	dashed	filled	Image Buffer
+message	LLM	LLM	solid	filled	Generate Response (with tools)
+message	LLM	Router	dashed	filled	AI Response
+message	Memory	MongoDB	solid	filled	Query Vector Store (semantic search)
+message	Memory	MongoDB	solid	filled	Save Vector Embedding
+message	Memory	Router	dashed	filled	Extracted Context
+message	MongoDB	Memory	dashed	filled	Similar Memories
+message	MongoDB	Router	dashed	filled	State Saved
+message	MongoDB	Webhook	dashed	filled	Previous State
+message	Response	WA	solid	filled	Send via WhatsApp (media/text)
+message	Router	ImageGen	solid	filled	Generate Image (text-to-image)
+message	Router	LLM	solid	filled	Prepare Prompt (+ character card + context)
+message	Router	Memory	solid	filled	Extract Entities (NLP parsing)
+message	Router	Memory	solid	filled	Store Summary (memory extraction)
+message	Router	MongoDB	solid	filled	Save Graph State (checkpoint)
+message	Router	Response	solid	filled	Format Response (text/image/audio)
+message	Router	Router	solid	filled	Classify Message Type (text/image/audio)
+message	Router	TTSpeech	solid	filled	Convert Text (text-to-speech)
+message	TTSpeech	Router	dashed	filled	Audio File
+message	User	WA	solid	filled	Send Message/Media
+message	WA	User	solid	filled	Display Message in Chat
+message	WA	Webhook	solid	filled	POST /webhook (message payload)
+message	Webhook	MongoDB	solid	filled	Load Graph Checkpointer (get last state)
+message	Webhook	Router	solid	filled	Initialize Graph with restored state
+message	Webhook	Webhook	solid	filled	Parse & Validate Extract thread_id
+note	over	Chainlit	(Parallel: Chainlit UI also gets response via same graph)
+type	sequence

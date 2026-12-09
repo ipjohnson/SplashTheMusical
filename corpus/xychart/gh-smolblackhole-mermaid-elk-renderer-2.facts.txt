@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7d85243a121e4c31
+accept	yes
+drawn	yes
+label	Count
+label	Feature requests
+label	Q1
+label	Q2
+label	Q3
+label	Q4
+series	bar	3,7,10,8
+series	line	2,5,9,11
+title	Feature requests
+type	xychart
+x-axis		Q1,Q2,Q3,Q4
+y-axis	Count

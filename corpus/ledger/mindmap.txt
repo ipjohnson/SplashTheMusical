@@ -1,14 +1,4 @@
 # The parity ledger of mindmap. corpus/ledger/README.md describes it.
-bug #469
-e2e-mindmap-nightly-check-all-shapes-neo-look-neo-dark-theme	L3
-e2e-mindmap-nightly-check-all-shapes-neo-look-neo-theme	L3
-e2e-mindmap-nightly-check-all-shapes-neo-look-redux-color-theme	L3
-e2e-mindmap-nightly-check-all-shapes-neo-look-redux-dark-color-theme	L3
-e2e-mindmap-nightly-check-all-shapes-neo-look-redux-dark-theme	L3
-e2e-mindmap-nightly-check-all-shapes-neo-look-redux-theme	L3
-e2e-mindmap-nightly-check-all-shapes-with-mdi-fire-icon	L3
-mermaider-mindmap-shapes	L3
-stm-mindmap-brackets	L3
 bug #23
 e2e-mindmap-pr-check-1-tidy-tree-should-render-a-simple-mindmap-without-children	L3
 e2e-mindmap-pr-check-2-tidy-tree-should-render-a-simple-mindmap	L3
@@ -19,3 +9,19 @@ bug #249
 e2e-mindmap-pr-check-6-should-centre-svg-text-labels-in-all-node-shapes-issue-8387	L3
 bug #462
 stm-mindmap-text	L3
+bug #469
+e2e-mindmap-nightly-check-all-shapes-neo-look-neo-dark-theme	L3
+e2e-mindmap-nightly-check-all-shapes-neo-look-neo-theme	L3
+e2e-mindmap-nightly-check-all-shapes-neo-look-redux-color-theme	L3
+e2e-mindmap-nightly-check-all-shapes-neo-look-redux-dark-color-theme	L3
+e2e-mindmap-nightly-check-all-shapes-neo-look-redux-dark-theme	L3
+e2e-mindmap-nightly-check-all-shapes-neo-look-redux-theme	L3
+e2e-mindmap-nightly-check-all-shapes-with-mdi-fire-icon	L3
+mermaider-mindmap-shapes	L3
+stm-mindmap-brackets	L3
+bug #644
+gh-arcasen-markdown-utilities-1	L3
+gh-gaurav-gosain-tuios-docs-2	L3
+gh-ntutangyun-wireless-comm-knowledge-base-1	L3
+gh-qiushibang-skill-creator-pro-1	L3
+gh-qtvhao-quickcurl-1	L3

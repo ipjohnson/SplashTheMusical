@@ -1,0 +1,59 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8e6a55a3b124c37e
+accept	yes
+attribute	aprlResourceObj	+string checkName
+attribute	aprlResourceObj	+string id
+attribute	aprlResourceObj	+string location
+attribute	aprlResourceObj	+string name
+attribute	aprlResourceObj	+string param1
+attribute	aprlResourceObj	+string param2
+attribute	aprlResourceObj	+string param3
+attribute	aprlResourceObj	+string param4
+attribute	aprlResourceObj	+string param5
+attribute	aprlResourceObj	+string recommendationId
+attribute	aprlResourceObj	+string resourceGroup
+attribute	aprlResourceObj	+string selector
+attribute	aprlResourceObj	+string subscriptionId
+attribute	aprlResourceObj	+string type
+attribute	aprlResourceObj	+string validationAction
+attribute	aprlResourceTypeObj	+int Number Of Resources
+attribute	aprlResourceTypeObj	+string Assessment Owner
+attribute	aprlResourceTypeObj	+string Available in APRL/ADVISOR?
+attribute	aprlResourceTypeObj	+string Notes
+attribute	aprlResourceTypeObj	+string Resource Type
+attribute	aprlResourceTypeObj	+string Status
+attribute	impactedResourceFactory	+PSObject impactedResources
+attribute	impactedResourceFactory	+hashtable RecommendationObject
+attribute	impactedResourceFactory	+hashtable allResources
+attribute	resourceTypeFactory	+PSObject TypesNotInAPRLOrAdvisor
+attribute	resourceTypeFactory	+PSObject impactedResourceObj
+attribute	specializedResourceFactory	+PSObject RecommendationObject
+attribute	specializedResourceFactory	+PSObject specializedResources
+attribute	validationResourceFactory	+PSObject TypesNotInAPRLOrAdvisor
+attribute	validationResourceFactory	+PSObject recommendationObject
+attribute	validationResourceFactory	+hashtable validationResources
+class	aprlResourceObj	aprlResourceObj
+class	aprlResourceTypeObj	aprlResourceTypeObj
+class	impactedResourceFactory	impactedResourceFactory
+class	resourceTypeFactory	resourceTypeFactory
+class	specializedResourceFactory	specializedResourceFactory
+class	validationResourceFactory	validationResourceFactory
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	impactedResourceFactory	+impactedResourceFactory(PSObject, hashtable, hashtable)
+method	impactedResourceFactory	+object[] createImpactedResourceObjects()
+method	resourceTypeFactory	+object[] createResourceTypeObjects()
+method	resourceTypeFactory	+resourceTypeFactory(PSObject, PSObject)
+method	specializedResourceFactory	+object[] createSpecializedResourceObjects()
+method	specializedResourceFactory	+specializedResourceFactory(PSObject, PSObject)
+method	specializedResourceFactory	+static string getValidationAction(query)
+method	validationResourceFactory	+object[] createValidationResourceObjects()
+method	validationResourceFactory	+static string getValidationAction(query)
+method	validationResourceFactory	+validationResourceFactory(PSObject, hashtable, PSObject)
+relation	impactedResourceFactory	aprlResourceObj	none	arrow	dashed	creates
+relation	resourceTypeFactory	aprlResourceTypeObj	none	arrow	dashed	creates
+relation	specializedResourceFactory	aprlResourceObj	none	arrow	dashed	creates
+relation	validationResourceFactory	aprlResourceObj	none	arrow	dashed	creates
+type	classDiagram

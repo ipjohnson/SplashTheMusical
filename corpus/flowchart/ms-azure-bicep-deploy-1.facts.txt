@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 357c56d33b90e730
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	aksSubnet	virtualNetwork	none	arrow	solid
+edge	bastionSubnet	virtualNetwork	none	arrow	solid
+edge	virtualNetwork	bastionSubnetNsg	none	arrow	solid
+edge	virtualNetwork	vmSubnetNsg	none	arrow	solid
+edge	vmSubnet	virtualNetwork	none	arrow	solid
+node	aksSubnet	aksSubnet (existing) Microsoft.Network/virtualNetworks/subnets	rect
+node	bastionSubnet	bastionSubnet (existing) Microsoft.Network/virtualNetworks/subnets	rect
+node	bastionSubnetNsg	bastionSubnetNsg Microsoft.Network/networkSecurityGroups	rect
+node	virtualNetwork	virtualNetwork Microsoft.Network/virtualNetworks	rect
+node	vmSubnet	vmSubnet (existing) Microsoft.Network/virtualNetworks/subnets	rect
+node	vmSubnetNsg	vmSubnetNsg Microsoft.Network/networkSecurityGroups	rect
+type	flowchart-v2

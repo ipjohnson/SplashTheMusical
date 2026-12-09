@@ -1,0 +1,39 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0e2580ae589618fc
+box	actor	API	1484	0	150	73
+box	actor	C	0	0	150	73
+box	actor	F	468	0	182	73
+box	actor	M	805.5	0	151	73
+box	actor	T	1006.5	0	249	73
+box	actor-bottom	API	1484	681	150	73
+box	actor-bottom	C	0	681	150	73
+box	actor-bottom	F	468	681	182	73
+box	actor-bottom	M	805.5	681	151	73
+box	actor-bottom	T	1006.5	681	249	73
+box	message	API --> T	1138	411	426	0
+box	message	C --> F	82	117	470	0
+box	message	F --> C	82	661	482	0
+box	message	F --> F	560	159.381	45	23.238
+box	message	F --> F #2	560	585.381	45	23.238
+box	message	F --> M	566	235	308	0
+box	message	F --> M #2	566	499	308	0
+box	message	F --> T	566	323	558	0
+box	message	M --> F	566	279	320	0
+box	message	M --> F #2	566	543	320	0
+box	message	T --> API	1138	367	414	0
+box	message	T --> F	566	455	570	0
+box	message-text	API --> T	1325.329	386.734	45.343	19.906
+box	message-text	C --> F	107.315	92.734	413.369	19.906
+box	message-text	F --> C	221.764	636.734	196.472	19.906
+box	message-text	F --> F	410.201	136.734	299.598	19.906
+box	message-text	F --> F #2	416.871	562.734	286.258	19.906
+box	message-text	F --> M	591.22	210.734	251.56	19.906
+box	message-text	F --> M #2	624.985	474.734	184.031	19.906
+box	message-text	F --> T	669.979	298.734	344.042	19.906
+box	message-text	M --> F	656.317	254.734	133.366	19.906
+box	message-text	M --> F #2	677.658	518.734	90.685	19.906
+box	message-text	T --> API	1163.205	342.734	357.59	19.906
+box	message-text	T --> F	808.878	430.734	78.243	19.906
+canvas	-50	-10	1734	805
+font	Liberation Sans	1158

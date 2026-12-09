@@ -1,0 +1,31 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ac09ecbbd42c7d9c
+box	edge	🧘‍♀️💚 Sức khỏe + Lối sống / ⏳🌟 Cân bằng công việc & cuộc sống	308.139	207.28	92.588	108.741
+box	edge	🧘‍♀️💚 Sức khỏe + Lối sống / ⏳🌟 Cân bằng công việc & cuộc sống / ❤️ Dành thời gian cho gia đình 👨‍👩‍👧‍👦💬	311.408	90.131	170.295	98.233
+box	edge	🧘‍♀️💚 Sức khỏe + Lối sống / ⏳🌟 Cân bằng công việc & cuộc sống / 🌴 Nghỉ ngơi và du lịch 🏝️🛫	258.187	68.305	35.716	113.248
+box	edge	🧘‍♀️💚 Sức khỏe + Lối sống / ⏳🌟 Cân bằng công việc & cuộc sống / 🗓️ Lên lịch làm việc khoa học 📅✅	109.652	197.391	173.841	17.854
+box	edge	🧘‍♀️💚 Sức khỏe + Lối sống / 😌🧠 Giảm căng thẳng + Cải thiện tinh thần	425.435	318.584	175.131	8.159
+box	edge	🧘‍♀️💚 Sức khỏe + Lối sống / 😌🧠 Giảm căng thẳng + Cải thiện tinh thần / 🎶 Liệu pháp âm nhạc 🎵🎧	630.55	317.454	174.667	0.398
+box	edge	🧘‍♀️💚 Sức khỏe + Lối sống / 😌🧠 Giảm căng thẳng + Cải thiện tinh thần / 📖 Đọc sách thư giãn 📚☕	622.981	330.916	70.048	122.83
+box	edge	🧘‍♀️💚 Sức khỏe + Lối sống / 😌🧠 Giảm căng thẳng + Cải thiện tinh thần / 🧘‍♂️ Thực hành thiền định 🕉️🌿	624.352	184.132	88.125	121.608
+box	edge	🧘‍♀️💚 Sức khỏe + Lối sống / 🥗🌼 Khuyến khích lối sống lành mạnh	303.134	338.601	97.295	108.329
+box	edge	🧘‍♀️💚 Sức khỏe + Lối sống / 🥗🌼 Khuyến khích lối sống lành mạnh / 🏃‍♀️ Tập thể dục thường xuyên 🏋️‍♂️🧗‍♀️	304.656	467.666	141.377	117.268
+box	edge	🧘‍♀️💚 Sức khỏe + Lối sống / 🥗🌼 Khuyến khích lối sống lành mạnh / 💧 Uống đủ nước mỗi ngày 🚰🍋	104.732	421.981	173.647	33.285
+box	edge	🧘‍♀️💚 Sức khỏe + Lối sống / 🥗🌼 Khuyến khích lối sống lành mạnh / 🥦 Dinh dưỡng cân bằng 🍎🥩	218.031	470.91	67.294	110.799
+box	node	🧘‍♀️💚 Sức khỏe + Lối sống	335.452	288.441	150	78
+box	node	🧘‍♀️💚 Sức khỏe + Lối sống / ⏳🌟 Cân bằng công việc & cuộc sống	223.414	144.859	150	102
+box	node	🧘‍♀️💚 Sức khỏe + Lối sống / ⏳🌟 Cân bằng công việc & cuộc sống / ❤️ Dành thời gian cho gia đình 👨‍👩‍👧‍👦💬	419.696	31.636	150	102
+box	node	🧘‍♀️💚 Sức khỏe + Lối sống / ⏳🌟 Cân bằng công việc & cuộc sống / 🌴 Nghỉ ngơi và du lịch 🏝️🛫	178.675	15	150	78
+box	node	🧘‍♀️💚 Sức khỏe + Lối sống / ⏳🌟 Cân bằng công việc & cuộc sống / 🗓️ Lên lịch làm việc khoa học 📅✅	19.73	165.778	150	102
+box	node	🧘‍♀️💚 Sức khỏe + Lối sống / 😌🧠 Giảm căng thẳng + Cải thiện tinh thần	540.55	254.886	150	126
+box	node	🧘‍♀️💚 Sức khỏe + Lối sống / 😌🧠 Giảm căng thẳng + Cải thiện tinh thần / 🎶 Liệu pháp âm nhạc 🎵🎧	745.217	278.42	150	78
+box	node	🧘‍♀️💚 Sức khỏe + Lối sống / 😌🧠 Giảm căng thẳng + Cải thiện tinh thần / 📖 Đọc sách thư giãn 📚☕	625.46	427.776	150	78
+box	node	🧘‍♀️💚 Sức khỏe + Lối sống / 😌🧠 Giảm căng thẳng + Cải thiện tinh thần / 🧘‍♂️ Thực hành thiền định 🕉️🌿	646.279	132.986	150	78
+box	node	🧘‍♀️💚 Sức khỏe + Lối sống / 🥗🌼 Khuyến khích lối sống lành mạnh	218.111	407.089	150	102
+box	node	🧘‍♀️💚 Sức khỏe + Lối sống / 🥗🌼 Khuyến khích lối sống lành mạnh / 🏃‍♀️ Tập thể dục thường xuyên 🏋️‍♂️🧗‍♀️	382.579	543.51	150	102
+box	node	🧘‍♀️💚 Sức khỏe + Lối sống / 🥗🌼 Khuyến khích lối sống lành mạnh / 💧 Uống đủ nước mỗi ngày 🚰🍋	15	368.157	150	102
+box	node	🧘‍♀️💚 Sức khỏe + Lối sống / 🥗🌼 Khuyến khích lối sống lành mạnh / 🥦 Dinh dưỡng cân bằng 🍎🥩	135.244	555.53	150	78
+canvas	5	5	900.217	650.51
+font	Apple Color Emoji	70
+font	Liberation Sans	660

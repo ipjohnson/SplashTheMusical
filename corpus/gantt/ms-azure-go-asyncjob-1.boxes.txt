@@ -1,0 +1,36 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5bc7a81551866c88
+box	section	GetConnection	10	68	73.391	12
+box	section	GetTableClient1	10	116	78.281	12
+box	section	GetTableClient2	10	164	78.281	12
+box	section	QueryResultSummarize	10	308	116.766	12.283
+box	section	QueryTable1	10	212	62.375	12.283
+box	section	QueryTable2	10	260	62.375	12.283
+box	task	GetConnection / WaitPrecedingTasks	75	50	0	20
+box	task	GetConnection / userFunction	75	74	157	20
+box	task	GetTableClient1 / WaitPrecedingTasks	75	98	157	20
+box	task	GetTableClient1 / userFunction	232	122	117	20
+box	task	GetTableClient2 / WaitPrecedingTasks	75	146	157	20
+box	task	GetTableClient2 / userFunction	232	170	164	20
+box	task	QueryResultSummarize / WaitPrecedingTasks	75	290	556	20
+box	task	QueryResultSummarize / userFunction	631	314	78	20
+box	task	QueryTable1 / WaitPrecedingTasks	75	194	274	20
+box	task	QueryTable1 / userFunction	349	218	188	20
+box	task	QueryTable2 / WaitPrecedingTasks	75	242	321	20
+box	task	QueryTable2 / userFunction	396	266	235	20
+box	task-text	GetConnection / WaitPrecedingTasks	80	53.5	99.25	12.283
+box	task-text	GetConnection / userFunction	121.703	77.5	63.594	12
+box	task-text	GetTableClient1 / WaitPrecedingTasks	103.875	101.5	99.25	12.283
+box	task-text	GetTableClient1 / userFunction	258.703	125.5	63.594	12
+box	task-text	GetTableClient2 / WaitPrecedingTasks	103.875	149.5	99.25	12.283
+box	task-text	GetTableClient2 / userFunction	282.203	173.5	63.594	12
+box	task-text	QueryResultSummarize / WaitPrecedingTasks	303.375	293.5	99.25	12.283
+box	task-text	QueryResultSummarize / userFunction	638.203	317.5	63.594	12
+box	task-text	QueryTable1 / WaitPrecedingTasks	162.375	197.5	99.25	12.283
+box	task-text	QueryTable1 / userFunction	411.203	221.5	63.594	12
+box	task-text	QueryTable2 / WaitPrecedingTasks	185.875	245.5	99.25	12.283
+box	task-text	QueryTable2 / userFunction	481.703	269.5	63.594	12
+box	title	asyncjob.Start()	328.977	9	126.047	20
+canvas	0	0	784	388
+font	Liberation Sans	742

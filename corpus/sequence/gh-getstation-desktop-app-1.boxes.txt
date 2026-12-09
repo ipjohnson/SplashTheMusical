@@ -1,0 +1,32 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7d635bc3e87c0430
+box	actor	Channel	401	0	150	73
+box	actor	ImplPeer	601	0	150	73
+box	actor	NodePeer	201	0	150	73
+box	actor	ServiceImpl	802	0	150	73
+box	actor	ServiceNode	0	0	150	73
+box	actor-bottom	Channel	401	542	150	73
+box	actor-bottom	ImplPeer	601	542	150	73
+box	actor-bottom	NodePeer	201	542	150	73
+box	actor-bottom	ServiceImpl	802	542	150	73
+box	actor-bottom	ServiceNode	0	542	150	73
+box	message	Channel --> ImplPeer	481	475	188	0
+box	message	Channel --> NodePeer	283	431	188	0
+box	message	ImplPeer --> Channel	487	208	188	0
+box	message	NodePeer --> Channel	277	387	188	0
+box	message	ServiceImpl --> ImplPeer	683	117	193	0
+box	message	ServiceImpl --> ImplPeer #2	683	252	193	0
+box	message	ServiceNode --> NodePeer	76	296	193	0
+box	message-text	Channel --> ImplPeer	538.088	451.475	73.823	18.786
+box	message-text	Channel --> NodePeer	340.088	407.475	73.823	18.786
+box	message-text	ImplPeer --> Channel	552.989	184.475	56.022	18.786
+box	message-text	NodePeer --> Channel	342.989	363.475	56.022	18.786
+box	message-text	ServiceImpl --> ImplPeer	714.7	93.475	130.6	18.786
+box	message-text	ServiceImpl --> ImplPeer #2	737.323	228.475	85.355	18.786
+box	message-text	ServiceNode --> NodePeer	107.7	272.475	130.6	18.786
+box	note	1-1 link between the 2 peers	251	485	450	37
+box	note	Peer created	601	127	150	37
+box	note	Peer created #2	201	306	150	37
+canvas	-50	-10	1052	666
+font	Liberation Sans	446

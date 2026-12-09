@@ -1,0 +1,46 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 38f91beebc0a6695
+box	edge	Business/Data Analyst / Business Rules	563.396	228.45	144.384	62.929
+box	edge	Business/Data Analyst / Business Rules / Capture edge cases	625.848	304.52	82.495	44.712
+box	edge	Business/Data Analyst / Business Rules / Define defaults	736.427	299.133	179.681	21.237
+box	edge	Business/Data Analyst / Business Rules / Document derivations	735.847	251.311	133.026	41.586
+box	edge	Business/Data Analyst / Business Rules / Elicit calculations	733.167	306.838	66.605	54.184
+box	edge	Business/Data Analyst / Consumer Requirements	408.071	230.088	128.66	76.027
+box	edge	Business/Data Analyst / Consumer Requirements / Define SLAs	403.089	326.478	36.518	58.622
+box	edge	Business/Data Analyst / Consumer Requirements / Document access patterns	253.991	268.488	126.882	40.679
+box	edge	Business/Data Analyst / Consumer Requirements / Identify data consumers	134.935	314.036	245.225	4.743
+box	edge	Business/Data Analyst / Consumer Requirements / Specify freshness needs	261.468	318.943	119.619	44.185
+box	edge	Business/Data Analyst / Data Quality Expectations	561.974	130.368	120.567	83.545
+box	edge	Business/Data Analyst / Data Quality Expectations / Critical fields	709.747	123.737	206.204	26.507
+box	edge	Business/Data Analyst / Data Quality Expectations / Referential requirements	709.399	76.665	161.545	41.433
+box	edge	Business/Data Analyst / Data Quality Expectations / Tolerance thresholds	687.208	46.922	6.135	59.98
+box	edge	Business/Data Analyst / Data Quality Expectations / Valid value ranges	702.706	134.615	31.174	50.886
+box	edge	Business/Data Analyst / Source Discovery	409.24	140.767	127.44	74.146
+box	edge	Business/Data Analyst / Source Discovery / Catalog available tables	230.214	86.721	151.616	42.458
+box	edge	Business/Data Analyst / Source Discovery / Document access methods	325.302	142.432	59.131	45.977
+box	edge	Business/Data Analyst / Source Discovery / Estimate data volumes	166.214	134.324	215.101	15.817
+box	edge	Business/Data Analyst / Source Discovery / Identify source systems	405.139	66.394	40.093	54.73
+box	node	Business/Data Analyst	482.75	155.561	133.791	133.791
+box	node	Business/Data Analyst / Business Rules	646.39	280.373	150.281	34
+box	node	Business/Data Analyst / Business Rules / Capture edge cases	521.059	339.38	183.203	34
+box	node	Business/Data Analyst / Business Rules / Define defaults	857.637	305.131	146.734	34
+box	node	Business/Data Analyst / Business Rules / Document derivations	785.815	229.836	194.75	34
+box	node	Business/Data Analyst / Business Rules / Elicit calculations	730.494	353.488	161.828	34
+box	node	Business/Data Analyst / Consumer Requirements	286.228	296.746	217.859	34
+box	node	Business/Data Analyst / Consumer Requirements / Define SLAs	383.07	380.831	128.938	34
+box	node	Business/Data Analyst / Consumer Requirements / Document access patterns	124.996	246.908	229.422	34
+box	node	Business/Data Analyst / Consumer Requirements / Identify data consumers	15	302.069	209.875	34
+box	node	Business/Data Analyst / Consumer Requirements / Specify freshness needs	140.233	351.325	214.328	34
+box	node	Business/Data Analyst / Data Quality Expectations	582.823	104.824	224.094	34
+box	node	Business/Data Analyst / Data Quality Expectations / Critical fields	865.484	135.157	130.688	34
+box	node	Business/Data Analyst / Data Quality Expectations / Referential requirements	777.872	55.938	215.203	34
+box	node	Business/Data Analyst / Data Quality Expectations / Tolerance thresholds	591.861	15	187.641	34
+box	node	Business/Data Analyst / Data Quality Expectations / Valid value ranges	656.489	181.292	170.453	34
+box	node	Business/Data Analyst / Source Discovery	313.587	116.224	165.375	34
+box	node	Business/Data Analyst / Source Discovery / Catalog available tables	110.824	65.676	209.891	34
+box	node	Business/Data Analyst / Source Discovery / Document access methods	196.968	180.616	232.984	34
+box	node	Business/Data Analyst / Source Discovery / Estimate data volumes	50.325	134.241	201.859	34
+box	node	Business/Data Analyst / Source Discovery / Identify source systems	350.511	37.293	207.172	34
+canvas	5	5	1009.371	419.831
+font	Liberation Sans	834

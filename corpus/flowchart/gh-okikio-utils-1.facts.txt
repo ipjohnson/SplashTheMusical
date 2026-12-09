@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c9fb00fa5a442c52
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid	decode schema
+edge	B	C	none	arrow	solid	encode schema
+node	A	Timestamp text from an API	rect
+node	B	Date used by your application	rect
+node	C	Timestamp text to send back	rect
+type	flowchart-v2

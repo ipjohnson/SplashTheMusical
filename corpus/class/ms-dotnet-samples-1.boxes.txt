@@ -1,0 +1,9 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d6a945cf6806198e
+box	class	DocumentFileInfo	12	194	886.617	219
+box	class	IEquatable	340.621	12	229.375	81
+box	relation	IEquatable --> DocumentFileInfo	455.309	110.25	0	83.75
+box	relation-label	IEquatable --> DocumentFileInfo	419.309	133	71.594	21
+canvas	4	4	902.617	417
+font	Liberation Sans	552

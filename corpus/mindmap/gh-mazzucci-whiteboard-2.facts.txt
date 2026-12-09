@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3f8745bef68c5e7d
+accept	yes
+drawn	yes
+label	Backend
+label	Cart
+label	Checkout
+label	Data
+label	Mobile
+label	Order platform
+label	Orders API
+label	Payments
+label	Postgres
+label	Redis
+node	Order platform	circle
+node	Order platform / Backend	default
+node	Order platform / Backend / Orders API	default
+node	Order platform / Backend / Payments	default
+node	Order platform / Data	default
+node	Order platform / Data / Postgres	default
+node	Order platform / Data / Redis	default
+node	Order platform / Mobile	default
+node	Order platform / Mobile / Cart	default
+node	Order platform / Mobile / Checkout	default
+type	mindmap

@@ -1,0 +1,7 @@
+flowchart TD
+subgraph Computer Being Traced
+    App --> |FUNCTION_CALL|TELEMETRY_LIBRARY
+    TELEMETRY_LIBRARY --> |ENCODED_DATA| OS
+    OS-->Network_Egress_Application
+end
+Network_Egress_Application --> |Network| Database

@@ -91,3 +91,21 @@ timeline/e2e-timeline-nightly-check-space-exploration-redux-dark-theme-neo-look	
 timeline/e2e-timeline-nightly-check-space-exploration-redux-theme-classic-look	arrowheads whose clipped edge the attribute output paints a row early	#487
 timeline/e2e-timeline-nightly-check-space-exploration-redux-theme-neo-look	arrowheads whose clipped edge the attribute output paints a row early	#487
 timeline/e2e-timeline-pr-check-2-should-render-a-timeline-diagram-with-sections	arrowheads whose clipped edge the attribute output paints a row early	#487
+#
+# Third-party cases of corpus/third-party.tsv, each with the cause of the listed cases of its type above.
+architecture/gh-mpuig-beautiflow-1	the text of 5 labels, which the attribute output draws a little apart from the stylesheet output	#60
+architecture/ms-microsoft-aspire-dev-2	the text of its labels, which the attribute output draws a little apart from the stylesheet output	#60
+gantt/gh-nesnilnehc-ai-cortex-1	italic text, which the attribute output draws upright	#322
+ishikawa/gh-2389-research-mermaidkit-1	a middle-baseline label rounded in user units where Chromium rounds in device pixels	#476
+ishikawa/gh-xo-zuzu-1	a middle-baseline label rounded in user units where Chromium rounds in device pixels	#476
+sankey/gh-aniketmisra10a06-ship-it-tracex-dark-web-cryptocurrency-tracer-1	links blended with mix-blend-mode: multiply, which the attribute output cannot write	#434
+sankey/gh-buildnote-buildnote-examples-github-action-1	links blended with mix-blend-mode: multiply, which the attribute output cannot write	#434
+sankey/gh-caigk-mes-1	links blended with mix-blend-mode: multiply, which the attribute output cannot write	#434
+sankey/gh-ghazalialshafi-nimaid-1	links blended with mix-blend-mode: multiply, which the attribute output cannot write	#434
+sankey/gh-gregmeyer-modern-graphics-1	links blended with mix-blend-mode: multiply, which the attribute output cannot write	#434
+sankey/gh-hyxf-xmermaid-preview-2	links blended with mix-blend-mode: multiply, which the attribute output cannot write	#434
+sankey/gh-thienhuynhngoc-flowmem-1	links blended with mix-blend-mode: multiply, which the attribute output cannot write	#434
+timeline/gh-glueball-simple-mermaid-1	arrowheads whose clipped edge the attribute output paints a row early	#487
+timeline/gh-nitish-r-g-hackerrank-orchestrate-skills-1	arrowheads whose clipped edge the attribute output paints a row early	#487
+timeline/ms-microsoft-frontier-fabric-governance-rvas-1	arrowheads whose clipped edge the attribute output paints a row early	#487
+treeView/gh-reardan-w-1	italic text, which the attribute output draws upright	#322

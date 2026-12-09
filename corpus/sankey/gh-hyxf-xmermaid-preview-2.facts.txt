@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a81a9cabfa6b9781
+accept	yes
+drawn	yes
+flow	Add to cart	Abandoned cart	1200
+flow	Add to cart	Place order	2400
+flow	Payment successful	Fulfillment complete	1900
+flow	Place order	Payment failed	500
+flow	Place order	Payment successful	1900
+flow	Product page	Add to cart	2100
+flow	Product page	Exit	4100
+flow	Search results	Add to cart	1500
+flow	Search results	Exit	2300
+flow	Visitors	Product page	6200
+flow	Visitors	Search results	3800
+label	Abandoned cart
+label	Add to cart
+label	Exit
+label	Fulfillment complete
+label	Payment failed
+label	Payment successful
+label	Place order
+label	Product page
+label	Search results
+label	Visitors
+type	sankey

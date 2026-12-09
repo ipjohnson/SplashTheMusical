@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9f6334d87c29d7e8
+accept	yes
+actor	Client	Client	participant
+actor	Compiler	Compiler	participant
+actor	Runtime	Runtime	participant
+block	critical	Validate output
+block	rect
+config	look	"neo"
+config	theme	"redux-color"
+divider	Invalid output
+drawn	yes
+message	Client	Compiler	solid	filled	Compile
+message	Compiler	Client	dashed	cross	Diagnostic
+message	Compiler	Client	dashed	filled	Artifact
+message	Compiler	Runtime	solid	filled	Execute tasks
+message	Runtime	Compiler	dashed	filled	Reports
+type	sequence

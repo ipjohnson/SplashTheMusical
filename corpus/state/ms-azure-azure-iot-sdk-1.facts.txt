@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 35468b0e6d59affb
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Accepted	Completed	none	arrow	solid	PUBACK, callback(result)
+edge	Accepted	Completed	none	arrow	solid	session ends, callback(AZ_IOT_ERR_NOT_CONNECTED)
+edge	Accepted	Dropped	none	arrow	solid	az_iot_connection_client_deinit(), no callback
+edge	Refused	[*]end@root	none	arrow	solid	nothing sent, no callback
+edge	[*]start@root	Accepted	none	arrow	solid	send() == AZ_IOT_OK
+edge	[*]start@root	Refused	none	arrow	solid	send() != AZ_IOT_OK
+node	Accepted	Accepted	rounded
+node	Completed	Completed	rounded
+node	Dropped	Dropped	rounded
+node	Refused	Refused	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+type	stateDiagram

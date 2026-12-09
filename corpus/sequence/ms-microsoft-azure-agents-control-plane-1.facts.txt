@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d93f30cc18d63b57
+accept	yes
+actor	Agent	User Security Agent	participant
+actor	Entra	Entra ID	participant
+actor	Facts	Fabric IQ Facts	participant
+actor	Sentinel	Sentinel	participant
+actor	Trigger	Scheduled/Event Trigger	participant
+block	alt	Anomaly detected
+block	alt	Critical risk
+block	loop	For each active user
+config	look	"neo"
+config	theme	"redux-color"
+divider	High risk
+divider	Medium risk
+drawn	yes
+message	Agent	Agent	solid	filled	Generate summary report
+message	Agent	Agent	solid	filled	Log for monitoring
+message	Agent	Agent	solid	filled	Request HITL approval for block_user()
+message	Agent	Agent	solid	filled	create_security_incident()
+message	Agent	Agent	solid	filled	create_security_incident()
+message	Agent	Agent	solid	filled	detect_anomalies(user_id)
+message	Agent	Agent	solid	filled	get_risk_score(user_id)
+message	Agent	Entra	solid	filled	get_auth_events(user_id)
+message	Agent	Entra	solid	filled	get_user_profile(user_id)
+message	Agent	Facts	solid	filled	get_user_security_facts()
+message	Agent	Sentinel	solid	filled	Correlate with other signals
+message	Facts	Agent	dashed	filled	User security ontology facts
+message	Trigger	Agent	solid	filled	Anomaly detection run
+note	over	Agent	Human reviews in Agent 365
+type	sequence

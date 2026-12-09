@@ -1,0 +1,32 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d1f27c3b15405d73
+box	edge	AGW --> APIM	788	177.75	47.563	0
+box	edge	APIM --> APIM	894.229	135.25	42.667	20
+box	edge	APIM --> B	991.562	130	307.563	45.25
+box	edge	APIM --> DIR	991.562	34.5	307.563	135.75
+box	edge	APIM --> EH	991.562	185.25	307.563	125.25
+box	edge	APIM --> KV	991.562	180.25	307.563	45.25
+box	edge	AS --> C	360	73.75	276	18.583
+box	edge	C --> AGW	356	98.583	276	79.167
+box	edge	C --> AS	356	39.833	276	46.25
+box	edge	U --> C	164	92.333	36	0
+box	edge-label	APIM --> APIM	828	110.25	175.125	21
+box	edge-label	APIM --> B	1063.125	108.5	200	42
+box	edge-label	APIM --> DIR	1109.805	23.5	106.641	21
+box	edge-label	APIM --> EH	1128.875	299.5	68.5	21
+box	edge-label	APIM --> KV	1109.805	214.5	106.641	21
+box	edge-label	AS --> C	396	70.833	200	42
+box	edge-label	C --> AGW	455.914	166.75	80.172	21
+box	edge-label	C --> AS	453.586	28.833	84.828	21
+box	node	AGW	636	144.75	152	66
+box	node	APIM	839.563	155.25	152	45
+box	node	AS	636	33.083	152	66
+box	node	B	1303.125	97	152	66
+box	node	C	204	69.833	152	45
+box	node	DIR	1303.125	12	152	45
+box	node	EH	1303.125	288	152	45
+box	node	KV	1303.125	203	152	45
+box	node	U	12	69.833	152	45
+canvas	4	4	1459.125	337
+font	Liberation Sans	588

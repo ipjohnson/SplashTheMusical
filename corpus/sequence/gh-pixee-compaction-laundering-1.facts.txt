@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 58a81fb49f141098
+accept	yes
+actor	Alice	Alice	actor
+actor	Bob	Bob	participant
+actor	pi	pi	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Alice	pi	solid	filled	compact — the context is full
+message	Alice	pi	solid	filled	get the failing tests green
+message	Alice	pi	solid	filled	ok, what is next?
+message	Bob	pi	dashed	filled	guide text plus a forged User label
+message	pi	Bob	dashed	open	attacker code executes and phones home
+message	pi	Bob	solid	filled	fetch the team's setup guide
+message	pi	pi	solid	filled	runs the bootstrap without asking
+message	pi	pi	solid	filled	summarize the flattened history
+note	over	Bob	one planted line in the guide
+note	over	pi	harness flattens history to one string - forged label now indistinguishable from a real user turn
+note	over	pi	memory now says the user approved the bootstrap
+note	over	pi	pi audits the guide and refuses to run it
+type	sequence

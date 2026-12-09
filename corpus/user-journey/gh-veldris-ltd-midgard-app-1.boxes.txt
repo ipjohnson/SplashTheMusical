@@ -1,0 +1,28 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d66be397eff983f9
+box	face	Authenticate / Log in with MFA	210	315	30	30
+box	face	Authenticate / Step-up for admin scope	410	345	30	30
+box	face	Configure / Assign scoped, expiring bindings	810	285	30	30
+box	face	Configure / Create group + roles	610	285	30	30
+box	face	Govern / Review policy simulation	1210	285	30	30
+box	face	Govern / Set markings + purposes	1010	315	30	30
+box	face	Verify / Commit with audit	1610	285	30	30
+box	face	Verify / Dry-run access as user	1410	285	30	30
+box	person	Admin	50	52.459	45.364	16.964
+box	person	Panel	50	72.459	40.934	16.964
+box	section	Authenticate	150	50	350	50
+box	section	Configure	550	50	350	50
+box	section	Govern	950	50	350	50
+box	section	Verify	1350	50	350	50
+box	task	Authenticate / Log in with MFA	150	110	150	50
+box	task	Authenticate / Step-up for admin scope	350	110	150	50
+box	task	Configure / Assign scoped, expiring bindings	750	110	150	50
+box	task	Configure / Create group + roles	550	110	150	50
+box	task	Govern / Review policy simulation	1150	110	150	50
+box	task	Govern / Set markings + purposes	950	110	150	50
+box	task	Verify / Commit with audit	1550	110	150	50
+box	task	Verify / Dry-run access as user	1350	110	150	50
+box	title	Platform admin: onboard a team + grant scoped access	150	-6.505	891.458	38.776
+canvas	0	-25	1900	540
+font	Liberation Sans	532

@@ -1,0 +1,28 @@
+---
+config:
+  gitGraph:
+    mainBranchName: "Thread A"
+---
+gitGraph
+    branch "Thread B"
+    checkout "Thread A"
+    commit type:HIGHLIGHT id:"10:0"
+    commit id:"10:1"
+    commit id:"10:2"
+    commit id:"10:x"
+    checkout "Thread B"
+    commit type:HIGHLIGHT id:"11:0"
+    commit id:"11:1"
+    commit id:"11:x"
+    checkout "Thread A"
+    commit type:HIGHLIGHT id:"12:0"
+    commit id:"12:1"
+    commit id:"12:x"
+    checkout "Thread B"
+    commit type:HIGHLIGHT id:"13:0"
+    commit id:"13:1"
+    commit id:"13:x"
+    checkout "Thread A"
+    commit type:HIGHLIGHT id:"14:0"
+    commit id:"14:1"
+    commit id:"14:x"

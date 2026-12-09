@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2466140a6509d70c
+accept	yes
+actor	A	.NET app	participant
+actor	B	Credential chain	participant
+actor	C	TokenCredential instance	participant
+block	break	when Result is AccessToken
+block	loop	Traverse TokenCredential collection until AccessToken received
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	A	B	solid	filled	Authenticate to Microsoft Entra ID
+message	B	A	dashed	filled	AccessToken
+message	B	B	solid	filled	GetToken
+message	B	C	solid	filled	Fetch token
+message	C	B	dashed	filled	Result
+message	C	C	solid	filled	GetToken
+type	sequence

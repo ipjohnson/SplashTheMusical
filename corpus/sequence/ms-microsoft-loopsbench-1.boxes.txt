@@ -1,0 +1,57 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7e492908964c2ec2
+box	actor	App	251	0	150	90
+box	actor	DB	990	0	150	90
+box	actor	IdP	764	0	176	90
+box	actor	KC	534	0	150	90
+box	actor	User	0	0	150	90
+box	actor-bottom	App	251	1184	150	90
+box	actor-bottom	DB	990	1184	150	90
+box	actor-bottom	IdP	764	1184	176	90
+box	actor-bottom	KC	534	1184	150	90
+box	actor-bottom	User	0	1184	150	90
+box	message	App --> DB	333	803	725	0
+box	message	App --> KC	333	668	269	0
+box	message	App --> KC #2	333	1029	269	0
+box	message	App --> User	82	225	249	0
+box	message	App --> User #2	82	847	249	0
+box	message	App --> User #3	82	1164	249	0
+box	message	IdP --> KC	616	489	241	0
+box	message	KC --> App	333	712	281	0
+box	message	KC --> App #2	333	1073	281	0
+box	message	KC --> IdP	616	401	229	0
+box	message	KC --> User	82	313	532	0
+box	message	KC --> User #2	82	580	532	0
+box	message	User --> App	82	181	237	0
+box	message	User --> App #2	82	624	237	0
+box	message	User --> App #3	82	938	237	0
+box	message	User --> IdP	82	445	763	0
+box	message	User --> KC	82	269	520	0
+box	message	User --> KC #2	82	357	520	0
+box	message-text	App --> DB	604.551	779.991	176.897	17.553
+box	message-text	App --> KC	372.548	644.991	184.904	17.553
+box	message-text	App --> KC #2	374.475	1005.991	181.049	17.545
+box	message-text	App --> User	130.676	201.991	146.67	17.553
+box	message-text	App --> User #2	113.327	823.991	181.346	17.553
+box	message-text	App --> User #3	130.663	1140.991	146.673	17.553
+box	message-text	IdP --> KC	647.553	465.991	172.894	17.398
+box	message-text	KC --> App	364.56	688.991	212.88	17.398
+box	message-text	KC --> App #2	430.989	1049.991	80.021	17.398
+box	message-text	KC --> IdP	676.448	377.991	103.104	17.398
+box	message-text	KC --> User	277.879	289.991	134.242	17.553
+box	message-text	KC --> User #2	261.445	556.991	167.111	17.398
+box	message-text	User --> App	127.332	157.991	141.335	17.553
+box	message-text	User --> App #2	161.993	600.991	72.014	17.398
+box	message-text	User --> App #3	126.443	914.991	143.114	17.553
+box	message-text	User --> IdP	416.541	421.991	88.918	17.398
+box	message-text	User --> KC	290.537	245.991	96.925	17.553
+box	message-text	User --> KC #2	235.464	333.991	207.072	17.553
+box	note	Create signed JWT cookie	222.5	722	207	37
+box	note	Create/update user session	501	499	216	37
+box	note	Extract user context	245.5	1083	161	37
+box	note	OAuth 2.0 / OIDC Authentication Flow	50	100	1040	37
+box	note	Subsequent Requests	50	857	1040	37
+box	note	Verify JWT signature	242.5	948	167	37
+canvas	-50	-10	1240	1325
+font	Liberation Sans	1386

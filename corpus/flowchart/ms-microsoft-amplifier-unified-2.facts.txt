@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5aa66f073dd26cd0
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	N	none	arrow	solid
+edge	A	S	none	arrow	solid
+edge	H	A	none	arrow	solid	ACP
+edge	H	I	none	arrow	solid
+edge	H	O	none	arrow	solid	ACP
+edge	H	R	none	arrow	solid
+edge	T	H	none	arrow	solid	AHP
+edge	W	H	none	arrow	solid	AHP
+edge	X	H	none	arrow	solid	AHP
+edge	Z	A	none	arrow	solid	ACP
+node	A	Amplifier ACP adapter	rect
+node	H	Generic durable host	rect
+node	I	On-disk catalog index and receipts	rect
+node	N	Native modular Amplifier runtime	rect
+node	O	Copilot / Codex / Claude adapters	rect
+node	R	Resources and optional capabilities	rect
+node	S	Native session storage	rect
+node	T	TUI client and local storage	rect
+node	W	Web client and local storage	rect
+node	X	Other AHP clients	rect
+node	Z	Independent ACP client	rect
+type	flowchart-v2

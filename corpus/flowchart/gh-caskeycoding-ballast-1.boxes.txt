@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 82e340b0b11f806e
+box	edge	__start__ --> retrieve	172.917	52.797	0	36
+box	edge	critic --> __end__	218	399.984	37.97	122.797
+box	edge	critic --> fallback	250.5	399.984	67.987	36
+box	edge	critic --> rewrite_query	119.5	399.984	66	36
+box	edge	fallback --> __end__	306.03	486.781	44.957	36
+box	edge	generate --> critic	218	313.187	41.205	36
+box	edge	generate --> fallback	302.539	313.187	48.448	122.797
+box	edge	grade_documents --> fallback	298	226.391	85.487	209.594
+box	edge	grade_documents --> generate	265.5	226.391	15.372	36
+box	edge	grade_documents --> rewrite_query	87	226.391	146	209.594
+box	edge	retrieve --> grade_documents	194.583	139.594	70.917	36
+box	edge	rewrite_query --> retrieve	54.5	143.594	96.75	296.391
+box	edge-label	critic --> __end__	202	452.883	31.141	21
+box	node	__end__	195.911	526.781	170.178	40.797
+box	node	__start__	87.828	12	170.178	40.797
+box	node	critic	143	353.187	150	46.797
+box	node	fallback	275.987	439.984	150	46.797
+box	node	generate	205.872	266.391	150	46.797
+box	node	grade_documents	190.5	179.594	150	46.797
+box	node	retrieve	97.917	92.797	150	46.797
+box	node	rewrite_query	12	439.984	150	46.797
+canvas	4	4	429.987	571.578
+font	Liberation Sans	158

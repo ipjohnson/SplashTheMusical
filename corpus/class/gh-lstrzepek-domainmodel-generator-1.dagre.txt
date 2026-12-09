@@ -1,0 +1,24 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e84c4ead2703e9d9
+layout	1
+graph	TB	50	20	50	8	8
+node	Sale		190.546875	114
+node	Customer		253.1796875	219
+node	Address		138.015625	135
+node	CustomerType		140.5859375	156
+node	ContactDetails		122.03125	81
+edge	Sale	Customer	id_Sale_Customer_1	1	1	0	0	10	c
+edge	Customer	ContactDetails	id_Customer_ContactDetails_2	1	1	0	0	10	c
+edge	Customer	Address	id_Customer_Address_3	1	1	0	0	10	c
+edge	Customer	CustomerType	id_Customer_CustomerType_4	1	1	0	0	10	c
+size	516.6328125	605
+place	Sale	249.0390625	65	190.546875	114
+place	Customer	249.0390625	281.5	253.1796875	219
+place	Address	249.0390625	519	138.015625	135
+place	CustomerType	438.33984375	519	140.5859375	156
+place	ContactDetails	69.015625	519	122.03125	81
+route	Sale	Customer	id_Sale_Customer_1			249.0390625,122 249.0390625,147 249.0390625,172
+route	Customer	ContactDetails	id_Customer_ContactDetails_2			122.44921875,376.0784294579699 69.015625,416 69.015625,478.5
+route	Customer	Address	id_Customer_Address_3			249.0390625,391 249.0390625,416 249.0390625,451.5
+route	Customer	CustomerType	id_Customer_CustomerType_4			375.62890625,371.4432842904604 438.33984375,416 438.33984375,441

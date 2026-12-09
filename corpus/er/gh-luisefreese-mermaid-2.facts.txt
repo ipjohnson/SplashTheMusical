@@ -1,0 +1,35 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9d89c476434f39d7
+accept	yes
+attribute	Contact	guid	ContactId	PK
+attribute	Contact	string	EmailPrimary
+attribute	Contact	string	FullName
+attribute	Task	datetime	CreatedOn
+attribute	Task	guid	TaskId	PK
+attribute	Task	string	Description
+attribute	Task	string	Subject
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	Contact	Contact
+entity	Task	Task
+label	Contact
+label	ContactId
+label	CreatedOn
+label	Description
+label	EmailPrimary
+label	FullName
+label	Subject
+label	Task
+label	TaskId
+label	assigned_to
+label	datetime
+label	guid
+label	guid
+label	string
+label	string
+label	string
+label	string
+relation	Task	Contact	one	zero-or-more	identifying	assigned_to
+type	er

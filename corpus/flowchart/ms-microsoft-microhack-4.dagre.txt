@@ -1,0 +1,42 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2e6ac866c9167a22
+layout	1
+graph	LR	50	20	50	8	8
+node	Backend		0	0
+node	Gateway		0	0
+node	Connection		0	0
+node	Foundry		0	0
+node	Project	Foundry	152	45
+node	Agent	Foundry	152	45
+node	Conn	Connection	152	45
+node	Creds	Connection	152	45
+node	APIM	Gateway	152	66
+node	Policy	Gateway	152	45
+node	AOAI	Backend	152	45
+node	Models	Backend	152	45
+edge	Project	Conn	L_Project_Conn_0	1	1	0	0	10	c
+edge	Agent	Conn	L_Agent_Conn_0	1	1	0	0	10	c
+edge	Conn	APIM	L_Conn_APIM_0	1	1	0	0	10	c
+edge	APIM	Policy	L_APIM_Policy_0	1	1	0	0	10	c
+edge	Policy	AOAI	L_Policy_AOAI_0	1	1	0	0	10	c
+edge	Policy	Models	L_Policy_Models_0	1	1	0	0	10	c
+size	1176	273.5
+place	Backend	1067	113	202	210
+place	Gateway	714	108	404	193
+place	Connection	361	141.125	202	248.75
+place	Foundry	109	113	202	210
+place	Project	109	65.5	152	45
+place	Agent	109	160.5	152	45
+place	Conn	361	113	152	45
+place	Creds	361	208	152	45
+place	APIM	613	113	152	66
+place	Policy	815	113	152	45
+place	AOAI	1067	65.5	152	45
+place	Models	1067	160.5	152	45
+route	Project	Conn	L_Project_Conn_0			185,65.5 210,65.5 235,65.5 260,65.5 313.1578947368421,90.5
+route	Agent	Conn	L_Agent_Conn_0			185,160.5 210,160.5 235,160.5 260,160.5 313.1578947368421,135.5
+route	Conn	APIM	L_Conn_APIM_0			437,113 462,113 487,113 512,113 537,113
+route	APIM	Policy	L_APIM_Policy_0			689,113 714,113 739,113
+route	Policy	AOAI	L_Policy_AOAI_0			862.8421052631579,90.5 916,65.5 941,65.5 966,65.5 991,65.5
+route	Policy	Models	L_Policy_Models_0			862.8421052631579,135.5 916,160.5 941,160.5 966,160.5 991,160.5

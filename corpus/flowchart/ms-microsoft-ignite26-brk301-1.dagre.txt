@@ -1,0 +1,52 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 560fdfe8ce60a3f6
+layout	1
+graph	LR	50	20	50	8	8
+node	Guest		152	45
+node	Service		152	66
+node	Knowledge		152	108
+node	Operations		152	66
+node	Workplace		152	87
+node	Chat		152	66
+node	Payroll		152	45
+node	Treasurer		152	45
+node	Human		152	66
+node	FinanceIQ		152	66
+node	Ledger		152	108
+node	Projection		152	66
+edge	Guest	Service	L_Guest_Service_0	1	1	0	0	10	c
+edge	Service	Knowledge	L_Service_Knowledge_0	1	1	0	0	10	c
+edge	Service	Operations	L_Service_Operations_0	1	1	0	0	10	c
+edge	Service	Workplace	L_Service_Workplace_0	1	1	0	0	10	c
+edge	Chat	Payroll	L_Chat_Payroll_0	1	1	0	0	10	c
+edge	Chat	Treasurer	L_Chat_Treasurer_0	1	1	0	0	10	c
+edge	Human	Chat	L_Human_Chat_0	1	1	0	0	10	c
+edge	Payroll	FinanceIQ	L_Payroll_FinanceIQ_0	1	1	0	0	10	c
+edge	Treasurer	FinanceIQ	L_Treasurer_FinanceIQ_0	1	1	0	0	10	c
+edge	Treasurer	Ledger	L_Treasurer_Ledger_0	1	1	0	0	10	c
+edge	Ledger	Projection	L_Ledger_Projection_0	1	1	0	0	10	c
+size	976	650.5
+place	Guest	84	199	152	45
+place	Service	286	199	152	66
+place	Knowledge	488	62	152	108
+place	Operations	488	199	152	66
+place	Workplace	488	325.5	152	87
+place	Chat	286	520	152	66
+place	Payroll	488	441.5	152	45
+place	Treasurer	488	578.5	152	45
+place	Human	84	520	152	66
+place	FinanceIQ	690	451.5	152	66
+place	Ledger	690	588.5	152	108
+place	Projection	892	588.5	152	66
+route	Guest	Service	L_Guest_Service_0			160,199 185,199 210,199
+route	Service	Knowledge	L_Service_Knowledge_0			310.3284671532847,166 387,62 412,62
+route	Service	Operations	L_Service_Operations_0			362,199 387,199 412,199
+route	Service	Workplace	L_Service_Workplace_0			312.3478260869565,232 387,325.5 412,325.5
+route	Chat	Payroll	L_Chat_Payroll_0			328.45859872611464,487 387,441.5 412,441.5
+route	Chat	Treasurer	L_Chat_Treasurer_0			342.97435897435895,553 387,578.5 412,578.5
+route	Human	Chat	L_Human_Chat_0			160,520 185,520 210,520
+route	Payroll	FinanceIQ	L_Payroll_FinanceIQ_0			564,441.5 589,441.5 614,443.9752475247525
+route	Treasurer	FinanceIQ	L_Treasurer_FinanceIQ_0			521.1751824817518,556 589,510 633.025641025641,484.5
+route	Treasurer	Ledger	L_Treasurer_Ledger_0			564,586.0247524752475 589,588.5 614,588.5
+route	Ledger	Projection	L_Ledger_Projection_0			766,588.5 791,588.5 816,588.5

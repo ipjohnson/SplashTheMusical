@@ -1,0 +1,38 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 282717b46b5fc15e
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Create	Timer	none	arrow	solid	Set timer
+edge	Exist	Create	none	arrow	solid	No
+edge	Exist	State	none	arrow	solid	Yes
+edge	MergePR	UpdateLastBuild	none	arrow	solid
+edge	PolicyState	MergePR	none	arrow	solid	✅ Everything green
+edge	PolicyState	TagPeople	none	arrow	solid	❌ Failed checks
+edge	PolicyState	Timer	none	arrow	solid	⏳ Pending policies
+edge	PolicyState	UpdatePR	none	arrow	solid	❌ Conflict
+edge	State	CleanUp	none	arrow	solid	🔴 Closed
+edge	State	PolicyState	none	arrow	solid	🟢 Open
+edge	State	UpdateLastBuild	none	arrow	solid	🟣 Merged
+edge	SubscriptionTrigger	Exist	none	arrow	solid
+edge	TagPeople	UpdatePR	none	arrow	solid
+edge	Timer	State	none	arrow	solid	Check PR
+edge	UpdatePR	Timer	none	arrow	solid	Set timer
+group	Legend	Legend	EndOfFlow,ExternalImpulse,MaestroAction
+node	CleanUp	Clean up branch	circle
+node	Create	Create a new PR	rounded
+node	EndOfFlow	End of flow	circle
+node	Exist	Does a PR already exist?	diam
+node	ExternalImpulse	Trigger	rounded
+node	MaestroAction	Action	rounded
+node	MergePR	Merge PR	rounded
+node	PolicyState	What state are the check policies in?	diam
+node	State	What state is the PR in?	diam
+node	SubscriptionTrigger	Subscription is triggered	rounded
+node	TagPeople	Notify/tag people	rounded
+node	Timer	Periodic timer	rounded
+node	UpdateLastBuild	Update LastAppliedBuild in BAR	circle
+node	UpdatePR	Update PR, if possible	rounded
+type	flowchart-v2

@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ee261274e73f46d7
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	form	report	none	arrow	solid
+edge	license	report	none	arrow	solid
+edge	model	scheduler	none	arrow	solid
+edge	queue	model	none	arrow	solid
+edge	report	blob	none	arrow	solid
+edge	scheduler	validate	none	arrow	solid
+edge	validate	form	none	arrow	solid
+edge	validate	license	none	arrow	solid
+node	blob	Blob report	cyl
+node	form	Inspect signed request	rect
+node	license	Inspect license	rect
+node	model	Model plans workflow	hex
+node	queue	Queue request	fr-rect
+node	report	Build report	rect
+node	scheduler	Durable Task Scheduler	cyl
+node	validate	Validate	rect
+type	flowchart-v2

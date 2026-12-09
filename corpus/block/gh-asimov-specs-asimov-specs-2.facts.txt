@@ -1,0 +1,43 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 733f58cd1dc80d36
+accept	yes
+block	Input	Prompt	lean-r	1
+block	Options	Options	trap-b	1
+block	Output	Query	lean-r	1
+block	Program	Compiler	rect	1
+block	State	Environment	cyl	1
+drawn	yes
+edge	Input	Program	none	arrow	input
+edge	Options	Program	none	arrow
+edge	Program	Output	none	arrow	output
+edge	State	Program	none	arrow
+label	Compiler
+label	Environment
+label	Options
+label	Prompt
+label	Query
+label	input
+label	output
+preamble-title	Data flow for compilers
+space		1
+space		1
+space		2
+space		2
+space		2
+space		2
+space		2
+space		2
+space		2
+space		2
+space		5
+space		5
+space		5
+space		5
+space		5
+space		5
+space		5
+space		5
+space		5
+space		5
+type	block

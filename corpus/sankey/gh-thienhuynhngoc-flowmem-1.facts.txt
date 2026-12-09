@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 029f7ab0435321ba
+accept	yes
+drawn	yes
+flow	Codebase	File Scanner	10
+flow	Codebase	Git History	10
+flow	Codebase	Import Graph Parser	20
+flow	Codebase	Metrics Analyzer	15
+flow	Codebase	Python AST Parser	30
+flow	Codebase	TODO Scanner	15
+flow	File Scanner	pie	10
+flow	Git History	gitGraph	10
+flow	Import Graph Parser	flowchart	20
+flow	Metrics Analyzer	quadrantChart	15
+flow	Python AST Parser	classDiagram	30
+flow	TODO Scanner	mindmap	15
+label	Codebase
+label	File Scanner
+label	Git History
+label	Import Graph Parser
+label	Metrics Analyzer
+label	Python AST Parser
+label	TODO Scanner
+label	classDiagram
+label	flowchart
+label	gitGraph
+label	mindmap
+label	pie
+label	quadrantChart
+preamble-config	theme	"default"
+type	sankey

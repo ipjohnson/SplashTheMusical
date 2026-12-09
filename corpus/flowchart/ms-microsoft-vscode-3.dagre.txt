@@ -1,0 +1,78 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ff2543e4bb6dbe8e
+layout	1
+graph	TB	50	20	50	8	8
+node	Group		0	0
+node	Composer		152	66
+node	Setup		152	129
+node	Service		203.96875	87
+node	A1	Group	152	66
+node	A2	Group	152	66
+node	AN	Group	152	66
+node	Judge	Group	152	87
+node	Synthesis	Group	152	129
+node	Grid		152	87
+node	Terminal		213	213
+node	Manifest		152	171
+node	Context		152	87
+node	Verdict		152	66
+node	Result		152	87
+edge	Composer	Setup	L_Composer_Setup_0	1	1	0	0	10	c
+edge	Setup	Service	L_Setup_Service_0	1	1	170.4375	21	10	c
+edge	Service	A1	L_Service_A1_0	1	1	206.25	21	10	c
+edge	Service	A2	L_Service_A2_0	1	1	206.25	21	10	c
+edge	Service	AN	L_Service_AN_0	1	1	206.25	21	10	c
+edge	Service	Grid	L_Service_Grid_0	1	1	110.515625	21	10	c
+edge	Grid	A1	L_Grid_A1_0	1	1	0	0	10	c
+edge	Grid	A2	L_Grid_A2_0	1	1	0	0	10	c
+edge	Grid	AN	L_Grid_AN_0	1	1	0	0	10	c
+edge	A1	Terminal	L_A1_Terminal_0	1	1	0	0	10	c
+edge	A2	Terminal	L_A2_Terminal_0	1	1	0	0	10	c
+edge	AN	Terminal	L_AN_Terminal_0	1	1	0	0	10	c
+edge	Terminal	Judge	L_Terminal_Judge_0	1	1	177.453125	21	10	c
+edge	Judge	Manifest	L_Judge_Manifest_0	1	1	200	42	10	c
+edge	Manifest	Judge	L_Manifest_Judge_0	1	1	0	0	10	c
+edge	Judge	Context	L_Judge_Context_0	1	1	200	84	10	c
+edge	Context	Judge	L_Context_Judge_0	1	1	0	0	10	c
+edge	Judge	Verdict	L_Judge_Verdict_0	1	1	200	42	10	c
+edge	Verdict	Result	L_Verdict_Result_0	1	1	133.09375	21	10	c
+edge	Result	A1	L_Result_A1_0	1	1	140.0625	21	10	c
+edge	Result	Synthesis	L_Result_Synthesis_0	1	1	200	42	10	c
+size	1485.625	1848
+place	Group	461.125	1229.5	851	1221
+place	Composer	444.4375	41	152	66
+place	Setup	444.4375	188.5	152	129
+place	Service	444.4375	367.5	203.96875	87
+place	A1	146.625	677	152	66
+place	A2	452.203125	677	152	66
+place	AN	775.625	677	152	66
+place	Judge	518.890625	1087.5	152	87
+place	Synthesis	473.875	1750.5	152	129
+place	Grid	551.5	525.5	152	87
+place	Terminal	1028.125	866.5	213	213
+place	Manifest	997.625	1350.5	152	171
+place	Context	1199.625	1350.5	152	87
+place	Verdict	1401.625	1350.5	152	66
+place	Result	1401.625	1550.5	152	87
+route	Composer	Setup	L_Composer_Setup_0			444.4375,74 444.4375,99 444.4375,124
+route	Setup	Service	L_Setup_Service_0	444.4375	288.5	444.4375,253 444.4375,288.5 444.4375,324
+route	Service	A1	L_Service_A1_0	111.125	525.5	342.453125,391.67180761297584 111.125,446.5 111.125,525.5 111.125,594 111.125,619 126.42672413793103,644
+route	Service	A2	L_Service_A2_0	337.375	525.5	385.4853639240506,411 337.375,446.5 337.375,525.5 337.375,594 337.375,619 386.8698814655172,644
+route	Service	AN	L_Service_AN_0	765.625	525.5	546.421875,392.5843062852695 765.625,446.5 765.625,525.5 765.625,594 765.625,619 769.9353448275862,644
+route	Service	Grid	L_Service_Grid_0	551.5	446.5	503.3896360759494,411 551.5,446.5 551.5,482
+route	Grid	A1	L_Grid_A1_0			475.5,542.7526926263463 249.75,594 249.75,619 205.29956896551724,644
+route	Grid	A2	L_Grid_A2_0			551.5,569 551.5,594 551.5,619 508.69962284482756,644
+route	Grid	AN	L_Grid_AN_0			627.5,544.8082985628188 821.125,594 821.125,619 801.5129310344828,644
+route	A1	Terminal	L_A1_Terminal_0			205.29956896551724,710 249.75,735 921.625,848.5077083667898
+route	A2	Terminal	L_A2_Terminal_0			452.203125,710 452.203125,735 921.625,842.1828996988523
+route	AN	Terminal	L_AN_Terminal_0			775.625,710 775.625,735 921.625,811.0356435643564
+route	Terminal	Judge	L_Terminal_Judge_0	518.890625	1008.5	921.625,896.1975238562793 518.890625,1008.5 518.890625,1044
+route	Judge	Manifest	L_Judge_Manifest_0	278.890625	1198	442.890625,1122.4916666666666 278.890625,1198 921.625,1334.3744320528708
+route	Manifest	Judge	L_Manifest_Judge_0			921.625,1331.1425011091103 398.890625,1198 471.65080599547514,1131
+route	Judge	Context	L_Judge_Context_0	518.890625	1198	518.890625,1131 518.890625,1198 1123.625,1333.474269515918
+route	Context	Judge	L_Context_Judge_0			1123.625,1329.830676846769 638.890625,1198 566.1304440045249,1131
+route	Judge	Verdict	L_Judge_Verdict_0	758.890625	1198	594.890625,1122.4916666666666 758.890625,1198 1325.625,1332.4676674364896
+route	Verdict	Result	L_Verdict_Result_0	1401.625	1471.5	1401.625,1383.5 1401.625,1471.5 1401.625,1507
+route	Result	A1	L_Result_A1_0	136.140625	1087.5	1325.625,1545.7555716067218 136.140625,1471.5 136.140625,1350.5 136.140625,1198 136.140625,1087.5 136.140625,1008.5 136.140625,866.5 136.140625,735 140.6597521551724,710
+route	Result	Synthesis	L_Result_Synthesis_0	473.875	1640	1325.625,1557.8317165184587 473.875,1640 473.875,1686

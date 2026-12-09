@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9794561ca7be1698
+accept	no
+# error KaTeX parse error: Undefined control sequence: \fooa at position 1: \̲f̲o̲o̲a̲

@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bb9980f275478cea
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	BAYES	BI	none	arrow	solid
+edge	BAYES	CM	none	none	solid
+edge	BAYES	M1	none	arrow	solid
+edge	BAYES	M2	none	arrow	solid
+edge	BAYES	M3	none	arrow	solid
+edge	BP	BAYES	none	arrow	solid
+edge	CP	BAYES	none	arrow	solid
+node	BAYES	Bayes updating	rect
+node	BI	Bayesian inference	rect
+node	BP	Basic probability	rect
+node	CM	Confusion matrix thresholds	rect
+node	CP	Conditional probability	rect
+node	M1	Positive evidence means high probability	rect
+node	M2	Sensitivity is treated as posterior	rect
+node	M3	Base rate is ignored	rect
+type	flowchart-v2

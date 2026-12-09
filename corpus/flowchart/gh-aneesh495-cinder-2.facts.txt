@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3f70c55aca326fd9
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	C	H	none	arrow	solid
+edge	CC	ELF	none	arrow	solid
+edge	ELF	L	none	arrow	solid
+edge	H	CC	none	arrow	solid
+edge	H	T	none	arrow	solid
+edge	L	LIBC	none	arrow	solid
+edge	LIBC	N	none	arrow	solid
+edge	R	N	none	arrow	solid
+edge	T	N	none	arrow	solid
+node	C	Compiler C modules	rect
+node	CC	Original Cinder frontend and encoder	rect
+node	ELF	Owned non-PIE ELF objects	rect
+node	H	Authored Linux LP64 headers	rect
+node	L	Explicit cc linker boundary	rect
+node	LIBC	Verified system libc ABI	rect
+node	N	Native runtime observations	rect
+node	R	System-header GCC and Clang probes	rect
+node	T	Source-bound prototype and layout contracts	rect
+type	flowchart-v2

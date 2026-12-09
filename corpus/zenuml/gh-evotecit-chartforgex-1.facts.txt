@@ -1,0 +1,71 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cd0a2467210be813
+accept	yes
+comment	Accept the request
+drawn	yes
+fragment	alt	valid && !cancelled
+fragment	critical	commitLock
+fragment	loop	retries < 3
+fragment	opt	notify
+fragment	par
+fragment	try
+group	Application	User,Service
+icon	Service
+icon	Store
+icon	User
+label	Accept the request
+label	Application
+label	Bus
+label	Checkout occurrences
+label	Service
+label	Store
+label	User
+label	accepted
+label	catch(StorageError error)
+label	checkout(order)
+label	close()
+label	commit()
+label	commitLock
+label	confirmed
+label	declined
+label	else
+label	finally
+label	flush()
+label	notify
+label	notify(order)
+label	ready(order)
+label	receipt
+label	receipt:Receipt
+label	recover(error)
+label	retries < 3
+label	retry(order)
+label	save(order)
+label	saved
+label	valid && !cancelled
+label	«order»
+message	async	Service	Bus	notify(order)
+message	async	Service	Bus	ready(order)
+message	create	Service	receipt:Receipt	«order»
+message	return	Service	User	accepted
+message	return	Service	User	confirmed
+message	return	Service	User	declined
+message	return	receipt:Receipt	Service	receipt
+message	return	receipt:Receipt	Service	saved
+message	sync	Service	Store	close()
+message	sync	Service	Store	commit()
+message	sync	Service	Store	flush()
+message	sync	Service	Store	recover(error)
+message	sync	Service	Store	retry(order)
+message	sync	User	Service	checkout(order)
+message	sync	receipt:Receipt	Store	save(order)
+participant	0	User	User
+participant	1	Service	Service
+participant	2	Store	Store
+participant	3	Bus	Bus
+participant	4	receipt:Receipt	receipt:Receipt
+section	alt	else
+section	try	catch(StorageError error)
+section	try	finally
+title	Checkout occurrences
+type	zenuml

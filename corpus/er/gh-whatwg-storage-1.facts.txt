@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 28029ae062ee6a61
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	Storage bottle	Storage bottle
+entity	Storage bucket	Storage bucket
+entity	Storage shed	Storage shed
+entity	Storage shelf	Storage shelf
+entity	Traversable navigable	Traversable navigable
+entity	User agent	User agent
+label	Storage bottle
+label	Storage bucket
+label	Storage shed
+label	Storage shelf
+label	Traversable navigable
+label	User agent
+label	for each storage endpoint
+label	for each storage key
+label	holds (default)
+label	holds (local)
+label	holds (session)
+relation	Storage bucket	Storage bottle	one	one-or-more	identifying	for each storage endpoint
+relation	Storage shed	Storage shelf	one	zero-or-more	identifying	for each storage key
+relation	Storage shelf	Storage bucket	one	one	identifying	holds (default)
+relation	Traversable navigable	Storage shed	one	one	identifying	holds (session)
+relation	User agent	Storage shed	one	one	identifying	holds (local)
+type	er

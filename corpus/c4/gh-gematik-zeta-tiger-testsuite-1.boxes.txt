@@ -1,0 +1,35 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7c10b7f90313b75f
+box	boundary	guard	566	651.135	316	1419.432
+box	boundary	k8s	150	358.556	782	1762.011
+box	boundary	testdriver	200	651.135	316	392.358
+box	element	authorizationserver	616	1264.672	216	71.179
+box	element	ingress	616	751.135	216	71.179
+box	element	notificationservice	616	1778.208	216	71.179
+box	element	pdpdb	616	1435.85	216	71.179
+box	element	pep	616	922.314	216	71.179
+box	element	pepdb	616	1093.493	216	71.179
+box	element	policyengine	616	1607.029	216	71.179
+box	element	resource	516	458.556	216	86.579
+box	element	sdk	250	922.314	216	71.179
+box	element	telemetry	616	1949.387	216	71.179
+box	element	testdriverApi	250	751.135	216	71.179
+box	element	tigerProxy	200	458.556	216	71.179
+box	element	ts	150	166	216	86.556
+box	rel-label	authorizationserver --> pdpdb	724.165	1380.33	16.669	13.801
+box	rel-label	ingress --> testdriverApi	540.834	781.204	31.333	13.801
+box	rel-label	ingress --> tigerProxy	515.834	634.914	31.333	13.801
+box	rel-label	pep --> pepdb	724.165	1037.972	16.669	13.801
+box	rel-label	pep --> policyengine	723.841	1294.74	81.318	13.801
+box	rel-label	pep --> tigerProxy	515.834	720.504	31.333	13.801
+box	rel-label	sdk --> pep	540.834	952.383	31.333	13.801
+box	rel-label	testdriverApi --> ingress	540.834	781.204	31.333	13.801
+box	rel-label	testdriverApi --> sdk	357.993	866.793	76.017	13.801
+box	rel-label	tigerProxy --> ingress	515.834	634.914	31.333	13.801
+box	rel-label	tigerProxy --> pep	515.834	720.504	31.333	13.801
+box	rel-label	tigerProxy --> resource	465.834	492.475	31.333	13.801
+box	rel-label	ts --> tigerProxy	283.508	350.035	31.333	13.801
+box	title	ZETA Testumgebungen (Kubernetes & kind)	291	6.199	311.516	17.12
+canvas	0	-70	1082	2290.566
+font	Liberation Sans	1112

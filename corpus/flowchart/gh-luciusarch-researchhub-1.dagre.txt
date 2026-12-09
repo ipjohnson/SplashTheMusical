@@ -1,0 +1,24 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ec403a1fb244602d
+layout	1
+graph	LR	50	20	50	8	8
+node	Users		152	129
+node	Browser		152	66
+node	App		152	45
+node	DB		144	85.14869689941406
+node	Evidence		152	66
+edge	Users	Browser	L_Users_Browser_0	1	1	0	0	10	c
+edge	Browser	App	L_Browser_App_0	1	1	0	0	10	c
+edge	App	DB	L_App_DB_0	1	1	0	0	10	c
+edge	Evidence	App	L_Evidence_App_0	1	1	0	0	10	c
+size	766	229.5
+place	Users	84	72.5	152	129
+place	Browser	286	72.5	152	66
+place	App	488	130.5	152	45
+place	DB	686	130.5	144	85.14869689941406
+place	Evidence	286	188.5	152	66
+route	Users	Browser	L_Users_Browser_0			160,72.5 185,72.5 210,72.5
+route	Browser	App	L_Browser_App_0			362,72.5 387,72.5 448.8189655172414,108
+route	App	DB	L_App_DB_0			564,130.5 589,130.5 614,130.5
+route	Evidence	App	L_Evidence_App_0			362,188.5 387,188.5 448.8189655172414,153

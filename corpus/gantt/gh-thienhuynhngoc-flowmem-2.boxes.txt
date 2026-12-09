@@ -1,0 +1,33 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 443af7dc06900d91
+box	section	v1.0 — Released	10	104	84.391	12
+box	section	v1.1 — Planned	10	212	78.281	12
+box	section	v2.0 — Future	10	296	69.703	12
+box	task	v1.0 — Released / 16 Mermaid chart templates	75	98	14	20
+box	task	v1.0 — Released / 8 extraction scripts	75	74	14	20
+box	task	v1.0 — Released / Core SKILL.md (3 modes)	75	50	14	20
+box	task	v1.0 — Released / GitHub Pages landing site	75	146	14	20
+box	task	v1.0 — Released / OSS README + Apache 2.0	75	122	14	20
+box	task	v1.1 — Planned / CI/CD auto-refresh action	138	242	97	20
+box	task	v1.1 — Planned / Go language support	138	170	48	20
+box	task	v1.1 — Planned / Java/Kotlin support	235	218	49	20
+box	task	v1.1 — Planned / Rust language support	186	194	49	20
+box	task	v2.0 — Future / Interactive chart editor	389	290	146	20
+box	task	v2.0 — Future / MCP server mode	291	266	209	20
+box	task	v2.0 — Future / Team memory sync	500	314	209	20
+box	task-text	v1.0 — Released / 16 Mermaid chart templates	94	101.5	136.344	12.283
+box	task-text	v1.0 — Released / 8 extraction scripts	94	77.5	91.703	12.283
+box	task-text	v1.0 — Released / Core SKILL.md (3 modes)	94	53.5	127.781	12.277
+box	task-text	v1.0 — Released / GitHub Pages landing site	94	149.5	127.188	12.283
+box	task-text	v1.0 — Released / OSS README + Apache 2.0	94	125.5	140.938	12.283
+box	task-text	v1.1 — Planned / CI/CD auto-refresh action	240	245.5	124.719	12
+box	task-text	v1.1 — Planned / Go language support	191	173.5	102.75	12.283
+box	task-text	v1.1 — Planned / Java/Kotlin support	289	221.5	93.563	12.283
+box	task-text	v1.1 — Planned / Rust language support	240	197.5	110.688	12.283
+box	task-text	v2.0 — Future / Interactive chart editor	407.578	293.5	108.844	12
+box	task-text	v2.0 — Future / MCP server mode	351.281	269.5	88.438	12
+box	task-text	v2.0 — Future / Team memory sync	556.82	317.5	95.359	12.283
+box	title	FlowMem Development Roadmap	255.945	9	272.109	20
+canvas	0	0	784	388
+font	Liberation Sans	910

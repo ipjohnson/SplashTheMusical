@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c4c884abc59a82a4
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Browser	YARP	none	arrow	solid
+edge	YARP	Vite	none	arrow	solid
+node	Browser	Browser	rect
+node	Vite	Vite Dev Server HMR enabled	rect
+node	YARP	YARP	rect
+type	flowchart-v2

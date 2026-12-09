@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0eaa25b779c96090
+box	actor	A	440	0	150	73
+box	actor	ClientApp	0	0	150	73
+box	actor	opae	220	0	150	73
+box	actor-bottom	A	440	528	150	73
+box	actor-bottom	ClientApp	0	528	150	73
+box	actor-bottom	opae	220	528	150	73
+box	block	loop ForEach(A in AdapterTables(filter))	64	127	462	381
+box	block	loop ForEach(A_tok in A_tokens)	211	274	170	180
+box	message	A --> opae	302	264	212	0
+box	message	ClientApp --> opae	76	117	212	0
+box	message	opae --> A	296	220	212	0
+box	message	opae --> ClientApp	82	498	212	0
+box	message	opae --> opae	296	382.381	45	23.238
+box	message-text	A --> opae	374.641	241.219	66.719	17.18
+box	message-text	ClientApp --> opae	106.852	94.219	150.297	17.32
+box	message-text	opae --> A	326.852	197.219	150.297	17.32
+box	message-text	opae --> ClientApp	164.43	475.219	47.141	17.016
+box	message-text	opae --> opae	243.953	361.219	104.07	17.32
+canvas	-50	-10	690	652
+font	Liberation Sans	338

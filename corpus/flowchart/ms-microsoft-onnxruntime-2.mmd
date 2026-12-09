@@ -1,0 +1,9 @@
+flowchart TD
+  A[Kernel construction] --> B{Persistent cache configured?}
+  B -- yes --> C[Load matching signature and validate tactics]
+  B -- no --> D[Profile missing initial buckets]
+  C --> D
+  D --> E[Stage successful tactics in memory]
+  F[Lazy profiling or new shared-map hit] --> E
+  E --> G[EP teardown: snapshot registry, release registry lock]
+  G --> H[Lock file, read complete snapshot, merge dirty rows, atomic replace]

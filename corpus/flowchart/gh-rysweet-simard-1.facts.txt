@@ -1,0 +1,39 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f74833d89428a12b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Action	Rails	none	arrow	solid
+edge	Admission	Worktree	none	arrow	solid
+edge	Agent	PR	none	arrow	solid
+edge	Fresh	Subordinate	none	arrow	solid
+edge	Live	Repo	none	arrow	solid
+edge	Merge	Deploy	none	arrow	solid
+edge	PR	Merge	none	arrow	solid
+edge	Prompt	Agent	none	arrow	solid
+edge	Rails	Live	none	arrow	solid
+edge	Repo	Admission	none	arrow	solid
+edge	Single	Prompt	none	arrow	solid
+edge	Subordinate	Registry	none	arrow	solid
+edge	Subordinate	Tmux	none	arrow	solid
+edge	Tmux	Single	none	arrow	solid
+edge	Worktree	Fresh	none	arrow	solid
+node	Action	PlannedAction spawn_engineer	rect
+node	Admission	overlap/resource admission	rect
+node	Agent	amplihack copilot/RustyClawd	rect
+node	Deploy	self-deploy candidate	rect
+node	Fresh	ensure_amplihack_fresh	rect
+node	Live	assigned/live engineer checks	rect
+node	Merge	merge authority/operator	rect
+node	PR	git/gh PR creation by agent	rect
+node	Prompt	build_agent_prompt + standards	rect
+node	Rails	identity/read-only rails	rect
+node	Registry	subagent_sessions registry	rect
+node	Repo	resolve target repo	rect
+node	Single	simard engineer run single-process	rect
+node	Subordinate	spawn_subordinate	rect
+node	Tmux	tmux or direct child	rect
+node	Worktree	EngineerWorktree::allocate	rect
+type	flowchart-v2

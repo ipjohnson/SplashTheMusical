@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dfd40ddcc01a00bf
+accept	yes
+drawn	yes
+label	Deployment
+label	DevOps
+label	ObserverEffect
+label	Usage_Caps
+node	DevOps	circle
+node	DevOps / Deployment	default
+node	DevOps / ObserverEffect	default
+node	DevOps / ObserverEffect / Usage_Caps	default
+type	mindmap

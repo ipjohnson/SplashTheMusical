@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fbe129c60d31bf5c
+box	axis	x-left	77.625	476.203	138.75	17.32
+box	axis	x-right	307.852	476.203	142.297	17.32
+box	axis	y-bottom	2.203	278.063	17.32	169.875
+box	axis	y-top	2.203	64.281	17.32	173.438
+box	point	ABS controller	442.728	52.72	76.703	21.797
+box	point	Banking app	183.233	103.6	66.734	21.797
+box	point	Mobile Legends	383.033	315.6	84.734	21.797
+box	point	Moodle	150.52	188.4	39.359	21.797
+box	point	Telegram	261.52	167.2	49.359	21.797
+box	quadrant	1	263	45	232	212
+box	quadrant	2	31	45	232	212
+box	quadrant	3	31	257	232	212
+box	quadrant	4	263	257	232	212
+box	title	Five applications: timing vs availability	81.594	6.406	336.813	22.15
+canvas	0	0	500	500
+font	Liberation Sans	460

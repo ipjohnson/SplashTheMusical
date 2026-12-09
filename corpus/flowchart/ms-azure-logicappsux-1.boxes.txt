@@ -1,0 +1,76 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 65a968315428bb0b
+box	edge	A --> B	2216.1	78	0	36
+box	edge	A --> C	1245.1	78	938	46.5
+box	edge	A --> G	2249.1	78	181	36
+box	edge	AC --> AF	1182.1	591.5	0	46.5
+box	edge	AD --> AF	1215.1	591.5	159	46.5
+box	edge	AE --> AF	606.1	591.5	543	46.5
+box	edge	AF --> AG	1182.1	708	0	36
+box	edge	AG --> AH	1182.1	814	0	36
+box	edge	B --> D	1289.1	184	905	53.182
+box	edge	B --> J	2238.1	184	0	36
+box	edge	C --> D	1245.1	173.5	0	63.682
+box	edge	D --> AA	280	286.182	947.5	119.818
+box	edge	D --> AB	88	286.182	1126.3	119.818
+box	edge	D --> E	1293.5	286.182	464.6	119.818
+box	edge	D --> F	1245.5	286.182	21.6	119.818
+box	edge	D --> O	1048	286.182	205.9	119.818
+box	edge	D --> R	1280.3	286.182	189.8	133.818
+box	edge	D --> T	472	286.182	768.7	135.568
+box	edge	D --> X	1306.7	286.182	643.4	130.318
+box	edge	D --> Z	1319.9	286.182	822.2	119.818
+box	edge	E --> K	1758.1	476	0	56
+box	edge	G --> H	2430.1	184	0	46.5
+box	edge	H --> I	2430.1	279.5	0	126.5
+box	edge	J --> L	2099.6	290	138.5	348
+box	edge	K --> L	1758.1	602	297.5	36
+box	edge	L --> M	2077.6	708	0	46.5
+box	edge	M --> N	2077.6	803.5	0	46.5
+box	edge	O --> AC	1081	476	101.1	66.5
+box	edge	O --> P	798.1	476	216.9	56
+box	edge	O --> Q	990.1	476	57.9	56
+box	edge	R --> AD	1374.1	469	74	73.5
+box	edge	R --> S	1492.1	469	74	63
+box	edge	T --> AE	505	470.75	101.1	71.75
+box	edge	T --> U	414.1	470.75	57.9	71.75
+box	edge	T --> V	222.1	470.75	216.9	61.25
+box	edge	U --> W	414.1	591.5	0	46.5
+box	edge	X --> Y	1950.1	465.5	0	66.5
+box	node	A	2140.1	12	152	66
+box	node	AA	204	410	152	66
+box	node	AB	12	410	152	45
+box	node	AC	1106.1	546.5	152	45
+box	node	AD	1298.1	546.5	152	45
+box	node	AE	530.1	546.5	152	45
+box	node	AF	1106.1	642	152	66
+box	node	AG	1106.1	748	152	66
+box	node	AH	1106.1	854	152	45
+box	node	B	2140.1	118	152	66
+box	node	C	1169.1	128.5	152	45
+box	node	D	1191.1	241.182	152	45
+box	node	E	1682.1	410	152	66
+box	node	F	1169.5	410	152	45
+box	node	G	2354.1	118	152	66
+box	node	H	2354.1	234.5	152	45
+box	node	I	2354.1	410	152	45
+box	node	J	2162.1	224	152	66
+box	node	K	1682.1	536	152	66
+box	node	L	2001.6	642	152	66
+box	node	M	2001.6	758.5	152	45
+box	node	N	2001.6	854	152	45
+box	node	O	972	410	152	66
+box	node	P	722.1	536	152	45
+box	node	Q	914.1	536	152	66
+box	node	R	1394.1	424	152	45
+box	node	S	1490.1	536	152	66
+box	node	T	396	425.75	152	45
+box	node	U	338.1	546.5	152	45
+box	node	V	146.1	536	152	45
+box	node	W	338.1	642	152	45
+box	node	X	1874.1	420.5	152	45
+box	node	Y	1874.1	536	152	66
+box	node	Z	2066.1	410	152	66
+canvas	4	4	2510.1	903
+font	Liberation Sans	1186

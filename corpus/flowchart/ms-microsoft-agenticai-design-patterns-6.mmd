@@ -1,0 +1,9 @@
+flowchart TD
+    Q1{"Publishing MCP tools to more than<br/>one tenant, customer, or team?"}
+    Q1 -- "Yes" --> GW["multi-tenant-mcp-gateway"]
+    Q1 -- "No, single team" --> Q2
+    GW --> Q2{"Do MCP clients sign in<br/>with OAuth 2.1 discovery?"}
+    Q2 -- "Yes" --> OA["mcp-oauth-front-door"]
+    Q2 -- "No (managed identity / service)" --> Q3
+    OA --> Q3{"Does the backend need the<br/>end user's identity?"}
+    Q3 -- "Yes" --> BI["backend-identity-propagation"]

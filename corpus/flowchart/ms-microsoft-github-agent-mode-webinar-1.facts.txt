@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4d1d1a2b00567ae9
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	B	BO	none	arrow	solid
+edge	B	BR	none	arrow	solid
+edge	B	BS	none	arrow	solid
+edge	BR	BM	none	arrow	solid
+edge	F	B	arrow	arrow	solid	REST API
+edge	F	FC	none	arrow	solid
+edge	F	FV	none	arrow	solid
+edge	FC	FCSS	none	arrow	solid
+edge	FC	FT	none	arrow	solid
+group	Backend	Backend	B,BM,BO,BR,BS
+group	Frontend	Frontend	F,FC,FCSS,FT,FV
+node	B	Express.js API	rect
+node	BM	Entity Models	rect
+node	BO	TAO Observability	rect
+node	BR	REST Routes	rect
+node	BS	Swagger/OpenAPI	rect
+node	F	React App	rect
+node	FC	React Components	rect
+node	FCSS	Tailwind CSS	rect
+node	FT	TypeScript	rect
+node	FV	Vite Build Tool	rect
+type	flowchart-v2

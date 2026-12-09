@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c12541cfbc8bf867
+box	actor	Client	0	0	150	73
+box	actor	L1 Contract	433	0	150	73
+box	actor	L2 Contract	633	0	150	73
+box	actor-bottom	Client	0	349	150	73
+box	actor-bottom	L1 Contract	433	349	150	73
+box	actor-bottom	L2 Contract	633	349	150	73
+box	message	Client --> L1 Contract	76	231	425	0
+box	message	Client --> L2 Contract	76	329	625	0
+box	message	L1 Contract --> Client	82	275	425	0
+box	message-text	Client --> L1 Contract	181.845	208.002	214.31	17.774
+box	message-text	Client --> L2 Contract	344.101	306.002	89.797	17.774
+box	message-text	L1 Contract --> Client	113.6	252.002	362.799	17.774
+box	note	calldata = encode(func(...args))	-46	83	242	37
+box	note	view call	50	150	483	37
+canvas	-96	-10	929	473
+font	Liberation Sans	378

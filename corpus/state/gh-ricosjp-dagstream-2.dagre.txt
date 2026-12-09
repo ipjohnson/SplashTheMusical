@@ -1,0 +1,30 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 493745cb793bef06
+layout	1
+graph	LR	50	20	50	8	8
+node	state_0		136	37
+node	state_1		136	37
+node	state_2		136	37
+node	state_3		136	37
+node	root_end		14.013293266296387	14
+node	root_start		14	14
+edge	state_0	root_end	edge0	1	1	0	0	10	c
+edge	root_start	state_1	edge1	1	1	0	0	10	c
+edge	state_1	state_0	edge2	1	1	28.03125	21	10	c
+edge	state_1	state_3	edge3	1	1	28.03125	21	10	c
+edge	state_2	root_end	edge4	1	1	0	0	10	c
+edge	state_3	state_2	edge5	1	1	28.03125	21	10	c
+size	708.0757932662964	140
+place	state_0	568.0625	26.5	136	37
+place	state_1	140	70	136	37
+place	state_2	568.0625	113.5	136	37
+place	state_3	354.03125	113.5	136	37
+place	root_end	693.0691466331482	70	14.013293266296387	14
+place	root_start	15	70	14	14
+route	state_0	root_end	edge0			636.0625,26.5 661.0625,26.5 687.9186517726416,63
+route	root_start	state_1	edge1			22,70 47,70 72,70
+route	state_1	state_0	edge2	354.03125	26.5	185.5123922413793,51.5 247.015625,26.5 354.03125,26.5 461.046875,26.5 500.0625,26.5
+route	state_1	state_3	edge3	247.015625	113.5	185.5123922413793,88.5 247.015625,113.5 286.03125,113.5
+route	state_2	root_end	edge4			636.0625,113.5 661.0625,113.5 687.9186517726416,77
+route	state_3	state_2	edge5	461.046875	113.5	422.03125,113.5 461.046875,113.5 500.0625,113.5

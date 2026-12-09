@@ -1,0 +1,53 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ff2543e4bb6dbe8e
+box	edge	A1 --> Terminal	1083.414	878.5	168.224	426.634
+box	edge	A2 --> Terminal	869.372	868	136.842	398.534
+box	edge	AN --> Terminal	1044.814	868	26.558	398.534
+box	edge	Composer --> Setup	1160.929	78	0	36
+box	edge	Context --> Judge	435	914	241.686	337.234
+box	edge	Grid --> A1	940.223	663	311.416	145.5
+box	edge	Grid --> A2	874.223	663	16.883	135
+box	edge	Grid --> AN	907.223	663	142.416	135
+box	edge	Judge --> Context	353	910	305.058	337.234
+box	edge	Judge --> Manifest	112	910	508.801	337.234
+box	edge	Judge --> Verdict	618.5	910	76.815	410.734
+box	edge	Manifest --> Judge	194	914	445.429	337.234
+box	edge	Result --> A1	1250.534	882.5	44.571	682.734
+box	edge	Result --> Synthesis	1283.534	914	191.838	651.234
+box	edge	Service --> A1	1216.119	435	95.869	373.5
+box	edge	Service --> A2	728.973	435	376.765	363
+box	edge	Service --> AN	1085.738	435	93.587	363
+box	edge	Service --> Grid	907.223	435	235.309	137
+box	edge	Setup --> Service	1160.929	247	0	97
+box	edge	Terminal --> Judge	713.944	914	253.671	395.134
+box	edge	Verdict --> Result	618.5	1390.734	599.034	170.5
+box	edge-label	Judge --> Context	253	1107.234	200	84
+box	edge-label	Judge --> Manifest	12	1128.234	200	42
+box	edge-label	Judge --> Verdict	518.5	1128.234	200	42
+box	edge-label	Result --> A1	1180.503	1347.234	140.062	21
+box	edge-label	Result --> Synthesis	1340.446	1336.734	200	42
+box	edge-label	Service --> A1	1208.488	515	206.25	21
+box	edge-label	Service --> A2	625.473	515	206.25	21
+box	edge-label	Service --> AN	982.238	515	206.25	21
+box	edge-label	Service --> Grid	851.723	515	110.516	21
+box	edge-label	Setup --> Service	1075.429	287	170.437	21
+box	edge-label	Terminal --> Judge	738.5	1138.734	177.453	21
+box	edge-label	Verdict --> Result	551.5	1504.234	133.094	21
+box	group	Group	567.372	733	1008	201
+box	node	A1	1197.372	812.5	152	66
+box	node	A2	793.372	802	152	66
+box	node	AN	995.372	802	152	66
+box	node	Composer	1084.929	12	152	66
+box	node	Context	337	1251.234	152	87
+box	node	Grid	831.223	576	152	87
+box	node	Judge	591.372	823	152	87
+box	node	Manifest	96	1251.234	152	171
+box	node	Result	1174.534	1565.234	152	87
+box	node	Service	1058.944	348	203.969	87
+box	node	Setup	1084.929	118	152	129
+box	node	Synthesis	1399.372	781	152	129
+box	node	Terminal	919.514	1251.234	213	213
+box	node	Verdict	542.5	1324.734	152	66
+canvas	4	4	1579.372	1656.234
+font	Liberation Sans	2106

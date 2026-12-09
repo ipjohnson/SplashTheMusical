@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7cb3a6564ce445b5
+box	class	Bullet	217.828	410	62.891	81
+box	class	Collectible	576.312	410	94.797	81
+box	class	Enemy	107.906	410	69.922	81
+box	class	Explosion	445.406	410	90.906	81
+box	class	GameObject	327.621	12	198.68	177
+box	class	Hero	12	410	55.906	81
+box	class	InteractiveObject	607.688	229	189.883	141
+box	class	MovableObject	39.227	229	207.281	141
+box	class	Obstacle	711.109	410	83.141	81
+box	class	PowerUp	320.719	410	84.688	81
+box	class	TemporaryObject	344.828	233	193.133	135
+box	relation	GameObject --> InteractiveObject	471.631	206.25	230.998	22.75
+box	relation	GameObject --> MovableObject	142.867	206.25	239.424	22.75
+box	relation	GameObject --> TemporaryObject	426.961	206.25	14.434	26.75
+box	relation	InteractiveObject --> Collectible	623.711	387.25	50.604	22.75
+box	relation	InteractiveObject --> Obstacle	730.943	387.25	21.737	22.75
+box	relation	MovableObject --> Bullet	189.688	387.25	59.586	22.75
+box	relation	MovableObject --> Enemy	142.867	387.25	0	22.75
+box	relation	MovableObject --> Hero	39.953	387.25	56.094	22.75
+box	relation	TemporaryObject --> Explosion	470.25	385.25	20.609	24.75
+box	relation	TemporaryObject --> PowerUp	363.062	385.25	49.477	24.75
+canvas	4	4	801.57	495
+font	Liberation Sans	504

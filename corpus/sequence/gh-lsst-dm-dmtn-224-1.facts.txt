@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4925fa7014bc7e0c
+accept	yes
+actor	Gafaelfawr	Gafaelfawr	participant
+actor	browser	browser	participant
+actor	service	service	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Gafaelfawr	browser	dashed	filled	redirect to /service/login
+message	Gafaelfawr	service	dashed	filled	JWT
+message	Gafaelfawr	service	dashed	filled	user metadata
+message	browser	Gafaelfawr	solid	filled	/auth/openid/login
+message	browser	service	solid	filled	/service
+message	browser	service	solid	filled	/service
+message	browser	service	solid	filled	/service/login
+message	service	Gafaelfawr	solid	filled	/auth/openid/token
+message	service	Gafaelfawr	solid	filled	/auth/openid/userinfo
+message	service	browser	dashed	filled	page contents
+message	service	browser	dashed	filled	redirect to /auth/openid/login
+message	service	browser	dashed	filled	redirect to /service
+type	sequence

@@ -1,0 +1,41 @@
+flowchart TB
+    subgraph data["src/data (JSON)"]
+        NAV[navigation.json]
+        HERO[hero.json]
+        QL[quick-links.json]
+        FC[featured-content.json]
+        VID[video.json]
+        TECH[technologies.json]
+        LP[learning-paths.json]
+        CE[community-events.json]
+        ECO[ecosystem.json]
+        TEAM[team.json]
+        SITE[site.json]
+    end
+
+    TYPES[[types/config.ts<br/>contracts]] -. validates .-> data
+
+    subgraph page["src/pages/index.astro"]
+        IDX[import JSON → typed constants<br/>buildSearchIndex]
+    end
+
+    data --> IDX
+    SITE --> LAYOUT[BaseLayout]
+
+    IDX -- "navigation.header + searchIndex" --> H[Header]
+    IDX -- hero --> HE[Hero]
+    IDX -- quickLinks --> Q[QuickLinks]
+    IDX -- featured --> F[FeaturedContent]
+    IDX -- videos --> V[Videos]
+    IDX -- technologies --> T[Technologies]
+    IDX -- learningPaths --> L[LearningPaths]
+    IDX -- events --> C[CommunityEvents]
+    IDX -- ecosystem --> E[Ecosystem]
+    IDX -- team --> TM[Team]
+    IDX -- navigation.footer --> FO[Footer]
+
+    C --> EG1[EventGroup<br/>first-party]
+    C --> EG2[EventGroup<br/>community]
+
+    LAYOUT --> HTML[(dist/index.html<br/>static HTML + CSS + small JS)]
+    H & HE & Q & F & V & T & L & C & E & TM & FO --> HTML

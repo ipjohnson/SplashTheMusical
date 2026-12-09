@@ -1,0 +1,43 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7ec26b72c497db49
+accept	yes
+boundary	system	system	Фреймворк
+drawn	yes
+element	app	system	internal	Роли, шаблоны и гейты		Собирают артефакты и проверяют согласованность.	system
+element	git	system	external	git-репозиторий		Хранит версии промптов и прогоны.
+element	llm	system	external	Локальная LLM		Выполняет роли по промптам.
+element	mmdc	system	external	mermaid-cli		Рендерит диаграммы.
+element	p1	person	internal	P-1 «Заказчик»		Приносит идею и принимает спецификацию.
+element	p6	person	internal	P-6 «Владелец фреймворка»		Правит промпты и измеряет качество.
+label	C1 — System Context: фреймворк идея → спецификация
+label	CLI
+label	Git
+label	Git
+label	HTTP
+label	Markdown
+label	P-1 «Заказчик»
+label	P-6 «Владелец фреймворка»
+label	git-репозиторий
+label	mermaid-cli
+label	Вызывает роль
+label	Выполняет роли по промптам.
+label	Даёт идею, читает спецификацию
+label	Локальная LLM
+label	Правит промпты и eval
+label	Правит промпты и измеряет качество.
+label	Приносит идею и принимает спецификацию.
+label	Рендерит .mmd
+label	Рендерит диаграммы.
+label	Роли, шаблоны и гейты
+label	Собирают артефакты и проверяют согласованность.
+label	Фреймворк
+label	Хранит версии промптов и прогоны.
+label	Читает и пишет
+rel	app	git	one	Читает и пишет	Git
+rel	app	llm	one	Вызывает роль	HTTP
+rel	app	mmdc	one	Рендерит .mmd	CLI
+rel	p1	app	one	Даёт идею, читает спецификацию	Markdown
+rel	p6	app	one	Правит промпты и eval	Git
+title	C1 — System Context: фреймворк идея → спецификация
+type	c4

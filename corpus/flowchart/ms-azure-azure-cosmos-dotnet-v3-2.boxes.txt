@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c58bf74f5ab3f25a
+box	edge	ClientContext --> Pipeline	360	65.074	32	0
+box	edge	Pipeline --> TransportClient	552	65.074	32	0
+box	edge	PublicApi --> ClientContext	168	65.074	32	0
+box	edge	TransportClient --> Service	744	65.074	32	0
+box	node	ClientContext	204	42.574	152	45
+box	node	Pipeline	396	42.574	152	45
+box	node	PublicApi	12	42.574	152	45
+box	node	Service	780	12	144	106.149
+box	node	TransportClient	588	32.074	152	66
+canvas	4	4	928	122.149
+font	Liberation Sans	154

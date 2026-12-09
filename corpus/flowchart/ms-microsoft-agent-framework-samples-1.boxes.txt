@@ -1,0 +1,19 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a341d6e300136392
+box	edge	factory --> agent	230.555	288	67.953	36
+box	edge	factory --> yaml	186.273	288	146.313	121
+box	edge	program --> agent	344.273	57	21.383	267
+box	edge	program --> runner	208.414	57	124.242	36
+box	edge	program --> yaml	376.586	57	43.453	352
+box	edge	runner --> factory	208.414	142	0	97
+box	edge-label	factory --> yaml	169.273	340	33.469	21
+box	edge-label	runner --> factory	193.414	182	29.578	21
+box	node	agent	242.742	328	157.297	45
+box	node	factory	131.992	243	152.844	45
+box	node	program	289.656	12	152	45
+box	node	proj	12	12	237.656	45
+box	node	runner	132.242	97	152.344	45
+box	node	yaml	278.586	413	152	66
+canvas	4	4	445.656	483
+font	Liberation Sans	254

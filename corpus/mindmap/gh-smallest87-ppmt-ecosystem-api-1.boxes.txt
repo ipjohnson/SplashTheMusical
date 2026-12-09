@@ -1,0 +1,32 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5160bc1a251f2bb7
+box	edge	2026_11_16_133913_create_announcements_table.php / announcements create	498.669	338.904	165.926	250.769
+box	edge	2026_11_16_133913_create_announcements_table.php / announcements create / columns	330.759	606.871	145.384	47.841
+box	edge	2026_11_16_133913_create_announcements_table.php / announcements create / columns / body: text	325.383	671.494	49.705	67.748
+box	edge	2026_11_16_133913_create_announcements_table.php / announcements create / columns / category: string	132.401	644.658	169.157	13.545
+box	edge	2026_11_16_133913_create_announcements_table.php / announcements create / columns / created_at,updated_at: timestamps	177.11	543.895	127.85	105.935
+box	edge	2026_11_16_133913_create_announcements_table.php / announcements create / columns / created_by_user_id: foreignId	118.836	664.471	183.557	65.928
+box	edge	2026_11_16_133913_create_announcements_table.php / announcements create / columns / id: id	249.879	619.945	53.724	31.812
+box	edge	2026_11_16_133913_create_announcements_table.php / announcements create / columns / is_pinned: boolean	321.873	556.091	34.19	89.301
+box	edge	2026_11_16_133913_create_announcements_table.php / announcements create / columns / is_published: boolean	331.435	660.901	178.264	17.929
+box	edge	2026_11_16_133913_create_announcements_table.php / announcements create / columns / title: string	272.397	672.972	37.725	80.144
+box	edge	2026_11_16_133913_create_announcements_table.php / announcements create / foreign_keys	505.276	604.039	193.138	24.086
+box	edge	2026_11_16_133913_create_announcements_table.php / announcements create / foreign_keys / created_by_user_id -> users	726.158	637.704	113.163	67.967
+box	edge	2026_11_16_133913_create_announcements_table.php / announcements dropIfExists	466.47	55.924	197.303	258.546
+box	node	2026_11_16_133913_create_announcements_table.php	462.037	115.559	421.671	421.671
+box	node	2026_11_16_133913_create_announcements_table.php / announcements create	389.001	585.182	202.781	34
+box	node	2026_11_16_133913_create_announcements_table.php / announcements create / columns	266.721	642.4	99.578	34
+box	node	2026_11_16_133913_create_announcements_table.php / announcements create / columns / body: text	334.273	724.336	99.375	54
+box	node	2026_11_16_133913_create_announcements_table.php / announcements create / columns / category: string	47.754	616.461	139.391	54
+box	node	2026_11_16_133913_create_announcements_table.php / announcements create / columns / created_at,updated_at: timestamps	66.045	495.325	199.031	78
+box	node	2026_11_16_133913_create_announcements_table.php / announcements create / columns / created_by_user_id: foreignId	15	696.47	179.437	78
+box	node	2026_11_16_133913_create_announcements_table.php / announcements create / columns / id: id	205.074	585.302	63.797	54
+box	node	2026_11_16_133913_create_announcements_table.php / announcements create / columns / is_pinned: boolean	286.426	503.082	150	78
+box	node	2026_11_16_133913_create_announcements_table.php / announcements create / columns / is_published: boolean	449.623	641.331	150	78
+box	node	2026_11_16_133913_create_announcements_table.php / announcements create / columns / title: string	214.547	739.687	102.922	54
+box	node	2026_11_16_133913_create_announcements_table.php / announcements create / foreign_keys	647.94	612.981	130.719	34
+box	node	2026_11_16_133913_create_announcements_table.php / announcements create / foreign_keys / created_by_user_id -> users	764.688	674.394	174.984	78
+box	node	2026_11_16_133913_create_announcements_table.php / announcements dropIfExists	337.37	15	240	58
+canvas	5	5	944.672	798.687
+font	Liberation Sans	572

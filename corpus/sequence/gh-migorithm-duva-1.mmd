@@ -1,0 +1,40 @@
+---
+title: Partial Sync
+---
+sequenceDiagram
+    Actor C as Client
+    participant L as Leader
+    participant F as Follower
+    participant SF as Second Follower
+
+    Note over L,SF : Connection established
+
+    C->>L: set x 1 (log 1)
+
+    par
+        L->>F: replicate x 1
+    and
+        L->>SF: replicate x 1
+    end
+
+    C->>L: set y 1 (log 2)
+
+    break
+        SF --x SF: crash
+    end
+    L->>F: replicate y 1
+
+    L -x SF: replicate y 1
+
+
+    SF -->> SF: recover
+    SF -->> L: Join
+    L -->> L: store watermark for Second Follower (1)
+
+
+    L --> L : create append entries individually for each follower
+    par
+        L ->> SF : send AppendRPC WITH log 2
+    and
+        L ->> F : send AppendRPC WITHOUT log
+    end

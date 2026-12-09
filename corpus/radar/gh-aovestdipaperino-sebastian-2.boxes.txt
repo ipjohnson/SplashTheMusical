@@ -1,0 +1,10 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cb730a68fc5bcfde
+box	axis	luck	9.656	343	21.357	14
+box	axis	magic	333.992	666.797	32.016	14
+box	axis	speed	669	343	32.703	14
+box	axis	strength	328.32	20	43.359	14
+box	title	Skills	331.328	-2.797	37.344	17
+canvas	0	0	700	700
+font	Liberation Sans	56

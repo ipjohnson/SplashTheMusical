@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7c1aa7e60f0873c2
+accept	yes
+attribute	celula	+char glifo
+attribute	celula	+char sigla
+attribute	celula	+int energia
+attribute	celula	+int massa
+attribute	celula_ingenua	+char glifo
+attribute	celula_ingenua	+char sigla
+attribute	celula_ingenua	+int energia
+attribute	celula_ingenua	+int massa
+attribute	contador_mapa	+int criados
+attribute	contador_mapa	+int vivos
+attribute	vetor2	+int x
+attribute	vetor2	+int y
+class	celula	celula
+class	celula_ingenua	celula_ingenua
+class	contador_mapa	contador_mapa
+class	vetor2	vetor2
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	vetor2	+manhattan(vetor2) : int
+method	vetor2	+operator==(vetor2) : bool
+type	classDiagram

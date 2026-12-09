@@ -1,0 +1,26 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8e6a55a3b124c37e
+layout	1
+graph	TB	50	20	50	8	8
+node	aprlResourceTypeObj		327.4921875	219
+node	resourceTypeFactory		369.7421875	177
+node	aprlResourceObj		242.6796875	408
+node	impactedResourceFactory		488.953125	198
+node	validationResourceFactory		491.6640625	219
+node	specializedResourceFactory		437.96875	198
+edge	resourceTypeFactory	aprlResourceTypeObj	id_resourceTypeFactory_aprlResourceTypeObj_1	1	1	45.921875	21	10	c
+edge	impactedResourceFactory	aprlResourceObj	id_impactedResourceFactory_aprlResourceObj_2	1	1	45.921875	21	10	c
+edge	validationResourceFactory	aprlResourceObj	id_validationResourceFactory_aprlResourceObj_3	1	1	45.921875	21	10	c
+edge	specializedResourceFactory	aprlResourceObj	id_specializedResourceFactory_aprlResourceObj_4	1	1	45.921875	21	10	c
+size	1954.328125	714
+place	aprlResourceTypeObj	192.87109375	502	327.4921875	219
+place	resourceTypeFactory	192.87109375	117.5	369.7421875	177
+place	aprlResourceObj	1212.52734375	502	242.6796875	408
+place	impactedResourceFactory	672.21875	117.5	488.953125	198
+place	validationResourceFactory	1212.52734375	117.5	491.6640625	219
+place	specializedResourceFactory	1727.34375	117.5	437.96875	198
+route	resourceTypeFactory	aprlResourceTypeObj	id_resourceTypeFactory_aprlResourceTypeObj_1	192.87109375	262.5	192.87109375,206 192.87109375,262.5 192.87109375,392.5
+route	impactedResourceFactory	aprlResourceObj	id_impactedResourceFactory_aprlResourceObj_2	672.21875	262.5	672.21875,216.5 672.21875,262.5 1091.1875,448.2142691893377
+route	validationResourceFactory	aprlResourceObj	id_validationResourceFactory_aprlResourceObj_3	1212.52734375	262.5	1212.52734375,227 1212.52734375,262.5 1212.52734375,298
+route	specializedResourceFactory	aprlResourceObj	id_specializedResourceFactory_aprlResourceObj_4	1727.34375	262.5	1727.34375,216.5 1727.34375,262.5 1333.8671875,445.5509587003862

@@ -1,0 +1,36 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e3abb4e61a389293
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AC	APIM	none	none	dotted	registers
+edge	AGW	P	none	arrow	solid
+edge	Clients	AS	none	arrow	dotted	OAuth
+edge	Clients	FW	none	arrow	solid
+edge	FW	AGW	none	arrow	solid
+edge	P	AI	none	arrow	solid
+edge	P	CA	none	arrow	solid
+edge	P	CB	none	arrow	solid
+edge	P	EH	none	arrow	solid
+edge	P	KV	none	arrow	solid
+edge	P	TD	none	arrow	solid
+group	APIM	API Management (internal VNet)	P
+group	Cells	Backend cells (private)	CA,CB
+group	Clients	Tenants' agents	C1,C2,C3
+node	AC	API Center catalog	rect
+node	AGW	Application Gateway WAF_v2	rect
+node	AI	Application Insights	rect
+node	AS	Authorization server	rect
+node	C1	Copilot Studio	rect
+node	C2	Foundry agent	rect
+node	C3	Third-party MCP client	rect
+node	CA	Cell A	rect
+node	CB	Cell B	rect
+node	EH	Event Hubs → SIEM	rect
+node	FW	Firewall or NVA (optional)	rect
+node	KV	Key Vault	cyl
+node	P	Per-call pipeline token → tenant → entitlement → limits → credential → cell → audit	rect
+node	TD	Tenant directory	cyl
+type	flowchart-v2

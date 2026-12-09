@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8b0165952c190de1
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	A	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	C	E	none	arrow	solid
+edge	C	F	none	arrow	solid
+node	A	Template Repository	rect
+node	B	.github/workflows/ Template Development	rect
+node	C	.github/template-workflows/ Fork Production	rect
+node	D	Fork Instance 1 .github/workflows/	rect
+node	E	Fork Instance 2 .github/workflows/	rect
+node	F	Fork Instance N .github/workflows/	rect
+type	flowchart-v2

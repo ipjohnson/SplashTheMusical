@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6cc032ed6deed89f
+box	edge	Build --> Test	202	90	104.078	31.917
+box	edge	Build --> [*]end@root	202	127.583	545.656	69.25
+box	edge	Commit --> [*]end@root	693.156	41	54.5	99.5
+box	edge	Revert --> [*]end@root	693.156	139	54.5	0
+box	edge	Test --> Commit	447.578	41	104.078	46.167
+box	edge	Test --> Revert	447.578	92.833	104.078	46.167
+box	edge	[*]start@root --> Build	26	124.75	34.5	0
+box	edge-label	Build --> Test	242	79	29.578	21
+box	edge-label	Build --> [*]end@root	370.625	185.833	17.906	21
+box	edge-label	Test --> Commit	487.578	30	29.578	21
+box	edge-label	Test --> Revert	493.414	128	17.906	21
+box	node	Build	66	106.25	136	37
+box	node	Commit	557.156	12	136	58
+box	node	Revert	557.156	110	136	58
+box	node	Test	311.578	71.5	136	37
+box	node	[*]end@root	753.163	130.5	14.013	14
+box	node	[*]start@root	12	117.75	14	14
+canvas	4	4	771.176	210.833
+font	Apple Color Emoji	8
+font	Liberation Sans	138

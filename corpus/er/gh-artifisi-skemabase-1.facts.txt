@@ -1,0 +1,70 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3b1db5c387b97835
+accept	yes
+attribute	Comment	string	body
+attribute	Comment	timestamp	commented_at
+attribute	Group	string	name
+attribute	Group	timestamp	created_at
+attribute	Like	timestamp	liked_at
+attribute	Post	string	content
+attribute	Post	timestamp	posted_at
+attribute	Profile	string	avatar_url
+attribute	Profile	string	bio
+attribute	User	string	email
+attribute	User	string	name
+attribute	User	timestamp	joined_at
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	Comment	Comment
+entity	Group	Group
+entity	Like	Like
+entity	Post	Post
+entity	Profile	Profile
+entity	User	User
+label	Comment
+label	Group
+label	Like
+label	Post
+label	Profile
+label	User
+label	avatar_url
+label	belongs to
+label	belongs to
+label	belongs to
+label	belongs to
+label	belongs to
+label	bio
+label	body
+label	commented_at
+label	content
+label	created_at
+label	email
+label	has and belongs to many
+label	has one
+label	joined_at
+label	liked_at
+label	name
+label	name
+label	posted_at
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	string
+label	timestamp
+label	timestamp
+label	timestamp
+label	timestamp
+label	timestamp
+relation	Comment	Post	zero-or-more	one	identifying	belongs to
+relation	Comment	User	zero-or-more	one	identifying	belongs to
+relation	Like	Post	zero-or-more	one	identifying	belongs to
+relation	Like	User	zero-or-more	one	identifying	belongs to
+relation	Post	User	zero-or-more	one	identifying	belongs to
+relation	User	Group	zero-or-more	zero-or-more	identifying	has and belongs to many
+relation	User	Profile	one	one	identifying	has one
+type	er

@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2308232b449ca541
+accept	yes
+attribute	ImportRelation	+Integer source_line
+attribute	ImportRelation	+Text module
+attribute	SourceFile	+Text language
+attribute	SourceFile	+Text relative_path
+attribute	Symbol	+Integer end_line
+attribute	Symbol	+Integer line
+attribute	Symbol	+Text name
+class	CallRelation	CallRelation
+class	Class	Class
+class	Enum	Enum
+class	Function	Function
+class	ImportRelation	ImportRelation
+class	InheritanceRelation	InheritanceRelation
+class	Interface	Interface
+class	Project	Project
+class	ScanStats	ScanStats
+class	SourceFile	SourceFile
+class	Struct	Struct
+class	Symbol	Symbol
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+relation	CallRelation	Function	none	arrow	solid	calls
+relation	InheritanceRelation	Class	none	arrow	solid	inherits
+relation	SourceFile	SourceFile	none	arrow	solid	imports
+relation	SourceFile	Symbol	none	arrow	solid	defines
+relation	Symbol	SourceFile	none	arrow	solid	file
+type	classDiagram

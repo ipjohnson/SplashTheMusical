@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 63e4c0db543764df
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A1	M1	none	arrow	solid
+edge	A2	F2	none	arrow	solid
+edge	A3	S1	none	arrow	solid
+edge	F2	M2	none	arrow	solid
+edge	H	S3	none	arrow	solid
+edge	S1	S2	none	arrow	solid
+edge	S2	H	none	arrow	solid
+group	P1	Client-Hosted	A1,M1
+group	P2	Hosted Agent	A2,F2,M2
+group	P3	Agent Workflow	A3,H,S1,S2,S3
+node	A1	Your App Process	rect
+node	A2	Thin Client	rect
+node	A3	Orchestrator	rect
+node	F2	Foundry Agent Service	rect
+node	H	Human Approval Node	rect
+node	M1	Model Provider	rect
+node	M2	Your Container: Agent Loop + Model and Tool Calls	rect
+node	S1	Triage Agent	rect
+node	S2	Resolver Agent	rect
+node	S3	Action Agent	rect
+type	flowchart-v2

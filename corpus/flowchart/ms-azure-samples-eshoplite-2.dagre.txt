@@ -1,0 +1,20 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3b2c4e56fa773b1b
+layout	1
+graph	LR	50	20	50	8	8
+node	store		152	45
+node	products		152	45
+node	appsvc		152	45
+node	aoai		152	45
+edge	store	products	L_store_products_0	1	1	0	0	10	c
+edge	products	appsvc	L_products_appsvc_0	1	1	0	0	10	c
+edge	products	aoai	L_products_aoai_0	1	1	0	0	10	c
+size	572	156
+place	store	84	78	152	45
+place	products	286	78	152	45
+place	appsvc	488	30.5	152	45
+place	aoai	488	125.5	152	45
+route	store	products	L_store_products_0			160,78 185,78 210,78
+route	products	appsvc	L_products_appsvc_0			333.8421052631579,55.5 387,30.5 412,30.5
+route	products	aoai	L_products_aoai_0			333.8421052631579,100.5 387,125.5 412,125.5

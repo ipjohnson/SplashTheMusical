@@ -1,0 +1,46 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 050cf4522527944e
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	BuildAndroid	UpdateSheet	none	arrow	solid
+edge	BuildNpm	NxRelease	none	arrow	solid
+edge	DryRun	PublishNpm	none	arrow	solid	No
+edge	DryRun	Summary	none	arrow	solid	Yes
+edge	GenAndroid	BuildAndroid	none	arrow	solid
+edge	GenFonts	VerReplace	none	arrow	solid
+edge	GenIOS	GenFonts	none	arrow	solid
+edge	GitCommit	GitTag	none	arrow	solid
+edge	GitPush	TriggerPods	none	arrow	solid
+edge	GitTag	GitPush	none	arrow	solid
+edge	NxRelease	DryRun	none	arrow	solid
+edge	PublishNpm	GenAndroid	none	arrow	solid
+edge	Start	VerCalc	none	arrow	solid
+edge	Summary	End	none	arrow	solid
+edge	TriggerPods	End	none	arrow	solid
+edge	UpdateSheet	GitCommit	none	arrow	solid
+edge	VerCalc	GenIOS	none	arrow	solid
+edge	VerReplace	BuildNpm	none	arrow	solid
+group	Git	Git Operations	GitCommit,GitPush,GitTag
+group	NPM	NPM Package Preparation	BuildNpm,NxRelease
+node	BuildAndroid	Build Android Library assembleRelease	rect
+node	BuildNpm	Build NPM Packages nx run-many &-&-projects tag:npm:public	rect
+node	DryRun	Dry-Run Mode?	diam
+node	End	Workflow Complete	stadium
+node	GenAndroid	Generate Android Assets deploy:android	rect
+node	GenFonts	Generate Fonts deploy:fonts Regular/Filled/Light/Resizable	rect
+node	GenIOS	Generate iOS Assets deploy:ios	rect
+node	GitCommit	Git Commit Release NEW_VERSION	rect
+node	GitPush	Git Push main + tags	rect
+node	GitTag	Git Tag NEW_VERSION	rect
+node	NxRelease	Nx Release version groups: react + native + changelog	rect
+node	PublishNpm	Publish to npm svg-icons, svg-sprites, react-icons, webpack-plugin, react-native-icons	rect
+node	Start	Manual Trigger from main branch	stadium
+node	Summary	Generate GitHub Summary Report	rect
+node	TriggerPods	Trigger CocoaPods Publish Workflow external	hex
+node	UpdateSheet	Update Icon Sheet generate_icons_md.py	rect
+node	VerCalc	Calculate Versions NEW_VERSION from FluentIcons.podspec REACT_VERSION from package.json	rect
+node	VerReplace	Update Version Numbers READMEs, Podspec	rect
+type	flowchart-v2

@@ -1,0 +1,20 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5c191071dde1e553
+box	face	Fix / Patch the renderer	810	285	30	30
+box	face	Fix / Write failing test	610	315	30	30
+box	face	Reproduce / Open the diagram	210	345	30	30
+box	face	Reproduce / See the glitch	410	405	30	30
+box	face	Ship / Commit and push	1010	285	30	30
+box	person	Dev	50	52.077	28.448	18.24
+box	section	Fix	550	50	350	50
+box	section	Reproduce	150	50	350	50
+box	section	Ship	950	50	150	50
+box	task	Fix / Patch the renderer	750	110	150	50
+box	task	Fix / Write failing test	550	110	150	50
+box	task	Reproduce / Open the diagram	150	110	150	50
+box	task	Reproduce / See the glitch	350	110	150	50
+box	task	Ship / Commit and push	950	110	150	50
+box	title	Fixing a rendering bug	150	-4.847	364.433	37.012
+canvas	0	-25	1300	540
+font	Liberation Sans	244

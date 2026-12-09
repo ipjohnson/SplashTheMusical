@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bc5df66dd9c29ace
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+node	A	Every 24 hours	rect
+node	B	Export (needs user input) download the chosen Silent Push export	rect
+node	C	Enrich first 100 only, results not saved	rect
+type	flowchart-v2

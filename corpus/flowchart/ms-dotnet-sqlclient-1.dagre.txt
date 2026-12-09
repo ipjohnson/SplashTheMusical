@@ -1,0 +1,38 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1c4536c6a299efde
+layout	1
+graph	TB	50	20	50	8	8
+node	Start		171.2268829345703	45
+node	WaitAny		159.34375	66
+node	S0		152	87
+node	S1		152	66
+node	S2		157.296875	66
+node	Done		171.2268829345703	45
+node	Open		152	66
+node	Release		163.53125	66
+edge	Start	WaitAny	L_Start_WaitAny_0	1	1	0	0	10	c
+edge	WaitAny	S0	L_WaitAny_S0_0	1	1	80.953125	21	10	c
+edge	WaitAny	S1	L_WaitAny_S1_0	1	1	63.8125	21	10	c
+edge	WaitAny	S2	L_WaitAny_S2_0	1	1	151	21	10	c
+edge	S0	Done	L_S0_Done_0	1	1	91.078125	21	10	c
+edge	S2	Open	L_S2_Open_0	1	1	0	0	10	c
+edge	Open	Release	L_Open_Release_0	1	1	0	0	10	c
+edge	Release	Done	L_Release_Done_0	1	1	91.078125	21	10	c
+size	492.53125	704
+place	Start	195	30.5	171.2268829345703	45
+place	WaitAny	195	136	159.34375	66
+place	S0	195	536.5	152	87
+place	S1	84	273	152	66
+place	S2	402.765625	273	157.296875	66
+place	Done	298.8828125	673.5	171.2268829345703	45
+place	Open	402.765625	410	152	66
+place	Release	402.765625	536.5	163.53125	66
+route	Start	WaitAny	L_Start_WaitAny_0			195,53 195,78 195,103
+route	WaitAny	S0	L_WaitAny_S0_0	195	341.5	195,169 195,204.5 195,273 195,341.5 195,410 195,468 195,493
+route	WaitAny	S1	L_WaitAny_S1_0	84	204.5	141.52554744525548,169 84,204.5 84,240
+route	WaitAny	S2	L_WaitAny_S2_0	402.765625	204.5	274.671875,162.26769196059263 402.765625,204.5 402.765625,240
+route	S0	Done	L_S0_Done_0	195	615.5	195,580 195,615.5 258.58344558189657,651
+route	S2	Open	L_S2_Open_0			402.765625,306 402.765625,341.5 402.765625,377
+route	Open	Release	L_Open_Release_0			402.765625,443 402.765625,468 402.765625,503.5
+route	Release	Done	L_Release_Done_0	402.765625	615.5	402.765625,569.5 402.765625,615.5 339.18217941810343,651

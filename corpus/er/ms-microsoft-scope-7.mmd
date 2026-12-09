@@ -1,0 +1,15 @@
+erDiagram
+    PROJECT ||--o{ ENTITY : contains
+
+    PROJECT {
+        string _id "fresh UUID (Scope-owned)"
+        string name "display name"
+        string description "optional"
+        bool   isDefault "true on exactly one (the seeded Default)"
+        date   createdAt
+        date   updatedAt
+        date   deletedAt "soft delete"
+    }
+    ENTITY {
+        string projectId "the project this entity is filed under"
+    }

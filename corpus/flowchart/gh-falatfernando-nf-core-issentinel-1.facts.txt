@@ -1,0 +1,67 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a3bdebaae416d7d1
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	v0	v1	none	arrow	solid
+edge	v10	v11	none	arrow	solid
+edge	v11	v12	none	arrow	solid
+edge	v13	v14	none	arrow	solid
+edge	v14	v15	none	arrow	solid
+edge	v14	v18	none	arrow	solid
+edge	v14	v19	none	arrow	solid
+edge	v15	v18	none	arrow	solid
+edge	v15	v19	none	arrow	solid
+edge	v16	v17	none	arrow	solid
+edge	v18	v19	none	arrow	solid
+edge	v19	v20	none	arrow	solid
+edge	v2	v3	none	arrow	solid
+edge	v20	v21	none	arrow	solid
+edge	v21	v25	none	arrow	solid
+edge	v22	v23	none	arrow	solid
+edge	v25	v26	none	arrow	solid
+edge	v25	v27	none	arrow	solid
+edge	v28	v29	none	arrow	solid
+edge	v29	v42	none	arrow	solid
+edge	v3	v18	none	arrow	solid
+edge	v38	v29	none	arrow	solid
+edge	v7	v29	none	arrow	solid
+edge	v8	v9	none	arrow	solid
+edge	v9	v20	none	arrow	solid
+group	subGraph0		v0,v10,v13,v16,v2,v22,v28,v38,v7,v8
+group	subGraph1		v1,v12,v17,v23,v26,v27,v42
+group	subGraph2	NFCORE_ISSENTINEL:ISSENTINEL:DETECT_IS [DETECT_IS]	v18,v19,v20
+group	subGraph3	NFCORE_ISSENTINEL:ISSENTINEL [ISSENTINEL]	subGraph2,v11,v14,v15,v21,v25,v29,v9
+group	subGraph4	NFCORE_ISSENTINEL [NFCORE_ISSENTINEL]	subGraph3
+group	subGraph5	PIPELINE_INITIALISATION [PIPELINE_INITIALISATION]	v3
+node	v0	channel.empty	rect
+node	v1	versions	rect
+node	v10	channel.fromPath	rect
+node	v11		circle
+node	v12	ch_is_fasta	rect
+node	v13	channel.fromPath	rect
+node	v14		circle
+node	v15	INDEX_REFERENCE	stadium
+node	v16	channel.empty	rect
+node	v17	ch_candidates	rect
+node	v18	BWA_ALIGN	stadium
+node	v19	DELLY_CALL	stadium
+node	v2	channel.fromList	rect
+node	v20	EXTRACT_IS_CANDIDATES	stadium
+node	v21		circle
+node	v22	channel.empty	rect
+node	v23	ch_compiled_raw	rect
+node	v25	COMPILE_RESULTS	stadium
+node	v26		rect
+node	v27	ch_compiled_raw	rect
+node	v28		rect
+node	v29		circle
+node	v3		circle
+node	v38	channel.of	rect
+node	v42		rect
+node	v7	channel.empty	rect
+node	v8	channel.fromPath	rect
+node	v9		circle
+type	flowchart-v2

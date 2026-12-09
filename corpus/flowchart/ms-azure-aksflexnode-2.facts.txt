@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 02a10e46bdc714a0
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Agent	ARM	none	arrow	solid	fetches
+edge	Agent	Host	none	arrow	solid	reconciles host state
+edge	Agent	K8S	none	arrow	solid	watches
+edge	Host	SideA	none	arrow	solid
+edge	Host	SideB	none	arrow	solid
+edge	RP	ARM	none	arrow	solid	writes desired state
+edge	RP	K8S	none	arrow	solid	cordon, drain, delete, annotate
+node	ARM	ARM machine resource authoritative goal state	rect
+node	Agent	AKS Flex Node agent	rect
+node	Host	VM host	rect
+node	K8S	Kubernetes Node operation signal	rect
+node	RP	AKS RP	rect
+node	SideA	nspawn side kube1	rect
+node	SideB	nspawn side kube2	rect
+type	flowchart-v2

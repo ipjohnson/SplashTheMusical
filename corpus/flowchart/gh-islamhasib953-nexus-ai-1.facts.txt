@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7859e3b3faf7eaa0
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	analyticsAgent	analyticsTool	none	arrow	solid
+edge	knowledgeAgent	retrieval	none	arrow	solid
+edge	orchestrator	analyticsAgent	none	arrow	solid
+edge	orchestrator	knowledgeAgent	none	arrow	solid
+edge	orchestrator	policy	none	arrow	solid
+edge	orchestrator	productAgent	none	arrow	solid
+edge	orchestrator	response	none	arrow	solid
+edge	policy	orchestrator	none	arrow	solid
+edge	productAgent	customerRetrieval	none	arrow	solid
+edge	remoteAgent	orchestrator	none	arrow	solid	versioned authenticated contract only when justified
+edge	userMessage	orchestrator	none	arrow	solid
+node	analyticsAgent	Read-only Analytics agent	rect
+node	analyticsTool	Validated read-only analytics tool	rect
+node	customerRetrieval	Customer-approved retrieval service	rect
+node	knowledgeAgent	Knowledge and Research agent	rect
+node	orchestrator	Restricted orchestrator	rect
+node	policy	Capability policy	rect
+node	productAgent	Customer Product agent	rect
+node	remoteAgent	Future A2A remote agent	rect
+node	response	Validated final response	rect
+node	retrieval	Authorized retrieval service	rect
+node	userMessage	Authorized user message	rect
+type	flowchart-v2

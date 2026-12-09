@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d821b09ce587b704
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	C	S	none	arrow	solid
+edge	G	R2	none	arrow	solid	200 OK
+edge	K	S	none	arrow	dotted	after expiry
+edge	N	G	none	arrow	solid
+edge	P	R1	none	arrow	solid	200 OK
+edge	P	T	none	arrow	solid	429 + Retry-After
+edge	P	T2	none	arrow	solid	timeout
+edge	S	P	none	arrow	solid
+edge	T	K	none	arrow	dotted	during cool-down
+edge	T	N	none	arrow	solid
+edge	T2	N	none	arrow	solid
+node	C	Client request	rect
+node	G	Cycle 2: PAYGO backend	rect
+node	K	Next requests skip PTU	rect
+node	N	Retry loop: cycle 2	rect
+node	P	Cycle 1: PTU backend	rect
+node	R1	Return PTU response	rect
+node	R2	Return PAYGO response	rect
+node	S	APIM selects lowest healthy priority	rect
+node	T	Mark PTU throttled Retry-After + 2s	rect
+node	T2	Mark PTU throttled 10s window	rect
+type	flowchart-v2

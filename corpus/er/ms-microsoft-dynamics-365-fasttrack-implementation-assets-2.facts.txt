@@ -1,0 +1,36 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ee4ca718c23fd08f
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	activities_LoyaltyPoints	activities_LoyaltyPoints
+entity	activities_Orders	activities_Orders
+entity	profiles_Customer	profiles_Customer
+entity	supporting_Calendar	supporting_Calendar
+entity	supporting_Channels	supporting_Channels
+entity	supporting_LoyaltyPrograms	supporting_LoyaltyPrograms
+entity	supporting_Products	supporting_Products
+label	ChannelId
+label	ChannelId
+label	CustomerId
+label	CustomerId (optional)
+label	ItemId
+label	OrderDate
+label	ProgramId
+label	activities_LoyaltyPoints
+label	activities_Orders
+label	profiles_Customer
+label	supporting_Calendar
+label	supporting_Channels
+label	supporting_LoyaltyPrograms
+label	supporting_Products
+relation	profiles_Customer	activities_LoyaltyPoints	one	zero-or-more	identifying	CustomerId (optional)
+relation	profiles_Customer	activities_Orders	one	zero-or-more	identifying	CustomerId
+relation	supporting_Calendar	activities_Orders	one	zero-or-more	identifying	OrderDate
+relation	supporting_Channels	activities_LoyaltyPoints	one	zero-or-more	identifying	ChannelId
+relation	supporting_Channels	activities_Orders	one	zero-or-more	identifying	ChannelId
+relation	supporting_LoyaltyPrograms	activities_LoyaltyPoints	one	zero-or-more	identifying	ProgramId
+relation	supporting_Products	activities_Orders	one	zero-or-more	identifying	ItemId
+type	er

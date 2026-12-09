@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8500b7baa763ceb0
+accept	yes
+attribute	Response	+ body: Data
+attribute	Response	+ headers: [string: string]
+attribute	Response	+ status: Uint8
+class	Response	Response
+class	httpAgent	httpAgent
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	httpAgent	+ GET(url: string, headers: [string: string]) : : Response
+method	httpAgent	+ POST(url: string, headers: [string: string], payload: Data) : : Response
+relation	httpAgent	Response	none	arrow	solid
+type	classDiagram

@@ -1,0 +1,10 @@
+flowchart TD
+    A["Employee Question\n(e.g., 'What did I accomplish this week?')"]
+    B["Status Update Agent\n─────────────────\nDeclarative Agent\nMicrosoft 365 Copilot"]
+    C["Knowledge Sources\n─────────────────\n· Outlook (Mailbox)\n· Teams Chats & Meetings\n· SharePoint / OneDrive\n· People\n· Code Interpreter"]
+    D["Structured Response\n─────────────────\n· Five meaningful wins\n· Encouraging summary\n· Brag doc / Status email"]
+
+    A -->|"Trigger"| B
+    B -->|"Grounding & Retrieval"| C
+    C -->|"Relevant Activity"| B
+    B -->|"Output"| D

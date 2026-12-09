@@ -1,0 +1,21 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 81b9eaeab5dcb0ce
+box	edge	change --> draft	168	154.417	308.797	48.583
+box	edge	draft --> watch	164	97.5	36	48.583
+box	edge	final --> approve	1012.797	72.333	36	0
+box	edge	ratify --> record	628.797	72.333	36	0
+box	edge	record --> final	820.797	72.333	36	0
+box	edge	watch --> change	349.833	122.667	122.964	51.25
+box	edge	watch --> ratify	349.833	72.333	122.964	0
+box	edge-label	watch --> change	418.109	126.917	15.578	21
+box	edge-label	watch --> ratify	415	61.333	21.797	21
+box	node	approve	1052.797	49.833	152	45
+box	node	change	476.797	155.583	152	45
+box	node	draft	12	127.75	152	45
+box	node	final	860.797	49.833	152	45
+box	node	ratify	476.797	49.833	152	45
+box	node	record	668.797	49.833	152	45
+box	node	watch	204.5	12	171	171
+canvas	4	4	1208.797	207
+font	Liberation Sans	122

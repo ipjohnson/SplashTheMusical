@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 369f020eb36ec09d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+config	themeCSS	".edgeLabel p:has(br) { text-align: left; }\n"
+drawn	yes
+edge	LOCKED	UNLOCKED	none	arrow	solid	COIN → { unlock() }
+edge	UNLOCKED	LOCKED	none	arrow	solid	PASS → { lock() }
+edge	UNLOCKED	UNLOCKED	none	arrow	solid	COIN → { returnCoin() }
+edge	[*]start@TurnstileFSM	LOCKED	none	arrow	solid
+group	TurnstileFSM	TurnstileFSM	LOCKED,UNLOCKED,[*]start@TurnstileFSM
+node	LOCKED	LOCKED	rounded
+node	UNLOCKED	UNLOCKED	rounded
+node	[*]start@TurnstileFSM		sm-circ
+preamble-config	themeCSS	".edgeLabel p:has(br) { text-align: left; }\n"
+preamble-title	TurnstileFSM
+type	stateDiagram

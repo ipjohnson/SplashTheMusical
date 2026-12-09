@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 76bc9900aa1e215e
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid	No
+edge	D	F	none	arrow	solid	Yes
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid	Approved
+edge	G	I	none	arrow	solid	Rejected
+edge	H	J	none	arrow	solid
+edge	J	K	none	arrow	solid
+node	A	User prompt sa isang MCP client	rect
+node	B	Client nagsasagawa ng OAuth sa server	rect
+node	C	list_connections	rect
+node	D	Nakakonekta ba ang mga target na network?	diam
+node	E	Nag-uulat ang agent kung alin ang nawawala	rect
+node	F	create_post nang walang scheduledTime -> draft	rect
+node	G	Sinasuri ng tao ang draft	rect
+node	H	update_post: status=scheduled	rect
+node	I	delete_post	rect
+node	J	Naglalathala ang server sa naka-schedule na oras	rect
+node	K	linkedin_post_stats para sa pakikipag-ugnayan	rect
+type	flowchart-v2

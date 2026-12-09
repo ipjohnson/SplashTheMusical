@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8ad615ee32fa8cde
+accept	yes
+actor	Br	Web Browser	participant
+actor	HV	Hyper‑V	participant
+actor	PS	PowerShell Script	participant
+actor	RH	Red Hat Portal	participant
+actor	U	User	participant
+actor	VM1	VM	participant
+actor	VM2	VM	participant
+actor	VM3	VM	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Br	RH	solid	filled	Create/Sign‑in Developer Account
+message	Br	U	dashed	filled	ISO saved locally
+message	HV	PS	dashed	filled	VMs created
+message	HV	U	dashed	filled	VMs running (console available)
+message	PS	HV	solid	filled	Check/Enable Hyper‑V & vSwitch
+message	PS	HV	solid	filled	Create Gen2 VM (x3), attach ISO, set Secure Boot
+message	PS	HV	solid	filled	Start VM1/VM2/VM3
+message	RH	Br	dashed	filled	Access granted
+message	U	Br	solid	filled	Download RHEL 10 ISO
+message	U	Br	solid	filled	Visit developers.redhat.com
+message	U	PS	solid	filled	Run RHEL10LabBuilder.ps1 -VmCount 3 ...
+type	sequence

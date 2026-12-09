@@ -1,0 +1,32 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c917e5dd74732c5e
+box	legend	Alpha	441	81	98.563	19
+box	legend	Bravo	441	103	99.5	19
+box	legend	Charlie	441	125	108.938	19
+box	legend	Delta	441	147	94.766	19
+box	legend	Echo	441	169	84.375	19
+box	legend	Foxtrot	441	191	98.531	19
+box	legend	Golf	441	213	76.813	19
+box	legend	Hotel	441	235	85.313	19
+box	legend	India	441	257	82.5	19
+box	legend	Juliet	441	279	85.313	19
+box	legend	Kilo	441	301	73.984	19
+box	legend	Lima	441	323	82.484	19
+box	legend	Mike	441	345	81.531	19
+box	slice	Alpha	225	40	185	208.187
+box	slice	Bravo	225	225	183.541	175.945
+box	slice	Charlie	146.231	225	135.937	185
+box	slice	Delta	62.883	225	162.117	167.393
+box	slice	Echo	40	225	185	89.124
+box	slice	Foxtrot	40	156.897	185	68.103
+box	slice	Golf	52.991	107.077	172.009	117.923
+box	slice	Hotel	82.455	75.332	142.545	149.668
+box	slice	India	116.26	57.607	108.74	167.393
+box	slice	Juliet	146.231	45.812	78.769	179.188
+box	slice	Kilo	178.992	41.459	46.008	183.541
+box	slice	Lima	201.813	40.365	23.187	184.635
+box	slice	Mike	213.384	40	11.616	185
+box	title	Shares	185.391	2	79.219	28
+canvas	0	0	598.938	450
+font	Liberation Sans	314

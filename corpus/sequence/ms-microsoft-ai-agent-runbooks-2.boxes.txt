@@ -1,0 +1,50 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 13b7ba62e140304c
+box	actor	Agent	1062.5	0	165	73
+box	actor	Channel	492.5	0	191	73
+box	actor	Model	2284	0	211	73
+box	actor	Requester	10.999	0	128.003	66.783
+box	actor	Sources	1980	0	254	73
+box	actor	Tools	1516	0	206	73
+box	actor-bottom	Agent	1062.5	1098	165	73
+box	actor-bottom	Channel	492.5	1098	191	73
+box	actor-bottom	Model	2284	1098	211	73
+box	actor-bottom	Requester	10.999	1104	128.003	66.783
+box	actor-bottom	Sources	1980	1098	254	73
+box	actor-bottom	Tools	1516	1098	206	73
+box	block	alt Critical source unavailable	577	555	1833.5	469
+box	block	alt Missing critical inputs	567	245	1853.5	789
+box	block	loop Bounded clause analysis	1134	689	1266.5	133
+box	message	Agent --> Agent	1146	203.381	45	23.238
+box	message	Agent --> Agent #2	1146	864.381	45	23.238
+box	message	Agent --> Agent #3	1146	938.381	45	23.238
+box	message	Agent --> Channel	595	324	549	0
+box	message	Agent --> Channel #2	595	634	549	0
+box	message	Agent --> Channel #3	595	1014	549	0
+box	message	Agent --> Model	1146	768	1236.5	0
+box	message	Agent --> Tools	1146	413	466	0
+box	message	Channel --> Agent	589	161	549	0
+box	message	Channel --> Requester	82	1078	505	0
+box	message	Model --> Agent	1152	812	1236.5	0
+box	message	Requester --> Channel	76	117	505	0
+box	message	Sources --> Tools	1626	501	480	0
+box	message	Tools --> Agent	1152	545	466	0
+box	message	Tools --> Sources	1620	457	480	0
+box	message-text	Agent --> Agent	983.941	183.001	324.119	16.558
+box	message-text	Agent --> Agent #2	934.188	844.001	423.625	16.558
+box	message-text	Agent --> Agent #3	913.164	918.001	465.672	16.558
+box	message-text	Agent --> Channel	698.476	302.001	343.047	16.558
+box	message-text	Agent --> Channel #2	658.963	612.001	422.073	16.558
+box	message-text	Agent --> Channel #3	626.51	992.001	486.98	16.558
+box	message-text	Agent --> Model	1559.609	746.001	408.782	16.55
+box	message-text	Agent --> Tools	1177.247	391.001	403.506	16.558
+box	message-text	Channel --> Agent	730.257	139.001	267.487	16.558
+box	message-text	Channel --> Requester	113.723	1056.001	442.553	16.557
+box	message-text	Model --> Agent	1580.245	790.001	379.509	16.558
+box	message-text	Requester --> Channel	136.608	95.001	384.784	16.558
+box	message-text	Sources --> Tools	1657.161	479.001	417.677	16.558
+box	message-text	Tools --> Agent	1222.811	523.001	324.377	16.558
+box	message-text	Tools --> Sources	1687.571	435.001	344.858	16.558
+canvas	-50	-10	2595	1222
+font	Liberation Sans	2502

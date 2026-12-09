@@ -1,0 +1,17 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5dd37e42f483acaf
+box	section	States	10	104	31.188	12
+box	task	States / CONTINUE	99	74	241	20
+box	task	States / CONTINUE #2	340	98	200	20
+box	task	States / CONTINUE #3	540	122	161	20
+box	task	States / FINISH	701	146	8	20
+box	task	States / START	75	50	24	20
+box	task-text	States / CONTINUE	190.773	77.5	57.453	12
+box	task-text	States / CONTINUE #2	411.273	101.5	57.453	12
+box	task-text	States / CONTINUE #3	591.773	125.5	57.453	12
+box	task-text	States / FINISH	714	149.5	36.063	12
+box	task-text	States / START	104	53.5	35.047	12
+box	title	Constellation Agent State Timeline	254.914	9	274.172	20
+canvas	0	0	784	220
+font	Liberation Sans	470

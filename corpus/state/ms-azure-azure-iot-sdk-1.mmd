@@ -1,0 +1,7 @@
+stateDiagram-v2
+    [*] --> Refused: send() != AZ_IOT_OK
+    [*] --> Accepted: send() == AZ_IOT_OK
+    Accepted --> Completed: PUBACK, callback(result)
+    Accepted --> Completed: session ends, callback(AZ_IOT_ERR_NOT_CONNECTED)
+    Accepted --> Dropped: az_iot_connection_client_deinit(), no callback
+    Refused --> [*]: nothing sent, no callback

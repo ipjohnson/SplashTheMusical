@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a368f6239fa9b8f0
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	controller	actuator	none	arrow	solid	controller_to_actuator:delay/queue
+edge	controller	estimator	none	arrow	solid	controller_correction:immediate/latest
+edge	estimator	controller	none	arrow	solid	estimator_to_controller:immediate/latest
+edge	sensor	estimator	none	arrow	solid	sensor_to_estimator:immediate/latest
+group	estimator_controller_loop	CompositeLoop: fixed_point	controller,estimator
+node	actuator	actuator topoexec.example.Actuator	rect
+node	controller	controller topoexec.example.Controller	rect
+node	estimator	estimator topoexec.example.Estimator	rect
+node	sensor	sensor topoexec.example.Sensor	rect
+type	flowchart-v2

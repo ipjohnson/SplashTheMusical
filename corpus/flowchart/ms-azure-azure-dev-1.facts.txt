@@ -1,0 +1,34 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 22cc6d2731889a89
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AIExp	DiskQ	none	arrow	solid
+edge	CLI	MW	none	arrow	solid
+edge	DiskQ	Upload	none	arrow	solid
+edge	EXT	MW	none	arrow	solid	structured errors via host
+edge	MW	OTel	none	arrow	solid
+edge	OTel	Policy	none	arrow	solid
+edge	Policy	AIExp	none	arrow	solid
+edge	Policy	FileExp	none	arrow	solid
+edge	Policy	OTLPExp	none	arrow	solid
+edge	Upload	AppInsights	none	arrow	solid
+edge	VSC	AppInsights	none	arrow	solid	VS Code telemetry framework
+group	Export	CLI Export Pipeline	AIExp,DiskQ,FileExp,MW,OTLPExp,OTel,Policy,Upload
+group	Ingestion	Azure Monitor	AppInsights
+group	Instrumentation	Instrumentation	CLI,EXT,VSC
+node	AIExp	App Insights Exporter SpanToEnvelope()	rect
+node	AppInsights	Application Insights	rect
+node	CLI	azd CLI (Go + OpenTelemetry)	rect
+node	DiskQ	Disk Queue ~/.azd/telemetry/*.trn	rect
+node	EXT	Extensions (structured error reporting)	rect
+node	FileExp	Trace File Exporter --trace-log-file	rect
+node	MW	Command Middleware cli/azd/cmd/middleware/telemetry.go	rect
+node	OTLPExp	OTLP HTTP Exporter --trace-log-url	rect
+node	OTel	OTel TracerProvider	rect
+node	Policy	Resource Export Policy canonical azd resource	rect
+node	Upload	azd telemetry upload (background / deferred)	rect
+node	VSC	VS Code Extension (@microsoft/vscode-azext-utils)	rect
+type	flowchart-v2

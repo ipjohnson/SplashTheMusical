@@ -1,0 +1,14 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c244e79a01891f99
+layout	1
+graph	TB	50	20	50	8	8
+node	wpf		166.609375	87
+node	rx		152	45
+edge	wpf	rx	L_wpf_rx_0	1	1	160.328125	21	10	c
+edge	rx	wpf	L_rx_wpf_0	1	1	200	42	10	c
+size	396.328125	240
+place	wpf	188.24609375	51.5	166.609375	87
+place	rx	188.24609375	209.5	152	45
+route	wpf	rx	L_wpf_rx_0	88.1640625	141	139.6028718575419,95 88.1640625,141 155.37243385036496,187
+route	rx	wpf	L_rx_wpf_0	288.328125	141	221.11975364963504,187 288.328125,141 236.8893156424581,95

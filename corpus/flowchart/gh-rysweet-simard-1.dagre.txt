@@ -1,0 +1,68 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f74833d89428a12b
+layout	1
+graph	LR	50	20	50	8	8
+node	Action		152	66
+node	Rails		152	66
+node	Live		152	66
+node	Repo		152	45
+node	Admission		152	66
+node	Worktree		200.609375	45
+node	Fresh		184.53125	45
+node	Subordinate		153.421875	45
+node	Tmux		152	45
+node	Single		152	66
+node	Prompt		159.65625	66
+node	Agent		152	66
+node	PR		152	66
+node	Merge		152	66
+node	Deploy		152	66
+node	Registry		155.765625	66
+edge	Action	Rails	L_Action_Rails_0	1	1	0	0	10	c
+edge	Rails	Live	L_Rails_Live_0	1	1	0	0	10	c
+edge	Live	Repo	L_Live_Repo_0	1	1	0	0	10	c
+edge	Repo	Admission	L_Repo_Admission_0	1	1	0	0	10	c
+edge	Admission	Worktree	L_Admission_Worktree_0	1	1	0	0	10	c
+edge	Worktree	Fresh	L_Worktree_Fresh_0	1	1	0	0	10	c
+edge	Fresh	Subordinate	L_Fresh_Subordinate_0	1	1	0	0	10	c
+edge	Subordinate	Tmux	L_Subordinate_Tmux_0	1	1	0	0	10	c
+edge	Tmux	Single	L_Tmux_Single_0	1	1	0	0	10	c
+edge	Single	Prompt	L_Single_Prompt_0	1	1	0	0	10	c
+edge	Prompt	Agent	L_Prompt_Agent_0	1	1	0	0	10	c
+edge	Agent	PR	L_Agent_PR_0	1	1	0	0	10	c
+edge	PR	Merge	L_PR_Merge_0	1	1	0	0	10	c
+edge	Merge	Deploy	L_Merge_Deploy_0	1	1	0	0	10	c
+edge	Subordinate	Registry	L_Subordinate_Registry_0	1	1	0	0	10	c
+size	3089.984375	187.5
+place	Action	84	93.75	152	66
+place	Rails	286	93.75	152	66
+place	Live	488	93.75	152	66
+place	Repo	690	93.75	152	45
+place	Admission	892	93.75	152	66
+place	Worktree	1118.3046875	93.75	200.609375	45
+place	Fresh	1360.875	93.75	184.53125	45
+place	Subordinate	1579.8515625	93.75	153.421875	45
+place	Tmux	1784.4453125	41	152	45
+place	Single	1988.328125	41	152	66
+place	Prompt	2194.15625	41	159.65625	66
+place	Agent	2399.984375	41	152	66
+place	PR	2601.984375	41	152	66
+place	Merge	2803.984375	41	152	66
+place	Deploy	3005.984375	41	152	66
+place	Registry	1784.4453125	146.5	155.765625	66
+route	Action	Rails	L_Action_Rails_0			160,93.75 185,93.75 210,93.75
+route	Rails	Live	L_Rails_Live_0			362,93.75 387,93.75 412,93.75
+route	Live	Repo	L_Live_Repo_0			564,93.75 589,93.75 614,93.75
+route	Repo	Admission	L_Repo_Admission_0			766,93.75 791,93.75 816,93.75
+route	Admission	Worktree	L_Admission_Worktree_0			968,93.75 993,93.75 1018,93.75
+route	Worktree	Fresh	L_Worktree_Fresh_0			1218.609375,93.75 1243.609375,93.75 1268.609375,93.75
+route	Fresh	Subordinate	L_Fresh_Subordinate_0			1453.140625,93.75 1478.140625,93.75 1503.140625,93.75
+route	Subordinate	Tmux	L_Subordinate_Tmux_0			1623.2353747037914,71.25 1681.5625,41 1708.4453125,41
+route	Tmux	Single	L_Tmux_Single_0			1860.4453125,41 1887.328125,41 1912.328125,41
+route	Single	Prompt	L_Single_Prompt_0			2064.328125,41 2089.328125,41 2114.328125,41
+route	Prompt	Agent	L_Prompt_Agent_0			2273.984375,41 2298.984375,41 2323.984375,41
+route	Agent	PR	L_Agent_PR_0			2475.984375,41 2500.984375,41 2525.984375,41
+route	PR	Merge	L_PR_Merge_0			2677.984375,41 2702.984375,41 2727.984375,41
+route	Merge	Deploy	L_Merge_Deploy_0			2879.984375,41 2904.984375,41 2929.984375,41
+route	Subordinate	Registry	L_Subordinate_Registry_0			1623.2353747037914,116.25 1681.5625,146.5 1706.5625,146.5

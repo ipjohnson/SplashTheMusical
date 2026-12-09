@@ -1,0 +1,19 @@
+graph TD
+    A[SpeechSDKRemoteClientApp]
+    B[SpeechSDKRemoteClientAppCore]
+    C[SpeechSDKRemoteClientGRPC]
+    D[SpeechSDKRemoteClientWebSocket]
+    E[SpeechSDKRemoteServiceCore]
+    F[SpeechSDKRemoteServiceGRPC]
+    G[SpeechSDKRemoteServiceWebSocket]
+    K[Speech SDK]
+    L[Speech Service]
+    A <--> B
+    B <--> C
+    B <--> D
+    C <--> F
+    D <--> G
+    G <--> E
+    F <--> E
+    E <--> K
+    K <--> L

@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> Allocated: first call for derived identifier
+    Allocated --> Active: execute or upload
+    Active --> Active: call inside cooldown
+    Active --> Expired: cooldown elapses without activity
+    Active --> Expired: maximum lifetime reached
+    Active --> Deleted: conversation ends (broker deletes)
+    Expired --> [*]: files and variables gone
+    Deleted --> [*]
+    Expired --> Allocated: next call, state loss surfaced to model

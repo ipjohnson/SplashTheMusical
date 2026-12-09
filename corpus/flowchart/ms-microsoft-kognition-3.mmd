@@ -1,0 +1,29 @@
+flowchart LR
+  Intent["Intent and orchestration<br/>5 resources"]
+  Execution["Agent execution<br/>6 resources"]
+  MemoryPlane["Memory plane<br/>6 resources"]
+  KnowledgePlane["Knowledge plane<br/>5 resources"]
+  Evaluation["Evaluation and quality<br/>3 resources"]
+  Capabilities["Models, tools, config<br/>8 resources"]
+  Identity["Identity and access<br/>6 resources"]
+  Governance["Governance and admission<br/>4 resources"]
+  Autonomy["Autonomy and trust<br/>3 resources"]
+  Kubernetes["Native Kubernetes<br/>Deployment, Service, Job"]
+
+  Intent -->|starts work| Execution
+  Intent -->|declares run memory| MemoryPlane
+  Execution -->|uses| MemoryPlane
+  Execution -->|searches| KnowledgePlane
+  Evaluation -->|creates test jobs| Execution
+  Evaluation -->|grades with| Capabilities
+  Execution -->|invokes| Capabilities
+  Governance -.->|constrains| Intent
+  Governance -.->|constrains| Execution
+  Identity -.->|authorizes and isolates| Execution
+  Identity -.->|controls cross namespace refs| MemoryPlane
+  Identity -.->|controls cross namespace refs| KnowledgePlane
+  Identity -.->|controls cross namespace refs| Capabilities
+  Autonomy -.->|gates actions| Execution
+  Autonomy -.->|restricts tools| Capabilities
+  Execution ==>|materializes| Kubernetes
+  KnowledgePlane ==>|launches ingestion| Kubernetes

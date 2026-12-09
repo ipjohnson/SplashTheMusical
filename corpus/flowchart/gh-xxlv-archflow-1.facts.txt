@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6785e0bc8fa7523d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Client_UI	Task_Backend	none	arrow	solid	Task_API
+edge	Task_Backend	Notification_Worker	none	arrow	solid	Task_Events
+node	Client_UI	@Client_UI	rect
+node	Notification_Worker	@Notification_Worker	rect
+node	Task_Backend	@Task_Backend	rect
+type	flowchart-v2

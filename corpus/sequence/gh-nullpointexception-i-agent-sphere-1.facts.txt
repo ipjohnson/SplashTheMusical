@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 43a7f1ea11ee7e63
+accept	yes
+actor	A	Agent runtime	participant
+actor	C	ImConversationController	participant
+actor	M	ImMessageController	participant
+actor	Q	ImStreamController	participant
+actor	S	ImMessageService	participant
+actor	U	IM 用户	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	A	S	dashed	filled	回复
+message	C	U	dashed	filled	会话 + 参与者
+message	M	S	solid	filled	落库消息
+message	Q	U	dashed	filled	SSE 消息
+message	S	A	solid	filled	可选触发 Agent run
+message	S	Q	dashed	filled	发布消息事件
+message	S	U	dashed	filled	回复消息
+message	U	C	solid	filled	创建 / 打开会话
+message	U	M	solid	filled	POST 消息
+type	sequence

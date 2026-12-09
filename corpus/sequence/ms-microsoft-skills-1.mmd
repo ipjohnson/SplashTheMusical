@@ -1,0 +1,8 @@
+sequenceDiagram
+    autonumber
+    Client->>API: POST /auth/login
+    API->>AuthService: validateCredentials()
+    AuthService->>DB: query user
+    DB-->>AuthService: user record
+    AuthService-->>API: JWT token
+    API-->>Client: 200 OK + token

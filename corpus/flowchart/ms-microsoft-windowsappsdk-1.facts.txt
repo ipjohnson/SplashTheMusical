@@ -1,0 +1,44 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4e8f6a5ae1f41175
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	E	F	none	arrow	solid	No
+edge	E	H	none	arrow	solid	Yes
+edge	F	G	none	arrow	solid
+edge	H	I	none	arrow	solid
+edge	I	J1	none	arrow	solid	FailureLog
+edge	I	J2	none	arrow	solid	Exception/Return
+edge	I	J3	none	arrow	solid	FailFast
+edge	J1	K	none	arrow	solid
+edge	J2	K	none	arrow	solid
+edge	J3	X	none	arrow	solid
+edge	K	L	none	arrow	solid
+edge	L	M	none	arrow	solid	Yes
+edge	M	N	none	arrow	solid
+edge	N	O	none	arrow	solid
+node	A	Start in main.cpp	rect
+node	B	SetActivity - Start insights activity	rect
+node	C	Register WIL failure callback	rect
+node	D	Call Deploy()	rect
+node	E	Failure during install?	diam
+node	F	Call StopWithResult(S_OK)	rect
+node	G	Log success TraceLogging and Event Log	rect
+node	H	wilResultLoggingCallback()	rect
+node	I	FailureType	diam
+node	J1	Log warning (e.g. ProvisioningFailed)	rect
+node	J2	Save failure in Context	rect
+node	J3	Log StopWithResult immediately	rect
+node	K	Continue install	rect
+node	L	Deploy() completed?	diam
+node	M	main.cpp reads Context failure	rect
+node	N	Call StopWithResult(failure)	rect
+node	O	Log failure insights and Event Log	rect
+node	X	Exit process immediately	rect
+type	flowchart-v2

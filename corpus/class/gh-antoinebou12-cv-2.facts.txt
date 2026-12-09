@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2e4287d56a586a5f
+accept	yes
+class	td8ac3bdbcfe3	BroadPhase
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	td8ac3bdbcfe3	build()
+method	td8ac3bdbcfe3	can_edge_face_collide()
+method	td8ac3bdbcfe3	can_edge_vertex_collide()
+method	td8ac3bdbcfe3	can_edges_collide()
+method	td8ac3bdbcfe3	can_face_vertex_collide()
+method	td8ac3bdbcfe3	can_faces_collide()
+method	td8ac3bdbcfe3	clear()
+method	td8ac3bdbcfe3	compute_mesh_aabb()
+method	td8ac3bdbcfe3	default_can_vertices_collide()
+method	td8ac3bdbcfe3	detect_collision_candidates()
+method	td8ac3bdbcfe3	detect_edge_edge_candidates()
+method	td8ac3bdbcfe3	detect_edge_face_candidates()
+method	td8ac3bdbcfe3	detect_edge_vertex_candidates()
+method	td8ac3bdbcfe3	detect_face_face_candidates()
+method	td8ac3bdbcfe3	detect_face_vertex_candidates()
+method	td8ac3bdbcfe3	detect_vertex_vertex_candidates()
+method	td8ac3bdbcfe3	name()
+type	classDiagram

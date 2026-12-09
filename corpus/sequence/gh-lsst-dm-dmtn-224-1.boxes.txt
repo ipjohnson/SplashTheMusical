@@ -1,0 +1,35 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4925fa7014bc7e0c
+box	actor	Gafaelfawr	491	0	150	73
+box	actor	browser	0	0	150	73
+box	actor	service	272	0	150	73
+box	actor-bottom	Gafaelfawr	491	621	150	73
+box	actor-bottom	browser	0	621	150	73
+box	actor-bottom	service	272	621	150	73
+box	message	Gafaelfawr --> browser	82	249	479	0
+box	message	Gafaelfawr --> service	358	381	203	0
+box	message	Gafaelfawr --> service #2	358	469	203	0
+box	message	browser --> Gafaelfawr	76	205	479	0
+box	message	browser --> service	76	117	260	0
+box	message	browser --> service #2	76	293	260	0
+box	message	browser --> service #3	76	557	260	0
+box	message	service --> Gafaelfawr	352	337	203	0
+box	message	service --> Gafaelfawr #2	352	425	203	0
+box	message	service --> browser	82	161	260	0
+box	message	service --> browser #2	82	513	260	0
+box	message	service --> browser #3	82	601	260	0
+box	message-text	Gafaelfawr --> browser	237.516	226.219	168.969	17.32
+box	message-text	Gafaelfawr --> service	443.563	358.219	32.875	17.016
+box	message-text	Gafaelfawr --> service #2	408.859	446.219	102.281	17.016
+box	message-text	browser --> Gafaelfawr	252.836	182.219	126.328	17.32
+box	message-text	browser --> service	178.438	94.219	55.125	17.016
+box	message-text	browser --> service #2	159.313	270.219	93.375	17.32
+box	message-text	browser --> service #3	178.438	534.219	55.125	17.016
+box	message-text	service --> Gafaelfawr	388.164	314.219	131.672	17.32
+box	message-text	service --> Gafaelfawr #2	379.273	402.219	149.453	17.32
+box	message-text	service --> browser	111.039	138.219	201.922	17.32
+box	message-text	service --> browser #2	146.641	490.219	130.719	17.016
+box	message-text	service --> browser #3	161.734	578.219	100.531	17.32
+canvas	-50	-10	741	745
+font	Liberation Sans	480

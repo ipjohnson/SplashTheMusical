@@ -1,0 +1,45 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d93f30cc18d63b57
+box	actor	Agent	246	0	161	73
+box	actor	Entra	718.5	0	150	73
+box	actor	Facts	518.5	0	150	73
+box	actor	Sentinel	918.5	0	150	73
+box	actor	Trigger	0	0	195	73
+box	actor-bottom	Agent	246	1207	161	73
+box	actor-bottom	Entra	718.5	1207	150	73
+box	actor-bottom	Facts	518.5	1207	150	73
+box	actor-bottom	Sentinel	918.5	1207	150	73
+box	actor-bottom	Trigger	0	1207	195	73
+box	block	alt Anomaly detected	167.5	334	847	769
+box	block	alt Critical risk	177.5	541	827	552
+box	block	loop For each active user	157.5	215	867	898
+box	message	Agent --> Agent	327.5	292.381	45	23.238
+box	message	Agent --> Agent #2	327.5	499.381	45	23.238
+box	message	Agent --> Agent #3	327.5	618.381	45	23.238
+box	message	Agent --> Agent #4	327.5	692.381	45	23.238
+box	message	Agent --> Agent #5	327.5	902.381	45	23.238
+box	message	Agent --> Agent #6	327.5	1021.381	45	23.238
+box	message	Agent --> Agent #7	327.5	1155.381	45	23.238
+box	message	Agent --> Entra	327.5	413	459	0
+box	message	Agent --> Entra #2	327.5	457	459	0
+box	message	Agent --> Facts	327.5	161	259	0
+box	message	Agent --> Sentinel	327.5	860	659	0
+box	message	Facts --> Agent	333.5	205	259	0
+box	message	Trigger --> Agent	98.5	117	221	0
+box	message-text	Agent --> Agent	233.764	270.311	188.473	18.216
+box	message-text	Agent --> Agent #2	244.441	477.311	167.117	18.223
+box	message-text	Agent --> Agent #3	236.442	596.311	183.116	18.223
+box	message-text	Agent --> Agent #4	188.293	670.311	279.414	18.223
+box	message-text	Agent --> Agent #5	236.442	880.311	183.116	18.223
+box	message-text	Agent --> Agent #6	263.549	999.311	128.901	18.223
+box	message-text	Agent --> Agent #7	236.442	1133.311	183.116	18.223
+box	message-text	Agent --> Entra	468.097	389.311	177.807	18.223
+box	message-text	Agent --> Entra #2	466.315	433.311	181.37	18.223
+box	message-text	Agent --> Facts	367.223	137.311	179.553	18.223
+box	message-text	Agent --> Sentinel	560.109	836.311	193.782	18.223
+box	message-text	Facts --> Agent	364.781	181.311	196.437	18.223
+box	message-text	Trigger --> Agent	129.435	93.311	159.129	18.223
+box	note	Human reviews in Agent 365	214.5	734	224	37
+canvas	-50	-10	1168.5	1331
+font	Liberation Sans	1182

@@ -1,0 +1,30 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 05ae44d317bc1e31
+box	edge	devDeploy --> devEnv	740	55.5	36	0
+box	edge	develop --> devDeploy	548	55.5	36	110.25
+box	edge	develop --> release	548	174.083	36	50.917
+box	edge	feature --> prDev	164	127.417	36	0
+box	edge	main --> prodDeploy	1124	288.5	36	0
+box	edge	prDev --> develop	356	135.083	36	34.833
+box	edge	prDev --> sandbox	356	84.917	36	34.833
+box	edge	prProd --> main	932	288.5	36	0
+box	edge	prodDeploy --> prodEnv	1316	288.5	36	0
+box	edge	qaDeploy --> qaEnv	932	161.5	36	0
+box	edge	release --> prProd	740	229.167	36	59.333
+box	edge	release --> qaDeploy	740	161.5	36	59.333
+box	node	devDeploy	588	12	152	87
+box	node	devEnv	780	33	152	45
+box	node	develop	396	147.417	152	45
+box	node	feature	12	104.917	152	45
+box	node	main	972	266	152	45
+box	node	prDev	204	94.417	152	66
+box	node	prProd	780	245	152	87
+box	node	prodDeploy	1164	213.5	152	150
+box	node	prodEnv	1356	266	152	45
+box	node	qaDeploy	780	118	152	87
+box	node	qaEnv	972	139	152	45
+box	node	release	588	202.5	152	45
+box	node	sandbox	396	62.417	152	45
+canvas	4	4	1512	367.5
+font	Liberation Sans	446

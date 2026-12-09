@@ -1,0 +1,49 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 605eef1fd3868cb3
+box	edge	CRED --> ESP	732	217.574	294.188	51.678
+box	edge	CRED --> VARS	732	311.435	294.188	73.587
+box	edge	LC --> CRED	186	311.435	398	370.144
+box	edge	LC --> OSIMG	186	568.919	1510.609	249.9
+box	edge	LC --> OWN	186	650.819	1510.609	177.3
+box	edge	LC --> RV	186	685.423	1510.609	58.146
+box	edge	LC --> TPM	186	629.919	398	73.08
+box	edge	LC --> VARS	186	428.096	840.188	260.623
+box	edge	MC --> CRED	186	177.857	398	91.395
+box	edge	MC --> MFG	186	93	1510.609	324.919
+box	edge	MC --> TPM	186	192.137	398	420.982
+box	edge	MFG --> MC	190	72	1510.609	324.119
+box	edge	OSIMG --> LC	190	511.769	1510.609	184.09
+box	edge	OWN --> LC	190	738.699	1510.609	153.62
+box	edge	RV --> LC	190	706.919	1510.609	59.4
+box	edge-label	CRED --> ESP	792	206.574	178.187	21
+box	edge-label	CRED --> VARS	844.906	374.522	72.375	21
+box	edge-label	LC --> CRED	294	293.295	200	42
+box	edge-label	LC --> OSIMG	1320.063	807.819	189.094	21
+box	edge-label	LC --> OWN	1314.609	618.819	200	63
+box	edge-label	LC --> RV	1330.828	702.819	167.562	21
+box	edge-label	LC --> TPM	294	621.019	200	84
+box	edge-label	LC --> VARS	294	396.096	200	63
+box	edge-label	MC --> CRED	294	209.285	200	42
+box	edge-label	MC --> MFG	1314.609	223.984	200	63
+box	edge-label	MC --> TPM	294	558.019	200	42
+box	edge-label	MFG --> MC	1314.609	160.985	200	42
+box	edge-label	OSIMG --> LC	1314.609	490.269	200	42
+box	edge-label	OWN --> LC	1314.609	849.819	200	84
+box	edge-label	RV --> LC	1314.609	744.819	200	42
+box	group	DEVICE	12	12	1232.609	768.639
+box	group	TB1	1676.609	315.519	254.297	591
+box	group	TB2	564	106	656.609	399.969
+box	group	TB3	564	537.519	198	144
+box	node	CRED	588	216.269	144	148.149
+box	node	ESP	1030.187	154	144	127.149
+box	node	LC	36	663.639	150	93
+box	node	MC	36	124.217	150	93
+box	node	MFG	1700.609	363.519	206.297	87
+box	node	OSIMG	1700.609	500.519	186.063	108
+box	node	OWN	1700.609	795.519	152	87
+box	node	RV	1700.609	658.519	152	87
+box	node	TPM	588	585.519	150	72
+box	node	VARS	1030.187	331.149	166.422	150.82
+canvas	4	4	1934.906	937.819
+font	Liberation Sans	2512

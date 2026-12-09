@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 986b150cb9c4d710
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid	1 certificate
+edge	C	E	none	arrow	solid	2+ certificates
+edge	D	K	none	arrow	solid
+edge	E	F	none	arrow	solid
+edge	E	G	none	arrow	solid
+edge	F	H	none	arrow	solid
+edge	G	H	none	arrow	solid
+edge	H	I	none	arrow	solid	SCVMM wins (10 yr > 2 yr)
+edge	I	J	none	arrow	solid
+node	A	NCHostAgent calls FindSdnCert()	rect
+node	B	Query Cert:\LocalMachine\My for certificates with NC OID	rect
+node	C	How many FQDN certs with NC OID found?	diam
+node	D	✅ Select that certificate Normal behavior	rect
+node	E	Tiebreaker: compare NotAfter property	rect
+node	F	SCVMM Certificate SCVMM_CERTIFICATE_KEY_CONTAINER NotAfter: ~10 years	rect
+node	G	Azure Stack Certificate Issued by AzureStackCertificationAuthority NotAfter: ~2 years	rect
+node	H	Which has the latest NotAfter?	diam
+node	I	❌ NCHostAgent selects SCVMM certificate	rect
+node	J	Mutual TLS fails against Network Controller ApiService SCVMM cert is not trusted by NC	rect
+node	K	NCHostAgent connects to ApiService successfully	rect
+type	flowchart-v2

@@ -1,0 +1,34 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f4ca28b0569f7ecc
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid	Yes
+edge	D	F	none	arrow	solid	No
+edge	E	G	none	arrow	solid
+edge	F	G	none	arrow	solid
+edge	G	H	none	arrow	solid
+edge	H	C	none	arrow	solid	No
+edge	H	I	none	arrow	solid	Yes
+edge	I	J	none	arrow	solid
+edge	J	K	none	arrow	solid
+edge	K	B	none	arrow	solid	Yes
+edge	K	L	none	arrow	solid	No
+node	A	Player starts game	rect
+node	B	Random quote displayed	rect
+node	C	Player types characters	rect
+node	D	Character correct?	diam
+node	E	Green highlight	rect
+node	F	Red highlight	rect
+node	G	Update accuracy	rect
+node	H	Quote complete?	diam
+node	I	Calculate WPM	rect
+node	J	Display results	rect
+node	K	Play again?	rect
+node	L	Game over	rect
+type	flowchart-v2

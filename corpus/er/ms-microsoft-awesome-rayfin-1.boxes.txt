@@ -1,0 +1,31 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 50878557b01b2464
+box	entity	Customer	723.984	12	176.969	238.5
+box	entity	Equipment	376.021	949.5	203.406	198.75
+box	entity	Job	211.136	371.5	746.016	477
+box	entity	JobLog	619.428	949.5	510.984	278.25
+box	entity	Region	12	91.5	187.859	159
+box	entity	TaskItem	122.475	949.5	213.547	198.75
+box	entity	UserProfile	279.65	12	365.922	238.5
+box	entity	UserRegion	30.932	371.5	131.062	79.5
+box	relation	Customer --> Job	801.949	250.5	10.52	121
+box	relation	Job --> Equipment	477.725	848.5	106.419	101
+box	relation	Job --> JobLog	765.648	848.5	109.272	101
+box	relation	Job --> TaskItem	229.248	848.5	173.392	101
+box	relation	Region --> Job	133.906	250.5	232.433	121
+box	relation	Region --> UserRegion	77.953	250.5	0	121
+box	relation	UserProfile --> Job	462.611	250.5	48.932	121
+box	relation	UserProfile --> Job #2	549.091	250.5	107.654	121
+box	relation	UserProfile --> UserRegion	114.974	250.5	261.156	121
+box	relation-label	Customer --> Job	800.968	310.5	22.578	21
+box	relation-label	Job --> Equipment	451.725	888.5	51.375	21
+box	relation-label	Job --> JobLog	861.92	888.5	25.688	21
+box	relation-label	Job --> TaskItem	202.748	888.5	52.156	21
+box	relation-label	Region --> Job	304.271	310.5	41.234	21
+box	relation-label	Region --> UserRegion	42.148	310.5	71.609	21
+box	relation-label	UserProfile --> Job	440.542	310.5	141.656	21
+box	relation-label	UserProfile --> Job #2	624.058	310.5	65.375	21
+box	relation-label	UserProfile --> UserRegion	118.586	310.5	64.609	21
+canvas	4	4	1134.412	1231.75
+font	Liberation Sans	1464

@@ -1,0 +1,36 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cbab962a159c5b2f
+layout	1
+graph	LR	50	20	50	8	8
+node	Editing		136	58
+node	Bound		136	58
+node	root_start		14	14
+node	Editing---Editing---1		0.10000000149011612	0.10000000149011612
+node	Editing---Editing---2		0.10000000149011612	0.10000000149011612
+node	Bound---Bound---1		0.10000000149011612	0.10000000149011612
+node	Bound---Bound---2		0.10000000149011612	0.10000000149011612
+edge	root_start	Editing	edge0	1	1	200	42	10	c
+edge	Editing	Editing---Editing---1	Editing-cyclic-special-0	1	1	0	0	10	c
+edge	Editing---Editing---1	Editing---Editing---2	Editing-cyclic-special-1	1	1	200	42	10	c
+edge	Editing---Editing---2	Editing	Editing-cyclic-special-2	1	1	0	0	10	c
+edge	Editing	Bound	edge4	1	1	200	63	10	c
+edge	Bound	Bound---Bound---1	Bound-cyclic-special-0	1	1	0	0	10	c
+edge	Bound---Bound---1	Bound---Bound---2	Bound-cyclic-special-1	1	1	147.0625	21	10	c
+edge	Bound---Bound---2	Bound	Bound-cyclic-special-2	1	1	0	0	10	c
+size	1249.2625000029802	184.0750000011176
+place	Editing	340	70	136	58
+place	Bound	726	144.5750000011176	136	58
+place	root_start	15	70	14	14
+place	Editing---Editing---1	726	29	0.10000000149011612	0.10000000149011612
+place	Editing---Editing---2	1044.050000000745	49.5	0.10000000149011612	0.10000000149011612
+place	Bound---Bound---1	1044.050000000745	127.05000000074506	0.10000000149011612	0.10000000149011612
+place	Bound---Bound---2	1241.2125000022352	144.5750000011176	0.10000000149011612	0.10000000149011612
+route	root_start	Editing	edge0	147	70	22,70 147,70 272,70
+route	Editing	Editing---Editing---1	Editing-cyclic-special-0			408,55.55440414507772 533,29 725.9499999992549,29
+route	Editing---Editing---1	Editing---Editing---2	Editing-cyclic-special-1	919	29	726.0500000007451,29 919,29 1044,49.49180327856643
+route	Editing---Editing---2	Editing	Editing-cyclic-special-2			1044,49.50819672143357 919,70 726,70 533,70 408,70
+route	Editing	Bound	edge4	533	144.5750000011176	408,96.27512953407252 533,144.5750000011176 658,144.5750000011176
+route	Bound	Bound---Bound---1	Bound-cyclic-special-0			794,138.40038860202262 919,127.05000000074506 1044,127.05000000074506
+route	Bound---Bound---1	Bound---Bound---2	Bound-cyclic-special-1	1142.6312500014901	127.05000000074506	1044.1000000014901,127.05000000074506 1142.6312500014901,127.05000000074506 1241.1625000014901,144.56611139387158
+route	Bound---Bound---2	Bound	Bound-cyclic-special-2			1241.1625000014901,144.5838886083636 1142.6312500014901,162.10000000149012 1044.050000000745,162.10000000149012 919,162.10000000149012 794,150.74961140021256

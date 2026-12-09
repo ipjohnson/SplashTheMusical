@@ -1,0 +1,24 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7390150e841f6911
+box	actor	API	359.5	0	150	73
+box	actor	Atk	10.153	0	178.694	67.558
+box	actor	DB	764.5	0	150	73
+box	actor-bottom	API	359.5	434	150	73
+box	actor-bottom	Atk	10.153	440	178.694	67.558
+box	actor-bottom	DB	764.5	434	150	73
+box	message	API --> DB	441.5	161	391	0
+box	message	API --> DB #2	441.5	313	391	0
+box	message	Atk --> API	106.5	117	321	0
+box	message	Atk --> API #2	106.5	249	321	0
+box	message	DB --> Atk	106.5	205	738	0
+box	message	DB --> Atk #2	106.5	357	738	0
+box	message-text	API --> DB	530.358	137.992	207.284	18.116
+box	message-text	API --> DB #2	466.8	289.992	334.4	18.116
+box	message-text	Atk --> API	145.022	93.992	237.956	18.116
+box	message-text	Atk --> API #2	131.496	225.992	265.009	18.116
+box	message-text	DB --> Atk	461.445	181.992	23.11	18.116
+box	message-text	DB --> Atk #2	354.568	333.992	236.864	18.116
+box	note	Fix: WHERE id = 1002 AND owner_id = current_user	409.5	377	455	37
+canvas	-50	-10	1014.5	558
+font	Liberation Sans	584

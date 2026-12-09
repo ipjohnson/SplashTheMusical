@@ -1,0 +1,8 @@
+stateDiagram-v2
+    [*] --> Idle: Process starts, endpoint connects
+    Idle --> Running: TaskHostConfiguration packet arrives
+    Running --> Idle: CompleteTask() sends result, clears config
+    Idle --> Idle: NodeBuildComplete (connected sidecar) -- PrepareForNextBuild() resets in place
+    Idle --> Shutdown: NodeBuildComplete or connection loss
+    Running --> Shutdown: _taskCancelledEvent during idle transition
+    Shutdown --> [*]: HandleShutdown() exits

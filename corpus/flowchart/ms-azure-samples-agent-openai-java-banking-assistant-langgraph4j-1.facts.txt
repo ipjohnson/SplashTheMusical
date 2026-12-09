@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c32454acd1c20263
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AccountInfo	Supervisor	none	arrow	solid
+edge	BillPayment	Supervisor	none	arrow	solid
+edge	RepeatTransaction	Supervisor	none	arrow	solid
+edge	Supervisor	AccountInfo	none	arrow	dotted
+edge	Supervisor	BillPayment	none	arrow	dotted
+edge	Supervisor	RepeatTransaction	none	arrow	dotted
+edge	Supervisor	TransactionHistory	none	arrow	dotted
+edge	Supervisor	User	none	arrow	dotted	Ask to
+edge	Supervisor	__END__	none	arrow	dotted
+edge	TransactionHistory	Supervisor	none	arrow	solid
+edge	User	Supervisor	none	arrow	solid
+edge	__START__	Supervisor	none	arrow	solid
+node	AccountInfo	Account Info	rounded
+node	BillPayment	Bill Payment	rounded
+node	RepeatTransaction	Repeat Transaction	rounded
+node	Supervisor	Supervisor	rounded
+node	TransactionHistory	Transaction History	rounded
+node	User	User Proxy	rounded
+node	__END__	stop	circle
+node	__START__	start	circle
+preamble-title	Banking Assistant
+type	flowchart-v2

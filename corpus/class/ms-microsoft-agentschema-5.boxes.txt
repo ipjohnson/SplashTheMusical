@@ -1,0 +1,8 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5af89e5770d26bd1
+box	class	McpServerApprovalMode	76.59	12.011	197.646	117.521
+box	class	McpServerToolAlwaysRequireApprovalMode	12.402	169.711	325.966	117.204
+box	relation	McpServerApprovalMode --> McpServerToolAlwaysRequireApprovalMode	174.722	146.501	0.679	22.979
+canvas	4.402	-46	341.966	340.915
+font	Liberation Sans	242

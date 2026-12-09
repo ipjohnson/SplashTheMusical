@@ -1,0 +1,20 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3e225e6f4ae3b047
+accept	yes
+drawn	yes
+label	Go
+label	Java
+label	JavaScript
+label	Other
+label	Python
+label	Technology Stack Distribution
+label	TypeScript
+slice	Go	4
+slice	Java	12
+slice	JavaScript	35
+slice	Other	3
+slice	Python	18
+slice	TypeScript	28
+title	Technology Stack Distribution
+type	pie

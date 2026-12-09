@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c6dcce82dd6cf258
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	App	TELEMETRY_LIBRARY	none	arrow	solid	FUNCTION_CALL
+edge	Network_Egress_Application	Database	none	arrow	solid	Network
+edge	OS	Network_Egress_Application	none	arrow	solid
+edge	TELEMETRY_LIBRARY	OS	none	arrow	solid	ENCODED_DATA
+group	subGraph0	Computer Being Traced	App,Network_Egress_Application,OS,TELEMETRY_LIBRARY
+node	App	App	rect
+node	Database	Database	rect
+node	Network_Egress_Application	Network_Egress_Application	rect
+node	OS	OS	rect
+node	TELEMETRY_LIBRARY	TELEMETRY_LIBRARY	rect
+type	flowchart-v2

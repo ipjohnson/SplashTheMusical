@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ed35adc8736d67ea
+box	edge	mindmap / Origins	334.327	215.761	113.88	2.533
+box	edge	mindmap / Origins / Long history	477.938	221.436	131.863	25.129
+box	edge	mindmap / Research	293.139	229.938	22.39	85.458
+box	edge	mindmap / Research / On Automatic creation	128.273	333.506	146.503	36.216
+box	edge	mindmap / Research / On effectiveness	302.217	337.597	77.614	46.343
+box	edge	mindmap / Tools	277.06	117.604	36.321	84.054
+box	edge	mindmap / Tools / Mermaid	281.758	42.565	51.101	50.704
+box	edge	mindmap / Tools / Pen and paper	136.326	64.734	120.378	34.921
+box	node	mindmap	274.305	170.401	90.052	90.052
+box	node	mindmap / Origins	417.859	201.628	90.687	34
+box	node	mindmap / Origins / Long history	560.949	232.373	127.172	34
+box	node	mindmap / Research	235.096	312.907	108.484	34
+box	node	mindmap / Research / On Automatic creation	15	356.322	197.422	34
+box	node	mindmap / Research / On effectiveness	313.264	374.63	158.891	34
+box	node	mindmap / Tools	232.431	86.834	77.359	34
+box	node	mindmap / Tools / Mermaid	292.389	15	102.234	34
+box	node	mindmap / Tools / Pen and paper	49.427	43.555	144.984	34
+canvas	5	5	693.121	413.63
+font	Liberation Sans	192

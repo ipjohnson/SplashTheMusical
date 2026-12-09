@@ -1,0 +1,40 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b292e1ff9ed297db
+layout	1
+graph	LR	50	20	50	8	8
+node	CORE		152	45
+node	SW1		152	66
+node	SW2		152	66
+node	PCs		152	45
+node	Phones		152	45
+node	APs		152	45
+node	Printers		152	45
+node	CCTV		152	45
+node	Extra		152	66
+edge	CORE	SW1	L_CORE_SW1_0	1	1	0	0	10	c
+edge	CORE	SW2	L_CORE_SW2_0	1	1	0	0	10	c
+edge	SW1	PCs	L_SW1_PCs_0	1	1	0	0	10	c
+edge	SW1	Phones	L_SW1_Phones_0	1	1	0	0	10	c
+edge	SW1	APs	L_SW1_APs_0	1	1	0	0	10	c
+edge	SW2	Printers	L_SW2_Printers_0	1	1	0	0	10	c
+edge	SW2	CCTV	L_SW2_CCTV_0	1	1	0	0	10	c
+edge	SW2	Extra	L_SW2_Extra_0	1	1	0	0	10	c
+size	572	557
+place	CORE	84	268	152	45
+place	SW1	286	125.5	152	66
+place	SW2	286	410.5	152	66
+place	PCs	488	30.5	152	45
+place	Phones	488	125.5	152	45
+place	APs	488	220.5	152	45
+place	Printers	488	315.5	152	45
+place	CCTV	488	410.5	152	45
+place	Extra	488	516	152	66
+route	CORE	SW1	L_CORE_SW1_0			99.94736842105263,245.5 185,125.5 210,125.5
+route	CORE	SW2	L_CORE_SW2_0			99.94736842105263,290.5 185,410.5 210,410.5
+route	SW1	PCs	L_SW1_PCs_0			321.0842105263158,92.5 387,30.5 412,30.5
+route	SW1	Phones	L_SW1_Phones_0			362,125.5 387,125.5 412,125.5
+route	SW1	APs	L_SW1_APs_0			321.0842105263158,158.5 387,220.5 412,220.5
+route	SW2	Printers	L_SW2_Printers_0			321.0842105263158,377.5 387,315.5 412,315.5
+route	SW2	CCTV	L_SW2_CCTV_0			362,410.5 387,410.5 412,410.5
+route	SW2	Extra	L_SW2_Extra_0			317.5924170616114,443.5 387,516 412,516

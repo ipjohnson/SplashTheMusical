@@ -1,0 +1,52 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6876074e37fcbda8
+layout	1
+graph	TB	50	20	50	8	8
+node	root_start		14	14
+node	Planned		136	37
+node	Sending		136	37
+node	Submitted		136	37
+node	OutcomeUnknown		136	37
+node	Polling		136	37
+node	Reconciling		136	37
+node	Completed		136	37
+node	Failed		136	37
+node	Abandoned		136	37
+node	root_end		14.013293266296387	14
+edge	root_start	Planned	edge0	1	1	0	0	10	c
+edge	Planned	Sending	edge1	1	1	0	0	10	c
+edge	Sending	Submitted	edge2	1	1	150.984375	21	10	c
+edge	Sending	OutcomeUnknown	edge3	1	1	135.90625	21	10	c
+edge	Submitted	Polling	edge4	1	1	0	0	10	c
+edge	OutcomeUnknown	Reconciling	edge5	1	1	0	0	10	c
+edge	Reconciling	Polling	edge6	1	1	164.203125	21	10	c
+edge	Reconciling	OutcomeUnknown	edge7	1	1	94.9375	21	10	c
+edge	Polling	Completed	edge8	1	1	0	0	10	c
+edge	Polling	Failed	edge9	1	1	0	0	10	c
+edge	Polling	Abandoned	edge10	1	1	0	0	10	c
+edge	Completed	root_end	edge11	1	1	0	0	10	c
+size	524	679
+place	root_start	262	15	14	14
+place	Planned	262	90.5	136	37
+place	Sending	262	177.5	136	37
+place	Submitted	169	393.5	136	37
+place	OutcomeUnknown	355	285.5	136	37
+place	Polling	262	501.5	136	37
+place	Reconciling	355	393.5	136	37
+place	Completed	76	588.5	136	37
+place	Failed	262	588.5	136	37
+place	Abandoned	448	588.5	136	37
+place	root_end	76	664	14.013293266296387	14
+route	root_start	Planned	edge0			262,22 262,47 262,72
+route	Planned	Sending	edge1			262,109 262,134 262,159
+route	Sending	Submitted	edge2	169	285.5	230.13888888888889,196 169,231.5 169,285.5 169,339.5 169,375
+route	Sending	OutcomeUnknown	edge3	355	231.5	293.8611111111111,196 355,231.5 355,267
+route	Submitted	Polling	edge4			169,412 169,447.5 230.13888888888889,483
+route	OutcomeUnknown	Reconciling	edge5			326.56481481481484,304 272,339.5 326.56481481481484,375
+route	Reconciling	Polling	edge6	355	447.5	355,412 355,447.5 293.8611111111111,483
+route	Reconciling	OutcomeUnknown	edge7	388.734375	339.5	366.55714699074076,375 388.734375,339.5 366.55714699074076,304
+route	Polling	Completed	edge8			194,517.4032258064516 76,545 76,570
+route	Polling	Failed	edge9			262,520 262,545 262,570
+route	Polling	Abandoned	edge10			330,517.4032258064516 448,545 448,570
+route	Completed	root_end	edge11			76,607 76,632 76,657

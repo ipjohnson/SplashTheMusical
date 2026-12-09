@@ -1,0 +1,11 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ed3b0b64e0157cad
+box	edge	from --> to	54.013	94.1	20	0
+box	edge	status --> https	112.013	76.8	40	0
+box	group	https	12	32.3	100.013	89
+box	node	from	74.013	87.1	14	14
+box	node	status	152.013	12	159.6	129.6
+box	node	to	36.007	87.1	14.013	14
+canvas	4	4	315.613	145.6
+font	Liberation Sans	90

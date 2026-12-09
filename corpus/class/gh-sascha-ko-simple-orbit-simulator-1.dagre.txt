@@ -1,0 +1,42 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9df38cb2fe1bc9ca
+layout	1
+graph	TB	50	20	50	8	8
+node	SpaceObject		487.0234375	324
+node	FixedObject		104.140625	81
+node	FreeObject		353.5703125	156
+node	Simulation		340.3125	261
+node	SimpleVector		365.6015625	408
+node	CollisionReport		286.6171875	261
+node	Physics		538.4140625	156
+node	logs		464.0234375	162
+node	csvLog		433.2421875	177
+edge	SpaceObject	FixedObject	id_SpaceObject_FixedObject_1	1	1	0	0	10	c
+edge	SpaceObject	FreeObject	id_SpaceObject_FreeObject_2	1	1	0	0	10	c
+edge	Simulation	SpaceObject	id_Simulation_SpaceObject_3	1	1	144.765625	21	10	c
+edge	SpaceObject	SimpleVector	id_SpaceObject_SimpleVector_4	1	1	197.65625	21	10	c
+edge	CollisionReport	SimpleVector	id_CollisionReport_SimpleVector_5	1	1	171.96875	21	10	c
+edge	Simulation	CollisionReport	id_Simulation_CollisionReport_6	1	1	45.921875	21	10	c
+edge	FreeObject	Physics	id_FreeObject_Physics_7	1	1	94.9375	21	10	c
+edge	logs	SpaceObject	id_logs_SpaceObject_8	1	1	56.828125	21	10	c
+edge	csvLog	logs	id_csvLog_logs_9	1	1	99.59375	21	10	c
+size	1037.7265625	1626
+place	SpaceObject	676.91796875	750	487.0234375	324
+place	FixedObject	955.7734375	1187	104.140625	81
+place	FreeObject	676.91796875	1187	353.5703125	156
+place	Simulation	208.98046875	386.5	340.3125	261
+place	SimpleVector	253.71484375	1187	365.6015625	408
+place	CollisionReport	151.30859375	750	286.6171875	261
+place	Physics	676.91796875	1540	538.4140625	156
+place	logs	797.71484375	386.5	464.0234375	162
+place	csvLog	797.71484375	96.5	433.2421875	177
+route	SpaceObject	FixedObject	id_SpaceObject_FixedObject_1			905.6500494462025,912 955.7734375,947.5 955.7734375,1146.5
+route	SpaceObject	FreeObject	id_SpaceObject_FreeObject_2			676.91796875,912 676.91796875,947.5 676.91796875,1109
+route	Simulation	SpaceObject	id_Simulation_SpaceObject_3	427.390625	552.5	379.13671875,515.8252016525673 427.390625,552.5 472.24237539556964,588
+route	SpaceObject	SimpleVector	id_SpaceObject_SimpleVector_4	412.7109375	947.5	460.20131526898734,912 412.7109375,947.5 389.1436668188935,983
+route	CollisionReport	SimpleVector	id_CollisionReport_SimpleVector_5	151.30859375	947.5	151.30859375,880.5 151.30859375,947.5 166.48780825939457,983
+route	Simulation	CollisionReport	id_Simulation_CollisionReport_6	151.30859375	552.5	163.64203689759034,517 151.30859375,552.5 151.30859375,619.5
+route	FreeObject	Physics	id_FreeObject_Physics_7	676.91796875	1426.5	676.91796875,1265 676.91796875,1426.5 676.91796875,1462
+route	logs	SpaceObject	id_logs_SpaceObject_8	797.71484375	552.5	797.71484375,467.5 797.71484375,552.5 776.0019877373418,588
+route	csvLog	logs	id_csvLog_logs_9	797.71484375	220.5	797.71484375,185 797.71484375,220.5 797.71484375,305.5

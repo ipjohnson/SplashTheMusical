@@ -1,0 +1,13 @@
+C4Context
+    title Smart Grant Request — System Context
+    Person(user, "Grant Coordinator", "K-12 administrator")
+    System(sgr, "Smart Grant Request", "AI-powered grant writing platform")
+    System_Ext(foundry, "Azure AI Foundry", "Chat deployment · AAD keyless")
+    System_Ext(nces, "NCES Education Data", "School records")
+    System_Ext(grants, "Grants.gov", "Federal opportunities")
+    System_Ext(propublica, "ProPublica Nonprofit Explorer", "Foundation 990s")
+    Rel(user, sgr, "Uses", "HTTPS")
+    Rel(sgr, foundry, "Responses API", "HTTPS / Entra ID")
+    Rel(sgr, nces, "School lookup", "HTTPS")
+    Rel(sgr, grants, "Opportunity search", "HTTPS")
+    Rel(sgr, propublica, "Foundation search", "HTTPS")

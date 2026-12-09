@@ -1,0 +1,20 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source dacced328a5dab63
+layout	1
+graph	LR	50	20	50	8	8
+node	UI		152	66
+node	SVC		152	66
+node	MCP		152	66
+node	REPO		152	66
+edge	UI	SVC	L_UI_SVC_0	1	1	0	0	10	c
+edge	MCP	SVC	L_MCP_SVC_0	1	1	0	0	10	c
+edge	SVC	REPO	L_SVC_REPO_0	1	1	0	0	10	c
+size	572	198
+place	UI	84	41	152	66
+place	SVC	286	99	152	66
+place	MCP	84	157	152	66
+place	REPO	488	99	152	66
+route	UI	SVC	L_UI_SVC_0			160,41 185,41 228.5344827586207,66
+route	MCP	SVC	L_MCP_SVC_0			160,157 185,157 228.5344827586207,132
+route	SVC	REPO	L_SVC_REPO_0			362,99 387,99 412,99

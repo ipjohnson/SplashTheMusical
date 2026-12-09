@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 35468b0e6d59affb
+box	edge	Accepted --> Completed	266.109	184	211	116.5
+box	edge	Accepted --> Completed #2	405.443	184	100.667	116.5
+box	edge	Accepted --> Dropped	535.109	184	236.547	116.5
+box	edge	Refused --> [*]end@root	89.5	184	0	116.5
+box	edge	[*]start@root --> Accepted	296.805	25.708	209.305	115.792
+box	edge	[*]start@root --> Refused	89.5	26	209.305	115.5
+box	edge-label	Accepted --> Completed	186.109	234.5	159.5	21
+box	edge-label	Accepted --> Completed #2	365.609	224	280.047	42
+box	edge-label	Accepted --> Dropped	665.656	224	211.703	42
+box	edge-label	Refused --> [*]end@root	12	234.5	154.109	21
+box	edge-label	[*]start@root --> Accepted	435.609	86	140.062	21
+box	edge-label	[*]start@root --> Refused	21.5	86	135.781	21
+box	node	Accepted	438.109	147	136	37
+box	node	Completed	318.109	306	136	37
+box	node	Dropped	703.656	306	136	37
+box	node	Refused	21.5	147	136	37
+box	node	[*]end@root	82.5	306	14.013	14
+box	node	[*]start@root	291.805	12	14	14
+canvas	4	4	881.359	347
+font	Liberation Sans	424

@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0f19e470d528b8cf
+box	legend	Chrome	441	180	82.469	19
+box	legend	Firefox	441	224	73.969	19
+box	legend	Other	441	246	64.531	19
+box	legend	Safari	441	202	66.422	19
+box	slice	Chrome	90.141	40	319.859	370
+box	slice	Firefox	62.883	82.455	162.117	142.545
+box	slice	Other	107.077	40	117.923	185
+box	slice	Safari	40	135.876	185	215.765
+box	title	Browser share	144.414	2	161.172	28
+canvas	0	0	572.469	450
+font	Liberation Sans	96

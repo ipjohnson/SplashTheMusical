@@ -1,0 +1,17 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d9ff195ca6ceeee4
+accept	yes
+actor	A	Qwen Agent (local)	participant
+actor	T	Local Tool	participant
+actor	U	User	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	A	A	solid	filled	Decide: call read_file
+message	A	A	solid	filled	Reason over contents
+message	A	T	solid	filled	read_file("auth.py")
+message	A	U	dashed	filled	Explanation
+message	T	A	dashed	filled	file contents
+message	U	A	solid	filled	"What does auth.py do?"
+type	sequence

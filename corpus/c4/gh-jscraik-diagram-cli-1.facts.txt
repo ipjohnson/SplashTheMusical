@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7ec55fc9da93e778
+accept	yes
+drawn	yes
+element	developer	person	internal	Developer / User		Uses the system
+element	ext_0	system	external	External Service		path, chai, assert
+element	mainSystem	system	internal	diagram cli		The system being documented
+label	"System Context — diagram cli"
+label	Developer / User
+label	External Service
+label	The system being documented
+label	Uses
+label	Uses the system
+label	diagram cli
+label	path, chai, assert
+label	uses
+rel	developer	mainSystem	one	Uses
+rel	mainSystem	ext_0	one	uses
+title	"System Context — diagram cli"
+type	c4

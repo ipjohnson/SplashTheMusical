@@ -1,0 +1,13 @@
+flowchart LR
+    Client[Agents & Apps] --> APIM[🚪 APIM AI Gateway]
+    APIM -->|emit-metric / llm-emit-token-metric| Metrics[(App Insights Metrics)]
+    APIM -->|applicationinsights diagnostic| AI[(App Insights)]
+    APIM -->|azuremonitor diagnostic| LAW[(Log Analytics<br/>ApiManagementGatewayLlmLogs)]
+    APIM -->|log-to-eventhub| EH[(Event Hub)]
+    EH --> LA[⚡ Usage Ingestion<br/>Logic App]
+    LA --> Cosmos[(Cosmos DB<br/>llm-usage-container)]
+    Cosmos --> PBI[📊 Power BI Dashboard]
+    Metrics --> Portal[Azure Monitor Portal<br/>APIM Analytics]
+    Metrics --> LA
+    AI --> Portal
+    LAW --> Portal

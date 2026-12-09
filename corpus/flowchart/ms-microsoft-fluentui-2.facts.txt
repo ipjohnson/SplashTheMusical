@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 75532e7930fedc4d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	BC	GR	none	arrow	solid
+edge	GI	BC	none	arrow	solid
+edge	S	SB	none	arrow	solid
+edge	SB	W	none	arrow	solid
+edge	StoryWright	W	none	arrow	solid
+edge	VRA	GI	none	arrow	solid
+edge	W	GI	none	arrow	solid
+node	BC	compare Baseline and Actual	rect
+node	GI	Generate Images From Web Page	rect
+node	GR	Generate Report/Fail Pipeline	rect
+node	S	*.stories.tsx?	rect
+node	SB	Storybook Production Build	rect
+node	StoryWright	StoryWright	rect
+node	VRA	Assert CLI	rect
+node	W	Static Web Page	rect
+type	flowchart-v2

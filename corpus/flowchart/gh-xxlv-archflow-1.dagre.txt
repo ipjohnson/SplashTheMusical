@@ -1,0 +1,16 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 6785e0bc8fa7523d
+layout	1
+graph	TB	50	20	50	8	8
+node	Client_UI		152	45
+node	Task_Backend		152	45
+node	Notification_Worker		168.125	45
+edge	Client_UI	Task_Backend	L_Client_UI_Task_Backend_0	1	1	59.140625	21	10	c
+edge	Task_Backend	Notification_Worker	L_Task_Backend_Notification_Worker_0	1	1	79.375	21	10	c
+size	184.125	293
+place	Client_UI	92.0625	30.5	152	45
+place	Task_Backend	92.0625	146.5	152	45
+place	Notification_Worker	92.0625	262.5	168.125	45
+route	Client_UI	Task_Backend	L_Client_UI_Task_Backend_0	92.0625	88.5	92.0625,53 92.0625,88.5 92.0625,124
+route	Task_Backend	Notification_Worker	L_Task_Backend_Notification_Worker_0	92.0625	204.5	92.0625,169 92.0625,204.5 92.0625,240

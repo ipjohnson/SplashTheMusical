@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 724a5af124109f9c
+box	edge	A --> R	356	148.375	76	129.625
+box	edge	A --> T1	356	34.333	268	95.292
+box	edge	A --> T2	356	119.333	268	16.542
+box	edge	A --> T3	356	142.125	268	62.208
+box	edge	T1 --> A	360	42.667	268	90.083
+box	edge	T2 --> A	360	127.667	268	11.333
+box	edge	T3 --> A	360	145.25	268	78.75
+box	edge	U --> A	164	139	36	0
+box	edge-label	A --> T1	454.797	23.833	114.406	21
+box	edge-label	A --> T2	454.797	108.833	114.406	21
+box	edge-label	A --> T3	454.797	193.833	114.406	21
+box	node	A	204	116.5	152	45
+box	node	R	436	245	152	66
+box	node	T1	628	16	152	45
+box	node	T2	628	101	152	45
+box	node	T3	628	186	152	45
+box	node	U	12	116.5	152	45
+canvas	4	8	784	311
+font	Liberation Sans	274

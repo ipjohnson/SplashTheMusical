@@ -1,0 +1,30 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5a05d7e2e71d698d
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Authorising	Captured	none	arrow	solid	approved
+edge	Cancelled	[*]end@root	none	arrow	solid
+edge	Captured	[*]end@Paying	none	arrow	solid
+edge	New	Paying	none	arrow	solid	checkout
+edge	Paying	check	none	arrow	solid
+edge	Shipped	[*]end@root	none	arrow	solid
+edge	[*]start@Paying	Authorising	none	arrow	solid
+edge	[*]start@root	New	none	arrow	solid
+edge	check	Cancelled	none	arrow	solid	declined
+edge	check	Shipped	none	arrow	solid	paid
+group	Paying	Paying	Authorising,Captured,[*]end@Paying,[*]start@Paying
+node	Authorising	Authorising	rounded
+node	Cancelled	Cancelled	rounded
+node	Captured	Captured	rounded
+node	New	New	rounded
+node	Shipped	Shipped	rounded
+node	[*]end@Paying		fr-circ
+node	[*]end@root		fr-circ
+node	[*]start@Paying		sm-circ
+node	[*]start@root		sm-circ
+node	check	check	rounded
+note	Cancelled	refund if charged
+type	stateDiagram

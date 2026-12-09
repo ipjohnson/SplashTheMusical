@@ -1,0 +1,18 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 961bf3a8dca51074
+accept	yes
+drawn	yes
+label	1
+label	2
+label	3
+label	4
+label	5
+label	Retry
+label	Wait before it (ms)
+label	schedule.exponential(0.01).up_to(times=5)
+series	bar	10,20,40,80,160
+title	schedule.exponential(0.01).up_to(times=5)
+type	xychart
+x-axis	Retry	1,2,3,4,5
+y-axis	Wait before it (ms)

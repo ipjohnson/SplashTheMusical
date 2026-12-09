@@ -1,0 +1,38 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bf08dd5f157c1bb0
+box	edge	actions --> ask	88	668	340	56
+box	edge	actions --> board	472	668	0	56
+box	edge	actions --> checkpoint	494	668	170	56
+box	edge	actions --> create	280	668	170	56
+box	edge	actions --> done	516	668	340	56
+box	edge	check --> conductor	472	277.833	351.833	129.167
+box	edge	check --> direct	888.167	277.833	351.833	129.167
+box	edge	conductor --> read_c	472	456	0	36
+box	edge	direct --> read_d	1240	456	0	36
+box	edge	interactive --> boards	1273	668	159	56
+box	edge	interactive --> generates	1240	668	0	56
+box	edge	interactive --> socratic	1048	668	159	56
+box	edge	invoke --> check	856	57	0	36
+box	edge	read_c --> actions	472	562	0	36
+box	edge	read_d --> interactive	1240	562	0	36
+box	edge-label	check --> conductor	460.5	350	22.844	21
+box	edge-label	check --> direct	1231	350	17.906	21
+box	node	actions	396	602	152	66
+box	node	ask	12	728	152	45
+box	node	board	396	728	152	66
+box	node	boards	1356	728	152	45
+box	node	check	750	97	213	213
+box	node	checkpoint	588	728	152	66
+box	node	conductor	396	411	152	45
+box	node	create	204	728	152	45
+box	node	direct	1164	411	152	45
+box	node	done	780	728	152	45
+box	node	generates	1164	728	152	45
+box	node	interactive	1164	602	152	66
+box	node	invoke	780	12	152	45
+box	node	read_c	396	496	152	66
+box	node	read_d	1164	496	152	66
+box	node	socratic	972	728	152	45
+canvas	4	4	1512	798
+font	Liberation Sans	628

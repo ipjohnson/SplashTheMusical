@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 21f2b1505b2995b1
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid	cargo build runs
+edge	A	D	none	arrow	solid	cargo build compiles to
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid	describes symbols in
+edge	C	E	none	arrow	dotted	copied / vendored by
+edge	E	D	none	arrow	solid	declares + dlopen / links
+node	A	Rust source src/*.rs #[no_mangle] extern "C" fns #[repr(C)] structs	rect
+node	B	cbindgen (build.rs) parses the Rust, emits the .h	rect
+node	C	include/azurecosmosdriver.h (checked-in C header)	rect
+node	D	libazurecosmosdriver .dll / .so / .dylib (cdylib + staticlib)	rect
+node	E	Host language C# / Java / Go / Python / C++	rect
+type	flowchart-v2

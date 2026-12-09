@@ -1,0 +1,54 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f2cc0d989083c3f2
+layout	1
+graph	LR	50	20	50	8	8
+node	Foundry		0	0
+node	User		152	45
+node	UI		152	66
+node	GW	Foundry	152	66
+node	Agent	Foundry	152	87
+node	Router	Foundry	162.4375	66
+node	Strat	Foundry	152	66
+node	Conv		152	66
+node	Toolbox		152	66
+node	Search		152	45
+node	Ingest		152	66
+node	ACA		152	87
+node	Cosmos		152	87
+edge	User	UI	L_User_UI_0	1	1	0	0	10	c
+edge	UI	GW	L_UI_GW_0	1	1	0	0	10	c
+edge	GW	Agent	L_GW_Agent_0	1	1	0	0	10	c
+edge	Agent	Router	L_Agent_Router_0	1	1	0	0	10	c
+edge	Router	Strat	L_Router_Strat_0	1	1	0	0	10	c
+edge	Agent	Conv	L_Agent_Conv_0	1	1	0	0	10	c
+edge	Strat	Toolbox	L_Strat_Toolbox_0	1	1	0	0	10	c
+edge	Toolbox	Search	L_Toolbox_Search_0	1	1	0	0	10	c
+edge	Toolbox	Ingest	L_Toolbox_Ingest_0	1	1	0	0	10	c
+edge	UI	ACA	L_UI_ACA_0	1	1	49.046875	21	10	c
+edge	ACA	Cosmos	L_ACA_Cosmos_0	1	1	0	0	10	c
+size	1691.484375	301.75
+place	Foundry	870.265625	90.875	818.4375	161.75
+place	User	84	171.75	152	45
+place	UI	286	171.75	152	66
+place	GW	562.046875	93.25	152	66
+place	Agent	764.046875	93.25	152	87
+place	Router	971.265625	83.25	162.4375	66
+place	Strat	1178.484375	83.25	152	66
+place	Conv	971.265625	239.75	152	66
+place	Toolbox	1405.484375	83.25	152	66
+place	Search	1607.484375	30.5	152	45
+place	Ingest	1607.484375	136	152	66
+place	ACA	562.046875	250.25	152	87
+place	Cosmos	764.046875	250.25	152	87
+route	User	UI	L_User_UI_0			160,171.75 185,171.75 210,171.75
+route	UI	GW	L_UI_GW_0			338.76781449044586,138.75 411.5234375,93.25 461.046875,93.25 486.046875,93.25
+route	GW	Agent	L_GW_Agent_0			638.046875,93.25 663.046875,93.25 688.046875,93.25
+route	Agent	Router	L_Agent_Router_0			840.046875,85.72524752475248 865.046875,83.25 890.046875,83.25
+route	Router	Strat	L_Router_Strat_0			1052.484375,83.25 1077.484375,83.25 1102.484375,83.25
+route	Agent	Conv	L_Agent_Conv_0			840.046875,115.25990099009901 865.046875,122.5 941.3703691364606,206.75
+route	Strat	Toolbox	L_Strat_Toolbox_0			1254.484375,83.25 1279.484375,83.25 1304.484375,83.25 1329.484375,83.25
+route	Toolbox	Search	L_Toolbox_Search_0			1468.6692091232228,50.25 1506.484375,30.5 1531.484375,30.5
+route	Toolbox	Ingest	L_Toolbox_Ingest_0			1468.6692091232228,116.25 1506.484375,136 1531.484375,136
+route	UI	ACA	L_UI_ACA_0	411.5234375	250.25	338.76781449044586,204.75 411.5234375,250.25 461.046875,250.25 486.046875,250.25
+route	ACA	Cosmos	L_ACA_Cosmos_0			638.046875,250.25 663.046875,250.25 688.046875,250.25

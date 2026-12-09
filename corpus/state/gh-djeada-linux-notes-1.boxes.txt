@@ -1,0 +1,35 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0f04251cbc8b4a47
+box	edge	New --> Ready	307.865	164	0	95.5
+box	edge	Ready --> Running	89.641	302	183.424	115.5
+box	edge	Running --> Ready	184.919	307.5	111.345	115.5
+box	edge	Running --> Terminated	91	460	55.253	95.5
+box	edge	Running --> Waiting	184.919	460	106	95.5
+box	edge	Suspended_Ready --> Ready	342.665	307.5	169.088	529.5
+box	edge	Suspended_Wait --> Suspended_Ready	310.253	736	81.417	95.5
+box	edge	Terminated --> [*]end@root	91	598	0	34.5
+box	edge	Waiting --> Ready	319.465	307.5	32.103	253.5
+box	edge	Waiting --> Suspended_Wait	310.253	598	0	95.5
+box	edge	[*]start@root --> New	307.865	26	0	95.5
+box	edge-label	New --> Ready	219.365	204	176.625	21
+box	edge-label	Ready --> Running	25.141	362	128.391	21
+box	edge-label	Running --> Ready	173.531	362	135.406	21
+box	edge-label	Running --> Terminated	12	500	157.172	21
+box	edge-label	Running --> Waiting	192.919	500	101.937	21
+box	edge-label	Suspended_Ready --> Ready	418.253	569	186.75	21
+box	edge-label	Suspended_Wait --> Suspended_Ready	266.253	776	87.156	21
+box	edge-label	Waiting --> Ready	307.568	431	87.156	21
+box	edge-label	Waiting --> Suspended_Wait	212.253	638	195.312	21
+box	edge-label	[*]start@root --> New	256.865	66	101.172	21
+box	node	New	239.865	127	136	37
+box	node	Ready	239.865	265	136	37
+box	node	Running	97.586	423	136	37
+box	node	Suspended_Ready	343.003	837	136	37
+box	node	Suspended_Wait	242.253	699	136	37
+box	node	Terminated	23	561	136	37
+box	node	Waiting	242.253	561	136	37
+box	node	[*]end@root	84	638	14.013	14
+box	node	[*]start@root	300.865	12	14	14
+canvas	4	4	609.003	878
+font	Liberation Sans	544

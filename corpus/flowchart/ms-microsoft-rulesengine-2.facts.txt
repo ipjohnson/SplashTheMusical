@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2aa233e7b896ec66
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	asmsg	failed	none	arrow	solid	true
+edge	asmsg	thrown	none	arrow	solid	false
+edge	data	asmsg	none	arrow	solid
+edge	failed	ignore	none	arrow	solid
+edge	ignore	empty	none	arrow	solid	true
+edge	ignore	msg	none	arrow	solid	false
+edge	problem	data	none	arrow	solid
+node	asmsg	EnableExceptionAsErrorMessage (default true)	diam
+node	data	Exception.Data gets RuleName and Expression	rect
+node	empty	ExceptionMessage is empty	stadium
+node	failed	Rule result: IsSuccess = false	rect
+node	ignore	IgnoreException (default false)	diam
+node	msg	ExceptionMessage describes the error	stadium
+node	problem	A rule fails to parse, compile or run	rect
+node	thrown	Exception is thrown to the caller (RuleException for most errors)	stadium
+type	flowchart-v2

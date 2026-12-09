@@ -1,0 +1,44 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 570f873a2f1eb912
+accept	yes
+drawn	yes
+event	Friday	Homebrew, AUR and Docker
+event	Friday	Post the clips
+event	Friday	Tag the release
+event	Monday	Cut the release branch
+event	Monday	Move the library pins
+event	Thursday	Release candidate on every platform
+event	Thursday	Write the release notes
+event	Tuesday	Fuzz overnight
+event	Tuesday	Run the full E2E suite
+event	Wednesday	Fix what the fuzzer found
+label	A release week
+label	Check
+label	Cut the release branch
+label	Fix what the fuzzer found
+label	Freeze
+label	Friday
+label	Fuzz overnight
+label	Homebrew, AUR and Docker
+label	Monday
+label	Move the library pins
+label	Post the clips
+label	Release candidate on every platform
+label	Run the full E2E suite
+label	Ship
+label	Tag the release
+label	Thursday
+label	Tuesday
+label	Wednesday
+label	Write the release notes
+period	Check	Thursday
+period	Check	Wednesday
+period	Freeze	Monday
+period	Freeze	Tuesday
+period	Ship	Friday
+section	Check
+section	Freeze
+section	Ship
+title	A release week
+type	timeline

@@ -1,0 +1,8 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4f5fba0919d476b3
+box	edge	arc__seras_reclamation --> chapter_01	188.466	45	36	0
+box	node	arc__seras_reclamation	12	12	176.466	66
+box	node	chapter_01	228.466	12	152	66
+canvas	4	4	384.466	82
+font	Liberation Sans	72

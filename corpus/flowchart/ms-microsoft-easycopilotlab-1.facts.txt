@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ca676910de8c2239
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	S	H	none	arrow	solid
+edge	S	L	none	arrow	solid
+edge	U	S	none	arrow	solid
+node	H	HR 도우미 복리후생 연차 경비	rect
+node	L	법무 에이전트 계약 규정 컴플라이언스	rect
+node	S	슈퍼 호스트 에이전트	rect
+node	U	사용자	rect
+type	flowchart-v2

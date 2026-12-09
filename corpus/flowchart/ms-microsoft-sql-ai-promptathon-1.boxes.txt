@@ -1,0 +1,22 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 93821328293cd71d
+box	edge	Agent --> Tools	356	151	36	0
+box	edge	Draft --> Human	932	151	36	0
+box	edge	Lead --> Agent	164	151	36	0
+box	edge	Sales --> Draft	740	45	36	99.75
+box	edge	Search --> Draft	740	157.25	36	89.25
+box	edge	Support --> Draft	740	151	36	0
+box	edge	Tools --> Sales	548	45	36	99.75
+box	edge	Tools --> Search	548	157.25	36	89.25
+box	edge	Tools --> Support	548	151	36	0
+box	node	Agent	204	118	152	66
+box	node	Draft	780	128.5	152	45
+box	node	Human	972	118	152	66
+box	node	Lead	12	128.5	152	45
+box	node	Sales	588	12	152	66
+box	node	Search	588	224	152	45
+box	node	Support	588	118	152	66
+box	node	Tools	396	128.5	152	45
+canvas	4	4	1128	273
+font	Liberation Sans	336

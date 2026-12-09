@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 207df9eabe99d729
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	[*]start@root	s0	none	arrow	solid
+edge	s0	s1	none	arrow	solid	you click the icon
+edge	s1	s2	none	arrow	solid	the field converts
+edge	s1	s3	none	arrow	solid	you click the icon
+edge	s2	s4	none	arrow	solid	you click the icon
+edge	s3	s4	none	arrow	solid	the field converts
+edge	s4	s2	none	arrow	solid	the field stays as it is
+group	legend	Legend	lg0,lg1,lg2
+node	[*]start@root		sm-circ
+node	lg0	Waiting	rounded
+node	lg1	Reading	rounded
+node	lg2	Converted	rounded
+node	s0	Waiting for a click	rounded
+node	s1	Reading the saved size	rounded
+node	s2	Field converted	rounded
+node	s3	Two clicks are reading	rounded
+node	s4	Converted, and a click is still reading	rounded
+preamble-title	Two clicks before the first one finishes
+type	stateDiagram

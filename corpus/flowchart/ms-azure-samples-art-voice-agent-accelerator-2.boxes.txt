@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a0a47faab90e411f
+box	edge	AA --> FNOL	121	78	63	202
+box	edge	AA --> PA	88	78	31.5	56
+box	edge	AA --> SA	185.5	78	95.5	202
+box	edge	FNOL --> H	88	350	63	36
+box	edge	FNOL --> PA	88	208	0	76
+box	edge	PA --> FNOL	55	204	0	76
+box	edge	PA --> H	121	204	63	182
+box	edge	SA --> H	217	350	64	36
+box	node	AA	76.5	12	152	66
+box	node	FNOL	12	284	152	66
+box	node	H	108	390	152	45
+box	node	PA	12	138	152	66
+box	node	SA	205	284	152	66
+canvas	4	4	361	439
+font	Liberation Sans	148

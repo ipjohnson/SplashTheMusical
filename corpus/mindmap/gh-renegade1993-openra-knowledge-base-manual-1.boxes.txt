@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a6c97aa19faddcee
+box	edge	Learning Objectives / Core Concept	122.156	71.569	124.506	89.331
+box	edge	Learning Objectives / Key Skill 1	266.114	182.767	66.033	119.277
+box	edge	Learning Objectives / Key Skill 2	86.654	174.166	157.893	49.92
+box	edge	Learning Objectives / Next Chapter	269.139	42.914	109.199	115.816
+box	node	Learning Objectives	177.127	87.922	163.444	163.444
+box	node	Learning Objectives / Core Concept	40.61	45.825	138.719	34
+box	node	Learning Objectives / Key Skill 1	282.061	298.167	114.703	34
+box	node	Learning Objectives / Key Skill 2	15	211.608	114.703	34
+box	node	Learning Objectives / Next Chapter	321.495	15	134.266	34
+canvas	5	5	460.761	337.167
+font	Liberation Sans	130

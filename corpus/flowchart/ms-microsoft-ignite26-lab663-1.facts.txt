@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f78e069bcf37a10f
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	B	I	none	arrow	solid
+edge	C	W	none	arrow	solid
+edge	I	R	none	arrow	solid
+edge	K	B	none	arrow	dotted	optimizer runs in Foundry while learners are in the portal
+edge	K	C	none	arrow	solid
+edge	M	K	none	arrow	solid
+edge	S	M	none	arrow	solid
+edge	W	B	none	arrow	solid
+node	B	6 Make it better portal: optimizer results, promote Version 3	rect
+node	C	4 Know the concepts portal: insights, models, router	rect
+node	I	7 Keep improving portal: router Version 4, compare, evaluate	rect
+node	K	3 Kick-off notebooks: Version 2, start optimizer	rect
+node	M	2 Meet TrailMate portal: test-drive Version 1	rect
+node	R	8 Wrap Versions 1 to 4	rect
+node	S	1 Setup VS Code	rect
+node	W	5 See it work portal: Versions 1 vs 2, monitor, insights	rect
+type	flowchart-v2

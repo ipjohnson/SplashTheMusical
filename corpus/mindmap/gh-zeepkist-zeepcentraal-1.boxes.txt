@@ -1,0 +1,106 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d08cc425ef51d3db
+box	edge	zc_private · 40 tables · 2 views / Discord	893.171	322.373	259.066	208.477
+box	edge	zc_private · 40 tables · 2 views / Discord / discord_delivery	986.978	470.107	163.001	64.62
+box	edge	zc_private · 40 tables · 2 views / Discord / discord_digest	1167.892	467.725	15.927	58.064
+box	edge	zc_private · 40 tables · 2 views / Discord / discord_guild_config	1178.756	542.488	151.32	22.784
+box	edge	zc_private · 40 tables · 2 views / Discord / discord_guild_feed	1177.793	545.967	177.003	72.895
+box	edge	zc_private · 40 tables · 2 views / Discord / discord_link_code	991.491	546.475	158.783	72.362
+box	edge	zc_private · 40 tables · 2 views / Discord / discord_oauth_link_state	977.456	542.301	171.608	23.632
+box	edge	zc_private · 40 tables · 2 views / Discord / discord_rank_batch_state	1164.728	555.233	4.905	91.263
+box	edge	zc_private · 40 tables · 2 views / Discord / discord_tournament_message	1178.914	529.828	278.736	9.894
+box	edge	zc_private · 40 tables · 2 views / Discord / discord_user_preference	1069.071	510.697	80.532	25.095
+box	edge	zc_private · 40 tables · 2 views / Discord / discord_watch	1178.22	495.404	126.901	40.309
+box	edge	zc_private · 40 tables · 2 views / Discord / discord_worker_state	1165.957	555.116	4.861	35.512
+box	edge	zc_private · 40 tables · 2 views / Lobby runtime	896.484	313.175	223.152	3.065
+box	edge	zc_private · 40 tables · 2 views / Lobby runtime / managed_lobby	1078.203	328.999	48.22	73.713
+box	edge	zc_private · 40 tables · 2 views / Lobby runtime / track_tournament_lobby_asset	1149.472	283.078	210.017	31.167
+box	edge	zc_private · 40 tables · 2 views / Lobby runtime / zsl_practice_playlist	1147.766	323.697	80.072	44.209
+box	edge	zc_private · 40 tables · 2 views / Lobby runtime / zsl_provisional_level_result	1149.593	317.563	248.114	18.518
+box	edge	zc_private · 40 tables · 2 views / Lobby runtime / zsl_tournament_level_state	1092.035	211.878	36.941	90.677
+box	edge	zc_private · 40 tables · 2 views / Lobby runtime / zsl_tournament_state	1101.454	263.541	25.211	40.198
+box	edge	zc_private · 40 tables · 2 views / Other	694.709	323.119	175.731	161.49
+box	edge	zc_private · 40 tables · 2 views / Other / __diesel_schema_migrations	697.949	499.336	92.855	29.761
+box	edge	zc_private · 40 tables · 2 views / Other / donations	691.19	507.734	37.218	64.166
+box	edge	zc_private · 40 tables · 2 views / Other / pending Diesel migrations included	549.086	502.199	121.554	69.449
+box	edge	zc_private · 40 tables · 2 views / Record and history	580.202	173.65	287.668	133.023
+box	edge	zc_private · 40 tables · 2 views / Record and history / history_fact_dirty	581.581	161.614	184.903	5.309
+box	edge	zc_private · 40 tables · 2 views / Record and history / history_fact_rollout	495.251	177.159	59.984	51.806
+box	edge	zc_private · 40 tables · 2 views / Record and history / level_version_lineage	328.865	125.277	222.952	39.463
+box	edge	zc_private · 40 tables · 2 views / Record and history / record_history_fact	503.795	93.581	53.07	62.35
+box	edge	zc_private · 40 tables · 2 views / Record and history / record_history_index	581.023	171.429	94.012	26.541
+box	edge	zc_private · 40 tables · 2 views / Record and history / record_run	373.001	169.283	178.711	23.178
+box	edge	zc_private · 40 tables · 2 views / Record and history / record_validation	580.132	117.282	91.667	43.626
+box	edge	zc_private · 40 tables · 2 views / Submissions	517.53	316.704	349.427	89.823
+box	edge	zc_private · 40 tables · 2 views / Submissions / level_submission_contest	517.721	380.106	138.888	27.266
+box	edge	zc_private · 40 tables · 2 views / Submissions / level_submission_notification	386.469	416.343	102.821	45.6
+box	edge	zc_private · 40 tables · 2 views / Submissions / level_submission_playlist	280.063	391.102	207.994	17.875
+box	edge	zc_private · 40 tables · 2 views / Submissions / level_submission_playlist_entry	404.287	357.218	85.502	45.944
+box	edge	zc_private · 40 tables · 2 views / Submissions / level_submission_playlist_notification	182.488	411.18	305.542	18.736
+box	edge	zc_private · 40 tables · 2 views / Submissions / level_submission_validation	513.887	324.536	79.523	75.405
+box	edge	zc_private · 40 tables · 2 views / Submissions / level_submission_vote	517.607	413.681	136.83	32.031
+box	edge	zc_private · 40 tables · 2 views / Submissions / level_submissions	508.604	424.176	26.946	66.926
+box	edge	zc_private · 40 tables · 2 views / Views	835.069	121.603	42.88	176.789
+box	edge	zc_private · 40 tables · 2 views / Views / visible_record	764.096	42.38	56.609	54.266
+box	edge	zc_private · 40 tables · 2 views / Views / visible_zsl_level	844.381	50.849	80.378	48.435
+box	edge	zc_private · 40 tables · 2 views / Visibility and aggregates	895.25	172.662	310.21	134.346
+box	edge	zc_private · 40 tables · 2 views / Visibility and aggregates / global_metrics_snapshot	1232.714	173.262	89.312	43.44
+box	edge	zc_private · 40 tables · 2 views / Visibility and aggregates / level_record_count	1144.061	99.385	63.99	57.309
+box	edge	zc_private · 40 tables · 2 views / Visibility and aggregates / points_history_prune_state	1234.197	167.611	271.614	16.516
+box	edge	zc_private · 40 tables · 2 views / Visibility and aggregates / visible_level	1230.94	107.939	61.776	49.394
+box	edge	zc_private · 40 tables · 2 views / Visibility and aggregates / visible_level_item	1234.024	127.471	222.85	36.787
+box	edge	zc_private · 40 tables · 2 views / Visibility and aggregates / visible_workshop_item	1002.238	136.062	202.134	28.542
+box	node	zc_private · 40 tables · 2 views	768.645	200.129	225.679	225.679
+box	node	zc_private · 40 tables · 2 views / Discord	1116.806	523.255	94.234	34
+box	node	zc_private · 40 tables · 2 views / Discord / discord_delivery	895.229	447.579	155.609	34
+box	node	zc_private · 40 tables · 2 views / Discord / discord_digest	1116.201	436.259	143.172	34
+box	node	zc_private · 40 tables · 2 views / Discord / discord_guild_config	1251.971	550.506	185.875	34
+box	node	zc_private · 40 tables · 2 views / Discord / discord_guild_feed	1281.502	607.574	174.328	34
+box	node	zc_private · 40 tables · 2 views / Discord / discord_link_code	893.803	608.057	168.078	34
+box	node	zc_private · 40 tables · 2 views / Discord / discord_oauth_link_state	854.089	550.98	217.016	34
+box	node	zc_private · 40 tables · 2 views / Discord / discord_rank_batch_state	1058.821	644.474	223.234	34
+box	node	zc_private · 40 tables · 2 views / Discord / discord_tournament_message	1345.023	512.296	255.234	34
+box	node	zc_private · 40 tables · 2 views / Discord / discord_user_preference	946.25	489.234	217	34
+box	node	zc_private · 40 tables · 2 views / Discord / discord_watch	1248.277	473.863	142.281	34
+box	node	zc_private · 40 tables · 2 views / Discord / discord_worker_state	1076.812	588.489	192.078	34
+box	node	zc_private · 40 tables · 2 views / Lobby runtime	1063.94	299.446	141.391	34
+box	node	zc_private · 40 tables · 2 views / Lobby runtime / managed_lobby	993.054	398.265	153.875	34
+box	node	zc_private · 40 tables · 2 views / Lobby runtime / track_tournament_lobby_asset	1244.928	263.876	258.797	34
+box	node	zc_private · 40 tables · 2 views / Lobby runtime / zsl_practice_playlist	1149.829	358.157	182.281	34
+box	node	zc_private · 40 tables · 2 views / Lobby runtime / zsl_provisional_level_result	1295.283	320.197	234.766	34
+box	node	zc_private · 40 tables · 2 views / Lobby runtime / zsl_tournament_level_state	968.985	180.986	234.781	34
+box	node	zc_private · 40 tables · 2 views / Lobby runtime / zsl_tournament_state	996.992	233.833	192.984	34
+box	node	zc_private · 40 tables · 2 views / Other	643.657	477.758	80.016	34
+box	node	zc_private · 40 tables · 2 views / Other / __diesel_schema_migrations	681.471	516.676	247.234	34
+box	node	zc_private · 40 tables · 2 views / Other / donations	681.239	567.875	109.391	34
+box	node	zc_private · 40 tables · 2 views / Other / pending Diesel migrations included	416.062	550.09	240	58
+box	node	zc_private · 40 tables · 2 views / Record and history	479.439	150.354	174.297	34
+box	node	zc_private · 40 tables · 2 views / Record and history / history_fact_dirty	701.009	144.183	160.938	34
+box	node	zc_private · 40 tables · 2 views / Record and history / history_fact_rollout	396.75	221.77	174.297	34
+box	node	zc_private · 40 tables · 2 views / Record and history / level_version_lineage	217.149	105.663	193.891	34
+box	node	zc_private · 40 tables · 2 views / Record and history / record_history_fact	406.041	65.158	176.062	34
+box	node	zc_private · 40 tables · 2 views / Record and history / record_history_index	595.205	185.046	188.531	34
+box	node	zc_private · 40 tables · 2 views / Record and history / record_run	299.439	177.391	117.375	34
+box	node	zc_private · 40 tables · 2 views / Record and history / record_validation	604.413	93.836	161.859	34
+box	node	zc_private · 40 tables · 2 views / Submissions	437.651	393.262	130.703	34
+box	node	zc_private · 40 tables · 2 views / Submissions / level_submission_contest	560.164	360.217	222.328	34
+box	node	zc_private · 40 tables · 2 views / Submissions / level_submission_notification	249.14	451.025	247.234	34
+box	node	zc_private · 40 tables · 2 views / Submissions / level_submission_playlist	155.298	372.817	219.641	34
+box	node	zc_private · 40 tables · 2 views / Submissions / level_submission_playlist_entry	259.019	333.118	264.109	34
+box	node	zc_private · 40 tables · 2 views / Submissions / level_submission_playlist_notification	15	413.834	305.031	34
+box	node	zc_private · 40 tables · 2 views / Submissions / level_submission_validation	485.123	297.215	238.344	34
+box	node	zc_private · 40 tables · 2 views / Submissions / level_submission_vote	568.55	432.131	200.984	34
+box	node	zc_private · 40 tables · 2 views / Submissions / level_submissions	456.231	488.016	169.844	34
+box	node	zc_private · 40 tables · 2 views / Views	790.338	90.026	82.391	34
+box	node	zc_private · 40 tables · 2 views / Views / visible_record	683.908	15	138.719	34
+box	node	zc_private · 40 tables · 2 views / Views / visible_zsl_level	860.248	26.107	154.719	34
+box	node	zc_private · 40 tables · 2 views / Visibility and aggregates	1112.647	149.701	213.156	34
+box	node	zc_private · 40 tables · 2 views / Visibility and aggregates / global_metrics_snapshot	1227.015	206.263	217	34
+box	node	zc_private · 40 tables · 2 views / Visibility and aggregates / level_record_count	1045.286	72.377	175.203	34
+box	node	zc_private · 40 tables · 2 views / Visibility and aggregates / points_history_prune_state	1404.721	168.037	232.125	34
+box	node	zc_private · 40 tables · 2 views / Visibility and aggregates / visible_level	1241.298	81.572	126.266	34
+box	node	zc_private · 40 tables · 2 views / Visibility and aggregates / visible_level_item	1388.979	108.028	165.391	34
+box	node	zc_private · 40 tables · 2 views / Visibility and aggregates / visible_workshop_item	886.901	116.965	200.969	34
+canvas	5	5	1641.846	683.474
+font	Liberation Sans	2046

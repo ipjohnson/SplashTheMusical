@@ -1,0 +1,26 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0d7ac823bfbb6596
+box	event	2022 / 4K tokens	200	310	190	50
+box	event	2022 / GPT-3	200	250	190	50
+box	event	2023 / 100K tokens	400	430	190	50
+box	event	2023 / 8K → 32K tokens	400	310	190	50
+box	event	2023 / Claude 2	400	370	190	50
+box	event	2023 / GPT-4	400	250	190	50
+box	event	2024 / 128K tokens	600	310	190	50
+box	event	2024 / 200K tokens	600	430	190	50
+box	event	2024 / Claude 3	600	370	190	50
+box	event	2024 / GPT-4 Turbo	600	250	190	50
+box	event	2025 / 1M tokens	800	310	190	50
+box	event	2025 / 1M tokens #2	800	430	190	50
+box	event	2025 / 2M tokens	800	550	190	50
+box	event	2025 / Gemini 2.5 Pro	800	250	190	50
+box	event	2025 / Gemini 3 Flash	800	370	190	50
+box	event	2025 / Gemini 3 Pro	800	490	190	50
+box	period	2022	200	50	190	66.12
+box	period	2023	400	50	190	66.12
+box	period	2024	600	50	190	66.12
+box	period	2025	800	50	190	66.12
+box	title	Context Window Sizes Over Time	245	-10.358	534.412	37.947
+canvas	100	-61	1190	752.014
+font	Liberation Sans	414

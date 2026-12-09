@@ -1,0 +1,26 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source be2f15c83e0398f5
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AL	BP	none	arrow	solid
+edge	ALT	FIFO	none	arrow	dotted	restore on mispredict
+edge	BP	IR	none	arrow	solid
+edge	BP	PC	none	arrow	dotted	predicted target
+edge	FIFO	AL	none	arrow	solid
+edge	FIFO	ALT	none	arrow	dotted	save fall-through
+edge	IR	ISS	none	arrow	solid
+edge	ISS	PC	none	arrow	dotted	redirect
+edge	MEM	FIFO	none	arrow	solid
+edge	PC	MEM	none	arrow	solid
+node	AL	Alignment	rect
+node	ALT	ALT table	rect
+node	BP	Branch predictor	rect
+node	FIFO	Fetch FIFO	rect
+node	IR	IR stage	rect
+node	ISS	Issuer	rect
+node	MEM	Instruction memory	rect
+node	PC	Fetch address	rect
+type	flowchart-v2

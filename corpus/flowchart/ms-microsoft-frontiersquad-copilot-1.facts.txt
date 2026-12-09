@@ -1,0 +1,39 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bf08dd5f157c1bb0
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	actions	ask	none	arrow	solid
+edge	actions	board	none	arrow	solid
+edge	actions	checkpoint	none	arrow	solid
+edge	actions	create	none	arrow	solid
+edge	actions	done	none	arrow	solid
+edge	check	conductor	none	arrow	solid	Yes
+edge	check	direct	none	arrow	solid	No
+edge	conductor	read_c	none	arrow	solid
+edge	direct	read_d	none	arrow	solid
+edge	interactive	boards	none	arrow	solid
+edge	interactive	generates	none	arrow	solid
+edge	interactive	socratic	none	arrow	solid
+edge	invoke	check	none	arrow	solid
+edge	read_c	actions	none	arrow	solid
+edge	read_d	interactive	none	arrow	solid
+node	actions	Return structured actions	rect
+node	ask	[ASK] Questions	rect
+node	board	[BOARD] Work items	rect
+node	boards	Create work items	rect
+node	check	Prompt starts with [CONDUCTOR]?	diam
+node	checkpoint	[CHECKPOINT] Validation	rect
+node	conductor	Conductor Mode	rect
+node	create	[CREATE] Files	rect
+node	direct	Direct Mode	rect
+node	done	[DONE] Completed	rect
+node	generates	Create files	rect
+node	interactive	Interact directly with user	rect
+node	invoke	Sub-agent invoked	rect
+node	read_c	Read files with read tools	rect
+node	read_d	Read files with read tools	rect
+node	socratic	Socratic Questions	rect
+type	flowchart-v2

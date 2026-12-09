@@ -1,0 +1,114 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 43cdabe86ac4fbb4
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	AGENT_INVOCATION	AGENT_INVOCATION
+entity	AGENT_SESSION	AGENT_SESSION
+entity	CONTROLLER	CONTROLLER
+entity	EXECUTION_DEFINITION	EXECUTION_DEFINITION
+entity	EXECUTION_REVISION	EXECUTION_REVISION
+entity	INBOX_MESSAGE	INBOX_MESSAGE
+entity	INTERCEPTION	INTERCEPTION
+entity	KV_REVISION	KV_REVISION
+entity	LIVE_RUN	LIVE_RUN
+entity	NODE	NODE
+entity	NODE_EXECUTION	NODE_EXECUTION
+entity	OPERATION_RECEIPT	OPERATION_RECEIPT
+entity	OUTBOX	OUTBOX
+entity	OWNER_SESSION	OWNER_SESSION
+entity	PUBLISHED_REVISION	PUBLISHED_REVISION
+entity	REQUEST	REQUEST
+entity	REQUEST_OPERATION	REQUEST_OPERATION
+entity	RESPONSE	RESPONSE
+entity	RESPONSE_WAKE	RESPONSE_WAKE
+entity	SESSION_DEFINITION	SESSION_DEFINITION
+entity	SESSION_REVISION	SESSION_REVISION
+entity	TEST_BENCH	TEST_BENCH
+entity	TEST_RUN	TEST_RUN
+entity	WORKFLOW_SESSION	WORKFLOW_SESSION
+label	AGENT_INVOCATION
+label	AGENT_SESSION
+label	CONTROLLER
+label	EXECUTION_DEFINITION
+label	EXECUTION_REVISION
+label	INBOX_MESSAGE
+label	INTERCEPTION
+label	KV_REVISION
+label	LIVE_RUN
+label	NODE
+label	NODE_EXECUTION
+label	OPERATION_RECEIPT
+label	OUTBOX
+label	OWNER_SESSION
+label	PUBLISHED_REVISION
+label	REQUEST
+label	REQUEST_OPERATION
+label	RESPONSE
+label	RESPONSE_WAKE
+label	SESSION_DEFINITION
+label	SESSION_REVISION
+label	TEST_BENCH
+label	TEST_RUN
+label	WORKFLOW_SESSION
+label	accepts
+label	admits
+label	admits
+label	admits
+label	binds
+label	contains
+label	declares
+label	dispatched_as
+label	dispatched_as
+label	holds
+label	holds
+label	may_require
+label	owes
+label	owns
+label	owns
+label	pins
+label	pins
+label	pins
+label	receives
+label	records
+label	records
+label	remembers
+label	runs
+label	saves
+label	sends
+label	serves
+label	starts
+label	tests
+label	visited_as
+relation	AGENT_SESSION	AGENT_INVOCATION	one	one-or-more	identifying	serves
+relation	EXECUTION_DEFINITION	EXECUTION_REVISION	one	one-or-more	identifying	contains
+relation	EXECUTION_DEFINITION	OPERATION_RECEIPT	one	zero-or-more	identifying	remembers
+relation	EXECUTION_DEFINITION	PUBLISHED_REVISION	one	zero-or-one	identifying	pins
+relation	EXECUTION_REVISION	NODE	one	one-or-more	identifying	declares
+relation	LIVE_RUN	CONTROLLER	one	one	identifying	dispatched_as
+relation	LIVE_RUN	INBOX_MESSAGE	one	zero-or-more	identifying	receives
+relation	LIVE_RUN	KV_REVISION	one	one-or-more	identifying	pins
+relation	LIVE_RUN	NODE_EXECUTION	one	zero-or-more	identifying	records
+relation	NODE	NODE_EXECUTION	one	zero-or-more	identifying	visited_as
+relation	NODE_EXECUTION	AGENT_INVOCATION	one	zero-or-one	identifying	admits
+relation	NODE_EXECUTION	OUTBOX	one	zero-or-one	identifying	sends
+relation	OUTBOX	REQUEST	one	zero-or-one	identifying	may_require
+relation	OWNER_SESSION	SESSION_DEFINITION	one	zero-or-more	identifying	owns
+relation	OWNER_SESSION	TEST_BENCH	one	zero-or-more	identifying	owns
+relation	REQUEST	REQUEST_OPERATION	one	zero-or-more	identifying	binds
+relation	REQUEST	RESPONSE	one	zero-or-one	identifying	accepts
+relation	RESPONSE	RESPONSE_WAKE	one	one	identifying	owes
+relation	SESSION_DEFINITION	SESSION_REVISION	one	one-or-more	identifying	saves
+relation	SESSION_REVISION	TEST_BENCH	one	zero-or-more	identifying	tests
+relation	SESSION_REVISION	WORKFLOW_SESSION	one	zero-or-more	identifying	starts
+relation	TEST_BENCH	TEST_RUN	one	one	identifying	runs
+relation	TEST_RUN	CONTROLLER	one	one	identifying	dispatched_as
+relation	TEST_RUN	INTERCEPTION	one	zero-or-more	identifying	holds
+relation	TEST_RUN	KV_REVISION	one	one-or-more	identifying	pins
+relation	TEST_RUN	NODE_EXECUTION	one	zero-or-more	identifying	records
+relation	WORKFLOW_SESSION	EXECUTION_DEFINITION	one	one	identifying	holds
+relation	WORKFLOW_SESSION	LIVE_RUN	one	zero-or-one	identifying	admits
+relation	WORKFLOW_SESSION	TEST_RUN	one	zero-or-more	identifying	admits
+type	er

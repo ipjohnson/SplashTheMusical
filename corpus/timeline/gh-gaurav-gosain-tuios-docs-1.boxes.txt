@@ -1,0 +1,24 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 570f873a2f1eb912
+box	event	Friday / Homebrew, AUR and Docker	1000	426.12	190	63.416
+box	event	Friday / Post the clips	1000	499.536	190	50
+box	event	Friday / Tag the release	1000	366.12	190	50
+box	event	Monday / Cut the release branch	200	366.12	190	63.416
+box	event	Monday / Move the library pins	200	439.536	190	50
+box	event	Thursday / Release candidate on every platform	800	366.12	190	63.72
+box	event	Thursday / Write the release notes	800	439.841	190	63.416
+box	event	Tuesday / Fuzz overnight	400	439.536	190	50
+box	event	Tuesday / Run the full E2E suite	400	366.12	190	63.416
+box	event	Wednesday / Fix what the fuzzer found	600	366.12	190	63.416
+box	period	Friday	1000	166.12	190	66.12
+box	period	Monday	200	166.12	190	66.12
+box	period	Thursday	800	166.12	190	66.12
+box	period	Tuesday	400	166.12	190	66.12
+box	period	Wednesday	600	166.12	190	66.12
+box	section	Check	600	50	390	66.12
+box	section	Freeze	200	50	390	66.12
+box	section	Ship	1000	50	190	66.12
+box	title	A release week	345	-10.141	241.267	37.233
+canvas	100	-61	1390	718.897
+font	Liberation Sans	548

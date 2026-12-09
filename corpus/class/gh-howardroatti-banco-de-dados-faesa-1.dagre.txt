@@ -1,0 +1,18 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7ab2bf54200f2efc
+layout	1
+graph	TB	50	20	50	8	8
+node	funcionario		210.7734375	135
+node	funcionario---funcionario---1		0.10000000149011612	0.10000000149011612
+node	funcionario---funcionario---2		0.10000000149011612	0.10000000149011612
+edge	funcionario	funcionario---funcionario---1	funcionario-cyclic-special-0	1	1	0	0	10	c
+edge	funcionario---funcionario---1	funcionario---funcionario---2	funcionario-cyclic-special-1	1	1	53.703125	21	10	c
+edge	funcionario---funcionario---2	funcionario	funcionario-cyclic-special-2	1	1	0	0	10	c
+size	226.7734375	272.20000000298023
+place	funcionario	113.38671875	75.5	210.7734375	135
+place	funcionario---funcionario---1	89.9609375	193.05000000074506	0.10000000149011612	0.10000000149011612
+place	funcionario---funcionario---2	113.38671875	264.1500000022352	0.10000000149011612	0.10000000149011612
+route	funcionario	funcionario---funcionario---1	funcionario-cyclic-special-0			96.29222972972973,143 89.9609375,168 89.9609375,193
+route	funcionario---funcionario---1	funcionario---funcionario---2	funcionario-cyclic-special-1	89.9609375	228.60000000149012	89.9609375,193.10000000149012 89.9609375,228.60000000149012 113.35377109655614,264.1000000014901
+route	funcionario---funcionario---2	funcionario	funcionario-cyclic-special-2			113.41966640344386,264.1000000014901 136.8125,228.60000000149012 136.8125,193.05000000074506 136.8125,168 130.48120777027026,143

@@ -1,0 +1,24 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source acab235635d748bb
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	AGENTS	OTLP	none	arrow	solid
+edge	APP	GRAFANA	none	arrow	solid
+edge	GRAFANA	BIZ	none	arrow	solid
+edge	GRAFANA	TECH	none	arrow	solid
+edge	ORCH	AGENTS	none	arrow	solid
+edge	ORCH	OTLP	none	arrow	solid
+edge	OTLP	APP	none	arrow	solid
+edge	TX	ORCH	none	arrow	solid
+node	AGENTS	Agents and tools	rect
+node	APP	Application Insights	rect
+node	BIZ	Business dashboard	rect
+node	GRAFANA	Azure Managed Grafana	rect
+node	ORCH	Fraud Intelligence workflow	rect
+node	OTLP	OTLP traces and metrics	rect
+node	TECH	Technical dashboard	rect
+node	TX	Transaction	rect
+type	flowchart-v2

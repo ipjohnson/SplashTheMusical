@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b3fdb2aec953f3d3
+accept	yes
+drawn	yes
+element	messagingService	system	external	Messaging Service		External service for message delivery
+element	sprachnachricht	system	internal	Sprachnachricht		A system that supports sending voice messages
+element	storageService	system	external	Storage Service		External service for storing voice messages
+element	user	person	internal	User		A user who sends voice messages
+label	A system that supports sending voice messages
+label	A user who sends voice messages
+label	External service for message delivery
+label	External service for storing voice messages
+label	Messaging Service
+label	Sends voice messages to
+label	Sprachnachricht
+label	Sprachnachricht System Context Diagram
+label	Storage Service
+label	User
+label	Uses for message delivery
+label	Uses for storing voice messages
+preamble-config	theme	"default"
+rel	sprachnachricht	messagingService	one	Uses for message delivery
+rel	sprachnachricht	storageService	one	Uses for storing voice messages
+rel	user	sprachnachricht	one	Sends voice messages to
+title	Sprachnachricht System Context Diagram
+type	c4

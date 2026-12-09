@@ -1,0 +1,37 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 25bd9c5044f6dbef
+box	branch	dev	212.023	30	0	300
+box	branch	feat	314.922	30	0	300
+box	branch	main	0	30	0	300
+box	branch	side	107.344	30	0	300
+box	branch-label	dev	189.125	0	43.797	21
+box	branch-label	feat	291.578	0	44.688	21
+box	branch-label	main	-27.344	0	52.687	21
+box	branch-label	side	82.664	0	47.359	21
+box	commit	0	97.344	30	20	20
+box	commit	1	-10	30	20	20
+box	commit	10	97.344	130	20	20
+box	commit	11	97.344	180	20	20
+box	commit	2	202.023	80	20	20
+box	commit	3	304.922	130	20	20
+box	commit	4	-10	80	20	20
+box	commit	5	202.023	130	20	20
+box	commit	6	-10	180	20	20
+box	commit	7	304.922	180	20	20
+box	commit	8	304.922	230	20	20
+box	commit	9	-10	280	20	20
+box	commit-label	0	79.291	43.536	18.153	18.153
+box	commit-label	1	-28.052	43.536	18.153	18.153
+box	commit-label	11	79.689	193.536	17.755	17.755
+box	commit-label	2	183.971	93.536	18.153	18.153
+box	commit-label	3	286.472	143.536	18.55	18.551
+box	commit-label	4	-32.383	93.536	22.484	22.484
+box	commit-label	5	183.971	143.536	18.153	18.153
+box	commit-label	6	-29.234	193.536	19.335	19.335
+box	commit-label	7	287.267	193.536	17.755	17.755
+box	commit-label	8	286.085	243.536	18.937	18.937
+box	commit-label	9	-28.45	293.536	18.551	18.55
+box	tag	10 / cherry-pick:D1	114.014	136.67	66.146	66.146
+canvas	-40.383	-8	384.649	346
+font	Liberation Sans	82

@@ -1,0 +1,101 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source eb1d17d8c3d4f09e
+box	actor	API	635	0	150	73
+box	actor	LLM	2034	0	150	73
+box	actor	Qdrant	1181	0	150	73
+box	actor	RAG	921	0	150	73
+box	actor	Referee	1781	0	150	73
+box	actor	SRE	1581	0	150	73
+box	actor	Security	1381	0	150	73
+box	actor	UI	280	0	150	73
+box	actor	User	58.112	0	33.776	67.24
+box	actor-bottom	API	635	2514	150	73
+box	actor-bottom	LLM	2034	2514	150	73
+box	actor-bottom	Qdrant	1181	2514	150	73
+box	actor-bottom	RAG	921	2514	150	73
+box	actor-bottom	Referee	1781	2514	150	73
+box	actor-bottom	SRE	1581	2514	150	73
+box	actor-bottom	Security	1381	2514	150	73
+box	actor-bottom	UI	280	2514	150	73
+box	actor-bottom	User	58.112	2520	33.776	67.24
+box	block	alt Rate limit (429)	1421	727	723	197
+box	block	alt Rate limit (429) #2	1621	1382	523	197
+box	block	alt Rate limit (429) #3	1821	2037	323	197
+box	message	API --> RAG	717	272	272	0
+box	message	API --> Referee	717	1909	1132	0
+box	message	API --> SRE	717	1254	932	0
+box	message	API --> Security	717	599	732	0
+box	message	API --> UI	362	2450	353	0
+box	message	LLM --> Referee	1863	2116	251	0
+box	message	LLM --> Referee #2	1863	2278	251	0
+box	message	LLM --> SRE	1663	1461	451	0
+box	message	LLM --> SRE #2	1663	1623	451	0
+box	message	LLM --> Security	1463	806	651	0
+box	message	LLM --> Security #2	1463	968	651	0
+box	message	Qdrant --> RAG	1003	434	258	0
+box	message	RAG --> API	717	478	284	0
+box	message	RAG --> Qdrant	1003	390	246	0
+box	message	RAG --> RAG	997	314.381	45	23.238
+box	message	Referee --> API	717	2396	1144	0
+box	message	Referee --> LLM	1863	2027	239	0
+box	message	Referee --> LLM #2	1863	2224	239	0
+box	message	Referee --> Referee	1857	1951.381	45	23.238
+box	message	Referee --> Referee #2	1857	2320.381	45	23.238
+box	message	SRE --> API	717	1741	944	0
+box	message	SRE --> LLM	1663	1372	439	0
+box	message	SRE --> LLM #2	1663	1569	439	0
+box	message	SRE --> SRE	1657	1296.381	45	23.238
+box	message	SRE --> SRE #2	1657	1665.381	45	23.238
+box	message	Security --> API	717	1086	744	0
+box	message	Security --> LLM	1463	717	639	0
+box	message	Security --> LLM #2	1463	914	639	0
+box	message	Security --> Security	1457	641.381	45	23.238
+box	message	Security --> Security #2	1457	1010.381	45	23.238
+box	message	UI --> API	362	161	341	0
+box	message	UI --> User	82	2494	278	0
+box	message	User --> UI	82	117	266	0
+box	message-text	API --> RAG	741.957	248.667	216.085	17.886
+box	message-text	API --> Referee	1178.216	1885.667	203.567	17.886
+box	message-text	API --> SRE	1075.531	1230.667	208.939	17.886
+box	message-text	API --> Security	959.098	575.667	241.805	17.886
+box	message-text	API --> UI	393.544	2426.667	284.912	17.886
+box	message-text	LLM --> Referee	1899.898	2092.667	172.204	17.886
+box	message-text	LLM --> Referee #2	1919.335	2254.667	133.329	17.48
+box	message-text	LLM --> SRE	1799.898	1437.667	172.204	17.886
+box	message-text	LLM --> SRE #2	1814.874	1599.667	142.251	17.886
+box	message-text	LLM --> Security	1699.898	782.667	172.204	17.886
+box	message-text	LLM --> Security #2	1702.447	944.667	167.106	17.886
+box	message-text	Qdrant --> RAG	1033.862	410.667	190.275	17.48
+box	message-text	RAG --> API	759.542	454.667	192.916	17.886
+box	message-text	RAG --> Qdrant	1030.98	366.667	184.039	17.48
+box	message-text	RAG --> RAG	849.423	292.667	295.154	17.878
+box	message-text	Referee --> API	1167.738	2372.667	236.524	17.885
+box	message-text	Referee --> LLM	1888.413	2003.667	183.174	17.886
+box	message-text	Referee --> LLM #2	1931.976	2200.667	96.048	17.885
+box	message-text	Referee --> Referee	1776.543	1929.667	160.915	17.886
+box	message-text	Referee --> Referee #2	1755.626	2298.667	202.748	17.885
+box	message-text	SRE --> API	1085.104	1717.667	201.792	17.886
+box	message-text	SRE --> LLM	1802.638	1348.667	154.724	17.886
+box	message-text	SRE --> LLM #2	1831.976	1545.667	96.048	17.886
+box	message-text	SRE --> SRE	1565.436	1274.667	183.129	17.886
+box	message-text	SRE --> SRE #2	1555.626	1643.667	202.748	17.886
+box	message-text	Security --> API	985.104	1062.667	201.792	17.886
+box	message-text	Security --> LLM	1686.205	693.667	187.59	17.886
+box	message-text	Security --> LLM #2	1731.976	890.667	96.048	17.886
+box	message-text	Security --> Security	1365.436	619.667	183.129	17.886
+box	message-text	Security --> Security #2	1355.626	988.667	202.748	17.886
+box	message-text	UI --> API	418.134	137.667	223.733	17.886
+box	message-text	UI --> User	129.986	2470.667	176.028	17.885
+box	message-text	User --> UI	107.075	93.667	209.849	17.886
+box	note	Knowledge Base Retrieval Phase	685	191	596	37
+box	note	Referee Verdict Phase	685	1828	1449	37
+box	note	Retry with exponential backoff 10s → 20s → 40s → 80s	1431	816	703	54
+box	note	Retry with exponential backoff 10s → 20s → 40s → 80s #2	1631	1471	503	54
+box	note	Retry with exponential backoff 10s → 20s → 40s → 80s #3	1831	2126	303	54
+box	note	SRE Review Phase	685	1173	1449	37
+box	note	Security Review Phase	685	518	1449	37
+box	note	Wait 15 seconds (rate limit)	603.5	1096	213	37
+box	note	Wait 15 seconds (rate limit) #2	603.5	1751	213	37
+canvas	-50	-10	2284	2638
+font	Liberation Sans	2914

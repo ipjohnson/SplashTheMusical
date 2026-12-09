@@ -1,0 +1,9 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 53fe035d07516a18
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+node	Note	No event/channels components found	rect
+type	flowchart-v2

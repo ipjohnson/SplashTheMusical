@@ -1,0 +1,41 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ddae7ccd433f78fe
+box	actor	API	0	0	150	73
+box	actor	B	989.5	0	150	73
+box	actor	C	1194.5	0	150	73
+box	actor	DB	409	0	150	73
+box	actor	I	1531.5	0	150	73
+box	actor	R	685	0	150	73
+box	actor-bottom	API	0	754	150	73
+box	actor-bottom	B	989.5	754	150	73
+box	actor-bottom	C	1194.5	754	150	73
+box	actor-bottom	DB	409	754	150	73
+box	actor-bottom	I	1531.5	754	150	73
+box	actor-bottom	R	685	754	150	73
+box	block	alt first delivery	1053.5	438	564	296
+box	message	API --> DB	82	117	395	0
+box	message	B --> C	1071.5	384	191	0
+box	message	B --> R	767	249	302.5	0
+box	message	C --> B	1071.5	591	203	0
+box	message	C --> B #2	1071.5	724	203	0
+box	message	C --> C	1270.5	515.381	45	23.238
+box	message	C --> I	1276.5	428	323	0
+box	message	I --> C	1276.5	680	335	0
+box	message	R --> B	767	205	290.5	0
+box	message	R --> DB	491	161	274	0
+box	message	R --> DB #2	491	293	274	0
+box	message-text	API --> DB	107.369	94.591	339.279	15.907
+box	message-text	B --> C	1115.978	361.591	96.045	15.907
+box	message-text	B --> R	902.537	226.591	24.925	15.907
+box	message-text	C --> B	1157.537	568.591	24.925	15.907
+box	message-text	C --> B #2	1102.556	701.591	134.888	16.946
+box	message-text	C --> C	1128.407	494.591	285.187	16.954
+box	message-text	C --> I	1344.743	405.591	180.514	16.954
+box	message-text	I --> C	1307.603	657.591	266.794	16.954
+box	message-text	R --> B	795.841	182.591	226.317	16.954
+box	message-text	R --> DB	521.819	138.591	206.363	16.954
+box	message-text	R --> DB #2	546.3	270.591	157.399	16.954
+box	note	A crash between publish and mark causes a re-publish: at-least-once	667.45	303	489.099	37
+canvas	-50	-10	1781.5	878
+font	Liberation Sans	996

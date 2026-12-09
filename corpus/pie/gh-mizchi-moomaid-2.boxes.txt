@@ -1,0 +1,10 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2d53cbcb2505e8c8
+box	legend	MoonBit	441	202	84.375	19
+box	legend	Other	441	224	64.531	19
+box	slice	MoonBit	225	40	185	334.668
+box	slice	Other	39.999	40	293.741	370
+box	title	Language share	134.641	2	180.719	28.188
+canvas	0	0	574.375	450
+font	Liberation Sans	64

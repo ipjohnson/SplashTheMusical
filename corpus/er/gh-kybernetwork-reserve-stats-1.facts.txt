@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 937ec3c47387ff62
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	PLATFORM	PLATFORM
+entity	RESERVE	RESERVE
+entity	TRADELOG	TRADELOG
+entity	USER	USER
+label	PLATFORM
+label	RESERVE
+label	TRADELOG
+label	USER
+label	platform_id
+label	reserve_id
+label	user_id
+relation	TRADELOG	PLATFORM	one	one	identifying	platform_id
+relation	TRADELOG	RESERVE	one	one-or-more	identifying	reserve_id
+relation	TRADELOG	USER	one	one	identifying	user_id
+type	er

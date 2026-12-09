@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3964d3981524e819
+accept	yes
+actor	API	API	participant
+actor	Database	Database	participant
+actor	Member	Member	actor
+actor	Web	Web	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	API	API	solid	filled	Validate token and check team access
+message	API	Database	solid	filled	Read allowed task
+message	API	Web	dashed	filled	Task data
+message	Database	API	dashed	filled	Task row
+message	Member	Web	solid	filled	Open a task
+message	Web	API	solid	filled	Read task with access token
+message	Web	Member	dashed	filled	Show task
+type	sequence

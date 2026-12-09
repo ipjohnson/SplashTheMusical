@@ -1,0 +1,36 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d71e32025c1d2da2
+accept	yes
+drawn	yes
+event	2026-02	Migration scripts
+event	2026-04	Public beta
+event	Q1	Internal review
+event	Q1	Schema design
+event	Q2	Canary in eu-west
+event	Q3	GA announcement
+label	2026-02
+label	2026-04
+label	Canary in eu-west
+label	GA announcement
+label	Internal review
+label	Migration scripts
+label	Phase 1
+label	Phase 2
+label	Phase 3
+label	Platform rollout
+label	Public beta
+label	Q1
+label	Q2
+label	Q3
+label	Schema design
+period	Phase 1	2026-02
+period	Phase 1	Q1
+period	Phase 2	2026-04
+period	Phase 2	Q2
+period	Phase 3	Q3
+section	Phase 1
+section	Phase 2
+section	Phase 3
+title	Platform rollout
+type	timeline

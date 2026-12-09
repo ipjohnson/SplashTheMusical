@@ -1,0 +1,26 @@
+block-beta
+    columns 5
+    block:InputEventsGroup:2
+        columns 1
+        InputEvents("Input Events"):1
+        block:group2:1
+            columns 2
+            UserMessaged
+            UserReacted
+            FormSubmitted
+            Etc1["..."]
+        end
+    end
+    space:1
+    block:AppHandlersGroup:2
+        columns 1
+        Handlers("Application Handlers"):1
+        block:group4:1
+            columns 2
+            UserMessageH["User Messaged<br/>handler"]
+            UserReactedH["User Reacted<br/>handler"]
+            FormSubmittedH["Form Submitted<br/>handler"]
+            Etc2["..."]
+        end
+    end
+    InputEventsGroup --> AppHandlersGroup

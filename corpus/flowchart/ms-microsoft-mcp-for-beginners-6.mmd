@@ -1,0 +1,11 @@
+flowchart TD
+    A[Uporabniški poziv v MCP odjemalcu] --> B[Odjemalec izvaja OAuth s strežnikom]
+    B --> C[seznam_povezav]
+    C --> D{Ciljna omrežja povezana?}
+    D -- No --> E[Agent sporoči, katera manjkajo]
+    D -- Yes --> F[create_post brez scheduledTime -> osnutek]
+    F --> G[Človek pregleda osnutek]
+    G -- Approved --> H[update_post: status=načrtovano]
+    G -- Rejected --> I[delete_post]
+    H --> J[Strežnik objavi ob načrtovanem času]
+    J --> K[linkedin_post_stats za angažiranost]

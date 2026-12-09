@@ -1,0 +1,26 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 184d40c6df4a6bde
+layout	1
+graph	TB	50	20	50	8	8
+node	MockManRepository		160.921875	81
+node	Mock		59.796875	81
+node	ManRepository		206.0625	225
+node	Man		52	81
+node	ManInteractor		238.3515625	240
+node	ManValidator		287.0234375	183
+edge	Mock	MockManRepository	id_Mock_MockManRepository_1	1	1	0	0	10	c
+edge	MockManRepository	ManRepository	id_MockManRepository_ManRepository_2	1	1	0	0	10	c
+edge	ManInteractor	ManRepository	id_ManInteractor_ManRepository_3	1	1	0	0	10	c
+edge	ManInteractor	ManValidator	id_ManInteractor_ManValidator_4	1	1	0	0	10	c
+size	559.0859375	662
+place	MockManRepository	101.03125	259	160.921875	81
+place	Mock	101.03125	48.5	59.796875	81
+place	ManRepository	111.03125	541.5	206.0625	225
+place	Man	206.9296875	48.5	52	81
+place	ManInteractor	397.57421875	259	238.3515625	240
+place	ManValidator	407.57421875	541.5	287.0234375	183
+route	Mock	MockManRepository	id_Mock_MockManRepository_1			101.03125,89 101.03125,114 101.03125,218.5
+route	MockManRepository	ManRepository	id_MockManRepository_ManRepository_2			101.03125,299.5 101.03125,404 102.84943181818181,429
+route	ManInteractor	ManRepository	id_ManInteractor_ManRepository_3			278.3984375,375.5462688533228 249.302734375,404 214.0625,439.04361183699416
+route	ManInteractor	ManValidator	id_ManInteractor_ManValidator_4			405.8500808189655,379 407.57421875,404 407.57421875,450

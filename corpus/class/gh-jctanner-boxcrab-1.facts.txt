@@ -1,0 +1,29 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 87d54be49adb5799
+accept	yes
+attribute	Animal	+String name
+attribute	Animal	+int age
+attribute	Cat	+bool indoor
+attribute	Dog	+String breed
+attribute	Shelter	+String location
+attribute	Shelter	+int capacity
+class	Animal	Animal
+class	Cat	Cat
+class	Dog	Dog
+class	Shelter	Shelter
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+method	Animal	+makeSound()
+method	Animal	+move()
+method	Cat	+purr()
+method	Cat	+scratch()
+method	Dog	+bark()
+method	Dog	+fetch()
+method	Shelter	+addAnimal(Animal)
+method	Shelter	+removeAnimal(Animal)
+relation	Animal	Cat	triangle	none	solid
+relation	Animal	Dog	triangle	none	solid
+relation	Shelter	Animal	diamond	none	solid	houses
+type	classDiagram

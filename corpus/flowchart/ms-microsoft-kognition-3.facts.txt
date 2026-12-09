@@ -1,0 +1,35 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 8af536a8f9c57780
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Autonomy	Capabilities	none	arrow	dotted	restricts tools
+edge	Autonomy	Execution	none	arrow	dotted	gates actions
+edge	Evaluation	Capabilities	none	arrow	solid	grades with
+edge	Evaluation	Execution	none	arrow	solid	creates test jobs
+edge	Execution	Capabilities	none	arrow	solid	invokes
+edge	Execution	KnowledgePlane	none	arrow	solid	searches
+edge	Execution	Kubernetes	none	arrow	thick	materializes
+edge	Execution	MemoryPlane	none	arrow	solid	uses
+edge	Governance	Execution	none	arrow	dotted	constrains
+edge	Governance	Intent	none	arrow	dotted	constrains
+edge	Identity	Capabilities	none	arrow	dotted	controls cross namespace refs
+edge	Identity	Execution	none	arrow	dotted	authorizes and isolates
+edge	Identity	KnowledgePlane	none	arrow	dotted	controls cross namespace refs
+edge	Identity	MemoryPlane	none	arrow	dotted	controls cross namespace refs
+edge	Intent	Execution	none	arrow	solid	starts work
+edge	Intent	MemoryPlane	none	arrow	solid	declares run memory
+edge	KnowledgePlane	Kubernetes	none	arrow	thick	launches ingestion
+node	Autonomy	Autonomy and trust 3 resources	rect
+node	Capabilities	Models, tools, config 8 resources	rect
+node	Evaluation	Evaluation and quality 3 resources	rect
+node	Execution	Agent execution 6 resources	rect
+node	Governance	Governance and admission 4 resources	rect
+node	Identity	Identity and access 6 resources	rect
+node	Intent	Intent and orchestration 5 resources	rect
+node	KnowledgePlane	Knowledge plane 5 resources	rect
+node	Kubernetes	Native Kubernetes Deployment, Service, Job	rect
+node	MemoryPlane	Memory plane 6 resources	rect
+type	flowchart-v2

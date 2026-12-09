@@ -1,0 +1,7 @@
+flowchart LR
+  accTitle: VEX Triage and OpenVEX Generation
+  accDescr: The workflow scans dependencies, enriches vulnerabilities, analyzes reachability, drafts OpenVEX and triage outputs, and ends with accountable human review and merge.
+    A[Scan dependencies] --> B[Enrich each CVE]
+    B --> C[Analyze reachability]
+    C --> D[Draft OpenVEX + report]
+    D --> E([Human reviews and merges])

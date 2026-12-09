@@ -1,0 +1,39 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 55f66384e52c3a2c
+box	edge	Configured --> Failed	275.333	379	78.833	253.5
+box	edge	Configured --> Started	185	379	51.667	95.5
+box	edge	Discovered --> Loaded	256	103	0	95.5
+box	edge	Failed --> Stopped	265.667	675	88.5	233.5
+box	edge	Loaded --> Configured	256	241	0	95.5
+box	edge	Loaded --> Disabled	80	241	147	95.5
+box	edge	Loaded --> Failed	285	241	117.167	391.5
+box	edge	Ready --> Stopping	134.187	675	0	95.5
+box	edge	Started --> Failed	204.333	517	120.833	115.5
+box	edge	Started --> Ready	134.187	517	31.479	115.5
+box	edge	Stopping --> Stopped	134.187	813	92.813	95.5
+box	edge	[*]start@root --> Discovered	256	26	0	34.5
+box	edge-label	Configured --> Failed	300.333	488	67.062	21
+box	edge-label	Configured --> Started	147	419	75.312	21
+box	edge-label	Discovered --> Loaded	208	143	95.313	21
+box	edge-label	Failed --> Stopped	313.167	784	81.344	21
+box	edge-label	Loaded --> Configured	222	281	67.062	21
+box	edge-label	Loaded --> Disabled	46	281	67.062	21
+box	edge-label	Loaded --> Failed	356.167	419	91.422	21
+box	edge-label	Ready --> Stopping	72.688	715	122.313	21
+box	edge-label	Started --> Failed	201.812	557	67.063	21
+box	edge-label	Started --> Ready	86.188	557	95.625	21
+box	edge-label	Stopping --> Stopped	100.188	853	67.062	21
+box	node	Configured	188	342	136	37
+box	node	Disabled	12	342	136	37
+box	node	Discovered	188	66	136	37
+box	node	Failed	286.167	638	136	37
+box	node	Loaded	188	204	136	37
+box	node	Ready	66.188	638	136	37
+box	node	Started	117	480	136	37
+box	node	Stopped	178.333	914	136	37
+box	node	Stopping	66.188	776	136	37
+box	node	[*]start@root	249	12	14	14
+canvas	4	4	451.589	955
+font	Liberation Sans	250
+font	蘋方-簡	78

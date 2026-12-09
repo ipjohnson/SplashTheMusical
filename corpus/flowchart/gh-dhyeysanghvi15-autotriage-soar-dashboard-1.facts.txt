@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ca47d8de4b038c48
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	correlated	enriched	none	arrow	solid
+edge	decided	routed	none	arrow	solid
+edge	deduped	correlated	none	arrow	solid
+edge	enriched	scored	none	arrow	solid
+edge	fingerprinted	deduped	none	arrow	solid
+edge	ingested	normalized	none	arrow	solid
+edge	normalized	fingerprinted	none	arrow	solid
+edge	routed	ticketed	none	arrow	solid
+edge	scored	decided	none	arrow	solid
+node	correlated	correlated	rect
+node	decided	decided	rect
+node	deduped	deduped	rect
+node	enriched	enriched	rect
+node	fingerprinted	fingerprinted	rect
+node	ingested	ingested	rect
+node	normalized	normalized	rect
+node	routed	routed	rect
+node	scored	scored	rect
+node	ticketed	ticketed	rect
+type	flowchart-v2

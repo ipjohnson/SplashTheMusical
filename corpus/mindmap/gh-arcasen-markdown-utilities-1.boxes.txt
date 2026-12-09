@@ -1,0 +1,49 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a6cb061ef25571d2
+box	edge	Mermaid 教程 2026 / 基础	452.865	246.984	145.118	40.539
+box	edge	Mermaid 教程 2026 / 基础 / 写在哪里	627.158	267.025	112.37	21.691
+box	edge	Mermaid 教程 2026 / 基础 / 基本语法	624.693	300.197	69.55	48.999
+box	edge	Mermaid 教程 2026 / 工具推荐	452.115	169.373	151.107	67.46
+box	edge	Mermaid 教程 2026 / 工具推荐 / VSCode / Obsidian / Typora	631.817	165.007	199.933	23.484
+box	edge	Mermaid 教程 2026 / 工具推荐 / 与AI结合写图	631.107	115.591	124.693	42.797
+box	edge	Mermaid 教程 2026 / 工具推荐 / 在线编辑器	595.335	91.068	17.287	57.818
+box	edge	Mermaid 教程 2026 / 核心8大图表	335.156	255.33	94.795	138.62
+box	edge	Mermaid 教程 2026 / 核心8大图表 / ER图 Entity	341.312	369.677	145.817	33.313
+box	edge	Mermaid 教程 2026 / 核心8大图表 / 思维导图 Mindmap	341.658	407.301	203.854	13.205
+box	edge	Mermaid 教程 2026 / 核心8大图表 / 时序图 Sequence	283.521	341.054	34.894	52.766
+box	edge	Mermaid 教程 2026 / 核心8大图表 / 流程图 Flowchart	111.292	407.982	200.488	22.196
+box	edge	Mermaid 教程 2026 / 核心8大图表 / 状态图 State	339.928	413.383	76.702	40.856
+box	edge	Mermaid 教程 2026 / 核心8大图表 / 甘特图 Gantt	150.232	373.928	161.704	29.694
+box	edge	Mermaid 教程 2026 / 核心8大图表 / 类图 Class	244.783	414.886	69.585	48.318
+box	edge	Mermaid 教程 2026 / 核心8大图表 / 饼图/象限图/Git图...	332.877	419.996	34.309	75.769
+box	edge	Mermaid 教程 2026 / 进阶技巧	310.798	116.368	116.97	116.017
+box	edge	Mermaid 教程 2026 / 进阶技巧 / 主题/配色	313.424	52.843	87.455	45.981
+box	edge	Mermaid 教程 2026 / 进阶技巧 / 交互/点击	151.354	103.764	133.795	1.835
+box	edge	Mermaid 教程 2026 / 进阶技巧 / 图标/FontAwesome	236.681	42.586	52.839	52.633
+box	edge	Mermaid 教程 2026 / 进阶技巧 / 子图/方向	246.837	117.333	43.713	52.509
+box	node	Mermaid 教程 2026	357.713	162.243	161.411	161.411
+box	node	Mermaid 教程 2026 / 基础	576.11	274.558	72.641	34
+box	node	Mermaid 教程 2026 / 基础 / 写在哪里	701.615	247.182	105.281	34
+box	node	Mermaid 教程 2026 / 基础 / 基本语法	653.865	340.835	105.281	34
+box	node	Mermaid 教程 2026 / 工具推荐	564.278	146.258	105.281	34
+box	node	Mermaid 教程 2026 / 工具推荐 / VSCode / Obsidian / Typora	727.624	173.241	238.047	34
+box	node	Mermaid 教程 2026 / 工具推荐 / 与AI结合写图	701.628	93.722	136.719	34
+box	node	Mermaid 教程 2026 / 工具推荐 / 在线编辑器	530.233	59.697	121.609	34
+box	node	Mermaid 教程 2026 / 核心8大图表	261.439	389.331	130.5	34
+box	node	Mermaid 教程 2026 / 核心8大图表 / ER图 Entity	440.245	349.336	123.016	34
+box	node	Mermaid 教程 2026 / 核心8大图表 / 思维导图 Mindmap	472.715	404.475	175.531	34
+box	node	Mermaid 教程 2026 / 核心8大图表 / 时序图 Sequence	192.512	311.542	165.469	34
+box	node	Mermaid 教程 2026 / 核心8大图表 / 流程图 Flowchart	15	414.828	162.766	34
+box	node	Mermaid 教程 2026 / 核心8大图表 / 状态图 State	364.486	444.291	130.766	34
+box	node	Mermaid 教程 2026 / 核心8大图表 / 甘特图 Gantt	69.205	354.219	132.547	34
+box	node	Mermaid 教程 2026 / 核心8大图表 / 类图 Class	173.915	454.759	117.094	34
+box	node	Mermaid 教程 2026 / 核心8大图表 / 饼图/象限图/Git图...	283.077	492.429	180.594	34
+box	node	Mermaid 教程 2026 / 进阶技巧	247.507	88.805	105.281	34
+box	node	Mermaid 教程 2026 / 进阶技巧 / 主题/配色	359.289	28.862	109.734	34
+box	node	Mermaid 教程 2026 / 进阶技巧 / 交互/点击	81.488	86.558	109.734	34
+box	node	Mermaid 教程 2026 / 进阶技巧 / 图标/FontAwesome	136.522	15	179.063	34
+box	node	Mermaid 教程 2026 / 进阶技巧 / 子图/方向	182.372	164.37	109.734	34
+canvas	5	5	970.671	531.43
+font	Liberation Sans	238
+font	蘋方-簡	148

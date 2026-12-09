@@ -1,0 +1,48 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source fcf55e49dacf3da2
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid	No
+edge	B	E	none	arrow	solid	Yes
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	E	F	none	arrow	solid
+edge	F	G	none	arrow	solid
+edge	F	H	none	arrow	solid
+edge	F	I	none	arrow	solid
+edge	F	J	none	arrow	solid
+edge	G	O	none	arrow	solid
+edge	H	K	none	arrow	solid
+edge	I	R	none	arrow	solid
+edge	J	S	none	arrow	solid
+edge	K	L	none	arrow	solid
+edge	L	M	none	arrow	solid
+edge	M	N	none	arrow	solid
+edge	O	P	none	arrow	solid
+edge	P	Q	none	arrow	solid
+edge	Q	T	none	arrow	solid
+node	A	User Opens App	rect
+node	B	Authenticated?	diam
+node	C	Login or Register	rect
+node	D	Issue JWT Access + Refresh Tokens	rect
+node	E	Load Dashboard	rect
+node	F	Choose Feature	diam
+node	G	Chat with RAG	rect
+node	H	Upload Documents	rect
+node	I	View Analytics	rect
+node	J	Manage Users - Admin	rect
+node	K	Parse Document	rect
+node	L	Chunk + Embed	rect
+node	M	Store Vectors in Qdrant	rect
+node	N	Store Metadata in PostgreSQL	rect
+node	O	Retrieve Top-K Context	rect
+node	P	Generate LLM Response	rect
+node	Q	Return Answer + Sources	rect
+node	R	Aggregate Metrics	rect
+node	S	Update Roles / Status	rect
+node	T	Persist Session and Messages	rect
+type	flowchart-v2

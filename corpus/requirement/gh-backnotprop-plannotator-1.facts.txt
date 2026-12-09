@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 18e725ce205aeec5
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+element	e1	sim
+element	e2	sim
+label	1
+label	2
+label	e1
+label	e2
+label	fast
+label	r1
+label	r2
+label	safe & sound
+label	satisfies
+label	satisfies
+label	sim
+label	sim
+label	traces
+label	verifies
+label	verifies
+relation	e1	r1	satisfies
+relation	e1	r1	verifies
+relation	e1	r2	verifies
+relation	e2	r1	satisfies
+relation	r2	r1	traces
+requirement	r1	requirement	1	fast
+requirement	r2	functional-requirement	2	safe & sound
+type	requirement

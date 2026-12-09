@@ -1,0 +1,19 @@
+erDiagram
+    contact {
+        guid contactid PK
+        string fullname
+    }
+    cr123_inspection {
+        guid cr123_inspectionid PK
+        string cr123_title
+        datetime cr123_scheduleddate
+        guid cr123_contactid FK
+        guid cr123_jobsiteid FK
+    }
+    cr123_jobsite {
+        guid cr123_jobsiteid PK
+        string cr123_sitename
+        string cr123_address
+    }
+    contact ||--o{ cr123_inspection : "has"
+    cr123_jobsite ||--o{ cr123_inspection : "located at"

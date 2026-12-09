@@ -1,0 +1,41 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4d498b9e854b6017
+box	section	General Servicing (GS)	10	140	113.719	12.283
+box	section	RS-Feb (internal/release/10.0.103)	10	284	169.375	12.277
+box	section	RS-Mar (internal/release/10.0.104)	10	380	169.359	12.277
+box	task	General Servicing (GS) / GS April Development	422	194	287	20
+box	task	General Servicing (GS) / GS Rebrand → April	410.686	168.686	22.627	22.627
+box	task	General Servicing (GS) / GS-Feb Branch Cut (from GS HEAD)	63.686	48.686	22.627	22.627
+box	task	General Servicing (GS) / GS-Mar Branch Cut (from GS HEAD)	63.686	48.686	22.627	22.627
+box	task	General Servicing (GS) / GS-March Dev	75	98	347	20
+box	task	General Servicing (GS) / GS-Merge From Feb Release Tag	271.686	120.686	22.627	22.627
+box	task	General Servicing (GS) / GS-Merge From Mar Release Tag	548.686	216.686	22.627	22.627
+box	task	General Servicing (GS) / GS-Rebrand -> March (from GS HEAD)	63.686	72.686	22.627	22.627
+box	task	RS-Feb (internal/release/10.0.103) / RS-Feb Release	271.686	312.686	22.627	22.627
+box	task	RS-Feb (internal/release/10.0.103) / RS-Feb Stabilization / Late Fixes	75	242	69	20
+box	task	RS-Feb (internal/release/10.0.103) / RS-Feb Staging / Release	194	290	89	20
+box	task	RS-Feb (internal/release/10.0.103) / RS-Feb Validation	144	266	50	20
+box	task	RS-Mar (internal/release/10.0.104) / RS-Mar Release	548.686	408.686	22.627	22.627
+box	task	RS-Mar (internal/release/10.0.104) / RS-Mar Stabilization Phase / Late Fixes	422	338	29	20
+box	task	RS-Mar (internal/release/10.0.104) / RS-Mar Staging / Release	471	386	89	20
+box	task	RS-Mar (internal/release/10.0.104) / RS-Mar Validation	451	362	30	20
+box	task-text	General Servicing (GS) / GS April Development	511.391	197.5	108.219	12.283
+box	task-text	General Servicing (GS) / GS Rebrand → April	437	173.5	100.101	12.283
+box	task-text	General Servicing (GS) / GS-Feb Branch Cut (from GS HEAD)	90	53.5	181.547	12.277
+box	task-text	General Servicing (GS) / GS-Mar Branch Cut (from GS HEAD)	90	53.5	181.547	12.277
+box	task-text	General Servicing (GS) / GS-March Dev	212.125	101.5	72.75	12
+box	task-text	General Servicing (GS) / GS-Merge From Feb Release Tag	298	125.5	165.891	12.283
+box	task-text	General Servicing (GS) / GS-Merge From Mar Release Tag	575	221.5	165.875	12.283
+box	task-text	General Servicing (GS) / GS-Rebrand -> March (from GS HEAD)	90	77.5	193.469	12.277
+box	task-text	RS-Feb (internal/release/10.0.103) / RS-Feb Release	298	317.5	81.328	12
+box	task-text	RS-Feb (internal/release/10.0.103) / RS-Feb Stabilization / Late Fixes	149	245.5	160.188	12
+box	task-text	RS-Feb (internal/release/10.0.103) / RS-Feb Staging / Release	288	293.5	127.797	12.283
+box	task-text	RS-Feb (internal/release/10.0.103) / RS-Feb Validation	199	269.5	88.453	12
+box	task-text	RS-Mar (internal/release/10.0.104) / RS-Mar Release	575	413.5	81.313	12
+box	task-text	RS-Mar (internal/release/10.0.104) / RS-Mar Stabilization Phase / Late Fixes	456	341.5	194.422	12
+box	task-text	RS-Mar (internal/release/10.0.104) / RS-Mar Staging / Release	565	389.5	127.781	12.283
+box	task-text	RS-Mar (internal/release/10.0.104) / RS-Mar Validation	486	365.5	88.453	12
+box	title	Alt Branch Model	323.461	9	137.078	20
+canvas	0	0	784	484
+font	Liberation Sans	1078

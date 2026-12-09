@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a20bd04420ef2ba1
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Agent	Manager	none	arrow	solid	join and IAmAlive writes
+edge	Health	Manager	none	arrow	solid	death votes
+edge	Manager	Service	none	arrow	solid
+edge	Manager	Table	arrow	arrow	solid	versioned reads and writes
+edge	Service	Consumers	none	arrow	solid
+node	Agent	MembershipAgent	rect
+node	Consumers	Directory, placement, gateways	rect
+node	Health	ClusterHealthMonitor	rect
+node	Manager	MembershipTableManager	rect
+node	Service	ClusterMembershipService	rect
+node	Table	IMembershipTable	cyl
+type	flowchart-v2

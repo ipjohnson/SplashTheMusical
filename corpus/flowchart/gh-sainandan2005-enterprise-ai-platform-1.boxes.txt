@@ -1,0 +1,18 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f8144a6b7c9f7ad4
+box	edge	LLM --> traced	164	181.917	36	43.583
+box	edge	QDrant --> traced	164	130	36	43.583
+box	edge	Req --> Log	164	34.5	228	0
+box	edge	StdoutJSON --> Admin	548	177.75	36	0
+box	edge	traced --> StdoutJSON	356	177.75	36	0
+box	edge-label	Req --> Log	221.234	23.5	117.531	21
+box	node	Admin	588	144.75	152	66
+box	node	LLM	12	203	152	45
+box	node	Log	396	12	152	45
+box	node	QDrant	12	97	152	66
+box	node	Req	12	12	152	45
+box	node	StdoutJSON	396	144.75	152	66
+box	node	traced	204	155.25	152	45
+canvas	4	4	744	252
+font	Liberation Sans	262

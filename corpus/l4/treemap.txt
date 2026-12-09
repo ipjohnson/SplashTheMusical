@@ -33,6 +33,13 @@ treemap/e2e-treemap-pr-check-5-should-render-with-a-forest-theme	pass
 treemap/e2e-treemap-pr-check-7-should-handle-classdef-with-multiple-styles	pass
 treemap/e2e-treemap-pr-check-8d-should-handle-dollar-sign-with-thousands-separator-and-decimal-places	pass
 treemap/e2e-treemap-pr-check-9-should-handle-a-complex-example-with-multiple-features	pass
+treemap/gh-breatheco-de-geekchart-1	pass
+treemap/gh-enhapu-afk-omaspec-2	pass
+treemap/gh-ghazalialshafi-nimaid-2	pass
+treemap/gh-jjbaumert-ogrenotes-2	pass
+treemap/gh-jpablo-graph-explorer-2	pass
+treemap/gh-jpmanson-pele-skill-2	pass
+treemap/gh-mootikins-figurehead-rs-1	pass
 treemap/mermaider-treemap-flat	pass
 treemap/mermaider-treemap-nested	pass
 treemap/parser-langium-treemap-001	pass

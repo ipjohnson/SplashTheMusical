@@ -9,6 +9,17 @@ packet/e2e-packet-pr-check-should-render-a-packet-diagram-with-descending-bit-or
 packet/e2e-packet-pr-check-should-render-a-simple-packet-beta-diagram	pass
 packet/e2e-packet-pr-check-should-render-a-simple-packet-diagram-without-ranges	pass
 packet/e2e-packet-pr-check-should-render-a-simple-packet-diagram	pass
+packet/gh-greenshoegarage-mermaid-2	pass
+packet/gh-hyxf-xmermaid-preview-1	pass
+packet/gh-mateo-lopez83-quickr-1	pass
+packet/gh-mauricioperera-mermaid-gate-2	pass
+packet/gh-mersinvald-aquamarine-1	pass
+packet/gh-mopi1402-mermaid2term-1	pass
+packet/gh-mopi1402-mermaid2term-2	pass
+packet/gh-nullean-mermaider-2	n/a
+packet/gh-okhp3-mermaid-theme-builder-2	pass
+packet/gh-tecfu-mermaid-html-enabled-1	pass
+packet/gh-xmiksay-mermaid-2	pass
 packet/mermaider-packet-tcp-flags	pass
 packet/mermaider-packet-udp	pass
 packet/parser-packet-001	pass

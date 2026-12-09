@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e09c24747e3b1204
+box	edge	GAC1 --> CDBR1_BE	239.188	239	415.203	132.4
+box	edge	GAC1 --> CDBR1_GW	239.188	135	415.203	228.6
+box	edge	GACN --> CDBRN_BE	239.188	466.4	415.203	228.6
+box	edge	GACN --> CDBRN_GW	239.188	456.5	415.203	134.5
+box	edge-label	GAC1 --> CDBR1_GW	393.187	160.5	157.203	21
+box	edge-label	GACN --> CDBRN_GW	393.187	580	157.203	21
+box	group	AddressCaches	12	297	251.187	212
+box	group	CDB_Account_Endpoint	653.047	340	212	126
+box	group	CDB_Account_Region1	634.391	60	257.766	230
+box	group	CDB_Account_RegionN	634.391	516	259.313	230
+box	group	CDB_account	610.391	12	307.313	758
+box	node	CDBR1_BE	658.391	212	209	54
+box	node	CDBR1_GW	658.391	108	209.766	54
+box	node	CDBRN_BE	658.391	668	211.313	54
+box	node	CDBRN_GW	658.391	564	209.766	54
+box	node	CDB_EP	677.047	388	164	54
+box	node	GAC1	38.313	345	200.875	45
+box	node	GACN	36	440	203.188	45
+canvas	4	4	921.703	774
+font	Liberation Sans	642

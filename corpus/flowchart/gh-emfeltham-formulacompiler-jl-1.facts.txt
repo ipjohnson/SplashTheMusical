@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 61e644249f27b015
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	E	none	arrow	solid
+edge	E	F	none	arrow	solid
+node	A	Fit Statistical Model GLM.lm, MixedModels.fit	rect
+node	B	Prepare Data Tables.columntable	rect
+node	C	Compile Formula compile_formula	rect
+node	D	Create Output Vector Vector{Float64}	rect
+node	E	Evaluate Rows compiled(output, data, idx)	rect
+node	F	Process Results Zero allocations after warmup	rect
+type	flowchart-v2

@@ -1,0 +1,14 @@
+flowchart LR
+    Caller[User or calling app] -->|bearer token| FD[Front door<br/>validates token]
+    FD -->|verified tenant + user| Agent[Agent runtime<br/>hosted or prompt]
+    Agent -->|before_turn / after_turn| CP[ContextProvider]
+    CP -->|keys from verified principal| SS[(StateStore<br/>threads · messages · checkpoints)]
+    CP -->|top-k search, scoped| MS[(MemoryStore<br/>consented long-term memory)]
+    CP -->|candidates| Q[Async memory writer<br/>consent + write policy]
+    Q -->|allowed only| MS
+    Agent -->|authorized tool calls| SoR[(System of record<br/>ledger · chart · orders)]
+    SS -.->|production| Cosmos[(Private Cosmos DB<br/>hierarchical partition key)]
+    MS -.->|production| FM[(Foundry Memory<br/>or self-hosted vector store)]
+    Erase[Erasure coordinator] -->|erase user| SS
+    Erase -->|erase scope| MS
+    CP -->|ids, reasons, counts| Audit[(Audit log, no content)]

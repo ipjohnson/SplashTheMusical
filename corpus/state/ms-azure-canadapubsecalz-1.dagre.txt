@@ -1,0 +1,50 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 190a43a69c586a28
+layout	1
+graph	TB	50	20	50	8	8
+node	ManagementGroups		136	58
+node	CustomRoles		136	37
+node	Logging		136	37
+node	Policy		136	37
+node	HubNetworking		136	79
+node	Identity		136	37
+node	Archetypes		136	58
+node	root_start		14	14
+node	root_end		14.013293266296387	14
+edge	root_start	ManagementGroups	edge0	1	1	0	0	10	c
+edge	ManagementGroups	CustomRoles	edge1	1	1	0	0	10	c
+edge	ManagementGroups	Logging	edge2	1	1	0	0	10	c
+edge	CustomRoles	Logging	edge3	1	1	0	0	10	c
+edge	Logging	Policy	edge4	1	1	0	0	10	c
+edge	Policy	HubNetworking	edge5	1	1	0	0	10	c
+edge	Policy	Archetypes	edge6	1	1	0	0	10	c
+edge	HubNetworking	Identity	edge7	1	1	0	0	10	c
+edge	HubNetworking	Archetypes	edge8	1	1	0	0	10	c
+edge	Policy	root_end	edge9	1	1	0	0	10	c
+edge	Identity	root_end	edge10	1	1	0	0	10	c
+edge	HubNetworking	root_end	edge11	1	1	0	0	10	c
+edge	Archetypes	root_end	edge12	1	1	0	0	10	c
+size	368	700
+place	ManagementGroups	179	101	136	58
+place	CustomRoles	230.5	198.5	136	37
+place	Logging	179	285.5	136	37
+place	Policy	179	372.5	136	37
+place	HubNetworking	179	480.5	136	79
+place	Identity	76	599	136	37
+place	Archetypes	292	599	136	58
+place	root_start	179	15	14	14
+place	root_end	127.5	685	14.013293266296387	14
+route	root_start	ManagementGroups	edge0			179,22 179,47 179,72
+route	ManagementGroups	CustomRoles	edge1			206.65740740740742,130 230.5,155 230.5,180
+route	ManagementGroups	Logging	edge2			151.34259259259258,130 127.5,155 127.5,198.5 127.5,242 157.0977011494253,267
+route	CustomRoles	Logging	edge3			230.5,217 230.5,242 200.9022988505747,267
+route	Logging	Policy	edge4			179,304 179,329 179,354
+route	Policy	HubNetworking	edge5			179,391 179,416 179,441
+route	Policy	Archetypes	edge6			222.80459770114942,391 282,416 282,480.5 282,545 286.6296296296296,570
+route	HubNetworking	Identity	edge7			115.92248062015504,520 76,545 76,580.5
+route	HubNetworking	Archetypes	edge8			247,516.1585365853658 302,545 297.3703703703704,570
+route	Policy	root_end	edge9			111,386.8592233009709 -27,416 -27,480.5 -27,545 -27,599 -27,653 120.4933533668518,683.5487851633609
+route	Identity	root_end	edge10			76,617.5 76,653 120.4933533668518,680.6463554900827
+route	HubNetworking	root_end	edge11			179,520 179,545 179,599 179,653 134.5066466331482,680.6463554900827
+route	Archetypes	root_end	edge12			292,628 292,653 134.5066466331482,683.6370049102691

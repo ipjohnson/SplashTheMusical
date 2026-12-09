@@ -1,0 +1,15 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b96f126a9452a67f
+box	entity	CREDENTIAL	468.5	351.5	190.188	198.75
+box	entity	FILE_NODE	12	351.5	167.625	278.25
+box	entity	REPOSITORY	216.125	12	215.875	238.5
+box	entity	SYNC_LOG	219.625	351.5	208.875	278.25
+box	relation	REPOSITORY --> CREDENTIAL	373.031	250.5	190.563	101
+box	relation	REPOSITORY --> FILE_NODE	95.813	250.5	179.281	101
+box	relation	REPOSITORY --> SYNC_LOG	324.063	250.5	0	101
+box	relation-label	REPOSITORY --> CREDENTIAL	548.594	290.5	29.578	21
+box	relation-label	REPOSITORY --> FILE_NODE	69.313	290.5	52.156	21
+box	relation-label	REPOSITORY --> SYNC_LOG	312.563	290.5	22.578	21
+canvas	4	4	662.688	633.75
+font	Liberation Sans	598

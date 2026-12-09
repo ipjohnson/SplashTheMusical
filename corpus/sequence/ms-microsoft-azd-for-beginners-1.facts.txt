@@ -1,0 +1,22 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7a971254c7e4676c
+accept	yes
+actor	Agent1	Research Agent	participant
+actor	Agent2	Writer Agent	participant
+actor	Agent3	Editor Agent	participant
+actor	Orchestrator	Orchestrator	participant
+actor	User	User	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+message	Agent1	Orchestrator	dashed	filled	Research results
+message	Agent2	Orchestrator	dashed	filled	Draft article
+message	Agent3	Orchestrator	dashed	filled	Final article
+message	Orchestrator	Agent1	solid	filled	Research topic
+message	Orchestrator	Agent2	solid	filled	Write draft (using research)
+message	Orchestrator	Agent3	solid	filled	Edit and improve
+message	Orchestrator	User	dashed	filled	Polished article
+message	User	Orchestrator	solid	filled	"Write article about AI"
+note	over	User,Agent3	Sequential: Each step waits for previous
+type	sequence

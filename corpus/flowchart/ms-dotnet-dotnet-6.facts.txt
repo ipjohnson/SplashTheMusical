@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 3efb2c71f229ef9b
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	F	none	arrow	solid	busy or unavailable
+edge	A	R	none	arrow	solid	granted
+edge	C	A	none	arrow	solid
+edge	F	UW	none	arrow	solid
+edge	OW	WT	none	arrow	solid
+edge	R	OW	none	arrow	solid
+node	A	Resident admission	diam
+node	C	Non-MT request client	rect
+node	F	In-process fallback	rect
+node	OW	Resident-owned workers	rect
+node	R	Shared resident server	rect
+node	UW	Legacy reconnectable fallback workers	rect
+node	WT	Worker-owned TaskHosts	rect
+type	flowchart-v2

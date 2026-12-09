@@ -1,0 +1,16 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d7211f3c5c6cc27d
+box	edge	Chat --> AOAI	164	212.583	276	30.5
+box	edge	Deploy --> AOAI	404	159.583	36	37.667
+box	edge	Deploy --> KV	404	106.583	36	37.667
+box	edge	Shell --> KV	164	55.5	276	35.75
+box	edge-label	Chat --> AOAI	249.336	232.083	109.328	21
+box	edge-label	Shell --> KV	204	34	200	42
+box	node	AOAI	444	171.917	152	66
+box	node	Chat	12	210.083	152	66
+box	node	Deploy	252	118.917	152	66
+box	node	KV	444	65.917	152	66
+box	node	Shell	12	12	152	87
+canvas	4	4	600	280.083
+font	Liberation Sans	354

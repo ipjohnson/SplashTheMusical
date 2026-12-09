@@ -1,0 +1,34 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c8db66a36d7975f1
+box	block	AB	792.323	-148	384.161	40
+box	block	AD	949.178	199.441	81.118	81.118
+box	block	AN	792.323	60	384.161	40
+box	block	AW	792.323	-52	384.161	40
+box	block	Android	794.99	164	389.495	152
+box	block	App	400.161	-308	384.162	40
+box	block	Binding	0	-156	1184.484	152
+box	block	BindingNote	400.161	-148	384.162	40
+box	block	MAUI	0	-316	1184.484	152
+box	block	MAUINote	8	-308	384.161	40
+box	block	MC	400.161	-212	384.162	40
+box	block	SDK	0	4	1184.484	152
+box	block	SDKNote	400.161	12	384.162	40
+box	block	iB	8	-148	384.161	40
+box	block	iD	156.484	201.737	76.526	76.526
+box	block	iN	8	60	384.161	40
+box	block	iOSDevice	0	164	389.495	152
+box	block	iW	8	-52	384.161	40
+box	edge	AB --> AW	984.404	-108	0	52
+box	edge	AN --> AD	985.07	100	3.183	95.466
+box	edge	AW --> AN	984.404	-12	0	68
+box	edge	App --> MC	592.242	-268	0	52
+box	edge	MC --> AB	714.793	-172	143.112	23.356
+box	edge	MC --> iB	326.579	-172	143.113	23.356
+box	edge	iB --> iW	200.081	-108	0	52
+box	edge	iN --> iD	196.155	100	3.259	97.76
+box	edge	iW --> iN	200.081	-12	0	68
+box	edge-label	MC --> AB	749.628	-172	77.391	24
+box	edge-label	MC --> iB	371.263	-172	49.797	24
+canvas	-5	-321	1194.484	642
+font	Liberation Sans	738

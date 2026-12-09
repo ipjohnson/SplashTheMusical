@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 20e244e387952aee
+accept	yes
+drawn	yes
+element	email	system	external	E-mail System		Sendmail
+element	sys	system	internal	Internet Banking		Lets customers view accounts
+element	user	person	internal	Banking Customer		A customer of the bank
+label	A customer of the bank
+label	Banking Customer
+label	E-mail System
+label	HTTPS
+label	Internet Banking
+label	Lets customers view accounts
+label	SMTP
+label	Sendmail
+label	Sends mail
+label	Uses
+rel	sys	email	one	Sends mail	SMTP
+rel	user	sys	one	Uses	HTTPS
+type	c4

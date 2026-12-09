@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f1d18f47e281d633
+accept	yes
+card	Backlog	id1	Design new landing page
+card	Backlog	id2	Fix login bug
+card	doing	id5	Implement auth flow
+card	done	id7	Setup CI/CD pipeline
+card	done	id8	Deploy v1.0
+card	review	id6	Refactor database layer
+card	todo	id3	Write API tests
+card	todo	id4	Update dependencies
+column	Backlog	Backlog
+column	doing	In Progress
+column	done	Done
+column	review	Code Review
+column	todo	To Do
+drawn	yes
+label	Backlog
+label	Code Review
+label	Deploy v1.0
+label	Design new landing page
+label	Done
+label	Fix login bug
+label	Implement auth flow
+label	In Progress
+label	Refactor database layer
+label	Setup CI/CD pipeline
+label	To Do
+label	Update dependencies
+label	Write API tests
+type	kanban

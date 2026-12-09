@@ -1,0 +1,25 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2466140a6509d70c
+box	actor	A	0	0	150	73
+box	actor	B	309	0	150	73
+box	actor	C	509	0	200	73
+box	actor-bottom	A	0	606	150	73
+box	actor-bottom	B	309	606	150	73
+box	actor-bottom	C	509	606	200	73
+box	block	break when Result is AccessToken	369	429	255	103
+box	block	loop Traverse TokenCredential collection until AccessToken received	359	201	340	341
+box	message	A --> B	82	117	295	0
+box	message	B --> A	82	586	303	0
+box	message	B --> B	389	159.381	45	23.238
+box	message	B --> C	395	345	207	0
+box	message	C --> B	395	522	215	0
+box	message	C --> C	614	387.381	45	23.238
+box	message-text	A --> B	107.429	93.778	239.141	17.542
+box	message-text	B --> A	183.88	562.778	94.241	17.542
+box	message-text	B --> B	354.762	137.778	68.476	17.542
+box	message-text	B --> C	454.208	321.778	83.583	17.542
+box	message-text	C --> B	477.331	498.778	45.339	17.542
+box	message-text	C --> C	579.762	365.778	68.476	17.542
+canvas	-50	-10	809	730
+font	Liberation Sans	552

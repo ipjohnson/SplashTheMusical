@@ -1,0 +1,27 @@
+classDiagram
+    class CriteriaProvider {
+        <<interface>>
+        +get(id) Promise~CriteriaConfig~
+        +getAll() Promise~CriteriaConfig[]~
+        +resolveWithAncestors(ids) Promise~CriteriaConfig[]~
+        +has(id) Promise~boolean~
+        +size() Promise~number~
+    }
+
+    class FileSystemCriteriaProvider {
+        -registry: Map~string, CriteriaConfig~
+        +constructor(criteriaDir: string)
+    }
+
+    class RestApiCriteriaProvider {
+        -cache: Map~string, CacheEntry~
+        -allCache: AllCacheEntry | null
+        -apiUrl: string
+        -maxSize: number
+        -ttlMs: number
+        +invalidate(id) void
+        +clear() void
+    }
+
+    CriteriaProvider <|.. FileSystemCriteriaProvider
+    CriteriaProvider <|.. RestApiCriteriaProvider

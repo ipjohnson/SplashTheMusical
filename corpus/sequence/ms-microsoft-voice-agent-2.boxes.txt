@@ -1,0 +1,31 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 587fe90a4a780d53
+box	actor	Agent	925	0	236	73
+box	actor	Local	404.5	0	193	73
+box	actor	UI	0	0	150	73
+box	actor-bottom	Agent	925	533	236	73
+box	actor-bottom	Local	404.5	533	193	73
+box	actor-bottom	UI	0	533	150	73
+box	message	Agent --> Local	508	249	534	0
+box	message	Agent --> Local #2	508	425	534	0
+box	message	Local --> Agent	502	161	534	0
+box	message	Local --> Agent #2	502	205	534	0
+box	message	Local --> Agent #3	502	381	534	0
+box	message	Local --> UI	82	293	418	0
+box	message	Local --> UI #2	82	469	418	0
+box	message	UI --> Local	76	117	418	0
+box	message	UI --> Local #2	76	337	418	0
+box	message	UI --> Local #3	76	513	418	0
+box	message-text	Agent --> Local	591.449	225.746	367.103	17.794
+box	message-text	Agent --> Local #2	608.79	401.746	332.421	17.794
+box	message-text	Local --> Agent	607.213	137.746	323.574	17.794
+box	message-text	Local --> Agent #2	533.199	181.746	471.601	17.794
+box	message-text	Local --> Agent #3	705.441	357.746	127.118	17.794
+box	message-text	Local --> UI	113.254	269.746	355.492	17.794
+box	message-text	Local --> UI #2	211.005	445.746	159.99	17.794
+box	message-text	UI --> Local	121.454	93.746	327.093	17.794
+box	message-text	UI --> Local #2	135.264	313.746	299.473	17.794
+box	message-text	UI --> Local #3	250.343	489.746	69.314	17.693
+canvas	-50	-10	1261	657
+font	Liberation Sans	996

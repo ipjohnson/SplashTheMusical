@@ -1,0 +1,23 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 935ce514bc11bc06
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	nbudget	nopen	none	arrow	solid	活动场景
+edge	ncontext	nbudget	none	arrow	solid	有效范围
+edge	nopen	nret	none	arrow	solid	opened
+edge	nreceipt	nfinal	none	arrow	solid	有效结果
+edge	nreceipt	nstop	none	arrow	solid	传输／鉴权／余额阻断
+edge	nret	nverify	none	arrow	solid	retrieved
+edge	nverify	nreceipt	none	arrow	solid	预留Jev额度
+node	nbudget	有界活动与场景顺序	rect
+node	ncontext	校验两地区候选快照	rect
+node	nfinal	返回前重新验源、暂停和回执	rect
+node	nopen	按scenario_id建任务	rect
+node	nreceipt	保存实际英文与Jev回执	rect
+node	nret	只取本场景完整原文条件	rect
+node	nstop	external_block全轮停止	rect
+node	nverify	核验与专属负例	rect
+type	flowchart-v2

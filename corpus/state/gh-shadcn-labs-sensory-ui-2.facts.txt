@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b868e4fe8a765075
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Command	Policy	none	arrow	solid	enabled? volume? motion?
+edge	Playing	[*]end@root	none	arrow	solid	stop()
+edge	Policy	Resolved	none	arrow	solid	theme + overrides
+edge	Resolved	Playing	none	arrow	solid	synthesizer / buffer
+edge	Tap	Command	none	arrow	solid	playSound(role)
+edge	[*]start@root	Tap	none	arrow	solid	user event
+node	Command	Command	rounded
+node	Playing	Playing	rounded
+node	Policy	Policy	rounded
+node	Resolved	Resolved	rounded
+node	Tap	Tap	rounded
+node	[*]end@root		fr-circ
+node	[*]start@root		sm-circ
+type	stateDiagram

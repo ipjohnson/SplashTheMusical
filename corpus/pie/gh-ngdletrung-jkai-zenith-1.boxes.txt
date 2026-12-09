@@ -1,0 +1,14 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b4c1c5e224d66d5e
+box	legend	Direct	441	202	99.484	19
+box	legend	Organic Search	441	180	173.203	19
+box	legend	Referral	441	224	115.547	19
+box	legend	Social	441	246	101.391	19
+box	slice	Direct	40	225	242.168	184.999
+box	slice	Organic Search	225	40	184.998	360.945
+box	slice	Referral	40	75.332	185	149.668
+box	slice	Social	116.26	40	108.74	185
+box	title	Traffic Sources	141.633	2	166.734	28
+canvas	0	0	663.203	450
+font	Liberation Sans	162

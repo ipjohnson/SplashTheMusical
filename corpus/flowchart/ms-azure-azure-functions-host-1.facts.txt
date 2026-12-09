@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f0fb2f7305a61144
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Remove	State	none	arrow	solid
+edge	Shutdown	Existing	none	arrow	solid	Yes
+edge	Shutdown	Remove	none	arrow	solid	No
+edge	State	Assign	none	arrow	solid
+edge	State	Grpc	none	arrow	solid
+edge	State	Http	none	arrow	solid
+edge	State	Poll	none	arrow	solid
+edge	State	Ready	none	arrow	solid
+edge	Terminal	Shutdown	none	arrow	solid
+node	Assign	Assignment remains unavailable	rect
+node	Existing	Existing shutdown behavior	rect
+node	Grpc	New FunctionRpc attachment rejected	rect
+node	Http	HTTP forwarding rejects new work	rect
+node	Poll	Instance-state polling reports removal	rect
+node	Ready	Worker readiness remains unavailable	rect
+node	Remove	RequestRemoval	rect
+node	Shutdown	Application shutdown?	diam
+node	State	RemovalRequested	rect
+node	Terminal	Admitted Runtime handler ends	rect
+type	flowchart-v2

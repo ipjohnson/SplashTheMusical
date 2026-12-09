@@ -1,0 +1,28 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 28029ae062ee6a61
+layout	1
+graph	TB	140	20	80	8	8
+node	entity-User agent-0		108.484375	81
+node	entity-Storage shed-1		123.296875	81
+node	entity-Traversable navigable-2		160	102
+node	entity-Storage shelf-3		122.5	81
+node	entity-Storage bucket-4		134.171875	81
+node	entity-Storage bottle-5		127.171875	81
+edge	entity-User agent-0	entity-Storage shed-1	id_entity-User agent-0_entity-Storage shed-1_0	1	1	75.484375	21	10	c
+edge	entity-Traversable navigable-2	entity-Storage shed-1	id_entity-Traversable navigable-2_entity-Storage shed-1_1	1	1	94.15625	21	10	c
+edge	entity-Storage shed-1	entity-Storage shelf-3	id_entity-Storage shed-1_entity-Storage shelf-3_2	1	1	126.859375	21	10	c
+edge	entity-Storage shelf-3	entity-Storage bucket-4	id_entity-Storage shelf-3_entity-Storage bucket-4_3	1	1	88.71875	21	10	c
+edge	entity-Storage bucket-4	entity-Storage bottle-5	id_entity-Storage bucket-4_entity-Storage bottle-5_4	1	1	158.78125	21	10	c
+size	424.484375	846
+place	entity-User agent-0	62.2421875	59	108.484375	81
+place	entity-Storage shed-1	199.36328125	251.5	123.296875	81
+place	entity-Traversable navigable-2	336.484375	59	160	102
+place	entity-Storage shelf-3	199.36328125	433.5	122.5	81
+place	entity-Storage bucket-4	199.36328125	615.5	134.171875	81
+place	entity-Storage bottle-5	199.36328125	797.5	127.171875	81
+route	entity-User agent-0	entity-Storage shed-1	id_entity-User agent-0_entity-Storage shed-1_0	62.2421875	160.5	62.2421875,99.5 62.2421875,160.5 138.3368604052198,211
+route	entity-Traversable navigable-2	entity-Storage shed-1	id_entity-Traversable navigable-2_entity-Storage shed-1_1	336.484375	160.5	336.484375,110 336.484375,160.5 260.3897020947802,211
+route	entity-Storage shed-1	entity-Storage shelf-3	id_entity-Storage shed-1_entity-Storage shelf-3_2	199.36328125	342.5	199.36328125,292 199.36328125,342.5 199.36328125,393
+route	entity-Storage shelf-3	entity-Storage bucket-4	id_entity-Storage shelf-3_entity-Storage bucket-4_3	199.36328125	524.5	199.36328125,474 199.36328125,524.5 199.36328125,575
+route	entity-Storage bucket-4	entity-Storage bottle-5	id_entity-Storage bucket-4_entity-Storage bottle-5_4	199.36328125	706.5	199.36328125,656 199.36328125,706.5 199.36328125,757

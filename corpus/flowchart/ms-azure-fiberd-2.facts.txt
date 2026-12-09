@@ -1,0 +1,27 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 36a5adec49858015
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	FS	F1	none	arrow	solid
+edge	FS	F2	none	arrow	solid
+edge	FS	P	none	arrow	solid
+edge	FS	Z	none	arrow	solid
+edge	G	E	none	arrow	solid
+edge	G	FS	none	arrow	solid
+edge	H	A	none	arrow	solid
+edge	H	R	none	arrow	solid
+edge	R	G	none	arrow	solid
+node	A	fiberd/, fiberd's own processes	rect
+node	E	engine/: the device engine, if any	rect
+node	F1	f-epoch-seq: one fiber, memory.max = L	rect
+node	F2	f-epoch-seq: another fiber	rect
+node	FS	fibers/: the GPU guard	rect
+node	G	grant UID: memory.high, memory.max, pids.max	rect
+node	H	home cgroup, the outer limit	rect
+node	P	pool/p-n: a pooled sandbox, memory.max = L	rect
+node	R	grants/, capped a reserve below the home	rect
+node	Z	zygote/: the warm template, memory.min	rect
+type	flowchart-v2

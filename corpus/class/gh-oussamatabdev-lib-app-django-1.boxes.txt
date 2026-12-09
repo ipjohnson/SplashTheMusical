@@ -1,0 +1,23 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 571c83d5bb4acbf5
+box	class	Categorie	298.219	595	231.008	219
+box	class	Emprunter	388.836	1052	224.758	429
+box	class	Exemplaire	12	595	246.219	303
+box	class	Livre	266.699	12	294.047	429
+box	class	Reservation	569.227	595	237.094	240
+box	class	Utilisateur	644.138	138	303	303
+box	relation	Exemplaire --> Emprunter	135.109	898	331.979	148
+box	relation	Livre --> Categorie	413.723	441	0	148
+box	relation	Livre --> Exemplaire	135.109	441	210.102	148
+box	relation	Livre --> Reservation	482.234	441	169.357	148
+box	relation	Utilisateur --> Emprunter	535.341	441	331.979	605
+box	relation	Utilisateur --> Reservation	723.956	441	24.516	148
+box	relation-label	Exemplaire --> Emprunter	89.109	958.5	91.047	21
+box	relation-label	Livre --> Categorie	381.223	501.5	64.609	21
+box	relation-label	Livre --> Exemplaire	123.609	501.5	22.578	21
+box	relation-label	Livre --> Reservation	640.091	501.5	22.578	21
+box	relation-label	Utilisateur --> Emprunter	846.32	730	41.234	21
+box	relation-label	Utilisateur --> Reservation	702.956	501.5	41.234	21
+canvas	4	4	951.138	1485
+font	Liberation Sans	2906

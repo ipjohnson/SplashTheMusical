@@ -1,0 +1,42 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 82f799a5d60b56f4
+accept	yes
+branch	develop
+branch	feature-dashboard
+branch	feature-login
+branch	main
+commit	0	main	normal			Initial commit
+commit	1	main	normal			Add basic structure
+commit	10	develop	normal			Fix bug #123
+commit	11	feature-dashboard	normal			Polish dashboard
+commit	12	develop	merge		feature-dashboard
+commit	13	main	merge	v1.0.0	develop
+commit	14	develop	normal			Start v1.1 features
+commit	2	develop	normal			Setup development env
+commit	3	develop	normal			Add core features
+commit	4	feature-login	normal			Add login UI
+commit	5	feature-login	normal			Implement authentication
+commit	6	feature-login	normal			Add tests
+commit	7	develop	merge		feature-login
+commit	8	feature-dashboard	normal			Create dashboard layout
+commit	9	feature-dashboard	normal			Add widgets
+drawn	yes
+label	Add basic structure
+label	Add core features
+label	Add login UI
+label	Add tests
+label	Add widgets
+label	Create dashboard layout
+label	Fix bug #123
+label	Implement authentication
+label	Initial commit
+label	Polish dashboard
+label	Setup development env
+label	Start v1.1 features
+label	develop
+label	feature-dashboard
+label	feature-login
+label	main
+label	v1.0.0
+type	gitGraph

@@ -1,0 +1,25 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5b7be1967cae0d51
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	Conv	Fabric	none	arrow	solid
+edge	EGS	DLQ	none	arrow	dotted	delivery failure
+edge	EGS	Func	none	arrow	solid	webhook
+edge	EGT	EGS	none	arrow	solid	advanced filter .bag/.bag.zst/.mcap
+edge	Edge	Raw	none	arrow	solid	.bag.zst PUT
+edge	Fabric	Lakehouse	none	arrow	solid
+edge	Func	Conv	none	arrow	solid
+edge	Raw	EGT	none	arrow	solid
+node	Conv	stdl... datasets/converted/	cyl
+node	DLQ	stdl... event-grid-dlq	cyl
+node	EGS	Event Subscription	rect
+node	EGT	Event Grid System Topic	rect
+node	Edge	Edge ROS Recorder	rect
+node	Fabric	Fabric Workspace	rect
+node	Func	Conversion Subscriber	rect
+node	Lakehouse	OneLake Shortcut -> datasets/converted/	rect
+node	Raw	stdl... datasets/raw/	cyl
+type	flowchart-v2

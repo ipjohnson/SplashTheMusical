@@ -1,0 +1,19 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source beee07b380170025
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	O	P1	none	arrow	solid	shares: Edge Scheduler
+edge	O	P2	none	arrow	solid	shares: Edge Scheduler
+edge	P1	I1	none	arrow	solid	shares: INC-2041
+edge	P2	I2	none	arrow	solid	shares: INC-2070
+edge	Q	O	none	arrow	solid
+node	I1	IMP-2041 (impact) Northwind Logistics, Helix Health	rect
+node	I2	IMP-2070 (impact) Northwind Logistics	rect
+node	O	OWN-1 (registry) Edge Scheduler is owned by Team Atlas	rect
+node	P1	PM-2041 (post-mortem) Edge Scheduler stopped dispatching	rect
+node	P2	PM-2070 (post-mortem) Edge Scheduler 3.8 restart loop	rect
+node	Q	Question mentions: Team Atlas	rect
+type	flowchart-v2

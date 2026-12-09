@@ -1,0 +1,35 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f6f49461999b77d8
+box	actor	BC	566	0	150	73
+box	actor	BP	339	0	150	73
+box	actor	Scanner	0	0	150	73
+box	actor-bottom	BC	566	791	150	73
+box	actor-bottom	BP	339	791	150	73
+box	actor-bottom	Scanner	0	791	150	73
+box	message	BC --> BP	425	161	215	0
+box	message	BP --> BP	419	297.381	45	23.238
+box	message	BP --> BP #2	419	371.381	45	23.238
+box	message	BP --> BP #3	419	445.381	45	23.238
+box	message	BP --> Scanner	82	521	327	0
+box	message	BP --> Scanner #2	82	609	327	0
+box	message	BP --> Scanner #3	82	697	327	0
+box	message	Scanner --> BP	76	117	327	0
+box	message	Scanner --> BP #2	76	565	327	0
+box	message	Scanner --> BP #3	76	653	327	0
+box	message	Scanner --> Scanner	76	739.381	45	23.238
+box	message-text	BC --> BP	495.213	137.657	75.59	17.694
+box	message-text	BP --> BP	365.202	275.657	107.616	17.891
+box	message-text	BP --> BP #2	366.528	349.657	104.945	17.891
+box	message-text	BP --> BP #3	338.084	423.657	161.832	17.891
+box	message-text	BP --> Scanner	210.425	497.657	71.161	17.694
+box	message-text	BP --> Scanner #2	152.204	585.657	187.593	17.694
+box	message-text	BP --> Scanner #3	163.287	673.657	165.426	17.891
+box	message-text	Scanner --> BP	163.971	93.657	152.058	17.694
+box	message-text	Scanner --> BP #2	105.311	541.657	269.379	17.891
+box	message-text	Scanner --> BP #3	188.869	629.657	102.261	17.891
+box	message-text	Scanner --> Scanner	15.99	717.657	120.02	17.694
+box	note	compute tweak	439	171	150	37
+box	note	index unspent outputs	439	218	177	37
+canvas	-50	-10	816	915
+font	Liberation Sans	642

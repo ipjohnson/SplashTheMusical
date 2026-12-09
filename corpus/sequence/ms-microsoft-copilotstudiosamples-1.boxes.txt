@@ -1,0 +1,31 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 75695ee56344a1d0
+box	actor	3rd Party Systems	836.5	0	151	73
+box	actor	Chat Widget	0	0	150	73
+box	actor	Copilot Studio	507	0	150	73
+box	actor	D365 Omnichannel	1037.5	0	157	73
+box	actor	Okta	307	0	150	73
+box	actor-bottom	3rd Party Systems	836.5	683	151	73
+box	actor-bottom	Chat Widget	0	683	150	73
+box	actor-bottom	Copilot Studio	507	683	150	73
+box	actor-bottom	D365 Omnichannel	1037.5	683	157	73
+box	actor-bottom	Okta	307	683	150	73
+box	message	Chat Widget --> Copilot Studio	76	286	499	0
+box	message	Chat Widget --> D365 Omnichannel	76	538	1033	0
+box	message	Chat Widget --> Okta	76	198	299	0
+box	message	Copilot Studio --> 3rd Party Systems	583	412	322	0
+box	message	D365 Omnichannel --> Chat Widget	82	663	1033	0
+box	message	Okta --> Chat Widget	82	242	299	0
+box	message-text	Chat Widget --> Copilot Studio	247.306	263.417	157.388	17.748
+box	message-text	Chat Widget --> D365 Omnichannel	497.128	515.417	191.744	17.748
+box	message-text	Chat Widget --> Okta	107.728	175.417	236.545	17.748
+box	message-text	Copilot Studio --> 3rd Party Systems	614.204	389.417	259.592	17.748
+box	message-text	D365 Omnichannel --> Chat Widget	495.872	640.417	206.256	17.748
+box	message-text	Okta --> Chat Widget	147.991	219.417	168.018	17.748
+box	note	1. Client side Okta Authentication widget .	-122	83	172	71
+box	note	5. [OPTIONAL] Validate token using retrospection endpoint. .	607	296	232	72
+box	note	7. Sign JWT token with private key. .	-100	422	150	72
+box	note	9. Validates JWT token with public key. .	1141	548	183	71
+canvas	-172	-10	1546	807
+font	Liberation Sans	928

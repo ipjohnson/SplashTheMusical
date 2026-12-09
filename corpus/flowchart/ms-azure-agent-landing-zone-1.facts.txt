@@ -1,0 +1,32 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f2cc0d989083c3f2
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	ACA	Cosmos	none	arrow	solid
+edge	Agent	Conv	none	arrow	solid
+edge	Agent	Router	none	arrow	solid
+edge	GW	Agent	none	arrow	solid
+edge	Router	Strat	none	arrow	solid
+edge	Strat	Toolbox	none	arrow	solid
+edge	Toolbox	Ingest	none	arrow	solid
+edge	Toolbox	Search	none	arrow	solid
+edge	UI	ACA	none	arrow	dotted	optional
+edge	UI	GW	none	arrow	solid
+edge	User	UI	none	arrow	solid
+group	Foundry	Managed by Foundry	Agent,GW,Router,Strat
+node	ACA	Ingestion ACA administrative backend only	rect
+node	Agent	GPT-RAG orchestration as hosted agent	rect
+node	Conv	Foundry managed Conversations	rect
+node	Cosmos	Panel feedback and curation metadata	rect
+node	GW	Foundry Agent Service gateway	rect
+node	Ingest	Ingestion MCP server	rect
+node	Router	Internal selection by AGENT_STRATEGY	rect
+node	Search	Azure AI Search	rect
+node	Strat	Eligible lightweight strategies	rect
+node	Toolbox	Tools via Toolbox MCP	rect
+node	UI	Chainlit UI as thin BFF	rect
+node	User	User	rect
+type	flowchart-v2

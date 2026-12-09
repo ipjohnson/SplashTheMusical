@@ -1,0 +1,24 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5623366aeec03c2d
+box	actor	GH	498	0	150	73
+box	actor	MCP	274	0	150	73
+box	actor	N	698	0	150	73
+box	actor	Zoro	0	0	150	73
+box	actor-bottom	GH	498	360	150	73
+box	actor-bottom	MCP	274	360	150	73
+box	actor-bottom	N	698	360	150	73
+box	actor-bottom	Zoro	0	360	150	73
+box	message	GH --> MCP	356	252	216	0
+box	message	MCP --> GH	350	161	216	0
+box	message	MCP --> N	350	340	416	0
+box	message	Zoro --> MCP	76	117	266	0
+box	message	Zoro --> MCP #2	76	296	266	0
+box	message-text	GH --> MCP	387.093	228.722	153.814	18.138
+box	message-text	MCP --> GH	392.614	137.722	130.749	18.138
+box	message-text	MCP --> N	460.849	316.722	194.303	18.138
+box	message-text	Zoro --> MCP	141.408	93.722	135.184	18.138
+box	message-text	Zoro --> MCP #2	107.172	272.722	203.655	18.138
+box	note	Whitelist + rate limit	324	171	274	37
+canvas	-50	-10	948	484
+font	Liberation Sans	426

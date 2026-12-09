@@ -45,6 +45,10 @@ arg "<checkout>" help="A checkout of mermaid-js/mermaid at the tag of the mermai
 '''
 run = 'node tools/corpus/corpus.mjs "${usage_checkout}"'
 
+[tasks.corpus-third-party]
+description = "Write the gh-* and ms-* cases of corpus/ and their licence files in corpus/third-party from the pinned files corpus/third-party.tsv names. corpus/README.md describes them"
+run = "node tools/corpus/third-party.mjs"
+
 [tasks.upstream-generate]
 description = "Write the MermaidConfig classes in src/SplashTheMusical/Config/Generated from a mermaid checkout's config schema"
 usage = '''

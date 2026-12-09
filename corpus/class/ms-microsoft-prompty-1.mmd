@@ -1,0 +1,18 @@
+---
+title: TextPart
+config:
+  look: handDrawn
+  theme: colorful
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    class ContentPart {
+      <<abstract>>
+        +string kind
+    }
+    ContentPart <|-- TextPart
+    class TextPart {
+        +string kind
+        +string value
+    }

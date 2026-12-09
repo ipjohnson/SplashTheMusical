@@ -1,0 +1,25 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2acb7e5573644ad7
+box	actor	SC	221	0	150	73
+box	actor	TallyLib	578	0	150	73
+box	actor	Voter	0	0	150	73
+box	actor-bottom	SC	221	655	150	73
+box	actor-bottom	TallyLib	578	655	150	73
+box	actor-bottom	Voter	0	655	150	73
+box	block	alt 0 < VoteID < nc!-1 AND hash(VID,VSk) == VoterAddress->VH	64	315	694.5	320
+box	message	SC --> SC	297	406.381	45	23.238
+box	message	SC --> TallyLib	297	482	349	0
+box	message	SC --> Voter	82	625	213	0
+box	message	TallyLib --> TallyLib	654	524.381	45	23.238
+box	message	Voter --> SC	76	258	213	0
+box	message-text	SC --> SC	203.403	384.403	187.193	18.53
+box	message-text	SC --> TallyLib	328.536	458.403	286.928	18.53
+box	message-text	SC --> Voter	178.77	601.403	20.46	18.53
+box	message-text	TallyLib --> TallyLib	559.728	502.403	188.544	18.53
+box	message-text	Voter --> SC	107.422	234.403	151.156	18.53
+box	note	In Reveal State	-100	167	150	37
+box	note	TallyLib is imported by SmartContract	451	83	177	54
+box	note	nc is the candidate count	50	268	271	37
+canvas	-160	-10	968.5	779
+font	Liberation Sans	602

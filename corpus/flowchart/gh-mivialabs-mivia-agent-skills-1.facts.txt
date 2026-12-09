@@ -1,0 +1,21 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 2088de32e9712b31
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A	B	none	arrow	solid
+edge	B	C	none	arrow	solid
+edge	C	D	none	arrow	solid
+edge	D	A	none	arrow	solid	Fails
+edge	D	E	none	arrow	solid	Passes
+edge	E	C	none	arrow	solid	Issue found
+edge	E	F	none	arrow	solid	Clean
+node	A	Inspect evidence	rect
+node	B	Define done	rect
+node	C	Implement smallest complete change	rect
+node	D	Run focused verification	rect
+node	E	Review diff and blast radius	rect
+node	F	Report outcome and residual risk	rect
+type	flowchart-v2

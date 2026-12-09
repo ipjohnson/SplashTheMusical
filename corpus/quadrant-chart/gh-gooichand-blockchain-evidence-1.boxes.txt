@@ -1,0 +1,42 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 61fa0fa24ecbc34c
+box	axis	x-left	101.648	476.203	90.703	17.32
+box	axis	x-right	331.875	476.203	94.25	17.32
+box	axis	y-bottom	2.203	314.961	17.32	96.078
+box	axis	y-top	2.203	101.18	17.32	99.641
+box	point	Bull (Queue)	405.633	146	67.375	21.797
+box	point	CSS Custom Properties	408.105	82.4	127.391	21.797
+box	point	Electron (Desktop)	282.913	252	99.375	21.797
+box	point	Ethers.js v6	417.248	69.68	62.703	21.797
+box	point	Express.js	444.12	61.2	55.359	21.797
+box	point	Fuse.js (Search)	381.384	167.2	88.031	21.797
+box	point	IPFS (Pinata)	389.384	116.32	72.031	21.797
+box	point	JWT + bcrypt	436.402	56.96	70.797	21.797
+box	point	Lucide Icons	414.905	103.6	67.391	21.797
+box	point	Mermaid Diagrams	351.52	146	101.359	21.797
+box	point	Node.js 20.19+	431.269	48.48	81.063	21.797
+box	point	ONNX Runtime Web	138.158	358	110.484	21.797
+box	point	PDF-Lib	417.312	124.8	44.016	21.797
+box	point	Polygon (Amoy/Mainnet)	359.705	90.88	131.391	21.797
+box	point	PostgreSQL (Supabase)	383.452	73.92	130.297	21.797
+box	point	React Native	321.448	188.4	68.703	21.797
+box	point	Redis	442.536	90.88	30.688	21.797
+box	point	Render.com Hosting	394.233	103.6	108.734	21.797
+box	point	Sharp (Image Processing)	378.897	103.6	139.406	21.797
+box	point	Socket.IO	431.536	82.4	52.688	21.797
+box	point	Solidity 0.8.19	401.625	103.6	75.391	21.797
+box	point	TensorFlow.js (AI)	168.92	336.8	95.359	21.797
+box	point	Vanilla JS (Frontend)	369.486	167.2	111.828	21.797
+box	point	WebAssembly (WASM)	247.056	294.4	124.688	21.797
+box	point	WebRTC (P2P)	244.739	315.6	82.922	21.797
+box	point	Zero-Knowledge (zk-SNARKs)	88.841	379.2	162.719	21.797
+box	point	Zod (Validation)	383.486	133.28	83.828	21.797
+box	quadrant	1	263	44.203	232	212.797
+box	quadrant	2	31	44.203	232	212.797
+box	quadrant	3	31	256.203	232	212.797
+box	quadrant	4	263	256.203	232	212.797
+box	title	Technology Stack Maturity & Adoption	82.125	6.406	335.75	22.15
+canvas	0	0	500	500
+font	Apple Color Emoji	8
+font	Liberation Sans	1100

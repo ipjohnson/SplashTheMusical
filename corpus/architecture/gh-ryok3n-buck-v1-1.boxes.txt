@@ -1,0 +1,41 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 01e36536e985ce4c
+box	edge	analyzers --> predictor	-77.589	339.362	0	48.385
+box	edge	backend --> buck	86.273	-379.572	196.663	511.244
+box	edge	backend --> visualizer	322.936	-419.572	117.519	0
+box	edge	buck --> cache	126.273	171.673	123.216	0
+box	edge	cli --> buck	86.273	-396.164	0	527.836
+box	edge	config --> buck	46.273	171.673	101.46	201.363
+box	edge	dl --> toolfactory	-278.649	339.362	0	145.627
+box	edge	frontend --> backend	282.936	-580.045	0	120.474
+box	edge	maths --> toolfactory	-353.126	339.362	74.477	316.183
+box	edge	newsapi --> providers	-77.589	-103.601	0	235.274
+box	edge	openai --> predictor	-400.456	-136.77	322.867	524.517
+box	edge	predictor --> buck	-77.589	131.673	163.862	336.074
+box	edge	providers --> analyzers	-77.589	211.673	0	47.69
+box	edge	providers --> buck	-37.589	171.673	83.862	0
+box	edge	toolfactory --> analyzers	-238.649	299.362	121.06	0
+box	edge	yfinance --> providers	-77.589	-103.601	0	235.274
+box	group	core	-479.126	89.173	851.116	747.373
+box	group	external	-482.956	-259.27	499.867	215.169
+box	group	tools	-437.626	442.489	252.977	352.556
+box	group	ui	3.773	-702.545	559.183	382.474
+box	service	analyzers	-117.589	259.362	80	103.539
+box	service	backend	242.936	-459.572	80	103.091
+box	service	buck	46.273	131.673	80	103.091
+box	service	cache	249.49	131.673	80	103.539
+box	service	cli	46.273	-476.164	80	103.091
+box	service	config	67.733	333.036	80	103.539
+box	service	dl	-328.913	484.989	100.528	103.539
+box	service	frontend	242.936	-660.045	80	103.091
+box	service	maths	-393.585	655.545	80.916	103.091
+box	service	newsapi	-117.589	-183.601	80	103.091
+box	service	openai	-440.456	-216.77	80	103.539
+box	service	predictor	-117.589	387.747	80	103.091
+box	service	providers	-128.279	131.673	101.381	103.091
+box	service	toolfactory	-319.994	259.362	82.689	103.539
+box	service	visualizer	440.456	-459.572	80	103.091
+box	service	yfinance	-128.594	-183.601	102.009	103.091
+canvas	-522.956	-742.545	1125.911	1619.091
+font	Liberation Sans	354

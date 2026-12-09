@@ -1,0 +1,56 @@
+flowchart LR
+    subgraph Hub["Fleet hub cluster - control plane"]
+        GC["GatewayClass<br/>azure-fleet-afd"]
+        GW["Gateway"]
+        HR["HTTPRoute"]
+        RG["ReferenceGrant"]
+        SI["ServiceImport"]
+        ISE["InternalServiceExport<br/>per service and member"]
+        MODEL["Normalized GlobalGateway<br/>and capacity preflight"]
+        CTRL["Gateway reconcilers registered when enabled<br/>Azure provider not yet implemented"]
+
+        GC --> GW
+        GW --> HR
+        RG -. authorizes .-> HR
+        HR --> SI
+        ISE --> SI
+        GW --> MODEL
+        HR --> MODEL
+        SI --> MODEL
+        MODEL --> CTRL
+    end
+
+    subgraph AzureEdge["Azure global edge"]
+        PROFILE["AFD Premium profile<br/>one per Gateway"]
+        ENDPOINT["AFD endpoint"]
+        DOMAIN["Domains, routes,<br/>rules and certificates"]
+        WAF["Optional WAF<br/>security policy"]
+        OG["Origin group<br/>one per ServiceImport port"]
+        ORIGIN["Origin<br/>one per member export"]
+        MPE["AFD-managed<br/>private endpoint"]
+
+        PROFILE --> ENDPOINT
+        ENDPOINT --> DOMAIN
+        WAF --> DOMAIN
+        DOMAIN --> OG
+        OG --> ORIGIN
+        ORIGIN --> MPE
+    end
+
+    subgraph Members["Fleet member clusters"]
+        SVCEXP["ServiceExport"]
+        SVC["Internal LoadBalancer<br/>Service"]
+        PLS["Private Link Service<br/>and NAT IPs"]
+        ILB["Standard internal<br/>Load Balancer frontend"]
+        POD["Ready workload pods"]
+
+        SVCEXP --> ISE
+        SVCEXP --> SVC
+        SVC --> PLS
+        PLS --> ILB
+        ILB --> POD
+    end
+
+    CTRL -. ARM desired state .-> PROFILE
+    MPE --> PLS
+    CLIENT["Clients"] --> PROFILE

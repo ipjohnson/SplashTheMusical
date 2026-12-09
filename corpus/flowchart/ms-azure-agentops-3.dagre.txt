@@ -1,0 +1,56 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 05ae44d317bc1e31
+layout	1
+graph	LR	50	20	50	8	8
+node	feature		152	45
+node	prDev		152	66
+node	sandbox		152	45
+node	develop		152	45
+node	devDeploy		152	87
+node	devEnv		152	45
+node	release		152	45
+node	qaDeploy		152	87
+node	qaEnv		152	45
+node	prProd		152	87
+node	main		152	45
+node	prodDeploy		152	150
+node	prodEnv		152	45
+edge	feature	prDev	L_feature_prDev_0	1	1	0	0	10	c
+edge	prDev	sandbox	L_prDev_sandbox_0	1	1	0	0	10	c
+edge	prDev	develop	L_prDev_develop_0	1	1	0	0	10	c
+edge	develop	devDeploy	L_develop_devDeploy_0	1	1	0	0	10	c
+edge	devDeploy	devEnv	L_devDeploy_devEnv_0	1	1	0	0	10	c
+edge	develop	release	L_develop_release_0	1	1	0	0	10	c
+edge	release	qaDeploy	L_release_qaDeploy_0	1	1	0	0	10	c
+edge	qaDeploy	qaEnv	L_qaDeploy_qaEnv_0	1	1	0	0	10	c
+edge	release	prProd	L_release_prProd_0	1	1	0	0	10	c
+edge	prProd	main	L_prProd_main_0	1	1	0	0	10	c
+edge	main	prodDeploy	L_main_prodDeploy_0	1	1	0	0	10	c
+edge	prodDeploy	prodEnv	L_prodDeploy_prodEnv_0	1	1	0	0	10	c
+size	1582	387.5
+place	feature	84	130.5	152	45
+place	prDev	286	130.5	152	66
+place	sandbox	488	83	152	45
+place	develop	488	178	152	45
+place	devDeploy	690	51.5	152	87
+place	devEnv	892	51.5	152	45
+place	release	690	236	152	45
+place	qaDeploy	892	167.5	152	87
+place	qaEnv	1094	167.5	152	45
+place	prProd	892	304.5	152	87
+place	main	1094	304.5	152	45
+place	prodDeploy	1296	304.5	152	150
+place	prodEnv	1498	304.5	152	45
+route	feature	prDev	L_feature_prDev_0			160,130.5 185,130.5 210,130.5
+route	prDev	sandbox	L_prDev_sandbox_0			356.1684210526316,97.5 387,83 412,83
+route	prDev	develop	L_prDev_develop_0			356.1684210526316,163.5 387,178 412,178
+route	develop	devDeploy	L_develop_devDeploy_0			505.9644268774704,155.5 589,51.5 614,51.5
+route	devDeploy	devEnv	L_devDeploy_devEnv_0			766,51.5 791,51.5 816,51.5
+route	develop	release	L_develop_release_0			527.1810344827586,200.5 589,236 614,236
+route	release	qaDeploy	L_release_qaDeploy_0			723.1751824817518,213.5 791,167.5 816,167.5
+route	qaDeploy	qaEnv	L_qaDeploy_qaEnv_0			968,167.5 993,167.5 1018,167.5
+route	release	prProd	L_release_prProd_0			723.1751824817518,258.5 791,304.5 816,304.5
+route	prProd	main	L_prProd_main_0			968,304.5 993,304.5 1018,304.5
+route	main	prodDeploy	L_main_prodDeploy_0			1170,304.5 1195,304.5 1220,304.5
+route	prodDeploy	prodEnv	L_prodDeploy_prodEnv_0			1372,304.5 1397,304.5 1422,304.5

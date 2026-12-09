@@ -1,0 +1,44 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ff2543e4bb6dbe8e
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+edge	A1	Terminal	none	arrow	solid
+edge	A2	Terminal	none	arrow	solid
+edge	AN	Terminal	none	arrow	solid
+edge	Composer	Setup	none	arrow	solid
+edge	Context	Judge	none	arrow	dotted
+edge	Grid	A1	none	arrow	dotted
+edge	Grid	A2	none	arrow	dotted
+edge	Grid	AN	none	arrow	dotted
+edge	Judge	Context	none	arrow	dotted	2. get_session_context exact target only when more transcript evidence is needed
+edge	Judge	Manifest	none	arrow	solid	1. readAttemptComparison comparisonId
+edge	Judge	Verdict	none	arrow	solid	3. completeAttemptComparison successfully
+edge	Manifest	Judge	none	arrow	solid
+edge	Result	A1	none	arrow	solid	Focus winner explicitly
+edge	Result	Synthesis	none	arrow	solid	Synthesize explicitly, only when configured
+edge	Service	A1	none	arrow	solid	createAndSendNewChatRequest
+edge	Service	A2	none	arrow	solid	createAndSendNewChatRequest
+edge	Service	AN	none	arrow	solid	createAndSendNewChatRequest
+edge	Service	Grid	none	arrow	solid	Open comparison
+edge	Setup	Service	none	arrow	solid	Done, then Run N Attempts
+edge	Terminal	Judge	none	arrow	solid	Only when Judge configured
+edge	Verdict	Result	none	arrow	solid	Render in Judge chat
+group	Group	Comparison group with peer sessions	A1,A2,AN,Judge,Synthesis
+node	A1	Attempt 1 session isolated worktree	rect
+node	A2	Attempt 2 session isolated worktree	rect
+node	AN	Attempt N session isolated worktree	rect
+node	Composer	New-session composer	rect
+node	Context	Existing Agent Host transcript reader	rect
+node	Grid	Sessions grid all available attempts	rect
+node	Judge	Judge session selected agent + model	rect
+node	Manifest	Bounded manifest task + participant IDs + worktrees changed files + change summaries + context targets	rect
+node	Result	Judge result winner + evidence + other strengths	rect
+node	Service	SessionComparisonService Launch independent participants	rect
+node	Setup	Guided model picker Attempts, optional Judge, optional Synthesizer	rect
+node	Synthesis	Synthesis session selected agent + model optional isolated worktree	rect
+node	Terminal	At least two launched attempts terminal	diam
+node	Verdict	Persisted structured verdict	rect
+type	flowchart-v2
