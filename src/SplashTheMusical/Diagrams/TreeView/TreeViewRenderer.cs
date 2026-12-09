@@ -1,5 +1,6 @@
 // Upstream: packages/mermaid/src/diagrams/treeView/renderer.ts
 using System.Globalization;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Rendering;
@@ -14,15 +15,35 @@ internal static class TreeViewRenderer
 {
 	private const double IconSize = 14;
 
-	public static void Render(TreeViewLayout layout, SvgWriter svg, string svgId)
+	/// <param name="animation">
+	/// The animation of the stylesheet output, whose classes go on a group around each run of a node's row and lines,
+	/// or <c>null</c>.
+	/// </param>
+	/// <param name="states">The states' overlays, drawn on the rows after the tree, or <c>null</c>.</param>
+	public static void Render(TreeViewLayout layout, SvgWriter svg, string svgId, AnimationStylesheet? animation = null, StateDrawing? states = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		var icons = 0;
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "tree-view");
+		string? open = null;
+		var animated = false;
 		foreach (var part in layout.Parts)
 		{
+			// A node's row and the line into it are one run, in one layer and one group.
+			if (part.Owner != open)
+			{
+				Close();
+				if (part.Owner is { } owner)
+				{
+					svg.BeginLayer(owner);
+					animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(owner));
+				}
+
+				open = part.Owner;
+			}
+
 			switch (part)
 			{
 				case TreeViewRow row:
@@ -41,7 +62,32 @@ internal static class TreeViewRenderer
 			}
 		}
 
+		Close();
 		svg.EndElement();
+		var rows = layout.Parts.OfType<TreeViewRow>().Where(r => r.Owner is not null).ToList();
+		if (states is not null && rows.Exists(r => states.Draws(r.Owner!)))
+		{
+			svg.StartElement("g");
+			svg.WriteAttribute("class", "stm-states");
+			foreach (var row in rows)
+			{
+				var box = row.Drawn ?? row.Box;
+				states.WriteOn(svg, row.Owner!, box.X + (box.Width / 2), box.Y + (box.Height / 2), box.Width, box.Height);
+			}
+
+			svg.EndElement();
+		}
+
+		void Close()
+		{
+			if (open is not null)
+			{
+				AnimationStylesheet.EndGroup(svg, animated);
+				svg.EndLayer();
+				open = null;
+				animated = false;
+			}
+		}
 	}
 
 	private static void Row(TreeViewRow row, SvgWriter svg, string svgId, ref int icons)

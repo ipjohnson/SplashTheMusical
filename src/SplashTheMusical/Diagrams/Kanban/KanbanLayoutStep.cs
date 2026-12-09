@@ -80,7 +80,7 @@ internal static class KanbanLayoutStep
 				context.Checkpoint.Check();
 				var (card, boxTop, boxHeight) = Card(measure, item, width - (1.5 * Padding), linked, ref heights[j]);
 				var centre = y + (boxHeight / 2);
-				card = card with { X = x, Y = centre };
+				card = card with { X = x, Y = centre, Column = section.Id, Stack = boxHeight };
 				cards.Add(card);
 				bounds.AddCard(card, boxTop + centre, boxHeight);
 				y = centre + (boxHeight / 2) + (Padding / 2);
@@ -104,8 +104,17 @@ internal static class KanbanLayoutStep
 			ViewBox = new(minX - padding, minY - padding, svgWidth, svgHeight),
 			Look = config.Look ?? "classic",
 			FontSize = measure.Font.Size,
+			CardsTop = top,
+			TitleExtra = maxLabelHeight - TitleHeight,
+			Padding = padding,
 		};
 	}
+
+	/// <summary>The height of a column whose cards stack <paramref name="stack"/> high, each with the gap after it.</summary>
+	internal static double ColumnHeight(double stack, double titleExtra) => Math.Max(stack + (3 * Padding), 50) + titleExtra;
+
+	/// <summary>The gap between two cards of a column.</summary>
+	internal const double CardGap = Padding / 2;
 
 	/// <summary>
 	/// <c>kanbanItem</c>'s card, centred on 0, 0, and the top and height of its <c>getBBox</c>, which <c>draw</c> stacks

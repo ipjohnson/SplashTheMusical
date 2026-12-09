@@ -1,0 +1,246 @@
+using System.Globalization;
+
+namespace SplashTheMusical.Animations;
+
+/// <summary>A card as the layout draws it: its centre and the height the column stacks it by.</summary>
+internal sealed record BoardCard(double X, double Y, double Height);
+
+/// <summary>
+/// A column as the layout draws it: its rect, where its first card's box starts, and where its count is drawn.
+/// </summary>
+/// <param name="Count">The centre of the pill of the column's count, at the right of its title.</param>
+internal sealed record BoardColumn(string Id, double X, double Y, double Width, double Height, double CardsTop, (double X, double Y) Count);
+
+/// <summary>
+/// A kanban board as its layout draws it: its columns in order, its cards by their element ids, the cards each column
+/// stacks in order, the gap between two cards, and the height a column has for the height of its stack.
+/// </summary>
+/// <param name="ViewBottom">The bottom of the layout's view box.</param>
+/// <param name="Padding">How far the view box reaches below the lowest column.</param>
+internal sealed record BoardGeometry(
+	IReadOnlyList<BoardColumn> Columns,
+	IReadOnlyDictionary<string, BoardCard> Cards,
+	IReadOnlyDictionary<string, IReadOnlyList<string>> Stacks,
+	double Gap,
+	Func<double, double> HeightOf,
+	double ViewBottom,
+	double Padding);
+
+/// <summary>A module whose cards a <c>move</c> moves.</summary>
+internal interface IBoardRenderer
+{
+	/// <summary>Where <paramref name="layout"/> draws the board's columns and cards.</summary>
+	BoardGeometry Board(Diagrams.DiagramLayout layout, Diagrams.DiagramRenderContext context);
+}
+
+/// <summary>
+/// The lowering of the <c>move</c> tracks after the layout, to what both players draw: a <c>translate</c> track on each
+/// card whose place changes, the moved card to the bottom of its new column and the cards below its old place up by its
+/// height, a copy of a column's rect at each greater height it grows to, which fades in as the card slides, and the
+/// count of each column's cards on a pill at the right of its title, a pill per count that shows while it holds.
+/// </summary>
+internal static class AnimationMoves
+{
+	private static readonly TimeSpan Step = TimeSpan.FromMilliseconds(1);
+
+	/// <summary>Lowers <paramref name="moves"/>, and returns how far the grown columns reach below the view box.</summary>
+	public static double Lower(
+		IReadOnlyList<AnimationTrack> moves,
+		BoardGeometry board,
+		List<AnimationTrack> tracks,
+		List<MessageOverlay> overlays,
+		Func<AnimationElement, string, string> name)
+	{
+		var elements = new Dictionary<string, AnimationElement>(StringComparer.Ordinal);
+		var events = new List<(TimeSpan From, TimeSpan To, AnimationEase Ease, string Card, string Column)>();
+		foreach (var track in moves)
+		{
+			var keys = track.Keyframes.Where(k => k.Value is AnimationColumn).ToList();
+			foreach (var element in track.Elements.Where(e => board.Cards.ContainsKey(e.Id)))
+			{
+				elements.TryAdd(element.Id, element);
+				for (var i = 0; i < keys.Count; i++)
+				{
+					// The first key places the card from the start, and each later one of another column slides it.
+					var column = ((AnimationColumn)keys[i].Value).Column;
+					var stands = i == 0
+						? board.Stacks.TryGetValue(column, out var stack) && stack.Contains(element.Id)
+						: ((AnimationColumn)keys[i - 1].Value).Column == column;
+					if (!stands)
+					{
+						events.Add((i == 0 ? TimeSpan.Zero : keys[i - 1].At, i == 0 ? TimeSpan.Zero : keys[i].At, keys[i].Ease, element.Id, column));
+					}
+				}
+			}
+		}
+
+		var stacks = board.Columns.ToDictionary(c => c.Id, c => board.Stacks.TryGetValue(c.Id, out var cards) ? cards.ToList() : [], StringComparer.Ordinal);
+		var translates = new Dictionary<string, List<AnimationKeyframe>>(StringComparer.Ordinal);
+		var counts = board.Columns.ToDictionary(c => c.Id, c => new List<(TimeSpan At, int Count)> { (TimeSpan.Zero, stacks[c.Id].Count) }, StringComparer.Ordinal);
+		var heights = board.Columns.ToDictionary(c => c.Id, c => c.Height, StringComparer.Ordinal);
+		var below = 0.0;
+		var positions = Positions(board, stacks);
+		foreach (var group in events.Where(e => board.Columns.Any(c => c.Id == e.Column)).GroupBy(e => (e.From, e.To)).OrderBy(g => g.Key.From).ThenBy(g => g.Key.To))
+		{
+			var (from, to) = group.Key;
+			var ease = group.First().Ease;
+			foreach (var (_, _, _, card, column) in group)
+			{
+				foreach (var stack in stacks.Values)
+				{
+					stack.Remove(card);
+				}
+
+				stacks[column].Add(card);
+			}
+
+			var after = Positions(board, stacks);
+			foreach (var (card, place) in after)
+			{
+				if (positions[card] == place)
+				{
+					continue;
+				}
+
+				if (!translates.TryGetValue(card, out var keys))
+				{
+					translates[card] = keys = [];
+				}
+
+				keys.Add(new(from, Point(positions[card]), AnimationEase.Linear));
+				keys.Add(new(to, Point(place), ease));
+			}
+
+			var middle = from + ((to - from) / 2);
+			foreach (var column in board.Columns)
+			{
+				var count = stacks[column.Id].Count;
+				if (counts[column.Id][^1].Count != count)
+				{
+					counts[column.Id].Add((middle, count));
+				}
+
+				var height = board.HeightOf(stacks[column.Id].Sum(c => board.Cards[c].Height + board.Gap));
+				if (height > heights[column.Id] + 0.001)
+				{
+					heights[column.Id] = height;
+					var owner = new AnimationElement(column.Id, AnimationElementKind.Group);
+					var grown = Add(overlays, new MessageOverlay(name(owner, "grow"), owner, MessageOverlayKind.Grow)
+					{
+						Box = (column.X, column.Y, column.Width, height),
+					});
+					Add(tracks, grown.Id, AnimationProperty.Opacity, to > from
+						? [new(TimeSpan.Zero, Number(0), AnimationEase.Linear), new(from, Number(0), AnimationEase.Linear), new(to, Number(1), AnimationEase.EaseOut)]
+						: [new(TimeSpan.Zero, Number(1), AnimationEase.Linear)]);
+					below = Math.Max(below, column.Y + height + board.Padding - board.ViewBottom);
+				}
+			}
+
+			positions = after;
+		}
+
+		foreach (var (card, keys) in translates)
+		{
+			Add(tracks, card, elements.TryGetValue(card, out var element) ? element : new AnimationElement(card, AnimationElementKind.Node), AnimationProperty.Translate, keys);
+		}
+
+		foreach (var column in board.Columns)
+		{
+			var owner = new AnimationElement(column.Id, AnimationElementKind.Group);
+			var changes = counts[column.Id];
+			for (var k = 0; k < changes.Count; k++)
+			{
+				var pill = Add(overlays, new MessageOverlay(name(owner, "count"), owner, MessageOverlayKind.Token)
+				{
+					Token = new AnimationToken(changes[k].Count.ToString(CultureInfo.InvariantCulture), null),
+					Start = column.Count,
+				});
+				var shown = new List<AnimationKeyframe>();
+				if (k == 0)
+				{
+					shown.Add(new(TimeSpan.Zero, Number(1), AnimationEase.Linear));
+				}
+				else
+				{
+					shown.Add(new(TimeSpan.Zero, Number(0), AnimationEase.Linear));
+					shown.Add(new(changes[k].At, Number(0), AnimationEase.Linear));
+					shown.Add(new(changes[k].At + Step, Number(1), AnimationEase.Linear));
+				}
+
+				if (k + 1 < changes.Count)
+				{
+					shown.Add(new(changes[k + 1].At, Number(1), AnimationEase.Linear));
+					shown.Add(new(changes[k + 1].At + Step, Number(0), AnimationEase.Linear));
+				}
+
+				Add(tracks, pill.Id, AnimationProperty.Opacity, shown);
+			}
+		}
+
+		return below;
+	}
+
+	/// <summary>How far each card is from where the layout draws it, with the columns stacking <paramref name="stacks"/>.</summary>
+	private static Dictionary<string, (double X, double Y)> Positions(BoardGeometry board, Dictionary<string, List<string>> stacks)
+	{
+		var places = new Dictionary<string, (double X, double Y)>(StringComparer.Ordinal);
+		foreach (var column in board.Columns)
+		{
+			var y = column.CardsTop;
+			foreach (var id in stacks[column.Id])
+			{
+				var card = board.Cards[id];
+				var centre = y + (card.Height / 2);
+				places[id] = (Round(column.X + (column.Width / 2) - card.X), Round(centre - card.Y));
+				y = centre + (card.Height / 2) + board.Gap;
+			}
+		}
+
+		return places;
+	}
+
+	private static AnimationPoint Point((double X, double Y) offset) => new(offset.X, offset.Y);
+
+	private static MessageOverlay Add(List<MessageOverlay> overlays, MessageOverlay overlay)
+	{
+		overlays.Add(overlay);
+		return overlay;
+	}
+
+	private static void Add(List<AnimationTrack> tracks, string id, AnimationProperty property, List<AnimationKeyframe> keys) =>
+		Add(tracks, id, new AnimationElement(id, AnimationElementKind.Overlay), property, keys);
+
+	private static void Add(List<AnimationTrack> tracks, string target, AnimationElement element, AnimationProperty property, List<AnimationKeyframe> keys)
+	{
+		var kept = new List<AnimationKeyframe>(keys.Count);
+		foreach (var key in keys.OrderBy(k => k.At))
+		{
+			if (kept.Count > 0 && key.At <= kept[^1].At)
+			{
+				kept[^1] = kept[^1] with { Value = key.Value };
+				continue;
+			}
+
+			kept.Add(key);
+		}
+
+		if (kept.Count == 0)
+		{
+			return;
+		}
+
+		tracks.Add(new AnimationTrack
+		{
+			Target = target,
+			Elements = [element],
+			Property = property,
+			Keyframes = kept,
+			Begin = kept[0].At,
+			End = kept[^1].At,
+		});
+	}
+
+	private static double Round(double value) => Math.Round(value, 3);
+
+	private static AnimationNumber Number(double value) => new(value);
+}

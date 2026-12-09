@@ -55,6 +55,16 @@ internal sealed record ScopeHop(ScopeElement From, ScopeElement To, IReadOnlyLis
 /// <param name="Kinds">Every kind a plain name names, such as <c>node, subgraph or edge</c>.</param>
 internal sealed record ScopeWords(string End, string Link, string Kinds);
 
+/// <summary>A child of a tree's node, with the edge that joins them, or <c>null</c> where the tree draws none.</summary>
+internal sealed record ScopeBranch(ScopeElement? Link, ScopeElement Child);
+
+/// <summary>A kanban board as its document gives it: its columns in order, and each column's cards in order.</summary>
+internal sealed record AnimationBoard(IReadOnlyList<ScopeElement> Columns, IReadOnlyDictionary<string, IReadOnlyList<ScopeElement>> Cards)
+{
+	/// <summary>The id of the column a card stands in at the start, or <c>null</c> for an element that is no card.</summary>
+	public string? ColumnOf(string cardId) => Cards.FirstOrDefault(c => c.Value.Any(e => e.Element.Id == cardId)).Key;
+}
+
 /// <summary>A route's hops, in order, and the <c>"text"</c> written at its end, or <c>null</c>.</summary>
 internal sealed record ScopeRoute(IReadOnlyList<ScopeHop> Hops, string? Text)
 {
@@ -131,6 +141,57 @@ internal sealed class AnimationScope
 
 	/// <summary>The elements the highlight <c>biggest</c> picks, or none.</summary>
 	public IReadOnlyList<ScopeElement> Biggest { get; private init; } = [];
+
+	/// <summary>
+	/// The children of each node of a tree, a mindmap's or a tree view's, by the node's element id, which <c>expand</c>
+	/// reveals and a <c>focus</c> lights with the node. Empty for another type.
+	/// </summary>
+	public IReadOnlyDictionary<string, IReadOnlyList<ScopeBranch>> Branches { get; private init; } = new Dictionary<string, IReadOnlyList<ScopeBranch>>(StringComparer.Ordinal);
+
+	/// <summary>A kanban board, whose cards <c>move</c> moves, or <c>null</c> for another type.</summary>
+	public AnimationBoard? Board { get; private init; }
+
+	/// <summary>
+	/// The nodes below <paramref name="node"/> in a tree, and the edges to them, by depth: the first list its children,
+	/// the next their children. A node of <paramref name="stop"/> is in its level, and its children are not.
+	/// </summary>
+	public List<List<ScopeElement>> Levels(ScopeElement node, IReadOnlySet<string>? stop = null)
+	{
+		var levels = new List<List<ScopeElement>>();
+		var current = new List<ScopeElement> { node };
+		var seen = new HashSet<string>(StringComparer.Ordinal) { node.Element.Id };
+		while (true)
+		{
+			var next = new List<ScopeElement>();
+			foreach (var parent in current)
+			{
+				if ((parent != node && stop?.Contains(parent.Element.Id) == true) || !Branches.TryGetValue(parent.Element.Id, out var branches))
+				{
+					continue;
+				}
+
+				foreach (var branch in branches)
+				{
+					if (seen.Add(branch.Child.Element.Id))
+					{
+						next.Add(branch.Child);
+						if (branch.Link is { } link)
+						{
+							next.Add(link);
+						}
+					}
+				}
+			}
+
+			if (next.Count == 0)
+			{
+				return levels;
+			}
+
+			levels.Add(next);
+			current = [.. next.Where(e => e.Element.Kind == AnimationElementKind.Node)];
+		}
+	}
 
 	public IReadOnlyList<ScopeElement> Elements => _elements;
 
@@ -457,9 +518,19 @@ internal sealed class AnimationScope
 		IEnumerable<ScopeElement> elements,
 		IReadOnlyDictionary<string, IReadOnlyList<string>> children,
 		ScopeWords words,
-		bool numbered = false)
+		bool numbered = false,
+		IReadOnlyDictionary<string, IReadOnlyList<ScopeBranch>>? branches = null,
+		AnimationBoard? board = null,
+		IReadOnlyList<ScopeElement>? biggest = null)
 	{
-		var scope = new AnimationScope(typeName) { Children = children, _words = words };
+		var scope = new AnimationScope(typeName)
+		{
+			Children = children,
+			_words = words,
+			Branches = branches ?? new Dictionary<string, IReadOnlyList<ScopeBranch>>(StringComparer.Ordinal),
+			Board = board,
+			Biggest = biggest ?? [],
+		};
 		foreach (var element in elements)
 		{
 			scope.Add(element);

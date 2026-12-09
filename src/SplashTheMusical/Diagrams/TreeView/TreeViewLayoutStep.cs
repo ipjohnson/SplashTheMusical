@@ -42,6 +42,7 @@ internal static class TreeViewLayoutStep
 
 		var parts = new List<TreeViewPart>();
 		var rows = new List<Row>();
+		var ids = TreeViewAnimation.Ids(document);
 		double totalHeight = 0;
 		double totalWidth = 0;
 
@@ -78,9 +79,11 @@ internal static class TreeViewLayoutStep
 				IconY = y + paddingY,
 				Highlighted = node?.CssClass is { } cssClass && cssClass.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Contains("highlight"),
 			};
+			var owner = node is null ? TreeViewAnimation.RootId : ids[node];
+			row.Owner = owner;
 			rows.Add(row);
 			parts.Add(row);
-			parts.Add(new TreeViewLine(indent - rowIndent, y + (height / 2), indent, y + (height / 2)));
+			parts.Add(new TreeViewLine(indent - rowIndent, y + (height / 2), indent, y + (height / 2)) { Owner = owner });
 			totalWidth = Math.Max(totalWidth, indent + width);
 			totalHeight += height;
 			return row;
@@ -107,7 +110,10 @@ internal static class TreeViewLayoutStep
 					box.X + paddingX,
 					box.Y + box.Height,
 					box.X + paddingX,
-					last.Box.Y + (last.Box.Height / 2) + (lineThickness / 2)));
+					last.Box.Y + (last.Box.Height / 2) + (lineThickness / 2))
+				{
+					Owner = last.Owner,
+				});
 			}
 		}
 
@@ -284,7 +290,10 @@ internal static class TreeViewLayoutStep
 				Description,
 				descriptionX,
 				Highlight,
-				minX > maxX ? null : new TreeViewBox(minX, minY, maxX - minX, maxY - minY));
+				minX > maxX ? null : new TreeViewBox(minX, minY, maxX - minX, maxY - minY))
+			{
+				Owner = Owner,
+			};
 		}
 	}
 }

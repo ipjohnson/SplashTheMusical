@@ -4,7 +4,7 @@ namespace SplashTheMusical.Conformance;
 
 /// <summary>
 /// Writes STM's stylesheet output of animated flowcharts, sequence, ZenUML, state, class, ER, requirement, architecture
-/// and C4 diagrams, gantt charts, timelines and user journeys, with <see cref="AnimatedSvg.FrameAt"/> at sampled times
+/// and C4 diagrams, gantt charts, timelines, user journeys, kanban boards, mindmaps and tree views, with <see cref="AnimatedSvg.FrameAt"/> at sampled times
 /// and <see cref="AnimatedSvg.FrameAtStep"/> at each step, for <c>tools/oracle/same-picture-animation.mjs</c>, which
 /// holds Chromium's paused animation to them. Each case is a folder with <c>stylesheet.svg</c>,
 /// <c>time-&lt;ms&gt;.svg</c> per sampled time and <c>step-&lt;n&gt;.svg</c> per step.
@@ -139,7 +139,43 @@ public class AnimationSvgsTests
 		("architecture/steps", $"---\n{ArchitectureSteps}\n---\n{Architecture}"),
 		("architecture/highlights", $"---\nanimation:\n  highlights:\n    - node: Server\n      as: fail\n    - path: Gateway -> hub -> Server\n    - flow: Server -> Database\n      as: warn\n---\n{Architecture}"),
 		("c4/context-steps", $"---\n{C4ContextSteps}\n---\n{C4Context}"),
+		("kanban/auto", $"---\nanimation: auto\n---\n{KanbanBoard}"),
+		("kanban/move", $"---\nanimation:\n  steps:\n    - label: Review picks up the login fix\n      move: {{ cards: [Fix login], to: Review }}\n    - move: {{ cards: [Write docs, Add tests], to: Done }}\n---\n{KanbanBoard}"),
+		("mindmap/auto", $"---\nanimation: auto\n---\n{MindmapTree}"),
+		("mindmap/expand", $"---\nanimation:\n  steps:\n    - expand: Origins\n    - expand: Research\n      focus: Research\n---\n{MindmapTree}"),
+		("treeview/auto", $"---\nanimation: auto\n---\n{TreeViewFiles}"),
+		("treeview/expand", $"---\nanimation:\n  steps:\n    - expand: /\n    - focus: src\n---\n{TreeViewFiles}"),
 	];
+
+	private const string KanbanBoard = """
+		kanban
+		  todo[Todo]
+		    login[Fix login]
+		    docs[Write docs]
+		    tests[Add tests]
+		  review[Review]
+		    api[API review]
+		  done[Done]
+		""";
+
+	private const string MindmapTree = """
+		mindmap
+		  root((Ideas))
+		    Origins
+		      History
+		      Popularisation
+		    Research
+		      Effects
+		""";
+
+	private const string TreeViewFiles = """
+		treeView-beta
+		  src/
+		    app.ts
+		    lib/
+		      util.ts
+		  README.md
+		""";
 
 	private const string GanttChart = """
 		gantt

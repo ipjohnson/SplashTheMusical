@@ -24,7 +24,14 @@ public sealed class TreeViewLayout : DiagramLayout
 }
 
 /// <summary>A child of <c>g.tree-view</c>: a row's group or a line.</summary>
-internal abstract record TreeViewPart;
+internal abstract record TreeViewPart
+{
+	/// <summary>
+	/// The animation id of the node the part belongs to, as <see cref="TreeViewAnimation.Ids"/> gives it: a row and the
+	/// line into it belong to its node, and the line down to a node's last child to that child.
+	/// </summary>
+	public string? Owner { get; set; }
+}
 
 /// <summary>A <c>line.treeView-node-line</c>.</summary>
 internal sealed record TreeViewLine(double X1, double Y1, double X2, double Y2) : TreeViewPart;
