@@ -92,7 +92,7 @@ internal sealed class AnimationScope
 	/// <summary>Whether the diagram is a state diagram, whose links are transitions that <c>run</c> and <c>try</c> follow.</summary>
 	public bool StateMachine { get; private init; }
 
-	/// <summary>The ids of each composite state's members, states and regions, for the natural order.</summary>
+	/// <summary>The ids of each group's members, such as a composite state's states and regions, for the natural order.</summary>
 	public IReadOnlyDictionary<string, IReadOnlyList<string>> Children { get; private init; } = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
 
 	/// <summary>
@@ -270,6 +270,21 @@ internal sealed class AnimationScope
 	public static AnimationScope Messages(string typeName, IEnumerable<ScopeElement> elements)
 	{
 		var scope = new AnimationScope(typeName) { Sequence = true };
+		foreach (var element in elements)
+		{
+			scope.Add(element);
+		}
+
+		return scope;
+	}
+
+	/// <summary>
+	/// The scope of a graph another module than the flowchart's and the state diagram's builds: its nodes, groups and
+	/// edges in document order, and <paramref name="children"/>, the ids of each group's members, for the natural order.
+	/// </summary>
+	public static AnimationScope Graph(string typeName, IEnumerable<ScopeElement> elements, IReadOnlyDictionary<string, IReadOnlyList<string>> children)
+	{
+		var scope = new AnimationScope(typeName) { Children = children };
 		foreach (var element in elements)
 		{
 			scope.Add(element);

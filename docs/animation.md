@@ -17,7 +17,8 @@ the [message actions](#message-actions) of ipjohnson/SplashTheMusical#504, by `A
 `AnimationEndings`, and the [sequence actions](#sequence-actions) `play` and `note` of ipjohnson/SplashTheMusical#512,
 with ZenUML diagrams and the notes and activations of a sequence diagram as targets. State diagrams animate too, with
 the [state diagram](#state-diagrams) actions `run` and `try` of ipjohnson/SplashTheMusical#511, and every action and
-highlight the flowchart has. Its
+highlight the flowchart has. So do [block, use case and agentflow diagrams](#block-use-case-and-agentflow-diagrams), of
+ipjohnson/SplashTheMusical#513. Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -221,7 +222,7 @@ tells. `auto` never builds, because showing a diagram piece by piece tells no st
 
 | Type | `auto` becomes |
 |---|---|
-| Flowchart | `flow` along the longest path from a starting node |
+| Flowchart, block, use case, agentflow | `flow` along the longest path from a starting node |
 | Sequence, ZenUML | `play`: each message drawn from its sender to its receiver, in natural order, with its notes and activations |
 | State | A `run` of each transition in the order the source gives them, one per step |
 
@@ -242,7 +243,7 @@ the layered engine, and `stm animate --expand` needs no layout.
 
 | Type | Natural order |
 |---|---|
-| Flowchart, state, class, ER, requirement, block | Breadth first from the roots, a root being a node no edge enters, in declaration order. Nodes a breadth-first pass does not reach start a pass from the first of them in declaration order, after the positions of the passes before it. An edge comes in the step after its source. A subgraph or composite state comes with its first child. A pass follows a composite state to each of its regions and to its own start state, so a composite comes with the transition that enters it and its start state after it. |
+| Flowchart, state, class, ER, requirement, block, use case, agentflow | Breadth first from the roots, a root being a node no edge enters, in declaration order. Nodes a breadth-first pass does not reach start a pass from the first of them in declaration order, after the positions of the passes before it. An edge comes in the step after its source. A subgraph, composite state, composite block, system boundary or flow comes with its first child. A pass follows a composite state to each of its regions and to its own start state, so a composite comes with the transition that enters it and its start state after it. |
 | Sequence, ZenUML | Participants are visible from the start and are no step. Each message is a step, in the order the messages happen, with the notes and activations that come with it: those after it in the source and before the next message, and those before every message with the first. A ZenUML diagram's messages are its calls, creations and returns, a call's implicit return after its block, and its activations are the occurrences its calls and creations start. |
 | Gantt | Tasks by start, then in source order. Sections come with their first task. |
 | Pie, quadrant, XY chart | Entries in source order. Axes and titles come first, in one step. |
@@ -690,6 +691,32 @@ They expand to tracks as the other actions do:
 
 The ring is `info`'s, so it draws as a `mark` of `info` does, and a `mark` or `clear` of the state changes the same
 `role` track. Each `run` and `try` moves the ring from where the last one left it.
+
+### Block, use case and agentflow diagrams
+
+These graphs animate as a flowchart does, with its actions, presets and highlights, and `auto` flows the longest path
+from a starting node. mermaid gives their links no ids, except a use case relationship's or an agentflow edge's
+`id@`, so a route names a link by its ends.
+
+```yaml
+animation:
+  steps:
+    - travel: Release brief -> Drafting Agent -> Review Agent
+    - travel: check -> Accurate? -> Publish
+      label: Reviewed and published
+    - fail: lookup
+```
+
+| Type | Elements | `A -> B` names | `\|text\|` matches |
+|---|---|---|---|
+| Block | Each block the layout draws, by its id or label. A composite block is a group of the blocks in it | An edge | The edge's label |
+| Use case | Actors, use cases and JSON tables, by id or label. A system boundary is a group of its members | A relationship from an actor or a use case to another | The association's label, or `include` or `extend` |
+| Agentflow | Nodes and connectors, by id or label. A flow is a group of what it holds, and a collapsed flow a node | An edge, an edge to a node a collapsed flow hides running to the flow | The edge's label |
+
+A use case diagram's notes and an agentflow node a collapsed flow hides are no element. Each module gives its scope:
+`BlockAnimation`, `UsecaseAnimation` and `AgentflowAnimation` read the elements from the db or the layout data the
+layout reads, so an element's id is the one the renderer draws it with. A block edge's element id is the db's, such as
+`1-A-B`, which the drawing's edge id carries after the svg's id.
 
 ### Highlights
 

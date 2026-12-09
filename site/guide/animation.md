@@ -4,7 +4,7 @@ A diagram can carry an animation in its front matter's `animation:` block. STM's
 plays, pauses and steps it with a control bar. mermaid.js, GitHub and every other Mermaid renderer ignore the block and
 draw the finished diagram, so an animated source stays a valid Mermaid source.
 
-STM animates flowcharts, sequence diagrams and state diagrams. Each example below is the SVG `stm render` writes from the source shown
+STM animates flowcharts, sequence, ZenUML and state diagrams, and block, use case and agentflow diagrams. Each example below is the SVG `stm render` writes from the source shown
 above it, with the control bar this site draws. Each diagram plays as soon as it is shown. After its last step it
 holds the final state for a rest and plays again, without the leading steps that only reveal the diagram.
 
@@ -25,8 +25,8 @@ gives in short.
 
 A preset is one word. `build` reveals the diagram in its natural order, `trace` runs a dot along each edge or message in
 the order the source writes them, `pulse` raises each node in turn, `flow` marches dashes along every edge and `play`
-draws each edge or message from its sender to its receiver. `auto` picks the story of the diagram's type: a flowchart
-flows along its longest path, a sequence or ZenUML diagram plays its messages, and a state diagram runs each of its
+draws each edge or message from its sender to its receiver. `auto` picks the story of the diagram's type: a flowchart,
+block, use case or agentflow diagram flows along its longest path, a sequence or ZenUML diagram plays its messages, and a state diagram runs each of its
 transitions in turn. A
 preset takes options as a map, such as the time of one step and whether the animation repeats.
 
@@ -160,6 +160,17 @@ does not have is a problem that names the transitions the state has.
 <<< @/public/animation/state-run.mmd{yaml}
 
 <AnimatedDiagram name="state-run" />
+
+## Other graphs
+
+Block, use case and agentflow diagrams animate as a flowchart does, with the same actions and presets. Their links have
+no ids, so a route names a link by its ends, such as `Release brief -> Drafting Agent`, and `|text|` picks one by its
+label. A composite block, a system boundary and a flow are groups, which `build` reveals with their first member. A use
+case diagram's `include` and `extend` relationships are named `|include|` and `|extend|`.
+
+<<< @/public/animation/agentflow-steps.mmd{yaml}
+
+<AnimatedDiagram name="agentflow-steps" />
 
 ## Tracks and marks
 

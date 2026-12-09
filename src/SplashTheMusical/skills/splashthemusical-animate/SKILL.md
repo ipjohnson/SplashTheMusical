@@ -1,14 +1,14 @@
 ---
 name: splashthemusical-animate
-description: Animate a Mermaid flowchart or sequence diagram with SplashTheMusical's animation block in its front matter. Use it when a diagram should show a request travelling, a failure, a recovery or where to look, step by step, and when `stm animate --check` reports a problem.
+description: Animate a Mermaid flowchart, sequence, state, block, use case or agentflow diagram with SplashTheMusical's animation block in its front matter. Use it when a diagram should show a request travelling, a failure, a recovery or where to look, step by step, and when `stm animate --check` reports a problem.
 ---
 
 # Animating a Mermaid diagram
 
 SplashTheMusical (STM) reads an `animation:` key in a diagram's front matter and plays it as steps a viewer can pause
 and step through. mermaid.js, GitHub and other renderers ignore the key and draw the still diagram, so the source stays
-valid Mermaid. Flowcharts and sequence diagrams animate. Another type reports `the <type> diagram has no animation
-targets yet`.
+valid Mermaid. Flowcharts, sequence, ZenUML and state diagrams animate, and so do block, use case and agentflow
+diagrams, which take a flowchart's actions. Another type reports `the <type> diagram has no animation targets yet`.
 
 ## How to write one
 
@@ -23,7 +23,8 @@ Write `tracks:`, `at:` and `begin:` only when the user asks for exact timing.
 ## Pick the action by what the diagram should say
 
 One word animates a whole diagram. `animation: auto` gives the story its type tells: a flow along the longest path of a
-flowchart, or each message of a sequence or ZenUML diagram drawn in turn.
+flowchart, block, use case or agentflow diagram, each message of a sequence or ZenUML diagram drawn in turn, or each
+transition of a state diagram run in turn.
 
 | Preset | What it does |
 |---|---|
@@ -100,7 +101,9 @@ Do not add ids for the animation. Name what the diagram shows:
 | `class:hot`, `nodes`, `edges` | Every element of a class, every node, every edge |
 
 When two nodes share a label, name one by its id. A flowchart edge has an id only when the source gives one, as in
-`A e1@--> B`, and a route names it as well.
+`A e1@--> B`, and a route names it as well. Block, use case and agentflow links are named by a route too. A use case
+diagram's `include` and `extend` relationships have the text `include` or `extend`, and a composite block, a system
+boundary or an agentflow flow is a group, named by its id or title.
 
 ## YAML traps
 

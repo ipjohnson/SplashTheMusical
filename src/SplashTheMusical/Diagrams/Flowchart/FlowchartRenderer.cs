@@ -445,9 +445,9 @@ internal static class FlowchartRenderer
 	}
 
 	// The travels' tokens along the edges of one root, after its nodes and states, so no node is drawn over them.
-	private static void WriteTokens(SvgWriter svg, FlowchartDrawing drawing, MessageDrawing? messages)
+	private static void WriteTokens(SvgWriter svg, FlowchartDrawing drawing, MessageDrawing? messages, string edgeIdPrefix = "")
 	{
-		if (messages is null || !drawing.Edges.Exists(e => messages.DrawsTokens(e.Id)))
+		if (messages is null || !drawing.Edges.Exists(e => messages.DrawsTokens(ElementId(e, edgeIdPrefix))))
 		{
 			return;
 		}
@@ -456,7 +456,7 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute(SvgName.Class, "stm-tokens");
 		foreach (var edge in drawing.Edges)
 		{
-			messages.WriteTokens(svg, edge.Id);
+			messages.WriteTokens(svg, ElementId(edge, edgeIdPrefix));
 		}
 
 		svg.EndElement();
@@ -497,31 +497,32 @@ internal static class FlowchartRenderer
 		{
 			AnimationElementKind.Node => new(style.NodeFill, style.NodeStroke, null),
 			AnimationElementKind.Group => new(style.ClusterFill, style.ClusterStroke, null),
-			_ => FindEdge(root, element.Id) is { } edge
+			_ => EdgeOf(root, element.Id) is { } edge
 				? new(null, edge.StrokePaint ?? style.LineColor, edge.PathData, edge.Invisible ? 0 : edge.Thick ? 3.5 : 1)
 				: new(null, style.LineColor, null),
 		};
+	}
 
-		static FlowchartEdgeDrawing? FindEdge(FlowchartDrawing drawing, string id)
+	/// <summary>The edge <paramref name="id"/> names in <paramref name="drawing"/> or a subgraph's drawing in it, or <c>null</c>.</summary>
+	internal static FlowchartEdgeDrawing? EdgeOf(FlowchartDrawing drawing, string id)
+	{
+		foreach (var edge in drawing.Edges)
 		{
-			foreach (var edge in drawing.Edges)
+			if (edge.Id == id)
 			{
-				if (edge.Id == id)
-				{
-					return edge;
-				}
+				return edge;
 			}
-
-			foreach (var node in drawing.Nodes)
-			{
-				if (node.Subgraph is { } subgraph && FindEdge(subgraph, id) is { } found)
-				{
-					return found;
-				}
-			}
-
-			return null;
 		}
+
+		foreach (var node in drawing.Nodes)
+		{
+			if (node.Subgraph is { } subgraph && EdgeOf(subgraph, id) is { } found)
+			{
+				return found;
+			}
+		}
+
+		return null;
 	}
 
 	/// <summary>
@@ -609,9 +610,21 @@ internal static class FlowchartRenderer
 
 	/// <summary>
 	/// Writes the drawing as <c>blockRenderer.ts</c> builds its DOM: the edge markers, then a <c>g.block</c> of the
-	/// nodes, followed by each edge's path and label, so edges are drawn over the blocks.
+	/// nodes, followed by each edge's path and label, so edges are drawn over the blocks. The animation's drawings follow
+	/// as <see cref="Render"/> writes them.
 	/// </summary>
-	public static void RenderBlock(FlowchartDrawing drawing, FlowchartStyle style, SvgWriter svg, string svgId, Checkpoint checkpoint, MermaidStyles? styles = null)
+	/// <param name="edgeIdPrefix">What each edge's id starts with before the id an animation names the edge by.</param>
+	public static void RenderBlock(
+		FlowchartDrawing drawing,
+		FlowchartStyle style,
+		SvgWriter svg,
+		string svgId,
+		Checkpoint checkpoint,
+		MermaidStyles? styles = null,
+		string edgeIdPrefix = "",
+		AnimationStylesheet? animation = null,
+		StateDrawing? states = null,
+		MessageDrawing? messages = null)
 	{
 		WriteLookDefs(svg, svgId, style, styles);
 		WriteMarkers(svg, svgId, style, ColoredMarkers(drawing), styles);
@@ -622,26 +635,39 @@ internal static class FlowchartRenderer
 
 		if (style.Shadow is { } shadow)
 		{
-			FlowchartEffects.WriteShadows(svg, drawing, style, shadow);
+			FlowchartEffects.WriteShadows(svg, drawing, style, shadow, animation);
 		}
 
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "block");
+		WriteReplicas(svg, drawing, states);
 		foreach (var node in drawing.Nodes)
 		{
 			checkpoint.Check();
+			var animated = node is { Subgraph: null, IsDummy: false, Geometry: not null } && StartAnimated(svg, animation?.ClassOf(node.Id));
 			WriteNode(svg, node, svgId, style, null, checkpoint);
+			EndAnimated(svg, animated);
 		}
 
 		// An opaque label box is drawn after every edge line, so no later line crosses it.
 		var labelsLast = style.EdgeLabelBackground is { Opaque: true };
+		var named = animation is not null || states is not null || messages is not null || svg.RecordsLayers;
 		foreach (var edge in drawing.Edges)
 		{
 			checkpoint.Check();
-			WriteEdge(svg, edge, svgId, style);
+			var id = named ? ElementId(edge, edgeIdPrefix) : edge.Id;
+			var animated = edge.PathData.Length > 0 && StartAnimated(svg, animation?.ClassOf(id));
+			WriteEdge(svg, edge, svgId, style, animated ? animation : null, id);
+			EndAnimated(svg, animated);
+			if (states is not null && !edge.Invisible)
+			{
+				states.WriteLink(svg, id, edge.PathData, edge.Thick ? 3.5 : 1, edge.Classes.Contains("edge-pattern-dotted", StringComparison.Ordinal) ? "3" : null);
+			}
+
+			messages?.WriteLink(svg, id);
 			if (!labelsLast)
 			{
-				WriteEdgeLabel(svg, edge, style);
+				WriteBlockEdgeLabel(edge, id);
 			}
 		}
 
@@ -650,16 +676,30 @@ internal static class FlowchartRenderer
 			foreach (var edge in drawing.Edges)
 			{
 				checkpoint.Check();
-				WriteEdgeLabel(svg, edge, style);
+				WriteBlockEdgeLabel(edge, named ? ElementId(edge, edgeIdPrefix) : edge.Id);
 			}
 		}
 
+		WriteStates(svg, drawing, states);
+		WriteTokens(svg, drawing, messages, edgeIdPrefix);
 		svg.EndElement();
+
+		void WriteBlockEdgeLabel(FlowchartEdgeDrawing edge, string id)
+		{
+			var animated = animation is not null && (edge.Label is { HasText: true } || edge.Terminals.Any(t => t.Label.HasText)) && StartAnimated(svg, animation.ClassOf(id));
+			WriteEdgeLabel(svg, edge, style, id);
+			EndAnimated(svg, animated);
+		}
 	}
 
-	private static void WriteEdgeLabel(SvgWriter svg, FlowchartEdgeDrawing edge, FlowchartStyle style)
+	/// <summary>The id an animation names <paramref name="edge"/> by: its id after <paramref name="prefix"/>.</summary>
+	private static string ElementId(FlowchartEdgeDrawing edge, string prefix) =>
+		prefix.Length > 0 && edge.Id.StartsWith(prefix, StringComparison.Ordinal) ? edge.Id[prefix.Length..] : edge.Id;
+
+	/// <param name="layer">The id the edge's layer and animation name it by, or <c>null</c> for its own id.</param>
+	private static void WriteEdgeLabel(SvgWriter svg, FlowchartEdgeDrawing edge, FlowchartStyle style, string? layer = null)
 	{
-		svg.BeginLayer(edge.Id);
+		svg.BeginLayer(layer ?? edge.Id);
 		WriteCentreLabel(svg, edge, style);
 
 		// insertEdgeLabel's g.edgeTerminals, which positionEdgeLabel moves to the label's place.
@@ -1036,14 +1076,15 @@ internal static class FlowchartRenderer
 	}
 
 	/// <param name="animation">The animation whose travel dots and highlights follow the path, or <c>null</c>.</param>
-	private static void WriteEdge(SvgWriter svg, FlowchartEdgeDrawing edge, string svgId, FlowchartStyle style, AnimationStylesheet? animation = null)
+	/// <param name="layer">The id the edge's layer and animation name it by, or <c>null</c> for its own id.</param>
+	private static void WriteEdge(SvgWriter svg, FlowchartEdgeDrawing edge, string svgId, FlowchartStyle style, AnimationStylesheet? animation = null, string? layer = null)
 	{
 		if (edge.PathData.Length == 0)
 		{
 			return;
 		}
 
-		svg.BeginLayer(edge.Id);
+		svg.BeginLayer(layer ?? edge.Id);
 		svg.StartElement(SvgName.Path);
 		svg.WriteAttribute(SvgName.D, edge.PathData);
 		svg.WriteAttribute(SvgName.Id, $"{svgId}-{edge.Id}");
@@ -1078,7 +1119,7 @@ internal static class FlowchartRenderer
 		}
 
 		svg.EndElement();
-		animation?.WriteTravels(svg, edge.Id);
+		animation?.WriteTravels(svg, layer ?? edge.Id);
 		if (edge.Step is { MotionPath.Length: > 0 } step && svg.WritesAnimation)
 		{
 			WriteStepMarks(svg, edge, step, svgId);

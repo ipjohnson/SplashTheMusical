@@ -39,6 +39,9 @@ public sealed class BlockLayout : DiagramLayout
 	internal FlowchartDrawing Root { get; }
 
 	internal FlowchartStyle Style { get; }
+
+	/// <summary>The svg's id and a <c>-</c>, which each edge's id in <see cref="Root"/> starts with before the db's id of the edge.</summary>
+	internal string EdgeIdPrefix { get; init; } = "";
 }
 
 /// <summary>A block's <c>size</c>: its width and height, and the centre the grid gives it.</summary>
@@ -219,7 +222,7 @@ internal static class BlockLayoutStep
 				? (Theme(config, "gradientStart"), Theme(config, "gradientStop"))
 				: null,
 		};
-		return new BlockLayout(bounds.Width + 10, height, viewBox, drawing, style, BlockStyles.Classes(db));
+		return new BlockLayout(bounds.Width + 10, height, viewBox, drawing, style, BlockStyles.Classes(db)) { EdgeIdPrefix = context.SvgId + "-" };
 	}
 
 	/// <summary><c>performOperations</c>' order: each block, then its children.</summary>

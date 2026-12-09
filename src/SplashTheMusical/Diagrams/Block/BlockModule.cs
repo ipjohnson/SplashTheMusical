@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Block;
@@ -9,11 +10,19 @@ namespace SplashTheMusical.Diagrams.Block;
 /// <see cref="BlockLayoutStep"/> places the blocks on mermaid.js's grid of columns, whatever the <c>layout</c> config
 /// names, and <see cref="Flowchart.FlowchartRenderer"/> draws them with the shapes of the flowchart.
 /// </summary>
-public sealed class BlockModule : DiagramModule<BlockDocument, BlockLayout>, IDiagramStyles, IStrictStylingModule
+public sealed class BlockModule : DiagramModule<BlockDocument, BlockLayout>, IDiagramStyles, IStrictStylingModule, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
 	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => BlockStrict.Strip((BlockDocument)document, styler);
 
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => BlockStyles.Rules(config);
+
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => BlockAnimation.Scope((BlockDocument)document);
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
+		AnimationOrder.Graph(scope, scope.Children, from);
+
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
+		AnimationOrder.LongestPath(scope, from) is { Count: >= 2 } path ? new AnimationAuto("flow", path) : new AnimationAuto("flow");
 
 	public override string DiagramType => "block";
 
@@ -43,6 +52,29 @@ public sealed class BlockModule : DiagramModule<BlockDocument, BlockLayout>, IDi
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
-		Flowchart.FlowchartRenderer.RenderBlock(layout.Root, Flowchart.EdgeLabelBackground.InLook(layout.Style, context), svg, context.SvgId, context.Checkpoint, context.Styles);
+		Flowchart.FlowchartRenderer.RenderBlock(
+			layout.Root,
+			Flowchart.EdgeLabelBackground.InLook(layout.Style, context),
+			svg,
+			context.SvgId,
+			context.Checkpoint,
+			context.Styles,
+			layout.EdgeIdPrefix,
+			context.Animation,
+			context.States,
+			context.Messages);
+	}
+
+	/// <remarks>A block has the theme's <c>mainBkg</c> and <c>nodeBorder</c>, a composite block its cluster colours, and an edge its path.</remarks>
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
+	{
+		var block = (BlockLayout)layout;
+		return Flowchart.FlowchartRenderer.TargetOf(block.Root, block.Style, BlockAnimation.Drawn(block, element, asNode: false));
+	}
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element)
+	{
+		var block = (BlockLayout)layout;
+		return Flowchart.FlowchartRenderer.PlaceOf(block.Root, BlockAnimation.Drawn(block, element, asNode: true), 0, 0);
 	}
 }
