@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Requirement;
@@ -9,9 +10,25 @@ namespace SplashTheMusical.Diagrams.Requirement;
 /// and the writer of <see cref="RequirementWriter"/>. <see cref="RequirementLayoutStep"/> lays it out with the engine
 /// <see cref="GraphLayoutChoice"/> picks, as flowchart does, and <see cref="Flowchart.FlowchartRenderer"/> draws it.
 /// </summary>
-public sealed class RequirementModule : DiagramModule<RequirementDocument, RequirementLayout>, IDiagramStyles, IStrictStylingModule
+public sealed class RequirementModule : DiagramModule<RequirementDocument, RequirementLayout>, IDiagramStyles, IStrictStylingModule, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
 	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => RequirementStrict.Strip((RequirementDocument)document, styler);
+
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => Animations.AnimationScope.Of(RequirementDb.From((RequirementDocument)document));
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
+		AnimationOrder.Graph(scope, new Dictionary<string, IReadOnlyList<string>>(), from);
+
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.GraphAuto(scope, from);
+
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
+	{
+		var drawn = (RequirementLayout)layout;
+		return Flowchart.FlowchartRenderer.TargetOf(drawn.Root, drawn.Style, element);
+	}
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) =>
+		Flowchart.FlowchartRenderer.PlaceOf(((RequirementLayout)layout).Root, element, 0, 0);
 
 	// The edge labels are HTML as FlowchartMeasure.EdgeHtmlLabels reads them.
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) =>
@@ -45,6 +62,6 @@ public sealed class RequirementModule : DiagramModule<RequirementDocument, Requi
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
-		Flowchart.FlowchartRenderer.Render(layout.Root, layout.Title, Flowchart.EdgeLabelBackground.InLook(layout.Style, context), svg, context.SvgId, context.Checkpoint, styles: context.Styles);
+		Flowchart.FlowchartRenderer.Render(layout.Root, layout.Title, Flowchart.EdgeLabelBackground.InLook(layout.Style, context), svg, context.SvgId, context.Checkpoint, styles: context.Styles, animation: context.Animation, states: context.States, messages: context.Messages);
 	}
 }

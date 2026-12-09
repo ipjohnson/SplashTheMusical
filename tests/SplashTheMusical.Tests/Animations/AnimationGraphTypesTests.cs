@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Xml.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Benchmarks;
@@ -9,266 +8,236 @@ using static SplashTheMusical.Tests.Animations.AnimationModelTests;
 namespace SplashTheMusical.Tests.Animations;
 
 /// <summary>
-/// Block, use case and agentflow diagrams, which animate as a flowchart does: what a route and a <c>|text|</c> name on
-/// each, their natural order and auto, and both outputs and the frames that draw a corpus case of each.
+/// Class, ER and requirement diagrams, which animate as a flowchart does: what their routes and <c>|text|</c> name, their
+/// natural order and <c>auto</c>, the steps and highlights in both outputs, and the <see cref="AnimatedSvg.FrameAt"/>
+/// stills of a corpus case of each.
 /// </summary>
 public class AnimationGraphTypesTests
 {
+	private const string Class = "class/docs-classDiagram-002";
+	private const string Er = "er/docs-entityRelationshipDiagram-002";
+	private const string Requirement = "requirement/docs-requirementDiagram-002";
+
 	private static readonly RenderOptions Attributes = new() { Output = SvgOutput.Attributes };
 
-	private static string Block => Corpus("block/mermaider-block-labelled-edges.mmd");
-
-	private static string Usecase => Corpus("usecase/docs-usecase-002.mmd");
-
-	private static string Agentflow => Corpus("agentflow/docs-agentflow-002.mmd");
-
-	private const string BlockStory = """
-		steps:
-		  - travel: Client -> API -> Queue
-		  - mark: { Worker: fail }
-		    highlight: Database
-		  - travel: Worker -> DB |write|
-		""";
-
-	private const string UsecaseStory = """
-		steps:
-		  - travel: Customer -> Checkout
-		    label: The customer checks out
-		  - travel: Checkout -> Browse |include|
-		  - mark: { Track delivery: ok, Support -> Track: ok }
-		""";
-
-	private const string AgentflowStory = """
-		steps:
-		  - travel: Release brief -> Drafting Agent -> Review Agent
-		  - travel: check -> Accurate? -> Publish
-		    label: Reviewed and published
-		  - fail: lookup
-		""";
-
-	private const string Composite = """
-		block-beta
-		  columns 3
-		  A space:2
-		  block:G
-		    B
-		    C
-		  end
-		  A --> B
-		  B --> C
-		""";
-
-	private const string Collapsed = """
-		agentflow-beta TB
-		  flow researcher["Research Agent"]
-		    patterns["Pattern Research"]
-		  end
-		  flow reviewer["Review Agent"]
-		    validate["validate_patterns"]
-		    patterns --> validate
-		  end
-		  reviewer@{ view: "collapsed" }
-		""";
-
 	[Test]
-	public void ABlockRouteNamesEdgesByTheirEndsAndText()
+	public void BuildShowsEachTypeBreadthFirstFromItsRoots()
 	{
-		var animation = Animate(BlockStory, Block);
+		var classes = Animate("build", Corpus(Class));
+		Steps(classes, "0-1 Customer", "1-2 Order", "2-3 LineItem");
+		Tracks(
+			classes,
+			"Customer opacity 0s=0, 0.5s=1/ease-out",
+			"Order opacity 1s=0, 1.5s=1/ease-out",
+			"Customer-->Order opacity 1s=0, 1.5s=1/ease-out",
+			"LineItem opacity 2s=0, 2.5s=1/ease-out",
+			"Payment opacity 2s=0, 2.5s=1/ease-out",
+			"Order-->LineItem opacity 2s=0, 2.5s=1/ease-out",
+			"Order-->Payment opacity 2s=0, 2.5s=1/ease-out");
 
-		Steps(animation, "0-1 request Client>Queue", "1-2 Worker", "2-3 write Worker>DB");
-		animation.Tracks.Select(t => (t.Target, string.Join(' ', t.Elements.Select(e => e.Id)))).Should().Equal(
-		[
-			("Client-->API", "1-Client-API"),
-			("API-->Queue", "1-API-Queue"),
-			("Worker", "Worker"),
-			("DB", "DB"),
-			("Worker-->DB |write|", "1-Worker-DB"),
-		]);
-		Animate("steps:\n  - travel: Worker -> DB |read|", Block).Problems.Single().Message.Should().Be("Worker has no edge to DB with the text 'read'. Its edges with DB have 'write'");
+		var er = Animate("build", Corpus(Er));
+		Steps(er, "0-1 CUSTOMER", "1-2 ORDER", "2-3 LINE-ITEM");
+		VerifyEquivalent(
+			er.Tracks.Select(t => t.Elements.Single().Id).ToList(),
+			["entity-CUSTOMER-0", "entity-ORDER-1", "id_entity-CUSTOMER-0_entity-ORDER-1_0", "entity-LINE-ITEM-2", "id_entity-ORDER-1_entity-LINE-ITEM-2_1"]);
+
+		var requirement = Animate("build", Corpus(Requirement));
+		Steps(requirement, "0-1 checkout_req", "1-2 payment_req");
+		Tracks(
+			requirement,
+			"checkout_req opacity 0s=0, 0.5s=1/ease-out",
+			"checkout_service opacity 0s=0, 0.5s=1/ease-out",
+			"payment_req opacity 1s=0, 1.5s=1/ease-out",
+			"checkout_req-->payment_req opacity 1s=0, 1.5s=1/ease-out",
+			"checkout_service-->payment_req opacity 1s=0, 1.5s=1/ease-out");
 	}
 
 	[Test]
-	public void ABlockAutoFlowsTheLongestPathAndAComposite()
+	public void ANamespaceOrASubgraphComesWithItsFirstMember()
 	{
-		Tracks(Animate("auto", Block),
-			"Client-->API dash 0s=[9 5]@0, 1s=[9 5]@-42",
-			"API-->Queue dash 0s=[9 5]@0, 1s=[9 5]@-42",
-			"Queue-->Worker dash 0s=[9 5]@0, 1s=[9 5]@-42",
-			"Worker-->DB dash 0s=[9 5]@0, 1s=[9 5]@-42");
+		var classes = Animate("build", "classDiagram\n  namespace Shop {\n    class Cart\n  }\n  Customer --> Cart");
+		Tracks(
+			classes,
+			"Customer opacity 0s=0, 0.5s=1/ease-out",
+			"Cart opacity 1s=0, 1.5s=1/ease-out",
+			"Shop opacity 1s=0, 1.5s=1/ease-out",
+			"Customer-->Cart opacity 1s=0, 1.5s=1/ease-out");
 
-		// A composite block is a group, which comes with its first block.
-		var build = Mermaid.Default.Parse(Source("build", Composite)).Animation!;
-		Shown(build).Should().Equal(["A", "B G 1-A-B", "C 1-B-C"]);
+		var er = Animate("build", "erDiagram\n  subgraph Billing\n    INVOICE\n  end\n  CUSTOMER ||--o{ INVOICE : pays");
+		Tracks(
+			er,
+			"CUSTOMER opacity 0s=0, 0.5s=1/ease-out",
+			"INVOICE opacity 1s=0, 1.5s=1/ease-out",
+			"Billing opacity 1s=0, 1.5s=1/ease-out",
+			"CUSTOMER-->INVOICE opacity 1s=0, 1.5s=1/ease-out");
 	}
 
 	[Test]
-	public void AUseCaseRouteNamesARelationshipByItsEndsAndItsLabel()
+	public void AutoFlowsAlongTheLongestPathOfEachType()
 	{
-		var animation = Animate(UsecaseStory, Usecase);
-
-		Steps(animation, "0-1 The customer checks out Customer>Checkout", "1-2 include Checkout>Browse", "2-3 Track delivery");
-		animation.Tracks.Select(t => (t.Target, string.Join(' ', t.Elements.Select(e => e.Id)))).Should().Equal(
-		[
-			("Customer-->Checkout", "edge-1"),
-			("Checkout-->Browse |include|", "edge-4"),
-			("Track", "Track"),
-			("Support-->Track", "edge-3"),
-		]);
-		Tracks(Animate("auto", Usecase),
-			"Customer-->Checkout dash 0s=[9 5]@0, 1s=[9 5]@-42",
-			"Checkout-->Browse dash 0s=[9 5]@0, 1s=[9 5]@-42");
-
-		// A boundary is a group, which comes with its first member.
-		Shown(Mermaid.Default.Parse(Source("build", Usecase)).Animation!).Should().Equal(
-			["Customer Support", "Browse Checkout Track Storefront Fulfilment edge-0 edge-1 edge-2 edge-3", "edge-4"]);
+		Tracks(
+			Animate("auto", Corpus(Class)),
+			"Customer-->Order dash 0s=[9 5]@0, 1s=[9 5]@-42",
+			"Order-->LineItem dash 0s=[9 5]@0, 1s=[9 5]@-42");
+		Tracks(
+			Animate("auto", Corpus(Er)),
+			"CUSTOMER-->ORDER dash 0s=[9 5]@0, 1s=[9 5]@-42",
+			"ORDER-->LINE-ITEM dash 0s=[9 5]@0, 1s=[9 5]@-42");
+		Tracks(
+			Animate("auto", Corpus(Requirement)),
+			"checkout_req-->payment_req dash 0s=[9 5]@0, 1s=[9 5]@-42");
+		Tracks(
+			Animate("preset: auto\nfrom: checkout_service", Corpus(Requirement)),
+			"checkout_service-->payment_req dash 0s=[9 5]@0, 1s=[9 5]@-42");
 	}
 
 	[Test]
-	public void AnAgentflowRouteNamesItsFlowsAndACollapsedOne()
+	public void ARouteNamesARelationInTheDirectionItIsWrittenAndTextMatchesItsLabel()
 	{
-		var animation = Animate(AgentflowStory, Agentflow);
+		var classes = Animate("steps:\n  - travel: Customer -> Order |places|\n  - travel: Payment -> Order", Corpus(Class));
+		classes.Problems.Should().BeEmpty($"{string.Join('\n', classes.Problems)}");
+		Tracks(classes, "Customer-->Order |places| travel 0s+1s dot until 1s", "Payment-->Order travel 1s+1s dot until 2s reverse");
+		Steps(classes, "0-1 places Customer>Order", "1-2 settled by Payment>Order");
+		classes.Tracks[0].Elements.Single().Id.Should().Be("id_Customer_Order_1");
 
-		Steps(animation, "0-1 Release brief → Review Agent brief>reviewer", "1-2 Reviewed and published check>publish", "2-3 changelog_search");
-		animation.Tracks.Where(t => t.Property == AnimationProperty.Travel).Select(t => (t.Target, string.Join(' ', t.Elements.Select(e => e.Id)))).Should().Equal(
-		[
-			("brief-->writer", "L_brief_writer_0"),
-			("writer-->reviewer", "L_writer_reviewer_0"),
-			("check-->ok", "L_check_ok_0"),
-			("ok-->publish", "L_ok_publish_0"),
-		]);
-		Tracks(Animate("auto", Agentflow),
-			"brief-->writer dash 0s=[9 5]@0, 1s=[9 5]@-42",
-			"writer-->reviewer dash 0s=[9 5]@0, 1s=[9 5]@-42");
+		// Animal <|-- Duck is written from Animal, so Duck -> Animal is its reply.
+		var inheritance = Animate("steps:\n  - travel: Duck -> Animal", "classDiagram\n  Animal <|-- Duck");
+		Tracks(inheritance, "Duck-->Animal travel 0s+1s dot until 1s reverse");
 
-		// A collapsed flow is a node that hides what it holds, and an edge to what it hides runs to it.
-		var collapsed = Animate("steps:\n  - travel: Pattern Research -> Review Agent", Collapsed);
-		collapsed.Problems.Should().BeEmpty($"{string.Join('\n', collapsed.Problems)}");
-		collapsed.Tracks.Single().Elements.Single().Id.Should().Be("L_patterns_validate_0");
-		Animate("steps:\n  - show: validate", Collapsed).Problems.Single().Code.Should().Be(AnimationProblemCode.UnknownTarget);
+		var er = Animate("steps:\n  - travel: CUSTOMER -> ORDER |places|\n  - highlight: ORDER -> LINE-ITEM", Corpus(Er));
+		er.Problems.Should().BeEmpty($"{string.Join('\n', er.Problems)}");
+		er.Tracks.Select(t => t.Elements.Single().Id).Should().Equal(["id_entity-CUSTOMER-0_entity-ORDER-1_0", "id_entity-ORDER-1_entity-LINE-ITEM-2_1"]);
+
+		var requirement = Animate("steps:\n  - travel: checkout_service -> payment_req |satisfies|\n  - show: satisfies", Corpus(Requirement));
+		requirement.Problems.Should().BeEmpty($"{string.Join('\n', requirement.Problems)}");
+		requirement.Tracks.Select(t => t.Elements.Single().Id).Should().Equal(["checkout_service-payment_req-1", "checkout_service-payment_req-1"]);
 	}
 
 	[Test]
-	[Arguments("block")]
-	[Arguments("usecase")]
-	[Arguments("agentflow")]
-	public void EachTypeBuildsToItsStill(string type)
+	public void ANameOrATextTheDiagramDoesNotHaveIsAProblemThatSaysWhatItHas()
 	{
-		var source = Source("build", Diagram(type));
-		var animated = Mermaid.Default.Render(source).Animation!;
-		var still = Mermaid.Default.RenderSvg(source, Attributes);
+		var classes = Animate("steps:\n  - show: Custmer", Corpus(Class)).Problems.Single();
+		classes.Code.Should().Be(AnimationProblemCode.UnknownTarget);
+		classes.Message.Should().StartWith("'Custmer' names no node, subgraph or edge of the class diagram");
+		classes.Suggestion.Should().Be("Customer");
 
-		animated.Animation!.Problems.Should().BeEmpty($"{string.Join('\n', animated.Animation.Problems)}");
-		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty($"{string.Join('\n', ManifestRules.Problems(animated.Manifest!, bundle: false))}");
-		animated.FrameAt(animated.Animation.Duration).Should().Be(still);
+		var requirement = Animate("steps:\n  - travel: checkout_service -> payment_req |contains|", Corpus(Requirement)).Problems.Single();
+		requirement.Message.Should().Be("checkout_service has no edge to payment_req with the text 'contains'. Its edges with payment_req have 'satisfies'");
 
-		// At the start every element the build shows is hidden, an edge's label apart from its path, and each step's end
-		// shows more of them.
-		var shown = animated.Animation.Tracks.SelectMany(t => t.Elements).Select(e => e.Id).ToHashSet();
-		var hidden = Enumerable.Range(0, animated.Animation.Steps.Count).Select(n => HiddenLayers(XDocument.Parse(SvgDocuments.Checked(animated.FrameAtStep(n))))).ToList();
-		HiddenLayers(XDocument.Parse(SvgDocuments.Checked(animated.FrameAt(TimeSpan.Zero)))).Should().BeGreaterThanOrEqualTo(shown.Count);
-		hidden.Should().Equal(hidden.Distinct().OrderDescending().ToList());
-		hidden[^1].Should().Be(HiddenLayers(XDocument.Parse(still)));
+		// A class's member and an entity's attribute are no target.
+		Animate("steps:\n  - show: name", Corpus(Er)).Problems.Single().Code.Should().Be(AnimationProblemCode.UnknownTarget);
 	}
 
 	[Test]
-	[Arguments("block", "Worker~mark-0", "1-Client-API")]
-	[Arguments("usecase", "Track~mark-0", "edge-1")]
-	[Arguments("agentflow", "lookup~mark-0", "L_brief_writer_0")]
-	public void BothOutputsPlayTheStory(string type, string mark, string travelled)
+	[Arguments(Class)]
+	[Arguments(Er)]
+	[Arguments(Requirement)]
+	public void BothOutputsPlayEachPresetAndTheLayersStackToTheStill(string corpusCase)
 	{
-		var source = Source(Story(type), Diagram(type));
-		var rendered = Mermaid.Default.Render(source);
-		var animated = rendered.Animation!;
-		using var manifest = JsonDocument.Parse(animated.Manifest!);
-		var still = Mermaid.Default.RenderSvg(source, Attributes);
-
-		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty($"{string.Join('\n', ManifestRules.Problems(animated.Manifest!, bundle: false))}");
-		var layers = manifest.RootElement.GetProperty("layers").EnumerateArray().Select(l => l.GetProperty("id").GetString()).ToList();
-		layers.Should().Contain(mark);
-		layers.Should().Contain(travelled);
-		rendered.Svg.Should().Contain("class=\"stm-animation\"");
-		rendered.Svg.Should().Contain("stm-anim-dot");
-		still.Should().NotContain("stm-anim-");
-		SvgDocuments.Checked(rendered.Svg);
-
-		// Each step's end shows the highlights of its own travels and no other's, and the frame at its end is its still.
-		var steps = animated.Animation!.Steps;
-		var frames = new List<string>();
-		for (var n = 0; n < steps.Count; n++)
+		foreach (var block in new[] { "animation: auto", "animation: build", "animation: trace", "animation: flow", "animation: pulse", Highlights(corpusCase) })
 		{
-			var step = steps[n];
-			var frame = SvgDocuments.Checked(animated.FrameAtStep(n));
-			var travels = animated.Animation.Tracks.Count(t => t.Property == AnimationProperty.Travel && t.Travel!.Begin >= step.Begin && t.Travel.Begin < step.End);
-			Count(frame, "stroke-width=\"4\" stroke-opacity=\"0.6\"").Should().Be(travels, $"step {n}");
-			frame.Should().Be(animated.FrameAt(step.End));
-			frames.Should().NotContain(frame);
-			frames.Add(frame);
+			var source = Framed(block, corpusCase);
+			var rendered = Mermaid.Default.Render(source, Attributes with { Animation = AnimationOptions.Default with { OnProblem = AnimationProblemMode.Refuse } });
+			var animated = NotNull(rendered.Animation);
+
+			var problems = ManifestRules.Problems(animated.Manifest!, bundle: false);
+			problems.Should().BeEmpty($"{block}\n{string.Join('\n', problems)}");
+			animated.Layers.Where(l => !l.Id.StartsWith("static:", StringComparison.Ordinal)).Should().NotBeEmpty(block);
+			var stacked = new[] { animated.Base }.Concat(animated.Layers.Select(l => l.Svg)).SelectMany(AnimatedSvgTests.ElementsInOrder).ToList();
+			var still = Mermaid.Default.RenderSvg(source, Attributes);
+			if (!block.Contains("highlights", StringComparison.Ordinal))
+			{
+				// A highlight's ring and lit links are states the layers draw whole and the still draws only at the end.
+				stacked.Should().Equal(AnimatedSvgTests.ElementsInOrder(still), block);
+			}
+
+			var stylesheet = SvgDocuments.Checked(Mermaid.Default.RenderSvg(source));
+			stylesheet.Should().Contain("class=\"stm-anim stm-anim-0\"", block);
+			stylesheet.Should().Contain("-stm-anim-0", block);
+			for (var step = 0; step < animated.Animation!.Steps.Count; step++)
+			{
+				SvgDocuments.Checked(animated.FrameAtStep(step));
+			}
 		}
 	}
 
 	[Test]
-	[Arguments("block", "path: Client -> API -> Queue")]
-	[Arguments("usecase", "path: Customer -> Checkout -> Browse")]
-	[Arguments("agentflow", "path: Drafting Agent -> Review Agent")]
-	public void EachTypeTakesHighlights(string type, string path)
+	public void TheClassDiagramsBuildFramesShowEachClassWithItsRelationsInTurn()
 	{
-		var source = Source($"highlights:\n  - {path}\n    as: ok", Diagram(type));
-		var rendered = Mermaid.Default.Render(source);
+		var animated = Render("animation: build", Class);
 
-		rendered.Animation!.Animation!.Problems.Should().BeEmpty($"{string.Join('\n', rendered.Animation.Animation.Problems)}");
-		rendered.Svg.Should().Contain("stm-anim-");
-		SvgDocuments.Checked(rendered.Animation.FrameAtStep(0));
+		Hidden(animated.FrameAt(TimeSpan.Zero)).Should().Contain("Customer");
+		var first = Hidden(animated.FrameAtStep(0));
+		first.Should().Equal(["places", "1", "*", "contains", "1", "*", "settled by", "Order", "+String id", "+Date placedAt", "+total() : Money", "LineItem", "+int quantity", "«interface»", "Payment", "+authorise() : bool"], $"{string.Join(" | ", first)}");
+		var second = Hidden(animated.FrameAtStep(1));
+		second.Should().Equal(["contains", "1", "*", "settled by", "LineItem", "+int quantity", "«interface»", "Payment", "+authorise() : bool"], $"{string.Join(" | ", second)}");
+		Hidden(animated.FrameAtStep(2)).Should().BeEmpty();
+		Fading(animated.FrameAt(TimeSpan.FromSeconds(1.25))).Should().Contain("Order");
+		animated.FrameAt(animated.Animation!.Duration).Should().Be(Mermaid.Default.RenderSvg(Framed("animation: build", Class), Attributes));
 	}
 
 	[Test]
-	public void AnIncludeRelationshipTravelsInItsOwnLineColourInBothOutputs()
+	public void TheErDiagramsTraceFramesRunADotAlongEachRelationship()
 	{
-		var source = Source("steps:\n  - travel: Checkout -> Browse |include|", Usecase);
-		var rendered = Mermaid.Default.Render(source);
-		var still = XDocument.Parse(Mermaid.Default.RenderSvg(source, Attributes));
-		var frame = XDocument.Parse(SvgDocuments.Checked(rendered.Animation!.FrameAtStep(0)));
-		var include = Stroke(still.Descendants().Single(e => (string?)e.Attribute("data-id") == "edge-4" && e.Name.LocalName == "path"));
+		var animated = Render("animation: trace", Er);
 
-		include.Should().NotBe(Stroke(still.Descendants().Single(e => (string?)e.Attribute("data-id") == "edge-1" && e.Name.LocalName == "path")));
-		XDocument.Parse(rendered.Svg).Descendants().Where(e => ((string?)e.Attribute("class") ?? "").Contains("stm-anim-trail", StringComparison.Ordinal))
-			.Select(Stroke).Should().Equal([include]);
-		frame.Descendants().Where(e => (string?)e.Attribute("stroke-opacity") == "0.6").Select(Stroke).Should().Equal([include]);
-
-		static string? Stroke(XElement element) => ((string?)element.Attribute("stroke"))?.ToLowerInvariant();
+		animated.Animation!.Steps.Select(s => s.Label).Should().Equal(["places", "contains"]);
+		var moving = SvgDocuments.Checked(animated.FrameAt(TimeSpan.FromSeconds(0.5)));
+		// The cardinality markers draw circles of their own, so a travel's dot is the circle of radius 4.
+		Count(moving, "r=\"4\"").Should().Be(1);
+		Count(moving, "stroke-width=\"4\" stroke-opacity=\"0.6\"").Should().Be(1);
+		var first = SvgDocuments.Checked(animated.FrameAtStep(0));
+		Count(first, "r=\"4\"").Should().Be(0);
+		Count(first, "stroke-width=\"4\" stroke-opacity=\"0.6\"").Should().Be(1);
+		Hidden(first).Should().BeEmpty();
 	}
 
 	[Test]
-	public void ANoteOfAUseCaseIsNoTarget()
+	public void TheRequirementDiagramsHighlightFramesRingANodeAndLightAPath()
 	{
-		var problem = Animate("steps:\n  - show: note-0", "usecase-beta\n  actor A\n  A --> B\n  note for B \"hi\"\n").Problems.Single();
+		var animated = Render(Highlights(Requirement), Requirement);
 
-		problem.Message.Should().Be("'note-0' names no node, subgraph or edge of the use case diagram: write an id or a label the source gives, class:<name>, nodes, edges or a route such as A -> B. Its nodes are A and B");
+		var stylesheet = Mermaid.Default.RenderSvg(Framed(Highlights(Requirement), Requirement));
+		stylesheet.Should().Contain("@keyframes", stylesheet);
+		var layers = animated.Layers.Select(l => l.Id).ToList();
+		layers.Should().Contain("checkout_req");
+		layers.Should().Contain("checkout_service-payment_req-1");
+		var still = Mermaid.Default.RenderSvg(Framed(Highlights(Requirement), Requirement), Attributes);
+		var breathing = SvgDocuments.Checked(animated.FrameAt(TimeSpan.FromSeconds(1)));
+		breathing.Should().NotBe(still);
+		breathing.Should().Contain("scale(1.05", breathing);
 	}
 
-	private static string Diagram(string type) => type switch
+	private static string Highlights(string corpusCase) => corpusCase switch
 	{
-		"block" => Block,
-		"usecase" => Usecase,
-		_ => Agentflow,
+		Class => "animation:\n  highlights:\n    - node: Order\n      as: warn\n    - path: Customer -> Order -> LineItem\n    - flow: Order -> Payment",
+		Er => "animation:\n  highlights:\n    - node: ORDER\n    - path: CUSTOMER -> ORDER |places|\n      as: ok\n    - flow: ORDER -> LINE-ITEM",
+		_ => "animation:\n  highlights:\n    - node: checkout_req\n      as: fail\n    - path: checkout_service -> payment_req |satisfies|\n    - flow: checkout_req -> payment_req",
 	};
 
-	private static string Story(string type) => type switch
+	private static AnimatedSvg Render(string block, string corpusCase) =>
+		NotNull(Mermaid.Default.Render(Framed(block, corpusCase), Attributes).Animation);
+
+	private static string Framed(string block, string corpusCase) => $"---\n{block}\n---\n{Corpus(corpusCase)}";
+
+	private static string Corpus(string corpusCase) =>
+		File.ReadAllText(Path.Combine(Repository.Resolve("corpus"), corpusCase + ".mmd")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+	/// <summary>The texts of a frame inside a group of opacity 0, in document order.</summary>
+	private static List<string> Hidden(string frame) => Texts(frame, opacity => opacity == "0");
+
+	/// <summary>The texts of a frame inside a group of an opacity between 0 and 1, in document order.</summary>
+	private static List<string> Fading(string frame) => Texts(frame, opacity => opacity is not "0" and not "1");
+
+	private static List<string> Texts(string frame, Func<string, bool> opacity)
 	{
-		"block" => BlockStory,
-		"usecase" => UsecaseStory,
-		_ => AgentflowStory,
-	};
-
-	private static string Corpus(string name) => File.ReadAllText(Repository.Resolve("corpus/" + name));
-
-	/// <summary>The elements each step of a build shows, by the time each is fully shown.</summary>
-	private static List<string> Shown(DiagramAnimation animation) =>
-		[.. animation.Steps.Select(step => string.Join(' ', animation.Tracks
-			.Where(t => t.Property == AnimationProperty.Opacity && t.Keyframes[^1].At > step.Begin && t.Keyframes[^1].At <= step.End)
-			.SelectMany(t => t.Elements.Select(e => e.Id))))];
-
-	/// <summary>The groups a frame draws at an opacity of 0.</summary>
-	private static int HiddenLayers(XDocument frame) => frame.Descendants().Count(e => (string?)e.Attribute("opacity") == "0");
+		var document = XDocument.Parse(SvgDocuments.Checked(frame));
+		return [.. document.DescendantNodes().OfType<XText>()
+			.Where(t => t.Parent is { Name.LocalName: not ("style" or "title" or "desc" or "metadata") })
+			.Where(t => t.Value.Trim().Length > 0)
+			.Where(t => t.Ancestors().Any(a => a.Name.LocalName == "g" && (string?)a.Attribute("opacity") is { } value && opacity(value)))
+			.Select(t => t.Value.Trim())];
+	}
 
 	private static int Count(string text, string part)
 	{

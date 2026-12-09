@@ -75,7 +75,7 @@ internal static class ErData
 			var source = relationship.Source;
 			edges.Add(new FlowEdge
 			{
-				Id = $"id_{relationship.EntityA}_{relationship.EntityB}_{i}",
+				Id = EdgeId(relationship, i),
 				Index = i,
 				Start = relationship.EntityA,
 				End = relationship.EntityB,
@@ -91,6 +91,10 @@ internal static class ErData
 
 		return (nodes, edges);
 	}
+
+	/// <summary>The edge id <c>getData</c> gives the relationship at <paramref name="index"/>.</summary>
+	public static string EdgeId(ErDbRelationship relationship, int index) =>
+		$"id_{relationship.EntityA}_{relationship.EntityB}_{index.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
 
 	/// <summary>The arrow type of a cardinality: its <c>relSpec</c> name in lower case.</summary>
 	public static string Arrow(ErCardinality cardinality) => cardinality switch
