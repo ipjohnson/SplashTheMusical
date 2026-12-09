@@ -13,10 +13,9 @@ internal sealed class ClassData
 	private const string DomIdPrefix = "classId-";
 
 	private readonly Stack<string> _namespaceStack = new();
+	private readonly DiagramRenderContext? _context;
 
-	private ClassData()
-	{
-	}
+	private ClassData(DiagramRenderContext? context) => _context = context;
 
 	/// <summary>The classes by id, in the order the db adds them.</summary>
 	public OrderedDictionary<string, ClassDataNode> Classes { get; } = new(StringComparer.Ordinal);
@@ -82,10 +81,11 @@ internal sealed class ClassData
 		}
 	}
 
-	public static ClassData From(ClassDocument document)
+	/// <param name="context">The render that gets a warning for each piece of a member's text sanitizing removes, or <c>null</c>.</param>
+	public static ClassData From(ClassDocument document, DiagramRenderContext? context = null)
 	{
 		ArgumentNullException.ThrowIfNull(document);
-		var data = new ClassData();
+		var data = new ClassData(context);
 		if (data.Read(document.Statements))
 		{
 			foreach (var node in data.Classes.Values)
@@ -127,7 +127,9 @@ internal sealed class ClassData
 				return ReadDefinition(definition);
 			case ClassMemberStatement { Member: { } member } memberStatement:
 				// cleanupLabel sanitizes the text after the colon before addMember reads it.
-				return AddMember(memberStatement.ClassName, FlowchartLabels.Sanitized(member));
+				var position = ClassMemberPosition.Of(memberStatement.MemberPosition, member);
+				var cleaned = SanitizedMember(member, SplitClassName(memberStatement.ClassName).Name, position);
+				return AddMember(memberStatement.ClassName, cleaned, null);
 			case ClassMemberStatement:
 				return true;
 			case ClassAnnotation annotation:
@@ -195,7 +197,7 @@ internal sealed class ClassData
 		{
 			foreach (var member in members)
 			{
-				if (!AddMember(definition.Name, member))
+				if (!AddMember(definition.Name, member, ClassMemberPosition.Of(definition.MemberPositions, member)))
 				{
 					return false;
 				}
@@ -277,19 +279,23 @@ internal sealed class ClassData
 		};
 	}
 
-	private bool AddMember(string className, string member)
+	/// <param name="position">
+	/// The member's line and column in the source, for the warnings of <see cref="SanitizedMember"/>, or <c>null</c> for a
+	/// member that is sanitized already.
+	/// </param>
+	private bool AddMember(string className, string member, (int Line, int Column)? position)
 	{
 		AddClass(className);
 		var node = Classes[SplitClassName(className).Name];
 		var text = ClassMemberText.Trim(member);
 		if (text.StartsWith("<<", StringComparison.Ordinal) && text.EndsWith(">>", StringComparison.Ordinal) && text.Length >= 4)
 		{
-			node.Annotations.Add(FlowchartLabels.Sanitized(text[2..^2]));
+			node.Annotations.Add(Sanitized(text[2..^2]));
 		}
 		else if (text.IndexOf(')', StringComparison.Ordinal) > 0)
 		{
 			// ClassMember's constructor sanitizes the member before parseMember reads it.
-			if (ClassMemberText.Method(FlowchartLabels.Sanitized(text)) is not { } method)
+			if (ClassMemberText.Method(Sanitized(text)) is not { } method)
 			{
 				Error = "Cannot read properties of undefined (reading 'startsWith')";
 				return false;
@@ -299,10 +305,81 @@ internal sealed class ClassData
 		}
 		else if (text.Length > 0)
 		{
-			node.Attributes.Add(ClassMemberText.Attribute(FlowchartLabels.Sanitized(text)));
+			node.Attributes.Add(ClassMemberText.Attribute(Sanitized(text)));
 		}
 
 		return true;
+
+		string Sanitized(string value) => position is { } at ? SanitizedMember(value, node.Id, at) : FlowchartLabels.Sanitized(value);
+	}
+
+	/// <summary>
+	/// <see cref="FlowchartLabels.Sanitized(string)"/> of a member's text, with a warning to the render at the member's
+	/// <paramref name="position"/> for each piece of the text it removes. A generic type written with angle brackets is
+	/// removed as a tag, so the warning gives it in mermaid's <c>~</c> syntax, which draws the brackets.
+	/// </summary>
+	private string SanitizedMember(string text, string className, (int Line, int Column) position)
+	{
+		if (_context is null || !text.Contains('<', StringComparison.Ordinal))
+		{
+			return FlowchartLabels.Sanitized(text);
+		}
+
+		var removed = new List<Range>();
+		var sanitized = FlowchartLabels.Sanitized(text, removed);
+		foreach (var range in removed)
+		{
+			_context.Report(new MermaidDiagnostic(DiagnosticSeverity.Warning, RemovedWarning(text, range, className), position.Line, position.Column));
+		}
+
+		return sanitized;
+	}
+
+	/// <summary>The warning that the piece <paramref name="removed"/> of a member of <paramref name="className"/> is removed as HTML.</summary>
+	private static string RemovedWarning(string text, Range removed, string className)
+	{
+		var message = $"{text[removed]} is removed as HTML from a member of class {className}";
+		return TildeGeneric(text, removed) is { } generic ? $"{message}; write {generic} to show a generic type." : message + ".";
+	}
+
+	/// <summary>
+	/// The generic type the tag at <paramref name="removed"/> is part of, with <c>~</c> for each angle bracket, such as
+	/// <c>List~GameObject~</c> for <c>List&lt;GameObject&gt;</c>: the word before the tag's <c>&lt;</c> and the text to the
+	/// <c>&gt;</c> that closes it. <c>null</c> when the tag is not a start tag, has no word before it or is not closed.
+	/// </summary>
+	private static string? TildeGeneric(string text, Range removed)
+	{
+		var start = removed.Start.GetOffset(text.Length);
+		if (start + 1 >= text.Length || !char.IsAsciiLetter(text[start + 1]))
+		{
+			return null;
+		}
+
+		var word = start;
+		while (word > 0 && (char.IsLetterOrDigit(text[word - 1]) || text[word - 1] is '_' or '.'))
+		{
+			word--;
+		}
+
+		if (word == start)
+		{
+			return null;
+		}
+
+		var depth = 0;
+		for (var i = start; i < text.Length; i++)
+		{
+			if (text[i] == '<')
+			{
+				depth++;
+			}
+			else if (text[i] == '>' && --depth == 0)
+			{
+				return text[word..(i + 1)].Replace('<', '~').Replace('>', '~');
+			}
+		}
+
+		return null;
 	}
 
 	private void AddRelation(ClassRelation relation)
