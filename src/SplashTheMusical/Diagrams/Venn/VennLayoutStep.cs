@@ -296,6 +296,8 @@ internal static class VennLayoutStep
 				var textStyle = new InlineStyle();
 				pathStyle.Set("fill-opacity", "0");
 				RoughDrawable? rough = null;
+				string? fill = null;
+				string? fillOpacity = null;
 				string className;
 				if (datum.Sets.Count == 1)
 				{
@@ -306,6 +308,8 @@ internal static class VennLayoutStep
 
 					var paletteColor = themeColors.Count > 0 ? themeColors[i % themeColors.Count] : null;
 					var baseColor = NonEmpty(custom, "fill") ?? paletteColor ?? Value("primaryColor");
+					fill = baseColor;
+					fillOpacity = custom?.GetValueOrDefault("fill-opacity") ?? "0.1";
 					var strokeColor = NonEmpty(custom, "stroke") ?? baseColor;
 					var strokeWidth = NonEmpty(custom, "stroke-width") ?? JsNumber.ToString(5 * scale);
 					if (hand is not null)
@@ -328,7 +332,7 @@ internal static class VennLayoutStep
 					else
 					{
 						pathStyle.Set("fill", baseColor);
-						pathStyle.Set("fill-opacity", custom?.GetValueOrDefault("fill-opacity") ?? "0.1");
+						pathStyle.Set("fill-opacity", fillOpacity);
 						pathStyle.Set("stroke", strokeColor);
 						pathStyle.Set("stroke-width", strokeWidth);
 						pathStyle.Set("stroke-opacity", "0.95");
@@ -369,6 +373,8 @@ internal static class VennLayoutStep
 					Rule("text", textStyle))
 				{
 					Rough = rough,
+					Fill = fill,
+					FillOpacity = fillOpacity,
 				});
 			}
 
@@ -482,7 +488,7 @@ internal static class VennLayoutStep
 				}
 
 				var debugCircle = debug ? new VennDebugCircle(text.X, text.Y, innerRadius, scale) : null;
-				result.Add(new VennTextAreaDrawing(JsNumber.ToString(areaFontSize) + "px", debugCircle, drawnNodes));
+				result.Add(new VennTextAreaDrawing(JsNumber.ToString(areaFontSize) + "px", debugCircle, drawnNodes) { Sets = area.Sets });
 			}
 
 			return result;

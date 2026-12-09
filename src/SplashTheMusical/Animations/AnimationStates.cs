@@ -46,6 +46,11 @@ internal enum StateOverlayKind
 
 	/// <summary>A <c>note</c>'s bracket clear of the diagram beside its span of messages, with its text.</summary>
 	Note,
+
+	/// <summary>
+	/// The fill of a region a focus lights, such as a Venn diagram's overlap, which shows while a focus lights its element.
+	/// </summary>
+	Region,
 }
 
 /// <summary>
@@ -160,7 +165,7 @@ internal sealed class AnimationStates
 	public bool MovesView => Focus.Any(f => f.Close);
 
 	/// <summary>Whether an overlay is drawn on a node, a participant, an edge or a message, which grows the root by <see cref="StateDrawing.Margin"/>.</summary>
-	public bool HasElementOverlays => Overlays.Any(o => o.OnElement);
+	public bool HasElementOverlays => Overlays.Any(o => o.OnElement && o.Kind != StateOverlayKind.Region);
 
 	/// <summary>The overlays of the element with the id, in drawing order.</summary>
 	public IReadOnlyList<StateOverlay> Of(string ownerId) => _byOwner.TryGetValue(ownerId, out var list) ? list : [];
@@ -271,6 +276,7 @@ internal sealed class AnimationStates
 		if (scope is not null && focus.Count > 0)
 		{
 			lowered = FocusLowering.Dim(lowered, focus, scope, overlays, animation.Duration);
+			lowered = FocusLowering.Light(lowered, focus, scope, overlays, animation.Duration);
 		}
 
 		return new AnimationStates(animation with { Tracks = lowered }, overlays, focus);

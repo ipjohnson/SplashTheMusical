@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Rendering;
 
@@ -9,8 +10,26 @@ namespace SplashTheMusical.Diagrams.Venn;
 /// <c>vennDetector.ts</c>, the parser of <see cref="VennParser"/> and the writer of <see cref="VennWriter"/>, the layout
 /// of <see cref="VennLayoutStep"/> and the renderer of <see cref="VennRenderer"/>, which port <c>vennRenderer.ts</c>.
 /// </summary>
-public sealed class VennModule : DiagramModule<VennDocument, VennLayout>, IDiagramStyles
+public sealed class VennModule : DiagramModule<VennDocument, VennLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => VennAnimation.Scope((VennDocument)document);
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => VennAnimation.Order((VennDocument)document, scope);
+
+	/// <remarks>No steps, and the labelled overlaps ringed and breathing, or else the biggest sets.</remarks>
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from)
+	{
+		IReadOnlyList<ScopeElement> labelled = [.. scope.Regions.Where(r => r.Label.Length > 0)];
+		var lit = labelled.Count > 0 ? labelled : scope.Biggest;
+		return lit.Count > 0 ? new(AnimationAuto.Highlight) { Lit = lit } : new("build");
+	}
+
+	/// <remarks>A set's circle has its fill and stroke. An overlap has neither of its own.</remarks>
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+		VennAnimation.Target((VennLayout)layout, element);
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => VennAnimation.Place((VennLayout)layout, element);
+
 	/// <summary>The message mermaid.js's renderer fails with on a diagram without sets.</summary>
 	internal const string NoSetMessage = "Cannot read properties of undefined (reading 'set')";
 
@@ -43,5 +62,9 @@ public sealed class VennModule : DiagramModule<VennDocument, VennLayout>, IDiagr
 		return VennLayoutStep.Run(document, context);
 	}
 
-	public override void Render(VennDocument document, VennLayout layout, SvgWriter svg, DiagramRenderContext context) => VennRenderer.Render(layout, svg);
+	public override void Render(VennDocument document, VennLayout layout, SvgWriter svg, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		VennRenderer.Render(layout, svg, context.Animation, context.States);
+	}
 }

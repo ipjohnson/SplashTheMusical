@@ -16,6 +16,7 @@ internal sealed partial class AnimationReader
 		"play", "note",
 		"sweep",
 		"move", "expand",
+		"trace",
 	];
 
 	private static readonly string[] StepKeys = [.. ActionNames, "label", "duration"];
@@ -33,7 +34,7 @@ internal sealed partial class AnimationReader
 	private static readonly string[] StreamActionKeys = ["route", "from", "to", "rate", "always"];
 	private static readonly string[] TryKeys = ["route", "reason"];
 	private static readonly string[] MoveKeys = ["cards", "to"];
-	private const string ActionList = "show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, ping, stream, draw, erase, run, try, play, note, sweep, move or expand";
+	private const string ActionList = "show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, ping, stream, draw, erase, run, try, play, note, sweep, move, expand or trace";
 
 	/// <summary>How much longer than a step a <c>speed: slow</c> message takes.</summary>
 	private const double SlowSpeed = 2;
@@ -113,6 +114,7 @@ internal sealed partial class AnimationReader
 		Sweep,
 		Move,
 		Expand,
+		Trace,
 	}
 
 	/// <summary>
@@ -522,14 +524,24 @@ internal sealed partial class AnimationReader
 	}
 
 	/// <summary>
-	/// The highlights <c>auto</c> becomes when the type's auto is one, such as a journey's <c>lowest</c> as <c>fail</c>
-	/// or a mindmap's <c>node</c> on its root, at the place of <paramref name="node"/>, or <c>null</c> when it is a preset.
+	/// The highlights <c>auto</c> becomes when the type's auto is one, such as a journey's <c>lowest</c> as <c>fail</c>,
+	/// a mindmap's <c>node</c> on its root, or a chart's <c>node</c> and <c>path</c> on what its data picks, at the place
+	/// of <paramref name="node"/>, or <c>null</c> when it is a preset.
 	/// </summary>
 	private Node? AutoHighlights(Node node)
 	{
 		OrderedDictionary<string, MermaidValue> highlight;
 		switch (_order?.Auto(null))
 		{
+			case { Preset: AnimationAuto.Highlight, Lit: { Count: > 0 } lit }:
+				var items = new List<MermaidValue>(lit.Count);
+				foreach (var element in lit)
+				{
+					var kind = element.Element.Kind is AnimationElementKind.Edge or AnimationElementKind.Message ? "path" : AnimationAuto.Highlight;
+					items.Add(MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal) { [kind] = MermaidValue.FromString(TargetOf(element)) }));
+				}
+
+				return new Node(MermaidValue.FromItems(items), node.Span, node.Path);
 			case { Preset: AnimationAuto.Lowest }:
 				highlight = new(StringComparer.Ordinal)
 				{
@@ -773,6 +785,12 @@ internal sealed partial class AnimationReader
 					if (kind is ActionKind.Run or ActionKind.Try)
 					{
 						ReadMachine(kind, key, node, actions);
+						continue;
+					}
+
+					if (kind == ActionKind.Trace)
+					{
+						ReadTrace(node, actions);
 						continue;
 					}
 
@@ -1125,6 +1143,68 @@ internal sealed partial class AnimationReader
 			{
 				actions.Add(action);
 			}
+		}
+	}
+
+	/// <summary>
+	/// The actions of <c>trace: Source -&gt; Target</c>: a highlight of every link on a way from the first node to the
+	/// second, in the scope's order, and a focus on them, which lights their ends and dims the rest. A link is on a way when
+	/// the first node reaches its start and its end reaches the second node, each along links in their direction.
+	/// </summary>
+	private void ReadTrace(Node node, List<ActionDraft> actions)
+	{
+		const string Form = "trace: Source -> Target";
+		var links = _scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Edge && e.From is not null && e.To is not null).ToList();
+		if (links.Count == 0)
+		{
+			Report(AnimationProblemCode.PropertyNotApplicable, node, $"the {_scope.TypeName} has no links for trace to follow: write focus or highlight", onKey: true);
+			return;
+		}
+
+		var ends = new List<ScopeElement>();
+		if (Scalar(node.Value) is not { } route || !AnimationScope.IsRoute(route))
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"{Describe(node.Value)} is not a route of two nodes: write {Form}");
+			return;
+		}
+
+		if (_scope.Pair(route, ends, out var suggestion) is { } message)
+		{
+			Report(AnimationProblemCode.UnknownTarget, node, message, suggestion);
+			return;
+		}
+
+		var (source, target) = (ends[0], ends[1]);
+		var reached = Reach(source.SourceId!, l => l.From!, l => l.To!);
+		var reaching = Reach(target.SourceId!, l => l.To!, l => l.From!);
+		var way = links.Where(l => reached.Contains(l.From!) && reaching.Contains(l.To!)).ToList();
+		if (way.Count == 0)
+		{
+			Report(AnimationProblemCode.UnknownTarget, node, $"{_scope.NameOf(source)} has no way to {_scope.NameOf(target)}: trace follows links in their direction, so name a node the first one reaches");
+			return;
+		}
+
+		var targets = way.Select(l => new TargetDraft(TargetOf(l), [l])).ToList();
+		actions.Add(new ActionDraft(ActionKind.Highlight, node, targets, new StateDraft { Text = $"{source.Label} → {target.Label}" }));
+		actions.Add(new ActionDraft(ActionKind.Focus, node, targets, new StateDraft()));
+
+		// The ids a pass from the start reaches along the links, the start among them.
+		HashSet<string> Reach(string start, Func<ScopeElement, string> from, Func<ScopeElement, string> to)
+		{
+			var seen = new HashSet<string>(StringComparer.Ordinal) { start };
+			var queue = new Queue<string>([start]);
+			while (queue.TryDequeue(out var id))
+			{
+				foreach (var link in links)
+				{
+					if (from(link) == id && seen.Add(to(link)))
+					{
+						queue.Enqueue(to(link));
+					}
+				}
+			}
+
+			return seen;
 		}
 	}
 
@@ -3113,6 +3193,11 @@ internal sealed partial class AnimationReader
 		if (step.Actions[0] is { Kind: ActionKind.Callout or ActionKind.Group or ActionKind.Because or ActionKind.Note or ActionKind.Sweep or ActionKind.Move, State.Text: { } note } && !string.IsNullOrWhiteSpace(note))
 		{
 			return note;
+		}
+
+		if (step.Actions[0] is { Kind: ActionKind.Highlight, State.Text: { } way })
+		{
+			return way;
 		}
 
 		if (step.Actions[0] is { Kind: ActionKind.Because, Targets: [{ Elements: [var cause, var effect] }] })

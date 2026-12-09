@@ -139,9 +139,15 @@ internal sealed partial class AnimationReader
 		switch (kind)
 		{
 			case "node" or "biggest" or "lowest":
+				// The data picks nodes, which breathe, or links, such as a sankey diagram's flows, which light as a path does.
 				var drafts = kind == "node"
 					? ReadTargets(target, "node", null)
-					: [.. Ranked(kind).Select(e => new TargetDraft(TargetOf(e), [e]))];
+					: [.. Ranked(kind).Where(e => !IsLink(e)).Select(e => new TargetDraft(TargetOf(e), [e]))];
+				if (kind != "node")
+				{
+					LightPath([.. Ranked(kind).Where(IsLink).Select(e => new TargetDraft(TargetOf(e), [e]))]);
+				}
+
 				foreach (var draft in drafts)
 				{
 					var nodes = new TargetDraft(draft.Target, draft.Elements.Where(e => e.Element.Kind is AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant).ToList());
@@ -173,27 +179,7 @@ internal sealed partial class AnimationReader
 
 				break;
 			case "path":
-				var hops = ReadTargets(target, "path", ActionKind.Travel);
-				foreach (var hop in hops)
-				{
-					Lit(hop, AnimationProperty.Role, target, taken, lit, b => b.Key(TimeSpan.Zero, RoleValue(role ?? HighlightAccent), null));
-				}
-
-				// The sheen runs the hops one after another in each cycle, each lit until the cycle ends.
-				var sheen = hops.Where(h => taken.Add((h.Target, AnimationProperty.Travel))).ToList();
-				for (var k = 0; k < cycles && sheen.Count > 0; k++)
-				{
-					var (start, length) = Part(intro, loop, k, cycles);
-					for (var h = 0; h < sheen.Count; h++)
-					{
-						var (begin, span) = Part(start, length, h, sheen.Count);
-						if (TravelBuilder(sheen[h], target, begin, span, dot: false, until: Add(start, length)).ToTrack() is { } track)
-						{
-							lit.Add(track);
-						}
-					}
-				}
-
+				LightPath(ReadTargets(target, "path", ActionKind.Travel));
 				break;
 			default:
 				foreach (var hop in ReadTargets(target, "flow", ActionKind.Flow))
@@ -213,7 +199,33 @@ internal sealed partial class AnimationReader
 
 				break;
 		}
+
+		// The links lit in the role's colour, and a sheen that runs the hops one after another in each cycle, each lit
+		// until the cycle ends.
+		void LightPath(List<TargetDraft> hops)
+		{
+			foreach (var hop in hops)
+			{
+				Lit(hop, AnimationProperty.Role, target, taken, lit, b => b.Key(TimeSpan.Zero, RoleValue(role ?? HighlightAccent), null));
+			}
+
+			var sheen = hops.Where(h => taken.Add((h.Target, AnimationProperty.Travel))).ToList();
+			for (var k = 0; k < cycles && sheen.Count > 0; k++)
+			{
+				var (start, length) = Part(intro, loop, k, cycles);
+				for (var h = 0; h < sheen.Count; h++)
+				{
+					var (begin, span) = Part(start, length, h, sheen.Count);
+					if (TravelBuilder(sheen[h], target, begin, span, dot: false, until: Add(start, length)).ToTrack() is { } track)
+					{
+						lit.Add(track);
+					}
+				}
+			}
+		}
 	}
+
+	private static bool IsLink(ScopeElement element) => element.Element.Kind is AnimationElementKind.Edge or AnimationElementKind.Message;
 
 	/// <summary>The elements the data picks for <c>biggest</c> or <c>lowest</c>, or none when the type has no data.</summary>
 	private IReadOnlyList<ScopeElement> Ranked(string kind) => kind == "lowest" ? _scope.Lowest : _scope.Biggest;

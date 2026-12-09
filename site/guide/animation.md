@@ -8,7 +8,8 @@ STM animates flowcharts, sequence diagrams, ZenUML diagrams, state diagrams, blo
 and C4 diagrams, and class, ER and requirement diagrams, whose relations a route names by their ends. It animates gantt
 charts, timelines and user journeys too, whose tasks and periods are named by their text or their number, such as
 `task:2`, and a gantt chart's `sweep` moves a playhead through its plan. A git graph's commits land in order. It moves a
-kanban board's cards between columns, and opens a mindmap's or a tree view's branches. Each example below is the SVG
+kanban board's cards between columns, and opens a mindmap's or a tree view's branches. Treemaps, and Venn, packet and
+sankey diagrams name their tiles, sets, fields and nodes by their text. Each example below is the SVG
 `stm render` writes from the source shown
 above it, with the control bar this site draws. Each diagram plays as soon as it is shown. After its last step it
 holds the final state for a rest and plays again, without the leading steps that only reveal the diagram.
@@ -207,6 +208,18 @@ tree view's node is named by its path, such as `src/lib`, or its name.
 <<< @/public/animation/mindmap-expand.mmd{yaml}
 
 <AnimatedDiagram name="mindmap-expand" />
+
+## Charts
+
+A treemap's tiles and sections, a Venn diagram's sets and overlaps and a packet's fields are named by their text, or by
+their number where a text repeats, such as `tile:2` or `field:3`. A Venn overlap is also named by its sets, such as
+`Desirable&Feasible`, and a `focus` on it lights its region. A sankey diagram's flows are named by their ends, and
+`trace: Gas -> Industry` lights every flow on a way between two nodes and dims the rest. `animation: auto` and
+`highlights: [biggest]` ring the biggest tile, field or set, or light the biggest flow, and `[lowest]` the smallest.
+
+<<< @/public/animation/sankey-trace.mmd{yaml}
+
+<AnimatedDiagram name="sankey-trace" />
 
 ## Architecture and C4 diagrams
 

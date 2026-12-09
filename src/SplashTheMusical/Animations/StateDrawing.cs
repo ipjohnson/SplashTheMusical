@@ -47,7 +47,10 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 
 	public AnimationRoles Roles => roles;
 
-	/// <summary>Whether the element with the id has an overlay to draw after it.</summary>
+	/// <summary>
+	/// Whether the element with the id has an overlay to draw after it. A region a focus lights is drawn before the element,
+	/// by <see cref="WriteRegion"/>, so it counts for neither.
+	/// </summary>
 	public bool Draws(string ownerId) => Draws(ownerId, behind: false);
 
 	/// <summary>Whether the node with the id has replicas to draw before it.</summary>
@@ -57,7 +60,7 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 	{
 		foreach (var overlay in states.Of(ownerId))
 		{
-			if (overlay.OnElement && (overlay.Kind == StateOverlayKind.Replica) == behind && (all || overlay.ShownAtEnd))
+			if (overlay.OnElement && overlay.Kind != StateOverlayKind.Region && (overlay.Kind == StateOverlayKind.Replica) == behind && (all || overlay.ShownAtEnd))
 			{
 				return true;
 			}
@@ -205,6 +208,24 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 		}
 	}
 
+	/// <summary>
+	/// Writes the region a focus lights of the element with the id, drawn by <paramref name="write"/> in the writer's
+	/// current coordinates.
+	/// </summary>
+	public void WriteRegion(SvgWriter svg, string ownerId, Action<SvgWriter> write)
+	{
+		ArgumentNullException.ThrowIfNull(write);
+		foreach (var overlay in states.Of(ownerId))
+		{
+			if (overlay.Kind == StateOverlayKind.Region && (all || overlay.ShownAtEnd))
+			{
+				Begin(svg, overlay);
+				write(svg);
+				End(svg, overlay);
+			}
+		}
+	}
+
 	private void WriteCut(SvgWriter svg, double x, double y)
 	{
 		var paint = roles[AnimationRole.Fail];
@@ -248,6 +269,7 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 			StateOverlayKind.Ghost => "stm-state stm-state-ghost",
 			StateOverlayKind.Replica => "stm-state stm-state-replica",
 			StateOverlayKind.Replicas => "stm-state stm-state-replicas",
+			StateOverlayKind.Region => "stm-state stm-state-region",
 			_ => "stm-state stm-state-count",
 		});
 	}

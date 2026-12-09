@@ -1,0 +1,16 @@
+---
+animation:
+  steps:
+    - label: Coal reaches the homes
+      travel: Coal -> Electricity -> Homes
+    - label: Everything the gas feeds into industry
+      trace: Gas -> Industry
+    - label: Industry runs short
+      mark: { Industry: warn }
+---
+sankey
+Coal,Electricity,40
+Gas,Electricity,30
+Electricity,Homes,50
+Electricity,Industry,20
+Gas,Industry,10

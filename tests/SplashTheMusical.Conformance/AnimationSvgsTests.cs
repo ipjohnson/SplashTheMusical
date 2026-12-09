@@ -152,6 +152,11 @@ public class AnimationSvgsTests
 		("mindmap/expand", $"---\nanimation:\n  steps:\n    - expand: Origins\n    - expand: Research\n      focus: Research\n---\n{MindmapTree}"),
 		("treeview/auto", $"---\nanimation: auto\n---\n{TreeViewFiles}"),
 		("treeview/expand", $"---\nanimation:\n  steps:\n    - expand: /\n    - focus: src\n---\n{TreeViewFiles}"),
+		("treemap/steps", $"---\nanimation:\n  steps:\n    - show: Electronics\n      highlight: Phones\n    - mark: {{ tile:3: ok }}\n      focus: Clothing\n    - badge: {{ at: Services, text: flat, as: info }}\n---\n{Treemap}"),
+		("treemap/auto", $"---\nanimation: auto\n---\n{Treemap}"),
+		("venn/focus", $"---\nanimation:\n  steps:\n    - highlight: Viable\n    - focus: Buildable\n    - mark: {{ Viable: warn }}\n      focus: Desirable&Viable\n---\n{Venn}"),
+		("venn/build", $"---\nanimation: build\n---\n{Venn}"),
+		("packet/steps", $"---\nanimation:\n  steps:\n    - highlight: Source Port\n    - mark: {{ field:2: fail }}\n      focus: Checksum\n    - badge: {{ at: Length, text: 16 bits }}\n---\n{Packet}"),
 	];
 
 	private const string KanbanBoard = """
@@ -182,6 +187,40 @@ public class AnimationSvgsTests
 		    lib/
 		      util.ts
 		  README.md
+		""";
+
+	private const string Treemap = """
+		treemap-beta
+		"Products"
+		    "Electronics"
+		        "Phones": 50
+		        "Computers": 30
+		    "Clothing"
+		        "Men's": 40
+		        "Women's": 20
+		"Services": 35
+		""";
+
+	// corpus/venn/docs-venn-001.mmd, with an overlap without a label
+	private const string Venn = """
+		venn-beta
+		  title What makes a good feature
+		  set Desirable
+		  set Feasible
+		  set Viable
+		  union Desirable,Feasible["Buildable"]
+		  union Feasible,Viable["Sustainable"]
+		  union Desirable,Viable
+		""";
+
+	// corpus/packet/mermaider-packet-udp.mmd
+	private const string Packet = """
+		packet-beta
+		title UDP Header
+		0-15: "Source Port"
+		16-31: "Destination Port"
+		32-47: "Length"
+		48-63: "Checksum"
 		""";
 
 	// corpus/agentflow/docs-agentflow-004.mmd

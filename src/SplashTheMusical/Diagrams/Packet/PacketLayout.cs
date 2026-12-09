@@ -9,6 +9,8 @@ namespace SplashTheMusical.Diagrams.Packet;
 /// </summary>
 public sealed class PacketLayout : DiagramLayout
 {
+	private List<(double Start, double End)>? _fields;
+
 	internal PacketLayout(double width, double? height, SvgViewBox viewBox)
 		: base(width, height)
 	{
@@ -32,6 +34,12 @@ public sealed class PacketLayout : DiagramLayout
 
 	/// <summary>The font size of <c>.packetTitle</c> in pixels.</summary>
 	internal double TitleFontSize { get; init; }
+
+	/// <summary>The document laid out, whose blocks are the fields an animation names.</summary>
+	internal PacketDocument? Document { get; set; }
+
+	/// <summary>The first and last bit of each field of <see cref="Document"/>, read when first asked for.</summary>
+	internal IReadOnlyList<(double Start, double End)> Fields => _fields ??= Document is null ? [] : PacketAnimation.Fields(Document);
 }
 
 /// <summary>A <c>rect.packetBlock</c>, its <c>text.packetLabel</c> and the bit numbers above it.</summary>

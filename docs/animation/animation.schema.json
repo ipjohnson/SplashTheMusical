@@ -151,7 +151,7 @@
       "additionalProperties": false
     },
     "highlight": {
-      "description": "One standing highlight: node, path or flow and its target, with an optional role, or biggest or lowest, which the diagram's data picks, such as a journey's highest or lowest-scored tasks.",
+      "description": "One standing highlight: node, path or flow and its target, with an optional role, or biggest or lowest, which the diagram's data picks, such as a journey's highest or lowest-scored tasks or a sankey diagram's biggest flows.",
       "oneOf": [
         { "$ref": "#/$defs/standingHighlight" },
         { "enum": ["biggest", "lowest"] }
@@ -161,11 +161,11 @@
       "type": "object",
       "properties": {
         "biggest": {
-          "description": "Rings and breathes the elements of the highest value, as node does, such as a journey's highest-scored tasks.",
+          "description": "Rings and breathes the nodes of the highest value, as node does, such as a journey's highest-scored tasks or a treemap's biggest tiles, and lights the links of the highest value, as path does, such as a sankey diagram's biggest flows.",
           "const": true
         },
         "lowest": {
-          "description": "Rings and breathes the elements of the lowest value, as node does, such as a journey's lowest-scored tasks.",
+          "description": "Rings and breathes the nodes of the lowest value, as node does, such as a journey's lowest-scored tasks or a packet's narrowest fields, and lights the links of the lowest value, as path does.",
           "const": true
         },
         "node": {
@@ -261,6 +261,10 @@
         "expand": {
           "description": "On a mindmap or a tree view, grows each target node's subtree out of it level by level, each level in an equal share of the step. The subtree is hidden until then, and the subtree of a node a later step expands waits for that step.",
           "$ref": "#/$defs/targets"
+        },
+        "trace": {
+          "description": "Lights every link on a way from one node to another, such as Gas -> Industry: a highlight of each link whose start the first node reaches and whose end reaches the second, along links in their direction, and a focus on them until the step ends.",
+          "type": "string"
         },
         "flow": {
           "description": "Marches dashes along the target edges from this step to the end of the cycle.",
@@ -452,7 +456,8 @@
         { "required": ["note"] },
         { "required": ["sweep"] },
         { "required": ["move"] },
-        { "required": ["expand"] }
+        { "required": ["expand"] },
+        { "required": ["trace"] }
       ]
     },
     "moveAction": {

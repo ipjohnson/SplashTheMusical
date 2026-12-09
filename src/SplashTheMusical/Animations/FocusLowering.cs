@@ -119,21 +119,65 @@ internal static class FocusLowering
 		return tracks;
 	}
 
-	/// <summary>The keys of the factor the focus multiplies the element's opacity by, or <c>null</c> when it never dims it.</summary>
-	private static List<(TimeSpan At, double Factor)>? Factors(IReadOnlyList<FocusChange> focus, AnimationElement element, TimeSpan duration)
+	/// <summary>
+	/// <paramref name="tracks"/> with a <see cref="StateOverlayKind.Region"/> overlay of each element of the scope's
+	/// <see cref="AnimationScope.Regions"/> a focus lights, added to <paramref name="overlays"/>, and its opacity track,
+	/// which fades it in as the focus lights its element and out as the focus ends, as a dim fades.
+	/// </summary>
+	public static List<AnimationTrack> Light(List<AnimationTrack> tracks, IReadOnlyList<FocusChange> focus, AnimationScope scope, List<StateOverlay> overlays, TimeSpan duration)
 	{
-		static double Of(FocusChange change, AnimationElement element) => change.Lit.Count > 0 && !change.Lit.Contains(element) ? Dimmed : 1;
+		foreach (var region in scope.Regions)
+		{
+			var element = region.Element;
+			if (Keys(focus, c => c.Lit.Contains(element) ? 1 : 0, duration) is not { } keys)
+			{
+				continue;
+			}
 
-		if (!focus.Any(c => Of(c, element) < 1))
+			var overlay = new StateOverlay(element.Id + "~region", element, StateOverlayKind.Region);
+			foreach (var change in focus)
+			{
+				overlay.Changes.Add((change.At, change.Lit.Contains(element)));
+			}
+
+			overlays.Add(overlay);
+			var frames = keys.Select(k => new AnimationKeyframe(k.At, new AnimationNumber(k.Factor), AnimationEase.Linear)).ToList();
+			tracks.Add(new AnimationTrack
+			{
+				Target = overlay.Id,
+				Elements = [new AnimationElement(overlay.Id, AnimationElementKind.Overlay)],
+				Property = AnimationProperty.Opacity,
+				Keyframes = frames,
+				Begin = frames[0].At,
+				End = frames[^1].At,
+			});
+		}
+
+		return tracks;
+	}
+
+	/// <summary>The keys of the factor the focus multiplies the element's opacity by, or <c>null</c> when it never dims it.</summary>
+	private static List<(TimeSpan At, double Factor)>? Factors(IReadOnlyList<FocusChange> focus, AnimationElement element, TimeSpan duration) =>
+		focus.Any(c => Dims(c, element) < 1) ? Keys(focus, c => Dims(c, element), duration) : null;
+
+	private static double Dims(FocusChange change, AnimationElement element) => change.Lit.Count > 0 && !change.Lit.Contains(element) ? Dimmed : 1;
+
+	/// <summary>
+	/// The keys of a value <paramref name="of"/> gives each change of the focus, each change fading over <see cref="Fade"/>
+	/// or until the next, or <c>null</c> when the value is 0 at every change.
+	/// </summary>
+	private static List<(TimeSpan At, double Factor)>? Keys(IReadOnlyList<FocusChange> focus, Func<FocusChange, double> of, TimeSpan duration)
+	{
+		if (focus.All(c => of(c) == 0))
 		{
 			return null;
 		}
 
-		var keys = new List<(TimeSpan At, double Factor)> { (TimeSpan.Zero, Of(focus[0], element)) };
+		var keys = new List<(TimeSpan At, double Factor)> { (TimeSpan.Zero, of(focus[0])) };
 		for (var i = 1; i < focus.Count; i++)
 		{
-			var before = Of(focus[i - 1], element);
-			var after = Of(focus[i], element);
+			var before = of(focus[i - 1]);
+			var after = of(focus[i]);
 			if (before == after)
 			{
 				continue;
