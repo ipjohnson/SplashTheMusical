@@ -14,6 +14,27 @@ per-type reports `mise run parity` writes to `.artifacts/parity`, and adds their
 file holds the reports. `mise run site-build` and `mise run site-dev` run `mise run parity` when the folder is missing,
 so run it again after a change to see the current rates, and the site workflow runs it before each build. The compare section has one page per file of `corpus/l4`.
 
+## C# samples
+
+`SiteSampleTests` in `tests/SplashTheMusical.Tests/Site` compiles every fenced `csharp` block of a Markdown file under
+`site/` against the built assemblies, so CI fails on a sample that does not compile. The failure names the page, the
+line and the compiler's message.
+
+A block compiles as the top-level statements of a program, after its own `using` directives. It may use the namespaces
+of a .NET 10 web app's implicit usings without a `using`, such as `System.Linq` and
+`Microsoft.Extensions.DependencyInjection`, and the namespace `SplashTheMusical`. It may also use `source`, a Mermaid
+source string, and `services`, the app's `IServiceCollection`. `SiteSamples.Prelude` declares them.
+
+A word after `csharp` in the fence, separated by a space, changes that:
+
+| Fence | The block |
+|---|---|
+| ` ```csharp continues ` | Joins the program of the C# block before it on the page, so it uses that block's usings, names and types. |
+| ` ```csharp no-compile ` | Is not compiled. Keep it for a fragment that cannot be a program, and say on the page why. |
+
+VitePress drops a word after a space, so the page shows the block as plain C#. Write no word after a colon, such as
+`csharp:no-compile`, which VitePress takes as the name of an unknown language.
+
 ## Playground
 
 `playground.md` is a page where a visitor types a source and STM and mermaid.js each draw it. STM runs in the browser:
@@ -53,16 +74,17 @@ seeks and steps the SVG's animations through the Web Animations API, as `docs/an
 
 The comparison section reads the data `tools/site/snapshot.mjs` writes. The site workflow keeps it in the ref
 `refs/site-data`, which is not a branch, so a clone of the repository does not fetch it. On each push to main, CI's
-`l4` job uploads the rasters and scores as the `comparison` artifact. When the `l4` job ends, CI's `site` job starts the
-site workflow, which does not wait for CI's other macOS jobs. The site workflow adds the artifact to the data as a
-snapshot, pushes the ref, copies the data to `public/data` and deploys the site. CI runs on main can end out of order,
-so the workflow builds the site from main's latest commit and leaves out a snapshot of a commit older than the newest
-one.
+`gate` job writes the label report, `stm/labels.json`, with STM's SVGs, and its `l4` job uploads the rasters, scores
+and label report as the `comparison` artifact. When the `l4` job ends, CI's `site` job starts the site workflow, which
+does not wait for CI's other macOS jobs. The site workflow adds the artifact to the data as a snapshot, pushes the ref,
+copies the data to `public/data` and deploys the site. CI runs on main can end out of order, so the workflow builds the
+site from main's latest commit and leaves out a snapshot of a commit older than the newest one. Locally,
+`mise run label-report` writes the label report that `mise run site-snapshot` reads.
 
 | File | Holds |
 |---|---|
 | `snapshots.json` | One entry per snapshot: its id, commit, date, mermaid.js version and per type the outcome counts and mean score |
-| `history/<type>.json` | The threshold and report-only flag of the type, and per case its entries. A case gets an entry when its images, source, score, worst region or outcome change |
+| `history/<type>.json` | The threshold and report-only flag of the type, and per case its entries. A case gets an entry when its images, source, score, worst region, label differences or outcome change |
 | `images/<hh>/<sha256>.png` | Each raster once, by the SHA-256 of its bytes |
 | `sources/<hh>/<sha256>.txt` | Each case source once, by the SHA-256 of its bytes |
 | `issues.json` | The open comparison issues per case, written at deploy time |
@@ -72,3 +94,13 @@ hashes. `score` is the similarity, which decides the outcome. `worst` is the sim
 pixel block and `region` that block's `x`, `y` and `side` in raster pixels, which the case page marks on both images when `worst` is under 1.
 All three are null when a side drew nothing. An entry of a snapshot taken before the worst region has no `worst` and no
 `region`, and the pages then show the similarity alone. A case that leaves the corpus gets one entry with `removed`.
+
+`labels` lists the labels that read differently in STM's facts and mermaid.js's, and is empty when every label matches.
+`LabelReport` in `tests/SplashTheMusical.Conformance` takes them from the L1 and L2 differences of the case: its `label`
+facts, and for flowchart, state, swimlanes, class and sequence, which have none, the text field of the facts that hold
+drawn text, such as a class's `attribute`. Each item has `level`, `fact`, the fact's kind and the fields that name what
+the text belongs to, `oracle` and `stm`, each side's text or null when that side has no text to pair with the other's,
+and `ledger`, the `category`, `issue` and `comment` of the ledger entry of the case and level, or null. gitGraph's
+generated commit ids are left out, because mermaid.js draws random digits there. The case page lists the differences,
+and the type page marks the cases that have any and filters for them, whatever their outcome. An entry of a snapshot
+taken before the label report has no `labels`, and the pages then say the labels were not compared.

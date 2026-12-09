@@ -1,12 +1,6 @@
 # The state cases whose dagre graphs differ from the ones mermaid.js handed dagre, in corpus/state/*.dagre.txt.
 # StateDagreInputTests fails when another case differs and when a listed case no longer does. A line without a
 # leading '#' and without a space is a case under the issue line above it. Hand-drawn cases are not compared.
-# STM drops the two characters \n from a Markdown edge label, where mermaid.js keeps them as text, so the label is
-# narrower or wraps to fewer lines.
-bug #166
-e2e-state-diagram-nightly-check-should-render-a-transition-descriptions-with-new-lines
-e2e-state-diagram-v2-nightly-check-v2-should-render-a-transition-descriptions-with-new-lines
-mermaider-rfc-migration-lifecycle
 # A note line that starts with an unfinished tag keeps other text than mermaid.js, so the note has another size.
 bug #334
 fuzz-84b5d01ea030dd20

@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Diagrams.Flowchart;
 
 namespace SplashTheMusical.Diagrams.Class;
 
@@ -38,7 +39,7 @@ internal sealed class ClassMemberText
 	{
 		var text = Trim(member);
 		var isAnnotation = text.StartsWith("<<", StringComparison.Ordinal) && text.EndsWith(">>", StringComparison.Ordinal);
-		return !isAnnotation && text.IndexOf(')', StringComparison.Ordinal) > 0 && Method(text) is null;
+		return !isAnnotation && text.IndexOf(')', StringComparison.Ordinal) > 0 && Method(FlowchartLabels.Sanitized(text)) is null;
 	}
 
 	/// <summary>

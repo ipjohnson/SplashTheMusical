@@ -3,7 +3,7 @@ using SplashTheMusical.Animations;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// Writes STM's stylesheet output of animated flowcharts, sequence, class, ER and requirement diagrams, with
+/// Writes STM's stylesheet output of animated flowcharts, sequence, state, class, ER and requirement diagrams, with
 /// <see cref="AnimatedSvg.FrameAt"/> at sampled times and <see cref="AnimatedSvg.FrameAtStep"/> at each step, for
 /// <c>tools/oracle/same-picture-animation.mjs</c>, which holds Chromium's paused animation to them. Each case is a folder
 /// with <c>stylesheet.svg</c>, <c>time-&lt;ms&gt;.svg</c> per sampled time and <c>step-&lt;n&gt;.svg</c> per step.
@@ -112,6 +112,10 @@ public class AnimationSvgsTests
 		("flowchart/highlights", $"---\nanimation:\n  highlights:\n    - flow: Start -> Check -> Done\n    - node: C\n      as: fail\n    - path: Start -> C -> D\n      as: ok\n---\n{Flowchart}"),
 		("flowchart/highlights-steps", $"---\nanimation:\n  steps:\n    - show: [B]\n    - travel: Start -> Check\n      label: Checked\n    - highlight: Done\n  highlights:\n    - node: Check\n    - path: Start -> Check -> Done\n---\n{Flowchart}"),
 		("sequence/highlights", $"---\nanimation:\n  highlights:\n    - node: S\n      as: warn\n    - path: Client -> S\n    - flow: S -> Client\n---\n{Sequence}"),
+		("state/run-try", $"---\n{Machine}\n---\n{StateMachine}"),
+		("state/auto", $"---\nanimation: auto\n---\n{StateMachine}"),
+		("state/composite-build", $"---\nanimation: build\n---\n{CompositeMachine}"),
+		("state/composite-run", $"---\n{CompositeRun}\n---\n{CompositeMachine}"),
 		.. new[] { "auto", "build", "trace", "pulse" }.SelectMany(preset => new[]
 		{
 			($"class/{preset}", $"---\nanimation: {preset}\n---\n{ClassDiagram}"),
@@ -157,6 +161,50 @@ public class AnimationSvgsTests
 		  }
 		  checkout_req - contains -> payment_req
 		  checkout_service - satisfies -> payment_req
+		""";
+
+	private const string StateMachine = """
+		stateDiagram-v2
+		  [*] --> Idle
+		  Idle --> Loading : fetch
+		  Loading --> Ready : ok
+		  Loading --> Error : timeout
+		  Error --> Idle : retry
+		""";
+
+	private const string Machine = """
+		animation:
+		  steps:
+		    - label: A fetch that times out
+		      run: "[*] -> Idle -> Loading -> Error"
+		    - label: Retry, and this time it loads
+		      run: Error -> Idle -> Loading -> Ready
+		    - label: Ready cannot go straight to Error
+		      try: { route: Ready -> Error, reason: no transition }
+		    - try: { route: Idle -> Loading, reason: offline }
+		""";
+
+	private const string CompositeMachine = """
+		%%{init: {"layout": "dagre"}}%%
+		stateDiagram-v2
+		  [*] --> Idle
+		  Idle --> Active : start
+		  state Active {
+		    [*] --> Working
+		    Working --> Paused : pause
+		    Paused --> Working : resume
+		    Working --> [*] : finish
+		  }
+		  Active --> Done : close
+		  Done --> [*]
+		""";
+
+	private const string CompositeRun = """
+		animation:
+		  steps:
+		    - run: "[*] -> Idle -> Active -> Working -> Paused"
+		    - run: Paused -> Working -> [*] -> Done
+		    - try: { route: Done -> Idle, reason: final }
 		""";
 
 	/// <summary>Cases drawn in a look whose nodes and participants cast shadows, by the name of its folder.</summary>

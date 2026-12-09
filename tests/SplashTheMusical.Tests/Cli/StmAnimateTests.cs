@@ -151,7 +151,7 @@ public class StmAnimateTests
 			stderr.Should().BeEmpty();
 			stdout.Should().Be(
 				$"{path}:4:19: error STM-A001: 'Clinet' names no node, subgraph or edge of the flowchart: write an id or a label the source gives, class:<name>, nodes, edges or a route such as A -> B. Its nodes are Client, API and DB (did you mean 'Client'?)\n"
-				+ $"{path}:6:7: error STM-A005: 'loop' is not a key of a step: write show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, ping, stream, draw, erase, label and duration\n");
+				+ $"{path}:6:7: error STM-A005: 'loop' is not a key of a step: write show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, ping, stream, draw, erase, run, try, label and duration\n");
 		}
 		finally
 		{

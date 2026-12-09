@@ -178,6 +178,50 @@ internal static class ClassFacts
 	private static string Text(string text, bool html) =>
 		FlowchartLabels.Text(!html && text.StartsWith('\\') ? text[1..] : text, FlowchartLabelType.Markdown, html);
 
-	/// <summary>The extractor's <c>decode</c>: entity codes and HTML entities decoded, tags dropped and <c>&lt;br&gt;</c> read as a space.</summary>
-	private static string Decode(string text) => FlowchartLabels.Text(text, FlowchartLabelType.Text, true);
+	/// <summary>
+	/// The oracle's <c>decode</c>: each <c>&lt;br&gt;</c>, <c>&lt;br/&gt;</c> or <c>&lt;br /&gt;</c> becomes a space, and
+	/// the text is set as innerHTML and read back as textContent, so <c>\n</c> stays text.
+	/// </summary>
+	private static string Decode(string text)
+	{
+		var spaced = new System.Text.StringBuilder(text.Length);
+		var span = text.AsSpan();
+		for (var i = 0; i < span.Length; i++)
+		{
+			var length = BreakTagLength(span[i..]);
+			if (length > 0)
+			{
+				spaced.Append(' ');
+				i += length - 1;
+			}
+			else
+			{
+				spaced.Append(span[i]);
+			}
+		}
+
+		return FlowchartLabels.HtmlTextOf(spaced.ToString());
+	}
+
+	/// <summary>The length of the match of <c>/&lt;br\s*\/?&gt;/i</c> at the start of <paramref name="text"/>, or 0.</summary>
+	private static int BreakTagLength(ReadOnlySpan<char> text)
+	{
+		if (text.Length < 4 || text[0] != '<' || !text[1..3].Equals("br", StringComparison.OrdinalIgnoreCase))
+		{
+			return 0;
+		}
+
+		var at = 3;
+		while (at < text.Length && char.IsWhiteSpace(text[at]))
+		{
+			at++;
+		}
+
+		if (at < text.Length && text[at] == '/')
+		{
+			at++;
+		}
+
+		return at < text.Length && text[at] == '>' ? at + 1 : 0;
+	}
 }

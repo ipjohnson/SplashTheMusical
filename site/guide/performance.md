@@ -26,7 +26,7 @@ var uncached = new Mermaid(styleCache: MermaidStyleCache.None);
 injection registers its own `IMermaidStyleCache` before or after `AddSplashTheMusical`, and the `Mermaid` it registers
 takes it:
 
-```csharp
+```csharp continues
 services.AddSingleton<IMermaidStyleCache>(new MermaidStyleCache(capacity: 16));
 services.AddSplashTheMusical();
 ```
@@ -40,7 +40,7 @@ returns for a key styles that `create` made for an equal key. It may call `creat
 `ResolveStyles` resolves a document's styles through the cache. A later render that passes them in
 `RenderOptions.Styles` uses them without asking the cache:
 
-```csharp
+```csharp continues
 var document = light.Parse(source);
 MermaidStyles styles = light.ResolveStyles(document);
 string svg = light.RenderSvg(document, new RenderOptions { Styles = styles });
@@ -80,6 +80,8 @@ using System.Buffers;
 
 var buffer = new ArrayBufferWriter<byte>();
 Mermaid.Default.RenderSvg(Mermaid.Default.Parse(source), buffer);
+
+using var output = Console.OpenStandardOutput();
 output.Write(buffer.WrittenSpan);
 ```
 

@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.State;
@@ -9,9 +10,17 @@ namespace SplashTheMusical.Diagrams.State;
 /// <see cref="StateParser"/> and the writer of <see cref="StateWriter"/>. <see cref="StateLayoutStep"/> lays it out with the
 /// engine <see cref="GraphLayoutChoice"/> picks, as flowchart does, and <see cref="Flowchart.FlowchartRenderer"/> draws it.
 /// </summary>
-public sealed class StateModule : DiagramModule<StateDocument, StateLayout>, IDiagramStyles, IStrictStylingModule
+public sealed class StateModule : DiagramModule<StateDocument, StateLayout>, IDiagramStyles, IStrictStylingModule, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
 	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => StateStrict.Strip((StateDocument)document, styler);
+
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => Animations.AnimationScope.Of((StateDocument)document);
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
+		AnimationOrder.Graph(scope, scope.Children, from, scope.Entries);
+
+	/// <remarks>A state machine runs every transition in order, each a step.</remarks>
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => new(AnimationAuto.Run);
 
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => StateStyles.Rules(config);
 
@@ -43,6 +52,23 @@ public sealed class StateModule : DiagramModule<StateDocument, StateLayout>, IDi
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
-		Flowchart.FlowchartRenderer.Render(layout.Root, layout.Title, Flowchart.EdgeLabelBackground.InLook(layout.Style, context), svg, context.SvgId, context.Checkpoint, styles: context.Styles);
+		Flowchart.FlowchartRenderer.Render(
+			layout.Root,
+			layout.Title,
+			Flowchart.EdgeLabelBackground.InLook(layout.Style, context),
+			svg,
+			context.SvgId,
+			context.Checkpoint,
+			styles: context.Styles,
+			animation: context.Animation,
+			states: context.States,
+			messages: context.Messages);
 	}
+
+	/// <remarks>A state has the theme's <c>mainBkg</c> and <c>nodeBorder</c>, and a transition its <c>transitionColor</c> and path.</remarks>
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+		Flowchart.FlowchartRenderer.TargetOf(((StateLayout)layout).Root, ((StateLayout)layout).Style, element);
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) =>
+		Flowchart.FlowchartRenderer.PlaceOf(((StateLayout)layout).Root, element, 0, 0);
 }

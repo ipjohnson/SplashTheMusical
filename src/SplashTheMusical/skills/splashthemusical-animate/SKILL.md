@@ -1,13 +1,13 @@
 ---
 name: splashthemusical-animate
-description: Animate a Mermaid flowchart, sequence, class, ER or requirement diagram with SplashTheMusical's animation block in its front matter. Use it when a diagram should show a request travelling, a failure, a recovery or where to look, step by step, and when `stm animate --check` reports a problem.
+description: Animate a Mermaid flowchart, sequence, state, class, ER or requirement diagram with SplashTheMusical's animation block in its front matter. Use it when a diagram should show a request travelling, a failure, a recovery or where to look, step by step, and when `stm animate --check` reports a problem.
 ---
 
 # Animating a Mermaid diagram
 
 SplashTheMusical (STM) reads an `animation:` key in a diagram's front matter and plays it as steps a viewer can pause
 and step through. mermaid.js, GitHub and other renderers ignore the key and draw the still diagram, so the source stays
-valid Mermaid. Flowcharts, sequence diagrams, and class, ER and requirement diagrams animate. Another type reports `the <type> diagram has no animation
+valid Mermaid. Flowcharts, sequence diagrams, state diagrams, and class, ER and requirement diagrams animate. Another type reports `the <type> diagram has no animation
 targets yet`.
 
 ## How to write one
@@ -23,7 +23,8 @@ Write `tracks:`, `at:` and `begin:` only when the user asks for exact timing.
 ## Pick the action by what the diagram should say
 
 One word animates a whole diagram. `animation: auto` gives the story its type tells: a flow along the longest path of a
-flowchart, class, ER or requirement diagram, or a dot along each message of a sequence diagram.
+flowchart, class, ER or requirement diagram, a dot along each message of a sequence diagram, or a run of each
+transition of a state diagram.
 
 | Preset | What it does |
 |---|---|
@@ -150,7 +151,7 @@ dropped. `stm animate --resolve` prints the steps with their labels, which shows
 - A label that two nodes share. Use the id.
 - A step without a `label` when the default caption, such as "Step 3", says nothing.
 - Both `preset` and `steps` in one block. Pick one.
-- Animating a state, block or other diagram. Only flowcharts, sequence, class, ER and requirement diagrams animate.
+- Animating a block or other diagram. Only flowcharts, sequence, state, class, ER and requirement diagrams animate.
 - Writing CSS, `<style>`, `<animate>` or times. STM writes those from the steps.
 
 ## Examples
