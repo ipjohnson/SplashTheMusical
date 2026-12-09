@@ -19,6 +19,9 @@ internal sealed record GitDataCommit(string? Id, string Branch, GitCommitKind Ki
 
 	/// <summary>The drawn ids of the parents, which the db's map of commits resolves when the renderer reads them.</summary>
 	public IReadOnlyList<string> Parents { get; init; } = [];
+
+	/// <summary>The text of a <c>commit</c> statement's message as written, which mermaid.js does not draw, or <c>null</c>.</summary>
+	public string? Message { get; init; }
 }
 
 /// <summary>
@@ -110,6 +113,7 @@ internal sealed class GitData
 					Seq = seq,
 					DrawnId = DrawnId(commit.Id, ref db),
 					Parents = parents,
+					Message = (document.Statements[commit.Statement] as GitCommit)?.Message,
 				};
 				bySeq[seq] = data;
 				commits.Add(data);

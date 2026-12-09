@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/git/gitGraphRenderer.ts
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Git;
@@ -15,10 +16,31 @@ namespace SplashTheMusical.Diagrams.Git;
 /// </remarks>
 internal static class GitRenderer
 {
-	public static void Render(GitLayout layout, SvgWriter svg, string svgId)
+	/// <param name="animation">
+	/// The animation of the stylesheet output, whose classes go on a group around each branch, arrow and commit, or
+	/// <c>null</c>. Each is in the layer of its <see cref="GitAnimation"/> id.
+	/// </param>
+	/// <param name="states">The state actions' drawings: each arrow's line after it, and the commits' rings after the commits, or <c>null</c>.</param>
+	/// <param name="messages">The travels' drawings, which follow each arrow, and their tokens, after the commits, or <c>null</c>.</param>
+	/// <param name="arrowWidth">The stroke width of an arrow, which a role's line over it takes.</param>
+	/// <remarks>
+	/// An animated diagram draws each commit's bullet, label and tags together in a group of <c>g.commit-bullets</c>, the
+	/// label and tags in a <c>g.label</c> that a paint does not reach, so a commit fades and scales as one, and leaves
+	/// the second <c>g.commit-labels</c> empty. A still diagram draws every bullet and then every label, as mermaid.js
+	/// does.
+	/// </remarks>
+	public static void Render(
+		GitLayout layout,
+		SvgWriter svg,
+		string svgId,
+		AnimationStylesheet? animation = null,
+		StateDrawing? states = null,
+		MessageDrawing? messages = null,
+		double arrowWidth = 0)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
+		var animated = animation is not null || states is not null || messages is not null || svg.RecordsLayers;
 		WriteDefinitions(layout, svg, svgId);
 		Group(svg, "commit-bullets");
 		svg.EndElement();
@@ -29,7 +51,23 @@ internal static class GitRenderer
 			svg.StartElement("g");
 			foreach (var branch in layout.Branches)
 			{
-				WriteBranch(branch, svg);
+				var id = GitAnimation.BranchId(branch.Name);
+				svg.BeginLayer(id);
+				var classed = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(id));
+				if (classed)
+				{
+					// A group's paint rules reach the rect of a g inside its animated group.
+					svg.StartElement("g");
+				}
+
+				WriteBranch(branch, svg, animated);
+				if (classed)
+				{
+					svg.EndElement();
+				}
+
+				AnimationStylesheet.EndGroup(svg, classed);
+				svg.EndLayer();
 			}
 
 			svg.EndElement();
@@ -38,13 +76,44 @@ internal static class GitRenderer
 		Group(svg, "commit-arrows");
 		foreach (var arrow in layout.Arrows)
 		{
-			WriteArrow(arrow, svg);
+			var id = GitAnimation.ArrowId(arrow.From, arrow.To);
+			svg.BeginLayer(id);
+			var classed = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(id));
+			WriteArrow(arrow, svg, classed);
+			if (classed)
+			{
+				animation!.WriteTravels(svg, id);
+			}
+
+			AnimationStylesheet.EndGroup(svg, classed);
+			svg.EndLayer();
+			states?.WriteLink(svg, id, GitAnimation.PathData(arrow), arrowWidth, null);
+			messages?.WriteLink(svg, id);
 		}
 
 		svg.EndElement();
+		if (states is not null && layout.Commits.Any(c => states.DrawsBehind(c.Id)))
+		{
+			svg.StartElement(SvgName.G);
+			svg.WriteAttribute(SvgName.Class, "stm-replicas");
+			foreach (var commit in layout.Commits)
+			{
+				var bullet = GitAnimation.Bullet(commit);
+				states.WriteBehind(svg, commit.Id, (bullet.MinX + bullet.MaxX) / 2, (bullet.MinY + bullet.MaxY) / 2, bullet.Width, bullet.Height);
+			}
+
+			svg.EndElement();
+		}
+
 		Group(svg, "commit-bullets");
 		foreach (var commit in layout.Commits)
 		{
+			if (animated)
+			{
+				WriteCommit(commit, svg, animation);
+				continue;
+			}
+
 			foreach (var shape in commit.Bullet)
 			{
 				WriteShape(shape, svg);
@@ -53,20 +122,27 @@ internal static class GitRenderer
 
 		svg.EndElement();
 		Group(svg, "commit-labels");
-		foreach (var commit in layout.Commits)
+		if (!animated)
 		{
-			if (commit.Label is { } label)
+			foreach (var commit in layout.Commits)
 			{
-				WriteLabel(label, svg);
-			}
-
-			foreach (var tag in commit.Tags)
-			{
-				WriteTag(tag, svg);
+				WriteLabels(commit, svg);
 			}
 		}
 
 		svg.EndElement();
+		WriteStates(svg, layout, states);
+		if (messages is not null && layout.Arrows.Any(a => messages.DrawsTokens(GitAnimation.ArrowId(a.From, a.To))))
+		{
+			svg.StartElement(SvgName.G);
+			svg.WriteAttribute(SvgName.Class, "stm-tokens");
+			foreach (var arrow in layout.Arrows)
+			{
+				messages.WriteTokens(svg, GitAnimation.ArrowId(arrow.From, arrow.To));
+			}
+
+			svg.EndElement();
+		}
 		if (layout.Title is { } title)
 		{
 			svg.StartElement("text");
@@ -83,6 +159,61 @@ internal static class GitRenderer
 	{
 		svg.StartElement("g");
 		svg.WriteAttribute("class", cls);
+	}
+
+	/// <summary>A commit of an animated diagram in its layer: its bullet, then its label and tags in a <c>g.label</c>.</summary>
+	private static void WriteCommit(GitCommitPart commit, SvgWriter svg, AnimationStylesheet? animation)
+	{
+		svg.BeginLayer(commit.Id);
+		var classed = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(commit.Id));
+		svg.StartElement("g");
+		foreach (var shape in commit.Bullet)
+		{
+			WriteShape(shape, svg);
+		}
+
+		if (commit.Label is not null || commit.Tags.Count > 0)
+		{
+			Group(svg, "label");
+			WriteLabels(commit, svg);
+			svg.EndElement();
+		}
+
+		svg.EndElement();
+		AnimationStylesheet.EndGroup(svg, classed);
+		svg.EndLayer();
+	}
+
+	private static void WriteLabels(GitCommitPart commit, SvgWriter svg)
+	{
+		if (commit.Label is { } label)
+		{
+			WriteLabel(label, svg);
+		}
+
+		foreach (var tag in commit.Tags)
+		{
+			WriteTag(tag, svg);
+		}
+	}
+
+	// The state actions' drawings on the commits, after every commit, so no label is drawn over them.
+	private static void WriteStates(SvgWriter svg, GitLayout layout, StateDrawing? states)
+	{
+		if (states is null || !layout.Commits.Any(c => states.Draws(c.Id)))
+		{
+			return;
+		}
+
+		svg.StartElement(SvgName.G);
+		svg.WriteAttribute(SvgName.Class, "stm-states");
+		foreach (var commit in layout.Commits)
+		{
+			var bullet = GitAnimation.Bullet(commit);
+			states.WriteOn(svg, commit.Id, (bullet.MinX + bullet.MaxX) / 2, (bullet.MinY + bullet.MaxY) / 2, bullet.Width, bullet.Height);
+		}
+
+		svg.EndElement();
 	}
 
 	private static void WriteDefinitions(GitLayout layout, SvgWriter svg, string svgId)
@@ -137,9 +268,18 @@ internal static class GitRenderer
 		}
 	}
 
-	private static void WriteBranch(GitBranchPart branch, SvgWriter svg)
+	/// <param name="animated">
+	/// Whether the diagram is animated, so the line is an effect of the branch's layer, and a painter of the attribute
+	/// output redraws the label's background, as the stylesheet output's paint rules do.
+	/// </param>
+	private static void WriteBranch(GitBranchPart branch, SvgWriter svg, bool animated)
 	{
 		var color = JsNumber.ToString(branch.Color);
+		if (animated)
+		{
+			svg.BeginEffect(apart: false);
+		}
+
 		svg.StartElement("line");
 		svg.WriteAttribute("x1", branch.X1);
 		svg.WriteAttribute("y1", branch.Y1);
@@ -147,6 +287,10 @@ internal static class GitRenderer
 		svg.WriteAttribute("y2", branch.Y2);
 		svg.WriteAttribute("class", "branch branch" + color);
 		svg.EndElement();
+		if (animated)
+		{
+			svg.EndEffect(apart: false);
+		}
 
 		svg.StartElement("rect");
 		if (branch.Neo)
@@ -189,7 +333,8 @@ internal static class GitRenderer
 		svg.EndElement();
 	}
 
-	private static void WriteArrow(GitArrow arrow, SvgWriter svg)
+	/// <param name="edge">Whether the arrow is in a group of the stylesheet output's animation, whose paint rules reach the path by its <c>data-edge</c>.</param>
+	private static void WriteArrow(GitArrow arrow, SvgWriter svg, bool edge)
 	{
 		var p = arrow.Points;
 		var r = arrow.Radius;
@@ -208,6 +353,11 @@ internal static class GitRenderer
 		}
 
 		svg.WriteAttribute("class", "arrow arrow" + arrow.Color.ToString(System.Globalization.CultureInfo.InvariantCulture));
+		if (edge)
+		{
+			svg.WriteAttribute("data-edge", "true");
+		}
+
 		svg.EndElement();
 	}
 
