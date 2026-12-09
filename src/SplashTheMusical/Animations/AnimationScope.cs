@@ -1,5 +1,6 @@
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Sequence;
+using SplashTheMusical.Diagrams.State;
 
 namespace SplashTheMusical.Animations;
 
@@ -61,9 +62,17 @@ internal sealed class AnimationScope
 {
 	private readonly List<ScopeElement> _elements = [];
 	private readonly Dictionary<string, ScopeElement> _bySourceId = new(StringComparer.Ordinal);
+
+	// A state diagram's start and end states, which a route names [*], and the composite state each is in.
+	private readonly List<ScopeElement> _starts = [];
+	private readonly List<ScopeElement> _ends = [];
+	private readonly Dictionary<string, string> _pseudoParent = new(StringComparer.Ordinal);
 	private int _messages;
 	private int _notes;
 	private int _activations;
+
+	/// <summary>The name a route gives a state diagram's start or end state.</summary>
+	public const string StartOrEnd = StateRef.StartOrEnd;
 
 	/// <param name="typeName">The diagram's name in a problem's message, such as <c>flowchart</c>.</param>
 	/// <param name="animated">Whether the type has animation targets at all.</param>
@@ -79,6 +88,19 @@ internal sealed class AnimationScope
 
 	/// <summary>Whether the diagram is a sequence diagram, whose natural order is its messages in source order.</summary>
 	public bool Sequence { get; private init; }
+
+	/// <summary>Whether the diagram is a state diagram, whose links are transitions that <c>run</c> and <c>try</c> follow.</summary>
+	public bool StateMachine { get; private init; }
+
+	/// <summary>The ids of each composite state's members, states and regions, for the natural order.</summary>
+	public IReadOnlyDictionary<string, IReadOnlyList<string>> Children { get; private init; } = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+
+	/// <summary>
+	/// A link from each composite state to each of its concurrent regions and to its own start state, and from each region
+	/// to its start state, which the natural order follows as transitions, so a composite comes when a transition enters
+	/// it and its start state after it. No target names them.
+	/// </summary>
+	public IReadOnlyList<ScopeElement> Entries { get; private init; } = [];
 
 	public IReadOnlyList<ScopeElement> Elements => _elements;
 
@@ -257,6 +279,70 @@ internal sealed class AnimationScope
 	}
 
 	/// <summary>
+	/// The states as <see cref="StateData"/> gives them, a composite state or a region being a group, and the
+	/// transitions in the order it gives them. A start or end state is labelled <c>[*]</c>, which a route resolves by
+	/// the transition its hop takes. Notes and their links are no element.
+	/// </summary>
+	public static AnimationScope Of(StateDocument document)
+	{
+		var data = StateData.From(document, null);
+		var children = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+		var entries = new List<ScopeElement>();
+		var scope = new AnimationScope("state diagram") { StateMachine = true, Children = children, Entries = entries };
+		foreach (var node in data.Nodes)
+		{
+			if (node.Shape is "note" or "noteGroup")
+			{
+				continue;
+			}
+
+			var pseudo = node.Shape is "stateStart" or "stateEnd";
+			var classes = node.CssClasses.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+				.Where(c => !c.StartsWith("statediagram-", StringComparison.Ordinal))
+				.ToList();
+			var label = pseudo ? StartOrEnd : node.Shape == "divider" ? "" : node.Label[0];
+			var element = new ScopeElement(
+				new AnimationElement(node.Id, node.IsGroup ? AnimationElementKind.Group : AnimationElementKind.Node),
+				node.Id,
+				label,
+				null,
+				null,
+				classes);
+			scope.Add(element);
+			if (pseudo)
+			{
+				(node.Shape == "stateStart" ? scope._starts : scope._ends).Add(element);
+				scope._pseudoParent[node.Id] = node.ParentId ?? StateData.Root;
+			}
+
+			if (node.ParentId is { } parent)
+			{
+				if (node.Shape is "stateStart" or "divider")
+				{
+					entries.Add(new ScopeElement(new AnimationElement(parent + "->" + node.Id, AnimationElementKind.Edge), null, "", parent, node.Id, []));
+				}
+
+				if (!children.TryGetValue(parent, out var members))
+				{
+					children[parent] = members = new List<string>();
+				}
+
+				((List<string>)members).Add(node.Id);
+			}
+		}
+
+		foreach (var edge in data.Edges)
+		{
+			if (!edge.IsNoteEdge)
+			{
+				scope.Add(new ScopeElement(new AnimationElement(edge.Id, AnimationElementKind.Edge), null, edge.Label, edge.Start, edge.End, []));
+			}
+		}
+
+		return scope;
+	}
+
+	/// <summary>
 	/// Adds the elements <paramref name="target"/> names to <paramref name="elements"/>, or returns a message that says
 	/// why it names none. A route adds each link once, in the direction of its first hop, and adds the links its hops
 	/// name as replies to <paramref name="replies"/> too.
@@ -372,6 +458,12 @@ internal sealed class AnimationScope
 			return null;
 		}
 
+		if (StateMachine && plain == StartOrEnd)
+		{
+			_ = End(plain, out var message, out _);
+			return message;
+		}
+
 		var labelled = _elements.Where(e => e.Element.Kind != AnimationElementKind.Activation && Labelled(e, plain)).ToList();
 		if (labelled.Count == 1)
 		{
@@ -387,7 +479,9 @@ internal sealed class AnimationScope
 		suggestion = Suggestions.Closest(plain, Names);
 		return Sequence
 			? $"'{plain}' names no participant or message: write a participant's id or label, a message's or a note's text, msg:<n>, msg:<first>..msg:<last>, note:<n>, activation:<n>, nodes, edges or a route such as A -> B. {Has()}"
-			: $"'{plain}' names no node, subgraph or edge of the {TypeName}: write an id or a label the source gives, class:<name>, nodes, edges or a route such as A -> B. {Has()}";
+			: StateMachine
+				? $"'{plain}' names no state or transition of the {TypeName}: write a state's id or label, a transition's event, class:<name>, nodes, edges or a route such as A -> B. {Has()}"
+				: $"'{plain}' names no node, subgraph or edge of the {TypeName}: write an id or a label the source gives, class:<name>, nodes, edges or a route such as A -> B. {Has()}";
 	}
 
 	/// <summary>
@@ -471,6 +565,12 @@ internal sealed class AnimationScope
 			return element;
 		}
 
+		if (StateMachine && name == StartOrEnd)
+		{
+			message = $"{StartOrEnd} names a start or end state only in a route, by the transition it takes, such as \"{StartOrEnd} -> Idle\": write a route, quoted because it starts with [";
+			return null;
+		}
+
 		var labelled = _elements.Where(e => IsEnd(e) && Labelled(e, name)).ToList();
 		if (labelled.Count == 1)
 		{
@@ -485,7 +585,7 @@ internal sealed class AnimationScope
 
 		var ends = _elements.Where(IsEnd).ToList();
 		suggestion = Suggestions.Closest(name, ends.Select(e => e.SourceId!).Concat(ends.Select(e => e.Label)).Where(n => n.Length > 0));
-		message = $"'{name}' names no {EndWord} of the {TypeName}: write the id or the label of one of its {EndWord}s, {List(ends.Select(e => e.SourceId!))}";
+		message = $"'{name}' names no {EndWord} of the {TypeName}: write the id or the label of one of its {EndWord}s, {List(ends.Select(e => Display(e.SourceId!)))}";
 		return null;
 	}
 
@@ -494,7 +594,8 @@ internal sealed class AnimationScope
 	/// joined by <c>-&gt;</c> or <c>--&gt;</c>, each hop's end name with an optional <c>|text|</c> before or after it,
 	/// and an optional <c>"text"</c> at the end.
 	/// </summary>
-	public string? Route(string target, out ScopeRoute? route, out string? suggestion)
+	/// <param name="missing">Whether a hop without a link is kept with no links, as a refused transition is, rather than refused.</param>
+	public string? Route(string target, out ScopeRoute? route, out string? suggestion, bool missing = false)
 	{
 		route = null;
 		suggestion = null;
@@ -553,14 +654,31 @@ internal sealed class AnimationScope
 			}
 
 			var name = part.ToString();
-			if (End(name, out var message, out suggestion) is not { } end)
+			string? message;
+			if (StateMachine && name == StartOrEnd)
+			{
+				if (Pseudo(i == 0 ? null : from, i == 0 && parts.Count > 1 ? parts[1] : null) is not { } pseudo)
+				{
+					return $"the {TypeName} has no {StartOrEnd} state: write a route of the states it has, such as {(_elements.FirstOrDefault(IsEnd)?.SourceId ?? "A")} -> B";
+				}
+
+				name = pseudo.SourceId!;
+			}
+
+			if (End(name, out message, out suggestion) is not { } end)
 			{
 				return message;
 			}
 
+			name = Display(name);
+
 			if (from is not null && Hop(from, end, label, fromName!, name, out message) is { } hop)
 			{
 				hops.Add(hop);
+			}
+			else if (from is not null && missing)
+			{
+				hops.Add(new ScopeHop(from, end, [], false, label));
 			}
 			else if (from is not null)
 			{
@@ -574,6 +692,31 @@ internal sealed class AnimationScope
 		route = new ScopeRoute(hops, text);
 		return null;
 	}
+
+	/// <summary>
+	/// The start or end state a route's <c>[*]</c> names: as the route's first name, the start state with a transition to
+	/// the next name, and as a later name, the end state with a transition from <paramref name="before"/>. Without one,
+	/// the top level's, so the hop's message says what the state has. <c>null</c> when the diagram has none.
+	/// </summary>
+	/// <param name="next">The route's next part as written, with its <c>|text|</c>.</param>
+	private ScopeElement? Pseudo(ScopeElement? before, string? next)
+	{
+		if (before is not null)
+		{
+			return _ends.Find(e => Links(before, e).Count > 0) ?? TopLevel(_ends);
+		}
+
+		var part = (next ?? "").AsSpan().Trim();
+		_ = ReadText(ref part, atStart: true) ?? ReadText(ref part, atStart: false);
+		var after = part.IsEmpty || part.SequenceEqual(StartOrEnd) ? null : End(part.ToString(), out _, out _);
+		return (after is null ? null : _starts.Find(s => Links(s, after).Count > 0)) ?? TopLevel(_starts);
+
+		ScopeElement? TopLevel(List<ScopeElement> states) =>
+			states.Find(s => _pseudoParent[s.Element.Id] == StateData.Root) ?? (states.Count > 0 ? states[0] : null);
+	}
+
+	/// <summary>How a message names a state: its id, or <c>[*]</c> for a start or end state.</summary>
+	public string Display(string id) => _pseudoParent.ContainsKey(id) ? StartOrEnd : id;
 
 	/// <summary>
 	/// The links from <paramref name="from"/> to <paramref name="to"/> with the text <paramref name="text"/>, when it is
@@ -598,6 +741,11 @@ internal sealed class AnimationScope
 			return new ScopeHop(from, to, backText, true, text);
 		}
 
+		if (StateMachine && forward.Count + back.Count == 0 && Through(from, to, text) is { Count: > 0 } through)
+		{
+			return new ScopeHop(from, to, through, false, text);
+		}
+
 		if (forward.Count + back.Count > 0)
 		{
 			var texts = forward.Concat(back).Select(l => l.Label.Trim()).Distinct(StringComparer.Ordinal).Select(l => l.Length > 0 ? $"'{l}'" : "no text");
@@ -605,8 +753,31 @@ internal sealed class AnimationScope
 			return null;
 		}
 
-		var outgoing = _elements.Where(e => IsLink(e) && e.From == from.SourceId).Select(e => e.To!).Distinct(StringComparer.Ordinal).ToList();
-		var incoming = _elements.Where(e => IsLink(e) && e.To == from.SourceId).Select(e => e.From!).Distinct(StringComparer.Ordinal).ToList();
+		message = NoLink(from, fromName, toName);
+		return null;
+	}
+
+	/// <summary>
+	/// A state diagram's hop that enters or leaves a composite state: from the composite <paramref name="from"/> to
+	/// <paramref name="to"/>, the transitions from its start state to <paramref name="to"/>, and from the end state of a
+	/// composite to <paramref name="to"/>, the composite's transitions to <paramref name="to"/>.
+	/// </summary>
+	private List<ScopeElement> Through(ScopeElement from, ScopeElement to, string? text)
+	{
+		IEnumerable<ScopeElement> sources = from.Element.Kind == AnimationElementKind.Group
+			? _starts.Where(s => _pseudoParent[s.Element.Id] == from.Element.Id)
+			: _ends.Contains(from) && _bySourceId.TryGetValue(_pseudoParent[from.Element.Id], out var composite) ? [composite] : [];
+		return [.. sources.SelectMany(s => Links(s, to)).Where(l => text is null || Labelled(l, text))];
+	}
+
+	/// <summary>
+	/// Why a hop from <paramref name="from"/> to <paramref name="toName"/> has no link: what links <paramref name="from"/>
+	/// has, to which ends and from which.
+	/// </summary>
+	public string NoLink(ScopeElement from, string fromName, string toName)
+	{
+		var outgoing = _elements.Where(e => IsLink(e) && e.From == from.SourceId).Select(e => Display(e.To!)).Distinct(StringComparer.Ordinal).ToList();
+		var incoming = _elements.Where(e => IsLink(e) && e.To == from.SourceId).Select(e => Display(e.From!)).Distinct(StringComparer.Ordinal).ToList();
 		var has = (outgoing.Count, incoming.Count) switch
 		{
 			(0, 0) => $"{fromName} has no {LinkWord}s",
@@ -614,8 +785,7 @@ internal sealed class AnimationScope
 			(0, _) => $"{fromName} has {LinkWord}s from {List(incoming)}",
 			_ => $"{fromName} has {LinkWord}s to {List(outgoing)}, and from {List(incoming)}",
 		};
-		message = $"{fromName} has no {LinkWord} to {toName}. {has}";
-		return null;
+		return $"{fromName} has no {LinkWord} to {toName}. {has}";
 	}
 
 	/// <summary>The target that names <paramref name="element"/> alone where it can: its id, <c>msg:&lt;n&gt;</c>, or a hop with its text.</summary>
@@ -700,16 +870,16 @@ internal sealed class AnimationScope
 	/// <summary>What the diagram has that a name can name, for a message.</summary>
 	private string Has()
 	{
-		var ends = _elements.Where(IsEnd).Select(e => e.SourceId!).ToList();
+		var ends = _elements.Where(IsEnd).Select(e => Display(e.SourceId!)).ToList();
 		return ends.Count == 0 ? $"The {TypeName} has no {EndWord}s" : $"Its {EndWord}s are {List(ends)}";
 	}
 
 	/// <summary>Every id and label a plain name can be, for a suggestion.</summary>
 	private IEnumerable<string> Names => SourceIds.Concat(_elements.Select(e => e.Label.Trim()).Where(l => l.Length > 0));
 
-	private string EndWord => Sequence ? "participant" : "node";
+	private string EndWord => Sequence ? "participant" : StateMachine ? "state" : "node";
 
-	private string LinkWord => Sequence ? "message" : "edge";
+	private string LinkWord => Sequence ? "message" : StateMachine ? "transition" : "edge";
 
 	private static bool Labelled(ScopeElement element, string text) => element.Label.Trim() == text.Trim();
 

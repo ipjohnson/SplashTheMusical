@@ -259,7 +259,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 	}
 
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
-		FlowchartRenderer.TargetOf((FlowchartLayout)layout, element);
+		FlowchartRenderer.TargetOf(((FlowchartLayout)layout).Root, ((FlowchartLayout)layout).Style, element);
 
 	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) =>
 		FlowchartRenderer.PlaceOf(((FlowchartLayout)layout).Root, element, 0, 0);

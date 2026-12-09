@@ -17,9 +17,13 @@ internal interface IAnimationOrder
 }
 
 /// <summary>What the preset <c>auto</c> becomes: one of the other presets, along <paramref name="Path"/> when it is not <c>null</c>.</summary>
-/// <param name="Preset"><c>build</c>, <c>trace</c>, <c>flow</c> or <c>pulse</c>.</param>
+/// <param name="Preset"><c>build</c>, <c>trace</c>, <c>flow</c>, <c>pulse</c> or <see cref="Run"/>.</param>
 /// <param name="Path">The source ids of the nodes of a route of two nodes or more, each linked to the next.</param>
-internal sealed record AnimationAuto(string Preset, IReadOnlyList<string>? Path = null);
+internal sealed record AnimationAuto(string Preset, IReadOnlyList<string>? Path = null)
+{
+	/// <summary>A state diagram's auto: a <c>run</c> of each transition in the order the source gives them, one per step.</summary>
+	public const string Run = "run";
+}
 
 /// <summary>The natural order and the auto of one document, as its module's <see cref="IAnimationOrder"/> gives them.</summary>
 internal sealed class DiagramOrder(IAnimationOrder module, MermaidDocument document, AnimationScope scope)
@@ -43,12 +47,13 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 	/// and a group with its first child.
 	/// </summary>
 	/// <param name="children">The ids of each group's members, nodes and groups.</param>
-	public static AnimationOrder Graph(AnimationScope scope, IReadOnlyDictionary<string, IReadOnlyList<string>> children, string? from)
+	/// <param name="implied">Links the passes follow that are no element, such as a composite state's to its start state.</param>
+	public static AnimationOrder Graph(AnimationScope scope, IReadOnlyDictionary<string, IReadOnlyList<string>> children, string? from, IReadOnlyList<ScopeElement>? implied = null)
 	{
 		var nodes = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Node).ToList();
 		var groups = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Group).ToList();
 		var edges = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Edge).ToList();
-		var (vertices, known, outgoing, entered) = Adjacency(nodes, edges);
+		var (vertices, known, outgoing, entered) = Adjacency(nodes, [.. edges, .. implied ?? []]);
 
 		var level = new Dictionary<string, int>(StringComparer.Ordinal);
 		var visits = new Dictionary<string, int>(StringComparer.Ordinal);

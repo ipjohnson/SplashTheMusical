@@ -366,6 +366,17 @@
             }
           ]
         },
+        "run": {
+          "description": "A state diagram runs the route: a ring marks the current state, and each transition's event travels its edge. [*] is a start or end state, and a value that starts with it is quoted, such as \"[*] -> Idle -> Loading\".",
+          "$ref": "#/$defs/route"
+        },
+        "try": {
+          "description": "A state diagram refuses one transition: the token stops short, or the reason runs from state to state when the machine has no such transition, and the ring stays where it was.",
+          "oneOf": [
+            { "$ref": "#/$defs/tryAction" },
+            { "type": "array", "items": { "$ref": "#/$defs/tryAction" }, "minItems": 1 }
+          ]
+        },
         "label": {
           "description": "The step's caption.",
           "type": "string"
@@ -404,8 +415,24 @@
         { "required": ["stream"] },
         { "required": ["draw"] },
         { "required": ["erase"] },
+        { "required": ["run"] },
+        { "required": ["try"] },
         { "required": ["play"] },
         { "required": ["note"] }
+      ]
+    },
+    "tryAction": {
+      "oneOf": [
+        { "$ref": "#/$defs/route" },
+        {
+          "type": "object",
+          "properties": {
+            "route": { "$ref": "#/$defs/route" },
+            "reason": { "type": ["string", "number"] }
+          },
+          "required": ["route"],
+          "additionalProperties": false
+        }
       ]
     },
     "route": {

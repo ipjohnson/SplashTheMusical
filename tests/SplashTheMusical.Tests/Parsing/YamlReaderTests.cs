@@ -187,6 +187,7 @@ public class YamlReaderTests
 	[Test]
 	[Arguments("a: &x 1", "Anchors are not supported.", 1, 4)]
 	[Arguments("a: *x", "Aliases are not supported.", 1, 4)]
+	[Arguments("a: [*] -> Idle", "Aliases are not supported. A value that starts with [*], such as a state diagram's route, is quoted: write \"[*] -> Idle\".", 1, 5)]
 	[Arguments("a: !!str 1", "Tags are not supported.", 1, 4)]
 	[Arguments("? a\n: b", "Complex mapping keys are not supported.", 1, 1)]
 	[Arguments("a: {[x]: 1}", "Complex mapping keys are not supported.", 1, 5)]

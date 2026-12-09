@@ -48,6 +48,8 @@ A step names one or more actions, which run together. Pick each by what it shoul
 | `hide` | An element goes away. | Targets |
 | `draw` | A new link is made. | Links |
 | `erase` | A link is taken away. | Links |
+| `run` | A state machine takes these transitions in turn. | A route of states, such as `"[*] -> Idle -> Loading"` |
+| `try` | A state machine refuses a transition it does not have. | A route of two states, or `{ route, reason }` |
 | `play` | Messages happen one after another in this step. | Links, such as `msg:1..msg:3` |
 | `note` | A span of messages costs or means something. | `{ span: msg:4..msg:5, text: 38 ms, as }` |
 | `highlight` | Look at this for one step. | Targets |
