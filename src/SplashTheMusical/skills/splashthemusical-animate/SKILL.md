@@ -1,14 +1,15 @@
 ---
 name: splashthemusical-animate
-description: Animate a Mermaid flowchart, sequence, ZenUML, state, class, ER or requirement diagram, gantt chart, timeline or user journey with SplashTheMusical's animation block in its front matter. Use it when a diagram should show a request travelling, a failure, a recovery or where to look, step by step, and when `stm animate --check` reports a problem.
+description: Animate a Mermaid flowchart, sequence, ZenUML, state, block, use case, agentflow, class, ER, requirement, architecture or C4 diagram, git graph, gantt chart, timeline or user journey with SplashTheMusical's animation block in its front matter. Use it when a diagram should show a request travelling, a failure, a recovery or where to look, step by step, and when `stm animate --check` reports a problem.
 ---
 
 # Animating a Mermaid diagram
 
 SplashTheMusical (STM) reads an `animation:` key in a diagram's front matter and plays it as steps a viewer can pause
 and step through. mermaid.js, GitHub and other renderers ignore the key and draw the still diagram, so the source stays
-valid Mermaid. Flowcharts, sequence, ZenUML, state, class, ER and requirement diagrams, gantt charts, timelines and
-user journeys animate. Another type reports
+valid Mermaid. Flowcharts, sequence, ZenUML, state, class, ER and requirement diagrams, git graphs, gantt charts,
+timelines and user journeys animate, and so do block, use case, agentflow, architecture and C4 diagrams, which take a flowchart's
+actions. Another type reports
 `the <type> diagram has no animation targets yet`.
 
 ## How to write one
@@ -24,10 +25,10 @@ Write `tracks:`, `at:` and `begin:` only when the user asks for exact timing.
 ## Pick the action by what the diagram should say
 
 One word animates a whole diagram. `animation: auto` gives the story its type tells: a flow along the longest path of a
-flowchart, class, ER, requirement, architecture or C4 diagram, each message of a sequence or ZenUML diagram drawn in
-turn, a run of each transition of a state diagram, each numbered relation of a C4 dynamic diagram drawn in turn, or
-each commit of a git graph landing in turn. A gantt chart sweeps its playhead through the plan, a timeline's periods
-arrive in turn, and a journey rings its lowest-scored task as a failure.
+flowchart, block, use case, agentflow, class, ER, requirement, architecture or C4 diagram, each message of a sequence
+or ZenUML diagram drawn in turn, a run of each transition of a state diagram, each numbered relation of a C4 dynamic
+diagram drawn in turn, or each commit of a git graph landing in turn. A gantt chart sweeps its playhead through the
+plan, a timeline's periods arrive in turn, and a journey rings its lowest-scored task as a failure.
 
 | Preset | What it does |
 |---|---|
@@ -107,8 +108,10 @@ Do not add ids for the animation. Name what the diagram shows:
 | `class:hot`, `nodes`, `edges` | Every element of a class, every node, every edge |
 
 When two nodes share a label, name one by its id. A flowchart edge has an id only when the source gives one, as in
-`A e1@--> B`, and a route names it as well. An architecture edge and a C4 relation have no id, so name them by a
-route, such as `server -> db`, whichever sides the architecture edge leaves and enters.
+`A e1@--> B`, and a route names it as well. Block, use case and agentflow links are named by a route too. A use case
+diagram's `include` and `extend` relationships have the text `include` or `extend`, and a composite block, a system
+boundary or an agentflow flow is a group, named by its id or title. An architecture edge and a C4 relation have no id,
+so name them by a route, such as `server -> db`, whichever sides the architecture edge leaves and enters.
 
 On the other graph types, a node is a class, an entity, a requirement or an element by its name, and a link is named
 by its ends in the direction the source writes it:
@@ -173,8 +176,8 @@ dropped. `stm animate --resolve` prints the steps with their labels, which shows
 - A label that two nodes share. Use the id.
 - A step without a `label` when the default caption, such as "Step 3", says nothing.
 - Both `preset` and `steps` in one block. Pick one.
-- Animating a block or other diagram. Only flowcharts, sequence, ZenUML, state, class, ER, requirement, architecture
-  and C4 diagrams, git graphs, gantt charts, timelines and user journeys animate.
+- Animating a pie chart or other diagram. Only flowcharts, sequence, ZenUML, state, block, use case, agentflow, class,
+  ER, requirement, architecture and C4 diagrams, git graphs, gantt charts, timelines and user journeys animate.
 - Writing CSS, `<style>`, `<animate>` or times. STM writes those from the steps.
 
 ## Examples

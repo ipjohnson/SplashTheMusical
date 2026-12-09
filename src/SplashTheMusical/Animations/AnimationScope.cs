@@ -123,7 +123,7 @@ internal sealed class AnimationScope
 	/// <summary>The prefix of a landing node's number, such as <c>commit:3</c>.</summary>
 	public const string CommitPrefix = "commit:";
 
-	/// <summary>The ids of each composite state's members, states and regions, for the natural order.</summary>
+	/// <summary>The ids of each group's members, such as a composite state's states and regions, for the natural order.</summary>
 	public IReadOnlyDictionary<string, IReadOnlyList<string>> Children { get; private init; } = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
 
 	/// <summary>
@@ -460,10 +460,11 @@ internal sealed class AnimationScope
 	}
 
 	/// <summary>
-	/// The scope of a graph another module than the flowchart's builds, such as an architecture or C4 diagram: its nodes,
-	/// groups and edges in document order, and the members of each group, for the natural order.
+	/// The scope of a graph another module than the flowchart's and the state diagram's builds, such as a block,
+	/// architecture or C4 diagram: its nodes, groups and edges in document order, and <paramref name="children"/>, the ids
+	/// of each group's members, for the natural order.
 	/// </summary>
-	/// <param name="words">How a problem's message names the diagram's elements.</param>
+	/// <param name="words">How a problem's message names the diagram's elements, or a flowchart's words when null.</param>
 	/// <param name="numbered">
 	/// Whether each edge's source id is its number from 1, so <c>&lt;n&gt;</c> names one and
 	/// <c>&lt;first&gt;..&lt;last&gt;</c> a range of them.
@@ -472,7 +473,7 @@ internal sealed class AnimationScope
 		string typeName,
 		IEnumerable<ScopeElement> elements,
 		IReadOnlyDictionary<string, IReadOnlyList<string>> children,
-		ScopeWords words,
+		ScopeWords? words = null,
 		bool numbered = false)
 	{
 		var scope = new AnimationScope(typeName) { Children = children, _words = words };

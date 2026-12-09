@@ -1,0 +1,28 @@
+---
+animation:
+  steps:
+    - travel: Release brief -> Drafting Agent -> Review Agent
+      label: The brief goes to the agents
+    - travel: Check the claims -> Accurate? -> Publish
+      label: Reviewed and published
+    - fail: changelog_search
+      label: The search tool fails
+---
+agentflow-beta TB
+  brief["Release brief"]@{ shape: input }
+  flow writer["Drafting Agent"]
+    draft["Draft the notes"]@{ shape: task }
+    lookup["changelog_search"]@{ shape: tool }
+    guide["Tone of voice"]@{ shape: refdoc }
+    draft --> lookup
+    draft -.- guide
+  end
+  flow reviewer["Review Agent"]
+    check["Check the claims"]@{ shape: task }
+    ok["Accurate?"]@{ shape: decision }
+    check --> ok
+  end
+  publish["Publish"]@{ shape: action }
+  brief --> writer
+  writer --> reviewer
+  ok --> publish
