@@ -150,6 +150,74 @@ public class ClassRenderTests
 	}
 
 	[Test]
+	public void AGenericTypeInAngleBracketsWarnsAtItsMemberAndFormattingDoesNot()
+	{
+		const string Source = "classDiagram\n%% the game\nclass Game {\n  -static List<GameObject> Enemies\n  +<b>Score</b> int\n}\n";
+		var diagnostics = new List<MermaidDiagnostic>();
+
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Source, new RenderOptions { Diagnostics = diagnostics }));
+
+		diagnostics.Should().Equal(
+			[new MermaidDiagnostic(DiagnosticSeverity.Warning, "<GameObject> is removed as HTML from a member of class Game; write List~GameObject~ to show a generic type.", 4, 3)]);
+		svg.Should().Be(Mermaid.Default.RenderSvg(Source));
+		svg.Should().NotContain("GameObject");
+	}
+
+	[Test]
+	[Arguments("Game : FinishDate optional<date>", "<date> is removed as HTML from a member of class Game; write optional~date~ to show a generic type.", 2, 8)]
+	[Arguments("class Graph {\n- vector<vector<bool>> adjMatrix\n}", "<vector<bool> is removed as HTML from a member of class Graph; write vector~vector~bool~~ to show a generic type.", 3, 1)]
+	[Arguments("class Shape {\n  +draw() <abstract>\n}", "<abstract> is removed as HTML from a member of class Shape.", 3, 3)]
+	[Arguments("class Ledger {\n  +#quot;total#quot; Map<String, List<int>> sums\n}", "<String, List<int> is removed as HTML from a member of class Ledger; write Map~String, List~int~~ to show a generic type.", 3, 3)]
+	public void ARemovedTagWarnsWithItsTextAndTheMembersPosition(string statements, string message, int line, int column)
+	{
+		var diagnostics = new List<MermaidDiagnostic>();
+
+		_ = Mermaid.Default.RenderSvg("classDiagram\n" + statements + "\n", new RenderOptions { Diagnostics = diagnostics });
+
+		diagnostics.Should().Equal([new MermaidDiagnostic(DiagnosticSeverity.Warning, message, line, column)]);
+	}
+
+	[Test]
+	[Arguments("class Text {\n  +<b>bold</b> name\n}")]
+	[Arguments("class Text {\n  +<i>italic</i> name\n}")]
+	[Arguments("class Text {\n  +first<br>second\n}")]
+	[Arguments("Text : +<b>bold</b><br><i>italic</i>")]
+	public void HtmlFormattingInAMemberDoesNotWarn(string statements)
+	{
+		var diagnostics = new List<MermaidDiagnostic>();
+
+		_ = Mermaid.Default.RenderSvg("classDiagram\n" + statements + "\n", new RenderOptions { Diagnostics = diagnostics });
+
+		diagnostics.Should().BeEmpty();
+	}
+
+	[Test]
+	public void AClassStrictStylingCopiesKeepsItsMemberPositions()
+	{
+		var diagnostics = new List<MermaidDiagnostic>();
+
+		_ = Mermaid.Default.RenderSvg(
+			"classDiagram\nclass Game:::hot {\n  -List<Enemy> enemies\n}\n",
+			new RenderOptions { StrictStyling = new StrictStyling(), Diagnostics = diagnostics });
+
+		var warning = diagnostics.Where(d => d.Message.Contains("removed as HTML", StringComparison.Ordinal)).Should().ContainSingle().Which;
+		(warning.Line, warning.Column).Should().Be((3, 3));
+		diagnostics.Select(d => d.Message).Should().Contain("Strict styling dropped class hot on Game.");
+	}
+
+	[Test]
+	public void AMemberOfADocumentBuiltInCodeWarnsWithoutAPosition()
+	{
+		var document = new ClassDocument { Statements = [new ClassDefinition("Game") { Members = ["-List<Enemy> enemies"] }] };
+		var diagnostics = new List<MermaidDiagnostic>();
+
+		_ = Mermaid.Default.RenderSvg(document, new RenderOptions { Diagnostics = diagnostics });
+
+		diagnostics.Should().Equal(
+			[new MermaidDiagnostic(DiagnosticSeverity.Warning, "<Enemy> is removed as HTML from a member of class Game; write List~Enemy~ to show a generic type.", 0, 0)]);
+	}
+
+	[Test]
 	public void ANoteIsANodeWithADottedEdgeToItsClass()
 	{
 		var layout = Layout("classDiagram\n  class Duck\n  note for Duck \"can fly\"\n");

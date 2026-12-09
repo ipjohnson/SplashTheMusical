@@ -136,7 +136,7 @@ internal static class ClassLayoutStep
 	{
 		var config = context.Config;
 		var measure = new FlowchartMeasure(config, context.SvgId, FlowchartDagre.ClassDiagramType, context.TextMeasurer, null, (config.Flowchart.WrappingWidth, null), context.Checkpoint);
-		var data = ClassData.From(document);
+		var data = ClassData.From(document, context);
 		var (nodes, edges) = Get(data, config, measure.Look);
 		return (measure, data, nodes, edges);
 	}
