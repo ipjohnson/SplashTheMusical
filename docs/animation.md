@@ -22,7 +22,9 @@ highlight the flowchart has. So do [block, use case and agentflow diagrams](#blo
 ipjohnson/SplashTheMusical#513, and [architecture and C4 diagrams](#architecture-and-c4-diagrams), of
 ipjohnson/SplashTheMusical#514, where a C4 dynamic diagram plays its numbered relations in order. So do the
 [gantt charts, timelines and journeys](#gantt-charts-timelines-and-journeys) of ipjohnson/SplashTheMusical#515, with a
-gantt's `sweep`, and the [git graphs](#git-graphs) of the same issue, whose commits land in order. Its
+gantt's `sweep`, and the [git graphs](#git-graphs) of the same issue, whose commits land in order. So do the
+[kanban boards, mindmaps and tree views](#kanban-boards-mindmaps-and-tree-views) of ipjohnson/SplashTheMusical#516,
+with a board's `move` and a tree's `expand`. Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -235,6 +237,8 @@ tells. `auto` builds only a timeline, whose story is its periods arriving in tur
 | Architecture, C4 other than dynamic | `flow` along the longest path from a starting node, as a flowchart's |
 | C4 dynamic | `play` of each relation in the order it numbers them, one per step |
 | Git graph | `play` of each commit in the order it lands, one per step |
+| Kanban | No steps, and the highlight `node` on the busiest column, the first with the most cards |
+| Mindmap, tree view | No steps, and the highlight `node` on the root |
 
 The longest path starts at `from`, or else at a root, a node no edge enters, or at the first node no pass from the
 roots reaches. A depth-first pass from each start leaves out each edge back to a node the pass is still in, so the path
@@ -259,6 +263,8 @@ the layered engine, and `stm animate --expand` needs no layout.
 | Gantt | Tasks by start, those that start together in one position, then in the db's order. Sections come with their first task. |
 | Timeline, journey | Periods or tasks in the order they are drawn, one per position. Sections come with their first period or task. |
 | Pie, quadrant, XY chart | Entries in source order. Axes and titles come first, in one step. |
+| Kanban | Cards column by column, one per position. A column comes with its first card, or alone when it has none. |
+| Mindmap, tree view | The root, or the node `from` names, then each level below it, a node with the edge into it. |
 
 A preset counts one step per position in this order, so elements at the same position run together. `trace` is the
 exception on graphs: it takes the edges in the order the source declares them, because an author writes a request
@@ -309,6 +315,8 @@ animation:
 | `play` | Draws the target links one after another, each from its sender to its receiver, as [sequence actions](#sequence-actions) says, or lands a git graph's commits, as [git graphs](#git-graphs) says. |
 | `note` | Brackets a span of sequence messages or gantt tasks beside the diagram, or of timeline periods or journey tasks under it, or of a git graph's commits under or beside it, with what it costs or means, until the step ends. |
 | `sweep` | Moves a gantt chart's playhead to a date, a task's end or `end`. Each task grows behind it, as [gantt charts, timelines and journeys](#gantt-charts-timelines-and-journeys) says. |
+| `move` | Slides kanban cards to the bottom of another column, as [kanban boards, mindmaps and tree views](#kanban-boards-mindmaps-and-tree-views) says. |
+| `expand` | Grows a mindmap's or a tree view's node's subtree out of it, level by level. It is hidden until then. |
 
 `travel`, `ping` and `stream` also take a map, which [message actions](#message-actions) gives.
 
@@ -355,6 +363,8 @@ The actions expand to tracks as follows, and the [fixtures](#contract) hold the 
 | `play` | Per link, in the order written, `travel` with `draw: true` over its equal share of the step. Per git commit, as [git graphs](#git-graphs) says |
 | `note` | One track of the span's messages, a list target: `note` of the text and its `as` at the step's begin, and `none` at the next step's begin |
 | `sweep` | One track of `nodes` for every sweep: `sweep` of where the playhead stands at the step's begin, the plan's start before the first, and of the new date at the step's end, `linear` |
+| `move` | `move` of the column the card stands in at the step's begin, and of the new column at the middle of the step, `ease-in-out`. A card already in the column adds nothing |
+| `expand` | Per level of the subtree, in its equal share of the step: on each node `opacity` from 0 at the share's begin to 1 at its middle, `ease-out`, and on each edge into it a `travel` with `draw: true` over the first half of the share |
 
 The failure actions expand as [failure actions](#failure-actions) says, and `run` and `try` as
 [state diagrams](#state-diagrams) says.
@@ -940,6 +950,8 @@ name. Otherwise it is the default label of its first action:
 | `ping`, `stream`, `draw`, `erase`, `play` | As `travel` |
 | `note` | Its text |
 | `sweep` | The names of the tasks it reaches, in order of their starts, or else the date it moves to |
+| `move` | "cards → column" with the labels of the cards and of the column |
+| `expand` | As `show` |
 | `show`, `highlight`, `mark`, `badge`, `count`, `fill`, `focus`, `hang`, `fail`, `cut`, `restore`, `scale`, `recover`, `ghost` | The first target's label, as `travel` gives it for an edge or a message |
 | `callout`, `because` | Its text, or for a `because` without one "cause → effect" with the two labels |
 | `group` | Its label, or the first node's label |
@@ -998,6 +1010,7 @@ animation:
 | `replicas` | A whole number from 1 to 99, or `none` for 1, on a flowchart node | `opacity` of each replica's and each tag's overlay | `Opacity` on their layers |
 | `note` | A text, `{ text, as }` or `none`, on a target of the messages, tasks or periods it brackets | `opacity` of each note's overlay | `Opacity` on each note's layer |
 | `sweep` | A date in the chart's `dateFormat` or ISO 8601, a task, whose end it names, `start` or `end`, on a gantt chart's tasks | Lowered after the layout to `opacity`, `translate` and `dash` of overlays and the tasks' `opacity` | The same, on their layers |
+| `move` | A column's id or label, on a kanban board's cards | Lowered after the layout to the cards' `translate` and the `opacity` of overlays | The same, on their layers |
 
 A property is added only when both players can draw it, and `FrameAt` with it.
 
@@ -1149,6 +1162,61 @@ A note brackets a gantt chart's rows right of it, as a sequence diagram's messag
 journey's tasks under the diagram, from the left of the span to its right, with its text on a pill below the middle,
 as `AttentionDrawing.PlaceNoteBelow` places it. A timeline drawn top down brackets its periods right of it.
 `GanttAnimation`, `TimelineAnimation` and `JourneyAnimation` build each type's targets and natural order.
+
+### Kanban boards, mindmaps and tree views
+
+A board tells how work moves, and a tree how it branches:
+
+| Type | Nodes and groups | Drawn as one element |
+|---|---|---|
+| Kanban | Each card as a node and each column as a group, by its id or its label. A card or a column whose id an earlier one has is no target | A card's group. A column's rect and title |
+| Mindmap | Each node by its id or its label, drawn by its number in the db's order. Each edge from a parent to its child, `parent -> child` | As a flowchart draws them, because `FlowchartRenderer` draws a mindmap |
+| Tree view | Each node by its path, such as `src/lib/util.ts`, or its name, and the db's root by `/`. A path an earlier node has takes ` (2)` and on | A node's row with the line into it. The line down to a node's last child is that child's |
+
+`move` slides cards to the bottom of another column:
+
+```yaml
+animation:
+  steps:
+    - label: Review picks up the login fix
+      move: { cards: [Fix login], to: Review }
+```
+
+`cards` are targets and `to` names a column by its id or label. A list of such maps moves several groups in one step.
+The cards slide by the middle of the step, in the order written. The cards below each card's old place close up by its
+height, and a column whose cards no longer fit grows to hold them. The source column keeps its height. Each column shows
+the count of its cards on a pill at the right of its title from the start, and a count changes at the middle of the
+slide. A `move` to a column that names nothing is an `UnknownTarget` problem that lists the columns, and a `move` on
+another type is `PropertyNotApplicable`.
+
+The model keeps a move as a `move` track per card, of the column it stands in. After the layout, `AnimationMoves` lowers
+the tracks, as `AnimationSweeps` lowers a sweep, along the `BoardGeometry` `KanbanModule` gives through
+`IBoardRenderer`:
+
+- a `translate` track on each card whose place changes, from its place to its new one over each move;
+- per column and height it grows to, a copy of its rect at that height, such as `review~grow-0`, drawn over its rect and
+  under its title, which an `opacity` track fades in as the card arrives. The rect's fill and stroke are the same
+  colour, so the copy covers the rect without a seam. The root's view box grows by `AnimationMessages.Below` when a
+  column grows past it;
+- per column and count, a pill with the count, such as `todo~count-1`, shown by an `opacity` track while the count
+  holds.
+
+The still draws none of them. `expand` grows a node's subtree out of it level by level:
+
+```yaml
+animation:
+  steps:
+    - expand: Origins
+    - expand: Research
+      focus: Research
+```
+
+Each level takes an equal share of the step. A mindmap's edges into the level are drawn from their parents in the first
+half of its share, as `draw` draws them, and its nodes fade in by its middle. The subtree is hidden until then. A node a
+later step expands shows with its level, and its own subtree waits for that step. `focus` on a tree's node lights its
+subtree with it, in the step form and in a track. `expand` on another type is `PropertyNotApplicable`.
+`KanbanAnimation`, `MindmapAnimation` and `TreeViewAnimation` build each type's targets, and `AnimationScope.Branches`
+holds a tree's children.
 
 ### Mixing the two
 
@@ -1640,6 +1708,10 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   natural order and auto, `sweep` and its expansion, problems and frames, `note` beside and under the diagram, `mark`
   on a journey's face, `lowest` and `biggest`, and both outputs on a corpus case of each, and the browser check draws
   `gantt/auto`, `gantt/sweep`, `timeline/auto`, `timeline/note`, `journey/auto` and `journey/steps`.
+  `AnimationBoardTreeTests` holds the kanban board, the mindmap and the tree view: their names, natural order and auto,
+  `move` and its slides, counts and grown columns, `expand` level by level, `focus` on a subtree, the problems, and both
+  outputs on a corpus case of each, and the browser check draws `kanban/auto`, `kanban/move`, `mindmap/auto`,
+  `mindmap/expand`, `treeview/auto` and `treeview/expand`.
   `AnimationSkillTests` parses each `mermaid` example of the agent skill and fails on a diagnostic or a problem, and
   fails when the skill has no table row for a preset or an action the reader takes.
 
@@ -1696,6 +1768,9 @@ Each of these changes only an expansion or a host's default, so reversing it cha
 | How a sweep grows a task | A growth overlay, a line as thick as the bar drawn by a `dash` track, with the bar hidden until it is whole | `scale` grows about the centre and neither player clips, and a dash is a property both already draw | Change `AnimationSweeps` and its tests |
 | What a journey's `auto` plays | No steps, and `lowest` as `fail` | Mermaider's bare `animate` highlights the lowest-scored task as a failure, and a journey's tasks have no order a story needs | Change `Auto` of `JourneyModule` and its tests |
 | Where a timeline's and a journey's notes go | Under the diagram | Their periods and tasks run across it, so a bracket right of it would span nothing | Change `AttentionDrawing.PlaceNoteBelow` and `AnimationScope.NotesBelow` |
+| How a kanban column grows | A copy of its rect at the new height fades in as the card arrives, and the source column keeps its height | Neither player animates a rect's height, and `scale` grows about the centre | Change `AnimationMoves` and its tests |
+| Where a kanban column's count is | A pill at the right of its title, shown from the start of a block that moves cards | mermaid.js draws no count, so a count that appears only when it changes would read as a badge | Change `KanbanAnimation.Board` and `AnimationMoves` |
+| What `expand` draws a level with | A mindmap's edges drawn from their parents and the nodes faded in, a tree view's rows faded in | A node's place comes from the layout, which the expansion does not know, so a node cannot slide out of its parent | Lower `expand` after the layout to `translate` tracks, as `move` is |
 | Which steps an ending's intro may cover | Only the shared steps | Every ending then has the same intro, which the expansion writes once | Compute the intro per ending, and give an ending an `intro` of its own |
 
 ## Rollout

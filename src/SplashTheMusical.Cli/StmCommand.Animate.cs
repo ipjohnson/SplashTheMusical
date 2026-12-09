@@ -321,6 +321,9 @@ public static partial class StmCommand
 				Role(json, note.Role);
 				json.WriteEndObject();
 				break;
+			case AnimationColumn column:
+				json.WriteStringValue(column.Column);
+				break;
 			case AnimationDate date:
 				// The time is the chart's wall-clock time read as UTC, as JavaScript's Date holds a local date.
 				if (date.Time >= -62_135_596_800_000 && date.Time <= 253_402_300_799_999)
@@ -380,6 +383,7 @@ public static partial class StmCommand
 		AnimationProperty.Replicas => "replicas",
 		AnimationProperty.Note => "note",
 		AnimationProperty.Sweep => "sweep",
+		AnimationProperty.Move => "move",
 		_ => "travel",
 	};
 

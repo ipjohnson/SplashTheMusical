@@ -25,6 +25,15 @@ public sealed class KanbanLayout : DiagramLayout
 
 	/// <summary>The size of the labels' text in pixels, the theme's <c>fontSize</c>.</summary>
 	internal double FontSize { get; init; } = 16;
+
+	/// <summary>Where every column's first card's box starts, below the tallest title.</summary>
+	internal double CardsTop { get; init; }
+
+	/// <summary>How much taller than its stack and its padding a column is, for a title taller than the default.</summary>
+	internal double TitleExtra { get; init; }
+
+	/// <summary>How far the view box reaches past the drawing.</summary>
+	internal double Padding { get; init; }
 }
 
 /// <summary>A label at the top left <see cref="X"/> and <see cref="Y"/> of its box, in the space of its group.</summary>
@@ -53,7 +62,14 @@ internal sealed record KanbanCardDrawing(
 	KanbanLabel Ticket,
 	bool TicketLinked,
 	KanbanLabel Assigned,
-	KanbanPriorityLine? Priority);
+	KanbanPriorityLine? Priority)
+{
+	/// <summary>The id of the column the card is drawn in.</summary>
+	public string Column { get; init; } = "";
+
+	/// <summary>The height of the box the column stacks the card by, which reaches past the rect where a label does.</summary>
+	public double Stack { get; init; }
+}
 
 /// <summary>The line down the card's left edge, with the <c>stroke</c> of its priority or none.</summary>
 internal readonly record struct KanbanPriorityLine(double X, double Y1, double Y2, string? Stroke);

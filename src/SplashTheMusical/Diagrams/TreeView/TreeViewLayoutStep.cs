@@ -42,6 +42,7 @@ internal static class TreeViewLayoutStep
 
 		var parts = new List<TreeViewPart>();
 		var rows = new List<Row>();
+		var ids = TreeViewAnimation.Ids(document);
 		double totalHeight = 0;
 		double totalWidth = 0;
 
@@ -78,36 +79,43 @@ internal static class TreeViewLayoutStep
 				IconY = y + paddingY,
 				Highlighted = node?.CssClass is { } cssClass && cssClass.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Contains("highlight"),
 			};
+			var owner = node is null ? TreeViewAnimation.RootId : ids[node];
+			row.Owner = owner;
 			rows.Add(row);
 			parts.Add(row);
-			parts.Add(new TreeViewLine(indent - rowIndent, y + (height / 2), indent, y + (height / 2)));
+			parts.Add(new TreeViewLine(indent - rowIndent, y + (height / 2), indent, y + (height / 2)) { Owner = owner });
 			totalWidth = Math.Max(totalWidth, indent + width);
 			totalHeight += height;
 			return row;
 		}
 
-		// processNode, depth first, with the line down to a node's last child after the rows below it.
-		var stack = new Stack<(Row Row, List<TreeViewNode> Children, int Next, Row? Last)>();
-		stack.Push((Draw(null, 0), document.Nodes, 0, null));
+		// processNode, depth first. mermaid.js draws the line down to a node's last child after the rows below that child.
+		// It is drawn here right after the child's row and the line into it, which draws the same, so that an animated
+		// tree view has it in the child's group. Chromium draws a run of only that line, between composited groups, half a
+		// pixel off and grey.
+		var stack = new Stack<(Row Row, List<TreeViewNode> Children, int Next)>();
+		stack.Push((Draw(null, 0), document.Nodes, 0));
 		while (stack.TryPop(out var frame))
 		{
 			if (frame.Next < frame.Children.Count)
 			{
 				var child = frame.Children[frame.Next];
 				var drawn = Draw(child, stack.Count + 1);
-				stack.Push((frame.Row, frame.Children, frame.Next + 1, drawn));
-				stack.Push((drawn, child.Children, 0, null));
-				continue;
-			}
+				if (frame.Next == frame.Children.Count - 1)
+				{
+					var box = frame.Row.Box;
+					parts.Add(new TreeViewLine(
+						box.X + paddingX,
+						box.Y + box.Height,
+						box.X + paddingX,
+						drawn.Box.Y + (drawn.Box.Height / 2) + (lineThickness / 2))
+					{
+						Owner = drawn.Owner,
+					});
+				}
 
-			if (frame.Last is { } last)
-			{
-				var box = frame.Row.Box;
-				parts.Add(new TreeViewLine(
-					box.X + paddingX,
-					box.Y + box.Height,
-					box.X + paddingX,
-					last.Box.Y + (last.Box.Height / 2) + (lineThickness / 2)));
+				stack.Push((frame.Row, frame.Children, frame.Next + 1));
+				stack.Push((drawn, child.Children, 0));
 			}
 		}
 
@@ -284,7 +292,10 @@ internal static class TreeViewLayoutStep
 				Description,
 				descriptionX,
 				Highlight,
-				minX > maxX ? null : new TreeViewBox(minX, minY, maxX - minX, maxY - minY));
+				minX > maxX ? null : new TreeViewBox(minX, minY, maxX - minX, maxY - minY))
+			{
+				Owner = Owner,
+			};
 		}
 	}
 }

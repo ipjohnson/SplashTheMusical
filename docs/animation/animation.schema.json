@@ -251,6 +251,17 @@
           "description": "On a gantt chart, moves the playhead over the step to a date in the chart's dateFormat or ISO 8601, to the end of a task, or to end. Each task grows behind it from its start, and its name shows when it is reached.",
           "type": ["string", "number"]
         },
+        "move": {
+          "description": "On a kanban board, slides the cards to the bottom of a column by the middle of the step. The cards below close up, the columns' counts change, and a column grows to hold its cards.",
+          "oneOf": [
+            { "$ref": "#/$defs/moveAction" },
+            { "type": "array", "items": { "$ref": "#/$defs/moveAction" }, "minItems": 1 }
+          ]
+        },
+        "expand": {
+          "description": "On a mindmap or a tree view, grows each target node's subtree out of it level by level, each level in an equal share of the step. The subtree is hidden until then, and the subtree of a node a later step expands waits for that step.",
+          "$ref": "#/$defs/targets"
+        },
         "flow": {
           "description": "Marches dashes along the target edges from this step to the end of the cycle.",
           "$ref": "#/$defs/targets"
@@ -439,8 +450,19 @@
         { "required": ["try"] },
         { "required": ["play"] },
         { "required": ["note"] },
-        { "required": ["sweep"] }
+        { "required": ["sweep"] },
+        { "required": ["move"] },
+        { "required": ["expand"] }
       ]
+    },
+    "moveAction": {
+      "type": "object",
+      "properties": {
+        "cards": { "description": "The cards that slide, by id or label.", "$ref": "#/$defs/targets" },
+        "to": { "description": "The column whose bottom they slide to, by id or label.", "type": ["string", "number"] }
+      },
+      "required": ["cards", "to"],
+      "additionalProperties": false
     },
     "tryAction": {
       "oneOf": [
@@ -610,7 +632,8 @@
         "ghost": { "$ref": "#/$defs/flagKeys" },
         "replicas": { "$ref": "#/$defs/replicaKeys" },
         "note": { "$ref": "#/$defs/noteKeys" },
-        "sweep": { "$ref": "#/$defs/sweepKeys" }
+        "sweep": { "$ref": "#/$defs/sweepKeys" },
+        "move": { "$ref": "#/$defs/moveKeys" }
       },
       "required": ["target"],
       "additionalProperties": false,
@@ -635,8 +658,20 @@
         { "required": ["ghost"] },
         { "required": ["replicas"] },
         { "required": ["note"] },
-        { "required": ["sweep"] }
+        { "required": ["sweep"] },
+        { "required": ["move"] }
       ]
+    },
+    "moveKeys": {
+      "description": "On a kanban board's cards: the column each stands in, by id or label. Between two keys of other columns the card slides to the bottom of the later one with the later key's ease.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": { "type": ["string", "number"] }
+        }
+      }
     },
     "sweepKeys": {
       "description": "On a gantt chart's tasks, such as nodes: where the playhead stands, linear between two keys with the later key's ease. A value is a date in the chart's dateFormat or ISO 8601, a task, whose end it names, start or end.",
