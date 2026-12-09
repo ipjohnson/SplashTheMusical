@@ -1,0 +1,7 @@
+flowchart LR
+    Q["Question mentions: Team Atlas"] --> O
+    O["OWN-1 (registry)<br/>Edge Scheduler is owned by Team Atlas"]
+    O -- "shares: Edge Scheduler" --> P1["PM-2041 (post-mortem)<br/>Edge Scheduler stopped dispatching"]
+    O -- "shares: Edge Scheduler" --> P2["PM-2070 (post-mortem)<br/>Edge Scheduler 3.8 restart loop"]
+    P1 -- "shares: INC-2041" --> I1["IMP-2041 (impact)<br/>Northwind Logistics, Helix Health"]
+    P2 -- "shares: INC-2070" --> I2["IMP-2070 (impact)<br/>Northwind Logistics"]

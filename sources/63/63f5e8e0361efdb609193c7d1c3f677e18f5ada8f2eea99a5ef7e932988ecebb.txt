@@ -1,0 +1,13 @@
+erDiagram
+  PROVIDERS ||--o{ PROVIDER_INSTANCES : "has"
+  PROVIDERS ||--o{ MODELS : "offers"
+  MODELS ||--o{ MODEL_CAPABILITIES : "over time"
+  MODELS ||--o{ MODEL_PRICES : "analytics only"
+  PROVIDER_INSTANCES ||--|| TOKEN_POOLS : "root pool"
+  TOKEN_POOLS ||--o{ TOKEN_POOLS : "parent of"
+  TOKEN_POOLS ||--o{ POOL_GRANTS : "shared with"
+  TOKEN_POOLS ||--o{ QUOTA_RULES : "limited by"
+  QUOTA_RULES ||--o{ QUOTA_COUNTERS : "spends into"
+  MODELS ||--o{ QUOTA_RULES : "scoped to"
+  SESSIONS }o--|| TOKEN_POOLS : "draws from"
+  SESSIONS ||--o{ TURN_METRICS : "records"

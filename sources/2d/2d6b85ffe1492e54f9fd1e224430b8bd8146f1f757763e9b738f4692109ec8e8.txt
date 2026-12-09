@@ -1,0 +1,15 @@
+flowchart LR
+    subgraph Legend
+        L1[Configured]:::green
+        L2[Partial]:::yellow
+        L3[Missing]:::red
+    end
+    C1["{component-1}"]:::{status-1-class}
+    C2["{component-2}"]:::{status-2-class}
+    C3["{component-3}"]:::{status-3-class}
+    C4["{component-4}"]:::{status-4-class}
+    C5["{component-5}"]:::{status-5-class}
+    C1 --> C2 --> C3 --> C4 --> C5
+    classDef green fill:#90EE90,stroke:#333,color:#000
+    classDef yellow fill:#FFD700,stroke:#333,color:#000
+    classDef red fill:#FF6B6B,stroke:#333,color:#000

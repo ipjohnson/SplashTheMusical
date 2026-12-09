@@ -1,0 +1,14 @@
+flowchart TD
+    A["read_to_string(path)?"] -->|Ok| B["serde_json::from_str?"]
+    A -->|Err| X["Return Err(io::Error)"]
+    B -->|Ok| C["validate(&data)?"]
+    B -->|Err| Y["Return Err(serde::Error)"]
+    C -->|Ok| D["transform(&validated)?"]
+    C -->|Err| Z["Return Err(ValidationError)"]
+    D -->|Ok| E["Ok(result) ✅"]
+    D -->|Err| W["Return Err(TransformError)"]
+    style E fill:#d4edda,stroke:#28a745
+    style X fill:#f8d7da,stroke:#dc3545
+    style Y fill:#f8d7da,stroke:#dc3545
+    style Z fill:#f8d7da,stroke:#dc3545
+    style W fill:#f8d7da,stroke:#dc3545

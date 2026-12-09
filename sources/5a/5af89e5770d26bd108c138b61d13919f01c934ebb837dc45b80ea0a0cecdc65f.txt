@@ -1,0 +1,17 @@
+---
+title: McpServerToolAlwaysRequireApprovalMode
+config:
+  look: handDrawn
+  theme: colorful
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    class McpServerApprovalMode {
+        +string kind
+    }
+    McpServerApprovalMode <|-- McpServerToolAlwaysRequireApprovalMode
+    class McpServerToolAlwaysRequireApprovalMode {
+
+        +string kind
+    }

@@ -1,0 +1,18 @@
+%% Fabric module breakdown
+architecture-beta
+  group fabric(cloud)[Fabric Regional]
+  group mwc(cloud)[MWC] in fabric
+  group rayfin_workload(cloud)[Rayfin Workload] in mwc
+
+  service auth(server)[Auth] in rayfin_workload
+  service data_api(server)[Data API] in rayfin_workload
+
+  service sql_db(database)[SQL DB] in mwc
+
+  group azure(cloud)[Azure Regional]
+  service cosmos_db(database)[Cosmos DB] in azure
+  service key_vault(disk)[Key Vault] in azure
+  service ACS(disk)[Azure Comm Service] in azure
+
+  data_api:R --> L:sql_db
+  data_api{group}:B --> T:cosmos_db{group}

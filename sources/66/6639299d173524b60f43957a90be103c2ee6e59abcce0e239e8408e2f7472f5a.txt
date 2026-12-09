@@ -1,0 +1,21 @@
+flowchart LR
+  A[A chunk] --> B[B facts]
+  B --> C[C chunk-text]
+  C --> D[D sections]
+  D --> E[E finalize<br/>index + complete]
+  E --> F[F requirements]
+  F --> G[G functional-analysis]
+  E --> H[H diagrams]
+  E --> L[L technical-analysis + docx]
+
+  E --> I[I group docs]
+  F --> J[J group requirements]
+  I --> J
+  G --> K[K group FA]
+  J --> K
+  L --> M[M group TA + docx]
+  I --> M
+
+  L --> N[N portal]
+  M --> N
+  K --> N

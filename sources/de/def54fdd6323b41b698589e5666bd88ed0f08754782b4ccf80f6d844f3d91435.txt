@@ -1,0 +1,57 @@
+gantt
+    title 8-Week Development Timeline - Pharmacy Management System
+    dateFormat YYYY-MM-DD
+
+    section Phase 1: Setup
+    Project initialization           :done, 2024-12-01, 2d
+    Database schema design          :done, 2024-12-02, 3d
+    Environment setup               :done, 2024-12-03, 2d
+    Git repository setup            :done, 2024-12-01, 1d
+
+    section Phase 2: Authentication
+    User model & database           :done, 2024-12-06, 3d
+    JWT authentication              :done, 2024-12-08, 3d
+    Login/Register UI               :done, 2024-12-10, 2d
+    Role-based access control       :done, 2024-12-12, 2d
+
+    section Phase 3: Core Features
+    Medicine management backend     :done, 2024-12-14, 3d
+    Medicine CRUD UI                :done, 2024-12-16, 3d
+    Inventory management backend    :done, 2024-12-17, 3d
+    Inventory tracking UI           :done, 2024-12-19, 3d
+    Supplier management             :done, 2024-12-20, 2d
+    Customer management             :done, 2024-12-22, 2d
+
+    section Phase 4: POS & Sales
+    POS backend API                 :done, 2024-12-24, 3d
+    POS UI development              :done, 2024-12-26, 4d
+    Cart & checkout flow            :done, 2024-12-27, 3d
+    Invoice generation              :done, 2024-12-29, 2d
+    Payment integration             :done, 2024-12-30, 2d
+
+    section Phase 5: AI Features
+    Tesseract OCR integration       :done, 2025-01-01, 3d
+    Prescription upload UI          :done, 2025-01-03, 2d
+    OpenFDA API integration         :done, 2025-01-04, 3d
+    Drug interaction checking       :done, 2025-01-06, 2d
+    NLP chatbot (Natural.js)        :done, 2025-01-07, 3d
+    Chatbot UI                      :done, 2025-01-09, 2d
+
+    section Phase 6: Dashboard
+    Dashboard analytics backend     :done, 2025-01-11, 3d
+    Dashboard UI components         :done, 2025-01-13, 3d
+    Reports generation              :done, 2025-01-15, 3d
+    Charts & visualizations         :done, 2025-01-17, 2d
+
+    section Phase 7: Testing
+    Unit testing                    :done, 2025-01-19, 3d
+    Integration testing             :done, 2025-01-21, 3d
+    User acceptance testing         :done, 2025-01-23, 3d
+    Bug fixes                       :done, 2025-01-25, 2d
+
+    section Phase 8: Deployment
+    Production build                :done, 2025-01-27, 2d
+    Vercel deployment (Frontend)    :done, 2025-01-28, 1d
+    Render deployment (Backend)     :done, 2025-01-29, 2d
+    Database migration              :done, 2025-01-30, 1d
+    Final testing & launch          :done, 2025-01-31, 1d

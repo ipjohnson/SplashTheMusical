@@ -1,0 +1,14 @@
+flowchart TB
+    subgraph P1[Client-Hosted]
+        A1[Your App Process] --> M1[Model Provider]
+    end
+    subgraph P2[Hosted Agent]
+        A2[Thin Client] --> F2[Foundry Agent Service]
+        F2 --> M2[Your Container: Agent Loop + Model and Tool Calls]
+    end
+    subgraph P3[Agent Workflow]
+        A3[Orchestrator] --> S1[Triage Agent]
+        S1 --> S2[Resolver Agent]
+        S2 --> H[Human Approval Node]
+        H --> S3[Action Agent]
+    end

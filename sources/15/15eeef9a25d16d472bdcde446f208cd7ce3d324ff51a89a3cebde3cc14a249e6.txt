@@ -1,0 +1,19 @@
+classDiagram
+RequestResolver ..|> VerifiedIdRequestInput: uses
+RequestResolver ..|> Any: creates
+RequestProcessor ..|> Any: uses
+RequestProcessor ..|> VerifiedIdRequest: creates
+<<Interface>> RequestResolver
+class RequestResolver {
+    ~canResolve(input: VerifiedIdClientInput) Bool
+    ~resolve(input: VerifiedIdClientInput) Any
+}
+class RequestProcessor{
+    ~canHandle(rawRequest: Any) Bool
+    ~handle(rawRequest: Any) VerifiedIdRequest
+}
+<<Interface>> VerifiedIdRequestInput
+<<Interface>> VerifiedIdRequest
+class VerifiedIdRequest {
+    ...
+}

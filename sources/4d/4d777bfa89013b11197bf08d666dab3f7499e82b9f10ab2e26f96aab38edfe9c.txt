@@ -1,0 +1,2 @@
+flowchart LR
+  IF[IF stage] --> S0[S0 FIFO] --> DEC[Decoder] --> S1["S1 FIFO (IR0 / IR1)"] --> ISS[Issuer]

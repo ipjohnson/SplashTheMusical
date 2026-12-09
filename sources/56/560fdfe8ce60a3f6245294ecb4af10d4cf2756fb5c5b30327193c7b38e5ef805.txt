@@ -1,0 +1,12 @@
+flowchart LR
+    Guest["Guest / presenter"] --> Service["Hotel Guest Services"]
+    Service --> Knowledge["Foundry IQ: policies and property documents"]
+    Service --> Operations["Fabric IQ: hotel operational data"]
+    Service --> Workplace["Work IQ: authorized workplace context"]
+    Chat["Microsoft Teams: Payroll Funding"] <--> Payroll["Hotel Payroll"]
+    Chat <--> Treasurer["Hotel Treasurer"]
+    Human["Authenticated human approver"] --> Chat
+    Payroll <--> FinanceIQ["Finance IQ sources"]
+    Treasurer <--> FinanceIQ
+    Treasurer --> Ledger["Synthetic ledger: approval + idempotent transfer"]
+    Ledger --> Projection["Fabric analytical projection"]

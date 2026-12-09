@@ -1,0 +1,8 @@
+flowchart LR
+    Q[Request] --> S{Sensitive or offline?}
+    S -->|yes| L[Local SLM]
+    S -->|no| C{Needs deep reasoning?}
+    C -->|no| L
+    C -->|yes| Cloud[Cloud model]
+    L --> Out[Response]
+    Cloud --> Out

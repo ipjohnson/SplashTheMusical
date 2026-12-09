@@ -1,0 +1,81 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant UI as Streamlit UI
+    participant API as FastAPI Server
+    participant RAG as RAG Client
+    participant Qdrant as Qdrant Vector DB
+    participant Security as Security Agent
+    participant SRE as SRE Agent
+    participant Referee as Referee Agent
+    participant LLM as Azure OpenAI API
+
+    User->>UI: Submit design review request
+    UI->>API: POST /review with ReviewInput
+
+    rect rgb(230, 240, 255)
+    Note over API,Qdrant: Knowledge Base Retrieval Phase
+    API->>RAG: get_kb_context(search_query)
+    RAG->>RAG: encode_text() with sentence-transformers
+    RAG->>Qdrant: Search similar documents
+    Qdrant-->>RAG: Return relevant KB chunks
+    RAG-->>API: KB context (top 3 matches)
+    end
+
+    rect rgb(255, 240, 230)
+    Note over API,LLM: Security Review Phase
+    API->>Security: security_review(input, kb_context)
+    Security->>Security: Build prompt with schema
+    Security->>LLM: generate(security_prompt)
+
+    alt Rate limit (429)
+        LLM-->>Security: 429 Too Many Requests
+        Note over Security,LLM: Retry with exponential backoff<br/>10s → 20s → 40s → 80s
+        Security->>LLM: Retry request
+    end
+
+    LLM-->>Security: Security analysis JSON
+    Security->>Security: Parse and validate response
+    Security-->>API: AgentReview (risks, actions)
+
+    Note over API: Wait 15 seconds (rate limit)
+    end
+
+    rect rgb(240, 255, 230)
+    Note over API,LLM: SRE Review Phase
+    API->>SRE: sre_review(input, kb_context)
+    SRE->>SRE: Build prompt with schema
+    SRE->>LLM: generate(sre_prompt)
+
+    alt Rate limit (429)
+        LLM-->>SRE: 429 Too Many Requests
+        Note over SRE,LLM: Retry with exponential backoff<br/>10s → 20s → 40s → 80s
+        SRE->>LLM: Retry request
+    end
+
+    LLM-->>SRE: SRE analysis JSON
+    SRE->>SRE: Parse and validate response
+    SRE-->>API: AgentReview (risks, actions)
+
+    Note over API: Wait 15 seconds (rate limit)
+    end
+
+    rect rgb(255, 255, 230)
+    Note over API,LLM: Referee Verdict Phase
+    API->>Referee: make_verdict(input, reviews)
+    Referee->>Referee: Build synthesis prompt
+    Referee->>LLM: generate(referee_prompt)
+
+    alt Rate limit (429)
+        LLM-->>Referee: 429 Too Many Requests
+        Note over Referee,LLM: Retry with exponential backoff<br/>10s → 20s → 40s → 80s
+        Referee->>LLM: Retry request
+    end
+
+    LLM-->>Referee: Final verdict JSON
+    Referee->>Referee: Parse and validate response
+    Referee-->>API: Verdict (decision, rationale, gaps)
+    end
+
+    API-->>UI: FullReviewResponse (reviews + verdict)
+    UI-->>User: Display formatted results

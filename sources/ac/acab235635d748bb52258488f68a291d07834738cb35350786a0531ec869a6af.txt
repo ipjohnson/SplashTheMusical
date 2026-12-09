@@ -1,0 +1,9 @@
+flowchart LR
+	TX[Transaction] --> ORCH[Fraud Intelligence workflow]
+	ORCH --> AGENTS[Agents and tools]
+	ORCH --> OTLP[OTLP traces and metrics]
+	AGENTS --> OTLP
+	OTLP --> APP[Application Insights]
+	APP --> GRAFANA[Azure Managed Grafana]
+	GRAFANA --> TECH[Technical dashboard]
+	GRAFANA --> BIZ[Business dashboard]

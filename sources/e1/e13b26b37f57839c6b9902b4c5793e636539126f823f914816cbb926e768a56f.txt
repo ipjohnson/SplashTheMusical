@@ -1,0 +1,15 @@
+flowchart TB
+  subgraph fv1[fv1: FPV]
+    A1[fv_kudu.tcl<br/>design assertion groups]
+    A2[fv_kudu_fcov.tcl<br/>fcov SVAs + helper lemmas]
+    A3[FIFO block proofs]
+  end
+  subgraph fv2[fv2: end-to-end]
+    S0[Sail spec to SV<br/>spec_build] --> S1[Stage 1<br/>bounded]
+    S1 --> S2[Stage 2<br/>induction]
+    S2 --> S3[Stage 3<br/>liveness]
+    L[Block lemmas:<br/>mult, div, dcache] --> S2
+    M[Mutation batches] -.checks.-> S1
+  end
+  fv1 --> BUGS[Bug logs]
+  fv2 --> CEX[CEX_TRIAGE.md] --> BUGS

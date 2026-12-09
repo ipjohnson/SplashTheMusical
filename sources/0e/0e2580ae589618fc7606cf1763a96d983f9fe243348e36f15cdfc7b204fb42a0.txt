@@ -1,0 +1,19 @@
+sequenceDiagram
+    autonumber
+    participant C as Caller (web tier)
+    participant F as Foundry Agent Service
+    participant M as Model deployment
+    participant T as Platform tool (OpenAPI or MCP)
+    participant API as Internal API
+    C->>F: Responses request with conversation and agent reference
+    F->>F: Load agent version, instructions, and tools
+    F->>M: Model call with conversation history
+    M-->>F: Tool call requested
+    F->>T: Execute tool with connection credentials injected
+    T->>API: HTTPS call (managed identity, key, or user OAuth)
+    API-->>T: Result
+    T-->>F: Tool output
+    F->>M: Model call with tool output
+    M-->>F: Final answer
+    F->>F: Append turn to conversation, emit spans
+    F-->>C: Response with output items

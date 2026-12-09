@@ -1,0 +1,6 @@
+mindmap
+  root((2026_11_21_191035_add_carport_side_to_units_table.php))
+    units table
+      columns
+        (carport_side: enum)
+    units table

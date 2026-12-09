@@ -1,0 +1,8 @@
+flowchart TD
+    problem["A rule fails to parse, compile or run"] --> data["Exception.Data gets RuleName and Expression"]
+    data --> asmsg{"EnableExceptionAsErrorMessage<br/>(default true)"}
+    asmsg -- false --> thrown(["Exception is thrown to the caller<br/>(RuleException for most errors)"])
+    asmsg -- true --> failed["Rule result: IsSuccess = false"]
+    failed --> ignore{"IgnoreException<br/>(default false)"}
+    ignore -- true --> empty(["ExceptionMessage is empty"])
+    ignore -- false --> msg(["ExceptionMessage describes the error"])

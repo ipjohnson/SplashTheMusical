@@ -1,0 +1,14 @@
+---
+title: Policy
+config:
+  look: handDrawn
+  theme: colorful
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    class Policy {
+
+        +string type
+        +string raiPolicyName
+    }

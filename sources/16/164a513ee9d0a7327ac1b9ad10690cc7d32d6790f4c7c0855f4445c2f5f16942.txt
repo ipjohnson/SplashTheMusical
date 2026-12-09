@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant app as MyPayloadApp
+    participant sensor as Sensor Service
+    participant mts as MTS
+    participant soo as SOO
+
+    soo ->> mts: Configuration via MTS Plugins
+    Note right of mts: SOO provides config for each sensor
+
+    app    ->> sensor: What sensors are available?
+    sensor ->> mts:    What sensors are available?
+    mts    ->> sensor: RGB, IR, LiDAR
+    sensor ->> app:    RGB, IR, LiDAR

@@ -1,0 +1,19 @@
+erDiagram
+    PROJECT ||--o{ COMPONENT : contains
+    COMPONENT ||--o{ DATASTORE : "interacts with (None Detected)"
+
+    PROJECT {
+        string name "aperture"
+        string root_path "/Users/dshills/Development/projects/aperture"
+        string go_module "github.com/dshills/aperture"
+    }
+
+    COMPONENT {
+        string name
+        string description
+        string source_files
+    }
+
+    DATASTORE {
+        string status "UNKNOWN/NONE"
+    }

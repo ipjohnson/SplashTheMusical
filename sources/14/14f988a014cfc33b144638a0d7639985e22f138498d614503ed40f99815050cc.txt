@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant Browser
+    participant Endpoints
+    participant Renderer as Server HTML renderer
+    participant Components
+
+    Browser->>Endpoints: HTTP request
+    Endpoints->>Renderer: Render root component
+    Renderer->>Components: Supply parameters and render
+    Components-->>Renderer: Render tree
+    Renderer-->>Endpoints: HTML output
+    Endpoints-->>Browser: HTML response
+
+    opt Streaming rendering
+        Components-->>Renderer: Asynchronous update
+        Renderer-->>Browser: Streamed HTML update
+    end

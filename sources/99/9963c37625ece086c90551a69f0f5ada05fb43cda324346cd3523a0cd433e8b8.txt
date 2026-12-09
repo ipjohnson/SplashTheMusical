@@ -1,0 +1,28 @@
+sequenceDiagram
+    participant Blob as Azure Blob<br/>(cache, optional)
+    participant HF as HuggingFace Hub
+    participant R0 as MPI rank 0<br/>(one GPU node)
+    participant Rn as MPI ranks 1..N-1<br/>(all other GPU nodes)
+    participant NVMe0 as hostPath /mnt/nvme/models<br/>on rank-0 node
+    participant NVMen as hostPath /mnt/nvme/models<br/>on each other node
+
+    Note over R0,Rn: MPIJob launcher runs<br/>mpirun -np N distribute-model.sh
+    R0->>NVMe0: check download-complete marker
+    alt marker missing, blob cache hit
+        R0->>Blob: azcopy list / copy --recursive
+        Blob-->>NVMe0: model files
+    else marker missing, blob cache miss
+        R0->>HF: hf_hub snapshot_download (HF_TRANSFER)
+        HF-->>NVMe0: model files
+        R0->>Blob: azcopy upload (populate cache)
+    end
+    R0->>NVMe0: touch download-complete
+
+    Note over R0,Rn: MPI Allreduce — who still needs data?
+    R0->>Rn: bcast file_list
+    loop per file, 64 MiB chunks
+        R0->>Rn: bcast chunk
+        Rn->>NVMen: append chunk
+    end
+    Rn->>NVMen: touch download-complete
+    Note over R0,Rn: MPI Barrier — distribution complete

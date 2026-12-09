@@ -1,0 +1,5 @@
+flowchart LR
+    M["Monitor<br/>traces + telemetry"] --> R["Regress<br/>promote traces to dataset"]
+    R --> E["Re-evaluate<br/>eval run + Doctor"]
+    E --> P["Prove<br/>evidence pack"]
+    P --> M

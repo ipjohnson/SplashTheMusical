@@ -1,0 +1,31 @@
+architecture-beta
+    accTitle: Surgical-Investigation Backend Architecture Pipeline
+    accDescr: Pipeline connecting Step 0 mode selection through Steps 0.5 and 0.7 search strategy and cache lookup, Steps 1 through 7 core investigation, Steps 7.5 and 8a multi-format report delivery, Steps 8b and 8c Project-Manager YOLO and Plan-First modes, and the 4-pillar Best You Can Do closeout.
+
+    group input(cloud)[Trigger and Mode Gate]
+    service user(server)[User Prompt] in input
+    service mode(cloud)[Step 0 Mode Gate] in input
+
+    group inv(server)[Investigator Pipeline]
+    service strategy(disk)[Steps 0.5-0.7 Strategy and Cache] in inv
+    service core(server)[Steps 1-7 Core Investigation] in inv
+    service formats(database)[Steps 7.5-8a Multi-Format Reports] in inv
+
+    group pm(disk)[Project-Manager Modes]
+    service plan(disk)[Step 8c Plan-First Document] in pm
+    service yolo(server)[Step 8b YOLO Direct Execution] in pm
+
+    group esc(cloud)[Escalation and Verification]
+    service pillars(cloud)[4-Pillar Best You Can Do] in esc
+    service closeout(server)[Step 9 Verification and Closeout] in esc
+
+    user:R --> L:mode
+    mode:R --> L:strategy
+    strategy:R --> L:core
+    core:R --> L:formats
+    core:B --> T:plan
+    core:B --> T:yolo
+    formats:R --> L:pillars
+    pillars:R --> L:closeout
+    yolo:R --> L:closeout
+    plan:R --> L:closeout

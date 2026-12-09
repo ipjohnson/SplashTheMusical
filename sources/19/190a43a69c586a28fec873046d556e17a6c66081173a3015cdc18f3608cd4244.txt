@@ -1,0 +1,27 @@
+stateDiagram-v2
+
+  ManagementGroups: Management Groups
+  CustomRoles: Custom Roles
+  Logging: Logging
+  Policy: Azure Policy
+  HubNetworking: Hub Networking (NVAs or Azure Firewall)
+  Identity: Identity
+  Archetypes: Archetypes (Spokes)
+
+  [*] --> ManagementGroups
+  ManagementGroups --> CustomRoles
+  ManagementGroups-->Logging
+  CustomRoles --> Logging
+  Logging --> Policy
+
+  Policy --> HubNetworking
+  Policy --> Archetypes
+  HubNetworking --> Identity
+
+
+  HubNetworking --> Archetypes
+
+  Policy --> [*]
+  Identity --> [*]
+  HubNetworking --> [*]
+  Archetypes --> [*]

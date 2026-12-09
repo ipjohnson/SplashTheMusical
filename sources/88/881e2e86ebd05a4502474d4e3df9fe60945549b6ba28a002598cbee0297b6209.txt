@@ -1,0 +1,29 @@
+classDiagram
+    class IAppHostProject {
+        <<interface>>
+        +LanguageId: string
+        +DisplayName: string
+        +DetectionPatterns: string[]
+        +CanHandle(FileInfo): bool
+        +ScaffoldAsync()
+        +RunAsync()
+        +PublishAsync()
+        +AddPackageAsync()
+    }
+
+    class GuestAppHostProject {
+        -ILanguageDiscovery _languageDiscovery
+        -GuestRuntime _guestRuntime
+        +ResolveLanguageAsync()
+    }
+
+    class GuestRuntime {
+        -RuntimeSpec _spec
+        +InstallDependenciesAsync()
+        +RunAsync()
+        +PublishAsync()
+    }
+
+    IAppHostProject <|.. DotNetAppHostProject
+    IAppHostProject <|.. GuestAppHostProject
+    GuestAppHostProject --> GuestRuntime

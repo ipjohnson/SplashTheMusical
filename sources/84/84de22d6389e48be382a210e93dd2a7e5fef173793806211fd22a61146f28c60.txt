@@ -1,0 +1,11 @@
+flowchart TB
+    P["<b>Publisher</b>"]
+    BE["<b>Business Event</b><br/>'Retail.Inventory.LowStockThreshold'"]
+    C["<b>Consumer</b>"]
+    X["<b>Event expired</b>"]
+
+    P -->|"Publishes event"| BE
+    BE -->|"Delivery attempt"| C
+    C -->|"Delivery fails"| BE
+    BE -->|"Retries automatically<br/>for up to 24 hours"| C
+    BE -->|"After 24 hours<br/>no more retries"| X

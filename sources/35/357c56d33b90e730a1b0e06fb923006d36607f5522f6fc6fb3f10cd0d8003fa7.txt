@@ -1,0 +1,19 @@
+flowchart LR;
+    aksSubnet["aksSubnet (existing)
+    Microsoft.Network/virtualNetworks/subnets"]
+    bastionSubnet["bastionSubnet (existing)
+    Microsoft.Network/virtualNetworks/subnets"]
+    bastionSubnetNsg["bastionSubnetNsg
+    Microsoft.Network/networkSecurityGroups"]
+    virtualNetwork["virtualNetwork
+    Microsoft.Network/virtualNetworks"]
+    vmSubnet["vmSubnet (existing)
+    Microsoft.Network/virtualNetworks/subnets"]
+    vmSubnetNsg["vmSubnetNsg
+    Microsoft.Network/networkSecurityGroups"]
+
+    aksSubnet-->virtualNetwork;
+    bastionSubnet-->virtualNetwork;
+    virtualNetwork-->bastionSubnetNsg;
+    virtualNetwork-->vmSubnetNsg;
+    vmSubnet-->virtualNetwork;

@@ -1,0 +1,9 @@
+flowchart LR
+
+F[Fluent]
+TS[TypeScript]
+RT["@types/react"]
+API["@fluentui .d.ts"]
+
+F --> TS --> API
+F --> RT --> API

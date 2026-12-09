@@ -1,0 +1,8 @@
+flowchart TB
+    C["Non-MT request client"] --> A{"Resident admission"}
+    A -->|granted| R["Shared resident server"]
+    A -->|busy or unavailable| F["In-process fallback"]
+
+    R --> OW["Resident-owned workers"]
+    OW --> WT["Worker-owned TaskHosts"]
+    F --> UW["Legacy reconnectable fallback workers"]

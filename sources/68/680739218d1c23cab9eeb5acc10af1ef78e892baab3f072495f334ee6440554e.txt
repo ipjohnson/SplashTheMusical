@@ -1,0 +1,27 @@
+zenuml
+title Native call hierarchy
+@Actor Client
+@Boundary Service as Order Service
+@Database Repository
+@Queue Events
+// **Checkout** starts the order
+Client->Service.checkout() {
+  new Audit
+  @return
+  Events->Service: Accepted
+  order = new Order(cart)
+  id = Repository.save(order)
+  try {
+    Payments.charge(order) { Bank.debit() }
+  } catch(declined) {
+    Service->Client: Retry payment
+  } finally {
+    Repository.audit(order)
+  }
+  if(accepted) {
+    Service->Client: Confirmation
+  } else {
+    Service->Client: Rejected
+  }
+  return result
+}

@@ -1,0 +1,9 @@
+classDiagram
+    class OpenTelemetrySdk {
+        +IDisposable
+        +TracerProvider TracerProvider
+        +MeterProvider MeterProvider
+        +LoggerProvider LoggerProvider
+        +GetLoggerFactory() ILoggerFactory
+    }
+    note for OpenTelemetrySdk "GetLoggerFactory() is an extension method"

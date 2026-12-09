@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant User
+    participant Framework
+    participant PreValidation
+    participant TestExecution
+    participant PostValidation
+    participant Reporting
+
+    User->>Framework: Execute Test Suite
+    Framework->>PreValidation: Run Pre-Validation Checks
+    PreValidation-->>Framework: Validation Results
+
+    alt Pre-Validation Successful
+        Framework->>TestExecution: Execute Test Case
+        TestExecution-->>Framework: Test Results
+        Framework->>PostValidation: Run Post-Validation
+        PostValidation-->>Framework: Validation Results
+        Framework->>Reporting: Generate Reports
+        Reporting-->>User: Test Reports
+    else Pre-Validation Failed
+        Framework->>Reporting: Generate Failure Report
+        Reporting-->>User: Failure Report
+    end

@@ -1,0 +1,3 @@
+flowchart LR
+  P["Top-level parameters<br/>CHERIoTEn, CFG, ..."] --> S["Static inputs<br/>cheri_pmode_i, boot_addr_i, hart_id_i"]
+  S --> C["cpu_ctrl CSR<br/>run-time enables"]

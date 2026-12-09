@@ -1,0 +1,42 @@
+---
+title: C# Standard - Version and Feature Branches
+---
+gitGraph
+   commit id: "standard-v5"
+   commit id: "standard-v6"
+   branch standard-v7
+   checkout standard-v7
+   commit id: "v7 features"
+   branch draft-v8
+   checkout draft-v8
+   commit id: "v8 features"
+   branch draft-v9
+   checkout draft-v9
+   commit id: "v9 base"
+   commit id: "v9 reviewed features"
+   branch v9-alpha
+   commit id: "v9 alpha feature PRs"
+   branch draft-v10
+   checkout draft-v10
+   commit id: "v10 base"
+   commit id: "v10 reviewed features"
+   branch v10-alpha
+   commit id: "v10 alpha feature PRs"
+   branch draft-v11
+   checkout draft-v11
+   commit id: "v11 base"
+   commit id: "v11 reviewed features"
+   branch v11-alpha
+   commit id: "v11 alpha feature PRs"
+   branch draft-v12
+   checkout draft-v12
+   commit id: "v12 base"
+   commit id: "v12 reviewed features"
+   branch alpha-v12
+   commit id: "v12 alpha feature PRs"
+   branch draft-v13
+   checkout draft-v13
+   commit id: "v13 base"
+   commit id: "v13 reviewed features"
+   branch alpha-v13
+   commit id: "v13 alpha feature PRs"

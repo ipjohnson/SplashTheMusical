@@ -1,0 +1,31 @@
+sequenceDiagram
+    autonumber
+    actor Op as Operator
+    actor Cust as Customer (browser)
+    participant Script as run.sh
+    participant CP as ACA control plane
+    participant W as Copilot CLI<br/>(in sandbox)
+    participant Px as Egress proxy
+    participant GH as GitHub<br/>(api.github.com,<br/>*.enterprise.githubcopilot.com)
+
+    rect rgba(80,80,160,0.15)
+      Note over Op,CP: One-time setup (operator)
+      Op->>Script: run script
+      Script->>CP: create sandbox<br/>install Copilot<br/>apply egress policy with<br/>Authorization: "Bearer PASTE_PAT_HERE"
+      Script-->>Op: print sandboxes.azure.com URL
+    end
+
+    rect rgba(80,160,80,0.15)
+      Note over Cust,CP: PAT crosses one trust boundary only
+      Op->>Cust: hand off URL
+      Cust->>CP: replace "PASTE_PAT_HERE" with real PAT<br/>(via portal Egress Policy panel)
+    end
+
+    rect rgba(160,80,80,0.15)
+      Note over W,GH: Every Copilot request
+      W->>Px: GET https://api.github.com/... (no Authorization)
+      Note right of Px: match Transform rule for host →<br/>Set Authorization header from policy
+      Px->>GH: GET ... + Authorization: token <PAT>
+      GH-->>Px: 200 OK
+      Px-->>W: 200 OK
+    end

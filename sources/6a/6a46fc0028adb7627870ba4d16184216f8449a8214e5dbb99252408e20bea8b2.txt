@@ -1,0 +1,29 @@
+flowchart LR
+    msg([raw message<br/>text · JSON · key-value])
+
+    subgraph inbound["Azure Queue Storage · inbound"]
+        inq[[expense-requests]]
+    end
+
+    subgraph policies["Azure Blob Storage · policies container"]
+        pdocs[(travel · meals · equipment<br/>general policy docs)]
+    end
+
+    skill{{Expense Processor skill<br/>extract · select · apply · route}}
+    gateway{{API Management AI Gateway<br/>identity · token limits · content safety · metrics}}
+    model[(Microsoft Foundry<br/>gpt-5.4)]
+
+    subgraph outbound["Azure Queue Storage · outbound"]
+        approved[[expense-approved]]
+        review[[expense-review]]
+        flagged[[expense-flagged]]
+    end
+
+    msg --> inq
+    inq -->|queue trigger| skill
+    pdocs -->|Connector Namespace<br/>Blob MCP tools| skill
+    skill -->|Responses API| gateway
+    gateway -->|managed identity| model
+    skill -->|Queue MCP| approved
+    skill -->|Queue MCP| review
+    skill -->|Queue MCP| flagged

@@ -1,0 +1,3 @@
+flowchart LR
+    A["Every 24 hours"] --> B["Export (needs user input)<br/>download the chosen<br/>Silent Push export"]
+    B --> C["Enrich<br/>first 100 only,<br/>results not saved"]

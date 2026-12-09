@@ -1,0 +1,10 @@
+classDiagram
+IEquatable~DocumentFileInfo~ <|-- DocumentFileInfo : implements
+class DocumentFileInfo{
+    +string FilePath
+    +string LogicalPath
+    +bool IsLinked
+    +bool IsGenerated
+    +SourceCodeKind SourceCodeKind
+    +.ctor(string FilePath, string LogicalPath, bool IsLinked, bool IsGenerated, SourceCodeKind SourceCodeKind) DocumentFileInfo
+}

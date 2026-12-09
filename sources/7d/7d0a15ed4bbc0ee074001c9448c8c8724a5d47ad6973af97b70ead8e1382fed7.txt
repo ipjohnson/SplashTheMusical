@@ -1,0 +1,17 @@
+flowchart TD
+    A["agentops init"] --> B["agentops eval analyze"]
+    B --> C{"Eval setup ready?"}
+    C -->|yes| D["agentops eval run"]
+    C -->|no / complex| E["Copilot + AgentOps skills"]
+    E --> F["agentops-config / agentops-dataset / agentops-eval"]
+    F --> B
+    D --> G["results.json + report.md"]
+    G --> H["agentops workflow analyze"]
+    H --> I{"CI/CD shape clear?"}
+    I -->|yes| J["workflow generate --deploy-mode auto"]
+    I -->|complex accelerator| K["Copilot + agentops-workflow"]
+    J --> L["Deterministic CI/CD"]
+    K --> L
+    L --> M["agentops doctor"]
+    M --> N["doctor --evidence-pack"]
+    N --> O["agentops cockpit"]

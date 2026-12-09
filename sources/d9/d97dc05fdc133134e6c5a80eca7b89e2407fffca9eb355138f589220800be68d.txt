@@ -1,0 +1,53 @@
+graph TB
+  %% Layers
+  subgraph Frontend ["Frontend Layer"]
+    REACT[React UI - Real-time Streaming]
+    STREAMLIT[Streamlit UI - Simple Chat]
+  end
+
+  subgraph Backend ["Backend Layer"]
+    BE[FastAPI Backend<br/>WebSocket + HTTP]
+  end
+
+  subgraph AgentServiceLayer ["Agent Service Layer"]
+    SINGLE[Single Agent]
+    MAGENTIC[Magentic Multi-Agent]
+    HANDOFF[Handoff Multi-Domain]
+  end
+
+  subgraph StatePersistence ["Session State Persistence"]
+    SS[State Store Abstraction]
+    MEM[In-Memory Dict<br/>Development]
+    COSMOS_STATE[Azure Cosmos DB<br/>Production]
+  end
+
+  subgraph MCP ["Model Context Protocol Server"]
+    MCPAPI[MCP API Endpoints]
+    SQLITE[(SQLite<br/>Development)]
+    COSMOS_MCP[(Azure Cosmos DB<br/>+ Vector Search<br/>Production)]
+  end
+
+  %% Connections
+  REACT --> BE
+  STREAMLIT --> BE
+  BE --> SINGLE
+  BE --> MAGENTIC
+  BE --> HANDOFF
+  SINGLE --> MCPAPI
+  MAGENTIC --> MCPAPI
+  HANDOFF --> MCPAPI
+  MCPAPI --> SQLITE
+  MCPAPI --> COSMOS_MCP
+  COSMOS_MCP -- Vector Search --> COSMOS_MCP
+  BE --> SS
+  SINGLE --> SS
+  MAGENTIC --> SS
+  HANDOFF --> SS
+  SS --> MEM
+  SS --> COSMOS_STATE
+
+  style REACT fill:#4CAF50
+  style COSMOS_MCP fill:#2196F3
+  style COSMOS_STATE fill:#2196F3
+  style MAGENTIC fill:#FF9800
+  style HANDOFF fill:#FF9800

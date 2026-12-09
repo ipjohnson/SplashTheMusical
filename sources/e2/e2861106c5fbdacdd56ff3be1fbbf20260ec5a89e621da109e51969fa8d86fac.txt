@@ -1,0 +1,25 @@
+graph TB
+    subgraph "Browser Environment"
+        PCF[Agent Test Runner PCF]
+        MSAL[MSAL Browser Library]
+        Cache[In-Memory Token Cache]
+    end
+
+    subgraph "Authentication Services"
+        AAD[Azure Active Directory]
+        App[Azure App Registration]
+    end
+
+    subgraph "Power Platform Services"
+        SDK[Agent SDK APIs]
+        Agent[Copilot Studio Agent]
+        DV[Dataverse]
+    end
+
+    PCF --> MSAL
+    MSAL --> Cache
+    MSAL <--> AAD
+    AAD --> App
+    PCF --> SDK
+    SDK <--> Agent
+    PCF --> DV

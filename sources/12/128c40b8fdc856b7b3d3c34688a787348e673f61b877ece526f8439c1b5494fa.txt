@@ -1,0 +1,49 @@
+block-beta
+  columns 3
+
+  block:Entry["Entry Point"]:3
+    IDX["src/index.ts — all public exports"]
+  end
+
+  block:Core["Core"]:1
+    AP["AppProvider\n(launch factory)"]
+    FT["createPowerAppFixture&lt;T&gt;\n✨ typed fixture factory"]
+    UB["URLBuilder"]
+  end
+
+  block:PagesBlk["Pages"]:1
+    CARP["CanvasAppRuntimePage\n▶ Play mode ✨"]
+    CAP["CanvasAppPage\n🎨 Studio only"]
+    MDAP["ModelDrivenAppPage\n🔧 Studio + Runtime"]
+  end
+
+  block:CompBlk["Components"]:1
+    GC["GridComponent\n▶ ag-Grid interactions"]
+    FC["FormComponent\n▶ form operations"]
+    CC["CommandingComponent\n▶ command bar"]
+    GUX["GenUxPage\n🎨 Studio AI"]
+  end
+
+  block:LocBlk["Locators"]:1
+    CAL["CanvasAppLocators\nHome · Studio · Runtime"]
+    MDAL["ModelDrivenAppLocators\nDesigner · Runtime"]
+  end
+
+  block:UtilBlk["Utilities"]:1
+    CH["canvas-helpers\n▶ click · fill · scroll"]
+    FormCtx["form.context\n▶ Xrm API wrappers"]
+    FL["findLocator()\n✨ built-in first → CSS fallback"]
+  end
+
+  block:AuthBlk["Auth"]:1
+    MAH["MsAuthHelper"]
+    CAR["addCertAuthRoute"]
+  end
+
+  IDX --> AP
+  IDX --> FT
+  IDX --> CARP
+  IDX --> MDAP
+  IDX --> GC
+  IDX --> FL
+  IDX --> MAH

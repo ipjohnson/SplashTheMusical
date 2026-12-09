@@ -1,0 +1,18 @@
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant A as Agent Runtime
+    participant G as Safety & Entitlement Gate
+    participant S as System of Record
+
+    U->>A: Request + Bearer Assertion
+    A->>G: Tool Call (validated principal + correlation_id)
+    G->>G: Verify entitlement, side-effect class, approval & cap
+    alt Check fails
+        G-->>A: Structured refusal (0 downstream calls)
+    else Check passes
+        G->>S: Execute with OBO / scoped credential
+        S-->>G: Scoped response
+        G-->>A: Audited result + evidence_ref
+    end
+    A-->>U: Grounded response + citations

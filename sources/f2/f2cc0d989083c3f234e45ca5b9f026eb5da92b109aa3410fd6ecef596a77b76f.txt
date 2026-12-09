@@ -1,0 +1,14 @@
+flowchart LR
+  User[User] --> UI[Chainlit UI as thin BFF]
+  UI --> GW[Foundry Agent Service gateway]
+  subgraph Foundry[Managed by Foundry]
+    GW --> Agent[GPT-RAG orchestration as hosted agent]
+    Agent --> Router[Internal selection by AGENT_STRATEGY]
+    Router --> Strat[Eligible lightweight strategies]
+  end
+  Agent --> Conv[Foundry managed Conversations]
+  Strat --> Toolbox[Tools via Toolbox MCP]
+  Toolbox --> Search[Azure AI Search]
+  Toolbox --> Ingest[Ingestion MCP server]
+  UI -.optional.-> ACA[Ingestion ACA administrative backend only]
+  ACA --> Cosmos[Panel feedback and curation metadata]

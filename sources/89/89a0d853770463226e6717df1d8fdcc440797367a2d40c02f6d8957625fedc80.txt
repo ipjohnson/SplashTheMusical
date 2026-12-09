@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant UI as Sessions UI
+    participant AS as AgentService
+    participant PS as AgentHostProviderService
+    participant A as IAgent.chats
+    participant SM as AgentHostStateManager
+
+    UI->>AS: createChat(session, chatUri, options?)
+    AS->>PS: getProviderForSession(session)
+    AS->>A: chats.createChat(chatUri, session, convOptions)
+    A-->>AS: IAgentCreateChatResult { providerData?, backingSession? }
+    AS->>SM: addChat(session, chatUri, { providerData })
+    SM-->>UI: ActionEnvelope (SessionChatAdded)
+    AS->>AS: _persistPeerChat(session, chatUri, providerData)
+    Note over AS: central peer membership write with legacy compatibility mirror
+    opt backingSession set (I7)
+        AS->>AS: _markPeerChatBacking(backingSession, chatUri)
+        Note over AS: writes peerChatBacking marker into the backing session's DB<br/>so listSessions filters it out
+    end

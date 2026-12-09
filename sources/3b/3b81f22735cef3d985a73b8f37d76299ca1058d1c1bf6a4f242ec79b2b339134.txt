@@ -1,0 +1,8 @@
+flowchart LR
+    A["eval.yaml\nlocal project"] --> B["resolver"]
+    B --> C["waza.lock"]
+    B --> D["module cache"]
+    B --> E["Git repo / OCI / release"]
+    F["registry search"] --> G["federated indexes"]
+    G --> H["module refs"]
+    H --> B

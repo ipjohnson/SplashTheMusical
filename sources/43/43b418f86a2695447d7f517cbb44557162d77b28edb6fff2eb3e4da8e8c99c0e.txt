@@ -1,0 +1,48 @@
+flowchart TD
+    subgraph HOST["Operator Workstation / CI Runner (trust zone)"]
+        LOOKUP["artifact_lookup.py"]
+        DECK["html_deck.py"]
+        RENDER["render-level.sh"]
+        CHECKS["render_checks.py"]
+        BROWSERCHK["check_html_deck.py"]
+        OUT["Level dir: HTML / MP4 / VTT / frames / audio / evidence"]
+    end
+    subgraph INPUT["Authored Inputs (may be upstream-generated)"]
+        CONTENT["Slide YAML, manifest, capture plan, images"]
+        WS["Workspace repository (git metadata)"]
+        TPL["Trusted loaded HVE Slides skill and template"]
+    end
+    subgraph REMOTE["Remote Services"]
+        GHAPI["GitHub REST API"]
+        PAGES["GitHub Pages site"]
+        NPM["npm registry"]
+        AZURE["Azure Speech (via tts-voiceover)"]
+    end
+    subgraph BIN["Host Binaries"]
+        FFMPEG["ffmpeg"]
+        FFPROBE["ffprobe"]
+        NODE["node / npm / uv"]
+        GIT["git"]
+        CHROMIUM["headless Chromium (offline)"]
+    end
+    LOOKUP -->|"HTTPS + Bearer GITHUB_TOKEN"| GHAPI
+    LOOKUP -->|"HTTPS, no credentials"| PAGES
+    LOOKUP -->|"writes bundle files"| OUT
+    CONTENT -->|"yaml.safe_load, html escaped"| DECK
+    CONTENT -->|"yaml.safe_load, html escaped"| CHECKS
+    WS -->|"git -C, fixed args, no shell"| GIT
+    GIT -->|"origin URL + HEAD"| DECK
+    DECK -->|"writes deck source"| OUT
+    RENDER -->|"argv / quoted expansion"| NODE
+    RENDER -->|"argv"| CHECKS
+    RENDER -->|"deck path"| BROWSERCHK
+    TPL -->|"trusted renderer CLI; source programs not imported"| NODE
+    NODE -->|"HTTPS (npm ci)"| NPM
+    CHECKS -->|"fixed argv, no shell"| FFPROBE
+    CHECKS -->|"git diff base...HEAD, 40-hex base"| GIT
+    CHECKS -->|"writes VTT, transcript, results"| OUT
+    BROWSERCHK -->|"only HTML bytes; intercepted origin; sandbox and offline"| CHROMIUM
+    BROWSERCHK -->|"staged frames and hash-bound result"| OUT
+    RENDER -->|"mp4 + vtt, argv"| FFMPEG
+    RENDER -->|"speaker notes via sibling skill"| AZURE
+    FFMPEG -->|"writes captioned MP4"| OUT

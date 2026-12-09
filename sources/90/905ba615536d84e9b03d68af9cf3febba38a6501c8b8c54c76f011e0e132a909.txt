@@ -1,0 +1,31 @@
+sequenceDiagram
+    participant H as Handler
+    participant A as Adapter
+    participant Agent as UnifiedAgent
+    participant LLM as Azure OpenAI
+    participant TTS as TTS Sender
+
+    H->>A: process_turn(context)
+    A->>A: sync_from_memo_manager()
+    A->>Agent: render_prompt(context)
+    Agent-->>A: system_prompt
+    A->>A: build_messages()
+    A->>LLM: chat.completions.create(stream=True)
+
+    loop Streaming Response
+        LLM-->>A: text chunk
+        A->>A: buffer sentences
+        A->>TTS: on_tts_chunk(sentence)
+    end
+
+    alt Tool Call Detected
+        A->>A: execute_tool(name, args)
+        alt Handoff Tool
+            A->>A: _execute_handoff(target)
+            A->>Agent: new_agent.render_prompt()
+            A->>LLM: get new agent response
+        end
+    end
+
+    A->>A: sync_to_memo_manager()
+    A-->>H: OrchestratorResult

@@ -1,0 +1,13 @@
+flowchart TD
+    A["Git-Ape installed<br/>(VS Code or CLI)"] --> B{"What do you want to do?"}
+    B -->|"Try it in a sandbox"| C["<a href='./codespaces'>Codespaces</a><br/>Zero-setup dev environment"]
+    B -->|"Deploy from VS Code"| D["<a href='./azure-setup'>Azure Setup</a><br/>Configure MCP + Azure CLI"]
+    B -->|"Set up CI/CD pipelines"| E["<a href='./onboarding'>Onboarding</a><br/>OIDC, RBAC, GitHub environments"]
+    D --> E
+
+    classDef start fill:#e0e7ff,stroke:#4338ca,stroke-width:2px,color:#1e1b4b
+    classDef gate fill:#fde68a,stroke:#b45309,stroke-width:1px,color:#7c2d12
+    classDef next fill:#dbeafe,stroke:#1f6feb,stroke-width:1px,color:#0b3d91
+    class A start
+    class B gate
+    class C,D,E next

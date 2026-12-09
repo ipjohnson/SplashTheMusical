@@ -1,0 +1,11 @@
+flowchart TD
+    A[Brugerforespørgsel i en MCP-klient] --> B[Klienten udfører OAuth med serveren]
+    B --> C[list_connections]
+    C --> D{Målnetværk tilsluttet?}
+    D -- No --> E[Agent rapporterer hvilke der mangler]
+    D -- Yes --> F[create_post uden scheduledTime -> kladde]
+    F --> G[Menneske gennemgår kladden]
+    G -- Approved --> H[update_post: status=scheduled]
+    G -- Rejected --> I[delete_post]
+    H --> J[Serveren publicerer på det planlagte tidspunkt]
+    J --> K[linkedin_post_stats for engagement]

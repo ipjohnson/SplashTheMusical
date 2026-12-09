@@ -1,0 +1,20 @@
+flowchart TB
+    invoke["Sub-agent invoked"]
+    invoke --> check{"Prompt starts<br/>with [CONDUCTOR]?"}
+
+    check -->|Yes| conductor["Conductor Mode"]
+    check -->|No| direct["Direct Mode"]
+
+    conductor --> read_c["Read files with read tools"]
+    read_c --> actions["Return structured actions"]
+    actions --> ask["[ASK] Questions"]
+    actions --> create["[CREATE] Files"]
+    actions --> board["[BOARD] Work items"]
+    actions --> checkpoint["[CHECKPOINT] Validation"]
+    actions --> done["[DONE] Completed"]
+
+    direct --> read_d["Read files with read tools"]
+    read_d --> interactive["Interact directly with user"]
+    interactive --> socratic["Socratic Questions"]
+    interactive --> generates["Create files"]
+    interactive --> boards["Create work items"]

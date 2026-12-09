@@ -1,0 +1,22 @@
+erDiagram
+    SKILL ||--o{ SKILL_REVISION : has
+    RUN }o--o{ SKILL_REVISION : uses
+
+    SKILL {
+        string _id "owner/repo/skillName"
+        string source "owner/repo"
+        string skillName "skill name"
+        string name "display name"
+        string description "optional"
+    }
+
+    SKILL_REVISION {
+        string _id "auto-generated"
+        string ref "owner/repo/skillName@commitHash"
+        string source "owner/repo"
+        string skillName "skill name"
+        string commitHash "GitHub commit SHA"
+        string name "from frontmatter"
+        string description "from frontmatter"
+        string content "full SKILL.md content"
+    }

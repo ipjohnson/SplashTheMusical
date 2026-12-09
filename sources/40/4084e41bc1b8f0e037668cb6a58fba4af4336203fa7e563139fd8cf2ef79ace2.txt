@@ -1,0 +1,12 @@
+gantt
+    title Balloon movement motion
+    dateFormat  YYYY
+    axisFormat %Yms
+    section Group 1
+    opacity, 0 => 1 (1000ms) : 0000, 1000y
+    transformX, 0 => 100px (500ms) : :a1, 0000, 500y
+    section Group 2
+    transformX, 100px => 200px (500ms) : :a1, 1001, 500y
+    transformY, 0 => 200px (1000ms) : :a1, 1001, 1000y
+    section Group 3
+    opacity, 1 => 0 (500ms) : :a1, 2000, 500y

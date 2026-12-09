@@ -1,0 +1,8 @@
+erDiagram
+  profiles_Customer ||--o{ activities_Orders : "CustomerId"
+  profiles_Customer ||--o{ activities_LoyaltyPoints : "CustomerId (optional)"
+  supporting_Products ||--o{ activities_Orders : "ItemId"
+  supporting_Channels ||--o{ activities_Orders : "ChannelId"
+  supporting_Channels ||--o{ activities_LoyaltyPoints : "ChannelId"
+  supporting_Calendar ||--o{ activities_Orders : "OrderDate"
+  supporting_LoyaltyPrograms ||--o{ activities_LoyaltyPoints : "ProgramId"

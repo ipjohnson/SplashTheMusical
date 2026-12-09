@@ -1,0 +1,28 @@
+block-beta
+  columns 1
+
+  block:L4["Layer 4 — Intelligence"]
+    mcp["modules/mcp-kernel-server\nMCP Kernel Server"]
+  end
+
+  block:L3["Layer 3 — Framework"]
+    cp["modules/control-plane\nPolicy Engine · Signals · VFS\nKernel/User Space"]
+    obs["modules/observability\nPrometheus + OTel"]
+  end
+
+  block:L2["Layer 2 — Infrastructure"]
+    iatp["modules/iatp\nInter-Agent Trust Protocol\n(+ Sidecar)"]
+    amb["modules/amb\nAgent Message Bus"]
+    atr["modules/atr\nAgent Tool Registry"]
+  end
+
+  block:L1["Layer 1 — Primitives"]
+    prim["modules/primitives\nCore Primitives"]
+    cmvk["modules/cmvk\nCMVK — Verification Kernel"]
+    emk["modules/emk\nEpisodic Memory Kernel"]
+    caas["modules/caas\nContext-as-a-Service"]
+  end
+
+  L4 --> L3
+  L3 --> L2
+  L2 --> L1

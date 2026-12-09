@@ -1,0 +1,24 @@
+stateDiagram-v2
+direction LR
+
+  classDef empty fill:none,stroke:none
+  classDef table stroke:black;
+  classDef phantom stroke:gray,stroke-dasharray:5 5;
+
+
+  class Actor table
+  class Character table
+  class Series table
+  class Species table
+  class Series_Character table
+  class Character_Species table
+  class Series_Character phantom
+  class Character_Species phantom
+  state Tables {
+    Actor --> Character
+    Character --> Actor
+    Series_Character --> Series
+    Character_Species --> Species
+    Series_Character --> Character
+    Character_Species --> Character
+  }

@@ -1,0 +1,13 @@
+flowchart TD
+    U[Authorized user] --> A[IAA Navigator]
+    A --> C[Create IAA Adaptive Card]
+    C --> F1[Create IAA Request flow]
+    F1 --> R[IAA Requests list]
+    A --> T[Native SharePoint tools]
+    T --> R
+    T --> L[IAA Line Items list]
+    A --> F2[Advance IAA Workflow Stage flow]
+    F2 --> R
+    A --> K[SharePoint knowledge source]
+    K --> R
+    H[Authorized human reviewers] --> R

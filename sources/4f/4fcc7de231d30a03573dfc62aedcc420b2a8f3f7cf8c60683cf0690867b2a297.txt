@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant Job
+    participant Plugin as OtelPlugin
+    participant Export as export_trial()
+    participant MLflow
+
+    Job->>Plugin: on_job_start(job)
+    Plugin->>Plugin: create uploader, register hook
+
+    loop each trial completes
+        Job->>Plugin: on_trial_ended(event)
+        Plugin->>Export: export_trial(trial_dir, uploader)
+        Export->>Export: ATIF → OTel ResourceSpans
+        Export->>MLflow: POST /v1/traces (protobuf)
+    end
