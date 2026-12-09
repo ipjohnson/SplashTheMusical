@@ -77,6 +77,11 @@ internal sealed class AnimationScope
 	private readonly List<ScopeElement> _ends = [];
 	private readonly Dictionary<string, string> _pseudoParent = new(StringComparer.Ordinal);
 
+	// The elements a numbered target such as task:3 names, by its prefix, in order.
+	private readonly Dictionary<string, List<ScopeElement>> _prefixed = new(StringComparer.Ordinal);
+	private string? _endWord;
+	private string? _hint;
+
 	// The links a number names, in order: a C4 dynamic diagram's relations.
 	private readonly List<ScopeElement> _numbered = [];
 	private ScopeWords? _words;
@@ -114,6 +119,18 @@ internal sealed class AnimationScope
 	/// it and its start state after it. No target names them.
 	/// </summary>
 	public IReadOnlyList<ScopeElement> Entries { get; private init; } = [];
+
+	/// <summary>A gantt chart's plan, whose playhead <c>sweep</c> moves, or <c>null</c> for another type.</summary>
+	public AnimationPlan? Plan { get; private init; }
+
+	/// <summary>Whether a <c>note</c> brackets its span under the diagram, as a timeline's periods and a journey's tasks run across it.</summary>
+	public bool NotesBelow { get; private init; }
+
+	/// <summary>The elements the highlight <c>lowest</c> picks, such as a journey's lowest-scored tasks, or none.</summary>
+	public IReadOnlyList<ScopeElement> Lowest { get; private init; } = [];
+
+	/// <summary>The elements the highlight <c>biggest</c> picks, or none.</summary>
+	public IReadOnlyList<ScopeElement> Biggest { get; private init; } = [];
 
 	public IReadOnlyList<ScopeElement> Elements => _elements;
 
@@ -386,6 +403,47 @@ internal sealed class AnimationScope
 	}
 
 	/// <summary>
+	/// The scope of a diagram without links whose elements are also named by number, such as a gantt chart's tasks as
+	/// <c>task:&lt;n&gt;</c>: each element in document order, and the <c>n</c>th of a prefix the <c>n</c>th element
+	/// given with it, from 1.
+	/// </summary>
+	/// <param name="endWord">What a message calls an element a route or a label names, such as <c>task</c>.</param>
+	/// <param name="hint">What a message says to write for a name that names nothing.</param>
+	/// <param name="elements">Each element, with the prefix that numbers it, such as <c>task:</c>.</param>
+	public static AnimationScope Numbered(
+		string typeName,
+		string endWord,
+		string hint,
+		IEnumerable<(string Prefix, ScopeElement Element)> elements,
+		bool notesBelow = false,
+		AnimationPlan? plan = null,
+		IReadOnlyList<ScopeElement>? lowest = null,
+		IReadOnlyList<ScopeElement>? biggest = null)
+	{
+		var scope = new AnimationScope(typeName)
+		{
+			NotesBelow = notesBelow,
+			Plan = plan,
+			Lowest = lowest ?? [],
+			Biggest = biggest ?? [],
+		};
+		scope._endWord = endWord;
+		scope._hint = hint;
+		foreach (var (prefix, element) in elements)
+		{
+			scope.Add(element);
+			if (!scope._prefixed.TryGetValue(prefix, out var list))
+			{
+				scope._prefixed[prefix] = list = [];
+			}
+
+			list.Add(element);
+		}
+
+		return scope;
+	}
+
+	/// <summary>
 	/// The scope of a graph another module than the flowchart's builds, such as an architecture or C4 diagram: its nodes,
 	/// groups and edges in document order, and the members of each group, for the natural order.
 	/// </summary>
@@ -560,6 +618,14 @@ internal sealed class AnimationScope
 				: Numbered(target, "activation:", _activations, "activation", elements);
 		}
 
+		foreach (var (prefix, numbered) in _prefixed)
+		{
+			if (target.StartsWith(prefix, StringComparison.Ordinal))
+			{
+				return NumberedRange(target, prefix, numbered, elements);
+			}
+		}
+
 		if (_numbered.Count > 0 && NumberRange(target) is var (from, to) && !_bySourceId.ContainsKey(target.Trim()))
 		{
 			var first = Number(from, _numbered.Count);
@@ -632,6 +698,11 @@ internal sealed class AnimationScope
 		}
 
 		suggestion = Suggestions.Closest(plain, Names);
+		if (_hint is not null)
+		{
+			return $"'{plain}' names no {EndWord} of the {TypeName}: {_hint}. {Has()}";
+		}
+
 		return Sequence
 			? $"'{plain}' names no participant or message: write a participant's id or label, a message's or a note's text, msg:<n>, msg:<first>..msg:<last>, note:<n>, activation:<n>, nodes, edges or a route such as A -> B. {Has()}"
 			: StateMachine
@@ -694,6 +765,7 @@ internal sealed class AnimationScope
 		&& !target.StartsWith("msg:", StringComparison.Ordinal)
 		&& !target.StartsWith("note:", StringComparison.Ordinal)
 		&& !target.StartsWith("activation:", StringComparison.Ordinal)
+		&& !_prefixed.Keys.Any(prefix => target.StartsWith(prefix, StringComparison.Ordinal))
 		&& !IsRoute(target)
 		&& !(_numbered.Count > 0 && NumberRange(target) is not null)
 		&& !_bySourceId.ContainsKey(target.Trim());
@@ -740,8 +812,8 @@ internal sealed class AnimationScope
 		}
 
 		var ends = _elements.Where(IsEnd).ToList();
-		suggestion = Suggestions.Closest(name, ends.Select(e => e.SourceId!).Concat(ends.Select(e => e.Label)).Where(n => n.Length > 0));
-		message = $"'{name}' names no {EndWord} of the {TypeName}: write the id or the label of one of its {EndWord}s, {List(ends.Select(e => Display(e.SourceId!)))}";
+		suggestion = Suggestions.Closest(name, ends.Select(Key).Concat(ends.Select(e => e.Label)).Where(n => n.Length > 0));
+		message = $"'{name}' names no {EndWord} of the {TypeName}: write the id or the label of one of its {EndWord}s, {List(ends.Select(e => Display(Key(e))))}";
 		return null;
 	}
 
@@ -1026,14 +1098,48 @@ internal sealed class AnimationScope
 	/// <summary>What the diagram has that a name can name, for a message.</summary>
 	private string Has()
 	{
-		var ends = _elements.Where(IsEnd).Select(e => Display(e.SourceId!)).ToList();
+		var ends = _elements.Where(IsEnd).Select(e => Display(Key(e))).ToList();
 		return ends.Count == 0 ? $"The {TypeName} has no {EndWord}s" : $"Its {EndWord}s are {List(ends)}";
 	}
 
 	/// <summary>Every id and label a plain name can be, for a suggestion.</summary>
 	private IEnumerable<string> Names => SourceIds.Concat(_elements.Select(e => e.Label.Trim()).Where(l => l.Length > 0));
 
-	private string EndWord => _words?.End ?? (Sequence ? "participant" : StateMachine ? "state" : "node");
+	private string EndWord => _endWord ?? _words?.End ?? (Sequence ? "participant" : StateMachine ? "state" : "node");
+
+	/// <summary>The name a message gives an element: its source id, or its id such as <c>task:3</c>.</summary>
+	private static string Key(ScopeElement element) => element.SourceId ?? element.Element.Id;
+
+	/// <summary>
+	/// Adds the element <c>&lt;prefix&gt;&lt;n&gt;</c> names, or each of a range <c>&lt;prefix&gt;&lt;first&gt;..&lt;prefix&gt;&lt;last&gt;</c>,
+	/// or returns a message that says which numbers there are.
+	/// </summary>
+	private static string? NumberedRange(string target, string prefix, List<ScopeElement> numbered, List<ScopeElement> elements)
+	{
+		var what = prefix.TrimEnd(':');
+		var range = target.IndexOf("..", StringComparison.Ordinal);
+		var first = Number(target.AsSpan(prefix.Length, (range < 0 ? target.Length : range) - prefix.Length).Trim(), numbered.Count);
+		var last = first;
+		if (range >= 0)
+		{
+			var rest = target.AsSpan(range + 2).Trim();
+			last = rest.StartsWith(prefix, StringComparison.Ordinal) ? Number(rest[prefix.Length..], numbered.Count) : -1;
+		}
+
+		if (first < 0 || last < first)
+		{
+			return range < 0
+				? $"'{target}' names no {what}: write {prefix}<n> with n from 1 to {numbered.Count}"
+				: $"'{target}' names no range of {what}s: write {prefix}<first>..{prefix}<last> with the first from 1 to the last and the last up to {numbered.Count}";
+		}
+
+		for (var n = first; n <= last; n++)
+		{
+			elements.Add(numbered[n - 1]);
+		}
+
+		return null;
+	}
 
 	private string LinkWord => _words?.Link ?? (Sequence ? "message" : StateMachine ? "transition" : "edge");
 

@@ -17,6 +17,12 @@ internal enum MessageOverlayKind
 
 	/// <summary>A drawing or an erasing of the link: its path again, which a dash track draws or takes back.</summary>
 	Draw,
+
+	/// <summary>A copy of a task's name, which shows while a sweep grows the task.</summary>
+	Name,
+
+	/// <summary>A sweep's playhead: a line down the chart, which a translate track moves along the axis.</summary>
+	Playhead,
 }
 
 /// <summary>
@@ -119,11 +125,14 @@ internal sealed class AnimationMessages
 	public static bool HasMessages(DiagramAnimation animation)
 	{
 		ArgumentNullException.ThrowIfNull(animation);
-		return animation.Tracks.Any(t => t.Travel is { } travel && Lowers(travel));
+		return animation.Tracks.Any(t => (t.Travel is { } travel && Lowers(travel)) || t.Property == AnimationProperty.Sweep);
 	}
 
-	/// <summary>The lowering of <paramref name="animation"/>'s travels, whose links <paramref name="targets"/> gives as the layout draws them.</summary>
-	public static AnimationMessages Lower(DiagramAnimation animation, Func<AnimationElement, AnimationTarget> targets)
+	/// <summary>
+	/// The lowering of <paramref name="animation"/>'s travels, whose links <paramref name="targets"/> gives as the layout
+	/// draws them, and of its sweeps along <paramref name="sweep"/>. A sweep without a chart to run along is dropped.
+	/// </summary>
+	public static AnimationMessages Lower(DiagramAnimation animation, Func<AnimationElement, AnimationTarget> targets, SweepGeometry? sweep = null)
 	{
 		ArgumentNullException.ThrowIfNull(animation);
 		ArgumentNullException.ThrowIfNull(targets);
@@ -132,6 +141,16 @@ internal sealed class AnimationMessages
 		var counters = new Dictionary<string, int>(StringComparer.Ordinal);
 		foreach (var track in animation.Tracks)
 		{
+			if (track.Property == AnimationProperty.Sweep)
+			{
+				if (sweep is not null)
+				{
+					AnimationSweeps.Lower(track, sweep, tracks, overlays, Name);
+				}
+
+				continue;
+			}
+
 			if (track.Travel is not { } travel || !Lowers(travel))
 			{
 				tracks.Add(track);

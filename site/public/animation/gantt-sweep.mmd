@@ -1,0 +1,20 @@
+---
+animation:
+  steps:
+    - label: Design starts the release
+      sweep: 2024-01-06
+    - label: The UI is built early
+      sweep: 2024-01-16
+      badge: { at: Build UI, text: early, as: ok }
+    - label: Launch
+      sweep: end
+      note: { span: task:1..task:2, text: two weeks }
+---
+gantt
+  dateFormat YYYY-MM-DD
+  title Release
+  section Design
+  Design the API :des1, 2024-01-01, 7d
+  Build UI :ui, after des1, 10d
+  section Launch
+  Ship :milestone, ship, after ui, 0d

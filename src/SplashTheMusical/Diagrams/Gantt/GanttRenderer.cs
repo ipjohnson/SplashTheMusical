@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/gantt/ganttRenderer.js
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Gantt;
@@ -16,7 +17,13 @@ namespace SplashTheMusical.Diagrams.Gantt;
 /// </remarks>
 internal static class GanttRenderer
 {
-	public static void Render(GanttLayout layout, SvgWriter svg)
+	/// <param name="animation">
+	/// The animation of the stylesheet output, whose classes go on a group around each task's bar, each task's text and
+	/// each section's title, or <c>null</c>.
+	/// </param>
+	/// <param name="states">The states' overlays, drawn on the bars after the section titles, or <c>null</c>.</param>
+	/// <param name="messages">A sweep's growth of each bar after it, its copy of each name after the name, and its playhead after the bars, or <c>null</c>.</param>
+	public static void Render(GanttLayout layout, SvgWriter svg, AnimationStylesheet? animation = null, StateDrawing? states = null, MessageDrawing? messages = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -58,8 +65,28 @@ internal static class GanttRenderer
 		}
 
 		svg.EndElement();
-		Bars(svg, drawing.Bars);
-		SectionTitles(svg, drawing.SectionTitles);
+		Bars(svg, drawing.Bars, animation, messages);
+		if (messages is { DrawsPlayheads: true })
+		{
+			messages.WritePlayheads(svg);
+		}
+
+		SectionTitles(svg, layout, animation);
+		if (states is not null && drawing.Bars.Any(b => b.Task.Id is { } id && states.Draws(id)))
+		{
+			svg.StartElement("g");
+			svg.WriteAttribute("class", "stm-states");
+			foreach (var bar in drawing.Bars)
+			{
+				if (bar.Task.Id is { } id)
+				{
+					states.WriteOn(svg, id, bar.X + (bar.Width / 2), bar.Y + (bar.Height / 2), bar.Width, bar.Height);
+				}
+			}
+
+			svg.EndElement();
+		}
+
 		if (drawing.Today is { } today)
 		{
 			svg.StartElement("g");
@@ -123,11 +150,14 @@ internal static class GanttRenderer
 		svg.EndElement();
 	}
 
-	private static void Bars(SvgWriter svg, IReadOnlyList<GanttBar> bars)
+	private static void Bars(SvgWriter svg, IReadOnlyList<GanttBar> bars, AnimationStylesheet? animation, MessageDrawing? messages)
 	{
 		svg.StartElement("g");
 		foreach (var bar in bars)
 		{
+			var id = bar.Task.Id ?? "";
+			svg.BeginLayer(id);
+			var animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(id));
 			svg.StartElement("rect");
 			svg.WriteAttribute("id", bar.Id);
 			svg.WriteAttribute("rx", 3);
@@ -143,29 +173,87 @@ internal static class GanttRenderer
 
 			svg.WriteAttribute("class", bar.Class);
 			svg.EndElement();
+			AnimationStylesheet.EndGroup(svg, animated);
+			svg.EndLayer();
+			messages?.WriteLink(svg, id);
 		}
 
 		foreach (var bar in bars)
 		{
-			var text = bar.Text;
-			svg.StartElement("text");
-			svg.WriteAttribute("id", text.Id);
-			svg.WriteAttribute("font-size", text.FontSize);
-			svg.WriteAttribute("x", text.X);
-			svg.WriteAttribute("y", text.Y);
-			svg.WriteAttribute("class", text.Class);
-			svg.WriteText(text.Text);
-			svg.EndElement();
+			var id = bar.Task.Id ?? "";
+			svg.BeginLayer(id);
+			var animated = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(id));
+			Text(svg, bar.Text, withId: true);
+			AnimationStylesheet.EndGroup(svg, animated);
+			svg.EndLayer();
+			messages?.WriteName(svg, id, writer => Text(writer, bar.Text, withId: false));
 		}
 
 		svg.EndElement();
 	}
 
-	private static void SectionTitles(SvgWriter svg, IReadOnlyList<GanttSectionTitle> titles)
+	/// <summary>A task's text, or a copy of it without its id, which a sweep shows while the task grows.</summary>
+	private static void Text(SvgWriter svg, GanttBarText text, bool withId)
+	{
+		svg.StartElement("text");
+		if (withId)
+		{
+			svg.WriteAttribute("id", text.Id);
+		}
+
+		svg.WriteAttribute("font-size", text.FontSize);
+		svg.WriteAttribute("x", text.X);
+		svg.WriteAttribute("y", text.Y);
+		svg.WriteAttribute("class", text.Class);
+		svg.WriteText(text.Text);
+		svg.EndElement();
+	}
+
+	/// <summary>The title of the section with the animation id <paramref name="id"/>, <c>section:&lt;n&gt;</c>, or <c>null</c>.</summary>
+	internal static GanttSectionTitle? SectionTitle(GanttLayout layout, string id)
+	{
+		foreach (var title in layout.Drawing.SectionTitles)
+		{
+			if (SectionId(layout, title) == id)
+			{
+				return title;
+			}
+		}
+
+		return null;
+	}
+
+	/// <summary>
+	/// The animation id of a section's title: <c>section:&lt;n&gt;</c> of the first section of its name, or <c>null</c>
+	/// for a title of a name the chart's sections do not hold.
+	/// </summary>
+	private static string? SectionId(GanttLayout layout, GanttSectionTitle title)
+	{
+		var index = -1;
+		for (var i = 0; i < layout.Sections.Count; i++)
+		{
+			if (layout.Sections[i] == title.Name)
+			{
+				index = i;
+				break;
+			}
+		}
+
+		return index < 0 ? null : GanttAnimation.SectionId(index);
+	}
+
+	private static void SectionTitles(SvgWriter svg, GanttLayout layout, AnimationStylesheet? animation)
 	{
 		svg.StartElement("g");
-		foreach (var title in titles)
+		foreach (var title in layout.Drawing.SectionTitles)
 		{
+			var id = SectionId(layout, title);
+			if (id is not null)
+			{
+				svg.BeginLayer(id);
+			}
+
+			var animated = AnimationStylesheet.StartGroup(svg, id is null ? null : animation?.ClassOf(id));
 			svg.StartElement("text");
 			svg.WriteAttribute("dy", $"{title.Dy}em");
 			svg.WriteAttribute("x", 10);
@@ -187,6 +275,11 @@ internal static class GanttRenderer
 			}
 
 			svg.EndElement();
+			AnimationStylesheet.EndGroup(svg, animated);
+			if (id is not null)
+			{
+				svg.EndLayer();
+			}
 		}
 
 		svg.EndElement();

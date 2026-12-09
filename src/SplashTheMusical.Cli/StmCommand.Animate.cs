@@ -321,6 +321,18 @@ public static partial class StmCommand
 				Role(json, note.Role);
 				json.WriteEndObject();
 				break;
+			case AnimationDate date:
+				// The time is the chart's wall-clock time read as UTC, as JavaScript's Date holds a local date.
+				if (date.Time >= -62_135_596_800_000 && date.Time <= 253_402_300_799_999)
+				{
+					json.WriteStringValue(DateTime.UnixEpoch.AddMilliseconds(date.Time).ToString("yyyy-MM-dd'T'HH:mm:ss.fff", System.Globalization.CultureInfo.InvariantCulture));
+				}
+				else
+				{
+					json.WriteNullValue();
+				}
+
+				break;
 		}
 	}
 
@@ -367,6 +379,7 @@ public static partial class StmCommand
 		AnimationProperty.Ghost => "ghost",
 		AnimationProperty.Replicas => "replicas",
 		AnimationProperty.Note => "note",
+		AnimationProperty.Sweep => "sweep",
 		_ => "travel",
 	};
 

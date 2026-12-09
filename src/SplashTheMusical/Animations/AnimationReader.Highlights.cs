@@ -74,6 +74,12 @@ internal sealed partial class AnimationReader
 
 	private void ReadHighlight(Node item, TimeSpan intro, TimeSpan end, int cycles, List<GeneratedTrack> lit, HashSet<(string, AnimationProperty)> taken)
 	{
+		// A highlight the data picks is written alone, such as - lowest, or with as, such as { lowest: true, as: fail }.
+		if (item.Value is { Kind: MermaidValueKind.String, String: "biggest" or "lowest" } picked)
+		{
+			item = item with { Value = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal) { [picked.String] = MermaidValue.FromString("true") }) };
+		}
+
 		if (item.Value.Kind != MermaidValueKind.Mapping)
 		{
 			Report(AnimationProblemCode.InvalidValue, item, $"{Describe(item.Value)} is not a highlight: write node, path or flow and a target, such as flow: A -> B -> C");
@@ -95,6 +101,9 @@ internal sealed partial class AnimationReader
 					break;
 				case "as":
 					role = ReadRole(node, "a highlight");
+					break;
+				case "biggest" or "lowest" when kind is null && Ranked(key).Count > 0:
+					(kind, target) = (key, node);
 					break;
 				case "biggest" or "lowest":
 					Report(
@@ -121,7 +130,7 @@ internal sealed partial class AnimationReader
 			return;
 		}
 
-		if (kind is "biggest" or "lowest")
+		if (kind is "biggest" or "lowest" && Ranked(kind).Count == 0)
 		{
 			return;
 		}
@@ -129,8 +138,11 @@ internal sealed partial class AnimationReader
 		var loop = end - intro;
 		switch (kind)
 		{
-			case "node":
-				foreach (var draft in ReadTargets(target, "node", null))
+			case "node" or "biggest" or "lowest":
+				var drafts = kind == "node"
+					? ReadTargets(target, "node", null)
+					: [.. Ranked(kind).Select(e => new TargetDraft(TargetOf(e), [e]))];
+				foreach (var draft in drafts)
 				{
 					var nodes = new TargetDraft(draft.Target, draft.Elements.Where(e => e.Element.Kind is AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant).ToList());
 					if (nodes.Elements.Count == 0)
@@ -202,6 +214,9 @@ internal sealed partial class AnimationReader
 				break;
 		}
 	}
+
+	/// <summary>The elements the data picks for <c>biggest</c> or <c>lowest</c>, or none when the type has no data.</summary>
+	private IReadOnlyList<ScopeElement> Ranked(string kind) => kind == "lowest" ? _scope.Lowest : _scope.Biggest;
 
 	/// <summary>A track of <paramref name="property"/> on <paramref name="target"/>, unless a highlight before this one gave it one.</summary>
 	private static void Lit(TargetDraft target, AnimationProperty property, Node origin, HashSet<(string, AnimationProperty)> taken, List<GeneratedTrack> lit, Action<TrackBuilder> keys)

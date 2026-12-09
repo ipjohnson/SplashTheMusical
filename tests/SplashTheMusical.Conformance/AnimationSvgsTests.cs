@@ -4,10 +4,10 @@ namespace SplashTheMusical.Conformance;
 
 /// <summary>
 /// Writes STM's stylesheet output of animated flowcharts, sequence, ZenUML, state, class, ER, requirement, architecture
-/// and C4 diagrams, with <see cref="AnimatedSvg.FrameAt"/> at sampled times and <see cref="AnimatedSvg.FrameAtStep"/> at
-/// each step, for <c>tools/oracle/same-picture-animation.mjs</c>, which holds Chromium's paused animation to them. Each
-/// case is a folder with <c>stylesheet.svg</c>, <c>time-&lt;ms&gt;.svg</c> per sampled time and <c>step-&lt;n&gt;.svg</c>
-/// per step.
+/// and C4 diagrams, gantt charts, timelines and user journeys, with <see cref="AnimatedSvg.FrameAt"/> at sampled times
+/// and <see cref="AnimatedSvg.FrameAtStep"/> at each step, for <c>tools/oracle/same-picture-animation.mjs</c>, which
+/// holds Chromium's paused animation to them. Each case is a folder with <c>stylesheet.svg</c>,
+/// <c>time-&lt;ms&gt;.svg</c> per sampled time and <c>step-&lt;n&gt;.svg</c> per step.
 /// </summary>
 public class AnimationSvgsTests
 {
@@ -129,11 +129,46 @@ public class AnimationSvgsTests
 		("sequence/play-note", $"---\n{SequencePlay}\n---\n{SequenceNotes}"),
 		("zenuml/play", $"---\n{ZenUmlPlay}\n---\n{ZenUml}"),
 		("zenuml/auto", $"---\nanimation: auto\n---\n{ZenUml}"),
+		("gantt/auto", $"---\nanimation: auto\n---\n{GanttChart}"),
+		("gantt/sweep", $"---\nanimation:\n  steps:\n    - label: Design starts the release\n      sweep: 2024-01-06\n    - label: The UI is built early\n      sweep: 2024-01-16\n      badge: {{ at: Build UI, text: early, as: ok }}\n    - label: Launch\n      sweep: end\n      note: {{ span: task:1..task:2, text: two weeks }}\n---\n{GanttChart}"),
+		("timeline/auto", $"---\nanimation: auto\n---\n{TimelineChart}"),
+		("timeline/note", $"---\nanimation:\n  steps:\n    - show: \"2020\"\n    - show: \"2021\"\n      note: {{ span: period:1..period:2, text: the first two years }}\n---\n{TimelineChart}"),
+		("journey/auto", $"---\nanimation: auto\n---\n{JourneyChart}"),
+		("journey/steps", $"---\nanimation:\n  steps:\n    - mark: {{ Make tea: ok }}\n    - mark: {{ Do work: fail }}\n      note: {{ span: task:1..task:2, text: the morning }}\n---\n{JourneyChart}"),
 		.. new[] { "auto", "build", "trace", "play" }.Select(preset => ($"architecture/{preset}", $"---\nanimation: {preset}\n---\n{Architecture}")),
 		("architecture/steps", $"---\n{ArchitectureSteps}\n---\n{Architecture}"),
 		("architecture/highlights", $"---\nanimation:\n  highlights:\n    - node: Server\n      as: fail\n    - path: Gateway -> hub -> Server\n    - flow: Server -> Database\n      as: warn\n---\n{Architecture}"),
 		("c4/context-steps", $"---\n{C4ContextSteps}\n---\n{C4Context}"),
 	];
+
+	private const string GanttChart = """
+		gantt
+		  dateFormat YYYY-MM-DD
+		  title Release
+		  section Design
+		  Design the API :des1, 2024-01-01, 7d
+		  Build UI :ui, after des1, 10d
+		  section Launch
+		  Ship :milestone, ship, after ui, 0d
+		""";
+
+	private const string TimelineChart = """
+		timeline
+		  title History
+		  2020 : Founded
+		  2021 : First release : Second office
+		  2022 : IPO
+		""";
+
+	private const string JourneyChart = """
+		journey
+		  title My day
+		  section Go to work
+		    Make tea: 5: Me
+		    Go upstairs: 3: Me
+		  section Work
+		    Do work: 1: Me, Cat
+		""";
 
 	// Without a group, the view box starts on a whole pixel. Chromium draws a group it animates at an offset of its own, so
 	// an animated line on a half pixel is drawn a pixel wider than FrameAt draws it. AnimationArchitectureC4Tests holds groups.

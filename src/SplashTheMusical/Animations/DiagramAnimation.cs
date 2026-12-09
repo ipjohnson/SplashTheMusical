@@ -198,9 +198,16 @@ public enum AnimationProperty
 
 	/// <summary>
 	/// <c>note</c>, an <see cref="AnimationNote"/> or <see cref="AnimationNone"/>: a bracket clear of the diagram beside
-	/// the span of messages the target names, with what the span costs or means.
+	/// the span of messages, tasks or periods the target names, with what the span costs or means.
 	/// </summary>
 	Note,
+
+	/// <summary>
+	/// <c>sweep</c>, an <see cref="AnimationDate"/>: where a gantt chart's playhead stands, linear between two keys. Each
+	/// task the target names is hidden until the playhead reaches its start, grows behind it, and shows whole once the
+	/// playhead has passed its end.
+	/// </summary>
+	Sweep,
 }
 
 /// <summary>The role a <c>mark</c> gives an element, and the colours of a badge or a count.</summary>
@@ -262,7 +269,7 @@ public readonly record struct AnimationKeyframe(TimeSpan At, AnimationValue Valu
 /// A keyframe's value: an <see cref="AnimationNumber"/>, <see cref="AnimationPoint"/>, <see cref="AnimationColor"/>,
 /// <see cref="AnimationDash"/>, <see cref="AnimationRoleValue"/>, <see cref="AnimationBadge"/>,
 /// <see cref="AnimationCount"/>, <see cref="AnimationMeter"/>, <see cref="AnimationFocus"/>,
-/// <see cref="AnimationNote"/>, <see cref="AnimationOn"/> or <see cref="AnimationNone"/>.
+/// <see cref="AnimationNote"/>, <see cref="AnimationDate"/>, <see cref="AnimationOn"/> or <see cref="AnimationNone"/>.
 /// </summary>
 public abstract record AnimationValue
 {
@@ -352,6 +359,12 @@ public sealed record AnimationFocus(bool Close) : AnimationValue
 /// or <c>null</c> for the theme's.
 /// </summary>
 public sealed record AnimationNote(string Text, AnimationRole? Role) : AnimationValue;
+
+/// <summary>
+/// The value of <c>sweep</c>: a time of a gantt chart's plan, in milliseconds since 1970 as JavaScript's <c>Date</c>
+/// reads the chart's dates in local time.
+/// </summary>
+public sealed record AnimationDate(double Time) : AnimationValue;
 
 /// <summary>A cubic Bézier easing from (0, 0) to (1, 1), as CSS's <c>cubic-bezier</c> takes it.</summary>
 public readonly record struct AnimationEase(double X1, double Y1, double X2, double Y2)
