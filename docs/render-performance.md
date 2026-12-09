@@ -934,11 +934,9 @@ runs `mise run own-budget-bytes` on macos-latest. The task is `budget --bytes-on
 of each row with a bytes line through the paired program's `--bytes-only` and rewrites only those lines. Each row runs
 in a process of its own and warms up as a timed row does, with `PairedTiming.WarmUp`, because tier-1 code can allocate
 less than tier-0 code. The JIT rows run with `PairedRuns.WithoutDynamicPgo`, as the `budget` job's do. When the file
-changed, the `own-budget-record` job pushes it to `records/own-budget`, `Budget.RecordBranch`, and opens one pull
-request or updates the open one. When it did not change, the job closes an open one. Without the secret
-`RECORDS_PR_TOKEN` the job pushes with `GITHUB_TOKEN` and starts `ci.yml` on the branch with `workflow_dispatch`,
-because a push or pull request of `GITHUB_TOKEN` starts no workflow. That dispatch runs the `budget` jobs and not the
-`benchmarks` job. Time lines and the rows of `docs/benchmarks/over-budget.txt` have no such job, so their lines stay
+changed, the `own-budget-record` job commits it to main with `GITHUB_TOKEN`. main's ruleset requires no pull request,
+and a push of `GITHUB_TOKEN` starts no workflow, so the commit runs no CI. When the file changed on main after the
+measured commit, the run of that change sets the lines, and the job writes nothing. Time lines and the rows of `docs/benchmarks/over-budget.txt` have no such job, so their lines stay
 until a pull request changes them.
 
 CI's run 46743385882, the first with the new warmup, warmed the JIT rows up for 3 to 18 s. It put every JIT parse and
