@@ -52,11 +52,6 @@ state/fuzz-b2a4be051b4d2640
 bug #336
 state/fuzz-3561f81d5ead6553
 state/fuzz-d1f62f22d550d903
-bug #347
-class/fuzz-123fb30a7756c89b
-class/fuzz-19b221aa64829d0f
-class/fuzz-47c5685bbbc1348e
-class/fuzz-6f220ee96d5de966
 bug #350
 class/fuzz-019339636c9d2c78
 class/fuzz-115741e3e18acb8d
