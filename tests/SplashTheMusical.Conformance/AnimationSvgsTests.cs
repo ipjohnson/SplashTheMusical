@@ -3,8 +3,8 @@ using SplashTheMusical.Animations;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// Writes STM's stylesheet output of animated flowcharts, sequence, ZenUML, state, class, ER, requirement, architecture
-/// and C4 diagrams, with <see cref="AnimatedSvg.FrameAt"/> at sampled times and <see cref="AnimatedSvg.FrameAtStep"/> at
+/// Writes STM's stylesheet output of animated flowcharts, sequence, ZenUML, state, class, ER, requirement, architecture,
+/// C4 and git graph diagrams, with <see cref="AnimatedSvg.FrameAt"/> at sampled times and <see cref="AnimatedSvg.FrameAtStep"/> at
 /// each step, for <c>tools/oracle/same-picture-animation.mjs</c>, which holds Chromium's paused animation to them. Each
 /// case is a folder with <c>stylesheet.svg</c>, <c>time-&lt;ms&gt;.svg</c> per sampled time and <c>step-&lt;n&gt;.svg</c>
 /// per step.
@@ -133,7 +133,35 @@ public class AnimationSvgsTests
 		("architecture/steps", $"---\n{ArchitectureSteps}\n---\n{Architecture}"),
 		("architecture/highlights", $"---\nanimation:\n  highlights:\n    - node: Server\n      as: fail\n    - path: Gateway -> hub -> Server\n    - flow: Server -> Database\n      as: warn\n---\n{Architecture}"),
 		("c4/context-steps", $"---\n{C4ContextSteps}\n---\n{C4Context}"),
+		.. new[] { "auto", "build", "pulse" }.Select(preset => ($"git/{preset}", $"---\nanimation: {preset}\n---\n{GitGraph}")),
+		("git/steps", $"---\n{GitSteps}\n---\n{GitGraph}"),
 	];
+
+	private const string GitGraph = """
+		gitGraph
+		  commit id: "init"
+		  commit id: "api"
+		  branch feature
+		  checkout feature
+		  commit id: "ui"
+		  commit id: "fix"
+		  checkout main
+		  merge feature id: "release" tag: "v1.0"
+		""";
+
+	private const string GitSteps = """
+		animation:
+		  steps:
+		    - label: The API lands on main
+		      play: commit:1..commit:2
+		    - play: ui..fix
+		      mark: { fix: warn }
+		      note: { span: ui..fix, text: 2 days }
+		    - label: The release merges the feature
+		      play: release
+		      badge: { at: release, text: v1.0, as: ok }
+		    - travel: api -> release
+		""";
 
 	// Without a group, the view box starts on a whole pixel. Chromium draws a group it animates at an offset of its own, so
 	// an animated line on a half pixel is drawn a pixel wider than FrameAt draws it. AnimationArchitectureC4Tests holds groups.

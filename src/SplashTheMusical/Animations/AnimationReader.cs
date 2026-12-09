@@ -908,7 +908,7 @@ internal sealed partial class AnimationReader
 				continue;
 			}
 
-			if (Takes(element.Element.Kind, draft.Property))
+			if (TakesHere(element.Element.Kind, draft.Property))
 			{
 				draft.Elements.Add(element.Element);
 				if (draft.Property == AnimationProperty.Travel && replies.Contains(element))
@@ -944,8 +944,17 @@ internal sealed partial class AnimationReader
 		_ => kind is not AnimationElementKind.Overlay,
 	};
 
+	/// <summary>
+	/// Whether an element of <paramref name="kind"/> takes <paramref name="property"/> on this diagram: as
+	/// <see cref="Takes"/> says, and where nodes land, as a git graph's commits do, a note on a node, and a play of one.
+	/// </summary>
+	/// <param name="action">The action of a step that animates the property, or <c>null</c> for a track.</param>
+	private bool TakesHere(AnimationElementKind kind, AnimationProperty property, ActionKind? action = null) =>
+		Takes(kind, property)
+		|| (_scope.Lands && kind == AnimationElementKind.Node && (property == AnimationProperty.Note || action == ActionKind.Play));
+
 	/// <param name="name">The property, or the action of a step that animates it, such as <c>flow</c>.</param>
-	private static string NotApplicable(AnimationProperty property, string name, ScopeElement element)
+	private string NotApplicable(AnimationProperty property, string name, ScopeElement element)
 	{
 		var what = element.Element.Kind switch
 		{
@@ -967,7 +976,9 @@ internal sealed partial class AnimationReader
 			AnimationProperty.Ghost => $"{name} fades nodes, participants, edges and messages: target one of those",
 			AnimationProperty.Replicas => $"{name} stacks copies of a flowchart node: target a node",
 			AnimationProperty.Cut => $"{name} breaks edges and messages: target an edge, such as A-->B",
+			AnimationProperty.Note when _scope.Lands => $"{name} brackets a span of commits: write a range such as {AnimationScope.CommitPrefix}2..{AnimationScope.CommitPrefix}4",
 			AnimationProperty.Note => $"{name} brackets a span of sequence messages: write a range such as msg:4..msg:5",
+			_ when _scope.Lands && name == "play" => $"{name} lands commits and draws arrows: target a commit, a range such as {AnimationScope.CommitPrefix}1..{AnimationScope.CommitPrefix}3, or an arrow such as A-->B",
 			_ => $"{name} runs along edges and messages: target an edge, such as A-->B",
 		};
 		return $"{name} does not apply to {what}: {hint}";
