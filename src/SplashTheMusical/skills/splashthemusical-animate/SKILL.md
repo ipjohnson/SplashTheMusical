@@ -25,10 +25,10 @@ Write `tracks:`, `at:` and `begin:` only when the user asks for exact timing.
 
 One word animates a whole diagram. `animation: auto` gives the story its type tells: a flow along the longest path of a
 flowchart, class, ER, requirement, architecture or C4 diagram, each message of a sequence or ZenUML diagram drawn in
-turn, a run of each transition of a state diagram, or each numbered relation of a C4 dynamic diagram drawn in turn. A
-gantt chart sweeps its playhead through the plan, a timeline's periods arrive in turn, and a journey rings its
-lowest-scored task as a failure. A kanban board's busiest column breathes, and a mindmap's or a tree view's root is
-ringed and breathes.
+turn, a run of each transition of a state diagram, each numbered relation of a C4 dynamic diagram drawn in turn, or
+each commit of a git graph landing in turn. A gantt chart sweeps its playhead through the plan, a timeline's periods
+arrive in turn, and a journey rings its lowest-scored task as a failure. A kanban board's busiest column breathes, and
+a mindmap's or a tree view's root is ringed and breathes.
 
 | Preset | What it does |
 |---|---|
@@ -37,7 +37,7 @@ ringed and breathes.
 | `trace` | A dot along each edge or message, one per step, in source order. |
 | `flow` | Dashes marching along every edge. |
 | `pulse` | Each node's outline pulses in turn. |
-| `play` | Each edge or message drawn from its sender to its receiver, one per step. |
+| `play` | Each edge or message drawn from its sender to its receiver, one per step. On a git graph, each commit lands, the arrows into it drawing first. |
 
 A preset takes `path: A -> B -> C` to run only along that route, and `stepDuration`, `loop: false` and `hold`.
 
@@ -55,8 +55,8 @@ A step names one or more actions, which run together. Pick each by what it shoul
 | `erase` | A link is taken away. | Links |
 | `run` | A state machine takes these transitions in turn. | A route of states, such as `"[*] -> Idle -> Loading"` |
 | `try` | A state machine refuses a transition it does not have. | A route of two states, or `{ route, reason }` |
-| `play` | Messages happen one after another in this step. | Links, such as `msg:1..msg:3`, or `1..3` on a C4 dynamic diagram |
-| `note` | A span of messages, tasks or periods costs or means something. | `{ span: msg:4..msg:5, text: 38 ms, as }` |
+| `play` | Messages happen one after another in this step, or commits land. | Links, such as `msg:1..msg:3`, `1..3` on a C4 dynamic diagram, or commits, such as `commit:2..commit:4` |
+| `note` | A span of messages, tasks, periods or commits costs or means something. | `{ span: msg:4..msg:5, text: 38 ms, as }` |
 | `sweep` | A gantt chart's plan gets this far: each task grows as the playhead passes it. | A date such as `2024-01-16`, a task, or `end` |
 | `move` | Work moves on a kanban board: the cards slide to the bottom of another column. | `{ cards: [Fix login], to: Review }`, by id or label |
 | `expand` | A mindmap's or a tree view's node opens: its subtree grows out of it, level by level. | Nodes, such as `Research` or `src/lib` |
@@ -106,6 +106,7 @@ Do not add ids for the animation. Name what the diagram shows:
 | `msg:1..msg:3` | The first three messages, in order |
 | `note:1`, `activation:1` | A sequence diagram's first note, or the first activation it draws |
 | `"3"`, `1..3` | A C4 dynamic diagram's third relation, or its first three in order. Quote a number used as a key |
+| `commit:3`, `api..fix` | A git graph's third commit, or the commits from one to another in the order they land, each end an id, a message or `commit:<n>` |
 | `class:hot`, `nodes`, `edges` | Every element of a class, every node, every edge |
 
 When two nodes share a label, name one by its id. A flowchart edge has an id only when the source gives one, as in
@@ -122,6 +123,9 @@ by its ends in the direction the source writes it:
 | Requirement | The relationship `A - satisfies -> B` | Its type, `satisfies` |
 
 A class's members, an entity's attributes, a requirement's fields and a class diagram's notes are no target.
+
+On a git graph, a commit is named by its `id:` or its `msg:`, a branch by its name, and an arrow by its ends, such as
+`api -> release`, from the parent to the child.
 
 Gantt charts, timelines and journeys have no links. Name a task, a period or a section by its text, a gantt task by its
 id too, or by number: `task:2`, `period:3`, `section:1`, and a range such as `task:1..task:3` for a `note`. A
@@ -172,8 +176,8 @@ dropped. `stm animate --resolve` prints the steps with their labels, which shows
 - A label that two nodes share. Use the id.
 - A step without a `label` when the default caption, such as "Step 3", says nothing.
 - Both `preset` and `steps` in one block. Pick one.
-- Animating a block or other diagram. Only flowcharts, sequence, ZenUML, state, class, ER and requirement diagrams,
-  gantt charts, timelines and user journeys animate.
+- Animating a block or other diagram. Only flowcharts, sequence, ZenUML, state, class, ER, requirement, architecture
+  and C4 diagrams, git graphs, gantt charts, timelines and user journeys animate.
 - Writing CSS, `<style>`, `<animate>` or times. STM writes those from the steps.
 
 ## Examples
@@ -317,6 +321,31 @@ animation:
 erDiagram
   CUSTOMER ||--o{ ORDER : places
   ORDER ||--|{ LINE-ITEM : contains
+```
+
+A release told commit by commit:
+
+```mermaid
+---
+animation:
+  steps:
+    - label: The API lands on main
+      play: commit:1..commit:2
+    - label: The feature takes two days
+      play: ui..fix
+      note: { span: ui..fix, text: 2 days }
+    - label: The release merges it
+      play: release
+      badge: { at: release, text: v1.0, as: ok }
+---
+gitGraph
+  commit id: "init"
+  commit id: "api"
+  branch feature
+  commit id: "ui"
+  commit id: "fix"
+  checkout main
+  merge feature id: "release"
 ```
 
 A release plan, swept to the dates that matter:

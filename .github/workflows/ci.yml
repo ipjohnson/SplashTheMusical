@@ -250,11 +250,11 @@ jobs:
   # look, is held to its lines of docs/benchmarks/own-budget.txt instead of Mermaider's row. It runs on macOS, as the benchmarks job does, because the listed ratios are
   # that runner's. The benchmarks job holds the same rows on main, weekly and on a labelled pull request. Only a row over
   # its line fails. A row under its line prints the line to set, and after the merge the own-budget-record job sets the
-  # bytes lines. It also runs when that job dispatches CI on its branch, so the bot pull request gets this check.
+  # bytes lines on main.
   budget:
     name: budget (${{ matrix.job }})
     needs: gate
-    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/records/'))
+    if: github.event_name == 'pull_request'
     runs-on: macos-latest
     timeout-minutes: 45
     strategy:
@@ -318,15 +318,14 @@ jobs:
           path: docs/benchmarks/own-budget.txt
           retention-days: 7
 
-  # The only job of this workflow that may write. It runs no code of the repository, only git and gh. When the bytes
-  # changed it pushes main and the rewritten file to records/own-budget, Budget.RecordBranch, and opens one pull request
-  # from it or updates the open one. When they did not, it closes an open one, whose lines main already has. A push or
-  # pull request of GITHUB_TOKEN starts no workflow, so without the secret RECORDS_PR_TOKEN, a fine-grained token with
-  # contents and pull requests write access, it starts ci.yml on the branch with workflow_dispatch. GITHUB_TOKEN needs
-  # the repository setting "Allow GitHub Actions to create and approve pull requests".
+  # One of the two jobs of this workflow that may write. It runs no code of the repository, only git. When the bytes
+  # changed it commits the rewritten file to main with GITHUB_TOKEN. main's ruleset requires no pull request, and a push
+  # of GITHUB_TOKEN starts no workflow, so the commit runs no CI of its own. When main's own-budget.txt changed after
+  # this run's commit, the run of that change counts the lines, so this one writes nothing.
   own-budget-record:
-    name: own-budget pull request
+    name: own-budget record
     needs: own-budget-bytes
+    if: needs.own-budget-bytes.outputs.changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
@@ -334,13 +333,8 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: write
-      pull-requests: write
-      actions: write
     env:
-      GH_TOKEN: ${{ secrets.RECORDS_PR_TOKEN || github.token }}
-      DISPATCH_CI: ${{ secrets.RECORDS_PR_TOKEN == '' }}
-      BRANCH: records/own-budget
-      CHANGED: ${{ needs.own-budget-bytes.outputs.changed }}
+      GH_TOKEN: ${{ github.token }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -348,51 +342,38 @@ jobs:
           persist-credentials: false
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: needs.own-budget-bytes.outputs.changed == 'true'
         with:
           name: own-budget
           path: .artifacts/own-budget
 
-      - name: Push the lines and open or update the pull request, or close it
+      - name: Commit the bytes lines to main
         shell: bash
         run: |
           set -euo pipefail
-          pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')"
-          if [ "$CHANGED" != true ]; then
-            if [ -n "$pr" ]; then
-              gh pr close "$pr" --repo "$GITHUB_REPOSITORY" --delete-branch \
-                --comment "Main at $GITHUB_SHA allocates what docs/benchmarks/own-budget.txt says on every row, so these lines are not needed. $RUN_URL"
-            fi
-            exit 0
-          fi
-
-          cp .artifacts/own-budget/own-budget.txt docs/benchmarks/own-budget.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           gh auth setup-git
-          git switch -c "$BRANCH"
-          git commit -m "Set the bytes lines of own-budget.txt to main's at ${GITHUB_SHA::9}" -- docs/benchmarks/own-budget.txt
-          {
-            echo "Sets the bytes lines of \`docs/benchmarks/own-budget.txt\` to what main at $GITHUB_SHA allocates on macos-latest,"
-            echo "as \`mise run own-budget-bytes\` counted them in $RUN_URL. A pull request fails only when a render allocates more"
-            echo "than its line, so main owns the lines and this pull request lowers or raises them after a merge."
-            echo
-            echo '```diff'
-            git diff HEAD~1 -- docs/benchmarks/own-budget.txt
-            echo '```'
-          } > .artifacts/own-budget/body.md
-          # The branch is main and one commit, so a newer count replaces it.
-          git push --force origin "HEAD:refs/heads/$BRANCH"
-          if [ -n "$pr" ]; then
-            gh pr edit "$pr" --repo "$GITHUB_REPOSITORY" --body-file .artifacts/own-budget/body.md
-          else
-            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
-              --title "Set own-budget.txt's bytes lines to main's" --body-file .artifacts/own-budget/body.md
-          fi
-
-          if [ "$DISPATCH_CI" = true ]; then
-            gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
-          fi
+          file=docs/benchmarks/own-budget.txt
+          for _ in 1 2 3; do
+            git fetch --no-tags origin main
+            if ! git diff --quiet "$GITHUB_SHA" FETCH_HEAD -- "$file"; then
+              echo "$file changed on main after $GITHUB_SHA, so the run of that change sets its bytes lines."
+              exit 0
+            fi
+            git checkout -q --detach FETCH_HEAD
+            cp .artifacts/own-budget/own-budget.txt "$file"
+            if git diff --quiet -- "$file"; then
+              exit 0
+            fi
+            git commit -q -m "Set the bytes lines of own-budget.txt to main's at ${GITHUB_SHA::9}" \
+              -m "Counted by mise run own-budget-bytes on macos-latest in $RUN_URL." -- "$file"
+            git diff HEAD~1 -- "$file"
+            if git push origin HEAD:refs/heads/main; then
+              exit 0
+            fi
+          done
+          echo "::error::main moved during each of 3 pushes."
+          exit 1
 
   # STM's stages and the Mermaider baseline, measured on the same runner. docs/benchmarks/stm.md and
   # docs/benchmarks/mermaider-baseline.md are committed from this job's artifact, because a developer's machine runs other
@@ -402,11 +383,10 @@ jobs:
   # Mermaider's is over 1. Allocation is read from the two files, and a row that allocates more fails at once.
   # It runs on the weekly schedule, on workflow_dispatch and on a pull request with the benchmarks label, and not on a push
   # to main, because it takes 80 to 90 minutes of a macOS runner and the budget job already holds every pull request.
-  # The dispatch of a records/ branch's bot pull request does not run it.
   benchmarks:
     name: benchmarks
     needs: gate
-    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/records/')) || contains(github.event.pull_request.labels.*.name, 'benchmarks')
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'benchmarks')
     runs-on: macos-latest
     timeout-minutes: 120
     steps:
@@ -615,7 +595,7 @@ jobs:
           fi
           if [ "$status" -ne 0 ]; then
             if [ "$ON_MAIN" = true ]; then
-              echo "::warning::An L4 outcome of this commit is worse than the committed one. The l4-records pull request records it."
+              echo "::warning::An L4 outcome of this commit is worse than the committed one. The l4-records job commits it to main."
             else
               echo "::error::An L4 outcome is worse than the committed one. Each worse line above names the case, the committed outcome and this run's. Fix the case, or commit corpus/l4 from mise run raster or this run's oracle-corpus artifact to accept it."
               exit 1
@@ -668,18 +648,15 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # main owns corpus/l4. When the l4 job of a run on main rewrote it, this job commits the rewritten files on the branch
-  # records/l4 and opens one pull request, or updates the open one. When corpus/l4 is current, it closes the open one.
-  # It runs no code of the commit, only git and gh, so the l4 job, which runs the commit's code, needs no write access.
-  #
-  # A pull request or push of GITHUB_TOKEN starts no workflow. With the secret RECORDS_PR_TOKEN, a fine-grained token
-  # with contents and pull requests write access, the job pushes and opens the pull request with it, and CI runs as on
-  # any pull request. Without it, the job uses GITHUB_TOKEN, which needs the repository setting "Allow GitHub Actions to
-  # create and approve pull requests", and starts ci.yml on the branch with workflow_dispatch.
+  # main owns corpus/l4. When the l4 job of a run on main rewrote it, this job commits the rewritten files to main with
+  # GITHUB_TOKEN, with the comparison in the commit message, so a worse line there names a case that a merge made worse.
+  # It runs no code of the commit, only git, so the l4 job, which runs the commit's code, needs no write access. main's
+  # ruleset requires no pull request, and a push of GITHUB_TOKEN starts no workflow. When corpus/l4 on main changed after
+  # this run's commit, the run of that change records it, so this one writes nothing.
   l4-records:
-    name: l4 records pull request
+    name: l4 records
     needs: l4
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.l4.outputs.l4-compared == 'true' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.l4.outputs.l4-stale == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
@@ -687,71 +664,58 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: write
-      pull-requests: write
-      actions: write
-    env:
-      BRANCH: records/l4
-      TITLE: Refresh corpus/l4 from main
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: needs.l4.outputs.l4-stale == 'true'
         with:
           name: l4-records
           path: .artifacts/l4-records
 
-      # GitHub refuses a pull request body over 65,536 characters, and the comparison can be longer.
-      - name: Push corpus/l4 and open or update the pull request, or close it when corpus/l4 is current
+      - name: Commit corpus/l4 to main
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.RECORDS_PR_TOKEN || github.token }}
-          DISPATCH_CI: ${{ secrets.RECORDS_PR_TOKEN == '' }}
-          STALE: ${{ needs.l4.outputs.l4-stale == 'true' }}
-          REPO: ${{ github.repository }}
-          BASE: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          open=$(gh pr list --repo "$REPO" --head "$BRANCH" --base "$BASE" --state open --json number --jq '.[0].number // empty')
-          if [ "$STALE" != true ]; then
-            if [ -n "$open" ]; then
-              gh pr close "$open" --repo "$REPO" --delete-branch --comment "corpus/l4 on $BASE at $GITHUB_SHA matches what STM draws, as $RUN_URL found."
-            fi
-            exit 0
-          fi
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           gh auth setup-git
-          rm -rf corpus/l4
-          cp -R .artifacts/l4-records/l4 corpus/l4
-          git switch -c "$BRANCH"
-          git add -A corpus/l4
-          git commit -m "$TITLE at ${GITHUB_SHA::9}"
-          git push --force origin "HEAD:refs/heads/$BRANCH"
           {
-            echo "Rewrites \`corpus/l4\` with the outcomes that the l4 job of $RUN_URL found on $BASE at $GITHUB_SHA."
-            echo "A pull request's l4 job fails only on a case that is worse than its committed outcome, so a merge leaves \`corpus/l4\` stale until this pull request merges."
-            echo "Each line below is the kind of change, the case and its outcomes, committed first. A \`worse\` line is a case that $BASE made worse."
+            echo "Refresh corpus/l4 from main at ${GITHUB_SHA::9}"
             echo
-            echo '```'
-            cat .artifacts/l4-records/compare.txt
-            echo '```'
-          } > .artifacts/l4-records/body.md
-          if [ "$(wc -c < .artifacts/l4-records/body.md)" -gt 60000 ]; then
-            head -c 60000 .artifacts/l4-records/body.md > .artifacts/l4-records/body-cut.md
-            printf '\n```\n\n---\nThe comparison is cut here. The log of %s has all of it.\n' "$RUN_URL" >> .artifacts/l4-records/body-cut.md
-            mv .artifacts/l4-records/body-cut.md .artifacts/l4-records/body.md
-          fi
-          if [ -n "$open" ]; then
-            gh pr edit "$open" --repo "$REPO" --title "$TITLE" --body-file .artifacts/l4-records/body.md
-          else
-            gh pr create --repo "$REPO" --base "$BASE" --head "$BRANCH" --title "$TITLE" --body-file .artifacts/l4-records/body.md
-          fi
-          if [ "$DISPATCH_CI" = true ]; then
-            gh workflow run ci.yml --repo "$REPO" --ref "$BRANCH"
-          fi
+            echo "The outcomes the l4 job of $RUN_URL found on main at $GITHUB_SHA. Each line below is the kind of change,"
+            echo "the case and its outcomes, committed first. A worse line is a case that main made worse."
+            echo
+            head -n 200 .artifacts/l4-records/compare.txt
+            if [ "$(wc -l < .artifacts/l4-records/compare.txt)" -gt 200 ]; then
+              echo "The comparison is cut here. The log of $RUN_URL has all of it."
+            fi
+          } > .artifacts/l4-records/message.txt
+          for _ in 1 2 3; do
+            git fetch --no-tags origin main
+            if ! git diff --quiet "$GITHUB_SHA" FETCH_HEAD -- corpus/l4; then
+              echo "corpus/l4 changed on main after $GITHUB_SHA, so the run of that change records it."
+              exit 0
+            fi
+            git checkout -q --detach FETCH_HEAD
+            rm -rf corpus/l4
+            cp -R .artifacts/l4-records/l4 corpus/l4
+            git add -A corpus/l4
+            if git diff --cached --quiet; then
+              exit 0
+            fi
+            git commit -q -F .artifacts/l4-records/message.txt
+            if git push origin HEAD:refs/heads/main; then
+              exit 0
+            fi
+            git reset -q --hard FETCH_HEAD
+          done
+          echo "::error::main moved during each of 3 pushes."
+          exit 1
 
   # Starts .github/workflows/site.yml once the l4 job ends, so the site gets this commit's comparison artifact without
   # waiting for the macOS build and the own-budget job. A run whose gate failed has no artifact, and the site is then

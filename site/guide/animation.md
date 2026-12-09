@@ -30,8 +30,8 @@ A preset is one word. `build` reveals the diagram in its natural order, `trace` 
 the order the source writes them, `pulse` raises each node in turn, `flow` marches dashes along every edge and `play`
 draws each edge or message from its sender to its receiver. `auto` picks the story of the diagram's type: a flowchart
 flows along its longest path, a sequence or ZenUML diagram plays its messages, a state diagram runs each of its
-transitions in turn, an architecture or C4 diagram flows along its longest path, and a C4 dynamic diagram plays its
-numbered relations in order. A
+transitions in turn, an architecture or C4 diagram flows along its longest path, a C4 dynamic diagram plays its
+numbered relations in order, and a git graph lands its commits in order. A
 preset takes options as a map, such as the time of one step and whether the animation repeats.
 
 <<< @/public/animation/flowchart-preset.mmd{yaml}
@@ -211,6 +211,24 @@ animation:
       mark: { "2": warn }
     - play: 3
       callout: { at: "3", text: one row }
+```
+
+## Git graphs
+
+A git graph's commits land one after another, each after the arrows into it have drawn. Name a commit by its `id:` or
+its `msg:`, or as `commit:3`, the third to land, and a range such as `api..fix` or `commit:2..commit:4`. `play` lands
+the commits it names, and `note` brackets a span of them below a graph that runs left to right, or right of a vertical
+one. A branch is named by its name, and an arrow by its ends, such as `api -> release`.
+
+```yaml
+animation:
+  steps:
+    - label: The API lands on main
+      play: commit:1..commit:2
+    - label: The feature takes two days
+      play: ui..fix
+      note: { span: ui..fix, text: 2 days }
+    - play: release
 ```
 
 ## Tracks and marks

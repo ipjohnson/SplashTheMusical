@@ -209,8 +209,8 @@ another macOS run.
 The oracle output under `corpus/` is still checked as strictly as before, because it depends only on the pinned
 mermaid.js and the case. `corpus/l4` is compared with `tools/oracle/l4-compare.mjs` instead, and a pull request fails
 only when a case is worse than its committed outcome. main owns `corpus/l4`: when a run on main finds it stale, the
-`l4-records` job opens or updates one pull request from the branch `records/l4` with the rewritten files. A pull request
+`l4-records` job commits the rewritten files to main. A pull request
 may still commit `corpus/l4` from `mise run raster`. The
 [oracle README](../tools/oracle/README.md#the-committed-outcomes-and-mains-pull-request) describes the comparison and
-the records pull request.
+the records commit.
 

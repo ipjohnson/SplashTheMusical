@@ -172,6 +172,12 @@ internal sealed class GitArrow
 	/// <summary>The number of the class <c>arrowN</c>.</summary>
 	public required int Color { get; init; }
 
+	/// <summary>The drawn id of the parent the arrow leaves.</summary>
+	public required string From { get; init; }
+
+	/// <summary>The drawn id of the commit the arrow enters.</summary>
+	public required string To { get; init; }
+
 	public GitBox Box
 	{
 		get
@@ -295,6 +301,9 @@ internal sealed class GitCommitPart
 	public required int Index { get; init; }
 
 	public required string Id { get; init; }
+
+	/// <summary>The number of the bullet's class <c>commitN</c>, as its class writes it.</summary>
+	public string Color { get; init; } = "0";
 
 	public required IReadOnlyList<GitShape> Bullet { get; init; }
 

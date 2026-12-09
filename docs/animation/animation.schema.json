@@ -1089,7 +1089,7 @@
       ]
     },
     "target": {
-      "description": "An id such as A or e1, else the one element with that label, such as Orders DB; class:<name>; nodes; edges; msg:<n> from 1; a range of messages msg:<first>..msg:<last>; a sequence diagram's note:<n> or activation:<n>; a C4 dynamic diagram's relation <n> or range <first>..<last>; or a route of names joined by -> or -->, such as Client -> API -> DB, which names the link of each hop. A hop with only a link the other way names that link as the reply, which a travel runs backwards. |text| after a hop picks the links with that label, event or message text, and \"text\" at the route's end labels a step that travels it.",
+      "description": "An id such as A or e1, else the one element with that label, such as Orders DB; class:<name>; nodes; edges; msg:<n> from 1; a range of messages msg:<first>..msg:<last>; a sequence diagram's note:<n> or activation:<n>; a C4 dynamic diagram's relation <n> or range <first>..<last>; a git graph's commit:<n> or range of commits <first>..<last>, each end an id, a message or commit:<n>; or a route of names joined by -> or -->, such as Client -> API -> DB, which names the link of each hop. A hop with only a link the other way names that link as the reply, which a travel runs backwards. |text| after a hop picks the links with that label, event or message text, and \"text\" at the route's end labels a step that travels it.",
       "type": "string",
       "pattern": "^(?:msg:[1-9][0-9]*(?:\\.\\.msg:[1-9][0-9]*)?|(?:note|activation):[1-9][0-9]*|class:\\S+|(?!msg:|class:|note:[0-9]|activation:[0-9])\\S(?:.*\\S)?)$"
     },

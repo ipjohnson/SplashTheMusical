@@ -633,7 +633,7 @@ the same font files. Text width then stops being a source of difference, and wha
 - One ledger file per diagram type lists every accepted difference at L0 to L3 under a category: `by-design`,
   `out-of-scope` or `bug` with an issue reference. L4 outcomes are committed per case in `corpus/l4/<type>.txt`. A pull
   request's L4 job fails only when a case is worse than its committed outcome. main owns the files: a run on main that
-  finds them stale opens or updates one bot pull request with the rewritten files.
+  finds them stale commits the rewritten files to main.
 - A new difference fails. A listed difference that no longer occurs fails, so the ledger cannot go stale.
 - The count of `bug` entries per type is published in the parity report, counted from the ledger, and should
   only go down within a mermaid version.

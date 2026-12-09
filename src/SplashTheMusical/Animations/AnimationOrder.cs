@@ -359,6 +359,50 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 	}
 
 	/// <summary>
+	/// The order of a diagram whose nodes land one after another, such as a git graph's commits: each node is a position,
+	/// in the order it lands, with the links into it and the groups it is the first member of. From
+	/// <paramref name="from"/>, the nodes before it are no position and are visible from the start, as are the groups
+	/// without a member. The edges come in the order of the nodes they enter.
+	/// </summary>
+	public static AnimationOrder Landing(AnimationScope scope, string? from)
+	{
+		var nodes = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Node).ToList();
+		var index = new Dictionary<string, int>(StringComparer.Ordinal);
+		for (var i = 0; i < nodes.Count; i++)
+		{
+			index.TryAdd(Key(nodes[i]), i);
+		}
+
+		var start = from is not null && index.TryGetValue(from, out var named) ? named : 0;
+		var positions = nodes.Skip(start).Select(n => new List<ScopeElement> { n }).ToList();
+		var edges = scope.Elements
+			.Where(e => e.Element.Kind == AnimationElementKind.Edge)
+			.Select((e, i) => (Edge: e, At: e.To is not null && index.TryGetValue(e.To, out var to) ? to : -1, Order: i))
+			.OrderBy(e => e.At)
+			.ThenBy(e => e.Order)
+			.Select(e => e.Edge)
+			.ToList();
+		foreach (var edge in edges)
+		{
+			if (edge.To is not null && index.TryGetValue(edge.To, out var to) && to >= start)
+			{
+				positions[to - start].Add(edge);
+			}
+		}
+
+		foreach (var group in scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Group))
+		{
+			if (scope.Children.TryGetValue(Key(group), out var members) && members.Count > 0
+				&& index.TryGetValue(members[0], out var first) && first >= start)
+			{
+				positions[first - start].Add(group);
+			}
+		}
+
+		return new AnimationOrder([.. positions], edges);
+	}
+
+	/// <summary>
 	/// The order of a sequence diagram: each message is a position, in source order, with the notes and activations that
 	/// come with it, and the participants none. A note or an activation before every message comes with the first.
 	/// </summary>

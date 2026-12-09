@@ -397,6 +397,7 @@ internal static class GitLayoutStep
 			{
 				Index = commit.Index,
 				Id = data.DrawnId,
+				Color = JsNumber.ToString(ColorIndex(branchIndex, ThemeColorLimit, _colorTheme)),
 				Bullet = Bullet(data.DrawnId, x, y, typeClass, branchIndex, kind),
 				Label = Label(data, x, y, posWithOffset, pos),
 				Tags = Tags(data, x, y, posWithOffset, pos),
@@ -830,6 +831,8 @@ internal static class GitLayoutStep
 				Sweep1 = sweep1,
 				Sweep2 = sweep2,
 				Color = (int)ColorIndex(color, ThemeColorLimit, _colorTheme),
+				From = a.DrawnId,
+				To = b.DrawnId,
 			};
 		}
 
