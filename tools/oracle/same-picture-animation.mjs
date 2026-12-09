@@ -215,8 +215,8 @@ async function emulate(handle, { reduced = false, print = false } = {}) {
 }
 
 const browserDots = '.stm-anim-dot'
-// A state diagram's end state is two circles without a class in its node.
-const stillDots = 'circle:not([class]):not(g.node circle):not([clip-path] *)'
+// A state diagram's end state is two circles without a class in its node, and an architecture service's icon may draw some.
+const stillDots = 'circle:not([class]):not(g.node circle):not([clip-path] *):not(.architecture-service circle)'
 
 fs.rmSync(outDir, { recursive: true, force: true })
 fs.mkdirSync(outDir, { recursive: true })
