@@ -140,6 +140,15 @@ public class AnimationSvgsTests
 		("timeline/note", $"---\nanimation:\n  steps:\n    - show: \"2020\"\n    - show: \"2021\"\n      note: {{ span: period:1..period:2, text: the first two years }}\n---\n{TimelineChart}"),
 		("journey/auto", $"---\nanimation: auto\n---\n{JourneyChart}"),
 		("journey/steps", $"---\nanimation:\n  steps:\n    - mark: {{ Make tea: ok }}\n    - mark: {{ Do work: fail }}\n      note: {{ span: task:1..task:2, text: the morning }}\n---\n{JourneyChart}"),
+		("pie/auto", $"---\nanimation: auto\n---\n{PieChart}"),
+		("pie/build", $"---\nanimation: build\n---\n{PieChart}"),
+		("quadrant/auto", $"---\nanimation: auto\n---\n{QuadrantChart}"),
+		("quadrant/steps", $"---\nanimation:\n  steps:\n    - show: Campaign B\n    - focus: Campaign A\n      mark: {{ Campaign B: fail }}\n---\n{QuadrantChart}"),
+		("radar/auto", $"---\nanimation: auto\n---\n{RadarChart}"),
+		("radar/build", $"---\nanimation: build\n---\n{RadarChart}"),
+		("xychart/auto", $"---\nanimation: auto\n---\n{XyChart}"),
+		("xychart/build", $"---\nanimation: build\n---\n{XyChart}"),
+		("xychart/set", $"---\nanimation:\n  steps:\n    - label: Q3 falls short\n      set: {{ bar: Q3, value: 45 }}\n      mark: {{ Q3: fail }}\n    - label: Q3 recovers\n      set: {{ bar: Q3, value: 75 }}\n---\n{XyChart}"),
 		.. new[] { "auto", "build", "trace", "play" }.Select(preset => ($"architecture/{preset}", $"---\nanimation: {preset}\n---\n{Architecture}")),
 		("architecture/steps", $"---\n{ArchitectureSteps}\n---\n{Architecture}"),
 		("architecture/highlights", $"---\nanimation:\n  highlights:\n    - node: Server\n      as: fail\n    - path: Gateway -> hub -> Server\n    - flow: Server -> Database\n      as: warn\n---\n{Architecture}"),
@@ -259,6 +268,39 @@ public class AnimationSvgsTests
 		  2020 : Founded
 		  2021 : First release : Second office
 		  2022 : IPO
+		""";
+
+	private const string PieChart = """
+		pie title Pets adopted by volunteers
+		  "Dogs" : 386
+		  "Cats" : 85
+		  "Rats" : 15
+		""";
+
+	private const string QuadrantChart = """
+		quadrantChart
+		  title Reach and engagement
+		  x-axis Low Reach --> High Reach
+		  y-axis Low Engagement --> High Engagement
+		  Campaign A: [0.3, 0.6]
+		  Campaign B: [0.45, 0.23]
+		  Campaign C: [0.57, 0.69]
+		""";
+
+	private const string RadarChart = """
+		radar-beta
+		  axis food["Food"], service["Service"], price["Price"], ambiance["Ambiance"]
+		  curve a["Restaurant A"]{4, 3, 2, 4}
+		  curve c["Restaurant C"]{2, 3, 4, 2}
+		  max 5
+		""";
+
+	private const string XyChart = """
+		xychart
+		  x-axis [Q1, Q2, Q3, Q4]
+		  y-axis "Sales" 0 --> 100
+		  bar [40, 55, 75, 60]
+		  line [30, 45, 70, 65]
 		""";
 
 	private const string JourneyChart = """

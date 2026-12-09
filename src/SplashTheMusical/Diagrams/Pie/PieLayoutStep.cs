@@ -63,26 +63,11 @@ internal static class PieLayoutStep
 		var titleFont = new FontSpec(family, CssPixels(Option("pieTitleTextSize")) ?? rootSize);
 		var legendFont = new FontSpec(family, CssPixels(Option("pieLegendTextSize")) ?? rootSize);
 
-		var shown = new List<int>();
-		for (var i = 0; i < sections.Count; i++)
-		{
-			if (sections[i].Value / sum * 100 >= 1)
-			{
-				shown.Add(i);
-			}
-		}
-
-		var angles = PieArc.Pie([.. shown.Select(i => sections[i].Value)]);
 		var highlight = pieConfig.HighlightSlice;
 		var slices = new List<(int Section, PieAngles Angles, bool Highlighted, string ClassName)>();
-		for (var n = 0; n < shown.Count; n++)
+		foreach (var (index, angles) in DrawnSlices(sections))
 		{
-			var section = sections[shown[n]];
-			if (Percent(section.Value, sum) == "0")
-			{
-				continue;
-			}
-
+			var section = sections[index];
 			var className = "pieCircle";
 			var highlighted = false;
 			if (highlight == "hover")
@@ -95,7 +80,7 @@ internal static class PieLayoutStep
 				highlighted = true;
 			}
 
-			slices.Add((shown[n], angles[n], highlighted, className));
+			slices.Add((index, angles, highlighted, className));
 		}
 
 		var legendHeight = LegendRectSize + LegendSpacing;
@@ -172,7 +157,10 @@ internal static class PieLayoutStep
 				highlighted,
 				Percent(value, sum) + "%",
 				"translate(" + N(cx) + "," + N(cy) + ")",
-				box));
+				box)
+			{
+				Bisector = PieAnimation.Bisector(arc),
+			});
 		}
 
 		var legend = new List<PieLegendDrawing>(sections.Count);
@@ -210,6 +198,40 @@ internal static class PieLayoutStep
 			Title = title,
 			TitleBox = titleBox,
 		};
+	}
+
+	/// <summary>
+	/// The sections <c>draw</c> draws a slice of, in order, with the angles of each: those of at least 1% of the sum, whose
+	/// percentage does not round to 0, and the angles <c>pie</c> gives them among those of at least 1%.
+	/// </summary>
+	internal static List<(int Section, PieAngles Angles)> DrawnSlices(List<(string Label, double Value)> sections)
+	{
+		var sum = 0.0;
+		foreach (var (_, value) in sections)
+		{
+			sum += value;
+		}
+
+		var shown = new List<int>();
+		for (var i = 0; i < sections.Count; i++)
+		{
+			if (sections[i].Value / sum * 100 >= 1)
+			{
+				shown.Add(i);
+			}
+		}
+
+		var angles = PieArc.Pie([.. shown.Select(i => sections[i].Value)]);
+		var drawn = new List<(int, PieAngles)>(shown.Count);
+		for (var n = 0; n < shown.Count; n++)
+		{
+			if (Percent(sections[shown[n]].Value, sum) != "0")
+			{
+				drawn.Add((shown[n], angles[n]));
+			}
+		}
+
+		return drawn;
 	}
 
 	/// <summary><c>pieDb.ts</c>'s sections: each label once, with the value of its first section, in source order.</summary>

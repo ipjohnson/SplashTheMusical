@@ -11,7 +11,7 @@ namespace SplashTheMusical.Animations;
 /// </summary>
 internal sealed partial class AnimationReader
 {
-	private const string PropertyList = "opacity, translate, scale, fill, stroke, stroke-width, dash, travel, role, badge, count, meter, focus, callout, group, because, cut, ghost, replicas, note or sweep";
+	private const string PropertyList = "opacity, translate, scale, fill, stroke, stroke-width, dash, travel, role, badge, count, meter, focus, callout, group, because, cut, ghost, replicas, note, sweep or value";
 	private const string RoleForms = "write ok, fail, warn or info";
 	private const string TimeForms = "write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s";
 	private const string EaseForms = "write linear, ease, ease-in, ease-out, ease-in-out or cubic-bezier(x1, y1, x2, y2) with x1 and x2 from 0 to 1";
@@ -20,7 +20,7 @@ internal sealed partial class AnimationReader
 	private static readonly string[] PropertyNames =
 	[
 		"opacity", "translate", "scale", "fill", "stroke", "stroke-width", "dash", "travel", "role", "badge", "count", "meter",
-		"focus", "callout", "group", "because", "cut", "ghost", "replicas", "note", "sweep",
+		"focus", "callout", "group", "because", "cut", "ghost", "replicas", "note", "sweep", "value",
 	];
 	private static readonly string[] RoleNames = ["ok", "fail", "warn", "info"];
 	private static readonly string[] BadgeKeys = ["text", "as"];
@@ -953,7 +953,7 @@ internal sealed partial class AnimationReader
 		AnimationProperty.Ghost => kind is not (AnimationElementKind.Group or AnimationElementKind.Overlay or AnimationElementKind.Note or AnimationElementKind.Activation),
 		AnimationProperty.Replicas => kind is AnimationElementKind.Node,
 		AnimationProperty.Note => kind is AnimationElementKind.Message or AnimationElementKind.Node,
-		AnimationProperty.Sweep => kind is AnimationElementKind.Node,
+		AnimationProperty.Sweep or AnimationProperty.Value => kind is AnimationElementKind.Node,
 		_ => kind is not AnimationElementKind.Overlay,
 	};
 
@@ -991,6 +991,7 @@ internal sealed partial class AnimationReader
 			AnimationProperty.Note when _scope.Lands => $"{name} brackets a span of commits: write a range such as {AnimationScope.CommitPrefix}2..{AnimationScope.CommitPrefix}4",
 			AnimationProperty.Note => $"{name} brackets a span of messages, tasks or periods: write a range such as msg:4..msg:5 or task:2..task:3",
 			AnimationProperty.Sweep => $"{name} grows a gantt chart's tasks: target its tasks, such as nodes",
+			AnimationProperty.Value => $"{name} grows an XY chart's bars: target a bar, such as bar:1",
 			_ when _scope.Lands && name == "play" => $"{name} lands commits and draws arrows: target a commit, a range such as {AnimationScope.CommitPrefix}1..{AnimationScope.CommitPrefix}3, or an arrow such as A-->B",
 			_ => $"{name} runs along edges and messages: target an edge, such as A-->B",
 		};
@@ -1201,9 +1202,29 @@ internal sealed partial class AnimationReader
 				return ReadNote(property, node);
 			case AnimationProperty.Sweep:
 				return ReadSweepDate(node) is { } date ? new AnimationDate(date) : null;
+			case AnimationProperty.Value:
+				return ReadBarValue(node) is { } bar ? new AnimationNumber(bar) : null;
 			default:
 				return ReadDash(node);
 		}
+	}
+
+	/// <summary>The value a bar of an XY chart grows to, a finite number. A type without bars has no value.</summary>
+	private double? ReadBarValue(Node node)
+	{
+		if (_scope.Values.Count == 0)
+		{
+			Report(AnimationProblemCode.PropertyNotApplicable, node, $"value grows the bars of an XY chart, and the {_scope.TypeName} has none: write show or highlight");
+			return null;
+		}
+
+		if (Number(node.Value) is { } value && double.IsFinite(value))
+		{
+			return value;
+		}
+
+		Report(AnimationProblemCode.InvalidValue, node, $"{Describe(node.Value)} is not a bar's value: write a number, such as 75");
+		return null;
 	}
 
 	/// <summary>
@@ -2554,6 +2575,7 @@ internal sealed partial class AnimationReader
 		AnimationProperty.Replicas => "3",
 		AnimationProperty.Note => "{ text: 38 ms }",
 		AnimationProperty.Sweep => "2024-01-06",
+		AnimationProperty.Value => "75",
 		_ => "1",
 	};
 

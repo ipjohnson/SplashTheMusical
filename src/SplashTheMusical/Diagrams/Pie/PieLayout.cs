@@ -47,7 +47,11 @@ internal readonly record struct PieBox(double X, double Y, double Width, double 
 /// <param name="Percent">The text of the percentage.</param>
 /// <param name="LabelTransform">The <c>transform</c> of the percentage, the centroid of the label arc.</param>
 /// <param name="Box">The box of the slice's shape, scaled when it is highlighted.</param>
-internal sealed record PieSliceDrawing(string Label, string Path, string? Fill, string ClassName, bool Highlighted, string Percent, string LabelTransform, PieBox Box);
+internal sealed record PieSliceDrawing(string Label, string Path, string? Fill, string ClassName, bool Highlighted, string Percent, string LabelTransform, PieBox Box)
+{
+	/// <summary>The unit direction from the centre through the middle of the arc, which a highlight pulls the slice out along.</summary>
+	public (double X, double Y) Bisector { get; init; }
+}
 
 /// <summary>A <c>g.legend</c>: the swatch and the label, with the value when the source has <c>showData</c>.</summary>
 /// <param name="Color">The swatch's colour, or <c>null</c> when the theme's colour is not a paint the writer accepts.</param>

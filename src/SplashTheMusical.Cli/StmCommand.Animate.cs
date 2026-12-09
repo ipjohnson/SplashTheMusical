@@ -380,6 +380,7 @@ public static partial class StmCommand
 		AnimationProperty.Replicas => "replicas",
 		AnimationProperty.Note => "note",
 		AnimationProperty.Sweep => "sweep",
+		AnimationProperty.Value => "value",
 		_ => "travel",
 	};
 

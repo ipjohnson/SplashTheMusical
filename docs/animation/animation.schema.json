@@ -251,6 +251,13 @@
           "description": "On a gantt chart, moves the playhead over the step to a date in the chart's dateFormat or ISO 8601, to the end of a task, or to end. Each task grows behind it from its start, and its name shows when it is reached.",
           "type": ["string", "number"]
         },
+        "set": {
+          "description": "On an XY chart, grows or shrinks each bar it names from its baseline to a value over the first half of the step, and shows the value beside the bar's end.",
+          "oneOf": [
+            { "$ref": "#/$defs/setAction" },
+            { "type": "array", "items": { "$ref": "#/$defs/setAction" }, "minItems": 1 }
+          ]
+        },
         "flow": {
           "description": "Marches dashes along the target edges from this step to the end of the cycle.",
           "$ref": "#/$defs/targets"
@@ -439,8 +446,18 @@
         { "required": ["try"] },
         { "required": ["play"] },
         { "required": ["note"] },
-        { "required": ["sweep"] }
+        { "required": ["sweep"] },
+        { "required": ["set"] }
       ]
+    },
+    "setAction": {
+      "type": "object",
+      "properties": {
+        "bar": { "description": "The bars, by category or bar:<n>.", "$ref": "#/$defs/targets" },
+        "value": { "description": "The value the bars grow or shrink to.", "type": "number" }
+      },
+      "required": ["bar", "value"],
+      "additionalProperties": false
     },
     "tryAction": {
       "oneOf": [
@@ -610,7 +627,8 @@
         "ghost": { "$ref": "#/$defs/flagKeys" },
         "replicas": { "$ref": "#/$defs/replicaKeys" },
         "note": { "$ref": "#/$defs/noteKeys" },
-        "sweep": { "$ref": "#/$defs/sweepKeys" }
+        "sweep": { "$ref": "#/$defs/sweepKeys" },
+        "value": { "$ref": "#/$defs/valueKeys" }
       },
       "required": ["target"],
       "additionalProperties": false,
@@ -635,8 +653,20 @@
         { "required": ["ghost"] },
         { "required": ["replicas"] },
         { "required": ["note"] },
-        { "required": ["sweep"] }
+        { "required": ["sweep"] },
+        { "required": ["value"] }
       ]
+    },
+    "valueKeys": {
+      "description": "On an XY chart's bars: the value each shows, which it grows or shrinks to from its baseline between two keys with the later key's ease.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": { "type": "number" }
+        }
+      }
     },
     "sweepKeys": {
       "description": "On a gantt chart's tasks, such as nodes: where the playhead stands, linear between two keys with the later key's ease. A value is a date in the chart's dateFormat or ISO 8601, a task, whose end it names, start or end.",

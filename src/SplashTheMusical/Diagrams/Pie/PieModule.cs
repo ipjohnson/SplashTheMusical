@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Pie;
@@ -8,8 +9,33 @@ namespace SplashTheMusical.Diagrams.Pie;
 /// the parser of <see cref="PieParser"/> and the writer of <see cref="PieWriter"/>, the layout of
 /// <see cref="PieLayoutStep"/> and the renderer of <see cref="PieRenderer"/>, which port <c>pieRenderer.ts</c>.
 /// </summary>
-public sealed class PieModule : DiagramModule<PieDocument, PieLayout>, IDiagramStyles
+public sealed class PieModule : DiagramModule<PieDocument, PieLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => PieAnimation.Scope((PieDocument)document);
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Entries(scope);
+
+	/// <remarks>No steps, and the biggest slice pulled out and back.</remarks>
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
+		scope.Biggest.Count > 0 ? new(AnimationAuto.Biggest) : null;
+
+	/// <remarks>A slice has its palette colour.</remarks>
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
+	{
+		var slices = ((PieLayout)layout).Slices;
+		for (var i = 0; i < slices.Count; i++)
+		{
+			if (PieAnimation.SliceId(i) == element.Id)
+			{
+				return new(slices[i].Fill, null, null);
+			}
+		}
+
+		return default;
+	}
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => PieAnimation.Place((PieLayout)layout, element);
+
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => PieStyles.Rules(config);
 
 	public override string DiagramType => "pie";
@@ -26,5 +52,9 @@ public sealed class PieModule : DiagramModule<PieDocument, PieLayout>, IDiagramS
 
 	public override PieLayout Layout(PieDocument document, DiagramRenderContext context) => PieLayoutStep.Run(document, context);
 
-	public override void Render(PieDocument document, PieLayout layout, SvgWriter svg, DiagramRenderContext context) => PieRenderer.Render(layout, svg);
+	public override void Render(PieDocument document, PieLayout layout, SvgWriter svg, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		PieRenderer.Render(layout, svg, context.Animation, context.States);
+	}
 }

@@ -32,6 +32,9 @@ internal sealed record AnimationAuto(string Preset, IReadOnlyList<string>? Path 
 
 	/// <summary>A journey's auto: no steps, and the standing highlight <c>lowest</c> as <c>fail</c>.</summary>
 	public const string Lowest = "lowest";
+
+	/// <summary>A chart's auto: no steps, and the standing highlight <c>biggest</c>.</summary>
+	public const string Biggest = "biggest";
 }
 
 /// <summary>The natural order and the auto of one document, as its module's <see cref="IAnimationOrder"/> gives them.</summary>
@@ -49,6 +52,9 @@ internal sealed class DiagramOrder(IAnimationOrder module, MermaidDocument docum
 /// </summary>
 internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>> Positions, IReadOnlyList<ScopeElement> Edges)
 {
+	/// <summary>The order of a chart: each element its own position, in document order, as a chart's entries come in source order.</summary>
+	public static AnimationOrder Entries(AnimationScope scope) => new([.. scope.Elements.Select(e => (IReadOnlyList<ScopeElement>)[e])], []);
+
 	/// <summary>
 	/// The order of a graph: breadth first from the roots, a root being a node no edge enters, in declaration order, or
 	/// from <paramref name="from"/>. Nodes a pass does not reach start a pass of their own from the first of them in

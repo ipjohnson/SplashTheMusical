@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/xychart/xychartRenderer.ts
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.XyChart;
@@ -16,7 +17,13 @@ namespace SplashTheMusical.Diagrams.XyChart;
 /// </remarks>
 internal static class XyChartRenderer
 {
-	public static void Render(XyChartLayout layout, SvgWriter svg)
+	/// <param name="animation">
+	/// The animation of the stylesheet output, whose classes go on a group around each bar, its data label, and each line
+	/// plot's path and labels, or <c>null</c>.
+	/// </param>
+	/// <param name="states">The states' overlays, drawn on the bars and the line plots after the chart, or <c>null</c>.</param>
+	/// <param name="messages">The growth drawn after each bar a value grows, and the pills of its values after the chart, or <c>null</c>.</param>
+	public static void Render(XyChartLayout layout, SvgWriter svg, AnimationStylesheet? animation = null, StateDrawing? states = null, MessageDrawing? messages = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -40,7 +47,32 @@ internal static class XyChartRenderer
 		svg.WriteAttribute("class", "background");
 		Paint(svg, "fill", layout.Background);
 		svg.EndElement();
-		WriteChildren(svg, main);
+		WriteChildren(svg, main, animation, messages);
+		var owners = layout.Shapes.SelectMany(s => s.Owners).Distinct(StringComparer.Ordinal).ToList();
+		if (messages is not null)
+		{
+			foreach (var owner in owners)
+			{
+				messages.WriteValues(svg, owner);
+			}
+		}
+
+		if (states is not null && owners.Exists(states.Draws))
+		{
+			svg.StartElement("g");
+			svg.WriteAttribute("class", "stm-states");
+			foreach (var owner in owners)
+			{
+				var box = XyChartAnimation.Box(layout, owner);
+				if (!box.IsEmpty)
+				{
+					states.WriteOn(svg, owner, (box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2, box.Width, box.Height);
+				}
+			}
+
+			svg.EndElement();
+		}
+
 		svg.EndElement();
 
 		svg.StartElement("g");
@@ -68,7 +100,7 @@ internal static class XyChartRenderer
 		return element;
 	}
 
-	private static void WriteChildren(SvgWriter svg, Group group)
+	private static void WriteChildren(SvgWriter svg, Group group, AnimationStylesheet? animation, MessageDrawing? messages)
 	{
 		foreach (var child in group.Children)
 		{
@@ -76,20 +108,36 @@ internal static class XyChartRenderer
 			{
 				svg.StartElement("g");
 				svg.WriteAttribute("class", inner.Class);
-				WriteChildren(svg, inner);
+				WriteChildren(svg, inner, animation, messages);
 				svg.EndElement();
 			}
 			else
 			{
-				WriteShape(svg, (XyChartShape)child);
+				WriteShape(svg, (XyChartShape)child, animation, messages);
 			}
 		}
 	}
 
-	private static void WriteShape(SvgWriter svg, XyChartShape shape)
+	/// <summary>
+	/// Writes a shape's rects, data labels, texts and paths, each part of a plot in the layer of its bar or line plot and,
+	/// in the stylesheet output, in a group of its class.
+	/// </summary>
+	private static void WriteShape(SvgWriter svg, XyChartShape shape, AnimationStylesheet? animation, MessageDrawing? messages)
 	{
-		foreach (var rect in shape.Rects)
+		// A bar plot's rects each have their owner, and a line plot's shapes one for all their parts.
+		var bars = shape.Rects.Count > 0 && shape.Owners.Count == shape.Rects.Count;
+		var whole = !bars && shape.Owners.Count == 1 ? shape.Owners[0] : null;
+		var labelled = new List<string>();
+		for (var i = 0; i < shape.Rects.Count; i++)
 		{
+			var rect = shape.Rects[i];
+			var owner = bars ? shape.Owners[i] : null;
+			if (owner is not null && rect.Width > 0 && rect.Height > 0)
+			{
+				labelled.Add(owner);
+			}
+
+			var animated = Begin(svg, owner, animation);
 			svg.StartElement("rect");
 			Number(svg, "x", rect.X);
 			Number(svg, "y", rect.Y);
@@ -99,10 +147,18 @@ internal static class XyChartRenderer
 			Paint(svg, "stroke", rect.Stroke);
 			svg.WriteAttribute("stroke-width", rect.StrokeWidth);
 			svg.EndElement();
+			End(svg, owner, animated);
+			if (owner is not null)
+			{
+				messages?.WriteLink(svg, owner);
+			}
 		}
 
-		foreach (var label in shape.DataLabels)
+		for (var i = 0; i < shape.DataLabels.Count; i++)
 		{
+			var label = shape.DataLabels[i];
+			var owner = i < labelled.Count ? labelled[i] : null;
+			var animated = Begin(svg, owner, animation);
 			svg.StartElement("text");
 			Number(svg, "x", label.X);
 			Number(svg, "y", label.Y);
@@ -116,8 +172,10 @@ internal static class XyChartRenderer
 
 			svg.WriteText(label.Text);
 			svg.EndElement();
+			End(svg, owner, animated);
 		}
 
+		var plotted = Begin(svg, whole, animation);
 		foreach (var text in shape.Texts)
 		{
 			svg.StartElement("text");
@@ -145,6 +203,31 @@ internal static class XyChartRenderer
 			svg.WriteAttribute("stroke-width", path.StrokeWidth);
 			svg.EndElement();
 		}
+
+		End(svg, whole, plotted);
+	}
+
+	/// <summary>Begins the layer of the element with the id and the group of its class, or nothing without an id.</summary>
+	private static bool Begin(SvgWriter svg, string? id, AnimationStylesheet? animation)
+	{
+		if (id is null)
+		{
+			return false;
+		}
+
+		svg.BeginLayer(id);
+		return AnimationStylesheet.StartGroup(svg, animation?.ClassOf(id));
+	}
+
+	private static void End(SvgWriter svg, string? id, bool animated)
+	{
+		if (id is null)
+		{
+			return;
+		}
+
+		AnimationStylesheet.EndGroup(svg, animated);
+		svg.EndLayer();
 	}
 
 	private static void Number(SvgWriter svg, string name, double value)
