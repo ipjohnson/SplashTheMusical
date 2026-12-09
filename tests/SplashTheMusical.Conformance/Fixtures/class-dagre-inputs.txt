@@ -9,16 +9,6 @@ e2e-class-diagram-nightly-check-0-should-render-a-simple-class-diagram
 bug #187
 fuzz-15e95ad6eed81d46
 fuzz-65ae97014bbd3f29
-bug #349
-fuzz-1a93c1d943238082
-fuzz-3dbbd9b961186c27
-fuzz-5a7f71bf82b2b02d
-fuzz-90190dfec573d601
-fuzz-94ba939d0f24c676
-fuzz-95ab20e11f6296b6
-fuzz-bf733e4600c6d5a9
-fuzz-cf54d9ecab54b7fd
-fuzz-f6e8a3ba9f6e4885
 bug #350
 fuzz-019339636c9d2c78
 fuzz-115741e3e18acb8d
@@ -26,11 +16,6 @@ fuzz-152ad74f46b40f20
 fuzz-76fdb31d9e8f7429
 bug #351
 fuzz-ccf07391c8fd42a2
-bug #353
-fuzz-21afb6d6987d8a0b
 # Third-party cases not yet sorted by cause.
 bug #644
 gh-alps-asd-app-state-diagram-1
-gh-sascha-ko-simple-orbit-simulator-1
-gh-the-raedical-co-coding-essentials-1
-ms-azure-azure-service-operator-1

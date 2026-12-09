@@ -112,7 +112,10 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 origin "$COMMIT"
           git worktree add --detach .artifacts/snapshot-source "$COMMIT"
-          node tools/site/snapshot.mjs .artifacts/snapshot-source/corpus .artifacts/comparison/corpus/raster \
+          # A CI run of a commit before the label report has no labels.json, and its snapshot then has no labels.
+          labels=()
+          if [ -f .artifacts/comparison/stm/labels.json ]; then labels=(--labels .artifacts/comparison/stm/labels.json); fi
+          node tools/site/snapshot.mjs "${labels[@]}" .artifacts/snapshot-source/corpus .artifacts/comparison/corpus/raster \
             .artifacts/comparison/stm/raster .artifacts/comparison/raster/scores.txt "$DATA_DIR" "$COMMIT" "$COMMIT_DATE"
           cd "$DATA_DIR"
           git add -A

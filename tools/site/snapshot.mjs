@@ -1,14 +1,15 @@
 // Adds one snapshot of the L4 rasters to the site's comparison data. site/README.md describes the data folder.
 //
-//   node snapshot.mjs <corpus-dir> <oracle-raster-dir> <stm-raster-dir> <scores-file> <data-dir> [commit] [date] [mermaid-version]
+//   node snapshot.mjs [--labels <labels-file>] <corpus-dir> <oracle-raster-dir> <stm-raster-dir> <scores-file> <data-dir> [commit] [date] [mermaid-version]
 //
 // The commit defaults to HEAD, the date to now and the mermaid.js version to the one tools/oracle/package-lock.json pins.
 //
-// The rasters and scores are what tools/oracle/raster.mjs writes with an oracle-raster-dir and STM_RASTER_DIR. Images
-// and sources are stored once under their SHA-256, so a snapshot adds only what changed. A case's history gets an entry
-// only when its images, source, score, worst region or outcome differ from its last one. An entry written before
-// scores.txt had a worst region has no worst and no region. A snapshot of a commit the data already has, or of a commit
-// dated before the newest snapshot, changes nothing.
+// The rasters and scores are what tools/oracle/raster.mjs writes with an oracle-raster-dir and STM_RASTER_DIR. The
+// labels file is what LabelReport in tests/SplashTheMusical.Conformance writes. Images and sources are stored once under
+// their SHA-256, so a snapshot adds only what changed. A case's history gets an entry only when its images, source,
+// score, worst region, label differences or outcome differ from its last one. An entry written before scores.txt had a
+// worst region has no worst and no region, and an entry of a snapshot without a labels file has no labels. A snapshot of
+// a commit the data already has, or of a commit dated before the newest snapshot, changes nothing.
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -59,9 +60,9 @@ export function readScores(file) {
 }
 
 const sameEntry = (a, b) =>
-	['oracle', 'stm', 'source', 'score', 'worst', 'region', 'outcome', 'removed'].every(k => JSON.stringify(sorted(a[k] ?? null)) === JSON.stringify(sorted(b[k] ?? null)))
+	['oracle', 'stm', 'source', 'score', 'worst', 'region', 'labels', 'outcome', 'removed'].every(k => JSON.stringify(sorted(a[k] ?? null)) === JSON.stringify(sorted(b[k] ?? null)))
 
-export function snapshot({ corpusDir, oracleRasterDir, stmRasterDir, scoresFile, dataDir, commit, date, mermaid }) {
+export function snapshot({ corpusDir, oracleRasterDir, stmRasterDir, scoresFile, labelsFile, dataDir, commit, date, mermaid }) {
 	const index = readJson(path.join(dataDir, 'snapshots.json'), { snapshots: [] })
 	if (index.snapshots.some(s => s.commit === commit)) return { added: false }
 	// CI runs on main can finish out of order. A commit older than the newest snapshot is left out, so a case's history
@@ -70,6 +71,8 @@ export function snapshot({ corpusDir, oracleRasterDir, stmRasterDir, scoresFile,
 	if (newest && Date.parse(date) < Date.parse(newest.date)) return { added: false, older: newest.id }
 	const id = `${date.slice(0, 10)}-${commit.slice(0, 7)}`
 	fs.mkdirSync(path.join(dataDir, 'history'), { recursive: true })
+	// The report lists only the cases with a label difference, so every other case's labels match.
+	const labels = labelsFile ? JSON.parse(fs.readFileSync(labelsFile, 'utf8')) : undefined
 
 	const byType = new Map()
 	for (const row of readScores(scoresFile)) {
@@ -112,6 +115,7 @@ export function snapshot({ corpusDir, oracleRasterDir, stmRasterDir, scoresFile,
 				stm: image(stmRasterDir),
 				source: fs.existsSync(sourceFile) ? store(dataDir, 'sources', '.txt', fs.readFileSync(sourceFile)) : null,
 			}
+			if (labels) entry.labels = labels[row.name] ?? []
 			const entries = history.cases[row.name] ?? (history.cases[row.name] = [])
 			if (!entries.length || !sameEntry(entries.at(-1), entry)) entries.push(entry)
 		}
@@ -130,16 +134,19 @@ export function snapshot({ corpusDir, oracleRasterDir, stmRasterDir, scoresFile,
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-	const [, , corpusDir, oracleRasterDir, stmRasterDir, scoresFile, dataDir, ...rest] = process.argv
-	if (!dataDir) {
-		console.error('usage: node snapshot.mjs <corpus-dir> <oracle-raster-dir> <stm-raster-dir> <scores-file> <data-dir> [commit] [date] [mermaid-version]')
+	const args = process.argv.slice(2)
+	const flag = args.indexOf('--labels')
+	const labelsFile = flag >= 0 ? args.splice(flag, 2)[1] : undefined
+	const [corpusDir, oracleRasterDir, stmRasterDir, scoresFile, dataDir, ...rest] = args
+	if (!dataDir || (flag >= 0 && !labelsFile)) {
+		console.error('usage: node snapshot.mjs [--labels <labels-file>] <corpus-dir> <oracle-raster-dir> <stm-raster-dir> <scores-file> <data-dir> [commit] [date] [mermaid-version]')
 		process.exit(2)
 	}
 	const lock = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'oracle', 'package-lock.json')
 	const commit = rest[0] || execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 	const date = rest[1] || new Date().toISOString()
 	const mermaid = rest[2] || JSON.parse(fs.readFileSync(lock, 'utf8')).packages['node_modules/mermaid'].version
-	const result = snapshot({ corpusDir, oracleRasterDir, stmRasterDir, scoresFile, dataDir, commit, date, mermaid })
+	const result = snapshot({ corpusDir, oracleRasterDir, stmRasterDir, scoresFile, labelsFile, dataDir, commit, date, mermaid })
 	console.log(result.added
 		? `added snapshot ${result.id}`
 		: result.older

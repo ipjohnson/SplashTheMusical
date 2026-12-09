@@ -45,7 +45,7 @@ state/e2e-state-diagram-nightly-check-should-render-a-simple-state-diagrams	pass
 state/e2e-state-diagram-nightly-check-should-render-a-single-state-with-short-descriptions	pass
 state/e2e-state-diagram-nightly-check-should-render-a-state-with-a-note	pass
 state/e2e-state-diagram-nightly-check-should-render-a-state-with-on-the-left-side-when-so-specified	pass
-state/e2e-state-diagram-nightly-check-should-render-a-transition-descriptions-with-new-lines	fail
+state/e2e-state-diagram-nightly-check-should-render-a-transition-descriptions-with-new-lines	pass
 state/e2e-state-diagram-nightly-check-simplest-composite-state	pass
 state/e2e-state-diagram-nightly-check-transitions-with-labels-neo-look-neo-dark-theme	pass
 state/e2e-state-diagram-nightly-check-transitions-with-labels-neo-look-neo-theme	pass
@@ -145,7 +145,7 @@ state/e2e-state-diagram-v2-nightly-check-v2-should-render-a-state-with-a-note-to
 state/e2e-state-diagram-v2-nightly-check-v2-should-render-a-state-with-on-the-left-side-when-so-specified	pass
 state/e2e-state-diagram-v2-nightly-check-v2-should-render-a-state-with-states-in-it	pass
 state/e2e-state-diagram-v2-nightly-check-v2-should-render-a-states-with-descriptions-including-multi-line-descriptions	pass
-state/e2e-state-diagram-v2-nightly-check-v2-should-render-a-transition-descriptions-with-new-lines	fail
+state/e2e-state-diagram-v2-nightly-check-v2-should-render-a-transition-descriptions-with-new-lines	pass
 state/e2e-state-diagram-v2-nightly-check-v2-should-render-forks-and-joins	pass
 state/e2e-state-diagram-v2-nightly-check-v2-should-render-forks-in-composite-states	pass
 state/e2e-state-diagram-v2-nightly-check-v2-should-render-multiple-composite-states	pass
@@ -285,7 +285,7 @@ state/mermaider-compat-state-self-loop	pass
 state/mermaider-compat-state-start-end	pass
 state/mermaider-i81-nested-a	pass
 state/mermaider-i81-nested-b	pass
-state/mermaider-rfc-migration-lifecycle	fail
+state/mermaider-rfc-migration-lifecycle	pass
 state/mermaider-spec-state-branching-transitions	pass
 state/mermaider-spec-state-choice-pseudostate	pass
 state/mermaider-spec-state-composite-state	pass

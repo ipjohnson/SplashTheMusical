@@ -106,7 +106,7 @@ centre to centre or from border to border: STM leaves out the points inside an e
 Give the engine to `Mermaid`, and a diagram picks it with `layout: row`. Or name it in the site config to make it the
 default of every diagram, and lock the key so a diagram cannot choose another:
 
-```csharp
+```csharp continues
 // A diagram picks it with `layout: row` in its front matter or a directive.
 var mermaid = new Mermaid(layoutEngines: [new RowEngine()]);
 

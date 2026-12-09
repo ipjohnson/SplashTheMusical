@@ -25,4 +25,3 @@ gh-gaurav-gosain-tuios-docs-2	L3
 gh-ntutangyun-wireless-comm-knowledge-base-1	L3
 gh-qiushibang-skill-creator-pro-1	L3
 gh-qtvhao-quickcurl-1	L3
-ms-microsoft-ai-agent-runbooks-1	L2

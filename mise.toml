@@ -410,8 +410,13 @@ description = "Test the site's snapshot, parity table, issue labelling and issue
 run = "node --test tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/site/animation.test.mjs"
 
 [tasks.site-snapshot]
-description = "Add a snapshot of the local L4 rasters to site/public/data, for mise run site-dev. Run raster with STM_RASTER_DIR=.artifacts/stm/raster first"
-run = "node tools/site/snapshot.mjs corpus .artifacts/corpus/raster .artifacts/stm/raster .artifacts/raster/scores.txt site/public/data"
+description = "Add a snapshot of the local L4 rasters to site/public/data, for mise run site-dev, with the label differences when label-report wrote them. Run raster with STM_RASTER_DIR=.artifacts/stm/raster first"
+run = 'node tools/site/snapshot.mjs $([ -f .artifacts/stm/labels.json ] && echo --labels .artifacts/stm/labels.json) corpus .artifacts/corpus/raster .artifacts/stm/raster .artifacts/raster/scores.txt site/public/data'
+
+[tasks.label-report]
+description = "Write .artifacts/stm/labels.json, the labels of each corpus case that read differently from mermaid.js's, for mise run site-snapshot"
+env = { STM_LABEL_REPORT = "{{config_root}}/.artifacts/stm/labels.json" }
+run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/LedgerTests/StmDiffersOnlyWhereTheCommittedLedgersListIt"'
 
 [tasks.bench]
 description = "Run STM's stages on the benchmark set under JIT and native AOT, and write a result file"
