@@ -553,7 +553,9 @@ public sealed partial class Mermaid : IMermaid
 		var states = model is not null && AnimationStates.HasStates(model) ? AnimationStates.Lower(model, ScopeOf(module, document)) : null;
 		var lowered = states?.Lowered ?? model;
 		AnimationTarget Target(AnimationElement element) => element.Kind == AnimationElementKind.Overlay ? default : animated!.Target(layout, context, element);
-		var messages = plays && lowered is not null && AnimationMessages.HasMessages(lowered) ? AnimationMessages.Lower(lowered, Target) : null;
+		var messages = plays && lowered is not null && AnimationMessages.HasMessages(lowered)
+			? AnimationMessages.Lower(lowered, Target, (module as ISweptRenderer)?.Sweep(layout, context))
+			: null;
 		lowered = messages?.Lowered ?? lowered;
 		LayerRecording? layers = null;
 		if (capture is not null)

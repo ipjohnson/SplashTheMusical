@@ -1,6 +1,7 @@
 // Upstream: packages/mermaid/src/diagrams/timeline/timelineRenderer.ts
 // Upstream: packages/mermaid/src/diagrams/timeline/timelineRendererVertical.ts
 // Upstream: packages/mermaid/src/diagrams/timeline/svgDraw.js
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Timeline;
@@ -17,7 +18,12 @@ namespace SplashTheMusical.Diagrams.Timeline;
 /// </remarks>
 internal static class TimelineRenderer
 {
-	public static void Render(TimelineLayout layout, SvgWriter svg, string svgId)
+	/// <param name="animation">
+	/// The animation of the stylesheet output, whose classes go on a group around each part of a period or a section,
+	/// or <c>null</c>.
+	/// </param>
+	/// <param name="states">The states' overlays, drawn on the periods' and sections' nodes after the drawing, or <c>null</c>.</param>
+	public static void Render(TimelineLayout layout, SvgWriter svg, string svgId, AnimationStylesheet? animation = null, StateDrawing? states = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -33,7 +39,14 @@ internal static class TimelineRenderer
 				WriteTitle(layout.Title, svg);
 			}
 
-			switch (layout.Parts[i])
+			var part = layout.Parts[i];
+			if (part.Owner is { } owner)
+			{
+				svg.BeginLayer(owner);
+			}
+
+			var animated = AnimationStylesheet.StartGroup(svg, part.Owner is { } id ? animation?.ClassOf(id) : null);
+			switch (part)
 			{
 				case TimelineNode node:
 					WriteNode(node, svg, svgId);
@@ -42,11 +55,30 @@ internal static class TimelineRenderer
 					WriteLine(line, svg, svgId);
 					break;
 			}
+
+			AnimationStylesheet.EndGroup(svg, animated);
+			if (part.Owner is not null)
+			{
+				svg.EndLayer();
+			}
 		}
 
 		if (layout.TitleAt >= layout.Parts.Count)
 		{
 			WriteTitle(layout.Title, svg);
+		}
+
+		var owners = layout.Nodes.Where(n => n.Kind != TimelineNodeKind.Event && n.Owner is not null).ToList();
+		if (states is not null && owners.Exists(n => states.Draws(n.Owner!)))
+		{
+			svg.StartElement("g");
+			svg.WriteAttribute("class", "stm-states");
+			foreach (var node in owners)
+			{
+				states.WriteOn(svg, node.Owner!, node.X + (node.Width / 2), node.Y + (node.Height / 2), node.Width, node.Height);
+			}
+
+			svg.EndElement();
 		}
 	}
 
