@@ -491,13 +491,19 @@ internal static partial class SwimlaneMaterializedGeometry
 
 		int StrictCrossingCount(SwimlaneEdge? replacementEdge = null, List<SwimlanePoint>? replacement = null)
 		{
+			var segmentsByEdge = new List<SwimlaneSegment>[visibleEdges.Count];
+			for (var i = 0; i < visibleEdges.Count; i++)
+			{
+				segmentsByEdge[i] = SegmentsFor(PointsFor(visibleEdges[i], replacementEdge, replacement));
+			}
+
 			var count = 0;
 			for (var i = 0; i < visibleEdges.Count; i++)
 			{
-				var firstSegments = SegmentsFor(PointsFor(visibleEdges[i], replacementEdge, replacement));
+				var firstSegments = segmentsByEdge[i];
 				for (var j = i + 1; j < visibleEdges.Count; j++)
 				{
-					var secondSegments = SegmentsFor(PointsFor(visibleEdges[j], replacementEdge, replacement));
+					var secondSegments = segmentsByEdge[j];
 					foreach (var firstSegment in firstSegments)
 					{
 						foreach (var secondSegment in secondSegments)
@@ -684,13 +690,19 @@ internal static partial class SwimlaneMaterializedGeometry
 
 		int CrossingCount(Dictionary<SwimlaneEdge, List<SwimlanePoint>> replacements)
 		{
+			var segmentsByEdge = new List<SwimlaneSegment>[visibleEdges.Count];
+			for (var i = 0; i < visibleEdges.Count; i++)
+			{
+				segmentsByEdge[i] = SegmentsFor(ReplacementPointsFor(visibleEdges[i], replacements));
+			}
+
 			var count = 0;
 			for (var i = 0; i < visibleEdges.Count; i++)
 			{
-				var firstSegments = SegmentsFor(ReplacementPointsFor(visibleEdges[i], replacements));
+				var firstSegments = segmentsByEdge[i];
 				for (var j = i + 1; j < visibleEdges.Count; j++)
 				{
-					var secondSegments = SegmentsFor(ReplacementPointsFor(visibleEdges[j], replacements));
+					var secondSegments = segmentsByEdge[j];
 					foreach (var firstSegment in firstSegments)
 					{
 						foreach (var secondSegment in secondSegments)
