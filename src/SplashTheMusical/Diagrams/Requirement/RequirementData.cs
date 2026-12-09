@@ -47,7 +47,7 @@ internal static class RequirementData
 			var type = RelationshipName(relationship.Type);
 			edges.Add(new FlowEdge
 			{
-				Id = $"{relationship.Source}-{relationship.Target}-{i}",
+				Id = EdgeId(relationship, i),
 				Index = i,
 				Start = relationship.Source,
 				End = relationship.Target,
@@ -97,6 +97,10 @@ internal static class RequirementData
 		RequirementVerifyMethod.Test => "Test",
 		_ => method.ToString(),
 	};
+
+	/// <summary>The edge id <c>getData</c> gives the relationship at <paramref name="index"/>.</summary>
+	public static string EdgeId(RequirementRelationship relationship, int index) =>
+		$"{relationship.Source}-{relationship.Target}-{index.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
 
 	/// <summary>The db's <c>Relationships</c> value of a relationship type, which the edge's label carries.</summary>
 	public static string RelationshipName(RequirementRelationshipType type) => type switch
