@@ -11,8 +11,20 @@ public sealed class IshikawaLayout : DiagramLayout
 	{
 	}
 
+	private Dictionary<IshikawaNode, string>? _ids;
+
 	/// <summary>The drawing, or <c>null</c> when the diagram has no root, which <c>draw</c> leaves empty.</summary>
 	internal IshikawaDrawing? Drawing { get; init; }
+
+	/// <summary>The effect, whose tree <see cref="IdOf"/> names.</summary>
+	internal IshikawaNode? Root { get; init; }
+
+	/// <summary>
+	/// The animation id of a node of the drawing, as <see cref="IshikawaAnimation.Ids(IshikawaNode)"/> gives it. The ids are worked
+	/// out on first use, because a cause's id holds the text of every cause above it and a still render uses none.
+	/// </summary>
+	internal string IdOf(IshikawaNode node) =>
+		LazyInitializer.EnsureInitialized(ref _ids, () => IshikawaAnimation.Ids(Root!))[node];
 }
 
 /// <summary>The <c>g.ishikawa</c> of a diagram with a root.</summary>
@@ -85,8 +97,8 @@ internal sealed record IshikawaText(
 /// <param name="Box">The group's box in the diagram's coordinates.</param>
 internal sealed record IshikawaHead(double Y, double Width, double Height, IshikawaText Label, double LabelDx, double LabelDy, IshikawaBox Box)
 {
-	/// <summary>The animation id of the effect, as <see cref="IshikawaAnimation.Ids"/> gives it.</summary>
-	public string Owner { get; init; } = "";
+	/// <summary>The effect, whose animation id <see cref="IshikawaLayout.IdOf"/> gives.</summary>
+	public required IshikawaNode Node { get; init; }
 }
 
 /// <summary>A <c>g.ishikawa-pair</c>: the branches of two causes, or of one for the last of an odd count.</summary>
@@ -100,8 +112,8 @@ internal sealed record IshikawaPair(IReadOnlyList<IshikawaBranch> Branches);
 /// <param name="Bones">The causes below the cause, in drawing order.</param>
 internal sealed record IshikawaBranch(IshikawaLine Line, IshikawaBox LabelBox, IshikawaText Label, IReadOnlyList<IshikawaBone> Bones)
 {
-	/// <summary>The animation id of the cause, as <see cref="IshikawaAnimation.Ids"/> gives it.</summary>
-	public string Owner { get; init; } = "";
+	/// <summary>The cause, whose animation id <see cref="IshikawaLayout.IdOf"/> gives.</summary>
+	public required IshikawaNode Node { get; init; }
 
 	/// <summary>The line and the label's box, which the cause's ring and scale are about.</summary>
 	public IshikawaBox Extent => IshikawaBox.Of(Line).Union(LabelBox).Union(Label.Box);
@@ -110,8 +122,8 @@ internal sealed record IshikawaBranch(IshikawaLine Line, IshikawaBox LabelBox, I
 /// <summary>A <c>g.ishikawa-sub-group</c>: the <c>line.ishikawa-sub-branch</c> of a cause below a cause, and its text.</summary>
 internal sealed record IshikawaBone(IshikawaLine Line, IshikawaText Label)
 {
-	/// <summary>The animation id of the cause, as <see cref="IshikawaAnimation.Ids"/> gives it.</summary>
-	public string Owner { get; init; } = "";
+	/// <summary>The cause, whose animation id <see cref="IshikawaLayout.IdOf"/> gives.</summary>
+	public required IshikawaNode Node { get; init; }
 
 	/// <summary>The line and the text's box.</summary>
 	public IshikawaBox Extent => IshikawaBox.Of(Line).Union(Label.Box);

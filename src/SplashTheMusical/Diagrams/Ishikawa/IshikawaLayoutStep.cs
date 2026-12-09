@@ -55,7 +55,7 @@ internal static class IshikawaLayoutStep
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		return document.Root is { } root ? new Step(context, IshikawaAnimation.Ids(document)).Run(root) : new IshikawaLayout(EmptyWidth, EmptyHeight);
+		return document.Root is { } root ? new Step(context).Run(root) : new IshikawaLayout(EmptyWidth, EmptyHeight);
 	}
 
 	/// <summary>An entry of <c>flattenTree</c>: a cause below a cause, with its text wrapped at 15 characters.</summary>
@@ -77,8 +77,7 @@ internal static class IshikawaLayoutStep
 		public int ChildrenDrawn { get; set; }
 	}
 
-	/// <param name="ids">The animation id of each node, which its drawing carries as its owner.</param>
-	private sealed class Step(DiagramRenderContext context, Dictionary<IshikawaNode, string> ids)
+	private sealed class Step(DiagramRenderContext context)
 	{
 		private readonly ITextMeasurer _measurer = context.TextMeasurer;
 		private readonly double _fontSize = context.Config.FontSize ?? FontSizeDefault;
@@ -94,7 +93,7 @@ internal static class IshikawaLayoutStep
 
 			var spineX = 0.0;
 			var spineY = SpineBaseLength;
-			var head = Head(DbText(root.Text)) with { Owner = ids[root] };
+			var head = Head(DbText(root.Text), root);
 			var pairs = new List<IshikawaPair>();
 			if (causes.Count > 0)
 			{
@@ -164,6 +163,7 @@ internal static class IshikawaLayoutStep
 			{
 				ViewBox = new SvgViewBox(bounds.X - padding, bounds.Y - padding, width, height),
 				Drawing = new IshikawaDrawing("ishikawa-arrow-" + context.SvgId, spine, head, pairs),
+				Root = root,
 			};
 		}
 
@@ -171,7 +171,7 @@ internal static class IshikawaLayoutStep
 		/// <c>drawHead</c> at the origin: the effect's text wrapped to the characters 110 pixels hold, and the head's path
 		/// round it. <see cref="Run"/> moves it down to the spine.
 		/// </summary>
-		private IshikawaHead Head(string text)
+		private IshikawaHead Head(string text, IshikawaNode node)
 		{
 			var maxChars = Math.Max(6, Math.Floor(110 / (_fontSize * 0.6)));
 			var label = Text("ishikawa-head-label", "start", "middle", "middle", 0, 0, Wrap(text, maxChars), _headFont);
@@ -184,7 +184,7 @@ internal static class IshikawaLayoutStep
 			// The path's tight box: the curve from the bottom back to the top reaches 1.2 w at its middle.
 			var path = new IshikawaBox(0, -h / 2, w * 2.4 / 2, h);
 			var box = path.Union(tb with { X = tb.X + dx, Y = tb.Y + dy });
-			return new IshikawaHead(0, w, h, label, dx, dy, box);
+			return new IshikawaHead(0, w, h, label, dx, dy, box) { Node = node };
 		}
 
 		/// <summary><c>drawBranch</c>: a cause of the root, its label and the causes below it.</summary>
@@ -203,7 +203,7 @@ internal static class IshikawaLayoutStep
 			var labelBox = new IshikawaBox(tb.X - 20, tb.Y - 2, tb.Width + 40, tb.Height + 4);
 			if (children.Count == 0)
 			{
-				return new IshikawaBranch(line, labelBox, label, []) { Owner = ids[node] };
+				return new IshikawaBranch(line, labelBox, label, []) { Node = node };
 			}
 
 			var (entries, yOrder) = FlattenTree(children, direction);
@@ -237,7 +237,7 @@ internal static class IshikawaLayoutStep
 					by0 = y;
 					bx1 = bx0 - (e.ChildCount > 0 ? BoneBase + (e.ChildCount * BonePerChild) : BoneStub);
 					text = Text("ishikawa-label align", "end", "end", "middle", bx1, y, e.Text, _labelFont);
-					drawn.Add(new IshikawaBone(new IshikawaLine(bx0, y, bx1, y), text) { Owner = ids[e.Node] });
+					drawn.Add(new IshikawaBone(new IshikawaLine(bx0, y, bx1, y), text) { Node = e.Node });
 				}
 				else
 				{
@@ -246,7 +246,7 @@ internal static class IshikawaLayoutStep
 					by0 = par.Y0;
 					bx1 = bx0 + (diagonalX * ((y - by0) / diagonalY));
 					text = Text(oddClass, "end", "end", oddBaseline, bx1, y, e.Text, _labelFont);
-					drawn.Add(new IshikawaBone(new IshikawaLine(bx0, by0, bx1, y), text) { Owner = ids[e.Node] });
+					drawn.Add(new IshikawaBone(new IshikawaLine(bx0, by0, bx1, y), text) { Node = e.Node });
 				}
 
 				if (e.ChildCount > 0)
@@ -255,7 +255,7 @@ internal static class IshikawaLayoutStep
 				}
 			}
 
-			return new IshikawaBranch(line, labelBox, label, drawn) { Owner = ids[node] };
+			return new IshikawaBranch(line, labelBox, label, drawn) { Node = node };
 		}
 
 		/// <summary>
