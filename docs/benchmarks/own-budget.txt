@@ -39,7 +39,7 @@ AOT	class-large	render	time	21.774	look handDrawn. Mermaider draws plain shapes.
 AOT	requirement-small	render	bytes	215616	look handDrawn. Mermaider draws plain shapes.
 AOT	requirement-small	render	time	12.616	look handDrawn. Mermaider draws plain shapes.
 AOT	state-medium	render	bytes	137984	look handDrawn. Mermaider draws plain shapes.
-AOT	state-medium	render	time	10.431	look handDrawn. Mermaider draws plain shapes.
+AOT	state-medium	render	time	11.885	look handDrawn. Mermaider draws plain shapes.
 AOT	swimlanes-medium	render	open	#623	look handDrawn. Mermaider does not render swimlanes. Its bytes and ratio differ between runs.
 AOT	venn-large	render	bytes	327408	look handDrawn. Mermaider draws plain shapes.
 AOT	venn-large	render	time	4.268	look handDrawn. Mermaider draws plain shapes.
