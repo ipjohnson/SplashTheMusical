@@ -21,7 +21,14 @@ internal sealed record ScopeElement(
 	string Label,
 	string? From,
 	string? To,
-	IReadOnlyList<string> Classes);
+	IReadOnlyList<string> Classes)
+{
+	/// <summary>
+	/// The id of the message a note or an activation comes with in the natural order, the last one before it, or
+	/// <c>null</c> when no message comes before it.
+	/// </summary>
+	public string? With { get; init; }
+}
 
 /// <summary>
 /// One hop of a route: the links from <paramref name="From"/> to <paramref name="To"/>, or, as a
@@ -61,6 +68,8 @@ internal sealed class AnimationScope
 	private readonly List<ScopeElement> _ends = [];
 	private readonly Dictionary<string, string> _pseudoParent = new(StringComparer.Ordinal);
 	private int _messages;
+	private int _notes;
+	private int _activations;
 
 	/// <summary>The name a route gives a state diagram's start or end state.</summary>
 	public const string StartOrEnd = StateRef.StartOrEnd;
@@ -132,9 +141,14 @@ internal sealed class AnimationScope
 	}
 
 	/// <summary>
-	/// The participants in the order they first appear, declared or not, and the messages in source order, each
-	/// <c>msg:&lt;n&gt;</c> from 1.
+	/// The participants in the order they first appear, declared or not, the messages in source order, each
+	/// <c>msg:&lt;n&gt;</c> from 1, the notes in source order, each <c>note:&lt;n&gt;</c>, and the activations the
+	/// diagram draws in the order they start, each <c>activation:&lt;n&gt;</c>.
 	/// </summary>
+	/// <remarks>
+	/// An activation is drawn when it ends: a deactivation ends the participant's latest one, or the latest of all, as
+	/// <c>bounds.endActivation</c> does, and an activation of a participant the db does not hold is none.
+	/// </remarks>
 	public static AnimationScope Of(SequenceDocument document)
 	{
 		var scope = new AnimationScope("sequence diagram") { Sequence = true };
@@ -152,7 +166,51 @@ internal sealed class AnimationScope
 			scope.Add(message);
 		}
 
-		scope._messages = messages.Count;
+		var labels = participants.ToDictionary(p => p.Element.Id, p => p.Label, StringComparer.Ordinal);
+		var db = SequenceDb.From(document);
+		var notes = 0;
+		var signals = 0;
+		var open = new List<(string Actor, int Start, string? With)>();
+		var ended = new List<(string Actor, int Start, string? With)>();
+		string? last = null;
+		foreach (var message in db.Messages)
+		{
+			switch (message.Type)
+			{
+				case SequenceLineType.Note:
+					var id = "note:" + (++notes).ToString(System.Globalization.CultureInfo.InvariantCulture);
+					scope.Add(new ScopeElement(new AnimationElement(id, AnimationElementKind.Note), null, message.Text, null, null, []) { With = last });
+					break;
+				case SequenceLineType.ActiveStart or SequenceLineType.CentralConnection or SequenceLineType.CentralConnectionReverse:
+					if (message.From is { } actor && db.Actor(actor) is not null)
+					{
+						open.Add((actor, message.Id, last));
+					}
+
+					break;
+				case SequenceLineType.ActiveEnd:
+					var index = open.FindLastIndex(a => a.Actor == message.From);
+					index = index < 0 ? open.Count - 1 : index;
+					if (index >= 0)
+					{
+						ended.Add(open[index]);
+						open.RemoveAt(index);
+					}
+
+					break;
+				case var type when SequenceLayoutStep.IsSignal(type):
+					last = "msg:" + (++signals).ToString(System.Globalization.CultureInfo.InvariantCulture);
+					break;
+			}
+		}
+
+		var activation = 0;
+		foreach (var (actor, _, after) in ended.OrderBy(a => a.Start))
+		{
+			var id = "activation:" + (++activation).ToString(System.Globalization.CultureInfo.InvariantCulture);
+			scope.Add(new ScopeElement(new AnimationElement(id, AnimationElementKind.Activation), null, labels.GetValueOrDefault(actor, actor), null, null, []) { With = after });
+		}
+
 		return scope;
 
 		void Walk(List<SequenceStatement> statements)
@@ -203,6 +261,21 @@ internal sealed class AnimationScope
 				participants.Add(new ScopeElement(new AnimationElement(id, AnimationElementKind.Participant), id, description ?? id, null, null, []));
 			}
 		}
+	}
+
+	/// <summary>
+	/// The scope of a diagram whose natural order is its messages, as another module than the sequence diagram's builds
+	/// it: its participants, its messages, each <c>msg:&lt;n&gt;</c> from 1, and its activations, in document order.
+	/// </summary>
+	public static AnimationScope Messages(string typeName, IEnumerable<ScopeElement> elements)
+	{
+		var scope = new AnimationScope(typeName) { Sequence = true };
+		foreach (var element in elements)
+		{
+			scope.Add(element);
+		}
+
+		return scope;
 	}
 
 	/// <summary>
@@ -314,14 +387,41 @@ internal sealed class AnimationScope
 				return $"the {TypeName} has no messages: write msg:<n> only on a sequence diagram";
 			}
 
-			var number = target["msg:".Length..];
-			if (int.TryParse(number, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) && n >= 1 && n <= _messages && number[0] != '0')
+			var range = target.IndexOf("..", StringComparison.Ordinal);
+			if (range < 0)
 			{
-				AddWhere(elements, e => e.Element.Id == target && e.Element.Kind == AnimationElementKind.Message);
-				return null;
+				return Numbered(target, "msg:", _messages, "message", elements);
 			}
 
-			return $"'{target}' names no message: write msg:<n> with n from 1 to {_messages}";
+			var first = Number(target.AsSpan("msg:".Length, range - "msg:".Length), _messages);
+			var rest = target.AsSpan(range + 2).Trim();
+			var last = rest.StartsWith("msg:", StringComparison.Ordinal) ? Number(rest["msg:".Length..], _messages) : -1;
+			if (first < 0 || last < first)
+			{
+				return $"'{target}' names no range of messages: write msg:<first>..msg:<last> with the first from 1 to the last and the last up to {_messages}";
+			}
+
+			for (var n = first; n <= last; n++)
+			{
+				var id = "msg:" + n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+				AddWhere(elements, e => e.Element.Id == id && e.Element.Kind == AnimationElementKind.Message);
+			}
+
+			return null;
+		}
+
+		if (target.StartsWith("note:", StringComparison.Ordinal))
+		{
+			return _notes == 0
+				? $"the {TypeName} has no notes: write note:<n> only on a sequence diagram with notes"
+				: Numbered(target, "note:", _notes, "note", elements);
+		}
+
+		if (target.StartsWith("activation:", StringComparison.Ordinal))
+		{
+			return _activations == 0
+				? $"the {TypeName} has no activations: write activation:<n> only on a diagram that draws activations"
+				: Numbered(target, "activation:", _activations, "activation", elements);
 		}
 
 		if (IsRoute(target))
@@ -364,7 +464,7 @@ internal sealed class AnimationScope
 			return message;
 		}
 
-		var labelled = _elements.Where(e => Labelled(e, plain)).ToList();
+		var labelled = _elements.Where(e => e.Element.Kind != AnimationElementKind.Activation && Labelled(e, plain)).ToList();
 		if (labelled.Count == 1)
 		{
 			elements.Add(labelled[0]);
@@ -378,7 +478,7 @@ internal sealed class AnimationScope
 
 		suggestion = Suggestions.Closest(plain, Names);
 		return Sequence
-			? $"'{plain}' names no participant or message: write a participant's id or label, a message's text, msg:<n>, nodes, edges or a route such as A -> B. {Has()}"
+			? $"'{plain}' names no participant or message: write a participant's id or label, a message's or a note's text, msg:<n>, msg:<first>..msg:<last>, note:<n>, activation:<n>, nodes, edges or a route such as A -> B. {Has()}"
 			: StateMachine
 				? $"'{plain}' names no state or transition of the {TypeName}: write a state's id or label, a transition's event, class:<name>, nodes, edges or a route such as A -> B. {Has()}"
 				: $"'{plain}' names no node, subgraph or edge of the {TypeName}: write an id or a label the source gives, class:<name>, nodes, edges or a route such as A -> B. {Has()}";
@@ -437,6 +537,8 @@ internal sealed class AnimationScope
 		target is not ("nodes" or "edges")
 		&& !target.StartsWith("class:", StringComparison.Ordinal)
 		&& !target.StartsWith("msg:", StringComparison.Ordinal)
+		&& !target.StartsWith("note:", StringComparison.Ordinal)
+		&& !target.StartsWith("activation:", StringComparison.Ordinal)
 		&& !IsRoute(target)
 		&& !_bySourceId.ContainsKey(target.Trim());
 
@@ -704,6 +806,26 @@ internal sealed class AnimationScope
 		return parallel > 1 && element.Label.Trim().Length > 0 && !element.Label.Contains('|') ? $"{hop} |{element.Label.Trim()}|" : hop;
 	}
 
+	/// <summary>Adds the element <c>&lt;prefix&gt;&lt;n&gt;</c> names, or returns a message that says which numbers there are.</summary>
+	private string? Numbered(string target, string prefix, int count, string what, List<ScopeElement> elements)
+	{
+		if (Number(target.AsSpan(prefix.Length), count) < 0)
+		{
+			return $"'{target}' names no {what}: write {prefix}<n> with n from 1 to {count}";
+		}
+
+		AddWhere(elements, e => e.Element.Id == target);
+		return null;
+	}
+
+	/// <summary>The whole number from 1 to <paramref name="count"/> <paramref name="text"/> writes without a leading zero, or -1.</summary>
+	private static int Number(ReadOnlySpan<char> text, int count) =>
+		text.Length > 0 && text[0] != '0'
+		&& int.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n)
+		&& n >= 1 && n <= count
+			? n
+			: -1;
+
 	/// <summary>Reads a <c>|text|</c> at the start or the end of <paramref name="part"/> and takes it off.</summary>
 	private static string? ReadText(ref ReadOnlySpan<char> part, bool atStart)
 	{
@@ -788,6 +910,19 @@ internal sealed class AnimationScope
 	private void Add(ScopeElement element)
 	{
 		_elements.Add(element);
+		switch (element.Element.Kind)
+		{
+			case AnimationElementKind.Message:
+				_messages++;
+				break;
+			case AnimationElementKind.Note:
+				_notes++;
+				break;
+			case AnimationElementKind.Activation:
+				_activations++;
+				break;
+		}
+
 		if (element.SourceId is not null)
 		{
 			_bySourceId.TryAdd(element.SourceId, element);

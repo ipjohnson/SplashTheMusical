@@ -17,7 +17,7 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Messages(scope);
 
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => new("trace");
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => new("play");
 
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => SequenceStyles.Rules(config);
 
@@ -47,20 +47,25 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 	}
 
 	/// <remarks>
-	/// A participant has the theme's <c>actorBkg</c> and <c>actorBorder</c>. A message, <c>msg:n</c>, is the
-	/// <c>n</c>th message the layout places, in the theme's <c>signalColor</c>, along its line or its self loop.
+	/// A participant has the theme's <c>actorBkg</c> and <c>actorBorder</c>, a note its <c>noteBkgColor</c> and
+	/// <c>noteBorderColor</c>, and an activation its <c>activationBkgColor</c> and <c>activationBorderColor</c>. A
+	/// message, <c>msg:n</c>, is the <c>n</c>th message the layout places, in the theme's <c>signalColor</c>, along its
+	/// line or its self loop.
 	/// </remarks>
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
 	{
 		var sequence = (SequenceLayout)layout;
-		if (element.Kind != AnimationElementKind.Message)
+		switch (element.Kind)
 		{
-			return new(sequence.ActorBackground, sequence.ActorBorder, null);
+			case AnimationElementKind.Note:
+				return new(Theme(context, "noteBkgColor"), Theme(context, "noteBorderColor"), null);
+			case AnimationElementKind.Activation:
+				return new(Theme(context, "activationBkgColor"), Theme(context, "activationBorderColor"), null);
+			case not AnimationElementKind.Message:
+				return new(sequence.ActorBackground, sequence.ActorBorder, null);
 		}
 
-		var signal = context.Config.ThemeVariables is { Kind: MermaidValueKind.Mapping } options && options["signalColor"] is { Kind: MermaidValueKind.String } color
-			? color.String
-			: null;
+		var signal = Theme(context, "signalColor");
 		var index = SequenceRenderer.MessageIndex(element.Id);
 		if (index < 0 || index >= sequence.Messages.Count)
 		{
@@ -71,13 +76,31 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 		return new(null, signal, SequenceRenderer.MessagePath(message), 1.5);
 	}
 
+	private static string? Theme(DiagramRenderContext context, string name) =>
+		context.Config.ThemeVariables is { Kind: MermaidValueKind.Mapping } options && options[name] is { Kind: MermaidValueKind.String } color
+			? color.String
+			: null;
+
 	/// <remarks>
 	/// A participant is its column, from its top box to its bottom box, anchored at its top box. A message is its line
-	/// and its text, anchored at the middle of its line.
+	/// and its text, anchored at the middle of its line. A note and an activation are their rectangle.
 	/// </remarks>
 	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element)
 	{
 		var sequence = (SequenceLayout)layout;
+		if (element.Kind == AnimationElementKind.Note)
+		{
+			var note = SequenceRenderer.IndexOf(element.Id, "note:");
+			return note >= 0 && note < sequence.Notes.Count ? Whole(Bounds(sequence.Notes[note].Rect)) : null;
+		}
+
+		if (element.Kind == AnimationElementKind.Activation)
+		{
+			var activation = SequenceRenderer.IndexOf(element.Id, "activation:");
+			var started = sequence.Activations.OrderBy(a => a.StartId).ToList();
+			return activation >= 0 && activation < started.Count ? Whole(Bounds(started[activation].Rect)) : null;
+		}
+
 		if (element.Kind == AnimationElementKind.Participant)
 		{
 			foreach (var actor in sequence.Actors)
@@ -114,5 +137,7 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 		return new AttentionPlace(box, new ShapeBounds(x, y, x, y));
 
 		static ShapeBounds Bounds(SequenceRect rect) => new(rect.X, rect.Y, rect.Right, rect.Bottom);
+
+		static AttentionPlace Whole(ShapeBounds box) => new(box, box);
 	}
 }
