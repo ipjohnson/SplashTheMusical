@@ -1,0 +1,16 @@
+---
+animation:
+  steps:
+    - label: A fetch that times out
+      run: "[*] -> Idle -> Loading -> Error"
+    - label: Retry, and this time it loads
+      run: Error -> Idle -> Loading -> Ready
+    - label: Ready cannot go straight to Error
+      try: { route: Ready -> Error, reason: no transition }
+---
+stateDiagram-v2
+  [*] --> Idle
+  Idle --> Loading : fetch
+  Loading --> Ready : ok
+  Loading --> Error : timeout
+  Error --> Idle : retry

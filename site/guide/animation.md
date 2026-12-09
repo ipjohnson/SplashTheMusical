@@ -4,7 +4,7 @@ A diagram can carry an animation in its front matter's `animation:` block. STM's
 plays, pauses and steps it with a control bar. mermaid.js, GitHub and every other Mermaid renderer ignore the block and
 draw the finished diagram, so an animated source stays a valid Mermaid source.
 
-STM animates flowcharts and sequence diagrams. Each example below is the SVG `stm render` writes from the source shown
+STM animates flowcharts, sequence diagrams and state diagrams. Each example below is the SVG `stm render` writes from the source shown
 above it, with the control bar this site draws. Each diagram plays as soon as it is shown. After its last step it
 holds the final state for a rest and plays again, without the leading steps that only reveal the diagram.
 
@@ -25,7 +25,8 @@ gives in short.
 
 A preset is one word. `build` reveals the diagram in its natural order, `trace` runs a dot along each edge or message in
 the order the source writes them, `pulse` raises each node in turn and `flow` marches dashes along every edge. `auto` picks the
-story of the diagram's type: a flowchart flows along its longest path, and a sequence diagram traces its messages. A
+story of the diagram's type: a flowchart flows along its longest path, a sequence diagram traces its messages, and a
+state diagram runs each of its transitions in turn. A
 preset takes options as a map, such as the time of one step and whether the animation repeats.
 
 <<< @/public/animation/flowchart-preset.mmd{yaml}
@@ -127,6 +128,18 @@ goes on from where the shared steps left it.
 The SVG plays the first ending. `AnimationOptions.Ending`, or `stm render --ending "API 1 times out"`, plays another.
 The `metadata` element lists every ending with its role and the time its own steps begin, so a host can offer the
 choice, and a screen reader hears the ending's name before its steps.
+
+## State machines
+
+A state diagram runs as a machine. `run` follows a route of transitions: a ring marks the current state, and each
+transition's event travels its edge. `try` shows a refused transition: its event stops short with the reason, or, when
+the machine has no such transition, the reason runs from state to state, and the ring stays where it was. `[*]` is the
+start or end state, and YAML needs a route that starts with it in quotes. A `run` through a transition the diagram
+does not have is a problem that names the transitions the state has.
+
+<<< @/public/animation/state-run.mmd{yaml}
+
+<AnimatedDiagram name="state-run" />
 
 ## Tracks and marks
 
