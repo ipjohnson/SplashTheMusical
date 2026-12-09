@@ -146,6 +146,21 @@ public class AnimationTimeTypesTests
 	}
 
 	[Test]
+	public void ATimelineWithSectionsLeavesOutThePeriodsBeforeItsFirstSection()
+	{
+		const string Sectioned = "timeline\n  2019 : Before\n  section A\n  2020 : Founded\n  section B\n  2021 : Grew";
+		var auto = Animate("preset: auto", Sectioned);
+		auto.Problems.Should().BeEmpty($"{string.Join('\n', auto.Problems)}");
+		Steps(auto, "0-1 2020", "1-2 2021");
+		auto.Tracks.SelectMany(t => t.Elements).Select(e => e.Id).Should().Equal(["period:1", "section:1", "period:2", "section:2"]);
+
+		Animate("steps:\n  - show: \"2019\"", Sectioned).Problems.Single().Code.Should().Be(AnimationProblemCode.UnknownTarget);
+
+		var animated = Render("animation:\n  steps:\n    - show: period:1", Sectioned);
+		string.Concat(animated.Layers.Where(l => l.Id == "period:1").Select(l => l.Svg)).Should().Contain("Founded");
+	}
+
+	[Test]
 	public void ANoteBracketsTasksBesideAGanttAndPeriodsUnderATimeline()
 	{
 		var gantt = Render("animation:\n  steps:\n    - note: { span: task:1..task:2, text: one month }", Gantt);

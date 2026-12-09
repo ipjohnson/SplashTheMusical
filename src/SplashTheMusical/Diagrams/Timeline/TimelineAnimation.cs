@@ -19,11 +19,11 @@ internal static class TimelineAnimation
 
 	public static string SectionId(int index) => SectionPrefix + (index + 1).ToString(CultureInfo.InvariantCulture);
 
-	/// <summary>The periods outside a section, then each section's, as the layout draws them, then the sections.</summary>
+	/// <summary>The periods the layout draws, in its order, then the sections.</summary>
 	public static AnimationScope Scope(TimelineDocument document)
 	{
 		var elements = new List<(string, ScopeElement)>();
-		foreach (var period in Periods(document))
+		foreach (var period in DrawnPeriods(document))
 		{
 			elements.Add((PeriodPrefix, new ScopeElement(new AnimationElement(PeriodId(elements.Count), AnimationElementKind.Node), null, period.Text.Trim(), null, null, [])));
 		}
@@ -41,7 +41,7 @@ internal static class TimelineAnimation
 	{
 		var periods = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Node).ToList();
 		var positions = periods.Select(p => new List<ScopeElement> { p }).ToList();
-		var next = document.Periods.Count;
+		var next = 0;
 		for (var i = 0; i < document.Sections.Count; i++)
 		{
 			if (scope.Elements.FirstOrDefault(e => e.Element.Id == SectionId(i)) is { } section && positions.Count > 0)
@@ -90,6 +90,12 @@ internal static class TimelineAnimation
 		return box.IsEmpty ? null : new AttentionPlace(box, anchor.IsEmpty ? box : anchor);
 	}
 
-	private static IEnumerable<TimelinePeriod> Periods(TimelineDocument document) =>
-		document.Periods.Concat(document.Sections.SelectMany(s => s.Periods));
+	/// <summary>
+	/// How many periods come before the first one the layout draws. A timeline with sections draws only the sections'
+	/// periods, so the periods before its first section have no parts.
+	/// </summary>
+	public static int Undrawn(TimelineDocument document) => document.Sections.Count > 0 ? document.Periods.Count : 0;
+
+	private static IEnumerable<TimelinePeriod> DrawnPeriods(TimelineDocument document) =>
+		document.Sections.Count > 0 ? document.Sections.SelectMany(s => s.Periods) : document.Periods;
 }

@@ -339,7 +339,7 @@ internal static class TimelineLayoutStep
 		/// <summary>Gives the parts from <paramref name="first"/> on, a period's node, its events and its lines, the period's animation id.</summary>
 		private void Own(int first, Task task)
 		{
-			var owner = TimelineAnimation.PeriodId(_tasks.IndexOf(task));
+			var owner = TimelineAnimation.PeriodId(_tasks.IndexOf(task) - TimelineAnimation.Undrawn(_document));
 			for (var i = first; i < _parts.Count; i++)
 			{
 				_parts[i].Owner = owner;

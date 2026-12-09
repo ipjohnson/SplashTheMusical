@@ -2293,7 +2293,6 @@ internal sealed partial class AnimationReader
 			return (message.Role is { } role ? (carried ?? new AnimationToken("", null)) with { Role = role } : carried, null);
 		}
 
-		// A state track starts at none, so the state shows from its step and not from the start.
 		// The playhead moves, linear over the step, from where the last sweep left it, and the step's label names the tasks
 		// it reaches, or else the date it moves to.
 		void Sweep(ActionDraft action, TimeSpan begin, TimeSpan duration)
@@ -2317,6 +2316,7 @@ internal sealed partial class AnimationReader
 			playhead = to;
 		}
 
+		// A state track starts at none, so the state shows from its step and not from the start.
 		TrackBuilder State(TargetDraft target, AnimationProperty property, Node origin, TimeSpan begin)
 		{
 			var builder = Merged(target, property, origin);
