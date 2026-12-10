@@ -14,6 +14,11 @@ public class AssemblyReferenceTests
 	public void LayoutReferencesOnlyTheRuntime() =>
 		ReferencedAssemblies("SplashTheMusical.Layout").Where(name => !IsRuntimeAssembly(name)).Should().BeEmpty();
 
+	/// <summary>Common is transpiled, so it references nothing a target would have to supply.</summary>
+	[Test]
+	public void CommonReferencesOnlyTheRuntime() =>
+		ReferencedAssemblies("SplashTheMusical.Common").Where(name => !IsRuntimeAssembly(name)).Should().BeEmpty();
+
 	[Test]
 	public void CoreDoesNotReferenceRegularExpressions() =>
 		ReferencedAssemblies("SplashTheMusical").Should().NotContain("System.Text.RegularExpressions");

@@ -45,6 +45,7 @@ Build output goes to `.artifacts/`.
 | The `animation:` block, layers, manifest and stylesheet animation | [docs/animation.md](docs/animation.md) |
 | Buffers, caches, allocations and the benchmark budgets | [docs/render-performance.md](docs/render-performance.md) |
 | The design of the layered engine | [docs/layered-layout/design.md](docs/layered-layout/design.md) |
+| The transpiled subset of C# and its lowerings to TypeScript, Dart and Java | [docs/transpile/subset.md](docs/transpile/subset.md) |
 | Porting ELK, its licence and the provenance of the engine | [docs/layered-layout/elk-port.md](docs/layered-layout/elk-port.md) |
 | The design of the port of ELK, what ELK runs and its rollout | [docs/layered-layout/elk-port-design.md](docs/layered-layout/elk-port-design.md) |
 | Moving to another mermaid version | [docs/upstream-updates.md](docs/upstream-updates.md) |
@@ -58,6 +59,7 @@ Build output goes to `.artifacts/`.
 | Project | Purpose |
 |---|---|
 | `src/SplashTheMusical` | Core: model, parsers, writers, config, themes, renderers, and `Services`, which registers STM in DI. |
+| `src/SplashTheMusical.Common` | Helpers written in the transpiled subset of C#. No reference to any project or package. |
 | `src/SplashTheMusical.Layout` | Graph layout engines. No reference to the core and no knowledge of Mermaid. |
 | `src/SplashTheMusical.Layout.Sugiyama` | The layout `sugiyama`: Mermaider's `Sugiyama` package as an `ILayoutEngine`, a package of its own that references the core. |
 | `src/SplashTheMusical.Cli` | The `stm` command, published with native AOT. |
@@ -67,6 +69,7 @@ Build output goes to `.artifacts/`.
 | `tests/SplashTheMusical.Conformance` | The harness that compares STM with the mermaid.js oracle. |
 | `tests/SplashTheMusical.Benchmarks` | BenchmarkDotNet. |
 | `tools/SplashTheMusical.Upstream` | Generates code: the `MermaidConfig` classes from a mermaid checkout's `config.schema.yaml`, and the font width tables from font files. |
+| `tools/SplashTheMusical.Transpile` | Writes TypeScript, Dart and Java from the C# of the transpiled subset. |
 | `tools/oracle` | Node: runs the pinned mermaid.js in headless Chromium and writes the facts STM is compared against. |
 
 ## Rules
@@ -96,6 +99,12 @@ These come from sections 3 and 6 of the plan. The build and the tests enforce wh
   `EPL-2.0 OR GPL-3.0-or-later`. ELK's tests are not ported. The port keeps ELK's order of operations, sorts, random
   numbers and floating point arithmetic. A pull request that changes the engine names the classes of ELK it follows
   and updates the provenance table. The recordings, `ElkLayoutComparer` and the `elk-*.txt` lists stay the measure.
+- C# is the one source of the TypeScript, Dart and Java that `tools/SplashTheMusical.Transpile` writes, and it is not
+  written slower for a target. [docs/transpile/subset.md](docs/transpile/subset.md) holds the rule: a construct is in
+  the subset when that document gives its lowering to each target and the transpiler emits it. `Span` and `stackalloc`
+  are in it. `src/SplashTheMusical.Common` is written in the subset, and `TranspileTests` fails on a construct the
+  transpiler refuses. A pull request that widens the subset adds the lowering to the document, the three emitters and
+  a sample every target runs.
 - Renderers write SVG only through `SvgWriter`, which throws on an element or attribute outside `SvgValues`. A renderer
   that needs a new one adds it to `SvgValues.Elements` or `SvgValues.Attributes`. A value of numbers is an interpolated
   string or an `ISvgValue`, not a string of `JsNumber.ToString`. A test that writes a document goes through
