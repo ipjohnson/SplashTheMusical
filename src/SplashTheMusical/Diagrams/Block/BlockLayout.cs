@@ -94,9 +94,13 @@ internal static class BlockLayoutStep
 			(classes ??= []).Add(new FlowchartClass(definition.Id) { Styles = definition.Styles });
 		}
 
+		// A classDef named for the group every block and edge is in reaches the span of every label. The theme makes an
+		// edge label's p inline, so the span's padding and margin widen the label and add no line.
+		var group = db.Classes.GetValueOrDefault(GroupClass);
 		var measure = new FlowchartMeasure(config, context.SvgId, DiagramType, context.TextMeasurer, classes, (double.PositiveInfinity, 0), context.Checkpoint)
 		{
-			LabelGroupClass = GroupClass,
+			LabelGroupBoxed = group is not null && group.Styles.Exists(FlowchartMeasure.BoxesInline),
+			EdgeLabelPaddingX = group is null ? 0 : FlowchartMeasure.InlineInset(group.Styles) / 2,
 		};
 		var blocks = PreOrder(db.Blocks);
 

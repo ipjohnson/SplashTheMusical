@@ -40,7 +40,6 @@ internal sealed class FlowchartMeasure
 	private readonly bool _markdownAutoWrap;
 
 	private readonly HashSet<string> _boxedClasses = new(StringComparer.Ordinal);
-	private readonly IReadOnlyList<FlowchartClass> _classes;
 
 	/// <param name="nodeLabels">
 	/// The <c>wrappingWidth</c> and <c>minWidth</c> the diagram's <c>getData</c> gives its nodes, or <c>null</c> for
@@ -64,7 +63,6 @@ internal sealed class FlowchartMeasure
 			}
 		}
 
-		_classes = classes ?? [];
 		SvgId = svgId;
 		DiagramType = diagramType;
 		Look = config.Look ?? "classic";
@@ -120,14 +118,17 @@ internal sealed class FlowchartMeasure
 	/// <summary>The font size a diagram's stylesheet gives its edge labels, or <c>null</c> for the theme's.</summary>
 	public double? EdgeLabelFontSize { get; init; }
 
-	/// <summary>The padding a diagram's <c>.labelBkg</c> rule gives each side of an HTML edge label, which widens its box.</summary>
+	/// <summary>
+	/// The padding a diagram's <c>.labelBkg</c> rule, or a classDef on the group every label is in, gives each side of an
+	/// HTML edge label, which widens its box.
+	/// </summary>
 	public double EdgeLabelPaddingX { get; init; }
 
 	/// <summary>
-	/// The class of the group mermaid.js draws every node and edge in, such as the block renderer's <c>block</c>. A
-	/// classDef of that name reaches the <c>span</c> of every label through its <c>.class span</c> rule.
+	/// Whether a classDef named for the group mermaid.js draws every node and edge in, such as the block renderer's
+	/// <c>block</c>, gives the <c>span</c> of every label a border, padding or margin through its <c>.class span</c> rule.
 	/// </summary>
-	public string? LabelGroupClass { get; init; }
+	public bool LabelGroupBoxed { get; init; }
 
 	/// <summary>
 	/// Whether a node's SVG label starts at x 0, as in a diagram whose styles give its labels no <c>text-anchor</c>, such
@@ -212,7 +213,7 @@ internal sealed class FlowchartMeasure
 		var pictured = node.Shape is "icon" or "iconCircle" or "iconRounded" or "iconSquare" or "imageSquare";
 		var measurer = new LabelMeasurer(this, lines, node.Label.Length > 0)
 		{
-			ExtraLines = NodeHtmlLabels && EdgeHtmlLabels && lines.Count > 0 && (BoxedSpan(node.Classes) || BoxedSpan(LabelGroupClass ?? "")) ? 2 : 0,
+			ExtraLines = NodeHtmlLabels && EdgeHtmlLabels && lines.Count > 0 && (LabelGroupBoxed || BoxedSpan(node.Classes)) ? 2 : 0,
 			Inset = NodeHtmlLabels && pictured && lines.Count > 0 ? PicturedLabelPadding : 0,
 			Pictured = pictured,
 			Images = NodeHtmlLabels ? FlowchartLabels.Images(node.Label) : default,
@@ -329,11 +330,9 @@ internal sealed class FlowchartMeasure
 		var box = EdgeHtmlLabels
 			? FlowchartLabelText.Measure(FlowchartLabelText.Lines(edge.Label, edge.LabelType, true, _markdownAutoWrap), font, DefaultWrapWidth, 0, true)
 			: FlowchartLabelText.MeasureSvg(FlowchartLabels.SvgLines(edge.Label, edge.LabelType), font, DefaultWrapWidth, 0, edge.Label.Length > 0);
-		// The theme makes an edge label's p inline, so the padding and margin of its span widen the label and add no line.
-		var inset = EdgeHtmlLabels && box.HasText ? (EdgeLabelPaddingX * 2) + GroupInset() : 0;
-		if (inset != 0)
+		if (EdgeLabelPaddingX != 0 && EdgeHtmlLabels && box.HasText)
 		{
-			box = new FlowchartLabelBox(box.Lines, box.Width + inset, box.Height, box.LineHeight, box.Html);
+			box = new FlowchartLabelBox(box.Lines, box.Width + (EdgeLabelPaddingX * 2), box.Height, box.LineHeight, box.Html);
 		}
 
 		edge.LabelBox = box;
@@ -377,7 +376,7 @@ internal sealed class FlowchartMeasure
 	}
 
 	/// <summary>Whether the declaration sets a border, padding or margin that is not zero.</summary>
-	private static bool BoxesInline(string declaration)
+	internal static bool BoxesInline(string declaration)
 	{
 		var colon = declaration.IndexOf(':', StringComparison.Ordinal);
 		if (colon < 0)
@@ -391,30 +390,11 @@ internal sealed class FlowchartMeasure
 		return boxing && value.Length > 0 && value[0] != '0' && !value.StartsWith("none", StringComparison.OrdinalIgnoreCase);
 	}
 
-	/// <summary>The left and right padding and margin the last classDef named <see cref="LabelGroupClass"/> gives a label's span.</summary>
-	private double GroupInset()
-	{
-		if (LabelGroupClass is null)
-		{
-			return 0;
-		}
-
-		for (var i = _classes.Count - 1; i >= 0; i--)
-		{
-			if (_classes[i].Id == LabelGroupClass)
-			{
-				return InlineInset(_classes[i].Styles);
-			}
-		}
-
-		return 0;
-	}
-
 	/// <summary>
 	/// The left and right padding and margin, in px, that the declarations give an inline box. A later declaration of a
 	/// side replaces an earlier one, and a value that is not in px counts as 0.
 	/// </summary>
-	private static double InlineInset(List<string> styles)
+	internal static double InlineInset(List<string> styles)
 	{
 		var (paddingLeft, paddingRight, marginLeft, marginRight) = (0.0, 0.0, 0.0, 0.0);
 		foreach (var style in styles)
