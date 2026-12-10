@@ -33,7 +33,6 @@ fuzz-9a2b0026681e4853	L3
 bug #425
 mermaider-agentdriver-ledger-4	L3
 mermaider-compat-er-blog-schema	L3
-mermaider-db-erd-02-shared-vocab	L3
 mermaider-db-erd-16-relationships-overview	L3
 mermaider-db-erd-18-source	L3
 mermaider-db-erd-19-docset	L3

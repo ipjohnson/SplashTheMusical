@@ -137,15 +137,6 @@ e2e-flowchart-nightly-check-handdrawn-should-render-a-flowchart-full-of-circles	
 e2e-flowchart-nightly-check-handdrawn-should-render-a-flowchart-full-of-icons	L3
 e2e-flowchart-nightly-check-handdrawn-should-render-a-simple-flowchart-with-diagrampadding-set-to-0	L3
 e2e-flowchart-nightly-check-handdrawn-should-render-styled-subgraphs	L3
-bug #691
-e2e-katex-pr-check-1-should-render-a-complex-katex-flowchart-no-htmllabels	L1
-e2e-katex-pr-check-1-should-render-a-complex-katex-flowchart-no-htmllabels	L3
-e2e-katex-pr-check-2-should-render-a-katex-flowchart-containing-the-greek-alphabet	L1
-e2e-katex-pr-check-2-should-render-a-katex-flowchart-containing-the-greek-alphabet	L3
-e2e-katex-pr-check-3-should-render-a-katex-flowchart-containing-set-theory-symbols	L1
-e2e-katex-pr-check-3-should-render-a-katex-flowchart-containing-set-theory-symbols	L3
-e2e-katex-pr-check-4-should-render-consecutive-latex-equations-separated-by-text	L1
-e2e-katex-pr-check-4-should-render-consecutive-latex-equations-separated-by-text	L3
 bug #644
 gh-adwait-meng-25-crust-1	L3
 gh-alexanderdaly-neurofhe-relay-1	L3
@@ -208,7 +199,6 @@ ms-azure-fleet-networking-1	L3
 ms-azure-kars-1	L3
 ms-azure-logicappsux-1	L3
 ms-azure-pod-nsg-controller-1	L3
-ms-azure-samples-agent-openai-java-banking-assistant-langgraph4j-1	L3
 ms-azure-samples-art-voice-agent-accelerator-2	L3
 ms-azure-samples-art-voice-agent-accelerator-4	L3
 ms-azure-samples-azure-ai-travel-agents-2	L3
@@ -308,6 +298,15 @@ ms-microsoft-vcpkg-tool-1	L3
 ms-microsoft-vscode-3	L3
 ms-microsoft-vscode-4	L3
 ms-microsoft-windowsappsdk-1	L3
+bug #691
+e2e-katex-pr-check-1-should-render-a-complex-katex-flowchart-no-htmllabels	L1
+e2e-katex-pr-check-1-should-render-a-complex-katex-flowchart-no-htmllabels	L3
+e2e-katex-pr-check-2-should-render-a-katex-flowchart-containing-the-greek-alphabet	L1
+e2e-katex-pr-check-2-should-render-a-katex-flowchart-containing-the-greek-alphabet	L3
+e2e-katex-pr-check-3-should-render-a-katex-flowchart-containing-set-theory-symbols	L1
+e2e-katex-pr-check-3-should-render-a-katex-flowchart-containing-set-theory-symbols	L3
+e2e-katex-pr-check-4-should-render-consecutive-latex-equations-separated-by-text	L1
+e2e-katex-pr-check-4-should-render-consecutive-latex-equations-separated-by-text	L3
 out-of-scope
 # elk.box and elk.rectpacking container algorithms, which docs/layered-layout/design.md leaves out of the layered engine.
 e2e-flowchart-nightly-check-elk-container-algorithms-elk-box-layout-with-edges	L3
