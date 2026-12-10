@@ -11,6 +11,7 @@ import {
 	hasWorst,
 	hasLabels,
 	issueLink,
+	openIssuesOf,
 	passRule,
 	worstText,
 	regionStyle,
@@ -45,7 +46,7 @@ const entries = computed(() => (history.value?.cases[name.value] ?? []).filter(e
 const entry = computed(() => entries.value[selected.value])
 const snapshotOf = id => index.value?.snapshots.find(s => s.id === id)
 const snapshot = computed(() => entry.value && snapshotOf(entry.value.snapshot))
-const openIssues = computed(() => issues.value[name.value] ?? [])
+const openIssues = computed(() => openIssuesOf(issues.value, name.value))
 
 // The natural size of each shown image, by its hash, which the mark over the worst region is placed by. Rasters that
 // score 1 in every block have no block to mark.
@@ -67,7 +68,6 @@ watch(entry, async e => {
 const report = computed(() =>
 	entry.value && issueUrl({ name: name.value, entry: entry.value, snapshot: snapshot.value, history: history.value, source: source.value }),
 )
-const searchUrl = computed(() => `${repository}/issues?q=${encodeURIComponent(`is:issue label:comparison in:title "[${name.value}]"`)}`)
 </script>
 
 <template>
@@ -95,10 +95,14 @@ const searchUrl = computed(() => `${repository}/issues?q=${encodeURIComponent(`i
 		<div class="compare-actions">
 			<a class="compare-button brand" :href="report" target="_blank" rel="noopener">Report a difference</a>
 			<a v-if="entry.source" class="compare-button" :href="withBase('/playground#case=' + entry.source)">Open in the playground</a>
-			<a v-if="openIssues.length" class="compare-button" :href="searchUrl" target="_blank" rel="noopener">
-				{{ openIssues.length }} open {{ openIssues.length === 1 ? 'issue' : 'issues' }}
-			</a>
 		</div>
+		<ul v-if="openIssues.length" class="compare-issues">
+			<li v-for="issue in openIssues" :key="issue.number">
+				Open issue
+				<a :href="`${repository}/issues/${issue.number}`" target="_blank" rel="noopener">#{{ issue.number }}</a
+				><template v-if="issue.title">: {{ issue.title }}</template>
+			</li>
+		</ul>
 		<div class="compare-large">
 			<figure>
 				<figcaption>mermaid.js</figcaption>

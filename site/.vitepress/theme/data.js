@@ -47,6 +47,11 @@ export const hasLabels = entry => Array.isArray(entry.labels)
 export const labelsDiffer = entry => hasLabels(entry) && entry.labels.length > 0
 
 // The page of a ledger's issue, written as #N or owner/repo#N.
+// The open comparison issues of a case, each with its number and title. Data written before the titles were kept
+// holds the numbers alone.
+export const openIssuesOf = (issues, name) =>
+	(issues?.[name] ?? []).map(issue => (typeof issue === 'number' ? { number: issue, title: '' } : issue))
+
 export const issueLink = issue => {
 	const hash = issue.indexOf('#')
 	return hash === 0 ? `${repository}/issues/${issue.slice(1)}` : `https://github.com/${issue.slice(0, hash)}/issues/${issue.slice(hash + 1)}`

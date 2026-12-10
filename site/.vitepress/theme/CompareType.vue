@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { load, latest, imageUrl, caseUrl, formatScore, hasWorst, hasLabels, labelsDiffer, passRule, worstText } from './data.js'
+import { load, latest, imageUrl, caseUrl, formatScore, hasWorst, hasLabels, labelsDiffer, openIssuesOf, passRule, worstText } from './data.js'
 
 const props = defineProps({ type: { type: String, required: true } })
 
@@ -109,7 +109,9 @@ const shortName = name => name.slice(props.type.length + 1)
 						{{ c.labels.length }} {{ c.labels.length === 1 ? 'label differs' : 'labels differ' }}
 					</span>
 					<span v-if="changed(c.name)" title="This case has more than one snapshot">history</span>
-					<span v-if="issues[c.name]?.length">{{ issues[c.name].length }} open {{ issues[c.name].length === 1 ? 'issue' : 'issues' }}</span>
+					<span v-for="issue in openIssuesOf(issues, c.name)" :key="issue.number" class="compare-issue" :title="issue.title || 'An open issue'">
+						#{{ issue.number }}
+					</span>
 				</div>
 			</a>
 		</div>

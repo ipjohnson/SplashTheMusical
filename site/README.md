@@ -87,7 +87,7 @@ site from main's latest commit and leaves out a snapshot of a commit older than 
 | `history/<type>.json` | The threshold and report-only flag of the type, and per case its entries. A case gets an entry when its images, source, score, worst region, label differences or outcome change |
 | `images/<hh>/<sha256>.png` | Each raster once, by the SHA-256 of its bytes |
 | `sources/<hh>/<sha256>.txt` | Each case source once, by the SHA-256 of its bytes |
-| `issues.json` | The open comparison issues per case, written at deploy time |
+| `issues.json` | The open comparison issues per case, each with its number and its title, written at deploy time |
 
 An entry holds `snapshot`, `outcome`, `score`, `worst`, `region`, `oracle`, `stm` and `source`, the last three as
 hashes. `score` is the similarity, which decides the outcome. `worst` is the similarity of the least similar 32 by 32
@@ -104,3 +104,8 @@ and `ledger`, the `category`, `issue` and `comment` of the ledger entry of the c
 generated commit ids are left out, because mermaid.js draws random digits there. The case page lists the differences,
 and the type page marks the cases that have any and filters for them, whatever their outcome. An entry of a snapshot
 taken before the label report has no `labels`, and the pages then say the labels were not compared.
+
+A comparison issue is an open issue with the label `comparison` whose title starts with its case in brackets, such as
+`[pie/basic] labels overlap`. "Report a difference" files one, and `.github/workflows/comparison-issue.yml` labels it.
+The case page shows each one below its buttons with its number and title, and the type page shows its number on the
+case's card. `issues.json` holds open issues only, so an issue leaves the pages with the first deploy after it closes.
