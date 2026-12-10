@@ -176,7 +176,35 @@ public class AnimationSvgsTests
 		("wardley/steps", $"---\nanimation:\n  steps:\n    - travel: Business -> Cup of Tea -> Hot Water -> Kettle\n      mark: {{ Kettle: warn }}\n    - travel: evolve:Kettle\n      badge: {{ at: Kettle, text: commodity }}\n    - highlight: Power\n      callout: {{ at: Power, text: grid }}\n    - cut: Kettle -> Power\n---\n{Wardley}"),
 		("swimlane/auto", $"---\nanimation: auto\n---\n{Swimlane}"),
 		("swimlane/steps", $"---\nanimation:\n  steps:\n    - travel: Browse -> Pay -> Pick\n    - focus: Warehouse\n      highlight: Ship\n---\n{Swimlane}"),
+		("railroad/auto", $"---\nanimation: auto\n---\n{RailroadGrammar}"),
+		("railroad/steps", $"---\nanimation:\n  steps:\n    - show: number\n      mark: {{ number/sign: warn }}\n    - highlight: number/digit\n      callout: {{ at: \"+\", text: plus }}\n    - expand: digit\n      focus: digit\n      badge: {{ at: \"9\", text: last, as: ok }}\n---\n{RailroadGrammar}"),
+		("eventmodeling/auto", $"---\nanimation: auto\n---\n{EventModel}"),
+		("eventmodeling/steps", $"---\nanimation:\n  steps:\n    - travel: 01 -> 02 -> 03\n      mark: {{ ItemAdded: ok }}\n    - travel: 04 -> 05 -> 06 -> 07\n      badge: {{ at: ChangeInventory, text: retry, as: warn }}\n    - focus: \"Stream: Cart\"\n      callout: {{ at: Events, text: the stream }}\n    - cut: 05 -> 06\n---\n{EventModel}"),
 	];
+
+	// corpus/railroad/docs-railroad-005.mmd
+	private const string RailroadGrammar = """
+		railroad-ebnf-beta
+		title "Optional Sign"
+
+		sign = "+" | "-" ;
+		number = sign? digit+ ;
+		digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+		""";
+
+	// corpus/eventmodeling/docs-eventmodeling-006.mmd
+	private const string EventModel = """
+		eventmodeling
+
+		tf 01 ui CartUI
+		tf 02 cmd AddItem
+		tf 03 evt ItemAdded
+
+		rf 04 evt External.InventoryChanged
+		tf 05 pcr InventoryProcessor
+		tf 06 cmd ChangeInventory
+		tf 07 evt Cart.InventoryChanged
+		""";
 
 	// corpus/ishikawa/docs-ishikawa-001.mmd, shortened
 	private const string Fishbone = """

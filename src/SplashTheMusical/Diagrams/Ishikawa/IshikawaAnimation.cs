@@ -19,12 +19,13 @@ internal static class IshikawaAnimation
 	public static Dictionary<IshikawaNode, string> Ids(IshikawaDocument document)
 	{
 		ArgumentNullException.ThrowIfNull(document);
-		var ids = new Dictionary<IshikawaNode, string>(ReferenceEqualityComparer.Instance);
-		if (document.Root is not { } root)
-		{
-			return ids;
-		}
+		return document.Root is { } root ? Ids(root) : new Dictionary<IshikawaNode, string>(ReferenceEqualityComparer.Instance);
+	}
 
+	/// <summary><see cref="Ids(IshikawaDocument)"/> of the tree under the effect <paramref name="root"/>.</summary>
+	public static Dictionary<IshikawaNode, string> Ids(IshikawaNode root)
+	{
+		var ids = new Dictionary<IshikawaNode, string>(ReferenceEqualityComparer.Instance);
 		var taken = new HashSet<string>(StringComparer.Ordinal);
 		ids[root] = Take(root.Text);
 		var stack = new Stack<(IshikawaNode Node, string? Parent)>();
@@ -125,7 +126,7 @@ internal static class IshikawaAnimation
 			return null;
 		}
 
-		if (drawing.Head.Owner == element.Id)
+		if (layout.IdOf(drawing.Head.Node) == element.Id)
 		{
 			var head = Bounds(drawing.Head.Box);
 			return new AttentionPlace(head, head);
@@ -133,14 +134,14 @@ internal static class IshikawaAnimation
 
 		foreach (var branch in drawing.Pairs.SelectMany(p => p.Branches))
 		{
-			if (branch.Owner == element.Id)
+			if (layout.IdOf(branch.Node) == element.Id)
 			{
 				return new AttentionPlace(Bounds(branch.Extent), Bounds(branch.LabelBox));
 			}
 
 			foreach (var bone in branch.Bones)
 			{
-				if (bone.Owner == element.Id)
+				if (layout.IdOf(bone.Node) == element.Id)
 				{
 					return new AttentionPlace(Bounds(bone.Extent), Bounds(bone.Label.Box));
 				}

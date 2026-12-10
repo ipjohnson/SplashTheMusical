@@ -48,8 +48,10 @@ internal sealed record EventModelingLaneDrawing(int Index, string Label, double 
 /// the lines of its HTML text as SVG text.
 /// </summary>
 /// <param name="Index">The frame's index in <see cref="EventModelingDocument.Frames"/>.</param>
+/// <param name="Name">The frame's name, its animation id.</param>
 internal sealed record EventModelingBoxDrawing(
 	int Index,
+	string Name,
 	double X,
 	double Y,
 	double Width,

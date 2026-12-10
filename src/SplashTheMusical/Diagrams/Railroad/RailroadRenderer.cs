@@ -1,5 +1,7 @@
 // Upstream: packages/mermaid/src/diagrams/railroad/railroadRenderer.ts
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
+using SplashTheMusical.Rendering.Shapes;
 
 namespace SplashTheMusical.Diagrams.Railroad;
 
@@ -18,24 +20,35 @@ namespace SplashTheMusical.Diagrams.Railroad;
 /// between them, as one path of a subpath each, which draws the same strokes in the same order. A path per line repeats
 /// the line's paint in the attribute output, which then allocates more than the stylesheet output.
 /// </para>
+/// <para>
+/// An animation puts each box in the layer of its <see cref="RailroadAnimation"/> id and, in the stylesheet output, in
+/// a group of its class. The rule's layer holds the rest of the rule: each run of lines between the boxes, then its
+/// name, its markers and the lines that join them, each run in a group of the rule's class. When a track scales the
+/// rule, each of its groups ends with the rule's extent, in the group's coordinates.
+/// </para>
 /// </remarks>
 internal static class RailroadRenderer
 {
-	public static void Render(RailroadLayout layout, SvgWriter svg)
+	/// <param name="animation">The animation of the stylesheet output, whose classes go on a group around each element, or <c>null</c>.</param>
+	/// <param name="states">The states' overlays, drawn on the rules' names and the boxes after the diagram, or <c>null</c>.</param>
+	/// <param name="scaled">The ids of the elements a scale track names, whose groups hold their extent, or <c>null</c>.</param>
+	public static void Render(RailroadLayout layout, SvgWriter svg, AnimationStylesheet? animation = null, StateDrawing? states = null, IReadOnlySet<string>? scaled = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		foreach (var rule in layout.Rules)
 		{
+			var drawing = new Drawing(svg, layout.CornerRadius, rule.Owner, animation, scaled?.Contains(rule.Owner) == true ? RailroadAnimation.Extent(rule, layout.Font.Size) : null);
 			svg.StartElement("g");
 			svg.WriteAttribute("class", "railroad-rule");
 			svg.WriteAttribute("transform", new SvgTranslate(0, rule.Y));
 
 			svg.StartElement("g");
 			svg.WriteAttribute("transform", new SvgTranslate(rule.DefinitionX, rule.DefinitionY));
-			WriteItem(svg, rule.Definition, layout.CornerRadius);
+			drawing.WriteItem(rule.Definition, rule.DefinitionX, rule.Y + rule.DefinitionY);
 			svg.EndElement();
 
+			var classed = drawing.Begin(rule.Owner);
 			svg.StartElement("g");
 			svg.WriteAttribute("class", "railroad-rule-name-group");
 			svg.StartElement("text");
@@ -54,17 +67,95 @@ internal static class RailroadRenderer
 			svg.WriteAttribute("class", "railroad-line");
 			svg.WriteAttribute("d", $"M {rule.StartX + rule.MarkerRadius} {rule.BaselineY} L {rule.DefinitionX} {rule.BaselineY} M {definitionEnd} {rule.BaselineY} L {rule.EndX - rule.MarkerRadius} {rule.BaselineY}");
 			svg.EndElement();
+			drawing.End(classed, 0, rule.Y);
 			svg.EndElement();
+		}
+
+		WriteStates(svg, layout, states);
+	}
+
+	/// <summary>The writer and the animation a rule is written with, and the rule's extent when a track scales it.</summary>
+	private sealed class Drawing(SvgWriter svg, double? cornerRadius, string rule, AnimationStylesheet? animation, ShapeBounds? extent)
+	{
+		public bool Begin(string id)
+		{
+			svg.BeginLayer(id);
+			return AnimationStylesheet.StartGroup(svg, animation?.ClassOf(id));
+		}
+
+		/// <summary>Ends a run of the rule, with its extent moved into the coordinates at <paramref name="x"/> and <paramref name="y"/>.</summary>
+		public void End(bool classed, double x, double y)
+		{
+			if (extent is { } box)
+			{
+				AnimationStylesheet.WriteExtent(svg, new ShapeBounds(box.MinX - x, box.MinY - y, box.MaxX - x, box.MaxY - y));
+			}
+
+			AnimationStylesheet.EndGroup(svg, classed);
+			svg.EndLayer();
+		}
+
+		/// <param name="x">The x of the coordinates the item is placed in, in the root's.</param>
+		/// <param name="y">The y of those coordinates.</param>
+		public void WriteItem(RailroadItem item, double x, double y)
+		{
+			var box = item.Kind is RailroadItemKind.Terminal or RailroadItemKind.Nonterminal or RailroadItemKind.Special;
+			var classed = box && Begin(item.Owner);
+			RailroadRenderer.WriteItem(svg, item, cornerRadius, this, x, y);
+			if (box)
+			{
+				AnimationStylesheet.EndGroup(svg, classed);
+				svg.EndLayer();
+			}
+		}
+
+		/// <summary>A run of lines of the rule, at <paramref name="x"/> and <paramref name="y"/> in the root's coordinates.</summary>
+		public void WriteLines(IReadOnlyList<RailroadPath> paths, int start, int count, double x, double y)
+		{
+			var classed = Begin(rule);
+			svg.StartElement("path");
+			svg.WriteAttribute("class", "railroad-line");
+			svg.WriteAttribute("d", new LineRun(paths, start, count));
+			svg.EndElement();
+			End(classed, x, y);
 		}
 	}
 
-	private static void WriteItem(SvgWriter svg, RailroadItem item, double? cornerRadius)
+	// The state actions' drawings: on each rule's name and each box, after the whole diagram.
+	private static void WriteStates(SvgWriter svg, RailroadLayout layout, StateDrawing? states)
+	{
+		if (states is null)
+		{
+			return;
+		}
+
+		var rings = layout.Rules.Select(r => (Id: r.Owner, Bounds: RailroadAnimation.NameBox(r, layout.Font.Size))).Concat(RailroadAnimation.Boxes(layout)).ToList();
+		if (!rings.Exists(r => states.Draws(r.Id)))
+		{
+			return;
+		}
+
+		svg.StartElement(SvgName.G);
+		svg.WriteAttribute(SvgName.Class, "stm-states");
+		foreach (var (id, box) in rings)
+		{
+			states.WriteOn(svg, id, (box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2, box.Width, box.Height);
+		}
+
+		svg.EndElement();
+	}
+
+	/// <param name="x">The x of the coordinates the item is placed in, in the root's.</param>
+	/// <param name="y">The y of those coordinates.</param>
+	private static void WriteItem(SvgWriter svg, RailroadItem item, double? cornerRadius, Drawing drawing, double x, double y)
 	{
 		svg.StartElement("g");
 		svg.WriteAttribute("class", Class(item.Kind));
 		if (item.Placed)
 		{
 			svg.WriteAttribute("transform", new SvgTranslate(item.X, item.Y));
+			x += item.X;
+			y += item.Y;
 		}
 
 		if (item.Kind is RailroadItemKind.Terminal or RailroadItemKind.Nonterminal or RailroadItemKind.Special)
@@ -99,7 +190,7 @@ internal static class RailroadRenderer
 			var next = 0;
 			for (var i = 0; i < item.Children.Count; i++)
 			{
-				WriteItem(svg, item.Children[i], cornerRadius);
+				drawing.WriteItem(item.Children[i], x, y);
 				var start = next;
 				while (next < item.Paths.Count && item.Paths[next].After == i)
 				{
@@ -108,10 +199,7 @@ internal static class RailroadRenderer
 
 				if (next > start)
 				{
-					svg.StartElement("path");
-					svg.WriteAttribute("class", "railroad-line");
-					svg.WriteAttribute("d", new LineRun(item.Paths, start, next - start));
-					svg.EndElement();
+					drawing.WriteLines(item.Paths, start, next - start, x, y);
 				}
 			}
 		}

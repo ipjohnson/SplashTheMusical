@@ -41,7 +41,11 @@ internal sealed record RailroadRuleDrawing(
 	double StartX,
 	double EndX,
 	double MarkerRadius,
-	RailroadItem Definition);
+	RailroadItem Definition)
+{
+	/// <summary>The animation id of the rule, as <see cref="RailroadAnimation.Ids"/> gives it.</summary>
+	public string Owner { get; init; } = "";
+}
 
 /// <summary>The <c>g</c> classes of <c>railroadRenderer.ts</c>, one per node type it draws.</summary>
 internal enum RailroadItemKind
@@ -73,6 +77,9 @@ internal sealed record RailroadItem(RailroadItemKind Kind, double Width, double 
 	public double Y { get; set; }
 
 	public string Text { get; init; } = "";
+
+	/// <summary>The animation id of a terminal, nonterminal or special box, as <see cref="RailroadAnimation.Ids"/> gives it.</summary>
+	public string Owner { get; set; } = "";
 
 	public IReadOnlyList<RailroadItem> Children { get; init; } = [];
 

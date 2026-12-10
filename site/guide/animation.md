@@ -10,8 +10,8 @@ charts, timelines and user journeys too, whose tasks and periods are named by th
 `task:2`, and a gantt chart's `sweep` moves a playhead through its plan. A git graph's commits land in order. It moves a
 kanban board's cards between columns, and opens a mindmap's or a tree view's branches. XY, pie, radar and quadrant charts
 animate too, and an XY chart's `set` grows a bar to a new value. Treemaps, and Venn, packet and sankey diagrams name
-their tiles, sets, fields and nodes by their text. Ishikawa and Cynefin diagrams, Wardley maps and swimlanes animate
-too. Each example below is the SVG
+their tiles, sets, fields and nodes by their text. Ishikawa and Cynefin diagrams, Wardley maps, swimlanes, railroad
+diagrams and event modeling diagrams animate too. Each example below is the SVG
 `stm render` writes from the source shown
 above it, with the control bar this site draws. Each diagram plays as soon as it is shown. After its last step it
 holds the final state for a rest and plays again, without the leading steps that only reveal the diagram.
@@ -243,6 +243,23 @@ A Wardley map flows along its longest chain of links. A component is named by it
 A Cynefin diagram's domains are there from the start, named `complex` or `Complex`. Its items arrive domain by domain
 and then its transitions, each named by its ends, such as `complex -> complicated`. A swimlane animates as a flowchart
 does, and each lane is a group named by its title.
+
+## Railroad and event modeling diagrams
+
+A railroad diagram builds rule by rule. A rule is named by its name, and a box by its text, or as `number/digit` when
+two boxes share a text. `expand` grows a rule's boxes out of it.
+
+<<< @/public/animation/railroad-expand.mmd{yaml}
+
+<AnimatedDiagram name="railroad-expand" />
+
+An event modeling diagram builds its frames from the left, each with the relations into it. A frame is named by its
+name in quotes, such as `"01"`, or by its entity, such as `AddItem`. A lane is a group named by its label, and a
+relation by its ends, such as `01 -> 02`.
+
+<<< @/public/animation/eventmodeling-steps.mmd{yaml}
+
+<AnimatedDiagram name="eventmodeling-steps" />
 
 ## Architecture and C4 diagrams
 

@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.EventModeling;
@@ -11,8 +12,20 @@ namespace SplashTheMusical.Diagrams.EventModeling;
 /// <see cref="EventModelingStyles"/>. The layout refuses the diagrams whose data text mermaid.js's measuring refuses,
 /// as <see cref="EventModelingText"/> says.
 /// </summary>
-public sealed class EventModelingModule : DiagramModule<EventModelingDocument, EventModelingLayout>, IDiagramStyles
+public sealed class EventModelingModule : DiagramModule<EventModelingDocument, EventModelingLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => EventModelingAnimation.Scope((EventModelingDocument)document);
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => EventModelingAnimation.Order(scope);
+
+	/// <remarks><c>build</c>: the frames from the left, each with the relations into it.</remarks>
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => new("build");
+
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+		EventModelingAnimation.Target((EventModelingLayout)layout, element);
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => EventModelingAnimation.Place((EventModelingLayout)layout, element);
+
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => EventModelingStyles.Rules(config);
 
 	public override string DiagramType => "eventmodeling";
@@ -32,6 +45,6 @@ public sealed class EventModelingModule : DiagramModule<EventModelingDocument, E
 	public override void Render(EventModelingDocument document, EventModelingLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		EventModelingRenderer.Render(layout, svg, context.Checkpoint);
+		EventModelingRenderer.Render(layout, svg, context.Checkpoint, context.Animation, context.States, context.Messages);
 	}
 }

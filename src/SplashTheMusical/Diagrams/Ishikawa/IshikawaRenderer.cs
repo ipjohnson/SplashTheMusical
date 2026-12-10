@@ -30,6 +30,7 @@ internal static class IshikawaRenderer
 			return;
 		}
 
+		var named = animation is not null || states is not null || scaled is not null || svg.RecordsLayers;
 		var markerUrl = "url(#" + drawing.MarkerId + ")";
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "ishikawa");
@@ -52,7 +53,7 @@ internal static class IshikawaRenderer
 		Line(svg, "ishikawa-spine", drawing.Spine, null);
 
 		var head = drawing.Head;
-		var classed = Begin(svg, head.Owner, animation);
+		var classed = Begin(svg, Id(head.Node), animation);
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "ishikawa-head-group");
 		svg.WriteAttribute("transform", $"translate(0,{head.Y})");
@@ -62,7 +63,7 @@ internal static class IshikawaRenderer
 		svg.EndElement();
 		Text(svg, head.Label, (head.LabelDx, head.LabelDy));
 		svg.EndElement();
-		End(svg, head.Owner, IshikawaAnimation.Bounds(head.Box), classed, scaled);
+		End(svg, Id(head.Node), IshikawaAnimation.Bounds(head.Box), classed, scaled);
 
 		foreach (var pair in drawing.Pairs)
 		{
@@ -70,7 +71,7 @@ internal static class IshikawaRenderer
 			svg.WriteAttribute("class", "ishikawa-pair");
 			foreach (var branch in pair.Branches)
 			{
-				classed = Begin(svg, branch.Owner, animation);
+				classed = Begin(svg, Id(branch.Node), animation);
 				Line(svg, "ishikawa-branch", branch.Line, markerUrl);
 				svg.StartElement("g");
 				svg.WriteAttribute("class", "ishikawa-label-group");
@@ -83,25 +84,28 @@ internal static class IshikawaRenderer
 				svg.EndElement();
 				Text(svg, branch.Label, null);
 				svg.EndElement();
-				End(svg, branch.Owner, IshikawaAnimation.Bounds(branch.Extent), classed, scaled);
+				End(svg, Id(branch.Node), IshikawaAnimation.Bounds(branch.Extent), classed, scaled);
 
 				foreach (var bone in branch.Bones)
 				{
-					classed = Begin(svg, bone.Owner, animation);
+					classed = Begin(svg, Id(bone.Node), animation);
 					svg.StartElement("g");
 					svg.WriteAttribute("class", "ishikawa-sub-group");
 					Line(svg, "ishikawa-sub-branch", bone.Line, markerUrl);
 					Text(svg, bone.Label, null);
 					svg.EndElement();
-					End(svg, bone.Owner, IshikawaAnimation.Bounds(bone.Extent), classed, scaled);
+					End(svg, Id(bone.Node), IshikawaAnimation.Bounds(bone.Extent), classed, scaled);
 				}
 			}
 
 			svg.EndElement();
 		}
 
-		WriteStates(svg, drawing, states);
+		WriteStates(svg, layout, drawing, states);
 		svg.EndElement();
+
+		// A still render names no element, so it does not work out the ids.
+		string Id(IshikawaNode node) => named ? layout.IdOf(node) : "";
 	}
 
 	private static bool Begin(SvgWriter svg, string id, AnimationStylesheet? animation)
@@ -122,18 +126,18 @@ internal static class IshikawaRenderer
 	}
 
 	// The state actions' drawings: on the head, on a cause's label box and on a bone's text, after the whole diagram.
-	private static void WriteStates(SvgWriter svg, IshikawaDrawing drawing, StateDrawing? states)
+	private static void WriteStates(SvgWriter svg, IshikawaLayout layout, IshikawaDrawing drawing, StateDrawing? states)
 	{
 		if (states is null)
 		{
 			return;
 		}
 
-		var rings = new List<(string Id, IshikawaBox Box)> { (drawing.Head.Owner, drawing.Head.Box) };
+		var rings = new List<(string Id, IshikawaBox Box)> { (layout.IdOf(drawing.Head.Node), drawing.Head.Box) };
 		foreach (var branch in drawing.Pairs.SelectMany(p => p.Branches))
 		{
-			rings.Add((branch.Owner, branch.LabelBox));
-			rings.AddRange(branch.Bones.Select(b => (b.Owner, b.Label.Box)));
+			rings.Add((layout.IdOf(branch.Node), branch.LabelBox));
+			rings.AddRange(branch.Bones.Select(b => (layout.IdOf(b.Node), b.Label.Box)));
 		}
 
 		if (!rings.Exists(r => states.Draws(r.Id)))

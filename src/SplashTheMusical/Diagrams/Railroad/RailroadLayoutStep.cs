@@ -53,13 +53,16 @@ internal static class RailroadLayoutStep
 		}
 
 		var builder = new Builder(options, context.TextMeasurer, font, context.Checkpoint);
+		var ids = RailroadAnimation.Ids(document);
 		var rules = new List<RailroadRuleDrawing>(document.Rules.Count);
 		var y = options.Padding;
 		double maxWidth = 0;
-		foreach (var rule in document.Rules)
+		for (var i = 0; i < document.Rules.Count; i++)
 		{
-			var (drawing, height, width) = builder.Rule(rule, y);
-			rules.Add(drawing);
+			var (drawing, height, width) = builder.Rule(document.Rules[i], y);
+			var boxes = 0;
+			Own(drawing.Definition, ids[i].Boxes, ref boxes);
+			rules.Add(drawing with { Owner = ids[i].Id });
 			y += height + options.VerticalSeparation;
 			maxWidth = Math.Max(maxWidth, width);
 		}
@@ -72,6 +75,21 @@ internal static class RailroadLayoutStep
 			Font = font,
 			CornerRadius = cornerRadius,
 		};
+	}
+
+	/// <summary>Gives each box of <paramref name="item"/>, depth first, the next of <paramref name="ids"/>.</summary>
+	private static void Own(RailroadItem item, IReadOnlyList<(string Id, string Text)> ids, ref int next)
+	{
+		if (item.Kind is RailroadItemKind.Terminal or RailroadItemKind.Nonterminal or RailroadItemKind.Special)
+		{
+			item.Owner = ids[next++].Id;
+			return;
+		}
+
+		foreach (var child in item.Children)
+		{
+			Own(child, ids, ref next);
+		}
 	}
 
 	/// <summary>
