@@ -46,6 +46,7 @@ Build output goes to `.artifacts/`.
 | Buffers, caches, allocations and the benchmark budgets | [docs/render-performance.md](docs/render-performance.md) |
 | The design of the layered engine | [docs/layered-layout/design.md](docs/layered-layout/design.md) |
 | Porting ELK, its licence and the provenance of the engine | [docs/layered-layout/elk-port.md](docs/layered-layout/elk-port.md) |
+| The design of the port of ELK, what ELK runs and its rollout | [docs/layered-layout/elk-port-design.md](docs/layered-layout/elk-port-design.md) |
 | Moving to another mermaid version | [docs/upstream-updates.md](docs/upstream-updates.md) |
 | Where CI's time goes | [docs/ci-speed.md](docs/ci-speed.md) |
 | The oracle's outputs and caches | [tools/oracle/README.md](tools/oracle/README.md) |
