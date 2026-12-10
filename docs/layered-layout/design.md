@@ -785,7 +785,7 @@ The spikes' current share for each type is in that type's file of `mise run stag
     and on the container. Each further loop runs 20 beyond the one before and its labels. The container's layer grows
     by 20 on each side for each loop.
   - The S7 entry of the stage measures routes the loops on ELK's boxes without `SeparateRuns`, so it does not give a
-    loop its `Round` and still misses the two cases. The whole engine draws both as ELK does, and the measures "E Whole
+    loop its fixed ends and still misses the two cases. The whole engine draws both as ELK does, and the measures "E Whole
     engine" and S5 count them.
   - Layouts 7, 8 and 10 still differ from ELK inside the container: the run of a container with two children, one of
     which no edge reaches, and the header of a container laid out right. The loops follow the engine's box there.
