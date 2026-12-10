@@ -22,5 +22,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/SplashTheMusical.Layout/SplashTheMusical.Layout.csproj" />
+    <ProjectReference Include="../../src/ReindeerRenderingKernel/ReindeerRenderingKernel.csproj" />
   </ItemGroup>
 </Project>

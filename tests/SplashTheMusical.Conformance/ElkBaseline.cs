@@ -86,7 +86,7 @@ internal static class ElkBaseline
 		Table(text, sugiyama);
 
 		text.Append("## The layered engine\n\n");
-		text.Append("`LayeredEngine.Run` of `src/SplashTheMusical.Layout/Layered`, every stage run on the input `ElkLayeredInput` builds from\n");
+		text.Append("`LayeredEngine.Run` of `src/ReindeerRenderingKernel/Layered`, every stage run on the input `ElkLayeredInput` builds from\n");
 		text.Append("the recorded option strings, with no stage held still at ELK's result. `engine-failures.md` beside this file lists the\n");
 		text.Append("first difference of each case it fails.\n\n");
 		Table(text, engine);

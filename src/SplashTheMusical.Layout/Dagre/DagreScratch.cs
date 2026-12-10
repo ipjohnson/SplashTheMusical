@@ -1,10 +1,8 @@
-using SplashTheMusical.Layout.Layered;
-
 namespace SplashTheMusical.Layout.Dagre;
 
 /// <summary>
 /// The buffers the dagre port and the layered engine use again from one layout to the next: the graphs a layout makes,
-/// the names of its dummy nodes and the collections of <see cref="LayeredGraph.Build"/>. A caller that lays out
+/// the names of its dummy nodes and the engine's own buffers in <see cref="Engine{T}"/>. A caller that lays out
 /// many graphs passes one instance to each layout. The graphs of a layout, the result among them, stay valid until the
 /// next layout starts with the same instance or <see cref="Release"/> is called.
 /// </summary>
@@ -24,7 +22,7 @@ internal sealed class DagreScratch
 	private readonly List<SpanningTree> _trees = [];
 	private readonly List<int[][]> _matrices = [];
 	private ConstraintGraph? _constraints;
-	private LayeredScratch? _layered;
+	private IEngineScratch? _engine;
 	private int _layoutGraphsUsed;
 	private int _layerGraphsUsed;
 	private int _treesUsed;
@@ -113,8 +111,13 @@ internal sealed class DagreScratch
 	/// <summary>The arrays and block graph of the position phase, which every instance reuses from one alignment to the next.</summary>
 	public PositionScratch Position { get; private set; } = new();
 
-	/// <summary>The layered engine's collections, made when a layout first asks, or null for an instance that keeps nothing.</summary>
-	public LayeredScratch? Layered => _pooled ? _layered ??= new LayeredScratch() : null;
+	/// <summary>
+	/// The buffers of the layout engine that keeps its own here, made by <paramref name="create"/> when a layout first
+	/// asks, or null for an instance that keeps nothing. One engine type fills the slot.
+	/// </summary>
+	public T? Engine<T>(Func<T> create)
+		where T : class, IEngineScratch
+		=> _pooled ? (T)(_engine ??= create()) : null;
 
 	/// <summary>
 	/// What the instance holds: the node and edge slots of its graphs and the names it keeps. A caller that keeps the
@@ -148,7 +151,7 @@ internal sealed class DagreScratch
 				}
 			}
 
-			return size + _visited.Length + (_handles?.Capacity ?? 0) + (_constraints?.Capacity ?? 0) + Order.Size + Position.Size + (_layered?.Size ?? 0);
+			return size + _visited.Length + (_handles?.Capacity ?? 0) + (_constraints?.Capacity ?? 0) + Order.Size + Position.Size + (_engine?.Size ?? 0);
 		}
 	}
 
@@ -158,7 +161,7 @@ internal sealed class DagreScratch
 		&& _layerGraphs.TrueForAll(static g => g.NodeHandleCount == 0 && g.EdgeCount == 0)
 		&& _trees.TrueForAll(static t => t.Graph.NodeHandleCount == 0 && t.Graph.EdgeCount == 0)
 		&& (_constraints is null || _constraints.NodeHandleCount == 0)
-		&& (_layered is null || _layered.Index.Count == 0);
+		&& (_engine is null || _engine.HoldsNoGraph);
 
 	/// <summary>Starts a layout: the graphs of the layout before are given out again, and the ids count from 0.</summary>
 	public void Start()
@@ -278,7 +281,7 @@ internal sealed class DagreScratch
 		}
 
 		_constraints?.Reset(directed: true, multigraph: false, compound: false);
-		_layered?.Release();
+		_engine?.Release();
 		Start();
 	}
 
@@ -292,7 +295,7 @@ internal sealed class DagreScratch
 		_ids?.Clear();
 		Order = new OrderScratch();
 		Position = new PositionScratch();
-		_layered = null;
+		_engine = null;
 		_matrices.Clear();
 		_visited = [];
 		_handles = null;

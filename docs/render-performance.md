@@ -1013,6 +1013,8 @@ rented its output from `ArrayPool<byte>.Shared`.
    `Interlocked` on its slots.
 6. **The layered engine reuses the same `DagreScratch`.** `LayeredEngine.Run` takes an optional `DagreScratch`, and
    the scratch holds the engine's collections in `DagreScratch.Layered`, made when an engine layout first asks.
+   `SplashTheMusical.Layout` cannot name `LayeredScratch`, which lives in `ReindeerRenderingKernel`, so `DagreScratch`
+   keeps it as an `IEngineScratch` in `DagreScratch.Engine`, and `Layered` is an extension property of the engine.
    `Layering` takes its network simplex graph from the scratch as the dagre port's rank phase does. So a render's one
    `RenderScratch` serves whichever engine its diagram uses, and `Release`, `Clear` and `Size` cover both. The engine
    holds no state, and a layout gives the same values with and without a scratch, which `LayeredScratchTests` holds.

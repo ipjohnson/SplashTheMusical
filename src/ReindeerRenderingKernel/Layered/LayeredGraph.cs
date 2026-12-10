@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EPL-2.0 OR GPL-3.0-or-later
+
 using SplashTheMusical.Layout.Dagre;
 
 namespace SplashTheMusical.Layout.Layered;
@@ -23,7 +25,7 @@ internal sealed class LayeredGraph
 	/// <summary>The caller's buffers, which the stages reuse, or null when the layout keeps none.</summary>
 	public DagreScratch? Scratch { get; }
 
-	/// <summary>The stages' working collections: the caller's <see cref="DagreScratch.Layered"/>, or the graph's own when it has none.</summary>
+	/// <summary>The stages' working collections: the one the caller's scratch keeps in <see cref="DagreScratch.Engine{T}"/>, or the graph's own when it has none.</summary>
 	public LayeredScratch Buffers => _buffers ??= Scratch?.Layered ?? new LayeredScratch();
 
 	private LayeredScratch? _buffers;
