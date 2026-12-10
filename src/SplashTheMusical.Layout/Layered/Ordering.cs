@@ -87,8 +87,6 @@ internal static class Ordering
 
 		var ends = anyFixed ? buffers.OrderEnds : null;
 		ends?.Clear();
-		var firstParallel = buffers.OrderFirstParallel;
-		firstParallel.Clear();
 		for (var e = 0; e < graph.Edges.Count; e++)
 		{
 			var edge = graph.Edges[e];
@@ -97,14 +95,7 @@ internal static class Ordering
 				continue;
 			}
 
-			// An edge with the same ends as an earlier one breaks ties in that one's place, as ELK keeps the dummies of
-			// handshake --> closed and the reversed closed --> handshake before peered in state/gh-automerge-automerge-repo-swift-1.
-			if (!firstParallel.TryGetValue((edge.From, edge.To), out var tie))
-			{
-				tie = e;
-				firstParallel.Add((edge.From, edge.To), e);
-			}
-
+			var tie = edge.Dummies.Count > 0 ? FirstParallel(graph, down[edge.From], edge.To, linkUp, e) : e;
 			var (fromOffset, toOffset) = edge.Reversed ? (edge.TargetOffset, edge.SourceOffset) : (edge.SourceOffset, edge.TargetOffset);
 			var previous = edge.From;
 			for (var i = 0; i <= edge.Dummies.Count; i++)
@@ -343,6 +334,32 @@ internal static class Ordering
 		}
 
 		return least;
+	}
+
+	/// <summary>
+	/// The edge order in which a long edge from a node to <paramref name="to"/> breaks a down sweep's ties: that of the
+	/// first earlier edge with the same ends, else <paramref name="edge"/>. ELK keeps the dummies of
+	/// <c>handshake --> closed</c> and the reversed <c>closed --> handshake</c> before <c>peered</c> in
+	/// <c>state/gh-automerge-automerge-repo-swift-1</c>, though <c>handshake --> peered</c> comes between them.
+	/// </summary>
+	/// <param name="below">The links down from the edge's upper end so far, where the earlier edges' first dummies are.</param>
+	private static int FirstParallel(LayeredGraph graph, List<int>? below, int to, int[] linkUp, int edge)
+	{
+		if (below is null)
+		{
+			return edge;
+		}
+
+		var nodes = graph.Nodes.Count;
+		foreach (var vertex in below)
+		{
+			if (vertex >= nodes && graph.Dummies[vertex - nodes].Edge.To == to)
+			{
+				return linkUp[vertex];
+			}
+		}
+
+		return edge;
 	}
 
 	/// <summary>Whether the edge joins two layers: it is ranked and its ends are in different layers.</summary>

@@ -22,9 +22,6 @@ internal sealed class LayeredScratch
 
 	public HashSet<string> EdgeIds { get; } = new(StringComparer.Ordinal);
 
-	/// <summary>For S3, the first edge in model order from each pair of a <see cref="LayeredGraphEdge.From"/> and a <see cref="LayeredGraphEdge.To"/>.</summary>
-	public Dictionary<(int From, int To), int> OrderFirstParallel { get; } = [];
-
 	/// <summary>The check of the layout that runs, which the stages tick in their loops. <see cref="LayoutCheck.None"/> between layouts.</summary>
 	public LayoutCheck Check { get; set; } = LayoutCheck.None;
 
@@ -172,7 +169,7 @@ internal sealed class LayeredScratch
 	{
 		get
 		{
-			long size = Index.EnsureCapacity(0) + Seen.EnsureCapacity(0) + Pending.EnsureCapacity(0) + EdgeIds.EnsureCapacity(0) + OrderFirstParallel.EnsureCapacity(0);
+			long size = Index.EnsureCapacity(0) + Seen.EnsureCapacity(0) + Pending.EnsureCapacity(0) + EdgeIds.EnsureCapacity(0);
 			size += CycleEdges.Length + Reversed.Length + CycleOutStart.Length + CycleOut.Length + CycleFilled.Length + Entered.Length + State.Length + DfsStack.Length;
 			size += UnionParent.Length + PartOf.Length + Local.Length + RankedEdges.Capacity + Nested(PartLeaves) + PartEdges.Capacity + RankEdges.Capacity
 				+ Handles.Length + Ranks.Length + RankSizes.Length + Incoming.Length + Outgoing.Length + Ready.Length
@@ -214,7 +211,6 @@ internal sealed class LayeredScratch
 		Seen.Clear();
 		Pending.Clear();
 		EdgeIds.Clear();
-		OrderFirstParallel.Clear();
 	}
 
 	/// <summary>
