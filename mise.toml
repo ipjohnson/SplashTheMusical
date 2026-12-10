@@ -138,6 +138,14 @@ description = "Write .artifacts/layered-layout/elk-baseline.md, the dagre port a
 env = { STM_WRITE_BASELINE = "1" }
 run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/ElkBaselineTests/WritesWhenAsked" --output Detailed'
 
+[tasks.layout-quality]
+description = "Write .artifacts/layered-layout/quality.md, the layered engine's edge crossings, edge length, bends and canvas area beside ELK's on every recording, third-party cases included. --experiments also writes nested-order.md, the nested ordering experiments of design.md's S9"
+usage = '''
+flag "--experiments" help="Also score the nested ordering experiments"
+'''
+env = { STM_WRITE_QUALITY = "1" }
+run = 'STM_WRITE_NESTED_SPIKES=$([ "${usage_experiments:-false}" = "true" ] && echo 1) dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/LayoutQualityTests/WritesWhenAsked" --output Detailed'
+
 [tasks.elk-probe]
 description = "Run the pinned elkjs on a graph file and print its layout in the .elk.txt format. --help names the options"
 usage = '''
