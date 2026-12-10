@@ -15,7 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/SplashTheMusical/SplashTheMusical.csproj" />
     <ProjectReference Include="../../src/SplashTheMusical.Layout/SplashTheMusical.Layout.csproj" />
-    <ProjectReference Include="../../src/ReindeerRenderingKernel/ReindeerRenderingKernel.csproj" />
+    <ProjectReference Include="../../src/SplashTheMusical.ReindeerRenderingKernel/SplashTheMusical.ReindeerRenderingKernel.csproj" />
     <ProjectReference Include="../../src/SplashTheMusical.Layout.Sugiyama/SplashTheMusical.Layout.Sugiyama.csproj" />
     <!-- ILC compiles all of the core, not only what the tests reach, and Assembly.Load finds it by name. -->
     <TrimmerRootAssembly Include="SplashTheMusical" />

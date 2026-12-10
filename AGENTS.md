@@ -61,7 +61,7 @@ Build output goes to `.artifacts/`.
 | `src/SplashTheMusical` | Core: model, parsers, writers, config, themes, renderers, and `Services`, which registers STM in DI. |
 | `src/SplashTheMusical.Common` | Helpers written in the transpiled subset of C#. No reference to any project or package. |
 | `src/SplashTheMusical.Layout` | Graph layout engines. No reference to the core and no knowledge of Mermaid. |
-| `src/ReindeerRenderingKernel` | The layered layout engine, namespace `SplashTheMusical.Layout.Layered`, a package of its own under ELK's licence `EPL-2.0 OR GPL-3.0-or-later`. References the layout project and not the core. The other packages are MIT. |
+| `src/SplashTheMusical.ReindeerRenderingKernel` | The layered layout engine, namespace `SplashTheMusical.Layout.Layered`, a package of its own under ELK's licence `EPL-2.0 OR GPL-3.0-or-later`. References the layout project and not the core. The other packages are MIT. |
 | `src/SplashTheMusical.Layout.Sugiyama` | The layout `sugiyama`: Mermaider's `Sugiyama` package as an `ILayoutEngine`, a package of its own that references the core. |
 | `src/SplashTheMusical.Cli` | The `stm` command, published with native AOT. |
 | `samples/SplashTheMusical.Sample` | A host that registers STM with `Services.AddSplashTheMusical` and the layout `sugiyama`. CI publishes it with native AOT and runs it. |
@@ -93,10 +93,10 @@ These come from sections 3 and 6 of the plan. The build and the tests enforce wh
   from `ArrayPool<T>.Shared` for the span of one method, as `PooledList` does, and give it back before it returns.
 - Package versions live only in `Directory.Packages.props`. A `PackageReference` never carries a `Version`.
 - STM ports ELK's layered algorithm, as the owner decided on 2026-12-10. The engine is a derived work of ELK under
-  `EPL-2.0 OR GPL-3.0-or-later`, in the project and package `ReindeerRenderingKernel`, which the core references by
+  `EPL-2.0 OR GPL-3.0-or-later`, in the project and package `SplashTheMusical.ReindeerRenderingKernel`, which the core references by
   default. [docs/layered-layout/elk-port.md](docs/layered-layout/elk-port.md) holds the rules. A session may read
   ELK's Java source at the version the pinned elkjs is built from, keeps it outside the repository and commits none of
-  it. Code written from it lives only in `ReindeerRenderingKernel`, whose every source file carries the SPDX header
+  it. Code written from it lives only in `SplashTheMusical.ReindeerRenderingKernel`, whose every source file carries the SPDX header
   `EPL-2.0 OR GPL-3.0-or-later`. ELK's tests are not ported. The port keeps ELK's order of operations, sorts, random
   numbers and floating point arithmetic. A pull request that changes the engine names the classes of ELK it follows
   and updates the provenance table. The recordings, `ElkLayoutComparer` and the `elk-*.txt` lists stay the measure.

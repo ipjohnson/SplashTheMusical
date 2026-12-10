@@ -17,7 +17,7 @@
     <!-- The flowchart renderer lays out with the dagre port and draws edges with its curves and markers. -->
     <ProjectReference Include="../SplashTheMusical.Layout/SplashTheMusical.Layout.csproj" />
     <!-- The layered engine, the layout elk, which a host gets without registering it. -->
-    <ProjectReference Include="../ReindeerRenderingKernel/ReindeerRenderingKernel.csproj" />
+    <ProjectReference Include="../SplashTheMusical.ReindeerRenderingKernel/SplashTheMusical.ReindeerRenderingKernel.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- The agent skill for writing an animation block. tools/packages/pack.sh fails when the package lacks it. -->

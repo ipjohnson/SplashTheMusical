@@ -12,14 +12,14 @@ check=.artifacts/package-check
 rm -rf "$packages" "$check"
 dotnet pack SplashTheMusical.slnx -c Release -warnaserror -o "$packages"
 
-# The packages release.yml publishes, each with its licence expression. ReindeerRenderingKernel is under ELK's licence,
+# The packages release.yml publishes, each with its licence expression. SplashTheMusical.ReindeerRenderingKernel is under ELK's licence,
 # as docs/layered-layout/elk-port.md says, and the others are MIT.
 version=$(dotnet msbuild src/SplashTheMusical/SplashTheMusical.csproj -getProperty:Version)
 for entry in \
 	"SplashTheMusical:MIT" \
 	"SplashTheMusical.Layout:MIT" \
 	"SplashTheMusical.Layout.Sugiyama:MIT" \
-	"ReindeerRenderingKernel:EPL-2.0 OR GPL-3.0-or-later"; do
+	"SplashTheMusical.ReindeerRenderingKernel:EPL-2.0 OR GPL-3.0-or-later"; do
 	id=${entry%%:*}
 	licence=${entry#*:}
 	if [ ! -f "$packages/$id.$version.nupkg" ]; then
@@ -35,8 +35,8 @@ done
 # The files of a package that no build of the sample reads.
 for entry in \
 	SplashTheMusical:skills/splashthemusical-animate/SKILL.md \
-	ReindeerRenderingKernel:LICENSE.md \
-	ReindeerRenderingKernel:NOTICE.md; do
+	SplashTheMusical.ReindeerRenderingKernel:LICENSE.md \
+	SplashTheMusical.ReindeerRenderingKernel:NOTICE.md; do
 	id=${entry%%:*}
 	file=${entry#*:}
 	listing=$(unzip -Z1 "$packages/$id.$version.nupkg")
@@ -56,7 +56,7 @@ cat > "$check/nuget.config" <<CONFIG
     <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
   </packageSources>
   <packageSourceMapping>
-    <packageSource key="local"><package pattern="SplashTheMusical*" /><package pattern="ReindeerRenderingKernel" /></packageSource>
+    <packageSource key="local"><package pattern="SplashTheMusical*" /></packageSource>
     <packageSource key="nuget.org"><package pattern="*" /></packageSource>
   </packageSourceMapping>
 </configuration>
