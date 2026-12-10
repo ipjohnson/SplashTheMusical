@@ -1,9 +1,9 @@
 name: Release
 
 # Pushing a tag v<version> publishes the packages of that commit to nuget.org: SplashTheMusical, SplashTheMusical.Layout
-# and SplashTheMusical.Layout.Sugiyama, which tools/packages/pack.sh fails without. The tag must equal the Version of
-# Directory.Build.props, such as v0.0.1-alpha, and its commit must be on main. nuget.org refuses a version it already has,
-# so each release takes a new version.
+# and SplashTheMusical.Layout.Sugiyama under MIT, and ReindeerRenderingKernel under EPL-2.0 OR GPL-3.0-or-later, which
+# tools/packages/pack.sh fails without. The tag must equal the Version of Directory.Build.props, such as v0.0.1-alpha,
+# and its commit must be on main. nuget.org refuses a version it already has, so each release takes a new version.
 on:
   push:
     tags:
@@ -69,9 +69,16 @@ jobs:
         with:
           user: ${{ vars.NUGET_USER }}
 
-      # dotnet nuget push sends each .snupkg with its .nupkg.
+      # dotnet nuget push sends each .snupkg with its .nupkg. The first three packages are MIT, and
+      # ReindeerRenderingKernel is EPL-2.0 OR GPL-3.0-or-later.
       - name: Push to nuget.org
-        run: >-
-          dotnet nuget push ".artifacts/package/*.nupkg"
-          --api-key "${{ steps.nuget.outputs.NUGET_API_KEY }}"
-          --source https://api.nuget.org/v3/index.json
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          for id in SplashTheMusical SplashTheMusical.Layout SplashTheMusical.Layout.Sugiyama ReindeerRenderingKernel; do
+            dotnet nuget push ".artifacts/package/$id.$version.nupkg" \
+              --api-key "$NUGET_API_KEY" \
+              --source https://api.nuget.org/v3/index.json
+          done

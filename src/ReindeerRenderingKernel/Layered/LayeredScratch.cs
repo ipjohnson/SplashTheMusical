@@ -1,17 +1,21 @@
+// SPDX-License-Identifier: EPL-2.0 OR GPL-3.0-or-later
+
+using SplashTheMusical.Layout.Dagre;
+
 namespace SplashTheMusical.Layout.Layered;
 
 /// <summary>
-/// The collections and arrays the engine's stages use again from one layout to the next. A
-/// <see cref="Dagre.DagreScratch"/> holds one, so a caller's scratch serves the dagre port and the layered engine. The
-/// graph of a layout stays valid until the next layout starts with the same instance. An array may be longer than the
-/// graph needs, so a stage reads only the part it asked for.
+/// The collections and arrays the engine's stages use again from one layout to the next. A <see cref="DagreScratch"/>
+/// holds one in <see cref="DagreScratch.Engine{T}"/>, so a caller's scratch serves the dagre port and the layered
+/// engine. The graph of a layout stays valid until the next layout starts with the same instance. An array may be
+/// longer than the graph needs, so a stage reads only the part it asked for.
 /// </summary>
 /// <remarks>
 /// Each stage owns its fields, so a stage may hold what an earlier stage returned while it runs. A stage takes a field,
 /// fills it and is done with it before the stage returns, except for what <see cref="Placement.Geometry"/> holds, which
 /// <see cref="Routing"/>, <see cref="SelfLoops"/> and <see cref="Labels"/> read.
 /// </remarks>
-internal sealed class LayeredScratch
+internal sealed class LayeredScratch : IEngineScratch
 {
 	/// <summary>The node index of the graph, which the graph keeps.</summary>
 	public Dictionary<string, int> Index { get; } = new(StringComparer.Ordinal);
@@ -203,6 +207,9 @@ internal sealed class LayeredScratch
 			return size;
 		}
 	}
+
+	/// <summary>Whether the instance holds no graph: the node index is empty between layouts.</summary>
+	public bool HoldsNoGraph => Index.Count == 0;
 
 	/// <summary>Empties the collections for the next layout and keeps their buffers.</summary>
 	public void Start()

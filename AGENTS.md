@@ -59,6 +59,7 @@ Build output goes to `.artifacts/`.
 |---|---|
 | `src/SplashTheMusical` | Core: model, parsers, writers, config, themes, renderers, and `Services`, which registers STM in DI. |
 | `src/SplashTheMusical.Layout` | Graph layout engines. No reference to the core and no knowledge of Mermaid. |
+| `src/ReindeerRenderingKernel` | The layered layout engine, namespace `SplashTheMusical.Layout.Layered`, a package of its own under ELK's licence `EPL-2.0 OR GPL-3.0-or-later`. References the layout project and not the core. The other packages are MIT. |
 | `src/SplashTheMusical.Layout.Sugiyama` | The layout `sugiyama`: Mermaider's `Sugiyama` package as an `ILayoutEngine`, a package of its own that references the core. |
 | `src/SplashTheMusical.Cli` | The `stm` command, published with native AOT. |
 | `samples/SplashTheMusical.Sample` | A host that registers STM with `Services.AddSplashTheMusical` and the layout `sugiyama`. CI publishes it with native AOT and runs it. |

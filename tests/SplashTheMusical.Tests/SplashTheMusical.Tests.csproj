@@ -19,6 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/SplashTheMusical/SplashTheMusical.csproj" />
     <ProjectReference Include="../../src/SplashTheMusical.Layout/SplashTheMusical.Layout.csproj" />
+    <ProjectReference Include="../../src/ReindeerRenderingKernel/ReindeerRenderingKernel.csproj" />
     <ProjectReference Include="../../src/SplashTheMusical.Layout.Sugiyama/SplashTheMusical.Layout.Sugiyama.csproj" />
     <ProjectReference Include="../../src/SplashTheMusical.Cli/SplashTheMusical.Cli.csproj" />
     <ProjectReference Include="../SplashTheMusical.Benchmarks/SplashTheMusical.Benchmarks.csproj" />
