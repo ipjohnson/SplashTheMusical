@@ -1,7 +1,5 @@
 # The parity ledger of class. corpus/ledger/README.md describes it.
 bug #187
-fuzz-15e95ad6eed81d46	L1
-fuzz-15e95ad6eed81d46	L3
 fuzz-a301189b8bcc078b	L1
 bug #348
 fuzz-00e7de886c1cdc10	L0

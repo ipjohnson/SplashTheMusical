@@ -880,7 +880,7 @@ internal static class FlowchartLabels
 	private static bool IsRightFlanking(char before, char after) =>
 		!char.IsWhiteSpace(before) && (!IsMarkdownPunctuation(before) || char.IsWhiteSpace(after) || IsMarkdownPunctuation(after));
 
-	private static bool IsMarkdownPunctuation(char c) => char.IsPunctuation(c) || char.IsSymbol(c);
+	internal static bool IsMarkdownPunctuation(char c) => char.IsPunctuation(c) || char.IsSymbol(c);
 
 	/// <summary><c>replaceIconSubstring</c>: <c>/(fa[bklrs]?):fa-([\w-]+)/g</c> becomes an empty <c>i</c> element.</summary>
 	private static void ReplaceIcons(ReadOnlySpan<char> text, StringBuilder output, List<string>? icons)
