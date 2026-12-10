@@ -219,7 +219,7 @@ state/gh-anubislms-anubis-1	pass
 state/gh-aperturerobotics-common-1	pass
 state/gh-auliamnaufal-tripweave-1	pass
 state/gh-automerge-automerge-repo-swift-1	fail
-state/gh-automerge-automerge-repo-swift-2	fail
+state/gh-automerge-automerge-repo-swift-2	pass
 state/gh-bahn-x-swift-composable-navigator-1	pass
 state/gh-basiltt-xstate-statemachine-rs-1	pass
 state/gh-bigx333-nova-pstack-1	pass
@@ -265,7 +265,7 @@ state/gh-rats4final-rust-uml-1	pass
 state/gh-richfrem-project-sanctuary-1	fail
 state/gh-ricosjp-dagstream-1	pass
 state/gh-ricosjp-dagstream-2	pass
-state/gh-robog-two-subseer-1	fail
+state/gh-robog-two-subseer-1	pass
 state/gh-s4wave-spacewave-1	pass
 state/gh-s4wave-spacewave-2	fail
 state/gh-scorpio69t-technical-design-doc-1	pass
@@ -311,8 +311,8 @@ state/ms-dotnet-msbuild-1	fail
 state/ms-dotnet-orleans-1	pass
 state/ms-microsoft-agent-host-protocol-1	fail
 state/ms-microsoft-agent-host-protocol-2	fail
-state/ms-microsoft-agent-host-protocol-3	fail
-state/ms-microsoft-agent-host-protocol-4	fail
+state/ms-microsoft-agent-host-protocol-3	pass
+state/ms-microsoft-agent-host-protocol-4	pass
 state/ms-microsoft-agenticai-design-patterns-1	fail
 state/ms-microsoft-apm-2	pass
 state/ms-microsoft-dynamics-365-fasttrack-implementation-assets-3	fail

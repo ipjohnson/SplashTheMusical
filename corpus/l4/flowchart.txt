@@ -852,7 +852,7 @@ flowchart/ms-azure-logicapps-labs-2	n/a
 flowchart/ms-azure-logicappsux-1	fail
 flowchart/ms-azure-osdu-spi-1	pass
 flowchart/ms-azure-pod-nsg-controller-1	fail
-flowchart/ms-azure-samples-agent-openai-java-banking-assistant-langgraph4j-1	fail
+flowchart/ms-azure-samples-agent-openai-java-banking-assistant-langgraph4j-1	pass
 flowchart/ms-azure-samples-aoai-realtime-audio-sdk-1	pass
 flowchart/ms-azure-samples-art-voice-agent-accelerator-2	fail
 flowchart/ms-azure-samples-art-voice-agent-accelerator-3	pass

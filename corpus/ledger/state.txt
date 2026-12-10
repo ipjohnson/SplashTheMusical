@@ -75,7 +75,6 @@ e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-handdrawn-lo
 bug #644
 gh-anubislms-anubis-1	L3
 gh-automerge-automerge-repo-swift-1	L3
-gh-automerge-automerge-repo-swift-2	L3
 gh-deepankar-aicloud-aisdlc-v1-1	L3
 gh-dhuynh95-duck-talk-1	L3
 gh-funzin-imgconverter-1	L3
@@ -93,7 +92,6 @@ gh-murex-tcr-2	L3
 gh-nyxfoundation-speca-1	L3
 gh-paralin-modlock-1	L3
 gh-richfrem-project-sanctuary-1	L3
-gh-robog-two-subseer-1	L3
 gh-s4wave-spacewave-1	L3
 gh-s4wave-spacewave-2	L3
 gh-scorpio69t-technical-design-doc-1	L3
@@ -103,8 +101,6 @@ ms-azure-terraform-cdk-constructs-1	L3
 ms-dotnet-msbuild-1	L3
 ms-microsoft-agent-host-protocol-1	L3
 ms-microsoft-agent-host-protocol-2	L3
-ms-microsoft-agent-host-protocol-3	L3
-ms-microsoft-agent-host-protocol-4	L3
 ms-microsoft-agenticai-design-patterns-1	L3
 ms-microsoft-apm-2	L3
 ms-microsoft-dynamics-365-fasttrack-implementation-assets-3	L3

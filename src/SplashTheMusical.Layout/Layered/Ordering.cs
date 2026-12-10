@@ -6,7 +6,8 @@ namespace SplashTheMusical.Layout.Layered;
 /// Each layer starts in model order, the dummies after the leaves in edge order. Down and up sweeps alternate, and each
 /// sorts a layer by the barycenter of its vertices' neighbours in the layer before. A vertex without neighbours there
 /// keeps its index as its key. In a down sweep, equal keys put such a vertex first, then go in the model order of the
-/// edges that join the vertices to the layer before, then in model order. An up sweep leaves such a vertex in its slot,
+/// edges that join the vertices to the layer before, an edge with the same ends as an earlier one in that one's place,
+/// then in model order. An up sweep leaves such a vertex in its slot,
 /// sorts the others into the other slots, and keeps the layer's order on equal keys. Of the start order and the order
 /// after each sweep, the last with the fewest crossings, counted by the bilayer method of Barth, Jünger and Mutzel
 /// (2004), is kept. One run starts with a down sweep. When it ends with crossings, a second one breaks the down sweeps'
@@ -86,12 +87,22 @@ internal static class Ordering
 
 		var ends = anyFixed ? buffers.OrderEnds : null;
 		ends?.Clear();
+		var firstParallel = buffers.OrderFirstParallel;
+		firstParallel.Clear();
 		for (var e = 0; e < graph.Edges.Count; e++)
 		{
 			var edge = graph.Edges[e];
 			if (!Chained(graph, edge))
 			{
 				continue;
+			}
+
+			// An edge with the same ends as an earlier one breaks ties in that one's place, as ELK keeps the dummies of
+			// handshake --> closed and the reversed closed --> handshake before peered in state/gh-automerge-automerge-repo-swift-1.
+			if (!firstParallel.TryGetValue((edge.From, edge.To), out var tie))
+			{
+				tie = e;
+				firstParallel.Add((edge.From, edge.To), e);
 			}
 
 			var (fromOffset, toOffset) = edge.Reversed ? (edge.TargetOffset, edge.SourceOffset) : (edge.SourceOffset, edge.TargetOffset);
@@ -113,7 +124,7 @@ internal static class Ordering
 					ends.Add(new EndLink(previous, false, below.Count - 1, edge.To, toOffset));
 				}
 
-				linkUp[next] = Math.Min(linkUp[next], e);
+				linkUp[next] = Math.Min(linkUp[next], tie);
 				previous = next;
 			}
 		}

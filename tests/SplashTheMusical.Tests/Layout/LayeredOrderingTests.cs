@@ -67,6 +67,38 @@ public class LayeredOrderingTests
 	}
 
 	[Test]
+	public void KeepsTheDummiesOfParallelEdgesTogetherAtTheFirstEdgesPlaceOnADownSweepTie()
+	{
+		// state/gh-automerge-automerge-repo-swift-1: closed --> handshake is reversed beside handshake --> closed, and ELK
+		// puts both dummies before peered, though handshake --> peered comes between them in edge order.
+		Order(Build(
+			"new handshake closed peered",
+			Edge("new", "handshake"),
+			Edge("handshake", "closed"),
+			Edge("handshake", "peered"),
+			Edge("peered", "closed"),
+			Edge("closed", "handshake"))).Should().Be("new | handshake | * * peered | closed");
+
+		// Layouts 6 and 7 of parallel-ties.txt: an edge to another node keeps its place in edge order between them.
+		Order(Build(
+			"h c p q",
+			new LayeredEdge("h-c-1", "h", "c", []),
+			Edge("h", "p"),
+			Edge("h", "q"),
+			new LayeredEdge("h-c-2", "h", "c", []),
+			Edge("p", "c"),
+			Edge("q", "c"))).Should().Be("h | * * p q | c");
+		Order(Build(
+			"h c p q",
+			Edge("h", "p"),
+			new LayeredEdge("h-c-1", "h", "c", []),
+			Edge("h", "q"),
+			new LayeredEdge("h-c-2", "h", "c", []),
+			Edge("p", "c"),
+			Edge("q", "c"))).Should().Be("h | p * * q | c");
+	}
+
+	[Test]
 	public void KeepsTheLayersOrderOnAnUpSweepTie()
 	{
 		// er/e2e-er-diagram-visual-check-complex-er-diagram-with-multiple-relationships-neo-look-redux-theme, whose labels
