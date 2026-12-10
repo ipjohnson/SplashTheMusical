@@ -28,7 +28,6 @@ flowchart/e2e-flowchart-visual-check-sub-graphs-and-markdown-strings-2
 requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-default
 requirement/e2e-requirement-nightly-check-requirements-and-elements-with-markdown-text-without-htmllabels-elk-layout
 bug #187
-class/fuzz-15e95ad6eed81d46
 class/fuzz-65ae97014bbd3f29
 flowchart/fuzz-774f1754aad38777
 flowchart/fuzz-e5897e81ba9048ac

@@ -60,6 +60,21 @@ public class FlowchartHtmlLabelTests
 	}
 
 	[Test]
+	public void ABackslashEscapeIsItsPunctuationOnBothLabelPaths()
+	{
+		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns(@"testArray() : \]"), ("testArray() : ]", false, false));
+		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns(@"\*a\*"), ("*a*", false, false));
+		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns(@"*a\*b*"), ("a*b", false, true));
+		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns(@"a\\b \a c\"), (@"a\b \a c\", false, false));
+
+		var html = FlowchartLabelText.Lines(@"\*a\*", FlowchartLabelType.Markdown, true);
+		SequenceAssert.Equal(html.Select(line => string.Concat(line.Select(run => run.Text))), "*a*");
+		var svg = FlowchartLabels.SvgLines(@"testArray() : \]", FlowchartLabelType.Markdown);
+		svg.Should().HaveCount(1);
+		SequenceAssert.Equal(svg[0].Select(word => word.Text), "testArray()", ":", "]");
+	}
+
+	[Test]
 	public void ACloserPairsWithTheNearestOpenerBeforeIt()
 	{
 		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns("_+_swim_() : a_"), ("+", false, true), ("swim", false, true), ("() : a", false, true));

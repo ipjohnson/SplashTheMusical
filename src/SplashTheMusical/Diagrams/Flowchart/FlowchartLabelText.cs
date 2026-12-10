@@ -795,11 +795,13 @@ internal static class FlowchartLabelText
 	/// <c>*</c> or <c>_</c> can open or close follows CommonMark's flanking rules, so <c>* *</c> and
 	/// <c>officer_of_firm</c> are text. <see cref="FlowchartLabels.MatchEmphasis"/> pairs each closer with the nearest
 	/// opener before it. Text inside a pair that took two characters from each run is bold, and text inside a pair that
-	/// took one is italic. The characters a run has left are text.
+	/// took one is italic. The characters a run has left are text. A backslash before ASCII punctuation is an escape, as
+	/// CommonMark has it: the punctuation is text and never a delimiter. <c>markdownToLines</c> drops marked's
+	/// <c>escape</c> token without HTML labels, and STM keeps the punctuation there too (#690).
 	/// </summary>
 	public static List<(string Text, bool Bold, bool Italic)> MarkdownRuns(string line)
 	{
-		if (!line.AsSpan().ContainsAny('*', '_'))
+		if (!line.AsSpan().ContainsAny('*', '_', '\\'))
 		{
 			return line.Length > 0 ? [(line, false, false)] : [];
 		}
@@ -811,6 +813,12 @@ internal static class FlowchartLabelText
 		for (var i = 0; i < line.Length; i++)
 		{
 			var c = line[i];
+			if (IsEscape(line, i))
+			{
+				i++;
+				continue;
+			}
+
 			if (c is not ('*' or '_'))
 			{
 				continue;
@@ -893,7 +901,14 @@ internal static class FlowchartLabelText
 					(bold, italic) = (pieceBold, pieceItalic);
 				}
 
-				text.Append(line.AsSpan(start, count));
+				if (run < 0)
+				{
+					AppendUnescaped(line.AsSpan(start, count), text);
+				}
+				else
+				{
+					text.Append(line.AsSpan(start, count));
+				}
 			}
 
 			if (run >= 0)
@@ -908,5 +923,21 @@ internal static class FlowchartLabelText
 
 		Flush();
 		return runs;
+	}
+
+	private static bool IsEscape(ReadOnlySpan<char> text, int i) =>
+		text[i] == '\\' && i + 1 < text.Length && char.IsAscii(text[i + 1]) && FlowchartLabels.IsMarkdownPunctuation(text[i + 1]);
+
+	private static void AppendUnescaped(ReadOnlySpan<char> text, StringBuilder output)
+	{
+		for (var i = 0; i < text.Length; i++)
+		{
+			if (IsEscape(text, i))
+			{
+				i++;
+			}
+
+			output.Append(text[i]);
+		}
 	}
 }
