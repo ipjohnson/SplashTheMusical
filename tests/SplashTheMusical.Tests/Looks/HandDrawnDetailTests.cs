@@ -98,7 +98,7 @@ public class HandDrawnDetailTests
 	}
 
 	private static Mermaid Make(HandDrawnDetail detail, SvgOutput output) =>
-		new(new MermaidOptions { Look = "detail", Output = output }, looks: [new DetailLook(detail)]);
+		new(new MermaidOptions { Look = "detail", Output = output, Limits = ResourceLimits.Unlimited }, looks: [new DetailLook(detail)]);
 
 	private static string Source(string name) => BenchmarkSet.Read(Repository.Resolve("corpus"), name);
 
