@@ -44,7 +44,8 @@ Build output goes to `.artifacts/`.
 | Looks, colour schemes and the attribute output for flutter_svg | [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md) |
 | The `animation:` block, layers, manifest and stylesheet animation | [docs/animation.md](docs/animation.md) |
 | Buffers, caches, allocations and the benchmark budgets | [docs/render-performance.md](docs/render-performance.md) |
-| The layered engine that stands in for ELK | [docs/layered-layout/design.md](docs/layered-layout/design.md) |
+| The design of the layered engine | [docs/layered-layout/design.md](docs/layered-layout/design.md) |
+| Porting ELK, its licence and the provenance of the engine | [docs/layered-layout/elk-port.md](docs/layered-layout/elk-port.md) |
 | Moving to another mermaid version | [docs/upstream-updates.md](docs/upstream-updates.md) |
 | Where CI's time goes | [docs/ci-speed.md](docs/ci-speed.md) |
 | The oracle's outputs and caches | [tools/oracle/README.md](tools/oracle/README.md) |
@@ -86,10 +87,14 @@ These come from sections 3 and 6 of the plan. The build and the tests enforce wh
   `Mermaid.Default` owns a default one. Nothing else in STM keeps buffers between calls. A parser may rent an array
   from `ArrayPool<T>.Shared` for the span of one method, as `PooledList` does, and give it back before it returns.
 - Package versions live only in `Directory.Packages.props`. A `PackageReference` never carries a `Version`.
-- STM does not port ELK. The layered layout engine that reproduces mermaid.js's ELK layouts is written under
-  [docs/layered-layout/clean-room.md](docs/layered-layout/clean-room.md), which lists what a session may and may not
-  read. Never read ELK's Java source or any file under `node_modules/elkjs`, and never paste them into a prompt. A pull
-  request that changes the engine names the papers and recordings each algorithm came from.
+- STM ports ELK's layered algorithm, as the owner decided on 2026-12-10. The engine is a derived work of ELK under
+  `EPL-2.0 OR GPL-3.0-or-later`, in the project and package `ReindeerRenderingKernel`, which the core references by
+  default. [docs/layered-layout/elk-port.md](docs/layered-layout/elk-port.md) holds the rules. A session may read
+  ELK's Java source at the version the pinned elkjs is built from, keeps it outside the repository and commits none of
+  it. Code written from it lives only in `ReindeerRenderingKernel`, whose every source file carries the SPDX header
+  `EPL-2.0 OR GPL-3.0-or-later`. ELK's tests are not ported. The port keeps ELK's order of operations, sorts, random
+  numbers and floating point arithmetic. A pull request that changes the engine names the classes of ELK it follows
+  and updates the provenance table. The recordings, `ElkLayoutComparer` and the `elk-*.txt` lists stay the measure.
 - Renderers write SVG only through `SvgWriter`, which throws on an element or attribute outside `SvgValues`. A renderer
   that needs a new one adds it to `SvgValues.Elements` or `SvgValues.Attributes`. A value of numbers is an interpolated
   string or an `ISvgValue`, not a string of `JsNumber.ToString`. A test that writes a document goes through

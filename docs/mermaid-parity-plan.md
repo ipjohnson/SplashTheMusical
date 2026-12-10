@@ -216,7 +216,7 @@ The defaults below were read at `mermaid@12.3.0`. [upstream-map.md](upstream-map
 
 | Engine | Default for | Approach |
 |---|---|---|
-| `elk` | flowchart, class, state, ER, requirement, agentflow, usecase. The top-level `layout` default is `elk` | STM does not port ELK. It designs and writes its own layered layout library that reproduces mermaid.js's ELK layouts, built without reading ELK's source under the rules of [layered-layout/clean-room.md](layered-layout/clean-room.md), in #25. Parity is L3 and L4 for the share of cases the approved design sets. Flowchart, state, class, ER and requirement lay out with it since rollout step 13 of the [design](layered-layout/design.md#rollout). Open decision 8 records the decision |
+| `elk` | flowchart, class, state, ER, requirement, agentflow, usecase. The top-level `layout` default is `elk` | STM ports ELK's layered algorithm, as the owner decided on 2026-12-10. The engine becomes a derived work of ELK under `EPL-2.0 OR GPL-3.0-or-later`, in the package `ReindeerRenderingKernel`, which the core references by default as mermaid depends on elkjs. [layered-layout/elk-port.md](layered-layout/elk-port.md) holds the rules. Until that date the engine of #25 was written without reading ELK's source. Parity is L3 and L4 for the share of cases the approved design sets. Flowchart, state, class, ER and requirement lay out with it since rollout step 13 of the [design](layered-layout/design.md#rollout). Open decision 8 records the decision |
 | `dagre` | No type at default config. A diagram that sets `layout: dagre` gets it, and the `tiny` build falls back to it for `elk` | Port dagre to C#. Geometry parity depends on the same ranking, ordering and coordinate assignment |
 | `swimlane` | swimlane | Port mermaid's own lane layout and orthogonal router |
 | `cose-bilkent` | mindmap | Port with a fixed seed. Parity is topology, not position |
@@ -560,8 +560,9 @@ package.
 
 cose-bilkent and fcose depend on different major versions of cose-base and layout-base. A port that shares one graph
 model between them would be smaller than the sum. The total leaves out ELK. elkjs 0.12.0 is GWT output of Eclipse ELK's
-Java, 4.8 MB in one file. STM does not port it: open decision 8 records the decision to write a layered engine of its
-own under [layered-layout/clean-room.md](layered-layout/clean-room.md), which its design sizes.
+Java, 4.8 MB in one file. Open decision 8 records the decision of 2026-12-10 to port ELK's layered algorithm into the
+package `ReindeerRenderingKernel` under [layered-layout/elk-port.md](layered-layout/elk-port.md). The engine's
+[design](layered-layout/design.md) sizes the work.
 
 ## 7. The test harness
 
@@ -751,15 +752,29 @@ lists the files parallel types share.
    as section 5 describes.
 6. **Target frameworks.** This plan targets `net10.0` only.
 7. **Names.** Package ids, the root namespace and the CLI command name are placeholders here.
-8. **Default layout.** Settled on 2026-11-20. At 12.3.0 the top-level `layout` default is `elk`, so flowchart, class,
+8. **Default layout.** Settled on 2026-11-20 and reversed on 2026-12-10. The text of 2026-11-20 follows as the record of
+   that decision. At 12.3.0 the top-level `layout` default is `elk`, so flowchart, class,
    state, ER, requirement, agentflow and usecase use ELK unless a diagram asks for `dagre`, and the dagre port gives
    geometry parity only for diagrams that set `layout: dagre`. The options were to port ELK layered, to accept L2 parity
    through Mermaider's `Sugiyama`, or to run the oracle with `layout: dagre`. The owner chose none of them: STM does not
    port ELK, which is `EPL-2.0 OR GPL-3.0-or-later`, and designs and writes its own layered layout library that
-   reproduces mermaid.js's ELK layouts at L3 and L4. It is built without reading ELK's source, under the rules of
-   [layered-layout/clean-room.md](layered-layout/clean-room.md). The oracle keeps the ELK default. Since rollout step 13
+   reproduces mermaid.js's ELK layouts at L3 and L4. It is built without reading ELK's source, under the clean-room
+   rules that were then `layered-layout/clean-room.md`. The oracle keeps the ELK default. Since rollout step 13
    flowchart, state, class, ER and requirement lay out with the engine. On 2026-12-01 the layout became a choice a host can extend: a name a
    registered `ILayoutEngine` answers to lays out the five types with that engine, as the Layout section records with
    what each part costs to reverse.
+
+   On 2026-12-10 the owner reversed the decision not to port ELK. STM ports ELK's layered algorithm. The engine becomes
+   a derived work of ELK, published under ELK's licence, `EPL-2.0 OR GPL-3.0-or-later`, in a project and package of its
+   own in this repository named `ReindeerRenderingKernel` (RRK). The core references it by default, as mermaid, which is
+   MIT, depends on elkjs and makes `elk` its default layout. Without ELK's source the engine has a ceiling: #418 lists
+   36 cases where ELK's node order changes with its `randomSeed` and no rule of the graph gives the order of seed 1,
+   which caps flowchart at about 98% and ER at about 97.5%. On 2026-12-10 the engine passed the four measures of
+   `ElkLayoutComparer` on 2,746 of 3,059 cases with a layered recording, and 313 differed: 127 by boxes, 115 by order,
+   56 by layers and 15 by bends. A layout equal to ELK's makes STM match stock mermaid.js everywhere, with nothing
+   loaded into mermaid.js. An idea of the same day, to transpile the engine to JavaScript and load it into mermaid.js
+   in place of ELK, was dropped for this. [layered-layout/elk-port.md](layered-layout/elk-port.md) holds the rules that
+   replace the clean-room rules. What ELK's licence asks of a product that ships the engine compiled into its binary,
+   as a native AOT publish does, is open and left to the owner.
 9. **Default look.** Ten types default to look `neo` and theme `redux-color` at 12.3.0. The roadmap puts `neo` in
    phase 7. Moving `neo` and `redux-color` into phase 1 would give those types default-config parity from the start.

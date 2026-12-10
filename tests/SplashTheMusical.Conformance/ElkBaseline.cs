@@ -56,7 +56,7 @@ internal static class ElkBaseline
 		text.Append("`ElkLayoutComparer` in `tests/SplashTheMusical.Conformance` scores its layout against the one ELK returned.\n");
 		text.Append("`mise run baseline` writes this file.\n\n");
 		text.Append("The dagre port and `Sugiyama` were the starting point of the layered layout engine of ipjohnson/SplashTheMusical#25, which\n");
-		text.Append("is written under the clean-room rules of `docs/layered-layout/clean-room.md`.\n\n");
+		text.Append("is ported from ELK under the rules of `docs/layered-layout/elk-port.md`.\n\n");
 
 		text.Append("## Measures\n\n");
 		text.Append("ELK gives no layers, so they are read from its coordinates, and from an engine's in the same way. Along the layout\n");
