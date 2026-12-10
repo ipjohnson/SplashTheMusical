@@ -31,6 +31,11 @@ public static class PairedTiming
 	/// <summary>The longest warmup, when the JIT never stays quiet for <see cref="JitQuiet"/>.</summary>
 	public static readonly TimeSpan MaxWarmup = TimeSpan.FromSeconds(20);
 
+	// Room for the counted call's allocations, which reach a few megabytes on the large handDrawn cases.
+	private const long RegionBytes = 64L << 20;
+
+	private const int RegionTries = 10;
+
 	/// <summary>Warms both calls up, then measures <paramref name="rounds"/> rounds of about <paramref name="round"/> each.</summary>
 	/// <param name="warmup">
 	/// The shortest time both calls run, alternating, before the rounds. The warmup goes on until the JIT has compiled
@@ -130,16 +135,64 @@ public static class PairedTiming
 	/// The bytes the last of a few calls allocates, once the static constructors have run and reused buffers have grown.
 	/// A call allocates the same bytes each time it gets the same input, so one call is exact.
 	/// </summary>
+	/// <remarks>
+	/// While a background collection runs, <see cref="GC.GetAllocatedBytesForCurrentThread"/> can count bytes the thread
+	/// did not allocate, from 8 B to several kilobytes, and the timed rounds leave such collections running. A blocking
+	/// collection first waits for them to end. It also trims <c>ArrayPool&lt;T&gt;.Shared</c> on the finalizer thread, so
+	/// the calls after it rent its arrays again. The counted call runs in a no-GC region, which no collection may start in,
+	/// and is counted again when a collection ends the region.
+	/// </remarks>
+	/// <exception cref="InvalidOperationException">A collection ended each region.</exception>
 	public static long Bytes(Func<object?> call)
 	{
+		GC.Collect();
+		GC.WaitForPendingFinalizers();
 		for (var i = 0; i < 3; i++)
 		{
 			GC.KeepAlive(call());
 		}
 
-		var before = GC.GetAllocatedBytesForCurrentThread();
-		GC.KeepAlive(call());
-		return GC.GetAllocatedBytesForCurrentThread() - before;
+		for (var i = 0; i < RegionTries; i++)
+		{
+			if (!GC.TryStartNoGCRegion(RegionBytes, disallowFullBlockingGC: true) && !GC.TryStartNoGCRegion(RegionBytes))
+			{
+				continue;
+			}
+
+			long bytes;
+			try
+			{
+				var before = GC.GetAllocatedBytesForCurrentThread();
+				GC.KeepAlive(call());
+				bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+			}
+			catch
+			{
+				EndRegion();
+				throw;
+			}
+
+			if (EndRegion())
+			{
+				return bytes;
+			}
+		}
+
+		throw new InvalidOperationException($"A collection ended each of {RegionTries} no-GC regions, so no call was counted without one.");
+	}
+
+	// False when a collection ended the region before the call did.
+	private static bool EndRegion()
+	{
+		try
+		{
+			GC.EndNoGCRegion();
+			return true;
+		}
+		catch (InvalidOperationException)
+		{
+			return false;
+		}
 	}
 
 	private static double StopwatchNanoseconds() => Stopwatch.GetTimestamp() * (1e9 / Stopwatch.Frequency);

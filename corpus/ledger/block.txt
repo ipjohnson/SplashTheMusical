@@ -17,8 +17,6 @@ gh-apache-arrow-adbc-2	L0
 gh-apache-arrow-adbc-2	L1
 gh-apache-arrow-adbc-2	L2
 gh-apache-arrow-adbc-2	L3
-gh-asimov-specs-asimov-specs-1	L3
-gh-asimov-specs-asimov-specs-2	L3
 gh-sdf-labs-arrow-adbc-1	L0
 gh-sdf-labs-arrow-adbc-1	L1
 gh-sdf-labs-arrow-adbc-1	L2

@@ -97,6 +97,56 @@ public class BlockRenderTests
 	}
 
 	[Test]
+	public void AClassDefNamedBlockPadsTheSpanOfEveryLabel()
+	{
+		// corpus/block/gh-asimov-specs-asimov-specs-1: .block span reaches every label in the group g.block. The empty
+		// pieces of a node label's padded span before and after its p take a line each, and an edge label's inline p
+		// takes the span's left and right padding.
+		var boxes = Boxes("""
+			block-beta
+			  classDef block height:48px,padding:8px;
+			  columns 5
+			  space:2 Options space:2
+			  space:5
+			  Input space Program space Output
+			  Options --> Program
+			  Input-- "input" -->Program
+			  Program-- "output" -->Output
+			  Options[/"Options"\]
+			  Program["Reasoner"]
+			  Input[/"Graph"/]
+			  Output[/"Graph"/]
+			""", out var viewBox);
+		Near(boxes, "node Input", 0, 52, 143.141, 88);
+		Near(boxes, "node Options", 298.281, -140, 151.141, 88);
+		Near(boxes, "node Program", 302.281, 52, 143.141, 88);
+		Near(boxes, "node Output", 604.563, 52, 143.141, 88);
+		Near(boxes, "edge-label Input --> Program", 197.359, 84, 50.703, 24);
+		Near(boxes, "edge-label Program --> Output", 494.75, 84, 60.484, 24);
+		Math.Abs(viewBox.Width - 757.703).Should().BeLessThanOrEqualTo(0.01);
+		Math.Abs(viewBox.Height - 290).Should().BeLessThanOrEqualTo(0.01);
+	}
+
+	[Test]
+	public void APaddedClassOfABlockAddsLinesToItsLabelAndLeavesTheEdgeLabels()
+	{
+		var boxes = Boxes("""
+			block
+			  classDef padded padding:4px
+			  A B
+			  A-- "x" -->B
+			  class A padded
+			""", out _);
+		var plain = Boxes("""
+			block
+			  A B
+			  A-- "x" -->B
+			""", out _);
+		boxes["node A"].Height.Should().Be(plain["node A"].Height + 48);
+		boxes["edge-label A --> B"].Width.Should().Be(plain["edge-label A --> B"].Width);
+	}
+
+	[Test]
 	public void ASpanPastTheEndOfARowFillsOnlyTheRestOfIt()
 	{
 		// c starts in the last column of the first row, so it takes that column only and d starts the second row.

@@ -77,6 +77,9 @@ internal static class BlockLayoutStep
 	/// <summary>The classes <c>insertEdges</c> gives every edge after its stroke classes.</summary>
 	private const string EdgeClasses = "flowchart-link LS-a1 LE-b1";
 
+	/// <summary>The class of the group <c>draw</c> inserts every block and edge in.</summary>
+	internal const string GroupClass = "block";
+
 	public static BlockLayout Run(BlockDocument document, DiagramRenderContext context)
 	{
 		var config = context.Config;
@@ -85,7 +88,20 @@ internal static class BlockLayoutStep
 		var nodePadding = config.Block.Padding ?? 0;
 
 		// getNodeFromBlock gives a block no minimum width and wraps its label at its width, or not at all before it has one.
-		var measure = new FlowchartMeasure(config, context.SvgId, DiagramType, context.TextMeasurer, nodeLabels: (double.PositiveInfinity, 0), checkpoint: context.Checkpoint);
+		List<FlowchartClass>? classes = null;
+		foreach (var definition in db.Classes.Values)
+		{
+			(classes ??= []).Add(new FlowchartClass(definition.Id) { Styles = definition.Styles });
+		}
+
+		// A classDef named for the group every block and edge is in reaches the span of every label. The theme makes an
+		// edge label's p inline, so the span's padding and margin widen the label and add no line.
+		var group = db.Classes.GetValueOrDefault(GroupClass);
+		var measure = new FlowchartMeasure(config, context.SvgId, DiagramType, context.TextMeasurer, classes, (double.PositiveInfinity, 0), context.Checkpoint)
+		{
+			LabelGroupBoxed = group is not null && group.Styles.Exists(FlowchartMeasure.BoxesInline),
+			EdgeLabelPaddingX = group is null ? 0 : FlowchartMeasure.InlineInset(group.Styles) / 2,
+		};
 		var blocks = PreOrder(db.Blocks);
 
 		// getNodeFromBlock gives the same node to both draws, and the second draw sets all the first set.

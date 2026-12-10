@@ -94,8 +94,8 @@ block/fuzz-8f491e67b106cdaa	fail
 block/fuzz-cc46f141d54b7b78	pass
 block/gh-apache-arrow-adbc-1	fail
 block/gh-apache-arrow-adbc-2	fail
-block/gh-asimov-specs-asimov-specs-1	fail
-block/gh-asimov-specs-asimov-specs-2	fail
+block/gh-asimov-specs-asimov-specs-1	pass
+block/gh-asimov-specs-asimov-specs-2	pass
 block/gh-aws-samples-sample-s3-dicom-archive-1	pass
 block/gh-cortexkit-magic-context-1	pass
 block/gh-devguyrash-viewgram-1	pass
