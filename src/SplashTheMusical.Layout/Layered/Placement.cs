@@ -113,7 +113,7 @@ internal static class Placement
 			foreach (var v in layer)
 			{
 				low = Math.Min(low, x[v] - (vertices.Across[v] / 2) - vertices.Loops[v] - vertices.Margin[v]);
-				high = Math.Max(high, x[v] + (vertices.Across[v] / 2) + vertices.Margin[v]);
+				high = Math.Max(high, x[v] + (vertices.Across[v] / 2) + vertices.LoopsAfter[v] + vertices.Margin[v]);
 			}
 		}
 
@@ -223,7 +223,7 @@ internal static class Placement
 	/// clusters of <c>flowchart/e2e-flowchart-nightly-check-redux-color-subgraphs-02-should-render-nested-subgraph-containers</c>
 	/// and <c>-03-should-render-collapsed-subgraph-containers</c>.
 	/// </summary>
-	private static double BorderMargin(Vertices vertices, int v, bool upper, double edgeNode) =>
+	internal static double BorderMargin(Vertices vertices, int v, bool upper, double edgeNode) =>
 		vertices.TrackSpacing[v] > 0 && vertices.Inward(v, upper) ? ClusterBorderMargin : 0;
 
 	/// <summary>The room <see cref="BorderMargin"/> keeps beside a container.</summary>
@@ -358,6 +358,8 @@ internal static class Placement
 			Before = LayeredScratch.Cleared(ref buffers.Before, Count);
 			After = LayeredScratch.Cleared(ref buffers.After, Count);
 			Loops = LayeredScratch.Cleared(ref buffers.Loops, Count);
+			LoopsAfter = LayeredScratch.Cleared(ref buffers.LoopsAfter, Count);
+			_round = LayeredScratch.Cleared(ref buffers.RoundAlong, Count);
 			_overhang = LayeredScratch.Cleared(ref buffers.Overhang, Count);
 			Margin = LayeredScratch.Cleared(ref buffers.Margin, Count);
 			IsDummy = LayeredScratch.Cleared(ref buffers.IsDummy, Count);
@@ -405,6 +407,15 @@ internal static class Placement
 			for (var e = 0; e < graph.Edges.Count; e++)
 			{
 				var edge = graph.Edges[e];
+				if (SelfLoops.IsLoop(edge) && graph.IsLeaf(edge.Source) && edge.Round is { } round)
+				{
+					var distance = SelfLoops.Distance(graph, edge.Source);
+					var room = distance + SelfLoops.LabelAcross(edge, horizontal);
+					(round.After ? LoopsAfter : Loops)[edge.Source] += room;
+					_round[edge.Source] += distance;
+					continue;
+				}
+
 				if (SelfLoops.IsLoop(edge) && graph.IsLeaf(edge.Source))
 				{
 					var (label, sized, stack) = (-EndLabelSpacing, false, 0.0);
@@ -556,6 +567,12 @@ internal static class Placement
 		/// </summary>
 		private readonly double[] _overhang;
 
+		/// <summary>
+		/// How far the self loops that run round each node pass it on both sides along the layout direction:
+		/// <see cref="SelfLoops.Distance"/> for each loop, as in the probe file <c>container-loop.txt</c>.
+		/// </summary>
+		private readonly double[] _round;
+
 		public int Count { get; }
 
 		/// <summary>
@@ -624,6 +641,12 @@ internal static class Placement
 			{
 				Before[v] = Math.Max(Before[v], _overhang[v]);
 				After[v] = Math.Max(After[v], _overhang[v]);
+				if (_round[v] > 0)
+				{
+					// The room beside a container on the side after its layer counts as part of the layer, and the loops pass it.
+					Before[v] = Math.Max(Before[v], _round[v]);
+					After[v] = Math.Max(After[v], _round[v] + BorderMargin(this, v, upper: true, 0));
+				}
 			}
 		}
 
@@ -648,6 +671,12 @@ internal static class Placement
 		/// when it has a sized label, as in <c>er/parser-erdiagram-004</c>.
 		/// </summary>
 		public double[] Loops { get; }
+
+		/// <summary>
+		/// The room each node's self loops take across the layout direction on the side of the node that comes after it:
+		/// <see cref="SelfLoops.Distance"/> and the widest label's size for each loop that runs round the node that way.
+		/// </summary>
+		public double[] LoopsAfter { get; }
 
 		/// <summary>
 		/// The room each node keeps free on both sides across the layout direction: its
@@ -1092,7 +1121,7 @@ internal static class Placement
 			/// <summary>How far apart the centres of <paramref name="a"/> and the vertex after it, <paramref name="b"/>, are at least.</summary>
 			private readonly double Separation(int a, int b) =>
 				((vertices.Across[a] + vertices.Across[b]) / 2) + vertices.Margin[a] + vertices.Margin[b] + vertices.Space(a, b, spacing)
-				+ (leftward ? vertices.Loops[b] : vertices.Loops[a]);
+				+ (leftward ? vertices.Loops[b] + vertices.LoopsAfter[a] : vertices.Loops[a] + vertices.LoopsAfter[b]);
 
 			/// <summary>Where the link meets <paramref name="v"/>, from its centre, in the alignment's direction.</summary>
 			private readonly double Port(int link, int v)

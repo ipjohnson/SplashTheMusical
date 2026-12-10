@@ -366,7 +366,20 @@ internal sealed class LayeredGraphEdge(string id, int source, int target, Layere
 
 	/// <summary>Whether <see cref="TargetOffset"/> fixes where the edge ends on its target's border, as <see cref="SourceOnBorder"/> says.</summary>
 	public bool TargetOnBorder { get; set; }
+
+	/// <summary>
+	/// For a self loop of a container that <see cref="SeparateRuns"/> lays out as one node, when an edge crosses the
+	/// container's border: the loop runs round the node from the side after its layer to the side before it, as
+	/// <see cref="SelfLoops"/> says. Null for a loop on one side of its node.
+	/// </summary>
+	public LayeredRoundLoop? Round { get; set; }
 }
+
+/// <summary>The side a self loop that runs round its node passes, and what places its ends.</summary>
+/// <param name="After">Whether the loop passes the side after the node across the layout direction.</param>
+/// <param name="Start">Where the container's content starts, from the node's centre across the layout direction.</param>
+/// <param name="Spacing">The space between two ends on a side of the node.</param>
+internal readonly record struct LayeredRoundLoop(bool After, double Start, double Spacing);
 
 /// <summary>A dummy node of <see cref="LayeredGraph.Dummies"/>: where a long edge crosses a layer.</summary>
 internal sealed class LayeredDummy(LayeredGraphEdge edge, int layer)

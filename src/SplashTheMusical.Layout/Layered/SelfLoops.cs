@@ -6,7 +6,8 @@ namespace SplashTheMusical.Layout.Layered;
 /// layout direction, as an edge between two ports of one side does in Schulze, Spönemann and von Hanxleden (2014). It
 /// runs out from the side, along it and back, with 2 bends. The loops of one node nest in model order, the first
 /// innermost, each <see cref="Distance"/> beyond the one before and its labels, which is the room
-/// <see cref="Placement.Vertices.Loops"/> keeps for the loops of a leaf.
+/// <see cref="Placement.Vertices.Loops"/> keeps for the loops of a leaf. A loop with a <see cref="LayeredGraphEdge.Round"/>
+/// runs round its node instead, as <see cref="Round"/> says.
 /// </summary>
 internal static class SelfLoops
 {
@@ -51,8 +52,19 @@ internal static class SelfLoops
 
 		var horizontal = geometry.Direction is LayeredDirection.Right or LayeredDirection.Left;
 		var root = graph.Nodes[LayeredGraph.Root].Id;
-		foreach (var (node, edges) in loops)
+		foreach (var (node, all) in loops)
 		{
+			if (all.Any(e => e.Round is not null))
+			{
+				Round(graph, geometry, node, [.. all.Where(e => e.Round is not null)], horizontal, root);
+			}
+
+			var edges = all.Where(e => e.Round is null).ToList();
+			if (edges.Count == 0)
+			{
+				continue;
+			}
+
 			var (left, top, width, height) = Box(graph, geometry, node);
 			var (side, sideStart, length) = horizontal ? (top, left, width) : (left, top, height);
 			var gap = (length - Inset) / ((2 * edges.Count) + 1);
@@ -90,6 +102,117 @@ internal static class SelfLoops
 				edge.Route = new LayeredRoute(root, points, boxes);
 			}
 		}
+	}
+
+	/// <summary>
+	/// Routes the loops of <paramref name="node"/> that run round it, as ELK routes the loop of an
+	/// <see cref="LayeredHierarchy.IncludeChildren"/> container whose border an edge crosses: in
+	/// <c>state/e2e-state-diagram-v2-pr-check-v2-a-compound-state-should-be-able-to-link-to-itself</c> and the probe file
+	/// <c>container-loop.txt</c>. A loop leaves the side after the node's layer, runs out <see cref="Distance"/>, and
+	/// <see cref="Placement.BorderMargin"/> more on a side an edge crosses, passes the side across the layout direction
+	/// that <see cref="LayeredRoundLoop.After"/> names, and enters the side before the layer, with 4 bends. On a side
+	/// where other edges end, the loops' ends follow the last of them, <see cref="LayeredRoundLoop.Spacing"/> apart. On
+	/// a side without, they are as far apart, centred halfway between <see cref="LayeredRoundLoop.Start"/> and the other
+	/// side's last loop end: a child 40, 136 or 300 wide puts a lone end 16, 40 or 81 past the container's padding. The segment beside the node is <see cref="Distance"/> and half
+	/// the loop's widest label beyond the node, and the labels are centred on it and stacked along it, centred on the
+	/// node. Each further loop runs <see cref="Distance"/> beyond the one before and its labels.
+	/// </summary>
+	private static void Round(LayeredGraph graph, Placement.Geometry geometry, int node, List<LayeredGraphEdge> edges, bool horizontal, string root)
+	{
+		var vertices = geometry.Vertices;
+		var centre = geometry.Centre[node];
+		var (begin, end) = (geometry.Along[node], geometry.Along[node] + vertices.Along[node]);
+		var edgeNode = geometry.Spacing.EdgeNodeBetweenLayers;
+		var (outFrom, inFrom) = (end + Placement.BorderMargin(vertices, node, upper: true, edgeNode), begin - Placement.BorderMargin(vertices, node, upper: false, edgeNode));
+		var distance = Distance(graph, node);
+		var (before, after) = (centre - (vertices.Across[node] / 2), centre + (vertices.Across[node] / 2));
+		var (lastOut, lastIn) = (Last(vertices, vertices.Down[node], upper: true), Last(vertices, vertices.Up[node], upper: false));
+		var (start, spacing, k) = (edges[0].Round!.Value.Start, edges[0].Round!.Value.Spacing, edges.Count);
+		if (lastOut is null && lastIn is null)
+		{
+			lastIn = -spacing;
+		}
+
+		double End(double? last, double? other, int n) => last is { } l
+			? l + ((n + 1) * spacing)
+			: start + ((other!.Value + (k * spacing) - start) / 2) - ((k - 1) * spacing / 2) + (n * spacing);
+		for (var n = 0; n < k; n++)
+		{
+			var edge = edges[n];
+			var round = edge.Round!.Value;
+			var (source, target) = (End(lastOut, lastIn, n), End(lastIn, lastOut, n));
+			var label = LabelAcross(edge, horizontal);
+			var sign = round.After ? 1 : -1;
+			var line = (round.After ? after : before) + (sign * (distance + (label / 2)));
+			(outFrom, inFrom) = (outFrom + distance, inFrom - distance);
+			edge.Route = new LayeredRoute(
+				root,
+				[
+					geometry.Point(centre + source, end),
+					geometry.Point(centre + source, outFrom),
+					geometry.Point(line, outFrom),
+					geometry.Point(line, inFrom),
+					geometry.Point(centre + target, inFrom),
+					geometry.Point(centre + target, begin),
+				],
+				RoundLabels(geometry, edge, line, (begin + end) / 2, horizontal));
+			(before, after) = round.After ? (before, line + (label / 2)) : (line - (label / 2), after);
+		}
+	}
+
+	/// <summary>
+	/// The greatest place across the layout direction, from the node's centre, where a link of <paramref name="links"/>
+	/// meets the node on the side after its layer, when <paramref name="upper"/>, or before it. Null without one.
+	/// </summary>
+	private static double? Last(Placement.Vertices vertices, List<int>? links, bool upper)
+	{
+		double? last = null;
+		foreach (var l in links ?? [])
+		{
+			var link = vertices.Links[l];
+			var at = upper ? link.UpperOffset : link.LowerOffset;
+			last = Math.Max(last ?? at, at);
+		}
+
+		return last;
+	}
+
+	/// <summary>The boxes of a round loop's labels: centred on <paramref name="line"/> across, and stacked along it, centred on <paramref name="middle"/>.</summary>
+	private static List<LayeredBox> RoundLabels(Placement.Geometry geometry, LayeredGraphEdge edge, double line, double middle, bool horizontal)
+	{
+		var boxes = new List<LayeredBox>(edge.Labels.Length);
+		var cursor = middle - (edge.Labels.Where(Labels.Sized).Sum(l => horizontal ? l.Width : l.Height) / 2);
+		foreach (var label in edge.Labels)
+		{
+			if (!Labels.Sized(label))
+			{
+				boxes.Add(default);
+				continue;
+			}
+
+			var (across, along) = horizontal ? (label.Height, label.Width) : (label.Width, label.Height);
+			var a = geometry.Point(line - (across / 2), cursor);
+			var b = geometry.Point(line + (across / 2), cursor + along);
+			boxes.Add(new LayeredBox(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Abs(b.X - a.X), Math.Abs(b.Y - a.Y)));
+			cursor += along;
+		}
+
+		return boxes;
+	}
+
+	/// <summary>The size of the edge's widest sized label across the layout direction, or 0 without one.</summary>
+	public static double LabelAcross(LayeredGraphEdge edge, bool horizontal)
+	{
+		var widest = 0.0;
+		foreach (var label in edge.Labels)
+		{
+			if (Labels.Sized(label))
+			{
+				widest = Math.Max(widest, horizontal ? label.Height : label.Width);
+			}
+		}
+
+		return widest;
 	}
 
 	/// <summary>Whether the edge is a self loop: its source and its target are one node.</summary>

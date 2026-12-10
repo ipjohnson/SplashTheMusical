@@ -484,6 +484,7 @@ internal static class SeparateRuns
 				part.Edges[i].TargetOnBorder = head == edge.Target && part.Edges[i].TargetOffset is not null;
 			}
 
+			RoundLoops(graph, crossings, own, part, horizontal);
 			for (var p = 0; p < (free?.Count ?? 0); p++)
 			{
 				part.Nodes[group.Count + crossed.Count + 1 + p].Port = free![p].Side;
@@ -582,6 +583,49 @@ internal static class SeparateRuns
 					};
 				}
 			}
+		}
+	}
+
+	/// <summary>
+	/// Sets <see cref="LayeredGraphEdge.Round"/> of each self loop of an <see cref="LayeredHierarchy.IncludeChildren"/>
+	/// container whose run has a port, that is whose border an edge crosses. ELK routes such a loop round the container
+	/// and a loop of a container without such an edge on one side, as the probe file <c>container-loop.txt</c> and
+	/// <c>state/e2e-state-diagram-v2-pr-check-v2-a-compound-state-should-be-able-to-link-to-itself</c> show. The loop
+	/// passes the side after the container across the layout direction when an edge enters it, and the side before it
+	/// when edges only leave it.
+	/// </summary>
+	private static void RoundLoops(LayeredGraph graph, Dictionary<(LayeredGraphEdge Edge, int Container), Crossing> crossings, List<(LayeredGraphEdge Edge, int Tail, int Head)> own, LayeredGraph part, bool horizontal)
+	{
+		for (var i = 0; i < own.Count; i++)
+		{
+			var container = own[i].Edge.Source;
+			if (own[i].Edge.Target != container || graph.Nodes[container].Children.Count == 0 || graph.IsSeparate(container))
+			{
+				continue;
+			}
+
+			var (crossed, entered) = (false, false);
+			foreach (var ((_, c), crossing) in crossings)
+			{
+				if (c == container)
+				{
+					crossed = true;
+					entered |= crossing.Side == LayeredPort.In;
+				}
+			}
+
+			if (!crossed)
+			{
+				continue;
+			}
+
+			var node = graph.Nodes[container];
+			var options = node.Options!;
+			var padding = options.Padding ?? LayeredPadding.Default;
+			var start = horizontal
+				? padding.Top + (options.Header is { Height: > 0 } header ? header.Height + EdgeFreePlacement.HeaderSpacing : 0) - (node.Height / 2)
+				: padding.Left - (node.Width / 2);
+			part.Edges[i].Round = new LayeredRoundLoop(entered, start, new Placement.Spacing(options).EdgeNode);
 		}
 	}
 
