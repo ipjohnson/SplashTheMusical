@@ -118,6 +118,35 @@ public sealed record LookOptions
 	/// under, whatever colour the fill is. Default: <c>null</c>, a flat fill.
 	/// </summary>
 	public LookSheen? Sheen { get; init; }
+
+	/// <summary>
+	/// How much a diagram in the <c>handDrawn</c> look draws, in each type that draws through STM's port of roughjs, such
+	/// as flowchart, state, class, ER, requirement, venn, use case and agentflow diagrams. Default:
+	/// <see cref="HandDrawnDetail.Exact"/>, which writes what mermaid.js writes.
+	/// </summary>
+	public HandDrawnDetail HandDrawnDetail { get; init; }
+}
+
+/// <summary>How much a diagram in the <c>handDrawn</c> look draws, which <see cref="LookOptions.HandDrawnDetail"/> gives.</summary>
+public enum HandDrawnDetail
+{
+	/// <summary>
+	/// Each roughjs call as mermaid.js makes it, so the strokes land where mermaid.js's do: an outline drawn twice, each
+	/// line of a hachure fill as two bowed curves, and each number in full.
+	/// </summary>
+	Exact,
+
+	/// <summary>
+	/// STM's own drawing, not mermaid.js's: the same sketchy outlines and hachure fills, in the same colours and at the
+	/// same angle and gap, written with a fraction of the characters. roughjs draws with <c>disableMultiStroke</c> and
+	/// <c>disableMultiStrokeFill</c>, so an outline is one rough stroke and each line of a fill one stroke. Each line of a
+	/// hachure, cross-hatch, zigzag or dashed fill is written as a straight line between the ends roughjs gives it, and
+	/// all of a fill's lines are one <c>path</c>. Each number of these paths has at most 2 decimals, and a command is
+	/// relative where that is shorter. A <c>handDrawnSeed</c> gives the same SVG on each render, as in
+	/// <see cref="Exact"/>, but not the same strokes as <see cref="Exact"/>, and a node's size can differ from it by the
+	/// strokes' reach.
+	/// </summary>
+	Light,
 }
 
 /// <summary>

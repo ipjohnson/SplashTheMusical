@@ -6,7 +6,8 @@ namespace SplashTheMusical.Rendering;
 /// <summary>
 /// Writes a roughjs drawable as <c>RoughSVG.draw</c> inserts it: a <c>g</c> with a <c>path</c> per op set, each with
 /// the stroke, fill and dash array roughjs sets, the attributes of <see cref="RoughSvg.Draw"/> written without a
-/// string per value. A value the writer's grammar refuses is left out.
+/// string per value. A value the writer's grammar refuses is left out. With <see cref="RoughOptions.Light"/> each
+/// <c>d</c> is <see cref="RoughLightPath"/>'s.
 /// </summary>
 internal static class RoughElements
 {
@@ -22,7 +23,16 @@ internal static class RoughElements
 		foreach (var drawing in drawable.Sets)
 		{
 			svg.StartElement(SvgName.Path);
-			svg.WriteAttribute(SvgName.D, new RoughPathData(drawing, o.Check, o.Budget), drawing.Ops.Count * RoughPathData.CharsPerOp);
+			if (o.Light)
+			{
+				var data = new RoughLightPathData(drawing, RoughLightPath.Straight(drawable, drawing), o.Check, o.Budget);
+				svg.WriteAttribute(SvgName.D, data, drawing.Ops.Count * RoughLightPath.CharsPerOp);
+			}
+			else
+			{
+				svg.WriteAttribute(SvgName.D, new RoughPathData(drawing, o.Check, o.Budget), drawing.Ops.Count * RoughPathData.CharsPerOp);
+			}
+
 			var paint = RoughSvg.Paint(drawable, drawing);
 			Checked(svg, SvgName.Stroke, paint.Stroke);
 			Number(svg, StrokeWidth, paint.StrokeWidth);

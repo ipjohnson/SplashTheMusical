@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Treemap;
@@ -9,8 +10,22 @@ namespace SplashTheMusical.Diagrams.Treemap;
 /// layout of <see cref="TreemapLayoutStep"/> and the renderer of <see cref="TreemapRenderer"/>, which port
 /// <c>renderer.ts</c>, and the styles of <see cref="TreemapStyles"/>.
 /// </summary>
-public sealed class TreemapModule : DiagramModule<TreemapDocument, TreemapLayout>, IDiagramStyles
+public sealed class TreemapModule : DiagramModule<TreemapDocument, TreemapLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => TreemapAnimation.Scope((TreemapDocument)document);
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => TreemapAnimation.Order((TreemapDocument)document, scope);
+
+	/// <remarks>No steps, and the biggest tiles ringed and breathing, or a build when no tile has a value.</remarks>
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
+		scope.Biggest.Count > 0 ? new(AnimationAuto.Highlight) { Lit = scope.Biggest } : new("build");
+
+	/// <remarks>A tile has its colour scale's fill and stroke, and a section its own fill and its peer scale's stroke.</remarks>
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+		TreemapAnimation.Target((TreemapLayout)layout, element);
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => TreemapAnimation.Place((TreemapLayout)layout, element);
+
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => TreemapStyles.Rules(config);
 
 	public override string DiagramType => "treemap";
@@ -25,11 +40,16 @@ public sealed class TreemapModule : DiagramModule<TreemapDocument, TreemapLayout
 
 	public override void Write(TreemapDocument document, StringBuilder output) => TreemapWriter.Write(document, output);
 
-	public override TreemapLayout Layout(TreemapDocument document, DiagramRenderContext context) => TreemapLayoutStep.Run(document, context);
+	public override TreemapLayout Layout(TreemapDocument document, DiagramRenderContext context)
+	{
+		var layout = TreemapLayoutStep.Run(document, context);
+		layout.Document = document;
+		return layout;
+	}
 
 	public override void Render(TreemapDocument document, TreemapLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		TreemapRenderer.Render(layout, svg, context.SvgId);
+		TreemapRenderer.Render(layout, svg, context.SvgId, context.Animation, context.States);
 	}
 }

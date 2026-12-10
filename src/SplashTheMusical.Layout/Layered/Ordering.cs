@@ -31,8 +31,15 @@ internal static class Ordering
 	/// <see cref="CycleBreaking.Ranked"/> from <see cref="LayeredGraphEdge.From"/> to <see cref="LayeredGraphEdge.To"/>.
 	/// An edge whose ends are in one layer takes no part.
 	/// </summary>
+	/// <param name="ports">
+	/// For the spikes of S9 in <c>docs/layered-layout/design.md</c>, the order of the graph's ports, or null. With
+	/// <see cref="PortOrder.Ranks"/>, a component's first layer of <see cref="LayeredPort.In"/> ports and last layer of
+	/// <see cref="LayeredPort.Out"/> ports start in the order of their ranks, and keep it through the sweeps when
+	/// <see cref="PortOrder.Keep"/> says so. With <see cref="PortOrder.CountPorts"/>, the sweeps count crossings at the
+	/// place of each link's port on a node with fixed ends.
+	/// </param>
 	/// <exception cref="LayeredException">An edge enters a layer before the one it leaves, so the layering has not run.</exception>
-	public static void Run(LayeredGraph graph)
+	public static void Run(LayeredGraph graph, PortOrder? ports = null)
 	{
 		var buffers = graph.Buffers;
 		graph.Dummies.Clear();
@@ -175,15 +182,20 @@ internal static class Ordering
 				view.Add(lists[(k * height) + layer]);
 			}
 
+			var (fixedFirst, fixedLast) = ports is not { Ranks: { } ranks } given ? (false, false)
+				: (Ranked(graph, view[0], LayeredPort.In, ranks) && given.Keep, Ranked(graph, view[^1], LayeredPort.Out, ranks) && given.Keep);
 			Sweep(
 				view,
 				up,
 				down,
 				position,
+				fixedFirst,
+				fixedLast,
 				offsets: offsets,
 				reversedFrom: graph.ModelOrder ? int.MaxValue : nodes,
 				linkUp: graph.ModelOrder ? linkUp : null,
-				buffers: buffers);
+				buffers: buffers,
+				countPorts: ports?.CountPorts ?? false);
 			for (var layer = 0; layer < height; layer++)
 			{
 				graph.Layers[layer].AddRange(view[layer]);
@@ -270,6 +282,43 @@ internal static class Ordering
 		}
 	}
 
+	/// <summary>
+	/// Whether every vertex of <paramref name="layer"/> is a port of side <paramref name="side"/>, and if so sorts them by
+	/// <paramref name="ranks"/>, stably, a NaN rank last.
+	/// </summary>
+	private static bool Ranked(LayeredGraph graph, List<int> layer, LayeredPort side, double[] ranks)
+	{
+		if (layer.Count == 0)
+		{
+			return false;
+		}
+
+		foreach (var vertex in layer)
+		{
+			if (vertex >= graph.Nodes.Count || graph.Nodes[vertex].Port != side)
+			{
+				return false;
+			}
+		}
+
+		for (var i = 1; i < layer.Count; i++)
+		{
+			var vertex = layer[i];
+			var j = i - 1;
+			while (j >= 0 && Key(layer[j]) > Key(vertex))
+			{
+				layer[j + 1] = layer[j];
+				j--;
+			}
+
+			layer[j + 1] = vertex;
+		}
+
+		return true;
+
+		double Key(int vertex) => double.IsNaN(ranks[vertex]) ? double.PositiveInfinity : ranks[vertex];
+	}
+
 	/// <summary>The least node of the component that is not a port, or <see cref="int.MaxValue"/> for none.</summary>
 	private static int Child(LayeredGraph graph, List<int> component)
 	{
@@ -302,6 +351,12 @@ internal static class Ordering
 
 		return to != from;
 	}
+
+	/// <summary>
+	/// What <see cref="Run"/> does with a run's ports: a rank for each node, a NaN rank last, or null for none; whether
+	/// the sweeps keep the ranked order; and whether they count crossings at each port.
+	/// </summary>
+	internal readonly record struct PortOrder(double[]? Ranks, bool Keep, bool CountPorts = false);
 
 	/// <summary>
 	/// The link of an edge's end to the node <see cref="End"/>: the <see cref="Link"/>th entry of the up or down list of
@@ -436,6 +491,7 @@ internal static class Ordering
 	/// <c>usecase/e2e-usecase-nightly-check-04-labels-and-notes</c>. Null to break every tie by the vertex numbers.
 	/// </param>
 	/// <param name="buffers">The arrays the sweeps work in, or null for new ones.</param>
+	/// <param name="countPorts">Whether the crossings that pick the kept order are counted at the places of <paramref name="offsets"/>.</param>
 	internal static void Sweep(
 		List<List<int>> order,
 		List<int>?[] up,
@@ -446,7 +502,8 @@ internal static class Ordering
 		(List<double>? Up, List<double>? Down)[]? offsets = null,
 		int reversedFrom = int.MaxValue,
 		int[]? linkUp = null,
-		LayeredScratch? buffers = null)
+		LayeredScratch? buffers = null,
+		bool countPorts = false)
 	{
 		buffers ??= new LayeredScratch();
 		var layers = order.Count;
@@ -473,7 +530,7 @@ internal static class Ordering
 			Array.Copy(first, third, total);
 		}
 
-		var sweep = new Sweeper(buffers, starts, layers, up, down, position, fixedFirst, fixedLast, offsets, reversedFrom, linkUp);
+		var sweep = new Sweeper(buffers, starts, layers, up, down, position, fixedFirst, fixedLast, offsets, reversedFrom, linkUp, countPorts && offsets is not null);
 		var (won, least) = (first, sweep.From(first, upFirst: false));
 		if (third is not null && least > 0 && sweep.From(third, upFirst: false, reverseTies: true) is var reversed && reversed < least)
 		{
@@ -505,7 +562,7 @@ internal static class Ordering
 		}
 
 		var flat = order.SelectMany(l => l).ToArray();
-		return new Sweeper(buffers, starts, order.Count, down, down, position, false, false, null, int.MaxValue, null).Crossings(flat);
+		return new Sweeper(buffers, starts, order.Count, down, down, position, false, false, null, int.MaxValue, null, false).Crossings(flat);
 	}
 
 	/// <summary>The sweeps of one call of <see cref="Sweep"/> on the layers <c>starts[i]</c> to <c>starts[i + 1]</c> of an order.</summary>
@@ -520,7 +577,8 @@ internal static class Ordering
 		bool fixedLast,
 		(List<double>? Up, List<double>? Down)[]? offsets,
 		int reversedFrom,
-		int[]? linkUp)
+		int[]? linkUp,
+		bool countPorts)
 	{
 		/// <summary>
 		/// <see cref="Sweeps"/> sweeps that alternate from <paramref name="upFirst"/>'s direction. The last order with the
@@ -624,6 +682,11 @@ internal static class Ordering
 		/// <summary>The crossings of the links between each pair of neighbouring layers.</summary>
 		public long Crossings(int[] order)
 		{
+			if (countPorts)
+			{
+				return PortCrossings(order);
+			}
+
 			long crossings = 0;
 			for (var layer = 0; layer + 1 < layers; layer++)
 			{
@@ -651,6 +714,72 @@ internal static class Ordering
 				}
 
 				crossings += BilayerCrossings(buffers, links, lowerCount);
+			}
+
+			return crossings;
+		}
+
+		/// <summary>
+		/// The crossings of the links between each pair of neighbouring layers, each end of a link at its vertex's place
+		/// plus the offset of its port, so that two links to different ports of one node cross when their other ends
+		/// are in the other order. Counted pair by pair.
+		/// </summary>
+		private long PortCrossings(int[] order)
+		{
+			long crossings = 0;
+			var links = new List<(double Upper, double Lower)>();
+			for (var layer = 0; layer + 1 < layers; layer++)
+			{
+				var (upper, lower) = (starts[layer], starts[layer + 1]);
+				var lowerCount = starts[layer + 2] - lower;
+				for (var i = 0; i < lowerCount; i++)
+				{
+					position[order[lower + i]] = i;
+				}
+
+				links.Clear();
+				for (var i = 0; i < lower - upper; i++)
+				{
+					var source = order[upper + i];
+					if (down[source] is not { } next)
+					{
+						continue;
+					}
+
+					for (var b = 0; b < next.Count; b++)
+					{
+						var target = next[b];
+						var upperKey = (double)i;
+						if (offsets![target].Up is { } added && up[target] is { } above)
+						{
+							var earlier = 0;
+							for (var k = 0; k < b; k++)
+							{
+								earlier += next[k] == target ? 1 : 0;
+							}
+
+							for (var a = 0; a < above.Count; a++)
+							{
+								if (above[a] == source && earlier-- == 0)
+								{
+									upperKey += added[a];
+									break;
+								}
+							}
+						}
+
+						links.Add((upperKey, position[target] + (offsets[source].Down?[b] ?? 0)));
+					}
+				}
+
+				for (var x = 0; x < links.Count; x++)
+				{
+					for (var y = x + 1; y < links.Count; y++)
+					{
+						var (p, q) = (links[x], links[y]);
+						crossings += (p.Upper < q.Upper && p.Lower > q.Lower) || (p.Upper > q.Upper && p.Lower < q.Lower) ? 1 : 0;
+					}
+				}
 			}
 
 			return crossings;

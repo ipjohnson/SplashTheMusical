@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/venn/vennRenderer.ts
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Venn;
@@ -14,7 +15,15 @@ namespace SplashTheMusical.Diagrams.Venn;
 /// </remarks>
 internal static class VennRenderer
 {
-	public static void Render(VennLayout layout, SvgWriter svg)
+	/// <param name="animation">
+	/// The animation of the stylesheet output, whose classes go on a group around each area and each area's text nodes,
+	/// or <c>null</c>.
+	/// </param>
+	/// <param name="states">
+	/// The states' overlays: the region a focus lights before each overlap, and the others on the areas after the text
+	/// nodes, or <c>null</c>.
+	/// </param>
+	public static void Render(VennLayout layout, SvgWriter svg, AnimationStylesheet? animation = null, StateDrawing? states = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -33,8 +42,16 @@ internal static class VennRenderer
 
 		svg.StartElement("g");
 		svg.WriteAttribute("transform", new SvgTranslate(0, layout.OffsetY));
+		var animates = svg.RecordsLayers || animation is not null || states is not null;
 		foreach (var area in layout.Areas)
 		{
+			var id = animates ? VennAnimation.Id(area.Sets) : null;
+			if (id is not null && area.Sets.Count > 1 && states is not null)
+			{
+				WriteRegion(svg, states, id, layout, area);
+			}
+
+			var animated = Begin(svg, id, animation);
 			svg.StartElement("g");
 			svg.WriteAttribute("class", area.ClassName);
 			svg.WriteAttribute("data-venn-sets", string.Join('_', area.Sets));
@@ -72,6 +89,7 @@ internal static class VennRenderer
 			svg.EndElement();
 
 			svg.EndElement();
+			End(svg, id, animated);
 		}
 
 		if (layout.HasTextNodes)
@@ -80,10 +98,95 @@ internal static class VennRenderer
 			svg.WriteAttribute("class", "venn-text-nodes");
 			foreach (var textArea in layout.TextAreas)
 			{
+				var id = animates ? TextAreaId(layout, textArea) : null;
+				var animated = Begin(svg, id, animation);
 				WriteTextArea(textArea, svg);
+				End(svg, id, animated);
 			}
 
 			svg.EndElement();
+		}
+
+		if (states is not null)
+		{
+			WriteStates(layout, svg, states);
+		}
+
+		svg.EndElement();
+	}
+
+	private static bool Begin(SvgWriter svg, string? id, AnimationStylesheet? animation)
+	{
+		if (id is null)
+		{
+			return false;
+		}
+
+		svg.BeginLayer(id);
+		return AnimationStylesheet.StartGroup(svg, animation?.ClassOf(id));
+	}
+
+	private static void End(SvgWriter svg, string? id, bool animated)
+	{
+		if (id is not null)
+		{
+			AnimationStylesheet.EndGroup(svg, animated);
+			svg.EndLayer();
+		}
+	}
+
+	// Out of Render's loops, so a render that does not animate allocates no closure for these lambdas.
+	private static void WriteRegion(SvgWriter svg, StateDrawing states, string id, VennLayout layout, VennAreaDrawing area) =>
+		states.WriteRegion(svg, id, writer => WriteRegion(writer, layout, area));
+
+	private static string? TextAreaId(VennLayout layout, VennTextAreaDrawing textArea) =>
+		layout.Areas.Any(a => a.Sets.SequenceEqual(textArea.Sets)) ? VennAnimation.Id(textArea.Sets) : null;
+
+	/// <summary>
+	/// The region of an overlap a focus lights: its outline filled once in each of its sets' fills at the set's
+	/// <c>fill-opacity</c>, as the circles under it are filled before the focus dims them.
+	/// </summary>
+	private static void WriteRegion(SvgWriter svg, VennLayout layout, VennAreaDrawing area)
+	{
+		foreach (var set in area.Sets)
+		{
+			if (layout.Areas.FirstOrDefault(a => a.Sets is [var only] && only == set) is not { Fill: { } fill } circle || !SvgValues.IsAllowedPaint(fill))
+			{
+				continue;
+			}
+
+			svg.StartElement("path");
+			svg.WriteAttribute("d", area.Path);
+			svg.WriteAttribute("fill", fill);
+			svg.WriteAttribute("fill-opacity", VennAnimation.Opacity(circle.FillOpacity));
+			svg.WriteAttribute("stroke", "none");
+			svg.EndElement();
+		}
+	}
+
+	// The state actions' drawings on the areas, after the text nodes, so none is drawn over them.
+	private static void WriteStates(VennLayout layout, SvgWriter svg, StateDrawing states)
+	{
+		var drawn = new List<(string Id, Rendering.Shapes.ShapeBounds Box)>();
+		foreach (var area in layout.Areas)
+		{
+			var id = VennAnimation.Id(area.Sets);
+			if (states.Draws(id) && VennAnimation.Box(area) is { } box)
+			{
+				drawn.Add((id, box));
+			}
+		}
+
+		if (drawn.Count == 0)
+		{
+			return;
+		}
+
+		svg.StartElement("g");
+		svg.WriteAttribute("class", "stm-states");
+		foreach (var (id, box) in drawn)
+		{
+			states.WriteOn(svg, id, (box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2, box.Width, box.Height);
 		}
 
 		svg.EndElement();

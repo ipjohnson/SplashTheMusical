@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/treemap/renderer.ts
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Treemap;
@@ -18,7 +19,12 @@ internal static class TreemapRenderer
 {
 	private const double SectionHeaderHeight = 25;
 
-	public static void Render(TreemapLayout layout, SvgWriter svg, string svgId)
+	/// <param name="animation">
+	/// The animation of the stylesheet output, whose classes go on a group around each section and each tile, or
+	/// <c>null</c>.
+	/// </param>
+	/// <param name="states">The states' overlays, drawn on the sections and the tiles after the tiles, or <c>null</c>.</param>
+	public static void Render(TreemapLayout layout, SvgWriter svg, string svgId, AnimationStylesheet? animation = null, StateDrawing? states = null)
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
@@ -37,14 +43,81 @@ internal static class TreemapRenderer
 		svg.StartElement("g");
 		svg.WriteAttribute("transform", $"translate(0, {layout.TitleHeight})");
 		svg.WriteAttribute("class", "treemapContainer");
+		var ids = svg.RecordsLayers || animation is not null || states is not null ? layout.AnimationIds : null;
 		foreach (var section in layout.Sections)
 		{
+			var id = section is { Node: { } node, Label: not null } ? ids?.GetValueOrDefault(node) : null;
+			var animated = Begin(svg, id, animation);
 			Section(section, svg, svgId);
+			End(svg, id, animated);
 		}
 
 		foreach (var leaf in layout.Leaves)
 		{
+			var id = leaf.Node is { } node ? ids?.GetValueOrDefault(node) : null;
+			var animated = Begin(svg, id, animation);
 			Leaf(leaf, svg, svgId);
+			End(svg, id, animated);
+		}
+
+		if (states is not null && ids is not null)
+		{
+			WriteStates(layout, svg, ids, states);
+		}
+
+		svg.EndElement();
+	}
+
+	private static bool Begin(SvgWriter svg, string? id, AnimationStylesheet? animation)
+	{
+		if (id is null)
+		{
+			return false;
+		}
+
+		svg.BeginLayer(id);
+		return AnimationStylesheet.StartGroup(svg, animation?.ClassOf(id));
+	}
+
+	private static void End(SvgWriter svg, string? id, bool animated)
+	{
+		if (id is not null)
+		{
+			AnimationStylesheet.EndGroup(svg, animated);
+			svg.EndLayer();
+		}
+	}
+
+	// The state actions' drawings on the tiles and the shown sections, after every tile, so none is drawn over them.
+	private static void WriteStates(TreemapLayout layout, SvgWriter svg, IReadOnlyDictionary<TreemapNode, string> ids, StateDrawing states)
+	{
+		var boxes = new List<(string Id, TreemapBox Box)>();
+		foreach (var section in layout.Sections)
+		{
+			if (section is { Node: { } node, Label: not null } && ids.TryGetValue(node, out var id) && states.Draws(id))
+			{
+				boxes.Add((id, section.Box));
+			}
+		}
+
+		foreach (var leaf in layout.Leaves)
+		{
+			if (leaf.Node is { } node && ids.TryGetValue(node, out var id) && states.Draws(id))
+			{
+				boxes.Add((id, leaf.Box));
+			}
+		}
+
+		if (boxes.Count == 0)
+		{
+			return;
+		}
+
+		svg.StartElement("g");
+		svg.WriteAttribute("class", "stm-states");
+		foreach (var (id, box) in boxes)
+		{
+			states.WriteOn(svg, id, box.X + (box.Width / 2), box.Y + (box.Height / 2), box.Width, box.Height);
 		}
 
 		svg.EndElement();

@@ -110,6 +110,7 @@ string dark = mermaid.RenderSvg("flowchart LR\n  a --> b", new RenderOptions { L
 | `Options.CornerRadius` | Rounded corners on the outlines mermaid.js draws square |
 | `Options.LayeredSpacing` | A factor on the spacing of the `elk` engine |
 | `Options.Shadow`, `Options.Sheen` | A soft shadow under each node and a gradient over its fill, drawn without a `filter` |
+| `Options.HandDrawnDetail` | `Light` draws the `handDrawn` look with single sketchy strokes and straight hatch lines, in a fraction of the characters, as [Light handDrawn drawing](/guide/looks#light-handdrawn-drawing) describes |
 
 ## What STM guarantees
 

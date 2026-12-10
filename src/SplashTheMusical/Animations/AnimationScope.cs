@@ -216,6 +216,12 @@ internal sealed class AnimationScope
 		}
 	}
 
+	/// <summary>
+	/// The elements a focus lights the region of, such as a Venn diagram's overlaps, whose own drawing has no fill: while a
+	/// focus lights one and dims other elements, a <see cref="StateOverlayKind.Region"/> overlay fills its region.
+	/// </summary>
+	public IReadOnlyList<ScopeElement> Regions { get; private init; } = [];
+
 	/// <summary>The value each bar of an XY chart shows, by its element's id, which <c>set</c> grows it from, or none.</summary>
 	public IReadOnlyDictionary<string, double> Values { get; private init; } = new Dictionary<string, double>(StringComparer.Ordinal);
 
@@ -506,6 +512,7 @@ internal sealed class AnimationScope
 		AnimationPlan? plan = null,
 		IReadOnlyList<ScopeElement>? lowest = null,
 		IReadOnlyList<ScopeElement>? biggest = null,
+		IReadOnlyList<ScopeElement>? regions = null,
 		IReadOnlyDictionary<string, double>? values = null)
 	{
 		var scope = new AnimationScope(typeName)
@@ -514,6 +521,7 @@ internal sealed class AnimationScope
 			Plan = plan,
 			Lowest = lowest ?? [],
 			Biggest = biggest ?? [],
+			Regions = regions ?? [],
 			Values = values ?? new Dictionary<string, double>(StringComparer.Ordinal),
 		};
 		scope._endWord = endWord;
@@ -542,6 +550,8 @@ internal sealed class AnimationScope
 	/// Whether each edge's source id is its number from 1, so <c>&lt;n&gt;</c> names one and
 	/// <c>&lt;first&gt;..&lt;last&gt;</c> a range of them.
 	/// </param>
+	/// <param name="biggest">The elements the highlight <c>biggest</c> picks, such as a sankey diagram's biggest flows.</param>
+	/// <param name="lowest">The elements the highlight <c>lowest</c> picks.</param>
 	public static AnimationScope Graph(
 		string typeName,
 		IEnumerable<ScopeElement> elements,
@@ -550,7 +560,8 @@ internal sealed class AnimationScope
 		bool numbered = false,
 		IReadOnlyDictionary<string, IReadOnlyList<ScopeBranch>>? branches = null,
 		AnimationBoard? board = null,
-		IReadOnlyList<ScopeElement>? biggest = null)
+		IReadOnlyList<ScopeElement>? biggest = null,
+		IReadOnlyList<ScopeElement>? lowest = null)
 	{
 		var scope = new AnimationScope(typeName)
 		{
@@ -559,6 +570,7 @@ internal sealed class AnimationScope
 			Branches = branches ?? new Dictionary<string, IReadOnlyList<ScopeBranch>>(StringComparer.Ordinal),
 			Board = board,
 			Biggest = biggest ?? [],
+			Lowest = lowest ?? [],
 		};
 		foreach (var element in elements)
 		{
