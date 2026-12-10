@@ -63,12 +63,10 @@ e2e-state-diagram-v2-nightly-check-basic-states-neo-look-redux-theme	L3
 e2e-state-diagram-v2-nightly-check-should-render-edge-labels-correctly	L3
 e2e-state-diagram-v2-pr-check-composite-with-a-loop-starts-on-its-start-state	L3
 e2e-state-diagram-v2-pr-check-should-render-edge-labels-correctly-with-multiple-transitions	L3
-e2e-state-diagram-v2-pr-check-v2-a-compound-state-should-be-able-to-link-to-itself	L3
 mermaider-spec-state-branching-transitions	L3
 mermaider-state-notes	L3
 parser-statediagram-019	L3
 parser-statediagram-v2-019	L3
-parser-statediagram-v2-028	L3
 bug #61
 e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-handdrawn-look-redux-color-theme	L3
 e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-handdrawn-look-redux-dark-color-theme	L3

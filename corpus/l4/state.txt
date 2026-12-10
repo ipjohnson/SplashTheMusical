@@ -158,7 +158,7 @@ state/e2e-state-diagram-v2-nightly-check-v2-width-of-compound-state-should-grow-
 state/e2e-state-diagram-v2-pr-check-can-have-styles-applied	pass
 state/e2e-state-diagram-v2-pr-check-composite-with-a-loop-starts-on-its-start-state	fail
 state/e2e-state-diagram-v2-pr-check-should-render-edge-labels-correctly-with-multiple-transitions	fail
-state/e2e-state-diagram-v2-pr-check-v2-a-compound-state-should-be-able-to-link-to-itself	fail
+state/e2e-state-diagram-v2-pr-check-v2-a-compound-state-should-be-able-to-link-to-itself	pass
 state/e2e-state-diagram-v2-pr-check-v2-handle-transition-from-one-state-in-a-composite-state-to-a-composite-state	pass
 state/e2e-state-diagram-v2-pr-check-v2-should-render-a-long-descriptions-instead-of-id-when-available	pass
 state/e2e-state-diagram-v2-pr-check-v2-should-render-a-state-with-a-note	pass
@@ -418,7 +418,7 @@ state/parser-statediagram-v2-024	pass
 state/parser-statediagram-v2-025	pass
 state/parser-statediagram-v2-026	pass
 state/parser-statediagram-v2-027	pass
-state/parser-statediagram-v2-028	fail
+state/parser-statediagram-v2-028	pass
 state/parser-statediagram-v2-029	pass
 state/parser-statediagram-v2-030	pass
 state/parser-statenoteedge-001	pass

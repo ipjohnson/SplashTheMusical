@@ -342,7 +342,8 @@ internal sealed class LayeredGraphEdge(string id, int source, int target, Layere
 	/// <summary>
 	/// Where the edge ends on its source, from the centre of the source across the layout direction, when the end is
 	/// fixed: where the edge leaves an <see cref="LayeredHierarchy.IncludeChildren"/> container the source stands for in
-	/// <see cref="SeparateRuns"/>. Null when <see cref="Ports"/> spreads the end over the side.
+	/// <see cref="SeparateRuns"/>, or where a self loop that runs round its container leaves it, as
+	/// <see cref="SelfLoops.Rounds"/> says. Null when <see cref="Ports"/> spreads the end over the side.
 	/// </summary>
 	public double? SourceOffset { get; set; }
 
@@ -366,6 +367,7 @@ internal sealed class LayeredGraphEdge(string id, int source, int target, Layere
 
 	/// <summary>Whether <see cref="TargetOffset"/> fixes where the edge ends on its target's border, as <see cref="SourceOnBorder"/> says.</summary>
 	public bool TargetOnBorder { get; set; }
+
 }
 
 /// <summary>A dummy node of <see cref="LayeredGraph.Dummies"/>: where a long edge crosses a layer.</summary>
