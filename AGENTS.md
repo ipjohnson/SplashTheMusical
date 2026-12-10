@@ -104,7 +104,8 @@ These come from sections 3 and 6 of the plan. The build and the tests enforce wh
   written slower for a target. [docs/transpile/subset.md](docs/transpile/subset.md) holds the rule: a construct is in
   the subset when that document gives its lowering to each target and the transpiler emits it. `Span` and `stackalloc`
   are in it. `src/SplashTheMusical.Common` is written in the subset, and `TranspileTests` fails on a construct the
-  transpiler refuses. A pull request that widens the subset adds the lowering to the document, the three emitters and
+  transpiler refuses. STM is three units in every language, `layout`, `rrk` and `stm`, each over the ones it uses, and
+  a type's name is its own in all of them. A pull request that widens the subset adds the lowering to the document, the three emitters and
   a sample every target runs.
 - Renderers write SVG only through `SvgWriter`, which throws on an element or attribute outside `SvgValues`. A renderer
   that needs a new one adds it to `SvgValues.Elements` or `SvgValues.Attributes`. A value of numbers is an interpolated
