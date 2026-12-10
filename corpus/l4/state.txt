@@ -22,11 +22,11 @@ state/docs-stateDiagram-020	pass
 state/docs-stateDiagram-021	pass
 state/docs-stateDiagram-022	pass
 state/e2e-state-diagram-nightly-check-a-simple-state-diagram-neo-look-neo-dark-theme	pass
-state/e2e-state-diagram-nightly-check-a-simple-state-diagram-neo-look-neo-theme	fail
+state/e2e-state-diagram-nightly-check-a-simple-state-diagram-neo-look-neo-theme	pass
 state/e2e-state-diagram-nightly-check-a-simple-state-diagram-neo-look-redux-dark-theme	pass
 state/e2e-state-diagram-nightly-check-a-simple-state-diagram-neo-look-redux-theme	pass
 state/e2e-state-diagram-nightly-check-a-state-with-a-note-neo-look-neo-dark-theme	pass
-state/e2e-state-diagram-nightly-check-a-state-with-a-note-neo-look-neo-theme	fail
+state/e2e-state-diagram-nightly-check-a-state-with-a-note-neo-look-neo-theme	pass
 state/e2e-state-diagram-nightly-check-a-state-with-a-note-neo-look-redux-dark-theme	pass
 state/e2e-state-diagram-nightly-check-a-state-with-a-note-neo-look-redux-theme	pass
 state/e2e-state-diagram-nightly-check-dark-theme	pass
@@ -81,7 +81,7 @@ state/e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-redux-
 state/e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-redux-dark-color-theme	pass
 state/e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-redux-dark-theme	pass
 state/e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-redux-theme	pass
-state/e2e-state-diagram-v2-nightly-check-concurrent-states-neo-look-neo-dark-theme	fail
+state/e2e-state-diagram-v2-nightly-check-concurrent-states-neo-look-neo-dark-theme	pass
 state/e2e-state-diagram-v2-nightly-check-concurrent-states-neo-look-neo-theme	pass
 state/e2e-state-diagram-v2-nightly-check-concurrent-states-neo-look-redux-dark-theme	pass
 state/e2e-state-diagram-v2-nightly-check-concurrent-states-neo-look-redux-theme	pass
@@ -116,7 +116,7 @@ state/e2e-state-diagram-v2-nightly-check-special-state-types-neo-look-neo-theme	
 state/e2e-state-diagram-v2-nightly-check-special-state-types-neo-look-redux-dark-theme	pass
 state/e2e-state-diagram-v2-nightly-check-special-state-types-neo-look-redux-theme	pass
 state/e2e-state-diagram-v2-nightly-check-states-with-descriptions-neo-look-neo-dark-theme	pass
-state/e2e-state-diagram-v2-nightly-check-states-with-descriptions-neo-look-neo-theme	fail
+state/e2e-state-diagram-v2-nightly-check-states-with-descriptions-neo-look-neo-theme	pass
 state/e2e-state-diagram-v2-nightly-check-states-with-descriptions-neo-look-redux-dark-theme	pass
 state/e2e-state-diagram-v2-nightly-check-states-with-descriptions-neo-look-redux-theme	pass
 state/e2e-state-diagram-v2-nightly-check-user-styled-composite-containers-redux-color-theme	pass

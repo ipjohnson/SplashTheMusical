@@ -259,6 +259,34 @@ public class StateRenderTests
 		Tag(svg, "<rect class=\"inner\"").Should().NotContain(" rx=");
 	}
 
+	// insertLookDefs writes the gradient for every layout. The shared neo rules stroke the states and the end state's ring
+	// with it, and the state template's neo rule strokes a composite state's frames with it.
+	[Test]
+	[Arguments("neo", "#0042eb", "#eb0042")]
+	[Arguments("neo-dark", "#0042eb", "#eb0042")]
+	public void TheNeoThemeWritesTheGradientTheNodesAreStrokedWith(string theme, string start, string stop)
+	{
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(
+			$"---\nconfig:\n  look: neo\n  theme: {theme}\n---\nstateDiagram-v2\n  [*] --> Idle\n  state Busy {{\n    Run --> Done\n  }}\n  Idle --> Busy\n  Busy --> [*]\n"));
+
+		svg.Should().Contain("<linearGradient id=\"mermaid-gradient\" gradientUnits=\"objectBoundingBox\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"0%\">"
+			+ $"<stop offset=\"0%\" stop-color=\"{start}\" stop-opacity=\"1\"/><stop offset=\"100%\" stop-color=\"{stop}\" stop-opacity=\"1\"/></linearGradient>");
+		svg.Should().Contain("#mermaid [data-look=\"neo\"].node rect,#mermaid [data-look=\"neo\"].cluster rect,#mermaid [data-look=\"neo\"].node polygon{stroke:url(#mermaid-gradient);");
+		svg.Should().Contain("#mermaid [data-look=\"neo\"].statediagram-cluster rect{fill:");
+		svg.Should().Contain(";stroke:url(#mermaid-gradient);stroke-width:");
+	}
+
+	[Test]
+	public void AThemeWithoutUseGradientWritesNoGradientAndScopesItsShadow()
+	{
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(
+			"---\nconfig:\n  look: neo\n  theme: redux\n---\nstateDiagram-v2\n  state Busy {\n    Run --> Done\n  }\n"));
+
+		svg.Should().NotContain("<linearGradient");
+		svg.Should().NotContain("-gradient)");
+		svg.Should().Contain("#mermaid [data-look=\"neo\"].statediagram-cluster rect.outer{filter:url(#mermaid-drop-shadow);}");
+	}
+
 	// The start tag that holds the text.
 	private static string Tag(string svg, string text)
 	{

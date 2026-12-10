@@ -166,6 +166,16 @@ public class UsecaseRenderTests
 		}
 	}
 
+	// insertLookDefs writes the gradient for every layout, and the neo look's rules stroke the shapes with it.
+	[Test]
+	public void TheNeoThemeWritesTheGradientTheShapesAreStrokedWith()
+	{
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("---\nconfig:\n  look: neo\n  theme: neo\n---\nusecase-beta\nactor Customer\nBrowse(\"Browse catalogue\")\nCustomer --> Browse\n"));
+
+		svg.Should().Contain("<linearGradient id=\"mermaid-gradient\"");
+		svg.Should().Contain("stroke:url(#mermaid-gradient)");
+	}
+
 	[Test]
 	public void AnEmptyDiagramDrawsNothing()
 	{

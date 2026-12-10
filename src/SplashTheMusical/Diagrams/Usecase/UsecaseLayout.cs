@@ -142,6 +142,7 @@ internal static class UsecaseLayoutStep
 		{
 			Theme = config.Theme,
 			Markers = MarkerDiagram.Usecase,
+			Gradient = FlowchartStyles.LookGradient(config),
 			EdgeLabelFontSize = EdgeLabelFontSize,
 			EdgeLabelBackground = EdgeLabelBackground.Of(Theme(config, "edgeLabelBackground"), Theme(config, "edgeLabelBackground"), measure.EdgeHtmlLabels),
 		};

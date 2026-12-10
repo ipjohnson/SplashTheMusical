@@ -12,8 +12,7 @@ namespace SplashTheMusical.Diagrams.State;
 /// </summary>
 /// <remarks>
 /// The template's <c>rx</c> and <c>ry</c> declarations are not in the stylesheet's property list, so the renderer writes
-/// <see cref="Corners"/> on the frames as attributes. Its <c>url(&lt;id&gt;-gradient)</c> stroke and <c>url(&lt;id&gt;-drop-shadow)</c>
-/// filter have no <c>#</c>, so a browser drops them, and STM leaves them out. The stylesheet takes no <c>$=</c>
+/// <see cref="Corners"/> on the frames as attributes. The stylesheet takes no <c>$=</c>
 /// attribute selector, so <c>[id$="-barbEnd"]</c> is the marker's own id, and the <c>dependencyStart</c> and
 /// <c>dependencyEnd</c> rule, for markers a state diagram never draws, is left out.
 /// </remarks>
@@ -84,10 +83,9 @@ internal static class StateStyles
 		rules.Add(Rule(
 			["[data-look=\"neo\"].statediagram-cluster rect"],
 			Theme("fill", "mainBkg"),
-			gradient ? null : Either("stroke", "stateBorder", "nodeBorder"),
+			gradient ? CssDeclaration.WithReference("stroke", string.Empty, "-gradient", string.Empty) : Either("stroke", "stateBorder", "nodeBorder"),
 			CssDeclaration.FromTheme("stroke-width", neoWidth)));
-		var shadow = Option("dropShadow") is { } dropShadow && PreambleParser.IsTruthy(dropShadow) ? PreambleParser.ToJsString(dropShadow) : "none";
-		rules.Add(Rule(["[data-look=\"neo\"].statediagram-cluster rect.outer"], CssDeclaration.FromTheme("filter", shadow)));
+		rules.Add(Rule(["[data-look=\"neo\"].statediagram-cluster rect.outer"], MermaidStylesheet.Shadow(Option("dropShadow"))));
 		return rules;
 	}
 
