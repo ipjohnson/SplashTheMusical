@@ -72,6 +72,13 @@ internal static class RoughSvg
 		};
 	}
 
+	/// <summary>
+	/// The <c>d</c> of one op set of <paramref name="drawable"/>: <see cref="OpsToPath"/>'s, or with
+	/// <see cref="RoughOptions.Light"/> <see cref="RoughLightPath"/>'s.
+	/// </summary>
+	public static string DrawnPath(RoughDrawable drawable, RoughOpSet drawing) =>
+		drawable.Options.Light ? RoughLightPath.Format(drawing, RoughLightPath.Straight(drawable, drawing)) : OpsToPath(drawing);
+
 	/// <summary><c>opsToPath</c> without fixed decimals.</summary>
 	/// <param name="check">Ticked once per op, or <c>null</c> for no check.</param>
 	/// <param name="budget">Reads the path's length before each op, or <c>null</c> for no limit.</param>

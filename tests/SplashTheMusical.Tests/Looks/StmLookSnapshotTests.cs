@@ -63,7 +63,7 @@ public class StmLookSnapshotTests
 	}
 
 	/// <summary>The text with each number rounded to two decimals and line endings as <c>\n</c>.</summary>
-	private static string Normalized(string svg)
+	internal static string Normalized(string svg)
 	{
 		svg = svg.ReplaceLineEndings("\n");
 		var text = new StringBuilder(svg.Length);

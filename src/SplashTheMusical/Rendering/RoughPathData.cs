@@ -65,3 +65,15 @@ internal readonly struct RoughPathData(RoughOpSet drawing, LayoutCheck check, Ro
 
 	public override string ToString() => SvgText.Format(this);
 }
+
+/// <summary>
+/// The <c>d</c> of one op set in the light drawing, the text of <see cref="RoughLightPath.TryFormat"/>, written into the
+/// writer's buffer.
+/// </summary>
+internal readonly struct RoughLightPathData(RoughOpSet drawing, bool straight, LayoutCheck check, RoughStrokeBudget budget) : ISvgValue
+{
+	public bool TryFormat(Span<char> destination, out int written) =>
+		RoughLightPath.TryFormat(drawing, straight, destination, check, budget, out written);
+
+	public override string ToString() => SvgText.Format(this);
+}
