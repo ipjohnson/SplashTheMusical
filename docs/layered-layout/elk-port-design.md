@@ -146,7 +146,7 @@ direction every row is written anew in the new engine. The verdict says how far 
 | 21 | before P4 | `intermediate.InLayerConstraintProcessor` | 106 | Moves in-layer `TOP` and `BOTTOM` nodes to the ends of their layer. | every graph | none | port |
 | 22 | before P4 | `intermediate.LabelAndNodeSizeProcessor` | 229 + 6,123 | Places ports and node labels and sizes nodes through `alg.common.nodespacing`. | every graph | `Ports`, `Placement` | patch |
 | 23 | before P4 | `intermediate.InnermostNodeMarginCalculator` | 68 | Sets each node's margins from its ports and labels. | every graph | `Placement` | patch |
-| 24 | before P4 | `intermediate.SelfLoopRouter` | 112 | Routes self loops in slots round their node and widens its margins. | self loops | `SelfLoops` | equal already |
+| 24 | before P4 | `intermediate.SelfLoopRouter` | 112 | Routes self loops in slots round their node and widens its margins. | self loops | `SelfLoops` | patch |
 | 25 | before P4 | `intermediate.EndLabelPreprocessor` | 487 | Places head and tail labels beside their ports and widens the node's margins. | end labels | `Labels` | patch |
 | 26 | before P4 | `intermediate.LabelDummySwitcher` | 756 | Moves a label dummy to the middle layer of its long edge. | centre labels | `Labels` | patch |
 | 27 | before P4 | `intermediate.LabelSideSelector` | 463 | Chooses the side of its edge each label goes on. | centre or end labels | `Labels` | patch |
@@ -177,14 +177,31 @@ counterpart.
 The verdicts rest on the measures of `mise run stages` and `mise run baseline`, and on the three lists of the
 conformance project:
 
-- With no stage held still, the engine passed the four measures of `ElkLayoutComparer` on 2,746 of the 3,059 calls with a
-  layered recording on 2026-12-10, as elk-port.md records. The other 313 differed first by boxes (127), by order (115),
-  by layers (56) and by bends (15).
-- `ElkEngineEntriesTests` holds each stage at a floor: S1 at 98%; S2 on flat graphs at 98% to 99% by type; S5 at 98%
-  of the flowchart, state, ER and requirement recordings, 99.4% of agentflow's and 96.2% of usecase's; S7 at 100% of
-  the flat self loops; and "Same order" of the whole engine at 98% over every recording. A verdict of "equal already"
-  is a stage these floors and the lists below leave without a miss of its own.
+- `mise run baseline`, run for this design on the 2,426 committed recordings, gives the engine all four measures of
+  `ElkLayoutComparer` on 2,296 (94.6%). The other 130 differ first by boxes (61), by order (38), by layers (17) and by
+  bends (14). elk-port.md's count of 2,746 of 3,059 includes the third-party cases.
+- `mise run stages`, which holds the stages before each one at ELK's result, gives the engine's entry of each stage
+  these shares, all, flat and nested:
 
+  | Stage | Measure | All | Flat | Nested |
+  |---|---|---:|---:|---:|
+  | S1 | Same reversed edges | 98.9% (92 of 93) | 100.0% | 97.8% |
+  | S2 | Same layers | 99.5% (1,703 of 1,711) | 99.6% | 99.3% |
+  | S3 | Same order | 92.1% (781 of 848) | 96.2% | 81.5% |
+  | S4 | Same route ends | 91.1% (1,515 of 1,663) | 100.0% | 62.2% |
+  | S5 | Boxes and canvas | 99.0% (2,366 of 2,391) | 99.6% | 96.5% |
+  | S6 | Same bends | 94.2% (1,601 of 1,700) | 99.8% | 77.4% |
+  | S7 | Same self-loop bends | 94.9% (37 of 39) | 100.0% | 75.0% |
+  | S8 | Label boxes | 98.0% (819 of 836) | 100.0% | 87.9% |
+  | S9 | Cluster boxes | 99.0% (516 of 521) | n/a | 99.0% |
+  | S0 | Same component order | 99.5% (381 of 383) | 99.4% | 100.0% |
+  | E | All four, every graph | 94.8% (2,296 of 2,422) | 97.2% | 86.1% |
+
+  The whole engine gives all four on 95.2% of the 124 graphs with a separate container, and on neither of the 2 graphs
+  with an edge across a separate container's border.
+- These shares pass with ELK's tolerances: a box that overlaps ELK's by 80% and a route with ELK's number of bends.
+  A verdict of "equal already" is a stage whose measure misses no case of its own on flat graphs. None of the stages
+  is known to give ELK's numbers exactly.
 - `Fixtures/elk-order.txt` lists 44 cases. Under #418, 36 have an order that changes with `randomSeed` and 6 have one
   that does not, which no rule of the engine gives. Under #425, 2 have their layers differ first. They fall to rows 13
   to 18 of the table.
@@ -549,8 +566,9 @@ cases.
 Each row is one pull request of up to about 800 changed lines, tests included. Rows 1 to 4 build the model, the
 fixtures and the driver that every stage uses. From row 5, each stage is built and scored with the stages before it held
 at ELK's state from the logs and the recordings, as `ElkEngineEntries` does today, so rows whose "Depends on" is met can
-run in parallel. The stage rows are ordered by the cases they clear: the current engine's 313 differences are 127 by
-boxes, 115 by order, 56 by layers and 15 by bends, so placement comes first, then ordering, layering and routing. Nested
+run in parallel. The stage rows are ordered by the cases they clear: of the current engine's 130 differences on the
+committed recordings, 61 are first by boxes, 38 by order, 17 by layers and 14 by bends, and elk-port.md's 313 over the
+third-party cases too rank in the same order. So placement comes first, then ordering, layering and routing. Nested
 graphs, separate runs, `elk.box` and the budget follow, and the last row switches STM over.
 
 "Flat calls" are the recorded calls without a container, and "nested calls" the others. A share is of the calls a
