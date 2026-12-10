@@ -114,6 +114,7 @@ internal static class StateLayoutStep
 			Theme = config.Theme,
 			Markers = MarkerDiagram.State,
 			StateCorners = StateStyles.Corners(config, measure.Look),
+			Gradient = FlowchartStyles.LookGradient(config),
 
 			// An HTML label's span and p have the .edgeLabel background, and an SVG label's rect the .edgeLabel .label rect fill.
 			EdgeLabelBackground = EdgeLabelBackground.Of(
