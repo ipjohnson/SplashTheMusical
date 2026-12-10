@@ -40,6 +40,7 @@ internal sealed class FlowchartMeasure
 	private readonly bool _markdownAutoWrap;
 
 	private readonly HashSet<string> _boxedClasses = new(StringComparer.Ordinal);
+	private readonly IReadOnlyList<FlowchartClass> _classes;
 
 	/// <param name="nodeLabels">
 	/// The <c>wrappingWidth</c> and <c>minWidth</c> the diagram's <c>getData</c> gives its nodes, or <c>null</c> for
@@ -63,6 +64,7 @@ internal sealed class FlowchartMeasure
 			}
 		}
 
+		_classes = classes ?? [];
 		SvgId = svgId;
 		DiagramType = diagramType;
 		Look = config.Look ?? "classic";
@@ -120,6 +122,12 @@ internal sealed class FlowchartMeasure
 
 	/// <summary>The padding a diagram's <c>.labelBkg</c> rule gives each side of an HTML edge label, which widens its box.</summary>
 	public double EdgeLabelPaddingX { get; init; }
+
+	/// <summary>
+	/// The class of the group mermaid.js draws every node and edge in, such as the block renderer's <c>block</c>. A
+	/// classDef of that name reaches the <c>span</c> of every label through its <c>.class span</c> rule.
+	/// </summary>
+	public string? LabelGroupClass { get; init; }
 
 	/// <summary>
 	/// Whether a node's SVG label starts at x 0, as in a diagram whose styles give its labels no <c>text-anchor</c>, such
@@ -204,7 +212,7 @@ internal sealed class FlowchartMeasure
 		var pictured = node.Shape is "icon" or "iconCircle" or "iconRounded" or "iconSquare" or "imageSquare";
 		var measurer = new LabelMeasurer(this, lines, node.Label.Length > 0)
 		{
-			ExtraLines = NodeHtmlLabels && EdgeHtmlLabels && lines.Count > 0 && BoxedSpan(node.Classes) ? 2 : 0,
+			ExtraLines = NodeHtmlLabels && EdgeHtmlLabels && lines.Count > 0 && (BoxedSpan(node.Classes) || BoxedSpan(LabelGroupClass ?? "")) ? 2 : 0,
 			Inset = NodeHtmlLabels && pictured && lines.Count > 0 ? PicturedLabelPadding : 0,
 			Pictured = pictured,
 			Images = NodeHtmlLabels ? FlowchartLabels.Images(node.Label) : default,
@@ -321,9 +329,11 @@ internal sealed class FlowchartMeasure
 		var box = EdgeHtmlLabels
 			? FlowchartLabelText.Measure(FlowchartLabelText.Lines(edge.Label, edge.LabelType, true, _markdownAutoWrap), font, DefaultWrapWidth, 0, true)
 			: FlowchartLabelText.MeasureSvg(FlowchartLabels.SvgLines(edge.Label, edge.LabelType), font, DefaultWrapWidth, 0, edge.Label.Length > 0);
-		if (EdgeLabelPaddingX > 0 && EdgeHtmlLabels && box.HasText)
+		// The theme makes an edge label's p inline, so the padding and margin of its span widen the label and add no line.
+		var inset = EdgeHtmlLabels && box.HasText ? (EdgeLabelPaddingX * 2) + GroupInset() : 0;
+		if (inset != 0)
 		{
-			box = new FlowchartLabelBox(box.Lines, box.Width + (EdgeLabelPaddingX * 2), box.Height, box.LineHeight, box.Html);
+			box = new FlowchartLabelBox(box.Lines, box.Width + inset, box.Height, box.LineHeight, box.Html);
 		}
 
 		edge.LabelBox = box;
@@ -379,6 +389,106 @@ internal sealed class FlowchartMeasure
 		var value = declaration.AsSpan(colon + 1).Trim();
 		var boxing = property is "border" or "border-left" or "border-right" or "border-width" or "padding" or "padding-left" or "padding-right" or "margin" or "margin-left" or "margin-right";
 		return boxing && value.Length > 0 && value[0] != '0' && !value.StartsWith("none", StringComparison.OrdinalIgnoreCase);
+	}
+
+	/// <summary>The left and right padding and margin the last classDef named <see cref="LabelGroupClass"/> gives a label's span.</summary>
+	private double GroupInset()
+	{
+		if (LabelGroupClass is null)
+		{
+			return 0;
+		}
+
+		for (var i = _classes.Count - 1; i >= 0; i--)
+		{
+			if (_classes[i].Id == LabelGroupClass)
+			{
+				return InlineInset(_classes[i].Styles);
+			}
+		}
+
+		return 0;
+	}
+
+	/// <summary>
+	/// The left and right padding and margin, in px, that the declarations give an inline box. A later declaration of a
+	/// side replaces an earlier one, and a value that is not in px counts as 0.
+	/// </summary>
+	private static double InlineInset(List<string> styles)
+	{
+		var (paddingLeft, paddingRight, marginLeft, marginRight) = (0.0, 0.0, 0.0, 0.0);
+		foreach (var style in styles)
+		{
+			var colon = style.IndexOf(':', StringComparison.Ordinal);
+			if (colon < 0)
+			{
+				continue;
+			}
+
+			var property = style.AsSpan(0, colon).Trim();
+			var value = style.AsSpan(colon + 1);
+			var bang = value.IndexOf('!');
+			value = (bang < 0 ? value : value[..bang]).Trim();
+			switch (property)
+			{
+				case "padding":
+					(paddingLeft, paddingRight) = Sides(value);
+					break;
+				case "padding-left":
+					paddingLeft = Pixels(value);
+					break;
+				case "padding-right":
+					paddingRight = Pixels(value);
+					break;
+				case "margin":
+					(marginLeft, marginRight) = Sides(value);
+					break;
+				case "margin-left":
+					marginLeft = Pixels(value);
+					break;
+				case "margin-right":
+					marginRight = Pixels(value);
+					break;
+			}
+		}
+
+		return paddingLeft + paddingRight + marginLeft + marginRight;
+	}
+
+	/// <summary>The left and right sides of a shorthand of one to four lengths, such as <c>4px 8px</c>.</summary>
+	private static (double Left, double Right) Sides(ReadOnlySpan<char> value)
+	{
+		Span<double> lengths = stackalloc double[4];
+		var count = 0;
+		foreach (var range in value.SplitAny(' ', '\t'))
+		{
+			if (value[range].Length == 0)
+			{
+				continue;
+			}
+
+			if (count == lengths.Length)
+			{
+				return (0, 0);
+			}
+
+			lengths[count++] = Pixels(value[range]);
+		}
+
+		return count switch
+		{
+			1 => (lengths[0], lengths[0]),
+			2 or 3 => (lengths[1], lengths[1]),
+			4 => (lengths[3], lengths[1]),
+			_ => (0, 0),
+		};
+	}
+
+	private static double Pixels(ReadOnlySpan<char> length)
+	{
+		length = length.Trim();
+		var number = length.EndsWith("px", StringComparison.Ordinal) ? length[..^2] : length is "0" ? length : [];
+		return double.TryParse(number, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : 0;
 	}
 
 	private static bool Truthy(double? value) => value is { } number && number != 0 && !double.IsNaN(number);
@@ -495,7 +605,12 @@ internal sealed class FlowchartMeasure
 
 			if (ExtraLines > 0)
 			{
-				Box = new FlowchartLabelBox(Box.Lines, Box.Width, Box.Height + (ExtraLines * Box.LineHeight), Box.LineHeight, Box.Html) { LineShifts = Box.LineShifts };
+				// Half the extra lines are above the label's p.
+				Box = new FlowchartLabelBox(Box.Lines, Box.Width, Box.Height + (ExtraLines * Box.LineHeight), Box.LineHeight, Box.Html)
+				{
+					LineShifts = Box.LineShifts,
+					Inset = Box.Inset + (ExtraLines / 2 * Box.LineHeight),
+				};
 			}
 
 			if (Images.WithSource + Images.WithoutSource > 0)

@@ -660,7 +660,7 @@ internal static class FlowchartRenderer
 		}
 
 		svg.StartElement("g");
-		svg.WriteAttribute("class", "block");
+		svg.WriteAttribute("class", Block.BlockLayoutStep.GroupClass);
 
 		// The state writers' lambdas allocate their closures on entry, so a still render does not call them.
 		if (states is not null)
