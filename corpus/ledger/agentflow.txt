@@ -1,9 +1,7 @@
 # The parity ledger of agentflow. corpus/ledger/README.md describes it.
 bug #452
-# The layered engine orders or places these differently from ELK. Drawn from ELK's recorded result, they pass L3, and
-# docs-agentflow-012 asks for the container algorithm elk.rectpacking, which the engine leaves out.
+# The layered engine orders or places these differently from ELK. Drawn from ELK's recorded result, they pass L3.
 docs-agentflow-005	L3
-docs-agentflow-012	L3
 e2e-agentflow-pr-check-13-should-render-the-short-input-form	L3
 e2e-agentflow-visual-check-03-edges	L3
 e2e-agentflow-visual-check-15-support-triage	L3
@@ -12,4 +10,9 @@ e2e-agentflow-visual-check-15-support-triage-default-theme	L3
 e2e-agentflow-visual-check-15-support-triage-redux-color-theme	L3
 e2e-agentflow-visual-check-15-support-triage-redux-dark-color-theme	L3
 parser-agentflow-global-003	L3
+bug #687
+# docs-agentflow-012 asks for the container algorithm elk.rectpacking, which the engine leaves out.
+docs-agentflow-012	L3
+bug #688
+# ELK runs the edge from a task to a flow two levels up that holds it around to the flow's top border.
 parser-diagnostics-001	L3

@@ -30,7 +30,14 @@ test('groups open issues by the case their title starts with', async () => {
 			{ number: 9, title: '[pie/a] labels overlap' },
 			{ number: 4, title: '[pie/a] wrong colour' },
 			{ number: 5, title: 'no case' },
+			{ number: 7, title: '[pie/b]' },
 		]),
-		{ 'pie/a': [4, 9] },
+		{
+			'pie/a': [
+				{ number: 4, title: 'wrong colour' },
+				{ number: 9, title: 'labels overlap' },
+			],
+			'pie/b': [{ number: 7, title: '' }],
+		},
 	)
 })

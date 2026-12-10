@@ -5,13 +5,14 @@
 import fs from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
+// Each issue is its number and its title without the case it starts with.
 export function issuesByCase(issues) {
 	const byCase = {}
 	for (const { number, title } of issues) {
-		const name = /^\[([^\]]+)\]/.exec(title ?? '')?.[1]
-		if (name) (byCase[name] ??= []).push(number)
+		const match = /^\[([^\]]+)\]\s*(.*)$/s.exec(title ?? '')
+		if (match) (byCase[match[1]] ??= []).push({ number, title: match[2].trim() })
 	}
-	for (const numbers of Object.values(byCase)) numbers.sort((a, b) => a - b)
+	for (const list of Object.values(byCase)) list.sort((a, b) => a.number - b.number)
 	return byCase
 }
 
