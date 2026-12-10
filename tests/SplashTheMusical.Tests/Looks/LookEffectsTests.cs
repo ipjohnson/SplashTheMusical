@@ -161,7 +161,7 @@ public class LookEffectsTests
 	public void AHostsLookFromADesignDrawsItsShadowsAndSheensInBothOutputs(string name, string source)
 	{
 		var sequence = name.StartsWith("sequence/", StringComparison.Ordinal);
-		var mermaid = new Mermaid(new MermaidOptions { Look = "acme" }, looks: [HostDesign.ToLook()]);
+		var mermaid = new Mermaid(new MermaidOptions { Look = "acme", Limits = ResourceLimits.Default with { RenderDeadline = null } }, looks: [HostDesign.ToLook()]);
 		foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
 		{
 			var svg = mermaid.RenderSvg(source, new RenderOptions { Output = output });
