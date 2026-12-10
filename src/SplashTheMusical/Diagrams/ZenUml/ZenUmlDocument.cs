@@ -99,7 +99,9 @@ public sealed class ZenUmlAssignment
 
 /// <summary>
 /// A sync message, <c>message</c>: <c>assignment? ((from -&gt;)? to .)? func (; | { block })?</c>, such as
-/// <c>ret = A-&gt;B.method(x) { … }</c>.
+/// <c>ret = A-&gt;B.method(x) { … }</c>. A message whose <c>messageBody</c> ANTLR's recovery left empty, at the end of a
+/// <c>{</c> that is never closed, has no assignment, receiver or signature, and @zenuml/core draws it as a self-call
+/// with an empty label.
 /// </summary>
 public sealed class ZenUmlMessage : ZenUmlStatement
 {

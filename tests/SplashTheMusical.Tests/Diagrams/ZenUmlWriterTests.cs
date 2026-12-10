@@ -99,6 +99,22 @@ public class ZenUmlWriterTests
 		DocumentDump.Lines(Mermaid.Default.Parse(written)).Should().Equal(DocumentDump.Lines(document));
 	}
 
+	// No source parses to a message with nothing in it outside the recovery at the end of an unclosed block. A method
+	// named "" draws the same self-call with an empty label.
+	[Test]
+	public void WritesAMessageWithNothingInItAsAMethodNamedAnEmptyString()
+	{
+		var document = new ZenUmlDocument
+		{
+			Statements = [new ZenUmlFragment(ZenUmlFragmentKind.Section) { Statements = [new ZenUmlMessage { Comment = "loop" }, new ZenUmlMessage { Signature = "go" }] }],
+		};
+
+		var written = Mermaid.Default.Write(document);
+
+		written.Should().Be("zenuml\n  section {\n    //loop\n    \"\"\n    go\n  }\n");
+		Mermaid.Default.Write(Mermaid.Default.Parse(written)).Should().Be(written);
+	}
+
 	[Test]
 	public void WritesAStatementWithoutBracesBeforeTheNextBranch()
 	{

@@ -283,5 +283,131 @@ public class ZenUmlParserTests
 		}
 	}
 
+	// In an unclosed braceBlock, messageBody's prediction of `B.go` stays open to the end between `fromTo func?` and
+	// `func`, and fails there. The first failure reads an empty message. The second, at the same token, consumes `B .`
+	// into another empty message, and `go` is read again. Both empty messages start at `B`, so both carry its comment.
+	[Test]
+	public void ReadsAMessageWhosePredictionFailsAtTheEndOfAnUnclosedBlockAsMermaidJsDoes()
+	{
+		var document = Parse("zenuml{//loop\nB.go");
+
+		document.Declarations.Should().BeEmpty();
+		var section = (ZenUmlFragment)document.Statements.Single();
+		section.Kind.Should().Be(ZenUmlFragmentKind.Section);
+		var messages = section.Statements!.Cast<ZenUmlMessage>().ToList();
+		messages.Select(m => (m.Comment, m.Assignment, m.From, m.To, m.Signature, m.Statements)).Should().Equal(
+			[(Comment: "loop", Assignment: null, From: null, To: null, Signature: null, Statements: null),
+			("loop", null, null, null, null, null),
+			(null, null, null, null, "go", null)]);
+	}
+
+	// The expected values are @zenuml/core 3.50.1's trees. A failed messageBody's tokens are error nodes, which draw
+	// nothing, and a failed stat, such as the two of `A->B.go`, has no statement of STM's model.
+	[Test]
+	[Arguments("{\nB.go()", "section{message[], message[], message[go()]}")]
+	[Arguments("{\nB.go\n", "section{message[], message[], message[go]}")]
+	[Arguments("{\nx = B.go", "section{message[x=], message[], message[], message[go]}")]
+	[Arguments("{\nint x = B.go", "section{message[intx=], message[], message[], message[go]}")]
+	[Arguments("{\nA->B.go", "section{message[], message[], message[go]}")]
+	[Arguments("{\nA->B.", "section{message[B.]}")]
+	[Arguments("{\nB.go()\nC.x", "section{message[B.go()], message[], message[], message[x]}")]
+	[Arguments("{\nB.x.y", "section{message[], message[], message[], message[], message[y]}")]
+	[Arguments("{\nB.go().x", "section{message[], message[], message[go().x]}")]
+	[Arguments("{\ngo.x", "section{message[], message[], message[x]}")]
+	[Arguments("{\nA.m()\n  .go", "section{message[], message[], message[m().go]}")]
+	[Arguments("{\nA->B.go()", "section{message[A->B.], message[go()]}")]
+	[Arguments("{\nA->B.go.x", "section{message[A->B.], message[], message[], message[x]}")]
+	[Arguments("{\nx = go", "section{message[x=], message[go]}")]
+	[Arguments("{\nx = go().x", "section{message[x=], message[go().x]}")]
+	[Arguments("{\nx = A->B.go()", "section{message[x=], message[A->B.], message[go()]}")]
+	[Arguments("{\nif(x) B.go", "section{alt[if(x)], message[], message[], message[go]}")]
+	[Arguments("{\n{\nB.go", "section{section{message[], message[], message[go]}}")]
+	public void ReadsTheRecoveryAtTheEndOfAnUnclosedBlockAsMermaidJsDoes(string source, string expected)
+	{
+		Describe(Parse("zenuml\n" + source).Statements).Should().Be(expected);
+	}
+
+	// A token after the message that both alternatives read, or the end of the diagram outside a block, decides it.
+	[Test]
+	[Arguments("{\nB.go;", "section{message[B.go]}")]
+	[Arguments("{\nB.go\n}", "section{message[B.go]}")]
+	[Arguments("{\nB.go\nreturn", "section{message[B.go], return}")]
+	[Arguments("{\nB.", "section{message[B.]}")]
+	[Arguments("B.go", "message[B.go]")]
+	[Arguments("A->B.go", "message[A->B.go]")]
+	[Arguments("x = B.go", "message[x=B.go]")]
+	[Arguments("{\nA.m(){\n}", "section{message[A.m()]{}}")]
+	[Arguments("{\nif(x){}else if(y){}", "section{alt[if(x)]{}elseif(y){}}")]
+	public void ReadsAMessageThatEndsBeforeTheEndOfAnUnclosedBlockAsBefore(string source, string expected)
+	{
+		Describe(Parse("zenuml\n" + source).Statements).Should().Be(expected);
+	}
+
+	// The prediction of an optional braceBlock whose `{` is never closed fails at the end in both alternatives, and
+	// ANTLR takes the one that leaves the rule, so the `{` starts a section.
+	[Test]
+	[Arguments("A.m(){\nB.go", "message[A.m()], section{message[], message[], message[go]}")]
+	[Arguments("A.m() {\n  B.n()", "message[A.m()], section{message[], message[], message[n()]}")]
+	[Arguments("A.m(){", "message[A.m()], section{}")]
+	[Arguments("A.m()\n{", "message[A.m()], section{}")]
+	[Arguments("A.m(){\nB.n(){", "message[A.m()], section{message[B.n()], section{}}")]
+	[Arguments("{\nB.go {", "section{message[B.go], section{}}")]
+	[Arguments("new A(){", "creation[newA()], section{}")]
+	[Arguments("if(x){\nB.go", "alt[if(x)], section{message[], message[], message[go]}")]
+	[Arguments("if(x){A.m()}else{", "alt[if(x)]{message[A.m()]}else, section{}")]
+	[Arguments("while(x){\nA.m()", "while(x), section{message[], message[], message[m()]}")]
+	[Arguments("while{", "while, section{}")]
+	[Arguments("par{", "par, section{}")]
+	[Arguments("opt\n{", "opt, section{}")]
+	[Arguments("section{", "section, section{}")]
+	[Arguments("critical(x){", "critical(x){}")]
+	[Arguments("section(x){", "section(x){}")]
+	[Arguments("try{", "try{}")]
+	public void ReadsAnUnclosedBraceAfterAStatementAsASectionAsMermaidJsDoes(string source, string expected)
+	{
+		Describe(Parse("zenuml\n" + source).Statements).Should().Be(expected);
+	}
+
+	// The prediction of `else if` fails when its block is never closed, or when it reaches the end of an unclosed
+	// block. The alt's recovery consumes `else`, and `if` starts another alt.
+	[Test]
+	[Arguments("if(x){A.m()}else if(y){A.m()", "alt[if(x)]{message[A.m()]}, alt[if(y)], section{message[], message[], message[m()]}")]
+	[Arguments("if(x){}else if(y){", "alt[if(x)]{}, alt[if(y)], section{}")]
+	[Arguments("{\nif(x){}else if(y)", "section{alt[if(x)]{}, alt[if(y)]}")]
+	[Arguments("if(x){}else if(y)", "alt[if(x)]{}elseif(y)")]
+	public void ReadsAnElseIfWhosePredictionFailsAsMermaidJsDoes(string source, string expected)
+	{
+		Describe(Parse("zenuml\n" + source).Statements).Should().Be(expected);
+	}
+
+	/// <summary>The statements as the text of their tokens, as <c>getText</c> gives a parse tree's, without spaces.</summary>
+	private static string Describe(IEnumerable<ZenUmlStatement> statements) => string.Join(", ", statements.Select(Describe));
+
+	private static string Describe(ZenUmlStatement statement) => statement switch
+	{
+		ZenUmlMessage m => $"message[{Assigned(m.Assignment)}{(m.From is null ? "" : m.From + "->")}{(m.To is null ? "" : m.To + ".")}{Compact(m.Signature)}]{Block(m.Statements)}",
+		ZenUmlCreation c => $"creation[{Assigned(c.Assignment)}new{c.Constructor}{(c.Parameters is null ? "" : $"({c.Parameters})")}]{Block(c.Statements)}",
+		ZenUmlAlt a => $"alt[if({a.Condition})]{Block(a.Statements)}{string.Concat(a.ElseIfs.Select(b => $"elseif({b.Condition}){Block(b.Statements)}"))}{(a.Else is null ? "" : "else" + Block(a.Else.Statements))}",
+		ZenUmlFragment f => $"{Keyword(f.Kind)}{(f.Condition is null ? "" : $"({f.Condition})")}{Block(f.Statements)}",
+		ZenUmlTry t => $"try{Block(t.Statements)}",
+		ZenUmlReturn r => $"return{r.Expression}",
+		_ => statement.GetType().Name,
+	};
+
+	private static string Assigned(ZenUmlAssignment? assignment) => assignment is null ? "" : $"{assignment.Type}{assignment.Assignee}=";
+
+	private static string Block(List<ZenUmlStatement>? statements) => statements is null ? "" : $"{{{Describe(statements)}}}";
+
+	private static string? Compact(string? text) => text?.Replace(" ", "", StringComparison.Ordinal).Replace("\n", "", StringComparison.Ordinal);
+
+	private static string Keyword(ZenUmlFragmentKind kind) => kind switch
+	{
+		ZenUmlFragmentKind.Loop => "while",
+		ZenUmlFragmentKind.Opt => "opt",
+		ZenUmlFragmentKind.Par => "par",
+		ZenUmlFragmentKind.Critical => "critical",
+		_ => "section",
+	};
+
 	private static ZenUmlDocument Parse(string source) => (ZenUmlDocument)Mermaid.Default.Parse(source.ReplaceLineEndings("\n"));
 }

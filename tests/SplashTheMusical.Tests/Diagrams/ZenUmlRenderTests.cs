@@ -46,12 +46,22 @@ public class ZenUmlRenderTests
 		    }
 		  }
 		  == Phase two ==
-		  while(more) { Customer->Api: again }
-		  opt(maybe) { Api->Db: maybe }
-		  par { Api->Gate: a
-		    Api->Brain: b }
-		  critical(lock) { Api->Thing: c }
-		  section(s1) { Api->Store: d }
+		  while(more) {
+		    Customer->Api: again
+		  }
+		  opt(maybe) {
+		    Api->Db: maybe
+		  }
+		  par {
+		    Api->Gate: a
+		    Api->Brain: b
+		  }
+		  critical(lock) {
+		    Api->Thing: c
+		  }
+		  section(s1) {
+		    Api->Store: d
+		  }
 		  ref(Other, Api, Db)
 		""";
 
@@ -142,8 +152,8 @@ public class ZenUmlRenderTests
 	[Test]
 	public void NestedFragmentsWidenTheFrame()
 	{
-		var flat = Layout("zenuml\nA->B: x\nif(c) { A->B: y }\n");
-		var nested = Layout("zenuml\nA->B: x\nif(c) { while(d) { A->B: y } }\n");
+		var flat = Layout("zenuml\nA->B: x\nif(c) {\n  A->B: y\n}\n");
+		var nested = Layout("zenuml\nA->B: x\nif(c) {\n  while(d) {\n    A->B: y\n  }\n}\n");
 
 		flat.ContentX.Should().Be(21);
 		nested.ContentX.Should().Be(31);
