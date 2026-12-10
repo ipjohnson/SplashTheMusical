@@ -27,7 +27,7 @@ internal static class StageBytes
 			foreach (var stage in LayeredStages.Names.Where(s => LayeredStages.Applies(c, s)))
 			{
 				var graphs = LayeredStages.Prepare(c, stage, reused: true);
-				var bytes = Bytes(() => LayeredStages.Run(stage, c, graphs));
+				var bytes = PairedTiming.Bytes(() => LayeredStages.Run(stage, c, graphs));
 				line.Add(string.Create(CultureInfo.InvariantCulture, $"{stage}={bytes}"));
 				if (LayeredStages.Added.Contains(stage))
 				{
@@ -36,24 +36,12 @@ internal static class StageBytes
 			}
 
 			var scratch = new DagreScratch();
-			var dagre = Bytes(() => LayoutCases.Dagre(c, scratch));
+			var dagre = PairedTiming.Bytes(() => LayoutCases.Dagre(c, scratch));
 			line.Add(string.Create(CultureInfo.InvariantCulture, $"sum={sum}"));
 			line.Add(string.Create(CultureInfo.InvariantCulture, $"dagre={dagre}"));
 			Console.WriteLine(string.Join('\t', line));
 		}
 
 		return 0;
-	}
-
-	private static long Bytes(Func<object> call)
-	{
-		for (var i = 0; i < 3; i++)
-		{
-			GC.KeepAlive(call());
-		}
-
-		var before = GC.GetAllocatedBytesForCurrentThread();
-		GC.KeepAlive(call());
-		return GC.GetAllocatedBytesForCurrentThread() - before;
 	}
 }

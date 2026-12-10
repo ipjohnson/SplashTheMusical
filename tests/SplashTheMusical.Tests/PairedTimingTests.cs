@@ -11,11 +11,28 @@ public class PairedTimingTests
 		PairedTiming.Median([4, 1, 3, 2]).Should().Be(2.5);
 	}
 
+	// The runtime has one no-GC region at a time, and Allocations starts them on other test threads.
 	[Test]
+	[NotInParallel]
 	public void BytesAreWhatOneCallAllocates()
 	{
 		PairedTiming.Bytes(() => null).Should().Be(0);
 		PairedTiming.Bytes(() => new byte[1000]).Should().Be(1024);
+	}
+
+	[Test]
+	[NotInParallel]
+	public void BytesThrowsWhenACollectionEndsEachRegion()
+	{
+		var calls = 0;
+		Throws<InvalidOperationException>(() => PairedTiming.Bytes(() =>
+		{
+			calls++;
+			GC.Collect();
+			return null;
+		})).Message.Should().Be("A collection ended each of 10 no-GC regions, so no call was counted without one.");
+
+		calls.Should().Be(13);
 	}
 
 	[Test]
