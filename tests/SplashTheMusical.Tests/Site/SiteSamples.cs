@@ -61,6 +61,7 @@ public static class SiteSamples
 	[
 		"SplashTheMusical",
 		"SplashTheMusical.Layout",
+		"ReindeerRenderingKernel",
 		"SplashTheMusical.Layout.Sugiyama",
 		"Sugiyama",
 		"Microsoft.Extensions.DependencyInjection",
