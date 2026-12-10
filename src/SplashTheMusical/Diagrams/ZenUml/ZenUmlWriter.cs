@@ -179,6 +179,10 @@ internal static class ZenUmlWriter
 	{
 		switch (statement)
 		{
+			case ZenUmlMessage { Assignment: null, To: null, Signature: null, Statements: null }:
+				// Only ANTLR's recovery reads a message with nothing in it. A method named "" draws the same.
+				output.Append("\"\"");
+				break;
 			case ZenUmlMessage message:
 				Assignment(message.Assignment, output);
 				if (message.To is { } to)

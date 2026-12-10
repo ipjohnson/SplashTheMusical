@@ -44,6 +44,15 @@ namespace SplashTheMusical.Diagrams.ZenUml;
 /// as ANTLR's single token deletion skips it. Before the decision of <c>prog</c>, ANTLR's <c>sync</c> deletes a first
 /// token <c>prog</c> cannot start with when the second can, and otherwise <c>prog</c>'s recovery consumes the whole
 /// input, as it does when the decision's prediction fails. The document is then empty.
+/// <para>
+/// A <c>{</c> that is never closed ends the input inside a <c>braceBlock</c>, where every alternative needs a
+/// <c>}</c>. An optional <c>braceBlock</c> whose <c>{</c> is never closed fails in both alternatives at the end, and
+/// ANTLR takes the one that leaves the rule, so the <c>{</c> starts a <c>section</c>. Inside such a block, a decision
+/// whose alternatives stay open to the end fails with no alternative: <c>messageBody</c> for <c>to . func</c>, the
+/// <c>(fromTo func? | func)?</c> after an assignment, <c>stat</c> for <c>from -&gt; to .</c> and <c>else if</c>.
+/// <see cref="Recover"/> then follows ANTLR's <c>DefaultErrorStrategy.recover</c>. The shapes come from
+/// <c>@zenuml/core</c>'s parser trees, since the parser does not run ANTLR's prediction.
+/// </para>
 /// </summary>
 internal ref struct ZenUmlParser
 {
@@ -56,6 +65,13 @@ internal ref struct ZenUmlParser
 	private int _at;
 	private int _depth;
 	private int? _emptyName;
+
+	/// <summary>The positions in <see cref="_visible"/> of the <c>{</c> tokens that no <c>}</c> closes, in order.</summary>
+	private PooledList<int> _unclosed;
+
+	/// <summary>ANTLR's <c>lastErrorIndex</c> and <c>lastErrorStates</c>, which a matched token clears.</summary>
+	private int _errorAt;
+	private Decision _errorDecisions;
 
 	private PooledStringTable _names;
 	private PooledList<char> _scratch;
@@ -72,10 +88,21 @@ internal ref struct ZenUmlParser
 		_guard = ResourceGuard.Start(text, context);
 		_cursor = new SourceCursor(text);
 		_visible = new PooledList<int>(all.Length);
+		_unclosed = new PooledList<int>(4);
+		_errorAt = -1;
 		for (var i = 0; i < all.Length; i++)
 		{
 			if (all[i].IsVisible)
 			{
+				if (all[i].Kind == Kind.OpenBrace)
+				{
+					_unclosed.Add(_visible.Count);
+				}
+				else if (all[i].Kind == Kind.CloseBrace && _unclosed.Count > 0)
+				{
+					_unclosed.Truncate(_unclosed.Count - 1);
+				}
+
 				_visible.Add(i);
 			}
 		}
@@ -133,6 +160,7 @@ internal ref struct ZenUmlParser
 	private void Dispose()
 	{
 		_visible.Dispose();
+		_unclosed.Dispose();
 		_names.Dispose();
 		_scratch.Dispose();
 		_statements.Dispose();
@@ -631,6 +659,14 @@ internal ref struct ZenUmlParser
 		_cursor.Advance(Math.Min(start.Start, _text.Length) - _cursor.Position);
 		_guard.Statement(_cursor);
 		var comment = Comment();
+		if (_depth > 0 && FailsAtEnd() is not Decision.None and var decision)
+		{
+			Recover(decision);
+			return decision == Decision.Stat ? null : new ZenUmlMessage { Comment = comment };
+		}
+
+		_errorAt = -1;
+		_errorDecisions = Decision.None;
 		switch (Peek)
 		{
 			case Kind.If:
@@ -643,12 +679,17 @@ internal ref struct ZenUmlParser
 					Kind.Critical => ZenUmlFragmentKind.Critical,
 					_ => ZenUmlFragmentKind.Loop,
 				};
-				var condition = Peek == Kind.OpenParen ? ParExpr() : null;
-				return new ZenUmlFragment(kind) { Comment = comment, Condition = condition, Statements = OptionalBlock() };
+				var parenthesized = Peek == Kind.OpenParen;
+				var condition = parenthesized ? ParExpr() : null;
+
+				// par, opt and critical need their block after a parExpr. A loop's block is optional either way.
+				var statements = parenthesized && kind != ZenUmlFragmentKind.Loop ? BlockIfAny() : OptionalBlock();
+				return new ZenUmlFragment(kind) { Comment = comment, Condition = condition, Statements = statements };
 			case Kind.Section:
 				Take();
 				string? atom = null;
-				if (Peek == Kind.OpenParen)
+				var hasAtom = Peek == Kind.OpenParen;
+				if (hasAtom)
 				{
 					Take();
 					if (IsAtom(Peek))
@@ -662,7 +703,7 @@ internal ref struct ZenUmlParser
 					}
 				}
 
-				return new ZenUmlFragment(ZenUmlFragmentKind.Section) { Comment = comment, Condition = atom, Statements = OptionalBlock() };
+				return new ZenUmlFragment(ZenUmlFragmentKind.Section) { Comment = comment, Condition = atom, Statements = hasAtom ? BlockIfAny() : OptionalBlock() };
 			case Kind.OpenBrace:
 				return new ZenUmlFragment(ZenUmlFragmentKind.Section) { Comment = comment, Statements = Block() };
 			case Kind.Ref:
@@ -732,6 +773,13 @@ internal ref struct ZenUmlParser
 		var mark = _branches.Count;
 		while (Peek == Kind.Else && PeekAt(1) == Kind.If)
 		{
+			if (ElseIfFails())
+			{
+				// alt's recovery consumes `else`, which cannot follow a stat, and stops at `if`.
+				Take();
+				break;
+			}
+
 			Take();
 			Take();
 			var elseIfCondition = Peek == Kind.OpenParen ? ParExpr() : null;
@@ -751,20 +799,20 @@ internal ref struct ZenUmlParser
 	private ZenUmlTry ParseTry(string? comment)
 	{
 		Take();
-		var statements = OptionalBlock() ?? [];
+		var statements = BlockIfAny() ?? [];
 		var mark = _branches.Count;
 		while (Peek == Kind.Catch)
 		{
 			Take();
 			var parameters = Peek == Kind.OpenParen ? Invocation() : null;
-			_branches.Add(new ZenUmlBranch { Condition = parameters, Statements = OptionalBlock() ?? [] });
+			_branches.Add(new ZenUmlBranch { Condition = parameters, Statements = BlockIfAny() ?? [] });
 		}
 
 		List<ZenUmlStatement>? @finally = null;
 		if (Peek == Kind.Finally)
 		{
 			Take();
-			@finally = OptionalBlock() ?? [];
+			@finally = BlockIfAny() ?? [];
 		}
 
 		return new ZenUmlTry { Comment = comment, Statements = statements, Catches = ListFrom(ref _branches, mark), Finally = @finally };
@@ -815,6 +863,12 @@ internal ref struct ZenUmlParser
 				return ParseCreation(comment, assignment);
 			}
 
+			if (_depth > 0 && AfterAssignmentEnd() is > 0 and var rest && PeekAt(rest) == Kind.EndOfFile)
+			{
+				Recover(Decision.AssignedBody);
+				return new ZenUmlMessage { Comment = comment, Assignment = assignment };
+			}
+
 			string? from = null, fromEmoji = null, to = null, toEmoji = null, signature = null;
 			var first = Endpoint(0);
 			if (first > 0 && PeekAt(first) == Kind.Dot)
@@ -857,7 +911,10 @@ internal ref struct ZenUmlParser
 				Take();
 				var (receiver, receiverEmoji) = TakeEndpoint(second);
 				Take();
-				return new ZenUmlMessage { Comment = comment, From = from, FromEmoji = fromEmoji, To = receiver, ToEmoji = receiverEmoji, Signature = Func(), Statements = Terminator() };
+
+				// Inside an unclosed block, ANTLR leaves out a func that reaches the end, and reads it as the next stat.
+				var omitted = _depth > 0 && length == 1 && second == 1 && FuncEnd(0) is > 0 and var end && PeekAt(end) == Kind.EndOfFile;
+				return new ZenUmlMessage { Comment = comment, From = from, FromEmoji = fromEmoji, To = receiver, ToEmoji = receiverEmoji, Signature = omitted ? null : Func(), Statements = Terminator() };
 			case Kind.Arrow or Kind.Minus or Kind.Colon:
 				return ParseAsync(comment, reply: false);
 			case Kind.ReturnArrow:
@@ -1049,7 +1106,142 @@ internal ref struct ZenUmlParser
 		return OptionalBlock();
 	}
 
-	private List<ZenUmlStatement>? OptionalBlock() => Peek == Kind.OpenBrace ? Block() : null;
+	/// <summary>
+	/// An optional <c>braceBlock</c>, or <c>null</c> when the next token is not <c>{</c> or is a <c>{</c> that is
+	/// never closed, which starts the next stat.
+	/// </summary>
+	private List<ZenUmlStatement>? OptionalBlock() => Peek == Kind.OpenBrace && !Unclosed(0) ? Block() : null;
+
+	/// <summary>A <c>braceBlock</c> the grammar needs here, or <c>null</c> when the next token is not <c>{</c>.</summary>
+	private List<ZenUmlStatement>? BlockIfAny() => Peek == Kind.OpenBrace ? Block() : null;
+
+	private readonly bool Unclosed(int offset) => _unclosed.AsSpan().BinarySearch(_at + offset) >= 0;
+
+	/// <summary>The decisions whose prediction fails at the end of an unclosed block, in ANTLR's <c>lastErrorStates</c>.</summary>
+	[Flags]
+	private enum Decision
+	{
+		None = 0,
+		Stat = 1 << 0,
+		MessageBody = 1 << 1,
+		AssignedBody = 1 << 2,
+	}
+
+	/// <summary>
+	/// The decision whose prediction fails at the end of an unclosed block for the stat at the next token, or
+	/// <see cref="Decision.None"/>. <c>messageBody</c> fails for <c>to . func</c>, which is also a <c>func</c>, when the
+	/// func reaches the end. <c>stat</c> fails for <c>from -&gt; to .</c> and <c>from -&gt; to . name</c>, which are also
+	/// <c>from -&gt;</c> before another stat, when they reach the end.
+	/// </summary>
+	private readonly Decision FailsAtEnd()
+	{
+		if (Endpoint(0) != 1)
+		{
+			return Decision.None;
+		}
+
+		if (PeekAt(1) == Kind.Dot)
+		{
+			return FuncEnd(2) is > 2 and var end && PeekAt(end) == Kind.EndOfFile ? Decision.MessageBody : Decision.None;
+		}
+
+		if (PeekAt(1) == Kind.Arrow && Endpoint(2) == 1 && PeekAt(3) == Kind.Dot)
+		{
+			return PeekAt(4) == Kind.EndOfFile || (Endpoint(4) == 1 && PeekAt(5) == Kind.EndOfFile) ? Decision.Stat : Decision.None;
+		}
+
+		return Decision.None;
+	}
+
+	/// <summary>
+	/// The offset after the message the tokens after an assignment start, as <see cref="ParseNameLed"/> reads it, or 0
+	/// when they start none.
+	/// </summary>
+	private readonly int AfterAssignmentEnd()
+	{
+		var first = Endpoint(0);
+		if (first == 0)
+		{
+			return 0;
+		}
+
+		if (PeekAt(first) == Kind.Dot)
+		{
+			return FuncEnd(first + 1);
+		}
+
+		if (PeekAt(first) == Kind.Arrow && Endpoint(first + 1) is > 0 and var second && PeekAt(first + 1 + second) == Kind.Dot)
+		{
+			return FuncEnd(first + 2 + second);
+		}
+
+		return PeekAt(first) is Kind.Arrow or Kind.Minus or Kind.Colon or Kind.ReturnArrow ? 0 : FuncEnd(0);
+	}
+
+	/// <summary>
+	/// The offset after the <c>func</c> at <paramref name="offset"/> as <see cref="Func"/> reads it,
+	/// <paramref name="offset"/> when there is none, or -1 when a parenthesis in it is never closed.
+	/// </summary>
+	private readonly int FuncEnd(int offset)
+	{
+		var at = offset;
+		while (Endpoint(at) is > 0 and var name)
+		{
+			at += name;
+			if (PeekAt(at) == Kind.OpenParen)
+			{
+				at = Balanced(at, out var closed);
+				if (!closed)
+				{
+					return -1;
+				}
+			}
+
+			if (PeekAt(at) != Kind.Dot || Endpoint(at + 1) == 0)
+			{
+				break;
+			}
+
+			at++;
+		}
+
+		return at;
+	}
+
+	/// <summary>
+	/// Whether the prediction of <c>else if</c> at the next token fails: its <c>{</c> is never closed, or its condition
+	/// reaches the end of an unclosed block. Both it and an <c>else</c> before an <c>if</c> stat stay open to the end.
+	/// </summary>
+	private readonly bool ElseIfFails()
+	{
+		if (PeekAt(2) != Kind.OpenParen)
+		{
+			return false;
+		}
+
+		var end = Balanced(2);
+		return PeekAt(end) == Kind.OpenBrace ? Unclosed(end) : _depth > 0 && PeekAt(end) == Kind.EndOfFile;
+	}
+
+	/// <summary>
+	/// ANTLR's <c>DefaultErrorStrategy.recover</c> after <paramref name="decision"/> fails at the next token. A second
+	/// failure of the same decision at the same token consumes that token first. Then it consumes the tokens up to one
+	/// that can follow a stat in a block: one a stat starts with, <c>}</c> or the end.
+	/// </summary>
+	private void Recover(Decision decision)
+	{
+		if (_errorAt == _at && (_errorDecisions & decision) != 0)
+		{
+			Take();
+		}
+
+		_errorAt = _at;
+		_errorDecisions |= decision;
+		while (!StartsStatement(Peek) && Peek is not (Kind.CloseBrace or Kind.EndOfFile))
+		{
+			Take();
+		}
+	}
 
 	/// <summary><c>braceBlock</c>: the statements up to the closing brace, which may be missing at the end.</summary>
 	private List<ZenUmlStatement> Block()

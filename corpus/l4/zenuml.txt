@@ -16,11 +16,12 @@ zenuml/docs-zenuml-014	pass
 zenuml/docs-zenuml-015	pass
 zenuml/docs-zenuml-016	pass
 zenuml/e2e-zenuml-pr-check-basic-zen-uml-diagram	pass
-zenuml/fuzz-4afb029cb0f20e42	fail
+zenuml/fuzz-4afb029cb0f20e42	pass
 zenuml/fuzz-61d15d8b779a83bb	pass
 zenuml/fuzz-975fb7d26af731a8	pass
 zenuml/fuzz-cfb8867f0e6c96ed	pass
 zenuml/fuzz-d01b31387ea4476e	pass
+zenuml/fuzz-unclosed-message-block	pass
 zenuml/gh-bvolpato-mermaid-go-renderer-1	pass
 zenuml/gh-evotecit-chartforgex-1	pass
 zenuml/gh-mohammadraziei-mermaidx-2	pass
