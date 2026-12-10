@@ -94,8 +94,6 @@ internal sealed class LayeredScratch
 	internal double[] Before = [];
 	internal double[] After = [];
 	internal double[] Loops = [];
-	internal double[] LoopsAfter = [];
-	internal double[] RoundAlong = [];
 	internal double[] Overhang = [];
 	internal double[] Margin = [];
 	internal bool[] IsDummy = [];
@@ -186,7 +184,7 @@ internal sealed class LayeredScratch
 			size += OrderUp.Length + OrderDown.Length + Nested(AdjacencyLists) + ComponentOf.Length + OrderPosition.Length + OrderLinkUp.Length + Nested(OrderLayers)
 				+ OrderView.Capacity + LayerStarts.Length + SweepFirst.Length + SweepOther.Length + SweepThird.Length + SweepBest.Length + Keys.Length + CrossLinks.Length + Tree.Length
 				+ OrderEnds.Capacity + OrderSideOf.Length + Nested(OrderSideFixed) + OrderSideOwn.Length + OrderOffsets.Length + Nested(OrderOffsetLists);
-			size += Across.Length + Along.Length + Before.Length + After.Length + Loops.Length + LoopsAfter.Length + RoundAlong.Length + Overhang.Length + Margin.Length + IsDummy.Length + IsEdge.Length
+			size += Across.Length + Along.Length + Before.Length + After.Length + Loops.Length + Overhang.Length + Margin.Length + IsDummy.Length + IsEdge.Length
 				+ EnteredFromOutside.Length + LeftToOutside.Length + TrackSpacing.Length + VertexUp.Length + VertexDown.Length + Nested(LinkLists) + Position.Length + LinkPool.Capacity + Links.Capacity + EndLabels.Capacity
 				+ EndLabelDone.Length + StackItems.Length + StackOffsets.Length + PortOrder.Length + PlacedLayers.Capacity + Centre.Length
 				+ AcrossStart.Length + AlongStart.Length + Gaps.Length + Spans.Length + Absolute.Length + BalancedX.Length + Conflicts.Length

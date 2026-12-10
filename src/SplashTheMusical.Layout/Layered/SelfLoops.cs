@@ -6,8 +6,8 @@ namespace SplashTheMusical.Layout.Layered;
 /// layout direction, as an edge between two ports of one side does in Schulze, Spönemann and von Hanxleden (2014). It
 /// runs out from the side, along it and back, with 2 bends. The loops of one node nest in model order, the first
 /// innermost, each <see cref="Distance"/> beyond the one before and its labels, which is the room
-/// <see cref="Placement.Vertices.Loops"/> keeps for the loops of a leaf. A loop with a <see cref="LayeredGraphEdge.Round"/>
-/// runs round its node instead, as <see cref="Round"/> says.
+/// <see cref="Placement.Vertices.Loops"/> keeps for the loops of a leaf. A loop that <see cref="Rounds"/> runs round its
+/// node instead.
 /// </summary>
 internal static class SelfLoops
 {
@@ -54,15 +54,15 @@ internal static class SelfLoops
 		var root = graph.Nodes[LayeredGraph.Root].Id;
 		foreach (var (node, all) in loops)
 		{
-			if (all.Any(e => e.Round is not null))
+			var edges = all;
+			if (all.Exists(Rounds))
 			{
-				Round(graph, geometry, node, [.. all.Where(e => e.Round is not null)], horizontal, root);
-			}
-
-			var edges = all.Where(e => e.Round is null).ToList();
-			if (edges.Count == 0)
-			{
-				continue;
+				Round(graph, geometry, node, all.FindAll(Rounds), horizontal, root);
+				edges = all.FindAll(e => !Rounds(e));
+				if (edges.Count == 0)
+				{
+					continue;
+				}
 			}
 
 			var (left, top, width, height) = Box(graph, geometry, node);
@@ -108,12 +108,13 @@ internal static class SelfLoops
 	/// Routes the loops of <paramref name="node"/> that run round it, as ELK routes the loop of an
 	/// <see cref="LayeredHierarchy.IncludeChildren"/> container whose border an edge crosses: in
 	/// <c>state/e2e-state-diagram-v2-pr-check-v2-a-compound-state-should-be-able-to-link-to-itself</c> and the probe file
-	/// <c>container-loop.txt</c>. A loop leaves the side after the node's layer, runs out <see cref="Distance"/>, and
+	/// <c>container-loop.txt</c>. A loop leaves the side after the node's layer at its
+	/// <see cref="LayeredGraphEdge.SourceOffset"/>, runs out <see cref="Distance"/>, and
 	/// <see cref="Placement.BorderMargin"/> more on a side an edge crosses, passes the side across the layout direction
-	/// that <see cref="LayeredRoundLoop.After"/> names, and enters the side before the layer, with 4 bends. On a side
-	/// where other edges end, the loops' ends follow the last of them, <see cref="LayeredRoundLoop.Spacing"/> apart. On
-	/// a side without, they are as far apart, centred halfway between <see cref="LayeredRoundLoop.Start"/> and the other
-	/// side's last loop end: a child 40, 136 or 300 wide puts a lone end 16, 40 or 81 past the container's padding. The segment beside the node is <see cref="Distance"/> and half
+	/// that <see cref="After"/> names, and enters the side before the layer at its
+	/// <see cref="LayeredGraphEdge.TargetOffset"/>, with 4 bends. When an edge of the run meets the node on a side at or
+	/// past the loops' ends, the ends there move on to follow it, <see cref="LayeredGraphNode.PortSpacing"/> apart, and
+	/// the ends on a side no edge meets move half as far, as in layout 13. The segment beside the node is <see cref="Distance"/> and half
 	/// the loop's widest label beyond the node, and the labels are centred on it and stacked along it, centred on the
 	/// node. Each further loop runs <see cref="Distance"/> beyond the one before and its labels.
 	/// </summary>
@@ -127,23 +128,17 @@ internal static class SelfLoops
 		var distance = Distance(graph, node);
 		var (before, after) = (centre - (vertices.Across[node] / 2), centre + (vertices.Across[node] / 2));
 		var (lastOut, lastIn) = (Last(vertices, vertices.Down[node], upper: true), Last(vertices, vertices.Up[node], upper: false));
-		var (start, spacing, k) = (edges[0].Round!.Value.Start, edges[0].Round!.Value.Spacing, edges.Count);
-		if (lastOut is null && lastIn is null)
+		var spacing = graph.Nodes[node].PortSpacing;
+		double Shift(double? last, double first) => last is { } l ? Math.Max(0, l + spacing - first) : 0;
+		var (shiftOut, shiftIn) = (Shift(lastOut, edges[0].SourceOffset!.Value), Shift(lastIn, edges[0].TargetOffset!.Value));
+		(shiftOut, shiftIn) = (lastOut is null ? shiftIn / 2 : shiftOut, lastIn is null ? shiftOut / 2 : shiftIn);
+		var passesAfter = After(vertices, node);
+		foreach (var edge in edges)
 		{
-			lastIn = -spacing;
-		}
-
-		double End(double? last, double? other, int n) => last is { } l
-			? l + ((n + 1) * spacing)
-			: start + ((other!.Value + (k * spacing) - start) / 2) - ((k - 1) * spacing / 2) + (n * spacing);
-		for (var n = 0; n < k; n++)
-		{
-			var edge = edges[n];
-			var round = edge.Round!.Value;
-			var (source, target) = (End(lastOut, lastIn, n), End(lastIn, lastOut, n));
+			var (source, target) = (edge.SourceOffset!.Value + shiftOut, edge.TargetOffset!.Value + shiftIn);
 			var label = LabelAcross(edge, horizontal);
-			var sign = round.After ? 1 : -1;
-			var line = (round.After ? after : before) + (sign * (distance + (label / 2)));
+			var sign = passesAfter ? 1 : -1;
+			var line = (passesAfter ? after : before) + (sign * (distance + (label / 2)));
 			(outFrom, inFrom) = (outFrom + distance, inFrom - distance);
 			edge.Route = new LayeredRoute(
 				root,
@@ -156,7 +151,7 @@ internal static class SelfLoops
 					geometry.Point(centre + target, begin),
 				],
 				RoundLabels(geometry, edge, line, (begin + end) / 2, horizontal));
-			(before, after) = round.After ? (before, line + (label / 2)) : (line - (label / 2), after);
+			(before, after) = passesAfter ? (before, line + (label / 2)) : (line - (label / 2), after);
 		}
 	}
 
@@ -215,6 +210,20 @@ internal static class SelfLoops
 		return widest;
 	}
 
+	/// <summary>
+	/// Whether the edge is a self loop that runs round its node: one that <see cref="SeparateRuns"/> gave fixed ends,
+	/// because it is the loop of an <see cref="LayeredHierarchy.IncludeChildren"/> container whose border an edge
+	/// crosses.
+	/// </summary>
+	public static bool Rounds(LayeredGraphEdge edge) => IsLoop(edge) && edge.SourceOffset is not null && edge.TargetOffset is not null;
+
+	/// <summary>
+	/// Whether the loops that run round <paramref name="node"/> pass the side after it across the layout direction: when
+	/// an edge enters the node through the side before its layer and runs on inside it, as <see cref="Placement.Vertices.Inward"/>
+	/// says. Otherwise edges only leave it, and the loops pass the side before it.
+	/// </summary>
+	public static bool After(Placement.Vertices vertices, int node) => vertices.Inward(node, upper: false);
+
 	/// <summary>Whether the edge is a self loop: its source and its target are one node.</summary>
 	public static bool IsLoop(LayeredGraphEdge edge) => edge.Source == edge.Target;
 
@@ -224,7 +233,10 @@ internal static class SelfLoops
 	/// 40, and 12 in a container whose base value is 24, as the loops of <c>D1</c> and <c>D</c> in
 	/// <c>flowchart/e2e-flowchart-visual-check-should-render-self-loops</c> show.
 	/// </summary>
-	public static double Distance(LayeredGraph graph, int node) => new Placement.Spacing(graph.Nodes[graph.Nodes[node].Parent].Options!).EdgeNode;
+	public static double Distance(LayeredGraph graph, int node) => Distance(graph.Nodes, node);
+
+	/// <inheritdoc cref="Distance(LayeredGraph, int)"/>
+	public static double Distance(IReadOnlyList<LayeredGraphNode> nodes, int node) => new Placement.Spacing(nodes[nodes[node].Parent].Options!).EdgeNode;
 
 	/// <summary>The node's box in the root's coordinates.</summary>
 	private static (double Left, double Top, double Width, double Height) Box(LayeredGraph graph, Placement.Geometry geometry, int node)

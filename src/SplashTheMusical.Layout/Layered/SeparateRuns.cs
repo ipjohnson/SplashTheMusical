@@ -587,45 +587,74 @@ internal static class SeparateRuns
 	}
 
 	/// <summary>
-	/// Sets <see cref="LayeredGraphEdge.Round"/> of each self loop of an <see cref="LayeredHierarchy.IncludeChildren"/>
-	/// container whose run has a port, that is whose border an edge crosses. ELK routes such a loop round the container
-	/// and a loop of a container without such an edge on one side, as the probe file <c>container-loop.txt</c> and
-	/// <c>state/e2e-state-diagram-v2-pr-check-v2-a-compound-state-should-be-able-to-link-to-itself</c> show. The loop
-	/// passes the side after the container across the layout direction when an edge enters it, and the side before it
-	/// when edges only leave it.
+	/// Fixes the ends of each self loop of an <see cref="LayeredHierarchy.IncludeChildren"/> container whose run has a
+	/// port, that is whose border an edge crosses, so that <see cref="SelfLoops"/> routes the loop round the container,
+	/// as ELK does in <c>state/e2e-state-diagram-v2-pr-check-v2-a-compound-state-should-be-able-to-link-to-itself</c> and
+	/// the probe file <c>container-loop.txt</c>. A loop of a container without such an edge stays on one side. On a side
+	/// with ports, the loops' ends follow the last port, half the container's base value apart. On a side without, they
+	/// are as far apart, centred halfway between the start of the container's content and the other side's last loop
+	/// end: a child 40, 136 or 300 wide puts a lone end 16, 40 or 81 past the padding.
 	/// </summary>
 	private static void RoundLoops(LayeredGraph graph, Dictionary<(LayeredGraphEdge Edge, int Container), Crossing> crossings, List<(LayeredGraphEdge Edge, int Tail, int Head)> own, LayeredGraph part, bool horizontal)
 	{
 		for (var i = 0; i < own.Count; i++)
 		{
 			var container = own[i].Edge.Source;
-			if (own[i].Edge.Target != container || graph.Nodes[container].Children.Count == 0 || graph.IsSeparate(container))
+			if (own[i].Edge.Target != container || part.Edges[i].SourceOffset is not null || graph.Nodes[container].Children.Count == 0 || graph.IsSeparate(container))
 			{
 				continue;
 			}
 
-			var (crossed, entered) = (false, false);
+			double? lastIn = null, lastOut = null;
 			foreach (var ((_, c), crossing) in crossings)
 			{
-				if (c == container)
+				if (c != container)
 				{
-					crossed = true;
-					entered |= crossing.Side == LayeredPort.In;
+					continue;
+				}
+
+				var at = horizontal ? crossing.Port.Y : crossing.Port.X;
+				if (crossing.Side == LayeredPort.In)
+				{
+					lastIn = Math.Max(lastIn ?? at, at);
+				}
+				else
+				{
+					lastOut = Math.Max(lastOut ?? at, at);
 				}
 			}
 
-			if (!crossed)
+			if (lastIn is null && lastOut is null)
 			{
 				continue;
+			}
+
+			var k = 0;
+			for (var j = i; j < own.Count; j++)
+			{
+				k += own[j].Edge.Source == container && own[j].Edge.Target == container ? 1 : 0;
 			}
 
 			var node = graph.Nodes[container];
 			var options = node.Options!;
 			var padding = options.Padding ?? LayeredPadding.Default;
 			var start = horizontal
-				? padding.Top + (options.Header is { Height: > 0 } header ? header.Height + EdgeFreePlacement.HeaderSpacing : 0) - (node.Height / 2)
-				: padding.Left - (node.Width / 2);
-			part.Edges[i].Round = new LayeredRoundLoop(entered, start, new Placement.Spacing(options).EdgeNode);
+				? padding.Top + (options.Header is { Height: > 0 } header ? header.Height + EdgeFreePlacement.HeaderSpacing : 0)
+				: padding.Left;
+			var spacing = new Placement.Spacing(options).EdgeNode;
+			var middle = (horizontal ? node.Height : node.Width) / 2;
+			double End(double? last, double? other, int n) => last is { } l
+				? l + ((n + 1) * spacing)
+				: start + ((other!.Value + (k * spacing) - start) / 2) - ((k - 1) * spacing / 2) + (n * spacing);
+			for (int j = i, n = 0; j < own.Count; j++)
+			{
+				if (own[j].Edge.Source == container && own[j].Edge.Target == container)
+				{
+					part.Edges[j].SourceOffset = End(lastOut, lastIn, n) - middle;
+					part.Edges[j].TargetOffset = End(lastIn, lastOut, n) - middle;
+					n++;
+				}
+			}
 		}
 	}
 
