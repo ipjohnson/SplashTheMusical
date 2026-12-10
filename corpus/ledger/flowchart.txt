@@ -137,7 +137,7 @@ e2e-flowchart-nightly-check-handdrawn-should-render-a-flowchart-full-of-circles	
 e2e-flowchart-nightly-check-handdrawn-should-render-a-flowchart-full-of-icons	L3
 e2e-flowchart-nightly-check-handdrawn-should-render-a-simple-flowchart-with-diagrampadding-set-to-0	L3
 e2e-flowchart-nightly-check-handdrawn-should-render-styled-subgraphs	L3
-bug #63
+bug #691
 e2e-katex-pr-check-1-should-render-a-complex-katex-flowchart-no-htmllabels	L1
 e2e-katex-pr-check-1-should-render-a-complex-katex-flowchart-no-htmllabels	L3
 e2e-katex-pr-check-2-should-render-a-katex-flowchart-containing-the-greek-alphabet	L1

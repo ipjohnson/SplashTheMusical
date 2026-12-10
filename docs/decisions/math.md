@@ -1,8 +1,8 @@
 # Decision: math in labels
 
-Status: awaiting the owner's decision. This is open decision 4 of
-[the parity plan](../mermaid-parity-plan.md#11-open-decisions). The spike is #63. It was measured on 2026-12-08 against
-mermaid 12.3.0 and the KaTeX 0.18.10 that `tools/oracle/package-lock.json` pins.
+Status: decided on 2026-12-10. The owner chose option E, the recommendation below. #691 tracks the work and lists its
+issues. This was open decision 4 of [the parity plan](../mermaid-parity-plan.md#11-open-decisions). The spike was #63.
+It was measured on 2026-12-08 against mermaid 12.3.0 and the KaTeX 0.18.10 that `tools/oracle/package-lock.json` pins.
 
 The recommendation is option E: a typesetter of STM's own in a separate package. It ports KaTeX's path from TeX to
 MathML for the commands mermaid users write, lays the MathML out by MathML Core's rules, and draws SVG text. It is built
@@ -58,10 +58,10 @@ corpus case sets `legacyMathML` or `forceLegacyMathML`.
 
 | Case | L4 as STM draws | L4 from ELK's layout | Ledger |
 |---|---:|---:|---|
-| `e2e-katex-pr-check-1-should-render-a-complex-katex-flowchart-no-htmllabels` | 0.5443 | 0.4811 | `bug #63`, L1 and L3 |
-| `e2e-katex-pr-check-2-should-render-a-katex-flowchart-containing-the-greek-alphabet` | 0.1114 | 0.1632 | `bug #63`, L1 and L3 |
-| `e2e-katex-pr-check-3-should-render-a-katex-flowchart-containing-set-theory-symbols` | 0.2058 | 0.2329 | `bug #63`, L1 and L3 |
-| `e2e-katex-pr-check-4-should-render-consecutive-latex-equations-separated-by-text` | 0.6262 | 0.6381 | `bug #63`, L1 and L3 |
+| `e2e-katex-pr-check-1-should-render-a-complex-katex-flowchart-no-htmllabels` | 0.5443 | 0.4811 | `bug #691`, L1 and L3 |
+| `e2e-katex-pr-check-2-should-render-a-katex-flowchart-containing-the-greek-alphabet` | 0.1114 | 0.1632 | `bug #691`, L1 and L3 |
+| `e2e-katex-pr-check-3-should-render-a-katex-flowchart-containing-set-theory-symbols` | 0.2058 | 0.2329 | `bug #691`, L1 and L3 |
+| `e2e-katex-pr-check-4-should-render-consecutive-latex-equations-separated-by-text` | 0.6262 | 0.6381 | `bug #691`, L1 and L3 |
 
 The scores are those #63 records. Today STM draws the TeX source, `$$` included, as SVG text in the label font. It also
 reads the `\n` of `\nu` as a line break, so case 2's first label wraps after `\mu`.
@@ -201,5 +201,5 @@ The reasons:
 - A package keeps the KaTeX tables out of hosts that draw no math, and the core's hook is the same kind of seam as
   `ILayoutEngine`.
 
-After the decision, the four ledger entries move. Under E or D they go to `bug` with the issue that implements the
-option. Under A, B or C they go to `out-of-scope`.
+With the decision, the four ledger entries moved from `bug #63` to `bug #691`. So did the entries of
+`requirement/gh-jaemk-sirene-1`, whose invalid math STM accepts and mermaid.js refuses.

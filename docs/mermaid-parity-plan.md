@@ -32,7 +32,8 @@ The requirements, as given:
 - Anything that needs a DOM at run time: `click` callbacks, `href` interaction, hover tooltips, `securityLevel`
   sandboxing, `foreignObject` HTML labels. STM draws labels as SVG text.
 - `mermaid.run`, `startOnLoad` and the rest of the browser API.
-- KaTeX math is deferred to a decision in section 11, because it needs a math typesetter.
+- KaTeX math in the core. The core draws the TeX source, and the separate package `SplashTheMusical.Math` typesets
+  it, as decision 4 of section 11 records.
 
 ### What "full support" means
 
@@ -742,9 +743,10 @@ lists the files parallel types share.
    `StrictStyling`, which is not about colours. The Theming section says what a host gets.
 3. **Leniency.** This plan refuses what mermaid.js refuses. Mermaider accepts 208 such sources on purpose. A
    `ParseOptions.Lenient` mode could keep that behaviour.
-4. **Math.** Awaiting the owner's decision. KaTeX labels need a math typesetter.
-   [decisions/math.md](decisions/math.md) gives the corpus counts and each option's size, AOT fit and parity cost, and
-   recommends a typesetter of STM's own in a separate package.
+4. **Math.** Settled on 2026-12-10. The owner chose option E of [decisions/math.md](decisions/math.md): a typesetter
+   of STM's own in the package `SplashTheMusical.Math`. It ports KaTeX's path from TeX to MathML, lays the MathML out
+   by MathML Core's rules as the oracle's Chromium does, and writes SVG text. Without the package the core draws the
+   TeX source and keeps each `$$...$$` span on one line. #691 tracks the work.
 5. **Dependency injection.** Settled on 2026-11-29. `Services.AddSplashTheMusical` in the core registers the library,
    as section 5 describes.
 6. **Target frameworks.** This plan targets `net10.0` only.
