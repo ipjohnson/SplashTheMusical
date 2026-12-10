@@ -26,7 +26,8 @@ gantt's `sweep`, and the [git graphs](#git-graphs) of the same issue, whose comm
 [kanban boards, mindmaps and tree views](#kanban-boards-mindmaps-and-tree-views) of ipjohnson/SplashTheMusical#516,
 with a board's `move` and a tree's `expand`. So do the
 [XY, pie, radar and quadrant charts](#xy-pie-radar-and-quadrant-charts) of ipjohnson/SplashTheMusical#517, with an XY
-chart's `set`. Its
+chart's `set`, and the [treemaps, Venn diagrams, packets and sankeys](#treemaps-venn-diagrams-packets-and-sankeys) of
+the same issue, with `trace` and the lit region of a Venn overlap. Its
 [reversible decisions](#reversible-decisions) were taken without a user of the feature to ask, and each says what
 reversing it costs.
 
@@ -245,6 +246,10 @@ tells. `auto` builds only a timeline, whose story is its periods arriving in tur
 | Pie | No steps, and the highlight `biggest`: the biggest slices ringed and pulled out and back |
 | Radar | No steps, and the highlight `biggest`: the widest curves ringed and breathing |
 | Quadrant | No steps, and the highlight `biggest`: the points nearest the top right ringed and moved towards it and back |
+| Treemap | No steps, and the highlight of the biggest tiles: ringed and breathing |
+| Venn | No steps, and the highlight of the labelled overlaps, else of the biggest sets |
+| Packet | No steps, and the highlight of the widest fields |
+| Sankey | No steps, and the highlight of the biggest flows: lit in `info`'s colour with a sheen running along them |
 
 The longest path starts at `from`, or else at a root, a node no edge enters, or at the first node no pass from the
 roots reaches. A depth-first pass from each start leaves out each edge back to a node the pass is still in, so the path
@@ -271,6 +276,10 @@ the layered engine, and `stm animate --expand` needs no layout.
 | XY, pie, radar, quadrant chart | Entries in source order, one per position: an XY chart's bars and line plots in the order of the plots, a pie's slices, a radar's curves and a quadrant chart's points. Titles, axes, legends and quadrants are no target, so they are visible from the start. |
 | Kanban | Cards column by column, one per position. A column comes with its first card, or alone when it has none. |
 | Mindmap, tree view | The root, or the node `from` names, then each level below it, a node with the edge into it. |
+| Treemap | Tiles in source order, one per position. A section comes with its first tile. |
+| Venn | Each `set` and `union` statement in source order, one per position. An overlap venn.js adds for a union of three sets or more comes with that union. |
+| Packet | Fields in source order, one per position. |
+| Sankey | As a graph's: breadth first from the nodes no flow enters, a flow in the step after its source. |
 
 A preset counts one step per position in this order, so elements at the same position run together. `trace` is the
 exception on graphs: it takes the edges in the order the source declares them, because an author writes a request
@@ -324,6 +333,7 @@ animation:
 | `move` | Slides kanban cards to the bottom of another column, as [kanban boards, mindmaps and tree views](#kanban-boards-mindmaps-and-tree-views) says. |
 | `expand` | Grows a mindmap's or a tree view's node's subtree out of it, level by level. It is hidden until then. |
 | `set` | Grows or shrinks an XY chart's bars from their baseline to a value, which shows beside the bar's end, as [XY, pie, radar and quadrant charts](#xy-pie-radar-and-quadrant-charts) says. |
+| `trace` | Lights every link on a way from one node to another, `trace: Source -> Target`, as [treemaps, Venn diagrams, packets and sankeys](#treemaps-venn-diagrams-packets-and-sankeys) says. |
 
 `travel`, `ping` and `stream` also take a map, which [message actions](#message-actions) gives.
 
@@ -373,6 +383,7 @@ The actions expand to tracks as follows, and the [fixtures](#contract) hold the 
 | `move` | `move` of the column the card stands in at the step's begin, and of the new column at the middle of the step, `ease-in-out`. A card already in the column adds nothing |
 | `expand` | Per level of the subtree, in its equal share of the step: on each node `opacity` from 0 at the share's begin to 1 at its middle, `ease-out`, and on each edge into it a `travel` with `draw: true` over the first half of the share |
 | `set` | Per bar, `value` of the value the bar shows at the step's begin, its data before the first `set`, and of the new value at the middle of the step, with `ease-out`. A track whose first step begins after 0 starts with the first value at 0 |
+| `trace` | `highlight` of each link on the way, and `focus` of each, in the scope's order |
 
 The failure actions expand as [failure actions](#failure-actions) says, and `run` and `try` as
 [state diagrams](#state-diagrams) says.
@@ -857,10 +868,12 @@ animation:
 | `flow` | A route or links | Dashes marching along the links in the direction of travel, backwards on a reply hop, and the role's colour on the links when it has `as` |
 
 `as` is optional and takes `ok`, `fail`, `warn` or `info`. `biggest` and `lowest` pick the target from the diagram's
-data and highlight it as `node` does, written alone, `- lowest`, or with a role, `- { lowest: true, as: fail }`. A
-journey has data: `lowest` picks its lowest-scored tasks and `biggest` its highest. So do the charts, as
-[XY, pie, radar and quadrant charts](#xy-pie-radar-and-quadrant-charts) says. A type without data, such as a
-flowchart or a sequence diagram, draws neither, and each is a `PropertyNotApplicable` problem there. An element with a
+data and highlight it as `node` does, or a link as `path` does, written alone, `- lowest`, or with a role,
+`- { lowest: true, as: fail }`. A journey has data: `lowest` picks its lowest-scored tasks and `biggest` its highest.
+So do the charts, as [XY, pie, radar and quadrant charts](#xy-pie-radar-and-quadrant-charts) says. A treemap's tiles,
+a Venn diagram's sets, a packet's fields and a sankey diagram's flows have data too, as
+[treemaps, Venn diagrams, packets and sankeys](#treemaps-venn-diagrams-packets-and-sankeys) says. A type without data,
+such as a flowchart or a sequence diagram, draws neither, and each is a `PropertyNotApplicable` problem there. An element with a
 direction to pull out along, a pie's slice or a quadrant chart's point, breathes by moving `AnimationReader.HighlightPull`, 10 units, out along it
 and back each cycle, a `translate` track in place of the `scale`.
 
@@ -963,6 +976,7 @@ name. Otherwise it is the default label of its first action:
 | `sweep` | The names of the tasks it reaches, in order of their starts, or else the date it moves to |
 | `move` | "cards → column" with the labels of the cards and of the column |
 | `expand` | As `show` |
+| `trace` | "from → to" with the labels of its two nodes |
 | `show`, `highlight`, `mark`, `badge`, `count`, `fill`, `focus`, `hang`, `fail`, `cut`, `restore`, `scale`, `recover`, `ghost`, `set` | The first target's label, as `travel` gives it for an edge or a message |
 | `callout`, `because` | Its text, or for a `because` without one "cause → effect" with the two labels |
 | `group` | Its label, or the first node's label |
@@ -1281,6 +1295,51 @@ lowers a sweep, to what both players draw:
 `XyChartModule` gives each bar's baseline, far edge and scale through `IBarRenderer`, and `XyChartRenderer` draws each
 growth after its bar and the pills after the plots. `XyChartAnimation`, `PieAnimation`, `RadarAnimation` and
 `QuadrantAnimation` build each type's targets, and `AnimationOrder.Entries` their natural order.
+
+### Treemaps, Venn diagrams, packets and sankeys
+
+These charts have no ids, so a target is a name, a number where a name repeats, or a sankey's route. Each plays every
+preset, action and highlight a node or a link takes, and `auto` highlights what the data picks:
+
+| Type | Nodes and groups | `biggest` and `lowest` | Drawn as one element |
+|---|---|---|---|
+| Treemap | Each tile, a node without children, by its name or `tile:<n>`, and each section by its name or `section:<n>`, numbered in source order. A section is a group of what it holds | The tiles of the largest and smallest value | A tile's or a section's group |
+| Venn | Each set by its id, its label or `set:<n>`, and each overlap venn.js draws by its sets joined with `&` in sorted order, such as `Desirable&Feasible`, its label or `overlap:<n>`, numbered in drawing order. Both are nodes | The sets of the largest and smallest size | An area's outline and label, and its text nodes in a layer of the same id |
+| Packet | Each field, a block statement, by its label or `field:<n>` in source order | The widest and narrowest fields | A field's rect, label and bit numbers. A field that runs onto the next row is a piece on each row, each a layer of the same id |
+| Sankey | Each node by its text. A flow is a link, named by its ends, `Coal -> Electricity`, with its value as its `\|text\|` | The flows of the largest and smallest value | A node's rect and its label, in two layers, and a flow's path |
+
+A Venn overlap's own fill is transparent, so a focus that dimmed the sets around it would leave it paler. A `focus` that
+lights an overlap lights its region too: a `StateOverlayKind.Region` overlay, such as `Desirable&Feasible~region`, fills
+the overlap's outline once in each of its sets' fills at the set's `fill-opacity`, and fades in over
+`FocusLowering.Fade` as the focus lights the overlap and out as it ends. `AnimationScope.Regions` lists the elements
+that have one, and `FocusLowering.Light` lowers it after the dim.
+
+`trace` lights the ways between two nodes of a graph:
+
+```yaml
+animation:
+  steps:
+    - label: Where the gas goes
+      trace: Gas -> Industry
+```
+
+Its value is a route of two nodes. A link is on a way when the first node reaches its start and its end reaches the
+second node, each along links in their direction, so `trace` takes every link of every way at once, which a route of
+`travel` cannot name. It expands to a `highlight` of each such link and a `focus` on them, which lights their ends and
+dims the rest until the step ends. Two nodes without a way between them are an `UnknownTarget` problem, and a type
+without links, such as a treemap, a `PropertyNotApplicable` problem.
+
+A module gives a chart's auto as `AnimationAuto.Highlight` with its `Lit` elements, and the reader writes a `node`
+highlight of each node and a `path` highlight of each link. `TreemapAnimation`, `VennAnimation`, `PacketAnimation` and
+`SankeyAnimation` build each type's targets, natural order, paint and places. A sankey flow's travel and highlight take
+its stroke, or its source's colour under a gradient: the stylesheet output takes the gradient's first stop as the
+flow's stroke, and `LayerRecording` records a `url(#id)` stroke as the first stop's `stop-color` of that
+`linearGradient`, so the manifest and `FrameAt` draw the same. A packet piece in a layer also draws an unpainted rect
+over itself and its bit numbers, so a browser and the manifest scale it about one centre.
+
+The browser check holds the treemap, Venn and packet cases. It leaves out sankey diagrams: the stylesheet output blends
+the flows over the labels with `mix-blend-mode: multiply`, which the attribute output has no form of, so the labels
+under a moving trail differ, as `SankeyRenderer` says. `AnimationChartPartsTests` holds the sankey forms.
 
 ### Mixing the two
 
@@ -1776,6 +1835,10 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   `move` and its slides, counts and grown columns, `expand` level by level, `focus` on a subtree, the problems, and both
   outputs on a corpus case of each, and the browser check draws `kanban/auto`, `kanban/move`, `mindmap/auto`,
   `mindmap/expand`, `treeview/auto` and `treeview/expand`.
+  `AnimationChartPartsTests` holds the treemap, the Venn, packet and sankey diagrams: their names, numbers and routes,
+  natural order and auto, `biggest` and `lowest`, the region a focus lights on a Venn overlap, a packet field over two
+  rows, `trace` and its problems, and both outputs, and the browser check draws `treemap/steps`, `treemap/auto`,
+  `venn/focus`, `venn/build` and `packet/steps`.
   `AnimationSkillTests` parses each `mermaid` example of the agent skill and fails on a diagnostic or a problem, and
   fails when the skill has no table row for a preset or an action the reader takes.
 

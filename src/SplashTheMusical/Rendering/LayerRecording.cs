@@ -29,6 +29,12 @@ internal sealed class LayerRecording
 	private int _effects;
 	private int _apartEffects;
 
+	// The first stop's colour of each linearGradient, which stands in for a url() stroke that names it, and the gradient
+	// whose stops are being written.
+	private Dictionary<string, Paint>? _gradients;
+	private string? _gradient;
+	private int _gradientDepth = -1;
+
 	/// <param name="ids">The id of each animated element, by its layer's slot.</param>
 	/// <param name="painted">By slot, whether a painter redraws the layer, so it needs its shape and paint.</param>
 	/// <param name="scaled">By slot, whether a track scales the layer, so it needs its centre.</param>
@@ -161,6 +167,7 @@ internal sealed class LayerRecording
 			return;
 		}
 
+		RecordGradient(depth, name, resolved);
 		if (_active < 0 || _pending || !toDocument || depth < _spanDepth || style is null)
 		{
 			return;
@@ -178,7 +185,7 @@ internal sealed class LayerRecording
 			if (outline is not null)
 			{
 				var ownTransform = resolved.TryGet("transform", out var text) ? text.ToString() : null;
-				Geometry[_active] = new LayerGeometry(name, outline, _matrix[depth], ownTransform, style.Fill, style.FillOpacity, style.Stroke, style.StrokeOpacity, StrokeWidth(style), style.Dashes, style.DashOffset)
+				Geometry[_active] = new LayerGeometry(name, outline, _matrix[depth], ownTransform, style.Fill, style.FillOpacity, Solid(style.Stroke), style.StrokeOpacity, StrokeWidth(style), style.Dashes, style.DashOffset)
 				{
 					TagStart = _tagStart[depth],
 					TagEnd = _tagEnd[depth],
@@ -210,6 +217,34 @@ internal sealed class LayerRecording
 			_geometryDepth = -1;
 		}
 	}
+
+	/// <summary>
+	/// Keeps the first stop's <c>stop-color</c> of each <c>linearGradient</c> with an id, such as a sankey flow's, so a
+	/// travel along a shape the gradient strokes takes that colour, as the stylesheet output's travel does.
+	/// </summary>
+	private void RecordGradient(int depth, string name, ResolvedAttributes resolved)
+	{
+		if (name == "linearGradient")
+		{
+			_gradient = resolved.TryGet("id", out var id) ? id.ToString() : null;
+			_gradientDepth = depth;
+			return;
+		}
+
+		if (name == "stop" && _gradient is { } gradient && depth == _gradientDepth + 1 && resolved.TryGet("stop-color", out var color))
+		{
+			_gradients ??= new Dictionary<string, Paint>(StringComparer.Ordinal);
+			_gradients.TryAdd(gradient, Paint.Parse(color.ToString(), Rgba.Black));
+			_gradient = null;
+		}
+	}
+
+	/// <summary>The colour of the gradient a <c>url(#id)</c> paint names, or the paint as it is.</summary>
+	private Paint Solid(Paint paint) =>
+		paint.Text.StartsWith("url(#", StringComparison.Ordinal) && paint.Text.EndsWith(')')
+			&& _gradients?.GetValueOrDefault(paint.Text[5..^1]) is { } first && first.Text.StartsWith('#')
+			? first
+			: paint;
 
 	// An edge or a message is redrawn by its line, and any other element by its outline.
 	private static bool IsGeometry(AnimationElementKind kind, string name) =>
