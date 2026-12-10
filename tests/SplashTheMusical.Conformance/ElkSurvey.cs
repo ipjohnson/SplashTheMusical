@@ -246,7 +246,7 @@ internal static class ElkSurvey
 			$"{Count(cases.Sum(c => c.Records.Count))} ELK calls between them. `mise run elk-survey` writes this file from those files alone.\n"
 		);
 		text.Append("The section \"ELK files\" of `tools/oracle/README.md` describes the recordings. The survey scopes the layered layout\n");
-		text.Append("engine of ipjohnson/SplashTheMusical#25 under the clean-room rules of `docs/layered-layout/clean-room.md`.\n\n");
+		text.Append("engine of ipjohnson/SplashTheMusical#25 under the rules of `docs/layered-layout/elk-port.md`.\n\n");
 		text.Append("A count of cases counts a case once however many of its calls, nodes or edges qualify. A case with more than one\n");
 		text.Append("call adds the nodes and edges of its calls.\n\n");
 

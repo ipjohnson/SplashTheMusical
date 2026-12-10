@@ -651,6 +651,33 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Eclipse Layout Kernel (ELK)
+
+The package `ReindeerRenderingKernel` is derived from the layered algorithm of the Eclipse Layout Kernel,
+[eclipse-elk/elk](https://github.com/eclipse-elk/elk), at ELK 0.12.1, the tag `v0.12.1`. That is the version the elkjs
+0.12.1 pinned in `tools/oracle/package-lock.json` is built from. ELK's `NOTICE.md` and the header of each of its source
+files state its licence as `EPL-2.0 OR GPL-3.0-or-later`: the Eclipse Public License 2.0, with GPL-3.0 as a secondary
+licence. `ReindeerRenderingKernel` is published under that licence and not under MIT, and its project folder holds
+ELK's `LICENSE.md` and `NOTICE.md`. [docs/layered-layout/elk-port.md](docs/layered-layout/elk-port.md) records the
+decision and the rules of the port. The rest of STM contains no code derived from ELK. `tools/oracle` runs elkjs
+through mermaid.js and `tools/oracle/elk-probe.mjs`, and copies none of it. The header of
+`plugins/org.eclipse.elk.alg.layered/src/org/eclipse/elk/alg/layered/ElkLayered.java` at that tag reads:
+
+```
+Copyright (c) 2010, 2020 Kiel University and others.
+
+This program and the accompanying materials are made available under the
+terms of the Eclipse Public License 2.0 which is available at
+http://www.eclipse.org/legal/epl-2.0.
+
+This Source Code may also be made available under the following Secondary
+Licenses when the conditions for such availability set forth in the Eclipse
+Public License v. 2.0 are satisfied: GPL-3.0 which is available at
+https://www.gnu.org/licenses/gpl-3.0-standalone.html.
+
+SPDX-License-Identifier: EPL-2.0 OR GPL-3.0-or-later
+```
+
 ## d3-sankey
 
 `src/SplashTheMusical.Layout/Sankey/SankeyLayout.cs` ports the layout of [d3/d3-sankey](https://github.com/d3/d3-sankey)
