@@ -108,7 +108,7 @@ public class CynefinRenderTests
 	{
 		var layout = Layout("cynefin-beta\n  complex --> complex : \"loop\"\n  complex --> complicated : \"Pattern identified\"\n  complicated --> clear\n");
 		layout.Arrows.Should().HaveCount(2);
-		layout.Arrows[0].Should().Be(new CynefinArrow(CynefinDomain.Complex, CynefinDomain.Complicated, 200, 150, 400, 210, 600, 150, "Pattern identified"));
+		layout.Arrows[0].Should().Be(new CynefinArrow(CynefinDomain.Complex, CynefinDomain.Complicated, 200, 150, 400, 210, 600, 150, "Pattern identified") { Owner = "transition-1" });
 		layout.Arrows[1].Label.Should().BeNull();
 		layout.Arrows[1].ControlX.Should().Be(555);
 		layout.Arrows[1].ControlY.Should().Be(300);
@@ -123,14 +123,14 @@ public class CynefinRenderTests
 	{
 		var layout = Layout("---\nconfig:\n  cynefin:\n    showDomainDescriptions: false\n---\ncynefin-beta\n  complex\n    \"a\"\n  confusion\n    \"b\"\n");
 		layout.Subtitles.Should().BeEmpty();
-		layout.DomainLabels[0].Should().Be(new CynefinText("Complex", 200, 150));
-		layout.DomainLabels[4].Should().Be(new CynefinText("Confusion", 400, 300));
+		layout.DomainLabels[0].Should().Be(new CynefinText("Complex", 200, 150, "complex"));
+		layout.DomainLabels[4].Should().Be(new CynefinText("Confusion", 400, 300, "confusion"));
 		layout.Items[0].Y.Should().Be(165);
 		layout.Items[1].Y.Should().Be(314);
 		var described = Layout("cynefin-beta\n");
 		described.Subtitles.Should().HaveCount(9);
-		described.Subtitles[0].Should().Be(new CynefinText("Probe → Sense → Respond", 200, 140));
-		described.Subtitles[8].Should().Be(new CynefinText("Disorder", 400, 308));
+		described.Subtitles[0].Should().Be(new CynefinText("Probe → Sense → Respond", 200, 140, "complex"));
+		described.Subtitles[8].Should().Be(new CynefinText("Disorder", 400, 308, "confusion"));
 	}
 
 	[Test]

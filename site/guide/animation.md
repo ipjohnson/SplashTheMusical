@@ -10,7 +10,8 @@ charts, timelines and user journeys too, whose tasks and periods are named by th
 `task:2`, and a gantt chart's `sweep` moves a playhead through its plan. A git graph's commits land in order. It moves a
 kanban board's cards between columns, and opens a mindmap's or a tree view's branches. XY, pie, radar and quadrant charts
 animate too, and an XY chart's `set` grows a bar to a new value. Treemaps, and Venn, packet and sankey diagrams name
-their tiles, sets, fields and nodes by their text. Each example below is the SVG
+their tiles, sets, fields and nodes by their text. Ishikawa and Cynefin diagrams, Wardley maps and swimlanes animate
+too. Each example below is the SVG
 `stm render` writes from the source shown
 above it, with the control bar this site draws. Each diagram plays as soon as it is shown. After its last step it
 holds the final state for a rest and plays again, without the leading steps that only reveal the diagram.
@@ -222,6 +223,26 @@ their number where a text repeats, such as `tile:2` or `field:3`. A Venn overlap
 <<< @/public/animation/sankey-trace.mmd{yaml}
 
 <AnimatedDiagram name="sankey-trace" />
+
+## Ishikawa, Cynefin, Wardley and swimlane diagrams
+
+An Ishikawa diagram builds its effect and then each cause with the causes below it. A cause is named by its text, or by
+its path such as `Equipment/Lens` when two causes share a text, and `expand` grows a cause's causes out of it.
+
+<<< @/public/animation/ishikawa-expand.mmd{yaml}
+
+<AnimatedDiagram name="ishikawa-expand" />
+
+A Wardley map flows along its longest chain of links. A component is named by its name, a link by its ends, such as
+`Kettle -> Power`, and a component's `evolve` arrow as `evolve:Kettle`, which a `travel` runs along.
+
+<<< @/public/animation/wardley-steps.mmd{yaml}
+
+<AnimatedDiagram name="wardley-steps" />
+
+A Cynefin diagram's domains are there from the start, named `complex` or `Complex`. Its items arrive domain by domain
+and then its transitions, each named by its ends, such as `complex -> complicated`. A swimlane animates as a flowchart
+does, and each lane is a group named by its title.
 
 ## Architecture and C4 diagrams
 

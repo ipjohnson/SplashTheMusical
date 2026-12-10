@@ -156,10 +156,10 @@ public class AnimationProblemTests
 	[Test]
 	public void ATypeWithoutTargetsReportsEachTrack()
 	{
-		var animation = Animate("tracks:\n  - target: Process\n    opacity: [{ at: 0s, value: 1 }]", "ishikawa-beta\n  Blurry Photo\n  Process");
+		var animation = Animate("tracks:\n  - target: AddItem\n    opacity: [{ at: 0s, value: 1 }]", "eventmodeling\ntf 01 ui CartUI\ntf 02 cmd AddItem");
 		var problem = animation.Problems.Single();
 		problem.Code.Should().Be(AnimationProblemCode.UnknownTarget);
-		problem.Message.Should().Contain("ishikawa");
+		problem.Message.Should().Contain("eventmodeling");
 	}
 
 	[Test]
@@ -535,7 +535,7 @@ public class AnimationProblemTests
 	[Test]
 	[Arguments("path: [Client, API]", "flowchart LR\n  Client --> API")]
 	[Arguments("preset: trace\nfrom: Client", "sequenceDiagram\n  Client->>API: hi")]
-	[Arguments("preset: build\nonly: [Process]", "ishikawa-beta\n  Blurry Photo\n  Process")]
+	[Arguments("preset: build\nonly: [AddItem]", "eventmodeling\ntf 01 ui CartUI\ntf 02 cmd AddItem")]
 	public void APresetOptionThatDoesNotApplyIsAWarning(string block, string body)
 	{
 		var animation = Animate(block, body);

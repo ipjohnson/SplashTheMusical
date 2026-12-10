@@ -205,8 +205,8 @@ public class AnimationBasicTests
 		problem.Message.Should().Be("the flowchart has no auto yet, so the preset 'auto' animates nothing: write build, trace, flow, pulse or play");
 		animation.Tracks.Should().BeEmpty();
 
-		var ishikawa = Mermaid.Default.Parse("---\nanimation: auto\n---\nishikawa-beta\n  Blurry Photo\n  Process").Animation!;
-		ishikawa.Problems.Single().Message.Should().Be("the ishikawa diagram has no natural order yet, so the preset 'auto' animates nothing: remove it, or write tracks");
+		var eventModel = Mermaid.Default.Parse("---\nanimation: auto\n---\neventmodeling\ntf 01 ui CartUI\ntf 02 cmd AddItem").Animation!;
+		eventModel.Problems.Single().Message.Should().Be("the eventmodeling diagram has no natural order yet, so the preset 'auto' animates nothing: remove it, or write tracks");
 	}
 
 	private sealed class NoAuto : IAnimationOrder
@@ -656,8 +656,8 @@ public class AnimationBasicTests
 		Tracks(gap, "D-->B travel 0s+1s dot until 1s reverse");
 		gap.Tracks[0].Reversed.Single().Id.Should().Be("e3");
 
-		var ishikawa = Mermaid.Default.Parse("---\nanimation: pulse\n---\nishikawa-beta\n  Blurry Photo\n  Process").Animation!;
-		(ishikawa.Problems.Single() is { Code: AnimationProblemCode.OptionNotApplicable, Severity: DiagnosticSeverity.Warning }).Should().BeTrue();
+		var eventModel = Mermaid.Default.Parse("---\nanimation: pulse\n---\neventmodeling\ntf 01 ui CartUI\ntf 02 cmd AddItem").Animation!;
+		(eventModel.Problems.Single() is { Code: AnimationProblemCode.OptionNotApplicable, Severity: DiagnosticSeverity.Warning }).Should().BeTrue();
 	}
 
 	[Test]
@@ -745,8 +745,8 @@ public class AnimationBasicTests
 		const string Tracks = "---\nanimation:\n  tracks:\n    - target: A\n      opacity: [{ at: 0s, value: 0 }]\n---\nflowchart LR\n  A --> B\n";
 		Mermaid.Default.ExpandAnimation(Tracks).Should().Be(Tracks);
 		Mermaid.Default.ExpandAnimation("flowchart LR\n  A --> B\n").Should().Be("flowchart LR\n  A --> B\n");
-		const string Ishikawa = "---\nanimation: build\n---\nishikawa-beta\n  Blurry Photo\n  Process\n";
-		Mermaid.Default.ExpandAnimation(Ishikawa).Should().Be(Ishikawa);
+		const string EventModel = "---\nanimation: build\n---\neventmodeling\ntf 01 ui CartUI\ntf 02 cmd AddItem\n";
+		Mermaid.Default.ExpandAnimation(EventModel).Should().Be(EventModel);
 		Throws<MermaidParseException>(() => Mermaid.Default.ExpandAnimation("flowchart LR\n  A -->"));
 	}
 

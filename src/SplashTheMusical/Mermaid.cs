@@ -579,6 +579,9 @@ public sealed partial class Mermaid : IMermaid
 			? AnimationStylesheet.Build(lowered, ScopeOf(module, document), Target, id, animationOptions.Autoplay, states, messages, attention?.View)
 			: null;
 		context.Animation = animation;
+		context.Scaled = (animation is not null || capture is not null) && lowered is not null
+			? lowered.Tracks.Where(t => t.Property == AnimationProperty.Scale).SelectMany(t => t.Elements).Select(e => e.Id).ToHashSet(StringComparer.Ordinal)
+			: null;
 		if (states is not null && roles is not null)
 		{
 			context.States = new StateDrawing(states, roles, _textMeasurer, FontFamily(config), all, animation);

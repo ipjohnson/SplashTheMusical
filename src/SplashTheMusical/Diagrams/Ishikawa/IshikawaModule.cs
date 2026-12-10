@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Rendering;
 
@@ -10,8 +11,20 @@ namespace SplashTheMusical.Diagrams.Ishikawa;
 /// <see cref="IshikawaLayoutStep"/> and the renderer of <see cref="IshikawaRenderer"/>, which port
 /// <c>ishikawaRenderer.ts</c>.
 /// </summary>
-public sealed class IshikawaModule : DiagramModule<IshikawaDocument, IshikawaLayout>, IDiagramStyles
+public sealed class IshikawaModule : DiagramModule<IshikawaDocument, IshikawaLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => IshikawaAnimation.Scope((IshikawaDocument)document);
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => IshikawaAnimation.Order(scope, from);
+
+	/// <remarks><c>build</c>: the effect, then each of its causes with the causes below it.</remarks>
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => new("build");
+
+	/// <remarks>The head, the lines and the labels take their paint from the stylesheet's rules, so none has one of its own here.</remarks>
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => IshikawaAnimation.Place((IshikawaLayout)layout, element);
+
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(MermaidConfig config) => IshikawaStyles.Rules(config);
 
 	public override string DiagramType => "ishikawa";
@@ -28,5 +41,9 @@ public sealed class IshikawaModule : DiagramModule<IshikawaDocument, IshikawaLay
 
 	public override IshikawaLayout Layout(IshikawaDocument document, DiagramRenderContext context) => IshikawaLayoutStep.Run(document, context);
 
-	public override void Render(IshikawaDocument document, IshikawaLayout layout, SvgWriter svg, DiagramRenderContext context) => IshikawaRenderer.Render(layout, svg);
+	public override void Render(IshikawaDocument document, IshikawaLayout layout, SvgWriter svg, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		IshikawaRenderer.Render(layout, svg, context.Animation, context.States, context.Scaled);
+	}
 }

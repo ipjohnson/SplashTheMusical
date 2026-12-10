@@ -184,6 +184,25 @@ internal sealed class AnimationStylesheet
 	}
 
 	/// <summary>
+	/// Writes an unpainted rect four pixels round <paramref name="box"/>, the extent of a scaled element, in each group
+	/// of the element. The browser scales a group about the centre of its shapes and text, and the layers of the
+	/// attribute output about the centre of their shapes, so a rect that holds all of the element gives every group of
+	/// it the same centre in both.
+	/// </summary>
+	public static void WriteExtent(SvgWriter svg, Rendering.Shapes.ShapeBounds box)
+	{
+		const double Room = 4;
+		svg.StartElement(SvgName.Rect);
+		svg.WriteAttribute(SvgName.X, box.MinX - Room);
+		svg.WriteAttribute(SvgName.Y, box.MinY - Room);
+		svg.WriteAttribute(SvgName.Width, box.Width + (2 * Room));
+		svg.WriteAttribute(SvgName.Height, box.Height + (2 * Room));
+		svg.WriteAttribute(SvgName.Fill, "none");
+		svg.WriteAttribute(SvgName.Stroke, "none");
+		svg.EndElement();
+	}
+
+	/// <summary>
 	/// Writes the highlight and the dot of each travel along the element with the id, after its path and in its group, so
 	/// they share its coordinates. The stylesheet shows them only while their travel runs.
 	/// </summary>

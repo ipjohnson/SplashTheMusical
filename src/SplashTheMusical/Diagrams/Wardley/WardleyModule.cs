@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Wardley;
@@ -10,8 +11,21 @@ namespace SplashTheMusical.Diagrams.Wardley;
 /// <c>wardleyRenderer.ts</c>. A Wardley map has no styles of its own, because <c>draw</c> removes mermaid.js's
 /// stylesheet and colours every shape with attributes.
 /// </summary>
-public sealed class WardleyModule : DiagramModule<WardleyDocument, WardleyLayout>
+public sealed class WardleyModule : DiagramModule<WardleyDocument, WardleyLayout>, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => WardleyAnimation.Scope((WardleyDocument)document);
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
+		AnimationOrder.Graph(scope, scope.Children, from);
+
+	/// <remarks><c>flow</c> along the longest chain of links, from a node no link enters.</remarks>
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.GraphAuto(scope, from);
+
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+		WardleyAnimation.Target((WardleyLayout)layout, element);
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => WardleyAnimation.Place((WardleyLayout)layout, element);
+
 	public override string DiagramType => "wardley";
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("wardley-beta", StringComparison.OrdinalIgnoreCase);
@@ -29,6 +43,6 @@ public sealed class WardleyModule : DiagramModule<WardleyDocument, WardleyLayout
 	public override void Render(WardleyDocument document, WardleyLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		WardleyRenderer.Render(layout, svg, context.SvgId);
+		WardleyRenderer.Render(layout, svg, context.SvgId, context);
 	}
 }

@@ -19,11 +19,11 @@ namespace SplashTheMusical.Diagrams.Cynefin;
 /// </remarks>
 internal static class CynefinLayoutStep
 {
-	private const double ItemHeight = 26;
+	internal const double ItemHeight = 26;
 
 	private const double ItemPaddingX = 10;
 
-	private const int MaxConfusionItems = 3;
+	internal const int MaxConfusionItems = 3;
 
 	/// <summary>The quadrants in <c>draw</c>'s <c>quadrantDomains</c> order.</summary>
 	private static readonly CynefinDomain[] QuadrantDomains = [CynefinDomain.Complex, CynefinDomain.Complicated, CynefinDomain.Chaotic, CynefinDomain.Clear];
@@ -57,24 +57,25 @@ internal static class CynefinLayoutStep
 			var domain = QuadrantDomains[i];
 			var box = Place(domain, width, height);
 			quadrants[i] = new CynefinRect(box.X, box.Y, box.W, box.H, Background(theme, domain));
-			labels.Add(new CynefinText(DomainLabel(domain), box.Cx, show ? box.Cy - 30 : box.Cy));
+			labels.Add(new CynefinText(DomainLabel(domain), box.Cx, show ? box.Cy - 30 : box.Cy, CynefinAnimation.DomainId(domain)));
 		}
 
-		labels.Add(new CynefinText("Confusion", width / 2, show ? (height / 2) - 10 : height / 2));
+		labels.Add(new CynefinText("Confusion", width / 2, show ? (height / 2) - 10 : height / 2, CynefinAnimation.DomainId(CynefinDomain.Confusion)));
 		if (show)
 		{
 			foreach (var domain in QuadrantDomains)
 			{
 				var box = Place(domain, width, height);
 				var (model, practice) = Meta(domain);
-				subtitles.Add(new CynefinText(model, box.Cx, box.Cy - 10));
-				subtitles.Add(new CynefinText(practice, box.Cx, box.Cy + 5));
+				subtitles.Add(new CynefinText(model, box.Cx, box.Cy - 10, CynefinAnimation.DomainId(domain)));
+				subtitles.Add(new CynefinText(practice, box.Cx, box.Cy + 5, CynefinAnimation.DomainId(domain)));
 			}
 
-			subtitles.Add(new CynefinText("Disorder", width / 2, (height / 2) + 8));
+			subtitles.Add(new CynefinText("Disorder", width / 2, (height / 2) + 8, CynefinAnimation.DomainId(CynefinDomain.Confusion)));
 		}
 
 		var domains = Domains(document);
+		var owners = CynefinAnimation.Items(document).ToDictionary(b => b.Domain, b => b.Items);
 		var items = new List<CynefinItemDrawing>();
 		var font = new FontSpec(family, itemFontSize);
 		foreach (var domain in AllDomains)
@@ -95,13 +96,13 @@ internal static class CynefinLayoutStep
 			for (var i = 0; i < shown; i++)
 			{
 				var label = block.Items[i];
-				items.Add(Badge(context.TextMeasurer, font, domain, Encoded(label), EntityCodes.Decode(label), box.Cx, startY + (i * (ItemHeight + 4)), fill, false));
+				items.Add(Badge(context.TextMeasurer, font, domain, Encoded(label), EntityCodes.Decode(label), box.Cx, startY + (i * (ItemHeight + 4)), fill, false) with { Owner = owners[domain][i].Id });
 			}
 
 			if (overflowCount > 0)
 			{
-				var overflow = "+" + JsNumber.ToString(overflowCount) + " more";
-				items.Add(Badge(context.TextMeasurer, font, domain, overflow, overflow, box.Cx, startY + (shown * (ItemHeight + 4)), fill, true));
+				var overflow = OverflowText(overflowCount);
+				items.Add(Badge(context.TextMeasurer, font, domain, overflow, overflow, box.Cx, startY + (shown * (ItemHeight + 4)), fill, true) with { Owner = CynefinAnimation.OverflowId });
 			}
 		}
 
@@ -125,11 +126,15 @@ internal static class CynefinLayoutStep
 			var nx = -dy / len;
 			var ny = dx / len;
 			var label = string.IsNullOrEmpty(transition.Label) ? null : EntityCodes.Decode(transition.Label);
-			arrows.Add(new CynefinArrow(transition.From, transition.To, x1, y1, mx + (nx * offsetAmount), my + (ny * offsetAmount), x2, y2, label));
+			arrows.Add(new CynefinArrow(transition.From, transition.To, x1, y1, mx + (nx * offsetAmount), my + (ny * offsetAmount), x2, y2, label)
+			{
+				Owner = CynefinAnimation.TransitionId(arrows.Count + 1),
+			});
 		}
 
 		var title = Title(document);
 		var domainFontSize = CynefinStyles.FontSize(CynefinStyles.Text(theme?["domainFontSize"]));
+		var labelFontSize = CynefinStyles.FontSize(CynefinStyles.Minus(theme?["itemFontSize"], 1));
 		return new CynefinLayout(totalWidth, cynefin.UseMaxWidth ?? true ? null : totalHeight, new(0, 0, totalWidth, totalHeight))
 		{
 			Padding = padding,
@@ -151,10 +156,31 @@ internal static class CynefinLayoutStep
 			Title = title.Length > 0 ? new CynefinText(title, width / 2, -padding / 2) : null,
 			DomainFontSize = domainFontSize,
 			ItemFontSize = itemFontSize,
-			LabelFontSize = CynefinStyles.FontSize(CynefinStyles.Minus(theme?["itemFontSize"], 1)),
+			LabelFontSize = labelFontSize,
 			TitleFontSize = CynefinStyles.FontSize(CynefinStyles.Plus(theme?["domainFontSize"], 2)),
 			FontFamily = family,
+			DomainExtents = Extents(context.TextMeasurer, labels, new FontSpec(family, domainFontSize, 700), subtitles, new FontSpec(family, labelFontSize, 400, FontStyle.Italic)),
 		};
+	}
+
+	/// <summary>The text of confusion's badge of the <paramref name="count"/> items past its third.</summary>
+	internal static string OverflowText(int count) => "+" + JsNumber.ToString(count) + " more";
+
+	/// <summary>The box of each domain's label and descriptions, each centred on its point and as high as its font.</summary>
+	private static Dictionary<string, Rendering.Shapes.ShapeBounds> Extents(ITextMeasurer measurer, List<CynefinText> labels, FontSpec labelFont, List<CynefinText> subtitles, FontSpec subtitleFont)
+	{
+		var extents = new Dictionary<string, Rendering.Shapes.ShapeBounds>(StringComparer.Ordinal);
+		foreach (var (texts, font) in (ReadOnlySpan<(List<CynefinText>, FontSpec)>)[(labels, labelFont), (subtitles, subtitleFont)])
+		{
+			foreach (var text in texts)
+			{
+				var width = measurer.Measure(text.Text, font).Width;
+				var box = new Rendering.Shapes.ShapeBounds(text.X - (width / 2), text.Y - (font.Size / 2), text.X + (width / 2), text.Y + (font.Size / 2));
+				extents[text.Owner!] = extents.TryGetValue(text.Owner!, out var known) ? known.Union(box) : box;
+			}
+		}
+
+		return extents;
 	}
 
 	/// <summary>

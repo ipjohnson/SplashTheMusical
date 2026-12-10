@@ -25,13 +25,26 @@ public sealed class WardleyLayout : DiagramLayout
 }
 
 /// <summary>A shape of a <see cref="WardleyLayout"/>. A paint that is <c>null</c> is not written.</summary>
-internal abstract record WardleyShape;
+internal abstract record WardleyShape
+{
+	/// <summary>
+	/// The <see cref="WardleyAnimation"/> id of the element the shape draws: a node's group, a link's line or label, or
+	/// an evolve's arrow. <c>null</c> for a shape of no element.
+	/// </summary>
+	public string? Owner { get; init; }
+}
 
 /// <summary>A <c>g</c> and its children.</summary>
 /// <param name="NodeId">The id of the node a <c>g.wardley-node</c> draws, which names its box. It is not written.</param>
 internal sealed record WardleyGroup(string? Class, string? NodeId = null) : WardleyShape
 {
 	public List<WardleyShape> Children { get; } = [];
+
+	/// <summary>The box of a node's shapes and label, which its scale is about, or <c>null</c> for another group.</summary>
+	public Rendering.Shapes.ShapeBounds? Extent { get; set; }
+
+	/// <summary>The box of a node's mark, its circle or square, or its label when it has neither, or <c>null</c> for another group.</summary>
+	public Rendering.Shapes.ShapeBounds? Mark { get; set; }
 }
 
 /// <summary>The markers a line can name.</summary>

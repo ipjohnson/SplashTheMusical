@@ -125,6 +125,7 @@ internal static class WardleyLayoutStep
 			var y2 = distance > shortenBy ? targetY - (dy / distance * shortenBy) : targetY;
 			trends.Children.Add(new WardleyLine("wardley-trend", origin.X, origin.Y, x2, y2, theme.EvolutionStroke, 1)
 			{
+				Owner = WardleyAnimation.EvolveId(trend.NodeId),
 				DashArray = "4 4",
 				MarkerEnd = WardleyMarker.Trend,
 			});
@@ -135,7 +136,9 @@ internal static class WardleyLayoutStep
 		foreach (var node in data.Nodes)
 		{
 			context.Checkpoint.Check();
-			nodesGroup.Children.Add(Node(node, positions[node.Id], theme, nodeRadius, nodeLabelOffset, labelFontSize, squareSize));
+			var group = Node(node, positions[node.Id], theme, nodeRadius, nodeLabelOffset, labelFontSize, squareSize);
+			(group.Extent, group.Mark) = Boxes(group, context.TextMeasurer, FontFamily(config));
+			nodesGroup.Children.Add(group);
 		}
 
 		if (data.Annotations.Count > 0)
@@ -294,19 +297,11 @@ internal static class WardleyLayoutStep
 	{
 		var group = new WardleyGroup("wardley-links");
 		root.Children.Add(group);
-		var pipelines = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
-		foreach (var pipeline in data.Pipelines)
-		{
-			pipelines[pipeline.NodeId] = new HashSet<string>(pipeline.ComponentIds, StringComparer.Ordinal);
-		}
-
-		var valid = data.Links
-			.Where(link => positions.ContainsKey(link.Source) && positions.ContainsKey(link.Target)
-				&& !(pipelines.TryGetValue(link.Target, out var members) && members.Contains(link.Source)))
-			.ToList();
+		var valid = DrawnLinks(data);
 		double Radius(string id) => nodes[id].IsPipelineParent ? squareSize / Math.Sqrt(2) : nodeRadius;
-		foreach (var link in valid)
+		for (var index = 0; index < valid.Count; index++)
 		{
+			var link = valid[index];
 			context.Checkpoint.Check();
 			var source = positions[link.Source];
 			var target = positions[link.Target];
@@ -329,6 +324,7 @@ internal static class WardleyLayoutStep
 				theme.LinkStroke,
 				1)
 			{
+				Owner = WardleyAnimation.LinkId(index + 1),
 				DashArray = link.Dashed ? "6 6" : null,
 				MarkerEnd = forward ? WardleyMarker.LinkEnd : WardleyMarker.None,
 				MarkerStart = backward ? WardleyMarker.LinkStart : WardleyMarker.None,
@@ -336,8 +332,9 @@ internal static class WardleyLayoutStep
 		}
 
 		const double Offset = 8;
-		foreach (var link in valid)
+		for (var index = 0; index < valid.Count; index++)
 		{
+			var link = valid[index];
 			if (string.IsNullOrEmpty(link.Label))
 			{
 				continue;
@@ -360,6 +357,7 @@ internal static class WardleyLayoutStep
 
 			group.Children.Add(new WardleyText("wardley-link-label", labelX, labelY, EntityCodes.Decode(link.Label), theme.AxisTextColor, labelFontSize)
 			{
+				Owner = WardleyAnimation.LinkId(index + 1),
 				Anchor = "middle",
 				Baseline = "middle",
 				Rotation = (angle, labelX, labelY),
@@ -373,7 +371,7 @@ internal static class WardleyLayoutStep
 	/// </summary>
 	private static WardleyGroup Node(WardleyData.Node node, Position position, Theme theme, double nodeRadius, double nodeLabelOffset, double labelFontSize, double squareSize)
 	{
-		var group = new WardleyGroup("wardley-node wardley-node--" + node.ClassName, node.Id);
+		var group = new WardleyGroup("wardley-node wardley-node--" + node.ClassName, node.Id) { Owner = node.Id };
 		var (x, y) = (position.X, position.Y);
 		var anchor = node.ClassName == "anchor";
 		switch (node.SourceStrategy)
@@ -590,6 +588,68 @@ internal static class WardleyLayoutStep
 				FontWeight = "bold",
 			});
 		}
+	}
+
+	/// <summary>
+	/// The links <see cref="AddLinks"/> draws: those whose ends are both nodes, except a pipeline component's link to its
+	/// pipeline's parent.
+	/// </summary>
+	internal static List<WardleyData.Link> DrawnLinks(WardleyData data)
+	{
+		var ids = data.Nodes.Select(n => n.Id).ToHashSet(StringComparer.Ordinal);
+		var pipelines = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+		foreach (var pipeline in data.Pipelines)
+		{
+			pipelines[pipeline.NodeId] = new HashSet<string>(pipeline.ComponentIds, StringComparer.Ordinal);
+		}
+
+		return data.Links
+			.Where(link => ids.Contains(link.Source) && ids.Contains(link.Target)
+				&& !(pipelines.TryGetValue(link.Target, out var members) && members.Contains(link.Source)))
+			.ToList();
+	}
+
+	/// <summary>
+	/// The box of a node's shapes and label, and the box of its mark: its circles and square, or its label when it has
+	/// neither. A text's box is its measured width placed by its anchor, from its ascent above its baseline to its
+	/// descent below it, or centred on its y with <c>middle</c>.
+	/// </summary>
+	private static (Rendering.Shapes.ShapeBounds Extent, Rendering.Shapes.ShapeBounds Mark) Boxes(WardleyGroup group, ITextMeasurer measurer, string family)
+	{
+		var mark = Rendering.Shapes.ShapeBounds.None;
+		var label = Rendering.Shapes.ShapeBounds.None;
+		var rest = Rendering.Shapes.ShapeBounds.None;
+		foreach (var shape in group.Children)
+		{
+			switch (shape)
+			{
+				case WardleyCircle circle:
+					mark = mark.Union(new(circle.Cx - circle.R, circle.Cy - circle.R, circle.Cx + circle.R, circle.Cy + circle.R));
+					break;
+				case WardleyRect { X: { } x, Y: { } y } rect:
+					mark = mark.Union(new(x, y, x + rect.Width, y + rect.Height));
+					break;
+				case WardleyLine { Class: "wardley-inertia" } inertia:
+					rest = rest.Union(Box(inertia));
+					break;
+				case WardleyLine line:
+					mark = mark.Union(Box(line));
+					break;
+				case WardleyText text:
+					var metrics = measurer.Measure(text.Text, new FontSpec(family, text.FontSize, text.FontWeight == "bold" ? 700 : 400));
+					var left = text.Anchor == "middle" ? text.X - (metrics.Width / 2) : text.X;
+					var (top, bottom) = text.Baseline == "middle"
+						? (text.Y - ((metrics.Ascent + metrics.Descent) / 2), text.Y + ((metrics.Ascent + metrics.Descent) / 2))
+						: (text.Y - metrics.Ascent, text.Y + metrics.Descent);
+					label = label.Union(new(left, top, left + metrics.Width, bottom));
+					break;
+			}
+		}
+
+		return (mark.Union(label).Union(rest), mark.IsEmpty ? label : mark);
+
+		static Rendering.Shapes.ShapeBounds Box(WardleyLine line) =>
+			new(Math.Min(line.X1, line.X2), Math.Min(line.Y1, line.Y2), Math.Max(line.X1, line.X2), Math.Max(line.Y1, line.Y2));
 	}
 
 	/// <summary>The theme's <c>fontFamily</c>, or the config's.</summary>
