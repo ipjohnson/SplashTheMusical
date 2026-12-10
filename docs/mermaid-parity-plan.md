@@ -216,7 +216,7 @@ The defaults below were read at `mermaid@12.3.0`. [upstream-map.md](upstream-map
 
 | Engine | Default for | Approach |
 |---|---|---|
-| `elk` | flowchart, class, state, ER, requirement, agentflow, usecase. The top-level `layout` default is `elk` | STM ports ELK's layered algorithm, as the owner decided on 2026-12-10. The engine becomes a derived work of ELK under `EPL-2.0 OR GPL-3.0-or-later`, in the package `ReindeerRenderingKernel`, which the core references by default as mermaid depends on elkjs. [layered-layout/elk-port.md](layered-layout/elk-port.md) holds the rules. Until that date the engine of #25 was written without reading ELK's source. Parity is L3 and L4 for the share of cases the approved design sets. Flowchart, state, class, ER and requirement lay out with it since rollout step 13 of the [design](layered-layout/design.md#rollout). Open decision 8 records the decision |
+| `elk` | flowchart, class, state, ER, requirement, agentflow, usecase. The top-level `layout` default is `elk` | STM ports ELK's layered algorithm, as the owner decided on 2026-12-10. The engine becomes a derived work of ELK under `EPL-2.0 OR GPL-3.0-or-later`, in the package `SplashTheMusical.ReindeerRenderingKernel`, which the core references by default as mermaid depends on elkjs. [layered-layout/elk-port.md](layered-layout/elk-port.md) holds the rules. Until that date the engine of #25 was written without reading ELK's source. Parity is L3 and L4 for the share of cases the approved design sets. Flowchart, state, class, ER and requirement lay out with it since rollout step 13 of the [design](layered-layout/design.md#rollout). Open decision 8 records the decision |
 | `dagre` | No type at default config. A diagram that sets `layout: dagre` gets it, and the `tiny` build falls back to it for `elk` | Port dagre to C#. Geometry parity depends on the same ranking, ordering and coordinate assignment |
 | `swimlane` | swimlane | Port mermaid's own lane layout and orthogonal router |
 | `cose-bilkent` | mindmap | Port with a fixed seed. Parity is topology, not position |
@@ -561,7 +561,7 @@ package.
 cose-bilkent and fcose depend on different major versions of cose-base and layout-base. A port that shares one graph
 model between them would be smaller than the sum. The total leaves out ELK. elkjs 0.12.0 is GWT output of Eclipse ELK's
 Java, 4.8 MB in one file. Open decision 8 records the decision of 2026-12-10 to port ELK's layered algorithm into the
-package `ReindeerRenderingKernel` under [layered-layout/elk-port.md](layered-layout/elk-port.md). The engine's
+package `SplashTheMusical.ReindeerRenderingKernel` under [layered-layout/elk-port.md](layered-layout/elk-port.md). The engine's
 [design](layered-layout/design.md) sizes the work.
 
 ## 7. The test harness
@@ -766,7 +766,7 @@ lists the files parallel types share.
 
    On 2026-12-10 the owner reversed the decision not to port ELK. STM ports ELK's layered algorithm. The engine becomes
    a derived work of ELK, published under ELK's licence, `EPL-2.0 OR GPL-3.0-or-later`, in a project and package of its
-   own in this repository named `ReindeerRenderingKernel` (RRK). The core references it by default, as mermaid, which is
+   own in this repository named `SplashTheMusical.ReindeerRenderingKernel` (RRK). The core references it by default, as mermaid, which is
    MIT, depends on elkjs and makes `elk` its default layout. Without ELK's source the engine has a ceiling: #418 lists
    36 cases where ELK's node order changes with its `randomSeed` and no rule of the graph gives the order of seed 1,
    which caps flowchart at about 98% and ER at about 97.5%. On 2026-12-10 the engine passed the four measures of

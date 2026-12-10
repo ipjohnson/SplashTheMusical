@@ -4,7 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="SplashTheMusical" />
-    <InternalsVisibleTo Include="ReindeerRenderingKernel" />
+    <InternalsVisibleTo Include="SplashTheMusical.ReindeerRenderingKernel" />
     <InternalsVisibleTo Include="SplashTheMusical.Tests" />
     <InternalsVisibleTo Include="SplashTheMusical.Conformance" />
     <InternalsVisibleTo Include="SplashTheMusical.Benchmarks" />

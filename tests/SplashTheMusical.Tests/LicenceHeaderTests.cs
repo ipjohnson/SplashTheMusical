@@ -1,14 +1,14 @@
 namespace SplashTheMusical.Tests;
 
 /// <summary>
-/// ReindeerRenderingKernel is published under ELK's licence and every other project of <c>src</c> under MIT, as
+/// SplashTheMusical.ReindeerRenderingKernel is published under ELK's licence and every other project of <c>src</c> under MIT, as
 /// docs/layered-layout/elk-port.md says. The header marks the files of the first.
 /// </summary>
 public class LicenceHeaderTests
 {
 	private const string Header = "// SPDX-License-Identifier: EPL-2.0 OR GPL-3.0-or-later";
 
-	private const string Kernel = "ReindeerRenderingKernel";
+	private const string Kernel = "SplashTheMusical.ReindeerRenderingKernel";
 
 	[Test]
 	public void EverySourceOfReindeerRenderingKernelStartsWithElksLicence()

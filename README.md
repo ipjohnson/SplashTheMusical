@@ -33,7 +33,7 @@ dotnet add package SplashTheMusical --prerelease
 |---|---|---|
 | `SplashTheMusical` | The core: parsers, writers, config, themes and renderers. It references the two below, so a host gets them by installing it. | MIT |
 | `SplashTheMusical.Layout` | The graph layout engines other than the layered one, such as the dagre port. | MIT |
-| `ReindeerRenderingKernel` | The layered layout engine, the layout `elk`, derived from the [Eclipse Layout Kernel](https://github.com/eclipse-elk/elk). | `EPL-2.0 OR GPL-3.0-or-later` |
+| `SplashTheMusical.ReindeerRenderingKernel` | The layered layout engine, the layout `elk`, derived from the [Eclipse Layout Kernel](https://github.com/eclipse-elk/elk). | `EPL-2.0 OR GPL-3.0-or-later` |
 | `SplashTheMusical.Layout.Sugiyama` | The layout `sugiyama`, which a host registers itself. | MIT |
 
 ## Render
@@ -99,6 +99,6 @@ side by side. Both are rebuilt from the corpus on every push to main.
 - [Moving to another mermaid version](docs/upstream-updates.md)
 - [The artwork collection](artwork/README.md), with all six logo concepts and the selected NuGet icon
 
-STM is MIT licensed, except the package `ReindeerRenderingKernel`, which is under ELK's licence,
+STM is MIT licensed, except the package `SplashTheMusical.ReindeerRenderingKernel`, which is under ELK's licence,
 `EPL-2.0 OR GPL-3.0-or-later`. Code derived from other projects is listed in
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

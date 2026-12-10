@@ -49,6 +49,10 @@ run = 'node tools/corpus/corpus.mjs "${usage_checkout}"'
 description = "Write the gh-* and ms-* cases of corpus/ and their licence files in corpus/third-party from the pinned files corpus/third-party.tsv names. corpus/README.md describes them"
 run = "node tools/corpus/third-party.mjs"
 
+[tasks.transpile]
+description = "Write the TypeScript, Dart and Java of the transpiled subset to .artifacts/transpile. docs/transpile/subset.md describes it"
+run = "dotnet run --project tools/SplashTheMusical.Transpile -- .artifacts/transpile layout=src/SplashTheMusical.Common samples:layout=tests/SplashTheMusical.Tests/Transpile/Samples probe:layout,samples=tests/SplashTheMusical.Tests/Transpile/Probe"
+
 [tasks.upstream-generate]
 description = "Write the MermaidConfig classes in src/SplashTheMusical/Config/Generated from a mermaid checkout's config schema"
 usage = '''

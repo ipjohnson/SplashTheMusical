@@ -9,10 +9,11 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/SplashTheMusical/SplashTheMusical.csproj" />
+    <Project Path="src/SplashTheMusical.Common/SplashTheMusical.Common.csproj" />
     <Project Path="src/SplashTheMusical.Layout.Sugiyama/SplashTheMusical.Layout.Sugiyama.csproj" />
     <Project Path="src/SplashTheMusical.Layout/SplashTheMusical.Layout.csproj" />
     <Project Path="src/SplashTheMusical.Cli/SplashTheMusical.Cli.csproj" />
-    <Project Path="src/ReindeerRenderingKernel/ReindeerRenderingKernel.csproj" />
+    <Project Path="src/SplashTheMusical.ReindeerRenderingKernel/SplashTheMusical.ReindeerRenderingKernel.csproj" />
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/SplashTheMusical.Sample/SplashTheMusical.Sample.csproj" />
@@ -28,6 +29,7 @@
     <Project Path="tests/SplashTheMusical.Benchmarks.Paired/SplashTheMusical.Benchmarks.Paired.csproj" />
   </Folder>
   <Folder Name="/tools/">
+    <Project Path="tools/SplashTheMusical.Transpile/SplashTheMusical.Transpile.csproj" />
     <Project Path="tools/SplashTheMusical.Upstream/SplashTheMusical.Upstream.csproj" />
   </Folder>
 </Solution>

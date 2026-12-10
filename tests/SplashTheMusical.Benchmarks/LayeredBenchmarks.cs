@@ -89,7 +89,7 @@ public class LayeredBenchmarks
 		text.Append("""
 			# Layered engine benchmark results
 
-			The time and allocation of the layered engine of `src/ReindeerRenderingKernel/Layered` beside the dagre port's,
+			The time and allocation of the layered engine of `src/SplashTheMusical.ReindeerRenderingKernel/Layered` beside the dagre port's,
 			on the graphs of `LayoutCases` in `tests/SplashTheMusical.Benchmarks.Layouts`. `graph-N` is the seeded
 			flowchart-shaped graph of N nodes of `DagreGraphs.Flowchart`, the graphs of [dagre.md](dagre.md). `nodes-N` is
 			its nodes without its edges. `flowchart-small`, `flowchart-medium` and `flowchart-large` are the cases of the
