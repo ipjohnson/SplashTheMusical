@@ -29,6 +29,13 @@ internal sealed record RoughOptions
 
 	public bool PreserveVertices { get; init; }
 
+	/// <summary>
+	/// Whether the drawable is written in STM's light drawing, which no roughjs option gives: its paths through
+	/// <see cref="RoughLightPath"/> rather than <c>opsToPath</c>. The generator draws as it does without it.
+	/// <see cref="Budget"/> holds it, which a render shares across its options, so the options are no larger.
+	/// </summary>
+	public bool Light => Budget.Light;
+
 	/// <summary>The fill colour, or null for none. The generator fills a shape whose fill is set.</summary>
 	public string? Fill { get; init; }
 

@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Sankey;
@@ -9,8 +10,23 @@ namespace SplashTheMusical.Diagrams.Sankey;
 /// layout of <see cref="SankeyLayoutStep"/> and the renderer of <see cref="SankeyRenderer"/>, which port
 /// <c>sankeyRenderer.ts</c>.
 /// </summary>
-public sealed class SankeyModule : DiagramModule<SankeyDocument, SankeyLayout>, IDiagramStyles
+public sealed class SankeyModule : DiagramModule<SankeyDocument, SankeyLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => SankeyAnimation.Scope((SankeyDocument)document);
+
+	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
+		AnimationOrder.Graph(scope, scope.Children, from);
+
+	/// <remarks>No steps, and the biggest flows lit, with a sheen running along them.</remarks>
+	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
+		scope.Biggest.Count > 0 ? new(AnimationAuto.Highlight) { Lit = scope.Biggest } : new("build");
+
+	/// <remarks>A node has its rect's fill, and a flow its path, its width and its stroke, or its source's colour under a gradient.</remarks>
+	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+		SankeyAnimation.Target((SankeyLayout)layout, element);
+
+	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => SankeyAnimation.Place((SankeyLayout)layout, element);
+
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => SankeyStyles.Rules(config);
 
 	public override string DiagramType => "sankey";
@@ -28,5 +44,9 @@ public sealed class SankeyModule : DiagramModule<SankeyDocument, SankeyLayout>, 
 	/// <summary>Fails where <c>sankeyRenderer.ts</c>'s <c>draw</c> fails: where d3-sankey throws, as on links that hold a cycle.</summary>
 	public override SankeyLayout Layout(SankeyDocument document, DiagramRenderContext context) => SankeyLayoutStep.Run(document, context);
 
-	public override void Render(SankeyDocument document, SankeyLayout layout, SvgWriter svg, DiagramRenderContext context) => SankeyRenderer.Render(layout, svg);
+	public override void Render(SankeyDocument document, SankeyLayout layout, SvgWriter svg, DiagramRenderContext context)
+	{
+		ArgumentNullException.ThrowIfNull(context);
+		SankeyRenderer.Render(layout, svg, context.Animation, context.States, context.Messages);
+	}
 }

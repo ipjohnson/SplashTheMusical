@@ -2,6 +2,7 @@ using SplashTheMusical.Config;
 using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Rough;
 using SplashTheMusical.Layout.Venn;
+using SplashTheMusical.Looks;
 
 namespace SplashTheMusical.Rendering.Shapes;
 
@@ -19,14 +20,15 @@ internal sealed class HandDrawn
 	private readonly RoughStrokeBudget _budget;
 	private List<(int Texts, int Order, Action Draw)>? _queue;
 
-	private HandDrawn(MermaidConfig config, uint randomSeed, Checkpoint checkpoint, ResourceLimits limits)
+	private HandDrawn(MermaidConfig config, uint randomSeed, Checkpoint checkpoint, ResourceLimits limits, HandDrawnDetail detail)
 	{
 		_config = config;
 		_check = new LayoutCheck(checkpoint.IsActive ? () => checkpoint.Check() : null);
 		var maxLength = limits.MaxOutputLength;
 		_budget = new RoughStrokeBudget(
 			maxLength,
-			chars => throw new MermaidResourceLimitException(nameof(ResourceLimits.MaxOutputLength), chars, maxLength));
+			chars => throw new MermaidResourceLimitException(nameof(ResourceLimits.MaxOutputLength), chars, maxLength),
+			detail == HandDrawnDetail.Light);
 		Seed = SeedOf(config.HandDrawnSeed);
 		_random = new Mulberry32(randomSeed);
 		MathRandom = _random.Next;
@@ -48,10 +50,11 @@ internal sealed class HandDrawn
 	/// The state of a render in the <c>handDrawn</c> look, or <c>null</c> in any other look. Its fills check the
 	/// context's <see cref="Diagrams.DiagramRenderContext.Checkpoint"/>, and throw
 	/// <see cref="MermaidResourceLimitException"/> once their ops alone would write more than
-	/// <see cref="ResourceLimits.MaxOutputLength"/>.
+	/// <see cref="ResourceLimits.MaxOutputLength"/>. Its options draw as the context's
+	/// <see cref="LookOptions.HandDrawnDetail"/> asks.
 	/// </summary>
 	public static HandDrawn? For(MermaidConfig config, Diagrams.DiagramRenderContext context) =>
-		config.Look == "handDrawn" ? new HandDrawn(config, context.MathRandomSeed, context.Checkpoint, context.Limits) : null;
+		config.Look == "handDrawn" ? new HandDrawn(config, context.MathRandomSeed, context.Checkpoint, context.Limits, context.Look.HandDrawnDetail) : null;
 
 	/// <summary>A theme variable of the render's config as a string, or <c>null</c> when it is unset.</summary>
 	public string? Theme(string name) =>
@@ -111,8 +114,20 @@ internal sealed class HandDrawn
 		}
 	}
 
-	/// <summary>roughjs's defaults with the render's seed and <c>Math.random</c>, the options of a call that passes only <c>seed</c>.</summary>
-	public RoughOptions Defaults() => new() { Seed = Seed, Unseeded = MathRandom, Check = _check, Budget = _budget };
+	/// <summary>
+	/// roughjs's defaults with the render's seed and <c>Math.random</c>, the options of a call that passes only <c>seed</c>.
+	/// In <see cref="HandDrawnDetail.Light"/> these and <see cref="NodeOverrides"/> also set <c>disableMultiStroke</c> and
+	/// <c>disableMultiStrokeFill</c>, and their budget gives <see cref="RoughOptions.Light"/>.
+	/// </summary>
+	public RoughOptions Defaults() => new()
+	{
+		Seed = Seed,
+		Unseeded = MathRandom,
+		Check = _check,
+		Budget = _budget,
+		DisableMultiStroke = _budget.Light,
+		DisableMultiStrokeFill = _budget.Light,
+	};
 
 	/// <summary>
 	/// <c>userNodeOverrides(node, {})</c>: roughness 0.7, a hachure fill 1.5 wide and 1.5 apart, and the node's fill,
@@ -138,6 +153,8 @@ internal sealed class HandDrawn
 			StrokeWidth = strokeWidth,
 			FillLineDash = [0, 0],
 			StrokeLineDash = StrokeDashArray(map.GetValueOrDefault("stroke-dasharray")),
+			DisableMultiStroke = _budget.Light,
+			DisableMultiStrokeFill = _budget.Light,
 		};
 	}
 

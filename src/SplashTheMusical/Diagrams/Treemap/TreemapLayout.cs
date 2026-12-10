@@ -8,6 +8,8 @@ namespace SplashTheMusical.Diagrams.Treemap;
 /// </summary>
 public sealed class TreemapLayout : DiagramLayout
 {
+	private Dictionary<TreemapNode, string>? _animationIds;
+
 	internal TreemapLayout(double width, double? height, SvgViewBox viewBox)
 		: base(width, height)
 	{
@@ -39,6 +41,13 @@ public sealed class TreemapLayout : DiagramLayout
 	internal override IReadOnlyList<StyleClass> Classes => StyleClasses;
 
 	internal override IReadOnlyList<CssRule> ElementRules => Rules;
+
+	/// <summary>The document laid out, whose nodes the animation ids number.</summary>
+	internal TreemapDocument? Document { get; set; }
+
+	/// <summary>The animation id of each node of <see cref="Document"/>, made when first asked for.</summary>
+	internal IReadOnlyDictionary<TreemapNode, string> AnimationIds =>
+		_animationIds ??= Document is null ? new Dictionary<TreemapNode, string>(ReferenceEqualityComparer.Instance) : TreemapAnimation.Ids(Document);
 }
 
 /// <summary>A box in the viewBox's space.</summary>

@@ -118,8 +118,12 @@ internal static class SeparateRuns
 	/// What takes the place of S1 to S3 in each run with an edge, or null for the stages. The stage measures give ELK's
 	/// layers and order through it, the layers of a run's ports included.
 	/// </param>
+	/// <param name="portOrder">
+	/// For the spikes of S9 in <c>docs/layered-layout/design.md</c>: given a run, the root's included, before its stages,
+	/// what <see cref="Ordering.Run"/> does with the run's ports, or null. Null for the engine's own order.
+	/// </param>
 	/// <exception cref="LayeredException">An edge is one <see cref="Ends"/> finds no run for.</exception>
-	public static void Run(LayeredGraph graph, Action<LayeredGraph>? arrange = null)
+	public static void Run(LayeredGraph graph, Action<LayeredGraph>? arrange = null, Func<LayeredGraph, Ordering.PortOrder?>? portOrder = null)
 	{
 		var edgesOf = new List<(LayeredGraphEdge Edge, int Tail, int Head)>?[graph.Nodes.Count];
 		var crossingsOf = new List<Crossing>?[graph.Nodes.Count];
@@ -193,7 +197,7 @@ internal static class SeparateRuns
 		{
 			if (graph.Nodes[node].Children.Count > 0)
 			{
-				LayOut(graph, node, edgesOf[node] ?? [], crossingsOf[node] ?? [], freeOf?[node], crossings, arrange);
+				LayOut(graph, node, edgesOf[node] ?? [], crossingsOf[node] ?? [], freeOf?[node], crossings, arrange, portOrder);
 			}
 		}
 
@@ -405,7 +409,8 @@ internal static class SeparateRuns
 		List<Crossing> ports,
 		List<Crossing>? free,
 		Dictionary<(LayeredGraphEdge Edge, int Container), Crossing> crossings,
-		Action<LayeredGraph>? arrange)
+		Action<LayeredGraph>? arrange,
+		Func<LayeredGraph, Ordering.PortOrder?>? portOrder)
 	{
 		var node = graph.Nodes[container];
 		var options = node.Options!;
@@ -508,7 +513,7 @@ internal static class SeparateRuns
 			}
 			else
 			{
-				Flat(part, arrange);
+				Flat(part, arrange, portOrder?.Invoke(part));
 			}
 
 			var root = part.Nodes[LayeredGraph.Root];
@@ -746,14 +751,15 @@ internal static class SeparateRuns
 	private static string PortId(int index) => "\0port\0" + index.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
 	/// <summary>S1 to S8 on a flat graph, with <paramref name="arrange"/> in the place of S1 to S3 when it is given.</summary>
-	public static void Flat(LayeredGraph graph, Action<LayeredGraph>? arrange = null)
+	/// <param name="ports">The order <see cref="Ordering.Run"/> gives the graph's ports, or null for its own.</param>
+	public static void Flat(LayeredGraph graph, Action<LayeredGraph>? arrange = null, Ordering.PortOrder? ports = null)
 	{
 		if (arrange is null)
 		{
 			CycleBreaking.Run(graph);
 			Layering.Run(graph);
 			PortLayers(graph);
-			Ordering.Run(graph);
+			Ordering.Run(graph, ports);
 		}
 		else
 		{

@@ -34,13 +34,18 @@ internal sealed record AnimationAuto(string Preset, IReadOnlyList<string>? Path 
 	public const string Lowest = "lowest";
 
 	/// <summary>
-	/// A kanban board's, a mindmap's or a tree view's auto: no steps, and the standing highlight <c>node</c> on the one
-	/// element <see cref="Path"/> names, such as the busiest column or the root.
+	/// The auto of a kanban board, a mindmap, a tree view or a chart: no steps, and a standing highlight. A board or a tree
+	/// highlights the one node <see cref="Path"/> names, such as the busiest column or the root. A chart highlights each of
+	/// <see cref="Lit"/>, a <c>node</c> highlight of a node or a group and a <c>path</c> highlight of a link, such as a
+	/// treemap's biggest tile or a sankey diagram's biggest flow.
 	/// </summary>
 	public const string Highlight = "node";
 
 	/// <summary>A chart's auto: no steps, and the standing highlight <c>biggest</c>.</summary>
 	public const string Biggest = "biggest";
+
+	/// <summary>What the auto <see cref="Highlight"/> highlights when it names more than one node, or a link.</summary>
+	public IReadOnlyList<ScopeElement> Lit { get; init; } = [];
 }
 
 /// <summary>The natural order and the auto of one document, as its module's <see cref="IAnimationOrder"/> gives them.</summary>

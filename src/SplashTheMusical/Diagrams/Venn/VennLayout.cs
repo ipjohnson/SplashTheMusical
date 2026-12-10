@@ -62,10 +62,20 @@ internal sealed record VennAreaDrawing(
 {
 	/// <summary>The roughjs drawable written in place of the path in the <c>handDrawn</c> look, or null.</summary>
 	public Layout.Rough.RoughDrawable? Rough { get; init; }
+
+	/// <summary>A set's fill, which a lit overlap's region takes again, or <c>null</c> for an intersection.</summary>
+	public string? Fill { get; init; }
+
+	/// <summary>A set's <c>fill-opacity</c>, as its style gives it.</summary>
+	public string? FillOpacity { get; init; }
 }
 
 /// <summary>A <c>g.venn-text-area</c>: the text nodes of one area, with the debug circle when <c>useDebugLayout</c> is on.</summary>
-internal sealed record VennTextAreaDrawing(string FontSize, VennDebugCircle? Debug, IReadOnlyList<VennTextNodeDrawing> Nodes);
+internal sealed record VennTextAreaDrawing(string FontSize, VennDebugCircle? Debug, IReadOnlyList<VennTextNodeDrawing> Nodes)
+{
+	/// <summary>The sets of the area, sorted, as <see cref="VennAreaDrawing.Sets"/> gives them.</summary>
+	public IReadOnlyList<string> Sets { get; init; } = [];
+}
 
 /// <summary>The circle <c>useDebugLayout</c> draws around the room for an area's text nodes.</summary>
 internal sealed record VennDebugCircle(double X, double Y, double Radius, double Scale);
