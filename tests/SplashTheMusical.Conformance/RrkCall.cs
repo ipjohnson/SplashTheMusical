@@ -1,0 +1,227 @@
+using SplashTheMusical.Layout.Layered;
+using SplashTheMusical.Layout.Rrk;
+
+namespace SplashTheMusical.Conformance;
+
+/// <summary>One recorded ELK call for the new engine: its input in <see cref="RrkGraph"/>, its recorded layout, and its runs.</summary>
+internal sealed class RrkCall
+{
+	public readonly ElkRecord Record;
+	public readonly LayeredInput Input;
+	public readonly LayeredLayout Recorded;
+	public readonly List<LayeredNode> Nodes = [];
+	public readonly RrkScratch Scratch = new();
+	private readonly HashSet<string> _otherAlgorithm;
+
+	public RrkCall(ElkRecord record)
+	{
+		Record = record;
+		Input = ElkLayeredInput.From(record.Input);
+		Recorded = ElkDrawing.Result(record);
+		_otherAlgorithm = [.. record.Input.Options
+			.Where(o => o.OwnerKind == "node" && !o.IsProperty && o.Key == "elk.algorithm" && o.Value != "elk.layered")
+			.Select(o => o.Owner)];
+	}
+
+	/// <summary>Every recorded call a layered layout can take, third-party cases included, with its case.</summary>
+	public static IEnumerable<(string Name, ElkRecord Record)> Records()
+	{
+		foreach (var file in ElkRecords.Files(CorpusCheck.CorpusRoot, thirdParty: true))
+		{
+			var name = file[..^".elk.txt".Length];
+			foreach (var record in ElkRecords.ReadLayered(Path.Combine(CorpusCheck.CorpusRoot, file)))
+				yield return (name, record);
+		}
+	}
+
+	/// <summary>Fills the graph from the input, with the nodes that ask for another algorithm than ELK Layered marked so.</summary>
+	public RrkGraph Fill()
+	{
+		var graph = Scratch.Graph;
+		RrkLayered.Fill(graph, Input, Nodes);
+		for (var node = 0; node < Nodes.Count; node++)
+		{
+			if (_otherAlgorithm.Contains(Nodes[node].Id))
+				graph.SetLayered(node, false);
+		}
+
+		return graph;
+	}
+
+	/// <summary>
+	/// Fills the graph and lays out its runs in ELK's order: each run of ELK Layered is imported and exported, with
+	/// every node, route and label set from the recording when <paramref name="setFromRecording"/>, and a run of
+	/// another algorithm takes its result from the recording. <paramref name="imported"/> sees each run's root and
+	/// top-level graph after the import, and <paramref name="laidOut"/> after the model is set. Returns the bytes the
+	/// imports and exports allocated.
+	/// </summary>
+	public long Run(bool setFromRecording, Action<int, int>? imported = null, Action<int, int>? laidOut = null)
+	{
+		var graph = Fill();
+		var allocated = 0L;
+		var runs = graph.LayoutRuns();
+		for (var i = 0; i < runs; i++)
+		{
+			var run = graph.Run(i);
+			if (!graph.IsLayered(run))
+			{
+				CopyRun(run);
+				continue;
+			}
+
+			var model = Scratch.Model;
+			var before = GC.GetAllocatedBytesForCurrentThread();
+			model.Reset();
+			var top = Scratch.Importer.ImportGraph(graph, model, run);
+			allocated += GC.GetAllocatedBytesForCurrentThread() - before;
+			imported?.Invoke(run, top);
+			if (setFromRecording)
+				SetFromRecording(model);
+			laidOut?.Invoke(run, top);
+			before = GC.GetAllocatedBytesForCurrentThread();
+			Scratch.Transferrer.ApplyLayout(model, graph, top);
+			allocated += GC.GetAllocatedBytesForCurrentThread() - before;
+		}
+
+		return allocated;
+	}
+
+	public LayeredLayout Export() => RrkLayered.Layout(Scratch.Graph, Nodes, Input);
+
+	/// <summary>The result of a run of <c>elk.box</c> or <c>elk.rectpacking</c>, which the new engine does not lay out, from the recording.</summary>
+	public void CopyRun(int run)
+	{
+		var graph = Scratch.Graph;
+		SetBox(run, Recorded.Nodes[Nodes[run].Id], position: false);
+		for (var child = graph.FirstChild(run); child >= 0; child = graph.NextSibling(child))
+			SetBox(child, Recorded.Nodes[Nodes[child].Id], position: true);
+	}
+
+	private void SetBox(int node, LayeredBox box, bool position)
+	{
+		var graph = Scratch.Graph;
+		if (position)
+		{
+			graph.X[node] = box.X;
+			graph.Y[node] = box.Y;
+		}
+
+		graph.Width[node] = box.Width;
+		graph.Height[node] = box.Height;
+	}
+
+	/// <summary>
+	/// Sets the run's model to the recording: each graph's size from its node's box, each node's position and, where the
+	/// export writes it, its size, each edge's bend points and its ports' positions, with anchors of 0 as ELK's ports of no
+	/// size have, and each label's box, each solved so that the export's own arithmetic gives the recorded number.
+	/// </summary>
+	private void SetFromRecording(RrkModel model)
+	{
+		var graph = Scratch.Graph;
+		var transferrer = Scratch.Transferrer;
+		for (var g = 0; g < model.GraphCount; g++)
+		{
+			var box = Recorded.Nodes[Nodes[model.GraphOrigin(g)].Id];
+			var (left, right) = (model.GraphPadding[g * 4 + RrkModel.Left], model.GraphPadding[g * 4 + RrkModel.Right]);
+			var (top, bottom) = (model.GraphPadding[g * 4 + RrkModel.Top], model.GraphPadding[g * 4 + RrkModel.Bottom]);
+			model.GraphWidth[g] = Solve(w => { model.GraphWidth[g] = w; return model.ActualWidth(g); }, box.Width, box.Width - left - right);
+			model.GraphHeight[g] = Solve(h => { model.GraphHeight[g] = h; return model.ActualHeight(g); }, box.Height, box.Height - top - bottom);
+		}
+
+		for (var node = 0; node < model.NodeCount; node++)
+		{
+			var origin = model.NodeOrigin(node);
+			if (origin < 0)
+				continue;
+			var box = Recorded.Nodes[Nodes[origin].Id];
+			var g = model.NodeGraph(node);
+			var (offsetX, offsetY) = (ElkGraphLayoutTransferrer.OffsetX(model, g), ElkGraphLayoutTransferrer.OffsetY(model, g));
+			model.NodeX[node] = Solve(x => x + offsetX, box.X, box.X - offsetX);
+			model.NodeY[node] = Solve(y => y + offsetY, box.Y, box.Y - offsetY);
+			if (graph.HasSizeConstraints(origin) || model.NestedGraph(node) >= 0)
+			{
+				model.NodeWidth[node] = box.Width;
+				model.NodeHeight[node] = box.Height;
+			}
+		}
+
+		for (var edge = 0; edge < model.EdgeCount; edge++)
+		{
+			var origin = model.EdgeOrigin(edge);
+			if (origin < 0 || !Recorded.Edges.TryGetValue(Input.Edges[origin].Id, out var route) || route.Points.Count < 2)
+				continue;
+			var (edgeX, edgeY) = (transferrer.EdgeOffsetX(model, edge), transferrer.EdgeOffsetY(model, edge));
+			var collecting = ElkGraphLayoutTransferrer.CollectingGraph(model, edge);
+			var (offsetX, offsetY) = (ElkGraphLayoutTransferrer.OffsetX(model, collecting), ElkGraphLayoutTransferrer.OffsetY(model, collecting));
+			var points = route.Points;
+			for (var i = 1; i < points.Count - 1; i++)
+			{
+				var point = points[i];
+				var bend = model.AddPoint(Solve(x => x + edgeX, point.X, point.X - edgeX), Solve(y => y + edgeY, point.Y, point.Y - edgeY));
+				model.Lists.Add(model.BendPoints(edge), bend);
+			}
+
+			var (source, target) = (model.Source(edge), model.Target(edge));
+			var (start, end) = (points[0], points[^1]);
+			model.PortAnchorX[source] = 0;
+			model.PortAnchorY[source] = 0;
+			model.PortAnchorX[target] = 0;
+			model.PortAnchorY[target] = 0;
+			SolveEnd(model, source, p => { model.PortX[source] = p; return ElkGraphLayoutTransferrer.SourcePointX(model, edge, offsetX) + edgeX; },
+				a => { model.PortAnchorX[source] = a; return ElkGraphLayoutTransferrer.SourcePointX(model, edge, offsetX) + edgeX; }, start.X);
+			SolveEnd(model, source, p => { model.PortY[source] = p; return ElkGraphLayoutTransferrer.SourcePointY(model, edge, offsetY) + edgeY; },
+				a => { model.PortAnchorY[source] = a; return ElkGraphLayoutTransferrer.SourcePointY(model, edge, offsetY) + edgeY; }, start.Y);
+			SolveEnd(model, target, p => { model.PortX[target] = p; return ElkGraphLayoutTransferrer.TargetPointX(model, edge) + edgeX; },
+				a => { model.PortAnchorX[target] = a; return ElkGraphLayoutTransferrer.TargetPointX(model, edge) + edgeX; }, end.X);
+			SolveEnd(model, target, p => { model.PortY[target] = p; return ElkGraphLayoutTransferrer.TargetPointY(model, edge) + edgeY; },
+				a => { model.PortAnchorY[target] = a; return ElkGraphLayoutTransferrer.TargetPointY(model, edge) + edgeY; }, end.Y);
+
+			var labels = model.EdgeLabels(edge);
+			for (var i = 0; i < model.Lists.Count(labels); i++)
+			{
+				var label = model.Lists.Get(labels, i);
+				var box = route.Labels[model.LabelOrigin(label) - graph.EdgeFirstLabel(origin)];
+				model.LabelX[label] = Solve(x => x + edgeX, box.X, box.X - edgeX);
+				model.LabelY[label] = Solve(y => y + edgeY, box.Y, box.Y - edgeY);
+				model.LabelWidth[label] = box.Width;
+				model.LabelHeight[label] = box.Height;
+			}
+		}
+	}
+
+	/// <summary>
+	/// Sets the port's coordinate so that <paramref name="atPort"/>, which rises with it, gives <paramref name="target"/>.
+	/// Where no coordinate does, because the node's position is fixed and the sum skips the number, the anchor makes up the
+	/// rest and is marked as supplied, so <see cref="RrkModel.SetSide"/> keeps it as ELK keeps such an anchor.
+	/// </summary>
+	private static void SolveEnd(RrkModel model, int port, Func<double, double> atPort, Func<double, double> atAnchor, double target)
+	{
+		var position = Solve(atPort, target, target - atPort(0));
+		atPort(position);
+		if (atAnchor(0) == target)
+			return;
+		var anchor = Solve(atAnchor, target, target - atAnchor(0));
+		atAnchor(anchor);
+		model.SetExplicitlySuppliedPortAnchor(port, true);
+	}
+
+	/// <summary>
+	/// The double <c>x</c> near <paramref name="guess"/> for which <paramref name="f"/>, which does not decrease, gives
+	/// <paramref name="target"/>, found a step of one unit in the last place at a time. When there is none, the guess,
+	/// so that the export shows the difference.
+	/// </summary>
+	public static double Solve(Func<double, double> f, double target, double guess)
+	{
+		var x = guess;
+		for (var step = 0; step < 64; step++)
+		{
+			var y = f(x);
+			if (y == target)
+				return x;
+			x = y < target ? Math.BitIncrement(x) : Math.BitDecrement(x);
+		}
+
+		f(guess);
+		return guess;
+	}
+}
