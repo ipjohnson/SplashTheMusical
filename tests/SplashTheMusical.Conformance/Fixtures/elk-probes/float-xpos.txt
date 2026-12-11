@@ -1,0 +1,4 @@
+option	node	root		elk.direction	RIGHT
+node	a	root	10.1	20
+node	b	root	10.1	20
+edge	e	root	a	b

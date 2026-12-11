@@ -167,6 +167,16 @@ run = [
   'node tools/oracle/elk-probe.mjs ${usage_args}',
 ]
 
+[tasks.elk-logs]
+description = "Rewrite tests/SplashTheMusical.Conformance/Fixtures/elk-logs, ELK's progress log on every recorded ELK call: its tasks, the layer orders after SortByInputModelProcessor and before BKNodePlacer, and the sizes of the four Brandes and Koepf layouts"
+usage = '''
+arg "[types]" help="Only these diagram types, such as flowchart state" var=#true
+'''
+run = [
+  "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
+  'node tools/oracle/elk-logs.mjs corpus tests/SplashTheMusical.Conformance/Fixtures/elk-logs ${usage_types:-}',
+]
+
 [tasks.elk-diff]
 description = "Feed seeded random graphs, flat and nested, to ELK and to the dagre port or the layered engine's stages, and write the smallest graph of each difference to .artifacts/elk-diff"
 usage = '''
