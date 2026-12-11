@@ -60,9 +60,9 @@ internal sealed class DiagramOrder(IAnimationOrder module, MermaidDocument docum
 }
 
 /// <summary>
-/// The natural order of a diagram's elements: the positions <c>build</c> and <c>tour</c> take one step each, and the
-/// edges in the order the source declares them, which <c>walk</c> takes. Elements no position holds are visible from
-/// the start.
+/// The natural order of a diagram's elements: the positions <c>build</c> takes one step each and <c>tour</c> takes its
+/// parts from, and the edges in the order the source declares them, which <c>walk</c> takes. Elements no position holds
+/// are visible from the start.
 /// </summary>
 internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>> Positions, IReadOnlyList<ScopeElement> Edges)
 {

@@ -10,7 +10,9 @@ namespace SplashTheMusical.Layout.Rrk;
 /// A processor that is not built yet is a gap: it is in its graph's list and in the trace, and changes nothing. So far
 /// the built ones are <see cref="GraphTransformer"/>, the graph properties of <see cref="CompoundGraphPreprocessor"/>,
 /// <see cref="LongEdgeSplitter"/>, <see cref="PortSideProcessor"/>, <see cref="PortListSorter"/>,
-/// <see cref="SortByInputModelProcessor"/>, <see cref="InLayerConstraintProcessor"/> and <see cref="LongEdgeJoiner"/>.
+/// <see cref="SortByInputModelProcessor"/>, <see cref="InLayerConstraintProcessor"/>, <see cref="LongEdgeJoiner"/>,
+/// <see cref="LabelAndNodeSizeProcessor"/>, <see cref="InnermostNodeMarginCalculator"/> and
+/// <see cref="LayerSizeAndGraphHeightCalculator"/>.
 /// <c>ComponentsProcessor.combine</c> and <c>resizeGraph</c> of <see cref="DoLayout"/> are gaps too.
 /// <see cref="LabelDummyInserter"/> and <see cref="NetworkSimplexLayerer"/> are built and are gaps here still: the
 /// network simplex needs a graph without cycles and without edges across a container's border, which the cycle breaker
@@ -24,6 +26,8 @@ internal sealed class ElkLayered
 	private readonly ComponentsProcessor _components = new ComponentsProcessor();
 	private readonly CompoundGraphPreprocessor _compoundPreprocessor = new CompoundGraphPreprocessor();
 	private readonly GraphTransformer _transformer = new GraphTransformer();
+	private readonly LabelAndNodeSizeProcessor _labelAndNodeSize = new LabelAndNodeSizeProcessor();
+	private readonly InnermostNodeMarginCalculator _innermostNodeMargins = new InnermostNodeMarginCalculator();
 	private readonly PortListSorter _portListSorter;
 	private readonly InLayerConstraintProcessor _inLayerConstraints = new InLayerConstraintProcessor();
 
@@ -208,6 +212,15 @@ internal sealed class ElkLayered
 				break;
 			case LayoutProcessor.DirectionPostprocessor:
 				_transformer.Process(model, graph, GraphTransformerMode.ToInternalLtr);
+				break;
+			case LayoutProcessor.LabelAndNodeSizeProcessor:
+				_labelAndNodeSize.Process(model, graph);
+				break;
+			case LayoutProcessor.InnermostNodeMarginCalculator:
+				_innermostNodeMargins.Process(model, graph);
+				break;
+			case LayoutProcessor.LayerSizeAndGraphHeightCalculator:
+				LayerSizeAndGraphHeightCalculator.Process(model, graph);
 				break;
 			case LayoutProcessor.LongEdgeSplitter:
 				LongEdgeSplitter.Process(model, graph);
