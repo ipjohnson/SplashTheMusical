@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EPL-2.0 OR GPL-3.0-or-later
 namespace SplashTheMusical.Layout.Rrk;
 
-/// <summary>ELK's <c>PortConstraints</c>, in its order: how far a node's ports may move.</summary>
+/// <summary>ELK's <c>PortConstraints</c>, in its order: how far a node's ports are fixed.</summary>
 internal enum PortConstraints
 {
 	Undefined,
@@ -10,4 +10,16 @@ internal enum PortConstraints
 	FixedOrder,
 	FixedRatio,
 	FixedPos,
+}
+
+/// <summary>The predicates of ELK's <c>PortConstraints</c>.</summary>
+internal static class PortConstraintsPredicates
+{
+	/// <summary><c>isOrderFixed</c>.</summary>
+	public static bool IsOrderFixed(PortConstraints constraints) =>
+		constraints == PortConstraints.FixedOrder || constraints == PortConstraints.FixedRatio || constraints == PortConstraints.FixedPos;
+
+	/// <summary><c>isSideFixed</c>.</summary>
+	public static bool IsSideFixed(PortConstraints constraints) =>
+		constraints != PortConstraints.Free && constraints != PortConstraints.Undefined;
 }

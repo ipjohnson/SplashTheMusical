@@ -387,6 +387,15 @@ internal sealed partial class AnimationReader
 			}
 		}
 
+		// A tour's step dims everything but its part and raises the part.
+		void TourStep(List<TargetDraft> part)
+		{
+			if (part.Count > 0)
+			{
+				steps.Add(new StepDraft(node, null, null, [new ActionDraft(ActionKind.Focus, node, part, new StateDraft()), new ActionDraft(ActionKind.Highlight, node, part)]));
+			}
+		}
+
 		void RunStep(TargetDraft transition) =>
 			steps.Add(new StepDraft(node, null, null, [new ActionDraft(ActionKind.Run, node, [transition], Message: new MessageDraft { Speed = 1 + RunRest })]));
 
@@ -520,14 +529,22 @@ internal sealed partial class AnimationReader
 			case "tour" when path is not null && nodesOfPath:
 				foreach (var element in path.Nodes)
 				{
-					Step(ActionKind.Highlight, [element]);
+					TourStep(Targets(new[] { element }.Where(Keep)));
 				}
 
 				break;
 			case "tour" when path is not null:
 				foreach (var hop in path.Hops)
 				{
-					StepOf(ActionKind.Highlight, Hop(hop));
+					TourStep(Hop(hop));
+				}
+
+				break;
+			case "tour":
+				foreach (var part in TourParts(order))
+				{
+					_checkpoint.Check();
+					TourStep(Targets(part.Where(Keep)));
 				}
 
 				break;
@@ -563,17 +580,69 @@ internal sealed partial class AnimationReader
 				}
 
 				break;
-			default:
-				foreach (var position in order.Positions)
-				{
-					_checkpoint.Check();
-					Step(ActionKind.Highlight, position.Where(e => e.Element.Kind is AnimationElementKind.Node or AnimationElementKind.Message));
-				}
+		}
 
-				break;
+		// The last step's focus ends with it, so the final state is the whole diagram undimmed.
+		if (kind == "tour" && steps.Count > 0)
+		{
+			steps[^1].Actions[0].State!.EndsWithStep = true;
 		}
 
 		return steps;
+	}
+
+	/// <summary>
+	/// The parts <c>tour</c> lights one per step, in natural order: a kanban board's columns, each with its cards, a
+	/// sequence or ZenUML diagram's messages, a gantt chart's tasks, and else the nodes of each position, or the whole
+	/// position when it has no node, such as a Cynefin diagram's transition or an XY chart's line. A position of only
+	/// links between nodes of other parts, which <c>from</c> can leave, is no part.
+	/// </summary>
+	private IEnumerable<List<ScopeElement>> TourParts(AnimationOrder order)
+	{
+		if (_scope.Board is { } board)
+		{
+			foreach (var column in board.Columns)
+			{
+				yield return [column, .. board.Cards[column.Element.Id]];
+			}
+
+			yield break;
+		}
+
+		var placed = order.Positions
+			.SelectMany(p => p)
+			.Where(e => e.Element.Kind == AnimationElementKind.Node && e.SourceId is not null)
+			.Select(e => e.SourceId!)
+			.ToHashSet(StringComparer.Ordinal);
+		foreach (var position in order.Positions)
+		{
+			if (_scope.Sequence)
+			{
+				foreach (var message in position.Where(e => e.Element.Kind == AnimationElementKind.Message))
+				{
+					yield return [message];
+				}
+
+				continue;
+			}
+
+			var nodes = position.Where(e => e.Element.Kind == AnimationElementKind.Node).ToList();
+			if (_scope.Plan is not null)
+			{
+				foreach (var task in nodes)
+				{
+					yield return [task];
+				}
+			}
+			else if (nodes.Count > 0)
+			{
+				yield return nodes;
+			}
+			else if (!position.All(e => e.From is { } from && e.To is { } to && placed.Contains(from) && placed.Contains(to)))
+			{
+				yield return [.. position.Where(e => e.Element.Kind is not (AnimationElementKind.Note or AnimationElementKind.Activation))];
+			}
+		}
 	}
 
 	/// <summary>
@@ -2546,6 +2615,12 @@ internal sealed partial class AnimationReader
 							{
 								focus.Key(begins[i + 1], None, null);
 							}
+							else if (action.State.EndsWithStep)
+							{
+								// The dim fades out by the step's end, which is the final state, and lasts at least half the step.
+								var lifted = Add(begin, duration) - FocusLowering.Fade;
+								focus.Key(lifted > half ? lifted : half, None, null);
+							}
 
 							break;
 						case ActionKind.Callout:
@@ -3634,6 +3709,11 @@ internal sealed partial class AnimationReader
 
 		/// <summary>A <c>focus</c> of <c>all</c>, which lifts every focus.</summary>
 		public bool All { get; set; }
+
+		/// <summary>
+		/// A <c>focus</c> of the last step that ends with it, its dim faded out by the step's end, as a <c>tour</c>'s does.
+		/// </summary>
+		public bool EndsWithStep { get; set; }
 
 		/// <summary>The time a <c>sweep</c> moves the playhead to.</summary>
 		public double? Date { get; set; }
