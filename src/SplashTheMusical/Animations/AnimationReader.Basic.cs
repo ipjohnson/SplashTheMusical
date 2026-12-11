@@ -368,6 +368,15 @@ internal sealed partial class AnimationReader
 			}
 		}
 
+		// The one step of a flow, which has no target to take a label from, says what it flows.
+		void Caption(string? label)
+		{
+			if (steps.Count > 0 && !string.IsNullOrWhiteSpace(label))
+			{
+				steps[^1] = steps[^1] with { Label = label };
+			}
+		}
+
 		// A tour's step dims everything but its part and raises the part.
 		void TourStep(List<TargetDraft> part)
 		{
@@ -503,9 +512,11 @@ internal sealed partial class AnimationReader
 			case "flow" when path is not null:
 				var flowing = new HashSet<AnimationElement>();
 				StepOf(ActionKind.Flow, [.. path.Hops.SelectMany(Hop).Where(t => t.Elements.Count(e => flowing.Add(e.Element)) > 0)]);
+				Caption($"{path.Nodes[0].Label} → {path.Nodes[^1].Label}");
 				break;
 			case "flow":
 				Step(ActionKind.Flow, order.Edges);
+				Caption(_scope.Title);
 				break;
 			case "tour" when path is not null && nodesOfPath:
 				foreach (var element in path.Nodes)

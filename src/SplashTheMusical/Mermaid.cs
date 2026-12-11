@@ -412,8 +412,12 @@ public sealed partial class Mermaid : IMermaid
 			: AnimationReader.Read(block, default, null, scope, order, limits, checkpoint);
 	}
 
-	private static AnimationScope ScopeOf(IDiagramModule module, MermaidDocument document) =>
-		module is IAnimatedModule animated ? animated.AnimationScope(document) : AnimationScope.None(document.DiagramType);
+	private static AnimationScope ScopeOf(IDiagramModule module, MermaidDocument document)
+	{
+		var scope = module is IAnimatedModule animated ? animated.AnimationScope(document) : AnimationScope.None(document.DiagramType);
+		scope.Title = document.Title;
+		return scope;
+	}
 
 	private static DiagramOrder? OrderOf(IDiagramModule module, MermaidDocument document, AnimationScope scope) =>
 		module is IAnimationOrder ordered ? new DiagramOrder(ordered, document, scope) : null;

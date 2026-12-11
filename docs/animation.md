@@ -1042,6 +1042,19 @@ name. Otherwise it is the default label of its first action:
 
 The first target is the first one of the first action that names an element the action applies to.
 
+An animation without steps of its own, a block of highlights alone, a `point` or a `flow`, has one step, and its label
+says what it shows:
+
+| The block | Its step's label |
+|---|---|
+| `point`, or the highlights `node`, `biggest` and `lowest` | The labels of the elements it picks, in order, joined with a comma, such as "Dogs". A link without a label gives "from → to" with its two nodes' labels |
+| A highlight `path` or `flow`, or the preset `flow` along a route | "from → to" with the labels of the route's first and last nodes, or of the first link's start and the last link's end |
+| The preset `flow` of every link | The front matter's `title`, or "Step 1" when it has none |
+| Several highlights | The label of the first that lights something |
+
+The block's own `marks` keep their labels. The highlights of a block with steps leave the steps' labels alone. A host
+shows the label of an animation of one step alone, without "Step 1 of 1", and offers no Previous and Next.
+
 ## Advanced syntax
 
 Tracks give exact control.
