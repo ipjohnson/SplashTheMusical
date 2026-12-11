@@ -3,24 +3,25 @@ using SplashTheMusical.Layout.Rrk;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// The new engine's layering on every flat recorded ELK call. Each call is imported and its root's processors run in
-/// ELK's order up to <see cref="NetworkSimplexLayerer"/>, with the cycle breaker held at ELK's result: an edge is
-/// reversed where ELK put its source in a later layer than its target. <see cref="LabelDummyInserter"/> gives each
-/// centre label its dummy. Every node, label dummies included, must then be in the layer ELK's log puts it in after
-/// <c>SortByInputModelProcessor</c>, which no processor of a flat graph between them moves.
+/// The new engine's layering on every flat recorded ELK call. Each call is laid out by the driver of
+/// <see cref="ElkLayered"/> up to <see cref="LayerConstraintPostprocessor"/>, with the edges its own cycle breaker
+/// reverses. <see cref="LabelDummyInserter"/> gives each centre label its dummy. Every node, label dummies included, must
+/// then be in the layer ELK's log puts it in after <c>SortByInputModelProcessor</c>, which no processor of a flat graph
+/// between them moves.
 /// </summary>
 public sealed class RrkLayeringTests
 {
 	private const int MaxReported = 20;
 
 	[Test]
-	public void EveryNodeOfEveryFlatCallIsInElksLayerWithElksReversedEdges()
+	public void EveryNodeOfEveryFlatCallIsInElksLayerThroughTheDriver()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
 		var problems = new List<string>();
 		var flat = 0;
 		var labelled = 0;
 		var reversing = 0;
+		var first = 0;
 		var allocating = 0;
 		foreach (var (name, record) in RrkCall.Records())
 		{
@@ -40,6 +41,7 @@ public sealed class RrkLayeringTests
 			{
 				labelled += layering.LabelDummies > 0 ? 1 : 0;
 				reversing += layering.Reversed > 0 ? 1 : 0;
+				first += layering.First ? 1 : 0;
 				if (layering.Run() is null && layering.Allocated != 0)
 					allocating++;
 			}
@@ -51,8 +53,9 @@ public sealed class RrkLayeringTests
 		flat.Should().BeGreaterThan(0);
 		labelled.Should().BeGreaterThan(0);
 		reversing.Should().BeGreaterThan(0);
+		first.Should().BeGreaterThan(0, "a recorded flat call with a FIRST node runs the layer constraint postprocessor");
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} of {flat} flat calls differ");
-		allocating.Should().Be(0, "a second layering of a call on the same scratch allocates nothing");
+		allocating.Should().Be(0, "a second layout of a call on the same scratch allocates nothing");
 	}
 
 	[Test]
@@ -125,114 +128,39 @@ public sealed class RrkLayeringTests
 		return cases;
 	}
 
-	/// <summary>One flat call's layering by the new engine, compared with ELK's layers from its log.</summary>
+	/// <summary>One flat call's layering by the new engine's driver, compared with ELK's layers from its log.</summary>
 	private sealed class Layering(RrkCall call, IReadOnlyList<IReadOnlyList<ElkLogNode>> expected)
 	{
-		private readonly GraphConfigurator _configurator = new();
-		private readonly CompoundGraphPreprocessor _compound = new();
-		private readonly GraphTransformer _transformer = new();
-		private readonly LabelDummyInserter _labels = new();
-		private readonly NetworkSimplexLayerer _layerer = new();
-
 		public int Reversed { get; private set; }
 
 		public int LabelDummies { get; private set; }
 
-		/// <summary>The bytes the processors allocated in the last <see cref="Run"/>.</summary>
+		/// <summary>Whether the call has a node with the layer constraint <c>FIRST</c>.</summary>
+		public bool First { get; private set; }
+
+		/// <summary>The bytes the driver allocated in the last <see cref="Run"/>.</summary>
 		public long Allocated { get; private set; }
 
 		/// <summary>Lays out the call's layered run up to P2 and returns the first difference from ELK's layers, or null.</summary>
 		public string? Run()
 		{
-			var graph = call.Fill();
 			string? found = null;
 			var layered = false;
-			for (var i = 0; i < graph.LayoutRuns(); i++)
+			Reversed = 0;
+			First = false;
+			Allocated = call.Drive(LayoutProcessor.LayerConstraintPostprocessor, (_, top) =>
 			{
-				var run = graph.Run(i);
-				if (!graph.IsLayered(run))
-				{
-					call.CopyRun(run);
-					continue;
-				}
-
 				layered = true;
 				var model = call.Scratch.Model;
-				model.Reset();
-				var top = call.Scratch.Importer.ImportGraph(graph, model, run);
-				Layer(model, top);
+				for (var edge = 0; edge < model.EdgeCount; edge++)
+					Reversed += model.IsReversed(edge) ? 1 : 0;
+				for (var node = 0; node < model.NodeCount; node++)
+					First |= model.NodeLayerConstraint(node) == LayerConstraint.First;
 				found ??= Difference(model, top);
-			}
-
+			});
 			if (!layered && expected.Count > 0)
 				found = $"no run of ELK Layered, where ELK made {expected.Count} layers";
 			return found;
-		}
-
-		private void Layer(RrkModel model, int top)
-		{
-			var layerOf = ElkLayerOfEachNode();
-			var before = GC.GetAllocatedBytesForCurrentThread();
-			_compound.Process(model, top);
-			_configurator.PrepareGraphForLayout(model, top);
-			var processors = model.Processors(top);
-			for (var i = 0; i < model.Lists.Count(processors); i++)
-			{
-				switch ((LayoutProcessor)model.Lists.Get(processors, i))
-				{
-					case LayoutProcessor.DirectionPreprocessor:
-						_transformer.Process(model, top, GraphTransformerMode.ToInputDirection);
-						break;
-					case LayoutProcessor.DepthFirstCycleBreaker:
-						var after = GC.GetAllocatedBytesForCurrentThread();
-						Reversed = ReverseElksReversedEdges(model, layerOf);
-						before += GC.GetAllocatedBytesForCurrentThread() - after;
-						break;
-					case LayoutProcessor.LabelDummyInserter:
-						_labels.Process(model, top);
-						break;
-					case LayoutProcessor.NetworkSimplexLayerer:
-						_layerer.Process(model, top);
-						Allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-						return;
-				}
-			}
-
-			throw new InvalidOperationException("The root has no NetworkSimplexLayerer.");
-		}
-
-		/// <summary>ELK's layer of each node of the input, by its id.</summary>
-		private Dictionary<string, int> ElkLayerOfEachNode()
-		{
-			var layerOf = new Dictionary<string, int>(StringComparer.Ordinal);
-			for (var layer = 0; layer < expected.Count; layer++)
-			{
-				foreach (var node in expected[layer].Where(n => n.Id is not null))
-					layerOf[node.Id!] = layer;
-			}
-
-			return layerOf;
-		}
-
-		/// <summary>Reverses each edge between two nodes whose source ELK put in a later layer than its target, and returns their number.</summary>
-		private int ReverseElksReversedEdges(RrkModel model, Dictionary<string, int> layerOf)
-		{
-			var reversed = 0;
-			for (var edge = 0; edge < model.EdgeCount; edge++)
-			{
-				var (source, target) = (model.Source(edge), model.Target(edge));
-				var (from, to) = (model.PortNode(source), model.PortNode(target));
-				if (from == to || !layerOf.TryGetValue(Id(model, from), out var fromLayer) || !layerOf.TryGetValue(Id(model, to), out var toLayer))
-					continue;
-				if (fromLayer > toLayer)
-				{
-					model.SetSource(edge, target);
-					model.SetTarget(edge, source);
-					reversed++;
-				}
-			}
-
-			return reversed;
 		}
 
 		private string Id(RrkModel model, int node) => call.Nodes[model.NodeOrigin(node)].Id;

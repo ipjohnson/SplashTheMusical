@@ -14,6 +14,7 @@ internal sealed partial class RrkModel
 	private int[] _nodeOrigin = new int[FirstLength];
 	private int[] _nodeModelOrder = new int[FirstLength];
 	private int[] _nodeLayerConstraint = new int[FirstLength];
+	private bool[] _nodeHasLayerConstraint = new bool[FirstLength];
 	private int[] _nodeInLayerConstraint = new int[FirstLength];
 	private int[] _nodeExtPortSide = new int[FirstLength];
 	private int[] _nodeLabelPlacement = new int[FirstLength];
@@ -56,6 +57,7 @@ internal sealed partial class RrkModel
 		_nodeOrigin[node] = -1;
 		_nodeModelOrder[node] = -1;
 		_nodeLayerConstraint[node] = (int)LayerConstraint.None;
+		_nodeHasLayerConstraint[node] = false;
 		_nodeInLayerConstraint[node] = (int)InLayerConstraint.None;
 		_nodeExtPortSide[node] = (int)PortSide.Undefined;
 		_nodeLabelPlacement[node] = 0;
@@ -145,7 +147,14 @@ internal sealed partial class RrkModel
 	/// <summary>The node's <c>layering.layerConstraint</c>.</summary>
 	public LayerConstraint NodeLayerConstraint(int node) => (LayerConstraint)_nodeLayerConstraint[node];
 
-	public void SetLayerConstraint(int node, LayerConstraint constraint) => _nodeLayerConstraint[node] = (int)constraint;
+	public void SetLayerConstraint(int node, LayerConstraint constraint)
+	{
+		_nodeLayerConstraint[node] = (int)constraint;
+		_nodeHasLayerConstraint[node] = true;
+	}
+
+	/// <summary>Whether the node's layer constraint was ever set, even to <see cref="LayerConstraint.None"/>, as <c>hasProperty</c> asks.</summary>
+	public bool HasLayerConstraint(int node) => _nodeHasLayerConstraint[node];
 
 	/// <summary>The node's <c>IN_LAYER_CONSTRAINT</c>.</summary>
 	public InLayerConstraint NodeInLayerConstraint(int node) => (InLayerConstraint)_nodeInLayerConstraint[node];
@@ -227,6 +236,7 @@ internal sealed partial class RrkModel
 		_nodeOrigin = RrkScratch.GrowInts(_nodeOrigin, length);
 		_nodeModelOrder = RrkScratch.GrowInts(_nodeModelOrder, length);
 		_nodeLayerConstraint = RrkScratch.GrowInts(_nodeLayerConstraint, length);
+		_nodeHasLayerConstraint = RrkScratch.GrowBools(_nodeHasLayerConstraint, length);
 		_nodeInLayerConstraint = RrkScratch.GrowInts(_nodeInLayerConstraint, length);
 		_nodeExtPortSide = RrkScratch.GrowInts(_nodeExtPortSide, length);
 		_nodeLabelPlacement = RrkScratch.GrowInts(_nodeLabelPlacement, length);

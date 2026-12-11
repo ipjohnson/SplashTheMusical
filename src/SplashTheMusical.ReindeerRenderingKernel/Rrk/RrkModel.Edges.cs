@@ -13,6 +13,8 @@ internal sealed partial class RrkModel
 	private int[] _edgeModelOrder = new int[FirstLength];
 	private int[] _edgeCoordinateOrigin = new int[FirstLength];
 	private bool[] _edgeHasTargetOffset = new bool[FirstLength];
+	private bool[] _edgeReversed = new bool[FirstLength];
+	private int[] _edgeOriginalOppositePort = new int[FirstLength];
 	public double[] EdgeTargetOffsetX = new double[FirstLength];
 	public double[] EdgeTargetOffsetY = new double[FirstLength];
 
@@ -52,6 +54,8 @@ internal sealed partial class RrkModel
 			_edgeModelOrder = RrkScratch.GrowInts(_edgeModelOrder, edge + 1);
 			_edgeCoordinateOrigin = RrkScratch.GrowInts(_edgeCoordinateOrigin, edge + 1);
 			_edgeHasTargetOffset = RrkScratch.GrowBools(_edgeHasTargetOffset, edge + 1);
+			_edgeReversed = RrkScratch.GrowBools(_edgeReversed, edge + 1);
+			_edgeOriginalOppositePort = RrkScratch.GrowInts(_edgeOriginalOppositePort, edge + 1);
 			EdgeTargetOffsetX = RrkScratch.GrowDoubles(EdgeTargetOffsetX, edge + 1);
 			EdgeTargetOffsetY = RrkScratch.GrowDoubles(EdgeTargetOffsetY, edge + 1);
 			EdgeThickness = RrkScratch.GrowDoubles(EdgeThickness, edge + 1);
@@ -65,6 +69,8 @@ internal sealed partial class RrkModel
 		_edgeModelOrder[edge] = -1;
 		_edgeCoordinateOrigin[edge] = -1;
 		_edgeHasTargetOffset[edge] = false;
+		_edgeReversed[edge] = false;
+		_edgeOriginalOppositePort[edge] = -1;
 		EdgeTargetOffsetX[edge] = 0.0;
 		EdgeTargetOffsetY[edge] = 0.0;
 		EdgeThickness[edge] = 1.0;
@@ -115,11 +121,14 @@ internal sealed partial class RrkModel
 
 	/// <summary>
 	/// Gives <paramref name="target"/> the properties of <paramref name="source"/>, as <c>LEdge.copyProperties</c>: its
-	/// origin, model order, coordinate system origin, target offset and thickness.
+	/// origin, model order, coordinate system origin, target offset, thickness, whether it is reversed and its original
+	/// opposite port.
 	/// </summary>
 	public void CopyEdgeProperties(int source, int target)
 	{
 		_edgeOrigin[target] = _edgeOrigin[source];
+		_edgeReversed[target] = _edgeReversed[source];
+		_edgeOriginalOppositePort[target] = _edgeOriginalOppositePort[source];
 		_edgeModelOrder[target] = _edgeModelOrder[source];
 		_edgeCoordinateOrigin[target] = _edgeCoordinateOrigin[source];
 		_edgeHasTargetOffset[target] = _edgeHasTargetOffset[source];
@@ -155,6 +164,61 @@ internal sealed partial class RrkModel
 		EdgeTargetOffsetX[edge] = x;
 		EdgeTargetOffsetY[edge] = y;
 	}
+
+	/// <summary>Whether the edge points against its direction in the input, ELK's <c>REVERSED</c>.</summary>
+	public bool IsReversed(int edge) => _edgeReversed[edge];
+
+	/// <summary>
+	/// Turns the edge round, as <c>LEdge.reverse</c>: it leaves its old target and enters its old source, each at the end
+	/// of the port's edges, its head and tail labels swap their placements, <see cref="IsReversed"/> flips and its bend
+	/// points run backwards.
+	/// </summary>
+	/// <remarks>
+	/// ELK gives a reversed edge a collector port in place of an end whose port collects edges. Only
+	/// <c>LGraphUtil.createPort</c> makes such a port, for <c>mergeEdges</c> or a hypernode, and mermaid sets neither.
+	/// </remarks>
+	public void Reverse(int edge)
+	{
+		var oldSource = _edgeSource[edge];
+		var oldTarget = _edgeTarget[edge];
+		SetSource(edge, -1);
+		SetTarget(edge, -1);
+		SetSource(edge, oldTarget);
+		SetTarget(edge, oldSource);
+
+		var labels = _edgeLabels[edge];
+		for (var i = 0; i < Lists.Count(labels); i++)
+		{
+			var label = Lists.Get(labels, i);
+			var placement = LabelPlacement(label);
+			if (placement == EdgeLabelPlacement.Tail)
+				SetLabelPlacement(label, EdgeLabelPlacement.Head);
+			else if (placement == EdgeLabelPlacement.Head)
+				SetLabelPlacement(label, EdgeLabelPlacement.Tail);
+		}
+
+		_edgeReversed[edge] = !_edgeReversed[edge];
+
+		var points = _edgeBendPoints[edge];
+		var low = 0;
+		var high = Lists.Count(points) - 1;
+		while (low < high)
+		{
+			var swap = Lists.Get(points, low);
+			Lists.Set(points, low, Lists.Get(points, high));
+			Lists.Set(points, high, swap);
+			low++;
+			high--;
+		}
+	}
+
+	/// <summary>
+	/// The port a hidden edge was attached to at the end <see cref="LayerConstraintPreprocessor"/> took off it, ELK's
+	/// <c>ORIGINAL_OPPOSITE_PORT</c>, or -1.
+	/// </summary>
+	public int OriginalOppositePort(int edge) => _edgeOriginalOppositePort[edge];
+
+	public void SetOriginalOppositePort(int edge, int port) => _edgeOriginalOppositePort[edge] = port;
 
 	/// <summary>The list of the edge's bend points, each an id of <see cref="PointX"/> and <see cref="PointY"/>.</summary>
 	public int BendPoints(int edge) => _edgeBendPoints[edge];
