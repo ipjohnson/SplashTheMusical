@@ -88,8 +88,9 @@ public sealed class RrkCycleBreakingTests
 		Enumerable.Range(0, model.NodeCount).Any(node => model.NestedGraph(node) >= 0);
 
 	/// <summary>
-	/// The first edge left reversed, or that runs against its input edge between two nodes of the input, or whose label
-	/// has another placement than the input's, or null.
+	/// The first edge of the graph left reversed, or that runs against its input edge between two nodes of the input, or
+	/// whose label has another placement than the input's, or null. An edge <see cref="LongEdgeJoiner"/> dropped is out of
+	/// the graph.
 	/// </summary>
 	private static string? FirstUnrestored(RrkCall call)
 	{
@@ -98,7 +99,7 @@ public sealed class RrkCycleBreakingTests
 		for (var edge = 0; edge < model.EdgeCount; edge++)
 		{
 			var origin = model.EdgeOrigin(edge);
-			if (origin < 0)
+			if (origin < 0 || model.Source(edge) < 0)
 				continue;
 			var id = call.Input.Edges[origin].Id;
 			if (model.IsReversed(edge))

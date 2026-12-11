@@ -134,7 +134,7 @@ public class AnimationGraphTypesTests
 	[Arguments(Requirement)]
 	public void BothOutputsPlayEachPresetAndTheLayersStackToTheStill(string corpusCase)
 	{
-		foreach (var block in new[] { "animation: auto", "animation: build", "animation: trace", "animation: flow", "animation: pulse", Highlights(corpusCase) })
+		foreach (var block in new[] { "animation: auto", "animation: build", "animation: walk", "animation: flow", "animation: tour", Highlights(corpusCase) })
 		{
 			var source = Framed(block, corpusCase);
 			var rendered = Mermaid.Default.Render(source, Attributes with { Animation = AnimationOptions.Default with { OnProblem = AnimationProblemMode.Refuse } });
@@ -177,9 +177,9 @@ public class AnimationGraphTypesTests
 	}
 
 	[Test]
-	public void TheErDiagramsTraceFramesRunADotAlongEachRelationship()
+	public void TheErDiagramsWalkFramesRunADotAlongEachRelationship()
 	{
-		var animated = Render("animation: trace", Er);
+		var animated = Render("animation: walk", Er);
 
 		animated.Animation!.Steps.Select(s => s.Label).Should().Equal(["places", "contains"]);
 		var moving = SvgDocuments.Checked(animated.FrameAt(TimeSpan.FromSeconds(0.5)));

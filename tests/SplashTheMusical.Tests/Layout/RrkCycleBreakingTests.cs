@@ -434,7 +434,7 @@ public sealed class RrkCycleBreakingTests
 		Enumerable.Range(0, model.EdgeCount).Count(e => model.EdgeOrigin(e) == bc).Should().Be(2);
 
 		LayeredLayoutProvider.Layout(scratch, root);
-		Enumerable.Range(0, model.EdgeCount).Count(model.IsReversed).Should().Be(0);
+		Enumerable.Range(0, model.EdgeCount).Count(e => model.Source(e) >= 0 && model.IsReversed(e)).Should().Be(0, "the edges LongEdgeJoiner dropped are out of the graph");
 
 		graph.Reset();
 		var nestedRoot = graph.AddNode(-1, 0, 0);

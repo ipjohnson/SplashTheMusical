@@ -212,10 +212,10 @@ public class AnimationChartsTests
 
 	private static string[] Blocks(string corpusCase) => corpusCase switch
 	{
-		Pie => ["animation: auto", "animation: build", "animation: pulse", "animation:\n  steps:\n    - focus: Dogs\n    - mark: { Rats: warn }\n      callout: { at: Cats, text: small }"],
-		Quadrant => ["animation: auto", "animation: build", "animation: pulse", "animation:\n  steps:\n    - focus: Campaign C\n    - mark: { Campaign B: fail }"],
-		Radar => ["animation: auto", "animation: build", "animation: pulse", "animation:\n  steps:\n    - focus: Restaurant A\n    - mark: { Restaurant B: ok }"],
-		_ => ["animation: auto", "animation: build", "animation: pulse", "animation:\n  steps:\n    - focus: jul\n    - set: { bar: jul, value: 6000 }\n      mark: { jan: warn }"],
+		Pie => ["animation: auto", "animation: build", "animation: tour", "animation:\n  steps:\n    - focus: Dogs\n    - mark: { Rats: warn }\n      callout: { at: Cats, text: small }"],
+		Quadrant => ["animation: auto", "animation: build", "animation: tour", "animation:\n  steps:\n    - focus: Campaign C\n    - mark: { Campaign B: fail }"],
+		Radar => ["animation: auto", "animation: build", "animation: tour", "animation:\n  steps:\n    - focus: Restaurant A\n    - mark: { Restaurant B: ok }"],
+		_ => ["animation: auto", "animation: build", "animation: tour", "animation:\n  steps:\n    - focus: jul\n    - set: { bar: jul, value: 6000 }\n      mark: { jan: warn }"],
 	};
 
 	private static AnimatedSvg Render(string block, string source) =>

@@ -137,6 +137,12 @@ internal sealed class AnimationScope
 	/// </summary>
 	public bool Lands { get; private init; }
 
+	/// <summary>Whether a number names each link, as a C4 dynamic diagram's relations, so <c>walk</c> draws them in turn.</summary>
+	public bool NumbersLinks => _numbered.Count > 0;
+
+	/// <summary>Whether the elements arrive one after another, as a timeline's periods and a journey's tasks, so <c>walk</c> shows each in turn.</summary>
+	public bool Arrives { get; private init; }
+
 	/// <summary>The prefix of a landing node's number, such as <c>commit:3</c>.</summary>
 	public const string CommitPrefix = "commit:";
 
@@ -503,6 +509,7 @@ internal sealed class AnimationScope
 	/// <param name="endWord">What a message calls an element a route or a label names, such as <c>task</c>.</param>
 	/// <param name="hint">What a message says to write for a name that names nothing.</param>
 	/// <param name="elements">Each element, with the prefix that numbers it, such as <c>task:</c>.</param>
+	/// <param name="arrives">Whether the elements arrive one after another, as <see cref="Arrives"/> says.</param>
 	public static AnimationScope Numbered(
 		string typeName,
 		string endWord,
@@ -513,11 +520,13 @@ internal sealed class AnimationScope
 		IReadOnlyList<ScopeElement>? lowest = null,
 		IReadOnlyList<ScopeElement>? biggest = null,
 		IReadOnlyList<ScopeElement>? regions = null,
-		IReadOnlyDictionary<string, double>? values = null)
+		IReadOnlyDictionary<string, double>? values = null,
+		bool arrives = false)
 	{
 		var scope = new AnimationScope(typeName)
 		{
 			NotesBelow = notesBelow,
+			Arrives = arrives,
 			Plan = plan,
 			Lowest = lowest ?? [],
 			Biggest = biggest ?? [],

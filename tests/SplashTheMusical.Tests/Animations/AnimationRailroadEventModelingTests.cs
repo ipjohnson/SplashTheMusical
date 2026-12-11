@@ -129,7 +129,7 @@ public class AnimationRailroadEventModelingTests
 			"05", "Stream: Inventory", "relation-4",
 			"06", "Stream: Inventory (2)", "relation-5", "relation-6",
 		]);
-		Animate("trace", Cart).Tracks.Select(t => t.Target).Should().Equal(["01-->02", "02-->03", "03-->04", "02-->05", "02-->06", "05-->06"]);
+		Animate("walk", Cart).Tracks.Select(t => t.Target).Should().Equal(["01-->02", "02-->03", "03-->04", "02-->05", "02-->06", "05-->06"]);
 	}
 
 	[Test]
@@ -195,9 +195,9 @@ public class AnimationRailroadEventModelingTests
 
 	private static string[] Blocks(string corpusCase) => corpusCase switch
 	{
-		Railroad => ["animation: auto", "animation: build", "animation: pulse", "animation:\n  steps:\n    - show: number\n      mark: { number/sign: warn }\n    - highlight: number/digit\n      callout: { at: \"+\", text: plus }\n    - expand: digit\n      focus: digit\n      badge: { at: \"9\", text: last, as: ok }\n  highlights:\n    - node: sign"],
+		Railroad => ["animation: auto", "animation: build", "animation: tour", "animation:\n  steps:\n    - show: number\n      mark: { number/sign: warn }\n    - highlight: number/digit\n      callout: { at: \"+\", text: plus }\n    - expand: digit\n      focus: digit\n      badge: { at: \"9\", text: last, as: ok }\n  highlights:\n    - node: sign"],
 		RailroadJson => ["animation: auto", "animation: build", "animation:\n  steps:\n    - focus: object\n    - fail: \"object/,\"\n      callout: { at: member/string, text: a key }"],
-		EventModeling => ["animation: auto", "animation: build", "animation: trace", "animation: pulse", "animation:\n  steps:\n    - travel: 01 -> 02 -> 03\n      mark: { ItemAdded: ok }\n    - travel: 04 -> 05 -> 06 -> 07\n      badge: { at: ChangeInventory, text: retry, as: warn }\n    - focus: \"Stream: Cart\"\n      callout: { at: Events, text: the stream }\n    - cut: 05 -> 06\n  highlights:\n    - node: \"02\""],
+		EventModeling => ["animation: auto", "animation: build", "animation: walk", "animation: tour", "animation:\n  steps:\n    - travel: 01 -> 02 -> 03\n      mark: { ItemAdded: ok }\n    - travel: 04 -> 05 -> 06 -> 07\n      badge: { at: ChangeInventory, text: retry, as: warn }\n    - focus: \"Stream: Cart\"\n      callout: { at: Events, text: the stream }\n    - cut: 05 -> 06\n  highlights:\n    - node: \"02\""],
 		_ => ["animation: auto", "animation: build", "animation:\n  steps:\n    - travel: 02 -> 04\n    - travel: 03 -> 04\n      mark: { ItemChanged: fail }"],
 	};
 

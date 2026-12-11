@@ -82,16 +82,16 @@ public class AnimatedSvgTests
 
 	[Test]
 	[Arguments("animation: build", Flowchart)]
-	[Arguments("animation: trace", Flowchart)]
+	[Arguments("animation: walk", Flowchart)]
 	[Arguments("animation: flow", Flowchart)]
-	[Arguments("animation: pulse", Flowchart)]
+	[Arguments("animation: tour", Flowchart)]
 	[Arguments("animation:\n  preset: build\n  path: [A, B, D]\n  loop: true", Flowchart)]
 	[Arguments("animation: build", Sequence)]
-	[Arguments("animation: trace", Sequence)]
+	[Arguments("animation: walk", Sequence)]
 	[Arguments("animation: flow", Sequence)]
-	[Arguments("animation: pulse", Sequence)]
+	[Arguments("animation: tour", Sequence)]
 	[Arguments("animation: build", Nested)]
-	[Arguments("animation: pulse", Nested)]
+	[Arguments("animation: tour", Nested)]
 	[Arguments(Advanced, Flowchart)]
 	[Arguments(Advanced, Nested)]
 	public void EveryManifestKeepsTheSchemasRulesInBothForms(string block, string diagram)
@@ -487,7 +487,7 @@ public class AnimatedSvgTests
 	[Test]
 	public void APaintedLayerCarriesItsPathInTheRootsCoordinates()
 	{
-		var source = "---\nanimation: trace\n---\n" + Nested;
+		var source = "---\nanimation: walk\n---\n" + Nested;
 		var animated = Mermaid.Default.Render(source).Animation!;
 		var still = XDocument.Parse(Mermaid.Default.RenderSvg(source, Attributes));
 		using var manifest = JsonDocument.Parse(animated.Manifest!);

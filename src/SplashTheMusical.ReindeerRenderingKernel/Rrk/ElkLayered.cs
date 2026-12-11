@@ -9,6 +9,8 @@ namespace SplashTheMusical.Layout.Rrk;
 /// <remarks>
 /// A processor that is not built yet is a gap: it is in its graph's list and in the trace, and changes nothing. So far
 /// the built ones are <see cref="GraphTransformer"/>, the graph properties of <see cref="CompoundGraphPreprocessor"/>,
+/// <see cref="LongEdgeSplitter"/>, <see cref="PortSideProcessor"/>, <see cref="PortListSorter"/>,
+/// <see cref="SortByInputModelProcessor"/>, <see cref="InLayerConstraintProcessor"/> and <see cref="LongEdgeJoiner"/>,
 /// and P1 and P2 with the processors round them: <see cref="EdgeAndLayerConstraintEdgeReverser"/>,
 /// <see cref="DepthFirstCycleBreaker"/>, <see cref="LabelDummyInserter"/>, <see cref="LayerConstraintPreprocessor"/>,
 /// <see cref="NetworkSimplexLayerer"/>, <see cref="LayerConstraintPostprocessor"/> and
@@ -27,6 +29,8 @@ internal sealed class ElkLayered
 	private readonly ComponentsProcessor _components = new ComponentsProcessor();
 	private readonly CompoundGraphPreprocessor _compoundPreprocessor = new CompoundGraphPreprocessor();
 	private readonly GraphTransformer _transformer = new GraphTransformer();
+	private readonly PortListSorter _portListSorter;
+	private readonly InLayerConstraintProcessor _inLayerConstraints = new InLayerConstraintProcessor();
 	private readonly EdgeAndLayerConstraintEdgeReverser _edgeReverser = new EdgeAndLayerConstraintEdgeReverser();
 	private readonly DepthFirstCycleBreaker _cycleBreaker = new DepthFirstCycleBreaker();
 	private readonly LabelDummyInserter _labelDummyInserter = new LabelDummyInserter();
@@ -34,6 +38,9 @@ internal sealed class ElkLayered
 	private readonly NetworkSimplexLayerer _layerer = new NetworkSimplexLayerer();
 	private readonly LayerConstraintPostprocessor _layerConstraintPostprocessor = new LayerConstraintPostprocessor();
 	private readonly ReversedEdgeRestorer _reversedEdgeRestorer = new ReversedEdgeRestorer();
+
+	/// <summary>The processor that sorts by model order, whose trace a test reads.</summary>
+	public readonly SortByInputModelProcessor SortByInputModel;
 
 	private int[] _graphs = new int[FirstLength];
 	private int[] _search = new int[FirstLength];
@@ -48,6 +55,12 @@ internal sealed class ElkLayered
 	private int[] _traceGraph = new int[FirstLength];
 	private int[] _traceProcessor = new int[FirstLength];
 	private int[] _traceSideSelection = new int[FirstLength];
+
+	public ElkLayered(RrkScratch scratch)
+	{
+		_portListSorter = new PortListSorter(scratch);
+		SortByInputModel = new SortByInputModelProcessor(scratch);
+	}
 
 	/// <summary>The number of processors run since <see cref="StartTrace"/>.</summary>
 	public int TraceCount => _traceCount;
@@ -253,6 +266,24 @@ internal sealed class ElkLayered
 				break;
 			case LayoutProcessor.DirectionPostprocessor:
 				_transformer.Process(model, graph, GraphTransformerMode.ToInternalLtr);
+				break;
+			case LayoutProcessor.LongEdgeSplitter:
+				LongEdgeSplitter.Process(model, graph);
+				break;
+			case LayoutProcessor.PortSideProcessor:
+				PortSideProcessor.Process(model, graph);
+				break;
+			case LayoutProcessor.PortListSorter:
+				_portListSorter.Process(graph);
+				break;
+			case LayoutProcessor.SortByInputOrderOfModel:
+				SortByInputModel.Process(graph);
+				break;
+			case LayoutProcessor.InLayerConstraintProcessor:
+				_inLayerConstraints.Process(model, graph);
+				break;
+			case LayoutProcessor.LongEdgeJoiner:
+				LongEdgeJoiner.Process(model, graph);
 				break;
 		}
 
