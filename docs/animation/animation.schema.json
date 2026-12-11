@@ -9,7 +9,7 @@
   ],
   "$defs": {
     "presetName": {
-      "description": "A preset is a whole story, named by what the viewer learns. walk plays one hop per step in the order things happen: a dot along each link in source order, each message or numbered relation drawn in turn, a run of each state transition, a gantt chart's sweep, each git commit landing, or each period or task arriving. build shows each element in natural order. tour raises each part in turn. point rings what auto picks on a type with something to pick, without steps. flow marches dashes along every edge. auto plays the story that fits the diagram's type.",
+      "description": "A preset is a whole story, named by what the viewer learns. walk plays one hop per step in the order things happen: a dot along each link in source order, each message or numbered relation drawn in turn, a run of each state transition, a gantt chart's sweep, each git commit landing, or each period or task arriving. build shows each element in natural order. tour lights each part in turn and dims the rest. point rings what auto picks on a type with something to pick, without steps. flow marches dashes along every edge. auto plays the story that fits the diagram's type.",
       "enum": ["walk", "build", "tour", "point", "flow", "auto"]
     },
     "block": {

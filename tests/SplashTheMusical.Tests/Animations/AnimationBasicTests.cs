@@ -105,29 +105,6 @@ public class AnimationBasicTests
 	}
 
 	[Test]
-	public void TourHighlightsEachNodeInNaturalOrderUntilTheNextStepBegins()
-	{
-		var animation = Animate("tour", Flowchart);
-
-		Steps(animation, "0-1 Start", "1-2 Check", "2-3 Done");
-		Tracks(
-			animation,
-			"A scale 0s=1, 0.25s=1.12/ease-out, 0.5s=1.06/ease-in-out, 1s=1.06, 1.25s=1/ease-in-out",
-			"B scale 1s=1, 1.25s=1.12/ease-out, 1.5s=1.06/ease-in-out, 2s=1.06, 2.25s=1/ease-in-out",
-			"C scale 1s=1, 1.25s=1.12/ease-out, 1.5s=1.06/ease-in-out, 2s=1.06, 2.25s=1/ease-in-out",
-			"D scale 2s=1, 2.25s=1.12/ease-out, 2.5s=1.06/ease-in-out");
-	}
-
-	[Test]
-	public void TourHighlightsEachMessageOfASequenceDiagramWithoutADot()
-	{
-		var animation = Animate("tour", Sequence);
-
-		Steps(animation, "0-1 Hello", "1-2 Hi");
-		Tracks(animation, "msg:1 travel 0s+1s until 1s", "msg:2 travel 1s+1s until 2s");
-	}
-
-	[Test]
 	public void AutoFlowsAlongTheLongestPathOfAFlowchartFromItsRoot()
 	{
 		var auto = Animate("auto", Flowchart);
@@ -1039,7 +1016,7 @@ public class AnimationBasicTests
 	/// Each track as its target, property and keyframes, such as <c>A opacity 0s=0, 0.5s=1/ease-out</c>, or its travel,
 	/// such as <c>e1 travel 0s+1s dot until 1s</c>.
 	/// </summary>
-	private static List<string> Lines(DiagramAnimation animation) => [.. animation.Tracks.Select(track => track.Travel is { } travel
+	internal static List<string> Lines(DiagramAnimation animation) => [.. animation.Tracks.Select(track => track.Travel is { } travel
 		? $"{track.Target} travel {S(travel.Begin)}s+{S(travel.Duration)}s{(travel.Dot is null ? "" : " dot")} until {(travel.Highlight is { } h ? S(h.Until) + "s" : "none")}{(track.Reversed.Count > 0 ? " reverse" : "")}"
 		: $"{track.Target} {Property(track.Property)} " + string.Join(", ", track.Keyframes.Select(k => $"{S(k.At)}s={Value(k.Value)}{EaseName(k.Ease)}")))];
 
@@ -1064,6 +1041,7 @@ public class AnimationBasicTests
 		AnimationCount count => S(count.Value) + count.Unit + (count.Role is { } r ? ":" + r.ToString().ToLowerInvariant() : ""),
 		AnimationMeter meter => $"{meter.Value}/{meter.Slots}",
 		AnimationOn => "on",
+		AnimationFocus focus => focus.Close ? "close" : "on",
 		_ => value.ToString(),
 	};
 
