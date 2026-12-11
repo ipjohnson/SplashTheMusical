@@ -11,8 +11,8 @@ construct. The owner set the direction on 2026-12-10: C# stays the source and ke
 `RrkScratch`, the graph model it owns, `RrkModel` with its lists and `Spacings`, ELK's graph as mermaid gives it,
 `RrkGraph`, its import and export, `ElkGraphImporter` and `ElkGraphLayoutTransferrer`, the drivers that pick and
 run each graph's processors, `GraphConfigurator`, `AlgorithmAssembler`, `ElkLayered` and `GraphTransformer`, the
-layering, `LabelDummyInserter`, `NetworkSimplex` and `NetworkSimplexLayerer`, and the processors before crossing
-minimisation, so far.
+layering, `LabelDummyInserter`, `NetworkSimplex` and `NetworkSimplexLayerer`, the processors before crossing
+minimisation, and the crossing counters and port distributors of crossing minimisation, so far.
 `tests/SplashTheMusical.Tests/Transpile/Samples` holds span code in the shape of STM's parsers and a sample of each
 construct the layered engine needs. The transpiler lowers all of them, and each target gives .NET's
 results.
@@ -270,7 +270,8 @@ Each of these has a lowering to write here and to emit before code uses it. The 
   coordinates of such a graph in each of the four directions, the network simplex on a chain that loses its subtrees
   and on a graph whose feasible tree it improves, with the label dummies and layers of a graph of two components, and
   the processors before crossing minimisation from the layers to the join of long edges, on a graph of 9 nodes and
-  one of 49. The Java test also holds the transpiled `JavaRandom` to the JDK's own `java.util.Random`, `nextLong` and
+  one of 49, and the crossing counters and both port distributors on a graph of four layers with an in-layer edge,
+  swept forwards and backwards. The Java test also holds the transpiled `JavaRandom` to the JDK's own `java.util.Random`, `nextLong` and
   `setSeed` included.
 - **The lowerings were picked on allocation**, measured by hand on Node 22 and Dart 3.14 before the transpiler was
   written. A span as three values allocated nothing. A span returned as an object allocated one per call, and as one
