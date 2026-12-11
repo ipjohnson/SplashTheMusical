@@ -248,7 +248,50 @@ public class AnimationBoardTreeTests
 		var tree = Animate("preset: auto", Files);
 		tree.Tracks.Select(t => (t.Elements.Single().Id, t.Property)).Should().Equal([("/", AnimationProperty.Role), ("/", AnimationProperty.Scale)]);
 
-		Steps(Animate("build", Ideas), "0-1 Ideas", "1-2 Origins", "2-3 History", "3-4 Authors");
+		Steps(Animate("build", Ideas), "0-1 Ideas", "1-2 Origins root>Origins", "2-3 History Origins>History", "3-4 Authors Popularisation>Authors");
+	}
+
+	[Test]
+	public void BuildOnAMindmapShowsEachLevelAsTheEdgesIntoItDraw()
+	{
+		const string grown = $"{Ideas}\n      Automatic creation";
+		const string written = """
+			animation:
+			  steps:
+			    - show: [Ideas]
+			    - show: [Origins, Research]
+			      draw: [Ideas -> Origins, Ideas -> Research]
+			    - show: [History, Popularisation, Effects, Automatic creation]
+			      draw: [Origins -> History, Origins -> Popularisation, Research -> Effects, Research -> Automatic creation]
+			    - show: [Authors]
+			      draw: Popularisation -> Authors
+			""";
+		var build = Mermaid.Default.ExpandAnimation(Framed("animation: build", grown));
+		build.Should().Be(Mermaid.Default.ExpandAnimation(Framed(written, grown)));
+		build.Should().Contain("travel:");
+
+		var levels = Animate("build", grown);
+		levels.Problems.Should().BeEmpty($"{string.Join('\n', levels.Problems)}");
+		levels.Tracks.Where(t => t.Property == AnimationProperty.Travel).Select(t => (t.Elements.Single().Id, t.Travel!.Link)).Should().Equal([
+			("edge_0_1", AnimationLinkChange.Draw),
+			("edge_0_5", AnimationLinkChange.Draw),
+			("edge_1_2", AnimationLinkChange.Draw),
+			("edge_1_3", AnimationLinkChange.Draw),
+			("edge_5_6", AnimationLinkChange.Draw),
+			("edge_5_7", AnimationLinkChange.Draw),
+			("edge_3_4", AnimationLinkChange.Draw),
+		]);
+
+		var from = Mermaid.Default.ExpandAnimation(Framed("animation:\n  preset: build\n  from: Origins", grown));
+		from.Should().Be(Mermaid.Default.ExpandAnimation(Framed("animation:\n  steps:\n    - show: [Origins]\n    - show: [History, Popularisation]\n      draw: [Origins -> History, Origins -> Popularisation]\n    - show: [Authors]\n      draw: Popularisation -> Authors", grown)));
+	}
+
+	[Test]
+	public void BuildOnATreeViewFadesEachLevelsRowsIn()
+	{
+		var build = Mermaid.Default.ExpandAnimation(Framed("animation: build", Files));
+		build.Should().Be(Mermaid.Default.ExpandAnimation(Framed("animation:\n  steps:\n    - show: [\"/\"]\n    - show: [src, README.md]\n    - show: [src/app.ts, src/lib]\n    - show: [src/lib/util.ts]", Files)));
+		build.Should().NotContain("travel:");
 	}
 
 	[Test]
@@ -268,9 +311,17 @@ public class AnimationBoardTreeTests
 			animated.Layers.Where(l => !l.Id.StartsWith("static:", StringComparison.Ordinal)).Should().NotBeEmpty(block);
 			if (block is "animation: build")
 			{
-				var stacked = new[] { animated.Base }.Concat(animated.Layers.Select(l => l.Svg)).SelectMany(AnimatedSvgTests.ElementsInOrder).ToList();
-				stacked.Should().Equal(AnimatedSvgTests.ElementsInOrder(Mermaid.Default.RenderSvg(source, Attributes)), block);
-				animated.FrameAt(animated.Animation!.Duration).Should().Be(Mermaid.Default.RenderSvg(source, Attributes), block);
+				// A mindmap's edges draw, and a drawing is a layer of its own over its edge that the still does not have.
+				static bool Drawing(string element) => element.Contains("class=\"stm-message stm-message-draw\"", StringComparison.Ordinal);
+				var still = Mermaid.Default.RenderSvg(source, Attributes);
+				var stacked = new[] { animated.Base }.Concat(animated.Layers.Select(l => l.Svg)).SelectMany(AnimatedSvgTests.ElementsInOrder).Where(e => !Drawing(e)).ToList();
+				stacked.Should().Equal(AnimatedSvgTests.ElementsInOrder(still), block);
+				var final = AnimatedSvgTests.ElementsInOrder(animated.FrameAt(animated.Animation!.Duration));
+				final.Where(e => !Drawing(e)).Should().Equal(AnimatedSvgTests.ElementsInOrder(still), block);
+				if (!final.Any(Drawing))
+				{
+					animated.FrameAt(animated.Animation!.Duration).Should().Be(still, block);
+				}
 			}
 
 			var stylesheet = SvgDocuments.Checked(Mermaid.Default.RenderSvg(source));

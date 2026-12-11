@@ -196,7 +196,7 @@ one step.
 | Preset | The viewer's question | Steps | What plays |
 |---|---|---|---|
 | `walk` | What happens, in order? | Yes | One hop per step, in the order things happen. On a type with links, a dot travels each link in the order the source declares them, with the link highlighted during its step. On a sequence or ZenUML diagram and a C4 dynamic diagram, each message or numbered relation draws from its sender to its receiver, with the notes and activations that come with it. On a state diagram, a `run` of each transition. On a gantt chart, a `sweep` through the plan. On a git graph, each commit lands, the arrows into it drawing first. On a timeline and a journey, each period or task arrives, as `build` shows it. |
-| `build` | What is it made of? | Yes | Starts empty and shows each element in the diagram's natural order. |
+| `build` | What is it made of? | Yes | Starts empty and shows each element in the diagram's natural order. On a mindmap, each level's edges draw from their parents as its nodes appear. |
 | `tour` | What is each part? | Yes | Visits the parts of the diagram in natural order. In each step the part is lit and raised, the rest of the diagram dims, and the caption is the part's label. The focus ends with the last step, so the final state is the whole diagram undimmed. |
 | `point` | Where should I look? | No | The standing highlight `auto` gives a type with something to pick: a journey's lowest-scored task as `fail`, a kanban board's busiest column, a mindmap's or a tree view's root, a chart's biggest entry, a treemap's biggest tiles, a Venn diagram's labelled overlaps or else its biggest sets, a packet's widest fields and a sankey diagram's biggest flows. On another type it reports `OptionNotApplicable`. |
 | `flow` | Which way does it move? | One | Shows the whole diagram and marches dashes along every edge for the whole cycle. |
@@ -226,7 +226,7 @@ actions, given under [step labels](#step-labels). In steps, the presets are:
 | Preset | Its steps | With `path` |
 |---|---|---|
 | `walk` | `travel` of each edge in source order. Edges without an id are named `A-->B`, so parallel ones travel together. On a sequence or ZenUML diagram, `play` of each position's message with `show` of its notes and activations. On a C4 dynamic diagram, `play` of each relation in source order. On a git graph, `play` of each position's commit. On a state diagram, a `run` of each transition in source order. On a gantt chart, a `sweep` per position, each to the start of the next position's tasks and the last to the plan's end. On a timeline and a journey, `show` of each position's elements | `travel` of the edges between each two nodes of the route. On a sequence, ZenUML or C4 dynamic diagram and a git graph, `play` of the links between each two nodes or participants. On a state diagram, a `run` of each transition of the route |
-| `build` | `show` of each position's elements | `show` of the route's first node, then of each next node with the edges to it. On a sequence diagram, `show` of the messages between each two participants of the route |
+| `build` | `show` of each position's elements. On a mindmap, `show` of each level's nodes and `draw` of the edges into them | `show` of the route's first node, then of each next node with the edges to it. On a sequence diagram, `show` of the messages between each two participants of the route |
 | `tour` | `focus` and `highlight` of each [part](#the-parts-of-a-tour) | `focus` and `highlight` of each node of the route, or on a sequence or ZenUML diagram of the messages between each two participants |
 | `point` | No steps, and the highlights `auto` picks | As without |
 | `flow` | One step, `flow` of every edge | One step, `flow` of the route's edges |
@@ -325,7 +325,7 @@ the layered engine, and `stm animate --expand` needs no layout.
 | Timeline, journey | Periods or tasks in the order they are drawn, one per position. Sections come with their first period or task. |
 | XY, pie, radar, quadrant chart | Entries in source order, one per position: an XY chart's bars and line plots in the order of the plots, a pie's slices, a radar's curves and a quadrant chart's points. Titles, axes, legends and quadrants are no target, so they are visible from the start. |
 | Kanban | Cards column by column, one per position. A column comes with its first card, or alone when it has none. |
-| Mindmap, tree view | The root, or the node `from` names, then each level below it, a node with the edge into it. |
+| Mindmap, tree view | The root, or the node `from` names, then each level below it, a node with the edge into it. `build` shows a level's nodes and draws a mindmap's edges into them from their parents, as `expand` grows a level. A tree view's rows have no edges and fade in. |
 | Treemap | Tiles in source order, one per position. A section comes with its first tile. |
 | Venn | Each `set` and `union` statement in source order, one per position. An overlap venn.js adds for a union of three sets or more comes with that union. |
 | Packet | Fields in source order, one per position. |
