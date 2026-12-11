@@ -79,6 +79,10 @@ Other options:
   --option <key>=<value>  set a root layout option, after the file's and the pins'
   --layout <n>            run only layout n of the file
   --check                 fail unless each result equals the file's recorded result
+  --log                   also print ELK's progress log as "# " lines: the tasks
+                          that ran, each layer's order after SortByInputModelProcessor
+                          and as BKNodePlacer reads it, and the sizes of its four
+                          layouts, alone and in the balanced run
   --serve                 read one graph file per line on stdin, as base64 of its
                           UTF-8, and answer each with the output lines and a line
                           holding a period. It prints "ready" first
@@ -120,8 +124,10 @@ const setOption = (element, field, key, value) => {
 	element[field][key] = value
 }
 
-// ELK's JSON graph of a layout's input lines.
-export function buildGraph(lines) {
+// ELK's JSON graph of a layout's input lines. mermaid.js gives ELK a namespace and a class of one id as two nodes
+// (#347), which `repeated` accepts: a line after a node line then belongs to the latest node of its id, as the recorder
+// writes a node's options, labels and children after it.
+export function buildGraph(lines, repeated = false) {
 	const nodes = new Map()
 	const ports = new Map()
 	const edges = new Map()
@@ -142,8 +148,7 @@ export function buildGraph(lines) {
 				const node = { id }
 				for (const [key, i] of [['width', 3], ['height', 4], ['x', 5], ['y', 6]])
 					if (number(f[i]) !== undefined) node[key] = number(f[i])
-				if (nodes.has(id)) throw new Error(`node '${id}' is given twice`)
-				nodes.set(id, node)
+				if (nodes.has(id) && !repeated) throw new Error(`node '${id}' is given twice`)
 				if (parent === undefined) {
 					if (root) throw new Error(`nodes '${root.id}' and '${id}' are both roots`)
 					root = node
@@ -152,6 +157,7 @@ export function buildGraph(lines) {
 					if (!owner) throw new Error(`node '${id}' comes before its parent '${parent}' or its parent does not exist`)
 					;(owner.children ??= []).push(node)
 				}
+				nodes.set(id, node)
 				break
 			}
 			case 'port': {
@@ -274,14 +280,272 @@ export function layersOf(input, result) {
 	return layers.map(layer => layer.sort((a, b) => across(boxes.get(a)) - across(boxes.get(b))))
 }
 
+// The four layouts of BKNodePlacer, in the order it computes and logs them. Each is a value of
+// elk.layered.nodePlacement.bk.fixedAlignment, which makes BKNodePlacer compute that layout alone.
+export const alignments = ['RIGHTDOWN', 'RIGHTUP', 'LEFTDOWN', 'LEFTUP']
+
+const fixedAlignment = 'elk.layered.nodePlacement.bk.fixedAlignment'
+
+// A copy of a graph for a logging run, with every node and port named by a token. ELK's log names a node by the text
+// of its first label, or else by its id after its parents' ids joined with dots, and writes lists with ", " between
+// their items, so neither a text nor an id can be read back. The copy gives each node the id n<i> and each port p<i>,
+// and a first label with text the node's token. `names` maps a token back to its id and `parents` a node's token to its
+// parent's id.
+function tokenize(root) {
+	const copy = structuredClone(root)
+	const names = new Map()
+	const tokens = new Map()
+	const parents = new Map()
+	let nodes = 0
+	let ports = 0
+	const name = (element, token) => {
+		names.set(token, element.id)
+		tokens.set(element.id, token)
+		element.id = token
+	}
+	const walk = (node, parent) => {
+		name(node, `n${nodes++}`)
+		parents.set(node.id, parent)
+		if (node.labels?.[0]?.text) node.labels[0].text = node.id
+		for (const port of node.ports ?? []) name(port, `p${ports++}`)
+		for (const child of node.children ?? []) walk(child, names.get(node.id))
+	}
+	walk(copy, undefined)
+	const rename = node => {
+		for (const edge of node.edges ?? []) {
+			edge.sources = edge.sources.map(id => tokens.get(id) ?? id)
+			edge.targets = edge.targets.map(id => tokens.get(id) ?? id)
+		}
+		for (const child of node.children ?? []) rename(child)
+	}
+	rename(copy)
+	return { root: copy, names, parents }
+}
+
+// A result of the copy with the ids of the graph it was made from, as the recorder writes them.
+function untokenize(result, names) {
+	const back = id => names.get(id) ?? id
+	const walk = node => {
+		node.id = back(node.id)
+		for (const port of node.ports ?? []) port.id = back(port.id)
+		for (const child of node.children ?? []) walk(child)
+		for (const edge of node.edges ?? []) {
+			if (edge.container !== undefined) edge.container = back(edge.container)
+			for (const section of edge.sections ?? []) {
+				if (section.incomingShape !== undefined) section.incomingShape = back(section.incomingShape)
+				if (section.outgoingShape !== undefined) section.outgoingShape = back(section.outgoingShape)
+			}
+		}
+	}
+	walk(result)
+	return result
+}
+
+// An id in a list of a log line: escaped as the recorder escapes it, a space written \s, and a leading ( written \( so
+// that it is not read as a dummy.
+const listId = id => {
+	const text = escape(id).replace(/ /g, '\\s')
+	return text.startsWith('(') ? '\\' + text : text
+}
+
+// The items of a list ELK writes as "[a, b]".
+const items = text => {
+	if (!text.startsWith('[') || !text.endsWith(']')) throw new Error(`'${text.slice(0, 80)}' is not a list`)
+	return text.length === 2 ? [] : text.slice(1, -1).split(', ')
+}
+
+// The reader of one logging run's names. A node is written n_<designation> or n(<type>)_<designation>, a port
+// p_<designation>[<node>]. A dummy's designation is its index in its layer, a token's is the token after its parents'.
+function logReader(names, parents) {
+	const token = designation => {
+		const last = designation.slice(designation.lastIndexOf('.') + 1)
+		if (!names.has(last)) throw new Error(`the log names '${designation}', which is no node or port of the graph`)
+		return last
+	}
+	const node = text => {
+		if (text.startsWith('n(')) {
+			const close = text.indexOf(')_')
+			const index = text.slice(close + 2)
+			if (close < 0 || !/^\d+$/.test(index)) throw new Error(`the log names the dummy '${text}' by its origin`)
+			return { dummy: text.slice(2, close), index: Number(index), text: `(${text.slice(2, close)})${index}` }
+		}
+		if (!text.startsWith('n_')) throw new Error(`'${text}' is not a node of the log`)
+		const own = token(text.slice(2))
+		return { id: names.get(own), token: own, text: listId(names.get(own)) }
+	}
+	const portName = designation => /^\d+$/.test(designation) ? designation : listId(names.get(token(designation)))
+	const port = text => {
+		const parts = /^p_([^[]*)\[([^\]]*)\](?: (>>|<<) ([^[]*)\[([^\]]*)\])?$/.exec(text)
+		if (!parts) throw new Error(`'${text}' is not a port of the log`)
+		const [, designation, , arrow, other, owner] = parts
+		return arrow ? `${portName(designation)} ${arrow} ${portName(other)} ${node(owner).text}` : portName(designation)
+	}
+	// The graph of a list of nodes: the parent of its first node that is not a dummy.
+	const graphOf = nodes => {
+		const first = nodes.find(n => n.id !== undefined)
+		if (!first) throw new Error('a layered graph of the log has dummies only')
+		return listId(parents.get(first.token))
+	}
+	return { node, port, graphOf }
+}
+
+// The tasks of ELK's progress log in order, each with its depth, its name and its log lines read into facts. A task
+// whose log this function does not know fails, so a fact is never left out unseen.
+function readLog(logging, names, parents) {
+	const reader = logReader(names, parents)
+	const tasks = []
+	const walk = (task, depth) => {
+		const entry = { depth, name: task.name, facts: [], sorted: undefined, bk: undefined }
+		tasks.push(entry)
+		const logs = task.logs ?? []
+		if (task.name.startsWith('Sort By Input Model')) {
+			const ports = []
+			const layers = []
+			for (const log of logs) {
+				let parts
+				if ((parts = /^Node (\S+) ports: (\[.*\])$/.exec(log))) ports.push({ node: reader.node(parts[1]), ports: items(parts[2]).map(reader.port) })
+				else if ((parts = /^Layer (\d+): L_\d+(\[.*\])$/.exec(log))) layers.push(items(parts[2]).map(reader.node))
+				else throw new Error(`an unknown line of '${task.name}': ${log.slice(0, 120)}`)
+			}
+			const graph = reader.graphOf(layers.flat())
+			entry.sorted = { graph, layers }
+			for (const { node, ports: list } of ports) entry.facts.push(['sorted-ports', graph, node.text, ...list].join('\t'))
+			layers.forEach((layer, l) => entry.facts.push(['sorted', graph, l, layer.map(n => n.text).join(' ')].join('\t')))
+		} else if (task.name === 'Brandes & Koepf node placement') {
+			const bk = { sizes: [], feasible: [], chosen: undefined, blocks: undefined }
+			for (const log of logs) {
+				let parts
+				if ((parts = /^(\w+) size is (\S+)$/.exec(log))) bk.sizes.push([parts[1], parts[2]])
+				else if ((parts = /^(\w+) is feasible: (true|false)$/.exec(log))) bk.feasible.push([parts[1], parts[2]])
+				else if ((parts = /^Chosen node placement: (\w+)$/.exec(log))) bk.chosen = parts[1]
+				else if ((parts = /^Blocks: \{(.*)\}$/.exec(log))) bk.blocks = blocks(parts[1], reader)
+				else if (!/^(Classes: |Marked edges: |There are no classes in a balanced layout\.$|bk node placement breaks on )/.test(log))
+					throw new Error(`an unknown line of '${task.name}': ${log.slice(0, 120)}`)
+			}
+			if (!bk.chosen || !bk.blocks) throw new Error(`'${task.name}' logs no chosen layout or no blocks`)
+			bk.graph = reader.graphOf(bk.blocks.flatMap(b => b.nodes))
+			entry.bk = bk
+		} else {
+			for (const log of logs) {
+				const parts = /^ {3}Slot (\d+): (\S+)$/.exec(log)
+				if (parts) entry.facts.push(['module', Number(parts[1]), parts[2]].join('\t'))
+				else if (!/^ELK Layered uses the following \d+ modules:$/.test(log))
+					throw new Error(`an unknown line of '${task.name}': ${log.slice(0, 120)}`)
+			}
+		}
+		for (const child of task.children ?? []) walk(child, depth + 1)
+	}
+	if (logging) walk(logging, 0)
+	return tasks
+}
+
+// The blocks of "Blocks: {<root>=[<node>, ...], ...}", each with its root, which is null for the balanced layout.
+function blocks(text, reader) {
+	const list = []
+	let at = 0
+	while (at < text.length) {
+		const equals = text.indexOf('=[', at)
+		const close = text.indexOf(']', equals)
+		if (equals < 0 || close < 0) throw new Error(`'${text.slice(at, at + 80)}' is not a block`)
+		const root = text.slice(at, equals)
+		list.push({ root: root === 'null' ? undefined : reader.node(root), nodes: items(text.slice(equals + 1, close + 1)).map(reader.node) })
+		at = close + 1
+		if (text.startsWith(', ', at)) at += 2
+	}
+	return list
+}
+
+// The nodes BKNodePlacer logs in layer order, split into their layers. A real node's layer is the one
+// SortByInputModelProcessor logs for it, which P3 and the processors after it do not change, and a dummy starts a
+// layer when its index is 0. The split fails unless every dummy's index is its place in its layer and each layer
+// follows the one before it.
+function splitLayers(nodes, layerOf, where) {
+	const layers = []
+	for (const n of nodes) {
+		const layer = n.id !== undefined ? layerOf.get(n.id) : n.index === 0 ? layers.length : layers.length - 1
+		if (layer === undefined) throw new Error(`${where}: '${n.text}' is in no sorted layer`)
+		if (layer !== layers.length - 1 && layer !== layers.length) throw new Error(`${where}: '${n.text}' is in layer ${layer} after layer ${layers.length - 1}`)
+		if (layer === layers.length) layers.push([])
+		if (n.id === undefined && n.index !== layers[layer].length) throw new Error(`${where}: '${n.text}' is at ${layers[layer].length} of layer ${layer}`)
+		layers[layer].push(n)
+	}
+	return layers
+}
+
+// The lines of ELK's progress log on one graph: the tasks with their facts, the layer order BKNodePlacer reads, and the
+// size of each of the four layouts that elk.layered.nodePlacement.bk.fixedAlignment computes alone on the root graph.
+// `expected` holds the result lines of the plain run, which the logging run must equal.
+export async function logLines(elk, root, expected) {
+	const { root: copy, names, parents } = tokenize(root)
+	const run = async (graph, check) => {
+		const result = await layoutSafely(elk, graph, { logging: true })
+		const logging = result.logging
+		delete result.logging
+		if (check) {
+			recordElkLayouts()
+			globalThis.__oracleElk.before(root)
+			globalThis.__oracleElk.after(untokenize(result, names))
+			const lines = globalThis.__oracleElk.take()
+			const difference = firstDifference('result', lines.slice(lines.indexOf('result') + 1), expected)
+			if (difference) throw new Error(`the run with the log differs from the plain run: ${difference}`)
+		}
+		return readLog(logging, names, parents)
+	}
+	const tasks = await run(structuredClone(copy), true)
+
+	// SortByInputModelProcessor runs on a graph whose considerModelOrder.strategy is set, which mermaid sets on the root
+	// alone. elkjs fails on a nested graph that sets it, so a graph without it keeps BKNodePlacer's order unsplit.
+	const layerOf = new Map()
+	const sorted = new Set()
+	for (const task of tasks)
+		if (task.sorted) {
+			sorted.add(task.sorted.graph)
+			task.sorted.layers.forEach((layer, l) => layer.forEach(n => n.id !== undefined && layerOf.set(n.id, l)))
+		}
+
+	const out = []
+	const rootGraph = listId(names.get(copy.id))
+	for (const task of tasks) {
+		out.push(['task', task.depth, task.name].join('\t'))
+		out.push(...task.facts)
+		if (!task.bk) continue
+		const { graph, sizes, feasible, chosen, blocks: list } = task.bk
+		for (const [alignment, size] of sizes) out.push(['bk-size', graph, alignment, size].join('\t'))
+		for (const [alignment, value] of feasible) out.push(['bk-feasible', graph, alignment, value].join('\t'))
+		out.push(['bk-chosen', graph, chosen].join('\t'))
+		// The balanced layout has no blocks of its own, so its one block of root null lists every node in layer order.
+		if (list.some(block => block.root !== undefined)) {
+			for (const block of list) out.push(['bk-block', graph, block.root.text, block.nodes.map(n => n.text).join(' ')].join('\t'))
+			continue
+		}
+		const nodes = list.flatMap(block => block.nodes)
+		if (sorted.has(graph))
+			splitLayers(nodes, layerOf, `graph '${graph}'`).forEach((layer, l) => out.push(['bk-order', graph, l, layer.map(n => n.text).join(' ')].join('\t')))
+		else out.push(['bk-order', graph, '', nodes.map(n => n.text).join(' ')].join('\t'))
+	}
+
+	// A root of elk.box or elk.rectpacking has no layered graph to place.
+	if (!tasks.some(task => task.bk?.graph === rootGraph)) return out
+	for (const alignment of alignments) {
+		const fixed = structuredClone(copy)
+		setOption(fixed, 'layoutOptions', fixedAlignment, alignment)
+		const bk = (await run(fixed, false)).filter(t => t.bk?.graph === rootGraph).at(-1)?.bk
+		if (!bk || bk.sizes.length !== 1 || bk.sizes[0][0] !== alignment || bk.chosen !== alignment)
+			throw new Error(`the run with ${fixedAlignment}=${alignment} logs no ${alignment} layout of the root graph`)
+		out.push(['bk-fixed', rootGraph, alignment, bk.sizes[0][1]].join('\t'))
+	}
+	return out
+}
+
 // Reads the flags. The graph file is the one argument that is not a flag.
 export function parseArguments(args) {
-	const options = { overrides: [], pins: [], placeFromResult: false, layout: undefined, check: false, serve: false, help: false, file: undefined }
+	const options = { overrides: [], pins: [], placeFromResult: false, layout: undefined, check: false, log: false, serve: false, help: false, file: undefined }
 	for (let i = 0; i < args.length; i++) {
 		const arg = args[i]
 		if (arg in stageFlags) options.pins.push(stageFlags[arg])
 		else if (arg === '--place-from-result') options.placeFromResult = true
 		else if (arg === '--check') options.check = true
+		else if (arg === '--log') options.log = true
 		else if (arg === '--serve') options.serve = true
 		else if (arg === '--help' || arg === '-h') options.help = true
 		else if (arg === '--layout') options.layout = Number(args[++i])
@@ -309,13 +573,13 @@ export const message = e => String(e?.message ?? e).split('\n')[0].slice(0, 300)
 // ELK's result. elkjs can throw outside the promise layout returns, which would be an uncaught exception. The probe
 // runs one layout at a time, so an uncaught exception while one runs is that layout's.
 let running
-function layoutSafely(elk, graph) {
+function layoutSafely(elk, graph, args) {
 	return new Promise((resolve, reject) => {
 		running = e => {
 			running = undefined
 			reject(new Error(`elkjs threw: ${message(e)}`))
 		}
-		elk.layout(graph).then(result => {
+		elk.layout(graph, args).then(result => {
 			running = undefined
 			resolve(result)
 		}, running)
@@ -357,15 +621,19 @@ export async function probe(source, options, name = 'stdin') {
 	if (!layouts.length) throw new Error(options.layout === undefined ? 'the graph file has no layout' : `the graph file has no layout ${options.layout}`)
 	for (const layout of layouts) {
 		const lines = withRoot(layout.input)
-		const graph = buildGraph(lines)
-		const defaults = applyFlowchartDefaults(graph)
-		if (options.placeFromResult) placeFromResult(graph, layout.recorded)
-		// ELK refuses a child graph whose hierarchy-aware stage differs from the root's, so a pin is set on every node
-		// with children.
-		for (const node of graph.nodes.values())
-			if (node === graph.root || node.children?.length)
-				for (const [key, value] of options.pins) setOption(node, 'layoutOptions', key, value)
-		for (const [key, value] of options.overrides) setOption(graph.root, 'layoutOptions', key, value)
+		const prepare = () => {
+			const graph = buildGraph(lines)
+			const defaults = applyFlowchartDefaults(graph)
+			if (options.placeFromResult) placeFromResult(graph, layout.recorded)
+			// ELK refuses a child graph whose hierarchy-aware stage differs from the root's, so a pin is set on every
+			// node with children.
+			for (const node of graph.nodes.values())
+				if (node === graph.root || node.children?.length)
+					for (const [key, value] of options.pins) setOption(node, 'layoutOptions', key, value)
+			for (const [key, value] of options.overrides) setOption(graph.root, 'layoutOptions', key, value)
+			return { graph, defaults }
+		}
+		const { graph, defaults } = prepare()
 		// The recorder numbers its calls from 1, so each layout gets one of its own that is renumbered to the file's.
 		recordElkLayouts()
 		globalThis.__oracleElk.before(graph.root)
@@ -379,6 +647,7 @@ export async function probe(source, options, name = 'stdin') {
 		out.push(...recorded)
 		const resultLines = recorded.slice(recorded.indexOf('result') + 1)
 		layersOf(input, result).forEach((layer, l) => layer.forEach((id, p) => out.push(`# layer\t${escape(id)}\t${l}\t${p}`)))
+		if (options.log) out.push(...(await logLines(elk, prepare().graph.root, resultLines)).map(line => `# ${line}`))
 		if (options.check) {
 			if (!layout.recorded) throw new Error(`--check: layout ${layout.number} has no recorded result`)
 			// The input is compared too when nothing changed it, which shows the graph ELK was given is the recorded one.
