@@ -32,10 +32,10 @@ public sealed class RrkImportTests
 	{
 		var problems = new List<string>();
 		var calls = 0;
-		foreach (var (name, record) in Records())
+		foreach (var (name, record) in RrkCall.Records())
 		{
 			calls++;
-			var call = new Call(record);
+			var call = new RrkCall(record);
 			call.Run(setFromRecording: true);
 			if (FirstDifference(call.Export(), call.Recorded) is { } difference)
 				problems.Add($"{name} layout {record.Number}: {difference}");
@@ -51,10 +51,10 @@ public sealed class RrkImportTests
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
 		var problems = new List<string>();
 		var calls = 0;
-		foreach (var (name, record) in Records())
+		foreach (var (name, record) in RrkCall.Records())
 		{
 			calls++;
-			var call = new Call(record);
+			var call = new RrkCall(record);
 			var found = new List<string>();
 			call.Run(setFromRecording: false, (run, graph) => CheckImport(call, run, graph, found));
 			var runs = Enumerable.Range(0, call.Scratch.Graph.RunCount).Select(call.Scratch.Graph.Run).Select(run =>
@@ -79,9 +79,9 @@ public sealed class RrkImportTests
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
 		var problems = new List<string>();
 		var flat = 0;
-		foreach (var (name, record) in Records())
+		foreach (var (name, record) in RrkCall.Records())
 		{
-			var call = new Call(record);
+			var call = new RrkCall(record);
 			if (call.Input.Root.Children.Any(n => n.Children.Count > 0))
 				continue;
 			flat++;
@@ -103,9 +103,9 @@ public sealed class RrkImportTests
 	[Test]
 	public void SolveFindsTheDoubleWhoseSumIsTheTarget()
 	{
-		var x = Solve(v => v + 24, 99.99999999999999, 99.99999999999999 - 24);
+		var x = RrkCall.Solve(v => v + 24, 99.99999999999999, 99.99999999999999 - 24);
 		(x + 24).Should().Be(99.99999999999999);
-		var y = Solve(v => 0.1 + v, 0.30000000000000004, 0.30000000000000004 - 0.1);
+		var y = RrkCall.Solve(v => 0.1 + v, 0.30000000000000004, 0.30000000000000004 - 0.1);
 		(0.1 + y).Should().Be(0.30000000000000004);
 	}
 
@@ -127,218 +127,8 @@ public sealed class RrkImportTests
 		return runs;
 	}
 
-	private static IEnumerable<(string Name, ElkRecord Record)> Records()
-	{
-		foreach (var file in ElkRecords.Files(CorpusCheck.CorpusRoot, thirdParty: true))
-		{
-			var name = file[..^".elk.txt".Length];
-			foreach (var record in ElkRecords.ReadLayered(Path.Combine(CorpusCheck.CorpusRoot, file)))
-				yield return (name, record);
-		}
-	}
-
-	/// <summary>One recorded call: its input in <see cref="RrkGraph"/>, its recorded layout, and its runs.</summary>
-	private sealed class Call
-	{
-		public readonly ElkRecord Record;
-		public readonly LayeredInput Input;
-		public readonly LayeredLayout Recorded;
-		public readonly List<LayeredNode> Nodes = [];
-		public readonly RrkScratch Scratch = new();
-		private readonly HashSet<string> _otherAlgorithm;
-
-		public Call(ElkRecord record)
-		{
-			Record = record;
-			Input = ElkLayeredInput.From(record.Input);
-			Recorded = ElkDrawing.Result(record);
-			_otherAlgorithm = [.. record.Input.Options
-				.Where(o => o.OwnerKind == "node" && !o.IsProperty && o.Key == "elk.algorithm" && o.Value != "elk.layered")
-				.Select(o => o.Owner)];
-		}
-
-		/// <summary>
-		/// Fills the graph and lays out its runs in ELK's order: each run of ELK Layered is imported and exported, with
-		/// every node, route and label set from the recording when <paramref name="setFromRecording"/>, and a run of
-		/// another algorithm takes its result from the recording. Returns the bytes the imports and exports allocated.
-		/// </summary>
-		public long Run(bool setFromRecording, Action<int, int>? imported = null)
-		{
-			var graph = Scratch.Graph;
-			RrkLayered.Fill(graph, Input, Nodes);
-			for (var node = 0; node < Nodes.Count; node++)
-			{
-				if (_otherAlgorithm.Contains(Nodes[node].Id))
-					graph.SetLayered(node, false);
-			}
-
-			var allocated = 0L;
-			var runs = graph.LayoutRuns();
-			for (var i = 0; i < runs; i++)
-			{
-				var run = graph.Run(i);
-				if (!graph.IsLayered(run))
-				{
-					CopyRun(run);
-					continue;
-				}
-
-				var model = Scratch.Model;
-				var before = GC.GetAllocatedBytesForCurrentThread();
-				model.Reset();
-				var top = Scratch.Importer.ImportGraph(graph, model, run);
-				allocated += GC.GetAllocatedBytesForCurrentThread() - before;
-				imported?.Invoke(run, top);
-				if (setFromRecording)
-					SetFromRecording(model);
-				before = GC.GetAllocatedBytesForCurrentThread();
-				Scratch.Transferrer.ApplyLayout(model, graph, top);
-				allocated += GC.GetAllocatedBytesForCurrentThread() - before;
-			}
-
-			return allocated;
-		}
-
-		public LayeredLayout Export() => RrkLayered.Layout(Scratch.Graph, Nodes, Input);
-
-		/// <summary>The result of a run of <c>elk.box</c> or <c>elk.rectpacking</c>, which the new engine does not lay out, from the recording.</summary>
-		private void CopyRun(int run)
-		{
-			var graph = Scratch.Graph;
-			SetBox(run, Recorded.Nodes[Nodes[run].Id], position: false);
-			for (var child = graph.FirstChild(run); child >= 0; child = graph.NextSibling(child))
-				SetBox(child, Recorded.Nodes[Nodes[child].Id], position: true);
-		}
-
-		private void SetBox(int node, LayeredBox box, bool position)
-		{
-			var graph = Scratch.Graph;
-			if (position)
-			{
-				graph.X[node] = box.X;
-				graph.Y[node] = box.Y;
-			}
-
-			graph.Width[node] = box.Width;
-			graph.Height[node] = box.Height;
-		}
-
-		/// <summary>
-		/// Sets the run's model to the recording: each graph's size, each node's position and, where the export writes it,
-		/// its size, each edge's bend points and its ports' anchors, and each label's box, each solved so that the export's
-		/// own arithmetic gives the recorded number.
-		/// </summary>
-		private void SetFromRecording(RrkModel model)
-		{
-			var graph = Scratch.Graph;
-			var transferrer = Scratch.Transferrer;
-			for (var g = 0; g < model.GraphCount; g++)
-			{
-				if (model.ParentNode(g) < 0)
-				{
-					var box = Recorded.Nodes[Nodes[model.GraphOrigin(g)].Id];
-					var (left, right) = (model.GraphPadding[g * 4 + RrkModel.Left], model.GraphPadding[g * 4 + RrkModel.Right]);
-					var (top, bottom) = (model.GraphPadding[g * 4 + RrkModel.Top], model.GraphPadding[g * 4 + RrkModel.Bottom]);
-					model.GraphWidth[g] = Solve(w => { model.GraphWidth[g] = w; return model.ActualWidth(g); }, box.Width, box.Width - left - right);
-					model.GraphHeight[g] = Solve(h => { model.GraphHeight[g] = h; return model.ActualHeight(g); }, box.Height, box.Height - top - bottom);
-				}
-			}
-
-			for (var node = 0; node < model.NodeCount; node++)
-			{
-				var origin = model.NodeOrigin(node);
-				if (origin < 0)
-					continue;
-				var box = Recorded.Nodes[Nodes[origin].Id];
-				var g = model.NodeGraph(node);
-				var (offsetX, offsetY) = (ElkGraphLayoutTransferrer.OffsetX(model, g), ElkGraphLayoutTransferrer.OffsetY(model, g));
-				model.NodeX[node] = Solve(x => x + offsetX, box.X, box.X - offsetX);
-				model.NodeY[node] = Solve(y => y + offsetY, box.Y, box.Y - offsetY);
-				if (graph.HasSizeConstraints(origin) || model.NestedGraph(node) >= 0)
-				{
-					model.NodeWidth[node] = box.Width;
-					model.NodeHeight[node] = box.Height;
-				}
-			}
-
-			for (var edge = 0; edge < model.EdgeCount; edge++)
-			{
-				var origin = model.EdgeOrigin(edge);
-				if (origin < 0 || !Recorded.Edges.TryGetValue(Input.Edges[origin].Id, out var route) || route.Points.Count < 2)
-					continue;
-				var (edgeX, edgeY) = (transferrer.EdgeOffsetX(model, edge), transferrer.EdgeOffsetY(model, edge));
-				var collecting = ElkGraphLayoutTransferrer.CollectingGraph(model, edge);
-				var (offsetX, offsetY) = (ElkGraphLayoutTransferrer.OffsetX(model, collecting), ElkGraphLayoutTransferrer.OffsetY(model, collecting));
-				var points = route.Points;
-				for (var i = 1; i < points.Count - 1; i++)
-				{
-					var point = points[i];
-					var bend = model.AddPoint(Solve(x => x + edgeX, point.X, point.X - edgeX), Solve(y => y + edgeY, point.Y, point.Y - edgeY));
-					model.Lists.Add(model.BendPoints(edge), bend);
-				}
-
-				var (source, target) = (model.Source(edge), model.Target(edge));
-				// A port at minus its node's position makes its absolute anchor its anchor, so an end solves as a bend point does.
-				var (sourceNode, targetNode) = (model.PortNode(source), model.PortNode(target));
-				var into = model.IsDescendant(targetNode, sourceNode);
-				model.PortX[source] = into ? 0 : -model.NodeX[sourceNode];
-				model.PortY[source] = into ? 0 : -model.NodeY[sourceNode];
-				model.PortX[target] = -model.NodeX[targetNode];
-				model.PortY[target] = -model.NodeY[targetNode];
-				var (start, end) = (points[0], points[^1]);
-				model.PortAnchorX[source] = Solve(
-					a => { model.PortAnchorX[source] = a; return ElkGraphLayoutTransferrer.SourcePointX(model, edge, offsetX) + edgeX; },
-					start.X,
-					start.X - edgeX - (ElkGraphLayoutTransferrer.SourcePointX(model, edge, offsetX) - model.PortAnchorX[source]));
-				model.PortAnchorY[source] = Solve(
-					a => { model.PortAnchorY[source] = a; return ElkGraphLayoutTransferrer.SourcePointY(model, edge, offsetY) + edgeY; },
-					start.Y,
-					start.Y - edgeY - (ElkGraphLayoutTransferrer.SourcePointY(model, edge, offsetY) - model.PortAnchorY[source]));
-				model.PortAnchorX[target] = Solve(
-					a => { model.PortAnchorX[target] = a; return ElkGraphLayoutTransferrer.TargetPointX(model, edge) + edgeX; },
-					end.X,
-					end.X - edgeX - (ElkGraphLayoutTransferrer.TargetPointX(model, edge) - model.PortAnchorX[target]));
-				model.PortAnchorY[target] = Solve(
-					a => { model.PortAnchorY[target] = a; return ElkGraphLayoutTransferrer.TargetPointY(model, edge) + edgeY; },
-					end.Y,
-					end.Y - edgeY - (ElkGraphLayoutTransferrer.TargetPointY(model, edge) - model.PortAnchorY[target]));
-
-				var labels = model.EdgeLabels(edge);
-				for (var i = 0; i < model.Lists.Count(labels); i++)
-				{
-					var label = model.Lists.Get(labels, i);
-					var box = route.Labels[model.LabelOrigin(label) - graph.EdgeFirstLabel(origin)];
-					model.LabelX[label] = Solve(x => x + edgeX, box.X, box.X - edgeX);
-					model.LabelY[label] = Solve(y => y + edgeY, box.Y, box.Y - edgeY);
-					model.LabelWidth[label] = box.Width;
-					model.LabelHeight[label] = box.Height;
-				}
-			}
-		}
-	}
-
-	/// <summary>
-	/// The double <c>x</c> near <paramref name="guess"/> for which <paramref name="f"/>, which does not decrease, gives
-	/// <paramref name="target"/>, found a step of one unit in the last place at a time. When there is none, the guess,
-	/// so that the export shows the difference.
-	/// </summary>
-	private static double Solve(Func<double, double> f, double target, double guess)
-	{
-		var x = guess;
-		for (var step = 0; step < 64; step++)
-		{
-			var y = f(x);
-			if (y == target)
-				return x;
-			x = y < target ? Math.BitIncrement(x) : Math.BitDecrement(x);
-		}
-
-		f(guess);
-		return guess;
-	}
-
 	/// <summary>The first number in which two layouts differ, with both values, or null when they are equal in every number.</summary>
-	private static string? FirstDifference(LayeredLayout actual, LayeredLayout recorded)
+	internal static string? FirstDifference(LayeredLayout actual, LayeredLayout recorded)
 	{
 		foreach (var (id, box) in recorded.Nodes)
 		{
@@ -398,7 +188,7 @@ public sealed class RrkImportTests
 	/// each edge has the labels ELK imports; the model orders count the root's children and the root run's edges; and
 	/// each graph has the properties its edges give it.
 	/// </summary>
-	private static void CheckImport(Call call, int run, int top, List<string> problems)
+	private static void CheckImport(RrkCall call, int run, int top, List<string> problems)
 	{
 		var model = call.Scratch.Model;
 		var graph = call.Scratch.Graph;
@@ -500,7 +290,7 @@ public sealed class RrkImportTests
 	/// label. Self loops have left the graph by then. In each logged layer without a dummy, where
 	/// <c>ModelOrderNodeComparator</c> compares model orders alone, the nodes are in the order of their model orders.
 	/// </summary>
-	private static void CheckAgainstLog(Call call, ElkLog log, int top, List<string> problems)
+	private static void CheckAgainstLog(RrkCall call, ElkLog log, int top, List<string> problems)
 	{
 		if (log.Tasks.FirstOrDefault(t => t.Sorted is not null)?.Sorted is not { } sorted)
 		{
