@@ -126,3 +126,42 @@ test('--serve answers each graph with the output lines and a period', () => {
 	assert.ok(answers[0].includes('# layer\td\t2\t0'))
 	assert.match(answers[1], /^# error /)
 })
+
+const logOf = lines => lines.filter(l => l.startsWith('# ') && /^# (task|module|sorted|sorted-ports|bk-[a-z]+)\t/.test(l)).map(l => l.slice(2))
+
+test('--log prints the tasks, the sorted and placed layers and the four layouts of a recorded case', async () => {
+	const file = fs.readFileSync(path.join(root, 'corpus', 'flowchart/docs-flowchart-007.elk.txt'), 'utf8')
+	const { lines } = await probe(file, { ...plain, log: true })
+	const log = logOf(lines)
+	assert.equal(log[0], 'task\t0\tRecursive Graph Layout')
+	assert.ok(log.includes('task\t3\tSort By Input Model NODES_AND_EDGES'))
+	assert.ok(log.includes('task\t3\tMinimize Crossings BARYCENTER'))
+	assert.deepEqual(log.filter(l => l.startsWith('sorted\troot\t')), [
+		'sorted\troot\t0\tClient', 'sorted\troot\t1\t(long_edge)0 (label)1', 'sorted\troot\t2\tServices', 'sorted\troot\t3\tStorage'])
+	assert.deepEqual(log.filter(l => l.startsWith('bk-order\troot\t')), [
+		'bk-order\troot\t0\tClient', 'bk-order\troot\t1\t(long_edge)0 (label)1', 'bk-order\troot\t2\tServices', 'bk-order\troot\t3\tStorage'])
+	assert.ok(log.includes('bk-order\tStorage\t\t(external_port)0 DB'))
+	const sizes = log.filter(l => l.startsWith('bk-size\troot\t')).map(l => l.split('\t').slice(2).join(' '))
+	assert.deepEqual(sizes.map(s => s.split(' ')[0]), ['RIGHTDOWN', 'RIGHTUP', 'LEFTDOWN', 'LEFTUP'])
+	assert.deepEqual(log.filter(l => l.startsWith('bk-fixed\troot\t')).map(l => l.split('\t').slice(2).join(' ')), sizes)
+})
+
+test('--log names each node by its id when labels repeat and hold commas and brackets', async () => {
+	const graph = [
+		'node\tx y\troot\t50\t40', 'label\tnode\tx y\t0\tA, [B]\t30\t19',
+		'node\tz\troot\t50\t40', 'label\tnode\tz\t0\tA, [B]\t30\t19',
+		'node\t(w)\troot\t50\t40',
+		'edge\te1\troot\tx\\sy\tz', 'edge\te2\troot\tx\\sy\t(w)',
+	].join('\n')
+	const { lines } = await probe(graph, { ...plain, log: true })
+	const log = logOf(lines)
+	assert.deepEqual(log.filter(l => l.startsWith('sorted\t')), ['sorted\troot\t0\tx\\sy', 'sorted\troot\t1\tz \\(w)'])
+	assert.ok(log.includes('sorted-ports\troot\tx\\sy\t0 >> 0 z\t1 >> 0 \\(w)'))
+})
+
+test('elkjs does not round the edge router\'s float xpos to single precision', async () => {
+	const file = fs.readFileSync(path.join(root, 'tests', 'SplashTheMusical.Conformance', 'Fixtures', 'elk-probes', 'float-xpos.txt'), 'utf8')
+	const { lines } = await probe(file, plain)
+	// Java's float xpos holds Math.fround(10.1 + 40), so b would be at 12 + 50.099998474121094.
+	assert.ok(lines.includes('place\tb\troot\t62.1\t12\t10.1\t20'), lines.filter(l => l.startsWith('place\t')).join('\n'))
+})

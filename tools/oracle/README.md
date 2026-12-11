@@ -10,6 +10,7 @@ mise run oracle                              # cases in tools/oracle/cases, outp
 mise run oracle <cases> <facts-dir> <svg-dir>
 mise run oracle-test                         # node --test on the oracle's test files
 mise run elk-probe <graph file>              # ELK's layout of a graph, as the ELK probe section describes
+mise run elk-logs [types]                    # ELK's progress log on every recorded call, as the ELK logs section describes
 mise run raster                              # L4: corpus/l4/<type>.txt and .artifacts/raster
 mise run screenshots <cases>                 # the named cases side by side in .artifacts/screenshots
 ```
@@ -524,6 +525,7 @@ graph file and the overrides. For each layout it prints the graph ELK was given 
 | `--option <key>=<value>` | Sets a root layout option, after the file's and the pins' |
 | `--layout <n>` | Runs only layout `n` of the file |
 | `--check` | Prints `# check` after each layout and exits with 1 unless the result lines equal the file's. With no override it compares the input lines too |
+| `--log` | Also prints ELK's progress log on each layout as `# ` lines, in the format of the [ELK logs](#elk-logs) section |
 | `--serve` | Reads one graph file per line on stdin as base64 of its UTF-8 and answers each with the output lines and a line holding a period, or `# error <message>` and the period. It prints `ready` first |
 
 The pins are set on the root and on every node with children, because ELK refuses a child graph whose stage differs
@@ -533,6 +535,57 @@ from the root's. They hold the stages before the one a session probes still: `--
 Run with `--check` on each of the 2,304 committed recordings of mermaid 12.3.0, the probe's input and result lines
 equal the recorded ones, so elkjs under Node lays out a graph as it does in the page. `elk-probe.test.mjs` checks three
 recordings, the pins, the defaults, the help, the errors and the serve mode.
+
+### ELK logs
+
+```bash
+mise run elk-logs                 # every type
+mise run elk-logs flowchart state # only these types
+```
+
+`elk-logs.mjs` lays out every recorded ELK call of the corpus again with elkjs's `{ logging: true }`, and writes ELK's
+progress log to `tests/SplashTheMusical.Conformance/Fixtures/elk-logs/<type>.txt`. The run with the log must give the
+recorded result, and a call whose log it cannot read fails the task with the case and the reason. `ElkLogs` in
+`tests/SplashTheMusical.Conformance` reads the files, and `ElkLogsTests` holds them to the recordings.
+
+ELK's log names a node by the text of its first label, or else by its id after its parents' ids joined with dots, and a
+dummy by its type and its index in its layer. So the run gives elkjs a copy of the graph in which each node and port has
+a token of its own as its id and as the text of its first label, and the lines name each node by its id again. A node
+that mermaid.js gives twice under one id (#347) is two nodes of the copy.
+
+ELK logs three things for mermaid's options. `SortByInputModelProcessor` logs each layer and each node's port list after
+it sorts them. It runs on a graph that sets `considerModelOrder.strategy`, which mermaid sets on the root alone.
+`BKNodePlacer` logs the size of each of its four layouts, the layouts whose order it checked, the one it chose and the
+nodes of its blocks. A separate run logs the classes of its processors. `LayerSweepCrossingMinimizer` logs nothing, so
+the order P3 leaves is read from `BKNodePlacer`'s blocks. For the balanced layout they are one list of every node in
+layer order, which is P3's order after `InLayerConstraintProcessor`, `LabelDummySwitcher`, `HyperedgeDummyMerger` and a
+separate run's greedy switch. A graph that `SortByInputModelProcessor` sorted is split into its layers: a node keeps its
+layer after P2, and a dummy's index starts a layer at 0. elkjs fails on a nested graph that sets
+`considerModelOrder.strategy`, so a nested graph's order stays one list. The four layouts are then each laid out alone
+with `elk.layered.nodePlacement.bk.fixedAlignment` on the root, and their sizes recorded.
+
+The file starts with two comment lines, the command and the elkjs version. Each recorded call is a `case` line when its
+case starts, a `layout` line and its log:
+
+| Line | Fields |
+|---|---|
+| `case` | the case, such as `flowchart/docs-flowchart-007` |
+| `layout` | the call's number in the case's `.elk.txt` file |
+| `task` | its depth, 0 for `Recursive Graph Layout`, and its name as ELK gives it. Every task of the log, depth first. The lines below belong to the task before them |
+| `module` | the slot and the class of a processor, as a separate run logs them |
+| `sorted-ports` | the graph, the node, and one field per port: its index, then `>>` or `<<`, the index of the port at the other end and its node when the port has one edge |
+| `sorted` | the graph, the layer, and its nodes after `SortByInputModelProcessor` |
+| `bk-size` | the graph, a layout (`RIGHTDOWN`, `RIGHTUP`, `LEFTDOWN` or `LEFTUP`) and its size |
+| `bk-feasible` | the graph, a layout whose order `BKNodePlacer` checked, and `true` or `false` |
+| `bk-chosen` | the graph and the layout `BKNodePlacer` chose |
+| `bk-order` | the graph, the layer, and its nodes as `BKNodePlacer` reads them. The layer is empty for a graph without `sorted` lines, whose one line holds every node in layer order |
+| `bk-block` | the graph, the block's root and its nodes, for a chosen layout other than `BALANCED` |
+| `bk-fixed` | the root graph, a layout and its size when it is computed alone |
+
+A graph is named by the id of the node whose children it holds. A node in a list is its id, escaped as in an ELK file
+with `\s` for a space and `\(` for a leading parenthesis, or a dummy written `(<type>)<index>`, such as
+`(long_edge)0`, with its index in its layer when ELK logged it. `sorted-ports` lines are logged as each layer is sorted,
+so a dummy of a later layer has its index before its layer's sort. Sizes are written as elkjs writes them.
 
 ### The differential run
 
