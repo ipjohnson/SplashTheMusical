@@ -73,7 +73,7 @@ public sealed class RrkSizeTests
 			}
 		}
 
-		var listed = ListedCases();
+		var listed = ListedCases(nameof(RrkSizeTests));
 		problems.AddRange(rounded.Except(listed).Order(StringComparer.Ordinal).Select(c => $"{c} holds its ends across the layers only to their rounding, and {ExactFile} does not list it"));
 		problems.AddRange(listed.Except(rounded).Order(StringComparer.Ordinal).Select(c => $"{c} is listed in {ExactFile} and is exact: remove it"));
 		stats.Calls.Should().BeGreaterThan(0);
@@ -82,10 +82,24 @@ public sealed class RrkSizeTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{stats.Failed} of {stats.Calls} flat calls differ, {rounded.Count} held to their rounding; {stats}");
 	}
 
-	/// <summary>The cases of <see cref="ExactFile"/>: each line without a leading '#' and without a space.</summary>
-	private static HashSet<string> ListedCases() =>
-		[.. File.ReadLines(Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", ExactFile))
-			.Where(l => l.Length > 0 && l[0] != '#' && !l.Contains(' ', StringComparison.Ordinal))];
+	/// <summary>
+	/// The cases <see cref="ExactFile"/> lists for a test: each line without a leading '#' and without a space, after the
+	/// line <c>test</c> and the test's name and before the next <c>test</c> line.
+	/// </summary>
+	internal static HashSet<string> ListedCases(string test)
+	{
+		var cases = new HashSet<string>(StringComparer.Ordinal);
+		var inSection = false;
+		foreach (var line in File.ReadLines(Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", ExactFile)))
+		{
+			if (line.StartsWith("test ", StringComparison.Ordinal))
+				inSection = line["test ".Length..] == test;
+			else if (inSection && line.Length > 0 && line[0] != '#' && !line.Contains(' ', StringComparison.Ordinal))
+				cases.Add(line);
+		}
+
+		return cases;
+	}
 
 	[Test]
 	[Arguments("class/fuzz-123fb30a7756c89b")]
@@ -436,7 +450,7 @@ public sealed class RrkSizeTests
 	}
 
 	/// <summary>The layers of the root that <c>BKNodePlacer</c> logs, or, where it logs one list, those after <c>SortByInputModelProcessor</c>.</summary>
-	private static IReadOnlyList<IReadOnlyList<ElkLogNode>>? Layers(ElkLog log, string rootId)
+	internal static IReadOnlyList<IReadOnlyList<ElkLogNode>>? Layers(ElkLog log, string rootId)
 	{
 		var placement = log.Tasks.Select(t => t.Placement).FirstOrDefault(p => p is not null && p.Graph == rootId && p.IsSplit);
 		if (placement is not null)
@@ -493,7 +507,7 @@ public sealed class RrkSizeTests
 	/// and the south and west sides in reverse: rising with their recorded ends, or, after a placement that stepped
 	/// backwards on a side, falling with them. Returns whether it turned a side.
 	/// </summary>
-	private static bool OrderPorts(RrkCall call, RrkModel model, int lnode, bool horizontal, bool mirrored, bool afterPlacement)
+	internal static bool OrderPorts(RrkCall call, RrkModel model, int lnode, bool horizontal, bool mirrored, bool afterPlacement)
 	{
 		var lists = model.Lists;
 		var ports = Items(model, model.Ports(lnode)).ToList();
@@ -535,14 +549,14 @@ public sealed class RrkSizeTests
 	{
 		var edge = EdgeOf(model, port);
 		var route = call.Recorded.Edges[call.Input.Edges[model.EdgeOrigin(edge)].Id];
-		var point = model.Source(edge) == port ? route.Points[0] : route.Points[^1];
+		var point = (model.Source(edge) == port) != model.IsReversed(edge) ? route.Points[0] : route.Points[^1];
 		var across = horizontal ? point.Y : point.X;
 		var along = horizontal ? point.X : point.Y;
 		return vertical ? across : mirrored ? -along : along;
 	}
 
 	/// <summary>The side of its node's recorded box the recorded end of a self loop's port lies on, before the graph is turned.</summary>
-	private static PortSide SideOfEnd(RrkCall call, RrkModel model, int edge, int port)
+	internal static PortSide SideOfEnd(RrkCall call, RrkModel model, int edge, int port)
 	{
 		var route = call.Recorded.Edges[call.Input.Edges[model.EdgeOrigin(edge)].Id];
 		var point = model.Source(edge) == port ? route.Points[0] : route.Points[^1];
@@ -580,7 +594,7 @@ public sealed class RrkSizeTests
 		return held;
 	}
 
-	private static int EdgeOf(RrkModel model, int port) =>
+	internal static int EdgeOf(RrkModel model, int port) =>
 		model.Lists.Count(model.Outgoing(port)) > 0 ? model.Lists.Get(model.Outgoing(port), 0) : model.Lists.Get(model.Incoming(port), 0);
 
 	/// <summary>Turns the edge round, as <c>LEdge.reverse</c> does without collector ports.</summary>
@@ -763,7 +777,7 @@ public sealed class RrkSizeTests
 		return x;
 	}
 
-	private static IEnumerable<int> Items(RrkModel model, int list)
+	internal static IEnumerable<int> Items(RrkModel model, int list)
 	{
 		for (var i = 0; i < model.Lists.Count(list); i++)
 			yield return model.Lists.Get(list, i);

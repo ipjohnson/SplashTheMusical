@@ -1,8 +1,12 @@
+# Calls the new engine's stage tests hold only in part, by test. A line 'test' and a test's name starts that test's
+# section. A line without a leading '#' and without a space is a case under the issue line above it. Each test fails
+# when a call it does not list misses and when a listed case is exact.
+#
+test RrkSizeTests
 # The flat calls whose route ends across the layers RrkSizeTests holds only to their rounding: BKNodePlacer leaves
 # the graph offset there at a value of its balanced layout that ELK does not log, and ELK adds a node's place, its
 # port's and that offset in turn, so no offset the test tries gives every recorded end. Their ends are compared to
-# within 4 units in the last place. RrkSizeTests fails when another call is held so and when a listed one is exact.
-# A line without a leading '#' and without a space is a case under the issue line above it.
+# within 4 units in the last place.
 bug #720 the ends across the layers round with BKNodePlacer's balanced places, which ELK does not log
 class/gh-ghackenberg-course-maui-aspnet-1
 class/gh-mdbabumiamssm-llms-universal-life-science-and-clinical-skills--1
@@ -117,3 +121,6 @@ state/ms-azure-canadapubsecalz-1
 state/ms-dotnet-orleans-1
 state/ms-microsoft-fabric-extensibility-toolkit-1
 state/ms-microsoft-nvx-1
+test RrkAlignmentTests
+# The flat calls whose four layouts of BKNodePlacer RrkAlignmentTests does not hold to the sizes ELK logs. Every flat
+# call with a node is exact, so the section lists none.

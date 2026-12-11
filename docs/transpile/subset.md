@@ -12,8 +12,10 @@ construct. The owner set the direction on 2026-12-10: C# stays the source and ke
 `RrkGraph`, its import and export, `ElkGraphImporter` and `ElkGraphLayoutTransferrer`, the drivers that pick and
 run each graph's processors, `GraphConfigurator`, `AlgorithmAssembler`, `ElkLayered` and `GraphTransformer`, the
 layering, `LabelDummyInserter`, `NetworkSimplex` and `NetworkSimplexLayerer`, the processors before crossing
-minimisation, and the node sizes, ports and margins of `LabelAndNodeSizeProcessor` with its `CellSystem`,
-`InnermostNodeMarginCalculator`, `LayerSizeAndGraphHeightCalculator` and `LGraphUtil`, so far.
+minimisation, the node sizes, ports and margins of `LabelAndNodeSizeProcessor` with its `CellSystem`,
+`InnermostNodeMarginCalculator`, `LayerSizeAndGraphHeightCalculator` and `LGraphUtil`, and Brandes and Köpf's four
+layouts of `BKNodePlacer` with `NeighborhoodInformation`, `BKAligner`, `BKAlignedLayout`, `BKCompactor` and
+`ThresholdStrategy`, so far.
 `tests/SplashTheMusical.Tests/Transpile/Samples` holds span code in the shape of STM's parsers and a sample of each
 construct the layered engine needs. The transpiler lowers all of them, and each target gives .NET's
 results.
@@ -271,7 +273,9 @@ Each of these has a lowering to write here and to emit before code uses it. The 
   coordinates of such a graph in each of the four directions, the network simplex on a chain that loses its subtrees
   and on a graph whose feasible tree it improves, with the label dummies and layers of a graph of two components,
   the processors before crossing minimisation from the layers to the join of long edges, on a graph of 9 nodes and
-  one of 49, and the sizes, ports, margins and places of a layer's nodes, twice on one model. The Java test also
+  one of 49, the sizes, ports, margins and places of a layer's nodes, twice on one model, and the four layouts of
+  Brandes and Köpf and each fixed alignment of a graph with a type 1 conflict, two classes and an inline label dummy,
+  with and without edge straightening, on one scratch. The Java test also
   holds the transpiled `JavaRandom` to the JDK's own `java.util.Random`, `nextLong` and `setSeed` included.
 - **The lowerings were picked on allocation**, measured by hand on Node 22 and Dart 3.14 before the transpiler was
   written. A span as three values allocated nothing. A span returned as an object allocated one per call, and as one

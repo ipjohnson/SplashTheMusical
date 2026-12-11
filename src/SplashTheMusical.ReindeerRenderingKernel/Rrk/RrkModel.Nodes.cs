@@ -38,6 +38,9 @@ internal sealed partial class RrkModel
 
 	public double[] NodeMinimumHeight = new double[FirstLength];
 
+	/// <summary>Each node's <c>id</c>, a number a processor sets for its own use, 0 for a new node as in Java.</summary>
+	public int[] NodeId = new int[FirstLength];
+
 	public int NodeCount => _nodeCount;
 
 	/// <summary>
@@ -78,6 +81,7 @@ internal sealed partial class RrkModel
 		Array.Fill(NodePadding, 0.0, node * 4, 4);
 		NodeMinimumWidth[node] = 0.0;
 		NodeMinimumHeight[node] = 0.0;
+		NodeId[node] = 0;
 		_nodeCount = node + 1;
 		return node;
 	}
@@ -263,5 +267,6 @@ internal sealed partial class RrkModel
 		NodePadding = RrkScratch.GrowDoubles(NodePadding, length * 4);
 		NodeMinimumWidth = RrkScratch.GrowDoubles(NodeMinimumWidth, length);
 		NodeMinimumHeight = RrkScratch.GrowDoubles(NodeMinimumHeight, length);
+		NodeId = RrkScratch.GrowInts(NodeId, length);
 	}
 }
