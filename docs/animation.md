@@ -197,7 +197,7 @@ one step.
 |---|---|---|---|
 | `walk` | What happens, in order? | Yes | One hop per step, in the order things happen. On a type with links, the diagram appears as the request reaches it: a dot travels each link in the order the source declares them, and the link and the node it reaches appear with it. With `reveal: false` the whole diagram is on screen and only the dots run. On a sequence or ZenUML diagram and a C4 dynamic diagram, each message or numbered relation draws from its sender to its receiver, with the notes and activations that come with it. On a state diagram, a `run` of each transition. On a gantt chart, a `sweep` through the plan. On a git graph, each commit lands, the arrows into it drawing first. On a timeline and a journey, each period or task arrives, as `build` shows it. |
 | `build` | What is it made of? | Yes | Starts empty and shows each element in the diagram's natural order. |
-| `tour` | What is each part? | Yes | Shows the whole diagram and raises each node's outline in natural order, or lights each message of a sequence diagram. |
+| `tour` | What is each part? | Yes | Visits the parts of the diagram in natural order. In each step the part is lit and raised, the rest of the diagram dims, and the caption is the part's label. The focus ends with the last step, so the final state is the whole diagram undimmed. |
 | `point` | Where should I look? | No | The standing highlight `auto` gives a type with something to pick: a journey's lowest-scored task as `fail`, a kanban board's busiest column, a mindmap's or a tree view's root, a chart's biggest entry, a treemap's biggest tiles, a Venn diagram's labelled overlaps or else its biggest sets, a packet's widest fields and a sankey diagram's biggest flows. On another type it reports `OptionNotApplicable`. |
 | `flow` | Which way does it move? | One | Shows the whole diagram and marches dashes along every edge for the whole cycle. |
 
@@ -228,7 +228,7 @@ actions, given under [step labels](#step-labels). In steps, the presets are:
 |---|---|---|
 | `walk` | `show` of the first edge's source, then per edge in source order a `travel` of it with a `show` of each of its ends not on screen yet and of the edge. Edges without an id are named `A-->B`, so parallel ones travel together. A group shows with its first member. A node no edge touches is visible from the start, and so is a group with such a member. With `reveal: false`, `travel` of each edge in source order and nothing else. On a sequence or ZenUML diagram, `play` of each position's message with `show` of its notes and activations, or with `reveal: false` `travel` of each position's message. On a C4 dynamic diagram, `play` of each relation in source order. On a git graph, `play` of each position's commit. On a state diagram, a `run` of each transition in source order. On a gantt chart, a `sweep` per position, each to the start of the next position's tasks and the last to the plan's end. On a timeline and a journey, `show` of each position's elements | `show` of the route's first node, then per hop a `travel` of its edges with a `show` of the node it reaches, when it is not on screen yet, and of the edges. A reply hop runs backwards. With `reveal: false`, `travel` of the edges between each two nodes of the route. On a sequence, ZenUML or C4 dynamic diagram and a git graph, `play` of the links between each two nodes or participants, or `travel` of them on a sequence or ZenUML diagram with `reveal: false`. On a state diagram, a `run` of each transition of the route |
 | `build` | `show` of each position's elements | `show` of the route's first node, then of each next node with the edges to it. On a sequence diagram, `show` of the messages between each two participants of the route |
-| `tour` | `highlight` of each position's nodes, or of each message on a sequence diagram | `highlight` of each node of the route, or of the messages between each two participants |
+| `tour` | `focus` and `highlight` of each [part](#the-parts-of-a-tour) | `focus` and `highlight` of each node of the route, or on a sequence or ZenUML diagram of the messages between each two participants |
 | `point` | No steps, and the highlights `auto` picks | As without |
 | `flow` | One step, `flow` of every edge | One step, `flow` of the route's edges |
 
@@ -272,6 +272,39 @@ on screen and the rest hidden. Each later step's caption is its link's label.
 
 `only` leaves out the elements it does not name, and each step it leaves empty. `from` applies to `auto`, `build` and
 `tour` on a graph, and to `walk` on a git graph, and only without `path`.
+
+#### The parts of a tour
+
+Each step of a `tour` is a `focus` and a `highlight` of the same part:
+
+```yaml
+animation:
+  steps:
+    - focus: Balancer
+      highlight: Balancer
+    - focus: [API 1, API 2]
+      highlight: [API 1, API 2]
+```
+
+| Type | A part |
+|---|---|
+| A graph type, a mindmap, a tree view, a sankey | The nodes of one position of the natural order |
+| Sequence, ZenUML | One message, lit with its two participants |
+| Kanban | One column with its cards |
+| A chart, a treemap, a Venn diagram, a packet | One entry: a bar, a slice, a curve, a point, a tile, a set or a field |
+| Gantt, timeline, journey | One task or period |
+| The other types | One position of the natural order |
+
+A focus lights the ends of a message and the edges between two lit nodes, as [attention actions](#attention-actions)
+give it, and on a mindmap or a tree view it keeps the subtree of a lit node lit. A position without a node, such as a
+Cynefin diagram's transition, is a part as a whole, and one of only edges between the nodes of other parts, which
+`from` can leave, is no part. With `path`, the parts are the nodes of the route in order, or on a
+sequence or ZenUML diagram the messages between each two participants. `from` and `only` apply as they do to `build`.
+
+The frame at the end of each step but the last shows its part lit and the rest at `FocusLowering.Dimmed`. The last
+step's focus ends `FocusLowering.Fade` before the step's end, or at its half when the step is shorter than two fades,
+so the dim has faded out by the end of the last step. The frame there, which is the final state a loop holds, is the
+whole diagram at full opacity, with the last part still raised.
 
 ### Auto
 
@@ -1989,6 +2022,9 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   `eventmodeling/steps`.
   `AnimationPresetNamesTests` holds the presets' names: `walk` on each type whose story in order is not a graph's,
   `point` on each type with something to pick, and the names that are no preset.
+  `AnimationTourTests` holds `tour`: its focus and highlight of each part on a flowchart, an ER diagram, a pie, a
+  kanban board and a sequence diagram, with `path` and `only`, what is lit at each step's end, the stills, and the
+  whole diagram at full opacity at the last step's end.
   `AnimationSkillTests` parses each `mermaid` example of the agent skill and fails on a diagnostic or a problem, and
   fails when the skill has no table row for a preset or an action the reader takes.
 
@@ -2020,7 +2056,8 @@ Each of these changes only an expansion or a host's default, so reversing it cha
 | Whether a diagram without autoplay shows its final state or its first frame before Play | Its final state | A reader who never presses Play sees the whole diagram, as in mermaid.js, and a host that wants the first frame seeks to 0 | Change the paused delay in the CSS writer and the controller's start |
 | How `highlight` raises a node's outline | A `scale` pulse, held until the next step begins | `stroke-width` has no `inherit`, and the expansion does not know the stroke width the render gives, so it could not end on it | Change the `highlight` expansion and its tests |
 | What `flow` draws before its step | The dashes, still, from the start of the cycle | Before its first keyframe a track holds that keyframe's value, and the expansion does not know the edge's own dash | Change the `flow` expansion and its tests |
-| What `tour` highlights on a sequence diagram | Each message | Its natural order is the messages, and participants are no step | Change the sequence expansion and its tests |
+| What `tour` lights on a sequence diagram | Each message, with its two participants | Its natural order is the messages, participants are no step, and a focus on a message lights its ends | Change `TourParts` in the basic expansion and its tests |
+| Whether a `tour` ends dimmed | No: the last step's focus fades out by the step's end, so the final state is the whole diagram | A loop holds the final state, and a reader who looks then should see the whole diagram | Drop `EndsWithStep` from the `tour` expansion and change its tests |
 | How `mark` colours a node | A ring around its box and a glyph, not its fill and outline | A ring and a glyph are an overlay both players draw alike, and a node's own paint would have to keep its label readable on every role's tint | Change `StateDrawing` and its tests |
 | What `clear` removes | The mark, the badge, the count and the meter, and the count's next roll starts from 0 | One word to reset a node is easier to write than one per state | Change the `clear` expansion and its tests |
 | How `hang` shows the wait | `warn`'s ring and a count of milliseconds rolling through three quarters of the step | A count is a state both players already draw, and ending it before the step's end puts the wait in the step's still | Change the `hang` expansion and its tests |

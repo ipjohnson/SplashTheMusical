@@ -36,7 +36,11 @@ actions. Three have steps. `walk` shows what happens, in order, one hop per step
 order with the link and the node it reaches appearing as it arrives, each message of a sequence or ZenUML diagram or relation of a C4 dynamic diagram drawn in turn, a run of each
 transition of a state diagram, a gantt chart's sweep, each commit of a git graph landing, or each period of a timeline
 or task of a journey arriving. `build` shows what the diagram is made of, revealing it in its natural order. `tour`
-shows what each part is, raising each node in turn. Two are standing effects without steps. `point` shows where to
+shows what each part is: each part in turn is lit while the rest of the diagram dims, and the last step ends with
+the whole diagram undimmed. A part is the nodes of one position on a graph, a mindmap, a tree view or a sankey, one
+message with its two participants on a sequence or ZenUML diagram, one column with its cards on a kanban board, one
+entry of a chart, a treemap, a Venn diagram or a packet, and one task or period of a gantt chart, a timeline or a
+journey. Two are standing effects without steps. `point` shows where to
 look, ringing what the data picks on a journey, a kanban board, a mindmap, a tree view or a chart. `flow` shows which
 way things move, marching dashes along every edge.
 
