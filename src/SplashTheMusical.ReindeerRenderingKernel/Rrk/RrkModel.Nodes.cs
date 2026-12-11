@@ -19,7 +19,9 @@ internal sealed partial class RrkModel
 	private int[] _nodeInLayerConstraint = new int[FirstLength];
 	private int[] _nodeExtPortSide = new int[FirstLength];
 	private int[] _nodeLabelPlacement = new int[FirstLength];
+	private int[] _nodeSizeConstraints = new int[FirstLength];
 	private int[] _nodePortConstraints = new int[FirstLength];
+	private int[] _nodePortAlignment = new int[FirstLength];
 	private int[] _nodeLongEdgeSource = new int[FirstLength];
 	private int[] _nodeLongEdgeTarget = new int[FirstLength];
 	private bool[] _nodeLongEdgeHasLabelDummies = new bool[FirstLength];
@@ -61,7 +63,9 @@ internal sealed partial class RrkModel
 		_nodeInLayerConstraint[node] = (int)InLayerConstraint.None;
 		_nodeExtPortSide[node] = (int)PortSide.Undefined;
 		_nodeLabelPlacement[node] = 0;
+		_nodeSizeConstraints[node] = 0;
 		_nodePortConstraints[node] = (int)PortConstraints.Undefined;
+		_nodePortAlignment[node] = (int)PortAlignment.Distributed;
 		_nodeLongEdgeSource[node] = -1;
 		_nodeLongEdgeTarget[node] = -1;
 		_nodeLongEdgeHasLabelDummies[node] = false;
@@ -172,10 +176,22 @@ internal sealed partial class RrkModel
 
 	public void SetNodeLabelPlacementBits(int node, int bits) => _nodeLabelPlacement[node] = bits;
 
-	/// <summary>The node's <c>portConstraints</c>.</summary>
+	/// <summary>The node's <c>nodeSize.constraints</c> as the bits <c>1 &lt;&lt; constraint</c>, or 0 for a fixed size.</summary>
+	public int SizeConstraintBits(int node) => _nodeSizeConstraints[node];
+
+	public void SetSizeConstraintBits(int node, int bits) => _nodeSizeConstraints[node] = bits;
+
+	public bool HasSizeConstraint(int node, SizeConstraint constraint) => (_nodeSizeConstraints[node] & (1 << (int)constraint)) != 0;
+
+	/// <summary>The node's <c>portConstraints</c>, which <see cref="ElkGraphImporter"/> makes <see cref="PortConstraints.Free"/> and ELK sets on its dummies.</summary>
 	public PortConstraints NodePortConstraints(int node) => (PortConstraints)_nodePortConstraints[node];
 
 	public void SetPortConstraints(int node, PortConstraints constraints) => _nodePortConstraints[node] = (int)constraints;
+
+	/// <summary>The node's <c>portAlignment.default</c>, which mermaid sets on no side alone.</summary>
+	public PortAlignment NodePortAlignment(int node) => (PortAlignment)_nodePortAlignment[node];
+
+	public void SetPortAlignment(int node, PortAlignment alignment) => _nodePortAlignment[node] = (int)alignment;
 
 	/// <summary>The port a long edge or label dummy's edge starts at, ELK's <c>LONG_EDGE_SOURCE</c>, or -1 where it is not set.</summary>
 	public int LongEdgeSource(int node) => _nodeLongEdgeSource[node];
@@ -232,7 +248,9 @@ internal sealed partial class RrkModel
 		_nodeInLayerConstraint = RrkScratch.GrowInts(_nodeInLayerConstraint, length);
 		_nodeExtPortSide = RrkScratch.GrowInts(_nodeExtPortSide, length);
 		_nodeLabelPlacement = RrkScratch.GrowInts(_nodeLabelPlacement, length);
+		_nodeSizeConstraints = RrkScratch.GrowInts(_nodeSizeConstraints, length);
 		_nodePortConstraints = RrkScratch.GrowInts(_nodePortConstraints, length);
+		_nodePortAlignment = RrkScratch.GrowInts(_nodePortAlignment, length);
 		_nodeLongEdgeSource = RrkScratch.GrowInts(_nodeLongEdgeSource, length);
 		_nodeLongEdgeTarget = RrkScratch.GrowInts(_nodeLongEdgeTarget, length);
 		_nodeLongEdgeHasLabelDummies = RrkScratch.GrowBools(_nodeLongEdgeHasLabelDummies, length);

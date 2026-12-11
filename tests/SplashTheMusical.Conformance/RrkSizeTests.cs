@@ -1,0 +1,771 @@
+using SplashTheMusical.Layout.Layered;
+using SplashTheMusical.Layout.Rrk;
+
+namespace SplashTheMusical.Conformance;
+
+/// <summary>
+/// The new engine's node sizes, port positions and margins on every recorded flat ELK call, with the stages before
+/// them and the placement after them held at ELK's state: <see cref="LabelAndNodeSizeProcessor"/>,
+/// <see cref="InnermostNodeMarginCalculator"/>, <see cref="LayerSizeAndGraphHeightCalculator"/> and
+/// <see cref="LGraphUtil.PlaceNodesHorizontally"/> must give every node's size and every route's ends exactly, and the
+/// place of each node in its layer where only these stages set the layer's size.
+/// </summary>
+/// <remarks>
+/// ELK's state comes from its log and the recording. The layers and their order, dummies included, are those
+/// <c>BKNodePlacer</c> logs. An edge whose source is in a later layer than its target is reversed while the layers are
+/// placed, as <c>DepthFirstCycleBreaker</c> leaves it, and its ports take the sides <c>PortSideProcessor</c> gives
+/// that. A self loop's ports take the side of the node's box their recorded ends lie on. The ports of each side are in
+/// the order of their recorded ends, which is what <c>LayerSweepCrossingMinimizer</c> leaves for the placement to
+/// follow. A label dummy is as wide as its edge's centre label, matched by the order of the recorded labels along the
+/// layers. Each node's place across the layers, where <c>BKNodePlacer</c> puts it, and the offset of each layer, where
+/// <c>OrthogonalEdgeRouter</c> puts it, are solved from the recording. A layer with a node that has a self loop or an
+/// end label is held from the recording node by node, because <c>SelfLoopRouter</c> and <c>EndLabelPreprocessor</c>
+/// widen margins after this stage.
+/// </remarks>
+public sealed class RrkSizeTests
+{
+	private const int MaxReported = 20;
+
+	/// <summary>The cases whose ends across the layers no offset of the graph holds exactly, and their issue.</summary>
+	private const string ExactFile = "Fixtures/rrk-exact.txt";
+
+	/// <summary>How far an end across the layers may be from the recorded one where the offset is not held exactly.</summary>
+	private const int RoundingUnits = 4;
+
+	/// <summary>The four class cases of #643: a class inside a namespace of the same id.</summary>
+	private static readonly string[] SameIdClasses =
+	[
+		"class/fuzz-123fb30a7756c89b",
+		"class/fuzz-19b221aa64829d0f",
+		"class/fuzz-47c5685bbbc1348e",
+		"class/fuzz-6f220ee96d5de966",
+	];
+
+	[Test]
+	public void EveryFlatCallHasElksNodeSizesPortPositionsAndMargins()
+	{
+		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
+		var problems = new List<string>();
+		var rounded = new HashSet<string>(StringComparer.Ordinal);
+		var stats = new Stats();
+		foreach (var (name, record) in RrkCall.Records())
+		{
+			var call = new RrkCall(record);
+			if (call.Input.Root.Children.Any(n => n.Children.Count > 0))
+				continue;
+			var graph = call.Fill();
+			if (!graph.IsLayered(0))
+				continue;
+			stats.Calls++;
+			if (!logs.TryGetValue((name, record.Number), out var log))
+			{
+				problems.Add($"{name} layout {record.Number}: no log");
+				continue;
+			}
+
+			var found = new List<string>();
+			if (!Score(call, log, stats, found))
+				rounded.Add(name);
+			if (found.Count > 0)
+			{
+				stats.Failed++;
+				problems.Add($"{name} layout {record.Number}: {string.Join("; ", found.Take(3))}");
+			}
+		}
+
+		var listed = ListedCases();
+		problems.AddRange(rounded.Except(listed).Order(StringComparer.Ordinal).Select(c => $"{c} holds its ends across the layers only to their rounding, and {ExactFile} does not list it"));
+		problems.AddRange(listed.Except(rounded).Order(StringComparer.Ordinal).Select(c => $"{c} is listed in {ExactFile} and is exact: remove it"));
+		stats.Calls.Should().BeGreaterThan(0);
+		stats.Ports.Should().BeGreaterThan(0);
+		stats.Placed.Should().BeGreaterThan(0);
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{stats.Failed} of {stats.Calls} flat calls differ, {rounded.Count} held to their rounding; {stats}");
+	}
+
+	/// <summary>The cases of <see cref="ExactFile"/>: each line without a leading '#' and without a space.</summary>
+	private static HashSet<string> ListedCases() =>
+		[.. File.ReadLines(Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", ExactFile))
+			.Where(l => l.Length > 0 && l[0] != '#' && !l.Contains(' ', StringComparison.Ordinal))];
+
+	[Test]
+	[Arguments("class/fuzz-123fb30a7756c89b")]
+	[Arguments("class/fuzz-19b221aa64829d0f")]
+	[Arguments("class/fuzz-47c5685bbbc1348e")]
+	[Arguments("class/fuzz-6f220ee96d5de966")]
+	public void TheClassOfANamespaceOfTheSameIdIsSized60By110(string name)
+	{
+		SameIdClasses.Should().Contain(name);
+		var record = ElkRecords.Read(Path.Combine(CorpusCheck.CorpusRoot, name + ".elk.txt")).Single();
+		var scratch = new RrkScratch();
+		var graph = scratch.Graph;
+		var classNode = FillSameIdCall(graph, record.Input);
+		var classId = record.Input.Nodes[classNode].Id;
+
+		var model = scratch.Model;
+		model.Reset();
+		scratch.Importer.ImportGraph(graph, model, 0);
+		var lnode = scratch.Importer.LNodeOf(classNode);
+		var lgraph = model.NodeGraph(lnode);
+		var transformer = new GraphTransformer();
+		transformer.Process(model, lgraph, GraphTransformerMode.ToInputDirection);
+		var layer = model.AddLayer(lgraph);
+		model.Lists.Add(model.Layers(lgraph), layer);
+		foreach (var node in Items(model, model.LayerlessNodes(lgraph)).ToList())
+		{
+			model.Lists.Remove(model.LayerlessNodes(lgraph), node);
+			model.SetLayer(node, layer);
+		}
+
+		new LabelAndNodeSizeProcessor().Process(model, lgraph);
+		transformer.Process(model, lgraph, GraphTransformerMode.ToInternalLtr);
+
+		model.NodeWidth[lnode].Should().Be(60);
+		model.NodeHeight[lnode].Should().Be(110);
+		var recorded = record.Output.Places.Last(p => p.Id == classId);
+		model.NodeWidth[lnode].Should().Be(recorded.Width);
+		model.NodeHeight[lnode].Should().Be(recorded.Height);
+		var label = model.Lists.Get(model.NodeLabels(lnode), 0);
+		var recordedLabel = record.Output.Labels.Last(l => l.OwnerKind == "node" && l.Owner == classId);
+		model.LabelX[label].Should().Be(recordedLabel.X);
+		model.LabelY[label].Should().Be(recordedLabel.Y);
+	}
+
+	/// <summary>
+	/// Fills the graph from a call whose class has its namespace's id. A node's parent is the last node of its parent's
+	/// id added before it, and the options and labels of an id are the last node's of that id, the class's, as the
+	/// recording keeps one set of them for the id. Returns the class's node.
+	/// </summary>
+	private static int FillSameIdCall(RrkGraph graph, ElkInput input)
+	{
+		graph.Reset();
+		var last = new Dictionary<string, int>(StringComparer.Ordinal);
+		for (var i = 0; i < input.Nodes.Count; i++)
+		{
+			var node = input.Nodes[i];
+			var id = graph.AddNode(node.Parent is null ? -1 : last[node.Parent], node.Width ?? 0, node.Height ?? 0);
+			id.Should().Be(i);
+			last[node.Id] = id;
+		}
+
+		var classNode = -1;
+		foreach (var option in input.Options.Where(o => o.OwnerKind == "node" && !o.IsProperty))
+		{
+			var node = last[option.Owner];
+			switch (option.Key)
+			{
+				case "elk.direction":
+					graph.SetDirection(node, option.Value switch
+					{
+						"UP" => Layout.Rrk.Direction.Up,
+						"RIGHT" => Layout.Rrk.Direction.Right,
+						"LEFT" => Layout.Rrk.Direction.Left,
+						_ => Layout.Rrk.Direction.Down,
+					});
+					break;
+				case "nodeSize.minimum" when !graph.HasChildren(node):
+					var pair = option.Value.Trim('(', ')').Split(',');
+					graph.SetMinimumSize(node, double.Parse(pair[0], System.Globalization.CultureInfo.InvariantCulture), double.Parse(pair[1], System.Globalization.CultureInfo.InvariantCulture));
+					classNode = node;
+					break;
+			}
+		}
+
+		var label = input.Labels.Single(l => l.OwnerKind == "node" && last[l.Owner] == classNode);
+		graph.SetNodeLabel(classNode, label.Width ?? 0, label.Height ?? 0);
+		return classNode;
+	}
+
+	private sealed class Stats
+	{
+		public int Calls;
+		public int Failed;
+		public int Nodes;
+		public int Ports;
+		public int Placed;
+		public int HeldLayers;
+		public int LabelDummies;
+		public int Rounded;
+
+		public override string ToString() =>
+			$"{Nodes} node sizes, {Ports} route ends, {Placed} nodes placed in their layers, {HeldLayers} layers held for self loops or end labels, {LabelDummies} label dummies, {Rounded} calls held across the layers to the rounding of their ends";
+	}
+
+	/// <summary>
+	/// Holds the call at ELK's state round the stage, runs the stage and compares its result with the recording. Returns
+	/// false when no offset of the graph holds the ends across the layers exactly, and they are compared to within
+	/// <see cref="RoundingUnits"/> units in the last place.
+	/// </summary>
+	private static bool Score(RrkCall call, ElkLog log, Stats stats, List<string> problems)
+	{
+		var scratch = call.Scratch;
+		var graph = scratch.Graph;
+		var model = scratch.Model;
+		var lists = model.Lists;
+		model.Reset();
+		var top = scratch.Importer.ImportGraph(graph, model, 0);
+		new GraphConfigurator().PrepareGraphForLayout(model, top);
+		var direction = model.GraphDirection(top);
+		var horizontal = direction is Layout.Rrk.Direction.Right or Layout.Rrk.Direction.Left;
+		var mirrored = direction is Layout.Rrk.Direction.Left or Layout.Rrk.Direction.Up;
+		var offAlong = horizontal ? ElkGraphLayoutTransferrer.OffsetX(model, top) : ElkGraphLayoutTransferrer.OffsetY(model, top);
+		var offAcross = horizontal ? ElkGraphLayoutTransferrer.OffsetY(model, top) : ElkGraphLayoutTransferrer.OffsetX(model, top);
+		var rootId = call.Input.Root.Id;
+		var rootBox = call.Recorded.Nodes[rootId];
+
+		// Self loops keep the side their recorded ends lie on, set before the graph is turned to the internal direction.
+		var realNodes = Items(model, model.LayerlessNodes(top)).ToList();
+		if (realNodes.Count == 0)
+			return true;
+		foreach (var lnode in realNodes)
+		{
+			foreach (var port in Items(model, model.Ports(lnode)))
+			{
+				var edge = EdgeOf(model, port);
+				if (model.IsSelfLoop(edge))
+					model.SetSide(port, SideOfEnd(call, model, edge, port));
+			}
+		}
+
+		var transformer = new GraphTransformer();
+		transformer.Process(model, top, GraphTransformerMode.ToInputDirection);
+
+		var layers = Layers(log, rootId);
+		if (layers is null)
+		{
+			problems.Add("the log has no layers of the root");
+			return true;
+		}
+
+		var layerOf = new Dictionary<int, int>();
+		var labelDummies = new List<(int Layer, int Node)>();
+		var layerIds = new List<int>();
+		for (var l = 0; l < layers.Count; l++)
+		{
+			var layer = model.AddLayer(top);
+			lists.Add(model.Layers(top), layer);
+			layerIds.Add(layer);
+			foreach (var entry in layers[l])
+			{
+				int lnode;
+				if (entry.Id is { } id)
+				{
+					var index = call.Nodes.FindIndex(n => n.Id == id);
+					lnode = index < 0 ? -1 : scratch.Importer.LNodeOf(index);
+					if (lnode < 0)
+					{
+						problems.Add($"the logged node {id} is not in the run");
+						return true;
+					}
+
+					lists.Remove(model.LayerlessNodes(top), lnode);
+				}
+				else
+				{
+					lnode = model.AddNode(top);
+					switch (entry.DummyType)
+					{
+						case "long_edge":
+							model.SetType(lnode, NodeType.LongEdge);
+							break;
+						case "label":
+							model.SetType(lnode, NodeType.Label);
+							labelDummies.Add((l, lnode));
+							break;
+						default:
+							problems.Add($"the log has a dummy of type {entry.DummyType}");
+							return true;
+					}
+				}
+
+				model.SetLayer(lnode, layer);
+				layerOf[lnode] = l;
+			}
+		}
+
+		if (lists.Count(model.LayerlessNodes(top)) > 0)
+		{
+			problems.Add($"{lists.Count(model.LayerlessNodes(top))} nodes are in no logged layer");
+			return true;
+		}
+
+		if (!SizeLabelDummies(call, model, mirrored, horizontal, labelDummies, problems))
+			return true;
+		stats.LabelDummies += labelDummies.Count;
+
+		// The sides PortSideProcessor gives, with the edges P1 reversed.
+		var reversed = new List<int>();
+		for (var edge = 0; edge < model.EdgeCount; edge++)
+		{
+			if (model.IsSelfLoop(edge))
+				continue;
+			var source = model.Source(edge);
+			var target = model.Target(edge);
+			var backwards = layerOf[model.PortNode(source)] > layerOf[model.PortNode(target)];
+			if (layerOf[model.PortNode(source)] == layerOf[model.PortNode(target)])
+			{
+				problems.Add($"the edge {call.Input.Edges[model.EdgeOrigin(edge)].Id} joins two nodes of one layer");
+				return true;
+			}
+
+			model.SetSide(source, backwards ? PortSide.West : PortSide.East);
+			model.SetSide(target, backwards ? PortSide.East : PortSide.West);
+			if (backwards)
+				reversed.Add(edge);
+		}
+
+		// Each side's ports in the order of their recorded ends, turned where the placement steps backwards.
+		foreach (var lnode in realNodes)
+			OrderPorts(call, model, lnode, horizontal, mirrored, afterPlacement: false);
+		var calculator = new LabelAndNodeSizeProcessor();
+		calculator.Process(model, top);
+		var turned = realNodes.Where(n => OrderPorts(call, model, n, horizontal, mirrored, afterPlacement: true)).ToList();
+		if (turned.Count > 0)
+			calculator.Process(model, top);
+		new InnermostNodeMarginCalculator().Process(model, top);
+
+		var held = HeldNodes(model, realNodes);
+		var ends = RecordedEnds(call, model, realNodes, horizontal);
+		foreach (var edge in reversed)
+			Reverse(model, edge);
+		LayerSizeAndGraphHeightCalculator.Process(model, top);
+		var padding = top * 4;
+		var acrossSize = horizontal ? rootBox.Height : rootBox.Width;
+		var alongSize = horizontal ? rootBox.Width : rootBox.Height;
+		model.GraphHeight[top] = Solve(
+			h => { model.GraphHeight[top] = h; return model.ActualHeight(top); },
+			acrossSize,
+			acrossSize - model.GraphPadding[padding + RrkModel.Top] - model.GraphPadding[padding + RrkModel.Bottom],
+			false);
+		model.GraphWidth[top] = Solve(
+			w => { model.GraphWidth[top] = w; return model.ActualWidth(top); },
+			alongSize,
+			alongSize - model.GraphPadding[padding + RrkModel.Left] - model.GraphPadding[padding + RrkModel.Right],
+			false);
+		var along = new Along(model, model.GraphWidth[top], mirrored, offAlong);
+
+		// OrthogonalEdgeRouter's offset of each layer: one for the layer, or one for each node of a held layer.
+		for (var l = 0; l < layerIds.Count; l++)
+		{
+			var layer = layerIds[l];
+			var nodes = Items(model, model.LayerNodes(layer)).Where(n => model.NodeOrigin(n) >= 0).ToList();
+			LGraphUtil.PlaceNodesHorizontally(model, layer, 0.0);
+			if (nodes.Count == 0)
+				continue;
+			var xpos = nodes.ToDictionary(n => n, n => model.NodeX[n]);
+			if (nodes.Any(held.Contains))
+			{
+				stats.HeldLayers++;
+				foreach (var lnode in nodes)
+					model.NodeX[lnode] = along.Offset(call, [lnode], xpos, ends, horizontal) + xpos[lnode];
+				continue;
+			}
+
+			var offset = along.Offset(call, nodes, xpos, ends, horizontal);
+			LGraphUtil.PlaceNodesHorizontally(model, layer, offset);
+			stats.Placed += nodes.Count;
+		}
+
+		foreach (var edge in reversed)
+			Reverse(model, edge);
+
+		// LayerSizeAndGraphHeightCalculator's offset across the layers moves BKNodePlacer's places, which ELK does not
+		// log, so one offset for the graph and a place for each node are found that give every recorded box and end.
+		var across = Across(call, model, realNodes, ends, horizontal, offAcross, (int)acrossSize + 64);
+		model.GraphOffsetY[top] = across.Offset;
+		stats.Rounded += across.Fits ? 0 : 1;
+		foreach (var lnode in realNodes)
+			model.NodeY[lnode] = across.Places[lnode];
+
+		transformer.Process(model, top, GraphTransformerMode.ToInternalLtr);
+		foreach (var lnode in realNodes)
+		{
+			model.SetLayer(lnode, -1);
+			lists.Add(model.LayerlessNodes(top), lnode);
+		}
+
+		scratch.Transferrer.ApplyLayout(model, graph, top);
+		var layout = call.Export();
+
+		foreach (var lnode in realNodes)
+		{
+			stats.Nodes++;
+			var id = call.Nodes[model.NodeOrigin(lnode)].Id;
+			var (recorded, own) = (call.Recorded.Nodes[id], layout.Nodes[id]);
+			if (model.NodeWidth[lnode] != recorded.Width || model.NodeHeight[lnode] != recorded.Height)
+				problems.Add($"{id} is {model.NodeWidth[lnode]} by {model.NodeHeight[lnode]}, not {recorded.Width} by {recorded.Height}");
+			if (own.X != recorded.X || own.Y != recorded.Y)
+				problems.Add($"{id} is at ({own.X}, {own.Y}), not ({recorded.X}, {recorded.Y})");
+		}
+
+		foreach (var edge in call.Input.Edges)
+		{
+			if (!call.Recorded.Edges.TryGetValue(edge.Id, out var route) || route.Points.Count < 2)
+				continue;
+			var points = layout.Edges[edge.Id].Points;
+			stats.Ports += 2;
+			if (!SameEnd(points[0], route.Points[0], horizontal, across.Fits))
+				problems.Add($"{edge.Id} starts at ({points[0].X}, {points[0].Y}), not ({route.Points[0].X}, {route.Points[0].Y})");
+			if (!SameEnd(points[^1], route.Points[^1], horizontal, across.Fits))
+				problems.Add($"{edge.Id} ends at ({points[^1].X}, {points[^1].Y}), not ({route.Points[^1].X}, {route.Points[^1].Y})");
+		}
+
+		return across.Fits;
+	}
+
+	/// <summary>
+	/// Whether the end is the recorded one: exactly along the layers, and across them exactly where the graph's offset
+	/// is held, or else to within <see cref="RoundingUnits"/> units in the last place.
+	/// </summary>
+	private static bool SameEnd(LayeredPoint own, LayeredPoint recorded, bool horizontal, bool exact)
+	{
+		var (ownAlong, ownAcross) = horizontal ? (own.X, own.Y) : (own.Y, own.X);
+		var (along, across) = horizontal ? (recorded.X, recorded.Y) : (recorded.Y, recorded.X);
+		if (ownAlong != along)
+			return false;
+		if (exact)
+			return ownAcross == across;
+		var low = across;
+		var high = across;
+		for (var i = 0; i < RoundingUnits; i++)
+		{
+			low = Math.BitDecrement(low);
+			high = Math.BitIncrement(high);
+		}
+
+		return ownAcross >= low && ownAcross <= high;
+	}
+
+	/// <summary>The layers of the root that <c>BKNodePlacer</c> logs, or, where it logs one list, those after <c>SortByInputModelProcessor</c>.</summary>
+	private static IReadOnlyList<IReadOnlyList<ElkLogNode>>? Layers(ElkLog log, string rootId)
+	{
+		var placement = log.Tasks.Select(t => t.Placement).FirstOrDefault(p => p is not null && p.Graph == rootId && p.IsSplit);
+		if (placement is not null)
+			return placement.Order;
+		return log.Tasks.Select(t => t.Sorted).FirstOrDefault(s => s is not null && s.Graph == rootId)?.Layers;
+	}
+
+	/// <summary>
+	/// Sizes each label dummy as its edge's centre label, the labels taken in their recorded order along the layers and
+	/// the dummies in layer order.
+	/// </summary>
+	private static bool SizeLabelDummies(RrkCall call, RrkModel model, bool mirrored, bool horizontal, List<(int Layer, int Node)> dummies, List<string> problems)
+	{
+		var graph = call.Scratch.Graph;
+		var labels = new List<(double Along, int Label)>();
+		for (var edge = 0; edge < model.EdgeCount; edge++)
+		{
+			if (model.IsSelfLoop(edge))
+				continue;
+			var centre = Items(model, model.EdgeLabels(edge)).Where(l => model.LabelPlacement(l) == EdgeLabelPlacement.Center).ToList();
+			if (centre.Count == 0)
+				continue;
+			if (centre.Count > 1)
+			{
+				problems.Add("an edge has more than one centre label");
+				return false;
+			}
+
+			var origin = model.EdgeOrigin(edge);
+			var box = call.Recorded.Edges[call.Input.Edges[origin].Id].Labels[model.LabelOrigin(centre[0]) - graph.EdgeFirstLabel(origin)];
+			var along = horizontal ? box.X + box.Width / 2 : box.Y + box.Height / 2;
+			labels.Add((mirrored ? -along : along, centre[0]));
+		}
+
+		if (labels.Count != dummies.Count)
+		{
+			problems.Add($"{labels.Count} centre labels for {dummies.Count} label dummies");
+			return false;
+		}
+
+		var ordered = labels.OrderBy(l => l.Along).ToList();
+		for (var i = 0; i < dummies.Count; i++)
+		{
+			var label = ordered[i].Label;
+			model.NodeWidth[dummies[i].Node] = model.LabelWidth[label];
+			model.NodeHeight[dummies[i].Node] = model.LabelHeight[label];
+		}
+
+		return true;
+	}
+
+	/// <summary>
+	/// Puts each side's ports of the node in the order the placement meets them, the north and east sides in list order
+	/// and the south and west sides in reverse: rising with their recorded ends, or, after a placement that stepped
+	/// backwards on a side, falling with them. Returns whether it turned a side.
+	/// </summary>
+	private static bool OrderPorts(RrkCall call, RrkModel model, int lnode, bool horizontal, bool mirrored, bool afterPlacement)
+	{
+		var lists = model.Lists;
+		var ports = Items(model, model.Ports(lnode)).ToList();
+		var turned = false;
+		var order = new List<int>();
+		foreach (var side in new[] { PortSide.North, PortSide.East, PortSide.South, PortSide.West })
+		{
+			var onSide = ports.Where(p => model.Side(p) == side).ToList();
+			var vertical = side is PortSide.East or PortSide.West;
+			var rising = side is PortSide.North or PortSide.East;
+			var met = rising ? onSide : Enumerable.Reverse(onSide).ToList();
+			if (!afterPlacement)
+			{
+				met = [.. onSide.OrderBy(p => End(call, model, p, horizontal, mirrored, vertical))];
+			}
+			else if (met.Count > 1 && Placed(model, met[0], vertical) > Placed(model, met[^1], vertical))
+			{
+				met = [.. onSide.OrderByDescending(p => End(call, model, p, horizontal, mirrored, vertical))];
+				turned = true;
+			}
+
+			order.AddRange(rising ? met : Enumerable.Reverse(met));
+		}
+
+		foreach (var port in order)
+			lists.Remove(model.Ports(lnode), port);
+		foreach (var port in order)
+			lists.Add(model.Ports(lnode), port);
+		return turned;
+	}
+
+	private static double Placed(RrkModel model, int port, bool vertical) => vertical ? model.PortY[port] : model.PortX[port];
+
+	/// <summary>
+	/// The recorded end of the port's edge along its side in the internal direction: across the layers for an east or
+	/// west port, and along them, turned where the layers run backwards, for a north or south port.
+	/// </summary>
+	private static double End(RrkCall call, RrkModel model, int port, bool horizontal, bool mirrored, bool vertical)
+	{
+		var edge = EdgeOf(model, port);
+		var route = call.Recorded.Edges[call.Input.Edges[model.EdgeOrigin(edge)].Id];
+		var point = model.Source(edge) == port ? route.Points[0] : route.Points[^1];
+		var across = horizontal ? point.Y : point.X;
+		var along = horizontal ? point.X : point.Y;
+		return vertical ? across : mirrored ? -along : along;
+	}
+
+	/// <summary>The side of its node's recorded box the recorded end of a self loop's port lies on, before the graph is turned.</summary>
+	private static PortSide SideOfEnd(RrkCall call, RrkModel model, int edge, int port)
+	{
+		var route = call.Recorded.Edges[call.Input.Edges[model.EdgeOrigin(edge)].Id];
+		var point = model.Source(edge) == port ? route.Points[0] : route.Points[^1];
+		var box = call.Recorded.Nodes[call.Nodes[model.NodeOrigin(model.PortNode(port))].Id];
+		var distances = new (PortSide Side, double Distance)[]
+		{
+			(PortSide.North, Math.Abs(point.Y - box.Y)),
+			(PortSide.South, Math.Abs(point.Y - (box.Y + box.Height))),
+			(PortSide.West, Math.Abs(point.X - box.X)),
+			(PortSide.East, Math.Abs(point.X - (box.X + box.Width))),
+		};
+		return distances.MinBy(d => d.Distance).Side;
+	}
+
+	/// <summary>The nodes whose margins a later processor widens: those with a self loop or an end label.</summary>
+	private static HashSet<int> HeldNodes(RrkModel model, List<int> nodes)
+	{
+		var held = new HashSet<int>();
+		foreach (var lnode in nodes)
+		{
+			foreach (var port in Items(model, model.Ports(lnode)))
+			{
+				var edge = EdgeOf(model, port);
+				if (model.IsSelfLoop(edge))
+					held.Add(lnode);
+				foreach (var label in Items(model, model.EdgeLabels(edge)))
+				{
+					var placement = model.LabelPlacement(label);
+					if ((placement == EdgeLabelPlacement.Head && model.Target(edge) == port) || (placement == EdgeLabelPlacement.Tail && model.Source(edge) == port))
+						held.Add(lnode);
+				}
+			}
+		}
+
+		return held;
+	}
+
+	private static int EdgeOf(RrkModel model, int port) =>
+		model.Lists.Count(model.Outgoing(port)) > 0 ? model.Lists.Get(model.Outgoing(port), 0) : model.Lists.Get(model.Incoming(port), 0);
+
+	/// <summary>Turns the edge round, as <c>LEdge.reverse</c> does without collector ports.</summary>
+	private static void Reverse(RrkModel model, int edge)
+	{
+		var source = model.Source(edge);
+		var target = model.Target(edge);
+		model.SetSource(edge, -1);
+		model.SetTarget(edge, -1);
+		model.SetSource(edge, target);
+		model.SetTarget(edge, source);
+	}
+
+	/// <summary>
+	/// The double near <paramref name="guess"/> for which <paramref name="f"/>, rising or falling, gives
+	/// <paramref name="target"/>, found a step of one unit in the last place at a time, or NaN when there is none.
+	/// </summary>
+	private static double Solve(Func<double, double> f, double target, double guess, bool decreasing)
+	{
+		var x = guess;
+		for (var step = 0; step < 64; step++)
+		{
+			var y = f(x);
+			if (y == target)
+				return x;
+			x = (y < target) != decreasing ? Math.BitIncrement(x) : Math.BitDecrement(x);
+		}
+
+		return double.NaN;
+	}
+
+	/// <summary>The recorded end of each port's edge at that port, along the layers and across them.</summary>
+	private static Dictionary<int, (double Along, double Across)> RecordedEnds(RrkCall call, RrkModel model, List<int> nodes, bool horizontal)
+	{
+		var ends = new Dictionary<int, (double, double)>();
+		foreach (var lnode in nodes)
+		{
+			foreach (var port in Items(model, model.Ports(lnode)))
+			{
+				var edge = EdgeOf(model, port);
+				if (!call.Recorded.Edges.TryGetValue(call.Input.Edges[model.EdgeOrigin(edge)].Id, out var route) || route.Points.Count < 2)
+					continue;
+				var point = model.Source(edge) == port ? route.Points[0] : route.Points[^1];
+				ends[port] = horizontal ? (point.X, point.Y) : (point.Y, point.X);
+			}
+		}
+
+		return ends;
+	}
+
+	/// <summary>
+	/// The export's arithmetic along the layers, from a node's internal place to its recorded box and its ports' ends:
+	/// the post-processing <see cref="GraphTransformer"/> mirrors it for <c>LEFT</c> and <c>UP</c>, then
+	/// <see cref="ElkGraphLayoutTransferrer"/> adds the graph's offset and padding.
+	/// </summary>
+	private sealed class Along(RrkModel model, double width, bool mirrored, double offset)
+	{
+		/// <summary>
+		/// The layer offset near the one that puts the first node's box at its recorded place for which every node's box
+		/// and every port's end along the layers is the recorded one, or that first one when there is none.
+		/// </summary>
+		public double Offset(RrkCall call, List<int> nodes, Dictionary<int, double> xpos, Dictionary<int, (double Along, double Across)> ends, bool horizontal)
+		{
+			var first = nodes[0];
+			var target = Recorded(call, first, horizontal);
+			var w = model.NodeWidth[first];
+			var solved = Solve(
+				o => Box(o + xpos[first], w),
+				target,
+				mirrored ? width - w - (target - offset) - xpos[first] : target - offset - xpos[first],
+				mirrored);
+			if (double.IsNaN(solved))
+				return 0.0;
+			var candidate = solved;
+			for (var step = 0; step < 33; step++)
+			{
+				candidate = Nudge(solved, step);
+				if (nodes.All(n => Fits(call, n, candidate + xpos[n], ends, horizontal)))
+					return candidate;
+			}
+
+			return solved;
+		}
+
+		private bool Fits(RrkCall call, int lnode, double x, Dictionary<int, (double Along, double Across)> ends, bool horizontal)
+		{
+			var w = model.NodeWidth[lnode];
+			if (Box(x, w) != Recorded(call, lnode, horizontal))
+				return false;
+			foreach (var port in Items(model, model.Ports(lnode)))
+			{
+				if (ends.TryGetValue(port, out var end) && End(x, w, port) != end.Along)
+					return false;
+			}
+
+			return true;
+		}
+
+		private double Box(double x, double w) => (mirrored ? width - w - x : x) + offset;
+
+		private double End(double x, double w, int port)
+		{
+			if (!mirrored)
+				return 0.0 + x + model.PortX[port] + model.PortAnchorX[port] + offset;
+			var mirroredX = width - w - x;
+			var portX = w - model.PortWidth[port] - model.PortX[port];
+			var anchorX = model.PortWidth[port] - model.PortAnchorX[port];
+			return 0.0 + mirroredX + portX + anchorX + offset;
+		}
+
+		private double Recorded(RrkCall call, int lnode, bool horizontal)
+		{
+			var box = call.Recorded.Nodes[call.Nodes[model.NodeOrigin(lnode)].Id];
+			return horizontal ? box.X : box.Y;
+		}
+	}
+
+	/// <summary>
+	/// The graph's offset across the layers and each node's place across them for which every node's box and every
+	/// port's end across the layers is the recorded one: the offset tried at 0 and then at each whole number out to
+	/// <paramref name="reach"/> either way, and each place at the few doubles that put the node's box at its recorded
+	/// place. When none fits, the offset 0 with the places that put the boxes right.
+	/// </summary>
+	private static (double Offset, Dictionary<int, double> Places, bool Fits) Across(
+		RrkCall call, RrkModel model, List<int> nodes, Dictionary<int, (double Along, double Across)> ends, bool horizontal, double padding, int reach)
+	{
+		var places = new Dictionary<int, double>();
+		for (var k = 0; k <= 2 * reach; k++)
+		{
+			var shift = k % 2 == 0 ? k / 2 : -(k + 1) / 2;
+			var offset = shift + padding;
+			places.Clear();
+			var fits = true;
+			foreach (var lnode in nodes)
+			{
+				var box = call.Recorded.Nodes[call.Nodes[model.NodeOrigin(lnode)].Id];
+				var target = horizontal ? box.Y : box.X;
+				var guess = target - offset;
+				var found = false;
+				for (var step = 0; step < 9 && !found; step++)
+				{
+					var y = Nudge(guess, step);
+					if (y + offset != target)
+						continue;
+					found = Items(model, model.Ports(lnode)).All(p =>
+						!ends.TryGetValue(p, out var end) || 0.0 + y + model.PortY[p] + model.PortAnchorY[p] + offset == end.Across);
+					if (found)
+						places[lnode] = y;
+				}
+
+				if (!found)
+				{
+					fits = false;
+					break;
+				}
+			}
+
+			if (fits)
+				return (shift, places, true);
+		}
+
+		places.Clear();
+		foreach (var lnode in nodes)
+		{
+			var box = call.Recorded.Nodes[call.Nodes[model.NodeOrigin(lnode)].Id];
+			var target = horizontal ? box.Y : box.X;
+			places[lnode] = Solve(y => y + padding, target, target - padding, false);
+		}
+
+		return (0.0, places, false);
+	}
+
+	/// <summary>The value <paramref name="step"/> places from <paramref name="value"/> in the order 0, 1, -1, 2, -2 and so on, in units in the last place.</summary>
+	private static double Nudge(double value, int step)
+	{
+		var x = value;
+		var count = (step + 1) / 2;
+		for (var i = 0; i < count; i++)
+			x = step % 2 == 1 ? Math.BitIncrement(x) : Math.BitDecrement(x);
+		return x;
+	}
+
+	private static IEnumerable<int> Items(RrkModel model, int list)
+	{
+		for (var i = 0; i < model.Lists.Count(list); i++)
+			yield return model.Lists.Get(list, i);
+	}
+}
