@@ -1,0 +1,10 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c8d160f469037e4e
+accept	yes
+branch	production
+config	gitGraph.mainBranchName	"production"
+drawn	yes
+label	production
+preamble-config	gitGraph.mainBranchName	"production"
+type	gitGraph

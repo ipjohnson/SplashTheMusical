@@ -180,9 +180,11 @@ requirement/e2e-requirement-pr-check-sample	pass
 requirement/e2e-requirement-pr-check-should-render-a-basic-requirement-diagram-with-relationship-in-classic-look-and-default-theme	fail
 requirement/e2e-requirement-visual-check-with-a-theme-default	n/a
 requirement/e2e-requirement-visual-check-with-a-title-default	n/a
+requirement/fuzz-001153f801e874fb	fail
 requirement/fuzz-22285d3f46ca7040	n/a
 requirement/fuzz-37fda3345e9a56aa	fail
 requirement/fuzz-6dc9de90c46b613b	pass
+requirement/fuzz-cb1b9fb7f301a18d	fail
 requirement/gh-ahmedhosnypro-skills-1	n/a
 requirement/gh-ahmedhosnypro-skills-2	n/a
 requirement/gh-backnotprop-plannotator-1	fail

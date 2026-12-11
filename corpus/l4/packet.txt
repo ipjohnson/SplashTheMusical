@@ -9,6 +9,9 @@ packet/e2e-packet-pr-check-should-render-a-packet-diagram-with-descending-bit-or
 packet/e2e-packet-pr-check-should-render-a-simple-packet-beta-diagram	pass
 packet/e2e-packet-pr-check-should-render-a-simple-packet-diagram-without-ranges	pass
 packet/e2e-packet-pr-check-should-render-a-simple-packet-diagram	pass
+packet/fuzz-5e73d84e62a4b201	fail
+packet/fuzz-bfa73524075809e2	fail
+packet/fuzz-ed8f61b92b02a2d9	fail
 packet/gh-greenshoegarage-mermaid-2	pass
 packet/gh-hyxf-xmermaid-preview-1	pass
 packet/gh-mateo-lopez83-quickr-1	pass

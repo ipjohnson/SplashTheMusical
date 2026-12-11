@@ -1,0 +1,11 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 870b2ffa0754bb8f
+box	fragment	section	1.313	160.5	401.188	130
+box	message	_STARTER_ --> A	66.813	107	108.188	17.25
+box	message	_STARTER_ --> Missing Constructor	56.813	206	177	19.25
+box	participant	A	143	63	78	38
+box	participant	Missing Constructor	234.813	203	155.375	38
+box	participant	_STARTER_	37.5	63	78	38
+canvas	0	0	414	348
+font	Liberation Sans	80

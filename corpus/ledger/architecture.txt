@@ -1,3 +1,12 @@
 # The parity ledger of architecture. corpus/ledger/README.md describes it.
+bug #286
+fuzz-4d263a6e7f115e78	L0
+fuzz-4d263a6e7f115e78	L1
+fuzz-4d263a6e7f115e78	L2
+fuzz-4d263a6e7f115e78	L3
+fuzz-d88e434085fbd176	L0
+fuzz-d88e434085fbd176	L1
+fuzz-d88e434085fbd176	L2
+fuzz-d88e434085fbd176	L3
 bug #60
 mermaider-architecture-icon-showcase	L3

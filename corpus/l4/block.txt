@@ -88,10 +88,14 @@ block/e2e-block-visual-check-user-styled-redux-dark-color-theme	pass
 block/e2e-block-visual-check-user-styled-redux-dark-theme	pass
 block/e2e-block-visual-check-user-styled-redux-theme	pass
 block/fuzz-0e8605b49ae403dc	pass
+block/fuzz-19a2b8671968e618	fail
 block/fuzz-33b3ce62d7e38df3	pass
 block/fuzz-7a8ac9bb40f52d58	fail
+block/fuzz-7c00fb9d5eaf8cd5	pass
 block/fuzz-8f491e67b106cdaa	fail
 block/fuzz-cc46f141d54b7b78	pass
+block/fuzz-e0398df6848b316f	pass
+block/fuzz-f302afdc93064df0	fail
 block/gh-apache-arrow-adbc-1	fail
 block/gh-apache-arrow-adbc-2	fail
 block/gh-asimov-specs-asimov-specs-1	pass

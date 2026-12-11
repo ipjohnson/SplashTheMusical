@@ -1,0 +1,8 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 296972a0ff65f9e6
+accept	yes
+curve	mycurve	1
+drawn	yes
+label	mycurve
+type	radar

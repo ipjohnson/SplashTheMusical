@@ -1,0 +1,8 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 967af130b05a7509
+accept	yes
+cause
+drawn	yes
+head	-
+type	ishikawa

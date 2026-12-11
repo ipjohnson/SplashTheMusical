@@ -1,6 +1,19 @@
 # The parity ledger of ishikawa. corpus/ledger/README.md describes it.
 bug #191
 stm-ishikawa-text	L3
+bug #286
+fuzz-25792dafb9c346ed	L0
+fuzz-25792dafb9c346ed	L1
+fuzz-25792dafb9c346ed	L2
+fuzz-25792dafb9c346ed	L3
+fuzz-34cc613e1a0779ec	L0
+fuzz-34cc613e1a0779ec	L1
+fuzz-34cc613e1a0779ec	L2
+fuzz-34cc613e1a0779ec	L3
+fuzz-967af130b05a7509	L1
+fuzz-967af130b05a7509	L3
+fuzz-d44082358b66a47d	L1
+fuzz-d44082358b66a47d	L2
 bug #61
 e2e-ishikawa-pr-check-6-should-render-with-handdrawn-look	L3
 bug #644

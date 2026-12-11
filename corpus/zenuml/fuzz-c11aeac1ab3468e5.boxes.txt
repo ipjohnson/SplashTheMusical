@@ -1,0 +1,8 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source c11aeac1ab3468e5
+box	message	_STARTER_ --> _STARTER_	56.813	175	38.688	31.25
+box	message	_STARTER_ --> _STARTER_ #2	56.813	241	38.688	33.25
+box	participant	_STARTER_	27.5	63	78	38
+canvas	0	0	133	351
+font	Liberation Sans	10

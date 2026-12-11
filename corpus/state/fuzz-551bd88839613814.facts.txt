@@ -1,0 +1,9 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 551bd88839613814
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+group	bigState2	bigState2
+type	stateDiagram

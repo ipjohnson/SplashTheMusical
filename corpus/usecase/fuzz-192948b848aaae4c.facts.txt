@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 192948b848aaae4c
+accept	yes
+boundary			rect
+config	look	"neo"
+config	theme	"redux-color"
+direction	LR
+drawn	yes
+label	Logout
+type	usecase
+usecase	Logout	Logout	ellipse

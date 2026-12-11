@@ -1,4 +1,13 @@
 # The parity ledger of agentflow. corpus/ledger/README.md describes it.
+bug #286
+fuzz-69356f09f3bb5d7e	L0
+fuzz-69356f09f3bb5d7e	L1
+fuzz-69356f09f3bb5d7e	L2
+fuzz-69356f09f3bb5d7e	L3
+fuzz-ce604fb3a19f1838	L0
+fuzz-ce604fb3a19f1838	L1
+fuzz-ce604fb3a19f1838	L2
+fuzz-ce604fb3a19f1838	L3
 bug #452
 # The layered engine orders or places these differently from ELK. Drawn from ELK's recorded result, they pass L3.
 docs-agentflow-005	L3

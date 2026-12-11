@@ -1,0 +1,55 @@
+# mermaid.js ELK layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b5bb8c42082caffc
+layout	1
+node	root
+option	node	root		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	root		elk.algorithm	elk.layered
+option	node	root		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	root		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	root		elk.layered.mergeEdges	false
+option	node	root		elk.direction	DOWN
+option	node	root		spacing.baseValue	40
+option	node	root		elk.layered.crossingMinimization.forceNodeModelOrder	false
+option	node	root		elk.layered.considerModelOrder.strategy	NODES_AND_EDGES
+option	node	root		elk.layered.unnecessaryBendpoints	true
+option	node	root		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	root		elk.layered.layering.strategy	NETWORK_SIMPLEX
+option	node	root		elk.layered.layering.coffmanGraham.layerBound	4
+option	node	root		elk.layered.wrapping.multiEdge.improveCuts	true
+option	node	root		elk.layered.wrapping.multiEdge.improveWrappedEdges	true
+option	node	root		elk.layered.edgeRouting.selfLoopDistribution	EQUALLY
+option	node	root		elk.layered.mergeHierarchyEdges	true
+option	node	root		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+node	Active	root	136	37
+option	node	Active		elk.hierarchyHandling	INCLUDE_CHILDREN
+node	Active----parent	root
+option	node	Active----parent		spacing.baseValue	24
+option	node	Active----parent		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	Active----parent		elk.spacing.edgeEdge	20
+option	node	Active----parent		spacing.nodeNode	50
+option	node	Active----parent		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	Active----parent		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	Active----parent		elk.layered.mergeEdges	false
+option	node	Active----parent		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	Active----parent		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	Active----parent		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	Active----parent		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	Active----parent		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	Active----parent		elk.hierarchyHandling	INCLUDE_CHILDREN
+label	node	Active----parent	0		0	0
+node	Active----note-0	Active----parent	30	30
+option	node	Active----note-0		elk.hierarchyHandling	INCLUDE_CHILDREN
+edge	Active----note-0-Active	root	Active----note-0	Active
+label	edge	Active----note-0-Active	0		0	0
+option	edge-label	Active----note-0-Active	0	edgeLabels.inline	true
+option	edge-label	Active----note-0-Active	0	edgeLabels.placement	CENTER
+result
+place	root		0	0	160	189
+place	Active	root	12	140	136	37
+place	Active----parent	root	41	12	78	78
+place-label	node	Active----parent	0	0	0	0	0
+place	Active----note-0	Active----parent	24	24	30	30
+route	Active----note-0-Active	root	root
+section	Active----note-0-Active	Active----note-0-Active_s0	80,66	80,140	80,100	Active----note-0	Active
+place-label	edge	Active----note-0-Active	0	0	0	0	0

@@ -13,6 +13,7 @@ kanban/e2e-kanban-pr-check-6-should-handle-assignments	pass
 kanban/e2e-kanban-pr-check-6-should-handle-the-height-of-a-section-with-a-wrapping-node-in-the-middle	pass
 kanban/e2e-kanban-pr-check-7-should-handle-external-tickets	pass
 kanban/e2e-kanban-pr-check-8-should-handle-assignments-prioritization-and-tickets-ids-in-the-same-item	fail
+kanban/fuzz-a7eb1249c70c63da	fail
 kanban/gh-agents365-ai-drawio-skill-1	pass
 kanban/gh-emotionbug-passession-1	pass
 kanban/gh-fasouto-termaid-1	pass

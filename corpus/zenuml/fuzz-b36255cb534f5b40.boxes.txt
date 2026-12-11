@@ -1,0 +1,7 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b36255cb534f5b40
+box	message	BookService --> BookService	56.313	107	38.688	37.25
+box	participant	BookService	14.09	63	103.82	38
+canvas	0	0	132	207
+font	Liberation Sans	24

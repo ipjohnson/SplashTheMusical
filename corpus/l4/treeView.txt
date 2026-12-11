@@ -27,6 +27,8 @@ treeView/e2e-tree-view-pr-check-should-render-emoji-as-icons-with-the-default-ic
 treeView/e2e-tree-view-pr-check-should-render-the-unknown-icon-fallback-for-unregistered-icons	pass
 treeView/e2e-tree-view-pr-check-should-render-with-custom-config-and-quoted-labels	pass
 treeView/e2e-tree-view-pr-check-should-render-with-multiple-roots-and-quoted-labels	pass
+treeView/fuzz-5ffa3c251f28a067	fail
+treeView/fuzz-7c7f2e0f32773572	fail
 treeView/gh-base58ed-rusty-mermaid-1	pass
 treeView/gh-reardan-w-1	pass
 treeView/gh-tkinnis-pele-dart-1	pass

@@ -237,6 +237,7 @@ er/fuzz-24592587f9782841	n/a
 er/fuzz-2ed6699a8cfe0998	pass
 er/fuzz-30b2f36828d6776a	n/a
 er/fuzz-3e42307c9dc788f2	pass
+er/fuzz-4be9a326ebe219b6	fail
 er/fuzz-4d7a0fe008c51b98	fail
 er/fuzz-580a0be1c376bb16	n/a
 er/fuzz-64a4a09ce42ede15	n/a
@@ -249,6 +250,8 @@ er/fuzz-941c15a8ddc20f90	pass
 er/fuzz-9a2b0026681e4853	fail
 er/fuzz-c06611dec58f0d8f	pass
 er/fuzz-c323d82457ab168f	pass
+er/fuzz-c6f7c75e9abf8276	fail
+er/fuzz-cfd27ba1e9d36fc4	fail
 er/fuzz-d863fe5fcccaabaa	n/a
 er/fuzz-e0654b223d0b1d2c	pass
 er/fuzz-e9ea083c85d1aade	n/a

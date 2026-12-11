@@ -1,4 +1,22 @@
 # The parity ledger of state. corpus/ledger/README.md describes it.
+bug #286
+fuzz-0a3cd60a96e6d967	L1
+fuzz-30ab6c57caebc963	L0
+fuzz-30ab6c57caebc963	L1
+fuzz-30ab6c57caebc963	L2
+fuzz-30ab6c57caebc963	L3
+fuzz-4912eb19e9990a2e	L1
+fuzz-4912eb19e9990a2e	L2
+fuzz-551bd88839613814	L1
+fuzz-5e280f7c2f93deb6	L1
+fuzz-5e280f7c2f93deb6	L2
+fuzz-63500e49c392d671	L1
+fuzz-63500e49c392d671	L2
+fuzz-b5bb8c42082caffc	L1
+fuzz-b5bb8c42082caffc	L3
+fuzz-d9d4a31914736784	L1
+fuzz-d9d4a31914736784	L2
+fuzz-e7ba19d15b0f952b	L1
 bug #332
 fuzz-38057d84ad5666ec	L0
 fuzz-38057d84ad5666ec	L1

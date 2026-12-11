@@ -1,6 +1,24 @@
 # The parity ledger of class. corpus/ledger/README.md describes it.
 bug #187
 fuzz-a301189b8bcc078b	L1
+bug #286
+fuzz-8496578b2db5f11a	L1
+fuzz-8496578b2db5f11a	L3
+fuzz-a109dad40bf2a228	L0
+fuzz-a109dad40bf2a228	L1
+fuzz-a109dad40bf2a228	L2
+fuzz-a109dad40bf2a228	L3
+fuzz-d64f439b69bec1fd	L1
+fuzz-d64f439b69bec1fd	L2
+fuzz-d75d642b921f96d0	L0
+fuzz-d75d642b921f96d0	L1
+fuzz-d75d642b921f96d0	L2
+fuzz-d75d642b921f96d0	L3
+fuzz-e44f2a2a82162c18	L1
+fuzz-f2c93f114c7a3f77	L1
+fuzz-f2c93f114c7a3f77	L3
+fuzz-f34516130ee2a9f7	L1
+fuzz-f34516130ee2a9f7	L2
 bug #348
 fuzz-00e7de886c1cdc10	L0
 fuzz-00e7de886c1cdc10	L1

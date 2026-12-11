@@ -1,0 +1,8 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f948b59a0a837dbc
+accept	yes
+drawn	yes
+label	UpdateRelStyle
+title	UpdateRelStyle
+type	c4

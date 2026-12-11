@@ -2,6 +2,17 @@
 bug #191
 e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-without-htmllabels-default	L3
 e2e-er-diagram-visual-check-an-er-diagram-with-relationships-with-unicode-text-without-htmllabels-elk-layout	L3
+bug #286
+fuzz-4be9a326ebe219b6	L1
+fuzz-4be9a326ebe219b6	L2
+fuzz-4be9a326ebe219b6	L3
+fuzz-c6f7c75e9abf8276	L1
+fuzz-c6f7c75e9abf8276	L2
+fuzz-c6f7c75e9abf8276	L3
+fuzz-cfd27ba1e9d36fc4	L0
+fuzz-cfd27ba1e9d36fc4	L1
+fuzz-cfd27ba1e9d36fc4	L2
+fuzz-cfd27ba1e9d36fc4	L3
 bug #357
 fuzz-0144fb7022afa87a	L1
 fuzz-0144fb7022afa87a	L2

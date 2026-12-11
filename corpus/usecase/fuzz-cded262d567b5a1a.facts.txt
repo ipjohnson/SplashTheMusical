@@ -1,0 +1,11 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source cded262d567b5a1a
+accept	yes
+actor	Icon	Icon	normal	yes
+config	look	"neo"
+config	theme	"redux-color"
+direction	LR
+drawn	yes
+label	Icon
+type	usecase

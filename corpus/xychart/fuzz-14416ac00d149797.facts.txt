@@ -1,0 +1,13 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 14416ac00d149797
+accept	yes
+config	xyChart.chartOrientation	"horizontal"
+drawn	yes
+orientation	horizontal
+preamble-config	xyChart.chartOrientation	"horizontal"
+preamble-config	xyChart.width.labelFontSize	"20"
+series	line	6000
+type	xychart
+x-axis
+y-axis

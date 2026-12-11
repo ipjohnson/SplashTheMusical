@@ -1,0 +1,6 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bcb5aa7d4b8bea50
+accept	yes
+drawn	yes
+type	pie

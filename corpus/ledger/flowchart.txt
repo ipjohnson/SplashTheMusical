@@ -3,6 +3,16 @@ bug #152
 e2e-flowchart-nightly-check-dagre-with-formatting-in-a-node-2	L3
 bug #190
 e2e-flowchart-visual-check-65-3-bigger-font-from-classes	L3
+bug #286
+fuzz-070c3c8da2f3fada	L1
+fuzz-070c3c8da2f3fada	L3
+fuzz-14494ac7c58465bd	L1
+fuzz-14494ac7c58465bd	L3
+fuzz-9d09a6ded4b5c55b	L1
+fuzz-d2999c5df261c1e8	L0
+fuzz-d2999c5df261c1e8	L1
+fuzz-d2999c5df261c1e8	L2
+fuzz-d2999c5df261c1e8	L3
 bug #338
 fuzz-23534837f168152d	L0
 fuzz-23534837f168152d	L1

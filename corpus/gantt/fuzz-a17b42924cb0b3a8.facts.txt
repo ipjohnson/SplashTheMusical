@@ -1,0 +1,28 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a17b42924cb0b3a8
+accept	yes
+drawn	yes
+label	Add gantt
+label	Add page
+label	Completed task
+label	Describe gantt syntax
+label	Futureline
+label	added
+label	for renderer
+label	ganttpage
+label	mermaid
+label	page
+label	syntax
+task		Add gantt		2014-01-14 00:00	2014-01-14 20:00
+task		Add page		2014-01-14 20:00	2014-01-16 20:00
+task		Completed task	des1	2014-01-06 00:00	2014-01-06 00:00	done
+task		Describe gantt syntax		2014-01-11 00:00	2014-01-14 00:00
+task		Futureline		2014-01-06 00:00	2014-01-11 00:00
+task		added		2001-01-25 00:00	2001-01-25 00:00
+task		for renderer		2014-01-11 00:00	2014-01-13 00:00
+task		ganttpage		2014-01-09 00:00	2014-01-09 00:00
+task		mermaid		2014-01-13 00:00	2000-01-01 00:00
+task		page	doc1	2014-01-09 00:00	2014-01-11 00:00
+task		syntax	a1	2014-01-06 00:00	2014-01-09 00:00	active
+type	gantt

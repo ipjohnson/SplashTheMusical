@@ -1,0 +1,10 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 02391a32468d1556
+accept	yes
+boundary	hub	system
+drawn	yes
+element		system	internal				hub
+element	foundry	system	external			GPTembedding
+label	GPTembedding
+type	c4

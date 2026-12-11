@@ -18,6 +18,9 @@ user-journey/e2e-journey-pr-check-redux-theme	pass
 user-journey/e2e-journey-pr-check-should-render-a-user-journey-chart	pass
 user-journey/e2e-journey-pr-check-should-render-a-user-journey-diagram-when-usemaxwidth-is-false	pass
 user-journey/e2e-journey-pr-check-simple-test	pass
+user-journey/fuzz-2a4223f16b9568c5	fail
+user-journey/fuzz-7e933c0e9fe58dd7	pass
+user-journey/fuzz-8ab1482b09b11299	pass
 user-journey/gh-aniruddhaadak80-cogitatome-1	fail
 user-journey/gh-aniruddhaadak80-vayuloom-1	pass
 user-journey/gh-aniruddhaadak80-wow-repo-1	pass

@@ -25,6 +25,8 @@ architecture/e2e-architecture-pr-check-should-render-an-architecture-diagram-wit
 architecture/e2e-architecture-pr-check-should-render-with-randomize-true-without-errors	report
 architecture/e2e-architecture-visual-check-should-render-a-linear-chain-with-an-increased-idealedgelengthmultiplier	report
 architecture/e2e-architecture-visual-check-should-render-a-linear-chain-with-default-fcose-knobs	report
+architecture/fuzz-4d263a6e7f115e78	report
+architecture/fuzz-d88e434085fbd176	report
 architecture/gh-basilthomas911-ifm-1	report
 architecture/gh-cdklabs-cdk-nextjs-1	report
 architecture/gh-jasonworden-mermaid-lint-1	report

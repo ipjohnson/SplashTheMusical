@@ -50,6 +50,8 @@ agentflow/e2e-agentflow-visual-check-15-support-triage-default-theme	fail
 agentflow/e2e-agentflow-visual-check-15-support-triage-redux-color-theme	fail
 agentflow/e2e-agentflow-visual-check-15-support-triage-redux-dark-color-theme	fail
 agentflow/e2e-agentflow-visual-check-15-support-triage	fail
+agentflow/fuzz-69356f09f3bb5d7e	fail
+agentflow/fuzz-ce604fb3a19f1838	fail
 agentflow/parser-agentflow-001	pass
 agentflow/parser-agentflow-002	pass
 agentflow/parser-agentflow-003	pass

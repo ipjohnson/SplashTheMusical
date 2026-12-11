@@ -7,6 +7,17 @@ e2e-mindmap-pr-check-4-tidy-tree-should-render-a-mindmap-with-children	L3
 e2e-mindmap-pr-check-5-tidy-tree-should-keep-root-edges-connected-to-a-rectangular-root-issue-7572	L3
 bug #249
 e2e-mindmap-pr-check-6-should-centre-svg-text-labels-in-all-node-shapes-issue-8387	L3
+bug #286
+fuzz-4bdb2085b6e012f0	L0
+fuzz-4bdb2085b6e012f0	L1
+fuzz-4bdb2085b6e012f0	L2
+fuzz-4bdb2085b6e012f0	L3
+fuzz-8187a8e6426d66cd	L0
+fuzz-8187a8e6426d66cd	L1
+fuzz-8187a8e6426d66cd	L2
+fuzz-8187a8e6426d66cd	L3
+fuzz-b36792cd6fcec316	L1
+fuzz-cabfad29938226ca	L1
 bug #462
 stm-mindmap-text	L3
 bug #469

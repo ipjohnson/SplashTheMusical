@@ -1,4 +1,17 @@
 # The parity ledger of swimlanes. corpus/ledger/README.md describes it.
+bug #286
+fuzz-59d0327354955a19	L0
+fuzz-59d0327354955a19	L1
+fuzz-59d0327354955a19	L2
+fuzz-59d0327354955a19	L3
+fuzz-7b279a0fc481f804	L1
+fuzz-7b279a0fc481f804	L3
+fuzz-7f71311b7095fdbc	L1
+fuzz-7f71311b7095fdbc	L3
+fuzz-a90b67573070f52c	L0
+fuzz-a90b67573070f52c	L1
+fuzz-a90b67573070f52c	L2
+fuzz-a90b67573070f52c	L3
 bug #61
 # The handDrawn look: mermaid.js draws the nodes' and edges' outlines with rough.js, which moves their boxes.
 e2e-swimlanes-nightly-check-handdrawn-4-car-fun-sales-tb	L3

@@ -14,6 +14,8 @@ cynefin/e2e-cynefin-pr-check-should-render-cynefin-with-confusion-domain-items-w
 cynefin/e2e-cynefin-pr-check-should-render-cynefin-with-many-items-per-domain	pass
 cynefin/e2e-cynefin-pr-check-should-render-cynefin-with-self-loop-transitions-silently-dropped	pass
 cynefin/e2e-cynefin-pr-check-should-render-cynefin-with-theme-override	pass
+cynefin/fuzz-4eaf1a1a4629e4e1	fail
+cynefin/fuzz-fcfc411078af5fe0	fail
 cynefin/parser-cynefin-integration-001	pass
 cynefin/parser-cynefin-integration-002	pass
 cynefin/parser-cynefin-integration-003	pass

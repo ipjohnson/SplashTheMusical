@@ -25,6 +25,8 @@ sankey/e2e-sankey-nightly-check-outlined-labels	pass
 sankey/e2e-sankey-pr-check-should-render-a-simple-example	pass
 sankey/e2e-sankey-pr-check-should-render-complete-financial-flow-with-custom-colors	pass
 sankey/e2e-sankey-pr-check-should-render-labels-with-apple-style-outlined-text	pass
+sankey/fuzz-506607f54972e0d5	fail
+sankey/fuzz-eb507abecd8cfbb9	fail
 sankey/gh-ainsleys-parkinsons-agents-1	n/a
 sankey/gh-aniketmisra10a06-ship-it-tracex-dark-web-cryptocurrency-tracer-1	pass
 sankey/gh-binary-dice-games-nymph-1	pass

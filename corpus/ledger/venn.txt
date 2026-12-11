@@ -1,3 +1,8 @@
 # The parity ledger of venn. corpus/ledger/README.md describes it.
+bug #286
+fuzz-392bfd863d8f6c06	L0
+fuzz-392bfd863d8f6c06	L1
+fuzz-392bfd863d8f6c06	L2
+fuzz-392bfd863d8f6c06	L3
 bug #61
 e2e-venn-pr-check-15-should-render-a-three-set-venn-with-handdrawn-look-and-title	L3

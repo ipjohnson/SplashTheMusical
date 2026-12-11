@@ -1,3 +1,12 @@
 # The parity ledger of sankey. corpus/ledger/README.md describes it.
+bug #286
+fuzz-506607f54972e0d5	L0
+fuzz-506607f54972e0d5	L1
+fuzz-506607f54972e0d5	L2
+fuzz-506607f54972e0d5	L3
+fuzz-eb507abecd8cfbb9	L0
+fuzz-eb507abecd8cfbb9	L1
+fuzz-eb507abecd8cfbb9	L2
+fuzz-eb507abecd8cfbb9	L3
 bug #644
 gh-aniketmisra10a06-ship-it-tracex-dark-web-cryptocurrency-tracer-1	L2

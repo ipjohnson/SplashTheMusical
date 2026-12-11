@@ -1,0 +1,69 @@
+# mermaid.js ELK layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4912eb19e9990a2e
+layout	1
+node	root
+option	node	root		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	root		elk.algorithm	elk.layered
+option	node	root		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	root		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	root		elk.layered.mergeEdges	false
+option	node	root		elk.direction	DOWN
+option	node	root		spacing.baseValue	40
+option	node	root		elk.layered.crossingMinimization.forceNodeModelOrder	false
+option	node	root		elk.layered.considerModelOrder.strategy	NODES_AND_EDGES
+option	node	root		elk.layered.unnecessaryBendpoints	true
+option	node	root		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	root		elk.layered.layering.strategy	NETWORK_SIMPLEX
+option	node	root		elk.layered.layering.coffmanGraham.layerBound	4
+option	node	root		elk.layered.wrapping.multiEdge.improveCuts	true
+option	node	root		elk.layered.wrapping.multiEdge.improveWrappedEdges	true
+option	node	root		elk.layered.edgeRouting.selfLoopDistribution	EQUALLY
+option	node	root		elk.layered.mergeHierarchyEdges	true
+option	node	root		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+node	NotShooting	root
+option	node	NotShooting		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	NotShooting		nodeSize.minimum	(85.0625, 0)
+option	node	NotShooting		spacing.baseValue	24
+option	node	NotShooting		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	NotShooting		elk.spacing.edgeEdge	20
+option	node	NotShooting		spacing.nodeNode	50
+option	node	NotShooting		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	NotShooting		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	NotShooting		elk.layered.mergeEdges	false
+option	node	NotShooting		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	NotShooting		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	NotShooting		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	NotShooting		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	NotShooting		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	NotShooting		elk.algorithm	elk.layered
+option	node	NotShooting		elk.direction	DOWN
+option	node	NotShooting		elk.hierarchyHandling	SEPARATE_CHILDREN
+label	node	NotShooting	0	NotShooting	77.0625	19
+node	divider-id-1	NotShooting
+node	id-kndmb2y35h-2	NotShooting
+option	node	id-kndmb2y35h-2		spacing.baseValue	24
+option	node	id-kndmb2y35h-2		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	id-kndmb2y35h-2		elk.spacing.edgeEdge	20
+option	node	id-kndmb2y35h-2		spacing.nodeNode	50
+option	node	id-kndmb2y35h-2		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	id-kndmb2y35h-2		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	id-kndmb2y35h-2		elk.layered.mergeEdges	false
+option	node	id-kndmb2y35h-2		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	id-kndmb2y35h-2		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	id-kndmb2y35h-2		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	id-kndmb2y35h-2		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	id-kndmb2y35h-2		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	id-kndmb2y35h-2		elk.algorithm	elk.layered
+option	node	id-kndmb2y35h-2		elk.direction	DOWN
+option	node	id-kndmb2y35h-2		elk.hierarchyHandling	SEPARATE_CHILDREN
+label	node	id-kndmb2y35h-2	0		0	0
+node	Configuring	id-kndmb2y35h-2	136	37
+result
+place	root		0	0	256	205
+place	NotShooting	root	12	12	232	181
+place-label	node	NotShooting	0	77.46875	5	77.0625	19
+place	divider-id-1	NotShooting	24	48	0	0
+place	id-kndmb2y35h-2	NotShooting	24	72	184	85
+place-label	node	id-kndmb2y35h-2	0	0	0	0	0
+place	Configuring	id-kndmb2y35h-2	24	24	136	37

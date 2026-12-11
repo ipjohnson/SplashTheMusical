@@ -1,0 +1,9 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b36255cb534f5b40
+accept	yes
+drawn	yes
+label	BookService
+message	async	BookService	BookService
+participant	0	BookService	BookService
+type	zenuml

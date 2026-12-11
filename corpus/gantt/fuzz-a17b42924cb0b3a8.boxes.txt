@@ -1,0 +1,27 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source a17b42924cb0b3a8
+box	task	/ Add gantt	709	266	0	20
+box	task	/ Add page	709	290	0	20
+box	task	/ Completed task	708	50	0	20
+box	task	/ Describe gantt syntax	708	242	1	20
+box	task	/ Futureline	708	74	0	20
+box	task	/ added	75	146	0	20
+box	task	/ for renderer	708	98	0	20
+box	task	/ ganttpage	708	194	0	20
+box	task	/ mermaid	708	122	0	20
+box	task	/ page	708	218	0	20
+box	task	/ syntax	708	170	0	20
+box	task-text	/ Add gantt	656.906	269.5	47.094	12.283
+box	task-text	/ Add page	656.891	293.5	47.109	12.283
+box	task-text	/ Completed task	626.563	53.5	76.441	12.283
+box	task-text	/ Describe gantt syntax	597.219	245.5	105.781	12.283
+box	task-text	/ Futureline	654.078	77.5	48.922	12
+box	task-text	/ added	80	149.5	30.594	12
+box	task-text	/ for renderer	645.516	101.5	57.484	12
+box	task-text	/ ganttpage	654.063	197.5	48.938	12.283
+box	task-text	/ mermaid	28	125.5	42.797	12
+box	task-text	/ page	713	221.5	24.484	12.283
+box	task-text	/ syntax	713	173.5	31.797	12.283
+canvas	0	0	784	364
+font	Liberation Sans	470

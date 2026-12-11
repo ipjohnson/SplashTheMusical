@@ -524,8 +524,10 @@ flowchart/e2e-katex-pr-check-2-should-render-a-katex-flowchart-containing-the-gr
 flowchart/e2e-katex-pr-check-3-should-render-a-katex-flowchart-containing-set-theory-symbols	fail
 flowchart/e2e-katex-pr-check-4-should-render-consecutive-latex-equations-separated-by-text	fail
 flowchart/fuzz-03180f3e17018d73	pass
+flowchart/fuzz-070c3c8da2f3fada	pass
 flowchart/fuzz-0cdbc37c23c80a2d	pass
 flowchart/fuzz-0e92c22ed1dc771d	pass
+flowchart/fuzz-14494ac7c58465bd	fail
 flowchart/fuzz-14d2d530062261f9	pass
 flowchart/fuzz-173e4044c391c6f1	fail
 flowchart/fuzz-1ee482c3cdfc290c	pass
@@ -546,6 +548,7 @@ flowchart/fuzz-75d7e945c1eecdd2	pass
 flowchart/fuzz-773a730b60ccee16	pass
 flowchart/fuzz-774f1754aad38777	pass
 flowchart/fuzz-7c6bf18b31bb8551	pass
+flowchart/fuzz-9d09a6ded4b5c55b	pass
 flowchart/fuzz-9e0eea67a8ef592d	pass
 flowchart/fuzz-9ff2cf73b3e1d0b4	pass
 flowchart/fuzz-9ffa165993514084	pass
@@ -557,6 +560,7 @@ flowchart/fuzz-b75d04372365eb7b	fail
 flowchart/fuzz-bb8b0661dabf48d0	fail
 flowchart/fuzz-c047b169946c460b	pass
 flowchart/fuzz-c44e45459e596a26	fail
+flowchart/fuzz-d2999c5df261c1e8	fail
 flowchart/fuzz-d510c3036dfa198e	fail
 flowchart/fuzz-d6d581ceedc0b888	pass
 flowchart/fuzz-d70b688e31402aa9	pass

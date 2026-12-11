@@ -6,3 +6,12 @@ e2e-tree-view-pr-check-should-preserve-consecutive-spaces-and-unicode-in-labels	
 e2e-tree-view-pr-check-should-render-emoji-as-icons-with-the-default-icons-hidden	L3
 parser-langium-treeview-013	L3
 parser-langium-treeview-014	L3
+bug #286
+fuzz-5ffa3c251f28a067	L0
+fuzz-5ffa3c251f28a067	L1
+fuzz-5ffa3c251f28a067	L2
+fuzz-5ffa3c251f28a067	L3
+fuzz-7c7f2e0f32773572	L0
+fuzz-7c7f2e0f32773572	L1
+fuzz-7c7f2e0f32773572	L2
+fuzz-7c7f2e0f32773572	L3

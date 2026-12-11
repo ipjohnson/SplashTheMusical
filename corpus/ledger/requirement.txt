@@ -1,4 +1,13 @@
 # The parity ledger of requirement. corpus/ledger/README.md describes it.
+bug #286
+fuzz-001153f801e874fb	L0
+fuzz-001153f801e874fb	L1
+fuzz-001153f801e874fb	L2
+fuzz-001153f801e874fb	L3
+fuzz-cb1b9fb7f301a18d	L0
+fuzz-cb1b9fb7f301a18d	L1
+fuzz-cb1b9fb7f301a18d	L2
+fuzz-cb1b9fb7f301a18d	L3
 bug #365
 fuzz-37fda3345e9a56aa	L0
 fuzz-37fda3345e9a56aa	L1

@@ -9,6 +9,7 @@ info/fuzz-961ac49c98cb5053	n/a
 info/fuzz-ab01e3c882a1201f	fail
 info/fuzz-af7df36d95117bbb	fail
 info/fuzz-effbda4e32bd79ee	fail
+info/fuzz-f6e25f31dff2c700	fail
 info/parser-info-001	pass
 info/parser-info-002	pass
 info/parser-info-003	n/a

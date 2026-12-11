@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7b279a0fc481f804
+accept	yes
+config	flowchart.htmlLabels	false
+config	layout	"swimlane"
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+group	subGraph0	Dep1Start
+preamble-config	flowchart.htmlLabels	false
+type	swimlane

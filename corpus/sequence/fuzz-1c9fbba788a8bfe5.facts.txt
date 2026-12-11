@@ -1,0 +1,9 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1c9fbba788a8bfe5
+accept	yes
+actor	NVMen	modelson	participant
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+type	sequence

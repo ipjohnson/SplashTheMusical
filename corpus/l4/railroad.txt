@@ -22,6 +22,10 @@ railroad/e2e-railroad-pr-check-ir-multiple-rules-in-one-diagram	pass
 railroad/e2e-railroad-pr-check-ir-optional-and-repetition-operators	pass
 railroad/e2e-railroad-pr-check-ir-sequences-and-choices	pass
 railroad/e2e-railroad-pr-check-peg-ordered-choice-and-suffixes	pass
+railroad/fuzz-0fab6784e763bb1b	fail
+railroad/fuzz-386bae2073a6e687	pass
+railroad/fuzz-401f4a5a8d9e4b00	fail
+railroad/fuzz-b60abee3037c231a	fail
 railroad/gh-brainfkt-mermaid-preview-offline-1	pass
 railroad/gh-lulufoo-lulu-board-1	pass
 railroad/gh-mmd-toolkit-mmd-toolkit-1	pass

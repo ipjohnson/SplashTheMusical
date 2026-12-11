@@ -1,4 +1,22 @@
 # The parity ledger of git. corpus/ledger/README.md describes it.
+bug #286
+fuzz-25ef314e759d12b4	L1
+fuzz-25ef314e759d12b4	L2
+fuzz-3ca2075ba6997001	L0
+fuzz-3ca2075ba6997001	L1
+fuzz-3ca2075ba6997001	L2
+fuzz-3ca2075ba6997001	L3
+fuzz-49134cd6fea39a9c	L0
+fuzz-49134cd6fea39a9c	L1
+fuzz-49134cd6fea39a9c	L2
+fuzz-49134cd6fea39a9c	L3
+fuzz-64599dcfe324d49d	L1
+fuzz-64599dcfe324d49d	L2
+fuzz-64599dcfe324d49d	L3
+fuzz-c8d160f469037e4e	L1
+fuzz-c8d160f469037e4e	L2
+fuzz-c8d160f469037e4e	L3
+fuzz-d4b97d41767e36e4	L1
 bug #552
 # In TB and BT a branch label's box is centred exactly 1 before its line, which is the rank tie of L3's order check.
 # Both SVGs give the label the same width, a rounding midpoint of the boxes files. Chromium's float rounding puts

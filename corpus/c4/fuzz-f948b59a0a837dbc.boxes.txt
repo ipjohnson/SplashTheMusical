@@ -1,0 +1,6 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f948b59a0a837dbc
+box	title	UpdateRelStyle	-150	6	111.172	17.32
+canvas	0	-70	200	186
+font	Liberation Sans	28

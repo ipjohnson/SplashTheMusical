@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 4be9a326ebe219b6
+accept	yes
+config	look	"neo"
+config	theme	"redux-color"
+drawn	yes
+entity	c	c
+entity	p	p
+label	c
+label	p
+label	twothree
+relation	p	c	one	zero-or-one	identifying	twothree
+type	er

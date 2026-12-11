@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 870b2ffa0754bb8f
+accept	yes
+drawn	yes
+fragment	section
+icon	_STARTER_
+label	A
+label	Missing Constructor
+label	«create»
+message	create	_STARTER_	Missing Constructor	«create»
+message	sync	_STARTER_	A
+participant	0	_STARTER_
+participant	1	A	A
+participant	2	Missing Constructor	Missing Constructor
+type	zenuml
