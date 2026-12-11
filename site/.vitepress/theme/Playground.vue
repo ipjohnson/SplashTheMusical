@@ -6,6 +6,7 @@ import { examples } from './playground-examples.js'
 import PlaygroundSvg from './PlaygroundSvg.vue'
 import AnimationBar from './AnimationBar.vue'
 import { loadFont } from './fonts.js'
+import { animatedPng } from './animation/animated-png.js'
 
 const themes = ['default', 'neutral', 'dark', 'forest', 'base']
 const views = [
@@ -28,6 +29,9 @@ const gutter = ref()
 // STM's svg element, whose animation the control bar drives. mermaid.js ignores the animation block and draws the
 // final state.
 const stmSvg = shallowRef(null)
+const animated = computed(() => !!stmSvg.value?.querySelector(':scope > metadata.stm-animation'))
+// The animated PNG being written: its progress, or the reason it failed.
+const exporting = reactive({ busy: false, text: '' })
 
 const stm = reactive({ state: 'loading', loaded: 0, busy: false, result: undefined, message: '' })
 const mjs = reactive({ state: 'loading', version: '', busy: false, svg: '', error: '', total: 0 })
@@ -76,9 +80,16 @@ let worker
 let started
 let settle
 let requests = 0
+// The frames the worker is writing for an animated PNG, which a restart of the worker refuses.
+let frameRequest
+let frameRequests = 0
+// Frames per second of an animated PNG.
+const fps = 20
 
 function startWorker() {
 	stm.state = 'loading'
+	frameRequest?.reject(new Error('STM was restarted.'))
+	frameRequest = undefined
 	let resolve
 	started = new Promise(r => (resolve = r))
 	worker = new Worker(withBase('/playground/worker.js'), { type: 'module' })
@@ -96,6 +107,9 @@ function startWorker() {
 		} else if (data.kind === 'result' && data.id === requests) {
 			stm.result = data
 			settle?.()
+		} else if (data.kind === 'frames' && data.id === frameRequest?.id) {
+			frameRequest.resolve(data)
+			frameRequest = undefined
 		}
 	}
 	worker.onerror = event => failed(event.message || 'The worker did not start.')
@@ -258,6 +272,37 @@ function download() {
 	link.download = 'stm.svg'
 	link.click()
 	URL.revokeObjectURL(link.href)
+}
+
+function frames(request) {
+	return new Promise((resolve, reject) => {
+		frameRequest = { id: ++frameRequests, resolve, reject }
+		worker.postMessage({ kind: 'frames', id: frameRequests, ...request, svgId: 'stm-playground', fps })
+	})
+}
+
+async function downloadApng() {
+	if (exporting.busy) return
+	Object.assign(exporting, { busy: true, text: 'Drawing the frames' })
+	try {
+		const result = await frames({ source: source.value, theme: theme.value })
+		if (!result.ok) throw new Error(result.message)
+		const bytes = await animatedPng({
+			...result,
+			fps,
+			background: dark.value ? '#1b1b1f' : '#ffffff',
+			fontUrl: face => withBase(`/playground/fonts/LiberationSans-${face}.ttf`),
+			progress: (done, total) => (exporting.text = done < total ? `Frame ${done} of ${total}` : 'Writing the PNG'),
+		})
+		const link = document.createElement('a')
+		link.href = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }))
+		link.download = 'stm.png'
+		link.click()
+		URL.revokeObjectURL(link.href)
+		Object.assign(exporting, { busy: false, text: '' })
+	} catch (error) {
+		Object.assign(exporting, { busy: false, text: `No image: ${error?.message ?? error}` })
+	}
 }
 
 const report = computed(() => {
@@ -473,6 +518,14 @@ onBeforeUnmount(() => {
 					<template v-if="stm.result?.ok && !nothingDrawn">
 						<button class="pg-report" @click="copySvg">{{ copied === 'svg' ? 'Copied' : "Copy STM's SVG" }}</button>
 						<button class="pg-report" @click="download">Download STM's SVG</button>
+						<span v-if="exporting.text" class="pg-fact">{{ exporting.text }}</span>
+						<button
+							v-if="animated"
+							class="pg-report"
+							:disabled="exporting.busy"
+							title="An animated PNG that loops, for a chat, a pull request or a README. A viewer that does not play it shows the final state."
+							@click="downloadApng"
+						>Download animated PNG</button>
 					</template>
 					<a class="pg-report" :href="report" target="_blank" rel="noopener">Report a difference</a>
 				</footer>

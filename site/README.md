@@ -58,6 +58,14 @@ compression, and `#case=<hash>` reads a source of the comparison data, which a c
 playground" button links to. "Report a difference" opens the comparison issue form with the case `playground`, which
 `tools/site/label-issue.mjs` gives no type label because it names no corpus case.
 
+"Download animated PNG" shows for an animated source and writes the animation as an APNG that loops. The worker's
+`Playground.Frames` gives `FrameAt` 20 times a second and at the end of the cycle. `theme/animation/animated-png.js`
+draws each still on a canvas, with the fonts inlined because an SVG drawn as an image cannot use the page's, and
+`theme/animation/apng.js` writes the PNG with no dependency. The final state is the default image outside the
+animation, so a viewer that does not play APNG shows the whole diagram. Each frame is cut to where it differs from the
+one before, and the final state shows for `hold` before the next loop. An APNG loops from its first frame, so the intro plays
+again each time. `tools/site/apng.test.mjs` reads the writer's chunks back.
+
 ## Animated diagrams
 
 `guide/animation.md` shows animated diagrams with a control bar. Its examples are `public/animation/<name>.svg`, which
