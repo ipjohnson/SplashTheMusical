@@ -7,7 +7,6 @@ import AnimatedDiagram from './AnimatedDiagram.vue'
 import './compare.css'
 import './playground.css'
 import './animation.css'
-import './home.css'
 
 export default {
 	extends: DefaultTheme,

@@ -1,22 +1,63 @@
-/* At desktop widths the home page's poster fills the column to the right of the headline. Below 960px VitePress puts
-   it above the headline at its own sizes. */
-@media (min-width: 960px) {
-	.VPHero.has-image .image-container {
-		transform: none;
-		align-items: center;
-	}
-
-	.VPHero.has-image .image-src {
-		position: static;
-		transform: none;
-		width: 100%;
-		max-width: 560px !important;
-		max-height: none !important;
-		height: auto;
-		border-radius: 12px;
-	}
-
-	.VPHero.has-image .main {
-		padding-right: 48px;
+.neon-home { background: #090d1a; color: #fff7df; font: 16px/1.5 Arial, sans-serif; }
+header, footer, nav, .controls, .look-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+header, footer { padding: 1rem 6vw; }
+header > a { color: #dcff57; font: bold italic 1.4rem Georgia, serif; }
+a:hover { text-decoration: underline; }
+.scene { position: sticky; top: 0; isolation: isolate; display: grid; align-content: center; gap: 2rem; min-height: 85svh; padding: 6vh 6vw; overflow: hidden; }
+.scene + .scene { border-radius: 2rem 2rem 0 0; border-top: 1px solid #556476; box-shadow: 0 -15px 55px #02041066; }
+.poster { background: radial-gradient(ellipse at 20% 50%, #243357, #081724 65%); }
+.skyline { position: absolute; z-index: -1; inset: 0 0 0 auto; width: 66%; height: 100%; object-fit: cover; object-position: center 28%; mask-image: linear-gradient(90deg, transparent, black 32%); }
+.medium { text-transform: uppercase; letter-spacing: .2em; color: #80ffe4; font: 600 .8rem monospace; }
+h1 { margin: 1.5rem 0; color: #e1ff57; font: italic 1000 clamp(5rem, 14vw, 14rem)/.8 'Arial Black', Arial, sans-serif; letter-spacing: -.1em; text-transform: uppercase; text-shadow: 2px 4px #06564f; }
+h1 em { display: block; margin-left: 1.5em; color: #fff3d2; font: italic clamp(3rem, 6vw, 6rem)/1 Georgia, serif; letter-spacing: -.08em; text-transform: none; }
+h2 { font: italic clamp(2.6rem, 6vw, 6rem)/1.05 Georgia, serif; letter-spacing: -.06em; }
+.ticket { display: inline-block; padding: .65em 1.1em; border-radius: .4rem; background: #dcff57; color: #152320; font-weight: bold; }
+.billing .ticket { margin: 1rem 1rem 0 0; }
+.signal { background: radial-gradient(ellipse at 65% 90%, #263c59, transparent 65%), #091421; }
+.console { border: 1px solid #485066; border-radius: .8rem; overflow: hidden; background: radial-gradient(#354152 1px, transparent 1px) 0 0 / 15px 15px, #0b1423; }
+.controls { background: #101725; padding: .65rem 1rem; font: .9rem monospace; }
+.console svg { width: 100%; max-height: 32vh; }
+.console text { fill: #fff7df; text-anchor: middle; }
+.messages text { fill: #a1d3d4; font: 12px monospace; }
+.lighting { background: radial-gradient(at top right, #33214b, transparent 65%), #090d1a; }
+.looks { display: flex; border: 1px solid #876f99; padding: .2rem; border-radius: 2rem; }
+.looks button { padding: .3rem .85rem; border-radius: inherit; }
+.looks [aria-pressed=true] { background: #df9aff; color: #211029; }
+.sample { width: 100%; height: clamp(180px, 40vh, 400px); object-fit: contain; background: #080710; border: 1px solid #624679; border-radius: .7rem; }
+.backstage { grid-template-columns: 1fr 1.4fr; align-items: center; background: #161a2d; }
+.backstage p { margin-top: 1rem; }
+.backstage figure { background: var(--vp-c-bg); color: var(--vp-c-text-1); min-width: 0; }
+footer { position: relative; background: #090d1a; }
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.skyline { animation: drift linear both; animation-timeline: scroll(root); animation-range: 0 80vh; }
+		.billing { animation: fade linear both; animation-timeline: scroll(root); animation-range: 0 80vh; }
 	}
 }
+@keyframes drift { to { transform: translateY(5%) scale(1.1); } }
+@keyframes fade { to { transform: translateY(-3rem); opacity: .35; } }
+@media (max-width: 700px) {
+	header, nav { gap: .65rem; }
+	header { flex-wrap: wrap; }
+	.skyline { width: 100%; opacity: .5; }
+	.look-heading { align-items: start; flex-direction: column; }
+	.backstage { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce), (max-height: 500px) {
+	.scene { position: relative; }
+}
+.skip { position: absolute; z-index: 2; padding: .5em; background: #101725; transform: translateY(-110%); }
+.skip:focus { transform: none; }
+.scroll-pulse { display: none; }
+@supports (animation-timeline: scroll()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.scroll-pulse {
+			display: block;
+			offset-path: path('M118 70 H560 V125 H75 V92');
+			animation: trace linear both;
+			animation-timeline: scroll(root);
+			animation-range: 10vh 90vh;
+		}
+	}
+}
+@keyframes trace { to { offset-distance: 100%; } }
