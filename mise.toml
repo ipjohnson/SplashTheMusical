@@ -435,8 +435,8 @@ run = [
 ]
 
 [tasks.site-test]
-description = "Test the site's snapshot, parity table, issue labelling and issue list scripts, the playground's mermaid version and the animation controller"
-run = "node --test tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/site/animation.test.mjs"
+description = "Test the site's snapshot, parity table, issue labelling and issue list scripts, the playground's mermaid version, the animation controller and the APNG writer"
+run = "node --test tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/site/animation.test.mjs tools/site/apng.test.mjs"
 
 [tasks.site-snapshot]
 description = "Add a snapshot of the local L4 rasters to site/public/data, for mise run site-dev, with the label differences when label-report wrote them. Run raster with STM_RASTER_DIR=.artifacts/stm/raster first"
