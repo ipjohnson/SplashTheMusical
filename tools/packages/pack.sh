@@ -18,6 +18,7 @@ version=$(dotnet msbuild src/SplashTheMusical/SplashTheMusical.csproj -getProper
 for entry in \
 	"SplashTheMusical:MIT" \
 	"SplashTheMusical.Layout:MIT" \
+	"SplashTheMusical.Common:MIT" \
 	"SplashTheMusical.Layout.Sugiyama:MIT" \
 	"SplashTheMusical.ReindeerRenderingKernel:EPL-2.0 OR GPL-3.0-or-later"; do
 	id=${entry%%:*}

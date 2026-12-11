@@ -1194,3 +1194,11 @@ a scale of 1, because Chromium rounds a font's ascent and descent in device pixe
 the `y` of the alphabetic baseline of the element's first character, after `dy`, `dominant-baseline` and
 `alignment-baseline` have moved it. `getStartPositionOfChar` leaves the baseline shift out, so the script reads the top
 of the character's cell from `getExtentOfChar` and subtracts that of the same font drawn on the baseline 0.
+
+## The stable sort fixture
+
+`stable-sort-fixture.mjs` writes `tests/SplashTheMusical.Tests/Fixtures/StableSort/comparisons.txt`, which
+`StableSortTests` holds `StableSort` to. `mise run stable-sort-fixture` runs it. It runs GWT's compiled merge sort, the
+functions `insertionSort`, `merge_1` and `mergeSort_0` of the pinned elkjs's `lib/elk-worker.js`, on lists of ids with
+a key each. A line holds the comparer, the keys, each comparison asked as `left,right` in order, and the sorted ids. The
+comparer `keys` subtracts the keys, and `cycle` orders them modulo 3 as a cycle, which is not a total order.
