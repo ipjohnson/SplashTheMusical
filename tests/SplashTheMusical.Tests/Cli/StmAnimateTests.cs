@@ -72,7 +72,7 @@ public class StmAnimateTests
 	[Test]
 	public void ResolvePrintsEachTrackWithItsTimesAndElements()
 	{
-		const string Source = "---\nanimation:\n  preset: trace\n  tracks:\n    - target: class:hot\n      stroke: [{ at: 0s, value: red }, { at: 1s, value: inherit, ease: ease-in }]\n---\nflowchart LR\n  A e1@--> B:::hot\n  B --> C:::hot\n";
+		const string Source = "---\nanimation:\n  preset: walk\n  tracks:\n    - target: class:hot\n      stroke: [{ at: 0s, value: red }, { at: 1s, value: inherit, ease: ease-in }]\n---\nflowchart LR\n  A e1@--> B:::hot\n  B --> C:::hot\n";
 
 		var (code, stdout, _) = Run(Source, "animate", "--resolve");
 
@@ -115,7 +115,7 @@ public class StmAnimateTests
 		JsonNode.DeepEquals(endings[0]!["steps"], resolved["steps"]).Should().BeTrue(stdout);
 		JsonNode.DeepEquals(endings[0]!["tracks"], resolved["tracks"]).Should().BeTrue(stdout);
 		endings[1]!["tracks"]!.AsArray().Select(t => t!["property"]!.GetValue<string>()).Should().Contain("role").And.Contain("badge");
-		JsonNode.Parse(Run("---\nanimation: trace\n---\nflowchart LR\n  A --> B\n", "animate", "--resolve").Stdout)!["endings"].Should().BeNull();
+		JsonNode.Parse(Run("---\nanimation: walk\n---\nflowchart LR\n  A --> B\n", "animate", "--resolve").Stdout)!["endings"].Should().BeNull();
 	}
 
 	[Test]

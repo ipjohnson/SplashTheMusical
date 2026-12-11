@@ -185,20 +185,27 @@ settings. A key in `@{ }` was not chosen, because only flowchart nodes and edges
 
 ### Presets
 
-A preset is one word, or a map with `preset` and its options.
+A preset is a whole story: what is on screen at the start, the order, the actions each step combines, each step's
+caption and what loops. Its name says what the viewer learns, and each diagram type tells it with its own actions. A
+preset is one word, or a map with `preset` and its options.
 
-| Preset | What it does |
-|---|---|
-| `auto` | Plays the story that fits the diagram's type, as [auto](#auto) gives it. |
-| `build` | Starts empty and shows each element in the diagram's natural order. |
-| `trace` | Shows the whole diagram and runs a dot along each edge, one edge per step, in the order the source declares the edges, with the edge highlighted during its step. |
-| `flow` | Shows the whole diagram and marches dashes along every edge for the whole cycle. It has one step. |
-| `pulse` | Shows the whole diagram and pulses each node's outline in natural order. |
-| `play` | Draws each edge or message from its sender to its receiver, one per step: a graph's edges in the order the source declares them, a sequence diagram's messages in natural order, each with the notes and activations that come with it. On a git graph, each commit lands in its own step, the arrows into it drawing first. |
+The five stories answer five questions. `walk`, `build` and `tour` have steps, which a host shows as "Step 3 of 6".
+`point` and `flow` are standing effects, as [highlights](#highlights) are: `point` has no steps, and `flow` plays as
+one step.
+
+| Preset | The viewer's question | Steps | What plays |
+|---|---|---|---|
+| `walk` | What happens, in order? | Yes | One hop per step, in the order things happen. On a type with links, a dot travels each link in the order the source declares them, with the link highlighted during its step. On a sequence or ZenUML diagram and a C4 dynamic diagram, each message or numbered relation draws from its sender to its receiver, with the notes and activations that come with it. On a state diagram, a `run` of each transition. On a gantt chart, a `sweep` through the plan. On a git graph, each commit lands, the arrows into it drawing first. On a timeline and a journey, each period or task arrives, as `build` shows it. |
+| `build` | What is it made of? | Yes | Starts empty and shows each element in the diagram's natural order. |
+| `tour` | What is each part? | Yes | Shows the whole diagram and raises each node's outline in natural order, or lights each message of a sequence diagram. |
+| `point` | Where should I look? | No | The standing highlight `auto` gives a type with something to pick: a journey's lowest-scored task as `fail`, a kanban board's busiest column, a mindmap's or a tree view's root, a chart's biggest entry, a treemap's biggest tiles, a Venn diagram's labelled overlaps or else its biggest sets, a packet's widest fields and a sankey diagram's biggest flows. On another type it reports `OptionNotApplicable`. |
+| `flow` | Which way does it move? | One | Shows the whole diagram and marches dashes along every edge for the whole cycle. |
+
+`auto` picks the story that fits the diagram's type, as [auto](#auto) gives it.
 
 ```yaml
 animation:
-  preset: trace
+  preset: walk
   path: [Client, API, Cache, DB]
   stepDuration: 0.6s
 ```
@@ -218,31 +225,32 @@ actions, given under [step labels](#step-labels). In steps, the presets are:
 
 | Preset | Its steps | With `path` |
 |---|---|---|
+| `walk` | `travel` of each edge in source order. Edges without an id are named `A-->B`, so parallel ones travel together. On a sequence or ZenUML diagram, `play` of each position's message with `show` of its notes and activations. On a C4 dynamic diagram, `play` of each relation in source order. On a git graph, `play` of each position's commit. On a state diagram, a `run` of each transition in source order. On a gantt chart, a `sweep` per position, each to the start of the next position's tasks and the last to the plan's end. On a timeline and a journey, `show` of each position's elements | `travel` of the edges between each two nodes of the route. On a sequence, ZenUML or C4 dynamic diagram and a git graph, `play` of the links between each two nodes or participants. On a state diagram, a `run` of each transition of the route |
 | `build` | `show` of each position's elements | `show` of the route's first node, then of each next node with the edges to it. On a sequence diagram, `show` of the messages between each two participants of the route |
-| `trace` | `travel` of each edge in source order. Edges without an id are named `A-->B`, so parallel ones travel together | `travel` of the edges between each two nodes of the route |
+| `tour` | `highlight` of each position's nodes, or of each message on a sequence diagram | `highlight` of each node of the route, or of the messages between each two participants |
+| `point` | No steps, and the highlights `auto` picks | As without |
 | `flow` | One step, `flow` of every edge | One step, `flow` of the route's edges |
-| `pulse` | `highlight` of each position's nodes, or of each message on a sequence diagram | `highlight` of each node of the route, or of the messages between each two participants |
-| `play` | `play` of each edge in source order. On a sequence or ZenUML diagram, `play` of each position's message with `show` of its notes and activations. On a git graph, `play` of each position's commit | `play` of the links between each two nodes or participants of the route |
 
 `only` leaves out the elements it does not name, and each step it leaves empty. `from` applies to `auto`, `build` and
-`pulse` on a graph, and to `play` on a git graph, and only without `path`.
+`tour` on a graph, and to `walk` on a git graph, and only without `path`.
 
 ### Auto
 
 `auto` becomes one of the other presets, so an author animates a diagram with one word and gets the story its type
-tells. `auto` builds only a timeline, whose story is its periods arriving in turn.
+tells. `auto` builds only a timeline, whose story is its periods arriving in turn. A type whose `auto` is a highlight
+plays what `point` plays.
 
 | Type | `auto` becomes |
 |---|---|
 | Flowchart, block, use case, agentflow, class, ER, requirement | `flow` along the longest path from a starting node |
-| Sequence, ZenUML | `play`: each message drawn from its sender to its receiver, in natural order, with its notes and activations |
-| State | A `run` of each transition in the order the source gives them, one per step |
-| Gantt | A `sweep` through the plan, a step per position of the natural order, each to the start of the next position's tasks and the last to the plan's end |
+| Sequence, ZenUML | `walk`: each message drawn from its sender to its receiver, in natural order, with its notes and activations |
+| State | `walk`: a `run` of each transition in the order the source gives them, one per step |
+| Gantt | `walk`: a `sweep` through the plan, a step per position of the natural order, each to the start of the next position's tasks and the last to the plan's end |
 | Timeline | `build`: each period with its events, along the axis |
 | Journey | No steps, and the highlight `lowest` as `fail`: the lowest-scored tasks ringed and breathing |
 | Architecture, C4 other than dynamic | `flow` along the longest path from a starting node, as a flowchart's |
-| C4 dynamic | `play` of each relation in the order it numbers them, one per step |
-| Git graph | `play` of each commit in the order it lands, one per step |
+| C4 dynamic | `walk`: each relation drawn in the order it numbers them, one per step |
+| Git graph | `walk`: each commit landing in the order it lands, one per step |
 | Kanban | No steps, and the highlight `node` on the busiest column, the first with the most cards |
 | Mindmap, tree view | No steps, and the highlight `node` on the root |
 | XY chart | No steps, and the highlight `biggest`: the biggest bars ringed and breathing. A chart without bars builds |
@@ -295,7 +303,7 @@ the layered engine, and `stm animate --expand` needs no layout.
 | Railroad | Each rule in source order, in one position with its boxes. |
 | Event modeling | Each frame in source order, the order the diagram places them from the left. A frame comes with the relations into it, and a lane with its first frame. |
 
-A preset counts one step per position in this order, so elements at the same position run together. `trace` is the
+A preset counts one step per position in this order, so elements at the same position run together. `walk` is the
 exception on graphs: it takes the edges in the order the source declares them, because an author writes a request
 path in the order it happens, and breadth first would run a request and its response in one step.
 
@@ -814,7 +822,7 @@ rect's centre.
 
 The browser check holds the architecture cases on a diagram without a group. Chromium draws a group it animates at a
 sub-pixel offset of its own, and a group's frame puts an architecture diagram's view box on a half pixel, which widens
-a faded edge by a pixel. It leaves out `pulse`, whose scaled titles Chromium draws a little softer than `FrameAt`. It
+a faded edge by a pixel. It leaves out `tour`, whose scaled titles Chromium draws a little softer than `FrameAt`. It
 holds one C4 case, `c4/context-steps`, whose motion crosses no label: the attribute output places a C4 label, which
 has `dominant-baseline="middle"` and a `tspan` with `alignment-baseline="mathematical"`, up to a pixel from where
 Chromium draws it, and draws a relation's italic technology upright, as flutter_svg does. `AnimationArchitectureC4Tests`
@@ -823,7 +831,7 @@ holds the other forms.
 ### Git graphs
 
 A git graph tells its story commit by commit. Its commits land in the order the db numbers them, each after the arrows
-into it have drawn, and `auto` and `play` land each one in its own step:
+into it have drawn, and `auto` and `walk` land each one in its own step:
 
 ```yaml
 animation:
@@ -1847,7 +1855,7 @@ AgentDriver builds its browser and Flutter viewers against these files, before S
 | [`docs/animation/manifest.schema.json`](animation/manifest.schema.json) | The manifest of `AnimatedSvg`, and the bundle `AnimatedSvg.WriteBundle` writes |
 | [`docs/animation/metadata.schema.json`](animation/metadata.schema.json) | The JSON of the `metadata` element of the stylesheet output |
 | `tests/SplashTheMusical.Tests/Fixtures/Animation/request-flow.*` | A request-flow flowchart written with `steps:` and labels: its source, its manifest and its steps |
-| `tests/SplashTheMusical.Tests/Fixtures/Animation/request-sequence.*` | The same flow as a sequence diagram with `animation: trace` |
+| `tests/SplashTheMusical.Tests/Fixtures/Animation/request-sequence.*` | The same flow as a sequence diagram, with steps that `travel` each message in turn |
 
 A change to one of these files, or to the rules of this document they follow, is a change of the contract the viewers
 depend on. Its pull request says so, and says why.
@@ -1906,17 +1914,17 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   `sequence/play-note`, `zenuml/play` and `zenuml/auto`. `AnimationArchitectureC4Tests` holds architecture and C4
   diagrams: their edges by either end, `auto` and `build`, the problems, a C4 dynamic diagram's numbered relations and
   ranges, both outputs, a still diagram's markup and a service's centre in the manifest, and the browser check draws
-  `architecture/auto`, `build`, `trace`, `play`, `steps` and `highlights`, and `c4/context-steps`. `AnimationGitTests`
+  `architecture/auto`, `build`, `walk`, `steps` and `highlights`, and `c4/context-steps`. `AnimationGitTests`
   holds git graphs: commits that land with the arrows into them, `build`, `play` of a range by number, id or message,
   `from`, a commit that shows already, the problems, a note below or right of the graph, both outputs and a still
-  graph's markup, and the browser check draws `git/auto`, `build`, `pulse` and `steps`. `AnimatedSvgTests`
+  graph's markup, and the browser check draws `git/auto`, `build`, `tour` and `steps`. `AnimatedSvgTests`
   holds the fixtures' manifests, the rules of `manifest.schema.json` on every preset of both types and on tracks of
   each property, the base and the layers stacked in manifest order against the still's elements in order, byte for
   byte, `FrameAt` at sampled times and `FrameAtStep` at each step,
   the limits, the deadline, the token and the allocations of `Render`, and that `Render` of a still diagram allocates
   no more than `RenderSvg`. `StmRenderAnimatedTests` holds `stm render`, `--animated` and `--bundle`.
   `AnimationGraphTypesTests` holds the class, ER and requirement diagrams: their targets, natural order and auto, each
-  preset and highlights in both outputs on a corpus case of each, and the `FrameAt` stills of a build, a trace and
+  preset and highlights in both outputs on a corpus case of each, and the `FrameAt` stills of a build, a walk and
   highlights. `AnimationBlockUsecaseAgentflowTests` holds the block, use case and agentflow diagrams: their routes and
   `|text|`, their natural order and auto, and both outputs and the frames of a corpus case of each.
   `AnimationTimeTypesTests` holds the gantt chart, the timeline and the journey: their names and numbers,
@@ -1937,9 +1945,11 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   `ishikawa/auto`, `ishikawa/steps`, `cynefin/auto`, `cynefin/steps`, `cynefin/highlights`,
   `wardley/auto`, `wardley/build`, `wardley/steps`, `swimlane/auto` and `swimlane/steps`.
   `AnimationRailroadEventModelingTests` holds the railroad and event modeling diagrams: their names, natural order,
-  auto and `trace`, `expand` and `focus` on a rule, the extents of a scaled rule, and both outputs on two corpus cases
+  auto and `walk`, `expand` and `focus` on a rule, the extents of a scaled rule, and both outputs on two corpus cases
   of each, and the browser check draws `railroad/auto`, `railroad/steps`, `eventmodeling/auto` and
   `eventmodeling/steps`.
+  `AnimationPresetNamesTests` holds the presets' names: `walk` on each type whose story in order is not a graph's,
+  `point` on each type with something to pick, and the names that are no preset.
   `AnimationSkillTests` parses each `mermaid` example of the agent skill and fails on a diagnostic or a problem, and
   fails when the skill has no table row for a preset or an action the reader takes.
 
@@ -1962,7 +1972,7 @@ Each of these changes only an expansion or a host's default, so reversing it cha
 | Question | Decision | Why | To reverse it |
 |---|---|---|---|
 | Whether `build` shows a sequence diagram's participants at the start or each with its first message | At the start, as no step | A step of only participants carries no message, and the lifelines frame what follows | Change the sequence expansion and its tests |
-| Whether a graph's natural order follows the source's edge order or breadth first | Breadth first for `build` and `pulse`, source edge order for `trace` | A reveal reads best in waves from the roots, and a request path is written in the order it happens | Change the graph expansions and their tests |
+| Whether a graph's natural order follows the source's edge order or breadth first | Breadth first for `build` and `tour`, source edge order for `walk` | A reveal reads best in waves from the roots, and a request path is written in the order it happens | Change the graph expansions and their tests |
 | Whether `RenderedSvg.Animation` holds separate strings or one JSON document | Separate strings in `AnimatedSvg`, with `WriteBundle` for one document | A host can cache the SVGs, and the one-document form costs a method | Change the return type before the API ships, or add the other form beside it after |
 | Whether a diagram plays on load | It plays, unless the host sets `AnimationOptions.Autoplay = false` | AgentDriver wants its diagrams moving in a chat, and a host that wants a still start has the option | Change the default of `AnimationOptions.Autoplay` and its tests. The metadata, the manifest and the controller follow it |
 | Whether a diagram repeats unless the source says otherwise | It loops, holding the final state for `hold` and returning to the end of the intro without a fade | A moving diagram that stops after one cycle leaves a reader who looked late with a still | Change the reader's default of `loop`, the expansion's `loop: false` and their tests |
@@ -1971,7 +1981,7 @@ Each of these changes only an expansion or a host's default, so reversing it cha
 | Whether a diagram without autoplay shows its final state or its first frame before Play | Its final state | A reader who never presses Play sees the whole diagram, as in mermaid.js, and a host that wants the first frame seeks to 0 | Change the paused delay in the CSS writer and the controller's start |
 | How `highlight` raises a node's outline | A `scale` pulse, held until the next step begins | `stroke-width` has no `inherit`, and the expansion does not know the stroke width the render gives, so it could not end on it | Change the `highlight` expansion and its tests |
 | What `flow` draws before its step | The dashes, still, from the start of the cycle | Before its first keyframe a track holds that keyframe's value, and the expansion does not know the edge's own dash | Change the `flow` expansion and its tests |
-| What `pulse` highlights on a sequence diagram | Each message | Its natural order is the messages, and participants are no step | Change the sequence expansion and its tests |
+| What `tour` highlights on a sequence diagram | Each message | Its natural order is the messages, and participants are no step | Change the sequence expansion and its tests |
 | How `mark` colours a node | A ring around its box and a glyph, not its fill and outline | A ring and a glyph are an overlay both players draw alike, and a node's own paint would have to keep its label readable on every role's tint | Change `StateDrawing` and its tests |
 | What `clear` removes | The mark, the badge, the count and the meter, and the count's next roll starts from 0 | One word to reset a node is easier to write than one per state | Change the `clear` expansion and its tests |
 | How `hang` shows the wait | `warn`'s ring and a count of milliseconds rolling through three quarters of the step | A count is a state both players already draw, and ending it before the step's end puts the wait in the step's still | Change the `hang` expansion and its tests |
@@ -1985,7 +1995,7 @@ Each of these changes only an expansion or a host's default, so reversing it cha
 | How a close focus moves the view | A `view` member of the manifest and a group around the stylesheet output's drawing, not `translate` and `scale` on each layer | The base and the `static:<n>` layers do not move, and parts no target names, such as notes, must zoom with the rest | Lower it to tracks on every layer, which needs the base and the static layers to take tracks |
 | Where a callout goes | Clear of the diagram's box, on the first side of right, left, above and below whose leader crosses no node | A callout over the diagram would cover what it explains | Change `AttentionDrawing.PlaceCallout` and its tests |
 | How the manifest carries another ending | A whole manifest of its own per ending, with its own base and layers, not one set of layers with a track list per ending | Each ending lowers its states to overlays and places its callouts by its own tracks, so one set of layers would draw an ending other than its stylesheet output and `FrameAt` | Lower the union of the endings' tracks once and give each ending its tracks over the shared layers, in `Render` and the manifest's writer |
-| What `auto` plays on a sequence or ZenUML diagram | `play` of each message with its notes and activations, not `trace` | A sequence diagram's story is its messages arriving, and a dot along a line already drawn tells less | Change `Auto` of `SequenceModule` and `ZenUmlModule` and their tests |
+| What `auto` plays on a sequence or ZenUML diagram | `walk`, a `play` of each message with its notes and activations, not a `travel` of each | A sequence diagram's story is its messages arriving, and a dot along a line already drawn tells less | Change `Auto` of `SequenceModule` and `ZenUmlModule` and their tests |
 | Where a note's bracket goes | Right of the diagram, past its state margin, not beside the span's messages | A bracket beside the messages would cross the lifelines and notes right of them | Change `AttentionDrawing.PlaceNote` and its tests |
 | How long a note lasts | Until the next step begins, as a callout does | A note explains the step it is written in | Change the `note` expansion and its tests |
 | When a mark of a played link shows | From the middle of the link's share of the step | A mark from the step's begin colours a line not drawn yet, and one from the share's end misses the step's still when the link is the last | Change the `landed` times in `Generate` and their tests |

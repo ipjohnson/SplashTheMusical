@@ -40,14 +40,16 @@ by domain and then each transition, and a Wardley map and a swimlane flow along 
 railroad diagram shows each rule with its boxes in turn, and an event modeling diagram each frame from the left with
 the relations into it.
 
+A preset is a whole story, named by what the viewer learns. Each type tells it with its own actions.
+
 | Preset | What it does |
 |---|---|
 | `auto` | The story of the type, as above. Use it when the user asks for animation and nothing more. |
-| `build` | Starts empty and shows the diagram piece by piece. It tells no story, so prefer steps. |
-| `trace` | A dot along each edge or message, one per step, in source order. |
-| `flow` | Dashes marching along every edge. |
-| `pulse` | Each node's outline pulses in turn. |
-| `play` | Each edge or message drawn from its sender to its receiver, one per step. On a git graph, each commit lands, the arrows into it drawing first. |
+| `walk` | What happens, in order: one hop per step. A dot along each link in source order, each message or C4 dynamic relation drawn in turn, a run of each state transition, a gantt chart's sweep, each commit of a git graph landing, or each period of a timeline or task of a journey arriving. |
+| `build` | What it is made of: starts empty and shows the diagram piece by piece. It tells no story, so prefer steps. |
+| `tour` | What each part is: each node's outline pulses in turn, or each message lights. |
+| `point` | Where to look: no steps, and the standing highlight `auto` gives a journey, kanban board, mindmap, tree view, chart, treemap, Venn diagram, packet or sankey diagram. Other types have nothing for it to pick. |
+| `flow` | Which way it moves: dashes marching along every edge. |
 
 A preset takes `path: A -> B -> C` to run only along that route, and `stepDuration`, `loop: false` and `hold`.
 

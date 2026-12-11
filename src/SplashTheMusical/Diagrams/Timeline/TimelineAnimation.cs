@@ -33,7 +33,7 @@ internal static class TimelineAnimation
 			elements.Add((SectionPrefix, new ScopeElement(new AnimationElement(SectionId(i), AnimationElementKind.Group), null, document.Sections[i].Text.Trim(), null, null, [])));
 		}
 
-		return AnimationScope.Numbered("timeline", "period", Hint, elements, notesBelow: document.Direction != TimelineDirection.TopDown);
+		return AnimationScope.Numbered("timeline", "period", Hint, elements, notesBelow: document.Direction != TimelineDirection.TopDown, arrives: true);
 	}
 
 	/// <summary>Each period a position, in the order they are drawn, and each section with its first period.</summary>
