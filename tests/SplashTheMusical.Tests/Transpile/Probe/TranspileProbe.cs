@@ -34,7 +34,7 @@ internal static class TranspileProbe
 		16 => JavaMaths(),
 		17 => RandomLongs(),
 		18 => Model(),
-		_ => Import(),
+		_ => ImportAndExport(),
 	};
 
 	private static int Mix(int sum, int value) => unchecked(sum * 31 + value);
@@ -496,7 +496,7 @@ internal static class TranspileProbe
 	/// ELK's import and export twice on one scratch: a root with a leaf, a separate container and an including container
 	/// with a nested one, edges between levels with labels, the runs in ELK's order, and each export's numbers.
 	/// </summary>
-	private static int Import()
+	private static int ImportAndExport()
 	{
 		var scratch = new RrkScratch();
 		var graph = scratch.Graph;
