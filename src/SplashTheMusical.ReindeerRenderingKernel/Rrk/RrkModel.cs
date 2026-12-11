@@ -52,6 +52,9 @@ internal sealed partial class RrkModel
 	public double[] GraphOffsetY = new double[FirstLength];
 	public double[] GraphPadding = new double[FirstLength * 4];
 
+	/// <summary>The graph's <c>spacing.portsSurrounding</c>, which mermaid sets to one value on every side.</summary>
+	public double[] GraphPortsSurrounding = new double[FirstLength];
+
 	/// <summary>Each graph's value of each <see cref="SpacingOption"/>, at the graph's id times <see cref="SpacingOptions"/>.</summary>
 	public double[] GraphSpacing = new double[FirstLength * SpacingOptions];
 
@@ -113,6 +116,7 @@ internal sealed partial class RrkModel
 		GraphOffsetX[graph] = 0.0;
 		GraphOffsetY[graph] = 0.0;
 		Array.Fill(GraphPadding, 0.0, graph * 4, 4);
+		GraphPortsSurrounding[graph] = 0.0;
 		for (var option = 0; option < SpacingOptions; option++)
 		{
 			GraphSpacing[graph * SpacingOptions + option] = LayeredSpacings.Defaults[option];
@@ -210,6 +214,7 @@ internal sealed partial class RrkModel
 		_graphConsidersModelOrder[target] = _graphConsidersModelOrder[source];
 		_graphUnnecessaryBendpoints[target] = _graphUnnecessaryBendpoints[source];
 		Array.Copy(GraphPadding, source * 4, GraphPadding, target * 4, 4);
+		GraphPortsSurrounding[target] = GraphPortsSurrounding[source];
 		Array.Copy(GraphSpacing, source * SpacingOptions, GraphSpacing, target * SpacingOptions, SpacingOptions);
 		Array.Copy(_graphSpacingSet, source * SpacingOptions, _graphSpacingSet, target * SpacingOptions, SpacingOptions);
 	}
@@ -282,6 +287,7 @@ internal sealed partial class RrkModel
 		GraphOffsetX = RrkScratch.GrowDoubles(GraphOffsetX, length);
 		GraphOffsetY = RrkScratch.GrowDoubles(GraphOffsetY, length);
 		GraphPadding = RrkScratch.GrowDoubles(GraphPadding, length * 4);
+		GraphPortsSurrounding = RrkScratch.GrowDoubles(GraphPortsSurrounding, length);
 		GraphSpacing = RrkScratch.GrowDoubles(GraphSpacing, length * SpacingOptions);
 	}
 }

@@ -10,16 +10,18 @@ namespace SplashTheMusical.Layout.Rrk;
 /// A processor that is not built yet is a gap: it is in its graph's list and in the trace, and changes nothing. So far
 /// the built ones are <see cref="GraphTransformer"/>, the graph properties of <see cref="CompoundGraphPreprocessor"/>,
 /// <see cref="LongEdgeSplitter"/>, <see cref="PortSideProcessor"/>, <see cref="PortListSorter"/>,
-/// <see cref="SortByInputModelProcessor"/>, <see cref="InLayerConstraintProcessor"/> and <see cref="LongEdgeJoiner"/>,
-/// and P1 and P2 with the processors round them: <see cref="EdgeAndLayerConstraintEdgeReverser"/>,
-/// <see cref="DepthFirstCycleBreaker"/>, <see cref="LabelDummyInserter"/>, <see cref="LayerConstraintPreprocessor"/>,
-/// <see cref="NetworkSimplexLayerer"/>, <see cref="LayerConstraintPostprocessor"/> and
-/// <see cref="ReversedEdgeRestorer"/>. Those seven run only on a flat run, a separate container's or one whose root has
-/// no nested graph. On a nested run they are gaps still, because the compound graph preprocessor does not yet cut the
-/// edges across a container's border into segments, and the network simplex needs a graph without such edges.
-/// <c>ComponentsProcessor.combine</c> and <c>resizeGraph</c> of <see cref="DoLayout"/> are gaps too. So is
-/// <c>HierarchicalNodeResizingProcessor</c>, which in ELK moves a compound run's nodes back from their layers before
-/// the export, so the export of a flat compound run after P2 writes none of its nodes.
+/// <see cref="SortByInputModelProcessor"/>, <see cref="InLayerConstraintProcessor"/>, <see cref="LongEdgeJoiner"/>,
+/// <see cref="LabelAndNodeSizeProcessor"/>, <see cref="InnermostNodeMarginCalculator"/> and
+/// <see cref="LayerSizeAndGraphHeightCalculator"/>, and P1 and P2 with the processors round them:
+/// <see cref="EdgeAndLayerConstraintEdgeReverser"/>, <see cref="DepthFirstCycleBreaker"/>,
+/// <see cref="LabelDummyInserter"/>, <see cref="LayerConstraintPreprocessor"/>, <see cref="NetworkSimplexLayerer"/>,
+/// <see cref="LayerConstraintPostprocessor"/> and <see cref="ReversedEdgeRestorer"/>. Those seven run only on a flat
+/// run, a separate container's or one whose root has no nested graph. On a nested run they are gaps still, because the
+/// compound graph preprocessor does not yet cut the edges across a container's border into segments, and the network
+/// simplex needs a graph without such edges. <c>ComponentsProcessor.combine</c> and <c>resizeGraph</c> of
+/// <see cref="DoLayout"/> are gaps too. So is <c>HierarchicalNodeResizingProcessor</c>, which in ELK moves a compound
+/// run's nodes back from their layers before the export, so the export of a flat compound run after P2 writes none of
+/// its nodes.
 /// </remarks>
 internal sealed class ElkLayered
 {
@@ -29,6 +31,8 @@ internal sealed class ElkLayered
 	private readonly ComponentsProcessor _components = new ComponentsProcessor();
 	private readonly CompoundGraphPreprocessor _compoundPreprocessor = new CompoundGraphPreprocessor();
 	private readonly GraphTransformer _transformer = new GraphTransformer();
+	private readonly LabelAndNodeSizeProcessor _labelAndNodeSize = new LabelAndNodeSizeProcessor();
+	private readonly InnermostNodeMarginCalculator _innermostNodeMargins = new InnermostNodeMarginCalculator();
 	private readonly PortListSorter _portListSorter;
 	private readonly InLayerConstraintProcessor _inLayerConstraints = new InLayerConstraintProcessor();
 	private readonly EdgeAndLayerConstraintEdgeReverser _edgeReverser = new EdgeAndLayerConstraintEdgeReverser();
@@ -266,6 +270,15 @@ internal sealed class ElkLayered
 				break;
 			case LayoutProcessor.DirectionPostprocessor:
 				_transformer.Process(model, graph, GraphTransformerMode.ToInternalLtr);
+				break;
+			case LayoutProcessor.LabelAndNodeSizeProcessor:
+				_labelAndNodeSize.Process(model, graph);
+				break;
+			case LayoutProcessor.InnermostNodeMarginCalculator:
+				_innermostNodeMargins.Process(model, graph);
+				break;
+			case LayoutProcessor.LayerSizeAndGraphHeightCalculator:
+				LayerSizeAndGraphHeightCalculator.Process(model, graph);
 				break;
 			case LayoutProcessor.LongEdgeSplitter:
 				LongEdgeSplitter.Process(model, graph);
