@@ -59,9 +59,9 @@ Build output goes to `.artifacts/`.
 | Project | Purpose |
 |---|---|
 | `src/SplashTheMusical` | Core: model, parsers, writers, config, themes, renderers, and `Services`, which registers STM in DI. |
-| `src/SplashTheMusical.Common` | Helpers written in the transpiled subset of C#. No reference to any project or package. |
+| `src/SplashTheMusical.Common` | Helpers written in the transpiled subset of C#, a package of its own. No reference to any project or package. |
 | `src/SplashTheMusical.Layout` | Graph layout engines. No reference to the core and no knowledge of Mermaid. |
-| `src/SplashTheMusical.ReindeerRenderingKernel` | The layered layout engine, namespace `SplashTheMusical.Layout.Layered`, a package of its own under ELK's licence `EPL-2.0 OR GPL-3.0-or-later`. References the layout project and not the core. The other packages are MIT. |
+| `src/SplashTheMusical.ReindeerRenderingKernel` | The layered layout engine, namespace `SplashTheMusical.Layout.Layered`, a package of its own under ELK's licence `EPL-2.0 OR GPL-3.0-or-later`. References the layout project and `SplashTheMusical.Common`, and not the core. Its folder `Rrk` is the new engine, which the transpiler lowers in place as the unit `rrk`. The other packages are MIT. |
 | `src/SplashTheMusical.Layout.Sugiyama` | The layout `sugiyama`: Mermaider's `Sugiyama` package as an `ILayoutEngine`, a package of its own that references the core. |
 | `src/SplashTheMusical.Cli` | The `stm` command, published with native AOT. |
 | `samples/SplashTheMusical.Sample` | A host that registers STM with `Services.AddSplashTheMusical` and the layout `sugiyama`. CI publishes it with native AOT and runs it. |

@@ -678,6 +678,15 @@ https://www.gnu.org/licenses/gpl-3.0-standalone.html.
 SPDX-License-Identifier: EPL-2.0 OR GPL-3.0-or-later
 ```
 
+## GWT
+
+`src/SplashTheMusical.Common/StableSort.cs` is written from the merge sort of the emulation of `java.util.Arrays` in
+[GWT](https://github.com/gwtproject/gwt), its `mergeSort`, `insertionSort` and `merge`, as GWT compiles them into the
+`lib/elk-worker.js` of the elkjs 0.12.1 pinned in `tools/oracle/package-lock.json`. It keeps their comparisons and
+their order. `tools/oracle/stable-sort-fixture.mjs` runs those compiled functions from the installed elkjs to write a
+test fixture, and copies none of them. GWT is copyright Google Inc. and the GWT Project Authors, and is licensed under
+the Apache License 2.0, whose text is in the JamaJS notice below.
+
 ## d3-sankey
 
 `src/SplashTheMusical.Layout/Sankey/SankeyLayout.cs` ports the layout of [d3/d3-sankey](https://github.com/d3/d3-sankey)

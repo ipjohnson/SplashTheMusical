@@ -19,10 +19,14 @@ public class AssemblyReferenceTests
 	public void CommonReferencesOnlyTheRuntime() =>
 		ReferencedAssemblies("SplashTheMusical.Common").Where(name => !IsRuntimeAssembly(name)).Should().BeEmpty();
 
-	/// <summary>The engine ranks with the dagre port of the layout project, and does not reference the core.</summary>
+	/// <summary>
+	/// The engine ranks with the dagre port of the layout project, sorts and draws with Common's helpers, and does not
+	/// reference the core.
+	/// </summary>
 	[Test]
-	public void ReindeerRenderingKernelReferencesOnlyTheRuntimeAndTheLayoutProject() =>
-		ReferencedAssemblies("SplashTheMusical.ReindeerRenderingKernel").Where(name => !(IsRuntimeAssembly(name) || name == "SplashTheMusical.Layout")).Should().BeEmpty();
+	public void ReindeerRenderingKernelReferencesOnlyTheRuntimeTheLayoutProjectAndCommon() =>
+		ReferencedAssemblies("SplashTheMusical.ReindeerRenderingKernel")
+			.Where(name => !(IsRuntimeAssembly(name) || name is "SplashTheMusical.Layout" or "SplashTheMusical.Common")).Should().BeEmpty();
 
 	[Test]
 	public void CoreDoesNotReferenceRegularExpressions() =>
