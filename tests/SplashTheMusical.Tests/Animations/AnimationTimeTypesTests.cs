@@ -250,9 +250,9 @@ public class AnimationTimeTypesTests
 
 	private static string[] Blocks(string corpusCase) => corpusCase switch
 	{
-		Gantt => ["animation: auto", "animation: build", "animation: pulse", "animation:\n  steps:\n    - sweep: 2014-01-20\n      mark: { a1: ok }\n    - sweep: end\n      callout: { at: Another task, text: late }"],
-		Timeline => ["animation: auto", "animation: build", "animation: pulse", "animation:\n  steps:\n    - show: \"2002\"\n    - show: \"2004\"\n      badge: { at: \"2004\", text: two }\n      note: { span: period:1..period:2, text: early years }"],
-		_ => ["animation: auto", "animation: build", "animation: pulse", "animation:\n  steps:\n    - mark: { Make tea: ok }\n    - mark: { Do work: fail }\n      note: { span: task:1..task:3, text: morning }"],
+		Gantt => ["animation: auto", "animation: build", "animation: tour", "animation:\n  steps:\n    - sweep: 2014-01-20\n      mark: { a1: ok }\n    - sweep: end\n      callout: { at: Another task, text: late }"],
+		Timeline => ["animation: auto", "animation: build", "animation: tour", "animation:\n  steps:\n    - show: \"2002\"\n    - show: \"2004\"\n      badge: { at: \"2004\", text: two }\n      note: { span: period:1..period:2, text: early years }"],
+		_ => ["animation: auto", "animation: build", "animation: tour", "animation:\n  steps:\n    - mark: { Make tea: ok }\n    - mark: { Do work: fail }\n      note: { span: task:1..task:3, text: morning }"],
 	};
 
 	private static string Date(AnimationValue value) =>

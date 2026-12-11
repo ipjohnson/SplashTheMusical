@@ -74,9 +74,9 @@ public class AnimationBasicTests
 	}
 
 	[Test]
-	public void TraceRunsADotAlongEachEdgeInSourceOrder()
+	public void WalkRunsADotAlongEachEdgeInSourceOrder()
 	{
-		var animation = Animate("trace", Flowchart);
+		var animation = Animate("walk", Flowchart);
 
 		Steps(animation, "0-1 Start → Check A>B", "1-2 Start → C A>C", "2-3 ok B>D", "3-4 C → Done C>D");
 		Tracks(
@@ -85,15 +85,6 @@ public class AnimationBasicTests
 			"e2 travel 1s+1s dot until 2s",
 			"e3 travel 2s+1s dot until 3s",
 			"C-->D travel 3s+1s dot until 4s");
-	}
-
-	[Test]
-	public void TraceRunsADotAlongEachMessage()
-	{
-		var animation = Animate("trace", Sequence);
-
-		Steps(animation, "0-1 Hello C>S", "1-2 Hi S>C");
-		Tracks(animation, "msg:1 travel 0s+1s dot until 1s", "msg:2 travel 1s+1s dot until 2s");
 	}
 
 	[Test]
@@ -114,9 +105,9 @@ public class AnimationBasicTests
 	}
 
 	[Test]
-	public void PulseHighlightsEachNodeInNaturalOrderUntilTheNextStepBegins()
+	public void TourHighlightsEachNodeInNaturalOrderUntilTheNextStepBegins()
 	{
-		var animation = Animate("pulse", Flowchart);
+		var animation = Animate("tour", Flowchart);
 
 		Steps(animation, "0-1 Start", "1-2 Check", "2-3 Done");
 		Tracks(
@@ -128,9 +119,9 @@ public class AnimationBasicTests
 	}
 
 	[Test]
-	public void PulseHighlightsEachMessageOfASequenceDiagramWithoutADot()
+	public void TourHighlightsEachMessageOfASequenceDiagramWithoutADot()
 	{
-		var animation = Animate("pulse", Sequence);
+		var animation = Animate("tour", Sequence);
 
 		Steps(animation, "0-1 Hello", "1-2 Hi");
 		Tracks(animation, "msg:1 travel 0s+1s until 1s", "msg:2 travel 1s+1s until 2s");
@@ -178,14 +169,14 @@ public class AnimationBasicTests
 	public void AutoPlaysEachMessageOfASequenceDiagram()
 	{
 		var auto = Animate("auto", Orders);
-		var play = Animate("play", Orders);
+		var walk = Animate("walk", Orders);
 
 		auto.Problems.Should().BeEmpty($"{string.Join('\n', auto.Problems)}");
 		Steps(auto, "0-1 GET /orders C>A", "1-2 query A>D", "2-3 rows D>A", "3-4 200 OK A>C");
 		Tracks(auto, "msg:1 travel 0s+1s until none", "msg:2 travel 1s+1s until none", "msg:3 travel 2s+1s until none", "msg:4 travel 3s+1s until none");
 		auto.Tracks.Select(t => t.Travel!.Link).Distinct().Should().Equal([AnimationLinkChange.Draw]);
-		Lines(auto).Should().Equal(Lines(play));
-		auto.Steps.Should().Equal(play.Steps);
+		Lines(auto).Should().Equal(Lines(walk));
+		auto.Steps.Should().Equal(walk.Steps);
 
 		var path = Animate("preset: auto\npath: C -> A -> D", Orders);
 		Steps(path, "0-1 GET /orders C>A", "1-2 query A>D");
@@ -202,7 +193,7 @@ public class AnimationBasicTests
 
 		var problem = animation.Problems.Single();
 		problem.Code.Should().Be(AnimationProblemCode.OptionNotApplicable);
-		problem.Message.Should().Be("the flowchart has no auto yet, so the preset 'auto' animates nothing: write build, trace, flow, pulse or play");
+		problem.Message.Should().Be("the flowchart has no auto yet, so the preset 'auto' animates nothing: write walk, build, tour, point or flow");
 		animation.Tracks.Should().BeEmpty();
 
 		var info = Mermaid.Default.Parse("---\nanimation: auto\n---\ninfo").Animation!;
@@ -229,7 +220,7 @@ public class AnimationBasicTests
 	[Test]
 	public void FromStartsTheOrderAtANode()
 	{
-		var animation = Animate("preset: pulse\nfrom: B", Flowchart);
+		var animation = Animate("preset: tour\nfrom: B", Flowchart);
 
 		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		Steps(animation, "0-1 Check", "1-2 Done", "2-3 Start", "3-4 C");
@@ -238,7 +229,7 @@ public class AnimationBasicTests
 	[Test]
 	public void PathRunsAPresetAlongARoute()
 	{
-		var trace = Animate("preset: trace\npath: [A, B, D]\nstepDuration: 0.5s", Flowchart);
+		var trace = Animate("preset: walk\npath: [A, B, D]\nstepDuration: 0.5s", Flowchart);
 		Steps(trace, "0-0.5 Start → Check A>B", "0.5-1 ok B>D");
 		Tracks(trace, "e1 travel 0s+0.5s dot until 0.5s", "e3 travel 0.5s+0.5s dot until 1s");
 
@@ -355,7 +346,7 @@ public class AnimationBasicTests
 	[Test]
 	public void APathTakesARouteLabelsAndReplies()
 	{
-		var trace = Animate("preset: trace\npath: Client -> Balancer -> API -> Cache |hit|", Routes);
+		var trace = Animate("preset: walk\npath: Client -> Balancer -> API -> Cache |hit|", Routes);
 		trace.Problems.Should().BeEmpty($"{string.Join('\n', trace.Problems)}");
 		Tracks(
 			trace,
@@ -363,11 +354,11 @@ public class AnimationBasicTests
 			"Balancer-->API travel 1s+1s dot until 2s",
 			"API-->Cache |hit| travel 2s+1s dot until 3s");
 
-		var back = Animate("preset: pulse\npath: [Orders DB, API]", Routes);
+		var back = Animate("preset: tour\npath: [Orders DB, API]", Routes);
 		back.Problems.Should().BeEmpty($"{string.Join('\n', back.Problems)}");
 		Steps(back, "0-1 Orders DB", "1-2 API");
 
-		var reply = Animate("preset: trace\npath: [Orders DB, API]", Routes);
+		var reply = Animate("preset: walk\npath: [Orders DB, API]", Routes);
 		Tracks(reply, "db-->API travel 0s+1s dot until 1s reverse");
 	}
 
@@ -397,7 +388,7 @@ public class AnimationBasicTests
 	[Test]
 	public void OnlyLimitsAPresetToItsTargets()
 	{
-		var animation = Animate("preset: trace\nonly: [e3, C-->D]", Flowchart);
+		var animation = Animate("preset: walk\nonly: [e3, C-->D]", Flowchart);
 
 		Steps(animation, "0-1 ok B>D", "1-2 C → Done C>D");
 	}
@@ -416,10 +407,10 @@ public class AnimationBasicTests
 	[Test]
 	public void ABlockLoopsUnlessItSaysLoopFalse()
 	{
-		Animate("trace", Flowchart).Loop.Should().BeTrue();
-		Animate("preset: trace\nloop: false", Flowchart).Loop.Should().BeFalse();
-		Mermaid.Default.ExpandAnimation(Source("preset: trace\nloop: false", Flowchart)).Should().Contain("  loop: false\n");
-		Mermaid.Default.ExpandAnimation(Source("trace", Flowchart)).Should().NotContain("loop:");
+		Animate("walk", Flowchart).Loop.Should().BeTrue();
+		Animate("preset: walk\nloop: false", Flowchart).Loop.Should().BeFalse();
+		Mermaid.Default.ExpandAnimation(Source("preset: walk\nloop: false", Flowchart)).Should().Contain("  loop: false\n");
+		Mermaid.Default.ExpandAnimation(Source("walk", Flowchart)).Should().NotContain("loop:");
 	}
 
 	[Test]
@@ -437,7 +428,7 @@ public class AnimationBasicTests
 	[Arguments("steps:\n  - show: [A]\n    travel: e1\n  - travel: e2")]
 	[Arguments("steps:\n  - travel: e1\n  - show: [B]\n  - travel: e3")]
 	[Arguments("build")]
-	[Arguments("trace")]
+	[Arguments("walk")]
 	[Arguments("intro: 0s\nsteps:\n  - show: [A]\n  - travel: e1")]
 	public void ABlockWithoutLeadingShowStepsOrWithOnlyThemHasNoIntro(string block)
 	{
@@ -459,7 +450,7 @@ public class AnimationBasicTests
 
 		foreach (var intro in new[] { "1.5s", "2s" })
 		{
-			var animation = Animate($"intro: {intro}\npreset: trace\npath: [A, B, D]", Flowchart);
+			var animation = Animate($"intro: {intro}\npreset: walk\npath: [A, B, D]", Flowchart);
 			var problem = animation.Problems.Single();
 			animation.Intro.Should().Be(TimeSpan.Zero);
 			problem.Code.Should().Be(AnimationProblemCode.InvalidValue, $"{problem}");
@@ -581,7 +572,7 @@ public class AnimationBasicTests
 	public void ATrackReplacesWhatThePresetGaveOnItsTargetAndProperty()
 	{
 		var animation = Animate(
-			"preset: trace\ntracks:\n  - target: edges\n    travel: { begin: 0s, dur: 4s, highlight: true }\n  - target: e1\n    stroke: [{ at: 0s, value: red }]",
+			"preset: walk\ntracks:\n  - target: edges\n    travel: { begin: 0s, dur: 4s, highlight: true }\n  - target: e1\n    stroke: [{ at: 0s, value: red }]",
 			Flowchart);
 
 		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
@@ -592,7 +583,7 @@ public class AnimationBasicTests
 	[Test]
 	public void ATrackOnAnotherPropertyOrTargetFollowsThePresetsTracks()
 	{
-		var flowchart = Animate("preset: trace\ntracks:\n  - target: e2\n    stroke: [{ at: e1.end, value: red }]", Flowchart);
+		var flowchart = Animate("preset: walk\ntracks:\n  - target: e2\n    stroke: [{ at: e1.end, value: red }]", Flowchart);
 		flowchart.Problems.Should().BeEmpty($"{string.Join('\n', flowchart.Problems)}");
 		flowchart.Tracks.Should().HaveCount(5);
 		flowchart.Tracks[^1].Target.Should().Be("e2");
@@ -602,7 +593,7 @@ public class AnimationBasicTests
 	[Test]
 	public void MarksReplaceTheStepsOfTheBasicForm()
 	{
-		var animation = Animate("preset: trace\nmarks:\n  - { at: 2s, label: Half }\n  - { at: 4s, label: Done, from: C, to: D }", Flowchart);
+		var animation = Animate("preset: walk\nmarks:\n  - { at: 2s, label: Half }\n  - { at: 4s, label: Done, from: C, to: D }", Flowchart);
 
 		Steps(animation, "0-2 Half", "2-4 Done C>D");
 		animation.Tracks.Should().HaveCount(4);
@@ -644,19 +635,19 @@ public class AnimationBasicTests
 	{
 		(Animate("preset: build\nsteps:\n  - show: A", Flowchart).Problems.Single() is { Code: AnimationProblemCode.InvalidValue, Path: "steps" }).Should().BeTrue();
 		(Animate("preset: biuld", Flowchart).Problems.Single() is { Code: AnimationProblemCode.InvalidValue, Suggestion: "build" }).Should().BeTrue();
-		(Animate("preset: trace\nfrom: A", Flowchart).Problems.Single() is { Code: AnimationProblemCode.OptionNotApplicable, Path: "from" }).Should().BeTrue();
+		(Animate("preset: walk\nfrom: A", Flowchart).Problems.Single() is { Code: AnimationProblemCode.OptionNotApplicable, Path: "from" }).Should().BeTrue();
 		(Animate("preset: build\nfrom: Bx", Flowchart).Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Suggestion: "B" }).Should().BeTrue();
 		(Animate("preset: build\npath: [A]", Flowchart).Problems.Single() is { Code: AnimationProblemCode.InvalidValue, Path: "path" }).Should().BeTrue();
 		(Animate("preset: build\npath: [A, Dx]", Flowchart).Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Path: "path[1]", Suggestion: "D" }).Should().BeTrue();
 		(Animate("preset: build\nonly: [nope]", Flowchart).Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Path: "only[0]" }).Should().BeTrue();
 
-		var gap = Animate("preset: trace\npath: [A, D, B]", Flowchart);
+		var gap = Animate("preset: walk\npath: [A, D, B]", Flowchart);
 		(gap.Problems.Single() is { Path: "path[1]", Code: AnimationProblemCode.UnknownTarget }).Should().BeTrue($"{string.Join('\n', gap.Problems)}");
 		gap.Problems[0].Message.Should().Be("A has no edge to D. A has edges to B and C");
 		Tracks(gap, "D-->B travel 0s+1s dot until 1s reverse");
 		gap.Tracks[0].Reversed.Single().Id.Should().Be("e3");
 
-		var info = Mermaid.Default.Parse("---\nanimation: pulse\n---\ninfo").Animation!;
+		var info = Mermaid.Default.Parse("---\nanimation: tour\n---\ninfo").Animation!;
 		(info.Problems.Single() is { Code: AnimationProblemCode.OptionNotApplicable, Severity: DiagnosticSeverity.Warning }).Should().BeTrue();
 	}
 
@@ -680,17 +671,17 @@ public class AnimationBasicTests
 			("auto", Orders),
 			("preset: auto\nfrom: C", Flowchart),
 			("build", Flowchart),
-			("trace", Flowchart),
+			("walk", Flowchart),
 			("flow", Sequence),
-			("pulse", Flowchart),
-			("pulse", Sequence),
-			("preset: trace\nloop: true\nstepDuration: 0.3s\ntracks:\n  - target: e2\n    stroke: [{ at: e1.end, value: red }]", Flowchart),
+			("tour", Flowchart),
+			("tour", Sequence),
+			("preset: walk\nloop: true\nstepDuration: 0.3s\ntracks:\n  - target: e2\n    stroke: [{ at: e1.end, value: red }]", Flowchart),
 			("steps:\n  - show: [A, e1]\n    label: \"Step: one, two\"\n  - highlight: [B, e1]\n    travel: e2\n    duration: 1.5s\n  - hide: A\n    flow: e3", Flowchart),
 			("loop: false\nsteps:\n  - show: [A]\n  - show: [B]\n    duration: 0.5s\n  - travel: e1", Flowchart),
 			("intro: 0s\nsteps:\n  - show: [A]\n  - travel: e1", Flowchart),
-			("intro: 1s\npreset: trace", Flowchart),
+			("intro: 1s\npreset: walk", Flowchart),
 			("steps:\n  - travel: Client -> Balancer -> API \"GET /orders\"\n  - travel: API -> Cache |miss|\n    show: [Orders DB, hit]\n  - travel: Orders DB -> API -> Balancer\n    flow: API -> Balancer\n  - highlight: Balancer -> Client", Routes),
-			("preset: trace\npath: Orders DB -> API -> Cache |hit|", Routes),
+			("preset: walk\npath: Orders DB -> API -> Cache |hit|", Routes),
 			("steps:\n  - travel: Client -> API -> DB\n  - travel: DB -> API |rows| -> Client\n  - highlight: query", Orders),
 		})
 		{
@@ -723,17 +714,17 @@ public class AnimationBasicTests
 	[Test]
 	public void TheExpansionReplacesOnlyTheAnimationEntry()
 	{
-		const string Source = "---\ntitle: Login\nanimation:\n  preset: trace\n  stepDuration: 2s\n\n# kept\nconfig:\n  layout: dagre\n---\nsequenceDiagram\n  C->>S: Hello\n";
+		const string Source = "---\ntitle: Login\nanimation:\n  preset: walk\n  stepDuration: 2s\n\n# kept\nconfig:\n  layout: dagre\n---\nsequenceDiagram\n  C->>S: Hello\n";
 
 		var expanded = Mermaid.Default.ExpandAnimation(Source);
 
-		expanded.Should().Be("---\ntitle: Login\nanimation:\n  hold: 2s\n  tracks:\n    - target: \"msg:1\"\n      travel: { begin: 0s, dur: 2s, ease: linear, dot: true, highlight: true }\n  marks:\n    - { at: 2s, label: Hello, from: C, to: S }\n\n# kept\nconfig:\n  layout: dagre\n---\nsequenceDiagram\n  C->>S: Hello\n", $"{expanded}");
+		expanded.Should().Be("---\ntitle: Login\nanimation:\n  hold: 2s\n  tracks:\n    - target: \"msg:1\"\n      travel: { begin: 0s, dur: 2s, ease: linear, draw: true }\n  marks:\n    - { at: 2s, label: Hello, from: C, to: S }\n\n# kept\nconfig:\n  layout: dagre\n---\nsequenceDiagram\n  C->>S: Hello\n", $"{expanded}");
 	}
 
 	[Test]
 	public void AFlowFrontMatterIsWrittenAgainWithTheExpansion()
 	{
-		var expanded = Mermaid.Default.ExpandAnimation("---\n{ title: Hi, animation: trace }\n---\nsequenceDiagram\n  C->>S: Hello\n");
+		var expanded = Mermaid.Default.ExpandAnimation("---\n{ title: Hi, animation: walk }\n---\nsequenceDiagram\n  C->>S: Hello\n");
 
 		expanded.Should().StartWith("---\ntitle: Hi\nanimation:\n  tracks:\n    - target: \"msg:1\"\n", $"{expanded}");
 		Mermaid.Default.Parse(expanded).Animation!.Steps.Single().Label.Should().Be("Hello");

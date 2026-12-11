@@ -68,7 +68,8 @@ internal static class JourneyAnimation
 			elements,
 			notesBelow: true,
 			lowest: Scored(scores.Count > 0 ? scores.Min(s => s.Score) : null),
-			biggest: Scored(scores.Count > 0 ? scores.Max(s => s.Score) : null));
+			biggest: Scored(scores.Count > 0 ? scores.Max(s => s.Score) : null),
+			arrives: true);
 	}
 
 	/// <summary>Each task a position, in source order, and each section with its first task.</summary>

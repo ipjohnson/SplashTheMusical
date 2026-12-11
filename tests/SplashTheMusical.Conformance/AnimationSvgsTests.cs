@@ -84,7 +84,7 @@ public class AnimationSvgsTests
 	[
 		("fixture/request-flow", Fixture("request-flow.mmd")),
 		("fixture/request-sequence", Fixture("request-sequence.mmd")),
-		.. new[] { "auto", "build", "trace", "flow", "pulse", "play" }.SelectMany(preset => new[]
+		.. new[] { "auto", "build", "walk", "flow", "tour" }.SelectMany(preset => new[]
 		{
 			($"flowchart/{preset}", $"---\nanimation: {preset}\n---\n{Flowchart}"),
 			($"sequence/{preset}", $"---\nanimation: {preset}\n---\n{Sequence}"),
@@ -116,7 +116,7 @@ public class AnimationSvgsTests
 		("state/auto", $"---\nanimation: auto\n---\n{StateMachine}"),
 		("state/composite-build", $"---\nanimation: build\n---\n{CompositeMachine}"),
 		("state/composite-run", $"---\n{CompositeRun}\n---\n{CompositeMachine}"),
-		.. new[] { "auto", "build", "trace", "pulse" }.SelectMany(preset => new[]
+		.. new[] { "auto", "build", "walk", "tour" }.SelectMany(preset => new[]
 		{
 			($"class/{preset}", $"---\nanimation: {preset}\n---\n{ClassDiagram}"),
 			($"er/{preset}", $"---\nanimation: {preset}\n---\n{ErDiagram}"),
@@ -149,11 +149,11 @@ public class AnimationSvgsTests
 		("xychart/auto", $"---\nanimation: auto\n---\n{XyChart}"),
 		("xychart/build", $"---\nanimation: build\n---\n{XyChart}"),
 		("xychart/set", $"---\nanimation:\n  steps:\n    - label: Q3 falls short\n      set: {{ bar: Q3, value: 45 }}\n      mark: {{ Q3: fail }}\n    - label: Q3 recovers\n      set: {{ bar: Q3, value: 75 }}\n---\n{XyChart}"),
-		.. new[] { "auto", "build", "trace", "play" }.Select(preset => ($"architecture/{preset}", $"---\nanimation: {preset}\n---\n{Architecture}")),
+		.. new[] { "auto", "build", "walk" }.Select(preset => ($"architecture/{preset}", $"---\nanimation: {preset}\n---\n{Architecture}")),
 		("architecture/steps", $"---\n{ArchitectureSteps}\n---\n{Architecture}"),
 		("architecture/highlights", $"---\nanimation:\n  highlights:\n    - node: Server\n      as: fail\n    - path: Gateway -> hub -> Server\n    - flow: Server -> Database\n      as: warn\n---\n{Architecture}"),
 		("c4/context-steps", $"---\n{C4ContextSteps}\n---\n{C4Context}"),
-		.. new[] { "auto", "build", "pulse" }.Select(preset => ($"git/{preset}", $"---\nanimation: {preset}\n---\n{GitGraph}")),
+		.. new[] { "auto", "build", "tour" }.Select(preset => ($"git/{preset}", $"---\nanimation: {preset}\n---\n{GitGraph}")),
 		("git/steps", $"---\n{GitSteps}\n---\n{GitGraph}"),
 		("kanban/auto", $"---\nanimation: auto\n---\n{KanbanBoard}"),
 		("kanban/move", $"---\nanimation:\n  steps:\n    - label: Review picks up the login fix\n      move: {{ cards: [Fix login], to: Review }}\n    - move: {{ cards: [Write docs, Add tests], to: Done }}\n---\n{KanbanBoard}"),

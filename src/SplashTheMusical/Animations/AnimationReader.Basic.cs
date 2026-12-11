@@ -135,7 +135,7 @@ internal sealed partial class AnimationReader
 		Expansion? expansion;
 		BlockParts? parts = null;
 		List<EndingDraft> endings = [];
-		if (root.Value is { Kind: MermaidValueKind.String, String: "auto" } && AutoHighlights(root) is { } picked)
+		if (root.Value is { Kind: MermaidValueKind.String, String: "auto" or "point" } && AutoHighlights(root) is { } picked)
 		{
 			_hold ??= TimeSpan.Zero;
 			expansion = Highlight(null, picked, new BlockParts());
@@ -311,8 +311,9 @@ internal sealed partial class AnimationReader
 
 	/// <summary>
 	/// The steps of preset <paramref name="name"/> along the diagram's natural order, limited by the options
-	/// <c>path</c>, <c>only</c> and <c>from</c> of <paramref name="options"/>. <c>auto</c> is the preset the type's
-	/// <see cref="IAnimationOrder.Auto"/> gives, along its path when the block has no <c>path</c> of its own.
+	/// <c>path</c>, <c>only</c> and <c>from</c> of <paramref name="options"/>. <c>walk</c> repeats the action
+	/// <see cref="WalkKind"/> gives the type. <c>auto</c> is the preset the type's <see cref="IAnimationOrder.Auto"/>
+	/// gives, along its path when the block has no <c>path</c> of its own. A <c>point</c> that comes here has nothing to pick.
 	/// </summary>
 	private Expansion ExpandPreset(Node node, string name, Dictionary<string, Node>? options)
 	{
@@ -325,22 +326,32 @@ internal sealed partial class AnimationReader
 			return new Expansion([], [], TimeSpan.Zero);
 		}
 
+		if (name == "point")
+		{
+			Report(
+				AnimationProblemCode.OptionNotApplicable,
+				node,
+				$"the {_scope.TypeName} has nothing for the preset 'point' to pick yet, so it animates nothing: write walk, build, tour or flow");
+			return new Expansion([], [], TimeSpan.Zero);
+		}
+
 		options ??= [];
+		var kind = name == "walk" ? WalkKind() : name;
 		var only = options.TryGetValue("only", out var onlyNode) ? ReadOnly(onlyNode) : null;
 		var path = options.TryGetValue("path", out var pathNode) ? ReadPath(pathNode) : null;
-		var from = options.TryGetValue("from", out var fromNode) ? ReadFrom(fromNode, name, path is not null) : null;
-		if (name == "auto")
+		var from = options.TryGetValue("from", out var fromNode) ? ReadFrom(fromNode, name, kind, path is not null) : null;
+		if (kind == "auto")
 		{
 			if (_order.Auto(from) is not { } auto)
 			{
 				Report(
 					AnimationProblemCode.OptionNotApplicable,
 					node,
-					$"the {_scope.TypeName} has no auto yet, so the preset 'auto' animates nothing: write build, trace, flow, pulse or play");
+					$"the {_scope.TypeName} has no auto yet, so the preset 'auto' animates nothing: write walk, build, tour, point or flow");
 				return new Expansion([], [], TimeSpan.Zero);
 			}
 
-			name = auto.Preset;
+			kind = auto.Preset;
 			path ??= auto.Path is { } route ? PathOf(route) : null;
 		}
 
@@ -366,7 +377,7 @@ internal sealed partial class AnimationReader
 			: Targets(hop.Links.Where(Keep));
 
 		var nodesOfPath = path is not null && path.Nodes[0].Element.Kind != AnimationElementKind.Participant;
-		switch (name)
+		switch (kind)
 		{
 			case "build" when path is not null:
 				var shown = new HashSet<string>(StringComparer.Ordinal);
@@ -410,14 +421,14 @@ internal sealed partial class AnimationReader
 				}
 
 				break;
-			case "trace" when path is not null:
+			case WalkTravel when path is not null:
 				foreach (var hop in path.Hops)
 				{
 					StepOf(ActionKind.Travel, Hop(hop));
 				}
 
 				break;
-			case "trace":
+			case WalkTravel:
 				var traced = new HashSet<string>(StringComparer.Ordinal);
 				foreach (var edge in order.Edges)
 				{
@@ -429,14 +440,14 @@ internal sealed partial class AnimationReader
 				}
 
 				break;
-			case "play" when path is not null:
+			case WalkPlay when path is not null:
 				foreach (var hop in path.Hops)
 				{
 					StepOf(ActionKind.Play, Hop(hop));
 				}
 
 				break;
-			case "play" when _scope.Sequence:
+			case WalkPlay when _scope.Sequence:
 				// A message draws with the notes and activations that come with it, which show as it lands.
 				foreach (var position in order.Positions)
 				{
@@ -459,7 +470,7 @@ internal sealed partial class AnimationReader
 				}
 
 				break;
-			case "play" when _scope.Lands:
+			case WalkPlay when _scope.Lands:
 				// Each node lands in its own step, with the links into it.
 				foreach (var position in order.Positions)
 				{
@@ -468,7 +479,7 @@ internal sealed partial class AnimationReader
 				}
 
 				break;
-			case "play":
+			case WalkPlay:
 				var drawn = new HashSet<string>(StringComparer.Ordinal);
 				foreach (var edge in order.Edges)
 				{
@@ -487,14 +498,14 @@ internal sealed partial class AnimationReader
 			case "flow":
 				Step(ActionKind.Flow, order.Edges);
 				break;
-			case "pulse" when path is not null && nodesOfPath:
+			case "tour" when path is not null && nodesOfPath:
 				foreach (var element in path.Nodes)
 				{
 					Step(ActionKind.Highlight, [element]);
 				}
 
 				break;
-			case "pulse" when path is not null:
+			case "tour" when path is not null:
 				foreach (var hop in path.Hops)
 				{
 					StepOf(ActionKind.Highlight, Hop(hop));
@@ -547,7 +558,26 @@ internal sealed partial class AnimationReader
 	}
 
 	/// <summary>
-	/// The highlights <c>auto</c> becomes when the type's auto is one, such as a journey's <c>lowest</c> as <c>fail</c>,
+	/// What <c>walk</c> repeats on the diagram, one hop per step: <see cref="WalkPlay"/> of each message, numbered
+	/// relation or landing commit, a <see cref="AnimationAuto.Run"/> of each transition, a <see cref="AnimationAuto.Sweep"/>
+	/// through a plan, <c>build</c> of each period or task that arrives, and else <see cref="WalkTravel"/> of each link in
+	/// source order.
+	/// </summary>
+	private string WalkKind() =>
+		_scope.Sequence || _scope.Lands || _scope.NumbersLinks ? WalkPlay
+		: _scope.StateMachine ? AnimationAuto.Run
+		: _scope.Plan is not null ? AnimationAuto.Sweep
+		: _scope.Arrives ? "build"
+		: WalkTravel;
+
+	/// <summary>A <c>walk</c> that is a <c>travel</c> of each link in source order.</summary>
+	private const string WalkTravel = "travel";
+
+	/// <summary>A <c>walk</c> that is a <c>play</c> of each link in source order, of each message or of each landing node.</summary>
+	private const string WalkPlay = "play";
+
+	/// <summary>
+	/// The highlights <c>auto</c> and <c>point</c> become when the type's auto is one, such as a journey's <c>lowest</c> as <c>fail</c>,
 	/// a mindmap's <c>node</c> on its root, a chart's <c>biggest</c>, or a chart's <c>node</c> and <c>path</c> on what
 	/// its data picks, at the place of <paramref name="node"/>, or <c>null</c> when it is a preset.
 	/// </summary>
@@ -717,12 +747,15 @@ internal sealed partial class AnimationReader
 		return hops.Count > 0 ? new PathDraft(nodes, hops) : null;
 	}
 
-	/// <summary>The node <c>from</c> names, or <c>null</c> when it names none or does not apply to the preset.</summary>
-	private string? ReadFrom(Node node, string preset, bool hasPath)
+	/// <summary>
+	/// The node <c>from</c> names, or <c>null</c> when it names none or does not apply to <paramref name="preset"/>, whose
+	/// steps are those of <paramref name="kind"/>.
+	/// </summary>
+	private string? ReadFrom(Node node, string preset, string kind, bool hasPath)
 	{
-		string? message = preset switch
+		string? message = kind switch
 		{
-			"trace" or "play" when preset == "trace" || !_scope.Lands => $"{preset} takes the edges in the order the source declares them, so 'from' does not apply: remove it, or use path or only",
+			WalkTravel or WalkPlay when kind == WalkTravel || !_scope.Lands => $"{preset} takes the edges in the order the source declares them, so 'from' does not apply: remove it, or use path or only",
 			"flow" => "flow runs every edge in one step, so 'from' does not apply: remove it, or use path or only",
 			_ when hasPath => "path gives the order, so 'from' does not apply: remove it, or start the path at that node",
 			_ => null,

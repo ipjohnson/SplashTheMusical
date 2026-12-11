@@ -226,7 +226,7 @@ public class EdgeAnimationModelTests
 	[Test]
 	public void TheManifestKeepsTheSchemasRulesInBothForms()
 	{
-		foreach (var source in new[] { Fast, Steps, Steps.Replace("---\nconfig:", "---\nanimation: trace\nconfig:", StringComparison.Ordinal) })
+		foreach (var source in new[] { Fast, Steps, Steps.Replace("---\nconfig:", "---\nanimation: walk\nconfig:", StringComparison.Ordinal) })
 		{
 			var animated = Animated(source)!;
 

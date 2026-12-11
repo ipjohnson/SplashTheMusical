@@ -153,9 +153,9 @@ public class AnimationSequenceTests
 		shown.Should().Contain("msg:1@0", $"{string.Join(", ", shown)}");
 		shown.Should().Contain("activation:1@0", $"{string.Join(", ", shown)}");
 		shown.Should().Contain("note:1@2", $"{string.Join(", ", shown)}");
-		var play = Animate("play", Orders);
-		Steps(play, "0-1 GET /orders Browser>API", "1-2 get orders API>Cache", "2-3 miss Cache>API", "3-4 SELECT orders API>DB", "4-5 rows DB>API", "5-6 set orders API>Cache", "6-7 200 OK API>Browser");
-		play.Tracks.Single(t => t.Target == "note:1").Begin.Should().Be(Seconds(2));
+		var walk = Animate("walk", Orders);
+		Steps(walk, "0-1 GET /orders Browser>API", "1-2 get orders API>Cache", "2-3 miss Cache>API", "3-4 SELECT orders API>DB", "4-5 rows DB>API", "5-6 set orders API>Cache", "6-7 200 OK API>Browser");
+		walk.Tracks.Single(t => t.Target == "note:1").Begin.Should().Be(Seconds(2));
 	}
 
 	[Test]
@@ -198,7 +198,7 @@ public class AnimationSequenceTests
 	[Test]
 	public void ZenUmlNamesItsMessagesInTheOrderTheyHappen()
 	{
-		var animation = Animate("play", ZenUml);
+		var animation = Animate("walk", ZenUml);
 
 		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		Steps(animation, "0-1 getOrders() Client>API", "1-2 query() API>DB", "2-3 rows DB>API", "3-4 rows API>Client", "4-5 thanks Client>API");
