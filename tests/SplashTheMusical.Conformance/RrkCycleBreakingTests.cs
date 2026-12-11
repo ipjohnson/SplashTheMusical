@@ -7,7 +7,7 @@ namespace SplashTheMusical.Conformance;
 /// <see cref="EdgeAndLayerConstraintEdgeReverser"/> and <see cref="DepthFirstCycleBreaker"/> must reverse the edges ELK
 /// reversed, scored by S1 "Same reversed edges" of <see cref="ElkStageComparer"/> from the recordings, and
 /// <see cref="ReversedEdgeRestorer"/> must turn every one back. A call with a run whose root has a nested graph waits for
-/// the compound graph preprocessor's segments, and is not scored.
+/// the compound graph preprocessor's segments, and is not scored until #757.
 /// </summary>
 public sealed class RrkCycleBreakingTests
 {
