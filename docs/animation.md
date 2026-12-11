@@ -1960,7 +1960,7 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   each step's end of the `metadata` element, and holds each to `FrameAtStep(n)`, with and without reduced motion. It
   draws the diagram once more with the media type `print` and no seek, and holds it to `FrameAtStep` of the last step. A
   difference in one edge dilutes in the whole raster, so a frame also fails when the windows where either raster
-  differs from its own frame at the cycle's end score under 0.97, and when the travel dots Chromium shows and those of
+  differs from its own frame at the cycle's end score under 0.96, and when the travel dots Chromium shows and those of
   the still differ in number or by more than a pixel. It has no exceptions file.
 - **Flutter:** AgentDriver holds its player to the same stills in its own tests. A paused player sought to `t` draws
   `FrameAt(t)`, and next and previous land exactly on each step's end and draw `FrameAtStep(n)`. They run again with

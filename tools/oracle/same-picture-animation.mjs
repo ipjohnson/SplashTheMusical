@@ -12,7 +12,9 @@
 //
 // - whole: the structural similarity of the two rasters, as same-picture.mjs scores them, under 0.99.
 // - moved: the mean similarity of the windows where either raster differs from its own frame at the cycle's end, under
-//   0.97. The whole score dilutes a difference in one edge's highlight with the rest of the diagram.
+//   0.96. The whole score dilutes a difference in one edge's highlight with the rest of the diagram. Chromium draws a
+//   group whose opacity is animated a little lighter than a still one, even at opacity 1, which costs a thin line in
+//   these windows up to 0.04.
 // - dots: the travel dots Chromium shows, .stm-anim-dot, and those FrameAt draws, circles without a class outside a
 //   node, outside the clipped groups the attribute output draws its markers in, such as the requirement diagram's
 //   contains, and other than a journey face's eyes, a quadrant chart's points, a Wardley map's components and a railroad
@@ -47,7 +49,7 @@ if (problems.length) {
 }
 
 const wholeFloor = 0.99
-const movedFloor = 0.97
+const movedFloor = 0.96
 const dotTolerance = 1
 
 const caseNames = fs.existsSync(svgDir)

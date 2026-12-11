@@ -1158,8 +1158,10 @@ step is drawn at the `end` the `metadata` element gives it, once without and onc
 Every element gets `filter: none`. A frame fails when:
 
 - the two rasters score under 0.99, as `same-picture.mjs` scores them;
-- the windows where either raster differs from its own frame at the cycle's end score under 0.97 on average, because a
-  difference in one edge's highlight changes the whole raster's score too little;
+- the windows where either raster differs from its own frame at the cycle's end score under 0.96 on average, because a
+  difference in one edge's highlight changes the whole raster's score too little. Chromium draws a group whose opacity
+  is animated a little lighter than a still one, even at opacity 1, so a link `walk` shows scores up to 0.04 lower in
+  these windows;
 - the travel dots Chromium shows, `.stm-anim-dot`, and the dots of the still, its `circle` elements without a class,
   differ in number, or one is more than a pixel from the other's, because a dot of radius 4 changes too few windows.
 
