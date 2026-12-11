@@ -27,7 +27,8 @@ internal sealed partial class AnimationReader
 	/// <summary>
 	/// <paramref name="expansion"/> with the tracks of <paramref name="highlights"/> after its own, which replace each of
 	/// its tracks of the same property whose elements they all name, but a travel. Without steps, the highlights alone,
-	/// over the block's <c>duration</c> or <see cref="HighlightLoop"/>.
+	/// over the block's <c>duration</c> or <see cref="HighlightLoop"/>, with one mark at its end that the caption of the
+	/// first highlight that lights something labels.
 	/// </summary>
 	private Expansion? Highlight(Expansion? expansion, Node highlights, BlockParts parts)
 	{
@@ -52,10 +53,16 @@ internal sealed partial class AnimationReader
 		var cycles = Math.Max(1, (int)Math.Round(loop.TotalSeconds / HighlightCycle.TotalSeconds));
 		var lit = new List<GeneratedTrack>();
 		var taken = new HashSet<(string, AnimationProperty)>();
+		string? caption = null;
 		for (var i = 0; i < highlights.Value.Items.Count; i++)
 		{
 			_checkpoint.Check();
-			ReadHighlight(Item(highlights, i), intro, end, cycles, lit, taken);
+			var before = lit.Count;
+			var read = ReadHighlight(Item(highlights, i), intro, end, cycles, lit, taken);
+			if (lit.Count > before && caption is null && !string.IsNullOrWhiteSpace(read))
+			{
+				caption = read;
+			}
 		}
 
 		if (lit.Count == 0)
@@ -65,7 +72,10 @@ internal sealed partial class AnimationReader
 
 		if (expansion is null)
 		{
-			return new Expansion(lit, [], TimeSpan.Zero, End: end);
+			List<Node> marks = caption is null
+				? []
+				: [new Node(MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal) { ["at"] = Time(end), ["label"] = MermaidValue.FromString(caption) }), highlights.Span, highlights.Path)];
+			return new Expansion(lit, marks, TimeSpan.Zero, End: end);
 		}
 
 		var kept = expansion.Tracks
@@ -75,7 +85,12 @@ internal sealed partial class AnimationReader
 		return expansion with { Tracks = kept };
 	}
 
-	private void ReadHighlight(Node item, TimeSpan intro, TimeSpan end, int cycles, List<GeneratedTrack> lit, HashSet<(string, AnimationProperty)> taken)
+	/// <summary>
+	/// Adds the tracks of one highlight to <paramref name="lit"/>, and returns its caption: the labels of the elements a
+	/// <c>node</c>, <c>biggest</c> or <c>lowest</c> picks, or "from → to" with the labels of the ends of a <c>path</c> or
+	/// a <c>flow</c>.
+	/// </summary>
+	private string? ReadHighlight(Node item, TimeSpan intro, TimeSpan end, int cycles, List<GeneratedTrack> lit, HashSet<(string, AnimationProperty)> taken)
 	{
 		// A highlight the data picks is written alone, such as - lowest, or with as, such as { lowest: true, as: fail }.
 		if (item.Value is { Kind: MermaidValueKind.String, String: "biggest" or "lowest" } picked)
@@ -86,7 +101,7 @@ internal sealed partial class AnimationReader
 		if (item.Value.Kind != MermaidValueKind.Mapping)
 		{
 			Report(AnimationProblemCode.InvalidValue, item, $"{Describe(item.Value)} is not a highlight: write node, path or flow and a target, such as flow: A -> B -> C");
-			return;
+			return null;
 		}
 
 		string? kind = null;
@@ -130,15 +145,17 @@ internal sealed partial class AnimationReader
 		if (kind is null)
 		{
 			Report(AnimationProblemCode.InvalidValue, item, "a highlight names node, path or flow: write node: API, path: A -> B or flow: A -> B");
-			return;
+			return null;
 		}
 
 		if (kind is "biggest" or "lowest" && Ranked(kind).Count == 0)
 		{
-			return;
+			return null;
 		}
 
 		var loop = end - intro;
+		var ringed = new List<ScopeElement>();
+		string? way = null;
 		switch (kind)
 		{
 			case "node" or "biggest" or "lowest":
@@ -148,6 +165,7 @@ internal sealed partial class AnimationReader
 					: [.. Ranked(kind).Where(e => !IsLink(e)).Select(e => new TargetDraft(TargetOf(e), [e]))];
 				if (kind != "node")
 				{
+					ringed.AddRange(Ranked(kind));
 					LightPath([.. Ranked(kind).Where(IsLink).Select(e => new TargetDraft(TargetOf(e), [e]))]);
 				}
 
@@ -158,6 +176,11 @@ internal sealed partial class AnimationReader
 					{
 						Report(AnimationProblemCode.PropertyNotApplicable, target, $"'{draft.Target}' names no node, subgraph or participant: a node highlight rings one, so write path or flow for a link");
 						continue;
+					}
+
+					if (kind == "node")
+					{
+						ringed.AddRange(nodes.Elements);
 					}
 
 					if (nodes.Elements.Exists(e => Takes(e.Element.Kind, AnimationProperty.Role)))
@@ -199,10 +222,14 @@ internal sealed partial class AnimationReader
 
 				break;
 			case "path":
-				LightPath(ReadTargets(target, "path", ActionKind.Travel));
+				var path = ReadTargets(target, "path", ActionKind.Travel);
+				way = Way(path);
+				LightPath(path);
 				break;
 			default:
-				foreach (var hop in ReadTargets(target, "flow", ActionKind.Flow))
+				var flow = ReadTargets(target, "flow", ActionKind.Flow);
+				way = Way(flow);
+				foreach (var hop in flow)
 				{
 					if (role is { } named)
 					{
@@ -219,6 +246,8 @@ internal sealed partial class AnimationReader
 
 				break;
 		}
+
+		return way ?? string.Join(", ", ringed.Select(PickedLabel).Where(l => l.Length > 0).Distinct(StringComparer.Ordinal));
 
 		// The links lit in the role's colour, and a sheen that runs the hops one after another in each cycle, each lit
 		// until the cycle ends.
@@ -244,6 +273,28 @@ internal sealed partial class AnimationReader
 			}
 		}
 	}
+
+	/// <summary>
+	/// "from → to" with the labels of the ends of <paramref name="hops"/>: the start of the first, a route's first node,
+	/// and the end of the last, a route's last node.
+	/// </summary>
+	private string? Way(List<TargetDraft> hops)
+	{
+		if (hops.Count == 0)
+		{
+			return null;
+		}
+
+		var from = hops[0].Route?.First.Label ?? NodeLabel(hops[0].Ends.From);
+		var to = hops[^1].Route?.Last.Label ?? NodeLabel(hops[^1].Ends.To);
+		return from.Length == 0 || to.Length == 0 ? null : $"{from} → {to}";
+	}
+
+	/// <summary>The label of an element a highlight picks, or "from → to" for a link without one.</summary>
+	private string PickedLabel(ScopeElement element) =>
+		element.Label.Trim().Length > 0 || !IsLink(element) || element.From is null || element.To is null
+			? element.Label.Trim()
+			: $"{NodeLabel(element.From)} → {NodeLabel(element.To)}";
 
 	private static MermaidValue Point(double x, double y) => MermaidValue.FromItems([MermaidValue.FromNumber(x), MermaidValue.FromNumber(y)]);
 

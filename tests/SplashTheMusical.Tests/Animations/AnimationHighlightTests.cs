@@ -49,7 +49,7 @@ public class AnimationHighlightTests
 		animation.Hold.Should().Be(TimeSpan.Zero);
 		animation.Intro.Should().Be(TimeSpan.Zero);
 		animation.Duration.Should().Be(Seconds(4));
-		Steps(animation, "0-4 Step 1");
+		Steps(animation, "0-4 Client → DB");
 		Tracks(
 			animation,
 			"Client-->Balancer dash 0s=[9 5]@0, 4s=[9 5]@-182",
