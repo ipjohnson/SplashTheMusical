@@ -16,8 +16,11 @@ public sealed class KanbanModule : DiagramModule<KanbanDocument, KanbanLayout>, 
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => KanbanAnimation.Order(scope);
 
-	/// <remarks>The busiest column, highlighted with no steps.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => KanbanAnimation.Auto(scope);
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "point";
+
+	/// <remarks>The busiest column.</remarks>
+	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope) =>
+		KanbanAnimation.Point(scope);
 
 	/// <remarks>A card and a column take their paint from the stylesheet's rules, so neither has one of its own here.</remarks>
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;

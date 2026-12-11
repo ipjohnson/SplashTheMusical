@@ -35,8 +35,8 @@ public class StmAnimateTests
 		stdout.Should().Be(Mermaid.Default.ExpandAnimation(Source));
 		stdout.Should().NotContain("auto");
 		var targets = stdout.Split('\n').Where(l => l.TrimStart().StartsWith("- target:", StringComparison.Ordinal)).Select(l => l.Trim()).ToList();
-		targets.Should().Equal(new[] { "- target: e2", "- target: e3" }, stdout);
-		stdout.Should().Contain("dash:", stdout);
+		targets.Should().Equal(new[] { "- target: e1", "- target: e2", "- target: e3" }, stdout);
+		stdout.Should().Contain("travel:", stdout);
 	}
 
 	[Test]

@@ -18,11 +18,7 @@ public sealed class C4Module : DiagramModule<C4Document, C4Layout>, IDiagramStyl
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
 		AnimationOrder.Graph(scope, scope.Children, from);
 
-	/// <remarks>A dynamic diagram plays each relation in the order it numbers them, and another flows along its longest path.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
-		((C4Document)document).Kind == C4DiagramKind.Dynamic ? new AnimationAuto("play")
-		: AnimationOrder.LongestPath(scope, from) is { Count: >= 2 } path ? new AnimationAuto("flow", path)
-		: new AnimationAuto("flow");
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "walk";
 
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		C4Animation.Target((C4Layout)layout, element);

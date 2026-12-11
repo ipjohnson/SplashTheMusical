@@ -15,9 +15,11 @@ public sealed class PieModule : DiagramModule<PieDocument, PieLayout>, IDiagramS
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Entries(scope);
 
-	/// <remarks>No steps, and the biggest slice pulled out and back.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
-		scope.Biggest.Count > 0 ? new(AnimationAuto.Biggest) : null;
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "point";
+
+	/// <remarks>The biggest slice, pulled out and back.</remarks>
+	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope) =>
+		scope.Biggest.Count > 0 ? PointPick.Biggest : null;
 
 	/// <remarks>A slice has its palette colour.</remarks>
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)

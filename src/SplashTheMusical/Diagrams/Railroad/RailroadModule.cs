@@ -18,8 +18,7 @@ public sealed class RailroadModule : DiagramModule<RailroadDocument, RailroadLay
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => RailroadAnimation.Order(scope);
 
-	/// <remarks><c>build</c>: each rule with its boxes, in source order.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => new("build");
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "build";
 
 	/// <remarks>The boxes and the lines take their paint from the stylesheet's rules, so none has one of its own here.</remarks>
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;

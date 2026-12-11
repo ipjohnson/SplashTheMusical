@@ -19,8 +19,7 @@ public sealed class StateModule : DiagramModule<StateDocument, StateLayout>, IDi
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
 		AnimationOrder.Graph(scope, scope.Children, from, scope.Entries);
 
-	/// <remarks>A state machine runs every transition in order, each a step.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => new(AnimationAuto.Run);
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "walk";
 
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => StateStyles.Rules(config);
 
