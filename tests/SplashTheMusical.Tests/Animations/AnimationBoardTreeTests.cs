@@ -297,9 +297,9 @@ public class AnimationBoardTreeTests
 
 	private static string[] Blocks(string corpusCase) => corpusCase switch
 	{
-		Kanban => ["animation: auto", "animation: build", "animation: pulse", "animation:\n  steps:\n    - move: { cards: [Design grammar], to: Done }\n      mark: { Design grammar: ok }\n    - move: { cards: [docs, id6], to: id9 }\n      callout: { at: id9, text: ready }"],
-		Mindmap => ["animation: auto", "animation: build", "animation: pulse", "animation: trace", "animation:\n  steps:\n    - expand: Origins\n    - expand: Research\n      focus: Research\n      badge: { at: Uses, text: three }"],
-		_ => ["animation: auto", "animation: build", "animation: pulse", "animation:\n  steps:\n    - expand: src\n      mark: { index.ts: ok }\n    - focus: src\n      callout: { at: README.md, text: read me }"],
+		Kanban => ["animation: auto", "animation: build", "animation: tour", "animation:\n  steps:\n    - move: { cards: [Design grammar], to: Done }\n      mark: { Design grammar: ok }\n    - move: { cards: [docs, id6], to: id9 }\n      callout: { at: id9, text: ready }"],
+		Mindmap => ["animation: auto", "animation: build", "animation: tour", "animation: walk", "animation:\n  steps:\n    - expand: Origins\n    - expand: Research\n      focus: Research\n      badge: { at: Uses, text: three }"],
+		_ => ["animation: auto", "animation: build", "animation: tour", "animation:\n  steps:\n    - expand: src\n      mark: { index.ts: ok }\n    - focus: src\n      callout: { at: README.md, text: read me }"],
 	};
 
 	private static AnimatedSvg Render(string block, string source) =>

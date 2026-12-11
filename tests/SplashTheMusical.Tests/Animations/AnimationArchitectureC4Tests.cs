@@ -102,7 +102,7 @@ public class AnimationArchitectureC4Tests
 		Steps(auto, "0-1 Calls isAuthenticated() on c1>c2", "1-2 select * from users c2>c4", "2-3 Returns user c4>c2");
 		auto.Tracks.Select(t => t.Target).Should().Equal(["1", "2", "3"]);
 		auto.Tracks.Select(t => t.Travel!.Link).Distinct().Should().Equal([AnimationLinkChange.Draw]);
-		Animate("play", Dynamic).Steps.Should().Equal(auto.Steps);
+		Animate("walk", Dynamic).Steps.Should().Equal(auto.Steps);
 	}
 
 	[Test]

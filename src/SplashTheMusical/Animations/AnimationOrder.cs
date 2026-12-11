@@ -16,8 +16,11 @@ internal interface IAnimationOrder
 	AnimationAuto? Auto(MermaidDocument document, AnimationScope scope, string? from);
 }
 
-/// <summary>What the preset <c>auto</c> becomes: one of the other presets, along <paramref name="Path"/> when it is not <c>null</c>.</summary>
-/// <param name="Preset"><c>build</c>, <c>trace</c>, <c>flow</c>, <c>pulse</c> or <see cref="Run"/>.</param>
+/// <summary>What the preset <c>auto</c> becomes: the steps of a preset, along <paramref name="Path"/> when it is not <c>null</c>, or a standing highlight.</summary>
+/// <param name="Preset">
+/// <c>build</c>, <c>flow</c>, <c>play</c>, <see cref="Run"/> or <see cref="Sweep"/>, the steps of <c>walk</c> on the type
+/// for the last three, or <see cref="Lowest"/>, <see cref="Highlight"/> or <see cref="Biggest"/>, which <c>point</c> also plays.
+/// </param>
 /// <param name="Path">The source ids of the nodes of a route of two nodes or more, each linked to the next.</param>
 internal sealed record AnimationAuto(string Preset, IReadOnlyList<string>? Path = null)
 {
@@ -57,8 +60,8 @@ internal sealed class DiagramOrder(IAnimationOrder module, MermaidDocument docum
 }
 
 /// <summary>
-/// The natural order of a diagram's elements: the positions <c>build</c> and <c>pulse</c> take one step each, and the
-/// edges in the order the source declares them, which <c>trace</c> takes. Elements no position holds are visible from
+/// The natural order of a diagram's elements: the positions <c>build</c> and <c>tour</c> take one step each, and the
+/// edges in the order the source declares them, which <c>walk</c> takes. Elements no position holds are visible from
 /// the start.
 /// </summary>
 internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>> Positions, IReadOnlyList<ScopeElement> Edges)

@@ -9,8 +9,8 @@
   ],
   "$defs": {
     "presetName": {
-      "description": "auto plays the preset that fits the diagram's type, build shows each element in natural order, trace runs a dot along each edge in source order, flow marches dashes along every edge, pulse pulses each node's outline in natural order, and play draws each edge or message from its sender to its receiver, one per step, a message with its notes and activations.",
-      "enum": ["auto", "build", "trace", "flow", "pulse", "play"]
+      "description": "A preset is a whole story, named by what the viewer learns. walk plays one hop per step in the order things happen: a dot along each link in source order, each message or numbered relation drawn in turn, a run of each state transition, a gantt chart's sweep, each git commit landing, or each period or task arriving. build shows each element in natural order. tour raises each part in turn. point rings what auto picks on a type with something to pick, without steps. flow marches dashes along every edge. auto plays the story that fits the diagram's type.",
+      "enum": ["walk", "build", "tour", "point", "flow", "auto"]
     },
     "block": {
       "type": "object",

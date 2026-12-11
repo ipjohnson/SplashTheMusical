@@ -54,7 +54,7 @@ public class AnimationGitTests
 			"fix-->release travel 4s+0.5s until none",
 			"release opacity 4.5s=0, 5s=1/ease-out");
 		auto.Tracks.Where(t => t.Property == AnimationProperty.Travel).Select(t => t.Travel!.Link).Distinct().Should().Equal([AnimationLinkChange.Draw]);
-		Animate("play", Git).Tracks.Select(t => t.Target).Should().Equal(auto.Tracks.Select(t => t.Target));
+		Animate("walk", Git).Tracks.Select(t => t.Target).Should().Equal(auto.Tracks.Select(t => t.Target));
 	}
 
 	[Test]

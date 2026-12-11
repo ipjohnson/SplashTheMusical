@@ -67,3 +67,7 @@ describes. It takes one mode:
 | `--check` | Each problem of the block as a compiler prints it, and exits with 1 on an error. `--json` prints the problems as a JSON array instead |
 
 `--expand` and `--resolve` print the block's problems to standard error.
+
+A block's preset is one of the five stories `walk`, `build`, `tour`, `point` and `flow`, or `auto`, which picks one
+by the diagram's type. `--expand` prints the tracks a preset becomes on the diagram, and `--check` reports another word
+as an error that names the presets.

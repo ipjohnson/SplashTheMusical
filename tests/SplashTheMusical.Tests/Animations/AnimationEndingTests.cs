@@ -281,7 +281,7 @@ public class AnimationEndingTests
 	[Test]
 	public void EndingsTakeNoPresetAndAreAList()
 	{
-		var preset = Animate("preset: trace\nendings:\n  - name: One\n    steps:\n      - show: [DB]", Body);
+		var preset = Animate("preset: walk\nendings:\n  - name: One\n    steps:\n      - show: [DB]", Body);
 		var scalar = Animate("steps:\n  - show: [DB]\nendings: Happy path", Body);
 
 		preset.Endings.Should().BeEmpty();

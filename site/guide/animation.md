@@ -31,20 +31,26 @@ gives in short.
 
 ## A preset
 
-A preset is one word. `build` reveals the diagram in its natural order, `trace` runs a dot along each edge or message in
-the order the source writes them, `pulse` raises each node in turn, `flow` marches dashes along every edge and `play`
-draws each edge or message from its sender to its receiver. `auto` picks the story of the diagram's type: a flowchart,
-block, use case, agentflow, class, ER, requirement, architecture or C4 diagram flows along its longest path, a sequence
-or ZenUML diagram plays its messages, a state diagram runs each of its transitions in turn, a C4 dynamic diagram plays
-its numbered relations in order, a git graph lands its commits in order, and a chart rings its biggest entry, a pie
-pulling its biggest slice out. A
-preset takes options as a map, such as the time of one step and whether the animation repeats.
+A preset is a whole story in one word, named by what the viewer learns, and each diagram type tells it with its own
+actions. Three have steps. `walk` shows what happens, in order, one hop per step: a dot along each link in source
+order, each message of a sequence or ZenUML diagram or relation of a C4 dynamic diagram drawn in turn, a run of each
+transition of a state diagram, a gantt chart's sweep, each commit of a git graph landing, or each period of a timeline
+or task of a journey arriving. `build` shows what the diagram is made of, revealing it in its natural order. `tour`
+shows what each part is, raising each node in turn. Two are standing effects without steps. `point` shows where to
+look, ringing what the data picks on a journey, a kanban board, a mindmap, a tree view or a chart. `flow` shows which
+way things move, marching dashes along every edge.
+
+`auto` picks the story of the diagram's type: a flowchart, block, use case, agentflow, class, ER, requirement,
+architecture or C4 diagram flows along its longest path, a sequence or ZenUML diagram plays its messages, a state
+diagram runs each of its transitions in turn, a C4 dynamic diagram plays its numbered relations in order, a git graph
+lands its commits in order, and a chart rings its biggest entry, a pie pulling its biggest slice out. A preset takes
+options as a map, such as the time of one step and whether the animation repeats.
 
 <<< @/public/animation/flowchart-preset.mmd{yaml}
 
 <AnimatedDiagram name="flowchart-preset" />
 
-On a sequence diagram the participants are there from the start, and each message is a step:
+On a sequence diagram the participants are there from the start, and `walk` draws each message in its own step:
 
 <<< @/public/animation/sequence-preset.mmd{yaml}
 

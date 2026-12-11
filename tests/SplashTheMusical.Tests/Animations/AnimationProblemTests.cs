@@ -534,7 +534,7 @@ public class AnimationProblemTests
 
 	[Test]
 	[Arguments("path: [Client, API]", "flowchart LR\n  Client --> API")]
-	[Arguments("preset: trace\nfrom: Client", "sequenceDiagram\n  Client->>API: hi")]
+	[Arguments("preset: walk\nfrom: Client", "sequenceDiagram\n  Client->>API: hi")]
 	[Arguments("preset: build\nonly: [Process]", "info")]
 	public void APresetOptionThatDoesNotApplyIsAWarning(string block, string body)
 	{
