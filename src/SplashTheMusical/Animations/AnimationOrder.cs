@@ -66,6 +66,9 @@ internal sealed class DiagramOrder(IAnimationOrder module, MermaidDocument docum
 /// </summary>
 internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>> Positions, IReadOnlyList<ScopeElement> Edges)
 {
+	/// <summary>The id of the group each node or group is a member of, by the member's id, which <c>walk</c> shows with its first member.</summary>
+	public IReadOnlyDictionary<string, string> Groups { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
 	/// <summary>The order of a chart: each element its own position, in document order, as a chart's entries come in source order.</summary>
 	public static AnimationOrder Entries(AnimationScope scope) => new([.. scope.Elements.Select(e => (IReadOnlyList<ScopeElement>)[e])], []);
 
@@ -147,7 +150,19 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 			At(edge.From is not null && level.TryGetValue(edge.From, out var source) ? source + 1 : 0).Add(edge);
 		}
 
-		return new AnimationOrder(positions, edges);
+		var memberOf = new Dictionary<string, string>(StringComparer.Ordinal);
+		foreach (var group in groups)
+		{
+			if (children.TryGetValue(Key(group), out var members))
+			{
+				foreach (var member in members.Where(m => m != Key(group)))
+				{
+					memberOf.TryAdd(member, Key(group));
+				}
+			}
+		}
+
+		return new AnimationOrder(positions, edges) { Groups = memberOf };
 
 		void Pass(List<string> roots, int first)
 		{
@@ -323,7 +338,8 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 	/// The id an edge's ends and a group's members name a node by: its source id, which an ER diagram's entity draws under
 	/// another id.
 	/// </summary>
-	private static string Key(ScopeElement node) => node.SourceId ?? node.Element.Id;
+	/// <summary>The id the order names <paramref name="node"/> by: its source id, else its element id.</summary>
+	internal static string Key(ScopeElement node) => node.SourceId ?? node.Element.Id;
 
 	/// <summary>
 	/// The vertices of a graph, its nodes and then the ends of its edges no node declares, in declaration order, and the

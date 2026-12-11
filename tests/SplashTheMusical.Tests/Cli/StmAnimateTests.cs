@@ -72,7 +72,7 @@ public class StmAnimateTests
 	[Test]
 	public void ResolvePrintsEachTrackWithItsTimesAndElements()
 	{
-		const string Source = "---\nanimation:\n  preset: walk\n  tracks:\n    - target: class:hot\n      stroke: [{ at: 0s, value: red }, { at: 1s, value: inherit, ease: ease-in }]\n---\nflowchart LR\n  A e1@--> B:::hot\n  B --> C:::hot\n";
+		const string Source = "---\nanimation:\n  preset: walk\n  reveal: false\n  tracks:\n    - target: class:hot\n      stroke: [{ at: 0s, value: red }, { at: 1s, value: inherit, ease: ease-in }]\n---\nflowchart LR\n  A e1@--> B:::hot\n  B --> C:::hot\n";
 
 		var (code, stdout, _) = Run(Source, "animate", "--resolve");
 

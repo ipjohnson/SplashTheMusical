@@ -45,13 +45,14 @@ A preset is a whole story, named by what the viewer learns. Each type tells it w
 | Preset | What it does |
 |---|---|
 | `auto` | The story of the type, as above. Use it when the user asks for animation and nothing more. |
-| `walk` | What happens, in order: one hop per step. A dot along each link in source order, each message or C4 dynamic relation drawn in turn, a run of each state transition, a gantt chart's sweep, each commit of a git graph landing, or each period of a timeline or task of a journey arriving. |
+| `walk` | What happens, in order: one hop per step. On a type with links the diagram appears as the request reaches it: a dot along each link in source order, with the link and the node it reaches appearing as it arrives, each message or C4 dynamic relation drawn in turn, a run of each state transition, a gantt chart's sweep, each commit of a git graph landing, or each period of a timeline or task of a journey arriving. |
 | `build` | What it is made of: starts empty and shows the diagram piece by piece. It tells no story, so prefer steps. |
 | `tour` | What each part is: each node's outline pulses in turn, or each message lights. |
 | `point` | Where to look: no steps, and the standing highlight `auto` gives a journey, kanban board, mindmap, tree view, chart, treemap, Venn diagram, packet or sankey diagram. Other types have nothing for it to pick. |
 | `flow` | Which way it moves: dashes marching along every edge. |
 
-A preset takes `path: A -> B -> C` to run only along that route, and `stepDuration`, `loop: false` and `hold`.
+A preset takes `path: A -> B -> C` to run only along that route, and `stepDuration`, `loop: false` and `hold`. `walk` takes
+`reveal: false` to keep the whole diagram on screen and only run a dot along each link or message.
 
 A step names one or more actions, which run together. Pick each by what it should say:
 

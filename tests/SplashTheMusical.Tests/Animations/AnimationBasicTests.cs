@@ -76,8 +76,11 @@ public class AnimationBasicTests
 	[Test]
 	public void WalkRunsADotAlongEachEdgeInSourceOrder()
 	{
-		var animation = Animate("walk", Flowchart);
+		var walk = Animate("walk", Flowchart);
+		Steps(walk, "0-1 Start", "1-2 Start → Check A>B", "2-3 Start → C A>C", "3-4 ok B>D", "4-5 C → Done C>D");
+		walk.Tracks.Where(t => t.Travel is not null).Select(t => t.Target).Should().Equal(["e1", "e2", "e3", "C-->D"]);
 
+		var animation = Animate("preset: walk\nreveal: false", Flowchart);
 		Steps(animation, "0-1 Start → Check A>B", "1-2 Start → C A>C", "2-3 ok B>D", "3-4 C → Done C>D");
 		Tracks(
 			animation,
@@ -229,7 +232,7 @@ public class AnimationBasicTests
 	[Test]
 	public void PathRunsAPresetAlongARoute()
 	{
-		var trace = Animate("preset: walk\npath: [A, B, D]\nstepDuration: 0.5s", Flowchart);
+		var trace = Animate("preset: walk\nreveal: false\npath: [A, B, D]\nstepDuration: 0.5s", Flowchart);
 		Steps(trace, "0-0.5 Start → Check A>B", "0.5-1 ok B>D");
 		Tracks(trace, "e1 travel 0s+0.5s dot until 0.5s", "e3 travel 0.5s+0.5s dot until 1s");
 
@@ -346,7 +349,7 @@ public class AnimationBasicTests
 	[Test]
 	public void APathTakesARouteLabelsAndReplies()
 	{
-		var trace = Animate("preset: walk\npath: Client -> Balancer -> API -> Cache |hit|", Routes);
+		var trace = Animate("preset: walk\nreveal: false\npath: Client -> Balancer -> API -> Cache |hit|", Routes);
 		trace.Problems.Should().BeEmpty($"{string.Join('\n', trace.Problems)}");
 		Tracks(
 			trace,
@@ -358,7 +361,7 @@ public class AnimationBasicTests
 		back.Problems.Should().BeEmpty($"{string.Join('\n', back.Problems)}");
 		Steps(back, "0-1 Orders DB", "1-2 API");
 
-		var reply = Animate("preset: walk\npath: [Orders DB, API]", Routes);
+		var reply = Animate("preset: walk\nreveal: false\npath: [Orders DB, API]", Routes);
 		Tracks(reply, "db-->API travel 0s+1s dot until 1s reverse");
 	}
 
@@ -428,7 +431,7 @@ public class AnimationBasicTests
 	[Arguments("steps:\n  - show: [A]\n    travel: e1\n  - travel: e2")]
 	[Arguments("steps:\n  - travel: e1\n  - show: [B]\n  - travel: e3")]
 	[Arguments("build")]
-	[Arguments("walk")]
+	[Arguments("preset: walk\nreveal: false")]
 	[Arguments("intro: 0s\nsteps:\n  - show: [A]\n  - travel: e1")]
 	public void ABlockWithoutLeadingShowStepsOrWithOnlyThemHasNoIntro(string block)
 	{
@@ -450,7 +453,7 @@ public class AnimationBasicTests
 
 		foreach (var intro in new[] { "1.5s", "2s" })
 		{
-			var animation = Animate($"intro: {intro}\npreset: walk\npath: [A, B, D]", Flowchart);
+			var animation = Animate($"intro: {intro}\npreset: walk\nreveal: false\npath: [A, B, D]", Flowchart);
 			var problem = animation.Problems.Single();
 			animation.Intro.Should().Be(TimeSpan.Zero);
 			problem.Code.Should().Be(AnimationProblemCode.InvalidValue, $"{problem}");
@@ -572,7 +575,7 @@ public class AnimationBasicTests
 	public void ATrackReplacesWhatThePresetGaveOnItsTargetAndProperty()
 	{
 		var animation = Animate(
-			"preset: walk\ntracks:\n  - target: edges\n    travel: { begin: 0s, dur: 4s, highlight: true }\n  - target: e1\n    stroke: [{ at: 0s, value: red }]",
+			"preset: walk\nreveal: false\ntracks:\n  - target: edges\n    travel: { begin: 0s, dur: 4s, highlight: true }\n  - target: e1\n    stroke: [{ at: 0s, value: red }]",
 			Flowchart);
 
 		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
@@ -583,7 +586,7 @@ public class AnimationBasicTests
 	[Test]
 	public void ATrackOnAnotherPropertyOrTargetFollowsThePresetsTracks()
 	{
-		var flowchart = Animate("preset: walk\ntracks:\n  - target: e2\n    stroke: [{ at: e1.end, value: red }]", Flowchart);
+		var flowchart = Animate("preset: walk\nreveal: false\ntracks:\n  - target: e2\n    stroke: [{ at: e1.end, value: red }]", Flowchart);
 		flowchart.Problems.Should().BeEmpty($"{string.Join('\n', flowchart.Problems)}");
 		flowchart.Tracks.Should().HaveCount(5);
 		flowchart.Tracks[^1].Target.Should().Be("e2");
@@ -593,7 +596,7 @@ public class AnimationBasicTests
 	[Test]
 	public void MarksReplaceTheStepsOfTheBasicForm()
 	{
-		var animation = Animate("preset: walk\nmarks:\n  - { at: 2s, label: Half }\n  - { at: 4s, label: Done, from: C, to: D }", Flowchart);
+		var animation = Animate("preset: walk\nreveal: false\nmarks:\n  - { at: 2s, label: Half }\n  - { at: 4s, label: Done, from: C, to: D }", Flowchart);
 
 		Steps(animation, "0-2 Half", "2-4 Done C>D");
 		animation.Tracks.Should().HaveCount(4);
@@ -641,7 +644,7 @@ public class AnimationBasicTests
 		(Animate("preset: build\npath: [A, Dx]", Flowchart).Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Path: "path[1]", Suggestion: "D" }).Should().BeTrue();
 		(Animate("preset: build\nonly: [nope]", Flowchart).Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Path: "only[0]" }).Should().BeTrue();
 
-		var gap = Animate("preset: walk\npath: [A, D, B]", Flowchart);
+		var gap = Animate("preset: walk\nreveal: false\npath: [A, D, B]", Flowchart);
 		(gap.Problems.Single() is { Path: "path[1]", Code: AnimationProblemCode.UnknownTarget }).Should().BeTrue($"{string.Join('\n', gap.Problems)}");
 		gap.Problems[0].Message.Should().Be("A has no edge to D. A has edges to B and C");
 		Tracks(gap, "D-->B travel 0s+1s dot until 1s reverse");
@@ -675,7 +678,7 @@ public class AnimationBasicTests
 			("flow", Sequence),
 			("tour", Flowchart),
 			("tour", Sequence),
-			("preset: walk\nloop: true\nstepDuration: 0.3s\ntracks:\n  - target: e2\n    stroke: [{ at: e1.end, value: red }]", Flowchart),
+			("preset: walk\nreveal: false\nloop: true\nstepDuration: 0.3s\ntracks:\n  - target: e2\n    stroke: [{ at: e1.end, value: red }]", Flowchart),
 			("steps:\n  - show: [A, e1]\n    label: \"Step: one, two\"\n  - highlight: [B, e1]\n    travel: e2\n    duration: 1.5s\n  - hide: A\n    flow: e3", Flowchart),
 			("loop: false\nsteps:\n  - show: [A]\n  - show: [B]\n    duration: 0.5s\n  - travel: e1", Flowchart),
 			("intro: 0s\nsteps:\n  - show: [A]\n  - travel: e1", Flowchart),

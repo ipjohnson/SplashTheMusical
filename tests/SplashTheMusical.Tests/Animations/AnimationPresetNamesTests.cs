@@ -37,7 +37,7 @@ public class AnimationPresetNamesTests
 	public void WalkOnAGraphTravelsEachLinkInSourceOrderAndPlaysAC4DynamicDiagramsRelations()
 	{
 		var flowchart = Mermaid.Default.Parse("---\nanimation: walk\n---\nflowchart LR\n  A --> B\n  A --> C\n  B --> D\n").Animation!;
-		flowchart.Tracks.Select(t => (t.Target, t.Travel!.Dot is not null)).Should().Equal([("A-->B", true), ("A-->C", true), ("B-->D", true)]);
+		flowchart.Tracks.Where(t => t.Travel is not null).Select(t => (t.Target, t.Travel!.Dot is not null)).Should().Equal([("A-->B", true), ("A-->C", true), ("B-->D", true)]);
 
 		var dynamic = Mermaid.Default.Parse(Framed("walk", "c4/docs-c4-005")).Animation!;
 		dynamic.Tracks.Where(t => t.Travel is not null).Select(t => t.Travel!.Link).Distinct().Should().Equal([AnimationLinkChange.Draw]);
