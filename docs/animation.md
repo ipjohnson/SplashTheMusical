@@ -1608,7 +1608,9 @@ path and `offset-distance` animated from 0% to 100%.
 - A `travel` writes, after the path and in its group, a highlight, a copy of the path with `pathLength="1"` whose
   `stroke-dashoffset` goes from 1 to 0 with the dot, and the dot. Each shows from a millisecond after its begin, so the
   frame at the step before ends without it. The dot hides at its end, and the highlight a millisecond after its
-  `until`, or not at all when that is past the cycle.
+  `until`, or not at all when that is past the cycle. Both show and hide by `visibility`, not `opacity`. Chromium gives an
+  element with an `opacity` animation a layer of its own, snapped to whole pixels, which moves what the layer covers
+  by part of a pixel.
 - A keyframe's percentage is the millionth under its time, so a seek to a step's end shows that step's values. A
   browser's progress at the seek can fall a hair short of the exact share: Chromium takes 4.8 s of 6 s as
   0.7999999999999999, under a key at 80%. 0% and 100% stay.

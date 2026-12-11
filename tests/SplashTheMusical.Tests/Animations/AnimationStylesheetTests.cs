@@ -244,7 +244,7 @@ public class AnimationStylesheetTests
 
 		style.Should().Contain($"#login .stm-anim-2-dot-0{{offset-path:path(\"{d}\");animation-name:");
 		style.Should().Contain("{0%{offset-distance:0%;animation-timing-function:linear;}49.999999%{offset-distance:0%;animation-timing-function:linear;}100%{offset-distance:100%;}}");
-		style.Should().Contain("{0%{opacity:0;animation-timing-function:step-end;}50.049999%{opacity:1;animation-timing-function:step-end;}100%{opacity:0;}}");
+		style.Should().Contain("{0%{visibility:hidden;animation-timing-function:step-end;}50.049999%{visibility:visible;animation-timing-function:step-end;}100%{visibility:hidden;}}");
 		var group = path.Parent!;
 		var marks = group.Elements().Skip(1).Select(e => ((string)e.Attribute("class")!, e.Name.LocalName)).ToList();
 		((string?)group.Attribute("class")).Should().Be("stm-anim stm-anim-2");
@@ -261,7 +261,7 @@ public class AnimationStylesheetTests
 		var style = Style(Render(AnimationBasicTests.Fixture("request-flow.mmd")));
 
 		(4.8 / 6).Should().BeLessThan(0.8);
-		style.Should().Contain("66.683333%{opacity:1;animation-timing-function:step-end;}79.999999%{opacity:0;}100%{opacity:0;}}", style);
+		style.Should().Contain("66.683333%{visibility:visible;animation-timing-function:step-end;}79.999999%{visibility:hidden;}100%{visibility:hidden;}}", style);
 		style.Should().NotContain("}80%{", style);
 	}
 
@@ -279,7 +279,7 @@ public class AnimationStylesheetTests
 	{
 		var style = Style(Render(Steps));
 
-		style.Should().Contain("{0%{opacity:0;animation-timing-function:step-end;}50.049999%{opacity:1;}100%{opacity:1;}}");
+		style.Should().Contain("{0%{visibility:hidden;animation-timing-function:step-end;}50.049999%{visibility:visible;}100%{visibility:visible;}}");
 		style.Should().Contain("{0%{stroke-dashoffset:1;animation-timing-function:linear;}49.999999%{stroke-dashoffset:1;animation-timing-function:linear;}100%{stroke-dashoffset:0;}}");
 	}
 
