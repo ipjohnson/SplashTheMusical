@@ -2526,7 +2526,8 @@ internal sealed partial class AnimationReader
 			previous = mark.At;
 		}
 
-		if (steps.Count == 0 || duration > previous)
+		// A block that plays nothing, as a preset with nothing to play leaves it, has no step.
+		if (duration > previous || (steps.Count == 0 && tracks.Count > 0))
 		{
 			steps.Add(new AnimationStep(previous, duration, StepLabel(steps.Count + 1), null, null));
 		}

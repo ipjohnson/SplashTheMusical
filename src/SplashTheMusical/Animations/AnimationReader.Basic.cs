@@ -313,7 +313,8 @@ internal sealed partial class AnimationReader
 	/// The steps of preset <paramref name="name"/> along the diagram's natural order, limited by the options
 	/// <c>path</c>, <c>only</c> and <c>from</c> of <paramref name="options"/>. <c>auto</c> plays the preset the type's
 	/// <see cref="IAnimationOrder.Auto"/> names, or <c>build</c> when that preset has nothing to play. A <c>point</c>
-	/// that comes here has nothing to pick.
+	/// that comes here has nothing to pick. Another preset with no step is reported, as <see cref="NothingToPlay"/> says,
+	/// and expands to nothing.
 	/// </summary>
 	private Expansion ExpandPreset(Node node, string name, Dictionary<string, Node>? options)
 	{
@@ -355,7 +356,77 @@ internal sealed partial class AnimationReader
 			return new Expansion([], [], TimeSpan.Zero);
 		}
 
-		return Generate(PresetSteps(node, name, options));
+		var before = _problems.Count;
+		var played = PresetSteps(node, name, options);
+		if (played.Count > 0)
+		{
+			return Generate(played);
+		}
+
+		if (NothingToPlay(name, options, before) is { } nothing)
+		{
+			Report(AnimationProblemCode.OptionNotApplicable, node, nothing);
+		}
+
+		return new Expansion([], [], TimeSpan.Zero);
+	}
+
+	/// <summary>The options that limit what a preset plays to part of the diagram.</summary>
+	private static readonly string[] LimitingOptions = ["path", "only", "from"];
+
+	/// <summary>
+	/// The problem of preset <paramref name="name"/>, which has no step on the diagram with <paramref name="options"/>:
+	/// the options that leave it nothing when it plays without them, or else why the type gives it nothing and the
+	/// presets that play on the diagram, found by trying each. <c>null</c> when an option already reported an error after
+	/// the problem at <paramref name="before"/>, because that error says what was dropped.
+	/// </summary>
+	private string? NothingToPlay(string name, Dictionary<string, Node> options, int before)
+	{
+		var limits = LimitingOptions.Where(options.ContainsKey).ToList();
+		if (limits.Count > 0 && Plays(name))
+		{
+			if (_problems.Skip(before).Any(p => p.Severity == DiagnosticSeverity.Error))
+			{
+				return null;
+			}
+
+			var named = limits.Count == 1 ? $"'{limits[0]}' leaves" : $"{Joined([.. limits.Select(l => $"'{l}'")], "and")} leave";
+			var them = limits.Count == 1 ? "it" : "them";
+			return $"{named} {name} nothing to play on this {_scope.TypeName}: change {them}, or remove {them}";
+		}
+
+		var kind = name == "walk" ? WalkKind() : name;
+		var reason = kind switch
+		{
+			WalkRun => "which has no transitions",
+			WalkSweep => "which has no tasks",
+			WalkPlay when _scope.Sequence => "which has no messages",
+			WalkPlay when _scope.Lands => "which has no commits",
+			WalkTravel or WalkPlay or "flow" => "which has no links",
+			"tour" => "which has no parts to light",
+			_ => "which has nothing to show",
+		};
+		var playing = Presets.Where(p => p != name && p != "auto" && Plays(p)).ToList();
+		var write = playing.Count > 0 ? $"write {Joined(playing, "or")}" : "write steps or tracks, or remove it";
+		return $"{name} has nothing to play on this {_scope.TypeName}, {reason}: {write}";
+	}
+
+	/// <summary><paramref name="words"/> as a sentence lists them, such as <c>build, tour or point</c>.</summary>
+	private static string Joined(List<string> words, string last) =>
+		words.Count == 1 ? words[0] : $"{string.Join(", ", words.Take(words.Count - 1))} {last} {words[^1]}";
+
+	/// <summary>Whether preset <paramref name="name"/> without options has a step on the diagram, or for <c>point</c> something to pick. What trying it reports is dropped.</summary>
+	private bool Plays(string name)
+	{
+		if (name == "point")
+		{
+			return _order!.Point() is not null;
+		}
+
+		var reported = _problems.Count;
+		var plays = PresetSteps(new Node(MermaidValue.FromString(name), default, ""), name, []).Count > 0;
+		_problems.RemoveRange(reported, _problems.Count - reported);
+		return plays;
 	}
 
 	/// <summary>

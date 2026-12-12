@@ -253,6 +253,9 @@ dropped. `stm animate --resolve` prints the steps with their labels, which shows
   edges.
 - A label that two nodes share. Use the id.
 - A step without a `label` when the default caption, such as "Step 3", says nothing.
+- A preset with nothing to play, such as `flow` on a pie chart, which has no links. `stm animate --check` warns
+  `flow has nothing to play on this pie chart, which has no links: write build, tour or point`, and the block animates
+  nothing. Write one of the presets it names, or `auto`.
 - Both `preset` and `steps` in one block. Pick one.
 - Animating a type not listed here. Only flowcharts, sequence, ZenUML, state, block, use case, agentflow, class, ER,
   requirement, architecture and C4 diagrams, git graphs, gantt charts, timelines, user journeys, kanban boards,

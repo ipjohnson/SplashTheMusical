@@ -171,6 +171,22 @@ public class StmAnimateTests
 	}
 
 	[Test]
+	public void CheckPrintsAPresetWithNothingToPlayAndResolveHasNoStep()
+	{
+		const string Pie = "---\nanimation: flow\n---\npie title Pets\n  \"Dogs\" : 386\n  \"Cats\" : 85\n";
+		const string Problem = "<stdin>:2:12: warning STM-A006: flow has nothing to play on this pie chart, which has no links: write build, tour or point\n";
+
+		Run(Pie, "animate", "--check").Should().Be((0, Problem, ""));
+
+		var (code, stdout, stderr) = Run(Pie, "animate", "--resolve");
+		code.Should().Be(0);
+		stderr.Should().Be(Problem);
+		var resolved = JsonNode.Parse(stdout)!;
+		resolved["steps"]!.AsArray().Count.Should().Be(0);
+		resolved["tracks"]!.AsArray().Count.Should().Be(0);
+	}
+
+	[Test]
 	public void CheckWithJsonPrintsTheFieldsOfEachProblem()
 	{
 		var (code, stdout, _) = Run(Broken, "animate", "--check", "--json");
