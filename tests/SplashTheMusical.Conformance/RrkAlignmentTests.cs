@@ -40,7 +40,6 @@ public sealed class RrkAlignmentTests
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
 		var problems = new List<string>();
-		var missed = new HashSet<string>(StringComparer.Ordinal);
 		var stats = new Stats();
 		foreach (var (name, record) in RrkCall.Records())
 		{
@@ -61,19 +60,15 @@ public sealed class RrkAlignmentTests
 			Score(call, log, stats, found);
 			if (found.Count > 0)
 			{
-				missed.Add(name);
 				stats.Missed++;
 				problems.Add($"{name} layout {record.Number}: {string.Join("; ", found.Take(3))}");
 			}
 		}
 
-		var listed = RrkSizeTests.ListedCases(nameof(RrkAlignmentTests));
-		var unlisted = problems.Where(p => !listed.Contains(p[..p.IndexOf(' ', StringComparison.Ordinal)])).ToList();
-		unlisted.AddRange(listed.Except(missed).Order(StringComparer.Ordinal).Select(c => $"{c} is listed in Fixtures/rrk-exact.txt and is exact: remove it"));
 		stats.Calls.Should().BeGreaterThan(0);
 		stats.Exact.Should().BeGreaterThan(0);
 		(stats.Missed * 100).Should().BeLessThanOrEqualTo(stats.Calls, $"{stats.Missed} of {stats.Calls} flat calls miss an alignment, more than 1%");
-		unlisted.Should().BeEmpty($"{string.Join('\n', unlisted.Take(MaxReported))}\n{stats.Missed} of {stats.Calls} flat calls miss an alignment; {stats}");
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{stats.Missed} of {stats.Calls} flat calls miss an alignment; {stats}");
 	}
 
 	private sealed class Stats

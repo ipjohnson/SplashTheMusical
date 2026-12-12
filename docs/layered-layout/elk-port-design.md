@@ -588,8 +588,8 @@ with a self loop or an end label, so row 6 widens them to the recorded bends and
 layout of the calls with such a node is exact.
 
 **Tightening.** Each row of the rollout scores its stage exactly, with `==`, on the cases its target names. A case its
-stage cannot yet match is listed in `Fixtures/rrk-exact.txt` under its issue, in the section of its test, and the test
-fails when a listed case becomes exact, as the other lists do. Row 29 switches `ElkLayoutComparer`'s boxes and bends measures to "Same numbers"
+stage cannot yet match is listed in `Fixtures/rrk-exact.txt` under its issue, and the test fails when a listed case
+becomes exact, as the other lists do. Row 29 switches `ElkLayoutComparer`'s boxes and bends measures to "Same numbers"
 for the engine, keeps the overlap and bend measures for the dagre port and Mermaider's Sugiyama, and leaves only listed
 cases.
 

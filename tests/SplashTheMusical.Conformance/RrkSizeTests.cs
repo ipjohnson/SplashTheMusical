@@ -73,7 +73,7 @@ public sealed class RrkSizeTests
 			}
 		}
 
-		var listed = ListedCases(nameof(RrkSizeTests));
+		var listed = ListedCases();
 		problems.AddRange(rounded.Except(listed).Order(StringComparer.Ordinal).Select(c => $"{c} holds its ends across the layers only to their rounding, and {ExactFile} does not list it"));
 		problems.AddRange(listed.Except(rounded).Order(StringComparer.Ordinal).Select(c => $"{c} is listed in {ExactFile} and is exact: remove it"));
 		stats.Calls.Should().BeGreaterThan(0);
@@ -82,19 +82,18 @@ public sealed class RrkSizeTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{stats.Failed} of {stats.Calls} flat calls differ, {rounded.Count} held to their rounding; {stats}");
 	}
 
-	/// <summary>
-	/// The cases <see cref="ExactFile"/> lists for a test: each line without a leading '#' and without a space, after the
-	/// line <c>test</c> and the test's name and before the next <c>test</c> line.
-	/// </summary>
-	internal static HashSet<string> ListedCases(string test)
+	/// <summary>The cases of <see cref="ExactFile"/> under the issue line of #720: each line without a leading '#' and without a space.</summary>
+	private static HashSet<string> ListedCases()
 	{
 		var cases = new HashSet<string>(StringComparer.Ordinal);
-		var inSection = false;
+		var under = false;
 		foreach (var line in File.ReadLines(Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", ExactFile)))
 		{
-			if (line.StartsWith("test ", StringComparison.Ordinal))
-				inSection = line["test ".Length..] == test;
-			else if (inSection && line.Length > 0 && line[0] != '#' && !line.Contains(' ', StringComparison.Ordinal))
+			if (line.Length == 0 || line[0] == '#')
+				continue;
+			if (line.Contains(' ', StringComparison.Ordinal))
+				under = line.StartsWith("bug #720 ", StringComparison.Ordinal);
+			else if (under)
 				cases.Add(line);
 		}
 
