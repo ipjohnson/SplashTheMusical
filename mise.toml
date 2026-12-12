@@ -177,6 +177,16 @@ run = [
   'node tools/oracle/elk-logs.mjs corpus tests/SplashTheMusical.Conformance/Fixtures/elk-logs ${usage_types:-}',
 ]
 
+[tasks.elk-seeds]
+description = "Rewrite tests/SplashTheMusical.Conformance/Fixtures/elk-seeds, ELK's progress log at randomSeed 2 to 9 on the cases it holds and the cases named"
+usage = '''
+arg "[cases]" help="Cases to add, such as er/mermaider-compat-er-blog-schema" var=#true
+'''
+run = [
+  "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
+  'node tools/oracle/elk-seeds.mjs corpus tests/SplashTheMusical.Conformance/Fixtures/elk-seeds ${usage_cases:-}',
+]
+
 [tasks.elk-diff]
 description = "Feed seeded random graphs, flat and nested, to ELK and to the dagre port or the layered engine's stages, and write the smallest graph of each difference to .artifacts/elk-diff"
 usage = '''

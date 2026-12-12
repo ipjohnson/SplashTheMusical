@@ -5,7 +5,7 @@ namespace SplashTheMusical.Conformance;
 
 /// <summary>
 /// ELK's state before P5 across the layers, held from the recording on a flat call that the driver of
-/// <see cref="ElkLayered"/> has laid out up to <see cref="PortSideProcessor"/>, for <see cref="RrkTrackTests"/> and
+/// <see cref="ElkLayered"/> has laid out up to <see cref="LayerSweepCrossingMinimizer"/>, for <see cref="RrkTrackTests"/> and
 /// <see cref="RrkRouteTests"/>.
 /// </summary>
 /// <remarks>

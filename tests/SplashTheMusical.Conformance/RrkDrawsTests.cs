@@ -4,10 +4,8 @@ using SplashTheMusical.Layout.Rrk;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// The random draws of crossing minimisation on two recorded calls, recorded by <see cref="JavaRandomLog"/> while the
-/// new engine's <see cref="BarycenterHeuristic"/>, <see cref="ForsterConstraintResolver"/>, port distributors and
-/// crossing counter order the layers. Until row 11 ports <c>LayerSweepCrossingMinimizer</c>, <see cref="Minimizer"/>
-/// makes the minimiser's own draws and sweeps in the order of the design's section "The random source". Each expected
+/// The random draws of crossing minimisation on two recorded calls, recorded by <see cref="JavaRandomLog"/> through
+/// <see cref="RrkModel.RandomLog"/> while <see cref="LayerSweepCrossingMinimizer"/> orders the layers. Each expected
 /// sequence is the one elkjs 0.12.1 draws on the call, read from its <c>$nextInternal</c> and <c>$setSeed</c>.
 /// </summary>
 public sealed class RrkDrawsTests
@@ -22,10 +20,11 @@ public sealed class RrkDrawsTests
 	public void TheDrawsOnTheBlogSchemaComeInElksOrder()
 	{
 		var call = new RrkCall(Record("er/mermaider-compat-er-blog-schema"));
-		List<string>? drawn = null;
-		call.Drive(LayoutProcessor.SortByInputOrderOfModel, (_, top) => drawn = Minimizer.Run(call.Scratch, [top], [Root]));
+		var log = new JavaRandomLog();
+		call.Scratch.Model.RandomLog = log;
+		call.Drive(LayoutProcessor.LayerSweepCrossingMinimizer, (_, _) => { });
 
-		LineAssert.Equal(NotNull(drawn), [
+		LineAssert.Equal(Draws(log, [Root]), [
 			"root NextLong",
 			"root NextBoolean",
 			"root SetSeed",
@@ -46,9 +45,11 @@ public sealed class RrkDrawsTests
 	public void TheDrawsOnTheSubgraphCaseComeInElksOrder()
 	{
 		var call = new RrkCall(Record("flowchart/parser-subgraph-037"));
-		var log = ElkLogs.All().First(l => l.Case == "flowchart/parser-subgraph-037" && l.Number == 1);
-		var rootLayers = log.Tasks.First(t => t.Sorted is { Graph: "root" }).Sorted!.Layers.Select(l => l.Select(n => n.Id!).ToArray()).ToArray();
-		List<string>? drawn = null;
+		var elkLog = ElkLogs.All().First(l => l.Case == "flowchart/parser-subgraph-037" && l.Number == 1);
+		var rootLayers = elkLog.Tasks.First(t => t.Sorted is { Graph: "root" }).Sorted!.Layers.Select(l => l.Select(n => n.Id!).ToArray()).ToArray();
+		var log = new JavaRandomLog();
+		call.Scratch.Model.RandomLog = log;
+		string[]? names = null;
 		call.Drive(LayoutProcessor.SortByInputOrderOfModel, (_, top) =>
 		{
 			var model = call.Scratch.Model;
@@ -56,11 +57,14 @@ public sealed class RrkDrawsTests
 			var child = model.NestedGraph(container);
 			PlaceInLayers(call, top, rootLayers);
 			PlaceInLayers(call, child, [["a", "b"], ["c", "e"]]);
-			drawn = Minimizer.Run(call.Scratch, [top, child], [Root, "myTitle"]);
+			names = new string[model.GraphCount];
+			names[top] = Root;
+			names[child] = "myTitle";
+			call.Scratch.Layered.CrossingMinimizer.Process(top);
 		});
 
 		VerifyEquivalent(rootLayers, new[] { new[] { "myTitle", "A" }, ["B"] });
-		LineAssert.Equal(NotNull(drawn), [
+		LineAssert.Equal(Draws(log, NotNull(names)), [
 			"root NextLong",
 			"root NextBoolean",
 			"myTitle NextBoolean",
@@ -73,6 +77,10 @@ public sealed class RrkDrawsTests
 
 	private static ElkRecord Record(string name) =>
 		ElkRecords.ReadLayered(Path.Combine(CorpusCheck.CorpusRoot, $"{name}.elk.txt"))[0];
+
+	/// <summary>Each draw of the log as the name of its graph's source and the call.</summary>
+	private static List<string> Draws(JavaRandomLog log, string[] names) =>
+		[.. Enumerable.Range(0, log.Count).Select(i => $"{names[log.Source(i)]} {log.Draw(i)}")];
 
 	private static string[] Repeat(int times, params string[] draws) => [.. Enumerable.Repeat(draws, times).SelectMany(d => d)];
 
@@ -109,156 +117,5 @@ public sealed class RrkDrawsTests
 		lists.Count(layerless).Should().Be(layers.Sum(l => l.Length));
 		lists.Clear(layerless);
 		new PortListSorter(call.Scratch).Process(graph);
-	}
-
-	/// <summary>
-	/// The draws and sweeps of <c>LayerSweepCrossingMinimizer</c> as the design's section "The random source" lists
-	/// them, for graphs that are each swept on their own, with one random source per graph seeded with 1.
-	/// </summary>
-	private static class Minimizer
-	{
-		private const int Thoroughness = 7;
-
-		/// <summary>
-		/// Sweeps <paramref name="graphs"/>, the root first and its children in breadth-first order, and returns the
-		/// draws, each as the name of its graph's source and the call.
-		/// </summary>
-		public static List<string> Run(RrkScratch scratch, int[] graphs, string[] names)
-		{
-			var log = new JavaRandomLog();
-			var randoms = new JavaRandom[graphs.Length];
-			for (var g = 0; g < graphs.Length; g++)
-			{
-				randoms[g] = new JavaRandom(1);
-				randoms[g].RecordIn(log, g);
-			}
-
-			var root = randoms[0];
-			var seed = root.NextLong();
-			var holders = new Holder[graphs.Length];
-			for (var g = 0; g < graphs.Length; g++)
-				holders[g] = new Holder(scratch, graphs[g], randoms[g]);
-			for (var g = graphs.Length - 1; g >= 0; g--)
-				CompareDifferentRandomizedLayouts(scratch.Model, holders[g], root, seed);
-
-			return [.. Enumerable.Range(0, log.Count).Select(i => $"{names[log.Source(i)]} {log.Draw(i)}")];
-		}
-
-		private static void CompareDifferentRandomizedLayouts(RrkModel model, Holder holder, JavaRandom root, JavaLong seed)
-		{
-			root.SetSeedLong(seed);
-			var withInitialOrder = model.ConsidersModelOrder(holder.Graph);
-			var bestCrossings = int.MaxValue;
-			for (var i = 0; i < Thoroughness; i++)
-			{
-				var crossings = MinimizeCrossingsWithCounter(model, holder, root, ref withInitialOrder);
-				if (crossings < bestCrossings)
-				{
-					bestCrossings = crossings;
-					if (bestCrossings == 0)
-						break;
-				}
-			}
-		}
-
-		/// <summary>
-		/// One try. ELK's two flags of a try with the initial order share one key, so only the first try of a graph that
-		/// considers model order keeps the initial order, and every later try randomises its first layer.
-		/// </summary>
-		private static int MinimizeCrossingsWithCounter(RrkModel model, Holder holder, JavaRandom root, ref bool withInitialOrder)
-		{
-			var forward = root.NextBoolean();
-			var initialCrossings = holder.Counter.CountAllCrossings(holder.Order);
-			if (initialCrossings == 0 && withInitialOrder)
-				return 0;
-			if (withInitialOrder)
-				forward = true;
-			else
-				holder.Heuristic.SetFirstLayerOrder(holder.Order, forward);
-			Sweep(model, holder, forward, !withInitialOrder);
-			withInitialOrder = false;
-			var crossings = holder.Counter.CountAllCrossings(holder.Order);
-			while (true)
-			{
-				if (crossings == 0)
-					return 0;
-				forward = !forward;
-				var old = crossings;
-				Sweep(model, holder, forward, false);
-				crossings = holder.Counter.CountAllCrossings(holder.Order);
-				if (old <= crossings)
-					return old;
-			}
-		}
-
-		private static void Sweep(RrkModel model, Holder holder, bool forward, bool isFirstSweep)
-		{
-			var length = model.Lists.Count(holder.Order);
-			holder.Distributor.DistributePortsWhileSweeping(holder.Order, forward ? 0 : length - 1, forward);
-			for (var i = forward ? 1 : length - 2; forward ? i < length : i >= 0; i += forward ? 1 : -1)
-			{
-				holder.Heuristic.MinimizeCrossings(holder.Order, i, forward, isFirstSweep);
-				holder.Distributor.DistributePortsWhileSweeping(holder.Order, i, forward);
-			}
-		}
-	}
-
-	/// <summary>A graph's node order with its counter, distributor, resolver and heuristic, as a <c>GraphInfoHolder</c> makes them.</summary>
-	private sealed class Holder
-	{
-		public readonly int Graph;
-		public readonly int Order;
-		public readonly AllCrossingsCounter Counter;
-		public readonly AbstractBarycenterPortDistributor Distributor;
-		public readonly BarycenterHeuristic Heuristic;
-
-		public Holder(RrkScratch scratch, int graph, JavaRandom random)
-		{
-			var model = scratch.Model;
-			Graph = graph;
-			Order = model.ToNodeArray(graph);
-			var layers = model.Lists.Count(Order);
-			Counter = new AllCrossingsCounter(scratch, Order);
-			Distributor = random.NextBoolean()
-				? NodeRelativePortDistributor.Create(scratch, layers)
-				: LayerTotalPortDistributor.Create(scratch, layers);
-			var resolver = new ForsterConstraintResolver(model, layers);
-			Heuristic = new BarycenterHeuristic(scratch, resolver, random, Distributor);
-			Initialize(model, resolver);
-		}
-
-		/// <summary>Walks the order as <c>IInitializable.init</c> does, with the ids <c>LayerSweepTypeDecider</c> sets.</summary>
-		private void Initialize(RrkModel model, ForsterConstraintResolver resolver)
-		{
-			var lists = model.Lists;
-			for (var l = 0; l < lists.Count(Order); l++)
-			{
-				var layer = lists.Get(Order, l);
-				model.LayerId[model.Layer(lists.Get(layer, 0))] = l;
-				Distributor.InitAtLayerLevel(l, Order);
-				resolver.InitAtLayerLevel(l, Order);
-				Heuristic.InitAtLayerLevel(l, Order);
-				for (var n = 0; n < lists.Count(layer); n++)
-				{
-					Counter.InitAtNodeLevel(l, n, Order);
-					model.NodeId[lists.Get(layer, n)] = n;
-					Distributor.InitAtNodeLevel(l, n, Order);
-					resolver.InitAtNodeLevel(l, n, Order);
-					var ports = model.Ports(lists.Get(layer, n));
-					for (var p = 0; p < lists.Count(ports); p++)
-					{
-						Counter.InitAtPortLevel(l, n, p, Order);
-						Distributor.InitAtPortLevel(l, n, p, Order);
-						var port = lists.Get(ports, p);
-						for (var e = 0; e < model.Degree(port); e++)
-							Counter.InitAtEdgeLevel(l, n, p, e, model.ConnectedEdge(port, e), Order);
-					}
-				}
-			}
-
-			Counter.InitAfterTraversal();
-			Distributor.InitAfterTraversal();
-			Heuristic.InitAfterTraversal();
-		}
 	}
 }

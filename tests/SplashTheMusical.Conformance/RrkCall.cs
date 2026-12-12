@@ -13,6 +13,9 @@ internal sealed class RrkCall
 	public readonly RrkScratch Scratch = new();
 	private readonly HashSet<string> _otherAlgorithm;
 
+	/// <summary>The root's <c>randomSeed</c>, as <c>elk-probe.mjs --option randomSeed=N</c> sets it.</summary>
+	public int RandomSeed = RrkGraph.DefaultRandomSeed;
+
 	/// <param name="recorded">The layout to hold the call to in place of its recording, for a test that moves a recorded number.</param>
 	public RrkCall(ElkRecord record, LayeredLayout? recorded = null)
 	{
@@ -40,6 +43,7 @@ internal sealed class RrkCall
 	{
 		var graph = Scratch.Graph;
 		RrkLayered.Fill(graph, Input, Nodes);
+		graph.SetRandomSeed(0, RandomSeed);
 		for (var node = 0; node < Nodes.Count; node++)
 		{
 			if (_otherAlgorithm.Contains(Nodes[node].Id))

@@ -7,10 +7,9 @@
 # its port's and that offset in turn, so no offset the test tries gives every recorded end. Their ends are compared to
 # within 4 units in the last place.
 #
-# Under #721, RrkTrackTests: the calls whose tracks follow the random state LayerSweepCrossingMinimizer leaves. A
-# critical cycle of two segments makes HyperEdgeCycleDetector draw one of the two, and the segment it does not draw is
-# split. The test starts the random source at seed 1, so where ELK's draw differs, the other segment is split.
-# RrkRouteTests reads these lines too, as the routes of these calls follow the same draw.
+# RrkTrackTests and RrkRouteTests read the lines under #721, and list none: they route on the random state
+# LayerSweepCrossingMinimizer leaves, and every flat call follows ELK's draws there. RrkOrderTests reads no lines: every
+# flat call has ELK's order after P3, and the test fails on a call that differs.
 #
 # Under #724, RrkRouteTests: the calls whose routes it does not hold, because SelfLoopRouter, which it leaves out,
 # widens a node's margins along the layers to make room for a self loop.
@@ -138,10 +137,6 @@ state/ms-azure-canadapubsecalz-1
 state/ms-dotnet-orleans-1
 state/ms-microsoft-fabric-extensibility-toolkit-1
 state/ms-microsoft-nvx-1
-bug #721 the split of a critical cycle draws from the random state LayerSweepCrossingMinimizer leaves, which is not built yet
-flowchart/mermaider-compat-flowchart-chained-and-parallel
-flowchart/mermaider-flowchart-chained
-flowchart/ms-azure-samples-art-voice-agent-accelerator-2
 bug #724 SelfLoopRouter widens the margins of a node with a self loop, which is not built yet
 flowchart/ms-microsoft-agenticai-design-patterns-8
 state/issue-269-self-transition
