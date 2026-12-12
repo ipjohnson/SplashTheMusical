@@ -50,11 +50,12 @@ A preset is a whole story, named by what the viewer learns. Each type tells it w
 | `walk` | What happens, in order: one hop per step. On a type with links the diagram appears as the request reaches it: a dot along each link in source order, with the link and the node it reaches appearing as it arrives, each message or C4 dynamic relation drawn in turn, a run of each state transition, a gantt chart's sweep, each commit of a git graph landing, or each period of a timeline or task of a journey arriving. |
 | `build` | What it is made of: starts empty and shows the diagram piece by piece. It tells no story, so prefer steps. |
 | `tour` | What each part is: each part in turn is lit and raised while the rest dims, captioned with its label, and the last step ends with the whole diagram undimmed. A part is the nodes of one position on a graph type, a mindmap, a tree view or a sankey, one message with its two participants on a sequence or ZenUML diagram, one column with its cards on a kanban board, one entry of a chart, treemap, Venn diagram or packet, one task or period of a gantt chart, timeline or journey, and else one position of the natural order. |
-| `point` | Where to look: no steps, and a standing highlight on what the data picks on a journey, kanban board, mindmap or tree view root, chart, treemap, Venn diagram, packet or sankey diagram. Other types have nothing for it to pick. |
+| `point` | Where to look: no steps, and a standing highlight on what the data picks on a journey, kanban board, mindmap or tree view root, chart, treemap, Venn diagram, packet or sankey diagram. On a flowchart, a sequence diagram and the other types without data, name the target: `only: [Orders DB]` rings nodes and lights links, `path: A -> B -> C` lights a route with a sheen, and `as: fail` gives the colour. Without a target there it animates nothing and reports a problem. |
 | `flow` | Which way it moves: dashes marching along every edge, or along a Wardley map's longest chain of links. |
 
 A preset takes `path: A -> B -> C` to run only along that route, and `stepDuration`, `loop: false` and `hold`. `walk` takes
-`reveal: false` to keep the whole diagram on screen and only run a dot along each link or message.
+`reveal: false` to keep the whole diagram on screen and only run a dot along each link or message. Only
+`point` takes `as`, and `point` takes no `from`.
 
 A step names one or more actions, which run together. Pick each by what it should say:
 
@@ -523,6 +524,20 @@ Gas,Electricity,30
 Electricity,Homes,50
 Electricity,Industry,20
 Gas,Industry,10
+```
+
+Where to look on a flowchart, the database ringed in `fail`'s colour:
+
+```mermaid
+---
+animation:
+  preset: point
+  only: [Orders DB]
+  as: fail
+---
+flowchart LR
+  Client --> API
+  API --> DB[(Orders DB)]
 ```
 
 One point without a story:
