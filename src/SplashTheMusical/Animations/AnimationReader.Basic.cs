@@ -452,6 +452,29 @@ internal sealed partial class AnimationReader
 				}
 
 				break;
+			case "build" when _scope.Branches.Count > 0:
+				// A tree's level shows its nodes as the edges into them draw from their parents, as expand grows it.
+				foreach (var position in order.Positions)
+				{
+					_checkpoint.Check();
+					var actions = new List<ActionDraft>();
+					if (Targets(position.Where(e => e.Element.Kind != AnimationElementKind.Edge).Where(Keep)) is { Count: > 0 } nodes)
+					{
+						actions.Add(new ActionDraft(ActionKind.Show, node, nodes));
+					}
+
+					if (Targets(position.Where(e => e.Element.Kind == AnimationElementKind.Edge).Where(Keep)) is { Count: > 0 } links)
+					{
+						actions.Add(new ActionDraft(ActionKind.Draw, node, links));
+					}
+
+					if (actions.Count > 0)
+					{
+						steps.Add(new StepDraft(node, null, null, actions));
+					}
+				}
+
+				break;
 			case "build":
 				foreach (var position in order.Positions)
 				{
