@@ -313,7 +313,8 @@ internal sealed partial class AnimationReader
 	/// The steps of preset <paramref name="name"/> along the diagram's natural order, limited by the options
 	/// <c>path</c>, <c>only</c> and <c>from</c> of <paramref name="options"/>. <c>auto</c> plays the preset the type's
 	/// <see cref="IAnimationOrder.Auto"/> names, or <c>build</c> when that preset has nothing to play. A <c>point</c>
-	/// that comes here has nothing to pick.
+	/// that comes here has nothing to pick. Another preset with no step is reported, as <see cref="NothingToPlay"/> says,
+	/// and expands to nothing.
 	/// </summary>
 	private Expansion ExpandPreset(Node node, string name, Dictionary<string, Node>? options)
 	{
@@ -351,11 +352,81 @@ internal sealed partial class AnimationReader
 			Report(
 				AnimationProblemCode.OptionNotApplicable,
 				node,
-				$"the {_scope.TypeName} has nothing for the preset 'point' to pick yet, so it animates nothing: write walk, build, tour or flow");
+				$"the {_scope.TypeName} has nothing for the preset 'point' to pick, so it animates nothing: name a target with only, such as only: [API], or a route with path, such as path: Client -> API");
 			return new Expansion([], [], TimeSpan.Zero);
 		}
 
-		return Generate(PresetSteps(node, name, options));
+		var before = _problems.Count;
+		var played = PresetSteps(node, name, options);
+		if (played.Count > 0)
+		{
+			return Generate(played);
+		}
+
+		if (NothingToPlay(name, options, before) is { } nothing)
+		{
+			Report(AnimationProblemCode.OptionNotApplicable, node, nothing);
+		}
+
+		return new Expansion([], [], TimeSpan.Zero);
+	}
+
+	/// <summary>The options that limit what a preset plays to part of the diagram.</summary>
+	private static readonly string[] LimitingOptions = ["path", "only", "from"];
+
+	/// <summary>
+	/// The problem of preset <paramref name="name"/>, which has no step on the diagram with <paramref name="options"/>:
+	/// the options that leave it nothing when it plays without them, or else why the type gives it nothing and the
+	/// presets that play on the diagram, found by trying each. <c>null</c> when an option already reported an error after
+	/// the problem at <paramref name="before"/>, because that error says what was dropped.
+	/// </summary>
+	private string? NothingToPlay(string name, Dictionary<string, Node> options, int before)
+	{
+		var limits = LimitingOptions.Where(options.ContainsKey).ToList();
+		if (limits.Count > 0 && Plays(name))
+		{
+			if (_problems.Skip(before).Any(p => p.Severity == DiagnosticSeverity.Error))
+			{
+				return null;
+			}
+
+			var named = limits.Count == 1 ? $"'{limits[0]}' leaves" : $"{Joined([.. limits.Select(l => $"'{l}'")], "and")} leave";
+			var them = limits.Count == 1 ? "it" : "them";
+			return $"{named} {name} nothing to play on this {_scope.TypeName}: change {them}, or remove {them}";
+		}
+
+		var kind = name == "walk" ? WalkKind() : name;
+		var reason = kind switch
+		{
+			WalkRun => "which has no transitions",
+			WalkSweep => "which has no tasks",
+			WalkPlay when _scope.Sequence => "which has no messages",
+			WalkPlay when _scope.Lands => "which has no commits",
+			WalkTravel or WalkPlay or "flow" => "which has no links",
+			"tour" => "which has no parts to light",
+			_ => "which has nothing to show",
+		};
+		var playing = Presets.Where(p => p != name && p != "auto" && Plays(p)).ToList();
+		var write = playing.Count > 0 ? $"write {Joined(playing, "or")}" : "write steps or tracks, or remove it";
+		return $"{name} has nothing to play on this {_scope.TypeName}, {reason}: {write}";
+	}
+
+	/// <summary><paramref name="words"/> as a sentence lists them, such as <c>build, tour or point</c>.</summary>
+	private static string Joined(List<string> words, string last) =>
+		words.Count == 1 ? words[0] : $"{string.Join(", ", words.Take(words.Count - 1))} {last} {words[^1]}";
+
+	/// <summary>Whether preset <paramref name="name"/> without options has a step on the diagram, or for <c>point</c> something to pick. What trying it reports is dropped.</summary>
+	private bool Plays(string name)
+	{
+		if (name == "point")
+		{
+			return _order!.Point() is not null;
+		}
+
+		var reported = _problems.Count;
+		var plays = PresetSteps(new Node(MermaidValue.FromString(name), default, ""), name, []).Count > 0;
+		_problems.RemoveRange(reported, _problems.Count - reported);
+		return plays;
 	}
 
 	/// <summary>
@@ -443,6 +514,29 @@ internal sealed partial class AnimationReader
 					if (Targets(position.Where(e => !_scope.Values.ContainsKey(e.Element.Id)).Where(Keep)) is { Count: > 0 } shownTargets)
 					{
 						actions.Add(new ActionDraft(ActionKind.Show, node, shownTargets));
+					}
+
+					if (actions.Count > 0)
+					{
+						steps.Add(new StepDraft(node, null, null, actions));
+					}
+				}
+
+				break;
+			case "build" when _scope.Branches.Count > 0:
+				// A tree's level shows its nodes as the edges into them draw from their parents, as expand grows it.
+				foreach (var position in order.Positions)
+				{
+					_checkpoint.Check();
+					var actions = new List<ActionDraft>();
+					if (Targets(position.Where(e => e.Element.Kind != AnimationElementKind.Edge).Where(Keep)) is { Count: > 0 } nodes)
+					{
+						actions.Add(new ActionDraft(ActionKind.Show, node, nodes));
+					}
+
+					if (Targets(position.Where(e => e.Element.Kind == AnimationElementKind.Edge).Where(Keep)) is { Count: > 0 } links)
+					{
+						actions.Add(new ActionDraft(ActionKind.Draw, node, links));
 					}
 
 					if (actions.Count > 0)
@@ -847,15 +941,23 @@ internal sealed partial class AnimationReader
 
 	/// <summary>
 	/// The highlights <c>point</c> becomes, and <c>auto</c> on a type whose auto is <c>point</c>, at the place of
-	/// <paramref name="node"/>: what the type's <see cref="IAnimationOrder.Point"/> picks, such as a journey's
-	/// <c>lowest</c> as <c>fail</c>, a chart's <c>biggest</c>, or a <c>node</c> and a <c>path</c> on what its data picks.
-	/// <c>null</c> when the type has nothing to pick or its auto is another preset.
+	/// <paramref name="node"/>: what the block's <c>only</c> and <c>path</c> name, as <see cref="NamedPoint"/> gives
+	/// them, or else what the type's <see cref="IAnimationOrder.Point"/> picks, such as a journey's <c>lowest</c> as
+	/// <c>fail</c>, a chart's <c>biggest</c>, or a <c>node</c> and a <c>path</c> on what its data picks. The block's
+	/// <c>as</c> is the role of each. <c>null</c> when the block names no target and the type has nothing to pick, or its
+	/// auto is another preset.
 	/// </summary>
-	private Node? PointHighlights(Node node)
+	private Node? PointHighlights(Node node, BlockParts? parts = null)
 	{
 		if (_order is null || (node.Value.String == "auto" && _order.Auto() != "point"))
 		{
 			return null;
+		}
+
+		var role = parts?.Role;
+		if (parts is not null && (parts.Options.ContainsKey("only") || parts.Options.ContainsKey("path")))
+		{
+			return NamedPoint(node, parts.Options, role);
 		}
 
 		OrderedDictionary<string, MermaidValue> highlight;
@@ -865,8 +967,7 @@ internal sealed partial class AnimationReader
 				var items = new List<MermaidValue>(lit.Count);
 				foreach (var element in lit)
 				{
-					var kind = element.Element.Kind is AnimationElementKind.Edge or AnimationElementKind.Message ? "path" : "node";
-					items.Add(MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal) { [kind] = MermaidValue.FromString(TargetOf(element)) }));
+					items.Add(PointItem(IsLink(element) ? "path" : "node", MermaidValue.FromString(TargetOf(element)), role));
 				}
 
 				return new Node(MermaidValue.FromItems(items), node.Span, node.Path);
@@ -874,17 +975,123 @@ internal sealed partial class AnimationReader
 				highlight = new(StringComparer.Ordinal)
 				{
 					["lowest"] = MermaidValue.FromString("true"),
-					["as"] = MermaidValue.FromString(RoleNames[(int)AnimationRole.Fail]),
+					["as"] = MermaidValue.FromString(RoleNames[(int)(role ?? AnimationRole.Fail)]),
 				};
 				break;
 			case { Kind: PointPickKind.Biggest }:
-				highlight = new(StringComparer.Ordinal) { ["biggest"] = MermaidValue.FromString("true") };
-				break;
+				return new Node(MermaidValue.FromItems([PointItem("biggest", MermaidValue.FromString("true"), role)]), node.Span, node.Path);
 			default:
 				return null;
 		}
 
 		return new Node(MermaidValue.FromItems([MermaidValue.FromEntries(highlight)]), node.Span, node.Path);
+	}
+
+	/// <summary>
+	/// The highlights of a point that names its targets: a <c>node</c> of each target of <c>only</c> that names a node,
+	/// a subgraph or a participant, a <c>path</c> of each that names a link or is a route, and a <c>path</c> of the
+	/// route of <c>path</c>. A target that names nothing, or nothing a point lights, is reported here at its place and
+	/// left out, so the highlights read without a problem.
+	/// </summary>
+	private Node NamedPoint(Node node, Dictionary<string, Node> options, AnimationRole? role)
+	{
+		var items = new List<MermaidValue>();
+		if (options.TryGetValue("only", out var only))
+		{
+			var named = new List<Node>();
+			if (Scalar(only.Value) is not null)
+			{
+				named.Add(only);
+			}
+			else if (only.Value.Kind == MermaidValueKind.Sequence && only.Value.Items.Count > 0)
+			{
+				for (var i = 0; i < only.Value.Items.Count; i++)
+				{
+					named.Add(Item(only, i));
+				}
+			}
+			else
+			{
+				Report(AnimationProblemCode.InvalidValue, only, "write only: and a target or a list of targets, such as [A, e1]");
+			}
+
+			var seen = new HashSet<string>(StringComparer.Ordinal);
+			foreach (var item in named)
+			{
+				if (Scalar(item.Value) is not { Length: > 0 } text)
+				{
+					Report(AnimationProblemCode.InvalidValue, item, $"{Describe(item.Value)} is not a target: write an id or a label, class:<name>, nodes, edges, msg:<n> or a route such as A -> B");
+					continue;
+				}
+
+				if (!seen.Add(text))
+				{
+					continue;
+				}
+
+				if (AnimationScope.IsRoute(text))
+				{
+					if (_scope.Route(text, out _, out var routeSuggestion) is { } routeMessage)
+					{
+						Report(AnimationProblemCode.UnknownTarget, item, routeMessage, routeSuggestion);
+						continue;
+					}
+
+					items.Add(PointItem("path", MermaidValue.FromString(text), role));
+					continue;
+				}
+
+				var found = new List<ScopeElement>();
+				if (_scope.Resolve(text, found, out var suggestion) is { } message)
+				{
+					Report(AnimationProblemCode.UnknownTarget, item, message, suggestion);
+					continue;
+				}
+
+				var nodes = found.Exists(e => e.Element.Kind is AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant);
+				var links = found.Exists(IsLink);
+				if (!nodes && !links)
+				{
+					Report(AnimationProblemCode.PropertyNotApplicable, item, $"'{text}' names no node, subgraph, participant or link: point rings a node or lights a link, so name one");
+					continue;
+				}
+
+				if (nodes)
+				{
+					items.Add(PointItem("node", MermaidValue.FromString(text), role));
+				}
+
+				if (links)
+				{
+					items.Add(PointItem("path", MermaidValue.FromString(text), role));
+				}
+			}
+		}
+
+		// A route as written keeps its text and replies. A list of names becomes a route per hop it links.
+		if (options.TryGetValue("path", out var pathNode) && ReadPath(pathNode) is { Hops.Count: > 0 } path)
+		{
+			items.Add(PointItem(
+				"path",
+				Scalar(pathNode.Value) is { } route
+					? MermaidValue.FromString(route)
+					: MermaidValue.FromItems([.. path.Hops.Select(h => MermaidValue.FromString($"{TargetOf(h.From)} -> {TargetOf(h.To)}"))]),
+				role));
+		}
+
+		return new Node(MermaidValue.FromItems(items), node.Span, node.Path);
+	}
+
+	/// <summary>A highlight of <paramref name="kind"/> on <paramref name="target"/>, with <c>as</c> when <paramref name="role"/> is not <c>null</c>.</summary>
+	private static MermaidValue PointItem(string kind, MermaidValue target, AnimationRole? role)
+	{
+		var entries = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal) { [kind] = target };
+		if (role is { } named)
+		{
+			entries["as"] = MermaidValue.FromString(RoleNames[(int)named]);
+		}
+
+		return MermaidValue.FromEntries(entries);
 	}
 
 	/// <summary>What a <c>sweep</c> grows: every task of the chart, as <c>nodes</c>.</summary>
@@ -3798,6 +4005,9 @@ internal sealed partial class AnimationReader
 
 		/// <summary>The preset options that apply: <c>path</c>, <c>only</c> and <c>from</c>.</summary>
 		public Dictionary<string, Node> Options { get; } = new(StringComparer.Ordinal);
+
+		/// <summary>The role of what a point lights, its <c>as</c>, or <c>null</c> for the role of the type's pick.</summary>
+		public AnimationRole? Role { get; set; }
 	}
 
 	private sealed record StepDraft(Node Node, TimeSpan? Duration, string? Label, List<ActionDraft> Actions);

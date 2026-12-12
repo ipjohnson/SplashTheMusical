@@ -10,6 +10,9 @@
 # Under #721, RrkTrackTests: the calls whose tracks follow the random state LayerSweepCrossingMinimizer leaves. A
 # critical cycle of two segments makes HyperEdgeCycleDetector draw one of the two, and the segment it does not draw is
 # split. The test starts the random source at seed 1, so where ELK's draw differs, the other segment is split.
+#
+# RrkAlignmentTests reads no lines: every flat call has the four sizes of BKNodePlacer's layouts that ELK logs, and the
+# test fails on a call that misses one.
 bug #720 the ends across the layers round with BKNodePlacer's balanced places, which ELK does not log
 class/gh-ghackenberg-course-maui-aspnet-1
 class/gh-mdbabumiamssm-llms-universal-life-science-and-clinical-skills--1
