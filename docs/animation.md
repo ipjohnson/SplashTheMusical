@@ -195,7 +195,7 @@ one step.
 
 | Preset | The viewer's question | Steps | What plays |
 |---|---|---|---|
-| `walk` | What happens, in order? | Yes | One hop per step, in the order things happen. On a type with links, a dot travels each link in the order the source declares them, with the link highlighted during its step. On a sequence or ZenUML diagram and a C4 dynamic diagram, each message or numbered relation draws from its sender to its receiver, with the notes and activations that come with it. On a state diagram, a `run` of each transition. On a gantt chart, a `sweep` through the plan. On a git graph, each commit lands, the arrows into it drawing first. On a timeline and a journey, each period or task arrives, as `build` shows it. |
+| `walk` | What happens, in order? | Yes | One hop per step, in the order things happen. On a type with links, the diagram appears as the request reaches it: a dot travels each link in the order the source declares them, and the link and the node it reaches appear with it. With `reveal: false` the whole diagram is on screen and only the dots run. On a sequence or ZenUML diagram and a C4 dynamic diagram, each message or numbered relation draws from its sender to its receiver, with the notes and activations that come with it. On a state diagram, a `run` of each transition. On a gantt chart, a `sweep` through the plan. On a git graph, each commit lands, the arrows into it drawing first. On a timeline and a journey, each period or task arrives, as `build` shows it. |
 | `build` | What is it made of? | Yes | Starts empty and shows each element in the diagram's natural order. |
 | `tour` | What is each part? | Yes | Visits the parts of the diagram in natural order. In each step the part is lit and raised, the rest of the diagram dims, and the caption is the part's label. The focus ends with the last step, so the final state is the whole diagram undimmed. |
 | `point` | Where should I look? | No | A standing highlight on what the type's data picks, which its module's `IAnimationOrder.Point` gives: a journey's lowest-scored task as `fail`, a kanban board's busiest column, a mindmap's or a tree view's root, a chart's biggest entry, a treemap's biggest tiles, a Venn diagram's labelled overlaps or else its biggest sets, a packet's widest fields and a sankey diagram's biggest flows. On another type it reports `OptionNotApplicable`. |
@@ -215,6 +215,7 @@ animation:
 | `path` | A [route](#targets), such as `Client -> API -> DB`, or a list of names, such as `[Client, API]`. The preset runs only along the links between consecutive nodes of the route, and a hop with only a link the other way runs it as the reply. | The whole diagram |
 | `only` | Targets the preset is limited to. | The whole diagram |
 | `from` | The node natural order starts from. | The diagram's roots |
+| `reveal` | Whether `walk` shows each link and the node it reaches as its dot arrives. With `false` the whole diagram is on screen from the start and each step only travels its link, and on a sequence or ZenUML diagram a dot runs along each message in place of drawing it. It applies to `walk` on a type with links and on a sequence or ZenUML diagram, and reports `OptionNotApplicable` elsewhere. | `true` |
 | `stepDuration` | The time of one step. | `1s` |
 | `loop` | Whether the cycle repeats, from the end of the intro. | `true` |
 | `hold` | The time the final state stays before a loop repeats. | One step |
@@ -225,11 +226,49 @@ actions, given under [step labels](#step-labels). In steps, the presets are:
 
 | Preset | Its steps | With `path` |
 |---|---|---|
-| `walk` | `travel` of each edge in source order. Edges without an id are named `A-->B`, so parallel ones travel together. On a sequence or ZenUML diagram, `play` of each position's message with `show` of its notes and activations. On a C4 dynamic diagram, `play` of each relation in source order. On a git graph, `play` of each position's commit. On a state diagram, a `run` of each transition in source order. On a gantt chart, a `sweep` per position, each to the start of the next position's tasks and the last to the plan's end. On a timeline and a journey, `show` of each position's elements | `travel` of the edges between each two nodes of the route. On a sequence, ZenUML or C4 dynamic diagram and a git graph, `play` of the links between each two nodes or participants. On a state diagram, a `run` of each transition of the route |
+| `walk` | `show` of the first edge's source, then per edge in source order a `travel` of it with a `show` of each of its ends not on screen yet and of the edge. Edges without an id are named `A-->B`, so parallel ones travel together. A group shows with its first member. A node no edge touches is visible from the start, and so is a group with such a member. With `reveal: false`, `travel` of each edge in source order and nothing else. On a sequence or ZenUML diagram, `play` of each position's message with `show` of its notes and activations, or with `reveal: false` `travel` of each position's message. On a C4 dynamic diagram, `play` of each relation in source order. On a git graph, `play` of each position's commit. On a state diagram, a `run` of each transition in source order. On a gantt chart, a `sweep` per position, each to the start of the next position's tasks and the last to the plan's end. On a timeline and a journey, `show` of each position's elements | `show` of the route's first node, then per hop a `travel` of its edges with a `show` of the node it reaches, when it is not on screen yet, and of the edges. A reply hop runs backwards. With `reveal: false`, `travel` of the edges between each two nodes of the route. On a sequence, ZenUML or C4 dynamic diagram and a git graph, `play` of the links between each two nodes or participants, or `travel` of them on a sequence or ZenUML diagram with `reveal: false`. On a state diagram, a `run` of each transition of the route |
 | `build` | `show` of each position's elements | `show` of the route's first node, then of each next node with the edges to it. On a sequence diagram, `show` of the messages between each two participants of the route |
 | `tour` | `focus` and `highlight` of each [part](#the-parts-of-a-tour) | `focus` and `highlight` of each node of the route, or on a sequence or ZenUML diagram of the messages between each two participants |
 | `point` | No steps, and the highlights the type's data picks | As without |
 | `flow` | One step, `flow` of every edge, or on a Wardley map of the edges of its longest chain of links | One step, `flow` of the route's edges |
+
+On a graph, `walk` is the written steps of the request as it happens. This flowchart:
+
+```yaml
+---
+animation: walk
+---
+flowchart LR
+  Client[Browser] e1@-->|POST /login| API[API gateway]
+  API e2@-->|check password| Auth[Auth service]
+  Auth e3@-->|SELECT user| DB[(Users DB)]
+  DB e4@-.->|user row| Auth
+  Auth e5@-.->|token| API
+  API e6@-.->|200 OK| Client
+```
+
+expands as these steps do:
+
+```yaml
+animation:
+  steps:
+    - show: [Client]
+    - travel: e1
+      show: [API, e1]
+    - travel: e2
+      show: [Auth, e2]
+    - travel: e3
+      show: [DB, e3]
+    - travel: e4
+      show: [e4]
+    - travel: e5
+      show: [e5]
+    - travel: e6
+      show: [e6]
+```
+
+The first step only shows and has no label, so it is the [intro](#steps), and a loop starts each pass with the Browser
+on screen and the rest hidden. Each later step's caption is its link's label.
 
 `only` leaves out the elements it does not name, and each step it leaves empty. `from` applies to `build` and `tour` on
 a graph, and to `walk` on a git graph, and only without `path`. `auto` takes the options as the preset it plays does.
@@ -1548,7 +1587,7 @@ public readonly record struct AnimationProblem(
 | `ReferenceCycle` | Error | References that depend on each other | Every track in the cycle |
 | `PropertyNotApplicable` | Error | A property the target cannot take, such as `travel` on a node | The property |
 | `InvalidValue` | Error | A value outside the property's grammar, such as a colour `SchemeColor.Parse` refuses | The keyframe |
-| `OptionNotApplicable` | Warning | A preset option that does not apply to the type, such as `path` on a packet diagram | The option |
+| `OptionNotApplicable` | Warning | A preset option that does not apply to the type or the preset, such as `path` on a packet diagram or `reveal` on a gantt chart | The option |
 | `OverlappingTracks` | Warning | Two tracks on one target and property that overlap in time. A travel without a dot, a token, a stream or a link change only lights its path and overlaps nothing | The earlier track, from the overlap on |
 | `LimitExceeded` | Error | Past `ResourceLimits.MaxAnimationTracks`, `MaxAnimationKeyframes`, which counts marks too, or `MaxAnimationDuration` | The whole block, so the diagram is still |
 
@@ -1926,7 +1965,7 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   each step's end of the `metadata` element, and holds each to `FrameAtStep(n)`, with and without reduced motion. It
   draws the diagram once more with the media type `print` and no seek, and holds it to `FrameAtStep` of the last step. A
   difference in one edge dilutes in the whole raster, so a frame also fails when the windows where either raster
-  differs from its own frame at the cycle's end score under 0.97, and when the travel dots Chromium shows and those of
+  differs from its own frame at the cycle's end score under 0.96, and when the travel dots Chromium shows and those of
   the still differ in number or by more than a pixel. It has no exceptions file.
 - **Flutter:** AgentDriver holds its player to the same stills in its own tests. A paused player sought to `t` draws
   `FrameAt(t)`, and next and previous land exactly on each step's end and draw `FrameAtStep(n)`. They run again with

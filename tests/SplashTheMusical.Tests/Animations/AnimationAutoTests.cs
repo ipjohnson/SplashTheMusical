@@ -96,8 +96,8 @@ public class AnimationAutoTests
 		var auto = Mermaid.Default.Parse($"---\nanimation: auto\n---\n{LoginRequest}").Animation!;
 
 		auto.Problems.Should().BeEmpty($"{string.Join('\n', auto.Problems)}");
-		auto.Steps.Select(s => s.Label).Should().Equal(["POST /login", "check password", "SELECT user", "user row", "token", "200 OK"]);
-		auto.Tracks.Select(t => (t.Target, t.Travel?.Dot is not null)).Should().Equal(
+		auto.Steps.Select(s => s.Label).Should().Equal(["Browser", "POST /login", "check password", "SELECT user", "user row", "token", "200 OK"]);
+		auto.Tracks.Where(t => t.Travel is not null).Select(t => (t.Target, t.Travel?.Dot is not null)).Should().Equal(
 			[("e1", true), ("e2", true), ("e3", true), ("e4", true), ("e5", true), ("e6", true)]);
 	}
 
