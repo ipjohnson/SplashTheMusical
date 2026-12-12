@@ -1538,7 +1538,7 @@ public sealed record DiagramAnimation                       // MermaidDocument.A
 	public TimeSpan Hold { get; }                             // hold, or stepDuration, or 1s
 	public TimeSpan Intro { get; }                            // the end of a step before the last, or 0
 	public IReadOnlyList<AnimationTrack> Tracks { get; }      // absolute times, known targets
-	public IReadOnlyList<AnimationStep> Steps { get; }        // at least one, in time order, without gaps
+	public IReadOnlyList<AnimationStep> Steps { get; }        // in time order, without gaps; none when the block plays nothing
 	public IReadOnlyList<AnimationProblem> Problems { get; }
 	public IReadOnlyList<AnimationEnding> Endings { get; }    // none without endings; the block's own are the first's
 }
