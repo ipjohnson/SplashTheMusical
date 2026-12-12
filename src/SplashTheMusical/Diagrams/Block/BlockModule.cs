@@ -21,8 +21,7 @@ public sealed class BlockModule : DiagramModule<BlockDocument, BlockLayout>, IDi
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
 		AnimationOrder.Graph(scope, scope.Children, from);
 
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
-		AnimationOrder.LongestPath(scope, from) is { Count: >= 2 } path ? new AnimationAuto("flow", path) : new AnimationAuto("flow");
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "walk";
 
 	public override string DiagramType => "block";
 

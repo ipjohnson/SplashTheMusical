@@ -42,6 +42,7 @@ internal sealed partial class RrkModel
 	private int[] _graphHierarchy = new int[FirstLength];
 	private int[] _graphEdgeLabelSideSelection = new int[FirstLength];
 	private int[] _graphProcessors = new int[FirstLength];
+	private int[] _graphHiddenNodes = new int[FirstLength];
 	private bool[] _graphConsidersModelOrder = new bool[FirstLength];
 	private bool[] _graphUnnecessaryBendpoints = new bool[FirstLength];
 	private bool[] _graphSpacingSet = new bool[FirstLength * SpacingOptions];
@@ -50,6 +51,9 @@ internal sealed partial class RrkModel
 	public double[] GraphOffsetX = new double[FirstLength];
 	public double[] GraphOffsetY = new double[FirstLength];
 	public double[] GraphPadding = new double[FirstLength * 4];
+
+	/// <summary>The graph's <c>spacing.portsSurrounding</c>, which mermaid sets to one value on every side.</summary>
+	public double[] GraphPortsSurrounding = new double[FirstLength];
 
 	/// <summary>Each graph's value of each <see cref="SpacingOption"/>, at the graph's id times <see cref="SpacingOptions"/>.</summary>
 	public double[] GraphSpacing = new double[FirstLength * SpacingOptions];
@@ -104,6 +108,7 @@ internal sealed partial class RrkModel
 		_graphHierarchy[graph] = (int)HierarchyHandling.Inherit;
 		_graphEdgeLabelSideSelection[graph] = (int)EdgeLabelSideSelection.SmartDown;
 		_graphProcessors[graph] = Lists.Create();
+		_graphHiddenNodes[graph] = -1;
 		_graphConsidersModelOrder[graph] = false;
 		_graphUnnecessaryBendpoints[graph] = false;
 		GraphWidth[graph] = 0.0;
@@ -111,6 +116,7 @@ internal sealed partial class RrkModel
 		GraphOffsetX[graph] = 0.0;
 		GraphOffsetY[graph] = 0.0;
 		Array.Fill(GraphPadding, 0.0, graph * 4, 4);
+		GraphPortsSurrounding[graph] = 0.0;
 		for (var option = 0; option < SpacingOptions; option++)
 		{
 			GraphSpacing[graph * SpacingOptions + option] = LayeredSpacings.Defaults[option];
@@ -183,6 +189,14 @@ internal sealed partial class RrkModel
 	public int Processors(int graph) => _graphProcessors[graph];
 
 	/// <summary>
+	/// The list of the nodes <see cref="LayerConstraintPreprocessor"/> took out of the graph, ELK's <c>HIDDEN_NODES</c>,
+	/// or -1 when it hid none.
+	/// </summary>
+	public int HiddenNodes(int graph) => _graphHiddenNodes[graph];
+
+	public void SetHiddenNodes(int graph, int list) => _graphHiddenNodes[graph] = list;
+
+	/// <summary>
 	/// Gives <paramref name="target"/> the properties of <paramref name="source"/>, as <c>LGraph.copyProperties</c> and the
 	/// copy of the padding do for a component of <c>ComponentsProcessor.split</c>. The list of processors is shared, as
 	/// ELK shares it.
@@ -196,9 +210,11 @@ internal sealed partial class RrkModel
 		_graphHierarchy[target] = _graphHierarchy[source];
 		_graphEdgeLabelSideSelection[target] = _graphEdgeLabelSideSelection[source];
 		_graphProcessors[target] = _graphProcessors[source];
+		_graphHiddenNodes[target] = _graphHiddenNodes[source];
 		_graphConsidersModelOrder[target] = _graphConsidersModelOrder[source];
 		_graphUnnecessaryBendpoints[target] = _graphUnnecessaryBendpoints[source];
 		Array.Copy(GraphPadding, source * 4, GraphPadding, target * 4, 4);
+		GraphPortsSurrounding[target] = GraphPortsSurrounding[source];
 		Array.Copy(GraphSpacing, source * SpacingOptions, GraphSpacing, target * SpacingOptions, SpacingOptions);
 		Array.Copy(_graphSpacingSet, source * SpacingOptions, _graphSpacingSet, target * SpacingOptions, SpacingOptions);
 	}
@@ -247,6 +263,27 @@ internal sealed partial class RrkModel
 	/// <summary>The list of the layer's nodes in their order.</summary>
 	public int LayerNodes(int layer) => _layerNodes[layer];
 
+	/// <summary>
+	/// A new list of new lists, one per layer of the graph in its order, each with the layer's nodes in their order, as
+	/// <c>LGraph.toNodeArray</c> makes an <c>LNode[][]</c>. A change to it leaves the layers as they are.
+	/// </summary>
+	public int ToNodeArray(int graph)
+	{
+		var lists = Lists;
+		var layers = _graphLayers[graph];
+		var array = lists.Create();
+		for (var l = 0; l < lists.Count(layers); l++)
+		{
+			var nodes = _layerNodes[lists.Get(layers, l)];
+			var copy = lists.Create();
+			for (var n = 0; n < lists.Count(nodes); n++)
+				lists.Add(copy, lists.Get(nodes, n));
+			lists.Add(array, copy);
+		}
+
+		return array;
+	}
+
 	/// <summary>The layer's index in its graph's layers, or -1, as <c>Layer.getIndex</c>.</summary>
 	public int LayerIndex(int layer) => Lists.IndexOf(_graphLayers[_layerGraph[layer]], layer);
 
@@ -262,6 +299,7 @@ internal sealed partial class RrkModel
 		_graphHierarchy = RrkScratch.GrowInts(_graphHierarchy, length);
 		_graphEdgeLabelSideSelection = RrkScratch.GrowInts(_graphEdgeLabelSideSelection, length);
 		_graphProcessors = RrkScratch.GrowInts(_graphProcessors, length);
+		_graphHiddenNodes = RrkScratch.GrowInts(_graphHiddenNodes, length);
 		_graphConsidersModelOrder = RrkScratch.GrowBools(_graphConsidersModelOrder, length);
 		_graphUnnecessaryBendpoints = RrkScratch.GrowBools(_graphUnnecessaryBendpoints, length);
 		_graphSpacingSet = RrkScratch.GrowBools(_graphSpacingSet, length * SpacingOptions);
@@ -270,6 +308,7 @@ internal sealed partial class RrkModel
 		GraphOffsetX = RrkScratch.GrowDoubles(GraphOffsetX, length);
 		GraphOffsetY = RrkScratch.GrowDoubles(GraphOffsetY, length);
 		GraphPadding = RrkScratch.GrowDoubles(GraphPadding, length * 4);
+		GraphPortsSurrounding = RrkScratch.GrowDoubles(GraphPortsSurrounding, length);
 		GraphSpacing = RrkScratch.GrowDoubles(GraphSpacing, length * SpacingOptions);
 	}
 }

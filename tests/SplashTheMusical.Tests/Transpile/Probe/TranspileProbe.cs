@@ -11,7 +11,7 @@ namespace SplashTheMusical.Tests.Transpile.Probe;
 /// </summary>
 internal static class TranspileProbe
 {
-	public const int Count = 23;
+	public const int Count = 26;
 
 	public static int Run(int index) => index switch
 	{
@@ -37,7 +37,10 @@ internal static class TranspileProbe
 		19 => ImportAndExport(),
 		20 => Layering(),
 		21 => Driver(),
-		_ => PreOrder(),
+		22 => PreOrder(),
+		23 => Sizes(),
+		24 => Cycles(),
+		_ => Counters(),
 	};
 
 	private static int Mix(int sum, int value) => unchecked(sum * 31 + value);
@@ -400,6 +403,8 @@ internal static class TranspileProbe
 		return (int)Math.Floor(value * 1024.0);
 	}
 
+	private static int Sizes() => SizesProbe.Run(17);
+
 	/// <summary>ELK's use of the generator: nextLong from the root graph's Random, then setSeed of it before each try.</summary>
 	private static int RandomLongs()
 	{
@@ -686,6 +691,73 @@ internal static class TranspileProbe
 		}
 	}
 
+	/// <summary>
+	/// The processors round P1 and P2 on one graph: a FIRST node with an incoming edge, a cycle with a labelled edge, a
+	/// FIRST_SEPARATE and a LAST_SEPARATE dummy, each processor in ELK's order, then the restorer.
+	/// </summary>
+	private static int Cycles()
+	{
+		var model = new RrkModel();
+		var reverser = new EdgeAndLayerConstraintEdgeReverser();
+		var breaker = new DepthFirstCycleBreaker();
+		var inserter = new LabelDummyInserter();
+		var preprocessor = new LayerConstraintPreprocessor();
+		var layerer = new NetworkSimplexLayerer();
+		var postprocessor = new LayerConstraintPostprocessor();
+		var restorer = new ReversedEdgeRestorer();
+		var sum = 0;
+		for (var round = 0; round < 2; round++)
+		{
+			model.Reset();
+			var graph = model.AddGraph(-1);
+			model.SetGraphDirection(graph, Direction.Right);
+			var nodes = new int[7];
+			for (var i = 0; i < 7; i++)
+			{
+				nodes[i] = model.AddNode(graph);
+				model.Lists.Add(model.LayerlessNodes(graph), nodes[i]);
+			}
+
+			model.SetLayerConstraint(nodes[0], LayerConstraint.First);
+			model.SetType(nodes[5], NodeType.ExternalPort);
+			model.SetLayerConstraint(nodes[5], LayerConstraint.FirstSeparate);
+			model.SetType(nodes[6], NodeType.ExternalPort);
+			model.SetLayerConstraint(nodes[6], LayerConstraint.LastSeparate);
+			ProbeEdge(model, nodes[1], nodes[0], 0, 0);
+			ProbeEdge(model, nodes[1], nodes[2], 0, 0);
+			ProbeEdge(model, nodes[2], nodes[3], 7, 3);
+			ProbeEdge(model, nodes[3], nodes[1], 0, 0);
+			ProbeEdge(model, nodes[3], nodes[4], 0, 0);
+			ProbeEdge(model, nodes[5], nodes[4], 0, 0);
+			ProbeEdge(model, nodes[4], nodes[6], 0, 0);
+			reverser.Process(model, graph);
+			breaker.Process(model, graph);
+			inserter.Process(model, graph);
+			preprocessor.Process(model, graph);
+			layerer.Process(model, graph);
+			postprocessor.Process(model, graph);
+			for (var edge = 0; edge < model.EdgeCount; edge++)
+				sum = Mix(sum, model.IsReversed(edge) ? 1 : 0);
+			var layers = model.Layers(graph);
+			for (var l = 0; l < model.Lists.Count(layers); l++)
+			{
+				var members = model.LayerNodes(model.Lists.Get(layers, l));
+				for (var i = 0; i < model.Lists.Count(members); i++)
+					sum = Mix(sum, model.Lists.Get(members, i) * 100 + l);
+			}
+
+			restorer.Process(model, graph);
+			for (var edge = 0; edge < model.EdgeCount; edge++)
+			{
+				sum = Mix(sum, model.IsReversed(edge) ? 1 : 0);
+				sum = Mix(sum, model.Source(edge));
+				sum = Mix(sum, model.Target(edge));
+			}
+		}
+
+		return sum;
+	}
+
 	private static int Driver()
 	{
 		var scratch = new RrkScratch();
@@ -888,6 +960,257 @@ internal static class TranspileProbe
 		}
 
 		return sum;
+	}
+
+	/// <summary>
+	/// The crossing counters and both port distributors on a graph of four layers with in-layer edges, swept forwards and
+	/// backwards, with the counts in both orders of two ports and two nodes.
+	/// </summary>
+	private static int Counters()
+	{
+		var scratch = new RrkScratch();
+		var model = scratch.Model;
+		var lists = model.Lists;
+		var sum = 0;
+		for (var round = 0; round < 2; round++)
+		{
+			model.Reset();
+			var graph = model.AddGraph(-1);
+			var layerCount = 4;
+			for (var l = 0; l < layerCount; l++)
+			{
+				var layer = model.AddLayer(graph);
+				lists.Add(model.Layers(graph), layer);
+				var nodes = 3 + (l + round) % 3;
+				for (var n = 0; n < nodes; n++)
+				{
+					var node = model.AddNode(graph);
+					model.SetPortConstraints(node, PortConstraints.FixedSide);
+					model.SetLayer(node, layer);
+					var east = (n + l) % 3 + 1;
+					var west = (n * 2 + l + round) % 3 + 1;
+					for (var p = 0; p < east + west; p++)
+					{
+						var port = model.AddPort();
+						model.SetSide(port, p < east ? PortSide.East : PortSide.West);
+						model.SetNode(port, node);
+					}
+				}
+			}
+
+			var layers = model.Layers(graph);
+			var arcLayer = model.LayerNodes(lists.Get(layers, 1 + round));
+			var arc = model.AddEdge();
+			model.SetSource(arc, lists.Get(model.Ports(lists.Get(arcLayer, 0)), 0));
+			model.SetTarget(arc, lists.Get(model.Ports(lists.Get(arcLayer, lists.Count(arcLayer) - 1)), 0));
+			for (var l = 0; l + 1 < layerCount; l++)
+			{
+				var right = model.LayerNodes(lists.Get(layers, l + 1));
+				var left = model.LayerNodes(lists.Get(layers, l));
+				var k = 0;
+				for (var n = 0; n < lists.Count(left); n++)
+				{
+					var ports = model.Ports(lists.Get(left, n));
+					for (var p = 0; p < lists.Count(ports); p++)
+					{
+						var source = lists.Get(ports, p);
+						if (model.Side(source) != PortSide.East || model.Degree(source) > 0)
+							continue;
+						k++;
+						var targetNode = lists.Get(right, (k * 7 + round) % lists.Count(right));
+						var target = lists.Get(model.Ports(targetNode), lists.Count(model.Ports(targetNode)) - 1 - (k % 2));
+						if (model.Side(target) != PortSide.West || model.Degree(target) > 0 || k % 5 == 0)
+							continue;
+						var edge = model.AddEdge();
+						model.SetSource(edge, source);
+						model.SetTarget(edge, target);
+					}
+				}
+			}
+
+			var order = model.ToNodeArray(graph);
+			var counter = new AllCrossingsCounter(scratch, order);
+			var distributor = round == 0 ? NodeRelativePortDistributor.Create(scratch, layerCount) : LayerTotalPortDistributor.Create(scratch, layerCount);
+			InitializeCounting(model, order, counter, distributor);
+			sum = Mix(sum, counter.CountAllCrossings(order));
+			for (var i = 1; i < layerCount; i++)
+			{
+				distributor.DistributePortsWhileSweeping(order, i, true);
+				sum = Mix(sum, counter.CountAllCrossings(order));
+			}
+
+			for (var i = layerCount - 2; i >= 0; i--)
+			{
+				distributor.DistributePortsWhileSweeping(order, i, false);
+				sum = Mix(sum, counter.CountAllCrossings(order));
+			}
+
+			for (var port = 0; port < model.PortCount; port++)
+			{
+				sum = Mix(sum, Code(distributor.PortRanks[model.PortId[port]]));
+				sum = Mix(sum, model.PortIndex(port));
+			}
+
+			var pair = new CrossingsCounter(scratch, new int[model.PortCount]);
+			var first = lists.Get(order, 0);
+			pair.InitForCountingBetween(first, lists.Get(order, 1));
+			var upper = lists.Get(model.Ports(lists.Get(first, 0)), 0);
+			var lower = lists.Get(model.Ports(lists.Get(first, 1)), 0);
+			pair.CountCrossingsBetweenPortsInBothOrders(upper, lower);
+			sum = Mix(sum, pair.UpperLowerCrossings * 100 + pair.LowerUpperCrossings);
+			var middle = lists.Get(order, 1 + round);
+			pair.InitPortPositionsForInLayerCrossings(middle, PortSide.East);
+			pair.CountInLayerCrossingsBetweenNodesInBothOrders(lists.Get(middle, 0), lists.Get(middle, 1), PortSide.East);
+			sum = Mix(sum, pair.UpperLowerCrossings * 100 + pair.LowerUpperCrossings);
+			sum = Mix(sum, pair.CountInLayerCrossingsOnSide(middle, PortSide.East));
+			sum = Mix(sum, pair.CountCrossingsBetweenLayers(lists.Get(order, 2), lists.Get(order, 3)));
+		}
+
+		return sum;
+	}
+
+	/// <summary>Walks the node order as ELK's <c>IInitializable.init</c> does for the counter and then the distributor.</summary>
+	private static void InitializeCounting(RrkModel model, int order, AllCrossingsCounter counter, AbstractBarycenterPortDistributor distributor)
+	{
+		var lists = model.Lists;
+		for (var l = 0; l < lists.Count(order); l++)
+		{
+			var layer = lists.Get(order, l);
+			model.LayerId[model.Layer(lists.Get(layer, 0))] = l;
+			distributor.InitAtLayerLevel(l, order);
+			for (var n = 0; n < lists.Count(layer); n++)
+			{
+				counter.InitAtNodeLevel(l, n, order);
+				distributor.InitAtNodeLevel(l, n, order);
+				var ports = model.Ports(lists.Get(layer, n));
+				for (var p = 0; p < lists.Count(ports); p++)
+				{
+					counter.InitAtPortLevel(l, n, p, order);
+					distributor.InitAtPortLevel(l, n, p, order);
+					var port = lists.Get(ports, p);
+					for (var e = 0; e < model.Degree(port); e++)
+						counter.InitAtEdgeLevel(l, n, p, e, model.ConnectedEdge(port, e), order);
+				}
+			}
+		}
+
+		counter.InitAfterTraversal();
+		distributor.InitAfterTraversal();
+	}
+}
+
+/// <summary>The probes of the node sizes, ports and margins of the new engine.</summary>
+internal static class SizesProbe
+{
+	/// <summary>
+	/// Sizes the nodes of a layer twice on one model: a node sized by an inside label and its minimum, nodes with
+	/// distributed, centred and crammed ports on each side, and a long-edge dummy; then their margins, the layer's size
+	/// and the graph's height, and their places in the layer.
+	/// </summary>
+	public static int Run(int sum)
+	{
+		var model = new RrkModel();
+		var calculator = new LabelAndNodeSizeProcessor();
+		var margins = new InnermostNodeMarginCalculator();
+		for (var round = 0; round < 2; round++)
+		{
+			model.Reset();
+			var graph = model.AddGraph(-1);
+			model.SetGraphDirection(graph, round == 0 ? Direction.Right : Direction.Down);
+			model.GraphPortsSurrounding[graph] = 12;
+			var layer = model.AddLayer(graph);
+			model.Lists.Add(model.Layers(graph), layer);
+
+			var labelled = AddNode(model, graph, layer, 0, 0);
+			model.SetSizeConstraintBits(labelled, (1 << (int)SizeConstraint.NodeLabels) | (1 << (int)SizeConstraint.MinimumSize));
+			model.NodeMinimumWidth[labelled] = 43.25;
+			model.SetNodeLabelPlacementBits(labelled, (1 << (int)NodeLabelPlacement.HCenter) | (1 << (int)NodeLabelPlacement.VTop) | (1 << (int)NodeLabelPlacement.Inside));
+			var label = model.AddLabel();
+			model.LabelWidth[label] = 27.25;
+			model.LabelHeight[label] = 19;
+			model.Lists.Add(model.NodeLabels(labelled), label);
+			AddPort(model, labelled, PortSide.West);
+
+			var distributed = AddNode(model, graph, layer, 144.140625, 159);
+			for (var i = 0; i < 3; i++)
+				AddPort(model, distributed, PortSide.East);
+			AddPort(model, distributed, PortSide.West);
+			AddPort(model, distributed, PortSide.North);
+			AddPort(model, distributed, PortSide.South);
+			var centred = AddNode(model, graph, layer, 30, 41.90625);
+			model.SetPortAlignment(centred, PortAlignment.Center);
+			AddPort(model, centred, PortSide.West);
+			AddPort(model, centred, PortSide.West);
+			var crammed = AddNode(model, graph, layer, 2, 2);
+			AddPort(model, crammed, PortSide.East);
+			AddPort(model, crammed, PortSide.East);
+			AddPort(model, crammed, PortSide.North);
+			var dummy = AddNode(model, graph, layer, 0, 1);
+			model.SetType(dummy, NodeType.LongEdge);
+
+			calculator.Process(model, graph);
+			margins.Process(model, graph);
+			LayerSizeAndGraphHeightCalculator.Process(model, graph);
+			LGraphUtil.PlaceNodesHorizontally(model, layer, 3.5);
+
+			for (var node = 0; node < model.NodeCount; node++)
+			{
+				sum = Mix(sum, Code(model.NodeX[node]));
+				sum = Mix(sum, Code(model.NodeWidth[node]));
+				sum = Mix(sum, Code(model.NodeHeight[node]));
+				for (var side = 0; side < 4; side++)
+					sum = Mix(sum, Code(model.NodeMargin[node * 4 + side]));
+			}
+
+			for (var port = 0; port < model.PortCount; port++)
+			{
+				sum = Mix(sum, Code(model.PortX[port]));
+				sum = Mix(sum, Code(model.PortY[port]));
+			}
+
+			sum = Mix(sum, Code(model.LabelX[label]));
+			sum = Mix(sum, Code(model.LabelY[label]));
+			sum = Mix(sum, Code(model.LayerWidth[layer]));
+			sum = Mix(sum, Code(model.LayerHeight[layer]));
+			sum = Mix(sum, Code(model.GraphHeight[graph]));
+			sum = Mix(sum, Code(model.GraphOffsetY[graph]));
+		}
+
+		return sum;
+	}
+
+	private static int AddNode(RrkModel model, int graph, int layer, double width, double height)
+	{
+		var node = model.AddNode(graph);
+		model.NodeWidth[node] = width;
+		model.NodeHeight[node] = height;
+		model.NodeY[node] = 2.5 * node;
+		model.SetPortConstraints(node, PortConstraints.FixedOrder);
+		model.SetLayer(node, layer);
+		return node;
+	}
+
+	private static void AddPort(RrkModel model, int node, PortSide side)
+	{
+		var port = model.AddPort();
+		model.SetNode(port, node);
+		model.SetSide(port, side);
+	}
+
+	private static int Mix(int sum, int value) => unchecked(sum * 31 + value);
+
+	/// <summary>A double as an int with a sixteenth's precision, the zeros, NaN and the infinities told apart.</summary>
+	private static int Code(double value)
+	{
+		if (double.IsNaN(value))
+			return 7777777;
+		if (value == double.PositiveInfinity)
+			return 8888888;
+		if (value == double.NegativeInfinity)
+			return -8888888;
+		if (value == 0.0)
+			return 1.0 / value > 0.0 ? 0 : -9999999;
+		return (int)Math.Floor(value * 1048576.0);
 	}
 }
 

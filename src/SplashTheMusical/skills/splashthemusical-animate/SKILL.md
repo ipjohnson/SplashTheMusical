@@ -26,30 +26,32 @@ Write `tracks:`, `at:` and `begin:` only when the user asks for exact timing.
 
 ## Pick the action by what the diagram should say
 
-One word animates a whole diagram. `animation: auto` gives the story its type tells: a flow along the longest path of a
-flowchart, block, use case, agentflow, class, ER, requirement, architecture or C4 diagram, each message of a sequence
-or ZenUML diagram drawn in turn, a run of each transition of a state diagram, each numbered relation of a C4 dynamic
-diagram drawn in turn, or each commit of a git graph landing in turn. A gantt chart sweeps its playhead through the
-plan, a timeline's periods arrive in turn, and a journey rings its lowest-scored task as a failure. A kanban board's
-busiest column breathes, and a mindmap's or a tree view's root is ringed and breathes. A chart rings its biggest entry:
-an XY chart's biggest bar, a pie's biggest slice, which pulls out, a radar's widest curve and the quadrant point nearest
-the top right. A treemap rings its biggest tile, a Venn diagram its labelled overlaps or else its biggest set, a
-packet its widest field, and a sankey diagram lights its biggest flow.
-An Ishikawa diagram shows its effect and then each cause with the causes below it, a Cynefin diagram its items domain
-by domain and then each transition, and a Wardley map and a swimlane flow along their longest chain of links. A
-railroad diagram shows each rule with its boxes in turn, and an event modeling diagram each frame from the left with
-the relations into it.
+One word animates a whole diagram. `animation: auto` plays the one preset that fits the type, so anything `auto`
+plays can also be asked for by name:
+
+- `walk` on a flowchart, block, use case, agentflow, architecture, C4 or swimlane diagram, a sequence or ZenUML
+  diagram, a state diagram, a gantt chart, a timeline and a git graph: each link in source order, captioned by its
+  label, each message or numbered relation drawn in turn, a run of each transition, a sweep through the plan, each
+  period arriving, or each commit landing.
+- `build` on a class, ER or requirement diagram, a mindmap, a tree view, an Ishikawa, Cynefin, railroad or event
+  modeling diagram: the diagram piece by piece.
+- `point` on a pie, XY, radar or quadrant chart, a treemap, a Venn diagram, a packet, a kanban board and a journey:
+  the biggest entry, the busiest column or the lowest-scored task ringed.
+- `flow` on a sankey diagram, along every flow, and on a Wardley map, along its longest chain of links.
+
+`auto` never picks `tour`. When the preset it picks has nothing to play, such as `walk` on a flowchart without edges,
+`auto` plays `build`.
 
 A preset is a whole story, named by what the viewer learns. Each type tells it with its own actions.
 
 | Preset | What it does |
 |---|---|
-| `auto` | The story of the type, as above. Use it when the user asks for animation and nothing more. |
+| `auto` | The preset of the type, as above. Use it when the user asks for animation and nothing more. |
 | `walk` | What happens, in order: one hop per step. On a type with links the diagram appears as the request reaches it: a dot along each link in source order, with the link and the node it reaches appearing as it arrives, each message or C4 dynamic relation drawn in turn, a run of each state transition, a gantt chart's sweep, each commit of a git graph landing, or each period of a timeline or task of a journey arriving. |
 | `build` | What it is made of: starts empty and shows the diagram piece by piece. It tells no story, so prefer steps. |
 | `tour` | What each part is: each part in turn is lit and raised while the rest dims, captioned with its label, and the last step ends with the whole diagram undimmed. A part is the nodes of one position on a graph type, a mindmap, a tree view or a sankey, one message with its two participants on a sequence or ZenUML diagram, one column with its cards on a kanban board, one entry of a chart, treemap, Venn diagram or packet, one task or period of a gantt chart, timeline or journey, and else one position of the natural order. |
-| `point` | Where to look: no steps, and the standing highlight `auto` gives a journey, kanban board, mindmap, tree view, chart, treemap, Venn diagram, packet or sankey diagram. Other types have nothing for it to pick. |
-| `flow` | Which way it moves: dashes marching along every edge. |
+| `point` | Where to look: no steps, and a standing highlight on what the data picks on a journey, kanban board, mindmap or tree view root, chart, treemap, Venn diagram, packet or sankey diagram. Other types have nothing for it to pick. |
+| `flow` | Which way it moves: dashes marching along every edge, or along a Wardley map's longest chain of links. |
 
 A preset takes `path: A -> B -> C` to run only along that route, and `stepDuration`, `loop: false` and `hold`. `walk` takes
 `reveal: false` to keep the whole diagram on screen and only run a dot along each link or message.

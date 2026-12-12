@@ -86,6 +86,45 @@ internal sealed class RrkCall
 		return allocated;
 	}
 
+	/// <summary>
+	/// Fills the graph and lays out each run of ELK Layered with the new engine's driver, each graph's processors stopped
+	/// after <paramref name="stopAfter"/> when it is given, and a run of another algorithm from the recording.
+	/// <paramref name="laidOut"/> sees each layered run's root and top-level graph after it. Returns the bytes the
+	/// layouts allocated.
+	/// </summary>
+	public long Drive(LayoutProcessor? stopAfter, Action<int, int> laidOut)
+	{
+		var graph = Fill();
+		var layered = Scratch.Layered;
+		var allocated = 0L;
+		var runs = graph.LayoutRuns();
+		for (var i = 0; i < runs; i++)
+		{
+			var run = graph.Run(i);
+			if (!graph.IsLayered(run))
+			{
+				CopyRun(run);
+				continue;
+			}
+
+			if (stopAfter is { } processor)
+				layered.StopAfter(processor);
+			try
+			{
+				var before = GC.GetAllocatedBytesForCurrentThread();
+				var top = LayeredLayoutProvider.Layout(Scratch, run);
+				allocated += GC.GetAllocatedBytesForCurrentThread() - before;
+				laidOut(run, top);
+			}
+			finally
+			{
+				layered.RunToTheEnd();
+			}
+		}
+
+		return allocated;
+	}
+
 	public LayeredLayout Export() => RrkLayered.Layout(Scratch.Graph, Nodes, Input);
 
 	/// <summary>The result of a run of <c>elk.box</c> or <c>elk.rectpacking</c>, which the new engine does not lay out, from the recording.</summary>

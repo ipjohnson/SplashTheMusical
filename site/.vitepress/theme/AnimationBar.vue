@@ -38,7 +38,9 @@ function next() {
 	if (state.value?.canGoNext) controller.value.nextStep()
 }
 
+// An animation of one step has nothing to step through, so the bar has no Previous, no Next and no keys for them.
 function key(event) {
+	if (state.value?.stepCount === 1) return
 	if (event.key === 'ArrowLeft') previous()
 	else if (event.key === 'ArrowRight') next()
 	else return
@@ -47,8 +49,15 @@ function key(event) {
 </script>
 
 <template>
-	<div v-if="state" class="stm-bar" role="group" aria-label="Animation" aria-keyshortcuts="ArrowLeft ArrowRight" @keydown="key">
-		<button type="button" class="stm-bar-button" :aria-disabled="!state.canGoPrevious" @click="previous">
+	<div
+		v-if="state"
+		class="stm-bar"
+		role="group"
+		aria-label="Animation"
+		:aria-keyshortcuts="state.stepCount > 1 ? 'ArrowLeft ArrowRight' : undefined"
+		@keydown="key"
+	>
+		<button v-if="state.stepCount > 1" type="button" class="stm-bar-button" :aria-disabled="!state.canGoPrevious" @click="previous">
 			<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h2v10H4zM13 3v10L7 8z" /></svg>
 			<span>Previous</span>
 		</button>
@@ -57,7 +66,7 @@ function key(event) {
 			<svg v-else viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11L13 8z" /></svg>
 			<span>{{ state.playing ? 'Pause' : 'Play' }}</span>
 		</button>
-		<button type="button" class="stm-bar-button" :aria-disabled="!state.canGoNext" @click="next">
+		<button v-if="state.stepCount > 1" type="button" class="stm-bar-button" :aria-disabled="!state.canGoNext" @click="next">
 			<span>Next</span>
 			<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3v10l6-5zM10 3h2v10h-2z" /></svg>
 		</button>

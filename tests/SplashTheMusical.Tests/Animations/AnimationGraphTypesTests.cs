@@ -73,22 +73,15 @@ public class AnimationGraphTypesTests
 	}
 
 	[Test]
-	public void AutoFlowsAlongTheLongestPathOfEachType()
+	[Arguments(Class)]
+	[Arguments(Er)]
+	[Arguments(Requirement)]
+	public void AutoBuildsEachTypeFromItsRoots(string corpusCase)
 	{
-		Tracks(
-			Animate("auto", Corpus(Class)),
-			"Customer-->Order dash 0s=[9 5]@0, 1s=[9 5]@-42",
-			"Order-->LineItem dash 0s=[9 5]@0, 1s=[9 5]@-42");
-		Tracks(
-			Animate("auto", Corpus(Er)),
-			"CUSTOMER-->ORDER dash 0s=[9 5]@0, 1s=[9 5]@-42",
-			"ORDER-->LINE-ITEM dash 0s=[9 5]@0, 1s=[9 5]@-42");
-		Tracks(
-			Animate("auto", Corpus(Requirement)),
-			"checkout_req-->payment_req dash 0s=[9 5]@0, 1s=[9 5]@-42");
-		Tracks(
-			Animate("preset: auto\nfrom: checkout_service", Corpus(Requirement)),
-			"checkout_service-->payment_req dash 0s=[9 5]@0, 1s=[9 5]@-42");
+		var auto = Animate("auto", Corpus(corpusCase));
+		auto.Problems.Should().BeEmpty($"{string.Join('\n', auto.Problems)}");
+		auto.Tracks.Select(t => t.Property).Distinct().Should().Equal([AnimationProperty.Opacity]);
+		Lines(auto).Should().Equal(Lines(Animate("build", Corpus(corpusCase))));
 	}
 
 	[Test]

@@ -483,18 +483,19 @@ internal sealed class AnimationStylesheet
 			target.Stroke));
 	}
 
-	// Opacity 0 before from, and 1 from it until to, without fading. A to after the cycle's end is left out, so the
-	// final frame shows it.
+	// Hidden before from, and visible from it until to. A to after the cycle's end is left out, so the final frame shows
+	// it. Chromium gives an element with an opacity animation a layer of its own, snapped to whole pixels, which moves
+	// what the layer covers by part of a pixel, so a dot and a trail show by visibility.
 	private List<Key> Visibility(TimeSpan from, TimeSpan to)
 	{
 		List<Key> keys =
 		[
-			new(TimeSpan.Zero, [CssDeclaration.FromTheme("opacity", "0")], "linear"),
-			new(from, [CssDeclaration.FromTheme("opacity", "1")], "step-end"),
+			new(TimeSpan.Zero, [CssDeclaration.FromTheme("visibility", "hidden")], "step-end"),
+			new(from, [CssDeclaration.FromTheme("visibility", "visible")], "step-end"),
 		];
 		if (Seconds(to) <= _duration)
 		{
-			keys.Add(new(to, [CssDeclaration.FromTheme("opacity", "0")], "step-end"));
+			keys.Add(new(to, [CssDeclaration.FromTheme("visibility", "hidden")], "step-end"));
 		}
 
 		return keys;
