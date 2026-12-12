@@ -29,7 +29,7 @@ public sealed record DiagramAnimation
 	/// <summary>The tracks that play, in source order, with absolute times and the elements their targets name.</summary>
 	public IReadOnlyList<AnimationTrack> Tracks { get; init; } = [];
 
-	/// <summary>At least one step, in time order and without gaps, from 0 to <see cref="Duration"/>.</summary>
+	/// <summary>The steps in time order and without gaps, from 0 to <see cref="Duration"/>: at least one, or none when the block plays nothing.</summary>
 	public IReadOnlyList<AnimationStep> Steps { get; init; } = [];
 
 	/// <summary>The problems found in the block, in source order. Each one dropped only the part it is in.</summary>

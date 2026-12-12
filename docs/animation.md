@@ -271,8 +271,10 @@ animation:
 The first step only shows and has no label, so it is the [intro](#steps), and a loop starts each pass with the Browser
 on screen and the rest hidden. Each later step's caption is its link's label.
 
-`only` leaves out the elements it does not name, and each step it leaves empty. `from` applies to `build` and `tour` on
-a graph, and to `walk` on a git graph, and only without `path`. `auto` takes the options as the preset it plays does.
+`only` leaves out the elements it does not name, and each step it leaves empty. A preset that is left no step, by the
+type or by `path`, `only` or `from`, is an `OptionNotApplicable` [problem](#problems) at the preset, and the block
+animates nothing. `from` applies to `build` and `tour` on a graph, and to `walk` on a git graph, and only without
+`path`. `auto` takes the options as the preset it plays does.
 
 #### Point's targets
 
@@ -1570,7 +1572,7 @@ public sealed record DiagramAnimation                       // MermaidDocument.A
 	public TimeSpan Hold { get; }                             // hold, or stepDuration, or 1s
 	public TimeSpan Intro { get; }                            // the end of a step before the last, or 0
 	public IReadOnlyList<AnimationTrack> Tracks { get; }      // absolute times, known targets
-	public IReadOnlyList<AnimationStep> Steps { get; }        // at least one, in time order, without gaps
+	public IReadOnlyList<AnimationStep> Steps { get; }        // in time order, without gaps; none when the block plays nothing
 	public IReadOnlyList<AnimationProblem> Problems { get; }
 	public IReadOnlyList<AnimationEnding> Endings { get; }    // none without endings; the block's own are the first's
 }
@@ -1622,6 +1624,7 @@ public readonly record struct AnimationProblem(
 | `PropertyNotApplicable` | Error | A property the target cannot take, such as `travel` on a node | The property |
 | `InvalidValue` | Error | A value outside the property's grammar, such as a colour `SchemeColor.Parse` refuses | The keyframe |
 | `OptionNotApplicable` | Warning | A preset option that does not apply to the type or the preset, such as `path` on a packet diagram, `reveal` on a gantt chart or `as` on `walk`, or `point` without a target on a type with nothing to pick | The option, or the preset |
+| `OptionNotApplicable` | Warning | A preset with nothing to play on the diagram, such as `flow` on a pie chart. The message says why and names the presets that do play there, which STM finds by trying each on the diagram: `flow has nothing to play on this pie chart, which has no links: write build, tour or point`. When the preset plays without `path`, `only` and `from`, the message names the ones the block gives instead: `'only' leaves walk nothing to play on this flowchart: change it, or remove it`. `auto` never reports it, because it plays `build` then | The preset, so the block has no step and no track |
 | `OverlappingTracks` | Warning | Two tracks on one target and property that overlap in time. A travel without a dot, a token, a stream or a link change only lights its path and overlaps nothing | The earlier track, from the overlap on |
 | `LimitExceeded` | Error | Past `ResourceLimits.MaxAnimationTracks`, `MaxAnimationKeyframes`, which counts marks too, or `MaxAnimationDuration` | The whole block, so the diagram is still |
 
