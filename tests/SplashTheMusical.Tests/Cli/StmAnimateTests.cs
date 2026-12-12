@@ -35,8 +35,8 @@ public class StmAnimateTests
 		stdout.Should().Be(Mermaid.Default.ExpandAnimation(Source));
 		stdout.Should().NotContain("auto");
 		var targets = stdout.Split('\n').Where(l => l.TrimStart().StartsWith("- target:", StringComparison.Ordinal)).Select(l => l.Trim()).ToList();
-		targets.Should().Equal(new[] { "- target: e2", "- target: e3" }, stdout);
-		stdout.Should().Contain("dash:", stdout);
+		targets.Should().Equal(new[] { "- target: A", "- target: e1", "- target: B", "- target: e1", "- target: e2", "- target: C", "- target: e2", "- target: e3", "- target: D", "- target: e3" }, stdout);
+		stdout.Should().Contain("travel:", stdout);
 	}
 
 	[Test]
@@ -72,7 +72,7 @@ public class StmAnimateTests
 	[Test]
 	public void ResolvePrintsEachTrackWithItsTimesAndElements()
 	{
-		const string Source = "---\nanimation:\n  preset: walk\n  tracks:\n    - target: class:hot\n      stroke: [{ at: 0s, value: red }, { at: 1s, value: inherit, ease: ease-in }]\n---\nflowchart LR\n  A e1@--> B:::hot\n  B --> C:::hot\n";
+		const string Source = "---\nanimation:\n  preset: walk\n  reveal: false\n  tracks:\n    - target: class:hot\n      stroke: [{ at: 0s, value: red }, { at: 1s, value: inherit, ease: ease-in }]\n---\nflowchart LR\n  A e1@--> B:::hot\n  B --> C:::hot\n";
 
 		var (code, stdout, _) = Run(Source, "animate", "--resolve");
 

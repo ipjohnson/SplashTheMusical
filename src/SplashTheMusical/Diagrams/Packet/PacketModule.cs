@@ -16,9 +16,11 @@ public sealed class PacketModule : DiagramModule<PacketDocument, PacketLayout>, 
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => PacketAnimation.Order(scope);
 
-	/// <remarks>No steps, and the widest fields ringed and breathing.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
-		scope.Biggest.Count > 0 ? new(AnimationAuto.Highlight) { Lit = scope.Biggest } : new("build");
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "point";
+
+	/// <remarks>The widest fields.</remarks>
+	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope) =>
+		PointPick.Of(scope.Biggest);
 
 	/// <remarks>A field's fill and stroke come from the <c>.packetBlock</c> rule, so it has none of its own.</remarks>
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;

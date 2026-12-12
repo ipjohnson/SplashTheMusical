@@ -239,15 +239,16 @@ public class AnimationBoardTreeTests
 	}
 
 	[Test]
-	public void AMindmapsAndATreeViewsAutoHighlightsTheRoot()
+	public void AMindmapsAndATreeViewsPointRingsTheRootAndAutoBuildsThem()
 	{
-		var mindmap = Animate("preset: auto", Ideas);
+		var mindmap = Animate("preset: point", Ideas);
 		mindmap.Problems.Should().BeEmpty($"{string.Join('\n', mindmap.Problems)}");
 		mindmap.Tracks.Select(t => (t.Elements.Single().Id, t.Property)).Should().Equal([("0", AnimationProperty.Role), ("0", AnimationProperty.Scale)]);
 
-		var tree = Animate("preset: auto", Files);
+		var tree = Animate("preset: point", Files);
 		tree.Tracks.Select(t => (t.Elements.Single().Id, t.Property)).Should().Equal([("/", AnimationProperty.Role), ("/", AnimationProperty.Scale)]);
 
+		Steps(Animate("auto", Ideas), "0-1 Ideas", "1-2 Origins", "2-3 History", "3-4 Authors");
 		Steps(Animate("build", Ideas), "0-1 Ideas", "1-2 Origins", "2-3 History", "3-4 Authors");
 	}
 

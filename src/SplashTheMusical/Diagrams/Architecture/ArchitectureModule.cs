@@ -18,8 +18,7 @@ public sealed class ArchitectureModule : DiagramModule<ArchitectureDocument, Arc
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
 		AnimationOrder.Graph(scope, scope.Children, from);
 
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
-		AnimationOrder.LongestPath(scope, from) is { Count: >= 2 } path ? new AnimationAuto("flow", path) : new AnimationAuto("flow");
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "walk";
 
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		ArchitectureAnimation.Target((ArchitectureLayout)layout, context.Config, element);

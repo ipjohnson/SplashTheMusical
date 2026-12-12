@@ -17,8 +17,7 @@ public sealed class TimelineModule : DiagramModule<TimelineDocument, TimelineLay
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => TimelineAnimation.Order((TimelineDocument)document, scope);
 
-	/// <remarks>The periods arrive along the axis one by one, each with its events.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => new("build");
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "walk";
 
 	/// <remarks>A period and a section take their paint from the stylesheet's section classes, so neither has one of its own here.</remarks>
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;

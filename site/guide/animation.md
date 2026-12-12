@@ -33,7 +33,7 @@ gives in short.
 
 A preset is a whole story in one word, named by what the viewer learns, and each diagram type tells it with its own
 actions. Three have steps. `walk` shows what happens, in order, one hop per step: a dot along each link in source
-order, each message of a sequence or ZenUML diagram or relation of a C4 dynamic diagram drawn in turn, a run of each
+order with the link and the node it reaches appearing as it arrives, each message of a sequence or ZenUML diagram or relation of a C4 dynamic diagram drawn in turn, a run of each
 transition of a state diagram, a gantt chart's sweep, each commit of a git graph landing, or each period of a timeline
 or task of a journey arriving. `build` shows what the diagram is made of, revealing it in its natural order. `tour`
 shows what each part is: each part in turn is lit while the rest of the diagram dims, and the last step ends with
@@ -42,13 +42,18 @@ message with its two participants on a sequence or ZenUML diagram, one column wi
 entry of a chart, a treemap, a Venn diagram or a packet, and one task or period of a gantt chart, a timeline or a
 journey. Two are standing effects without steps. `point` shows where to
 look, ringing what the data picks on a journey, a kanban board, a mindmap, a tree view or a chart. `flow` shows which
-way things move, marching dashes along every edge.
+way things move, marching dashes along every edge, or along a Wardley map's longest chain of links.
 
-`auto` picks the story of the diagram's type: a flowchart, block, use case, agentflow, class, ER, requirement,
-architecture or C4 diagram flows along its longest path, a sequence or ZenUML diagram plays its messages, a state
-diagram runs each of its transitions in turn, a C4 dynamic diagram plays its numbered relations in order, a git graph
-lands its commits in order, and a chart rings its biggest entry, a pie pulling its biggest slice out. A preset takes
-options as a map, such as the time of one step and whether the animation repeats.
+`auto` plays the one of these presets that fits the diagram's type, so anything it plays can also be asked for by
+name. It walks a flowchart, block, use case, agentflow, architecture, C4 or swimlane diagram, a sequence, ZenUML or
+state diagram, a gantt chart, a timeline and a git graph. It builds a class, ER or requirement diagram, a mindmap, a
+tree view, and an Ishikawa, Cynefin, railroad or event modeling diagram. It points at the biggest entry of a pie, XY,
+radar or quadrant chart, a treemap, a Venn diagram and a packet, at a kanban board's busiest column and at a journey's
+lowest-scored task. It flows a sankey diagram's flows and a Wardley map's longest chain of links. `auto` never picks
+`tour`, and when the preset it picks has nothing to play, such as `walk` on a flowchart without edges, it builds. A
+preset takes options as a map, such as the time of one step and whether the animation repeats.
+`reveal: false` keeps the whole diagram on screen while `walk` runs its dots, and on a sequence diagram runs a dot along
+each message in place of drawing it.
 
 <<< @/public/animation/flowchart-preset.mmd{yaml}
 
@@ -208,14 +213,15 @@ span of them.
 
 A kanban board tells how work moves. `move: { cards: [Fix login], to: Review }` slides the cards to the bottom of
 another column, the cards below close up, each column's count changes, and a column grows to hold its cards. A card or
-a column is named by its id or its label. `animation: auto` highlights the busiest column.
+a column is named by its id or its label. `animation: auto` points at the busiest column.
 
 <<< @/public/animation/kanban-move.mmd{yaml}
 
 <AnimatedDiagram name="kanban-move" />
 
 A mindmap or a tree view opens branch by branch. `expand` grows a node's subtree out of it, a level at a time, and the
-subtree is hidden until then. A `focus` on a node keeps its subtree lit, and `animation: auto` highlights the root. A
+subtree is hidden until then. A `focus` on a node keeps its subtree lit, `animation: point` rings the root, and `animation: auto` builds the tree
+level by level. A
 tree view's node is named by its path, such as `src/lib`, or its name.
 
 <<< @/public/animation/mindmap-expand.mmd{yaml}
@@ -227,8 +233,9 @@ tree view's node is named by its path, such as `src/lib`, or its name.
 A treemap's tiles and sections, a Venn diagram's sets and overlaps and a packet's fields are named by their text, or by
 their number where a text repeats, such as `tile:2` or `field:3`. A Venn overlap is also named by its sets, such as
 `Desirable&Feasible`, and a `focus` on it lights its region. A sankey diagram's flows are named by their ends, and
-`trace: Gas -> Industry` lights every flow on a way between two nodes and dims the rest. `animation: auto` and
+`trace: Gas -> Industry` lights every flow on a way between two nodes and dims the rest. `animation: point` and
 `highlights: [biggest]` ring the biggest tile, field or set, or light the biggest flow, and `[lowest]` the smallest.
+`animation: auto` points on a treemap, a Venn diagram and a packet, and flows every flow of a sankey diagram.
 
 <<< @/public/animation/sankey-trace.mmd{yaml}
 

@@ -16,9 +16,11 @@ public sealed class QuadrantModule : DiagramModule<QuadrantDocument, QuadrantLay
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Entries(scope);
 
-	/// <remarks>No steps, and the point nearest the top right corner ringed and moving towards it and back.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
-		scope.Biggest.Count > 0 ? new(AnimationAuto.Biggest) : null;
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "point";
+
+	/// <remarks>The points nearest the top right, ringed and moved towards it and back.</remarks>
+	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope) =>
+		scope.Biggest.Count > 0 ? PointPick.Biggest : null;
 
 	/// <remarks>A point has its circle's fill and stroke.</remarks>
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)

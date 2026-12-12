@@ -16,9 +16,11 @@ public sealed class TreemapModule : DiagramModule<TreemapDocument, TreemapLayout
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => TreemapAnimation.Order((TreemapDocument)document, scope);
 
-	/// <remarks>No steps, and the biggest tiles ringed and breathing, or a build when no tile has a value.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
-		scope.Biggest.Count > 0 ? new(AnimationAuto.Highlight) { Lit = scope.Biggest } : new("build");
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "point";
+
+	/// <remarks>The biggest tiles, ringed and breathing.</remarks>
+	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope) =>
+		PointPick.Of(scope.Biggest);
 
 	/// <remarks>A tile has its colour scale's fill and stroke, and a section its own fill and its peer scale's stroke.</remarks>
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>

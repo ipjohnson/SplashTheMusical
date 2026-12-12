@@ -9,7 +9,7 @@
   ],
   "$defs": {
     "presetName": {
-      "description": "A preset is a whole story, named by what the viewer learns. walk plays one hop per step in the order things happen: a dot along each link in source order, each message or numbered relation drawn in turn, a run of each state transition, a gantt chart's sweep, each git commit landing, or each period or task arriving. build shows each element in natural order. tour lights each part in turn and dims the rest. point rings what auto picks on a type with something to pick, without steps. flow marches dashes along every edge. auto plays the story that fits the diagram's type.",
+      "description": "A preset is a whole story, named by what the viewer learns. walk plays one hop per step in the order things happen: a dot along each link in source order with the link and the node it reaches appearing as it arrives, each message or numbered relation drawn in turn, a run of each state transition, a gantt chart's sweep, each git commit landing, or each period or task arriving. build shows each element in natural order. tour lights each part in turn and dims the rest. point rings what auto picks on a type with something to pick, without steps. flow marches dashes along every edge. auto plays the story that fits the diagram's type.",
       "enum": ["walk", "build", "tour", "point", "flow", "auto"]
     },
     "block": {
@@ -34,6 +34,10 @@
         "from": {
           "description": "The node natural order starts from.",
           "$ref": "#/$defs/sourceId"
+        },
+        "reveal": {
+          "description": "Whether walk shows each link and the node it reaches as its dot arrives. false keeps the whole diagram on screen and only travels each link, and on a sequence or ZenUML diagram runs a dot along each message in place of drawing it. true when missing.",
+          "type": "boolean"
         },
         "stepDuration": {
           "description": "The time of one step. 1s when missing.",
@@ -113,7 +117,8 @@
       "dependentRequired": {
         "path": ["preset"],
         "only": ["preset"],
-        "from": ["preset"]
+        "from": ["preset"],
+        "reveal": ["preset"]
       }
     },
     "ending": {
