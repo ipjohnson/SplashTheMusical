@@ -19,6 +19,12 @@ internal sealed partial class RrkGraph
 	/// <summary><c>CoreOptions.PADDING</c>'s default on each side.</summary>
 	private const double DefaultPadding = 12.0;
 
+	/// <summary>The default of <c>randomSeed</c> that ELK Layered declares.</summary>
+	public const int DefaultRandomSeed = 1;
+
+	/// <summary><c>LayeredOptions.THOROUGHNESS</c>'s default.</summary>
+	public const int DefaultThoroughness = 7;
+
 	private int _nodeCount;
 	private int[] _parent = new int[FirstLength];
 	private int[] _firstChild = new int[FirstLength];
@@ -27,9 +33,12 @@ internal sealed partial class RrkGraph
 	private int[] _hierarchy = new int[FirstLength];
 	private int[] _direction = new int[FirstLength];
 	private int[] _nodeLabel = new int[FirstLength];
+	private int[] _randomSeed = new int[FirstLength];
+	private int[] _thoroughness = new int[FirstLength];
 	private bool[] _layered = new bool[FirstLength];
 	private bool[] _considerModelOrder = new bool[FirstLength];
 	private bool[] _unnecessaryBendpoints = new bool[FirstLength];
+	private int[] _fixedAlignment = new int[FirstLength];
 	private bool[] _hasSpacingBase = new bool[FirstLength];
 	private bool[] _spacingSet = new bool[FirstLength * RrkModel.SpacingOptions];
 	private bool[] _minimumSizeConstraint = new bool[FirstLength];
@@ -91,9 +100,12 @@ internal sealed partial class RrkGraph
 		_hierarchy[node] = (int)HierarchyHandling.IncludeChildren;
 		_direction[node] = (int)Direction.Undefined;
 		_nodeLabel[node] = -1;
+		_randomSeed[node] = DefaultRandomSeed;
+		_thoroughness[node] = DefaultThoroughness;
 		_layered[node] = true;
 		_considerModelOrder[node] = false;
 		_unnecessaryBendpoints[node] = false;
+		_fixedAlignment[node] = (int)FixedAlignment.None;
 		_hasSpacingBase[node] = false;
 		_minimumSizeConstraint[node] = false;
 		_nodeLabelsConstraint[node] = false;
@@ -158,10 +170,25 @@ internal sealed partial class RrkGraph
 
 	public void SetConsiderModelOrder(int node, bool consider) => _considerModelOrder[node] = consider;
 
+	/// <summary>The node's <c>randomSeed</c>, which mermaid leaves at its default, 1.</summary>
+	public int RandomSeed(int node) => _randomSeed[node];
+
+	public void SetRandomSeed(int node, int seed) => _randomSeed[node] = seed;
+
+	/// <summary>The node's <c>layered.thoroughness</c>, which mermaid leaves at its default, 7.</summary>
+	public int Thoroughness(int node) => _thoroughness[node];
+
+	public void SetThoroughness(int node, int thoroughness) => _thoroughness[node] = thoroughness;
+
 	/// <summary>Whether the node sets <c>layered.unnecessaryBendpoints</c>.</summary>
 	public bool UnnecessaryBendpoints(int node) => _unnecessaryBendpoints[node];
 
 	public void SetUnnecessaryBendpoints(int node, bool add) => _unnecessaryBendpoints[node] = add;
+
+	/// <summary>The node's <c>layered.nodePlacement.bk.fixedAlignment</c>, ELK's default <c>NONE</c> unless set.</summary>
+	public FixedAlignment FixedAlignmentOf(int node) => (FixedAlignment)_fixedAlignment[node];
+
+	public void SetFixedAlignment(int node, FixedAlignment alignment) => _fixedAlignment[node] = (int)alignment;
 
 	/// <summary>Whether the node sets <c>spacing.baseValue</c>.</summary>
 	public bool HasSpacingBase(int node) => _hasSpacingBase[node];
@@ -332,11 +359,14 @@ internal sealed partial class RrkGraph
 		_hierarchy = RrkScratch.GrowInts(_hierarchy, length);
 		_direction = RrkScratch.GrowInts(_direction, length);
 		_nodeLabel = RrkScratch.GrowInts(_nodeLabel, length);
+		_randomSeed = RrkScratch.GrowInts(_randomSeed, length);
+		_thoroughness = RrkScratch.GrowInts(_thoroughness, length);
 		_firstContainedEdge = RrkScratch.GrowInts(_firstContainedEdge, length);
 		_lastContainedEdge = RrkScratch.GrowInts(_lastContainedEdge, length);
 		_layered = RrkScratch.GrowBools(_layered, length);
 		_considerModelOrder = RrkScratch.GrowBools(_considerModelOrder, length);
 		_unnecessaryBendpoints = RrkScratch.GrowBools(_unnecessaryBendpoints, length);
+		_fixedAlignment = RrkScratch.GrowInts(_fixedAlignment, length);
 		_hasSpacingBase = RrkScratch.GrowBools(_hasSpacingBase, length);
 		_spacingSet = RrkScratch.GrowBools(_spacingSet, length * RrkModel.SpacingOptions);
 		_minimumSizeConstraint = RrkScratch.GrowBools(_minimumSizeConstraint, length);

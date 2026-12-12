@@ -11,7 +11,7 @@ namespace SplashTheMusical.Tests.Transpile.Probe;
 /// </summary>
 internal static class TranspileProbe
 {
-	public const int Count = 31;
+	public const int Count = 32;
 
 	public static int Run(int index) => index switch
 	{
@@ -45,6 +45,7 @@ internal static class TranspileProbe
 		27 => Tracks(),
 		28 => Barycenter(),
 		29 => Routes(),
+		30 => Sweep(),
 		_ => LabelsProbe.Run(23),
 	};
 
@@ -1159,6 +1160,81 @@ internal static class TranspileProbe
 		return sum;
 	}
 
+	/// <summary>
+	/// The layer sweep on a graph of three layers with an in-layer edge and a self loop, which the self-loop
+	/// preprocessor hides first: without model order and seed 5, then with model order and seed 2, on one scratch.
+	/// </summary>
+	private static int Sweep()
+	{
+		var scratch = new RrkScratch();
+		var model = scratch.Model;
+		var log = new JavaRandomLog();
+		model.RandomLog = log;
+		var sum = 0;
+		for (var run = 0; run < 2; run++)
+		{
+			model.Reset();
+			log.Clear();
+			var lists = model.Lists;
+			var graph = model.AddGraph(-1);
+			model.SetGraphHierarchy(graph, HierarchyHandling.IncludeChildren);
+			model.SetConsidersModelOrder(graph, run == 1);
+			model.SetThoroughness(graph, 5 + run);
+			for (var l = 0; l < 3; l++)
+			{
+				var layer = model.AddLayer(graph);
+				lists.Add(model.Layers(graph), layer);
+				for (var n = 0; n < 4; n++)
+				{
+					var node = model.AddNode(graph);
+					model.SetPortConstraints(node, PortConstraints.Free);
+					lists.Add(model.LayerlessNodes(graph), node);
+					model.SetLayer(node, layer);
+				}
+			}
+
+			var layers = model.Layers(graph);
+			for (var l = 0; l < 2; l++)
+			{
+				var left = model.LayerNodes(lists.Get(layers, l));
+				var right = model.LayerNodes(lists.Get(layers, l + 1));
+				for (var n = 0; n < 4; n++)
+				{
+					BarycenterEdge(model, lists.Get(left, n), lists.Get(right, (n * 3 + l + 1) % 4));
+					BarycenterEdge(model, lists.Get(left, n), lists.Get(right, (n + 2 + l) % 4));
+				}
+			}
+
+			var middle = model.LayerNodes(lists.Get(layers, 1));
+			BarycenterEdge(model, lists.Get(middle, 0), lists.Get(middle, 3));
+			BarycenterEdge(model, lists.Get(middle, 1), lists.Get(middle, 1));
+			new SelfLoopPreProcessor().Process(model, graph);
+			model.NewGraphRandom(graph, run == 0 ? 5 : 2);
+			new LayerSweepCrossingMinimizer(scratch).Process(graph);
+
+			for (var l = 0; l < 3; l++)
+			{
+				var nodes = model.LayerNodes(lists.Get(layers, l));
+				for (var n = 0; n < lists.Count(nodes); n++)
+				{
+					var node = lists.Get(nodes, n);
+					sum = Mix(sum, node);
+					sum = Mix(sum, model.NodeId[node]);
+					sum = Mix(sum, (int)model.NodePortConstraints(node));
+					var ports = model.Ports(node);
+					for (var p = 0; p < lists.Count(ports); p++)
+						sum = Mix(sum, lists.Get(ports, p));
+				}
+			}
+
+			sum = Mix(sum, log.Count);
+			for (var i = 0; i < log.Count; i++)
+				sum = Mix(sum, (int)log.Draw(i));
+		}
+
+		return sum;
+	}
+
 	private static void BarycenterEdge(RrkModel model, int source, int target)
 	{
 		var sourcePort = model.AddPort();
@@ -1506,7 +1582,9 @@ internal static class AlignmentsProbe
 	/// <summary>
 	/// Builds the four layouts of a graph of four layers twice on one scratch, then each fixed alignment alone: a long
 	/// edge of dummies crossed by a short edge, which is marked, two classes, an inline label dummy, and a node whose
-	/// two edges to one neighbour leave in port order. The second round turns edge straightening off.
+	/// two edges to one neighbour leave in port order. The second round turns edge straightening off. Each round then
+	/// places the nodes under each fixed alignment, with <c>favorStraightEdges</c> in the first round and without it in
+	/// the second.
 	/// </summary>
 	public static int Run(int sum)
 	{
@@ -1583,6 +1661,16 @@ internal static class AlignmentsProbe
 			}
 
 			sum = Mix(sum, BKNodePlacer.GetEdge(model, a, c));
+
+			for (var alignment = 0; alignment < 6; alignment++)
+			{
+				model.SetGraphFixedAlignment(graph, (FixedAlignment)alignment);
+				model.SetFavorStraightEdges(graph, round == 0);
+				placer.Process(model, graph);
+				sum = Mix(sum, placer.Chosen == placer.Balanced ? 1 : 0);
+				for (var node = 0; node < model.NodeCount; node++)
+					sum = Mix(sum, Code(model.NodeY[node]));
+			}
 		}
 
 		return sum;

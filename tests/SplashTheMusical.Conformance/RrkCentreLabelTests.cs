@@ -86,7 +86,7 @@ public sealed class RrkCentreLabelTests
 		call.Input.Edges.Any(e => e.Source != e.Target && e.Labels.Any(l => l.Placement == LabelPlacement.Center));
 
 	/// <summary>
-	/// Drives the call to <see cref="PortSideProcessor"/>, holds and lays it out, and compares its centre label boxes
+	/// Drives the call to <see cref="LayerSweepCrossingMinimizer"/>, holds and lays it out, and compares its centre label boxes
 	/// with <paramref name="expected"/>. Returns the differences and the number of labels held only to their rounding.
 	/// </summary>
 	private static (List<string> Problems, int Rounded) Check(RrkCall call, LayeredLayout expected, Stats stats, bool listed)
@@ -94,7 +94,7 @@ public sealed class RrkCentreLabelTests
 		var found = new List<string>();
 		var rounded = 0;
 		var routed = false;
-		call.Drive(LayoutProcessor.PortSideProcessor, (_, top) =>
+		call.Drive(LayoutProcessor.LayerSweepCrossingMinimizer, (_, top) =>
 		{
 			routed = true;
 			if (RrkRouteTests.Lay(call, top, found) is not { } laid)

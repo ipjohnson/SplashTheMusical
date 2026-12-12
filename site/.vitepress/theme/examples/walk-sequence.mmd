@@ -1,0 +1,14 @@
+---
+# walk: each message draws from its sender to its receiver, with the note that comes with it.
+title: A render in the playground
+animation: walk
+---
+sequenceDiagram
+  participant Page
+  participant Worker
+  participant STM
+  Page->>Worker: source
+  Worker->>STM: Render(source)
+  STM-->>Worker: SVG
+  Worker-->>Page: SVG and timings
+  Note over Page,STM: No server takes part

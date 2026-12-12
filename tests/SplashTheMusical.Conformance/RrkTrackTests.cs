@@ -1,4 +1,3 @@
-using SplashTheMusical.Common;
 using SplashTheMusical.Layout.Layered;
 using SplashTheMusical.Layout.Rrk;
 
@@ -10,14 +9,15 @@ namespace SplashTheMusical.Conformance;
 /// boxes.
 /// </summary>
 /// <remarks>
-/// <see cref="RrkHeldRoutes"/> holds ELK's state before P5 across the layers. The router runs from the first layer to
-/// the last on one random source, as <c>OrthogonalEdgeRouter</c> does, with each layer gap's first routing slot at 0.
-/// The x of that slot is solved from the recording, and every vertical segment of the gap must then lie at ELK's x in
-/// every bit. Each bend must lie at ELK's y in every bit, a split segment's horizontal part included.
-/// <see cref="RrkRouteTests"/> holds the x of the slots to <see cref="OrthogonalEdgeRouter"/>'s. The random source
-/// starts with seed 1, where ELK's has made the draws of <c>LayerSweepCrossingMinimizer</c>, which is not built yet. So
-/// a call where the cycle detector draws from two segments or more is exact only where seed 1 draws as ELK did, and the
-/// others are listed under the issue of the crossing minimiser.
+/// The call is laid out by the driver of <see cref="ElkLayered"/> up to <see cref="LayerSweepCrossingMinimizer"/>, which
+/// leaves the graph's random source as ELK's P3 does, and <see cref="RrkHeldRoutes"/> holds ELK's state before P5 across
+/// the layers. The router runs from the first layer to the last on that random source, as <c>OrthogonalEdgeRouter</c>
+/// does, with each layer gap's first routing slot at 0. The x of that slot is solved from the recording, and every
+/// vertical segment of the gap must then lie at ELK's x in every bit. Each bend must lie at ELK's y in every bit, a split
+/// segment's horizontal part included. <see cref="RrkRouteTests"/> holds the x of the slots to
+/// <see cref="OrthogonalEdgeRouter"/>'s. ELK's <c>SelfLoopRouter</c>, which may draw from the source before P5 on a graph
+/// with self loops, is not ported. A call whose tracks follow another random state would be listed under the issue of
+/// the crossing minimiser, and none is.
 /// </remarks>
 public sealed class RrkTrackTests
 {
@@ -47,7 +47,7 @@ public sealed class RrkTrackTests
 			stats.Calls++;
 			var found = new List<string>();
 			var routed = false;
-			call.Drive(LayoutProcessor.PortSideProcessor, (_, top) =>
+			call.Drive(LayoutProcessor.LayerSweepCrossingMinimizer, (_, top) =>
 			{
 				routed = true;
 				if (Score(call, top, stats, found))
@@ -137,7 +137,7 @@ public sealed class RrkTrackTests
 		var generator = new OrthogonalRoutingGenerator(call.Scratch);
 		var spacing = model.Spacing(top, SpacingOption.EdgeEdgeBetweenLayers);
 		generator.Configure(RoutingDirection.WestToEast, spacing);
-		var random = new JavaRandom(1);
+		var random = model.GraphRandom(top);
 		for (var l = -1; l < layerCount; l++)
 		{
 			var left = l < 0 ? -1 : held.LayerAt(l);

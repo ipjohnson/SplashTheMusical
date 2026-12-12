@@ -1,0 +1,12 @@
+---
+# point: a flowchart has no data to pick from, so only names the node to ring, and as gives its role.
+animation:
+  preset: point
+  only: [DB]
+  as: fail
+---
+flowchart LR
+  Balancer[Load balancer] --> API1[API 1]
+  Balancer --> API2[API 2]
+  API1 --> DB[(Orders DB)]
+  API2 --> DB

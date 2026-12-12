@@ -1,4 +1,3 @@
-using SplashTheMusical.Common;
 using SplashTheMusical.Layout.Layered;
 using SplashTheMusical.Layout.Rrk;
 
@@ -18,9 +17,10 @@ namespace SplashTheMusical.Conformance;
 /// and routes the edges, <see cref="LongEdgeJoiner"/> joins the long edges with the anchors of their dummies,
 /// <see cref="LabelDummyRemover"/> places the centre labels and joins the edges at their label dummies,
 /// <see cref="ReversedEdgeRestorer"/> turns the reversed edges back, <see cref="GraphTransformer"/> turns the graph back
-/// to its direction, and the export must give every recorded point and every node's place along the layers. Self loops are left out, as <c>SelfLoopRouter</c> routes
-/// them. The router draws from a source seeded with 1, as <see cref="RrkTrackTests"/> does, so the calls whose tracks
-/// follow ELK's random state are listed under the same issue.
+/// to its direction, and the export must give every recorded point and every node's place along the layers. Self loops
+/// are left out, as <c>SelfLoopRouter</c> routes them. The router draws from the graph's random source as P3 leaves it,
+/// as <see cref="RrkTrackTests"/> does, so a call whose tracks follow another random state would be listed under the
+/// same issue.
 /// </remarks>
 public sealed class RrkRouteTests
 {
@@ -119,7 +119,7 @@ public sealed class RrkRouteTests
 		!call.Input.Root.Children.Any(n => n.Children.Count > 0) && call.Fill().IsLayered(0) && call.Input.Edges.Count > 0;
 
 	/// <summary>
-	/// Drives the call to <see cref="PortSideProcessor"/>, routes it and compares it with <paramref name="expected"/>.
+	/// Drives the call to <see cref="LayerSweepCrossingMinimizer"/>, routes it and compares it with <paramref name="expected"/>.
 	/// Returns the differences and whether the cycle detector drew from two segments or more.
 	/// </summary>
 	private static (List<string> Problems, bool Drew) Route(RrkCall call, LayeredLayout expected, Stats stats)
@@ -127,7 +127,7 @@ public sealed class RrkRouteTests
 		var found = new List<string>();
 		var routed = false;
 		var drew = false;
-		call.Drive(LayoutProcessor.PortSideProcessor, (_, top) =>
+		call.Drive(LayoutProcessor.LayerSweepCrossingMinimizer, (_, top) =>
 		{
 			routed = true;
 			drew = Score(call, top, expected, stats, found);
@@ -263,7 +263,7 @@ public sealed class RrkRouteTests
 		(model.GraphOffsetY[top], model.GraphHeight[top]) = (offsetY, height);
 
 		var router = new OrthogonalEdgeRouter(scratch);
-		router.Process(model, top, new JavaRandom(1));
+		router.Process(model, top, model.GraphRandom(top));
 		var drew = router.RoutingGenerator.CycleDetector.Choices > 0;
 		LongEdgeJoiner.Process(model, top);
 		LabelDummyRemover.Process(model, top);

@@ -1,0 +1,12 @@
+---
+# auto: a sequence diagram gets walk, each message drawn in turn.
+animation: auto
+---
+sequenceDiagram
+  participant Client
+  participant API
+  participant DB
+  Client->>API: GET /orders
+  API->>DB: SELECT orders
+  DB-->>API: rows
+  API-->>Client: 200 OK

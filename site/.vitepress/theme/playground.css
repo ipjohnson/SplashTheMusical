@@ -44,6 +44,21 @@
 .pg-segments button { padding: 3px 12px; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--vp-c-text-2); }
 .pg-segments button.active { background: var(--vp-c-bg); color: var(--vp-c-text-1); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
 
+.pg-presets {
+	width: 100%; margin: 0 0 16px; border: 1px solid var(--vp-c-divider); border-radius: 12px; border-collapse: separate;
+	border-spacing: 0; background: var(--vp-c-bg-soft); font-size: 13px;
+}
+.pg-presets th, .pg-presets td { padding: 8px 14px; text-align: left; vertical-align: middle; }
+.pg-presets tr + tr > * { border-top: 1px solid var(--vp-c-divider); }
+.pg-presets th, .pg-question { width: 1%; white-space: nowrap; }
+.pg-presets th code { font-family: var(--vp-font-family-mono); font-weight: 600; color: var(--vp-c-brand-1); }
+.pg-question { color: var(--vp-c-text-2); }
+@media (max-width: 720px) {
+	.pg-presets tr { display: grid; grid-template-columns: auto 1fr; }
+	.pg-presets td:last-child { grid-column: 1 / -1; padding-top: 0; border-top: 0; }
+	.pg-question { white-space: normal; }
+}
+
 .pg-main { display: grid; grid-template-columns: minmax(320px, 30%) minmax(0, 1fr); gap: 16px; align-items: start; }
 .pg-card { border: 1px solid var(--vp-c-divider); border-radius: 12px; background: var(--vp-c-bg-soft); overflow: hidden; min-width: 0; }
 .pg-card > header {

@@ -1,0 +1,7 @@
+C4Context
+  title A site that draws diagrams
+  Person(author, "Author", "Writes Mermaid in a document")
+  System(site, "Documentation site", "Draws each diagram with STM")
+  System_Ext(browser, "Browser", "Shows the SVG")
+  Rel(author, site, "Publishes to")
+  Rel(site, browser, "Serves SVG to")

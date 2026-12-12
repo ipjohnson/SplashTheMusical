@@ -7,19 +7,25 @@
 # adds a node's place, its port's and that offset in turn, so no offset the test tries gives every recorded end. Their
 # ends are compared to within 4 units in the last place.
 #
-# Under #721, RrkTrackTests: the calls whose tracks follow the random state LayerSweepCrossingMinimizer leaves. A
-# critical cycle of two segments makes HyperEdgeCycleDetector draw one of the two, and the segment it does not draw is
-# split. The test starts the random source at seed 1, so where ELK's draw differs, the other segment is split.
-# RrkRouteTests reads these lines too, as the routes of these calls follow the same draw.
+# RrkTrackTests and RrkRouteTests read the lines under #721, and list none: they route on the random state
+# LayerSweepCrossingMinimizer leaves, and every flat call follows ELK's draws there. RrkOrderTests reads no lines: every
+# flat call has ELK's order after P3, and the test fails on a call that differs.
 #
 # Under #723 and #724, RrkRouteTests: the calls whose routes it does not hold, because a processor it leaves out widens
 # a node's margins along the layers. Under #723 EndLabelPreprocessor moves the end label cells of one side apart in a
-# vertical layout. Under #724 SelfLoopRouter makes room for a self loop. RrkCentreLabelTests leaves these calls and
-# those under #721 out, as they do not have ELK's routes.
+# vertical layout. Under #724 SelfLoopRouter makes room for a self loop. RrkCentreLabelTests leaves these calls out, as
+# they do not have ELK's routes.
 #
 # Under the second #720 line, RrkCentreLabelTests: the calls where no offset of the graph the test tries gives a label
 # dummy one place across the layers for both its route and its label. BKNodePlacer's offset there is a value of its
 # balanced layout that ELK does not log, so a label across the layers is compared to within 16 units in the last place.
+#
+# Under #724, RrkPlacementTests: the calls whose numbers across the layers it holds only to a unit in the last place
+# because a node's margins are held from the recording. SelfLoopRouter, which widens a node's margins for its self
+# loops in ELK, is not ported, so the test widens them to the recorded bends and labels. Where that margin differs from
+# ELK's in its last place, the graph's offset does too, and the ends of the node's other edges round differently. Its
+# issue line names the test after the issue, so it reads those lines alone, and RrkRouteTests, which reads the other
+# lines of #724, does not.
 #
 # RrkAlignmentTests reads no lines: every flat call has the four sizes of BKNodePlacer's layouts that ELK logs, and the
 # test fails on a call that misses one.
@@ -172,10 +178,6 @@ state/mermaider-compat-state-multiple-end-states
 state/mermaider-spec-state-multiple-end-states
 state/ms-dotnet-orleans-1
 state/ms-microsoft-agent-host-protocol-4
-bug #721 the split of a critical cycle draws from the random state LayerSweepCrossingMinimizer leaves, which is not built yet
-flowchart/mermaider-compat-flowchart-chained-and-parallel
-flowchart/mermaider-flowchart-chained
-flowchart/ms-azure-samples-art-voice-agent-accelerator-2
 bug #723 EndLabelPreprocessor moves the end label cells of one side apart, which is not built yet
 class/e2e-class-diagram-pr-check-2-should-render-a-simple-class-diagrams-with-cardinality-3
 class/gh-framework-r-d-phlex-design-1
@@ -187,3 +189,5 @@ state/ms-microsoft-huabu-1
 state/ms-microsoft-huabu-2
 state/ms-microsoft-mssql-rs-1
 state/ms-microsoft-sqltoolsservice-1
+bug #724, RrkPlacementTests: a node's margins for its self loop are held from the recording, which can miss ELK's in the last place
+flowchart/ms-azure-samples-cognitive-services-speech-sdk-1

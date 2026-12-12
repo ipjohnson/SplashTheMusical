@@ -71,7 +71,7 @@ public sealed class RrkAlignmentTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{stats.Missed} of {stats.Calls} flat calls miss an alignment; {stats}");
 	}
 
-	private sealed class Stats
+	internal sealed class Stats
 	{
 		public int Calls;
 		public int Missed;
@@ -130,7 +130,7 @@ public sealed class RrkAlignmentTests
 	}
 
 	/// <summary>Puts the call's root graph in ELK's state before <c>BKNodePlacer</c> and returns it, or -1 with the reason in <paramref name="problems"/>.</summary>
-	private static int Hold(RrkCall call, ElkLog log, Stats stats, List<string> problems)
+	internal static int Hold(RrkCall call, ElkLog log, Stats stats, List<string> problems)
 	{
 		var scratch = call.Scratch;
 		var graph = scratch.Graph;

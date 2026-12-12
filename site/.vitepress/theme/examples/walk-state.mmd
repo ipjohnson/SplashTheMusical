@@ -1,0 +1,11 @@
+---
+# walk: a run of each transition, in the order the source gives them.
+title: An order
+animation: walk
+---
+stateDiagram-v2
+  [*] --> Placed
+  Placed --> Paid: card accepted
+  Paid --> Shipped: packed
+  Shipped --> Delivered: signed for
+  Delivered --> [*]

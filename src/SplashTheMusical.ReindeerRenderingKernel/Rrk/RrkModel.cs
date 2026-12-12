@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: EPL-2.0 OR GPL-3.0-or-later
+using SplashTheMusical.Common;
+
 namespace SplashTheMusical.Layout.Rrk;
 
 /// <summary>
@@ -44,8 +46,16 @@ internal sealed partial class RrkModel
 	private int[] _graphProcessors = new int[FirstLength];
 	private int[] _graphHiddenNodes = new int[FirstLength];
 	private int[] _graphEdgeStraightening = new int[FirstLength];
+	private int[] _graphRandomSeed = new int[FirstLength];
+	private int[] _graphThoroughness = new int[FirstLength];
+	private int[] _graphRandom = new int[FirstLength];
+	private JavaRandom[] _randoms = new JavaRandom[FirstLength];
+	private int _randomCount;
+	private int _randomsMade;
 	private bool[] _graphConsidersModelOrder = new bool[FirstLength];
 	private bool[] _graphUnnecessaryBendpoints = new bool[FirstLength];
+	private int[] _graphFixedAlignment = new int[FirstLength];
+	private bool[] _graphFavorStraightEdges = new bool[FirstLength];
 	private bool[] _graphSpacingSet = new bool[FirstLength * SpacingOptions];
 	public double[] GraphWidth = new double[FirstLength];
 	public double[] GraphHeight = new double[FirstLength];
@@ -77,6 +87,12 @@ internal sealed partial class RrkModel
 
 	public int LayerCount => _layerCount;
 
+	/// <summary>
+	/// The log each random source <see cref="NewGraphRandom"/> makes records its draws in, under its graph's id, or null.
+	/// A test sets it.
+	/// </summary>
+	public JavaRandomLog? RandomLog;
+
 	/// <summary>Empties the model and its lists and keeps their arrays.</summary>
 	public void Reset()
 	{
@@ -87,6 +103,7 @@ internal sealed partial class RrkModel
 		_edgeCount = 0;
 		_labelCount = 0;
 		_pointCount = 0;
+		_randomCount = 0;
 		Lists.Reset();
 	}
 
@@ -111,8 +128,13 @@ internal sealed partial class RrkModel
 		_graphProcessors[graph] = Lists.Create();
 		_graphHiddenNodes[graph] = -1;
 		_graphEdgeStraightening[graph] = (int)EdgeStraighteningStrategy.ImproveStraightness;
+		_graphRandomSeed[graph] = RrkGraph.DefaultRandomSeed;
+		_graphThoroughness[graph] = RrkGraph.DefaultThoroughness;
+		_graphRandom[graph] = -1;
 		_graphConsidersModelOrder[graph] = false;
 		_graphUnnecessaryBendpoints[graph] = false;
+		_graphFixedAlignment[graph] = (int)FixedAlignment.None;
+		_graphFavorStraightEdges[graph] = false;
 		GraphWidth[graph] = 0.0;
 		GraphHeight[graph] = 0.0;
 		GraphOffsetX[graph] = 0.0;
@@ -173,6 +195,59 @@ internal sealed partial class RrkModel
 
 	public void SetConsidersModelOrder(int graph, bool consider) => _graphConsidersModelOrder[graph] = consider;
 
+	/// <summary>The graph's <c>randomSeed</c>, which <see cref="GraphConfigurator"/> seeds its random source with.</summary>
+	public int RandomSeed(int graph) => _graphRandomSeed[graph];
+
+	public void SetRandomSeed(int graph, int seed) => _graphRandomSeed[graph] = seed;
+
+	/// <summary>The graph's <c>layered.thoroughness</c>, the tries of <see cref="LayerSweepCrossingMinimizer"/>.</summary>
+	public int Thoroughness(int graph) => _graphThoroughness[graph];
+
+	public void SetThoroughness(int graph, int thoroughness) => _graphThoroughness[graph] = thoroughness;
+
+	/// <summary>The graph's <c>RANDOM</c>, which <see cref="NewGraphRandom"/> gives it. A component of a graph shares its graph's.</summary>
+	public JavaRandom GraphRandom(int graph)
+	{
+		var index = _graphRandom[graph];
+		if (index < 0)
+			throw new InvalidOperationException("The graph has no random source before GraphConfigurator prepares it.");
+		return _randoms[index]!;
+	}
+
+	/// <summary>
+	/// Gives the graph a random source of its own seeded with <paramref name="seed"/>, as <c>new Random(randomSeed)</c>.
+	/// A source a run before made is seeded again rather than made anew, which gives the same draws.
+	/// </summary>
+	public void NewGraphRandom(int graph, int seed)
+	{
+		var index = _randomCount;
+		if (index == _randoms.Length)
+		{
+			var grown = new JavaRandom[index * 2];
+			for (var i = 0; i < index; i++)
+				grown[i] = _randoms[i]!;
+			_randoms = grown;
+		}
+
+		if (index == _randomsMade)
+		{
+			_randoms[index] = new JavaRandom(seed);
+			_randomsMade = index + 1;
+		}
+		else
+		{
+			var reused = _randoms[index]!;
+			reused.StopRecording();
+			reused.SetSeed(seed);
+		}
+
+		var log = RandomLog;
+		if (log != null)
+			_randoms[index]!.RecordIn(log, graph);
+		_randomCount = index + 1;
+		_graphRandom[graph] = index;
+	}
+
 	/// <summary>The graph's <c>layered.unnecessaryBendpoints</c>, which <see cref="LongEdgeJoiner"/> reads.</summary>
 	public bool UnnecessaryBendpoints(int graph) => _graphUnnecessaryBendpoints[graph];
 
@@ -182,6 +257,16 @@ internal sealed partial class RrkModel
 	public EdgeStraighteningStrategy EdgeStraightening(int graph) => (EdgeStraighteningStrategy)_graphEdgeStraightening[graph];
 
 	public void SetEdgeStraightening(int graph, EdgeStraighteningStrategy strategy) => _graphEdgeStraightening[graph] = (int)strategy;
+
+	/// <summary>The graph's <c>layered.nodePlacement.bk.fixedAlignment</c>, which <see cref="BKNodePlacer"/> reads.</summary>
+	public FixedAlignment GraphFixedAlignment(int graph) => (FixedAlignment)_graphFixedAlignment[graph];
+
+	public void SetGraphFixedAlignment(int graph, FixedAlignment alignment) => _graphFixedAlignment[graph] = (int)alignment;
+
+	/// <summary>The graph's <c>layered.nodePlacement.favorStraightEdges</c>, which <see cref="GraphConfigurator"/> sets.</summary>
+	public bool FavorStraightEdges(int graph) => _graphFavorStraightEdges[graph];
+
+	public void SetFavorStraightEdges(int graph, bool favor) => _graphFavorStraightEdges[graph] = favor;
 
 	/// <summary>The graph's <c>edgeLabels.sideSelection</c>, which <see cref="GraphTransformer"/> transposes.</summary>
 	public EdgeLabelSideSelection GraphEdgeLabelSideSelection(int graph) => (EdgeLabelSideSelection)_graphEdgeLabelSideSelection[graph];
@@ -219,8 +304,13 @@ internal sealed partial class RrkModel
 		_graphProcessors[target] = _graphProcessors[source];
 		_graphHiddenNodes[target] = _graphHiddenNodes[source];
 		_graphEdgeStraightening[target] = _graphEdgeStraightening[source];
+		_graphRandomSeed[target] = _graphRandomSeed[source];
+		_graphThoroughness[target] = _graphThoroughness[source];
+		_graphRandom[target] = _graphRandom[source];
 		_graphConsidersModelOrder[target] = _graphConsidersModelOrder[source];
 		_graphUnnecessaryBendpoints[target] = _graphUnnecessaryBendpoints[source];
+		_graphFixedAlignment[target] = _graphFixedAlignment[source];
+		_graphFavorStraightEdges[target] = _graphFavorStraightEdges[source];
 		Array.Copy(GraphPadding, source * 4, GraphPadding, target * 4, 4);
 		GraphPortsSurrounding[target] = GraphPortsSurrounding[source];
 		Array.Copy(GraphSpacing, source * SpacingOptions, GraphSpacing, target * SpacingOptions, SpacingOptions);
@@ -309,8 +399,13 @@ internal sealed partial class RrkModel
 		_graphProcessors = RrkScratch.GrowInts(_graphProcessors, length);
 		_graphHiddenNodes = RrkScratch.GrowInts(_graphHiddenNodes, length);
 		_graphEdgeStraightening = RrkScratch.GrowInts(_graphEdgeStraightening, length);
+		_graphRandomSeed = RrkScratch.GrowInts(_graphRandomSeed, length);
+		_graphThoroughness = RrkScratch.GrowInts(_graphThoroughness, length);
+		_graphRandom = RrkScratch.GrowInts(_graphRandom, length);
 		_graphConsidersModelOrder = RrkScratch.GrowBools(_graphConsidersModelOrder, length);
 		_graphUnnecessaryBendpoints = RrkScratch.GrowBools(_graphUnnecessaryBendpoints, length);
+		_graphFixedAlignment = RrkScratch.GrowInts(_graphFixedAlignment, length);
+		_graphFavorStraightEdges = RrkScratch.GrowBools(_graphFavorStraightEdges, length);
 		_graphSpacingSet = RrkScratch.GrowBools(_graphSpacingSet, length * SpacingOptions);
 		GraphWidth = RrkScratch.GrowDoubles(GraphWidth, length);
 		GraphHeight = RrkScratch.GrowDoubles(GraphHeight, length);

@@ -474,14 +474,15 @@ function splitLayers(nodes, layerOf, where) {
 
 // The lines of ELK's progress log on one graph: the tasks with their facts, the layer order BKNodePlacer reads, and the
 // size of each of the four layouts that elk.layered.nodePlacement.bk.fixedAlignment computes alone on the root graph.
-// `expected` holds the result lines of the plain run, which the logging run must equal.
-export async function logLines(elk, root, expected) {
+// `expected` holds the result lines of the plain run, which the logging run must equal, or is undefined for a run whose
+// options differ from the recording's. `fixed` false leaves out the four layouts alone.
+export async function logLines(elk, root, expected, fixed = true) {
 	const { root: copy, names, parents } = tokenize(root)
 	const run = async (graph, check) => {
 		const result = await layoutSafely(elk, graph, { logging: true })
 		const logging = result.logging
 		delete result.logging
-		if (check) {
+		if (check && expected) {
 			recordElkLayouts()
 			globalThis.__oracleElk.before(root)
 			globalThis.__oracleElk.after(untokenize(result, names))
@@ -525,7 +526,7 @@ export async function logLines(elk, root, expected) {
 	}
 
 	// A root of elk.box or elk.rectpacking has no layered graph to place.
-	if (!tasks.some(task => task.bk?.graph === rootGraph)) return out
+	if (!fixed || !tasks.some(task => task.bk?.graph === rootGraph)) return out
 	for (const alignment of alignments) {
 		const fixed = structuredClone(copy)
 		setOption(fixed, 'layoutOptions', fixedAlignment, alignment)

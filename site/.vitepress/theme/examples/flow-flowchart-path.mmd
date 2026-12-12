@@ -1,0 +1,13 @@
+---
+# flow: path limits the dashes to the links of one route.
+animation:
+  preset: flow
+  path: Sensors -> Ingest -> Queue -> Worker1 -> Store
+---
+flowchart LR
+  Sensors --> Ingest
+  Ingest --> Queue[[Queue]]
+  Queue --> Worker1[Worker 1]
+  Queue --> Worker2[Worker 2]
+  Worker1 --> Store[(Store)]
+  Worker2 --> Store

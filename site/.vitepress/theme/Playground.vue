@@ -4,6 +4,7 @@ import { withBase } from 'vitepress'
 import { repository, sourceUrl } from './data.js'
 import { examples } from './playground-examples.js'
 import PlaygroundSvg from './PlaygroundSvg.vue'
+import PlaygroundPresets from './PlaygroundPresets.vue'
 import AnimationBar from './AnimationBar.vue'
 import { loadFont } from './fonts.js'
 import { animatedPng } from './animation/animated-png.js'
@@ -22,7 +23,7 @@ const theme = ref('default')
 const view = ref('split')
 const opacity = ref(50)
 const difference = ref(false)
-const example = ref(examples[0].name)
+const example = ref(examples[0].file)
 const copied = ref('')
 const editor = ref()
 const gutter = ref()
@@ -227,7 +228,7 @@ watch(theme, () => {
 })
 
 function pick(item) {
-	example.value = item.name
+	example.value = item.file
 	source.value = item.source
 }
 
@@ -368,7 +369,7 @@ onBeforeUnmount(() => {
 
 		<div class="pg-bar">
 			<div class="pg-examples" role="group" aria-label="Examples">
-				<button v-for="item in examples" :key="item.name" :class="{ active: item.name === example }" @click="pick(item)">
+				<button v-for="item in examples" :key="item.file" :class="{ active: item.file === example }" @click="pick(item)">
 					{{ item.name }}
 				</button>
 			</div>
@@ -386,6 +387,8 @@ onBeforeUnmount(() => {
 				</div>
 			</div>
 		</div>
+
+		<PlaygroundPresets :active="example" @pick="pick" />
 
 		<div class="pg-main">
 			<section class="pg-card pg-source">

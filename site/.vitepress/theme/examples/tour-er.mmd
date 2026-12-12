@@ -1,0 +1,16 @@
+---
+# tour: each wave of entities is lit in turn, with the relations between lit entities, while the rest dims.
+animation: tour
+---
+erDiagram
+  CUSTOMER ||--o{ ORDER : places
+  ORDER ||--|{ LINE-ITEM : contains
+  PRODUCT ||--o{ LINE-ITEM : "ordered in"
+  CUSTOMER {
+    string name
+    string email
+  }
+  ORDER {
+    int number
+    date placed
+  }
