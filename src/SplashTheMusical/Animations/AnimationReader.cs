@@ -128,7 +128,7 @@ internal sealed partial class AnimationReader
 		{
 			case MermaidValueKind.Mapping:
 				break;
-			case MermaidValueKind.String when root.Value.String is "auto" or "point" && AutoHighlights(root) is { } picked:
+			case MermaidValueKind.String when root.Value.String is "auto" or "point" && PointHighlights(root) is { } picked:
 				_hold ??= TimeSpan.Zero;
 				return ReadExpanded(root, Highlight(null, picked, new BlockParts()), null, null, null);
 			case MermaidValueKind.String when Presets.Contains(root.Value.String):
@@ -468,8 +468,8 @@ internal sealed partial class AnimationReader
 			parts.Endings = null;
 		}
 
-		// A point, or an auto that is a highlight, such as a journey's, joins the block's highlights.
-		if (parts.Preset is { Value: { Kind: MermaidValueKind.String, String: "auto" or "point" } } auto && AutoHighlights(auto) is { } picked)
+		// A point, or an auto that is a point, such as a journey's, joins the block's highlights.
+		if (parts.Preset is { Value: { Kind: MermaidValueKind.String, String: "auto" or "point" } } auto && PointHighlights(auto) is { } picked)
 		{
 			parts.Highlights = parts.Highlights is { } own
 				? own with { Value = MermaidValue.FromItems([.. picked.Value.Items, .. own.Value.Items]) }

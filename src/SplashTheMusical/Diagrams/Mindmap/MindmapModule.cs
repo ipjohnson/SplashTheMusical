@@ -16,8 +16,11 @@ public sealed class MindmapModule : DiagramModule<MindmapDocument, MindmapLayout
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Tree(scope, from);
 
-	/// <remarks>The root, highlighted with no steps.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.TreeAuto(scope);
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "build";
+
+	/// <remarks>The root.</remarks>
+	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope) =>
+		AnimationOrder.TreePoint(scope);
 
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		((MindmapLayout)layout) is { Root: { } root } drawn ? Flowchart.FlowchartRenderer.TargetOf(root, drawn.Style, element) : default;

@@ -16,9 +16,11 @@ public sealed class RadarModule : DiagramModule<RadarDocument, RadarLayout>, IDi
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Entries(scope);
 
-	/// <remarks>No steps, and the widest curve ringed and breathing.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
-		scope.Biggest.Count > 0 ? new(AnimationAuto.Biggest) : null;
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "point";
+
+	/// <remarks>The widest curves, ringed and breathing.</remarks>
+	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope) =>
+		scope.Biggest.Count > 0 ? PointPick.Biggest : null;
 
 	/// <remarks>A curve takes its paint from the stylesheet's <c>radarCurve-N</c> class, so it has none of its own here.</remarks>
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;

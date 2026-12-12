@@ -75,7 +75,9 @@ the playground also puts under STM's drawing of an animated source.
 
 The bar drives the SVG through `theme/animation/controller.js`, a module without Vue or any other dependency, so a
 viewer in another framework can copy it. It reads the `metadata` element of STM's stylesheet output and plays, pauses,
-seeks and steps the SVG's animations through the Web Animations API, as `docs/animation.md` sets out.
+seeks and steps the SVG's animations through the Web Animations API, as `docs/animation.md` sets out. The bar shows
+"Step n of m" and the step's caption, and for an animation of one step, such as a `point` or a `flow`, the caption alone
+without Previous and Next.
 `tools/site/animation.test.mjs` tests it against a stub of that API, and `mise run site-test` runs it.
 
 ## Comparison data

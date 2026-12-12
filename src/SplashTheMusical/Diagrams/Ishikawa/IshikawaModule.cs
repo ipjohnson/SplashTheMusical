@@ -17,8 +17,7 @@ public sealed class IshikawaModule : DiagramModule<IshikawaDocument, IshikawaLay
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => IshikawaAnimation.Order(scope, from);
 
-	/// <remarks><c>build</c>: the effect, then each of its causes with the causes below it.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => new("build");
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "build";
 
 	/// <remarks>The head, the lines and the labels take their paint from the stylesheet's rules, so none has one of its own here.</remarks>
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;

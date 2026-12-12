@@ -41,7 +41,8 @@
  * @property {boolean} reducedMotion
  * @property {boolean} canGoPrevious Whether a step ends before the current time.
  * @property {boolean} canGoNext Whether a step ends after the current time.
- * @property {string} caption "Step n of m: from → to · label", as {@link stepCaption} writes it.
+ * @property {string} caption "Step n of m: from → to · label", or the caption alone for an animation of one step, as
+ *   {@link stepCaption} writes it.
  */
 
 /**
@@ -97,7 +98,8 @@ export function readAnimationMetadata(svg) {
 
 /**
  * The caption of a step: "Step n of m", then the ends of its travel by their names and its label, as
- * "Step 2 of 7: Browser → API gateway · POST /login". A label that repeats the ends is left out.
+ * "Step 2 of 7: Browser → API gateway · POST /login". A label that repeats the ends is left out. An animation of one
+ * step has no count, so its caption is the ends and the label alone.
  * @param {AnimationMetadata} metadata
  * @param {number} index The step's index, from 0.
  * @returns {string}
@@ -108,6 +110,7 @@ export function stepCaption(metadata, index) {
 	const name = (/** @type {string} */ id) => metadata.names[id] ?? id
 	const route = step.from && step.to ? `${name(step.from)} → ${name(step.to)}` : ''
 	const detail = [route, step.label === route ? '' : step.label].filter(Boolean).join(' · ')
+	if (metadata.steps.length === 1) return detail
 	return `Step ${index + 1} of ${metadata.steps.length}${detail ? `: ${detail}` : ''}`
 }
 

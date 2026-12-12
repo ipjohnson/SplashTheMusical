@@ -18,8 +18,11 @@ public sealed class WardleyModule : DiagramModule<WardleyDocument, WardleyLayout
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
 		AnimationOrder.Graph(scope, scope.Children, from);
 
-	/// <remarks><c>flow</c> along the longest chain of links, from a node no link enters.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.GraphAuto(scope, from);
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "flow";
+
+	/// <remarks>The longest chain of links, from a node no link enters.</remarks>
+	IReadOnlyList<string>? IAnimationOrder.FlowPath(MermaidDocument document, AnimationScope scope) =>
+		AnimationOrder.LongestPath(scope) is { Count: >= 2 } path ? path : null;
 
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		WardleyAnimation.Target((WardleyLayout)layout, element);

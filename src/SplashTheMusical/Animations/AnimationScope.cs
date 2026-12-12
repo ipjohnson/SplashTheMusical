@@ -124,6 +124,9 @@ internal sealed class AnimationScope
 
 	public bool Animated { get; }
 
+	/// <summary>The front matter's <c>title</c>, which captions a <c>flow</c> of every link, or <c>null</c>.</summary>
+	public string? Title { get; set; }
+
 	/// <summary>Whether the diagram is a sequence diagram, whose natural order is its messages in source order.</summary>
 	public bool Sequence { get; private init; }
 

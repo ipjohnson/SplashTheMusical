@@ -10,53 +10,57 @@ internal interface IAnimationOrder
 	AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from);
 
 	/// <summary>
-	/// The preset <c>auto</c> becomes on <paramref name="document"/>, or <c>null</c> when the type has no auto yet.
-	/// <paramref name="from"/> is the source id of a node the auto starts from, or <c>null</c> for the diagram's roots.
+	/// The preset <c>auto</c> plays on <paramref name="document"/>: <c>walk</c>, <c>build</c>, <c>point</c> or
+	/// <c>flow</c>. When that preset has nothing to play on the diagram, <c>auto</c> plays <c>build</c>.
 	/// </summary>
-	AnimationAuto? Auto(MermaidDocument document, AnimationScope scope, string? from);
+	string Auto(MermaidDocument document, AnimationScope scope);
+
+	/// <summary>What the preset <c>point</c> rings on <paramref name="document"/>, or <c>null</c> when the type has nothing to pick.</summary>
+	PointPick? Point(MermaidDocument document, AnimationScope scope) => null;
+
+	/// <summary>
+	/// The source ids of the nodes of the route the preset <c>flow</c> runs along, each linked to the next, or <c>null</c>
+	/// for every link of the diagram.
+	/// </summary>
+	IReadOnlyList<string>? FlowPath(MermaidDocument document, AnimationScope scope) => null;
 }
 
-/// <summary>What the preset <c>auto</c> becomes: the steps of a preset, along <paramref name="Path"/> when it is not <c>null</c>, or a standing highlight.</summary>
-/// <param name="Preset">
-/// <c>build</c>, <c>flow</c>, <c>play</c>, <see cref="Run"/> or <see cref="Sweep"/>, the steps of <c>walk</c> on the type
-/// for the last three, or <see cref="Lowest"/>, <see cref="Highlight"/> or <see cref="Biggest"/>, which <c>point</c> also plays.
+/// <summary>What the preset <c>point</c> rings: the highlight <c>lowest</c> or <c>biggest</c>, or each element of <see cref="Lit"/>.</summary>
+/// <param name="Kind">Which of the three the pick is.</param>
+/// <param name="Lit">
+/// For <see cref="PointPickKind.Lit"/>, the elements a <c>node</c> highlight rings, a node or a group, and a
+/// <c>path</c> highlight lights, a link, such as a mindmap's root or a sankey diagram's biggest flows.
 /// </param>
-/// <param name="Path">The source ids of the nodes of a route of two nodes or more, each linked to the next.</param>
-internal sealed record AnimationAuto(string Preset, IReadOnlyList<string>? Path = null)
+internal sealed record PointPick(PointPickKind Kind, IReadOnlyList<ScopeElement> Lit)
 {
-	/// <summary>A state diagram's auto: a <c>run</c> of each transition in the order the source gives them, one per step.</summary>
-	public const string Run = "run";
+	/// <summary>The highlight <c>lowest</c> as <c>fail</c>.</summary>
+	public static readonly PointPick Lowest = new(PointPickKind.Lowest, []);
 
-	/// <summary>
-	/// A gantt chart's auto: a <c>sweep</c> through the plan, a step per position of the natural order, each to the start
-	/// of the next position's tasks and the last to the plan's end.
-	/// </summary>
-	public const string Sweep = "sweep";
+	/// <summary>The highlight <c>biggest</c>.</summary>
+	public static readonly PointPick Biggest = new(PointPickKind.Biggest, []);
 
-	/// <summary>A journey's auto: no steps, and the standing highlight <c>lowest</c> as <c>fail</c>.</summary>
-	public const string Lowest = "lowest";
-
-	/// <summary>
-	/// The auto of a kanban board, a mindmap, a tree view or a chart: no steps, and a standing highlight. A board or a tree
-	/// highlights the one node <see cref="Path"/> names, such as the busiest column or the root. A chart highlights each of
-	/// <see cref="Lit"/>, a <c>node</c> highlight of a node or a group and a <c>path</c> highlight of a link, such as a
-	/// treemap's biggest tile or a sankey diagram's biggest flow.
-	/// </summary>
-	public const string Highlight = "node";
-
-	/// <summary>A chart's auto: no steps, and the standing highlight <c>biggest</c>.</summary>
-	public const string Biggest = "biggest";
-
-	/// <summary>What the auto <see cref="Highlight"/> highlights when it names more than one node, or a link.</summary>
-	public IReadOnlyList<ScopeElement> Lit { get; init; } = [];
+	/// <summary>A highlight of each of <paramref name="lit"/>, or <c>null</c> when it is empty.</summary>
+	public static PointPick? Of(IReadOnlyList<ScopeElement> lit) => lit.Count > 0 ? new(PointPickKind.Lit, lit) : null;
 }
 
-/// <summary>The natural order and the auto of one document, as its module's <see cref="IAnimationOrder"/> gives them.</summary>
+/// <summary>Which highlight a <see cref="PointPick"/> is.</summary>
+internal enum PointPickKind
+{
+	Lowest,
+	Biggest,
+	Lit,
+}
+
+/// <summary>The natural order, the auto, the point and the flow route of one document, as its module's <see cref="IAnimationOrder"/> gives them.</summary>
 internal sealed class DiagramOrder(IAnimationOrder module, MermaidDocument document, AnimationScope scope)
 {
 	public AnimationOrder Natural(string? from) => module.NaturalOrder(document, scope, from);
 
-	public AnimationAuto? Auto(string? from) => module.Auto(document, scope, from);
+	public string Auto() => module.Auto(document, scope);
+
+	public PointPick? Point() => module.Point(document, scope);
+
+	public IReadOnlyList<string>? FlowPath() => module.FlowPath(document, scope);
 }
 
 /// <summary>
@@ -84,9 +88,9 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 		return new AnimationOrder([[root], .. scope.Levels(root)], edges);
 	}
 
-	/// <summary>A tree's auto: no steps, and the standing highlight <c>node</c> on its root.</summary>
-	public static AnimationAuto? TreeAuto(AnimationScope scope) =>
-		TreeRoot(scope, null) is { SourceId: { } root } ? new AnimationAuto(AnimationAuto.Highlight, [root]) : null;
+	/// <summary>What <c>point</c> rings on a tree: its root.</summary>
+	public static PointPick? TreePoint(AnimationScope scope) =>
+		TreeRoot(scope, null) is { SourceId: not null } root ? PointPick.Of([root]) : null;
 
 	/// <summary>The node <paramref name="from"/> names, or else the first node no branch leads to.</summary>
 	private static ScopeElement? TreeRoot(AnimationScope scope, string? from)
@@ -216,22 +220,18 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 		}
 	}
 
-	/// <summary>The <c>auto</c> of a graph: <c>flow</c> along the <see cref="LongestPath"/>, or of nothing when it has no edge.</summary>
-	public static AnimationAuto GraphAuto(AnimationScope scope, string? from) =>
-		LongestPath(scope, from) is { Count: >= 2 } path ? new AnimationAuto("flow", path) : new AnimationAuto("flow");
-
 	/// <summary>
-	/// The source ids of the nodes of the longest path of a graph, which a graph's <c>auto</c> flows along. The
-	/// path starts at <paramref name="from"/>, or else at a root, a node no edge enters, or at the first node no pass
-	/// from the roots reaches, as <see cref="Graph"/> starts its passes. A depth-first pass from each start leaves out
+	/// The source ids of the nodes of the longest path of a graph, which <c>flow</c> runs along on a Wardley map. The
+	/// path starts at a root, a node no edge enters, or at the first node no pass from the roots reaches, as
+	/// <see cref="Graph"/> starts its passes. A depth-first pass from each start leaves out
 	/// each edge back to a node the pass is still in, so the path visits each node once. Of the longest paths, the one
 	/// with the earliest start and then the earliest declared edges is taken. A start no edge leaves is a path of one node.
 	/// </summary>
-	public static IReadOnlyList<string> LongestPath(AnimationScope scope, string? from)
+	public static IReadOnlyList<string> LongestPath(AnimationScope scope)
 	{
 		var nodes = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Node);
 		var edges = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Edge);
-		var (vertices, known, outgoing, entered) = Adjacency(nodes, edges);
+		var (vertices, _, outgoing, entered) = Adjacency(nodes, edges);
 		if (vertices.Count == 0)
 		{
 			return [];
@@ -241,21 +241,14 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 		var length = new Dictionary<string, int>(StringComparer.Ordinal);
 		var next = new Dictionary<string, string?>(StringComparer.Ordinal);
 		var starts = new List<string>();
-		if (from is not null && known.Contains(from))
+		foreach (var root in vertices.Where(v => !entered.Contains(v)))
 		{
-			Search(from);
+			Search(root);
 		}
-		else
-		{
-			foreach (var root in vertices.Where(v => !entered.Contains(v)))
-			{
-				Search(root);
-			}
 
-			foreach (var vertex in vertices)
-			{
-				Search(vertex);
-			}
+		foreach (var vertex in vertices)
+		{
+			Search(vertex);
 		}
 
 		var start = starts[0];

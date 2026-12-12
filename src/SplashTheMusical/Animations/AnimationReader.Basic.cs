@@ -135,7 +135,7 @@ internal sealed partial class AnimationReader
 		Expansion? expansion;
 		BlockParts? parts = null;
 		List<EndingDraft> endings = [];
-		if (root.Value is { Kind: MermaidValueKind.String, String: "auto" or "point" } && AutoHighlights(root) is { } picked)
+		if (root.Value is { Kind: MermaidValueKind.String, String: "auto" or "point" } && PointHighlights(root) is { } picked)
 		{
 			_hold ??= TimeSpan.Zero;
 			expansion = Highlight(null, picked, new BlockParts());
@@ -311,9 +311,9 @@ internal sealed partial class AnimationReader
 
 	/// <summary>
 	/// The steps of preset <paramref name="name"/> along the diagram's natural order, limited by the options
-	/// <c>path</c>, <c>only</c> and <c>from</c> of <paramref name="options"/>. <c>walk</c> repeats the action
-	/// <see cref="WalkKind"/> gives the type. <c>auto</c> is the preset the type's <see cref="IAnimationOrder.Auto"/>
-	/// gives, along its path when the block has no <c>path</c> of its own. A <c>point</c> that comes here has nothing to pick.
+	/// <c>path</c>, <c>only</c> and <c>from</c> of <paramref name="options"/>. <c>auto</c> plays the preset the type's
+	/// <see cref="IAnimationOrder.Auto"/> names, or <c>build</c> when that preset has nothing to play. A <c>point</c>
+	/// that comes here has nothing to pick.
 	/// </summary>
 	private Expansion ExpandPreset(Node node, string name, Dictionary<string, Node>? options)
 	{
@@ -326,6 +326,26 @@ internal sealed partial class AnimationReader
 			return new Expansion([], [], TimeSpan.Zero);
 		}
 
+		options ??= [];
+		if (name == "auto")
+		{
+			// A point that comes here has nothing to pick, and the problems of a preset auto does not play are not the block's.
+			var picked = _order.Auto();
+			if (picked is not ("build" or "point"))
+			{
+				var reported = _problems.Count;
+				var steps = PresetSteps(node, picked, options);
+				if (steps.Count > 0)
+				{
+					return Generate(steps);
+				}
+
+				_problems.RemoveRange(reported, _problems.Count - reported);
+			}
+
+			return Generate(PresetSteps(node, "build", options));
+		}
+
 		if (name == "point")
 		{
 			Report(
@@ -335,27 +355,26 @@ internal sealed partial class AnimationReader
 			return new Expansion([], [], TimeSpan.Zero);
 		}
 
-		options ??= [];
+		return Generate(PresetSteps(node, name, options));
+	}
+
+	/// <summary>
+	/// The steps of preset <paramref name="name"/>, <c>walk</c>, <c>build</c>, <c>tour</c> or <c>flow</c>, on the
+	/// diagram. <c>walk</c> repeats the action <see cref="WalkKind"/> gives the type, and <c>flow</c> runs along the
+	/// type's <see cref="IAnimationOrder.FlowPath"/> when the block has no <c>path</c> of its own.
+	/// </summary>
+	private List<StepDraft> PresetSteps(Node node, string name, Dictionary<string, Node> options)
+	{
 		var kind = name == "walk" ? WalkKind() : name;
 		var only = options.TryGetValue("only", out var onlyNode) ? ReadOnly(onlyNode) : null;
 		var path = options.TryGetValue("path", out var pathNode) ? ReadPath(pathNode) : null;
 		var from = options.TryGetValue("from", out var fromNode) ? ReadFrom(fromNode, name, kind, path is not null) : null;
-		if (kind == "auto")
+		if (kind == "flow" && path is null && _order!.FlowPath() is { } route)
 		{
-			if (_order.Auto(from) is not { } auto)
-			{
-				Report(
-					AnimationProblemCode.OptionNotApplicable,
-					node,
-					$"the {_scope.TypeName} has no auto yet, so the preset 'auto' animates nothing: write walk, build, tour, point or flow");
-				return new Expansion([], [], TimeSpan.Zero);
-			}
-
-			kind = auto.Preset;
-			path ??= auto.Path is { } route ? PathOf(route) : null;
+			path = PathOf(route);
 		}
 
-		var order = _order.Natural(from);
+		var order = _order!.Natural(from);
 		bool Keep(ScopeElement element) => only is null || only.Contains(element.Element);
 
 		var steps = new List<StepDraft>();
@@ -365,6 +384,15 @@ internal sealed partial class AnimationReader
 			if (targets.Count > 0)
 			{
 				steps.Add(new StepDraft(node, null, null, [new ActionDraft(kind, node, targets)]));
+			}
+		}
+
+		// The one step of a flow, which has no target to take a label from, says what it flows.
+		void Caption(string? label)
+		{
+			if (steps.Count > 0 && !string.IsNullOrWhiteSpace(label))
+			{
+				steps[^1] = steps[^1] with { Label = label };
 			}
 		}
 
@@ -503,9 +531,11 @@ internal sealed partial class AnimationReader
 			case "flow" when path is not null:
 				var flowing = new HashSet<AnimationElement>();
 				StepOf(ActionKind.Flow, [.. path.Hops.SelectMany(Hop).Where(t => t.Elements.Count(e => flowing.Add(e.Element)) > 0)]);
+				Caption($"{path.Nodes[0].Label} → {path.Nodes[^1].Label}");
 				break;
 			case "flow":
 				Step(ActionKind.Flow, order.Edges);
+				Caption(_scope.Title);
 				break;
 			case "tour" when path is not null && nodesOfPath:
 				foreach (var element in path.Nodes)
@@ -529,14 +559,14 @@ internal sealed partial class AnimationReader
 				}
 
 				break;
-			case AnimationAuto.Run when path is not null:
+			case WalkRun when path is not null:
 				foreach (var hop in path.Hops.Where(h => !h.Reply && h.Links.All(Keep)))
 				{
 					RunStep(new TargetDraft(hop.Target, [.. hop.Links], new ScopeRoute([hop], null)));
 				}
 
 				break;
-			case AnimationAuto.Run:
+			case WalkRun:
 				foreach (var transition in order.Edges.Where(Keep))
 				{
 					_checkpoint.Check();
@@ -548,7 +578,7 @@ internal sealed partial class AnimationReader
 				}
 
 				break;
-			case AnimationAuto.Sweep when _scope.Plan is { } plan:
+			case WalkSweep when _scope.Plan is { } plan:
 				// Each step sweeps to where the next position's tasks start, and the last to the plan's end.
 				var starts = order.Positions
 					.Select(p => p.Where(e => plan.Tasks.ContainsKey(e.Element.Id)).Select(e => plan.Tasks[e.Element.Id].Start).DefaultIfEmpty(double.NaN).Min())
@@ -569,7 +599,7 @@ internal sealed partial class AnimationReader
 			steps[^1].Actions[0].State!.EndsWithStep = true;
 		}
 
-		return Generate(steps);
+		return steps;
 	}
 
 	/// <summary>
@@ -628,16 +658,24 @@ internal sealed partial class AnimationReader
 
 	/// <summary>
 	/// What <c>walk</c> repeats on the diagram, one hop per step: <see cref="WalkPlay"/> of each message, numbered
-	/// relation or landing commit, a <see cref="AnimationAuto.Run"/> of each transition, a <see cref="AnimationAuto.Sweep"/>
-	/// through a plan, <c>build</c> of each period or task that arrives, and else <see cref="WalkTravel"/> of each link in
-	/// source order.
+	/// relation or landing commit, <see cref="WalkRun"/> of each transition, <see cref="WalkSweep"/> through a plan,
+	/// <c>build</c> of each period or task that arrives, and else <see cref="WalkTravel"/> of each link in source order.
 	/// </summary>
 	private string WalkKind() =>
 		_scope.Sequence || _scope.Lands || _scope.NumbersLinks ? WalkPlay
-		: _scope.StateMachine ? AnimationAuto.Run
-		: _scope.Plan is not null ? AnimationAuto.Sweep
+		: _scope.StateMachine ? WalkRun
+		: _scope.Plan is not null ? WalkSweep
 		: _scope.Arrives ? "build"
 		: WalkTravel;
+
+	/// <summary>A <c>walk</c> that is a <c>run</c> of each transition in the order the source gives them.</summary>
+	private const string WalkRun = "run";
+
+	/// <summary>
+	/// A <c>walk</c> that is a <c>sweep</c> through a plan, a step per position of the natural order, each to the start of
+	/// the next position's tasks and the last to the plan's end.
+	/// </summary>
+	private const string WalkSweep = "sweep";
 
 	/// <summary>A <c>walk</c> that is a <c>travel</c> of each link in source order.</summary>
 	private const string WalkTravel = "travel";
@@ -646,36 +684,39 @@ internal sealed partial class AnimationReader
 	private const string WalkPlay = "play";
 
 	/// <summary>
-	/// The highlights <c>auto</c> and <c>point</c> become when the type's auto is one, such as a journey's <c>lowest</c> as <c>fail</c>,
-	/// a mindmap's <c>node</c> on its root, a chart's <c>biggest</c>, or a chart's <c>node</c> and <c>path</c> on what
-	/// its data picks, at the place of <paramref name="node"/>, or <c>null</c> when it is a preset.
+	/// The highlights <c>point</c> becomes, and <c>auto</c> on a type whose auto is <c>point</c>, at the place of
+	/// <paramref name="node"/>: what the type's <see cref="IAnimationOrder.Point"/> picks, such as a journey's
+	/// <c>lowest</c> as <c>fail</c>, a chart's <c>biggest</c>, or a <c>node</c> and a <c>path</c> on what its data picks.
+	/// <c>null</c> when the type has nothing to pick or its auto is another preset.
 	/// </summary>
-	private Node? AutoHighlights(Node node)
+	private Node? PointHighlights(Node node)
 	{
-		OrderedDictionary<string, MermaidValue> highlight;
-		switch (_order?.Auto(null))
+		if (_order is null || (node.Value.String == "auto" && _order.Auto() != "point"))
 		{
-			case { Preset: AnimationAuto.Highlight, Lit: { Count: > 0 } lit }:
+			return null;
+		}
+
+		OrderedDictionary<string, MermaidValue> highlight;
+		switch (_order.Point())
+		{
+			case { Kind: PointPickKind.Lit, Lit: var lit }:
 				var items = new List<MermaidValue>(lit.Count);
 				foreach (var element in lit)
 				{
-					var kind = element.Element.Kind is AnimationElementKind.Edge or AnimationElementKind.Message ? "path" : AnimationAuto.Highlight;
+					var kind = element.Element.Kind is AnimationElementKind.Edge or AnimationElementKind.Message ? "path" : "node";
 					items.Add(MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal) { [kind] = MermaidValue.FromString(TargetOf(element)) }));
 				}
 
 				return new Node(MermaidValue.FromItems(items), node.Span, node.Path);
-			case { Preset: AnimationAuto.Lowest }:
+			case { Kind: PointPickKind.Lowest }:
 				highlight = new(StringComparer.Ordinal)
 				{
-					[AnimationAuto.Lowest] = MermaidValue.FromString("true"),
+					["lowest"] = MermaidValue.FromString("true"),
 					["as"] = MermaidValue.FromString(RoleNames[(int)AnimationRole.Fail]),
 				};
 				break;
-			case { Preset: AnimationAuto.Highlight, Path: [var target] }:
-				highlight = new(StringComparer.Ordinal) { [AnimationAuto.Highlight] = MermaidValue.FromString(target) };
-				break;
-			case { Preset: AnimationAuto.Biggest }:
-				highlight = new(StringComparer.Ordinal) { [AnimationAuto.Biggest] = MermaidValue.FromString("true") };
+			case { Kind: PointPickKind.Biggest }:
+				highlight = new(StringComparer.Ordinal) { ["biggest"] = MermaidValue.FromString("true") };
 				break;
 			default:
 				return null;
