@@ -449,7 +449,7 @@ public sealed class RrkSizeTests
 	}
 
 	/// <summary>The layers of the root that <c>BKNodePlacer</c> logs, or, where it logs one list, those after <c>SortByInputModelProcessor</c>.</summary>
-	private static IReadOnlyList<IReadOnlyList<ElkLogNode>>? Layers(ElkLog log, string rootId)
+	internal static IReadOnlyList<IReadOnlyList<ElkLogNode>>? Layers(ElkLog log, string rootId)
 	{
 		var placement = log.Tasks.Select(t => t.Placement).FirstOrDefault(p => p is not null && p.Graph == rootId && p.IsSplit);
 		if (placement is not null)
@@ -506,7 +506,7 @@ public sealed class RrkSizeTests
 	/// and the south and west sides in reverse: rising with their recorded ends, or, after a placement that stepped
 	/// backwards on a side, falling with them. Returns whether it turned a side.
 	/// </summary>
-	private static bool OrderPorts(RrkCall call, RrkModel model, int lnode, bool horizontal, bool mirrored, bool afterPlacement)
+	internal static bool OrderPorts(RrkCall call, RrkModel model, int lnode, bool horizontal, bool mirrored, bool afterPlacement)
 	{
 		var lists = model.Lists;
 		var ports = Items(model, model.Ports(lnode)).ToList();
@@ -548,14 +548,14 @@ public sealed class RrkSizeTests
 	{
 		var edge = EdgeOf(model, port);
 		var route = call.Recorded.Edges[call.Input.Edges[model.EdgeOrigin(edge)].Id];
-		var point = model.Source(edge) == port ? route.Points[0] : route.Points[^1];
+		var point = (model.Source(edge) == port) != model.IsReversed(edge) ? route.Points[0] : route.Points[^1];
 		var across = horizontal ? point.Y : point.X;
 		var along = horizontal ? point.X : point.Y;
 		return vertical ? across : mirrored ? -along : along;
 	}
 
 	/// <summary>The side of its node's recorded box the recorded end of a self loop's port lies on, before the graph is turned.</summary>
-	private static PortSide SideOfEnd(RrkCall call, RrkModel model, int edge, int port)
+	internal static PortSide SideOfEnd(RrkCall call, RrkModel model, int edge, int port)
 	{
 		var route = call.Recorded.Edges[call.Input.Edges[model.EdgeOrigin(edge)].Id];
 		var point = model.Source(edge) == port ? route.Points[0] : route.Points[^1];
@@ -593,7 +593,7 @@ public sealed class RrkSizeTests
 		return held;
 	}
 
-	private static int EdgeOf(RrkModel model, int port) =>
+	internal static int EdgeOf(RrkModel model, int port) =>
 		model.Lists.Count(model.Outgoing(port)) > 0 ? model.Lists.Get(model.Outgoing(port), 0) : model.Lists.Get(model.Incoming(port), 0);
 
 	/// <summary>Turns the edge round, as <c>LEdge.reverse</c> does without collector ports.</summary>
@@ -776,7 +776,7 @@ public sealed class RrkSizeTests
 		return x;
 	}
 
-	private static IEnumerable<int> Items(RrkModel model, int list)
+	internal static IEnumerable<int> Items(RrkModel model, int list)
 	{
 		for (var i = 0; i < model.Lists.Count(list); i++)
 			yield return model.Lists.Get(list, i);
