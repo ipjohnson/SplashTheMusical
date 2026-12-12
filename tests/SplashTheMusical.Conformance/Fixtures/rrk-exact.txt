@@ -1,8 +1,15 @@
-# The flat calls whose route ends across the layers RrkSizeTests holds only to their rounding: BKNodePlacer leaves
-# the graph offset there at a value of its balanced layout that ELK does not log, and ELK adds a node's place, its
-# port's and that offset in turn, so no offset the test tries gives every recorded end. Their ends are compared to
-# within 4 units in the last place. RrkSizeTests fails when another call is held so and when a listed one is exact.
-# A line without a leading '#' and without a space is a case under the issue line above it.
+# The flat calls a test of the new engine does not hold exactly, each under the issue line of its cause. A line
+# without a leading '#' and without a space is a case under the issue line above it. Each test reads the lines under
+# its own issue, and fails when another call differs and when a listed one is exact.
+#
+# Under #720, RrkSizeTests: the calls whose route ends across the layers it holds only to their rounding. BKNodePlacer
+# leaves the graph offset there at a value of its balanced layout that ELK does not log, and ELK adds a node's place,
+# its port's and that offset in turn, so no offset the test tries gives every recorded end. Their ends are compared to
+# within 4 units in the last place.
+#
+# Under #721, RrkTrackTests: the calls whose tracks follow the random state LayerSweepCrossingMinimizer leaves. A
+# critical cycle of two segments makes HyperEdgeCycleDetector draw one of the two, and the segment it does not draw is
+# split. The test starts the random source at seed 1, so where ELK's draw differs, the other segment is split.
 bug #720 the ends across the layers round with BKNodePlacer's balanced places, which ELK does not log
 class/gh-ghackenberg-course-maui-aspnet-1
 class/gh-mdbabumiamssm-llms-universal-life-science-and-clinical-skills--1
@@ -117,3 +124,7 @@ state/ms-azure-canadapubsecalz-1
 state/ms-dotnet-orleans-1
 state/ms-microsoft-fabric-extensibility-toolkit-1
 state/ms-microsoft-nvx-1
+bug #721 the split of a critical cycle draws from the random state LayerSweepCrossingMinimizer leaves, which is not built yet
+flowchart/mermaider-compat-flowchart-chained-and-parallel
+flowchart/mermaider-flowchart-chained
+flowchart/ms-azure-samples-art-voice-agent-accelerator-2

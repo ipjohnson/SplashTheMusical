@@ -82,10 +82,23 @@ public sealed class RrkSizeTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{stats.Failed} of {stats.Calls} flat calls differ, {rounded.Count} held to their rounding; {stats}");
 	}
 
-	/// <summary>The cases of <see cref="ExactFile"/>: each line without a leading '#' and without a space.</summary>
-	private static HashSet<string> ListedCases() =>
-		[.. File.ReadLines(Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", ExactFile))
-			.Where(l => l.Length > 0 && l[0] != '#' && !l.Contains(' ', StringComparison.Ordinal))];
+	/// <summary>The cases of <see cref="ExactFile"/> under the issue line of #720: each line without a leading '#' and without a space.</summary>
+	private static HashSet<string> ListedCases()
+	{
+		var cases = new HashSet<string>(StringComparer.Ordinal);
+		var under = false;
+		foreach (var line in File.ReadLines(Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", ExactFile)))
+		{
+			if (line.Length == 0 || line[0] == '#')
+				continue;
+			if (line.Contains(' ', StringComparison.Ordinal))
+				under = line.StartsWith("bug #720 ", StringComparison.Ordinal);
+			else if (under)
+				cases.Add(line);
+		}
+
+		return cases;
+	}
 
 	[Test]
 	[Arguments("class/fuzz-123fb30a7756c89b")]
