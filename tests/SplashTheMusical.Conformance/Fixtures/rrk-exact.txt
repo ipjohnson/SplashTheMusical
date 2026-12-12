@@ -15,6 +15,9 @@
 # Under #723 and #724, RrkRouteTests: the calls whose routes it does not hold, because a processor it leaves out widens
 # a node's margins along the layers. Under #723 EndLabelPreprocessor moves the end label cells of one side apart in a
 # vertical layout, which depends on LabelSideSelector. Under #724 SelfLoopRouter makes room for a self loop.
+#
+# RrkAlignmentTests reads no lines: every flat call has the four sizes of BKNodePlacer's layouts that ELK logs, and the
+# test fails on a call that misses one.
 bug #720 the ends across the layers round with BKNodePlacer's balanced places, which ELK does not log
 class/gh-ghackenberg-course-maui-aspnet-1
 class/gh-mdbabumiamssm-llms-universal-life-science-and-clinical-skills--1
