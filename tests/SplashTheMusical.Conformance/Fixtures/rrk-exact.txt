@@ -7,9 +7,13 @@
 # its port's and that offset in turn, so no offset the test tries gives every recorded end. Their ends are compared to
 # within 4 units in the last place.
 #
-# RrkTrackTests reads the lines under #721, and lists none: it routes on the random state LayerSweepCrossingMinimizer
-# leaves, and every flat call runs in ELK's tracks. RrkOrderTests reads no lines: every flat call has ELK's order after
-# P3, and the test fails on a call that differs.
+# RrkTrackTests and RrkRouteTests read the lines under #721, and list none: they route on the random state
+# LayerSweepCrossingMinimizer leaves, and every flat call follows ELK's draws there. RrkOrderTests reads no lines: every
+# flat call has ELK's order after P3, and the test fails on a call that differs.
+#
+# Under #723 and #724, RrkRouteTests: the calls whose routes it does not hold, because a processor it leaves out widens
+# a node's margins along the layers. Under #723 EndLabelPreprocessor moves the end label cells of one side apart in a
+# vertical layout, which depends on LabelSideSelector. Under #724 SelfLoopRouter makes room for a self loop.
 #
 # RrkAlignmentTests reads no lines: every flat call has the four sizes of BKNodePlacer's layouts that ELK logs, and the
 # test fails on a call that misses one.
@@ -127,3 +131,14 @@ state/ms-azure-canadapubsecalz-1
 state/ms-dotnet-orleans-1
 state/ms-microsoft-fabric-extensibility-toolkit-1
 state/ms-microsoft-nvx-1
+bug #723 EndLabelPreprocessor moves the end label cells of one side apart, which is not built yet
+class/e2e-class-diagram-pr-check-2-should-render-a-simple-class-diagrams-with-cardinality-3
+class/gh-framework-r-d-phlex-design-1
+bug #724 SelfLoopRouter widens the margins of a node with a self loop, which is not built yet
+flowchart/ms-microsoft-agenticai-design-patterns-8
+state/issue-269-self-transition
+state/ms-dotnet-msbuild-1
+state/ms-microsoft-huabu-1
+state/ms-microsoft-huabu-2
+state/ms-microsoft-mssql-rs-1
+state/ms-microsoft-sqltoolsservice-1
