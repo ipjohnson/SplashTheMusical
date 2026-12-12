@@ -85,18 +85,23 @@ public class CrashFuzzerTests
 	[Test]
 	public void KeepsASourceThatTakesLongerThanTheDeadlineTwice()
 	{
+		// One slow source whose renders each stop 750 ms short of the watchdog's twice the deadline, so a loaded runner does not end the run.
+		string? slow = null;
 		var run = CrashFuzzer.Run("test", Seeds, 200, 3, () => source =>
 		{
-			if (source.StartsWith("state", StringComparison.Ordinal) && source.Contains("-->", StringComparison.Ordinal))
+			if (source.StartsWith("state", StringComparison.Ordinal) && source.Contains("-->", StringComparison.Ordinal)
+				&& (Interlocked.CompareExchange(ref slow, source, null) ?? source) == source)
 			{
-				Thread.Sleep(250);
+				Thread.Sleep(1250);
 			}
-		}, TimeSpan.FromMilliseconds(200), threads: 2);
+		}, TimeSpan.FromSeconds(1), threads: 2);
 
 		run.Finds.Should().HaveCount(1);
 		run.Finds[0].Signature.Should().Be(CrashFuzzer.Deadline);
-		run.Finds[0].Problem.Should().Contain("past the 0.2 s deadline", $"{run.Finds[0].Problem}");
+		run.Finds[0].Problem.Should().Contain("past the 1 s deadline", $"{run.Finds[0].Problem}");
+		run.Finds[0].Source.Should().Be(slow);
 		run.Finds[0].Count.Should().BeGreaterThan(0);
+		run.Sources.Should().Be(200);
 	}
 
 	[Test]
