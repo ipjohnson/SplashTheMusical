@@ -198,10 +198,10 @@ one step.
 | `walk` | What happens, in order? | Yes | One hop per step, in the order things happen. On a type with links, a dot travels each link in the order the source declares them, with the link highlighted during its step. On a sequence or ZenUML diagram and a C4 dynamic diagram, each message or numbered relation draws from its sender to its receiver, with the notes and activations that come with it. On a state diagram, a `run` of each transition. On a gantt chart, a `sweep` through the plan. On a git graph, each commit lands, the arrows into it drawing first. On a timeline and a journey, each period or task arrives, as `build` shows it. |
 | `build` | What is it made of? | Yes | Starts empty and shows each element in the diagram's natural order. On a mindmap, each level's edges draw from their parents as its nodes appear. |
 | `tour` | What is each part? | Yes | Visits the parts of the diagram in natural order. In each step the part is lit and raised, the rest of the diagram dims, and the caption is the part's label. The focus ends with the last step, so the final state is the whole diagram undimmed. |
-| `point` | Where should I look? | No | The standing highlight `auto` gives a type with something to pick: a journey's lowest-scored task as `fail`, a kanban board's busiest column, a mindmap's or a tree view's root, a chart's biggest entry, a treemap's biggest tiles, a Venn diagram's labelled overlaps or else its biggest sets, a packet's widest fields and a sankey diagram's biggest flows. On another type it reports `OptionNotApplicable`. |
-| `flow` | Which way does it move? | One | Shows the whole diagram and marches dashes along every edge for the whole cycle. |
+| `point` | Where should I look? | No | A standing highlight on what the type's data picks, which its module's `IAnimationOrder.Point` gives: a journey's lowest-scored task as `fail`, a kanban board's busiest column, a mindmap's or a tree view's root, a chart's biggest entry, a treemap's biggest tiles, a Venn diagram's labelled overlaps or else its biggest sets, a packet's widest fields and a sankey diagram's biggest flows. On another type it reports `OptionNotApplicable`. |
+| `flow` | Which way does it move? | One | Shows the whole diagram and marches dashes along every edge for the whole cycle. On a Wardley map, along its longest chain of links, which its module's `IAnimationOrder.FlowPath` gives. |
 
-`auto` picks the story that fits the diagram's type, as [auto](#auto) gives it.
+`auto` plays the one of `walk`, `build`, `point` and `flow` that fits the diagram's type, as [auto](#auto) gives it.
 
 ```yaml
 animation:
@@ -228,11 +228,11 @@ actions, given under [step labels](#step-labels). In steps, the presets are:
 | `walk` | `travel` of each edge in source order. Edges without an id are named `A-->B`, so parallel ones travel together. On a sequence or ZenUML diagram, `play` of each position's message with `show` of its notes and activations. On a C4 dynamic diagram, `play` of each relation in source order. On a git graph, `play` of each position's commit. On a state diagram, a `run` of each transition in source order. On a gantt chart, a `sweep` per position, each to the start of the next position's tasks and the last to the plan's end. On a timeline and a journey, `show` of each position's elements | `travel` of the edges between each two nodes of the route. On a sequence, ZenUML or C4 dynamic diagram and a git graph, `play` of the links between each two nodes or participants. On a state diagram, a `run` of each transition of the route |
 | `build` | `show` of each position's elements. On a mindmap, `show` of each level's nodes and `draw` of the edges into them | `show` of the route's first node, then of each next node with the edges to it. On a sequence diagram, `show` of the messages between each two participants of the route |
 | `tour` | `focus` and `highlight` of each [part](#the-parts-of-a-tour) | `focus` and `highlight` of each node of the route, or on a sequence or ZenUML diagram of the messages between each two participants |
-| `point` | No steps, and the highlights `auto` picks | As without |
-| `flow` | One step, `flow` of every edge | One step, `flow` of the route's edges |
+| `point` | No steps, and the highlights the type's data picks | As without |
+| `flow` | One step, `flow` of every edge, or on a Wardley map of the edges of its longest chain of links | One step, `flow` of the route's edges |
 
-`only` leaves out the elements it does not name, and each step it leaves empty. `from` applies to `auto`, `build` and
-`tour` on a graph, and to `walk` on a git graph, and only without `path`.
+`only` leaves out the elements it does not name, and each step it leaves empty. `from` applies to `build` and `tour` on
+a graph, and to `walk` on a git graph, and only without `path`. `auto` takes the options as the preset it plays does.
 
 #### The parts of a tour
 
@@ -269,47 +269,36 @@ whole diagram at full opacity, with the last part still raised.
 
 ### Auto
 
-`auto` becomes one of the other presets, so an author animates a diagram with one word and gets the story its type
-tells. `auto` builds only a timeline, whose story is its periods arriving in turn. A type whose `auto` is a highlight
-plays what `point` plays.
+`auto` plays exactly one of `walk`, `build`, `point` and `flow`, picked by the diagram's type, so an author animates a
+diagram with one word and gets the story that fits it. Anything `auto` plays can also be asked for by name:
+`stm animate --expand` prints the same tracks and marks for `auto` as for the preset it picks.
 
-| Type | `auto` becomes |
+| Type | `auto` picks |
 |---|---|
-| Flowchart, block, use case, agentflow, class, ER, requirement | `flow` along the longest path from a starting node |
-| Sequence, ZenUML | `walk`: each message drawn from its sender to its receiver, in natural order, with its notes and activations |
-| State | `walk`: a `run` of each transition in the order the source gives them, one per step |
-| Gantt | `walk`: a `sweep` through the plan, a step per position of the natural order, each to the start of the next position's tasks and the last to the plan's end |
-| Timeline | `build`: each period with its events, along the axis |
-| Journey | No steps, and the highlight `lowest` as `fail`: the lowest-scored tasks ringed and breathing |
-| Architecture, C4 other than dynamic | `flow` along the longest path from a starting node, as a flowchart's |
-| C4 dynamic | `walk`: each relation drawn in the order it numbers them, one per step |
-| Git graph | `walk`: each commit landing in the order it lands, one per step |
-| Kanban | No steps, and the highlight `node` on the busiest column, the first with the most cards |
-| Mindmap, tree view | No steps, and the highlight `node` on the root |
-| XY chart | No steps, and the highlight `biggest`: the biggest bars ringed and breathing. A chart without bars builds |
-| Pie | No steps, and the highlight `biggest`: the biggest slices ringed and pulled out and back |
-| Radar | No steps, and the highlight `biggest`: the widest curves ringed and breathing |
-| Quadrant | No steps, and the highlight `biggest`: the points nearest the top right ringed and moved towards it and back |
-| Treemap | No steps, and the highlight of the biggest tiles: ringed and breathing |
-| Venn | No steps, and the highlight of the labelled overlaps, else of the biggest sets |
-| Packet | No steps, and the highlight of the widest fields |
-| Sankey | No steps, and the highlight of the biggest flows: lit in `info`'s colour with a sheen running along them |
-| Ishikawa | `build`: the effect, then each of its causes with every cause below it |
-| Cynefin | `build`: the items domain by domain, then each transition |
-| Wardley map | `flow` along the longest chain of links from a node no link enters, as a flowchart's |
-| Swimlane | `flow` along the longest path from a starting node, as a flowchart's |
-| Railroad | `build`: each rule with its boxes, in source order |
-| Event modeling | `build`: the frames from the left, each with the relations into it |
+| Flowchart, block, use case, agentflow, architecture, C4, swimlane | `walk` |
+| Sequence, ZenUML, C4 dynamic | `walk` |
+| State | `walk` |
+| Gantt, git graph | `walk` |
+| Timeline | `walk` |
+| Class, ER, requirement | `build` |
+| Mindmap, tree view | `build` |
+| Ishikawa, Cynefin, railroad, event modeling | `build` |
+| Pie, XY, radar, quadrant, treemap, Venn, packet, kanban, journey | `point` |
+| Sankey | `flow` of every flow |
+| Wardley map | `flow` along the longest chain of links |
 
-The longest path starts at `from`, or else at a root, a node no edge enters, or at the first node no pass from the
-roots reaches. A depth-first pass from each start leaves out each edge back to a node the pass is still in, so the path
-visits each node once. Of the longest paths, the one with the earliest start and then the earliest declared edges is
-taken. A flowchart without edges has no path, and `auto` flows nothing. With `path`, `auto` runs its preset along that
-route instead, and on a state diagram runs each transition of the route in its own step.
+`auto` never picks `tour`. When the preset it picks has nothing to play on the diagram, `auto` plays `build`: a
+flowchart without edges builds, and so does an XY chart without bars. The problems of the preset it did not play, such
+as a `from` that `walk` does not take, are not reported. With `path`, `auto` runs its preset along that route.
 
-A diagram module gives its auto through `IAnimationOrder.Auto`, as an `AnimationAuto` with the preset and the path. A
-type whose module returns no auto reports `OptionNotApplicable`, and its message names the presets the type has.
-`stm animate --expand` prints the tracks and marks `auto` became.
+A diagram module names its auto through `IAnimationOrder.Auto`, which answers with one of the five names and nothing
+else. What `point` rings comes from `IAnimationOrder.Point`, apart from the auto, so `point` on a mindmap rings the root
+while `auto` builds it. The route `flow` runs along comes from `IAnimationOrder.FlowPath`.
+
+A Wardley map's longest chain starts at a root, a node no edge enters, or at the first node no pass from the roots
+reaches. A depth-first pass from each start leaves out each edge back to a node the pass is still in, so the chain
+visits each node once. Of the longest chains, the one with the earliest start and then the earliest declared edges is
+taken. A map without links flows nothing, so its `auto` builds.
 
 ### Natural order
 
@@ -792,8 +781,8 @@ The ring is `info`'s, so it draws as a `mark` of `info` does, and a `mark` or `c
 
 ### Block, use case and agentflow diagrams
 
-These graphs animate as a flowchart does, with its actions, presets and highlights, and `auto` flows the longest path
-from a starting node. mermaid gives their links no ids, except a use case relationship's or an agentflow edge's
+These graphs animate as a flowchart does, with its actions, presets and highlights, and `auto` walks each link in
+source order. mermaid gives their links no ids, except a use case relationship's or an agentflow edge's
 `id@`, so a route names a link by its ends.
 
 ```yaml
@@ -1367,7 +1356,7 @@ growth after its bar and the pills after the plots. `XyChartAnimation`, `PieAnim
 ### Treemaps, Venn diagrams, packets and sankeys
 
 These charts have no ids, so a target is a name, a number where a name repeats, or a sankey's route. Each plays every
-preset, action and highlight a node or a link takes, and `auto` highlights what the data picks:
+preset, action and highlight a node or a link takes, and `point` highlights what the data picks:
 
 | Type | Nodes and groups | `biggest` and `lowest` | Drawn as one element |
 |---|---|---|---|
@@ -1397,8 +1386,9 @@ second node, each along links in their direction, so `trace` takes every link of
 dims the rest until the step ends. Two nodes without a way between them are an `UnknownTarget` problem, and a type
 without links, such as a treemap, a `PropertyNotApplicable` problem.
 
-A module gives a chart's auto as `AnimationAuto.Highlight` with its `Lit` elements, and the reader writes a `node`
-highlight of each node and a `path` highlight of each link. `TreemapAnimation`, `VennAnimation`, `PacketAnimation` and
+A module gives what a chart's `point` rings as a `PointPick` of its `Lit` elements, and the reader writes a `node`
+highlight of each node and a `path` highlight of each link. A treemap's, a Venn diagram's and a packet's `auto` is
+`point`, and a sankey diagram's is `flow` of every flow. `TreemapAnimation`, `VennAnimation`, `PacketAnimation` and
 `SankeyAnimation` build each type's targets, natural order, paint and places. A sankey flow's travel and highlight take
 its stroke, or its source's colour under a gradient: the stylesheet output takes the gradient's first stop as the
 flow's stroke, and `LayerRecording` records a `url(#id)` stroke as the first stop's `stop-color` of that
@@ -1631,7 +1621,9 @@ path and `offset-distance` animated from 0% to 100%.
 - A `travel` writes, after the path and in its group, a highlight, a copy of the path with `pathLength="1"` whose
   `stroke-dashoffset` goes from 1 to 0 with the dot, and the dot. Each shows from a millisecond after its begin, so the
   frame at the step before ends without it. The dot hides at its end, and the highlight a millisecond after its
-  `until`, or not at all when that is past the cycle.
+  `until`, or not at all when that is past the cycle. Both show and hide by `visibility`, not `opacity`. Chromium gives an
+  element with an `opacity` animation a layer of its own, snapped to whole pixels, which moves what the layer covers
+  by part of a pixel.
 - A keyframe's percentage is the millionth under its time, so a seek to a step's end shows that step's values. A
   browser's progress at the seek can fall a hair short of the exact share: Chromium takes 4.8 s of 6 s as
   0.7999999999999999, under a key at 80%. 0% and 100% stay.
@@ -1995,7 +1987,9 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   of each, and the browser check draws `railroad/auto`, `railroad/steps`, `eventmodeling/auto` and
   `eventmodeling/steps`.
   `AnimationPresetNamesTests` holds the presets' names: `walk` on each type whose story in order is not a graph's,
-  `point` on each type with something to pick, and the names that are no preset.
+  `point` on each type with something to pick, and the names that are no preset. `AnimationAutoTests` holds the table of
+  [auto](#auto): the expansion of `auto` equals that of the preset it picks on a case of every type that animates, and
+  that of `build` where that preset has nothing to play.
   `AnimationTourTests` holds `tour`: its focus and highlight of each part on a flowchart, an ER diagram, a pie, a
   kanban board and a sequence diagram, with `path` and `only`, what is lit at each step's end, the stills, and the
   whole diagram at full opacity at the last step's end.
@@ -2045,7 +2039,12 @@ Each of these changes only an expansion or a host's default, so reversing it cha
 | How a close focus moves the view | A `view` member of the manifest and a group around the stylesheet output's drawing, not `translate` and `scale` on each layer | The base and the `static:<n>` layers do not move, and parts no target names, such as notes, must zoom with the rest | Lower it to tracks on every layer, which needs the base and the static layers to take tracks |
 | Where a callout goes | Clear of the diagram's box, on the first side of right, left, above and below whose leader crosses no node | A callout over the diagram would cover what it explains | Change `AttentionDrawing.PlaceCallout` and its tests |
 | How the manifest carries another ending | A whole manifest of its own per ending, with its own base and layers, not one set of layers with a track list per ending | Each ending lowers its states to overlays and places its callouts by its own tracks, so one set of layers would draw an ending other than its stylesheet output and `FrameAt` | Lower the union of the endings' tracks once and give each ending its tracks over the shared layers, in `Render` and the manifest's writer |
-| What `auto` plays on a sequence or ZenUML diagram | `walk`, a `play` of each message with its notes and activations, not a `travel` of each | A sequence diagram's story is its messages arriving, and a dot along a line already drawn tells less | Change `Auto` of `SequenceModule` and `ZenUmlModule` and their tests |
+| What `auto` plays on a sequence or ZenUML diagram | `walk`, a `play` of each message with its notes and activations, not a `travel` of each | A sequence diagram's story is its messages arriving, and a dot along a line already drawn tells less | Change `WalkKind` in the basic expansion and its tests |
+| Which preset `auto` picks on each type | `walk` on a type whose story happens in order, `build` on a structure, `point` on a chart and `flow` on a sankey diagram and a Wardley map, as [auto](#auto) gives it | One word gives the story that fits the type, and a name the author could write gives the same expansion | Change `Auto` of the type's module and the row of `AnimationAutoTests` |
+| What `auto` plays when its preset has nothing to play | `build` | Every element a type animates has a natural order, so `build` shows something where the picked preset shows nothing | Change `ExpandPreset` in the basic expansion and `AutoBuildsWhenThePresetOfItsTypeHasNothingToPlay` |
+| What `auto` plays on a class, ER or requirement diagram | `build`, not `flow` along the longest path | Dashes along an inheritance arrow or a relationship tell of no movement, and the diagram's story is what it is made of | Change `Auto` of `ClassModule`, `ErModule` and `RequirementModule` and their rows of `AnimationAutoTests` |
+| What `auto` plays on a mindmap or a tree view | `build`, with `point` still ringing the root | A tree's story is its branches, and a ring on the root shows one node of it | Change `Auto` of `MindmapModule` and `TreeViewModule` and their rows of `AnimationAutoTests` |
+| What `flow` runs along on a Wardley map | Its longest chain of links, not every link | A map's links run in every direction, and one chain reads as a value chain | Remove `FlowPath` of `WardleyModule`, and change its test |
 | Where a note's bracket goes | Right of the diagram, past its state margin, not beside the span's messages | A bracket beside the messages would cross the lifelines and notes right of them | Change `AttentionDrawing.PlaceNote` and its tests |
 | How long a note lasts | Until the next step begins, as a callout does | A note explains the step it is written in | Change the `note` expansion and its tests |
 | When a mark of a played link shows | From the middle of the link's share of the step | A mark from the step's begin colours a line not drawn yet, and one from the share's end misses the step's still when the link is the last | Change the `landed` times in `Generate` and their tests |
@@ -2054,7 +2053,7 @@ Each of these changes only an expansion or a host's default, so reversing it cha
 | How `try` draws a transition the machine lacks | A `because` from state to state in `fail`'s colour, with the reason | A token needs a path to run along, and no edge is drawn between the two states | Give the `because` overlay a travel along its curve, and change the `try` expansion |
 | How long a `run` takes | A `stepDuration` per transition and half of one to rest | The ring lands on the last state before the step's end, so the step's still shows it, and a ring that moves every third of a second is hard to follow | Change `AnimationReader.RunRest` and the speed `ReadMachine` gives a run |
 | How a sweep grows a task | A growth overlay, a line as thick as the bar drawn by a `dash` track, with the bar hidden until it is whole | `scale` grows about the centre and neither player clips, and a dash is a property both already draw | Change `AnimationSweeps` and its tests |
-| What a journey's `auto` plays | No steps, and `lowest` as `fail` | Mermaider's bare `animate` highlights the lowest-scored task as a failure, and a journey's tasks have no order a story needs | Change `Auto` of `JourneyModule` and its tests |
+| What a journey's `auto` plays | `point`: no steps, and `lowest` as `fail` | Mermaider's bare `animate` highlights the lowest-scored task as a failure, and a journey's tasks have no order a story needs | Change `Auto` or `Point` of `JourneyModule` and its tests |
 | Where a timeline's and a journey's notes go | Under the diagram | Their periods and tasks run across it, so a bracket right of it would span nothing | Change `AttentionDrawing.PlaceNoteBelow` and `AnimationScope.NotesBelow` |
 | How a kanban column grows | A copy of its rect at the new height fades in as the card arrives, and the source column keeps its height | Neither player animates a rect's height, and `scale` grows about the centre | Change `AnimationMoves` and its tests |
 | Where a kanban column's count is | A pill at the right of its title, shown from the start of a block that moves cards | mermaid.js draws no count, so a count that appears only when it changes would read as a badge | Change `KanbanAnimation.Board` and `AnimationMoves` |

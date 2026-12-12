@@ -16,8 +16,7 @@ public sealed class CynefinModule : DiagramModule<CynefinDocument, CynefinLayout
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => CynefinAnimation.Order((CynefinDocument)document, scope);
 
-	/// <remarks><c>build</c>: the items domain by domain, then each transition.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => new("build");
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "build";
 
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		CynefinAnimation.Target((CynefinLayout)layout, context.Config, element);

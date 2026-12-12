@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Animations;
 
 /// <summary>
 /// The presets' names: <c>walk</c>, <c>build</c>, <c>tour</c>, <c>point</c>, <c>flow</c> and <c>auto</c>, what
-/// <c>walk</c> and <c>point</c> expand to on each type, and the names that are no preset.
+/// <c>walk</c> and <c>point</c> expand to on each type, and the names that are no preset. <see cref="AnimationAutoTests"/> holds what <c>auto</c> plays.
 /// </summary>
 public class AnimationPresetNamesTests
 {
@@ -56,7 +56,7 @@ public class AnimationPresetNamesTests
 	[Arguments("venn/docs-venn-001")]
 	[Arguments("packet/docs-packet-001")]
 	[Arguments("sankey/docs-sankey-001")]
-	public void PointIsTheStandingHighlightAutoPicks(string corpusCase)
+	public void PointIsAStandingHighlightOfWhatTheDataPicks(string corpusCase)
 	{
 		var point = Mermaid.Default.Parse(Framed("point", corpusCase)).Animation!;
 		point.Problems.Should().BeEmpty($"{string.Join('\n', point.Problems)}");
@@ -64,7 +64,7 @@ public class AnimationPresetNamesTests
 		point.Hold.Should().Be(TimeSpan.Zero);
 
 		var expanded = Mermaid.Default.ExpandAnimation(Framed("point", corpusCase));
-		expanded.Should().Be(Mermaid.Default.ExpandAnimation(Framed("auto", corpusCase)));
+		expanded.Should().Contain("\n  tracks:\n");
 		Mermaid.Default.ExpandAnimation(Framed("\n  preset: point", corpusCase)).Should().Be(expanded);
 	}
 
@@ -96,7 +96,7 @@ public class AnimationPresetNamesTests
 	}
 
 	/// <summary>A corpus case with <c>animation:</c> and <paramref name="block"/> in its front matter, which it may have already.</summary>
-	private static string Framed(string block, string corpusCase)
+	internal static string Framed(string block, string corpusCase)
 	{
 		var source = File.ReadAllText(Path.Combine(Repository.Resolve("corpus"), corpusCase + ".mmd")).Replace("\r\n", "\n", StringComparison.Ordinal);
 		return source.StartsWith("---\n", StringComparison.Ordinal)

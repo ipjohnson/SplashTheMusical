@@ -85,9 +85,8 @@ internal static class KanbanAnimation
 		return new AnimationOrder([.. positions], []);
 	}
 
-	/// <summary>The busiest column, which <c>auto</c> highlights, or <c>null</c> for a board without columns.</summary>
-	public static AnimationAuto? Auto(AnimationScope scope) =>
-		scope.Biggest is [var busiest] ? new AnimationAuto(AnimationAuto.Highlight, [busiest.SourceId!]) : null;
+	/// <summary>The busiest column, which <c>point</c> rings, or <c>null</c> for a board without columns.</summary>
+	public static PointPick? Point(AnimationScope scope) => scope.Biggest is [var busiest] ? PointPick.Of([busiest]) : null;
 
 	/// <summary>Where a card or a column is drawn: a card's rect, and a column's rect anchored at its title.</summary>
 	public static AttentionPlace? Place(KanbanLayout layout, AnimationElement element)

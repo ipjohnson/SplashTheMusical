@@ -116,8 +116,9 @@ public class AnimationIshikawaCynefinWardleyTests
 
 		Steps(Animate("build", Corpus(Wardley)), "0-1 Business", "1-2 Cup of Tea", "2-3 Tea", "3-4 Kettle", "4-5 Power", "5-6 Power evolves");
 
-		var auto = Animate("preset: auto", Corpus(Wardley));
-		auto.Tracks.Select(t => t.Target).Should().Equal(["Business-->Cup of Tea", "Cup of Tea-->Hot Water", "Hot Water-->Kettle", "Kettle-->Power"]);
+		var flow = Animate("preset: flow", Corpus(Wardley));
+		flow.Tracks.Select(t => t.Target).Should().Equal(["Business-->Cup of Tea", "Cup of Tea-->Hot Water", "Hot Water-->Kettle", "Kettle-->Power"]);
+		Animate("preset: flow\npath: [Kettle, Power]", Corpus(Wardley)).Tracks.Select(t => t.Target).Should().Equal(["Kettle-->Power"]);
 
 		var note = Animate("steps:\n  - show: Standardising power allows Kettles to evolve faster", Corpus(Wardley)).Problems.Single();
 		note.Code.Should().Be(AnimationProblemCode.UnknownTarget);
@@ -129,7 +130,9 @@ public class AnimationIshikawaCynefinWardleyTests
 		var lanes = Animate("steps:\n  - show: Warehouse\n  - travel: Pay -> Pick", Corpus(Swimlane));
 		lanes.Problems.Should().BeEmpty($"{string.Join('\n', lanes.Problems)}");
 		lanes.Tracks.SelectMany(t => t.Elements).Select(e => (e.Id, e.Kind)).Should().Equal([("Warehouse", AnimationElementKind.Group), ("L_Pay_Pick_0", AnimationElementKind.Edge)]);
-		Animate("preset: auto", Corpus(Swimlane)).Tracks.Select(t => t.Target).Should().Equal(["Browse-->Pay", "Pay-->Pick", "Pick-->Ship"]);
+		var auto = Animate("preset: auto", Corpus(Swimlane));
+		auto.Tracks.Select(t => t.Property).Distinct().Should().Equal([AnimationProperty.Travel]);
+		auto.Steps.Should().Equal(Animate("walk", Corpus(Swimlane)).Steps);
 	}
 
 	[Test]
