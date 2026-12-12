@@ -11,13 +11,16 @@ namespace SplashTheMusical.Conformance;
 /// <see cref="RrkHeldRoutes"/> holds ELK's state before P5 across the layers, with each label dummy in the layer
 /// <see cref="LabelDummySwitcher"/> moves it to. Along the layers the state is the new engine's:
 /// <see cref="LabelAndNodeSizeProcessor"/>, <see cref="InnermostNodeMarginCalculator"/> and
-/// <see cref="LayerSizeAndGraphHeightCalculator"/> size the nodes, their margins and the layers, and the test widens the
-/// margins for end labels as <c>EndLabelPreprocessor</c> does between the two calculators. Then
+/// <see cref="LayerSizeAndGraphHeightCalculator"/> size the nodes, their margins and the layers, with
+/// <see cref="EndLabelPreprocessor"/> between the two calculators. Its margins across the layers are not ELK's here,
+/// because each node's place across the layers is 0 and its ports' places are absolute, and the graph's height and
+/// offset across the layers stay held. Then
 /// <see cref="LabelSideSelector"/> places the label dummies' ports, <see cref="OrthogonalEdgeRouter"/> places the layers
 /// and routes the edges, <see cref="LongEdgeJoiner"/> joins the long edges with the anchors of their dummies,
 /// <see cref="LabelDummyRemover"/> places the centre labels and joins the edges at their label dummies,
 /// <see cref="ReversedEdgeRestorer"/> turns the reversed edges back, <see cref="GraphTransformer"/> turns the graph back
-/// to its direction, and the export must give every recorded point and every node's place along the layers. Self loops
+/// to its direction, and the export must give every recorded point, every node's place along the layers and the canvas
+/// along the layers. Self loops
 /// are left out, as <c>SelfLoopRouter</c> routes them. The router draws from the graph's random source as P3 leaves it,
 /// as <see cref="RrkTrackTests"/> does, so a call whose tracks follow another random state would be listed under the
 /// same issue.
@@ -31,9 +34,6 @@ public sealed class RrkRouteTests
 
 	/// <summary>The issue of the calls whose routes follow the random state <c>LayerSweepCrossingMinimizer</c> leaves.</summary>
 	internal const string RandomIssue = "#721";
-
-	/// <summary>The issue of the calls where <c>EndLabelPreprocessor</c> moves end labels apart, which this test does not hold.</summary>
-	internal const string EndLabelIssue = "#723";
 
 	/// <summary>The issue of the calls where <c>SelfLoopRouter</c> widens a node's margins, which this test does not hold.</summary>
 	internal const string SelfLoopIssue = "#724";
@@ -61,7 +61,7 @@ public sealed class RrkRouteTests
 			problems.Add($"{name} layout {record.Number}: {string.Join("; ", found.Take(3))}");
 		}
 
-		var listed = ListedCases(RandomIssue, EndLabelIssue, SelfLoopIssue);
+		var listed = ListedCases(RandomIssue, SelfLoopIssue);
 		var unlisted = problems.Where(p => !listed.ContainsKey(p[..p.IndexOf(' ', StringComparison.Ordinal)])).ToList();
 		unlisted.AddRange(listed.Keys.Except(differing).Order(StringComparer.Ordinal).Select(c => $"{c} is listed in {ExactFile} under {listed[c]} and has ELK's routes: remove it"));
 		unlisted.AddRange(listed.Where(l => l.Value == RandomIssue).Select(l => l.Key).Except(drawing).Order(StringComparer.Ordinal).Select(c => $"{c} is listed in {ExactFile} under {RandomIssue} and draws nothing from the random source"));
@@ -184,9 +184,10 @@ public sealed class RrkRouteTests
 		public int Anchors;
 		public int Nodes;
 		public int Switched;
+		public int Canvases;
 
 		public override string ToString() =>
-			$"{Routes} routes, {Points} points, {Anchors} anchors of long-edge dummies, {Nodes} node places along the layers, {Switched} label dummies moved by LabelDummySwitcher";
+			$"{Routes} routes, {Points} points, {Anchors} anchors of long-edge dummies, {Nodes} node places along the layers, {Canvases} canvases along the layers, {Switched} label dummies moved by LabelDummySwitcher";
 	}
 
 	/// <summary>
@@ -207,6 +208,12 @@ public sealed class RrkRouteTests
 			if (ownAlong != along)
 				problems.Add($"node {node.Id} lies at {ownAlong} along the layers, not {along}");
 		}
+
+		var (ownRoot, recordedRoot) = (layout.Nodes[call.Input.Root.Id], expected.Nodes[call.Input.Root.Id]);
+		var (ownCanvas, canvas) = held.Horizontal ? (ownRoot.Width, recordedRoot.Width) : (ownRoot.Height, recordedRoot.Height);
+		stats.Canvases++;
+		if (ownCanvas != canvas)
+			problems.Add($"the canvas is {ownCanvas} along the layers, not {canvas}");
 
 		foreach (var edge in call.Input.Edges)
 		{
@@ -255,8 +262,7 @@ public sealed class RrkRouteTests
 		var lists = model.Lists;
 
 		new InnermostNodeMarginCalculator().Process(model, top);
-		if (!WidenMarginsForEndLabels(held, problems))
-			return null;
+		new EndLabelPreprocessor().Process(scratch, top);
 		PlaceLabelDummies(held);
 		var (offsetY, height) = (model.GraphOffsetY[top], model.GraphHeight[top]);
 		LayerSizeAndGraphHeightCalculator.Process(model, top);
@@ -421,73 +427,4 @@ public sealed class RrkRouteTests
 
 	private static bool SameRun(RrkHeldRoutes held, LayeredPoint p, LayeredPoint q) =>
 		Math.Abs(held.Across(p) - held.Across(q)) <= 1e-9 * Math.Max(1.0, Math.Abs(held.Across(q)));
-
-	/// <summary>
-	/// Widens each node's margins along the layers for its end labels, as <c>EndLabelPreprocessor</c> does: the labels
-	/// of each east or west port go in one cell beside the node's margin, stacked across the layers, or side by side
-	/// when the layout is vertical, and the margin takes in each cell. Returns false with a problem for an end label at
-	/// a north or south port, which mermaid's ports do not have.
-	/// </summary>
-	private static bool WidenMarginsForEndLabels(RrkHeldRoutes held, List<string> problems)
-	{
-		var model = held.Model;
-		var lists = model.Lists;
-		var edgeLabelSpacing = model.Spacing(held.Top, SpacingOption.EdgeLabel);
-		var labelLabelSpacing = model.Spacing(held.Top, SpacingOption.LabelLabel);
-		for (var l = 0; l < held.LayerCount; l++)
-		{
-			foreach (var node in RrkHeldRoutes.Items(model, model.LayerNodes(held.LayerAt(l))).ToList())
-			{
-				var width = model.NodeWidth[node];
-				var left = model.NodeMargin[node * 4 + RrkModel.Left];
-				var right = model.NodeMargin[node * 4 + RrkModel.Right];
-				var rectX = -left;
-				var rectWidth = left + width + right;
-				var cells = 0;
-				foreach (var port in RrkHeldRoutes.Items(model, model.Ports(node)))
-				{
-					var count = 0;
-					var cellWidth = 0.0;
-					var connected = RrkHeldRoutes.Items(model, model.Incoming(port)).Concat(RrkHeldRoutes.Items(model, model.Outgoing(port)));
-					foreach (var edge in connected)
-					{
-						foreach (var label in RrkHeldRoutes.Items(model, model.EdgeLabels(edge)))
-						{
-							var placement = model.LabelPlacement(label);
-							if (placement != (model.Source(edge) == port ? EdgeLabelPlacement.Tail : EdgeLabelPlacement.Head))
-								continue;
-							var labelWidth = model.LabelWidth[label];
-							cellWidth = held.Horizontal ? Math.Max(cellWidth, labelWidth) : cellWidth + labelWidth;
-							if (!held.Horizontal && count > 0)
-								cellWidth += labelLabelSpacing;
-							count++;
-						}
-					}
-
-					if (count == 0)
-						continue;
-					var side = model.Side(port);
-					if (side is not (PortSide.East or PortSide.West))
-					{
-						problems.Add($"an end label sits at a port on the {side} side");
-						return false;
-					}
-
-					var cellX = side == PortSide.East ? width + right + edgeLabelSpacing : -left - edgeLabelSpacing - cellWidth;
-					var x1 = Math.Min(rectX, cellX);
-					var x2 = Math.Max(rectX + rectWidth, cellX + cellWidth);
-					rectX = x1;
-					rectWidth = x2 - x1;
-					cells++;
-				}
-
-				if (cells == 0)
-					continue;
-				model.NodeMargin[node * 4 + RrkModel.Left] = -rectX;
-				model.NodeMargin[node * 4 + RrkModel.Right] = rectWidth - -rectX - width;
-			}
-		}
-
-		return true;
-	}
 }

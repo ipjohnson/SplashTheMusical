@@ -18,9 +18,12 @@ namespace SplashTheMusical.Conformance;
 /// the order of their recorded ends, which is what <c>LayerSweepCrossingMinimizer</c> leaves for the placement to
 /// follow. A label dummy is as wide as its edge's centre label, matched by the order of the recorded labels along the
 /// layers. Each node's place across the layers, where <c>BKNodePlacer</c> puts it, and the offset of each layer, where
-/// <c>OrthogonalEdgeRouter</c> puts it, are solved from the recording. A layer with a node that has a self loop or an
-/// end label is held from the recording node by node, because <c>SelfLoopRouter</c> and <c>EndLabelPreprocessor</c>
-/// widen margins after this stage.
+/// <c>OrthogonalEdgeRouter</c> puts it, are solved from the recording. <see cref="EndLabelPreprocessor"/> widens the
+/// margins of a node with an end label after <see cref="InnermostNodeMarginCalculator"/>, and
+/// <see cref="EndLabelPostprocessor"/> places the end labels by the nodes' places. A node with a self loop has the
+/// margins <c>SelfLoopRouter</c> gives it held from its loops' recorded bends and labels, and its layer is held from the
+/// recording node by node. For <see cref="RrkEndLabelTests"/>, each dummy's place across the layers is held from its
+/// recorded label or anchor, so <see cref="LayerSizeAndGraphHeightCalculator"/> gives the canvas across the layers.
 /// </remarks>
 public sealed class RrkSizeTests
 {
@@ -30,7 +33,7 @@ public sealed class RrkSizeTests
 	private const string ExactFile = "Fixtures/rrk-exact.txt";
 
 	/// <summary>How far an end across the layers may be from the recorded one where the offset is not held exactly.</summary>
-	private const int RoundingUnits = 4;
+	internal const int RoundingUnits = 4;
 
 	/// <summary>The four class cases of #643: a class inside a namespace of the same id.</summary>
 	private static readonly string[] SameIdClasses =
@@ -188,7 +191,7 @@ public sealed class RrkSizeTests
 		return classNode;
 	}
 
-	private sealed class Stats
+	internal sealed class Stats
 	{
 		public int Calls;
 		public int Failed;
@@ -200,15 +203,16 @@ public sealed class RrkSizeTests
 		public int Rounded;
 
 		public override string ToString() =>
-			$"{Nodes} node sizes, {Ports} route ends, {Placed} nodes placed in their layers, {HeldLayers} layers held for self loops or end labels, {LabelDummies} label dummies, {Rounded} calls held across the layers to the rounding of their ends";
+			$"{Nodes} node sizes, {Ports} route ends, {Placed} nodes placed in their layers, {HeldLayers} layers held for self loops, {LabelDummies} label dummies, {Rounded} calls held across the layers to the rounding of their ends";
 	}
 
 	/// <summary>
 	/// Holds the call at ELK's state round the stage, runs the stage and compares its result with the recording. Returns
 	/// false when no offset of the graph holds the ends across the layers exactly, and they are compared to within
-	/// <see cref="RoundingUnits"/> units in the last place.
+	/// <see cref="RoundingUnits"/> units in the last place. <paramref name="endLabels"/>, when given, compares the end
+	/// label boxes and the canvas across the layers.
 	/// </summary>
-	private static bool Score(RrkCall call, ElkLog log, Stats stats, List<string> problems)
+	internal static bool Score(RrkCall call, ElkLog log, Stats stats, List<string> problems, RrkEndLabelScore? endLabels = null)
 	{
 		var scratch = call.Scratch;
 		var graph = scratch.Graph;
@@ -251,6 +255,7 @@ public sealed class RrkSizeTests
 
 		var layerOf = new Dictionary<int, int>();
 		var labelDummies = new List<(int Layer, int Node)>();
+		var longEdgeDummies = new Dictionary<int, List<int>>();
 		var layerIds = new List<int>();
 		for (var l = 0; l < layers.Count; l++)
 		{
@@ -279,6 +284,9 @@ public sealed class RrkSizeTests
 					{
 						case "long_edge":
 							model.SetType(lnode, NodeType.LongEdge);
+							if (!longEdgeDummies.TryGetValue(l, out var inLayer))
+								longEdgeDummies[l] = inLayer = [];
+							inLayer.Add(lnode);
 							break;
 						case "label":
 							model.SetType(lnode, NodeType.Label);
@@ -301,7 +309,8 @@ public sealed class RrkSizeTests
 			return true;
 		}
 
-		if (!SizeLabelDummies(call, model, mirrored, horizontal, labelDummies, problems))
+		var dummyLabels = new Dictionary<int, (int Edge, int Label)>();
+		if (!SizeLabelDummies(call, model, mirrored, horizontal, labelDummies, dummyLabels, problems))
 			return true;
 		stats.LabelDummies += labelDummies.Count;
 
@@ -335,6 +344,29 @@ public sealed class RrkSizeTests
 		if (turned.Count > 0)
 			calculator.Process(model, top);
 		new InnermostNodeMarginCalculator().Process(model, top);
+
+		// SelfLoopRouter, which runs before EndLabelPreprocessor, widens the margins of a node with a self loop to its
+		// loops' bends and labels, which are held from the recording.
+		RrkAlignmentTests.HoldMargins(call, model, realNodes, horizontal, mirrored, endLabels: false);
+
+		// SelfLoopPreProcessor takes self loops out of the graph and SelfLoopPortRestorer puts back only their ports, so
+		// EndLabelPreprocessor sees no edge at a self loop's port.
+		var selfLoops = new List<(int Edge, int Source, int Target)>();
+		for (var edge = 0; edge < model.EdgeCount; edge++)
+		{
+			if (!model.IsSelfLoop(edge))
+				continue;
+			selfLoops.Add((edge, model.Source(edge), model.Target(edge)));
+			model.SetSource(edge, -1);
+			model.SetTarget(edge, -1);
+		}
+
+		new EndLabelPreprocessor().Process(scratch, top);
+		foreach (var (edge, source, target) in selfLoops)
+		{
+			model.SetSource(edge, source);
+			model.SetTarget(edge, target);
+		}
 
 		var held = HeldNodes(model, realNodes);
 		var ends = RecordedEnds(call, model, realNodes, horizontal);
@@ -389,6 +421,20 @@ public sealed class RrkSizeTests
 		foreach (var lnode in realNodes)
 			model.NodeY[lnode] = across.Places[lnode];
 
+		// LayerSizeAndGraphHeightCalculator gives the canvas across the layers from these places, the dummies' and the
+		// margins.
+		var canvas = double.NaN;
+		if (endLabels is not null && HoldDummies(call, model, layerIds, layerOf, longEdgeDummies, dummyLabels, horizontal, across.Offset + offAcross, endLabels.Problems))
+		{
+			var (offsetAcross, heightAcross) = (model.GraphOffsetY[top], model.GraphHeight[top]);
+			LayerSizeAndGraphHeightCalculator.Process(model, top);
+			canvas = model.ActualHeight(top);
+			(model.GraphOffsetY[top], model.GraphHeight[top]) = (offsetAcross, heightAcross);
+		}
+
+		new EndLabelSorter(scratch).Process(top);
+		new EndLabelPostprocessor(scratch).Process(top);
+
 		transformer.Process(model, top, GraphTransformerMode.ToInternalLtr);
 		foreach (var lnode in realNodes)
 		{
@@ -410,6 +456,8 @@ public sealed class RrkSizeTests
 				problems.Add($"{id} is at ({own.X}, {own.Y}), not ({recorded.X}, {recorded.Y})");
 		}
 
+		endLabels?.Compare(call, layout, horizontal, across.Fits, canvas, acrossSize);
+
 		foreach (var edge in call.Input.Edges)
 		{
 			if (!call.Recorded.Edges.TryGetValue(edge.Id, out var route) || route.Points.Count < 2)
@@ -429,7 +477,7 @@ public sealed class RrkSizeTests
 	/// Whether the end is the recorded one: exactly along the layers, and across them exactly where the graph's offset
 	/// is held, or else to within <see cref="RoundingUnits"/> units in the last place.
 	/// </summary>
-	private static bool SameEnd(LayeredPoint own, LayeredPoint recorded, bool horizontal, bool exact)
+	internal static bool SameEnd(LayeredPoint own, LayeredPoint recorded, bool horizontal, bool exact)
 	{
 		var (ownAlong, ownAcross) = horizontal ? (own.X, own.Y) : (own.Y, own.X);
 		var (along, across) = horizontal ? (recorded.X, recorded.Y) : (recorded.Y, recorded.X);
@@ -461,10 +509,12 @@ public sealed class RrkSizeTests
 	/// Sizes each label dummy as its edge's centre label, the labels taken in their recorded order along the layers and
 	/// the dummies in layer order.
 	/// </summary>
-	private static bool SizeLabelDummies(RrkCall call, RrkModel model, bool mirrored, bool horizontal, List<(int Layer, int Node)> dummies, List<string> problems)
+	private static bool SizeLabelDummies(
+		RrkCall call, RrkModel model, bool mirrored, bool horizontal, List<(int Layer, int Node)> dummies,
+		Dictionary<int, (int Edge, int Label)> dummyLabels, List<string> problems)
 	{
 		var graph = call.Scratch.Graph;
-		var labels = new List<(double Along, int Label)>();
+		var labels = new List<(double Along, int Edge, int Label)>();
 		for (var edge = 0; edge < model.EdgeCount; edge++)
 		{
 			if (model.IsSelfLoop(edge))
@@ -481,7 +531,7 @@ public sealed class RrkSizeTests
 			var origin = model.EdgeOrigin(edge);
 			var box = call.Recorded.Edges[call.Input.Edges[origin].Id].Labels[model.LabelOrigin(centre[0]) - graph.EdgeFirstLabel(origin)];
 			var along = horizontal ? box.X + box.Width / 2 : box.Y + box.Height / 2;
-			labels.Add((mirrored ? -along : along, centre[0]));
+			labels.Add((mirrored ? -along : along, edge, centre[0]));
 		}
 
 		if (labels.Count != dummies.Count)
@@ -491,15 +541,185 @@ public sealed class RrkSizeTests
 		}
 
 		var ordered = labels.OrderBy(l => l.Along).ToList();
+		var top = model.NodeGraph(dummies.Count > 0 ? dummies[0].Node : 0);
+		var edgeLabelSpacing = model.Spacing(top, SpacingOption.EdgeLabel);
+		var labelLabelSpacing = model.Spacing(top, SpacingOption.LabelLabel);
 		for (var i = 0; i < dummies.Count; i++)
 		{
-			var label = ordered[i].Label;
-			model.NodeWidth[dummies[i].Node] = model.LabelWidth[label];
-			model.NodeHeight[dummies[i].Node] = model.LabelHeight[label];
+			var (_, edge, label) = ordered[i];
+			var node = dummies[i].Node;
+			dummyLabels[node] = (edge, label);
+			model.NodeWidth[node] = model.LabelWidth[label];
+
+			// LabelDummyInserter's height of a dummy of one label, less what LabelSideSelector takes off an inline one.
+			var thickness = model.EdgeThickness[edge];
+			var height = horizontal
+				? 0.0 + (model.LabelHeight[label] + labelLabelSpacing) + (edgeLabelSpacing - labelLabelSpacing + thickness)
+				: Math.Max(0.0, model.LabelHeight[label]) + (edgeLabelSpacing + thickness);
+			height -= edgeLabelSpacing;
+			height -= thickness;
+			model.NodeHeight[node] = height;
 		}
 
 		return true;
 	}
+
+	/// <summary>
+	/// Holds each dummy's place across the layers at ELK's, solved from the recording: a label dummy's from its centre
+	/// label's box, which <c>LabelDummyRemover</c> puts at the dummy's top, or in a vertical layout in the middle of its
+	/// height, and a long-edge dummy's from the anchor of its port in its edge's route, which <c>LongEdgeJoiner</c> adds.
+	/// The long-edge dummies of a layer are matched with the edges that cross the layer without a label dummy there, both
+	/// in their order across the layers, where each route crosses the middle of a recorded box of the layer. Returns false
+	/// with the reason in <paramref name="problems"/> where a dummy cannot be held.
+	/// </summary>
+	private static bool HoldDummies(
+		RrkCall call, RrkModel model, List<int> layerIds, Dictionary<int, int> layerOf, Dictionary<int, List<int>> longEdgeDummies,
+		Dictionary<int, (int Edge, int Label)> dummyLabels, bool horizontal, double offset, List<string> problems)
+	{
+		var graph = call.Scratch.Graph;
+		var labelLayer = new Dictionary<int, int>();
+		foreach (var (dummy, (edge, label)) in dummyLabels)
+		{
+			labelLayer[edge] = layerOf[dummy];
+			var origin = model.EdgeOrigin(edge);
+			var box = call.Recorded.Edges[call.Input.Edges[origin].Id].Labels[model.LabelOrigin(label) - graph.EdgeFirstLabel(origin)];
+			var target = horizontal ? box.Y : box.X;
+			var h = model.NodeHeight[dummy];
+			var lh = model.LabelHeight[label];
+			var y = horizontal
+				? Solve(y => y + offset, target, target - offset, false)
+				: Solve(y => y + (h - lh) / 2 + offset, target, target - (h - lh) / 2 - offset, false);
+			if (double.IsNaN(y))
+			{
+				problems.Add($"no place of the label dummy of {call.Input.Edges[origin].Id} gives its recorded label");
+				return false;
+			}
+
+			model.NodeY[dummy] = y;
+		}
+
+		for (var l = 0; l < layerIds.Count; l++)
+		{
+			var dummies = longEdgeDummies.TryGetValue(l, out var list) ? list : [];
+			var crossing = new List<int>();
+			for (var edge = 0; edge < model.EdgeCount; edge++)
+			{
+				if (model.Source(edge) < 0 || model.IsSelfLoop(edge))
+					continue;
+				var (a, b) = (layerOf[model.PortNode(model.Source(edge))], layerOf[model.PortNode(model.Target(edge))]);
+				if (Math.Min(a, b) < l && l < Math.Max(a, b) && !(labelLayer.TryGetValue(edge, out var at) && at == l))
+					crossing.Add(edge);
+			}
+
+			if (crossing.Count != dummies.Count)
+			{
+				problems.Add($"layer {l} has {dummies.Count} long-edge dummies in the log and {crossing.Count} edges cross it without a label dummy");
+				return false;
+			}
+
+			if (dummies.Count == 0)
+				continue;
+			var middle = LayerMiddle(call, model, layerIds[l], dummyLabels, horizontal);
+			if (double.IsNaN(middle))
+			{
+				problems.Add($"layer {l} has long-edge dummies and no recorded box");
+				return false;
+			}
+
+			var anchors = new List<(double Across, int Edge)>();
+			foreach (var edge in crossing)
+			{
+				var route = call.Recorded.Edges[call.Input.Edges[model.EdgeOrigin(edge)].Id];
+				var anchor = AnchorAt(route, middle, horizontal);
+				if (double.IsNaN(anchor))
+				{
+					problems.Add($"the route of {call.Input.Edges[model.EdgeOrigin(edge)].Id} has no anchor in layer {l}");
+					return false;
+				}
+
+				anchors.Add((anchor, edge));
+			}
+
+			var ordered = anchors.OrderBy(a => a.Across).ToList();
+			for (var i = 0; i < dummies.Count; i++)
+			{
+				var (across, edge) = ordered[i];
+				var dummy = dummies[i];
+				var thickness = model.EdgeThickness[edge];
+				var portY = Math.Floor(thickness / 2);
+				model.NodeHeight[dummy] = thickness;
+				var y = Solve(y => 0.0 + y + portY + 0.0 + offset, across, across - offset - portY, false);
+				if (double.IsNaN(y))
+				{
+					problems.Add($"no place of the long-edge dummy of {call.Input.Edges[model.EdgeOrigin(edge)].Id} in layer {l} gives its recorded anchor");
+					return false;
+				}
+
+				model.NodeY[dummy] = y;
+			}
+		}
+
+		return true;
+	}
+
+	/// <summary>The middle along the layers of the recorded box of a real node of the layer, or of the label of a label dummy of it, or NaN.</summary>
+	private static double LayerMiddle(RrkCall call, RrkModel model, int layer, Dictionary<int, (int Edge, int Label)> dummyLabels, bool horizontal)
+	{
+		var graph = call.Scratch.Graph;
+		var middle = double.NaN;
+		foreach (var node in Items(model, model.LayerNodes(layer)))
+		{
+			LayeredBox box;
+			if (model.NodeOrigin(node) >= 0)
+			{
+				box = call.Recorded.Nodes[call.Nodes[model.NodeOrigin(node)].Id];
+			}
+			else if (dummyLabels.TryGetValue(node, out var entry) && double.IsNaN(middle))
+			{
+				var origin = model.EdgeOrigin(entry.Edge);
+				box = call.Recorded.Edges[call.Input.Edges[origin].Id].Labels[model.LabelOrigin(entry.Label) - graph.EdgeFirstLabel(origin)];
+			}
+			else
+			{
+				continue;
+			}
+
+			middle = horizontal ? box.X + box.Width / 2 : box.Y + box.Height / 2;
+			if (model.NodeOrigin(node) >= 0)
+				break;
+		}
+
+		return middle;
+	}
+
+	/// <summary>
+	/// The place across the layers of the route's anchor nearest <paramref name="along"/> on the run that crosses it, a
+	/// point between two neighbours on the same run, or NaN.
+	/// </summary>
+	private static double AnchorAt(LayeredRoute route, double along, bool horizontal)
+	{
+		var points = route.Points;
+		var best = double.NaN;
+		var distance = double.PositiveInfinity;
+		for (var i = 1; i + 1 < points.Count; i++)
+		{
+			var (a, c) = horizontal ? (points[i].X, points[i].Y) : (points[i].Y, points[i].X);
+			var before = horizontal ? points[i - 1].Y : points[i - 1].X;
+			var after = horizontal ? points[i + 1].Y : points[i + 1].X;
+			if (!SameAcross(before, c) || !SameAcross(after, c))
+				continue;
+			var (from, to) = (horizontal ? Math.Min(points[i - 1].X, points[i + 1].X) : Math.Min(points[i - 1].Y, points[i + 1].Y),
+				horizontal ? Math.Max(points[i - 1].X, points[i + 1].X) : Math.Max(points[i - 1].Y, points[i + 1].Y));
+			if (along < from || along > to || Math.Abs(a - along) >= distance)
+				continue;
+			best = c;
+			distance = Math.Abs(a - along);
+		}
+
+		return best;
+	}
+
+	private static bool SameAcross(double p, double q) => Math.Abs(p - q) <= 1e-9 * Math.Max(1.0, Math.Abs(q));
 
 	/// <summary>
 	/// Puts each side's ports of the node in the order the placement meets them, the north and east sides in list order
@@ -570,7 +790,7 @@ public sealed class RrkSizeTests
 		return distances.MinBy(d => d.Distance).Side;
 	}
 
-	/// <summary>The nodes whose margins a later processor widens: those with a self loop or an end label.</summary>
+	/// <summary>The nodes whose margins a processor this test does not run widens: those with a self loop.</summary>
 	private static HashSet<int> HeldNodes(RrkModel model, List<int> nodes)
 	{
 		var held = new HashSet<int>();
@@ -581,12 +801,6 @@ public sealed class RrkSizeTests
 				var edge = EdgeOf(model, port);
 				if (model.IsSelfLoop(edge))
 					held.Add(lnode);
-				foreach (var label in Items(model, model.EdgeLabels(edge)))
-				{
-					var placement = model.LabelPlacement(label);
-					if ((placement == EdgeLabelPlacement.Head && model.Target(edge) == port) || (placement == EdgeLabelPlacement.Tail && model.Source(edge) == port))
-						held.Add(lnode);
-				}
 			}
 		}
 

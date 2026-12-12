@@ -30,6 +30,7 @@ internal sealed partial class RrkModel
 	private bool[] _nodeLongEdgeBeforeLabelDummy = new bool[FirstLength];
 	private int[] _nodeLabelSide = new int[FirstLength];
 	private bool[] _nodeCompound = new bool[FirstLength];
+	private bool[] _nodeHasEndLabels = new bool[FirstLength];
 	public double[] NodeX = new double[FirstLength];
 	public double[] NodeY = new double[FirstLength];
 	public double[] NodeWidth = new double[FirstLength];
@@ -78,6 +79,7 @@ internal sealed partial class RrkModel
 		_nodeLongEdgeSource[node] = -1;
 		_nodeLongEdgeTarget[node] = -1;
 		_nodeLongEdgeHasLabelDummies[node] = false;
+		_nodeHasEndLabels[node] = false;
 		_nodeLongEdgeBeforeLabelDummy[node] = false;
 		_nodeLabelSide[node] = (int)LabelSide.Unknown;
 		_nodeCompound[node] = false;
@@ -241,6 +243,15 @@ internal sealed partial class RrkModel
 	public void SetLongEdgeHasLabelDummies(int node, bool has) => _nodeLongEdgeHasLabelDummies[node] = has;
 
 	/// <summary>
+	/// Whether the node holds label cells of its ports' end labels, ELK's <c>END_LABELS</c>, which
+	/// <see cref="EndLabelPreprocessor"/> sets and <see cref="EndLabelPostprocessor"/> clears. Each port's cell is
+	/// <see cref="PortEndLabelCell"/>.
+	/// </summary>
+	public bool HasEndLabels(int node) => _nodeHasEndLabels[node];
+
+	public void SetHasEndLabels(int node, bool has) => _nodeHasEndLabels[node] = has;
+
+	/// <summary>
 	/// Whether a long-edge dummy lies before the label dummy of its edge, ELK's <c>LONG_EDGE_BEFORE_LABEL_DUMMY</c>, which
 	/// <see cref="LabelDummySwitcher"/> sets.
 	/// </summary>
@@ -332,6 +343,7 @@ internal sealed partial class RrkModel
 		_nodeLongEdgeSource = RrkScratch.GrowInts(_nodeLongEdgeSource, length);
 		_nodeLongEdgeTarget = RrkScratch.GrowInts(_nodeLongEdgeTarget, length);
 		_nodeLongEdgeHasLabelDummies = RrkScratch.GrowBools(_nodeLongEdgeHasLabelDummies, length);
+		_nodeHasEndLabels = RrkScratch.GrowBools(_nodeHasEndLabels, length);
 		_nodeLongEdgeBeforeLabelDummy = RrkScratch.GrowBools(_nodeLongEdgeBeforeLabelDummy, length);
 		_nodeLabelSide = RrkScratch.GrowInts(_nodeLabelSide, length);
 		_nodeCompound = RrkScratch.GrowBools(_nodeCompound, length);

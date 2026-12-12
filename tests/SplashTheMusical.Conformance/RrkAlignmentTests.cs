@@ -431,10 +431,10 @@ public sealed class RrkAlignmentTests
 
 	/// <summary>
 	/// Widens the margins of each node with a self loop or an end label to cover what its self loops' recorded bends and
-	/// labels and its end labels' recorded boxes reach past its recorded box, turned to the internal direction. Returns
-	/// the number of nodes it widened.
+	/// labels and its end labels' recorded boxes reach past its recorded box, turned to the internal direction. Without
+	/// <paramref name="endLabels"/>, only the self loops count. Returns the number of nodes it widened.
 	/// </summary>
-	private static int HoldMargins(RrkCall call, RrkModel model, List<int> realNodes, bool horizontal, bool mirrored)
+	internal static int HoldMargins(RrkCall call, RrkModel model, List<int> realNodes, bool horizontal, bool mirrored, bool endLabels = true)
 	{
 		var graph = call.Scratch.Graph;
 		var reach = new Dictionary<int, List<LayeredBox>>();
@@ -453,6 +453,8 @@ public sealed class RrkAlignmentTests
 				continue;
 			}
 
+			if (!endLabels)
+				continue;
 			foreach (var label in RrkSizeTests.Items(model, model.EdgeLabels(edge)))
 			{
 				var placement = model.LabelPlacement(label);
