@@ -4,21 +4,26 @@ using SplashTheMusical.Layout.Rrk;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// The sides and port order of self loops on every recorded flat ELK call with a self loop: the new engine lays out
-/// each run from ELK's input with every processor the driver runs, and each end of each self loop must be on the side
-/// of its node where ELK's route starts or ends, at ELK's place along that side.
+/// Self loops on every recorded ELK call with a self loop: the new engine lays out each run from ELK's input with every
+/// processor the driver runs. Each end of each self loop of a flat call must be on the side of its node where ELK's
+/// route starts or ends, at ELK's place along that side, and the export of every call must have ELK's numbers.
 /// </summary>
 /// <remarks>
 /// The place along the side is the port's position and anchor within its node, which <c>LabelAndNodeSizeProcessor</c>
 /// gives each port from the node's ports in their order, so it holds the order. It is compared with the recorded end less
 /// the recorded node's corner, to within <see cref="Tolerance"/>, because ELK adds the node's place and the port's in
-/// turn. The node's place itself waits for <c>SelfLoopRouter</c>, which widens its margins. A nested call waits for the
-/// nested runs, whose layers the driver does not make yet.
+/// turn. A nested call waits for the nested runs, whose layers the driver does not make yet.
 /// </remarks>
 public sealed class RrkSelfLoopTests
 {
 	private const int MaxReported = 20;
 	private const double Tolerance = 1e-9;
+
+	/// <summary>The cases whose numbers the new engine does not give, and their issues.</summary>
+	private const string ExactFile = "Fixtures/rrk-exact.txt";
+
+	/// <summary>The issue line of <see cref="ExactFile"/> whose cases <see cref="EveryCallWithASelfLoopHasElksNumbers"/> reads.</summary>
+	private const string IssueLine = "bug #725, RrkSelfLoopTests: ";
 
 	[Test]
 	public void EverySelfLoopOfAFlatCallHasElksSidesAndPortOrder()
@@ -41,6 +46,67 @@ public sealed class RrkSelfLoopTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} of {ends} self loop ends on {calls} flat calls miss ELK's side or place");
 	}
 
+	/// <summary>
+	/// Every recorded call with a self loop whose root ELK Layered lays out must equal its recording in every number, the
+	/// measure "Same numbers": its boxes, the routes of its self loops and the boxes of their labels among them. Only the
+	/// nested calls that <see cref="ExactFile"/> lists under <see cref="IssueLine"/> may differ, because the driver does
+	/// not lay out a nested run yet.
+	/// </summary>
+	[Test]
+	public void EveryCallWithASelfLoopHasElksNumbers()
+	{
+		var listed = ListedCases();
+		var problems = new List<string>();
+		var differing = new HashSet<string>(StringComparer.Ordinal);
+		var calls = 0;
+		var flat = 0;
+		var loops = 0;
+		var labels = 0;
+		foreach (var (name, record) in RrkCall.Records())
+		{
+			var call = new RrkCall(record);
+			if (!HasSelfLoops(call))
+				continue;
+			calls++;
+			flat += IsFlatWithSelfLoops(call) ? 1 : 0;
+			foreach (var edge in call.Input.Edges.Where(e => e.Source == e.Target))
+			{
+				loops++;
+				labels += edge.Labels.Length;
+			}
+
+			if (Difference(call, call.Recorded) is not { } difference)
+				continue;
+			differing.Add(name);
+			if (!listed.Contains(name) || IsFlatWithSelfLoops(call))
+				problems.Add($"{name} layout {record.Number}: {difference}");
+		}
+
+		problems.AddRange(listed.Except(differing).Order(StringComparer.Ordinal).Select(c => $"{c} is listed in {ExactFile} under {IssueLine.TrimEnd()} and has ELK's numbers: remove it"));
+		calls.Should().BeGreaterThan(flat);
+		flat.Should().BeGreaterThan(0);
+		labels.Should().BeGreaterThan(0);
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{differing.Count} of {calls} calls with a self loop miss ELK's numbers, {flat} of them flat, with {loops} self loops and {labels} labels of self loops");
+	}
+
+	[Test]
+	public void ASelfLoopLabelOffElksIsReported()
+	{
+		var name = "state/mermaider-compat-state-multiple-self-loops";
+		var (_, record) = RrkCall.Records().First(r => r.Name == name);
+		var call = new RrkCall(record);
+		IsFlatWithSelfLoops(call).Should().BeTrue(name);
+		var (id, route) = call.Recorded.Edges.First(e => call.Input.Edges.Single(i => i.Id == e.Key) is var edge && edge.Source == edge.Target && e.Value.Labels.Count > 0);
+		var labels = route.Labels.ToList();
+		var own = labels[0];
+		labels[0] = own with { Y = own.Y + 1 };
+		var edges = call.Recorded.Edges.ToDictionary(e => e.Key, e => e.Key == id ? route with { Labels = labels } : e.Value);
+
+		var difference = Difference(call, call.Recorded with { Edges = edges });
+		NotNull(difference);
+		difference.Should().StartWith($"label 0 of {id}: ", name);
+	}
+
 	[Test]
 	public void AnEndOnAnotherSideIsReported()
 	{
@@ -59,6 +125,34 @@ public sealed class RrkSelfLoopTests
 		problems.Should().HaveCount(1, string.Join('\n', problems));
 		problems[0].Should().Contain($"the source of {id} is on the side West, not East");
 	}
+
+	/// <summary>Lays out the call with the new engine's driver and names the first number in which its export differs from <paramref name="expected"/>.</summary>
+	private static string? Difference(RrkCall call, LayeredLayout expected)
+	{
+		call.Drive(null, (_, _) => { });
+		return RrkImportTests.FirstDifference(call.Export(), expected);
+	}
+
+	/// <summary>The cases of <see cref="ExactFile"/> under <see cref="IssueLine"/>: each line without a leading '#' and without a space.</summary>
+	private static HashSet<string> ListedCases()
+	{
+		var cases = new HashSet<string>(StringComparer.Ordinal);
+		var under = false;
+		foreach (var line in File.ReadLines(Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", ExactFile)))
+		{
+			if (line.Length == 0 || line[0] == '#')
+				continue;
+			if (line.Contains(' ', StringComparison.Ordinal))
+				under = line.StartsWith(IssueLine, StringComparison.Ordinal);
+			else if (under)
+				cases.Add(line);
+		}
+
+		return cases;
+	}
+
+	/// <summary>Whether the call has a self loop and its root is laid out by ELK Layered.</summary>
+	private static bool HasSelfLoops(RrkCall call) => call.Input.Edges.Any(e => e.Source == e.Target) && call.Fill().IsLayered(0);
 
 	/// <summary>Whether the call has no container and a self loop, and its root is laid out by ELK Layered.</summary>
 	private static bool IsFlatWithSelfLoops(RrkCall call) =>
