@@ -72,7 +72,7 @@ public class AnimationArchitectureC4Tests
 	{
 		var auto = Animate("auto", Architecture);
 		auto.Problems.Should().BeEmpty($"{string.Join('\n', auto.Problems)}");
-		auto.Tracks.Select(t => t.Property).Distinct().Should().Equal([AnimationProperty.Travel]);
+		auto.Tracks.Select(t => t.Property).Distinct().Should().Equal([AnimationProperty.Opacity, AnimationProperty.Travel]);
 		auto.Steps.Should().Equal(Animate("walk", Architecture).Steps);
 
 		var build = Animate("build", Architecture);
@@ -131,7 +131,7 @@ public class AnimationArchitectureC4Tests
 		numbered.Message.Should().StartWith("'1..2' names no element, boundary or relation of the C4 diagram");
 
 		var auto = Animate("auto", Context);
-		auto.Tracks.Select(t => t.Property).Distinct().Should().Equal([AnimationProperty.Travel]);
+		auto.Tracks.Select(t => t.Property).Distinct().Should().Equal([AnimationProperty.Opacity, AnimationProperty.Travel]);
 		auto.Steps.Should().Equal(Animate("walk", Context).Steps);
 	}
 

@@ -33,7 +33,7 @@ gives in short.
 
 A preset is a whole story in one word, named by what the viewer learns, and each diagram type tells it with its own
 actions. Three have steps. `walk` shows what happens, in order, one hop per step: a dot along each link in source
-order, each message of a sequence or ZenUML diagram or relation of a C4 dynamic diagram drawn in turn, a run of each
+order with the link and the node it reaches appearing as it arrives, each message of a sequence or ZenUML diagram or relation of a C4 dynamic diagram drawn in turn, a run of each
 transition of a state diagram, a gantt chart's sweep, each commit of a git graph landing, or each period of a timeline
 or task of a journey arriving. `build` shows what the diagram is made of, revealing it in its natural order. `tour`
 shows what each part is: each part in turn is lit while the rest of the diagram dims, and the last step ends with
@@ -52,6 +52,8 @@ radar or quadrant chart, a treemap, a Venn diagram and a packet, at a kanban boa
 lowest-scored task. It flows a sankey diagram's flows and a Wardley map's longest chain of links. `auto` never picks
 `tour`, and when the preset it picks has nothing to play, such as `walk` on a flowchart without edges, it builds. A
 preset takes options as a map, such as the time of one step and whether the animation repeats.
+`reveal: false` keeps the whole diagram on screen while `walk` runs its dots, and on a sequence diagram runs a dot along
+each message in place of drawing it.
 
 <<< @/public/animation/flowchart-preset.mmd{yaml}
 
