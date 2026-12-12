@@ -28,7 +28,7 @@ public sealed class ErModule : DiagramModule<ErDocument, ErLayout>, IDiagramStyl
 		return AnimationOrder.Graph(scope, children, from);
 	}
 
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.GraphAuto(scope, from);
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "build";
 
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
 	{

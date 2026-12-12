@@ -237,9 +237,14 @@ public class AnimationChartPartsTests
 	}
 
 	[Test]
-	public void ASankeyAutoLightsItsBiggestFlow()
+	public void ASankeyAutoFlowsEveryFlowAndPointLightsItsBiggest()
 	{
-		Tracks(Animate("auto", Sankey),
+		var auto = Animate("auto", Sankey);
+		auto.Problems.Should().BeEmpty($"{string.Join('\n', auto.Problems)}");
+		auto.Tracks.Select(t => t.Property).Distinct().Should().Equal([AnimationProperty.Dash]);
+		auto.Tracks.Select(t => t.Target).Should().Equal(Animate("flow", Sankey).Tracks.Select(t => t.Target));
+
+		Tracks(Animate("point", Sankey),
 			"Electricity-->Homes role 0s=info",
 			"Electricity-->Homes travel 0s+2s until 2s",
 			"Electricity-->Homes travel 2s+2s until 4s");

@@ -16,9 +16,11 @@ public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Entries(scope);
 
-	/// <remarks>No steps, and the biggest bar ringed and breathing, or else the plots built one by one.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
-		scope.Biggest.Count > 0 ? new(AnimationAuto.Biggest) : new("build");
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "point";
+
+	/// <remarks>The biggest bars, ringed and breathing.</remarks>
+	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope) =>
+		scope.Biggest.Count > 0 ? PointPick.Biggest : null;
 
 	/// <remarks>A bar has its plot's colour, and a line plot its stroke.</remarks>
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)

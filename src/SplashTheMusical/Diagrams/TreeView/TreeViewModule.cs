@@ -16,8 +16,11 @@ public sealed class TreeViewModule : DiagramModule<TreeViewDocument, TreeViewLay
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Tree(scope, from);
 
-	/// <remarks>The root, highlighted with no steps.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.TreeAuto(scope);
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "build";
+
+	/// <remarks>The root.</remarks>
+	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope) =>
+		AnimationOrder.TreePoint(scope);
 
 	/// <remarks>A row and its lines take their paint from the stylesheet's rules, so none has one of its own here.</remarks>
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
