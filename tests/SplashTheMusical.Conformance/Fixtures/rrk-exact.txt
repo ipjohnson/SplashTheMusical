@@ -12,9 +12,13 @@
 # split. The test starts the random source at seed 1, so where ELK's draw differs, the other segment is split.
 # RrkRouteTests reads these lines too, as the routes of these calls follow the same draw.
 #
-# Under #723 and #724, RrkRouteTests: the calls whose routes it does not hold, because a processor it leaves out widens
-# a node's margins along the layers. Under #723 EndLabelPreprocessor moves the end label cells of one side apart in a
-# vertical layout, which depends on LabelSideSelector. Under #724 SelfLoopRouter makes room for a self loop.
+# Under #724, RrkRouteTests: the calls whose routes it does not hold, because SelfLoopRouter, which it leaves out,
+# widens a node's margins along the layers to make room for a self loop.
+#
+# Under #723, RrkEndLabelTests: the calls with end labels whose canvas across the layers a dummy spans. A layer that
+# starts or ends with a dummy takes its span from the dummy, whose place across the layers is BKNodePlacer's, which the
+# test does not hold. The canvas of the real nodes at the layers' ends falls short of ELK's, and a recorded route or
+# centre label lies past them.
 #
 # RrkAlignmentTests reads no lines: every flat call has the four sizes of BKNodePlacer's layouts that ELK logs, and the
 # test fails on a call that misses one.
@@ -136,9 +140,13 @@ bug #721 the split of a critical cycle draws from the random state LayerSweepCro
 flowchart/mermaider-compat-flowchart-chained-and-parallel
 flowchart/mermaider-flowchart-chained
 flowchart/ms-azure-samples-art-voice-agent-accelerator-2
-bug #723 EndLabelPreprocessor moves the end label cells of one side apart, which is not built yet
-class/e2e-class-diagram-pr-check-2-should-render-a-simple-class-diagrams-with-cardinality-3
-class/gh-framework-r-d-phlex-design-1
+bug #723 the canvas across the layers is spanned by a dummy, whose place BKNodePlacer gives
+class/e2e-class-diagram-visual-check-dark-theme
+class/e2e-class-diagram-visual-check-default-theme
+class/e2e-class-diagram-visual-check-forest-theme
+class/e2e-class-diagram-visual-check-neutral-theme
+class/gh-servervpss-centraldark-1
+class/ms-microsoft-contoso-real-estate-power-platform-1
 bug #724 SelfLoopRouter widens the margins of a node with a self loop, which is not built yet
 flowchart/ms-microsoft-agenticai-design-patterns-8
 state/issue-269-self-transition

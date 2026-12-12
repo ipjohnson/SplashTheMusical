@@ -18,9 +18,10 @@ namespace SplashTheMusical.Conformance;
 /// the order of their recorded ends, which is what <c>LayerSweepCrossingMinimizer</c> leaves for the placement to
 /// follow. A label dummy is as wide as its edge's centre label, matched by the order of the recorded labels along the
 /// layers. Each node's place across the layers, where <c>BKNodePlacer</c> puts it, and the offset of each layer, where
-/// <c>OrthogonalEdgeRouter</c> puts it, are solved from the recording. A layer with a node that has a self loop or an
-/// end label is held from the recording node by node, because <c>SelfLoopRouter</c> and <c>EndLabelPreprocessor</c>
-/// widen margins after this stage.
+/// <c>OrthogonalEdgeRouter</c> puts it, are solved from the recording. <see cref="EndLabelPreprocessor"/> widens the
+/// margins of a node with an end label after <see cref="InnermostNodeMarginCalculator"/>, and
+/// <see cref="EndLabelPostprocessor"/> places the end labels by the nodes' places. A layer with a node that has a self
+/// loop is held from the recording node by node, because <c>SelfLoopRouter</c> widens its margins after this stage.
 /// </remarks>
 public sealed class RrkSizeTests
 {
@@ -30,7 +31,7 @@ public sealed class RrkSizeTests
 	private const string ExactFile = "Fixtures/rrk-exact.txt";
 
 	/// <summary>How far an end across the layers may be from the recorded one where the offset is not held exactly.</summary>
-	private const int RoundingUnits = 4;
+	internal const int RoundingUnits = 4;
 
 	/// <summary>The four class cases of #643: a class inside a namespace of the same id.</summary>
 	private static readonly string[] SameIdClasses =
@@ -188,7 +189,7 @@ public sealed class RrkSizeTests
 		return classNode;
 	}
 
-	private sealed class Stats
+	internal sealed class Stats
 	{
 		public int Calls;
 		public int Failed;
@@ -200,15 +201,16 @@ public sealed class RrkSizeTests
 		public int Rounded;
 
 		public override string ToString() =>
-			$"{Nodes} node sizes, {Ports} route ends, {Placed} nodes placed in their layers, {HeldLayers} layers held for self loops or end labels, {LabelDummies} label dummies, {Rounded} calls held across the layers to the rounding of their ends";
+			$"{Nodes} node sizes, {Ports} route ends, {Placed} nodes placed in their layers, {HeldLayers} layers held for self loops, {LabelDummies} label dummies, {Rounded} calls held across the layers to the rounding of their ends";
 	}
 
 	/// <summary>
 	/// Holds the call at ELK's state round the stage, runs the stage and compares its result with the recording. Returns
 	/// false when no offset of the graph holds the ends across the layers exactly, and they are compared to within
-	/// <see cref="RoundingUnits"/> units in the last place.
+	/// <see cref="RoundingUnits"/> units in the last place. <paramref name="endLabels"/>, when given, compares the end
+	/// label boxes and the canvas across the layers.
 	/// </summary>
-	private static bool Score(RrkCall call, ElkLog log, Stats stats, List<string> problems)
+	internal static bool Score(RrkCall call, ElkLog log, Stats stats, List<string> problems, RrkEndLabelScore? endLabels = null)
 	{
 		var scratch = call.Scratch;
 		var graph = scratch.Graph;
@@ -336,6 +338,25 @@ public sealed class RrkSizeTests
 			calculator.Process(model, top);
 		new InnermostNodeMarginCalculator().Process(model, top);
 
+		// SelfLoopPreProcessor takes self loops out of the graph and SelfLoopPortRestorer puts back only their ports, so
+		// EndLabelPreprocessor sees no edge at a self loop's port.
+		var selfLoops = new List<(int Edge, int Source, int Target)>();
+		for (var edge = 0; edge < model.EdgeCount; edge++)
+		{
+			if (!model.IsSelfLoop(edge))
+				continue;
+			selfLoops.Add((edge, model.Source(edge), model.Target(edge)));
+			model.SetSource(edge, -1);
+			model.SetTarget(edge, -1);
+		}
+
+		new EndLabelPreprocessor(scratch).Process(top);
+		foreach (var (edge, source, target) in selfLoops)
+		{
+			model.SetSource(edge, source);
+			model.SetTarget(edge, target);
+		}
+
 		var held = HeldNodes(model, realNodes);
 		var ends = RecordedEnds(call, model, realNodes, horizontal);
 		foreach (var edge in reversed)
@@ -389,6 +410,14 @@ public sealed class RrkSizeTests
 		foreach (var lnode in realNodes)
 			model.NodeY[lnode] = across.Places[lnode];
 
+		// LayerSizeAndGraphHeightCalculator gives the canvas across the layers from these places and the margins.
+		var (offsetAcross, heightAcross) = (model.GraphOffsetY[top], model.GraphHeight[top]);
+		LayerSizeAndGraphHeightCalculator.Process(model, top);
+		var canvas = RrkCanvasAcross.Of(call, model, top, layerIds, horizontal, model.ActualHeight(top));
+		(model.GraphOffsetY[top], model.GraphHeight[top]) = (offsetAcross, heightAcross);
+		new EndLabelSorter(scratch).Process(top);
+		new EndLabelPostprocessor(scratch).Process(top);
+
 		transformer.Process(model, top, GraphTransformerMode.ToInternalLtr);
 		foreach (var lnode in realNodes)
 		{
@@ -410,6 +439,8 @@ public sealed class RrkSizeTests
 				problems.Add($"{id} is at ({own.X}, {own.Y}), not ({recorded.X}, {recorded.Y})");
 		}
 
+		endLabels?.Compare(call, layout, horizontal, across.Fits, canvas, acrossSize);
+
 		foreach (var edge in call.Input.Edges)
 		{
 			if (!call.Recorded.Edges.TryGetValue(edge.Id, out var route) || route.Points.Count < 2)
@@ -429,7 +460,7 @@ public sealed class RrkSizeTests
 	/// Whether the end is the recorded one: exactly along the layers, and across them exactly where the graph's offset
 	/// is held, or else to within <see cref="RoundingUnits"/> units in the last place.
 	/// </summary>
-	private static bool SameEnd(LayeredPoint own, LayeredPoint recorded, bool horizontal, bool exact)
+	internal static bool SameEnd(LayeredPoint own, LayeredPoint recorded, bool horizontal, bool exact)
 	{
 		var (ownAlong, ownAcross) = horizontal ? (own.X, own.Y) : (own.Y, own.X);
 		var (along, across) = horizontal ? (recorded.X, recorded.Y) : (recorded.Y, recorded.X);
@@ -570,7 +601,7 @@ public sealed class RrkSizeTests
 		return distances.MinBy(d => d.Distance).Side;
 	}
 
-	/// <summary>The nodes whose margins a later processor widens: those with a self loop or an end label.</summary>
+	/// <summary>The nodes whose margins a processor this test does not run widens: those with a self loop.</summary>
 	private static HashSet<int> HeldNodes(RrkModel model, List<int> nodes)
 	{
 		var held = new HashSet<int>();
@@ -581,12 +612,6 @@ public sealed class RrkSizeTests
 				var edge = EdgeOf(model, port);
 				if (model.IsSelfLoop(edge))
 					held.Add(lnode);
-				foreach (var label in Items(model, model.EdgeLabels(edge)))
-				{
-					var placement = model.LabelPlacement(label);
-					if ((placement == EdgeLabelPlacement.Head && model.Target(edge) == port) || (placement == EdgeLabelPlacement.Tail && model.Source(edge) == port))
-						held.Add(lnode);
-				}
 			}
 		}
 

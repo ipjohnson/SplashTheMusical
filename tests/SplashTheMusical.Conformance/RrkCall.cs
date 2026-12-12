@@ -13,11 +13,12 @@ internal sealed class RrkCall
 	public readonly RrkScratch Scratch = new();
 	private readonly HashSet<string> _otherAlgorithm;
 
-	public RrkCall(ElkRecord record)
+	/// <param name="recorded">The layout to hold the call to in place of its recording, for a test that moves a recorded number.</param>
+	public RrkCall(ElkRecord record, LayeredLayout? recorded = null)
 	{
 		Record = record;
 		Input = ElkLayeredInput.From(record.Input);
-		Recorded = ElkDrawing.Result(record);
+		Recorded = recorded ?? ElkDrawing.Result(record);
 		_otherAlgorithm = [.. record.Input.Options
 			.Where(o => o.OwnerKind == "node" && !o.IsProperty && o.Key == "elk.algorithm" && o.Value != "elk.layered")
 			.Select(o => o.Owner)];
