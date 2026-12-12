@@ -82,7 +82,7 @@ public sealed class RrkSizeTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{stats.Failed} of {stats.Calls} flat calls differ, {rounded.Count} held to their rounding; {stats}");
 	}
 
-	/// <summary>The cases of <see cref="ExactFile"/> under the issue line of #720: each line without a leading '#' and without a space.</summary>
+	/// <summary>The cases of <see cref="ExactFile"/> under its issue line of #720: each line without a leading '#' and without a space.</summary>
 	private static HashSet<string> ListedCases()
 	{
 		var cases = new HashSet<string>(StringComparer.Ordinal);
@@ -92,7 +92,7 @@ public sealed class RrkSizeTests
 			if (line.Length == 0 || line[0] == '#')
 				continue;
 			if (line.Contains(' ', StringComparison.Ordinal))
-				under = line.StartsWith("bug #720 ", StringComparison.Ordinal);
+				under = line.StartsWith("bug #720 the ends across the layers ", StringComparison.Ordinal);
 			else if (under)
 				cases.Add(line);
 		}

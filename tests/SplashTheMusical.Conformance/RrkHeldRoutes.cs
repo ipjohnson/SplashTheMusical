@@ -191,6 +191,11 @@ internal sealed class RrkHeldRoutes
 
 		FillLayersWithoutRealNodes();
 		SwitchLabelDummies();
+		if (Misplaced.Count > 0)
+		{
+			problems.Add(Misplaced[0]);
+			return false;
+		}
 
 		// A real node's port lies at its recorded end. Run r of a route lies at the y of its point 2r, after r vertical
 		// segments, and the last run ends at the target.
@@ -287,45 +292,42 @@ internal sealed class RrkHeldRoutes
 		return true;
 	}
 
-	/// <summary>The number of label dummies moved to the layer of their recorded label.</summary>
+	/// <summary>The number of label dummies <see cref="LabelDummySwitcher"/> moved to another layer.</summary>
 	public int Switched;
 
+	/// <summary>The label dummies <see cref="LabelDummySwitcher"/> left in a layer that its edge's recorded centre label does not lie in.</summary>
+	public readonly List<string> Misplaced = [];
+
 	/// <summary>
-	/// Moves each label dummy to the layer its edge's recorded centre label lies in, where <c>LabelDummySwitcher</c>
-	/// puts it: the label dummy and the long-edge dummy of that layer trade their types and sizes, as their ports are at
-	/// the same places.
+	/// Runs <see cref="LabelDummySwitcher"/>, which moves each label dummy to the middle layer of its edge, and notes each
+	/// label dummy whose layer does not hold the middle of its edge's recorded centre label.
 	/// </summary>
 	private void SwitchLabelDummies()
 	{
 		var model = Model;
-		foreach (var (origin, list) in Pieces)
+		var layerBefore = new Dictionary<int, int>();
+		for (var node = 0; node < model.NodeCount; node++)
 		{
+			if (model.TypeOf(node) == NodeType.Label && model.Layer(node) >= 0)
+				layerBefore[node] = model.Layer(node);
+		}
+
+		new LabelDummySwitcher().Process(model, Top);
+		foreach (var (node, layer) in layerBefore)
+		{
+			if (model.Layer(node) != layer)
+				Switched++;
+			var origin = model.EdgeOrigin(model.NodeOriginEdge(node));
 			var input = Call.Input.Edges[origin];
 			var centre = Array.FindIndex(input.Labels, l => l.Placement == LabelPlacement.Center);
-			var route = Call.Recorded.Edges[input.Id];
-			if (list.Count < 3 || centre < 0 || route.Labels.Count != input.Labels.Length)
+			if (centre < 0 || !Call.Recorded.Edges.TryGetValue(input.Id, out var route) || route.Labels.Count != input.Labels.Length)
 				continue;
 			var box = route.Labels[centre];
 			var middle = Sign * (Horizontal ? box.X + box.Width / 2 : box.Y + box.Height / 2);
-			var labelDummy = -1;
-			var target = -1;
-			for (var p = 0; p + 1 < list.Count; p++)
-			{
-				var dummy = model.PortNode(model.Target(list[p]));
-				if (model.TypeOf(dummy) == NodeType.Label)
-					labelDummy = dummy;
-				var (from, to) = Span(LayerIndex[model.Layer(dummy)]);
-				if (middle >= from && middle <= to)
-					target = dummy;
-			}
-
-			if (labelDummy < 0 || target < 0 || target == labelDummy)
-				continue;
-			Switched++;
-			model.SetType(labelDummy, NodeType.LongEdge);
-			model.SetType(target, NodeType.Label);
-			(model.NodeWidth[labelDummy], model.NodeWidth[target]) = (model.NodeWidth[target], model.NodeWidth[labelDummy]);
-			(model.NodeHeight[labelDummy], model.NodeHeight[target]) = (model.NodeHeight[target], model.NodeHeight[labelDummy]);
+			var l = LayerIndex[model.Layer(node)];
+			var (from, to) = Span(l);
+			if (middle < from || middle > to)
+				Misplaced.Add($"{input.Id} has its label dummy in layer {l}, which its recorded label does not lie in");
 		}
 	}
 

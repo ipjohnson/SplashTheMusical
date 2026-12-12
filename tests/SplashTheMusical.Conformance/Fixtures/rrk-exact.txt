@@ -2,10 +2,10 @@
 # without a leading '#' and without a space is a case under the issue line above it. Each test reads the lines under
 # its own issue, and fails when another call differs and when a listed one is exact.
 #
-# Under #720, RrkSizeTests: the calls whose route ends across the layers it holds only to their rounding. BKNodePlacer
-# leaves the graph offset there at a value of its balanced layout that ELK does not log, and ELK adds a node's place,
-# its port's and that offset in turn, so no offset the test tries gives every recorded end. Their ends are compared to
-# within 4 units in the last place.
+# Under the first #720 line, RrkSizeTests: the calls whose route ends across the layers it holds only to their
+# rounding. BKNodePlacer leaves the graph offset there at a value of its balanced layout that ELK does not log, and ELK
+# adds a node's place, its port's and that offset in turn, so no offset the test tries gives every recorded end. Their
+# ends are compared to within 4 units in the last place.
 #
 # RrkTrackTests and RrkRouteTests read the lines under #721, and list none: they route on the random state
 # LayerSweepCrossingMinimizer leaves, and every flat call follows ELK's draws there. RrkOrderTests reads no lines: every
@@ -13,7 +13,12 @@
 #
 # Under #723 and #724, RrkRouteTests: the calls whose routes it does not hold, because a processor it leaves out widens
 # a node's margins along the layers. Under #723 EndLabelPreprocessor moves the end label cells of one side apart in a
-# vertical layout, which depends on LabelSideSelector. Under #724 SelfLoopRouter makes room for a self loop.
+# vertical layout. Under #724 SelfLoopRouter makes room for a self loop. RrkCentreLabelTests leaves these calls out, as
+# they do not have ELK's routes.
+#
+# Under the second #720 line, RrkCentreLabelTests: the calls where no offset of the graph the test tries gives a label
+# dummy one place across the layers for both its route and its label. BKNodePlacer's offset there is a value of its
+# balanced layout that ELK does not log, so a label across the layers is compared to within 16 units in the last place.
 #
 # Under #724, RrkPlacementTests: the calls whose numbers across the layers it holds only to a unit in the last place
 # because a node's margins are held from the recording. SelfLoopRouter, which widens a node's margins for its self
@@ -138,6 +143,41 @@ state/ms-azure-canadapubsecalz-1
 state/ms-dotnet-orleans-1
 state/ms-microsoft-fabric-extensibility-toolkit-1
 state/ms-microsoft-nvx-1
+bug #720 a centre label across the layers rounds with BKNodePlacer's balanced places, which ELK does not log
+class/gh-alps-asd-app-state-diagram-2
+class/mermaider-agentdriver-ledger-2
+er/gh-govardhangopu-financemanager-1
+er/gh-lukas-vi-party-building-system-1
+er/mermaider-db-erd-05-building-blocks
+er/mermaider-db-erd-15-api-search
+er/ms-microsoft-agent-learning-2
+er/ms-microsoft-securedesignstudio-1
+er/ms-microsoft-vsts-extension-retrospectives-1
+flowchart/gh-vibesenpai-vibesenpai-1
+flowchart/mermaider-agentdriver-ledger-8
+flowchart/ms-azure-azure-sdk-for-rust-1
+flowchart/ms-microsoft-agenticai-design-patterns-5
+flowchart/ms-microsoft-agentplatformadvisor-1
+flowchart/ms-microsoft-ai-agents-for-beginners-6
+flowchart/ms-microsoft-cat-agent-skills-2
+flowchart/ms-microsoft-fabric-events-1
+flowchart/ms-microsoft-kognition-2
+flowchart/ms-microsoft-nacelle-1
+flowchart/ms-microsoft-simplel7proxy-1
+flowchart/ms-microsoft-vscode-4
+requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-neo-dark-theme
+requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-neo-theme
+requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-redux-color-theme
+requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-redux-dark-color-theme
+requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-redux-dark-theme
+requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-redux-theme
+requirement/e2e-requirement-nightly-check-edge-labels-correctly-when-flowchart-htmllabels-is-false-handdrawn-look
+state/gh-kevintngo-statechart-art-2
+state/gh-lienjack-learn-agent-1
+state/mermaider-compat-state-multiple-end-states
+state/mermaider-spec-state-multiple-end-states
+state/ms-dotnet-orleans-1
+state/ms-microsoft-agent-host-protocol-4
 bug #723 EndLabelPreprocessor moves the end label cells of one side apart, which is not built yet
 class/e2e-class-diagram-pr-check-2-should-render-a-simple-class-diagrams-with-cardinality-3
 class/gh-framework-r-d-phlex-design-1
