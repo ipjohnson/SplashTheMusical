@@ -23,7 +23,7 @@ public sealed class RrkPlacementTests
 	private const string ExactFile = "Fixtures/rrk-exact.txt";
 
 	/// <summary>The issue line of <see cref="ExactFile"/> whose cases this test reads.</summary>
-	private const string IssueLine = "bug #724 ";
+	private const string IssueLine = "bug #724, RrkPlacementTests: ";
 
 	/// <summary>The flat cases of #602 and #584, whose boxes the current engine misses by a few units.</summary>
 	private static readonly string[] HeldCases =
