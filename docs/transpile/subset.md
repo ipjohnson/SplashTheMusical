@@ -15,8 +15,9 @@ layering, `LabelDummyInserter`, `NetworkSimplex` and `NetworkSimplexLayerer`, th
 round the layering, `DepthFirstCycleBreaker`, `EdgeAndLayerConstraintEdgeReverser`, `LayerConstraintPreprocessor`,
 `LayerConstraintPostprocessor` and `ReversedEdgeRestorer`, the processors before crossing minimisation, the node
 sizes, ports and margins of `LabelAndNodeSizeProcessor` with its `CellSystem`, `InnermostNodeMarginCalculator`,
-`LayerSizeAndGraphHeightCalculator` and `LGraphUtil`, and Brandes and Köpf's four layouts of `BKNodePlacer` with
-`NeighborhoodInformation`, `BKAligner`, `BKAlignedLayout`, `BKCompactor` and `ThresholdStrategy`, so far.
+`LayerSizeAndGraphHeightCalculator` and `LGraphUtil`, the crossing counters and port distributors of crossing
+minimisation, and Brandes and Köpf's four layouts of `BKNodePlacer` with `NeighborhoodInformation`, `BKAligner`,
+`BKAlignedLayout`, `BKCompactor` and `ThresholdStrategy`, so far.
 `tests/SplashTheMusical.Tests/Transpile/Samples` holds span code in the shape of STM's parsers and a sample of each
 construct the layered engine needs. The transpiler lowers all of them, and each target gives .NET's
 results.
@@ -65,6 +66,15 @@ as one module, library or package. Each lies over the ones it uses, as the .NET 
   one name with the rule `type`, even in two namespaces.
 - **A unit is `ts/<unit>.ts`, `dart/<unit>.dart` and the Java package `stm.<unit>`.** What C# leaves `internal` is
   `public` in Java, where another unit is another package.
+- **Each type is a file of its own in every target**, so a reviewer reads the output a type at a time, as the C#. A
+  type `RrkScratch` of `rrk` is `ts/rrk/RrkScratch.ts`, `dart/rrk/rrk_scratch.dart` and
+  `java/stm/rrk/RrkScratch.java`. `ts/<unit>.ts` exports each type from its file. `dart/<unit>.dart` is the library
+  that holds the imports, and each type is a `part` of it, so the types share its scope. A TypeScript file imports
+  each type it names from that type's file, in its unit or in one its unit uses.
+- **A static field's value names no other type of its unit**, because TypeScript loads the files of a unit in the
+  order of their imports. Two types of one unit may import each other, and one may not be loaded when the other's
+  static fields are made. The transpiler refuses such a value with the rule `load`. A constant is folded, so it is
+  not a reference.
 
 Today `layout` is `SplashTheMusical.Common` and `rrk` is the folder `Rrk`. `TranspileTests` runs them with two units of
 the tests, the samples over `layout` and the probe over the other three. Packages per language are not built yet.
@@ -275,10 +285,11 @@ Each of these has a lowering to write here and to emit before code uses it. The 
   and on a graph whose feasible tree it improves, with the label dummies and layers of a graph of two components, the
   reversed edges and layers of a graph with a cycle, a `FIRST` node and two separate dummies, twice on one model,
   the processors before crossing minimisation from the layers to the join of long edges, on a graph of 9 nodes and
-  one of 49, the sizes, ports, margins and places of a layer's nodes, twice on one model, and the four layouts of
-  Brandes and Köpf and each fixed alignment of a graph with a type 1 conflict, two classes and an inline label dummy,
-  with and without edge straightening, on one scratch. The Java test also
-  holds the transpiled `JavaRandom` to the JDK's own `java.util.Random`, `nextLong` and `setSeed` included.
+  one of 49, the sizes, ports, margins and places of a layer's nodes, twice on one model, the crossing counters and
+  both port distributors on a graph of four layers with an in-layer edge, swept forwards and backwards, and the four
+  layouts of Brandes and Köpf and each fixed alignment of a graph with a type 1 conflict, two classes and an inline
+  label dummy, with and without edge straightening, on one scratch. The Java test also holds the transpiled
+  `JavaRandom` to the JDK's own `java.util.Random`, `nextLong` and `setSeed` included.
 - **The lowerings were picked on allocation**, measured by hand on Node 22 and Dart 3.14 before the transpiler was
   written. A span as three values allocated nothing. A span returned as an object allocated one per call, and as one
   number nothing. A typed array per `stackalloc` allocated and was the slowest form on Node by a wide margin, and the

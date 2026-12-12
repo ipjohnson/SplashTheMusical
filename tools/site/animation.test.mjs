@@ -140,10 +140,21 @@ test('the committed example carries the fixture steps', () => {
 test('captions name the ends and the label', () => {
 	assert.equal(stepCaption(flow, 0), 'Step 1 of 7: Browser')
 	assert.equal(stepCaption(flow, 1), 'Step 2 of 7: Browser → API gateway · The browser posts the login form')
-	const repeated = { ...flow, steps: [{ begin: 0, end: 1, label: 'Browser → API gateway', from: 'Client', to: 'API' }] }
-	assert.equal(stepCaption(repeated, 0), 'Step 1 of 1: Browser → API gateway')
-	const unnamed = { ...flow, names: {}, steps: [{ begin: 0, end: 1, label: '', from: 'a', to: 'b' }] }
-	assert.equal(stepCaption(unnamed, 0), 'Step 1 of 1: a → b')
+	const repeated = { ...flow, steps: [flow.steps[0], { begin: 1, end: 2, label: 'Browser → API gateway', from: 'Client', to: 'API' }] }
+	assert.equal(stepCaption(repeated, 1), 'Step 2 of 2: Browser → API gateway')
+	const unnamed = { ...flow, names: {}, steps: [flow.steps[0], { begin: 1, end: 2, label: '', from: 'a', to: 'b' }] }
+	assert.equal(stepCaption(unnamed, 1), 'Step 2 of 2: a → b')
+})
+
+test('the caption of an animation of one step is its caption alone', () => {
+	const point = { ...still, duration: 4, steps: [{ begin: 0, end: 4, label: 'Dogs', from: null, to: null }] }
+	assert.equal(stepCaption(point, 0), 'Dogs')
+	const travel = { ...still, duration: 1, names: { a: 'Balancer' }, steps: [{ begin: 0, end: 1, label: 'Orders DB', from: 'a', to: 'b' }] }
+	assert.equal(stepCaption(travel, 0), 'Balancer → b · Orders DB')
+	const controller = AnimationController.attach(stubSvg(point), { reducedMotion: false })
+	assert.equal(controller.state.stepCount, 1)
+	assert.equal(controller.state.caption, 'Dogs')
+	controller.destroy()
 })
 
 test('a step end belongs to its step', () => {
