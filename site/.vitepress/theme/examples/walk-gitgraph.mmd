@@ -1,0 +1,15 @@
+---
+# walk: each commit lands in turn, the arrows into it drawing first.
+animation: walk
+---
+gitGraph
+  commit id: "init"
+  commit id: "parser"
+  branch feature
+  checkout feature
+  commit id: "presets"
+  commit id: "tests"
+  checkout main
+  commit id: "fix"
+  merge feature
+  commit id: "release"

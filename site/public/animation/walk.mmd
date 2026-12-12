@@ -1,0 +1,11 @@
+---
+title: Login request
+animation: walk
+---
+flowchart LR
+  Client[Browser] e1@-->|POST /login| API[API gateway]
+  API e2@-->|check password| Auth[Auth service]
+  Auth e3@-->|SELECT user| DB[(Users DB)]
+  DB e4@-.->|user row| Auth
+  Auth e5@-.->|token| API
+  API e6@-.->|200 OK| Client

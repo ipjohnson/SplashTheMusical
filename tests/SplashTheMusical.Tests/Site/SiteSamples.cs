@@ -294,7 +294,7 @@ public static class SiteSamples
 		];
 	}
 
-	private static string Repository()
+	internal static string Repository()
 	{
 		for (var folder = AppContext.BaseDirectory; folder is not null; folder = Path.GetDirectoryName(folder))
 		{
