@@ -11,6 +11,11 @@
 # critical cycle of two segments makes HyperEdgeCycleDetector draw one of the two, and the segment it does not draw is
 # split. The test starts the random source at seed 1, so where ELK's draw differs, the other segment is split.
 #
+# Under #724, RrkPlacementTests: the calls whose numbers across the layers it holds only to a unit in the last place
+# because a node's margins are held from the recording. SelfLoopRouter, which widens a node's margins for its self
+# loops in ELK, is not ported, so the test widens them to the recorded bends and labels. Where that margin differs from
+# ELK's in its last place, the graph's offset does too, and the ends of the node's other edges round differently.
+#
 # RrkAlignmentTests reads no lines: every flat call has the four sizes of BKNodePlacer's layouts that ELK logs, and the
 # test fails on a call that misses one.
 bug #720 the ends across the layers round with BKNodePlacer's balanced places, which ELK does not log
@@ -131,3 +136,5 @@ bug #721 the split of a critical cycle draws from the random state LayerSweepCro
 flowchart/mermaider-compat-flowchart-chained-and-parallel
 flowchart/mermaider-flowchart-chained
 flowchart/ms-azure-samples-art-voice-agent-accelerator-2
+bug #724 a node's margins for its self loop are held from the recording, which can miss ELK's in the last place
+flowchart/ms-azure-samples-cognitive-services-speech-sdk-1
