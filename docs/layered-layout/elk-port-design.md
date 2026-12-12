@@ -666,3 +666,8 @@ ports it for a graph without a parent node and leaves `graphLayoutToNode`, a nes
 external ports to row 21. The calls `rrk-exact.txt` lists under #720 without a self loop are exact when the engine
 runs whole, because the offset of `BKNodePlacer`'s balanced layout is then the engine's own. They stay listed for the
 tests that hold stages at ELK's logged state.
+
+Row 27 met its target: both `elk.box` calls are exact, and both cases pass L3. `RrkCall` lays out a box run with
+`BoxLayoutProvider` in place of copying it from the recording, so the import and driver tests run it too. Until row 29,
+STM draws a graph with a box node through `RrkBoxRuns`, which runs the box runs on the new engine and the layered parts
+round them on the current one. It makes an `RrkScratch` per call, which row 28 moves into the pooled scratch.

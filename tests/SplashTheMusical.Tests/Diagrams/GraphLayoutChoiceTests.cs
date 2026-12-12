@@ -38,8 +38,17 @@ public class GraphLayoutChoiceTests
 	}
 
 	[Test]
+	public void ElkBoxGoesToTheLayeredEngine()
+	{
+		var choice = GraphLayoutChoice.For("elk.box", new ElkConfig());
+
+		choice.Engine.Should().Be(GraphLayoutEngine.Layered);
+		choice.Warning.Should().BeNull();
+	}
+
+	[Test]
 	[Arguments("elk.stress")]
-	[Arguments("elk.box")]
+	[Arguments("elk.rectpacking")]
 	[Arguments("swimlane")]
 	[Arguments("cose-bilkent")]
 	public void ARegisteredLayoutSTMLacksGoesToTheDagrePortWithAWarning(string layout)

@@ -74,7 +74,8 @@ internal sealed partial class FlowchartElk
 				Option(options, "elk.padding") is { } padding ? EnginePadding(padding) : null,
 				Option(options, "elk.spacing.portsSurrounding") is { } ports ? EnginePadding(ports).Top : 0,
 				Option(options, "nodeSize.minimum") is { } minimum ? Pair(minimum) : null,
-				Option(options, "nodeLabels.placement") is not null && node.Labels.Count > 0 ? (node.Labels[0].Width, node.Labels[0].Height) : null);
+				Option(options, "nodeLabels.placement") is not null && node.Labels.Count > 0 ? (node.Labels[0].Width, node.Labels[0].Height) : null,
+				Option(options, "elk.algorithm") == "elk.box" ? EngineBox(options) : null);
 		}
 
 		var children = new LayeredNode[kids.Count];
@@ -91,6 +92,37 @@ internal sealed partial class FlowchartElk
 			graph,
 			Option(options, "elk.layered.layering.layerConstraint") == "FIRST",
 			Option(options, "elk.portAlignment.default") == "CENTER");
+	}
+
+	/// <summary>The options <c>elk.box</c> reads, with ELK's defaults for those the node does not set.</summary>
+	private static LayeredBoxOptions EngineBox(OrderedDictionary<string, string?>? options) => new(
+		Number(Option(options, "elk.aspectRatio")),
+		Option(options, "elk.expandNodes") == "true",
+		Option(options, "elk.contentAlignment") is { } alignment ? EngineAlignment(alignment) : LayeredContentAlignment.TopLeft);
+
+	/// <summary>A value such as <c>H_CENTER V_TOP</c>: the alignments it names, among spaces, commas and brackets.</summary>
+	private static LayeredContentAlignment EngineAlignment(string value)
+	{
+		var alignment = LayeredContentAlignment.None;
+		var rest = value.AsSpan();
+		while (!rest.IsEmpty)
+		{
+			var end = rest.IndexOfAny(" ,[]");
+			var word = end < 0 ? rest : rest[..end];
+			rest = end < 0 ? [] : rest[(end + 1)..];
+			alignment |= word switch
+			{
+				"V_TOP" => LayeredContentAlignment.VTop,
+				"V_CENTER" => LayeredContentAlignment.VCenter,
+				"V_BOTTOM" => LayeredContentAlignment.VBottom,
+				"H_LEFT" => LayeredContentAlignment.HLeft,
+				"H_CENTER" => LayeredContentAlignment.HCenter,
+				"H_RIGHT" => LayeredContentAlignment.HRight,
+				_ => LayeredContentAlignment.None,
+			};
+		}
+
+		return alignment;
 	}
 
 	private static LayeredLabel EngineLabel(ElkGraphLabel label)

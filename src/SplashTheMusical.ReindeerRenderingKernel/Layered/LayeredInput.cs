@@ -30,6 +30,10 @@ internal sealed record LayeredNode(
 /// <param name="Padding">The space between the node's border and its children. 12 on every side when null.</param>
 /// <param name="MinimumSize">The least size of the node.</param>
 /// <param name="Header">The size of the node's label, which sits inside the node above its children.</param>
+/// <param name="Box">
+/// The options of <c>elk.box</c> when it lays out the node's children in place of ELK Layered, or null. Its
+/// <see cref="Padding"/> is 15 on every side when null.
+/// </param>
 internal sealed record LayeredGraphOptions(
 	LayeredDirection Direction,
 	LayeredHierarchy Hierarchy,
@@ -40,7 +44,27 @@ internal sealed record LayeredGraphOptions(
 	LayeredPadding? Padding = null,
 	double PortsSurrounding = 0,
 	(double Width, double Height)? MinimumSize = null,
-	(double Width, double Height)? Header = null);
+	(double Width, double Height)? Header = null,
+	LayeredBoxOptions? Box = null);
+
+/// <param name="AspectRatio">The <c>elk.aspectRatio</c> the rows aim at, or null for the algorithm's default.</param>
+/// <param name="ExpandNodes">Whether each row's boxes grow to the row's height and its last box to the widest row.</param>
+/// <param name="ContentAlignment">Where a box that grows keeps its children, as <c>elk.contentAlignment</c> says.</param>
+internal sealed record LayeredBoxOptions(double? AspectRatio, bool ExpandNodes, LayeredContentAlignment ContentAlignment);
+
+/// <summary><c>elk.contentAlignment</c>, a set of a vertical and a horizontal alignment.</summary>
+[Flags]
+internal enum LayeredContentAlignment
+{
+	None = 0,
+	VTop = 1,
+	VCenter = 2,
+	VBottom = 4,
+	HLeft = 8,
+	HCenter = 16,
+	HRight = 32,
+	TopLeft = VTop | HLeft,
+}
 
 internal sealed record LayeredPadding(double Top, double Left, double Bottom, double Right)
 {

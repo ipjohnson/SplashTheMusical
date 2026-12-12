@@ -60,6 +60,12 @@ internal sealed class FlowNode
 	/// <summary><c>metadata.containerType</c>, which agentflow gives a collapsed <c>flow</c>, or null.</summary>
 	public string? ContainerType { get; init; }
 
+	/// <summary>
+	/// <c>metadata.algorithm</c> of a subgraph's <c>@{ }</c> block when it is a string, such as <c>elk.box</c>, or null.
+	/// The ELK glue gives the container that algorithm when <c>resolveContainerAlgorithm</c> knows it.
+	/// </summary>
+	public string? Algorithm { get; init; }
+
 	/// <summary>The source's node, with the icon and image of a <c>@{ }</c> block. Null for a subgraph.</summary>
 	public FlowchartNode? Vertex { get; init; }
 
@@ -426,6 +432,7 @@ internal static class FlowchartData
 				IsGroup = !collapsed,
 				IsSubgraph = true,
 				DomId = subgraph.Id,
+				Algorithm = collapsed ? null : MetadataString(subgraph.Metadata, "algorithm"),
 			});
 		}
 
@@ -525,6 +532,12 @@ internal static class FlowchartData
 	}
 
 	/// <summary><c>getCompiledStyles</c>: the styles, then the text styles, of each class that is defined, trimmed.</summary>
+	/// <summary>The value of <paramref name="key"/> in a <c>@{ }</c> block's metadata when it is a string, or null.</summary>
+	private static string? MetadataString(MermaidValue? metadata, string key) =>
+		metadata is { Kind: MermaidValueKind.Mapping } mapping && mapping.Entries.TryGetValue(key, out var value) && value is { Kind: MermaidValueKind.String }
+			? value.String
+			: null;
+
 	private static List<string> CompiledStyles(Dictionary<string, FlowchartClass> classes, IReadOnlyList<string> names)
 	{
 		var compiled = new List<string>();
