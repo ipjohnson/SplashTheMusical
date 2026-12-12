@@ -1,144 +1,91 @@
-// The playground's examples, one per diagram type both STM and the page's mermaid.js draw.
+// The playground's examples. Each source is a file of ./examples, which PlaygroundExampleTests in
+// tests/SplashTheMusical.Tests/Site checks with STM, so every file there is an example of this list.
+const sources = import.meta.glob('./examples/*.mmd', { query: '?raw', import: 'default', eager: true })
+
+function example(name, file) {
+	const source = sources[`./examples/${file}.mmd`]
+	if (source === undefined) throw new Error(`The playground has no example ./examples/${file}.mmd.`)
+	return { name, file, source }
+}
+
+// One per diagram type both STM and the page's mermaid.js draw.
 export const examples = [
+	example('Flowchart', 'flowchart'),
+	example('Animated request flow', 'request-flow'),
+	example('Sequence', 'sequence'),
+	example('Class', 'class'),
+	example('State', 'state'),
+	example('ER', 'er'),
+	example('C4', 'c4'),
+	example('Requirement', 'requirement'),
+	example('Block', 'block'),
+]
+
+// One row per preset of docs/animation.md, each with the viewer's question and an example per diagram type.
+export const presets = [
 	{
-		name: 'Flowchart',
-		source: `flowchart LR
-  source[Mermaid source] --> pick{Which renderer?}
-  pick -->|.NET| stm[STM]
-  pick -->|JavaScript| mermaid[mermaid.js]
-  stm --> svg([The same SVG])
-  mermaid --> svg
-`,
+		name: 'Walk',
+		question: 'What happens, in order?',
+		examples: [
+			example('Flowchart', 'walk-flowchart'),
+			example('Sequence', 'walk-sequence'),
+			example('State', 'walk-state'),
+			example('Gantt', 'walk-gantt'),
+			example('Git graph', 'walk-gitgraph'),
+			example('Timeline', 'walk-timeline'),
+		],
 	},
 	{
-		name: 'Animated request flow',
-		source: `---
-title: Login request
-animation:
-  stepDuration: 0.8s
-  steps:
-    - show: [Client]
-    - show: [API, e1]
-      travel: e1
-      label: The browser posts the login form
-    - show: [Auth, e2]
-      travel: e2
-    - show: [DB, e3]
-      travel: e3
-      label: Find the user
-    - travel: e4
-      show: [e4]
-    - show: [e5]
-      travel: e5
-      label: Token issued
-    - show: [e6]
-      travel: e6
-      duration: 1.2s
-      label: 200 OK with the token
----
-flowchart LR
-  Client[Browser] e1@-->|POST /login| API[API gateway]
-  API e2@-->|check password| Auth[Auth service]
-  Auth e3@-->|SELECT user| DB[(Users DB)]
-  DB e4@-.->|user row| Auth
-  Auth e5@-.->|token| API
-  API e6@-.->|200 OK| Client
-`,
+		name: 'Build',
+		question: 'What is it made of?',
+		examples: [
+			example('Flowchart', 'build-flowchart'),
+			example('Class', 'build-class'),
+			example('Mindmap', 'build-mindmap'),
+			example('XY chart', 'build-xychart'),
+		],
 	},
 	{
-		name: 'Sequence',
-		source: `sequenceDiagram
-  participant Page
-  participant Worker
-  participant STM
-  Page->>Worker: source
-  Worker->>STM: Render(source)
-  STM-->>Worker: SVG
-  Worker-->>Page: SVG and timings
-  Note over Page,STM: No server takes part
-`,
+		name: 'Tour',
+		question: 'What is each part?',
+		examples: [
+			example('Flowchart', 'tour-flowchart'),
+			example('ER', 'tour-er'),
+			example('Pie', 'tour-pie'),
+			example('Kanban', 'tour-kanban'),
+		],
 	},
 	{
-		name: 'Class',
-		source: `classDiagram
-  class IMermaid {
-    <<interface>>
-    +Parse(source) MermaidDocument
-    +RenderSvg(source) string
-    +Write(document) string
-  }
-  class Mermaid {
-    +CoreModules$
-    +Default$
-  }
-  class IDiagramModule {
-    <<interface>>
-    +DiagramType string
-  }
-  IMermaid <|.. Mermaid
-  Mermaid o-- "1..*" IDiagramModule
-`,
+		name: 'Point',
+		question: 'Where should I look?',
+		examples: [
+			example('Pie', 'point-pie'),
+			example('XY chart', 'point-xychart'),
+			example('Journey', 'point-journey'),
+			example('Kanban', 'point-kanban'),
+			example('Flowchart with only', 'point-flowchart-only'),
+		],
 	},
 	{
-		name: 'State',
-		source: `stateDiagram-v2
-  [*] --> Editing
-  Editing --> Parsing: key press
-  Parsing --> Drawing: accepted
-  Parsing --> Editing: refused
-  Drawing --> Editing
-  Drawing --> [*]
-`,
+		name: 'Flow',
+		question: 'Which way does it move?',
+		examples: [
+			example('Flowchart', 'flow-flowchart'),
+			example('Flowchart with path', 'flow-flowchart-path'),
+			example('Sankey', 'flow-sankey'),
+		],
 	},
 	{
-		name: 'ER',
-		source: `erDiagram
-  CORPUS ||--|{ CASE : holds
-  CASE ||--o{ SNAPSHOT : "drawn in"
-  CASE {
-    string name
-    string source
-  }
-  SNAPSHOT {
-    string commit
-    float score
-  }
-`,
-	},
-	{
-		name: 'C4',
-		source: `C4Context
-  title A site that draws diagrams
-  Person(author, "Author", "Writes Mermaid in a document")
-  System(site, "Documentation site", "Draws each diagram with STM")
-  System_Ext(browser, "Browser", "Shows the SVG")
-  Rel(author, site, "Publishes to")
-  Rel(site, browser, "Serves SVG to")
-`,
-	},
-	{
-		name: 'Requirement',
-		source: `requirementDiagram
-  requirement parity {
-    id: 1
-    text: Draw what mermaid.js draws
-    risk: high
-    verifymethod: test
-  }
-  element corpus {
-    type: simulation
-  }
-  corpus - verifies -> parity
-`,
-	},
-	{
-		name: 'Block',
-		source: `block-beta
-  columns 3
-  source["Source"] space svg["SVG"]
-  space stm(("STM")) space
-  source --> stm
-  stm --> svg
-`,
+		name: 'Auto',
+		question: 'The preset the type gets',
+		examples: [
+			example('Flowchart', 'auto-flowchart'),
+			example('Sequence', 'auto-sequence'),
+			example('State', 'auto-state'),
+			example('Gantt', 'auto-gantt'),
+			example('Class', 'auto-class'),
+			example('Pie', 'auto-pie'),
+			example('Sankey', 'auto-sankey'),
+		],
 	},
 ]

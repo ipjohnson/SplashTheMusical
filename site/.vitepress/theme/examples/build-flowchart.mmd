@@ -1,10 +1,7 @@
 ---
+# build: the flowchart assembles in waves from its root, each node with the links into it.
 title: Checkout
-animation:
-  preset: build
-  stepDuration: 0.6s
-  loop: true
-  hold: 1.5s
+animation: build
 ---
 flowchart LR
   Cart[Cart] --> Check{Signed in?}

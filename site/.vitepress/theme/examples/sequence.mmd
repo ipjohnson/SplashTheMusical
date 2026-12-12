@@ -1,0 +1,9 @@
+sequenceDiagram
+  participant Page
+  participant Worker
+  participant STM
+  Page->>Worker: source
+  Worker->>STM: Render(source)
+  STM-->>Worker: SVG
+  Worker-->>Page: SVG and timings
+  Note over Page,STM: No server takes part

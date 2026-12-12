@@ -1,0 +1,13 @@
+---
+# walk: a playhead sweeps the plan, one stop at each start of a task.
+animation: walk
+---
+gantt
+  dateFormat YYYY-MM-DD
+  title Release
+  section Design
+  Design the API :des, 2024-01-01, 7d
+  Build the UI :ui, after des, 10d
+  section Launch
+  Write the docs :docs, after des, 14d
+  Ship :milestone, ship, after ui, 0d

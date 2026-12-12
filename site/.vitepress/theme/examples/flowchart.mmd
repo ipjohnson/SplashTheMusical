@@ -1,0 +1,6 @@
+flowchart LR
+  source[Mermaid source] --> pick{Which renderer?}
+  pick -->|.NET| stm[STM]
+  pick -->|JavaScript| mermaid[mermaid.js]
+  stm --> svg([The same SVG])
+  mermaid --> svg

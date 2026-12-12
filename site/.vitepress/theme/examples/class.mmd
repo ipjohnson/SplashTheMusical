@@ -1,0 +1,17 @@
+classDiagram
+  class IMermaid {
+    <<interface>>
+    +Parse(source) MermaidDocument
+    +RenderSvg(source) string
+    +Write(document) string
+  }
+  class Mermaid {
+    +CoreModules$
+    +Default$
+  }
+  class IDiagramModule {
+    <<interface>>
+    +DiagramType string
+  }
+  IMermaid <|.. Mermaid
+  Mermaid o-- "1..*" IDiagramModule

@@ -1,0 +1,11 @@
+---
+# tour: each wave of nodes is lit in turn while the rest dims, captioned with its labels.
+title: A service
+animation: tour
+---
+flowchart LR
+  Balancer[Load balancer] --> API1[API 1]
+  Balancer --> API2[API 2]
+  API1 --> DB[(Orders DB)]
+  API2 --> DB
+  DB --> Backup[(Nightly backup)]
