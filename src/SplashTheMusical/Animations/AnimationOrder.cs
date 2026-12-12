@@ -331,7 +331,6 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 	/// The id an edge's ends and a group's members name a node by: its source id, which an ER diagram's entity draws under
 	/// another id.
 	/// </summary>
-	/// <summary>The id the order names <paramref name="node"/> by: its source id, else its element id.</summary>
 	internal static string Key(ScopeElement node) => node.SourceId ?? node.Element.Id;
 
 	/// <summary>
