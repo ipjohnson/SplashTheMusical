@@ -16,7 +16,7 @@ internal sealed partial class AnimationReader
 	private const string TimeForms = "write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s";
 	private const string EaseForms = "write linear, ease, ease-in, ease-out, ease-in-out or cubic-bezier(x1, y1, x2, y2) with x1 and x2 from 0 to 1";
 
-	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "stepDuration", "loop", "hold", "intro", "duration", "tokens", "steps", "tracks", "marks", "endings", "highlights"];
+	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "reveal", "stepDuration", "loop", "hold", "intro", "duration", "tokens", "steps", "tracks", "marks", "endings", "highlights"];
 	private static readonly string[] PropertyNames =
 	[
 		"opacity", "translate", "scale", "fill", "stroke", "stroke-width", "dash", "travel", "role", "badge", "count", "meter",
@@ -128,7 +128,7 @@ internal sealed partial class AnimationReader
 		{
 			case MermaidValueKind.Mapping:
 				break;
-			case MermaidValueKind.String when root.Value.String is "auto" or "point" && AutoHighlights(root) is { } picked:
+			case MermaidValueKind.String when root.Value.String is "auto" or "point" && PointHighlights(root) is { } picked:
 				_hold ??= TimeSpan.Zero;
 				return ReadExpanded(root, Highlight(null, picked, new BlockParts()), null, null, null);
 			case MermaidValueKind.String when Presets.Contains(root.Value.String):
@@ -409,6 +409,22 @@ internal sealed partial class AnimationReader
 					}
 
 					break;
+				case "reveal":
+					if (!CheckPresetOption(root, key, node))
+					{
+						break;
+					}
+
+					if (node.Value.Kind == MermaidValueKind.Boolean)
+					{
+						parts.Options[key] = node;
+					}
+					else
+					{
+						Report(AnimationProblemCode.InvalidValue, node, "write reveal: true or reveal: false");
+					}
+
+					break;
 				case "preset":
 					parts.Preset = node;
 					break;
@@ -468,8 +484,8 @@ internal sealed partial class AnimationReader
 			parts.Endings = null;
 		}
 
-		// A point, or an auto that is a highlight, such as a journey's, joins the block's highlights.
-		if (parts.Preset is { Value: { Kind: MermaidValueKind.String, String: "auto" or "point" } } auto && AutoHighlights(auto) is { } picked)
+		// A point, or an auto that is a point, such as a journey's, joins the block's highlights.
+		if (parts.Preset is { Value: { Kind: MermaidValueKind.String, String: "auto" or "point" } } auto && PointHighlights(auto) is { } picked)
 		{
 			parts.Highlights = parts.Highlights is { } own
 				? own with { Value = MermaidValue.FromItems([.. picked.Value.Items, .. own.Value.Items]) }

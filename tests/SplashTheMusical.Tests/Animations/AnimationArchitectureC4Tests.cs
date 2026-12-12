@@ -68,13 +68,12 @@ public class AnimationArchitectureC4Tests
 	}
 
 	[Test]
-	public void ArchitectureAutoFlowsTheLongestPathAndBuildRevealsBreadthFirst()
+	public void ArchitectureAutoWalksEachEdgeAndBuildRevealsBreadthFirst()
 	{
-		Tracks(
-			Animate("auto", Architecture),
-			"gateway-->hub dash 0s=[9 5]@0, 1s=[9 5]@-42",
-			"hub-->server dash 0s=[9 5]@0, 1s=[9 5]@-42",
-			"server-->db dash 0s=[9 5]@0, 1s=[9 5]@-42");
+		var auto = Animate("auto", Architecture);
+		auto.Problems.Should().BeEmpty($"{string.Join('\n', auto.Problems)}");
+		auto.Tracks.Select(t => t.Property).Distinct().Should().Equal([AnimationProperty.Opacity, AnimationProperty.Travel]);
+		auto.Steps.Should().Equal(Animate("walk", Architecture).Steps);
 
 		var build = Animate("build", Architecture);
 		var shown = build.Tracks.Select(t => $"{t.Target}@{t.Begin.TotalSeconds}").ToList();
@@ -124,14 +123,16 @@ public class AnimationArchitectureC4Tests
 	}
 
 	[Test]
-	public void OtherC4DiagramsNameARelationByItsEndsAndFlowTheLongestPath()
+	public void OtherC4DiagramsNameARelationByItsEndsAndWalkTheirRelations()
 	{
 		Animate("steps:\n  - travel: Customer -> Banking System |Uses|", Context).Tracks.Single().Elements.Select(e => e.Id).Should().Equal(["rel:1"]);
 		var numbered = Animate("steps:\n  - show: 1..2", Context).Problems.Single();
 		numbered.Code.Should().Be(AnimationProblemCode.UnknownTarget);
 		numbered.Message.Should().StartWith("'1..2' names no element, boundary or relation of the C4 diagram");
 
-		Animate("auto", Context).Tracks.Select(t => t.Target).Should().Equal(["customer-->banking", "banking-->mail"]);
+		var auto = Animate("auto", Context);
+		auto.Tracks.Select(t => t.Property).Distinct().Should().Equal([AnimationProperty.Opacity, AnimationProperty.Travel]);
+		auto.Steps.Should().Equal(Animate("walk", Context).Steps);
 	}
 
 	[Test]

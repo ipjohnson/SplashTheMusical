@@ -15,9 +15,11 @@ public sealed class JourneyModule : DiagramModule<JourneyDocument, JourneyLayout
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => JourneyAnimation.Order((JourneyDocument)document, scope);
 
-	/// <remarks>No steps, and the lowest-scored tasks ringed as failures, breathing.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
-		scope.Lowest.Count > 0 ? new(AnimationAuto.Lowest) : null;
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "point";
+
+	/// <remarks>The lowest-scored tasks as a failure.</remarks>
+	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope) =>
+		scope.Lowest.Count > 0 ? PointPick.Lowest : null;
 
 	/// <remarks>A task has its card's fill. A section has none of its own here.</remarks>
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)

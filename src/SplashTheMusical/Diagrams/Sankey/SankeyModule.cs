@@ -17,9 +17,11 @@ public sealed class SankeyModule : DiagramModule<SankeyDocument, SankeyLayout>, 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
 		AnimationOrder.Graph(scope, scope.Children, from);
 
-	/// <remarks>No steps, and the biggest flows lit, with a sheen running along them.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) =>
-		scope.Biggest.Count > 0 ? new(AnimationAuto.Highlight) { Lit = scope.Biggest } : new("build");
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "flow";
+
+	/// <remarks>The biggest flows lit, with a sheen running along them.</remarks>
+	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope) =>
+		PointPick.Of(scope.Biggest);
 
 	/// <remarks>A node has its rect's fill, and a flow its path, its width and its stroke, or its source's colour under a gradient.</remarks>
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>

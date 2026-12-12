@@ -19,7 +19,7 @@ public sealed class RequirementModule : DiagramModule<RequirementDocument, Requi
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
 		AnimationOrder.Graph(scope, new Dictionary<string, IReadOnlyList<string>>(), from);
 
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.GraphAuto(scope, from);
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "build";
 
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
 	{

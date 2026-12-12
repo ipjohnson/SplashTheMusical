@@ -17,8 +17,7 @@ public sealed class GitModule : DiagramModule<GitDocument, GitLayout>, IDiagramS
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Landing(scope, from);
 
-	/// <remarks>A git graph plays each commit in the order it lands.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => new("play");
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "walk";
 
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		GitAnimation.Target((GitLayout)layout, context.Config, element);

@@ -16,12 +16,13 @@ public sealed class VennModule : DiagramModule<VennDocument, VennLayout>, IDiagr
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => VennAnimation.Order((VennDocument)document, scope);
 
-	/// <remarks>No steps, and the labelled overlaps ringed and breathing, or else the biggest sets.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from)
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "point";
+
+	/// <remarks>The labelled overlaps ringed and breathing, or else the biggest sets.</remarks>
+	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope)
 	{
 		IReadOnlyList<ScopeElement> labelled = [.. scope.Regions.Where(r => r.Label.Length > 0)];
-		var lit = labelled.Count > 0 ? labelled : scope.Biggest;
-		return lit.Count > 0 ? new(AnimationAuto.Highlight) { Lit = lit } : new("build");
+		return PointPick.Of(labelled.Count > 0 ? labelled : scope.Biggest);
 	}
 
 	/// <remarks>A set's circle has its fill and stroke. An overlap has neither of its own.</remarks>

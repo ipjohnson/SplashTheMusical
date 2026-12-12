@@ -88,13 +88,9 @@ public class AnimationBlockUsecaseAgentflowTests
 	}
 
 	[Test]
-	public void ABlockAutoFlowsTheLongestPathAndAComposite()
+	public void ABlockAutoWalksEachEdgeAndBuildShowsAComposite()
 	{
-		Tracks(Animate("auto", Block),
-			"Client-->API dash 0s=[9 5]@0, 1s=[9 5]@-42",
-			"API-->Queue dash 0s=[9 5]@0, 1s=[9 5]@-42",
-			"Queue-->Worker dash 0s=[9 5]@0, 1s=[9 5]@-42",
-			"Worker-->DB dash 0s=[9 5]@0, 1s=[9 5]@-42");
+		Walks(Animate("auto", Block), Animate("walk", Block));
 
 		// A composite block is a group, which comes with its first block.
 		var build = Mermaid.Default.Parse(Source("build", Composite)).Animation!;
@@ -114,9 +110,7 @@ public class AnimationBlockUsecaseAgentflowTests
 			("Track", "Track"),
 			("Support-->Track", "edge-3"),
 		]);
-		Tracks(Animate("auto", Usecase),
-			"Customer-->Checkout dash 0s=[9 5]@0, 1s=[9 5]@-42",
-			"Checkout-->Browse dash 0s=[9 5]@0, 1s=[9 5]@-42");
+		Walks(Animate("auto", Usecase), Animate("walk", Usecase));
 
 		// A boundary is a group, which comes with its first member.
 		Shown(Mermaid.Default.Parse(Source("build", Usecase)).Animation!).Should().Equal(
@@ -136,9 +130,7 @@ public class AnimationBlockUsecaseAgentflowTests
 			("check-->ok", "L_check_ok_0"),
 			("ok-->publish", "L_ok_publish_0"),
 		]);
-		Tracks(Animate("auto", Agentflow),
-			"brief-->writer dash 0s=[9 5]@0, 1s=[9 5]@-42",
-			"writer-->reviewer dash 0s=[9 5]@0, 1s=[9 5]@-42");
+		Walks(Animate("auto", Agentflow), Animate("walk", Agentflow));
 
 		// A collapsed flow is a node that hides what it holds, and an edge to what it hides runs to it.
 		var collapsed = Animate("steps:\n  - travel: Pattern Research -> Review Agent", Collapsed);
@@ -279,5 +271,13 @@ public class AnimationBlockUsecaseAgentflowTests
 		}
 
 		return count;
+	}
+
+	/// <summary>Checks that <paramref name="auto"/> shows and travels each link as <paramref name="walk"/> does.</summary>
+	private static void Walks(DiagramAnimation auto, DiagramAnimation walk)
+	{
+		auto.Problems.Should().BeEmpty($"{string.Join('\n', auto.Problems)}");
+		auto.Tracks.Select(t => t.Property).Distinct().Should().Equal([AnimationProperty.Opacity, AnimationProperty.Travel]);
+		auto.Steps.Should().Equal(walk.Steps);
 	}
 }

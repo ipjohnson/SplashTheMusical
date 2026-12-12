@@ -18,8 +18,7 @@ public sealed class EventModelingModule : DiagramModule<EventModelingDocument, E
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => EventModelingAnimation.Order(scope);
 
-	/// <remarks><c>build</c>: the frames from the left, each with the relations into it.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => new("build");
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "build";
 
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		EventModelingAnimation.Target((EventModelingLayout)layout, element);

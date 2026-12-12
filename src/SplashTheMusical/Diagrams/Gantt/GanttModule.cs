@@ -16,8 +16,7 @@ public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>, IDi
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => GanttAnimation.Order((GanttDocument)document, scope);
 
-	/// <remarks>A sweep through the whole plan, a step per position of the natural order.</remarks>
-	AnimationAuto? IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope, string? from) => scope.Plan is null ? null : new(AnimationAuto.Sweep);
+	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "walk";
 
 	/// <remarks>A task has its bar's fill and border, as its classes give them in the theme. A section has neither.</remarks>
 	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
