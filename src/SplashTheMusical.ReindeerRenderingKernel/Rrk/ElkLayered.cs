@@ -13,9 +13,10 @@ namespace SplashTheMusical.Layout.Rrk;
 /// <see cref="SortByInputModelProcessor"/>, <see cref="InLayerConstraintProcessor"/>, <see cref="LongEdgeJoiner"/>,
 /// <see cref="LabelAndNodeSizeProcessor"/>, <see cref="InnermostNodeMarginCalculator"/>,
 /// <see cref="LayerSizeAndGraphHeightCalculator"/>, the centre label processors <see cref="LabelDummySwitcher"/>,
-/// <see cref="LabelSideSelector"/> and <see cref="LabelDummyRemover"/>, and P5, <see cref="OrthogonalEdgeRouter"/>, and
-/// P1 and P2 with the processors round them: <see cref="EdgeAndLayerConstraintEdgeReverser"/>,
-/// <see cref="DepthFirstCycleBreaker"/>,
+/// <see cref="LabelSideSelector"/> and <see cref="LabelDummyRemover"/>, P5, <see cref="OrthogonalEdgeRouter"/>, the end
+/// label processors <see cref="EndLabelPreprocessor"/>, <see cref="EndLabelSorter"/> and
+/// <see cref="EndLabelPostprocessor"/>, and P1 and P2 with the processors round them:
+/// <see cref="EdgeAndLayerConstraintEdgeReverser"/>, <see cref="DepthFirstCycleBreaker"/>,
 /// <see cref="LabelDummyInserter"/>, <see cref="LayerConstraintPreprocessor"/>, <see cref="NetworkSimplexLayerer"/>,
 /// <see cref="LayerConstraintPostprocessor"/> and <see cref="ReversedEdgeRestorer"/>, the hiding half of
 /// <see cref="SelfLoopPreProcessor"/>, P3, <see cref="LayerSweepCrossingMinimizer"/>, and P4, <see cref="BKNodePlacer"/>.
@@ -51,6 +52,10 @@ internal sealed class ElkLayered
 	private readonly ReversedEdgeRestorer _reversedEdgeRestorer = new ReversedEdgeRestorer();
 	private readonly SelfLoopPreProcessor _selfLoopPreProcessor = new SelfLoopPreProcessor();
 	private readonly OrthogonalEdgeRouter _edgeRouter;
+	private readonly RrkScratch _scratch;
+	private readonly EndLabelPreprocessor _endLabelPreprocessor = new EndLabelPreprocessor();
+	private readonly EndLabelSorter _endLabelSorter;
+	private readonly EndLabelPostprocessor _endLabelPostprocessor;
 
 	/// <summary>The processor that sorts by model order, whose trace a test reads.</summary>
 	public readonly SortByInputModelProcessor SortByInputModel;
@@ -77,8 +82,11 @@ internal sealed class ElkLayered
 
 	public ElkLayered(RrkScratch scratch)
 	{
+		_scratch = scratch;
 		_portListSorter = new PortListSorter(scratch);
 		_edgeRouter = new OrthogonalEdgeRouter(scratch);
+		_endLabelSorter = new EndLabelSorter(scratch);
+		_endLabelPostprocessor = new EndLabelPostprocessor(scratch);
 		SortByInputModel = new SortByInputModelProcessor(scratch);
 		NodePlacer = new BKNodePlacer(scratch);
 		CrossingMinimizer = new LayerSweepCrossingMinimizer(scratch);
@@ -327,6 +335,15 @@ internal sealed class ElkLayered
 				break;
 			case LayoutProcessor.LabelDummyRemover:
 				LabelDummyRemover.Process(model, graph);
+				break;
+			case LayoutProcessor.EndLabelPreprocessor:
+				_endLabelPreprocessor.Process(_scratch, graph);
+				break;
+			case LayoutProcessor.EndLabelSorter:
+				_endLabelSorter.Process(graph);
+				break;
+			case LayoutProcessor.EndLabelPostprocessor:
+				_endLabelPostprocessor.Process(graph);
 				break;
 		}
 

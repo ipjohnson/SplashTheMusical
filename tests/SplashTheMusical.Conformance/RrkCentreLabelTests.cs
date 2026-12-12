@@ -39,7 +39,7 @@ public sealed class RrkCentreLabelTests
 		var rounded = new HashSet<string>(StringComparer.Ordinal);
 		var failed = new HashSet<string>(StringComparer.Ordinal);
 		var stats = new Stats();
-		var withoutElksRoutes = RrkRouteTests.ListedCases(RrkRouteTests.RandomIssue, RrkRouteTests.EndLabelIssue, RrkRouteTests.SelfLoopIssue);
+		var withoutElksRoutes = RrkRouteTests.ListedCases(RrkRouteTests.RandomIssue, RrkRouteTests.SelfLoopIssue);
 		var listed = ListedRoundedCases();
 		foreach (var (name, record) in RrkCall.Records())
 		{
