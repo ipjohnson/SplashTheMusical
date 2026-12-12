@@ -47,13 +47,14 @@ A preset is a whole story, named by what the viewer learns. Each type tells it w
 | Preset | What it does |
 |---|---|
 | `auto` | The preset of the type, as above. Use it when the user asks for animation and nothing more. |
-| `walk` | What happens, in order: one hop per step. A dot along each link in source order, each message or C4 dynamic relation drawn in turn, a run of each state transition, a gantt chart's sweep, each commit of a git graph landing, or each period of a timeline or task of a journey arriving. |
+| `walk` | What happens, in order: one hop per step. On a type with links the diagram appears as the request reaches it: a dot along each link in source order, with the link and the node it reaches appearing as it arrives, each message or C4 dynamic relation drawn in turn, a run of each state transition, a gantt chart's sweep, each commit of a git graph landing, or each period of a timeline or task of a journey arriving. |
 | `build` | What it is made of: starts empty and shows the diagram piece by piece. It tells no story, so prefer steps. |
 | `tour` | What each part is: each part in turn is lit and raised while the rest dims, captioned with its label, and the last step ends with the whole diagram undimmed. A part is the nodes of one position on a graph type, a mindmap, a tree view or a sankey, one message with its two participants on a sequence or ZenUML diagram, one column with its cards on a kanban board, one entry of a chart, treemap, Venn diagram or packet, one task or period of a gantt chart, timeline or journey, and else one position of the natural order. |
 | `point` | Where to look: no steps, and a standing highlight on what the data picks on a journey, kanban board, mindmap or tree view root, chart, treemap, Venn diagram, packet or sankey diagram. Other types have nothing for it to pick. |
 | `flow` | Which way it moves: dashes marching along every edge, or along a Wardley map's longest chain of links. |
 
-A preset takes `path: A -> B -> C` to run only along that route, and `stepDuration`, `loop: false` and `hold`.
+A preset takes `path: A -> B -> C` to run only along that route, and `stepDuration`, `loop: false` and `hold`. `walk` takes
+`reveal: false` to keep the whole diagram on screen and only run a dot along each link or message.
 
 A step names one or more actions, which run together. Pick each by what it should say:
 

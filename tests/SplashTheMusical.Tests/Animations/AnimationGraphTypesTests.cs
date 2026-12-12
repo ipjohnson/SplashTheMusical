@@ -174,15 +174,16 @@ public class AnimationGraphTypesTests
 	{
 		var animated = Render("animation: walk", Er);
 
-		animated.Animation!.Steps.Select(s => s.Label).Should().Equal(["places", "contains"]);
-		var moving = SvgDocuments.Checked(animated.FrameAt(TimeSpan.FromSeconds(0.5)));
+		animated.Animation!.Steps.Skip(1).Select(s => s.Label).Should().Equal(["places", "contains"]);
+		var moving = SvgDocuments.Checked(animated.FrameAt(TimeSpan.FromSeconds(1.5)));
 		// The cardinality markers draw circles of their own, so a travel's dot is the circle of radius 4.
 		Count(moving, "r=\"4\"").Should().Be(1);
 		Count(moving, "stroke-width=\"4\" stroke-opacity=\"0.6\"").Should().Be(1);
-		var first = SvgDocuments.Checked(animated.FrameAtStep(0));
+		var first = SvgDocuments.Checked(animated.FrameAtStep(1));
 		Count(first, "r=\"4\"").Should().Be(0);
 		Count(first, "stroke-width=\"4\" stroke-opacity=\"0.6\"").Should().Be(1);
-		Hidden(first).Should().BeEmpty();
+		Hidden(first).Should().Contain("contains", $"{string.Join(" | ", Hidden(first))}");
+		Hidden(animated.FrameAtStep(2)).Should().BeEmpty();
 	}
 
 	[Test]

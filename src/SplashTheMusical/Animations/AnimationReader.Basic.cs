@@ -374,6 +374,8 @@ internal sealed partial class AnimationReader
 			path = PathOf(route);
 		}
 
+		var reveal = ReadReveal(options, name, kind);
+
 		var order = _order!.Natural(from);
 		bool Keep(ScopeElement element) => only is null || only.Contains(element.Element);
 
@@ -458,6 +460,9 @@ internal sealed partial class AnimationReader
 				}
 
 				break;
+			case WalkTravel when reveal:
+				steps.AddRange(RevealSteps(node, order, path, Keep, Hop));
+				break;
 			case WalkTravel when path is not null:
 				foreach (var hop in path.Hops)
 				{
@@ -480,7 +485,15 @@ internal sealed partial class AnimationReader
 			case WalkPlay when path is not null:
 				foreach (var hop in path.Hops)
 				{
-					StepOf(ActionKind.Play, Hop(hop));
+					StepOf(reveal ? ActionKind.Play : ActionKind.Travel, Hop(hop));
+				}
+
+				break;
+			case WalkPlay when _scope.Sequence && !reveal:
+				foreach (var position in order.Positions)
+				{
+					_checkpoint.Check();
+					Step(ActionKind.Travel, position.Where(e => e.Element.Kind == AnimationElementKind.Message));
 				}
 
 				break;
@@ -600,6 +613,155 @@ internal sealed partial class AnimationReader
 		}
 
 		return steps;
+	}
+
+	/// <summary>
+	/// Whether <c>walk</c> shows what each hop reaches, as the option <c>reveal</c> gives it, or <c>true</c> without
+	/// it. It applies where the preset's steps, <paramref name="kind"/>, travel links in source order or play a sequence
+	/// diagram's messages, and is reported on another preset or type.
+	/// </summary>
+	private bool ReadReveal(Dictionary<string, Node> options, string preset, string kind)
+	{
+		if (!options.TryGetValue("reveal", out var node))
+		{
+			return true;
+		}
+
+		if (kind == WalkTravel || (kind == WalkPlay && _scope.Sequence))
+		{
+			return node.Value.Boolean;
+		}
+
+		var message = preset == "walk"
+			? $"walk on a {_scope.TypeName} travels no links, so 'reveal' does not apply: remove it"
+			: $"'reveal' applies only to walk: remove it, or write preset: walk";
+		Report(AnimationProblemCode.OptionNotApplicable, node, message, onKey: true);
+		return true;
+	}
+
+	/// <summary>
+	/// The steps of a <c>walk</c> that reveals a graph as the request reaches it: a <c>show</c> of the first hop's source,
+	/// then per hop a <c>travel</c> of its links with a <c>show</c> of each of its ends not on screen yet and of the
+	/// links. The hops are the links in source order, parallel links without an id together, or the hops of
+	/// <paramref name="path"/>. A group shows with its first member. A node no hop reaches stays on screen from the
+	/// start, and so does a group with such a member.
+	/// </summary>
+	private List<StepDraft> RevealSteps(Node node, AnimationOrder order, PathDraft? path, Func<ScopeElement, bool> keep, Func<ScopeHop, List<TargetDraft>> hopTargets)
+	{
+		var hops = new List<(List<TargetDraft> Links, ScopeElement? From, ScopeElement? To)>();
+		if (path is not null)
+		{
+			hops.AddRange(path.Hops.Select(h => (hopTargets(h), (ScopeElement?)h.From, (ScopeElement?)h.To)));
+		}
+		else
+		{
+			var traced = new HashSet<string>(StringComparer.Ordinal);
+			foreach (var edge in order.Edges)
+			{
+				_checkpoint.Check();
+				if (traced.Add(TargetOf(edge)))
+				{
+					hops.Add((Targets(new[] { edge }.Where(keep)), Find(edge.From), Find(edge.To)));
+				}
+			}
+		}
+
+		hops.RemoveAll(h => h.Links.Count == 0);
+		var steps = new List<StepDraft>();
+		if (hops.Count == 0)
+		{
+			return steps;
+		}
+
+		var ends = new HashSet<AnimationElement>();
+		foreach (var (_, from, to) in hops)
+		{
+			foreach (var end in new[] { from, to })
+			{
+				if (end is not null && keep(end))
+				{
+					ends.Add(end.Element);
+				}
+			}
+		}
+
+		var members = order.Groups
+			.GroupBy(p => p.Value, p => p.Key, StringComparer.Ordinal)
+			.ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
+		var hiddenGroups = new Dictionary<string, bool>(StringComparer.Ordinal);
+		var onScreen = new HashSet<AnimationElement>();
+
+		var intro = Targets(Reached(hops[0].From, null));
+		if (intro.Count > 0)
+		{
+			steps.Add(new StepDraft(node, null, null, [new ActionDraft(ActionKind.Show, node, intro)]));
+		}
+
+		foreach (var (links, from, to) in hops)
+		{
+			_checkpoint.Check();
+			var actions = new List<ActionDraft> { new(ActionKind.Travel, node, links) };
+			if (Targets([.. Reached(from, to), .. links.SelectMany(t => t.Elements)]) is { Count: > 0 } shown)
+			{
+				actions.Add(new ActionDraft(ActionKind.Show, node, shown));
+			}
+
+			steps.Add(new StepDraft(node, null, null, actions));
+		}
+
+		return steps;
+
+		ScopeElement? Find(string? id) => id is null ? null : _scope.Find(id);
+
+		// The ends a hop reaches that are not on screen yet, each followed by the groups it is the first member of to show.
+		List<ScopeElement> Reached(ScopeElement? first, ScopeElement? second)
+		{
+			var reached = new List<ScopeElement>();
+			foreach (var end in new[] { first, second })
+			{
+				var element = end;
+				for (var depth = 0; element is not null && depth < 64; depth++)
+				{
+					if (Hidden(element, 0) && onScreen.Add(element.Element))
+					{
+						reached.Add(element);
+					}
+
+					element = Find(order.Groups.GetValueOrDefault(AnimationOrder.Key(element)));
+				}
+			}
+
+			return reached;
+		}
+
+		// Whether the element is hidden until a hop reaches it: an end of a hop, or a group whose members all are.
+		bool Hidden(ScopeElement element, int depth)
+		{
+			if (element.Element.Kind != AnimationElementKind.Group)
+			{
+				return ends.Contains(element.Element);
+			}
+
+			var key = AnimationOrder.Key(element);
+			if (hiddenGroups.TryGetValue(key, out var known))
+			{
+				return known;
+			}
+
+			var hidden = keep(element) && depth < 64;
+			var any = ends.Contains(element.Element);
+			foreach (var member in members.GetValueOrDefault(key) ?? [])
+			{
+				if (hidden && Find(member) is { } child)
+				{
+					hidden = Hidden(child, depth + 1);
+					any = true;
+				}
+			}
+
+			hiddenGroups[key] = hidden && any;
+			return hidden && any;
+		}
 	}
 
 	/// <summary>

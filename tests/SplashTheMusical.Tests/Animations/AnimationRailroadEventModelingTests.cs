@@ -129,7 +129,7 @@ public class AnimationRailroadEventModelingTests
 			"05", "Stream: Inventory", "relation-4",
 			"06", "Stream: Inventory (2)", "relation-5", "relation-6",
 		]);
-		Animate("walk", Cart).Tracks.Select(t => t.Target).Should().Equal(["01-->02", "02-->03", "03-->04", "02-->05", "02-->06", "05-->06"]);
+		Animate("walk", Cart).Tracks.Where(t => t.Travel is not null).Select(t => t.Target).Should().Equal(["01-->02", "02-->03", "03-->04", "02-->05", "02-->06", "05-->06"]);
 	}
 
 	[Test]
