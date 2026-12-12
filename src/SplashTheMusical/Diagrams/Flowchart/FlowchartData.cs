@@ -531,13 +531,13 @@ internal static class FlowchartData
 		return (nodes, edges);
 	}
 
-	/// <summary><c>getCompiledStyles</c>: the styles, then the text styles, of each class that is defined, trimmed.</summary>
 	/// <summary>The value of <paramref name="key"/> in a <c>@{ }</c> block's metadata when it is a string, or null.</summary>
 	private static string? MetadataString(MermaidValue? metadata, string key) =>
 		metadata is { Kind: MermaidValueKind.Mapping } mapping && mapping.Entries.TryGetValue(key, out var value) && value is { Kind: MermaidValueKind.String }
 			? value.String
 			: null;
 
+	/// <summary><c>getCompiledStyles</c>: the styles, then the text styles, of each class that is defined, trimmed.</summary>
 	private static List<string> CompiledStyles(Dictionary<string, FlowchartClass> classes, IReadOnlyList<string> names)
 	{
 		var compiled = new List<string>();
