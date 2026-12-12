@@ -28,6 +28,10 @@
 #
 # RrkAlignmentTests reads no lines: every flat call has the four sizes of BKNodePlacer's layouts that ELK logs, and the
 # test fails on a call that misses one.
+#
+# RrkFlatTests reads no lines: every flat call without a self loop has ELK's numbers when the new engine lays it out
+# from ELK's input with no stage held, and the test fails on a call that differs. The calls below are listed for the
+# tests that hold a stage at ELK's logged state, not for the assembled engine.
 bug #720 the ends across the layers round with BKNodePlacer's balanced places, which ELK does not log
 class/gh-ghackenberg-course-maui-aspnet-1
 class/gh-mdbabumiamssm-llms-universal-life-science-and-clinical-skills--1
