@@ -106,7 +106,7 @@ internal sealed partial class FlowchartElk
 	private const double RectpackingContainerPadding = 10;
 
 	/// <summary><c>CONTAINER_ALGORITHMS</c>: the ELK algorithms a container may select through <c>@{ algorithm: … }</c>.</summary>
-	private static readonly string[] ContainerAlgorithms =
+	internal static readonly string[] ContainerAlgorithms =
 		["elk.layered", "elk.box", "elk.rectpacking", "elk.stress", "elk.force", "elk.mrtree", "elk.radial", "elk.sporeOverlap"];
 
 	/// <summary><c>RECTPACKING_OPTIONS</c>, in their order.</summary>
@@ -652,7 +652,7 @@ internal sealed partial class FlowchartElk
 		options["elk.layered.cycleBreaking.strategy"] = elk.CycleBreakingStrategy ?? preset.CycleBreaking;
 		options["elk.layered.nodePlacement.networkSimplex.nodeFlexibility"] = "PORT_POSITION";
 		options["elk.spacing.portsSurrounding"] = PortsSurrounding;
-		if (ResolveContainerAlgorithm(node.Algorithm) is { } container)
+		if (ResolveContainerAlgorithm(node) is { } container)
 		{
 			var (labelW, labelH) = LabelData(node);
 			var minWidth = labelW + (2 * node.Padding);
@@ -687,9 +687,16 @@ internal sealed partial class FlowchartElk
 		return options;
 	}
 
+	/// <summary>
+	/// The place of <paramref name="requested"/> in <see cref="ContainerAlgorithms"/> plus one, or 0 when it is null or
+	/// not there.
+	/// </summary>
+	internal static byte ContainerAlgorithmOf(string? requested) =>
+		requested is null ? (byte)0 : (byte)(Array.IndexOf(ContainerAlgorithms, requested) + 1);
+
 	/// <summary><c>resolveContainerAlgorithm</c>: the algorithm a container asks for when ELK knows it, or null.</summary>
-	private static string? ResolveContainerAlgorithm(string? requested) =>
-		requested is not null && Array.IndexOf(ContainerAlgorithms, requested) >= 0 ? requested : null;
+	private static string? ResolveContainerAlgorithm(FlowNode node) =>
+		node.ContainerAlgorithm == 0 ? null : ContainerAlgorithms[node.ContainerAlgorithm - 1];
 
 	private static string ContainerPaddingValue(double top, double side) =>
 		"[top=" + JsNumber.ToString(top) + ",left=" + JsNumber.ToString(side) + ",bottom=" + JsNumber.ToString(side) + ",right=" + JsNumber.ToString(side) + "]";
@@ -717,18 +724,19 @@ internal sealed partial class FlowchartElk
 			node.LayoutOptions ??= new(StringComparer.Ordinal);
 
 			// A container with an algorithm of its own takes no edge across its border, so it goes back to a plain subgraph.
-			if (node.LayoutOptions.GetValueOrDefault("elk.hierarchyHandling") == "SEPARATE_CHILDREN" && ResolveContainerAlgorithm(node.Node!.Algorithm) is not null)
+			var source = node.Node!;
+			if (node.LayoutOptions.GetValueOrDefault("elk.hierarchyHandling") == "SEPARATE_CHILDREN" && ResolveContainerAlgorithm(source) is not null)
 			{
 				ClearContainerAlgorithmOptions(node.LayoutOptions);
-				if (PaintsTitle(node.Node.Shape))
+				if (PaintsTitle(source.Shape))
 				{
 					node.LayoutOptions["nodeSize.constraints"] = "[MINIMUM_SIZE, NODE_LABELS]";
-					node.LayoutOptions["nodeSize.minimum"] = "(" + JsNumber.ToString(GroupTitleLabelWidth(node) + node.Node.Padding) + ", 0)";
+					node.LayoutOptions["nodeSize.minimum"] = "(" + JsNumber.ToString(GroupTitleLabelWidth(node) + source.Padding) + ", 0)";
 				}
 			}
 
 			node.LayoutOptions["elk.hierarchyHandling"] = "INCLUDE_CHILDREN";
-			if (node.Id == ancestorId || ParentOf(node.Node!) is not { } parent)
+			if (node.Id == ancestorId || ParentOf(source) is not { } parent)
 			{
 				return;
 			}

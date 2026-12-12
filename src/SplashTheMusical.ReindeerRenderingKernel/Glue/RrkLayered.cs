@@ -134,7 +134,7 @@ internal static class RrkLayered
 				graph.SetMinimumSize(id, minimum.Width, minimum.Height);
 			if (options.Header is { } header)
 				graph.SetNodeLabel(id, header.Width, header.Height);
-			if (options.Box is { } box)
+			if (options is LayeredBoxOptions box)
 			{
 				graph.SetBox(id);
 				if (box.AspectRatio is { } ratio)

@@ -74,8 +74,11 @@ internal sealed partial class FlowchartElk
 				Option(options, "elk.padding") is { } padding ? EnginePadding(padding) : null,
 				Option(options, "elk.spacing.portsSurrounding") is { } ports ? EnginePadding(ports).Top : 0,
 				Option(options, "nodeSize.minimum") is { } minimum ? Pair(minimum) : null,
-				Option(options, "nodeLabels.placement") is not null && node.Labels.Count > 0 ? (node.Labels[0].Width, node.Labels[0].Height) : null,
-				Option(options, "elk.algorithm") == "elk.box" ? EngineBox(options) : null);
+				Option(options, "nodeLabels.placement") is not null && node.Labels.Count > 0 ? (node.Labels[0].Width, node.Labels[0].Height) : null);
+			if (Option(options, "elk.algorithm") == "elk.box")
+			{
+				graph = EngineBox(graph, options);
+			}
 		}
 
 		var children = new LayeredNode[kids.Count];
@@ -95,7 +98,8 @@ internal sealed partial class FlowchartElk
 	}
 
 	/// <summary>The options <c>elk.box</c> reads, with ELK's defaults for those the node does not set.</summary>
-	private static LayeredBoxOptions EngineBox(OrderedDictionary<string, string?>? options) => new(
+	private static LayeredBoxOptions EngineBox(LayeredGraphOptions graph, OrderedDictionary<string, string?>? options) => new(
+		graph,
 		Number(Option(options, "elk.aspectRatio")),
 		Option(options, "elk.expandNodes") == "true",
 		Option(options, "elk.contentAlignment") is { } alignment ? EngineAlignment(alignment) : LayeredContentAlignment.TopLeft);

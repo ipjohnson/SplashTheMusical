@@ -147,7 +147,7 @@ public sealed class RrkBoxTests
 
 	private static readonly LayeredGraphOptions Layered = new(LayeredDirection.Down, LayeredHierarchy.IncludeChildren, 40);
 
-	private static readonly LayeredBoxOptions BoxOptions = new(null, false, LayeredContentAlignment.TopLeft);
+	private static readonly LayeredBoxOptions BoxOptions = new(Layered, null, false, LayeredContentAlignment.TopLeft);
 
 	private static LayeredNode Leaf(string id) => new(id, 152, 45, []);
 
@@ -158,7 +158,7 @@ public sealed class RrkBoxTests
 	public void ABoxRootPlacesItsChildrenAndRoutesNoEdge()
 	{
 		// The numbers of flowchart/e2e-flowchart-nightly-check-elk-container-algorithms-elk-box-layout-with-edges.
-		var root = new LayeredNode("root", 0, 0, [Leaf("A"), Leaf("B"), Leaf("C")], Layered with { Box = BoxOptions });
+		var root = new LayeredNode("root", 0, 0, [Leaf("A"), Leaf("B"), Leaf("C")], BoxOptions);
 		var input = new LayeredInput(root, [Edge("A", "B", 48.265625), Edge("B", "C"), Edge("A", "C")]);
 
 		var layout = LayeredEngine.Run(input);
@@ -177,16 +177,19 @@ public sealed class RrkBoxTests
 	[Test]
 	public void ABoxContainerIsALeafOfItsSizeToTheLayeredRunRoundIt()
 	{
-		var container = Layered with
-		{
-			Hierarchy = LayeredHierarchy.SeparateChildren,
-			SpacingBase = 24,
-			NodeNode = 50,
-			Padding = new LayeredPadding(34, 15, 15, 15),
-			MinimumSize = (70.484375, 49),
-			Header = (54.484375, 19),
-			Box = new LayeredBoxOptions(2, true, LayeredContentAlignment.HCenter | LayeredContentAlignment.VTop),
-		};
+		var container = new LayeredBoxOptions(
+			Layered with
+			{
+				Hierarchy = LayeredHierarchy.SeparateChildren,
+				SpacingBase = 24,
+				NodeNode = 50,
+				Padding = new LayeredPadding(34, 15, 15, 15),
+				MinimumSize = (70.484375, 49),
+				Header = (54.484375, 19),
+			},
+			2,
+			true,
+			LayeredContentAlignment.HCenter | LayeredContentAlignment.VTop);
 		var grp = new LayeredNode("grp", 0, 0, [Leaf("a"), Leaf("b"), Leaf("c")], container);
 		var input = new LayeredInput(new LayeredNode("root", 0, 0, [grp, Leaf("start"), Leaf("done")], Layered), [Edge("start", "grp"), Edge("grp", "done"), Edge("a", "b")]);
 
@@ -209,7 +212,7 @@ public sealed class RrkBoxTests
 	{
 		var inner = Layered with { Padding = new LayeredPadding(24, 24, 24, 24) };
 		var group = new LayeredNode("G", 0, 0, [Leaf("x"), Leaf("y")], inner);
-		var input = new LayeredInput(new LayeredNode("root", 0, 0, [group, Leaf("A")], Layered with { Box = BoxOptions }), [Edge("x", "y")]);
+		var input = new LayeredInput(new LayeredNode("root", 0, 0, [group, Leaf("A")], BoxOptions), [Edge("x", "y")]);
 		var alone = LayeredEngine.Run(new LayeredInput(group, [Edge("x", "y")]));
 
 		var layout = LayeredEngine.Run(input);

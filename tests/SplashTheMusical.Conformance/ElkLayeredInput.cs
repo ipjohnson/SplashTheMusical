@@ -41,13 +41,15 @@ internal static class ElkLayeredInput
 					own.TryGetValue("elk.padding", out var padding) ? Padding(padding) : null,
 					own.TryGetValue("elk.spacing.portsSurrounding", out var ports) ? Padding(ports).Top : 0,
 					own.TryGetValue("nodeSize.minimum", out var minimum) ? Pair(minimum) : null,
-					own.ContainsKey("nodeLabels.placement") && headers.TryGetValue(node.Id, out var label) ? (label.Width ?? 0, label.Height ?? 0) : null,
-					own.GetValueOrDefault("elk.algorithm") == "elk.box"
-						? new LayeredBoxOptions(
-							Number(own, "elk.aspectRatio"),
-							own.GetValueOrDefault("elk.expandNodes") == "true",
-							own.TryGetValue("elk.contentAlignment", out var alignment) ? Alignment(alignment) : LayeredContentAlignment.TopLeft)
-						: null);
+					own.ContainsKey("nodeLabels.placement") && headers.TryGetValue(node.Id, out var label) ? (label.Width ?? 0, label.Height ?? 0) : null);
+				if (own.GetValueOrDefault("elk.algorithm") == "elk.box")
+				{
+					graph = new LayeredBoxOptions(
+						graph,
+						Number(own, "elk.aspectRatio"),
+						own.GetValueOrDefault("elk.expandNodes") == "true",
+						own.TryGetValue("elk.contentAlignment", out var alignment) ? Alignment(alignment) : LayeredContentAlignment.TopLeft);
+				}
 			}
 
 			return new LayeredNode(

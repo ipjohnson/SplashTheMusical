@@ -20,7 +20,7 @@ public class FlowchartElkTests
 	private static FlowNode Node(string id, string? parent = null) => new() { Id = id, Label = id, ParentId = parent };
 
 	private static FlowNode Group(string id, string? parent = null, string? dir = null, string? algorithm = null) =>
-		new() { Id = id, Label = id, ParentId = parent, IsGroup = true, IsSubgraph = true, Shape = "rect", Dir = dir, Padding = 8, Algorithm = algorithm };
+		new() { Id = id, Label = id, ParentId = parent, IsGroup = true, IsSubgraph = true, Shape = "rect", Dir = dir, Padding = 8, ContainerAlgorithm = FlowchartElk.ContainerAlgorithmOf(algorithm) };
 
 	private static FlowEdge Edge(string start, string end) => new() { Id = $"L_{start}_{end}_0", Start = start, End = end };
 

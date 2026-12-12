@@ -119,11 +119,12 @@ internal static class RrkBoxRuns
 
 	private static bool HasBox(LayeredNode node)
 	{
-		if (node.Graph?.Box is not null && node.Children.Count > 0)
+		if (node.Graph is LayeredBoxOptions && node.Children.Count > 0)
 			return true;
-		foreach (var child in node.Children)
+		var children = node.Children;
+		for (var i = 0; i < children.Count; i++)
 		{
-			if (HasBox(child))
+			if (HasBox(children[i]))
 				return true;
 		}
 

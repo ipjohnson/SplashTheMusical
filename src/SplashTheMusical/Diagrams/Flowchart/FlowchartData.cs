@@ -61,10 +61,11 @@ internal sealed class FlowNode
 	public string? ContainerType { get; init; }
 
 	/// <summary>
-	/// <c>metadata.algorithm</c> of a subgraph's <c>@{ }</c> block when it is a string, such as <c>elk.box</c>, or null.
-	/// The ELK glue gives the container that algorithm when <c>resolveContainerAlgorithm</c> knows it.
+	/// <c>metadata.algorithm</c> of a subgraph's <c>@{ }</c> block, such as <c>elk.box</c>, as
+	/// <see cref="FlowchartElk.ContainerAlgorithmOf"/> numbers it, or 0 for none that <c>resolveContainerAlgorithm</c>
+	/// knows. A byte keeps the node of every diagram its size.
 	/// </summary>
-	public string? Algorithm { get; init; }
+	public byte ContainerAlgorithm { get; init; }
 
 	/// <summary>The source's node, with the icon and image of a <c>@{ }</c> block. Null for a subgraph.</summary>
 	public FlowchartNode? Vertex { get; init; }
@@ -432,7 +433,7 @@ internal static class FlowchartData
 				IsGroup = !collapsed,
 				IsSubgraph = true,
 				DomId = subgraph.Id,
-				Algorithm = collapsed ? null : MetadataString(subgraph.Metadata, "algorithm"),
+				ContainerAlgorithm = collapsed ? (byte)0 : FlowchartElk.ContainerAlgorithmOf(MetadataString(subgraph.Metadata, "algorithm")),
 			});
 		}
 
