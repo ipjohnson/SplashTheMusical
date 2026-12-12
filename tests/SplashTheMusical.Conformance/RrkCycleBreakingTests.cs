@@ -6,8 +6,9 @@ namespace SplashTheMusical.Conformance;
 /// The new engine's P1 on every recorded ELK call whose runs are flat, as its driver runs it:
 /// <see cref="EdgeAndLayerConstraintEdgeReverser"/> and <see cref="DepthFirstCycleBreaker"/> must reverse the edges ELK
 /// reversed, scored by S1 "Same reversed edges" of <see cref="ElkStageComparer"/> from the recordings, and
-/// <see cref="ReversedEdgeRestorer"/> must turn every one back. A call with a run whose root has a nested graph waits for
-/// the compound graph preprocessor's segments, and is not scored until #757.
+/// <see cref="ReversedEdgeRestorer"/> must turn every one back. In a run with a nested graph the edges across a border
+/// are cut into segments by <see cref="CompoundGraphPreprocessor"/>, and each segment carries its edge's origin, so an
+/// edge counts as reversed where one of its segments is.
 /// </summary>
 public sealed class RrkCycleBreakingTests
 {
@@ -18,6 +19,7 @@ public sealed class RrkCycleBreakingTests
 	{
 		var problems = new List<string>();
 		var scored = 0;
+		var nestedScored = 0;
 		var first = 0;
 		foreach (var (name, record) in RrkCall.Records())
 		{
@@ -34,13 +36,12 @@ public sealed class RrkCycleBreakingTests
 						reversed.Add(call.Input.Edges[model.EdgeOrigin(edge)].Id);
 				}
 			});
-			if (nested)
-				continue;
 
 			var c = new ElkStageCase("corpus", name, record);
 			if (ElkStageComparer.CycleBreaking(c, reversed) is not { } passed)
 				continue;
 			scored++;
+			nestedScored += nested ? 1 : 0;
 			first += record.Input.Options.Any(o => o.Key == "elk.layered.layering.layerConstraint") ? 1 : 0;
 			if (!passed)
 			{
@@ -50,6 +51,7 @@ public sealed class RrkCycleBreakingTests
 		}
 
 		scored.Should().BeGreaterThan(0);
+		nestedScored.Should().BeGreaterThan(0, "a recorded call with a reversed edge has a run with a nested graph");
 		first.Should().BeGreaterThan(0, "a recorded call with a FIRST node runs the edge and layer constraint edge reverser");
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} of {scored} calls with a reversed edge differ");
 	}
@@ -66,8 +68,7 @@ public sealed class RrkCycleBreakingTests
 			call.Drive(LayoutProcessor.NetworkSimplexLayerer, (_, _) =>
 			{
 				var model = call.Scratch.Model;
-				if (!HasNestedGraph(model))
-					reversedBefore += Enumerable.Range(0, model.EdgeCount).Count(model.IsReversed);
+				reversedBefore += Enumerable.Range(0, model.EdgeCount).Count(model.IsReversed);
 			});
 			if (reversedBefore == 0)
 				continue;
