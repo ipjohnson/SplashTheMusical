@@ -187,6 +187,16 @@ public class StmAnimateTests
 	}
 
 	[Test]
+	public void CheckPrintsThatPointOnAFlowchartNeedsATarget()
+	{
+		var (code, stdout, stderr) = Run("---\nanimation: point\n---\nflowchart LR\n  A --> B", "animate", "--check");
+
+		code.Should().Be(0);
+		stderr.Should().BeEmpty();
+		stdout.Should().Be("<stdin>:2:12: warning STM-A006: the flowchart has nothing for the preset 'point' to pick, so it animates nothing: name a target with only, such as only: [API], or a route with path, such as path: Client -> API\n");
+	}
+
+	[Test]
 	public void CheckWithJsonPrintsTheFieldsOfEachProblem()
 	{
 		var (code, stdout, _) = Run(Broken, "animate", "--check", "--json");

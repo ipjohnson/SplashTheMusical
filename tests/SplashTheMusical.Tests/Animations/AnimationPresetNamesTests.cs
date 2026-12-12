@@ -5,7 +5,8 @@ namespace SplashTheMusical.Tests.Animations;
 
 /// <summary>
 /// The presets' names: <c>walk</c>, <c>build</c>, <c>tour</c>, <c>point</c>, <c>flow</c> and <c>auto</c>, what
-/// <c>walk</c> and <c>point</c> expand to on each type, and the names that are no preset. <see cref="AnimationAutoTests"/> holds what <c>auto</c> plays.
+/// <c>walk</c> and <c>point</c> expand to on each type, and the names that are no preset. <see cref="AnimationAutoTests"/> holds what <c>auto</c> plays,
+/// and <see cref="AnimationPointTests"/> what <c>point</c> plays with named targets.
 /// </summary>
 public class AnimationPresetNamesTests
 {
@@ -66,17 +67,6 @@ public class AnimationPresetNamesTests
 		var expanded = Mermaid.Default.ExpandAnimation(Framed("point", corpusCase));
 		expanded.Should().Contain("\n  tracks:\n");
 		Mermaid.Default.ExpandAnimation(Framed("\n  preset: point", corpusCase)).Should().Be(expanded);
-	}
-
-	[Test]
-	public void PointWithNothingToPickIsAProblemThatNamesThePresets()
-	{
-		var animation = Mermaid.Default.Parse("---\nanimation: point\n---\nflowchart LR\n  A --> B\n").Animation!;
-
-		var problem = animation.Problems.Single();
-		problem.Code.Should().Be(AnimationProblemCode.OptionNotApplicable);
-		problem.Message.Should().Be("the flowchart has nothing for the preset 'point' to pick yet, so it animates nothing: write walk, build, tour or flow");
-		animation.Tracks.Should().BeEmpty();
 	}
 
 	/// <summary>The pie chart of issue #746, on which <c>flow</c> has nothing to play.</summary>
