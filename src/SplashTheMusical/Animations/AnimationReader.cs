@@ -16,7 +16,7 @@ internal sealed partial class AnimationReader
 	private const string TimeForms = "write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s";
 	private const string EaseForms = "write linear, ease, ease-in, ease-out, ease-in-out or cubic-bezier(x1, y1, x2, y2) with x1 and x2 from 0 to 1";
 
-	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "stepDuration", "loop", "hold", "intro", "duration", "tokens", "steps", "tracks", "marks", "endings", "highlights"];
+	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "as", "stepDuration", "loop", "hold", "intro", "duration", "tokens", "steps", "tracks", "marks", "endings", "highlights"];
 	private static readonly string[] PropertyNames =
 	[
 		"opacity", "translate", "scale", "fill", "stroke", "stroke-width", "dash", "travel", "role", "badge", "count", "meter",
@@ -409,6 +409,13 @@ internal sealed partial class AnimationReader
 					}
 
 					break;
+				case "as":
+					if (CheckPresetOption(root, key, node))
+					{
+						parts.Role = ReadRole(node, "the preset point");
+					}
+
+					break;
 				case "preset":
 					parts.Preset = node;
 					break;
@@ -469,7 +476,7 @@ internal sealed partial class AnimationReader
 		}
 
 		// A point, or an auto that is a point, such as a journey's, joins the block's highlights.
-		if (parts.Preset is { Value: { Kind: MermaidValueKind.String, String: "auto" or "point" } } auto && PointHighlights(auto) is { } picked)
+		if (parts.Preset is { Value: { Kind: MermaidValueKind.String, String: "auto" or "point" } } auto && PointHighlights(auto, parts) is { } picked)
 		{
 			parts.Highlights = parts.Highlights is { } own
 				? own with { Value = MermaidValue.FromItems([.. picked.Value.Items, .. own.Value.Items]) }
@@ -690,19 +697,31 @@ internal sealed partial class AnimationReader
 	private TimeSpan Hold => _hold ?? _stepDuration ?? TimeSpan.FromSeconds(1);
 
 	/// <summary>
-	/// Whether a preset option applies. Warns of one the block has no preset for, or the diagram's type does not take.
-	/// The option of a type without a natural order is dropped without a warning, because its preset has one.
+	/// Whether a preset option applies. Warns of one the block has no preset for, the preset does not take, or the
+	/// diagram's type does not take. <c>as</c> applies only to a point, and <c>from</c> not to one. The option of a type
+	/// without a natural order is dropped without a warning, because its preset has one.
 	/// </summary>
 	private bool CheckPresetOption(Node root, string key, Node node)
 	{
 		string message;
-		if (Entry(root, "preset") is null)
+		var preset = Entry(root, "preset");
+		if (preset is null)
 		{
-			message = $"'{key}' applies only to a preset: write preset: and {PresetList}, or remove {key}";
+			message = key == "as"
+				? "'as' applies only to the preset point: write preset: point, or remove as"
+				: $"'{key}' applies only to a preset: write preset: and {PresetList}, or remove {key}";
 		}
 		else if (!_scope.Animated || _order is null)
 		{
 			return false;
+		}
+		else if (key == "as" && !(preset.Value.Value is { Kind: MermaidValueKind.String, String: "point" } || (preset.Value.Value is { Kind: MermaidValueKind.String, String: "auto" } && _order.Auto() == "point")))
+		{
+			message = "'as' applies only to the preset point: write preset: point, or remove as";
+		}
+		else if (key == "from" && preset.Value.Value is { Kind: MermaidValueKind.String, String: "point" })
+		{
+			message = "the preset 'point' has no order, so 'from' does not apply: remove it, or name what point rings with only";
 		}
 		else if (key == "from" && _scope.Sequence)
 		{

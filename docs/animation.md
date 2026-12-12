@@ -198,7 +198,7 @@ one step.
 | `walk` | What happens, in order? | Yes | One hop per step, in the order things happen. On a type with links, a dot travels each link in the order the source declares them, with the link highlighted during its step. On a sequence or ZenUML diagram and a C4 dynamic diagram, each message or numbered relation draws from its sender to its receiver, with the notes and activations that come with it. On a state diagram, a `run` of each transition. On a gantt chart, a `sweep` through the plan. On a git graph, each commit lands, the arrows into it drawing first. On a timeline and a journey, each period or task arrives, as `build` shows it. |
 | `build` | What is it made of? | Yes | Starts empty and shows each element in the diagram's natural order. |
 | `tour` | What is each part? | Yes | Visits the parts of the diagram in natural order. In each step the part is lit and raised, the rest of the diagram dims, and the caption is the part's label. The focus ends with the last step, so the final state is the whole diagram undimmed. |
-| `point` | Where should I look? | No | A standing highlight on what the type's data picks, which its module's `IAnimationOrder.Point` gives: a journey's lowest-scored task as `fail`, a kanban board's busiest column, a mindmap's or a tree view's root, a chart's biggest entry, a treemap's biggest tiles, a Venn diagram's labelled overlaps or else its biggest sets, a packet's widest fields and a sankey diagram's biggest flows. On another type it reports `OptionNotApplicable`. |
+| `point` | Where should I look? | No | A standing highlight on what the block names with `only` or `path`, or else on what the type's data picks, which its module's `IAnimationOrder.Point` gives: a journey's lowest-scored task as `fail`, a kanban board's busiest column, a mindmap's or a tree view's root, a chart's biggest entry, a treemap's biggest tiles, a Venn diagram's labelled overlaps or else its biggest sets, a packet's widest fields and a sankey diagram's biggest flows. A type without data, such as a flowchart or a sequence diagram, has nothing to pick, so there the author names the target, as [point's targets](#points-targets) gives it. |
 | `flow` | Which way does it move? | One | Shows the whole diagram and marches dashes along every edge for the whole cycle. On a Wardley map, along its longest chain of links, which its module's `IAnimationOrder.FlowPath` gives. |
 
 `auto` plays the one of `walk`, `build`, `point` and `flow` that fits the diagram's type, as [auto](#auto) gives it.
@@ -212,9 +212,10 @@ animation:
 
 | Option | Meaning | Default |
 |---|---|---|
-| `path` | A [route](#targets), such as `Client -> API -> DB`, or a list of names, such as `[Client, API]`. The preset runs only along the links between consecutive nodes of the route, and a hop with only a link the other way runs it as the reply. | The whole diagram |
-| `only` | Targets the preset is limited to. | The whole diagram |
-| `from` | The node natural order starts from. | The diagram's roots |
+| `path` | A [route](#targets), such as `Client -> API -> DB`, or a list of names, such as `[Client, API]`. The preset runs only along the links between consecutive nodes of the route, and a hop with only a link the other way runs it as the reply. `point` lights the route. | The whole diagram |
+| `only` | Targets the preset is limited to. `point` rings or lights them. | The whole diagram |
+| `from` | The node natural order starts from. Not of `point`. | The diagram's roots |
+| `as` | The role of what `point` lights: `ok`, `fail`, `warn` or `info`. Only of `point`. | The pick's role, else `info` |
 | `stepDuration` | The time of one step. | `1s` |
 | `loop` | Whether the cycle repeats, from the end of the intro. | `true` |
 | `hold` | The time the final state stays before a loop repeats. | One step |
@@ -228,11 +229,44 @@ actions, given under [step labels](#step-labels). In steps, the presets are:
 | `walk` | `travel` of each edge in source order. Edges without an id are named `A-->B`, so parallel ones travel together. On a sequence or ZenUML diagram, `play` of each position's message with `show` of its notes and activations. On a C4 dynamic diagram, `play` of each relation in source order. On a git graph, `play` of each position's commit. On a state diagram, a `run` of each transition in source order. On a gantt chart, a `sweep` per position, each to the start of the next position's tasks and the last to the plan's end. On a timeline and a journey, `show` of each position's elements | `travel` of the edges between each two nodes of the route. On a sequence, ZenUML or C4 dynamic diagram and a git graph, `play` of the links between each two nodes or participants. On a state diagram, a `run` of each transition of the route |
 | `build` | `show` of each position's elements | `show` of the route's first node, then of each next node with the edges to it. On a sequence diagram, `show` of the messages between each two participants of the route |
 | `tour` | `focus` and `highlight` of each [part](#the-parts-of-a-tour) | `focus` and `highlight` of each node of the route, or on a sequence or ZenUML diagram of the messages between each two participants |
-| `point` | No steps, and the highlights the type's data picks | As without |
+| `point` | No steps, and the highlights the type's data picks, or the ones `only` names | No steps, and a `path` highlight of the route |
 | `flow` | One step, `flow` of every edge, or on a Wardley map of the edges of its longest chain of links | One step, `flow` of the route's edges |
 
 `only` leaves out the elements it does not name, and each step it leaves empty. `from` applies to `build` and `tour` on
 a graph, and to `walk` on a git graph, and only without `path`. `auto` takes the options as the preset it plays does.
+
+#### Point's targets
+
+`point` answers "where should I look?". On a type with data it picks its target itself. On a flowchart, a sequence
+diagram and the other types without data, the author names the target with `only` or `path`, and `as` gives its role:
+
+```yaml
+animation:
+  preset: point
+  only: [Orders DB]
+  as: fail
+```
+
+```yaml
+animation:
+  preset: point
+  path: Balancer -> API 1 -> Orders DB
+  as: warn
+```
+
+| Option | What `point` does with it |
+|---|---|
+| `only` | Each target that names a node, a subgraph or a participant is ringed and breathes, as the [highlight](#highlights) `node` draws it. Each that names a link, or is a route, is lit with a sheen, as the highlight `path` draws it. A target that names both kinds, such as a class, takes both |
+| `path` | The route's links are lit with a sheen running along them, as the highlight `path` draws it. A list of names lights a route per hop it links |
+| `as` | The role of each, `ok`, `fail`, `warn` or `info`. On a type with data it replaces the role of the pick, such as a journey's `fail` |
+
+`only` and `path` replace the pick on a type with data, and a block may give both. The highlights are the ones of
+[highlights](#highlights), so they loop over `AnimationReader.HighlightLoop` without a hold, and the one step of the
+animation takes its caption from them: the ringed nodes' labels, or "from → to" of the route. `from` does not apply,
+because a point has no order. `as` applies only to `point`, and to an `auto` that plays it.
+
+`point` without `only` or `path` on a type with nothing to pick is an `OptionNotApplicable` problem that says to name a
+target, and the block animates nothing.
 
 #### The parts of a tour
 
@@ -1036,7 +1070,7 @@ says what it shows:
 
 | The block | Its step's label |
 |---|---|
-| `point`, or the highlights `node`, `biggest` and `lowest` | The labels of the elements it picks, in order, joined with a comma, such as "Dogs". A link without a label gives "from → to" with its two nodes' labels |
+| `point`, or the highlights `node`, `biggest` and `lowest` | The labels of the elements it picks or `only` names, in order, joined with a comma, such as "Dogs". A link without a label gives "from → to" with its two nodes' labels. A `point` along a `path` is labelled as a highlight `path` is |
 | A highlight `path` or `flow`, or the preset `flow` along a route | "from → to" with the labels of the route's first and last nodes, or of the first link's start and the last link's end |
 | The preset `flow` of every link | The front matter's `title`, or "Step 1" when it has none |
 | Several highlights | The label of the first that lights something |
@@ -1548,7 +1582,7 @@ public readonly record struct AnimationProblem(
 | `ReferenceCycle` | Error | References that depend on each other | Every track in the cycle |
 | `PropertyNotApplicable` | Error | A property the target cannot take, such as `travel` on a node | The property |
 | `InvalidValue` | Error | A value outside the property's grammar, such as a colour `SchemeColor.Parse` refuses | The keyframe |
-| `OptionNotApplicable` | Warning | A preset option that does not apply to the type, such as `path` on a packet diagram | The option |
+| `OptionNotApplicable` | Warning | A preset option that does not apply to the type or the preset, such as `path` on a packet diagram or `as` on `walk`, or `point` without a target on a type with nothing to pick | The option, or the preset |
 | `OverlappingTracks` | Warning | Two tracks on one target and property that overlap in time. A travel without a dot, a token, a stream or a link change only lights its path and overlaps nothing | The earlier track, from the overlap on |
 | `LimitExceeded` | Error | Past `ResourceLimits.MaxAnimationTracks`, `MaxAnimationKeyframes`, which counts marks too, or `MaxAnimationDuration` | The whole block, so the diagram is still |
 
@@ -1989,7 +2023,8 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   `AnimationPresetNamesTests` holds the presets' names: `walk` on each type whose story in order is not a graph's,
   `point` on each type with something to pick, and the names that are no preset. `AnimationAutoTests` holds the table of
   [auto](#auto): the expansion of `auto` equals that of the preset it picks on a case of every type that animates, and
-  that of `build` where that preset has nothing to play.
+  that of `build` where that preset has nothing to play. `AnimationPointTests` holds `point` with named targets: `only`
+  and `path` on a flowchart in the role of `as`, the problem without a target, and a pie's pick with and without them.
   `AnimationTourTests` holds `tour`: its focus and highlight of each part on a flowchart, an ER diagram, a pie, a
   kanban board and a sequence diagram, with `path` and `only`, what is lit at each step's end, the stills, and the
   whole diagram at full opacity at the last step's end.

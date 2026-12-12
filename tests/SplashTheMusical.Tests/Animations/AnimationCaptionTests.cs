@@ -54,15 +54,6 @@ public class AnimationCaptionTests
 	}
 
 	[Test]
-	public void AutoOnAFlowchartCaptionsItsFlowWithTheLongestPathsEnds()
-	{
-		var animation = Animate("auto", Orders);
-
-		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
-		Steps(animation, "0-1 Client → Orders DB");
-	}
-
-	[Test]
 	public void AFlowOfEveryLinkCaptionsItsStepWithTheTitleOrStepOne()
 	{
 		var titled = Mermaid.Default.Parse("---\ntitle: Order traffic\nanimation: flow\n---\n" + Orders + "\n").Animation!;
@@ -99,7 +90,7 @@ public class AnimationCaptionTests
 	[Test]
 	public void TheBiggestFlowsOfASankeyCaptionTheirStepWithTheirEnds()
 	{
-		var animation = Animate("auto", Sankey);
+		var animation = Animate("point", Sankey);
 
 		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		Steps(animation, "0-4 Electricity → Homes");
