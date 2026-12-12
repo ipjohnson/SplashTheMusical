@@ -1,0 +1,31 @@
+---
+title: Login request
+animation:
+  stepDuration: 0.8s
+  steps:
+    - show: [Client]
+    - show: [API, e1]
+      travel: e1
+      label: The browser posts the login form
+    - show: [Auth, e2]
+      travel: e2
+    - show: [DB, e3]
+      travel: e3
+      label: Find the user
+    - travel: e4
+      show: [e4]
+    - show: [e5]
+      travel: e5
+      label: Token issued
+    - show: [e6]
+      travel: e6
+      duration: 1.2s
+      label: 200 OK with the token
+---
+flowchart LR
+  Client[Browser] e1@-->|POST /login| API[API gateway]
+  API e2@-->|check password| Auth[Auth service]
+  Auth e3@-->|SELECT user| DB[(Users DB)]
+  DB e4@-.->|user row| Auth
+  Auth e5@-.->|token| API
+  API e6@-.->|200 OK| Client

@@ -1,0 +1,11 @@
+erDiagram
+  CORPUS ||--|{ CASE : holds
+  CASE ||--o{ SNAPSHOT : "drawn in"
+  CASE {
+    string name
+    string source
+  }
+  SNAPSHOT {
+    string commit
+    float score
+  }

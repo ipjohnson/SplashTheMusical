@@ -50,20 +50,45 @@ state diagram, a gantt chart, a timeline and a git graph. It builds a class, ER 
 tree view, and an Ishikawa, Cynefin, railroad or event modeling diagram. It points at the biggest entry of a pie, XY,
 radar or quadrant chart, a treemap, a Venn diagram and a packet, at a kanban board's busiest column and at a journey's
 lowest-scored task. It flows a sankey diagram's flows and a Wardley map's longest chain of links. `auto` never picks
-`tour`, and when the preset it picks has nothing to play, such as `walk` on a flowchart without edges, it builds. A
-preset takes options as a map, such as the time of one step and whether the animation repeats.
-`reveal: false` keeps the whole diagram on screen while `walk` runs its dots, and on a sequence diagram runs a dot along
-each message in place of drawing it.
+`tour`, and when the preset it picks has nothing to play, such as `walk` on a flowchart without edges, it builds. The
+[playground](/playground) has a row per preset with an example on each of several diagram types, and a row of `auto`.
 
-<<< @/public/animation/flowchart-preset.mmd{yaml}
+`walk` answers "what happens, in order?". The Browser is on screen at the start, and each step runs a dot along the
+next link the source declares, with the link and the node it reaches appearing as it arrives. Each step's caption is
+its link's label. `reveal: false` keeps the whole diagram on screen while the dots run, and on a sequence diagram runs a
+dot along each message in place of drawing it.
 
-<AnimatedDiagram name="flowchart-preset" />
+<<< @/public/animation/walk.mmd{yaml}
 
-On a sequence diagram the participants are there from the start, and `walk` draws each message in its own step:
+<AnimatedDiagram name="walk" />
 
-<<< @/public/animation/sequence-preset.mmd{yaml}
+`build` answers "what is it made of?". The diagram starts empty and assembles in waves from its roots. A preset takes
+options as a map, such as the time of one step and how long the final state holds before the animation repeats.
 
-<AnimatedDiagram name="sequence-preset" />
+<<< @/public/animation/build.mmd{yaml}
+
+<AnimatedDiagram name="build" />
+
+`tour` answers "what is each part?". Each wave of nodes is lit and raised in turn while the rest dims, and the caption
+is the part's label.
+
+<<< @/public/animation/tour.mmd{yaml}
+
+<AnimatedDiagram name="tour" />
+
+`point` answers "where should I look?". It has no steps. On a journey it rings the lowest-scored task as a failure,
+and on a flowchart, which has no data to pick from, `only` names the target and `as` gives its role.
+
+<<< @/public/animation/point.mmd{yaml}
+
+<AnimatedDiagram name="point" />
+
+`flow` answers "which way does it move?". Dashes march along every link for the whole cycle, and `path` limits them
+to one route.
+
+<<< @/public/animation/flow.mmd{yaml}
+
+<AnimatedDiagram name="flow" />
 
 ## Steps
 
