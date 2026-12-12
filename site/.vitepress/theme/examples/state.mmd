@@ -1,0 +1,7 @@
+stateDiagram-v2
+  [*] --> Editing
+  Editing --> Parsing: key press
+  Parsing --> Drawing: accepted
+  Parsing --> Editing: refused
+  Drawing --> Editing
+  Drawing --> [*]

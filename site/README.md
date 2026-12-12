@@ -45,6 +45,14 @@ folder is missing. The project needs no workload.
 
 `public/playground/worker.js` loads STM in a worker, so a long render does not block the page, and the page stops a
 render that takes over 10 seconds and starts the worker again. `Playground.vue` in the theme is the page.
+
+The examples are the files of `theme/examples`, which `theme/playground-examples.js` imports as raw text and names in
+order. Its `examples` are the row of buttons above the editor, and its `presets` are the rows under it that
+`PlaygroundPresets.vue` draws: per preset its name, the viewer's question and an example per diagram type. A preset
+example's front matter starts with a comment that says in one line what the preset plays on that type.
+`PlaygroundExampleTests` in `tests/SplashTheMusical.Tests/Site` fails when STM gives an example a diagnostic or an
+animation problem, when an animation block draws nothing, when a preset example has no comment, and when the list and
+the folder name different files.
 `PlaygroundSvg.vue` shows each drawing in a shadow root and sizes it from its `viewBox`, so the two renderers' ids and
 stylesheets stay apart and drawings of one `viewBox` cover each other in the overlay.
 

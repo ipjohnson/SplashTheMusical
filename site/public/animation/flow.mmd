@@ -1,0 +1,11 @@
+---
+title: Readings
+animation: flow
+---
+flowchart LR
+  Sensors --> Ingest
+  Ingest --> Queue[[Queue]]
+  Queue --> Worker1[Worker 1]
+  Queue --> Worker2[Worker 2]
+  Worker1 --> Store[(Store)]
+  Worker2 --> Store

@@ -1,0 +1,9 @@
+---
+# auto: a flowchart gets walk, a dot along each link as the source gives them.
+animation: auto
+---
+flowchart LR
+  Client[Browser] -->|request| API[API gateway]
+  API -->|query| DB[(Database)]
+  DB -.->|rows| API
+  API -.->|response| Client

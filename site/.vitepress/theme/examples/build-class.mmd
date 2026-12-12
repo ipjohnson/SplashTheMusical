@@ -1,0 +1,22 @@
+---
+# build: the classes appear in waves along their relations, each with the relations into it.
+animation: build
+---
+classDiagram
+  class Shape {
+    <<abstract>>
+    +Area() double
+  }
+  class Circle {
+    +Radius double
+  }
+  class Rectangle {
+    +Width double
+    +Height double
+  }
+  class Canvas {
+    +Add(shape)
+  }
+  Shape <|-- Circle
+  Shape <|-- Rectangle
+  Canvas o-- Shape

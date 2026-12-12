@@ -1,0 +1,10 @@
+---
+# auto: a state diagram gets walk, a run of each transition.
+animation: auto
+---
+stateDiagram-v2
+  [*] --> Editing
+  Editing --> Parsing: key press
+  Parsing --> Drawing: accepted
+  Parsing --> Editing: refused
+  Drawing --> [*]

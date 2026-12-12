@@ -1,0 +1,16 @@
+---
+# auto: a class diagram gets build, the classes in waves along their relations.
+animation: auto
+---
+classDiagram
+  class Animal {
+    +Name string
+  }
+  class Dog {
+    +Bark()
+  }
+  class Cat {
+    +Purr()
+  }
+  Animal <|-- Dog
+  Animal <|-- Cat

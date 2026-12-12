@@ -1,0 +1,12 @@
+---
+# auto: a gantt chart gets walk, a playhead sweeping the plan.
+animation: auto
+---
+gantt
+  dateFormat YYYY-MM-DD
+  title Sprint
+  section Build
+  Parser :parse, 2024-03-04, 4d
+  Renderer :render, after parse, 5d
+  section Check
+  Tests :tests, after parse, 6d
