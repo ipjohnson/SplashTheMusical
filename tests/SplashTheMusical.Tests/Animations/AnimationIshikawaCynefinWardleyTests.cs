@@ -131,7 +131,7 @@ public class AnimationIshikawaCynefinWardleyTests
 		lanes.Problems.Should().BeEmpty($"{string.Join('\n', lanes.Problems)}");
 		lanes.Tracks.SelectMany(t => t.Elements).Select(e => (e.Id, e.Kind)).Should().Equal([("Warehouse", AnimationElementKind.Group), ("L_Pay_Pick_0", AnimationElementKind.Edge)]);
 		var auto = Animate("preset: auto", Corpus(Swimlane));
-		auto.Tracks.Select(t => t.Property).Distinct().Should().Equal([AnimationProperty.Travel]);
+		auto.Tracks.Select(t => t.Property).Distinct().Should().Equal([AnimationProperty.Opacity, AnimationProperty.Travel]);
 		auto.Steps.Should().Equal(Animate("walk", Corpus(Swimlane)).Steps);
 	}
 

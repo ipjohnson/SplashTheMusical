@@ -18,6 +18,19 @@ public class AnimationCaptionTests
 		  API2 --> DB
 		""";
 
+	private const string Tea = """
+		wardley-beta
+		anchor Business [0.95, 0.63]
+		component Cup of Tea [0.79, 0.61]
+		component Tea [0.63, 0.81]
+		component Hot Water [0.52, 0.80]
+		component Kettle [0.43, 0.35]
+		Business -> Cup of Tea
+		Cup of Tea -> Tea
+		Cup of Tea -> Hot Water
+		Hot Water -> Kettle
+		""";
+
 	private const string Pets = """
 		pie title Pets adopted by volunteers
 		  "Dogs" : 386
@@ -51,6 +64,15 @@ public class AnimationCaptionTests
 
 		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		Steps(animation, "0-1 Balancer → Orders DB");
+	}
+
+	[Test]
+	public void AutoOnAWardleyMapCaptionsItsFlowWithTheLongestChainsEnds()
+	{
+		var animation = Animate("auto", Tea);
+
+		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
+		Steps(animation, "0-1 Business → Kettle");
 	}
 
 	[Test]
@@ -94,6 +116,7 @@ public class AnimationCaptionTests
 
 		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		Steps(animation, "0-4 Electricity → Homes");
+		Steps(Animate("auto", Sankey), "0-1 Step 1");
 	}
 
 	[Test]

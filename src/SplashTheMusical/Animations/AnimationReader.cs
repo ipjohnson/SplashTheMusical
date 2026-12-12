@@ -16,7 +16,7 @@ internal sealed partial class AnimationReader
 	private const string TimeForms = "write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s";
 	private const string EaseForms = "write linear, ease, ease-in, ease-out, ease-in-out or cubic-bezier(x1, y1, x2, y2) with x1 and x2 from 0 to 1";
 
-	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "as", "stepDuration", "loop", "hold", "intro", "duration", "tokens", "steps", "tracks", "marks", "endings", "highlights"];
+	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "reveal", "as", "stepDuration", "loop", "hold", "intro", "duration", "tokens", "steps", "tracks", "marks", "endings", "highlights"];
 	private static readonly string[] PropertyNames =
 	[
 		"opacity", "translate", "scale", "fill", "stroke", "stroke-width", "dash", "travel", "role", "badge", "count", "meter",
@@ -406,6 +406,22 @@ internal sealed partial class AnimationReader
 					if (CheckPresetOption(root, key, node))
 					{
 						parts.Options[key] = node;
+					}
+
+					break;
+				case "reveal":
+					if (!CheckPresetOption(root, key, node))
+					{
+						break;
+					}
+
+					if (node.Value.Kind == MermaidValueKind.Boolean)
+					{
+						parts.Options[key] = node;
+					}
+					else
+					{
+						Report(AnimationProblemCode.InvalidValue, node, "write reveal: true or reveal: false");
 					}
 
 					break;

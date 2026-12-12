@@ -273,11 +273,11 @@ public class AnimationBlockUsecaseAgentflowTests
 		return count;
 	}
 
-	/// <summary>Checks that <paramref name="auto"/> travels each link as <paramref name="walk"/> does.</summary>
+	/// <summary>Checks that <paramref name="auto"/> shows and travels each link as <paramref name="walk"/> does.</summary>
 	private static void Walks(DiagramAnimation auto, DiagramAnimation walk)
 	{
 		auto.Problems.Should().BeEmpty($"{string.Join('\n', auto.Problems)}");
-		auto.Tracks.Select(t => t.Property).Distinct().Should().Equal([AnimationProperty.Travel]);
+		auto.Tracks.Select(t => t.Property).Distinct().Should().Equal([AnimationProperty.Opacity, AnimationProperty.Travel]);
 		auto.Steps.Should().Equal(walk.Steps);
 	}
 }

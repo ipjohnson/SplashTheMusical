@@ -9,7 +9,7 @@
   ],
   "$defs": {
     "presetName": {
-      "description": "A preset is a whole story, named by what the viewer learns. walk plays one hop per step in the order things happen: a dot along each link in source order, each message or numbered relation drawn in turn, a run of each state transition, a gantt chart's sweep, each git commit landing, or each period or task arriving. build shows each element in natural order. tour lights each part in turn and dims the rest. point rings or lights what only and path name, or else what the type's data picks, without steps. flow marches dashes along every edge. auto plays the story that fits the diagram's type.",
+      "description": "A preset is a whole story, named by what the viewer learns. walk plays one hop per step in the order things happen: a dot along each link in source order with the link and the node it reaches appearing as it arrives, each message or numbered relation drawn in turn, a run of each state transition, a gantt chart's sweep, each git commit landing, or each period or task arriving. build shows each element in natural order. tour lights each part in turn and dims the rest. point rings or lights what only and path name, or else what the type's data picks, without steps. flow marches dashes along every edge. auto plays the story that fits the diagram's type.",
       "enum": ["walk", "build", "tour", "point", "flow", "auto"]
     },
     "block": {
@@ -34,6 +34,10 @@
         "from": {
           "description": "The node natural order starts from. point has no order, so it takes no from.",
           "$ref": "#/$defs/sourceId"
+        },
+        "reveal": {
+          "description": "Whether walk shows each link and the node it reaches as its dot arrives. false keeps the whole diagram on screen and only travels each link, and on a sequence or ZenUML diagram runs a dot along each message in place of drawing it. true when missing.",
+          "type": "boolean"
         },
         "as": {
           "description": "The role of what point rings or lights. On a type with data it replaces the role of the pick. Only point, or an auto that plays it, takes as.",
@@ -118,6 +122,7 @@
         "path": ["preset"],
         "only": ["preset"],
         "from": ["preset"],
+        "reveal": ["preset"],
         "as": ["preset"]
       }
     },
