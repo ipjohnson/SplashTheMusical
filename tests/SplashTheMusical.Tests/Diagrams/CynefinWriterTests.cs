@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class CynefinWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneStatementPerLine()
 	{
 		var document = new CynefinBuilder("Strategy")
@@ -34,7 +34,7 @@ public class CynefinWriterTests
 			""".Replace("\r\n", "\n", StringComparison.Ordinal));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesAnEmptyTitleAndAnEmptyLabel()
 	{
 		var document = new CynefinBuilder("").Transition(CynefinDomain.Clear, CynefinDomain.Chaotic, "").Build();
@@ -47,13 +47,13 @@ public class CynefinWriterTests
 		read.Transitions[0].Label.Should().Be("");
 	}
 
-	[Test]
-	[Arguments("a \"quoted\" \\ label")]
-	[Arguments("two\nlines\r\nand\rmore")]
-	[Arguments("style: #a; classDef x:#b;")]
-	[Arguments("<br> #35; &amp; %% {}")]
-	[Arguments("complex --> clear")]
-	[Arguments("")]
+	[VerifyTest]
+	[Row("a \"quoted\" \\ label")]
+	[Row("two\nlines\r\nand\rmore")]
+	[Row("style: #a; classDef x:#b;")]
+	[Row("<br> #35; &amp; %% {}")]
+	[Row("complex --> clear")]
+	[Row("")]
 	public void EscapesALabelSoItReadsBack(string label)
 	{
 		var text = Mermaid.Default.Write(new CynefinBuilder().Domain(CynefinDomain.Chaotic, label).Transition(CynefinDomain.Clear, CynefinDomain.Chaotic, label).Build());
@@ -63,14 +63,14 @@ public class CynefinWriterTests
 		read.Transitions.Single().Label.Should().Be(label);
 	}
 
-	[Test]
-	[Arguments("a %% b")]
-	[Arguments(" a")]
-	[Arguments("a  b")]
+	[VerifyTest]
+	[Row("a %% b")]
+	[Row(" a")]
+	[Row("a  b")]
 	public void RefusesATitleThatDoesNotReadBack(string title) =>
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new CynefinBuilder(title).Build()));
 
-	[Test]
+	[VerifyTest]
 	public void RefusesAnAccessibilityBlockWithABrace()
 	{
 		var document = new CynefinDocument { AccessibilityDescription = "one\n}two" };
@@ -78,7 +78,7 @@ public class CynefinWriterTests
 		Throws<ArgumentException>(() => Mermaid.Default.Write(document));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesADomainOutsideTheFive() =>
 		Throws<ArgumentOutOfRangeException>(() => Mermaid.Default.Write(new CynefinBuilder().Domain((CynefinDomain)9).Build()));
 }

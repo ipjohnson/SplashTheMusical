@@ -43,7 +43,7 @@ public class AgentflowRenderTests
 		  connector mail["Mail"]
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void TheDrawingHasTheBoxesMermaidJsDraws()
 	{
 		// corpus/agentflow/docs-agentflow-001.boxes.txt.
@@ -70,7 +70,7 @@ public class AgentflowRenderTests
 		viewBox.Height.Should().Be(451);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACollapsedFlowHidesWhatItHoldsAndTakesOverItsEdges()
 	{
 		var (nodes, edges) = Data(Collapsed);
@@ -88,7 +88,7 @@ public class AgentflowRenderTests
 		edges[0].ArrowTypeEnd.Should().Be("arrow_point");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ContainersTakeTheSlotsAfterTheKindsAndNodesTheClassOfTheirKind()
 	{
 		var (nodes, _) = Data("""
@@ -121,20 +121,20 @@ public class AgentflowRenderTests
 		AgentflowData.ContainerSlot(0, 0).Should().Be(7);
 	}
 
-	[Test]
-	[Arguments(null, "roundedRect")]
-	[Arguments("square", "roundedRect")]
-	[Arguments("rect", "roundedRect")]
-	[Arguments("tool", "subroutine")]
-	[Arguments("lean_right", "lean-right")]
-	[Arguments("decision", "diamond")]
-	[Arguments("stadium", "roundedRect")]
-	[Arguments("cylinder", "roundedRect")]
-	[Arguments("cloud", "roundedRect")]
+	[VerifyTest]
+	[Row(null, "roundedRect")]
+	[Row("square", "roundedRect")]
+	[Row("rect", "roundedRect")]
+	[Row("tool", "subroutine")]
+	[Row("lean_right", "lean-right")]
+	[Row("decision", "diamond")]
+	[Row("stadium", "roundedRect")]
+	[Row("cylinder", "roundedRect")]
+	[Row("cloud", "roundedRect")]
 	public void NormaliseNodeShapesKeepsTheAgentflowVocabulary(string? type, string drawn) =>
 		AgentflowData.DrawnShape(type).Should().Be(drawn);
 
-	[Test]
+	[VerifyTest]
 	public void TheSvgHasTheFlowContainersTheKindsAndTheAgentflowMarkers()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("---\ntitle: Review\n---\n" + Reviewer + "  reviewer --x outside\n"));
@@ -147,7 +147,7 @@ public class AgentflowRenderTests
 		svg.Should().Contain("class=\"agentflowTitleText\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACollapsedFlowDrawsWithItsContainersCorners()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Collapsed));
@@ -157,7 +157,7 @@ public class AgentflowRenderTests
 		svg.Should().NotContain("collapsed-group");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAttributeOutputDrawsWithoutAStylesheet()
 	{
 		var stm = new Mermaid();
@@ -170,7 +170,7 @@ public class AgentflowRenderTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StrictStylingDropsTheStylingStatements()
 	{
 		const string Styled = """

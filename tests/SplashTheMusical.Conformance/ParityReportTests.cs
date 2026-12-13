@@ -6,7 +6,7 @@ public class ParityReportTests
 
 	private static readonly CaseFacts Refused = CaseFacts.Refused("no");
 
-	[Test]
+	[VerifyTest]
 	public void WritesWhenAsked()
 	{
 		if (Environment.GetEnvironmentVariable(ParityReport.WriteVariable) is not { Length: > 0 })
@@ -27,7 +27,7 @@ public class ParityReportTests
 		Console.WriteLine($"wrote {reports.Count} reports to {ParityReport.Folder}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachTypeHasAFileWithItsRowOfRatesAndLedgerCounts()
 	{
 		var results = new[]
@@ -72,7 +72,7 @@ public class ParityReportTests
 		reports["pie"].Should().Contain(ParityReport.Header);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritingDeletesTheReportOfATypeWithoutResultsAndWritesTheReadme()
 	{
 		var folder = Directory.CreateTempSubdirectory("stm-parity-").FullName;

@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// <summary><see cref="C4Db"/> runs the calls as <c>c4Db.ts</c> does, with its quirks.</summary>
 public class C4DbTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReadsArgumentsByPositionAndMergesACallOfTheSameAlias()
 	{
 		var db = Db("""
@@ -23,7 +23,7 @@ public class C4DbTests
 		db.Shapes[2].StringOf("tags").Should().Be("v1");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void InsertsTheTypeOfABoundaryAndTracksItsParent()
 	{
 		var db = Db("""
@@ -52,7 +52,7 @@ public class C4DbTests
 		db.Shapes.Select(s => s.StringOf("parentBoundary")).Should().Equal(["s", "c", "n", "global"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsOneRelationPerPairOfEndsAndDropsTheIndexOfRelIndex()
 	{
 		var db = Db("""
@@ -73,7 +73,7 @@ public class C4DbTests
 		(rel.StringOf("textColor"), rel.StringOf("lineColor"), rel.StringOf("offsetX"), rel.StringOf("offsetY")).Should().Be(("blue", "red", "16", "7"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void UpdatesTheStyleOfAnElementOrABoundaryAsPlainStrings()
 	{
 		var db = Db("""
@@ -91,7 +91,7 @@ public class C4DbTests
 		db.Boundaries[1].StringOf("borderColor").Should().Be("red");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SetsTheShapesAndBoundariesPerRowOnlyToANumberOfOneOrMore()
 	{
 		var named = Db("C4Context\nUpdateLayoutConfig($c4BoundaryInRow=\"3\", $c4ShapeInRow=\"0\")\n");
@@ -100,19 +100,19 @@ public class C4DbTests
 		(positional.ShapeInRow, positional.BoundaryInRow).Should().Be((4.0, 5.0));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FindsARelationEndThatIsNoShapeOrBoundary()
 	{
 		Db("C4Context\nPerson(a, \"A\")\nRel(a, global, \"x\")\nRel(a, $k=\"a\", \"y\")\n").RelWithUnknownEnd()!.TextOf("label").Should().Be("y");
 		Db("C4Context\nRel(a, b, \"x\")\nPerson(a, \"A\")\nPerson(b, \"B\")\n").RelWithUnknownEnd().Should().BeNull();
 	}
 
-	[Test]
-	[Arguments("12px", 12.0)]
-	[Arguments("  -3", -3.0)]
-	[Arguments("+0X1f", 31.0)]
-	[Arguments("x1", double.NaN)]
-	[Arguments("", double.NaN)]
+	[VerifyTest]
+	[Row("12px", 12.0)]
+	[Row("  -3", -3.0)]
+	[Row("+0X1f", 31.0)]
+	[Row("x1", double.NaN)]
+	[Row("", double.NaN)]
 	public void ParsesIntegersAsJavaScriptDoes(string text, double expected) =>
 		C4Db.JsParseInt(text).Should().Be(expected);
 

@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class ErWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneStatementPerLine()
 	{
 		var document = new ErBuilder("LR")
@@ -33,7 +33,7 @@ public class ErWriterTests
 			""");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void QuotesNamesThatLexAsSomethingElse()
 	{
 		var document = new ErBuilder()
@@ -49,7 +49,7 @@ public class ErWriterTests
 		Dump(new Mermaid().Parse(text)).Should().Equal(Dump(document));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesTheTildeRuleAndBackticksSoTheyReadBack()
 	{
 		var document = new ErBuilder()
@@ -63,7 +63,7 @@ public class ErWriterTests
 		Dump(new Mermaid().Parse(text)).Should().Equal(Dump(document));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryAcceptedFormReadsBackTheSame()
 	{
 		var mermaid = new Mermaid();
@@ -73,7 +73,7 @@ public class ErWriterTests
 		Dump(mermaid.Parse(mermaid.Write(document))).Should().Equal(Dump(document));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesQuotesInLabelsAsEntities()
 	{
 		var document = Document(
@@ -88,11 +88,11 @@ public class ErWriterTests
 		((ErEntity)read.Statements[0]).Attributes![0].Comment.Should().Be("say #quot;hi#quot;");
 	}
 
-	[Test]
-	[Arguments("a\nB ||--|| C : x")]
-	[Arguments("%% not a comment")]
-	[Arguments("100%")]
-	[Arguments("direction")]
+	[VerifyTest]
+	[Row("a\nB ||--|| C : x")]
+	[Row("%% not a comment")]
+	[Row("100%")]
+	[Row("direction")]
 	public void RolesThatLexAsOneWordReadBackTheSame(string role)
 	{
 		var document = Document(new ErRelationship("A", "B", role));
@@ -100,7 +100,7 @@ public class ErWriterTests
 		Dump(new Mermaid().Parse(new Mermaid().Write(document))).Should().Equal(Dump(document));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AttributeWordsThatLexAsKeysOrCommentsAreBackquoted()
 	{
 		var document = Document(new ErEntity("A") { Attributes = [new ErAttribute("PK-x", "fk"), new ErAttribute("a~b", "x")] });
@@ -113,8 +113,8 @@ public class ErWriterTests
 
 	public static IEnumerable<string> UnwritableCases() => Unwritable.Keys;
 
-	[Test]
-	[MethodDataSource(nameof(UnwritableCases))]
+	[VerifyTest]
+	[RowSource(nameof(UnwritableCases))]
 	public void RefusesValuesNoTextReadsBackAsItself(string name)
 	{
 		Action write = () => new Mermaid().Write(Unwritable[name]());

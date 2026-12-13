@@ -13,7 +13,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 public class SankeyRenderTests
 {
-	[Test]
+	[VerifyTest]
 	public void LabelsSitBesideTheirNodesByTheHalfOfTheChart()
 	{
 		// corpus/sankey/docs-sankey-003: the oracle's node boxes, and a viewBox that the label of Losses opens upward.
@@ -35,7 +35,7 @@ public class SankeyRenderTests
 		Near(layout.Links[1].Box, 10, 175.817, 580, 8.261);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OutlinedLabelsSitBeforeTheLayerOfTheLargestNode()
 	{
 		// corpus/sankey/e2e-sankey-nightly-check-outlined-labels: every node has the value 10, so the first, a, is the
@@ -50,7 +50,7 @@ public class SankeyRenderTests
 		centred.Labels.Select(l => l.AnchorEnd).Should().Equal([true, false, false]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WithoutValuesALabelIsTheIdMovedDown()
 	{
 		var layout = Layout("---\nconfig:\n  sankey:\n    showValues: false\n---\nsankey\n  a,b,10\n");
@@ -58,14 +58,14 @@ public class SankeyRenderTests
 		layout.LabelDy.Should().Be("0.35em");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ValuesAreRoundedToHundredthsBetweenThePrefixAndSuffix()
 	{
 		var layout = Layout("---\nconfig:\n  sankey:\n    prefix: $\n    suffix: B\n---\nsankey\n  a,b,1.239\n");
 		layout.Labels.Select(l => l.Text).Should().Equal(["a $1.24B", "b $1.24B"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NodesWithoutAConfiguredColourTakeTheNextColourOfTheScheme()
 	{
 		// corpus/sankey/e2e-sankey-nightly-check-fallback-colors-for-unspecified-nodes: a is red, and b and c take
@@ -78,7 +78,7 @@ public class SankeyRenderTests
 		layout.Nodes.Select(n => n.ElementId).Should().Equal(["mermaid-node-1", "mermaid-node-2", "mermaid-node-3"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LinkColourIsTheSourcesTheTargetsOrAColour()
 	{
 		static string? Stroke(string linkColor) =>
@@ -90,7 +90,7 @@ public class SankeyRenderTests
 		Stroke("url(https://example.com/x)").Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheLinkPathIsSankeyLinkHorizontalsInFull()
 	{
 		var layout = Layout("sankey\n  a,b,1\n  a,c,2\n");
@@ -98,21 +98,21 @@ public class SankeyRenderTests
 		Math.Abs(layout.Links[0].StrokeWidth - 124.333).Should().BeLessThan(0.001);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void UseMaxWidthFalseGivesTheHeight()
 	{
 		Layout("sankey\n  a,b,1\n").Height.Should().NotHaveValue();
 		Layout("---\nconfig:\n  sankey:\n    useMaxWidth: false\n---\nsankey\n  a,b,1\n").Height.Should().Be(400);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACircularLinkIsRefused()
 	{
 		var thrown = Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg("sankey\n  a,b,1\n  b,a,1\n"));
 		thrown.Diagnostics[0].Message.Should().Be("circular link");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSvgHasMermaidJsClassesAndStyles()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("---\nconfig:\n  sankey:\n    labelStyle: outlined\n---\nsankey\n  a,b,10\n"));
@@ -125,7 +125,7 @@ public class SankeyRenderTests
 		svg.Should().Contain("#mermaid .link{fill:none;stroke-opacity:0.5;mix-blend-mode:multiply;}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAttributeOutputWritesTheCascade()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("---\nconfig:\n  sankey:\n    labelStyle: outlined\n---\nsankey\n  a,b,10\n", new RenderOptions { Output = SvgOutput.Attributes }));
@@ -134,7 +134,7 @@ public class SankeyRenderTests
 		svg.Should().Contain("<g class=\"link\" fill=\"none\" stroke-opacity=\"0.5\"><linearGradient");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnUnsafeColourFallsBackToTheScheme()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("---\nconfig:\n  sankey:\n    nodeColors:\n      a: 'url(https://example.com/x)'\n---\nsankey\n  a,b,1\n"));

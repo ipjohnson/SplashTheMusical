@@ -8,7 +8,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// </summary>
 public class VennGeneratorTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReachesEveryPartOfTheModel()
 	{
 		var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -58,7 +58,7 @@ public class VennGeneratorTests
 		expected.Except(seen).Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LeavesOutWhatEachTextCannotHold()
 	{
 		var problems = new List<string>();
@@ -84,12 +84,12 @@ public class VennGeneratorTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Distinct().Take(20))}");
 	}
 
-	[Test]
-	[Arguments("%;%", "\";", "x")]
-	[Arguments("a%\"%b", "\"", "ab")]
-	[Arguments("%#%{x", "#;", "{x")]
-	[Arguments("a;<b", "\";", "ab")]
-	[Arguments("50%", "\"", "50%")]
+	[VerifyTest]
+	[Row("%;%", "\";", "x")]
+	[Row("a%\"%b", "\"", "ab")]
+	[Row("%#%{x", "#;", "{x")]
+	[Row("a;<b", "\";", "ab")]
+	[Row("50%", "\"", "50%")]
 	public void CleanChecksPercentsAfterTheRemovals(string text, string removed, string expected) =>
 		VennGenerator.Clean(text, removed).Should().Be(expected);
 

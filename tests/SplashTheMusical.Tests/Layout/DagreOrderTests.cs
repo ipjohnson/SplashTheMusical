@@ -9,11 +9,11 @@ namespace SplashTheMusical.Tests.Layout;
 /// </summary>
 public class DagreOrderTests
 {
-	[Test]
+	[VerifyTest]
 	public void SplitsALongEdgeIntoADummyPerRank() =>
 		Orders(["a", "b", "c"], [Edge("a", "b"), Edge("b", "c"), Edge("a", "c")]).Should().Be("0: a | 1: (d) (d) | 2: b (d) | 3: (d) (d) | 4: c");
 
-	[Test]
+	[VerifyTest]
 	public void PutsTheLabelDummyOnTheLabelRank()
 	{
 		var labelled = Edge("a", "b") with { Width = 10, Height = 10, LabelPos = "c" };
@@ -21,31 +21,31 @@ public class DagreOrderTests
 		Orders(["a", "b", "c"], [labelled, Edge("a", "c")]).Should().Be("0: a | 1: (l) (d) | 2: b c");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SweepsAwayACrossing() =>
 		Orders(["a", "b", "c", "d"], [Edge("a", "d"), Edge("b", "c"), Edge("b", "d")]).Should().Be("0: a b | 1: (d) (d) (d) | 2: d c");
 
-	[Test]
+	[VerifyTest]
 	public void UncrossesAFan() =>
 		Orders(["r", "a", "b", "c", "x", "y", "z"], [Edge("r", "a"), Edge("r", "b"), Edge("r", "c"), Edge("a", "z"), Edge("b", "y"), Edge("c", "x")]).Should().Be("0: r | 1: (d) (d) (d) | 2: a b c | 3: (d) (d) (d) | 4: z y x");
 
-	[Test]
+	[VerifyTest]
 	public void BreaksBarycenterTiesWithTheBias() =>
 		Orders(["a", "b", "c", "d", "e"], [Edge("a", "c"), Edge("b", "c"), Edge("a", "d"), Edge("b", "e"), Edge("a", "e"), Edge("b", "d")]).Should().Be("0: a b | 1: (d) (d) (d) (d) (d) (d) | 2: c d e");
 
-	[Test]
+	[VerifyTest]
 	public void StartsWithArrayIndexNamesInNumericOrder() =>
 		Orders(["b", "10", "2", "a"], []).Should().Be("0: 2 10 b a");
 
-	[Test]
+	[VerifyTest]
 	public void KeepsAClusterBetweenItsBorders() =>
 		Orders(["C", "a C", "b C", "x", "y"], [Edge("x", "a"), Edge("y", "b"), Edge("x", "y")]).Should().Be("0: x | 1: (d) (d) | 2: (d) y | 3: (d) (d) | 4: (bl) (b) (d) (d) (br) | 5: (bl) a b (br) | 6: (bl) (br) (b)");
 
-	[Test]
+	[VerifyTest]
 	public void ParentsDummiesInTheClustersTheyCross() =>
 		Orders(["O", "I O", "p I", "q O", "z"], [Edge("z", "p"), Edge("p", "q"), Edge("z", "q")]).Should().Be("0: z | 1: (d) (d) | 2: (bl) (b) (d) (d) (br) | 3: (bl) (bl) (b) (d) (br) (d) (br) | 4: (bl) (bl) p (br) (d) (br) | 5: (bl) (bl) (b) (d) (br) (d) (br) | 6: (bl) (d) (d) (br) | 7: (bl) q (br) | 8: (bl) (br) (b)");
 
-	[Test]
+	[VerifyTest]
 	public void CountsNoEdgesAtAHoleOfTheLayerMatrix()
 	{
 		// dagre's crossCount reads a hole as undefined, whose g.outEdges gives no edges.
@@ -57,7 +57,7 @@ public class DagreOrderTests
 		Order.CrossCount(g, [north, south]).Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesAHoleInTheLayeringItAssigns()
 	{
 		var g = Ordered(["a", "b", "c", "d"], [Edge("a", "d"), Edge("b", "c")]);
@@ -68,7 +68,7 @@ public class DagreOrderTests
 		assign.Should().Throw<DagreException>().WithMessage(DagreException.OrderOfHole);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SortsLikeV8WhenTheComparatorIsInconsistent()
 	{
 		// Node 22 gives [5, NaN, 1, 2, 4]: the NaN compares equal, so 5, NaN, 1, 4 is the first run.

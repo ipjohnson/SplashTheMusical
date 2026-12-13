@@ -47,7 +47,7 @@ public class AnimationStateMachineTests
 		---
 		""" + "\n" + Machine;
 
-	[Test]
+	[VerifyTest]
 	public void RunMovesTheRingFromStateToStateAndCarriesEachEvent()
 	{
 		var animation = Parse(Story);
@@ -72,7 +72,7 @@ public class AnimationStateMachineTests
 		hops.Should().Equal([(0, 1), (1, 1), (2, 1), (3.5, 1), (4.5, 1), (5.5, 1)], $"{string.Join(", ", hops)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TryOfATransitionTheMachineLacksDrawsTheReasonAndKeepsTheRing()
 	{
 		var states = AnimationStates.Lower(Parse(Story));
@@ -86,7 +86,7 @@ public class AnimationStateMachineTests
 		Ringed(states, 7.5).Should().Equal(["Ready"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TryOfATransitionTheMachineHasStopsTheTokenShortWithTheReason()
 	{
 		var source = "---\nanimation:\n  steps:\n    - run: \"[*] -> Idle\"\n    - try: { route: Idle -> Loading, reason: offline }\n    - try: Idle -> Loading |fetch|\n---\n" + Machine;
@@ -109,7 +109,7 @@ public class AnimationStateMachineTests
 		animation.Steps.Select(s => s.Label).Should().Equal(["[*] → Idle", "offline", "Idle → Loading"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARunThroughATransitionTheMachineLacksNamesTheTransitionsTheStateHas()
 	{
 		var source = "---\nanimation:\n  steps:\n    - run: Ready -> Error\n    - run: Loading -> Idle\n    - run: Idel -> Loading\n    - run: Idle -> Loading |ok|\n    - show: Idle\n---\n" + Machine;
@@ -125,7 +125,7 @@ public class AnimationStateMachineTests
 		problems[2].Suggestion.Should().Be("Idle");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StartAndEndStatesAreNamedByTheTransitionTheyTake()
 	{
 		var source = "---\nanimation:\n  steps:\n    - run: \"[*] -> Idle -> Active -> Working -> Paused\"\n    - run: Paused -> Working -> [*] -> Done -> [*]\n    - show: \"[*]\"\n---\n" + Composite;
@@ -144,7 +144,7 @@ public class AnimationStateMachineTests
 			["[*] names a start or end state only in a route, by the transition it takes, such as \"[*] -> Idle\": write a route, quoted because it starts with ["]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnUnquotedStartStateIsAYamlErrorThatSaysToQuoteIt()
 	{
 		var source = "---\nanimation:\n  steps:\n    - run: [*] -> Idle\n---\n" + Machine;
@@ -153,7 +153,7 @@ public class AnimationStateMachineTests
 		error.Message.Should().Contain("A value that starts with [*], such as a state diagram's route, is quoted: write \"[*] -> Idle\".");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AutoRunsEveryTransitionInOrder()
 	{
 		var animation = Parse("---\nanimation: auto\n---\n" + Machine + "\n  Ready --> [*]\n");
@@ -166,7 +166,7 @@ public class AnimationStateMachineTests
 		Ringed(states, 5).Should().Equal(["Loading"], "the next run starts at its transition's first state");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BuildShowsACompositeStateWhenATransitionEntersIt()
 	{
 		var animation = Parse("---\nanimation: build\n---\n" + Composite);
@@ -188,7 +188,7 @@ public class AnimationStateMachineTests
 		], $"{string.Join('\n', shown)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BothOutputsPlayTheMachine()
 	{
 		var rendered = Mermaid.Default.Render(Story);
@@ -213,7 +213,7 @@ public class AnimationStateMachineTests
 		SvgDocuments.Checked(still);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RunAndTryApplyOnlyToAStateDiagram()
 	{
 		var problems = Parse("---\nanimation:\n  steps:\n    - run: A -> B\n    - try: A -> B\n---\nflowchart LR\n  A --> B\n").Problems;
@@ -225,7 +225,7 @@ public class AnimationStateMachineTests
 		], $"{string.Join('\n', problems.Select(p => p.Message))}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TryRefusesOneTransitionInItsOwnWords()
 	{
 		var source = "---\nanimation:\n  steps:\n    - try: Ready -> Error -> Idle\n    - try: { route: Ready -> Error, why: no }\n    - try: { reason: no }\n    - try: Ready\n    - try: Ready -> Ready\n    - show: Idle\n---\n" + Machine;
@@ -241,7 +241,7 @@ public class AnimationStateMachineTests
 		], $"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheExpansionReadsBackToTheSameAnimation()
 	{
 		var expanded = Mermaid.Default.ExpandAnimation(Story);

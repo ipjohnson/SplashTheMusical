@@ -28,7 +28,7 @@ public class TreemapTests
 	private static string Box(TreemapNode node) =>
 		string.Create(CultureInfo.InvariantCulture, $"{node.X0},{node.Y0},{node.X1},{node.Y1}");
 
-	[Test]
+	[VerifyTest]
 	public void SquarifyGrowsARowWhileItsAspectRatioImproves()
 	{
 		var (root, leaves) = Flat(1, 6, 2, 3);
@@ -39,7 +39,7 @@ public class TreemapTests
 		Box(leaves[0]).Should().Be("275,0,300,100");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARatioUnderOneCountsAsOne()
 	{
 		var (root, leaves) = Flat(1, 6, 2, 3);
@@ -51,14 +51,14 @@ public class TreemapTests
 		Box(leaves[0]).Should().Be("225,66.66666666666667,300,100");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SortingKeepsTiesInOrder()
 	{
 		var (root, leaves) = Flat(2, 5, 2, 5, 2);
 		root.Children.Should().Equal(new[] { leaves[1], leaves[3], leaves[0], leaves[2], leaves[4] });
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SumCountsANaNValueAsZeroAndAddsTheChildren()
 	{
 		var root = new TreemapNode(0);
@@ -72,7 +72,7 @@ public class TreemapTests
 		section.Value.Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PaddingWiderThanTheNodeCollapsesItToItsMiddle()
 	{
 		var (root, leaves) = Flat(1, 1);
@@ -81,7 +81,7 @@ public class TreemapTests
 		Box(leaves[1]).Should().Be("0,15,10,15");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AddingASubtreeSetsItsDepths()
 	{
 		var section = new TreemapNode(0);
@@ -94,7 +94,7 @@ public class TreemapTests
 		leaf.Parent.Should().BeSameAs(section);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANodeHasOneParent()
 	{
 		var root = new TreemapNode(0);
@@ -105,7 +105,7 @@ public class TreemapTests
 		Throws<ArgumentException>(() => Treemap.Layout(child, 10, 10, NoPadding, round: false));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheOrdersAreBreadthFirstAndDepthFirst()
 	{
 		var root = new TreemapNode(0);

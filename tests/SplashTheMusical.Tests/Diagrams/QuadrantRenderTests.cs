@@ -27,7 +27,7 @@ public class QuadrantRenderTests
 		  Campaign B: [0.45, 0.23]
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void PlacesTheQuadrantsAxesTitleAndPoints()
 	{
 		// corpus/quadrant-chart/e2e-quadrant-chart-pr-check-should-render-a-complete-quadrant-chart.
@@ -45,7 +45,7 @@ public class QuadrantRenderTests
 		(layout.Title!.Text, layout.Title.X, layout.Title.Y, layout.Title.FontSize).Should().Be(("Reach and engagement of campaigns", 250, 10, 20));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WithoutPointsCentresTheQuadrantTextsAndKeepsTheXAxisOnTop()
 	{
 		// corpus/quadrant-chart/e2e-quadrant-chart-pr-check-should-render-without-points.
@@ -61,7 +61,7 @@ public class QuadrantRenderTests
 		layout.Quadrants[0].Y.Should().Be(71);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OneLabelPerAxisStartsAtTheAxisEnd()
 	{
 		// corpus/quadrant-chart/e2e-quadrant-chart-nightly-check-should-render-both-axes-labels-on-the-left-and-bottom-if-both-axes-have-only-one-label.
@@ -69,7 +69,7 @@ public class QuadrantRenderTests
 		layout.AxisLabels.Select(l => (l.Text, l.X, l.Y, l.Start)).Should().Equal([("Reach ⟶", 31, 479, true), ("Engagement ⟶", 5, 469, true)]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheYAxisGoesRightWhenConfigured()
 	{
 		// corpus/quadrant-chart/e2e-quadrant-chart-pr-check-should-able-to-render-y-axis-on-right-side.
@@ -82,7 +82,7 @@ public class QuadrantRenderTests
 		layout.AxisLabels.Select(l => l.X).Should().Equal([479, 479]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void InlineStylesWinOverTheirClass()
 	{
 		// corpus/quadrant-chart/e2e-quadrant-chart-pr-check-it-should-render-data-points-with-styles-classes.
@@ -100,7 +100,7 @@ public class QuadrantRenderTests
 			("Campaign A", 20, "#908342", "#310085", "10px")]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheChartSizeAndPaddingComeFromTheConfig()
 	{
 		var layout = Layout("""
@@ -112,7 +112,7 @@ public class QuadrantRenderTests
 		VerifyEquivalent(layout.Quadrants[1], new { X = 20.0, Y = 20.0, Width = 280.0, Height = 180.0 });
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DrawsTheGroupsInMermaidsOrder()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Complete));
@@ -125,7 +125,7 @@ public class QuadrantRenderTests
 		svg.Should().Contain("<line x1=\"30\" y1=\"45\" x2=\"496\" y2=\"45\" stroke=\"hsl(240, 60%, 86.2745098039%)\" stroke-width=\"2\"/>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LeavesOutAColourThatIsNotAPaint()
 	{
 		// corpus/quadrant-chart/docs-quadrantChart-002: mermaid.js writes fill="ff0000", which the browser ignores.
@@ -142,14 +142,14 @@ public class QuadrantRenderTests
 		svg.Should().Contain(">Plan</text>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DrawsEntityCodesAsTheirCharacters()
 	{
 		var layout = Layout("quadrantChart\n  quadrant-1 \"a #quot;b#quot; #9829;\"\n");
 		layout.Quadrants[0].Text.Text.Should().Be("a \"b\" ♥");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesTheAttributeOutput()
 	{
 		var svg = Mermaid.Default.RenderSvg(Complete, new RenderOptions { Output = SvgOutput.Attributes });

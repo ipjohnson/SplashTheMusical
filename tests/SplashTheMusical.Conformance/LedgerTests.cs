@@ -4,7 +4,7 @@ public class LedgerTests
 {
 	private static readonly CaseFacts Oracle = new(true, null, ["label\tA", "node\tA\tA\trect", "type\tpie"], ["box\tnode\tA\t0\t0\t10\t10"], "canvas\t0\t0\t10\t10");
 
-	[Test]
+	[VerifyTest]
 	public void StmDiffersOnlyWhereTheCommittedLedgersListIt()
 	{
 		var results = StmCorpusResults.All;
@@ -19,7 +19,7 @@ public class LedgerTests
 		ledgerProblems.Should().BeEmpty($"{string.Join('\n', ledgerProblems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public Task AnUnlistedDifferenceFails() =>
 		WithFolder(async folder =>
 		{
@@ -34,7 +34,7 @@ public class LedgerTests
 			);
 		});
 
-	[Test]
+	[VerifyTest]
 	public Task AListedDifferenceThatNoLongerOccursFails() =>
 		WithFolder(async folder =>
 		{
@@ -49,7 +49,7 @@ public class LedgerTests
 			);
 		});
 
-	[Test]
+	[VerifyTest]
 	public Task ARewriteWritesOnlyTheLedgerOfEachType() =>
 		WithFolder(async folder =>
 		{
@@ -63,7 +63,7 @@ public class LedgerTests
 			ledgerProblems.Should().BeEmpty($"{string.Join('\n', ledgerProblems)}");
 		});
 
-	[Test]
+	[VerifyTest]
 	public Task ARewriteKeepsTheCategoryOfAListedDifference() =>
 		WithFolder(async folder =>
 		{
@@ -89,7 +89,7 @@ public class LedgerTests
 			);
 		});
 
-	[Test]
+	[VerifyTest]
 	public Task ARewriteKeepsTheCommentsOfACategoryThatStillHasEntries() =>
 		WithFolder(async folder =>
 		{
@@ -117,7 +117,7 @@ public class LedgerTests
 			ledgerProblems.Should().BeEmpty($"{string.Join('\n', ledgerProblems)}");
 		});
 
-	[Test]
+	[VerifyTest]
 	public void AMalformedLedgerIsReported()
 	{
 		var problems = new List<string>();

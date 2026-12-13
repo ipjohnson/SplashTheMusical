@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class FlowchartBuilderTests
 {
-	[Test]
+	[VerifyTest]
 	public void BuildsWhatTheParserReadsFromTheWrittenText()
 	{
 		var document = new FlowchartBuilder("LR")
@@ -48,7 +48,7 @@ public class FlowchartBuilderTests
 		SequenceAssert.Equal(DocumentDump.Lines(Mermaid.Default.Parse(written)), DocumentDump.Lines(document).ToArray());
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EdgeIdsCountRepeatedEdgesAsMermaidDoes()
 	{
 		var edges = new FlowchartBuilder().Edge("A", "B").Edge("A", "B").Edge("A", "B").Build().Edges;
@@ -56,7 +56,7 @@ public class FlowchartBuilderTests
 		SequenceAssert.Equal(edges.Select(edge => edge.Id), "L_A_B_0", "L_A_B_2", "L_A_B_3");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASubgraphLeavesOutANodeAnEarlierOneHolds()
 	{
 		var document = new FlowchartBuilder().Subgraph("one", "One", "A", "B").Subgraph("two", "Two", "B", "C").Build();
@@ -64,9 +64,9 @@ public class FlowchartBuilderTests
 		SequenceAssert.Equal(document.Subgraphs[1].Nodes, "C");
 	}
 
-	[Test]
-	[Arguments("")]
-	[Arguments("a ] b")]
+	[VerifyTest]
+	[Row("")]
+	[Row("a ] b")]
 	public void ASubgraphTitleReadsBackFromTheWrittenText(string title)
 	{
 		var document = new FlowchartBuilder().Subgraph("S", title, "C").Build();
@@ -76,9 +76,9 @@ public class FlowchartBuilderTests
 		SequenceAssert.Equal(DocumentDump.Lines(Mermaid.Default.Parse(written)), DocumentDump.Lines(document).ToArray());
 	}
 
-	[Test]
-	[Arguments(" padded")]
-	[Arguments("say \"hi\" [twice]")]
+	[VerifyTest]
+	[Row(" padded")]
+	[Row("say \"hi\" [twice]")]
 	public void ASubgraphTitleNoHeaderHoldsIsRefused(string title)
 	{
 		var adding = () => new FlowchartBuilder().Subgraph("S", title, "C");
@@ -86,7 +86,7 @@ public class FlowchartBuilderTests
 		Throws<ArgumentException>(() => adding()).ParamName.Should().Be("title");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ClassDefDerivesTheTextStyles()
 	{
 		var styles = new FlowchartBuilder().ClassDef("c", "fill:#f00,color:red", "stroke:#333").Build().Classes.Single().TextStyles;
@@ -94,7 +94,7 @@ public class FlowchartBuilderTests
 		SequenceAssert.Equal(styles, "bgFill:#f00,color:red");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASubgraphHoldsOnlyTheLastSubgraphsAddedInTheirOrder()
 	{
 		var builder = new FlowchartBuilder().Subgraph("a", "A", "x").Subgraph("b", "B", "y");
@@ -106,9 +106,9 @@ public class FlowchartBuilderTests
 		Throws<ArgumentException>(() => reordering());
 	}
 
-	[Test]
-	[Arguments("XY")]
-	[Arguments("")]
+	[VerifyTest]
+	[Row("XY")]
+	[Row("")]
 	public void RefusesADirectionMermaidDoesNotHave(string direction)
 	{
 		var build = () => new FlowchartBuilder(direction);
@@ -116,7 +116,7 @@ public class FlowchartBuilderTests
 		Throws<ArgumentException>(() => build());
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesAShapeMermaidDoesNotHave()
 	{
 		var build = () => new FlowchartBuilder().Node("A", "a", "Rect");

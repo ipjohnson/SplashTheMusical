@@ -10,7 +10,7 @@ public class WardleyLayoutTests
 {
 	private static readonly Level[] Levels = [Level.L1, Level.L2, Level.L3];
 
-	[Test]
+	[VerifyTest]
 	public void WardleyCasesMatchOrTheLedgerSaysWhy()
 	{
 		var problems = new List<string>();

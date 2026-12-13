@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Parsing;
 
 public class DirectiveReaderTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReadsAnInitDirective()
 	{
 		var (directive, rest) = Read("""%%{init: {"theme": "dark", "flowchart": {"curve": "basis", "padding": 8.5}}}%%""" + "\ngraph TD");
@@ -13,7 +13,7 @@ public class DirectiveReaderTests
 		rest.Should().Be("\ngraph TD");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SingleQuotesBecomeDoubleQuotes()
 	{
 		var (directive, _) = Read("%%{ initialize : { 'theme': 'forest', 'list': [1, true, null] } }%%");
@@ -21,7 +21,7 @@ public class DirectiveReaderTests
 		ValueJson.Write(directive.Arguments!).Should().Be("""{"theme":"forest","list":[1,true,null]}""");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADirectiveWithoutArgumentsHasNone()
 	{
 		var (directive, rest) = Read("%%{wrap}%% A");
@@ -29,10 +29,10 @@ public class DirectiveReaderTests
 		rest.Should().Be(" A");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AColonWithoutArgumentsHasNone() => Read("%%{init: }%%").Directive.Should().Be(new MermaidDirective("init", null));
 
-	[Test]
+	[VerifyTest]
 	public void OneWordArgumentIsAString()
 	{
 		var (directive, rest) = Read("%%{init: true }%%x");
@@ -40,7 +40,7 @@ public class DirectiveReaderTests
 		rest.Should().Be("x");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheArgumentsMaySpanLines()
 	{
 		var cursor = new SourceCursor("%%{init: {\n  \"theme\": \"base\"\n}}%%\nA");
@@ -50,7 +50,7 @@ public class DirectiveReaderTests
 		cursor.Column.Should().Be(5);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheClosingDelimiterIsOptional()
 	{
 		var (directive, rest) = Read("""%%{init: {"a": 1}""");
@@ -58,19 +58,19 @@ public class DirectiveReaderTests
 		rest.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADuplicateKeyKeepsTheLastValue() =>
 		ValueJson.Write(Read("""%%{init: {"a": 1, "b": 2, "a": 3}}%%""").Directive!.Arguments!).Should().Be("""{"a":3,"b":2}""");
 
-	[Test]
+	[VerifyTest]
 	public void ANumberTooLargeForADoubleIsInfinity() =>
 		Read("%%{init: [1e400]}%%").Directive!.Arguments!.Items[0].Number.Should().Be(double.PositiveInfinity);
 
-	[Test]
-	[Arguments("%%{init: {theme: \"dark\"}}%%", "{theme: \"dark\"}")]
-	[Arguments("%%{init: {\"title\": \"it's\"}}%%", "{\"title\": \"it's\"}")]
-	[Arguments("%%{init: {\"a\": 1,}}%%", "{\"a\": 1,}")]
-	[Arguments("%%{init: {\"a\": 1} extra}%%", "{\"a\": 1} extra")]
+	[VerifyTest]
+	[Row("%%{init: {theme: \"dark\"}}%%", "{theme: \"dark\"}")]
+	[Row("%%{init: {\"title\": \"it's\"}}%%", "{\"title\": \"it's\"}")]
+	[Row("%%{init: {\"a\": 1,}}%%", "{\"a\": 1,}")]
+	[Row("%%{init: {\"a\": 1} extra}%%", "{\"a\": 1} extra")]
 	public void InvalidJsonIsKeptAsTextWithAWarning(string source, string text)
 	{
 		var cursor = new SourceCursor(source + "\nA");
@@ -85,9 +85,9 @@ public class DirectiveReaderTests
 		warning.Column.Should().Be(1);
 	}
 
-	[Test]
-	[Arguments("%%{}%%")]
-	[Arguments("%%{ : 1}%%")]
+	[VerifyTest]
+	[Row("%%{}%%")]
+	[Row("%%{ : 1}%%")]
 	public void WithoutATypeItIsNotADirective(string source)
 	{
 		var cursor = new SourceCursor(source);
@@ -98,7 +98,7 @@ public class DirectiveReaderTests
 		diagnostics.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NestingDeeperThanTheLimitThrows()
 	{
 		var limits = new ResourceLimits { MaxRecursionDepth = 2 };

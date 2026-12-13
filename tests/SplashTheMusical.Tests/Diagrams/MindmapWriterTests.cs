@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class MindmapWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneNodePerLineWithItsDecorations()
 	{
 		var document = new MindmapBuilder("Plans", MindmapShape.Circle)
@@ -27,7 +27,7 @@ public class MindmapWriterTests
 			""".Replace("\r", "", StringComparison.Ordinal));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesTheIdBeforeTheBrackets()
 	{
 		var document = new MindmapDocument
@@ -41,7 +41,7 @@ public class MindmapWriterTests
 		Mermaid.Default.Write(document).Should().Be("mindmap\n  root{{Plans}}\n    id(-Other(-\n    b))Bang((\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTheLevels()
 	{
 		var root = new MindmapNode("root") { Level = 0 };
@@ -57,25 +57,25 @@ public class MindmapWriterTests
 		parsed.Root.Children[1].Children.Single().Level.Should().Be(6);
 	}
 
-	[Test]
-	[Arguments("a]b \"c\"", MindmapShape.Default, "a]b \"c\"")]
-	[Arguments("a [b]", MindmapShape.Default, "(-\"a [b]\"(-")]
-	[Arguments("a(b)", MindmapShape.Default, "(-\"a(b)\"(-")]
-	[Arguments(" lead", MindmapShape.Default, "(- lead(-")]
-	[Arguments("%%x", MindmapShape.Default, "(-%%x(-")]
-	[Arguments("mindmap x", MindmapShape.Default, "(-mindmap x(-")]
-	[Arguments("mindmapping", MindmapShape.Default, "mindmapping")]
-	[Arguments(":::a", MindmapShape.Default, "(-:::a(-")]
-	[Arguments("::ICON(a", MindmapShape.Default, "(-\"::ICON(a\"(-")]
-	[Arguments("-a", MindmapShape.RoundedRect, "(\"-a\")")]
-	[Arguments("-a", MindmapShape.Rect, "[-a]")]
-	[Arguments("-", MindmapShape.Circle, "((\"-\"))")]
-	[Arguments("-", MindmapShape.Rect, "[-]")]
-	[Arguments("a ) b", MindmapShape.RoundedRect, "(\"a ) b\")")]
-	[Arguments("x \"q\"", MindmapShape.Rect, "[x \"q\"]")]
-	[Arguments("a\nb", MindmapShape.Rect, "[a\nb]")]
-	[Arguments("`md`", MindmapShape.Rect, "[`md`]")]
-	[Arguments("a #quot; b", MindmapShape.Rect, "[a #quot; b]")]
+	[VerifyTest]
+	[Row("a]b \"c\"", MindmapShape.Default, "a]b \"c\"")]
+	[Row("a [b]", MindmapShape.Default, "(-\"a [b]\"(-")]
+	[Row("a(b)", MindmapShape.Default, "(-\"a(b)\"(-")]
+	[Row(" lead", MindmapShape.Default, "(- lead(-")]
+	[Row("%%x", MindmapShape.Default, "(-%%x(-")]
+	[Row("mindmap x", MindmapShape.Default, "(-mindmap x(-")]
+	[Row("mindmapping", MindmapShape.Default, "mindmapping")]
+	[Row(":::a", MindmapShape.Default, "(-:::a(-")]
+	[Row("::ICON(a", MindmapShape.Default, "(-\"::ICON(a\"(-")]
+	[Row("-a", MindmapShape.RoundedRect, "(\"-a\")")]
+	[Row("-a", MindmapShape.Rect, "[-a]")]
+	[Row("-", MindmapShape.Circle, "((\"-\"))")]
+	[Row("-", MindmapShape.Rect, "[-]")]
+	[Row("a ) b", MindmapShape.RoundedRect, "(\"a ) b\")")]
+	[Row("x \"q\"", MindmapShape.Rect, "[x \"q\"]")]
+	[Row("a\nb", MindmapShape.Rect, "[a\nb]")]
+	[Row("`md`", MindmapShape.Rect, "[`md`]")]
+	[Row("a #quot; b", MindmapShape.Rect, "[a #quot; b]")]
 	public void QuotesALabelTheLexerWouldReadOtherwise(string label, MindmapShape shape, string written)
 	{
 		var document = new MindmapDocument { Root = new MindmapNode(label, shape) };
@@ -85,13 +85,13 @@ public class MindmapWriterTests
 		(root.Label, root.Shape, root.Id).Should().Be((label, shape, label));
 	}
 
-	[Test]
-	[Arguments("a \"b\" (c)")]
-	[Arguments("\"q\" x")]
-	[Arguments("`a)")]
-	[Arguments("x\n  %% gone")]
-	[Arguments("<a href=\"x\">y</a>")]
-	[Arguments("ﬂ°quot¶ß")]
+	[VerifyTest]
+	[Row("a \"b\" (c)")]
+	[Row("\"q\" x")]
+	[Row("`a)")]
+	[Row("x\n  %% gone")]
+	[Row("<a href=\"x\">y</a>")]
+	[Row("ﬂ°quot¶ß")]
 	public void RefusesALabelThatCannotBeWritten(string label)
 	{
 		var document = new MindmapDocument { Root = new MindmapNode(label, MindmapShape.Rect) };
@@ -101,7 +101,7 @@ public class MindmapWriterTests
 		write.Should().Throw<ArgumentException>();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesWhatCannotReadBack()
 	{
 		MindmapDocument With(Action<MindmapNode> change)
@@ -130,7 +130,7 @@ public class MindmapWriterTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesAnEmptyMindmap()
 	{
 		Mermaid.Default.Write(new MindmapDocument()).Should().Be("mindmap\n");

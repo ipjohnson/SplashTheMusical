@@ -25,7 +25,7 @@ public class MindmapRenderTests
 		    ))Bang((
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void DrawsMermaidsElements()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Shapes));
@@ -45,7 +45,7 @@ public class MindmapRenderTests
 		svg.Should().Contain("stroke-width:17");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachChildOfTheRootStartsASection()
 	{
 		var layout = Layout(Shapes);
@@ -58,7 +58,7 @@ public class MindmapRenderTests
 		classes[7].Should().Be("node mindmap-node section-5");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ColorByDepthGivesEachLevelASection()
 	{
 		var layout = Layout("---\nconfig:\n  mindmap:\n    colorBy: depth\n---\n" + Shapes);
@@ -69,7 +69,7 @@ public class MindmapRenderTests
 		classes[3].Should().Be("node mindmap-node section-0");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheNodesDoNotOverlapAndTheEdgesStartAtTheirParents()
 	{
 		var layout = Layout(Shapes);
@@ -91,7 +91,7 @@ public class MindmapRenderTests
 		layout.Height.Should().NotHaveValue("useMaxWidth leaves the height to the browser");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AReduxThemeDrawsTheDefaultNodeRounded()
 	{
 		var svg = Mermaid.Default.RenderSvg("---\nconfig:\n  theme: redux\n---\nmindmap\n  root\n    Child\n");
@@ -100,7 +100,7 @@ public class MindmapRenderTests
 		svg.Should().Contain("rx=\"12\" ry=\"12\" class=\"basic label-container\"", "roundedRect takes the theme's radius");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesTheAttributeOutput()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Shapes, new RenderOptions { Output = SvgOutput.Attributes }));
@@ -113,7 +113,7 @@ public class MindmapRenderTests
 		svg[edge..end].Should().Contain("stroke-width=\"11\"").And.Contain("stroke=\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADeepEdgeKeepsTheEdgeWidthWhereTheDepthsWidthIsNegative()
 	{
 		const string Deep = "mindmap\n  a\n    b\n      c\n        d\n          e\n            f\n";
@@ -126,7 +126,7 @@ public class MindmapRenderTests
 		attributes[edge..attributes.IndexOf("/>", edge, StringComparison.Ordinal)].Should().Contain("stroke-width=\"3\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheLayoutTheConfigNamesLaysItOut()
 	{
 		var engine = new GridLayoutEngine("grid");
@@ -139,9 +139,9 @@ public class MindmapRenderTests
 		svg.Should().Contain("id=\"mermaid-node_7\"");
 	}
 
-	[Test]
-	[Arguments("dagre")]
-	[Arguments("elk")]
+	[VerifyTest]
+	[Row("dagre")]
+	[Row("elk")]
 	public void DagreAndElkLayItOutWithoutAWarning(string layout)
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -152,7 +152,7 @@ public class MindmapRenderTests
 		svg.Should().Contain("id=\"mermaid-edge_0_7\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALayoutSTMDoesNotHaveFallsBackToCoseBilkentWithAWarning()
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -163,7 +163,7 @@ public class MindmapRenderTests
 		tidy.Should().Be(Mermaid.Default.RenderSvg(Shapes));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MermaidsDefaultLayoutElkIsNotAMindmapsLayout()
 	{
 		var stm = new Mermaid(new MermaidOptions { SiteConfig = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue> { ["theme"] = MermaidValue.FromString("forest") }) });
@@ -173,7 +173,7 @@ public class MindmapRenderTests
 		MindmapLayoutStep.LayoutName(context).Should().Be("cose-bilkent");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnSvgLabelStartsAtItsLeft()
 	{
 		var svg = Mermaid.Default.RenderSvg("---\nconfig:\n  htmlLabels: false\n---\nmindmap\n  root[Square]\n");
@@ -181,7 +181,7 @@ public class MindmapRenderTests
 		svg.Should().Contain("text-anchor=\"start\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMindmapWithoutNodesDrawsNothing()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("mindmap\n"));

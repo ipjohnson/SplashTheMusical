@@ -18,7 +18,7 @@ public class RailroadRenderTests
 	private const string Expressions =
 		"railroad-beta\nr = sequence(optional(terminal(\"a\")), oneOrMore(nonterminal(\"b\")), zeroOrMore(special(\"c\"))) ;\n";
 
-	[Test]
+	[VerifyTest]
 	public void AChoiceStacksItsAlternativesAboutItsCentre()
 	{
 		// corpus/railroad/docs-railroad-001: the rule box 0, 10, 167.047 by 442, the canvas 187.047 by 490, and the
@@ -57,7 +57,7 @@ public class RailroadRenderTests
 		choice.Paths[1].Data.ToString().Should().Be("M 48.90625 18.5 L 48.90625 18.5 A 10 10 0 0 1 58.90625 28.5 L 58.90625 211 A 10 10 0 0 0 68.90625 221");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheOptionalAndRepetitionsDrawTheirBypassAndLoop()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Expressions));
@@ -82,7 +82,7 @@ public class RailroadRenderTests
 		zeroOrMore.Y.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARuleDrawsItsNameMarkersAndLines()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Expressions));
@@ -91,7 +91,7 @@ public class RailroadRenderTests
 		svg.Should().Contain("<g class=\"railroad-rule\" transform=\"translate(0, 10)\"><g transform=\"translate(59.125, 0)\"><g class=\"railroad-sequence\">");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASmallDefinitionSitsOnALineTwentyDown()
 	{
 		// corpus/railroad/e2e-railroad-pr-check-ir-a-simple-rule draws one terminal, whose up of 18.5 is under 20.
@@ -100,7 +100,7 @@ public class RailroadRenderTests
 		rule.DefinitionY.Should().Be(1.5);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADiagramWithoutRulesIsTwoHundredByOneHundred()
 	{
 		var layout = Layout("railroad-beta\ntitle T\n");
@@ -111,7 +111,7 @@ public class RailroadRenderTests
 		fixedSize.Height.Should().Be(100);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnExceptionIsDrawnAsASequenceWithAMinus()
 	{
 		var definition = Layout("railroad-ebnf-beta\nr = a - b ;\n").Rules[0].Definition;
@@ -121,7 +121,7 @@ public class RailroadRenderTests
 		definition.Children[1].Text.Should().Be("-");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALookaheadIsDrawnAsASpecialOfItsOperatorAndLabel()
 	{
 		// corpus/railroad/docs-railroad-013: pegParser.ts gives the db the special "!Keyword".
@@ -133,7 +133,7 @@ public class RailroadRenderTests
 		nested.Text.Should().Be("? &(...) ?");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEntityCodeIsMeasuredAsItsPlaceholderAndShownAsItsCharacter()
 	{
 		// corpus/railroad/stm-railroad-ebnf-entities: the special box is 137.281 wide.
@@ -144,7 +144,7 @@ public class RailroadRenderTests
 		definition.Children[0].Text.Should().Be("& ♥");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheConfigSetsTheFontAndDropsTheSpacing()
 	{
 		// corpus/railroad/mermaider-railroad-config: the special box is 63.359 by 42 at 83.906, 30. mermaid.js keeps only
@@ -161,7 +161,7 @@ public class RailroadRenderTests
 		svg.Should().Contain("#mermaid .railroad-special text{fill:#131300;font-family:\"trebuchet ms\",verdana,arial,sans-serif;font-size:20px;text-anchor:middle;}", $"{svg}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheThemeColoursTheStylesheet()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("railroad-beta\nr = terminal(\"a\") ;\n"));
@@ -172,7 +172,7 @@ public class RailroadRenderTests
 		svg.Should().Contain("#mermaid .railroad-start circle,#mermaid .railroad-end circle{fill:#333333;}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AConfigValueOutsideItsPatternFallsBackToTheTheme()
 	{
 		var options = RailroadStyleOptions.From(Config("---\nconfig:\n  railroad:\n    terminalFill: \"red; x\"\n    lineColor: \"rgb(1, 2, 3)\"\n    nonTerminalFill: \" teal \"\n    specialFill: \"#12345\"\n    fontFamily: \"a{b}\"\n    fontSize: -3\n---\nrailroad-beta\n"));
@@ -189,7 +189,7 @@ public class RailroadRenderTests
 		dark.LineColor.Should().NotBe("#333333");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAttributeOutputWritesTheCascade()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Expressions, new RenderOptions { Output = SvgOutput.Attributes }));
@@ -199,9 +199,9 @@ public class RailroadRenderTests
 		svg.Should().Contain("fill=\"#ffffde\"");
 	}
 
-	[Test]
-	[Arguments("calm")]
-	[Arguments("paper-dark")]
+	[VerifyTest]
+	[Row("calm")]
+	[Row("paper-dark")]
 	public void StmsLooksRoundTheSquareBoxes(string look)
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Expressions, new RenderOptions { Look = look }));

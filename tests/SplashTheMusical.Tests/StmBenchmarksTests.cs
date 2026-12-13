@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests;
 
 public class StmBenchmarksTests
 {
-	[Test]
+	[VerifyTest]
 	public void EveryStageRunsOnTheBenchmarkCasesOfItsTypes()
 	{
 		var cases = StmBenchmarks.Cases().ToList();
@@ -17,7 +17,7 @@ public class StmBenchmarksTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSvgWriteStagesWriteWhatRenderSvgWrites()
 	{
 		foreach (var c in BenchmarkSet.Selected().Where(c => StmBenchmarks.Measured.Contains(c.Type)))

@@ -9,19 +9,19 @@ namespace SplashTheMusical.Tests.Layout;
 /// </summary>
 public class DagreRankTests
 {
-	[Test]
+	[VerifyTest]
 	public void RanksAChainEveryOtherRank() =>
 		Ranks(new(), ["a", "b", "c"], [Edge("a", "b"), Edge("b", "c")]).Should().Be("a=0 b=2 c=4 | | reversed:");
 
-	[Test]
+	[VerifyTest]
 	public void NetworkSimplexShortensTheShortBranch() =>
 		Ranks(new(), ["a", "b", "c", "d"], [Edge("a", "b"), Edge("b", "c"), Edge("a", "d")]).Should().Be("a=0 b=2 c=4 d=2 | | reversed:");
 
-	[Test]
+	[VerifyTest]
 	public void LongestPathPutsSinksOnTheLastRank() =>
 		Ranks(new(Ranker: "longest-path"), ["a", "b", "c", "d"], [Edge("a", "b"), Edge("b", "c"), Edge("a", "d")]).Should().Be("a=0 b=2 c=4 d=4 | | reversed:");
 
-	[Test]
+	[VerifyTest]
 	public void PutsALabelHalfwayAlongItsEdge()
 	{
 		var labelled = Edge("a", "b") with { Width = 10, Height = 10, LabelPos = "c" };
@@ -29,11 +29,11 @@ public class DagreRankTests
 		Ranks(new(), ["a", "b"], [labelled]).Should().Be("a=0 b=2 | a->b@1 | reversed:");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsAClusterBetweenItsBorders() =>
 		Ranks(new(), ["C", "a C", "b C", "x"], [Edge("a", "b"), Edge("x", "a")]).Should().Be("C=2..6 a=3 b=5 x=0 | | reversed:");
 
-	[Test]
+	[VerifyTest]
 	public void NestsClusters()
 	{
 		var closing = Edge("q", "z") with { MinLen = 2 };
@@ -41,7 +41,7 @@ public class DagreRankTests
 		Ranks(new(), ["O", "I O", "p I", "q O", "z"], [Edge("p", "q"), Edge("z", "p"), closing]).Should().Be("O=0..6 I=1..3 p=2 q=5 z=10 | | reversed: p->z");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DepthFirstSearchReversesTheEdgeThatClosesTheCycle()
 	{
 		var heavy = Edge("b", "a") with { Weight = 5 };
@@ -49,7 +49,7 @@ public class DagreRankTests
 		Ranks(new(), ["a", "b"], [Edge("a", "b"), heavy]).Should().Be("a=0 b=2 | | reversed: a->b");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GreedyFeedbackArcSetReversesTheLighterEdge()
 	{
 		var heavy = Edge("b", "a") with { Weight = 5 };
@@ -57,11 +57,11 @@ public class DagreRankTests
 		Ranks(new(Acyclicer: "greedy"), ["a", "b"], [Edge("a", "b"), heavy]).Should().Be("a=2 b=0 | | reversed: b->a");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void VisitsArrayIndexNamesFirst() =>
 		Ranks(new(), ["b", "10", "2", "a"], [Edge("b", "10"), Edge("2", "a"), Edge("a", "b"), Edge("10", "2")]).Should().Be("2=0 10=6 b=4 a=2 | | reversed: 2->10");
 
-	[Test]
+	[VerifyTest]
 	public void RemovesSelfEdgesBeforeRanking()
 	{
 		var g = DagreLayout.BuildLayoutGraph(new DagreInput(new(), [new("a", null, 0, 0)], [Edge("a", "a")]));

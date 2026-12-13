@@ -9,7 +9,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 public class GanttTimeTests
 {
-	[Test]
+	[VerifyTest]
 	public void FormatsEachDirectiveAsD3Does()
 	{
 		var date = JsDate.Utc(2014, 0, 5, 14, 7, 9, 45);
@@ -35,7 +35,7 @@ public class GanttTimeTests
 			[.. expected.Select(e => e[1])]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PicksTheTickIntervalD3Picks()
 	{
 		var scale = new GanttTimeScale(JsDate.Utc(2014, 0, 1), JsDate.Utc(2014, 1, 20), 0, 634);
@@ -53,7 +53,7 @@ public class GanttTimeTests
 		SequenceAssert.Equal(new GanttTimeScale(1000, 1040, 0, 634).Ticks(null).Select(JsNumber.ToString), "1000", "1005", "1010", "1015", "1020", "1025", "1030", "1035", "1040");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryFiltersByFieldOrByCount()
 	{
 		var scale = new GanttTimeScale(JsDate.Utc(2014, 0, 1), JsDate.Utc(2014, 1, 20), 0, 634);
@@ -64,7 +64,7 @@ public class GanttTimeTests
 		GanttTimeInterval.DayInterval.Every(0).Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADomainOfOneDateMapsToTheMiddle()
 	{
 		var scale = new GanttTimeScale(5, 5, 0, 634);

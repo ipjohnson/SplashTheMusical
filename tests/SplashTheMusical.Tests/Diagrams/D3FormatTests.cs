@@ -14,7 +14,7 @@ public class D3FormatTests
 {
 	private static readonly string[] Lines = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "D3Format", "formats.txt"));
 
-	[Test]
+	[VerifyTest]
 	public void EveryFormatIsD3s()
 	{
 		var problems = new List<string>();
@@ -37,7 +37,7 @@ public class D3FormatTests
 		checkedLines.Should().BeGreaterThanOrEqualTo(1000);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void D3RefusesTheSpecifiersD3Refuses()
 	{
 		var problems = new List<string>();
@@ -65,28 +65,28 @@ public class D3FormatTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
-	[Arguments("$0,0", 1234567, "$1,234,567")]
-	[Arguments("$,.2f", 1234.5, "$1.2e+3")]
-	[Arguments("$,.2f", 0.5, "$0.5")]
-	[Arguments("$.1%", 0.256, "$25.6%")]
-	[Arguments("$.2f", 3.14159, "$3.14")]
-	[Arguments("$", 1234.5, "$1234.5")]
-	[Arguments(".1%", 0.256, "25.6%")]
-	[Arguments(".2f", 2.5, "2.50")]
-	[Arguments(",", 1234567.891, "1,234,567.891")]
-	[Arguments("e", 12345, "1.234500e+4")]
-	[Arguments("bad!", 1234567, "1,234,567")]
-	[Arguments("", 1234, "1,234")]
-	[Arguments("$,", 1234567, "$1,234,567")]
+	[VerifyTest]
+	[Row("$0,0", 1234567, "$1,234,567")]
+	[Row("$,.2f", 1234.5, "$1.2e+3")]
+	[Row("$,.2f", 0.5, "$0.5")]
+	[Row("$.1%", 0.256, "$25.6%")]
+	[Row("$.2f", 3.14159, "$3.14")]
+	[Row("$", 1234.5, "$1234.5")]
+	[Row(".1%", 0.256, "25.6%")]
+	[Row(".2f", 2.5, "2.50")]
+	[Row(",", 1234567.891, "1,234,567.891")]
+	[Row("e", 12345, "1.234500e+4")]
+	[Row("bad!", 1234567, "1,234,567")]
+	[Row("", 1234, "1,234")]
+	[Row("$,", 1234567, "$1,234,567")]
 	public void TheValueFormatIsMermaids(string format, double value, string expected) =>
 		TreemapValueFormat.For(MermaidValue.FromString(format), int.MaxValue).Format(value).Should().Be(expected);
 
-	[Test]
+	[VerifyTest]
 	public void AValueFormatThatIsNotAStringFallsBackToCommas() =>
 		TreemapValueFormat.For(MermaidValue.FromNumber(5), int.MaxValue).Format(1234.5).Should().Be("1,234.5");
 
-	[Test]
+	[VerifyTest]
 	public void ARestD3RefusesAfterADollarFailsTheRenderWithD3sMessage()
 	{
 		var format = TreemapValueFormat.For(MermaidValue.FromString("$abc"), int.MaxValue);
@@ -94,7 +94,7 @@ public class D3FormatTests
 		error.Diagnostics[0].Message.Should().Be("invalid format: abc");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AWidthPastTheOutputLimitThrowsTheLimit() =>
 		Throws<MermaidResourceLimitException>(() => D3Format.Create("99999999999999999999d", 1000).Format(1));
 

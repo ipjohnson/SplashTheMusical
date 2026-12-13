@@ -13,7 +13,7 @@ public class ThemeTests
 {
 	private const string Kind = "theme-variable";
 
-	[Test]
+	[VerifyTest]
 	public void EveryThemeComputesTheVariablesOfThemesTxt()
 	{
 		var lines = File.ReadAllLines(Path.Combine(CorpusCheck.CorpusRoot, "themes.txt"));
@@ -39,7 +39,7 @@ public class ThemeTests
 	/// against the oracle's <c>theme-variable</c> facts. The site config is the <c>initialize</c> options of
 	/// tools/oracle/facts.mjs.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void EveryCaseThatSetsThemeVariablesGetsTheOracleVariables()
 	{
 		var site = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>
@@ -77,7 +77,7 @@ public class ThemeTests
 		checkedCases.Should().BeGreaterThanOrEqualTo(29);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AThemeNoThemeHasGivesNull()
 	{
 		Theme.Variables("null", null).Should().BeNull();

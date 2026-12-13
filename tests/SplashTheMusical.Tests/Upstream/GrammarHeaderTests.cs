@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Upstream;
 
 public class GrammarHeaderTests
 {
-	[Test]
+	[VerifyTest]
 	public void EveryParserSourceNamesItsUpstreamGrammar()
 	{
 		var repository = UpstreamFixture.Repository();
@@ -21,14 +21,14 @@ public class GrammarHeaderTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheHeaderIsTheLeadingRunOfGrammarLines() =>
 		GrammarHeaders
 			.Read("// Upstream grammar: a.jison\n// Upstream grammar:  b.langium \nusing System;\n// Upstream grammar: c.jison\n")
 			.Should()
 			.Equal(["a.jison", "b.langium"]);
 
-	[Test]
+	[VerifyTest]
 	public void TheMapNamesTheParserOfEachGrammar() =>
 		GrammarHeaders
 			.Map(UpstreamFixture.Repository())["packages/parser/src/language/info/info.langium"]

@@ -19,7 +19,7 @@ public class FlowchartHtmlLabelTests
 
 	private static List<string> Texts(FlowchartLabelBox box) => [.. box.Lines.Select(line => string.Concat(line.Select(run => run.Text)))];
 
-	[Test]
+	[VerifyTest]
 	public void ALineBreaksAfterAHyphen()
 	{
 		var box = Measure("V2 build\\npath_prefix: elasticsearch-fundamentals");
@@ -29,7 +29,7 @@ public class FlowchartHtmlLabelTests
 		Math.Abs(box.Height - 84).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AWordWiderThanTheWrappingWidthWidensTheLabelAndTheOtherLinesWrapAtThatWidth()
 	{
 		var box = Measure("V1 TableOfContentNodes");
@@ -38,14 +38,14 @@ public class FlowchartHtmlLabelTests
 		Math.Abs(box.Width - 137.75).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnUnderscoreBetweenLettersIsText()
 	{
 		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns("officer_of_firm"), ("officer_of_firm", false, false));
 		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns("a _b_ c"), ("a ", false, false), ("b", false, true), (" c", false, false));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AStarBetweenSpacesIsText()
 	{
 		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns("* *"), ("* *", false, false));
@@ -59,7 +59,7 @@ public class FlowchartHtmlLabelTests
 		SequenceAssert.Equal(svg[0].Select(word => word.Text), "*", "*");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ABackslashEscapeIsItsPunctuationOnBothLabelPaths()
 	{
 		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns(@"testArray() : \]"), ("testArray() : ]", false, false));
@@ -74,7 +74,7 @@ public class FlowchartHtmlLabelTests
 		SequenceAssert.Equal(svg[0].Select(word => word.Text), "testArray()", ":", "]");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACloserPairsWithTheNearestOpenerBeforeIt()
 	{
 		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns("_+_swim_() : a_"), ("+", false, true), ("swim", false, true), ("() : a", false, true));
@@ -83,7 +83,7 @@ public class FlowchartHtmlLabelTests
 		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns("*a**"), ("a", false, true), ("*", false, false));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheRuleOfThreeHoldsOnlyWhenTheCloserCanAlsoOpen()
 	{
 		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns("title*strong**"), ("title", false, false), ("strong", false, true), ("*", false, false));
@@ -92,13 +92,13 @@ public class FlowchartHtmlLabelTests
 		FlowchartLabels.Text("title*strong**", FlowchartLabelType.Markdown).Should().Be("titlestrong*");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StrongInsideEmphasisIsBoldAndItalic()
 	{
 		SequenceAssert.Equal(FlowchartLabelText.MarkdownRuns("_**last**Name_"), ("last", true, true), ("Name", false, true));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMarkdownBlankLineTakesNoLine()
 	{
 		var lines = FlowchartLabelText.Lines("one\n\n  two", FlowchartLabelType.Markdown, true);
@@ -106,7 +106,7 @@ public class FlowchartHtmlLabelTests
 		SequenceAssert.Equal(lines.Select(line => string.Concat(line.Select(run => run.Text))), "one", "two");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMarkdownLabelStartsAtItsFirstLineWithText()
 	{
 		var lines = FlowchartLabelText.Lines("\n  \n      The root\n    ", FlowchartLabelType.Markdown, true);
@@ -114,7 +114,7 @@ public class FlowchartHtmlLabelTests
 		SequenceAssert.Equal(lines.Select(line => string.Concat(line.Select(run => run.Text))), "The root");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WithoutMarkdownAutoWrapAMarkdownLabelKeepsItsSpacesAndDoesNotWrap()
 	{
 		const string Label = "This is a long markdown label that would wrap";
@@ -123,7 +123,7 @@ public class FlowchartHtmlLabelTests
 		Measure(Label, FlowchartLabelType.Markdown, autoWrap: false).Lines.Should().HaveCount(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSpaceAfterALeadingIconTakesALineOfItsOwnWhenTheLabelWraps()
 	{
 		var box = Measure("fa:fa-circle [DBServer\\SharedDbInstance].[SupportDb]");
@@ -133,7 +133,7 @@ public class FlowchartHtmlLabelTests
 		Math.Abs(box.Width - 192.219).Should().BeLessThanOrEqualTo(0.001);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AWrappedLineSitsLeftByHalfTheSpaceItBreaksAt()
 	{
 		var box = Measure("This is the text in the box");
@@ -151,7 +151,7 @@ public class FlowchartHtmlLabelTests
 		Measure("Start").LineShifts.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AWrappedLabelIsDrawnWithItsLinesShifted()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("flowchart LR\n  id1[[This is the text in the box]]\n"));
@@ -165,7 +165,7 @@ public class FlowchartHtmlLabelTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheTextAfterAnIconCarriesTheLinesPosition()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("flowchart TD\n  B[\"fa:fa-twitter for peace\"]\n"));
@@ -189,7 +189,7 @@ public class FlowchartHtmlLabelTests
 		return xs;
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALabelOfAnIconAloneHasTheMinimumWidthAndNoHeight()
 	{
 		var box = Measure("fa:fa-spinner");
@@ -198,7 +198,7 @@ public class FlowchartHtmlLabelTests
 		Math.Abs(box.Height - 0).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnImageAloneIsFiveFontSizesSquareAndAnImageWithTextIsAsWideAsTheLabel()
 	{
 		var measure = new FlowchartMeasure(new MermaidConfig(), "m", "flowchart-v2", TextMeasurer.Default);
@@ -216,7 +216,7 @@ public class FlowchartHtmlLabelTests
 		Math.Abs(broken.LabelBox!.Height - 0).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnIconNodeStacksItsLabelAndIcon()
 	{
 		var label = new FixedLabel(44, 25);

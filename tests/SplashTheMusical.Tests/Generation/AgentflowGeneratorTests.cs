@@ -6,7 +6,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// <summary><see cref="AgentflowGenerator"/> reaches every edge operator, bracket shape, shape alias and kind of statement.</summary>
 public class AgentflowGeneratorTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReachesEveryPartOfTheModel()
 	{
 		var seen = new HashSet<string>(StringComparer.Ordinal);

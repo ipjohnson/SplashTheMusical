@@ -40,7 +40,7 @@ public class LayeredContainerLoopTests
 	/// The corpus case, and layout 1: the loop leaves Active's bottom, passes its right, where the edge from Inactive
 	/// enters, and enters its top beside that edge. Its label is centred on the right-hand segment and on Active.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void RoutesTheLoopOfAContainerAnEdgeEntersRoundItsSideAfter()
 	{
 		var layout = Run([Edge("edge0", "Inactive", "Idle", 28), Edge("edge1", "Active", "Active", 29.578125)]);
@@ -53,7 +53,7 @@ public class LayeredContainerLoopTests
 	}
 
 	/// <summary>Layout 5: when the edge leaves Active, the loop passes Active's left, and its end on the bottom follows the edge's.</summary>
-	[Test]
+	[VerifyTest]
 	public void RoutesTheLoopOfAContainerEdgesOnlyLeaveRoundItsSideBefore()
 	{
 		var layout = Run([Edge("edge0", "Idle", "Inactive", 28), Edge("edge1", "Active", "Active", 29.578125)]);
@@ -66,7 +66,7 @@ public class LayeredContainerLoopTests
 	}
 
 	/// <summary>Layout 6: a second loop runs 20 beyond the first on every side, and its ends follow the first's.</summary>
-	[Test]
+	[VerifyTest]
 	public void NestsTheLoopsThatRunRoundOneContainer()
 	{
 		var layout = Run([Edge("edge0", "Inactive", "Idle", 28), Edge("edge1", "Active", "Active"), Edge("edge3", "Active", "Active")]);
@@ -78,7 +78,7 @@ public class LayeredContainerLoopTests
 	}
 
 	/// <summary>Layout 13: the loop's end on the top follows the edge that ends on Active's border as well as the one that enters it.</summary>
-	[Test]
+	[VerifyTest]
 	public void PutsTheLoopsEndAfterTheEdgesThatEndOnTheContainer()
 	{
 		var layout = Run([Edge("edge0", "Inactive", "Idle", 28), Edge("edge2", "Inactive", "Active"), Edge("edge1", "Active", "Active")]);
@@ -88,7 +88,7 @@ public class LayeredContainerLoopTests
 	}
 
 	/// <summary>Layout 11: laid out right, the loop leaves Active's right, passes its top and enters its left.</summary>
-	[Test]
+	[VerifyTest]
 	public void RoutesTheLoopRoundTheContainerInAGraphLaidOutRight()
 	{
 		var layout = Run([Edge("edge0", "Idle", "Inactive", 28), Edge("edge1", "Active", "Active", 29.578125)], LayeredDirection.Right);
@@ -101,7 +101,7 @@ public class LayeredContainerLoopTests
 	/// Layouts 3 and 4: without an edge across Active's border, the loop stays on Active's left with 2 bends, as a leaf's
 	/// does, also when an edge ends on Active itself.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void KeepsTheLoopOfAContainerNoEdgeCrossesOnOneSide()
 	{
 		var alone = Run([Edge("edge1", "Active", "Active", 29.578125)]);

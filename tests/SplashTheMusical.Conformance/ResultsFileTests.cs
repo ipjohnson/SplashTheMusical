@@ -2,7 +2,7 @@ namespace SplashTheMusical.Conformance;
 
 public class ResultsFileTests
 {
-	[Test]
+	[VerifyTest]
 	public void EachCaseAndLevelIsALineWithItsDifferencesBelowIt()
 	{
 		var oracle = new CaseFacts(true, null, ["type\tpie", "label\tA"], ["box\tnode\tA\t0\t0\t10\t10"], "canvas\t0\t0\t10\t10");
@@ -27,7 +27,7 @@ public class ResultsFileTests
 		);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachAttributeOutputIsALineWithItsHashOrOutcome()
 	{
 		var text = ResultsFile.AttributeText([("pie\\b", "not drawn"), ("pie/a", ResultsFile.SvgOutcome("<svg/>"))]);

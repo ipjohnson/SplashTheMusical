@@ -44,7 +44,7 @@ public class StyleMemoryTests
 	/// <summary>The most a theme may hold besides its entries' own bytes: its theme variables, its site config and its shared rules.</summary>
 	private const long ThemeLimit = 75 * 1024;
 
-	[Test]
+	[VerifyTest]
 	public void AnEntryAndATheme()
 	{
 		var report = Measure(attributes: false);
@@ -63,7 +63,7 @@ public class StyleMemoryTests
 
 	private const long ColorFlowchartLimit = 36 * 1024;
 
-	[Test]
+	[VerifyTest]
 	public void AnEntryWithTheAttributeOutput()
 	{
 		var report = Measure(attributes: true);

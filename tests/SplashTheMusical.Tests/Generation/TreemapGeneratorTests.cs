@@ -6,7 +6,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// <summary><see cref="TreemapGenerator"/> reaches every statement, nesting, quoted names and every kind of value.</summary>
 public class TreemapGeneratorTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReachesEveryPartOfTheModel()
 	{
 		var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -53,9 +53,9 @@ public class TreemapGeneratorTests
 	}
 
 	/// <summary>Taking out the single quotes of seed <c>a8xMVWmaB8e8</c>'s label joined two <c>%</c>.</summary>
-	[Test]
-	[Arguments("\"مرحبا \n %'%")]
-	[Arguments("a %% b")]
+	[VerifyTest]
+	[Row("\"مرحبا \n %'%")]
+	[Row("a %% b")]
 	public void MakesNoNameWithTwoPercentSigns(string label) =>
 		TreemapGenerator.NameFrom(label).Should().NotContain("%%");
 

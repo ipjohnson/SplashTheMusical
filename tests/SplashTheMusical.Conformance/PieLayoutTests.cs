@@ -8,7 +8,7 @@ namespace SplashTheMusical.Conformance;
 /// </summary>
 public class PieLayoutTests
 {
-	[Test]
+	[VerifyTest]
 	public void PieCasesPassL2OrTheLedgerSaysWhy()
 	{
 		var problems = new List<string>();

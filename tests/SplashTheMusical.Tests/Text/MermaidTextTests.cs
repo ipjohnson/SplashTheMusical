@@ -14,33 +14,33 @@ public class MermaidTextTests
 
 	private static readonly MonospaceMeasurer Host = new();
 
-	[Test]
-	[Arguments("a<br>b")]
-	[Arguments("a<br/>b")]
-	[Arguments("a<BR />b")]
-	[Arguments("a</br>b")]
-	[Arguments("a<br \t>b")]
+	[VerifyTest]
+	[Row("a<br>b")]
+	[Row("a<br/>b")]
+	[Row("a<BR />b")]
+	[Row("a</br>b")]
+	[Row("a<br \t>b")]
 	public void FindsEachFormOfTheBreakTag(string text)
 	{
 		MermaidText.HasBreaks(text).Should().BeTrue();
 		Lines(text).Should().Equal(["a", "b"]);
 	}
 
-	[Test]
-	[Arguments("a < b")]
-	[Arguments("<b>bold</b>")]
-	[Arguments("a<brx>b")]
-	[Arguments("a<br")]
+	[VerifyTest]
+	[Row("a < b")]
+	[Row("<b>bold</b>")]
+	[Row("a<brx>b")]
+	[Row("a<br")]
 	public void IgnoresOtherTags(string text)
 	{
 		MermaidText.HasBreaks(text).Should().BeFalse();
 		Lines(text).Should().Equal([text]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsEmptyLines() => Lines("<br/>a<br><br>").Should().Equal(["", "a", "", ""]);
 
-	[Test]
+	[VerifyTest]
 	public void AHostMeasurerReplacesTheDefault()
 	{
 		MermaidText.CalculateTextDimensions("abc<br/>de", Font, Host).Should().Be(new TextDimensions(30, 24, 12));
@@ -49,27 +49,27 @@ public class MermaidTextTests
 		MermaidText.WrapLabel("aa bb cc", 45, Font).Should().Be("aa bb cc");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RoundsEachLineToWholePixels() =>
 		Math.Abs(MermaidText.CalculateTextDimensions("Hello John, how are you?", new FontSpec("Arial", 16)).Width - 181).Should().BeLessThanOrEqualTo(1e-9);
 
 	/// <summary>mermaid.js measures a 16 pixel line of Liberation Sans as 17 high: 14.48 up and 3.39 down, each rounded.</summary>
-	[Test]
+	[VerifyTest]
 	public void RoundsTheAscentAndTheDescentApart() =>
 		Math.Abs(MermaidText.CalculateTextDimensions("Request", new FontSpec("Arial", 16)).Height - 17).Should().BeLessThanOrEqualTo(1e-9);
 
 	/// <summary>An SVG <c>text</c> shows no space at its ends and one for each run of white space.</summary>
-	[Test]
+	[VerifyTest]
 	public void MeasuresTextWithItsSpacesCollapsed()
 	{
 		MermaidText.CalculateTextDimensions(" ab \t cd ", Font, Host).Should().Be(new TextDimensions(50, 12, 12));
 		MermaidText.CalculateTextDimensions("ab ", Font, Host).Should().Be(new TextDimensions(20, 12, 12));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MeasuresNothingForEmptyText() => MermaidText.CalculateTextDimensions("", Font, Host).Should().Be(default(TextDimensions));
 
-	[Test]
+	[VerifyTest]
 	public void WrapsWhenTheLineAndTheNextWordReachTheMaximum()
 	{
 		// "bb " measures 20, because SVG text drops the trailing space: 20 + 20 is under 51, and "aa bb" (50) + 20 reaches it.
@@ -78,10 +78,10 @@ public class MermaidTextTests
 		MermaidText.WrapLabel("aa bb cc", 51, Font, Host, joinWith: "\n").Should().Be("aa bb\ncc");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReturnsALabelWithBreaksAsItIs() => MermaidText.WrapLabel("aa bb<br>cc dd", 10, Font, Host).Should().Be("aa bb<br>cc dd");
 
-	[Test]
+	[VerifyTest]
 	public void HyphenatesAWordWiderThanTheMaximum()
 	{
 		MermaidText.WrapLabel("x abcdefg", 30, Font, Host).Should().Be("x<br/>abc-<br/>def-<br/>g");

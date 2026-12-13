@@ -11,14 +11,14 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 // A test running beside a measurement can take the array pool's arrays, start a background collection that the
 // thread's byte count includes, or end the measurement's no-GC region.
-[NotInParallel]
+[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
 public class SequenceAllocationTests
 {
 	private const string Source = "sequenceDiagram\n  participant A as Alice\n  A->>+B: hi\n  Note over A,B: n\n  alt x\n    B-->>-A: ok\n  else y\n    A-xB: no\n  end\n";
 
 	private static object? Sink;
 
-	[Test]
+	[VerifyTest]
 	public void ParsingAllocatesOnlyTheModel()
 	{
 		var context = new DiagramParseContext("sequence", 0, ResourceLimits.Default, []);

@@ -6,7 +6,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// <summary>The documents of <see cref="StateGenerator"/> hold only what mermaid.js 12.3.0 accepts.</summary>
 public class StateGeneratorTests
 {
-	[Test]
+	[VerifyTest]
 	public void EachNoteIsOnAStateAnEarlierStatementCreates()
 	{
 		var notes = 0;

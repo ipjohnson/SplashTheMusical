@@ -22,29 +22,29 @@ public class CompactOutputTests
 
 	private const string Flowchart = "flowchart LR\n  A[Start] --> B{Ready?}\n  B -->|yes| C([Done])\n  B -.-> D[(Store)]\n";
 
-	[Test]
-	[Arguments("x", "12.3456", "12.35")]
-	[Arguments("x", "12", "12")]
-	[Arguments("x", "1e-7", "0")]
-	[Arguments("y", "17.7344", "17.734")]
-	[Arguments("dy", "-0.33333", "-0.333")]
-	[Arguments("width", "100%", "100%")]
-	[Arguments("height", "33.3333%", "33.33%")]
-	[Arguments("d", "M1.23456,2.3456L-0.001,5", "M1.23,2.35L0,5")]
-	[Arguments("d", "M1.5-0.001", "M1.5 0")]
-	[Arguments("d", "M1.004.5", "M1 0.5")]
-	[Arguments("d", "M 0 0 L 10 5 L 0 10 z", "M 0 0 L 10 5 L 0 10 z")]
-	[Arguments("d", "M-90.13106857927826 -25.34922284721895 C-38.920022547524425 -26.28087574541569, 12.0937 -26.1, 90.28 -24.65", "M-90.131 -25.349 C-38.92 -26.281, 12.094 -26.1, 90.28 -24.65")]
-	[Arguments("points", "0,7 11.4999,14.00001 -0.333,0", "0,7 11.5,14 -0.33,0")]
-	[Arguments("transform", "translate(1.23456, 2) rotate(10.123456) scale(0.0234375)", "translate(1.235, 2) rotate(10.123) scale(0.023438)")]
-	[Arguments("transform", "translate(45.4375, 146.91653616917955)", "translate(45.438, 146.917)")]
-	[Arguments("transform", "scale(0.9130434782608695, -1) translate(-11.5, -7)", "scale(0.913043, -1) translate(-11.5, -7)")]
-	[Arguments("viewBox", "4.000000000000028 4 609.4537594580619 1317", "4 4 609.454 1317")]
-	[Arguments("viewBox", "3.96875 4.171940743386919 212.5703125 286.2633871671003", "3.969 4.172 212.57 286.263")]
-	[Arguments("opacity", "0.123456", "0.123456")]
-	[Arguments("font-size", "14.123456", "14.123456")]
-	[Arguments("class", " edge-thickness-normal edge-pattern-solid edge-thickness-normal  flowchart-link", "edge-thickness-normal edge-pattern-solid flowchart-link")]
-	[Arguments("class", "node default", "node default")]
+	[VerifyTest]
+	[Row("x", "12.3456", "12.35")]
+	[Row("x", "12", "12")]
+	[Row("x", "1e-7", "0")]
+	[Row("y", "17.7344", "17.734")]
+	[Row("dy", "-0.33333", "-0.333")]
+	[Row("width", "100%", "100%")]
+	[Row("height", "33.3333%", "33.33%")]
+	[Row("d", "M1.23456,2.3456L-0.001,5", "M1.23,2.35L0,5")]
+	[Row("d", "M1.5-0.001", "M1.5 0")]
+	[Row("d", "M1.004.5", "M1 0.5")]
+	[Row("d", "M 0 0 L 10 5 L 0 10 z", "M 0 0 L 10 5 L 0 10 z")]
+	[Row("d", "M-90.13106857927826 -25.34922284721895 C-38.920022547524425 -26.28087574541569, 12.0937 -26.1, 90.28 -24.65", "M-90.131 -25.349 C-38.92 -26.281, 12.094 -26.1, 90.28 -24.65")]
+	[Row("points", "0,7 11.4999,14.00001 -0.333,0", "0,7 11.5,14 -0.33,0")]
+	[Row("transform", "translate(1.23456, 2) rotate(10.123456) scale(0.0234375)", "translate(1.235, 2) rotate(10.123) scale(0.023438)")]
+	[Row("transform", "translate(45.4375, 146.91653616917955)", "translate(45.438, 146.917)")]
+	[Row("transform", "scale(0.9130434782608695, -1) translate(-11.5, -7)", "scale(0.913043, -1) translate(-11.5, -7)")]
+	[Row("viewBox", "4.000000000000028 4 609.4537594580619 1317", "4 4 609.454 1317")]
+	[Row("viewBox", "3.96875 4.171940743386919 212.5703125 286.2633871671003", "3.969 4.172 212.57 286.263")]
+	[Row("opacity", "0.123456", "0.123456")]
+	[Row("font-size", "14.123456", "14.123456")]
+	[Row("class", " edge-thickness-normal edge-pattern-solid edge-thickness-normal  flowchart-link", "edge-thickness-normal edge-pattern-solid flowchart-link")]
+	[Row("class", "node default", "node default")]
 	public void RewritesTheValuesOfCoordinatesTransformsAndClasses(string name, string value, string written)
 	{
 		var svg = WriteCompact(writer =>
@@ -59,7 +59,7 @@ public class CompactOutputTests
 		svg.Should().Contain($" {name}=\"{written}\"", svg);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesOnlyTheDefinitionsTheDocumentNames()
 	{
 		var svg = WriteCompact(writer =>
@@ -105,7 +105,7 @@ public class CompactOutputTests
 		svg.Split("<defs>").Should().HaveCount(2, svg);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LeavesOutEmptyGroupsWhoseIdNothingNames()
 	{
 		var svg = WriteCompact(writer =>
@@ -139,7 +139,7 @@ public class CompactOutputTests
 		svg.Should().Be("<svg xmlns=\"http://www.w3.org/2000/svg\"><g class=\"nodes\"><text>A</text></g><g class=\"labels\"><text/></g></svg>", svg);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesOneDocumentAfterAnother()
 	{
 		var buffer = new ArrayBufferWriter<byte>();
@@ -160,7 +160,7 @@ public class CompactOutputTests
 		svg.Should().Be(Document + Document, svg);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAttributeOutputDrawsEveryEndOfAMarkerInOneClip()
 	{
 		var plain = Mermaid.Default.RenderSvg(Flowchart, new RenderOptions { Output = SvgOutput.Attributes });
@@ -176,7 +176,7 @@ public class CompactOutputTests
 		SvgDocuments.Checked(compact);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryIdTheCompactOutputNamesIsThereAndEveryDefinitionIsNamed()
 	{
 		foreach (var (name, source) in LookCases.All.Append(("flowchart", Flowchart)).Append(("neo", "---\nconfig:\n  look: neo\n---\n" + Flowchart)))
@@ -200,7 +200,7 @@ public class CompactOutputTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFlowchartHasOnlyTheMarkersItsEdgesName()
 	{
 		var plain = Mermaid.Default.RenderSvg(Flowchart);
@@ -217,7 +217,7 @@ public class CompactOutputTests
 	/// The style cache keeps one entry for the mermaid.js look and <see cref="CompactLook"/>, which have the same config.
 	/// A render with the option takes no bytes the entry keeps for the other's markers, in either order.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void TheStyleCacheGivesARenderWithTheOptionNoBytesOfOneWithout() =>
 		HoldsTheCacheApart("mermaid", CompactLook.LookName, [CompactLook.Instance]);
 
@@ -225,7 +225,7 @@ public class CompactOutputTests
 	/// <see cref="StmLook.Calm"/> turns the option on, and a look that is <c>calm</c> with it off shares the cache with it.
 	/// Each look's themes are an object of the <see cref="Mermaid"/>'s own, so the two get entries of their own in it.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void TheStyleCacheGivesAnStmLookNoBytesOfALookWithoutTheOption() =>
 		HoldsTheCacheApart(PlainCalm.LookName, StmLook.Calm.Name, [new PlainCalm()]);
 
@@ -298,7 +298,7 @@ public class CompactOutputTests
 	/// <c>+</c> and <c>~</c> see an element that draws nothing, because <c>:nth-of-type()</c> counts its own name, so no
 	/// rule of a core type may use them.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void NoRuleOfACoreTypeSeesAnEmptyGroup()
 	{
 		var problems = new List<string>();
@@ -323,7 +323,7 @@ public class CompactOutputTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheLargeBenchmarkFlowchartIsAtLeast15PercentSmallerInBothOutputs()
 	{
 		var source = BenchmarkSet.Find("flowchart-large").Source;

@@ -31,7 +31,7 @@ public class AppliedConfigTests
 		["securityLevel"] = MermaidValue.FromString("strict"),
 	});
 
-	[Test]
+	[VerifyTest]
 	public void EveryCaseMergesToTheConfigTheOracleRecorded()
 	{
 		var site = ConfigMerge.Site(OracleSite);
@@ -51,7 +51,7 @@ public class AppliedConfigTests
 		checkedCases.Should().BeGreaterThanOrEqualTo(3258);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryCaseResolvesToAMermaidConfigWithTheValuesTheOracleRecorded()
 	{
 		var site = MermaidConfig.FromValue(ConfigMerge.Site(OracleSite)).ToValue();
@@ -95,7 +95,7 @@ public class AppliedConfigTests
 		checkedCases.Should().BeGreaterThanOrEqualTo(3249);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ConfigKeysAreTheNamesOfConfigTxt()
 	{
 		var names = File.ReadLines(Path.Combine(CorpusCheck.CorpusRoot, "config.txt"))
@@ -105,7 +105,7 @@ public class AppliedConfigTests
 		LineAssert.Equal(ConfigKeys.All, names);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryThemeOfThemesTxtIsATheme()
 	{
 		var themes = File.ReadLines(Path.Combine(CorpusCheck.CorpusRoot, "themes.txt"))

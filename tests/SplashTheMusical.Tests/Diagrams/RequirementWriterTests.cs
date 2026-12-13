@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class RequirementWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneStatementPerLineAndOneFieldPerLine()
 	{
 		var document = new RequirementBuilder("LR")
@@ -32,7 +32,7 @@ public class RequirementWriterTests
 			""");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void QuotesTextThatLexesAsSomethingElse()
 	{
 		var document = new RequirementBuilder()
@@ -64,7 +64,7 @@ public class RequirementWriterTests
 		Dump(new Mermaid().Parse(text)).Should().Equal(Dump(document));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesStylesClassesAndTheShorthandClass()
 	{
 		var mermaid = new Mermaid();
@@ -77,11 +77,11 @@ public class RequirementWriterTests
 		Dump(mermaid.Parse(text)).Should().Equal(Dump(document));
 	}
 
-	[Test]
-	[Arguments("say \"hi\": now")]
-	[Arguments("")]
-	[Arguments("go direction LR")]
-	[Arguments("a\r\nb")]
+	[VerifyTest]
+	[Row("say \"hi\": now")]
+	[Row("")]
+	[Row("go direction LR")]
+	[Row("a\r\nb")]
 	public void RefusesTextThatCannotReadBack(string value)
 	{
 		var document = new RequirementBuilder().Requirement("r", text: value).Build();
@@ -91,7 +91,7 @@ public class RequirementWriterTests
 		write.Should().Throw<ArgumentException>();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesAStyleThatLosesASemicolon()
 	{
 		var document = new RequirementDocument { Statements = [new RequirementStyle(["a"], ["fill:#f96;"])] };

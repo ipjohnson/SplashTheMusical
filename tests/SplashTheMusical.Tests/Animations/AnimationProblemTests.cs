@@ -19,7 +19,7 @@ public class AnimationProblemTests
 		  API-->>Client: OK
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void AnUnknownTargetIsPlacedInTheFrontMatterWithASuggestion()
 	{
 		var source = """
@@ -48,14 +48,14 @@ public class AnimationProblemTests
 		animation.Tracks.Single().Target.Should().Be("API");
 	}
 
-	[Test]
-	[Arguments("e7", null)]
-	[Arguments("Dbb", "DB")]
-	[Arguments("class:stor", "class:store")]
-	[Arguments("class:missing", null)]
-	[Arguments("msg:1", null)]
-	[Arguments("Client-->DB", null)]
-	[Arguments("Client -> APi", "API")]
+	[VerifyTest]
+	[Row("e7", null)]
+	[Row("Dbb", "DB")]
+	[Row("class:stor", "class:store")]
+	[Row("class:missing", null)]
+	[Row("msg:1", null)]
+	[Row("Client-->DB", null)]
+	[Row("Client -> APi", "API")]
 	public void ATargetThatNamesNothingIsUnknown(string target, string? suggestion)
 	{
 		var animation = Animate($"tracks:\n  - target: \"{target}\"\n    opacity: [{{ at: 0s, value: 1 }}]", Flowchart);
@@ -77,19 +77,19 @@ public class AnimationProblemTests
 		return problem;
 	}
 
-	[Test]
-	[Arguments("API -> Billing", "API has no edge to Billing. API has edges to Cache and db, and from Balancer")]
-	[Arguments("Billing -> API", "Billing has no edge to API. Billing has no edges")]
-	[Arguments("Client -> Balancer -> Cache", "Balancer has no edge to Cache. Balancer has edges to API, and from Client")]
-	[Arguments("Orders DB -> Cache", "Orders DB has no edge to Cache. Orders DB has edges from API")]
+	[VerifyTest]
+	[Row("API -> Billing", "API has no edge to Billing. API has edges to Cache and db, and from Balancer")]
+	[Row("Billing -> API", "Billing has no edge to API. Billing has no edges")]
+	[Row("Client -> Balancer -> Cache", "Balancer has no edge to Cache. Balancer has edges to API, and from Client")]
+	[Row("Orders DB -> Cache", "Orders DB has no edge to Cache. Orders DB has edges from API")]
 	public void ARouteWithoutALinkNamesTheLinksOfItsFirstName(string route, string message) =>
 		TravelProblem(route).Message.Should().Be(message);
 
-	[Test]
+	[VerifyTest]
 	public void AHopTextThatNoLinkHasListsTheirTexts() =>
 		TravelProblem("API -> Cache |hot|").Message.Should().Be("API has no edge to Cache with the text 'hot'. Its edges with Cache have 'miss' and 'hit'");
 
-	[Test]
+	[VerifyTest]
 	public void ANameInARouteThatNamesNoNodeListsTheNodes()
 	{
 		var problem = TravelProblem("Client -> Biling");
@@ -100,7 +100,7 @@ public class AnimationProblemTests
 		sequence.Message.Should().Be("'Server' names no participant of the sequence diagram: write the id or the label of one of its participants, C and S");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALabelThatSeveralElementsShareListsTheirIds()
 	{
 		TravelProblem("Client -> Server").Message.Should().Be("'Server' is the label of a and b: write one of these instead");
@@ -109,7 +109,7 @@ public class AnimationProblemTests
 		(animation.Problems.Single() is { Code: AnimationProblemCode.UnknownTarget, Message: "'Server' is the label of a and b: write one of these instead" }).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APlainNameThatNamesNothingListsTheNodes()
 	{
 		var animation = Animate("steps:\n  - show: Biling", Routes);
@@ -118,16 +118,16 @@ public class AnimationProblemTests
 		problem.Message.Should().EndWith("Its nodes are Client, Balancer, API, Cache, db, Billing, a and b", problem.Message);
 	}
 
-	[Test]
-	[Arguments("-> API")]
-	[Arguments("Client ->")]
-	[Arguments("Client -> -> API")]
-	[Arguments("Client -> Balancer |a| |b|")]
-	[Arguments("Client -> Balancer | a")]
-	[Arguments("Client -> Balancer 'GET /orders\\\"")]
+	[VerifyTest]
+	[Row("-> API")]
+	[Row("Client ->")]
+	[Row("Client -> -> API")]
+	[Row("Client -> Balancer |a| |b|")]
+	[Row("Client -> Balancer | a")]
+	[Row("Client -> Balancer 'GET /orders\\\"")]
 	public void AMalformedRouteIsUnknown(string route) => TravelProblem(route);
 
-	[Test]
+	[VerifyTest]
 	public void ARouteOnATrackThatNamesNoLinkDropsTheTrack()
 	{
 		var animation = Animate("tracks:\n  - target: Client -> Cache\n    travel: { begin: 0s, dur: 1s, dot: true }", Routes);
@@ -135,25 +135,25 @@ public class AnimationProblemTests
 		animation.Tracks.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATwoIdsAwaySuggestNothing()
 	{
 		var animation = Animate("tracks:\n  - target: e3\n    opacity: [{ at: 0s, value: 1 }]", Flowchart);
 		animation.Problems.Single().Suggestion.Should().BeNull();
 	}
 
-	[Test]
-	[Arguments("msg:3")]
-	[Arguments("msg:0")]
-	[Arguments("msg:01")]
-	[Arguments("Server")]
+	[VerifyTest]
+	[Row("msg:3")]
+	[Row("msg:0")]
+	[Row("msg:01")]
+	[Row("Server")]
 	public void ASequenceTargetThatNamesNothingIsUnknown(string target)
 	{
 		var animation = Animate($"tracks:\n  - target: \"{target}\"\n    opacity: [{{ at: 0s, value: 1 }}]", Sequence);
 		animation.Problems.Single().Code.Should().Be(AnimationProblemCode.UnknownTarget);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATypeWithoutTargetsReportsEachTrack()
 	{
 		var animation = Animate("tracks:\n  - target: Process\n    opacity: [{ at: 0s, value: 1 }]", "info");
@@ -162,7 +162,7 @@ public class AnimationProblemTests
 		problem.Message.Should().Contain("info");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnUnknownReferenceDropsTheTrackAndSuggestsTheId()
 	{
 		var animation = Animate(
@@ -184,7 +184,7 @@ public class AnimationProblemTests
 		animation.Tracks.Select(t => t.Target).Should().Equal(new[] { "e1", "DB" });
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AReferenceToATargetWithTwoTracksIsUnknown()
 	{
 		var animation = Animate(
@@ -204,7 +204,7 @@ public class AnimationProblemTests
 		animation.Tracks.Should().HaveCount(2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AReferenceByTargetToATrackWithAnIdSuggestsTheId()
 	{
 		var animation = Animate(
@@ -213,7 +213,7 @@ public class AnimationProblemTests
 		(animation.Problems.Single() is { Code: AnimationProblemCode.UnknownReference, Suggestion: "a" }).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACycleDropsEachTrackInItAndWhatDependsOnIt()
 	{
 		var animation = Animate(
@@ -237,7 +237,7 @@ public class AnimationProblemTests
 		animation.Tracks.Single().Target.Should().Be("e1");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATrackThatReferencesItselfIsACycle()
 	{
 		var animation = Animate("tracks:\n  - id: a\n    target: API\n    opacity: [{ at: 0s, value: 0 }, { at: a.begin + 1s, value: 1 }]", Flowchart);
@@ -245,10 +245,10 @@ public class AnimationProblemTests
 		animation.Tracks.Should().BeEmpty();
 	}
 
-	[Test]
-	[Arguments("Client", "travel: { begin: 0s, dur: 1s, dot: true }", "travel does not apply to node 'Client'")]
-	[Arguments("e1", "fill: [{ at: 0s, value: red }]", "fill does not apply to edge 'e1'")]
-	[Arguments("nodes", "dash: [{ at: 0s, value: { pattern: [1] } }]", "dash does not apply to node 'Client'")]
+	[VerifyTest]
+	[Row("Client", "travel: { begin: 0s, dur: 1s, dot: true }", "travel does not apply to node 'Client'")]
+	[Row("e1", "fill: [{ at: 0s, value: red }]", "fill does not apply to edge 'e1'")]
+	[Row("nodes", "dash: [{ at: 0s, value: { pattern: [1] } }]", "dash does not apply to node 'Client'")]
 	public void APropertyTheTargetCannotTakeIsNotApplicable(string target, string property, string message)
 	{
 		var animation = Animate($"tracks:\n  - target: {target}\n    {property}", Flowchart);
@@ -259,7 +259,7 @@ public class AnimationProblemTests
 		animation.Tracks.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMixedTargetKeepsTheElementsThatTakeTheProperty()
 	{
 		var animation = Animate("tracks:\n  - target: class:store\n    fill: [{ at: 0s, value: red }]", Flowchart + "\n  class e1 store");
@@ -267,7 +267,7 @@ public class AnimationProblemTests
 		animation.Tracks.Single().Elements.Select(e => e.Id).Should().Equal(new[] { "DB" });
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnInvalidValueDropsOnlyItsKeyframe()
 	{
 		var animation = Animate(
@@ -288,24 +288,24 @@ public class AnimationProblemTests
 		animation.Tracks.Single().Keyframes.Single().Value.Should().Be(new AnimationColor("#123456"));
 	}
 
-	[Test]
-	[Arguments("opacity: [{ at: 0s, value: 2 }]", "tracks[0].opacity[0].value")]
-	[Arguments("opacity: [{ at: 1, value: 1 }]", "tracks[0].opacity[0].at")]
-	[Arguments("opacity: [{ at: soon, value: 1 }]", "tracks[0].opacity[0].at")]
-	[Arguments("opacity: [{ at: 1sec, value: 1 }]", "tracks[0].opacity[0].at")]
-	[Arguments("opacity: [{ at: 0s, value: 1, ease: bounce }]", "tracks[0].opacity[0].ease")]
-	[Arguments("opacity: [{ at: 0s, value: 1, ease: \"cubic-bezier(2, 0, 1, 1)\" }]", "tracks[0].opacity[0].ease")]
-	[Arguments("opacity: [{ at: 0s }]", "tracks[0].opacity[0]")]
-	[Arguments("opacity: [{ value: 1 }]", "tracks[0].opacity[0]")]
-	[Arguments("opacity: [1]", "tracks[0].opacity[0]")]
-	[Arguments("opacity: []", "tracks[0].opacity")]
-	[Arguments("scale: [{ at: 0s, value: -1 }]", "tracks[0].scale[0].value")]
-	[Arguments("translate: [{ at: 0s, value: [1] }]", "tracks[0].translate[0].value")]
-	[Arguments("stroke-width: [{ at: 0s, value: wide }]", "tracks[0].stroke-width[0].value")]
-	[Arguments("stroke: [{ at: 0s, value: [1, 2] }]", "tracks[0].stroke[0].value")]
-	[Arguments("opacity: [{ at: 0s, value: 1 }]\n    stroke: [{ at: 0s, value: red }]", "tracks[0].stroke")]
-	[Arguments("opacity: [{ at: 0s, value: 1 }]\n    colour: red", "tracks[0].colour")]
-	[Arguments("opacity: [{ at: 0s, value: 1 }]\n    id: 9lives", "tracks[0].id")]
+	[VerifyTest]
+	[Row("opacity: [{ at: 0s, value: 2 }]", "tracks[0].opacity[0].value")]
+	[Row("opacity: [{ at: 1, value: 1 }]", "tracks[0].opacity[0].at")]
+	[Row("opacity: [{ at: soon, value: 1 }]", "tracks[0].opacity[0].at")]
+	[Row("opacity: [{ at: 1sec, value: 1 }]", "tracks[0].opacity[0].at")]
+	[Row("opacity: [{ at: 0s, value: 1, ease: bounce }]", "tracks[0].opacity[0].ease")]
+	[Row("opacity: [{ at: 0s, value: 1, ease: \"cubic-bezier(2, 0, 1, 1)\" }]", "tracks[0].opacity[0].ease")]
+	[Row("opacity: [{ at: 0s }]", "tracks[0].opacity[0]")]
+	[Row("opacity: [{ value: 1 }]", "tracks[0].opacity[0]")]
+	[Row("opacity: [1]", "tracks[0].opacity[0]")]
+	[Row("opacity: []", "tracks[0].opacity")]
+	[Row("scale: [{ at: 0s, value: -1 }]", "tracks[0].scale[0].value")]
+	[Row("translate: [{ at: 0s, value: [1] }]", "tracks[0].translate[0].value")]
+	[Row("stroke-width: [{ at: 0s, value: wide }]", "tracks[0].stroke-width[0].value")]
+	[Row("stroke: [{ at: 0s, value: [1, 2] }]", "tracks[0].stroke[0].value")]
+	[Row("opacity: [{ at: 0s, value: 1 }]\n    stroke: [{ at: 0s, value: red }]", "tracks[0].stroke")]
+	[Row("opacity: [{ at: 0s, value: 1 }]\n    colour: red", "tracks[0].colour")]
+	[Row("opacity: [{ at: 0s, value: 1 }]\n    id: 9lives", "tracks[0].id")]
 	public void AValueOutsideItsGrammarIsInvalid(string property, string path)
 	{
 		var animation = Animate($"tracks:\n  - target: API\n    {property}", Flowchart);
@@ -314,7 +314,7 @@ public class AnimationProblemTests
 		problem.Path.Should().Be(path, $"{problem}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnUnknownKeySuggestsTheKeyItMeant()
 	{
 		var animation = Animate("tracks:\n  - target: API\n    opactiy: [{ at: 0s, value: 1 }]", Flowchart);
@@ -328,14 +328,14 @@ public class AnimationProblemTests
 		track.Message.Should().StartWith("the track animates nothing");
 	}
 
-	[Test]
-	[Arguments("travel: { dur: 1s, dot: true }", "the travel has no begin")]
-	[Arguments("travel: { begin: 0s, dot: true }", "the travel has no dur")]
-	[Arguments("travel: { begin: 0s, dur: 1s }", "the travel draws nothing")]
-	[Arguments("travel: { begin: 0s, dur: 1s, dot: { r: 0 } }", "'0' is not a radius")]
-	[Arguments("travel: { begin: 0s, dur: 1s, dot: blue }", "'blue' is not a dot")]
-	[Arguments("travel: { begin: 0s, dur: 1s, dot: true, ease: fast }", "'fast' is not an ease")]
-	[Arguments("travel: { begin: 1s, dur: 1s, highlight: { until: 0.5s } }", "the highlight ends at 0.5s")]
+	[VerifyTest]
+	[Row("travel: { dur: 1s, dot: true }", "the travel has no begin")]
+	[Row("travel: { begin: 0s, dot: true }", "the travel has no dur")]
+	[Row("travel: { begin: 0s, dur: 1s }", "the travel draws nothing")]
+	[Row("travel: { begin: 0s, dur: 1s, dot: { r: 0 } }", "'0' is not a radius")]
+	[Row("travel: { begin: 0s, dur: 1s, dot: blue }", "'blue' is not a dot")]
+	[Row("travel: { begin: 0s, dur: 1s, dot: true, ease: fast }", "'fast' is not an ease")]
+	[Row("travel: { begin: 1s, dur: 1s, highlight: { until: 0.5s } }", "the highlight ends at 0.5s")]
 	public void ATravelOutsideItsGrammarIsInvalid(string travel, string message)
 	{
 		var animation = Animate($"tracks:\n  - target: e1\n    {travel}", Flowchart);
@@ -344,7 +344,7 @@ public class AnimationProblemTests
 		problem.Message.Should().StartWith(message, $"{problem}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATimeBeforeTheCycleIsInvalid()
 	{
 		var animation = Animate(
@@ -360,7 +360,7 @@ public class AnimationProblemTests
 
 	private static readonly Mermaid Unlimited = new(new MermaidOptions { Limits = ResourceLimits.Unlimited });
 
-	[Test]
+	[VerifyTest]
 	public void ATimePastTheRangeOfTimeSpanIsInvalidUnderTheDefaultLimits()
 	{
 		var animation = Animate(
@@ -369,7 +369,7 @@ public class AnimationProblemTests
 		animation.Problems.Single().Code.Should().Be(AnimationProblemCode.LimitExceeded);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AKeyframePastTheRangeOfTimeSpanIsDropped()
 	{
 		var animation = Animate(
@@ -382,9 +382,9 @@ public class AnimationProblemTests
 		animation.Tracks[1].Keyframes.Single().At.Should().Be(Seconds(1));
 	}
 
-	[Test]
-	[Arguments($"begin: a.end + {Far}, dur: 1s")]
-	[Arguments($"begin: {Far}, dur: {Far}")]
+	[VerifyTest]
+	[Row($"begin: a.end + {Far}, dur: 1s")]
+	[Row($"begin: {Far}, dur: {Far}")]
 	public void ATravelPastTheRangeOfTimeSpanIsDropped(string span)
 	{
 		var animation = Animate(
@@ -397,7 +397,7 @@ public class AnimationProblemTests
 		animation.Tracks.Single().Target.Should().Be("API");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AHighlightPastTheRangeOfTimeSpanLastsUntilTheTravelEnds()
 	{
 		var animation = Animate(
@@ -410,7 +410,7 @@ public class AnimationProblemTests
 		animation.Tracks[1].Travel!.Highlight!.Until.Should().Be(Seconds(2));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMarkPastTheRangeOfTimeSpanIsDropped()
 	{
 		var animation = Animate(
@@ -423,12 +423,12 @@ public class AnimationProblemTests
 		animation.Steps[0].Label.Should().Be("Kept");
 	}
 
-	[Test]
-	[Arguments("duration: long", "duration")]
-	[Arguments("loop: yes please", "loop")]
-	[Arguments("tracks: none", "tracks")]
-	[Arguments("marks: 1s", "marks")]
-	[Arguments("speed: 2", "speed")]
+	[VerifyTest]
+	[Row("duration: long", "duration")]
+	[Row("loop: yes please", "loop")]
+	[Row("tracks: none", "tracks")]
+	[Row("marks: 1s", "marks")]
+	[Row("speed: 2", "speed")]
 	public void ABlockOptionOutsideItsGrammarIsInvalid(string option, string path)
 	{
 		var animation = Animate(option, Flowchart);
@@ -437,7 +437,7 @@ public class AnimationProblemTests
 		problem.Path.Should().Be(path);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ABlockThatIsNotAMapOrAPresetIsInvalid()
 	{
 		var word = Mermaid.Default.Parse("---\nanimation: biuld\n---\n" + Flowchart).Animation!;
@@ -448,7 +448,7 @@ public class AnimationProblemTests
 		list.Tracks.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMarkWithAProblemIsDroppedAlone()
 	{
 		var animation = Animate(
@@ -469,7 +469,7 @@ public class AnimationProblemTests
 		animation.Steps[0].From.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AReferenceToADroppedPartIsNotReportedAgain()
 	{
 		var animation = Animate(
@@ -496,7 +496,7 @@ public class AnimationProblemTests
 		animation.Steps.Should().HaveCount(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OverlappingTracksDropTheEarlierFromTheOverlapOn()
 	{
 		var animation = Animate(
@@ -522,7 +522,7 @@ public class AnimationProblemTests
 		animation.Tracks.Should().HaveCount(4);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TracksThatTouchDoNotOverlap()
 	{
 		var animation = Animate(
@@ -532,17 +532,17 @@ public class AnimationProblemTests
 		animation.Tracks.Should().HaveCount(2);
 	}
 
-	[Test]
-	[Arguments("path: [Client, API]", "flowchart LR\n  Client --> API")]
-	[Arguments("preset: walk\nfrom: Client", "sequenceDiagram\n  Client->>API: hi")]
-	[Arguments("preset: build\nonly: [Process]", "info")]
+	[VerifyTest]
+	[Row("path: [Client, API]", "flowchart LR\n  Client --> API")]
+	[Row("preset: walk\nfrom: Client", "sequenceDiagram\n  Client->>API: hi")]
+	[Row("preset: build\nonly: [Process]", "info")]
 	public void APresetOptionThatDoesNotApplyIsAWarning(string block, string body)
 	{
 		var animation = Animate(block, body);
 		(animation.Problems.Single() is { Code: AnimationProblemCode.OptionNotApplicable, Severity: DiagnosticSeverity.Warning }).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TooManyTracksMakeTheDiagramStill()
 	{
 		var mermaid = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Default with { MaxAnimationTracks = 1 } });
@@ -556,7 +556,7 @@ public class AnimationProblemTests
 		animation.Steps.Should().HaveCount(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TooManyKeyframesMakeTheDiagramStill()
 	{
 		var mermaid = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Default with { MaxAnimationKeyframes = 2 } });
@@ -568,7 +568,7 @@ public class AnimationProblemTests
 		animation.Tracks.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TooLongACycleMakesTheDiagramStill()
 	{
 		var mermaid = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Default with { MaxAnimationDuration = TimeSpan.FromSeconds(10) } });
@@ -577,7 +577,7 @@ public class AnimationProblemTests
 		animation.Tracks.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ProblemsAreInSourceOrder()
 	{
 		var animation = Animate(
@@ -586,7 +586,7 @@ public class AnimationProblemTests
 		animation.Problems.Select(p => p.Line).Should().Equal(animation.Problems.Select(p => p.Line).Order());
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AProblemBecomesADiagnosticWithItsCode()
 	{
 		var problem = new AnimationProblem(AnimationProblemCode.UnknownTarget, DiagnosticSeverity.Error, "unknown target 'e7'", 4, 15, 2, "tracks[0].target", "e2");
@@ -595,7 +595,7 @@ public class AnimationProblemTests
 		diagnostic.ToString().Should().Be("4:15: error STM-A001: unknown target 'e7' (did you mean 'e2'?)");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachCodeHasItsName()
 	{
 		var names = Enum.GetValues<AnimationProblemCode>().Select(code => new AnimationProblem(code, DiagnosticSeverity.Error, "", 0, 0, 0, null, null).CodeName);

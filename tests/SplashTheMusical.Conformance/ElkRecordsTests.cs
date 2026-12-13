@@ -5,7 +5,7 @@ public class ElkRecordsTests
 {
 	private const int MaxReported = 20;
 
-	[Test]
+	[VerifyTest]
 	public void ReadsEveryCommittedFileWithEachNodePlacedAndEachEdgeRouted()
 	{
 		var files = 0;
@@ -32,7 +32,7 @@ public class ElkRecordsTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} problems");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NoCaseDrawnWithDagreHasAnElkFile()
 	{
 		var problems = new List<string>();
@@ -54,7 +54,7 @@ public class ElkRecordsTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ParsesBothSidesOfACall()
 	{
 		string[] lines =
@@ -109,7 +109,7 @@ public class ElkRecordsTests
 		records[1].Number.Should().Be(2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesACallWithoutItsResult() =>
 		Throws<FormatException>(() => ElkRecords.Parse(["layout\t1", "node\troot"], "inline"));
 

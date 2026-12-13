@@ -11,7 +11,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 // A test running beside a measurement can take the array pool's arrays, start a background collection that the
 // thread's byte count includes, or end the measurement's no-GC region.
-[NotInParallel]
+[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
 public class GitAllocationTests
 {
 	// No #name; entity code: FlowchartText.Prepare's ContainsAnyExceptInRange call allocates 96 bytes for each one. No <,
@@ -20,7 +20,7 @@ public class GitAllocationTests
 
 	private static object? Sink;
 
-	[Test]
+	[VerifyTest]
 	public void ParsingAllocatesOnlyTheModel()
 	{
 		var context = new DiagramParseContext("gitGraph", 0, ResourceLimits.Default, []);

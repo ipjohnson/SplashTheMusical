@@ -22,7 +22,7 @@ public class IshikawaRenderTests
 		"ishikawa-beta\n  Server Outage\n  Hardware\n      Disk\n          Bad sectors\n          Full capacity\n      Memory\n"
 		+ "          Leak detected\n  Software\n      Bug\n          Race condition\n";
 
-	[Test]
+	[VerifyTest]
 	public void TheBranchesLeaveTheSpineAt82DegreesAndTheBonesSplitTheirLength()
 	{
 		// corpus/ishikawa/e2e-ishikawa-pr-check-9-should-render-with-custom-diagrampadding.
@@ -39,7 +39,7 @@ public class IshikawaRenderTests
 		upper.LabelBox.Width.Should().Be(97.796875);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OddDepthsSlantFromTheirParentsBoneAndEvenDepthsRunAlongTheSpine()
 	{
 		// corpus/ishikawa/e2e-ishikawa-pr-check-3-should-render-with-deeply-nested-causes.
@@ -65,7 +65,7 @@ public class IshikawaRenderTests
 		Near(box.Height, 578.149658203125).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSpineIsAsLongAsTheUpperSidesShareOfTheDescendants()
 	{
 		// corpus/ishikawa/docs-ishikawa-001: 11 of the 14 descendants are above the spine.
@@ -84,7 +84,7 @@ public class IshikawaRenderTests
 		Near(drawing.Head.Box.Height, 105.6).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheHeadWrapsTheEffectAndGrowsWithItsLines()
 	{
 		var head = Layout(TwoCauses).Drawing!.Head;
@@ -93,7 +93,7 @@ public class IshikawaRenderTests
 		(head.Label.Y, head.LabelDx).Should().Be((-8.4, 33));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADiagramWithoutCausesHasOnlyTheHead()
 	{
 		// corpus/ishikawa/e2e-ishikawa-pr-check-5-should-render-with-no-children-root-only: the viewBox is -20 194 114.419 112.
@@ -105,7 +105,7 @@ public class IshikawaRenderTests
 		Near(box.Width, 114.419).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADiagramWithoutARootDrawsNothing()
 	{
 		var layout = Layout("ishikawa-beta\n");
@@ -116,7 +116,7 @@ public class IshikawaRenderTests
 		svg.Should().NotContain("class=\"ishikawa", $"{svg}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PaddingAndUseMaxWidthSizeTheSvg()
 	{
 		var padded = Layout("---\nconfig:\n  ishikawa:\n    diagramPadding: 50\n---\n" + TwoCauses);
@@ -128,7 +128,7 @@ public class IshikawaRenderTests
 		fixedSize.Width.Should().Be(fixedSize.ViewBox.Value.Width);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADeepChainOfCausesLaysOutWithoutRecursion()
 	{
 		var builder = new IshikawaBuilder("Effect");
@@ -144,23 +144,23 @@ public class IshikawaRenderTests
 		layout.Drawing!.Pairs[0].Branches[0].Bones.Should().HaveCount(19_999);
 	}
 
-	[Test]
-	[Arguments("Inappropriate lens", 15, "Inappropriate\nlens")]
-	[Arguments("Short", 3, "Short")]
-	[Arguments("Subject moved too quickly", 15, "Subject moved\ntoo quickly")]
-	[Arguments("one  two\tthree", 4, "one\ntwo\nthree")]
-	[Arguments(" lead", 3, "\nlead")]
+	[VerifyTest]
+	[Row("Inappropriate lens", 15, "Inappropriate\nlens")]
+	[Row("Short", 3, "Short")]
+	[Row("Subject moved too quickly", 15, "Subject moved\ntoo quickly")]
+	[Row("one  two\tthree", 4, "one\ntwo\nthree")]
+	[Row(" lead", 3, "\nlead")]
 	public void WrapPutsAsManyWordsOnALineAsFit(string text, int maxChars, string wrapped) =>
 		IshikawaLayoutStep.Wrap(text, maxChars).Should().Be(wrapped);
 
-	[Test]
-	[Arguments("a<br>b<br/>c<br />d\ne", "a|b|c|d|e")]
-	[Arguments("a<BR>b<br/ >c", "a<BR>b<br/ >c")]
-	[Arguments("<br>", "|")]
+	[VerifyTest]
+	[Row("a<br>b<br/>c<br />d\ne", "a|b|c|d|e")]
+	[Row("a<BR>b<br/ >c", "a<BR>b<br/ >c")]
+	[Row("<br>", "|")]
 	public void SplitLinesBreaksAtBrAndLineBreaks(string text, string lines) =>
 		string.Join('|', IshikawaLayoutStep.SplitLines(text)).Should().Be(lines);
 
-	[Test]
+	[VerifyTest]
 	public void EntityCodesAreMeasuredAsPlaceholdersAndDrawnAsTheirCharacters()
 	{
 		var db = IshikawaLayoutStep.DbText("#quot;A#quot; #35; #nope x");
@@ -171,7 +171,7 @@ public class IshikawaRenderTests
 		svg.Should().Contain(">\"A\" &amp;amp; &lt;b&gt;b&lt;/b&gt;</tspan>", $"{svg}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSvgHasMermaidsClassesAndTheArrowheadMarker()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(TwoCauses));
@@ -184,7 +184,7 @@ public class IshikawaRenderTests
 		svg.Should().Contain("#mermaid .ishikawa .ishikawa-sub-branch{stroke-width:1;}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheDarkThemeColoursTheLinesAndBoxes()
 	{
 		var svg = Mermaid.Default.RenderSvg("---\nconfig:\n  theme: dark\n---\n" + TwoCauses);
@@ -192,7 +192,7 @@ public class IshikawaRenderTests
 		svg.Should().Contain("#mermaid .ishikawa .ishikawa-label-box{fill:#1f2020;stroke:lightgrey;stroke-width:2;}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAttributeOutputDrawsTheArrowheadsAndPlacesTheTexts()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(TwoCauses, new RenderOptions { Output = SvgOutput.Attributes }));
@@ -204,10 +204,10 @@ public class IshikawaRenderTests
 		svg.Should().Contain("<text class=\"ishikawa-head-label\" text-anchor=\"middle\"");
 	}
 
-	[Test]
-	[Arguments("calm")]
-	[Arguments("paper-dark")]
-	[Arguments("scheme-zinc-light")]
+	[VerifyTest]
+	[Row("calm")]
+	[Row("paper-dark")]
+	[Row("scheme-zinc-light")]
 	public void StmsLooksDrawTheDiagram(string look)
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Nested, new RenderOptions { Look = look }));

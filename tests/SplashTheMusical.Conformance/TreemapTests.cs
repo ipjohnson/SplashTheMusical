@@ -18,11 +18,11 @@ public class TreemapTests
 
 	private static readonly string[] Lines = File.ReadAllLines(Path.Combine(CorpusCheck.CorpusRoot, "treemaps.txt"));
 
-	[Test]
+	[VerifyTest]
 	public void TheFileIsFromThePinnedMermaid() =>
 		Lines[1].Should().Be("# mermaid " + CorpusCheck.PinnedMermaid());
 
-	[Test]
+	[VerifyTest]
 	public void EveryRectangleIsD3sWithinTolerance()
 	{
 		var problems = new List<string>();
@@ -47,7 +47,7 @@ public class TreemapTests
 		nodes.Should().BeGreaterThanOrEqualTo(1000);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheOrdersAreD3s()
 	{
 		var problems = new List<string>();

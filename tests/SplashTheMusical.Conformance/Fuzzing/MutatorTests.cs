@@ -4,17 +4,17 @@ namespace SplashTheMusical.Conformance;
 
 public class MutatorTests
 {
-	[Test]
-	[Arguments("flowchart LR\n  A-->B\r\n  B[\"x y\"]~~~C;")]
-	[Arguments("")]
-	[Arguments("graph TD\n  A((😀)) -.-> B{{b}}\r")]
+	[VerifyTest]
+	[Row("flowchart LR\n  A-->B\r\n  B[\"x y\"]~~~C;")]
+	[Row("")]
+	[Row("graph TD\n  A((😀)) -.-> B{{b}}\r")]
 	public void SplitsASourceIntoTokensThatJoinBackToIt(string source)
 	{
 		string.Concat(SourceTokens.Split(source).Select(t => t.Text)).Should().Be(source);
 		string.Concat(SourceTokens.Lines(source)).Should().Be(source);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SplitsArrowsBracketsWordsAndLineBreaks()
 	{
 		var tokens = SourceTokens.Split("A-->B[x]\r\n");
@@ -23,7 +23,7 @@ public class MutatorTests
 		joined.Should().Be("Word:A,Arrow:-->,Word:B,Bracket:[,Word:x,Bracket:],Newline:\\r\\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MakesTheSameSourceFromTheSameSeedAndIndex()
 	{
 		const string Source = "flowchart LR\n  A-->B\n  B-->C[c]\n";
@@ -36,7 +36,7 @@ public class MutatorTests
 		first.Count(m => m != Source).Should().BeGreaterThan(45);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ChangesAnArrowToAnotherArrow()
 	{
 		for (var i = 0; i < 20; i++)
@@ -49,7 +49,7 @@ public class MutatorTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ChangesABracketToAnotherBracket()
 	{
 		for (var i = 0; i < 20; i++)
@@ -63,7 +63,7 @@ public class MutatorTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void InsertsAnArrowWhenTheSourceHasNone()
 	{
 		var mutated = Mutator.Apply("A B", MutatorEdit.ChangeArrow, FuzzRandom.For(3, 0));
@@ -71,10 +71,10 @@ public class MutatorTests
 		Mutator.Arrows.Any(a => mutated.Contains(a, StringComparison.Ordinal)).Should().BeTrue();
 	}
 
-	[Test]
-	[Arguments(MutatorEdit.InsertWhitespace)]
-	[Arguments(MutatorEdit.InsertComment)]
-	[Arguments(MutatorEdit.InsertLineBreak)]
+	[VerifyTest]
+	[Row(MutatorEdit.InsertWhitespace)]
+	[Row(MutatorEdit.InsertComment)]
+	[Row(MutatorEdit.InsertLineBreak)]
 	public void InsertsTextWithoutLosingAnyOfTheSource(MutatorEdit edit)
 	{
 		var mutated = Mutator.Apply("A-->B", edit, FuzzRandom.For(5, (int)edit));
@@ -88,7 +88,7 @@ public class MutatorTests
 		inserted.Any(text => RemoveOnce(mutated, text) == "A-->B").Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DeletesDuplicatesAndSwapsTokens()
 	{
 		var deleted = Mutator.Apply("A --> B", MutatorEdit.Delete, FuzzRandom.For(2, 0));

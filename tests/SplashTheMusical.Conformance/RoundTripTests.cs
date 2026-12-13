@@ -17,7 +17,7 @@ public class RoundTripTests
 	/// <summary>The cases whose written text does not round trip, with the issue of the cause.</summary>
 	private static readonly Dictionary<string, string> Known = new(StringComparer.Ordinal);
 
-	[Test]
+	[VerifyTest]
 	public void EveryAcceptedCaseOfEveryModuleRoundTrips()
 	{
 		var result = RoundTrip.Run(CorpusCheck.CorpusRoot, Mermaid.CoreModules);
@@ -31,7 +31,7 @@ public class RoundTripTests
 		missing.Should().BeEmpty($"{string.Join(", ", missing)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ChecksTheCasesOfAnAddedModule()
 	{
 		var result = RoundTrip.Run(CorpusCheck.CorpusRoot, [.. Mermaid.CoreModules, new LossyInfoModule()], name => name.Split('/', '\\')[0] == "info");

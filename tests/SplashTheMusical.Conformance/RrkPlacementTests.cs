@@ -47,7 +47,7 @@ public sealed class RrkPlacementTests
 		"er/mermaider-db-erd-15-api-search",
 	];
 
-	[Test]
+	[VerifyTest]
 	public void EveryFlatCallHasElksNumbersAcrossTheLayers()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
@@ -104,24 +104,24 @@ public sealed class RrkPlacementTests
 		return cases;
 	}
 
-	[Test]
-	[Arguments("flowchart/e2e-flowchart-nightly-check-handdrawn-should-render-a-flowchart-full-of-icons")]
-	[Arguments("flowchart/e2e-flowchart-nightly-check-shape-themes-10-connect-all-shapes-with-each-other")]
-	[Arguments("flowchart/e2e-flowchart-nightly-check-shape-themes-20-connect-all-shapes-with-each-other")]
-	[Arguments("flowchart/e2e-flowchart-nightly-check-shape-themes-30-connect-all-shapes-with-each-other")]
-	[Arguments("flowchart/e2e-flowchart-nightly-check-shape-themes-40-connect-all-shapes-with-each-other")]
-	[Arguments("flowchart/e2e-flowchart-visual-check-7-should-render-a-flowchart-full-of-icons")]
-	[Arguments("state/mermaider-agentdriver-ledger-5")]
-	[Arguments("class/e2e-class-diagram-visual-check-dark-theme")]
-	[Arguments("class/e2e-class-diagram-visual-check-default-theme")]
-	[Arguments("class/e2e-class-diagram-visual-check-forest-theme")]
-	[Arguments("class/e2e-class-diagram-visual-check-neutral-theme")]
-	[Arguments("class/mermaider-i88-cardinality")]
-	[Arguments("class/mermaider-spec-class-cardinality-beside-relation-label")]
-	[Arguments("er/e2e-er-diagram-nightly-check-should-render-entities-with-aliases")]
-	[Arguments("er/e2e-er-diagram-visual-check-entities-with-aliases-elk-layout")]
-	[Arguments("er/e2e-er-diagram-visual-check-entities-with-aliases-handdrawn-look")]
-	[Arguments("er/mermaider-db-erd-15-api-search")]
+	[VerifyTest]
+	[Row("flowchart/e2e-flowchart-nightly-check-handdrawn-should-render-a-flowchart-full-of-icons")]
+	[Row("flowchart/e2e-flowchart-nightly-check-shape-themes-10-connect-all-shapes-with-each-other")]
+	[Row("flowchart/e2e-flowchart-nightly-check-shape-themes-20-connect-all-shapes-with-each-other")]
+	[Row("flowchart/e2e-flowchart-nightly-check-shape-themes-30-connect-all-shapes-with-each-other")]
+	[Row("flowchart/e2e-flowchart-nightly-check-shape-themes-40-connect-all-shapes-with-each-other")]
+	[Row("flowchart/e2e-flowchart-visual-check-7-should-render-a-flowchart-full-of-icons")]
+	[Row("state/mermaider-agentdriver-ledger-5")]
+	[Row("class/e2e-class-diagram-visual-check-dark-theme")]
+	[Row("class/e2e-class-diagram-visual-check-default-theme")]
+	[Row("class/e2e-class-diagram-visual-check-forest-theme")]
+	[Row("class/e2e-class-diagram-visual-check-neutral-theme")]
+	[Row("class/mermaider-i88-cardinality")]
+	[Row("class/mermaider-spec-class-cardinality-beside-relation-label")]
+	[Row("er/e2e-er-diagram-nightly-check-should-render-entities-with-aliases")]
+	[Row("er/e2e-er-diagram-visual-check-entities-with-aliases-elk-layout")]
+	[Row("er/e2e-er-diagram-visual-check-entities-with-aliases-handdrawn-look")]
+	[Row("er/mermaider-db-erd-15-api-search")]
 	public void TheFlatCasesOf602And584HaveElksNumbers(string name)
 	{
 		HeldCases.Should().Contain(name);

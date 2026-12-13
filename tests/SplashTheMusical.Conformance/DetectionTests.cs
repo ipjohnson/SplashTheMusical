@@ -8,7 +8,7 @@ namespace SplashTheMusical.Conformance;
 /// <summary>Detection on every corpus case mermaid.js accepts against the oracle's <c>type</c> fact.</summary>
 public class DetectionTests
 {
-	[Test]
+	[VerifyTest]
 	public void EveryAcceptedCaseIsDetectedAsTheTypeTheOracleRecorded()
 	{
 		// tools/oracle registers ZenUML as an external diagram, as a host adds a module.
@@ -45,7 +45,7 @@ public class DetectionTests
 		checkedCases.Should().BeGreaterThan(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASourceOfNoKnownTypeGivesMermaidsError()
 	{
 		var parsed = Mermaid.Default.TryParse("%%{init: {}}%%\n%% a comment\nnot a diagram %% trailing\nsecond line", out var document, out var diagnostics);
@@ -57,7 +57,7 @@ public class DetectionTests
 		diagnostics[0].Line.Should().Be(3);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheC4KeywordsAfterTheFirstMatchAnywhereOutsideComments()
 	{
 		Detect("flowchart LR\n  a[C4Container] --> b").Should().Be("c4");
@@ -66,7 +66,7 @@ public class DetectionTests
 		Detect("mindmap\n  C4Container").Should().Be("mindmap");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeywordsMatchAsMermaidsExpressionsDo()
 	{
 		Detect("graphs").Should().Be("flowchart-v2");

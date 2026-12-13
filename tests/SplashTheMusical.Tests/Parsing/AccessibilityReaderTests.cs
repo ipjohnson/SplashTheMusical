@@ -6,7 +6,7 @@ namespace SplashTheMusical.Tests.Parsing;
 
 public class AccessibilityReaderTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReadsATitleToTheEndOfTheLine()
 	{
 		var document = new TestDocument();
@@ -16,7 +16,7 @@ public class AccessibilityReaderTests
 		cursor.Remaining.ToString().Should().Be("\nA");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsADescriptionOnOneLineOrInBraces()
 	{
 		var document = new TestDocument();
@@ -29,10 +29,10 @@ public class AccessibilityReaderTests
 		cursor.Remaining.ToString().Should().Be("\nA");
 	}
 
-	[Test]
-	[Arguments("accTitle Sales")]
-	[Arguments("accTitle { Sales }")]
-	[Arguments("accessible: yes")]
+	[VerifyTest]
+	[Row("accTitle Sales")]
+	[Row("accTitle { Sales }")]
+	[Row("accessible: yes")]
 	public void OtherTextIsNotAStatement(string source)
 	{
 		var cursor = new SourceCursor(source);
@@ -40,9 +40,9 @@ public class AccessibilityReaderTests
 		cursor.Position.Should().Be(0);
 	}
 
-	[Test]
-	[Arguments("One line")]
-	[Arguments("First\nSecond")]
+	[VerifyTest]
+	[Row("One line")]
+	[Row("First\nSecond")]
 	public void AWrittenStatementReadsBackTheSame(string description)
 	{
 		var document = new TestDocument { AccessibilityTitle = "Title", AccessibilityDescription = description };

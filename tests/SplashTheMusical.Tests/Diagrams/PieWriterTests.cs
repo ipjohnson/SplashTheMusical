@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class PieWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneStatementPerLine()
 	{
 		var document = new PieDocument
@@ -30,7 +30,7 @@ public class PieWriterTests
 			""".Replace("\r\n", "\n", StringComparison.Ordinal));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesAnEmptyTitleAsTheKeyword()
 	{
 		var document = new PieDocument { DiagramTitle = "" };
@@ -39,12 +39,12 @@ public class PieWriterTests
 		((PieDocument)Mermaid.Default.Parse(Mermaid.Default.Write(document))).DiagramTitle.Should().Be("");
 	}
 
-	[Test]
-	[Arguments("a \"quoted\" \\ label")]
-	[Arguments("two\nlines\r\nand\rmore")]
-	[Arguments("style: #a; classDef x:#b;")]
-	[Arguments("<br> #35; &amp; %% {}")]
-	[Arguments("")]
+	[VerifyTest]
+	[Row("a \"quoted\" \\ label")]
+	[Row("two\nlines\r\nand\rmore")]
+	[Row("style: #a; classDef x:#b;")]
+	[Row("<br> #35; &amp; %% {}")]
+	[Row("")]
 	public void EscapesALabelSoItReadsBack(string label)
 	{
 		var text = Mermaid.Default.Write(new PieBuilder().Section(label, 1).Build());
@@ -52,14 +52,14 @@ public class PieWriterTests
 		((PieDocument)Mermaid.Default.Parse(text)).Sections.Single().Label.Should().Be(label);
 	}
 
-	[Test]
-	[Arguments(0.1, "0.1")]
-	[Arguments(42, "42")]
-	[Arguments(1.5e25, "15000000000000000000000000")]
-	[Arguments(2.5e-7, "0.00000025")]
-	[Arguments(-0.0, "-0")]
-	[Arguments(double.MaxValue, "179769313486231570000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000")]
-	[Arguments(double.Epsilon, "0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005")]
+	[VerifyTest]
+	[Row(0.1, "0.1")]
+	[Row(42, "42")]
+	[Row(1.5e25, "15000000000000000000000000")]
+	[Row(2.5e-7, "0.00000025")]
+	[Row(-0.0, "-0")]
+	[Row(double.MaxValue, "179769313486231570000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000")]
+	[Row(double.Epsilon, "0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005")]
 	public void WritesAValueInFullSoItReadsBack(double value, string written)
 	{
 		var text = Mermaid.Default.Write(new PieBuilder().Section("a", value).Build());
@@ -70,7 +70,7 @@ public class PieWriterTests
 		double.IsNegative(read).Should().Be(double.IsNegative(value));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesInfinityAsANumberThatReadsAsInfinity()
 	{
 		var text = Mermaid.Default.Write(new PieBuilder().Section("a", double.PositiveInfinity).Build());
@@ -79,30 +79,30 @@ public class PieWriterTests
 		double.IsPositiveInfinity(((PieDocument)Mermaid.Default.Parse(text)).Sections.Single().Value).Should().BeTrue();
 	}
 
-	[Test]
-	[Arguments(-1.0)]
-	[Arguments(double.NaN)]
-	[Arguments(double.NegativeInfinity)]
+	[VerifyTest]
+	[Row(-1.0)]
+	[Row(double.NaN)]
+	[Row(double.NegativeInfinity)]
 	public void RefusesAValueMermaidRefuses(double value) =>
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new PieBuilder().Section("a", value).Build()));
 
-	[Test]
-	[Arguments("two\nlines")]
-	[Arguments("a %% comment")]
-	[Arguments(" padded")]
-	[Arguments("double  space")]
-	[Arguments("ﬂ°placeholder¶ß")]
+	[VerifyTest]
+	[Row("two\nlines")]
+	[Row("a %% comment")]
+	[Row(" padded")]
+	[Row("double  space")]
+	[Row("ﬂ°placeholder¶ß")]
 	public void RefusesATitleThatDoesNotReadBack(string title) =>
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new PieBuilder(title).Build()));
 
-	[Test]
+	[VerifyTest]
 	public void RefusesAnAccessibilityTextThatDoesNotReadBack()
 	{
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new PieDocument { AccessibilityTitle = "a\nb" }));
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new PieDocument { AccessibilityDescription = "a\n}b" }));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheBuilderBuildsTheCommonCase()
 	{
 		var document = new PieBuilder("Pets").Section("Dogs", 386).Section("Cats", 85).ShowData().Build();

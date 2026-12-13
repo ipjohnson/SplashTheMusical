@@ -55,10 +55,10 @@ public class LookEffectsTests
 		("requirement", LookCases.Requirement),
 	];
 
-	public static IEnumerable<Func<(string, string)>> DiagramData() => Diagrams().Select(d => (Func<(string, string)>)(() => d));
+	public static IEnumerable<(string, string)> DiagramData() => Diagrams();
 
-	[Test]
-	[MethodDataSource(nameof(DiagramData))]
+	[VerifyTest]
+	[RowSource(nameof(DiagramData))]
 	public void EachEffectLookDrawsShadowsAndSheensWithoutAFilterInBothOutputs(string name, string source)
 	{
 		var sequence = name.StartsWith("sequence/", StringComparison.Ordinal);
@@ -101,7 +101,7 @@ public class LookEffectsTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANodeOfTheClassActiveGlowsInsteadOfCastingAShadow()
 	{
 		foreach (var look in EffectLooks)
@@ -117,7 +117,7 @@ public class LookEffectsTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AShadowThatCouldReachTheTextOfAnEarlierNodeKeepsEveryShadowBeforeTheNodes()
 	{
 		// A's label of the corpus case e2e-katex-pr-check-2, with B active. A's outline ends 56 before B's, past neon's
@@ -140,7 +140,7 @@ public class LookEffectsTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheMermaidJsLookAndTheLooksWithoutEffectsDrawNone()
 	{
 		foreach (var look in new IDiagramLook[] { MermaidJsLook.Default, StmLook.Calm, StmLook.PaperDark })
@@ -156,8 +156,8 @@ public class LookEffectsTests
 		}
 	}
 
-	[Test]
-	[MethodDataSource(nameof(DiagramData))]
+	[VerifyTest]
+	[RowSource(nameof(DiagramData))]
 	public void AHostsLookFromADesignDrawsItsShadowsAndSheensInBothOutputs(string name, string source)
 	{
 		var sequence = name.StartsWith("sequence/", StringComparison.Ordinal);
@@ -178,7 +178,7 @@ public class LookEffectsTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSheensRuleIsWrittenForAnyLookWithASheen()
 	{
 		var own = new EffectsLook("own-effects", new LookOptions { Shadow = HostShadow, Sheen = HostSheen });
@@ -199,7 +199,7 @@ public class LookEffectsTests
 		shadows.Should().BeEmpty($"{string.Join('\n', shadows)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADesignIsTheLookItMakes()
 	{
 		var look = HostDesign.ToLook();
@@ -221,7 +221,7 @@ public class LookEffectsTests
 		(HostDesign with { Dark = true }).ToLook().Dark.Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADesignOrAnEffectWithAValueStmCannotDrawIsRefused()
 	{
 		var calm = StmLook.Calm.Design;

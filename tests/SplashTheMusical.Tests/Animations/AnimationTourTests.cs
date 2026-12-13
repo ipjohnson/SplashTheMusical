@@ -55,7 +55,7 @@ public class AnimationTourTests
 		  done[Done]
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void EachStepOfATourFocusesAndHighlightsTheNodesOfOnePosition()
 	{
 		var animation = Animate("tour", Flowchart);
@@ -73,7 +73,7 @@ public class AnimationTourTests
 			"D scale 2s=1, 2.25s=1.12/ease-out, 2.5s=1.06/ease-in-out");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheLastFocusEndsAtHalfAStepShorterThanTwoFades()
 	{
 		var animation = Animate("preset: tour\nstepDuration: 0.4s", Flowchart);
@@ -81,7 +81,7 @@ public class AnimationTourTests
 		Lines(animation).Single(l => l.StartsWith("D Focus", StringComparison.Ordinal)).Should().Be("D Focus 0s=none, 0.8s=on, 1s=none");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFlowchartsTourDimsEverythingButEachStepsPartAndEndsUndimmed()
 	{
 		var source = Source("tour", Flowchart);
@@ -91,7 +91,7 @@ public class AnimationTourTests
 		LitAt(source, new SplashTheMusical.Diagrams.Flowchart.FlowchartModule(), Seconds(2.5)).Should().Be("D", "the last step dims the rest until its focus ends");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheStillAtEachStepsEndDimsAFlowchartButItsPart()
 	{
 		var animated = Mermaid.Default.Render(Source("tour", Flowchart)).Animation!;
@@ -102,7 +102,7 @@ public class AnimationTourTests
 		Dimmed(animated.FrameAtStep(2)).Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnErDiagramsTourLightsEachEntityInTurn()
 	{
 		var source = Source("tour", Er);
@@ -120,7 +120,7 @@ public class AnimationTourTests
 		StillsDim(source);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APiesTourLightsEachSliceInTurn()
 	{
 		var source = Source("tour", Pie);
@@ -132,7 +132,7 @@ public class AnimationTourTests
 		StillsDim(source);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AKanbanBoardsTourLightsEachColumnWithItsCards()
 	{
 		var source = Source("tour", Board);
@@ -146,7 +146,7 @@ public class AnimationTourTests
 		StillsDim(source);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASequenceDiagramsTourLightsOneMessageWithItsTwoParticipants()
 	{
 		var source = Source("tour", Sequence);
@@ -168,7 +168,7 @@ public class AnimationTourTests
 		states.Focus[^1].At.Should().Be(Seconds(2.75));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATourAlongAPathFocusesEachNodeAndOnASequenceDiagramTheMessagesOfEachHop()
 	{
 		var flowchart = Animate("preset: tour\npath: [A, B, D]", Flowchart);
@@ -182,7 +182,7 @@ public class AnimationTourTests
 			["msg:1 Focus 0s=on, 1s=none", "msg:2 Focus 0s=none, 1s=on, 1.75s=none"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OnlyLeavesOutWhatItDoesNotName()
 	{
 		var animation = Animate("preset: tour\nonly: [A, D]", Flowchart);

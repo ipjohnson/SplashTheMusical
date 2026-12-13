@@ -6,7 +6,7 @@ namespace SplashTheMusical.Conformance;
 /// </summary>
 public class JourneyLayoutTests
 {
-	[Test]
+	[VerifyTest]
 	public void JourneyCasesPassL2AndL3()
 	{
 		var provider = new StmFactsProvider();

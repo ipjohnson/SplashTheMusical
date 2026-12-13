@@ -43,7 +43,7 @@ jobs:
         env:
           STM_ATTRIBUTE_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/attribute-svg
           STM_COMPACT_ATTRIBUTE_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/compact-attribute-svg
-        run: dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/*"
+        run: dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName~SplashTheMusical.Conformance.StmSvgsTests."
 
       - name: Fail when flutter_svg does not draw a listed case in full
         run: |

@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class SequenceParserTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReadsParticipantsWithTheirKindsDescriptionsAndMetadata()
 	{
 		var document = Parse("""
@@ -34,7 +34,7 @@ public class SequenceParserTests
 		db.CreatedActors.Should().ContainKey("C");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsEveryArrowAndModifier()
 	{
 		var arrows = SequenceLexer.Arrows.Select(a => a.Pattern).ToList();
@@ -51,7 +51,7 @@ public class SequenceParserTests
 			("A", "B", SequenceMessageModifier.CentralConnectionDual)]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsNotesActivationsAutonumberAndMenus()
 	{
 		var document = Parse("""
@@ -84,7 +84,7 @@ public class SequenceParserTests
 			(SequenceActorDataKind.Details, "menu-1")]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsBlocksWithTheirSections()
 	{
 		var document = Parse("""
@@ -125,13 +125,13 @@ public class SequenceParserTests
 		db.Messages.Select(m => m.Type).Should().Equal([12, 0, 13, 0, 13, 14, 32, 0, 20, 10, 0, 11, 21, 27, 28, 29, 22, 30, 15, 16, 31, 23]);
 	}
 
-	[Test]
-	[Arguments("box Aqua Group A", "Aqua", "Group A")]
-	[Arguments("box Group 1", "transparent", "Group 1")]
-	[Arguments("box rgb(34, 56, 0) Group1", "rgb(34, 56, 0)", "Group1")]
-	[Arguments("box rgb (34, 56, 0) G", "transparent", "rgb (34, 56, 0) G")]
-	[Arguments("box hsl(120 50% 50% / 0.5)", "hsl(120 50% 50% / 0.5)", null)]
-	[Arguments("box", "transparent", null)]
+	[VerifyTest]
+	[Row("box Aqua Group A", "Aqua", "Group A")]
+	[Row("box Group 1", "transparent", "Group 1")]
+	[Row("box rgb(34, 56, 0) Group1", "rgb(34, 56, 0)", "Group1")]
+	[Row("box rgb (34, 56, 0) G", "transparent", "rgb (34, 56, 0) G")]
+	[Row("box hsl(120 50% 50% / 0.5)", "hsl(120 50% 50% / 0.5)", null)]
+	[Row("box", "transparent", null)]
 	public void ReadsTheBoxColourAsTheBrowserDoes(string line, string color, string? title)
 	{
 		var document = Parse($"sequenceDiagram\n{line}\nparticipant A\nend\n");
@@ -141,7 +141,7 @@ public class SequenceParserTests
 		SequenceDb.From(document).Boxes.Single().ActorKeys.Should().Equal(["A"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTitlesAccessibilityAndEntityCodes()
 	{
 		var document = Parse("sequenceDiagram\ntitle: The #quot;flow#quot;\naccTitle: Access\naccDescr {\n  line one\n  line two\n}\nA->>B: I #9829; you\n");
@@ -152,7 +152,7 @@ public class SequenceParserTests
 		((SequenceMessage)document.Statements.Single()).Text.Should().Be("I #9829; you");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsKeywordsWithoutCaseAndSemicolonsAsLineEnds()
 	{
 		var document = Parse("sequenceDiagram\nPARTICIPANT A\nA->>B: x; B->>A: y\n");
@@ -161,23 +161,23 @@ public class SequenceParserTests
 		((SequenceParticipant)document.Statements[0]).Id.Should().Be("A");
 	}
 
-	[Test]
-	[Arguments("sequenceDiagram\nautonumber 10.001\nA->>B: x\n")]
-	[Arguments("sequenceDiagram\nA->>-B: x\n")]
-	[Arguments("sequenceDiagram\nA->>+B: x\nB->>-A: y\nB->>-A: z\n")]
-	[Arguments("sequenceDiagram\ndeactivate A\n")]
-	[Arguments("sequenceDiagram\nA->>B: x\ncreate participant A\nB->>A: y\n")]
-	[Arguments("sequenceDiagram\ncreate participant C\nA->>B: x\n")]
-	[Arguments("sequenceDiagram\ndestroy B\nA->>C: x\n")]
-	[Arguments("sequenceDiagram\nbox Aqua G1\nparticipant A\nend\nbox G2\nparticipant A\nend\n")]
-	[Arguments("sequenceDiagram\nparticipant C@{ \"type\" \"control\" }\n")]
-	[Arguments("sequenceDiagram\nparticipant E@{ \"type\": \"entity\"\nE ->> E: x\n")]
-	[Arguments("sequenceDiagram\nA->>B\n")]
-	[Arguments("sequenceDiagram\nloop x\nA->>B: y\n")]
-	[Arguments("sequenceDiagram\nalt x\nA->>B: y\nand z\nend\n")]
-	[Arguments("sequenceDiagram\nparticipant\n")]
-	[Arguments("sequenceDiagram\nparticipant X asAAA:AAA\n")]
-	[Arguments("sequenceDiagram\nend\n")]
+	[VerifyTest]
+	[Row("sequenceDiagram\nautonumber 10.001\nA->>B: x\n")]
+	[Row("sequenceDiagram\nA->>-B: x\n")]
+	[Row("sequenceDiagram\nA->>+B: x\nB->>-A: y\nB->>-A: z\n")]
+	[Row("sequenceDiagram\ndeactivate A\n")]
+	[Row("sequenceDiagram\nA->>B: x\ncreate participant A\nB->>A: y\n")]
+	[Row("sequenceDiagram\ncreate participant C\nA->>B: x\n")]
+	[Row("sequenceDiagram\ndestroy B\nA->>C: x\n")]
+	[Row("sequenceDiagram\nbox Aqua G1\nparticipant A\nend\nbox G2\nparticipant A\nend\n")]
+	[Row("sequenceDiagram\nparticipant C@{ \"type\" \"control\" }\n")]
+	[Row("sequenceDiagram\nparticipant E@{ \"type\": \"entity\"\nE ->> E: x\n")]
+	[Row("sequenceDiagram\nA->>B\n")]
+	[Row("sequenceDiagram\nloop x\nA->>B: y\n")]
+	[Row("sequenceDiagram\nalt x\nA->>B: y\nand z\nend\n")]
+	[Row("sequenceDiagram\nparticipant\n")]
+	[Row("sequenceDiagram\nparticipant X asAAA:AAA\n")]
+	[Row("sequenceDiagram\nend\n")]
 	public void RefusesWhatMermaidRefuses(string source)
 	{
 		var mermaid = new Mermaid();
@@ -187,13 +187,13 @@ public class SequenceParserTests
 		diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Should().ContainSingle();
 	}
 
-	[Test]
-	[Arguments("sequenceDiagram\ndestroy B\nA->>B: x\n")]
-	[Arguments("sequenceDiagram\ncreate participant C\nNote over C: x\nA->>C: x\n")]
-	[Arguments("sequenceDiagram\nbox G1\nparticipant A\nend\nparticipant A\n")]
-	[Arguments("sequenceDiagram\nactivate A\nA->>-B: x\n")]
-	[Arguments("sequenceDiagram\nloop\nend%\n")]
-	[Arguments("sequenceDiagram\ncritical x\nA->>B: y\nend % z\n")]
+	[VerifyTest]
+	[Row("sequenceDiagram\ndestroy B\nA->>B: x\n")]
+	[Row("sequenceDiagram\ncreate participant C\nNote over C: x\nA->>C: x\n")]
+	[Row("sequenceDiagram\nbox G1\nparticipant A\nend\nparticipant A\n")]
+	[Row("sequenceDiagram\nactivate A\nA->>-B: x\n")]
+	[Row("sequenceDiagram\nloop\nend%\n")]
+	[Row("sequenceDiagram\ncritical x\nA->>B: y\nend % z\n")]
 	public void AcceptsWhatTheDbAllows(string source)
 	{
 		var mermaid = new Mermaid();
@@ -202,7 +202,7 @@ public class SequenceParserTests
 		document.Should().NotBeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheDbKeepsTheFirstTypeAndTheLastDescription()
 	{
 		var db = SequenceDb.From(Parse("""

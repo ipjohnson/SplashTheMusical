@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class RadarWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneStatementPerLine()
 	{
 		var document = new RadarDocument
@@ -46,11 +46,11 @@ public class RadarWriterTests
 			""".Replace("\r\n", "\n", StringComparison.Ordinal));
 	}
 
-	[Test]
-	[Arguments("a \"quoted\" \\ label")]
-	[Arguments("two\nlines\r\nand\rmore")]
-	[Arguments("<br> #35; &amp; {} [x]")]
-	[Arguments("")]
+	[VerifyTest]
+	[Row("a \"quoted\" \\ label")]
+	[Row("two\nlines\r\nand\rmore")]
+	[Row("<br> #35; &amp; {} [x]")]
+	[Row("")]
 	public void EscapesALabelSoItReadsBack(string label)
 	{
 		var text = Mermaid.Default.Write(new RadarBuilder().Axis("a", label).Curve("c", label, 1).Build());
@@ -60,12 +60,12 @@ public class RadarWriterTests
 		read.Curves.Single().Label.Should().Be(label);
 	}
 
-	[Test]
-	[Arguments("maxi")]
-	[Arguments("axis-2")]
-	[Arguments("Title")]
-	[Arguments("truth")]
-	[Arguments("_")]
+	[VerifyTest]
+	[Row("maxi")]
+	[Row("axis-2")]
+	[Row("Title")]
+	[Row("truth")]
+	[Row("_")]
 	public void WritesANameThatReadsAsAnId(string name)
 	{
 		var document = new RadarDocument
@@ -80,25 +80,25 @@ public class RadarWriterTests
 		read.Curves.Single().Entries.Single().Axis.Should().Be(name);
 	}
 
-	[Test]
-	[Arguments("max")]
-	[Arguments("curve")]
-	[Arguments("true")]
-	[Arguments("circle2")]
-	[Arguments("title2")]
-	[Arguments("1a")]
-	[Arguments("a-")]
-	[Arguments("a b")]
-	[Arguments("é")]
-	[Arguments("radar-beta")]
+	[VerifyTest]
+	[Row("max")]
+	[Row("curve")]
+	[Row("true")]
+	[Row("circle2")]
+	[Row("title2")]
+	[Row("1a")]
+	[Row("a-")]
+	[Row("a b")]
+	[Row("é")]
+	[Row("radar-beta")]
 	public void RefusesANameThatDoesNotReadAsAnId(string name) =>
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new RadarBuilder().Axis(name).Build()));
 
-	[Test]
+	[VerifyTest]
 	public void RefusesACurveNamedAccDescr() =>
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new RadarBuilder().Curve("accDescr", null, 1).Build()));
 
-	[Test]
+	[VerifyTest]
 	public void RefusesCurvesMermaidRefuses()
 	{
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new RadarBuilder().Curve("c", null).Build()));
@@ -107,20 +107,20 @@ public class RadarWriterTests
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new RadarDocument { Curves = [new RadarCurve("c") { Entries = [new RadarEntry("a", 2)] }] }));
 	}
 
-	[Test]
-	[Arguments(-1.0)]
-	[Arguments(-0.0)]
-	[Arguments(double.NaN)]
+	[VerifyTest]
+	[Row(-1.0)]
+	[Row(-0.0)]
+	[Row(double.NaN)]
 	public void RefusesANumberNumberDoesNotRead(double value)
 	{
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new RadarBuilder().Curve("c", null, value).Build()));
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new RadarBuilder().Max(value).Build()));
 	}
 
-	[Test]
-	[Arguments(0.1, "0.1")]
-	[Arguments(1.5e25, "15000000000000000000000000")]
-	[Arguments(2.5e-7, "0.00000025")]
+	[VerifyTest]
+	[Row(0.1, "0.1")]
+	[Row(1.5e25, "15000000000000000000000000")]
+	[Row(2.5e-7, "0.00000025")]
 	public void WritesANumberInFullSoItReadsBack(double value, string written)
 	{
 		var text = Mermaid.Default.Write(new RadarBuilder().Curve("c", null, value).Build());
@@ -129,15 +129,15 @@ public class RadarWriterTests
 		((RadarDocument)Mermaid.Default.Parse(text)).Curves.Single().Entries.Single().Value.Should().Be(value);
 	}
 
-	[Test]
-	[Arguments("two\nlines")]
-	[Arguments("a %% comment")]
-	[Arguments(" padded")]
-	[Arguments("double  space")]
+	[VerifyTest]
+	[Row("two\nlines")]
+	[Row("a %% comment")]
+	[Row(" padded")]
+	[Row("double  space")]
 	public void RefusesATitleThatDoesNotReadBack(string title) =>
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new RadarBuilder(title).Build()));
 
-	[Test]
+	[VerifyTest]
 	public void TheBuilderBuildsTheCommonCase()
 	{
 		var document = new RadarBuilder("Grades").Axis("m", "Math").Axis("s").Curve("a", "Alice", 85, 90).Curve("b", null, 70, 75).Max(100).Min(0).Build();

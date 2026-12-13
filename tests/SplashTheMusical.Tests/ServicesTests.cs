@@ -12,7 +12,7 @@ namespace SplashTheMusical.Tests;
 
 public class ServicesTests
 {
-	[Test]
+	[VerifyTest]
 	public void AddSplashTheMusicalRegistersAMermaidThatRendersADiagram()
 	{
 		using var provider = Build(services => services.AddSplashTheMusical());
@@ -31,7 +31,7 @@ public class ServicesTests
 		provider.GetRequiredService<MermaidOptions>().Should().Be(MermaidOptions.Default);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheMermaidRentsFromTheRegisteredBufferPool()
 	{
 		using var provider = Build(services => services.AddSplashTheMusical());
@@ -43,7 +43,7 @@ public class ServicesTests
 		pool.MaxRetained.Should().Be(Environment.ProcessorCount);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AHostBufferPoolReplacesTheDefault()
 	{
 		using var provider = Build(services => services
@@ -56,7 +56,7 @@ public class ServicesTests
 		mermaid.RenderSvg("flowchart LR\n  a --> b\n").Should().Be(Mermaid.Default.RenderSvg("flowchart LR\n  a --> b\n"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AddingSplashTheMusicalAgainAddsNoRegistrations()
 	{
 		var services = new ServiceCollection();
@@ -68,7 +68,7 @@ public class ServicesTests
 		services.Count.Should().Be(count);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMeasurerRegisteredBeforeSplashTheMusicalReplacesTheDefault()
 	{
 		var measurer = new FixedMeasurer(123);
@@ -81,7 +81,7 @@ public class ServicesTests
 		AssertBoxIsMeasuredBy(provider, measurer);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMeasurerRegisteredAfterSplashTheMusicalReplacesTheDefault()
 	{
 		var measurer = new FixedMeasurer(123);
@@ -94,7 +94,7 @@ public class ServicesTests
 		AssertBoxIsMeasuredBy(provider, measurer);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AHostDiagramModuleIsAddedToTheCoreModules()
 	{
 		var box = new BoxModule();
@@ -112,7 +112,7 @@ public class ServicesTests
 		mermaid.RenderSvg("info").Should().Be(Mermaid.Default.RenderSvg("info"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryRegisteredLookCanBeNamed()
 	{
 		const string Source = "flowchart TD\n  A --> B\n";
@@ -129,7 +129,7 @@ public class ServicesTests
 		mermaid.RenderSvg(Source, new RenderOptions { Look = MermaidJsLook.Default.Name }).Should().Be(Mermaid.Default.RenderSvg(Source));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OptionsStepsRunInOrderBeforeAndAfterSplashTheMusical()
 	{
 		using var provider = Build(services =>
@@ -147,7 +147,7 @@ public class ServicesTests
 		Throws<MermaidResourceLimitException>(() => provider.GetRequiredService<IMermaid>().RenderSvg("info\n"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AHostStyleCacheReplacesTheDefault()
 	{
 		var cache = new MermaidStyleCache();
@@ -161,7 +161,7 @@ public class ServicesTests
 		cache.Count.Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AHostMermaidOptionsReplacesTheSteps()
 	{
 		var host = new MermaidOptions { LockedKeys = ["theme"] };
@@ -174,7 +174,7 @@ public class ServicesTests
 		provider.GetRequiredService<MermaidOptions>().Should().BeSameAs(host);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheCoreProjectReferencesOnlyTheDependencyInjectionAbstractions()
 	{
 		var project = File.ReadAllLines(Path.Combine(Repository(), "src", "SplashTheMusical", "SplashTheMusical.csproj"));

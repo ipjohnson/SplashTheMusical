@@ -61,14 +61,14 @@ public class ElkDrawingTests
 	private static List<ElkDrawingOutcome> Outcomes(string type, bool engine) =>
 		Drawn.GetOrAdd((type, engine), key => new(() => ElkDrawing.Run(CorpusCheck.CorpusRoot, ElkInputTests.Outcomes.Value, key.Type, key.Engine))).Value;
 
-	[Test]
-	[Arguments("flowchart")]
-	[Arguments("state")]
-	[Arguments("class")]
-	[Arguments("er")]
-	[Arguments("requirement")]
-	[Arguments("agentflow")]
-	[Arguments("usecase")]
+	[VerifyTest]
+	[Row("flowchart")]
+	[Row("state")]
+	[Row("class")]
+	[Row("er")]
+	[Row("requirement")]
+	[Row("agentflow")]
+	[Row("usecase")]
 	public void EveryRecordingDrawsThroughTheGlue(string type)
 	{
 		var outcomes = Outcomes(type, engine: false);
@@ -79,14 +79,14 @@ public class ElkDrawingTests
 		failed.Should().BeEmpty($"{string.Join('\n', failed)}");
 	}
 
-	[Test]
-	[Arguments("flowchart")]
-	[Arguments("state")]
-	[Arguments("class")]
-	[Arguments("er")]
-	[Arguments("requirement")]
-	[Arguments("agentflow")]
-	[Arguments("usecase")]
+	[VerifyTest]
+	[Row("flowchart")]
+	[Row("state")]
+	[Row("class")]
+	[Row("er")]
+	[Row("requirement")]
+	[Row("agentflow")]
+	[Row("usecase")]
 	public void TheDrawingsReachTheL3Floor(string type)
 	{
 		var outcomes = Outcomes(type, engine: false);
@@ -95,14 +95,14 @@ public class ElkDrawingTests
 		share.Should().BeGreaterThanOrEqualTo(floor, string.Create(CultureInfo.InvariantCulture, $"{type} L3 {share:P1} of {outcomes.Count}, floor {floor:P1}"));
 	}
 
-	[Test]
-	[Arguments("flowchart")]
-	[Arguments("state")]
-	[Arguments("class")]
-	[Arguments("er")]
-	[Arguments("requirement")]
-	[Arguments("agentflow")]
-	[Arguments("usecase")]
+	[VerifyTest]
+	[Row("flowchart")]
+	[Row("state")]
+	[Row("class")]
+	[Row("er")]
+	[Row("requirement")]
+	[Row("agentflow")]
+	[Row("usecase")]
 	public void EveryRecordingDrawsWithTheEngine(string type)
 	{
 		var outcomes = Outcomes(type, engine: true);
@@ -113,14 +113,14 @@ public class ElkDrawingTests
 		failed.Should().BeEmpty($"{string.Join('\n', failed)}");
 	}
 
-	[Test]
-	[Arguments("flowchart")]
-	[Arguments("state")]
-	[Arguments("class")]
-	[Arguments("er")]
-	[Arguments("requirement")]
-	[Arguments("agentflow")]
-	[Arguments("usecase")]
+	[VerifyTest]
+	[Row("flowchart")]
+	[Row("state")]
+	[Row("class")]
+	[Row("er")]
+	[Row("requirement")]
+	[Row("agentflow")]
+	[Row("usecase")]
 	public void TheEngineDrawingsReachTheL3Floor(string type)
 	{
 		var outcomes = Outcomes(type, engine: true);

@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class ZenUmlParserTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReadsTheTitleAndTheParticipantsOfTheHead()
 	{
 		var document = Parse("""
@@ -30,7 +30,7 @@ public class ZenUmlParserTests
 		document.Statements.Should().ContainSingle().Which.Should().BeOfType<ZenUmlAsyncMessage>();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsANameBeforeAStatementAsAParticipantAndANameThatContinuesAsAStatement()
 	{
 		var document = Parse("zenuml\n  A\n  B\n  B.m()\n  C->D: x\n");
@@ -39,7 +39,7 @@ public class ZenUmlParserTests
 		document.Statements.Select(s => s.GetType().Name).Should().Equal([nameof(ZenUmlMessage), nameof(ZenUmlAsyncMessage)]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsAParticipantTypeAloneWhenTheNameStartsAStatement()
 	{
 		var document = Parse("zenuml\n  @Actor\n  A.m()\n");
@@ -49,7 +49,7 @@ public class ZenUmlParserTests
 		((ZenUmlMessage)document.Statements[0]).To.Should().Be("A");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsSyncMessagesWithAssignmentsAndBlocks()
 	{
 		var document = Parse("""
@@ -68,7 +68,7 @@ public class ZenUmlParserTests
 		(self.To, self.Signature).Should().Be((null, "selfCall()"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsAsyncMessagesRepliesAndReturns()
 	{
 		var document = Parse("""
@@ -96,7 +96,7 @@ public class ZenUmlParserTests
 		((ZenUmlReturn)document.Statements[6]).Expression.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsCreations()
 	{
 		var document = Parse("zenuml\n  a = new A(1, b)\n  new B\n  new\n");
@@ -108,7 +108,7 @@ public class ZenUmlParserTests
 		((ZenUmlCreation)document.Statements[2]).Constructor.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsEveryFragment()
 	{
 		var document = Parse("""
@@ -150,7 +150,7 @@ public class ZenUmlParserTests
 		((ZenUmlDivider)document.Statements[10]).Text.Should().Be("== Phase two ==");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTheCommentsBeforeAStatement()
 	{
 		var document = Parse("zenuml\n  // on a participant\n  A\n  // one\n  //two\n  A.m()\n  // trailing\n");
@@ -158,7 +158,7 @@ public class ZenUmlParserTests
 		document.Statements.Single().Comment.Should().Be(" one\ntwo");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTitleOnlyAtTheStartAndKeywordsFollowedByALetterAsNames()
 	{
 		var document = Parse("zenuml\n  A.title()\n  iffy->B: x\n");
@@ -168,7 +168,7 @@ public class ZenUmlParserTests
 		((ZenUmlAsyncMessage)document.Statements[1]).From.Should().Be("iffy");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LeavesOutTheModifiersAndSkipsATokenNoStatementStartsWith()
 	{
 		var document = Parse("zenuml\n  x = await A.load()\n  )\n  B->C: y\n");
@@ -178,7 +178,7 @@ public class ZenUmlParserTests
 	}
 
 	// mermaid.js reads `SomeType a = A.m()` and `A B = x.m()` at the start as a participant and an assignment.
-	[Test]
+	[VerifyTest]
 	public void ReadsTheHeadBeforeAnAssignmentAsANameAsMermaidJsDoes()
 	{
 		var typed = Parse("zenuml\n  SomeType a = A.m()\n");
@@ -190,7 +190,7 @@ public class ZenUmlParserTests
 		((ZenUmlMessage)named.Statements.Single()).Assignment!.Assignee.Should().Be("B");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsAReturnWithoutAnExpressionAndTheNextMessageAsOneReturnAsMermaidJsDoes()
 	{
 		var document = Parse("zenuml\n  return\n  A.m()\n");
@@ -198,7 +198,7 @@ public class ZenUmlParserTests
 		((ZenUmlReturn)document.Statements.Single()).Expression.Should().Be("A.m()");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AcceptsSourcesTheGrammarDoesNotMatchAsMermaidJsDoes()
 	{
 		foreach (var source in new[] { "zenuml", "zenuml\n  ((({{{", "zenuml\n  \"unclosed\n  A->", "zenuml\n  if(x { A.m(", "zenuml\n  \"\"\n  A.m()" })
@@ -211,7 +211,7 @@ public class ZenUmlParserTests
 
 	// The sync before prog's decision throws on a first token prog cannot start with, and prog's recovery consumes the
 	// rest, so mermaid.js draws only the starter.
-	[Test]
+	[VerifyTest]
 	public void ReadsNothingWhenNeitherOfTheFirstTwoTokensCanStartTheDiagramAsMermaidJsDoes()
 	{
 		foreach (var source in new[] { "zenuml(){", "zenuml-->|\n    ==", "zenuml\n  )(\n  A.m()" })
@@ -224,7 +224,7 @@ public class ZenUmlParserTests
 	}
 
 	// The sync deletes the first token when the second can start the diagram.
-	[Test]
+	[VerifyTest]
 	public void DeletesAFirstTokenTheDiagramCannotStartWithAsMermaidJsDoes()
 	{
 		var participant = Parse("zenuml%A");
@@ -237,7 +237,7 @@ public class ZenUmlParserTests
 
 	// prog's prediction fails at the first token no head holds that neither starts nor continues a statement, and
 	// prog's recovery consumes the input, title included.
-	[Test]
+	[VerifyTest]
 	public void ReadsNothingWhenTheTokenAfterTheHeadCannotContinueAsMermaidJsDoes()
 	{
 		foreach (var source in new[]
@@ -258,7 +258,7 @@ public class ZenUmlParserTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheHeadAndTheBlockWhenTheTokenAfterTheHeadStartsOrContinuesAStatement()
 	{
 		var invocation = Parse("zenuml\n  A\n  (){");
@@ -273,7 +273,7 @@ public class ZenUmlParserTests
 	}
 
 	// @zenuml/core's Participants.Add throws "Participant name is required", so mermaid.js refuses these.
-	[Test]
+	[VerifyTest]
 	public void RefusesAnEmptySenderReceiverOrStarterAsMermaidJsDoes()
 	{
 		foreach (var source in new[] { "zenuml\n  \"\".m()", "zenuml\n  A->\"\": x", "zenuml\n  @Starter(\"\")\n  A.m()", "zenuml\n  \"\" --> A: x", "zenuml\"\"-->||\n    ==" })
@@ -286,7 +286,7 @@ public class ZenUmlParserTests
 	// In an unclosed braceBlock, messageBody's prediction of `B.go` stays open to the end between `fromTo func?` and
 	// `func`, and fails there. The first failure reads an empty message. The second, at the same token, consumes `B .`
 	// into another empty message, and `go` is read again. Both empty messages start at `B`, so both carry its comment.
-	[Test]
+	[VerifyTest]
 	public void ReadsAMessageWhosePredictionFailsAtTheEndOfAnUnclosedBlockAsMermaidJsDoes()
 	{
 		var document = Parse("zenuml{//loop\nB.go");
@@ -303,41 +303,41 @@ public class ZenUmlParserTests
 
 	// The expected values are @zenuml/core 3.50.1's trees. A failed messageBody's tokens are error nodes, which draw
 	// nothing, and a failed stat, such as the two of `A->B.go`, has no statement of STM's model.
-	[Test]
-	[Arguments("{\nB.go()", "section{message[], message[], message[go()]}")]
-	[Arguments("{\nB.go\n", "section{message[], message[], message[go]}")]
-	[Arguments("{\nx = B.go", "section{message[x=], message[], message[], message[go]}")]
-	[Arguments("{\nint x = B.go", "section{message[intx=], message[], message[], message[go]}")]
-	[Arguments("{\nA->B.go", "section{message[], message[], message[go]}")]
-	[Arguments("{\nA->B.", "section{message[B.]}")]
-	[Arguments("{\nB.go()\nC.x", "section{message[B.go()], message[], message[], message[x]}")]
-	[Arguments("{\nB.x.y", "section{message[], message[], message[], message[], message[y]}")]
-	[Arguments("{\nB.go().x", "section{message[], message[], message[go().x]}")]
-	[Arguments("{\ngo.x", "section{message[], message[], message[x]}")]
-	[Arguments("{\nA.m()\n  .go", "section{message[], message[], message[m().go]}")]
-	[Arguments("{\nA->B.go()", "section{message[A->B.], message[go()]}")]
-	[Arguments("{\nA->B.go.x", "section{message[A->B.], message[], message[], message[x]}")]
-	[Arguments("{\nx = go", "section{message[x=], message[go]}")]
-	[Arguments("{\nx = go().x", "section{message[x=], message[go().x]}")]
-	[Arguments("{\nx = A->B.go()", "section{message[x=], message[A->B.], message[go()]}")]
-	[Arguments("{\nif(x) B.go", "section{alt[if(x)], message[], message[], message[go]}")]
-	[Arguments("{\n{\nB.go", "section{section{message[], message[], message[go]}}")]
+	[VerifyTest]
+	[Row("{\nB.go()", "section{message[], message[], message[go()]}")]
+	[Row("{\nB.go\n", "section{message[], message[], message[go]}")]
+	[Row("{\nx = B.go", "section{message[x=], message[], message[], message[go]}")]
+	[Row("{\nint x = B.go", "section{message[intx=], message[], message[], message[go]}")]
+	[Row("{\nA->B.go", "section{message[], message[], message[go]}")]
+	[Row("{\nA->B.", "section{message[B.]}")]
+	[Row("{\nB.go()\nC.x", "section{message[B.go()], message[], message[], message[x]}")]
+	[Row("{\nB.x.y", "section{message[], message[], message[], message[], message[y]}")]
+	[Row("{\nB.go().x", "section{message[], message[], message[go().x]}")]
+	[Row("{\ngo.x", "section{message[], message[], message[x]}")]
+	[Row("{\nA.m()\n  .go", "section{message[], message[], message[m().go]}")]
+	[Row("{\nA->B.go()", "section{message[A->B.], message[go()]}")]
+	[Row("{\nA->B.go.x", "section{message[A->B.], message[], message[], message[x]}")]
+	[Row("{\nx = go", "section{message[x=], message[go]}")]
+	[Row("{\nx = go().x", "section{message[x=], message[go().x]}")]
+	[Row("{\nx = A->B.go()", "section{message[x=], message[A->B.], message[go()]}")]
+	[Row("{\nif(x) B.go", "section{alt[if(x)], message[], message[], message[go]}")]
+	[Row("{\n{\nB.go", "section{section{message[], message[], message[go]}}")]
 	public void ReadsTheRecoveryAtTheEndOfAnUnclosedBlockAsMermaidJsDoes(string source, string expected)
 	{
 		Describe(Parse("zenuml\n" + source).Statements).Should().Be(expected);
 	}
 
 	// A token after the message that both alternatives read, or the end of the diagram outside a block, decides it.
-	[Test]
-	[Arguments("{\nB.go;", "section{message[B.go]}")]
-	[Arguments("{\nB.go\n}", "section{message[B.go]}")]
-	[Arguments("{\nB.go\nreturn", "section{message[B.go], return}")]
-	[Arguments("{\nB.", "section{message[B.]}")]
-	[Arguments("B.go", "message[B.go]")]
-	[Arguments("A->B.go", "message[A->B.go]")]
-	[Arguments("x = B.go", "message[x=B.go]")]
-	[Arguments("{\nA.m(){\n}", "section{message[A.m()]{}}")]
-	[Arguments("{\nif(x){}else if(y){}", "section{alt[if(x)]{}elseif(y){}}")]
+	[VerifyTest]
+	[Row("{\nB.go;", "section{message[B.go]}")]
+	[Row("{\nB.go\n}", "section{message[B.go]}")]
+	[Row("{\nB.go\nreturn", "section{message[B.go], return}")]
+	[Row("{\nB.", "section{message[B.]}")]
+	[Row("B.go", "message[B.go]")]
+	[Row("A->B.go", "message[A->B.go]")]
+	[Row("x = B.go", "message[x=B.go]")]
+	[Row("{\nA.m(){\n}", "section{message[A.m()]{}}")]
+	[Row("{\nif(x){}else if(y){}", "section{alt[if(x)]{}elseif(y){}}")]
 	public void ReadsAMessageThatEndsBeforeTheEndOfAnUnclosedBlockAsBefore(string source, string expected)
 	{
 		Describe(Parse("zenuml\n" + source).Statements).Should().Be(expected);
@@ -345,24 +345,24 @@ public class ZenUmlParserTests
 
 	// The prediction of an optional braceBlock whose `{` is never closed fails at the end in both alternatives, and
 	// ANTLR takes the one that leaves the rule, so the `{` starts a section.
-	[Test]
-	[Arguments("A.m(){\nB.go", "message[A.m()], section{message[], message[], message[go]}")]
-	[Arguments("A.m() {\n  B.n()", "message[A.m()], section{message[], message[], message[n()]}")]
-	[Arguments("A.m(){", "message[A.m()], section{}")]
-	[Arguments("A.m()\n{", "message[A.m()], section{}")]
-	[Arguments("A.m(){\nB.n(){", "message[A.m()], section{message[B.n()], section{}}")]
-	[Arguments("{\nB.go {", "section{message[B.go], section{}}")]
-	[Arguments("new A(){", "creation[newA()], section{}")]
-	[Arguments("if(x){\nB.go", "alt[if(x)], section{message[], message[], message[go]}")]
-	[Arguments("if(x){A.m()}else{", "alt[if(x)]{message[A.m()]}else, section{}")]
-	[Arguments("while(x){\nA.m()", "while(x), section{message[], message[], message[m()]}")]
-	[Arguments("while{", "while, section{}")]
-	[Arguments("par{", "par, section{}")]
-	[Arguments("opt\n{", "opt, section{}")]
-	[Arguments("section{", "section, section{}")]
-	[Arguments("critical(x){", "critical(x){}")]
-	[Arguments("section(x){", "section(x){}")]
-	[Arguments("try{", "try{}")]
+	[VerifyTest]
+	[Row("A.m(){\nB.go", "message[A.m()], section{message[], message[], message[go]}")]
+	[Row("A.m() {\n  B.n()", "message[A.m()], section{message[], message[], message[n()]}")]
+	[Row("A.m(){", "message[A.m()], section{}")]
+	[Row("A.m()\n{", "message[A.m()], section{}")]
+	[Row("A.m(){\nB.n(){", "message[A.m()], section{message[B.n()], section{}}")]
+	[Row("{\nB.go {", "section{message[B.go], section{}}")]
+	[Row("new A(){", "creation[newA()], section{}")]
+	[Row("if(x){\nB.go", "alt[if(x)], section{message[], message[], message[go]}")]
+	[Row("if(x){A.m()}else{", "alt[if(x)]{message[A.m()]}else, section{}")]
+	[Row("while(x){\nA.m()", "while(x), section{message[], message[], message[m()]}")]
+	[Row("while{", "while, section{}")]
+	[Row("par{", "par, section{}")]
+	[Row("opt\n{", "opt, section{}")]
+	[Row("section{", "section, section{}")]
+	[Row("critical(x){", "critical(x){}")]
+	[Row("section(x){", "section(x){}")]
+	[Row("try{", "try{}")]
 	public void ReadsAnUnclosedBraceAfterAStatementAsASectionAsMermaidJsDoes(string source, string expected)
 	{
 		Describe(Parse("zenuml\n" + source).Statements).Should().Be(expected);
@@ -370,11 +370,11 @@ public class ZenUmlParserTests
 
 	// The prediction of `else if` fails when its block is never closed, or when it reaches the end of an unclosed
 	// block. The alt's recovery consumes `else`, and `if` starts another alt.
-	[Test]
-	[Arguments("if(x){A.m()}else if(y){A.m()", "alt[if(x)]{message[A.m()]}, alt[if(y)], section{message[], message[], message[m()]}")]
-	[Arguments("if(x){}else if(y){", "alt[if(x)]{}, alt[if(y)], section{}")]
-	[Arguments("{\nif(x){}else if(y)", "section{alt[if(x)]{}, alt[if(y)]}")]
-	[Arguments("if(x){}else if(y)", "alt[if(x)]{}elseif(y)")]
+	[VerifyTest]
+	[Row("if(x){A.m()}else if(y){A.m()", "alt[if(x)]{message[A.m()]}, alt[if(y)], section{message[], message[], message[m()]}")]
+	[Row("if(x){}else if(y){", "alt[if(x)]{}, alt[if(y)], section{}")]
+	[Row("{\nif(x){}else if(y)", "section{alt[if(x)]{}, alt[if(y)]}")]
+	[Row("if(x){}else if(y)", "alt[if(x)]{}elseif(y)")]
 	public void ReadsAnElseIfWhosePredictionFailsAsMermaidJsDoes(string source, string expected)
 	{
 		Describe(Parse("zenuml\n" + source).Statements).Should().Be(expected);

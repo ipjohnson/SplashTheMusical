@@ -54,7 +54,7 @@ public class LookSvgsTests
 		new MermaidOptions { Limits = ResourceLimits.Unlimited, Output = SvgOutput.Attributes },
 		looks: [TestLook.Instance, TwoColours, .. PlainLooks.Values]);
 
-	[Test]
+	[VerifyTest]
 	public void TheTestLookChangesEachCase()
 	{
 		foreach (var (name, source) in TestLookCases)
@@ -81,7 +81,7 @@ public class LookSvgsTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachSchemeColoursItsCases()
 	{
 		foreach (var (name, look, source) in SchemeLookCases)
@@ -95,7 +95,7 @@ public class LookSvgsTests
 	}
 
 	/// <summary><c>mise run same-picture-looks</c> runs this with <see cref="FolderVariable"/> set. Otherwise it writes nothing.</summary>
-	[Test]
+	[VerifyTest]
 	public void WritesTheTestLookWhenAsked()
 	{
 		if (Environment.GetEnvironmentVariable(FolderVariable) is not { Length: > 0 } folder)
@@ -130,7 +130,7 @@ public class LookSvgsTests
 	}
 
 	/// <summary>STM's own looks turn <see cref="LookOptions.CompactOutput"/> on, and their SVGs differ from those of the look with it off.</summary>
-	[Test]
+	[VerifyTest]
 	public void StmsLooksWriteTheCompactOutput()
 	{
 		foreach (var look in StmLook.All)

@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class SequenceWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneStatementPerLine()
 	{
 		var document = new SequenceBuilder()
@@ -33,7 +33,7 @@ public class SequenceWriterTests
 			""");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesBoxesAndBlocksIndented()
 	{
 		var document = new SequenceDocument
@@ -70,7 +70,7 @@ public class SequenceWriterTests
 			""");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SeparatesAMinusFromTheArrowAroundIt()
 	{
 		var document = new SequenceDocument
@@ -88,7 +88,7 @@ public class SequenceWriterTests
 		text.Should().Be("sequenceDiagram\n  A->>- x1:\n  A//- -B:\n  A()-x()B:\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesABoxWhoseColourTheBrowserRefusesAsTransparent()
 	{
 		var document = new SequenceDocument { Statements = [new SequenceBox { Title = "Group 1" }] };
@@ -96,14 +96,14 @@ public class SequenceWriterTests
 		new Mermaid().Write(document).Should().Be("sequenceDiagram\n  box transparent Group 1\n  end\n");
 	}
 
-	[Test]
-	[Arguments("end")]
-	[Arguments("A:B")]
-	[Arguments("A ")]
-	[Arguments("1 x")]
-	[Arguments("link x")]
-	[Arguments("A%%B")]
-	[Arguments("(A)")]
+	[VerifyTest]
+	[Row("end")]
+	[Row("A:B")]
+	[Row("A ")]
+	[Row("1 x")]
+	[Row("link x")]
+	[Row("A%%B")]
+	[Row("(A)")]
 	public void RefusesAnIdTheLexerReadsAsSomethingElse(string id)
 	{
 		var document = new SequenceDocument { Statements = [new SequenceMessage(id, "B")] };
@@ -113,7 +113,7 @@ public class SequenceWriterTests
 		write.Should().Throw<ArgumentException>();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesADashedIdBeforeAReverseArrow()
 	{
 		var document = new SequenceDocument { Statements = [new SequenceMessage("A-B", "C", SequenceArrow.SolidArrowTopReverse)] };
@@ -123,12 +123,12 @@ public class SequenceWriterTests
 		write.Should().Throw<ArgumentException>();
 	}
 
-	[Test]
-	[Arguments("a # b")]
-	[Arguments("a; b")]
-	[Arguments("a\nb")]
-	[Arguments(" a")]
-	[Arguments("wrap: a")]
+	[VerifyTest]
+	[Row("a # b")]
+	[Row("a; b")]
+	[Row("a\nb")]
+	[Row(" a")]
+	[Row("wrap: a")]
 	public void RefusesTextThatDoesNotReadBackAsItself(string text)
 	{
 		var document = new SequenceDocument { Statements = [new SequenceMessage("A", "B") { Text = text }] };
@@ -138,7 +138,7 @@ public class SequenceWriterTests
 		write.Should().Throw<ArgumentException>();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesABoxLineThatReadsBackAsAnotherColour()
 	{
 		var document = new SequenceDocument { Statements = [new SequenceBox { Color = "rgb(1, 2, 3)", Title = "(x)" }] };
@@ -148,7 +148,7 @@ public class SequenceWriterTests
 		write.Should().Throw<ArgumentException>();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesAnIdWithSpaceBeforeAs()
 	{
 		var document = new SequenceDocument { Statements = [new SequenceParticipant("John Doe") { Description = "J" }] };
@@ -158,7 +158,7 @@ public class SequenceWriterTests
 		write.Should().Throw<ArgumentException>();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesWhatTheParserReadsBack()
 	{
 		const string Source = "sequenceDiagram\n  participant A as nowrap:Alice\n  A->>B: I #9829; you\n  Note over A: n\n  autonumber off\n";

@@ -27,7 +27,7 @@ public class HandDrawnRenderTests
 		  style S fill:#f99,stroke:#0f0
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void DrawsNodesClustersAndEdgesThroughRoughjs()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Flowchart, new RenderOptions { SvgId = "h" }));
@@ -41,7 +41,7 @@ public class HandDrawnRenderTests
 		svg.Should().Contain("#h .stm-style-0&gt;g&gt;path:nth-of-type(2){stroke:rgb(0, 255, 0)!important;}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AHostsRenderDrawsTheSameStrokesEachTime()
 	{
 		var first = Mermaid.Default.RenderSvg(Flowchart);
@@ -51,7 +51,7 @@ public class HandDrawnRenderTests
 		Mermaid.Default.RenderSvg(Flowchart, new RenderOptions { MathRandomSeed = 0 }).Should().Be(first);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheMathRandomSeedMovesTheStrokesOfHandDrawnSeedZero()
 	{
 		var host = Paths(Mermaid.Default.RenderSvg(Flowchart));
@@ -60,7 +60,7 @@ public class HandDrawnRenderTests
 		seeded.Should().NotBe(host);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AHandDrawnSeedTakesNoNumberFromMathRandom()
 	{
 		var source = Flowchart.Replace("look: handDrawn", "look: handDrawn\n  handDrawnSeed: 7", StringComparison.Ordinal);
@@ -72,7 +72,7 @@ public class HandDrawnRenderTests
 		Paths(host).Should().NotBe(Paths(Mermaid.Default.RenderSvg(Flowchart)));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheClassicLookDrawsNoRoughjsGroups()
 	{
 		var svg = Mermaid.Default.RenderSvg(Flowchart.Replace("look: handDrawn", "look: classic", StringComparison.Ordinal));
@@ -82,7 +82,7 @@ public class HandDrawnRenderTests
 		svg.Should().Contain("<g class=\"node default\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAttributeOutputDrawsTheRoughjsPaths()
 	{
 		var svg = Mermaid.Default.RenderSvg(Flowchart, new RenderOptions { Output = SvgOutput.Attributes });
@@ -93,7 +93,7 @@ public class HandDrawnRenderTests
 		svg.Should().Contain("stroke=\"#00ff00\" stroke-width=\"1.3\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFillLongerThanTheOutputStopsBeforeItsStrokesAreDrawn()
 	{
 		var thrown = Throws<MermaidResourceLimitException>(() => Mermaid.Default.RenderSvg(Wide(2_000_000)));
@@ -103,7 +103,7 @@ public class HandDrawnRenderTests
 		thrown.StackTrace!.Should().NotContain("RoughRenderer.DoubleLine", $"{thrown.StackTrace}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APathLongerThanTheOutputStopsAsItIsWritten()
 	{
 		var limits = ResourceLimits.Default with { MaxOutputLength = 60_000 };
@@ -114,7 +114,7 @@ public class HandDrawnRenderTests
 		thrown.StackTrace!.Should().Contain("RoughPathData.TryFormat", $"{thrown.StackTrace}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheDeadlineStopsAFill()
 	{
 		var clock = new FillClock();
@@ -126,7 +126,7 @@ public class HandDrawnRenderTests
 		thrown.StackTrace!.Should().Contain("SplashTheMusical.Layout.Rough.Fill", $"{thrown.StackTrace}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AClassBoxDrawsItsFrameAndDividersThroughRoughjs()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(HandDrawnSource("""
@@ -143,7 +143,7 @@ public class HandDrawnRenderTests
 		Path(svg, "<g class=\"divider\"><path d=\"").Should().Contain(" C");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEntityHasABackgroundCopyBeforeTheRoughNodes()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(HandDrawnSource("""
@@ -164,7 +164,7 @@ public class HandDrawnRenderTests
 		Path(svg[rough..], "<g class=\"outer-path\"><path d=\"").Should().Contain(" C");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARequirementDrawsItsFrameAndDividerThroughRoughjs()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(HandDrawnSource("""
@@ -184,7 +184,7 @@ public class HandDrawnRenderTests
 		Path(svg, "<g class=\"divider\"><path d=\"").Should().Contain(" C");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void VennDrawsItsCirclesAndAStyledIntersectionThroughRoughjs()
 	{
 		const string Venn = """
@@ -204,7 +204,7 @@ public class HandDrawnRenderTests
 		classic.Should().Contain("data-venn-sets=\"A\"><path d=\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void QueuedCallsRunFewestTextsFirstAndThenInTheirOrder()
 	{
 		var config = new MermaidConfig { Look = "handDrawn" };

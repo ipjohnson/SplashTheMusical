@@ -31,7 +31,7 @@ public class ElkInputTests
 	private static string ListPath => Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", "Fixtures", "elk-inputs.txt");
 
 	/// <summary>Every case's input equals the recorded one, except the listed cases, which must still differ.</summary>
-	[Test]
+	[VerifyTest]
 	public void StmBuildsTheInputMermaidGaveElk()
 	{
 		var outcomes = Outcomes.Value;
@@ -69,7 +69,7 @@ public class ElkInputTests
 	/// share leaves out the differential fuzzer's finds, which are kept because STM differs on them.
 	/// <see cref="StmBuildsTheInputMermaidGaveElk"/> still requires each of them that differs to be listed.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void EachTypeReachesItsTarget()
 	{
 		var problems = new List<string>();

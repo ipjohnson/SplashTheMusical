@@ -5,33 +5,33 @@ namespace SplashTheMusical.Tests;
 
 public class JsNumberParseTests
 {
-	[Test]
-	[Arguments("0", 0d)]
-	[Arguments("-0", -0d)]
-	[Arguments("+12.5", 12.5)]
-	[Arguments("1.", 1d)]
-	[Arguments(".25", 0.25)]
-	[Arguments("1e3", 1000d)]
-	[Arguments("1.5E-2", 0.015)]
-	[Arguments("4503599627370496", 4503599627370496d)]
+	[VerifyTest]
+	[Row("0", 0d)]
+	[Row("-0", -0d)]
+	[Row("+12.5", 12.5)]
+	[Row("1.", 1d)]
+	[Row(".25", 0.25)]
+	[Row("1e3", 1000d)]
+	[Row("1.5E-2", 0.015)]
+	[Row("4503599627370496", 4503599627370496d)]
 	public void ReadsExactNumbers(string text, double expected)
 	{
 		(JsNumberParse.TryExact(text, out var value) && value.Equals(expected) && double.IsNegative(value) == double.IsNegative(expected)).Should().BeTrue();
 	}
 
-	[Test]
-	[Arguments("")]
-	[Arguments("-")]
-	[Arguments(".")]
-	[Arguments("1.2.3")]
-	[Arguments("1e")]
-	[Arguments(" 1")]
-	[Arguments("1e23")]
-	[Arguments("0.12345678901234567")]
-	[Arguments("90071992547409931")]
+	[VerifyTest]
+	[Row("")]
+	[Row("-")]
+	[Row(".")]
+	[Row("1.2.3")]
+	[Row("1e")]
+	[Row(" 1")]
+	[Row("1e23")]
+	[Row("0.12345678901234567")]
+	[Row("90071992547409931")]
 	public void LeavesOtherTextToDoubleParse(string text) => JsNumberParse.TryExact(text, out _).Should().BeFalse();
 
-	[Test]
+	[VerifyTest]
 	public void ReadsWhatItReadsAsDoubleParseDoes() =>
 		Gen.Select(Gen.Double, Gen.Int[0, 3]).Sample((value, form) =>
 		{

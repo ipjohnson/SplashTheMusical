@@ -20,7 +20,7 @@ public class C4RenderTests
 	/// </summary>
 	private const double Tolerance = 1;
 
-	[Test]
+	[VerifyTest]
 	public void ShapesFillRowsUpToTheScreenWidth()
 	{
 		// corpus/c4/e2e-c4-visual-check-update-layout-config-4-shapes-per-row: four in a row would pass the 800 of the screen.
@@ -40,7 +40,7 @@ public class C4RenderTests
 		NearViewBox(layout, 0, -70, 832, 578.358);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void UpdateLayoutConfigLimitsTheShapesInARow()
 	{
 		var layout = Layout("""
@@ -53,7 +53,7 @@ public class C4RenderTests
 		Shape(layout, "b").Y.Should().BeGreaterThan(Shape(layout, "a").Y);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NestedBoundariesHoldWhatTheyContain()
 	{
 		// corpus/c4/e2e-c4-nightly-check-boundaries-nested-boundaries.
@@ -82,7 +82,7 @@ public class C4RenderTests
 		Boundary(layout, "e").Texts[0].Font.Size.Should().Be(16);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DeploymentNodesAreSolidFramesInRows()
 	{
 		// corpus/c4/e2e-c4-nightly-check-diagram-types-deployment-diagram.
@@ -108,7 +108,7 @@ public class C4RenderTests
 		NearViewBox(layout, 0, -70, 1082, 646.686);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachElementKindDrawsItsShape()
 	{
 		var layout = Layout("""
@@ -149,7 +149,7 @@ public class C4RenderTests
 		Text(Shape(layout, "p").Sections[1]).Should().Be("[Person]");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANameWrapsAsNormalTextAndIsMeasuredBold()
 	{
 		// corpus/c4/e2e-c4-nightly-check-elements-system-variants: the queue's name fits 166 as normal text, not bold.
@@ -163,7 +163,7 @@ public class C4RenderTests
 		Math.Abs(shape.Height - 56.561).Should().BeLessThanOrEqualTo(Tolerance, $"{shape.Width} by {shape.Height}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANamedArgumentInTheLabelsPlaceDrawsNoName()
 	{
 		// corpus/c4/parser-c4person-004: the label is { sprite: "users" }, an object.
@@ -173,7 +173,7 @@ public class C4RenderTests
 		Math.Abs(shape.Height - 138.125).Should().BeLessThanOrEqualTo(Tolerance, $"{shape.Height}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RelationsJoinTheOutlinesAndCarryTheirLabels()
 	{
 		var layout = Layout("""
@@ -221,7 +221,7 @@ public class C4RenderTests
 		both.PathData.EndsWith(' ').Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DynamicDiagramsNumberTheirRelations()
 	{
 		var layout = Layout("""
@@ -234,7 +234,7 @@ public class C4RenderTests
 		SequenceAssert.Equal(layout.Rels.Select(r => r.Texts[0].Text), "1: first", "2: second");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void UpdateElementStylePaintsTheElement()
 	{
 		var layout = Layout("""
@@ -254,7 +254,7 @@ public class C4RenderTests
 		layout.ElementRules.Should().HaveCount(2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARelationToAnUnknownOrUndrawnEndIsRefused()
 	{
 		var unknown = Throws<MermaidParseException>(() => Layout("C4Context\nPerson(a, \"A\")\nRel(a, b, \"x\")\n"));
@@ -265,7 +265,7 @@ public class C4RenderTests
 		global.Diagnostics[0].Message.Should().StartWith("C4 element \"global\" has no intersect function");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ABoundaryInsideItselfIsRefused()
 	{
 		// A boundary with the alias "" holds the boundaries of the root, so the global boundary holds itself.
@@ -280,7 +280,7 @@ public class C4RenderTests
 		merged.Drawings.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSvgHasMermaidJsIdsMarkersAndTexts()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("""

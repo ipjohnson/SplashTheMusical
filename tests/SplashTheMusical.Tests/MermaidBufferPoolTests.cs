@@ -10,7 +10,7 @@ namespace SplashTheMusical.Tests;
 
 // A test running beside a measurement can take the array pool's arrays, start a background collection that the
 // thread's byte count includes, or end the measurement's no-GC region.
-[NotInParallel]
+[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
 public class MermaidBufferPoolTests
 {
 	private const string Flowchart = "flowchart TD\n  subgraph S\n    direction LR\n    a --> b --> c\n  end\n  x -->|label| y --> z\n  z --> a\n";
@@ -29,7 +29,7 @@ public class MermaidBufferPoolTests
 		"info",
 	];
 
-	[Test]
+	[VerifyTest]
 	public void ARenderAllocatesTheSameBytesAfterAGarbageCollection()
 	{
 		var mermaid = new Mermaid();
@@ -50,7 +50,7 @@ public class MermaidBufferPoolTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMermaidWithAPoolThatKeepsNothingDrawsWhatTheDefaultDraws()
 	{
 		var unpooled = new Mermaid(bufferPool: MermaidBufferPool.None);
@@ -63,7 +63,7 @@ public class MermaidBufferPoolTests
 		MermaidBufferPool.None.Count.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AHostsPoolKeepsTheBuffersOfItsRenders()
 	{
 		var pool = new MermaidBufferPool(maxRetained: 2);
@@ -80,7 +80,7 @@ public class MermaidBufferPoolTests
 		Mermaid.Default.BufferPool.Should().NotBeSameAs(pool);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARenderToABufferWriterRentsAndReturnsToo()
 	{
 		var pool = new MermaidBufferPool(maxRetained: 1);
@@ -94,7 +94,7 @@ public class MermaidBufferPoolTests
 		pool.Count.Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AReturnedScratchHoldsNothingOfTheRender()
 	{
 		var pool = new MermaidBufferPool(maxRetained: 1);
@@ -111,7 +111,7 @@ public class MermaidBufferPoolTests
 		scratch.SvgAttributes.Any(name => name is not null).Should().BeFalse($"{string.Join(',', scratch.SvgAttributes)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AttributeOutputRendersThroughOneScratchDrawWhatNewScratchesDraw()
 	{
 		var attributes = new RenderOptions { Output = SvgOutput.Attributes };
@@ -127,7 +127,7 @@ public class MermaidBufferPoolTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AReturnedScratchKeepsTheAttributeOutputWithoutItsDocument()
 	{
 		var pool = new MermaidBufferPool(maxRetained: 1);
@@ -146,7 +146,7 @@ public class MermaidBufferPoolTests
 		scratch.Attributes.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnAttributeOutputRenderAllocatesNoMoreThanAStylesheetRender()
 	{
 		var mermaid = new Mermaid(bufferPool: new MermaidBufferPool(maxRetained: 1));
@@ -163,11 +163,11 @@ public class MermaidBufferPoolTests
 	/// class-large's namespaces draw hachure fills of over 100,000 characters each, which the attribute output keeps in its
 	/// document. Held in the writer's value buffer too, they took the scratch past the pool's limit.
 	/// </summary>
-	[Test]
-	[Arguments("class-large")]
-	[Arguments("requirement-small")]
-	[Arguments("state-medium")]
-	[Arguments("venn-large")]
+	[VerifyTest]
+	[Row("class-large")]
+	[Row("requirement-small")]
+	[Row("state-medium")]
+	[Row("venn-large")]
 	public void AHandDrawnAttributeOutputRenderAllocatesNoMoreThanAStylesheetRender(string id)
 	{
 		var source = BenchmarkSet.Find(id).Source;
@@ -177,7 +177,7 @@ public class MermaidBufferPoolTests
 		attribute.Should().BeLessThanOrEqualTo(stylesheet);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALayoutKeepsNothingThatTheNextLayoutWithTheSameScratchChanges()
 	{
 		var scratch = new RenderScratch();
@@ -191,7 +191,7 @@ public class MermaidBufferPoolTests
 		Draw(module, document, layout, context).Should().Be(drawn);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARenderThatThrowsDoesNotGiveItsScratchBack()
 	{
 		var pool = new MermaidBufferPool(maxRetained: 1);
@@ -207,7 +207,7 @@ public class MermaidBufferPoolTests
 		pool.Count.Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AScratchOverTheLimitIsCutBackWhenItComesBack()
 	{
 		var pool = new MermaidBufferPool(maxRetained: 1, maxRetainedBytes: 1);
@@ -219,7 +219,7 @@ public class MermaidBufferPoolTests
 		scratch.Dagre.Size.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AScratchUnderTheLimitKeepsItsBuffers()
 	{
 		var pool = new MermaidBufferPool(maxRetained: 1);
@@ -232,7 +232,7 @@ public class MermaidBufferPoolTests
 		scratch.RetainedBytes.Should().BeLessThanOrEqualTo(pool.MaxRetainedBytes);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ThePoolKeepsNoMoreScratchesThanItsLimit()
 	{
 		var pool = new MermaidBufferPool(maxRetained: 2);
@@ -249,14 +249,14 @@ public class MermaidBufferPoolTests
 		pool.Count.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ThePoolRefusesNegativeLimits()
 	{
 		Throws<ArgumentOutOfRangeException>(() => new MermaidBufferPool(maxRetained: -1));
 		Throws<ArgumentOutOfRangeException>(() => new MermaidBufferPool(maxRetainedBytes: -1));
 	}
 
-	[Test]
+	[VerifyTest]
 	public async Task RendersFromManyThreadsAtOnceDrawWhatOneThreadDraws()
 	{
 		var expected = Sources.Select(source => new Mermaid(bufferPool: MermaidBufferPool.None).RenderSvg(source)).ToArray();

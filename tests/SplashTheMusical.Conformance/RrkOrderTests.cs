@@ -24,7 +24,7 @@ public sealed class RrkOrderTests
 
 	private static readonly int[] Seeds = [2, 3, 4, 5, 6, 7, 8, 9];
 
-	[Test]
+	[VerifyTest]
 	public void EveryLayerOfEveryFlatCallIsInElksOrder()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
@@ -44,7 +44,7 @@ public sealed class RrkOrderTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} of {flat} flat calls differ");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryLayerOfEveryGraphOfEveryNestedCallIsInElksOrder()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
@@ -68,7 +68,7 @@ public sealed class RrkOrderTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} of {nested} nested calls differ, {graphs} graphs compared");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheCasesOf418FollowElkAtSeeds2To9()
 	{
 		var records = RrkCall.Records().ToLookup(r => r.Name);
@@ -113,7 +113,7 @@ public sealed class RrkOrderTests
 	/// Every case of <c>elk-order.txt</c>, which lists the cases the current engine orders unlike ELK, has ELK's order with
 	/// the new engine on each of its calls.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void EveryCaseOfElkOrderTxtIsInElksOrder()
 	{
 		var listed = File.ReadLines(Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", "Fixtures", "elk-order.txt"))
@@ -139,7 +139,7 @@ public sealed class RrkOrderTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANestedOrderOffElksIsReported()
 	{
 		var (name, record) = RrkCall.Records().First(r => r.Name == "flowchart/parser-subgraph-037");

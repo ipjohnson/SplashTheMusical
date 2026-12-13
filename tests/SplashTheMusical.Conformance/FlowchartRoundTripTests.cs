@@ -6,7 +6,7 @@ namespace SplashTheMusical.Conformance;
 /// <summary>Section 7's round trip for flowcharts: for every accepted case, <c>Parse(Write(Parse(text)))</c> equals <c>Parse(text)</c>.</summary>
 public class FlowchartRoundTripTests
 {
-	[Test]
+	[VerifyTest]
 	public void EveryAcceptedFlowchartCaseRoundTrips()
 	{
 		var checkedCases = 0;

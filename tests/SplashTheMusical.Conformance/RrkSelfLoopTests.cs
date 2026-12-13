@@ -25,7 +25,7 @@ public sealed class RrkSelfLoopTests
 	/// <summary>The issue line of <see cref="ExactFile"/> whose cases <see cref="EveryCallWithASelfLoopHasElksNumbers"/> reads.</summary>
 	private const string IssueLine = "bug #725, RrkSelfLoopTests: ";
 
-	[Test]
+	[VerifyTest]
 	public void EverySelfLoopHasElksSidesAndPortOrder()
 	{
 		var problems = new List<string>();
@@ -51,7 +51,7 @@ public sealed class RrkSelfLoopTests
 	/// measure "Same numbers": its boxes, the routes of its self loops and the boxes of their labels among them. Only a
 	/// nested call that <see cref="ExactFile"/> lists under <see cref="IssueLine"/> may differ, and none is listed.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void EveryCallWithASelfLoopHasElksNumbers()
 	{
 		var listed = ListedCases();
@@ -88,7 +88,7 @@ public sealed class RrkSelfLoopTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{differing.Count} of {calls} calls with a self loop miss ELK's numbers, {flat} of them flat, with {loops} self loops and {labels} labels of self loops");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASelfLoopLabelOffElksIsReported()
 	{
 		var name = "state/mermaider-compat-state-multiple-self-loops";
@@ -106,7 +106,7 @@ public sealed class RrkSelfLoopTests
 		difference.Should().StartWith($"label 0 of {id}: ", name);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEndOnAnotherSideIsReported()
 	{
 		var name = "state/mermaider-compat-state-multiple-self-loops";

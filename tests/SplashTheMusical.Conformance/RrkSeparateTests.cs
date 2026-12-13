@@ -28,7 +28,7 @@ public sealed class RrkSeparateTests
 	/// <summary>The issue line of <see cref="ExactFile"/> whose cases this test reads.</summary>
 	private static readonly string[] IssueLines = ["bug #725, RrkSeparateTests: "];
 
-	[Test]
+	[VerifyTest]
 	public void EveryCallWithASeparateContainerHasElksNumbersButTheListedOnes()
 	{
 		var problems = new List<string>();
@@ -76,7 +76,7 @@ public sealed class RrkSeparateTests
 		(calls - problems.Count).Should().BeGreaterThanOrEqualTo((int)Math.Ceiling(Target * calls), counts);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryComponentOfEverySeparateRunHasElksOrderAfterTheGreedySwitch()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
@@ -104,7 +104,7 @@ public sealed class RrkSeparateTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} of {compared} components differ");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANumberOffElksIsReported()
 	{
 		var name = "flowchart/e2e-flowchart-visual-check-3258-should-render-subgraphs-with-main-graph-nodespacing-and-rankspacing";

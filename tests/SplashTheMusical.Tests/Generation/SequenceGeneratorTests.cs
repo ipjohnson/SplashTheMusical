@@ -6,7 +6,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// <summary>The documents of <see cref="SequenceGenerator"/> reach every statement, arrow, modifier, block and placement.</summary>
 public class SequenceGeneratorTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReachesEveryStatementArrowModifierBlockAndPlacement()
 	{
 		var statements = new HashSet<string>(StringComparer.Ordinal);

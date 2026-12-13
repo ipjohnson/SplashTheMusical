@@ -2,7 +2,7 @@ namespace SplashTheMusical.Conformance;
 
 public class InfoTests
 {
-	[Test]
+	[VerifyTest]
 	public void EveryInfoCasePassesL0ToL2()
 	{
 		var corpus = CorpusCheck.CorpusRoot;
@@ -26,7 +26,7 @@ public class InfoTests
 		cases.Count.Should().BeGreaterThan(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheVersionIsTheOnePinnedByTheOracle() =>
 		CorpusCheck.PinnedMermaid().Should().Be(MermaidCompatibility.MermaidJsVersion);
 }

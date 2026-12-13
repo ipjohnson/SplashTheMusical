@@ -8,7 +8,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 public class TimelineParserTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReadsEveryStatement()
 	{
 		var document = Parse("""
@@ -36,36 +36,36 @@ public class TimelineParserTests
 		document.Sections[1].Periods.Select(p => (p.Text, string.Join("|", p.Events))).Should().Equal([("2005 ", "YouTube |Vimeo")]);
 	}
 
-	[Test]
-	[Arguments("timeline\n  : a\n", false)]
-	[Arguments("timeline\n  2002\n  : a\n", true)]
-	[Arguments("timeline\n  2002 :a\n", false)]
-	[Arguments("timeline\n  2002 :\n  2003\n", true)]
-	[Arguments("timeline\n  title\n  2002\n", true)]
-	[Arguments("timeline\n  SECTION s : a\n  2002\n", false)]
-	[Arguments("timeline\n  2001\n  Section s : a\n", true)]
-	[Arguments("timeline\n  timeline\n", false)]
-	[Arguments("timeline\n  timelines\n", true)]
-	[Arguments("timeline TDX\n  a\n", true)]
-	[Arguments("timeline\n  2002 # c : x\n", true)]
-	[Arguments("timeline\n  a%%b\n", true)]
-	[Arguments("timeline\n  2002 :%% x\n", true)]
-	[Arguments("timeline\n  accDescr {\n a\n", false)]
-	[Arguments("timeline\n  accTitle:", false)]
-	[Arguments("timeline\n  accTitle:\n  2002\n", true)]
-	[Arguments("timeline 2002 : a\n", true)]
-	[Arguments("timeline\n  section a:b\n", false)]
-	[Arguments("timeline\n  2002 : x:: y\n", true)]
-	[Arguments("timeline\n  2002 : x::\n  2003\n", true)]
-	[Arguments("timeline\n  2002 : x:\n", false)]
-	[Arguments("timeline\n  }%% x\n", true)]
-	[Arguments("timeline\n  title\n", true)]
-	[Arguments("timeline\n  2002 : a\n  timeline LR\n", false)]
-	[Arguments("timeline\n  section x\nsection y : z\n", false)]
+	[VerifyTest]
+	[Row("timeline\n  : a\n", false)]
+	[Row("timeline\n  2002\n  : a\n", true)]
+	[Row("timeline\n  2002 :a\n", false)]
+	[Row("timeline\n  2002 :\n  2003\n", true)]
+	[Row("timeline\n  title\n  2002\n", true)]
+	[Row("timeline\n  SECTION s : a\n  2002\n", false)]
+	[Row("timeline\n  2001\n  Section s : a\n", true)]
+	[Row("timeline\n  timeline\n", false)]
+	[Row("timeline\n  timelines\n", true)]
+	[Row("timeline TDX\n  a\n", true)]
+	[Row("timeline\n  2002 # c : x\n", true)]
+	[Row("timeline\n  a%%b\n", true)]
+	[Row("timeline\n  2002 :%% x\n", true)]
+	[Row("timeline\n  accDescr {\n a\n", false)]
+	[Row("timeline\n  accTitle:", false)]
+	[Row("timeline\n  accTitle:\n  2002\n", true)]
+	[Row("timeline 2002 : a\n", true)]
+	[Row("timeline\n  section a:b\n", false)]
+	[Row("timeline\n  2002 : x:: y\n", true)]
+	[Row("timeline\n  2002 : x::\n  2003\n", true)]
+	[Row("timeline\n  2002 : x:\n", false)]
+	[Row("timeline\n  }%% x\n", true)]
+	[Row("timeline\n  title\n", true)]
+	[Row("timeline\n  2002 : a\n  timeline LR\n", false)]
+	[Row("timeline\n  section x\nsection y : z\n", false)]
 	public void AcceptsAndRefusesAsMermaidJsDoes(string source, bool accepted) =>
 		Mermaid.Default.TryParse(source, out _, out _).Should().Be(accepted);
 
-	[Test]
+	[VerifyTest]
 	public void RefusesAnEventBeforeEveryPeriodWithTheDbsTypeError()
 	{
 		Mermaid.Default.TryParse("timeline\n  : a\n", out _, out var diagnostics).Should().BeFalse();
@@ -74,14 +74,14 @@ public class TimelineParserTests
 		(diagnostics[0].Line, diagnostics[0].Column).Should().Be((2, 3));
 	}
 
-	[Test]
-	[Arguments("timeline\n  a\n", null)]
-	[Arguments("timeline lr\n  a\n", TimelineDirection.LeftToRight)]
-	[Arguments("timeline\tTD\n  a\n", TimelineDirection.TopDown)]
+	[VerifyTest]
+	[Row("timeline\n  a\n", null)]
+	[Row("timeline lr\n  a\n", TimelineDirection.LeftToRight)]
+	[Row("timeline\tTD\n  a\n", TimelineDirection.TopDown)]
 	public void ReadsTheDirectionOfTheHeader(string source, TimelineDirection? direction) =>
 		Parse(source).Direction.Should().Be(direction);
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTimelineAndTextAfterItAsTheHeaderAndAPeriod()
 	{
 		var document = Parse("timeline TDX\n  a\n");
@@ -90,7 +90,7 @@ public class TimelineParserTests
 		document.Periods.Select(p => p.Text).Should().Equal(["TDX", "a"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTheSpacesTheDbKeeps()
 	{
 		var period = Parse("timeline\n  2002 : a : b:c : d\n").Periods.Single();
@@ -100,7 +100,7 @@ public class TimelineParserTests
 		Parse("timeline\n  2002 :  spaced  \n").Periods[0].Events.Should().Equal([" spaced  "]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TakesTheNextLineAfterAKeywordOrAColonAtTheEndOfALine()
 	{
 		Parse("timeline\n  title\n  2002\n").DiagramTitle.Should().Be("  2002");
@@ -110,7 +110,7 @@ public class TimelineParserTests
 		Parse("timeline\n  accTitle:\n  2002\n").AccessibilityTitle.Should().Be("2002");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsAKeywordWithNoSpaceOrTextAfterItAsAPeriod()
 	{
 		Parse("timeline\n  title\n").Periods.Single().Text.Should().Be("title");
@@ -118,7 +118,7 @@ public class TimelineParserTests
 		Parse("timeline\n  accTitle x : y\n").Periods.Single().Text.Should().Be("accTitle x ");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AddsAnEventToTheLastPeriodAcrossASection()
 	{
 		var document = Parse("timeline\n  2001\n  Section s : a\n");
@@ -128,7 +128,7 @@ public class TimelineParserTests
 		document.Sections[0].Periods.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SkipsCommentsAsTheLexerDoes()
 	{
 		Parse("timeline\n  2002 # c : x\n").Periods.Single().Events.Should().BeEmpty();
@@ -138,7 +138,7 @@ public class TimelineParserTests
 		Parse("timeline\n  }%% x\n").Periods.Single().Text.Should().Be("}%% x");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTheLastTitleAndAccessibilityText()
 	{
 		var document = Parse("timeline\n title a\n title b\n  accDescr: d\n  accTitle : t\n  accDescr {\n a\n b\n }\n");
@@ -146,7 +146,7 @@ public class TimelineParserTests
 		(document.DiagramTitle, document.AccessibilityTitle, document.AccessibilityDescription).Should().Be(("b", "t", "a\n b"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsEntityCodesAsWritten()
 	{
 		var document = Parse("timeline\n  title #my#title#\n  section #a#bc-123#\n  task1: #ev#ent1# : a #35; b\n");

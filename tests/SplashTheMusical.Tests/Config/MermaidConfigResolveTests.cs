@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Config;
 
 public class MermaidConfigResolveTests
 {
-	[Test]
+	[VerifyTest]
 	public void EachLevelOverridesTheOneBefore()
 	{
 		const string frontMatter = "---\nconfig:\n  pie:\n    textPosition: 0.5\n---\n";
@@ -22,7 +22,7 @@ public class MermaidConfigResolveTests
 		all.Pie.LegendPosition.Should().Be("right");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADiagramCannotChangeALockedKey()
 	{
 		var config = Resolve(null, "---\nconfig:\n  maxTextSize: 10\n---\n%%{init: {\"securityLevel\": \"loose\", \"secure\": [], \"theme\": \"dark\"}}%%\npie\n");
@@ -33,7 +33,7 @@ public class MermaidConfigResolveTests
 		config.Theme.Should().Be("dark");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSiteConfigAddsLockedKeysAtEveryDepth()
 	{
 		var site = Site("{\"secure\": [\"fontFamily\", \"messageFontSize\"], \"fontFamily\": \"Arial\"}");
@@ -45,7 +45,7 @@ public class MermaidConfigResolveTests
 		config.Secure.Should().Contain("maxTextSize").And.Contain("fontFamily").And.Contain("messageFontSize");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADiagramTypesOwnThemeAppliesUnlessTheSiteOrTheDiagramSetsOne()
 	{
 		Resolve(null, "flowchart LR\n", "flowchart-v2").Theme.Should().Be("redux-color");
@@ -54,7 +54,7 @@ public class MermaidConfigResolveTests
 		Resolve(Site("{\"theme\": \"no-such-theme\"}"), "pie\n").Theme.Should().Be("default");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADirectiveDropsKeysThatAreNotConfigKeysAndUnsafeValues()
 	{
 		var config = Resolve(null, "%%{init: {\"noSuchKey\": 1, \"themeCSS\": \"} .a {\", \"fontFamily\": \"<b>\", \"flowchart\": {\"curve\": \"linear\", \"__proto__\": {}}}}%%\nflowchart LR\n", "flowchart-v2");
@@ -64,7 +64,7 @@ public class MermaidConfigResolveTests
 		config.Flowchart.Curve.Should().Be("linear");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANumberKeyReadsANumericString()
 	{
 		var config = Resolve(null, "%%{init: {\"flowchart\": {\"rankSpacing\": \"100\", \"nodeSpacing\": \"wide\"}}}%%\nflowchart LR\n", "flowchart-v2");

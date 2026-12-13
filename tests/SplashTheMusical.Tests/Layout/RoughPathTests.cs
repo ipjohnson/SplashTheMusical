@@ -11,11 +11,11 @@ public class RoughPathTests
 {
 	private static readonly string[] Lines = RoughFixture.Lines("paths.txt");
 
-	[Test]
+	[VerifyTest]
 	public void TheFixtureIsFromRoughjs466() =>
 		Lines[0].Should().Be("# roughjs 4.6.6 path drawables. Refresh with: mise run rough-fixture");
 
-	[Test]
+	[VerifyTest]
 	public void EveryPathGivesRoughjssDrawable()
 	{
 		var problems = RoughFixture.Problems(Lines);
@@ -23,7 +23,7 @@ public class RoughPathTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryPathGivesRoughjssPoints()
 	{
 		var problems = new List<string>();
@@ -39,7 +39,7 @@ public class RoughPathTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheFixtureHoldsEveryCommand()
 	{
 		var commands = RoughFixture.Cases(Lines)
@@ -51,7 +51,7 @@ public class RoughPathTests
 		VerifyEquivalent(commands, "aAcChHlLmMqQsStTvVzZ".ToHashSet());
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheFixtureHoldsEveryOutcome()
 	{
 		var cases = RoughFixture.Cases(Lines);
@@ -62,26 +62,26 @@ public class RoughPathTests
 		cases.Where(c => c.Options.Simplification is > 0 and < 1 && c.Sets.Count(s => s.Type == RoughOpSetType.Path) > 1).ToList().Should().NotBeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEmptyPathDrawsNothing()
 	{
 		RoughGenerator.Path("", new RoughOptions { Seed = 1 }).Sets.Should().BeEmpty();
 		RoughGenerator.Path(null, new RoughOptions { Seed = 1 }).Sets.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANumberAfterACloseIsRefused() =>
 		Throws<FormatException>(() => RoughGenerator.Path("M 0 0 L 10 10 Z 5 5", new RoughOptions { Seed = 1 }));
 
-	[Test]
+	[VerifyTest]
 	public void ACurveThatNeverGetsFlatIsRefused() =>
 		Throws<ArgumentException>(() => PointsOnPath.Run("M 0 0 C 1e308 1e308 -1e308 -1e308 1e308 0", 1, 0));
 
-	[Test]
+	[VerifyTest]
 	public void ANegativeDistanceIsRefused() =>
 		Throws<ArgumentOutOfRangeException>(() => RoughGenerator.Path("M 0 0 L 10 10", new RoughOptions { Seed = 1, Roughness = -2 }));
 
-	[Test]
+	[VerifyTest]
 	public void TheParserReadsRelativeCommandsAsAbsolute()
 	{
 		var segments = PathData.Normalize(PathData.Absolutize(PathData.Parse("m 10 10 h 5 v 5 l -5 0 z m 1 1 2 2")));

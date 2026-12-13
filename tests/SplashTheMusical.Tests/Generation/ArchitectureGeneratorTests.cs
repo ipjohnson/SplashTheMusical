@@ -9,7 +9,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// </summary>
 public class ArchitectureGeneratorTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReachesEveryPartOfTheModel()
 	{
 		var seen = new HashSet<string>(StringComparer.Ordinal);

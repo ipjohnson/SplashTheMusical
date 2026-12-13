@@ -18,13 +18,13 @@ public class ClassGeneratorTests
 
 	private static readonly Lazy<List<ClassStatement>> Statements = new(() => [.. Sample.Value.SelectMany(d => All(d.Statements))]);
 
-	[Test]
+	[VerifyTest]
 	public void TheDocumentsUseEveryStatement() =>
 		VerifyEquivalent(
 			Statements.Value.Select(s => s.GetType()).ToHashSet(),
 			typeof(ClassStatement).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(ClassStatement)) && !t.IsAbstract).ToHashSet());
 
-	[Test]
+	[VerifyTest]
 	public void TheRelationsUseEveryEndAndLine()
 	{
 		var relations = Statements.Value.OfType<ClassRelation>().ToList();
@@ -34,7 +34,7 @@ public class ClassGeneratorTests
 		relations.Where(r => r.FromCardinality != null && r.ToCardinality != null && r.Label != null).Should().NotBeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheInteractionsUseEveryKind()
 	{
 		var interactions = Statements.Value.OfType<ClassInteraction>().ToList();
@@ -43,7 +43,7 @@ public class ClassGeneratorTests
 		interactions.Where(i => i.Arguments != null).Should().NotBeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheClassesUseEveryFormAndName()
 	{
 		var definitions = Statements.Value.OfType<ClassDefinition>().ToList();
@@ -53,13 +53,13 @@ public class ClassGeneratorTests
 		definitions.Select(d => d.Name).Should().Contain("List~int~").And.Contain("my class").And.Contain("Ünïcödé");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheNamespacesNest() =>
 		Statements.Value.OfType<ClassNamespace>()
 			.Where(n => n.Statements.OfType<ClassNamespace>().Any(m => m.Statements.OfType<ClassNamespace>().Any()))
 			.Should().NotBeEmpty("a namespace holds a namespace that holds a namespace");
 
-	[Test]
+	[VerifyTest]
 	public void TheTextHoldsHardCharacters()
 	{
 		var quoted = Statements.Value.OfType<ClassNote>().Select(n => n.Text)
@@ -78,12 +78,12 @@ public class ClassGeneratorTests
 	/// semicolon after the tags were removed, and mermaid.js's <c>cleanupText</c> read the <c>&lt;Node</c> as a tag up to the
 	/// <c>&gt;</c> of a later class label, rewriting the <c>="</c> on the way to <c>='</c>.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void TheTextAfterAColonHoldsNoTag() =>
-		DocumentGenerators.Named("class").Documents.Sample(RoundTripPropertyTests.AssertRoundTrips, seed: "fXwAV48Tlua8", iter: 1, threads: 1);
+		DocumentGenerators.Named("class").Documents.Sample(document => RoundTripPropertyTests.AssertRoundTrips(document), seed: "fXwAV48Tlua8", iter: 1, threads: 1);
 
 	// mermaid.js 12.3.0 refused random/class/class-0018 of CI's oracle round trip, whose label was "😀  <br>  <br>".
-	[Test]
+	[VerifyTest]
 	public void NoClassLabelHasOnlyWhitespaceBetweenTwoLineBreaks()
 	{
 		foreach (var label in Statements.Value.OfType<ClassDefinition>().Select(d => d.Label).OfType<string>())

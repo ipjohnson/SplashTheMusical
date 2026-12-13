@@ -10,12 +10,12 @@ namespace SplashTheMusical.Conformance;
 /// between them moves.
 /// </summary>
 // A test running beside a measurement can start a background collection that the thread's byte count includes.
-[NotInParallel]
+[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
 public sealed class RrkLayeringTests
 {
 	private const int MaxReported = 20;
 
-	[Test]
+	[VerifyTest]
 	public void EveryNodeOfEveryFlatCallIsInElksLayerThroughTheDriver()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
@@ -60,7 +60,7 @@ public sealed class RrkLayeringTests
 		allocating.Should().BeEmpty($"a second layout of a call on the same scratch allocates nothing\n{string.Join('\n', allocating)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheFlatLayerLinesOfTheListUnderIssues436And452GetElksLayers()
 	{
 		var listed = ListedLayerCases("#436", "#452");
@@ -85,7 +85,7 @@ public sealed class RrkLayeringTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}\nof the flat cases {string.Join(", ", checkedCases.Order(StringComparer.Ordinal))}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACallWhoseLayersDifferFromTheLogIsReported()
 	{
 		var (name, record) = RrkCall.Records().First(r => IsFlat(new RrkCall(r.Record)) && r.Record.Input.Edges.Count > 0);

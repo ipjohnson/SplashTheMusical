@@ -7,7 +7,7 @@ public class ComparisonTests
 	private static readonly string Committed = Fixture("committed.md");
 	private static readonly string Regressed = Fixture("regressed.md");
 
-	[Test]
+	[VerifyTest]
 	public void ExitsZeroWhenTheRunMatchesTheCommittedNumbers()
 	{
 		var output = new StringWriter();
@@ -15,7 +15,7 @@ public class ComparisonTests
 		output.ToString().Should().Contain("4 rows within 10%");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ExitsNonZeroWhenARunIsMoreThanTenPercentWorse()
 	{
 		var output = new StringWriter();
@@ -29,7 +29,7 @@ public class ComparisonTests
 			$"3 regressions against {Committed}"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ExitsNonZeroWhenTheRunLacksACommittedRow()
 	{
 		var output = new StringWriter();
@@ -46,7 +46,7 @@ public class ComparisonTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsBackTheRowsItWrites()
 	{
 		var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".md");

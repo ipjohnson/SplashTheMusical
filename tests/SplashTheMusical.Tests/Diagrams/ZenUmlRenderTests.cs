@@ -65,7 +65,7 @@ public class ZenUmlRenderTests
 		  ref(Other, Api, Db)
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void EveryPartIsDrawnAndPassesTheSanitizer()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(EveryPart));
@@ -90,7 +90,7 @@ public class ZenUmlRenderTests
 		svg.Should().Contain("fill:#ffeecc", $"the participant's colour is a rule of its class");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ParticipantsAndMessagesAreWhereRenderToSvgPutsThem()
 	{
 		var layout = Layout("""
@@ -116,7 +116,7 @@ public class ZenUmlRenderTests
 		layout.Boxes[0].Should().Be(new ZenUmlBox("title", "Demo", new ZenUmlRect(5, 8.25, 44.453125, 17)));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEmptyDiagramDrawsTheStarterAlone()
 	{
 		var layout = Layout("zenuml\n");
@@ -130,7 +130,7 @@ public class ZenUmlRenderTests
 		svg.Should().Contain("class=\"participant participant-starter\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void UseMaxWidthFalseGivesTheHeight()
 	{
 		var layout = Layout("%%{init: {\"sequence\": {\"useMaxWidth\": false}}}%%\nzenuml\nA->B: hi\n");
@@ -138,7 +138,7 @@ public class ZenUmlRenderTests
 		layout.Height.Should().Be(layout.ViewBox!.Value.Height);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACreatedParticipantStartsAtItsCreation()
 	{
 		var layout = Layout("zenuml\nnew A1\nnew A2(with, parameters)\n");
@@ -149,7 +149,7 @@ public class ZenUmlRenderTests
 		layout.Creations[1].Message.Label.Should().Be("«with,parameters»");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NestedFragmentsWidenTheFrame()
 	{
 		var flat = Layout("zenuml\nA->B: x\nif(c) {\n  A->B: y\n}\n");
@@ -161,7 +161,7 @@ public class ZenUmlRenderTests
 		nested.Fragments[1].X.Should().Be(nested.Fragments[0].X + 10);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FindOptimalSpreadsTheSlackOverTheGaps()
 	{
 		// Three participants 100 apart, and a message between the outer two that needs 300.
@@ -177,7 +177,7 @@ public class ZenUmlRenderTests
 		positions[2].Should().Be(300);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FindOptimalKeepsAGapThatIsWideEnough()
 	{
 		var matrix = new double[3, 3];

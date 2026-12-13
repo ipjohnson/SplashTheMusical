@@ -4,7 +4,7 @@ namespace SplashTheMusical.Conformance;
 
 public class MinimizerTests
 {
-	[Test]
+	[VerifyTest]
 	public void RemovesEveryLineAndTokenTheTestDoesNotNeed()
 	{
 		const string Source = "flowchart LR\n  A-->B\n  B-->C\n  C[needle]-->D\n  D-->E\n  E-->F\n";
@@ -15,7 +15,7 @@ public class MinimizerTests
 		tests.Should().BeGreaterThan(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StopsAfterItsTests()
 	{
 		var calls = 0;
@@ -31,7 +31,7 @@ public class MinimizerTests
 		minimized.Length.Should().BeLessThan(12);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LeavesASourceItCannotShrink()
 	{
 		var minimized = Minimizer.Minimize("A-->B", s => s == "A-->B", 100, out _);

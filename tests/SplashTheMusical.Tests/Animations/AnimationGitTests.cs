@@ -34,7 +34,7 @@ public class AnimationGitTests
 		  merge feature id: "release"
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void AutoLandsEachCommitInOrderWithTheArrowsIntoIt()
 	{
 		var auto = Animate("auto", Git);
@@ -57,7 +57,7 @@ public class AnimationGitTests
 		Animate("walk", Git).Tracks.Select(t => t.Target).Should().Equal(auto.Tracks.Select(t => t.Target));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BuildShowsEachCommitWithTheArrowsIntoItAndTheBranchesItStarts()
 	{
 		var build = Animate("build", Git);
@@ -69,7 +69,7 @@ public class AnimationGitTests
 		build.Tracks.Single(t => t.Target == "feature").Elements.Should().Equal([new AnimationElement("branch:feature", AnimationElementKind.Group)]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PlayTakesARangeOfCommitsByNumberIdOrMessage()
 	{
 		var played = Animate("steps:\n  - play: commit:2..commit:4\n    mark: { fix: warn }\n  - play: release\n    note: { span: ui..fix, text: 2 days, as: info }", Git);
@@ -87,7 +87,7 @@ public class AnimationGitTests
 		Animate("steps:\n  - travel: ui -> fix -> release", Git).Tracks.Select(t => t.Elements.Single().Id).Should().Equal(["ui->fix", "fix->release"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACommitShownAlreadyLandsNoMore()
 	{
 		var played = Animate("steps:\n  - show: ui\n  - play: commit:2..commit:3", Git);
@@ -97,7 +97,7 @@ public class AnimationGitTests
 		played.Tracks.Single(t => t.Target == "ui").Keyframes.Should().HaveCount(2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AutoFromACommitLandsTheCommitsFromIt()
 	{
 		var auto = Animate("preset: auto\nfrom: ui", Git);
@@ -106,7 +106,7 @@ public class AnimationGitTests
 		Steps(auto, "0-1 ui", "1-2 fix", "2-3 release");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACommitWithoutAnIdIsNamedByItsMessageOrItsNumber()
 	{
 		const string Anonymous = "gitGraph\n  commit msg: \"Start\"\n  commit msg: \"Add login\"\n  commit";
@@ -118,7 +118,7 @@ public class AnimationGitTests
 		Animate("steps:\n  - mark: { \"commit:2\": ok }", Anonymous).Tracks.Single().Elements.Should().Equal(byMessage.Elements);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GitProblemsNameWhatTheGraphHas()
 	{
 		var unknown = Animate("steps:\n  - show: fixx", Git).Problems.Single();
@@ -137,7 +137,7 @@ public class AnimationGitTests
 			.Should().EndWith("note brackets a span of commits: write a range such as commit:2..commit:4");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GitStepsPlayInBothOutputs()
 	{
 		var source = Source(
@@ -164,7 +164,7 @@ public class AnimationGitTests
 		SvgDocuments.Checked(animated.FrameAtStep(1));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANoteGoesBelowALeftToRightGraphAndRightOfAVerticalOne()
 	{
 		var (wide, wideStill) = Grown(Source("steps:\n  - note: { span: commit:2..commit:3, text: two commits }", Git), Git);
@@ -179,7 +179,7 @@ public class AnimationGitTests
 			(ViewBox(Mermaid.Default.RenderSvg(source)), ViewBox(Mermaid.Default.RenderSvg(still)));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AStillGitGraphDrawsNoAnimationMarkup()
 	{
 		var svg = Mermaid.Default.RenderSvg(Git);

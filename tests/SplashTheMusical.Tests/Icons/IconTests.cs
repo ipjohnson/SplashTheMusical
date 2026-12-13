@@ -26,7 +26,7 @@ public class IconTests
 		}
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void AnIconifyPackIsReadWithItsDefaultsAndAliases()
 	{
 		var pack = IconPack.FromIconifyJson(Pack);
@@ -43,7 +43,7 @@ public class IconTests
 		pack.GetIcon("star-again")!.Body.Should().Be(star.Body);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARegisteredIconifyIconIsDrawnAsInlineSvgColouredByTheTheme()
 	{
 		var mermaid = new Mermaid(icons: IconRegistry.Default.With(IconPack.FromIconifyJson(Encoding.UTF8.GetBytes(Pack))));
@@ -60,7 +60,7 @@ public class IconTests
 		svg.Should().Contain("""color="#28253D"><svg width="48" """);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFlippedAliasIsDrawnInAMirroringGroup()
 	{
 		var mermaid = new Mermaid(icons: new IconRegistry([IconPack.FromIconifyJson(Pack)]));
@@ -70,7 +70,7 @@ public class IconTests
 		svg.Should().Contain("""viewBox="0 0 24 24"><g transform="translate(24 0) scale(-1 1)"><path""");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AScriptInAnIconIsStrippedWhenTheIconIsRegistered()
 	{
 		const string json = """
@@ -89,7 +89,7 @@ public class IconTests
 		svg.Should().NotContain("<script").And.NotContain("alert").And.Contain("""<path d="M0 0h4v4z" fill="red"/>""");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnIconMadeDirectlyIsSanitizedToo()
 	{
 		var icon = new MermaidIcon("<g><script>alert(1)</script><circle r=\"3\" fill=\"currentColor\"/></g>", 8, 8);
@@ -98,7 +98,7 @@ public class IconTests
 		icon.Removed.Should().Equal([new SvgViolation("element", "script")]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMissingIconDrawsMermaidsUnknownIconAndGivesAWarning()
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -115,11 +115,11 @@ public class IconTests
 
 	// The attribute output resolves the stylesheet into each element's paints, as Chromium's cascade does, so the paints it
 	// writes are those a browser draws. The markup alone cannot show that a .node rule paints over the icon's own fill.
-	[Test]
-	[Arguments("")]
-	[Arguments(", form: \"square\"")]
-	[Arguments(", form: \"circle\"")]
-	[Arguments(", form: \"rounded\"")]
+	[VerifyTest]
+	[Row("")]
+	[Row(", form: \"square\"")]
+	[Row(", form: \"circle\"")]
+	[Row(", form: \"rounded\"")]
 	public void TheUnknownIconsPlaceholderIsDrawnBlueWithAWhiteQuestionMark(string form)
 	{
 		var svg = Mermaid.Default.RenderSvg(
@@ -134,9 +134,9 @@ public class IconTests
 		Effective(mark, "fill").Should().Be("#ffffff");
 	}
 
-	[Test]
-	[Arguments("icon: \"fa:user\", form: \"square\"", "icon-shape default")]
-	[Arguments("img: \"https://example.com/a.svg\"", "image-shape default")]
+	[VerifyTest]
+	[Row("icon: \"fa:user\", form: \"square\"", "icon-shape default")]
+	[Row("img: \"https://example.com/a.svg\"", "image-shape default")]
 	public void TheLabelOfAnIconOrImageNodeHasMermaidsGreyBackground(string picture, string classes)
 	{
 		var svg = Mermaid.Default.RenderSvg($"flowchart TD\n  A@{{ {picture}, label: \"User\", pos: \"t\" }}", new RenderOptions { Output = SvgOutput.Attributes, Diagnostics = [] });
@@ -150,7 +150,7 @@ public class IconTests
 		label.Elements().Last().Name.LocalName.Should().Be("text");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnSvgLabelOfAnIconNodeHasTheHalfOpaqueBackgroundRect()
 	{
 		var svg = Mermaid.Default.RenderSvg(
@@ -185,7 +185,7 @@ public class IconTests
 		};
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheBuiltInArchitectureIconsAreRegisteredByDefault()
 	{
 		IconRegistry.Default.Prefixes.Should().Equal(["mermaid-architecture"]);
@@ -195,7 +195,7 @@ public class IconTests
 		database.Body.Should().StartWith("""<g><rect width="80" height="80" fill="#087ebf" stroke-width="0px"/><path id="b" data-name="4" d="m20,57.86c0,3.94,8.95,7.14,20,7.14s20-3.2,20-7.14" fill="none" stroke="#fff" stroke-miterlimit="10" stroke-width="2px"/>""");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void IconIdsArePrefixedPerDrawnIcon()
 	{
 		var pack = new IconPack("g", [new("grad", new MermaidIcon("""<linearGradient id="a"><stop offset="0" stop-color="red"/></linearGradient><rect width="4" height="4" fill="url(#a)"/>""", 4, 4))]);
@@ -206,13 +206,13 @@ public class IconTests
 		svg.Should().Contain("""<linearGradient id="mermaid-icon1-a">""").And.Contain("""fill="url(#mermaid-icon1-a)""");
 	}
 
-	[Test]
-	[Arguments("g:x", "g", "x")]
-	[Arguments("@local:g:x", "g", "x")]
-	[Arguments("g-x-y", "g", "x-y")]
-	[Arguments("x", null, null)]
-	[Arguments("a:b:c:d", null, null)]
-	[Arguments(":x", null, null)]
+	[VerifyTest]
+	[Row("g:x", "g", "x")]
+	[Row("@local:g:x", "g", "x")]
+	[Row("g-x-y", "g", "x-y")]
+	[Row("x", null, null)]
+	[Row("a:b:c:d", null, null)]
+	[Row(":x", null, null)]
 	public void NamesAreSplitAsIconifyDoes(string name, string? prefix, string? icon)
 	{
 		var split = IconRegistry.Split(name);
@@ -220,10 +220,10 @@ public class IconTests
 		(split?.Prefix, split?.Name).Should().Be((prefix, icon));
 	}
 
-	[Test]
-	[Arguments("not json")]
-	[Arguments("[]")]
-	[Arguments("""{ "icons": {} }""")]
+	[VerifyTest]
+	[Row("not json")]
+	[Row("[]")]
+	[Row("""{ "icons": {} }""")]
 	public void AMalformedPackIsAFormatException(string json)
 	{
 		Action read = () => IconPack.FromIconifyJson(json);
@@ -231,7 +231,7 @@ public class IconTests
 		read.Should().Throw<FormatException>();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APackWithoutAPrefixTakesTheRegisteredName()
 	{
 		IconPack.FromIconifyJson("""{ "icons": { "a": { "body": "<path d=\"M0 0\"/>" } } }""", "named").Prefix.Should().Be("named");

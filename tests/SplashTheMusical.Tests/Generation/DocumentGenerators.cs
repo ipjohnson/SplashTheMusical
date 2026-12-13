@@ -80,7 +80,7 @@ public static partial class DocumentGenerators
 
 	static partial void AddEventModeling(List<DocumentGenerator> all);
 
-	/// <summary>The names of <see cref="All"/>, for TUnit's <c>MethodDataSource</c>.</summary>
+	/// <summary>The names of <see cref="All"/>, for <c>[RowSource]</c>.</summary>
 	public static IEnumerable<string> Names() => All.Select(g => g.Name);
 
 	public static DocumentGenerator Named(string name) => All.Single(g => g.Name == name);

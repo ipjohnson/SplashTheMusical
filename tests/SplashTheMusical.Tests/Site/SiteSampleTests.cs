@@ -4,10 +4,10 @@ public class SiteSampleTests
 {
 	private const string Page = "site/guide/sample.md";
 
-	public static IEnumerable<Func<SiteSample>> Samples() => SiteSamples.All().Select(s => (Func<SiteSample>)(() => s));
+	public static IEnumerable<SiteSample> Samples() => SiteSamples.All();
 
-	[Test]
-	[MethodDataSource(nameof(Samples))]
+	[VerifyTest]
+	[RowSource(nameof(Samples), DeterministicReplay = true)]
 	public void TheSampleCompiles(SiteSample sample)
 	{
 		var problems = SiteSamples.Compile(sample);
@@ -15,10 +15,10 @@ public class SiteSampleTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSiteHasCSharpSamples() => SiteSamples.All().Should().NotBeEmpty();
 
-	[Test]
+	[VerifyTest]
 	public void ASampleWithAnErrorFailsWithItsPageLineAndMessage()
 	{
 		var sample = Single(SiteSamples.Read(Page, "# Sample\n\n```csharp\nvar mermaid = new Mermaid();\nstring svg = mermaid.RenderSvgg(source);\n```\n"));
@@ -29,7 +29,7 @@ public class SiteSampleTests
 		problem.Should().Contain("RenderSvgg");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASampleUsesThePreludesUsingsSourceAndServices()
 	{
 		var sample = Single(SiteSamples.Read(Page, "```csharp\nservices.AddSplashTheMusical();\nstring svg = Mermaid.Default.RenderSvg(source);\nvar lines = File.ReadAllLines(\"a\").Select(l => l.Length).ToList();\n```\n"));
@@ -37,7 +37,7 @@ public class SiteSampleTests
 		SiteSamples.Compile(sample).Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AContinuedBlockSeesTheNamesOfTheBlocksBeforeIt()
 	{
 		const string Markdown = "```csharp\nusing SplashTheMusical.Looks;\n\nvar mermaid = new Mermaid();\n```\n\nText.\n\n```bash\nls\n```\n\n```csharp continues\nvar look = new ColorSchemeLook(\"brand\", new ColorScheme(\"#fff\", \"#000\"));\nstring svg = mermaid.RenderSvg(source);\n```\n";
@@ -48,7 +48,7 @@ public class SiteSampleTests
 		SiteSamples.Compile(sample).Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnErrorInAContinuedBlockNamesThatBlocksLine()
 	{
 		var sample = Single(SiteSamples.Read(Page, "```csharp\nvar mermaid = new Mermaid();\n```\n\n```csharp continues\n\nstring svg = mermaid.Draw(source);\n```\n"));
@@ -56,7 +56,7 @@ public class SiteSampleTests
 		Single(SiteSamples.Compile(sample)).Should().StartWith($"{Page}:7: CS1061: ");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AContinuedBlocksStatementsMayUseATypeOfABlockBeforeIt()
 	{
 		const string Markdown = "```csharp\nsealed class Greeter\n{\n\tpublic string Greet() => \"hi\";\n}\n```\n\n```csharp continues\nConsole.WriteLine(new Greeter().Greet());\n```\n";
@@ -64,7 +64,7 @@ public class SiteSampleTests
 		SiteSamples.Compile(Single(SiteSamples.Read(Page, Markdown))).Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ABlockWithATypeBeforeItsStatementsFails()
 	{
 		var sample = Single(SiteSamples.Read(Page, "```csharp\nsealed class Greeter;\n\nvar greeter = new Greeter();\n```\n"));
@@ -74,7 +74,7 @@ public class SiteSampleTests
 		problems.Where(p => p.StartsWith($"{Page}:4: CS8803: ", StringComparison.Ordinal)).ToList().Should().NotBeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASampleOfOnlyTypesCompilesAsALibrary()
 	{
 		var sample = Single(SiteSamples.Read(Page, "```cs\nsealed class Greeter;\n```\n"));
@@ -82,7 +82,7 @@ public class SiteSampleTests
 		SiteSamples.Compile(sample).Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASyntaxErrorNamesItsLine()
 	{
 		var sample = Single(SiteSamples.Read(Page, "Text.\n\n```csharp\nvar a = 1;\nvar b = ;\n```\n"));
@@ -90,7 +90,7 @@ public class SiteSampleTests
 		Single(SiteSamples.Compile(sample)).Should().StartWith($"{Page}:5: CS1525: ");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANoCompileBlockIsSkippedAndAContinuedBlockJoinsTheSampleBeforeIt()
 	{
 		const string Markdown = "```csharp\nvar a = 1;\n```\n\n```csharp no-compile\nnot C# at all\n```\n\n```csharp continues\nvar b = a + 1;\n```\n";
@@ -101,7 +101,7 @@ public class SiteSampleTests
 		SiteSamples.Compile(sample).Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFenceInAListItemAndALongerFenceAreRead()
 	{
 		const string Markdown = "1. Render it:\n\n   ```csharp\n   var a = 1;\n   ```\n\n````csharp\nvar text = \"\"\"\n```\n\"\"\";\n````\n";
@@ -113,11 +113,11 @@ public class SiteSampleTests
 		samples.SelectMany(SiteSamples.Compile).Should().BeEmpty();
 	}
 
-	[Test]
-	[Arguments("```csharp continue\nvar a = 1;\n```\n", "the word 'continue'")]
-	[Arguments("```csharp:no-compile\nvar a = 1;\n```\n", "the word ':no-compile'")]
-	[Arguments("```csharp continues no-compile\nvar a = 1;\n```\n", "both")]
-	[Arguments("```csharp continues\nvar a = 1;\n```\n", "continues no C# block")]
+	[VerifyTest]
+	[Row("```csharp continue\nvar a = 1;\n```\n", "the word 'continue'")]
+	[Row("```csharp:no-compile\nvar a = 1;\n```\n", "the word ':no-compile'")]
+	[Row("```csharp continues no-compile\nvar a = 1;\n```\n", "both")]
+	[Row("```csharp continues\nvar a = 1;\n```\n", "continues no C# block")]
 	public void AFenceTheReaderCannotFollowIsAProblem(string markdown, string problem)
 	{
 		var sample = Single(SiteSamples.Read(Page, markdown));
@@ -128,7 +128,7 @@ public class SiteSampleTests
 		found.Should().Contain(problem);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TitlesHighlightsAndLineNumbersAreNoMarkers()
 	{
 		var samples = SiteSamples.Read(Page, "```csharp [Program.cs] {1}\nvar a = 1;\n```\n\n```csharp:line-numbers\nvar b = 1;\n```\n");

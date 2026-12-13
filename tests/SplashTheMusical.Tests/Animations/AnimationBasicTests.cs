@@ -46,7 +46,7 @@ public class AnimationBasicTests
 		  A-->>C: 200 OK
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void BuildShowsAFlowchartBreadthFirstFromItsRoots()
 	{
 		var animation = Animate("build", Flowchart);
@@ -64,7 +64,7 @@ public class AnimationBasicTests
 			"C-->D opacity 2s=0, 2.5s=1/ease-out");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BuildShowsEachMessageOfASequenceDiagramAndNoParticipant()
 	{
 		var animation = Animate("build", Sequence);
@@ -73,7 +73,7 @@ public class AnimationBasicTests
 		Tracks(animation, "msg:1 opacity 0s=0, 0.5s=1/ease-out", "msg:2 opacity 1s=0, 1.5s=1/ease-out");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WalkRunsADotAlongEachEdgeInSourceOrder()
 	{
 		var walk = Animate("walk", Flowchart);
@@ -90,7 +90,7 @@ public class AnimationBasicTests
 			"C-->D travel 3s+1s dot until 4s");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FlowMarchesDashesAlongEveryEdgeInOneStep()
 	{
 		var flowchart = Animate("flow", Flowchart);
@@ -107,13 +107,13 @@ public class AnimationBasicTests
 		Tracks(sequence, "msg:1 dash 0s=[9 5]@0, 1s=[9 5]@-42", "msg:2 dash 0s=[9 5]@0, 1s=[9 5]@-42");
 	}
 
-	[Test]
-	[Arguments("flowchart LR\n  A --> B\n  A --> C\n  C --> D\n  D --> B", "A, C, D, B")]
-	[Arguments("flowchart LR\n  A --> B\n  B --> C\n  C --> A\n  C --> D", "A, B, C, D")]
-	[Arguments("flowchart LR\n  X --> Y\n  R --> S\n  S --> T", "R, S, T")]
-	[Arguments("flowchart LR\n  A --> B\n  B --> B\n  B --> A", "A, B")]
-	[Arguments("flowchart LR\n  A -->|one| B\n  A -->|two| B", "A, B")]
-	[Arguments("flowchart LR\n  A\n  B", "A")]
+	[VerifyTest]
+	[Row("flowchart LR\n  A --> B\n  A --> C\n  C --> D\n  D --> B", "A, C, D, B")]
+	[Row("flowchart LR\n  A --> B\n  B --> C\n  C --> A\n  C --> D", "A, B, C, D")]
+	[Row("flowchart LR\n  X --> Y\n  R --> S\n  S --> T", "R, S, T")]
+	[Row("flowchart LR\n  A --> B\n  B --> B\n  B --> A", "A, B")]
+	[Row("flowchart LR\n  A -->|one| B\n  A -->|two| B", "A, B")]
+	[Row("flowchart LR\n  A\n  B", "A")]
 	public void TheLongestPathVisitsEachNodeOnce(string flowchart, string nodes)
 	{
 		var scope = AnimationScope.Of((SplashTheMusical.Diagrams.Flowchart.FlowchartDocument)Mermaid.Default.Parse(flowchart));
@@ -121,7 +121,7 @@ public class AnimationBasicTests
 		string.Join(", ", AnimationOrder.LongestPath(scope)).Should().Be(nodes);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AutoPlaysEachMessageOfASequenceDiagram()
 	{
 		var auto = Animate("auto", Orders);
@@ -138,14 +138,14 @@ public class AnimationBasicTests
 		Steps(path, "0-1 GET /orders C>A", "1-2 query A>D");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AutoOnATypeWithoutANaturalOrderIsAProblem()
 	{
 		var info = Mermaid.Default.Parse("---\nanimation: auto\n---\ninfo").Animation!;
 		info.Problems.Single().Message.Should().Be("the info diagram has no natural order yet, so the preset 'auto' animates nothing: remove it, or write tracks");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NodesNoEdgeReachesStartAPassAfterTheRoots()
 	{
 		var animation = Animate("build", "flowchart LR\n  R --> S\n  X --> Y\n  Y --> X\n  subgraph G\n    Y\n  end");
@@ -155,7 +155,7 @@ public class AnimationBasicTests
 		animation.Tracks.Single(t => t.Target == "Y-->X").Begin.Should().Be(Seconds(4));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FromStartsTheOrderAtANode()
 	{
 		var animation = Animate("preset: tour\nfrom: B", Flowchart);
@@ -164,7 +164,7 @@ public class AnimationBasicTests
 		Steps(animation, "0-1 Check", "1-2 Done", "2-3 Start", "3-4 C");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PathRunsAPresetAlongARoute()
 	{
 		var trace = Animate("preset: walk\nreveal: false\npath: [A, B, D]\nstepDuration: 0.5s", Flowchart);
@@ -185,7 +185,7 @@ public class AnimationBasicTests
 		Steps(sequence, "0-1 Hi");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARouteTravelsEachHopInOrderAndKeepsTakenHopsLit()
 	{
 		var animation = Animate("steps:\n  - travel: Client -> Balancer -> API\n    duration: 2s\n  - travel: API -> Cache", Routes);
@@ -200,7 +200,7 @@ public class AnimationBasicTests
 		animation.Tracks[2].Elements.Should().HaveCount(2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATextAtTheEndOfARouteLabelsItsStep()
 	{
 		var animation = Animate("steps:\n  - travel: Client -> Balancer -> API \"GET /orders\"\n  - travel: Client -> Balancer \"no\"\n    label: Mine", Routes);
@@ -208,11 +208,11 @@ public class AnimationBasicTests
 		Steps(animation, "0-1 GET /orders Client>API", "1-2 Mine Client>Balancer");
 	}
 
-	[Test]
-	[Arguments("API -> Cache |miss|", "API-->Cache |miss|", "miss")]
-	[Arguments("API ->|hit| Cache", "API-->Cache |hit|", "hit")]
-	[Arguments("API --> Cache | miss |", "API-->Cache |miss|", "miss")]
-	[Arguments("Balancer->API->Cache|hit|", "Balancer-->API", "Balancer → Cache")]
+	[VerifyTest]
+	[Row("API -> Cache |miss|", "API-->Cache |miss|", "miss")]
+	[Row("API ->|hit| Cache", "API-->Cache |hit|", "hit")]
+	[Row("API --> Cache | miss |", "API-->Cache |miss|", "miss")]
+	[Row("Balancer->API->Cache|hit|", "Balancer-->API", "Balancer → Cache")]
 	public void ATextPicksTheLinkWithThatLabel(string route, string target, string label)
 	{
 		var animation = Animate($"steps:\n  - travel: \"{route}\"", Routes);
@@ -223,7 +223,7 @@ public class AnimationBasicTests
 		animation.Steps[0].Label.Should().Be(label);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ABackwardHopIsTheReplyAlongTheSameLink()
 	{
 		var animation = Animate("steps:\n  - travel: Orders DB -> API -> Balancer -> Client\n    duration: 1.5s\n  - flow: Balancer -> Client", Routes);
@@ -240,7 +240,7 @@ public class AnimationBasicTests
 		animation.Tracks[3].Reversed.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AHopWithLinksBothWaysTakesTheForwardOne()
 	{
 		var animation = Animate("steps:\n  - travel: S -> C\n  - travel: C -> S", Sequence);
@@ -253,7 +253,7 @@ public class AnimationBasicTests
 		Steps(reply, "0-1 Hello S>C");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APlainNameIsAnIdElseTheOneElementWithThatLabel()
 	{
 		var animation = Animate("steps:\n  - show: [Orders DB, miss, API]\n  - highlight: Hi", Routes + "\n  Hi");
@@ -266,7 +266,7 @@ public class AnimationBasicTests
 		sequence.Tracks.Select(t => t.Target).Should().Equal(new[] { "C", "msg:2" });
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARouteNamesTheMessagesOfASequenceDiagram()
 	{
 		var animation = Animate("steps:\n  - travel: Client -> API -> DB\n  - travel: DB -> API |rows| -> Client", Orders);
@@ -281,7 +281,7 @@ public class AnimationBasicTests
 		Steps(animation, "0-1 GET /orders C>D", "1-2 rows D>C");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APathTakesARouteLabelsAndReplies()
 	{
 		var trace = Animate("preset: walk\nreveal: false\npath: Client -> Balancer -> API -> Cache |hit|", Routes);
@@ -300,7 +300,7 @@ public class AnimationBasicTests
 		Tracks(reply, "db-->API travel 0s+1s dot until 1s reverse");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATrackTargetTakesARoute()
 	{
 		var animation = Animate(
@@ -314,7 +314,7 @@ public class AnimationBasicTests
 		animation.Tracks[1].Reversed.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMarkEndIsAnIdOrALabel()
 	{
 		var animation = Animate("tracks:\n  - target: API\n    opacity: [{ at: 1s, value: 1 }]\nmarks:\n  - { at: 1s, label: Read, from: Orders DB, to: API }", Routes);
@@ -323,7 +323,7 @@ public class AnimationBasicTests
 		Steps(animation, "0-1 Read db>API");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OnlyLimitsAPresetToItsTargets()
 	{
 		var animation = Animate("preset: walk\nonly: [e3, C-->D]", Flowchart);
@@ -331,7 +331,7 @@ public class AnimationBasicTests
 		Steps(animation, "0-1 ok B>D", "1-2 C → Done C>D");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LoopAndHoldPassThroughAPreset()
 	{
 		var animation = Animate("preset: build\nloop: true\nhold: 3s\nstepDuration: 0.5s", Sequence);
@@ -342,7 +342,7 @@ public class AnimationBasicTests
 		Steps(animation, "0-0.5 Hello", "0.5-1 Hi");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ABlockLoopsUnlessItSaysLoopFalse()
 	{
 		Animate("walk", Flowchart).Loop.Should().BeTrue();
@@ -351,7 +351,7 @@ public class AnimationBasicTests
 		Mermaid.Default.ExpandAnimation(Source("walk", Flowchart)).Should().NotContain("loop:");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LeadingStepsThatOnlyShowWithoutALabelAreTheIntro()
 	{
 		var animation = Animate("steps:\n  - show: [A]\n  - show: [B, e1]\n    duration: 0.5s\n  - travel: e1\n  - show: [C]", Flowchart);
@@ -361,13 +361,13 @@ public class AnimationBasicTests
 		Mermaid.Default.ExpandAnimation(Source("steps:\n  - show: [A]\n  - travel: e1", Flowchart)).Should().Contain("  intro: 1s\n");
 	}
 
-	[Test]
-	[Arguments("steps:\n  - show: [A]\n    label: Start\n  - travel: e1")]
-	[Arguments("steps:\n  - show: [A]\n    travel: e1\n  - travel: e2")]
-	[Arguments("steps:\n  - travel: e1\n  - show: [B]\n  - travel: e3")]
-	[Arguments("build")]
-	[Arguments("preset: walk\nreveal: false")]
-	[Arguments("intro: 0s\nsteps:\n  - show: [A]\n  - travel: e1")]
+	[VerifyTest]
+	[Row("steps:\n  - show: [A]\n    label: Start\n  - travel: e1")]
+	[Row("steps:\n  - show: [A]\n    travel: e1\n  - travel: e2")]
+	[Row("steps:\n  - travel: e1\n  - show: [B]\n  - travel: e3")]
+	[Row("build")]
+	[Row("preset: walk\nreveal: false")]
+	[Row("intro: 0s\nsteps:\n  - show: [A]\n  - travel: e1")]
 	public void ABlockWithoutLeadingShowStepsOrWithOnlyThemHasNoIntro(string block)
 	{
 		var animation = Animate(block, Flowchart);
@@ -376,7 +376,7 @@ public class AnimationBasicTests
 		animation.Intro.Should().Be(TimeSpan.Zero, $"{animation.Intro}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnIntroEndsAStepBeforeTheLast()
 	{
 		var marked = Animate("intro: 1s\ntracks:\n  - target: A\n    opacity: [{ at: 0s, value: 0 }, { at: 2s, value: 1 }]\nmarks:\n  - { at: 1s }\n  - { at: 2s }", Flowchart);
@@ -397,7 +397,7 @@ public class AnimationBasicTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachActionOfAStepExpandsAsTheDesignSays()
 	{
 		var animation = Animate(
@@ -426,7 +426,7 @@ public class AnimationBasicTests
 			"e3 dash 3s=[9 5]@0, 7s=[9 5]@-182");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AHighlightInConsecutiveStepsStaysRaisedBetweenThem()
 	{
 		var animation = Animate("steps:\n  - highlight: A\n  - highlight: A\n  - show: B", Flowchart);
@@ -437,7 +437,7 @@ public class AnimationBasicTests
 			"B opacity 2s=0, 2.5s=1/ease-out");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATravelAndAHighlightOfOneEdgeInOneStepAreOneTrack()
 	{
 		var animation = Animate("steps:\n  - highlight: e1\n    travel: e1", Flowchart);
@@ -446,7 +446,7 @@ public class AnimationBasicTests
 		Steps(animation, "0-1 Start → Check A>B");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ShowingAVisibleTargetOrHidingAHiddenOneAddsNoKeyframes()
 	{
 		var animation = Animate("steps:\n  - show: A\n  - show: A\n  - hide: A\n  - hide: A\n  - show: A", Flowchart);
@@ -454,14 +454,14 @@ public class AnimationBasicTests
 		Tracks(animation, "A opacity 0s=0, 0.5s=1/ease-out, 2s=1, 2.5s=0/ease-out, 4s=0, 4.5s=1/ease-out");
 	}
 
-	[Test]
-	[Arguments("travel: e2", "Start → C")]
-	[Arguments("travel: e3", "ok")]
-	[Arguments("show: [D, A]", "Done")]
-	[Arguments("highlight: class:hot", "Check")]
-	[Arguments("hide: A", "Step 1")]
-	[Arguments("flow: e1", "Step 1")]
-	[Arguments("show: A\n    label: Ready", "Ready")]
+	[VerifyTest]
+	[Row("travel: e2", "Start → C")]
+	[Row("travel: e3", "ok")]
+	[Row("show: [D, A]", "Done")]
+	[Row("highlight: class:hot", "Check")]
+	[Row("hide: A", "Step 1")]
+	[Row("flow: e1", "Step 1")]
+	[Row("show: A\n    label: Ready", "Ready")]
 	public void AStepWithoutALabelTakesTheDefaultLabelOfItsFirstAction(string step, string label)
 	{
 		var animation = Animate("steps:\n  - " + step, Flowchart + "\n  class B hot");
@@ -470,7 +470,7 @@ public class AnimationBasicTests
 		animation.Steps.Single().Label.Should().Be(label);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATravelOnAMessageIsLabelledWithItsText()
 	{
 		var animation = Animate("steps:\n  - travel: msg:2\n  - travel: C-->S", Sequence);
@@ -478,7 +478,7 @@ public class AnimationBasicTests
 		Steps(animation, "0-1 Hi S>C", "1-2 Hello C>S");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheRequestFlowFixtureExpandsToItsStepsAndTracks()
 	{
 		var animation = Mermaid.Default.Parse(Fixture("request-flow.mmd")).Animation!;
@@ -492,7 +492,7 @@ public class AnimationBasicTests
 		animation.Intro.Should().Be(Seconds(0.8));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheRequestSequenceFixtureExpandsToItsStepsAndTracks()
 	{
 		var animation = Mermaid.Default.Parse(Fixture("request-sequence.mmd")).Animation!;
@@ -506,7 +506,7 @@ public class AnimationBasicTests
 		animation.Intro.Should().Be(TimeSpan.Zero);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATrackReplacesWhatThePresetGaveOnItsTargetAndProperty()
 	{
 		var animation = Animate(
@@ -518,7 +518,7 @@ public class AnimationBasicTests
 		Steps(animation, "0-1 Start → Check A>B", "1-2 Start → C A>C", "2-3 ok B>D", "3-4 C → Done C>D");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATrackOnAnotherPropertyOrTargetFollowsThePresetsTracks()
 	{
 		var flowchart = Animate("preset: walk\nreveal: false\ntracks:\n  - target: e2\n    stroke: [{ at: e1.end, value: red }]", Flowchart);
@@ -528,7 +528,7 @@ public class AnimationBasicTests
 		flowchart.Tracks[^1].Begin.Should().Be(Seconds(1));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MarksReplaceTheStepsOfTheBasicForm()
 	{
 		var animation = Animate("preset: walk\nreveal: false\nmarks:\n  - { at: 2s, label: Half }\n  - { at: 4s, label: Done, from: C, to: D }", Flowchart);
@@ -537,7 +537,7 @@ public class AnimationBasicTests
 		animation.Tracks.Should().HaveCount(4);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ProblemsOfStepsDropOnlyTheirPart()
 	{
 		var animation = Animate(
@@ -568,7 +568,7 @@ public class AnimationBasicTests
 		Tracks(animation, "A opacity 0s=0, 0.5s=1/ease-out", "e2 opacity 1s=1, 1.5s=0/ease-out", "B opacity 2s=0, 2.5s=1/ease-out");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ProblemsOfPresetOptionsAreReported()
 	{
 		(Animate("preset: build\nsteps:\n  - show: A", Flowchart).Problems.Single() is { Code: AnimationProblemCode.InvalidValue, Path: "steps" }).Should().BeTrue();
@@ -589,7 +589,7 @@ public class AnimationBasicTests
 		(info.Problems.Single() is { Code: AnimationProblemCode.OptionNotApplicable, Severity: DiagnosticSeverity.Warning }).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnExpansionPastTheTrackLimitMakesTheDiagramStill()
 	{
 		var mermaid = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Default with { MaxAnimationTracks = 3 } });
@@ -600,7 +600,7 @@ public class AnimationBasicTests
 		animation.Steps.Should().HaveCount(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheExpansionParsesToTheSameAnimation()
 	{
 		foreach (var (block, body) in new[]
@@ -640,7 +640,7 @@ public class AnimationBasicTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheExpansionWritesTheResolvedTargets()
 	{
 		var expanded = Mermaid.Default.ExpandAnimation(Source("steps:\n  - travel: Orders DB -> API -> Cache |miss|\n  - show: [Orders DB, hit]", Routes));
@@ -649,7 +649,7 @@ public class AnimationBasicTests
 		targets.Should().Equal(new[] { "- target: \"db-->API\"", "- target: \"API-->Cache |miss|\"", "- target: db", "- target: \"API-->Cache |hit|\"" }, $"{expanded}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheExpansionReplacesOnlyTheAnimationEntry()
 	{
 		const string Source = "---\ntitle: Login\nanimation:\n  preset: walk\n  stepDuration: 2s\n\n# kept\nconfig:\n  layout: dagre\n---\nsequenceDiagram\n  C->>S: Hello\n";
@@ -659,7 +659,7 @@ public class AnimationBasicTests
 		expanded.Should().Be("---\ntitle: Login\nanimation:\n  hold: 2s\n  tracks:\n    - target: \"msg:1\"\n      travel: { begin: 0s, dur: 2s, ease: linear, draw: true }\n  marks:\n    - { at: 2s, label: Hello, from: C, to: S }\n\n# kept\nconfig:\n  layout: dagre\n---\nsequenceDiagram\n  C->>S: Hello\n", $"{expanded}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFlowFrontMatterIsWrittenAgainWithTheExpansion()
 	{
 		var expanded = Mermaid.Default.ExpandAnimation("---\n{ title: Hi, animation: walk }\n---\nsequenceDiagram\n  C->>S: Hello\n");
@@ -668,7 +668,7 @@ public class AnimationBasicTests
 		Mermaid.Default.Parse(expanded).Animation!.Steps.Single().Label.Should().Be("Hello");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASourceWithoutABasicFormIsNotChanged()
 	{
 		const string Tracks = "---\nanimation:\n  tracks:\n    - target: A\n      opacity: [{ at: 0s, value: 0 }]\n---\nflowchart LR\n  A --> B\n";
@@ -679,7 +679,7 @@ public class AnimationBasicTests
 		Throws<MermaidParseException>(() => Mermaid.Default.ExpandAnimation("flowchart LR\n  A -->"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APresetDoesNotDependOnTheLayout()
 	{
 		var dagre = Animate("build", "%%{init: {\"layout\": \"dagre\"}}%%\n" + Flowchart);
@@ -689,7 +689,7 @@ public class AnimationBasicTests
 		dagre.Steps.Should().Equal(elk.Steps);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StateActionsHoldFromTheirStepAndCountsAndFillsRollToTheMiddle()
 	{
 		var animation = Animate(
@@ -717,7 +717,7 @@ public class AnimationBasicTests
 		animation.Problems.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFillOfSlotsAloneKeepsTheMetersSlotsOrTakesEight()
 	{
 		var animation = Animate("steps:\n  - fill: { at: Done, value: 3 }\n  - fill: { at: Done, value: 2/4 }\n  - fill: { at: Done, value: 9 }", Flowchart);
@@ -725,7 +725,7 @@ public class AnimationBasicTests
 		Tracks(animation, "D Meter 0s=0/8, 0.5s=3/8/ease-out, 1s=0/4, 1.5s=2/4/ease-out, 2s=2/4, 2.5s=4/4/ease-out");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StateActionsExpandToTracksThatReadBackTheSame()
 	{
 		var source = Source("steps:\n  - mark: { Start -> Check: ok }\n    badge: [{ at: Start, text: hi }, { at: C, text: \"#2\", as: info }]\n  - count: { at: S, to: 2.5, unit: \"%\" }", Flowchart.Replace("C --> D", "C --> D\n  S", StringComparison.Ordinal));
@@ -739,15 +739,15 @@ public class AnimationBasicTests
 		Mermaid.Default.ExpandAnimation(expanded).Should().Be(expanded);
 	}
 
-	[Test]
-	[Arguments("mark: { A: bad }", "'bad' is not a role of mark: write ok, fail, warn or info")]
-	[Arguments("mark: { one: ok }", "mark does not apply to subgraph 'one'")]
-	[Arguments("badge: { at: e1, text: x }", "badge does not apply to edge 'e1'")]
-	[Arguments("badge: { at: A }", "the badge has no text")]
-	[Arguments("count: { at: A, from: 1 }", "the count has no to")]
-	[Arguments("fill: { at: A, value: 9/8 }", "'9/8' is not a fill")]
-	[Arguments("fill: { value: 1/8 }", "the fill has no at")]
-	[Arguments("count: { at: A, to: 1, size: 2 }", "'size' is not a key of count")]
+	[VerifyTest]
+	[Row("mark: { A: bad }", "'bad' is not a role of mark: write ok, fail, warn or info")]
+	[Row("mark: { one: ok }", "mark does not apply to subgraph 'one'")]
+	[Row("badge: { at: e1, text: x }", "badge does not apply to edge 'e1'")]
+	[Row("badge: { at: A }", "the badge has no text")]
+	[Row("count: { at: A, from: 1 }", "the count has no to")]
+	[Row("fill: { at: A, value: 9/8 }", "'9/8' is not a fill")]
+	[Row("fill: { value: 1/8 }", "the fill has no at")]
+	[Row("count: { at: A, to: 1, size: 2 }", "'size' is not a key of count")]
 	public void AStateActionWithAMistakeIsAProblemAndLeftOut(string action, string message)
 	{
 		var animation = Animate($"steps:\n  - {action}\n  - show: [A]", "flowchart LR\n  subgraph one\n    A e1@--> B\n  end");
@@ -756,7 +756,7 @@ public class AnimationBasicTests
 		animation.Steps.Count.Should().BeGreaterThanOrEqualTo(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void HangFailAndRecoverExpandToAWaitAFailureWithItsCutsAndAPulse()
 	{
 		var animation = Animate("steps:\n  - hang: Check\n  - fail: Check\n  - recover: Check", Flowchart);
@@ -773,7 +773,7 @@ public class AnimationBasicTests
 		animation.Problems.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFailGivesItsReasonAndCutsWhatLeavesANodeNothingEnters()
 	{
 		var animation = Animate("steps:\n  - fail: { Start: no power, Done: }", Flowchart);
@@ -793,7 +793,7 @@ public class AnimationBasicTests
 			"C-->D Cut 0s=on");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACascadeFailsItsCauseThenEachHopAndNodeAsItArrives()
 	{
 		var animation = Animate("steps:\n  - cascade: { route: Done -> Check -> Start, reason: disk full }\n  - recover: [Done, Check, Start]", Flowchart);
@@ -815,7 +815,7 @@ public class AnimationBasicTests
 		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARetryNumbersItsAttemptsLosesEachButTheLastAndDoublesItsWaitWithBackoff()
 	{
 		var animation = Animate("steps:\n  - mark: { e1: info }\n  - retry: { route: Start -> Check, times: 3, backoff: true, succeeds: true }", Flowchart);
@@ -833,7 +833,7 @@ public class AnimationBasicTests
 		Lines(lost)[1].Should().Be("e1 role 0.1666666s=fail, 0.3333333s=none, 0.5s=fail, 0.6666666s=none, 0.8333333s=fail, 1s=none");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ScaleGhostCutAndRestoreHoldUntilTheyAreUndone()
 	{
 		var animation = Animate("steps:\n  - scale: { Check: 3 }\n    ghost: [C]\n    cut: Start -> Check\n  - scale: { Check: 1 }\n    ghost: { C: clear }\n    restore: e1", Flowchart);
@@ -848,7 +848,7 @@ public class AnimationBasicTests
 			"e1 Cut 0s=on, 1s=none");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FailureActionsExpandToTracksThatReadBackTheSame()
 	{
 		var source = Source(
@@ -864,21 +864,21 @@ public class AnimationBasicTests
 		Mermaid.Default.ExpandAnimation(expanded).Should().Be(expanded);
 	}
 
-	[Test]
-	[Arguments("hang: e1", "hang does not apply to edge 'e1'")]
-	[Arguments("fail: { A: [x] }", "is not a reason")]
-	[Arguments("cut: A", "cut does not apply to node 'A'")]
-	[Arguments("restore: one", "restore does not apply to subgraph 'one'")]
-	[Arguments("scale: [A]", "write scale: and a map of nodes to replicas")]
-	[Arguments("scale: { A: 0 }", "'0' is not a number of replicas")]
-	[Arguments("scale: { e1: 2 }", "scale does not apply to edge 'e1'")]
-	[Arguments("ghost: { A: maybe }", "'maybe' is not a value of ghost")]
-	[Arguments("cascade: A", "'A' is not a route")]
-	[Arguments("cascade: { route: A -> B, why: x }", "'why' is not a key of cascade")]
-	[Arguments("retry: { route: A -> B, times: 11 }", "'11' is not a number of attempts")]
-	[Arguments("retry: { times: 2 }", "the retry has no route")]
-	[Arguments("retry: { route: A -> B, backoff: 2 }", "'2' is not true or false")]
-	[Arguments("recover: B -> A", "recover does not apply to edge 'e1'")]
+	[VerifyTest]
+	[Row("hang: e1", "hang does not apply to edge 'e1'")]
+	[Row("fail: { A: [x] }", "is not a reason")]
+	[Row("cut: A", "cut does not apply to node 'A'")]
+	[Row("restore: one", "restore does not apply to subgraph 'one'")]
+	[Row("scale: [A]", "write scale: and a map of nodes to replicas")]
+	[Row("scale: { A: 0 }", "'0' is not a number of replicas")]
+	[Row("scale: { e1: 2 }", "scale does not apply to edge 'e1'")]
+	[Row("ghost: { A: maybe }", "'maybe' is not a value of ghost")]
+	[Row("cascade: A", "'A' is not a route")]
+	[Row("cascade: { route: A -> B, why: x }", "'why' is not a key of cascade")]
+	[Row("retry: { route: A -> B, times: 11 }", "'11' is not a number of attempts")]
+	[Row("retry: { times: 2 }", "the retry has no route")]
+	[Row("retry: { route: A -> B, backoff: 2 }", "'2' is not true or false")]
+	[Row("recover: B -> A", "recover does not apply to edge 'e1'")]
 	public void AFailureActionWithAMistakeIsAProblemAndLeftOut(string action, string message)
 	{
 		var animation = Animate($"steps:\n  - {action}\n  - show: [A]", "flowchart LR\n  subgraph one\n    A e1@--> B\n  end");

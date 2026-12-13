@@ -28,7 +28,7 @@ public class CoseReplayTests
 		[.. File.ReadLines(Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", DifferencesFile))
 			.Where(l => l.Length > 0 && l[0] != '#' && !l.Contains(' ', StringComparison.Ordinal))]);
 
-	[Test]
+	[VerifyTest]
 	public void PositionsMatchEveryRecordedLayout()
 	{
 		var layouts = 0;
@@ -64,7 +64,7 @@ public class CoseReplayTests
 	/// order, each the size of the recording to the bit of its float, and the same edges. The cases of
 	/// <see cref="InputDifferencesFile"/> are skipped, and fail once their input matches.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void MindmapsGiveTheLayoutTheRecordedInput()
 	{
 		var stm = new Mermaid(new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite });
@@ -133,7 +133,7 @@ public class CoseReplayTests
 		return problems;
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryMindmapTheOracleDrawsWithCoseBilkentHasARecording()
 	{
 		var mindmaps = Path.Combine(CorpusCheck.CorpusRoot, "mindmap");

@@ -17,7 +17,7 @@ public sealed class RrkFlatTests
 {
 	private const int MaxReported = 20;
 
-	[Test]
+	[VerifyTest]
 	public void EveryFlatCallWithoutASelfLoopHasElksNumbers()
 	{
 		var problems = new List<string>();
@@ -39,7 +39,7 @@ public sealed class RrkFlatTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} of {calls} flat calls without a self loop miss ELK's numbers, {withEdges} of them with edges");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANumberOffElksIsReported()
 	{
 		var name = "flowchart/e2e-flowchart-nightly-check-8292-elk-edge-label-jog";

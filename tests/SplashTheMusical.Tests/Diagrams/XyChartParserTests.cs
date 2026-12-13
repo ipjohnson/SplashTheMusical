@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class XyChartParserTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReadsTheHeaderTitleAxesAndPlots()
 	{
 		var document = Parse("""
@@ -35,7 +35,7 @@ public class XyChartParserTests
 		line.Points.Should().Equal([new XyChartPoint(8200, "high"), new XyChartPoint(9500)]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void JoinsTheTokensOfAnUnquotedTextWithoutTheSpaceBetweenThem()
 	{
 		var document = Parse("xychart\ntitle This is a-b\nline [1]\n");
@@ -43,7 +43,7 @@ public class XyChartParserTests
 		document.DiagramTitle.Should().Be("Thisisa-b");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsKeywordsInAnyCaseButOnlyALowerCaseHorizontal()
 	{
 		Parse("xychart HORIZONTAL\nTITLE a\nLINE [1]\n").Orientation.Should().Be(XyChartOrientation.Vertical);
@@ -52,7 +52,7 @@ public class XyChartParserTests
 		VerifyEquivalent(Parse("xychart xychart-beta vertical\nline [1]\n"), new { Beta = false, Orientation = XyChartOrientation.Vertical });
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTheSpaceOfAQuotedTextAndReadsAnEmptyOneAsNone()
 	{
 		var document = Parse("xychart\nx-axis \"  spaced  \" [\" a \"]\nline \"\" [.5, +2, -0]\n");
@@ -65,13 +65,13 @@ public class XyChartParserTests
 		double.IsNegative(plot.Points[2].Value).Should().BeTrue();
 	}
 
-	[Test]
-	[Arguments("xychart title a line [1] bar [2]\n")]
-	[Arguments("xychart\nline [1] %% a comment after a space\n")]
-	[Arguments("xychart\nx-axis abc\ntitle 2023\nline [1]\n")]
-	[Arguments("xychart\nline 2a [1]\n")]
-	[Arguments("xychart\naccTitle:\nline [1]\n")]
-	[Arguments("xychart\n\n;\nline [1];;\n")]
+	[VerifyTest]
+	[Row("xychart title a line [1] bar [2]\n")]
+	[Row("xychart\nline [1] %% a comment after a space\n")]
+	[Row("xychart\nx-axis abc\ntitle 2023\nline [1]\n")]
+	[Row("xychart\nline 2a [1]\n")]
+	[Row("xychart\naccTitle:\nline [1]\n")]
+	[Row("xychart\n\n;\nline [1];;\n")]
 	public void AcceptsWhatMermaidAccepts(string source)
 	{
 		var mermaid = new Mermaid();
@@ -80,20 +80,20 @@ public class XyChartParserTests
 		document.Should().NotBeNull();
 	}
 
-	[Test]
-	[Arguments("xychart-1\n")]
-	[Arguments("xychart abc\n")]
-	[Arguments("xychart\ntitle a:b\nline [1]\n")]
-	[Arguments("xychart\nline [1]%% the comment takes the bracket\n")]
-	[Arguments("xychart\nx-axis abc \ntitle 2023\nline [1]\n")]
-	[Arguments("xychart\ny-axis t [1]\nline [1]\n")]
-	[Arguments("xychart\nline [1.]\n")]
-	[Arguments("xychart\nline [ ]\n")]
-	[Arguments("xychart\nline [1, , 2]\n")]
-	[Arguments("xychart\nline [1]\ntitle \"abc\n")]
-	[Arguments("xychart\ntitle verticalx\nline [1]\n")]
-	[Arguments("xychart\nx-axis xAxisName 45.5 --> abc\n")]
-	[Arguments("xychart\nx-axis [\"\", a]\nline [1]\n")]
+	[VerifyTest]
+	[Row("xychart-1\n")]
+	[Row("xychart abc\n")]
+	[Row("xychart\ntitle a:b\nline [1]\n")]
+	[Row("xychart\nline [1]%% the comment takes the bracket\n")]
+	[Row("xychart\nx-axis abc \ntitle 2023\nline [1]\n")]
+	[Row("xychart\ny-axis t [1]\nline [1]\n")]
+	[Row("xychart\nline [1.]\n")]
+	[Row("xychart\nline [ ]\n")]
+	[Row("xychart\nline [1, , 2]\n")]
+	[Row("xychart\nline [1]\ntitle \"abc\n")]
+	[Row("xychart\ntitle verticalx\nline [1]\n")]
+	[Row("xychart\nx-axis xAxisName 45.5 --> abc\n")]
+	[Row("xychart\nx-axis [\"\", a]\nline [1]\n")]
 	public void RefusesWhatMermaidRefuses(string source)
 	{
 		var mermaid = new Mermaid();
@@ -103,7 +103,7 @@ public class XyChartParserTests
 		diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Should().ContainSingle();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnAccessibilityTitleRunsToTheEndOfTheNextLineWithText()
 	{
 		var document = Parse("xychart\naccTitle:\nline [1]\n");
@@ -112,7 +112,7 @@ public class XyChartParserTests
 		document.Statements.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesToDrawAChartWithNoPlot()
 	{
 		var mermaid = new Mermaid();
@@ -124,7 +124,7 @@ public class XyChartParserTests
 		mermaid.RenderSvg(mermaid.Parse("xychart\nline [1]\n")).Should().NotBeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReportsTheLineOfAnError()
 	{
 		new Mermaid().TryParse("xychart\nline [1]\nline [2, ]\n", out _, out var diagnostics);

@@ -6,7 +6,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// <summary>The documents of <see cref="ZenUmlGenerator"/> reach every declaration, statement, fragment and form.</summary>
 public class ZenUmlGeneratorTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReachesEveryDeclarationStatementFragmentAndForm()
 	{
 		var seen = new HashSet<string>(StringComparer.Ordinal);

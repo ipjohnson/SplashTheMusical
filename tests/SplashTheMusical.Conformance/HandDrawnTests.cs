@@ -9,42 +9,42 @@ namespace SplashTheMusical.Conformance;
 /// </summary>
 public class HandDrawnTests
 {
-	[Test]
-	[Arguments("flowchart/e2e-flowchart-nightly-check-handdrawn-should-render-a-simple-flowchart-no-htmllabels", 1092359785u)]
-	[Arguments("basic", 3216357371u)]
+	[VerifyTest]
+	[Row("flowchart/e2e-flowchart-nightly-check-handdrawn-should-render-a-simple-flowchart-no-htmllabels", 1092359785u)]
+	[Row("basic", 3216357371u)]
 	public void TheSeedIsTheOraclesSeedOfTheCaseName(string name, uint seed) =>
 		StmFactsProvider.OracleSeed(name).Should().Be(seed);
 
-	[Test]
-	[Arguments(
+	[VerifyTest]
+	[Row(
 		"flowchart/e2e-flowchart-nightly-check-handdrawn-should-render-a-simple-flowchart-no-htmllabels",
 		"M-90.13106857927826 -25.34922284721895 C-90.13106857927826 -25.34922284721895,",
 		"M-90.2828823982738 -24.448827587720007 C-38.920022547524425 -26.28087574541569, 12.093737788125873 -26.1340214593336,")]
-	[Arguments(
+	[Row(
 		"flowchart/e2e-flowchart-nightly-check-handdrawn-should-render-a-simple-flowchart-no-htmllabels",
 		"M-71.28448676136593 -22.216269153227444 C-71.28448676136593 -22.216269153227444,",
 		"M-61.616435698140414 -24.44492461225018 C-15.93001686632633 -26.65505464521609, 29.53481521988288 -25.03885432963632,")]
-	[Arguments(
+	[Row(
 		"state/e2e-state-diagram-v2-nightly-check-concurrency-composite-containers-handdrawn-look-redux-color-theme",
 		"M0.6435106653128795 7.114593167534357 C0.6435106653128795 7.114593167534357,",
 		"")]
-	[Arguments(
+	[Row(
 		"state/e2e-state-diagram-v2-nightly-check-nested-composite-containers-handdrawn-look-redux-color-theme",
 		"M4.697971707635281 6.1371256901454245 C4.697971707635281 6.1371256901454245,",
 		"")]
-	[Arguments(
+	[Row(
 		"class/e2e-class-diagram-nightly-check-handdrawn-hd-10-should-render-a-simple-class-diagram-with-clickable-callback",
 		"M-69.95829594272129 -78.03898777676493 C-69.95829594272129 -78.03898777676493,",
 		"M-71.1844224954024 -77.20539184696972 C-21.075864542310587 -77.52202492430176,")]
-	[Arguments(
+	[Row(
 		"er/e2e-er-diagram-visual-check-entities-and-attributes-with-big-and-small-entity-names-handdrawn-look",
 		"M-142.01018762713332 -59.84694905831805 C-142.01018762713332 -59.84694905831805,",
 		"M-142.93930810229048 -59.64180076926587 C-53.21319622535876 -60.13956184580695,")]
-	[Arguments(
+	[Row(
 		"requirement/e2e-requirement-nightly-check-a-simple-requirement-diagram-handdrawn-look",
 		"M-66.46845985454709 -82.95539750825546 C-66.46845985454709 -82.95539750825546,",
 		"M-66.95112667540089 -21.881008096039295 C-33.40897943087184 -20.802317329190387,")]
-	[Arguments(
+	[Row(
 		"venn/e2e-venn-nightly-check-handdrawn-18-should-render-a-handdrawn-venn-with-custom-styles-and-text-nodes",
 		"M101.2454863397575 90.66138452560276 C101.2454863397575 90.66138452560276,",
 		"M399.95719917515703 387.25381017568304 C399.95719917515703 387.25381017568304,")]
@@ -118,7 +118,7 @@ public class HandDrawnTests
 		return (letters.ToString(), numbers);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AHostsSeedDrawsOtherStrokes()
 	{
 		const string name = "flowchart/e2e-flowchart-nightly-check-handdrawn-should-render-a-simple-flowchart-no-htmllabels";

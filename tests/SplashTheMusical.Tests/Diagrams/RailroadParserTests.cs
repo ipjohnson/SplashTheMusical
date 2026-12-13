@@ -9,77 +9,77 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 public class RailroadParserTests
 {
-	[Test]
-	[Arguments("railroad-beta")]
-	[Arguments("railroad-beta%% comment\nr = terminal(\"a\") ;")]
-	[Arguments("  railroad-beta\nr=terminal('a');")]
-	[Arguments("railroad-beta\ntitle\naccTitle: a\naccDescr {\nb\n}\ntitle x\nr = terminal(\"a\") ;")]
-	[Arguments("railroad-beta r = sequence(terminal(\"a\")) ; s = choice(terminal(\"a\"), special(\"b\")) ;")]
-	[Arguments("railroad-beta\nr = zeroOrMore(oneOrMore(optional(nonterminal(\"x\")))) ;")]
-	[Arguments("railroad-beta\n/* comment */ r = terminal(\"a\\\"b\") ; /* another\n one */")]
-	[Arguments("railroad-beta\nsequenceX = terminal(\"a\") ;")]
-	[Arguments("railroad-beta\nr = terminal(\"a\nb\") ;")]
-	[Arguments("railroad-ebnf-beta")]
-	[Arguments("railroad-ebnf-beta\nr ::= a , b c | d ;")]
-	[Arguments("railroad-ebnf-beta\nr = ( a ) [ b | c ] { d } a? b* c+ ;")]
-	[Arguments("railroad-ebnf-beta\nr = ? letters ? a - b - \"c\" ;")]
-	[Arguments("railroad-ebnf-beta\n(* iso *) r = a ; /* w3c */ %% mermaid\ns = 'b' ;")]
-	[Arguments("railroad-ebnf-beta\nr = a?? ;")]
-	[Arguments("railroad-ebnf-beta\ntitles = \"x\" ;")]
-	[Arguments("railroad-ebnf-beta\nr = accDescr , { a } ;")]
-	[Arguments("railroad-abnf-beta")]
-	[Arguments("railroad-abnf-beta\nr = a ; a comment\n/ b\n;")]
-	[Arguments("railroad-abnf-beta\nr = a /*b ;")]
-	[Arguments("railroad-abnf-beta\nr = 2 a %x30-39.41 \"x\ny\" ;")]
-	[Arguments("railroad-abnf-beta\nr=a;")]
-	[Arguments("railroad-peg-beta")]
-	[Arguments("railroad-peg-beta\n_r-1<-a/b c;# comment\ns<-'a\\'b'(c/d)+.;")]
-	[Arguments("railroad-peg-beta\nr <- !(&a) &. !a? ;")]
+	[VerifyTest]
+	[Row("railroad-beta")]
+	[Row("railroad-beta%% comment\nr = terminal(\"a\") ;")]
+	[Row("  railroad-beta\nr=terminal('a');")]
+	[Row("railroad-beta\ntitle\naccTitle: a\naccDescr {\nb\n}\ntitle x\nr = terminal(\"a\") ;")]
+	[Row("railroad-beta r = sequence(terminal(\"a\")) ; s = choice(terminal(\"a\"), special(\"b\")) ;")]
+	[Row("railroad-beta\nr = zeroOrMore(oneOrMore(optional(nonterminal(\"x\")))) ;")]
+	[Row("railroad-beta\n/* comment */ r = terminal(\"a\\\"b\") ; /* another\n one */")]
+	[Row("railroad-beta\nsequenceX = terminal(\"a\") ;")]
+	[Row("railroad-beta\nr = terminal(\"a\nb\") ;")]
+	[Row("railroad-ebnf-beta")]
+	[Row("railroad-ebnf-beta\nr ::= a , b c | d ;")]
+	[Row("railroad-ebnf-beta\nr = ( a ) [ b | c ] { d } a? b* c+ ;")]
+	[Row("railroad-ebnf-beta\nr = ? letters ? a - b - \"c\" ;")]
+	[Row("railroad-ebnf-beta\n(* iso *) r = a ; /* w3c */ %% mermaid\ns = 'b' ;")]
+	[Row("railroad-ebnf-beta\nr = a?? ;")]
+	[Row("railroad-ebnf-beta\ntitles = \"x\" ;")]
+	[Row("railroad-ebnf-beta\nr = accDescr , { a } ;")]
+	[Row("railroad-abnf-beta")]
+	[Row("railroad-abnf-beta\nr = a ; a comment\n/ b\n;")]
+	[Row("railroad-abnf-beta\nr = a /*b ;")]
+	[Row("railroad-abnf-beta\nr = 2 a %x30-39.41 \"x\ny\" ;")]
+	[Row("railroad-abnf-beta\nr=a;")]
+	[Row("railroad-peg-beta")]
+	[Row("railroad-peg-beta\n_r-1<-a/b c;# comment\ns<-'a\\'b'(c/d)+.;")]
+	[Row("railroad-peg-beta\nr <- !(&a) &. !a? ;")]
 	public void AcceptsWhatTheGrammarAccepts(string source) =>
 		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
-	[Test]
-	[Arguments("railroad-beta\nr = \"a\" ;")]
-	[Arguments("railroad-beta\nr = terminal(\"a\")")]
-	[Arguments("railroad-beta\nr = terminal(\"unclosed) ;")]
-	[Arguments("railroad-beta\nr = sequence() ;")]
-	[Arguments("railroad-beta\nr = terminal(a) ;")]
-	[Arguments("railroad-beta\nsequence = terminal(\"x\") ;")]
-	[Arguments("railroad-beta\nr = terminal(\"a\") ;\ntitle x")]
-	[Arguments("railroad-beta\nr ::= terminal(\"a\") ;")]
-	[Arguments("railroad-beta\nr = terminal(\"a\") ; /* open")]
-	[Arguments("railroad-betax\nr = terminal(\"a\") ;")]
-	[Arguments("RAILROAD-BETA\nr = terminal(\"a\") ;")]
-	[Arguments("railroad-ebnf-beta\nr = \"a\"")]
-	[Arguments("railroad-ebnf-beta\nr = a , ;")]
-	[Arguments("railroad-ebnf-beta\nr = a | ;")]
-	[Arguments("railroad-ebnf-beta\nr = ( a ;")]
-	[Arguments("railroad-ebnf-beta\nr = a - ;")]
-	[Arguments("railroad-ebnf-beta\nr = ? ? ;")]
-	[Arguments("railroad-ebnf-beta\nr = ? a ; ? ;")]
-	[Arguments("railroad-ebnf-beta\nr : a ;")]
-	[Arguments("railroad-ebnf-beta\nr = title ;")]
-	[Arguments("railroad-ebnf-beta\nr = terminal(a) - ;")]
-	[Arguments("railroad-abnf-beta\nr = b ; comment\nnext = \"x\" ;")]
-	[Arguments("railroad-abnf-beta\nr = a ; ")]
-	[Arguments("railroad-abnf-beta\nmy_rule = a ;")]
-	[Arguments("railroad-abnf-beta\nr = 'a' ;")]
-	[Arguments("railroad-abnf-beta\nr = %x30-z ;")]
-	[Arguments("railroad-abnf-beta\nr = a /* b */ ;")]
-	[Arguments("railroad-abnf-beta\nr ::= a ;")]
-	[Arguments("railroad-abnf-beta\nr = 3 ;")]
-	[Arguments("railroad-abnf-beta\nr = ( a ;")]
-	[Arguments("RAILROAD-ABNF-BETA\nr = a ;")]
-	[Arguments("railroad-peg-beta\nr <- a** ;")]
-	[Arguments("railroad-peg-beta\nr <- !!a ;")]
-	[Arguments("railroad-peg-beta\nr <- a /* b */ ;")]
-	[Arguments("railroad-peg-beta\nr = a ;")]
-	[Arguments("railroad-peg-beta\nr <- a")]
-	[Arguments("railroad-peg-beta\nr <- < a ;")]
+	[VerifyTest]
+	[Row("railroad-beta\nr = \"a\" ;")]
+	[Row("railroad-beta\nr = terminal(\"a\")")]
+	[Row("railroad-beta\nr = terminal(\"unclosed) ;")]
+	[Row("railroad-beta\nr = sequence() ;")]
+	[Row("railroad-beta\nr = terminal(a) ;")]
+	[Row("railroad-beta\nsequence = terminal(\"x\") ;")]
+	[Row("railroad-beta\nr = terminal(\"a\") ;\ntitle x")]
+	[Row("railroad-beta\nr ::= terminal(\"a\") ;")]
+	[Row("railroad-beta\nr = terminal(\"a\") ; /* open")]
+	[Row("railroad-betax\nr = terminal(\"a\") ;")]
+	[Row("RAILROAD-BETA\nr = terminal(\"a\") ;")]
+	[Row("railroad-ebnf-beta\nr = \"a\"")]
+	[Row("railroad-ebnf-beta\nr = a , ;")]
+	[Row("railroad-ebnf-beta\nr = a | ;")]
+	[Row("railroad-ebnf-beta\nr = ( a ;")]
+	[Row("railroad-ebnf-beta\nr = a - ;")]
+	[Row("railroad-ebnf-beta\nr = ? ? ;")]
+	[Row("railroad-ebnf-beta\nr = ? a ; ? ;")]
+	[Row("railroad-ebnf-beta\nr : a ;")]
+	[Row("railroad-ebnf-beta\nr = title ;")]
+	[Row("railroad-ebnf-beta\nr = terminal(a) - ;")]
+	[Row("railroad-abnf-beta\nr = b ; comment\nnext = \"x\" ;")]
+	[Row("railroad-abnf-beta\nr = a ; ")]
+	[Row("railroad-abnf-beta\nmy_rule = a ;")]
+	[Row("railroad-abnf-beta\nr = 'a' ;")]
+	[Row("railroad-abnf-beta\nr = %x30-z ;")]
+	[Row("railroad-abnf-beta\nr = a /* b */ ;")]
+	[Row("railroad-abnf-beta\nr ::= a ;")]
+	[Row("railroad-abnf-beta\nr = 3 ;")]
+	[Row("railroad-abnf-beta\nr = ( a ;")]
+	[Row("RAILROAD-ABNF-BETA\nr = a ;")]
+	[Row("railroad-peg-beta\nr <- a** ;")]
+	[Row("railroad-peg-beta\nr <- !!a ;")]
+	[Row("railroad-peg-beta\nr <- a /* b */ ;")]
+	[Row("railroad-peg-beta\nr = a ;")]
+	[Row("railroad-peg-beta\nr <- a")]
+	[Row("railroad-peg-beta\nr <- < a ;")]
 	public void RefusesWhatTheGrammarRefuses(string source) =>
 		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheRailroadNotation()
 	{
 		var document = Parse("railroad-beta\nr = sequence(terminal(\"a\\nb\"), choice(nonterminal('x'), special(\"y\")), optional(terminal(\"c\")), oneOrMore(terminal(\"d\")), zeroOrMore(terminal(\"e\"))) ;\n");
@@ -99,7 +99,7 @@ public class RailroadParserTests
 		((RailroadRepetition)sequence.Elements[4]).Min.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsASequenceOrChoiceOfOneAsItsExpression()
 	{
 		var document = Parse("railroad-beta\na = sequence(terminal(\"x\")) ;\nb = choice(sequence(nonterminal(\"y\"))) ;\n");
@@ -108,7 +108,7 @@ public class RailroadParserTests
 		((RailroadNonterminal)document.Rules[1].Definition).Name.Should().Be("y");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsEbnf()
 	{
 		var document = Parse("railroad-ebnf-beta\nr ::= a , \"b\" | ( c | d ) [ e ] { f } ? any ? g? h* i+ ;\n");
@@ -131,7 +131,7 @@ public class RailroadParserTests
 		((RailroadRepetition)second.Elements[6]).Min.Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsAbnf()
 	{
 		var document = Parse("railroad-abnf-beta\ntitle \"a\\tb\"\nr = a \"x\\\" / ( b / c ) [ d e ] %d65.66 ;\n");
@@ -149,15 +149,15 @@ public class RailroadParserTests
 		((RailroadTerminal)second.Elements[2]).Value.Should().Be("%d65.66");
 	}
 
-	[Test]
-	[Arguments("*", 0, null)]
-	[Arguments("1*", 1, null)]
-	[Arguments("007*010", 7, 10)]
-	[Arguments("*3", 0, 3)]
-	[Arguments("5*3", 5, 3)]
-	[Arguments("0", 0, 0)]
-	[Arguments("1", 1, 1)]
-	[Arguments("99999999999*", int.MaxValue, null)]
+	[VerifyTest]
+	[Row("*", 0, null)]
+	[Row("1*", 1, null)]
+	[Row("007*010", 7, 10)]
+	[Row("*3", 0, 3)]
+	[Row("5*3", 5, 3)]
+	[Row("0", 0, 0)]
+	[Row("1", 1, 1)]
+	[Row("99999999999*", int.MaxValue, null)]
 	public void ReadsAbnfCounts(string repeat, int min, int? max)
 	{
 		var repetition = Parse($"railroad-abnf-beta\nr = {repeat}a ;\n").Rules[0].Definition.Should().BeOfType<RailroadRepetition>().Which;
@@ -166,14 +166,14 @@ public class RailroadParserTests
 		repetition.Max.Should().Be(max);
 	}
 
-	[Test]
-	[Arguments("0*1")]
-	[Arguments("*1")]
-	[Arguments("00*001")]
+	[VerifyTest]
+	[Row("0*1")]
+	[Row("*1")]
+	[Row("00*001")]
 	public void ReadsAbnfZeroToOneAsOptional(string repeat) =>
 		Parse($"railroad-abnf-beta\nr = {repeat}a ;\n").Rules[0].Definition.Should().BeOfType<RailroadOptional>();
 
-	[Test]
+	[VerifyTest]
 	public void ReadsPeg()
 	{
 		var document = Parse("railroad-peg-beta\ntitle 'a\\tb'\nr <- !a &\"b\\\"c\"? . (d / e)* f+ / g ;\n");
@@ -197,14 +197,14 @@ public class RailroadParserTests
 		((RailroadRepetition)sequence.Elements[4]).Min.Should().Be(1);
 	}
 
-	[Test]
-	[Arguments("&\"a\"", "&\"a\"")]
-	[Arguments("!a", "!a")]
-	[Arguments("&.", "&.")]
-	[Arguments("!(&a)", "!&a")]
-	[Arguments("&(a b)", "&(...)")]
-	[Arguments("!a*", "!(...)")]
-	[Arguments("&(a)", "&a")]
+	[VerifyTest]
+	[Row("&\"a\"", "&\"a\"")]
+	[Row("!a", "!a")]
+	[Row("&.", "&.")]
+	[Row("!(&a)", "!&a")]
+	[Row("&(a b)", "&(...)")]
+	[Row("!a*", "!(...)")]
+	[Row("&(a)", "&a")]
 	public void LabelsALookaheadAsPegParserDoes(string expression, string text)
 	{
 		var lookahead = Parse($"railroad-peg-beta\nr <- {expression} ;\n").Rules[0].Definition.Should().BeOfType<RailroadLookahead>().Which;
@@ -212,7 +212,7 @@ public class RailroadParserTests
 		RailroadText.LookaheadText(lookahead).Should().Be(text);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AppliesEachPostfixToTheTermSoFar()
 	{
 		var definition = Parse("railroad-ebnf-beta\nr = a? - b + ;\n").Rules[0].Definition;
@@ -223,7 +223,7 @@ public class RailroadParserTests
 		((RailroadNonterminal)exclusion.Except).Name.Should().Be("b");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsAQuestionMarkBeforeASpecialSequenceAsOne()
 	{
 		var definition = Parse("railroad-ebnf-beta\nr = a? b? ;\n").Rules[0].Definition;
@@ -233,7 +233,7 @@ public class RailroadParserTests
 		((RailroadSpecial)sequence.Elements[1]).Text.Should().Be("b");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheStartOfANameAfterTitleAsTheTitle()
 	{
 		var document = Parse("railroad-ebnf-beta\ntitles = \"x\" ;\n");
@@ -242,7 +242,7 @@ public class RailroadParserTests
 		document.Rules.Single().Name.Should().Be("s");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsAQuotedTitleWithItsEscapes()
 	{
 		Parse("railroad-beta\ntitle \"a\\\"b\\tc\"\n").DiagramTitle.Should().Be("a\"b\tc");
@@ -253,7 +253,7 @@ public class RailroadParserTests
 		Parse("railroad-beta\n").DiagramTitle.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsEveryRuleOfAName()
 	{
 		var document = Parse("railroad-ebnf-beta\nr = a ;\nr = b ;\n");
@@ -261,7 +261,7 @@ public class RailroadParserTests
 		document.Rules.Select(r => ((RailroadNonterminal)r.Definition).Name).Should().Equal(["a", "b"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsEntityCodesAsTheSourceWroteThem()
 	{
 		var document = Parse("railroad-ebnf-beta\nr = \"#amp; #9829;\" ? a #quot; b ? ;\n");
@@ -271,7 +271,7 @@ public class RailroadParserTests
 		((RailroadSpecial)sequence.Elements[1]).Text.Should().Be("a #quot; b");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReportsARefusalAsAParseError()
 	{
 		var parsed = Mermaid.Default.TryParse("railroad-beta\nr = terminal(\"a\")", out _, out var diagnostics);
@@ -280,7 +280,7 @@ public class RailroadParserTests
 		diagnostics.Should().ContainSingle().Which.Message.Should().Be("Parsing failed:  Parse error on line ?, column ?: Expecting token of type ';' but found ``.");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StopsAtTheRecursionLimit()
 	{
 		var source = "railroad-beta\nr = " + string.Concat(Enumerable.Repeat("optional(", 100)) + "terminal(\"a\")" + new string(')', 100) + " ;\n";

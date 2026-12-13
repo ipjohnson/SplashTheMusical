@@ -8,7 +8,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 public class UsecaseParserTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReadsEveryStatement()
 	{
 		var document = Parse("""
@@ -55,7 +55,7 @@ public class UsecaseParserTests
 		((UsecaseMetadataStatement)document.Statements[10]).Id.Should().Be("starts");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ResolvesTheDbAsUsecaseModelBuilderDoes()
 	{
 		var db = UsecaseModelBuilder.Build(Parse("""
@@ -79,51 +79,51 @@ public class UsecaseParserTests
 		db.JsonNodes.Single().Rows.Should().Equal([new UsecaseJson.Row("a.z", "1000"), new UsecaseJson.Row("b", "{}")]);
 	}
 
-	[Test]
-	[Arguments("usecase-beta\nactor A\nA --> B\n", true)]
-	[Arguments("usecase-beta\nactor A:::c1, B\n", true)]
-	[Arguments("usecase-beta\nactor A:::c1, \"B\"\n", false)]
-	[Arguments("usecase-beta\nactor A@{ type: hollow,\n}\n", true)]
-	[Arguments("usecase-beta\nactor A@{ type: hollow,\n\n}\n", false)]
-	[Arguments("usecase-beta\nactor A@{ type: hollow\n\n}\n", true)]
-	[Arguments("usecase-beta\nactor A@{ type: hollow\n\n\n}\n", false)]
-	[Arguments("usecase-beta\nA\nA@{ business: true } --> B\n", false)]
-	[Arguments("usecase-beta\nactor my-actor\n", false)]
-	[Arguments("usecase-beta\nA -- my-label --> B\n", true)]
-	[Arguments("usecase-beta\nA <-- l -- B\n", true)]
-	[Arguments("usecase-beta\nA <--- l -- C\n", false)]
-	[Arguments("usecase-beta\nclassDef c fill:#f9f;stroke:#333;\n", false)]
-	[Arguments("usecase-beta\nA[x] <<  hello world >>\n", true)]
-	[Arguments("usecase-beta\nA(\"x\") ..> : extend B\n", true)]
-	[Arguments("usecase-beta\nactor A, B --> C\n", false)]
-	[Arguments("usecase-beta\nA[\"x\"] @{ business: true }\n", false)]
-	[Arguments("usecase-beta\nA@{ business: true }\n", false)]
-	[Arguments("usecase-beta\nPackage --> B\n", false)]
-	[Arguments("usecase-beta\nA --> B:::c\n", false)]
-	[Arguments("usecase-beta\nA --> B[x]:::c\n", true)]
-	[Arguments("usecase-beta\njson J @ {}\nnote for J x\n", false)]
-	[Arguments("usecase-beta\nsystemBoundary S\n  A --> B\nend\n", false)]
-	[Arguments("usecase-beta\njson J @ {\"a\": 1,}\n", false)]
-	[Arguments("usecase-beta\nA -- \"a\" b --> B\n", false)]
-	[Arguments("usecase-beta\nA x-- B\n", true)]
-	[Arguments("usecase-beta\nactor Include\n", false)]
-	[Arguments("usecase-beta\nA e1@--> B\ne1@{ animate: true }\n", true)]
-	[Arguments("usecase-beta\nA e1@--> B\nA e1@--> C\n", false)]
-	[Arguments("usecase-beta\n\"a b\" --> C\na_b\n", true)]
-	[Arguments("usecase-beta\n\"a b\"\na_b\n", false)]
-	[Arguments("usecase-beta\nactor A\nA --|> B\n", false)]
-	[Arguments("usecase-beta\nactor A\nB\nA ..>:include B\n", false)]
-	[Arguments("usecase-beta\nsystemBoundary S@{ type: package }:::c\n  actor A, B\n  C[\"c\"] <<s>>\nend\n", true)]
-	[Arguments("usecase-beta\nA\nA@{ business: true }\nS@{ type: rect }\n", false)]
-	[Arguments("usecase-beta\nactor A@{ type: awesome, business: true }\n", false)]
-	[Arguments("usecase-beta\nactor A@{ icon: \"fa:user\", type: hollow }\n", false)]
-	[Arguments("usecase-beta\naccTitle: Hello #quot;x#quot;\naccDescr {\n  multi\n  line\n}\nA\n", true)]
-	[Arguments("usecase-beta\n%%{init: {\"theme\": \"dark\"}}%%\nA --> B\n%%\n", true)]
-	[Arguments("usecase-beta\nA(\"label with (paren\")\n", true)]
+	[VerifyTest]
+	[Row("usecase-beta\nactor A\nA --> B\n", true)]
+	[Row("usecase-beta\nactor A:::c1, B\n", true)]
+	[Row("usecase-beta\nactor A:::c1, \"B\"\n", false)]
+	[Row("usecase-beta\nactor A@{ type: hollow,\n}\n", true)]
+	[Row("usecase-beta\nactor A@{ type: hollow,\n\n}\n", false)]
+	[Row("usecase-beta\nactor A@{ type: hollow\n\n}\n", true)]
+	[Row("usecase-beta\nactor A@{ type: hollow\n\n\n}\n", false)]
+	[Row("usecase-beta\nA\nA@{ business: true } --> B\n", false)]
+	[Row("usecase-beta\nactor my-actor\n", false)]
+	[Row("usecase-beta\nA -- my-label --> B\n", true)]
+	[Row("usecase-beta\nA <-- l -- B\n", true)]
+	[Row("usecase-beta\nA <--- l -- C\n", false)]
+	[Row("usecase-beta\nclassDef c fill:#f9f;stroke:#333;\n", false)]
+	[Row("usecase-beta\nA[x] <<  hello world >>\n", true)]
+	[Row("usecase-beta\nA(\"x\") ..> : extend B\n", true)]
+	[Row("usecase-beta\nactor A, B --> C\n", false)]
+	[Row("usecase-beta\nA[\"x\"] @{ business: true }\n", false)]
+	[Row("usecase-beta\nA@{ business: true }\n", false)]
+	[Row("usecase-beta\nPackage --> B\n", false)]
+	[Row("usecase-beta\nA --> B:::c\n", false)]
+	[Row("usecase-beta\nA --> B[x]:::c\n", true)]
+	[Row("usecase-beta\njson J @ {}\nnote for J x\n", false)]
+	[Row("usecase-beta\nsystemBoundary S\n  A --> B\nend\n", false)]
+	[Row("usecase-beta\njson J @ {\"a\": 1,}\n", false)]
+	[Row("usecase-beta\nA -- \"a\" b --> B\n", false)]
+	[Row("usecase-beta\nA x-- B\n", true)]
+	[Row("usecase-beta\nactor Include\n", false)]
+	[Row("usecase-beta\nA e1@--> B\ne1@{ animate: true }\n", true)]
+	[Row("usecase-beta\nA e1@--> B\nA e1@--> C\n", false)]
+	[Row("usecase-beta\n\"a b\" --> C\na_b\n", true)]
+	[Row("usecase-beta\n\"a b\"\na_b\n", false)]
+	[Row("usecase-beta\nactor A\nA --|> B\n", false)]
+	[Row("usecase-beta\nactor A\nB\nA ..>:include B\n", false)]
+	[Row("usecase-beta\nsystemBoundary S@{ type: package }:::c\n  actor A, B\n  C[\"c\"] <<s>>\nend\n", true)]
+	[Row("usecase-beta\nA\nA@{ business: true }\nS@{ type: rect }\n", false)]
+	[Row("usecase-beta\nactor A@{ type: awesome, business: true }\n", false)]
+	[Row("usecase-beta\nactor A@{ icon: \"fa:user\", type: hollow }\n", false)]
+	[Row("usecase-beta\naccTitle: Hello #quot;x#quot;\naccDescr {\n  multi\n  line\n}\nA\n", true)]
+	[Row("usecase-beta\n%%{init: {\"theme\": \"dark\"}}%%\nA --> B\n%%\n", true)]
+	[Row("usecase-beta\nA(\"label with (paren\")\n", true)]
 	public void AcceptsAndRefusesAsMermaidJsDoes(string source, bool accepted) =>
 		Mermaid.Default.TryParse(source, out _, out _).Should().Be(accepted);
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTheEntityCodesOfTheSource()
 	{
 		var document = Parse("usecase-beta\naccTitle: Hello #quot;x#quot;\nA(\"a #35; b\")\n");

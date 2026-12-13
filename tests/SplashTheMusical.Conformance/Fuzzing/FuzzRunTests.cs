@@ -44,7 +44,7 @@ public class FuzzRunTests
 	/// <summary>A checkout of mermaid-js/mermaid at the pinned tag, whose grammars a differential run takes sentences from.</summary>
 	public const string MermaidVariable = "STM_FUZZ_MERMAID";
 
-	[Test]
+	[VerifyTest]
 	public void CrashFuzzesWhenAsked()
 	{
 		if (Environment.GetEnvironmentVariable(CrashSourcesVariable) is not { Length: > 0 } sources)
@@ -92,7 +92,7 @@ public class FuzzRunTests
 	/// The merge job of <c>fuzz-crash.yml</c>: reads the shard folders under <see cref="CrashMergeVariable"/>, and writes
 	/// the summary and the comments of the signatures the issue does not list yet to <c>crash-report</c> in the run's folder.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void MergesCrashFindsWhenAsked()
 	{
 		if (Environment.GetEnvironmentVariable(CrashMergeVariable) is not { Length: > 0 } shards)
@@ -126,7 +126,7 @@ public class FuzzRunTests
 		runs.Should().NotBeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DifferentialFuzzesWhenAsked()
 	{
 		if (Environment.GetEnvironmentVariable(DifferentialSecondsVariable) is not { Length: > 0 } seconds)

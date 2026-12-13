@@ -25,7 +25,7 @@ public class OracleSampleTests
 
 	public const int Count = 100;
 
-	[Test]
+	[VerifyTest]
 	public void WritesRandomDocumentsWhenAsked()
 	{
 		if (Environment.GetEnvironmentVariable(FolderVariable) is not { Length: > 0 } folder)
@@ -56,7 +56,7 @@ public class OracleSampleTests
 		File.WriteAllText(Path.Combine(random, "seed.txt"), $"{seed}\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSameSeedWritesTheSameDocuments()
 	{
 		foreach (var generator in DocumentGenerators.All)
@@ -66,7 +66,7 @@ public class OracleSampleTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheSeed()
 	{
 		Seed(null).Should().Be(DefaultSeed);

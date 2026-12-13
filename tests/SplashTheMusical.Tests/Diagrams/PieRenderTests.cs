@@ -14,7 +14,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 public class PieRenderTests
 {
-	[Test]
+	[VerifyTest]
 	public void ArcsAndCentroidsAreD3s()
 	{
 		// d3-shape 3.2.1: pie().value(d => d).sort(null), arc().innerRadius(37).outerRadius(185), and the centroids of
@@ -41,7 +41,7 @@ public class PieRenderTests
 		PieArc.Path(74, 185, whole).Should().Be("M0,-185A185,185,0,1,1,0,185A185,185,0,1,1,0,-185M0,-74A74,74,0,1,0,0,74A74,74,0,1,0,0,-74Z");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASliceBoxIsTheArcsTightBox()
 	{
 		// corpus/pie/docs-pie-001: the oracle's slice boxes.
@@ -54,7 +54,7 @@ public class PieRenderTests
 		Near(layout.Legend[0].Box, 441, 191, 61.688, 19);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SectionsUnderOnePercentDrawNoSliceButKeepTheirLegend()
 	{
 		var layout = Layout("pie\n\"Big\" : 1000\n\"Tiny\" : 5\n\"Tiny\" : 500\n");
@@ -66,21 +66,21 @@ public class PieRenderTests
 		layout.Legend[1].Transform.Should().Be("translate(216,0)");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PercentagesRoundTiesUp()
 	{
 		var layout = Layout("pie\n\"A\" : 1\n\"B\" : 1\n\"C\" : 2\n\"D\" : 4\n");
 		layout.Slices.Select(s => s.Percent).Should().Equal(["13%", "13%", "25%", "50%"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ShowDataAddsTheValueToTheLegend()
 	{
 		var layout = Layout("pie showData\n\"Dogs\" : 50\n\"Cats\" : 25.5\n");
 		layout.Legend.Select(e => e.Text).Should().Equal(["Dogs [50]", "Cats [25.5]"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheLegendGoesWhereLegendPositionSays()
 	{
 		const string Body = "pie\n\"A\" : 1\n\"B\" : 1\n";
@@ -111,7 +111,7 @@ public class PieRenderTests
 		static string Config(string position) => $"---\nconfig:\n  pie:\n    legendPosition: {position}\n---\n";
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AHighlightedSliceIsScaledAndHoverOnlyGetsTheClass()
 	{
 		var named = Layout("---\nconfig:\n  pie:\n    highlightSlice: B\n---\npie\n\"A\" : 3\n\"B\" : 1\n");
@@ -125,7 +125,7 @@ public class PieRenderTests
 		hover.Slices.All(s => s.ClassName == "pieCircle highlightedOnHover" && !s.Highlighted).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADonutHoleOutsideItsRangeIsIgnored()
 	{
 		var donut = Layout("---\nconfig:\n  pie:\n    donutHole: 0.4\n---\npie\n\"A\" : 3\n\"B\" : 1\n");
@@ -137,7 +137,7 @@ public class PieRenderTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ColoursFollowTheSectionsAndWrapAfterTwelve()
 	{
 		var source = "pie\n" + string.Concat(Enumerable.Range(1, 13).Select(i => $"\"S{i}\" : 10\n"));
@@ -147,7 +147,7 @@ public class PieRenderTests
 		layout.Slices.Select(s => s.Fill).Should().Equal(layout.Legend.Select(e => e.Color));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALongTitleWidensTheViewBoxBothWays()
 	{
 		var layout = Layout("pie title " + new string('W', 40) + "\n\"A\" : 1\n");
@@ -156,14 +156,14 @@ public class PieRenderTests
 		layout.ViewBox.Should().Be(new SvgViewBox(title.X, 0, title.Width, 450));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void UseMaxWidthFalseGivesTheHeight()
 	{
 		Layout("pie\n\"A\" : 1\n").Height.Should().NotHaveValue();
 		Layout("---\nconfig:\n  pie:\n    useMaxWidth: false\n---\npie\n\"A\" : 1\n").Height.Should().Be(450);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEmptyPieIsHalfTheChartWide()
 	{
 		// Math.max() of no legend texts is -Infinity, so only the title's middle at 225 holds the viewBox open.
@@ -174,7 +174,7 @@ public class PieRenderTests
 		layout.ViewBox.Should().Be(new SvgViewBox(0, 0, 225, 450));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSvgHasMermaidJsClassesAndStyles()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("""
@@ -199,7 +199,7 @@ public class PieRenderTests
 		svg.Should().Contain("#mermaid .legend text{fill:black;");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AColourTheWriterRefusesIsLeftOut()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("---\nconfig:\n  themeVariables:\n    pie1: \"url(https://example.com/x)\"\n---\npie\n\"A\" : 1\n"));

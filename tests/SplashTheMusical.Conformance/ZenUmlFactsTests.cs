@@ -7,7 +7,7 @@ namespace SplashTheMusical.Conformance;
 /// </summary>
 public class ZenUmlFactsTests
 {
-	[Test]
+	[VerifyTest]
 	public void EveryZenUmlCaseHasTheOraclesFacts()
 	{
 		var problems = new List<string>();

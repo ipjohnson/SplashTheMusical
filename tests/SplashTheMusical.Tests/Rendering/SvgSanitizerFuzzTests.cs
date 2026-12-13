@@ -44,7 +44,7 @@ public class SvgSanitizerFuzzTests
 		Gen.Int[0, 4], Gen.Double[0, 1], Gen.Double[0, 1], Gen.Double[0, 1], Gen.Int[0, MutationTokens.Length - 1],
 		(kind, at, from, length, token) => new Mutation(kind, at, from, length, token));
 
-	[Test]
+	[VerifyTest]
 	public void Mutational_fuzzer_preserves_the_safety_invariant() =>
 		Gen.Select(Gen.Int[0, Corpus.Length - 1], GenMutation.Array[1, 6], (seed, mutations) => Mutate(Corpus[seed], mutations))
 			.Sample(input => AssertSafeAndIdempotent(input, SvgSanitizer.Sanitize(input)), iter: 2_500, print: input => input);
@@ -62,7 +62,7 @@ public class SvgSanitizerFuzzTests
 		"u\\72l(https://attacker.invalid/x)", "red;position:fixed", "<>&\"'",
 	];
 
-	[Test]
+	[VerifyTest]
 	public void Structured_fuzzer_covers_element_attribute_and_value_cross_product() =>
 		Gen.Select(
 				Gen.OneOf(Elements), Gen.OneOf(Attributes), Gen.OneOf(Values), Gen.OneOf(MutationTokens),

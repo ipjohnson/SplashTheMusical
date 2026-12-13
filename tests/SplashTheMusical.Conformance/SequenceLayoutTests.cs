@@ -18,7 +18,7 @@ public class SequenceLayoutTests
 
 	private static readonly Mermaid Stm = new(new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited });
 
-	[Test]
+	[VerifyTest]
 	public void SequenceCasesPassL3()
 	{
 		var problems = new List<string>();

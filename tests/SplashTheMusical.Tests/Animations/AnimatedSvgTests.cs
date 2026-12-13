@@ -15,7 +15,7 @@ namespace SplashTheMusical.Tests.Animations;
 /// </summary>
 // A test running beside a measurement can take the array pool's arrays, start a background collection that the
 // thread's byte count includes, or end the measurement's no-GC region.
-[NotInParallel]
+[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
 public class AnimatedSvgTests
 {
 	private static readonly RenderOptions Attributes = new() { Output = SvgOutput.Attributes };
@@ -49,9 +49,9 @@ public class AnimatedSvgTests
 		  C --> D[Last]
 		""";
 
-	[Test]
-	[Arguments("request-flow")]
-	[Arguments("request-sequence")]
+	[VerifyTest]
+	[Row("request-flow")]
+	[Row("request-sequence")]
 	public void TheManifestIsTheFixtures(string name)
 	{
 		var animated = Mermaid.Default.Render(Fixture(name + ".mmd")).Animation!;
@@ -61,7 +61,7 @@ public class AnimatedSvgTests
 		differences.Should().BeEmpty($"{string.Join('\n', differences)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheManifestCarriesTheHostsAutoplayAndTheBlocksLoop()
 	{
 		var source = $"---\nanimation:\n  loop: false\n  steps:\n    - show: [A]\n    - travel: e1\n---\n{Flowchart}";
@@ -73,9 +73,9 @@ public class AnimatedSvgTests
 		root.GetProperty("intro").GetDouble().Should().Be(1);
 	}
 
-	[Test]
-	[Arguments("request-flow")]
-	[Arguments("request-sequence")]
+	[VerifyTest]
+	[Row("request-flow")]
+	[Row("request-sequence")]
 	public void TheFixturesKeepTheSchemasRules(string name)
 	{
 		var problems = ManifestRules.Problems(Fixture(name + ".manifest.json"), bundle: false);
@@ -83,20 +83,20 @@ public class AnimatedSvgTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
-	[Arguments("animation: build", Flowchart)]
-	[Arguments("animation: walk", Flowchart)]
-	[Arguments("animation: flow", Flowchart)]
-	[Arguments("animation: tour", Flowchart)]
-	[Arguments("animation:\n  preset: build\n  path: [A, B, D]\n  loop: true", Flowchart)]
-	[Arguments("animation: build", Sequence)]
-	[Arguments("animation: walk", Sequence)]
-	[Arguments("animation: flow", Sequence)]
-	[Arguments("animation: tour", Sequence)]
-	[Arguments("animation: build", Nested)]
-	[Arguments("animation: tour", Nested)]
-	[Arguments(Advanced, Flowchart)]
-	[Arguments(Advanced, Nested)]
+	[VerifyTest]
+	[Row("animation: build", Flowchart)]
+	[Row("animation: walk", Flowchart)]
+	[Row("animation: flow", Flowchart)]
+	[Row("animation: tour", Flowchart)]
+	[Row("animation:\n  preset: build\n  path: [A, B, D]\n  loop: true", Flowchart)]
+	[Row("animation: build", Sequence)]
+	[Row("animation: walk", Sequence)]
+	[Row("animation: flow", Sequence)]
+	[Row("animation: tour", Sequence)]
+	[Row("animation: build", Nested)]
+	[Row("animation: tour", Nested)]
+	[Row(Advanced, Flowchart)]
+	[Row(Advanced, Nested)]
 	public void EveryManifestKeepsTheSchemasRulesInBothForms(string block, string diagram)
 	{
 		var animated = Render(block, diagram);
@@ -135,7 +135,7 @@ public class AnimatedSvgTests
 		        - { at: 1s, value: 1 }
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void TheBundleHoldsTheBaseAndEachLayersText()
 	{
 		var animated = Mermaid.Default.Render(Fixture("request-flow.mmd")).Animation!;
@@ -169,14 +169,14 @@ public class AnimatedSvgTests
 	// A sequence diagram where one message moves and the participants do not.
 	private const string OneMessage = "---\nanimation:\n  steps:\n    - travel: msg:2\n---\n" + Sequence;
 
-	[Test]
-	[Arguments("request-flow.mmd")]
-	[Arguments("request-sequence.mmd")]
-	[Arguments(AnimatedSubgraph)]
-	[Arguments(TwoEdges)]
-	[Arguments(OneMessage)]
-	[Arguments("---\nanimation: build\n---\n" + Nested)]
-	[Arguments("---\nanimation:\n  steps:\n    - travel: e1\n    - show: [D]\n---\n" + Nested)]
+	[VerifyTest]
+	[Row("request-flow.mmd")]
+	[Row("request-sequence.mmd")]
+	[Row(AnimatedSubgraph)]
+	[Row(TwoEdges)]
+	[Row(OneMessage)]
+	[Row("---\nanimation: build\n---\n" + Nested)]
+	[Row("---\nanimation:\n  steps:\n    - travel: e1\n    - show: [D]\n---\n" + Nested)]
 	public void TheBaseAndTheLayersStackedInManifestOrderAreTheStillsElementsInOrder(string source)
 	{
 		source = source.EndsWith(".mmd", StringComparison.Ordinal) ? Fixture(source) : source;
@@ -202,7 +202,7 @@ public class AnimatedSvgTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void UntouchedElementsAfterAnAnimatedOneAreAStaticLayerAboveIt()
 	{
 		var animated = Mermaid.Default.Render(AnimatedSubgraph).Animation!;
@@ -214,7 +214,7 @@ public class AnimatedSvgTests
 		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LayersFollowTheirElementsInTheStillAndHoldWhatTheyDraw()
 	{
 		var animated = Mermaid.Default.Render(Fixture("request-sequence.mmd")).Animation!;
@@ -229,7 +229,7 @@ public class AnimatedSvgTests
 		XDocument.Parse(animated.Layers[6].Svg).Root!.Elements().Single().Value.Should().Be("Login request");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEdgesPathAndLabelAreTwoLayersWithItsIdAndThePainterDataOnThePath()
 	{
 		var animated = Mermaid.Default.Render(TwoEdges).Animation!;
@@ -247,7 +247,7 @@ public class AnimatedSvgTests
 		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANodesShadowOrGlowIsInItsLayerUnderItAndHiddenUntilTheNodeShows()
 	{
 		var animated = Animate(Mermaid.Default, Shadowed, "neon");
@@ -263,7 +263,7 @@ public class AnimatedSvgTests
 		HoldsTheStillAndHidesTheEffectsWithTheirNodes(animated, Shadowed);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WhereAShadowWouldCoverAnEarlierNodeTheShadowsStayBeforeEveryNodeInTheirNodesLayers()
 	{
 		// Nodes 2 apart, which neon's glow and shadow reach past.
@@ -282,7 +282,7 @@ public class AnimatedSvgTests
 		HoldsTheStillAndHidesTheEffectsWithTheirNodes(animated, source);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANodeScalesAboutItsOwnCentreWhenItsShadowIsWrittenBeforeEveryNode()
 	{
 		// Nodes 2 apart, so the shadows go before every node, with A scaled.
@@ -300,7 +300,7 @@ public class AnimatedSvgTests
 		Center(animated).Should().Be(Center(flatAnimated));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APaintedNodesPainterIsItsOutlineAndNotItsShadow()
 	{
 		var source = $"---\n{Advanced}\n---\n{Nested}";
@@ -353,7 +353,7 @@ public class AnimatedSvgTests
 		static bool Hidden(XElement element) => element.Ancestors().Any(a => (string?)a.Attribute("opacity") == "0");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFrameAtTheEndIsTheStillWhenNoHighlightLastsToIt()
 	{
 		foreach (var (block, diagram) in new[] { ("animation: build", Flowchart), ("animation: build", Sequence), ("animation: build", Nested), ("animation:\n  steps:\n    - travel: e1\n    - show: [D]", Nested) })
@@ -367,7 +367,7 @@ public class AnimatedSvgTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFrameAtTheEndOfTheFixtureIsTheStillWithItsLastHighlight()
 	{
 		var animated = Mermaid.Default.Render(Fixture("request-flow.mmd")).Animation!;
@@ -381,7 +381,7 @@ public class AnimatedSvgTests
 		frame.Should().NotContain("<circle");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachStepsFrameShowsItsHighlightAndHidesTheStepsAfterIt()
 	{
 		var animated = Mermaid.Default.Render(Fixture("request-flow.mmd")).Animation!;
@@ -406,7 +406,7 @@ public class AnimatedSvgTests
 		Throws<ArgumentOutOfRangeException>(() => animated.FrameAtStep(-1));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFrameInAStepShowsItsDotOnThePathAndItsFadesPart()
 	{
 		var animated = Mermaid.Default.Render(Fixture("request-sequence.mmd")).Animation!;
@@ -428,7 +428,7 @@ public class AnimatedSvgTests
 		Count(fading, $"<g opacity=\"{Math.Round(expected, 6).ToString(System.Globalization.CultureInfo.InvariantCulture)}\">").Should().Be(3);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AReplyRunsItsDotAndHighlightFromThePathsEnd()
 	{
 		var animated = Mermaid.Default.Render("---\nanimation:\n  steps:\n    - travel: S -> C\n---\nsequenceDiagram\n  C->>S: Hello\n").Animation!;
@@ -458,7 +458,7 @@ public class AnimatedSvgTests
 		Math.Abs(Double(highlight.Groups[3].Value) - (length * 0.25)).Should().BeLessThan(0.01, frame);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFrameScalesAboutTheCentreMovesAndRepaints()
 	{
 		var animated = Render(Advanced, Nested);
@@ -487,7 +487,7 @@ public class AnimatedSvgTests
 		atStart.Should().Contain("stroke-dasharray=\"9,5\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APaintedLayerCarriesItsPathInTheRootsCoordinates()
 	{
 		var source = "---\nanimation: walk\n---\n" + Nested;
@@ -510,7 +510,7 @@ public class AnimatedSvgTests
 		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EdgesWithoutAnIdAndGroupsHaveLayers()
 	{
 		var animated = Render("animation:\n  steps:\n    - show: [inner, one]\n    - travel: C-->D", Nested);
@@ -523,7 +523,7 @@ public class AnimatedSvgTests
 		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADiagramThatDoesNotAnimateGivesItsSvgAlone()
 	{
 		var disabled = new RenderOptions { Animation = AnimationOptions.Default with { Enabled = false } };
@@ -544,7 +544,7 @@ public class AnimatedSvgTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSvgIsWhatRenderSvgWritesInTheOutputTheOptionsName()
 	{
 		var source = Fixture("request-flow.mmd");
@@ -559,7 +559,7 @@ public class AnimatedSvgTests
 		Mermaid.Default.Render(source).Svg.Should().Contain("class=\"stm-animation\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BothRendersReportTheAnimationsProblemsOnce()
 	{
 		var source = "---\nanimation:\n  steps:\n    - show: [A]\n    - travel: nowhere\n---\n" + Flowchart;
@@ -576,7 +576,7 @@ public class AnimatedSvgTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ItWritesTheAttributeOutputWithoutCompactOutputWhateverTheOptionsName()
 	{
 		var source = Fixture("request-flow.mmd");
@@ -593,7 +593,7 @@ public class AnimatedSvgTests
 		ManifestRules.Problems(compact.Manifest, bundle: false).Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ItHoldsTheOutputsToTheLimitsAndStopsAtTheDeadlineAndTheToken()
 	{
 		var source = Fixture("request-flow.mmd");
@@ -619,9 +619,9 @@ public class AnimatedSvgTests
 		Throws<OperationCanceledException>(() => Mermaid.Default.Render(source, cancellationToken: cancelled.Token));
 	}
 
-	[Test]
-	[Arguments(false)]
-	[Arguments(true)]
+	[VerifyTest]
+	[Row(false)]
+	[Row(true)]
 	public void AStillDiagramThroughRenderAllocatesNoMoreThanRenderSvg(bool attributes)
 	{
 		var mermaid = new Mermaid(new MermaidOptions { Output = attributes ? SvgOutput.Attributes : SvgOutput.Stylesheet });
@@ -658,7 +658,7 @@ public class AnimatedSvgTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AStillRenderRecordsNothingAndTheAnimatedRenderAllocatesInProportion()
 	{
 		var mermaid = new Mermaid(new MermaidOptions { Output = SvgOutput.Attributes });

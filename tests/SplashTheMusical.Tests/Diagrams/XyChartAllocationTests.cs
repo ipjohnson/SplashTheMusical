@@ -10,14 +10,14 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 // A test running beside a measurement can take the array pool's arrays, start a background collection that the
 // thread's byte count includes, or end the measurement's no-GC region.
-[NotInParallel]
+[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
 public class XyChartAllocationTests
 {
 	private const string Source = "xychart-beta horizontal\n  title \"Sales\"\n  accTitle: Revenue\n  x-axis Month [jan, \"feb\", mar]\n  y-axis \"Revenue\" 0 --> 10.5\n  bar [1, 2.5, -3]\n  line \"Target\" [4 \"high\", 5]\n";
 
 	private static object? Sink;
 
-	[Test]
+	[VerifyTest]
 	public void ParsingAllocatesOnlyTheModel()
 	{
 		var context = new DiagramParseContext("xychart", 0, ResourceLimits.Default, []);

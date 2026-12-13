@@ -127,7 +127,7 @@ These come from sections 3 and 6 of the plan. The build and the tests enforce wh
   the conformance project's `Fixtures/elk-*.txt`, gives each entry its cause and issue. Its test fails once an entry
   passes, so a fix removes the entry. The `budget` job is the exception: it fails a pull request only on a row over its
   line, and prints the line to set for a row under it.
-- A test that holds a layout or render to `ResourceLimits.Default.RenderDeadline` is in the TUnit category `Deadline`,
+- A test that holds a layout or render to `ResourceLimits.Default.RenderDeadline` has `[Trait("Category", "Deadline")]`,
   which only Linux CI runs. A test that checks text lifts the deadline.
 - The committed benchmark files come from CI, not from a local run: `docs/benchmarks/stm.md` and
   `docs/benchmarks/mermaider-baseline.md` from the `benchmarks` artifact, and the bytes lines of
@@ -147,21 +147,24 @@ Tests may use reflection to check these rules.
 - Tabs, Allman braces, file-scoped namespaces and `var`. `.editorconfig` holds the full rules, and `mise run check`
   enforces them.
 - `_camelCase` private instance fields, PascalCase static and constant fields.
-- TUnit for tests, VerificationGlue for assertions and CsCheck for property tests. Both test projects reference
-  VerificationGlue and VerificationGlue.Mocks, pinned in `Directory.Packages.props`, and their `GlobalUsings.cs` imports
-  the fluent checks from `VerificationGlue.Fluent` and `Throws`, `ThrowsAsync`, `Single`, `NotNull`, `Fail` and
-  `VerifyEquivalent` from `VerificationGlue.VerifySyntax`. The checks take their text, file and line from the compiler,
-  so their messages are the same under JIT and under the native AOT that `tests/SplashTheMusical.Conformance` publishes
-  with.
+- VerificationGlue.Tests for tests, VerificationGlue for assertions and CsCheck for property tests. Both test projects
+  reference VerificationGlue.Tests, VerificationGlue and VerificationGlue.Mocks, pinned in `Directory.Packages.props`,
+  and their `GlobalUsings.cs` imports `VerificationGlue.Tests`, the fluent checks from `VerificationGlue.Fluent` and
+  `Throws`, `ThrowsAsync`, `Single`, `NotNull`, `Fail` and `VerifyEquivalent` from `VerificationGlue.VerifySyntax`. The
+  checks take their text, file and line from the compiler, so their messages are the same under JIT and under the
+  native AOT that `tests/SplashTheMusical.Conformance` publishes with.
+- A test is a `[VerifyTest]` method, and its rows are `[Row]` or `[RowSource]`. A test that must run with no other
+  test beside it, such as one that counts allocated bytes, has `[ScheduleGroup("Alone", Exclusive = true,
+  MaxParallel = 1)]`. A test that checks only that the code does not throw has `[AllowNoChecks]`. `--filter` selects
+  tests with the VSTest syntax, such as `--filter "FullyQualifiedName~SplashTheMusical.Conformance.StmSvgsTests."`.
 - Write a check with the call that names the relation, such as `cases.Should().HaveCount(9)`, `width.Should().Be(80)`
-  or `svg.Should().Contain(text)`, so the failure shows both values, also in a TUnit test body. Use
+  or `svg.Should().Contain(text)`, so the failure shows both values. Use
   `condition.Should().BeTrue()` only where no fluent call fits. A check does not tell the compiler that a value is not
   null, so write `NotNull(value)` where the next lines rely on it. `VerifyEquivalent` compares lists in order and
   refuses a lazy sequence, so compare two collections without order as sets: `VerifyEquivalent(seen.ToHashSet(),
   expected.ToHashSet())`. A check on a list of problems joins them in its reason:
   `problems.Should().BeEmpty($"{string.Join('\n', problems)}")`. Compare lines with `LineAssert.Equal`, whose failure
   names the first differing line with both values. A test with no `await` is a `void` method.
-- In test files, `Assembly` is ambiguous with TUnit's `HookType.Assembly`. Write `System.Reflection.Assembly`.
 - Code derived from another project is listed in `THIRD-PARTY-NOTICES.md` with its license.
 - A pull request that changes what STM draws shows it. `mise run screenshots <cases>` writes mermaid.js's raster and
   STM's side by side to `.artifacts/screenshots/<case>.png` for each named corpus case, passing or not. Add each PNG

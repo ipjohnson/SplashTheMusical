@@ -25,11 +25,11 @@ public class FlowchartAnimationTests
 	private static string Render(string source, SvgOutput? output = null) =>
 		SvgDocuments.Checked(Mermaid.Default.RenderSvg(source, new RenderOptions { SvgId = "s", Output = output ?? SvgOutput.Stylesheet }));
 
-	[Test]
-	[Arguments("e1@{ animate: true }", "edge-animation-fast")]
-	[Arguments("e1@{ animation: slow }", "edge-animation-slow")]
-	[Arguments("e1@{ animation: fast }", "edge-animation-fast")]
-	[Arguments("e1@{ animate: true, animation: slow }", "edge-animation-slow")]
+	[VerifyTest]
+	[Row("e1@{ animate: true }", "edge-animation-fast")]
+	[Row("e1@{ animation: slow }", "edge-animation-slow")]
+	[Row("e1@{ animation: fast }", "edge-animation-fast")]
+	[Row("e1@{ animate: true, animation: slow }", "edge-animation-slow")]
 	public void AnAnimatedEdgeCarriesItsClass(string data, string animation)
 	{
 		var svg = Render($"flowchart LR\n  A e1@--> B\n  {data}\n");
@@ -38,14 +38,14 @@ public class FlowchartAnimationTests
 		svg.Should().Contain($"#s .{animation}{{stroke-dasharray:9,5!important;");
 	}
 
-	[Test]
-	[Arguments("e1@{ animation: false }")]
-	[Arguments("e1@{ animation: fast }\n  e1@{ animation: false }")]
-	[Arguments("e1@{ animate: false }")]
+	[VerifyTest]
+	[Row("e1@{ animation: false }")]
+	[Row("e1@{ animation: fast }\n  e1@{ animation: false }")]
+	[Row("e1@{ animate: false }")]
 	public void AFalsyAnimationGivesNoClass(string data) =>
 		Render($"flowchart LR\n  A e1@--> B\n  {data}\n").Should().NotContain("flowchart-link edge-animation");
 
-	[Test]
+	[VerifyTest]
 	public void AClassDefAnimationReachesTheClassRuleAndTheEdge()
 	{
 		var svg = Render("flowchart LR\n  A e1@--> B\n  classDef flow animation: dash 3s ease-in-out infinite\n  class e1 flow\n");
@@ -54,31 +54,31 @@ public class FlowchartAnimationTests
 		svg.Should().Contain("{animation:3s ease-in-out 0s infinite normal none running dash;}");
 	}
 
-	[Test]
-	[Arguments("animation: dash 2s", "2s ease 0s 1 normal none running dash")]
-	[Arguments("animation: 500ms LINEAR dash 3", "500ms linear 0s 3 normal none running dash")]
-	[Arguments("animation: edge-animation-frame infinite 1.50s", "1.5s ease 0s infinite normal none running edge-animation-frame")]
-	[Arguments("animation: inherit", "inherit")]
+	[VerifyTest]
+	[Row("animation: dash 2s", "2s ease 0s 1 normal none running dash")]
+	[Row("animation: 500ms LINEAR dash 3", "500ms linear 0s 3 normal none running dash")]
+	[Row("animation: edge-animation-frame infinite 1.50s", "1.5s ease 0s infinite normal none running edge-animation-frame")]
+	[Row("animation: inherit", "inherit")]
 	public void AnAnimationOfTheStylesheetsOwnKeyframesIsKept(string declaration, string value) =>
 		(CssDeclaration.FromSource(declaration, important: false)?.Value).Should().Be(value);
 
-	[Test]
-	[Arguments("animation: spin 1s linear")]
-	[Arguments("animation: Dash 1s")]
-	[Arguments("animation: 1s linear")]
-	[Arguments("animation: dash dash 1s")]
-	[Arguments("animation: dash 1s 2s")]
-	[Arguments("animation: dash 1s reverse")]
-	[Arguments("animation: dash -1s")]
-	[Arguments("animation: dash 1s steps(4)")]
-	[Arguments("animation: dash 1s cubic-bezier(0,0,1,1)")]
-	[Arguments("animation: dash 1s url(x)")]
-	[Arguments("animation: dash 1s}#x{fill:red")]
-	[Arguments("animation: dash 1px")]
+	[VerifyTest]
+	[Row("animation: spin 1s linear")]
+	[Row("animation: Dash 1s")]
+	[Row("animation: 1s linear")]
+	[Row("animation: dash dash 1s")]
+	[Row("animation: dash 1s 2s")]
+	[Row("animation: dash 1s reverse")]
+	[Row("animation: dash -1s")]
+	[Row("animation: dash 1s steps(4)")]
+	[Row("animation: dash 1s cubic-bezier(0,0,1,1)")]
+	[Row("animation: dash 1s url(x)")]
+	[Row("animation: dash 1s}#x{fill:red")]
+	[Row("animation: dash 1px")]
 	public void AnyOtherAnimationIsRefused(string declaration) =>
 		CssDeclaration.FromSource(declaration, important: false).Should().BeNull();
 
-	[Test]
+	[VerifyTest]
 	public void AStepEdgeDrawsADotAndAHighlightThatPlayInTurn()
 	{
 		var svg = Render(Steps);
@@ -94,7 +94,7 @@ public class FlowchartAnimationTests
 		svg.Should().Contain("<circle r=\"9\" fill=\"#e33\"/><text text-anchor=\"middle\" dominant-baseline=\"central\" font-size=\"11\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAttributeOutputDrawsTheStillDiagramWithItsBadges()
 	{
 		var svg = Render(Steps, SvgOutput.Attributes);
@@ -106,7 +106,7 @@ public class FlowchartAnimationTests
 		svg.Should().NotContain("pointer-events");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheCompactOutputKeepsTheStepMarksAndTheirIds()
 	{
 		var compact = new Mermaid(new MermaidOptions { Look = Looks.CompactLook.LookName }, looks: [Looks.CompactLook.Instance]);
@@ -118,7 +118,7 @@ public class FlowchartAnimationTests
 		svg.Should().Contain("prefers-reduced-motion");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WithoutStepNumbersAStepEdgeHasNoBadge()
 	{
 		var svg = Render("flowchart LR\n  A e1@--> B\n  e1@{ step: 1 }\n");
@@ -127,10 +127,10 @@ public class FlowchartAnimationTests
 		svg.Should().NotContain("edge-step-badge");
 	}
 
-	[Test]
-	[Arguments("e1@{ step: 0 }")]
-	[Arguments("e1@{ step: 1.5 }")]
-	[Arguments("e1@{ step: -2 }")]
+	[VerifyTest]
+	[Row("e1@{ step: 0 }")]
+	[Row("e1@{ step: 1.5 }")]
+	[Row("e1@{ step: -2 }")]
 	public void AStepThatIsNotAPositiveIntegerDrawsNothing(string data)
 	{
 		var svg = Render($"flowchart LR\n  A e1@--> B\n  {data}\n");
@@ -139,31 +139,31 @@ public class FlowchartAnimationTests
 		svg.Should().NotContain("prefers-reduced-motion");
 	}
 
-	[Test]
-	[Arguments("s-e1-step", "step_s_2d_e1_2d_step")]
-	[Arguments("a b", "step_a_20_b")]
-	[Arguments("é", "step__e9_")]
-	[Arguments("😀", "step__1f600_")]
+	[VerifyTest]
+	[Row("s-e1-step", "step_s_2d_e1_2d_step")]
+	[Row("a b", "step_a_20_b")]
+	[Row("é", "step__e9_")]
+	[Row("😀", "step__1f600_")]
 	public void AnAnimationIdKeepsLettersAndDigits(string value, string id) =>
 		FlowchartRenderer.AnimationId(value).Should().Be(id);
 
-	[Test]
-	[Arguments("M164,30.333333333333336L200,30", "translate(164,30.333333333333336) scale(0)")]
-	[Arguments("  m -1.5e2 4 l1,1", "translate(-1.5e2,4) scale(0)")]
-	[Arguments("L1,2", "scale(0)")]
-	[Arguments("M1", "scale(0)")]
+	[VerifyTest]
+	[Row("M164,30.333333333333336L200,30", "translate(164,30.333333333333336) scale(0)")]
+	[Row("  m -1.5e2 4 l1,1", "translate(-1.5e2,4) scale(0)")]
+	[Row("L1,2", "scale(0)")]
+	[Row("M1", "scale(0)")]
 	public void AStepMarkIsParkedAtThePathsStart(string path, string transform) =>
 		FlowchartRenderer.ParkedTransform(path).Should().Be(transform);
 
-	[Test]
-	[Arguments("#333333", "white", "#131300", "white")]
-	[Arguments("#e33", "white", "#131300", "#131300")]
-	[Arguments("#ffffff", "#ffffff", "#eeeeee", "#000000")]
-	[Arguments("#777777", "#808080", "#888888", "#000000")]
+	[VerifyTest]
+	[Row("#333333", "white", "#131300", "white")]
+	[Row("#e33", "white", "#131300", "#131300")]
+	[Row("#ffffff", "#ffffff", "#eeeeee", "#000000")]
+	[Row("#777777", "#808080", "#888888", "#000000")]
 	public void TheBadgeNumberIsReadableOnItsCircle(string fill, string background, string text, string expected) =>
 		FlowchartStepBadges.TextColor(fill, [background, text]).Should().Be(expected);
 
-	[Test]
+	[VerifyTest]
 	public void AnUnreadableColourHasNoContrast() =>
 		FlowchartStepBadges.ContrastRatio("not a colour", "#ffffff").Should().Be(0);
 }

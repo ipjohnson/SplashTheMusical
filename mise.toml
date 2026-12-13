@@ -142,12 +142,12 @@ run = [
 [tasks.parity]
 description = "Write .artifacts/parity/<type>.md for each type from the committed oracle output, the ledgers and corpus/l4"
 env = { STM_WRITE_REPORT = "1" }
-run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/ParityReportTests/WritesWhenAsked" --output Detailed'
+run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.ParityReportTests.WritesWhenAsked" --output Detailed'
 
 [tasks.baseline]
 description = "Write .artifacts/layered-layout/elk-baseline.md, the dagre port and Mermaider's Sugiyama scored against the recorded ELK layouts"
 env = { STM_WRITE_BASELINE = "1" }
-run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/ElkBaselineTests/WritesWhenAsked" --output Detailed'
+run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.ElkBaselineTests.WritesWhenAsked" --output Detailed'
 
 [tasks.layout-quality]
 description = "Write .artifacts/layered-layout/quality.md, the layered engine's edge crossings, edge length, bends and canvas area beside ELK's on every recording, third-party cases included. --experiments also writes nested-order.md, the nested ordering experiments of design.md's S9"
@@ -155,7 +155,7 @@ usage = '''
 flag "--experiments" help="Also score the nested ordering experiments"
 '''
 env = { STM_WRITE_QUALITY = "1" }
-run = 'STM_WRITE_NESTED_SPIKES=$([ "${usage_experiments:-false}" = "true" ] && echo 1) dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/LayoutQualityTests/WritesWhenAsked" --output Detailed'
+run = 'STM_WRITE_NESTED_SPIKES=$([ "${usage_experiments:-false}" = "true" ] && echo 1) dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.LayoutQualityTests.WritesWhenAsked" --output Detailed'
 
 [tasks.elk-probe]
 description = "Run the pinned elkjs on a graph file and print its layout in the .elk.txt format. --help names the options"
@@ -197,13 +197,13 @@ flag "--nested <share>" help="The share of graphs that get containers, from 0 to
 '''
 run = [
   "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
-  'STM_ELK_DIFF_GRAPHS="${usage_graphs}" STM_ELK_DIFF_SEED="${usage_seed}" STM_ELK_DIFF_ENGINE="${usage_engine}" STM_ELK_DIFF_NESTED="${usage_nested}" dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/ElkDifferentialTests/RunsWhenAsked" --output Detailed',
+  'STM_ELK_DIFF_GRAPHS="${usage_graphs}" STM_ELK_DIFF_SEED="${usage_seed}" STM_ELK_DIFF_ENGINE="${usage_engine}" STM_ELK_DIFF_NESTED="${usage_nested}" dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.ElkDifferentialTests.RunsWhenAsked" --output Detailed',
 ]
 
 [tasks.stages]
 description = "Write a file per type to .artifacts/layered-layout/stages, every stage measure of docs/layered-layout/design.md on its recordings"
 env = { STM_WRITE_STAGES = "1" }
-run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/ElkStageComparerTests/WritesWhenAsked" --output Detailed'
+run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.ElkStageComparerTests.WritesWhenAsked" --output Detailed'
 
 [tasks.stage-totals]
 description = "Print the stage table of .artifacts/layered-layout/stages added up over every type. Run mise run stages first"
@@ -212,22 +212,22 @@ run = "node tools/layered-layout/stage-totals.mjs .artifacts/layered-layout/stag
 [tasks.elk-survey]
 description = "Write .artifacts/layered-layout/elk-survey.md from the committed .elk.txt files"
 env = { STM_WRITE_SURVEY = "1" }
-run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/ElkSurveyTests/WritesWhenAsked" --output Detailed'
+run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.ElkSurveyTests.WritesWhenAsked" --output Detailed'
 
 [tasks.api]
 description = "Rewrite docs/api/SplashTheMusical.txt, the core's public API, which PublicApiTests checks"
 env = { STM_WRITE_API = "1" }
-run = 'dotnet run --project tests/SplashTheMusical.Tests -- --treenode-filter "/*/*/PublicApiTests/*"'
+run = 'dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.PublicApiTests."'
 
 [tasks.stm-svg]
 description = "Write the SVG STM draws for each corpus case to .artifacts/stm/svg"
 env = { STM_SVG_DIR = "{{config_root}}/.artifacts/stm/svg" }
-run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/*"'
+run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName~SplashTheMusical.Conformance.StmSvgsTests."'
 
 [tasks.stm-attribute-svg]
 description = "Write the SVG STM draws for each corpus case in the attribute output, SvgOutput.Attributes, to .artifacts/stm/attribute-svg"
 env = { STM_ATTRIBUTE_SVG_DIR = "{{config_root}}/.artifacts/stm/attribute-svg" }
-run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/WritesTheAttributeOutputWhenAsked"'
+run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.StmSvgsTests.WritesTheAttributeOutputWhenAsked"'
 
 [tasks.same-picture]
 description = "Rasterize STM's stylesheet output and attribute output of each corpus case in Chromium, and fail when a case without baseline attributes scores under 0.99"
@@ -235,7 +235,7 @@ usage = 'arg "[cases]" help="Comma-separated case names, such as flowchart/basic
 env = { STM_SVG_DIR = "{{config_root}}/.artifacts/stm/svg", STM_ATTRIBUTE_SVG_DIR = "{{config_root}}/.artifacts/stm/attribute-svg", SAME_PICTURE_CACHE = "{{config_root}}/.artifacts/cache/same-picture" }
 run = [
   "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
-  'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/*"',
+  'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName~SplashTheMusical.Conformance.StmSvgsTests."',
   'STM_RASTER_CASES="${usage_cases}" node tools/oracle/same-picture.mjs corpus "$STM_SVG_DIR" "$STM_ATTRIBUTE_SVG_DIR" .artifacts/same-picture',
 ]
 
@@ -245,7 +245,7 @@ usage = 'arg "[cases]" help="Comma-separated case names, such as flowchart/basic
 env = { STM_SVG_DIR = "{{config_root}}/.artifacts/stm/svg", STM_ATTRIBUTE_SVG_DIR = "{{config_root}}/.artifacts/stm/attribute-svg", STM_COMPACT_SVG_DIR = "{{config_root}}/.artifacts/stm/compact-svg", STM_COMPACT_ATTRIBUTE_SVG_DIR = "{{config_root}}/.artifacts/stm/compact-attribute-svg", SAME_PICTURE_PAIR = "compact" }
 run = [
   "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
-  'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/*"',
+  'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName~SplashTheMusical.Conformance.StmSvgsTests."',
   'SAME_PICTURE_CACHE="{{config_root}}/.artifacts/cache/same-picture-compact" STM_RASTER_CASES="${usage_cases}" node tools/oracle/same-picture.mjs corpus "$STM_SVG_DIR" "$STM_COMPACT_SVG_DIR" .artifacts/same-picture-compact/stylesheet /dev/null',
   'SAME_PICTURE_CACHE="{{config_root}}/.artifacts/cache/same-picture-compact-attributes" STM_RASTER_CASES="${usage_cases}" node tools/oracle/same-picture.mjs corpus "$STM_ATTRIBUTE_SVG_DIR" "$STM_COMPACT_ATTRIBUTE_SVG_DIR" .artifacts/same-picture-compact/attributes /dev/null',
 ]
@@ -255,7 +255,7 @@ description = "Rasterize STM's stylesheet output and attribute output of the dia
 env = { STM_LOOK_SVG_DIR = "{{config_root}}/.artifacts/stm/look" }
 run = [
   "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
-  'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/LookSvgsTests/*"',
+  'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName~SplashTheMusical.Conformance.LookSvgsTests."',
   'node tools/oracle/same-picture.mjs "$STM_LOOK_SVG_DIR/corpus" "$STM_LOOK_SVG_DIR/svg" "$STM_LOOK_SVG_DIR/attribute-svg" .artifacts/same-picture-looks /dev/null',
   'SAME_PICTURE_PAIR=compact node tools/oracle/same-picture.mjs "$STM_LOOK_SVG_DIR/corpus" "$STM_LOOK_SVG_DIR/plain-svg" "$STM_LOOK_SVG_DIR/svg" .artifacts/same-picture-looks-compact/stylesheet /dev/null',
   'SAME_PICTURE_PAIR=compact node tools/oracle/same-picture.mjs "$STM_LOOK_SVG_DIR/corpus" "$STM_LOOK_SVG_DIR/plain-attribute-svg" "$STM_LOOK_SVG_DIR/attribute-svg" .artifacts/same-picture-looks-compact/attributes /dev/null',
@@ -267,7 +267,7 @@ usage = 'arg "[cases]" help="Comma-separated case names, such as fixture/request
 env = { STM_ANIMATION_SVG_DIR = "{{config_root}}/.artifacts/stm/animation" }
 run = [
   "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
-  'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/AnimationSvgsTests/*"',
+  'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName~SplashTheMusical.Conformance.AnimationSvgsTests."',
   'STM_RASTER_CASES="${usage_cases}" node tools/oracle/same-picture-animation.mjs "$STM_ANIMATION_SVG_DIR" .artifacts/same-picture-animation',
 ]
 
@@ -347,7 +347,7 @@ run = 'bash tools/flutter-svg-probe/corpus.sh "{{config_root}}/.artifacts/stm/at
 description = "Draw STM's attribute output with the look option CompactOutput of the corpus cases the files of tools/flutter-svg-probe/cases name through flutter_svg 2.3.0, and fail when it discards an element of one. Needs flutter on PATH"
 env = { STM_COMPACT_ATTRIBUTE_SVG_DIR = "{{config_root}}/.artifacts/stm/compact-attribute-svg" }
 run = [
-  'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/StmSvgsTests/WritesTheCompactOutputsWhenAsked"',
+  'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.StmSvgsTests.WritesTheCompactOutputsWhenAsked"',
   'bash tools/flutter-svg-probe/corpus.sh "$STM_COMPACT_ATTRIBUTE_SVG_DIR" "{{config_root}}/.artifacts/flutter-probe/corpus/compact-png"',
 ]
 
@@ -356,12 +356,12 @@ description = "Write STM's text of every accepted corpus case and of random docu
 env = { STM_ROUNDTRIP_DIR = "{{config_root}}/.artifacts/roundtrip" }
 run = [
   "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
-  'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/OracleRoundTripTests/WritesTheCasesWhenAsked"',
-  'dotnet run --project tests/SplashTheMusical.Tests -- --treenode-filter "/*/*/OracleSampleTests/*"',
+  'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.OracleRoundTripTests.WritesTheCasesWhenAsked"',
+  'dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.Generation.OracleSampleTests."',
   'ORACLE_CASE_CACHE="{{config_root}}/.artifacts/cache/oracle-roundtrip" node tools/oracle/facts.mjs "$STM_ROUNDTRIP_DIR" "$STM_ROUNDTRIP_DIR" > "$STM_ROUNDTRIP_DIR.log"',
-  'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/OracleRoundTripTests/CopiesTheDifferingOriginalsWhenAsked"',
+  'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.OracleRoundTripTests.CopiesTheDifferingOriginalsWhenAsked"',
   'node tools/oracle/facts.mjs "$STM_ROUNDTRIP_DIR/original" "$STM_ROUNDTRIP_DIR/original" >> "$STM_ROUNDTRIP_DIR.log"',
-  'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/OracleRoundTripTests/ComparesTheFactsWhenAsked"',
+  'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.OracleRoundTripTests.ComparesTheFactsWhenAsked"',
 ]
 
 [tasks.oracle-explore]
@@ -377,7 +377,7 @@ usage = '''
 arg "[sources]" help="Sources per diagram type" default="100000"
 arg "[seed]" help="The seed. A find is reproducible from its type, the seed and its index" default="1"
 '''
-run = 'STM_FUZZ_CRASH_SOURCES="${usage_sources}" STM_FUZZ_SEED="${usage_seed}" dotnet run --project tests/SplashTheMusical.Conformance -c Release -- --treenode-filter "/*/*/FuzzRunTests/CrashFuzzesWhenAsked" --output Detailed'
+run = 'STM_FUZZ_CRASH_SOURCES="${usage_sources}" STM_FUZZ_SEED="${usage_seed}" dotnet run --project tests/SplashTheMusical.Conformance -c Release -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.FuzzRunTests.CrashFuzzesWhenAsked" --output Detailed'
 
 [tasks.fuzz-diff]
 description = "Run sources mutated from the corpus and grammar sentences through mermaid.js and STM, and write the minimized differences to .artifacts/fuzz/differential"
@@ -455,7 +455,7 @@ run = 'node tools/site/snapshot.mjs $([ -f .artifacts/stm/labels.json ] && echo 
 [tasks.label-report]
 description = "Write .artifacts/stm/labels.json, the labels of each corpus case that read differently from mermaid.js's, for mise run site-snapshot"
 env = { STM_LABEL_REPORT = "{{config_root}}/.artifacts/stm/labels.json" }
-run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/LedgerTests/StmDiffersOnlyWhereTheCommittedLedgersListIt"'
+run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.LedgerTests.StmDiffersOnlyWhereTheCommittedLedgersListIt"'
 
 [tasks.bench]
 description = "Run STM's stages on the benchmark set under JIT and native AOT, and write a result file"

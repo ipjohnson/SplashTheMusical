@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class IshikawaWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneLinePerNodeIndentedByDepth()
 	{
 		var document = new IshikawaBuilder("Blurry Photo")
@@ -30,13 +30,13 @@ public class IshikawaWriterTests
 			""".Replace("\r\n", "\n", StringComparison.Ordinal));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesTheKeywordAloneForADocumentWithoutARoot()
 	{
 		Mermaid.Default.Write(new IshikawaDocument()).Should().Be("ishikawa-beta\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheBuilderRefusesToGoAboveTheEffect()
 	{
 		var builder = new IshikawaBuilder("Effect");
@@ -44,14 +44,14 @@ public class IshikawaWriterTests
 		Throws<InvalidOperationException>(() => builder.Up());
 	}
 
-	[Test]
-	[Arguments("Effect", "#quot;x#quot; &amp; <br> [a] (b) {c}")]
-	[Arguments("Effect", "a %% b")]
-	[Arguments("Effect", "x ishikawa")]
-	[Arguments("Effect", "ishikawas")]
-	[Arguments("Effect", "Ishikawa_x")]
-	[Arguments("Effect", "-beta")]
-	[Arguments("Effect", "100% sure")]
+	[VerifyTest]
+	[Row("Effect", "#quot;x#quot; &amp; <br> [a] (b) {c}")]
+	[Row("Effect", "a %% b")]
+	[Row("Effect", "x ishikawa")]
+	[Row("Effect", "ishikawas")]
+	[Row("Effect", "Ishikawa_x")]
+	[Row("Effect", "-beta")]
+	[Row("Effect", "100% sure")]
 	public void WritesTextThatReadsBackAsItself(string effect, string cause)
 	{
 		var document = new IshikawaBuilder(effect).Leaf(cause).Build();
@@ -61,18 +61,18 @@ public class IshikawaWriterTests
 		DocumentDump.Lines(parsed!).Should().Equal(DocumentDump.Lines(document));
 	}
 
-	[Test]
-	[Arguments("")]
-	[Arguments(" a")]
-	[Arguments("a ")]
-	[Arguments("a\nb")]
-	[Arguments("a\rb")]
-	[Arguments("%%x")]
-	[Arguments("%%{init: {}}%%")]
-	[Arguments("ishikawa")]
-	[Arguments("Ishikawa-x")]
-	[Arguments("ishikawa-beta")]
-	[Arguments("<a href=\"x\">y</a>")]
+	[VerifyTest]
+	[Row("")]
+	[Row(" a")]
+	[Row("a ")]
+	[Row("a\nb")]
+	[Row("a\rb")]
+	[Row("%%x")]
+	[Row("%%{init: {}}%%")]
+	[Row("ishikawa")]
+	[Row("Ishikawa-x")]
+	[Row("ishikawa-beta")]
+	[Row("<a href=\"x\">y</a>")]
 	public void RefusesTextThatDoesNotReadBack(string text)
 	{
 		var document = new IshikawaBuilder("Effect").Leaf(text).Build();
@@ -80,7 +80,7 @@ public class IshikawaWriterTests
 		Throws<ArgumentException>(() => Mermaid.Default.Write(document));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesAccessibilityText()
 	{
 		var document = new IshikawaBuilder("Effect").Build();
@@ -89,7 +89,7 @@ public class IshikawaWriterTests
 		Throws<ArgumentException>(() => Mermaid.Default.Write(document));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesANodeThatIsInTheTreeTwice()
 	{
 		var document = new IshikawaBuilder("Effect").Leaf("a").Build();
