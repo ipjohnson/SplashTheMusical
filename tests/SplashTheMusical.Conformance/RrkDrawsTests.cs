@@ -39,7 +39,8 @@ public sealed class RrkDrawsTests
 
 	/// <summary>
 	/// A nested call whose container's graph, two nodes with edges to two others, is swept on its own before the root
-	/// with its own random source, and keeps one crossing on all 7 tries. The root keeps its order on its first try.
+	/// with its own random source, and keeps one crossing on all 7 tries. The root keeps its order on its first try. The
+	/// driver lays out both graphs up to P3, which it does not run on a nested run yet, so the test runs it.
 	/// </summary>
 	[Test]
 	public void TheDrawsOnTheSubgraphCaseComeInElksOrder()
@@ -50,13 +51,15 @@ public sealed class RrkDrawsTests
 		var log = new JavaRandomLog();
 		call.Scratch.Model.RandomLog = log;
 		string[]? names = null;
+		string[][]? ownRootLayers = null;
+		string[][]? childLayers = null;
 		call.Drive(LayoutProcessor.SortByInputOrderOfModel, (_, top) =>
 		{
 			var model = call.Scratch.Model;
-			var container = Node(call, model, model.LayerlessNodes(top), "myTitle");
+			ownRootLayers = Layers(call, top);
+			var container = Node(call, model, model.LayerNodes(model.Lists.Get(model.Layers(top), 0)), "myTitle");
 			var child = model.NestedGraph(container);
-			PlaceInLayers(call, top, rootLayers);
-			PlaceInLayers(call, child, [["a", "b"], ["c", "e"]]);
+			childLayers = Layers(call, child);
 			names = new string[model.GraphCount];
 			names[top] = Root;
 			names[child] = "myTitle";
@@ -64,6 +67,8 @@ public sealed class RrkDrawsTests
 		});
 
 		VerifyEquivalent(rootLayers, new[] { new[] { "myTitle", "A" }, ["B"] });
+		VerifyEquivalent(NotNull(ownRootLayers), rootLayers);
+		VerifyEquivalent(NotNull(childLayers), new[] { new[] { "a", "b" }, ["c", "e"] });
 		LineAssert.Equal(Draws(log, NotNull(names)), [
 			"root NextLong",
 			"root NextBoolean",
@@ -97,25 +102,16 @@ public sealed class RrkDrawsTests
 		throw new InvalidOperationException($"no node {id}");
 	}
 
-	/// <summary>
-	/// Puts the graph's layerless nodes in layers of the given ids, as P2 would, and sorts their ports as
-	/// <see cref="PortListSorter"/> does, because the driver keeps P1 and P2 as gaps on a nested run until row 21.
-	/// </summary>
-	private static void PlaceInLayers(RrkCall call, int graph, string[][] layers)
+	/// <summary>The ids of the nodes of each of the graph's layers, in order.</summary>
+	private static string[][] Layers(RrkCall call, int graph)
 	{
 		var model = call.Scratch.Model;
 		var lists = model.Lists;
-		var layerless = model.LayerlessNodes(graph);
-		foreach (var ids in layers)
+		var layers = model.Layers(graph);
+		return [.. Enumerable.Range(0, lists.Count(layers)).Select(l =>
 		{
-			var layer = model.AddLayer(graph);
-			lists.Add(model.Layers(graph), layer);
-			foreach (var id in ids)
-				model.SetLayer(Node(call, model, layerless, id), layer);
-		}
-
-		lists.Count(layerless).Should().Be(layers.Sum(l => l.Length));
-		lists.Clear(layerless);
-		new PortListSorter(call.Scratch).Process(graph);
+			var nodes = model.LayerNodes(lists.Get(layers, l));
+			return Enumerable.Range(0, lists.Count(nodes)).Select(i => call.Nodes[model.NodeOrigin(lists.Get(nodes, i))].Id).ToArray();
+		})];
 	}
 }

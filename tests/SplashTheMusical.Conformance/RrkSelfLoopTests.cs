@@ -12,7 +12,7 @@ namespace SplashTheMusical.Conformance;
 /// The place along the side is the port's position and anchor within its node, which <c>LabelAndNodeSizeProcessor</c>
 /// gives each port from the node's ports in their order, so it holds the order. It is compared with the recorded end less
 /// the recorded node's corner, to within <see cref="Tolerance"/>, because ELK adds the node's place and the port's in
-/// turn. A nested call waits for the nested runs, whose layers the driver does not make yet.
+/// turn. A nested call waits for row 24, because the driver does not yet run P3 on a nested run.
 /// </remarks>
 public sealed class RrkSelfLoopTests
 {
@@ -49,8 +49,8 @@ public sealed class RrkSelfLoopTests
 	/// <summary>
 	/// Every recorded call with a self loop whose root ELK Layered lays out must equal its recording in every number, the
 	/// measure "Same numbers": its boxes, the routes of its self loops and the boxes of their labels among them. Only the
-	/// nested calls that <see cref="ExactFile"/> lists under <see cref="IssueLine"/> may differ, because the driver does
-	/// not lay out a nested run yet.
+	/// nested calls that <see cref="ExactFile"/> lists under <see cref="IssueLine"/> may differ, because P3 does not sweep
+	/// into nested graphs yet.
 	/// </summary>
 	[Test]
 	public void EveryCallWithASelfLoopHasElksNumbers()

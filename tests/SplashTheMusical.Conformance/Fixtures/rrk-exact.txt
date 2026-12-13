@@ -1,4 +1,4 @@
-# The flat calls a test of the new engine does not hold exactly, each under the issue line of its cause. A line
+# The calls a test of the new engine does not hold exactly, each under the issue line of its cause. A line
 # without a leading '#' and without a space is a case under the issue line above it. Each test reads the lines under
 # its own issue, and fails when another call differs and when a listed one is exact.
 #
@@ -32,11 +32,17 @@
 #
 # RrkFlatTests reads no lines: every flat call without a self loop has ELK's numbers when the new engine lays it out
 # from ELK's input with no stage held, and the test fails on a call that differs. The calls below are listed for the
-# tests that hold a stage at ELK's logged state, not for the assembled engine, but those under #725.
+# tests that hold a stage at ELK's logged state, not for the assembled engine, but those under the two #725 lines.
+#
+# Under #725, RrkNestedTests: the nested calls with a container whose children have ELK's boxes and whose size is not
+# ELK's. P3 does not sweep into nested graphs yet, so the external port dummies of a nested graph keep the order the
+# processors before P3 leave. Their places then move the graph's size: across the layers through the tracks of the
+# edges to their layers, and along them through the ports' surrounding spacing round a dummy at the end of its layer.
+# The layer test of RrkNestedTests reads no lines: every node of a nested call is in ELK's layer.
 #
 # Under #725, RrkSelfLoopTests: the calls with a self loop that do not have ELK's numbers when the new engine lays them
 # out whole. Every flat one does, and the test fails on a flat call that differs, listed or not. The calls listed are
-# nested, and the driver does not lay out a nested run until the nested runs are built.
+# nested, and P3 does not sweep into nested graphs yet.
 bug #720 the ends across the layers round with BKNodePlacer's balanced places, which ELK does not log
 class/gh-ghackenberg-course-maui-aspnet-1
 class/gh-mdbabumiamssm-llms-universal-life-science-and-clinical-skills--1
@@ -196,15 +202,13 @@ state/ms-microsoft-mssql-rs-1
 state/ms-microsoft-sqltoolsservice-1
 bug #724, RrkPlacementTests: a node's margins for its self loop are held from the recording, which can miss ELK's in the last place
 flowchart/ms-azure-samples-cognitive-services-speech-sdk-1
-bug #725, RrkSelfLoopTests: a nested call with a self loop waits for the nested runs
-flowchart/e2e-flowchart-visual-check-should-render-self-loops
-flowchart/e2e-flowchart-visual-check-should-render-self-loops-in-non-tb-directions
+bug #725, RrkNestedTests: P3 does not sweep into nested graphs yet, so a container's external port dummies keep the order of the layering
+flowchart/ms-azure-typespec-azure-1
+flowchart/ms-microsoft-azuretre-1
+bug #725, RrkSelfLoopTests: a nested call with a self loop waits for P3 to sweep into nested graphs
 flowchart/ms-azure-samples-legacy-modernization-agents-1
 flowchart/ms-microsoft-openaiworkshop-4
-state/e2e-state-diagram-v2-pr-check-v2-a-compound-state-should-be-able-to-link-to-itself
 state/gh-infosmid-org-kfsm-1
 state/parser-statediagram-019
 state/parser-statediagram-colorindex-010
 state/parser-statediagram-v2-019
-state/parser-statediagram-v2-028
-usecase/parser-usecase-parser-044
