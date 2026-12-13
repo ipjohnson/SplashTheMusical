@@ -10,10 +10,9 @@ namespace SplashTheMusical.Conformance;
 /// ELK logs a nested graph's nodes once, as <see cref="BKNodePlacer"/> reads them: one list in layer order, a dummy by
 /// its type and its index in its layer. A graph's external port dummies are each alone with their kind in the first or
 /// the last layer, so the list gives each one's side, west in the first layer and east in the last, and its place. The
-/// sizes of a graph's dummies count in the sizes of <see cref="BKNodePlacer"/>'s four layouts, which ELK logs. P3 does
-/// not sweep into nested graphs yet, so where another node of the graph is not in ELK's place the four sizes are not
-/// compared. Where every node is, P3's order of a node's free ports can still differ from ELK's. Those calls are listed
-/// in <c>rrk-exact.txt</c> under #725. <see cref="InvertedPortProcessor"/> adds its dummies to the root before
+/// sizes of a graph's dummies count in the sizes of <see cref="BKNodePlacer"/>'s four layouts, which ELK logs. Every
+/// node of the graph must be in ELK's place, and the four sizes must then be ELK's. A call whose sizes differ may be
+/// listed in <c>rrk-exact.txt</c> under #725, and none is. <see cref="InvertedPortProcessor"/> adds its dummies to the root before
 /// <see cref="SortByInputModelProcessor"/>, so the root's layers and port lists after it must be the log's, dummies
 /// included.
 /// </remarks>
@@ -37,7 +36,6 @@ public sealed class RrkHierarchicalPortTests
 		var graphs = 0;
 		var dummies = 0;
 		var sized = 0;
-		var unsized = 0;
 		var portOrder = new HashSet<string>(StringComparer.Ordinal);
 		foreach (var (name, record) in RrkCall.Records())
 		{
@@ -94,7 +92,7 @@ public sealed class RrkHierarchicalPortTests
 
 				if (!order.SequenceEqual(elk))
 				{
-					unsized++;
+					problems.Add($"{name} layout {record.Number}: graph of {container} holds [{string.Join(' ', order)}], ELK's [{string.Join(' ', elk)}]");
 					continue;
 				}
 
@@ -114,13 +112,12 @@ public sealed class RrkHierarchicalPortTests
 		calls.Should().BeGreaterThan(0);
 		dummies.Should().BeGreaterThan(0);
 		sized.Should().BeGreaterThan(0);
-		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} problems in {graphs} graphs with external port dummies, {calls} calls; sizes compared on {sized}, {sizeProblems.Count} listed, {unsized} with another node off ELK's place");
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} problems in {graphs} graphs with external port dummies, {calls} calls; sizes compared on {sized}, {sizeProblems.Count} listed");
 	}
 
 	/// <summary>
 	/// Each graph where <see cref="InvertedPortProcessor"/> adds a dummy must hold ELK's nodes when
-	/// <see cref="BKNodePlacer"/> reads them, a node by its id and a dummy by its type, in any order, since P3 does not sweep
-	/// into nested graphs yet.
+	/// <see cref="BKNodePlacer"/> reads them, in ELK's order.
 	/// </summary>
 	[Test]
 	public void EveryGraphWithInvertedPortsHasElksNodes()
@@ -145,7 +142,7 @@ public sealed class RrkHierarchicalPortTests
 				else if (processor == LayoutProcessor.InvertedPortProcessor && model.NodeCount > before)
 					inverted.Add(graph);
 				else if (processor == LayoutProcessor.BKNodePlacer && inverted.Contains(graph))
-					kinds[graph] = Kinds(Order(call, graph));
+					kinds[graph] = Order(call, graph);
 			});
 			try
 			{
@@ -161,7 +158,7 @@ public sealed class RrkHierarchicalPortTests
 				graphs++;
 				var container = model.ParentNode(graph) < 0 ? "root" : call.Nodes[model.GraphOrigin(graph)].Id;
 				var placement = log.Tasks.Select(t => t.Placement).FirstOrDefault(p => p is not null && p.Graph == container);
-				var elk = Kinds(placement?.Order.SelectMany(l => l).Select(n => n.ToString()) ?? []);
+				var elk = placement?.Order.SelectMany(l => l).Select(n => n.ToString()).ToList() ?? [];
 				if (!own.SequenceEqual(elk))
 					problems.Add($"{name} layout {record.Number}: graph of {container} holds [{string.Join(' ', own)}], ELK's [{string.Join(' ', elk)}]");
 			}
@@ -170,10 +167,6 @@ public sealed class RrkHierarchicalPortTests
 		graphs.Should().BeGreaterThan(0, "a recorded nested call has an edge into an east port or out of a west port of a container");
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} of {graphs} graphs with inverted ports differ");
 	}
-
-	/// <summary>The nodes by id and the dummies by type, sorted.</summary>
-	private static List<string> Kinds(IEnumerable<string> order) =>
-		[.. order.Select(n => n.StartsWith('(') ? n[..(n.IndexOf(')', StringComparison.Ordinal) + 1)] : n).Order(StringComparer.Ordinal)];
 
 	[Test]
 	public void TheRootsLayersAndPortListsAfterSortByInputModelProcessorAreElksOnEveryNestedCall()

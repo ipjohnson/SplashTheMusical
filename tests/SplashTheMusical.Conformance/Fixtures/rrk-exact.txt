@@ -9,7 +9,7 @@
 #
 # RrkTrackTests and RrkRouteTests read the lines under #721, and list none: they route on the random state
 # LayerSweepCrossingMinimizer leaves, and every flat call follows ELK's draws there. RrkOrderTests reads no lines: every
-# flat call has ELK's order after P3, and the test fails on a call that differs.
+# call has ELK's order, flat or nested, and the test fails on a call that differs.
 #
 # Under #724, RrkRouteTests: the calls whose routes it does not hold, because SelfLoopRouter, which it leaves out,
 # widens a node's margins along the layers to make room for a self loop. The test holds ELK's state before P5 with the
@@ -32,31 +32,11 @@
 #
 # RrkFlatTests reads no lines: every flat call without a self loop has ELK's numbers when the new engine lays it out
 # from ELK's input with no stage held, and the test fails on a call that differs. The calls below are listed for the
-# tests that hold a stage at ELK's logged state, not for the assembled engine, but those under the two #725 lines.
+# tests that hold a stage at ELK's logged state, not for the assembled engine.
 #
-# Under #725, RrkNestedTests: the nested calls with a container whose children have ELK's boxes and whose size is not
-# ELK's. P3 does not sweep into nested graphs yet, so the external port dummies of a nested graph keep the order the
-# processors before P3 leave. Their places then move the graph's size: across the layers through the tracks of the
-# edges to their layers, and along them through the ports' surrounding spacing round a dummy at the end of its layer.
-# The layer test of RrkNestedTests reads no lines: every node of a nested call is in ELK's layer.
-#
-# Under #725, RrkHierarchicalPortTests: the nested calls with a graph whose external port dummies have ELK's sides and
-# places and whose nodes are all in ELK's places, and where the four sizes of BKNodePlacer's layouts still differ from
-# ELK's. P3 does not sweep into nested graphs yet, so a node's free ports keep the order of the import, which P3 sorts
-# in ELK.
-#
-# Under #725, RrkSelfLoopTests: the calls with a self loop that do not have ELK's numbers when the new engine lays them
-# out whole. Every flat one does, and the test fails on a flat call that differs, listed or not. The calls listed are
-# nested, and P3 does not sweep into nested graphs yet.
-#
-# Under #725, RrkSeparateTests: the calls with a separate container that miss ELK's numbers, each in the root's run,
-# where P3 does not sweep into a nested graph yet, while every separate container of the call is exact.
-#
-# Under #725, RrkHierarchicalRouteTests: the nested calls without a separate run whose every graph holds ELK's nodes in
-# ELK's order when BKNodePlacer reads them, with each node's free ports held at the recording's order, and which still
-# miss ELK's numbers. The log names a dummy by its type and its index in its layer, so two long-edge or label dummies of
-# one layer can be swapped and the order still match the log's. P3 does not sweep into nested graphs yet, and its order
-# of such dummies is not ELK's there.
+# RrkNestedTests, RrkHierarchicalPortTests, RrkSelfLoopTests, RrkSeparateTests and RrkHierarchicalRouteTests read the
+# lines under #725, and list none: once P3 sweeps into nested graphs, every nested call has ELK's container sizes, the
+# four sizes of BKNodePlacer's layouts on every graph with external port dummies, and ELK's numbers. The layer test of RrkNestedTests reads no lines: every node of a nested call is in ELK's layer.
 bug #720 the ends across the layers round with BKNodePlacer's balanced places, which ELK does not log
 class/gh-ghackenberg-course-maui-aspnet-1
 class/gh-mdbabumiamssm-llms-universal-life-science-and-clinical-skills--1
@@ -216,47 +196,3 @@ state/ms-microsoft-mssql-rs-1
 state/ms-microsoft-sqltoolsservice-1
 bug #724, RrkPlacementTests: a node's margins for its self loop are held from the recording, which can miss ELK's in the last place
 flowchart/ms-azure-samples-cognitive-services-speech-sdk-1
-bug #725, RrkNestedTests: P3 does not sweep into nested graphs yet, so a container's external port dummies keep the order of the layering
-flowchart/ms-azure-typespec-azure-1
-flowchart/ms-microsoft-azuretre-1
-bug #725, RrkHierarchicalPortTests: P3 does not sweep into nested graphs yet, so a node's free ports keep the order of the import
-flowchart/docs-flowchart-099
-flowchart/e2e-flowchart-nightly-check-handdrawn-should-render-styled-subgraphs
-flowchart/e2e-flowchart-nightly-check-redux-color-subgraphs-01-should-render-subgraphs-subgraph-containers
-flowchart/e2e-flowchart-nightly-check-redux-color-subgraphs-05-should-render-subgraphs-subgraph-containers
-flowchart/e2e-flowchart-nightly-check-redux-color-subgraphs-09-should-render-subgraphs-subgraph-containers
-flowchart/e2e-flowchart-nightly-check-redux-color-subgraphs-13-should-render-subgraphs-subgraph-containers
-flowchart/e2e-flowchart-visual-check-59-handle-styling-of-subgraphs-and-links
-flowchart/e2e-flowchart-visual-check-70-handle-nested-subgraph-cases-tb-link-out-and-link-between-subgraphs
-flowchart/e2e-flowchart-visual-check-71-handle-nested-subgraph-cases-rl-link-out-and-link-between-subgraphs
-flowchart/e2e-flowchart-visual-check-72-handle-nested-subgraph-cases-bt-link-out-and-link-between-subgraphs
-flowchart/gh-falatfernando-nf-core-issentinel-1
-flowchart/gh-kyleking-diacea-2
-flowchart/gh-sean2077-topoexec-1
-flowchart/mermaider-compat-flowchart-subgraph-edges-out
-flowchart/mermaider-db-flow-01-system
-flowchart/mermaider-spec-flowchart-network-topology
-flowchart/ms-azure-aksflexnode-1
-flowchart/ms-microsoft-fhir-server-3
-flowchart/ms-microsoft-hve-core-5
-flowchart/ms-microsoft-msquic-1
-flowchart/ms-microsoft-openaiworkshop-3
-flowchart/ms-microsoft-power-cat-copilot-studio-kit-1
-state/e2e-state-diagram-v2-pr-check-v2-handle-transition-from-one-state-in-a-composite-state-to-a-composite-state
-bug #725, RrkSelfLoopTests: a nested call with a self loop waits for P3 to sweep into nested graphs
-flowchart/ms-azure-samples-legacy-modernization-agents-1
-flowchart/ms-microsoft-openaiworkshop-4
-bug #725, RrkSeparateTests: P3 does not sweep into the nested graphs of the root's run yet
-flowchart/docs-flowchart-103
-state/e2e-state-diagram-nightly-check-dark-theme
-state/e2e-state-diagram-nightly-check-default-theme
-state/e2e-state-diagram-nightly-check-forest-theme
-state/e2e-state-diagram-nightly-check-neutral-theme
-bug #725, RrkHierarchicalRouteTests: two dummies of one type swapped in a layer of a nested run, which P3 does not sweep yet
-agentflow/parser-agentflow-global-003
-flowchart/e2e-flowchart-visual-check-74-handle-labels-for-multiple-edges-from-and-to-the-same-couple-of-nodes
-flowchart/gh-sean2077-topoexec-1
-flowchart/mermaider-spec-flowchart-network-topology
-flowchart/ms-microsoft-openaiworkshop-4
-state/parser-statediagram-027
-state/parser-statediagram-v2-027

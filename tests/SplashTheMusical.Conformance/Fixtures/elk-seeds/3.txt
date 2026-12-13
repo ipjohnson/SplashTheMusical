@@ -1,5 +1,72 @@
 # ELK's progress log at randomSeed 3 on the calls of the cases below. Refresh with: mise run elk-seeds
 # elkjs 0.12.1
+case	agentflow/e2e-agentflow-pr-check-13-should-render-the-short-input-form
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	f
+sorted	root	0	f
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Brandes & Koepf node placement
+bk-size	f	RIGHTDOWN	443
+bk-size	f	RIGHTUP	443
+bk-size	f	LEFTDOWN	443
+bk-size	f	LEFTUP	443
+bk-feasible	f	BALANCED	true
+bk-chosen	f	BALANCED
+bk-order	f		request every_morning summarise
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	491
+bk-size	root	RIGHTUP	491
+bk-size	root	LEFTDOWN	491
+bk-size	root	LEFTUP	491
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	f
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Compound graph postprocessor
 case	class/docs-classDiagram-001
 layout	1
 task	0	Recursive Graph Layout
@@ -1080,6 +1147,1267 @@ task	3	Sort end labels
 task	3	Restoring reversed edges
 task	3	Resize child graph to fit parent.
 task	2	Compound graph postprocessor
+case	flowchart/e2e-flowchart-visual-check-dark-theme-legacy-graph
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Hierarchical port constraint processing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Inverted port preprocessing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	A	0 >> 1 (label)0
+sorted-ports	root	B	0 >> 0 section	1 >> 1 section	2 << 0 (label)0
+sorted-ports	root	section	0 << 1 B	1 << 0 B
+sorted	root	0	A
+sorted	root	1	(label)0
+sorted	root	2	B
+sorted	root	3	section
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Hierarchical port dummy size processing
+task	3	Brandes & Koepf node placement
+bk-size	section	RIGHTDOWN	767.9
+bk-size	section	RIGHTUP	556
+bk-size	section	LEFTDOWN	604
+bk-size	section	LEFTUP	604
+bk-feasible	section	BALANCED	true
+bk-chosen	section	BALANCED
+bk-order	section		(external_port)0 (external_port)1 G C (label)0 (label)1 (label)2 F D E
+task	3	Layer size calculation
+task	3	Hierarchical port position processing
+task	3	Orthogonal edge routing
+task	3	Orthogonally routing hierarchical port edges
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	628
+bk-size	root	RIGHTUP	628
+bk-size	root	LEFTDOWN	628
+bk-size	root	LEFTUP	628
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	A
+bk-order	root	1	(label)0
+bk-order	root	2	B
+bk-order	root	3	section
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Compound graph postprocessor
+case	flowchart/e2e-flowchart-visual-check-dark-theme-new-syntax
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Hierarchical port constraint processing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Inverted port preprocessing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	A	0 >> 1 (label)0
+sorted-ports	root	B	0 >> 0 section	1 >> 1 section	2 << 0 (label)0
+sorted-ports	root	section	0 << 1 B	1 << 0 B
+sorted	root	0	A
+sorted	root	1	(label)0
+sorted	root	2	B
+sorted	root	3	section
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Hierarchical port dummy size processing
+task	3	Brandes & Koepf node placement
+bk-size	section	RIGHTDOWN	730.9
+bk-size	section	RIGHTUP	556
+bk-size	section	LEFTDOWN	567
+bk-size	section	LEFTUP	567
+bk-feasible	section	BALANCED	true
+bk-chosen	section	BALANCED
+bk-order	section		(external_port)0 (external_port)1 G C (label)0 (label)1 (label)2 F D E
+task	3	Layer size calculation
+task	3	Hierarchical port position processing
+task	3	Orthogonal edge routing
+task	3	Orthogonally routing hierarchical port edges
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	609.5
+bk-size	root	RIGHTUP	609.5
+bk-size	root	LEFTDOWN	609.5
+bk-size	root	LEFTUP	609.5
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	A
+bk-order	root	1	(label)0
+bk-order	root	2	B
+bk-order	root	3	section
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Compound graph postprocessor
+case	flowchart/e2e-flowchart-visual-check-default-theme-legacy-graph
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Hierarchical port constraint processing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Inverted port preprocessing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	A	0 >> 1 (label)0
+sorted-ports	root	B	0 >> 0 section	1 >> 1 section	2 << 0 (label)0
+sorted-ports	root	section	0 << 1 B	1 << 0 B
+sorted	root	0	A
+sorted	root	1	(label)0
+sorted	root	2	B
+sorted	root	3	section
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Hierarchical port dummy size processing
+task	3	Brandes & Koepf node placement
+bk-size	section	RIGHTDOWN	767.9
+bk-size	section	RIGHTUP	556
+bk-size	section	LEFTDOWN	604
+bk-size	section	LEFTUP	604
+bk-feasible	section	BALANCED	true
+bk-chosen	section	BALANCED
+bk-order	section		(external_port)0 (external_port)1 G C (label)0 (label)1 (label)2 F D E
+task	3	Layer size calculation
+task	3	Hierarchical port position processing
+task	3	Orthogonal edge routing
+task	3	Orthogonally routing hierarchical port edges
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	628
+bk-size	root	RIGHTUP	628
+bk-size	root	LEFTDOWN	628
+bk-size	root	LEFTUP	628
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	A
+bk-order	root	1	(label)0
+bk-order	root	2	B
+bk-order	root	3	section
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Compound graph postprocessor
+case	flowchart/e2e-flowchart-visual-check-default-theme-new-syntax
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Hierarchical port constraint processing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Inverted port preprocessing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	A	0 >> 1 (label)0
+sorted-ports	root	B	0 >> 0 section	1 >> 1 section	2 << 0 (label)0
+sorted-ports	root	section	0 << 1 B	1 << 0 B
+sorted	root	0	A
+sorted	root	1	(label)0
+sorted	root	2	B
+sorted	root	3	section
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Hierarchical port dummy size processing
+task	3	Brandes & Koepf node placement
+bk-size	section	RIGHTDOWN	730.9
+bk-size	section	RIGHTUP	556
+bk-size	section	LEFTDOWN	567
+bk-size	section	LEFTUP	567
+bk-feasible	section	BALANCED	true
+bk-chosen	section	BALANCED
+bk-order	section		(external_port)0 (external_port)1 G C (label)0 (label)1 (label)2 F D E
+task	3	Layer size calculation
+task	3	Hierarchical port position processing
+task	3	Orthogonal edge routing
+task	3	Orthogonally routing hierarchical port edges
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	609.5
+bk-size	root	RIGHTUP	609.5
+bk-size	root	LEFTDOWN	609.5
+bk-size	root	LEFTUP	609.5
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	A
+bk-order	root	1	(label)0
+bk-order	root	2	B
+bk-order	root	3	section
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Compound graph postprocessor
+case	flowchart/e2e-flowchart-visual-check-forest-theme-legacy-graph
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Hierarchical port constraint processing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Inverted port preprocessing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	A	0 >> 1 (label)0
+sorted-ports	root	B	0 >> 0 section	1 >> 1 section	2 << 0 (label)0
+sorted-ports	root	section	0 << 1 B	1 << 0 B
+sorted	root	0	A
+sorted	root	1	(label)0
+sorted	root	2	B
+sorted	root	3	section
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Hierarchical port dummy size processing
+task	3	Brandes & Koepf node placement
+bk-size	section	RIGHTDOWN	767.9
+bk-size	section	RIGHTUP	556
+bk-size	section	LEFTDOWN	604
+bk-size	section	LEFTUP	604
+bk-feasible	section	BALANCED	true
+bk-chosen	section	BALANCED
+bk-order	section		(external_port)0 (external_port)1 G C (label)0 (label)1 (label)2 F D E
+task	3	Layer size calculation
+task	3	Hierarchical port position processing
+task	3	Orthogonal edge routing
+task	3	Orthogonally routing hierarchical port edges
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	628
+bk-size	root	RIGHTUP	628
+bk-size	root	LEFTDOWN	628
+bk-size	root	LEFTUP	628
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	A
+bk-order	root	1	(label)0
+bk-order	root	2	B
+bk-order	root	3	section
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Compound graph postprocessor
+case	flowchart/e2e-flowchart-visual-check-forest-theme-new-syntax
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Hierarchical port constraint processing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Inverted port preprocessing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	A	0 >> 1 (label)0
+sorted-ports	root	B	0 >> 0 section	1 >> 1 section	2 << 0 (label)0
+sorted-ports	root	section	0 << 1 B	1 << 0 B
+sorted	root	0	A
+sorted	root	1	(label)0
+sorted	root	2	B
+sorted	root	3	section
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Hierarchical port dummy size processing
+task	3	Brandes & Koepf node placement
+bk-size	section	RIGHTDOWN	730.9
+bk-size	section	RIGHTUP	556
+bk-size	section	LEFTDOWN	567
+bk-size	section	LEFTUP	567
+bk-feasible	section	BALANCED	true
+bk-chosen	section	BALANCED
+bk-order	section		(external_port)0 (external_port)1 G C (label)0 (label)1 (label)2 F D E
+task	3	Layer size calculation
+task	3	Hierarchical port position processing
+task	3	Orthogonal edge routing
+task	3	Orthogonally routing hierarchical port edges
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	609.5
+bk-size	root	RIGHTUP	609.5
+bk-size	root	LEFTDOWN	609.5
+bk-size	root	LEFTUP	609.5
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	A
+bk-order	root	1	(label)0
+bk-order	root	2	B
+bk-order	root	3	section
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Compound graph postprocessor
+case	flowchart/e2e-flowchart-visual-check-neutral-theme-legacy-graph
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Hierarchical port constraint processing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Inverted port preprocessing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	A	0 >> 1 (label)0
+sorted-ports	root	B	0 >> 0 section	1 >> 1 section	2 << 0 (label)0
+sorted-ports	root	section	0 << 1 B	1 << 0 B
+sorted	root	0	A
+sorted	root	1	(label)0
+sorted	root	2	B
+sorted	root	3	section
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Hierarchical port dummy size processing
+task	3	Brandes & Koepf node placement
+bk-size	section	RIGHTDOWN	767.9
+bk-size	section	RIGHTUP	556
+bk-size	section	LEFTDOWN	604
+bk-size	section	LEFTUP	604
+bk-feasible	section	BALANCED	true
+bk-chosen	section	BALANCED
+bk-order	section		(external_port)0 (external_port)1 G C (label)0 (label)1 (label)2 F D E
+task	3	Layer size calculation
+task	3	Hierarchical port position processing
+task	3	Orthogonal edge routing
+task	3	Orthogonally routing hierarchical port edges
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	628
+bk-size	root	RIGHTUP	628
+bk-size	root	LEFTDOWN	628
+bk-size	root	LEFTUP	628
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	A
+bk-order	root	1	(label)0
+bk-order	root	2	B
+bk-order	root	3	section
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Compound graph postprocessor
+case	flowchart/e2e-flowchart-visual-check-neutral-theme-new-syntax
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Hierarchical port constraint processing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Inverted port preprocessing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	A	0 >> 1 (label)0
+sorted-ports	root	B	0 >> 0 section	1 >> 1 section	2 << 0 (label)0
+sorted-ports	root	section	0 << 1 B	1 << 0 B
+sorted	root	0	A
+sorted	root	1	(label)0
+sorted	root	2	B
+sorted	root	3	section
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Hierarchical port dummy size processing
+task	3	Brandes & Koepf node placement
+bk-size	section	RIGHTDOWN	730.9
+bk-size	section	RIGHTUP	556
+bk-size	section	LEFTDOWN	567
+bk-size	section	LEFTUP	567
+bk-feasible	section	BALANCED	true
+bk-chosen	section	BALANCED
+bk-order	section		(external_port)0 (external_port)1 G C (label)0 (label)1 (label)2 F D E
+task	3	Layer size calculation
+task	3	Hierarchical port position processing
+task	3	Orthogonal edge routing
+task	3	Orthogonally routing hierarchical port edges
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	609.5
+bk-size	root	RIGHTUP	609.5
+bk-size	root	LEFTDOWN	609.5
+bk-size	root	LEFTUP	609.5
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	A
+bk-order	root	1	(label)0
+bk-order	root	2	B
+bk-order	root	3	section
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Compound graph postprocessor
+case	flowchart/mermaider-agentdriver-mcp-1
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	4	Network simplex
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Hierarchical port constraint processing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Hierarchical port constraint processing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Inverted port preprocessing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	serve	0 >> 1 (label)0	1 >> 1 (label)1	2 >> 1 (label)2
+sorted-ports	root	Session	0 >> 1 (label)0	1 << 0 (label)1	2 << 0 (label)0
+sorted-ports	root	remote	0 << 0 (label)2
+sorted-ports	root	connector	0 << 0 (label)0
+sorted	root	0	serve
+sorted	root	1	(label)0 (label)1 (label)2
+sorted	root	2	Session remote
+sorted	root	3	(label)0
+sorted	root	4	connector
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Hierarchical port dummy size processing
+task	3	Brandes & Koepf node placement
+bk-size	serve	RIGHTDOWN	382
+bk-size	serve	RIGHTUP	382
+bk-size	serve	LEFTDOWN	382
+bk-size	serve	LEFTUP	382
+bk-feasible	serve	BALANCED	true
+bk-chosen	serve	BALANCED
+bk-order	serve		relay resolver library (external_port)0 (external_port)1 (external_port)2
+task	3	Layer size calculation
+task	3	Hierarchical port position processing
+task	3	Orthogonal edge routing
+task	3	Orthogonally routing hierarchical port edges
+task	3	Edge joining
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_DOWN)
+task	3	Hierarchical port dummy size processing
+task	3	Brandes & Koepf node placement
+bk-size	Session	RIGHTDOWN	115.1
+bk-size	Session	RIGHTUP	124.6
+bk-size	Session	LEFTDOWN	115.1
+bk-size	Session	LEFTUP	124.6
+bk-feasible	Session	BALANCED	true
+bk-chosen	Session	BALANCED
+bk-order	Session		(external_port)0 (external_port)1 (long_edge)0 claude (long_edge)0 (label)1 (long_edge)2 proxy (long_edge)1 srt (long_edge)1 local (long_edge)1 (external_port)0
+task	3	Layer size calculation
+task	3	Hierarchical port position processing
+task	3	Orthogonal edge routing
+task	3	Orthogonally routing hierarchical port edges
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	End label pre-processing
+task	3	Label dummy switching
+task	3	Label side selection (SMART_DOWN)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	454
+bk-size	root	RIGHTUP	454
+bk-size	root	LEFTDOWN	502.1
+bk-size	root	LEFTUP	494.45
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	serve
+bk-order	root	1	(label)0 (label)1 (label)2
+bk-order	root	2	remote Session
+bk-order	root	3	(label)0
+bk-order	root	4	connector
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	End label post-processing
+task	3	Resize child graph to fit parent.
+task	2	Compound graph postprocessor
+case	flowchart/mermaider-db-flow-01-system
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Hierarchical port constraint processing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Hierarchical port constraint processing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Hierarchical port constraint processing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	4	Network simplex
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Hierarchical port constraint processing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	4	Network simplex
+task	4	Network simplex
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Hierarchical port constraint processing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Inverted port preprocessing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	Sources	0 >> 7 Authoring	1 >> 6 Authoring	2 >> 9 Authoring
+sorted-ports	root	Reference	0 >> 8 Authoring
+sorted-ports	root	Authoring	0 >> 1 (label)1	1 >> 1 (label)0	2 >> 1 (long_edge)5	3 >> 1 (long_edge)2	4 >> 1 (long_edge)3	5 >> 1 (long_edge)4	6 << 0 Reference	7 << 2 Sources	8 << 1 Sources	9 << 0 Sources
+sorted-ports	root	Outputs	0 >> 10 Build	1 >> 6 Build	2 >> 8 Build	3 >> 4 Build	4 >> 0 Build	5 >> 3 Build	6 >> 11 Build	7 >> 7 Build	8 >> 2 Build	9 << 0 (long_edge)2	10 << 0 (label)1	11 << 0 (label)0
+sorted-ports	root	Build	0 << 0 (long_edge)3	1 << 0 (long_edge)2	2 << 0 (long_edge)1	3 << 8 Outputs	4 << 7 Outputs	5 << 6 Outputs	6 << 5 Outputs	7 << 4 Outputs	8 << 3 Outputs	9 << 2 Outputs	10 << 1 Outputs	11 << 0 Outputs
+sorted	root	0	Sources Reference
+sorted	root	1	Authoring
+sorted	root	2	(label)0 (label)1 (long_edge)2 (long_edge)3 (long_edge)4 (long_edge)5
+sorted	root	3	Outputs (long_edge)1 (long_edge)2 (long_edge)3
+sorted	root	4	Build
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Hierarchical port dummy size processing
+task	3	Brandes & Koepf node placement
+bk-size	Reference	RIGHTDOWN	66
+bk-size	Reference	RIGHTUP	66
+bk-size	Reference	LEFTDOWN	66
+bk-size	Reference	LEFTUP	66
+bk-feasible	Reference	BALANCED	true
+bk-chosen	Reference	BALANCED
+bk-order	Reference		Catalog (external_port)0
+task	3	Layer size calculation
+task	3	Hierarchical port position processing
+task	3	Orthogonal edge routing
+task	3	Orthogonally routing hierarchical port edges
+task	3	Edge joining
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Hierarchical port dummy size processing
+task	3	Brandes & Koepf node placement
+bk-size	Sources	RIGHTDOWN	45
+bk-size	Sources	RIGHTUP	45
+bk-size	Sources	LEFTDOWN	45
+bk-size	Sources	LEFTUP	45
+bk-feasible	Sources	BALANCED	true
+bk-chosen	Sources	BALANCED
+bk-order	Sources		Repo (external_port)0 (external_port)1 (external_port)2
+task	3	Layer size calculation
+task	3	Hierarchical port position processing
+task	3	Orthogonal edge routing
+task	3	Orthogonally routing hierarchical port edges
+task	3	Edge joining
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Label dummy switching
+task	3	Label side selection (SMART_DOWN)
+task	3	Hierarchical port dummy size processing
+task	3	Brandes & Koepf node placement
+bk-size	Authoring	RIGHTDOWN	146.1
+bk-size	Authoring	RIGHTUP	137.5
+bk-size	Authoring	LEFTDOWN	147.5
+bk-size	Authoring	LEFTUP	137.5
+bk-feasible	Authoring	BALANCED	true
+bk-chosen	Authoring	BALANCED
+bk-order	Authoring		(external_port)0 (external_port)1 (external_port)2 (external_port)3 OpenApi (long_edge)1 Changelog (long_edge)3 (long_edge)0 (label)1 (long_edge)2 (long_edge)3 (long_edge)4 (long_edge)0 DocSet (long_edge)2 (external_port)0 (external_port)1 (external_port)2 (external_port)3 (external_port)4 (external_port)5
+task	3	Layer size calculation
+task	3	Hierarchical port position processing
+task	3	Orthogonal edge routing
+task	3	Orthogonally routing hierarchical port edges
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Hierarchical port dummy size processing
+task	3	Brandes & Koepf node placement
+bk-size	Build	RIGHTDOWN	236.5
+bk-size	Build	RIGHTUP	236.5
+bk-size	Build	LEFTDOWN	290.65
+bk-size	Build	LEFTUP	289.48
+bk-feasible	Build	BALANCED	true
+bk-chosen	Build	BALANCED
+bk-order	Build		(external_port)0 (external_port)1 (external_port)2 (external_port)3 (external_port)4 (external_port)5 (external_port)6 (external_port)7 (external_port)8 (external_port)9 (external_port)10 (external_port)11 Isolated Assembler Codex
+task	3	Layer size calculation
+task	3	Hierarchical port position processing
+task	3	Orthogonal edge routing
+task	3	Orthogonally routing hierarchical port edges
+task	3	Edge joining
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Hierarchical port dummy size processing
+task	3	Brandes & Koepf node placement
+bk-size	Outputs	RIGHTDOWN	259.1
+bk-size	Outputs	RIGHTUP	233.5
+bk-size	Outputs	LEFTDOWN	259.1
+bk-size	Outputs	LEFTUP	233.5
+bk-feasible	Outputs	BALANCED	true
+bk-chosen	Outputs	BALANCED
+bk-order	Outputs		(external_port)0 (external_port)1 (external_port)2 SpecIndex Notes (long_edge)0 Links (long_edge)2 Search Site (external_port)0 (external_port)1 (external_port)2 (external_port)3 (external_port)4 (external_port)5 (external_port)6 (external_port)7 (external_port)8
+task	3	Layer size calculation
+task	3	Hierarchical port position processing
+task	3	Orthogonal edge routing
+task	3	Orthogonally routing hierarchical port edges
+task	3	Edge joining
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	End label pre-processing
+task	3	Label dummy switching
+task	3	Label side selection (SMART_DOWN)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	493.8
+bk-size	root	RIGHTUP	603.2
+bk-size	root	LEFTDOWN	461.5
+bk-size	root	LEFTUP	531.5
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	Sources Reference
+bk-order	root	1	Authoring
+bk-order	root	2	(label)0 (long_edge)1 (label)2 (long_edge)3 (long_edge)4 (long_edge)5
+bk-order	root	3	(long_edge)0 Outputs (long_edge)2 (long_edge)3
+bk-order	root	4	Build
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	End label post-processing
+task	3	Resize child graph to fit parent.
+task	2	Compound graph postprocessor
+case	flowchart/mermaider-rfc-build-flow
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Hierarchical port constraint processing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Hierarchical port constraint processing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Label dummy insertions
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Inverted port preprocessing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	repos	0 >> 1 (long_edge)2	1 >> 1 (long_edge)3	2 >> 1 (label)1
+sorted-ports	root	config	0 >> 1 v1SiteNav	1 >> 1 v2SiteNav
+sorted-ports	root	v1SiteNav	0 >> 1 v1Map	1 << 0 config	2 << 0 (long_edge)0
+sorted-ports	root	v2SiteNav	0 >> 1 v2Map	1 << 1 config	2 << 0 (label)2	3 << 0 (long_edge)1
+sorted-ports	root	v1Map	0 >> 2 valV1	1 << 0 v1SiteNav
+sorted-ports	root	v2Map	0 >> 2 valV2	1 << 0 v2SiteNav
+sorted-ports	root	valV1	0 >> 1 (label)3	1 >> 1 (label)2	2 << 0 v1Map
+sorted-ports	root	valV2	0 >> 1 (label)0	1 >> 1 (label)1	2 << 0 v2Map
+sorted-ports	root	errV1	0 << 0 (label)0
+sorted-ports	root	errV2	0 << 0 (label)2
+sorted-ports	root	flag	0 >> 1 (label)0	1 >> 1 (label)1	2 << 0 (label)3	3 << 0 (label)1
+sorted-ports	root	emitV1	0 << 0 (label)0
+sorted-ports	root	emitV2	0 << 0 (label)1
+sorted	root	0	repos
+sorted	root	1	(long_edge)0 (long_edge)1 (label)2 config
+sorted	root	2	v1SiteNav v2SiteNav
+sorted	root	3	v1Map v2Map
+sorted	root	4	valV1 valV2
+sorted	root	5	(label)0 (label)1 (label)2 (label)3
+sorted	root	6	errV1 errV2 flag
+sorted	root	7	(label)0 (label)1
+sorted	root	8	emitV1 emitV2
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Hierarchical port dummy size processing
+task	3	Brandes & Koepf node placement
+bk-size	config	RIGHTDOWN	354
+bk-size	config	RIGHTUP	354
+bk-size	config	LEFTDOWN	354
+bk-size	config	LEFTUP	354
+bk-feasible	config	BALANCED	true
+bk-chosen	config	BALANCED
+bk-order	config		navYml navV2Yml (external_port)0 (external_port)1
+task	3	Layer size calculation
+task	3	Hierarchical port position processing
+task	3	Orthogonal edge routing
+task	3	Orthogonally routing hierarchical port edges
+task	3	Edge joining
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Hierarchical port dummy size processing
+task	3	Brandes & Koepf node placement
+bk-size	repos	RIGHTDOWN	354
+bk-size	repos	RIGHTUP	354
+bk-size	repos	LEFTDOWN	354
+bk-size	repos	LEFTUP	354
+bk-feasible	repos	BALANCED	true
+bk-chosen	repos	BALANCED
+bk-order	repos		docsetV1 docsetV2 (external_port)0 (external_port)1 (external_port)2
+task	3	Layer size calculation
+task	3	Hierarchical port position processing
+task	3	Orthogonal edge routing
+task	3	Orthogonally routing hierarchical port edges
+task	3	Edge joining
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	End label pre-processing
+task	3	Label dummy switching
+task	3	Label side selection (SMART_UP)
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	697.0602162679037
+bk-size	root	RIGHTUP	789.5467748006186
+bk-size	root	LEFTDOWN	866.5467748006186
+bk-size	root	LEFTUP	789.5467748006186
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	repos
+bk-order	root	1	(long_edge)0 config (label)2 (long_edge)3
+bk-order	root	2	v1SiteNav v2SiteNav
+bk-order	root	3	v1Map v2Map
+bk-order	root	4	valV1 valV2
+bk-order	root	5	(label)0 (label)1 (label)2 (label)3
+bk-order	root	6	errV1 flag errV2
+bk-order	root	7	(label)0 (label)1
+bk-order	root	8	emitV2 emitV1
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	End label post-processing
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Compound graph postprocessor
+case	flowchart/parser-subgraph-037
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Graph transformation (TO_INPUT_DIRECTION)
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	myTitle
+sorted-ports	root	A	0 >> 0 B
+sorted-ports	root	B	0 << 0 A
+sorted	root	0	myTitle A
+sorted	root	1	B
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Brandes & Koepf node placement
+bk-size	myTitle	RIGHTDOWN	354
+bk-size	myTitle	RIGHTUP	354
+bk-size	myTitle	LEFTDOWN	354
+bk-size	myTitle	LEFTUP	354
+bk-feasible	myTitle	BALANCED	true
+bk-chosen	myTitle	BALANCED
+bk-order	myTitle		b a c e
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	594
+bk-size	root	RIGHTUP	594
+bk-size	root	LEFTDOWN	594
+bk-size	root	LEFTUP	594
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	myTitle A
+bk-order	root	1	B
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Graph transformation (TO_INTERNAL_LTR)
+task	2	Compound graph postprocessor
 case	requirement/e2e-requirement-nightly-check-a-complex-diagram-with-multiple-requirements-and-elements-neo-look-neo-dark-theme
 layout	1
 task	0	Recursive Graph Layout
@@ -1504,6 +2832,71 @@ task	3	Layer size calculation
 task	3	Orthogonal edge routing
 task	3	Edge joining
 task	3	Label dummy removal
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	2	Compound graph postprocessor
+case	usecase/parser-usecase-parser-053
+layout	1
+task	0	Recursive Graph Layout
+task	1	Layered layout
+task	2	Compound graph preprocessor
+task	2	Recursive hierarchical layout
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	4	Network simplex
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Edge and layer constraint edge reversal
+task	3	Depth-first cycle removal
+task	3	Layer constraint preprocessing
+task	3	Network simplex layering
+task	4	Network simplex
+task	3	Layer constraint postprocessing
+task	3	Edge splitting
+task	3	Port side processing
+task	3	Port order processing
+task	3	Sort By Input Model NODES_AND_EDGES
+sorted-ports	root	Authentication_System
+sorted	root	0	Authentication_System
+task	3	Minimize Crossings BARYCENTER
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Brandes & Koepf node placement
+bk-size	Authentication_System	RIGHTDOWN	384
+bk-size	Authentication_System	RIGHTUP	384
+bk-size	Authentication_System	LEFTDOWN	384
+bk-size	Authentication_System	LEFTUP	384
+bk-feasible	Authentication_System	BALANCED	true
+bk-chosen	Authentication_System	BALANCED
+bk-order	Authentication_System		Report Admin User Login
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
+task	3	Sort end labels
+task	3	Restoring reversed edges
+task	3	Resize child graph to fit parent.
+task	3	Layer constraint edge reversal
+task	3	Node and Port Label Placement and Node Sizing
+task	3	Node margin calculation
+task	3	Brandes & Koepf node placement
+bk-size	root	RIGHTDOWN	456
+bk-size	root	RIGHTUP	456
+bk-size	root	LEFTDOWN	456
+bk-size	root	LEFTUP	456
+bk-feasible	root	BALANCED	true
+bk-chosen	root	BALANCED
+bk-order	root	0	Authentication_System
+task	3	Layer size calculation
+task	3	Orthogonal edge routing
+task	3	Edge joining
 task	3	Sort end labels
 task	3	Restoring reversed edges
 task	3	Resize child graph to fit parent.

@@ -3,17 +3,20 @@ using SplashTheMusical.Layout.Rrk;
 namespace SplashTheMusical.Conformance;
 
 /// <summary>
-/// The order of <see cref="LayerSweepCrossingMinimizer"/> on every flat recorded ELK call that ELK Layered lays out,
+/// The order of <see cref="LayerSweepCrossingMinimizer"/> on every recorded ELK call that ELK Layered lays out,
 /// third-party cases included, against the order <c>BKNodePlacer</c> logs. The driver of <see cref="ElkLayered"/> lays
-/// the call out from its input up to P3, which gives ELK's layers, and every layer must then hold ELK's nodes in ELK's
-/// order. The flat cases of #418, whose order changes with <c>randomSeed</c>, must also follow ELK at the seeds 2 to 9
-/// of <c>Fixtures/elk-seeds</c>, which <c>mise run elk-seeds</c> writes with <c>elk-probe.mjs --option randomSeed=N</c>.
+/// the call out from its input, which gives ELK's layers, and every layer must then hold ELK's nodes in ELK's order: a
+/// flat call's after P3, and each graph of a nested call's run as <c>BKNodePlacer</c> reads it. The cases of #418, whose
+/// order changes with <c>randomSeed</c>, must also follow ELK at the seeds 2 to 9 of <c>Fixtures/elk-seeds</c>, which
+/// <c>mise run elk-seeds</c> writes with <c>elk-probe.mjs --option randomSeed=N</c>.
 /// </summary>
 /// <remarks>
 /// The log names a dummy by its type and its index in its layer. Between P3 and <c>BKNodePlacer</c> only
 /// <c>LabelDummySwitcher</c> moves nodes on a flat call: it swaps a label dummy with a long-edge dummy of the same edge.
-/// So on a call whose log runs it, a dummy of either type matches a dummy of either type. The test reads no lines of
-/// <c>Fixtures/rrk-exact.txt</c>, and fails on any call whose order differs.
+/// So on a call whose log runs it, a dummy of either type matches a dummy of either type. A nested call is compared after
+/// <c>BKNodePlacer</c>, so its dummies match by type. ELK logs a nested graph's nodes as one list in layer order, and the
+/// root's by layer. The components of a separate run are held by <see cref="RrkSeparateTests"/>. The test reads no
+/// lines of <c>Fixtures/rrk-exact.txt</c>, and fails on any call whose order differs.
 /// </remarks>
 public sealed class RrkOrderTests
 {
@@ -42,11 +45,36 @@ public sealed class RrkOrderTests
 	}
 
 	[Test]
-	public void TheFlatCasesOf418FollowElkAtSeeds2To9()
+	public void EveryLayerOfEveryGraphOfEveryNestedCallIsInElksOrder()
+	{
+		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
+		var problems = new List<string>();
+		var nested = 0;
+		var graphs = 0;
+		foreach (var (name, record) in RrkCall.Records())
+		{
+			var call = new RrkCall(record);
+			if (!IsNested(call))
+				continue;
+			nested++;
+			var (compared, difference) = NestedDifference(call, logs.GetValueOrDefault((name, record.Number)));
+			graphs += compared;
+			if (difference is not null)
+				problems.Add($"{name} layout {record.Number}: {difference}");
+		}
+
+		nested.Should().BeGreaterThan(0);
+		graphs.Should().BeGreaterThan(nested);
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} of {nested} nested calls differ, {graphs} graphs compared");
+	}
+
+	[Test]
+	public void TheCasesOf418FollowElkAtSeeds2To9()
 	{
 		var records = RrkCall.Records().ToLookup(r => r.Name);
 		var problems = new List<string>();
 		var calls = 0;
+		var nested = 0;
 		HashSet<string>? cases = null;
 		foreach (var seed in Seeds)
 		{
@@ -58,18 +86,78 @@ public sealed class RrkOrderTests
 			{
 				var record = records[log.Case].Single(r => r.Record.Number == log.Number).Record;
 				var call = new RrkCall(record) { RandomSeed = seed };
-				IsFlat(call).Should().BeTrue($"{log.Case} is not flat");
 				calls++;
-				if (Difference(call, log) is { } difference)
+				string? difference;
+				if (IsNested(call))
+				{
+					nested++;
+					difference = NestedDifference(call, log).Difference;
+				}
+				else
+				{
+					IsFlat(call).Should().BeTrue($"{log.Case} is neither flat nor nested");
+					difference = Difference(call, log);
+				}
+
+				if (difference is not null)
 					problems.Add($"{log.Case} layout {log.Number} at seed {seed}: {difference}");
 			}
 		}
 
 		calls.Should().BeGreaterThan(0);
+		nested.Should().BeGreaterThan(0);
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} of {calls} calls differ");
 	}
 
+	/// <summary>
+	/// Every case of <c>elk-order.txt</c>, which lists the cases the current engine orders unlike ELK, has ELK's order with
+	/// the new engine on each of its calls.
+	/// </summary>
+	[Test]
+	public void EveryCaseOfElkOrderTxtIsInElksOrder()
+	{
+		var listed = File.ReadLines(Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", "Fixtures", "elk-order.txt"))
+			.Where(l => l.Length > 0 && l[0] != '#' && !l.Contains(' ', StringComparison.Ordinal))
+			.ToHashSet(StringComparer.Ordinal);
+		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
+		var problems = new List<string>();
+		var seen = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var (name, record) in RrkCall.Records())
+		{
+			if (!listed.Contains(name))
+				continue;
+			seen.Add(name);
+			var call = new RrkCall(record);
+			var log = logs.GetValueOrDefault((name, record.Number));
+			var difference = IsNested(call) ? NestedDifference(call, log).Difference : IsFlat(call) ? Difference(call, log) : "neither flat nor nested";
+			if (difference is not null)
+				problems.Add($"{name} layout {record.Number}: {difference}");
+		}
+
+		listed.Count.Should().BeGreaterThan(0);
+		VerifyEquivalent(seen, listed);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+	}
+
+	[Test]
+	public void ANestedOrderOffElksIsReported()
+	{
+		var (name, record) = RrkCall.Records().First(r => r.Name == "flowchart/parser-subgraph-037");
+		var log = ElkLogs.All().First(l => l.Case == name && l.Number == record.Number);
+		var call = new RrkCall(record) { RandomSeed = 2 };
+		var seed2 = ElkLogs.Read(Path.Combine(SeedsFolder, "2.txt")).First(l => l.Case == name && l.Number == record.Number);
+		var own = NestedDifference(call, seed2);
+		own.Difference.Should().BeNull();
+
+		var (_, difference) = NestedDifference(new RrkCall(record) { RandomSeed = 2 }, log);
+		NotNull(difference);
+		difference.Should().Contain("graph of myTitle");
+	}
+
 	private static string SeedsFolder => Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", "Fixtures", "elk-seeds");
+
+	/// <summary>Whether the call has a container, as the design counts nested calls.</summary>
+	private static bool IsNested(RrkCall call) => call.Input.Root.Children.Any(n => n.Children.Count > 0);
 
 	private static bool IsFlat(RrkCall call)
 	{
@@ -109,6 +197,104 @@ public sealed class RrkOrderTests
 			}
 		});
 		return difference;
+	}
+
+	/// <summary>
+	/// Lays the call out up to <c>BKNodePlacer</c> and compares each graph of each run that includes its children, as
+	/// <c>BKNodePlacer</c> reads it, with the order the log places for that graph. Returns the number of graphs compared
+	/// and the first difference, or null.
+	/// </summary>
+	private static (int Compared, string? Difference) NestedDifference(RrkCall call, ElkLog? log)
+	{
+		if (log is null)
+			return (0, "no log");
+		var model = call.Scratch.Model;
+		var layered = call.Scratch.Layered;
+		var placements = log.Tasks.Select(t => t.Placement).OfType<ElkLogPlacement>().ToList();
+		var seen = new Dictionary<int, List<List<string>>>();
+		var compared = 0;
+		string? difference = null;
+		layered.Observe((graph, processor) =>
+		{
+			if (processor == LayoutProcessor.BKNodePlacer)
+				seen[graph] = Layers(call, graph);
+		});
+		try
+		{
+			call.Drive(LayoutProcessor.BKNodePlacer, (run, top) =>
+			{
+				if (call.Scratch.Graph.Hierarchy(run) == HierarchyHandling.SeparateChildren)
+				{
+					seen.Clear();
+					return;
+				}
+
+				foreach (var (graph, own) in seen.OrderBy(g => g.Key))
+				{
+					if (difference is not null)
+						break;
+					var id = model.ParentNode(graph) < 0 ? (run == 0 ? call.Input.Root.Id : call.Nodes[run].Id) : call.Nodes[model.GraphOrigin(graph)].Id;
+					var logged = placements.Where(p => p.Graph == id).ToList();
+					if (logged.Count != 1)
+					{
+						difference = $"the log places the graph of {id} {logged.Count} times";
+						break;
+					}
+
+					compared++;
+					var placement = logged[0];
+					var elk = placement.IsSplit
+						? placement.Order.Select(l => l.Select(n => n.ToString()).ToList()).ToList()
+						: [placement.Order.SelectMany(l => l).Select(n => n.ToString()).ToList()];
+					var mine = placement.IsSplit ? own : [own.SelectMany(l => l).ToList()];
+					if (mine.Count != elk.Count)
+						difference = $"graph of {id} has {mine.Count} layers, not {elk.Count}";
+					for (var l = 0; l < mine.Count && difference is null; l++)
+					{
+						if (!mine[l].SequenceEqual(elk[l]))
+							difference = $"graph of {id}{(placement.IsSplit ? $" layer {l}" : "")} is [{string.Join(' ', mine[l])}], not [{string.Join(' ', elk[l])}]";
+					}
+				}
+
+				seen.Clear();
+			});
+		}
+		finally
+		{
+			layered.StopObserving();
+		}
+
+		return (compared, difference);
+	}
+
+	/// <summary>The graph's layers as ELK logs them: a node by its id, a dummy by its type and its index in its layer.</summary>
+	private static List<List<string>> Layers(RrkCall call, int graph)
+	{
+		var model = call.Scratch.Model;
+		var lists = model.Lists;
+		var layers = model.Layers(graph);
+		var order = new List<List<string>>();
+		for (var l = 0; l < lists.Count(layers); l++)
+		{
+			var nodes = model.LayerNodes(lists.Get(layers, l));
+			var layer = new List<string>();
+			for (var i = 0; i < lists.Count(nodes); i++)
+			{
+				var node = lists.Get(nodes, i);
+				layer.Add(model.TypeOf(node) switch
+				{
+					NodeType.Normal => call.Nodes[model.NodeOrigin(node)].Id,
+					NodeType.LongEdge => $"(long_edge){i}",
+					NodeType.Label => $"(label){i}",
+					NodeType.ExternalPort => $"(external_port){i}",
+					var other => $"({other}){i}",
+				});
+			}
+
+			order.Add(layer);
+		}
+
+		return order;
 	}
 
 	private static string Name(RrkCall call, int node, bool switched)
