@@ -12,8 +12,8 @@ namespace SplashTheMusical.Conformance;
 /// The place along the side is the port's position and anchor within its node, which <c>LabelAndNodeSizeProcessor</c>
 /// gives each port from the node's ports in their order, so it holds the order. It is compared with the recorded end less
 /// the recorded node's corner, to within <see cref="Tolerance"/>, because ELK adds the node's place and the port's in
-/// turn. The node's place itself waits for <c>SelfLoopRouter</c>, which widens its margins. A nested call waits for the
-/// nested runs, whose layers the driver does not make yet.
+/// turn. The node's place itself waits for <c>SelfLoopRouter</c>, which widens its margins. A nested call waits for row
+/// 24, because the driver does not yet run P3 on a nested run.
 /// </remarks>
 public sealed class RrkSelfLoopTests
 {
