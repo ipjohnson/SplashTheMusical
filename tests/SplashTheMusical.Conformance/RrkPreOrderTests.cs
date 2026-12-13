@@ -124,7 +124,7 @@ public sealed class RrkPreOrderTests
 	}
 
 	/// <summary>The first layer whose nodes differ from the log's, by id for a real node and by type for a dummy, or null.</summary>
-	private static string? LayerDifference(RrkCall call, ElkLogSorted sorted, int top)
+	internal static string? LayerDifference(RrkCall call, ElkLogSorted sorted, int top)
 	{
 		var model = call.Scratch.Model;
 		var layers = Items(model, model.Layers(top));
@@ -142,7 +142,7 @@ public sealed class RrkPreOrderTests
 	}
 
 	/// <summary>The first node whose ports, as ELK logs them when it sorts them, differ from the log's, or null.</summary>
-	private static string? PortDifference(RrkCall call, ElkLogSorted sorted)
+	internal static string? PortDifference(RrkCall call, ElkLogSorted sorted)
 	{
 		var model = call.Scratch.Model;
 		var sorter = call.Scratch.Layered.SortByInputModel;
