@@ -52,7 +52,6 @@ bends	state/mermaider-agentdriver-ledger-5
 bug #422
 bends	flowchart/docs-flowchart-007
 bends	flowchart/docs-flowchart-101
-bends	flowchart/e2e-flowchart-nightly-check-elk-container-algorithms-elk-box-layout-with-edges
 bends	flowchart/e2e-flowchart-nightly-check-elk-container-algorithms-elk-rectpacking-layout-with-edges
 bends	flowchart/e2e-flowchart-nightly-check-handdrawn-should-render-a-flowchart-full-of-icons
 bends	flowchart/e2e-flowchart-nightly-check-shape-themes-05-connect-all-shapes-with-each-other

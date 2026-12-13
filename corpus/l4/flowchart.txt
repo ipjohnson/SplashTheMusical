@@ -193,9 +193,9 @@ flowchart/e2e-flowchart-nightly-check-dagre-with-styling-and-classes-2	pass
 flowchart/e2e-flowchart-nightly-check-dagre-with-styling-and-classes	pass
 flowchart/e2e-flowchart-nightly-check-dagre-wrapping-long-text-with-a-new-line-2	pass
 flowchart/e2e-flowchart-nightly-check-dagre-wrapping-long-text-with-a-new-line	pass
-flowchart/e2e-flowchart-nightly-check-elk-container-algorithms-elk-box-layout-with-edges	fail
+flowchart/e2e-flowchart-nightly-check-elk-container-algorithms-elk-box-layout-with-edges	pass
 flowchart/e2e-flowchart-nightly-check-elk-container-algorithms-elk-rectpacking-layout-with-edges	fail
-flowchart/e2e-flowchart-nightly-check-elk-container-algorithms-elk-subgraph-with-box-algorithm	fail
+flowchart/e2e-flowchart-nightly-check-elk-container-algorithms-elk-subgraph-with-box-algorithm	pass
 flowchart/e2e-flowchart-nightly-check-handdrawn-01-fdh39-should-render-a-flowchart-when-usemaxwidth-is-false	pass
 flowchart/e2e-flowchart-nightly-check-handdrawn-02-fdh38-should-render-a-flowchart-when-usemaxwidth-is-true-default	pass
 flowchart/e2e-flowchart-nightly-check-handdrawn-03-fdh49-should-add-edge-animation	pass

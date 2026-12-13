@@ -42,6 +42,14 @@ internal static class ElkLayeredInput
 					own.TryGetValue("elk.spacing.portsSurrounding", out var ports) ? Padding(ports).Top : 0,
 					own.TryGetValue("nodeSize.minimum", out var minimum) ? Pair(minimum) : null,
 					own.ContainsKey("nodeLabels.placement") && headers.TryGetValue(node.Id, out var label) ? (label.Width ?? 0, label.Height ?? 0) : null);
+				if (own.GetValueOrDefault("elk.algorithm") == "elk.box")
+				{
+					graph = new LayeredBoxOptions(
+						graph,
+						Number(own, "elk.aspectRatio"),
+						own.GetValueOrDefault("elk.expandNodes") == "true",
+						own.TryGetValue("elk.contentAlignment", out var alignment) ? Alignment(alignment) : LayeredContentAlignment.TopLeft);
+				}
 			}
 
 			return new LayeredNode(
@@ -119,6 +127,19 @@ internal static class ElkLayeredInput
 		"LEFT" => LayeredDirection.Left,
 		_ => LayeredDirection.Down,
 	};
+
+	/// <summary>A value such as <c>H_CENTER V_TOP</c>.</summary>
+	private static LayeredContentAlignment Alignment(string value) =>
+		value.Split([' ', ',', '[', ']'], StringSplitOptions.RemoveEmptyEntries).Aggregate(LayeredContentAlignment.None, (all, word) => all | word switch
+		{
+			"V_TOP" => LayeredContentAlignment.VTop,
+			"V_CENTER" => LayeredContentAlignment.VCenter,
+			"V_BOTTOM" => LayeredContentAlignment.VBottom,
+			"H_LEFT" => LayeredContentAlignment.HLeft,
+			"H_CENTER" => LayeredContentAlignment.HCenter,
+			"H_RIGHT" => LayeredContentAlignment.HRight,
+			_ => throw new FormatException($"The content alignment '{word}' is not ELK's."),
+		});
 
 	private static double? Number(Dictionary<string, string> options, string key) =>
 		options.TryGetValue(key, out var value) ? double.Parse(value, CultureInfo.InvariantCulture) : null;
