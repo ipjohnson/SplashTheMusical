@@ -1,4 +1,5 @@
 using System.Globalization;
+using SplashTheMusical.Layout.Layered;
 
 namespace SplashTheMusical.Conformance;
 
@@ -22,8 +23,15 @@ internal sealed record CandidateLayout(
 	IReadOnlyList<IReadOnlyList<string>>? Layers = null);
 
 /// <summary>A layout's score on the four measures. Each failure is null when the measure passes.</summary>
-internal sealed record ElkLayoutScore(string? LayerFailure, string? OrderFailure, string? BoxFailure, string? BendFailure)
+/// <param name="Exact">
+/// Whether the boxes and bends measures were scored as "Same numbers", as <see cref="ElkLayoutComparer.ScoreExact"/>
+/// scores the layered engine: every box and label box, and every route's container and points, equal to ELK's.
+/// </param>
+internal sealed record ElkLayoutScore(string? LayerFailure, string? OrderFailure, string? BoxFailure, string? BendFailure, bool Exact = false)
 {
+	/// <summary>"Same numbers": an exact score whose boxes and routes have every number of ELK's.</summary>
+	public bool SameNumbers => Exact && BoxesOverlap && SameBends;
+
 	public bool SameLayers => LayerFailure is null;
 
 	public bool SameOrder => OrderFailure is null;
@@ -48,6 +56,9 @@ internal sealed record ElkLayoutScore(string? LayerFailure, string? OrderFailure
 /// </list>
 /// ELK gives no layers, so they are read from its coordinates. Along the layout direction, a layer is a maximal run of
 /// leaves whose extents overlap, and its order is the leaves' order across the layout direction by their centres.
+/// The dagre port and Mermaider's Sugiyama are scored so. The layered engine, a port of ELK, is held to ELK's numbers:
+/// <see cref="ScoreExact"/> scores its boxes and bends as "Same numbers", and <see cref="Exact"/> names the first number
+/// of its layout that differs from the recording.
 /// </summary>
 internal static class ElkLayoutComparer
 {
@@ -117,6 +128,80 @@ internal static class ElkLayoutComparer
 
 		var root = places.TryGetValue(graph.Root, out var r) ? r : new ElkPlace(graph.Root, null, 0, 0, double.NaN, double.NaN);
 		return new CandidateLayout(root.Width, root.Height, boxes, edges);
+	}
+
+	/// <summary>
+	/// The layered engine's layout of a recorded call, scored with its layers and order read from its boxes as
+	/// <see cref="Score(ElkInputGraph, CandidateLayout, CandidateLayout)"/> reads them, and its boxes and bends as
+	/// "Same numbers": the boxes measure fails on the first node or label box that differs from ELK's, and the bends
+	/// measure on the first route whose container or points differ.
+	/// </summary>
+	/// <param name="elk">ELK's layout of the call, as <see cref="ElkLayout"/> gives it.</param>
+	/// <param name="recorded">ELK's layout of the call in the engine's shape, as <c>ElkDrawing.Result</c> gives it.</param>
+	public static ElkLayoutScore ScoreExact(ElkInputGraph graph, CandidateLayout elk, LayeredLayout recorded, LayeredLayout layout)
+	{
+		var read = Score(graph, elk, ElkLayeredInput.Candidate(graph.Input, layout));
+		return new ElkLayoutScore(read.LayerFailure, read.OrderFailure, BoxesExact(layout, recorded), RoutesExact(layout, recorded), Exact: true);
+	}
+
+	/// <summary>
+	/// "Same numbers": the first number in which the engine's layout differs from <paramref name="recorded"/>, with both
+	/// values, or null when every box, route point and label box is equal. The recordings write each number as
+	/// JavaScript's <c>String</c> writes it, which round-trips, so a number compares with <c>==</c>.
+	/// </summary>
+	public static string? Exact(LayeredLayout actual, LayeredLayout recorded) => BoxesExact(actual, recorded) ?? RoutesExact(actual, recorded);
+
+	/// <summary>The first node box or edge label box of the layout that differs from <paramref name="recorded"/>, or null.</summary>
+	public static string? BoxesExact(LayeredLayout actual, LayeredLayout recorded)
+	{
+		foreach (var (id, box) in recorded.Nodes)
+		{
+			if (!actual.Nodes.TryGetValue(id, out var own))
+				return $"no box of {id}";
+			if (BoxDifference(own, box) is { } difference)
+				return $"{id}: {difference}";
+		}
+
+		if (actual.Nodes.Keys.FirstOrDefault(id => !recorded.Nodes.ContainsKey(id)) is { } extra)
+			return $"a box of {extra}, which the recording does not have";
+
+		foreach (var (id, route) in recorded.Edges)
+		{
+			if (!actual.Edges.TryGetValue(id, out var own))
+				continue;
+			if (own.Labels.Count != route.Labels.Count)
+				return $"{id} has {own.Labels.Count} labels, not {route.Labels.Count}";
+			for (var i = 0; i < route.Labels.Count; i++)
+			{
+				if (BoxDifference(own.Labels[i], route.Labels[i]) is { } difference)
+					return $"label {i} of {id}: {difference}";
+			}
+		}
+
+		return null;
+	}
+
+	/// <summary>The first route of the layout whose container or points differ from <paramref name="recorded"/>, or null.</summary>
+	public static string? RoutesExact(LayeredLayout actual, LayeredLayout recorded)
+	{
+		foreach (var (id, route) in recorded.Edges)
+		{
+			if (!actual.Edges.TryGetValue(id, out var own))
+				return $"no route of {id}";
+			if (own.Container != route.Container)
+				return $"{id} is in {own.Container}, not {route.Container}";
+			if (own.Points.Count != route.Points.Count)
+				return $"{id} has {own.Points.Count} points, not {route.Points.Count}";
+			for (var i = 0; i < route.Points.Count; i++)
+			{
+				if (own.Points[i].X != route.Points[i].X || own.Points[i].Y != route.Points[i].Y)
+					return $"point {i} of {id} is {Point(own.Points[i])}, not {Point(route.Points[i])}";
+			}
+		}
+
+		return actual.Edges.Keys.FirstOrDefault(id => !recorded.Edges.ContainsKey(id)) is { } more
+			? $"a route of {more}, which the recording does not have"
+			: null;
 	}
 
 	public static ElkLayoutScore Score(ElkInputGraph graph, CandidateLayout expected, CandidateLayout actual)
@@ -350,4 +435,14 @@ internal static class ElkLayoutComparer
 	}
 
 	private static string Text(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
+
+	private static string? BoxDifference(LayeredBox own, LayeredBox recorded) =>
+		own.X == recorded.X && own.Y == recorded.Y && own.Width == recorded.Width && own.Height == recorded.Height
+			? null
+			: $"{Box(own)}, not {Box(recorded)}";
+
+	private static string Box(LayeredBox box) =>
+		string.Create(CultureInfo.InvariantCulture, $"({box.X:R}, {box.Y:R}, {box.Width:R}, {box.Height:R})");
+
+	private static string Point(LayeredPoint point) => string.Create(CultureInfo.InvariantCulture, $"({point.X:R}, {point.Y:R})");
 }

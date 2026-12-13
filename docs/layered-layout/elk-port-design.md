@@ -809,3 +809,26 @@ randomized tries with their crossing counts take most of the layout. `nodes-100`
 scratch, from the model order sort of its one layer. Every other row, `graph-1000` and the three recorded flowcharts
 without a reused scratch among them, is within the dagre port's time. The ratios are those of two runs on a shared
 macOS machine, the larger of the two for each row, and CI's `benchmarks` job judges them on its own runner.
+
+Row 29 met its target: `LayeredEngine.Run` runs the new engine whole through `RrkLayered.Run`, and 3,057 of the 3,059
+layered calls, third-party cases included, have ELK's numbers, 99.9%. The other 2 ask for `elk.rectpacking`, which the
+port leaves out, as [elk.box and elk.rectpacking](#elkbox-and-elkrectpacking) says: `agentflow/docs-agentflow-012`
+under #687, and the flowchart nightly case of `elk.rectpacking` out of scope. `rrk-exact.txt` lists them for
+`ElkEngineTests`, which holds the share to 90% and every other case to ELK's numbers. The folder `Layered` keeps only
+the public shape, `LayeredEngine`, `LayeredInput` and `LayeredLayout`. Its stages, `LayeredScratch`, `RrkBoxRuns`,
+`ElkEngineEntries`, `NestedOrderSpikes`, `LayeredHandles` and their tests are deleted. `ElkLayoutComparer.ScoreExact`
+scores the engine's boxes and bends as "Same numbers", the boxes measure on every node and label box and the bends
+measure on every route's points, and `Score` keeps the overlap and bend measures for the dagre port and Mermaider's
+Sugiyama. `elk-order.txt` lists no case, and `elk-layers-and-bends.txt` and `elk-placement.txt` the `elk.rectpacking`
+calls. The glue refuses with `LayeredException` the input `LayeredGraph.Build` refused, fills `RrkGraph` from an
+explicit stack, so that a tree 2,500 containers deep takes no deep stack, and turns an `InvalidOperationException` of
+the engine, a part of ELK the port does not have, into a `LayeredException`. The engine calls the render's
+`LayoutCheck` between two processors and on every 1,024th iteration of P3's sweep through
+`RrkScratch.StartChecking`, which changes no number. The ledgers lose every entry the current engine's layout caused.
+They gain two requirement cases under #727, which fail L3 when drawn from ELK's recorded result too. Of the issues of
+[today's differences](#todays-differences-as-elks-source-explains-them), #418, #436, #452, #584 and #590 have no case
+left. #602 keeps six shape theme flowcharts. Their layout is ELK's on the recorded input, and their drawing from
+ELK's recorded result passes, but STM's drawing misses an edge's box. So the cause is in the input STM gives the
+engine, which `ElkInputTests` holds only to its tolerance. It was not traced. #643 keeps its four class cases, which have no layered call the
+recordings hold, as mermaid.js repeats a node id in them, and whose leaf `FlowchartElk.EngineInput` gives no graph
+options, so the class is not sized round its label.

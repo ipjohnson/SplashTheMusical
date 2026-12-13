@@ -15,11 +15,6 @@ public class LayoutQualityTests
 		Directory.CreateDirectory(Path.GetDirectoryName(LayoutQuality.FilePath)!);
 		File.WriteAllText(LayoutQuality.FilePath, LayoutQuality.Render(cases, CorpusCheck.PinnedMermaid()));
 		Console.WriteLine($"wrote {LayoutQuality.FilePath}");
-		if (Environment.GetEnvironmentVariable(NestedOrderSpikes.WriteVariable) is { Length: > 0 })
-		{
-			File.WriteAllText(NestedOrderSpikes.FilePath, NestedOrderSpikes.Render(CorpusCheck.CorpusRoot, cases));
-			Console.WriteLine($"wrote {NestedOrderSpikes.FilePath}");
-		}
 	}
 
 	[VerifyTest]
@@ -93,32 +88,4 @@ public class LayoutQualityTests
 		LayoutQuality.Kind(graph, layout, edges["od"], edges["ob"], (10, 10)).Should().Be(CrossingKind.OneContainer);
 		LayoutQuality.Kind(graph, layout, edges["od"], edges["xy"], (10, 10)).Should().Be(CrossingKind.ContainersInRun);
 	}
-
-	[VerifyTest]
-	public void TheSpikesWithoutAPortOrderLayOutAsTheEngine()
-	{
-		foreach (var graph in Graphs("flowchart/mermaider-spec-flowchart-nested-subgraphs", "flowchart/ms-azure-samples-durable-task-extension-for-agent-framework-1"))
-		{
-			Text(NestedOrderSpikes.Candidate(graph, null)).Should().Be(Text(ElkBaseline.Engine(graph)));
-		}
-	}
-
-	[VerifyTest]
-	public void PortsInTheOrderOfTheirOutsideEndsCrossLess()
-	{
-		var graph = Single(Graphs("flowchart/ms-azure-samples-durable-task-extension-for-agent-framework-1"));
-		var today = LayoutQuality.Crossings(ElkBaseline.Engine(graph)).Count;
-
-		var ranked = LayoutQuality.Crossings(NestedOrderSpikes.Iterate(graph, passes: 1, keepFewest: false, keep: true, countPorts: true)).Count;
-
-		ranked.Should().BeLessThan(today);
-	}
-
-	private static List<ElkInputGraph> Graphs(params string[] cases) =>
-		[.. cases.SelectMany(c => ElkRecords.ReadLayered(Path.Combine(CorpusCheck.CorpusRoot, c + ".elk.txt"))).Select(r => new ElkInputGraph(r.Input))];
-
-	private static string Text(CandidateLayout layout) => string.Join(
-		'\n',
-		layout.Boxes.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => $"{p.Key} {p.Value}")
-			.Concat(layout.Edges.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => $"{p.Key} {string.Join(' ', p.Value)}")));
 }

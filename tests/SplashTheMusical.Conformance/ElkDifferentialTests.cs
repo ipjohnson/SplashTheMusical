@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using SplashTheMusical.Layout.Layered;
+using SplashTheMusical.Layout.Rrk;
 
 namespace SplashTheMusical.Conformance;
 
@@ -140,7 +141,7 @@ public class ElkDifferentialTests
 			var input = Input(text);
 			var graph = new ElkInputGraph(input);
 			graph.Clusters.Count.Should().BeGreaterThan(0, text);
-			LayeredGraph.Build(ElkLayeredInput.From(input));
+			RrkLayered.Fill(new RrkGraph(), ElkLayeredInput.From(input), []);
 		}
 	}
 
@@ -333,34 +334,31 @@ public class ElkDifferentialTests
 	}
 
 	[VerifyTest]
-	public void TheCommandLineNamesTheDagrePortTheLayeredEngineOrOneStage()
+	public void TheCommandLineNamesTheDagrePortOrTheLayeredEngine()
 	{
 		ElkDiffTarget.Parse("dagre").Measures.Should().Equal(["layers", "order", "boxes", "bends", ElkDifferential.Error]);
-		ElkDiffTarget.Parse("layered").Measures.Should().Equal([.. ElkDiffTarget.Stages, ElkDifferential.Error]);
-		ElkDiffTarget.Parse("S5").Measures.Should().Equal(["S5", ElkDifferential.Error]);
-		ElkDiffTarget.Parse("S5").Name.Should().Be("layered engine's S5");
-		Throws<ArgumentException>(() => ElkDiffTarget.Parse("S9"));
+		ElkDiffTarget.Parse("layered").Measures.Should().Equal(["layers", "order", "boxes", "bends", ElkDifferential.Error]);
+		ElkDiffTarget.Parse("layered").Name.Should().Be("layered engine");
+		Throws<ArgumentException>(() => ElkDiffTarget.Parse("S5"));
 		Throws<ArgumentException>(() => ElkDiffTarget.Parse("elk"));
 	}
 
+	/// <summary>The layered engine is held to ELK's numbers: a box one unit off fails the boxes measure.</summary>
 	[VerifyTest]
-	public void AStageTargetNamesAFindByTheFirstStageThatFails()
+	public void TheLayeredEngineTargetFailsABoxOffElksNumbers()
 	{
 		var record = Agreeing(ElkDifferential.Generate(1, 0).Text())!;
-		ElkDiffTarget Target(params ElkStageEntry[] entries) => ElkDiffTarget.StageEntries("fake", entries);
-		ElkStageEntry Entry(string stage, bool? passed) => new(stage, "fake " + stage, _ => passed);
+		var graph = new ElkInputGraph(record.Input);
+		var elk = ElkLayoutComparer.ElkLayout(record, graph);
+		var recorded = ElkDrawing.Result(record);
+		var (id, box) = recorded.Nodes.First(p => p.Key != graph.Root);
+		var moved = recorded with { Nodes = recorded.Nodes.ToDictionary(p => p.Key, p => p.Key == id ? box with { X = box.X + 1 } : p.Value) };
 
-		var later = Target(Entry("S3", false), Entry("S2", false), Entry("S1", null)).Difference(record, ["S1", "S2", "S3"]);
-		var outside = Target(Entry("S3", false), Entry("S2", false)).Difference(record, ["S3"]);
-		var passing = Target(Entry("S2", true), Entry("S3", null)).Difference(record, ["S2", "S3"]);
-		var thrown = Target(new ElkStageEntry("S4", "thrower", _ => throw new InvalidOperationException("no ports"))).Difference(record, ["S4"]);
-
-		(later?.Measure).Should().Be("S2");
-		(later?.Failure).Should().Be("Layering, fake S2, fails Same layers");
-		(outside?.Measure).Should().Be("S3");
-		passing.Should().BeNull();
-		(thrown?.Measure).Should().Be("S4");
-		(thrown?.Failure).Should().Be("Ports, thrower, throws InvalidOperationException: no ports");
+		ElkLayoutComparer.ScoreExact(graph, elk, recorded, recorded).SameNumbers.Should().BeTrue();
+		var score = ElkLayoutComparer.ScoreExact(graph, elk, recorded, moved);
+		score.SameNumbers.Should().BeFalse();
+		(score.BoxFailure ?? "").Should().StartWith($"{id}: ");
+		score.SameBends.Should().BeTrue();
 	}
 
 	[VerifyTest]
@@ -372,7 +370,7 @@ public class ElkDifferentialTests
 		}
 
 		using var probe = new ElkProbeProcess(CorpusCheck.RepositoryRoot, TimeSpan.FromSeconds(30));
-		var target = ElkDiffTarget.Layered();
+		var target = ElkDiffTarget.Layered;
 
 		var run = ElkDifferential.Run(10, 2, 1, text => probe.Layout(text, out _), target, target.Measures, 60);
 

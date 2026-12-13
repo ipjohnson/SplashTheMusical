@@ -4,8 +4,8 @@ using SplashTheMusical.Layout.Layered;
 namespace SplashTheMusical.Tests.Layout;
 
 /// <summary>
-/// The layered engine's skeleton. The expected boxes of the nested graphs are ELK's in the recordings named on each
-/// test.
+/// <see cref="LayeredEngine.Run"/>, which runs the port of ELK. The expected boxes of the nested graphs are ELK's in the
+/// recordings named on each test.
 /// </summary>
 public class LayeredEngineTests
 {
@@ -46,7 +46,7 @@ public class LayeredEngineTests
 		}
 	}
 
-	/// <summary>flowchart/docs-flowchart-005: S1 to S8 on a flat graph with an edge.</summary>
+	/// <summary>flowchart/docs-flowchart-005: a flat graph with an edge.</summary>
 	[VerifyTest]
 	public void LaysOutAFlatGraphWithEdges()
 	{
@@ -108,14 +108,20 @@ public class LayeredEngineTests
 		layout.Nodes["demo"].Should().Be(new LayeredBox(12, 12, 198, 99));
 	}
 
+	/// <summary>
+	/// A subgraph whose title is wider than its child, with the minimum size mermaid gives it, in a graph laid out
+	/// <c>DOWN</c>. ELK transposes a node's minimum size with its graph's direction, so
+	/// <c>HierarchicalNodeResizingProcessor</c> bounds the subgraph's height by the minimum width, and leaves its child
+	/// at its padding.
+	/// </summary>
 	[VerifyTest]
-	public void ASubgraphNarrowerThanItsMinimumIsWidenedAroundItsChildren()
+	public void ASubgraphLaidOutDownTakesItsMinimumWidthAsItsHeight()
 	{
-		var subgraph = new LayeredNode("S", 0, 0, [Leaf("a", 20, 20)], Subgraph(100) with { MinimumSize = (108, 100) });
+		var subgraph = new LayeredNode("S", 0, 0, [Leaf("a", 20, 20)], Subgraph(100));
 		var layout = LayeredEngine.Run(Graph(Root, subgraph));
 
-		layout.Nodes["a"].Should().Be(new LayeredBox(44, 48, 20, 20));
-		layout.Nodes["S"].Should().Be(new LayeredBox(12, 12, 108, 100));
+		layout.Nodes["a"].Should().Be(new LayeredBox(24, 48, 20, 20));
+		layout.Nodes["S"].Should().Be(new LayeredBox(28, 12, 68, 110));
 	}
 
 	[VerifyTest]
@@ -125,45 +131,6 @@ public class LayeredEngineTests
 
 		layout.Nodes.Count.Should().Be(1);
 		layout.Nodes["root"].Should().Be(new LayeredBox(0, 0, 0, 0));
-	}
-
-	/// <summary>class/parser-classdiagram-090: the component of Class1 has its only source, Class09, last.</summary>
-	[VerifyTest]
-	public void OrdersComponentsByTheirFirstSource()
-	{
-		var nodes = new[] { "Class1", "Class02", "Class03", "Class04", "Class09" }.Select(id => Leaf(id, 10, 10)).ToArray();
-		var graph = LayeredGraph.Build(new LayeredInput(
-			new LayeredNode("root", 0, 0, nodes, Root),
-			[Edge("Class1", "Class02"), Edge("Class03", "Class04"), Edge("Class09", "Class1")]));
-
-		var components = ConnectedComponents.Run(graph, LayeredGraph.Root).Select(k => string.Join(' ', k.Select(i => graph.Nodes[i].Id))).ToList();
-
-		string.Join(" | ", components).Should().Be("Class03 Class04 | Class1 Class02 Class09");
-	}
-
-	[VerifyTest]
-	public void ACycleWithoutSourcesTakesThePlaceOfItsFirstLeaf()
-	{
-		var graph = LayeredGraph.Build(new LayeredInput(
-			new LayeredNode("root", 0, 0, [Leaf("a", 1, 1), Leaf("b", 1, 1), Leaf("c", 1, 1), Leaf("d", 1, 1)], Root),
-			[Edge("a", "b"), Edge("b", "a"), Edge("d", "c"), Edge("c", "c")]));
-
-		var components = ConnectedComponents.Run(graph, LayeredGraph.Root).Select(k => string.Join(' ', k.Select(i => graph.Nodes[i].Id))).ToList();
-
-		string.Join(" | ", components).Should().Be("a b | c d");
-	}
-
-	[VerifyTest]
-	public void AnEdgeToANestedNodeJoinsTheComponentOfItsSubgraph()
-	{
-		var subgraph = new LayeredNode("S", 0, 0, [Leaf("x", 1, 1)], Subgraph(1));
-		var graph = LayeredGraph.Build(new LayeredInput(
-			new LayeredNode("root", 0, 0, [Leaf("a", 1, 1), Leaf("b", 1, 1), subgraph], Root),
-			[Edge("b", "x")]));
-
-		var components = ConnectedComponents.Run(graph, LayeredGraph.Root).Select(k => string.Join(' ', k.Select(i => graph.Nodes[i].Id))).ToList();
-
-		string.Join(" | ", components).Should().Be("a | b S");
 	}
 
 	[VerifyTest]

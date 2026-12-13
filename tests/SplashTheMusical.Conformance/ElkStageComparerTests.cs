@@ -29,8 +29,8 @@ public class ElkStageComparerTests
 	internal static readonly Lazy<List<(string Case, string Type, IReadOnlyList<ElkStageCase> Calls)>> Corpus =
 		new(() => [.. ElkStageComparer.Cases(CorpusCheck.CorpusRoot)]);
 
-	/// <summary>The spikes, then the engine's stages: the entries of the stage files of <c>mise run stages</c>.</summary>
-	internal static readonly ElkStageEntry[] Entries = [.. ElkStageSpikes.Entries, .. ElkEngineEntries.Entries];
+	/// <summary>The spikes: the entries of the stage files of <c>mise run stages</c>.</summary>
+	internal static readonly ElkStageEntry[] Entries = ElkStageSpikes.Entries;
 
 	internal static readonly Lazy<List<ElkStageOutcome>> Outcomes = new(() => ElkStageComparer.Run(Corpus.Value, Entries));
 

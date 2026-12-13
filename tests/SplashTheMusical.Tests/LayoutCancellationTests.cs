@@ -26,10 +26,10 @@ public class LayoutCancellationTests
 
 	private const string DagrePort = "SplashTheMusical.Layout.Dagre.";
 
-	/// <summary>The layered engine's stage of the ordering.</summary>
-	private const string EngineOrdering = "SplashTheMusical.Layout.Layered.Ordering.";
+	/// <summary>The layered engine's crossing minimisation, ELK's P3.</summary>
+	private const string EngineOrdering = "SplashTheMusical.Layout.Rrk.LayerSweepCrossingMinimizer.";
 
-	private const string Engine = "SplashTheMusical.Layout.Layered.";
+	private const string Engine = "SplashTheMusical.Layout.Rrk.";
 
 	/// <summary>The dense flowchart with <c>layout: dagre</c>, which the dagre port lays out.</summary>
 	private static readonly MermaidDocument Dense = Mermaid.Default.Parse(DenseFlowchart("dagre"), new ParseOptions { Limits = ResourceLimits.Unlimited });

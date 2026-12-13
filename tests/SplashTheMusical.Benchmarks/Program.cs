@@ -16,7 +16,6 @@ return args switch
 	["dagre-phases", .. var files] when files.Length > 0 => DagrePhases.Print(files, Console.Out),
 	["layered", .. var rest] => Layered(Option(rest, "--out") ?? "docs/benchmarks/layered.md", Jobs(rest)),
 	["layered-budget", .. var rest] => LayeredBudgetRun(Jobs(rest), rest.Contains("--bytes-only")),
-	["layered-handles"] => LayeredHandles.Print(Console.Out),
 	["sugiyama", .. var rest] => SugiyamaRun(Option(rest, "--out") ?? ".artifacts/bench/sugiyama.md", Jobs(rest)),
 	["render-types", var id, var stage] => RenderSplit.Types(Console.Out, id, stage),
 	["render-split", .. var rest] => RenderSplit.Print(Console.Out, rest.FirstOrDefault()),
@@ -98,7 +97,6 @@ static int Usage()
 		  layered-budget [--jobs JIT,AOT] [--bytes-only]
 		                                            exit 1 when the layered engine allocates more or takes longer than the dagre port
 		                                            on a case both lay out, or worse than its row of docs/benchmarks/layered-over-budget.txt
-		  layered-handles                           print the bytes of the layered engine's string-keyed index and output against arrays by handle
 		  sugiyama [--jobs JIT,AOT] [--out file]    render the benchmark set's flowcharts with elk and with the layout sugiyama
 		                                            and write the result file, .artifacts/bench/sugiyama.md by default
 		  render-split [case]                     print the bytes and time of each case's parse, layout with a pooled scratch,

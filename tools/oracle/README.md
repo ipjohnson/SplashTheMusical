@@ -612,10 +612,9 @@ that stays flat is the one the seed gave before nested graphs were added, at eve
 `--engine` names the target. `dagre`, the default, is `DagreOnElkInput`, which lays out the graph ELK was given with
 mermaid's dagre options for a flowchart, as `mise run baseline` does, scored with `ElkLayoutComparer`
 against ELK's result. Its finds are named by the first measure the port fails: `layers`, `order`, `boxes` or `bends`, or
-`error` when the port throws. `layered` scores each stage entry of `ElkEngineEntries` with its measure on an
-`ElkStageCase` of ELK's result, which holds ELK's earlier stages still, as `mise run stages` does. Its finds
-are named by the first stage that fails, from `S0` to `S8` and `E`, a stage that throws fails its own measure, and
-`error` is a result `ElkStageCase` cannot read. A stage id such as `S5` scores that stage alone.
+`error` when the port throws. `layered` is `LayeredEngine.Run`, the port of ELK, scored with
+`ElkLayoutComparer.ScoreExact`: its layers and order as the port's are read, and its boxes and bends as "Same numbers",
+every box and route point equal to ELK's. Its finds are named by the same four measures and `error`.
 
 The run shrinks a find with `Minimizer.DeltaDebug`: edges, then containers, whose children move to their parent and
 whose edges go, then nodes with their edges and the containers they leave empty, then labels, then container

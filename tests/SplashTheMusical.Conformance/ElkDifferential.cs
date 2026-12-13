@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using SplashTheMusical.Conformance.Fuzzing;
+using SplashTheMusical.Layout.Layered;
 
 namespace SplashTheMusical.Conformance;
 
@@ -244,9 +245,6 @@ internal sealed record ElkDiffTarget(string Name, IReadOnlyList<string> Measures
 	/// <summary>The comparer's measures, in the order a find is named by.</summary>
 	public static readonly IReadOnlyList<string> ComparerMeasures = ["layers", "order", "boxes", "bends"];
 
-	/// <summary>The stages of the layered engine's entries, in the order the engine runs them, then the whole engine.</summary>
-	public static readonly IReadOnlyList<string> Stages = ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", ElkStageComparer.WholeEngine];
-
 	public static ElkDiffTarget Dagre { get; } = Comparer("dagre port", DagreLayout);
 
 	/// <summary>The dagre port's layout of ELK's input graph with mermaid's dagre options for a flowchart.</summary>
@@ -257,53 +255,41 @@ internal sealed record ElkDiffTarget(string Name, IReadOnlyList<string> Measures
 		new(name, [.. ComparerMeasures, ElkDifferential.Error], (record, measures) => ComparerDifference(record, layout, measures));
 
 	/// <summary>
-	/// The layered engine's entries of <see cref="ElkEngineEntries"/>, each scored by its stage's measure on an
-	/// <see cref="ElkStageCase"/> of ELK's record, which holds ELK's earlier stages still. A stage names a find, and a
-	/// stage that throws fails its own measure.
+	/// The layered engine on ELK's input graph, scored as <see cref="ElkLayoutComparer.ScoreExact"/> scores it: its layers
+	/// and order read from its boxes, and its boxes and bends as "Same numbers".
 	/// </summary>
-	/// <param name="stage">One stage, such as <c>S5</c>, or null for all.</param>
-	public static ElkDiffTarget Layered(string? stage = null)
-	{
-		var entries = ElkEngineEntries.Entries.Where(e => stage is null || e.Stage == stage).ToList();
-		if (entries.Count == 0)
-		{
-			throw new ArgumentException($"The layered engine has no entry of the stage '{stage}'.", nameof(stage));
-		}
+	public static ElkDiffTarget Layered { get; } = new(
+		"layered engine",
+		[.. ComparerMeasures, ElkDifferential.Error],
+		(record, measures) => Scored(record, measures, graph =>
+			ElkLayoutComparer.ScoreExact(graph, ElkLayoutComparer.ElkLayout(record, graph), ElkDrawing.Result(record), LayeredEngine.Run(ElkLayeredInput.From(record.Input)))));
 
-		return StageEntries(stage is null ? "layered engine" : $"layered engine's {stage}", entries);
-	}
-
-	/// <summary>Stage entries, each scored by its stage's measure, a find named by the first stage of <see cref="Stages"/> that fails.</summary>
-	public static ElkDiffTarget StageEntries(string name, IReadOnlyList<ElkStageEntry> entries)
-	{
-		IReadOnlyList<string> stages = [.. Stages.Where(s => entries.Any(e => e.Stage == s))];
-		return new(name, [.. stages, ElkDifferential.Error], (record, measures) => StageDifference(record, entries, stages, measures));
-	}
-
-	/// <summary>The target a command line names: <c>dagre</c>, <c>layered</c> or a stage of the layered engine.</summary>
+	/// <summary>The target a command line names: <c>dagre</c> or <c>layered</c>.</summary>
 	public static ElkDiffTarget Parse(string name) => name switch
 	{
 		"dagre" => Dagre,
-		"layered" => Layered(),
-		_ when Stages.Contains(name) => Layered(name),
-		_ => throw new ArgumentException($"'{name}' is not dagre, layered or one of {string.Join(", ", Stages)}.", nameof(name)),
+		"layered" => Layered,
+		_ => throw new ArgumentException($"'{name}' is not dagre or layered.", nameof(name)),
 	};
 
-	private static (string Measure, string Failure)? ComparerDifference(ElkRecord record, Func<ElkInputGraph, CandidateLayout> engine, IReadOnlyCollection<string> measures)
+	private static (string Measure, string Failure)? ComparerDifference(ElkRecord record, Func<ElkInputGraph, CandidateLayout> engine, IReadOnlyCollection<string> measures) =>
+		Scored(record, measures, graph => ElkLayoutComparer.Score(graph, ElkLayoutComparer.ElkLayout(record, graph), engine(graph)));
+
+	/// <summary>The first of the given measures the score fails, with its failure, or an error when the layout throws.</summary>
+	private static (string Measure, string Failure)? Scored(ElkRecord record, IReadOnlyCollection<string> measures, Func<ElkInputGraph, ElkLayoutScore> score)
 	{
 		var graph = new ElkInputGraph(record.Input);
-		CandidateLayout layout;
+		ElkLayoutScore result;
 		try
 		{
-			layout = engine(graph);
+			result = score(graph);
 		}
 		catch (Exception e) when (e is not OutOfMemoryException)
 		{
 			return measures.Contains(ElkDifferential.Error) ? (ElkDifferential.Error, e.GetType().Name + ": " + e.Message) : null;
 		}
 
-		var score = ElkLayoutComparer.Score(graph, ElkLayoutComparer.ElkLayout(record, graph), layout);
-		string?[] failures = [score.LayerFailure, score.OrderFailure, score.BoxFailure, score.BendFailure];
+		string?[] failures = [result.LayerFailure, result.OrderFailure, result.BoxFailure, result.BendFailure];
 		for (var i = 0; i < ComparerMeasures.Count; i++)
 		{
 			if (failures[i] is { } failure && measures.Contains(ComparerMeasures[i]))
@@ -314,53 +300,7 @@ internal sealed record ElkDiffTarget(string Name, IReadOnlyList<string> Measures
 
 		return null;
 	}
-
-	private static (string Measure, string Failure)? StageDifference(
-		ElkRecord record,
-		IReadOnlyList<ElkStageEntry> entries,
-		IReadOnlyList<string> stages,
-		IReadOnlyCollection<string> measures)
-	{
-		ElkStageCase c;
-		try
-		{
-			c = new ElkStageCase("elk-diff", "graph", record);
-		}
-		catch (Exception e) when (e is not OutOfMemoryException)
-		{
-			return measures.Contains(ElkDifferential.Error) ? (ElkDifferential.Error, "ElkStageCase " + e.GetType().Name + ": " + e.Message) : null;
-		}
-
-		foreach (var stage in stages.Where(measures.Contains))
-		{
-			var measure = ElkStageComparer.Measures.First(m => m.Id == stage);
-			foreach (var entry in entries.Where(e => e.Stage == stage))
-			{
-				bool? passed;
-				try
-				{
-					passed = entry.Score(c);
-				}
-				catch (Exception e) when (e is not OutOfMemoryException)
-				{
-					return (stage, $"{measure.Stage}, {entry.Name}, throws {e.GetType().Name}: {e.Message}");
-				}
-
-				if (passed == false)
-				{
-					return (stage, $"{measure.Stage}, {entry.Name}, fails {measure.Measure}{Detail(c, stage)}");
-				}
-			}
-		}
-
-		return null;
-	}
-
-	/// <summary>The comparer's failure of S5's layout, which says which box differs.</summary>
-	private static string Detail(ElkStageCase c, string stage) =>
-		stage == "S5" && ElkLayoutComparer.Score(c.Graph, c.Elk, ElkEngineEntries.Placed(c)).BoxFailure is { } failure ? ": " + failure : "";
 }
-
 /// <summary>
 /// The differential run of ipjohnson/SplashTheMusical#204: seeded random graphs go to ELK through the probe and to a
 /// <see cref="ElkDiffTarget"/>, and each graph they differ on is shrunk with <see cref="Minimizer.DeltaDebug"/> to the

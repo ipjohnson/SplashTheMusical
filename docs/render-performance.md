@@ -1012,15 +1012,14 @@ rented its output from `ArrayPool<byte>.Shared`.
    style cache, the pool is the only state calls of one `Mermaid` share, and it is safe on any thread, through
    `Interlocked` on its slots.
 6. **The layered engine reuses the same `DagreScratch`.** `LayeredEngine.Run` takes an optional `DagreScratch`, and
-   the scratch holds the engine's collections in `DagreScratch.Layered`, made when an engine layout first asks.
-   `SplashTheMusical.Layout` cannot name `LayeredScratch`, which lives in `SplashTheMusical.ReindeerRenderingKernel`, so `DagreScratch`
-   keeps it as an `IEngineScratch` in `DagreScratch.Engine`, and `Layered` is an extension property of the engine.
-   `Layering` takes its network simplex graph from the scratch as the dagre port's rank phase does. So a render's one
-   `RenderScratch` serves whichever engine its diagram uses, and `Release`, `Clear` and `Size` cover both. The engine
-   holds no state, and a layout gives the same values with and without a scratch, which `LayeredScratchTests` holds.
-   The type keeps its name, because the stage steps and the core's glue already pass it. Cost to reverse: low. The
-   scratch is internal, the engine takes it as an optional argument, and a separate type would add one field to
-   `RenderScratch` and move `LayeredScratch` out of `DagreScratch`.
+   the scratch holds the engine's buffers in `DagreScratch.Rrk`, made when an engine layout first asks.
+   `SplashTheMusical.Layout` cannot name `RrkBuffers`, which lives in `SplashTheMusical.ReindeerRenderingKernel`, so `DagreScratch`
+   keeps it as an `IEngineScratch` in `DagreScratch.Engine`, and `Rrk` is an extension property of the engine. So a
+   render's one `RenderScratch` serves whichever engine its diagram uses, and `Release`, `Clear` and `Size` cover both.
+   The engine holds no state, and a layout gives the same values with and without a scratch, which
+   `LayeredScratchTests` and `RrkRunTests` hold. The type keeps its name, because the core's glue already passes it.
+   Cost to reverse: low. The scratch is internal, the engine takes it as an optional argument, and a separate type
+   would add one field to `RenderScratch` and move `RrkBuffers` out of `DagreScratch`.
 
 ### The dagre port
 

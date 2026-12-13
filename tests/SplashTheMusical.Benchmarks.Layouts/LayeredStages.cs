@@ -7,7 +7,7 @@ namespace SplashTheMusical.Benchmarks;
 
 /// <summary>
 /// The stages of the new engine, each measured inside whole layouts of a case with a reused scratch, because ELK's
-/// processors change the graph and cannot run twice on it. <c>fill</c> is <see cref="RrkLayered.Fill(RrkGraph, LayeredInput, List{LayeredNode}, Dictionary{string, int})"/>,
+/// processors change the graph and cannot run twice on it. <c>fill</c> is <see cref="RrkLayered.Fill(RrkGraph, LayeredInput, List{LayeredNode}, Dictionary{string, int}, Stack{ValueTuple{LayeredNode, int}})"/>,
 /// <c>import</c> is <see cref="ElkGraphImporter"/>, <c>P1</c> to <c>P5</c> are ELK's five phases,
 /// <c>before-P1</c> to <c>before-P5</c> and <c>after-P5</c> the intermediate processors of each graph in the slot
 /// before each phase and after the last, <c>box</c> is <see cref="BoxLayoutProvider"/>, <c>export</c> is
@@ -94,7 +94,7 @@ internal static class LayeredStages
 			var rrk = buffers.Scratch;
 			var graph = rrk.Graph;
 			Mark();
-			RrkLayered.Fill(graph, input, buffers.Nodes, buffers.Index);
+			RrkLayered.Fill(graph, input, buffers.Nodes, buffers.Index, buffers.Pending);
 			Add(Fill);
 			var runs = graph.LayoutRuns();
 			for (var i = 0; i < runs; i++)
