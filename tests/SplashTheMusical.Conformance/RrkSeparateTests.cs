@@ -6,21 +6,22 @@ namespace SplashTheMusical.Conformance;
 /// <summary>
 /// The new engine on every recorded ELK call with an edge and a container laid out on its own, third-party cases
 /// included: <see cref="RrkGraph.LayoutRuns"/> orders the runs as <c>RecursiveGraphLayoutEngine</c> does, and each
-/// separate run is split by <see cref="ComponentsProcessor"/>, laid out component by component, packed by
-/// <see cref="SimpleRowGraphPlacer"/> and resized by <c>resizeGraph</c>. The export must equal the recording in every
-/// number, the measure "Same numbers", on at least 90% of the calls, and every other call is listed in
-/// <c>rrk-exact.txt</c> under the issue of its cause.
+/// separate run is split by <see cref="ComponentsProcessor"/>, laid out component by component with P3 and the greedy
+/// switch, packed by <see cref="SimpleRowGraphPlacer"/> and resized by <c>resizeGraph</c>. The export must equal the
+/// recording in every number, the measure "Same numbers", on at least 99% of the calls, of the upstream and
+/// hand-written ones alone and with the third-party ones, and every other call is listed in <c>rrk-exact.txt</c> under
+/// the issue of its cause.
 /// </summary>
 /// <remarks>
-/// The greedy switch of a separate run is a gap of the driver until row 26. Every component of every separate run has
-/// ELK's order before <c>BKNodePlacer</c> without it, which the order test holds, so no call is listed under it.
+/// ELK runs the greedy switch on each component of fewer than 40 nodes. On every recorded call it keeps the order P3
+/// gives, so the order test holds the switch to ELK's log and the unit tests hold the switches it makes.
 /// </remarks>
 public sealed class RrkSeparateTests
 {
 	private const int MaxReported = 20;
 
-	/// <summary>The share of the calls that must have ELK's numbers, the target of the rollout's row 25.</summary>
-	private const double Target = 0.9;
+	/// <summary>The share of the calls that must have ELK's numbers, the target of the rollout's row 26.</summary>
+	private const double Target = 0.99;
 
 	private const string ExactFile = "Fixtures/rrk-exact.txt";
 
@@ -33,6 +34,8 @@ public sealed class RrkSeparateTests
 		var problems = new List<string>();
 		var differing = new HashSet<string>(StringComparer.Ordinal);
 		var calls = 0;
+		var upstream = 0;
+		var upstreamExact = 0;
 		var split = 0;
 		foreach (var (name, record) in RrkCall.Records())
 		{
@@ -40,6 +43,8 @@ public sealed class RrkSeparateTests
 			if (!HasSeparateRun(call))
 				continue;
 			calls++;
+			var thirdParty = ElkRecords.IsThirdParty(name);
+			upstream += thirdParty ? 0 : 1;
 			var components = 0;
 			call.Drive(null, (run, top) =>
 			{
@@ -52,20 +57,27 @@ public sealed class RrkSeparateTests
 				differing.Add(name);
 				problems.Add($"{name} layout {record.Number}: {difference}");
 			}
+			else if (!thirdParty)
+			{
+				upstreamExact++;
+			}
 		}
 
 		var listed = ListedCases();
 		var unlisted = problems.Where(p => !listed.Contains(p[..p.IndexOf(' ', StringComparison.Ordinal)])).ToList();
 		unlisted.AddRange(listed.Except(differing).Order(StringComparer.Ordinal).Select(c => $"{c} is listed in {ExactFile} and has ELK's numbers: remove it"));
 
+		var counts = $"{upstreamExact} of {upstream} upstream and hand-written calls with a separate container have ELK's numbers, and {calls - problems.Count} of {calls} with the third-party ones";
+		Console.WriteLine(counts);
 		calls.Should().BeGreaterThan(0);
 		split.Should().BeGreaterThan(0, "a recorded separate run has more than one component");
-		unlisted.Should().BeEmpty($"{string.Join('\n', unlisted.Take(MaxReported))}\n{problems.Count} of {calls} calls with a separate container miss ELK's numbers");
-		(calls - problems.Count).Should().BeGreaterThanOrEqualTo((int)Math.Ceiling(Target * calls), $"{problems.Count} of {calls} calls miss ELK's numbers");
+		unlisted.Should().BeEmpty($"{string.Join('\n', unlisted.Take(MaxReported))}\n{counts}");
+		upstreamExact.Should().BeGreaterThanOrEqualTo((int)Math.Ceiling(Target * upstream), counts);
+		(calls - problems.Count).Should().BeGreaterThanOrEqualTo((int)Math.Ceiling(Target * calls), counts);
 	}
 
 	[Test]
-	public void EveryComponentOfEverySeparateRunHasElksOrderBeforeBKNodePlacer()
+	public void EveryComponentOfEverySeparateRunHasElksOrderAfterTheGreedySwitch()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
 		var problems = new List<string>();
@@ -79,7 +91,7 @@ public sealed class RrkSeparateTests
 			var log = logs[(name, record.Number)];
 			switched += log.Tasks.Any(t => t.Name == "Minimize Crossings TWO_SIDED_GREEDY_SWITCH") ? 1 : 0;
 			var found = new List<string>();
-			call.Drive(LayoutProcessor.LayerSweepCrossingMinimizer, (run, top) =>
+			call.Drive(LayoutProcessor.InLayerConstraintProcessor, (run, top) =>
 			{
 				if (call.Scratch.Graph.Hierarchy(run) == HierarchyHandling.SeparateChildren)
 					compared += OrderDifferences(call, log, run, top, found);
@@ -133,11 +145,11 @@ public sealed class RrkSeparateTests
 	}
 
 	/// <summary>
-	/// Compares each component of the separate run, as P3 leaves it, with the order <c>BKNodePlacer</c> logs for the
-	/// container, the components in turn. A separate run is not sorted by model order, so the log has each component's
-	/// nodes as one list in layer order. Between P3 and <c>BKNodePlacer</c>, <c>LabelDummySwitcher</c> swaps a label dummy
-	/// with a long-edge dummy of its edge, so on a call whose log runs it the two types match each other. Returns the
-	/// number of components compared.
+	/// Compares each component of the separate run, as P3, the greedy switch and <c>InLayerConstraintProcessor</c> leave
+	/// it, with the order <c>BKNodePlacer</c> logs for the container, the components in turn. A separate run is not sorted
+	/// by model order, so the log has each component's nodes as one list in layer order. Before <c>BKNodePlacer</c>,
+	/// <c>LabelDummySwitcher</c> swaps a label dummy with a long-edge dummy of its edge, so on a call whose log runs it the
+	/// two types match each other. Returns the number of components compared.
 	/// </summary>
 	private static int OrderDifferences(RrkCall call, ElkLog log, int run, int top, List<string> found)
 	{
