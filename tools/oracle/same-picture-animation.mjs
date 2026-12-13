@@ -1,6 +1,9 @@
 // The browser check of docs/animation.md's Testing section: draws STM's stylesheet output of each animated diagram in
 // Chromium, pauses every animation of svg.getAnimations({ subtree: true }), seeks STM's animations to a time as a host
-// does, and holds the drawing to STM's still of that time, FrameAt(t) or FrameAtStep(n).
+// does, and holds the drawing to STM's still of that time, FrameAt(t) or FrameAtStep(n). After the seek each animation
+// writes its values to inline style with commitStyles() and is cancelled. Chromium draws a group with a paused animation
+// of opacity on a layer of its own at whole pixels, so on a stage that puts the drawing a fraction of a pixel off, as a
+// viewBox of a fractional side does, the paused drawing and the still differ by that fraction.
 //
 //   node same-picture-animation.mjs <animation-svg-dir> <out-dir>
 //
@@ -12,9 +15,8 @@
 //
 // - whole: the structural similarity of the two rasters, as same-picture.mjs scores them, under 0.99.
 // - moved: the mean similarity of the windows where either raster differs from its own frame at the cycle's end, under
-//   0.96. The whole score dilutes a difference in one edge's highlight with the rest of the diagram. Chromium draws a
-//   group whose opacity is animated a little lighter than a still one, even at opacity 1, which costs a thin line in
-//   these windows up to 0.04.
+//   0.96. The whole score dilutes a difference in one edge's highlight with the rest of the diagram. Antialiasing of a
+//   thin line costs these windows up to about 0.03.
 // - dots: the travel dots Chromium shows, .stm-anim-dot, and those FrameAt draws, circles without a class outside a
 //   node, outside the clipped groups the attribute output draws its markers in, such as the requirement diagram's
 //   contains, and other than a journey face's eyes, a quadrant chart's points, a Wardley map's components and a railroad
@@ -106,6 +108,15 @@ async function draw(handle, svg, width, height, { ms, dots }) {
 			for (const a of animations.filter(a => a.animationName?.startsWith(`${element.id}-stm-anim-`))) {
 				a.currentTime = ms + a.effect.getTiming().delay
 			}
+			const committed = animations.filter(a => {
+				try {
+					a.commitStyles()
+					return true
+				} catch {
+					return false
+				}
+			})
+			for (const a of committed) a.cancel()
 		}
 		const opacity = e => {
 			let value = 1
