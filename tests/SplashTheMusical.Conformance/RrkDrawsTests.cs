@@ -40,7 +40,7 @@ public sealed class RrkDrawsTests
 	/// <summary>
 	/// A nested call whose container's graph, two nodes with edges to two others, is swept on its own before the root
 	/// with its own random source, and keeps one crossing on all 7 tries. The root keeps its order on its first try. The
-	/// driver lays out both graphs up to P3, which it does not run on a nested run yet, so the test runs it.
+	/// driver lays out both graphs up to the processor before P3, and the test runs P3 with the log recording.
 	/// </summary>
 	[Test]
 	public void TheDrawsOnTheSubgraphCaseComeInElksOrder()

@@ -16,10 +16,8 @@ namespace SplashTheMusical.Conformance;
 /// recording: its children and centre labels fall into layers by where their boxes lie along the graph's direction, as
 /// ELK's layers do not overlap. A layer that holds only
 /// dummies, as the layers of external port dummies do, has no box in the recording, so the comparison is of the layers
-/// that hold a child or a label, in order. P3 does not sweep into nested graphs yet, so a nested graph keeps the order
-/// the processors before it leave, and a container whose children are not where ELK puts them is not scored. The calls
-/// whose external port dummies that order moves enough to change a container's size are listed in <c>rrk-exact.txt</c>
-/// under #725.
+/// that hold a child or a label, in order. A container whose children are not where ELK puts them is not scored. A
+/// call whose container's size differs may be listed in <c>rrk-exact.txt</c> under #725, and none is.
 /// </remarks>
 public sealed class RrkNestedTests
 {

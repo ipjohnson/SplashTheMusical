@@ -5,14 +5,14 @@ namespace SplashTheMusical.Conformance;
 
 /// <summary>
 /// Self loops on every recorded ELK call with a self loop: the new engine lays out each run from ELK's input with every
-/// processor the driver runs. Each end of each self loop of a flat call must be on the side of its node where ELK's
-/// route starts or ends, at ELK's place along that side, and the export of every call must have ELK's numbers.
+/// processor the driver runs. Each end of each self loop must be on the side of its node where ELK's route starts or
+/// ends, at ELK's place along that side, and the export of every call must have ELK's numbers.
 /// </summary>
 /// <remarks>
 /// The place along the side is the port's position and anchor within its node, which <c>LabelAndNodeSizeProcessor</c>
 /// gives each port from the node's ports in their order, so it holds the order. It is compared with the recorded end less
 /// the recorded node's corner, to within <see cref="Tolerance"/>, because ELK adds the node's place and the port's in
-/// turn. A nested call waits for row 24, because the driver does not yet run P3 on a nested run.
+/// turn.
 /// </remarks>
 public sealed class RrkSelfLoopTests
 {
@@ -26,7 +26,7 @@ public sealed class RrkSelfLoopTests
 	private const string IssueLine = "bug #725, RrkSelfLoopTests: ";
 
 	[Test]
-	public void EverySelfLoopOfAFlatCallHasElksSidesAndPortOrder()
+	public void EverySelfLoopHasElksSidesAndPortOrder()
 	{
 		var problems = new List<string>();
 		var calls = 0;
@@ -34,7 +34,7 @@ public sealed class RrkSelfLoopTests
 		foreach (var (name, record) in RrkCall.Records())
 		{
 			var call = new RrkCall(record);
-			if (!IsFlatWithSelfLoops(call))
+			if (!HasSelfLoops(call))
 				continue;
 			calls++;
 			var seen = Differences(call, call.Recorded, problems, $"{name} layout {record.Number}");
@@ -43,14 +43,13 @@ public sealed class RrkSelfLoopTests
 		}
 
 		calls.Should().BeGreaterThan(0);
-		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} of {ends} self loop ends on {calls} flat calls miss ELK's side or place");
+		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} of {ends} self loop ends on {calls} calls miss ELK's side or place");
 	}
 
 	/// <summary>
 	/// Every recorded call with a self loop whose root ELK Layered lays out must equal its recording in every number, the
-	/// measure "Same numbers": its boxes, the routes of its self loops and the boxes of their labels among them. Only the
-	/// nested calls that <see cref="ExactFile"/> lists under <see cref="IssueLine"/> may differ, because P3 does not sweep
-	/// into nested graphs yet.
+	/// measure "Same numbers": its boxes, the routes of its self loops and the boxes of their labels among them. Only a
+	/// nested call that <see cref="ExactFile"/> lists under <see cref="IssueLine"/> may differ, and none is listed.
 	/// </summary>
 	[Test]
 	public void EveryCallWithASelfLoopHasElksNumbers()
