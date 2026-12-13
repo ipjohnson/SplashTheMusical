@@ -24,8 +24,8 @@ public sealed class RrkSeparateTests
 
 	private const string ExactFile = "Fixtures/rrk-exact.txt";
 
-	/// <summary>The issue lines of <see cref="ExactFile"/> whose cases this test reads.</summary>
-	private static readonly string[] IssueLines = ["bug #724, RrkSeparateTests: ", "bug #725, RrkSeparateTests: "];
+	/// <summary>The issue line of <see cref="ExactFile"/> whose cases this test reads.</summary>
+	private static readonly string[] IssueLines = ["bug #725, RrkSeparateTests: "];
 
 	[Test]
 	public void EveryCallWithASeparateContainerHasElksNumbersButTheListedOnes()

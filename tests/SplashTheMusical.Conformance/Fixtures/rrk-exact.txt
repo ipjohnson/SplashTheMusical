@@ -12,16 +12,17 @@
 # flat call has ELK's order after P3, and the test fails on a call that differs.
 #
 # Under #724, RrkRouteTests: the calls whose routes it does not hold, because SelfLoopRouter, which it leaves out,
-# widens a node's margins along the layers to make room for a self loop. RrkCentreLabelTests leaves these calls out,
-# as they do not have ELK's routes.
+# widens a node's margins along the layers to make room for a self loop. The test holds ELK's state before P5 with the
+# ports of the self loops still off their nodes, so it cannot run the router. RrkCentreLabelTests leaves these calls
+# out, as they do not have ELK's routes.
 #
 # Under the second #720 line, RrkCentreLabelTests: the calls where no offset of the graph the test tries gives a label
 # dummy one place across the layers for both its route and its label. BKNodePlacer's offset there is a value of its
 # balanced layout that ELK does not log, so a label across the layers is compared to within 16 units in the last place.
 #
 # Under #724, RrkPlacementTests: the calls whose numbers across the layers it holds only to a unit in the last place
-# because a node's margins are held from the recording. SelfLoopRouter, which widens a node's margins for its self
-# loops in ELK, is not ported, so the test widens them to the recorded bends and labels. Where that margin differs from
+# because a node's margins are held from the recording. SelfLoopRouter widens a node's margins for its self loops, and
+# the test, which does not run it, widens them to the recorded bends and labels. Where that margin differs from
 # ELK's in its last place, the graph's offset does too, and the ends of the node's other edges round differently. Its
 # issue line names the test after the issue, so it reads those lines alone, and RrkRouteTests, which reads the other
 # lines of #724, does not.
@@ -31,7 +32,7 @@
 #
 # RrkFlatTests reads no lines: every flat call without a self loop has ELK's numbers when the new engine lays it out
 # from ELK's input with no stage held, and the test fails on a call that differs. The calls below are listed for the
-# tests that hold a stage at ELK's logged state, not for the assembled engine.
+# tests that hold a stage at ELK's logged state, not for the assembled engine, but those under the two #725 lines.
 #
 # Under #725, RrkNestedTests: the nested calls with a container whose children have ELK's boxes and whose size is not
 # ELK's. P3 does not sweep into nested graphs yet, so the external port dummies of a nested graph keep the order the
@@ -39,9 +40,12 @@
 # edges to their layers, and along them through the ports' surrounding spacing round a dummy at the end of its layer.
 # The layer test of RrkNestedTests reads no lines: every node of a nested call is in ELK's layer.
 #
-# Under #724 and #725, RrkSeparateTests: the calls with a separate container that miss ELK's numbers. Under #724, a
-# self loop in a separate run or in the run round it, whose node SelfLoopRouter would widen. Under #725, a miss in the
-# root's run, where P3 does not sweep into a nested graph yet, while every separate container of the call is exact.
+# Under #725, RrkSelfLoopTests: the calls with a self loop that do not have ELK's numbers when the new engine lays them
+# out whole. Every flat one does, and the test fails on a flat call that differs, listed or not. The calls listed are
+# nested, and P3 does not sweep into nested graphs yet.
+#
+# Under #725, RrkSeparateTests: the calls with a separate container that miss ELK's numbers, each in the root's run,
+# where P3 does not sweep into a nested graph yet, while every separate container of the call is exact.
 bug #720 the ends across the layers round with BKNodePlacer's balanced places, which ELK does not log
 class/gh-ghackenberg-course-maui-aspnet-1
 class/gh-mdbabumiamssm-llms-universal-life-science-and-clinical-skills--1
@@ -191,7 +195,7 @@ state/mermaider-compat-state-multiple-end-states
 state/mermaider-spec-state-multiple-end-states
 state/ms-dotnet-orleans-1
 state/ms-microsoft-agent-host-protocol-4
-bug #724 SelfLoopRouter widens the margins of a node with a self loop, which is not built yet
+bug #724 SelfLoopRouter widens the margins of a node with a self loop, which RrkRouteTests does not run
 flowchart/ms-microsoft-agenticai-design-patterns-8
 state/issue-269-self-transition
 state/ms-dotnet-msbuild-1
@@ -204,11 +208,9 @@ flowchart/ms-azure-samples-cognitive-services-speech-sdk-1
 bug #725, RrkNestedTests: P3 does not sweep into nested graphs yet, so a container's external port dummies keep the order of the layering
 flowchart/ms-azure-typespec-azure-1
 flowchart/ms-microsoft-azuretre-1
-bug #724, RrkSeparateTests: SelfLoopRouter widens the margins of a node with a self loop, which is not built yet
-state/gh-infosmid-org-kfsm-1
-state/parser-statediagram-019
-state/parser-statediagram-colorindex-010
-state/parser-statediagram-v2-019
+bug #725, RrkSelfLoopTests: a nested call with a self loop waits for P3 to sweep into nested graphs
+flowchart/ms-azure-samples-legacy-modernization-agents-1
+flowchart/ms-microsoft-openaiworkshop-4
 bug #725, RrkSeparateTests: P3 does not sweep into the nested graphs of the root's run yet
 flowchart/docs-flowchart-103
 state/e2e-state-diagram-nightly-check-dark-theme
