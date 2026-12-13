@@ -133,7 +133,7 @@ public sealed class RrkDriverTests
 			if (!graph.IsLayered(run))
 			{
 				lines.Add("run other");
-				call.CopyRun(run);
+				call.LayOutOther(run);
 				continue;
 			}
 

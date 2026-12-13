@@ -55,8 +55,9 @@ internal sealed class RrkCall
 
 	/// <summary>
 	/// Fills the graph and lays out its runs in ELK's order: each run of ELK Layered is imported and exported, with
-	/// every node, route and label set from the recording when <paramref name="setFromRecording"/>, and a run of
-	/// another algorithm takes its result from the recording. <paramref name="imported"/> sees each run's root and
+	/// every node, route and label set from the recording when <paramref name="setFromRecording"/>, a run of
+	/// <c>elk.box</c> is laid out by <see cref="BoxLayoutProvider"/>, and a run of another algorithm takes its result from
+	/// the recording. <paramref name="imported"/> sees each run's root and
 	/// top-level graph after the import, and <paramref name="laidOut"/> after the model is set. Returns the bytes the
 	/// imports and exports allocated.
 	/// </summary>
@@ -70,7 +71,7 @@ internal sealed class RrkCall
 			var run = graph.Run(i);
 			if (!graph.IsLayered(run))
 			{
-				CopyRun(run);
+				LayOutOther(run);
 				continue;
 			}
 
@@ -93,7 +94,8 @@ internal sealed class RrkCall
 
 	/// <summary>
 	/// Fills the graph and lays out each run of ELK Layered with the new engine's driver, each graph's processors stopped
-	/// after <paramref name="stopAfter"/> when it is given, and a run of another algorithm from the recording.
+	/// after <paramref name="stopAfter"/> when it is given, a run of <c>elk.box</c> by <see cref="BoxLayoutProvider"/>, and
+	/// a run of another algorithm from the recording.
 	/// <paramref name="laidOut"/> sees each layered run's root and top-level graph after it. Returns the bytes the
 	/// layouts allocated.
 	/// </summary>
@@ -108,7 +110,7 @@ internal sealed class RrkCall
 			var run = graph.Run(i);
 			if (!graph.IsLayered(run))
 			{
-				CopyRun(run);
+				LayOutOther(run);
 				continue;
 			}
 
@@ -132,8 +134,17 @@ internal sealed class RrkCall
 
 	public LayeredLayout Export() => RrkLayered.Layout(Scratch.Graph, Nodes, Input);
 
-	/// <summary>The result of a run of <c>elk.box</c> or <c>elk.rectpacking</c>, which the new engine does not lay out, from the recording.</summary>
-	public void CopyRun(int run)
+	/// <summary>A run of another algorithm than ELK Layered: <c>elk.box</c> with the new engine, and the others from the recording.</summary>
+	public void LayOutOther(int run)
+	{
+		if (Scratch.Graph.IsBox(run))
+			Scratch.Box.Layout(run);
+		else
+			CopyRun(run);
+	}
+
+	/// <summary>The result of a run of <c>elk.rectpacking</c>, which the new engine does not lay out, from the recording.</summary>
+	private void CopyRun(int run)
 	{
 		var graph = Scratch.Graph;
 		SetBox(run, Recorded.Nodes[Nodes[run].Id], position: false);

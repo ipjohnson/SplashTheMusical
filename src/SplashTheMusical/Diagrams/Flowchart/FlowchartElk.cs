@@ -99,6 +99,40 @@ internal sealed partial class FlowchartElk
 	/// <summary><c>SUBGRAPH_PADDING</c> as an ELK padding.</summary>
 	private const string SubgraphPadding = "[top=24,left=24,bottom=24,right=24]";
 
+	/// <summary><c>CONTAINER_PADDING</c>: the padding of a container that runs its own algorithm.</summary>
+	private const double ContainerPadding = 15;
+
+	/// <summary><c>RECTPACKING_CONTAINER_PADDING</c>: the padding of a container that runs <c>elk.rectpacking</c>.</summary>
+	private const double RectpackingContainerPadding = 10;
+
+	/// <summary><c>CONTAINER_ALGORITHMS</c>: the ELK algorithms a container may select through <c>@{ algorithm: … }</c>.</summary>
+	internal static readonly string[] ContainerAlgorithms =
+		["elk.layered", "elk.box", "elk.rectpacking", "elk.stress", "elk.force", "elk.mrtree", "elk.radial", "elk.sporeOverlap"];
+
+	/// <summary><c>RECTPACKING_OPTIONS</c>, in their order.</summary>
+	private static readonly KeyValuePair<string, string>[] RectpackingOptions =
+	[
+		new("spacing.baseValue", "15"),
+		new("spacing.nodeNode", "15"),
+		new("elk.aspectRatio", "1.6"),
+		new("elk.expandNodes", "true"),
+		new("elk.rectpacking.trybox", "true"),
+		new("elk.rectpacking.packing.compaction.rowHeightReevaluation", "true"),
+		new("elk.rectpacking.packing.compaction.iterations", "10"),
+		new("elk.rectpacking.whiteSpaceElimination.strategy", "EQUAL_BETWEEN_STRUCTURES"),
+		new("elk.rectpacking.widthApproximation.strategy", "SCANLINE"),
+	];
+
+	/// <summary>
+	/// <c>CONTAINER_ALGORITHM_OVERRIDES</c>: the options <see cref="SubgraphOptions"/> sets because a container asked for
+	/// an algorithm of its own, which <c>clearContainerAlgorithmOptions</c> removes.
+	/// </summary>
+	private static readonly string[] ContainerAlgorithmOverrides =
+	[
+		"nodeSize.constraints", "nodeSize.minimum", "elk.algorithm", "elk.aspectRatio", "elk.contentAlignment", "elk.expandNodes", "elk.padding",
+		.. RectpackingOptions.Select(option => option.Key),
+	];
+
 	/// <summary>The width and height <c>configureSubgraphNodes</c> gives the label of a node without <c>labelData</c>.</summary>
 	private const double UnmeasuredLabelSize = 50;
 
@@ -595,7 +629,7 @@ internal sealed partial class FlowchartElk
 	private static (double Width, double Height) LabelData(FlowNode node) =>
 		node.LabelBox is { } box ? (box.Width, Math.Max(0, box.Height - 2)) : (0, 0);
 
-	/// <summary><c>buildSubgraphLayoutOptions</c> for a group without a container algorithm of its own.</summary>
+	/// <summary><c>buildSubgraphLayoutOptions</c>.</summary>
 	private static OrderedDictionary<string, string?> SubgraphOptions(FlowNode node, double labelWidth, ElkConfig elk, string algorithm)
 	{
 		var preset = ResolvePreset(elk.Preset);
@@ -618,7 +652,32 @@ internal sealed partial class FlowchartElk
 		options["elk.layered.cycleBreaking.strategy"] = elk.CycleBreakingStrategy ?? preset.CycleBreaking;
 		options["elk.layered.nodePlacement.networkSimplex.nodeFlexibility"] = "PORT_POSITION";
 		options["elk.spacing.portsSurrounding"] = PortsSurrounding;
-		if (!string.IsNullOrEmpty(node.Dir))
+		if (ResolveContainerAlgorithm(node) is { } container)
+		{
+			var (labelW, labelH) = LabelData(node);
+			var minWidth = labelW + (2 * node.Padding);
+			var padTop = labelH + ContainerPadding;
+			options["nodeSize.constraints"] = "[MINIMUM_SIZE, NODE_LABELS]";
+			options["nodeSize.minimum"] = "(" + JsNumber.ToString(minWidth) + ", " + JsNumber.ToString(padTop + ContainerPadding) + ")";
+			options["elk.algorithm"] = container;
+			options["elk.hierarchyHandling"] = "SEPARATE_CHILDREN";
+			options["elk.aspectRatio"] = "2.0";
+			options["elk.contentAlignment"] = "H_CENTER V_TOP";
+			options["elk.expandNodes"] = "true";
+			options["elk.padding"] = ContainerPaddingValue(padTop, ContainerPadding);
+			if (container == "elk.rectpacking")
+			{
+				var rectPadTop = labelH + RectpackingContainerPadding;
+				foreach (var (key, value) in RectpackingOptions)
+				{
+					options[key] = value;
+				}
+
+				options["elk.padding"] = ContainerPaddingValue(rectPadTop, RectpackingContainerPadding);
+				options["nodeSize.minimum"] = "(" + JsNumber.ToString(minWidth) + ", " + JsNumber.ToString(rectPadTop + RectpackingContainerPadding) + ")";
+			}
+		}
+		else if (!string.IsNullOrEmpty(node.Dir))
 		{
 			options["elk.algorithm"] = algorithm;
 			options["elk.direction"] = ElkDirection(node.Dir);
@@ -627,6 +686,20 @@ internal sealed partial class FlowchartElk
 
 		return options;
 	}
+
+	/// <summary>
+	/// The place of <paramref name="requested"/> in <see cref="ContainerAlgorithms"/> plus one, or 0 when it is null or
+	/// not there.
+	/// </summary>
+	internal static byte ContainerAlgorithmOf(string? requested) =>
+		requested is null ? (byte)0 : (byte)(Array.IndexOf(ContainerAlgorithms, requested) + 1);
+
+	/// <summary><c>resolveContainerAlgorithm</c>: the algorithm a container asks for when ELK knows it, or null.</summary>
+	private static string? ResolveContainerAlgorithm(FlowNode node) =>
+		node.ContainerAlgorithm == 0 ? null : ContainerAlgorithms[node.ContainerAlgorithm - 1];
+
+	private static string ContainerPaddingValue(double top, double side) =>
+		"[top=" + JsNumber.ToString(top) + ",left=" + JsNumber.ToString(side) + ",bottom=" + JsNumber.ToString(side) + ",right=" + JsNumber.ToString(side) + "]";
 
 	/// <summary><c>configureCrossHierarchyEdges</c>: both ends of an edge between parents, and their groups up to the common one, include their children.</summary>
 	private static void ConfigureCrossHierarchyEdges(ElkGraph graph)
@@ -649,8 +722,21 @@ internal sealed partial class FlowchartElk
 		while (graph.Nodes.TryGetValue(nodeId, out var node))
 		{
 			node.LayoutOptions ??= new(StringComparer.Ordinal);
+
+			// A container with an algorithm of its own takes no edge across its border, so it goes back to a plain subgraph.
+			var source = node.Node!;
+			if (node.LayoutOptions.GetValueOrDefault("elk.hierarchyHandling") == "SEPARATE_CHILDREN" && ResolveContainerAlgorithm(source) is not null)
+			{
+				ClearContainerAlgorithmOptions(node.LayoutOptions);
+				if (PaintsTitle(source.Shape))
+				{
+					node.LayoutOptions["nodeSize.constraints"] = "[MINIMUM_SIZE, NODE_LABELS]";
+					node.LayoutOptions["nodeSize.minimum"] = "(" + JsNumber.ToString(GroupTitleLabelWidth(node) + source.Padding) + ", 0)";
+				}
+			}
+
 			node.LayoutOptions["elk.hierarchyHandling"] = "INCLUDE_CHILDREN";
-			if (node.Id == ancestorId || ParentOf(node.Node!) is not { } parent)
+			if (node.Id == ancestorId || ParentOf(source) is not { } parent)
 			{
 				return;
 			}
@@ -658,6 +744,22 @@ internal sealed partial class FlowchartElk
 			nodeId = parent;
 		}
 	}
+
+	/// <summary><c>clearContainerAlgorithmOptions</c>: the options of a plain subgraph in place of a container algorithm's.</summary>
+	private static void ClearContainerAlgorithmOptions(OrderedDictionary<string, string?> options)
+	{
+		foreach (var key in ContainerAlgorithmOverrides)
+		{
+			options.Remove(key);
+		}
+
+		options["spacing.baseValue"] = "24";
+		options["spacing.nodeNode"] = "50";
+	}
+
+	/// <summary>The label width of <c>groupTitleWidth</c>: <c>labelData</c>'s, else the first label's.</summary>
+	private static double GroupTitleLabelWidth(ElkGraphNode node) =>
+		node.Node!.IsGroup ? LabelData(node.Node).Width : node.Labels.Count > 0 ? node.Labels[0].Width : 0;
 
 	/// <summary><c>findCommonAncestor</c>.</summary>
 	private static string CommonAncestor(string id1, string id2, Dictionary<string, string> parentById)

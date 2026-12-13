@@ -19,8 +19,8 @@ public class FlowchartElkTests
 
 	private static FlowNode Node(string id, string? parent = null) => new() { Id = id, Label = id, ParentId = parent };
 
-	private static FlowNode Group(string id, string? parent = null, string? dir = null) =>
-		new() { Id = id, Label = id, ParentId = parent, IsGroup = true, IsSubgraph = true, Shape = "rect", Dir = dir, Padding = 8 };
+	private static FlowNode Group(string id, string? parent = null, string? dir = null, string? algorithm = null) =>
+		new() { Id = id, Label = id, ParentId = parent, IsGroup = true, IsSubgraph = true, Shape = "rect", Dir = dir, Padding = 8, ContainerAlgorithm = FlowchartElk.ContainerAlgorithmOf(algorithm) };
 
 	private static FlowEdge Edge(string start, string end) => new() { Id = $"L_{start}_{end}_0", Start = start, End = end };
 
@@ -98,6 +98,62 @@ public class FlowchartElkTests
 		options.IndexOf("elk.hierarchyHandling").Should().Be(options.Count - 1);
 		Options(crossed.Nodes["A"]).Should().Be("elk.hierarchyHandling=INCLUDE_CHILDREN");
 		Options(crossed.Nodes["X"]).Should().Be("elk.hierarchyHandling=INCLUDE_CHILDREN");
+	}
+
+	[Test]
+	public void AGroupWithAnAlgorithmOfItsOwnGetsTheContainerOptionsInMermaidsOrder()
+	{
+		var graph = Build([Group("G", algorithm: "elk.box"), Node("A", "G"), Node("B", "G")], [Edge("A", "B")]);
+
+		var group = graph.Nodes["G"];
+		var (width, height) = (group.Labels[0].Width, group.Labels[0].Height);
+		Options(group).Should().Be("nodeSize.constraints=[MINIMUM_SIZE, NODE_LABELS], "
+			+ "nodeSize.minimum=(" + JsNumber.ToString(width + 16) + ", " + JsNumber.ToString(height + 30) + "), "
+			+ "spacing.baseValue=24, elk.layered.spacing.edgeNodeBetweenLayers=30, elk.spacing.edgeEdge=20, spacing.nodeNode=50, "
+			+ "elk.padding=[top=" + JsNumber.ToString(height + 15) + ",left=15,bottom=15,right=15], "
+			+ "nodeLabels.placement=[H_CENTER V_TOP, INSIDE], elk.layered.mergeEdges=false, elk.layered.nodePlacement.bk.fixedAlignment=BALANCED, "
+			+ "elk.layered.nodePlacement.strategy=BRANDES_KOEPF, elk.layered.cycleBreaking.strategy=DEPTH_FIRST, "
+			+ "elk.layered.nodePlacement.networkSimplex.nodeFlexibility=PORT_POSITION, "
+			+ "elk.spacing.portsSurrounding=[top=12,left=12,bottom=12,right=12], elk.algorithm=elk.box, "
+			+ "elk.hierarchyHandling=SEPARATE_CHILDREN, elk.aspectRatio=2.0, elk.contentAlignment=H_CENTER V_TOP, elk.expandNodes=true");
+	}
+
+	[Test]
+	public void ARectpackingGroupGetsTheTighterOptions()
+	{
+		var group = Build([Group("G", algorithm: "elk.rectpacking"), Node("A", "G")], []).Nodes["G"];
+
+		var options = group.LayoutOptions!;
+		var height = group.Labels[0].Height;
+		options["spacing.baseValue"].Should().Be("15");
+		options["spacing.nodeNode"].Should().Be("15");
+		options["elk.aspectRatio"].Should().Be("1.6");
+		options["elk.rectpacking.widthApproximation.strategy"].Should().Be("SCANLINE");
+		options["elk.padding"].Should().Be("[top=" + JsNumber.ToString(height + 10) + ",left=10,bottom=10,right=10]");
+		options["nodeSize.minimum"].Should().EndWith(", " + JsNumber.ToString(height + 20) + ")");
+	}
+
+	[Test]
+	public void AnAlgorithmElkDoesNotKnowIsIgnored()
+	{
+		var plain = Options(Build([Group("G"), Node("A", "G")], []).Nodes["G"]);
+
+		Options(Build([Group("G", algorithm: "elk.sideways"), Node("A", "G")], []).Nodes["G"]).Should().Be(plain);
+	}
+
+	[Test]
+	public void AnEdgeAcrossTheBorderTakesAGroupBackFromItsAlgorithm()
+	{
+		var graph = Build([Group("G", algorithm: "elk.box"), Node("A", "G"), Node("X")], [Edge("X", "A")]);
+
+		var group = graph.Nodes["G"];
+		Options(group).Should().Be("elk.layered.spacing.edgeNodeBetweenLayers=30, elk.spacing.edgeEdge=20, "
+			+ "nodeLabels.placement=[H_CENTER V_TOP, INSIDE], elk.layered.mergeEdges=false, elk.layered.nodePlacement.bk.fixedAlignment=BALANCED, "
+			+ "elk.layered.nodePlacement.strategy=BRANDES_KOEPF, elk.layered.cycleBreaking.strategy=DEPTH_FIRST, "
+			+ "elk.layered.nodePlacement.networkSimplex.nodeFlexibility=PORT_POSITION, "
+			+ "elk.spacing.portsSurrounding=[top=12,left=12,bottom=12,right=12], elk.hierarchyHandling=INCLUDE_CHILDREN, "
+			+ "spacing.baseValue=24, spacing.nodeNode=50, nodeSize.constraints=[MINIMUM_SIZE, NODE_LABELS], "
+			+ "nodeSize.minimum=(" + JsNumber.ToString(group.Labels[0].Width + 8) + ", 0)");
 	}
 
 	[Test]
