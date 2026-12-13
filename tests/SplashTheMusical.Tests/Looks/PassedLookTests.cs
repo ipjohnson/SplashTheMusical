@@ -4,6 +4,9 @@ using SplashTheMusical.Tests.Rendering;
 
 namespace SplashTheMusical.Tests.Looks;
 
+// A test running beside a measurement can take the array pool's arrays, start a background collection that the
+// thread's byte count includes, or end the measurement's no-GC region.
+[NotInParallel]
 public class PassedLookTests
 {
 	private const string Flowchart = "flowchart TD\n  A[Start] --> B[Done]\n  B --> C[Ship]\n  class A done\n  class C active\n";
@@ -212,9 +215,7 @@ public class PassedLookTests
 		mermaid.PassedLooks.Count.Should().Be(4);
 	}
 
-	// Tests running beside it share the array pool's per-core arrays, so a rent could allocate.
 	[Test]
-	[NotInParallel]
 	public void ARenderWithAPassedLookAllocatesNoMoreThanWithTheLookNamed()
 	{
 		foreach (var source in Sources)

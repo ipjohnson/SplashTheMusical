@@ -8,15 +8,16 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// The XY chart parser rents its text, tokens and lists from the array pool, so a parse allocates only the document it
 /// returns. <see cref="AssemblyReferenceTests.CoreDoesNotReferenceRegularExpressions"/> holds the parser to no Regex.
 /// </summary>
+// A test running beside a measurement can take the array pool's arrays, start a background collection that the
+// thread's byte count includes, or end the measurement's no-GC region.
+[NotInParallel]
 public class XyChartAllocationTests
 {
 	private const string Source = "xychart-beta horizontal\n  title \"Sales\"\n  accTitle: Revenue\n  x-axis Month [jan, \"feb\", mar]\n  y-axis \"Revenue\" 0 --> 10.5\n  bar [1, 2.5, -3]\n  line \"Target\" [4 \"high\", 5]\n";
 
 	private static object? Sink;
 
-	// Tests running beside it share the array pool's per-core arrays, so a rent could allocate.
 	[Test]
-	[NotInParallel]
 	public void ParsingAllocatesOnlyTheModel()
 	{
 		var context = new DiagramParseContext("xychart", 0, ResourceLimits.Default, []);

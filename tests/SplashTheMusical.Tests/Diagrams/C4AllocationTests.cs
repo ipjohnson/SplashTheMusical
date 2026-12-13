@@ -8,15 +8,16 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// The C4 parser rents its text, tokens and tables from the array pool, so a parse allocates only the document it
 /// returns. <see cref="AssemblyReferenceTests.CoreDoesNotReferenceRegularExpressions"/> holds the parser to no Regex.
 /// </summary>
+// A test running beside a measurement can take the array pool's arrays, start a background collection that the
+// thread's byte count includes, or end the measurement's no-GC region.
+[NotInParallel]
 public class C4AllocationTests
 {
 	private const string Source = "C4Context\n  title Banking\n  Person(a, \"A\", \"A customer\")\n  Boundary(b, \"B\") {\n    System(s, \"S\", $tags=\"v1\")\n  }\n  Rel(a, s, \"Uses\")\n";
 
 	private static object? Sink;
 
-	// Tests running beside it share the array pool's per-core arrays, so a rent could allocate.
 	[Test]
-	[NotInParallel]
 	public void ParsingAllocatesOnlyTheModel()
 	{
 		var context = new DiagramParseContext("c4", 0, ResourceLimits.Default, []);

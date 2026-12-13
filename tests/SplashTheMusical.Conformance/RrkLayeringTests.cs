@@ -9,6 +9,8 @@ namespace SplashTheMusical.Conformance;
 /// then be in the layer ELK's log puts it in after <c>SortByInputModelProcessor</c>, which no processor of a flat graph
 /// between them moves.
 /// </summary>
+// A test running beside a measurement can start a background collection that the thread's byte count includes.
+[NotInParallel]
 public sealed class RrkLayeringTests
 {
 	private const int MaxReported = 20;
@@ -22,7 +24,7 @@ public sealed class RrkLayeringTests
 		var labelled = 0;
 		var reversing = 0;
 		var first = 0;
-		var allocating = 0;
+		var allocating = new List<string>();
 		foreach (var (name, record) in RrkCall.Records())
 		{
 			var call = new RrkCall(record);
@@ -43,7 +45,7 @@ public sealed class RrkLayeringTests
 				reversing += layering.Reversed > 0 ? 1 : 0;
 				first += layering.First ? 1 : 0;
 				if (layering.Run() is null && layering.Allocated != 0)
-					allocating++;
+					allocating.Add($"{name} layout {record.Number}: {layering.Allocated} B");
 			}
 
 			if (found is not null)
@@ -55,7 +57,7 @@ public sealed class RrkLayeringTests
 		reversing.Should().BeGreaterThan(0);
 		first.Should().BeGreaterThan(0, "a recorded flat call with a FIRST node runs the layer constraint postprocessor");
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} of {flat} flat calls differ");
-		allocating.Should().Be(0, "a second layout of a call on the same scratch allocates nothing");
+		allocating.Should().BeEmpty($"a second layout of a call on the same scratch allocates nothing\n{string.Join('\n', allocating)}");
 	}
 
 	[Test]

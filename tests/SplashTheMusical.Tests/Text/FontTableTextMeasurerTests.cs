@@ -3,6 +3,9 @@ using SplashTheMusical.Upstream;
 
 namespace SplashTheMusical.Tests.Text;
 
+// A test running beside a measurement can take the array pool's arrays, start a background collection that the
+// thread's byte count includes, or end the measurement's no-GC region.
+[NotInParallel]
 public class FontTableTextMeasurerTests
 {
 	private const string MermaidFamily = "\"trebuchet ms\", verdana, arial, sans-serif";
