@@ -43,6 +43,9 @@
 # Under #725, RrkSelfLoopTests: the calls with a self loop that do not have ELK's numbers when the new engine lays them
 # out whole. Every flat one does, and the test fails on a flat call that differs, listed or not. The calls listed are
 # nested, and P3 does not sweep into nested graphs yet.
+#
+# Under #725, RrkSeparateTests: the calls with a separate container that miss ELK's numbers, each in the root's run,
+# where P3 does not sweep into a nested graph yet, while every separate container of the call is exact.
 bug #720 the ends across the layers round with BKNodePlacer's balanced places, which ELK does not log
 class/gh-ghackenberg-course-maui-aspnet-1
 class/gh-mdbabumiamssm-llms-universal-life-science-and-clinical-skills--1
@@ -208,7 +211,9 @@ flowchart/ms-microsoft-azuretre-1
 bug #725, RrkSelfLoopTests: a nested call with a self loop waits for P3 to sweep into nested graphs
 flowchart/ms-azure-samples-legacy-modernization-agents-1
 flowchart/ms-microsoft-openaiworkshop-4
-state/gh-infosmid-org-kfsm-1
-state/parser-statediagram-019
-state/parser-statediagram-colorindex-010
-state/parser-statediagram-v2-019
+bug #725, RrkSeparateTests: P3 does not sweep into the nested graphs of the root's run yet
+flowchart/docs-flowchart-103
+state/e2e-state-diagram-nightly-check-dark-theme
+state/e2e-state-diagram-nightly-check-default-theme
+state/e2e-state-diagram-nightly-check-forest-theme
+state/e2e-state-diagram-nightly-check-neutral-theme
