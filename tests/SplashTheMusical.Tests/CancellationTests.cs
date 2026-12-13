@@ -8,6 +8,9 @@ using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Tests;
 
+// A test running beside a measurement can take the array pool's arrays, start a background collection that the
+// thread's byte count includes, or end the measurement's no-GC region.
+[NotInParallel]
 public partial class CancellationTests
 {
 	private const int Statements = 2_000;
@@ -295,9 +298,7 @@ public partial class CancellationTests
 		new DiagramParseContext("info", 0, ResourceLimits.Default, []).CancellationToken.Should().Be(CancellationToken.None);
 	}
 
-	// Tests running beside it share the array pool's per-core arrays, so a rent could allocate.
 	[Test]
-	[NotInParallel]
 	public void ALiveTokenAllocatesNothingMoreThanTheDefault()
 	{
 		const string source = "flowchart LR\n  subgraph S [Group]\n    A[Start] -->|go| B\n  end\n";

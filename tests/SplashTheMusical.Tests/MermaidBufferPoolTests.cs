@@ -8,6 +8,9 @@ using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Tests;
 
+// A test running beside a measurement can take the array pool's arrays, start a background collection that the
+// thread's byte count includes, or end the measurement's no-GC region.
+[NotInParallel]
 public class MermaidBufferPoolTests
 {
 	private const string Flowchart = "flowchart TD\n  subgraph S\n    direction LR\n    a --> b --> c\n  end\n  x -->|label| y --> z\n  z --> a\n";
@@ -158,11 +161,9 @@ public class MermaidBufferPoolTests
 
 	/// <summary>
 	/// class-large's namespaces draw hachure fills of over 100,000 characters each, which the attribute output keeps in its
-	/// document. Held in the writer's value buffer too, they took the scratch past the pool's limit. Tests running beside it
-	/// share the array pool's per-core arrays and the no-GC region.
+	/// document. Held in the writer's value buffer too, they took the scratch past the pool's limit.
 	/// </summary>
 	[Test]
-	[NotInParallel]
 	[Arguments("class-large")]
 	[Arguments("requirement-small")]
 	[Arguments("state-medium")]

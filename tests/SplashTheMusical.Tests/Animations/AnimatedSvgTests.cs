@@ -13,6 +13,9 @@ namespace SplashTheMusical.Tests.Animations;
 /// and the manifest of docs/animation.md's attribute output, held to the contract's fixtures and to manifest.schema.json's
 /// rules, and <see cref="AnimatedSvg.FrameAt"/> and <see cref="AnimatedSvg.FrameAtStep"/>.
 /// </summary>
+// A test running beside a measurement can take the array pool's arrays, start a background collection that the
+// thread's byte count includes, or end the measurement's no-GC region.
+[NotInParallel]
 public class AnimatedSvgTests
 {
 	private static readonly RenderOptions Attributes = new() { Output = SvgOutput.Attributes };

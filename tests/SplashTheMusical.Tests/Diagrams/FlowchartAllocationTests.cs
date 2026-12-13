@@ -7,15 +7,16 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// The flowchart parser rents its text, tokens and tables from the array pool, so a parse allocates only the document
 /// it returns. <see cref="AssemblyReferenceTests.CoreDoesNotReferenceRegularExpressions"/> holds the parser to no Regex.
 /// </summary>
+// A test running beside a measurement can take the array pool's arrays, start a background collection that the
+// thread's byte count includes, or end the measurement's no-GC region.
+[NotInParallel]
 public class FlowchartAllocationTests
 {
 	private const string Source = "flowchart LR\n  subgraph S [Group]\n    A[Start] -->|go| B\n  end\n";
 
 	private static object? Sink;
 
-	// Tests running beside it share the array pool's per-core arrays, so a rent could allocate.
 	[Test]
-	[NotInParallel]
 	public void ParsingAllocatesOnlyTheModel()
 	{
 		var context = new DiagramParseContext(FlowchartModule.FlowchartV2, 0, ResourceLimits.Default, []);
