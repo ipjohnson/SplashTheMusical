@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class C4WriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneCallPerLineAndABoundarysCallsInsideItsBraces()
 	{
 		var document = new C4Builder(C4DiagramKind.Context, title: "Banking")
@@ -36,7 +36,7 @@ public class C4WriterTests
 		RoundTripPropertyTests.AssertRoundTrips(document);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesTheTitleAndTheDescriptionInAFormThatHoldsThem()
 	{
 		var documents = new[]
@@ -56,7 +56,7 @@ public class C4WriterTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesAnArgumentWithAQuoteBareWhenACommaFollowsIt()
 	{
 		var document = new C4Document
@@ -68,7 +68,7 @@ public class C4WriterTests
 		RoundTripPropertyTests.AssertRoundTrips(document);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesWhatNoTextReadsBackAsItself()
 	{
 		Refuses(new C4Document());

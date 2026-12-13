@@ -32,7 +32,7 @@ e2e-pie-004	L2
 ## Rewriting
 
 ```bash
-STM_WRITE_LEDGER='#13' dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/LedgerTests/*"
+STM_WRITE_LEDGER='#13' dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName~SplashTheMusical.Conformance.LedgerTests."
 ```
 
 This rewrites every ledger to list exactly the current differences. A listed entry keeps its category, and a new one goes

@@ -10,14 +10,14 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 // A test running beside a measurement can take the array pool's arrays, start a background collection that the
 // thread's byte count includes, or end the measurement's no-GC region.
-[NotInParallel]
+[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
 public class BlockAllocationTests
 {
 	private const string Source = "block\n  columns 2\n  a[\"A\"] b:2\n  a --> b\n  space\n  style a fill:#f9f\n";
 
 	private static object? Sink;
 
-	[Test]
+	[VerifyTest]
 	public void ParsingAllocatesOnlyTheModel()
 	{
 		var context = new DiagramParseContext("block", 0, ResourceLimits.Default, []);

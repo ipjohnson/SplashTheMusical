@@ -23,7 +23,7 @@ public class FlowchartSubgraphLayoutTests
 		return new FlowchartModule(flowchart.DiagramType).LayoutWithDagre(flowchart, context).DagreInputs;
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACollapsedSubgraphIsOneNodeAtLeast80WideAndItsEdgesKeepTheirIds()
 	{
 		var inputs = DagreInputs("flowchart LR\n  A --> B\n  subgraph S\n    B --> C\n  end\n  C --> D\n  S@{ view: collapsed }\n");
@@ -37,7 +37,7 @@ public class FlowchartSubgraphLayoutTests
 		SequenceAssert.Equal(graph.Edges.Select(edge => (edge.V, edge.W, edge.Name)), ("A", "S", "L_A_B_0"), ("S", "D", "L_C_D_0"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEmptySubgraphIsAsWideAsItsTitleAndNotTheMinimumNodeWidth()
 	{
 		var inputs = DagreInputs("flowchart TB\n  subgraph S\n  end\n  A --> B\n");
@@ -49,7 +49,7 @@ public class FlowchartSubgraphLayoutTests
 		Math.Abs(empty.Height - vertex.Height).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ExtractedSubgraphsAreLaidOutByHowDeeplyTheyNestThenInTheOrderTheyStart()
 	{
 		// The root graph holds C before B, so a depth-first layout would lay out C1, C and then B.

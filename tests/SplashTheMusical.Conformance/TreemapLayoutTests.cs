@@ -8,7 +8,7 @@ namespace SplashTheMusical.Conformance;
 /// </summary>
 public class TreemapLayoutTests
 {
-	[Test]
+	[VerifyTest]
 	public void TreemapCasesPassL2OrTheLedgerSaysWhy()
 	{
 		var problems = new List<string>();

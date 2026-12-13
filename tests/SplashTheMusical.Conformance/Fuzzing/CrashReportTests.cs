@@ -8,7 +8,7 @@ public class CrashReportTests
 
 	private const string BoundaryProblem = "System.InvalidOperationException: A use case boundary is a group, not a node\n   at SplashTheMusical.Diagrams.UseCase.UseCaseDb.AddBoundary(String name) in /src/UseCaseDb.cs:line 12";
 
-	[Test]
+	[VerifyTest]
 	public void MergesTheShardsByTypeAndSignatureAndKeepsTheShortestSource()
 	{
 		var root = Directory.CreateTempSubdirectory("stm-crash-report-").FullName;
@@ -47,7 +47,7 @@ public class CrashReportTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void CommentsOnlyTheSignaturesTheIssueDoesNotListWithWhatReproducesThem()
 	{
 		var finds = new[]
@@ -78,7 +78,7 @@ public class CrashReportTests
 		CrashReport.Comments(again, "run 8").Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SplitsTheCommentsUnderGitHubsLengthAndCutsALongSource()
 	{
 		var finds = Enumerable.Range(0, 12)
@@ -93,7 +93,7 @@ public class CrashReportTests
 		Enumerable.Range(0, 12).All(i => comments.Any(c => c.Contains($"System.Exception{i} at", StringComparison.Ordinal))).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void QuotesASignatureWithABacktickInALongerCodeSpan()
 	{
 		CrashReport.CodeSpan("a.B").Should().Be("`a.B`");

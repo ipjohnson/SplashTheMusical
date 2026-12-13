@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class ErParserTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReadsEntitiesAttributesAndRelationships()
 	{
 		var document = Parse("""
@@ -35,7 +35,7 @@ public class ErParserTests
 			"string check-in date  "]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheWordCardinalitiesAndLines()
 	{
 		var document = Parse("erDiagram\nA one or more to zero or many B : r\nC 1 optionally to many(1) D : s\nP u--o{ Q : t\n");
@@ -46,13 +46,13 @@ public class ErParserTests
 			(ErCardinality.MdParent, ErCardinality.ZeroOrMore, true)]);
 	}
 
-	[Test]
-	[Arguments("erDiagram\n  A ||--|| B : one-to-one\n")]
-	[Arguments("erDiagram\n  A ||--o{ B\n")]
-	[Arguments("erDiagram\n \"Blo%rf\"\n")]
-	[Arguments("erDiagram\nA xxx B : has\n")]
-	[Arguments("erDiagram\nclassDef a font-size:1.5px\n")]
-	[Arguments("erDiagram\nsubgraph G\nA\n")]
+	[VerifyTest]
+	[Row("erDiagram\n  A ||--|| B : one-to-one\n")]
+	[Row("erDiagram\n  A ||--o{ B\n")]
+	[Row("erDiagram\n \"Blo%rf\"\n")]
+	[Row("erDiagram\nA xxx B : has\n")]
+	[Row("erDiagram\nclassDef a font-size:1.5px\n")]
+	[Row("erDiagram\nsubgraph G\nA\n")]
 	public void RefusesWhatMermaidRefuses(string source)
 	{
 		var mermaid = new Mermaid();
@@ -62,7 +62,7 @@ public class ErParserTests
 		diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Should().ContainSingle();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsStylesClassesAndDirections()
 	{
 		var document = Parse("erDiagram\nA:::c1,c2\nclassDef c1 stroke:lightblue, color: #0000FF\nstyle A,B fill:pink;\nclass A,B c3\nx direction LR y\n");
@@ -76,7 +76,7 @@ public class ErParserTests
 		((ErDirection)document.Statements[4]).Direction.Should().Be("LR");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsSubgraphsAndTheDbGivesTheirMembers()
 	{
 		var document = Parse("""
@@ -101,7 +101,7 @@ public class ErParserTests
 		VerifyEquivalent(db.Relationships[1], new { EntityA = "inner", AIsSubgraph = true, EntityB = "entity-A-0" });
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheDbKeepsTheFirstAliasAndAddsClassesAndStyles()
 	{
 		var db = ErDb.From(Parse("erDiagram\nA[First]\nA[Second]:::c\nstyle A fill:red\nclassDef c color:red,fill:blue\n"));

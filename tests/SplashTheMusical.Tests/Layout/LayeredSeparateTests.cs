@@ -37,7 +37,7 @@ public class LayeredSeparateTests
 	/// usecase/parser-usecase-019: a container without edges of its own puts ResetPassword, which no edge enters, first,
 	/// then Logout and Register, entered from User, and then Login, entered from User and Admin.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void OrdersTheChildrenOfAContainerWithoutEdgesByTheirEdgesFromOutside()
 	{
 		var system = Group(
@@ -60,7 +60,7 @@ public class LayeredSeparateTests
 	}
 
 	/// <summary>state/docs-stateDiagram-011: two composite states, each laid out first, side by side in the root's run.</summary>
-	[Test]
+	[VerifyTest]
 	public void LaysOutEachSeparateContainerFirstAndThenAsANodeOfItsParent()
 	{
 		var first = Group("First", State(27.21875), Leaf("First_start", 14, 14), Leaf("second", 136, 37), Leaf("First_end", 14.013293266296387, 14));
@@ -92,7 +92,7 @@ public class LayeredSeparateTests
 	/// separate container, which lacks the root's <c>considerModelOrder.strategy</c>. Layout 3 sets it on the container and
 	/// gets edge order back.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void PutsParallelEdgesInReverseEdgeOrderInsideASeparateContainer()
 	{
 		LayeredNode[] Nodes() => [Leaf("s", 14, 14), Leaf("a", 136, 37), Leaf("b", 184, 170)];
@@ -121,7 +121,7 @@ public class LayeredSeparateTests
 	/// (w − 21.6) / 4 apart, where the root's base of 40 gives (w − 20) / 4. ELK orders the three sinks t3 t1 t2, a tie no
 	/// rule of the recordings gives, so the test compares the ends' places and not which edge takes each.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void SpreadsTheEndsOfASideByTheContainersPortInset()
 	{
 		foreach (var (width, offsets) in new[] { (60.0, "20.4 30 39.6"), (136.0, "39.4 68 96.6"), (200.0, "55.4 100 144.6") })
@@ -145,7 +145,7 @@ public class LayeredSeparateTests
 	/// state/fuzz-0d9d473878ae5176: a composite state holds an empty divider and a region, two components packed in a
 	/// row the base value apart, though the first is 0 wide.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void PacksAComponentWithoutWidthTheBaseValueBeforeTheNext()
 	{
 		var region = Group("region", State(0, 0) with { MinimumSize = null }, Leaf("text", 136, 37), Leaf("end", 14.013293266296387, 14));
@@ -162,7 +162,7 @@ public class LayeredSeparateTests
 	/// separate subgraph laid out right packs its two nodes, and an including one beside it spaces them by its node
 	/// spacing.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void LaysOutAContainerInItsOwnDirectionBesideOneThatIncludesItsChildren()
 	{
 		var options = new LayeredGraphOptions(LayeredDirection.Right, LayeredHierarchy.IncludeChildren, 24, NodeNode: 50, EdgeEdge: 20, EdgeNodeBetweenLayers: 30, Padding: new LayeredPadding(24, 24, 24, 24), PortsSurrounding: 12, MinimumSize: (17.34375, 0), Header: (9.34375, 19));
@@ -182,7 +182,7 @@ public class LayeredSeparateTests
 	/// state/e2e-state-diagram-nightly-check-default-theme: the edge to a note ends on the note's group in the root's run
 	/// and goes on through the group's border to the note.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void TakesAnEdgeIntoAnIncludingContainerOnToTheNodeInside()
 	{
 		var note = Group("S----parent", State(0, 0, LayeredHierarchy.IncludeChildren) with { MinimumSize = null }, Leaf("note", 150, 78));
@@ -205,7 +205,7 @@ public class LayeredSeparateTests
 	/// containers all include their children, which it does take. An edge from a container to its own child is laid out
 	/// without a route, because the flat stages end both its ends on the child.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void LaysOutAGraphWhoseEdgeCrossesTheBorderOfASeparateContainer()
 	{
 		var graphs = new (string Why, LayeredInput Input, bool Routed)[]
@@ -229,7 +229,7 @@ public class LayeredSeparateTests
 	/// leaves the boxes as they are without it, but for <c>m</c>, which sits at the bottom of its layer. It runs straight
 	/// down from <c>m</c> to the border of <c>mid</c>, in the coordinates of <c>mid</c>.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void RunsAnEdgeToTheContainerThatHoldsItsSourceStraightToTheBorder()
 	{
 		LayeredGraphOptions Flow(double titleWidth) => State(titleWidth, 19, LayeredHierarchy.IncludeChildren);
@@ -253,7 +253,7 @@ public class LayeredSeparateTests
 	/// cluster to the centres of <c>B</c> and <c>C</c>, which sit at the top of their layer, and the cluster keeps its
 	/// own 30 from the track of their jogs.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void RunsEdgesIntoAClusterToItsChildren()
 	{
 		var section = Group("section", State(44.359375, 19, LayeredHierarchy.IncludeChildren), Leaf("B", 186, 36), Leaf("C", 152, 45));
@@ -273,7 +273,7 @@ public class LayeredSeparateTests
 	/// state/fuzz-0064da32fd6cb3d4: the empty divider and the region of a state's concurrent regions do not fit one row
 	/// of the packing, so the region goes under the divider.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void StacksTheChildrenOfASeparateContainerThatDoNotFitOneRow()
 	{
 		var region = Group("region", State(0, 0), Leaf("%", 136, 37));
@@ -299,7 +299,7 @@ public class LayeredSeparateTests
 	/// <c>S1</c> 244 wide, not 200. The edge that ends on <c>S1</c> leaves it 12, half of <c>S1</c>'s base value, past
 	/// where that edge does, and <c>S2</c> lines up with both.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void RunsAnEdgeOutOfAContainerThroughItsRunToAPort()
 	{
 		var titled = Subgraph with { MinimumSize = (25.125, 0), Header = (17.125, 19) };
@@ -324,7 +324,7 @@ public class LayeredSeparateTests
 	/// <c>y</c>'s centre, and the edge that ends on <c>S1</c> leaves it 12 past that. <c>S1</c> keeps 10 free below it,
 	/// so <c>z</c> is 50 below it.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void PutsTheEndsOfAContainerSidePastItsFixedEnd()
 	{
 		var layout = Run(
@@ -348,7 +348,7 @@ public class LayeredSeparateTests
 	/// an edge out of it, so it meets <c>S1</c> at <c>y</c>'s left, and <c>S1</c> keeps 12 free before that. <c>a</c>
 	/// lines up with it.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void MeetsAContainerAtTheLeftOfItsChildrenWhenItsCrossingsLeaveOnTheOtherSide()
 	{
 		var layout = Run(
@@ -365,7 +365,7 @@ public class LayeredSeparateTests
 	}
 
 	/// <summary>Layout 2 of <c>free-ports.txt</c>: two edges that end on <c>S1</c> meet it 12 apart, round <c>y</c>'s left.</summary>
-	[Test]
+	[VerifyTest]
 	public void SpacesTheEdgesThatEndOnAContainerByHalfItsBaseValue()
 	{
 		var layout = Run(
@@ -386,7 +386,7 @@ public class LayeredSeparateTests
 	/// Layout 3 of <c>free-ports.txt</c>: with <c>z</c> beside <c>x</c>, the edge from <c>a</c> meets <c>S1</c> halfway
 	/// between the lefts of <c>z</c> and <c>y</c>, the blocks next to the port from either side.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void MeetsAContainerBetweenTheBlocksNextToItsPort()
 	{
 		var layout = Run(
@@ -408,7 +408,7 @@ public class LayeredSeparateTests
 	/// one from <c>t</c> share one track below <c>S1</c>, and <c>u</c>, <c>v</c> and <c>w</c> start 62 below it. The
 	/// engine orders the bottom layer otherwise than ELK, so the test holds the rule and not ELK's boxes.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void RunsEachEdgeOutOfAContainerStraightToItsPort()
 	{
 		var layout = Run(
@@ -435,7 +435,7 @@ public class LayeredSeparateTests
 	/// ports for the edges into <c>p</c> are 12 apart and <c>p</c>'s ends 6.8, so both edges jog past the ports, 30 from
 	/// them, and <c>p</c> starts 60 past them.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void GivesTheJogsPastAContainersPortsATrack()
 	{
 		var ported = Ported with { Direction = LayeredDirection.Right, EdgeEdge = null };
@@ -457,7 +457,7 @@ public class LayeredSeparateTests
 	/// value, apart though its <c>edgeEdge</c> is 20, so both follow <c>p</c>'s ends 12.13 apart, the edges run straight
 	/// through them, and <c>p</c> starts at <c>S1</c>'s padding.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void SpacesAContainersPortsByHalfItsBaseValue()
 	{
 		var ported = Ported with { Direction = LayeredDirection.Right };
@@ -477,7 +477,7 @@ public class LayeredSeparateTests
 	/// <c>state/parser-state-parser-014</c>: the note's group is 198 wide under a header 325.34 wide, so it keeps 63.67 free
 	/// on its left and on its right, from the canvas's edge and from <c>State2</c>.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void KeepsTheRoomAWideHeaderTakesBesideItsContainer()
 	{
 		var note = new LayeredGraphOptions(LayeredDirection.Down, LayeredHierarchy.IncludeChildren, 24, NodeNode: 50, EdgeEdge: 20, EdgeNodeBetweenLayers: 30, Padding: new LayeredPadding(24, 24, 24, 24), PortsSurrounding: 12, Header: (325.34375, 19));
@@ -491,7 +491,7 @@ public class LayeredSeparateTests
 		Near(layout.Nodes["State2"], 377.34, 99, 136, 37).Should().BeTrue($"{layout.Nodes["State2"]}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GivesTheSameValuesWithNewBuffersAndWithAScratch()
 	{
 		Same(new LayeredInput(

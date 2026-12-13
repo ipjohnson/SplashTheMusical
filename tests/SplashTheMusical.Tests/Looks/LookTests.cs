@@ -14,7 +14,7 @@ public class LookTests
 
 	private static readonly Mermaid WithTestLook = new(new MermaidOptions { Look = TestLook.LookName }, looks: [TestLook.Instance]);
 
-	[Test]
+	[VerifyTest]
 	public void NoLookNamedDrawsTheMermaidJsLook()
 	{
 		var mermaid = new Mermaid(looks: [TestLook.Instance]);
@@ -24,7 +24,7 @@ public class LookTests
 		mermaid.RenderSvg(Flowchart, new RenderOptions { Look = MermaidJsLook.Default.Name }).Should().Be(Mermaid.Default.RenderSvg(Flowchart));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheLooksThemeColoursTheFlowchart()
 	{
 		var svg = SvgDocuments.Checked(WithTestLook.RenderSvg(Flowchart));
@@ -34,7 +34,7 @@ public class LookTests
 		Mermaid.Default.RenderSvg(Flowchart).Should().NotContain(TestLook.PrimaryColor);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheLooksFontFamilyIsTheDiagramsFont()
 	{
 		var svg = SvgDocuments.Checked(WithTestLook.RenderSvg(Flowchart));
@@ -43,7 +43,7 @@ public class LookTests
 		svg.Should().Contain(":root{--mermaid-font-family:" + TestLook.FontFamily + ";}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheLooksRankSpacingSeparatesTheRanks()
 	{
 		var defaultSpacing = Mermaid.Default.ResolveStyles("flowchart-v2").Config.Flowchart.RankSpacing!.Value;
@@ -58,7 +58,7 @@ public class LookTests
 		gap.Should().BeApproximately(defaultGap + TestLook.RankSpacing - defaultSpacing, 0.001);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheLooksClassStylesANodeWithoutAClassDef()
 	{
 		var svg = SvgDocuments.Checked(WithTestLook.RenderSvg(Flowchart));
@@ -68,7 +68,7 @@ public class LookTests
 		svg.Should().Contain("class=\"node default done\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AClassDefOfTheSameNameWinsOverTheLooks()
 	{
 		var svg = SvgDocuments.Checked(WithTestLook.RenderSvg(Flowchart + "  classDef done fill:#f00\n"));
@@ -77,7 +77,7 @@ public class LookTests
 		svg.Should().NotContain(TestLook.DoneFillRgb);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheFrontMattersThemeOverridesTheLooks()
 	{
 		const string Forest = "---\nconfig:\n  theme: forest\n---\n" + Flowchart;
@@ -90,7 +90,7 @@ public class LookTests
 		lockedSvg.Should().Contain("fill:" + TestLook.PrimaryColor).And.NotContain("fill:#cde498");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSiteConfigOverridesTheLooksConfigDefaults()
 	{
 		var options = new RenderOptions { SiteConfig = RankSpacing(60) };
@@ -105,7 +105,7 @@ public class LookTests
 	private static MermaidValue RankSpacing(double spacing) =>
 		TestLook.Mapping(("flowchart", TestLook.Mapping(("rankSpacing", MermaidValue.FromNumber(spacing)))));
 
-	[Test]
+	[VerifyTest]
 	public void ARenderNamesItsOwnLook()
 	{
 		var mermaid = new Mermaid(looks: [TestLook.Instance]);
@@ -117,7 +117,7 @@ public class LookTests
 		mermaid.ResolveStyles("flowchart-v2").Config.Theme.Should().Be(Mermaid.Default.ResolveStyles("flowchart-v2").Config.Theme);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALookNoOneKnowsIsRefused()
 	{
 		Action create = () => new Mermaid(new MermaidOptions { Look = "missing" });
@@ -127,7 +127,7 @@ public class LookTests
 		render.Should().Throw<ArgumentException>().WithMessage("*missing*");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheModuleReadsTheLooksOptions()
 	{
 		var options = new LookOptions();
@@ -142,7 +142,7 @@ public class LookTests
 		module.Context!.Look.Should().BeSameAs(options);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ResolveLayersTheLooksDefaultsUnderTheSiteConfig()
 	{
 		var document = Mermaid.Default.Parse(Flowchart);

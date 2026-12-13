@@ -59,7 +59,7 @@ public sealed class RrkDriverTests
 		[LayoutProcessor.CompoundGraphPostprocessor] = "Compound graph postprocessor",
 	};
 
-	[Test]
+	[VerifyTest]
 	public void TheProcessorsOfEveryRecordedCallAreTheTasksOfElksLogInElksOrder()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
@@ -86,7 +86,7 @@ public sealed class RrkDriverTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} of {calls} calls differ, of {processors} tasks run");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GraphTransformerThereAndBackLeavesEveryRecordedLayoutUnchanged()
 	{
 		var problems = new List<string>();

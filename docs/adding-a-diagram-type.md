@@ -191,7 +191,7 @@ box kind a role for L3's overlap check. Correct the type's row if its box kinds 
 
 - `corpus/ledger/<type>.txt` lists the cases that fail L0 to L3. `corpus/ledger/README.md` has the format. A case that
   starts passing fails `LedgerTests` until its entry goes, so rewrite the ledger with
-  `STM_WRITE_LEDGER='#N' dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/LedgerTests/*"`
+  `STM_WRITE_LEDGER='#N' dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName~SplashTheMusical.Conformance.LedgerTests."`
   and review the diff. Every entry that stays is `by-design`, `out-of-scope`, or `bug` with an open issue. The
   type's count of `bug` entries in its parity row should only go down within a mermaid version.
 - `corpus/tolerances/<type>.json` holds the L3 and L4 thresholds. `corpus/tolerances/README.md` has the format. Start

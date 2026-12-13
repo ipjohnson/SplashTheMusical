@@ -6,7 +6,7 @@ namespace SplashTheMusical.Tests.Parsing;
 
 public class PreambleParserTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReadsTheFrontMatterAndTheDirectives()
 	{
 		const string source = """
@@ -33,7 +33,7 @@ public class PreambleParserTests
 		source[bodyStart..].Should().StartWith("flowchart TD");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WithoutAPreambleTheBodyStartsAtTheFirstStatement()
 	{
 		var (document, bodyStart, _) = Parse("\n  \n%% note\npie\n");
@@ -42,20 +42,20 @@ public class PreambleParserTests
 		bodyStart.Should().Be("\n  \n%% note\n".Length);
 	}
 
-	[Test]
-	[Arguments("title: 42", "42")]
-	[Arguments("title: 1e21", "1e+21")]
-	[Arguments("title: true", "true")]
-	[Arguments("title: [a, null, 2]", "a,,2")]
-	[Arguments("title: {a: 1}", "[object Object]")]
-	[Arguments("title: ''", null)]
-	[Arguments("title: 0", null)]
-	[Arguments("title: false", null)]
-	[Arguments("title: null", null)]
+	[VerifyTest]
+	[Row("title: 42", "42")]
+	[Row("title: 1e21", "1e+21")]
+	[Row("title: true", "true")]
+	[Row("title: [a, null, 2]", "a,,2")]
+	[Row("title: {a: 1}", "[object Object]")]
+	[Row("title: ''", null)]
+	[Row("title: 0", null)]
+	[Row("title: false", null)]
+	[Row("title: null", null)]
 	public void TheTitleIsTheStringFormOfATruthyValue(string yaml, string? title) =>
 		Parse($"---\n{yaml}\n---\npie\n").Document.Title.Should().Be(title);
 
-	[Test]
+	[VerifyTest]
 	public void AnIndentedFenceTakesItsIndentOffTheBody()
 	{
 		var (document, bodyStart, _) = Parse("  ---\n  title: Indented\n  ---\npie\n");
@@ -63,22 +63,22 @@ public class PreambleParserTests
 		bodyStart.Should().Be("  ---\n  title: Indented\n  ---\n".Length);
 	}
 
-	[Test]
-	[Arguments("---\ntitle: A\n---")]
-	[Arguments("--- x\ntitle: A\n---\npie")]
-	[Arguments("---\n---\npie")]
-	[Arguments("pie\n---\ntitle: A\n---\n")]
+	[VerifyTest]
+	[Row("---\ntitle: A\n---")]
+	[Row("--- x\ntitle: A\n---\npie")]
+	[Row("---\n---\npie")]
+	[Row("pie\n---\ntitle: A\n---\n")]
 	public void WithoutAClosingFenceOnItsOwnLineThereIsNoFrontMatter(string source) =>
 		Parse(source).Document.Title.Should().BeNull();
 
-	[Test]
+	[VerifyTest]
 	public void TheOpeningLineBreakIsTheLastBeforeTheLastClosingFence()
 	{
 		var (document, _, _) = Parse("---\r\n\r\ntitle: CRLF\r\n---\r\npie\r\n");
 		document.Title.Should().Be("CRLF");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFrontMatterThatIsNotAMappingIsIgnored()
 	{
 		var (document, _, diagnostics) = Parse("---\n- a\n---\npie\n");
@@ -86,7 +86,7 @@ public class PreambleParserTests
 		diagnostics.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AConfigThatIsNotAMappingIsIgnoredWithAWarning()
 	{
 		var (document, _, diagnostics) = Parse("---\nconfig: dark\n---\npie\n");
@@ -94,7 +94,7 @@ public class PreambleParserTests
 		diagnostics.Should().ContainSingle().Which.Severity.Should().Be(DiagnosticSeverity.Warning);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void InvalidYamlIsAnError()
 	{
 		var document = new TestDocument();
@@ -105,7 +105,7 @@ public class PreambleParserTests
 		error.Line.Should().BeGreaterThanOrEqualTo(2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnInvalidDirectiveIsKept()
 	{
 		var (document, _, diagnostics) = Parse("%%{init: {theme: dark}}%%\npie\n");
@@ -113,7 +113,7 @@ public class PreambleParserTests
 		diagnostics.Should().ContainSingle().Which.Severity.Should().Be(DiagnosticSeverity.Warning);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APercentBraceWithoutATypeStartsTheBody()
 	{
 		var (document, bodyStart, _) = Parse("%%{}%%\npie\n");
@@ -121,7 +121,7 @@ public class PreambleParserTests
 		bodyStart.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ConfigMergesTheFrontMatterTheDisplayModeAndTheInitDirectives()
 	{
 		var (document, _, _) = Parse("""
@@ -140,14 +140,14 @@ public class PreambleParserTests
 			"""{"theme":"forest","gantt":{"barHeight":20,"displayMode":"compact"},"flowchart":{"curve":"basis"},"wrap":true}""");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OneInvalidInitDropsEveryInit()
 	{
 		var (document, _, _) = Parse("%%{init: {\"theme\": \"dark\"}}%%\n%%{init: {bad}}%%\npie\n");
 		ValueJson.Write(PreambleConfig.Resolve(document, "pie")).Should().Be("{}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SeveralInitsAreMergedTwoLevelsDeep()
 	{
 		var (document, _, _) = Parse("""
@@ -159,19 +159,19 @@ public class PreambleParserTests
 			"""{"theme":"forest","flowchart":{"curve":"basis","a":{"b":1,"c":2},"padding":8}}""");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SeveralWrapDirectivesSetWrapToWhetherAnyIsWrap()
 	{
 		var (document, _, _) = Parse("%%{nowrap}%%\n%%{nowrap}%%\npie\n");
 		ValueJson.Write(PreambleConfig.Resolve(document, "pie")).Should().Be("""{"wrap":false}""");
 	}
 
-	[Test]
-	[Arguments("---\ntitle: Sales\n---\n")]
-	[Arguments("---\ntitle: \"42\"\ndisplayMode: compact\n---\n")]
-	[Arguments("---\ntitle: \"a: b # c\"\nconfig:\n  theme: dark\n  list:\n    - 1\n    - x: 1\n      y: [1, 2]\n    - [3, 4]\n    - {}\n  \"odd key\": null\n  inf: .inf\n  empty: []\n---\n")]
-	[Arguments("%%{init: {\"title\": \"it\\u0027s 100%\", \"n\": 1e21}}%%\n%%{wrap}%%\n%%{init: word}%%\n%%{init: {bad}}%%\n")]
-	[Arguments("---\ntitle: \"line\\nbreak\\ttab\"\n---\n")]
+	[VerifyTest]
+	[Row("---\ntitle: Sales\n---\n")]
+	[Row("---\ntitle: \"42\"\ndisplayMode: compact\n---\n")]
+	[Row("---\ntitle: \"a: b # c\"\nconfig:\n  theme: dark\n  list:\n    - 1\n    - x: 1\n      y: [1, 2]\n    - [3, 4]\n    - {}\n  \"odd key\": null\n  inf: .inf\n  empty: []\n---\n")]
+	[Row("%%{init: {\"title\": \"it\\u0027s 100%\", \"n\": 1e21}}%%\n%%{wrap}%%\n%%{init: word}%%\n%%{init: {bad}}%%\n")]
+	[Row("---\ntitle: \"line\\nbreak\\ttab\"\n---\n")]
 	public void AWrittenPreambleReadsBackTheSame(string preamble)
 	{
 		var (document, _, _) = Parse(preamble + "pie\n");
@@ -188,7 +188,7 @@ public class PreambleParserTests
 		again.Directives.Should().Equal(document.Directives);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheWriterWritesOneCanonicalForm()
 	{
 		var document = new TestDocument

@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class TreeViewWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneRowPerNodeIndentedByLevel()
 	{
 		var document = new TreeViewBuilder()
@@ -38,26 +38,26 @@ public class TreeViewWriterTests
 			""".Replace("\r\n", "\n", StringComparison.Ordinal));
 	}
 
-	[Test]
-	[Arguments("my file.ts", "my file.ts")]
-	[Arguments("title.md", "\"title.md\"")]
-	[Arguments("accTitle: x", "\"accTitle: x\"")]
-	[Arguments("treeView-beta", "\"treeView-beta\"")]
-	[Arguments("%%x", "\"%%x\"")]
-	[Arguments("a :::b", "\"a :::b\"")]
-	[Arguments("a icon(b", "\"a icon(b\"")]
-	[Arguments("a ##", "\"a ##\"")]
-	[Arguments("a ", "\"a \"")]
-	[Arguments(" a", "\" a\"")]
-	[Arguments("icon(x)", "\"icon(x)\"")]
-	[Arguments("", "\"\"")]
-	[Arguments("two\nlines", "\"two\nlines\"")]
-	[Arguments("say \"hi\"", "say \"hi\"")]
-	[Arguments("\"hi\" there", "'\"hi\" there'")]
-	[Arguments("'quoted'", "\"'quoted'\"")]
-	[Arguments("it's \"x\"", "it's \"x\"")]
-	[Arguments("a :::1b", "a :::1b")]
-	[Arguments("e#quot;f <br> &amp;", "e#quot;f <br> &amp;")]
+	[VerifyTest]
+	[Row("my file.ts", "my file.ts")]
+	[Row("title.md", "\"title.md\"")]
+	[Row("accTitle: x", "\"accTitle: x\"")]
+	[Row("treeView-beta", "\"treeView-beta\"")]
+	[Row("%%x", "\"%%x\"")]
+	[Row("a :::b", "\"a :::b\"")]
+	[Row("a icon(b", "\"a icon(b\"")]
+	[Row("a ##", "\"a ##\"")]
+	[Row("a ", "\"a \"")]
+	[Row(" a", "\" a\"")]
+	[Row("icon(x)", "\"icon(x)\"")]
+	[Row("", "\"\"")]
+	[Row("two\nlines", "\"two\nlines\"")]
+	[Row("say \"hi\"", "say \"hi\"")]
+	[Row("\"hi\" there", "'\"hi\" there'")]
+	[Row("'quoted'", "\"'quoted'\"")]
+	[Row("it's \"x\"", "it's \"x\"")]
+	[Row("a :::1b", "a :::1b")]
+	[Row("e#quot;f <br> &amp;", "e#quot;f <br> &amp;")]
 	public void WritesANameBareOnlyWhereItReadsBack(string name, string row)
 	{
 		var document = new TreeViewDocument { Nodes = [new TreeViewNode(name)] };
@@ -68,15 +68,15 @@ public class TreeViewWriterTests
 		RoundTrips(document);
 	}
 
-	[Test]
-	[Arguments("a :::", null, "none", null, "\"a :::\" icon(none)")]
-	[Arguments("a \t:::", null, "fa:bell", null, "\"a \t:::\" icon(fa:bell)")]
-	[Arguments("a :::", "_x", "none", null, "a ::: :::_x icon(none)")]
-	[Arguments("a :::", null, null, "d", "a ::: ## d")]
-	[Arguments("a:::", null, "none", null, "a::: icon(none)")]
-	[Arguments("a icon(", null, "none", null, "\"a icon(\" icon(none)")]
-	[Arguments("a ##", null, "none", null, "\"a ##\" icon(none)")]
-	[Arguments("a ## b", "_x", null, "d", "\"a ## b\" :::_x ## d")]
+	[VerifyTest]
+	[Row("a :::", null, "none", null, "\"a :::\" icon(none)")]
+	[Row("a \t:::", null, "fa:bell", null, "\"a \t:::\" icon(fa:bell)")]
+	[Row("a :::", "_x", "none", null, "a ::: :::_x icon(none)")]
+	[Row("a :::", null, null, "d", "a ::: ## d")]
+	[Row("a:::", null, "none", null, "a::: icon(none)")]
+	[Row("a icon(", null, "none", null, "\"a icon(\" icon(none)")]
+	[Row("a ##", null, "none", null, "\"a ##\" icon(none)")]
+	[Row("a ## b", "_x", null, "d", "\"a ## b\" :::_x ## d")]
 	public void WritesANameBareOnlyWhereItReadsBackBeforeItsAnnotations(string name, string? cssClass, string? icon, string? description, string row)
 	{
 		var document = new TreeViewDocument { Nodes = [new TreeViewNode(name) { CssClass = cssClass, Icon = icon, Description = description }] };
@@ -87,7 +87,7 @@ public class TreeViewWriterTests
 		RoundTrips(document);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesTheDocumentOfIssue618()
 	{
 		var document = new TreeViewDocument
@@ -143,7 +143,7 @@ public class TreeViewWriterTests
 		RoundTrips(document);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesANameWithBothQuotesThatEndsInAnnotationMarksBeforeAnIcon()
 	{
 		var document = new TreeViewDocument { Nodes = [new TreeViewNode("it's \"x\" :::") { Icon = "none" }] };
@@ -156,7 +156,7 @@ public class TreeViewWriterTests
 		RoundTrips(document);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesADirectorysSlashInsideItsQuotes()
 	{
 		var document = new TreeViewDocument { Nodes = [new TreeViewNode("my dir ", TreeViewNodeType.Directory), new TreeViewNode("", TreeViewNodeType.Directory)] };
@@ -165,7 +165,7 @@ public class TreeViewWriterTests
 		RoundTrips(document);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesBoxDrawnRowsWhenANameHasABoxDrawingCharacter()
 	{
 		var document = new TreeViewBuilder()
@@ -188,7 +188,7 @@ public class TreeViewWriterTests
 		RoundTrips(document);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesAnEmptyTitleAsTheKeyword()
 	{
 		var document = new TreeViewDocument { DiagramTitle = "" };
@@ -197,37 +197,37 @@ public class TreeViewWriterTests
 		RoundTrips(document);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesAFileWhoseNameEndsWithASlash() =>
 		Refuses(new TreeViewNode("a/"));
 
-	[Test]
+	[VerifyTest]
 	public void RefusesANameWithBothQuotesThatIsNotBare() =>
 		Refuses(new TreeViewNode(" 'a\""));
 
-	[Test]
-	[Arguments("")]
-	[Arguments("1x")]
-	[Arguments("a b")]
+	[VerifyTest]
+	[Row("")]
+	[Row("1x")]
+	[Row("a b")]
 	public void RefusesAClassThatIsNotOneName(string cssClass) =>
 		Refuses(new TreeViewNode("a") { CssClass = cssClass });
 
-	[Test]
-	[Arguments("")]
-	[Arguments("a b")]
-	[Arguments("a:b:c")]
-	[Arguments("a:")]
+	[VerifyTest]
+	[Row("")]
+	[Row("a b")]
+	[Row("a:b:c")]
+	[Row("a:")]
 	public void RefusesAnIconThatIconDoesNotHold(string icon) =>
 		Refuses(new TreeViewNode("a") { Icon = icon });
 
-	[Test]
-	[Arguments("")]
-	[Arguments(" a")]
-	[Arguments("a\nb")]
+	[VerifyTest]
+	[Row("")]
+	[Row(" a")]
+	[Row("a\nb")]
 	public void RefusesADescriptionThatDoesNotReadBack(string description) =>
 		Refuses(new TreeViewNode("a") { Description = description });
 
-	[Test]
+	[VerifyTest]
 	public void RefusesTextThatMermaidRewritesBeforeTheLexer()
 	{
 		Refuses(new TreeViewNode("a %%{init: {}}%% b"));
@@ -235,7 +235,7 @@ public class TreeViewWriterTests
 		Refuses(new TreeViewNode("ﬂ°quot¶ß"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesABoxDrawingBranchInANameAtTheTop() =>
 		Refuses(new TreeViewNode("a ├ b"));
 

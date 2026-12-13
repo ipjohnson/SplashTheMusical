@@ -17,7 +17,7 @@ public class TextBaselineTests
 	// Chromium places a middle and a hanging baseline to 1/64 of a pixel.
 	private const double Tolerance = 0.01;
 
-	[Test]
+	[VerifyTest]
 	public void EachLineIsWhereChromiumDrawsIt()
 	{
 		var problems = new List<string>();
@@ -45,7 +45,7 @@ public class TextBaselineTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachLineIsPaintedOnChromiumsPixel()
 	{
 		var problems = new List<string>();
@@ -74,7 +74,7 @@ public class TextBaselineTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryCaseHasBaselines()
 	{
 		var named = Expected().Select(e => e.Name).ToHashSet();
@@ -82,7 +82,7 @@ public class TextBaselineTests
 		missing.Should().BeEmpty($"{string.Join(", ", missing)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NoBaselineAttributeOrDyIsWritten()
 	{
 		foreach (var markup in Cases().Values)
@@ -93,7 +93,7 @@ public class TextBaselineTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMeasurerWithoutAnXHeightTakesHalfTheFontSize()
 	{
 		var svg = Render("""<text x="0" y="50" font-size="20" dominant-baseline="middle">A</text>""", new NoXHeight());
@@ -101,7 +101,7 @@ public class TextBaselineTests
 		Y(XElement.Parse(svg).Elements().Single()).Should().Be(55);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryTextNamesTheOneFamilyAndNoOtherElementNamesOne()
 	{
 		var output = SvgOutput.Attributes with { FontFamily = "Libre Franklin" };
@@ -114,7 +114,7 @@ public class TextBaselineTests
 		root.Descendants().Where(e => e.Name.LocalName == "text").All(e => (string?)e.Attribute("font-family") == "Libre Franklin").Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMermaidSequenceDiagramNamesTheHostsFamilyOnEveryText()
 	{
 		const string Source = "sequenceDiagram\n  Alice->>John: Hello John, how are you?\n  Note right of John: A note\n  John-->>Alice: Great!\n";
@@ -127,20 +127,20 @@ public class TextBaselineTests
 		root.Descendants().Count(e => e.Attribute("font-family") is not null).Should().Be(texts.Count);
 	}
 
-	[Test]
-	[Arguments("")]
-	[Arguments(" Roboto")]
-	[Arguments("Roboto, sans-serif")]
-	[Arguments("\"Roboto\"")]
-	[Arguments("Roboto;x")]
+	[VerifyTest]
+	[Row("")]
+	[Row(" Roboto")]
+	[Row("Roboto, sans-serif")]
+	[Row("\"Roboto\"")]
+	[Row("Roboto;x")]
 	public void AFamilyThatIsNotOneNameIsRefused(string family) =>
 		Throws<ArgumentException>(() => _ = SvgOutput.Attributes with { FontFamily = family });
 
-	[Test]
+	[VerifyTest]
 	public void TheDefaultFamilyIsTheOneStmMeasuresWith() =>
 		(SvgOutput.Attributes.FontFamily == "Liberation Sans" && SvgOutput.Stylesheet.FontFamily == "Liberation Sans").Should().BeTrue();
 
-	[Test]
+	[VerifyTest]
 	public void AnInnerTspanIsWrittenAsItsText()
 	{
 		var svg = Render("""<text><tspan class="outer" x="0" y="5" dy="10"><tspan class="inner">Two</tspan><tspan class="inner"> words</tspan></tspan></text>""");
@@ -148,7 +148,7 @@ public class TextBaselineTests
 		svg.Should().Be("""<svg xmlns="http://www.w3.org/2000/svg" id="t-root"><text y="0" font-family="Liberation Sans"><tspan class="outer" x="0" y="15">Two words</tspan></text></svg>""");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnInnerTspanThatDrawsSomethingOfItsOwnThrows()
 	{
 		var writer = new SvgWriter(new ArrayBufferWriter<byte>(), SvgOutput.Attributes);
@@ -162,10 +162,10 @@ public class TextBaselineTests
 		Throws<InvalidOperationException>(() => writer.WriteText("A"));
 	}
 
-	[Test]
-	[Arguments("10 20")]
-	[Arguments("10,20")]
-	[Arguments("50%")]
+	[VerifyTest]
+	[Row("10 20")]
+	[Row("10,20")]
+	[Row("50%")]
 	public void AYThatIsNotOneLengthThrows(string y)
 	{
 		var writer = new SvgWriter(new ArrayBufferWriter<byte>(), SvgOutput.Attributes);
@@ -176,7 +176,7 @@ public class TextBaselineTests
 		Throws<InvalidOperationException>(() => writer.WriteText("A"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheStylesheetOutputKeepsBaselinesAndDy()
 	{
 		var svg = SvgDocuments.Write(writer =>

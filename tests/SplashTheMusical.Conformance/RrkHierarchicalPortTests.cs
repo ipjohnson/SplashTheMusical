@@ -26,7 +26,7 @@ public sealed class RrkHierarchicalPortTests
 	/// <summary>The issue line of <see cref="ExactFile"/> of the calls whose sizes differ through P3's port order.</summary>
 	private const string PortOrderLine = "bug #725, RrkHierarchicalPortTests: ";
 
-	[Test]
+	[VerifyTest]
 	public void EveryExternalPortDummyHasElksSideOrderAndSize()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
@@ -119,7 +119,7 @@ public sealed class RrkHierarchicalPortTests
 	/// Each graph where <see cref="InvertedPortProcessor"/> adds a dummy must hold ELK's nodes when
 	/// <see cref="BKNodePlacer"/> reads them, in ELK's order.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void EveryGraphWithInvertedPortsHasElksNodes()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
@@ -168,7 +168,7 @@ public sealed class RrkHierarchicalPortTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} of {graphs} graphs with inverted ports differ");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheRootsLayersAndPortListsAfterSortByInputModelProcessorAreElksOnEveryNestedCall()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
@@ -214,7 +214,7 @@ public sealed class RrkHierarchicalPortTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} of {calls} nested calls differ");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALongEdgeDummyOffElksIsReported()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));

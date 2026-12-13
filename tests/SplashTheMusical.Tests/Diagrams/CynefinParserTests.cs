@@ -5,47 +5,47 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// <summary>The cases of <c>@mermaid-js/parser</c> 2.0.1's <c>parse("cynefin", ...)</c>, the parser of mermaid 12.3.0.</summary>
 public class CynefinParserTests
 {
-	[Test]
-	[Arguments("cynefin-beta")]
-	[Arguments("cynefin-beta:")]
-	[Arguments("cynefin-beta:complex \"a\"")]
-	[Arguments("cynefin-beta complex \"a\" \"b\" clear \"c\"")]
-	[Arguments("cynefin-beta\ncomplex --> clear")]
-	[Arguments("cynefin-beta\ncomplex-->clear:\"x\"\nclear")]
-	[Arguments("cynefin-beta\ncomplex \"a\"\ncomplex \"b\"\nclear \"c\"")]
-	[Arguments("cynefin-beta\ncomplex --> complex : \"\"")]
-	[Arguments("cynefin-beta\ncomplex\n\n\n\"a\"\n\n\"b\"")]
-	[Arguments("cynefin-beta title x\ncomplex")]
-	[Arguments("cynefin-beta\ncomplex title x")]
-	[Arguments("cynefin-beta\ncomplex \"a\" title x\nclear")]
-	[Arguments("cynefin-beta\naccTitle: x \"a\"")]
-	[Arguments("cynefin-beta\nclear 'it''s'")]
-	[Arguments("cynefin-beta\nconfusion \"x\"")]
-	[Arguments("cynefin-beta %% c\nclear")]
-	[Arguments("cynefin-beta\nclear --> chaotic : \"x\ny\"\nclear \"a\nb\"")]
-	[Arguments("\n\ncynefin-beta\r\n  complex\r\n    \"a\"\r\n")]
+	[VerifyTest]
+	[Row("cynefin-beta")]
+	[Row("cynefin-beta:")]
+	[Row("cynefin-beta:complex \"a\"")]
+	[Row("cynefin-beta complex \"a\" \"b\" clear \"c\"")]
+	[Row("cynefin-beta\ncomplex --> clear")]
+	[Row("cynefin-beta\ncomplex-->clear:\"x\"\nclear")]
+	[Row("cynefin-beta\ncomplex \"a\"\ncomplex \"b\"\nclear \"c\"")]
+	[Row("cynefin-beta\ncomplex --> complex : \"\"")]
+	[Row("cynefin-beta\ncomplex\n\n\n\"a\"\n\n\"b\"")]
+	[Row("cynefin-beta title x\ncomplex")]
+	[Row("cynefin-beta\ncomplex title x")]
+	[Row("cynefin-beta\ncomplex \"a\" title x\nclear")]
+	[Row("cynefin-beta\naccTitle: x \"a\"")]
+	[Row("cynefin-beta\nclear 'it''s'")]
+	[Row("cynefin-beta\nconfusion \"x\"")]
+	[Row("cynefin-beta %% c\nclear")]
+	[Row("cynefin-beta\nclear --> chaotic : \"x\ny\"\nclear \"a\nb\"")]
+	[Row("\n\ncynefin-beta\r\n  complex\r\n    \"a\"\r\n")]
 	public void AcceptsWhatTheGrammarAccepts(string source) =>
 		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
-	[Test]
-	[Arguments("cynefin-beta\ncomplexity \"a\"")]
-	[Arguments("cynefin-beta\nComplex")]
-	[Arguments("cynefin-beta\n\"a\"")]
-	[Arguments("cynefin-beta\n:")]
-	[Arguments("cynefin-beta cynefin-beta")]
-	[Arguments("cynefin-beta\ncomplex -->\nclear")]
-	[Arguments("cynefin-beta\ncomplex --> clear :")]
-	[Arguments("cynefin-beta\ncomplex --> clear : \"x\" clear")]
-	[Arguments("cynefin-beta\nclear --> chaotic : \"x\" \"y\"")]
-	[Arguments("cynefin-beta\nclear-->chaotic\"x\"")]
-	[Arguments("cynefin-beta\ncomplex --> clear\n--> chaotic")]
-	[Arguments("cynefin-beta\nclear 'a\\\\'b'")]
-	[Arguments("cynefin-beta\naccDescr {x} \"a\"")]
-	[Arguments("cynefin-beta\nclear \"a\\\nb\"")]
+	[VerifyTest]
+	[Row("cynefin-beta\ncomplexity \"a\"")]
+	[Row("cynefin-beta\nComplex")]
+	[Row("cynefin-beta\n\"a\"")]
+	[Row("cynefin-beta\n:")]
+	[Row("cynefin-beta cynefin-beta")]
+	[Row("cynefin-beta\ncomplex -->\nclear")]
+	[Row("cynefin-beta\ncomplex --> clear :")]
+	[Row("cynefin-beta\ncomplex --> clear : \"x\" clear")]
+	[Row("cynefin-beta\nclear --> chaotic : \"x\" \"y\"")]
+	[Row("cynefin-beta\nclear-->chaotic\"x\"")]
+	[Row("cynefin-beta\ncomplex --> clear\n--> chaotic")]
+	[Row("cynefin-beta\nclear 'a\\\\'b'")]
+	[Row("cynefin-beta\naccDescr {x} \"a\"")]
+	[Row("cynefin-beta\nclear \"a\\\nb\"")]
 	public void RefusesWhatTheGrammarRefuses(string source) =>
 		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheBlocksAndTransitionsAsWritten()
 	{
 		var document = Parse("cynefin-beta\n  title  x   y  %% c\n  complex\n    \"a\" 'b\\nc\\q\\\"d'\n  clear\n  complex \"e\"\n  complex --> clear : \"f\"\n  clear --> clear\n  chaotic --> confusion : \"\"\n");
@@ -61,7 +61,7 @@ public class CynefinParserTests
 			(CynefinDomain.Chaotic, CynefinDomain.Confusion, "")]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTheLastTitleAndAnEmptyOne()
 	{
 		Parse("cynefin-beta title a\n title b\n").DiagramTitle.Should().Be("b");
@@ -69,7 +69,7 @@ public class CynefinParserTests
 		Parse("cynefin-beta\n").DiagramTitle.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheAccessibilityStatements()
 	{
 		var document = Parse("cynefin-beta\n  accTitle: a  title\n  accDescr {\n    one\n\n    two   lines\n  }\nclear \"a\"\n");
@@ -78,7 +78,7 @@ public class CynefinParserTests
 		document.AccessibilityDescription.Should().Be("one\ntwo lines");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTheSourcesEntityCodes()
 	{
 		var document = Parse("cynefin-beta\nclear \"b #35; &amp;\"\n");
@@ -86,7 +86,7 @@ public class CynefinParserTests
 		document.Domains[0].Items[0].Should().Be("b #35; &amp;");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReportsTheErrorAsMermaidParseErrorDoes()
 	{
 		Mermaid.Default.TryParse("cynefin-beta\n\"a\"", out _, out var diagnostics).Should().BeFalse();

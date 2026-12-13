@@ -19,7 +19,7 @@ public class LayeredBudgetTests
 	private static LayoutPairRow Row(double ratio, long engineBytes, long dagreBytes, string scratch = "reused") =>
 		new($"AOT nodes-3 {scratch}", 300, ratio * 1000, 1000, ratio, engineBytes, dagreBytes);
 
-	[Test]
+	[VerifyTest]
 	public void ExitsZeroWhenTheEngineIsWithinTheDagrePortsTimeAndBytes()
 	{
 		var (exit, lines) = Run([], false, Row(1, 100, 100), Row(0.5, 10, 100, "none"));
@@ -28,7 +28,7 @@ public class LayeredBudgetTests
 		lines[^1].Should().Be("2 rows within the layered engine's budget");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FailsOneByteOverAndATimeRatioOverOne()
 	{
 		var (exit, lines) = Run([], false, Row(1.001, 101, 100));
@@ -38,7 +38,7 @@ public class LayeredBudgetTests
 		lines[2].Should().StartWith("AOT nodes-3 reused: time is over the dagre port's, 1.001 of");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void HoldsAListedRowToItsLimit()
 	{
 		OverBudget[] list = [new("AOT nodes-3 reused", "bytes", 130, "why"), new("AOT nodes-3 reused", "time", 1.2, "why")];
@@ -50,7 +50,7 @@ public class LayeredBudgetTests
 		lines[2].Should().StartWith("AOT nodes-3 reused: time is over its listed ratio 1.200");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FailsAListedRowThatComesUnderTheBudget()
 	{
 		OverBudget[] list = [new("AOT nodes-3 reused", "bytes", 130, "why"), new("AOT nodes-3 reused", "time", 1.2, "why")];
@@ -62,7 +62,7 @@ public class LayeredBudgetTests
 		lines[2].Should().EndWith("so remove its time row from docs/benchmarks/layered-over-budget.txt");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FailsAListedRowThatWasNotMeasured()
 	{
 		var (exit, lines) = Run([new("AOT nodes-7 none", "bytes", 1, "why")], false, Row(1, 100, 100));
@@ -71,7 +71,7 @@ public class LayeredBudgetTests
 		lines.Any(l => l.StartsWith("AOT nodes-7 none: listed bytes row was not measured", StringComparison.Ordinal)).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void CountsOnlyBytesWhenAsked()
 	{
 		var (exit, lines) = Run([new("AOT nodes-3 reused", "time", 1.2, "why")], true, Row(5, 100, 100));
@@ -80,7 +80,7 @@ public class LayeredBudgetTests
 		lines[0].Should().Be("Measuring 2 rows under AOT, bytes only.");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheCommittedListAndRefusesALineWithoutAReason()
 	{
 		var committed = LayeredBudget.ReadList(File.ReadLines(Repository.Resolve(LayeredBudget.ListPath)));
@@ -93,7 +93,7 @@ public class LayeredBudgetTests
 		Throws<FormatException>(() => LayeredBudget.ReadList(["JIT\tgraph-3\tnone\tspeed\t1.1\twhy"]));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ParsesALineOfThePairedProgramsLayoutMode()
 	{
 		var row = LayeredBudget.Parse("JIT", "nodes-3/reused\t300\t12\t883.5\t4452.5\t0.19\t3792\t5000");

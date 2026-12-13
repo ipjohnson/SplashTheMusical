@@ -11,14 +11,13 @@ public class PlaygroundExampleTests
 
 	private static readonly Mermaid Stm = new(new MermaidOptions { Limits = ResourceLimits.Default with { RenderDeadline = null } });
 
-	public static IEnumerable<Func<string>> Files() =>
+	public static IEnumerable<string> Files() =>
 		Directory.GetFiles(Path.Combine(SiteSamples.Repository(), Folder), "*.mmd")
 			.Select(f => Path.GetFileNameWithoutExtension(f))
-			.Order(StringComparer.Ordinal)
-			.Select(f => (Func<string>)(() => f));
+			.Order(StringComparer.Ordinal);
 
-	[Test]
-	[MethodDataSource(nameof(Files))]
+	[VerifyTest]
+	[RowSource(nameof(Files))]
 	public void TheExampleDrawsWithoutAProblem(string file)
 	{
 		var problems = Problems(File.ReadAllText(Path.Combine(SiteSamples.Repository(), Folder, file + ".mmd")));
@@ -26,15 +25,15 @@ public class PlaygroundExampleTests
 		problems.Should().BeEmpty($"{Folder}/{file}.mmd:\n{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheListNamesEachFileOfTheFolderAndNoOther()
 	{
 		var listed = Listed(File.ReadAllText(Path.Combine(SiteSamples.Repository(), List))).Select(e => e.File).ToHashSet();
 
-		VerifyEquivalent(listed, Files().Select(f => f()).ToHashSet());
+		VerifyEquivalent(listed, Files().ToHashSet());
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachPresetExampleStartsWithACommentInItsFrontMatter()
 	{
 		var missing = Listed(File.ReadAllText(Path.Combine(SiteSamples.Repository(), List)))
@@ -46,7 +45,7 @@ public class PlaygroundExampleTests
 		missing.Should().BeEmpty($"{string.Join('\n', missing)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachPresetRowHasExamples()
 	{
 		var presets = Listed(File.ReadAllText(Path.Combine(SiteSamples.Repository(), List))).Where(e => e.Preset).ToList();
@@ -54,7 +53,7 @@ public class PlaygroundExampleTests
 		presets.Should().NotBeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnUnknownPresetIsAProblem()
 	{
 		var problems = Problems("---\nanimation: trace\n---\nflowchart LR\n  A --> B\n");
@@ -63,7 +62,7 @@ public class PlaygroundExampleTests
 		problems[0].Should().Contain("STM-A005");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APresetWithNothingToPlayIsAProblem()
 	{
 		var problems = Problems("---\nanimation: point\n---\nflowchart LR\n  A --> B\n");
@@ -72,7 +71,7 @@ public class PlaygroundExampleTests
 		problems[0].Should().Contain("STM-A006");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASourceThatDoesNotParseIsAProblem()
 	{
 		var problems = Problems("flowchart LR\n  A -->\n");
@@ -80,10 +79,10 @@ public class PlaygroundExampleTests
 		problems.Should().NotBeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnExampleWithoutAnimationHasNoProblem() => Problems("flowchart LR\n  A --> B\n").Should().BeEmpty();
 
-	[Test]
+	[VerifyTest]
 	public void ListedReadsTheExamplesAndWhichArePresets()
 	{
 		const string Script = "export const examples = [\n\texample('Flowchart', 'flowchart'),\n]\nexport const presets = [\n\t{ examples: [example('Pie', 'point-pie')] },\n]\n";

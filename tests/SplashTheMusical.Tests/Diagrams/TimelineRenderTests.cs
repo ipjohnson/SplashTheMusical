@@ -17,7 +17,7 @@ public class TimelineRenderTests
 {
 	private const double Near = 0.05;
 
-	[Test]
+	[VerifyTest]
 	public void PeriodsAndTheirEventsRunLeftToRight()
 	{
 		// corpus/timeline/docs-timeline-001.
@@ -54,7 +54,7 @@ public class TimelineRenderTests
 		Math.Abs(viewBox.Height - 529.056).Should().BeLessThan(Near);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SectionsSpanTheirPeriodsAndTextWrapsAtTheNodeWidth()
 	{
 		// corpus/timeline/docs-timeline-003.
@@ -75,7 +75,7 @@ public class TimelineRenderTests
 		layout.ViewBox!.Value.Width.Should().Be(1390);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TopDownPutsPeriodsLeftOfTheAxisAndEventsRightOfIt()
 	{
 		// corpus/timeline/e2e-timeline-pr-check-14-should-render-a-vertical-timeline-diagram-with-sections.
@@ -105,7 +105,7 @@ public class TimelineRenderTests
 		Math.Abs(viewBox.Height - 577.242).Should().BeLessThan(Near);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APeriodIsAtLeastAsHighAsTheTextOfItsTaskObject()
 	{
 		// Both renderers measure the period's task object, whose text is "[object Object]", and its j and brackets reach
@@ -115,7 +115,7 @@ public class TimelineRenderTests
 		Math.Abs(period.Text.Height - 17).Should().BeLessThan(0.001);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WrapBreaksAtABreakAndLeavesTheFirstLineEmptyForAWideFirstWord()
 	{
 		var context = Checkpoint.Start(ResourceLimits.Unlimited, default);
@@ -133,7 +133,7 @@ public class TimelineRenderTests
 		empty.Height.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EntityCodesShowAsTheirCharacters()
 	{
 		var layout = Layout("timeline\ntitle A #35; B\nx #quot;y#quot; : e #amp; f\n");
@@ -143,14 +143,14 @@ public class TimelineRenderTests
 		layout.Nodes.Last().Text.Lines[0].Should().Be("e   &   f");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DisableMulticolorKeepsOneSection()
 	{
 		var layout = Layout("%%{init: {'timeline': {'disableMulticolor': true}}}%%\ntimeline\na : x\nb : y\n");
 		layout.Nodes.All(n => n.Section == "-1").Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheStylesheetColoursSectionsAndBrightensEvents()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("timeline\n2002 : LinkedIn\n"));
@@ -161,7 +161,7 @@ public class TimelineRenderTests
 		svg.Should().Contain("marker-end=\"url(#mermaid-arrowhead)\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AReduxThemeDrawsSquareNodesInItsWeight()
 	{
 		var layout = Layout("---\nconfig:\n  theme: redux\n---\ntimeline\n2002 : LinkedIn\n");
@@ -180,7 +180,7 @@ public class TimelineRenderTests
 		neo.Should().Contain("data-look=\"neo\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheNeoLookStrokesWithTheGradient()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("---\nconfig:\n  theme: neo\n  look: neo\n---\ntimeline\n2002 : LinkedIn\n"));
@@ -188,7 +188,7 @@ public class TimelineRenderTests
 		svg.Should().Contain("stroke:url(#mermaid-gradient)");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAttributeOutputWritesTheCascadeOnEachElement()
 	{
 		var svg = Mermaid.Default.RenderSvg("timeline\ntitle T\n2002 : LinkedIn\n", new RenderOptions { Output = SvgOutput.Attributes });

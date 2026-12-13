@@ -17,7 +17,7 @@ public class DefaultConfigTests
 		("xyChart.yAxis.$ref\t", "the schema's yAxis default is { $ref: ... }, which ajv copies as a value"),
 	];
 
-	[Test]
+	[VerifyTest]
 	public void TheDefaultConfigIsMermaidsDefaultConfig()
 	{
 		var oracle = File.ReadLines(Path.Combine(CorpusCheck.CorpusRoot, "config.txt"))

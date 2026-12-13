@@ -13,7 +13,7 @@ public class SwimlaneLayoutTests
 		"x+y", "x<y", "x=y", "x>y", "x|y", "x~y", "x$y", "z", "Z",
 	];
 
-	[Test]
+	[VerifyTest]
 	public void CollationSortsAsV8()
 	{
 		var shuffled = V8Order.Reverse().ToList();
@@ -22,7 +22,7 @@ public class SwimlaneLayoutTests
 		shuffled.Should().Equal(V8Order);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void CollationEqualsOnlyTheSameString()
 	{
 		JsCollation.Compare("ab", "ab").Should().Be(0);
@@ -40,7 +40,7 @@ public class SwimlaneLayoutTests
 		return graph;
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PlacesAChainInOneLane()
 	{
 		var graph = OneLane();
@@ -54,7 +54,7 @@ public class SwimlaneLayoutTests
 		lane.TitleRect.Should().Be(new SwimlaneRect(-70, 70, -36, -15));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BottomToTopMirrorsTheRanks()
 	{
 		var graph = OneLane();
@@ -66,7 +66,7 @@ public class SwimlaneLayoutTests
 		lane.TitleRect.Should().Be(new SwimlaneRect(-70, 70, 145, 166));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TitleBandRisesAboveAnEdgeAcrossIt()
 	{
 		var graph = OneLane();

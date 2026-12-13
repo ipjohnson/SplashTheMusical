@@ -20,7 +20,7 @@ public class AnimationGraphTypesTests
 
 	private static readonly RenderOptions Attributes = new() { Output = SvgOutput.Attributes };
 
-	[Test]
+	[VerifyTest]
 	public void BuildShowsEachTypeBreadthFirstFromItsRoots()
 	{
 		var classes = Animate("build", Corpus(Class));
@@ -52,7 +52,7 @@ public class AnimationGraphTypesTests
 			"checkout_service-->payment_req opacity 1s=0, 1.5s=1/ease-out");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANamespaceOrASubgraphComesWithItsFirstMember()
 	{
 		var classes = Animate("build", "classDiagram\n  namespace Shop {\n    class Cart\n  }\n  Customer --> Cart");
@@ -72,10 +72,10 @@ public class AnimationGraphTypesTests
 			"CUSTOMER-->INVOICE opacity 1s=0, 1.5s=1/ease-out");
 	}
 
-	[Test]
-	[Arguments(Class)]
-	[Arguments(Er)]
-	[Arguments(Requirement)]
+	[VerifyTest]
+	[Row(Class)]
+	[Row(Er)]
+	[Row(Requirement)]
 	public void AutoBuildsEachTypeFromItsRoots(string corpusCase)
 	{
 		var auto = Animate("auto", Corpus(corpusCase));
@@ -84,7 +84,7 @@ public class AnimationGraphTypesTests
 		Lines(auto).Should().Equal(Lines(Animate("build", Corpus(corpusCase))));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARouteNamesARelationInTheDirectionItIsWrittenAndTextMatchesItsLabel()
 	{
 		var classes = Animate("steps:\n  - travel: Customer -> Order |places|\n  - travel: Payment -> Order", Corpus(Class));
@@ -106,7 +106,7 @@ public class AnimationGraphTypesTests
 		requirement.Tracks.Select(t => t.Elements.Single().Id).Should().Equal(["checkout_service-payment_req-1", "checkout_service-payment_req-1"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANameOrATextTheDiagramDoesNotHaveIsAProblemThatSaysWhatItHas()
 	{
 		var classes = Animate("steps:\n  - show: Custmer", Corpus(Class)).Problems.Single();
@@ -121,10 +121,10 @@ public class AnimationGraphTypesTests
 		Animate("steps:\n  - show: name", Corpus(Er)).Problems.Single().Code.Should().Be(AnimationProblemCode.UnknownTarget);
 	}
 
-	[Test]
-	[Arguments(Class)]
-	[Arguments(Er)]
-	[Arguments(Requirement)]
+	[VerifyTest]
+	[Row(Class)]
+	[Row(Er)]
+	[Row(Requirement)]
 	public void BothOutputsPlayEachPresetAndTheLayersStackToTheStill(string corpusCase)
 	{
 		foreach (var block in new[] { "animation: auto", "animation: build", "animation: walk", "animation: flow", "animation: tour", Highlights(corpusCase) })
@@ -154,7 +154,7 @@ public class AnimationGraphTypesTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheClassDiagramsBuildFramesShowEachClassWithItsRelationsInTurn()
 	{
 		var animated = Render("animation: build", Class);
@@ -169,7 +169,7 @@ public class AnimationGraphTypesTests
 		animated.FrameAt(animated.Animation!.Duration).Should().Be(Mermaid.Default.RenderSvg(Framed("animation: build", Class), Attributes));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheErDiagramsWalkFramesRunADotAlongEachRelationship()
 	{
 		var animated = Render("animation: walk", Er);
@@ -186,7 +186,7 @@ public class AnimationGraphTypesTests
 		Hidden(animated.FrameAtStep(2)).Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheRequirementDiagramsHighlightFramesRingANodeAndLightAPath()
 	{
 		var animated = Render(Highlights(Requirement), Requirement);

@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class QuadrantWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneStatementPerLine()
 	{
 		var document = new QuadrantBuilder("Reach and engagement")
@@ -38,16 +38,16 @@ public class QuadrantWriterTests
 			""".Replace("\r", "", StringComparison.Ordinal));
 	}
 
-	[Test]
-	[Arguments("my title", "\"my title\"")]
-	[Arguments("May be: improved", "\"May be: improved\"")]
-	[Arguments("-a", "\"-a\"")]
-	[Arguments("a --> b", "\"a --> b\"")]
-	[Arguments("x-axis", "\"x-axis\"")]
-	[Arguments("a #35; b", "\"a #35; b\"")]
-	[Arguments("a\nb", "\"a\nb\"")]
-	[Arguments("", "\" \"")]
-	[Arguments("Café x1 & 日本語", "Café x1 & 日本語")]
+	[VerifyTest]
+	[Row("my title", "\"my title\"")]
+	[Row("May be: improved", "\"May be: improved\"")]
+	[Row("-a", "\"-a\"")]
+	[Row("a --> b", "\"a --> b\"")]
+	[Row("x-axis", "\"x-axis\"")]
+	[Row("a #35; b", "\"a #35; b\"")]
+	[Row("a\nb", "\"a\nb\"")]
+	[Row("", "\" \"")]
+	[Row("Café x1 & 日本語", "Café x1 & 日本語")]
 	public void QuotesTextTheLexerWouldReadOtherwise(string text, string written)
 	{
 		var document = new QuadrantDocument { Statements = [new QuadrantLabel(2, text)] };
@@ -57,7 +57,7 @@ public class QuadrantWriterTests
 		((QuadrantLabel)((QuadrantDocument)parsed!).Statements[0]).Text.Should().Be(text);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesWhatCannotBeReadBack()
 	{
 		QuadrantDocument[] documents =
@@ -85,7 +85,7 @@ public class QuadrantWriterTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BuildsPositionsInTheirShortestForm()
 	{
 		var document = new QuadrantBuilder().Point("a", 0, 1).Point("b", 0.125, 0.5).Build();

@@ -17,8 +17,8 @@ public class NodeShapeTests
 		from look in new[] { "classic", "neo", "handDrawn" }
 		select (shape.Handler, look);
 
-	[Test]
-	[MethodDataSource(nameof(EveryShapeInEveryLook))]
+	[VerifyTest]
+	[RowSource(nameof(EveryShapeInEveryLook))]
 	public void EveryShapeDrawsAnOutlineThatEdgesMeetOnItsBox(string handler, string look)
 	{
 		var geometry = NodeShapes.ForHandler(handler)!.Draw(Node(look switch
@@ -44,7 +44,7 @@ public class NodeShapeTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheRectFitsItsLabelAndMeetsEdgesOnItsSides()
 	{
 		var geometry = NodeShapes.Find("rect")!.Draw(Node());
@@ -56,7 +56,7 @@ public class NodeShapeTests
 		geometry.IntersectFrom(new ShapePoint(100, 50), new ShapePoint(100, -100)).Should().Be(new ShapePoint(100, 23));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheNeoLookPadsTheRectWithItsOwnPaddings()
 	{
 		var geometry = NodeShapes.Find("rect")!.Draw(Node(ShapeLook.Neo, height: 21));
@@ -65,7 +65,7 @@ public class NodeShapeTests
 		Math.Abs(geometry.Height - 45).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheHexagonMeetsAHorizontalEdgeAtItsPoint()
 	{
 		var geometry = NodeShapes.Find("hex")!.Draw(Node());
@@ -75,7 +75,7 @@ public class NodeShapeTests
 		Math.Abs(geometry.IntersectFrom(new ShapePoint(0, 0), new ShapePoint(500, 0)).X - (geometry.Width / 2)).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheDiamondMeetsEdgesOnItsSides()
 	{
 		var geometry = NodeShapes.Find("diam")!.Draw(Node());
@@ -86,7 +86,7 @@ public class NodeShapeTests
 		Math.Abs((Math.Abs(hit.X) + Math.Abs(hit.Y)) - (s / 2.0)).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheCircleMeetsEdgesAtItsRadius()
 	{
 		var geometry = NodeShapes.Find("circle")!.Draw(Node(width: 30, height: 40));
@@ -97,7 +97,7 @@ public class NodeShapeTests
 		Math.Abs(Math.Sqrt((hit.X - 10) * (hit.X - 10) + (hit.Y - 10) * (hit.Y - 10)) - radius).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheCylinderIsAsTallAsItsSidesAndBothRims()
 	{
 		var geometry = NodeShapes.Find("database")!.Draw(Node());
@@ -111,7 +111,7 @@ public class NodeShapeTests
 		Math.Abs(top.Y - (-geometry.Height / 2)).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ShapesWithoutALabelMeasureNone()
 	{
 		foreach (var name in new[] { "f-circ", "fork", "bolt", "cross-circ", "sm-circ", "fr-circ" })
@@ -120,7 +120,7 @@ public class NodeShapeTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANameOutsideTheTableFindsNoShape()
 	{
 		NodeShapes.Find("hexagonal").Should().BeNull();

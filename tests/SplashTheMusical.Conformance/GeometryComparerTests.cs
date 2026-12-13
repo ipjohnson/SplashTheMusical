@@ -4,7 +4,7 @@ public class GeometryComparerTests
 {
 	private static string Fixtures => Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", "Fixtures", "L3");
 
-	[Test]
+	[VerifyTest]
 	public void BoxesWithinTheTolerancesOnAMovedCanvasPass()
 	{
 		var result = Compare("pass");
@@ -13,11 +13,11 @@ public class GeometryComparerTests
 		result.Differences.Should().BeEmpty($"{string.Join('\n', result.Differences)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACanvasMoreThanFivePercentWiderFails() =>
 		LineAssert.Equal(Lines(Compare("canvas")), "L3 - canvas\t0\t0\t400\t300", "L3 + canvas\t0\t0\t440\t300");
 
-	[Test]
+	[VerifyTest]
 	public void ABoxThatLeavesItsRankFails() =>
 		LineAssert.Equal(
 			Lines(Compare("order")),
@@ -27,15 +27,15 @@ public class GeometryComparerTests
 			"L3 + order\ty\tclass\tB\t>\tnamespace\tN"
 		);
 
-	[Test]
+	[VerifyTest]
 	public void ABoxThatCoversTooLittleOfItsCounterpartFails() =>
 		LineAssert.Equal(Lines(Compare("overlap")), "L3 - box\tclass\tC\t110\t180\t100\t80", "L3 + box\tclass\tC\t95\t180\t130\t80");
 
-	[Test]
+	[VerifyTest]
 	public void AnOverlapMermaidJsDoesNotHaveFails() =>
 		LineAssert.Equal(Lines(Compare("new-overlap")), "L3 + overlap\tlabel-node\tlabel relation-label 'A --> C' / node class 'A'");
 
-	[Test]
+	[VerifyTest]
 	public void AnOverlapMermaidJsAlsoHasPasses()
 	{
 		var overlapping = Read("new-overlap");
@@ -45,7 +45,7 @@ public class GeometryComparerTests
 		result.Outcome.Should().Be(Outcome.Pass);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALooserTypeToleranceLetsTheWiderCanvasPass()
 	{
 		var result = Comparer.Compare("class/fixture", Read("oracle"), Read("canvas"), new Tolerance(0.1, 0.8, 0.9, Reason: "wider"))[Level.L3];
@@ -53,7 +53,7 @@ public class GeometryComparerTests
 		result.Outcome.Should().Be(Outcome.Pass);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATopologyToleranceJudgesNeitherTheCanvasNorTheOverlapOfEachBox()
 	{
 		var topology = new Tolerance(0.05, 0.8, 0.9, Reason: "force-directed", Topology: true);
@@ -62,7 +62,7 @@ public class GeometryComparerTests
 		Comparer.Compare("class/fixture", Read("oracle"), Read("overlap"), topology)[Level.L3].Outcome.Should().Be(Outcome.Pass);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATopologyToleranceStillJudgesTheOrderAndTheOverlaps()
 	{
 		var topology = new Tolerance(0.05, 0.8, 0.9, Reason: "force-directed", Topology: true);
@@ -79,7 +79,7 @@ public class GeometryComparerTests
 			"L3 + overlap\tlabel-node\tlabel relation-label 'A --> C' / node class 'A'");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AProviderWithoutACanvasFailsOnTheCanvasAlone()
 	{
 		var result = Comparer.Compare("class/fixture", Read("oracle"), CaseFacts.Refused("no"))[Level.L3];

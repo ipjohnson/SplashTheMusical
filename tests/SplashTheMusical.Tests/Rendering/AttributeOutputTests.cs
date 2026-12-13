@@ -30,7 +30,7 @@ public class AttributeOutputTests
 
 	private sealed record CascadeCase(string Name, List<CssRule> Rules, string Markup);
 
-	[Test]
+	[VerifyTest]
 	public void TheCascadeGivesChromiumsComputedStyles()
 	{
 		var cases = ReadCases().ToDictionary(c => c.Name, StringComparer.Ordinal);
@@ -60,7 +60,7 @@ public class AttributeOutputTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryCascadeCaseHasComputedStyles()
 	{
 		var computed = File.ReadLines(Path.Combine(CascadeFolder, "computed.txt")).Where(l => !l.StartsWith('#')).Select(l => l.Split('\t')[0]).ToHashSet();
@@ -68,20 +68,20 @@ public class AttributeOutputTests
 		missing.Should().BeEmpty($"Run mise run cascade-fixture: {string.Join(", ", missing)}");
 	}
 
-	[Test]
-	[Arguments("rect", 0x000001)]
-	[Arguments(".a", 0x000100)]
-	[Arguments("#x", 0x010000)]
-	[Arguments("g.a>rect", 0x000102)]
-	[Arguments("[data-look=\"neo\"].node rect", 0x000201)]
-	[Arguments("rect:not(#x)", 0x010001)]
-	[Arguments("path:first-of-type", 0x000101)]
-	[Arguments("rect:nth-of-type(2n+1)", 0x000101)]
-	[Arguments(".a+.b~*", 0x000200)]
+	[VerifyTest]
+	[Row("rect", 0x000001)]
+	[Row(".a", 0x000100)]
+	[Row("#x", 0x010000)]
+	[Row("g.a>rect", 0x000102)]
+	[Row("[data-look=\"neo\"].node rect", 0x000201)]
+	[Row("rect:not(#x)", 0x010001)]
+	[Row("path:first-of-type", 0x000101)]
+	[Row("rect:nth-of-type(2n+1)", 0x000101)]
+	[Row(".a+.b~*", 0x000200)]
 	public void SpecificityCountsIdsClassesAndTypes(string selector, int specificity) =>
 		CompiledSelector.Compile(CssSelector.Parse(selector)).Specificity.Should().Be(specificity + 0x010000);
 
-	[Test]
+	[VerifyTest]
 	public void TheRootSelectorMatchesOnlyTheSvg()
 	{
 		var root = new CssElement("svg", null);
@@ -93,26 +93,26 @@ public class AttributeOutputTests
 		CompiledSelector.Compile(CssSelector.Parse("svg")).Matches(root).Should().BeFalse();
 	}
 
-	[Test]
-	[Arguments(".a:hover")]
-	[Arguments("rect:first-child")]
-	[Arguments("rect:nth-of-type(odd)")]
-	[Arguments("rect:last-of-type")]
+	[VerifyTest]
+	[Row(".a:hover")]
+	[Row("rect:first-child")]
+	[Row("rect:nth-of-type(odd)")]
+	[Row("rect:last-of-type")]
 	public void ASelectorOutsideTheGrammarThrows(string selector) =>
 		Throws<ArgumentException>(() => CompiledSelector.Compile(CssSelector.Parse(selector)));
 
-	[Test]
-	[Arguments("9,5", 0, "9,5")]
-	[Arguments("9,5", 900, "5,5,4,0")]
-	[Arguments("5,5", 5, "0,5,5,0")]
-	[Arguments("5,5", -3, "0,3,5,2")]
-	[Arguments("3,3", 7, "2,3,1,0")]
-	[Arguments("1,0", 0, "none")]
-	[Arguments("0,0", 0, "none")]
+	[VerifyTest]
+	[Row("9,5", 0, "9,5")]
+	[Row("9,5", 900, "5,5,4,0")]
+	[Row("5,5", 5, "0,5,5,0")]
+	[Row("5,5", -3, "0,3,5,2")]
+	[Row("3,3", 7, "2,3,1,0")]
+	[Row("1,0", 0, "none")]
+	[Row("0,0", 0, "none")]
 	public void ADashOffsetFoldsIntoTheDashArray(string dashes, double offset, string expected) =>
 		AttributeStyles.FoldDashes(dashes.Split(',').Select(d => double.Parse(d, CultureInfo.InvariantCulture)).ToArray(), offset).Should().Be(expected);
 
-	[Test]
+	[VerifyTest]
 	public void TheAttributeOutputHasNoStyleElementAndPutsTheRootRuleOnTheSvg()
 	{
 		var svg = SvgDocuments.WriteAttributes(writer =>
@@ -134,7 +134,7 @@ public class AttributeOutputTests
 		svg.Should().Be("<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\" fill=\"#333333\" font-size=\"16\"><title>Title</title><desc>Description</desc><g/></svg>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAttributeOutputWritesNoFilterAndNoAnimation()
 	{
 		var svg = SvgDocuments.WriteAttributes(writer =>
@@ -171,7 +171,7 @@ public class AttributeOutputTests
 		svg.Should().Be("<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><defs></defs><path class=\"edge\" d=\"M0 0L1 1\" stroke=\"#ff0000\"/></svg>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANestedSvgIsAGroupClippedToItsViewport()
 	{
 		var svg = SvgDocuments.WriteAttributes(writer =>
@@ -197,13 +197,13 @@ public class AttributeOutputTests
 			+ "<g transform=\"translate(12, 0) scale(0.3, 0.3)\" clip-path=\"url(#m-viewport-1)\"><path fill=\"#123456\" d=\"M0 0L80 80\"/></g></g></svg>");
 	}
 
-	[Test]
-	[Arguments("letter-spacing")]
-	[Arguments("paint-order")]
-	[Arguments("baseline-shift")]
-	[Arguments("word-spacing")]
-	[Arguments("clip-rule")]
-	[Arguments("gradientTransform")]
+	[VerifyTest]
+	[Row("letter-spacing")]
+	[Row("paint-order")]
+	[Row("baseline-shift")]
+	[Row("word-spacing")]
+	[Row("clip-rule")]
+	[Row("gradientTransform")]
 	public void AnAttributeOutsideTheAttributeOutputThrows(string name)
 	{
 		var writer = new SvgWriter(new ArrayBufferWriter<byte>(), SvgOutput.Attributes);
@@ -212,9 +212,9 @@ public class AttributeOutputTests
 		Throws<ArgumentException>(() => writer.WriteAttribute(name, "1"));
 	}
 
-	[Test]
-	[Arguments("feDropShadow")]
-	[Arguments("feGaussianBlur")]
+	[VerifyTest]
+	[Row("feDropShadow")]
+	[Row("feGaussianBlur")]
 	public void AFilterPrimitiveOutsideAFilterThrows(string name)
 	{
 		var writer = new SvgWriter(new ArrayBufferWriter<byte>(), SvgOutput.Attributes);
@@ -223,7 +223,7 @@ public class AttributeOutputTests
 		Throws<ArgumentException>(() => writer.StartElement(name));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BaselinesAndDyAreFoldedIntoYAndAMarkerIsNotWritten()
 	{
 		var svg = SvgDocuments.WriteAttributes(writer =>
@@ -245,7 +245,7 @@ public class AttributeOutputTests
 		svg.Should().Be("<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><text y=\"21.5\" font-family=\"Liberation Sans\"/></svg>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AColourABrowserCannotReadIsDroppedAndTheInheritedOneApplies()
 	{
 		var svg = SvgDocuments.WriteAttributes(writer =>
@@ -266,7 +266,7 @@ public class AttributeOutputTests
 		svg.Should().Be("<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><g fill=\"#123456\"><circle r=\"5\"/></g></svg>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARootWithAWidthAndNoHeightOrViewBoxGetsChromiumsHeight()
 	{
 		var svg = Mermaid.Default.RenderSvg("info", new RenderOptions { Output = SvgOutput.Attributes });
@@ -277,7 +277,7 @@ public class AttributeOutputTests
 		Mermaid.Default.RenderSvg("info").Should().NotContain("height=");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFlowchartWithClassDefAndLinkStyleHasItsColoursAsAttributes()
 	{
 		const string Source = "flowchart LR\n  A[Start] --> B[Stop]\n  classDef hot fill:#f96,stroke:#333,stroke-width:4px\n  class A hot\n  linkStyle 0 stroke:#ff3,stroke-width:4px\n";
@@ -300,7 +300,7 @@ public class AttributeOutputTests
 		Effective(edge, "stroke-width").Should().Be("4");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheStylesheetOutputIsTheDefault()
 	{
 		MermaidOptions.Default.Output.Should().Be(SvgOutput.Stylesheet);

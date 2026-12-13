@@ -52,7 +52,7 @@ public class AnimationSequenceTests
 		  Client->API: thanks
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void PlayDrawsEachMessageOfARangeInAnEqualShareOfItsStep()
 	{
 		var animation = Animate(Story, Orders);
@@ -67,7 +67,7 @@ public class AnimationSequenceTests
 		travels[6].End.Should().Be(Seconds(2));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMarkOfAPlayedMessageShowsFromTheMiddleOfItsShare()
 	{
 		var animation = Animate(Story, Orders);
@@ -80,7 +80,7 @@ public class AnimationSequenceTests
 		unplayed.Tracks.Single(t => t.Property == AnimationProperty.Role).Keyframes.Select(k => k.At).Should().Equal([TimeSpan.Zero]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANoteBracketsItsSpanUntilTheNextStepBegins()
 	{
 		var animation = Animate(Story + "\n  - show: Browser", Orders);
@@ -95,7 +95,7 @@ public class AnimationSequenceTests
 		Mermaid.Default.Parse(expanded).Animation!.Tracks.Should().HaveCount(animation.Tracks.Count - 1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANoteIsDrawnRightOfTheDiagramInBothOutputsAndItsStepsFrame()
 	{
 		var source = Source(Story, Orders);
@@ -118,7 +118,7 @@ public class AnimationSequenceTests
 		x.Should().BeGreaterThan(box[0] + box[2], "the bracket is clear of the diagram");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARangeNamesItsMessagesInOrderAndABadOneIsAProblem()
 	{
 		Animate("steps:\n  - show: msg:2..msg:4", Orders).Tracks.Single().Elements.Select(e => e.Id).Should().Equal(["msg:2", "msg:3", "msg:4"]);
@@ -130,7 +130,7 @@ public class AnimationSequenceTests
 		Animate("steps:\n  - show: msg:1..3", Orders).Problems.Single().Code.Should().Be(AnimationProblemCode.UnknownTarget);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NotesAndActivationsAreTargetsByNumberOrText()
 	{
 		Animate("steps:\n  - show: note:1", Orders).Tracks.Single().Elements.Should().Equal([new AnimationElement("note:1", AnimationElementKind.Note)]);
@@ -144,7 +144,7 @@ public class AnimationSequenceTests
 		marked.Code.Should().Be(AnimationProblemCode.PropertyNotApplicable);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANoteOrAnActivationComesWithTheMessageBeforeIt()
 	{
 		var animation = Animate("build", Orders);
@@ -158,7 +158,7 @@ public class AnimationSequenceTests
 		walk.Tracks.Single(t => t.Target == "note:1").Begin.Should().Be(Seconds(2));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NotesAndActivationsAreLayersAndGroupsOfTheirOwn()
 	{
 		var source = Source("steps:\n  - show: [note:1, activation:1]\n  - highlight: note:1", Orders);
@@ -174,7 +174,7 @@ public class AnimationSequenceTests
 		SvgDocuments.Checked(svg);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFocusLeavesNotesAndActivationsAtTheirOpacity()
 	{
 		var animation = Mermaid.Default.Render(Source("steps:\n  - focus: [Browser]", Orders)).Animation!;
@@ -186,7 +186,7 @@ public class AnimationSequenceTests
 		dimmed.Should().NotContain("activation:1");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANoteTakesOnlyMessagesAndNeedsItsText()
 	{
 		var flowchart = Animate("steps:\n  - note: { span: A-->B, text: slow }", "flowchart LR\n  A --> B").Problems.Single();
@@ -195,7 +195,7 @@ public class AnimationSequenceTests
 		Animate("tracks:\n  - target: [msg:1, msg:2]\n    note:\n      - { at: 0s, value: { text: 38 ms } }", Orders).Tracks.Single().Elements.Should().HaveCount(2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ZenUmlNamesItsMessagesInTheOrderTheyHappen()
 	{
 		var animation = Animate("walk", ZenUml);
@@ -207,7 +207,7 @@ public class AnimationSequenceTests
 		Animate("steps:\n  - show: activation:2", ZenUml).Problems.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ZenUmlPlaysAndNotesInBothOutputs()
 	{
 		var source = Source("steps:\n  - play: msg:1..msg:2\n    mark: { \"msg:2\": warn }\n  - mark: { API: ok }\n    play: msg:3..msg:5\n    note: { span: msg:2..msg:3, text: 38 ms }\n    callout: { at: msg:1, text: a sync call }", ZenUml);

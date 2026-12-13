@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class FlowchartWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesNodesThenEdgesThenSubgraphsThenClasses()
 	{
 		const string Source = """
@@ -40,37 +40,37 @@ public class FlowchartWriterTests
 			""".ReplaceLineEndings("\n"));
 	}
 
-	[Test]
-	[Arguments("flowchart TD\nA[Text] --> B(\"A string\") --> C[\"`**Markdown**`\"]")]
-	[Arguments("flowchart TD\nA[\"line one\nline two\"]")]
-	[Arguments("flowchart TD\nA[\"#quot;quoted#quot; #9829;\"]")]
-	[Arguments("flowchart TD\nA[\" \"] --> B")]
-	[Arguments("flowchart TD\nA(( )) --> B([stadium]) --> C[[sub]] --> D[(db)] --> E{{hex}} --> F>odd] --> G(((double)))")]
-	[Arguments("flowchart TD\nA[/trap\\] --> B[\\inv/] --> C[/right/] --> D[\\left\\]")]
-	[Arguments("flowchart TD\nA[|borders:lt|Label]")]
-	[Arguments("flowchart TD\nA@{ shape: hex, label: 'He said \"hi\" [twice]' }")]
-	[Arguments("flowchart TD\nA@{ label: \"a [b] | c\", labelType: \"text\" }")]
-	[Arguments("flowchart TD\nA[Shown]@{ shape: hex }")]
-	[Arguments("flowchart TD\nA@{ icon: \"fa:user\", form: square, label: \"User\", pos: t, h: 60 }\nB@{ icon: \"fa:car\" }")]
-	[Arguments("flowchart TD\nA@{ img: \"https://example.com/a.png\", w: 60, constraint: on }")]
-	[Arguments("flowchart TD\nA --- B ---- C ==> D -.-> E -..- F ~~~ G")]
-	[Arguments("flowchart TD\nA <--> B x==x C o-.-o D --o E --x F")]
-	[Arguments("flowchart TD\nA -- a|b --> B\nB == c(d) ==> C")]
-	[Arguments("flowchart TD\nA o-- text --> B\nB --> C")]
-	[Arguments("flowchart TD\nA e1@--> B\nA --> B\nA --> B\ne1@{ animate: true, animation: slow, curve: linear, step: 2 }")]
-	[Arguments("flowchart TD\nA --> B\nlinkStyle default interpolate basis\nB --> C\nlinkStyle default stroke:blue\nlinkStyle 1 interpolate step stroke:red,fill:blue")]
-	[Arguments("flowchart TD\nclick Z href \"https://example.com\" \"Before the node\"\nZ\nA\nB\nC\nclick A href \"https://example.com\" \"tip\" _blank\nclick B call cb(1, 2) \"t2\"\nclick C cb\nclick A call again()")]
-	[Arguments("flowchart TD\nA --> B\nA:::c\nsubgraph A\nB\nend\nclass A d\nclass L_A_B_0 e")]
-	[Arguments("flowchart TD\nsubgraph O\ndirection LR\nsubgraph I\nA\nend\nB\nend\nsubgraph one two\nC\nend\nsubgraph s [\"`**md**`\"]\nD\nend")]
-	[Arguments("flowchart TD\nsubgraph S\nA\nend\nS@{ view: collapsed, n: 2, list: [a, 1] }")]
-	[Arguments("flowchart TD\naccTitle: Title\naccDescr {\nOne\nTwo\n}\nsubgraph S\naccTitle: Title\nA\nend")]
-	[Arguments("flowchart TD\nclassDef c font-family:a\\,b,color:red,fill:#fff\nstyle A stroke:#333,stroke-width:2px")]
-	[Arguments("flowchart TD\nsubgraph S\nend\nsubgraph S\nsubgraph T\ny\nend\nend")]
-	[Arguments("flowchart TD\nsubgraph S[\" \"]\nC\nend")]
-	[Arguments("flowchart TD\nsubgraph S[\"`  `\"]\nC\nend")]
-	[Arguments("flowchart TD\nsubgraph \"a ] b\"\nC\nend")]
-	[Arguments("flowchart TD\nsubgraph S[ ]\nC\nend\nsubgraph \"a]b\"\nD\nend\nsubgraph \"`x ] y`\"\nsubgraph \"in ] ner\"\nE\nend\nend")]
-	[Arguments("---\ntitle: A title\n---\n%%{init: {\"theme\": \"dark\"}}%%\ngraph RL\nA")]
+	[VerifyTest]
+	[Row("flowchart TD\nA[Text] --> B(\"A string\") --> C[\"`**Markdown**`\"]")]
+	[Row("flowchart TD\nA[\"line one\nline two\"]")]
+	[Row("flowchart TD\nA[\"#quot;quoted#quot; #9829;\"]")]
+	[Row("flowchart TD\nA[\" \"] --> B")]
+	[Row("flowchart TD\nA(( )) --> B([stadium]) --> C[[sub]] --> D[(db)] --> E{{hex}} --> F>odd] --> G(((double)))")]
+	[Row("flowchart TD\nA[/trap\\] --> B[\\inv/] --> C[/right/] --> D[\\left\\]")]
+	[Row("flowchart TD\nA[|borders:lt|Label]")]
+	[Row("flowchart TD\nA@{ shape: hex, label: 'He said \"hi\" [twice]' }")]
+	[Row("flowchart TD\nA@{ label: \"a [b] | c\", labelType: \"text\" }")]
+	[Row("flowchart TD\nA[Shown]@{ shape: hex }")]
+	[Row("flowchart TD\nA@{ icon: \"fa:user\", form: square, label: \"User\", pos: t, h: 60 }\nB@{ icon: \"fa:car\" }")]
+	[Row("flowchart TD\nA@{ img: \"https://example.com/a.png\", w: 60, constraint: on }")]
+	[Row("flowchart TD\nA --- B ---- C ==> D -.-> E -..- F ~~~ G")]
+	[Row("flowchart TD\nA <--> B x==x C o-.-o D --o E --x F")]
+	[Row("flowchart TD\nA -- a|b --> B\nB == c(d) ==> C")]
+	[Row("flowchart TD\nA o-- text --> B\nB --> C")]
+	[Row("flowchart TD\nA e1@--> B\nA --> B\nA --> B\ne1@{ animate: true, animation: slow, curve: linear, step: 2 }")]
+	[Row("flowchart TD\nA --> B\nlinkStyle default interpolate basis\nB --> C\nlinkStyle default stroke:blue\nlinkStyle 1 interpolate step stroke:red,fill:blue")]
+	[Row("flowchart TD\nclick Z href \"https://example.com\" \"Before the node\"\nZ\nA\nB\nC\nclick A href \"https://example.com\" \"tip\" _blank\nclick B call cb(1, 2) \"t2\"\nclick C cb\nclick A call again()")]
+	[Row("flowchart TD\nA --> B\nA:::c\nsubgraph A\nB\nend\nclass A d\nclass L_A_B_0 e")]
+	[Row("flowchart TD\nsubgraph O\ndirection LR\nsubgraph I\nA\nend\nB\nend\nsubgraph one two\nC\nend\nsubgraph s [\"`**md**`\"]\nD\nend")]
+	[Row("flowchart TD\nsubgraph S\nA\nend\nS@{ view: collapsed, n: 2, list: [a, 1] }")]
+	[Row("flowchart TD\naccTitle: Title\naccDescr {\nOne\nTwo\n}\nsubgraph S\naccTitle: Title\nA\nend")]
+	[Row("flowchart TD\nclassDef c font-family:a\\,b,color:red,fill:#fff\nstyle A stroke:#333,stroke-width:2px")]
+	[Row("flowchart TD\nsubgraph S\nend\nsubgraph S\nsubgraph T\ny\nend\nend")]
+	[Row("flowchart TD\nsubgraph S[\" \"]\nC\nend")]
+	[Row("flowchart TD\nsubgraph S[\"`  `\"]\nC\nend")]
+	[Row("flowchart TD\nsubgraph \"a ] b\"\nC\nend")]
+	[Row("flowchart TD\nsubgraph S[ ]\nC\nend\nsubgraph \"a]b\"\nD\nend\nsubgraph \"`x ] y`\"\nsubgraph \"in ] ner\"\nE\nend\nend")]
+	[Row("---\ntitle: A title\n---\n%%{init: {\"theme\": \"dark\"}}%%\ngraph RL\nA")]
 	public void AWrittenFlowchartParsesBackTheSame(string source)
 	{
 		var document = (FlowchartDocument)Mermaid.Default.Parse(source);
@@ -81,7 +81,7 @@ public class FlowchartWriterTests
 		SequenceAssert.Equal(DocumentDump.Lines(again!), DocumentDump.Lines(document).ToArray());
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEdgeWhoseHalvesDisagreeIsWrittenWithDisagreeingHalves()
 	{
 		var document = (FlowchartDocument)Mermaid.Default.Parse("flowchart TD\nA o-- text --> B");
@@ -90,7 +90,7 @@ public class FlowchartWriterTests
 		Mermaid.Default.Write(document).Should().EndWith("    A x-- text --> B\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALabelBracketsCannotHoldGoesInTheDataBlock()
 	{
 		var document = new FlowchartDocument { Nodes = { new FlowchartNode("A") { Label = "a ] b", Shape = "round" } } };
@@ -98,7 +98,7 @@ public class FlowchartWriterTests
 		Mermaid.Default.Write(document).Should().Be("flowchart TB\n    A(\"_\")@{ label: \"a ] b\", labelType: text }\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATitleBracketsCannotHoldIsWrittenAsTheSubgraphsOnlyText()
 	{
 		var document = (FlowchartDocument)Mermaid.Default.Parse("flowchart TD\nsubgraph A\nend\nsubgraph \"a ] b\"\nC\nend");
@@ -106,7 +106,7 @@ public class FlowchartWriterTests
 		Mermaid.Default.Write(document).Should().EndWith("    subgraph A\n    end\n    subgraph \"a ] b\"\n        C\n    end\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMemberAnEarlierSubgraphHoldsIsListedAgainInTheSubgraphItWasDroppedFrom()
 	{
 		var document = (FlowchartDocument)Mermaid.Default.Parse("swimlane-beta LR\nsubgraph lane1\nsubgraph inner\na\nend\nend\nsubgraph lane2\na\nb\nend");
@@ -119,7 +119,7 @@ public class FlowchartWriterTests
 		Mermaid.Default.Write(again).Should().Be(written);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATitleNeitherBracketsNorTheBareFormReadBackIsRefused()
 	{
 		var document = new FlowchartDocument { Subgraphs = { new FlowchartSubgraph("S", "a ] b") } };
@@ -129,7 +129,7 @@ public class FlowchartWriterTests
 		Throws<ArgumentException>(() => writing()).Message.Should().Contain("'S'");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADataStringEscapesWhatTheLexerWouldRead()
 	{
 		var document = new FlowchartDocument { Nodes = { new FlowchartNode("A") { Label = "say \"hi\" 100%\nnow", LabelType = FlowchartLabelType.Markdown } } };
@@ -142,7 +142,7 @@ public class FlowchartWriterTests
 
 	// The cases below are ones the round trip property of RoundTripPropertyTests found.
 
-	[Test]
+	[VerifyTest]
 	public void ATagALabelOpensIsEscapedSoItCannotReachTheNextStatements()
 	{
 		var document = new FlowchartDocument
@@ -161,7 +161,7 @@ public class FlowchartWriterTests
 		SequenceAssert.Equal(DocumentDump.Lines(Mermaid.Default.Parse(written)), DocumentDump.Lines(document).ToArray());
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALabelWithAnAtSignGoesInTheDataBlock()
 	{
 		var document = new FlowchartDocument { Nodes = { new FlowchartNode("A") { Label = ",@!", Shape = "odd" } } };
@@ -172,7 +172,7 @@ public class FlowchartWriterTests
 		SequenceAssert.Equal(DocumentDump.Lines(Mermaid.Default.Parse(written)), DocumentDump.Lines(document).ToArray());
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AStringLabelWithABraceBeforeALineBreakAndAPercentPairIsWrittenAsAString()
 	{
 		var document = new FlowchartDocument

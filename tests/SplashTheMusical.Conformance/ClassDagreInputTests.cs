@@ -28,7 +28,7 @@ public class ClassDagreInputTests
 	/// Every class case's graphs equal the recorded ones, except the listed cases, which must still differ. The
 	/// hand-drawn look is left out, as for flowchart, because roughjs's random strokes size its nodes.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void StmHandsDagreTheGraphsMermaidDid()
 	{
 		var listed = Listed();

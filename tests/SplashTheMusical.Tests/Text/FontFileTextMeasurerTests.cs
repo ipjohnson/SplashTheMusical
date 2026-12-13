@@ -12,7 +12,7 @@ namespace SplashTheMusical.Tests.Text;
 
 // A test running beside a measurement can take the array pool's arrays, start a background collection that the
 // thread's byte count includes, or end the measurement's no-GC region.
-[NotInParallel]
+[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
 public class FontFileTextMeasurerTests
 {
 	private const string MermaidFamily = "\"trebuchet ms\", verdana, arial, sans-serif";
@@ -39,12 +39,12 @@ public class FontFileTextMeasurerTests
 
 	private static double Sink;
 
-	[Test]
-	[Arguments(400, FontStyle.Normal)]
-	[Arguments(700, FontStyle.Normal)]
-	[Arguments(400, FontStyle.Italic)]
-	[Arguments(700, FontStyle.Italic)]
-	[Arguments(600, FontStyle.Oblique)]
+	[VerifyTest]
+	[Row(400, FontStyle.Normal)]
+	[Row(700, FontStyle.Normal)]
+	[Row(400, FontStyle.Italic)]
+	[Row(700, FontStyle.Italic)]
+	[Row(600, FontStyle.Oblique)]
 	public void LiberationSansGivesTheDefaultMeasurersMetrics(int weight, FontStyle style)
 	{
 		foreach (var text in Texts.Append(Printable()))
@@ -60,7 +60,7 @@ public class FontFileTextMeasurerTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MeasuresEveryPrintableAsciiPairAsTheFileGivesIt()
 	{
 		var face = OpenTypeFont.Read(File.ReadAllBytes(FranklinFile("Regular")));
@@ -85,11 +85,11 @@ public class FontFileTextMeasurerTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(20))}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheXHeightOfOs2() =>
 		Math.Abs(Liberation.Value.Measure("x", new FontSpec(MermaidFamily, 16)).XHeight - (1082.0 / 2048 * 16)).Should().BeLessThanOrEqualTo(1e-9);
 
-	[Test]
+	[VerifyTest]
 	public void AStreamGivesWhatItsBytesGive()
 	{
 		using var regular = File.OpenRead(FranklinFile("Regular"));
@@ -105,7 +105,7 @@ public class FontFileTextMeasurerTests
 		measurer.Family.Should().Be(LibreFranklin);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LibreFranklinIsMeasuredInItsOwnWidths()
 	{
 		var font = new FontSpec(LibreFranklin, 16);
@@ -116,7 +116,7 @@ public class FontFileTextMeasurerTests
 		franklin.Width.Should().Be(Franklin.Value.Measure("Hello John, how are you?", font with { Family = "Anything" }).Width);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AppliesTheGposKerningOfAFontWithoutAKernTable()
 	{
 		var font = new FontSpec(LibreFranklin, 16);
@@ -126,13 +126,13 @@ public class FontFileTextMeasurerTests
 		measurer.Measure("To", font).Width.Should().BeLessThan(measurer.Measure("T", font).Width + measurer.Measure("o", font).Width);
 	}
 
-	[Test]
-	[Arguments(100, 0)]
-	[Arguments(400, 0)]
-	[Arguments(500, 0)]
-	[Arguments(501, 1)]
-	[Arguments(600, 1)]
-	[Arguments(900, 1)]
+	[VerifyTest]
+	[Row(100, 0)]
+	[Row(400, 0)]
+	[Row(500, 0)]
+	[Row(501, 1)]
+	[Row(600, 1)]
+	[Row(900, 1)]
 	public void TakesTheFaceCssFontMatchingPicks(int weight, int face)
 	{
 		Franklin.Value.FaceIndex(weight, FontStyle.Normal).Should().Be(face);
@@ -140,7 +140,7 @@ public class FontFileTextMeasurerTests
 		Franklin.Value.FaceIndex(weight, FontStyle.Italic).Should().Be(face);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALightWeightLooksDownBeforeUp()
 	{
 		var light = File.ReadAllBytes(FranklinFile("Regular"));
@@ -156,9 +156,9 @@ public class FontFileTextMeasurerTests
 	/// so in HTML only a word wider than that changes a node's width. An SVG label, which a viewer without
 	/// <c>foreignObject</c> such as <c>flutter_svg</c> needs, is as tall as the font's line box, so every node changes.
 	/// </summary>
-	[Test]
-	[Arguments(false, "ABCDEFG")]
-	[Arguments(true, "A")]
+	[VerifyTest]
+	[Row(false, "ABCDEFG")]
+	[Row(true, "A")]
 	public void AFlowchartsNodeBoxesFitTheLabelsInTheHostsFont(bool html, string changed)
 	{
 		var source = (html ? "" : "%%{init: {\"htmlLabels\": false, \"flowchart\": {\"htmlLabels\": false}}}%%\n") + """
@@ -199,7 +199,7 @@ public class FontFileTextMeasurerTests
 	}
 
 	/// <summary>The first sample of site/guide/fonts.md.</summary>
-	[Test]
+	[VerifyTest]
 	public void TheFontsGuideExampleDrawsInTheHostsFamily()
 	{
 		var faces = new[] { "Regular", "Bold" }.Select(FranklinFile).Select(File.ReadAllBytes);
@@ -221,7 +221,7 @@ public class FontFileTextMeasurerTests
 		svg.Should().NotBe(unmeasured);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MeasuringAStringAllocatesNothing()
 	{
 		var measurer = Franklin.Value;
@@ -229,7 +229,7 @@ public class FontFileTextMeasurerTests
 		Allocations.ShouldAllocateExactly(0, () => Sink = measurer.Measure("AVATAR, Ünïcödé 漢字 \U0001F600 क", font).Width);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesAnEmptyFamilyNoFilesAndTwoFilesOfOneFace()
 	{
 		var regular = File.ReadAllBytes(FranklinFile("Regular"));
@@ -240,11 +240,11 @@ public class FontFileTextMeasurerTests
 		twice.Message.Should().Contain("weight 400", $"{twice.Message}");
 	}
 
-	[Test]
-	[Arguments(new byte[] { 0x74, 0x74, 0x63, 0x66, 0, 1, 0, 0 }, "font collection")]
-	[Arguments(new byte[] { 0x77, 0x4F, 0x46, 0x32, 0, 1, 0, 0 }, "WOFF")]
-	[Arguments(new byte[] { 0x3C, 0x73, 0x76, 0x67, 0x3E }, "not a TrueType or OpenType font")]
-	[Arguments(new byte[] { 0, 1 }, "ends at byte 4")]
+	[VerifyTest]
+	[Row(new byte[] { 0x74, 0x74, 0x63, 0x66, 0, 1, 0, 0 }, "font collection")]
+	[Row(new byte[] { 0x77, 0x4F, 0x46, 0x32, 0, 1, 0, 0 }, "WOFF")]
+	[Row(new byte[] { 0x3C, 0x73, 0x76, 0x67, 0x3E }, "not a TrueType or OpenType font")]
+	[Row(new byte[] { 0, 1 }, "ends at byte 4")]
 	public void SaysWhatAFileIsWhenItIsNotAFont(byte[] file, string problem)
 	{
 		var exception = Throws<InvalidDataException>(() => FontFileTextMeasurer.FromBytes(LibreFranklin, file));
@@ -253,7 +253,7 @@ public class FontFileTextMeasurerTests
 		exception.Message.Should().Contain(problem, $"{exception.Message}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATruncationAtEachTableBoundaryThrowsInvalidData()
 	{
 		foreach (var path in new[] { LiberationFile("Regular"), FranklinFile("Regular") })
@@ -266,7 +266,7 @@ public class FontFileTextMeasurerTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACorruptedFontReadsOrThrowsInvalidData()
 	{
 		var fonts = new[] { File.ReadAllBytes(LiberationFile("Regular")), File.ReadAllBytes(FranklinFile("Regular")) };

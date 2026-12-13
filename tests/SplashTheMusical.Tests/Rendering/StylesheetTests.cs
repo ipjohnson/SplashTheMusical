@@ -28,7 +28,7 @@ public class StylesheetTests
 	private static string Css(MermaidConfig config, params StyleClass[] classes) =>
 		SvgWriter.StyleText("svg-1", MermaidStylesheet.Build(config, [], classes));
 
-	[Test]
+	[VerifyTest]
 	public void AClassDefValueThatClosesTheRuleOrLoadsAUrlIsLeftOut()
 	{
 		var css = Css(
@@ -42,7 +42,7 @@ public class StylesheetTests
 		css.Should().EndWith("#svg-1 .evil>*{stroke-width:2px!important;}#svg-1 .evil span{stroke-width:2px!important;}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AClassDefWhoseIdIsNotAnIdentifierIsLeftOut()
 	{
 		var css = Css(Config(), new StyleClass("a{}b", ["fill:#f9f"], []), new StyleClass("1st", ["fill:#f9f"], []));
@@ -50,7 +50,7 @@ public class StylesheetTests
 		css.Should().NotContain("rgb(255, 153, 255)");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AThemeVariableThatClosesTheRuleOrLoadsAUrlIsLeftOut()
 	{
 		var css = Css(Config(("lineColor", "red;} svg{fill:url(https://x.test/a)"), ("textColor", "url(https://x.test/b)"), ("errorBkgColor", "#123")));
@@ -62,7 +62,7 @@ public class StylesheetTests
 		css.Should().StartWith("#svg-1{font-family:\"trebuchet ms\",verdana,arial,sans-serif;font-size:16px;}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheOnlyUrlIsAReferenceToTheSvgsOwnFilter()
 	{
 		var css = SvgWriter.StyleText("svg-1", MermaidStylesheet.Build(new MermaidConfig { ThemeVariables = Theme.Variables("redux", null) }, [], []));
@@ -71,43 +71,43 @@ public class StylesheetTests
 		css.Replace("url(#svg-1-drop-shadow)", string.Empty, StringComparison.Ordinal).Should().NotContain("url(");
 	}
 
-	[Test]
-	[Arguments("fill:#f9f", "fill:rgb(255, 153, 255)")]
-	[Arguments("stroke:#0f08", "stroke:rgba(0, 255, 0, 0.533)")]
-	[Arguments("FILL:Red", "fill:red")]
-	[Arguments("stroke-dasharray: 5 5", "stroke-dasharray:5,5")]
-	[Arguments("opacity:50%", "opacity:0.5")]
-	[Arguments("font-family:Times New Roman, Sans-Serif", "font-family:\"Times New Roman\",sans-serif")]
-	[Arguments("font-weight:Bold", "font-weight:bold")]
-	[Arguments("stroke-width:2.50px", "stroke-width:2.5px")]
+	[VerifyTest]
+	[Row("fill:#f9f", "fill:rgb(255, 153, 255)")]
+	[Row("stroke:#0f08", "stroke:rgba(0, 255, 0, 0.533)")]
+	[Row("FILL:Red", "fill:red")]
+	[Row("stroke-dasharray: 5 5", "stroke-dasharray:5,5")]
+	[Row("opacity:50%", "opacity:0.5")]
+	[Row("font-family:Times New Roman, Sans-Serif", "font-family:\"Times New Roman\",sans-serif")]
+	[Row("font-weight:Bold", "font-weight:bold")]
+	[Row("stroke-width:2.50px", "stroke-width:2.5px")]
 	public void AClassDefValueIsWrittenAsChromiumSerializesIt(string source, string css) =>
 		Text(CssDeclaration.FromSource(source, important: false)).Should().Be(css);
 
-	[Test]
-	[Arguments("fill:#12345")]
-	[Arguments("stroke-width:-1px")]
-	[Arguments("font-size:12")]
-	[Arguments("radius:10")]
-	[Arguments("filter:url(#a)")]
-	[Arguments("fill:red !important")]
-	[Arguments("fill:expression(alert(1))")]
-	[Arguments("font-family:\"a\\\"b\"")]
-	[Arguments("animation:spin 1s")]
+	[VerifyTest]
+	[Row("fill:#12345")]
+	[Row("stroke-width:-1px")]
+	[Row("font-size:12")]
+	[Row("radius:10")]
+	[Row("filter:url(#a)")]
+	[Row("fill:red !important")]
+	[Row("fill:expression(alert(1))")]
+	[Row("font-family:\"a\\\"b\"")]
+	[Row("animation:spin 1s")]
 	public void AClassDefValueThePropertyDoesNotTakeIsRefused(string source) =>
 		CssDeclaration.FromSource(source, important: false).Should().BeNull();
 
-	[Test]
-	[Arguments("'{'")]
-	[Arguments("\"a;b\"")]
-	[Arguments("'}'")]
+	[VerifyTest]
+	[Row("'{'")]
+	[Row("\"a;b\"")]
+	[Row("'}'")]
 	public void AQuotedThemeValueHoldingASemicolonOrBraceIsRefused(string value) =>
 		CssDeclaration.FromTheme("fill", value).Should().BeNull();
 
-	[Test]
+	[VerifyTest]
 	public void AQuotedThemeFontFamilyIsKept() =>
 		Text(CssDeclaration.FromTheme("font-family", "\"trebuchet ms\", verdana, arial")!).Should().Contain("\"trebuchet ms\"");
 
-	[Test]
+	[VerifyTest]
 	public void NoSourceOrThemeValueCanEndTheDeclaration() =>
 		Gen.String[Gen.Char[Unsafe], 0, 40].Sample(value =>
 		{
@@ -123,7 +123,7 @@ public class StylesheetTests
 			}
 		});
 
-	[Test]
+	[VerifyTest]
 	public void TheWriterEscapesTheStyleElementsText()
 	{
 		var svg = SvgDocuments.Write(writer =>
@@ -137,7 +137,7 @@ public class StylesheetTests
 		svg.Should().Be("<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"s\"><style>#s .a&gt;*{fill:red;}</style></svg>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryThemesStylesheetWithAnyClassDefPassesTheSanitizer() =>
 		Gen.Select(Gen.OneOf(ThemeNames), Gen.String[Gen.Char[Unsafe], 0, 30], Gen.OneOf("fill", "stroke", "font-family", "stroke-dasharray", "opacity"))
 			.Sample((theme, value, property) =>
@@ -153,12 +153,12 @@ public class StylesheetTests
 				});
 			}, iter: 500);
 
-	[Test]
-	[Arguments("a{}")]
-	[Arguments(".a, .b")]
-	[Arguments("@import")]
-	[Arguments("[x=y]")]
-	[Arguments(".a</style>")]
+	[VerifyTest]
+	[Row("a{}")]
+	[Row(".a, .b")]
+	[Row("@import")]
+	[Row("[x=y]")]
+	[Row(".a</style>")]
 	public void ASelectorOutsideTheGrammarIsRefused(string selector) =>
 		Throws<ArgumentException>(() => CssSelector.Parse(selector));
 

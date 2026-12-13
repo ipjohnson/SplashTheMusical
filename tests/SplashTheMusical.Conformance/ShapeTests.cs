@@ -41,7 +41,7 @@ public class ShapeTests
 		"elk.keepEntryNodeOnTop",
 	];
 
-	[Test]
+	[VerifyTest]
 	public void EveryShapeOfTheTableHasADrawing()
 	{
 		var missing = ShapeLines("shape")
@@ -53,7 +53,7 @@ public class ShapeTests
 		missing.Should().BeEmpty($"{string.Join("\n", missing)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryShapeNameFindsTheTablesHandler()
 	{
 		var keys = ShapeLines("key").ToList();
@@ -72,7 +72,7 @@ public class ShapeTests
 	/// fits on one line in the default font, in cases that change neither the label nor the padding. The hand-drawn look
 	/// is left out, because its size comes from roughjs's random strokes.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void ShapesSizeFlowchartNodesAsTheOracleDid()
 	{
 		var fontSizes = ThemeFontSizes();

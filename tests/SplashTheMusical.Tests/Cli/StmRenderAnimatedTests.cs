@@ -6,7 +6,7 @@ namespace SplashTheMusical.Tests.Cli;
 /// <summary><c>stm render --animated</c> and <c>--bundle</c>: the layered attribute output of an animated diagram.</summary>
 public class StmRenderAnimatedTests
 {
-	[Test]
+	[VerifyTest]
 	public void AnimatedWritesTheBaseTheLayersAndTheManifestToTheFolder()
 	{
 		var source = Fixture("request-flow.mmd");
@@ -36,7 +36,7 @@ public class StmRenderAnimatedTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BundleWritesOneDocumentToStdoutOrAFile()
 	{
 		var source = File.ReadAllText(Fixture("request-sequence.mmd"));
@@ -61,7 +61,7 @@ public class StmRenderAnimatedTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnimatedWritesEachEndingItDoesNotPlayToAFolderOfItsOwn()
 	{
 		var source = AnimationModelTests.Source(AnimationEndingTests.Block, AnimationEndingTests.Body);
@@ -86,7 +86,7 @@ public class StmRenderAnimatedTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EndingNamesAnEndingTheDiagramHas()
 	{
 		var source = AnimationModelTests.Source(AnimationEndingTests.Block, AnimationEndingTests.Body);
@@ -101,9 +101,9 @@ public class StmRenderAnimatedTests
 		Run(source, "render", "--ending", "API 1 times out").Stdout.Should().Contain("\"ending\":1");
 	}
 
-	[Test]
-	[Arguments(false)]
-	[Arguments(true)]
+	[VerifyTest]
+	[Row(false)]
+	[Row(true)]
 	public void RenderWritesTheSvgOfAnAnimatedDiagram(bool attributes)
 	{
 		var source = File.ReadAllText(Fixture("request-flow.mmd"));
@@ -116,7 +116,7 @@ public class StmRenderAnimatedTests
 		stdout.Should().Be(Mermaid.Default.RenderSvg(source, new RenderOptions { Output = output }) + "\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADiagramThatDoesNotAnimateFails()
 	{
 		var (code, stdout, stderr) = Run("flowchart LR\n  A --> B\n", "render", "--bundle");
@@ -126,20 +126,20 @@ public class StmRenderAnimatedTests
 		stderr.Should().Contain("does not animate");
 	}
 
-	[Test]
-	[Arguments("--animated")]
-	[Arguments("--animated", "-o", "-")]
-	[Arguments("--animated", "--animated", "-o", "folder")]
-	[Arguments("--bundle", "--bundle")]
-	public void AnimatedNeedsAFolderAndEachOptionOnce(params string[] options)
+	[VerifyTest]
+	[Row("--animated")]
+	[Row("--animated -o -")]
+	[Row("--animated --animated -o folder")]
+	[Row("--bundle --bundle")]
+	public void AnimatedNeedsAFolderAndEachOptionOnce(string options)
 	{
-		var (code, _, stderr) = Run("flowchart LR\n  A --> B\n", ["render", .. options]);
+		var (code, _, stderr) = Run("flowchart LR\n  A --> B\n", ["render", .. options.Split(' ')]);
 
 		code.Should().Be(2);
 		stderr.Should().StartWith("stm: --").And.Contain("stm render --animated [input] -o folder");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheUsageNamesTheAnimatedOutput()
 	{
 		StmCommand.Usage.Should().Contain("stm render --animated [input] -o folder");

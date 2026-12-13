@@ -39,7 +39,7 @@ public class AnimationHighlightTests
 		  S-->>C: Hi
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void HighlightsAloneLoopFourSecondsWithoutAHold()
 	{
 		var animation = Animate(Highlights, Cluster);
@@ -65,7 +65,7 @@ public class AnimationHighlightTests
 			"Balancer-->API1 travel 3s+1s until 4s");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANodeOrPathWithoutARoleTakesTheAccentAndAFlowNone()
 	{
 		var animation = Animate("highlights:\n  - node: Client\n  - path: API 1 -> DB\n  - flow: API 2 -> DB", Cluster);
@@ -77,7 +77,7 @@ public class AnimationHighlightTests
 		roles.Select(t => t.Target).Should().Equal(["Client", "API1-->DB"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void HighlightsMoveInWholeCyclesFromTheIntroToTheEnd()
 	{
 		// The first step only shows, so it is the intro, and the loop is the 2.5 s after it.
@@ -104,7 +104,7 @@ public class AnimationHighlightTests
 		moved.Should().BeLessThan(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheStepsLeaveAHighlightAlone()
 	{
 		var animation = Animate(
@@ -126,7 +126,7 @@ public class AnimationHighlightTests
 		Steps(animation, "0-1 API 2", "1-2 Balancer → API 1 Balancer>API1");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASequenceDiagramHighlightsParticipantsAndMessages()
 	{
 		var animation = Animate("highlights:\n  - node: Server\n    as: warn\n  - path: Client -> Server\n  - flow: Client -> Server -> Client", Sequence);
@@ -143,7 +143,7 @@ public class AnimationHighlightTests
 			"msg:2 dash 0s=[9 5]@0, 4s=[9 5]@-182");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFlowOfAReplyMarchesBackwards()
 	{
 		var animation = Animate("highlights:\n  - flow: DB -> API 1", Cluster);
@@ -152,7 +152,7 @@ public class AnimationHighlightTests
 		Tracks(animation, "DB-->API1 dash 0s=[9 5]@0, 4s=[9 5]@182");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AHighlightTakesTheBlocksDurationAsItsLoop()
 	{
 		var animation = Animate("duration: 6s\nhighlights:\n  - node: DB", Cluster);
@@ -161,7 +161,7 @@ public class AnimationHighlightTests
 		Tracks(animation, "DB role 0s=info", "DB scale 0s=1, 1s=1.05/ease-in-out, 2s=1/ease-in-out, 3s=1.05/ease-in-out, 4s=1/ease-in-out, 5s=1.05/ease-in-out, 6s=1/ease-in-out");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ABlocksOwnTrackReplacesAHighlight()
 	{
 		var animation = Animate("highlights:\n  - node: DB\ntracks:\n  - target: DB\n    scale:\n      - { at: 0s, value: 1 }\n      - { at: 4s, value: 2 }", Cluster);
@@ -170,7 +170,7 @@ public class AnimationHighlightTests
 		animation.Tracks.Single(t => t.Property == AnimationProperty.Scale).Keyframes[^1].Value.Should().Be(new AnimationNumber(2));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachEndingLoopsTheHighlightsOverItsOwnSteps()
 	{
 		var animation = Animate(
@@ -182,7 +182,7 @@ public class AnimationHighlightTests
 		ends.Should().Equal([Seconds(2), Seconds(4)]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AHighlightThatNamesNothingOrNoNodeIsAProblem()
 	{
 		var animation = Animate("highlights:\n  - node: Billing\n  - node: Client -> Balancer\n  - biggest: true\n  - flow: Client -> Balancer\n    colour: red\n  - path: DB\n  - flow: Client -> Balancer\n    node: DB\n  - Client", Cluster);
@@ -207,7 +207,7 @@ public class AnimationHighlightTests
 		animation.Tracks.Count(t => t.Property == AnimationProperty.Dash).Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void HighlightsThatAreNotAListAreAProblem()
 	{
 		var animation = Animate("highlights: API 1", Cluster);
@@ -215,7 +215,7 @@ public class AnimationHighlightTests
 		animation.Problems.Single().Code.Should().Be(AnimationProblemCode.InvalidValue);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheExpansionWritesTheHighlightsAsTracksThatReadTheSame()
 	{
 		foreach (var (block, body) in new[] { (Highlights, Cluster), ("steps:\n  - show: [Client]\n  - travel: Client -> Balancer\nhighlights:\n  - path: Client -> Balancer -> API 1", Cluster), ("highlights:\n  - flow: Client -> Server -> Client", Sequence) })
@@ -235,7 +235,7 @@ public class AnimationHighlightTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheStylesheetOutputLoopsEachHighlightBackToItsStart()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Source(Highlights, Cluster), new RenderOptions { SvgId = "lit" }));
@@ -253,9 +253,9 @@ public class AnimationHighlightTests
 		metadata.GetProperty("loop").GetBoolean().Should().BeTrue();
 	}
 
-	[Test]
-	[Arguments("flowchart")]
-	[Arguments("sequence")]
+	[VerifyTest]
+	[Row("flowchart")]
+	[Row("sequence")]
 	public void TheLayersRepeatEachCycleAndEndWhereTheLoopStarts(string type)
 	{
 		var (block, body) = type == "flowchart"
@@ -275,7 +275,7 @@ public class AnimationHighlightTests
 		animated.FrameAt(Seconds(0)).Should().NotContain("stroke-width=\"4\" stroke-opacity=\"0.6\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFlowHighlightsDashesEndOnAWholePattern()
 	{
 		var animated = Mermaid.Default.Render(Source("highlights:\n  - flow: Client -> Balancer\n  - node: DB", Cluster)).Animation!;

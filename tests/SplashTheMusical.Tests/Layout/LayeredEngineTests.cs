@@ -21,7 +21,7 @@ public class LayeredEngineTests
 
 	private static LayeredEdge Edge(string source, string target) => new(source + "-" + target, source, target, []);
 
-	[Test]
+	[VerifyTest]
 	public void PlacesNodesWithoutEdgesInOneLayerCentredAlongTheDirection()
 	{
 		var layout = LayeredEngine.Run(Graph(Root, Leaf("a", 186, 36), Leaf("b", 204, 91), Leaf("c", 10, 10)));
@@ -33,7 +33,7 @@ public class LayeredEngineTests
 		layout.Edges.Count.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StacksNodesDownwardsInAGraphLaidOutRightOrLeft()
 	{
 		foreach (var direction in new[] { LayeredDirection.Right, LayeredDirection.Left })
@@ -47,7 +47,7 @@ public class LayeredEngineTests
 	}
 
 	/// <summary>flowchart/docs-flowchart-005: S1 to S8 on a flat graph with an edge.</summary>
-	[Test]
+	[VerifyTest]
 	public void LaysOutAFlatGraphWithEdges()
 	{
 		var layout = LayeredEngine.Run(new LayeredInput(new LayeredNode("root", 0, 0, [Leaf("A", 152, 45), Leaf("B", 152, 45)], Root), [Edge("A", "B")]));
@@ -59,7 +59,7 @@ public class LayeredEngineTests
 	}
 
 	/// <summary>flowchart/e2e-flowchart-nightly-check-8326-should-merge-repeated-subgraph-id-with-nested-subgraph.</summary>
-	[Test]
+	[VerifyTest]
 	public void GrowsNestedSubgraphsByTheirPaddingAndHeader()
 	{
 		var inner = new LayeredNode("T", 0, 0, [Leaf("y", 152, 45)], Subgraph(8.5625));
@@ -73,7 +73,7 @@ public class LayeredEngineTests
 	}
 
 	/// <summary>flowchart/e2e-flowchart-nightly-check-8326-should-merge-repeated-subgraph-ids.</summary>
-	[Test]
+	[VerifyTest]
 	public void SpacesTheChildrenOfASubgraphInItsParentsRunByItsNodeSpacing()
 	{
 		var subgraph = new LayeredNode("S", 0, 0, [Leaf("x", 152, 45), Leaf("y", 152, 45)], Subgraph(9.34375));
@@ -85,7 +85,7 @@ public class LayeredEngineTests
 	}
 
 	/// <summary>er/parser-subgraph-008.</summary>
-	[Test]
+	[VerifyTest]
 	public void SpacesTheChildrenOfASeparateSubgraphByItsSpacingBase()
 	{
 		var subgraph = new LayeredNode("WithRL", 0, 0, [Leaf("A", 100, 81), Leaf("B", 100, 81)], Subgraph(45.90625, LayeredHierarchy.SeparateChildren, LayeredDirection.Left));
@@ -98,7 +98,7 @@ public class LayeredEngineTests
 	}
 
 	/// <summary>agentflow/parser-agentflow-attachment-mapping-001, whose flow has an empty label.</summary>
-	[Test]
+	[VerifyTest]
 	public void AnEmptyHeaderTakesNoSpace()
 	{
 		var subgraph = new LayeredNode("demo", 0, 0, [Leaf("helper", 150, 51)], Subgraph(0) with { Header = (0, 0) });
@@ -108,7 +108,7 @@ public class LayeredEngineTests
 		layout.Nodes["demo"].Should().Be(new LayeredBox(12, 12, 198, 99));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASubgraphNarrowerThanItsMinimumIsWidenedAroundItsChildren()
 	{
 		var subgraph = new LayeredNode("S", 0, 0, [Leaf("a", 20, 20)], Subgraph(100) with { MinimumSize = (108, 100) });
@@ -118,7 +118,7 @@ public class LayeredEngineTests
 		layout.Nodes["S"].Should().Be(new LayeredBox(12, 12, 108, 100));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEmptyGraphHasNoSize()
 	{
 		var layout = LayeredEngine.Run(Graph(Root));
@@ -128,7 +128,7 @@ public class LayeredEngineTests
 	}
 
 	/// <summary>class/parser-classdiagram-090: the component of Class1 has its only source, Class09, last.</summary>
-	[Test]
+	[VerifyTest]
 	public void OrdersComponentsByTheirFirstSource()
 	{
 		var nodes = new[] { "Class1", "Class02", "Class03", "Class04", "Class09" }.Select(id => Leaf(id, 10, 10)).ToArray();
@@ -141,7 +141,7 @@ public class LayeredEngineTests
 		string.Join(" | ", components).Should().Be("Class03 Class04 | Class1 Class02 Class09");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACycleWithoutSourcesTakesThePlaceOfItsFirstLeaf()
 	{
 		var graph = LayeredGraph.Build(new LayeredInput(
@@ -153,7 +153,7 @@ public class LayeredEngineTests
 		string.Join(" | ", components).Should().Be("a b | c d");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEdgeToANestedNodeJoinsTheComponentOfItsSubgraph()
 	{
 		var subgraph = new LayeredNode("S", 0, 0, [Leaf("x", 1, 1)], Subgraph(1));
@@ -166,7 +166,7 @@ public class LayeredEngineTests
 		string.Join(" | ", components).Should().Be("a | b S");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesAGraphItCannotLayOut()
 	{
 		var shared = Leaf("a", 1, 1);
@@ -201,7 +201,7 @@ public class LayeredEngineTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GivesTheSameLayoutOnEveryRun()
 	{
 		var input = Graph(Root, new LayeredNode("S", 0, 0, [Leaf("x", 30, 20), Leaf("y", 20, 30)], Subgraph(12)), Leaf("z", 5, 5));
@@ -213,9 +213,9 @@ public class LayeredEngineTests
 	}
 
 	/// <summary>Five thousand nodes, half of them in a chain of subgraphs 2,500 deep, inside the dagre port's deadline.</summary>
-	[Test]
-	[NotInParallel]
-	[Category("Deadline")]
+	[VerifyTest]
+	[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
+	[Trait("Category", "Deadline")]
 	public void LaysOutFiveThousandNodesInsideTheDefaultDeadline()
 	{
 		LayeredNode chain = Leaf("leaf", 10, 10);

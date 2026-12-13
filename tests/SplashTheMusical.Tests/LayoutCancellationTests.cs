@@ -37,7 +37,7 @@ public class LayoutCancellationTests
 	/// <summary>The dense flowchart at the default <c>layout</c>, which the layered engine lays out.</summary>
 	private static readonly MermaidDocument DenseElk = Mermaid.Default.Parse(DenseFlowchart(null), new ParseOptions { Limits = ResourceLimits.Unlimited });
 
-	[Test]
+	[VerifyTest]
 	public void ATokenCancelledDuringTheEnginesOrderingThrowsAtTheNextCheckOfTheEngine()
 	{
 		using var source = new CancellationTokenSource();
@@ -52,7 +52,7 @@ public class LayoutCancellationTests
 		thrown.StackTrace!.Should().Contain(Engine, $"{thrown.StackTrace}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADeadlineOfAFewMillisecondsStopsTheDiagramInTheEngine()
 	{
 		var clock = new PhaseClock(Engine, c => c.Step = TimeSpan.FromMilliseconds(1));
@@ -64,7 +64,7 @@ public class LayoutCancellationTests
 		thrown.StackTrace!.Should().Contain(Engine, $"{thrown.StackTrace}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheDenseFlowchartHasTheNodesAndEdgesItSays()
 	{
 		var flowchart = (FlowchartDocument)Dense;
@@ -73,7 +73,7 @@ public class LayoutCancellationTests
 		flowchart.Edges.Should().HaveCount(Edges);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATokenCancelledDuringTheDagreOrderingThrowsAtTheNextCheckOfThePort()
 	{
 		using var source = new CancellationTokenSource();
@@ -90,7 +90,7 @@ public class LayoutCancellationTests
 		(clock.Reads * 2).Should().BeLessThan(full);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATokenCancelledFromAnotherThreadDuringTheDagreOrderingStopsTheRenderThere()
 	{
 		using var source = new CancellationTokenSource();
@@ -122,7 +122,7 @@ public class LayoutCancellationTests
 		thrown.StackTrace!.Should().Contain(DagrePort, $"{thrown.StackTrace}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheDefaultDeadlinePassedDuringTheDagreOrderingThrowsTheResourceLimit()
 	{
 		var clock = new PhaseClock(OrderPhase, c => c.Step = TimeSpan.FromSeconds(1));
@@ -136,7 +136,7 @@ public class LayoutCancellationTests
 		thrown.StackTrace!.Should().Contain(DagrePort, $"{thrown.StackTrace}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADeadlineOfAFewMillisecondsStopsTheDiagramInTheDagrePort()
 	{
 		var clock = new PhaseClock(DagrePort, c => c.Step = TimeSpan.FromMilliseconds(1));
@@ -149,7 +149,7 @@ public class LayoutCancellationTests
 		thrown.StackTrace!.Should().Contain(DagrePort, $"{thrown.StackTrace}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void UnlimitedWithATokenThatIsNeverCancelledDrawsTheWholeDiagram()
 	{
 		using var source = new CancellationTokenSource();
@@ -162,7 +162,7 @@ public class LayoutCancellationTests
 		Count(svg, "<g class=\"node default\"").Should().Be(Nodes);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALimitOnTheNodesAfterLayoutCountsTheDummyNodesOfLongEdges()
 	{
 		var limits = ResourceLimits.Unlimited with { MaxNodesAfterLayout = Nodes };
@@ -176,7 +176,7 @@ public class LayoutCancellationTests
 		Count(drawn, "data-edge=\"true\"").Should().Be(Edges);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheNodesOfEveryDagreGraphOfARenderCountTowardsTheLimit()
 	{
 		const string Source = "---\nconfig:\n  layout: dagre\n---\nflowchart TD\n  subgraph S\n    direction LR\n    a --> b --> c\n  end\n  x --> y --> z\n";
@@ -208,7 +208,7 @@ public class LayoutCancellationTests
 		Mermaid.Default.RenderSvg(document, new RenderOptions { Limits = ResourceLimits.Unlimited with { MaxNodesAfterLayout = sum } });
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RenderSvgOfASourceGivesTheParseAndTheRenderOneDeadline()
 	{
 		var clock = new ManualClock();
@@ -223,7 +223,7 @@ public class LayoutCancellationTests
 		thrown.LimitName.Should().Be(nameof(ResourceLimits.RenderDeadline));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALiveCheckLeavesTheDagreLayoutAsItIs()
 	{
 		var input = DagreGraphs.Flowchart(300);
@@ -239,7 +239,7 @@ public class LayoutCancellationTests
 		nodes.Should().BeGreaterThan(300);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACheckThatThrowsStopsTheDagrePort()
 	{
 		var input = DagreGraphs.Flowchart(1_000);

@@ -6,7 +6,7 @@ public class LabelReportTests
 {
 	private static CaseFacts Facts(params string[] facts) => new(true, null, ["type\ttest", .. facts], [], "canvas\t0\t0\t10\t10");
 
-	[Test]
+	[VerifyTest]
 	public void AClassTextThatReadsDifferentlyPairsMermaidsTextWithStms()
 	{
 		var result = Comparer.Compare(
@@ -18,7 +18,7 @@ public class LabelReportTests
 		VerifyEquivalent(LabelReport.Differences(result), new[] { new LabelDifference(Level.L1, "attribute Ledger", "<", "<<interface") });
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANodeThatDiffersOnlyInShapeHasNoLabelDifferenceAndAMissingEdgeLabelPairsWithNothing()
 	{
 		var result = Comparer.Compare(
@@ -30,7 +30,7 @@ public class LabelReportTests
 		VerifyEquivalent(LabelReport.Differences(result), new[] { new LabelDifference(Level.L1, "edge A B", "go", "") });
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnUnlabelledGroupWhoseIdDiffersHasNoLabelDifference()
 	{
 		var result = Comparer.Compare(
@@ -42,7 +42,7 @@ public class LabelReportTests
 		LabelReport.Differences(result).Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LabelLinesPairByTheLongestCommonPrefixAndAnUnpairedOneHasNull()
 	{
 		var result = Comparer.Compare(
@@ -59,7 +59,7 @@ public class LabelReportTests
 		VerifyEquivalent(LabelReport.Differences(unpaired), new[] { new LabelDifference(Level.L2, "label", "Dogs", null) });
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AGeneratedCommitIdIsLeftOut()
 	{
 		var result = Comparer.Compare("git/a", Facts("label\tmain", "label\t0-1a2b3c4"), Facts("label\tmain", "label\t0-0000000"));
@@ -67,7 +67,7 @@ public class LabelReportTests
 		LabelReport.Differences(result).Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheJsonListsOnlyCasesWithLabelDifferencesWithTheirLedgerEntries()
 	{
 		var results = new[]

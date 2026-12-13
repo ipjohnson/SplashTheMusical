@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Text;
 
 // A test running beside a measurement can take the array pool's arrays, start a background collection that the
 // thread's byte count includes, or end the measurement's no-GC region.
-[NotInParallel]
+[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
 public class FontTableTextMeasurerTests
 {
 	private const string MermaidFamily = "\"trebuchet ms\", verdana, arial, sans-serif";
@@ -16,16 +16,16 @@ public class FontTableTextMeasurerTests
 
 	private static double Width(string text, FontSpec font) => TextMeasurer.Default.Measure(text, font).Width;
 
-	[Test]
+	[VerifyTest]
 	public void MeasuresTheAdvancesOfTheHarnessFont() =>
 		// Chromium measured 180.563 for this message text in the oracle's corpus/sequence/docs-sequenceDiagram-001.
 		Math.Abs(Width("Hello John, how are you?", Regular) - 180.563).Should().BeLessThanOrEqualTo(0.05);
 
-	[Test]
+	[VerifyTest]
 	public void AppliesKerning() =>
 		Width("AV", Regular).Should().BeLessThan(Width("A", Regular) + Width("V", Regular));
 
-	[Test]
+	[VerifyTest]
 	public void MeasuresEveryPrintableAsciiPairAsTheFaceGivesIt()
 	{
 		var problems = new List<string>();
@@ -51,7 +51,7 @@ public class FontTableTextMeasurerTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(20))}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KernsAcrossPrintableAsciiAndOtherCharacters()
 	{
 		var face = FontTables.Face(0);
@@ -78,7 +78,7 @@ public class FontTableTextMeasurerTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TakesTheBoldFaceOverWeight500()
 	{
 		var bold = Width("Hello", Regular with { Weight = 600 });
@@ -87,12 +87,12 @@ public class FontTableTextMeasurerTests
 		bold.Should().BeGreaterThan(medium);
 	}
 
-	[Test]
-	[Arguments(400, FontStyle.Normal, 0)]
-	[Arguments(501, FontStyle.Normal, 1)]
-	[Arguments(400, FontStyle.Italic, 2)]
-	[Arguments(400, FontStyle.Oblique, 2)]
-	[Arguments(900, FontStyle.Italic, 3)]
+	[VerifyTest]
+	[Row(400, FontStyle.Normal, 0)]
+	[Row(501, FontStyle.Normal, 1)]
+	[Row(400, FontStyle.Italic, 2)]
+	[Row(400, FontStyle.Oblique, 2)]
+	[Row(900, FontStyle.Italic, 3)]
 	public void TakesTheFaceOfTheWeightAndStyle(int weight, FontStyle style, int face)
 	{
 		var font = Regular with { Weight = weight, Style = style };
@@ -100,7 +100,7 @@ public class FontTableTextMeasurerTests
 		FontTableTextMeasurer.FaceIndex(font).Should().Be(face);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ScalesWithTheSize()
 	{
 		var doubled = Width("Hello", Regular with { Size = 32 });
@@ -108,12 +108,12 @@ public class FontTableTextMeasurerTests
 		Math.Abs(doubled - (2 * Width("Hello", Regular))).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
-	[Test]
-	[Arguments("Liberation Sans")]
-	[Arguments("'Arial'")]
-	[Arguments("  helvetica , serif")]
-	[Arguments("Unknown Font")]
-	[Arguments("")]
+	[VerifyTest]
+	[Row("Liberation Sans")]
+	[Row("'Arial'")]
+	[Row("  helvetica , serif")]
+	[Row("Unknown Font")]
+	[Row("")]
 	public void FallsBackByFamilyNameThenToSansSerif(string family)
 	{
 		var font = Regular with { Family = family };
@@ -121,7 +121,7 @@ public class FontTableTextMeasurerTests
 		Math.Abs(Width("Hello", font) - Width("Hello", Regular)).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GivesTheLineBoxOfTheFont()
 	{
 		var metrics = TextMeasurer.Default.Measure("Hello", Regular);
@@ -129,20 +129,20 @@ public class FontTableTextMeasurerTests
 		Math.Abs(metrics.Descent - (434.0 / 2048 * 16)).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GivesWideCharactersOneEm() => Math.Abs(Width("漢字", Regular) - 32).Should().BeLessThanOrEqualTo(1e-9);
 
-	[Test]
+	[VerifyTest]
 	public void GivesAnEmojiOneEm() => Math.Abs(Width("\U0001F600", Regular) - 16).Should().BeLessThanOrEqualTo(1e-9);
 
-	[Test]
+	[VerifyTest]
 	public void GivesMarksAndFormatCharactersNoWidth() => Math.Abs(Width("é‍", Regular) - Width("e", Regular)).Should().BeLessThanOrEqualTo(1e-9);
 
-	[Test]
+	[VerifyTest]
 	public void GivesOtherScriptsTheMeanLetterWidth() =>
 		Math.Abs(Width("क", Regular) - (1003.0 / 2048 * 16)).Should().BeLessThanOrEqualTo(1e-9);
 
-	[Test]
+	[VerifyTest]
 	public void MeasuringAStringAllocatesNothing()
 	{
 		var measurer = new FontTableTextMeasurer();
@@ -150,7 +150,7 @@ public class FontTableTextMeasurerTests
 		Allocations.ShouldAllocateExactly(0, () => Sink = measurer.Measure("AVATAR, Ünïcödé 漢字 \U0001F600 क", font).Width);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MeasuringInMoreFontsThanTheMeasurerKeepsAllocatesNothing()
 	{
 		var measurer = new FontTableTextMeasurer();
@@ -164,14 +164,14 @@ public class FontTableTextMeasurerTests
 		});
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheTablesAreStaticData()
 	{
 		typeof(FontTableTextMeasurer).TypeInitializer.Should().BeNull();
 		typeof(FontTables).TypeInitializer.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheGeneratorRewritesTheCommittedTablesWithNoDiff()
 	{
 		var repository = Repository();

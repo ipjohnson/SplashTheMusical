@@ -8,7 +8,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 public class VennParserTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReadsEveryStatement()
 	{
 		var document = Parse("""
@@ -34,34 +34,34 @@ public class VennParserTests
 			.Should().Equal([("A", "fill=#ff6b6b;stroke-width=1 px solid"), ("A1", "color=red")]);
 	}
 
-	[Test]
-	[Arguments("venn-beta\nset A\ntext x\n", false)]
-	[Arguments("venn-beta\n  set A set B\n  union A, B\n", true)]
-	[Arguments("venn-beta\n  set set-a\n", false)]
-	[Arguments("venn-beta\n  set A%%c\n", false)]
-	[Arguments("venn-beta\n  set A %%c\n  set B\n", true)]
-	[Arguments("venn-beta\n  set \"title\"\n  set B\n  union \"title\", B\n", true)]
-	[Arguments("venn-beta\n  set title\n  set B\n", false)]
-	[Arguments("venn-beta\n  SET A\n  Set B\n  UNION A, A\n  union b, A\n", false)]
-	[Arguments("venn-beta\n  set A:-5\n  set B[\"\"]\n  set C[ ]\n  set D[\"  d  \"]:+.5\n", true)]
-	[Arguments("venn-beta\n  set A\n    text 5[\"x\"]\n", false)]
-	[Arguments("venn-beta\n  set A\n  set B\n    text A, B x\n", false)]
-	[Arguments("venn-beta\n  set A\n  style A fill:red, color:\"x\" y\n", false)]
-	[Arguments("venn-beta\n  set A\n  text A x\n  text Z y[\"why\"]\n  style A stroke:red blue, color:\"#333\"\n", false)]
-	[Arguments("venn-beta\n  set A[\"a]b\"]\n  set B[\"a\"b\"]\n", false)]
-	[Arguments("venn-beta set A\n  set B\n  union A,B\n", true)]
-	[Arguments("venn-beta\n  set A:1.5.3\n", false)]
-	[Arguments("venn-beta\n  set A\n\ttext x\n  TEXT y\n  union A, A\n     text z\n", true)]
-	[Arguments("venn-beta\n  set A\n  set A\n  set B:0\n  union A, B:20\n", true)]
-	[Arguments("venn-beta\n  set A\n  set B\n  set C\n  set D\n  union A, B, C, D[\"all\"]\n", true)]
-	[Arguments("venn-beta\n  title a %% b\n  set A[\"#amp; x\"]\n  set \"a b\"\n  style A fill:#abc;\n", true)]
+	[VerifyTest]
+	[Row("venn-beta\nset A\ntext x\n", false)]
+	[Row("venn-beta\n  set A set B\n  union A, B\n", true)]
+	[Row("venn-beta\n  set set-a\n", false)]
+	[Row("venn-beta\n  set A%%c\n", false)]
+	[Row("venn-beta\n  set A %%c\n  set B\n", true)]
+	[Row("venn-beta\n  set \"title\"\n  set B\n  union \"title\", B\n", true)]
+	[Row("venn-beta\n  set title\n  set B\n", false)]
+	[Row("venn-beta\n  SET A\n  Set B\n  UNION A, A\n  union b, A\n", false)]
+	[Row("venn-beta\n  set A:-5\n  set B[\"\"]\n  set C[ ]\n  set D[\"  d  \"]:+.5\n", true)]
+	[Row("venn-beta\n  set A\n    text 5[\"x\"]\n", false)]
+	[Row("venn-beta\n  set A\n  set B\n    text A, B x\n", false)]
+	[Row("venn-beta\n  set A\n  style A fill:red, color:\"x\" y\n", false)]
+	[Row("venn-beta\n  set A\n  text A x\n  text Z y[\"why\"]\n  style A stroke:red blue, color:\"#333\"\n", false)]
+	[Row("venn-beta\n  set A[\"a]b\"]\n  set B[\"a\"b\"]\n", false)]
+	[Row("venn-beta set A\n  set B\n  union A,B\n", true)]
+	[Row("venn-beta\n  set A:1.5.3\n", false)]
+	[Row("venn-beta\n  set A\n\ttext x\n  TEXT y\n  union A, A\n     text z\n", true)]
+	[Row("venn-beta\n  set A\n  set A\n  set B:0\n  union A, B:20\n", true)]
+	[Row("venn-beta\n  set A\n  set B\n  set C\n  set D\n  union A, B, C, D[\"all\"]\n", true)]
+	[Row("venn-beta\n  title a %% b\n  set A[\"#amp; x\"]\n  set \"a b\"\n  style A fill:#abc;\n", true)]
 	public void AcceptsAndRefusesAsMermaidJsDoes(string source, bool accepted) =>
 		Mermaid.Default.TryParse(source, out _, out _).Should().Be(accepted);
 
-	[Test]
-	[Arguments("venn-beta\n  union A\n", "union requires multiple identifiers")]
-	[Arguments("venn-beta\n  set Foo\n  union Foo,Buz\n", "unknown set identifier: Buz")]
-	[Arguments("venn-beta\n  set A\n  union b, A, c\n", "unknown set identifier: b, c")]
+	[VerifyTest]
+	[Row("venn-beta\n  union A\n", "union requires multiple identifiers")]
+	[Row("venn-beta\n  set Foo\n  union Foo,Buz\n", "unknown set identifier: Buz")]
+	[Row("venn-beta\n  set A\n  union b, A, c\n", "unknown set identifier: b, c")]
 	public void RefusesAUnionWithTheDbsMessage(string source, string message)
 	{
 		Mermaid.Default.TryParse(source, out _, out var diagnostics).Should().BeFalse();
@@ -69,7 +69,7 @@ public class VennParserTests
 		diagnostics[0].Message.Should().Be(message);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsLabelsAndSizesAsTheDbKeepsThem()
 	{
 		var document = Parse("venn-beta\n  set A:-5\n  set B[\"\"]\n  set C[ ]\n  set D[\"  d  \"]:+.5\n  set E[ e e ]\n");
@@ -77,7 +77,7 @@ public class VennParserTests
 		document.Subsets.Select(s => (s.Label, s.Size)).Should().Equal([(null, -5), (null, null), (null, null), ("d", 0.5), ("e e", null)]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsAnIndentedTextAfterASetOrUnionAsATextOfItsSets()
 	{
 		var document = Parse("venn-beta\n  set A\n\ttext x\n  TEXT y\n  union A, A\n     text z\n");
@@ -85,7 +85,7 @@ public class VennParserTests
 		document.Texts.Select(t => (string.Join(",", t.Sets), t.Id)).Should().Equal([("A", "x"), ("A", "y"), ("A,A", "z")]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsATitleThatEndsTheLineWithTheNextLine()
 	{
 		var document = Parse("venn-beta\n  title\n  set A\n");
@@ -94,7 +94,7 @@ public class VennParserTests
 		document.Subsets.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsEntityCodesAsWritten()
 	{
 		var document = Parse("venn-beta\n  title a %% b\n  set A[\"#amp; x\"]\n  set \"a #35; b\"\n  style A fill:#abc;\n");
@@ -104,7 +104,7 @@ public class VennParserTests
 		document.Styles[0].Properties[0].Value.Should().Be("#abc");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsEachIdOnce()
 	{
 		var document = Parse("venn-beta\n  set A\n  set \"B\"\n  union A, B\ntext B, A x\n  style A fill:red\n");
@@ -114,7 +114,7 @@ public class VennParserTests
 		ReferenceEquals(document.Texts[0].Sets[1], document.Subsets[0].Sets[0]).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesToDrawADiagramWithoutSetsAsMermaidJsDoes()
 	{
 		foreach (var source in new[] { "venn-beta\n", "venn-beta\n  title\n  set A\n" })

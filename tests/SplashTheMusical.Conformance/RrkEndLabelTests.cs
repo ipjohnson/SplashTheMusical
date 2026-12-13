@@ -32,7 +32,7 @@ public sealed class RrkEndLabelTests
 		"class/mermaider-spec-class-cardinality-beside-relation-label",
 	];
 
-	[Test]
+	[VerifyTest]
 	public void EveryFlatCallWithEndLabelsHasElksEndLabelBoxesAndCanvas()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
@@ -63,9 +63,9 @@ public sealed class RrkEndLabelTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} of {calls} flat calls with end labels differ; {score}");
 	}
 
-	[Test]
-	[Arguments("class/mermaider-i88-cardinality")]
-	[Arguments("class/mermaider-spec-class-cardinality-beside-relation-label")]
+	[VerifyTest]
+	[Row("class/mermaider-i88-cardinality")]
+	[Row("class/mermaider-spec-class-cardinality-beside-relation-label")]
 	public void TheCanvasOfACardinalityBesideTheLastEdgeIsElks(string name)
 	{
 		CanvasCases.Should().Contain(name);
@@ -81,7 +81,7 @@ public sealed class RrkEndLabelTests
 		score.Labels.Should().Be(2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEndLabelOffElksIsReported()
 	{
 		var name = CanvasCases[0];

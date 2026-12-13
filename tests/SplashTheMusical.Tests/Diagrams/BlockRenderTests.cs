@@ -16,7 +16,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 public class BlockRenderTests
 {
-	[Test]
+	[VerifyTest]
 	public void NestedBlocksArrowsAndSpacesAreWhereMermaidJsPutsThem()
 	{
 		// corpus/block/docs-block-001: the composite ID spans the root's one column and shares its width among A, B
@@ -52,7 +52,7 @@ public class BlockRenderTests
 		Math.Abs(viewBox.Height - 314.358).Should().BeLessThanOrEqualTo(0.01);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnNbspWithoutSemicolonIsASpaceInABlockArrow()
 	{
 		// corpus/block/fuzz-cc46f141d54b7b78: the browser decodes &nbsp without its semicolon.
@@ -64,7 +64,7 @@ public class BlockRenderTests
 		Math.Abs(viewBox.Width - 62.453).Should().BeLessThanOrEqualTo(0.01);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASpanIsItsColumnsWideWithThePaddingBetweenThem()
 	{
 		// corpus/block/docs-block-004.
@@ -79,7 +79,7 @@ public class BlockRenderTests
 		Near(boxes, "node d", 176.094, 4, 80.047, 40);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SpacesTakeTheirColumnsAndAnEdgeLabelSitsHalfWay()
 	{
 		// corpus/block/docs-block-022.
@@ -96,7 +96,7 @@ public class BlockRenderTests
 		Math.Abs(viewBox.Height - 50).Should().BeLessThanOrEqualTo(0.01);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AClassDefNamedBlockPadsTheSpanOfEveryLabel()
 	{
 		// corpus/block/gh-asimov-specs-asimov-specs-1: .block span reaches every label in the group g.block. The empty
@@ -127,7 +127,7 @@ public class BlockRenderTests
 		Math.Abs(viewBox.Height - 290).Should().BeLessThanOrEqualTo(0.01);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APaddedClassOfABlockAddsLinesToItsLabelAndLeavesTheEdgeLabels()
 	{
 		var boxes = Boxes("""
@@ -146,7 +146,7 @@ public class BlockRenderTests
 		boxes["edge-label A --> B"].Width.Should().Be(plain["edge-label A --> B"].Width);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASpanPastTheEndOfARowFillsOnlyTheRestOfIt()
 	{
 		// c starts in the last column of the first row, so it takes that column only and d starts the second row.
@@ -160,7 +160,7 @@ public class BlockRenderTests
 		nodes["d"].X.Should().Be(nodes["a"].X);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ABlockWithoutColumnsPutsItsChildrenInOneRow()
 	{
 		var nodes = Layout("""
@@ -178,7 +178,7 @@ public class BlockRenderTests
 		children[1].X.Should().BeLessThan(children[2].X);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ColumnsZeroFailsAsMermaidJsDoes()
 	{
 		var thrown = Throws<MermaidParseException>(() => Layout("""
@@ -189,7 +189,7 @@ public class BlockRenderTests
 		thrown.Diagnostics[0].Message.Should().Be("Columns must be an integer !== 0.");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ArrowDirectionsPickTheOutline()
 	{
 		static string Key(params string[] directions) =>
@@ -211,7 +211,7 @@ public class BlockRenderTests
 		down.Min(point => point.Y).Should().Be(-36 + 4);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASpanningBlockArrowTakesTheWidthOfItsColumns()
 	{
 		var nodes = Layout("""
@@ -229,7 +229,7 @@ public class BlockRenderTests
 		Math.Abs(polygon.Translate!.Value.X + (row / 2)).Should().BeLessThanOrEqualTo(0.01);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACompositeIsDrawnAtTheSizeTheGridGivesIt()
 	{
 		var layout = Layout("""
@@ -246,7 +246,7 @@ public class BlockRenderTests
 		Math.Abs(rect.Width - ((2 * (a.Geometry!.Width + 8)) + 8)).Should().BeLessThanOrEqualTo(0.01);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheHeightGetsTheMagicFactorWithoutUseMaxWidth()
 	{
 		// docs-block-022 is 194.688 by 40, so the factor is round(0.125 * 4.87), 1.
@@ -264,7 +264,7 @@ public class BlockRenderTests
 		Layout("block\n  A\n").Height.Should().NotHaveValue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AColourThemeStampsTheCompositesSlot()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("""
@@ -286,7 +286,7 @@ public class BlockRenderTests
 		svg.Should().Contain("[data-look=\"classic\"][data-color-id=\"color-0\"].node rect.composite{");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSvgDrawsTheEdgesOverTheBlocksAndPassesTheSanitizer()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("""

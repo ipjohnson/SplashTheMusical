@@ -14,7 +14,7 @@ public class FlowchartGeneratorTests
 		return documents;
 	});
 
-	[Test]
+	[VerifyTest]
 	public void TheShapesAreEveryShapeTheParserAccepts()
 	{
 		// The keys of mermaid.js's shapes map a @{ shape } block accepts: lowercase and without _.
@@ -35,24 +35,24 @@ public class FlowchartGeneratorTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheDocumentsUseEveryNodeShape() =>
 		VerifyEquivalent(
 			Sample.Value.SelectMany(d => d.Nodes).Select(n => n.Shape).OfType<string>().ToHashSet(),
 			FlowchartGenerator.Shapes.ToHashSet());
 
-	[Test]
+	[VerifyTest]
 	public void TheDocumentsUseEveryEdgeTypeAndStroke()
 	{
 		var edges = Sample.Value.SelectMany(d => d.Edges).ToList();
 		VerifyEquivalent(edges.Select(e => e.Type).ToHashSet(), Enum.GetValues<FlowchartEdgeType>().ToHashSet());
 		VerifyEquivalent(edges.Select(e => e.Stroke).ToHashSet(), Enum.GetValues<FlowchartStroke>().ToHashSet());
 		VerifyEquivalent(edges.Select(e => (e.Type, e.Stroke)).ToHashSet(), FlowchartGenerator.EdgeKinds.ToHashSet());
-		edges.Select(e => e.Length).Distinct().Should().Contain(1).And.Contain(10).And.Contain(null);
+		edges.Select(e => e.Length).Distinct().Should().Contain(1).And.Contain(10).And.Contain((int?)null);
 		edges.Select(e => e.IsUserDefinedId).Distinct().Should().HaveCount(2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheDocumentsUseEveryLabelTypeAndHardText()
 	{
 		var nodes = Sample.Value.SelectMany(d => d.Nodes).ToList();
@@ -69,7 +69,7 @@ public class FlowchartGeneratorTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheDocumentsNestSubgraphsAndUseTheStatements()
 	{
 		var documents = Sample.Value;

@@ -45,11 +45,11 @@ public class EdgeMarkerTests
 		}),
 	};
 
-	[Test]
+	[VerifyTest]
 	public void TheFileIsFromThePinnedMermaid() =>
 		Lines[1].Should().Be("# mermaid " + CorpusCheck.PinnedMermaid());
 
-	[Test]
+	[VerifyTest]
 	public void TheDefinitionsAreMermaids()
 	{
 		var expected = Lines.Where(line => line.StartsWith("element\t", StringComparison.Ordinal)).ToArray();
@@ -83,7 +83,7 @@ public class EdgeMarkerTests
 		Diff(expected, actual).Any().Should().BeFalse($"{string.Join('\n', Diff(expected, actual))}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryArrowTypeGetsMermaidsMarkerId()
 	{
 		var problems = new List<string>();
@@ -103,7 +103,7 @@ public class EdgeMarkerTests
 		Lines.Count(line => line.StartsWith("arrow\t", StringComparison.Ordinal)).Should().Be((EdgeMarkers.ArrowTypes.Length + 4) * 2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryEndTheFactsNameHasAMarker()
 	{
 		var problems = new SortedSet<string>(StringComparer.Ordinal);

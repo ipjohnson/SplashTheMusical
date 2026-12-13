@@ -36,7 +36,8 @@ public class ElkStageComparerTests
 
 	private static ElkStageCase Case() => new("", "test/case", ElkRecords.Parse(Lines, "test")[0]);
 
-	[Test]
+	[VerifyTest]
+	[AllowNoChecks]
 	public void WritesWhenAsked()
 	{
 		if (Environment.GetEnvironmentVariable(ElkStageComparer.WriteVariable) is not { Length: > 0 })
@@ -55,7 +56,7 @@ public class ElkStageComparerTests
 		Console.WriteLine($"wrote {files.Count} files to {ElkStageComparer.Folder}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheDesignsAppendixNamesEverySpike()
 	{
 		var design = File.ReadAllText(Path.Combine(CorpusCheck.RepositoryRoot, "docs", "layered-layout", "design.md"));
@@ -66,7 +67,7 @@ public class ElkStageComparerTests
 		LineAssert.Equal(appendix, ElkStageSpikes.Entries.Select(e => $"| {e.Stage} | {e.Name} |"), "the design's appendix lists ElkStageSpikes.Entries in order");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryStageMeasureHasASpike()
 	{
 		var missing = ElkStageComparer.Measures
@@ -78,7 +79,7 @@ public class ElkStageComparerTests
 		unknown.Should().BeEmpty($"{string.Join(' ', missing.Concat(unknown))}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ElksOwnResultPassesEveryMeasureThatApplies()
 	{
 		var failures = new List<string>();
@@ -109,7 +110,7 @@ public class ElkStageComparerTests
 		failures.Should().BeEmpty($"{string.Join('\n', failures.Take(20))}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void CycleBreakingAppliesWhenAnEdgeIsReversed()
 	{
 		var c = Case();
@@ -117,7 +118,7 @@ public class ElkStageComparerTests
 		ElkStageComparer.CycleBreaking(c, new HashSet<string> { "AB" }).Should().Be(false);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LayeringAndOrderingCompareWithElksLayers()
 	{
 		var c = Case();
@@ -127,7 +128,7 @@ public class ElkStageComparerTests
 		ElkStageComparer.Ordering(c, [["A"], ["C", "B"]]).Should().Be(false);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PortsHoldEachEndToHalfAUnitAcross()
 	{
 		var c = Case();
@@ -136,7 +137,7 @@ public class ElkStageComparerTests
 		ElkStageComparer.Ports(c, new Dictionary<string, (double, double)> { ["AB"] = (30, 30) }).Should().Be(false);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RoutingAndSelfLoopsCountBends()
 	{
 		var c = Case();
@@ -150,7 +151,7 @@ public class ElkStageComparerTests
 		ElkStageComparer.SelfLoops(c, c.Elk.Edges).Should().Be(null);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ClusterBoxesOverlapElksByTheComparersShare()
 	{
 		var c = Case();
@@ -159,7 +160,7 @@ public class ElkStageComparerTests
 		ElkStageComparer.Clusters(c, new Dictionary<string, LayoutBox>()).Should().Be(false);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LabelsAndComponentsApplyOnlyWhenTheGraphHasThem()
 	{
 		var c = Case();

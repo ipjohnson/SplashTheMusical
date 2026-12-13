@@ -48,7 +48,7 @@ public class ClassRenderTests
 		  User --> Cart
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void TheClassBoxIsAsLargeAsMermaidJsMakesIt()
 	{
 		// The node sizes of corpus/class/docs-classDiagram-002.dagre.txt: the name, an annotation, attributes and methods.
@@ -61,7 +61,7 @@ public class ClassRenderTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANamespaceIsACompoundNodeThatHoldsItsClasses()
 	{
 		// The relation from User crosses Shop's border, so dagre lays out the whole diagram in one graph.
@@ -75,7 +75,7 @@ public class ClassRenderTests
 		graph.Edges.Select(edge => (edge.V, edge.W)).Should().Contain(("Cart", "Item")).And.Contain(("User", "Cart"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANamespaceWithNoCrossingRelationIsLaidOutOnItsOwnFirst()
 	{
 		var inputs = Layout("classDiagram\n  namespace Shop {\n    class Cart\n  }\n").DagreInputs;
@@ -85,7 +85,7 @@ public class ClassRenderTests
 		inputs[1].Nodes.Should().ContainSingle().Which.Id.Should().Be("Shop");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheNamespaceFrameHoldsItsClassesAndTheOthersAreOutside()
 	{
 		var boxes = Layout(Namespaced).Boxes().ToDictionary(box => box.Kind + " " + box.Name);
@@ -105,16 +105,16 @@ public class ClassRenderTests
 	}
 
 	// The members of corpus/class/fuzz-*.mmd for #349 and the text mermaid.js draws for each.
-	[Test]
-	[Arguments("class Ledger{<<interface}", "Ledger", "&lt;", "&lt;")]
-	[Arguments("class Animal{<<abstract}", "Animal", "&lt;", "&lt;")]
-	[Arguments("class Shape{<<abstract>>()}", "Shape", "&lt;&gt;()", "&lt;&gt;()")]
-	[Arguments("class Shape{<<interface}", "Shape", "&lt;", "&lt;")]
-	[Arguments("class Shape{<<interface>>()}", "Shape", "&lt;&gt;()", "&lt;&gt;()")]
-	[Arguments("class IGate{<<interface}", "IGate", "&lt;", "&lt;")]
-	[Arguments("class C1[\"label\"]{<<interface}", "C1", "&lt;", "&lt;")]
-	[Arguments("Class1:test()<<interface", "Class1", "test() : &lt;", "test() : &lt;")]
-	[Arguments("Car:<<List)", "Car", "&lt;", "&lt;")]
+	[VerifyTest]
+	[Row("class Ledger{<<interface}", "Ledger", "&lt;", "&lt;")]
+	[Row("class Animal{<<abstract}", "Animal", "&lt;", "&lt;")]
+	[Row("class Shape{<<abstract>>()}", "Shape", "&lt;&gt;()", "&lt;&gt;()")]
+	[Row("class Shape{<<interface}", "Shape", "&lt;", "&lt;")]
+	[Row("class Shape{<<interface>>()}", "Shape", "&lt;&gt;()", "&lt;&gt;()")]
+	[Row("class IGate{<<interface}", "IGate", "&lt;", "&lt;")]
+	[Row("class C1[\"label\"]{<<interface}", "C1", "&lt;", "&lt;")]
+	[Row("Class1:test()<<interface", "Class1", "test() : &lt;", "test() : &lt;")]
+	[Row("Car:<<List)", "Car", "&lt;", "&lt;")]
 	public void AMemberWithTagLikeTextShowsTheTextMermaidJsSanitizesItTo(string statement, string className, string text, string drawn)
 	{
 		var source = "classDiagram\n" + statement + "\n";
@@ -124,7 +124,7 @@ public class ClassRenderTests
 		SvgDocuments.Checked(Mermaid.Default.RenderSvg(source)).Should().Contain($">{drawn}</tspan>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnAnnotationMemberIsSanitized()
 	{
 		var node = ClassData.From((ClassDocument)Mermaid.Default.Parse("classDiagram\nclass Shape{<<<<interface>>}\n")).Classes["Shape"];
@@ -133,9 +133,9 @@ public class ClassRenderTests
 	}
 
 	// corpus/class/fuzz-21afb6d6987d8a0b.mmd for #353: markdownToHTML leaves \n in a note as text.
-	[Test]
-	[Arguments("note\"\\nDo\"%%", "\\nDo")]
-	[Arguments("note \"I love this diagram!\\nDo you love it?\"", "I love this diagram!\\nDo you love it?")]
+	[VerifyTest]
+	[Row("note\"\\nDo\"%%", "\\nDo")]
+	[Row("note \"I love this diagram!\\nDo you love it?\"", "I love this diagram!\\nDo you love it?")]
 	public void ABackslashNInANoteIsText(string statement, string drawn)
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("classDiagram\n" + statement + "\n"));
@@ -143,7 +143,7 @@ public class ClassRenderTests
 		svg.Should().Contain($">{drawn}</tspan>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANoteIsSanitizedBeforeItIsDrawn()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("classDiagram\nnote \"x <abstract>y</abstract> <g>z</g>\"\n"));
@@ -151,7 +151,7 @@ public class ClassRenderTests
 		svg.Should().Contain(">x y</tspan>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AGenericTypeInAngleBracketsWarnsAtItsMemberAndFormattingDoesNot()
 	{
 		const string Source = "classDiagram\n%% the game\nclass Game {\n  -static List<GameObject> Enemies\n  +<b>Score</b> int\n}\n";
@@ -165,11 +165,11 @@ public class ClassRenderTests
 		svg.Should().NotContain("GameObject");
 	}
 
-	[Test]
-	[Arguments("Game : FinishDate optional<date>", "<date> is removed as HTML from a member of class Game; write optional~date~ to show a generic type.", 2, 8)]
-	[Arguments("class Graph {\n- vector<vector<bool>> adjMatrix\n}", "<vector<bool> is removed as HTML from a member of class Graph; write vector~vector~bool~~ to show a generic type.", 3, 1)]
-	[Arguments("class Shape {\n  +draw() <abstract>\n}", "<abstract> is removed as HTML from a member of class Shape.", 3, 3)]
-	[Arguments("class Ledger {\n  +#quot;total#quot; Map<String, List<int>> sums\n}", "<String, List<int> is removed as HTML from a member of class Ledger; write Map~String, List~int~~ to show a generic type.", 3, 3)]
+	[VerifyTest]
+	[Row("Game : FinishDate optional<date>", "<date> is removed as HTML from a member of class Game; write optional~date~ to show a generic type.", 2, 8)]
+	[Row("class Graph {\n- vector<vector<bool>> adjMatrix\n}", "<vector<bool> is removed as HTML from a member of class Graph; write vector~vector~bool~~ to show a generic type.", 3, 1)]
+	[Row("class Shape {\n  +draw() <abstract>\n}", "<abstract> is removed as HTML from a member of class Shape.", 3, 3)]
+	[Row("class Ledger {\n  +#quot;total#quot; Map<String, List<int>> sums\n}", "<String, List<int> is removed as HTML from a member of class Ledger; write Map~String, List~int~~ to show a generic type.", 3, 3)]
 	public void ARemovedTagWarnsWithItsTextAndTheMembersPosition(string statements, string message, int line, int column)
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -179,11 +179,11 @@ public class ClassRenderTests
 		diagnostics.Should().Equal([new MermaidDiagnostic(DiagnosticSeverity.Warning, message, line, column)]);
 	}
 
-	[Test]
-	[Arguments("class Text {\n  +<b>bold</b> name\n}")]
-	[Arguments("class Text {\n  +<i>italic</i> name\n}")]
-	[Arguments("class Text {\n  +first<br>second\n}")]
-	[Arguments("Text : +<b>bold</b><br><i>italic</i>")]
+	[VerifyTest]
+	[Row("class Text {\n  +<b>bold</b> name\n}")]
+	[Row("class Text {\n  +<i>italic</i> name\n}")]
+	[Row("class Text {\n  +first<br>second\n}")]
+	[Row("Text : +<b>bold</b><br><i>italic</i>")]
 	public void HtmlFormattingInAMemberDoesNotWarn(string statements)
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -193,7 +193,7 @@ public class ClassRenderTests
 		diagnostics.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AClassStrictStylingCopiesKeepsItsMemberPositions()
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -207,7 +207,7 @@ public class ClassRenderTests
 		diagnostics.Select(d => d.Message).Should().Contain("Strict styling dropped class hot on Game.");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMemberOfADocumentBuiltInCodeWarnsWithoutAPosition()
 	{
 		var document = new ClassDocument { Statements = [new ClassDefinition("Game") { Members = ["-List<Enemy> enemies"] }] };
@@ -219,7 +219,7 @@ public class ClassRenderTests
 			[new MermaidDiagnostic(DiagnosticSeverity.Warning, "<Enemy> is removed as HTML from a member of class Game; write List~Enemy~ to show a generic type.", 0, 0)]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANoteIsANodeWithADottedEdgeToItsClass()
 	{
 		var layout = Layout("classDiagram\n  class Duck\n  note for Duck \"can fly\"\n");
@@ -229,7 +229,7 @@ public class ClassRenderTests
 		graph.Edges.Should().ContainSingle().Which.Name.Should().Be("edgeNote0");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnSvgLabelClassBoxStartsItsMembersAtTheCentre()
 	{
 		// corpus/class/e2e-class-diagram-nightly-check-dagre-dagre-11-1-...-without-htmllabels.dagre.txt: addText's text
@@ -251,7 +251,7 @@ public class ClassRenderTests
 		node.Height.Should().Be(139);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANoteDoesNotWrapAndItsEdgeKeepsDagresLabelPosition()
 	{
 		// corpus/class/e2e-class-diagram-nightly-check-dagre-dagre-18b-should-render-a-simple-class-diagram-with-notes:
@@ -266,7 +266,7 @@ public class ClassRenderTests
 		edge.LabelPos.Should().Be("r");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSvgDrawsTheClassBoxesAndRelationsAndPassesTheSanitizer()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("""
@@ -306,9 +306,9 @@ public class ClassRenderTests
 
 	// mermaid.js draws the frame and the dividers through roughjs, as paths the neo look's rules stroke 2px wide, in the
 	// theme's gradient where it has one.
-	[Test]
-	[Arguments("neo", true)]
-	[Arguments("redux", false)]
+	[VerifyTest]
+	[Row("neo", true)]
+	[Row("redux", false)]
 	public void TheFrameAndDividersAreRoughjsPaths(string theme, bool gradient)
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg($$"""
@@ -330,9 +330,9 @@ public class ClassRenderTests
 		svg.Should().NotContain("<line ");
 	}
 
-	[Test]
-	[Arguments(true)]
-	[Arguments(false)]
+	[VerifyTest]
+	[Row(true)]
+	[Row(false)]
 	public void AStaticMemberIsUnderlined(bool html)
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg($$"""
@@ -351,7 +351,7 @@ public class ClassRenderTests
 		svg.Split("text-decoration=\"underline\"").Length.Should().Be(2, "only the static member is underlined");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANamespaceAndAClassOfOneIdAreTwoNodesOfTheLayeredEngine()
 	{
 		var document = (ClassDocument)Mermaid.Default.Parse("classDiagram\nnamespace A{class A}");
@@ -370,7 +370,7 @@ public class ClassRenderTests
 		VerifyEquivalent(boxes, new HashSet<string> { "node A", "group A" });
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AClassInTheNamespaceOfItsOwnIdIsWhereMermaidJsDrawsIt()
 	{
 		// ELK's result for corpus/class/fuzz-6f220ee96d5de966. ELK returns the nodes mermaid.js gave it, so the
@@ -391,7 +391,7 @@ public class ClassRenderTests
 		node.Y.Should().Be(158);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEdgeOfAClassInTheNamespaceOfItsOwnIdIsAParseError()
 	{
 		// mermaid.js's findCommonAncestor climbs from the class to the namespace, which is the class, without end.

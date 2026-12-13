@@ -35,7 +35,7 @@ public sealed class RrkAlignmentTests
 		(FixedAlignment.LeftUp, "LEFTUP"),
 	];
 
-	[Test]
+	[VerifyTest]
 	public void EachAlignmentHasElksSizeOnEveryFlatCall()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));

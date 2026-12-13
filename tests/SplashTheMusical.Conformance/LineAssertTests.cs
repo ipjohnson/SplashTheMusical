@@ -4,10 +4,10 @@ namespace SplashTheMusical.Conformance;
 
 public class LineAssertTests
 {
-	[Test]
+	[VerifyTest]
 	public void EqualLinesPass() => LineAssert.Equal(["a", "b"], "a", "b");
 
-	[Test]
+	[VerifyTest]
 	public void AFailureNamesTheFirstDifferingLineWithBothValues()
 	{
 		var failure = Throws<VerifyException>(() => LineAssert.Equal(["node\tA", "edge\tA\tB", "node\tC"], "node\tA", "edge\tA\tC", "node\tD"));
@@ -17,7 +17,7 @@ public class LineAssertTests
 		failure.Message.Should().Contain("actual:   \"edge\tA\tB\"", $"{failure.Message}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMissingLineShowsAsNone()
 	{
 		var failure = Throws<VerifyException>(() => LineAssert.Equal(["a"], ["a", "b"], "the reason"));

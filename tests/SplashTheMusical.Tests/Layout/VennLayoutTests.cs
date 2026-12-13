@@ -10,7 +10,7 @@ public class VennLayoutTests
 {
 	private static double Random() => 0.5;
 
-	[Test]
+	[VerifyTest]
 	public void Mulberry32GivesTheOraclesNumbers()
 	{
 		var random = new Mulberry32(1);
@@ -19,7 +19,7 @@ public class VennLayoutTests
 		random.Next().Should().Be(0.5274470399599522);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeysEnumerateInJavaScriptsOrder()
 	{
 		var values = new JsObject<int>();
@@ -32,7 +32,7 @@ public class VennLayoutTests
 		values["b"].Should().Be(5);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void InFindsTheKeysOfObjectPrototype()
 	{
 		var values = new JsObject<bool>();
@@ -42,22 +42,22 @@ public class VennLayoutTests
 		values.In("A").Should().BeFalse();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANegativeOverlapStopsTheBisection()
 	{
 		var thrown = Throws<VennException>(() => VennLayout.DistanceFromIntersectArea(1, 1, -1));
 		thrown.Message.Should().Be("Initial bisect points must have opposite signs");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnOverlapAsLargeAsTheSmallerCircleNestsIt() =>
 		VennLayout.DistanceFromIntersectArea(3, 1, Math.PI).Should().Be(2);
 
-	[Test]
+	[VerifyTest]
 	public void NoAreasCannotBeLaidOut() =>
 		Throws<VennException>(() => VennLayout.Layout([], 800, 450, 15, Random));
 
-	[Test]
+	[VerifyTest]
 	public void TheChartOfNoAreasIsEmpty()
 	{
 		var solution = VennLayout.Chart([new VennArea(["A"], 0)], 800, 450, 15, Random);
@@ -65,11 +65,11 @@ public class VennLayoutTests
 		solution.TextCentres.Count.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnAreaOfAnUnknownSetCannotBeLaidOut() =>
 		Throws<VennException>(() => VennLayout.Layout([new VennArea(["A"], 10), new VennArea(["A", "B"], 2)], 800, 450, 15, Random));
 
-	[Test]
+	[VerifyTest]
 	public void OneSetFillsTheHeight()
 	{
 		var solution = VennLayout.Layout([new VennArea(["A"], 10)], 800, 450, 15, Random);
@@ -80,7 +80,7 @@ public class VennLayoutTests
 		solution.TextCentres["A"].Should().Be(new VennTextCentre(400, 225, false));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheChartLeavesOutASetOfSizeZero()
 	{
 		VennArea[] areas = [new(["A"], 10), new(["B"], 0), new(["A", "B"], 0)];
@@ -90,7 +90,7 @@ public class VennLayoutTests
 		string.Join(' ', layout.Circles.Keys).Should().Be("A B");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FourSetsDrawTheirStartFromTheRandomSource()
 	{
 		VennArea[] areas =

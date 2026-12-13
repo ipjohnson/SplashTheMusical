@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class EventModelingWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneStatementPerLine()
 	{
 		var document = new EventModelingBuilder()
@@ -50,7 +50,7 @@ public class EventModelingWriterTests
 		Mermaid.Default.Write(Mermaid.Default.Parse(text)).Should().Be(text);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LeavesOutAnEmptyWhen()
 	{
 		var document = new EventModelingDocument();
@@ -62,18 +62,18 @@ public class EventModelingWriterTests
 		Mermaid.Default.Write(document).Should().Be("eventmodeling\n    gwt 1\n        given\n            ui A\n        then\n            ui B\n");
 	}
 
-	[Test]
-	[Arguments("1234", "A", null)]
-	[Arguments("a", "A", null)]
-	[Arguments("01", "tf", null)]
-	[Arguments("01", "Cart.event", null)]
-	[Arguments("01", "A B", null)]
-	[Arguments("01", "A", "{ x")]
-	[Arguments("01", "A", "x")]
-	[Arguments("01", "A", "{ x }\n{ y }")]
-	[Arguments("01", "A", "{ x } y")]
-	[Arguments("01", "A", "\"x\" %%{init: {}}%%")]
-	[Arguments("01", "A", "{ ﬂ°35¶ß }")]
+	[VerifyTest]
+	[Row("1234", "A", null)]
+	[Row("a", "A", null)]
+	[Row("01", "tf", null)]
+	[Row("01", "Cart.event", null)]
+	[Row("01", "A B", null)]
+	[Row("01", "A", "{ x")]
+	[Row("01", "A", "x")]
+	[Row("01", "A", "{ x }\n{ y }")]
+	[Row("01", "A", "{ x } y")]
+	[Row("01", "A", "\"x\" %%{init: {}}%%")]
+	[Row("01", "A", "{ ﬂ°35¶ß }")]
 	public void RefusesAFrameThatDoesNotReadBack(string name, string entity, string? inline)
 	{
 		var document = new EventModelingBuilder().TimeFrame(name, EventModelingEntityType.Ui, entity).Build();
@@ -82,11 +82,11 @@ public class EventModelingWriterTests
 		Throws<ArgumentException>(() => Mermaid.Default.Write(document));
 	}
 
-	[Test]
-	[Arguments("{ x }")]
-	[Arguments("{\nx")]
-	[Arguments("{\na\n}\nb")]
-	[Arguments("x\n}")]
+	[VerifyTest]
+	[Row("{ x }")]
+	[Row("{\nx")]
+	[Row("{\na\n}\nb")]
+	[Row("x\n}")]
 	public void RefusesABlockThatDoesNotReadBack(string block)
 	{
 		var document = new EventModelingBuilder().Data("D", block).Build();
@@ -94,7 +94,7 @@ public class EventModelingWriterTests
 		Throws<ArgumentException>(() => Mermaid.Default.Write(document));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesADataTypeWithoutInlineData()
 	{
 		var document = new EventModelingBuilder().TimeFrame("01", EventModelingEntityType.Ui, "A").Build();
@@ -103,7 +103,7 @@ public class EventModelingWriterTests
 		Throws<ArgumentException>(() => Mermaid.Default.Write(document));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesTwoFramesOfOneName()
 	{
 		var document = new EventModelingBuilder()
@@ -114,7 +114,7 @@ public class EventModelingWriterTests
 		Throws<ArgumentException>(() => Mermaid.Default.Write(document));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesAccessibility()
 	{
 		var document = new EventModelingBuilder().Build();

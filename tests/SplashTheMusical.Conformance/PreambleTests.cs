@@ -12,7 +12,7 @@ public class PreambleTests
 {
 	private const string Prefix = "preamble-";
 
-	[Test]
+	[VerifyTest]
 	public void EveryCaseReadsTheTitleAndConfigTheOracleRecorded()
 	{
 		var checkedCases = 0;
@@ -55,7 +55,7 @@ public class PreambleTests
 		checkedCases.Should().BeGreaterThanOrEqualTo(1546);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryCaseWithAPreambleRoundTrips()
 	{
 		var checkedCases = 0;

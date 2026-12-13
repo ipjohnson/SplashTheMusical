@@ -11,7 +11,7 @@ namespace SplashTheMusical.Conformance;
 /// </summary>
 public sealed class RrkRunTests
 {
-	[Test]
+	[VerifyTest]
 	public void EveryCallLaysOutAlikeWithNewBuffersAndAReusedScratch()
 	{
 		var scratch = new DagreScratch();

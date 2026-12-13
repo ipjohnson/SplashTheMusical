@@ -11,7 +11,7 @@ public class RadarBoxTests
 {
 	private const double Tolerance = 0.5;
 
-	[Test]
+	[VerifyTest]
 	public void EveryBoxIsTheOraclesWithinHalfAPixel()
 	{
 		var provider = new StmFactsProvider();

@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class BlockWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneStatementPerLineWithCompositesIndented()
 	{
 		var document = new BlockDocument
@@ -47,7 +47,7 @@ public class BlockWriterTests
 			""".ReplaceLineEndings("\n"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AddsTheSemicolonEncodeEntitiesTakesOut()
 	{
 		var document = new BlockDocument { Statements = [new BlockNode("A"), new BlockStyle("A", ["fill:#f9f;"])] };
@@ -59,7 +59,7 @@ public class BlockWriterTests
 		((BlockStyle)((BlockDocument)again!).Statements[1]).Styles.Should().Equal(["fill:#f9f;"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BuildsTheCommonCase()
 	{
 		var document = new BlockBuilder(columns: 3).Block("a", "Frontend").Space().Block("b", "Backend", BlockShape.Cylinder).Edge("a", "b", "calls").Build();
@@ -67,29 +67,29 @@ public class BlockWriterTests
 		Mermaid.Default.Write(document).Should().Be("block\n  columns 3\n  a[\"Frontend\"]\n  space\n  b[(\"Backend\")]\n  a -- \"calls\" --> b\n");
 	}
 
-	public static IEnumerable<Func<BlockDocument>> Unwritable()
+	public static IEnumerable<BlockDocument> Unwritable()
 	{
-		yield return () => Document(new BlockNode("a") { Label = "say \"hi\"", Shape = BlockShape.Square });
-		yield return () => Document(new BlockNode("a") { Label = "`md`", Shape = BlockShape.Square });
-		yield return () => Document(new BlockNode("end"));
-		yield return () => Document(new BlockNode("class"));
-		yield return () => Document(new BlockNode("block.x"));
-		yield return () => Document(new BlockNode("a b"));
-		yield return () => Document(new BlockNode("a") { Shape = BlockShape.Round });
-		yield return () => Document(new BlockNode("a") { Label = "a", Shape = BlockShape.Square, Directions = ["right"] });
-		yield return () => Document(new BlockNode("a") { Label = "a", Shape = BlockShape.BlockArrow, Directions = ["right", " x"] });
-		yield return () => Document(new BlockEdge(new BlockNode("a"), new BlockLink { Start = BlockArrowHead.Cross }, new BlockNode("b")));
-		yield return () => Document(new BlockEdge(new BlockNode("a"), new BlockLink(), new BlockNode("b") { Width = 2 }));
-		yield return () => Document(new BlockComposite([]));
-		yield return () => Document(new BlockClassDefinition("DEFAULT", ["fill:red"]));
-		yield return () => Document(new BlockStyle("a-b", ["fill:red"]));
-		yield return () => Document(new BlockNode("a") { Label = "x\n%% comment", Shape = BlockShape.Square });
-		yield return () => new BlockDocument { AccessibilityTitle = "t", Statements = [new BlockNode("a")] };
-		yield return () => new BlockDocument();
+		yield return Document(new BlockNode("a") { Label = "say \"hi\"", Shape = BlockShape.Square });
+		yield return Document(new BlockNode("a") { Label = "`md`", Shape = BlockShape.Square });
+		yield return Document(new BlockNode("end"));
+		yield return Document(new BlockNode("class"));
+		yield return Document(new BlockNode("block.x"));
+		yield return Document(new BlockNode("a b"));
+		yield return Document(new BlockNode("a") { Shape = BlockShape.Round });
+		yield return Document(new BlockNode("a") { Label = "a", Shape = BlockShape.Square, Directions = ["right"] });
+		yield return Document(new BlockNode("a") { Label = "a", Shape = BlockShape.BlockArrow, Directions = ["right", " x"] });
+		yield return Document(new BlockEdge(new BlockNode("a"), new BlockLink { Start = BlockArrowHead.Cross }, new BlockNode("b")));
+		yield return Document(new BlockEdge(new BlockNode("a"), new BlockLink(), new BlockNode("b") { Width = 2 }));
+		yield return Document(new BlockComposite([]));
+		yield return Document(new BlockClassDefinition("DEFAULT", ["fill:red"]));
+		yield return Document(new BlockStyle("a-b", ["fill:red"]));
+		yield return Document(new BlockNode("a") { Label = "x\n%% comment", Shape = BlockShape.Square });
+		yield return new BlockDocument { AccessibilityTitle = "t", Statements = [new BlockNode("a")] };
+		yield return new BlockDocument();
 	}
 
-	[Test]
-	[MethodDataSource(nameof(Unwritable))]
+	[VerifyTest]
+	[RowSource(nameof(Unwritable), DeterministicReplay = true)]
 	public void RefusesWhatDoesNotReadBackAsItself(BlockDocument document)
 	{
 		Action write = () => Mermaid.Default.Write(document);

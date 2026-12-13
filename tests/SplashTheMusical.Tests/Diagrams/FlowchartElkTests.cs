@@ -29,7 +29,7 @@ public class FlowchartElkTests
 	private static string Options(ElkGraphNode node) =>
 		string.Join(", ", (node.LayoutOptions ?? []).Where(o => o.Value is not null).Select(o => o.Key + "=" + o.Value));
 
-	[Test]
+	[VerifyTest]
 	public void TheRootHasMermaidsLayeredOptionsInTheirOrderWithTheDiagramsDirection()
 	{
 		var graph = Build([Node("A")], [], "LR");
@@ -51,7 +51,7 @@ public class FlowchartElkTests
 		root.Children[0].Height.Should().BeGreaterThan(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APresetAndTheConfigChooseTheStrategies()
 	{
 		var config = new MermaidConfig { Elk = new ElkConfig { Preset = "legacy", NodePlacementStrategy = "LINEAR_SEGMENTS" } };
@@ -63,7 +63,7 @@ public class FlowchartElkTests
 		options["elk.layered.cycleBreaking.strategy"].Should().Be("GREEDY");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AGroupHoldsItsChildrenAndGetsItsTitleAndContainerOptions()
 	{
 		var graph = Build([Group("G"), Node("A", "G"), Group("Empty")], []);
@@ -85,7 +85,7 @@ public class FlowchartElkTests
 		empty.Labels.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AGroupWithADirectionIsLaidOutOnItsOwnUntilAnEdgeCrossesItsBorder()
 	{
 		var alone = Build([Group("G", dir: "LR"), Node("A", "G"), Node("B", "G")], [Edge("A", "B")]).Nodes["G"];
@@ -100,7 +100,7 @@ public class FlowchartElkTests
 		Options(crossed.Nodes["X"]).Should().Be("elk.hierarchyHandling=INCLUDE_CHILDREN");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AGroupWithAnAlgorithmOfItsOwnGetsTheContainerOptionsInMermaidsOrder()
 	{
 		var graph = Build([Group("G", algorithm: "elk.box"), Node("A", "G"), Node("B", "G")], [Edge("A", "B")]);
@@ -118,7 +118,7 @@ public class FlowchartElkTests
 			+ "elk.hierarchyHandling=SEPARATE_CHILDREN, elk.aspectRatio=2.0, elk.contentAlignment=H_CENTER V_TOP, elk.expandNodes=true");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARectpackingGroupGetsTheTighterOptions()
 	{
 		var group = Build([Group("G", algorithm: "elk.rectpacking"), Node("A", "G")], []).Nodes["G"];
@@ -133,7 +133,7 @@ public class FlowchartElkTests
 		options["nodeSize.minimum"].Should().EndWith(", " + JsNumber.ToString(height + 20) + ")");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnAlgorithmElkDoesNotKnowIsIgnored()
 	{
 		var plain = Options(Build([Group("G"), Node("A", "G")], []).Nodes["G"]);
@@ -141,7 +141,7 @@ public class FlowchartElkTests
 		Options(Build([Group("G", algorithm: "elk.sideways"), Node("A", "G")], []).Nodes["G"]).Should().Be(plain);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEdgeAcrossTheBorderTakesAGroupBackFromItsAlgorithm()
 	{
 		var graph = Build([Group("G", algorithm: "elk.box"), Node("A", "G"), Node("X")], [Edge("X", "A")]);
@@ -156,7 +156,7 @@ public class FlowchartElkTests
 			+ "nodeSize.minimum=(" + JsNumber.ToString(group.Labels[0].Width + 8) + ", 0)");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEdgeThatReentersAGroupIsReversed()
 	{
 		// A -> B inside G, then B -> X -> C with C inside G: the subgraph feedback edge of subgraphFeedbackEdges.ts.
@@ -165,7 +165,7 @@ public class FlowchartElkTests
 		Ends(graph).Should().Be("A>B, B>X, C>X reversed");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OrientFeedbackEdgesFalseKeepsEveryEdgesDirection()
 	{
 		var config = new MermaidConfig { Elk = new ElkConfig { OrientFeedbackEdges = false } };
@@ -175,7 +175,7 @@ public class FlowchartElkTests
 		Ends(graph).Should().Be("A>B, B>X, X>C");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEdgeFromInsideAGroupGoesBeforeTheEdgeFromItsBorder()
 	{
 		FlowNode[] nodes = [Group("outer"), Node("da", "outer"), Node("a")];
@@ -189,7 +189,7 @@ public class FlowchartElkTests
 		Ends(unrelated).Should().Be("a>outer, da>outer");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepEntryNodeOnTopPinsTheEntryOfACycleToTheFirstLayer()
 	{
 		var config = new MermaidConfig { Elk = new ElkConfig { KeepEntryNodeOnTop = true } };
@@ -205,14 +205,14 @@ public class FlowchartElkTests
 		free.Nodes["A"].LayoutOptions.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnAcyclicGraphNominatesNoEntry()
 	{
 		FlowchartElk.CyclicEntryNodes([Node("A"), Node("B")], [Edge("A", "B")]).Should().BeEmpty();
 		string.Join(",", FlowchartElk.CyclicEntryNodes([Node("A"), Node("B"), Node("C")], [Edge("A", "B"), Edge("B", "C"), Edge("C", "B"), Edge("B", "A")])).Should().Be("A");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TerminalLabelsAreTailAndHeadLabelsPaddedPastTheirMarker()
 	{
 		var edge = new FlowEdge { Id = "e", Start = "A", End = "B", Label = "has", StartLabelRight = "1", EndLabelLeft = "*", ArrowTypeStart = "none", ArrowTypeEnd = "aggregation" };
@@ -236,7 +236,7 @@ public class FlowchartElkTests
 		Math.Abs(labels[2].Height - unmarked[1].Height - 12).Should().BeLessThan(1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEdgeWithoutALabelHasAnEmptyCentreLabel()
 	{
 		var label = Build([Node("A"), Node("B")], [Edge("A", "B")]).Edges.Single().Labels.Single();
@@ -246,7 +246,7 @@ public class FlowchartElkTests
 		label.Height.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OnlyTheLayeredAlgorithmGetsTerminalLabels()
 	{
 		FlowchartElk.Algorithm("elk").Should().Be("elk.layered");
@@ -260,7 +260,7 @@ public class FlowchartElkTests
 		graph.Edges.Single().Labels.Should().HaveCount(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALabelsTextIsTheDbsSanitizedText()
 	{
 		FlowchartElk.LabelText("").Should().Be("");
@@ -273,7 +273,7 @@ public class FlowchartElkTests
 		FlowchartElk.LabelText("#9829; and # alone;").Should().Be("ﬂ°°9829¶ß and # alone;");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEdgeLabelsLineBreaksAreLineFeeds()
 	{
 		FlowchartElk.EdgeLabelText("has<br />one<br/>two").Should().Be("has\none\ntwo");
@@ -286,7 +286,7 @@ public class FlowchartElkTests
 		edge.Label.Should().Be("if n < 0<br/>then");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheLabelFontSizeIsTheLastPixelSizeOfTheStyles()
 	{
 		FlowchartStyles.LabelFontSize([], []).Should().NotHaveValue();
@@ -295,7 +295,7 @@ public class FlowchartElkTests
 		FlowchartStyles.LabelFontSize(["font-size:0px"], []).Should().NotHaveValue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheInputLeavesTheLayoutDataUnmeasured()
 	{
 		var node = Node("A");

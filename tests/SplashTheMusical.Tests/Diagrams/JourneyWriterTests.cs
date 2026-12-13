@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class JourneyWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesTheTitleThenTheStatements()
 	{
 		var document = new JourneyDocument
@@ -27,7 +27,7 @@ public class JourneyWriterTests
 			+ "    Make tea : 5: Me, Cat\n    Sign up: 4: \n    Rest: \n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsBackWhatItWrites()
 	{
 		var source = "journey\n  title  Web #quot;hooks#quot;\n  section #35; S\n  A task : 5 : Me,  You\n  b: 2rem:\n  section\nNext\n  c: 0x10";
@@ -38,15 +38,15 @@ public class JourneyWriterTests
 		DocumentDump.Lines(Mermaid.Default.Parse(written)).Should().Equal(DocumentDump.Lines(document));
 	}
 
-	[Test]
-	[Arguments("section of the day", "a name that reads as a section")]
-	[Arguments("title of the day", "a name that reads as a title")]
-	[Arguments("accTitle", "a name that reads as an accessibility title")]
-	[Arguments("journey", "a name that reads as the keyword")]
-	[Arguments("%b", "a name that starts with a %")]
-	[Arguments("a%%b", "a name whose second character starts a %%")]
-	[Arguments("a: b", "a name with a colon")]
-	[Arguments("a # b", "a name with a #")]
+	[VerifyTest]
+	[Row("section of the day", "a name that reads as a section")]
+	[Row("title of the day", "a name that reads as a title")]
+	[Row("accTitle", "a name that reads as an accessibility title")]
+	[Row("journey", "a name that reads as the keyword")]
+	[Row("%b", "a name that starts with a %")]
+	[Row("a%%b", "a name whose second character starts a %%")]
+	[Row("a: b", "a name with a colon")]
+	[Row("a # b", "a name with a #")]
 	public void RefusesANameThatReadsAsSomethingElse(string name, string reason)
 	{
 		var document = new JourneyDocument { Statements = [new JourneyTask(name, "1")] };
@@ -56,10 +56,10 @@ public class JourneyWriterTests
 		write.Should().Throw<ArgumentException>(reason);
 	}
 
-	[Test]
-	[Arguments("1: 2", "a score with a colon")]
-	[Arguments(" 1", "a score the db trims")]
-	[Arguments("1;", "a score with a semicolon")]
+	[VerifyTest]
+	[Row("1: 2", "a score with a colon")]
+	[Row(" 1", "a score the db trims")]
+	[Row("1;", "a score with a semicolon")]
 	public void RefusesAScoreThatReadsAsAnother(string score, string reason)
 	{
 		var document = new JourneyDocument { Statements = [new JourneyTask("a", score)] };
@@ -69,10 +69,10 @@ public class JourneyWriterTests
 		write.Should().Throw<ArgumentException>(reason);
 	}
 
-	[Test]
-	[Arguments("a, b", "a person with a comma")]
-	[Arguments(" a", "a person the db trims")]
-	[Arguments("a: b", "a person with a colon")]
+	[VerifyTest]
+	[Row("a, b", "a person with a comma")]
+	[Row(" a", "a person the db trims")]
+	[Row("a: b", "a person with a colon")]
 	public void RefusesAPersonThatReadsAsAnother(string person, string reason)
 	{
 		var document = new JourneyDocument { Statements = [new JourneyTask("a", "1") { People = [person] }] };
@@ -82,7 +82,7 @@ public class JourneyWriterTests
 		write.Should().Throw<ArgumentException>(reason);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesATitleThatEndsEarly()
 	{
 		var document = new JourneyDocument { DiagramTitle = "a; b" };
@@ -92,7 +92,7 @@ public class JourneyWriterTests
 		write.Should().Throw<ArgumentException>();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheBuilderWritesSectionsTasksAndPeople()
 	{
 		var document = new JourneyBuilder("My working day")

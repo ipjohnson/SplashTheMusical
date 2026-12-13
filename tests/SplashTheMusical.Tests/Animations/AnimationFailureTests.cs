@@ -48,7 +48,7 @@ public class AnimationFailureTests
 		---
 		""" + "\n" + Flowchart;
 
-	[Test]
+	[VerifyTest]
 	public void TheFrameAfterRecoverIsTheFrameBeforeTheFailure()
 	{
 		var animated = Mermaid.Default.Render(Story).Animation!;
@@ -62,7 +62,7 @@ public class AnimationFailureTests
 		before.Should().NotBe(animated.FrameAtStep(3));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RecoverUndoesAFailAndACascadeAlone()
 	{
 		var source = "---\nanimation:\n  steps:\n    - badge: { at: Client, text: v1 }\n    - fail: API\n      cascade: DB -> API -> Balancer\n    - recover: [Balancer, DB, API]\n---\n" + Flowchart;
@@ -72,7 +72,7 @@ public class AnimationFailureTests
 		ShownKinds(animated.FrameAtStep(1)).Count(k => k == "mark").Should().Be(3, $"{string.Join(", ", ShownKinds(animated.FrameAtStep(1)))}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachStepsFrameDrawsItsActionsStill()
 	{
 		var animated = Mermaid.Default.Render(Story).Animation!;
@@ -95,7 +95,7 @@ public class AnimationFailureTests
 		Opacity(animated.FrameAtStep(5), "Cache").Should().Be("0.4", $"{Opacity(animated.FrameAtStep(5), "Cache")}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReplicasStackOutOneByOneAndFoldBack()
 	{
 		var states = AnimationStates.Lower(Mermaid.Default.Parse(Story).Animation!);
@@ -112,7 +112,7 @@ public class AnimationFailureTests
 		many.Of("API").Any(o => o.Text == "×12").Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheManifestHasALayerPerOverlayAndOnlyPropertiesBothPlayersDraw()
 	{
 		var animated = Mermaid.Default.Render(Story).Animation!;
@@ -131,7 +131,7 @@ public class AnimationFailureTests
 		animated.Layers.Single(l => l.Id == "API~replica-1").Svg.Should().Contain("<rect");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheStylesheetOutputDrawsEveryActionAndTheStillOnlyTheFinalState()
 	{
 		var svg = Mermaid.Default.RenderSvg(Story);
@@ -149,7 +149,7 @@ public class AnimationFailureTests
 		SvgDocuments.Checked(still);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASequenceDiagramHangsFailsCutsAndGhosts()
 	{
 		const string Sequence = """
@@ -178,7 +178,7 @@ public class AnimationFailureTests
 		SvgDocuments.Checked(Mermaid.Default.RenderSvg(Sequence));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAdvancedTracksTakeCutGhostAndReplicas()
 	{
 		const string Source = """

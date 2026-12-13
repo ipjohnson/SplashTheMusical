@@ -32,7 +32,7 @@ public class FlowchartDagreInputTests
 	/// hand-drawn look is left out, because mermaid sizes its nodes from roughjs's random strokes, and the plan holds that
 	/// look to L2.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void StmHandsDagreTheGraphsMermaidDid()
 	{
 		var listed = Listed();
@@ -80,7 +80,7 @@ public class FlowchartDagreInputTests
 		(compared - Listed().Count).Should().BeGreaterThanOrEqualTo(MinimumSame);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AGraphEqualsItselfAndNotAGraphWithAnotherNodeSize()
 	{
 		var graph = new DagreInput(

@@ -15,14 +15,14 @@ public class FcoseSpectralTests
 
 	private static readonly string[] Lines = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Fcose", "spectral.txt"));
 
-	[Test]
+	[VerifyTest]
 	public void TheFixtureIsFromCytoscapeFcose220WithMermaid1230()
 	{
 		Lines[1].Should().Be("# mermaid 12.3.0");
 		Lines[2].Should().Be("# cytoscape 3.35.0, cytoscape-fcose 2.2.0, cose-base 2.2.0, layout-base 2.0.1");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryGraphGivesFcosesSpectralPositions()
 	{
 		var cases = Cases();
@@ -39,7 +39,7 @@ public class FcoseSpectralTests
 		cases.Any(c => c.Ids.Count == 1).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASecondRunOfTheSameGraphGivesTheSamePositions()
 	{
 		var c = Largest();
@@ -48,7 +48,7 @@ public class FcoseSpectralTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACheckThatThrowsStopsTheLayout()
 	{
 		var c = Largest();
@@ -56,7 +56,7 @@ public class FcoseSpectralTests
 		Throws<OperationCanceledException>(() => FcoseSpectral.Run(c.Graph(), FcoseSpectralOptions.Mermaid(c.NodeSeparation), FcoseSpectral.MermaidRandom(c.Seed)!, check));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACheckThatDoesNotThrowChangesNothing()
 	{
 		var c = Largest();
@@ -66,11 +66,11 @@ public class FcoseSpectralTests
 		calls.Should().BeGreaterThan(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MermaidsSeedOfZeroLeavesMathRandomUnseeded() =>
 		(FcoseSpectral.MermaidRandom(0) == null && FcoseSpectral.MermaidRandom(-0.0) == null).Should().BeTrue();
 
-	[Test]
+	[VerifyTest]
 	public void MermaidsSeedIsTakenModulo2To32()
 	{
 		var wide = FcoseSpectral.MermaidRandom(4294967296.0 + 5.75)!;
@@ -83,7 +83,7 @@ public class FcoseSpectralTests
 		FcoseSpectral.MermaidRandom(double.NaN)!().Should().Be(FcoseSpectral.MermaidRandom(4294967296.0)!());
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RandomSamplingPicksDistinctSamples()
 	{
 		var c = Largest();
@@ -100,7 +100,7 @@ public class FcoseSpectralTests
 		draws.Should().BeGreaterThanOrEqualTo(options.SampleSize + 2 * c.Ids.Count);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASeparationThatIsNotFiniteStopsAtTheLimit()
 	{
 		var c = Largest();
@@ -108,19 +108,19 @@ public class FcoseSpectralTests
 		thrown.Message.Should().Contain("does not converge");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AGraphWithoutNodesIsRefused() =>
 		Throws<ArgumentException>(() => FcoseSpectral.Run(new FcoseGraph([], []), new FcoseSpectralOptions(), () => 0.5));
 
-	[Test]
+	[VerifyTest]
 	public void AParentAfterItsChildIsRefused() =>
 		Throws<ArgumentException>(() => new FcoseGraph([new FcoseNode("a", "g", 80, 0, 0), new FcoseNode("g", null, 80, 0, 0)], []));
 
-	[Test]
+	[VerifyTest]
 	public void AnEdgeToNoNodeIsRefused() =>
 		Throws<ArgumentException>(() => new FcoseGraph([new FcoseNode("a", null, 80, 0, 0)], [new FcoseEdge("a", "b")]));
 
-	[Test]
+	[VerifyTest]
 	public void TwoNodesWithOneIdAreRefused() =>
 		Throws<ArgumentException>(() => new FcoseGraph([new FcoseNode("a", null, 80, 0, 0), new FcoseNode("a", null, 80, 0, 0)], []));
 

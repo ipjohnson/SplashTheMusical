@@ -22,7 +22,7 @@ public class ArchitectureRenderTests
 		  note:B -- T:plain
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void DrawsMermaidsElements()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Everything));
@@ -42,7 +42,7 @@ public class ArchitectureRenderTests
 		svg.Should().Contain("stroke-dasharray:8");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesTheAttributeOutput()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Everything, new RenderOptions { Output = SvgOutput.Attributes }));
@@ -53,7 +53,7 @@ public class ArchitectureRenderTests
 		svg.Should().Contain(">Database</tspan>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheIconTextIsWhite()
 	{
 		var svg = Mermaid.Default.RenderSvg(Everything, new RenderOptions { Output = SvgOutput.Attributes });
@@ -67,9 +67,9 @@ public class ArchitectureRenderTests
 	/// src_a onto db_one and src_c onto db_three while the edges push them apart, and fcose's groups drift apart for
 	/// 2,500 iterations as they do in mermaid.js, whose canvas is 108,339 by 116,883 pixels.
 	/// </summary>
-	[Test]
-	[NotInParallel]
-	[Category("Deadline")]
+	[VerifyTest]
+	[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
+	[Trait("Category", "Deadline")]
 	public void ContradictoryAlignmentsAreDrawnInsideTheDefaultDeadline()
 	{
 		const string source = """

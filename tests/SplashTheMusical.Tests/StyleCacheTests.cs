@@ -8,14 +8,14 @@ namespace SplashTheMusical.Tests;
 
 // A test running beside a measurement can take the array pool's arrays, start a background collection that the
 // thread's byte count includes, or end the measurement's no-GC region.
-[NotInParallel]
+[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
 public class StyleCacheTests
 {
 	private const string Flowchart = "flowchart LR\n  A --> B\n";
 
 	private const string Dark = "---\ntitle: One\nconfig:\n  theme: dark\n---\nflowchart LR\n  A --> B\n";
 
-	[Test]
+	[VerifyTest]
 	public void RendersOfOneTypeResolveTheStylesOnce()
 	{
 		var cache = new CountingCache(new MermaidStyleCache());
@@ -31,7 +31,7 @@ public class StyleCacheTests
 		first.Should().Be(new Mermaid(styleCache: MermaidStyleCache.None).RenderSvg(Flowchart));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FrontMatterThatDiffersOnlyInItsTitleSharesAnEntry()
 	{
 		var mermaid = new Mermaid();
@@ -45,7 +45,7 @@ public class StyleCacheTests
 		one.DiagramType.Should().Be("flowchart-v2");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DocumentConfigGetsAnEntryOfItsOwn()
 	{
 		var mermaid = new Mermaid();
@@ -62,7 +62,7 @@ public class StyleCacheTests
 		plain.Should().BeSameAs(mermaid.ResolveStyles("flowchart-v2"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PassedInStylesThatFitSkipTheCache()
 	{
 		var cache = new CountingCache(new MermaidStyleCache());
@@ -78,7 +78,7 @@ public class StyleCacheTests
 		svg.Should().Be(expected);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PassedInStylesThatDoNotFitAreLeftForTheCache()
 	{
 		var cache = new CountingCache(new MermaidStyleCache());
@@ -99,7 +99,7 @@ public class StyleCacheTests
 		fromOtherThemes.Should().Be(expected);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACacheThatKeepsNothingResolvesEachRender()
 	{
 		var cache = new CountingCache(MermaidStyleCache.None);
@@ -113,7 +113,7 @@ public class StyleCacheTests
 		mermaid.ResolveStyles("pie").Should().NotBeSameAs(mermaid.ResolveStyles("pie"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANewSiteConfigOfEqualValueOnEachCallUsesOneEntry()
 	{
 		var cache = new MermaidStyleCache();
@@ -128,7 +128,7 @@ public class StyleCacheTests
 		mermaid.ResolveStyles("flowchart-v2", new RenderOptions { SiteConfig = Site("dark") }).Config.Theme.Should().Be("dark");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SiteConfigsBeyondTheCapacityEvictTheLeastRecentlyUsed()
 	{
 		var cache = new CountingCache(new MermaidStyleCache(capacity: 2));
@@ -151,7 +151,7 @@ public class StyleCacheTests
 		((MermaidStyleCache)cache.Inner).Count.Should().Be(2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADefaultCacheOfNoCapacityKeepsOnlyTheInstanceConfig()
 	{
 		var cache = new MermaidStyleCache(capacity: 0);
@@ -164,7 +164,7 @@ public class StyleCacheTests
 		cache.Count.Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LockedKeysApplyToTheSiteConfigOfACall()
 	{
 		var mermaid = new Mermaid(new MermaidOptions { LockedKeys = ["theme"] });
@@ -178,7 +178,7 @@ public class StyleCacheTests
 		styles.Key.SiteConfig!["secure"]!.Items.Should().HaveCount(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheThemeProviderIsPartOfTheKey()
 	{
 		var cache = new MermaidStyleCache();
@@ -194,7 +194,7 @@ public class StyleCacheTests
 		cache.Count.Should().Be(2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void InstancesWithEqualSiteConfigsShareAnEntry()
 	{
 		var cache = new MermaidStyleCache();
@@ -205,7 +205,7 @@ public class StyleCacheTests
 		cache.Count.Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AResolutionThatThrowsKeepsNothing()
 	{
 		var cache = new MermaidStyleCache();
@@ -218,13 +218,13 @@ public class StyleCacheTests
 		cache.Count.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ResolvingTheStylesOfATypeNoModuleDrawsThrows()
 	{
 		Throws<NotSupportedException>(() => new Mermaid().ResolveStyles("notADiagram"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACachedResolutionAllocatesOnlyTheKey()
 	{
 		var mermaid = new Mermaid();
@@ -234,7 +234,7 @@ public class StyleCacheTests
 		Allocations.ShouldAllocateExactly(56, () => mermaid.ResolveStyles(document));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AModuleAHostAddsGetsEntriesOfItsOwn()
 	{
 		var cache = new MermaidStyleCache();
@@ -252,7 +252,7 @@ public class StyleCacheTests
 		hosted.RenderSvg("pie\n  \"a\": 1\n", new RenderOptions { Styles = coreStyles }).Should().Be(new Mermaid(modules: [new SplashTheMusical.Diagrams.Pie.PieModule()], styleCache: MermaidStyleCache.None).RenderSvg("pie\n  \"a\": 1\n"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public async Task ManyThreadsGetTheSameSvg()
 	{
 		var sources = new[] { Flowchart, Dark, "pie\n  \"a\": 1\n", "sequenceDiagram\n  A->>B: hi\n" };
@@ -266,7 +266,7 @@ public class StyleCacheTests
 		wrong.Should().BeEmpty($"{string.Join(", ", wrong)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AContextMadeFromAConfigHoldsIt()
 	{
 		var config = MermaidConfig.Resolve(null, new Mermaid().Parse(Flowchart), "flowchart-v2");

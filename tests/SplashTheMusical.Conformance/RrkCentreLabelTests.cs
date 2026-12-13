@@ -32,7 +32,7 @@ public sealed class RrkCentreLabelTests
 	/// <summary>How far a listed call's label may be from the recorded one across the layers, in units in the last place.</summary>
 	private const int RoundingUlps = 16;
 
-	[Test]
+	[VerifyTest]
 	public void EveryCentreLabelBoxOfEveryFlatCallIsElks()
 	{
 		var problems = new List<string>();
@@ -65,7 +65,7 @@ public sealed class RrkCentreLabelTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{stats.Failed} of {stats.Calls} flat calls with a centre label differ, {rounded.Count} held to their rounding; {stats}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALabelOffElksIsReported()
 	{
 		var name = "flowchart/e2e-flowchart-nightly-check-8292-elk-edge-label-jog";

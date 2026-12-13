@@ -29,8 +29,8 @@ public class StyleContentsTests
 
 	public static IEnumerable<string> Sources() => [Styled, State, Class, Sequence, C4];
 
-	[Test]
-	[MethodDataSource(nameof(Sources))]
+	[VerifyTest]
+	[RowSource(nameof(Sources))]
 	public void TwoIdsFromOneInstanceEachCarryTheirOwnId(string source)
 	{
 		foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
@@ -48,7 +48,7 @@ public class StyleContentsTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryRuleAndMarkerOfAStyledFlowchartCarriesTheRendersId()
 	{
 		var mermaid = new Mermaid();
@@ -65,7 +65,7 @@ public class StyleContentsTests
 		bravo.Should().Contain("marker-end=\"url(#svgBravo_flowchart-v2-pointEnd");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheStateMarkerRuleNamesTheRendersId()
 	{
 		var mermaid = new Mermaid();
@@ -76,7 +76,7 @@ public class StyleContentsTests
 		bravo.Should().Contain("id=\"svgBravo_stateDiagram-barbEnd\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StylesPassedInAreWrittenUnderTheCallsId()
 	{
 		var mermaid = new Mermaid();

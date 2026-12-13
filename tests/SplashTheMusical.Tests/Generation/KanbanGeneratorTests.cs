@@ -6,7 +6,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// <summary><see cref="KanbanGenerator"/> reaches every node form, shape, key of a block, decoration and text form the writer has.</summary>
 public class KanbanGeneratorTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReachesEveryPartOfTheModel()
 	{
 		var seen = new HashSet<string>(StringComparer.Ordinal);

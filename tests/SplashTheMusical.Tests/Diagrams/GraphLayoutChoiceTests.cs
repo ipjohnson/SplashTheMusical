@@ -11,7 +11,7 @@ public class GraphLayoutChoiceTests
 {
 	private const string Body = "flowchart TD\n  A -->|go| B\n  subgraph S\n    direction LR\n    C --> D\n  end\n  B --> S\n";
 
-	[Test]
+	[VerifyTest]
 	public void ElkGoesToTheLayeredEngine()
 	{
 		var choice = GraphLayoutChoice.For("elk", new ElkConfig());
@@ -20,7 +20,7 @@ public class GraphLayoutChoiceTests
 		choice.Warning.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheDefaultConfigGoesToTheLayeredEngine()
 	{
 		var choice = GraphLayoutChoice.For(new MermaidConfig());
@@ -28,7 +28,7 @@ public class GraphLayoutChoiceTests
 		choice.Engine.Should().Be(GraphLayoutEngine.Layered);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DagreGoesToTheDagrePortWithoutAWarning()
 	{
 		var choice = GraphLayoutChoice.For("dagre", new ElkConfig());
@@ -37,7 +37,7 @@ public class GraphLayoutChoiceTests
 		choice.Warning.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ElkBoxGoesToTheLayeredEngine()
 	{
 		var choice = GraphLayoutChoice.For("elk.box", new ElkConfig());
@@ -46,11 +46,11 @@ public class GraphLayoutChoiceTests
 		choice.Warning.Should().BeNull();
 	}
 
-	[Test]
-	[Arguments("elk.stress")]
-	[Arguments("elk.rectpacking")]
-	[Arguments("swimlane")]
-	[Arguments("cose-bilkent")]
+	[VerifyTest]
+	[Row("elk.stress")]
+	[Row("elk.rectpacking")]
+	[Row("swimlane")]
+	[Row("cose-bilkent")]
 	public void ARegisteredLayoutSTMLacksGoesToTheDagrePortWithAWarning(string layout)
 	{
 		var choice = GraphLayoutChoice.For(layout, new ElkConfig());
@@ -59,7 +59,7 @@ public class GraphLayoutChoiceTests
 		choice.Warning.Should().Be($"STM does not have the layout {layout}, so the diagram is laid out with dagre.");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnUnknownLayoutGoesToTheDagrePortWithMermaidsWarning()
 	{
 		var choice = GraphLayoutChoice.For("sideways", new ElkConfig());
@@ -68,7 +68,7 @@ public class GraphLayoutChoiceTests
 		choice.Warning.Should().Be("Layout algorithm sideways is not registered. Using dagre as fallback.");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnElkOptionOutsideTheScopeGoesToTheDagrePortAndIsNamed()
 	{
 		GraphLayoutChoice.OutOfScope(new ElkConfig { MergeEdges = true }).Should().Be("mergeEdges=true");
@@ -80,7 +80,7 @@ public class GraphLayoutChoiceTests
 		choice.Warning!.Should().Contain("cycleBreakingStrategy=GREEDY");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheDefaultPresetSpelledOutAndAnUnknownPresetStayInScope()
 	{
 		GraphLayoutChoice.OutOfScope(new ElkConfig()).Should().BeNull();
@@ -88,7 +88,7 @@ public class GraphLayoutChoiceTests
 		GraphLayoutChoice.OutOfScope(new ElkConfig { NodePlacementStrategy = "BRANDES_KOEPF", NodePlacementAlignment = "BALANCED", CycleBreakingStrategy = "DEPTH_FIRST", LayeringStrategy = "NETWORK_SIMPLEX" }).Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFlowchartAtTheDefaultConfigIsLaidOutByTheEngine()
 	{
 		var (layout, diagnostics) = Layout(Body);
@@ -97,7 +97,7 @@ public class GraphLayoutChoiceTests
 		diagnostics.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFlowchartWithLayoutDagreIsLaidOutByTheDagrePort()
 	{
 		var (layout, diagnostics) = Layout("---\nconfig:\n  layout: dagre\n---\n" + Body);
@@ -106,7 +106,7 @@ public class GraphLayoutChoiceTests
 		diagnostics.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFlowchartWithAnUnknownLayoutIsLaidOutByTheDagrePortWithAWarning()
 	{
 		var (layout, diagnostics) = Layout("---\nconfig:\n  layout: sideways\n---\n" + Body);
@@ -117,7 +117,7 @@ public class GraphLayoutChoiceTests
 		diagnostics[0].Message.Should().Be("Layout algorithm sideways is not registered. Using dagre as fallback.");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARenderReportsTheWarningInItsDiagnostics()
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -127,7 +127,7 @@ public class GraphLayoutChoiceTests
 		diagnostics[0].Message.Should().Be("STM does not have the layout elk.force, so the diagram is laid out with dagre.");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FlowchartElkUsesTheEngineWhateverTheLayout()
 	{
 		var (layout, diagnostics) = Layout("---\nconfig:\n  layout: dagre\n---\nflowchart-elk TD\n  A --> B\n");
@@ -136,7 +136,7 @@ public class GraphLayoutChoiceTests
 		diagnostics.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheEngineInputReadsTheGlueOptions()
 	{
 		var document = (FlowchartDocument)Mermaid.Default.Parse(Body);

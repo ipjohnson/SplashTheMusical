@@ -8,55 +8,55 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 public class PacketParserTests
 {
-	[Test]
-	[Arguments("packet")]
-	[Arguments("packet-beta")]
-	[Arguments("packet\n0: \"a\"\n")]
-	[Arguments("packet 0: \"a\"")]
-	[Arguments("packet\n+ 8 : \"a\"\n")]
-	[Arguments("packet\n0 - 3 : 'a'\n")]
-	[Arguments("packet-beta title x\n0: \"a\"\n")]
-	[Arguments("packet\n  title  x   y %% c\n0: \"a\"\n")]
-	[Arguments("\n\npacket\n0: \"a\"")]
-	[Arguments("packet %% c\n0: \"a\"\n")]
-	[Arguments("packet\r\n  0-7: \"a\"\r\n  +8: \"b\"\r\n  16: \"c\"\r\n")]
-	[Arguments("packet\n%%{init: {\"theme\": \"dark\"}}%%\n0: \"a\"\n")]
-	[Arguments("packet\n0-0: \"a\"\n")]
+	[VerifyTest]
+	[Row("packet")]
+	[Row("packet-beta")]
+	[Row("packet\n0: \"a\"\n")]
+	[Row("packet 0: \"a\"")]
+	[Row("packet\n+ 8 : \"a\"\n")]
+	[Row("packet\n0 - 3 : 'a'\n")]
+	[Row("packet-beta title x\n0: \"a\"\n")]
+	[Row("packet\n  title  x   y %% c\n0: \"a\"\n")]
+	[Row("\n\npacket\n0: \"a\"")]
+	[Row("packet %% c\n0: \"a\"\n")]
+	[Row("packet\r\n  0-7: \"a\"\r\n  +8: \"b\"\r\n  16: \"c\"\r\n")]
+	[Row("packet\n%%{init: {\"theme\": \"dark\"}}%%\n0: \"a\"\n")]
+	[Row("packet\n0-0: \"a\"\n")]
 	public void AcceptsWhatTheGrammarAccepts(string source) =>
 		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
-	[Test]
-	[Arguments("packet\n0-1:\"a\" 2: \"b\"\n")]
-	[Arguments("packet\n01: \"a\"\n")]
-	[Arguments("packet\n1.5: \"a\"\n")]
-	[Arguments("packet\n10.: \"a\"\n")]
-	[Arguments("packet\n-1: \"a\"\n")]
-	[Arguments("packet\n0: a\n")]
-	[Arguments("packet-betax\n")]
-	[Arguments("packetx\n")]
-	[Arguments("packet\n+8-9: \"a\"\n")]
-	[Arguments("packet\n0:\n")]
-	[Arguments("packet\n0 \"a\"\n")]
-	[Arguments("packet\n0: \"a\"\ntitlex\n")]
-	[Arguments("packet\n0:\"a\"\npacket\n")]
-	[Arguments("packet\n0: \"a\\\nb\"\n")]
+	[VerifyTest]
+	[Row("packet\n0-1:\"a\" 2: \"b\"\n")]
+	[Row("packet\n01: \"a\"\n")]
+	[Row("packet\n1.5: \"a\"\n")]
+	[Row("packet\n10.: \"a\"\n")]
+	[Row("packet\n-1: \"a\"\n")]
+	[Row("packet\n0: a\n")]
+	[Row("packet-betax\n")]
+	[Row("packetx\n")]
+	[Row("packet\n+8-9: \"a\"\n")]
+	[Row("packet\n0:\n")]
+	[Row("packet\n0 \"a\"\n")]
+	[Row("packet\n0: \"a\"\ntitlex\n")]
+	[Row("packet\n0:\"a\"\npacket\n")]
+	[Row("packet\n0: \"a\\\nb\"\n")]
 	public void RefusesWhatTheGrammarRefuses(string source) =>
 		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
-	[Test]
-	[Arguments("packet\n    0-16: \"test\"\n    18-20: \"error\"\n", "Packet block 18 - 20 is not contiguous. It should start from 17.")]
-	[Arguments("packet\n    +16: \"test\"\n    18: \"error\"\n", "Packet block 18 - 18 is not contiguous. It should start from 16.")]
-	[Arguments("packet\n    0-16: \"test\"\n    25-20: \"error\"\n", "Packet block 25 - 20 is invalid. End must be greater than start.")]
-	[Arguments("packet\n    +0: \"test\"\n", "Packet block 0 is invalid. Cannot have a zero bit field.")]
-	[Arguments("packet\n    1: \"test\"\n", "Packet block 1 - 1 is not contiguous. It should start from 0.")]
-	[Arguments("packet\n99999999999999999999999: \"a\"\n", "Packet block 1e+23 - 1e+23 is not contiguous. It should start from 0.")]
+	[VerifyTest]
+	[Row("packet\n    0-16: \"test\"\n    18-20: \"error\"\n", "Packet block 18 - 20 is not contiguous. It should start from 17.")]
+	[Row("packet\n    +16: \"test\"\n    18: \"error\"\n", "Packet block 18 - 18 is not contiguous. It should start from 16.")]
+	[Row("packet\n    0-16: \"test\"\n    25-20: \"error\"\n", "Packet block 25 - 20 is invalid. End must be greater than start.")]
+	[Row("packet\n    +0: \"test\"\n", "Packet block 0 is invalid. Cannot have a zero bit field.")]
+	[Row("packet\n    1: \"test\"\n", "Packet block 1 - 1 is not contiguous. It should start from 0.")]
+	[Row("packet\n99999999999999999999999: \"a\"\n", "Packet block 1e+23 - 1e+23 is not contiguous. It should start from 0.")]
 	public void RefusesTheBlocksPopulateRefusesWithItsMessage(string source, string message)
 	{
 		Mermaid.Default.TryParse(source, out _, out var diagnostics).Should().BeFalse();
 		diagnostics.Single().Message.Should().Be(message);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheTitleAndTheThreeFormsOfABlock()
 	{
 		var document = Parse("packet-beta title  x   y  %% c\n0-15: \"a\"\n  16 : 'b\\nc\\q\\\"d'\n+8: \"e\"\n");
@@ -68,7 +68,7 @@ public class PacketParserTests
 			(null, null, 8, "e")]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTheLastTitleAndAnEmptyOne()
 	{
 		Parse("packet title a\n title b\n").DiagramTitle.Should().Be("b");
@@ -76,7 +76,7 @@ public class PacketParserTests
 		Parse("packet\n").DiagramTitle.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheAccessibilityStatements()
 	{
 		var document = Parse("packet\n  accTitle: a  title\n  accDescr {\n    one\n\n    two   lines\n  }\n0: \"a\"\n");
@@ -85,7 +85,7 @@ public class PacketParserTests
 		document.AccessibilityDescription.Should().Be("one\ntwo lines");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsALiteralLineBreakInALabelAndReadsTheSourcesEntityCodes()
 	{
 		var document = Parse("packet\n0: \"a\r\nb #35; &amp;\"\n");
@@ -93,7 +93,7 @@ public class PacketParserTests
 		document.Blocks[0].Label.Should().Be("a\nb #35; &amp;");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsALongNumberAsTheNearestDouble()
 	{
 		var document = Parse("packet\n0-99999999999999999999999: \"a\"\n");
@@ -101,7 +101,7 @@ public class PacketParserTests
 		document.Blocks[0].End.Should().Be(1e23);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void CutsTheBlocksIntoRowsAsPopulateDoes()
 	{
 		var document = Parse("packet\n0-9: \"a\"\n+30: \"b\"\n40-79: \"c\"\n");
@@ -116,7 +116,7 @@ public class PacketParserTests
 			"64-79:c"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StopsAddingWordsAtTheMaximumPacketSize()
 	{
 		var document = Parse("packet\n0-1000000: \"a\"\n+4: \"b\"\n");

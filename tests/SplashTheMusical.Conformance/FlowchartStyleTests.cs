@@ -27,7 +27,7 @@ public class FlowchartStyleTests
 	/// Each node's shape and label style, each cluster's rect style and colour slot, and each edge's path style and
 	/// markers. The neo look prefixes a path's style with a dash array from the path's length, which is left out.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void EveryElementGetsTheOracleStyle()
 	{
 		var lines = File.ReadAllLines(Path.Combine(CorpusCheck.CorpusRoot, "styles.txt"));

@@ -15,7 +15,7 @@ public class SequenceLayoutTests
 	private const double Tolerance = 1e-9;
 
 	/// <summary><c>docs-sequenceDiagram-001</c>: a long message widens the margin between the two participants.</summary>
-	[Test]
+	[VerifyTest]
 	public void PlacesParticipantsMessagesAndTheCanvas()
 	{
 		var layout = Layout("""
@@ -34,7 +34,7 @@ public class SequenceLayoutTests
 	}
 
 	/// <summary><c>parser-sequencediagram-100</c>: an empty message adds no height, and its text is a zero width space.</summary>
-	[Test]
+	[VerifyTest]
 	public void AnEmptyMessageTakesNoHeight()
 	{
 		var layout = Layout("sequenceDiagram\nAlice->>Bob:\nBob->>Alice:Got it!\n");
@@ -50,7 +50,7 @@ public class SequenceLayoutTests
 	/// <c>docs-sequenceDiagram-013</c>: under <c>neo</c> the icon types sit on the lifeline with their labels below
 	/// them, and a database has no box at the bottom.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void DrawsIconParticipantsOnTheBandModel()
 	{
 		var layout = Layout("""
@@ -75,7 +75,7 @@ public class SequenceLayoutTests
 	}
 
 	/// <summary><c>parser-sequencediagram-111</c>: a self message loops right of the lifeline, and its text centers on it.</summary>
-	[Test]
+	[VerifyTest]
 	public void ASelfMessageLoopsBesideTheLifeline()
 	{
 		var layout = Layout("sequenceDiagram\n participant C@{ \"type\" : \"control\" }\nC->C: test\n");
@@ -90,7 +90,7 @@ public class SequenceLayoutTests
 		layout.ViewBox.Should().Be(new SvgViewBox(-50, -10, 251, 291));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AutonumberMovesTheLineStartPastTheNumber()
 	{
 		var plain = Layout("sequenceDiagram\nA->>B: one\n").Messages.Single();
@@ -102,7 +102,7 @@ public class SequenceLayoutTests
 	}
 
 	/// <summary><c>mirrorActors: false</c> draws no participants at the bottom, and the canvas ends below the last message.</summary>
-	[Test]
+	[VerifyTest]
 	public void MirrorActorsOffLeavesTheBottomOut()
 	{
 		var layout = Layout("---\nconfig:\n  sequence:\n    mirrorActors: false\n---\nsequenceDiagram\nA->>B: one\n");
@@ -111,7 +111,7 @@ public class SequenceLayoutTests
 		Near(layout.ViewBox!.Value.Height, 73 + 44 + 20 + 30).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ABoxHoldsItsParticipantsAndPushesThemDown()
 	{
 		var layout = Layout("""
@@ -132,7 +132,7 @@ public class SequenceLayoutTests
 		box.Rect.Right.Should().BeLessThan(layout.Actors[2].X);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AWrappedMessageBreaksIntoLinesThatPushTheLineDown()
 	{
 		var single = Layout("sequenceDiagram\nA->>B: one two three four five six seven eight nine ten eleven twelve\n").Messages.Single();
@@ -144,7 +144,7 @@ public class SequenceLayoutTests
 	}
 
 	/// <summary><c>parser-sequencediagram-071</c>: the canvas grows to hold the tallest <c>links</c> menu.</summary>
-	[Test]
+	[VerifyTest]
 	public void LinksMenusGrowTheCanvas()
 	{
 		var layout = Layout("""
@@ -163,7 +163,7 @@ public class SequenceLayoutTests
 		layout.ViewBox.Should().Be(new SvgViewBox(-50, -10, 650, 314));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ClassicLookUsesTheConfiguredRowHeight()
 	{
 		var layout = Layout("---\nconfig:\n  look: classic\n---\nsequenceDiagram\nactor A\nA->>B: hi\n");
@@ -173,7 +173,7 @@ public class SequenceLayoutTests
 		Near(layout.Actors[0].Top.Shape.Height, 65).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheDbLinksEachActorToTheOnesBeforeAndAfterIt()
 	{
 		var db = SequenceDb.From((SequenceDocument)new Mermaid().Parse("sequenceDiagram\nparticipant A\nparticipant B\nA->>C: hi\nlinks B: {\"2\": \"x\", \"b\": \"y\", \"1\": \"z\"}\n"));
@@ -183,7 +183,7 @@ public class SequenceLayoutTests
 	}
 
 	/// <summary>The self loop's curve reaches past both its ends, as the 23.238 high box of <c>parser-sequencediagram-111</c> shows.</summary>
-	[Test]
+	[VerifyTest]
 	public void TheCubicBoundsHoldTheCurveBetweenItsEnds()
 	{
 		var box = SequenceLayoutStep.CubicBounds(0, 0, 60, -10, 60, 30, 0, 20);
@@ -197,7 +197,7 @@ public class SequenceLayoutTests
 	/// <c>mermaider-spec-sequence-nested-blocks-starting-at-the-same-message</c>: each block grows by a box margin per
 	/// block inside it, and a branch or a nested block moves the messages after it down.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void NestedBlocksAndTheirBranchesFrameTheirMessages()
 	{
 		var layout = Layout("""
@@ -237,7 +237,7 @@ public class SequenceLayoutTests
 	}
 
 	/// <summary><c>docs-sequenceDiagram-030</c>: a <c>critical</c> block with two <c>option</c> branches of self messages.</summary>
-	[Test]
+	[VerifyTest]
 	public void ACriticalBlockHoldsItsOptions()
 	{
 		var layout = Layout("""
@@ -260,7 +260,7 @@ public class SequenceLayoutTests
 	}
 
 	/// <summary><c>mermaider-spec-sequence-break-block</c>.</summary>
-	[Test]
+	[VerifyTest]
 	public void ABreakBlockFramesItsMessage()
 	{
 		var layout = Layout("sequenceDiagram\nparticipant Client\nparticipant Server\nClient->>Server: Request\nbreak When rate limited\nServer-->>Client: 429 Too Many Requests\nend\nServer-->>Client: 200 OK\n");
@@ -276,7 +276,7 @@ public class SequenceLayoutTests
 	/// <c>mermaider-spec-sequence-rect-highlight</c>: a <c>rect</c> is a background, not a drawn block, and its margins
 	/// move the messages in and after it.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void ARectIsABackgroundAroundItsMessages()
 	{
 		var layout = Layout("sequenceDiagram\nparticipant A\nparticipant B\nrect rgb(200, 220, 100)\nA->>B: Inside highlight\nB-->>A: Reply\nend\nA->>B: Outside highlight\n");
@@ -293,7 +293,7 @@ public class SequenceLayoutTests
 	/// Notes of each placement: <c>parser-sequencediagram-083</c> right of, <c>parser-sequencediagram-081</c> over one,
 	/// <c>docs-sequenceDiagram-023</c> over two and <c>parser-sequencediagram-092</c> left of a participant.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void NotesSitByTheirParticipants()
 	{
 		var right = Layout("sequenceDiagram\nparticipant Alice\nNote right of Alice: Alice thinks\n");
@@ -318,7 +318,7 @@ public class SequenceLayoutTests
 	/// <c>docs-sequenceDiagram-021</c>: a second activation of John stacks half an activation width right of the first,
 	/// the messages start and end at the outer edges, and each activation is drawn when it ends.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void StackedActivationsMoveTheMessageEnds()
 	{
 		var layout = Layout("""
@@ -337,7 +337,7 @@ public class SequenceLayoutTests
 	}
 
 	/// <summary>An activation that ends right after it starts is drawn 18 high, and the bounds reach its bottom.</summary>
-	[Test]
+	[VerifyTest]
 	public void AShortActivationIsDrawnEighteenHigh()
 	{
 		var layout = Layout("sequenceDiagram\nAlice->>John: hi\nactivate John\ndeactivate John\n");
@@ -351,7 +351,7 @@ public class SequenceLayoutTests
 	/// <c>mermaider-spec-sequence-create-and-destroy-actors</c>: a created participant starts at the message that
 	/// creates it, which ends at its box, and a destroyed one's bottom box sits at the message that destroys it.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void CreatedAndDestroyedParticipantsStartAndEndAtTheirMessages()
 	{
 		var layout = Layout("sequenceDiagram\nparticipant Alice\nAlice->>Bob: Hello\ncreate participant Carol\nBob->>Carol: Hi Carol\nCarol-->>Bob: Thanks\ndestroy Carol\nBob-xCarol: Goodbye\n");

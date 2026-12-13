@@ -5,47 +5,47 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// <summary>The cases of <c>@mermaid-js/parser</c>'s <c>parse("treemap", ...)</c>, the parser of mermaid 12.3.0.</summary>
 public class TreemapParserTests
 {
-	[Test]
-	[Arguments("treemap")]
-	[Arguments("treemap-beta\n\"A\"\n")]
-	[Arguments("treemap\n\"A\"\n  \"B\": 1,234.5:::xy\n  classDef xy fill:red;\n")]
-	[Arguments("treemap\n\"A\"   \n\"B\": 1_0\n")]
-	[Arguments("treemap\n\"A\" \"B\": 1\n")]
-	[Arguments("treemap \"A\": 1 \"B\": 2\n")]
-	[Arguments("treemap\n\"A\": .\n")]
-	[Arguments("treemap\n\"A\": 1.2.3\n")]
-	[Arguments("treemap\n'A b' , 3\n")]
-	[Arguments("treemap\n\"A\nB\": 1\n")]
-	[Arguments("treemap\n\"\" : 1\n")]
-	[Arguments("treemap title  Hello  world \n\"A\"\n")]
-	[Arguments("treemap\n  title X\n\"A\"\n")]
-	[Arguments("treemap\nclassDef ab\n\"X\"\n")]
-	[Arguments("treemap\nclassDef ab;\n")]
-	[Arguments("treemap\r\n\"A\"\r\n  \"B\": 2\r\n")]
-	[Arguments("treemap\n  %% a comment\n\"A\"\n  \"B\": 2%% a comment\n")]
+	[VerifyTest]
+	[Row("treemap")]
+	[Row("treemap-beta\n\"A\"\n")]
+	[Row("treemap\n\"A\"\n  \"B\": 1,234.5:::xy\n  classDef xy fill:red;\n")]
+	[Row("treemap\n\"A\"   \n\"B\": 1_0\n")]
+	[Row("treemap\n\"A\" \"B\": 1\n")]
+	[Row("treemap \"A\": 1 \"B\": 2\n")]
+	[Row("treemap\n\"A\": .\n")]
+	[Row("treemap\n\"A\": 1.2.3\n")]
+	[Row("treemap\n'A b' , 3\n")]
+	[Row("treemap\n\"A\nB\": 1\n")]
+	[Row("treemap\n\"\" : 1\n")]
+	[Row("treemap title  Hello  world \n\"A\"\n")]
+	[Row("treemap\n  title X\n\"A\"\n")]
+	[Row("treemap\nclassDef ab\n\"X\"\n")]
+	[Row("treemap\nclassDef ab;\n")]
+	[Row("treemap\r\n\"A\"\r\n  \"B\": 2\r\n")]
+	[Row("treemap\n  %% a comment\n\"A\"\n  \"B\": 2%% a comment\n")]
 	public void AcceptsWhatTheGrammarAccepts(string source) =>
 		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
-	[Test]
-	[Arguments("treemapx\n\"A\"\n")]
-	[Arguments("treemap\n\"A\"  \n  \"B\": 2\n")]
-	[Arguments("treemap\n\"A\"\n  \"B\": 2\n  ")]
-	[Arguments("treemap\n\"A\": 1 %% a comment\n")]
-	[Arguments("treemap-beta\n\"A\":::titleX\n")]
-	[Arguments("treemap\n\"A\":::\n")]
-	[Arguments("treemap\n\"A\" : 20 :::cls\n")]
-	[Arguments("treemap\n\"a\\\"b\"\n")]
-	[Arguments("treemap\n\"A\":1e5\n")]
-	[Arguments("treemap\n\"A\": -1\n")]
-	[Arguments("treemap\n\"A\": ,\n")]
-	[Arguments("treemap\n\"A\": _5\n")]
-	[Arguments("treemap\nA\n")]
-	[Arguments("treemap\nclass myNode myClass\n")]
-	[Arguments("treemap\nclassDef x fill:red\n")]
+	[VerifyTest]
+	[Row("treemapx\n\"A\"\n")]
+	[Row("treemap\n\"A\"  \n  \"B\": 2\n")]
+	[Row("treemap\n\"A\"\n  \"B\": 2\n  ")]
+	[Row("treemap\n\"A\": 1 %% a comment\n")]
+	[Row("treemap-beta\n\"A\":::titleX\n")]
+	[Row("treemap\n\"A\":::\n")]
+	[Row("treemap\n\"A\" : 20 :::cls\n")]
+	[Row("treemap\n\"a\\\"b\"\n")]
+	[Row("treemap\n\"A\":1e5\n")]
+	[Row("treemap\n\"A\": -1\n")]
+	[Row("treemap\n\"A\": ,\n")]
+	[Row("treemap\n\"A\": _5\n")]
+	[Row("treemap\nA\n")]
+	[Row("treemap\nclass myNode myClass\n")]
+	[Row("treemap\nclassDef x fill:red\n")]
 	public void RefusesWhatTheGrammarRefuses(string source) =>
 		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
-	[Test]
+	[VerifyTest]
 	public void BuildsTheTreeFromTheIndentation()
 	{
 		var document = Parse("treemap-beta\n\"A\"\n  \"B\": 1\n  \"C\"\n    \"D\": 2\n  \"E\": 3\n\"F\"\n");
@@ -54,45 +54,45 @@ public class TreemapParserTests
 		Lines(document).Should().Equal(["A", "A/B 1", "A/C", "A/C/D 2", "A/E 3", "F"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GivesANodeBelowALeafToTheLeafsSection()
 	{
 		Lines(Parse("treemap\n\"A\"\n  \"B\": 1\n    \"C\": 2\n")).Should().Equal(["A", "A/B 1", "A/C 2"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ComparesIndentationsByLength()
 	{
 		Lines(Parse("treemap\n  \"A\"\n      \"B\"\n    \"C\": 1\n\t\"D\": 2\n")).Should().Equal(["A", "A/B", "A/C 1", "D 2"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TakesTheSpaceAtALinesEndAsTheNextRowsIndentation()
 	{
 		Lines(Parse("treemap\n\"A\"   \n\"B\": 1\n")).Should().Equal(["A", "A/B 1"]);
 		Lines(Parse("treemap\n\"A\" \"B\": 1\n")).Should().Equal(["A", "A/B 1"]);
 	}
 
-	[Test]
-	[Arguments("1,234.5", 1234.5)]
-	[Arguments("1_0", 1)]
-	[Arguments("1.2.3", 1.2)]
-	[Arguments("00012.50", 12.5)]
-	[Arguments(".5", 0.5)]
-	[Arguments("5.", 5)]
-	[Arguments("1.2,3", 1.23)]
+	[VerifyTest]
+	[Row("1,234.5", 1234.5)]
+	[Row("1_0", 1)]
+	[Row("1.2.3", 1.2)]
+	[Row("00012.50", 12.5)]
+	[Row(".5", 0.5)]
+	[Row("5.", 5)]
+	[Row("1.2,3", 1.23)]
 	public void ReadsAValueAsParseFloatDoes(string text, double value)
 	{
 		Parse($"treemap\n\"A\": {text}\n").Nodes[0].Value.Should().Be(value);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsAValueWithoutDigitsAsNaN()
 	{
 		double.IsNaN(Parse("treemap\n\"A\": .\n").Nodes[0].Value!.Value).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsNamesAndClassesAsWritten()
 	{
 		var document = Parse("treemap\n'say \"hi\"':::big\n  \"a #35; &amp;\": 1:::_x\n");
@@ -104,7 +104,7 @@ public class TreemapParserTests
 		document.Nodes[0].Children[0].ClassName.Should().Be("_x");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsClassDefsAsTheValueConverterDoes()
 	{
 		var document = Parse("treemap\n\"A\"\nclassDef ab fill:#f00,stroke:blue  ;\n  classDef ab color:red\nclassDef cd;\nclassDef ef\n\"X\": 1\n");
@@ -113,7 +113,7 @@ public class TreemapParserTests
 		Lines(document).Should().Equal(["A"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTheLastTitleAndTheAccessibilityStatements()
 	{
 		var document = Parse("treemap title a\n\"A\"\n  title  b  c\n  accTitle: a  title\n  accDescr {\n    one\n\n    two\n  }\n");
@@ -124,7 +124,7 @@ public class TreemapParserTests
 		document.Beta.Should().BeFalse();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALexerErrorReadsAsMermaidsError()
 	{
 		Mermaid.Default.TryParse("treemap\n\"A\":-1", out _, out var diagnostics);
@@ -133,7 +133,7 @@ public class TreemapParserTests
 		diagnostics[0].Message.Should().Be("Parsing failed: Lexer error on line 2, column 5: unexpected character: ->-<- at offset: 12, skipped 1 characters.");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AParseErrorNamesTheToken()
 	{
 		Mermaid.Default.TryParse("treemap\n\"A\":::1\n", out _, out var diagnostics);

@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class WardleyWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneStatementPerLineKindByKind()
 	{
 		var document = new WardleyBuilder("Tea Shop")
@@ -51,18 +51,18 @@ public class WardleyWriterTests
 			""".Replace("\r\n", "\n", StringComparison.Ordinal));
 	}
 
-	[Test]
-	[Arguments("notebook")]
-	[Arguments("builder")]
-	[Arguments("labels")]
-	[Arguments("title case")]
-	[Arguments("accTitle x")]
-	[Arguments("_x")]
-	[Arguments("3D printing")]
-	[Arguments("a -> b")]
-	[Arguments("A \"B\" \\ #quot;C#quot;")]
-	[Arguments("two\nlines")]
-	[Arguments("")]
+	[VerifyTest]
+	[Row("notebook")]
+	[Row("builder")]
+	[Row("labels")]
+	[Row("title case")]
+	[Row("accTitle x")]
+	[Row("_x")]
+	[Row("3D printing")]
+	[Row("a -> b")]
+	[Row("A \"B\" \\ #quot;C#quot;")]
+	[Row("two\nlines")]
+	[Row("")]
 	public void QuotesANameTheLexerWouldNotReadWhole(string name)
 	{
 		var document = new WardleyBuilder().Component(name, 0.5, 0.5).Build();
@@ -73,7 +73,7 @@ public class WardleyWriterTests
 		((WardleyDocument)Mermaid.Default.Parse(written)).Components.Single().Name.Should().Be(name);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void QuotesTheSecondNameOfALinkWithoutAnArrowOrPort()
 	{
 		var document = new WardleyDocument { Links = [new WardleyLink("A", "B"), new WardleyLink("A", "B") { FromPort = WardleyFlow.Both }] };
@@ -81,7 +81,7 @@ public class WardleyWriterTests
 		Mermaid.Default.Write(document).Should().Be("wardley-beta\n  A \"B\"\n  A +<> B\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesEveryArrowAndPort()
 	{
 		var document = new WardleyDocument
@@ -102,7 +102,7 @@ public class WardleyWriterTests
 		DocumentDump.Lines((WardleyDocument)Mermaid.Default.Parse(written)).Should().Equal(DocumentDump.Lines(document));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesNumbersInPositionalNotation()
 	{
 		var document = new WardleyBuilder().Component("A", 1e-7, 100).Build();
@@ -116,7 +116,7 @@ public class WardleyWriterTests
 		parsed.Size.Should().Be(new WardleySize(1e21, 0));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesWhatNoTextReadsBack()
 	{
 		Refuses(new WardleyBuilder("a  b").Build());
@@ -134,7 +134,7 @@ public class WardleyWriterTests
 		Refuses(new WardleyBuilder().Component("A", 0.5, 0.5).Link("A", "B", "<a href=\"x\">").Build());
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesWhatPopulateDbRefuses()
 	{
 		Refuses(new WardleyBuilder().Component("A", 150, 0.5).Build());
@@ -142,7 +142,7 @@ public class WardleyWriterTests
 		Refuses(new WardleyBuilder().Component("A", 0.5, 0.5).Evolve("A", 150).Build());
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesAnEvolveOfNoNodeThatPopulateDbDoesNotRead()
 	{
 		var document = new WardleyBuilder().Evolve("Ghost", 150).Build();

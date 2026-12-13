@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class TreemapWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneRowPerNodeIndentedByLevel()
 	{
 		var document = new TreemapBuilder("Budget")
@@ -41,7 +41,7 @@ public class TreemapWriterTests
 			""".Replace("\r\n", "\n", StringComparison.Ordinal));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesAnEmptyTitleAsTheKeyword()
 	{
 		var document = new TreemapDocument { DiagramTitle = "" };
@@ -50,12 +50,12 @@ public class TreemapWriterTests
 		((TreemapDocument)Mermaid.Default.Parse(Mermaid.Default.Write(document))).DiagramTitle.Should().Be("");
 	}
 
-	[Test]
-	[Arguments("say \"hi\"")]
-	[Arguments("it's")]
-	[Arguments("two\nlines")]
-	[Arguments("<br> #35; &amp; %")]
-	[Arguments("")]
+	[VerifyTest]
+	[Row("say \"hi\"")]
+	[Row("it's")]
+	[Row("two\nlines")]
+	[Row("<br> #35; &amp; %")]
+	[Row("")]
 	public void QuotesANameSoItReadsBack(string name)
 	{
 		var text = Mermaid.Default.Write(new TreemapBuilder().Leaf(name, 1).Build());
@@ -63,12 +63,12 @@ public class TreemapWriterTests
 		((TreemapDocument)Mermaid.Default.Parse(text)).Nodes.Single().Name.Should().Be(name);
 	}
 
-	[Test]
-	[Arguments(0.1, "0.1")]
-	[Arguments(42, "42")]
-	[Arguments(1.5e25, "15000000000000000000000000")]
-	[Arguments(2.5e-7, "0.00000025")]
-	[Arguments(double.NaN, ".")]
+	[VerifyTest]
+	[Row(0.1, "0.1")]
+	[Row(42, "42")]
+	[Row(1.5e25, "15000000000000000000000000")]
+	[Row(2.5e-7, "0.00000025")]
+	[Row(double.NaN, ".")]
 	public void WritesAValueInFull(double value, string expected)
 	{
 		var text = Mermaid.Default.Write(new TreemapBuilder().Leaf("a", value).Build());
@@ -77,7 +77,7 @@ public class TreemapWriterTests
 		((TreemapDocument)Mermaid.Default.Parse(text)).Nodes.Single().Value.Should().Be(value);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesInfinityAsDigitsParseFloatReadsAsInfinity()
 	{
 		var text = Mermaid.Default.Write(new TreemapBuilder().Leaf("a", double.PositiveInfinity).Build());
@@ -85,30 +85,30 @@ public class TreemapWriterTests
 		double.IsPositiveInfinity(((TreemapDocument)Mermaid.Default.Parse(text)).Nodes[0].Value!.Value).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesANameWithBothQuotes() =>
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new TreemapBuilder().Section("\"it's\"").Build()));
 
-	[Test]
-	[Arguments("title1")]
-	[Arguments("treemapClass")]
-	[Arguments("classDef")]
-	[Arguments("a-b")]
-	[Arguments("1a")]
-	[Arguments("")]
+	[VerifyTest]
+	[Row("title1")]
+	[Row("treemapClass")]
+	[Row("classDef")]
+	[Row("a-b")]
+	[Row("1a")]
+	[Row("")]
 	public void RefusesAClassNameThatIsNotOneIdToken(string className) =>
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new TreemapBuilder().Leaf("a", 1, className).Build()));
 
-	[Test]
-	[Arguments("x", "fill:red")]
-	[Arguments("a-b", "fill:red")]
-	[Arguments("ab", " fill:red")]
-	[Arguments("ab", "fill:red;stroke:blue")]
-	[Arguments("ab", "fill:red\nstroke:blue")]
+	[VerifyTest]
+	[Row("x", "fill:red")]
+	[Row("a-b", "fill:red")]
+	[Row("ab", " fill:red")]
+	[Row("ab", "fill:red;stroke:blue")]
+	[Row("ab", "fill:red\nstroke:blue")]
 	public void RefusesAClassDefThatDoesNotReadBack(string name, string styles) =>
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new TreemapBuilder().ClassDef(name, styles).Build()));
 
-	[Test]
+	[VerifyTest]
 	public void RefusesANegativeValueAndALeafWithChildren()
 	{
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new TreemapBuilder().Leaf("a", -1).Build()));
@@ -117,7 +117,7 @@ public class TreemapWriterTests
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new TreemapDocument { Nodes = [leaf] }));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesANameMermaidRewritesBeforeItParses() =>
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new TreemapBuilder().Section("style a:#b;").Build()));
 
@@ -125,7 +125,7 @@ public class TreemapWriterTests
 	/// The document of seed <c>a8xMVWmaB8e8</c>. The third name's line break puts <c>%%</c> at the start of a line in
 	/// either quote, and mermaid.js's <c>cleanupComments</c> takes that line out before the lexer reads it.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void RefusesANameWithALineThatStartsWithAComment()
 	{
 		var document = new TreemapBuilder()
@@ -139,7 +139,7 @@ public class TreemapWriterTests
 		Throws<ArgumentException>(() => Mermaid.Default.Write(document));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesATitleThatDoesNotReadBack() =>
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new TreemapDocument { DiagramTitle = "a %% b" }));
 }

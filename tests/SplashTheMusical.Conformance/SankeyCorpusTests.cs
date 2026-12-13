@@ -13,7 +13,7 @@ public class SankeyCorpusTests
 {
 	private const double Tolerance = 0.01;
 
-	[Test]
+	[VerifyTest]
 	public void ThePortGivesD3SankeysNodesAndLinks()
 	{
 		var problems = new List<string>();
@@ -37,7 +37,7 @@ public class SankeyCorpusTests
 		cases.Should().BeGreaterThan(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARefusedCircularCaseThrows()
 	{
 		var name = "sankey/parser-sankey-004";

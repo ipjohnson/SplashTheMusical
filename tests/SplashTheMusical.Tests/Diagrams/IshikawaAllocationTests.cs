@@ -10,14 +10,14 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 // A test running beside a measurement can take the array pool's arrays, start a background collection that the
 // thread's byte count includes, or end the measurement's no-GC region.
-[NotInParallel]
+[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
 public class IshikawaAllocationTests
 {
 	private const string Source = "ishikawa-beta\n  Blurry Photo\n  Process\n      Out of focus\n      #quot;Slow#quot; shutter\n  %% a comment\n  User\n      Shaky hands\n";
 
 	private static object? Sink;
 
-	[Test]
+	[VerifyTest]
 	public void ParsingAllocatesOnlyTheModel()
 	{
 		var context = new DiagramParseContext("ishikawa", 0, ResourceLimits.Default, []);

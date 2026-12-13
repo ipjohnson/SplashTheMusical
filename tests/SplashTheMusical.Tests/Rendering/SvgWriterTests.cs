@@ -9,21 +9,21 @@ namespace SplashTheMusical.Tests.Rendering;
 
 // A test running beside a measurement can take the array pool's arrays, start a background collection that the
 // thread's byte count includes, or end the measurement's no-GC region.
-[NotInParallel]
+[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
 public class SvgWriterTests
 {
 	private const string Root = "<svg xmlns=\"http://www.w3.org/2000/svg\"";
 
-	[Test]
-	[Arguments("script")]
-	[Arguments("foreignObject")]
-	[Arguments("style")]
-	[Arguments("image")]
-	[Arguments("a")]
-	[Arguments("use")]
-	[Arguments("animate")]
-	[Arguments("SVG")]
-	[Arguments("")]
+	[VerifyTest]
+	[Row("script")]
+	[Row("foreignObject")]
+	[Row("style")]
+	[Row("image")]
+	[Row("a")]
+	[Row("use")]
+	[Row("animate")]
+	[Row("SVG")]
+	[Row("")]
 	public void AnElementOutsideTheAllowlistThrows(string name)
 	{
 		var writer = new SvgWriter(new ArrayBufferWriter<byte>());
@@ -33,18 +33,18 @@ public class SvgWriterTests
 		failure.Message.Should().Contain($"<{name}>", $"{failure.Message}");
 	}
 
-	[Test]
-	[Arguments("onclick")]
-	[Arguments("onload")]
-	[Arguments("href")]
-	[Arguments("xlink:href")]
-	[Arguments("style")]
-	[Arguments("xmlns")]
-	[Arguments("xmlns:e")]
-	[Arguments("data-")]
-	[Arguments("data-a b")]
-	[Arguments("aria-x\"")]
-	[Arguments("e:data-value")]
+	[VerifyTest]
+	[Row("onclick")]
+	[Row("onload")]
+	[Row("href")]
+	[Row("xlink:href")]
+	[Row("style")]
+	[Row("xmlns")]
+	[Row("xmlns:e")]
+	[Row("data-")]
+	[Row("data-a b")]
+	[Row("aria-x\"")]
+	[Row("e:data-value")]
 	public void AnAttributeOutsideTheAllowlistThrows(string name)
 	{
 		var writer = new SvgWriter(new ArrayBufferWriter<byte>());
@@ -54,12 +54,12 @@ public class SvgWriterTests
 		failure.Message.Should().Contain($"'{name}'", $"{failure.Message}");
 	}
 
-	[Test]
-	[Arguments("fill", "url(https://attacker.invalid/x)")]
-	[Arguments("stroke", "red;position:fixed")]
-	[Arguments("color", "expression(alert(1))")]
-	[Arguments("marker-end", "url(#a) url(https://attacker.invalid/x)")]
-	[Arguments("marker-start", "url(data:image/svg+xml;base64,AAAA)")]
+	[VerifyTest]
+	[Row("fill", "url(https://attacker.invalid/x)")]
+	[Row("stroke", "red;position:fixed")]
+	[Row("color", "expression(alert(1))")]
+	[Row("marker-end", "url(#a) url(https://attacker.invalid/x)")]
+	[Row("marker-start", "url(data:image/svg+xml;base64,AAAA)")]
 	public void AValueOutsideItsAttributesGrammarThrows(string name, string value)
 	{
 		var writer = new SvgWriter(new ArrayBufferWriter<byte>());
@@ -68,11 +68,11 @@ public class SvgWriterTests
 		Throws<ArgumentException>(() => writer.WriteAttribute(name, value));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheRootMustBeSvg() =>
 		Throws<ArgumentException>(() => new SvgWriter(new ArrayBufferWriter<byte>()).StartElement("g"));
 
-	[Test]
+	[VerifyTest]
 	public void AnAttributeCannotBeWrittenTwice()
 	{
 		var writer = new SvgWriter(new ArrayBufferWriter<byte>());
@@ -82,7 +82,7 @@ public class SvgWriterTests
 		Throws<ArgumentException>(() => writer.WriteAttribute("width", 20));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnAttributeCannotFollowContent()
 	{
 		var writer = new SvgWriter(new ArrayBufferWriter<byte>());
@@ -93,9 +93,9 @@ public class SvgWriterTests
 		Throws<InvalidOperationException>(() => writer.WriteAttribute("width", 20));
 	}
 
-	[Test]
-	[Arguments("title")]
-	[Arguments("desc")]
+	[VerifyTest]
+	[Row("title")]
+	[Row("desc")]
 	public void TitleAndDescHoldOnlyText(string name)
 	{
 		var writer = new SvgWriter(new ArrayBufferWriter<byte>());
@@ -106,7 +106,7 @@ public class SvgWriterTests
 		Throws<InvalidOperationException>(() => writer.StartElement("text"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TextAndAttributesAreEscaped()
 	{
 		const string Hostile = "a<b & \"c\" <script>alert('x')</script>";
@@ -128,7 +128,7 @@ public class SvgWriterTests
 		System.Xml.Linq.XDocument.Parse(svg).Root!.Value.Should().Be(Hostile);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AttributesKeepTabsAndNewLinesAndTextKeepsCarriageReturns()
 	{
 		var svg = SvgDocuments.Write(writer =>
@@ -145,7 +145,7 @@ public class SvgWriterTests
 		root.Value.Should().Be("e\r\nf");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void CharactersXmlCannotHoldBecomeTheReplacementCharacter()
 	{
 		var svg = SvgDocuments.Write(writer =>
@@ -159,7 +159,7 @@ public class SvgWriterTests
 		svg.Should().Be(Root + " data-x=\"a�b�c�\">�d�</svg>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnElementWithoutContentIsAnEmptyElementTag()
 	{
 		var svg = SvgDocuments.Write(writer =>
@@ -177,7 +177,7 @@ public class SvgWriterTests
 		svg.Should().Be(Root + "><g class=\"nodes\"><rect width=\"10\"/></g></svg>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PaintAndMarkerValuesOfTheirGrammarAreWritten()
 	{
 		var svg = SvgDocuments.Write(writer =>
@@ -196,7 +196,7 @@ public class SvgWriterTests
 		svg.Should().Contain("marker-end=\"url(#mermaid-1_flowchart-pointEnd)\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NumbersAreWrittenAsJavaScriptWritesThem() =>
 		Gen.Double.Sample(value =>
 		{
@@ -210,7 +210,7 @@ public class SvgWriterTests
 			svg.Should().Be(Root + " width=\"" + JsNumber.ToString(value) + "\"/>");
 		});
 
-	[Test]
+	[VerifyTest]
 	public void TheDocumentIsTheSameBytesUnderEveryCulture()
 	{
 		var original = CultureInfo.CurrentCulture;
@@ -255,7 +255,7 @@ public class SvgWriterTests
 		writer.EndElement();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritingAHundredElementsToAPresizedBufferAllocatesNothing()
 	{
 		var buffer = new ArrayBufferWriter<byte>(64 * 1024);
@@ -297,7 +297,7 @@ public class SvgWriterTests
 		writer.EndElement();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheWriterStartsTheNextDocumentOnceTheRootEnds()
 	{
 		var buffer = new ArrayBufferWriter<byte>();
@@ -311,11 +311,11 @@ public class SvgWriterTests
 		SvgDocuments.Checked(Encoding.UTF8.GetString(buffer.WrittenSpan)).Should().Be(Root + "/>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheStringOverloadThrowsWhenAnElementIsLeftOpen() =>
 		Throws<InvalidOperationException>(() => SvgWriter.Write(0, static (writer, _) => writer.StartElement("svg")));
 
-	[Test]
+	[VerifyTest]
 	public void TheStyleElementIsScopedToTheRootsId()
 	{
 		var svg = SvgDocuments.Write(writer =>
@@ -330,7 +330,7 @@ public class SvgWriterTests
 		svg.Should().Contain("filter:url(#mermaid-7-drop-shadow)");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheStyleElementNeedsTheRootsIdAndIsWrittenOnceAsItsChild()
 	{
 		var rules = new List<CssRule> { new CssStyleRule(CssSelector.Root, CssDeclaration.FromTheme("fill", "red")) };

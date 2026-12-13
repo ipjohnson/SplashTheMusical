@@ -56,7 +56,7 @@ public class SugiyamaLayoutEngineTests
 
 	private static readonly string[] Bodies = [Flowchart, State, Class, Er, Requirement];
 
-	[Test]
+	[VerifyTest]
 	public void AddSugiyamaLayoutRegistersTheEngineOnce()
 	{
 		var services = new ServiceCollection();
@@ -72,7 +72,7 @@ public class SugiyamaLayoutEngineTests
 		engines[0].Name.Should().Be("sugiyama");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFrontMatterLayoutPicksTheEngineInEveryGraphType()
 	{
 		var services = new ServiceCollection();
@@ -92,7 +92,7 @@ public class SugiyamaLayoutEngineTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSiteConfigMakesItTheDefaultAndADiagramMayAskForElk()
 	{
 		var site = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue> { ["layout"] = MermaidValue.FromString(SugiyamaLayoutEngine.LayoutName) });
@@ -109,7 +109,7 @@ public class SugiyamaLayoutEngineTests
 		mermaid.RenderSvg(WithLayout("elk", Flowchart)).Should().Be(builtIn.RenderSvg(Flowchart));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ThePlacedSvgPassesTheSanitizerInBothOutputs()
 	{
 		var mermaid = new Mermaid(layoutEngines: [new SugiyamaLayoutEngine()]);
@@ -121,7 +121,7 @@ public class SugiyamaLayoutEngineTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GroupsHoldTheirMembersAndAreWideEnoughForTheirTitles()
 	{
 		var graph = Graph(LayoutDirection.TopToBottom);
@@ -138,7 +138,7 @@ public class SugiyamaLayoutEngineTests
 		inner.Width.Should().BeGreaterThanOrEqualTo(inner.LabelWidth + (2 * inner.Padding));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEdgeToAGroupWithoutMembersIsRouted()
 	{
 		var graph = Graph(LayoutDirection.TopToBottom);
@@ -153,7 +153,7 @@ public class SugiyamaLayoutEngineTests
 		(Math.Abs(edge.Points[^1].Y - (empty.Y - (empty.Height / 2))) < 1 || Holds(empty, (edge.Points[^1].X, edge.Points[^1].Y, 0, 0))).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryLabelIsPlacedAndTheEndLabelsSitBesideTheirEnds()
 	{
 		var graph = Graph(LayoutDirection.LeftToRight);
@@ -172,7 +172,7 @@ public class SugiyamaLayoutEngineTests
 		graph.Nodes[0].X.Should().BeLessThan(graph.Nodes[1].X);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACancelledTokenStopsTheLayout()
 	{
 		using var source = new CancellationTokenSource();
@@ -181,7 +181,7 @@ public class SugiyamaLayoutEngineTests
 		Throws<OperationCanceledException>(() => new SugiyamaLayoutEngine().Layout(Graph(LayoutDirection.TopToBottom), source.Token));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEndThatIsNeitherANodeNorAGroupIsRefused()
 	{
 		var graph = new LayoutGraph

@@ -10,7 +10,7 @@ public class PublicApiTests
 {
 	private const string WriteVariable = "STM_WRITE_API";
 
-	[Test]
+	[VerifyTest]
 	public void TheCommittedApiFileIsTheCoresPublicApi()
 	{
 		var path = Path.Combine(Repository.Root(), "docs", "api", "SplashTheMusical.txt");
@@ -25,7 +25,7 @@ public class PublicApiTests
 		committed.Should().Be(api, $"the public API changed. Run with {WriteVariable}=1 to rewrite {path} and commit it");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheApiTextNamesTheServicesAndTheirMembers()
 	{
 		var api = PublicApi.Write(typeof(Mermaid).Assembly);

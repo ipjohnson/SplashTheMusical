@@ -40,7 +40,7 @@ public class ElkDifferentialTests
 
 	private static bool ProbeInstalled => Directory.Exists(Path.Combine(CorpusCheck.RepositoryRoot, "tools", "oracle", "node_modules"));
 
-	[Test]
+	[VerifyTest]
 	public void RunsWhenAsked()
 	{
 		if (Environment.GetEnvironmentVariable(GraphsVariable) is not { Length: > 0 } graphs)
@@ -77,7 +77,7 @@ public class ElkDifferentialTests
 		run.Compared.Should().BeGreaterThan(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AGraphIsTheSameForTheSameSeedAndIndex()
 	{
 		var first = ElkDifferential.Generate(7, 3).Text();
@@ -89,7 +89,7 @@ public class ElkDifferentialTests
 		Enumerable.Range(0, 20).Select(i => ElkDifferential.Generate(7, i, 1).Text()).Distinct().Count().Should().BeGreaterThan(15);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AGraphThatStaysFlatIsTheOneTheSeedGaveBeforeNestedGraphs()
 	{
 		Hash(1, 0).Should().Be(FlatSeed1);
@@ -107,7 +107,7 @@ public class ElkDifferentialTests
 			string.Concat(Enumerable.Range(0, 500).Select(i => ElkDifferential.Generate(seed, i, nested).Text())))));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheNestedShareIsTheOneAsked()
 	{
 		int Nested(double share) => Enumerable.Range(0, 1000).Count(i => ElkDifferential.Generate(3, i, share).Nested);
@@ -118,7 +118,7 @@ public class ElkDifferentialTests
 		(Nested(0.2) is > 160 and < 240).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NestedGraphsHaveContainersCrossBorderEdgesAndEdgesThatEndOnAContainer()
 	{
 		var graphs = Enumerable.Range(0, 400).Select(i => ElkDifferential.Generate(1, i, 1)).ToList();
@@ -144,7 +144,7 @@ public class ElkDifferentialTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryGraphIsOneTheProbeAccepts()
 	{
 		if (!ProbeInstalled)
@@ -166,7 +166,7 @@ public class ElkDifferentialTests
 		refused.Should().BeEmpty($"{string.Join('\n', refused)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANestedGraphsTextHasTheOptionsMermaidGivesASubgraph()
 	{
 		var graph = new ProbeGraph(
@@ -192,7 +192,7 @@ public class ElkDifferentialTests
 		input.Edges[0].TargetCluster.Should().Be("g1");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AGraphsTextIsAGraphTheRecordsRead()
 	{
 		var graph = new ProbeGraph(
@@ -209,7 +209,7 @@ public class ElkDifferentialTests
 		input.Edges[1].LabelWidth.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WithNodesDropsTheEdgesOfARemovedNode()
 	{
 		var graph = new ProbeGraph(
@@ -224,7 +224,7 @@ public class ElkDifferentialTests
 		smaller.Edges[0].Id.Should().Be("e0");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WithNodesDropsAContainerItLeavesEmptyAndItsEdges()
 	{
 		var graph = Nested();
@@ -235,7 +235,7 @@ public class ElkDifferentialTests
 		string.Join(' ', smaller.Edges.Select(e => e.Id)).Should().Be("e0 e2");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WithContainersMovesTheChildrenOfARemovedContainerToItsParent()
 	{
 		var graph = Nested();
@@ -249,7 +249,7 @@ public class ElkDifferentialTests
 		string.Join(' ', smaller.Edges.Select(e => e.Id)).Should().Be("e0 e1");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARunShrinksEachDifferenceToTheSmallestGraphThatStillDiffers()
 	{
 		var run = ElkDifferential.Run(40, 1, 0, BendsIntoAJoin, Dagre, [.. ElkDiffTarget.ComparerMeasures], 400);
@@ -269,7 +269,7 @@ public class ElkDifferentialTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AShrunkGraphKeepsAContainerTheDifferenceNeeds()
 	{
 		var run = ElkDifferential.Run(30, 1, 1, WiderWhenNested, Dagre, ["boxes"], 400);
@@ -285,7 +285,7 @@ public class ElkDifferentialTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFlatGraphTheNestedDifferenceNeedsAContainerForIsNoFind()
 	{
 		var run = ElkDifferential.Run(30, 1, 0, WiderWhenNested, Dagre, ["boxes"], 400);
@@ -294,7 +294,7 @@ public class ElkDifferentialTests
 		run.Finds.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AGraphTheFakeElkAgreesOnIsNoFind()
 	{
 		var run = ElkDifferential.Run(20, 1, 0, Agreeing, Dagre, [.. ElkDiffTarget.ComparerMeasures], 400);
@@ -303,7 +303,7 @@ public class ElkDifferentialTests
 		run.Finds.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AGraphElkRefusesIsCountedAndNotCompared()
 	{
 		var run = ElkDifferential.Run(5, 1, 0.5, _ => null, Dagre, [.. ElkDiffTarget.ComparerMeasures], 400);
@@ -312,7 +312,7 @@ public class ElkDifferentialTests
 		run.Compared.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMeasureOutsideTheRunsIsNoFind()
 	{
 		var run = ElkDifferential.Run(40, 1, 0, BendsIntoAJoin, Dagre, ["layers", "order"], 400);
@@ -320,7 +320,7 @@ public class ElkDifferentialTests
 		run.Finds.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEngineThatThrowsIsAnErrorFind()
 	{
 		var target = ElkDiffTarget.Comparer("thrower", _ => throw new InvalidOperationException("no layout"));
@@ -332,7 +332,7 @@ public class ElkDifferentialTests
 		run.Finds.All(f => f.Smallest.Nodes.Count == 1 && f.Smallest.Edges.Count == 0).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheCommandLineNamesTheDagrePortTheLayeredEngineOrOneStage()
 	{
 		ElkDiffTarget.Parse("dagre").Measures.Should().Equal(["layers", "order", "boxes", "bends", ElkDifferential.Error]);
@@ -343,7 +343,7 @@ public class ElkDifferentialTests
 		Throws<ArgumentException>(() => ElkDiffTarget.Parse("elk"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AStageTargetNamesAFindByTheFirstStageThatFails()
 	{
 		var record = Agreeing(ElkDifferential.Generate(1, 0).Text())!;
@@ -363,7 +363,7 @@ public class ElkDifferentialTests
 		(thrown?.Failure).Should().Be("Ports, thrower, throws InvalidOperationException: no ports");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheLayeredEngineIsComparedOnNestedGraphs()
 	{
 		if (!ProbeInstalled)
@@ -381,7 +381,7 @@ public class ElkDifferentialTests
 		run.Finds.All(f => target.Measures.Contains(f.Measure)).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheReportListsEachDistinctSmallestGraphOnce()
 	{
 		var smallest = new ProbeGraph("DOWN", [new ProbeNode("n0", 60, 45)], []);
@@ -405,7 +405,7 @@ public class ElkDifferentialTests
 		ElkDifferentialReport.FindText(run, run.Finds[0]).Should().StartWith("# elk-diff seed 9 nested 0.5 graph 2: boxes: ");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheProbeLaysOutARecordedGraphAsELKDid()
 	{
 		if (!ProbeInstalled)

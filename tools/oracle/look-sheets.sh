@@ -14,7 +14,7 @@ rm -rf "$out"
 mkdir -p "$out/cases"
 
 test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund
-STM_LOOK_SVG_DIR="$repo/$looks" dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/LookSvgsTests/*"
+STM_LOOK_SVG_DIR="$repo/$looks" dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName~SplashTheMusical.Conformance.LookSvgsTests."
 
 # The diagrams of one look are the spread, and mermaid.js draws each once.
 first=$(head -n 1 "$looks/looks.txt" | cut -f 1)

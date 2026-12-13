@@ -12,9 +12,9 @@ public class FlowchartSvgLabelTests
 {
 	private static readonly FlowchartFont Trebuchet = new(TextMeasurer.Default, "\"trebuchet ms\", verdana, arial, sans-serif", 14);
 
-	[Test]
-	[Arguments("first", 26.5625)]
-	[Arguments("second", 49.15625)]
+	[VerifyTest]
+	[Row("first", 26.5625)]
+	[Row("second", 49.15625)]
 	public void AnEdgeLabelHasABackgroundTwoWiderOnEachSide(string label, double width)
 	{
 		var box = FlowchartLabelText.MeasureSvg(FlowchartLabels.SvgLines(label, FlowchartLabelType.Text), Trebuchet, 200, 0, background: true);
@@ -23,7 +23,7 @@ public class FlowchartSvgLabelTests
 		Math.Abs(box.Height - 20).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AShortNodeLabelIsWidenedToTheMinimumAndStaysCentred()
 	{
 		var box = FlowchartLabelText.MeasureSvg(FlowchartLabels.SvgLines("Start", FlowchartLabelType.Text), Trebuchet, 120, 120, background: false);
@@ -34,7 +34,7 @@ public class FlowchartSvgLabelTests
 		Math.Abs(box.Y - 1).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LinesAre11EmApartAndEachLineBoxIsTheRoundedAscentAndDescent()
 	{
 		var box = FlowchartLabelText.MeasureSvg(FlowchartLabels.SvgLines("one<br>two", FlowchartLabelType.Text), Trebuchet, 200, 0, background: true);
@@ -43,7 +43,7 @@ public class FlowchartSvgLabelTests
 		Math.Abs(box.Height - 35.4).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALineWiderThanTheWrappingWidthIsSplitBetweenWords()
 	{
 		const string Label = "A long stadium label that wraps into many lines without losing its circular end caps or letting text cross the border";
@@ -56,7 +56,7 @@ public class FlowchartSvgLabelTests
 		text.Should().Be("A long stadiumlabel that wrapsinto many lineswithout losing itscircular end capsor letting text crossthe border");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AWordWiderThanTheWrappingWidthIsSplitBetweenCharacters()
 	{
 		var box = FlowchartLabelText.MeasureSvg(FlowchartLabels.SvgLines("abcdefghijklmnop", FlowchartLabelType.Text), Trebuchet, 40, 0, background: false);
@@ -66,7 +66,7 @@ public class FlowchartSvgLabelTests
 		box.Lines.All(line => FlowchartLabelText.LineWidth(line, Trebuchet) <= 40).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMarkdownLabelsStrongTextIsABoldWordOfItsOwn()
 	{
 		var lines = FlowchartLabels.SvgLines("The **cat** in", FlowchartLabelType.Markdown);
@@ -78,7 +78,7 @@ public class FlowchartSvgLabelTests
 			new LabelRun("in", false, false));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANodesTextIsCentredOnTheNode()
 	{
 		// mermaid.js translates the label's group by (0, y), starts each line at x 0 with text-anchor middle, and puts the

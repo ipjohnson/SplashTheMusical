@@ -9,7 +9,7 @@ public class StmAnimateTests
 {
 	private const string Broken = "---\nanimation:\n  steps:\n    - show: [API, Clinet]\n    - flow: e1\n      loop: true\n---\nflowchart LR\n  Client e1@--> API\n  API e2@--> DB\n";
 
-	[Test]
+	[VerifyTest]
 	public void ExpandPrintsTheSourceWithTheTracksAndMarksItsBasicFormBecomes()
 	{
 		var path = Fixture("request-flow.mmd");
@@ -23,7 +23,7 @@ public class StmAnimateTests
 		stdout.Should().EndWith("flowchart LR\n  Client[Browser] e1@-->|POST /login| API[API gateway]\n  API e2@-->|check password| Auth[Auth service]\n  Auth e3@-->|SELECT user| DB[(Users DB)]\n  DB e4@-.->|user row| Auth\n  Auth e5@-.->|token| API\n  API e6@-.->|200 OK| Client\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ExpandPrintsWhatAutoBecame()
 	{
 		const string Source = "---\nanimation: auto\n---\nflowchart LR\n  A e1@--> B\n  A e2@--> C\n  C e3@--> D\n";
@@ -39,7 +39,7 @@ public class StmAnimateTests
 		stdout.Should().Contain("travel:", stdout);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ExpandIsAPureFunctionOfTheSource()
 	{
 		foreach (var name in new[] { "request-flow.mmd", "request-sequence.mmd" })
@@ -51,9 +51,9 @@ public class StmAnimateTests
 		}
 	}
 
-	[Test]
-	[Arguments("request-flow")]
-	[Arguments("request-sequence")]
+	[VerifyTest]
+	[Row("request-flow")]
+	[Row("request-sequence")]
 	public void ResolvePrintsTheStepsOfTheFixtures(string name)
 	{
 		var (code, stdout, stderr) = Run("", "animate", "--resolve", Fixture(name + ".mmd"));
@@ -69,7 +69,7 @@ public class StmAnimateTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ResolvePrintsEachTrackWithItsTimesAndElements()
 	{
 		const string Source = "---\nanimation:\n  preset: walk\n  reveal: false\n  tracks:\n    - target: class:hot\n      stroke: [{ at: 0s, value: red }, { at: 1s, value: inherit, ease: ease-in }]\n---\nflowchart LR\n  A e1@--> B:::hot\n  B --> C:::hot\n";
@@ -91,7 +91,7 @@ public class StmAnimateTests
 			""")).Should().BeTrue(stdout);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ResolvePrintsTheElementsAReplyRunsBackwards()
 	{
 		var (code, stdout, _) = Run("---\nanimation:\n  steps:\n    - travel: B -> A\n---\nflowchart LR\n  A e1@--> B\n", "animate", "--resolve");
@@ -102,7 +102,7 @@ public class StmAnimateTests
 		JsonNode.DeepEquals(track["reversed"], JsonNode.Parse("[\"e1\"]")).Should().BeTrue(stdout);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ResolvePrintsEachEndingWithItsStepsAndTracks()
 	{
 		var (code, stdout, stderr) = Run(AnimationModelTests.Source(AnimationEndingTests.Block, AnimationEndingTests.Body), "animate", "--resolve");
@@ -118,7 +118,7 @@ public class StmAnimateTests
 		JsonNode.Parse(Run("---\nanimation: walk\n---\nflowchart LR\n  A --> B\n", "animate", "--resolve").Stdout)!["endings"].Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ResolvePrintsWhatATravelCarries()
 	{
 		var (code, stdout, _) = Run("---\nanimation:\n  steps:\n    - travel: { route: A -> B, token: order, becomes: rejected, as: fail, ends: stall }\n---\nflowchart LR\n  A e1@--> B\n", "animate", "--resolve");
@@ -130,13 +130,13 @@ public class StmAnimateTests
 		travel["ends"]!.GetValue<string>().Should().Be("stall");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ResolveFailsWithoutAnAnimationBlock()
 	{
 		Run("flowchart LR\n  A --> B", "animate", "--resolve").Should().Be((1, "", "stm: <stdin> has no animation block\n"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void CheckPrintsEachProblemAsACompilerDoesAndFailsOnAnError()
 	{
 		var folder = Directory.CreateTempSubdirectory("stm-cli-").FullName;
@@ -159,7 +159,7 @@ public class StmAnimateTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void CheckSucceedsOnWarningsAndOnABlockWithoutProblems()
 	{
 		Run(File.ReadAllText(Fixture("request-flow.mmd")), "animate", "--check").Should().Be((0, "", ""));
@@ -170,7 +170,7 @@ public class StmAnimateTests
 		stdout.Should().StartWith("<stdin>:3:3: warning STM-A006: 'path' applies only to a preset");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void CheckPrintsAPresetWithNothingToPlayAndResolveHasNoStep()
 	{
 		const string Pie = "---\nanimation: flow\n---\npie title Pets\n  \"Dogs\" : 386\n  \"Cats\" : 85\n";
@@ -186,7 +186,7 @@ public class StmAnimateTests
 		resolved["tracks"]!.AsArray().Count.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void CheckPrintsThatPointOnAFlowchartNeedsATarget()
 	{
 		var (code, stdout, stderr) = Run("---\nanimation: point\n---\nflowchart LR\n  A --> B", "animate", "--check");
@@ -196,7 +196,7 @@ public class StmAnimateTests
 		stdout.Should().Be("<stdin>:2:12: warning STM-A006: the flowchart has nothing for the preset 'point' to pick, so it animates nothing: name a target with only, such as only: [API], or a route with path, such as path: Client -> API\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void CheckWithJsonPrintsTheFieldsOfEachProblem()
 	{
 		var (code, stdout, _) = Run(Broken, "animate", "--check", "--json");
@@ -211,7 +211,7 @@ public class StmAnimateTests
 			""")).Should().BeTrue(stdout);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ExpandAndResolvePrintTheProblemsToStderr()
 	{
 		var expand = Run(Broken, "animate", "--expand");
@@ -223,7 +223,7 @@ public class StmAnimateTests
 		resolve.Stderr.Should().Be(expand.Stderr);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASourceThatDoesNotParseFails()
 	{
 		var (code, stdout, stderr) = Run("notADiagram", "animate", "--check");

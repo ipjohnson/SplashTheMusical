@@ -5,42 +5,42 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// <summary>The cases of <c>agentflow.jison</c> and <c>agentflowDb.ts</c> at mermaid 12.3.0.</summary>
 public class AgentflowParserTests
 {
-	[Test]
-	[Arguments("agentflow-beta\n  a --> b\n")]
-	[Arguments("agentflow-beta LR\n  a -.- b\n")]
-	[Arguments("agentflow-beta TB %% comment\n  a --x b\n")]
-	[Arguments("%% before\nagentflow-beta\n  a -- label --> b\n")]
-	[Arguments("agentflow-beta\n  a[\"A\"]@{ shape: task }   \n  b\n")]
-	[Arguments("agentflow-beta\n  a[\"A\"]\n  a@{\n    shape: \"tool\",\n    owner: \"ops\",\n  }\n")]
-	[Arguments("agentflow-beta\n  flow f[\"F\"]\n    a\n  end\n")]
-	[Arguments("agentflow-beta\n  global\n    a\n  end\n")]
-	[Arguments("agentflow-beta\n  connector db[\"Store\"]\n  a --> db\n")]
-	[Arguments("agentflow-beta\n  a[\"A %% not a comment\"] %% a comment\n")]
-	[Arguments("agentflow-beta\n  a[A %% a comment\n  ]\n")]
-	[Arguments("agentflow-beta\n  a e1@--> b\n  e1@{ instruction: \"x\" }\n")]
-	[Arguments("agentflow-beta\n  a((A)) --> b(-B-)\n")]
+	[VerifyTest]
+	[Row("agentflow-beta\n  a --> b\n")]
+	[Row("agentflow-beta LR\n  a -.- b\n")]
+	[Row("agentflow-beta TB %% comment\n  a --x b\n")]
+	[Row("%% before\nagentflow-beta\n  a -- label --> b\n")]
+	[Row("agentflow-beta\n  a[\"A\"]@{ shape: task }   \n  b\n")]
+	[Row("agentflow-beta\n  a[\"A\"]\n  a@{\n    shape: \"tool\",\n    owner: \"ops\",\n  }\n")]
+	[Row("agentflow-beta\n  flow f[\"F\"]\n    a\n  end\n")]
+	[Row("agentflow-beta\n  global\n    a\n  end\n")]
+	[Row("agentflow-beta\n  connector db[\"Store\"]\n  a --> db\n")]
+	[Row("agentflow-beta\n  a[\"A %% not a comment\"] %% a comment\n")]
+	[Row("agentflow-beta\n  a[A %% a comment\n  ]\n")]
+	[Row("agentflow-beta\n  a e1@--> b\n  e1@{ instruction: \"x\" }\n")]
+	[Row("agentflow-beta\n  a((A)) --> b(-B-)\n")]
 	public void AcceptsWhatMermaidJsAccepts(string source) =>
 		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
-	[Test]
-	[Arguments("agentflow-beta\n  a -->|x|  b\n")]
-	[Arguments("agentflow-beta\n  a ==> b\n")]
-	[Arguments("agentflow-beta\n  a --o b\n")]
-	[Arguments("agentflow-beta\n  a -.-> b\n")]
-	[Arguments("agentflow-beta\n  a@{ shape: rounded } ;\n")]
-	[Arguments("agentflow-beta\n  a[\"A\"]\n  a@{\n    shape: tool,\n  }\n")]
-	[Arguments("agentflow-beta\n  a@{ shape: Rounded }\n")]
-	[Arguments("agentflow-beta\n  a@{ shape: 123 }\n")]
-	[Arguments("agentflow-beta\n  a@{ shape: notashape }\n")]
-	[Arguments("agentflow-beta\n  a@{ x: *, y: 1 }\n")]
-	[Arguments("agentflow-beta\n  flow f\n    a\n")]
-	[Arguments("agentflow-beta\n  class  a b\n")]
-	[Arguments("agentflow-beta\n  input --> call\n")]
-	[Arguments("agentflow-beta\n  subgraph s\n  end\n")]
+	[VerifyTest]
+	[Row("agentflow-beta\n  a -->|x|  b\n")]
+	[Row("agentflow-beta\n  a ==> b\n")]
+	[Row("agentflow-beta\n  a --o b\n")]
+	[Row("agentflow-beta\n  a -.-> b\n")]
+	[Row("agentflow-beta\n  a@{ shape: rounded } ;\n")]
+	[Row("agentflow-beta\n  a[\"A\"]\n  a@{\n    shape: tool,\n  }\n")]
+	[Row("agentflow-beta\n  a@{ shape: Rounded }\n")]
+	[Row("agentflow-beta\n  a@{ shape: 123 }\n")]
+	[Row("agentflow-beta\n  a@{ shape: notashape }\n")]
+	[Row("agentflow-beta\n  a@{ x: *, y: 1 }\n")]
+	[Row("agentflow-beta\n  flow f\n    a\n")]
+	[Row("agentflow-beta\n  class  a b\n")]
+	[Row("agentflow-beta\n  input --> call\n")]
+	[Row("agentflow-beta\n  subgraph s\n  end\n")]
 	public void RefusesWhatMermaidJsRefuses(string source) =>
 		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
-	[Test]
+	[VerifyTest]
 	public void RefusesAnEdgeToAnIdWithoutANodeWhenItDraws()
 	{
 		Mermaid.Default.TryParse("agentflow-beta\n  connectors[\"group\"]\n  connectors --> b\n", out var document, out _).Should().BeTrue();
@@ -50,7 +50,7 @@ public class AgentflowParserTests
 		render.Should().Throw<MermaidParseException>().WithMessage("*Referenced shape does not exist: connectors*");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheModelOfTheDb()
 	{
 		var document = Parse(
@@ -72,7 +72,7 @@ public class AgentflowParserTests
 		document.Edges[0].Styles.Should().Equal(["stroke:red", "fill:none"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TakesTheIdsOfAGlobalBlockOutOfEveryFlow()
 	{
 		var document = Parse("agentflow-beta\n  flow f\n    a --> b\n  end\n  global\n    b\n  end\n");
@@ -81,7 +81,7 @@ public class AgentflowParserTests
 		document.GlobalNodes.Should().Equal(["b"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NamesAFlowWithoutAnIdAfterItsCount()
 	{
 		var document = Parse("agentflow-beta\n  flow\n    a\n  end\n");
@@ -90,7 +90,7 @@ public class AgentflowParserTests
 		document.Flows[0].LabelType.Should().Be(AgentflowLabelType.Markdown);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsAMultiLineBlockAgainWithoutItsTrailingCommas()
 	{
 		var document = Parse("agentflow-beta\n  a@{\n    shape: \"decision\",\n    owner: \"x, y\",\n  }\n");
@@ -99,7 +99,7 @@ public class AgentflowParserTests
 		document.Nodes[0].Metadata!["owner"]!.String.Should().Be("x, y");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GivesAConnectorTheNodeOfItsIdsPlace()
 	{
 		var document = Parse("agentflow-beta\n  a[\"A\"]\n  b\n  connector a\n");

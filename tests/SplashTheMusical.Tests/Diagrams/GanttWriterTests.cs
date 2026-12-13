@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class GanttWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesTheSettingsThenTheStatements()
 	{
 		var document = new GanttDocument
@@ -46,7 +46,7 @@ public class GanttWriterTests
 			""".Replace("\r", "", StringComparison.Ordinal));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsBackWhatItWrites()
 	{
 		var source = "gantt\n  dateFormat  HH:mm\n  section #35; S\n  A task   :done, a, 10:00, 2h\n  click a href \"/x\"\n  b :after a, 30m\n";
@@ -57,11 +57,11 @@ public class GanttWriterTests
 		DocumentDump.Lines(Mermaid.Default.Parse(written)).Should().Equal(DocumentDump.Lines(document));
 	}
 
-	[Test]
-	[Arguments("section of the plan", "a name that reads as a section")]
-	[Arguments("call home", "a name that reads as a callback")]
-	[Arguments("a%b", "a name whose second character is a %")]
-	[Arguments("a: b", "a name with a colon")]
+	[VerifyTest]
+	[Row("section of the plan", "a name that reads as a section")]
+	[Row("call home", "a name that reads as a callback")]
+	[Row("a%b", "a name whose second character is a %")]
+	[Row("a: b", "a name with a colon")]
 	public void RefusesANameThatReadsAsSomethingElse(string name, string reason)
 	{
 		var document = new GanttDocument { Statements = [new GanttTask(name, "1d")] };
@@ -71,10 +71,10 @@ public class GanttWriterTests
 		write.Should().Throw<ArgumentException>(reason);
 	}
 
-	[Test]
-	[Arguments("a, 2024-01-01; 1d")]
-	[Arguments("a, 2024-01-01 # 1d")]
-	[Arguments("a\n1d")]
+	[VerifyTest]
+	[Row("a, 2024-01-01; 1d")]
+	[Row("a, 2024-01-01 # 1d")]
+	[Row("a\n1d")]
 	public void RefusesDataThatEndsEarly(string data)
 	{
 		var document = new GanttDocument { Statements = [new GanttTask("x", data)] };
@@ -84,7 +84,7 @@ public class GanttWriterTests
 		write.Should().Throw<ArgumentException>();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheBuilderWritesTheDataItems()
 	{
 		var document = new GanttBuilder()
@@ -100,7 +100,7 @@ public class GanttWriterTests
 		Mermaid.Default.Write(document).Should().Contain("\n  Implement:crit, after design, 10d\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheBuilderRefusesAnIdWithoutAStart()
 	{
 		Action task = () => new GanttBuilder().Task("a", null, "1d", id: "a");

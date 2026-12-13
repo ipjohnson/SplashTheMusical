@@ -11,11 +11,11 @@ public class RoughTests
 {
 	private static readonly string[] Lines = RoughFixture.Lines("ops.txt");
 
-	[Test]
+	[VerifyTest]
 	public void TheFixtureIsFromRoughjs466() =>
 		Lines[0].Should().Be("# roughjs 4.6.6 drawables. Refresh with: mise run rough-fixture");
 
-	[Test]
+	[VerifyTest]
 	public void EveryCaseGivesRoughjssDrawable()
 	{
 		var problems = RoughFixture.Problems(Lines);
@@ -23,7 +23,7 @@ public class RoughTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheGeneratorDrawsWhatTheRendererDrawsWithoutAFill()
 	{
 		var points = new RoughPoint[] { new(0, 0), new(30, 10), new(60, 0), new(90, 10) };
@@ -45,7 +45,7 @@ public class RoughTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheRandomIsParkMillerOnInt32()
 	{
 		var random = new RoughRandom(1, null);
@@ -58,7 +58,7 @@ public class RoughTests
 		wrapped.Seed.Should().Be(unchecked(int.MaxValue * 48271));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASeedOf0DrawsFromTheUnseededSource()
 	{
 		var draws = 0;
@@ -69,11 +69,11 @@ public class RoughTests
 		random.Seed.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASeedOf0WithoutAnUnseededSourceThrows() =>
 		Throws<InvalidOperationException>(() => RoughRenderer.Line(0, 0, 10, 10, new RoughOptions()));
 
-	[Test]
+	[VerifyTest]
 	public void OptionsDrawOnlyForTheirOwnCall()
 	{
 		var first = new RoughOptions { Seed = 5 };

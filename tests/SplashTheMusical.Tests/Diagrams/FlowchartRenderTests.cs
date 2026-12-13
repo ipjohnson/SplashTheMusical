@@ -18,7 +18,7 @@ public class FlowchartRenderTests
 		  C --> A
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void TheLayoutHasABoxForEveryNodeSubgraphEdgeAndEdgeLabel()
 	{
 		var layout = Layout(Source);
@@ -26,7 +26,7 @@ public class FlowchartRenderTests
 		SequenceAssert.Equal(layout.Boxes().Select(b => b.Kind + " " + b.Name).Order(StringComparer.Ordinal), "edge A --> B", "edge B --> C", "edge C --> A", "edge-label A --> B", "group S", "node A", "node B", "node C");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASubgraphsFrameHoldsItsNodes()
 	{
 		var boxes = Layout(Source).Boxes().ToDictionary(b => b.Kind + " " + b.Name);
@@ -45,7 +45,7 @@ public class FlowchartRenderTests
 		(outside.X + outside.Width <= group.X || outside.X >= group.X + group.Width).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheViewBoxPadsTheDrawingByTheDiagramPadding()
 	{
 		var layout = Layout(Source);
@@ -57,7 +57,7 @@ public class FlowchartRenderTests
 		Math.Abs(layout.Width - viewBox.Width).Should().BeLessThanOrEqualTo(1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSvgDrawsTheLabelsAndPassesTheSanitizer()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Source));

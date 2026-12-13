@@ -15,7 +15,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 public class PacketRenderTests
 {
-	[Test]
+	[VerifyTest]
 	public void BlocksFillRowsOfBitsAndTheTitleGoesBelow()
 	{
 		// corpus/packet/docs-packet-002.
@@ -33,7 +33,7 @@ public class PacketRenderTests
 		first.TrailingBit.Should().Be(new PacketText("15", 508, 13, "end", false));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ABlockAcrossARowEndIsCutIntoPieces()
 	{
 		// corpus/packet/parser-packet-006.
@@ -43,7 +43,7 @@ public class PacketRenderTests
 		layout.ViewBox.Should().Be(new SvgViewBox(0, 0, 1026, 156));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DescendingBitsMirrorEachRow()
 	{
 		// corpus/packet/docs-packet-003.
@@ -54,7 +54,7 @@ public class PacketRenderTests
 		svg.Should().Contain("<text x=\"257\" y=\"38.5\" dominant-baseline=\"middle\" text-anchor=\"middle\" class=\"packetTitle\"></text></svg>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WithoutShowBitsTheRowsMoveUpAndHaveNoBitNumbers()
 	{
 		var layout = Layout("---\nconfig:\n  packet:\n    showBits: false\n---\npacket\n0-15: \"a\"\n16-31: \"b\"\n");
@@ -62,7 +62,7 @@ public class PacketRenderTests
 		layout.ViewBox.Should().Be(new SvgViewBox(0, 0, 1026, 42));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheFrontMatterTitleDrawsWhenNoTitleStatementDoes()
 	{
 		// corpus/packet/docs-packet-001 draws its front matter's title.
@@ -74,7 +74,7 @@ public class PacketRenderTests
 		statement.Title.Text.Should().Be("Statement");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEmptyDiagramDrawsOnlyItsTitleText()
 	{
 		// corpus/packet/parser-packet-001.
@@ -84,7 +84,7 @@ public class PacketRenderTests
 		layout.Title.Text.Length.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EntityCodesInLabelsAndTitleShowAsTheirCharacters()
 	{
 		var layout = Layout("packet\ntitle A #35; B\n0-7: \"x #amp; y\"\n");
@@ -92,14 +92,14 @@ public class PacketRenderTests
 		layout.Words[0][0].Label.Text.Should().Be("x & y");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void UseMaxWidthOffGivesTheHeight()
 	{
 		var layout = Layout("---\nconfig:\n  packet:\n    useMaxWidth: false\n---\npacket\n0-31: \"a\"\n");
 		layout.Height.Should().Be(62);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheStylesheetHasThePacketRules()
 	{
 		// corpus/packet/docs-packet-004 sets themeVariables.packet in its front matter, which mermaid.js resolves to {}.
@@ -111,7 +111,7 @@ public class PacketRenderTests
 		svg.Should().Contain("#mermaid .packetBlock{stroke:black;stroke-width:1;fill:#efefef;}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AThemesPacketOptionsGoOverTheDefaultsAndAValueOutsideTheGrammarIsLeftOut()
 	{
 		var packet = new OrderedDictionary<string, MermaidValue>
@@ -133,18 +133,18 @@ public class PacketRenderTests
 		PacketStyles.FontSize(config, "byteFontSize", 99).Should().Be(10);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheDarkThemeColoursTheBlocks()
 	{
 		var svg = Mermaid.Default.RenderSvg("---\nconfig:\n  theme: dark\n---\npacket\n0-15: \"a\"\n");
 		svg.Should().Contain("#mermaid .packetBlock{stroke:#e0dfdf;stroke-width:1;fill:#333;}", $"{svg}");
 	}
 
-	[Test]
-	[Arguments("calm")]
-	[Arguments("paper-dark")]
-	[Arguments("scheme-zinc-light")]
-	[Arguments("scheme-one-dark")]
+	[VerifyTest]
+	[Row("calm")]
+	[Row("paper-dark")]
+	[Row("scheme-zinc-light")]
+	[Row("scheme-one-dark")]
 	public void StmsLooksColourTheBlocks(string look)
 	{
 		var svg = Mermaid.Default.RenderSvg("packet\ntitle T\n0-15: \"a\"\n", new RenderOptions { Look = look });
@@ -155,7 +155,7 @@ public class PacketRenderTests
 		rule.Should().NotContain("black", rule);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAttributeOutputWritesTheCascadeOnEachElement()
 	{
 		var svg = Mermaid.Default.RenderSvg("packet\ntitle T\n0-15: \"a\"\n", new RenderOptions { Output = SvgOutput.Attributes });
@@ -165,7 +165,7 @@ public class PacketRenderTests
 		svg.Should().Contain("class=\"packetByte start\" text-anchor=\"start\" fill=\"#000000\" font-size=\"10\" y=\"13\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALookCornerRadiusRoundsTheBlocks()
 	{
 		var document = (PacketDocument)Mermaid.Default.Parse("packet\n0-15: \"a\"\n");

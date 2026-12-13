@@ -52,7 +52,7 @@ public class TextMeasurementTests
 		["sequence/gh-nullpointexception-i-agent-sphere-1"] = "#644",
 	};
 
-	[Test]
+	[VerifyTest]
 	public void MeasuresTheOracleLabelsWithinOnePercent()
 	{
 		var sample = SequenceLabels().Concat(GanttLabels()).ToList();
@@ -72,7 +72,7 @@ public class TextMeasurementTests
 	}
 
 	/// <summary>A host's measurer built from the files the default tables are generated from measures what the default measures.</summary>
-	[Test]
+	[VerifyTest]
 	public void AMeasurerOfTheLiberationSansFilesGivesTheDefaultMetrics()
 	{
 		var fonts = Path.Combine(CorpusCheck.RepositoryRoot, "tools", "oracle", "fonts");

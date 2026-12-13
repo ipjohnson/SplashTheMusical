@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class SankeyWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneRecordPerLinkAndQuotesOnlyTheTextsThatNeedIt()
 	{
 		var document = new SankeyBuilder()
@@ -29,18 +29,18 @@ public class SankeyWriterTests
 		RoundTripPropertyTests.AssertRoundTrips(document);
 	}
 
-	[Test]
-	[Arguments(0.1)]
-	[Arguments(-2.5e-12)]
-	[Arguments(123456789012.5)]
-	[Arguments(double.PositiveInfinity)]
-	[Arguments(double.NegativeInfinity)]
-	[Arguments(5e-324)]
-	[Arguments(double.MaxValue)]
+	[VerifyTest]
+	[Row(0.1)]
+	[Row(-2.5e-12)]
+	[Row(123456789012.5)]
+	[Row(double.PositiveInfinity)]
+	[Row(double.NegativeInfinity)]
+	[Row(5e-324)]
+	[Row(double.MaxValue)]
 	public void WritesAValueThatReadsBackAsItself(double value) =>
 		RoundTripPropertyTests.AssertRoundTrips(new SankeyBuilder().Link("a", "b", value).Build());
 
-	[Test]
+	[VerifyTest]
 	public void RefusesADocumentNoTextReadsBack()
 	{
 		SankeyDocument[] documents =

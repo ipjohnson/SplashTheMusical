@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class GitWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneStatementPerLine()
 	{
 		var document = new GitDocument
@@ -40,16 +40,16 @@ public class GitWriterTests
 			""".Replace("\r\n", "\n", StringComparison.Ordinal));
 	}
 
-	[Test]
-	[Arguments("commit")]
-	[Arguments("title")]
-	[Arguments("titles")]
-	[Arguments("12")]
-	[Arguments("LR")]
-	[Arguments("a.")]
-	[Arguments("")]
-	[Arguments("a \"b\" \\ c")]
-	[Arguments("x\ny")]
+	[VerifyTest]
+	[Row("commit")]
+	[Row("title")]
+	[Row("titles")]
+	[Row("12")]
+	[Row("LR")]
+	[Row("a.")]
+	[Row("")]
+	[Row("a \"b\" \\ c")]
+	[Row("x\ny")]
 	public void QuotesABranchNameThatIsNotOneReference(string name)
 	{
 		var document = new GitBuilder().Commit().Branch(name).Commit().Checkout(GitDb.MainBranch).Merge(name).Build();
@@ -61,11 +61,11 @@ public class GitWriterTests
 		DocumentDump.Lines(read).Should().Equal(DocumentDump.Lines(document));
 	}
 
-	[Test]
-	[Arguments("commits")]
-	[Arguments("1.0.1")]
-	[Arguments("LRx")]
-	[Arguments("cherry-picked")]
+	[VerifyTest]
+	[Row("commits")]
+	[Row("1.0.1")]
+	[Row("LRx")]
+	[Row("cherry-picked")]
 	public void LeavesAReferenceUnquoted(string name)
 	{
 		var document = new GitBuilder().Branch(name).Build();
@@ -73,7 +73,7 @@ public class GitWriterTests
 		Mermaid.Default.Write(document).Should().Be($"gitGraph\n    branch {name}\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesStatementsTheDbRefuses()
 	{
 		var document = new GitBuilder().Checkout("nowhere").Build();
@@ -83,9 +83,9 @@ public class GitWriterTests
 		write.Should().Throw<ArgumentException>().WithMessage("*Trying to checkout branch which is not yet created*");
 	}
 
-	[Test]
-	[Arguments(-1.0)]
-	[Arguments(1.5)]
+	[VerifyTest]
+	[Row(-1.0)]
+	[Row(1.5)]
 	public void RefusesAnOrderIntCannotRead(double order)
 	{
 		var document = new GitBuilder().Branch("b", order).Build();
@@ -95,7 +95,7 @@ public class GitWriterTests
 		write.Should().Throw<ArgumentException>();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesATitleThatDoesNotReadBack()
 	{
 		var document = new GitDocument { DiagramTitle = "a %% b" };
@@ -105,7 +105,7 @@ public class GitWriterTests
 		write.Should().Throw<ArgumentException>();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesAnUnsetDirectionAsTheBareHeader()
 	{
 		var document = new GitBuilder().Commit("A", tag: "v1").Build();

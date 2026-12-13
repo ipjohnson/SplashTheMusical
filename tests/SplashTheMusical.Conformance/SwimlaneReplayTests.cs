@@ -14,7 +14,7 @@ public class SwimlaneReplayTests
 {
 	private const double Tolerance = 0.01;
 
-	[Test]
+	[VerifyTest]
 	public void BoxesMatchEveryRecordedLayout()
 	{
 		var layouts = 0;
@@ -36,7 +36,7 @@ public class SwimlaneReplayTests
 	/// Runs the whole layout on each recorded input, with each node's shape from the case's facts file, and compares
 	/// every route with the <c>route</c> lines and every box with the <c>place</c> lines, within 0.01.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void RoutesMatchEveryRecordedLayout()
 	{
 		var layouts = 0;
@@ -60,10 +60,10 @@ public class SwimlaneReplayTests
 	/// In the cases whose old routes ran straight through the nodes between their ends, no route crosses the inside of
 	/// a node other than its own two, and no two routes run along one track.
 	/// </summary>
-	[Test]
-	[Arguments("swimlanes/e2e-swimlanes-pr-check-15-border-hugging.swimlane.txt")]
-	[Arguments("swimlanes/e2e-swimlanes-pr-check-15-border-hugging-lr.swimlane.txt")]
-	[Arguments("swimlanes/e2e-swimlanes-pr-check-pebr-2-edge-intrudes-lane-label.swimlane.txt")]
+	[VerifyTest]
+	[Row("swimlanes/e2e-swimlanes-pr-check-15-border-hugging.swimlane.txt")]
+	[Row("swimlanes/e2e-swimlanes-pr-check-15-border-hugging-lr.swimlane.txt")]
+	[Row("swimlanes/e2e-swimlanes-pr-check-pebr-2-edge-intrudes-lane-label.swimlane.txt")]
 	public void RoutesKeepOffOtherNodesAndTracks(string file)
 	{
 		var path = Path.Combine(CorpusCheck.CorpusRoot, file);
@@ -125,7 +125,7 @@ public class SwimlaneReplayTests
 		return 0;
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReaderRefusesALaneRole()
 	{
 		var path = Path.Combine(Path.GetTempPath(), $"stm-swimlane-{Guid.NewGuid():N}.swimlane.txt");

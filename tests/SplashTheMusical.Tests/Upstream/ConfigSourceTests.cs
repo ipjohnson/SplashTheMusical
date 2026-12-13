@@ -29,7 +29,7 @@ public class ConfigSourceTests
 
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void AMermaid12CheckoutReadsTheSchemaAndTheBuildsDiagramKeys()
 	{
 		using var fixture = new UpstreamFixture();
@@ -42,7 +42,7 @@ public class ConfigSourceTests
 		source.DiagramKeys.Should().Equal(["pie", "gantt"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMermaid13CheckoutReadsCoresSchemaAndTheSectionsItsDiagramPackagesOwn()
 	{
 		using var fixture = new UpstreamFixture();
@@ -60,7 +60,7 @@ public class ConfigSourceTests
 		pie["useMaxWidth"]!.GetValue<bool>().Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DiagramKeysReadsTheManifestSectionBeforeItsId()
 	{
 		using var fixture = new UpstreamFixture();
@@ -71,7 +71,7 @@ public class ConfigSourceTests
 		DiagramKeys.ReadPackages(fixture.Root).Should().Equal(["wardley-beta", "xyChart", "swimlane"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACheckoutWithoutASchemaFails()
 	{
 		using var fixture = new UpstreamFixture();

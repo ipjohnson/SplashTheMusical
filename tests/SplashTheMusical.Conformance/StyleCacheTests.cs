@@ -10,7 +10,7 @@ public class StyleCacheTests
 {
 	private static readonly RenderOptions OracleRender = new() { Now = GanttFacts.OracleDay };
 
-	[Test]
+	[VerifyTest]
 	public void EveryCaseDrawsTheSameSvgWithAndWithoutTheCache()
 	{
 		var options = new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited };

@@ -4,12 +4,12 @@ namespace SplashTheMusical.Tests.Parsing;
 
 // A test running beside a measurement can take the array pool's arrays, start a background collection that the
 // thread's byte count includes, or end the measurement's no-GC region.
-[NotInParallel]
+[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
 public class IdTableTests
 {
 	private static object? Sink;
 
-	[Test]
+	[VerifyTest]
 	public void NumbersIdsInTheOrderTheyFirstAppear()
 	{
 		var source = "A --> B --> A --> C";
@@ -25,14 +25,14 @@ public class IdTableTests
 		table.TryGetIndex("D", out _).Should().BeFalse();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void IdsAreCaseSensitive()
 	{
 		var table = new IdTable();
 		table.GetOrAdd("a").Should().NotBe(table.GetOrAdd("A"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AllocatesOneStringPerDistinctId()
 	{
 		var source = "A node A longer_id node B A";

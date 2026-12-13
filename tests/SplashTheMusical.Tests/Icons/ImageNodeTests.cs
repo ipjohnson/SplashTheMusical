@@ -12,7 +12,7 @@ public class ImageNodeTests
 	// A 1 by 1 PNG.
 	private const string Png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
-	[Test]
+	[VerifyTest]
 	public void ARemoteImageIsNotDrawnByDefaultAndGivesAWarning()
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -27,7 +27,7 @@ public class ImageNodeTests
 			0));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARemoteImageIsDrawnWhenTheHostAllowsIt()
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -47,7 +47,7 @@ public class ImageNodeTests
 		SvgSanitizer.SanitizeRendererOutput(other).Violations.Should().Equal([new SvgViolation("attribute", "href", "image")]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADataUriImageIsEmbedded()
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -60,10 +60,10 @@ public class ImageNodeTests
 		svg.Should().Contain("<image href=\"" + Png + "\" width=\"40\" height=\"40\" preserveAspectRatio=\"none\" transform=\"translate(-20, -20)\"/>");
 	}
 
-	[Test]
-	[Arguments("javascript:alert(1)")]
-	[Arguments("data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==")]
-	[Arguments("file:///etc/passwd")]
+	[VerifyTest]
+	[Row("javascript:alert(1)")]
+	[Row("data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==")]
+	[Row("file:///etc/passwd")]
 	public void AnImageThatIsNeitherADataImageNorAnHttpUrlIsNeverDrawn(string url)
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -76,20 +76,20 @@ public class ImageNodeTests
 		diagnostics.Should().ContainSingle().Which.Message.Should().Contain("neither a base64 data: PNG or SVG image nor an http or https URL");
 	}
 
-	[Test]
-	[Arguments("https://example.com/logo.svg", true)]
-	[Arguments("HTTP://example.com", true)]
-	[Arguments("http://user@example.com:8080/a?b#c", true)]
-	[Arguments("https://[::1]:443/x.png", true)]
-	[Arguments("http://", false)]
-	[Arguments("http://::1/x", false)]
-	[Arguments("http://:80/x", false)]
-	[Arguments("http://example.com:80a/x", false)]
-	[Arguments("https://exa mple.com", false)]
-	[Arguments("https://example.com/\"onload=\"x", false)]
-	[Arguments("javascript:alert(1)", false)]
-	[Arguments("ftp://example.com/x.png", false)]
-	[Arguments("//example.com/x.png", false)]
+	[VerifyTest]
+	[Row("https://example.com/logo.svg", true)]
+	[Row("HTTP://example.com", true)]
+	[Row("http://user@example.com:8080/a?b#c", true)]
+	[Row("https://[::1]:443/x.png", true)]
+	[Row("http://", false)]
+	[Row("http://::1/x", false)]
+	[Row("http://:80/x", false)]
+	[Row("http://example.com:80a/x", false)]
+	[Row("https://exa mple.com", false)]
+	[Row("https://example.com/\"onload=\"x", false)]
+	[Row("javascript:alert(1)", false)]
+	[Row("ftp://example.com/x.png", false)]
+	[Row("//example.com/x.png", false)]
 	public void OnlyAnAbsoluteHttpUrlWithAHostIsARemoteImage(string href, bool remote) =>
 		SplashTheMusical.Rendering.SvgWriter.IsRemoteImage(href).Should().Be(remote);
 }

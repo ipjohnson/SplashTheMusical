@@ -44,7 +44,7 @@ public class StmLookTests
 
 	private static readonly Mermaid Attributes = new(new MermaidOptions { Output = SvgOutput.Attributes });
 
-	[Test]
+	[VerifyTest]
 	public void EveryMermaidKnowsTheLooksByName()
 	{
 		StmLook.All.Select(l => l.Name).Should().Equal(Names);
@@ -61,7 +61,7 @@ public class StmLookTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachFamilyDiffersInPaletteStrokeCornersAndSpacing()
 	{
 		var families = Families;
@@ -80,7 +80,7 @@ public class StmLookTests
 		heights.Distinct().Count().Should().Be(heights.Length, $"{string.Join(' ', heights)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADarkLookSharesItsFamilysShapesOnADarkBackground()
 	{
 		foreach (var light in Families)
@@ -98,7 +98,7 @@ public class StmLookTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TextIsReadableAtWcagAa()
 	{
 		var problems = new List<string>();
@@ -128,7 +128,7 @@ public class StmLookTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSemanticClassesAreToldApartByMoreThanHueInEveryLook()
 	{
 		foreach (var look in StmLook.All)
@@ -155,7 +155,7 @@ public class StmLookTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AClassDefWinsOverTheLooksClass()
 	{
 		var svg = XDocument.Parse(SvgDocuments.Checked(Render(StmLook.Calm, LookSpread.SemanticClasses + "  classDef done fill:#ff0000\n")));
@@ -164,7 +164,7 @@ public class StmLookTests
 		Shape(svg, "code").Fill.Should().Be(Declaration(StmLook.Calm.Classes.Single(c => c.Name == "active"), "fill"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachLookTurnsOnTheLabelOptionsAndRoundsSquareOutlines()
 	{
 		foreach (var look in StmLook.All)
@@ -188,7 +188,7 @@ public class StmLookTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NoLookDrawsAFilterOrAGradientButItsSheen()
 	{
 		var problems = new List<string>();
@@ -212,7 +212,7 @@ public class StmLookTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALooksSiteConfigAndFrontMatterStillOverrideIt()
 	{
 		var forest = Mermaid.Default.ResolveStyles("flowchart-v2", new RenderOptions { Look = "calm", SiteConfig = TestLook.Mapping(("theme", MermaidValue.FromString("forest"))) });

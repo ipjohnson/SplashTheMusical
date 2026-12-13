@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class TimelineWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneStatementPerLine()
 	{
 		var document = new TimelineBuilder("History of Social Media Platform")
@@ -33,7 +33,7 @@ public class TimelineWriterTests
 			""".Replace("\r", "", StringComparison.Ordinal));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesTheSpacesOfTheSourceBack()
 	{
 		const string Source = "timeline\n    title History\n    2002 : LinkedIn\n    2004 : Facebook : Google\n    2005 :  spaced  \n";
@@ -42,14 +42,14 @@ public class TimelineWriterTests
 		Mermaid.Default.Write(document!).Should().Be(Source);
 	}
 
-	[Test]
-	[Arguments("a:b")]
-	[Arguments("a#b")]
-	[Arguments(" a")]
-	[Arguments("a\nb")]
-	[Arguments("section x")]
-	[Arguments("%% a")]
-	[Arguments("")]
+	[VerifyTest]
+	[Row("a:b")]
+	[Row("a#b")]
+	[Row(" a")]
+	[Row("a\nb")]
+	[Row("section x")]
+	[Row("%% a")]
+	[Row("")]
 	public void RefusesAPeriodThatReadsAsSomethingElse(string text)
 	{
 		var document = new TimelineBuilder().Period(text, "e").Build();
@@ -59,7 +59,7 @@ public class TimelineWriterTests
 		write.Should().Throw<ArgumentException>();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesAKeywordPeriodThatTakesTheNextLine()
 	{
 		var document = new TimelineBuilder().Period("title").Period("2002").Build();
@@ -69,11 +69,11 @@ public class TimelineWriterTests
 		write.Should().Throw<ArgumentException>().WithMessage("*title*");
 	}
 
-	[Test]
-	[Arguments("x:")]
-	[Arguments("a: b")]
-	[Arguments("a\nb")]
-	[Arguments("")]
+	[VerifyTest]
+	[Row("x:")]
+	[Row("a: b")]
+	[Row("a\nb")]
+	[Row("")]
 	public void RefusesAnEventThatReadsAsSomethingElse(string text)
 	{
 		var document = new TimelineBuilder().Period("2002", text).Build();
@@ -83,7 +83,7 @@ public class TimelineWriterTests
 		write.Should().Throw<ArgumentException>();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesAnEventThatEndsInAColonBeforeAnother()
 	{
 		var document = new TimelineBuilder().Period("2002", "x:", "y").Build();
@@ -93,9 +93,9 @@ public class TimelineWriterTests
 		written.Should().Be("timeline\n    2002: x:: y\n");
 	}
 
-	[Test]
-	[Arguments("a:b")]
-	[Arguments("")]
+	[VerifyTest]
+	[Row("a:b")]
+	[Row("")]
 	public void RefusesASectionThatReadsAsSomethingElse(string text)
 	{
 		var document = new TimelineBuilder().Section(text).Build();
@@ -105,7 +105,7 @@ public class TimelineWriterTests
 		write.Should().Throw<ArgumentException>();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesATitleWithALineBreak()
 	{
 		var document = new TimelineBuilder("a\nb").Build();

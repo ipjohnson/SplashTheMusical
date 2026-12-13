@@ -48,7 +48,7 @@ public class AnimationArchitectureC4Tests
 		  Rel(mail, customer, "Sends e-mails to")
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void AnArchitectureEdgeIsNamedByItsEndsWhicheverSidesItLeavesAndEnters()
 	{
 		var forward = Animate("steps:\n  - travel: hub -> Server |requests|", Architecture).Tracks.Single();
@@ -67,7 +67,7 @@ public class AnimationArchitectureC4Tests
 		]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ArchitectureAutoWalksEachEdgeAndBuildRevealsBreadthFirst()
 	{
 		var auto = Animate("auto", Architecture);
@@ -80,7 +80,7 @@ public class AnimationArchitectureC4Tests
 		shown.Should().Equal(["gateway@0", "hub@1", "gateway-->hub@1", "server@2", "api@2", "hub-->server@2", "db@3", "server-->db@3"], $"{string.Join(", ", shown)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ArchitectureProblemsNameWhatTheDiagramHas()
 	{
 		var unknown = Animate("steps:\n  - show: Databse", Architecture).Problems.Single();
@@ -92,7 +92,7 @@ public class AnimationArchitectureC4Tests
 			.Should().Be("Gateway has no edge to Database. Gateway has edges to hub");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AC4DynamicDiagramPlaysItsRelationsInTheirNumberedOrder()
 	{
 		var auto = Animate("auto", Dynamic);
@@ -104,7 +104,7 @@ public class AnimationArchitectureC4Tests
 		Animate("walk", Dynamic).Steps.Should().Equal(auto.Steps);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AC4DynamicRangeNamesItsRelationsInOrderAndABadOneIsAProblem()
 	{
 		var played = Animate("steps:\n  - play: 1..3\n    mark: { \"2\": warn }", Dynamic);
@@ -122,7 +122,7 @@ public class AnimationArchitectureC4Tests
 		expanded.Should().Contain("- target: \"2\"\n      travel:", expanded);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OtherC4DiagramsNameARelationByItsEndsAndWalkTheirRelations()
 	{
 		Animate("steps:\n  - travel: Customer -> Banking System |Uses|", Context).Tracks.Single().Elements.Select(e => e.Id).Should().Equal(["rel:1"]);
@@ -135,7 +135,7 @@ public class AnimationArchitectureC4Tests
 		auto.Steps.Should().Equal(Animate("walk", Context).Steps);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ArchitectureStepsAndHighlightsPlayInBothOutputs()
 	{
 		var source = Source(
@@ -160,7 +160,7 @@ public class AnimationArchitectureC4Tests
 		SvgDocuments.Checked(animated.FrameAtStep(0));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void C4StepsPlayInBothOutputs()
 	{
 		var source = Source("steps:\n  - play: 1..2\n    mark: { \"2\": warn, c4: fail }\n  - play: 3\n    callout: { at: \"3\", text: one row }\n    focus: [b]", Dynamic);
@@ -180,7 +180,7 @@ public class AnimationArchitectureC4Tests
 		SvgDocuments.Checked(animated.FrameAtStep(1));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void C4HighlightsAndFlowsPlayInBothOutputs()
 	{
 		var source = Source("preset: auto\nhighlights:\n  - node: Banking System\n    as: ok\n  - path: customer -> banking -> mail\n  - flow: banking -> mainframe", Context);
@@ -196,7 +196,7 @@ public class AnimationArchitectureC4Tests
 		SvgDocuments.Checked(svg);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AStillDiagramDrawsNoAnimationMarkup()
 	{
 		foreach (var body in (string[])[Architecture, Dynamic, Context])
@@ -207,7 +207,7 @@ public class AnimationArchitectureC4Tests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AServiceScalesAboutItsIconAndTitleInTheManifest()
 	{
 		var animated = Mermaid.Default.Render(Source("steps:\n  - highlight: Database", Architecture)).Animation!;

@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class C4ParserTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReadsElementsBoundariesRelationsAndUpdates()
 	{
 		var document = Parse("""
@@ -36,16 +36,16 @@ public class C4ParserTests
 		document.Statements.Skip(3).Cast<C4Update>().Select(u => u.Kind).Should().Equal([C4UpdateKind.RelStyle, C4UpdateKind.LayoutConfig]);
 	}
 
-	[Test]
-	[Arguments("C4Context", C4DiagramKind.Context)]
-	[Arguments("C4Container", C4DiagramKind.Container)]
-	[Arguments("C4Component", C4DiagramKind.Component)]
-	[Arguments("C4Dynamic", C4DiagramKind.Dynamic)]
-	[Arguments("C4Deployment", C4DiagramKind.Deployment)]
+	[VerifyTest]
+	[Row("C4Context", C4DiagramKind.Context)]
+	[Row("C4Container", C4DiagramKind.Container)]
+	[Row("C4Component", C4DiagramKind.Component)]
+	[Row("C4Dynamic", C4DiagramKind.Dynamic)]
+	[Row("C4Deployment", C4DiagramKind.Deployment)]
 	public void ReadsEachHeader(string header, C4DiagramKind kind) =>
 		Parse(header + "\nPerson(a, \"A\")\n").Kind.Should().Be(kind);
 
-	[Test]
+	[VerifyTest]
 	public void ReadsArgumentsAsTheLexerSplitsThem()
 	{
 		var document = Parse("C4Context\nPerson(,a, b, \"\",, \"c d\" , $k = \"  v \")\nSystem( , \"x\")\n");
@@ -55,7 +55,7 @@ public class C4ParserTests
 		Values(document.Statements[1]).Should().Equal(["", "x"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnArgumentWithoutQuotesRunsToTheNextComma()
 	{
 		var document = Parse("C4Context\nPerson(a, b)\nSystem(c, \"d\")\n");
@@ -63,7 +63,7 @@ public class C4ParserTests
 		Values(document.Statements.Single()).Should().Equal(["a", "b)\nSystem(c", "d"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AccTitleSetsTheTitleAndTheLastTitleWins()
 	{
 		Parse("C4Context\ntitle  spaced\nPerson(a, \"A\")\n").DiagramTitle.Should().Be(" spaced");
@@ -72,7 +72,7 @@ public class C4ParserTests
 		(document.DiagramTitle, document.AccessibilityTitle, document.AccessibilityDescription).Should().Be((null, null, "many\n  lines"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsABoundaryWithItsBraceOnTheNextLine()
 	{
 		var document = Parse("C4Deployment\nNode(n, \"N\")\n{\nNode_L(m, \"M\")\n{ Container(c, \"C\")\n}\n}\n");
@@ -82,28 +82,28 @@ public class C4ParserTests
 		(node.Kind, inner.Kind, inner.Statements.Count).Should().Be((C4BoundaryKind.Node, C4BoundaryKind.NodeL, 1));
 	}
 
-	[Test]
-	[Arguments("C4Context")]
-	[Arguments("C4Context\n")]
-	[Arguments("C4Context Person(a, \"A\")\n")]
-	[Arguments("C4Context\nPerson(a, \"A\") Person(b, \"B\")\n")]
-	[Arguments("C4Context\nPerson(a, \"A\") %% a comment\nPerson(b, \"B\")\n")]
-	[Arguments("C4Context\nPerson (a, \"A\")\n")]
-	[Arguments("C4Context\nPerson()\n")]
-	[Arguments("C4Context\nPerson\n")]
-	[Arguments("C4Context\nPerson(a, b)\n")]
-	[Arguments("C4Context\nPerson(a, \"A\n")]
-	[Arguments("C4Context\nPerson(a, $k)\n")]
-	[Arguments("C4Context\nPerson(a, \"go direction TB\")\n")]
-	[Arguments("C4Context\ntitle a direction\n  LR\nPerson(a, \"A\")\n")]
-	[Arguments("C4Context\nBoundary(b, \"B\")\nPerson(a, \"A\")\n")]
-	[Arguments("C4Context\nBoundary(b, \"B\") {\n}\n")]
-	[Arguments("C4Context\nBoundary(b, \"B\") { Person(a, \"A\")\n}\n")]
-	[Arguments("C4Context\nBoundary(b, \"B\") {\ntitle t\nPerson(a, \"A\")\n}\n")]
-	[Arguments("C4Context\nBoundary(b, \"B\") {\nPerson(a, \"A\")\n")]
-	[Arguments("C4Context\naccDescr {x}accDescr {y}\n")]
-	[Arguments("C4Context\nPerson(a, \"A\"}\n")]
-	[Arguments("C4Context\nperson(a, \"A\")\n")]
+	[VerifyTest]
+	[Row("C4Context")]
+	[Row("C4Context\n")]
+	[Row("C4Context Person(a, \"A\")\n")]
+	[Row("C4Context\nPerson(a, \"A\") Person(b, \"B\")\n")]
+	[Row("C4Context\nPerson(a, \"A\") %% a comment\nPerson(b, \"B\")\n")]
+	[Row("C4Context\nPerson (a, \"A\")\n")]
+	[Row("C4Context\nPerson()\n")]
+	[Row("C4Context\nPerson\n")]
+	[Row("C4Context\nPerson(a, b)\n")]
+	[Row("C4Context\nPerson(a, \"A\n")]
+	[Row("C4Context\nPerson(a, $k)\n")]
+	[Row("C4Context\nPerson(a, \"go direction TB\")\n")]
+	[Row("C4Context\ntitle a direction\n  LR\nPerson(a, \"A\")\n")]
+	[Row("C4Context\nBoundary(b, \"B\")\nPerson(a, \"A\")\n")]
+	[Row("C4Context\nBoundary(b, \"B\") {\n}\n")]
+	[Row("C4Context\nBoundary(b, \"B\") { Person(a, \"A\")\n}\n")]
+	[Row("C4Context\nBoundary(b, \"B\") {\ntitle t\nPerson(a, \"A\")\n}\n")]
+	[Row("C4Context\nBoundary(b, \"B\") {\nPerson(a, \"A\")\n")]
+	[Row("C4Context\naccDescr {x}accDescr {y}\n")]
+	[Row("C4Context\nPerson(a, \"A\"}\n")]
+	[Row("C4Context\nperson(a, \"A\")\n")]
 	public void RefusesWhatMermaidRefuses(string source)
 	{
 		var mermaid = new Mermaid();
@@ -113,13 +113,13 @@ public class C4ParserTests
 		diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Should().ContainSingle();
 	}
 
-	[Test]
-	[Arguments("C4Context\ntitle only\n")]
-	[Arguments("C4Context\naccDescr {x}Person(a, \"A\")\n")]
-	[Arguments("C4Context\nPerson(a, \"A\")\n%% a comment\nPerson(b, \"B\")\n")]
-	[Arguments("C4Context\nPerson(a, \"A\")\ntitle t\nPerson(b, \"B\")\n")]
-	[Arguments("C4Context\nPerson(a, \"A\",)\n")]
-	[Arguments("C4Context\ntitle a\ntitle b\n\n")]
+	[VerifyTest]
+	[Row("C4Context\ntitle only\n")]
+	[Row("C4Context\naccDescr {x}Person(a, \"A\")\n")]
+	[Row("C4Context\nPerson(a, \"A\")\n%% a comment\nPerson(b, \"B\")\n")]
+	[Row("C4Context\nPerson(a, \"A\")\ntitle t\nPerson(b, \"B\")\n")]
+	[Row("C4Context\nPerson(a, \"A\",)\n")]
+	[Row("C4Context\ntitle a\ntitle b\n\n")]
 	public void AcceptsWhatMermaidAccepts(string source)
 	{
 		var mermaid = new Mermaid();
@@ -128,7 +128,7 @@ public class C4ParserTests
 		document.Should().NotBeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesToDrawARelationToAnUnknownAlias()
 	{
 		var mermaid = new Mermaid();
@@ -144,7 +144,7 @@ public class C4ParserTests
 		global.Should().Throw<MermaidParseException>().Which.Message.Should().Contain("C4 element \"global\" has no intersect function");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReportsTheLineOfAnError()
 	{
 		new Mermaid().TryParse("C4Context\nPerson(a, \"A\")\nPerson(b, \"B\") Person(c, \"C\")\n", out _, out var diagnostics);

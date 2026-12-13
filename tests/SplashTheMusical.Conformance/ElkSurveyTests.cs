@@ -29,7 +29,8 @@ public class ElkSurveyTests
 		"place\troot\t\t0\t0\t0\t0",
 	];
 
-	[Test]
+	[VerifyTest]
+	[AllowNoChecks]
 	public void WritesWhenAsked()
 	{
 		if (Environment.GetEnvironmentVariable(ElkSurvey.WriteVariable) is not { Length: > 0 })
@@ -42,7 +43,7 @@ public class ElkSurveyTests
 		Console.WriteLine($"wrote {ElkSurvey.FilePath}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ShapeCountsEachFeatureOfAGraph()
 	{
 		var shape = ElkSurvey.Shape(ElkRecords.Parse(Graph, "inline"));
@@ -65,7 +66,7 @@ public class ElkSurveyTests
 		shape.Hyperedges.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnAcyclicGraphHasNoCycle()
 	{
 		var shape = ElkSurvey.Shape(ElkRecords.Parse(
@@ -76,7 +77,7 @@ public class ElkSurveyTests
 		shape.Components.Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RenderCountsCasesPerAlgorithmOptionAndType()
 	{
 		var records = ElkRecords.Parse(Graph, "inline");

@@ -17,7 +17,7 @@ public class CoreModuleRenderTests
 
 	private static readonly HashSet<string> Hidden = new(StringComparer.Ordinal) { "defs", "marker", "style", "title", "desc", "metadata", "clipPath", "mask", "symbol" };
 
-	[Test]
+	[VerifyTest]
 	public void EachCoreModuleDrawsAnElementOrRefusesItsType()
 	{
 		var problems = new List<string>();
@@ -51,7 +51,7 @@ public class CoreModuleRenderTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATypeThatIsNotDrawnFailsEveryRenderWithItsNameAndStillParsesAndWrites()
 	{
 		var stm = new Mermaid(modules: [new UndrawnModule()]);

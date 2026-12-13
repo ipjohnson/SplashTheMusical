@@ -15,7 +15,7 @@ public sealed class RrkPreOrderTests
 {
 	private const int MaxReported = 20;
 
-	[Test]
+	[VerifyTest]
 	public void EachLayerAndEachPortListAfterSortByInputModelProcessorIsElksOnEveryFlatCall()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));

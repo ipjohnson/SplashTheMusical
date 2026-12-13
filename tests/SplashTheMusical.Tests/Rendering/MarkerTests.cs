@@ -24,7 +24,7 @@ public class MarkerTests
 		["cubic-control-on-start"] = 0.6,
 	};
 
-	[Test]
+	[VerifyTest]
 	public void TheEndsAreChromiums()
 	{
 		var problems = new List<string>();
@@ -48,18 +48,18 @@ public class MarkerTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
-	[Arguments("auto", "strokeWidth", "cubic")]
-	[Arguments("auto", "userSpaceOnUse", "cubic")]
-	[Arguments("auto-start-reverse", "strokeWidth", "cubic")]
-	[Arguments("auto-start-reverse", "userSpaceOnUse", "quadratic")]
-	[Arguments("172.5", "strokeWidth", "line-zero")]
-	[Arguments("30deg", "userSpaceOnUse", "lines")]
-	[Arguments("auto", "strokeWidth", "lines-zero-last")]
-	[Arguments("auto", "userSpaceOnUse", "line-up-left")]
-	[Arguments("auto", "userSpaceOnUse", "flowchart-edge")]
-	[Arguments("auto", "strokeWidth", "polyline-zero-last")]
-	[Arguments("auto", "userSpaceOnUse", "arc-rotated-large")]
+	[VerifyTest]
+	[Row("auto", "strokeWidth", "cubic")]
+	[Row("auto", "userSpaceOnUse", "cubic")]
+	[Row("auto-start-reverse", "strokeWidth", "cubic")]
+	[Row("auto-start-reverse", "userSpaceOnUse", "quadratic")]
+	[Row("172.5", "strokeWidth", "line-zero")]
+	[Row("30deg", "userSpaceOnUse", "lines")]
+	[Row("auto", "strokeWidth", "lines-zero-last")]
+	[Row("auto", "userSpaceOnUse", "line-up-left")]
+	[Row("auto", "userSpaceOnUse", "flowchart-edge")]
+	[Row("auto", "strokeWidth", "polyline-zero-last")]
+	[Row("auto", "userSpaceOnUse", "arc-rotated-large")]
 	public void TheMarkerIsPlacedTurnedAndScaledAsSvgSays(string orient, string units, string caseName)
 	{
 		const double StrokeWidth = 2.5;
@@ -135,7 +135,7 @@ public class MarkerTests
 		((string?)rect.Attribute("height")).Should().Be("20");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMarkerWithoutAViewBoxHasScaleOneTimesTheStrokeWidth()
 	{
 		var svg = Marked("<marker id=\"m-end\" refX=\"3\" refY=\"4\" markerWidth=\"10\" markerHeight=\"9\" orient=\"auto\"><path d=\"M0,0L6,4L0,8z\"/></marker>", "<path d=\"M0,0L10,0\" stroke-width=\"2\" marker-end=\"url(#m-end)\"/>");
@@ -143,7 +143,7 @@ public class MarkerTests
 		svg.Should().Contain("<clipPath id=\"m-marker-clip-1\"><rect x=\"0\" y=\"0\" width=\"10\" height=\"9\"/></clipPath><g transform=\"translate(10, 0) rotate(0) scale(2) translate(-3, -4)\" clip-path=\"url(#m-marker-clip-1)\"><path d=\"M0,0L6,4L0,8z\"/></g>", $"{svg}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheMarkersColoursComeFromTheRulesAndFromTheMarker()
 	{
 		var rules = new List<CssRule>
@@ -179,7 +179,7 @@ public class MarkerTests
 		((string?)groups[1].Attribute("stroke-width")).Should().Be("1");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheElementsTransformAndOpacityApplyToItsMarkers()
 	{
 		var svg = Marked(
@@ -189,11 +189,11 @@ public class MarkerTests
 		svg.Should().Contain("<g transform=\"translate(5, 6) translate(0, 0) rotate(172.5) scale(1) translate(0, 0)\" clip-path=\"url(#m-marker-clip-1)\" opacity=\"0.5\">", $"{svg}");
 	}
 
-	[Test]
-	[Arguments("<path d=\"M0,0L10,0\" marker-end=\"url(#m-other)\"/>")]
-	[Arguments("<path d=\"M0,0L10,0\" stroke-width=\"0\" marker-end=\"url(#m-end)\"/>")]
-	[Arguments("<path d=\"M0,0L10,0\" display=\"none\" marker-end=\"url(#m-end)\"/>")]
-	[Arguments("<path d=\"\" marker-end=\"url(#m-end)\"/>")]
+	[VerifyTest]
+	[Row("<path d=\"M0,0L10,0\" marker-end=\"url(#m-other)\"/>")]
+	[Row("<path d=\"M0,0L10,0\" stroke-width=\"0\" marker-end=\"url(#m-end)\"/>")]
+	[Row("<path d=\"M0,0L10,0\" display=\"none\" marker-end=\"url(#m-end)\"/>")]
+	[Row("<path d=\"\" marker-end=\"url(#m-end)\"/>")]
 	public void AMarkerThatDrawsNothingIsNotWritten(string element)
 	{
 		var svg = Marked("<marker id=\"m-end\" refX=\"0\" refY=\"0\" orient=\"auto\"><path d=\"M0,0L1,1\"/></marker>", element);
@@ -202,7 +202,7 @@ public class MarkerTests
 		svg.Should().NotContain("clipPath", $"{svg}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MarkerMidThrows()
 	{
 		var writer = new SvgWriter(new System.Buffers.ArrayBufferWriter<byte>(), SvgOutput.Attributes);
@@ -212,15 +212,15 @@ public class MarkerTests
 		Throws<ArgumentException>(() => writer.WriteAttribute("marker-mid", "url(#m-end)"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMarkerAfterAnElementThatNamesItThrows() =>
 		Throws<InvalidOperationException>(() => Marked("", "<path d=\"M0,0L1,0\" marker-end=\"url(#m-end)\"/><marker id=\"m-end\"><path d=\"M0,0L1,1\"/></marker>"));
 
-	[Test]
+	[VerifyTest]
 	public void APathCommandTheReaderDoesNotKnowThrows() =>
 		Throws<FormatException>(() => MarkerEnds.Path("M0,0S10,10,20,0"));
 
-	[Test]
+	[VerifyTest]
 	public void TheStylesheetOutputKeepsTheMarker()
 	{
 		var svg = SvgDocuments.Write(writer =>

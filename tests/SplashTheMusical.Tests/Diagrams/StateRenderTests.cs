@@ -23,7 +23,7 @@ public class StateRenderTests
 		  Idle --> A
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void ACompositeStateIsACompoundNodeThatHoldsItsStates()
 	{
 		// The transition into A crosses Parent's border, so dagre lays out the whole diagram in one graph.
@@ -41,7 +41,7 @@ public class StateRenderTests
 		edges.Should().Contain(("Idle", "A"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACompositeStateWithNoCrossingTransitionIsLaidOutOnItsOwnFirst()
 	{
 		// As in corpus/state/e2e-state-diagram-nightly-check-simplest-composite-state.dagre.txt.
@@ -55,7 +55,7 @@ public class StateRenderTests
 		inputs[1].Nodes[0].Width.Should().BeGreaterThan(inputs[0].Nodes[0].Width);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACompositeStateInsideItselfIsAParseError()
 	{
 		// graphlib's setParent refuses the cycle in mermaid.js too. Crash fuzz source 41109 of seed 1.
@@ -64,7 +64,7 @@ public class StateRenderTests
 		Throws<MermaidParseException>(() => layout()).Message.Should().Contain("Setting P as parent of P would create a cycle");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACompositeStateThatDeclaresItsOwnIdIsOneGroupOutsideElksGraph()
 	{
 		// corpus/state/fuzz-047c5ed6c9d2e9eb. The inner statement changes the group a, whose parent becomes a, so
@@ -83,7 +83,7 @@ public class StateRenderTests
 		(box.Kind + " " + box.Name).Should().Be("group a");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEdgeInsideACompositeStateInsideItselfIsAParseErrorWithElk()
 	{
 		// mermaid.js's findCommonAncestor climbs from f to P, whose parent is P, without end.
@@ -93,7 +93,7 @@ public class StateRenderTests
 		Throws<MermaidParseException>(() => new StateModule().Layout(document, context)).Message.Should().Contain("Setting P as parent of P would create a cycle");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OnlyAnEdgeThatClimbsIntoAParentCycleSendsTheGraphToDagre()
 	{
 		List<FlowNode> nodes =
@@ -111,7 +111,7 @@ public class StateRenderTests
 		GraphDrawing.EdgeClimbsParentCycle([new() { Id = "a", IsGroup = true }, new() { Id = "a", ParentId = "a" }], [new() { Id = "ab", Start = "a", End = "b" }]).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AClimbFollowsEveryParentOfAnId()
 	{
 		List<FlowNode> nodes =
@@ -133,10 +133,10 @@ public class StateRenderTests
 		GraphDrawing.EdgeClimbsParentCycle(acyclic, [new() { Id = "xy", Start = "x", End = "y" }]).Should().BeFalse();
 	}
 
-	[Test]
-	[Arguments("stateDiagram-v2\nnote right of A : hello\n")]
-	[Arguments("stateDiagram-v2\nnote right of A\nend note\n")]
-	[Arguments("stateDiagram-v2\nnote right of A : hello\nA --> B\n")]
+	[VerifyTest]
+	[Row("stateDiagram-v2\nnote right of A : hello\n")]
+	[Row("stateDiagram-v2\nnote right of A\nend note\n")]
+	[Row("stateDiagram-v2\nnote right of A : hello\nA --> B\n")]
 	public void ANoteOnAStateNotYetMetIsAParseError(string source)
 	{
 		// mermaid.js 12.3.0 refuses each of these, as in corpus/state/fuzz-2da412f910397035.
@@ -145,13 +145,13 @@ public class StateRenderTests
 		Throws<MermaidParseException>(() => layout()).Message.Should().Contain("No such shape: undefined. Please check your syntax.");
 	}
 
-	[Test]
-	[Arguments("stateDiagram-v2\nA\nnote right of A\nend note\n")]
-	[Arguments("stateDiagram-v2\nA --> B\nnote right of A : hello\n")]
+	[VerifyTest]
+	[Row("stateDiagram-v2\nA\nnote right of A\nend note\n")]
+	[Row("stateDiagram-v2\nA --> B\nnote right of A : hello\n")]
 	public void ANoteOnAStateMetBeforeIsLaidOut(string source) =>
 		Layout(source).DagreInputs.Count.Should().BeGreaterThan(0);
 
-	[Test]
+	[VerifyTest]
 	public void ConcurrentRegionsAreCompoundNodesInsideTheirState()
 	{
 		// A region no transition leaves is laid out in a graph of its own, and is a leaf of its parent's graph.
@@ -175,7 +175,7 @@ public class StateRenderTests
 		parents[regionOfP!].Should().Be("Active");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheCompositeFrameHoldsItsStatesAndTheOthersAreOutside()
 	{
 		var boxes = Layout(Composite).Boxes().ToDictionary(box => box.Kind + " " + box.Name);
@@ -194,7 +194,7 @@ public class StateRenderTests
 		(idle.Y + idle.Height <= group.Y || idle.Y >= group.Y + group.Height).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSvgDrawsTheStateShapesAndPassesTheSanitizer()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("""
@@ -227,10 +227,10 @@ public class StateRenderTests
 		}
 	}
 
-	[Test]
-	[Arguments("neo", null, "#ffffff", "#000000", "#28253D")]
-	[Arguments("classic", "default", "#ECECFF", "#333333", "#9370DB")]
-	[Arguments("neo", "redux-dark", "#111113", "#cccccc", "#FFFFFF")]
+	[VerifyTest]
+	[Row("neo", null, "#ffffff", "#000000", "#28253D")]
+	[Row("classic", "default", "#ECECFF", "#333333", "#9370DB")]
+	[Row("neo", "redux-dark", "#111113", "#cccccc", "#FFFFFF")]
 	public void TheEndStateIsARingWithAFilledDot(string look, string? theme, string ring, string lineColor, string dot)
 	{
 		// The fills and strokes mermaid.js gives roughjs, as in corpus/state's oracle SVGs of these looks and themes.
@@ -243,10 +243,10 @@ public class StateRenderTests
 		svg.Should().Contain($"<path d=\"M-35,-5 L35,-5 L35,5 L-35,5 Z\" fill=\"{lineColor}\" stroke=\"{lineColor}\" stroke-width=\"1.3\"/>", $"the fork bar is filled with lineColor");
 	}
 
-	[Test]
-	[Arguments("classic", "default", "5")]
-	[Arguments("neo", "redux", "12")]
-	[Arguments("neo", "neo", "3")]
+	[VerifyTest]
+	[Row("classic", "default", "5")]
+	[Row("neo", "redux", "12")]
+	[Row("neo", "neo", "3")]
 	public void TheFramesTakeTheCornersOfTheStylesheet(string look, string theme, string cluster)
 	{
 		// The rx and ry rules of mermaid.js's state stylesheet, which win over the attributes of its shapes.
@@ -261,9 +261,9 @@ public class StateRenderTests
 
 	// insertLookDefs writes the gradient for every layout. The shared neo rules stroke the states and the end state's ring
 	// with it, and the state template's neo rule strokes a composite state's frames with it.
-	[Test]
-	[Arguments("neo", "#0042eb", "#eb0042")]
-	[Arguments("neo-dark", "#0042eb", "#eb0042")]
+	[VerifyTest]
+	[Row("neo", "#0042eb", "#eb0042")]
+	[Row("neo-dark", "#0042eb", "#eb0042")]
 	public void TheNeoThemeWritesTheGradientTheNodesAreStrokedWith(string theme, string start, string stop)
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(
@@ -276,7 +276,7 @@ public class StateRenderTests
 		svg.Should().Contain(";stroke:url(#mermaid-gradient);stroke-width:");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AThemeWithoutUseGradientWritesNoGradientAndScopesItsShadow()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(

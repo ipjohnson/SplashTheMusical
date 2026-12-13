@@ -10,7 +10,7 @@ public class LineJumpsTests
 
 	private static LineJumps.Edge Vertical(double x = 50) => new("v", [new(x, 0), new(x, 100)], "linear", null, null);
 
-	[Test]
+	[VerifyTest]
 	public void TheHorizontalSegmentJumpsTheVerticalOne()
 	{
 		var crossings = LineJumps.FindEdgeIntersections([Vertical(), Horizontal()]);
@@ -20,7 +20,7 @@ public class LineJumpsTests
 		crossings[0].T.Should().Be(0.5);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnArcHopsTheCrossingInTheSegmentsDirection()
 	{
 		var paths = LineJumps.Apply([Horizontal(), Vertical()], 6, gap: false);
@@ -28,15 +28,15 @@ public class LineJumpsTests
 		paths["h"].Should().Be("M0,50 L44,50 A6,6 0 0 1 56,50 L100,50");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AGapBreaksTheLine() =>
 		LineJumps.Apply([Horizontal(), Vertical()], 6, gap: true)["h"].Should().Be("M0,50 L44,50 M56,50 L100,50");
 
-	[Test]
+	[VerifyTest]
 	public void TheEndMarkerPullsTheEndBack() =>
 		LineJumps.Apply([Horizontal(end: "arrow_point"), Vertical()], 6, gap: false)["h"].Should().Be("M0,50 L44,50 A6,6 0 0 1 56,50 L96,50");
 
-	[Test]
+	[VerifyTest]
 	public void AHopTooCloseToTheEndIsDropped()
 	{
 		// 4 from the end leaves room for a hop of 2, under 0.6 of the radius.
@@ -44,7 +44,7 @@ public class LineJumpsTests
 		paths["h"].Should().Be("M0,50 L100,50");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACrossingInsideARoundedCornerIsNotAHop()
 	{
 		LineJumps.Edge bend = new("b", [new(0, 80), new(40, 80), new(40, 120)], "rounded", null, null);
@@ -52,7 +52,7 @@ public class LineJumpsTests
 		LineJumps.FindEdgeIntersections([bend, line]).Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARoundedEdgeKeepsItsCornersAroundAHop()
 	{
 		LineJumps.Edge bend = new("b", [new(0, 50), new(100, 50), new(100, 150)], "rounded", null, null);
@@ -60,7 +60,7 @@ public class LineJumpsTests
 		paths["b"].Should().Be("M0,50 L44,50 A6,6 0 0 1 56,50 L92.929,50 Q100,50 100,57.071 L100,150");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEndpointMeetingIsNoCrossingAndASmoothCurveIsLeftAlone()
 	{
 		LineJumps.Edge touching = new("t", [new(50, 50), new(50, 100)], "linear", null, null);

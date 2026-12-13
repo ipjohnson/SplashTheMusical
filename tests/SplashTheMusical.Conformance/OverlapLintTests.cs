@@ -4,7 +4,7 @@ public class OverlapLintTests
 {
 	private static readonly Rect Canvas = new(0, 0, 500, 500);
 
-	[Test]
+	[VerifyTest]
 	public void EachCheckFindsItsOverlap()
 	{
 		Box[] boxes =
@@ -32,7 +32,7 @@ public class OverlapLintTests
 		);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NestedNodesNestedGroupsTouchingBoxesAndUnlintedKindsAreNotOverlaps()
 	{
 		Box[] boxes =
@@ -50,7 +50,7 @@ public class OverlapLintTests
 		vennFindings.Should().BeEmpty($"{string.Join('\n', vennFindings)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OnlyKeepsTheFindingsTheOtherSideLacksAsAMultiset()
 	{
 		var a = new Finding(OverlapLint.LabelOverNode, "x");
@@ -61,7 +61,7 @@ public class OverlapLintTests
 		LineAssert.Equal(only.Select(f => f.Line), a.Line, b.Line);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryCorpusTypeHasRolesAndEveryRoleNamesAKindItsBoxesUse()
 	{
 		var corpus = CorpusCheck.CorpusRoot;

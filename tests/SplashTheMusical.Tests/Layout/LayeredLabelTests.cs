@@ -49,7 +49,7 @@ public class LayeredLabelTests
 
 	private static string Round(double value) => Math.Round(value, 2).ToString(CultureInfo.InvariantCulture);
 
-	[Test]
+	[VerifyTest]
 	public void RoutesASelfLoopOnTheSideBeforeItsNode()
 	{
 		// self-loop.txt, layout 1.
@@ -59,7 +59,7 @@ public class LayeredLabelTests
 		Points(layout, "e1").Should().Be("32,29.33 12,29.33 12,34.67 32,34.67");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NestsTheLoopsOfOneNodeInModelOrder()
 	{
 		// self-loop.txt, layout 2.
@@ -69,7 +69,7 @@ public class LayeredLabelTests
 		Points(layout, "e1").Should().Be("52,27.2 12,27.2 12,36.8 52,36.8");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StacksTheLabelsOfASelfLoopBesideIt()
 	{
 		// labels.txt, layout 3: the stack of three labels is longer than the node, which moves down by the difference's half.
@@ -80,7 +80,7 @@ public class LayeredLabelTests
 		Labels(layout, "e0").Should().Be("12,12 40x21; 46,33 6x16.5; 24,49.5 28x28.5");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PutsTheLabelOfALongEdgeOnItsFirstDummyOfTwo()
 	{
 		// labels.txt, layout 1.
@@ -89,7 +89,7 @@ public class LayeredLabelTests
 		Labels(layout, "e3").Should().Be("112,101.5 50x21");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void CentresALabelOnItsLayerWithTheHeadLabelsOfItsNodes()
 	{
 		// labels.txt, layout 2: the layer of b starts with e0's head label, and e2's label is centred on both.
@@ -100,7 +100,7 @@ public class LayeredLabelTests
 		Labels(layout, "e2").Should().Be("112,117.75 50x21");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StacksHeadLabelsThatWouldOverlap()
 	{
 		// labels.txt, layout 4: the two ends on c are 3.33 apart, so e1's head label sits beyond e0's.
@@ -111,7 +111,7 @@ public class LayeredLabelTests
 		Labels(layout, "e1").Should().Be("98.67,92 16x28.5");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PlacesLabelsAndLoopsOfAGraphLaidOutRight()
 	{
 		// labels.txt, layout 5.
@@ -123,7 +123,7 @@ public class LayeredLabelTests
 		Labels(layout, "e1").Should().Be("227,12 30x21");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GivesALabelWithoutASizeTheEmptyBox()
 	{
 		var layout = Lay([Node("a"), Node("b")], Edge("e0", "a", "b", Centre(0, 0)), Edge("e1", "a", "a", Centre(0, 0)));
@@ -132,7 +132,7 @@ public class LayeredLabelTests
 		Labels(layout, "e1").Should().Be("0,0 0x0");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StacksEndLabelsOnlyWhereTheyOverlap()
 	{
 		var offsets = SplashTheMusical.Layout.Layered.Labels.Stack([(0, 10, 20), (20, 10, 20), (5, 10, 15), (8, 4, 6)]);

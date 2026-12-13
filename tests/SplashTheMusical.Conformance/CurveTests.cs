@@ -12,11 +12,11 @@ public class CurveTests
 {
 	private static readonly string[] Lines = File.ReadAllLines(Path.Combine(CorpusCheck.CorpusRoot, "curves.txt"));
 
-	[Test]
+	[VerifyTest]
 	public void TheFileIsFromThePinnedMermaid() =>
 		Lines[1].Should().Be("# mermaid " + CorpusCheck.PinnedMermaid());
 
-	[Test]
+	[VerifyTest]
 	public void TheCurvesAreTheSchemasCurveValues()
 	{
 		var schema = Records("curve-name").Select(fields => fields[1]).ToArray();
@@ -25,7 +25,7 @@ public class CurveTests
 		Enum.GetValues<Curve>().Should().HaveCount(schema.Length);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryCurveWritesD3sPath()
 	{
 		var problems = new List<string>();
@@ -54,7 +54,7 @@ public class CurveTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryEdgePathMatchesInsertEdge()
 	{
 		var problems = new List<string>();
@@ -74,7 +74,7 @@ public class CurveTests
 		count.Should().BeGreaterThanOrEqualTo(1000);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void JsMathGivesV8sResults()
 	{
 		var problems = new List<string>();
@@ -107,7 +107,7 @@ public class CurveTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheMarkerOffsetsAreMermaids()
 	{
 		Offsets(MarkerOffsets.Line).Should().Be(Offsets(Records("marker-offset")));

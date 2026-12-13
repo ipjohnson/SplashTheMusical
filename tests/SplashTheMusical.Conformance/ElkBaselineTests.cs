@@ -2,7 +2,8 @@ namespace SplashTheMusical.Conformance;
 
 public class ElkBaselineTests
 {
-	[Test]
+	[VerifyTest]
+	[AllowNoChecks]
 	public void WritesWhenAsked()
 	{
 		if (Environment.GetEnvironmentVariable(ElkBaseline.WriteVariable) is not { Length: > 0 })
@@ -20,7 +21,7 @@ public class ElkBaselineTests
 		Console.WriteLine($"wrote {ElkBaseline.FilePath} and {ElkBaseline.FailuresPath}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSugiyamaVersionIsThePinnedOne()
 	{
 		var props = File.ReadAllText(Path.Combine(CorpusCheck.RepositoryRoot, "Directory.Packages.props"));
@@ -29,7 +30,7 @@ public class ElkBaselineTests
 	}
 
 	/// <summary>No project under src references Mermaider, and only SplashTheMusical.Layout.Sugiyama references its <c>Sugiyama</c> package.</summary>
-	[Test]
+	[VerifyTest]
 	public void OnlyTheSugiyamaLayoutReferencesMermaidersPackages()
 	{
 		var src = Path.Combine(CorpusCheck.RepositoryRoot, "src");
@@ -45,7 +46,7 @@ public class ElkBaselineTests
 		references.Should().BeEmpty($"{string.Join('\n', references)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheComparisonNamesTheMeasuresSugiyamaPassesMoreAndLessOften()
 	{
 		var pass = new ElkLayoutScore(null, null, null, null);
@@ -82,7 +83,7 @@ public class ElkBaselineTests
 		lines.Should().Contain("| flowchart | 2 | 100.0% (2 of 2) | 100.0% (2 of 2) | 100.0% (2 of 2) | 100.0% (2 of 2) | 100.0% (2 of 2) |", $"{string.Join('\n', lines)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheFailuresNameTheFirstMeasureEachCaseFails()
 	{
 		var scores = new[]

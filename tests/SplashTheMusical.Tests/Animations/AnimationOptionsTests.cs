@@ -18,7 +18,7 @@ public class AnimationOptionsTests
 
 	private static readonly AnimationOptions Refuse = new() { OnProblem = AnimationProblemMode.Refuse };
 
-	[Test]
+	[VerifyTest]
 	public void TheDefaultsDropProblemsAndPlayOnLoad()
 	{
 		var options = AnimationOptions.Default;
@@ -29,7 +29,7 @@ public class AnimationOptionsTests
 		new RenderOptions().Animation.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DropAddsEachProblemToTheDiagnosticsWithItsCode()
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -44,7 +44,7 @@ public class AnimationOptionsTests
 		diagnostic.Message.Should().EndWith("(did you mean 'Client'?)");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefuseOnTheRenderThrowsOnTheFirstError()
 	{
 		var document = Mermaid.Default.Parse(Broken);
@@ -54,7 +54,7 @@ public class AnimationOptionsTests
 		Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg(Broken, new RenderOptions { Animation = Refuse }));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefuseOnTheInstanceRefusesTheParse()
 	{
 		var mermaid = new Mermaid(new MermaidOptions { Animation = Refuse });
@@ -65,7 +65,7 @@ public class AnimationOptionsTests
 		dropped.Should().StartWith("<svg");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefuseKeepsWarnings()
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -74,7 +74,7 @@ public class AnimationOptionsTests
 		(diagnostics.Single() is { Code: "STM-A007", Severity: DiagnosticSeverity.Warning }).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADisabledAnimationReportsAndRefusesNothing()
 	{
 		var disabled = new AnimationOptions { Enabled = false, OnProblem = AnimationProblemMode.Refuse };
@@ -87,7 +87,7 @@ public class AnimationOptionsTests
 		document.Animation!.Problems.Should().HaveCount(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADocumentWithoutProblemsDrawsInTheAttributeOutputAsWithoutTheBlock()
 	{
 		var animated = Source("tracks:\n  - target: API\n    opacity: [{ at: 0s, value: 0 }]", Body);

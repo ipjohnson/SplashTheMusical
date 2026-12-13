@@ -17,9 +17,9 @@ public class DagreLimitTests
 	/// <see cref="Runs"/> layouts is held to the deadline, so load from outside the test run does not fail it. CI's
 	/// Windows job, whose Debug build took 34.8 s here, leaves out the <c>Deadline</c> category.
 	/// </summary>
-	[Test]
-	[NotInParallel]
-	[Category("Deadline")]
+	[VerifyTest]
+	[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
+	[Trait("Category", "Deadline")]
 	public void LaysOutFiveThousandNodesInsideTheDefaultDeadline()
 	{
 		var input = DagreGraphs.Flowchart(5_000);

@@ -10,22 +10,22 @@ public class EdgeAnimationTests
 {
 	private static readonly string[] Kinds = ["edge-animation", "edge-plays", "class-plays", "edge-step-dot", "edge-step-highlight", "media-rule", "edge-step-badge"];
 
-	[Test]
-	[Arguments("flowchart/docs-flowchart-087")]
-	[Arguments("flowchart/docs-flowchart-088")]
-	[Arguments("flowchart/docs-flowchart-089")]
-	[Arguments("flowchart/docs-flowchart-090")]
-	[Arguments("flowchart/docs-flowchart-091")]
-	[Arguments("flowchart/e2e-flowchart-nightly-check-classic-03-40-should-add-edge-animation")]
-	[Arguments("flowchart/e2e-flowchart-nightly-check-handdrawn-03-fdh49-should-add-edge-animation")]
-	[Arguments("flowchart/parser-flow-node-data-030")]
-	[Arguments("flowchart/parser-flow-node-data-031")]
-	[Arguments("flowchart/parser-flow-node-data-032")]
-	[Arguments("flowchart/parser-flow-node-data-033")]
-	[Arguments("flowchart/parser-flow-node-data-035")]
-	[Arguments("flowchart/stm-edge-animation-classdef")]
-	[Arguments("flowchart/stm-edge-step-dagre")]
-	[Arguments("flowchart/stm-edge-step-numbers")]
+	[VerifyTest]
+	[Row("flowchart/docs-flowchart-087")]
+	[Row("flowchart/docs-flowchart-088")]
+	[Row("flowchart/docs-flowchart-089")]
+	[Row("flowchart/docs-flowchart-090")]
+	[Row("flowchart/docs-flowchart-091")]
+	[Row("flowchart/e2e-flowchart-nightly-check-classic-03-40-should-add-edge-animation")]
+	[Row("flowchart/e2e-flowchart-nightly-check-handdrawn-03-fdh49-should-add-edge-animation")]
+	[Row("flowchart/parser-flow-node-data-030")]
+	[Row("flowchart/parser-flow-node-data-031")]
+	[Row("flowchart/parser-flow-node-data-032")]
+	[Row("flowchart/parser-flow-node-data-033")]
+	[Row("flowchart/parser-flow-node-data-035")]
+	[Row("flowchart/stm-edge-animation-classdef")]
+	[Row("flowchart/stm-edge-step-dagre")]
+	[Row("flowchart/stm-edge-step-numbers")]
 	public void StmAnimatesTheEdgesAsMermaidJsDoes(string name)
 	{
 		var oracle = OracleFiles.Read(CorpusCheck.CorpusRoot, name);
@@ -36,12 +36,12 @@ public class EdgeAnimationTests
 		comparison[Level.L2].Outcome.Should().Be(Outcome.Pass, $"{string.Join('\n', comparison[Level.L2].Differences)}");
 	}
 
-	[Test]
-	[Arguments("flowchart/docs-flowchart-087", " edge-animation-fast\"", "\"", "edge-animation")]
-	[Arguments("flowchart/docs-flowchart-089", "running dash", "running edge-animation-frame", "edge-plays")]
-	[Arguments("flowchart/docs-flowchart-091", "begin=\"0.5s;", "begin=\"0s;", "edge-step-dot")]
-	[Arguments("flowchart/docs-flowchart-091", "stroke-opacity=\"0.6\"", "stroke-opacity=\"1\"", "edge-step-highlight")]
-	[Arguments("flowchart/docs-flowchart-091", "@media (prefers-reduced-motion: reduce)", "@media print", "media-rule")]
+	[VerifyTest]
+	[Row("flowchart/docs-flowchart-087", " edge-animation-fast\"", "\"", "edge-animation")]
+	[Row("flowchart/docs-flowchart-089", "running dash", "running edge-animation-frame", "edge-plays")]
+	[Row("flowchart/docs-flowchart-091", "begin=\"0.5s;", "begin=\"0s;", "edge-step-dot")]
+	[Row("flowchart/docs-flowchart-091", "stroke-opacity=\"0.6\"", "stroke-opacity=\"1\"", "edge-step-highlight")]
+	[Row("flowchart/docs-flowchart-091", "@media (prefers-reduced-motion: reduce)", "@media print", "media-rule")]
 	public void ADrawingThatAnimatesOtherwiseFailsL1(string name, string find, string replace, string kind)
 	{
 		var source = File.ReadAllText(Path.Combine(CorpusCheck.CorpusRoot, name + ".mmd"));

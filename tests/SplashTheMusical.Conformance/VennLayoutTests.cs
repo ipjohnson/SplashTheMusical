@@ -16,11 +16,11 @@ public class VennLayoutTests
 
 	private static readonly IReadOnlyList<RecordedCase> Cases = Parse(Lines);
 
-	[Test]
+	[VerifyTest]
 	public void TheFileIsFromThePinnedMermaid() =>
 		Lines[1].Should().Be("# mermaid " + CorpusCheck.PinnedMermaid());
 
-	[Test]
+	[VerifyTest]
 	public void EveryAcceptedVennCaseHasALayout()
 	{
 		var folder = Path.Combine(CorpusCheck.CorpusRoot, "venn");
@@ -34,7 +34,7 @@ public class VennLayoutTests
 		accepted.Length.Should().BeGreaterThan(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheChartGivesVennJsCirclesAndTextCentres()
 	{
 		var problems = new List<string>();
@@ -61,7 +61,7 @@ public class VennLayoutTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(20))}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheLayoutGivesVennJsCirclesAndTextCentres()
 	{
 		var problems = new List<string>();
@@ -94,7 +94,7 @@ public class VennLayoutTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(20))}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheFileCoversFourSetsAndMore()
 	{
 		var most = Cases.Max(c => c.Areas.Count(a => a.Sets.Count == 1));

@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class VennWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesTextsUnderTheirSubsetAndTheOthersAfterTheSubsets()
 	{
 		var document = new VennBuilder("Team overlap")
@@ -36,18 +36,18 @@ public class VennWriterTests
 		VerifyEquivalent((VennDocument)Mermaid.Default.Parse(Mermaid.Default.Write(document)), document);
 	}
 
-	[Test]
-	[Arguments("A1", "A1")]
-	[Arguments("my-set_2", "my-set_2")]
-	[Arguments("a b", "\"a b\"")]
-	[Arguments("set", "\"set\"")]
-	[Arguments("Union-x", "\"Union-x\"")]
-	[Arguments("title", "\"title\"")]
-	[Arguments("settings", "settings")]
-	[Arguments("5", "\"5\"")]
-	[Arguments("Café", "\"Café\"")]
-	[Arguments("a #35; b", "\"a #35; b\"")]
-	[Arguments("", "\"\"")]
+	[VerifyTest]
+	[Row("A1", "A1")]
+	[Row("my-set_2", "my-set_2")]
+	[Row("a b", "\"a b\"")]
+	[Row("set", "\"set\"")]
+	[Row("Union-x", "\"Union-x\"")]
+	[Row("title", "\"title\"")]
+	[Row("settings", "settings")]
+	[Row("5", "\"5\"")]
+	[Row("Café", "\"Café\"")]
+	[Row("a #35; b", "\"a #35; b\"")]
+	[Row("", "\"\"")]
 	public void QuotesIdsTheLexerWouldReadOtherwise(string id, string written)
 	{
 		var document = new VennBuilder().Set(id).Text([id], id).Build();
@@ -57,18 +57,18 @@ public class VennWriterTests
 		(parsed.Subsets[0].Sets[0], parsed.Texts[0].Id).Should().Be((id, id));
 	}
 
-	[Test]
-	[Arguments("red", "red")]
-	[Arguments("#ff6b6b", "#ff6b6b")]
-	[Arguments("1 px solid", "1 px solid")]
-	[Arguments("rgba(1, 2, 3, 0.5)", "rgba(1, 2, 3, 0.5)")]
-	[Arguments("1px", "\"1px\"")]
-	[Arguments("#ff6b6bzz", "\"#ff6b6bzz\"")]
-	[Arguments("a  b", "\"a  b\"")]
-	[Arguments("text", "\"text\"")]
-	[Arguments("title", "\"title\"")]
-	[Arguments("a;b", "\"a;b\"")]
-	[Arguments("", "\"\"")]
+	[VerifyTest]
+	[Row("red", "red")]
+	[Row("#ff6b6b", "#ff6b6b")]
+	[Row("1 px solid", "1 px solid")]
+	[Row("rgba(1, 2, 3, 0.5)", "rgba(1, 2, 3, 0.5)")]
+	[Row("1px", "\"1px\"")]
+	[Row("#ff6b6bzz", "\"#ff6b6bzz\"")]
+	[Row("a  b", "\"a  b\"")]
+	[Row("text", "\"text\"")]
+	[Row("title", "\"title\"")]
+	[Row("a;b", "\"a;b\"")]
+	[Row("", "\"\"")]
 	public void QuotesStyleValuesTheLexerWouldReadOtherwise(string value, string written)
 	{
 		var document = new VennBuilder().Set("A").Style(["A"], ("fill", value)).Build();
@@ -78,7 +78,7 @@ public class VennWriterTests
 		parsed.Styles[0].Properties[0].Value.Should().Be(value);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesSizesInFullAndEmptyLabelsAsASpace()
 	{
 		var document = new VennBuilder()
@@ -96,7 +96,7 @@ public class VennWriterTests
 		double.IsNegative(parsed.Subsets[0].Size!.Value).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesWhatCannotBeReadBack()
 	{
 		VennDocument[] documents =

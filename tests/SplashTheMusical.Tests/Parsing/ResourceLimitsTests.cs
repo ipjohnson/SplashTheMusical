@@ -61,7 +61,7 @@ public class ResourceLimitsTests
 		nameof(ResourceLimits.MaxAnimationDuration),
 	];
 
-	[Test]
+	[VerifyTest]
 	public void EveryLimitHasACase()
 	{
 		var limits = typeof(ResourceLimits).GetProperties()
@@ -71,7 +71,7 @@ public class ResourceLimitsTests
 		VerifyEquivalent(Exceeding.Keys.ToHashSet(), limits.ToHashSet());
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachLimitThrowsWhenExceeded()
 	{
 		foreach (var (name, action) in Exceeding)
@@ -80,7 +80,8 @@ public class ResourceLimitsTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
+	[AllowNoChecks]
 	public void ALimitIsNotExceededAtItsValue()
 	{
 		var limits = new ResourceLimits { MaxInputLength = 3, MaxLines = 1, MaxLineLength = 3, MaxElements = 1 };
@@ -91,7 +92,7 @@ public class ResourceLimitsTests
 		guard.Elements(1, cursor);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheExceptionIsAParseExceptionWithThePosition()
 	{
 		var exception = Throws<MermaidParseException>(Exceeding[nameof(ResourceLimits.MaxLines)]);
@@ -104,7 +105,7 @@ public class ResourceLimitsTests
 			"3:2: error: Resource limit exceeded. MaxLines: 3 > 2. Raise the limit, or use ResourceLimits.Unlimited for trusted input.");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheDefaultsAreMermaiders()
 	{
 		var limits = ResourceLimits.Default;
@@ -119,7 +120,7 @@ public class ResourceLimitsTests
 		limits.TimeProvider.Should().BeSameAs(TimeProvider.System);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void UnlimitedTurnsEveryLimitOff()
 	{
 		var limits = ResourceLimits.Unlimited;

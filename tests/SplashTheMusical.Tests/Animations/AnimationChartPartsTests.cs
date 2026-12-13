@@ -105,7 +105,7 @@ public class AnimationChartPartsTests
 		    focus: Homes
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void ATreemapNamesTilesAndSectionsByNameAndNumber()
 	{
 		var animation = Animate("steps:\n  - show: [Phones, tile:3, section:2]\n  - highlight: Services", Treemap);
@@ -119,7 +119,7 @@ public class AnimationChartPartsTests
 		Shown(Animate("build", Treemap)).Should().Equal(["tile:1 section:1 section:2", "tile:2", "tile:3 section:3", "tile:4", "tile:5"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATreemapAutoRingsItsBiggestTile()
 	{
 		Tracks(Animate("auto", Treemap),
@@ -128,7 +128,7 @@ public class AnimationChartPartsTests
 		Animate("highlights: [lowest]", Treemap).Tracks.Select(t => t.Target).Distinct().Should().Equal(["tile:4"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AVennDiagramNamesSetsAndOverlaps()
 	{
 		var animation = Animate("steps:\n  - show: [Desirable, Buildable, Desirable&Viable, set:3, overlap:2]", Venn);
@@ -147,7 +147,7 @@ public class AnimationChartPartsTests
 		Shown(Animate("build", Venn)).Should().Equal(["Desirable", "Feasible", "Viable", "Desirable&Feasible", "Feasible&Viable", "Desirable&Viable"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AVennAutoRingsTheLabelledOverlapsElseTheBiggestSet()
 	{
 		Animate("auto", Venn).Tracks.Where(t => t.Property == AnimationProperty.Role).Select(t => t.Target).Should().Equal(["Desirable&Feasible", "Feasible&Viable"]);
@@ -157,7 +157,7 @@ public class AnimationChartPartsTests
 		Animate("highlights: [lowest]", "venn-beta\n  set A: 10\n  set B: 30\n  union A,B: 2\n").Tracks.Select(t => t.Target).Distinct().Should().Equal(["A"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFocusOnAVennOverlapLightsItsRegionInBothOutputs()
 	{
 		var source = Source("steps:\n  - highlight: Desirable\n  - focus: Buildable\n  - focus: Viable", Venn);
@@ -189,7 +189,7 @@ public class AnimationChartPartsTests
 				&& !e.Ancestors().Any(a => (string?)a.Attribute("opacity") == "0")).SelectMany(e => e.Elements().Where(p => p.Name.LocalName == "path"))];
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APacketFieldIsEveryPieceOfItsBlock()
 	{
 		var animation = Animate("steps:\n  - show: [Source Port, field:17]\n  - highlight: field:3..field:4", Packet);
@@ -218,7 +218,7 @@ public class AnimationChartPartsTests
 		Animate("highlights: [lowest]", Packet).Tracks.Select(t => t.Target).Distinct().Should().Equal(["field:7", "field:8", "field:9", "field:10", "field:11", "field:12"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASankeyRouteNamesFlowsByTheirEndsAndValue()
 	{
 		var animation = Animate("steps:\n  - travel: Coal -> Electricity -> Homes\n  - highlight: Electricity -> Industry |20|", Sankey);
@@ -236,7 +236,7 @@ public class AnimationChartPartsTests
 		Shown(Animate("build", Sankey)).Should().Equal(["Coal Gas", "Electricity Industry link:1 link:2 link:5", "Homes link:3 link:4"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASankeyAutoFlowsEveryFlowAndPointLightsItsBiggest()
 	{
 		var auto = Animate("auto", Sankey);
@@ -250,7 +250,7 @@ public class AnimationChartPartsTests
 			"Electricity-->Homes travel 2s+2s until 4s");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TraceLightsEveryFlowOnAWayBetweenTwoNodes()
 	{
 		var animation = Animate("steps:\n  - trace: Gas -> Industry\n  - trace: Coal -> Homes", Sankey);
@@ -273,11 +273,11 @@ public class AnimationChartPartsTests
 		problem.Message.Should().Be("the treemap has no links for trace to follow: write focus or highlight");
 	}
 
-	[Test]
-	[Arguments("treemap")]
-	[Arguments("venn")]
-	[Arguments("packet")]
-	[Arguments("sankey")]
+	[VerifyTest]
+	[Row("treemap")]
+	[Row("venn")]
+	[Row("packet")]
+	[Row("sankey")]
 	public void EachTypeBuildsToItsStill(string type)
 	{
 		var source = Source("build", Diagram(type));
@@ -296,11 +296,11 @@ public class AnimationChartPartsTests
 		hidden[^1].Should().Be(HiddenLayers(XDocument.Parse(still)));
 	}
 
-	[Test]
-	[Arguments("treemap", "tile:3~mark-0")]
-	[Arguments("venn", "Viable~mark-0")]
-	[Arguments("packet", "field:2~mark-0")]
-	[Arguments("sankey", "Industry~mark-0")]
+	[VerifyTest]
+	[Row("treemap", "tile:3~mark-0")]
+	[Row("venn", "Viable~mark-0")]
+	[Row("packet", "field:2~mark-0")]
+	[Row("sankey", "Industry~mark-0")]
 	public void BothOutputsPlayTheStory(string type, string mark)
 	{
 		var source = Source(Story(type), Diagram(type));
@@ -330,11 +330,11 @@ public class AnimationChartPartsTests
 		XDocument.Parse(frames[1]).Descendants().Count(e => (string?)e.Attribute("opacity") == "0.25").Should().BeGreaterThan(0);
 	}
 
-	[Test]
-	[Arguments("treemap")]
-	[Arguments("venn")]
-	[Arguments("packet")]
-	[Arguments("sankey")]
+	[VerifyTest]
+	[Row("treemap")]
+	[Row("venn")]
+	[Row("packet")]
+	[Row("sankey")]
 	public void EachTypeTakesAutoAndHighlights(string type)
 	{
 		foreach (var block in (string[])["auto", "highlights:\n  - biggest\n  - { lowest: true, as: fail }"])

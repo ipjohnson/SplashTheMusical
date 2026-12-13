@@ -17,7 +17,7 @@ public class RadarRenderTests
 {
 	private const string ThreeAxes = "radar-beta\n  axis A, B, C\n  curve c{1, 2, 3}\n";
 
-	[Test]
+	[VerifyTest]
 	public void TheFrameIsTheConfigsSizeAndMargins()
 	{
 		var layout = Layout(ThreeAxes);
@@ -38,7 +38,7 @@ public class RadarRenderTests
 		sized.TitleY.Should().Be(-250);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AxesAndLabelsAreRenderersToTheBit()
 	{
 		// renderer.ts's drawAxes in Node 22 on axes A, B and C.
@@ -49,7 +49,7 @@ public class RadarRenderTests
 			"-259.80762113533154,150.0000000000001 -276.26210380723586,159.5000000000001 end hanging"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACircleGraticuleClosesTheCurveWithTension()
 	{
 		// renderer.ts's closedRoundCurve in Node 22 on the values 1, 2 and 3 of 3.
@@ -58,7 +58,7 @@ public class RadarRenderTests
 		new RadarCurvePath(layout.Curves[0].Points, layout.CurveTension).ToString().Should().Be("M6.123233995736766e-15,-100 C73.61215932167728,-108.50000000000003 217.37237634989413,57.49999999999995 173.20508075688775,99.99999999999997 C129.03778516388138,142.5 -230.36275740666062,184.0000000000001 -259.80762113533154,150.0000000000001 C-289.25248486400244,116.00000000000011 -73.61215932167728,-91.49999999999997 6.123233995736766e-15,-100 Z");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APolygonGraticuleDrawsPolygons()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("radar-beta\n  axis A, B, C\n  curve c{1, 2, 3}\n  graticule polygon\n  ticks 2\n"));
@@ -68,7 +68,7 @@ public class RadarRenderTests
 		svg.Should().NotContain("<circle");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APolygonGraticuleWithoutAxesDrawsNothing()
 	{
 		foreach (var output in new[] { SvgOutput.Stylesheet, SvgOutput.Attributes })
@@ -80,7 +80,7 @@ public class RadarRenderTests
 		Layout("radar-beta\n  graticule polygon\n").Rings.Should().HaveCount(5);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ValuesAreClippedToMinAndMax()
 	{
 		var layout = Layout("radar-beta\n  axis A, B, C, D\n  curve c{0, 5, 10, 20}\n  min 5\n  max 10\n");
@@ -88,7 +88,7 @@ public class RadarRenderTests
 		RadarLayoutStep.RelativeRadius(7.5, 5, 10, 300).Should().Be(150);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WithoutMaxTheLargestValueIsTheEdge()
 	{
 		var layout = Layout("radar-beta\n  axis A, B\n  curve a{1, 4}\n  curve b{2, 8}\n");
@@ -96,7 +96,7 @@ public class RadarRenderTests
 		Math.Abs(layout.Curves[0].Points[1].Y - 150).Should().BeLessThan(1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TicksAreAtMost32()
 	{
 		Layout(ThreeAxes + "  ticks 50\n").Rings.Should().HaveCount(32);
@@ -105,7 +105,7 @@ public class RadarRenderTests
 		fractional.Rings.Should().Equal([120, 240, 360]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACurveWithoutAValuePerAxisIsNotDrawnButKeepsItsLegend()
 	{
 		var layout = Layout("radar-beta\n  axis A, B, C\n  curve short{1, 2}\n  curve full[\"Full\"]{1, 2, 3}\n");
@@ -114,7 +114,7 @@ public class RadarRenderTests
 		layout.Legend.Select(e => (e.At.X, e.At.Y)).Should().Equal([(262.5, -262.5), (262.5, -242.5)]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ShowLegendFalseDrawsNoLegend()
 	{
 		Layout(ThreeAxes + "  showLegend false\n").Legend.Should().BeEmpty();
@@ -122,7 +122,7 @@ public class RadarRenderTests
 		svg.Should().NotContain("class=\"radarLegendBox");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSvgHasMermaidsElementsAndClasses()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("radar-beta\n  title Skills\n  axis A, B, C\n  curve c[\"Curve\"]{1, 2, 3}\n"));
@@ -134,7 +134,7 @@ public class RadarRenderTests
 		svg.Should().Contain("<text class=\"radarTitle\" x=\"0\" y=\"-350\" dominant-baseline=\"hanging\">Skills</text>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheFrontMattersTitleIsDrawnWhenTheBodyHasNone()
 	{
 		Layout("---\ntitle: Grades\n---\n" + ThreeAxes).Title.Should().Be("Grades");
@@ -142,7 +142,7 @@ public class RadarRenderTests
 		Layout(ThreeAxes).Title.Should().Be("");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheStylesheetColoursEachCurveFromTheScale()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("---\nconfig:\n  theme: base\n  themeVariables:\n    cScale0: '#ff0000'\n    radar:\n      curveOpacity: 0.25\n---\n" + ThreeAxes));
@@ -151,7 +151,7 @@ public class RadarRenderTests
 		svg.Should().NotContain("radarLegendBox-12");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAttributeOutputPlacesTheLabelsOnTheirBaselines()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(ThreeAxes, new RenderOptions { Output = SvgOutput.Attributes }));

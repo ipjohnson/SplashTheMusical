@@ -2,7 +2,8 @@ namespace SplashTheMusical.Conformance;
 
 public class LayoutQualityTests
 {
-	[Test]
+	[VerifyTest]
+	[AllowNoChecks]
 	public void WritesWhenAsked()
 	{
 		if (Environment.GetEnvironmentVariable(LayoutQuality.WriteVariable) is not { Length: > 0 })
@@ -21,7 +22,7 @@ public class LayoutQualityTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TwoSegmentsThatCrossInsideBothCount()
 	{
 		var point = LayoutQuality.Cross((0, 0), (10, 10), (0, 10), (10, 0));
@@ -31,7 +32,7 @@ public class LayoutQualityTests
 		point.Value.Y.Should().BeApproximately(5, 1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATouchingEndOrASharedTrunkDoesNotCount()
 	{
 		LayoutQuality.Cross((0, 5), (10, 5), (5, 5.3), (5, 20)).Should().BeNull();
@@ -39,7 +40,7 @@ public class LayoutQualityTests
 		LayoutQuality.Cross((0, 0), (0, 10), (1, 0), (1, 10)).Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TwoEdgesCountOnceHoweverOftenTheyCross()
 	{
 		var layout = new CandidateLayout(
@@ -58,7 +59,7 @@ public class LayoutQualityTests
 		crossings.Select(c => (c.A, c.B)).Should().Equal([("a", "b")]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACrossingIsOfTheRunOfTheInnermostClusterThatHoldsIt()
 	{
 		var input = new ElkInput(
@@ -93,7 +94,7 @@ public class LayoutQualityTests
 		LayoutQuality.Kind(graph, layout, edges["od"], edges["xy"], (10, 10)).Should().Be(CrossingKind.ContainersInRun);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSpikesWithoutAPortOrderLayOutAsTheEngine()
 	{
 		foreach (var graph in Graphs("flowchart/mermaider-spec-flowchart-nested-subgraphs", "flowchart/ms-azure-samples-durable-task-extension-for-agent-framework-1"))
@@ -102,7 +103,7 @@ public class LayoutQualityTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PortsInTheOrderOfTheirOutsideEndsCrossLess()
 	{
 		var graph = Single(Graphs("flowchart/ms-azure-samples-durable-task-extension-for-agent-framework-1"));

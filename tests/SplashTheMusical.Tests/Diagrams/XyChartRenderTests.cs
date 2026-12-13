@@ -37,7 +37,7 @@ public class XyChartRenderTests
 		  bar [5000, 6000, 7500]
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void PlacesTheBarsAndTheLineOfAVerticalChart()
 	{
 		// corpus/xychart/docs-xyChart-001.
@@ -67,7 +67,7 @@ public class XyChartRenderTests
 		VerifyEquivalent(Shape(layout, "left-axis", "title").Texts.Single(), new { X = 5.0, Y = 254.5, Rotation = 270.0 });
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AHorizontalChartPutsTheXAxisOnTheLeftAndTheYAxisOnTop()
 	{
 		// corpus/xychart/e2e-xychart-nightly-check-data-labels-within-bars-horizontal, with three values.
@@ -90,7 +90,7 @@ public class XyChartRenderTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DataLabelsOfAVerticalChartGoInsideOrAboveTheBars()
 	{
 		var inside = Shape(Layout("%%{init: {\"xyChart\": {\"showDataLabel\": true}}}%%\nxychart\n  x-axis [a, b]\n  bar [10, 20]\n"), "plot", "bar-plot-0");
@@ -108,14 +108,14 @@ public class XyChartRenderTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADataLabelWithoutAValueFailsAsMermaidJsDoes()
 	{
 		Action act = () => Layout("%%{init: {\"xyChart\": {\"showDataLabel\": true}}}%%\nxychart\n  x-axis [a, b, c]\n  bar [10, 20]\n");
 		act.Should().Throw<MermaidParseException>().Which.Diagnostics[0].Message.Should().Be(XyChartLayoutStep.MissingLabelMessage);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APlotWithATitleGetsALegendEntry()
 	{
 		// corpus/xychart/docs-xyChart-002: three titled lines give three line markers, one row apart.
@@ -137,7 +137,7 @@ public class XyChartRenderTests
 		Layout("%%{init: {\"xyChart\": {\"showLegend\": false}}}%%\nxychart\n  line \"avg\" [1, 2]\n").Shapes.Where(s => s.Groups[0] == "legend").Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PointLabelsGoAboveTheLine()
 	{
 		var layout = Layout("xychart\n  x-axis [a, b]\n  line [10 \"low\", 20 \"high\"]\n");
@@ -148,7 +148,7 @@ public class XyChartRenderTests
 		labels[0].FontSize.Should().Be(12);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALinearXAxisSpreadsTheValuesOverItsRange()
 	{
 		var layout = Layout("xychart\n  x-axis 0 --> 10\n  line [1, 2, 3]\n");
@@ -158,7 +158,7 @@ public class XyChartRenderTests
 		points.Select(p => p.X).Should().Equal([ticks[0].X, ticks[5].X, ticks[10].X]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheLabelRotationTurnsTheBottomLabels()
 	{
 		var layout = Layout("%%{init: {\"xyChart\": {\"xAxis\": {\"labelRotation\": 45}}}}%%\nxychart\n  x-axis [alpha, beta]\n  bar [1, 2]\n");
@@ -173,7 +173,7 @@ public class XyChartRenderTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void HiddenPartsTakeNoSpace()
 	{
 		var layout = Layout("""
@@ -190,7 +190,7 @@ public class XyChartRenderTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheThemeVariablesColourTheChart()
 	{
 		var layout = Layout("""
@@ -205,7 +205,7 @@ public class XyChartRenderTests
 		Layout("%%{init: {\"theme\": \"dark\"}}%%\nxychart\n  bar [1]\n").Shapes.Single(s => s.Groups is ["plot", "bar-plot-0"]).Rects[0].Fill.Should().Be("#3498db");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DrawsTheGroupsAsMermaidJsNestsThem()
 	{
 		// corpus/xychart/docs-xyChart-001.
@@ -222,7 +222,7 @@ public class XyChartRenderTests
 		svg.Should().Contain("fill=\"#131300\" font-size=\"16\" dominant-baseline=\"text-before-edge\" text-anchor=\"middle\" transform=\"translate(5, 254.5) rotate(270)\">Revenue (in $)</text>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesTheDataLabelsAfterTheirBars()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(HorizontalLabels));
@@ -230,14 +230,14 @@ public class XyChartRenderTests
 		svg.IndexOf(">7500</text>", StringComparison.Ordinal).Should().BeLessThan(svg.IndexOf("<g class=\"left-axis\">", StringComparison.Ordinal));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DrawsEntityCodesAsTheirCharacters()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("xychart\n  title \"a #quot;b#quot; #9829;\"\n  bar [1]\n"));
 		svg.Should().Contain(">a \"b\" ♥</text>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesTheAttributeOutput()
 	{
 		var svg = Mermaid.Default.RenderSvg(HorizontalLabels, new RenderOptions { Output = SvgOutput.Attributes });
@@ -245,7 +245,7 @@ public class XyChartRenderTests
 		svg.Should().Contain(">Months</text>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LinearTicksAreD3s()
 	{
 		XyChartLinearScale.Ticks(4000, 12000, 10).Should().Equal([4000, 5000, 6000, 7000, 8000, 9000, 10000, 11000, 12000]);
@@ -258,7 +258,7 @@ public class XyChartRenderTests
 		new XyChartLinearScale(0, 10, 0, 100).Map(double.NaN).Should().Be(double.NaN);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BandsSpreadTheCategoriesFromEndToEnd()
 	{
 		var scale = new XyChartBandScale(["a", "b", "c"], 0, 100);

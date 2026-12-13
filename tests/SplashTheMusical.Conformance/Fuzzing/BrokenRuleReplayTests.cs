@@ -21,7 +21,7 @@ public class BrokenRuleReplayTests
 
 	private static string FixturePath => Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", "Fixtures", "differential-thick-rule.txt");
 
-	[Test]
+	[VerifyTest]
 	public void FindsAndMinimizesAThickLinkRuleBrokenInTheFlowchartParser()
 	{
 		var stm = new StmFactsProvider(new Mermaid(new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited }, [new BrokenThickRule()]));

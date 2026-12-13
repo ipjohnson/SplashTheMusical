@@ -16,7 +16,7 @@ public class CoseLayoutTests
 
 	private static readonly string LayoutsFile = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Cose", "layouts.txt");
 
-	[Test]
+	[VerifyTest]
 	public void TheRecordedLayoutsAreCoseBilkents()
 	{
 		var problems = new List<string>();
@@ -65,7 +65,7 @@ public class CoseLayoutTests
 		problems.Should().BeEmpty($"worst difference {worst}\n{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheRecordingsReachEveryStart()
 	{
 		var recordings = Recordings();
@@ -81,7 +81,7 @@ public class CoseLayoutTests
 		recordings.Any(r => r.Error is not null).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheChildrenOfACompoundNodeMoveWithIt()
 	{
 		// Two compound nodes joined by an edge, each with two members joined by an edge, and a member without edges.
@@ -101,9 +101,9 @@ public class CoseLayoutTests
 	}
 
 	/// <summary>A tree of 1,000 nodes the sizes of mindmap nodes, as mermaid lays out a mindmap, inside the render deadline.</summary>
-	[Test]
-	[NotInParallel]
-	[Category("Deadline")]
+	[VerifyTest]
+	[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
+	[Trait("Category", "Deadline")]
 	public void LaysOutAThousandNodeTreeInsideTheDefaultDeadline()
 	{
 		var draw = CoseRandom.Mulberry32(1000);
@@ -131,14 +131,14 @@ public class CoseLayoutTests
 		(fastest < deadline).Should().BeTrue($"{fastest}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ParentsOutsideTheNodesAreRefused()
 	{
 		Throws<ArgumentException>(() => CoseLayout.Run([new CoseInputNode(10, 10) { Parent = 1 }], [], CoseOptions.Mermaid, new CoseRandom()));
 		Throws<ArgumentException>(() => CoseLayout.Run([new CoseInputNode(10, 10) { Parent = 1 }, new CoseInputNode(10, 10) { Parent = 0 }], [], CoseOptions.Mermaid, new CoseRandom()));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASharedRandomCarriesTheSeedFromOneLayoutToTheNext()
 	{
 		var nodes = Enumerable.Range(0, 4).Select(_ => new CoseInputNode(40, 30)).ToArray();
@@ -155,7 +155,7 @@ public class CoseLayoutTests
 		second.SequenceEqual(fromOne).Should().BeFalse();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATreeDrawsNoRandomNumber()
 	{
 		var nodes = Enumerable.Range(0, 5).Select(_ => new CoseInputNode(60, 30)).ToArray();
@@ -165,7 +165,7 @@ public class CoseLayoutTests
 		random.MathRandomCalls.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AStarOfLeavesOfDifferentSizesTakesChromiumsCosine()
 	{
 		// The sizes of corpus/mindmap/stm-mindmap-text.mmd. The radial layout puts a leaf at 333 6/7 degrees, whose
@@ -189,7 +189,7 @@ public class CoseLayoutTests
 		Math.Abs(node[0].Y - 149.33561531866644).Should().BeLessThanOrEqualTo(Tolerance);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LoopsAndRepeatedEdgesAreLeftOut()
 	{
 		var nodes = Enumerable.Range(0, 3).Select(_ => new CoseInputNode(50, 20)).ToArray();
@@ -198,7 +198,7 @@ public class CoseLayoutTests
 		plain.Should().Equal(noisy);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NodesWithoutEdgesAreTiledInRowsWhileTilingIsOn()
 	{
 		var nodes = Enumerable.Range(0, 4).Select(_ => new CoseInputNode(50, 20)).ToArray();
@@ -212,7 +212,7 @@ public class CoseLayoutTests
 		untiled.SequenceEqual(tiled).Should().BeFalse();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEmptyGraphHasNoPositions()
 	{
 		var random = new CoseRandom();
@@ -220,7 +220,7 @@ public class CoseLayoutTests
 		random.Seed.Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheCheckStopsTheLayout()
 	{
 		var nodes = Enumerable.Range(0, 30).Select(_ => new CoseInputNode(40, 40)).ToArray();
@@ -240,7 +240,7 @@ public class CoseLayoutTests
 		plain.Should().Equal(checkedRun);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Mulberry32IsTheJavaScriptGenerator()
 	{
 		// mulberry32(1) in node: the first three draws.

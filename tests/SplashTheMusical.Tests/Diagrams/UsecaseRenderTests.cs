@@ -57,7 +57,7 @@ public class UsecaseRenderTests
 		style pays stroke:#6b46c1,stroke-width:2px
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void TheDrawingHasTheBoxesMermaidJsDraws()
 	{
 		// corpus/usecase/docs-usecase-001.boxes.txt.
@@ -81,7 +81,7 @@ public class UsecaseRenderTests
 		Math.Abs(viewBox.Height - 177.5).Should().BeLessThanOrEqualTo(0.01);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheShapesHaveTheSizesMermaidJsGivesElk()
 	{
 		// corpus/usecase/docs-usecase-023.elk.txt.
@@ -108,7 +108,7 @@ public class UsecaseRenderTests
 		include.Height.Should().Be(15);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnActorIsItsGlyphOverItsStereotypeAndLabel()
 	{
 		var staff = Node(Layout(Shapes), "Staff");
@@ -122,7 +122,7 @@ public class UsecaseRenderTests
 		staff.Labels!.All(label => label.Box.FontSize == 14).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APackageBoundaryHoldsItsTitleInATab()
 	{
 		var boundary = Layout(Shapes).Root.Clusters.Single(cluster => cluster.Id == "ordering");
@@ -135,9 +135,9 @@ public class UsecaseRenderTests
 		boundary.Classes.Should().StartWith("cluster usecase-system-boundary usecase-system-boundary-package ");
 	}
 
-	[Test]
-	[Arguments(false)]
-	[Arguments(true)]
+	[VerifyTest]
+	[Row(false)]
+	[Row(true)]
 	public void TheSvgHasTheUsecaseMarkersShapesAndRules(bool attributes)
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Shapes, new RenderOptions { Output = attributes ? SvgOutput.Attributes : SvgOutput.Stylesheet }));
@@ -167,7 +167,7 @@ public class UsecaseRenderTests
 	}
 
 	// insertLookDefs writes the gradient for every layout, and the neo look's rules stroke the shapes with it.
-	[Test]
+	[VerifyTest]
 	public void TheNeoThemeWritesTheGradientTheShapesAreStrokedWith()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("---\nconfig:\n  look: neo\n  theme: neo\n---\nusecase-beta\nactor Customer\nBrowse(\"Browse catalogue\")\nCustomer --> Browse\n"));
@@ -176,7 +176,7 @@ public class UsecaseRenderTests
 		svg.Should().Contain("stroke:url(#mermaid-gradient)");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEmptyDiagramDrawsNothing()
 	{
 		var layout = Layout("usecase-beta\n");
@@ -185,9 +185,9 @@ public class UsecaseRenderTests
 		_ = SvgDocuments.Checked(Mermaid.Default.RenderSvg("usecase-beta\n"));
 	}
 
-	[Test]
-	[Arguments("")]
-	[Arguments("@{ type: package }")]
+	[VerifyTest]
+	[Row("")]
+	[Row("@{ type: package }")]
 	public void ABoundaryWithoutMembersUnderDagreIsAParseError(string type)
 	{
 		// mermaid.js 12.3.0's dagre renderer draws the boundary as a node and refuses its shape, as in
@@ -197,7 +197,7 @@ public class UsecaseRenderTests
 		Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg(source)).Message.Should().Contain("No such shape: usecaseSystemBoundary. Please check your syntax.");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ABoundaryWithoutMembersUnderElkIsAFrame()
 	{
 		// corpus/usecase/fuzz-empty-boundary-elk.

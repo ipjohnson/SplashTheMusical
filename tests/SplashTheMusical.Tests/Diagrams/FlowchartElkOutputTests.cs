@@ -18,7 +18,7 @@ public class FlowchartElkOutputTests
 	private static FlowEdge Edge(string start, string end, string label = "", double x = 0, double y = 0, double width = 0, double height = 0) =>
 		new() { Id = start + end, Start = start, End = end, Label = label, X = x, Y = y, Width = width, Height = height, HasPosition = true };
 
-	[Test]
+	[VerifyTest]
 	public void AStepNearTheNodeIsStraightenedByMovingTheRunOntoThePortsRow()
 	{
 		List<PathPoint> route = [new(0, 0), new(0, 20), new(10, 20), new(10, 100), new(50, 100)];
@@ -29,7 +29,7 @@ public class FlowchartElkOutputTests
 		FlowchartElk.ProjectLabelOntoStraightenedRun(new PathPoint(12, 60), runs).Should().Be(new PathPoint(0, 60));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AStepFarFromTheNodeOrARunThatReachesTheOtherEndStays()
 	{
 		List<PathPoint> far = [new(0, 0), new(0, 40), new(10, 40), new(10, 100), new(50, 100)];
@@ -38,7 +38,7 @@ public class FlowchartElkOutputTests
 		ReferenceEquals(FlowchartElk.StraightenTerminalJogs(toTheEnd).Points, toTheEnd).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StraighteningThatAddsACrossingIsLeftOut()
 	{
 		var stepped = Edge("A", "B");
@@ -54,7 +54,7 @@ public class FlowchartElkOutputTests
 		stepped.Points.Should().HaveCount(3);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEndSegmentTooShortForItsMarkerOnTheBorderIsRemoved()
 	{
 		var bounds = new FlowchartElk.Bounds(0, 70, 40, 40);
@@ -66,7 +66,7 @@ public class FlowchartElkOutputTests
 		SequenceAssert.Equal(FlowchartElk.EnsureStartMarkerSegmentLength(fromStart, start, 4), new PathPoint(3, -3), new PathPoint(0, 50));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheLabelsOfOppositeEdgesArePushedApart()
 	{
 		var ab = Edge("A", "B", "x", 100, 50, 20, 10);
@@ -82,7 +82,7 @@ public class FlowchartElkOutputTests
 		low.X.Should().Be(110);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATerminalLabelOnTheWrongSideIsMirroredAndFollowsItsEnd()
 	{
 		var edge = Edge("A", "B");
@@ -96,7 +96,7 @@ public class FlowchartElkOutputTests
 		edge.TerminalLabelCenters["endRight"].Should().Be(new PathPoint(-10, 95));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATerminalLabelAcrossAFrameSlidesAlongItsSegment()
 	{
 		var group = new FlowNode { Id = "G", IsGroup = true, X = 0, Y = 0, Width = 100, Height = 100 };
@@ -110,7 +110,7 @@ public class FlowchartElkOutputTests
 		Math.Abs(moved.Y - 50).Should().BeGreaterThan(3 + 2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GroupsArePaintedFirstShallowestFirst()
 	{
 		FlowNode[] nodes =
@@ -123,7 +123,7 @@ public class FlowchartElkOutputTests
 		SequenceAssert.Equal(FlowchartElk.OrderNodesForPaint(nodes).Select(node => node.Id), "outer", "inner", "a", "b");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFlowchartIsDrawnFromAnElkResult()
 	{
 		const string Source = "flowchart LR\n  A -->|go| B\n";

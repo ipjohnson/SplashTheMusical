@@ -16,7 +16,7 @@ public sealed class RrkDrawsTests
 	/// A flat call whose first try sweeps forwards from the initial order over 9 nodes and back over 8 without fewer
 	/// crossings, and whose second try randomises the 2 nodes of the last layer and sweeps back to no crossing.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void TheDrawsOnTheBlogSchemaComeInElksOrder()
 	{
 		var call = new RrkCall(Record("er/mermaider-compat-er-blog-schema"));
@@ -42,7 +42,7 @@ public sealed class RrkDrawsTests
 	/// with its own random source, and keeps one crossing on all 7 tries. The root keeps its order on its first try. The
 	/// driver lays out both graphs up to the processor before P3, and the test runs P3 with the log recording.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void TheDrawsOnTheSubgraphCaseComeInElksOrder()
 	{
 		var call = new RrkCall(Record("flowchart/parser-subgraph-037"));

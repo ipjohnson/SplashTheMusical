@@ -30,14 +30,14 @@ public class ElkEngineEntriesTests
 	private static string Failures(IEnumerable<ElkStageOutcome> outcomes) =>
 		string.Join('\n', outcomes.Where(o => o.Passed == false).Select(o => o.Case));
 
-	[Test]
+	[VerifyTest]
 	public void CycleBreakingReachesStepFoursTarget()
 	{
 		var scored = Scored("S1");
 		Share(scored).Should().BeGreaterThanOrEqualTo(0.98, $"{Share(scored):P1} of {scored.Count}\n{Failures(scored)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LayeringOfFlatGraphsReachesStepFoursTargets()
 	{
 		var targets = new Dictionary<string, double> { ["flowchart"] = 0.99, ["state"] = 0.98, ["class"] = 0.99, ["er"] = 0.98, ["requirement"] = 0.99 };
@@ -49,7 +49,7 @@ public class ElkEngineEntriesTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OrderingOfFlatGraphsReachesStepFivesTargets()
 	{
 		var targets = new Dictionary<string, double> { ["flowchart"] = 0.95, ["state"] = 0.95, ["class"] = 0.94, ["er"] = 0.90, ["requirement"] = 0.90 };
@@ -61,7 +61,7 @@ public class ElkEngineEntriesTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PlacementOfFlatGraphsReachesStepSixsTargets()
 	{
 		var targets = new Dictionary<string, double> { ["flowchart"] = 0.90, ["state"] = 0.80, ["class"] = 0.90, ["er"] = 0.85, ["requirement"] = 0.85 };
@@ -77,7 +77,7 @@ public class ElkEngineEntriesTests
 	/// S5 on every flowchart and state recording, flat and nested, at the 98% the size-aware compaction and edge
 	/// straightening of ipjohnson/SplashTheMusical#422 reached. The cases it misses are listed under that issue.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void PlacementOfFlowchartsAndStatesHoldsItsShare()
 	{
 		var targets = new Dictionary<string, double> { ["flowchart"] = 0.98, ["state"] = 0.98 };
@@ -95,7 +95,7 @@ public class ElkEngineEntriesTests
 	/// <see cref="PlacementFile"/> says. Usecase's is the share #428 reached with <c>elk.portAlignment.default</c>
 	/// <c>CENTER</c>.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void PlacementOfErRequirementAgentflowAndUsecaseReachesItsShare()
 	{
 		var targets = new Dictionary<string, double> { ["er"] = 0.98, ["requirement"] = 0.98, ["agentflow"] = 0.994, ["usecase"] = 0.962 };
@@ -108,7 +108,7 @@ public class ElkEngineEntriesTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryPlacementDifferenceIsListed()
 	{
 		var listed = PlacementDifferences.Value;
@@ -119,7 +119,7 @@ public class ElkEngineEntriesTests
 		fixedCases.Should().BeEmpty($"in {PlacementFile} but placed as ELK places them:\n{string.Join('\n', fixedCases)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PortsOfFlatGraphsReachStepSevensTargets()
 	{
 		var targets = new Dictionary<string, double> { ["flowchart"] = 0.95, ["state"] = 0.85, ["class"] = 0.95, ["er"] = 0.95, ["requirement"] = 0.95 };
@@ -131,7 +131,7 @@ public class ElkEngineEntriesTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RoutingOfFlatGraphsReachesStepSevensTargets()
 	{
 		var targets = new Dictionary<string, double> { ["flowchart"] = 0.95, ["state"] = 0.85, ["class"] = 0.95, ["er"] = 0.95, ["requirement"] = 0.95 };
@@ -143,7 +143,7 @@ public class ElkEngineEntriesTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SelfLoopsOfFlatGraphsReachStepEightsTarget()
 	{
 		var flat = Scored("S7").Where(o => !o.Nested).ToList();
@@ -151,7 +151,7 @@ public class ElkEngineEntriesTests
 		Share(flat).Should().BeGreaterThanOrEqualTo(1.0, $"{Share(flat):P1} of {flat.Count}\n{Failures(flat)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LabelsReachStepEightsTargets()
 	{
 		var targets = new Dictionary<string, double> { ["flowchart"] = 0.85, ["state"] = 0.85, ["class"] = 0.85, ["er"] = 0.90, ["requirement"] = 0.95 };
@@ -163,7 +163,7 @@ public class ElkEngineEntriesTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NestedGraphsReachStepNinesTargets()
 	{
 		var targets = new (string Stage, string Type, double Share)[]
@@ -182,7 +182,7 @@ public class ElkEngineEntriesTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GraphsWithASeparateContainerReachStepTensTargets()
 	{
 		var scored = Scored(ElkEngineEntries.Separate).Where(o => FiveTypes.Contains(o.Type)).ToList();
@@ -196,7 +196,7 @@ public class ElkEngineEntriesTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAssembledEngineReachesStepElevensTargets()
 	{
 		var targets = new Dictionary<string, double> { ["flowchart"] = 0.85, ["state"] = 0.75, ["class"] = 0.90, ["er"] = 0.85, ["requirement"] = 0.90 };
@@ -224,7 +224,7 @@ public class ElkEngineEntriesTests
 	/// differs from ELK's is a line of <c>Fixtures/elk-layers-and-bends.txt</c> under its issue, and every listed case
 	/// differs. The shares this holds are those the step "S6 bends and S2 layers as ELK gives them" reached.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void EveryLayerAndBendDifferenceIsListed()
 	{
 		var scores = Baseline.Value;
@@ -246,7 +246,7 @@ public class ElkEngineEntriesTests
 	/// reached for each type. Flowchart, ER and requirement stay under 98% because ELK's order in the cases
 	/// <c>Fixtures/elk-order.txt</c> lists first changes with <c>randomSeed</c>.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void TheEngineGivesElksOrderInTheOrderingStepsShares()
 	{
 		var targets = new Dictionary<string, double>
@@ -281,7 +281,7 @@ public class ElkEngineEntriesTests
 	}
 
 	/// <summary>Every case the engine orders differently from ELK is listed in <c>Fixtures/elk-order.txt</c>, and every listed case still differs.</summary>
-	[Test]
+	[VerifyTest]
 	public void EveryOrderDifferenceIsListed()
 	{
 		var listed = new HashSet<string>(StringComparer.Ordinal);
@@ -313,7 +313,7 @@ public class ElkEngineEntriesTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ComponentsReachStepThreesTarget()
 	{
 		var scored = Scored("S0");
@@ -321,7 +321,7 @@ public class ElkEngineEntriesTests
 		Share(scored).Should().BeGreaterThanOrEqualTo(0.98, $"{Share(scored):P1}\n{Failures(scored)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GraphsWithoutEdgesReachStepThreesTarget()
 	{
 		var scored = Scored(ElkStageComparer.WholeEngine);

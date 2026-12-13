@@ -5,7 +5,7 @@ namespace SplashTheMusical.Conformance;
 /// <summary>Section 7's round trip for state diagrams: for every accepted case, <c>Parse(Write(Parse(text)))</c> equals <c>Parse(text)</c>.</summary>
 public class StateRoundTripTests
 {
-	[Test]
+	[VerifyTest]
 	public void EveryAcceptedStateCaseRoundTrips()
 	{
 		var checkedCases = 0;

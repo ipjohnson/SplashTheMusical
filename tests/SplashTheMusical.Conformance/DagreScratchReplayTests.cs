@@ -11,7 +11,7 @@ namespace SplashTheMusical.Conformance;
 /// </summary>
 public class DagreScratchReplayTests
 {
-	[Test]
+	[VerifyTest]
 	public void AReusedScratchGivesTheSameLayoutAsNewBuffers()
 	{
 		var scratch = new DagreScratch();

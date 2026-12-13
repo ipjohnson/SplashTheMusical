@@ -50,7 +50,7 @@ public class AnimationStateTests
 		  S-->>C: Hi
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void ACountRollsFromItsFirstValueAndAStateShowsFromJustAfterItsKey()
 	{
 		var states = AnimationStates.Lower(Mermaid.Default.Parse(Source).Animation!);
@@ -70,7 +70,7 @@ public class AnimationStateTests
 		states.Lowered.Tracks.Any(t => AnimationStates.IsState(t.Property)).Should().BeFalse();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMeterFillsOneSlotAtATimeAndItsLastQuarterWarns()
 	{
 		var states = AnimationStates.Lower(Mermaid.Default.Parse(Source).Animation!);
@@ -86,7 +86,7 @@ public class AnimationStateTests
 		full.Of("Queue").Where(o => o.Kind == StateOverlayKind.Slot).Select(o => o.Role).Should().Equal([AnimationRole.Info, AnimationRole.Info, AnimationRole.Info, AnimationRole.Info, AnimationRole.Info, AnimationRole.Info, AnimationRole.Warn, AnimationRole.Warn]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachStepsFrameShowsTheStatesOfThatStep()
 	{
 		var animated = Mermaid.Default.Render(Source).Animation!;
@@ -102,7 +102,7 @@ public class AnimationStateTests
 		(rolling[0] is not ("38 ms" or "1200 ms")).Should().BeTrue($"{string.Join(", ", rolling)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheManifestHasALayerPerStateNamedByItsElement()
 	{
 		var animated = Mermaid.Default.Render(Source).Animation!;
@@ -118,7 +118,7 @@ public class AnimationStateTests
 		animated.Animation!.Tracks.Any(t => t.Property == AnimationProperty.Badge).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheStylesheetOutputDrawsEveryStateAndNamesItInTheMetadata()
 	{
 		var svg = Mermaid.Default.RenderSvg(Source);
@@ -133,7 +133,7 @@ public class AnimationStateTests
 		SvgDocuments.Checked(svg);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AStillAttributeOutputDrawsOnlyTheFinalStates()
 	{
 		var still = Mermaid.Default.RenderSvg(Source, Attributes);
@@ -145,7 +145,7 @@ public class AnimationStateTests
 		SvgDocuments.Checked(still);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RenderGivesTheStillOfTheFinalStatesBesideTheAnimation()
 	{
 		var attributes = new RenderOptions { Output = SvgOutput.Attributes };
@@ -155,7 +155,7 @@ public class AnimationStateTests
 		rendered.Svg.Should().Be(Mermaid.Default.RenderSvg(Source, attributes));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheStatesOffDrawNothing()
 	{
 		var off = new RenderOptions { Animation = AnimationOptions.Default with { Enabled = false } };
@@ -166,7 +166,7 @@ public class AnimationStateTests
 		plain.Should().NotContain("stm-state");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASequenceDiagramDrawsStatesOnItsParticipantsAndMessages()
 	{
 		var animated = Mermaid.Default.Render(Sequence).Animation!;
@@ -178,7 +178,7 @@ public class AnimationStateTests
 		SvgDocuments.Checked(Mermaid.Default.RenderSvg(Sequence));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheRolesHoldContrastInEveryLook()
 	{
 		var problems = new List<string>();
@@ -214,7 +214,7 @@ public class AnimationStateTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALooksRolesComeFromItsStatusColours()
 	{
 		var roles = AnimationRoles.From(null, StmLook.Calm);

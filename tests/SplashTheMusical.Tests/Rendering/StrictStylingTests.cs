@@ -35,7 +35,7 @@ public class StrictStylingTests
 
 	private static readonly SvgOutput[] Outputs = [SvgOutput.Stylesheet, SvgOutput.Attributes];
 
-	[Test]
+	[VerifyTest]
 	public void StripDrawsTheFlowchartAsWithoutItsStylingAndReportsEachItem()
 	{
 		foreach (var output in Outputs)
@@ -63,7 +63,7 @@ public class StrictStylingTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StripDropsTheStylingOfDirectivesAndNestedConfigKeys()
 	{
 		const string Source = "%%{init: {\"theme\": \"dark\", \"flowchart\": {\"fontFamily\": \"Courier\"}, \"themeVariables\": {\"lineColor\": \"#f00\"}}}%%\n"
@@ -80,7 +80,7 @@ public class StrictStylingTests
 			"Strict styling dropped linkStyle default."]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefuseNamesTheFirstItem()
 	{
 		foreach (var output in Outputs)
@@ -96,7 +96,7 @@ public class StrictStylingTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnAllowedClassTakesTheLooksColours()
 	{
 		const string Allowed = "flowchart TD\n  A:::done --> B\n";
@@ -116,7 +116,7 @@ public class StrictStylingTests
 			.Diagnostics.Should().ContainSingle().Which.Message.Should().Be("Strict styling refuses class hot on B.");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAllowedClassesKeepTheirPlaceInTheAttributeOutput()
 	{
 		const string Source = "flowchart TD\n  A:::done --> B\n";
@@ -129,7 +129,7 @@ public class StrictStylingTests
 		strict.Should().Contain("fill=\"" + TestLook.DoneFill + "\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AStrictAndANormalRenderOfOneDocumentKeepTheirOwnStyles()
 	{
 		var document = Mermaid.Default.Parse(StyledFlowchart);
@@ -157,7 +157,7 @@ public class StrictStylingTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ResolvedStylesOfAStrictRenderAreTheOnesItUses()
 	{
 		var document = Mermaid.Default.Parse(StyledFlowchart);
@@ -172,7 +172,7 @@ public class StrictStylingTests
 		Mermaid.Default.RenderSvg(document, strict with { Styles = normalStyles }).Should().Be(Mermaid.Default.RenderSvg(PlainFlowchart));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheInstancesPolicyAppliesToEveryRender()
 	{
 		var mermaid = new Mermaid(new MermaidOptions { StrictStyling = Refuse });
@@ -183,7 +183,7 @@ public class StrictStylingTests
 		diagnostics.Should().HaveCount(10);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StripLeavesTheDocumentAsItWas()
 	{
 		var document = Mermaid.Default.Parse(StyledFlowchart);
@@ -195,7 +195,7 @@ public class StrictStylingTests
 		Mermaid.Default.RenderSvg(document).Should().Be(Mermaid.Default.RenderSvg(StyledFlowchart));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AClickKeepsItsClass()
 	{
 		const string Source = "flowchart TD\n  A --> B\n  click A \"https://example.com\"\n";
@@ -203,49 +203,49 @@ public class StrictStylingTests
 		Mermaid.Default.RenderSvg(Source, new RenderOptions { StrictStyling = Refuse }).Should().Be(Mermaid.Default.RenderSvg(Source));
 	}
 
-	[Test]
+	[VerifyTest]
 	// The interpolate cases are laid out by the dagre port, because mermaid.js's ELK glue draws every edge rounded.
-	[Arguments(
+	[Row(
 		"---\nconfig:\n  layout: dagre\n---\nflowchart TD\n  A --> B\n  B --> C\n  linkStyle 0 interpolate linear\n",
 		"---\nconfig:\n  layout: dagre\n---\nflowchart TD\n  A --> B\n  B --> C\n",
 		"linkStyle 0")]
-	[Arguments(
+	[Row(
 		"---\nconfig:\n  layout: dagre\n---\nflowchart TD\n  A --> B\n  linkStyle default interpolate linear\n  B --> C\n",
 		"---\nconfig:\n  layout: dagre\n---\nflowchart TD\n  A --> B\n  B --> C\n",
 		"linkStyle default")]
-	[Arguments(
+	[Row(
 		"---\nconfig:\n  layout: dagre\n---\nflowchart TD\n  A e1@--> B\n  B --> C\n  e1@{ curve: stepAfter }\n  linkStyle 0,1 interpolate basis\n",
 		"---\nconfig:\n  layout: dagre\n---\nflowchart TD\n  A e1@--> B\n  B --> C\n  e1@{ curve: stepAfter }\n",
 		"linkStyle 0|linkStyle 1")]
-	[Arguments(
+	[Row(
 		"stateDiagram-v2\n  [*] --> Still:::hot\n  Still --> Moving\n  classDef hot fill:#f00\n  class Moving cold\n  style Still fill:#0f0\n",
 		"stateDiagram-v2\n  [*] --> Still\n  Still --> Moving\n",
 		"class hot on Still|classDef hot|class cold on Moving|style on Still")]
-	[Arguments(
+	[Row(
 		"stateDiagram-v2\n  classDef hot fill:#f00\n  state Outer {\n    A:::hot --> B\n  }\n",
 		"stateDiagram-v2\n  state Outer {\n    A --> B\n  }\n",
 		"classDef hot|class hot on A")]
-	[Arguments(
+	[Row(
 		"classDiagram\n  class Animal:::hot\n  class Duck\n  Animal <|-- Duck\n  classDef hot fill:#f00\n  style Duck fill:#0f0\n  cssClass \"Duck\" cold\n",
 		"classDiagram\n  class Animal\n  class Duck\n  Animal <|-- Duck\n",
 		"class hot on Animal|classDef hot|style on Duck|class cold on Duck")]
-	[Arguments(
+	[Row(
 		"erDiagram\n  CUSTOMER:::hot ||--o{ ORDER : places\n  classDef hot fill:#f00\n  style ORDER fill:#0f0\n  class CUSTOMER cold\n",
 		"erDiagram\n  CUSTOMER ||--o{ ORDER : places\n",
 		"class hot on CUSTOMER|classDef hot|style on ORDER|class cold on CUSTOMER")]
-	[Arguments(
+	[Row(
 		"requirementDiagram\n  requirement test_req:::hot {\n    id: 1\n    text: the test text.\n    risk: high\n    verifymethod: test\n  }\n  element test_entity {\n    type: simulation\n  }\n  test_entity - satisfies -> test_req\n  classDef hot fill:#f00\n  style test_entity fill:#0f0\n  class test_entity cold\n",
 		"requirementDiagram\n  requirement test_req {\n    id: 1\n    text: the test text.\n    risk: high\n    verifymethod: test\n  }\n  element test_entity {\n    type: simulation\n  }\n  test_entity - satisfies -> test_req\n",
 		"class hot on test_req|classDef hot|style on test_entity|class cold on test_entity")]
-	[Arguments(
+	[Row(
 		"block-beta\n  columns 2\n  a b\n  block:c\n    d\n  end\n  classDef hot fill:#f00\n  class a hot\n  style b fill:#0f0\n",
 		"block-beta\n  columns 2\n  a b\n  block:c\n    d\n  end\n",
 		"classDef hot|class hot on a|style on b")]
-	[Arguments(
+	[Row(
 		"quadrantChart\n  title Reach\n  Campaign A:::hot: [0.3, 0.6] radius: 12\n  Campaign B: [0.45, 0.23] color: #ff3300\n  classDef hot color: #109060\n",
 		"quadrantChart\n  title Reach\n  Campaign A: [0.3, 0.6]\n  Campaign B: [0.45, 0.23]\n",
 		"style on Campaign A|class hot on Campaign A|style on Campaign B|classDef hot")]
-	[Arguments(
+	[Row(
 		"C4Context\n  Person(a, \"Customer\")\n  Enterprise_Boundary(e, \"Bank\") {\n    System(b, \"Bank\")\n    UpdateElementStyle(b, $bgColor=\"red\")\n  }\n  Rel(a, b, \"Uses\")\n  UpdateRelStyle(a, b, $lineColor=\"blue\")\n",
 		"C4Context\n  Person(a, \"Customer\")\n  Enterprise_Boundary(e, \"Bank\") {\n    System(b, \"Bank\")\n  }\n  Rel(a, b, \"Uses\")\n",
 		"UpdateElementStyle on b|UpdateRelStyle on a,b")]

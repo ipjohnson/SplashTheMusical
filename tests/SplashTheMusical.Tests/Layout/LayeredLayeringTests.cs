@@ -43,7 +43,7 @@ public class LayeredLayeringTests
 			.Select(g => $"{g.Key}: {string.Join(' ', g.Select(i => graph.Nodes[i].Id))}"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReversesTheEdgeThatClosesACycle()
 	{
 		var graph = Build("a b c", Edge("a", "b"), Edge("b", "c"), Edge("c", "a"));
@@ -51,7 +51,7 @@ public class LayeredLayeringTests
 		Reversed(graph).Should().Be("c-a");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StartsFromTheSourcesBeforeTheOtherNodes()
 	{
 		// From b in model order the search would reverse c-b. Starting from the source a it reaches c first.
@@ -60,7 +60,7 @@ public class LayeredLayeringTests
 		Reversed(graph).Should().Be("b-c");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StartsAGraphWithoutSourcesFromItsFirstNode()
 	{
 		var graph = Build("b a", Edge("a", "b"), Edge("b", "a"));
@@ -68,7 +68,7 @@ public class LayeredLayeringTests
 		Reversed(graph).Should().Be("a-b");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FollowsEachNodesEdgesInModelOrder()
 	{
 		var graph = Build("a b c", Edge("a", "c"), Edge("a", "b"), Edge("c", "b"), Edge("b", "c"));
@@ -76,7 +76,7 @@ public class LayeredLayeringTests
 		Reversed(graph).Should().Be("b-c");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LeavesSelfLoopsAndAcyclicGraphsAsTheyAre()
 	{
 		var graph = Build("a b c", Edge("a", "b"), Edge("a", "c"), Edge("b", "c"), Edge("c", "c"));
@@ -85,7 +85,7 @@ public class LayeredLayeringTests
 	}
 
 	/// <summary>flowchart/e2e-flowchart-visual-check-should-keep-the-true-entry-on-top-when-a-back-edge-feeds-it-79.</summary>
-	[Test]
+	[VerifyTest]
 	public void ReversesTheEdgesIntoANodePinnedToTheFirstLayer()
 	{
 		var nodes = new[] { Leaf("san_francisco"), Leaf("stockholm", firstLayer: true), Leaf("new_york"), Leaf("decide"), Leaf("end_decision"), Leaf("format_json") };
@@ -102,7 +102,7 @@ public class LayeredLayeringTests
 		Layers(graph).Should().Be("0: stockholm | 1: new_york | 2: san_francisco | 3: decide | 4: end_decision | 6: format_json");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEdgeToASubgraphEndsOnItsFirstLeaf()
 	{
 		var subgraph = new LayeredNode("S", 0, 0, [new LayeredNode("T", 0, 0, [Leaf("y")], Subgraph), Leaf("x")], Subgraph);
@@ -113,7 +113,7 @@ public class LayeredLayeringTests
 		Reversed(graph).Should().Be("");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BreaksTheCyclesOfALongChainWithoutRecursion()
 	{
 		var ids = Enumerable.Range(0, 100_000).Select(i => "n" + i).ToList();
@@ -124,7 +124,7 @@ public class LayeredLayeringTests
 		Reversed(graph).Should().Be(ids[^1] + "-" + ids[0]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PutsEachNodeOneLayerAfterItsPredecessors()
 	{
 		var graph = Build("a b c d", Edge("a", "b"), Edge("b", "c"), Edge("a", "d"), Edge("d", "c"));
@@ -133,7 +133,7 @@ public class LayeredLayeringTests
 	}
 
 	/// <summary>The probe file <c>label-layer.txt</c>: a sized centre label adds a layer, an empty one or an end label does not.</summary>
-	[Test]
+	[VerifyTest]
 	public void ASizedCentreLabelTakesALayer()
 	{
 		Layers(Build("a b", Edge("a", "b", 30))).Should().Be("0: a | 2: b");
@@ -141,7 +141,7 @@ public class LayeredLayeringTests
 		Layers(Build("a b", Edge("a", "b", 30, LabelPlacement.Head))).Should().Be("0: a | 1: b");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LayersAReversedEdgeFromItsTarget()
 	{
 		var graph = Build("a b c", Edge("a", "b"), Edge("b", "c"), Edge("c", "a"));
@@ -149,7 +149,7 @@ public class LayeredLayeringTests
 		Layers(graph).Should().Be("0: a | 1: b | 2: c");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ShortensLongEdgesAsNetworkSimplexDoes()
 	{
 		// Longest path puts b in layer 0. Network simplex pulls it next to c, which shortens b-c from 2 to 1.
@@ -159,7 +159,7 @@ public class LayeredLayeringTests
 	}
 
 	/// <summary>state/mermaider-spec-state-order-workflow, where Cancelled moves from the layer of Refunded to that of Shipped's label.</summary>
-	[Test]
+	[VerifyTest]
 	public void MovesANodeWithAsManyEdgesInAsOutToTheFeasibleLayerWithFewestNodes()
 	{
 		var graph = Build(
@@ -178,7 +178,7 @@ public class LayeredLayeringTests
 		Layers(graph).Should().Be("0: root_start | 1: Pending | 3: Confirmed | 4: Cancelled | 5: Shipped | 7: Returned | 8: Delivered | 9: Refunded | 10: root_end");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StartsEachConnectedPartAtTheFirstLayer()
 	{
 		var graph = Build("a b c d e", Edge("a", "b"), Edge("c", "d"), Edge("d", "e"));
@@ -186,7 +186,7 @@ public class LayeredLayeringTests
 		Layers(graph).Should().Be("0: a c | 1: b d | 2: e");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesToLayerACycle()
 	{
 		var graph = Build("a b", Edge("a", "b"), Edge("b", "a"));
@@ -201,9 +201,9 @@ public class LayeredLayeringTests
 	/// every 97th node, held to the same deadline in the same way: the fastest of three runs, and twice the deadline on
 	/// a CI runner. The time covers <see cref="Ordering"/> too.
 	/// </summary>
-	[Test]
-	[NotInParallel]
-	[Category("Deadline")]
+	[VerifyTest]
+	[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
+	[Trait("Category", "Deadline")]
 	public void LayersAndOrdersFiveThousandNodesInsideTheDefaultDeadline()
 	{
 		var flowchart = DagreGraphs.Flowchart(5_000);

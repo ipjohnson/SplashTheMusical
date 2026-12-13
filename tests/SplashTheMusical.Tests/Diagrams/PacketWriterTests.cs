@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class PacketWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneStatementPerLine()
 	{
 		var document = new PacketDocument
@@ -35,7 +35,7 @@ public class PacketWriterTests
 			""".Replace("\r\n", "\n", StringComparison.Ordinal));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesAnEmptyTitleAsTheKeyword()
 	{
 		var document = new PacketDocument { DiagramTitle = "" };
@@ -44,12 +44,12 @@ public class PacketWriterTests
 		((PacketDocument)Mermaid.Default.Parse(Mermaid.Default.Write(document))).DiagramTitle.Should().Be("");
 	}
 
-	[Test]
-	[Arguments("a \"quoted\" \\ label")]
-	[Arguments("two\nlines\r\nand\rmore")]
-	[Arguments("style: #a; classDef x:#b;")]
-	[Arguments("<br> #35; &amp; %% {}")]
-	[Arguments("")]
+	[VerifyTest]
+	[Row("a \"quoted\" \\ label")]
+	[Row("two\nlines\r\nand\rmore")]
+	[Row("style: #a; classDef x:#b;")]
+	[Row("<br> #35; &amp; %% {}")]
+	[Row("")]
 	public void EscapesALabelSoItReadsBack(string label)
 	{
 		var text = Mermaid.Default.Write(new PacketBuilder().Block(0, label).Build());
@@ -57,7 +57,7 @@ public class PacketWriterTests
 		((PacketDocument)Mermaid.Default.Parse(text)).Blocks.Single().Label.Should().Be(label);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesLongNumbersInFullSoTheyReadBack()
 	{
 		var text = Mermaid.Default.Write(new PacketBuilder().Block(0, 1.5e25, "a").Bits(double.PositiveInfinity, "b").Build());
@@ -68,16 +68,16 @@ public class PacketWriterTests
 		double.IsPositiveInfinity(blocks[1].Bits!.Value).Should().BeTrue();
 	}
 
-	[Test]
-	[Arguments(-1.0)]
-	[Arguments(-0.0)]
-	[Arguments(0.5)]
-	[Arguments(double.NaN)]
-	[Arguments(double.NegativeInfinity)]
+	[VerifyTest]
+	[Row(-1.0)]
+	[Row(-0.0)]
+	[Row(0.5)]
+	[Row(double.NaN)]
+	[Row(double.NegativeInfinity)]
 	public void RefusesANumberIntDoesNotRead(double value) =>
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new PacketBuilder().Block(value, "a").Build()));
 
-	[Test]
+	[VerifyTest]
 	public void RefusesABlockWithoutOneForm()
 	{
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new PacketDocument { Blocks = [new PacketBlock { Label = "a" }] }));
@@ -85,7 +85,7 @@ public class PacketWriterTests
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new PacketDocument { Blocks = [new PacketBlock { End = 1, Bits = 2, Label = "a" }] }));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesBlocksMermaidRefuses()
 	{
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new PacketBuilder().Block(1, "a").Build()));
@@ -93,23 +93,23 @@ public class PacketWriterTests
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new PacketBuilder().Bits(0, "a").Build()));
 	}
 
-	[Test]
-	[Arguments("two\nlines")]
-	[Arguments("a %% comment")]
-	[Arguments(" padded")]
-	[Arguments("double  space")]
-	[Arguments("ﬂ°placeholder¶ß")]
+	[VerifyTest]
+	[Row("two\nlines")]
+	[Row("a %% comment")]
+	[Row(" padded")]
+	[Row("double  space")]
+	[Row("ﬂ°placeholder¶ß")]
 	public void RefusesATitleThatDoesNotReadBack(string title) =>
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new PacketBuilder(title).Build()));
 
-	[Test]
+	[VerifyTest]
 	public void RefusesAnAccessibilityTextThatDoesNotReadBack()
 	{
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new PacketDocument { AccessibilityTitle = "a\nb" }));
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new PacketDocument { AccessibilityDescription = "a\n}b" }));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheBuilderBuildsTheCommonCase()
 	{
 		var document = new PacketBuilder("UDP").Bits(16, "Source Port").Block(16, 31, "Destination Port").Block(32, "Flag").Build();

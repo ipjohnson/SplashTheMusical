@@ -77,7 +77,7 @@ jobs:
       - name: Write the parity reports
         env:
           STM_WRITE_REPORT: "1"
-        run: dotnet run --project tests/SplashTheMusical.Conformance -c Release -- --treenode-filter "/*/*/ParityReportTests/WritesWhenAsked" --output Detailed
+        run: dotnet run --project tests/SplashTheMusical.Conformance -c Release -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.ParityReportTests.WritesWhenAsked" --output Detailed
 
       - name: Check out the comparison data
         if: github.event_name != 'pull_request'

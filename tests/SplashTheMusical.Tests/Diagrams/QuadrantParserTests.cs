@@ -8,7 +8,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 public class QuadrantParserTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReadsEveryStatement()
 	{
 		var document = Parse("""
@@ -44,40 +44,40 @@ public class QuadrantParserTests
 		classDef.Styles.Should().Equal(["stroke-color: #310085", "stroke-width: 10px"]);
 	}
 
-	[Test]
-	[Arguments("quadrantChart\n  x-axis my title here\n", false)]
-	[Arguments("quadrantChart\n  Point A: [0,0.3]\n", false)]
-	[Arguments("quadrantChart\n  Point A: [0,5, 0.3]\n", true)]
-	[Arguments("quadrantChart\n  quadrant-1 a --> b\n", false)]
-	[Arguments("quadrantChart\n  Point A: [0.1, 0.2] radius: 1.5\n", false)]
-	[Arguments("quadrantChart\n  Point A: [0.1, 0.2] radius: abc\n", false)]
-	[Arguments("quadrantChart\n  x-axis a b%%c\n  y-axis d\n", true)]
-	[Arguments("quadrantChart\n  x-axis \"\" --> b\n", false)]
-	[Arguments("quadrantChart\n  title\n  quadrant-1 a\n", true)]
-	[Arguments("quadrantChart\n  accDescr {\n  multi\n  line\n  }\n  quadrant-1 a\n", true)]
-	[Arguments("quadrantChart\n  classDef  c1 radius: 10\n", false)]
-	[Arguments("quadrantChart\n  Point A: [1.0, 0.2]\n", false)]
-	[Arguments("quadrantChart\n  Campaign (A): [0.1, 0.2]\n", false)]
-	[Arguments("quadrantChart\n  \"Campaign\" A: [0.1, 0.2]\n", true)]
-	[Arguments("quadrantChart\n  x-axis \"\" -->\n", false)]
-	[Arguments("quadrantChart\n  Point A: [0.1, 0.2]\t\n", false)]
-	[Arguments("quadrantChart\n  Point A:::x: [0.1, 0.2] radius: 10, color: 0f0\n", true)]
-	[Arguments("quadrantChart\n  quadrantChart\n", false)]
-	[Arguments("quadrantChart; title x; quadrant-1 y\n", true)]
-	[Arguments("quadrantChart\n  x-AXIS a\n  QUADRANT-2 b\n  TITLE c\n", true)]
-	[Arguments("quadrantChart\n  accTitle:\n  quadrant-1 a\n", true)]
-	[Arguments("quadrantChart\n  Point a \n: [0.1, 0.2]\n", true)]
-	[Arguments("quadrantChart\n  Point a\n: [0.1, 0.2]\n", false)]
-	[Arguments("quadrantChart\n  quadrant-3 a #35; b\n  quadrant-4 \"x\ny\"\n", true)]
+	[VerifyTest]
+	[Row("quadrantChart\n  x-axis my title here\n", false)]
+	[Row("quadrantChart\n  Point A: [0,0.3]\n", false)]
+	[Row("quadrantChart\n  Point A: [0,5, 0.3]\n", true)]
+	[Row("quadrantChart\n  quadrant-1 a --> b\n", false)]
+	[Row("quadrantChart\n  Point A: [0.1, 0.2] radius: 1.5\n", false)]
+	[Row("quadrantChart\n  Point A: [0.1, 0.2] radius: abc\n", false)]
+	[Row("quadrantChart\n  x-axis a b%%c\n  y-axis d\n", true)]
+	[Row("quadrantChart\n  x-axis \"\" --> b\n", false)]
+	[Row("quadrantChart\n  title\n  quadrant-1 a\n", true)]
+	[Row("quadrantChart\n  accDescr {\n  multi\n  line\n  }\n  quadrant-1 a\n", true)]
+	[Row("quadrantChart\n  classDef  c1 radius: 10\n", false)]
+	[Row("quadrantChart\n  Point A: [1.0, 0.2]\n", false)]
+	[Row("quadrantChart\n  Campaign (A): [0.1, 0.2]\n", false)]
+	[Row("quadrantChart\n  \"Campaign\" A: [0.1, 0.2]\n", true)]
+	[Row("quadrantChart\n  x-axis \"\" -->\n", false)]
+	[Row("quadrantChart\n  Point A: [0.1, 0.2]\t\n", false)]
+	[Row("quadrantChart\n  Point A:::x: [0.1, 0.2] radius: 10, color: 0f0\n", true)]
+	[Row("quadrantChart\n  quadrantChart\n", false)]
+	[Row("quadrantChart; title x; quadrant-1 y\n", true)]
+	[Row("quadrantChart\n  x-AXIS a\n  QUADRANT-2 b\n  TITLE c\n", true)]
+	[Row("quadrantChart\n  accTitle:\n  quadrant-1 a\n", true)]
+	[Row("quadrantChart\n  Point a \n: [0.1, 0.2]\n", true)]
+	[Row("quadrantChart\n  Point a\n: [0.1, 0.2]\n", false)]
+	[Row("quadrantChart\n  quadrant-3 a #35; b\n  quadrant-4 \"x\ny\"\n", true)]
 	public void AcceptsAndRefusesAsMermaidJsDoes(string source, bool accepted) =>
 		Mermaid.Default.TryParse(source, out _, out _).Should().Be(accepted);
 
-	[Test]
-	[Arguments("quadrantChart\n  Point A: [0.1, 0.2] radius: abc\n", "value for radius abc is invalid, please use a valid number")]
-	[Arguments("quadrantChart\n  Point A: [0.1, 0.2]\t\n", "style named  is not supported.")]
-	[Arguments("quadrantChart\n  classDef c fill: #f00\n", "style named fill is not supported.")]
-	[Arguments("quadrantChart\n  classDef c radius\n", "value for radius undefined is invalid, please use a valid number")]
-	[Arguments("quadrantChart\n  P: [0, 1] stroke-width: 3\n", "value for stroke-width 3 is invalid, please use a valid number of pixels (eg. 10px)")]
+	[VerifyTest]
+	[Row("quadrantChart\n  Point A: [0.1, 0.2] radius: abc\n", "value for radius abc is invalid, please use a valid number")]
+	[Row("quadrantChart\n  Point A: [0.1, 0.2]\t\n", "style named  is not supported.")]
+	[Row("quadrantChart\n  classDef c fill: #f00\n", "style named fill is not supported.")]
+	[Row("quadrantChart\n  classDef c radius\n", "value for radius undefined is invalid, please use a valid number")]
+	[Row("quadrantChart\n  P: [0, 1] stroke-width: 3\n", "value for stroke-width 3 is invalid, please use a valid number of pixels (eg. 10px)")]
 	public void RefusesAStyleWithTheMessageOfParseStyles(string source, string message)
 	{
 		Mermaid.Default.TryParse(source, out _, out var diagnostics).Should().BeFalse();
@@ -85,7 +85,7 @@ public class QuadrantParserTests
 		diagnostics[0].Message.Should().Be(message);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DropsTheCharacterBeforeACommentAsTheCommentRuleDoes()
 	{
 		var db = QuadrantDb.From(Parse("quadrantChart\n  x-axis a b%%c\n  y-axis d\n"));
@@ -93,7 +93,7 @@ public class QuadrantParserTests
 		(db.XAxisLeft, db.XAxisRight, db.YAxisBottom).Should().Be(("a", "", "d"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsATitleAndAnEmptyAccessibilityTitleToTheEndOfTheLine()
 	{
 		Parse("quadrantChart; title x; quadrant-1 y\n").DiagramTitle.Should().Be("x; quadrant-1 y");
@@ -103,7 +103,7 @@ public class QuadrantParserTests
 		document.Statements.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsAnyCharacterButALineEndAsThePointOfAPosition()
 	{
 		var point = (QuadrantPoint)Parse("quadrantChart\n  Point A: [0,5, 0.3]\n").Statements[0];
@@ -111,7 +111,7 @@ public class QuadrantParserTests
 		(point.X, point.Y).Should().Be(("0,5", "0.3"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void JoinsAQuotedTextWithTheTextAfterIt()
 	{
 		var point = (QuadrantPoint)Parse("quadrantChart\n  \"Campaign\" A: [0.1, 0.2]\n").Statements[0];
@@ -119,7 +119,7 @@ public class QuadrantParserTests
 		point.Text.Should().Be("Campaign A");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsEntityCodesAsWritten()
 	{
 		var label = (QuadrantLabel)Parse("quadrantChart\n  quadrant-3 \"a #35; b\"\n").Statements[0];
@@ -127,7 +127,7 @@ public class QuadrantParserTests
 		label.Text.Should().Be("a #35; b");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RunsTheStatementsAsTheDbDoes()
 	{
 		var db = QuadrantDb.From(Parse("""

@@ -4,38 +4,38 @@ namespace SplashTheMusical.Tests.Rendering;
 
 public class SvgValuesTests
 {
-	[Test]
+	[VerifyTest]
 	public void TheAttributeOutputElementsAreWriterElements()
 	{
 		var outside = SvgValues.AttributeOutputElements.Where(e => !SvgValues.WriterElements.Contains(e)).ToList();
 		outside.Should().BeEmpty($"{string.Join(", ", outside)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAttributeOutputAttributesAreWriterAttributes()
 	{
 		var outside = SvgValues.AttributeOutputAttributes.Where(a => !SvgValues.WriterAttributes.Contains(a)).ToList();
 		outside.Should().BeEmpty($"{string.Join(", ", outside)}");
 	}
 
-	[Test]
-	[Arguments("style")]
-	[Arguments("marker")]
-	[Arguments("filter")]
-	[Arguments("feDropShadow")]
-	[Arguments("image")]
+	[VerifyTest]
+	[Row("style")]
+	[Row("marker")]
+	[Row("filter")]
+	[Row("feDropShadow")]
+	[Row("image")]
 	public void TheAttributeOutputLeavesOutWhatFlutterSvgDiscards(string element) =>
 		SvgValues.AttributeOutputElements.Contains(element).Should().BeFalse();
 
-	[Test]
-	[Arguments("dominant-baseline")]
-	[Arguments("alignment-baseline")]
-	[Arguments("marker-start")]
-	[Arguments("marker-mid")]
-	[Arguments("marker-end")]
-	[Arguments("filter")]
-	[Arguments("font-style")]
-	[Arguments("color")]
+	[VerifyTest]
+	[Row("dominant-baseline")]
+	[Row("alignment-baseline")]
+	[Row("marker-start")]
+	[Row("marker-mid")]
+	[Row("marker-end")]
+	[Row("filter")]
+	[Row("font-style")]
+	[Row("color")]
 	public void TheAttributeOutputLeavesOutWhatFlutterSvgIgnores(string attribute) =>
 		SvgValues.AttributeOutputAttributes.Contains(attribute).Should().BeFalse();
 }

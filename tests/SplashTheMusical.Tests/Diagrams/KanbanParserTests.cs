@@ -8,7 +8,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 public class KanbanParserTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReadsEveryPartOfANode()
 	{
 		var document = Parse("""
@@ -35,60 +35,60 @@ public class KanbanParserTests
 		document.Nodes[0].Metadata.Should().BeNull();
 	}
 
-	[Test]
-	[Arguments("kanban\n  a(-x)\n", KanbanNodeShape.Default)]
-	[Arguments("kanban\n  -)x)\n", KanbanNodeShape.Default)]
-	[Arguments("kanban\n  a-)x)\n", KanbanNodeShape.Cloud)]
-	[Arguments("kanban\n  a(x)\n", KanbanNodeShape.RoundedRect)]
-	[Arguments("kanban\n  a(x]\n", KanbanNodeShape.Cloud)]
-	[Arguments("kanban\n  a)x(\n", KanbanNodeShape.Cloud)]
-	[Arguments("kanban\n  a[x)\n", KanbanNodeShape.Rect)]
-	[Arguments("kanban\n  a((x))\n", KanbanNodeShape.Circle)]
-	[Arguments("kanban\n  a))x((\n", KanbanNodeShape.Bang)]
-	[Arguments("kanban\n  a{{x}}\n", KanbanNodeShape.Hexagon)]
+	[VerifyTest]
+	[Row("kanban\n  a(-x)\n", KanbanNodeShape.Default)]
+	[Row("kanban\n  -)x)\n", KanbanNodeShape.Default)]
+	[Row("kanban\n  a-)x)\n", KanbanNodeShape.Cloud)]
+	[Row("kanban\n  a(x)\n", KanbanNodeShape.RoundedRect)]
+	[Row("kanban\n  a(x]\n", KanbanNodeShape.Cloud)]
+	[Row("kanban\n  a)x(\n", KanbanNodeShape.Cloud)]
+	[Row("kanban\n  a[x)\n", KanbanNodeShape.Rect)]
+	[Row("kanban\n  a((x))\n", KanbanNodeShape.Circle)]
+	[Row("kanban\n  a))x((\n", KanbanNodeShape.Bang)]
+	[Row("kanban\n  a{{x}}\n", KanbanNodeShape.Hexagon)]
 	public void TakesTheShapeFromTheDelimiters(string source, KanbanNodeShape shape) =>
 		Parse(source).Nodes[0].Shape.Should().Be(shape);
 
-	[Test]
-	[Arguments("kanban\n  a[\"x)\"]\n", "x)")]
-	[Arguments("kanban\n  a[\"`y`\"]\n", "y")]
-	[Arguments("kanban\n  a[ \"b\" ]\n", " \"b\" ")]
-	[Arguments("kanban\n  a[b\nc]\n", "b\nc")]
-	[Arguments("kanban\n  a[x #quot; y]\n", "x #quot; y")]
+	[VerifyTest]
+	[Row("kanban\n  a[\"x)\"]\n", "x)")]
+	[Row("kanban\n  a[\"`y`\"]\n", "y")]
+	[Row("kanban\n  a[ \"b\" ]\n", " \"b\" ")]
+	[Row("kanban\n  a[b\nc]\n", "b\nc")]
+	[Row("kanban\n  a[x #quot; y]\n", "x #quot; y")]
 	public void ReadsTheTextAsTheLexerGivesIt(string source, string text) =>
 		Parse(source).Nodes[0].Description.Should().Be(text);
 
-	[Test]
-	[Arguments("kanban\n\n  a\n", false)]
-	[Arguments("kanban root\n", true)]
-	[Arguments("kanban\n  a\n b\n", true)]
-	[Arguments("kanban\n  a\n b\n  c\n", false)]
-	[Arguments("kanban\n  ::icon(x)\n  a\n", false)]
-	[Arguments("kanban\n  a\n  ::icon()\n", true)]
-	[Arguments("kanban\n  a@{ shape: rect }\n", true)]
-	[Arguments("kanban\n  a@{ shape: kanbanItem }\n", false)]
-	[Arguments("kanban\n  a@{\n}\n", false)]
-	[Arguments("kanban\n  a@{}\n", true)]
-	[Arguments("kanban\n  [x]\n    kanban board\n", false)]
-	[Arguments("kanban\n  a\n  ::icon(x)\n  :::c1 c2\n", true)]
-	[Arguments("kanban\n  a:::b\n", true)]
-	[Arguments("kanban\n  a[x]:::b\n", false)]
-	[Arguments("kanban\n\ta\n\t\tb\n", true)]
-	[Arguments("kanban\n  a@{ x: ^ }\n", false)]
-	[Arguments("kanban\n  a@{ shape: 1 }\n", false)]
-	[Arguments("kanban\n  a\n\n\n", true)]
-	[Arguments("kanban\n  a\n  \n  b\n", true)]
-	[Arguments("kanban\n  a[x]@{ assigned: knsv }@{ ticket: 1 }\n", false)]
-	[Arguments("kanban\n  a\n::icon(i)\n", true)]
-	[Arguments("kanban %% c\n  a\n", true)]
-	[Arguments("kanban\n  a %% not a comment\n    b(x) %% a comment\n", true)]
-	[Arguments("kanban\n  a\n:::\nb\n", true)]
-	[Arguments("kanban\n  a\n  ::icon(x\ny)\n", true)]
-	[Arguments("kanban\n  a@{ k: {x: 1} }\n", false)]
-	[Arguments("kanban\n  a\n    b@{\n    }\n", false)]
-	[Arguments("kanban\n  <script>alert(1)</script>\n", false)]
-	[Arguments("kanban\n", true)]
-	[Arguments("kanban", false)]
+	[VerifyTest]
+	[Row("kanban\n\n  a\n", false)]
+	[Row("kanban root\n", true)]
+	[Row("kanban\n  a\n b\n", true)]
+	[Row("kanban\n  a\n b\n  c\n", false)]
+	[Row("kanban\n  ::icon(x)\n  a\n", false)]
+	[Row("kanban\n  a\n  ::icon()\n", true)]
+	[Row("kanban\n  a@{ shape: rect }\n", true)]
+	[Row("kanban\n  a@{ shape: kanbanItem }\n", false)]
+	[Row("kanban\n  a@{\n}\n", false)]
+	[Row("kanban\n  a@{}\n", true)]
+	[Row("kanban\n  [x]\n    kanban board\n", false)]
+	[Row("kanban\n  a\n  ::icon(x)\n  :::c1 c2\n", true)]
+	[Row("kanban\n  a:::b\n", true)]
+	[Row("kanban\n  a[x]:::b\n", false)]
+	[Row("kanban\n\ta\n\t\tb\n", true)]
+	[Row("kanban\n  a@{ x: ^ }\n", false)]
+	[Row("kanban\n  a@{ shape: 1 }\n", false)]
+	[Row("kanban\n  a\n\n\n", true)]
+	[Row("kanban\n  a\n  \n  b\n", true)]
+	[Row("kanban\n  a[x]@{ assigned: knsv }@{ ticket: 1 }\n", false)]
+	[Row("kanban\n  a\n::icon(i)\n", true)]
+	[Row("kanban %% c\n  a\n", true)]
+	[Row("kanban\n  a %% not a comment\n    b(x) %% a comment\n", true)]
+	[Row("kanban\n  a\n:::\nb\n", true)]
+	[Row("kanban\n  a\n  ::icon(x\ny)\n", true)]
+	[Row("kanban\n  a@{ k: {x: 1} }\n", false)]
+	[Row("kanban\n  a\n    b@{\n    }\n", false)]
+	[Row("kanban\n  <script>alert(1)</script>\n", false)]
+	[Row("kanban\n", true)]
+	[Row("kanban", false)]
 	public void AcceptsAndRefusesAsMermaidJsDoes(string source, bool accepted)
 	{
 		var parsed = Mermaid.Default.TryParse(source, out _, out var diagnostics);
@@ -100,13 +100,13 @@ public class KanbanParserTests
 		}
 	}
 
-	[Test]
-	[Arguments("kanban\n  a\n b\n  c\n", "Items without section detected, found section (\"b\")")]
-	[Arguments("kanban\n  ::icon(x)\n  a\n", "Cannot set properties of undefined (setting 'icon')")]
-	[Arguments("kanban\n  :::x\n  a\n", "Cannot set properties of undefined (setting 'cssClasses')")]
-	[Arguments("kanban\n  a@{ shape: kanbanItem }\n", "No such shape: kanbanItem. Shape names should be lowercase.")]
-	[Arguments("kanban\n  a@{\n}\n", "Cannot read properties of undefined (reading 'shape')")]
-	[Arguments("kanban\n  a@{\n    null\n  }\n", "Cannot read properties of null (reading 'shape')")]
+	[VerifyTest]
+	[Row("kanban\n  a\n b\n  c\n", "Items without section detected, found section (\"b\")")]
+	[Row("kanban\n  ::icon(x)\n  a\n", "Cannot set properties of undefined (setting 'icon')")]
+	[Row("kanban\n  :::x\n  a\n", "Cannot set properties of undefined (setting 'cssClasses')")]
+	[Row("kanban\n  a@{ shape: kanbanItem }\n", "No such shape: kanbanItem. Shape names should be lowercase.")]
+	[Row("kanban\n  a@{\n}\n", "Cannot read properties of undefined (reading 'shape')")]
+	[Row("kanban\n  a@{\n    null\n  }\n", "Cannot read properties of null (reading 'shape')")]
 	public void FailsWithTheMessageOfTheDb(string source, string message)
 	{
 		Mermaid.Default.TryParse(source, out _, out var diagnostics).Should().BeFalse();
@@ -114,7 +114,7 @@ public class KanbanParserTests
 		diagnostics.Single().Message.Should().Be(message);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheKeysOfABlockAsJavaScriptsStringGivesThem()
 	{
 		var document = Parse("kanban\n  a@{ label: 1 }\n    b@{ priority: 2, assigned: [1, 2], ticket: true }\n    c@{ label: 0, icon: '', ticket: 'x #quot; y' }\n");
@@ -126,7 +126,7 @@ public class KanbanParserTests
 		(c.Label, c.Icon, c.Ticket).Should().Be(((string?)null, (string?)null, "x #quot; y"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsABlockOverSeveralLinesAndALineBreakInAStringAsABreakTag()
 	{
 		var document = Parse("kanban\n  a\n  b@{ label: x, assigned: y }\n    c@{\n      label: z\n      priority: Low\n    }\n    d@{ label: \"x\n     y\" }\n");
@@ -135,7 +135,7 @@ public class KanbanParserTests
 		document.Nodes[3].Metadata!.Label.Should().Be("x<br/>y");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GivesTheColumnsAndCardsOfGetData()
 	{
 		var document = Parse("kanban\n  a\n  a\n    b\n  [x]\n    [y]@{ label: '<b>z</b>', assigned: knsv }\n    ::icon(<i>i</i>)\n");
@@ -152,7 +152,7 @@ public class KanbanParserTests
 		(data[^1].Assigned, data[^1].Icon).Should().Be(("knsv", "<i>i</i>"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GivesANodeWhoseIdSanitizesToNothingACountedId()
 	{
 		var document = new KanbanDocument
@@ -163,7 +163,7 @@ public class KanbanParserTests
 		KanbanData.From(document).Nodes.Select(n => (n.Id, n.ParentId)).Should().Equal([("kbn0", null), ("kbn1", "kbn0"), ("c", "kbn0")]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALayoutRefusesANodeAfterOneIndentedLessThanTheFirst()
 	{
 		var document = new KanbanDocument { Nodes = [new KanbanNode(2, "a"), new KanbanNode(1, "b"), new KanbanNode(2, "c")] };

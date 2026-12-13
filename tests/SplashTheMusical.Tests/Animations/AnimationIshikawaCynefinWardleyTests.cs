@@ -43,7 +43,7 @@ public class AnimationIshikawaCynefinWardleyTests
 		  complex --> clear
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void AnIshikawaCauseIsNamedByItsTextOrPathAndBuildsCauseByCause()
 	{
 		var named = Animate("steps:\n  - show: Old parts\n  - show: Machine/Training\n  - show: Late delivery", Fishbone);
@@ -60,7 +60,7 @@ public class AnimationIshikawaCynefinWardleyTests
 			.Equal(["Late delivery", "People", "People/Training", "Machine", "Machine/Old parts", "Machine/Training", "Machine/Old parts/Worn belt"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnIshikawaCauseExpandsAndAFocusLightsTheCausesBelowIt()
 	{
 		var expand = Animate("steps:\n  - expand: Machine", Fishbone);
@@ -72,7 +72,7 @@ public class AnimationIshikawaCynefinWardleyTests
 		focus.Elements.Select(e => e.Id).Should().Equal(["Machine", "Machine/Old parts", "Machine/Training", "Machine/Old parts/Worn belt"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACynefinDiagramsDomainsItemsAndTransitionsAreTargets()
 	{
 		var named = Animate("steps:\n  - show: [Complex, clear, Market research]\n  - travel: complex -> complicated |Pattern identified|", Corpus(Cynefin));
@@ -97,7 +97,7 @@ public class AnimationIshikawaCynefinWardleyTests
 		Animate("preset: auto", Corpus(Cynefin)).Steps.Should().HaveCount(8);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ConfusionsUndrawnItemsAreNoTargetAndItsOverflowBadgeIsOne()
 	{
 		var build = Animate("build", Overflowing);
@@ -107,7 +107,7 @@ public class AnimationIshikawaCynefinWardleyTests
 		Animate("steps:\n  - show: Four", Overflowing).Problems.Single().Code.Should().Be(AnimationProblemCode.UnknownTarget);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AWardleyMapsComponentsLinksAndEvolvesAreTargets()
 	{
 		var named = Animate("steps:\n  - travel: Business -> Cup of Tea -> Hot Water\n  - travel: evolve:Kettle\n  - draw: Power evolves", Corpus(Wardley));
@@ -124,7 +124,7 @@ public class AnimationIshikawaCynefinWardleyTests
 		note.Code.Should().Be(AnimationProblemCode.UnknownTarget);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASwimlanesLanesAreGroupsAndItAnimatesAsAFlowchart()
 	{
 		var lanes = Animate("steps:\n  - show: Warehouse\n  - travel: Pay -> Pick", Corpus(Swimlane));
@@ -135,11 +135,11 @@ public class AnimationIshikawaCynefinWardleyTests
 		auto.Steps.Should().Equal(Animate("walk", Corpus(Swimlane)).Steps);
 	}
 
-	[Test]
-	[Arguments(Ishikawa)]
-	[Arguments(Cynefin)]
-	[Arguments(Wardley)]
-	[Arguments(Swimlane)]
+	[VerifyTest]
+	[Row(Ishikawa)]
+	[Row(Cynefin)]
+	[Row(Wardley)]
+	[Row(Swimlane)]
 	public void BothOutputsPlayEachFormAndTheLayersStackToTheStill(string corpusCase)
 	{
 		foreach (var block in Blocks(corpusCase))
@@ -169,10 +169,10 @@ public class AnimationIshikawaCynefinWardleyTests
 		}
 	}
 
-	[Test]
-	[Arguments(Ishikawa, "Equipment/LENS")]
-	[Arguments(Cynefin, "chaotic")]
-	[Arguments(Wardley, "Kettle")]
+	[VerifyTest]
+	[Row(Ishikawa, "Equipment/LENS")]
+	[Row(Cynefin, "chaotic")]
+	[Row(Wardley, "Kettle")]
 	public void AScaledElementsGroupsHoldItsExtentAndAnUnscaledOnesDoNot(string corpusCase, string target)
 	{
 		var scaled = Framed($"animation:\n  highlights:\n    - node: {target}", Corpus(corpusCase));
@@ -185,10 +185,10 @@ public class AnimationIshikawaCynefinWardleyTests
 		layered.Manifest.Should().Contain("\"center\"");
 	}
 
-	[Test]
-	[Arguments(Ishikawa)]
-	[Arguments(Cynefin)]
-	[Arguments(Wardley)]
+	[VerifyTest]
+	[Row(Ishikawa)]
+	[Row(Cynefin)]
+	[Row(Wardley)]
 	public void AStillDiagramDrawsWhatItDrewBefore(string corpusCase)
 	{
 		var source = Corpus(corpusCase);

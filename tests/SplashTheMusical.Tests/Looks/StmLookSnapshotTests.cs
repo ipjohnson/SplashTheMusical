@@ -24,8 +24,8 @@ public class StmLookSnapshotTests
 
 	public static IEnumerable<string> LookNames() => StmLook.All.Select(l => l.Name);
 
-	[Test]
-	[MethodDataSource(nameof(LookNames))]
+	[VerifyTest]
+	[RowSource(nameof(LookNames))]
 	public void EachLookDrawsTheSpreadAsItsSnapshots(string look)
 	{
 		var write = Environment.GetEnvironmentVariable(WriteVariable) == "1";
@@ -54,7 +54,7 @@ public class StmLookSnapshotTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}\nSTM_WRITE_LOOKS=1 rewrites the snapshots.");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EverySnapshotIsOfALookAndACase()
 	{
 		var expected = StmLook.All

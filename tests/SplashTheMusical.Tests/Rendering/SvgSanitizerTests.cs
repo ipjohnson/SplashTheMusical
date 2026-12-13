@@ -10,7 +10,7 @@ public class SvgSanitizerTests
 {
 	private const string Empty = "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>";
 
-	[Test]
+	[VerifyTest]
 	public void Strips_script_element()
 	{
 		var svg = """<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><rect x="0" y="0" width="10" height="10"/></svg>""";
@@ -23,7 +23,7 @@ public class SvgSanitizerTests
 		result.Violations.Any(v => v.Kind == "element" && v.Name == "script").Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_foreignObject_element()
 	{
 		var svg =
@@ -35,7 +35,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("hack");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_onclick_attribute()
 	{
 		var svg = """<svg xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="10" height="10" onclick="alert(1)"/></svg>""";
@@ -48,7 +48,7 @@ public class SvgSanitizerTests
 		result.Violations.Any(v => v.Kind == "attribute" && v.Name == "onclick").Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_onload_attribute()
 	{
 		var svg = """<svg xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="10" height="10" onload="fetch('http://evil.com')"/></svg>""";
@@ -58,7 +58,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("onload");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_href_attribute()
 	{
 		var svg = """<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="javascript:alert(1)"/></svg>""";
@@ -68,7 +68,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("javascript");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_unsafe_href_from_image_element_but_keeps_the_element()
 	{
 		var svg = """<svg xmlns="http://www.w3.org/2000/svg"><image href="http://evil.com/tracker.png"/><rect x="0" y="0" width="10" height="10"/></svg>""";
@@ -80,7 +80,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("href");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_animate_element()
 	{
 		var svg = """<svg xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="10" height="10"><animate attributeName="x" to="100"/></rect></svg>""";
@@ -90,7 +90,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("<animate");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Keeps_a_step_dot_whose_animations_change_only_its_transform()
 	{
 		var svg = """<svg xmlns="http://www.w3.org/2000/svg"><circle class="edge-step-dot" r="4" transform="translate(1,2) scale(0)"><animateMotion id="step_s" path="M1,2L3,4" dur="1s" begin="0s;step_s.end+1s" fill="remove"/><animateTransform attributeName="transform" type="scale" values="1;1" dur="1s" begin="step_s.begin" fill="remove"/></circle></svg>""";
@@ -100,10 +100,10 @@ public class SvgSanitizerTests
 		ReferenceEquals(result.Svg, svg).Should().BeTrue();
 	}
 
-	[Test]
-	[Arguments("href")]
-	[Arguments("x")]
-	[Arguments("Transform")]
+	[VerifyTest]
+	[Row("href")]
+	[Row("x")]
+	[Row("Transform")]
 	public void Strips_an_animated_attribute_other_than_transform(string attribute)
 	{
 		var svg = $"""<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10"><animateTransform attributeName="{attribute}" type="scale" values="1;1" dur="1s"/></rect></svg>""";
@@ -113,7 +113,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("attributeName");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Preserves_allowed_elements_and_attributes()
 	{
 		var svg =
@@ -124,7 +124,7 @@ public class SvgSanitizerTests
 		ReferenceEquals(result.Svg, svg).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Returns_original_string_when_clean()
 	{
 		var svg = """<svg xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="10" height="10"/></svg>""";
@@ -134,7 +134,7 @@ public class SvgSanitizerTests
 		ReferenceEquals(result.Svg, svg).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Preserves_data_attributes()
 	{
 		var svg =
@@ -146,7 +146,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().Contain("data-label");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Preserves_marker_elements()
 	{
 		var svg =
@@ -157,7 +157,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().Contain("<marker");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_style_element_from_standalone_untrusted_svg()
 	{
 		var svg = """<svg xmlns="http://www.w3.org/2000/svg"><style>text { font-family: Inter; }</style><rect x="0" y="0" width="10" height="10"/></svg>""";
@@ -168,7 +168,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().Contain("<rect");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Violations_list_contains_all_issues()
 	{
 		var svg = """<svg xmlns="http://www.w3.org/2000/svg"><script>x</script><rect onclick="y" onload="z" x="0" y="0" width="10" height="10"/></svg>""";
@@ -177,7 +177,7 @@ public class SvgSanitizerTests
 		result.Violations.Count.Should().BeGreaterThanOrEqualTo(3);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Custom_allowlists_restrict_further()
 	{
 		var onlyRect = FrozenSet.Create(StringComparer.Ordinal, "svg", "rect");
@@ -192,7 +192,7 @@ public class SvgSanitizerTests
 		result.Violations.Any(v => v.Kind == "attribute" && v.Name == "fill").Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Custom_allowlists_strip_disallowed_elements()
 	{
 		var noText = FrozenSet.Create(StringComparer.Ordinal, "svg", "rect");
@@ -205,7 +205,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().Contain("<rect");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Custom_allowlists_cannot_expand_the_default_safety_ceiling()
 	{
 		var expandedElements = SvgSanitizer.DefaultAllowedElements.Append("script").ToFrozenSet(StringComparer.Ordinal);
@@ -221,7 +221,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().Contain("<rect");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Block_throws_on_script_element()
 	{
 		Action act = () => SvgSanitizer.Sanitize("""<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>""", SanitizeMode.Block);
@@ -231,7 +231,7 @@ public class SvgSanitizerTests
 		failure.Message.Should().Contain("script", $"{failure.Message}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Block_throws_on_event_handler()
 	{
 		Action act = () => SvgSanitizer.Sanitize(
@@ -243,7 +243,7 @@ public class SvgSanitizerTests
 		failure.Message.Should().Contain("onmouseover", $"{failure.Message}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Block_throws_on_foreignObject()
 	{
 		Action act = () => SvgSanitizer.Sanitize("""<svg xmlns="http://www.w3.org/2000/svg"><foreignObject width="100" height="100"/></svg>""", SanitizeMode.Block);
@@ -253,7 +253,7 @@ public class SvgSanitizerTests
 		failure.Message.Should().Contain("foreignObject", $"{failure.Message}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Block_returns_original_when_clean()
 	{
 		var svg = """<svg xmlns="http://www.w3.org/2000/svg"><g><rect x="0" y="0" width="10" height="10" fill="#fff"/><text x="5" y="5">ok</text></g></svg>""";
@@ -261,7 +261,7 @@ public class SvgSanitizerTests
 		ReferenceEquals(SvgSanitizer.Sanitize(svg, SanitizeMode.Block).Svg, svg).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strip_returns_cleaned_svg_when_the_input_is_rejected()
 	{
 		var result = SvgSanitizer.Sanitize("<svg xmlns=\"http://www.w3.org/2000/svg\"><script>attack</script></svg>", SanitizeMode.Strip).Svg;
@@ -269,7 +269,7 @@ public class SvgSanitizerTests
 		XDocument.Parse(result).Root!.Elements().Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strip_preserves_safe_siblings_while_removing_a_violation()
 	{
 		var result = SvgSanitizer.Sanitize("<svg xmlns=\"http://www.w3.org/2000/svg\"><script>attack</script><text>Safe</text></svg>", SanitizeMode.Strip).Svg;
@@ -279,11 +279,11 @@ public class SvgSanitizerTests
 		result.Should().Contain("Safe");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void The_empty_document_is_clean() =>
 		SvgSanitizer.Sanitize(Empty).HasViolations.Should().BeFalse();
 
-	[Test]
+	[VerifyTest]
 	public void Allows_image_element_with_safe_base64_svg_data_uri()
 	{
 		var svg = """<svg xmlns="http://www.w3.org/2000/svg"><image x="0" y="0" width="10" height="10" href="data:image/svg+xml;base64,PHN2ZyAvPg=="/></svg>""";
@@ -294,7 +294,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().Contain("data:image/svg+xml;base64,");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Allows_image_element_with_safe_base64_png_data_uri()
 	{
 		var svg = """<svg xmlns="http://www.w3.org/2000/svg"><image x="0" y="0" width="10" height="10" href="data:image/png;base64,iVBORw0KGgo="/></svg>""";
@@ -304,7 +304,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().Contain("data:image/png;base64,");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_http_href_on_image_element()
 	{
 		var result = SvgSanitizer.Sanitize("""<svg xmlns="http://www.w3.org/2000/svg"><image x="0" y="0" width="10" height="10" href="http://evil.example/x.png"/></svg>""");
@@ -313,7 +313,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("evil.example");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_javascript_href_on_image_element()
 	{
 		var result = SvgSanitizer.Sanitize("""<svg xmlns="http://www.w3.org/2000/svg"><image x="0" y="0" width="10" height="10" href="javascript:alert(1)"/></svg>""");
@@ -322,7 +322,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("javascript:");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_non_image_data_uri_on_image_element()
 	{
 		var result = SvgSanitizer.Sanitize(
@@ -332,13 +332,13 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("data:text/html");
 	}
 
-	[Test]
-	[Arguments("data:image/png;base64,")]
-	[Arguments("data:image/png;base64,iVBORw0KGgo")]
-	[Arguments("data:image/png;base64,iVBO=w0KGgo=")]
-	[Arguments("data:image/png;base64,iVBORw0KGgo===")]
-	[Arguments("data:image/png;base64,iVBORw0K Ggo=")]
-	[Arguments("DATA:image/png;base64,iVBORw0KGgo=")]
+	[VerifyTest]
+	[Row("data:image/png;base64,")]
+	[Row("data:image/png;base64,iVBORw0KGgo")]
+	[Row("data:image/png;base64,iVBO=w0KGgo=")]
+	[Row("data:image/png;base64,iVBORw0KGgo===")]
+	[Row("data:image/png;base64,iVBORw0K Ggo=")]
+	[Row("DATA:image/png;base64,iVBORw0KGgo=")]
 	public void Strips_an_image_data_uri_that_is_not_canonical_base64(string href)
 	{
 		var result = SvgSanitizer.Sanitize($"<svg xmlns=\"http://www.w3.org/2000/svg\"><image href=\"{href}\"/></svg>");
@@ -347,7 +347,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("href=");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_children_of_image_element_even_when_individually_allowlisted()
 	{
 		var svg =
@@ -360,7 +360,7 @@ public class SvgSanitizerTests
 		result.Violations.Any(v => v.Kind == "element" && v.Name == "rect" && v.ParentElement == "image").Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_href_on_non_image_element_even_if_it_looks_like_a_safe_data_uri()
 	{
 		var result = SvgSanitizer.Sanitize(
@@ -370,7 +370,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("xlink:href");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Rejects_non_svg_root_without_throwing()
 	{
 		var result = SvgSanitizer.Sanitize("<html><svg/></html>");
@@ -380,7 +380,7 @@ public class SvgSanitizerTests
 		result.Violations.Any(v => v.Kind == "element" && v.Name == "html").Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Rejects_prefixed_svg_root_that_would_not_enter_svg_mode_in_html()
 	{
 		var result = SvgSanitizer.Sanitize("""<s:svg xmlns:s="http://www.w3.org/2000/svg"><s:rect/></s:svg>""");
@@ -389,7 +389,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().Be(Empty);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_allowlisted_local_name_from_a_foreign_namespace()
 	{
 		var result = SvgSanitizer.Sanitize(
@@ -400,7 +400,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().Contain("<circle");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_unapproved_namespace_declarations_and_namespaced_data_attributes()
 	{
 		var result = SvgSanitizer.Sanitize(
@@ -411,7 +411,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("data-value");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Allows_exact_xlink_namespace_for_a_validated_image_data_uri()
 	{
 		var result = SvgSanitizer.Sanitize(
@@ -421,7 +421,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().Contain("xlink:href");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_external_paint_server_urls()
 	{
 		var result = SvgSanitizer.Sanitize(
@@ -432,7 +432,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("data:image");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Allows_only_same_document_fragment_paint_urls()
 	{
 		var svg =
@@ -443,35 +443,35 @@ public class SvgSanitizerTests
 		ReferenceEquals(result.Svg, svg).Should().BeTrue();
 	}
 
-	[Test]
-	[Arguments("#fff")]
-	[Arguments("#ffff")]
-	[Arguments("#ffffff")]
-	[Arguments("#ffffff80")]
-	[Arguments("rebeccapurple")]
-	[Arguments(" red ")]
-	[Arguments("rgb(1, 2, 3)")]
-	[Arguments("HSLA(1 2% 3% / 50%)")]
-	[Arguments("none")]
+	[VerifyTest]
+	[Row("#fff")]
+	[Row("#ffff")]
+	[Row("#ffffff")]
+	[Row("#ffffff80")]
+	[Row("rebeccapurple")]
+	[Row(" red ")]
+	[Row("rgb(1, 2, 3)")]
+	[Row("HSLA(1 2% 3% / 50%)")]
+	[Row("none")]
 	public void Keeps_a_paint_of_the_colour_grammar(string paint) =>
 		SvgSanitizer.Sanitize($"<svg xmlns=\"http://www.w3.org/2000/svg\"><rect fill=\"{paint}\"/></svg>").HasViolations.Should().BeFalse();
 
-	[Test]
-	[Arguments("#ff")]
-	[Arguments("#fffff")]
-	[Arguments("#ggg")]
-	[Arguments("red;position:fixed")]
-	[Arguments("u\\72l(https://attacker.invalid/x)")]
-	[Arguments("expression(alert(1))")]
-	[Arguments("rgb()")]
-	[Arguments("rgb(1, 2, (3))")]
-	[Arguments("url(#1a)")]
-	[Arguments("url(#a b)")]
-	[Arguments("")]
+	[VerifyTest]
+	[Row("#ff")]
+	[Row("#fffff")]
+	[Row("#ggg")]
+	[Row("red;position:fixed")]
+	[Row("u\\72l(https://attacker.invalid/x)")]
+	[Row("expression(alert(1))")]
+	[Row("rgb()")]
+	[Row("rgb(1, 2, (3))")]
+	[Row("url(#1a)")]
+	[Row("url(#a b)")]
+	[Row("")]
 	public void Strips_a_paint_outside_the_colour_grammar(string paint) =>
 		SvgSanitizer.Sanitize($"<svg xmlns=\"http://www.w3.org/2000/svg\"><rect fill=\"{paint}\"/></svg>").HasViolations.Should().BeTrue();
 
-	[Test]
+	[VerifyTest]
 	public void Strips_external_marker_reference()
 	{
 		var result = SvgSanitizer.Sanitize(
@@ -481,7 +481,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("marker-end");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Allows_same_document_marker_reference()
 	{
 		var svg =
@@ -490,7 +490,7 @@ public class SvgSanitizerTests
 		SvgSanitizer.Sanitize(svg).HasViolations.Should().BeFalse();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_style_attribute_even_if_a_custom_name_allowlist_includes_it()
 	{
 		var attributes = SvgSanitizer.DefaultAllowedAttributes.Append("style").ToFrozenSet(StringComparer.Ordinal);
@@ -500,7 +500,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("style=");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_style_element_even_if_a_custom_name_allowlist_includes_it()
 	{
 		var elements = SvgSanitizer.DefaultAllowedElements.Append("style").ToFrozenSet(StringComparer.Ordinal);
@@ -511,7 +511,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("<style");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_processing_instructions_and_xml_declaration()
 	{
 		var result = SvgSanitizer.Sanitize(
@@ -522,7 +522,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("attacker.invalid");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strip_returns_empty_svg_for_document_type_declarations()
 	{
 		var result = SvgSanitizer.Sanitize("""<!DOCTYPE svg [<!ENTITY x "payload">]><svg xmlns="http://www.w3.org/2000/svg"><text>&x;</text></svg>""");
@@ -532,7 +532,7 @@ public class SvgSanitizerTests
 		result.Violations.Count(v => v.Kind == "document" && v.Name == "malformed-xml").Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strip_returns_empty_svg_for_an_external_entity()
 	{
 		var result = SvgSanitizer.Sanitize(
@@ -542,7 +542,7 @@ public class SvgSanitizerTests
 		result.Violations.Count(v => v.Kind == "document" && v.Name == "malformed-xml").Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strip_returns_empty_svg_for_malformed_xml()
 	{
 		var result = SvgSanitizer.Sanitize("<svg><g></svg>", SanitizeMode.Strip);
@@ -552,7 +552,7 @@ public class SvgSanitizerTests
 		result.Violations.Count(v => v.Kind == "document" && v.Name == "malformed-xml").Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Block_overload_throws_for_malformed_xml()
 	{
 		Action act = () => SvgSanitizer.Sanitize("<svg><g></svg>", SanitizeMode.Block);
@@ -561,7 +561,7 @@ public class SvgSanitizerTests
 		failure.Message.Should().Contain("not well-formed SVG/XML", $"{failure.Message}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Block_overload_throws_for_well_formed_policy_violation()
 	{
 		Action act = () => SvgSanitizer.Sanitize("<svg xmlns=\"http://www.w3.org/2000/svg\"><script>attack</script></svg>", SanitizeMode.Block);
@@ -571,7 +571,7 @@ public class SvgSanitizerTests
 		failure.Message.Should().Contain("script", $"{failure.Message}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Mode_overload_rejects_unknown_enum_values()
 	{
 		Action act = () => SvgSanitizer.Sanitize("<svg xmlns=\"http://www.w3.org/2000/svg\"/>", (SanitizeMode)int.MaxValue);
@@ -579,7 +579,7 @@ public class SvgSanitizerTests
 		ThrowsExactly<ArgumentOutOfRangeException>(act);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MermaidSvgException_keeps_an_immutable_snapshot_of_all_violations()
 	{
 		var source = new List<SvgViolation> { new("element", "script"), new("attribute", "onclick", "rect") };
@@ -594,7 +594,7 @@ public class SvgSanitizerTests
 		ThrowsExactly<NotSupportedException>(act);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_nested_elements_from_title_and_description()
 	{
 		var result = SvgSanitizer.Sanitize(
@@ -605,7 +605,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("<image");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Metadata_elements_retain_text_nodes_only()
 	{
 		var result = SvgSanitizer.Sanitize(
@@ -618,7 +618,7 @@ public class SvgSanitizerTests
 			.SelectMany(element => element.Nodes()).All(node => node is XText).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_svg_image_data_uri_when_nested_svg_contains_active_content()
 	{
 		var data = Convert.ToBase64String(Encoding.UTF8.GetBytes("""<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>"""));
@@ -628,7 +628,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("href=");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_svg_image_data_uri_when_nested_svg_contains_css()
 	{
 		var data = Convert.ToBase64String(Encoding.UTF8.GetBytes("""<svg xmlns="http://www.w3.org/2000/svg"><style>body{display:none}</style><rect/></svg>"""));
@@ -638,7 +638,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("href=");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_svg_image_data_uri_nested_deeper_than_the_limit()
 	{
 		var svg = """<svg xmlns="http://www.w3.org/2000/svg"/>""";
@@ -650,7 +650,7 @@ public class SvgSanitizerTests
 		SvgSanitizer.Sanitize(svg).HasViolations.Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Strips_png_data_uri_without_png_signature()
 	{
 		var fakePng = Convert.ToBase64String(Encoding.UTF8.GetBytes("<script>alert(1)</script>"));
@@ -660,7 +660,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("href=");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Renderer_output_keeps_a_style_element_scoped_to_the_root()
 	{
 		var svg = """<svg xmlns="http://www.w3.org/2000/svg" id="m"><style>#m .a&gt;*{fill:red;stroke:rgb(1, 2, 3)!important;}#m{filter:url(#m-drop-shadow);}@keyframes dash{from{stroke-dashoffset:0;}50.5%{opacity:0.5;}}@media (prefers-reduced-motion: reduce){#m .b,#m .c{display:none;}#m .d{opacity:0;}}@media print{#m .b{animation-play-state:paused!important;}}</style></svg>""";
@@ -670,31 +670,31 @@ public class SvgSanitizerTests
 		ReferenceEquals(result.Svg, svg).Should().BeTrue();
 	}
 
-	[Test]
-	[Arguments("#m{fill:red;}#n{fill:red;}")]
-	[Arguments(".a{fill:red;}")]
-	[Arguments("#m .a,.b{fill:red;}")]
-	[Arguments("#mm{fill:red;}")]
-	[Arguments("#m{fill:red}")]
-	[Arguments("#m{fill:url(https://attacker.invalid/x);}")]
-	[Arguments("#m{filter:url(#n-drop-shadow);}")]
-	[Arguments("#m{fill:u\\72l(https://attacker.invalid/x);}")]
-	[Arguments("#m{background-image:red;}")]
-	[Arguments("#m .a:has(.b){fill:red;}")]
-	[Arguments("#m .a:not([href]){fill:red;}")]
-	[Arguments("#m .a:nth-of-type(odd){fill:red;}")]
-	[Arguments("#m{fill:expression(alert(1));}")]
-	[Arguments("#m{fill:red;/* x */}")]
-	[Arguments("@import url(https://attacker.invalid/x.css);#m{fill:red;}")]
-	[Arguments("@media screen{#m{fill:red;}}")]
-	[Arguments("@keyframes dash{-1%{opacity:0;}}")]
-	[Arguments("#m{font-family:\"a;b\";}")]
-	[Arguments("#m{fill:red;")]
-	[Arguments("@media print{.b{display:none;}}")]
-	[Arguments("@media print {#m .b{display:none;}}")]
-	[Arguments("@media (prefers-reduced-motion: reduce){.b{display:none;}}")]
-	[Arguments("@media (prefers-reduced-motion: reduce){#m .b{display:none;}")]
-	[Arguments("@media (prefers-reduced-motion: reduce){@keyframes x{from{opacity:0;}}}")]
+	[VerifyTest]
+	[Row("#m{fill:red;}#n{fill:red;}")]
+	[Row(".a{fill:red;}")]
+	[Row("#m .a,.b{fill:red;}")]
+	[Row("#mm{fill:red;}")]
+	[Row("#m{fill:red}")]
+	[Row("#m{fill:url(https://attacker.invalid/x);}")]
+	[Row("#m{filter:url(#n-drop-shadow);}")]
+	[Row("#m{fill:u\\72l(https://attacker.invalid/x);}")]
+	[Row("#m{background-image:red;}")]
+	[Row("#m .a:has(.b){fill:red;}")]
+	[Row("#m .a:not([href]){fill:red;}")]
+	[Row("#m .a:nth-of-type(odd){fill:red;}")]
+	[Row("#m{fill:expression(alert(1));}")]
+	[Row("#m{fill:red;/* x */}")]
+	[Row("@import url(https://attacker.invalid/x.css);#m{fill:red;}")]
+	[Row("@media screen{#m{fill:red;}}")]
+	[Row("@keyframes dash{-1%{opacity:0;}}")]
+	[Row("#m{font-family:\"a;b\";}")]
+	[Row("#m{fill:red;")]
+	[Row("@media print{.b{display:none;}}")]
+	[Row("@media print {#m .b{display:none;}}")]
+	[Row("@media (prefers-reduced-motion: reduce){.b{display:none;}}")]
+	[Row("@media (prefers-reduced-motion: reduce){#m .b{display:none;}")]
+	[Row("@media (prefers-reduced-motion: reduce){@keyframes x{from{opacity:0;}}}")]
 	public void Renderer_output_strips_a_style_element_outside_the_writers_grammar(string css)
 	{
 		var result = SvgSanitizer.SanitizeRendererOutput($"<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"m\"><style>{css}</style></svg>");
@@ -703,7 +703,7 @@ public class SvgSanitizerTests
 		result.Svg.Should().NotContain("<style");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Renderer_output_strips_a_style_element_with_attributes_or_markup_or_no_root_id()
 	{
 		SvgSanitizer.SanitizeRendererOutput("""<svg xmlns="http://www.w3.org/2000/svg" id="m"><style media="x">#m{fill:red;}</style></svg>""").HasViolations.Should().BeTrue();
@@ -712,7 +712,7 @@ public class SvgSanitizerTests
 		SvgSanitizer.SanitizeRendererOutput("""<svg xmlns="http://www.w3.org/2000/svg" id="m"><g><style>#m{fill:red;}</style></g></svg>""").HasViolations.Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void Renderer_output_keeps_only_one_style_element()
 	{
 		var result = SvgSanitizer.SanitizeRendererOutput("""<svg xmlns="http://www.w3.org/2000/svg" id="m"><style>#m{fill:red;}</style><style>#m{fill:blue;}</style></svg>""");

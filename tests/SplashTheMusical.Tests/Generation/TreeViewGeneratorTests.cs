@@ -10,7 +10,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// </summary>
 public class TreeViewGeneratorTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReachesEveryPartOfTheModel()
 	{
 		var seen = new HashSet<string>(StringComparer.Ordinal);

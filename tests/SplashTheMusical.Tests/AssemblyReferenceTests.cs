@@ -6,16 +6,16 @@ public class AssemblyReferenceTests
 	/// The core draws flowcharts with the dagre port, curves and markers of the layout project and the layered engine of
 	/// SplashTheMusical.ReindeerRenderingKernel, and <c>Services</c> registers it through the DI abstractions.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void CoreReferencesOnlyTheRuntimeTheLayoutProjectsAndTheDependencyInjectionAbstractions() =>
 		ReferencedAssemblies("SplashTheMusical").Where(name => !(IsRuntimeAssembly(name) || name is "SplashTheMusical.Layout" or "SplashTheMusical.ReindeerRenderingKernel" or "Microsoft.Extensions.DependencyInjection.Abstractions")).Should().BeEmpty();
 
-	[Test]
+	[VerifyTest]
 	public void LayoutReferencesOnlyTheRuntime() =>
 		ReferencedAssemblies("SplashTheMusical.Layout").Where(name => !IsRuntimeAssembly(name)).Should().BeEmpty();
 
 	/// <summary>Common is transpiled, so it references nothing a target would have to supply.</summary>
-	[Test]
+	[VerifyTest]
 	public void CommonReferencesOnlyTheRuntime() =>
 		ReferencedAssemblies("SplashTheMusical.Common").Where(name => !IsRuntimeAssembly(name)).Should().BeEmpty();
 
@@ -23,12 +23,12 @@ public class AssemblyReferenceTests
 	/// The engine ranks with the dagre port of the layout project, sorts and draws with Common's helpers, and does not
 	/// reference the core.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void ReindeerRenderingKernelReferencesOnlyTheRuntimeTheLayoutProjectAndCommon() =>
 		ReferencedAssemblies("SplashTheMusical.ReindeerRenderingKernel")
 			.Where(name => !(IsRuntimeAssembly(name) || name is "SplashTheMusical.Layout" or "SplashTheMusical.Common")).Should().BeEmpty();
 
-	[Test]
+	[VerifyTest]
 	public void CoreDoesNotReferenceRegularExpressions() =>
 		ReferencedAssemblies("SplashTheMusical").Should().NotContain("System.Text.RegularExpressions");
 

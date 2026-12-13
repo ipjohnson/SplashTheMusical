@@ -40,7 +40,7 @@ public class ErRenderTests
 		    MANUFACTURER only one to zero or more CAR : makes
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void TheEntityBoxIsAsLargeAsMermaidJsMakesIt()
 	{
 		// The node sizes of corpus/er/e2e-er-diagram-visual-check-entities-with-keys-and-comments-without-htmllabels-default.dagre.txt.
@@ -76,7 +76,7 @@ public class ErRenderTests
 		SequenceAssert.Equal(inputs[0].Edges.Select(edge => (edge.V, edge.W)), ("entity-AUTHOR_WITH_LONG_ENTITY_NAME-0", "entity-BOOK-1"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnUnsetHtmlLabelsScalesThePaddingOfHtmlLabels()
 	{
 		// corpus/er/docs-entityRelationshipDiagram-003: the root htmlLabels is unset, so erBox multiplies er.diagramPadding
@@ -94,7 +94,7 @@ public class ErRenderTests
 		Math.Abs(customer.Height - 119.25).Should().BeLessThanOrEqualTo(0.01);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEntityWithoutAttributesTakesTheMinimumWidthByTheConfigFont()
 	{
 		// The node sizes of corpus/er/docs-entityRelationshipDiagram-001.dagre.txt and docs-entityRelationshipDiagram-007.dagre.txt.
@@ -113,7 +113,7 @@ public class ErRenderTests
 		Math.Abs(nodes["entity-DELIVERY-ADDRESS-2"].Height - 102).Should().BeLessThanOrEqualTo(0.01);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EdgeLabelsAreMeasuredAtTheStylesheetsFontSize()
 	{
 		// corpus/er/docs-entityRelationshipDiagram-004: the default theme's font is 16px, and .edgeLabel .label sets 14px.
@@ -133,7 +133,7 @@ public class ErRenderTests
 		Math.Abs(edge.Height - 21).Should().BeLessThanOrEqualTo(0.01);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachRelationshipIsAnEdgeBetweenTheEntities()
 	{
 		SequenceAssert.Equal(
@@ -143,7 +143,7 @@ public class ErRenderTests
 			("entity-MANUFACTURER-3", "entity-CAR-0"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEntityWithoutAttributesIsAtLeastMinEntityWidthWide()
 	{
 		var nodes = Layout("erDiagram\n  A\n").DagreInputs.Single().Nodes;
@@ -153,7 +153,7 @@ public class ErRenderTests
 		nodes[0].Height.Should().Be(81);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachAttributeIsARowAndTheRowsAlternate()
 	{
 		var car = Node(Layout(Drivers), "entity-CAR-0");
@@ -171,7 +171,7 @@ public class ErRenderTests
 		car.Labels!.Should().HaveCount(1 + (4 * 4));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheKeysAndCommentColumnsAreDividedOnlyWhenAnAttributeHasThem()
 	{
 		var layout = Layout(Drivers);
@@ -182,7 +182,7 @@ public class ErRenderTests
 		Dividers(Node(Layout("erDiagram\n  A {\n    int id\n  }\n"), "entity-A-0")).Should().Be(3);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASelfRelationshipIsLaidOutAsALoopAndDrawnAsOnePath()
 	{
 		var layout = Layout("erDiagram\n  NODE ||--o{ NODE : parent\n");
@@ -194,7 +194,7 @@ public class ErRenderTests
 		layout.Root.Edges.Should().HaveCount(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheEntitiesAndRelationshipsHaveBoxes()
 	{
 		var boxes = FlowchartLayout.BoxesOf(Layout(Drivers).Root).Select(box => box.Kind + " " + box.Name).ToList();
@@ -207,7 +207,7 @@ public class ErRenderTests
 		boxes.Count(box => box.StartsWith("edge ", StringComparison.Ordinal)).Should().Be(3);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSvgDrawsTheRowsAndTheCrowsFootMarkersAndPassesTheSanitizer()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("""
@@ -253,19 +253,19 @@ public class ErRenderTests
 	}
 
 	// mermaid.js 12.3.0 refuses each of these with "svg element not in render tree" and draws the others.
-	[Test]
-	[Arguments("\" \"", true)]
-	[Arguments("\"\t\"", true)]
-	[Arguments("\"a<br>  \"", true)]
-	[Arguments("\" <BR /> x\"", true)]
-	[Arguments("a[\" \"]", true)]
-	[Arguments("\" \"{\n  string a\n}", true)]
-	[Arguments("a{\n  string b \" \"\n}", true)]
-	[Arguments("a{\n  string b \"x<br>  \"\n}", true)]
-	[Arguments("\"a<br>\"", false)]
-	[Arguments("\"&#32;\"", false)]
-	[Arguments("\" \"", false)]
-	[Arguments("a{\n  string b \"\"\n}", false)]
+	[VerifyTest]
+	[Row("\" \"", true)]
+	[Row("\"\t\"", true)]
+	[Row("\"a<br>  \"", true)]
+	[Row("\" <BR /> x\"", true)]
+	[Row("a[\" \"]", true)]
+	[Row("\" \"{\n  string a\n}", true)]
+	[Row("a{\n  string b \" \"\n}", true)]
+	[Row("a{\n  string b \"x<br>  \"\n}", true)]
+	[Row("\"a<br>\"", false)]
+	[Row("\"&#32;\"", false)]
+	[Row("\" \"", false)]
+	[Row("a{\n  string b \"\"\n}", false)]
 	public void AnEntityTextWithALineOfOnlySpacesIsRefused(string entity, bool refused)
 	{
 		var source = "erDiagram\n" + entity + "\n";
@@ -281,9 +281,9 @@ public class ErRenderTests
 	}
 
 	// addText reads a type's ~ pairs as < and >, and sets the text of the label to what its Markdown shows.
-	[Test]
-	[Arguments(true)]
-	[Arguments(false)]
+	[VerifyTest]
+	[Row(true)]
+	[Row(false)]
 	public void AGenericAttributeTypeIsDrawnWithAngleBracketsAsPlainText(bool html)
 	{
 		var book = Node(Layout($$"""
@@ -305,7 +305,7 @@ public class ErRenderTests
 		labels[1].Box.AlignStart.Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AStyledEntityNameIsDrawnInItsFontSizeAndAnSvgLabelKeepsItsOwnWeight()
 	{
 		const string Source = """
@@ -323,9 +323,9 @@ public class ErRenderTests
 
 	// The div of an HTML label has .labelBkg's background, tertiaryColor faded to half outside the colour themes. Its span
 	// holds a block p, so the span's .edgeLabel background paints nothing.
-	[Test]
-	[Arguments("redux", "rgba(255, 255, 255, 0.5)")]
-	[Arguments("redux-color", "#FFFFFF")]
+	[VerifyTest]
+	[Row("redux", "rgba(255, 255, 255, 0.5)")]
+	[Row("redux-color", "#FFFFFF")]
 	public void AnHtmlEdgeLabelHasTheLabelBkgBackground(string theme, string paint)
 	{
 		var layout = Layout($"---\nconfig:\n  theme: {theme}\n---\nerDiagram\n  A ||--o{{ B : has\n");
@@ -334,7 +334,7 @@ public class ErRenderTests
 
 	// mermaid.js draws the box, its rows and its dividers through roughjs, as paths the neo look's rules stroke with the
 	// theme's gradient.
-	[Test]
+	[VerifyTest]
 	public void TheBoxRowsAndDividersAreRoughjsPathsStrokedWithTheGradient()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("""
@@ -356,7 +356,7 @@ public class ErRenderTests
 		svg.Should().NotContain("<line ");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AClassDefWritesNoStylesheetRuleOfItsOwn()
 	{
 		var svg = Mermaid.Default.RenderSvg("""

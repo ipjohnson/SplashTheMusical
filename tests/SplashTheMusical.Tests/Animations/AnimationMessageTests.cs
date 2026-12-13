@@ -53,7 +53,7 @@ public class AnimationMessageTests
 		    stream: { route: Billing -> Dead letters, always: true }
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void EachMessageActionExpandsToTravels()
 	{
 		var animation = Animate(Orders, Flowchart);
@@ -87,7 +87,7 @@ public class AnimationMessageTests
 			"e3 0+8.5 stream steady");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARouteTextRunsAsTheTokenAndABecomesChangesHalfwayAlongTheRoute()
 	{
 		var animation = Animate("steps:\n  - travel: { route: Producers -> Topic -> Billing \"GET\", becomes: done }\n  - travel: Topic -> Shipping \"ship\"", Flowchart);
@@ -98,7 +98,7 @@ public class AnimationMessageTests
 		Line(odd.Tracks[1]).Should().Be("e1 0.333+0.333 until 1 token 'a' becomes 'b'", $"{string.Join('\n', odd.Tracks.Select(Line))}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASequenceDiagramTakesEachMessageAction()
 	{
 		var animation = Animate(
@@ -117,7 +117,7 @@ public class AnimationMessageTests
 			"msg:3 4+1 erase");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheExpansionParsesToTheSameAnimation()
 	{
 		foreach (var (block, body) in new[] { (Orders, Flowchart), ("steps:\n  - ping: { route: Client -> S, request: a, reply: b, as: ok }\n  - stream: { route: S -> Client, rate: trickle }", Sequence) })
@@ -134,17 +134,17 @@ public class AnimationMessageTests
 		}
 	}
 
-	[Test]
-	[Arguments("travel: { route: Topic -> Billing, ends: gone }", "'gone' is not an end of a travel")]
-	[Arguments("travel: { route: Topic -> Billing, speed: quick }", "'quick' is not a speed")]
-	[Arguments("travel: { route: Topic -> Billing, colour: red }", "'colour' is not a key of travel")]
-	[Arguments("travel: { token: x }", "the travel has no links")]
-	[Arguments("travel: { route: Topic -> Billing, from: Topic, to: Billing }", "has a route and from and to")]
-	[Arguments("travel: { from: Topic, to: Producers -> Topic }", "names no node")]
-	[Arguments("travel: { from: Billing, to: Shipping }", "Billing has no edge to Shipping")]
-	[Arguments("stream: { route: Topic -> Billing, rate: flood }", "'flood' is not a rate of a stream")]
-	[Arguments("ping: { route: Topic -> Billing, answer: x }", "'answer' is not a key of ping")]
-	[Arguments("draw: Topic", "draw does not apply to node 'T'")]
+	[VerifyTest]
+	[Row("travel: { route: Topic -> Billing, ends: gone }", "'gone' is not an end of a travel")]
+	[Row("travel: { route: Topic -> Billing, speed: quick }", "'quick' is not a speed")]
+	[Row("travel: { route: Topic -> Billing, colour: red }", "'colour' is not a key of travel")]
+	[Row("travel: { token: x }", "the travel has no links")]
+	[Row("travel: { route: Topic -> Billing, from: Topic, to: Billing }", "has a route and from and to")]
+	[Row("travel: { from: Topic, to: Producers -> Topic }", "names no node")]
+	[Row("travel: { from: Billing, to: Shipping }", "Billing has no edge to Shipping")]
+	[Row("stream: { route: Topic -> Billing, rate: flood }", "'flood' is not a rate of a stream")]
+	[Row("ping: { route: Topic -> Billing, answer: x }", "'answer' is not a key of ping")]
+	[Row("draw: Topic", "draw does not apply to node 'T'")]
 	public void AMessageActionWithAMistakeIsAProblemAndLeftOut(string action, string message)
 	{
 		var animation = Animate($"steps:\n  - {action}\n  - show: [Topic]", Flowchart);
@@ -153,13 +153,13 @@ public class AnimationMessageTests
 		animation.Steps.Count.Should().BeGreaterThanOrEqualTo(1);
 	}
 
-	[Test]
-	[Arguments("{ begin: 0s, dur: 1s, ends: far }", "'far' is not an end of a travel")]
-	[Arguments("{ begin: 0s, dur: 1s, stream: lots }", "'lots' is not a rate of a stream")]
-	[Arguments("{ begin: 0s, dur: 1s, draw: true, erase: true }", "draws its link or erases it, not both")]
-	[Arguments("{ begin: 0s, dur: 1s, token: { text: a, as: bad } }", "'bad' is not a role of the token")]
-	[Arguments("{ begin: 0s, dur: 1s, token: [a] }", "is not a token")]
-	[Arguments("{ begin: 0s, dur: 1s }", "the travel draws nothing")]
+	[VerifyTest]
+	[Row("{ begin: 0s, dur: 1s, ends: far }", "'far' is not an end of a travel")]
+	[Row("{ begin: 0s, dur: 1s, stream: lots }", "'lots' is not a rate of a stream")]
+	[Row("{ begin: 0s, dur: 1s, draw: true, erase: true }", "draws its link or erases it, not both")]
+	[Row("{ begin: 0s, dur: 1s, token: { text: a, as: bad } }", "'bad' is not a role of the token")]
+	[Row("{ begin: 0s, dur: 1s, token: [a] }", "is not a token")]
+	[Row("{ begin: 0s, dur: 1s }", "the travel draws nothing")]
 	public void ATravelSpanWithAMistakeIsAProblem(string span, string message)
 	{
 		var animation = Animate($"tracks:\n  - target: e1\n    travel: {span}", Flowchart);
@@ -167,7 +167,7 @@ public class AnimationMessageTests
 		animation.Problems.Any(p => p.Message.Contains(message, StringComparison.Ordinal)).Should().BeTrue($"{string.Join('\n', animation.Problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALoweredTravelLeavesOnlyOpacityTranslateAndDash()
 	{
 		var animation = Mermaid.Default.Parse(Source(Orders, Flowchart)).Animation!;
@@ -214,7 +214,7 @@ public class AnimationMessageTests
 		static AnimationTarget Target(AnimationElement element) => new(null, "#333333", "M0,0L100,0", 1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachStepsFrameShowsItsMessages()
 	{
 		var animated = Mermaid.Default.Render(Source(Orders, Flowchart)).Animation!;
@@ -238,7 +238,7 @@ public class AnimationMessageTests
 		LinkHidden(animated.FrameAt(TimeSpan.FromSeconds(1))).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheManifestAndTheStylesheetOutputCarryTheOverlays()
 	{
 		var source = Source(Orders, Flowchart);
@@ -264,7 +264,7 @@ public class AnimationMessageTests
 		SvgDocuments.Checked(svg);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RenderGivesTheSvgOfEachOutputBesideTheOverlays()
 	{
 		var source = Source(Orders, Flowchart);
@@ -278,7 +278,7 @@ public class AnimationMessageTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASequenceDiagramDrawsEachMessageActionInBothOutputs()
 	{
 		var source = Source("steps:\n  - stream: Client -> S\n  - travel: { route: Client -> S, token: hello, becomes: hi, as: ok }\n  - ping: Client -> S\n  - travel: { route: S -> Client, ends: stall }\n  - draw: S -> Client\n  - erase: Client -> Client", Sequence);
@@ -292,7 +292,7 @@ public class AnimationMessageTests
 		SvgDocuments.Checked(Mermaid.Default.RenderSvg(source));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AStillOutputAndAPlainTravelDrawNoOverlays()
 	{
 		var source = Source(Orders, Flowchart);
@@ -304,7 +304,7 @@ public class AnimationMessageTests
 		plain.Should().Contain("stm-anim-dot");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATokenOfTheBlockKeepsWhatItBecame()
 	{
 		var animation = Animate("tokens:\n  order: { text: new, as: info }\nsteps:\n  - travel: { route: Topic -> Billing, token: order, becomes: paid }\n  - travel: { route: Billing -> Dead letters, token: order }\n  - travel: { route: Topic -> Shipping, token: other }", Flowchart);

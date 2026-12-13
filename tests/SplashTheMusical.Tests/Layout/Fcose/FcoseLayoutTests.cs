@@ -16,14 +16,14 @@ public class FcoseLayoutTests
 
 	private static readonly string[] Lines = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Fcose", "layouts.txt"));
 
-	[Test]
+	[VerifyTest]
 	public void TheFixtureIsFromCytoscapeFcose220WithMermaid1230()
 	{
 		Lines[1].Should().Be("# mermaid 12.3.0");
 		Lines[2].Should().Be("# cytoscape 3.35.0, cytoscape-fcose 2.2.0, cose-base 2.2.0, layout-base 2.0.1");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryRunGivesFcosesPositions()
 	{
 		var cases = Cases();
@@ -47,7 +47,7 @@ public class FcoseLayoutTests
 		cases.Any(c => c.Runs.Any(r => r.Calls > 0)).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSecondRunStartsWhereTheFirstEnds()
 	{
 		var problems = new List<string>();
@@ -84,7 +84,7 @@ public class FcoseLayoutTests
 		chained.Should().BeGreaterThan(50);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MermaidsEdgeFunctionsGiveTheRecordedValues()
 	{
 		var problems = new List<string>();
@@ -104,7 +104,7 @@ public class FcoseLayoutTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACheckThatThrowsStopsTheLayout()
 	{
 		var c = Largest();
@@ -112,7 +112,7 @@ public class FcoseLayoutTests
 		Throws<OperationCanceledException>(() => LayOut(c, c.Runs[0].Start, c.Runs[0], check));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACheckThatDoesNotThrowChangesNothing()
 	{
 		var c = Largest();
@@ -122,7 +122,7 @@ public class FcoseLayoutTests
 		calls.Should().BeGreaterThan(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AConstraintOnAGroupIsRefused()
 	{
 		var graph = new FcoseGraph([new FcoseNode("g", null, 80, 0, 0), new FcoseNode("a", "g", 80, 0, 0), new FcoseNode("b", null, 80, 0, 0)], []);
@@ -130,7 +130,7 @@ public class FcoseLayoutTests
 		Throws<ArgumentException>(() => FcoseLayout.Run(graph, constraints, new FcoseLayoutOptions(), () => 0.5, 0, 0));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AConstraintOnNoNodeIsRefused()
 	{
 		var graph = new FcoseGraph([new FcoseNode("a", null, 80, 0, 0)], []);
@@ -138,11 +138,11 @@ public class FcoseLayoutTests
 		Throws<ArgumentException>(() => FcoseLayout.Run(graph, constraints, new FcoseLayoutOptions(), () => 0.5, 0, 0));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AGraphWithoutNodesGivesNoPositions() =>
 		FcoseLayout.Run(new FcoseGraph([], []), new FcoseConstraints(), new FcoseLayoutOptions(), () => 0.5, 0, 0).Should().BeEmpty();
 
-	[Test]
+	[VerifyTest]
 	public void AMissingGapIsTheEdgeLengthAndTheHalfWidths()
 	{
 		// Without edges, fcose's DEFAULT_EDGE_LENGTH is 50, so a missing gap between two nodes 80 wide is 130.

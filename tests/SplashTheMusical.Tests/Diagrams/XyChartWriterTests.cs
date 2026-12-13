@@ -6,7 +6,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class XyChartWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneStatementPerLineWithEveryTextQuoted()
 	{
 		var document = new XyChartBuilder(title: "Sales", orientation: XyChartOrientation.Horizontal)
@@ -42,13 +42,13 @@ public class XyChartWriterTests
 		RoundTripPropertyTests.AssertRoundTrips(document);
 	}
 
-	[Test]
-	[Arguments(1e21, "1000000000000000000000")]
-	[Arguments(-2.5e-12, "-0.0000000000025")]
-	[Arguments(1e-7, "0.0000001")]
-	[Arguments(123456789012.5, "123456789012.5")]
-	[Arguments(-0.0, "-0")]
-	[Arguments(1.5e30, "15" + "0000000000" + "0000000000" + "000000000")]
+	[VerifyTest]
+	[Row(1e21, "1000000000000000000000")]
+	[Row(-2.5e-12, "-0.0000000000025")]
+	[Row(1e-7, "0.0000001")]
+	[Row(123456789012.5, "123456789012.5")]
+	[Row(-0.0, "-0")]
+	[Row(1.5e30, "15" + "0000000000" + "0000000000" + "000000000")]
 	public void WritesANumberWithoutAnExponent(double value, string expected)
 	{
 		var output = new StringBuilder();
@@ -59,7 +59,7 @@ public class XyChartWriterTests
 		RoundTripPropertyTests.AssertRoundTrips(new XyChartBuilder().Line(null, value).Build());
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesADocumentNoTextReadsBack()
 	{
 		XyChartDocument[] documents =

@@ -8,7 +8,7 @@ public class DeltaReportTests
 
 	private static readonly Dictionary<string, List<string>> Parsers = new() { [PieGrammar] = ["src/SplashTheMusical/Diagrams/Pie/PieParser.cs"] };
 
-	[Test]
+	[VerifyTest]
 	public void TheSameVersionReportsNothingChanged()
 	{
 		using var fixture = new UpstreamFixture();
@@ -21,7 +21,7 @@ public class DeltaReportTests
 		report.Split("No change.").Should().HaveCount(8, "each of the seven sections says it has no change");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachCategoryListsItsDifferences()
 	{
 		using var fixture = new UpstreamFixture();
@@ -61,7 +61,7 @@ public class DeltaReportTests
 			.And.Contain("Tests that newly fail, 1:\n\n- `ThemeTests.EveryVariable`");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMermaid13CheckoutIsReadFromItsDiagramPackages()
 	{
 		using var fixture = new UpstreamFixture();

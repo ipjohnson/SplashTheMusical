@@ -14,7 +14,7 @@ public class DagrePositionReplayTests
 
 	private const int MaxReported = 20;
 
-	[Test]
+	[VerifyTest]
 	public void PositionsMatchEveryRecordedLayout()
 	{
 		var layouts = 0;
@@ -53,7 +53,7 @@ public class DagrePositionReplayTests
 	/// A crash fuzz find whose subgraphs' order constraints form a cycle, so a sweep of the order phase leaves a hole in
 	/// the layer matrix. It is not a corpus case, so its recording is a fixture.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void PositionsMatchALayoutWhoseClusterOrderConstraintsCycle()
 	{
 		var path = Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", "Fixtures", "Dagre", "cluster-order-cycle.dagre.txt");

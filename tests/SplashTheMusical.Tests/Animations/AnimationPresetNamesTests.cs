@@ -10,19 +10,19 @@ namespace SplashTheMusical.Tests.Animations;
 /// </summary>
 public class AnimationPresetNamesTests
 {
-	[Test]
+	[VerifyTest]
 	public void ThePresetsAreTheFiveStoriesAndAuto() =>
 		VerifyEquivalent(AnimationReader.Presets.ToHashSet(), new[] { "walk", "build", "tour", "point", "flow", "auto" }.ToHashSet());
 
-	[Test]
-	[Arguments("sequence/docs-sequenceDiagram-001", "auto")]
-	[Arguments("zenuml/docs-zenuml-001", "auto")]
-	[Arguments("c4/docs-c4-005", "auto")]
-	[Arguments("state/docs-stateDiagram-001", "auto")]
-	[Arguments("gantt/docs-gantt-001", "auto")]
-	[Arguments("git/docs-gitgraph-001", "auto")]
-	[Arguments("timeline/docs-timeline-001", "build")]
-	[Arguments("user-journey/docs-userJourney-001", "build")]
+	[VerifyTest]
+	[Row("sequence/docs-sequenceDiagram-001", "auto")]
+	[Row("zenuml/docs-zenuml-001", "auto")]
+	[Row("c4/docs-c4-005", "auto")]
+	[Row("state/docs-stateDiagram-001", "auto")]
+	[Row("gantt/docs-gantt-001", "auto")]
+	[Row("git/docs-gitgraph-001", "auto")]
+	[Row("timeline/docs-timeline-001", "build")]
+	[Row("user-journey/docs-userJourney-001", "build")]
 	public void WalkExpandsAsTheTypesStoryInOrder(string corpusCase, string same)
 	{
 		var walk = Mermaid.Default.Parse(Framed("walk", corpusCase)).Animation!;
@@ -34,7 +34,7 @@ public class AnimationPresetNamesTests
 		expanded.Should().Contain("\n  tracks:\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WalkOnAGraphTravelsEachLinkInSourceOrderAndPlaysAC4DynamicDiagramsRelations()
 	{
 		var flowchart = Mermaid.Default.Parse("---\nanimation: walk\n---\nflowchart LR\n  A --> B\n  A --> C\n  B --> D\n").Animation!;
@@ -44,19 +44,19 @@ public class AnimationPresetNamesTests
 		dynamic.Tracks.Where(t => t.Travel is not null).Select(t => t.Travel!.Link).Distinct().Should().Equal([AnimationLinkChange.Draw]);
 	}
 
-	[Test]
-	[Arguments("user-journey/docs-userJourney-001")]
-	[Arguments("kanban/docs-kanban-003")]
-	[Arguments("mindmap/docs-mindmap-001")]
-	[Arguments("treeView/docs-treeView-001")]
-	[Arguments("pie/docs-pie-001")]
-	[Arguments("xychart/docs-xyChart-001")]
-	[Arguments("radar/docs-radar-002")]
-	[Arguments("quadrant-chart/docs-quadrantChart-001")]
-	[Arguments("treemap/docs-treemap-001")]
-	[Arguments("venn/docs-venn-001")]
-	[Arguments("packet/docs-packet-001")]
-	[Arguments("sankey/docs-sankey-001")]
+	[VerifyTest]
+	[Row("user-journey/docs-userJourney-001")]
+	[Row("kanban/docs-kanban-003")]
+	[Row("mindmap/docs-mindmap-001")]
+	[Row("treeView/docs-treeView-001")]
+	[Row("pie/docs-pie-001")]
+	[Row("xychart/docs-xyChart-001")]
+	[Row("radar/docs-radar-002")]
+	[Row("quadrant-chart/docs-quadrantChart-001")]
+	[Row("treemap/docs-treemap-001")]
+	[Row("venn/docs-venn-001")]
+	[Row("packet/docs-packet-001")]
+	[Row("sankey/docs-sankey-001")]
 	public void PointIsAStandingHighlightOfWhatTheDataPicks(string corpusCase)
 	{
 		var point = Mermaid.Default.Parse(Framed("point", corpusCase)).Animation!;
@@ -72,10 +72,10 @@ public class AnimationPresetNamesTests
 	/// <summary>The pie chart of issue #746, on which <c>flow</c> has nothing to play.</summary>
 	internal const string Pets = "pie title Pets\n  \"Dogs\" : 386\n  \"Cats\" : 85\n";
 
-	[Test]
-	[Arguments("flow", Pets, "flow has nothing to play on this pie chart, which has no links: write build, tour or point")]
-	[Arguments("walk", "kanban/docs-kanban-003", "walk has nothing to play on this kanban board, which has no links: write build, tour or point")]
-	[Arguments("flow", "gantt/docs-gantt-001", "flow has nothing to play on this gantt chart, which has no links: write walk, build or tour")]
+	[VerifyTest]
+	[Row("flow", Pets, "flow has nothing to play on this pie chart, which has no links: write build, tour or point")]
+	[Row("walk", "kanban/docs-kanban-003", "walk has nothing to play on this kanban board, which has no links: write build, tour or point")]
+	[Row("flow", "gantt/docs-gantt-001", "flow has nothing to play on this gantt chart, which has no links: write walk, build or tour")]
 	public void APresetWithNothingToPlayIsAProblemThatNamesThePresetsThatDo(string preset, string diagram, string message)
 	{
 		var animation = Mermaid.Default.Parse(Framed(preset, diagram)).Animation!;
@@ -95,10 +95,10 @@ public class AnimationPresetNamesTests
 		map.Steps.Should().BeEmpty();
 	}
 
-	[Test]
-	[Arguments(Pets)]
-	[Arguments("kanban/docs-kanban-003")]
-	[Arguments("gantt/docs-gantt-001")]
+	[VerifyTest]
+	[Row(Pets)]
+	[Row("kanban/docs-kanban-003")]
+	[Row("gantt/docs-gantt-001")]
 	public void BuildStillPlaysWhereAnotherPresetHasNothingToPlay(string diagram)
 	{
 		var build = Mermaid.Default.Parse(Framed("build", diagram)).Animation!;
@@ -108,7 +108,7 @@ public class AnimationPresetNamesTests
 		build.Tracks.Should().NotBeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnOptionThatLeavesAPresetNothingIsTheProblemAndNamesTheOption()
 	{
 		const string Graph = "flowchart LR\n  A --> B\n  C\n";
@@ -125,7 +125,7 @@ public class AnimationPresetNamesTests
 		both.Problems.Single().Message.Should().Be("'path' and 'only' leave flow nothing to play on this flowchart: change them, or remove them");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnOptionWhoseErrorLeavesAPresetNothingIsNotReportedTwice()
 	{
 		var animation = Mermaid.Default.Parse("---\nanimation:\n  preset: walk\n  path: [A, C]\n---\nflowchart LR\n  A --> B\n  C\n").Animation!;
@@ -134,7 +134,7 @@ public class AnimationPresetNamesTests
 		animation.Tracks.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnOptionOnATypeThePresetHasNothingForNamesThePresetsThatPlay()
 	{
 		var animation = Mermaid.Default.Parse(Framed("\n  preset: flow\n  only: [Dogs]", Pets)).Animation!;
@@ -142,7 +142,7 @@ public class AnimationPresetNamesTests
 		animation.Problems.Single().Message.Should().Be("flow has nothing to play on this pie chart, which has no links: write build, tour or point");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APresetWithNothingToPlayNamesNoPresetWhenNoneDoes()
 	{
 		var animation = Mermaid.Default.Parse("---\nanimation: walk\n---\nflowchart LR\n").Animation!;
@@ -151,10 +151,10 @@ public class AnimationPresetNamesTests
 		animation.Steps.Should().BeEmpty();
 	}
 
-	[Test]
-	[Arguments("trace")]
-	[Arguments("pulse")]
-	[Arguments("play")]
+	[VerifyTest]
+	[Row("trace")]
+	[Row("pulse")]
+	[Row("play")]
 	public void AnOldNameIsNoPreset(string name)
 	{
 		var word = Mermaid.Default.Parse($"---\nanimation: {name}\n---\nflowchart LR\n  A --> B\n").Animation!;

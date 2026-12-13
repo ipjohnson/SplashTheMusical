@@ -13,7 +13,7 @@ namespace SplashTheMusical.Tests.Diagrams.Architecture;
 /// </summary>
 public class ArchitectureLayoutTests
 {
-	[Test]
+	[VerifyTest]
 	public void TheConstraintsAreMermaids()
 	{
 		var problems = new List<string>();
@@ -36,7 +36,7 @@ public class ArchitectureLayoutTests
 		FcoseRecord.CorpusCases.Count.Should().BeGreaterThan(40);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheNodesAreWhereFcosePutsThemUpToAMove()
 	{
 		var problems = new List<string>();
@@ -66,7 +66,7 @@ public class ArchitectureLayoutTests
 		compared.Count.Should().BeGreaterThan(20);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AStraightEdgeRunsBetweenTheSidesOfTheIconsItNames()
 	{
 		// corpus/architecture/docs-architecture-001, whose SVG has db:L -- R:server as
@@ -85,7 +85,7 @@ public class ArchitectureLayoutTests
 		edge.Label.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ABentEdgeBendsAtTheCornerOfItsEnds()
 	{
 		var layout = Layout("architecture-beta\n  service a(server)[A]\n  service b(server)[B]\n  a:R --> T:b\n");
@@ -99,7 +99,7 @@ public class ArchitectureLayoutTests
 		arrow.Points.Should().Be("0,0 13.333333333333334,0 6.666666666666667,13.333333333333334");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEdgeToAGroupStopsOutsideItAndAnEdgeToAJunctionAtItsMiddle()
 	{
 		var layout = Layout("""
@@ -125,7 +125,7 @@ public class ArchitectureLayoutTests
 		Near(junction.End, j.X + 40, j.Y + 40);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AGroupIsTheBoxOfItsChildrenAndTheirLabelsWithItsPadding()
 	{
 		// corpus/architecture/docs-architecture-001: mermaid.js's group box is 366.827 by 382.923 and starts 42.5 left
@@ -142,7 +142,7 @@ public class ArchitectureLayoutTests
 		group.Title!.Box.X.Should().BeGreaterThan(group.IconX + 30);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheViewBoxIsTheDrawingWithThePadding()
 	{
 		var layout = Layout(Corpus("docs-architecture-001"));
@@ -154,7 +154,7 @@ public class ArchitectureLayoutTests
 		layout.Height.Should().NotHaveValue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AServiceWithoutAnIconDrawsItsIconTextOrTheRoundedSquare()
 	{
 		var layout = Layout("architecture-beta\n  service a \"one two three four five six seven eight nine ten eleven twelve thirteen\"[A]\n  service b \"\"[B]\n  service c(nothing:here)[C]\n");
@@ -167,7 +167,7 @@ public class ArchitectureLayoutTests
 		layout.Services[2].Icon.Should().BeSameAs(MermaidIcons.Unknown);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void IconTextBreaksOnlyAtBrAndSitsAtTheStartOfTheIcon()
 	{
 		var layout = Layout("architecture-beta\n  service a \"say \\n hi\"[A]\n  service b \"one<br>two\"[B]\n");
@@ -183,7 +183,7 @@ public class ArchitectureLayoutTests
 		Math.Abs(a.FirstBaseline - b.FirstBaseline - (b.LineHeight / 2)).Should().BeLessThan(1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheBuiltInIconsDrawWhateverTheHostsProvider()
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -195,7 +195,7 @@ public class ArchitectureLayoutTests
 		diagnostics[0].Message.Should().Contain("'logos:aws' of service 'b'");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SeedZeroIsDrawnAsSeedOne()
 	{
 		const string Body = "architecture-beta\n  service a(server)[A]\n  service b(server)[B]\n  service c(server)[C]\n  a:R -- L:b\n  b:B -- T:c\n";
@@ -204,14 +204,14 @@ public class ArchitectureLayoutTests
 		zero.Services.Select(s => (s.X, s.Y)).Should().Equal(one.Services.Select(s => (s.X, s.Y)));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ContradictingAlignmentsFailAsMermaidJsDoes()
 	{
 		var error = Throws<MermaidParseException>(() => Layout("architecture-beta\n  service a(server)[A]\n  service b(server)[B]\n  service c(server)[C]\n  a:R -- L:b\n  b:R -- L:c\n  align row c a\n"));
 		error.Message.Should().Contain("Architecture layout failed");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACancelledRenderStopsTheLayout()
 	{
 		using var cancel = new CancellationTokenSource();
@@ -222,7 +222,7 @@ public class ArchitectureLayoutTests
 		Throws<OperationCanceledException>(() => new ArchitectureModule().Layout(document, context));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TwoEdgesWithOneIdStopTheLayout()
 	{
 		var error = Throws<MermaidParseException>(() => Layout("architecture-beta\n  service a(server)[A]\n  service b(server)[B]\n  a:R -- L:b\n  a:T -- B:b\n"));

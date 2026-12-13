@@ -15,7 +15,7 @@ public class DagreRankReplayTests
 {
 	private const int MaxReported = 20;
 
-	[Test]
+	[VerifyTest]
 	public void RanksMatchEveryRecordedLayout()
 	{
 		var layouts = 0;

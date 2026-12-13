@@ -9,7 +9,7 @@
     <TieredPGO>false</TieredPGO>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="TUnit" />
+    <PackageReference Include="VerificationGlue.Tests" />
     <PackageReference Include="CsCheck" />
     <PackageReference Include="VerificationGlue" />
     <PackageReference Include="VerificationGlue.Mocks" />

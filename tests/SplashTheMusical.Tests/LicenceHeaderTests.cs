@@ -10,7 +10,7 @@ public class LicenceHeaderTests
 
 	private const string Kernel = "SplashTheMusical.ReindeerRenderingKernel";
 
-	[Test]
+	[VerifyTest]
 	public void EverySourceOfReindeerRenderingKernelStartsWithElksLicence()
 	{
 		var sources = Sources(Path.Combine(Source(), Kernel));
@@ -21,7 +21,7 @@ public class LicenceHeaderTests
 		missing.Should().BeEmpty($"each file starts with the line {Header}:\n{string.Join('\n', missing)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NoSourceOfAnotherProjectCarriesElksLicence()
 	{
 		var projects = Directory.GetDirectories(Source()).Where(folder => Path.GetFileName(folder) != Kernel).ToList();

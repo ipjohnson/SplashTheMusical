@@ -39,7 +39,7 @@ public class AnimationRailroadEventModelingTests
 		tf 06 evt Inventory.Released ->> 05 ->> 02
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void ARailroadRuleIsNamedByItsNameAndItsBoxesByTextOrPath()
 	{
 		var named = Animate("steps:\n  - show: [item, \"[\", item/digit, list/item (2), list (2), \"(\"]", Grammar);
@@ -64,7 +64,7 @@ public class AnimationRailroadEventModelingTests
 		Animate("steps:\n  - show: \"? !\\\"x\\\" ?\"", "railroad-peg-beta\na <- !\"x\" \"y\" ;").Problems.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARailroadDiagramBuildsRuleByRule()
 	{
 		Steps(Animate("build", Grammar), "0-1 list", "1-2 item", "2-3 digit", "3-4 list");
@@ -79,7 +79,7 @@ public class AnimationRailroadEventModelingTests
 
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARailroadRuleExpandsAndAFocusLightsItsBoxes()
 	{
 		var expand = Animate("steps:\n  - show: list\n  - expand: item", Grammar);
@@ -90,7 +90,7 @@ public class AnimationRailroadEventModelingTests
 		focus.Elements.Select(e => e.Id).Should().Equal(["item", "item/digit", "item/-", "item/digit (2)"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEventModelingFrameIsNamedByItsNameOrEntityAndALaneByItsLabel()
 	{
 		var named = Animate("steps:\n  - show: [\"01\", AddItem, Events, \"Stream: Inventory\", \"Stream: Inventory (2)\"]\n  - travel: 01 -> 02 -> 03\n  - travel: 05 -> 06", Cart);
@@ -115,7 +115,7 @@ public class AnimationRailroadEventModelingTests
 		missing.Code.Should().Be(AnimationProblemCode.UnknownTarget);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEventModelingDiagramBuildsFrameByFrameWithTheRelationsIntoEach()
 	{
 		Steps(Animate("build", Cart), "0-1 CartUI", "1-2 AddItem", "2-3 ItemAdded", "3-4 CartUI", "4-5 Inventory.Reserved", "5-6 Inventory.Released");
@@ -132,11 +132,11 @@ public class AnimationRailroadEventModelingTests
 		Animate("walk", Cart).Tracks.Where(t => t.Travel is not null).Select(t => t.Target).Should().Equal(["01-->02", "02-->03", "03-->04", "02-->05", "02-->06", "05-->06"]);
 	}
 
-	[Test]
-	[Arguments(Railroad)]
-	[Arguments(RailroadJson)]
-	[Arguments(EventModeling)]
-	[Arguments(EventModelingSources)]
+	[VerifyTest]
+	[Row(Railroad)]
+	[Row(RailroadJson)]
+	[Row(EventModeling)]
+	[Row(EventModelingSources)]
 	public void BothOutputsPlayEachFormAndTheLayersStackToTheStill(string corpusCase)
 	{
 		foreach (var block in Blocks(corpusCase))
@@ -166,7 +166,7 @@ public class AnimationRailroadEventModelingTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AScaledRulesGroupsHoldItsExtentInTheirOwnCoordinates()
 	{
 		var scaled = Framed("animation:\n  highlights:\n    - node: number", Corpus(Railroad));
@@ -181,11 +181,11 @@ public class AnimationRailroadEventModelingTests
 		layered.Manifest.Should().Contain("\"center\"");
 	}
 
-	[Test]
-	[Arguments(Railroad)]
-	[Arguments(RailroadJson)]
-	[Arguments(EventModeling)]
-	[Arguments(EventModelingSources)]
+	[VerifyTest]
+	[Row(Railroad)]
+	[Row(RailroadJson)]
+	[Row(EventModeling)]
+	[Row(EventModelingSources)]
 	public void AStillDiagramDrawsWhatItDrewBefore(string corpusCase)
 	{
 		var source = Corpus(corpusCase);
