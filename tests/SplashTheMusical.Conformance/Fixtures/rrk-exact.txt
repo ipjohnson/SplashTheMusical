@@ -40,6 +40,11 @@
 # edges to their layers, and along them through the ports' surrounding spacing round a dummy at the end of its layer.
 # The layer test of RrkNestedTests reads no lines: every node of a nested call is in ELK's layer.
 #
+# Under #725, RrkHierarchicalPortTests: the nested calls with a graph whose external port dummies have ELK's sides and
+# places and whose nodes are all in ELK's places, and where the four sizes of BKNodePlacer's layouts still differ from
+# ELK's. P3 does not sweep into nested graphs yet, so a node's free ports keep the order of the import, which P3 sorts
+# in ELK.
+#
 # Under #725, RrkSelfLoopTests: the calls with a self loop that do not have ELK's numbers when the new engine lays them
 # out whole. Every flat one does, and the test fails on a flat call that differs, listed or not. The calls listed are
 # nested, and P3 does not sweep into nested graphs yet.
@@ -208,6 +213,30 @@ flowchart/ms-azure-samples-cognitive-services-speech-sdk-1
 bug #725, RrkNestedTests: P3 does not sweep into nested graphs yet, so a container's external port dummies keep the order of the layering
 flowchart/ms-azure-typespec-azure-1
 flowchart/ms-microsoft-azuretre-1
+bug #725, RrkHierarchicalPortTests: P3 does not sweep into nested graphs yet, so a node's free ports keep the order of the import
+flowchart/docs-flowchart-099
+flowchart/e2e-flowchart-nightly-check-handdrawn-should-render-styled-subgraphs
+flowchart/e2e-flowchart-nightly-check-redux-color-subgraphs-01-should-render-subgraphs-subgraph-containers
+flowchart/e2e-flowchart-nightly-check-redux-color-subgraphs-05-should-render-subgraphs-subgraph-containers
+flowchart/e2e-flowchart-nightly-check-redux-color-subgraphs-09-should-render-subgraphs-subgraph-containers
+flowchart/e2e-flowchart-nightly-check-redux-color-subgraphs-13-should-render-subgraphs-subgraph-containers
+flowchart/e2e-flowchart-visual-check-59-handle-styling-of-subgraphs-and-links
+flowchart/e2e-flowchart-visual-check-70-handle-nested-subgraph-cases-tb-link-out-and-link-between-subgraphs
+flowchart/e2e-flowchart-visual-check-71-handle-nested-subgraph-cases-rl-link-out-and-link-between-subgraphs
+flowchart/e2e-flowchart-visual-check-72-handle-nested-subgraph-cases-bt-link-out-and-link-between-subgraphs
+flowchart/gh-falatfernando-nf-core-issentinel-1
+flowchart/gh-kyleking-diacea-2
+flowchart/gh-sean2077-topoexec-1
+flowchart/mermaider-compat-flowchart-subgraph-edges-out
+flowchart/mermaider-db-flow-01-system
+flowchart/mermaider-spec-flowchart-network-topology
+flowchart/ms-azure-aksflexnode-1
+flowchart/ms-microsoft-fhir-server-3
+flowchart/ms-microsoft-hve-core-5
+flowchart/ms-microsoft-msquic-1
+flowchart/ms-microsoft-openaiworkshop-3
+flowchart/ms-microsoft-power-cat-copilot-studio-kit-1
+state/e2e-state-diagram-v2-pr-check-v2-handle-transition-from-one-state-in-a-composite-state-to-a-composite-state
 bug #725, RrkSelfLoopTests: a nested call with a self loop waits for P3 to sweep into nested graphs
 flowchart/ms-azure-samples-legacy-modernization-agents-1
 flowchart/ms-microsoft-openaiworkshop-4
