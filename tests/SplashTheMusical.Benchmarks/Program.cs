@@ -106,7 +106,7 @@ static int Usage()
 		  svg-sizes                                 print the characters of each case's SVG in each output with compact output off
 		                                            and on, beside Mermaider's SVG
 		  layout-types <case> <stage>               print the types a layout of a LayoutCases case allocates with a reused scratch,
-		                                            for the stage dagre, layered, or one stage of LayeredStages
+		                                            for the stage dagre or layered, or with new buffers for dagre-new or layered-new
 		  layout-time <case> <stage> <seconds>      run that layout for the seconds given and print the mean time of a call
 		STM_BENCH_CASES limits a run to the cases whose id contains it, and STM_BENCH_PARAMETERS bench, mermaider and budget
 		to the case/stage parameters it lists.

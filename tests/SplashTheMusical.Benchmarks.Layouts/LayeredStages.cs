@@ -1,152 +1,190 @@
+using System.Diagnostics;
 using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Layout.Layered;
+using SplashTheMusical.Layout.Rrk;
 
 namespace SplashTheMusical.Benchmarks;
 
-/// <summary>A graph of a case taken through the stages before the one a row measures, with what those stages returned.</summary>
-internal sealed class StageGraph(LayeredGraph graph, LayeredInput input)
-{
-	public LayeredGraph Graph { get; } = graph;
-
-	public LayeredInput Input { get; } = input;
-
-	/// <summary>The vertices S4 spreads the ports of, made once the stages before S4 have run.</summary>
-	public Placement.Vertices? Vertices { get; set; }
-
-	/// <summary>What S5 returned, which S6, S7 and S8 read.</summary>
-	public Placement.Geometry? Geometry { get; set; }
-}
-
 /// <summary>
-/// Each stage of the layered engine on its own, run on the graph the stages before it left, so that a row shows what the
-/// stage alone costs. A rollout step of <c>docs/layered-layout/design.md</c> adds its stage here.
+/// The stages of the new engine, each measured inside whole layouts of a case with a reused scratch, because ELK's
+/// processors change the graph and cannot run twice on it. <c>fill</c> is <see cref="RrkLayered.Fill(RrkGraph, LayeredInput, List{LayeredNode}, Dictionary{string, int})"/>,
+/// <c>import</c> is <see cref="ElkGraphImporter"/>, <c>P1</c> to <c>P5</c> are ELK's five phases,
+/// <c>before-P1</c> to <c>before-P5</c> and <c>after-P5</c> the intermediate processors of each graph in the slot
+/// before each phase and after the last, <c>box</c> is <see cref="BoxLayoutProvider"/>, <c>export</c> is
+/// <see cref="ElkGraphLayoutTransferrer"/>, and <c>output</c> is <see cref="RrkLayered.Layout"/>. A processor's stage is
+/// the slot after the last phase its graph has passed, and P3, which the root runs for every graph of a run, passes
+/// every graph of the run.
 /// </summary>
 internal static class LayeredStages
 {
+	public static readonly IReadOnlyList<string> Names =
+		["fill", "import", "before-P1", "P1", "before-P2", "P2", "before-P3", "P3", "before-P4", "P4", "before-P5", "P5", "after-P5", "box", "export", "output"];
+
+	private const int Fill = 0;
+	private const int Import = 1;
+	private const int BeforeP1 = 2;
+	private const int AfterP5 = 12;
+	private const int Box = 13;
+	private const int Export = 14;
+	private const int Output = 15;
+
 	/// <summary>
-	/// <c>build</c> is <see cref="LayeredGraph.Build"/>, <c>output</c> is <see cref="LayeredGraph.ToLayout"/>, and the others
-	/// are the stages of the design by number, with <c>edge-free</c> for <see cref="EdgeFreePlacement"/>. <c>S4</c> is
-	/// <see cref="Ports.Run"/> alone, which <c>S5</c>'s <see cref="Placement.Run"/> also runs. <c>S9</c> is
-	/// <see cref="Hierarchy"/>'s runs, cycle breaking, layering, ordering and sketch, on a nested graph only.
+	/// Each stage's bytes and nanoseconds per layout of the case: <paramref name="layouts"/> layouts after a warmup of as
+	/// many and at least a second, so the JIT has compiled the engine's code at its last tier, all with one reused
+	/// scratch. A stage the case does not reach has 0 for both.
 	/// </summary>
-	public static readonly IReadOnlyList<string> Names = ["build", "S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "edge-free", "output"];
-
-	/// <summary>The stages whose rows add up to a layout of a graph with edges: <c>S5</c> holds <c>S4</c>, and S0 writes nothing the others read.</summary>
-	public static readonly IReadOnlyList<string> Added = ["build", "S1", "S2", "S3", "S5", "S6", "S7", "S8", "output"];
-
-	/// <summary>The stages a flat graph with edges goes through, in order.</summary>
-	private static readonly string[] WithEdges = ["build", "S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "output"];
-
-	/// <summary>The stages of a nested graph with edges: the flat stages, which treat a container as its first leaf, and S9.</summary>
-	private static readonly string[] Nested = ["build", "S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "output"];
-
-	private static readonly string[] WithoutEdges = ["build", "S0", "edge-free", "output"];
-
-	/// <summary>Whether the stage runs on every graph of the case, given the stages before it.</summary>
-	public static bool Applies(LayoutCase c, string stage)
+	public static (long[] Bytes, double[] Nanoseconds) Measure(LayoutCase c, int layouts)
 	{
-		if (!c.Layered.All(i => Pipeline(i).Contains(stage)))
+		var meter = new StageMeter();
+		var warmup = Stopwatch.StartNew();
+		for (var i = 0; i < layouts || warmup.Elapsed < TimeSpan.FromSeconds(1); i++)
 		{
-			return false;
+			meter.Run(c);
 		}
 
-		try
+		meter.Clear();
+		for (var i = 0; i < layouts; i++)
 		{
-			_ = Run(stage, c, Prepare(c, stage, reused: false));
-			return true;
+			meter.Run(c);
 		}
-		catch (LayeredException)
+
+		var bytes = new long[Names.Count];
+		var nanoseconds = new double[Names.Count];
+		for (var s = 0; s < Names.Count; s++)
 		{
-			return false;
+			bytes[s] = meter.Bytes[s] / layouts;
+			nanoseconds[s] = meter.Ticks[s] * (1e9 / Stopwatch.Frequency) / layouts;
 		}
+
+		return (bytes, nanoseconds);
 	}
 
-	/// <summary>
-	/// The graphs of the case, each built and taken through the stages before <paramref name="stage"/>, with a
-	/// <see cref="DagreScratch"/> of its own when <paramref name="reused"/>. <see cref="Run"/> runs the stage on them as
-	/// often as asked, because each stage sets all it writes.
-	/// </summary>
-	public static List<StageGraph> Prepare(LayoutCase c, string stage, bool reused)
+	/// <summary>Lays out a case as <see cref="RrkLayered.Run"/> does, and adds each stage's bytes and ticks to its totals.</summary>
+	private sealed class StageMeter
 	{
-		var graphs = new List<StageGraph>();
-		foreach (var input in c.Layered)
+		public readonly long[] Bytes = new long[Names.Count];
+		public readonly long[] Ticks = new long[Names.Count];
+
+		private readonly DagreScratch _scratch = new();
+		private readonly ProcessorObserver _observer;
+		private int[] _phaseOf = [];
+		private int _runPhase;
+		private long _markBytes;
+		private long _markTicks;
+
+		public StageMeter() => _observer = Observed;
+
+		public void Clear()
 		{
-			var graph = new StageGraph(LayeredGraph.Build(input, reused ? new DagreScratch() : null), input);
-			foreach (var before in Pipeline(input).TakeWhile(s => s != stage))
+			Array.Clear(Bytes);
+			Array.Clear(Ticks);
+		}
+
+		public void Run(LayoutCase c)
+		{
+			foreach (var input in c.Layered)
 			{
-				_ = Step(before, graph);
+				RunOne(input);
+			}
+		}
+
+		private void RunOne(LayeredInput input)
+		{
+			var buffers = _scratch.Layered!;
+			var rrk = buffers.Rrk;
+			var graph = rrk.Graph;
+			Mark();
+			RrkLayered.Fill(graph, input, buffers.RrkNodes, buffers.Index);
+			Add(Fill);
+			var runs = graph.LayoutRuns();
+			for (var i = 0; i < runs; i++)
+			{
+				var run = graph.Run(i);
+				if (graph.IsBox(run))
+				{
+					rrk.Box.Layout(run);
+					Add(Box);
+					continue;
+				}
+
+				var model = rrk.Model;
+				model.Reset();
+				var lgraph = rrk.Importer.ImportGraph(graph, model, run);
+				Add(Import);
+				if (_phaseOf.Length < model.GraphCount)
+				{
+					_phaseOf = new int[model.GraphCount * 2];
+				}
+
+				Array.Clear(_phaseOf);
+				_runPhase = 0;
+				rrk.Layered.Observe(_observer);
+				try
+				{
+					if (graph.Hierarchy(run) == HierarchyHandling.IncludeChildren)
+					{
+						rrk.Layered.DoCompoundLayout(model, lgraph);
+					}
+					else
+					{
+						rrk.Layered.DoLayout(model, lgraph);
+					}
+				}
+				finally
+				{
+					rrk.Layered.StopObserving();
+				}
+
+				Add(AfterP5);
+				rrk.Transferrer.ApplyLayout(model, graph, lgraph);
+				Add(Export);
 			}
 
-			graphs.Add(graph);
+			_ = RrkLayered.Layout(graph, buffers.RrkNodes, input);
+			Add(Output);
 		}
 
-		return graphs;
-	}
-
-	/// <summary>Runs the stage once on each prepared graph.</summary>
-	public static object Run(string stage, LayoutCase c, List<StageGraph> graphs)
-	{
-		object? last = null;
-		foreach (var graph in graphs)
+		private void Observed(int graph, LayoutProcessor processor)
 		{
-			last = Step(stage, graph);
+			var phase = processor switch
+			{
+				LayoutProcessor.DepthFirstCycleBreaker => 1,
+				LayoutProcessor.NetworkSimplexLayerer => 2,
+				LayoutProcessor.LayerSweepCrossingMinimizer or LayoutProcessor.TwoSidedGreedySwitch => 3,
+				LayoutProcessor.BKNodePlacer => 4,
+				LayoutProcessor.OrthogonalEdgeRouter => 5,
+				_ => 0,
+			};
+			if (phase == 3)
+			{
+				_runPhase = 3;
+			}
+
+			if (phase > 0)
+			{
+				_phaseOf[graph] = phase;
+				Add(BeforeP1 + phase * 2 - 1);
+				return;
+			}
+
+			var passed = processor == LayoutProcessor.CompoundGraphPostprocessor ? 5 : Math.Max(_phaseOf[graph], _runPhase);
+			Add(BeforeP1 + passed * 2);
 		}
 
-		return last ?? c;
-	}
-
-	private static string[] Pipeline(LayeredInput input) =>
-		input.Edges.Count == 0 ? WithoutEdges : input.Root.Children.Any(n => n.Children.Count > 0) ? Nested : WithEdges;
-
-	private static object Step(string stage, StageGraph prepared)
-	{
-		var graph = prepared.Graph;
-		switch (stage)
+		private void Mark()
 		{
-			case "build":
-				return LayeredGraph.Build(prepared.Input, graph.Scratch);
-			case "S0":
-				return ConnectedComponents.Run(graph, LayeredGraph.Root);
-			case "S1":
-				CycleBreaking.Run(graph);
-				return graph;
-			case "S2":
-				Layering.Run(graph);
-				return graph;
-			case "S3":
-				Ordering.Run(graph);
-				return graph;
-			case "S4":
-				var direction = graph.Nodes[LayeredGraph.Root].Options!.Direction;
-				prepared.Vertices ??= new Placement.Vertices(graph, direction is LayeredDirection.Right or LayeredDirection.Left);
-				Ports.Run(prepared.Vertices);
-				return prepared.Vertices;
-			case "S5":
-				prepared.Geometry = Placement.Run(graph);
-				return prepared.Geometry;
-			case "S6":
-				Routing.Run(graph, prepared.Geometry!);
-				return graph;
-			case "S7":
-				SelfLoops.Run(graph, prepared.Geometry!);
-				return graph;
-			case "S8":
-				Labels.Run(graph, prepared.Geometry!);
-				return graph;
-			case "S9":
-				var runs = Hierarchy.Runs(graph);
-				Hierarchy.BreakCycles(graph, runs);
-				Hierarchy.Layer(graph, runs);
-				Hierarchy.Order(graph, runs);
-				Hierarchy.Sketch(graph, runs);
-				return runs;
-			case "edge-free":
-				EdgeFreePlacement.Run(graph);
-				return graph;
-			case "output":
-				return graph.ToLayout();
-			default:
-				throw new ArgumentException($"Unknown stage {stage}. Use one of {string.Join(", ", Names)}.", nameof(stage));
+			_markBytes = GC.GetAllocatedBytesForCurrentThread();
+			_markTicks = Stopwatch.GetTimestamp();
+		}
+
+		private void Add(int stage)
+		{
+			var ticks = Stopwatch.GetTimestamp();
+			var bytes = GC.GetAllocatedBytesForCurrentThread();
+			Bytes[stage] += bytes - _markBytes;
+			Ticks[stage] += ticks - _markTicks;
+			_markBytes = bytes;
+			_markTicks = ticks;
 		}
 	}
 }

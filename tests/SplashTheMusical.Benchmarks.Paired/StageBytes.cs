@@ -4,35 +4,33 @@ using SplashTheMusical.Layout.Dagre;
 namespace SplashTheMusical.Benchmarks.Paired;
 
 /// <summary>
-/// The <c>stages</c> mode: the bytes each stage of <see cref="LayeredStages"/> allocates alone with a reused scratch,
-/// their sum over <see cref="LayeredStages.Added"/>, and the dagre port's whole layout with a reused scratch, on each
-/// case of <see cref="LayoutCases"/> with edges. The design's cost table is these sums.
+/// The <c>stages</c> mode: the bytes and nanoseconds of each stage of <see cref="LayeredStages"/> in a layout with a
+/// reused scratch, the sum of the bytes, and the dagre port's whole layout with a reused scratch, on each case of
+/// <see cref="LayoutCases"/>.
 /// </summary>
 internal static class StageBytes
 {
-	/// <summary>Prints one tab-separated line per case: its name, then <c>stage=bytes</c> for each stage that applies, the sum and the dagre port's bytes.</summary>
+	private const int Layouts = 200;
+
+	/// <summary>Prints one tab-separated line per case: its name, then <c>stage=bytes/ns</c> for each stage the case reaches, the sum and the dagre port's bytes.</summary>
 	public static int Run(string[] args)
 	{
 		var names = args.Length > 0 ? args : LayoutCases.Names;
 		foreach (var name in names)
 		{
 			var c = LayoutCases.Get(name);
-			if (c.Edges == 0)
-			{
-				continue;
-			}
-
+			var (bytes, nanoseconds) = LayeredStages.Measure(c, Layouts);
 			var line = new List<string> { name };
 			long sum = 0;
-			foreach (var stage in LayeredStages.Names.Where(s => LayeredStages.Applies(c, s)))
+			for (var s = 0; s < LayeredStages.Names.Count; s++)
 			{
-				var graphs = LayeredStages.Prepare(c, stage, reused: true);
-				var bytes = PairedTiming.Bytes(() => LayeredStages.Run(stage, c, graphs));
-				line.Add(string.Create(CultureInfo.InvariantCulture, $"{stage}={bytes}"));
-				if (LayeredStages.Added.Contains(stage))
+				if (bytes[s] == 0 && nanoseconds[s] == 0)
 				{
-					sum += bytes;
+					continue;
 				}
+
+				line.Add(string.Create(CultureInfo.InvariantCulture, $"{LayeredStages.Names[s]}={bytes[s]}/{nanoseconds[s]:F0}"));
+				sum += bytes[s];
 			}
 
 			var scratch = new DagreScratch();

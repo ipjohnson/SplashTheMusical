@@ -497,7 +497,7 @@ description = "Run the dagre port on generated graphs of 2 to 5, 10, 100 and 1,0
 run = "dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- dagre"
 
 [tasks.bench-layered]
-description = "Run the layered engine, each of its stages and the dagre port on the graphs of LayoutCases under JIT and native AOT, and rewrite docs/benchmarks/layered.md"
+description = "Run the new layered engine and the dagre port on the graphs of LayoutCases under JIT and native AOT, measure the engine's stages, and rewrite docs/benchmarks/layered.md"
 run = "dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- layered"
 
 [tasks.layered-budget]

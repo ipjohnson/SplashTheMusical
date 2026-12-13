@@ -2,6 +2,7 @@ using System.Globalization;
 using SplashTheMusical.Conformance;
 using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Layout.Layered;
+using SplashTheMusical.Layout.Rrk;
 
 namespace SplashTheMusical.Benchmarks;
 
@@ -81,7 +82,7 @@ internal static class LayoutCases
 		object? last = null;
 		foreach (var input in c.Layered)
 		{
-			last = LayeredEngine.Run(input, scratch);
+			last = RrkLayered.Run(input, scratch);
 		}
 
 		return last!;
