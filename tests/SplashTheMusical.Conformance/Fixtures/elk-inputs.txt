@@ -2,10 +2,9 @@
 # corpus/<type>/*.elk.txt, as ElkInputComparer compares them. ElkInputTests fails when another case differs and when a
 # listed case no longer does. A line without a leading '#' and without a space is a case under the issue line above it.
 # Hand-drawn cases are not compared.
-bug #25 container algorithms elk.box and elk.rectpacking, which the design leaves out
+bug #25 the container algorithm elk.rectpacking, whose options the glue leaves out
 agentflow/docs-agentflow-012
 flowchart/e2e-flowchart-nightly-check-elk-container-algorithms-elk-rectpacking-layout-with-edges
-flowchart/e2e-flowchart-nightly-check-elk-container-algorithms-elk-subgraph-with-box-algorithm
 bug #25 node size, as flowchart-dagre-inputs.txt lists it
 flowchart/e2e-flowchart-pr-check-8368-elk-label-parallel-edge
 bug #63

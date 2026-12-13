@@ -19,8 +19,8 @@ internal enum GraphLayoutEngine
 
 /// <summary>
 /// The engine for a diagram's <c>layout</c>, as <c>getRegisteredLayoutAlgorithm</c> picks a registered layout: a name
-/// a host's <see cref="ILayoutEngine"/> answers to goes to that engine, <c>elk</c> to the layered engine and
-/// <c>dagre</c> to the dagre port. Every other name goes to the dagre port with a warning, which for a name mermaid.js
+/// a host's <see cref="ILayoutEngine"/> answers to goes to that engine, <c>elk</c> and <c>elk.box</c> to the layered
+/// engine and <c>dagre</c> to the dagre port. Every other name goes to the dagre port with a warning, which for a name mermaid.js
 /// does not register is the warning mermaid.js logs.
 /// </summary>
 /// <param name="Warning">The warning the render reports, or null.</param>
@@ -31,9 +31,12 @@ internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, stri
 
 	public const string Dagre = "dagre";
 
-	/// <summary>The layouts mermaid.js registers besides <c>dagre</c> and <c>elk</c>, which STM lays out with dagre.</summary>
+	/// <summary>ELK's box algorithm, which the layered engine lays out with the new engine's <c>BoxLayoutProvider</c>.</summary>
+	public const string ElkBox = "elk.box";
+
+	/// <summary>The layouts mermaid.js registers besides <c>dagre</c>, <c>elk</c> and <c>elk.box</c>, which STM lays out with dagre.</summary>
 	private static readonly string[] OtherRegistered =
-		["swimlane", "cose-bilkent", "elk.stress", "elk.force", "elk.mrtree", "elk.sporeOverlap", "elk.box", "elk.rectpacking"];
+		["swimlane", "cose-bilkent", "elk.stress", "elk.force", "elk.mrtree", "elk.sporeOverlap", "elk.rectpacking"];
 
 	/// <summary>The choice for the config's <c>layout</c> among the built-in engines.</summary>
 	public static GraphLayoutChoice For(MermaidConfig config)
@@ -71,7 +74,7 @@ internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, stri
 			return new(GraphLayoutEngine.Dagre, null);
 		}
 
-		if (layout == Elk)
+		if (layout is Elk or ElkBox)
 		{
 			return OutOfScope(elk) is { } value
 				? new(GraphLayoutEngine.Dagre, $"STM's layered engine does not take the ELK option {value}, so the diagram is laid out with dagre.")
