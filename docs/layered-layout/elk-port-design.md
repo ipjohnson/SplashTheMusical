@@ -676,6 +676,16 @@ node, so every node of mermaid's graphs has the default, `NORTH`, and `STACKED` 
 loops of `state/mermaider-compat-state-multiple-self-loops` are stacked on one side. Row 19 ports all three
 distributions and all three orderings, and the unit tests hold the ones mermaid does not reach.
 
+Row 20 met its target on the flat calls: every one of the 49 flat calls with a self loop, third-party cases included,
+has ELK's numbers when the engine lays it out whole, with the routes of their 84 self loops and the boxes of their 98
+labels among the 60 calls with a self loop. Of the 11 nested calls, 8 upstream and 3 third-party, 5 are exact too
+once row 21 lays out nested runs, and the other 6 are listed in `rrk-exact.txt` under #725 until P3 sweeps into nested
+graphs in row 24. The row needed no change to the stages before it. `SelfLoopRouter` draws from the
+graph's random source only where `RoutingSlotAssigner` breaks a cycle of loops with tied crossings or overlapping
+labels, which no recorded call has. Mermaid sets no label manager and no `edgeRouting`, so `manageLabels` and the
+polyline and spline routers are not ported. The held stage tests still widen a self loop's node's margins from the
+recording, as they hold ELK's state before P5 with the loops' ports off their nodes, and keep their calls under #724.
+
 Row 21 met its targets on the 490 recorded nested calls without a separate run. Every node of every graph is in ELK's
 layer: the root's held to the logs after `SortByInputModelProcessor`, and a nested graph's, which ELK does not log, to
 the layers its children and centre labels take in the recording after `LabelDummySwitcher`. S1 holds on every call with
@@ -698,10 +708,9 @@ nothing either. The unit tests hold the paths mermaid does not reach, `Hyperedge
 graph holds ELK's nodes when `BKNodePlacer` reads them, and the root's layers and port lists after
 `SortByInputModelProcessor` are ELK's on every nested call. The log gives no dummy's size, so sizes are held through
 the four sizes of `BKNodePlacer`'s layouts, which a dummy's size counts in. They are ELK's on the 447 graphs whose every
-node is in ELK's place, but in 26 calls that `rrk-exact.txt` lists. Under #725, P3 does not sweep into nested graphs,
+node is in ELK's place, but in 23 calls that `rrk-exact.txt` lists under #725. P3 does not sweep into nested graphs,
 so a node's free ports keep the order of the import. Swapping the two ports of `c1` in `flowchart/docs-flowchart-099`
-gives ELK's four sizes. Under #724, the graph has a self loop, whose margins `SelfLoopRouter` widens. Both causes are
-outside the dummies, which are 0 by 0 in both engines. `ElkLayered.Observe` lets a test see each graph after each
+gives ELK's four sizes. The cause is outside the dummies, which are 0 by 0 in both engines. `ElkLayered.Observe` lets a test see each graph after each
 processor.
 
 Row 27 met its target: both `elk.box` calls are exact, and both cases pass L3. `RrkCall` lays out a box run with

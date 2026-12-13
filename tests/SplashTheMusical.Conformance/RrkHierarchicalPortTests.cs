@@ -12,9 +12,8 @@ namespace SplashTheMusical.Conformance;
 /// the last layer, so the list gives each one's side, west in the first layer and east in the last, and its place. The
 /// sizes of a graph's dummies count in the sizes of <see cref="BKNodePlacer"/>'s four layouts, which ELK logs. P3 does
 /// not sweep into nested graphs yet, so where another node of the graph is not in ELK's place the four sizes are not
-/// compared. Where every node is, P3's order of a node's free ports can still differ from ELK's, and a graph with a
-/// self loop lacks the margins of <c>SelfLoopRouter</c>. Those calls are listed in <c>rrk-exact.txt</c> under #725 and
-/// #724. <see cref="InvertedPortProcessor"/> adds its dummies to the root before
+/// compared. Where every node is, P3's order of a node's free ports can still differ from ELK's. Those calls are listed
+/// in <c>rrk-exact.txt</c> under #725. <see cref="InvertedPortProcessor"/> adds its dummies to the root before
 /// <see cref="SortByInputModelProcessor"/>, so the root's layers and port lists after it must be the log's, dummies
 /// included.
 /// </remarks>
@@ -28,9 +27,6 @@ public sealed class RrkHierarchicalPortTests
 	/// <summary>The issue line of <see cref="ExactFile"/> of the calls whose sizes differ through P3's port order.</summary>
 	private const string PortOrderLine = "bug #725, RrkHierarchicalPortTests: ";
 
-	/// <summary>The issue line of <see cref="ExactFile"/> of the calls whose sizes differ through a self loop's margins.</summary>
-	private const string SelfLoopLine = "bug #724, RrkHierarchicalPortTests: ";
-
 	[Test]
 	public void EveryExternalPortDummyHasElksSideOrderAndSize()
 	{
@@ -43,7 +39,6 @@ public sealed class RrkHierarchicalPortTests
 		var sized = 0;
 		var unsized = 0;
 		var portOrder = new HashSet<string>(StringComparer.Ordinal);
-		var selfLoops = new HashSet<string>(StringComparer.Ordinal);
 		foreach (var (name, record) in RrkCall.Records())
 		{
 			var call = new RrkCall(record);
@@ -58,16 +53,11 @@ public sealed class RrkHierarchicalPortTests
 			var model = call.Scratch.Model;
 			var placer = call.Scratch.Layered.NodePlacer;
 			var own = new Dictionary<int, (List<string> Order, List<string> Sides)>();
-			var looped = new HashSet<int>();
 			var sizes = new Dictionary<int, double[]>();
 			call.Scratch.Layered.Observe((graph, processor) =>
 			{
 				if (processor == LayoutProcessor.HierarchicalPortDummySizeProcessor)
-				{
 					own[graph] = (Order(call, graph), Sides(model, graph));
-					if (Enumerable.Range(0, model.NodeCount).Any(n => model.NodeGraph(n) == graph && model.NodeSelfLoopHolder(n) >= 0))
-						looped.Add(graph);
-				}
 				else if (processor == LayoutProcessor.BKNodePlacer && own.ContainsKey(graph))
 					sizes[graph] = [.. Enumerable.Range(0, placer.LayoutCount).Select(i => placer.Layout(i).LayoutSize())];
 			});
@@ -112,16 +102,14 @@ public sealed class RrkHierarchicalPortTests
 				var logged = placement.Sizes.Select(s => s.Size).ToArray();
 				if (sizes.TryGetValue(graph, out var mine) && mine.SequenceEqual(logged))
 					continue;
-				(looped.Contains(graph) ? selfLoops : portOrder).Add(name);
-				sizeProblems.Add($"{name} layout {record.Number}: graph of {container}: the layouts' sizes are {string.Join(' ', mine ?? [])}, ELK's are {string.Join(' ', logged)}, under #{(looped.Contains(graph) ? 724 : 725)}");
+				portOrder.Add(name);
+				sizeProblems.Add($"{name} layout {record.Number}: graph of {container}: the layouts' sizes are {string.Join(' ', mine ?? [])}, ELK's are {string.Join(' ', logged)}");
 			}
 		}
 
 		var listedPortOrder = ListedCases(PortOrderLine);
-		var listedSelfLoops = ListedCases(SelfLoopLine);
-		problems.AddRange(sizeProblems.Where(p => !listedPortOrder.Contains(Case(p)) && !listedSelfLoops.Contains(Case(p))));
+		problems.AddRange(sizeProblems.Where(p => !listedPortOrder.Contains(Case(p))));
 		problems.AddRange(listedPortOrder.Except(portOrder).Order(StringComparer.Ordinal).Select(c => $"{c} is listed in {ExactFile} under #725 and has ELK's sizes: remove it"));
-		problems.AddRange(listedSelfLoops.Except(selfLoops).Order(StringComparer.Ordinal).Select(c => $"{c} is listed in {ExactFile} under #724 and has ELK's sizes: remove it"));
 
 		calls.Should().BeGreaterThan(0);
 		dummies.Should().BeGreaterThan(0);

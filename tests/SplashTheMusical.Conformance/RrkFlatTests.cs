@@ -10,8 +10,8 @@ namespace SplashTheMusical.Conformance;
 /// </summary>
 /// <remarks>
 /// The test reads no lines of <c>rrk-exact.txt</c>: every such call has ELK's numbers, and the test fails on a call
-/// that differs. A call with a self loop waits for <c>SelfLoopRouter</c>, which widens the margins of its node, and a
-/// call with a container for the nested runs.
+/// that differs. <see cref="RrkSelfLoopTests"/> holds the calls with a self loop to the same measure, and a call with a
+/// container waits for the nested runs.
 /// </remarks>
 public sealed class RrkFlatTests
 {
