@@ -90,11 +90,11 @@ internal static class LayeredStages
 
 		private void RunOne(LayeredInput input)
 		{
-			var buffers = _scratch.Layered!;
-			var rrk = buffers.Rrk;
+			var buffers = _scratch.Rrk!;
+			var rrk = buffers.Scratch;
 			var graph = rrk.Graph;
 			Mark();
-			RrkLayered.Fill(graph, input, buffers.RrkNodes, buffers.Index);
+			RrkLayered.Fill(graph, input, buffers.Nodes, buffers.Index);
 			Add(Fill);
 			var runs = graph.LayoutRuns();
 			for (var i = 0; i < runs; i++)
@@ -140,7 +140,7 @@ internal static class LayeredStages
 				Add(Export);
 			}
 
-			_ = RrkLayered.Layout(graph, buffers.RrkNodes, input);
+			_ = RrkLayered.Layout(graph, buffers.Nodes, input);
 			Add(Output);
 		}
 

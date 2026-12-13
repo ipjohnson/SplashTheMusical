@@ -113,11 +113,12 @@ internal sealed class DagreScratch
 
 	/// <summary>
 	/// The buffers of the layout engine that keeps its own here, made by <paramref name="create"/> when a layout first
-	/// asks, or null for an instance that keeps nothing. One engine type fills the slot.
+	/// asks, or null for an instance that keeps nothing. One engine type fills the slot, and another engine gets null
+	/// from it, so that engine lays out with new buffers.
 	/// </summary>
 	public T? Engine<T>(Func<T> create)
 		where T : class, IEngineScratch
-		=> _pooled ? (T)(_engine ??= create()) : null;
+		=> _pooled ? (_engine ??= create()) as T : null;
 
 	/// <summary>
 	/// What the instance holds: the node and edge slots of its graphs and the names it keeps. A caller that keeps the
