@@ -27,6 +27,9 @@ internal sealed class RrkCall
 			.Select(o => o.Owner)];
 	}
 
+	/// <summary>Whether every run of the call is ELK Layered's or <c>elk.box</c>, which the new engine lays out without the recording.</summary>
+	public bool NeedsNoRecording => _otherAlgorithm.All(owner => Record.Input.Options.Any(o => o.Owner == owner && o.OwnerKind == "node" && !o.IsProperty && o.Key == "elk.algorithm" && o.Value == "elk.box"));
+
 	/// <summary>Every recorded call a layered layout can take, third-party cases included, with its case.</summary>
 	public static IEnumerable<(string Name, ElkRecord Record)> Records()
 	{
