@@ -319,7 +319,7 @@ public sealed class RrkHierarchicalPortTests
 	private static bool IsExternalPort(string node) => node.StartsWith("(external_port)", StringComparison.Ordinal);
 
 	/// <summary>The graph's nodes in layer order as ELK logs them: a node by its id, a dummy by its type and its index in its layer.</summary>
-	private static List<string> Order(RrkCall call, int graph)
+	internal static List<string> Order(RrkCall call, int graph)
 	{
 		var model = call.Scratch.Model;
 		var lists = model.Lists;

@@ -10,6 +10,8 @@ namespace SplashTheMusical.Conformance;
 /// the call's <see cref="LayeredLayout"/>, which must equal the recording in every number. The import is checked
 /// against the input walked on its own, and the port lists of the flat calls against ELK's log.
 /// </summary>
+// A test running beside a measurement can start a background collection that the thread's byte count includes.
+[NotInParallel]
 public sealed class RrkImportTests
 {
 	private const int MaxReported = 20;

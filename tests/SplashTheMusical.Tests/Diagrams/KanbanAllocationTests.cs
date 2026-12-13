@@ -10,15 +10,16 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// source has none. <see cref="AssemblyReferenceTests.CoreDoesNotReferenceRegularExpressions"/> holds the parser to no
 /// Regex.
 /// </summary>
+// A test running beside a measurement can take the array pool's arrays, start a background collection that the
+// thread's byte count includes, or end the measurement's no-GC region.
+[NotInParallel]
 public class KanbanAllocationTests
 {
 	private const string Source = "kanban\n  todo[To do]\n    docs[Write docs]\n    ::icon(star)\n    :::urgent\n    b\n  todo[Again]\n    (Round)\n";
 
 	private static object? Sink;
 
-	// Tests running beside it share the array pool's per-core arrays, so a rent could allocate.
 	[Test]
-	[NotInParallel]
 	public void ParsingAllocatesOnlyTheModel()
 	{
 		var context = new DiagramParseContext("kanban", 0, ResourceLimits.Default, []);

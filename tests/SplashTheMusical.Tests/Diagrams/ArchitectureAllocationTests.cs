@@ -9,6 +9,9 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// the document it returns, with one string per distinct id and icon name.
 /// <see cref="AssemblyReferenceTests.CoreDoesNotReferenceRegularExpressions"/> holds the parser to no Regex.
 /// </summary>
+// A test running beside a measurement can take the array pool's arrays, start a background collection that the
+// thread's byte count includes, or end the measurement's no-GC region.
+[NotInParallel]
 public class ArchitectureAllocationTests
 {
 	// No #name; entity code: FlowchartText.Prepare's ContainsAnyExceptInRange call allocates 96 bytes for each one.
@@ -16,9 +19,7 @@ public class ArchitectureAllocationTests
 
 	private static object? Sink;
 
-	// Tests running beside it share the array pool's per-core arrays, so a rent could allocate.
 	[Test]
-	[NotInParallel]
 	public void ParsingAllocatesOnlyTheModel()
 	{
 		var context = new DiagramParseContext("architecture", 0, ResourceLimits.Default, []);

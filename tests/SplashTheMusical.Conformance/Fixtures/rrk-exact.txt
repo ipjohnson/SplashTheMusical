@@ -34,10 +34,9 @@
 # from ELK's input with no stage held, and the test fails on a call that differs. The calls below are listed for the
 # tests that hold a stage at ELK's logged state, not for the assembled engine.
 #
-# RrkNestedTests, RrkHierarchicalPortTests, RrkSelfLoopTests and RrkSeparateTests read the lines under #725, and list
-# none: once P3 sweeps into nested graphs, every nested call has ELK's container sizes, the four sizes of
-# BKNodePlacer's layouts on every graph with external port dummies, and ELK's numbers where it has a self loop or a
-# separate container. The layer test of RrkNestedTests reads no lines: every node of a nested call is in ELK's layer.
+# RrkNestedTests, RrkHierarchicalPortTests, RrkSelfLoopTests, RrkSeparateTests and RrkHierarchicalRouteTests read the
+# lines under #725, and list none: once P3 sweeps into nested graphs, every nested call has ELK's container sizes, the
+# four sizes of BKNodePlacer's layouts on every graph with external port dummies, and ELK's numbers. The layer test of RrkNestedTests reads no lines: every node of a nested call is in ELK's layer.
 bug #720 the ends across the layers round with BKNodePlacer's balanced places, which ELK does not log
 class/gh-ghackenberg-course-maui-aspnet-1
 class/gh-mdbabumiamssm-llms-universal-life-science-and-clinical-skills--1

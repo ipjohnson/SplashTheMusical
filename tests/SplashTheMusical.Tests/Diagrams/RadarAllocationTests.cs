@@ -9,15 +9,16 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// document it returns. <see cref="AssemblyReferenceTests.CoreDoesNotReferenceRegularExpressions"/> holds the parser to
 /// no Regex.
 /// </summary>
+// A test running beside a measurement can take the array pool's arrays, start a background collection that the
+// thread's byte count includes, or end the measurement's no-GC region.
+[NotInParallel]
 public class RadarAllocationTests
 {
 	private const string Source = "radar-beta\n  title Skills  map\n  accTitle: a title\n  accDescr {\n    one\n    two\n  }\n  axis A[\"Agility\"], B\n  curve c[\"Naruto\\n&amp;\"]{\n    B: 2, A 1.5\n  }\n  curve d{3, 4}\n  showLegend false, ticks 3\n  max 8\n  graticule polygon\n";
 
 	private static object? Sink;
 
-	// Tests running beside it share the array pool's per-core arrays, so a rent could allocate.
 	[Test]
-	[NotInParallel]
 	public void ParsingAllocatesOnlyTheModel()
 	{
 		var context = new DiagramParseContext("radar", 0, ResourceLimits.Default, []);

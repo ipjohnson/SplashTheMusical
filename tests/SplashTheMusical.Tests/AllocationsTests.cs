@@ -2,6 +2,9 @@ using System.Runtime.CompilerServices;
 
 namespace SplashTheMusical.Tests;
 
+// A test running beside a measurement can take the array pool's arrays, start a background collection that the
+// thread's byte count includes, or end the measurement's no-GC region.
+[NotInParallel]
 public class AllocationsTests
 {
 	// An object with no fields is 24 bytes on a 64-bit runtime: the header, the method table pointer and one minimum-size slot.

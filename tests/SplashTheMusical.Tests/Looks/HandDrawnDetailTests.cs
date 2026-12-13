@@ -10,6 +10,9 @@ namespace SplashTheMusical.Tests.Looks;
 /// <see cref="LookOptions.HandDrawnDetail"/>: the light drawing's size, allocation, paint and outputs against the exact
 /// one on handDrawn corpus cases, and the default, which draws what mermaid.js draws.
 /// </summary>
+// A test running beside a measurement can take the array pool's arrays, start a background collection that the
+// thread's byte count includes, or end the measurement's no-GC region.
+[NotInParallel]
 public class HandDrawnDetailTests
 {
 	private const string ErCase = "er/e2e-er-diagram-visual-check-a-not-so-simple-er-diagram-handdrawn-look";
