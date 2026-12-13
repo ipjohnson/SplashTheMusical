@@ -38,6 +38,10 @@
 # processors before P3 leave. Their places then move the graph's size: across the layers through the tracks of the
 # edges to their layers, and along them through the ports' surrounding spacing round a dummy at the end of its layer.
 # The layer test of RrkNestedTests reads no lines: every node of a nested call is in ELK's layer.
+#
+# Under #724 and #725, RrkSeparateTests: the calls with a separate container that miss ELK's numbers. Under #724, a
+# self loop in a separate run or in the run round it, whose node SelfLoopRouter would widen. Under #725, a miss in the
+# root's run, where P3 does not sweep into a nested graph yet, while every separate container of the call is exact.
 bug #720 the ends across the layers round with BKNodePlacer's balanced places, which ELK does not log
 class/gh-ghackenberg-course-maui-aspnet-1
 class/gh-mdbabumiamssm-llms-universal-life-science-and-clinical-skills--1
@@ -200,3 +204,14 @@ flowchart/ms-azure-samples-cognitive-services-speech-sdk-1
 bug #725, RrkNestedTests: P3 does not sweep into nested graphs yet, so a container's external port dummies keep the order of the layering
 flowchart/ms-azure-typespec-azure-1
 flowchart/ms-microsoft-azuretre-1
+bug #724, RrkSeparateTests: SelfLoopRouter widens the margins of a node with a self loop, which is not built yet
+state/gh-infosmid-org-kfsm-1
+state/parser-statediagram-019
+state/parser-statediagram-colorindex-010
+state/parser-statediagram-v2-019
+bug #725, RrkSeparateTests: P3 does not sweep into the nested graphs of the root's run yet
+flowchart/docs-flowchart-103
+state/e2e-state-diagram-nightly-check-dark-theme
+state/e2e-state-diagram-nightly-check-default-theme
+state/e2e-state-diagram-nightly-check-forest-theme
+state/e2e-state-diagram-nightly-check-neutral-theme
