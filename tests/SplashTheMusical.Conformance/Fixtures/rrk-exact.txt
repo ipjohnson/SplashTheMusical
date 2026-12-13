@@ -51,6 +51,12 @@
 #
 # Under #725, RrkSeparateTests: the calls with a separate container that miss ELK's numbers, each in the root's run,
 # where P3 does not sweep into a nested graph yet, while every separate container of the call is exact.
+#
+# Under #725, RrkHierarchicalRouteTests: the nested calls without a separate run whose every graph holds ELK's nodes in
+# ELK's order when BKNodePlacer reads them, with each node's free ports held at the recording's order, and which still
+# miss ELK's numbers. The log names a dummy by its type and its index in its layer, so two long-edge or label dummies of
+# one layer can be swapped and the order still match the log's. P3 does not sweep into nested graphs yet, and its order
+# of such dummies is not ELK's there.
 bug #720 the ends across the layers round with BKNodePlacer's balanced places, which ELK does not log
 class/gh-ghackenberg-course-maui-aspnet-1
 class/gh-mdbabumiamssm-llms-universal-life-science-and-clinical-skills--1
@@ -246,3 +252,11 @@ state/e2e-state-diagram-nightly-check-dark-theme
 state/e2e-state-diagram-nightly-check-default-theme
 state/e2e-state-diagram-nightly-check-forest-theme
 state/e2e-state-diagram-nightly-check-neutral-theme
+bug #725, RrkHierarchicalRouteTests: two dummies of one type swapped in a layer of a nested run, which P3 does not sweep yet
+agentflow/parser-agentflow-global-003
+flowchart/e2e-flowchart-visual-check-74-handle-labels-for-multiple-edges-from-and-to-the-same-couple-of-nodes
+flowchart/gh-sean2077-topoexec-1
+flowchart/mermaider-spec-flowchart-network-topology
+flowchart/ms-microsoft-openaiworkshop-4
+state/parser-statediagram-027
+state/parser-statediagram-v2-027
