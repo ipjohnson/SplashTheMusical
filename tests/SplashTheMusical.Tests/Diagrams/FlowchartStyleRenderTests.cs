@@ -16,18 +16,18 @@ public class FlowchartStyleRenderTests
 		  linkStyle 1 stroke:#f00,color:#00f
 		""";
 
-	[Test]
-	[Arguments("base")]
-	[Arguments("dark")]
-	[Arguments("default")]
-	[Arguments("forest")]
-	[Arguments("neo")]
-	[Arguments("neo-dark")]
-	[Arguments("neutral")]
-	[Arguments("redux")]
-	[Arguments("redux-color")]
-	[Arguments("redux-dark")]
-	[Arguments("redux-dark-color")]
+	[VerifyTest]
+	[Row("base")]
+	[Row("dark")]
+	[Row("default")]
+	[Row("forest")]
+	[Row("neo")]
+	[Row("neo-dark")]
+	[Row("neutral")]
+	[Row("redux")]
+	[Row("redux-color")]
+	[Row("redux-dark")]
+	[Row("redux-dark-color")]
 	public void EveryThemeDrawsAStyledFlowchart(string theme)
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg($"---\nconfig:\n  theme: {theme}\n---\n{Body}", new RenderOptions { SvgId = "s" }));
@@ -44,7 +44,7 @@ public class FlowchartStyleRenderTests
 		svg.Should().Contain(" text{fill:rgb(0, 0, 255);}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AColourThemeGivesEachSubgraphAColourSlot()
 	{
 		var svg = Mermaid.Default.RenderSvg(Body, new RenderOptions { SvgId = "s" });
@@ -53,7 +53,7 @@ public class FlowchartStyleRenderTests
 		svg.Should().Contain("#s [data-look=\"neo\"][data-color-id=\"color-0\"].cluster:not(.swimlane) rect{stroke:#E879F9;fill:#FDF4FF;}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AGradientThemeDefinesTheGradientAndShadowsItsRulesReferTo()
 	{
 		var svg = Mermaid.Default.RenderSvg("---\nconfig:\n  theme: forest\n---\n" + Body, new RenderOptions { SvgId = "s" });
@@ -64,7 +64,7 @@ public class FlowchartStyleRenderTests
 		svg.Should().Contain("<filter id=\"s-drop-shadow-small\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AThemeWithoutAGradientDefinesNone()
 	{
 		var svg = Mermaid.Default.RenderSvg("---\nconfig:\n  theme: redux-dark\n---\n" + Body, new RenderOptions { SvgId = "s" });
@@ -73,7 +73,7 @@ public class FlowchartStyleRenderTests
 		svg.Should().Contain("flood-color=\"#FFFFFF\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AClassicThemeGivesNoColourSlot()
 	{
 		var svg = Mermaid.Default.RenderSvg("---\nconfig:\n  theme: default\n---\n" + Body, new RenderOptions { SvgId = "s" });

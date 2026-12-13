@@ -30,7 +30,7 @@ public class AnimationTimeTypesTests
 
 	private static readonly RenderOptions Attributes = new() { Output = SvgOutput.Attributes };
 
-	[Test]
+	[VerifyTest]
 	public void AGanttsTasksAreNamedByIdNameOrNumberAndBuildByStart()
 	{
 		var named = Animate("steps:\n  - show: a1\n  - show: Task in Another\n  - show: task:4\n  - show: Another", Corpus(Gantt));
@@ -49,7 +49,7 @@ public class AnimationTimeTypesTests
 		Animate("steps:\n  - show: task:9", Corpus(Gantt)).Problems.Single().Message.Should().Be("'task:9' names no task: write task:<n> with n from 1 to 4");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SweepMovesThePlayheadToADateATaskOrTheEnd()
 	{
 		var animation = Animate("steps:\n  - label: Design starts\n    sweep: 2024-01-06\n  - sweep: Build UI\n  - sweep: end", Release);
@@ -67,7 +67,7 @@ public class AnimationTimeTypesTests
 		reread.Tracks.Single().Keyframes.Should().Equal(Animate("steps:\n  - sweep: 2024-01-06\n  - sweep: end", Release).Tracks.Single().Keyframes);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASweepThatNamesNoDateOrRunsOnAnotherTypeIsAProblem()
 	{
 		var invalid = Animate("steps:\n  - sweep: next week", Release).Problems.Single();
@@ -79,7 +79,7 @@ public class AnimationTimeTypesTests
 		flowchart.Message.Should().StartWith("sweep moves the playhead of a gantt chart");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AGanttsAutoSweepsThePlanAStepPerStart()
 	{
 		var animation = Animate("preset: auto", Corpus(Gantt));
@@ -88,7 +88,7 @@ public class AnimationTimeTypesTests
 		animation.Tracks.Single().Keyframes.Select(k => Date(k.Value)).Should().Equal(["2014-01-01", "2014-01-12", "2014-01-24", "2014-01-31", "2014-02-20"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSweepsFramesGrowEachTaskBehindThePlayheadAndShowItsNameWhenReached()
 	{
 		var animated = Render("animation:\n  steps:\n    - sweep: 2024-01-04\n    - sweep: end", Release);
@@ -126,7 +126,7 @@ public class AnimationTimeTypesTests
 		stylesheet.Should().Contain("stm-message-name");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATimelinesPeriodsArriveAlongTheAxisWithTheirEvents()
 	{
 		var auto = Animate("preset: auto", Corpus(Timeline));
@@ -145,7 +145,7 @@ public class AnimationTimeTypesTests
 		Hidden(XDocument.Parse(SvgDocuments.Checked(animated.FrameAt(TimeSpan.Zero)))).Should().Equal(["2004", "Facebook", "Google"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATimelineWithSectionsLeavesOutThePeriodsBeforeItsFirstSection()
 	{
 		const string Sectioned = "timeline\n  2019 : Before\n  section A\n  2020 : Founded\n  section B\n  2021 : Grew";
@@ -160,7 +160,7 @@ public class AnimationTimeTypesTests
 		string.Concat(animated.Layers.Where(l => l.Id == "period:1").Select(l => l.Svg)).Should().Contain("Founded");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANoteBracketsTasksBesideAGanttAndPeriodsUnderATimeline()
 	{
 		var gantt = Render("animation:\n  steps:\n    - note: { span: task:1..task:2, text: one month }", Gantt);
@@ -176,7 +176,7 @@ public class AnimationTimeTypesTests
 		y.Should().BeGreaterThan(diagramBottom);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AJourneysAutoRingsItsLowestScoredTaskAsAFailure()
 	{
 		var auto = Animate("preset: auto", Corpus(Journey));
@@ -195,7 +195,7 @@ public class AnimationTimeTypesTests
 		flowchart.Code.Should().Be(AnimationProblemCode.PropertyNotApplicable);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMarkOnAJourneyTaskRingsItsFace()
 	{
 		var animated = Render("animation:\n  steps:\n    - show: Make tea\n    - mark: { Do work: fail }", Journey);
@@ -216,10 +216,10 @@ public class AnimationTimeTypesTests
 		static double N(XElement shape, string name) => double.Parse((string?)shape.Attribute(name) ?? "0", System.Globalization.CultureInfo.InvariantCulture);
 	}
 
-	[Test]
-	[Arguments(Gantt)]
-	[Arguments(Timeline)]
-	[Arguments(Journey)]
+	[VerifyTest]
+	[Row(Gantt)]
+	[Row(Timeline)]
+	[Row(Journey)]
 	public void BothOutputsPlayEachFormAndTheLayersStackToTheStill(string corpusCase)
 	{
 		foreach (var block in Blocks(corpusCase))

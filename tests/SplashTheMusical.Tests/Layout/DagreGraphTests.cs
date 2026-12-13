@@ -5,19 +5,19 @@ namespace SplashTheMusical.Tests.Layout;
 /// <summary>The graphlib port's iteration order, which follows JavaScript's object key order.</summary>
 public class DagreGraphTests
 {
-	[Test]
-	[Arguments("0", 0L)]
-	[Arguments("17", 17L)]
-	[Arguments("4294967294", 4294967294L)]
-	[Arguments("4294967295", -1L)]
-	[Arguments("017", -1L)]
-	[Arguments("-1", -1L)]
-	[Arguments("1.5", -1L)]
-	[Arguments("", -1L)]
-	[Arguments("a1", -1L)]
+	[VerifyTest]
+	[Row("0", 0L)]
+	[Row("17", 17L)]
+	[Row("4294967294", 4294967294L)]
+	[Row("4294967295", -1L)]
+	[Row("017", -1L)]
+	[Row("-1", -1L)]
+	[Row("1.5", -1L)]
+	[Row("", -1L)]
+	[Row("a1", -1L)]
 	public void ReadsArrayIndexKeys(string key, long expected) => JsKeys.ArrayIndex(key).Should().Be(expected);
 
-	[Test]
+	[VerifyTest]
 	public void ListsArrayIndexNamesFirstInNumericOrder()
 	{
 		var g = new Graph<object, object>();
@@ -29,7 +29,7 @@ public class DagreGraphTests
 		Names(g, g.Nodes()).Should().Equal(["2", "10", "b", "a", "02"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MovesANodeAddedAgainToTheEnd()
 	{
 		var g = new Graph<object, object>();
@@ -44,7 +44,7 @@ public class DagreGraphTests
 		Names(g, g.Nodes()).Should().Equal(["b", "c", "a"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OrientsUndirectedEdgesByName()
 	{
 		var g = new Graph<object, object>(directed: false);
@@ -62,7 +62,7 @@ public class DagreGraphTests
 		Names(g, [.. g.Neighbors(b)]).Should().Equal(["1", "a", "c"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AddsAParentListedAfterItsChildWithTheChild()
 	{
 		var g = DagreLayout.BuildLayoutGraph(new DagreInput(
@@ -75,7 +75,7 @@ public class DagreGraphTests
 		Names(g, g.Children(g.NodeHandle("C"))).Should().Equal(["a"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTheOrderOfManyKeysAcrossRemovals()
 	{
 		var order = new KeyOrder();
@@ -97,7 +97,7 @@ public class DagreGraphTests
 		order.First().Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsManyArrayIndexKeysInNumericOrderAcrossChanges()
 	{
 		var order = new KeyOrder();
@@ -137,7 +137,7 @@ public class DagreGraphTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FailsALoopWhoseKeysChange()
 	{
 		var g = new Graph<object, object>();
@@ -161,7 +161,7 @@ public class DagreGraphTests
 		});
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FindsANodeAddedByHandleWhenAskedByName()
 	{
 		var g = new Graph<object, object>();
@@ -180,7 +180,7 @@ public class DagreGraphTests
 		g.NodeHandle("a").Should().Be(a);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EmptiesAHandleMapOnStart()
 	{
 		var map = new HandleMap().Start(4);

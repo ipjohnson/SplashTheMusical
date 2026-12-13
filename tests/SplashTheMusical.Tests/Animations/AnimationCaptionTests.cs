@@ -47,7 +47,7 @@ public class AnimationCaptionTests
 		Gas,Industry,10
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void AutoOnAPieCaptionsItsStepWithTheBiggestSlice()
 	{
 		var animation = Animate("auto", Pets);
@@ -57,7 +57,7 @@ public class AnimationCaptionTests
 		Steps(Animate("point", Pets), "0-4 Dogs");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFlowAlongARouteCaptionsItsStepWithTheRoutesEnds()
 	{
 		var animation = Animate("preset: flow\npath: Balancer -> API 1 -> Orders DB", Orders);
@@ -66,7 +66,7 @@ public class AnimationCaptionTests
 		Steps(animation, "0-1 Balancer → Orders DB");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AutoOnAWardleyMapCaptionsItsFlowWithTheLongestChainsEnds()
 	{
 		var animation = Animate("auto", Tea);
@@ -75,7 +75,7 @@ public class AnimationCaptionTests
 		Steps(animation, "0-1 Business → Kettle");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFlowOfEveryLinkCaptionsItsStepWithTheTitleOrStepOne()
 	{
 		var titled = Mermaid.Default.Parse("---\ntitle: Order traffic\nanimation: flow\n---\n" + Orders + "\n").Animation!;
@@ -85,13 +85,13 @@ public class AnimationCaptionTests
 		Steps(Animate("flow", Orders), "0-1 Step 1");
 	}
 
-	[Test]
-	[Arguments("highlights:\n  - node: [API 1, API 2]", "0-4 API 1, API 2")]
-	[Arguments("highlights:\n  - path: Client -> Balancer -> API 1", "0-4 Client → API 1")]
-	[Arguments("highlights:\n  - flow: Balancer -> API 2 -> Orders DB\n    as: ok", "0-4 Balancer → Orders DB")]
-	[Arguments("highlights:\n  - flow: [API1-->DB, Client-->Balancer]", "0-4 API 1 → Balancer")]
-	[Arguments("highlights:\n  - node: Client\n  - path: API 1 -> Orders DB", "0-4 Client")]
-	[Arguments("duration: 6s\nhighlights:\n  - node: Balancer", "0-6 Balancer")]
+	[VerifyTest]
+	[Row("highlights:\n  - node: [API 1, API 2]", "0-4 API 1, API 2")]
+	[Row("highlights:\n  - path: Client -> Balancer -> API 1", "0-4 Client → API 1")]
+	[Row("highlights:\n  - flow: Balancer -> API 2 -> Orders DB\n    as: ok", "0-4 Balancer → Orders DB")]
+	[Row("highlights:\n  - flow: [API1-->DB, Client-->Balancer]", "0-4 API 1 → Balancer")]
+	[Row("highlights:\n  - node: Client\n  - path: API 1 -> Orders DB", "0-4 Client")]
+	[Row("duration: 6s\nhighlights:\n  - node: Balancer", "0-6 Balancer")]
 	public void HighlightsAloneCaptionTheirStepWithWhatTheFirstShows(string block, string step)
 	{
 		var animation = Animate(block, Orders);
@@ -100,7 +100,7 @@ public class AnimationCaptionTests
 		Steps(animation, step);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AHighlightThatLightsNothingLeavesTheCaptionToTheNext()
 	{
 		var animation = Animate("highlights:\n  - node: Nowhere\n  - node: API 2", Orders);
@@ -109,7 +109,7 @@ public class AnimationCaptionTests
 		Steps(animation, "0-4 API 2");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheBiggestFlowsOfASankeyCaptionTheirStepWithTheirEnds()
 	{
 		var animation = Animate("point", Sankey);
@@ -119,7 +119,7 @@ public class AnimationCaptionTests
 		Steps(Animate("auto", Sankey), "0-1 Step 1");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheBlocksOwnMarksAndTheStepsOfABlockKeepTheirLabels()
 	{
 		var marked = Animate("highlights:\n  - node: Client\nmarks:\n  - at: 4s\n    label: Look here", Orders);
@@ -135,7 +135,7 @@ public class AnimationCaptionTests
 		Steps(flowing, "0-1 Traffic");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheExpansionWritesTheCaptionAsAMarkThatReadsBackTheSame()
 	{
 		foreach (var (block, body) in new[] { ("auto", Pets), ("highlights:\n  - flow: Client -> Balancer -> API 1", Orders), ("preset: flow\npath: Balancer -> API 1 -> Orders DB", Orders) })

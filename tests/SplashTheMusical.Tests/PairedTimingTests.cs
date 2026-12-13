@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests;
 
 public class PairedTimingTests
 {
-	[Test]
+	[VerifyTest]
 	public void TheMedianOfAnOddCountIsTheMiddleValueAndOfAnEvenCountTheMeanOfTheMiddleTwo()
 	{
 		PairedTiming.Median([3, 1, 2]).Should().Be(2);
@@ -12,16 +12,16 @@ public class PairedTimingTests
 	}
 
 	// The runtime has one no-GC region at a time, and Allocations starts them on other test threads.
-	[Test]
-	[NotInParallel]
+	[VerifyTest]
+	[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
 	public void BytesAreWhatOneCallAllocates()
 	{
 		PairedTiming.Bytes(() => null).Should().Be(0);
 		PairedTiming.Bytes(() => new byte[1000]).Should().Be(1024);
 	}
 
-	[Test]
-	[NotInParallel]
+	[VerifyTest]
+	[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
 	public void BytesThrowsWhenACollectionEndsEachRegion()
 	{
 		var calls = 0;
@@ -35,7 +35,7 @@ public class PairedTimingTests
 		calls.Should().Be(13);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACallThatTakesTwiceAsLongOnTheClockHasARatioOfTwo()
 	{
 		var clock = new FakeClock();
@@ -48,7 +48,7 @@ public class PairedTimingTests
 		result.Ratio.Should().BeApproximately(2, 1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASlowdownOfTheWholeMachineLeavesTheRatioAlone()
 	{
 		// Every 37,000 calls the machine turns three times slower or back, so most rounds run at one speed throughout and
@@ -61,7 +61,7 @@ public class PairedTimingTests
 		result.Ratio.Should().BeApproximately(2, 1e-9);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheWarmupLastsUntilTheJitHasCompiledNothingForTheQuietTime()
 	{
 		// The JIT compiles a method every 100 ms of the first 4 s, so the warmup of 1 ms ends a quiet second after that.
@@ -73,7 +73,7 @@ public class PairedTimingTests
 		result.CompiledDuringRounds.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheWarmupOnItsOwnLastsAsLongAsTheWarmupOfAMeasurement()
 	{
 		var clock = new FakeClock();
@@ -83,7 +83,7 @@ public class PairedTimingTests
 		warmup.Should().BeApproximately(5e9, 1e6);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AJitThatNeverGoesQuietEndsTheWarmupAtItsLongest()
 	{
 		var clock = new FakeClock();

@@ -2,7 +2,7 @@ namespace SplashTheMusical.Conformance;
 
 public class RasterOutcomesTests
 {
-	[Test]
+	[VerifyTest]
 	public void TheCommittedFileHasOneOutcomePerCorpusCase()
 	{
 		var problems = new List<string>();
@@ -14,7 +14,7 @@ public class RasterOutcomesTests
 		outcomeProblems.Should().BeEmpty($"{string.Join('\n', outcomeProblems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachOutcomeIsReadAndABadLineIsReported()
 	{
 		var problems = new List<string>();
@@ -36,7 +36,7 @@ public class RasterOutcomesTests
 		);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachTypeFileIsReadAndACaseOfAnotherTypeIsReported()
 	{
 		var folder = Directory.CreateTempSubdirectory("stm-l4-").FullName;
@@ -57,7 +57,7 @@ public class RasterOutcomesTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACaseWithoutAnOutcomeAndAnOutcomeWithoutACaseAreReported()
 	{
 		var outcomes = new Dictionary<string, Outcome> { ["pie/a"] = Outcome.Pass, ["pie/gone"] = Outcome.Fail };

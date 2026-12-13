@@ -2,7 +2,7 @@ namespace SplashTheMusical.Conformance;
 
 public class ToleranceTests
 {
-	[Test]
+	[VerifyTest]
 	public void EveryCorpusTypeHasAValidToleranceFile()
 	{
 		var types = CorpusCheck.Cases(CorpusCheck.CorpusRoot).Select(n => n.Split('/', '\\')[0]).Distinct(StringComparer.Ordinal);
@@ -11,7 +11,7 @@ public class ToleranceTests
 		toleranceProblems.Should().BeEmpty($"{string.Join('\n', toleranceProblems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATighterToleranceNeedsNoReason()
 	{
 		var problems = new List<string>();
@@ -22,7 +22,7 @@ public class ToleranceTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALooserToleranceFailsWithoutAReason()
 	{
 		var problems = new List<string>();
@@ -41,7 +41,7 @@ public class ToleranceTests
 		);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATopologyToleranceNeedsAReason()
 	{
 		var problems = new List<string>();
@@ -58,7 +58,7 @@ public class ToleranceTests
 		);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALooserToleranceWithAReasonIsKept()
 	{
 		var problems = new List<string>();
@@ -73,7 +73,7 @@ public class ToleranceTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMalformedFileIsReported()
 	{
 		var problems = new List<string>();
@@ -96,7 +96,7 @@ public class ToleranceTests
 		problems[7].Should().StartWith("c.json: ");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMissingFileAndAFileWithoutCasesAreReported()
 	{
 		var folder = Directory.CreateTempSubdirectory("stm-tolerances-").FullName;

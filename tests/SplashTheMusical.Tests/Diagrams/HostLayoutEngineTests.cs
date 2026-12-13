@@ -66,10 +66,10 @@ public class HostLayoutEngineTests
 		  test_entity - satisfies -> test_req
 		""";
 
-	public static IEnumerable<Func<string>> Diagrams() => [() => Flowchart, () => State, () => Class, () => Er, () => Requirement];
+	public static IEnumerable<string> Diagrams() => [Flowchart, State, Class, Er, Requirement];
 
-	[Test]
-	[MethodDataSource(nameof(Diagrams))]
+	[VerifyTest]
+	[RowSource(nameof(Diagrams))]
 	public void TheDiagramIsDrawnWhereTheEngineNamedByLayoutPutIt(string body)
 	{
 		var engine = new GridLayoutEngine("grid");
@@ -80,7 +80,7 @@ public class HostLayoutEngineTests
 		VerifyPlaced(root, engine.Graphs[0]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFlowchartGivesTheEngineItsGroupLabelsSpacingAndAnEdgeToTheGroupsBorder()
 	{
 		var engine = new GridLayoutEngine("grid");
@@ -106,7 +106,7 @@ public class HostLayoutEngineTests
 		graph.Edges.Single(e => e.Labels[0].Width > 0 && e.Target >= 0 && graph.Nodes[e.Target].Id == "B").Labels[0].Placement.Should().Be(LayoutLabelPlacement.Center);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AClassRelationsMultiplicitiesAreHeadAndTailLabels()
 	{
 		var engine = new GridLayoutEngine("grid");
@@ -119,7 +119,7 @@ public class HostLayoutEngineTests
 		root.Edges.Single(e => e.Id == edge.Id).Label!.HasText.Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFlowchartsLinearEdgeRunsThroughTheEnginesBend()
 	{
 		var engine = new GridLayoutEngine("grid");
@@ -133,7 +133,7 @@ public class HostLayoutEngineTests
 		path.Should().Contain(Number(bend.X) + "," + Number(bend.Y), $"{path} has no {bend}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEngineRegisteredAsDagreReplacesTheDagrePort()
 	{
 		var engine = new GridLayoutEngine(GraphLayoutChoice.Dagre);
@@ -144,7 +144,7 @@ public class HostLayoutEngineTests
 		VerifyPlaced(root, engine.Graphs[0]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEngineRegisteredAsElkReplacesTheLayeredEngineAtTheDefaultConfig()
 	{
 		var flowchart = new GridLayoutEngine(GraphLayoutChoice.Elk);
@@ -154,7 +154,7 @@ public class HostLayoutEngineTests
 		VerifyPlaced(Root(State, state), state.Graphs.Single());
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEngineOfAnotherNameLeavesTheBuiltInEngines()
 	{
 		var engine = new GridLayoutEngine("grid");
@@ -167,7 +167,7 @@ public class HostLayoutEngineTests
 		stateWithEngine.Should().Be(global::SplashTheMusical.Mermaid.Default.RenderSvg(State));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheChoiceGoesToTheHostsEngineOnlyWhenOneAnswersToTheName()
 	{
 		var engine = new GridLayoutEngine("dagre");
@@ -180,7 +180,7 @@ public class HostLayoutEngineTests
 		GraphLayoutChoice.HostEngine(null, context).Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSiteConfigMakesTheEngineTheDefaultAndLockedKeysKeepsIt()
 	{
 		var engine = new GridLayoutEngine("grid");
@@ -196,7 +196,7 @@ public class HostLayoutEngineTests
 		engine.Graphs.Should().HaveCount(2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TwoEnginesOfOneInstanceNeverShareALayout()
 	{
 		var tall = new GridLayoutEngine("tall", columns: 1);
@@ -217,7 +217,7 @@ public class HostLayoutEngineTests
 		SvgDocuments.Checked(second);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APositionThatIsNotFiniteIsRefusedWithTheEnginesName()
 	{
 		var engine = new NaNEngine();
@@ -228,7 +228,7 @@ public class HostLayoutEngineTests
 		thrown.Message.Should().Contain("not finite", thrown.Message);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANamespaceAndAClassOfOneIdAreAGroupAndANodeOfTheEngine()
 	{
 		var engine = new GridLayoutEngine("grid");
@@ -242,7 +242,7 @@ public class HostLayoutEngineTests
 		svg.Should().Contain("data-id=\"A\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACompositeStateThatDeclaresItsOwnIdGivesTheEngineNoNode()
 	{
 		var engine = new GridLayoutEngine("grid");
@@ -254,7 +254,7 @@ public class HostLayoutEngineTests
 		graph.Groups.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEngineThatDropsAnEdgeIsRefused()
 	{
 		var engine = new GridLayoutEngine("grid") { Before = (graph, _) => graph.Edges.RemoveAt(0) };
@@ -264,7 +264,7 @@ public class HostLayoutEngineTests
 		thrown.Message.Should().Contain("grid", thrown.Message);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MaxNodesAfterLayoutHoldsBeforeTheEngineIsCalled()
 	{
 		var engine = new GridLayoutEngine("grid");
@@ -276,7 +276,7 @@ public class HostLayoutEngineTests
 		engine.Graphs.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheEngineGetsTheRendersToken()
 	{
 		using var source = new CancellationTokenSource();
@@ -287,8 +287,8 @@ public class HostLayoutEngineTests
 		engine.Graphs.Should().HaveCount(1);
 	}
 
-	[Test]
-	[Category("Deadline")]
+	[VerifyTest]
+	[Trait("Category", "Deadline")]
 	public void TheEnginesTokenIsCancelledAtTheDeadline()
 	{
 		var engine = new GridLayoutEngine("grid") { Before = (_, token) => token.WaitHandle.WaitOne(TimeSpan.FromSeconds(30)) };
@@ -302,7 +302,7 @@ public class HostLayoutEngineTests
 		(DateTime.UtcNow - started < TimeSpan.FromSeconds(20)).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEngineThatReturnsPastTheDeadlineFailsTheRender()
 	{
 		var clock = new ManualClock();
@@ -315,7 +315,7 @@ public class HostLayoutEngineTests
 		engine.Graphs.Should().HaveCount(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ThePlacedSvgPassesTheSanitizerInBothOutputs()
 	{
 		var engine = new GridLayoutEngine("grid");

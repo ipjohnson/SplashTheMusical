@@ -24,7 +24,7 @@ public class GitRenderTests
 		"gitGraph\n  commit id: \"Normal Commit with tag\" tag: \"v1.0.0\"\n  commit id: \"Reverse Commit with tag\" type: REVERSE tag: \"RC_1\"\n"
 		+ "  commit id: \"Highlight Commit\" type: HIGHLIGHT  tag: \"8.8.4\"\n";
 
-	[Test]
+	[VerifyTest]
 	public void CommitsStepAlongTheirBranchesLeftToRight()
 	{
 		// corpus/git/docs-gitgraph-001.
@@ -38,7 +38,7 @@ public class GitRenderTests
 		layout.Height.Should().NotHaveValue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALabelAndATagSitOnEachCommit()
 	{
 		// corpus/git/e2e-git-nightly-check-4-should-render-a-simple-gitgraph-with-tags-committypes-on-main-branch.
@@ -50,7 +50,7 @@ public class GitRenderTests
 		string.Join(' ', kinds).Should().Be("Circle Circle+Path Rect+Rect");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void VerticalTagsAndLabelsTurnAboutTheirCommit()
 	{
 		// corpus/git/e2e-git-nightly-check-18-should-render-a-simple-gitgraph-with-tags-committypes-on-main-branch-vertical-branch.
@@ -60,7 +60,7 @@ public class GitRenderTests
 		Box(layout.ViewBox!.Value).Should().Be("-110.321,-8,164.792,226.863");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ParallelCommitsBottomToTopShareRows()
 	{
 		// corpus/git/e2e-git-nightly-check-71-should-render-gitgraph-with-parallel-commits-vertical-branch-bottom-to-top.
@@ -74,7 +74,7 @@ public class GitRenderTests
 		layout.Branches.All(b => b.Y1 == 210 && b.Y2 == 30).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnArrowAroundACommitOfTheBranchItTurnsOntoIsRerouted()
 	{
 		// The commit B on develop, between C and the merge of main into develop, sends C's arrow along a lane of its own.
@@ -87,7 +87,7 @@ public class GitRenderTests
 		svg.Should().Contain("A 20 20, 0, 0, 0,", $"{svg}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACommitWithoutAnIdGetsADrawnIdOfItsNumber()
 	{
 		var layout = Layout("gitGraph\n  commit\n  commit\n");
@@ -99,7 +99,7 @@ public class GitRenderTests
 		layout.Commits[0].Label!.Text.Should().Be(GitData.GeneratedId(0));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMergeAndACherryPickHaveNoLabelUnlessTheMergeHasAnId()
 	{
 		var layout = Layout("gitGraph\n  commit id: \"A\"\n  branch b\n  commit id: \"B\"\n  checkout main\n  merge b\n  checkout b\n  commit id: \"C\"\n  checkout main\n  cherry-pick id: \"C\"\n  merge b id: \"N\"\n");
@@ -110,7 +110,7 @@ public class GitRenderTests
 		cherry.Bullet.Count(s => s.Paint == "#fff").Should().Be(4);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheBranchesFollowTheirOrderAndTheMainBranchOrder()
 	{
 		// corpus/git/docs-gitgraph-017.
@@ -119,7 +119,7 @@ public class GitRenderTests
 		string.Join(' ', branches).Should().Be("test2:-2 test3:88 test4:178 main:268 test1:358");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void HiddenBranchesAndLabelsDrawNothing()
 	{
 		var layout = Layout("---\nconfig:\n  gitGraph:\n    showBranches: false\n    showCommitLabel: false\n---\ngitGraph\n  commit\n  commit\n");
@@ -127,7 +127,7 @@ public class GitRenderTests
 		layout.Commits.All(c => c.Label is null).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BothOutputsDrawTheGraph()
 	{
 		var stylesheet = SvgDocuments.Checked(Render(Merged));
@@ -141,7 +141,7 @@ public class GitRenderTests
 		attributes.Should().Contain("stroke-linecap=\"round\"", $"{attributes}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheStylesFollowTheTheme()
 	{
 		var config = MermaidConfig.Resolve(null, Mermaid.Default.Parse("gitGraph\n  commit\n"), "gitGraph");
@@ -157,7 +157,7 @@ public class GitRenderTests
 		layout.Commits[0].Bullet[0].Size.Should().Be(7);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AReduxColourLimitOfZeroGivesTheBranchesTheClassesOfNaN()
 	{
 		// mermaid.js reads the branch colour as index % THEME_COLOR_LIMIT, which is NaN for 0, and draws the graph.

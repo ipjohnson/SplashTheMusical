@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class RequirementParserTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReadsRequirementsElementsAndRelationships()
 	{
 		var document = Parse("""
@@ -37,7 +37,7 @@ public class RequirementParserTests
 			("tests", RequirementRelationshipType.Verifies, "login")]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTheFirstValueOfARepeatedField()
 	{
 		var document = Parse("requirementDiagram\nrequirement r {\nid: first\nid: second\nrisk: low\nrisk: high\nverifymethod: test\nverifymethod: analysis\n}\nelement e {\ntype: a\ntype: b\n}\n");
@@ -47,7 +47,7 @@ public class RequirementParserTests
 		((RequirementElement)document.Statements[1]).Type.Should().Be("a");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsStylesClassesAndDirections()
 	{
 		var document = Parse("requirementDiagram\nrequirement a {\n}\nclassDef c1 fill:#f96, color:red\nstyle a,\"b c\" stroke:#333\nclass a c1,c2\na:::c3\ndirection LR\n");
@@ -62,16 +62,16 @@ public class RequirementParserTests
 		((RequirementDirection)document.Statements[5]).Direction.Should().Be("LR");
 	}
 
-	[Test]
-	[Arguments("requirementDiagram\nrequirement login {\nid: REQ-1\n}\n")]
-	[Arguments("requirementDiagram\nrequirement r {\ntext: test entity\n}\n")]
-	[Arguments("requirementDiagram\nrequirement r {\nrisk: severe\n}\n")]
-	[Arguments("requirementDiagram\na - likes -> b\n")]
-	[Arguments("requirementDiagram\nelement e {\n")]
-	[Arguments("requirementDiagram\na - traces -> b\n")]
-	[Arguments("requirementDiagram\nelement a {\n}\na - traces -> b\n")]
-	[Arguments("requirementDiagram\nelement b {\n}\na - traces -> b\n")]
-	[Arguments("requirementDiagram\nelement a {\n}\nb:::c\na - traces -> b\n")]
+	[VerifyTest]
+	[Row("requirementDiagram\nrequirement login {\nid: REQ-1\n}\n")]
+	[Row("requirementDiagram\nrequirement r {\ntext: test entity\n}\n")]
+	[Row("requirementDiagram\nrequirement r {\nrisk: severe\n}\n")]
+	[Row("requirementDiagram\na - likes -> b\n")]
+	[Row("requirementDiagram\nelement e {\n")]
+	[Row("requirementDiagram\na - traces -> b\n")]
+	[Row("requirementDiagram\nelement a {\n}\na - traces -> b\n")]
+	[Row("requirementDiagram\nelement b {\n}\na - traces -> b\n")]
+	[Row("requirementDiagram\nelement a {\n}\nb:::c\na - traces -> b\n")]
 	public void RefusesWhatMermaidRefuses(string source)
 	{
 		var mermaid = new Mermaid();
@@ -81,9 +81,9 @@ public class RequirementParserTests
 		diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Should().ContainSingle();
 	}
 
-	[Test]
-	[Arguments("requirementDiagram\na - traces -> b\nelement a {\n}\nrequirement b {\n}\n")]
-	[Arguments("requirementDiagram\nelement a {\n}\na - traces -> a\n")]
+	[VerifyTest]
+	[Row("requirementDiagram\na - traces -> b\nelement a {\n}\nrequirement b {\n}\n")]
+	[Row("requirementDiagram\nelement a {\n}\na - traces -> a\n")]
 	public void AcceptsARelationshipWhoseEndsAreDefinedAnywhere(string source)
 	{
 		var mermaid = new Mermaid();
@@ -92,7 +92,7 @@ public class RequirementParserTests
 		document.Should().NotBeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheDbKeepsTheFirstDefinitionAndStylesOnlyWhatComesBefore()
 	{
 		var db = RequirementDb.From(Parse("""

@@ -22,7 +22,7 @@ public class EventModelingRenderTests
 		+ "data AddItem02 {\n  description: 'jack'\n  image: 'avatar_jack'\n  price: 12.5\n}\n\n"
 		+ "data ItemAdded {\n  description: string\n  image: string\n  price: number\n}\n";
 
-	[Test]
+	[VerifyTest]
 	public void TheBoxesFollowEachOtherAcrossTheLanes()
 	{
 		var layout = Layout(Cart);
@@ -39,7 +39,7 @@ public class EventModelingRenderTests
 		layout.Height.Should().NotHaveValue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARelationRunsFromTwoThirdsOfItsSourceToAThirdOfItsTarget()
 	{
 		var relations = Layout(Cart).Relations;
@@ -55,7 +55,7 @@ public class EventModelingRenderTests
 		upwards.Y2.Should().Be(115, $"{upwards}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheTextSitsWhereChromiumLaysOutTheHtml()
 	{
 		// Chromium's line boxes of the HTML: CartUI's at 56, AddItem's at 182 and its data's at 218, each 17 high with the baseline 14 below.
@@ -67,7 +67,7 @@ public class EventModelingRenderTests
 		lines[1].Should().Be(new EventModelingTextLine("description: 'john'  image: 'avatar_john'  price: 20.4", 339, 232, false), $"{lines[1]}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DataWiderThanTheBlockBreaksAtItsLineBreaks()
 	{
 		// wrapLabel breaks the data before "second", and the code block, narrower than the rest, breaks it again where
@@ -85,7 +85,7 @@ public class EventModelingRenderTests
 		(steps[2] - steps[1]).Should().Be(18);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANameWiderThanTheBoxIsHyphenated()
 	{
 		var name = new string('W', 40);
@@ -96,7 +96,7 @@ public class EventModelingRenderTests
 		box.Lines.All(l => l.Bold).Should().BeTrue($"{string.Join('|', box.Lines)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANamespaceTakesALaneOfItsOwn()
 	{
 		var layout = Layout("eventmodeling\ntf 01 evt Cart.Added\ntf 02 evt Stock.Moved\ntf 03 ui Shop.Page\n");
@@ -105,14 +105,14 @@ public class EventModelingRenderTests
 		layout.Boxes[0].Lines.Single().Text.Should().Be("Added");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEntityCodeIsShownAsItsCharacter()
 	{
 		var line = Layout("eventmodeling\ntf 01 cmd A { \"a\": \"#9829;\" }\n").Boxes[0].Lines[^1];
 		line.Text.Should().Be("\"a\": \"♥\"", $"{line}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheThemeColoursTheBoxesAndARuleBlackensTheirText()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Cart));
@@ -126,7 +126,7 @@ public class EventModelingRenderTests
 		dark.LaneFill.Should().NotBe("rgb(250,250,250)", $"{dark.Boxes[0].Fill} {dark.LaneFill}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAttributeOutputDrawsTheArrowheadsWithoutAStylesheet()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Cart, new RenderOptions { Output = SvgOutput.Attributes }));
@@ -137,7 +137,7 @@ public class EventModelingRenderTests
 		svg.Should().Contain("fill=\"#000000\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheConfigSetsThePaddingAndUseMaxWidthOffGivesTheHeight()
 	{
 		var layout = Layout("---\nconfig:\n  eventmodeling:\n    padding: 10\n    useMaxWidth: false\n---\neventmodeling\ntf 01 ui A\n");
@@ -147,7 +147,7 @@ public class EventModelingRenderTests
 		layout.Height.Should().Be(150);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DataThatMermaidJsCannotMeasureIsRefused()
 	{
 		// corpus/eventmodeling/stm-eventmodeling-tab-word-inline, which mermaid.js refuses.

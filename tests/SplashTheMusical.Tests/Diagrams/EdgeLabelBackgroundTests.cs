@@ -12,13 +12,13 @@ public class EdgeLabelBackgroundTests
 {
 	private const string SvgLabels = "%%{init: {\"htmlLabels\": false, \"flowchart\": {\"htmlLabels\": false}}}%%\n";
 
-	[Test]
-	[Arguments("flowchart LR\n  A -->|hello label| B\n", "hsl(-120, 0%, 80%)", 1)]
-	[Arguments("stateDiagram-v2\n  A --> B : hello label\n", "hsl(-120, 0%, 80%)", 1)]
-	[Arguments("classDiagram\n  A --> B : hello label\n", "#ffffff", 1)]
-	[Arguments("erDiagram\n  A ||--o{ B : \"hello label\"\n", "#FFFFFF", 1)]
-	[Arguments("block-beta\n  A space B\n  A -- \"hello label\" --> B\n", "rgba(232,232,232, 0.8)", 2)]
-	[Arguments("requirementDiagram\n  requirement r {\n    id: 1\n  }\n  element e {\n    type: sim\n  }\n  e - satisfies -> r\n", "#FFFFFF", 1)]
+	[VerifyTest]
+	[Row("flowchart LR\n  A -->|hello label| B\n", "hsl(-120, 0%, 80%)", 1)]
+	[Row("stateDiagram-v2\n  A --> B : hello label\n", "hsl(-120, 0%, 80%)", 1)]
+	[Row("classDiagram\n  A --> B : hello label\n", "#ffffff", 1)]
+	[Row("erDiagram\n  A ||--o{ B : \"hello label\"\n", "#FFFFFF", 1)]
+	[Row("block-beta\n  A space B\n  A -- \"hello label\" --> B\n", "rgba(232,232,232, 0.8)", 2)]
+	[Row("requirementDiagram\n  requirement r {\n    id: 1\n  }\n  element e {\n    type: sim\n  }\n  e - satisfies -> r\n", "#FFFFFF", 1)]
 	public void AnHtmlLabelIsDrawnOnAnOpaqueBox(string source, string paint, int layers)
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(source));
@@ -31,13 +31,13 @@ public class EdgeLabelBackgroundTests
 		label.IndexOf(box, StringComparison.Ordinal).Should().BeLessThan(label.IndexOf("<text", StringComparison.Ordinal), $"{label}");
 	}
 
-	[Test]
-	[Arguments("flowchart LR\n  A -->|hello label| B\n", "hsl(-120, 0%, 80%)")]
-	[Arguments("stateDiagram-v2\n  A --> B : hello label\n", "#ffffff")]
-	[Arguments("classDiagram\n  A --> B : hello label\n", "#ffffff")]
-	[Arguments("erDiagram\n  A ||--o{ B : \"hello label\"\n", "#FFFFFF")]
-	[Arguments("block-beta\n  A space B\n  A -- \"hello label\" --> B\n", "rgba(232,232,232, 0.8)")]
-	[Arguments("requirementDiagram\n  requirement r {\n    id: 1\n  }\n  element e {\n    type: sim\n  }\n  e - satisfies -> r\n", "hsl(-120, 0%, 80%)")]
+	[VerifyTest]
+	[Row("flowchart LR\n  A -->|hello label| B\n", "hsl(-120, 0%, 80%)")]
+	[Row("stateDiagram-v2\n  A --> B : hello label\n", "#ffffff")]
+	[Row("classDiagram\n  A --> B : hello label\n", "#ffffff")]
+	[Row("erDiagram\n  A ||--o{ B : \"hello label\"\n", "#FFFFFF")]
+	[Row("block-beta\n  A space B\n  A -- \"hello label\" --> B\n", "rgba(232,232,232, 0.8)")]
+	[Row("requirementDiagram\n  requirement r {\n    id: 1\n  }\n  element e {\n    type: sim\n  }\n  e - satisfies -> r\n", "hsl(-120, 0%, 80%)")]
 	public void AnSvgLabelIsDrawnOnMermaidsRect(string source, string paint)
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(SvgLabels + source));
@@ -48,7 +48,7 @@ public class EdgeLabelBackgroundTests
 		label.Should().NotContain("labelBkg", $"{label}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEmptyLabelHasNoBox()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("flowchart LR\n  A --> B\n"));
@@ -57,7 +57,7 @@ public class EdgeLabelBackgroundTests
 		svg.Should().NotContain("class=\"background\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachLabelOfTheIssueFlowchartHasABox()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("""

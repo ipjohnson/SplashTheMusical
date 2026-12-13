@@ -12,7 +12,7 @@ namespace SplashTheMusical.Tests.Looks;
 /// </summary>
 // A test running beside a measurement can take the array pool's arrays, start a background collection that the
 // thread's byte count includes, or end the measurement's no-GC region.
-[NotInParallel]
+[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
 public class HandDrawnDetailTests
 {
 	private const string ErCase = "er/e2e-er-diagram-visual-check-a-not-so-simple-er-diagram-handdrawn-look";
@@ -35,14 +35,14 @@ public class HandDrawnDetailTests
 		BenchmarkSet.Find("venn-large").CorpusCase,
 	];
 
-	[Test]
+	[VerifyTest]
 	public void TheDefaultIsExact()
 	{
 		LookOptions.Default.HandDrawnDetail.Should().Be(HandDrawnDetail.Exact);
 		new LookOptions().HandDrawnDetail.Should().Be(HandDrawnDetail.Exact);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheDefaultDrawsAsBefore()
 	{
 		var source = Source(ErCase);
@@ -52,8 +52,8 @@ public class HandDrawnDetailTests
 		Hash(StmLookSnapshotTests.Normalized(svg)).Should().Be(ErCaseHash);
 	}
 
-	[Test]
-	[MethodDataSource(nameof(Cases))]
+	[VerifyTest]
+	[RowSource(nameof(Cases))]
 	public void TheLightSvgIsAtMost15PercentOfTheExact(string name)
 	{
 		var source = Source(name);
@@ -63,8 +63,8 @@ public class HandDrawnDetailTests
 		light.Length.Should().BeLessThanOrEqualTo(exact.Length * 15 / 100, $"{name}: {light.Length} of {exact.Length}");
 	}
 
-	[Test]
-	[MethodDataSource(nameof(Cases))]
+	[VerifyTest]
+	[RowSource(nameof(Cases))]
 	public void TheLightRenderAllocatesLessThanTheExact(string name)
 	{
 		var source = Source(name);
@@ -74,8 +74,8 @@ public class HandDrawnDetailTests
 		light.Should().BeLessThan(exact, name);
 	}
 
-	[Test]
-	[MethodDataSource(nameof(Cases))]
+	[VerifyTest]
+	[RowSource(nameof(Cases))]
 	public void TheLightPathsHaveTheExactPaint(string name)
 	{
 		var source = Source(name);
@@ -83,8 +83,8 @@ public class HandDrawnDetailTests
 		VerifyEquivalent(Paints(Light.RenderSvg(source)), Paints(Exact.RenderSvg(source)));
 	}
 
-	[Test]
-	[MethodDataSource(nameof(Cases))]
+	[VerifyTest]
+	[RowSource(nameof(Cases))]
 	public void BothOutputsOfALightCaseHaveTheSameElementsAndPaths(string name)
 	{
 		var source = Source(name);
@@ -92,7 +92,7 @@ public class HandDrawnDetailTests
 		VerifyEquivalent(Drawn(LightAttributes.RenderSvg(source)), Drawn(Light.RenderSvg(source)));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheLightSvgIsTheSameOnEachRender()
 	{
 		var source = Source(ErCase);

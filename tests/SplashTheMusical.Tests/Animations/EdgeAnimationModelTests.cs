@@ -32,10 +32,10 @@ public class EdgeAnimationModelTests
 		  e3@{ step: 3 }
 		""";
 
-	[Test]
-	[Arguments("e1@{ animate: true }", 20)]
-	[Arguments("e1@{ animation: fast }", 20)]
-	[Arguments("e1@{ animation: slow }", 50)]
+	[VerifyTest]
+	[Row("e1@{ animate: true }", 20)]
+	[Row("e1@{ animation: fast }", 20)]
+	[Row("e1@{ animation: slow }", 50)]
 	public void AnimateAndAnimationAreAFlowForTheCycleAtMermaidsSpeed(string data, int seconds)
 	{
 		var animation = Animated($"flowchart LR\n  A e1@--> B\n  {data}\n")!.Animation;
@@ -61,7 +61,7 @@ public class EdgeAnimationModelTests
 		track.Keyframes[1].Ease.Should().Be(AnimationEase.Linear);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FlowsOfTwoSpeedsShareTheLongerCycle()
 	{
 		var animation = Animated("flowchart LR\n  A e1@--> B\n  B e2@--> C\n  e1@{ animation: fast }\n  e2@{ animation: slow }\n")!.Animation;
@@ -74,7 +74,7 @@ public class EdgeAnimationModelTests
 		animation.Tracks[1].Keyframes[1].Value.Should().Be(new AnimationDash([9, 5], 900 - (64 * 14)));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AClassDefOrStyleAnimationOfTheDashKeyframesIsAFlowAtItsDuration()
 	{
 		// mermaid splits a classDef at its commas, so the dash array is 9, which SVG repeats.
@@ -100,7 +100,7 @@ public class EdgeAnimationModelTests
 		linkStyle.Tracks.Single().Keyframes[1].Value.Should().Be(new AnimationDash([6, 4], 0));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AStyleReplacesTheAnimationClassesOffsetAndAnimationButNotItsPattern()
 	{
 		var animation = Animated("""
@@ -116,12 +116,12 @@ public class EdgeAnimationModelTests
 		animation.Tracks.Single().Keyframes[1].Value.Should().Be(new AnimationDash([9, 5], 0));
 	}
 
-	[Test]
-	[Arguments("classDef flow stroke-dasharray: 5 5,animation: dash 3s ease-in-out infinite\n  class e1 flow")]
-	[Arguments("classDef once animation: 2s dash,stroke-dashoffset: 100\n  class e1 once")]
-	[Arguments("classDef foreign stroke-dasharray: 5 5,stroke-dashoffset: 100,animation: spin 1s linear infinite\n  class e1 foreign")]
-	[Arguments("classDef frame stroke-dasharray: 5 5,stroke-dashoffset: 100,animation: edge-animation-frame 1s linear infinite\n  class e1 frame")]
-	[Arguments("e1@{ animate: true }\n  linkStyle 0 animation: dash 0s linear infinite")]
+	[VerifyTest]
+	[Row("classDef flow stroke-dasharray: 5 5,animation: dash 3s ease-in-out infinite\n  class e1 flow")]
+	[Row("classDef once animation: 2s dash,stroke-dashoffset: 100\n  class e1 once")]
+	[Row("classDef foreign stroke-dasharray: 5 5,stroke-dashoffset: 100,animation: spin 1s linear infinite\n  class e1 foreign")]
+	[Row("classDef frame stroke-dasharray: 5 5,stroke-dashoffset: 100,animation: edge-animation-frame 1s linear infinite\n  class e1 frame")]
+	[Row("e1@{ animate: true }\n  linkStyle 0 animation: dash 0s linear infinite")]
 	public void DashesABrowserDoesNotMoveAreNoFlow(string styles)
 	{
 		var source = $"flowchart LR\n  A e1@--> B\n  {styles}\n";
@@ -132,7 +132,7 @@ public class EdgeAnimationModelTests
 		rendered.Svg.Should().Be(Mermaid.Default.RenderSvg(source, Attributes));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StepEdgesAreTravelsInTheirStepsAtTheStepDuration()
 	{
 		var animation = Animated(Steps)!.Animation;
@@ -160,7 +160,7 @@ public class EdgeAnimationModelTests
 		animation.Tracks[2].Begin.Should().Be(TimeSpan.FromSeconds(1));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StepNumbersKeepTheirBadgesInTheLayers()
 	{
 		var source = Steps.Replace("stepDuration: 0.5", "stepDuration: 0.5\n    stepNumbers: true", StringComparison.Ordinal);
@@ -172,7 +172,7 @@ public class EdgeAnimationModelTests
 		Count(animated.FrameAt(TimeSpan.FromSeconds(0.25)), "edge-step-badge").Should().Be(Count(still, "edge-step-badge"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheBlocksTracksWinOnTheSameTargetAndProperty()
 	{
 		var animation = Animated("""
@@ -208,7 +208,7 @@ public class EdgeAnimationModelTests
 		e3.Keyframes[1].Value.Should().Be(new AnimationDash([9, 5], 900 - (3 * 14)));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StepsPastTheBlockAddALastStep()
 	{
 		var animation = Animated("---\nanimation: build\n---\nflowchart LR\n  A e1@--> B\n  e1@{ step: 4 }\n")!.Animation;
@@ -223,7 +223,7 @@ public class EdgeAnimationModelTests
 		travel.End.Should().Be(TimeSpan.FromSeconds(4));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheManifestKeepsTheSchemasRulesInBothForms()
 	{
 		foreach (var source in new[] { Fast, Steps, Steps.Replace("---\nconfig:", "---\nanimation: walk\nconfig:", StringComparison.Ordinal) })
@@ -237,7 +237,7 @@ public class EdgeAnimationModelTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFlowsFramesMoveTheDashesFromTheStill()
 	{
 		var animated = Animated(Fast)!;
@@ -250,7 +250,7 @@ public class EdgeAnimationModelTests
 		frame.Should().NotBe(still);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AStepsFramesRunItsDotAndShowItsHighlight()
 	{
 		var animated = Animated(Steps)!;
@@ -268,7 +268,7 @@ public class EdgeAnimationModelTests
 		empty.Should().Be(still);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheStylesheetOutputKeepsMermaidsAnimation()
 	{
 		foreach (var source in new[] { Fast, Steps })
@@ -285,7 +285,7 @@ public class EdgeAnimationModelTests
 		Mermaid.Default.RenderSvg(Steps).Should().Contain("<animateMotion");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EdgeAnimationsPastTheLimitsAreLeftOutWithAWarning()
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -305,7 +305,7 @@ public class EdgeAnimationModelTests
 		few.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADisabledAnimationDrawsTheStill()
 	{
 		var rendered = Mermaid.Default.Render(Fast, Attributes with { Animation = AnimationOptions.Default with { Enabled = false } });
@@ -314,7 +314,7 @@ public class EdgeAnimationModelTests
 		rendered.Svg.Should().Be(Mermaid.Default.RenderSvg(Fast, Attributes));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFlowchartWithoutEdgeAnimationsMayNotAnimateItsEdges()
 	{
 		var plain = (FlowchartDocument)Mermaid.Default.Parse("flowchart LR\n  A e1@--> B\n  classDef hot fill:#f00\n  class A hot\n");
@@ -326,7 +326,7 @@ public class EdgeAnimationModelTests
 		FlowchartEdgeAnimations.MayAnimate(styled).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheParsedDocumentHasNoAnimationWithoutABlock()
 	{
 		var document = Mermaid.Default.Parse(Fast);

@@ -4,7 +4,7 @@ namespace SplashTheMusical.Conformance;
 
 public class GrammarTests
 {
-	[Test]
+	[VerifyTest]
 	public void SamplesTextAPatternMatches()
 	{
 		static string Sample(string pattern, bool jison, int index) => PatternSampler.Parse(pattern, jison).Sample(FuzzRandom.For(11, index));
@@ -23,7 +23,7 @@ public class GrammarTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EmitsSentencesOfAJisonGrammarWithTheTextOfTheStatesAroundATokenThatNeedsThem()
 	{
 		const string Text = """
@@ -60,7 +60,7 @@ public class GrammarTests
 		sentences.Any(s => s.Contains('"', StringComparison.Ordinal)).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EmitsSentencesOfALangiumGrammarAndTheGrammarsItImports()
 	{
 		var folder = Directory.CreateTempSubdirectory("stm-langium-").FullName;
@@ -100,7 +100,7 @@ public class GrammarTests
 	}
 
 	/// <summary>With <see cref="FuzzRunTests.MermaidVariable"/> set, STM must accept some sentences of each fuzzed type's grammar.</summary>
-	[Test]
+	[VerifyTest]
 	public void EmitsSentencesStmAcceptsFromEachUpstreamGrammarWhenAsked()
 	{
 		if (Environment.GetEnvironmentVariable(FuzzRunTests.MermaidVariable) is not { Length: > 0 } checkout)
@@ -124,7 +124,7 @@ public class GrammarTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FindsTheGrammarOfEachFuzzedTypeInItsParserSources()
 	{
 		var root = CorpusCheck.RepositoryRoot;

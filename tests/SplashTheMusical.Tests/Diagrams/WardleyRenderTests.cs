@@ -26,7 +26,7 @@ public class WardleyRenderTests
 		+ "annotations [0.10, 0.20]\nannotation 1,[0.78, 0.82] \"User touchpoints\"\nannotation 2,[0.70, 0.60] \"Integration layer\"\n"
 		+ "annotation 3,[0.50, 0.40] \"Data persistence\"\n";
 
-	[Test]
+	[VerifyTest]
 	public void ComponentsSitAtTheirPercentagesAndLinksRunFromEdgeToEdge()
 	{
 		// corpus/wardley/docs-wardley-001.
@@ -49,7 +49,7 @@ public class WardleyRenderTests
 		trend.DashArray.Should().Be("4 4");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnAnchorIsABoldCentredLabelWithoutACircle()
 	{
 		var anchor = Node(Layout(TeaShop), "Business");
@@ -59,7 +59,7 @@ public class WardleyRenderTests
 		(label.FontWeight, label.Anchor, label.Baseline, label.Fill).Should().Be(("bold", "middle", "middle", "#000"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APipelineMovesItsParentToTheTopOfItsBox()
 	{
 		// corpus/wardley/stm-wardley-pipelines.
@@ -73,7 +73,7 @@ public class WardleyRenderTests
 		links.Should().Equal([(536.4, 300.0, 685.2, 300.0), (214.8, 300, 685.2, 300)]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SourcingDrawsItsOverlayAndTheMarketItsTriangleOfDots()
 	{
 		// corpus/wardley/docs-wardley-019.
@@ -92,7 +92,7 @@ public class WardleyRenderTests
 		(line.X1, line.Y1, line.X2, line.Y2).Should().Be((1001.8, 533.5999999999999, 995.564617092752, 544.4));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StagesWithBoundariesSitBetweenThem()
 	{
 		// corpus/wardley/docs-wardley-019.
@@ -103,7 +103,7 @@ public class WardleyRenderTests
 		defaults.Should().Equal([(148.5, "Genesis"), (349.5, "Custom Built"), (550.5, "Product"), (751.5, "Commodity")]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAnnotationsBoxListsTheAnnotationsInsideTheChart()
 	{
 		// corpus/wardley/docs-wardley-019: mermaid.js's box is 248.8, 677.686 and 219.664 by 74.314 on its page.
@@ -117,7 +117,7 @@ public class WardleyRenderTests
 		lines.Should().Equal([(704.0, "1. User touchpoints"), (720, "2. Integration layer"), (736, "3. Data persistence")]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANoteAndTheForcesDrawTheirTextAndArrows()
 	{
 		var layout = Layout("wardley-beta\nnote \"Standardising power\" [0.30, 0.49]\naccelerator \"Cloud\" [0.20, 0.15]\ndeaccelerator \"Habit\" [0.65, 0.15]\n");
@@ -132,7 +132,7 @@ public class WardleyRenderTests
 		(name.X, name.Y, name.Text).Should().Be((198.6, 254.39999999999998, "Habit"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ShowGridOfTheSiteConfigDrawsThreeLinesEachWay()
 	{
 		var grid = Group(Layout("wardley-beta\n", Site(("showGrid", MermaidValue.True))), "wardley-grid").Children.OfType<WardleyLine>().ToList();
@@ -141,7 +141,7 @@ public class WardleyRenderTests
 		(grid[0].X1, grid[1].Y1).Should().Be((249, 426));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SizeAndTheSiteConfigSetTheCanvas()
 	{
 		var sized = Layout(Sourcing);
@@ -154,7 +154,7 @@ public class WardleyRenderTests
 		Layout("wardley-beta\nsize [700, 300]\n", site).Width.Should().Be(700);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheDocumentsWardleyBetaConfigChangesNothing()
 	{
 		// mermaid.js 12.3.0 draws a 900 by 600 map without a grid for both, though its facts list the preamble's keys.
@@ -165,7 +165,7 @@ public class WardleyRenderTests
 		directive.Width.Should().Be(900);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TextsShowTheirEntityCodesDecoded()
 	{
 		// corpus/wardley/stm-wardley-name-forms draws A "B" "C".
@@ -173,7 +173,7 @@ public class WardleyRenderTests
 		layout.Map.Children.OfType<WardleyGroup>().Single(g => g.Class == "wardley-nodes").Children.OfType<WardleyGroup>().Single().Children.OfType<WardleyText>().Single().Text.Should().Be("A \"B\" \"C\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALinkWhoseEndsShareAPlaceLeavesOutItsCoordinates()
 	{
 		// corpus/wardley/stm-wardley-self-link: mermaid.js writes NaN, which Chromium reads as 0.
@@ -185,7 +185,7 @@ public class WardleyRenderTests
 		attributes.Should().NotContain("NaN", $"{attributes}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSvgHasMermaidsGroupsMarkersAndThemeColours()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(TeaShop));
@@ -197,7 +197,7 @@ public class WardleyRenderTests
 		dark.Should().Contain("fill=\"#ff6b6b\"", $"{dark}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAttributeOutputDrawsTheMarkersAtTheLineEnds()
 	{
 		var svg = Mermaid.Default.RenderSvg(TeaShop, new RenderOptions { Output = SvgOutput.Attributes });
@@ -207,11 +207,11 @@ public class WardleyRenderTests
 		svg.Should().NotContain("dominant-baseline");
 	}
 
-	[Test]
-	[Arguments("calm")]
-	[Arguments("paper-dark")]
-	[Arguments("scheme-zinc-light")]
-	[Arguments("scheme-one-dark")]
+	[VerifyTest]
+	[Row("calm")]
+	[Row("paper-dark")]
+	[Row("scheme-zinc-light")]
+	[Row("scheme-one-dark")]
 	public void StmsLooksDrawTheMap(string look)
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(TeaShop, new RenderOptions { Look = look }));

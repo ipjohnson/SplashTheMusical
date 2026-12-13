@@ -15,11 +15,11 @@ public class SankeyLayoutTests
 
 	private static readonly string[] Lines = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Sankey", "layouts.txt"));
 
-	[Test]
+	[VerifyTest]
 	public void TheFixtureIsFromD3Sankey0123() =>
 		Lines[0].Should().Be("# d3-sankey 0.12.3 layouts. Refresh with: mise run sankey-fixture");
 
-	[Test]
+	[VerifyTest]
 	public void EveryCaseGivesD3SankeysLayout()
 	{
 		var problems = new List<string>();
@@ -44,7 +44,7 @@ public class SankeyLayoutTests
 		cases.Count(c => c.Error is not null).Should().Be(3);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASecondRunOfTheSameGraphGivesTheSameLayout()
 	{
 		var c = Cases().Single(c => c.Name == "chain-center");
@@ -55,7 +55,7 @@ public class SankeyLayoutTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACheckThatThrowsStopsTheLayout()
 	{
 		var c = Cases().Single(c => c.Name == "fan-of-70");
@@ -63,7 +63,7 @@ public class SankeyLayoutTests
 		Throws<OperationCanceledException>(() => SankeyLayout.Run(c.Graph(), c.Options, check));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACheckThatDoesNotThrowChangesNothing()
 	{
 		var c = Cases().Single(c => c.Name == "fan-of-70");

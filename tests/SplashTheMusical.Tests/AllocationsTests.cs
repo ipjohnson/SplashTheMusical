@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests;
 
 // A test running beside a measurement can take the array pool's arrays, start a background collection that the
 // thread's byte count includes, or end the measurement's no-GC region.
-[NotInParallel]
+[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
 public class AllocationsTests
 {
 	// An object with no fields is 24 bytes on a 64-bit runtime: the header, the method table pointer and one minimum-size slot.
@@ -12,13 +12,13 @@ public class AllocationsTests
 
 	private static object? Sink;
 
-	[Test]
+	[VerifyTest]
 	public void MeasuresOneObject() => Allocations.Measure(() => Sink = OneObject()).Should().Be(ObjectBytes);
 
-	[Test]
+	[VerifyTest]
 	public void MeasuresNothingForACallThatDoesNotAllocate() => Allocations.Measure(() => Sink = null).Should().Be(0);
 
-	[Test]
+	[VerifyTest]
 	public void LeavesOutACallThatAllocatesMoreOnce()
 	{
 		var calls = 0;
@@ -36,16 +36,16 @@ public class AllocationsTests
 		bytes.Should().Be(ObjectBytes);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PassesWhenTheCallAllocatesExactlyTheBytes() =>
 		Allocations.ShouldAllocateExactly(ObjectBytes, () => Sink = OneObject());
 
-	[Test]
+	[VerifyTest]
 	public void FailsWhenTheCallAllocatesOneMoreObject() =>
 		Throws<AllocationException>(() => Allocations.ShouldAllocateExactly(ObjectBytes, () => Sink = TwoObjects()))
 			.Message.Should().Be($"Expected the call to allocate {ObjectBytes} bytes, but it allocated {2 * ObjectBytes}.");
 
-	[Test]
+	[VerifyTest]
 	public void MeasuresTheSameBytesAfterACollectionForACallThatKeepsNothingWeakly()
 	{
 		var (steady, afterCollection) = Allocations.MeasureAfterCollection(() => Sink = OneObject());
@@ -54,7 +54,7 @@ public class AllocationsTests
 		afterCollection.Should().Be(ObjectBytes);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MeasuresMoreAfterACollectionForACallThatRebuildsACacheACollectionDrops()
 	{
 		var cache = new CollectedCache();
@@ -65,7 +65,7 @@ public class AllocationsTests
 		afterCollection.Should().BeGreaterThan(1000);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MeasuresTheSameBytesWhileAnotherThreadStartsBackgroundCollections()
 	{
 		using var stop = new CancellationTokenSource();

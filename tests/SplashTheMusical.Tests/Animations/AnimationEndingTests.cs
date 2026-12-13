@@ -46,7 +46,7 @@ public class AnimationEndingTests
 
 	private static readonly string Endings = Source(Block, Body);
 
-	[Test]
+	[VerifyTest]
 	public void EachEndingPlaysTheSharedStepsAndThenItsOwn()
 	{
 		var animation = Animate(Block, Body);
@@ -59,7 +59,7 @@ public class AnimationEndingTests
 		animation.Endings[0].Animation.Tracks.Any(t => t.Property == AnimationProperty.Role).Should().BeFalse();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheBlocksAnimationIsTheFirstEndings()
 	{
 		var animation = Animate(Block, Body);
@@ -73,7 +73,7 @@ public class AnimationEndingTests
 		Mermaid.Default.Parse(Source("steps:\n  - show: [Client]", Body)).Animation!.Endings.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryEndingNamesTheBlocksTokens()
 	{
 		var animation = Animate(
@@ -96,7 +96,7 @@ public class AnimationEndingTests
 		animation.Endings.All(e => e.Animation.Tracks.Any(t => t.Travel?.Token?.Text == "order #42")).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEndingsStatesGoOnFromTheSharedSteps()
 	{
 		var animation = Animate(
@@ -121,7 +121,7 @@ public class AnimationEndingTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheBlocksTracksAndMarksAreSharedAndAnEndingsAreItsOwn()
 	{
 		var animation = Animate(
@@ -152,7 +152,7 @@ public class AnimationEndingTests
 		two.Animation.Tracks.Select(t => t.Target).Should().Equal(new[] { "Client", "DB" });
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEndingsStepsHaveNoPlaceAfterTheBlocksMarks()
 	{
 		var animation = Animate(
@@ -202,7 +202,7 @@ public class AnimationEndingTests
 			Body))).Should().Be("1. Client shows\nEnding: Three\n2. DB shows");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheIntroIsOnlyAmongTheSharedSteps()
 	{
 		var shared = Animate("steps:\n  - show: [Client]\nendings:\n  - name: One\n    steps:\n      - show: [Balancer]\n      - travel: Client -> Balancer", Body);
@@ -214,7 +214,7 @@ public class AnimationEndingTests
 		none.Endings[0].Begin.Should().Be(TimeSpan.Zero);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AProblemTheEndingsShareIsReportedOnce()
 	{
 		var animation = Animate(
@@ -240,7 +240,7 @@ public class AnimationEndingTests
 		animation.Problems.All(p => p.Code == AnimationProblemCode.UnknownTarget && p.Line > 0).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEndingWithAProblemIsLeftOut()
 	{
 		var animation = Animate(
@@ -278,7 +278,7 @@ public class AnimationEndingTests
 		}, $"{string.Join('\n', messages)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EndingsTakeNoPresetAndAreAList()
 	{
 		var preset = Animate("preset: walk\nendings:\n  - name: One\n    steps:\n      - show: [DB]", Body);
@@ -291,7 +291,7 @@ public class AnimationEndingTests
 		scalar.Steps.Should().HaveCount(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheEndingsAreHeldToTheLimitsTogether()
 	{
 		// Each ending has the shared travel's two hops and one of its own.
@@ -310,9 +310,9 @@ public class AnimationEndingTests
 			&& problem.Message.StartsWith("the block's endings expand to 6 tracks", StringComparison.Ordinal)).Should().BeTrue($"{string.Join('\n', still.Problems)}");
 	}
 
-	[Test]
-	[Arguments(Block)]
-	[Arguments("""
+	[VerifyTest]
+	[Row(Block)]
+	[Row("""
 		tracks:
 		  - target: Client
 		    opacity: [{ at: 0s, value: 0 }, { at: 3s, value: 1 }]
@@ -343,7 +343,7 @@ public class AnimationEndingTests
 		Describe(again).Should().Equal(Describe(original), $"{string.Join('\n', Describe(again))}\n---\n{string.Join('\n', Describe(original))}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheStylesheetOutputPlaysTheFirstEndingAndListsThemAll()
 	{
 		var metadata = Metadata(Render(Endings));
@@ -354,7 +354,7 @@ public class AnimationEndingTests
 		Metadata(Render(Source("steps:\n  - show: [DB]", Body)))["endings"].Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheOptionsNameTheEndingThatPlays()
 	{
 		var first = Render(Endings);
@@ -368,14 +368,14 @@ public class AnimationEndingTests
 		Desc(svg).Should().Be("1. A request reaches API 1\nEnding: API 1 times out\n2. API 1 hangs\n3. API 1");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AScreenReaderHearsTheEndingsNameBeforeItsSteps()
 	{
 		Desc(Render(Endings)).Should().Be("1. A request reaches API 1\nEnding: Happy path\n2. query\n3. 200 OK");
 		Desc(Render(Source("endings:\n  - name: Alone\n    steps:\n      - show: [DB]", Body))).Should().Be("Ending: Alone\n1. DB");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEndingTheAnimationLacksPlaysTheFirstWithAWarning()
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -389,9 +389,9 @@ public class AnimationEndingTests
 		none.Single().Message.Should().Be("The animation has no endings, so AnimationOptions.Ending 'Sad path' does not apply.", $"{string.Join('\n', none)}");
 	}
 
-	[Test]
-	[Arguments(false)]
-	[Arguments(true)]
+	[VerifyTest]
+	[Row(false)]
+	[Row(true)]
 	public void RenderWarnsOfAnEndingTheAnimationLacksOnce(bool attributes)
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -407,7 +407,7 @@ public class AnimationEndingTests
 		diagnostics.Count(d => d.Message.StartsWith("The animation has no ending named 'Sad path'", StringComparison.Ordinal)).Should().Be(1, $"{string.Join('\n', diagnostics)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheManifestPlaysOneEndingAndCarriesTheOthers()
 	{
 		var animated = Mermaid.Default.Render(Endings).Animation!;
@@ -430,7 +430,7 @@ public class AnimationEndingTests
 		Labels(other.Animation!).Should().Equal(new[] { "A request reaches API 1", "API 1 hangs", "API 1" });
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnotherEndingsRenderIsTheRenderThatPlaysIt()
 	{
 		var first = Mermaid.Default.Render(Endings).Animation!;
@@ -447,7 +447,7 @@ public class AnimationEndingTests
 		SvgDocuments.Checked(other.FrameAtStep(2));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADiagramWithoutEndingsHasNoEndingsMembers()
 	{
 		var animated = Mermaid.Default.Render(Source("steps:\n  - show: [DB]", Body)).Animation!;

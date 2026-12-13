@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class StateWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneStatementPerLineWithCompositeStatesIndented()
 	{
 		const string Source = """
@@ -57,10 +57,10 @@ public class StateWriterTests
 			""".ReplaceLineEndings("\n"));
 	}
 
-	[Test]
-	[Arguments("note right of A\n  a: b\nend note")]
-	[Arguments("note right of A\n  a; b\nend note")]
-	[Arguments("note right of A\n  one\n  two\nend note")]
+	[VerifyTest]
+	[Row("note right of A\n  a: b\nend note")]
+	[Row("note right of A\n  a; b\nend note")]
+	[Row("note right of A\n  one\n  two\nend note")]
 	public void ANoteOneLineCannotHoldIsWrittenUpToEndNote(string note)
 	{
 		var document = Parse("stateDiagram-v2\nA\n" + note + "\n");
@@ -70,12 +70,12 @@ public class StateWriterTests
 		SequenceAssert.Equal(StateDump.Lines(Parse(written)), StateDump.Lines(document));
 	}
 
-	[Test]
-	[Arguments("stateDiagram\nA --> B")]
-	[Arguments("stateDiagram-v2\nstate A {\nstate B {\nC --> D : go\n}\n}\nnote right of A : n")]
-	[Arguments("stateDiagram-v2\nA : say #quot;hi#quot; #9829;")]
-	[Arguments("stateDiagram-v2\nstate \"desc\" as A:more\nA --> B")]
-	[Arguments("stateDiagram-v2\nstate j [[join]]\n[*] --> j\nj --> [*]")]
+	[VerifyTest]
+	[Row("stateDiagram\nA --> B")]
+	[Row("stateDiagram-v2\nstate A {\nstate B {\nC --> D : go\n}\n}\nnote right of A : n")]
+	[Row("stateDiagram-v2\nA : say #quot;hi#quot; #9829;")]
+	[Row("stateDiagram-v2\nstate \"desc\" as A:more\nA --> B")]
+	[Row("stateDiagram-v2\nstate j [[join]]\n[*] --> j\nj --> [*]")]
 	public void WrittenSourceParsesToTheSameDocument(string source)
 	{
 		var document = Parse(source);
@@ -83,7 +83,7 @@ public class StateWriterTests
 		SequenceAssert.Equal(StateDump.Lines(Parse(Mermaid.Default.Write(document))), StateDump.Lines(document));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesWhatTheBuilderBuilds()
 	{
 		var document = new StateBuilder("LR")
@@ -120,11 +120,11 @@ public class StateWriterTests
 			""".ReplaceLineEndings("\n"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheBuilderRefusesAnUnknownDirection() =>
 		Throws<ArgumentException>(() => new StateBuilder("TD"));
 
-	[Test]
+	[VerifyTest]
 	public void WritesAPlainStateBeforeALineWithoutABrace()
 	{
 		const string Source = "stateDiagram-v2\n  state s0\n  s1 --> s2\n  state s3 {\n    a\n  }\n";
@@ -133,7 +133,7 @@ public class StateWriterTests
 	}
 
 	// stateDiagram.jison's <STATE>\w+\s+\w+.*?\{ reads `s0` and `state s1 {` on the next line as one state name.
-	[Test]
+	[VerifyTest]
 	public void RefusesAPlainStateBeforeALineThatStartsWithAWordAndHoldsABrace()
 	{
 		var document = new StateDocument

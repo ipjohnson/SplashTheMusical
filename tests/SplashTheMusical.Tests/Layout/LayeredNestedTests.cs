@@ -42,7 +42,7 @@ public class LayeredNestedTests
 			.Select(g => string.Join(' ', g.OrderBy(c => graph.Nodes[c].Order).Select(c => graph.Nodes[c].Id))));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LayersAClusterAsOneNodeOfItsParent()
 	{
 		// Layout 1: S holds the path X, Y, and C beside it takes the same layer of the root.
@@ -54,7 +54,7 @@ public class LayeredNestedTests
 		Layers(graph, "S").Should().Be("X | Y");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PullsANodeWhoseEdgeLeavesTheClusterToItsLastLayer()
 	{
 		// Layout 7: V's only edge leaves S, so V shares the last layer with W.
@@ -66,7 +66,7 @@ public class LayeredNestedTests
 		graph.Nodes[graph.IndexOf("W")].Layer.Should().Be(2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StartsTheNodesNoPortJoinsAtTheFirstLayer()
 	{
 		// Layout 10: I has no edge and P to Q none that crosses the border, so both start at layer 0.
@@ -81,7 +81,7 @@ public class LayeredNestedTests
 		Layer("W").Should().Be(2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OrdersTheTargetsOfAClusterByThePlacesOfItsPorts()
 	{
 		// flowchart/e2e-flowchart-pr-check-3-layout-elk-subgraphs: the edge to Backend leaves Frontend first, so
@@ -93,7 +93,7 @@ public class LayeredNestedTests
 		Layers(graph, "root").Should().Be("Frontend | Backend Auth");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LetsTheEdgesFromOneNodeIntoAClusterShareAPort()
 	{
 		// flowchart/mermaider-spec-flowchart-nested-subgraphs: the edges from LB enter Outer through one port, so the
@@ -105,7 +105,7 @@ public class LayeredNestedTests
 		Layers(graph, "Outer").Should().Be("Inner2 Inner1");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PacksTheComponentsOfASeparateContainerInRows()
 	{
 		// The probe of three boxes 100 square in a container laid out on its own: two in the first row and one below.
@@ -123,7 +123,7 @@ public class LayeredNestedTests
 		graph.Nodes[graph.IndexOf("S")].Height.Should().Be(272);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GrowsABorderByItsPaddingHeaderAndMinimumWidth()
 	{
 		// flowchart/e2e-flowchart-visual-check-5064-should-render-when-subgraph-child-has-links-to-outside-node-and-subgraph:

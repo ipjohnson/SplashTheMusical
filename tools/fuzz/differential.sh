@@ -40,4 +40,4 @@ export STM_FUZZ_SEED="$seed"
 export STM_FUZZ_DIR="${STM_FUZZ_DIR:-$repo/.artifacts/fuzz/differential}"
 echo "differential fuzzing for ${seconds}s per type with seed $seed, grammars from $STM_FUZZ_MERMAID, finds to $STM_FUZZ_DIR"
 dotnet run --project tests/SplashTheMusical.Conformance -c Release -- \
-	--treenode-filter "/*/*/FuzzRunTests/DifferentialFuzzesWhenAsked" --output Detailed
+	--filter "FullyQualifiedName=SplashTheMusical.Conformance.FuzzRunTests.DifferentialFuzzesWhenAsked" --output Detailed

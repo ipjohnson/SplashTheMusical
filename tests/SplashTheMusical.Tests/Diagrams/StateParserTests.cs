@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class StateParserTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReadsStatesTransitionsAndDescriptions()
 	{
 		var document = Parse("stateDiagram-v2\n  [*] --> Idle\n  Idle --> Busy : start\n  Busy : Working hard\n  Busy --> [*]\n");
@@ -13,7 +13,7 @@ public class StateParserTests
 		SequenceAssert.Equal(StateDump.Lines(document), "keyword stateDiagram-v2", "transition [*] -> Idle label=", "transition Idle -> Busy label=start", "state Busy description=Working hard", "transition Busy -> [*] label=");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheVersionOneKeywordReadsTheSame()
 	{
 		var document = Parse("stateDiagram\nA --> B");
@@ -21,7 +21,7 @@ public class StateParserTests
 		SequenceAssert.Equal(StateDump.Lines(document), "keyword stateDiagram", "transition A -> B label=");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsCompositeStatesAndTheirRegions()
 	{
 		var document = Parse("""
@@ -41,7 +41,7 @@ public class StateParserTests
 		SequenceAssert.Equal(StateDump.Lines(document), "keyword stateDiagram-v2", "block Active kind=Default description=The active state body=True", "  transition [*] -> Left label=", "  divider", "  transition [*] -> Right label=", "block Plain kind=Default description= body=True", "  block Inner kind=Default description= body=True", "    state X description=");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsForksJoinsAndChoicesInBothForms()
 	{
 		var document = Parse("stateDiagram-v2\nstate f <<fork>>\nstate j <<join>>\nstate c <<choice>>\nstate f2 [[fork]]\n");
@@ -49,7 +49,7 @@ public class StateParserTests
 		SequenceAssert.Equal(StateDump.Lines(document).Skip(1), "block f kind=Fork description= body=False", "block j kind=Join description= body=False", "block c kind=Choice description= body=False", "block f2 kind=Fork description= body=False");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsOneLineMultiLineAndFloatingNotes()
 	{
 		var document = Parse("""
@@ -74,7 +74,7 @@ public class StateParserTests
 		floating[0].Text.Should().Be("floating");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsClassesStylesDirectionScaleAndHide()
 	{
 		var document = Parse("""
@@ -91,7 +91,7 @@ public class StateParserTests
 		SequenceAssert.Equal(StateDump.Lines(document).Skip(1), "direction LR", "classDef bad fill:#f00,color:white", "transition A:::bad -> B label=", "class A,B bad", "style B fill:#0f0", "hide empty description", "scale 350");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsBothFormsOfClick()
 	{
 		var document = Parse("stateDiagram-v2\nA\nclick A \"https://example.com\" \"Go there\"\nclick A href \"https://example.org\"\n");
@@ -99,7 +99,7 @@ public class StateParserTests
 		SequenceAssert.Equal(document.Statements.OfType<StateClick>().Select(c => (c.State.Id, c.Url, c.Tooltip)), ("A", "https://example.com", "Go there"), ("A", "https://example.org", (string?)null));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsAccessibilityTitleAndDescription()
 	{
 		var document = Parse("stateDiagram-v2\naccTitle: The title\naccDescr: The description\nA\n");
@@ -109,7 +109,7 @@ public class StateParserTests
 		SequenceAssert.Equal(StateDump.Lines(document).Skip(1), "state A description=");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsEntityCodesAsWritten()
 	{
 		var document = Parse("stateDiagram-v2\nA : say #quot;hi#quot;\n");
@@ -117,7 +117,7 @@ public class StateParserTests
 		document.Statements.OfType<StateDeclaration>().Single().Description.Should().Be("say #quot;hi#quot;");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void InternsEachIdOnce()
 	{
 		var document = Parse("stateDiagram-v2\nA --> B\nB --> A\n");
@@ -127,7 +127,7 @@ public class StateParserTests
 		ReferenceEquals(transitions[1].From.Id, transitions[0].To.Id).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnUnclosedCompositeStateIsAParseError()
 	{
 		Mermaid.Default.TryParse("stateDiagram-v2\nstate A {\nB\n", out _, out var diagnostics).Should().BeFalse();
@@ -136,7 +136,7 @@ public class StateParserTests
 		diagnostics[0].Message.Should().StartWith("Parse error on line ");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALexicalErrorRefusesTheSource()
 	{
 		Mermaid.Default.TryParse("stateDiagram-v2\nA --> B\nA --> \"quoted\"\n", out _, out var diagnostics).Should().BeFalse();
@@ -144,7 +144,7 @@ public class StateParserTests
 		diagnostics.Should().HaveCount(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACompositeStateWithASecondDescriptionIsRefusedAsTheDbRefusesIt()
 	{
 		Mermaid.Default.TryParse("stateDiagram-v2\nstate \"Title\" as G {\nX\n}\nG : more\n", out _, out var diagnostics).Should().BeFalse();

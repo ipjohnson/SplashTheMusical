@@ -12,7 +12,7 @@ public class JsMathChromiumTrigTests
 {
 	private static readonly string TrigFile = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Cose", "chromium-trig.txt");
 
-	[Test]
+	[VerifyTest]
 	public void TheResultsAreChromiums()
 	{
 		var problems = new List<string>();
@@ -46,7 +46,7 @@ public class JsMathChromiumTrigTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(20))}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheEdgesAreKept()
 	{
 		double.IsNaN(JsMath.ChromiumSin(double.NaN)).Should().BeTrue();

@@ -23,7 +23,7 @@ public class KanbanRenderTests
 
 	private const string TicketBaseUrl = "---\nconfig:\n  kanban:\n    ticketBaseUrl: 'https://example.com/browse/#TICKET#'\n---\n";
 
-	[Test]
+	[VerifyTest]
 	public void ColumnsSitSideBySideAndCardsStackBelowTheTitles()
 	{
 		// The first four columns of corpus/kanban/docs-kanban-003.
@@ -37,7 +37,7 @@ public class KanbanRenderTests
 		layout.Height.Should().NotHaveValue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACardPutsItsTicketAndAssigneeBelowItsTitleAndItsPriorityDownItsLeft()
 	{
 		// corpus/kanban/docs-kanban-003.
@@ -57,7 +57,7 @@ public class KanbanRenderTests
 		parsing.Priority.Should().Be(new KanbanPriorityLine(-90.5, -26, 26, "orange"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AWrappingColumnTitleMovesTheCardsOfEveryColumnDown()
 	{
 		// corpus/kanban/e2e-kanban-pr-check-3-should-render-a-kanban-with-a-single-wrapping-node, with a card added.
@@ -69,7 +69,7 @@ public class KanbanRenderTests
 		layout.Sections[1].Height.Should().Be(121);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AWrappedCardLabelStartsAtItsLeft()
 	{
 		// corpus/kanban/mermaider-kanban-long-titles.
@@ -82,7 +82,7 @@ public class KanbanRenderTests
 		svg.Should().Contain("<g class=\"label\" transform=\"translate(-82.5, -48)\"><text text-anchor=\"start\" font-size=\"16\"><tspan x=\"0\"", $"{svg}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ColumnsOfOneIdDrawTheCardsOfBothAndTheSecondDrawOfACardGrows()
 	{
 		// corpus/kanban/stm-kanban-shared-column-id.
@@ -92,7 +92,7 @@ public class KanbanRenderTests
 		layout.ViewBox.Should().Be(new SvgViewBox(90, -310, 425, 440));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheTicketIsALinkOnlyWithATicketBaseUrl()
 	{
 		var layout = Layout(TicketBaseUrl + "kanban\n  todo\n    a[Card]@{ ticket: MC-1 }\n    b[Card]\n");
@@ -103,13 +103,13 @@ public class KanbanRenderTests
 		svg.Should().NotContain("href");
 	}
 
-	[Test]
-	[Arguments("Very High", "red")]
-	[Arguments("High", "orange")]
-	[Arguments("Low", "blue")]
-	[Arguments("Very Low", "lightblue")]
-	[Arguments("Medium", null)]
-	[Arguments("Urgent", null)]
+	[VerifyTest]
+	[Row("Very High", "red")]
+	[Row("High", "orange")]
+	[Row("Low", "blue")]
+	[Row("Very Low", "lightblue")]
+	[Row("Medium", null)]
+	[Row("Urgent", null)]
 	public void APriorityColoursTheLineDownTheCard(string priority, string? stroke)
 	{
 		var layout = Layout($"kanban\n  todo\n    a[Card]@{{ priority: '{priority}' }}\n");
@@ -119,7 +119,7 @@ public class KanbanRenderTests
 		svg.Should().Contain(line, $"{svg}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SectionWidthSetsTheColumnsAndCardsWidth()
 	{
 		var layout = Layout("---\nconfig:\n  kanban:\n    sectionWidth: 300\n---\nkanban\n  a\n    x[Card]\n  b\n");
@@ -128,7 +128,7 @@ public class KanbanRenderTests
 		layout.Sections[0].Y.Should().Be(-450);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ABoardWithoutNodesDrawsNothingInsideThePadding()
 	{
 		// corpus/kanban/parser-kanban-001 has one column and no card: its viewBox is 90 -310 220 70.
@@ -138,14 +138,14 @@ public class KanbanRenderTests
 		empty.ViewBox.Should().Be(new SvgViewBox(-10, -10, 20, 20));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void UseMaxWidthOffGivesTheHeight()
 	{
 		var layout = Layout("---\nconfig:\n  mindmap:\n    useMaxWidth: false\n---\nkanban\n  a\n");
 		layout.Height.Should().Be(70);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSvgHasMermaidsIdsAndClasses()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("kanban\n  todo[To do]\n    a[Card]\n"));
@@ -153,7 +153,7 @@ public class KanbanRenderTests
 		svg.Should().Contain("<g class=\"items\"><g class=\"node undefined\" id=\"mermaid-a\" transform=\"translate(200, -253)\"><rect class=\"basic label-container __APA__\" rx=\"5\" ry=\"5\" x=\"-92.5\" y=\"-22\" width=\"185\" height=\"44\"/>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheStylesheetColoursEachColumnWithItsLightenedScaleColour()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("kanban\n  todo[To do]\n    a[Card]\n"));
@@ -164,14 +164,14 @@ public class KanbanRenderTests
 		svg.Should().NotContain("kanban-ticket-link{");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SvgLabelsKeepTheColumnTextRules()
 	{
 		var svg = Mermaid.Default.RenderSvg("---\nconfig:\n  htmlLabels: false\n---\nkanban\n  todo[To do]\n    a[Card]\n");
 		svg.Should().Contain("#mermaid .section-1 text{fill:black;}", $"{svg}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DarkModeDarkensTheColumnsAndTheDarkThemeDoesNotSetIt()
 	{
 		// mermaid.js writes these, from cScale2 of the default theme, hsl(80, 100%, 76.2745098039%), and of the dark theme, #4d1037.
@@ -181,11 +181,11 @@ public class KanbanRenderTests
 		dark.Should().Contain("polygon,#mermaid .section-1 path{fill:hsl(321.6393442623, 65.5913978495%, 28.2352941176%);", $"{dark}");
 	}
 
-	[Test]
-	[Arguments("calm")]
-	[Arguments("paper-dark")]
-	[Arguments("scheme-zinc-light")]
-	[Arguments("scheme-one-dark")]
+	[VerifyTest]
+	[Row("calm")]
+	[Row("paper-dark")]
+	[Row("scheme-zinc-light")]
+	[Row("scheme-one-dark")]
 	public void StmsLooksDrawTheBoard(string look)
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("kanban\n  todo[To do]\n    a[Card]@{ priority: 'High', assigned: 'ana' }\n", new RenderOptions { Look = look }));
@@ -193,7 +193,7 @@ public class KanbanRenderTests
 		svg.Should().Contain("id=\"mermaid-a\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAttributeOutputWritesTheCascadeOnEachElement()
 	{
 		var svg = Mermaid.Default.RenderSvg(TicketBaseUrl + "kanban\n  todo[To do]\n    a[Card]@{ ticket: MC-1 }\n", new RenderOptions { Output = SvgOutput.Attributes });

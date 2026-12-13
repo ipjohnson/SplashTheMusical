@@ -5,29 +5,29 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class InfoModuleTests
 {
-	[Test]
-	[Arguments("info")]
-	[Arguments("info showInfo")]
-	[Arguments("\n\ninfo\n\nshowInfo\n\n")]
-	[Arguments("info %% a comment\n")]
-	[Arguments("info%% a comment")]
-	[Arguments("info\r\n  showInfo\r\n")]
-	[Arguments("info\n%%{init: {\"theme\": \"dark\"}}%%\nshowInfo")]
-	[Arguments("info\ntitle\n")]
-	[Arguments("info\n---\n---\n---\nshowInfo\n")]
+	[VerifyTest]
+	[Row("info")]
+	[Row("info showInfo")]
+	[Row("\n\ninfo\n\nshowInfo\n\n")]
+	[Row("info %% a comment\n")]
+	[Row("info%% a comment")]
+	[Row("info\r\n  showInfo\r\n")]
+	[Row("info\n%%{init: {\"theme\": \"dark\"}}%%\nshowInfo")]
+	[Row("info\ntitle\n")]
+	[Row("info\n---\n---\n---\nshowInfo\n")]
 	public void AcceptsWhatTheGrammarAccepts(string source) =>
 		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
-	[Test]
-	[Arguments("infos")]
-	[Arguments("info showInfo info")]
-	[Arguments("info\naccTitle a title")]
-	[Arguments("info title a\naccTitle b")]
-	[Arguments("info\naccDescr {\n not closed\n")]
+	[VerifyTest]
+	[Row("infos")]
+	[Row("info showInfo info")]
+	[Row("info\naccTitle a title")]
+	[Row("info title a\naccTitle b")]
+	[Row("info\naccDescr {\n not closed\n")]
 	public void RefusesWhatTheGrammarRefuses(string source) =>
 		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
-	[Test]
+	[VerifyTest]
 	public void ALexerErrorReadsAsMermaidsError()
 	{
 		Mermaid.Default.TryParse("info unsupported", out _, out var diagnostics);
@@ -36,7 +36,7 @@ public class InfoModuleTests
 		diagnostics[0].Message.Should().Be("Parsing failed: Lexer error on line 1, column 6: unexpected character: ->u<- at offset: 5, skipped 11 characters.");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheTitleAndAccessibilityStatements()
 	{
 		var document = (InfoDocument)Mermaid.Default.Parse("info\ntitle   The   title\naccTitle : Short\naccDescr {\n  line one\n\n  line two\n}\n");
@@ -46,7 +46,7 @@ public class InfoModuleTests
 		document.AccessibilityDescription.Should().Be("line one\nline two");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AWrittenDocumentParsesBackTheSame()
 	{
 		const string Source = "---\ntitle: Front\nconfig:\n  theme: dark\n---\n%%{init: {\"fontFamily\": \"courier\"}}%%\ninfo showInfo\ntitle Body\naccTitle: A\naccDescr {\nB\nC\n}\n";
@@ -59,7 +59,7 @@ public class InfoModuleTests
 		written.Should().EndWith("info\nshowInfo\ntitle Body\naccTitle: A\naccDescr {\nB\nC\n}\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheFrontMatterAndDirectivesAreTheDocuments()
 	{
 		var document = Mermaid.Default.Parse("---\ntitle: T\n---\n%%{wrap}%%\ninfo");

@@ -10,7 +10,7 @@ public class AnimationSkillTests
 {
 	private const string Name = "splashthemusical-animate";
 
-	[Test]
+	[VerifyTest]
 	public void EveryExampleParsesWithoutAProblem()
 	{
 		var examples = Examples(Skill());
@@ -20,7 +20,7 @@ public class AnimationSkillTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnExampleWithAMistakeHasAProblem()
 	{
 		var example = Examples(Skill()).First(e => e.Source.Contains("hang: API 1", StringComparison.Ordinal));
@@ -29,7 +29,7 @@ public class AnimationSkillTests
 		Problems(example.Source.Replace("fail: { API 1: timeout }", "fail: { API 1: timeout", StringComparison.Ordinal)).Should().NotBeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ItNamesEveryPresetAndAction()
 	{
 		var skill = Skill();
@@ -40,7 +40,7 @@ public class AnimationSkillTests
 		missing.Should().BeEmpty($"each preset and action has a row of a table of SKILL.md, which lacks {string.Join(", ", missing)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ItsFrontMatterNamesItsFolderAndSaysWhenToUseIt()
 	{
 		var skill = Skill();

@@ -11,7 +11,7 @@ namespace SplashTheMusical.Conformance;
 /// against the input walked on its own, and the port lists of the flat calls against ELK's log.
 /// </summary>
 // A test running beside a measurement can start a background collection that the thread's byte count includes.
-[NotInParallel]
+[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
 public sealed class RrkImportTests
 {
 	private const int MaxReported = 20;
@@ -29,7 +29,7 @@ public sealed class RrkImportTests
 		[(15, 15, 20, 30)] = [15, 15, 20, 1.5, 7.5, 0, 3.75, 0.75, 0.75, 7.5, 7.5, 7.5, 30, 15],
 	};
 
-	[Test]
+	[VerifyTest]
 	public void TheExportOfEveryRecordedCallWithItsNodesAndRoutesSetFromTheRecordingEqualsTheRecordingInEveryNumber()
 	{
 		var problems = new List<string>();
@@ -47,7 +47,7 @@ public sealed class RrkImportTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} of {calls} calls differ");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachRunImportsItsNodesPortsEdgesLabelsSpacingsAndModelOrdersAndASecondImportAndExportAllocateNothing()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
@@ -75,7 +75,7 @@ public sealed class RrkImportTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} problems");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ThePortListsAndNodeModelOrdersOfEveryFlatCallAgreeWithElksLog()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
@@ -102,7 +102,7 @@ public sealed class RrkImportTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} problems in {flat} flat calls");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SolveFindsTheDoubleWhoseSumIsTheTarget()
 	{
 		var x = RrkCall.Solve(v => v + 24, 99.99999999999999, 99.99999999999999 - 24);

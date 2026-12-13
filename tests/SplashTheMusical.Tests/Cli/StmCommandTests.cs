@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Cli;
 
 public class StmCommandTests
 {
-	[Test]
+	[VerifyTest]
 	public void RenderWritesTheSvgOfStdinToStdout()
 	{
 		var (code, stdout, stderr) = Run("info", "render");
@@ -15,7 +15,7 @@ public class StmCommandTests
 		SvgDocuments.Checked(stdout.TrimEnd('\n')).Should().Be(Mermaid.Default.RenderSvg("info"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RenderReadsAFileAndWritesTheOutputFile()
 	{
 		var folder = Directory.CreateTempSubdirectory("stm-cli-").FullName;
@@ -37,7 +37,7 @@ public class StmCommandTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheThemeOptionOverridesTheThemeOfTheConfigFile()
 	{
 		var folder = Directory.CreateTempSubdirectory("stm-cli-").FullName;
@@ -59,7 +59,7 @@ public class StmCommandTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAttributesOptionWritesTheAttributeOutput()
 	{
 		const string Source = "flowchart LR\n  A --> B\n";
@@ -71,7 +71,7 @@ public class StmCommandTests
 		stdout.Should().NotContain("<style");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheLookOptionDrawsInTheNamedLook()
 	{
 		const string Source = "flowchart LR\n  A --> B\n";
@@ -82,7 +82,7 @@ public class StmCommandTests
 		stdout.Should().Be(Mermaid.Default.RenderSvg(Source, new RenderOptions { Look = "calm-dark", Output = SvgOutput.Attributes }) + "\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnUnknownLookIsRefused()
 	{
 		var (code, stdout, stderr) = Run("info", "render", "--look", "plaid");
@@ -92,7 +92,7 @@ public class StmCommandTests
 		stderr.Should().Be("stm: no look is named 'plaid'\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnUnknownThemeIsRefused()
 	{
 		var (code, stdout, stderr) = Run("info", "render", "--theme", "plaid");
@@ -102,7 +102,7 @@ public class StmCommandTests
 		stderr.Should().Be("stm: no theme is named 'plaid'\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ParsePrintsTheDiagnosticsAndFailsOnAnError()
 	{
 		Run("info", "parse").Should().Be((0, "", ""));
@@ -116,7 +116,7 @@ public class StmCommandTests
 		stdout.Should().NotBeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RenderPrintsTheDiagnosticsToStderrWhenTheSourceDoesNotParse()
 	{
 		var (code, stdout, stderr) = Run("notADiagram", "render");
@@ -126,7 +126,7 @@ public class StmCommandTests
 		stderr.Should().NotBeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FormatWritesTheParsedDiagramBack()
 	{
 		const string Source = "---\ntitle: T\n---\ninfo";
@@ -134,11 +134,11 @@ public class StmCommandTests
 		Run(Source, "format").Should().Be((0, Mermaid.Default.Write(Mermaid.Default.Parse(Source)), ""));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FormatWritesAFlowchartInTheCanonicalForm() =>
 		Run("graph LR;A-->B[Next];", "format").Should().Be((0, "graph LR\n    A\n    B[Next]\n    A --> B\n", ""));
 
-	[Test]
+	[VerifyTest]
 	public void VersionPrintsTheStmAndMermaidJsVersions()
 	{
 		var (code, stdout, _) = Run("", "version");
@@ -148,21 +148,21 @@ public class StmCommandTests
 		stdout.Should().StartWith("stm ");
 	}
 
-	[Test]
-	[Arguments(new string[0], "")]
-	[Arguments(new[] { "draw" }, "stm: unknown command 'draw'\n")]
-	[Arguments(new[] { "render", "-o" }, "stm: -o needs a value\n")]
-	[Arguments(new[] { "render", "--theme", "dark", "--theme", "dark" }, "stm: --theme is given twice\n")]
-	[Arguments(new[] { "parse", "--theme", "dark" }, "stm: parse has no option --theme\n")]
-	[Arguments(new[] { "format", "--attributes" }, "stm: format has no option --attributes\n")]
-	[Arguments(new[] { "render", "--attributes", "--attributes" }, "stm: --attributes is given twice\n")]
-	[Arguments(new[] { "format", "a.mmd", "b.mmd" }, "stm: format takes one input\n")]
-	[Arguments(new[] { "version", "x" }, "stm: version takes no arguments\n")]
-	[Arguments(new[] { "animate" }, "stm: animate needs --expand, --resolve or --check\n")]
-	[Arguments(new[] { "animate", "--expand", "--check" }, "stm: animate takes one of --expand, --resolve and --check\n")]
-	[Arguments(new[] { "animate", "--resolve", "--json" }, "stm: --json applies only to animate --check\n")]
-	[Arguments(new[] { "animate", "--check", "-o", "x" }, "stm: animate has no option -o\n")]
-	[Arguments(new[] { "animate", "--check", "a.mmd", "b.mmd" }, "stm: animate takes one input\n")]
+	[VerifyTest]
+	[Row(new string[0], "")]
+	[Row(new[] { "draw" }, "stm: unknown command 'draw'\n")]
+	[Row(new[] { "render", "-o" }, "stm: -o needs a value\n")]
+	[Row(new[] { "render", "--theme", "dark", "--theme", "dark" }, "stm: --theme is given twice\n")]
+	[Row(new[] { "parse", "--theme", "dark" }, "stm: parse has no option --theme\n")]
+	[Row(new[] { "format", "--attributes" }, "stm: format has no option --attributes\n")]
+	[Row(new[] { "render", "--attributes", "--attributes" }, "stm: --attributes is given twice\n")]
+	[Row(new[] { "format", "a.mmd", "b.mmd" }, "stm: format takes one input\n")]
+	[Row(new[] { "version", "x" }, "stm: version takes no arguments\n")]
+	[Row(new[] { "animate" }, "stm: animate needs --expand, --resolve or --check\n")]
+	[Row(new[] { "animate", "--expand", "--check" }, "stm: animate takes one of --expand, --resolve and --check\n")]
+	[Row(new[] { "animate", "--resolve", "--json" }, "stm: --json applies only to animate --check\n")]
+	[Row(new[] { "animate", "--check", "-o", "x" }, "stm: animate has no option -o\n")]
+	[Row(new[] { "animate", "--check", "a.mmd", "b.mmd" }, "stm: animate takes one input\n")]
 	public void AUsageErrorPrintsTheUsage(string[] args, string message)
 	{
 		var (code, stdout, stderr) = Run("info", args);

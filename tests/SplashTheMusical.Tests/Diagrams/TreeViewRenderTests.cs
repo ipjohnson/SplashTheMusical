@@ -26,7 +26,7 @@ public class TreeViewRenderTests
 		        package.json
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void RowsAndLinesAreWhereMermaidJsDrawsThem()
 	{
 		// corpus/treeView/docs-treeView-001: the oracle's SVG. The rows of package.json, with descenders, are taller.
@@ -48,7 +48,7 @@ public class TreeViewRenderTests
 		(layout.Parts[^2] is TreeViewLine).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheLineDownToALastChildFollowsThatChildsRow()
 	{
 		var parts = Layout(Basic).Parts.Select(p => p switch
@@ -60,7 +60,7 @@ public class TreeViewRenderTests
 		parts.Should().Equal(["/", "across", "src", "across", "index.ts", "across", "utils.ts", "across", "down", "package.json", "across", "README.md", "across", "down"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DescriptionsShareAColumnAndHighlightsWidenTheTree()
 	{
 		// corpus/treeView/mermaider-treeview-highlighted: each highlight reaches 8 past the widest row, which it widens.
@@ -76,12 +76,12 @@ public class TreeViewRenderTests
 		layout.ViewBox.Should().Be(new SvgViewBox(-0.5, 0, 253.5859375, 217.34375));
 	}
 
-	[Test]
-	[Arguments("src", 400, 17.015625, 21.328125)]
-	[Arguments("p", 400, 17.3203125, 8.90625)]
-	[Arguments("j", 400, 17.3203125, 3.953125)]
-	[Arguments("f", 400, 17.015625, 4.46875)]
-	[Arguments("packages", 700, 17.390625, 72.9375)]
+	[VerifyTest]
+	[Row("src", 400, 17.015625, 21.328125)]
+	[Row("p", 400, 17.3203125, 8.90625)]
+	[Row("j", 400, 17.3203125, 3.953125)]
+	[Row("f", 400, 17.015625, 4.46875)]
+	[Row("packages", 700, 17.390625, 72.9375)]
 	public void ALabelBoxIsItsLineUnitedWithItsGlyphs(string text, int weight, double height, double width)
 	{
 		// Chromium's getBBox of the text in Liberation Sans 16px with dominant-baseline middle.
@@ -90,7 +90,7 @@ public class TreeViewRenderTests
 		box.Width.Should().Be(width);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMeasurerWithoutOutlinesGivesTheLineBox()
 	{
 		var box = TreeViewLayoutStep.Box(new WidthOnly(), "p", new FontSpec("Liberation Sans", 16), 0, 0);
@@ -98,14 +98,14 @@ public class TreeViewRenderTests
 		box.Width.Should().Be(10);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEmptyLabelHasNoBox()
 	{
 		var box = TreeViewLayoutStep.Box(TextMeasurer.Default, "", new FontSpec("Liberation Sans", 16), 3, 4);
 		box.Should().Be(new TreeViewBox(3, 4, 0, 0));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void IconsComeFromTheAnnotationThenTheConfig()
 	{
 		var config = new TreeViewDiagramConfig
@@ -130,7 +130,7 @@ public class TreeViewRenderTests
 		TreeViewIcons.For("react", "a.ts", TreeViewNodeType.File, new TreeViewDiagramConfig()).Should().Be("mermaid-treeview:react");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnIconNoPackHasIsTheUnknownIconWithAWarning()
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -147,7 +147,7 @@ public class TreeViewRenderTests
 		drawn.Should().Contain("<circle cx=\"8\" cy=\"8\" r=\"4\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EntityCodesAreDrawnAsTheirCharacters()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("treeView-beta\n  e#quot;f ## x #amp; y\n"));
@@ -155,7 +155,7 @@ public class TreeViewRenderTests
 		svg.Should().Contain(">x &amp; y</text>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BothOutputsDrawTheTree()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Highlighted));
@@ -170,7 +170,7 @@ public class TreeViewRenderTests
 		attributes.Should().Contain("font-weight=\"bold\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAttributeOutputDrawsTheIconsWithoutClipRule()
 	{
 		const string Source = "---\nconfig:\n  treeView:\n    showIcons: true\n---\ntreeView-beta\n  src/\n    index.ts\n";
@@ -182,7 +182,7 @@ public class TreeViewRenderTests
 		attributes.Should().Contain("fill=\"#546e7a\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheConfigAndThemeVariablesReachTheLayoutAndTheRules()
 	{
 		// corpus/treeView/docs-treeView-013.
@@ -196,7 +196,7 @@ public class TreeViewRenderTests
 		svg.Should().Contain(".treeView-node-label{font-size:20px;fill:#FF0000;}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADeepTreeIsLaidOutWithoutRecursion()
 	{
 		var document = new TreeViewDocument();

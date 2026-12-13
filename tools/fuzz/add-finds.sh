@@ -29,7 +29,7 @@ if [ -z "$(git status --porcelain -- corpus)" ]; then
 fi
 
 conformance() {
-	dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "$1" >"$work/$2.log" 2>&1 ||
+	dotnet run --project tests/SplashTheMusical.Conformance -- --filter "$1" >"$work/$2.log" 2>&1 ||
 		{ tail -40 "$work/$2.log" >&2; return 1; }
 }
 
@@ -39,12 +39,12 @@ mkdir -p "$work"
 
 # facts.mjs writes the oracle files to a scratch folder, because only its SVGs are needed.
 echo "writing STM's and mermaid.js's SVGs of every case"
-STM_SVG_DIR="$work/stm-svg" conformance "/*/*/StmSvgsTests/WritesStmsSvgsWhenAsked" stm-svg
+STM_SVG_DIR="$work/stm-svg" conformance "FullyQualifiedName=SplashTheMusical.Conformance.StmSvgsTests.WritesStmsSvgsWhenAsked" stm-svg
 node tools/oracle/facts.mjs corpus "$work/oracle" "$work/oracle-svg" >"$work/oracle.log"
 echo "rewriting corpus/l4"
 node tools/oracle/raster.mjs corpus "$work/oracle-svg" "$work/stm-svg" corpus/l4 "$work/raster" >"$work/raster.log"
 
 echo "listing the new differences under bug $issue"
-STM_WRITE_LEDGER="$issue" conformance "/*/*/LedgerTests/StmDiffersOnlyWhereTheCommittedLedgersListIt" ledger
+STM_WRITE_LEDGER="$issue" conformance "FullyQualifiedName=SplashTheMusical.Conformance.LedgerTests.StmDiffersOnlyWhereTheCommittedLedgersListIt" ledger
 
 git status --short -- corpus

@@ -6,7 +6,7 @@ namespace SplashTheMusical.Tests.Looks;
 
 // A test running beside a measurement can take the array pool's arrays, start a background collection that the
 // thread's byte count includes, or end the measurement's no-GC region.
-[NotInParallel]
+[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
 public class PassedLookTests
 {
 	private const string Flowchart = "flowchart TD\n  A[Start] --> B[Done]\n  B --> C[Ship]\n  class A done\n  class C active\n";
@@ -28,7 +28,7 @@ public class PassedLookTests
 		Sheen = new LookSheen(0.7, 0),
 	};
 
-	[Test]
+	[VerifyTest]
 	public void ALookPassedOnTheRenderDrawsAsTheSameLookGivenAndNamed()
 	{
 		foreach (var look in new IDiagramLook[] { TestLook.Instance, Acme().ToLook() })
@@ -48,7 +48,7 @@ public class PassedLookTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APassedDesignDrawsItsColoursShadowAndSheen()
 	{
 		var svg = SvgDocuments.Checked(new Mermaid().RenderSvg(Flowchart, new RenderOptions { DiagramLook = Acme().ToLook(), Output = SvgOutput.Attributes }));
@@ -60,7 +60,7 @@ public class PassedLookTests
 		svg.Should().Be(named);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheInstancesDiagramLookDrawsAsTheNamedLook()
 	{
 		var look = Acme().ToLook();
@@ -73,7 +73,7 @@ public class PassedLookTests
 		given.PassedLooks.Count.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARendersLookWinsOverTheInstances()
 	{
 		var mermaid = new Mermaid(new MermaidOptions { Look = "calm" });
@@ -82,7 +82,7 @@ public class PassedLookTests
 		mermaid.RenderSvg(Flowchart, new RenderOptions { DiagramLook = TestLook.Instance }).Should().Be(new Mermaid(looks: [TestLook.Instance]).RenderSvg(Flowchart, new RenderOptions { Look = TestLook.LookName }));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EqualDesignsShareOneEntry()
 	{
 		var styles = new MermaidStyleCache();
@@ -99,7 +99,7 @@ public class PassedLookTests
 		mermaid.PassedLooks.Count.Should().Be(2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EqualColourSchemeLooksShareOneEntry()
 	{
 		var mermaid = new Mermaid();
@@ -114,7 +114,7 @@ public class PassedLookTests
 		mermaid.PassedLooks.Count.Should().Be(2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALookTheInstanceKnowsTakesNoEntry()
 	{
 		var mermaid = new Mermaid(looks: [TestLook.Instance]);
@@ -128,7 +128,7 @@ public class PassedLookTests
 		mermaid.ResolveStyles("flowchart-v2", new RenderOptions { DiagramLook = StmLook.Lift }).Key.HasCallConfig.Should().BeFalse();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALookOfAKnownNameThatDrawsOtherwiseIsItsOwn()
 	{
 		var mermaid = new Mermaid();
@@ -141,7 +141,7 @@ public class PassedLookTests
 		mermaid.PassedLooks.Count.Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APassedLooksStylesAreKeptAsACallsConfig()
 	{
 		var mermaid = new Mermaid();
@@ -150,7 +150,7 @@ public class PassedLookTests
 		mermaid.ResolveStyles("flowchart-v2", new RenderOptions { Look = "calm" }).Key.HasCallConfig.Should().BeFalse();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BothALookNameAndALookThrow()
 	{
 		var both = new RenderOptions { Look = "calm", DiagramLook = StmLook.Calm };
@@ -160,7 +160,7 @@ public class PassedLookTests
 		Throws<ArgumentException>(() => new Mermaid(new MermaidOptions { Look = "calm", DiagramLook = StmLook.Calm }));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALookWithoutANameThrowsAndIsNotKept()
 	{
 		var mermaid = new Mermaid();
@@ -171,7 +171,7 @@ public class PassedLookTests
 		mermaid.RenderSvg(Flowchart).Should().Be(Mermaid.Default.RenderSvg(Flowchart));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheCacheEvictsTheLookUsedLongestAgo()
 	{
 		var cache = new ResolvedLookCache(Themes.MermaidThemes.Default, null, capacity: 2);
@@ -188,7 +188,7 @@ public class PassedLookTests
 		Throws<ArgumentOutOfRangeException>(() => new ResolvedLookCache(Themes.MermaidThemes.Default, null, capacity: 0));
 	}
 
-	[Test]
+	[VerifyTest]
 	public async Task RendersFromManyThreadsWithPassedLooksAgree()
 	{
 		IDiagramLook[] Looks() => [Acme("one").ToLook(), Acme("two").ToLook(), TestLook.Instance, StmLook.Neon, new ColorSchemeLook("host", new ColorScheme("#ffffff", "#111827"))];
@@ -215,7 +215,7 @@ public class PassedLookTests
 		mermaid.PassedLooks.Count.Should().Be(4);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARenderWithAPassedLookAllocatesNoMoreThanWithTheLookNamed()
 	{
 		foreach (var source in Sources)

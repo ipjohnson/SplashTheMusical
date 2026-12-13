@@ -4,11 +4,11 @@ namespace SplashTheMusical.Tests;
 
 public class MermaidCompatibilityTests
 {
-	[Test]
+	[VerifyTest]
 	public void TheVersionIsTheMermaidOfTheOracleLockFile() =>
 		MermaidCompatibility.MermaidJsVersion.Should().Be(CompatibilityWriter.LockedVersion(Repository()));
 
-	[Test]
+	[VerifyTest]
 	public void TheGeneratorRewritesTheCommittedFileWithNoDiff()
 	{
 		var repository = Repository();

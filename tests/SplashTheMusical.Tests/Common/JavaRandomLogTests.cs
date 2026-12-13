@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Common;
 /// <summary>A <see cref="JavaRandomLog"/> records every seed and draw of the generators that record in it, and changes no draw.</summary>
 public sealed class JavaRandomLogTests
 {
-	[Test]
+	[VerifyTest]
 	public void EachCallIsRecordedOnceWithItsSourceInOrder()
 	{
 		var log = new JavaRandomLog();
@@ -32,7 +32,7 @@ public sealed class JavaRandomLogTests
 		log.Count.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARecordingGeneratorDrawsWhatAnotherDrawsAndTheLogGrows()
 	{
 		var log = new JavaRandomLog();

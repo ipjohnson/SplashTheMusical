@@ -65,19 +65,19 @@ jobs:
           STM_ATTRIBUTE_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/attribute-svg
           STM_COMPACT_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/compact-svg
           STM_COMPACT_ATTRIBUTE_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/compact-attribute-svg
-        run: dotnet run --project tests/SplashTheMusical.Conformance --no-build -- --treenode-filter "/*/*/StmSvgsTests/*"
+        run: dotnet run --project tests/SplashTheMusical.Conformance --no-build -- --filter "FullyQualifiedName~SplashTheMusical.Conformance.StmSvgsTests."
 
       # The flowcharts in a look of the tests, which mermaid.js does not have, so they are no corpus cases.
       - name: Write STM's SVGs of the test look's diagrams
         env:
           STM_LOOK_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/look
-        run: dotnet run --project tests/SplashTheMusical.Conformance --no-build -- --treenode-filter "/*/*/LookSvgsTests/*"
+        run: dotnet run --project tests/SplashTheMusical.Conformance --no-build -- --filter "FullyQualifiedName~SplashTheMusical.Conformance.LookSvgsTests."
 
       # The animated flowcharts and sequence diagrams, with STM's stills at sampled times and at each step.
       - name: Write STM's animated SVGs and their stills
         env:
           STM_ANIMATION_SVG_DIR: ${{ github.workspace }}/.artifacts/stm/animation
-        run: dotnet run --project tests/SplashTheMusical.Conformance --no-build -- --treenode-filter "/*/*/AnimationSvgsTests/*"
+        run: dotnet run --project tests/SplashTheMusical.Conformance --no-build -- --filter "FullyQualifiedName~SplashTheMusical.Conformance.AnimationSvgsTests."
 
       - name: Upload the SVGs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -99,9 +99,9 @@ jobs:
         # time on the macOS runner (#555). Linux runs them.
         include:
           - os: windows-latest
-            test-filter: --treenode-filter "/*/*/*/*[Category!=Deadline]"
+            test-filter: --filter "Category!=Deadline"
           - os: macos-latest
-            test-filter: --treenode-filter "/*/*/*/*[Category!=Deadline]"
+            test-filter: --filter "Category!=Deadline"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -776,8 +776,8 @@ jobs:
 
       - name: Write STM's text of every accepted case and of random documents
         run: |
-          dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/OracleRoundTripTests/WritesTheCasesWhenAsked"
-          dotnet run --project tests/SplashTheMusical.Tests -- --treenode-filter "/*/*/OracleSampleTests/*"
+          dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.OracleRoundTripTests.WritesTheCasesWhenAsked"
+          dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.Generation.OracleSampleTests."
           echo "The random documents are those of STM_ORACLE_SEED=$(cat .artifacts/roundtrip/random/seed.txt)."
 
       # ImageOS, such as macos15, names the runner image, whose fallback fonts the results depend on.
@@ -809,11 +809,11 @@ jobs:
 
       - name: Run the oracle on the original of each case that reads differently
         run: |
-          dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/OracleRoundTripTests/CopiesTheDifferingOriginalsWhenAsked"
+          dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.OracleRoundTripTests.CopiesTheDifferingOriginalsWhenAsked"
           node tools/oracle/facts.mjs .artifacts/roundtrip/original .artifacts/roundtrip/original >> .artifacts/roundtrip-oracle.log
 
       - name: Fail when mermaid.js reads STM's text differently from the case or refuses it
-        run: dotnet run --project tests/SplashTheMusical.Conformance -- --treenode-filter "/*/*/OracleRoundTripTests/ComparesTheFactsWhenAsked"
+        run: dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.OracleRoundTripTests.ComparesTheFactsWhenAsked"
 
       - name: Upload the written text and the oracle's log
         if: always()

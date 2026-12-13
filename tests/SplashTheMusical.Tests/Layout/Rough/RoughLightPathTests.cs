@@ -8,7 +8,7 @@ public class RoughLightPathTests
 {
 	private static RoughOpSet Set(RoughOpSetType type, params RoughOp[] ops) => new(type, [.. ops]);
 
-	[Test]
+	[VerifyTest]
 	public void WritesTwoDecimalsAndARelativeCommandWhereItIsShorter()
 	{
 		var set = Set(RoughOpSetType.Path, RoughOp.Move(10, 20), RoughOp.BCurveTo(11.004, 21, 12, 22, 13.456, -0.001));
@@ -16,7 +16,7 @@ public class RoughLightPathTests
 		RoughLightPath.Format(set, straight: false).Should().Be("M10 20c1 1 2 2 3.46-20");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesAnAbsoluteCommandWhereItIsShorterOrAsShort()
 	{
 		var set = Set(RoughOpSetType.Path, RoughOp.Move(100, 100), RoughOp.LineTo(1, 1), RoughOp.LineTo(2, 1));
@@ -24,7 +24,7 @@ public class RoughLightPathTests
 		RoughLightPath.Format(set, straight: false).Should().Be("M100 100L1 1L2 1");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RoundsHalfAwayFromZero()
 	{
 		var set = Set(RoughOpSetType.Path, RoughOp.Move(0.125, -0.125));
@@ -32,7 +32,7 @@ public class RoughLightPathTests
 		RoughLightPath.Format(set, straight: false).Should().Be("M0.13-0.13");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTheCurrentPointRoundedSoRelativeCommandsDoNotDrift()
 	{
 		// Each step is 0.333, and the steps written add up to the third point rounded, 101.
@@ -41,7 +41,7 @@ public class RoughLightPathTests
 		RoughLightPath.Format(set, straight: false).Should().Be("M100 100l0.33 0l0.34 0l0.33 0");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesAFillsCurvesAsLinesFromTheNearerEnd()
 	{
 		var set = Set(
@@ -54,7 +54,7 @@ public class RoughLightPathTests
 		RoughLightPath.Format(set, straight: true).Should().Be("M0 0L10 0m0.5 2L0 2");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesANumberItCannotRoundInFullAndTheNextCommandAbsolute()
 	{
 		var set = Set(RoughOpSetType.Path, RoughOp.Move(double.NaN, 1), RoughOp.LineTo(1, 1), RoughOp.LineTo(2, 1));
@@ -62,7 +62,7 @@ public class RoughLightPathTests
 		RoughLightPath.Format(set, straight: false).Should().Be("MNaN 1L1 1L2 1");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FailsIntoASpanTooShortAndFitsALongerOne()
 	{
 		var set = Set(RoughOpSetType.Path, RoughOp.Move(100, 200), RoughOp.LineTo(300, 400));
@@ -72,7 +72,7 @@ public class RoughLightPathTests
 		written.Should().Be("M100 200L300 400".Length);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StraightensThePatternFillsButDots()
 	{
 		var hachure = RoughGenerator.Rectangle(0, 0, 40, 30, Options("hachure"));
@@ -83,7 +83,7 @@ public class RoughLightPathTests
 		RoughLightPath.Straight(dots, dots.Sets[0]).Should().BeFalse();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheLightOptionsDrawEachOutlineSideAndEachFillLineOnce()
 	{
 		var light = RoughGenerator.Rectangle(0, 0, 40, 30, Options("hachure"));
@@ -97,7 +97,7 @@ public class RoughLightPathTests
 		fill.IndexOfAny(['c', 'C']).Should().Be(-1, fill);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSameSeedDrawsTheSamePath()
 	{
 		var first = RoughGenerator.Rectangle(0, 0, 40, 30, Options("hachure"));

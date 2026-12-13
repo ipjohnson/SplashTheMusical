@@ -12,7 +12,7 @@ public class JsMathLogPowTests
 {
 	private static readonly string MathFile = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Cose", "math.txt");
 
-	[Test]
+	[VerifyTest]
 	public void TheResultsAreV8s()
 	{
 		var problems = new List<string>();
@@ -59,13 +59,13 @@ public class JsMathLogPowTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(20))}");
 	}
 
-	[Test]
-	[Arguments(1.0, double.PositiveInfinity)]
-	[Arguments(-1.0, double.NegativeInfinity)]
-	[Arguments(2.0, double.NaN)]
+	[VerifyTest]
+	[Row(1.0, double.PositiveInfinity)]
+	[Row(-1.0, double.NegativeInfinity)]
+	[Row(2.0, double.NaN)]
 	public void JavaScriptsSpecialPowersAreKept(double x, double y) => double.IsNaN(JsMath.Pow(x, y)).Should().BeTrue();
 
-	[Test]
+	[VerifyTest]
 	public void TheEdgesOfLogAreKept()
 	{
 		JsMath.Log(0).Should().Be(double.NegativeInfinity);

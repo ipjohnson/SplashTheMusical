@@ -8,80 +8,80 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 public class WardleyParserTests
 {
-	[Test]
-	[Arguments("wardley-beta")]
-	[Arguments("wardley-beta component A [0.5, 0.5]")]
-	[Arguments("\n\nwardley-beta\ncomponent A [0.5, 0.5]")]
-	[Arguments("wardley-beta\nanchorage [0.9, 0.5]")]
-	[Arguments("wardley-beta\ncomponent A [0.5, 0.5] %% c")]
-	[Arguments("wardley-beta\ncomponent A [0.5, 0.5]\nA -> B ; ")]
-	[Arguments("wardley-beta\nevolution A -> B")]
-	[Arguments("wardley-beta\nannotation 1,[1, 2] \"x\"")]
-	[Arguments("wardley-beta\n---\na: b\n---\ncomponent A [0.5, 0.5]")]
-	[Arguments("wardley-beta\ncomponent titles [0.1, 0.2]")]
-	[Arguments("wardley-beta\naccTitlex -> B")]
-	[Arguments("wardley-beta\nA +'x'<> B")]
-	[Arguments("wardley-beta\ntitle")]
-	[Arguments("wardley-beta\ncomponent A [0.5, 0.5] label [-3, 4]")]
-	[Arguments("wardley-beta\ncomponent A [0.5,0.5]\n\npipeline A {\n\n  component B [0.3]\n\n}")]
-	[Arguments("wardley-beta\n\"A\" \"B\"")]
-	[Arguments("wardley-beta\nA->B")]
-	[Arguments("wardley-beta\nfoo- -> bar")]
-	[Arguments("wardley-beta\r\ncomponent A [0.5, 0.5]\r\n")]
-	[Arguments("wardley-beta\ntitle x\ncomponent A [0.5, 0.5]\ntitle")]
-	[Arguments("wardley-beta\nA +'x\ny'> B")]
+	[VerifyTest]
+	[Row("wardley-beta")]
+	[Row("wardley-beta component A [0.5, 0.5]")]
+	[Row("\n\nwardley-beta\ncomponent A [0.5, 0.5]")]
+	[Row("wardley-beta\nanchorage [0.9, 0.5]")]
+	[Row("wardley-beta\ncomponent A [0.5, 0.5] %% c")]
+	[Row("wardley-beta\ncomponent A [0.5, 0.5]\nA -> B ; ")]
+	[Row("wardley-beta\nevolution A -> B")]
+	[Row("wardley-beta\nannotation 1,[1, 2] \"x\"")]
+	[Row("wardley-beta\n---\na: b\n---\ncomponent A [0.5, 0.5]")]
+	[Row("wardley-beta\ncomponent titles [0.1, 0.2]")]
+	[Row("wardley-beta\naccTitlex -> B")]
+	[Row("wardley-beta\nA +'x'<> B")]
+	[Row("wardley-beta\ntitle")]
+	[Row("wardley-beta\ncomponent A [0.5, 0.5] label [-3, 4]")]
+	[Row("wardley-beta\ncomponent A [0.5,0.5]\n\npipeline A {\n\n  component B [0.3]\n\n}")]
+	[Row("wardley-beta\n\"A\" \"B\"")]
+	[Row("wardley-beta\nA->B")]
+	[Row("wardley-beta\nfoo- -> bar")]
+	[Row("wardley-beta\r\ncomponent A [0.5, 0.5]\r\n")]
+	[Row("wardley-beta\ntitle x\ncomponent A [0.5, 0.5]\ntitle")]
+	[Row("wardley-beta\nA +'x\ny'> B")]
 	public void AcceptsWhatTheGrammarAccepts(string source) =>
 		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
-	[Test]
-	[Arguments("WARDLEY-BETA")]
-	[Arguments("wardley-beta\ncomponent builder [0.5, 0.5]")]
-	[Arguments("wardley-beta\ncomponent notebook [0.5, 0.5]")]
-	[Arguments("wardley-beta\ncomponent A [1, 0.5]")]
-	[Arguments("wardley-beta\ncomponent A [0.5, 0.5] (inertia) (build)")]
-	[Arguments("wardley-beta\nevolution A")]
-	[Arguments("wardley-beta\npipeline A {\n}")]
-	[Arguments("wardley-beta\npipeline A {\n  component B [0.3] }")]
-	[Arguments("wardley-beta\nA -> B ;")]
-	[Arguments("wardley-beta\nA +< +> B")]
-	[Arguments("wardley-beta\nnote text [0.1, 0.2]")]
-	[Arguments("wardley-beta\ncomponent A [0.5, 0.5] label [1.5, 2]")]
-	[Arguments("wardley-betax")]
-	[Arguments("wardley-beta\nsize [1.0, 2]")]
-	[Arguments("wardley-beta\nA -> B -> C")]
-	[Arguments("wardley-beta\ncomponent A [0.5, 0.5] (rent)")]
-	[Arguments("wardley-beta\ncomponent A [0.5., 0.5]")]
-	[Arguments("wardley-beta\nA B")]
-	[Arguments("wardley-beta\nevolve A 1")]
-	[Arguments("wardley-beta\nannotation 1, [0.1, 0.2]")]
-	[Arguments("wardley-beta\nA -> B\nC")]
-	[Arguments("wardley-beta\nDatabase -.- (0.75, 0.50)")]
+	[VerifyTest]
+	[Row("WARDLEY-BETA")]
+	[Row("wardley-beta\ncomponent builder [0.5, 0.5]")]
+	[Row("wardley-beta\ncomponent notebook [0.5, 0.5]")]
+	[Row("wardley-beta\ncomponent A [1, 0.5]")]
+	[Row("wardley-beta\ncomponent A [0.5, 0.5] (inertia) (build)")]
+	[Row("wardley-beta\nevolution A")]
+	[Row("wardley-beta\npipeline A {\n}")]
+	[Row("wardley-beta\npipeline A {\n  component B [0.3] }")]
+	[Row("wardley-beta\nA -> B ;")]
+	[Row("wardley-beta\nA +< +> B")]
+	[Row("wardley-beta\nnote text [0.1, 0.2]")]
+	[Row("wardley-beta\ncomponent A [0.5, 0.5] label [1.5, 2]")]
+	[Row("wardley-betax")]
+	[Row("wardley-beta\nsize [1.0, 2]")]
+	[Row("wardley-beta\nA -> B -> C")]
+	[Row("wardley-beta\ncomponent A [0.5, 0.5] (rent)")]
+	[Row("wardley-beta\ncomponent A [0.5., 0.5]")]
+	[Row("wardley-beta\nA B")]
+	[Row("wardley-beta\nevolve A 1")]
+	[Row("wardley-beta\nannotation 1, [0.1, 0.2]")]
+	[Row("wardley-beta\nA -> B\nC")]
+	[Row("wardley-beta\nDatabase -.- (0.75, 0.50)")]
 	public void RefusesWhatTheGrammarRefuses(string source) =>
 		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
-	[Test]
-	[Arguments("wardley-beta\ncomponent A [150.0, 0.5]", "Component \"A\" visibility must be between 0-1 (decimal) or 0-100 (percentage). Received: 150")]
-	[Arguments("wardley-beta\nanchor A [0.5, 100.5]", "Anchor \"A\" evolution must be between 0-1 (decimal) or 0-100 (percentage). Received: 100.5")]
-	[Arguments("wardley-beta\ncomponent A [0.5, 0.5]\nevolve A 150.0", "Evolve target for \"A\" must be between 0-1 (decimal) or 0-100 (percentage). Received: 150")]
-	[Arguments("wardley-beta\ncomponent A [0.5, 0.5]\npipeline B {\n  component C [0.3]\n}", "Pipeline \"B\" must reference an existing component with coordinates.")]
-	[Arguments("wardley-beta\nannotations [200, 0.5]", "Annotations box visibility must be between 0-1 (decimal) or 0-100 (percentage). Received: 200")]
-	[Arguments("wardley-beta\nannotation 3,[0.5, 101] \"x\"", "Annotation 3 evolution must be between 0-1 (decimal) or 0-100 (percentage). Received: 101")]
-	[Arguments("wardley-beta\nnote \"n\" [0.5, 300.0]", "Note \"n\" evolution must be between 0-1 (decimal) or 0-100 (percentage). Received: 300")]
-	[Arguments("wardley-beta\ndeaccelerator D [0.5, 300.0]", "Deaccelerator \"D\" evolution must be between 0-1 (decimal) or 0-100 (percentage). Received: 300")]
+	[VerifyTest]
+	[Row("wardley-beta\ncomponent A [150.0, 0.5]", "Component \"A\" visibility must be between 0-1 (decimal) or 0-100 (percentage). Received: 150")]
+	[Row("wardley-beta\nanchor A [0.5, 100.5]", "Anchor \"A\" evolution must be between 0-1 (decimal) or 0-100 (percentage). Received: 100.5")]
+	[Row("wardley-beta\ncomponent A [0.5, 0.5]\nevolve A 150.0", "Evolve target for \"A\" must be between 0-1 (decimal) or 0-100 (percentage). Received: 150")]
+	[Row("wardley-beta\ncomponent A [0.5, 0.5]\npipeline B {\n  component C [0.3]\n}", "Pipeline \"B\" must reference an existing component with coordinates.")]
+	[Row("wardley-beta\nannotations [200, 0.5]", "Annotations box visibility must be between 0-1 (decimal) or 0-100 (percentage). Received: 200")]
+	[Row("wardley-beta\nannotation 3,[0.5, 101] \"x\"", "Annotation 3 evolution must be between 0-1 (decimal) or 0-100 (percentage). Received: 101")]
+	[Row("wardley-beta\nnote \"n\" [0.5, 300.0]", "Note \"n\" evolution must be between 0-1 (decimal) or 0-100 (percentage). Received: 300")]
+	[Row("wardley-beta\ndeaccelerator D [0.5, 300.0]", "Deaccelerator \"D\" evolution must be between 0-1 (decimal) or 0-100 (percentage). Received: 300")]
 	public void RefusesWhatPopulateDbRefusesWithItsMessage(string source, string message)
 	{
 		Mermaid.Default.TryParse(source, out _, out var diagnostics).Should().BeFalse();
 		diagnostics.Single().Message.Should().Be(message);
 	}
 
-	[Test]
-	[Arguments("wardley-beta\nevolve Ghost 150.0")]
-	[Arguments("wardley-beta\nannotations [0.5, 0.5]\nannotations [200, 0.5]")]
-	[Arguments("wardley-beta\ncomponent A [0.5, 0.5]\npipeline A {\n  component B [0.3]\n}\npipeline A_B {\n  component C [0.3]\n}\nevolve A_B_C 0.9")]
+	[VerifyTest]
+	[Row("wardley-beta\nevolve Ghost 150.0")]
+	[Row("wardley-beta\nannotations [0.5, 0.5]\nannotations [200, 0.5]")]
+	[Row("wardley-beta\ncomponent A [0.5, 0.5]\npipeline A {\n  component B [0.3]\n}\npipeline A_B {\n  component C [0.3]\n}\nevolve A_B_C 0.9")]
 	public void AcceptsWhatPopulateDbDoesNotRead(string source) =>
 		Mermaid.Default.TryParse(source, out _, out _).Should().BeTrue();
 
-	[Test]
+	[VerifyTest]
 	public void ReadsEachStatement()
 	{
 		var document = (WardleyDocument)Mermaid.Default.Parse("""
@@ -135,7 +135,7 @@ public class WardleyParserTests
 		document.Deaccelerators.Single().Name.Should().Be("Stop");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GivesTheDataTheDbBuilds()
 	{
 		var document = (WardleyDocument)Mermaid.Default.Parse("""

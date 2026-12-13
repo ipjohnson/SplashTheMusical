@@ -35,7 +35,7 @@ public class SwimlaneDrawingTests
 		return module.Layout(document, new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, IconRegistry.Default, [], ResourceLimits.Unlimited));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LanesAreDrawnWithTheirTitleBandsAndNoWarning()
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -48,7 +48,7 @@ public class SwimlaneDrawingTests
 		svg.Should().Contain("data-id=\"__swimlane_default__\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALaneHoldsItsNodesAndTheLanesShareOneHeight()
 	{
 		var layout = Layout(TopToBottom);
@@ -75,12 +75,12 @@ public class SwimlaneDrawingTests
 		clusters["Sales"].LabelTurned.Should().BeFalse();
 	}
 
-	[Test]
-	[Arguments("swimlane-beta LR\nsubgraph lane1[A]\na\nend\nsubgraph lane2[B]\na\nend", "lane1")]
-	[Arguments("swimlane-beta LR\nsubgraph lane1[A]\nsubgraph inner\na\nend\nend\nsubgraph lane2[B]\na\nend", "inner,lane1")]
-	[Arguments("swimlane-beta LR\nsubgraph lane1[A]\na\nend\nsubgraph lane2[B]\na\nb\nend", "lane1,lane2")]
-	[Arguments("swimlane-beta LR\nsubgraph lane1[A]\na\nend\nsubgraph lane2[B]\na\nend\na --> lane2", "lane1,lane2")]
-	[Arguments("swimlane-beta LR\nsubgraph lane2[B]\nend\nsubgraph lane1[A]\na\nend", "lane1,lane2")]
+	[VerifyTest]
+	[Row("swimlane-beta LR\nsubgraph lane1[A]\na\nend\nsubgraph lane2[B]\na\nend", "lane1")]
+	[Row("swimlane-beta LR\nsubgraph lane1[A]\nsubgraph inner\na\nend\nend\nsubgraph lane2[B]\na\nend", "inner,lane1")]
+	[Row("swimlane-beta LR\nsubgraph lane1[A]\na\nend\nsubgraph lane2[B]\na\nb\nend", "lane1,lane2")]
+	[Row("swimlane-beta LR\nsubgraph lane1[A]\na\nend\nsubgraph lane2[B]\na\nend\na --> lane2", "lane1,lane2")]
+	[Row("swimlane-beta LR\nsubgraph lane2[B]\nend\nsubgraph lane1[A]\na\nend", "lane1,lane2")]
 	public void ALaneLeftEmptyByANodeAnotherLaneKeepsIsNotDrawn(string source, string clusters)
 	{
 		var layout = Layout(source);
@@ -89,7 +89,7 @@ public class SwimlaneDrawingTests
 		layout.Root.Nodes.Select(n => n.Id).Should().Contain("a");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheDefaultLaneHasNoBox()
 	{
 		var boxes = Layout(TopToBottom).Boxes();
@@ -99,7 +99,7 @@ public class SwimlaneDrawingTests
 		boxes.Any(b => b.Kind == "edge-label" && b.Name == "B --> C").Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALeftToRightLaneTurnsItsTitle()
 	{
 		var layout = Layout("swimlane-beta LR\n  subgraph Dep1\n    A --> B\n  end\n");
@@ -112,7 +112,7 @@ public class SwimlaneDrawingTests
 		svg.Should().Contain("rotate(-90)");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryEdgeIsDrawnOrthogonally()
 	{
 		foreach (var edge in Layout(TopToBottom).Root.Edges)
@@ -121,7 +121,7 @@ public class SwimlaneDrawingTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BothOutputsDrawASwimlane()
 	{
 		var attributes = SvgDocuments.Checked(Mermaid.Default.RenderSvg(TopToBottom, new RenderOptions { Output = SvgOutput.Attributes }));
@@ -130,7 +130,7 @@ public class SwimlaneDrawingTests
 		attributes.Should().Contain("swimlane-title");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheRouterLeavesAndEntersByTheFacingFaces()
 	{
 		var graph = new SwimlaneGraph();
@@ -156,7 +156,7 @@ public class SwimlaneDrawingTests
 		graph.Edges[2].Points.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EndpointClipMovesAnEndInsideItsNodeOntoTheFace()
 	{
 		var graph = new SwimlaneGraph();
@@ -171,7 +171,7 @@ public class SwimlaneDrawingTests
 		points[^1].Should().Be(new SwimlanePoint(100, 190));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheRouterSpreadsEdgesThatShareAFace()
 	{
 		var graph = new SwimlaneGraph();

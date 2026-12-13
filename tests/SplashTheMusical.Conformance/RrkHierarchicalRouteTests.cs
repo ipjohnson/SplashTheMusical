@@ -27,7 +27,7 @@ public sealed class RrkHierarchicalRouteTests
 		"state/e2e-state-diagram-v2-nightly-check-v2-should-render-a-state-with-a-note-together-with-another-state",
 	];
 
-	[Test]
+	[VerifyTest]
 	public void EveryNestedCallHasElksOrderAndNumbersButTheListedOnes()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
@@ -60,7 +60,7 @@ public sealed class RrkHierarchicalRouteTests
 		unlisted.Should().BeEmpty($"{string.Join('\n', unlisted.Take(MaxReported))}\n{problems.Count} of {calls} nested calls miss ELK's order or numbers");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheThreeCallsOf590HaveElksCentreLabelBoxes()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
@@ -88,7 +88,7 @@ public sealed class RrkHierarchicalRouteTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANumberOffElksIsReported()
 	{
 		var name = NoteCalls[0];

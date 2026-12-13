@@ -24,7 +24,7 @@ public class TreemapRenderTests
 		        "Women's": 40
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void SectionsAndLeavesAreAtD3sRectangles()
 	{
 		// corpus/treemap/docs-treemap-002: the oracle's boxes and canvas.
@@ -37,7 +37,7 @@ public class TreemapRenderTests
 		layout.Height.Should().NotHaveValue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheColourScalesTakeTheNamesInDrawOrder()
 	{
 		var layout = Layout(Products);
@@ -55,7 +55,7 @@ public class TreemapRenderTests
 		layout.Leaves[0].Label!.Fill.Should().Be(Theme("cScaleLabel3"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALeafGroupCarriesItsClassWithMermaidsX()
 	{
 		var layout = Layout("treemap\n\"A\"\n  \"B\": 1:::hot\n  \"C\": 2\nclassDef hot fill:red,color:blue\n");
@@ -65,7 +65,7 @@ public class TreemapRenderTests
 		layout.Classes.Single().Id.Should().Be("hot");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALongSectionLabelIsCutWithAnEllipsis()
 	{
 		var layout = Layout("treemap\n\"A section name far too long for the narrow section it heads\"\n  \"x\": 1\n\"B\"\n  \"y\": 40\n");
@@ -74,7 +74,7 @@ public class TreemapRenderTests
 		"A section name far too long for the narrow section it heads".Should().StartWith(label[..^3]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALeafLabelShrinksToFitAndHidesWhenItCannot()
 	{
 		var layout = Layout("treemap\n\"S\"\n  \"Wide\": 1000\n  \"A long label in a thin leaf\": 1\n");
@@ -83,7 +83,7 @@ public class TreemapRenderTests
 		layout.Leaves[1].Value.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheTreemapConfigSizesAndFormats()
 	{
 		var layout = Layout("---\nconfig:\n  treemap:\n    nodeWidth: 50\n    nodeHeight: 30\n    diagramPadding: 0\n    useMaxWidth: false\n    valueFormat: '$0,0'\n    showValues: true\n---\ntreemap\n\"A\": 1234\n");
@@ -94,7 +94,7 @@ public class TreemapRenderTests
 		layout.Leaves.Single().Value!.Text.Should().Be("$1,234");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WithoutValuesNoValueTextIsDrawn()
 	{
 		var layout = Layout("---\nconfig:\n  treemap:\n    showValues: false\n---\ntreemap\n\"S\"\n  \"A\": 1\n");
@@ -102,7 +102,7 @@ public class TreemapRenderTests
 		layout.Leaves[0].Value.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATitleMovesTheTreemapDown()
 	{
 		var layout = Layout("treemap\ntitle My Treemap Diagram\n\"A\": 1\n");
@@ -114,7 +114,7 @@ public class TreemapRenderTests
 		svg.Should().Contain("transform=\"translate(0, 30)\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEmptyTreemapDrawsTheRootAsALeaf()
 	{
 		var layout = Layout("treemap\ntitle T\n");
@@ -122,7 +122,7 @@ public class TreemapRenderTests
 		layout.Leaves.Single().Box.Should().Be(new TreemapBox(0, 0, 1000, 400));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BothOutputsWriteEveryCaseShape()
 	{
 		const string source = """

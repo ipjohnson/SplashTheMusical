@@ -25,7 +25,7 @@ public class BudgetTests
 		new("AOT", "flowchart-small", "render-attributes", 33, attributesNanoseconds, attributesBytes),
 	];
 
-	[Test]
+	[VerifyTest]
 	public void ExitsZeroWhenEveryRowIsWithinItsBudget()
 	{
 		var (exit, lines) = Run(Within());
@@ -34,7 +34,7 @@ public class BudgetTests
 		lines[^1].Should().StartWith("3 rows within the budget");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheFilesFailARenderOrParseRowOneByteOverAndLeaveTimeToThePairedMeasurement()
 	{
 		var (exit, lines) = Run([new("AOT", "flowchart-small", "parse", 33, 5000, 2001), .. Within(renderNanoseconds: 50000, renderBytes: 8001)[1..]]);
@@ -46,7 +46,7 @@ public class BudgetTests
 		lines[^1].Should().StartWith("2 rows over");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ExitsNonZeroWhenTheRunLacksARowOfAMeasuredType()
 	{
 		var (exit, lines) = Run([]);
@@ -57,7 +57,7 @@ public class BudgetTests
 		lines.Should().Contain("AOT flowchart-small render-attributes: missing from the run, or its render row is");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheFilesHoldTheAttributeOutputToRendersBytesAndLeaveItsTimeToThePairedMeasurement()
 	{
 		var (exit, lines) = Run(Within(renderNanoseconds: 4000, attributesNanoseconds: 4000 * Budget.AttributeTimeFactor * 2, attributesBytes: 7001));
@@ -68,7 +68,7 @@ public class BudgetTests
 		Run(Within(renderNanoseconds: 4000, attributesNanoseconds: 4000 * Budget.AttributeTimeFactor * 2, attributesBytes: 7000)).Exit.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheFilesLeaveAListedTimeRowToThePairedMeasurement()
 	{
 		ListedRow[] list = [new(RenderKey, "time", 1.5, "#158", "why")];
@@ -79,7 +79,7 @@ public class BudgetTests
 		lines.Any(l => l.StartsWith("AOT flowchart-small render: time judged by the paired measurement alone", StringComparison.Ordinal)).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PairedTimingJudgesARowThatTheFilesHaveOverMermaidersTime()
 	{
 		IReadOnlyList<ResultRow>? asked = null;
@@ -95,7 +95,7 @@ public class BudgetTests
 		lines.Should().Contain("AOT flowchart-small render: within Mermaider's time, 0.950 of it, the median of 300 rounds (950.0 ns to 1000.0 ns)");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PairedTimingFailsARenderRowOverMermaidersTimeAndPassesOneExactlyAtIt()
 	{
 		var (exit, lines) = Run(Within(), [], _ => Paired(render: 1.01));
@@ -105,7 +105,7 @@ public class BudgetTests
 		Run(Within(), [], _ => Paired(render: 1.0)).Exit.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PairedBytesFailOneByteOverWhateverTheTimingGives()
 	{
 		var (exit, lines) = Run(Within(), [], _ => Paired(render: 0.5, renderBytes: 8001));
@@ -114,7 +114,7 @@ public class BudgetTests
 		lines.Should().Contain("AOT flowchart-small render: allocation 8001 B is over Mermaider's 8000 B");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PairedTimingHoldsTheAttributeOutputToRender()
 	{
 		Run(Within(), [], _ => Paired(attributes: Budget.AttributeTimeFactor)).Exit.Should().Be(0);
@@ -125,7 +125,7 @@ public class BudgetTests
 		lines.Should().Contain("AOT flowchart-small render-attributes: allocation 7001 B is over render's 7000 B");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void HoldsAListedTimeRowToItsRatioAndTheNoise()
 	{
 		ListedRow[] list = [new(RenderKey, "time", 1.5, "#158", "why")];
@@ -137,7 +137,7 @@ public class BudgetTests
 		lines.Any(l => l.StartsWith("AOT flowchart-small render: time is over its listed ratio 1.500 and the noise of 10%, 1.660 of it", StringComparison.Ordinal)).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PassesAListedTimeRowThatComesUnderTheBudgetAndSaysToRemoveIt()
 	{
 		ListedRow[] list = [new(RenderKey, "time", 1.5, "#158", "why")];
@@ -149,7 +149,7 @@ public class BudgetTests
 			&& l.EndsWith("so remove its time row from docs/benchmarks/over-budget.txt and say so on #158", StringComparison.Ordinal)).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void HoldsAListedBytesRowToItsLimitAndPassesItWithinMermaidersSayingToRemoveIt()
 	{
 		ListedRow[] list = [new(RenderKey, "bytes", 9000, "#158", "why")];
@@ -169,7 +169,7 @@ public class BudgetTests
 		Run(Within(renderBytes: 9001), list).Exit.Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FailsAListedRowTheBudgetDoesNotHold()
 	{
 		var (exit, lines) = Run(Within(), [new("AOT pie-small render", "time", 1.5, "#158", "why")]);
@@ -178,7 +178,7 @@ public class BudgetTests
 		lines.Should().Contain("AOT pie-small render: listed in docs/benchmarks/over-budget.txt, but the budget holds no such row. Remove its line.");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FailsARowThePairedTimingLeavesOut()
 	{
 		var (exit, lines) = Run(Within(), [], _ => Paired()[1..]);
@@ -187,7 +187,7 @@ public class BudgetTests
 		lines.Should().Contain("AOT flowchart-small parse: the paired measurement gave no row");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WithoutARunFileMeasuresEveryHeldRowOfTheBaseline()
 	{
 		var baseline = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".md");
@@ -222,7 +222,7 @@ public class BudgetTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheLinesOfThePairedProgram()
 	{
 		PairedRuns.Parse("JIT", "state-medium/render\t300\t1291\t1848.1\t1936.9\t0.95\t53664\t106915")
@@ -230,7 +230,7 @@ public class BudgetTests
 		Throws<FormatException>(() => PairedRuns.Parse("JIT", "state-medium/parse\t300\t1291\t1848.1\t1936.9\t0.95"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheListAndRefusesALineWithoutAnIssueOrAReason()
 	{
 		var list = Budget.ReadList(["# comment", "", "JIT\tstate-large\trender\ttime\t1.08\t#158\tLayout is 70% of it."]);
@@ -243,7 +243,7 @@ public class BudgetTests
 		_ = Budget.ReadList();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheParameterListLimitsARunToTheParametersItNames()
 	{
 		BenchmarkSet.Measures(null, "flowchart-small/parse").Should().BeTrue();
@@ -253,7 +253,7 @@ public class BudgetTests
 		BenchmarkSet.Measures("flowchart-small/parse", "flowchart-small").Should().BeFalse();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheCommittedNumbersAreWithinTheMermaiderBaseline()
 	{
 		var output = new StringWriter();
@@ -270,7 +270,7 @@ public class BudgetTests
 		exit.Should().Be(0, output.ToString());
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheCommittedOwnBudgetHoldsTheHandDrawnCasesUnderBothJobs()
 	{
 		var own = Budget.ReadOwnBudget();
@@ -284,7 +284,7 @@ public class BudgetTests
 			select $"{job} {id} render {kind}").ToHashSet());
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MeasuresAndPrintsARowWithAnOpenLineWithoutHoldingIt()
 	{
 		var open = Own([new OwnRow(OwnKey, Budget.OpenKind, 0, "why", "#623")]);
@@ -295,7 +295,7 @@ public class BudgetTests
 		lines.Any(l => l.StartsWith("AOT flowchart-medium render: open under #623 in docs/benchmarks/own-budget.txt, so not held: allocation 5700000 B to 5000 B in the classic look, 30.000 of STM's render in the classic look", StringComparison.Ordinal)).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheFilesSayARowWithAnOpenLineIsNotHeld()
 	{
 		var baseline = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".md");
@@ -322,7 +322,7 @@ public class BudgetTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FailsAnOpenLineOfARowTheRuleDoesNotCover()
 	{
 		var (exit, lines, _) = RunOwn(OwnLinesWith(new OwnRow("AOT flowchart-small render", Budget.OpenKind, 0, "why", "#623")));
@@ -331,7 +331,7 @@ public class BudgetTests
 		lines.Should().Contain("AOT flowchart-small render: has an open line in docs/benchmarks/own-budget.txt, but it is not the render of a benchmark case Mermaider draws unlike STM, so Mermaider's row holds it. Remove its line.");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void HoldsTheRenderOfACaseMermaiderDrawsUnlikeToItsOwnLinesAndNotToMermaiders()
 	{
 		var (exit, lines, asked) = RunOwn(OwnLines());
@@ -343,7 +343,7 @@ public class BudgetTests
 		lines[^1].Should().StartWith("3 rows within the budget");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FailsAnOwnBytesLineOneByteOverAndPassesOneByteUnderWithTheLineToSet()
 	{
 		var (exit, lines, _) = RunOwn(OwnLines(), bytes: 9001);
@@ -357,7 +357,7 @@ public class BudgetTests
 		lines[^1].Should().StartWith("3 rows within the budget");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void HoldsAnOwnTimeLineToItsRatioAndTheNoiseAndPassesOneUnderWithTheLineToSet()
 	{
 		RunOwn(OwnLines(), ratio: 2.0 * (1 + Budget.Noise)).Exit.Should().Be(0);
@@ -373,7 +373,7 @@ public class BudgetTests
 			&& l.EndsWith("so the line to set is 1.800", StringComparison.Ordinal)).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheWriterSetsOnlyTheBytesLinesOfItsJobsToTheMeasuredBytes()
 	{
 		string[] file =
@@ -403,7 +403,7 @@ public class BudgetTests
 		SequenceAssert.Equal(written, [.. file[..5], "AOT\tstate-medium\trender\tbytes\t137100\tlook handDrawn.", file[6]]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void CiCommitsTheWritersLinesToMain()
 	{
 		var ci = File.ReadAllText(Repository.Resolve(".github/workflows/ci.yml"));
@@ -413,14 +413,14 @@ public class BudgetTests
 		ci.Should().Contain("budget --bytes-only --write-own --jobs JIT,AOT");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheWriterRefusesABudgetItCannotReadAndARowTheMeasurementLeavesOut()
 	{
 		Throws<FormatException>(() => Budget.WriteOwnBytes(["JIT\tstate-medium\trender\tbytes\tmany\twhy"], ["JIT"], rows => [], TextWriter.Null));
 		Throws<InvalidOperationException>(() => Budget.WriteOwnBytes(["JIT\tstate-medium\trender\tbytes\t9000\twhy"], ["JIT"], rows => [], TextWriter.Null));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheWriterKeepsTheCommittedBudgetAsItIsWhenEveryRowAllocatesItsLine()
 	{
 		var file = File.ReadAllLines(Repository.Resolve(Budget.OwnPath));
@@ -432,7 +432,7 @@ public class BudgetTests
 		SequenceAssert.Equal(written, file);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FailsACaseMermaiderDrawsUnlikeWithoutItsLines()
 	{
 		var (exit, lines, asked) = RunOwn(OwnLines(time: false));
@@ -446,7 +446,7 @@ public class BudgetTests
 		lines[^1].Should().StartWith("2 rows over");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FailsAnOwnLineOfARowTheRuleDoesNotCover()
 	{
 		var (exit, lines, _) = RunOwn(OwnLinesWith(new OwnRow("AOT flowchart-small render", "bytes", 7000, "why"), new OwnRow("ARM flowchart-medium render", "time", 2, "why")));
@@ -456,7 +456,7 @@ public class BudgetTests
 		lines.Should().Contain("ARM flowchart-medium render: has a time line in docs/benchmarks/own-budget.txt, but it is not the render of a benchmark case Mermaider draws unlike STM, so Mermaider's row holds it. Remove its line.");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AJobOrParameterTheRunLeavesOutLeavesItsOwnLinesAlone()
 	{
 		var (exit, lines, asked) = RunOwn(OwnLines(bytes: false), bytes: 1, jobs: ["JIT"]);
@@ -472,7 +472,7 @@ public class BudgetTests
 		asked.Select(r => r.Key).Should().Equal(new[] { "AOT flowchart-medium render-classic" });
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheFilesLeaveOwnLinesToThePairedMeasurementButStillNeedThem()
 	{
 		var baseline = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".md");
@@ -502,12 +502,12 @@ public class BudgetTests
 		}
 	}
 
-	[Test]
-	[Arguments("class-large")]
-	[Arguments("requirement-small")]
-	[Arguments("state-medium")]
-	[Arguments("swimlanes-medium")]
-	[Arguments("venn-large")]
+	[VerifyTest]
+	[Row("class-large")]
+	[Row("requirement-small")]
+	[Row("state-medium")]
+	[Row("swimlanes-medium")]
+	[Row("venn-large")]
 	public void TheClassicLookReferenceDrawsTheSourceAsItsClassicLookTextWould(string id)
 	{
 		var source = BenchmarkSet.Find(id).Source;
@@ -522,7 +522,7 @@ public class BudgetTests
 		ClassicLook.Stage.Should().Be(Budget.OwnStage);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheOwnBudgetAndRefusesALineItCannotHold()
 	{
 		var own = Budget.ReadOwn(["# comment", "", "JIT\tstate-medium\trender\tbytes\t53648\tlook handDrawn.", "JIT\tstate-medium\trender\ttime\t1.02\tlook handDrawn."]);
@@ -540,7 +540,7 @@ public class BudgetTests
 		_ = Budget.ReadOwn();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsAnOpenLineAndRefusesOneWithoutAnIssueOrBesideAnotherLine()
 	{
 		Budget.ReadOwn(["JIT\tswimlanes-medium\trender\topen\t#623\tlook handDrawn."]).Should().Equal(new[]

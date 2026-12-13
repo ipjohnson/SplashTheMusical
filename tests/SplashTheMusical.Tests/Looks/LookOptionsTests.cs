@@ -44,11 +44,11 @@ public class LookOptionsTests
 	];
 
 	/// <summary>The cases of the types <see cref="LookOptions.SeparateEdgeLabels"/> reaches.</summary>
-	public static IEnumerable<Func<(string, string)>> Cases() =>
-		LookCases.All.Where(c => SeparatedTypes.Contains(Mermaid.Default.Parse(c.Source).DiagramType)).Select(c => (Func<(string, string)>)(() => c));
+	public static IEnumerable<(string, string)> Cases() =>
+		LookCases.All.Where(c => SeparatedTypes.Contains(Mermaid.Default.Parse(c.Source).DiagramType));
 
-	[Test]
-	[MethodDataSource(nameof(Cases))]
+	[VerifyTest]
+	[RowSource(nameof(Cases))]
 	public void SeparatedLabelsOverlapNoLabelAndNoNode(string name, string source)
 	{
 		var (labels, nodes) = Collect(Root(source, Separate));
@@ -71,8 +71,8 @@ public class LookOptionsTests
 		problems.Should().BeEmpty($"{name}:\n{string.Join('\n', problems)}");
 	}
 
-	[Test]
-	[MethodDataSource(nameof(Cases))]
+	[VerifyTest]
+	[RowSource(nameof(Cases))]
 	public void AMovedLabelTouchesOrSitsBesideItsOwnEdge(string name, string source)
 	{
 		var (before, _) = Collect(Root(source, LookOptions.Default));
@@ -86,8 +86,8 @@ public class LookOptionsTests
 		far.Should().BeEmpty($"{name}:\n{string.Join('\n', far)}");
 	}
 
-	[Test]
-	[MethodDataSource(nameof(Cases))]
+	[VerifyTest]
+	[RowSource(nameof(Cases))]
 	public void TheViewBoxHoldsEveryLabel(string name, string source)
 	{
 		var layout = Layout(source, Separate);
@@ -100,7 +100,7 @@ public class LookOptionsTests
 		outside.Should().BeEmpty($"{name}: {string.Join(", ", outside)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheMermaidJsLookKeepsMermaidsPlacesWhereTheLabelsOverlap()
 	{
 		var (labels, _) = Collect(Root(LookCases.Dagre + LookCases.Issue269, LookOptions.Default));
@@ -110,7 +110,7 @@ public class LookOptionsTests
 		FlowchartLabelSeparation.Overlap(loop.Box, post.Box).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SeparatingMovesOnlyTheLabelsThatOverlap()
 	{
 		var (before, _) = Collect(Root(LookCases.Dagre + LookCases.Issue269, LookOptions.Default));
@@ -123,7 +123,7 @@ public class LookOptionsTests
 		moved.All(name => name.StartsWith("Running -->", StringComparison.Ordinal)).Should().BeTrue($"moved: {string.Join(", ", moved)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WhereNoPlaceByItsEdgeIsFreeALabelMovesAcrossIt()
 	{
 		// The two labels of the crossing edges sit in the 60 px between the columns, which neither fits beside the other.
@@ -138,7 +138,7 @@ public class LookOptionsTests
 		labels.All(label => label.Box.MinY >= view.Y && label.Box.MaxY <= view.Y + view.Height).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSameDiagramGivesTheSameSvg()
 	{
 		var mermaid = new Mermaid(new MermaidOptions { Look = TestLook.LookName }, looks: [TestLook.Instance]);
@@ -149,16 +149,16 @@ public class LookOptionsTests
 		}
 	}
 
-	[Test]
-	[Arguments("flowchart LR\n  A -->|hello label| B\n", "#cccccc")]
-	[Arguments("stateDiagram-v2\n  A --> B : hello label\n", "#cccccc")]
-	[Arguments("classDiagram\n  A \"1\" --> \"*\" B : hello label\n", "#ffffff")]
-	[Arguments("erDiagram\n  A ||--o{ B : \"hello label\"\n", "#ffffff")]
-	[Arguments("block-beta\n  A space B\n  A -- \"hello label\" --> B\n", "#ededed")]
-	[Arguments("requirementDiagram\n  requirement r {\n    id: 1\n  }\n  element e {\n    type: sim\n  }\n  e - satisfies -> r\n", "#ffffff")]
-	[Arguments(SvgLabels + "flowchart LR\n  A -->|hello label| B\n", "#cccccc")]
-	[Arguments(SvgLabels + "stateDiagram-v2\n  A --> B : hello label\n", "#ffffff")]
-	[Arguments(SvgLabels + "block-beta\n  A space B\n  A -- \"hello label\" --> B\n", "#ededed")]
+	[VerifyTest]
+	[Row("flowchart LR\n  A -->|hello label| B\n", "#cccccc")]
+	[Row("stateDiagram-v2\n  A --> B : hello label\n", "#cccccc")]
+	[Row("classDiagram\n  A \"1\" --> \"*\" B : hello label\n", "#ffffff")]
+	[Row("erDiagram\n  A ||--o{ B : \"hello label\"\n", "#ffffff")]
+	[Row("block-beta\n  A space B\n  A -- \"hello label\" --> B\n", "#ededed")]
+	[Row("requirementDiagram\n  requirement r {\n    id: 1\n  }\n  element e {\n    type: sim\n  }\n  e - satisfies -> r\n", "#ffffff")]
+	[Row(SvgLabels + "flowchart LR\n  A -->|hello label| B\n", "#cccccc")]
+	[Row(SvgLabels + "stateDiagram-v2\n  A --> B : hello label\n", "#ffffff")]
+	[Row(SvgLabels + "block-beta\n  A space B\n  A -- \"hello label\" --> B\n", "#ededed")]
 	public void EveryEdgeLabelIsDrawnOnAnOpaqueBox(string source, string fill)
 	{
 		foreach (var svg in new[] { SvgDocuments.Checked(Opaque.RenderSvg(source)), OpaqueAttributes.RenderSvg(source) })
@@ -177,7 +177,7 @@ public class LookOptionsTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATerminalLabelIsDrawnOnAnOpaqueBox()
 	{
 		var svg = SvgDocuments.Checked(Opaque.RenderSvg(LookCases.Class));
@@ -187,7 +187,7 @@ public class LookOptionsTests
 		terminals.All(terminal => terminal.Contains("<path class=\"labelBkg\"", StringComparison.Ordinal)).Should().BeTrue($"{string.Join('\n', terminals)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AC4RelationsTextIsDrawnOnAnOpaqueBoxAfterEveryLine()
 	{
 		foreach (var svg in new[] { SvgDocuments.Checked(Opaque.RenderSvg(LookCases.C4)), OpaqueAttributes.RenderSvg(LookCases.C4) })
@@ -208,7 +208,7 @@ public class LookOptionsTests
 	// A box behind a line of C4 text, in the theme's edgeLabelBackground over its background.
 	private const string C4Box = "<path d=\"M[^\"]*Z\" fill=\"#ededed\"/><text";
 
-	[Test]
+	[VerifyTest]
 	public void ABlockDiagramDrawsItsLabelsAfterEveryEdge()
 	{
 		var svg = SvgDocuments.Checked(Opaque.RenderSvg(LookCases.Block));
@@ -218,7 +218,7 @@ public class LookOptionsTests
 		mermaidJs.LastIndexOf("<path d=\"M", StringComparison.Ordinal).Should().BeGreaterThan(mermaidJs.IndexOf("class=\"edgeLabel\"", StringComparison.Ordinal));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WithTheOptionsOffTheOutputIsTheMermaidJsLooks()
 	{
 		var mermaid = new Mermaid(new MermaidOptions { Look = "off" }, looks: [new OptionsLook("off", new LookOptions())]);

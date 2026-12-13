@@ -38,7 +38,7 @@ public sealed class RrkRouteTests
 	/// <summary>The issue of the calls where <c>SelfLoopRouter</c> widens a node's margins, which this test does not hold.</summary>
 	internal const string SelfLoopIssue = "#724";
 
-	[Test]
+	[VerifyTest]
 	public void EveryPointOfEveryRouteOfEveryFlatCallIsElks()
 	{
 		var problems = new List<string>();
@@ -76,7 +76,7 @@ public sealed class RrkRouteTests
 	/// engine, but for those whose routes follow the random state of <see cref="RandomIssue"/>. The lines hold the
 	/// current engine, so they stay until the new engine draws.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void TheFlatBendLinesOfIssue436GetElksRoutes()
 	{
 		var bends = ListedBendCases("#436");
@@ -101,7 +101,7 @@ public sealed class RrkRouteTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}\nof the flat cases {string.Join(", ", checkedCases.Order(StringComparer.Ordinal))}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APointOffElksIsReported()
 	{
 		var (name, record) = RrkCall.Records().First(r => r.Name == "state/docs-stateDiagram-001");

@@ -52,10 +52,10 @@ public class AnimationAutoTests
 		("wardley/docs-wardley-001", "flow"),
 	];
 
-	public static IEnumerable<Func<(string, string)>> Rows() => Table.Select(row => (Func<(string, string)>)(() => row));
+	public static IEnumerable<(string, string)> Rows() => Table;
 
-	[Test]
-	[MethodDataSource(nameof(Rows))]
+	[VerifyTest]
+	[RowSource(nameof(Rows))]
 	public void AutoPlaysWhatThePresetOfItsTypePlays(string corpusCase, string preset)
 	{
 		var source = Source("auto", corpusCase);
@@ -66,7 +66,7 @@ public class AnimationAutoTests
 		Mermaid.Default.ExpandAnimation(source).Should().Be(Mermaid.Default.ExpandAnimation(Source(preset, corpusCase)));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheTableHoldsEveryTypeThatAnimates()
 	{
 		var animated = Mermaid.CoreModules.Where(m => m is IAnimationOrder).Select(m => m.DiagramType).ToHashSet();
@@ -75,11 +75,11 @@ public class AnimationAutoTests
 		VerifyEquivalent(held, animated);
 	}
 
-	[Test]
-	[Arguments("flowchart LR\n  A\n  B\n")]
-	[Arguments("stateDiagram-v2\n  Idle\n  Busy\n")]
-	[Arguments("xychart-beta\n  x-axis [a, b, c]\n  line [1, 3, 2]\n")]
-	[Arguments("wardley-beta\n  title Tea\n  component Cup [0.8, 0.3]\n  component Tea [0.6, 0.5]\n")]
+	[VerifyTest]
+	[Row("flowchart LR\n  A\n  B\n")]
+	[Row("stateDiagram-v2\n  Idle\n  Busy\n")]
+	[Row("xychart-beta\n  x-axis [a, b, c]\n  line [1, 3, 2]\n")]
+	[Row("wardley-beta\n  title Tea\n  component Cup [0.8, 0.3]\n  component Tea [0.6, 0.5]\n")]
 	public void AutoBuildsWhenThePresetOfItsTypeHasNothingToPlay(string diagram)
 	{
 		var source = $"---\nanimation: auto\n---\n{diagram}";
@@ -90,7 +90,7 @@ public class AnimationAutoTests
 		Mermaid.Default.ExpandAnimation(source).Should().Be(Mermaid.Default.ExpandAnimation($"---\nanimation: build\n---\n{diagram}"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AutoOnTheLoginRequestFlowchartWalksEachEdgeCaptionedByItsLabel()
 	{
 		var auto = Mermaid.Default.Parse($"---\nanimation: auto\n---\n{LoginRequest}").Animation!;
@@ -101,10 +101,10 @@ public class AnimationAutoTests
 			[("e1", true), ("e2", true), ("e3", true), ("e4", true), ("e5", true), ("e6", true)]);
 	}
 
-	[Test]
-	[Arguments("class/docs-classDiagram-001")]
-	[Arguments("er/docs-entityRelationshipDiagram-001")]
-	[Arguments("requirement/docs-requirementDiagram-001")]
+	[VerifyTest]
+	[Row("class/docs-classDiagram-001")]
+	[Row("er/docs-entityRelationshipDiagram-001")]
+	[Row("requirement/docs-requirementDiagram-001")]
 	public void AutoShowsAClassAnErAndARequirementDiagramPieceByPieceWithoutDashes(string corpusCase)
 	{
 		var auto = Mermaid.Default.Parse(Framed("auto", corpusCase)).Animation!;
@@ -113,7 +113,7 @@ public class AnimationAutoTests
 		auto.Tracks.Select(t => t.Property).Distinct().Should().Equal([AnimationProperty.Opacity]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PointOnAMindmapRingsTheRootAndAutoBuildsIt()
 	{
 		var point = Mermaid.Default.Parse(Framed("point", "mindmap/docs-mindmap-001")).Animation!;
@@ -126,7 +126,7 @@ public class AnimationAutoTests
 		auto.Should().NotBe(Mermaid.Default.ExpandAnimation(Framed("point", "mindmap/docs-mindmap-001")));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AutoTakesTheOptionsOfThePresetItPlays()
 	{
 		const string Flowchart = "flowchart LR\n  A e1@--> B\n  A e2@--> C\n  C --> D\n";

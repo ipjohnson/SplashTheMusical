@@ -6,7 +6,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// <summary><see cref="RadarGenerator"/> reaches every statement, both kinds of entries, every option and every kind of label and value.</summary>
 public class RadarGeneratorTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReachesEveryPartOfTheModel()
 	{
 		var seen = new HashSet<string>(StringComparer.Ordinal);

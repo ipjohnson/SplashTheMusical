@@ -16,11 +16,11 @@ public class RoughFillTests
 
 	private static readonly string[] Lines = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Rough", "fills.txt"));
 
-	[Test]
+	[VerifyTest]
 	public void TheFixtureIsFromRoughjs466() =>
 		Lines[0].Should().Be("# roughjs 4.6.6 fills. Refresh with: mise run rough-fixture");
 
-	[Test]
+	[VerifyTest]
 	public void TheFixtureHoldsEachStyleOnEachShape()
 	{
 		var cases = Cases();
@@ -35,7 +35,7 @@ public class RoughFillTests
 		missing.Should().BeEmpty($"{string.Join('\n', missing)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryCaseGivesRoughjssFill()
 	{
 		var problems = new List<string>();
@@ -48,7 +48,7 @@ public class RoughFillTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void HachureLinesOfASquareAtAngle0AreEveryGapFromItsTop()
 	{
 		RoughPoint[][] square = [[new(0, 0), new(10, 0), new(10, 10), new(0, 10)]];
@@ -58,7 +58,7 @@ public class RoughFillTests
 		lines.Should().Equal(Enumerable.Range(0, 5).Select(i => new RoughLine(new(0, 2 * i), new(10, 2 * i))));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void HachureLinesRotateThePolygonInPlaceAndBack()
 	{
 		RoughPoint[][] square = [[new(0, 0), new(10, 0), new(10, 10), new(0, 10)]];
@@ -70,7 +70,7 @@ public class RoughFillTests
 			.Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnUnknownStyleFillsWithHachure()
 	{
 		var hachure = RoughGenerator.Rectangle(0, 0, 30, 20, new RoughOptions { Seed = 3, Fill = "#f00", FillStyle = "hachure" });
@@ -79,20 +79,20 @@ public class RoughFillTests
 		other.Sets[0].Ops.Should().Equal(hachure.Sets[0].Ops);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DotsDrawFromMathRandomWhateverTheSeed() =>
 		Throws<InvalidOperationException>(() => RoughGenerator.Rectangle(0, 0, 30, 20, new RoughOptions { Seed = 3, Fill = "#f00", FillStyle = "dots" }));
 
-	[Test]
+	[VerifyTest]
 	public void AnEmptyPolygonIsRefusedAsRoughjsRefusesIt() =>
 		Throws<ArgumentException>(() => RoughGenerator.Polygon([], new RoughOptions { Seed = 3, Fill = "#f00", Unseeded = () => 0.5 }));
 
-	[Test]
+	[VerifyTest]
 	public void APatternFillOfACurveIsRefused() =>
 		Throws<NotSupportedException>(() =>
 			RoughGenerator.Curve(new RoughPoint[] { new(0, 0), new(10, 10), new(20, 0), new(30, 10) }, new RoughOptions { Seed = 1, Fill = "#f00" }));
 
-	[Test]
+	[VerifyTest]
 	public void ASinglePatternStrokeDrawsEachLineOnce()
 	{
 		var doubled = RoughGenerator.Rectangle(0, 0, 30, 20, new RoughOptions { Seed = 3, Fill = "#f00", Roughness = 0.5 });

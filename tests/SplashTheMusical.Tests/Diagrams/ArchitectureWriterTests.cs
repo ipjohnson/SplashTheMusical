@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class ArchitectureWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneStatementPerLine()
 	{
 		var document = new ArchitectureBuilder("Cloud")
@@ -40,17 +40,17 @@ public class ArchitectureWriterTests
 			""".Replace("\r\n", "\n", StringComparison.Ordinal));
 	}
 
-	[Test]
-	[Arguments("plain title")]
-	[Arguments("a [bracket]")]
-	[Arguments("\"wrapped\"")]
-	[Arguments("'single'")]
-	[Arguments("\"open")]
-	[Arguments("say \"hi\"")]
-	[Arguments("two\nlines")]
-	[Arguments("a\\b")]
-	[Arguments("#35; &amp; <br> x")]
-	[Arguments("")]
+	[VerifyTest]
+	[Row("plain title")]
+	[Row("a [bracket]")]
+	[Row("\"wrapped\"")]
+	[Row("'single'")]
+	[Row("\"open")]
+	[Row("say \"hi\"")]
+	[Row("two\nlines")]
+	[Row("a\\b")]
+	[Row("#35; &amp; <br> x")]
+	[Row("")]
 	public void QuotesATitleOnlyWhenItMust(string title)
 	{
 		var document = new ArchitectureBuilder().Service("a", title: title).Build();
@@ -61,7 +61,7 @@ public class ArchitectureWriterTests
 		written.Contains("[" + title + "]", StringComparison.Ordinal).Should().Be(title.Length > 0 && title.AsSpan().IndexOfAny("[]\n") < 0 && title[0] is not ('"' or '\''));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void QuotesATitleThatStartsWithAQuoteSoItEndsOnItsLine()
 	{
 		// ["a] followed by a later "] would be one ARCH_TITLE across both lines.
@@ -77,17 +77,17 @@ public class ArchitectureWriterTests
 		parsed.Edges.Single().Title.Should().Be("\"]\"");
 	}
 
-	[Test]
-	[Arguments("in")]
-	[Arguments("Backend")]
-	[Arguments("titles")]
-	[Arguments("a b")]
-	[Arguments("a-")]
-	[Arguments("é")]
+	[VerifyTest]
+	[Row("in")]
+	[Row("Backend")]
+	[Row("titles")]
+	[Row("a b")]
+	[Row("a-")]
+	[Row("é")]
 	public void RefusesAnIdThatDoesNotReadBack(string id) =>
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new ArchitectureBuilder().Service(id).Build()));
 
-	[Test]
+	[VerifyTest]
 	public void RefusesWhatNoTextReadsBack()
 	{
 		Throws<ArgumentException>(() => Mermaid.Default.Write(new ArchitectureBuilder().Service("a", icon: "a b").Build()));
@@ -99,7 +99,7 @@ public class ArchitectureWriterTests
 		Throws<ArgumentException>(() => Mermaid.Default.Write(both));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesAnEmptyTitleAsTheKeyword()
 	{
 		var document = new ArchitectureDocument { DiagramTitle = "" };
@@ -108,7 +108,7 @@ public class ArchitectureWriterTests
 		((ArchitectureDocument)Mermaid.Default.Parse(Mermaid.Default.Write(document))).DiagramTitle.Should().Be("");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesWhatItParses()
 	{
 		const string Source = "architecture-beta\n    group g(cloud)[G]\n    service a(server)[\"x [y]\"] in g\n    junction j\n    a:L <--> R:j\n";

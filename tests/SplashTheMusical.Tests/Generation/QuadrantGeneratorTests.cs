@@ -6,7 +6,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// <summary><see cref="QuadrantGenerator"/> reaches every statement, axis form, quadrant and point form, and every text form the writer has.</summary>
 public class QuadrantGeneratorTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReachesEveryPartOfTheModel()
 	{
 		var seen = new HashSet<string>(StringComparer.Ordinal);

@@ -21,7 +21,7 @@ test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --n
 echo "random documents with STM_ORACLE_SEED=$seed, written to $folder"
 mkdir -p "$folder"
 STM_ROUNDTRIP_DIR="$folder" STM_ORACLE_SEED="$seed" \
-	dotnet run --project tests/SplashTheMusical.Tests -- --treenode-filter "/*/*/OracleSampleTests/WritesRandomDocumentsWhenAsked"
+	dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName=SplashTheMusical.Tests.Generation.OracleSampleTests.WritesRandomDocumentsWhenAsked"
 node tools/oracle/facts.mjs "$folder/random" "$folder/random" > "$folder/oracle.log"
 
 report="$folder/report.md"

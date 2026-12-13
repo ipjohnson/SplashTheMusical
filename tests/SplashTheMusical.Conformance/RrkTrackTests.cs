@@ -29,7 +29,7 @@ public sealed class RrkTrackTests
 	/// <summary>The issue under which <see cref="ExactFile"/> lists the calls whose tracks follow the random state P3 leaves.</summary>
 	private const string TrackIssue = "#721";
 
-	[Test]
+	[VerifyTest]
 	public void EveryEdgeOfEveryFlatCallRunsInElksTrack()
 	{
 		var problems = new List<string>();

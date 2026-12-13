@@ -82,7 +82,7 @@ jobs:
           STM_FUZZ_SEED=$(( BASE_SEED * 8 + SHARD ))
           export STM_FUZZ_SEED
           echo "shard $SHARD: seed $STM_FUZZ_SEED, $STM_FUZZ_CRASH_SOURCES sources per type"
-          dotnet run --project tests/SplashTheMusical.Conformance -c Release --no-build -- --treenode-filter "/*/*/FuzzRunTests/CrashFuzzesWhenAsked" --output Detailed
+          dotnet run --project tests/SplashTheMusical.Conformance -c Release --no-build -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.FuzzRunTests.CrashFuzzesWhenAsked" --output Detailed
 
       # A shard that times out still uploads the types it finished.
       - name: Upload the finds
@@ -138,7 +138,7 @@ jobs:
           STM_FUZZ_CRASH_MERGE: ${{ github.workspace }}/.artifacts/fuzz/shards
           STM_FUZZ_CRASH_LISTED: ${{ github.workspace }}/.artifacts/fuzz/listed.md
           STM_FUZZ_DIR: ${{ github.workspace }}/.artifacts/fuzz
-        run: dotnet run --project tests/SplashTheMusical.Conformance -c Release --no-build -- --treenode-filter "/*/*/FuzzRunTests/MergesCrashFindsWhenAsked" --output Detailed
+        run: dotnet run --project tests/SplashTheMusical.Conformance -c Release --no-build -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.FuzzRunTests.MergesCrashFindsWhenAsked" --output Detailed
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

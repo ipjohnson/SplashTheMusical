@@ -4,25 +4,25 @@ namespace SplashTheMusical.Tests.Parsing;
 
 public class EntityCodesTests
 {
-	[Test]
-	[Arguments("#35;", "#")]
-	[Arguments("#quot;", "\"")]
-	[Arguments("#9829;", "♥")]
-	[Arguments("#128512;", "\U0001F600")]
-	[Arguments("#lt;b#gt; #amp; #nbsp;", "<b> &  ")]
-	[Arguments("#0;", "�")]
-	[Arguments("#1114112;", "�")]
-	[Arguments("#99999999999;", "�")]
-	[Arguments("#unknown;", "#unknown;")]
-	[Arguments("#35", "#35")]
-	[Arguments("a # b", "a # b")]
-	[Arguments("end#", "end#")]
-	[Arguments("##35;", "##")]
-	[Arguments("#x2665;", "#x2665;")]
-	[Arguments("no codes", "no codes")]
+	[VerifyTest]
+	[Row("#35;", "#")]
+	[Row("#quot;", "\"")]
+	[Row("#9829;", "♥")]
+	[Row("#128512;", "\U0001F600")]
+	[Row("#lt;b#gt; #amp; #nbsp;", "<b> &  ")]
+	[Row("#0;", "�")]
+	[Row("#1114112;", "�")]
+	[Row("#99999999999;", "�")]
+	[Row("#unknown;", "#unknown;")]
+	[Row("#35", "#35")]
+	[Row("a # b", "a # b")]
+	[Row("end#", "end#")]
+	[Row("##35;", "##")]
+	[Row("#x2665;", "#x2665;")]
+	[Row("no codes", "no codes")]
 	public void Decodes(string text, string expected) => EntityCodes.Decode(text).Should().Be(expected);
 
-	[Test]
+	[VerifyTest]
 	public void DecodesTextLongerThanTheStackBuffer()
 	{
 		var text = string.Concat(Enumerable.Repeat("ab #quot;", 100));

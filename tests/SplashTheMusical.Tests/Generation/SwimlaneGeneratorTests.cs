@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Generation;
 
 public class SwimlaneGeneratorTests
 {
-	[Test]
+	[VerifyTest]
 	public void TheDocumentsAreSwimlanesWithEdgesAndLanesAndNoSelfLoops()
 	{
 		var documents = new List<FlowchartDocument>();

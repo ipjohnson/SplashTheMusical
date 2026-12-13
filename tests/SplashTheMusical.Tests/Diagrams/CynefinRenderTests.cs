@@ -20,7 +20,7 @@ public class CynefinRenderTests
 		+ "  complex --> complicated : \"Pattern identified\"\n  complicated --> clear : \"Best practice codified\"\n"
 		+ "  clear --> chaotic : \"Complacency\"\n  chaotic --> complex : \"Stabilized\"\n";
 
-	[Test]
+	[VerifyTest]
 	public void TheBoundariesAreMermaidJssForTheSameSvgId()
 	{
 		// corpus/cynefin/e2e-cynefin-pr-check-should-render-cynefin-with-accessibility-directives, whose oracle SVG id is this.
@@ -33,7 +33,7 @@ public class CynefinRenderTests
 		layout.Height.Should().NotHaveValue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AConfiguredSeedReplacesTheId()
 	{
 		// corpus/cynefin/e2e-cynefin-pr-check-should-render-cynefin-deterministically-with-an-explicit-seed-override.
@@ -42,7 +42,7 @@ public class CynefinRenderTests
 		layout.Boundaries[0].ToString().Should().EndWith(" 396.6455655619502,600");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheRandomNumbersAndTheHashAreJavaScripts()
 	{
 		// Node 22's results of seededRandom and hashString in cynefinBoundaries.ts.
@@ -57,7 +57,7 @@ public class CynefinRenderTests
 		CynefinBoundaries.ResolveSeed(42, "mermaid").Should().Be(42);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ZeroAmplitudeDrawsStraightBoundaries()
 	{
 		var layout = Layout("---\nconfig:\n  cynefin:\n    boundaryAmplitude: 0\n---\ncynefin-beta\n");
@@ -67,7 +67,7 @@ public class CynefinRenderTests
 		Enumerable.Range(0, across.Length / 2).All(i => across[(i * 2) + 1] == 300).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnItemIsABadgeAsWideAsItsText()
 	{
 		// corpus/cynefin/e2e-cynefin-pr-check-should-render-a-cynefin-diagram-with-transitions: translate(146.65377044677734, 175), width 106.69245910644531.
@@ -81,7 +81,7 @@ public class CynefinRenderTests
 		item.Fill.Should().Be("#E8F5E9");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEntityCodeIsMeasuredAsItsPlaceholderAndShownAsItsCharacter()
 	{
 		// corpus/cynefin/stm-cynefin-escaped-labels: the badge of "a #9829; heart<br>and a break" is 204.83155822753906 wide.
@@ -90,7 +90,7 @@ public class CynefinRenderTests
 		Math.Abs(item.Width - 204.83155822753906).Should().BeLessThan(0.05, $"{item.Width}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ConfusionDrawsThreeItemsAndABadgeForTheRest()
 	{
 		// corpus/cynefin/stm-cynefin-confusion-overflow.
@@ -103,7 +103,7 @@ public class CynefinRenderTests
 		svg.Should().Contain(">+1 more</text>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATransitionBendsToItsLeftAndASelfLoopDrawsNothing()
 	{
 		var layout = Layout("cynefin-beta\n  complex --> complex : \"loop\"\n  complex --> complicated : \"Pattern identified\"\n  complicated --> clear\n");
@@ -118,7 +118,7 @@ public class CynefinRenderTests
 		svg.Should().Contain("<text class=\"cynefinTitle\" x=\"400\" y=\"-20\" text-anchor=\"middle\" dominant-baseline=\"middle\">Strategy Categorization</text>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WithoutDescriptionsTheLabelsCentreAndTheItemsMoveUp()
 	{
 		var layout = Layout("---\nconfig:\n  cynefin:\n    showDomainDescriptions: false\n---\ncynefin-beta\n  complex\n    \"a\"\n  confusion\n    \"b\"\n");
@@ -133,7 +133,7 @@ public class CynefinRenderTests
 		described.Subtitles[8].Should().Be(new CynefinText("Disorder", 400, 308, "confusion"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheConfigSizesThePaddingAndUseMaxWidthOffGivesTheHeight()
 	{
 		var layout = Layout("---\nconfig:\n  cynefin:\n    width: 1000\n    height: 700\n    padding: 10\n    useMaxWidth: false\n---\ncynefin-beta\n  title T\n");
@@ -144,7 +144,7 @@ public class CynefinRenderTests
 		layout.Confusion.Should().Be(new CynefinEllipse(500, 350, 150, 105, "#F3E5F5"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheFrontMatterTitleDrawsWhenNoTitleStatementDoes()
 	{
 		// corpus/cynefin/stm-cynefin-confusion-overflow draws its front matter's title.
@@ -152,7 +152,7 @@ public class CynefinRenderTests
 		Layout("---\ntitle: Front\n---\ncynefin-beta\n  title Statement\n").Title!.Value.Text.Should().Be("Statement");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheStylesheetHasTheCynefinRules()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Transitions));
@@ -163,7 +163,7 @@ public class CynefinRenderTests
 		svg.Should().Contain("#mermaid .cynefinTitle{font-size:18px;font-weight:bold;fill:#131300;}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASizeGivenAsTextSubtractsAsANumberAndAddsAsText()
 	{
 		// corpus/cynefin/stm-cynefin-theme-sizes: mermaid.js's title is 122 pixels high.
@@ -180,7 +180,7 @@ public class CynefinRenderTests
 		layout.Items[0].Fill.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAttributeOutputWritesTheCascadeAndDrawsTheArrowheads()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Transitions, new RenderOptions { Output = SvgOutput.Attributes }));
@@ -190,18 +190,18 @@ public class CynefinRenderTests
 		svg.Should().Contain("class=\"cynefinCliff\" d=\"M400,300 C424,360 364,465 412,525 C376,555 407.2,585 400,600\" fill=\"none\" stroke=\"#8b0000\" stroke-width=\"4\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAccessibilityTextIsWrittenAgainWithoutIds()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("cynefin-beta\n  accTitle: Map\n  accDescr: Tasks by domain\n"));
 		svg.Should().Contain("<g/><title>Map</title><desc>Tasks by domain</desc><g transform=\"translate(40, 40)\">", $"{svg}");
 	}
 
-	[Test]
-	[Arguments("calm")]
-	[Arguments("paper-dark")]
-	[Arguments("scheme-zinc-light")]
-	[Arguments("scheme-one-dark")]
+	[VerifyTest]
+	[Row("calm")]
+	[Row("paper-dark")]
+	[Row("scheme-zinc-light")]
+	[Row("scheme-one-dark")]
 	public void StmsLooksColourTheDomains(string look)
 	{
 		var svg = Mermaid.Default.RenderSvg("cynefin-beta\n  complex\n    \"a\"\n", new RenderOptions { Look = look });

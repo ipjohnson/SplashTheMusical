@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class RailroadWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesTheRailroadNotation()
 	{
 		var document = new RailroadBuilder(RailroadNotation.Railroad, "Numbers")
@@ -18,7 +18,7 @@ public class RailroadWriterTests
 			+ "digit = choice(terminal(\"0\"), terminal(\"1\")) ;\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesEbnf()
 	{
 		var document = new RailroadBuilder(RailroadNotation.Ebnf)
@@ -37,7 +37,7 @@ public class RailroadWriterTests
 			+ "r = a, \"b\" | ( c | d ), ( e, f ) | ( g | h ) | [ i | j ] | { k } | ( l | m )+ | n+ - ( o+ ) | p - ? any q ?+ ;\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesAbnf()
 	{
 		var document = new RailroadBuilder(RailroadNotation.Abnf, "\"q\"")
@@ -57,7 +57,7 @@ public class RailroadWriterTests
 		Mermaid.Default.Write(Mermaid.Default.Parse(written)).Should().Be(written);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesPeg()
 	{
 		var document = new RailroadBuilder(RailroadNotation.Peg, "Lists")
@@ -75,14 +75,14 @@ public class RailroadWriterTests
 		Mermaid.Default.Write(Mermaid.Default.Parse(written)).Should().Be(written);
 	}
 
-	[Test]
-	[Arguments("a  b", "title \"a \\ b\"")]
-	[Arguments("x", "title x")]
-	[Arguments("", "title")]
-	[Arguments(" x", "title \" x\"")]
-	[Arguments("\"q\"", "title \"\\\"q\\\"\"")]
-	[Arguments("a %% b", "title \"a %\\% b\"")]
-	[Arguments("a\tb\nc", "title \"a\\tb\\nc\"")]
+	[VerifyTest]
+	[Row("a  b", "title \"a \\ b\"")]
+	[Row("x", "title x")]
+	[Row("", "title")]
+	[Row(" x", "title \" x\"")]
+	[Row("\"q\"", "title \"\\\"q\\\"\"")]
+	[Row("a %% b", "title \"a %\\% b\"")]
+	[Row("a\tb\nc", "title \"a\\tb\\nc\"")]
 	public void WritesATitleThatReadsBack(string title, string line)
 	{
 		var document = new RailroadBuilder(RailroadNotation.Railroad, title).Build();
@@ -93,7 +93,7 @@ public class RailroadWriterTests
 		((RailroadDocument)Mermaid.Default.Parse(written)).DiagramTitle.Should().Be(title);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EscapesStrings()
 	{
 		var document = new RailroadBuilder(RailroadNotation.Ebnf).Rule("r", Terminal("a\"b\\c\nd%%{e} style: #f;")).Build();
@@ -104,7 +104,7 @@ public class RailroadWriterTests
 		((RailroadTerminal)((RailroadDocument)Mermaid.Default.Parse(written)).Rules[0].Definition).Value.Should().Be("a\"b\\c\nd%%{e} style: #f;");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesWhatDoesNotReadBack()
 	{
 		Refused(new RailroadBuilder().Rule("r", Sequence(Terminal("a"))).Build());
@@ -137,7 +137,7 @@ public class RailroadWriterTests
 		Refused(new RailroadBuilder(RailroadNotation.Peg).Rule("titles", Terminal("a")).Build());
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesWhatTheParserReads()
 	{
 		const string Source = "railroad-ebnf-beta\ntitle Edge cases\nrule ::= ? letters ? , other-rule? x* y+ ;\nexcept = a - b c ;\ngroup = ( a | b ) [ c ] { d } ;\n";

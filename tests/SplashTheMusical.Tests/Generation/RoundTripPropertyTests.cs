@@ -12,15 +12,15 @@ public class RoundTripPropertyTests
 	/// <summary>The documents each generator checks in the default test run. <c>CsCheck_Iter</c> in the environment sets another count.</summary>
 	public const int Iterations = 10_000;
 
-	[Test]
-	[MethodDataSource(typeof(DocumentGenerators), nameof(DocumentGenerators.Names))]
+	[VerifyTest]
+	[RowSource(nameof(DocumentGenerators.Names), MemberType = typeof(DocumentGenerators))]
 	public void RandomDocumentsRoundTrip(string generator) =>
 		DocumentGenerators.Named(generator).Documents.Sample(
-			AssertRoundTrips,
+			document => AssertRoundTrips(document),
 			iter: Environment.GetEnvironmentVariable("CsCheck_Iter") is null ? Iterations : -1,
 			print: Print);
 
-	[Test]
+	[VerifyTest]
 	public void EveryCoreModuleHasAGenerator()
 	{
 		var types = new HashSet<string>(StringComparer.Ordinal);
@@ -40,13 +40,11 @@ public class RoundTripPropertyTests
 		var written = Mermaid.Default.Write(document);
 		if (!Mermaid.Default.TryParse(written, out var again, out var diagnostics, WithoutDeadline))
 		{
-			throw new InvalidOperationException($"The written text did not parse: {string.Join("; ", diagnostics)}");
+			Fail($"The written text did not parse: {string.Join("; ", diagnostics)}");
 		}
 
-		if (DocumentDump.FirstDifference(DocumentDump.Lines(document), DocumentDump.Lines(again!)) is { } difference)
-		{
-			throw new InvalidOperationException("The written text reads back as another document:\n" + difference);
-		}
+		DocumentDump.FirstDifference(DocumentDump.Lines(document), DocumentDump.Lines(again!))
+			.Should().BeNull("the written text reads back as the same document");
 	}
 
 	/// <summary>The written text, or why it could not be written.</summary>

@@ -10,7 +10,7 @@ public class ComparerTests
 		"canvas\t0\t0\t64\t112"
 	);
 
-	[Test]
+	[VerifyTest]
 	public void TheStubFailsEveryLevelOfEveryCaseTheOracleAcceptsAndMatchesEveryCaseItRefuses()
 	{
 		var results = CorpusComparison.Run(CorpusCheck.CorpusRoot, new StubFactsProvider());
@@ -34,7 +34,7 @@ public class ComparerTests
 		results.Any(r => r[Level.L0].Outcome == Outcome.Fail).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AProviderThatWritesTheOracleFactsPassesEveryLevelOfEveryCase()
 	{
 		var corpus = CorpusCheck.CorpusRoot;
@@ -51,7 +51,7 @@ public class ComparerTests
 		wrong.Should().BeEmpty($"{string.Join('\n', wrong)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachLevelReportsTheLinesThatAreMissingAndExtra()
 	{
 		var actual = Oracle with
@@ -77,7 +77,7 @@ public class ComparerTests
 		);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASourceOnlyTheOracleAcceptsFailsEveryLevel()
 	{
 		var result = Comparer.Compare("flowchart/x", Oracle, CaseFacts.Refused("no"));

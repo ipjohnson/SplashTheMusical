@@ -8,7 +8,7 @@ namespace SplashTheMusical.Conformance;
 /// </summary>
 public class VennCorpusTests
 {
-	[Test]
+	[VerifyTest]
 	public void VennCasesPassL2AndL3OrTheLedgerSaysWhy()
 	{
 		var problems = new List<string>();

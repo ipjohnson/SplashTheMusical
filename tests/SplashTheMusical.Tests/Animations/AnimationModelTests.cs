@@ -25,7 +25,7 @@ public class AnimationModelTests
 		  API-->>Client: 200 OK
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void ResolvesTheDesignsExample()
 	{
 		var animation = Animate(
@@ -81,7 +81,7 @@ public class AnimationModelTests
 		});
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADocumentWithoutABlockParsesAsBefore()
 	{
 		var document = Mermaid.Default.Parse("---\ntitle: T\n---\n" + Flowchart);
@@ -97,7 +97,7 @@ public class AnimationModelTests
 		plain.Animation.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheWriterKeepsTheBlock()
 	{
 		var source = Source(
@@ -118,10 +118,10 @@ public class AnimationModelTests
 		again.Animation.Loop.Should().BeTrue();
 	}
 
-	[Test]
-	[Arguments("opacity", "0.25", AnimationProperty.Opacity)]
-	[Arguments("scale", "1.5", AnimationProperty.Scale)]
-	[Arguments("stroke-width", "3", AnimationProperty.StrokeWidth)]
+	[VerifyTest]
+	[Row("opacity", "0.25", AnimationProperty.Opacity)]
+	[Row("scale", "1.5", AnimationProperty.Scale)]
+	[Row("stroke-width", "3", AnimationProperty.StrokeWidth)]
 	public void ReadsANumberProperty(string property, string value, AnimationProperty expected)
 	{
 		var track = OneTrack($"target: A\n{property}:\n  - {{ at: 1s, value: {value} }}");
@@ -129,7 +129,7 @@ public class AnimationModelTests
 		track.Keyframes.Single().Value.Should().Be(new AnimationNumber(double.Parse(value, System.Globalization.CultureInfo.InvariantCulture)));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTranslate()
 	{
 		var track = OneTrack("target: A\ntranslate:\n  - { at: 0s, value: [0, -10.5] }");
@@ -137,19 +137,19 @@ public class AnimationModelTests
 		track.Keyframes[0].Value.Should().Be(new AnimationPoint(0, -10.5));
 	}
 
-	[Test]
-	[Arguments("fill", "A", "\"#d33\"", "#dd3333")]
-	[Arguments("fill", "A", "\"rgba(255, 0, 0, 0.5)\"", "#ff000080")]
-	[Arguments("fill", "A", "red", "#ff0000")]
-	[Arguments("stroke", "e1", "inherit", "inherit")]
-	[Arguments("stroke", "e1", "\"hsl(120, 100%, 25%)\"", "#008000")]
+	[VerifyTest]
+	[Row("fill", "A", "\"#d33\"", "#dd3333")]
+	[Row("fill", "A", "\"rgba(255, 0, 0, 0.5)\"", "#ff000080")]
+	[Row("fill", "A", "red", "#ff0000")]
+	[Row("stroke", "e1", "inherit", "inherit")]
+	[Row("stroke", "e1", "\"hsl(120, 100%, 25%)\"", "#008000")]
 	public void ReadsAColour(string property, string target, string value, string expected)
 	{
 		var track = OneTrack($"target: {target}\n{property}:\n  - {{ at: 0s, value: {value} }}");
 		track.Keyframes[0].Value.Should().Be(new AnimationColor(expected));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsDash()
 	{
 		var track = OneTrack("target: e1\ndash:\n  - at: 0s\n    value: { pattern: [9, 5], offset: 0 }\n  - at: 1s\n    value: { pattern: [9, 5], offset: -14 }");
@@ -157,7 +157,7 @@ public class AnimationModelTests
 		track.Keyframes[1].Value.Should().Be(new AnimationDash([9, 5], -14));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTravelWithItsDefaults()
 	{
 		var dot = OneTrack("target: e1\ntravel: { begin: 1s, dur: 2s, dot: true }");
@@ -174,18 +174,18 @@ public class AnimationModelTests
 		until.Travel!.Highlight.Should().Be(new AnimationHighlight(6, 0.4, Seconds(1.5)));
 	}
 
-	[Test]
-	[Arguments("1.5s", 1.5)]
-	[Arguments("1500ms", 1.5)]
-	[Arguments("0s", 0)]
-	[Arguments("12ms", 0.012)]
-	[Arguments("first.begin", 2)]
-	[Arguments("first.end", 3)]
-	[Arguments("first.end + 0.5s", 3.5)]
-	[Arguments("first.end+250ms", 3.25)]
-	[Arguments("first.end - 1s", 2)]
-	[Arguments("first.end - 1500ms", 1.5)]
-	[Arguments("B.end + 1s", 5)]
+	[VerifyTest]
+	[Row("1.5s", 1.5)]
+	[Row("1500ms", 1.5)]
+	[Row("0s", 0)]
+	[Row("12ms", 0.012)]
+	[Row("first.begin", 2)]
+	[Row("first.end", 3)]
+	[Row("first.end + 0.5s", 3.5)]
+	[Row("first.end+250ms", 3.25)]
+	[Row("first.end - 1s", 2)]
+	[Row("first.end - 1500ms", 1.5)]
+	[Row("B.end + 1s", 5)]
 	public void ResolvesATime(string at, double seconds)
 	{
 		var animation = Animate(
@@ -206,7 +206,7 @@ public class AnimationModelTests
 		animation.Tracks[2].Keyframes[0].At.Should().Be(Seconds(seconds));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ResolvesAChainOfReferencesInAnyOrder()
 	{
 		var animation = Animate(
@@ -228,14 +228,14 @@ public class AnimationModelTests
 		animation.Duration.Should().Be(Seconds(3));
 	}
 
-	[Test]
-	[Arguments("linear", 0, 0, 1, 1)]
-	[Arguments("ease", 0.25, 0.1, 0.25, 1)]
-	[Arguments("ease-in", 0.42, 0, 1, 1)]
-	[Arguments("ease-out", 0, 0, 0.58, 1)]
-	[Arguments("ease-in-out", 0.42, 0, 0.58, 1)]
-	[Arguments("cubic-bezier(0.1, 0.7, 1.0, -0.1)", 0.1, 0.7, 1, -0.1)]
-	[Arguments("cubic-bezier(0,1.5,1,0)", 0, 1.5, 1, 0)]
+	[VerifyTest]
+	[Row("linear", 0, 0, 1, 1)]
+	[Row("ease", 0.25, 0.1, 0.25, 1)]
+	[Row("ease-in", 0.42, 0, 1, 1)]
+	[Row("ease-out", 0, 0, 0.58, 1)]
+	[Row("ease-in-out", 0.42, 0, 0.58, 1)]
+	[Row("cubic-bezier(0.1, 0.7, 1.0, -0.1)", 0.1, 0.7, 1, -0.1)]
+	[Row("cubic-bezier(0,1.5,1,0)", 0, 1.5, 1, 0)]
 	public void ReadsAnEase(string ease, double x1, double y1, double x2, double y2)
 	{
 		var track = OneTrack($"target: A\nopacity:\n  - at: 0s\n    value: 0\n  - at: 1s\n    value: 1\n    ease: \"{ease}\"");
@@ -243,15 +243,15 @@ public class AnimationModelTests
 		track.Keyframes[0].Ease.Should().Be(AnimationEase.Linear);
 	}
 
-	[Test]
-	[Arguments("A", "A:Node")]
-	[Arguments("S", "S:Group")]
-	[Arguments("e2", "e2:Edge")]
-	[Arguments("class:hot", "B:Node C:Node")]
-	[Arguments("nodes", "A:Node B:Node C:Node D:Node")]
-	[Arguments("edges", "e1:Edge e2:Edge L_C_D_0:Edge")]
-	[Arguments("C-->D", "L_C_D_0:Edge")]
-	[Arguments("A --> B", "e1:Edge")]
+	[VerifyTest]
+	[Row("A", "A:Node")]
+	[Row("S", "S:Group")]
+	[Row("e2", "e2:Edge")]
+	[Row("class:hot", "B:Node C:Node")]
+	[Row("nodes", "A:Node B:Node C:Node D:Node")]
+	[Row("edges", "e1:Edge e2:Edge L_C_D_0:Edge")]
+	[Row("C-->D", "L_C_D_0:Edge")]
+	[Row("A --> B", "e1:Edge")]
 	public void ResolvesAFlowchartTarget(string target, string elements)
 	{
 		var track = OneTrack($"target: \"{target}\"\nopacity: [{{ at: 0s, value: 1 }}]");
@@ -259,14 +259,14 @@ public class AnimationModelTests
 		track.Target.Should().Be(target);
 	}
 
-	[Test]
-	[Arguments("Client", "Client:Participant")]
-	[Arguments("Auth", "Auth:Participant")]
-	[Arguments("msg:1", "msg:1:Message")]
-	[Arguments("msg:4", "msg:4:Message")]
-	[Arguments("nodes", "Client:Participant API:Participant Auth:Participant")]
-	[Arguments("edges", "msg:1:Message msg:2:Message msg:3:Message msg:4:Message")]
-	[Arguments("API-->Auth", "msg:2:Message")]
+	[VerifyTest]
+	[Row("Client", "Client:Participant")]
+	[Row("Auth", "Auth:Participant")]
+	[Row("msg:1", "msg:1:Message")]
+	[Row("msg:4", "msg:4:Message")]
+	[Row("nodes", "Client:Participant API:Participant Auth:Participant")]
+	[Row("edges", "msg:1:Message msg:2:Message msg:3:Message msg:4:Message")]
+	[Row("API-->Auth", "msg:2:Message")]
 	public void ResolvesASequenceTarget(string target, string elements)
 	{
 		var animation = Animate($"tracks:\n  - target: \"{target}\"\n    opacity: [{{ at: 0s, value: 1 }}]", Sequence);
@@ -274,7 +274,7 @@ public class AnimationModelTests
 		string.Join(' ', animation.Tracks[0].Elements.Select(e => $"{e.Id}:{e.Kind}")).Should().Be(elements);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TravelsAlongASequenceMessage()
 	{
 		var animation = Animate(
@@ -300,7 +300,7 @@ public class AnimationModelTests
 		});
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADocumentWithoutMarksHasOneStepTheWholeCycle()
 	{
 		var animation = Animate("loop: true\nhold: 2s\ntracks:\n  - target: A\n    opacity: [{ at: 0s, value: 0 }, { at: 4s, value: 1 }]", Flowchart);
@@ -310,7 +310,7 @@ public class AnimationModelTests
 		animation.Duration.Should().Be(Seconds(4));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MarksGiveStepsInTimeOrderWithoutGaps()
 	{
 		var animation = Animate(
@@ -333,7 +333,7 @@ public class AnimationModelTests
 		});
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheLastMarkEndsTheCycleWhenNoTrackRunsAfterIt()
 	{
 		var animation = Animate(
@@ -344,7 +344,7 @@ public class AnimationModelTests
 		animation.Steps[1].End.Should().Be(Seconds(2));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AStepDurationSetsTheHoldOfATrackDocument()
 	{
 		var animation = Animate("stepDuration: 0.8s\ntracks:\n  - target: A\n    opacity: [{ at: 0s, value: 0 }]", Flowchart);
@@ -353,7 +353,7 @@ public class AnimationModelTests
 		animation.Intro.Should().Be(TimeSpan.Zero);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APresetNameParsesWithoutProblems()
 	{
 		var animation = Mermaid.Default.Parse("---\nanimation: build\n---\n" + Flowchart).Animation!;

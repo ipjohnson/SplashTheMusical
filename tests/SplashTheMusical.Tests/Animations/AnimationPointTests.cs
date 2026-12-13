@@ -27,7 +27,7 @@ public class AnimationPointTests
 		  "Rats" : 15
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void OnlyRingsTheNodeInTheRolesColourForTheWholeAnimation()
 	{
 		var animation = Animate("preset: point\nonly: [Orders DB]\nas: fail", Orders);
@@ -41,7 +41,7 @@ public class AnimationPointTests
 			"DB scale 0s=1, 1s=1.05/ease-in-out, 2s=1/ease-in-out, 3s=1.05/ease-in-out, 4s=1/ease-in-out");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OnlyLightsALinkAsAPathDoes()
 	{
 		var animation = Animate("preset: point\nonly: [API1-->DB, Client]", Orders);
@@ -56,7 +56,7 @@ public class AnimationPointTests
 			"Client scale 0s=1, 1s=1.05/ease-in-out, 2s=1/ease-in-out, 3s=1.05/ease-in-out, 4s=1/ease-in-out");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PathLightsTheRoutesLinksAndRunsASheenAlongThem()
 	{
 		var animation = Animate("preset: point\npath: Balancer -> API 1 -> Orders DB\nas: warn", Orders);
@@ -73,7 +73,7 @@ public class AnimationPointTests
 			"API1-->DB travel 3s+1s until 4s");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APathOfNamesLightsTheSameRoute()
 	{
 		var route = Animate("preset: point\npath: Balancer -> API 1 -> Orders DB", Orders);
@@ -83,7 +83,7 @@ public class AnimationPointTests
 		Lines(names).Should().Equal(Lines(route));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATargetThatNamesNothingIsReportedAtItsPlace()
 	{
 		var animation = Animate("preset: point\nonly: [Orders DB, Ordrs]", Orders);
@@ -95,7 +95,7 @@ public class AnimationPointTests
 		animation.Tracks.Select(t => t.Target).Distinct().Should().Equal(["DB"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PointWithoutATargetOnAFlowchartAsksForOneAndAnimatesNothing()
 	{
 		var word = Mermaid.Default.Parse("---\nanimation: point\n---\n" + Orders + "\n").Animation!;
@@ -111,7 +111,7 @@ public class AnimationPointTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OnAPiePointStillPullsTheBiggestSliceOut()
 	{
 		var animation = Mermaid.Default.Parse("---\nanimation: point\n---\n" + Pets + "\n").Animation!;
@@ -122,7 +122,7 @@ public class AnimationPointTests
 		animation.Tracks[0].Keyframes.Single().Value.Should().Be(new AnimationRoleValue(AnimationRole.Info));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OnAPieAsReplacesThePicksRoleAndOnlyReplacesThePick()
 	{
 		var role = Animate("preset: point\nas: ok", Pets);
@@ -136,7 +136,7 @@ public class AnimationPointTests
 		named.Tracks.Select(t => t.Target).Distinct().Should().Equal(["slice:3"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AsAppliesOnlyToAPoint()
 	{
 		var walk = Animate("preset: walk\nas: fail", Orders);
@@ -153,7 +153,7 @@ public class AnimationPointTests
 		wrong.Problems.Single().Message.Should().Be("'bad' is not a role of the preset point: write ok, fail, warn or info");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FromDoesNotApplyToAPoint()
 	{
 		var animation = Animate("preset: point\nonly: Client\nfrom: Balancer", Orders);
@@ -164,7 +164,7 @@ public class AnimationPointTests
 		animation.Tracks.Select(t => t.Target).Distinct().Should().Equal(["Client"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ExpandWritesTheNamedHighlightsAsTracks()
 	{
 		var expanded = Mermaid.Default.ExpandAnimation(Source("preset: point\nonly: [Orders DB]\nas: fail", Orders));

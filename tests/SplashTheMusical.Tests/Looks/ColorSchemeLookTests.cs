@@ -58,7 +58,7 @@ public class ColorSchemeLookTests
 
 	private static readonly string[] StatusNames = ["idle", "active", "done", "blocked"];
 
-	[Test]
+	[VerifyTest]
 	public void TwoColoursDrawEveryTypeInColoursOfTheirOwnInBothOutputs()
 	{
 		var stylesheet = new Mermaid(new MermaidOptions { Look = Light.Name }, looks: [Light]);
@@ -79,7 +79,7 @@ public class ColorSchemeLookTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryMermaidKnowsTheBuiltInSchemesByName()
 	{
 		var names = ColorSchemeLook.BuiltIn.Select(l => l.Name).ToList();
@@ -96,7 +96,7 @@ public class ColorSchemeLookTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LabelTextHasAContrastOfFourAndAHalfOnItsFillInEveryScheme()
 	{
 		var problems = new List<string>();
@@ -129,7 +129,7 @@ public class ColorSchemeLookTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheFourClassesAreToldApartInEveryScheme()
 	{
 		var problems = new List<string>();
@@ -156,7 +156,7 @@ public class ColorSchemeLookTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheClassesStyleNodesThatHaveNoClassDef()
 	{
 		var mermaid = new Mermaid(looks: [Light]);
@@ -172,7 +172,7 @@ public class ColorSchemeLookTests
 			.Should().NotContain(Rgb(done));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TwoSchemesAndTheMermaidJsLookFromOneInstanceKeepTheirOwnColours()
 	{
 		var mermaid = new Mermaid(looks: [Light]);
@@ -215,7 +215,7 @@ public class ColorSchemeLookTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AHostsLookReplacesABuiltInSchemeOfItsName()
 	{
 		var own = new ColorSchemeLook("scheme-nord", new ColorScheme("#ffffff", "#000000"));
@@ -225,7 +225,7 @@ public class ColorSchemeLookTests
 		Mermaid.Default.ResolveStyles("flowchart-v2", new RenderOptions { Look = own.Name }).Config.ThemeVariables!["background"]!.String.Should().Be("#2e3440");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheConfigsThemeVariablesWinOverTheSchemes()
 	{
 		var mermaid = new Mermaid(looks: [Light]);
@@ -237,7 +237,7 @@ public class ColorSchemeLookTests
 		variables["mainBkg"]!.String.Should().Be(Variable(Light, "mainBkg"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AColourAThemeVariableCouldNotHoldIsRefused()
 	{
 		foreach (var color in new[] { "", "notacolor", "#12", "red;stroke:blue", "url(#x)", "rgba(0, 0, 0, 0.5)", "transparent" })
@@ -253,7 +253,7 @@ public class ColorSchemeLookTests
 			.Themes.GetThemeVariables("named", null)["background"]!.String.Should().Be("#ffffff");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheBuiltInSchemesKeepMermaidersColours()
 	{
 		var nord = ColorSchemeLook.BuiltIn.Single(l => l.Name == "scheme-nord").Colors;

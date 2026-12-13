@@ -15,7 +15,7 @@ public class DagreOrderReplayTests
 {
 	private const int MaxReported = 20;
 
-	[Test]
+	[VerifyTest]
 	public void OrdersMatchEveryRecordedLayout()
 	{
 		var layouts = 0;

@@ -6,7 +6,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// <summary><see cref="JourneyGenerator"/> reaches every statement, every form of a task's data and the text it holds.</summary>
 public class JourneyGeneratorTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReachesEveryStatementAndTaskForm()
 	{
 		var seen = new HashSet<string>(StringComparer.Ordinal);

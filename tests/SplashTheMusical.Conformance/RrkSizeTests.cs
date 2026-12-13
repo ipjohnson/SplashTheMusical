@@ -44,7 +44,7 @@ public sealed class RrkSizeTests
 		"class/fuzz-6f220ee96d5de966",
 	];
 
-	[Test]
+	[VerifyTest]
 	public void EveryFlatCallHasElksNodeSizesPortPositionsAndMargins()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
@@ -103,11 +103,11 @@ public sealed class RrkSizeTests
 		return cases;
 	}
 
-	[Test]
-	[Arguments("class/fuzz-123fb30a7756c89b")]
-	[Arguments("class/fuzz-19b221aa64829d0f")]
-	[Arguments("class/fuzz-47c5685bbbc1348e")]
-	[Arguments("class/fuzz-6f220ee96d5de966")]
+	[VerifyTest]
+	[Row("class/fuzz-123fb30a7756c89b")]
+	[Row("class/fuzz-19b221aa64829d0f")]
+	[Row("class/fuzz-47c5685bbbc1348e")]
+	[Row("class/fuzz-6f220ee96d5de966")]
 	public void TheClassOfANamespaceOfTheSameIdIsSized60By110(string name)
 	{
 		SameIdClasses.Should().Contain(name);

@@ -21,7 +21,7 @@ public class AnimationChartsTests
 
 	private static readonly RenderOptions Attributes = new() { Output = SvgOutput.Attributes };
 
-	[Test]
+	[VerifyTest]
 	public void APiesSlicesAreNamedByLabelOrNumberAndItsAutoPullsTheBiggestOut()
 	{
 		var named = Animate("steps:\n  - show: Cats\n  - show: slice:3", Corpus(Pie));
@@ -51,7 +51,7 @@ public class AnimationChartsTests
 		unknown.Suggestion.Should().Be("Cats");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APiesSliceAndItsPercentageAreItsLayers()
 	{
 		var animated = Render("animation:\n  steps:\n    - show: Cats", Pie);
@@ -61,7 +61,7 @@ public class AnimationChartsTests
 		Hidden(XDocument.Parse(SvgDocuments.Checked(animated.FrameAt(TimeSpan.Zero)))).Should().Equal(["17%"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AQuadrantsAutoRingsThePointNearestTheTopRight()
 	{
 		var auto = Animate("preset: auto", Corpus(Quadrant));
@@ -80,7 +80,7 @@ public class AnimationChartsTests
 		string.Concat(animated.Layers.Where(l => l.Id == "point:6").Select(l => l.Svg)).Should().Contain("Campaign F");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ARadarsCurvesAreNamedByNameLabelOrNumberAndItsAutoBreathesTheWidest()
 	{
 		var named = Animate("steps:\n  - show: b\n  - show: Restaurant A\n  - show: curve:3", Corpus(Radar));
@@ -96,7 +96,7 @@ public class AnimationChartsTests
 		lowest.Tracks.Where(t => t.Property == AnimationProperty.Role).Select(t => t.Elements.Single().Id).Should().Equal(["curve:3", "curve:4"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnXyChartsBarsAreNamedByCategoryOrNumberAndItsAutoRingsTheBiggest()
 	{
 		var named = Animate("steps:\n  - show: mar\n  - show: bar:4..bar:5\n  - show: line:1", Corpus(XyChart));
@@ -117,7 +117,7 @@ public class AnimationChartsTests
 		build.Tracks.Last().Property.Should().Be(AnimationProperty.Opacity);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SetGrowsABarFromTheValueItShows()
 	{
 		var animation = Animate("steps:\n  - set: { bar: jul, value: 6000 }\n  - set: { bar: jul, value: 9000 }", Corpus(XyChart));
@@ -133,7 +133,7 @@ public class AnimationChartsTests
 		Mermaid.Default.Parse(expanded).Animation!.Tracks.Single().Keyframes.Should().Equal(Animate("steps:\n  - set: { bar: jul, value: 6000 }", Corpus(XyChart)).Tracks.Single().Keyframes);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASetThatNamesNoBarOrRunsOnAnotherTypeIsAProblem()
 	{
 		var line = Animate("steps:\n  - set: { bar: line:1, value: 3 }", Corpus(XyChart)).Problems.Single();
@@ -149,7 +149,7 @@ public class AnimationChartsTests
 		pie.Message.Should().StartWith("value grows the bars of an XY chart");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheFramesOfASetGrowTheBarAndShowItsValue()
 	{
 		const string Block = "animation:\n  steps:\n    - set: { bar: jul, value: 6000 }\n    - set: { bar: jul, value: 11000 }";
@@ -179,11 +179,11 @@ public class AnimationChartsTests
 		stylesheet.Should().Contain("stm-message-draw");
 	}
 
-	[Test]
-	[Arguments(Pie)]
-	[Arguments(Quadrant)]
-	[Arguments(Radar)]
-	[Arguments(XyChart)]
+	[VerifyTest]
+	[Row(Pie)]
+	[Row(Quadrant)]
+	[Row(Radar)]
+	[Row(XyChart)]
 	public void BothOutputsPlayEachFormAndTheLayersStackToTheStill(string corpusCase)
 	{
 		foreach (var block in Blocks(corpusCase))

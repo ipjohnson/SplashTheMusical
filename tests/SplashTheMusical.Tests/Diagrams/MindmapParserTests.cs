@@ -8,7 +8,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// </summary>
 public class MindmapParserTests
 {
-	[Test]
+	[VerifyTest]
 	public void BuildsTheTreeFromTheIndentation()
 	{
 		var document = Parse("""
@@ -30,7 +30,7 @@ public class MindmapParserTests
 		root.Children[1].Class.Should().Be("warm cozy");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsEachShapeFromItsOpeningBracketAndRoundedOnlyWithALoneClose()
 	{
 		var root = Parse("""
@@ -52,7 +52,7 @@ public class MindmapParserTests
 			MindmapShape.Hexagon, MindmapShape.Default, MindmapShape.Cloud, MindmapShape.Circle]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTheLevelsOfUnevenIndentation()
 	{
 		var root = Parse("mindmap\n  root\n          deep first\n      shallower sibling\n        its child\n    shallowest sibling\n").Root!;
@@ -61,7 +61,7 @@ public class MindmapParserTests
 		root.Children[1].Children.Single().Level.Should().Be(6);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsQuotedAndMarkdownLabelsWithoutTheirQuotes()
 	{
 		var root = Parse("mindmap\n  r(\"a ) b\")\n    g[\"`Markdown **string**`\"]\n    [Two\n  lines]\n    entity #quot; code\n").Root!;
@@ -70,7 +70,7 @@ public class MindmapParserTests
 		root.Children.Select(c => c.Label).Should().Equal(["Markdown **string**", "Two\n  lines", "entity #quot; code"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheLastIconAndClassOfANodeWin()
 	{
 		var node = Parse("mindmap\n  root\n  ::icon(a)\n  :::b\n  ::ICON(c)\n  :::  d e  \n  ::icon()\n").Root!;
@@ -78,44 +78,44 @@ public class MindmapParserTests
 		(node.Icon, node.Class).Should().Be(("c", "  d e  "));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEmptyMindmapHasNoRoot()
 	{
 		Parse("mindmap\n").Root.Should().BeNull();
 	}
 
-	[Test]
-	[Arguments("mindmap\n  root\n", true)]
-	[Arguments("mindmap", false)]
-	[Arguments("mindmap\n", true)]
-	[Arguments("mindmap root\n   child\n", true)]
-	[Arguments("mindmap\n::icon(x)\nroot\n", false)]
-	[Arguments("mindmap\n  :::c\n  root\n", false)]
-	[Arguments("mindmap\nroot\n  a\n    b\n  c\nd\n", false)]
-	[Arguments("mindmap\n    root\n  x\n", false)]
-	[Arguments("mindmap\n    root\n    fakeRoot\n", false)]
-	[Arguments("mindmap\n  root[\"a\" b]\n", false)]
-	[Arguments("mindmap\n  root[]\n", false)]
-	[Arguments("mindmap\n  root[\"\"]\n", false)]
-	[Arguments("mindmap\n  a{b}\n", false)]
-	[Arguments("mindmap\n  root\n    a}b\n", false)]
-	[Arguments("mindmap\n  root[a}b]\n", false)]
-	[Arguments("mindmap\n  Mindmap\n", false)]
-	[Arguments("mindmap\n  mindmapping\n", true)]
-	[Arguments("mindmap\n  root[\"`a\"]\n", false)]
-	[Arguments("mindmap\n  root\n    a -) b\n", false)]
-	[Arguments("mindmap\n  root\n  ::icon(abc\n", false)]
-	[Arguments("mindmap\n  root(a) %% c\n    child\n", true)]
-	[Arguments("mindmap\n  root %% not a comment\n", true)]
-	[Arguments("mindmap\n  r\n    \n    a\n", true)]
-	[Arguments("mindmap\n\troot\n\t\tchild\n", true)]
-	[Arguments("mindmap\n  r\n    ::x\n", true)]
+	[VerifyTest]
+	[Row("mindmap\n  root\n", true)]
+	[Row("mindmap", false)]
+	[Row("mindmap\n", true)]
+	[Row("mindmap root\n   child\n", true)]
+	[Row("mindmap\n::icon(x)\nroot\n", false)]
+	[Row("mindmap\n  :::c\n  root\n", false)]
+	[Row("mindmap\nroot\n  a\n    b\n  c\nd\n", false)]
+	[Row("mindmap\n    root\n  x\n", false)]
+	[Row("mindmap\n    root\n    fakeRoot\n", false)]
+	[Row("mindmap\n  root[\"a\" b]\n", false)]
+	[Row("mindmap\n  root[]\n", false)]
+	[Row("mindmap\n  root[\"\"]\n", false)]
+	[Row("mindmap\n  a{b}\n", false)]
+	[Row("mindmap\n  root\n    a}b\n", false)]
+	[Row("mindmap\n  root[a}b]\n", false)]
+	[Row("mindmap\n  Mindmap\n", false)]
+	[Row("mindmap\n  mindmapping\n", true)]
+	[Row("mindmap\n  root[\"`a\"]\n", false)]
+	[Row("mindmap\n  root\n    a -) b\n", false)]
+	[Row("mindmap\n  root\n  ::icon(abc\n", false)]
+	[Row("mindmap\n  root(a) %% c\n    child\n", true)]
+	[Row("mindmap\n  root %% not a comment\n", true)]
+	[Row("mindmap\n  r\n    \n    a\n", true)]
+	[Row("mindmap\n\troot\n\t\tchild\n", true)]
+	[Row("mindmap\n  r\n    ::x\n", true)]
 	public void AcceptsAndRefusesAsMermaidDoes(string source, bool accepted)
 	{
 		Mermaid.Default.TryParse(source, out _, out var diagnostics).Should().Be(accepted, string.Join("; ", diagnostics));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NamesTheNodeWithoutAParent()
 	{
 		Mermaid.Default.TryParse("mindmap\n  root\n  second\n", out _, out var diagnostics).Should().BeFalse();
@@ -124,7 +124,7 @@ public class MindmapParserTests
 		diagnostics.Single().Line.Should().Be(3);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesATreeDeeperThanTheLimit()
 	{
 		var source = "mindmap\n" + string.Concat(Enumerable.Range(0, 5).Select(i => new string(' ', i + 1) + "n\n"));

@@ -16,7 +16,7 @@ public sealed class RrkBoxTests
 		"flowchart/e2e-flowchart-nightly-check-elk-container-algorithms-elk-subgraph-with-box-algorithm",
 	];
 
-	[Test]
+	[VerifyTest]
 	public void EveryCallWithABoxRunHasElksNumbers()
 	{
 		var problems = new List<string>();
@@ -35,7 +35,7 @@ public sealed class RrkBoxTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANumberOffElksIsReported()
 	{
 		var (_, record) = RrkCall.Records().First(r => r.Name == Expected[0]);

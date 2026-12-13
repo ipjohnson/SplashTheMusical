@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// <summary><see cref="PieGenerator"/> reaches every statement, repeated labels, escaped labels and every kind of value.</summary>
 public class PieGeneratorTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReachesEveryPartOfTheModel()
 	{
 		var seen = new HashSet<string>(StringComparer.Ordinal);

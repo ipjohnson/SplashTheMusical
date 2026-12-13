@@ -44,7 +44,7 @@ public class RequirementRenderTests
 		  checkout_service - satisfies -> payment_req
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void TheDrawingHasTheBoxesMermaidJsDraws()
 	{
 		// corpus/requirement/docs-requirementDiagram-003.boxes.txt.
@@ -69,7 +69,7 @@ public class RequirementRenderTests
 		Math.Abs(viewBox.Height - 458).Should().BeLessThanOrEqualTo(0.01);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheBoxStacksTheTypeTheNameAndTheBodyLines()
 	{
 		var node = Node(Layout(Checkout), "checkout_req");
@@ -88,7 +88,7 @@ public class RequirementRenderTests
 		NotNull(divider.Roughjs);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADividerNeedsABodyLineThatCountsTowardsTheHeight()
 	{
 		// requirementBox does not add the last body line, the verify method or the document reference, to the height it
@@ -110,7 +110,7 @@ public class RequirementRenderTests
 		Dividers(Node(layout, "with_type")).Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ABoldStyleWidensEveryText()
 	{
 		// corpus/requirement/docs-requirementDiagram-009.elk.txt: the class's font-weight is in the label style every
@@ -135,7 +135,7 @@ public class RequirementRenderTests
 		Math.Abs(nodes["test_entity"].Height - 103).Should().BeLessThanOrEqualTo(0.01);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheRendererReadsTheStateConfigsSpacing()
 	{
 		var input = Layout("""
@@ -160,7 +160,7 @@ public class RequirementRenderTests
 		input.Options.RankSep.Should().Be(90);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSvgDrawsTheBoxesTheMarkersAndTheLabelBackgroundsAndPassesTheSanitizer()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("""
@@ -215,7 +215,7 @@ public class RequirementRenderTests
 
 	// The neo look draws the divider as a roughjs polygon 0.001 thick, which the look's rules stroke with the theme's
 	// gradient, as they do the frame.
-	[Test]
+	[VerifyTest]
 	public void TheNeoFrameAndDividerAreRoughjsPathsStrokedWithTheGradient()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("""
@@ -237,7 +237,7 @@ public class RequirementRenderTests
 		svg.Should().Contain("fill-rule=\"evenodd\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AClassDefWritesNoStylesheetRuleOfItsOwn()
 	{
 		var svg = Mermaid.Default.RenderSvg("""

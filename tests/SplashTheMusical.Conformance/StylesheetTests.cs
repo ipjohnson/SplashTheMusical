@@ -24,7 +24,7 @@ public class StylesheetTests
 	/// <see cref="FlowchartStyles.Rules"/> and its classes, which STM's parser must read as mermaid.js's
 	/// <c>getClasses</c> returns them. Every stylesheet must match in full.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void EveryCaseGetsTheOracleStylesheet()
 	{
 		var lines = File.ReadAllLines(Path.Combine(CorpusCheck.CorpusRoot, "styles.txt"));

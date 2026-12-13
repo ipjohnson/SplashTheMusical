@@ -26,7 +26,7 @@ public class JourneyRenderTests
 		      Sit down: 5: Me
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void TheWorkingDayIsPlacedAsMermaidJsPlacesIt()
 	{
 		// corpus/user-journey/docs-userJourney-001: the oracle's boxes and canvas.
@@ -53,7 +53,7 @@ public class JourneyRenderTests
 		Math.Abs(drawing.Title!.Box.Width - 253.647).Should().BeLessThan(0.01);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AJourneyWithoutTasksIsTheLeftMarginWide()
 	{
 		// corpus/user-journey/parser-journey-001 and parser-journey-004.
@@ -68,7 +68,7 @@ public class JourneyRenderTests
 		untitled.Drawing.Title.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALongLegendLinePushesTheTasksRight()
 	{
 		var layout = Layout("""
@@ -91,7 +91,7 @@ public class JourneyRenderTests
 		section.Rect.X.Should().Be(150 + widest);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AWordWiderThanTheLegendIsHyphenatedAndSpacesAreNot()
 	{
 		var word = Layout("---\nconfig:\n  journey:\n    maxLabelWidth: 100\n---\njourney\n  section Test\n    VeryLongWord: 5: Supercalifragilisticexpialidocious\n");
@@ -109,11 +109,11 @@ public class JourneyRenderTests
 	/// A name whose characters after the first hyphen break have no width never fills a legend line, and one with a long
 	/// run of spaces never adds width per word. Each draws inside <see cref="ResourceLimits.Default"/>'s deadline.
 	/// </summary>
-	[Test]
-	[NotInParallel]
-	[Category("Deadline")]
-	[Arguments(40, '́', 7900)]
-	[Arguments(40, ' ', 7900)]
+	[VerifyTest]
+	[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
+	[Trait("Category", "Deadline")]
+	[Row(40, '́', 7900)]
+	[Row(40, ' ', 7900)]
 	public void ALongNameIsWrappedInsideTheDefaultDeadline(int letters, char filler, int fillers)
 	{
 		var name = new string('W', letters) + new string(filler, fillers) + "W";
@@ -129,7 +129,7 @@ public class JourneyRenderTests
 		lines[0].Text.EndsWith('-').Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AScoreThatIsNoNumberDrawsTheFaceAtZero()
 	{
 		// corpus/user-journey/e2e-journey-nightly-check-title-styling: "size: 2rem" puts the face's box at -15.
@@ -138,7 +138,7 @@ public class JourneyRenderTests
 		svg.Should().Contain("<line class=\"mouth\" stroke=\"#666\" x1=\"220\" y1=\"0\" x2=\"230\" y2=\"0\" stroke-width=\"1px\"/>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TasksBeforeTheFirstSectionHaveNoHeader()
 	{
 		var layout = Layout("journey\n  Wake up: 4: Me\n  section Day\n    Work: 2: Me\n");
@@ -147,7 +147,7 @@ public class JourneyRenderTests
 		(parts[1] is JourneySectionPart { Rect.X: 350, Rect.Class: "journey-section section-type-0" }).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheTitleSizeIsWrittenInPixels()
 	{
 		var layout = Layout("---\nconfig:\n  journey:\n    titleColor: '#2900A5'\n    titleFontFamily: Times New Roman\n    titleFontSize: 5rem\n---\njourney\n  title T\n");
@@ -157,7 +157,7 @@ public class JourneyRenderTests
 		Layout("journey\n  title T\n").Drawing.Title!.Fill.Should().BeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSvgHasMermaidJsElementsAndStyles()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(WorkingDay));
@@ -174,7 +174,7 @@ public class JourneyRenderTests
 		svg.Should().Contain("#mermaid line{stroke:#333;}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheOtherTextPlacementsAreByTspanAndByText()
 	{
 		var tspan = SvgDocuments.Checked(Mermaid.Default.RenderSvg("---\nconfig:\n  journey:\n    textPlacement: tspan\n---\njourney\n  section S\n    A<br>B: 5: Me\n"));
@@ -184,7 +184,7 @@ public class JourneyRenderTests
 		old.Should().Contain("<text x=\"225\" y=\"140\" text-anchor=\"middle\" class=\"task\">Task</text>", $"{old}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EntityCodesAreDrawnAsTheirCharacters()
 	{
 		var layout = Layout("journey\n  section A #amp; B\n    Say #quot;hi#quot;: 5: #9829;\n");
@@ -193,7 +193,7 @@ public class JourneyRenderTests
 		layout.Drawing.Legend.Single().Person.Should().Be("♥");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAttributeOutputWritesEveryJourney()
 	{
 		var svg = Mermaid.Default.RenderSvg(WorkingDay, new RenderOptions { Output = SvgOutput.Attributes });

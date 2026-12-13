@@ -20,14 +20,14 @@ public class SugiyamaCorpusTests
 		["layout"] = MermaidValue.FromString(SugiyamaLayoutEngine.LayoutName),
 	});
 
-	[Test]
-	[Category("Deadline")]
-	[Arguments("flowchart")]
-	[Arguments("state")]
-	[Arguments("class")]
-	[Arguments("er")]
-	[Arguments("requirement")]
-	[Arguments("agentflow")]
+	[VerifyTest]
+	[Trait("Category", "Deadline")]
+	[Row("flowchart")]
+	[Row("state")]
+	[Row("class")]
+	[Row("er")]
+	[Row("requirement")]
+	[Row("agentflow")]
 	public void EveryCaseLaysOutWithSugiyama(string type)
 	{
 		var builtIn = new Mermaid(new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited });

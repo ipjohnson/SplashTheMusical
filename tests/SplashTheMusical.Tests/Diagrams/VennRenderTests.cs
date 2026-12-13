@@ -27,7 +27,7 @@ public class VennRenderTests
 		  style Frontend fill:#ff6b6b
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void AreasAndLabelsAreWhereMermaidJsDrawsThem()
 	{
 		// corpus/venn/e2e-venn-nightly-check-13-...: mermaid.js's SVG and boxes.
@@ -55,7 +55,7 @@ public class VennRenderTests
 		Near(Box(layout.Areas[6]), 354.482, 183.776, 91.036, 87.207);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheStylesAreMermaidJssAndVennJss()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Skills));
@@ -72,7 +72,7 @@ public class VennRenderTests
 		svg.Should().Contain("<g transform=\"translate(0, 24)\">");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AStyledUnionIsFilledAndAnInvalidValueKeepsTheOneBefore()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(
@@ -85,7 +85,7 @@ public class VennRenderTests
 		rules.Should().Contain("text.stm-style-5{fill:blue;font-size:24px;", $"{string.Join('\n', rules)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TextNodesFillMermaidJssGrid()
 	{
 		// corpus/venn/e2e-venn-pr-check-6-...: mermaid.js's foreignObject boxes.
@@ -106,7 +106,7 @@ public class VennRenderTests
 		Math.Abs(layout.TextAreas[2].Nodes[0].Lines[0].Baseline - (middle - 11 + 18)).Should().BeLessThan(0.001);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATextNodeBreaksAtSpacesToItsBoxsWidth()
 	{
 		var layout = Layout("venn-beta\n  set A\n    text \"one two three four five six seven eight nine ten eleven twelve\"\n  set B\n");
@@ -124,7 +124,7 @@ public class VennRenderTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AUnionOfThreeSetsGetsItsMissingPairs()
 	{
 		var document = (VennDocument)Mermaid.Default.Parse("venn-beta\n  set C:8\n  set A:20\n  set B\n  union A, C\n  union C, B, A\n");
@@ -132,24 +132,24 @@ public class VennRenderTests
 			[("C", 8d, (string?)null), ("A", 20d, null), ("B", 10d, null), ("A,C", 2.5, null), ("A,B,C", 10d / 9, null), ("A,B", 2.5, ""), ("B,C", 2d, "")]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AColourKhromaCannotReadFailsAsMermaidJsDoes() =>
 		Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg("venn-beta\n  set A\n  style A fill:nocolour\n"))
 			.Message.Should().Contain("Unsupported color format: \"nocolour\"");
 
-	[Test]
+	[VerifyTest]
 	public void ASetNamedAfterAnObjectMethodWithoutALabelFailsAsMermaidJsDoes() =>
 		Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg("venn-beta\n  set constructor\n  set B\n"))
 			.Message.Should().Contain("label.split is not a function");
 
-	[Test]
+	[VerifyTest]
 	public void ALabelledSetNamedAfterAnObjectMethodIsDrawn()
 	{
 		var layout = Layout("venn-beta\n  set constructor[\"C\"]\n  set B\n");
 		layout.Areas.Select(a => a.Label).Should().Equal(["C", "B"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ManySetsHitTheNodeLimit()
 	{
 		var source = "venn-beta\n" + string.Concat(Enumerable.Range(0, 30).Select(i => $"  set S{i}\n"));
@@ -159,7 +159,7 @@ public class VennRenderTests
 		withoutDeadline.RenderSvg(source).Length.Should().BeGreaterThan(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheLayoutStopsWhenTheTokenIsCancelled()
 	{
 		var source = "venn-beta\n" + string.Concat(Enumerable.Range(0, 12).Select(i => $"  set S{i}\n"));
@@ -171,7 +171,7 @@ public class VennRenderTests
 		Throws<OperationCanceledException>(() => new VennModule().Layout(document, context));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAttributeOutputPaintsTheRulesAsAttributes()
 	{
 		var svg = Mermaid.Default.RenderSvg(Skills, new RenderOptions { Output = SvgOutput.Attributes });
@@ -180,7 +180,7 @@ public class VennRenderTests
 		svg.Should().NotContain("dy=");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void UseDebugLayoutDrawsTheRoomAndTheCells()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("---\nconfig:\n  venn:\n    useDebugLayout: true\n---\nvenn-beta\n  set A\n    text one\n    text two\n"));

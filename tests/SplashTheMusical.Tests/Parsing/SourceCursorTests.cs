@@ -4,10 +4,10 @@ namespace SplashTheMusical.Tests.Parsing;
 
 // A test running beside a measurement can take the array pool's arrays, start a background collection that the
 // thread's byte count includes, or end the measurement's no-GC region.
-[NotInParallel]
+[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
 public class SourceCursorTests
 {
-	[Test]
+	[VerifyTest]
 	public void SkipWhitespaceStopsAtALineBreak()
 	{
 		var cursor = new SourceCursor(" \t \nA");
@@ -17,7 +17,7 @@ public class SourceCursorTests
 		cursor.Column.Should().Be(4);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SkipWhitespaceStopsAtTheEnd()
 	{
 		var cursor = new SourceCursor("  ");
@@ -25,7 +25,7 @@ public class SourceCursorTests
 		cursor.IsAtEnd.Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SkipWhitespaceAndLineBreaksCountsCrlfAsOneLine()
 	{
 		var cursor = new SourceCursor("  \r\n\r\n\tA");
@@ -35,7 +35,7 @@ public class SourceCursorTests
 		cursor.Column.Should().Be(2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALoneCarriageReturnEndsALine()
 	{
 		var cursor = new SourceCursor("A\rB");
@@ -44,7 +44,7 @@ public class SourceCursorTests
 		cursor.Column.Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AdvanceBetweenCarriageReturnAndLineFeedStaysOnTheLine()
 	{
 		var cursor = new SourceCursor("A\r\nB");
@@ -55,7 +55,7 @@ public class SourceCursorTests
 		cursor.Column.Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SkipLineBreakConsumesCrlfLfAndCr()
 	{
 		var cursor = new SourceCursor("\r\n\n\rA");
@@ -67,7 +67,7 @@ public class SourceCursorTests
 		cursor.Line.Should().Be(4);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LongestLineExcludesTheLineBreak()
 	{
 		var cursor = new SourceCursor("abc\r\nabcdef\r\nab");
@@ -78,7 +78,7 @@ public class SourceCursorTests
 		cursor.LongestLine.Should().Be(6);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadIdentifierReadsLettersDigitsAndUnderscores()
 	{
 		var source = "node_1-->B";
@@ -89,7 +89,7 @@ public class SourceCursorTests
 		cursor.Current.Should().Be('-');
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadIdentifierReadsNonAsciiLetters()
 	{
 		var source = "café_ü x";
@@ -97,7 +97,7 @@ public class SourceCursorTests
 		cursor.ReadIdentifier().Text(source).ToString().Should().Be("café_ü");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadIdentifierIsEmptyAtAnOperator()
 	{
 		var cursor = new SourceCursor("-->");
@@ -105,7 +105,7 @@ public class SourceCursorTests
 		cursor.Position.Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadIdentifierRunsToTheEnd()
 	{
 		var cursor = new SourceCursor("abc");
@@ -113,7 +113,7 @@ public class SourceCursorTests
 		cursor.IsAtEnd.Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadToEndOfLineStopsBeforeCrlf()
 	{
 		var source = "title Hello world\r\nnext";
@@ -125,7 +125,7 @@ public class SourceCursorTests
 		cursor.Line.Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadToEndOfLineRunsToTheEndOfTheSource()
 	{
 		var source = "last line";
@@ -134,7 +134,7 @@ public class SourceCursorTests
 		cursor.IsAtEnd.Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadQuotedStringReturnsTheTextBetweenTheQuotes()
 	{
 		var source = "\"a b\" rest";
@@ -144,7 +144,7 @@ public class SourceCursorTests
 		cursor.Position.Should().Be(5);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadQuotedStringCountsTheLinesItSpans()
 	{
 		var source = "\"one\r\ntwo\" x";
@@ -154,14 +154,14 @@ public class SourceCursorTests
 		cursor.Column.Should().Be(5);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadQuotedStringFlagsAHash()
 	{
 		var cursor = new SourceCursor("\"a #35; b\"");
 		cursor.ReadQuotedString().Flags.Should().Be(TokenFlags.MayHaveEntity);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnUnterminatedStringRunsToTheEnd()
 	{
 		var source = "A[\"abc\r\ndef";
@@ -174,7 +174,7 @@ public class SourceCursorTests
 		cursor.Line.Should().Be(2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadMarkdownStringReturnsTheTextBetweenTheDelimiters()
 	{
 		var source = "\"`**bold** \"quoted\"`\" x";
@@ -185,7 +185,7 @@ public class SourceCursorTests
 		cursor.Current.Should().Be(' ');
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnUnterminatedMarkdownStringRunsToTheEnd()
 	{
 		var source = "\"`abc\" def";
@@ -196,7 +196,7 @@ public class SourceCursorTests
 		cursor.IsAtEnd.Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadCommentReturnsTheTextAfterThePercentSigns()
 	{
 		var source = "%% a note\r\nA";
@@ -208,14 +208,14 @@ public class SourceCursorTests
 		cursor.Current.Should().Be('\r');
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADirectiveIsNotAComment()
 	{
 		var cursor = new SourceCursor("%%{init: {}}%%");
 		cursor.IsAtComment.Should().BeFalse();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NextTokenSplitsAFlowchartLine()
 	{
 		var source = "  A-->B[\"x\"] %% c\r\n\"`md`\"";
@@ -232,7 +232,7 @@ public class SourceCursorTests
 			(TokenKind.End, "")]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ToTextDecodesOnlyAFlaggedToken()
 	{
 		var source = "\"a #35; b\" \"#35;\"";
@@ -242,7 +242,7 @@ public class SourceCursorTests
 		(flagged with { Flags = TokenFlags.None }).ToText(source).Should().Be("a #35; b");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LexingAHundredLineFlowchartAllocatesNothing()
 	{
 		var source = Flowchart(100);

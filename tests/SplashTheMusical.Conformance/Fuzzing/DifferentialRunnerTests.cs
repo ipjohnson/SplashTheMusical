@@ -6,7 +6,7 @@ public class DifferentialRunnerTests
 {
 	private const string Seed = "flowchart LR\n    A --> B\n    B --> C\n    C --> D\n    D --> E\n    E --> F\n";
 
-	[Test]
+	[VerifyTest]
 	public void FindsAndMinimizesASourceTheTwoSidesReadDifferently()
 	{
 		var stm = new StmFactsProvider();
@@ -26,7 +26,7 @@ public class DifferentialRunnerTests
 		DifferentialRunner.Source([Seed], null, 1, find.Index).Should().Be(find.Original);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsNothingWhenTheTwoSidesAgree()
 	{
 		var stm = new StmFactsProvider();
@@ -39,7 +39,7 @@ public class DifferentialRunnerTests
 		run.Compared.Should().Be(100);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SkipsASourceTheOracleGivesNoFactsFor()
 	{
 		var runner = new DifferentialRunner(_ => null, _ => throw new InvalidOperationException("STM should not run"));
@@ -50,7 +50,7 @@ public class DifferentialRunnerTests
 		run.Finds.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TellsAnAcceptanceDifferenceAndAnExceptionFromAFactDifference()
 	{
 		var stm = new StmFactsProvider();
@@ -62,7 +62,7 @@ public class DifferentialRunnerTests
 		(throwing.Disagree(Seed)?.Signature).Should().Be("exception InvalidOperationException");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NamesTheFirstDifferingFieldOrKeyOfAKindInTheSignature()
 	{
 		static Disagreement L1(params string[] lines) =>
@@ -85,7 +85,7 @@ public class DifferentialRunnerTests
 		label.Shows("L1 edge").Should().BeFalse();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTwoFindsOfOneKindWhoseFirstDifferingFieldsDiffer()
 	{
 		var stm = new StmFactsProvider();
@@ -102,7 +102,7 @@ public class DifferentialRunnerTests
 		run.Finds.Single(f => f.Disagreement.Signature == "L1 edge field 6").Minimized.Should().Contain("|go|");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesTheFindsAndAReport()
 	{
 		var folder = Directory.CreateTempSubdirectory("stm-differential-").FullName;
@@ -130,7 +130,7 @@ public class DifferentialRunnerTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheAnswersOfTheOracleProcess()
 	{
 		var accepted = OracleProcess.Parse(["# mermaid.js facts", "# mermaid 12.3.0", "accept\tyes", "node\tA\tA\trect"]);

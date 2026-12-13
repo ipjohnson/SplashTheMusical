@@ -9,7 +9,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// </summary>
 public class C4GeneratorTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReachesEveryHeaderMacroAndTextForm()
 	{
 		var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -73,7 +73,7 @@ public class C4GeneratorTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryRelationEndIsAnAliasTheDiagramDefinesAndEveryBoundaryAliasIsItsOwn()
 	{
 		C4Generator.Document.Sample(document =>
@@ -96,16 +96,16 @@ public class C4GeneratorTests
 	}
 
 	// mermaid.js 12.3.0 refuses each of the inputs with "svg element not in render tree", and draws each output.
-	[Test]
-	[Arguments("<br>\n<br>", "<br><br>")]
-	[Arguments("q<br> <br/>q", "q<br><br/>q")]
-	[Arguments("<br>\t<br/>\n \n<br>", "<br><br/><br>")]
-	[Arguments("q<br> q", "q<br> q")]
-	[Arguments("q \n q", "q \n q")]
+	[VerifyTest]
+	[Row("<br>\n<br>", "<br><br>")]
+	[Row("q<br> <br/>q", "q<br><br/>q")]
+	[Row("<br>\t<br/>\n \n<br>", "<br><br/><br>")]
+	[Row("q<br> q", "q<br> q")]
+	[Row("q \n q", "q \n q")]
 	public void WhitespaceBetweenTwoLineBreaksIsRemoved(string text, string expected) =>
 		GenText.WithoutBlankBreaks(text).Should().Be(expected);
 
-	[Test]
+	[VerifyTest]
 	public void NoRelationTextHasOnlyWhitespaceBetweenTwoLineBreaks()
 	{
 		C4Generator.Document.Sample(document =>

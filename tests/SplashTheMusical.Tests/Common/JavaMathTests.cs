@@ -11,22 +11,22 @@ public sealed class JavaMathTests
 		double.PositiveInfinity, double.NaN,
 	];
 
-	[Test]
-	[Arguments(0.5, 1.0)]
-	[Arguments(1.5, 2.0)]
-	[Arguments(2.5, 3.0)]
-	[Arguments(-0.5, 0.0)]
-	[Arguments(-1.5, -1.0)]
-	[Arguments(-2.5, -2.0)]
-	[Arguments(3.7, 4.0)]
-	[Arguments(-3.7, -4.0)]
-	[Arguments(0.49999999999999994, 0.0)]
-	[Arguments(-0.49999999999999994, 0.0)]
-	[Arguments(-0.2, 0.0)]
-	[Arguments(-0.0, 0.0)]
-	[Arguments(4503599627370497.0, 4503599627370497.0)]
-	[Arguments(1e18, 1e18)]
-	[Arguments(double.NaN, 0.0)]
+	[VerifyTest]
+	[Row(0.5, 1.0)]
+	[Row(1.5, 2.0)]
+	[Row(2.5, 3.0)]
+	[Row(-0.5, 0.0)]
+	[Row(-1.5, -1.0)]
+	[Row(-2.5, -2.0)]
+	[Row(3.7, 4.0)]
+	[Row(-3.7, -4.0)]
+	[Row(0.49999999999999994, 0.0)]
+	[Row(-0.49999999999999994, 0.0)]
+	[Row(-0.2, 0.0)]
+	[Row(-0.0, 0.0)]
+	[Row(4503599627370497.0, 4503599627370497.0)]
+	[Row(1e18, 1e18)]
+	[Row(double.NaN, 0.0)]
 	public void RoundsAsJavasMathRound(double value, double rounded)
 	{
 		var result = JavaMath.Round(value);
@@ -35,7 +35,7 @@ public sealed class JavaMathTests
 		double.IsNegative(result).Should().Be(double.IsNegative(rounded));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SignumKeepsZerosAndNaN()
 	{
 		JavaMath.Signum(2.5).Should().Be(1.0);
@@ -48,7 +48,7 @@ public sealed class JavaMathTests
 	}
 
 	/// <summary>The JDK's Double.compare: after the operators, the order of the values' bits, with every NaN as Java's one NaN.</summary>
-	[Test]
+	[VerifyTest]
 	public void ComparesAsJavasDoubleCompare()
 	{
 		var problems = new List<string>();
@@ -66,7 +66,7 @@ public sealed class JavaMathTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MaxAndMinTakeNaNAndOrderTheZeros()
 	{
 		double.IsNaN(JavaMath.Max(double.NaN, 1.0)).Should().BeTrue();
@@ -77,7 +77,7 @@ public sealed class JavaMathTests
 		JavaMath.Min(-2.0, 3.5).Should().Be(-2.0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void IntFunctionsAreJavas()
 	{
 		JavaMath.MaxInt(-3, 2).Should().Be(2);
@@ -88,7 +88,7 @@ public sealed class JavaMathTests
 		JavaMath.CompareInt(5, 5).Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FloorCeilAbsAndSqrtAreIeees()
 	{
 		JavaMath.Floor(-2.5).Should().Be(-3.0);

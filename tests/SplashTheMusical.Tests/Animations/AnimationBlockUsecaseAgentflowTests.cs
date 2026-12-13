@@ -70,7 +70,7 @@ public class AnimationBlockUsecaseAgentflowTests
 		  reviewer@{ view: "collapsed" }
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void ABlockRouteNamesEdgesByTheirEndsAndText()
 	{
 		var animation = Animate(BlockStory, Block);
@@ -87,7 +87,7 @@ public class AnimationBlockUsecaseAgentflowTests
 		Animate("steps:\n  - travel: Worker -> DB |read|", Block).Problems.Single().Message.Should().Be("Worker has no edge to DB with the text 'read'. Its edges with DB have 'write'");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ABlockAutoWalksEachEdgeAndBuildShowsAComposite()
 	{
 		Walks(Animate("auto", Block), Animate("walk", Block));
@@ -97,7 +97,7 @@ public class AnimationBlockUsecaseAgentflowTests
 		Shown(build).Should().Equal(["A", "B G 1-A-B", "C 1-B-C"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AUseCaseRouteNamesARelationshipByItsEndsAndItsLabel()
 	{
 		var animation = Animate(UsecaseStory, Usecase);
@@ -117,7 +117,7 @@ public class AnimationBlockUsecaseAgentflowTests
 			["Customer Support", "Browse Checkout Track Storefront Fulfilment edge-0 edge-1 edge-2 edge-3", "edge-4"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnAgentflowRouteNamesItsFlowsAndACollapsedOne()
 	{
 		var animation = Animate(AgentflowStory, Agentflow);
@@ -139,10 +139,10 @@ public class AnimationBlockUsecaseAgentflowTests
 		Animate("steps:\n  - show: validate", Collapsed).Problems.Single().Code.Should().Be(AnimationProblemCode.UnknownTarget);
 	}
 
-	[Test]
-	[Arguments("block")]
-	[Arguments("usecase")]
-	[Arguments("agentflow")]
+	[VerifyTest]
+	[Row("block")]
+	[Row("usecase")]
+	[Row("agentflow")]
 	public void EachTypeBuildsToItsStill(string type)
 	{
 		var source = Source("build", Diagram(type));
@@ -162,10 +162,10 @@ public class AnimationBlockUsecaseAgentflowTests
 		hidden[^1].Should().Be(HiddenLayers(XDocument.Parse(still)));
 	}
 
-	[Test]
-	[Arguments("block", "Worker~mark-0", "1-Client-API")]
-	[Arguments("usecase", "Track~mark-0", "edge-1")]
-	[Arguments("agentflow", "lookup~mark-0", "L_brief_writer_0")]
+	[VerifyTest]
+	[Row("block", "Worker~mark-0", "1-Client-API")]
+	[Row("usecase", "Track~mark-0", "edge-1")]
+	[Row("agentflow", "lookup~mark-0", "L_brief_writer_0")]
 	public void BothOutputsPlayTheStory(string type, string mark, string travelled)
 	{
 		var source = Source(Story(type), Diagram(type));
@@ -198,10 +198,10 @@ public class AnimationBlockUsecaseAgentflowTests
 		}
 	}
 
-	[Test]
-	[Arguments("block", "path: Client -> API -> Queue")]
-	[Arguments("usecase", "path: Customer -> Checkout -> Browse")]
-	[Arguments("agentflow", "path: Drafting Agent -> Review Agent")]
+	[VerifyTest]
+	[Row("block", "path: Client -> API -> Queue")]
+	[Row("usecase", "path: Customer -> Checkout -> Browse")]
+	[Row("agentflow", "path: Drafting Agent -> Review Agent")]
 	public void EachTypeTakesHighlights(string type, string path)
 	{
 		var source = Source($"highlights:\n  - {path}\n    as: ok", Diagram(type));
@@ -212,7 +212,7 @@ public class AnimationBlockUsecaseAgentflowTests
 		SvgDocuments.Checked(rendered.Animation.FrameAtStep(0));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnIncludeRelationshipTravelsInItsOwnLineColourInBothOutputs()
 	{
 		var source = Source("steps:\n  - travel: Checkout -> Browse |include|", Usecase);
@@ -229,7 +229,7 @@ public class AnimationBlockUsecaseAgentflowTests
 		static string? Stroke(XElement element) => ((string?)element.Attribute("stroke"))?.ToLowerInvariant();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ANoteOfAUseCaseIsNoTarget()
 	{
 		var problem = Animate("steps:\n  - show: note-0", "usecase-beta\n  actor A\n  A --> B\n  note for B \"hi\"\n").Problems.Single();

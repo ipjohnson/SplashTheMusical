@@ -35,11 +35,11 @@ checkout() {
 	fi
 }
 
-# Runs the conformance tests and keeps their corpus results, TRX report and log in $1.
+# Runs the conformance tests and keeps their corpus results and log in $1.
 conformance() {
 	echo "conformance tests, results in $1"
-	if ! STM_RESULTS_FILE="$1/results.txt" dotnet run --project tests/SplashTheMusical.Conformance -- \
-		--report-trx --report-trx-filename "$1/results.trx" >"$1/conformance.log" 2>&1; then
+	if ! STM_RESULTS_FILE="$1/results.txt" dotnet run --project tests/SplashTheMusical.Conformance \
+		>"$1/conformance.log" 2>&1; then
 		echo "some conformance tests failed, see $1/conformance.log"
 	fi
 }
@@ -66,10 +66,10 @@ node tools/oracle/fcose-fixture.mjs corpus tests/SplashTheMusical.Tests/Fixtures
 node tools/oracle/d3-format-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/D3Format/formats.txt
 dotnet run --project tools/SplashTheMusical.Upstream -- config "$work/mermaid@$version"
 dotnet run --project tools/SplashTheMusical.Upstream -- compatibility
-STM_WRITE_API=1 dotnet run --project tests/SplashTheMusical.Tests -- --treenode-filter "/*/*/PublicApiTests/*" >/dev/null
+STM_WRITE_API=1 dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.PublicApiTests." >/dev/null
 
 conformance "$work/after"
 STM_SVG_DIR="$repo/.artifacts/stm/svg" dotnet run --project tests/SplashTheMusical.Conformance -- \
-	--treenode-filter "/*/*/StmSvgsTests/*" >/dev/null
+	--filter "FullyQualifiedName~SplashTheMusical.Conformance.StmSvgsTests." >/dev/null
 node tools/oracle/raster.mjs corpus .artifacts/corpus/svg .artifacts/stm/svg corpus/l4 .artifacts/raster .artifacts/corpus/raster
 dotnet run --project tools/SplashTheMusical.Upstream -- delta "$work/mermaid@$old" "$work/mermaid@$version" "$work/before" "$work/after"

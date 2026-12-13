@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class GanttParserTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReadsSettingsSectionsAndTasks()
 	{
 		var document = Parse("""
@@ -41,7 +41,7 @@ public class GanttParserTests
 			"task another task    | 24d"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTheLastSettingAndEveryExcludes()
 	{
 		var document = Parse("gantt\ndateFormat YYYY\ntitle One\ndateFormat  DD-MM\ntitle Two\nexcludes weekends\nexcludes 2024-01-01, friday\n");
@@ -50,7 +50,7 @@ public class GanttParserTests
 		document.Excludes.Should().Equal(["weekends", "2024-01-01, friday"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsEachClickForm()
 	{
 		var document = Parse("""
@@ -71,7 +71,7 @@ public class GanttParserTests
 			"t1,t2|cb|w|https://c.org"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsKeywordsInAnyCaseAndSkipsComments()
 	{
 		var document = Parse("GANTT\n%% a comment\nTitle T\nSECTION S\nx%% the rest of a line that starts with one character\nb :1d\n");
@@ -80,7 +80,7 @@ public class GanttParserTests
 		document.Statements.Select(Line).Should().Equal(["section S", "task b |1d"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheAccessibilityStatements()
 	{
 		var document = Parse("gantt\naccTitle:  The title \naccDescr {\n  line one\n  line two\n}\n");
@@ -89,7 +89,7 @@ public class GanttParserTests
 		document.AccessibilityDescription.Should().Be("line one\n  line two");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsEntityCodesAsWritten()
 	{
 		var document = Parse("gantt\nsection #35; and #quot;\nTask #9829; :a, 2024-01-01, 1d\n");
@@ -97,7 +97,7 @@ public class GanttParserTests
 		document.Statements.Select(Line).Should().Equal(["section #35; and #quot;", "task Task #9829; |a, 2024-01-01, 1d"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DataEndsAtAHashOrASemicolon()
 	{
 		var document = Parse("gantt\na :x, 2024-01-01, 1d;b :2d\n");
@@ -105,16 +105,16 @@ public class GanttParserTests
 		document.Statements.Select(Line).Should().Equal(["task a |x, 2024-01-01, 1d", "task ;b |2d"]);
 	}
 
-	[Test]
-	[Arguments("gantt\na :\n", "a name with no data")]
-	[Arguments("gantt\ntopAxis\n", "topAxis, whose action calls yy.TopAxis")]
-	[Arguments("gantt\na :done, crit\n", "data of only tags")]
-	[Arguments("gantt\n2024-01-01 task :1d\n", "a name that starts with a date")]
-	[Arguments("gantt\ncall me :1d\n", "a name that starts with call")]
-	[Arguments("gantt\naccDescription text\n", "accDescription")]
-	[Arguments("gantt\nclick a\n", "a click with no callback or link")]
-	[Arguments("gantt\nclick a call cb\n", "a callback with no parentheses up to the end")]
-	[Arguments("gantt\naccDescr { x\n", "an accessibility description with no closing brace")]
+	[VerifyTest]
+	[Row("gantt\na :\n", "a name with no data")]
+	[Row("gantt\ntopAxis\n", "topAxis, whose action calls yy.TopAxis")]
+	[Row("gantt\na :done, crit\n", "data of only tags")]
+	[Row("gantt\n2024-01-01 task :1d\n", "a name that starts with a date")]
+	[Row("gantt\ncall me :1d\n", "a name that starts with call")]
+	[Row("gantt\naccDescription text\n", "accDescription")]
+	[Row("gantt\nclick a\n", "a click with no callback or link")]
+	[Row("gantt\nclick a call cb\n", "a callback with no parentheses up to the end")]
+	[Row("gantt\naccDescr { x\n", "an accessibility description with no closing brace")]
 	public void RefusesWhatMermaidRefuses(string source, string reason)
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -124,7 +124,7 @@ public class GanttParserTests
 		diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Should().ContainSingle();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AcceptsAnEmptyChart() => Parse("gantt").Statements.Should().BeEmpty();
 
 	private static GanttDocument Parse(string source)

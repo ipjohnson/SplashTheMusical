@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class KanbanWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneNodePerLineWithItsIndentation()
 	{
 		var document = new KanbanBuilder()
@@ -35,14 +35,14 @@ public class KanbanWriterTests
 			""".Replace("\r", "", StringComparison.Ordinal));
 	}
 
-	[Test]
-	[Arguments(KanbanNodeShape.Default, "a(-x)")]
-	[Arguments(KanbanNodeShape.RoundedRect, "a(x)")]
-	[Arguments(KanbanNodeShape.Rect, "a[x]")]
-	[Arguments(KanbanNodeShape.Circle, "a((x))")]
-	[Arguments(KanbanNodeShape.Cloud, "a)x(")]
-	[Arguments(KanbanNodeShape.Bang, "a))x((")]
-	[Arguments(KanbanNodeShape.Hexagon, "a{{x}}")]
+	[VerifyTest]
+	[Row(KanbanNodeShape.Default, "a(-x)")]
+	[Row(KanbanNodeShape.RoundedRect, "a(x)")]
+	[Row(KanbanNodeShape.Rect, "a[x]")]
+	[Row(KanbanNodeShape.Circle, "a((x))")]
+	[Row(KanbanNodeShape.Cloud, "a)x(")]
+	[Row(KanbanNodeShape.Bang, "a))x((")]
+	[Row(KanbanNodeShape.Hexagon, "a{{x}}")]
 	public void WritesTheDelimitersOfEachShape(KanbanNodeShape shape, string written)
 	{
 		var document = new KanbanDocument { Nodes = [new KanbanNode(2, "a", "x") { Shape = shape }] };
@@ -51,17 +51,17 @@ public class KanbanWriterTests
 		Mermaid.Default.Parse(Mermaid.Default.Write(document)).Should().BeOfType<KanbanDocument>().Which.Nodes[0].Shape.Should().Be(shape);
 	}
 
-	[Test]
-	[Arguments("x)", KanbanNodeShape.Rect, "[\"x)\"]")]
-	[Arguments("\"x", KanbanNodeShape.Rect, "[\"x]")]
-	[Arguments("-x", KanbanNodeShape.RoundedRect, "(\"-x\")")]
-	[Arguments("-x", KanbanNodeShape.Rect, "[-x]")]
-	[Arguments("-", KanbanNodeShape.Default, "(-\"-\")")]
-	[Arguments("-", KanbanNodeShape.Circle, "((\"-\"))")]
-	[Arguments("-", KanbanNodeShape.Rect, "[-]")]
-	[Arguments("a}b", KanbanNodeShape.Rect, "[\"a}b\"]")]
-	[Arguments("a\nb", KanbanNodeShape.Rect, "[a\nb]")]
-	[Arguments(" x ", KanbanNodeShape.Rect, "[ x ]")]
+	[VerifyTest]
+	[Row("x)", KanbanNodeShape.Rect, "[\"x)\"]")]
+	[Row("\"x", KanbanNodeShape.Rect, "[\"x]")]
+	[Row("-x", KanbanNodeShape.RoundedRect, "(\"-x\")")]
+	[Row("-x", KanbanNodeShape.Rect, "[-x]")]
+	[Row("-", KanbanNodeShape.Default, "(-\"-\")")]
+	[Row("-", KanbanNodeShape.Circle, "((\"-\"))")]
+	[Row("-", KanbanNodeShape.Rect, "[-]")]
+	[Row("a}b", KanbanNodeShape.Rect, "[\"a}b\"]")]
+	[Row("a\nb", KanbanNodeShape.Rect, "[a\nb]")]
+	[Row(" x ", KanbanNodeShape.Rect, "[ x ]")]
 	public void QuotesTextOnlyWhenTheLexerWouldReadItOtherwise(string text, KanbanNodeShape shape, string written)
 	{
 		var document = new KanbanDocument { Nodes = [new KanbanNode(2, null, text) { Shape = shape }] };
@@ -76,7 +76,7 @@ public class KanbanWriterTests
 		RoundTrip(document);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EscapesTheValuesOfABlock()
 	{
 		var document = new KanbanDocument
@@ -88,33 +88,33 @@ public class KanbanWriterTests
 		RoundTrip(document);
 	}
 
-	public static IEnumerable<Func<KanbanDocument>> Unwritable() =>
+	public static IEnumerable<KanbanDocument> Unwritable() =>
 	[
-		() => Document(new KanbanNode(2, " a")),
-		() => Document(new KanbanNode(2, "a(b")),
-		() => Document(new KanbanNode(2, "a@b")),
-		() => Document(new KanbanNode(2, "kanban")),
-		() => Document(new KanbanNode(2, "Kanban board")),
-		() => Document(new KanbanNode(2, ":::a")),
-		() => Document(new KanbanNode(2, "%%a")),
-		() => Document(new KanbanNode(2, "a") { Shape = KanbanNodeShape.Rect }),
-		() => Document(new KanbanNode(2, null, "")),
-		() => Document(new KanbanNode(2, null, "a\")")),
-		() => Document(new KanbanNode(2, null, "`a)")),
-		() => Document(new KanbanNode(2, "a") { Icon = "x)" }),
-		() => Document(new KanbanNode(2, "a") { Icon = "" }),
-		() => Document(new KanbanNode(2, "a") { CssClasses = "x\ny" }),
-		() => Document(new KanbanNode(2, "a") { Metadata = new KanbanMetadata { Ticket = "" } }),
-		() => Document(new KanbanNode(2, "a\r")),
-		() => Document(new KanbanNode(2, "a"), new KanbanNode(1, "b"), new KanbanNode(2, "c")),
+		Document(new KanbanNode(2, " a")),
+		Document(new KanbanNode(2, "a(b")),
+		Document(new KanbanNode(2, "a@b")),
+		Document(new KanbanNode(2, "kanban")),
+		Document(new KanbanNode(2, "Kanban board")),
+		Document(new KanbanNode(2, ":::a")),
+		Document(new KanbanNode(2, "%%a")),
+		Document(new KanbanNode(2, "a") { Shape = KanbanNodeShape.Rect }),
+		Document(new KanbanNode(2, null, "")),
+		Document(new KanbanNode(2, null, "a\")")),
+		Document(new KanbanNode(2, null, "`a)")),
+		Document(new KanbanNode(2, "a") { Icon = "x)" }),
+		Document(new KanbanNode(2, "a") { Icon = "" }),
+		Document(new KanbanNode(2, "a") { CssClasses = "x\ny" }),
+		Document(new KanbanNode(2, "a") { Metadata = new KanbanMetadata { Ticket = "" } }),
+		Document(new KanbanNode(2, "a\r")),
+		Document(new KanbanNode(2, "a"), new KanbanNode(1, "b"), new KanbanNode(2, "c")),
 	];
 
-	[Test]
-	[MethodDataSource(nameof(Unwritable))]
+	[VerifyTest]
+	[RowSource(nameof(Unwritable), DeterministicReplay = true)]
 	public void RefusesAValueThatDoesNotReadBackAsItself(KanbanDocument document) =>
 		Throws<ArgumentException>(() => Mermaid.Default.Write(document));
 
-	[Test]
+	[VerifyTest]
 	public void ANodeBelowTheFirstIsWrittenWhenItIsTheLast()
 	{
 		var document = Document(new KanbanNode(2, "a"), new KanbanNode(0, "b"));

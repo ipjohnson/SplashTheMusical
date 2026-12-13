@@ -30,7 +30,7 @@ public sealed class RrkNestedTests
 	/// <summary>The issue line of <see cref="ExactFile"/> whose cases the container test reads.</summary>
 	private const string IssueLine = "bug #725, RrkNestedTests: ";
 
-	[Test]
+	[VerifyTest]
 	public void EveryNodeOfEveryNestedCallIsInElksLayer()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
@@ -79,7 +79,7 @@ public sealed class RrkNestedTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} of {calls} nested calls differ");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryContainerHasElksSizeAroundElksChildBoxes()
 	{
 		var problems = new List<string>();
@@ -134,7 +134,7 @@ public sealed class RrkNestedTests
 		unlisted.Should().BeEmpty($"{string.Join('\n', unlisted.Take(MaxReported))}\n{problems.Count} of {scored} containers with ELK's child boxes, in {calls} nested calls, differ");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALayerOffElksIsReported()
 	{
 		var (name, record) = RrkCall.Records().First(r => r.Name == "flowchart/e2e-flowchart-pr-check-3-layout-elk-subgraphs");

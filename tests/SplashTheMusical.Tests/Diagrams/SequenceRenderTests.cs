@@ -13,7 +13,7 @@ public class SequenceRenderTests
 	private static readonly string[] ThemeNames =
 		["base", "dark", "default", "forest", "neutral", "neo", "neo-dark", "redux", "redux-dark", "redux-color", "redux-dark-color"];
 
-	[Test]
+	[VerifyTest]
 	public void EachParticipantTypeDrawsItsShapeAndLifeline()
 	{
 		var svg = Render("""
@@ -56,7 +56,7 @@ public class SequenceRenderTests
 		drawing.Should().NotContain("drop-shadow");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheGroupsMermaidLowersComeFirst()
 	{
 		var svg = Render("""
@@ -86,25 +86,25 @@ public class SequenceRenderTests
 		svg.Should().Contain(">Team</tspan>");
 	}
 
-	[Test]
-	[Arguments("->>", "messageLine0", null, "arrowhead")]
-	[Arguments("-->>", "messageLine1", null, "arrowhead")]
-	[Arguments("-x", "messageLine0", null, "crosshead")]
-	[Arguments("--x", "messageLine1", null, "crosshead")]
-	[Arguments("-)", "messageLine0", null, "filled-head")]
-	[Arguments("--)", "messageLine1", null, "filled-head")]
-	[Arguments("->", "messageLine0", null, null)]
-	[Arguments("-->", "messageLine1", null, null)]
-	[Arguments("<<->>", "messageLine0", "arrowhead", "arrowhead")]
-	[Arguments("<<-->>", "messageLine1", "arrowhead", "arrowhead")]
-	[Arguments("-|\\", "messageLine0", null, "solidTopArrowHead")]
-	[Arguments("--|/", "messageLine1", null, "solidBottomArrowHead")]
-	[Arguments("-\\\\", "messageLine0", null, "stickTopArrowHead")]
-	[Arguments("--//", "messageLine1", null, "stickBottomArrowHead")]
-	[Arguments("/|-", "messageLine0", "solidBottomArrowHead", null)]
-	[Arguments("\\|--", "messageLine1", "solidTopArrowHead", null)]
-	[Arguments("//-", "messageLine0", "stickBottomArrowHead", null)]
-	[Arguments("\\\\--", "messageLine1", "stickTopArrowHead", null)]
+	[VerifyTest]
+	[Row("->>", "messageLine0", null, "arrowhead")]
+	[Row("-->>", "messageLine1", null, "arrowhead")]
+	[Row("-x", "messageLine0", null, "crosshead")]
+	[Row("--x", "messageLine1", null, "crosshead")]
+	[Row("-)", "messageLine0", null, "filled-head")]
+	[Row("--)", "messageLine1", null, "filled-head")]
+	[Row("->", "messageLine0", null, null)]
+	[Row("-->", "messageLine1", null, null)]
+	[Row("<<->>", "messageLine0", "arrowhead", "arrowhead")]
+	[Row("<<-->>", "messageLine1", "arrowhead", "arrowhead")]
+	[Row("-|\\", "messageLine0", null, "solidTopArrowHead")]
+	[Row("--|/", "messageLine1", null, "solidBottomArrowHead")]
+	[Row("-\\\\", "messageLine0", null, "stickTopArrowHead")]
+	[Row("--//", "messageLine1", null, "stickBottomArrowHead")]
+	[Row("/|-", "messageLine0", "solidBottomArrowHead", null)]
+	[Row("\\|--", "messageLine1", "solidTopArrowHead", null)]
+	[Row("//-", "messageLine0", "stickBottomArrowHead", null)]
+	[Row("\\\\--", "messageLine1", "stickTopArrowHead", null)]
 	public void EachArrowDrawsItsLineAndMarkers(string arrow, string cls, string? start, string? end)
 	{
 		var svg = Render($"sequenceDiagram\nA{arrow}B: m\n");
@@ -115,7 +115,7 @@ public class SequenceRenderTests
 		svg.Should().Contain($"id=\"mermaid-{start ?? end ?? "arrowhead"}\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MessageNumbersSelfMessagesAndCentralConnections()
 	{
 		var svg = Render("""
@@ -135,7 +135,7 @@ public class SequenceRenderTests
 		svg.Should().Contain("r=\"5\" width=\"10\" height=\"10\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NotesActivationsAndBlocks()
 	{
 		var svg = Render("""
@@ -166,7 +166,7 @@ public class SequenceRenderTests
 		activation.Should().BeLessThan(svg.IndexOf("control-structure", StringComparison.Ordinal));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void CreatedAndDestroyedParticipants()
 	{
 		var svg = Render("""
@@ -185,14 +185,14 @@ public class SequenceRenderTests
 		svg.Should().Contain(FormattableString.Invariant($"y2=\"{b.StopY}\" class=\"actor-line 200\""), $"{svg}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheTitleIsAText()
 	{
 		var svg = Render("---\ntitle: Hello\n---\nsequenceDiagram\nA->>B: hi\n");
 		svg.Should().Contain("y=\"-25\">Hello</text>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheColourThemesPaintEachParticipantFromThePalette()
 	{
 		var svg = Render("%%{init: {\"theme\": \"redux-color\"}}%%\nsequenceDiagram\nA->>+B: hi\nB->>-A: ok\n");
@@ -204,7 +204,7 @@ public class SequenceRenderTests
 		plain.Should().NotContain("stm-style");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryThemeAndLookWritesItsStylesheetThroughTheTypedRules()
 	{
 		foreach (var theme in ThemeNames)
@@ -219,7 +219,7 @@ public class SequenceRenderTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEndsWithAttributeSelectorIsAllowed()
 	{
 		CssSelector.Parse("[id$=\"-arrowhead\"] path").Text.Should().Be("[id$=\"-arrowhead\"] path");

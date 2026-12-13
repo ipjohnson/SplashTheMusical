@@ -3,7 +3,7 @@ namespace SplashTheMusical.Conformance;
 public class OracleRoundTripTests
 {
 	/// <summary>The first step of <c>mise run oracle-roundtrip</c>, with <see cref="OracleRoundTrip.FolderVariable"/> set. Otherwise it writes nothing.</summary>
-	[Test]
+	[VerifyTest]
 	public void WritesTheCasesWhenAsked()
 	{
 		if (Environment.GetEnvironmentVariable(OracleRoundTrip.FolderVariable) is not { Length: > 0 } folder)
@@ -17,7 +17,7 @@ public class OracleRoundTripTests
 	}
 
 	/// <summary>The step of <c>mise run oracle-roundtrip</c> after the oracle has written the facts of the folder, before it runs on <c>&lt;folder&gt;/original</c>.</summary>
-	[Test]
+	[VerifyTest]
 	public void CopiesTheDifferingOriginalsWhenAsked()
 	{
 		if (Environment.GetEnvironmentVariable(OracleRoundTrip.FolderVariable) is not { Length: > 0 } folder)
@@ -31,7 +31,7 @@ public class OracleRoundTripTests
 	}
 
 	/// <summary>The last step of <c>mise run oracle-roundtrip</c>, after the oracle has written the facts of <c>&lt;folder&gt;/original</c>.</summary>
-	[Test]
+	[VerifyTest]
 	public void ComparesTheFactsWhenAsked()
 	{
 		if (Environment.GetEnvironmentVariable(OracleRoundTrip.FolderVariable) is not { Length: > 0 } folder)
@@ -43,7 +43,7 @@ public class OracleRoundTripTests
 		roundTripProblems.Should().BeEmpty($"{string.Join("\n", roundTripProblems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NamesEachCaseTheOracleReadsDifferentlyOrRefuses()
 	{
 		var root = Directory.CreateTempSubdirectory("stm-roundtrip-").FullName;
@@ -79,7 +79,7 @@ public class OracleRoundTripTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ComparesADifferingCaseWithTheOraclesFactsOfItsOriginalOnTheSameMachine()
 	{
 		var root = Directory.CreateTempSubdirectory("stm-roundtrip-").FullName;
@@ -117,7 +117,7 @@ public class OracleRoundTripTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FailsWhenNothingWasWritten()
 	{
 		var root = Directory.CreateTempSubdirectory("stm-roundtrip-").FullName;

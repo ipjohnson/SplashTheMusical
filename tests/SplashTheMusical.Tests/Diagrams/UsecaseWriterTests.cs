@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// <summary><see cref="UsecaseWriter"/>'s canonical form, and <see cref="UsecaseBuilder"/>.</summary>
 public class UsecaseWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesOneCanonicalForm()
 	{
 		const string Source = """
@@ -52,7 +52,7 @@ public class UsecaseWriterTests
 			""".ReplaceLineEndings("\n"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void QuotesAMetadataWordTheLexerDoesNotReadAsAnIdentifier()
 	{
 		var document = Parse("usecase-beta\nactor A\nA@{ icon: \"true\" }\nB@{ business: true }\nB\nactor C@{ \"icon\": 'fa:x', type: normal }\n");
@@ -60,7 +60,7 @@ public class UsecaseWriterTests
 		Write(document).Should().Be("usecase-beta\nactor A\nA@{ icon: \"true\" }\nB@{ business: true }\nB\nactor C@{ icon: \"fa:x\", type: normal }\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BuildsTheCommonCase()
 	{
 		var document = new UsecaseBuilder(UsecaseDirection.LR)

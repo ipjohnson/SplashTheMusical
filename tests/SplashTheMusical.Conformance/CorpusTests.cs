@@ -2,21 +2,21 @@ namespace SplashTheMusical.Conformance;
 
 public class CorpusTests
 {
-	[Test]
+	[VerifyTest]
 	public void EveryCaseHasOracleOutputOfItsCurrentText()
 	{
 		var corpusProblems = CorpusCheck.Problems(CorpusCheck.CorpusRoot, CorpusCheck.PinnedMermaid());
 		corpusProblems.Should().BeEmpty($"{string.Join('\n', corpusProblems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheCorpusHoldsEveryCaseOfMermaider()
 	{
 		var cases = CorpusCheck.Cases(CorpusCheck.CorpusRoot).Count;
 		cases.Should().BeGreaterThanOrEqualTo(4364);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnEditedCaseAMissingFactsFileAndAFactsFileWithoutACaseAreReported()
 	{
 		var corpus = Directory.CreateTempSubdirectory("stm-corpus-").FullName;

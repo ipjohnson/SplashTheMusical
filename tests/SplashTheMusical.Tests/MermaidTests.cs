@@ -11,7 +11,7 @@ namespace SplashTheMusical.Tests;
 
 public class MermaidTests
 {
-	[Test]
+	[VerifyTest]
 	public void TheDefaultInstanceRendersInfo()
 	{
 		var svg = Mermaid.Default.RenderSvg("info");
@@ -22,7 +22,7 @@ public class MermaidTests
 		svg.Should().EndWith("<g/><g><text x=\"100\" y=\"40\" class=\"version\" font-size=\"32\" text-anchor=\"middle\">v12.3.0</text></g></svg>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RenderingToABufferWritesTheSameUtf8()
 	{
 		var buffer = new ArrayBufferWriter<byte>();
@@ -33,7 +33,7 @@ public class MermaidTests
 		Encoding.UTF8.GetString(buffer.WrittenSpan).Should().Be(Mermaid.Default.RenderSvg(document));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnAddedModuleAndAReplacedMeasurerAreUsed()
 	{
 		var measurer = new FixedMeasurer(123);
@@ -50,7 +50,7 @@ public class MermaidTests
 		mermaid.RenderSvg("info").Should().Be(Mermaid.Default.RenderSvg("info"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnAddedModuleReplacesTheCoreModuleOfItsType()
 	{
 		var mermaid = new Mermaid(modules: [new BoxModule("info")]);
@@ -58,7 +58,7 @@ public class MermaidTests
 		mermaid.Parse("info").Should().BeOfType<BoxDocument>();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AReplacedThemeProviderComputesTheThemeVariables()
 	{
 		var themes = new CountingThemes();
@@ -69,7 +69,7 @@ public class MermaidTests
 		themes.Names.Should().Contain("forest");
 	}
 
-	[Test]
+	[VerifyTest]
 	public async Task SixteenThreadsGetTheSameOutputFromOneInstance()
 	{
 		IMermaid mermaid = new Mermaid();
@@ -105,16 +105,16 @@ public class MermaidTests
 		}
 	}
 
-	[Test]
-	[Arguments("")]
-	[Arguments("not a diagram")]
-	[Arguments("info unsupported")]
-	[Arguments("info: key: value")]
-	[Arguments("info showInfo showInfo")]
-	[Arguments("eventmodeling\ntitle a")]
-	[Arguments("---\ntitle: [unclosed\n---\ninfo")]
-	[Arguments("---\nnot closed\ninfo")]
-	[Arguments("%%{init: {\"theme\": \"dark\"\ninfo")]
+	[VerifyTest]
+	[Row("")]
+	[Row("not a diagram")]
+	[Row("info unsupported")]
+	[Row("info: key: value")]
+	[Row("info showInfo showInfo")]
+	[Row("eventmodeling\ntitle a")]
+	[Row("---\ntitle: [unclosed\n---\ninfo")]
+	[Row("---\nnot closed\ninfo")]
+	[Row("%%{init: {\"theme\": \"dark\"\ninfo")]
 	public void TryParseReturnsFalseWithAnErrorAndDoesNotThrow(string source)
 	{
 		var parsed = Mermaid.Default.TryParse(source, out var document, out var diagnostics);
@@ -124,7 +124,7 @@ public class MermaidTests
 		diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Should().NotBeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TryParseReportsAnExceededLimitAsADiagnostic()
 	{
 		var options = new ParseOptions { Limits = ResourceLimits.Default with { MaxInputLength = 3 } };
@@ -135,7 +135,7 @@ public class MermaidTests
 		diagnostics.Should().ContainSingle().Which.Message.Should().Contain("MaxInputLength");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ParseThrowsWithTheDiagnostics()
 	{
 		Action parse = () => Mermaid.Default.Parse("gitGraph\n  checkout nowhere\n");
@@ -144,7 +144,7 @@ public class MermaidTests
 			.Which.Message.Should().Be("Trying to checkout branch which is not yet created. (Help try using \"branch nowhere\")");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RenderRefusesAThemeColourMermaidJsCannotRead()
 	{
 		const string Source = "%%{init: {\"theme\": \"base\", \"themeVariables\": {\"primaryColor\": \"411d4e\"}}}%%\nflowchart LR\n  A --> B";
@@ -155,7 +155,7 @@ public class MermaidTests
 			.Which.Message.Should().Be("Unsupported color format: \"411d4e\"");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RenderRefusesAFlowchartMermaidJssDagreCannotRank()
 	{
 		// mermaid.js 12.3.0 with layout: dagre throws in dagre's ranking, because the edge ends at subgraph B.
@@ -167,7 +167,7 @@ public class MermaidTests
 			.Which.Message.Should().Be("Cannot set properties of undefined (setting 'rank')");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RenderRefusesAFlowchartWhoseSubgraphHoldsItsOwnParent()
 	{
 		// TOP is a member of B2, which is a member of TOP, and graphlib's setParent refuses the cycle.
@@ -179,10 +179,10 @@ public class MermaidTests
 			.Which.Message.Should().Be("Setting TOP as parent of B2 would create a cycle");
 	}
 
-	[Test]
-	[Arguments("---\nconfig:\n  layout: dagre\n---\nflowchart TD\n")]
-	[Arguments("---\nconfig:\n  layout: dagre\n---\nswimlane-beta TD\n")]
-	[Arguments("swimlane-beta TD\n")]
+	[VerifyTest]
+	[Row("---\nconfig:\n  layout: dagre\n---\nflowchart TD\n")]
+	[Row("---\nconfig:\n  layout: dagre\n---\nswimlane-beta TD\n")]
+	[Row("swimlane-beta TD\n")]
 	public void RenderDrawsADiagramWhoseClusterOrderConstraintsCycle(string header)
 	{
 		// Swimlanes source 38948 of crash fuzz seed 47167351311, minimized. The subgraphs' order constraints form a cycle,
@@ -197,7 +197,7 @@ public class MermaidTests
 		SvgDocuments.Checked(svg).Should().Contain("id=\"mermaid-flowchart-39-");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheOptionsOfACallOverrideTheInstancesOptions()
 	{
 		var mermaid = new Mermaid(new MermaidOptions { SiteConfig = Site("theme", "dark") });
@@ -209,7 +209,7 @@ public class MermaidTests
 		forest.Should().Contain("id=\"chart\"").And.Contain("#chart{font-family:\"trebuchet ms\",verdana,arial,sans-serif;font-size:16px;fill:#000000;}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALockedKeyKeepsItsSiteValue()
 	{
 		var locked = new Mermaid(new MermaidOptions { LockedKeys = ["theme"] });
@@ -219,7 +219,7 @@ public class MermaidTests
 		Mermaid.Default.RenderSvg(Source).Should().NotBe(Mermaid.Default.RenderSvg("info"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADocumentOfATypeNoModuleHandlesIsRefused()
 	{
 		Action render = () => Mermaid.Default.RenderSvg(new BoxDocument("x"));
@@ -229,7 +229,7 @@ public class MermaidTests
 		write.Should().Throw<NotSupportedException>();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheAccessibilityTextIsTheSvgsTitleAndDescription()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg("info\naccTitle: The version\naccDescr: Of mermaid"));
@@ -238,7 +238,7 @@ public class MermaidTests
 		svg.Should().Contain("<title id=\"chart-title-mermaid\">The version</title><desc id=\"chart-desc-mermaid\">Of mermaid</desc><style>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WriteUsesTheNewLineOfTheOptions()
 	{
 		var document = Mermaid.Default.Parse("info\nshowInfo");

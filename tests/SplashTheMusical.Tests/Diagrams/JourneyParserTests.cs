@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class JourneyParserTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReadsTheTitleSectionsAndTasks()
 	{
 		var document = Parse("""
@@ -27,7 +27,7 @@ public class JourneyParserTests
 			"task Sit down|5|Me"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SplitsTheDataAsAddTaskDoes()
 	{
 		var document = Parse("journey\nb: 5:\nc: 3:Bob , Charlie\nd: 5: Me: extra\ne : 2rem\nf: : x\ng:  4 \n");
@@ -43,7 +43,7 @@ public class JourneyParserTests
 		((JourneyTask)document.Statements[5]).People.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTheTextAfterTheKeywordAndOneCharacter()
 	{
 		var document = Parse("journey\ntitle  Web\nsection\nGo\nsection  Two \ntitle\nLast\n");
@@ -52,7 +52,7 @@ public class JourneyParserTests
 		document.Statements.Select(Line).Should().Equal(["section Go", "section  Two "]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsKeywordsInAnyCaseAndSkipsComments()
 	{
 		var document = Parse("JOURNEY\n%% a comment\nTITLE T\nSection S\nx%% the rest of a line that starts with one character\n%x a comment too\na: 1 # a comment\n");
@@ -61,7 +61,7 @@ public class JourneyParserTests
 		document.Statements.Select(Line).Should().Equal(["section S", "task a|1"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheAccessibilityStatements()
 	{
 		var document = Parse("journey\naccTitle:  The title \naccDescr {\n  line one\n  line two\n}section S\n");
@@ -71,7 +71,7 @@ public class JourneyParserTests
 		document.Statements.Select(Line).Should().Equal(["section S"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsEntityCodesAsWritten()
 	{
 		var document = Parse("journey\ntitle A #quot;B#quot;\nsection #35; and #quot;\nTask #9829;: 5: #amp;, b\n");
@@ -80,7 +80,7 @@ public class JourneyParserTests
 		document.Statements.Select(Line).Should().Equal(["section #35; and #quot;", "task Task #9829;|5|#amp;,b"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void NeedsNoLineBreakBetweenStatements()
 	{
 		var document = Parse("journey title T\n");
@@ -88,7 +88,7 @@ public class JourneyParserTests
 		document.DiagramTitle.Should().Be("T");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsJourneyAsAWordOnly()
 	{
 		var document = Parse("journey-x: 1\n");
@@ -96,18 +96,18 @@ public class JourneyParserTests
 		document.Statements.Select(Line).Should().Equal(["task -x|1"]);
 	}
 
-	[Test]
-	[Arguments("journey\na\n", "a name without data")]
-	[Arguments("journey\na:\n", "a colon without data")]
-	[Arguments("journey\na: 1; b: 2\n", "a semicolon")]
-	[Arguments("journeys\n", "a longer word than journey")]
-	[Arguments("journey_x: 1\n", "journey with a word character after it")]
-	[Arguments("journey\nsection\n", "a section without a name")]
-	[Arguments("journey\ntitle \n", "a title without text")]
-	[Arguments("journey\nsection a: 1\n", "data after a section")]
-	[Arguments("journey section S a: 1\n", "a section that runs to the data")]
-	[Arguments("journey\naccDescr {\n x\n", "a description without its brace")]
-	[Arguments("title T\n", "no journey keyword")]
+	[VerifyTest]
+	[Row("journey\na\n", "a name without data")]
+	[Row("journey\na:\n", "a colon without data")]
+	[Row("journey\na: 1; b: 2\n", "a semicolon")]
+	[Row("journeys\n", "a longer word than journey")]
+	[Row("journey_x: 1\n", "journey with a word character after it")]
+	[Row("journey\nsection\n", "a section without a name")]
+	[Row("journey\ntitle \n", "a title without text")]
+	[Row("journey\nsection a: 1\n", "data after a section")]
+	[Row("journey section S a: 1\n", "a section that runs to the data")]
+	[Row("journey\naccDescr {\n x\n", "a description without its brace")]
+	[Row("title T\n", "no journey keyword")]
 	public void RefusesWhatMermaidRefuses(string source, string reason)
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
@@ -118,10 +118,10 @@ public class JourneyParserTests
 		diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Should().ContainSingle();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AcceptsAnEmptyJourney() => Parse("journey").Statements.Should().BeEmpty();
 
-	[Test]
+	[VerifyTest]
 	public void GivesTheFrontMatterTitleASeparatePlace()
 	{
 		var document = (JourneyDocument)Mermaid.Default.Parse("---\ntitle: Front\n---\njourney\nsection S\n");

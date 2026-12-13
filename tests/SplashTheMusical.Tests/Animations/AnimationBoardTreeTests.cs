@@ -51,7 +51,7 @@ public class AnimationBoardTreeTests
 
 	private static readonly RenderOptions Attributes = new() { Output = SvgOutput.Attributes };
 
-	[Test]
+	[VerifyTest]
 	public void AKanbansCardsAndColumnsAreNamedByIdOrLabelAndBuildColumnByColumn()
 	{
 		var named = Animate("steps:\n  - show: Fix login\n  - show: [review, Done]", Board);
@@ -67,7 +67,7 @@ public class AnimationBoardTreeTests
 		unknown.Suggestion.Should().Be("Fix login");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MoveSlidesEachCardToTheBottomOfAnotherColumn()
 	{
 		var animation = Animate("steps:\n  - label: Review picks up the login fix\n    move: { cards: [Fix login], to: Review }\n  - move: { cards: [docs, tests], to: Done }", Board);
@@ -85,7 +85,7 @@ public class AnimationBoardTreeTests
 		reread.Tracks.Single().Keyframes.Should().Equal(Mermaid.Default.Parse(source).Animation!.Tracks.Single().Keyframes);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMoveToNoColumnOfACardOrOnAnotherTypeIsAProblem()
 	{
 		var column = Animate("steps:\n  - move: { cards: [Fix login], to: Reveiw }", Board).Problems.Single();
@@ -105,7 +105,7 @@ public class AnimationBoardTreeTests
 		flowchart.Message.Should().StartWith("move moves the cards of a kanban board");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMovedCardSlidesTheCardsBelowCloseUpTheCountsChangeAndAColumnGrows()
 	{
 		var animated = Render("animation:\n  steps:\n    - move: { cards: [Fix login, Write docs], to: Review }", Board);
@@ -150,7 +150,7 @@ public class AnimationBoardTreeTests
 		stylesheet.Should().Contain("stm-message-token");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AKanbansAutoHighlightsItsBusiestColumn()
 	{
 		var auto = Animate("preset: auto", Board);
@@ -164,7 +164,7 @@ public class AnimationBoardTreeTests
 		Animate("highlights:\n  - biggest", Board).Tracks.Select(t => t.Elements.Single().Id).Should().Equal(["todo"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ExpandGrowsANodesSubtreeLevelByLevel()
 	{
 		var animation = Animate("steps:\n  - expand: Origins\n  - expand: Research", Ideas);
@@ -192,7 +192,7 @@ public class AnimationBoardTreeTests
 		flowchart.Message.Should().StartWith("expand grows the subtree");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATreeViewsNodesAreNamedByPathOrNameAndExpandRevealsThemHiddenUntilThen()
 	{
 		var animation = Animate("steps:\n  - expand: src\n  - show: README.md", Files);
@@ -206,7 +206,7 @@ public class AnimationBoardTreeTests
 		Hidden(XDocument.Parse(SvgDocuments.Checked(animated.FrameAtStep(0)))).Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachAnimatedGroupOfATreeViewHoldsARow()
 	{
 		// Chromium draws a group of only a line, between composited groups, half a pixel off and grey.
@@ -218,7 +218,7 @@ public class AnimationBoardTreeTests
 		groups.Where(g => !g.Descendants().Any(e => e.Name.LocalName == "text")).Select(g => g.ToString()).Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFocusOnATreesNodeKeepsItsSubtreeLit()
 	{
 		var mindmap = Animate("steps:\n  - focus: Origins", Ideas).Tracks.Single();
@@ -238,7 +238,7 @@ public class AnimationBoardTreeTests
 		dimmed.Should().Equal(["/", "src", "app.ts", "README.md"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AMindmapsAndATreeViewsPointRingsTheRootAndAutoBuildsThem()
 	{
 		var mindmap = Animate("preset: point", Ideas);
@@ -252,7 +252,7 @@ public class AnimationBoardTreeTests
 		Steps(Animate("build", Ideas), "0-1 Ideas", "1-2 Origins root>Origins", "2-3 History Origins>History", "3-4 Authors Popularisation>Authors");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BuildOnAMindmapShowsEachLevelAsTheEdgesIntoItDraw()
 	{
 		const string grown = $"{Ideas}\n      Automatic creation";
@@ -287,7 +287,7 @@ public class AnimationBoardTreeTests
 		from.Should().Be(Mermaid.Default.ExpandAnimation(Framed("animation:\n  steps:\n    - show: [Origins]\n    - show: [History, Popularisation]\n      draw: [Origins -> History, Origins -> Popularisation]\n    - show: [Authors]\n      draw: Popularisation -> Authors", grown)));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BuildOnATreeViewFadesEachLevelsRowsIn()
 	{
 		var build = Mermaid.Default.ExpandAnimation(Framed("animation: build", Files));
@@ -295,10 +295,10 @@ public class AnimationBoardTreeTests
 		build.Should().NotContain("travel:");
 	}
 
-	[Test]
-	[Arguments(Kanban)]
-	[Arguments(Mindmap)]
-	[Arguments(TreeView)]
+	[VerifyTest]
+	[Row(Kanban)]
+	[Row(Mindmap)]
+	[Row(TreeView)]
 	public void BothOutputsPlayEachFormAndTheLayersStackToTheStill(string corpusCase)
 	{
 		foreach (var block in Blocks(corpusCase))
@@ -335,10 +335,10 @@ public class AnimationBoardTreeTests
 		}
 	}
 
-	[Test]
-	[Arguments(Kanban)]
-	[Arguments(Mindmap)]
-	[Arguments(TreeView)]
+	[VerifyTest]
+	[Row(Kanban)]
+	[Row(Mindmap)]
+	[Row(TreeView)]
 	public void AStillDiagramDrawsWhatItDrewBefore(string corpusCase)
 	{
 		var source = Corpus(corpusCase);

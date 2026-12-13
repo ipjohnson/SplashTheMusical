@@ -54,7 +54,7 @@ public class AnimationAttentionTests
 		  C->>C: Think
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void EachActionExpandsToATrackThatHoldsForTheRestOfItsStep()
 	{
 		var expanded = Mermaid.Default.ExpandAnimation(Source);
@@ -71,7 +71,7 @@ public class AnimationAttentionTests
 		expandedAnimation.Steps.Should().Equal(animation.Steps);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AStepWithoutALabelTakesItsCalloutsGroupsOrReasonsText()
 	{
 		var steps = Mermaid.Default.Parse(Source).Animation!.Steps;
@@ -81,7 +81,7 @@ public class AnimationAttentionTests
 		sequence.Select(s => s.Label).Should().Equal(["Hello", "Both ends", "it was asked"], $"{string.Join(", ", sequence.Select(s => s.Label))}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FocusAllLiftsAFocusATrackHolds()
 	{
 		const string Held = """
@@ -120,7 +120,7 @@ public class AnimationAttentionTests
 		lifted.Focus.Select(f => (f.At.TotalSeconds, f.Lit.Count)).Should().Equal([(0.0, 1), (2.0, 0)], $"{string.Join(", ", lifted.Focus.Select(f => $"{f.At.TotalSeconds}:{f.Lit.Count}"))}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFocusLightsTheEdgesBetweenItsNodesAndDimsTheRest()
 	{
 		var states = AnimationStates.Lower(Mermaid.Default.Parse(Source).Animation!, ScopeOf(Source));
@@ -144,7 +144,7 @@ public class AnimationAttentionTests
 		api.All(t => t.Property != AnimationProperty.Opacity || Opacity(t, TimeSpan.Zero) == 1).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachStepsFrameShowsItsCalloutsGroupsAndReasons()
 	{
 		var animated = Mermaid.Default.Render(Source).Animation!;
@@ -156,7 +156,7 @@ public class AnimationAttentionTests
 		Shown(animated.FrameAt(TimeSpan.FromSeconds(2.5))).Should().Equal(Shown(animated.FrameAtStep(2)), "a callout shows from just after its step's begin until the next step begins");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AFrameDimsWhatTheFocusDoesNotLight()
 	{
 		var animated = Mermaid.Default.Render(Source).Animation!;
@@ -168,7 +168,7 @@ public class AnimationAttentionTests
 		DimmedNodes(animated.FrameAtStep(3)).Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ACloseFocusMovesTheViewInAndBack()
 	{
 		var animated = Mermaid.Default.Render(Source).Animation!;
@@ -190,7 +190,7 @@ public class AnimationAttentionTests
 		keys[0].GetProperty("v")[2].GetDouble().Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheManifestHasALayerPerOverlayNamedByWhatItIsDrawnFor()
 	{
 		var animated = Mermaid.Default.Render(Source).Animation!;
@@ -208,7 +208,7 @@ public class AnimationAttentionTests
 		ManifestRules.Problems(animated.WriteBundle(), bundle: true).Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheStylesheetOutputPlaysEachActionAndMovesTheView()
 	{
 		var svg = Mermaid.Default.RenderSvg(Source);
@@ -229,7 +229,7 @@ public class AnimationAttentionTests
 		SvgDocuments.Checked(svg);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void CalloutsOfOneStepStackApartAndClearOfTheDiagram()
 	{
 		var animated = Mermaid.Default.Render(Source).Animation!;
@@ -245,7 +245,7 @@ public class AnimationAttentionTests
 		boxes.All(b => b.X > plain[0] + plain[2] || b.X + b.Width < plain[0] || b.Y > plain[1] + plain[3] || b.Y + b.Height < plain[1]).Should().BeTrue($"{string.Join(", ", boxes)} against {string.Join(' ', plain)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AStillDrawsOnlyWhatShowsAtTheEnd()
 	{
 		const string Last = """
@@ -269,7 +269,7 @@ public class AnimationAttentionTests
 		SvgDocuments.Checked(still);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ASequenceDiagramPlaysEachAction()
 	{
 		var animated = Mermaid.Default.Render(Sequence).Animation!;
@@ -289,15 +289,15 @@ public class AnimationAttentionTests
 		SvgDocuments.Checked(Mermaid.Default.RenderSvg(Sequence, Attributes));
 	}
 
-	[Test]
-	[Arguments("callout: { at: API }", "the callout has no text")]
-	[Arguments("callout: { at: Nope, text: hi }", "'Nope' names no node")]
-	[Arguments("because: { route: API -> API, text: x }", "runs from API to itself")]
-	[Arguments("because: { route: API, text: x }", "is not a route of two nodes")]
-	[Arguments("group: { label: x }", "the group has no nodes")]
-	[Arguments("group: { nodes: [API -> DB] }", "group does not apply to edge")]
-	[Arguments("focus: { at: API, close: maybe }", "is not whether the view moves in")]
-	[Arguments("focus: { on: API }", "'on' is not a key of focus")]
+	[VerifyTest]
+	[Row("callout: { at: API }", "the callout has no text")]
+	[Row("callout: { at: Nope, text: hi }", "'Nope' names no node")]
+	[Row("because: { route: API -> API, text: x }", "runs from API to itself")]
+	[Row("because: { route: API, text: x }", "is not a route of two nodes")]
+	[Row("group: { label: x }", "the group has no nodes")]
+	[Row("group: { nodes: [API -> DB] }", "group does not apply to edge")]
+	[Row("focus: { at: API, close: maybe }", "is not whether the view moves in")]
+	[Row("focus: { on: API }", "'on' is not a key of focus")]
 	public void AMistakeInAnActionIsAProblem(string action, string message)
 	{
 		var source = $"---\nanimation:\n  steps:\n    - {action}\n    - show: API\n---\nflowchart LR\n  API --> DB\n";
@@ -306,7 +306,7 @@ public class AnimationAttentionTests
 		problems.Any(p => p.Message.Contains(message, StringComparison.Ordinal)).Should().BeTrue($"{string.Join('\n', problems.Select(p => p.Message))}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TracksTakeEachActionsPropertyAndAListTarget()
 	{
 		const string Tracks = """

@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class SankeyParserTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReadsTheHeaderAndOneLinkPerRecord()
 	{
 		var document = Parse(""""
@@ -21,14 +21,14 @@ public class SankeyParserTests
 			new SankeyLink("Bio-conversion", "Losses, \"heat\"", 26.862)]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheHeaderInAnyCase()
 	{
 		Parse("sankey-BETA\na,b,1").Beta.Should().BeTrue();
 		Parse("sankey\na,b,1").Beta.Should().BeFalse();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GivesEachNodeTextOneString()
 	{
 		var document = Parse("sankey\na,b,1\nb,c,2\n");
@@ -36,7 +36,7 @@ public class SankeyParserTests
 		ReferenceEquals(document.Links[0].Target, document.Links[1].Source).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsALineBreakInsideAQuotedFieldButNotARunOfThem()
 	{
 		var document = Parse("sankey\n\"a\n\n\nb\",\" c\n\",1\n");
@@ -44,59 +44,59 @@ public class SankeyParserTests
 		document.Links.Should().Equal([new SankeyLink("a\nb", "c", 1)]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsAFieldOfOnlySpaceAsAnEmptyText()
 	{
 		Parse("sankey\na,b,1\n  ,b,2").Links[1].Source.Should().BeEmpty();
 	}
 
-	[Test]
-	[Arguments("1", 1)]
-	[Arguments("-2.5e3xyz", -2500)]
-	[Arguments(".5", 0.5)]
-	[Arguments("5.", 5)]
-	[Arguments("1e", 1)]
-	[Arguments("1e+", 1)]
-	[Arguments("+Infinity!", double.PositiveInfinity)]
-	[Arguments("-Infinity", double.NegativeInfinity)]
-	[Arguments("1e400", double.PositiveInfinity)]
-	[Arguments("0x10", 0)]
-	[Arguments("1_000", 1)]
-	[Arguments("abc", double.NaN)]
-	[Arguments(".", double.NaN)]
-	[Arguments("-.e1", double.NaN)]
-	[Arguments("\"\"\"7\"", double.NaN)]
+	[VerifyTest]
+	[Row("1", 1)]
+	[Row("-2.5e3xyz", -2500)]
+	[Row(".5", 0.5)]
+	[Row("5.", 5)]
+	[Row("1e", 1)]
+	[Row("1e+", 1)]
+	[Row("+Infinity!", double.PositiveInfinity)]
+	[Row("-Infinity", double.NegativeInfinity)]
+	[Row("1e400", double.PositiveInfinity)]
+	[Row("0x10", 0)]
+	[Row("1_000", 1)]
+	[Row("abc", double.NaN)]
+	[Row(".", double.NaN)]
+	[Row("-.e1", double.NaN)]
+	[Row("\"\"\"7\"", double.NaN)]
 	public void ReadsTheValueAsParseFloatDoes(string field, double expected)
 	{
 		Parse($"sankey\na,b,{field}").Links[0].Value.Should().Be(expected);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsNegativeZero()
 	{
 		double.IsNegative(Parse("sankey\na,b,-0").Links[0].Value).Should().BeTrue();
 	}
 
-	[Test]
-	[Arguments("sankey")]
-	[Arguments("sankey\n")]
-	[Arguments("sankey \na,b,1")]
-	[Arguments("sankeyx\na,b,1")]
-	[Arguments("sankey a,b,1")]
-	[Arguments("sankey\na,b")]
-	[Arguments("sankey\na,b,1,2")]
-	[Arguments("sankey\na,,1")]
-	[Arguments("sankey\na,b,")]
-	[Arguments("sankey\n\"\",b,1")]
-	[Arguments("sankey\na, \"b\",1")]
-	[Arguments("sankey\na,\"b\" ,1")]
-	[Arguments("sankey\n\"a,b,1")]
-	[Arguments("sankey\na\"x,b,1")]
-	[Arguments("sankey\na\tb,c,1")]
-	[Arguments("sankey\nCafé,b,1")]
-	[Arguments("sankey\n\"Café\",b,1")]
-	[Arguments("sankey\na,b,1\n   \nc,d,1")]
-	[Arguments("sankey\na#amp;b,c,1")]
+	[VerifyTest]
+	[Row("sankey")]
+	[Row("sankey\n")]
+	[Row("sankey \na,b,1")]
+	[Row("sankeyx\na,b,1")]
+	[Row("sankey a,b,1")]
+	[Row("sankey\na,b")]
+	[Row("sankey\na,b,1,2")]
+	[Row("sankey\na,,1")]
+	[Row("sankey\na,b,")]
+	[Row("sankey\n\"\",b,1")]
+	[Row("sankey\na, \"b\",1")]
+	[Row("sankey\na,\"b\" ,1")]
+	[Row("sankey\n\"a,b,1")]
+	[Row("sankey\na\"x,b,1")]
+	[Row("sankey\na\tb,c,1")]
+	[Row("sankey\nCafé,b,1")]
+	[Row("sankey\n\"Café\",b,1")]
+	[Row("sankey\na,b,1\n   \nc,d,1")]
+	[Row("sankey\na#amp;b,c,1")]
 	public void RefusesWhatMermaidRefuses(string source)
 	{
 		var mermaid = new Mermaid();
@@ -106,7 +106,7 @@ public class SankeyParserTests
 		diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Should().ContainSingle();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesToDrawLinksThatHoldACycle()
 	{
 		var mermaid = new Mermaid();
@@ -119,7 +119,7 @@ public class SankeyParserTests
 		mermaid.RenderSvg(mermaid.Parse("sankey\na,b,1\nb,c,1\na,c,1")).Should().NotBeNull();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReportsTheLineOfAnError()
 	{
 		new Mermaid().TryParse("sankey\na,b,1\nc,d\n", out _, out var diagnostics);

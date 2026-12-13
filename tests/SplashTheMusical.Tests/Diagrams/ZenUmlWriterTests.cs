@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class ZenUmlWriterTests
 {
-	[Test]
+	[VerifyTest]
 	public void WritesTheHeadThenOneStatementPerLineWithBlocksIndented()
 	{
 		var document = new ZenUmlDocument
@@ -78,7 +78,7 @@ public class ZenUmlWriterTests
 			""".ReplaceLineEndings("\n"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EndsAStatementTheNextCouldContinueWithASemicolon()
 	{
 		var document = new ZenUmlDocument
@@ -101,7 +101,7 @@ public class ZenUmlWriterTests
 
 	// No source parses to a message with nothing in it outside the recovery at the end of an unclosed block. A method
 	// named "" draws the same self-call with an empty label.
-	[Test]
+	[VerifyTest]
 	public void WritesAMessageWithNothingInItAsAMethodNamedAnEmptyString()
 	{
 		var document = new ZenUmlDocument
@@ -115,7 +115,7 @@ public class ZenUmlWriterTests
 		Mermaid.Default.Write(Mermaid.Default.Parse(written)).Should().Be(written);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WritesAStatementWithoutBracesBeforeTheNextBranch()
 	{
 		var document = new ZenUmlDocument
@@ -129,7 +129,7 @@ public class ZenUmlWriterTests
 		DocumentDump.Lines(Mermaid.Default.Parse(written)).Should().Equal(DocumentDump.Lines(document));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesANameAndTextItCannotWrite()
 	{
 		var name = new ZenUmlDocument { Declarations = [new ZenUmlParticipant("a\"b")] };
@@ -141,7 +141,7 @@ public class ZenUmlWriterTests
 		Throws<ArgumentException>(() => Mermaid.Default.Write(accessibility));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheBuilderWritesTheCommonCase()
 	{
 		var document = new ZenUmlBuilder()

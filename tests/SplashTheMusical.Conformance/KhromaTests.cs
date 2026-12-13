@@ -6,7 +6,7 @@ namespace SplashTheMusical.Conformance;
 /// <summary><see cref="Khroma"/> against corpus/colors.txt, the oracle's calls of khroma on mermaid's theme colours.</summary>
 public class KhromaTests
 {
-	[Test]
+	[VerifyTest]
 	public void EveryCallMatchesKhroma()
 	{
 		var lines = File.ReadAllLines(Path.Combine(CorpusCheck.CorpusRoot, "colors.txt"));

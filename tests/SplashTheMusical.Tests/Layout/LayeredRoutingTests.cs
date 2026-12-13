@@ -44,7 +44,7 @@ public class LayeredRoutingTests
 
 	private static Routing.Jog Jog(int link, double start, double end) => new(link, start, end);
 
-	[Test]
+	[VerifyTest]
 	public void RunsALongEdgeStraightFromItsSourceWhenItsDummiesHaveRoom()
 	{
 		// flowchart/e2e-flowchart-nightly-check-shape-themes-01-connect-all-shapes-with-each-other, where ELK routes
@@ -65,11 +65,11 @@ public class LayeredRoutingTests
 		Math.Abs(points[0].X - points[1].X).Should().BeLessThan(0.01);
 	}
 
-	[Test]
-	[Arguments(58, 2, "e0 82,52 82,72 42,72 42,92; e1 102,52 102,72 142,72 142,92")]
-	[Arguments(100, 2, "e0 82,52 82,72 42,72 42,92; e1 102,52 102,72 142,72 142,92")]
-	[Arguments(58, 3, "e0 123,52 123,72 42,72 42,92; e1 142,52 142,92; e2 161,52 161,72 242,72 242,92")]
-	[Arguments(6, 3, "e0 149,52 149,92 42,92 42,112; e1 142,52 142,112; e2 135,52 135,72 242,72 242,112")]
+	[VerifyTest]
+	[Row(58, 2, "e0 82,52 82,72 42,72 42,92; e1 102,52 102,72 142,72 142,92")]
+	[Row(100, 2, "e0 82,52 82,72 42,72 42,92; e1 102,52 102,72 142,72 142,92")]
+	[Row(58, 3, "e0 123,52 123,72 42,72 42,92; e1 142,52 142,92; e2 161,52 161,72 242,72 242,92")]
+	[Row(6, 3, "e0 149,52 149,92 42,92 42,112; e1 142,52 142,112; e2 135,52 135,72 242,72 242,112")]
 	public void CentresTheEndsOfACenterPortsNode(double width, int count, string expected)
 	{
 		// port-center.txt, layouts 7, 12, 8 and 23: half the base apart round the centre, or spread from 10 to the
@@ -83,7 +83,7 @@ public class LayeredRoutingTests
 		routes.Should().Be(expected);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GivesTwoJogsWhoseRunsDoNotOverlapOneTrack()
 	{
 		// order-tie.txt, layout 2, whose second layer ELK orders b, c.
@@ -92,7 +92,7 @@ public class LayeredRoutingTests
 		routes.Should().Be("e0 85.33,52 85.33,72 42,72 42,92; e1 98.67,52 98.67,72 142,72 142,92");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RunsStraightThroughACentreLabelNarrowerThanThePortInset()
 	{
 		// routing.txt, layout 1.
@@ -101,7 +101,7 @@ public class LayeredRoutingTests
 		routes.Should().Be("e0 42,52 42,150");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StartsAReversedEdgeAtItsSource()
 	{
 		// routing.txt, layout 2.
@@ -110,7 +110,7 @@ public class LayeredRoutingTests
 		routes.Should().Be("e0 55.33,52 55.33,72 48.67,72 48.67,92; e1 75.33,92 75.33,72 68.67,72 68.67,52");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MirrorsTheRoutesOfAGraphLaidOutUp()
 	{
 		// routing.txt, layout 3, whose second layer ELK orders b, c.
@@ -119,7 +119,7 @@ public class LayeredRoutingTests
 		routes.Should().Be("e0 85.33,92 85.33,72 42,72 42,52; e1 98.67,92 98.67,72 142,72 142,52");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SplitsTheLaterOfTwoJogsThatWouldRunAlongEachOther()
 	{
 		// routing.txt, layout 4, whose second layer ELK orders d, c.
@@ -132,7 +132,7 @@ public class LayeredRoutingTests
 		routes.Should().Be("e1 135.33,52 135.33,72 92,72 92,112 48.67,112 48.67,132; e0 48.67,52 48.67,92 135.33,92 135.33,132; e2 35.33,52 35.33,132; e3 148.67,52 148.67,132");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SplitsTheJogFromTheLaterNodeWhateverTheEdgeOrder()
 	{
 		// routing.txt, layout 5: b to c is split though a to d comes first in model order.
@@ -141,7 +141,7 @@ public class LayeredRoutingTests
 		routes.Should().Be("e0 66,57 66,137; e1 110,57 110,97 258,97 258,137; e2 258,57 258,77 184,77 184,117 110,117 110,137; e3 302,57 302,137");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PutsTheJogThatCrossesFewerEndsFirst()
 	{
 		// The first jog's end is inside the second's run, and the second's start inside the first's: with the first on
@@ -153,7 +153,7 @@ public class LayeredRoutingTests
 		plan.Track[1].Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PutsTheLaterJogFirstOnATie()
 	{
 		// state/docs-stateDiagram-001: each order crosses one end, and ELK puts edge5, the later jog, on the earlier track.
@@ -165,7 +165,7 @@ public class LayeredRoutingTests
 		plan.Split.All(s => s < 0).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GivesJogsWhoseRunsDoNotOverlapOneTrack()
 	{
 		var plan = Routing.Tracks([Jog(0, 85, 42), Jog(1, 99, 142)], 20);
@@ -174,7 +174,7 @@ public class LayeredRoutingTests
 		plan.Track.All(t => t == 0).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GivesJogsWhoseRunsDoNotOverlapButWouldLieAlongEachOtherTwoTracks()
 	{
 		// flowchart/e2e-flowchart-nightly-check-shape-themes-07-connect-all-shapes-with-each-other: n00's jog to n22 ends
@@ -188,7 +188,7 @@ public class LayeredRoutingTests
 		plan.Track[2].Should().Be(0);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTwoJogsWhoseRunsAreHalfTheEdgeSpacingApartUnsplit()
 	{
 		// state/e2e-state-diagram-v2-nightly-check-basic-states-neo-look-neo-theme: edge7 and edge2 would run 17.4 and

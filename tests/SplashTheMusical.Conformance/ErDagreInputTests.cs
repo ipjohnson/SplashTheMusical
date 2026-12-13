@@ -28,7 +28,7 @@ public class ErDagreInputTests
 	/// look is left out, as for flowchart, because roughjs's random strokes size its nodes. A case that sets
 	/// <c>layout: elk</c> records no dagre graph, so it has nothing to compare.
 	/// </summary>
-	[Test]
+	[VerifyTest]
 	public void StmHandsDagreTheGraphsMermaidDid()
 	{
 		var listed = Listed();

@@ -42,7 +42,7 @@ public class LayeredPlacementTests
 
 	private static string Round(double value) => Math.Round(value, 2).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-	[Test]
+	[VerifyTest]
 	public void PutsANodeWithEdgesToTheNextLayerAtItsLayersFarSide()
 	{
 		// layer-alignment.txt, layout 1.
@@ -51,7 +51,7 @@ public class LayeredPlacementTests
 		placed.Should().Be("root 184x204, x 12,12, a 112,72, b 62,152");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PutsANodeWithEdgesFromThePreviousLayerAtItsLayersNearSide()
 	{
 		// layer-alignment.txt, layout 2.
@@ -60,7 +60,7 @@ public class LayeredPlacementTests
 		placed.Should().Be("root 184x204, x 12,92, a 112,92, b 62,12");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void CentresANodeWithEdgesOnBothSidesInItsLayer()
 	{
 		// port-alignment.txt, layout 1.
@@ -74,7 +74,7 @@ public class LayeredPlacementTests
 		placed.Should().Be("root 184x284, x 12,92, a 112,122, p 62,12, b 62,232");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AlignsTheEndsOfAnEdgeRatherThanTheCentresOfItsNodes()
 	{
 		// port-alignment.txt, layout 2: b sits over the second of e's two ends.
@@ -88,7 +88,7 @@ public class LayeredPlacementTests
 		placed.Should().Be("root 290.67x144, a 112,12, b 218.67,12, c 12,92, d 112,92, e 212,92");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GivesACentreLabelALayerOfItsOwn()
 	{
 		// label-layer.txt, layout 2.
@@ -97,7 +97,7 @@ public class LayeredPlacementTests
 		placed.Should().Be("root 84x205, a 12,12, b 12,153");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsACentreLabelANodesSpaceFromANode()
 	{
 		// label-layer.txt, layout 3: the label shares b's layer, 40 to its right.
@@ -106,7 +106,7 @@ public class LayeredPlacementTests
 		placed.Should().Be("root 179x224, a 59.5,12, b 12,92, c 107,172");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LaysTheLayersOutAlongEachDirection()
 	{
 		// layer-alignment.txt, layout 1, with elk.direction set.
@@ -119,7 +119,7 @@ public class LayeredPlacementTests
 		left.Should().Be("root 184x204, x 112,12, a 112,152, b 12,97");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PutsTheLoneEndOfAShortSideHalfThePortInsetFromItsStart()
 	{
 		// state/docs-stateDiagram-010: the edges leave the start circle and enter the end circle 10 from their left.
@@ -128,7 +128,7 @@ public class LayeredPlacementTests
 		placed.Should().Be("root 160x169, start 70,12, s1 12,66, end 70,143");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SplitsAJogWhenEitherOrderLaysItAlongAnother()
 	{
 		// flowchart/parser-flow-node-data-007: D to G and E to F cross between the layers, and ELK routes E to F on two
@@ -143,7 +143,7 @@ public class LayeredPlacementTests
 		placed.Should().Be("root 366x206, D 12.67,12, E 204,12, F 12,143, G 204,143");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MakesRoomForHeadAndTailLabels()
 	{
 		// class/parser-classdiagram-036: the tail labels below Student and the head labels above IdCard and Bike widen
@@ -163,7 +163,7 @@ public class LayeredPlacementTests
 		placed.Should().Be("root 320.15x427, Student 87.1,12, IdCard 12,280, Bike 183.77,280");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MakesRoomForASelfLoopAndItsLabelBeforeTheNode()
 	{
 		// er/parser-erdiagram-004.
@@ -172,7 +172,7 @@ public class LayeredPlacementTests
 		placed.Should().Be("root 197.05x105, NODE 85.05,12");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PlacesComponentsInTheLayersTheyShare()
 	{
 		// er/parser-erdiagram-044: the lone node follows CUSTOMER by 40 in the first layer, inside the width of the
@@ -184,7 +184,7 @@ public class LayeredPlacementTests
 		placed.Should().Be("root 303.93x308, CUSTOMER 32.07,12, ADDRESS 12,194, lone 191.93,12");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SizesAContainerFromItsChildrenUntilS9()
 	{
 		var inner = new LayeredNode(

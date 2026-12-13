@@ -9,7 +9,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// </summary>
 public class GanttGeneratorTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReachesEverySettingTagAndDataForm()
 	{
 		var seen = new HashSet<string>(StringComparer.Ordinal);

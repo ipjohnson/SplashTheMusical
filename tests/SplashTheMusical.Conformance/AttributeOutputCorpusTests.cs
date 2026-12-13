@@ -9,7 +9,7 @@ namespace SplashTheMusical.Conformance;
 /// </summary>
 public class AttributeOutputCorpusTests
 {
-	[Test]
+	[VerifyTest]
 	public void EveryCaseDrawsInTheAttributeOutput()
 	{
 		var provider = new StmSvgs.AttributeOutput();

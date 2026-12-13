@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests.Diagrams;
 
 public class BlockParserTests
 {
-	[Test]
+	[VerifyTest]
 	public void ReadsBlocksColumnsAndWidths()
 	{
 		var document = Parse("block-beta\n  columns 3\n  a[\"A label\"] b:2 c(\"round\")\n  d:0\n  columns auto\n");
@@ -16,7 +16,7 @@ public class BlockParserTests
 		((BlockColumns)document.Statements[5]).Columns.Should().NotHaveValue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsEveryShapeFromItsBrackets()
 	{
 		var document = Parse("""
@@ -31,7 +31,7 @@ public class BlockParserTests
 			BlockShape.LeanRight, BlockShape.LeanLeft, BlockShape.Trapezoid, BlockShape.InvTrapezoid, BlockShape.Na, BlockShape.Na]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTheSpaceAroundABlockArrowsDirectionsAsTheDbDoes()
 	{
 		var arrow = (BlockNode)Parse("block\n  a<[\"go\"]>( right, x y):2\n").Statements[0];
@@ -40,7 +40,7 @@ public class BlockParserTests
 		arrow.Directions.Should().Equal([" right", "x ", "y"]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsTheArrowheadsAndTheLineOfTheLastLinkToken()
 	{
 		var document = Parse("block\n  A -- \"x\" x--o B\n  C <-- \"y\" --> D\n  E ==> F\n  G -.- H\n  I --- J\n  K <--> L\n");
@@ -55,7 +55,7 @@ public class BlockParserTests
 			(null, BlockArrowHead.Point, BlockArrowHead.Point, BlockStroke.Normal)]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsAChainAndItsShapes()
 	{
 		var edge = (BlockEdge)Parse("block\n  A:2 --> B(\"b\") --> C\n").Statements.Single();
@@ -64,7 +64,7 @@ public class BlockParserTests
 		edge.Links.Should().HaveCount(2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsCompositesAndSpaces()
 	{
 		var document = Parse("block\n  block:G[\"g\"]:2\n    columns 2\n    space:3\n    x\n  end\n  block-beta\n    y space\n  end\n");
@@ -79,7 +79,7 @@ public class BlockParserTests
 		((BlockSpace)anonymous.Statements[1]).Width.Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsClassesAndStylesAsTheDbSplitsThem()
 	{
 		var document = Parse("block\n  A\n  a\n  classDef blue fill:#6e6ce6,stroke:#333;\n  class A, B blue\n  style A fill:#969;\n  style a-b fill:red\n");
@@ -94,7 +94,7 @@ public class BlockParserTests
 		(dashed.Id, dashed.Styles.Single()).Should().Be(("a", "-b fill:red"));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsEntityCodesAsWritten()
 	{
 		var node = (BlockNode)Parse("block\n  n#35;1[\"#quot;q#quot; &amp;\"]\n").Statements[0];
@@ -102,38 +102,38 @@ public class BlockParserTests
 		(node.Id, node.Label).Should().Be(("n#35;1", "#quot;q#quot; &amp;"));
 	}
 
-	[Test]
-	[Arguments("block\n  accDescr {}\n  A\n")]
-	[Arguments("block\n  %%\n  A\n")]
-	[Arguments("block\n  A ~~~ B\n")]
-	[Arguments("block\n  columns\n  auto\n")]
-	[Arguments("block\n  a,b\n  style a,b fill:red\n")]
-	[Arguments("block\n  style Z\n")]
-	[Arguments("block\n  class Z foo\n  style Z fill:red\n")]
-	[Arguments("block\n  block:G --> H\n    X\n  end\n")]
+	[VerifyTest]
+	[Row("block\n  accDescr {}\n  A\n")]
+	[Row("block\n  %%\n  A\n")]
+	[Row("block\n  A ~~~ B\n")]
+	[Row("block\n  columns\n  auto\n")]
+	[Row("block\n  a,b\n  style a,b fill:red\n")]
+	[Row("block\n  style Z\n")]
+	[Row("block\n  class Z foo\n  style Z fill:red\n")]
+	[Row("block\n  block:G --> H\n    X\n  end\n")]
 	public void AcceptsWhatMermaidJsAccepts(string source) =>
 		Mermaid.Default.TryParse(source, out _, out var diagnostics).Should().BeTrue(string.Join("; ", diagnostics));
 
-	[Test]
-	[Arguments("block")]
-	[Arguments("block\n  block\n  end\n")]
-	[Arguments("block\n  A\n  end\n")]
-	[Arguments("block\n  A\n  style B fill:red\n")]
-	[Arguments("block\n  A --> B --> C\n  style A fill:red\n")]
-	[Arguments("block\n  default\n")]
-	[Arguments("block\n  A[\"`md`\"]\n")]
-	[Arguments("block\n  A\n  classDef foo\n")]
-	[Arguments("block\n  classDef DEFAULT fill:red\n  A\n")]
-	[Arguments("block\n  A --> B:2\n")]
-	[Arguments("block\n  A[ \"b\"]\n")]
-	[Arguments("block\n  space :2\n")]
-	[Arguments("block\n  accTitle: x\n  A\n")]
-	[Arguments("block\n  A -- \"x\" -->\n")]
-	[Arguments("block-beta\ntitle Release train\n  Plan(Plan)\n")]
+	[VerifyTest]
+	[Row("block")]
+	[Row("block\n  block\n  end\n")]
+	[Row("block\n  A\n  end\n")]
+	[Row("block\n  A\n  style B fill:red\n")]
+	[Row("block\n  A --> B --> C\n  style A fill:red\n")]
+	[Row("block\n  default\n")]
+	[Row("block\n  A[\"`md`\"]\n")]
+	[Row("block\n  A\n  classDef foo\n")]
+	[Row("block\n  classDef DEFAULT fill:red\n  A\n")]
+	[Row("block\n  A --> B:2\n")]
+	[Row("block\n  A[ \"b\"]\n")]
+	[Row("block\n  space :2\n")]
+	[Row("block\n  accTitle: x\n  A\n")]
+	[Row("block\n  A -- \"x\" -->\n")]
+	[Row("block-beta\ntitle Release train\n  Plan(Plan)\n")]
 	public void RefusesWhatMermaidJsRefuses(string source) =>
 		Mermaid.Default.TryParse(source, out _, out _).Should().BeFalse();
 
-	[Test]
+	[VerifyTest]
 	public void ReadsANumberPastTheLargestIntAsIt()
 	{
 		var node = (BlockNode)Parse("block\n  A:99999999999\n").Statements[0];
@@ -141,7 +141,7 @@ public class BlockParserTests
 		node.Width.Should().Be(int.MaxValue);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void FailsToLayOutColumnsZeroAsMermaidJsDoes()
 	{
 		var document = Parse("block\n  columns 0\n  A B\n");

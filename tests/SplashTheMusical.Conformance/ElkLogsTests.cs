@@ -7,7 +7,7 @@ public class ElkLogsTests
 
 	private static readonly string[] Alignments = ["RIGHTDOWN", "RIGHTUP", "LEFTDOWN", "LEFTUP"];
 
-	[Test]
+	[VerifyTest]
 	public void EveryRecordedCallHasItsLogWithTheRootsOrdersAndTheFourLayouts()
 	{
 		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
@@ -41,7 +41,7 @@ public class ElkLogsTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} problems");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ParsesEachKindOfLine()
 	{
 		string[] lines =
@@ -110,11 +110,11 @@ public class ElkLogsTests
 		logs[1].Tasks.Single().Name.Should().Be("Recursive Graph Layout");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesALineBeforeItsTask() =>
 		Throws<FormatException>(() => ElkLogs.Parse(["case\tflowchart/a", "layout\t1", "sorted\troot\t0\ta"], "inline"));
 
-	[Test]
+	[VerifyTest]
 	public void RefusesAnUnknownLine() =>
 		Throws<FormatException>(() => ElkLogs.Parse(["case\tflowchart/a", "layout\t1", "task\t0\tRecursive Graph Layout", "bk-other\troot"], "inline"));
 

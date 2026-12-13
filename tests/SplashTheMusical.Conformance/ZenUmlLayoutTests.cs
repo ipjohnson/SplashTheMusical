@@ -9,7 +9,7 @@ namespace SplashTheMusical.Conformance;
 /// </summary>
 public class ZenUmlLayoutTests
 {
-	[Test]
+	[VerifyTest]
 	public void ZenUmlCasesPassL2AndListTheirL3Differences()
 	{
 		var problems = new List<string>();

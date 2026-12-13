@@ -6,7 +6,7 @@ public class CrashFuzzerTests
 {
 	private static readonly string[] Seeds = ["flowchart LR\n  A((a)) --> B[b]\n", "stateDiagram-v2\n  [*] --> S\n"];
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTheShortestSourceAndTheCountOfEachSignature()
 	{
 		static bool Broken(string source) => source.Contains("((", StringComparison.Ordinal) && source.Contains("[b]", StringComparison.Ordinal);
@@ -43,7 +43,7 @@ public class CrashFuzzerTests
 		run.Sources.Should().Be(2000);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void StopsAtTheCapOfSignaturesRatherThanAtACountOfFinds()
 	{
 		var run = CrashFuzzer.Run("test", Seeds, 1_000_000, 3, () => source => throw (source.Length % 3) switch
@@ -62,7 +62,7 @@ public class CrashFuzzerTests
 		many.Sources.Should().Be(500);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SignsAnExceptionWithItsTypeAndTheMethodOfItsFirstFrameInStm()
 	{
 		const string trace = """
@@ -82,7 +82,7 @@ public class CrashFuzzerTests
 		CrashFuzzer.Signature("System.InvalidOperationException", null).Should().Be("System.InvalidOperationException");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsASourceThatTakesLongerThanTheDeadlineTwice()
 	{
 		// One slow source whose renders each stop 750 ms short of the watchdog's twice the deadline, so a loaded runner does not end the run.
@@ -104,7 +104,7 @@ public class CrashFuzzerTests
 		run.Sources.Should().Be(200);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DropsASourcePastTheDeadlineWhoseSecondRenderIsInsideIt()
 	{
 		// One slow render, 750 ms short of the watchdog's twice the deadline, so a loaded runner does not end the run.
@@ -122,7 +122,7 @@ public class CrashFuzzerTests
 		run.Sources.Should().Be(200);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EndsTheRunOnASourceThatDoesNotReturn()
 	{
 		using var release = new ManualResetEventSlim();
@@ -141,7 +141,7 @@ public class CrashFuzzerTests
 		run.Sources.Should().BeLessThan(1_000_000);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DropsASourceThatDidNotReturnWhenItReturnsInTimeOnASecondRender()
 	{
 		using var release = new ManualResetEventSlim();
@@ -166,9 +166,9 @@ public class CrashFuzzerTests
 	/// the third-party cases: the Debug build draws the largest of them, the 559-line mindmap gh-drenlia-inc-agila-1, in
 	/// 4 to 5 s unmutated, where the Release build of the nightly fuzz-crash workflow, which mutates every case, takes 2 s.
 	/// </summary>
-	[Test]
-	[NotInParallel]
-	[Category("Deadline")]
+	[VerifyTest]
+	[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
+	[Trait("Category", "Deadline")]
 	public void RunsMutatedCorpusCasesOfEveryFuzzedTypeThroughStmWithoutACrash()
 	{
 		var corpus = CorpusCheck.CorpusRoot;

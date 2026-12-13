@@ -10,7 +10,7 @@ namespace SplashTheMusical.Tests;
 
 // A test running beside a measurement can take the array pool's arrays, start a background collection that the
 // thread's byte count includes, or end the measurement's no-GC region.
-[NotInParallel]
+[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
 public partial class CancellationTests
 {
 	private const int Statements = 2_000;
@@ -92,7 +92,7 @@ public partial class CancellationTests
 
 	private static object? Sink;
 
-	[Test]
+	[VerifyTest]
 	public void EveryCoreModuleHasASource()
 	{
 		var types = string.Join(',', Mermaid.CoreModules.Select(m => m.DiagramType).Order(StringComparer.Ordinal));
@@ -105,7 +105,7 @@ public partial class CancellationTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATokenCancelledBeforeTheCallThrowsFromEveryEntryPointOfEachCoreModule()
 	{
 		using var cancelled = new CancellationTokenSource();
@@ -131,7 +131,7 @@ public partial class CancellationTests
 		}
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATokenCancelledPartWayThroughALongFlowchartStopsTheParseAtTheNextStatement()
 	{
 		using var source = new CancellationTokenSource();
@@ -144,7 +144,7 @@ public partial class CancellationTests
 		clock.Calls.Should().Be(50);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATokenCancelledPartWayThroughALongGanttChartStopsTheParseAtTheNextStatement()
 	{
 		var chart = new StringBuilder("gantt\n  dateFormat YYYY-MM-DD\n  first :t0, 2024-01-01, 1d\n");
@@ -163,7 +163,7 @@ public partial class CancellationTests
 		clock.Calls.Should().Be(50);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATokenCancelledPartWayThroughALongArchitectureDiagramStopsTheParseAtTheNextStatement()
 	{
 		var diagram = new StringBuilder("architecture-beta\n");
@@ -182,7 +182,7 @@ public partial class CancellationTests
 		clock.Calls.Should().Be(50);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheClockOfTheLongFlowchartIsReadOncePerStatement()
 	{
 		var clock = new CancellingClock(null, cancelAt: 0);
@@ -193,7 +193,7 @@ public partial class CancellationTests
 		clock.Calls.Should().BeGreaterThan(Statements);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TryParseLetsACancellationThroughInsteadOfReportingADiagnostic()
 	{
 		using var source = new CancellationTokenSource();
@@ -209,7 +209,7 @@ public partial class CancellationTests
 		clock.Calls.Should().Be(50);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATokenCancelledInTheFrontMatterStopsTheYaml()
 	{
 		var yaml = new StringBuilder("---\nconfig:\n");
@@ -229,7 +229,7 @@ public partial class CancellationTests
 		clock.Calls.Should().Be(20);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ATokenCancelledBetweenDirectivesStopsThePreamble()
 	{
 		var directives = new StringBuilder();
@@ -248,7 +248,7 @@ public partial class CancellationTests
 		clock.Calls.Should().Be(20);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void APassedDeadlineStillThrowsTheResourceLimitAndACancellationComesFirst()
 	{
 		var limits = ResourceLimits.Unlimited with { RenderDeadline = TimeSpan.FromSeconds(10), TimeProvider = new SteppingClock() };
@@ -264,7 +264,7 @@ public partial class CancellationTests
 		Throws<OperationCanceledException>(() => Mermaid.Default.Parse(LongFlowchart(), new ParseOptions { Limits = limits }, cancelled.Token));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnAddedModuleReadsTheTokenFromItsContexts()
 	{
 		var module = new RecordingModule();
@@ -278,7 +278,7 @@ public partial class CancellationTests
 		module.RenderToken.Should().Be(source.Token);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheContextsHandTheTokenTheyAreMadeWith()
 	{
 		using var source = new CancellationTokenSource();
@@ -298,7 +298,7 @@ public partial class CancellationTests
 		new DiagramParseContext("info", 0, ResourceLimits.Default, []).CancellationToken.Should().Be(CancellationToken.None);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALiveTokenAllocatesNothingMoreThanTheDefault()
 	{
 		const string source = "flowchart LR\n  subgraph S [Group]\n    A[Start] -->|go| B\n  end\n";

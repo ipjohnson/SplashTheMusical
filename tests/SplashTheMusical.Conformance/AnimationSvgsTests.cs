@@ -910,7 +910,7 @@ public class AnimationSvgsTests
 		return [.. eighths.Concat(quarters).Select(t => (int)Math.Round(t)).Distinct().Order()];
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryCaseAnimates()
 	{
 		foreach (var (name, source, options) in All())
@@ -931,7 +931,7 @@ public class AnimationSvgsTests
 	}
 
 	/// <summary><c>mise run same-picture-animation</c> runs this with <see cref="FolderVariable"/> set. Otherwise it writes nothing.</summary>
-	[Test]
+	[VerifyTest]
 	public void WritesTheAnimationsWhenAsked()
 	{
 		if (Environment.GetEnvironmentVariable(FolderVariable) is not { Length: > 0 } folder)

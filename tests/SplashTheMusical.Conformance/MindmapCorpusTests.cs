@@ -8,7 +8,7 @@ namespace SplashTheMusical.Conformance;
 /// </summary>
 public class MindmapCorpusTests
 {
-	[Test]
+	[VerifyTest]
 	public void MindmapCasesPassL2AndL3OrTheLedgerSaysWhy()
 	{
 		var problems = new List<string>();

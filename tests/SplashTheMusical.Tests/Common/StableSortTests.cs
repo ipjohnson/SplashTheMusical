@@ -12,7 +12,7 @@ public sealed class StableSortTests
 {
 	private static readonly string[] Lines = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "StableSort", "comparisons.txt"));
 
-	[Test]
+	[VerifyTest]
 	public void AsksTheComparisonsOfGwtsMergeSortInOrder()
 	{
 		var problems = new List<string>();
@@ -42,7 +42,7 @@ public sealed class StableSortTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SortsStablyAsLinqDoes() =>
 		Gen.Int[0, 12].Array[0, 300].Sample(keys =>
 		{
@@ -51,10 +51,10 @@ public sealed class StableSortTests
 
 			StableSort.Sort(ids, new int[ids.Length + 3], (left, right) => keys[left] - keys[right]);
 
-			return ids.SequenceEqual(expected);
+			ids.Should().Equal(expected);
 		});
 
-	[Test]
+	[VerifyTest]
 	public void SortsASliceAndLeavesTheRestOfTheArray()
 	{
 		int[] items = [9, 40, 8, 31, 7, 22, 6, 13, 5, 4, 30, 21, 12, 3, 2, 1];
@@ -64,7 +64,7 @@ public sealed class StableSortTests
 		items.Should().Equal([9, 40, 30, 31, 21, 22, 12, 13, 3, 4, 5, 6, 7, 8, 2, 1]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesATempShorterThanTheItems() =>
 		Throws<ArgumentException>(() => StableSort.Sort(new int[8], new int[7], (left, right) => left - right));
 

@@ -29,7 +29,7 @@ public class ElkLayoutComparerTests
 	private static ElkRecord Record(string direction = "DOWN") =>
 		ElkRecords.Parse(Lines.Select(l => l.Replace("DOWN", direction, StringComparison.Ordinal)), "test")[0];
 
-	[Test]
+	[VerifyTest]
 	public void ElkPassesEveryMeasureOnEveryRecording()
 	{
 		var failures = new List<string>();
@@ -52,7 +52,7 @@ public class ElkLayoutComparerTests
 		failures.Should().BeEmpty($"{string.Join('\n', failures.Take(20))}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LayersAreReadFromTheCoordinatesAlongTheDirection()
 	{
 		var record = Record();
@@ -62,7 +62,7 @@ public class ElkLayoutComparerTests
 		string.Join(" | ", layers.Select(l => string.Join(' ', l))).Should().Be("A | B C");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnUpLayoutCountsLayersFromTheBottom()
 	{
 		var record = Record("UP");
@@ -72,7 +72,7 @@ public class ElkLayoutComparerTests
 		string.Join(" | ", layers.Select(l => string.Join(' ', l))).Should().Be("B C | A");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ElksOwnLayoutPassesEveryMeasure()
 	{
 		var record = Record();
@@ -82,7 +82,7 @@ public class ElkLayoutComparerTests
 		score.All.Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EachMeasureFailsOnItsOwn()
 	{
 		var record = Record();
@@ -126,7 +126,7 @@ public class ElkLayoutComparerTests
 		ElkLayoutComparer.Score(record, missing).BendFailure.Should().Be("the layout has no route for edge 'AB'");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALayoutWithoutCoordinatesIsScoredOnItsLayers()
 	{
 		var record = Record();
@@ -147,7 +147,7 @@ public class ElkLayoutComparerTests
 		ElkLayoutComparer.Score(record, partial).LayerFailure.Should().Be("the layout has no node 'C'");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BendsAreTurns()
 	{
 		ElkLayoutComparer.Bends([]).Should().Be(0);
@@ -158,7 +158,7 @@ public class ElkLayoutComparerTests
 		ElkLayoutComparer.Bends([(0, 0), (0, 10), (0, 5)]).Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OverlapIsTheShareOfTheLargerBox()
 	{
 		var box = new LayoutBox(0, 0, 10, 10);

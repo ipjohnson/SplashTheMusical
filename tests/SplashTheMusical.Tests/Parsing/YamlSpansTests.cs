@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Parsing;
 /// <summary>The places <see cref="YamlReader"/> records when it is given a <see cref="YamlSpans"/>.</summary>
 public class YamlSpansTests
 {
-	[Test]
+	[VerifyTest]
 	public void RecordsTheKeysValuesAndItemsOfBlockAndFlowCollections()
 	{
 		const string yaml = "a: 1\nlist:\n  - plain text\n  - { k: \"q\", n: [1, 22] }\nmissing:\nb: |\n  text\n";
@@ -32,7 +32,7 @@ public class YamlSpansTests
 		spans.Value(root, 3).Should().Be(new YamlSpan(8, 4, 1));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ShiftsTheColumnsOfUnindentedYaml()
 	{
 		var spans = new YamlSpans(columnShift: 2);
@@ -40,7 +40,7 @@ public class YamlSpansTests
 		spans.Value(root, 0).Should().Be(new YamlSpan(1, 6, 1));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ReadsWithoutSpansAsBefore()
 	{
 		var withSpans = YamlReader.Read("a: [1, { b: c }]\nd:\n  - e\n", [], spans: new YamlSpans());
@@ -48,7 +48,7 @@ public class YamlSpansTests
 		withSpans!.Equals(without).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ThePreambleKeepsTheAnimationValueAndReadsItAgainWithItsPlace()
 	{
 		const string source = "---\ntitle: T\nanimation:\n  loop: true\n---\npie\n";
@@ -61,7 +61,7 @@ public class YamlSpansTests
 		read!.Value.Value.Equals(document.FrontMatterAnimation).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnIndentedFrontMatterPlacesTheAnimationInTheSource()
 	{
 		const string source = "  ---\n  animation:\n    loop: true\n  ---\npie\n";

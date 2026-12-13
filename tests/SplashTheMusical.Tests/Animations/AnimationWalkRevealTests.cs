@@ -36,7 +36,7 @@ public class AnimationWalkRevealTests
 		    show: [e6]
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void WalkOnTheLoginFlowchartExpandsAsItsSevenWrittenSteps()
 	{
 		var walk = Animate("walk", Login);
@@ -48,7 +48,7 @@ public class AnimationWalkRevealTests
 		expanded.Should().Contain("  intro: 1s\n");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALoopsSecondPassStartsWithTheBrowserOnScreenAndTheRestHidden()
 	{
 		var walk = Animate("walk", Login);
@@ -61,7 +61,7 @@ public class AnimationWalkRevealTests
 		walk.Tracks.Where(t => t.Travel is not null).Min(t => t.Travel!.Begin).Should().Be(walk.Intro);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RevealFalseKeepsTheDiagramOnScreenAndOnlyTravelsEachLink()
 	{
 		var walk = Animate("preset: walk\nreveal: false", Login);
@@ -74,7 +74,7 @@ public class AnimationWalkRevealTests
 			Mermaid.Default.ExpandAnimation(Source("steps:\n" + string.Join('\n', Enumerable.Range(1, 6).Select(i => $"  - travel: e{i}")), Login)));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AGroupComesWithItsFirstMemberAndANodeNoLinkTouchesIsOnScreenFromTheStart()
 	{
 		const string body = """
@@ -98,7 +98,7 @@ public class AnimationWalkRevealTests
 			Mermaid.Default.ExpandAnimation(Source("steps:\n  - show: [A]\n  - travel: A-->B\n    show: [B, S, A-->B]\n  - travel: B-->C\n    show: [C, B-->C]\n  - travel: A-->E\n    show: [E, A-->E]", body)));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ParallelLinksWithoutAnIdTravelTogetherAndALaterLinkShowsBothNewEnds()
 	{
 		const string body = "flowchart LR\n  A --> B\n  A --> B\n  C --> D\n";
@@ -107,7 +107,7 @@ public class AnimationWalkRevealTests
 			Mermaid.Default.ExpandAnimation(Source("steps:\n  - show: [A]\n  - travel: A-->B\n    show: [B, A-->B]\n  - travel: C-->D\n    show: [C, D, C-->D]", body)));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void WithAPathTheStepsAreItsHopsAndAReplyRunsBackwards()
 	{
 		const string body = "flowchart LR\n  A e1@--> B\n  B e2@--> C\n  D --> A\n";
@@ -119,14 +119,14 @@ public class AnimationWalkRevealTests
 			Mermaid.Default.ExpandAnimation(Source("steps:\n  - show: [A]\n  - travel: e1\n    show: [B, e1]\n  - travel: B-->A\n    show: [e1]", body)));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OnlyRevealsTheLinksAndNodesItNames()
 	{
 		Mermaid.Default.ExpandAnimation(Source("preset: walk\nonly: [Client, API, e1, e6]", Login)).Should().Be(
 			Mermaid.Default.ExpandAnimation(Source("steps:\n  - show: [Client]\n  - travel: e1\n    show: [API, e1]\n  - travel: e6\n    show: [e6]", Login)));
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RevealFalseOnASequenceDiagramRunsADotAlongEachMessageInPlaceOfDrawingIt()
 	{
 		const string body = "sequenceDiagram\n  Alice->>Bob: Hello\n  Note right of Bob: Thinks\n  Bob-->>Alice: Hi\n";
@@ -141,7 +141,7 @@ public class AnimationWalkRevealTests
 		path.Tracks.Where(t => t.Travel is not null).Select(t => t.Travel!.Link).Should().Equal([(AnimationLinkChange?)null]);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RevealWhereWalkTravelsNoLinksOrOnAnotherPresetIsAProblem()
 	{
 		const string state = "stateDiagram-v2\n  [*] --> Idle\n  Idle --> Busy\n";

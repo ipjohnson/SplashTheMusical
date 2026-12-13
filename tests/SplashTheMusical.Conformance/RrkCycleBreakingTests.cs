@@ -14,7 +14,7 @@ public sealed class RrkCycleBreakingTests
 {
 	private const int MaxReported = 20;
 
-	[Test]
+	[VerifyTest]
 	public void TheDriverReversesTheEdgesElkReversesOnEveryCallWithAReversedEdge()
 	{
 		var problems = new List<string>();
@@ -56,7 +56,7 @@ public sealed class RrkCycleBreakingTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} of {scored} calls with a reversed edge differ");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheRestorerTurnsEveryReversedEdgeBackWithItsLabels()
 	{
 		var problems = new List<string>();

@@ -28,7 +28,7 @@ public class LayeredOrderingTests
 	private static string Layers(LayeredGraph graph) =>
 		string.Join(" | ", graph.Layers.Select(l => string.Join(' ', l.Select(v => graph.IsDummy(v) ? "*" : graph.Nodes[v].Id))));
 
-	[Test]
+	[VerifyTest]
 	public void GivesALongEdgeADummyInEachLayerItCrosses()
 	{
 		var graph = Build("a b c d", Edge("a", "b"), Edge("b", "c"), Edge("c", "d"), Edge("a", "d"));
@@ -40,7 +40,7 @@ public class LayeredOrderingTests
 		graph.Dummies.All(d => graph.Layers[d.Layer][d.Order] == graph.Nodes.Count + graph.Dummies.IndexOf(d)).Should().BeTrue();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void GivesALabelledEdgeADummyInItsLabelsLayer()
 	{
 		var graph = Build("a b", Edge("a", "b", labelWidth: 30));
@@ -48,7 +48,7 @@ public class LayeredOrderingTests
 		Order(graph).Should().Be("a | * | b");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void SortsALayerByBarycenterToRemoveACrossing()
 	{
 		var graph = Build("a b c d", Edge("a", "d"), Edge("b", "c"));
@@ -58,7 +58,7 @@ public class LayeredOrderingTests
 		graph.Nodes[graph.IndexOf("c")].Order.Should().Be(1);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OrdersVerticesWithEqualBarycentersByTheirEdgesModelOrder()
 	{
 		// order-tie.txt: ELK orders c b when the edges reach c first, and b c when they reach b first, whatever the nodes' order.
@@ -66,7 +66,7 @@ public class LayeredOrderingTests
 		Order(Build("a c b", Edge("a", "b"), Edge("a", "c"))).Should().Be("a | b c");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTheDummiesOfParallelEdgesTogetherAtTheFirstEdgesPlaceOnADownSweepTie()
 	{
 		// state/gh-automerge-automerge-repo-swift-1: closed --> handshake is reversed beside handshake --> closed, and ELK
@@ -98,7 +98,7 @@ public class LayeredOrderingTests
 			Edge("q", "c"))).Should().Be("h | p * * q | c");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void KeepsTheLayersOrderOnAnUpSweepTie()
 	{
 		// er/e2e-er-diagram-visual-check-complex-er-diagram-with-multiple-relationships-neo-look-redux-theme, whose labels
@@ -115,7 +115,7 @@ public class LayeredOrderingTests
 		Order(graph).Should().Be("CUSTOMER | DELIVERY-ADDRESS * INVOICE | ORDER");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PutsAVertexWithoutNeighboursFirstOnADownSweepsTie()
 	{
 		// er/mermaider-db-erd-11-link-graph, whose labels are left out: DocumentationSet has no edge from above, and ELK
@@ -130,7 +130,7 @@ public class LayeredOrderingTests
 		Order(graph).Should().Be("Registry | LinkRegistry | DocumentationSet LinkRegistryEntry | LinkManifest");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LeavesAVertexWithoutNeighboursBelowInItsSlotOnAnUpSweep()
 	{
 		// usecase/e2e-usecase-nightly-check-04-labels-and-notes: ELK keeps note0 after Literal and Quoted, which have no
@@ -146,7 +146,7 @@ public class LayeredOrderingTests
 		Order(graph).Should().Be("note1 | Reviewer | * Literal Quoted note0 | Formatted");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BreaksDownSweepTiesAgainstEdgeOrderWhenThatLeavesFewerCrossings()
 	{
 		// requirement/e2e-requirement-pr-check-sample: edge order puts traces before contains, both from test_req, and
@@ -162,7 +162,7 @@ public class LayeredOrderingTests
 		graph.Layers[3].Select(v => graph.Dummies[v - graph.Nodes.Count].Edge.Id).Should().Equal(new[] { "test_req-test_req3", "test_req-test_req2", "test_entity-test_req2" });
 	}
 
-	[Test]
+	[VerifyTest]
 	public void PlacesFixedEndsAsPortsOfTheirNodeAndItsOwnEdgesAfterThem()
 	{
 		// usecase/e2e-usecase-pr-check-themed-elements-default-theme: Normal and note0 enter the container C at Login,
@@ -181,7 +181,7 @@ public class LayeredOrderingTests
 		Order(left).Should().Be("P | P4 P6 P5");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OrdersEachComponentAloneInComponentOrder()
 	{
 		// The component of r comes first, because its source r comes before the other component's source q.
@@ -190,7 +190,7 @@ public class LayeredOrderingTests
 		Order(graph).Should().Be("r q | s p");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void OrdersTheComponentsOfARunThatHoldAPortAsOne()
 	{
 		// usecase/docs-usecase-023: in the container's run, the ports of the edges from outside join Browse, Checkout and
@@ -211,7 +211,7 @@ public class LayeredOrderingTests
 		Layers(graph).Should().EndWith("| Browse Checkout Review | Payment");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void BreaksUpSweepTiesAgainstModelOrderWithoutModelOrder()
 	{
 		// state/e2e-state-diagram-pr-check-should-render-forks-in-composit-states and layouts 1 and 4 of the probe file
@@ -227,7 +227,7 @@ public class LayeredOrderingTests
 		Order(Build("fork State2 State3 join", Edge("fork", "State2"), Edge("fork", "State3"), Edge("State2", "join"), Edge("State3", "join"))).Should().Be("fork | State2 State3 | join");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void LeavesAnEdgeWithinOneLayerOut()
 	{
 		var graph = Build("a b c", Edge("a", "b"), Edge("a", "c"));
@@ -240,7 +240,7 @@ public class LayeredOrderingTests
 		graph.Dummies.Should().BeEmpty();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RefusesAnEdgeThatEntersAnEarlierLayer()
 	{
 		var graph = Build("a b", Edge("a", "b"));
@@ -254,7 +254,7 @@ public class LayeredOrderingTests
 		thrown.Message.Should().Contain("enters layer 0 from layer 1");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void RunsAgainFromTheGraphsLayers()
 	{
 		var graph = Build("a b c d", Edge("a", "b"), Edge("b", "c"), Edge("c", "d"), Edge("a", "d"));
@@ -265,7 +265,7 @@ public class LayeredOrderingTests
 		graph.Edges.Single(e => e.Id == "a-d").Dummies.Should().HaveCount(2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void CountsTheCrossingsOfACompleteBipartiteGraph()
 	{
 		// Between two layers of three, every pair of edges whose upper ends and lower ends are in opposite orders crosses: 3 x 3.

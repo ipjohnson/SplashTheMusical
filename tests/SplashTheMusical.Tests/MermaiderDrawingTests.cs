@@ -4,7 +4,7 @@ namespace SplashTheMusical.Tests;
 
 public class MermaiderDrawingTests
 {
-	[Test]
+	[VerifyTest]
 	public void EveryCaseWithAMermaiderRowIsOneMermaiderDraws()
 	{
 		var rows = ResultFile.Read(Repository.Resolve("docs/benchmarks/mermaider-baseline.md")).Select(r => (r.Case, r.Stage)).Distinct().ToList();
@@ -34,7 +34,7 @@ public class MermaiderDrawingTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void EveryCaseOfAMeasuredTypeIsChecked()
 	{
 		var withoutLabels = BenchmarkSet.Load()
@@ -44,10 +44,10 @@ public class MermaiderDrawingTests
 		withoutLabels.Should().BeEmpty($"{string.Join('\n', withoutLabels)}");
 	}
 
-	[Test]
-	[Arguments("er/parser-subgraph-005", "a b")]
-	[Arguments("sequence/e2e-sequence-nightly-check-should-render-central-connection-dual-reverse-ltr", "circles at both ends with solid top reverse ltr bottom stick dotted")]
-	[Arguments("sequence/docs-sequenceDiagram-013", "public database auth service")]
+	[VerifyTest]
+	[Row("er/parser-subgraph-005", "a b")]
+	[Row("sequence/e2e-sequence-nightly-check-should-render-central-connection-dual-reverse-ltr", "circles at both ends with solid top reverse ltr bottom stick dotted")]
+	[Row("sequence/docs-sequenceDiagram-013", "public database auth service")]
 	public void RefusesACaseMermaiderDoesNotDraw(string corpusCase, string missing)
 	{
 		var verdict = MermaiderDrawing.Judge(BenchmarkSet.Read(Repository.Resolve("corpus"), corpusCase));
@@ -56,32 +56,32 @@ public class MermaiderDrawingTests
 		lacks.Should().Be(missing);
 	}
 
-	[Test]
-	[Arguments("requirement/e2e-requirement-nightly-check-a-not-so-simple-requirement-diagram-default")]
-	[Arguments("c4/docs-c4-003")]
-	[Arguments("flowchart/mermaider-rfc-build-flow")]
-	[Arguments("block/docs-block-001")]
+	[VerifyTest]
+	[Row("requirement/e2e-requirement-nightly-check-a-not-so-simple-requirement-diagram-default")]
+	[Row("c4/docs-c4-003")]
+	[Row("flowchart/mermaider-rfc-build-flow")]
+	[Row("block/docs-block-001")]
 	public void AcceptsACaseMermaiderFormatsDifferently(string corpusCase)
 	{
 		var verdict = MermaiderDrawing.Judge(BenchmarkSet.Read(Repository.Resolve("corpus"), corpusCase));
 		verdict.Draws.Should().BeTrue($"{corpusCase} lacks {string.Join(' ', verdict.Missing)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ALabelsWordsLeaveOutMarkupAndEntityCodes()
 	{
 		var words = string.Join(' ', MermaiderDrawing.Words("A <b>wide</b> one#quot;&amp;B\\nR"));
 		words.Should().Be("a wide one b r");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSvgsWordsAreThoseInsideTextElements()
 	{
 		var words = string.Join(' ', MermaiderDrawing.TextWords("<svg><style>.a{fill:red}</style><text x=\"1\"><tspan>Auth &amp; Service</tspan></text><g><rect/></g></svg>").Order(StringComparer.Ordinal));
 		words.Should().Be("auth service");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MermaiderHasNoRowOfACaseItDoesNotDraw()
 	{
 		var undrawn = BenchmarkSet.Load().Where(c => !MermaiderDrawing.Draws(c.Source)).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
@@ -89,7 +89,7 @@ public class MermaiderDrawingTests
 		rows.Should().BeEmpty($"{string.Join('\n', rows)}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void MermaiderHasAParseRowAndNoRenderRowOfACaseItDrawsUnlikeStm()
 	{
 		var rows = MermaiderBenchmarks.Cases().ToList();
@@ -100,7 +100,7 @@ public class MermaiderDrawingTests
 		rows.Should().Contain("state-small/render");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheHandDrawnCasesOfTheSetAreUnlikeAndStayInIt()
 	{
 		var unlike = BenchmarkSet.Load()
@@ -115,12 +115,12 @@ public class MermaiderDrawingTests
 		drawn.All(c => c.Verdict.Draws && !c.Verdict.HasRow("render")).Should().BeTrue("bench-select keeps a listed case while Mermaider draws it, alike or not");
 	}
 
-	[Test]
-	[Arguments("stateDiagram-v2\n  A --> B\n", null)]
-	[Arguments("---\nconfig:\n  look: classic\n---\nstateDiagram-v2\n  A --> B\n", null)]
-	[Arguments("---\nconfig:\n  look: handDrawn\n---\nstateDiagram-v2\n  A --> B\n", "look handDrawn")]
-	[Arguments("%%{init: {\"look\": \"handDrawn\"}}%%\nflowchart LR\n  A --> B\n", "look handDrawn")]
-	[Arguments("not a diagram", null)]
+	[VerifyTest]
+	[Row("stateDiagram-v2\n  A --> B\n", null)]
+	[Row("---\nconfig:\n  look: classic\n---\nstateDiagram-v2\n  A --> B\n", null)]
+	[Row("---\nconfig:\n  look: handDrawn\n---\nstateDiagram-v2\n  A --> B\n", "look handDrawn")]
+	[Row("%%{init: {\"look\": \"handDrawn\"}}%%\nflowchart LR\n  A --> B\n", "look handDrawn")]
+	[Row("not a diagram", null)]
 	public void UnlikeReadsTheResolvedLook(string source, string? reason)
 	{
 		MermaiderDrawing.Unlike(source).Should().Be(reason);

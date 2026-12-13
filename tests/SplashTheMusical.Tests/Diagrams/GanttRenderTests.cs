@@ -23,7 +23,7 @@ public class GanttRenderTests
 
 	private static readonly DateTimeOffset Day = new(2014, 1, 11, 0, 0, 0, TimeSpan.Zero);
 
-	[Test]
+	[VerifyTest]
 	public void DrawsTheBarsWhereMermaidPutsThem()
 	{
 		var svg = Render(Basic);
@@ -38,7 +38,7 @@ public class GanttRenderTests
 		svg.Should().Contain("class=\"sectionTitle sectionTitle0\"><tspan alignment-baseline=\"central\" x=\"10\">Section</tspan>");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void DrawsTheAxisTicksD3Picks()
 	{
 		var svg = Render(Basic);
@@ -56,7 +56,7 @@ public class GanttRenderTests
 		Count(formatted, "class=\"tick\"").Should().Be(3);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheTodayMarkerComesFromTheRenderOptions()
 	{
 		var svg = Render(Basic);
@@ -73,7 +73,7 @@ public class GanttRenderTests
 		styled.Should().Contain("#mermaid line.stm-style-0{stroke-width:5px;stroke:rgb(0, 255, 0);}");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TurnsAMilestoneAndDrawsAVerticalMarker()
 	{
 		var svg = Render("""
@@ -92,7 +92,7 @@ public class GanttRenderTests
 		svg.Should().Contain("vertText");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void CompactModeSharesRowsAndExcludedDaysAreShaded()
 	{
 		var compact = Render("""
@@ -122,7 +122,7 @@ public class GanttRenderTests
 		Count(excluded, "class=\"exclude-range\"").Should().BeGreaterThanOrEqualTo(2);
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnExcludedDayInAFormatDayjsCannotWriteRefusesTheChart()
 	{
 		// mermaid.js's drawExcludeDays formats each day in the dateFormat, and dayjs throws on its w token.

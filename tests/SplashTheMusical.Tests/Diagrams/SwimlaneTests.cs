@@ -22,7 +22,7 @@ public class SwimlaneTests
 		  Pay --> Pick
 		""";
 
-	[Test]
+	[VerifyTest]
 	public void ASwimlaneParsesAsAFlowchartOfItsOwnType()
 	{
 		var document = (FlowchartDocument)Mermaid.Default.Parse(Source);
@@ -34,7 +34,7 @@ public class SwimlaneTests
 		string.Join(',', document.Edges.Select(e => e.Start + ">" + e.End)).Should().Be("Browse>Pay,Pay>Pick");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheKeywordNeedsAWordBoundary()
 	{
 		Mermaid.Default.TryParse("swimlane-betas LR\n  A --> B\n", out _, out var diagnostics).Should().BeFalse();
@@ -42,7 +42,7 @@ public class SwimlaneTests
 		Mermaid.Default.Parse("swimlane-beta\n  A --> B\n").DiagramType.Should().Be("swimlane");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheModuleDetectsOnlyItsOwnKeyword()
 	{
 		var swimlane = new FlowchartModule(FlowchartModule.Swimlane);
@@ -56,7 +56,7 @@ public class SwimlaneTests
 		new FlowchartModule(FlowchartModule.FlowchartElk).Detect("swimlane-beta LR").Should().BeFalse();
 	}
 
-	[Test]
+	[VerifyTest]
 	public void AnotherTypeIsRefused()
 	{
 		var thrown = Throws<ArgumentException>(() => new FlowchartModule("swimlanes"));
@@ -64,7 +64,7 @@ public class SwimlaneTests
 		thrown.Message.Should().StartWith("A flowchart module's type is flowchart-v2, flowchart-elk or swimlane, not 'swimlanes'.");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheWrittenTextKeepsTheKeyword()
 	{
 		var written = Mermaid.Default.Write(Mermaid.Default.Parse(Source));
@@ -73,7 +73,7 @@ public class SwimlaneTests
 		Mermaid.Default.Parse(written).DiagramType.Should().Be("swimlane");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void ADocumentMadeInCodeStartsWithItsTypesKeyword()
 	{
 		var swimlane = new FlowchartDocument(FlowchartModule.Swimlane) { Nodes = { new FlowchartNode("A") } };
@@ -84,7 +84,7 @@ public class SwimlaneTests
 		Mermaid.Default.Parse(Mermaid.Default.Write(swimlane)).DiagramType.Should().Be("swimlane");
 	}
 
-	[Test]
+	[VerifyTest]
 	public void TheSwimlaneSectionSetsTheThemeLookAndLayout()
 	{
 		var document = Mermaid.Default.Parse(Source);
@@ -95,10 +95,10 @@ public class SwimlaneTests
 		config.Layout.Should().Be("swimlane");
 	}
 
-	[Test]
-	[Arguments("swimlane-beta TB\n  A --> A\n")]
-	[Arguments("swimlane-beta TB\n  subgraph L\n    A\n  end\n  L ~~~ L\n")]
-	[Arguments("---\nconfig:\n  layout: swimlane\n---\nflowchart TB\n  A --> A\n")]
+	[VerifyTest]
+	[Row("swimlane-beta TB\n  A --> A\n")]
+	[Row("swimlane-beta TB\n  subgraph L\n    A\n  end\n  L ~~~ L\n")]
+	[Row("---\nconfig:\n  layout: swimlane\n---\nflowchart TB\n  A --> A\n")]
 	public void TheSwimlaneLayoutRefusesASelfLoopAsMermaidJsDoes(string source)
 	{
 		var thrown = Throws<MermaidParseException>(() => Mermaid.Default.RenderSvg(source));
@@ -106,10 +106,10 @@ public class SwimlaneTests
 		thrown.Diagnostics[0].Message.Should().Be("Cannot read properties of undefined (reading 'filter')");
 	}
 
-	[Test]
-	[Arguments("---\nconfig:\n  layout: dagre\n---\nswimlane-beta TB\n  A --> A\n")]
-	[Arguments("---\nconfig:\n  swimlane:\n    layout: elk\n---\nswimlane-beta TB\n  A --> A\n")]
-	[Arguments("swimlane-beta TB\n  A --> B --> A\n")]
+	[VerifyTest]
+	[Row("---\nconfig:\n  layout: dagre\n---\nswimlane-beta TB\n  A --> A\n")]
+	[Row("---\nconfig:\n  swimlane:\n    layout: elk\n---\nswimlane-beta TB\n  A --> A\n")]
+	[Row("swimlane-beta TB\n  A --> B --> A\n")]
 	public void ASelfLoopIsDrawnUnderAnotherLayoutAndACycleUnderTheSwimlaneLayout(string source)
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(source));
