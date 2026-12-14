@@ -142,7 +142,7 @@ public class GraphLayoutChoiceTests
 		var document = (FlowchartDocument)Mermaid.Default.Parse(Body);
 		var config = MermaidConfig.Resolve(null, document, document.DiagramType);
 		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
-		var input = FlowchartElk.EngineInput(new FlowchartModule().ElkInput(document, context));
+		var input = RrkElkEngine.Input(FlowchartElk.EngineGraph(new FlowchartModule().ElkInput(document, context)));
 
 		var root = input.Root;
 		root.Graph!.Direction.Should().Be(LayeredDirection.Down);

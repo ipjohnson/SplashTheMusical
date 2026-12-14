@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Icons;
+using SplashTheMusical.Layout.Elk;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Text;
 using SplashTheMusical.Themes;
@@ -18,10 +19,11 @@ public static class Services
 	/// </summary>
 	/// <remarks>
 	/// The <see cref="Mermaid"/> instance takes <see cref="MermaidOptions"/>, <see cref="ITextMeasurer"/>,
-	/// <see cref="IIconProvider"/>, <see cref="IThemeProvider"/>, <see cref="IMermaidStyleCache"/> and <see cref="MermaidBufferPool"/>
+	/// <see cref="IIconProvider"/>, <see cref="IThemeProvider"/>, <see cref="IElkLayoutEngine"/>, <see cref="IMermaidStyleCache"/> and <see cref="MermaidBufferPool"/>
 	/// from the container, every <see cref="ILayoutEngine"/>, every <see cref="IDiagramLook"/>, and every <see cref="IDiagramModule"/> besides
-	/// <see cref="Mermaid.CoreModules"/>. The style cache is a new <see cref="MermaidStyleCache"/> and the buffer pool a new
-	/// <see cref="MermaidBufferPool"/> unless the host registers one.
+	/// <see cref="Mermaid.CoreModules"/>. The ELK engine is the layered engine of <c>SplashTheMusical.ReindeerRenderingKernel</c>,
+	/// the style cache a new <see cref="MermaidStyleCache"/> and the buffer pool a new <see cref="MermaidBufferPool"/>
+	/// unless the host registers one.
 	/// </remarks>
 	public static void AddSplashTheMusical(this IServiceCollection collection)
 	{
@@ -30,6 +32,7 @@ public static class Services
 		collection.TryAddSingleton<ITextMeasurer>(TextMeasurer.Default);
 		collection.TryAddSingleton<IIconProvider>(IconRegistry.Default);
 		collection.TryAddSingleton<IThemeProvider>(MermaidThemes.Default);
+		collection.TryAddSingleton<IElkLayoutEngine>(DefaultElkEngine.Instance);
 		collection.TryAddSingleton<IMermaidStyleCache>(_ => new MermaidStyleCache());
 
 		// A host registers MermaidBufferPool.None to reuse no buffer, or a pool with other limits.
@@ -75,7 +78,8 @@ public static class Services
 			provider.GetRequiredService<IThemeProvider>(),
 			provider.GetRequiredService<IMermaidStyleCache>(),
 			provider.GetRequiredService<MermaidBufferPool>(),
-			provider.GetServices<IDiagramLook>());
+			provider.GetServices<IDiagramLook>(),
+			provider.GetRequiredService<IElkLayoutEngine>());
 }
 
 /// <summary>A step <see cref="Services.ConfigureMermaid"/> adds.</summary>

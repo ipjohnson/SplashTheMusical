@@ -3,7 +3,7 @@ using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Class;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Icons;
-using SplashTheMusical.Layout.Layered;
+using SplashTheMusical.Layout.Elk;
 using SplashTheMusical.Tests.Rendering;
 using SplashTheMusical.Text;
 
@@ -352,20 +352,20 @@ public class ClassRenderTests
 	}
 
 	[VerifyTest]
-	public void ANamespaceAndAClassOfOneIdAreTwoNodesOfTheLayeredEngine()
+	public void ANamespaceAndAClassOfOneIdAreTwoNodesOfTheElkEngine()
 	{
 		var document = (ClassDocument)Mermaid.Default.Parse("classDiagram\nnamespace A{class A}");
-		LayeredInput? input = null;
+		ElkNode? input = null;
 		var layout = ClassLayoutStep.Run(document, ElkContext(document), graph =>
 		{
-			input = FlowchartElk.EngineInput(graph);
+			input = FlowchartElk.EngineGraph(graph);
 			return GraphDrawing.Engine(ElkContext(document))(graph);
 		});
 
 		NotNull(input);
-		var space = input.Root.Children.Single();
+		var space = NotNull(input.Children).Single();
 		space.Id.Should().Be("A");
-		space.Children.Single().Id.Should().Be("A#2");
+		NotNull(space.Children).Single().Id.Should().Be("A#2");
 		var boxes = layout.Boxes().Select(box => box.Kind + " " + box.Name).ToHashSet();
 		VerifyEquivalent(boxes, new HashSet<string> { "node A", "group A" });
 	}
@@ -377,14 +377,14 @@ public class ClassRenderTests
 		// namespace's pass moves the class's own result before the class's pass reads it, and mermaid.js draws the class
 		// at (108, 158).
 		var document = (ClassDocument)Mermaid.Default.Parse("classDiagram\nnamespace A{class A}");
-		var layout = ClassLayoutStep.Run(document, ElkContext(document), graph => new LayeredLayout(
-			new Dictionary<string, LayeredBox>
+		var layout = ClassLayoutStep.Run(document, ElkContext(document), graph => new ElkResult(
+			new Dictionary<string, ElkResultBox>
 			{
 				["root"] = new(0, 0, 108, 158),
 				["A"] = new(12, 12, 84, 134),
 				["A#2"] = new(12, 12, 60, 110),
 			},
-			new Dictionary<string, LayeredRoute>()));
+			new Dictionary<string, ElkResultRoute>()));
 
 		var node = layout.Root.Nodes.Single(node => node.Id == "A");
 		node.X.Should().Be(108);

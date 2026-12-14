@@ -2,7 +2,6 @@
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Dagre;
-using SplashTheMusical.Layout.Layered;
 using SplashTheMusical.Layout.Markers;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
@@ -64,7 +63,7 @@ internal static class ErLayoutStep
 	private const double EdgeLabelFontSize = 14;
 
 	/// <param name="elk">The layout of the graph mermaid.js gives ELK, which takes the engine's place, or null.</param>
-	public static ErLayout Run(ErDocument document, DiagramRenderContext context, Func<ElkGraph, LayeredLayout>? elk = null)
+	public static ErLayout Run(ErDocument document, DiagramRenderContext context, Func<ElkGraph, ElkResult>? elk = null)
 	{
 		var config = context.Config;
 		var flowchart = config.Flowchart;
@@ -103,7 +102,7 @@ internal static class ErLayoutStep
 		return (measure, db, nodes, edges);
 	}
 
-	private static ErLayout Finish(ErDocument document, DiagramRenderContext context, FlowchartMeasure measure, ErDb db, FlowchartDagre dagre, List<FlowNode> nodes, List<FlowEdge> edges, Func<ElkGraph, LayeredLayout>? elk)
+	private static ErLayout Finish(ErDocument document, DiagramRenderContext context, FlowchartMeasure measure, ErDb db, FlowchartDagre dagre, List<FlowNode> nodes, List<FlowEdge> edges, Func<ElkGraph, ElkResult>? elk)
 	{
 		var config = context.Config;
 		var er = config.Er;

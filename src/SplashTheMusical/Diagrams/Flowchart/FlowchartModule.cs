@@ -132,10 +132,10 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 	/// <summary>
 	/// <c>draw</c> with mermaid.js's ELK layout: the graph <see cref="Flowchart.FlowchartElk.Input"/> builds is laid out by
 	/// <paramref name="elk"/>, and <see cref="Flowchart.FlowchartElk.Draw"/> places and paints its result as mermaid.js's
-	/// ELK renderer does. <see cref="Layout"/> gives it the layered engine.
+	/// ELK renderer does. <see cref="Layout"/> gives it the context's ELK engine.
 	/// </summary>
-	/// <param name="elk">The layout of the graph mermaid.js gives ELK, in the shape of the layered engine's result.</param>
-	internal FlowchartLayout LayoutFromElk(FlowchartDocument document, DiagramRenderContext context, Func<ElkGraph, Layout.Layered.LayeredLayout> elk)
+	/// <param name="elk">The layout of the graph mermaid.js gives ELK, as the output step reads it.</param>
+	internal FlowchartLayout LayoutFromElk(FlowchartDocument document, DiagramRenderContext context, Func<ElkGraph, ElkResult> elk)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);

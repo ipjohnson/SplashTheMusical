@@ -3,7 +3,7 @@
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/elk/lineHops.ts
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/common/index.ts
 using SplashTheMusical.Config;
-using SplashTheMusical.Layout.Layered;
+using SplashTheMusical.Layout.Elk;
 using SplashTheMusical.Layout.Markers;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Rendering.Shapes;
@@ -86,7 +86,7 @@ internal sealed partial class FlowchartElk
 	/// <summary><c>ElkLayoutState</c> with the result and the layout data's lookups.</summary>
 	private sealed class Output
 	{
-		public Output(ElkGraph graph, LayeredLayout result)
+		public Output(ElkGraph graph, ElkResult result)
 		{
 			Graph = graph;
 			Result = result;
@@ -108,7 +108,7 @@ internal sealed partial class FlowchartElk
 
 		public ElkGraph Graph { get; }
 
-		public LayeredLayout Result { get; }
+		public ElkResult Result { get; }
 
 		public Dictionary<string, Vertex> Vertices { get; } = new(StringComparer.Ordinal);
 
@@ -123,9 +123,9 @@ internal sealed partial class FlowchartElk
 	/// <c>skipIntersect</c>, and <c>applyElkLineJumps</c> rewrites the paths of edges that cross.
 	/// </summary>
 	/// <param name="graph">The graph <see cref="Input"/> built, whose layout nodes and edges the output step changes.</param>
-	/// <param name="result">ELK's result in the layered engine's shape.</param>
+	/// <param name="result">ELK's result.</param>
 	/// <param name="painter">The paint functions shared with the dagre renderer.</param>
-	public static FlowchartDrawing Draw(ElkGraph graph, LayeredLayout result, FlowchartDagre painter, MermaidConfig config)
+	public static FlowchartDrawing Draw(ElkGraph graph, ElkResult result, FlowchartDagre painter, MermaidConfig config)
 	{
 		ApplyLayoutResult(graph, result, config.Elk.StraightenEdges != false);
 		var drawing = Paint(graph, painter);
@@ -139,7 +139,7 @@ internal sealed partial class FlowchartElk
 	/// edge's own curve. The ELK renderer's changes to ELK's result, to frames, anchors, terminals and labels, and its
 	/// line jumps are left out.
 	/// </summary>
-	public static FlowchartDrawing DrawPlaced(ElkGraph graph, LayeredLayout result, FlowchartDagre painter)
+	public static FlowchartDrawing DrawPlaced(ElkGraph graph, ElkResult result, FlowchartDagre painter)
 	{
 		var output = new Output(graph, result);
 		MarkUnplaced(graph);
@@ -181,7 +181,7 @@ internal sealed partial class FlowchartElk
 	}
 
 	/// <summary><c>applyElkLayoutResult</c>: the nodes' boxes, the group frames, then the edges' routes and labels.</summary>
-	internal static void ApplyLayoutResult(ElkGraph graph, LayeredLayout result, bool straightenEdges)
+	internal static void ApplyLayoutResult(ElkGraph graph, ElkResult result, bool straightenEdges)
 	{
 		var output = new Output(graph, result);
 		var children = graph.Root.Children ?? [];
@@ -250,14 +250,14 @@ internal sealed partial class FlowchartElk
 	{
 		foreach (var elk in nodes)
 		{
-			if (!output.Result.Nodes.TryGetValue(output.Graph.EngineId(elk), out var box) || !output.Vertices.TryGetValue(elk.Id, out var vertex))
+			if (!output.Result.TryGetBox(output.Graph, elk, out var box) || !output.Vertices.TryGetValue(elk.Id, out var vertex))
 			{
 				continue;
 			}
 
 			if (vertex.HasOffset && ReferenceEquals(vertex.Elk, elk))
 			{
-				box = new LayeredBox(vertex.X, vertex.Y, vertex.Width, vertex.Height);
+				box = new ElkResultBox(vertex.X, vertex.Y, vertex.Width, vertex.Height);
 			}
 
 			var isGroup = elk.Node!.IsGroup;
@@ -611,7 +611,7 @@ internal sealed partial class FlowchartElk
 		SeparateOppositeEdgeLabels(edges);
 	}
 
-	private static PathPoint Add(LayeredPoint point, PathPoint offset) => new(point.X + offset.X, point.Y + offset.Y);
+	private static PathPoint Add(ElkPoint point, PathPoint offset) => new(point.X + offset.X, point.Y + offset.Y);
 
 	private static PathPoint Centre(Vertex node) =>
 		new((node.HasOffset ? node.PosX : node.X) + (node.Width / 2), (node.HasOffset ? node.PosY : node.Y) + (node.Height / 2));

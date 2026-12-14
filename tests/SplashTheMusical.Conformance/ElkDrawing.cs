@@ -7,6 +7,7 @@ using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.State;
 using SplashTheMusical.Diagrams.Usecase;
+using SplashTheMusical.Layout.Elk;
 using SplashTheMusical.Layout.Layered;
 using SplashTheMusical.Rendering;
 
@@ -84,6 +85,20 @@ internal static class ElkDrawing
 		return new LayeredLayout(nodes, edges);
 	}
 
+	/// <summary>ELK's recorded result as <see cref="Result"/> gives it, in the shape the output step of <see cref="FlowchartElk"/> reads.</summary>
+	public static ElkResult DrawingResult(ElkRecord record)
+	{
+		var result = Result(record);
+		return new ElkResult(
+			result.Nodes.ToDictionary(node => node.Key, node => Box(node.Value), StringComparer.Ordinal),
+			result.Edges.ToDictionary(
+				edge => edge.Key,
+				edge => new ElkResultRoute(edge.Value.Container, [.. edge.Value.Points.Select(point => new ElkPoint(point.X, point.Y))], [.. edge.Value.Labels.Select(Box)]),
+				StringComparer.Ordinal));
+
+		static ElkResultBox Box(LayeredBox box) => new(box.X, box.Y, box.Width, box.Height);
+	}
+
 	/// <summary>A module that lays out from <paramref name="layout"/> and does the rest as <paramref name="inner"/> does.</summary>
 	private sealed class RecordedModule<TDocument, TLayout>(DiagramModule<TDocument, TLayout> inner, Func<TDocument, DiagramRenderContext, TLayout> layout)
 		: DiagramModule<TDocument, TLayout>, IDiagramStyles
@@ -111,7 +126,7 @@ internal static class ElkDrawing
 	{
 		public ElkRecord? Current { get; set; }
 
-		public LayeredLayout Result(ElkGraph graph) => ElkDrawing.Result(Current ?? throw new InvalidOperationException("No recording is set."));
+		public ElkResult Result(ElkGraph graph) => ElkDrawing.DrawingResult(Current ?? throw new InvalidOperationException("No recording is set."));
 	}
 
 	/// <summary>An instance whose graph diagram modules lay out from the current recording.</summary>

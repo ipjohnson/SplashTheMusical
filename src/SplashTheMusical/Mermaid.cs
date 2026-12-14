@@ -27,6 +27,7 @@ using SplashTheMusical.Diagrams.Venn;
 using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Diagrams.ZenUml;
 using SplashTheMusical.Icons;
+using SplashTheMusical.Layout.Elk;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Rendering;
@@ -83,6 +84,10 @@ public sealed partial class Mermaid : IMermaid
 	/// <see cref="CoreLooks"/> and <see cref="ColorSchemeLook.BuiltIn"/>. A look of the same name as an earlier one or
 	/// a built-in scheme replaces it.
 	/// </param>
+	/// <param name="elkEngine">
+	/// The engine the graph diagrams lay out the layouts <c>elk</c> and <c>elk.box</c> with. Default: the layered engine of
+	/// <c>SplashTheMusical.ReindeerRenderingKernel</c>.
+	/// </param>
 	/// <exception cref="ArgumentException">
 	/// No look answers to <see cref="MermaidOptions.Look"/>, or it and <see cref="MermaidOptions.DiagramLook"/> are both set.
 	/// </exception>
@@ -95,7 +100,8 @@ public sealed partial class Mermaid : IMermaid
 		IThemeProvider? themes = null,
 		IMermaidStyleCache? styleCache = null,
 		MermaidBufferPool? bufferPool = null,
-		IEnumerable<IDiagramLook>? looks = null)
+		IEnumerable<IDiagramLook>? looks = null,
+		IElkLayoutEngine? elkEngine = null)
 	{
 		_bufferPool = bufferPool ?? new MermaidBufferPool();
 		_options = options ?? MermaidOptions.Default;
@@ -110,7 +116,7 @@ public sealed partial class Mermaid : IMermaid
 		_modules = byType.ToFrozenDictionary(StringComparer.Ordinal);
 		_textMeasurer = textMeasurer ?? TextMeasurer.Default;
 		_icons = icons ?? IconRegistry.Default;
-		_layoutEngines = layoutEngines is null ? [] : Array.AsReadOnly([.. layoutEngines]);
+		_layoutEngines = new LayoutEngines(layoutEngines is null ? [] : [.. layoutEngines], elkEngine ?? DefaultElkEngine.Instance);
 		_themes = themes ?? MermaidThemes.Default;
 		_siteConfig = WithLockedKeys(_options.SiteConfig, _options.LockedKeys);
 		var byName = new Dictionary<string, ResolvedLook>(StringComparer.Ordinal);

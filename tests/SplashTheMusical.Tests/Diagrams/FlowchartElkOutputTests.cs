@@ -3,7 +3,7 @@ using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Icons;
-using SplashTheMusical.Layout.Layered;
+using SplashTheMusical.Layout.Elk;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Text;
 
@@ -139,14 +139,14 @@ public class FlowchartElkOutputTests
 			var edge = graph.Edges[0];
 			var y = ay + (ah / 2);
 			var label = edge.Labels[0];
-			return new LayeredLayout(
-				new Dictionary<string, LayeredBox>
+			return new ElkResult(
+				new Dictionary<string, ElkResultBox>
 				{
 					["root"] = new(0, 0, bx + b.Width!.Value + 12, ah + 24),
 					["A"] = new(ax, ay, aw, ah),
 					["B"] = new(bx, ay, b.Width!.Value, b.Height!.Value),
 				},
-				new Dictionary<string, LayeredRoute>
+				new Dictionary<string, ElkResultRoute>
 				{
 					[edge.Id] = new("root", [new(ax + aw, y), new(bx, y)], [new(ax + aw + 40, y - (label.Height / 2), label.Width, label.Height)]),
 				});
