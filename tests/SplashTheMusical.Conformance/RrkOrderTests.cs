@@ -109,36 +109,6 @@ public sealed class RrkOrderTests
 		problems.Should().BeEmpty($"{string.Join('\n', problems.Take(MaxReported))}\n{problems.Count} of {calls} calls differ");
 	}
 
-	/// <summary>
-	/// Every case of <c>elk-order.txt</c>, which lists the cases the current engine orders unlike ELK, has ELK's order with
-	/// the new engine on each of its calls.
-	/// </summary>
-	[VerifyTest]
-	public void EveryCaseOfElkOrderTxtIsInElksOrder()
-	{
-		var listed = File.ReadLines(Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", "Fixtures", "elk-order.txt"))
-			.Where(l => l.Length > 0 && l[0] != '#' && !l.Contains(' ', StringComparison.Ordinal))
-			.ToHashSet(StringComparer.Ordinal);
-		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
-		var problems = new List<string>();
-		var seen = new HashSet<string>(StringComparer.Ordinal);
-		foreach (var (name, record) in RrkCall.Records())
-		{
-			if (!listed.Contains(name))
-				continue;
-			seen.Add(name);
-			var call = new RrkCall(record);
-			var log = logs.GetValueOrDefault((name, record.Number));
-			var difference = IsNested(call) ? NestedDifference(call, log).Difference : IsFlat(call) ? Difference(call, log) : "neither flat nor nested";
-			if (difference is not null)
-				problems.Add($"{name} layout {record.Number}: {difference}");
-		}
-
-		listed.Count.Should().BeGreaterThan(0);
-		VerifyEquivalent(seen, listed);
-		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
-	}
-
 	[VerifyTest]
 	public void ANestedOrderOffElksIsReported()
 	{

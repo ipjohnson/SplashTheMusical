@@ -1997,8 +1997,9 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
 
 - **Browser:** `tools/oracle/same-picture-animation.mjs`, which `mise run same-picture-animation` and CI's `l4` job run,
   loads the stylesheet output of each diagram `AnimationSvgsTests` writes in Chromium, pauses every animation of
-  `svg.getAnimations({ subtree: true })`, seeks STM's to each eighth of the cycle and each quarter of each step, and
-  compares each raster with `FrameAt(t)`'s at 0.99, as `same-picture.mjs` compares the two outputs. It also seeks to
+  `svg.getAnimations({ subtree: true })`, seeks STM's to each eighth of the cycle and each quarter of each step, writes
+  each animation's values to inline style with `commitStyles()` and cancels it, and compares each raster with
+  `FrameAt(t)`'s at 0.99, as `same-picture.mjs` compares the two outputs. It also seeks to
   each step's end of the `metadata` element, and holds each to `FrameAtStep(n)`, with and without reduced motion. It
   draws the diagram once more with the media type `print` and no seek, and holds it to `FrameAtStep` of the last step. A
   difference in one edge dilutes in the whole raster, so a frame also fails when the windows where either raster

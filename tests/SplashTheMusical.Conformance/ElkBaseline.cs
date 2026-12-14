@@ -8,7 +8,9 @@ namespace SplashTheMusical.Conformance;
 /// <param name="Case">The case's path in <c>corpus/</c>, without its extension.</param>
 /// <param name="ElkLayers">The most layers of any of the case's calls in ELK's layout, read as the comparer reads them.</param>
 /// <param name="Error">The message of the first exception the engine threw, or null.</param>
-internal sealed record CaseScore(string Case, string Type, ElkLayoutScore Score, int ElkLayers, string? Error = null);
+/// <param name="Calls">The case's ELK calls.</param>
+/// <param name="SameNumbers">Its calls with "Same numbers", when the score is exact.</param>
+internal sealed record CaseScore(string Case, string Type, ElkLayoutScore Score, int ElkLayers, string? Error = null, int Calls = 0, int SameNumbers = 0);
 
 /// <summary>
 /// The baseline of ipjohnson/SplashTheMusical#203: how often the dagre port and Mermaider's <c>Sugiyama</c> engine,
@@ -23,16 +25,27 @@ internal static class ElkBaseline
 
 	/// <summary>The scores of an engine on every case of the corpus with an ELK file, in ordinal order of the files.</summary>
 	/// <param name="layout">Lays out a recorded input graph. It is given the graph, the case and the diagram type.</param>
-	public static List<CaseScore> Run(string corpus, Func<ElkInputGraph, string, string, CandidateLayout> layout)
+	public static List<CaseScore> Run(string corpus, Func<ElkInputGraph, string, string, CandidateLayout> layout) =>
+		Run(corpus, thirdParty: false, (record, graph, elk, name, type) => ElkLayoutComparer.Score(graph, elk, layout(graph, name, type)));
+
+	/// <summary>
+	/// The layered engine's scores on every case of the corpus with an ELK file, its boxes and bends as "Same numbers",
+	/// as <see cref="ElkLayoutComparer.ScoreExact"/> scores them.
+	/// </summary>
+	/// <param name="thirdParty">Whether the <c>gh-*</c> and <c>ms-*</c> cases count too.</param>
+	public static List<CaseScore> RunEngine(string corpus, bool thirdParty) =>
+		Run(corpus, thirdParty, (record, graph, elk, _, _) => ElkLayoutComparer.ScoreExact(graph, elk, ElkDrawing.Result(record), LayeredEngine.Run(ElkLayeredInput.From(graph.Input))));
+
+	private static List<CaseScore> Run(string corpus, bool thirdParty, Func<ElkRecord, ElkInputGraph, CandidateLayout, string, string, ElkLayoutScore> score)
 	{
 		var scores = new List<CaseScore>();
-		foreach (var file in ElkRecords.Files(corpus))
+		foreach (var file in ElkRecords.Files(corpus, thirdParty))
 		{
 			var name = file[..^".elk.txt".Length];
 			var type = file[..file.IndexOf('/', StringComparison.Ordinal)];
 			if (ElkRecords.ReadLayered(Path.Combine(corpus, file)) is { Count: > 0 } records)
 			{
-				scores.Add(Score(name, type, records, layout));
+				scores.Add(Score(name, type, records, score));
 			}
 		}
 
@@ -86,9 +99,10 @@ internal static class ElkBaseline
 		Table(text, sugiyama);
 
 		text.Append("## The layered engine\n\n");
-		text.Append("`LayeredEngine.Run` of `src/SplashTheMusical.ReindeerRenderingKernel/Layered`, every stage run on the input `ElkLayeredInput` builds from\n");
-		text.Append("the recorded option strings, with no stage held still at ELK's result. `engine-failures.md` beside this file lists the\n");
-		text.Append("first difference of each case it fails.\n\n");
+		text.Append("`LayeredEngine.Run`, the port of ELK in `src/SplashTheMusical.ReindeerRenderingKernel/Rrk`, on the input `ElkLayeredInput`\n");
+		text.Append("builds from the recorded option strings. Its boxes and bends are scored as \"Same numbers\": a case passes the boxes\n");
+		text.Append("measure when every node and label box equals ELK's, and the bends measure when every route's points do.\n");
+		text.Append("`engine-failures.md` beside this file lists the first difference of each case it fails.\n\n");
 		Table(text, engine);
 
 		text.Append("## Sugiyama against the dagre port\n\n");
@@ -180,8 +194,9 @@ internal static class ElkBaseline
 		("All four", s => s.All),
 	];
 
-	private static CaseScore Score(string name, string type, IReadOnlyList<ElkRecord> records, Func<ElkInputGraph, string, string, CandidateLayout> layout)
+	private static CaseScore Score(string name, string type, IReadOnlyList<ElkRecord> records, Func<ElkRecord, ElkInputGraph, CandidateLayout, string, string, ElkLayoutScore> score)
 	{
+		var exact = false;
 		var scores = new List<ElkLayoutScore>();
 		var layers = 0;
 		string? error = null;
@@ -192,7 +207,9 @@ internal static class ElkBaseline
 			layers = Math.Max(layers, ElkLayoutComparer.Layers(graph, elk).Count);
 			try
 			{
-				scores.Add(ElkLayoutComparer.Score(graph, elk, layout(graph, name, type)));
+				var one = score(record, graph, elk, name, type);
+				exact |= one.Exact;
+				scores.Add(one);
 			}
 			catch (Exception exception)
 			{
@@ -208,9 +225,12 @@ internal static class ElkBaseline
 				scores.Select(s => s.LayerFailure).FirstOrDefault(f => f is not null),
 				scores.Select(s => s.OrderFailure).FirstOrDefault(f => f is not null),
 				scores.Select(s => s.BoxFailure).FirstOrDefault(f => f is not null),
-				scores.Select(s => s.BendFailure).FirstOrDefault(f => f is not null)),
+				scores.Select(s => s.BendFailure).FirstOrDefault(f => f is not null),
+				exact),
 			layers,
-			error);
+			error,
+			records.Count,
+			scores.Count(s => s.SameNumbers));
 	}
 
 	private static void Table(StringBuilder text, IReadOnlyList<CaseScore> scores)

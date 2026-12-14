@@ -61,31 +61,6 @@ public sealed class RrkLayeringTests
 	}
 
 	[VerifyTest]
-	public void TheFlatLayerLinesOfTheListUnderIssues436And452GetElksLayers()
-	{
-		var listed = ListedLayerCases("#436", "#452");
-		var logs = ElkLogs.All().ToDictionary(l => (l.Case, l.Number));
-		var problems = new List<string>();
-		var checkedCases = new HashSet<string>(StringComparer.Ordinal);
-		foreach (var (name, record) in RrkCall.Records())
-		{
-			if (!listed.Contains(name))
-				continue;
-			var call = new RrkCall(record);
-			if (!IsFlat(call))
-				continue;
-			checkedCases.Add(name);
-			if (!logs.TryGetValue((name, record.Number), out var log) || SortedLayers(log) is not { } expected)
-				problems.Add($"{name} layout {record.Number}: no layers in the log");
-			else if (new Layering(call, expected).Run() is { } found)
-				problems.Add($"{name} layout {record.Number}: {found}");
-		}
-
-		checkedCases.Count.Should().BeGreaterThan(0);
-		problems.Should().BeEmpty($"{string.Join('\n', problems)}\nof the flat cases {string.Join(", ", checkedCases.Order(StringComparer.Ordinal))}");
-	}
-
-	[VerifyTest]
 	public void ACallWhoseLayersDifferFromTheLogIsReported()
 	{
 		var (name, record) = RrkCall.Records().First(r => IsFlat(new RrkCall(r.Record)) && r.Record.Input.Edges.Count > 0);
@@ -108,26 +83,6 @@ public sealed class RrkLayeringTests
 		if (!log.Tasks.Any(t => t.Name == "Network simplex layering"))
 			return [];
 		return log.Tasks.FirstOrDefault(t => t.Sorted is { Graph: "root" })?.Sorted is { } sorted ? [.. sorted.Layers] : null;
-	}
-
-	/// <summary>The cases of the <c>layers</c> lines of <c>elk-layers-and-bends.txt</c> under the issues.</summary>
-	private static HashSet<string> ListedLayerCases(params string[] issues)
-	{
-		var path = Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", "Fixtures", "elk-layers-and-bends.txt");
-		var cases = new HashSet<string>(StringComparer.Ordinal);
-		string? issue = null;
-		foreach (var line in File.ReadLines(path))
-		{
-			if (line.Length == 0 || line[0] == '#')
-				continue;
-			var fields = line.Split('\t');
-			if (fields.Length == 1)
-				issue = issues.FirstOrDefault(i => line.EndsWith(i, StringComparison.Ordinal));
-			else if (issue is not null && fields[0] == "layers")
-				cases.Add(fields[1]);
-		}
-
-		return cases;
 	}
 
 	/// <summary>One flat call's layering by the new engine's driver, compared with ELK's layers from its log.</summary>

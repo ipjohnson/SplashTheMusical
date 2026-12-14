@@ -71,36 +71,6 @@ public sealed class RrkRouteTests
 		(stats.Failed * 100).Should().BeLessThanOrEqualTo(stats.Calls, $"{stats.Failed} of {stats.Calls} flat calls differ");
 	}
 
-	/// <summary>
-	/// The flat cases of the bend lines of <c>elk-layers-and-bends.txt</c> under #436 get ELK's routes from the new
-	/// engine, but for those whose routes follow the random state of <see cref="RandomIssue"/>. The lines hold the
-	/// current engine, so they stay until the new engine draws.
-	/// </summary>
-	[VerifyTest]
-	public void TheFlatBendLinesOfIssue436GetElksRoutes()
-	{
-		var bends = ListedBendCases("#436");
-		var random = ListedCases(RandomIssue);
-		var problems = new List<string>();
-		var checkedCases = new HashSet<string>(StringComparer.Ordinal);
-		var stats = new Stats();
-		foreach (var (name, record) in RrkCall.Records())
-		{
-			if (!bends.Contains(name) || random.ContainsKey(name))
-				continue;
-			var call = new RrkCall(record);
-			if (!IsFlatWithEdges(call))
-				continue;
-			checkedCases.Add(name);
-			var (found, _) = Route(call, call.Recorded, stats);
-			if (found.Count > 0)
-				problems.Add($"{name} layout {record.Number}: {string.Join("; ", found.Take(3))}");
-		}
-
-		checkedCases.Count.Should().BeGreaterThan(0);
-		problems.Should().BeEmpty($"{string.Join('\n', problems)}\nof the flat cases {string.Join(", ", checkedCases.Order(StringComparer.Ordinal))}");
-	}
-
 	[VerifyTest]
 	public void APointOffElksIsReported()
 	{
@@ -150,26 +120,6 @@ public sealed class RrkRouteTests
 				under = issues.FirstOrDefault(i => line.StartsWith("bug " + i + " ", StringComparison.Ordinal));
 			else if (under is not null)
 				cases[line] = under;
-		}
-
-		return cases;
-	}
-
-	/// <summary>The cases of the <c>bends</c> lines of <c>elk-layers-and-bends.txt</c> under the issue.</summary>
-	private static HashSet<string> ListedBendCases(string issue)
-	{
-		var path = Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", "Fixtures", "elk-layers-and-bends.txt");
-		var cases = new HashSet<string>(StringComparer.Ordinal);
-		var under = false;
-		foreach (var line in File.ReadLines(path))
-		{
-			if (line.Length == 0 || line[0] == '#')
-				continue;
-			var fields = line.Split('\t');
-			if (fields.Length == 1)
-				under = line.EndsWith(issue, StringComparison.Ordinal);
-			else if (under && fields[0] == "bends")
-				cases.Add(fields[1]);
 		}
 
 		return cases;

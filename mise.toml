@@ -145,17 +145,14 @@ env = { STM_WRITE_REPORT = "1" }
 run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.ParityReportTests.WritesWhenAsked" --output Detailed'
 
 [tasks.baseline]
-description = "Write .artifacts/layered-layout/elk-baseline.md, the dagre port and Mermaider's Sugiyama scored against the recorded ELK layouts"
+description = "Write .artifacts/layered-layout/elk-baseline.md, the dagre port and Mermaider's Sugiyama scored against the recorded ELK layouts, and the layered engine scored by Same numbers"
 env = { STM_WRITE_BASELINE = "1" }
 run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.ElkBaselineTests.WritesWhenAsked" --output Detailed'
 
 [tasks.layout-quality]
-description = "Write .artifacts/layered-layout/quality.md, the layered engine's edge crossings, edge length, bends and canvas area beside ELK's on every recording, third-party cases included. --experiments also writes nested-order.md, the nested ordering experiments of design.md's S9"
-usage = '''
-flag "--experiments" help="Also score the nested ordering experiments"
-'''
+description = "Write .artifacts/layered-layout/quality.md, the layered engine's edge crossings, edge length, bends and canvas area beside ELK's on every recording, third-party cases included"
 env = { STM_WRITE_QUALITY = "1" }
-run = 'STM_WRITE_NESTED_SPIKES=$([ "${usage_experiments:-false}" = "true" ] && echo 1) dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.LayoutQualityTests.WritesWhenAsked" --output Detailed'
+run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.LayoutQualityTests.WritesWhenAsked" --output Detailed'
 
 [tasks.elk-probe]
 description = "Run the pinned elkjs on a graph file and print its layout in the .elk.txt format. --help names the options"
@@ -188,11 +185,11 @@ run = [
 ]
 
 [tasks.elk-diff]
-description = "Feed seeded random graphs, flat and nested, to ELK and to the dagre port or the layered engine's stages, and write the smallest graph of each difference to .artifacts/elk-diff"
+description = "Feed seeded random graphs, flat and nested, to ELK and to the dagre port or the layered engine, and write the smallest graph of each difference to .artifacts/elk-diff"
 usage = '''
 arg "[graphs]" help="Random graphs" default="200"
 arg "[seed]" help="The seed. A find is reproducible from the seed, the nested share and its index" default="1"
-flag "--engine <engine>" help="dagre for the dagre port, layered for every stage of the layered engine, or one stage such as S5" default="dagre"
+flag "--engine <engine>" help="dagre for the dagre port, or layered for the layered engine, held to ELK's numbers" default="dagre"
 flag "--nested <share>" help="The share of graphs that get containers, from 0 to 1. A graph that stays flat is the same at every share" default="0.5"
 '''
 run = [
@@ -201,7 +198,7 @@ run = [
 ]
 
 [tasks.stages]
-description = "Write a file per type to .artifacts/layered-layout/stages, every stage measure of docs/layered-layout/design.md on its recordings"
+description = "Write a file per type to .artifacts/layered-layout/stages, the spikes of docs/layered-layout/design.md scored by every stage measure on its recordings"
 env = { STM_WRITE_STAGES = "1" }
 run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.ElkStageComparerTests.WritesWhenAsked" --output Detailed'
 

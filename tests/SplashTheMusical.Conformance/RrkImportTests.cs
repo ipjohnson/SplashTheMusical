@@ -130,56 +130,7 @@ public sealed class RrkImportTests
 	}
 
 	/// <summary>The first number in which two layouts differ, with both values, or null when they are equal in every number.</summary>
-	internal static string? FirstDifference(LayeredLayout actual, LayeredLayout recorded)
-	{
-		foreach (var (id, box) in recorded.Nodes)
-		{
-			if (!actual.Nodes.TryGetValue(id, out var own))
-				return $"no box of {id}";
-			if (BoxDifference(own, box) is { } difference)
-				return $"{id}: {difference}";
-		}
-
-		if (actual.Nodes.Keys.FirstOrDefault(id => !recorded.Nodes.ContainsKey(id)) is { } extra)
-			return $"a box of {extra}, which the recording does not have";
-
-		foreach (var (id, route) in recorded.Edges)
-		{
-			if (!actual.Edges.TryGetValue(id, out var own))
-				return $"no route of {id}";
-			if (own.Container != route.Container)
-				return $"{id} is in {own.Container}, not {route.Container}";
-			if (own.Points.Count != route.Points.Count)
-				return $"{id} has {own.Points.Count} points, not {route.Points.Count}";
-			for (var i = 0; i < route.Points.Count; i++)
-			{
-				if (own.Points[i].X != route.Points[i].X || own.Points[i].Y != route.Points[i].Y)
-					return $"point {i} of {id} is {Point(own.Points[i])}, not {Point(route.Points[i])}";
-			}
-
-			if (own.Labels.Count != route.Labels.Count)
-				return $"{id} has {own.Labels.Count} labels, not {route.Labels.Count}";
-			for (var i = 0; i < route.Labels.Count; i++)
-			{
-				if (BoxDifference(own.Labels[i], route.Labels[i]) is { } difference)
-					return $"label {i} of {id}: {difference}";
-			}
-		}
-
-		return actual.Edges.Keys.FirstOrDefault(id => !recorded.Edges.ContainsKey(id)) is { } more
-			? $"a route of {more}, which the recording does not have"
-			: null;
-	}
-
-	private static string? BoxDifference(LayeredBox own, LayeredBox recorded) =>
-		own.X == recorded.X && own.Y == recorded.Y && own.Width == recorded.Width && own.Height == recorded.Height
-			? null
-			: $"{Box(own)}, not {Box(recorded)}";
-
-	private static string Box(LayeredBox box) =>
-		string.Create(CultureInfo.InvariantCulture, $"({box.X:R}, {box.Y:R}, {box.Width:R}, {box.Height:R})");
-
-	private static string Point(LayeredPoint point) => string.Create(CultureInfo.InvariantCulture, $"({point.X:R}, {point.Y:R})");
+	internal static string? FirstDifference(LayeredLayout actual, LayeredLayout recorded) => ElkLayoutComparer.Exact(actual, recorded);
 
 	private static List<int> Items(RrkModel model, int list) =>
 		[.. Enumerable.Range(0, model.Lists.Count(list)).Select(index => model.Lists.Get(list, index))];

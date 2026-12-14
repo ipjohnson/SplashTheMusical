@@ -612,10 +612,9 @@ that stays flat is the one the seed gave before nested graphs were added, at eve
 `--engine` names the target. `dagre`, the default, is `DagreOnElkInput`, which lays out the graph ELK was given with
 mermaid's dagre options for a flowchart, as `mise run baseline` does, scored with `ElkLayoutComparer`
 against ELK's result. Its finds are named by the first measure the port fails: `layers`, `order`, `boxes` or `bends`, or
-`error` when the port throws. `layered` scores each stage entry of `ElkEngineEntries` with its measure on an
-`ElkStageCase` of ELK's result, which holds ELK's earlier stages still, as `mise run stages` does. Its finds
-are named by the first stage that fails, from `S0` to `S8` and `E`, a stage that throws fails its own measure, and
-`error` is a result `ElkStageCase` cannot read. A stage id such as `S5` scores that stage alone.
+`error` when the port throws. `layered` is `LayeredEngine.Run`, the port of ELK, scored with
+`ElkLayoutComparer.ScoreExact`: its layers and order as the port's are read, and its boxes and bends as "Same numbers",
+every box and route point equal to ELK's. Its finds are named by the same four measures and `error`.
 
 The run shrinks a find with `Minimizer.DeltaDebug`: edges, then containers, whose children move to their parent and
 whose edges go, then nodes with their edges and the containers they leave empty, then labels, then container
@@ -1151,17 +1150,19 @@ mise run same-picture-animation [cases]   # writes the folder first
 node tools/oracle/same-picture-animation.mjs <animation-svg-dir> <out-dir>
 ```
 
-It draws each case on the page of `raster.mjs` at its own size, pauses every animation of
-`svg.getAnimations({ subtree: true })`, and sets the `currentTime` of each one whose `animationName` starts with the
-SVG's id and `-stm-anim-` to the time plus its delay, as a host does. Each `time-<ms>.svg` is drawn at its time. Each
-step is drawn at the `end` the `metadata` element gives it, once without and once with `prefers-reduced-motion: reduce`.
-Every element gets `filter: none`. A frame fails when:
+It draws each case on the page of `raster.mjs` at its own size, pauses every animation of `svg.getAnimations({ subtree:
+true })`, and sets the `currentTime` of each one whose `animationName` starts with the SVG's id and `-stm-anim-` to the
+time plus its delay, as a host does. Then each animation writes its values to inline style with `commitStyles()` and is
+cancelled, because Chromium draws a group with a paused animation of opacity on a layer of its own at whole pixels. On a
+stage that puts the drawing a fraction of a pixel off, as a viewBox of a fractional side does, the paused drawing would
+differ from the still by that fraction. Each `time-<ms>.svg` is drawn at its time. Each step is drawn at the `end` the
+`metadata` element gives it, once without and once with `prefers-reduced-motion: reduce`. Every element gets `filter:
+none`. A frame fails when:
 
 - the two rasters score under 0.99, as `same-picture.mjs` scores them;
 - the windows where either raster differs from its own frame at the cycle's end score under 0.96 on average, because a
-  difference in one edge's highlight changes the whole raster's score too little. Chromium draws a group whose opacity
-  is animated a little lighter than a still one, even at opacity 1, so a link `walk` shows scores up to 0.04 lower in
-  these windows;
+  difference in one edge's highlight changes the whole raster's score too little. Antialiasing of a thin line costs
+  these windows up to about 0.03;
 - the travel dots Chromium shows, `.stm-anim-dot`, and the dots of the still, its `circle` elements without a class,
   differ in number, or one is more than a pixel from the other's, because a dot of radius 4 changes too few windows.
 
