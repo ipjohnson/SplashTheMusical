@@ -29,8 +29,6 @@ public class ShapeTests
 	/// </summary>
 	private static readonly Dictionary<string, string> Known = new(StringComparer.Ordinal)
 	{
-		["flowchart/gh-mrinaldev-prod-qe-engine-1"] = "#644",
-		["flowchart/ms-microsoft-trpl-1"] = "#644",
 	};
 
 	/// <summary>Config keys that change neither the label nor the node, so a case that sets only these is compared.</summary>

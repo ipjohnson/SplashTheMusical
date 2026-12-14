@@ -94,8 +94,8 @@ public sealed class DiagramRenderContext
 	/// <summary>The token and the deadline of the call.</summary>
 	internal Checkpoint Checkpoint { get; }
 
-	/// <summary>The engine the graph diagrams lay out <c>elk</c> and <c>elk.box</c> with. Default: <see cref="DefaultElkEngine.Instance"/>.</summary>
-	internal IElkLayoutEngine ElkEngine => _layoutEngines is LayoutEngines engines ? engines.Elk : DefaultElkEngine.Instance;
+	/// <summary>The engine the graph diagrams lay out <c>elk</c> and <c>elk.box</c> with, or null when the host gave none.</summary>
+	internal IElkLayoutEngine? ElkEngine => _layoutEngines is LayoutEngines engines ? engines.Elk : null;
 
 	/// <summary>
 	/// The buffers the call rented from its <see cref="MermaidBufferPool"/>, or <c>null</c> when it has none, such as for

@@ -642,7 +642,7 @@ participant boxes and notes, and no edge, group, C4 element or other type's shap
 ipjohnson/SplashTheMusical#265 says layout stays swappable through `ILayoutEngine`, and it is. The flowchart, state,
 class, ER and requirement modules lay out with a registered engine that answers to the resolved `layout`, through
 `GraphLayoutChoice`, and STM draws its result with the look's shapes, markers, labels and styles.
-[A host's engine](layered-layout/design.md#a-hosts-engine) in the layered design records the decisions. A look reaches
+[A host's engine](elk-layout.md#a-hosts-engine) in the ELK layout document records the decisions. A look reaches
 the layout through spacing and `layout` in its config defaults and through options, so a look can name a host's engine
 as its default, under the site config.
 

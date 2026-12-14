@@ -44,10 +44,7 @@ Build output goes to `.artifacts/`.
 | Looks, colour schemes and the attribute output for flutter_svg | [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md) |
 | The `animation:` block, layers, manifest and stylesheet animation | [docs/animation.md](docs/animation.md) |
 | Buffers, caches, allocations and the benchmark budgets | [docs/render-performance.md](docs/render-performance.md) |
-| The design of the layered engine | [docs/layered-layout/design.md](docs/layered-layout/design.md) |
-| The transpiled subset of C# and its lowerings to TypeScript, Dart and Java | [docs/transpile/subset.md](docs/transpile/subset.md) |
-| Porting ELK, its licence and the provenance of the engine | [docs/layered-layout/elk-port.md](docs/layered-layout/elk-port.md) |
-| The design of the port of ELK, what ELK runs and its rollout | [docs/layered-layout/elk-port-design.md](docs/layered-layout/elk-port-design.md) |
+| The ELK seam `IElkLayoutEngine` and mermaid's ELK glue | [docs/elk-layout.md](docs/elk-layout.md) |
 | Moving to another mermaid version | [docs/upstream-updates.md](docs/upstream-updates.md) |
 | Where CI's time goes | [docs/ci-speed.md](docs/ci-speed.md) |
 | The oracle's outputs and caches | [tools/oracle/README.md](tools/oracle/README.md) |
@@ -59,9 +56,7 @@ Build output goes to `.artifacts/`.
 | Project | Purpose |
 |---|---|
 | `src/SplashTheMusical` | Core: model, parsers, writers, config, themes, renderers, and `Services`, which registers STM in DI. |
-| `src/SplashTheMusical.Common` | Helpers written in the transpiled subset of C#, a package of its own. No reference to any project or package. |
-| `src/SplashTheMusical.Layout` | Graph layout engines. No reference to the core and no knowledge of Mermaid. |
-| `src/SplashTheMusical.ReindeerRenderingKernel` | The layered layout engine, namespace `SplashTheMusical.Layout.Layered`, a package of its own under ELK's licence `EPL-2.0 OR GPL-3.0-or-later`. References the layout project and `SplashTheMusical.Common`, and not the core. Its folder `Rrk` is the new engine, which the transpiler lowers in place as the unit `rrk`. The other packages are MIT. |
+| `src/SplashTheMusical.Layout` | Graph layout engines, and `IElkLayoutEngine` with its ELK graph in `Elk`. No reference to the core and no knowledge of Mermaid. |
 | `src/SplashTheMusical.Layout.Sugiyama` | The layout `sugiyama`: Mermaider's `Sugiyama` package as an `ILayoutEngine`, a package of its own that references the core. |
 | `src/SplashTheMusical.Cli` | The `stm` command, published with native AOT. |
 | `samples/SplashTheMusical.Sample` | A host that registers STM with `Services.AddSplashTheMusical` and the layout `sugiyama`. CI publishes it with native AOT and runs it. |
@@ -70,7 +65,6 @@ Build output goes to `.artifacts/`.
 | `tests/SplashTheMusical.Conformance` | The harness that compares STM with the mermaid.js oracle. |
 | `tests/SplashTheMusical.Benchmarks` | BenchmarkDotNet. |
 | `tools/SplashTheMusical.Upstream` | Generates code: the `MermaidConfig` classes from a mermaid checkout's `config.schema.yaml`, and the font width tables from font files. |
-| `tools/SplashTheMusical.Transpile` | Writes TypeScript, Dart and Java from the C# of the transpiled subset. |
 | `tools/oracle` | Node: runs the pinned mermaid.js in headless Chromium and writes the facts STM is compared against. |
 
 ## Rules
@@ -92,21 +86,11 @@ These come from sections 3 and 6 of the plan. The build and the tests enforce wh
   `Mermaid.Default` owns a default one. Nothing else in STM keeps buffers between calls. A parser may rent an array
   from `ArrayPool<T>.Shared` for the span of one method, as `PooledList` does, and give it back before it returns.
 - Package versions live only in `Directory.Packages.props`. A `PackageReference` never carries a `Version`.
-- STM ports ELK's layered algorithm, as the owner decided on 2026-12-10. The engine is a derived work of ELK under
-  `EPL-2.0 OR GPL-3.0-or-later`, in the project and package `SplashTheMusical.ReindeerRenderingKernel`, which the core references by
-  default. [docs/layered-layout/elk-port.md](docs/layered-layout/elk-port.md) holds the rules. A session may read
-  ELK's Java source at the version the pinned elkjs is built from, keeps it outside the repository and commits none of
-  it. Code written from it lives only in `SplashTheMusical.ReindeerRenderingKernel`, whose every source file carries the SPDX header
-  `EPL-2.0 OR GPL-3.0-or-later`. ELK's tests are not ported. The port keeps ELK's order of operations, sorts, random
-  numbers and floating point arithmetic. A pull request that changes the engine names the classes of ELK it follows
-  and updates the provenance table. The recordings, `ElkLayoutComparer` and the `elk-*.txt` lists stay the measure.
-- C# is the one source of the TypeScript, Dart and Java that `tools/SplashTheMusical.Transpile` writes, and it is not
-  written slower for a target. [docs/transpile/subset.md](docs/transpile/subset.md) holds the rule: a construct is in
-  the subset when that document gives its lowering to each target and the transpiler emits it. `Span` and `stackalloc`
-  are in it. `src/SplashTheMusical.Common` is written in the subset, and `TranspileTests` fails on a construct the
-  transpiler refuses. STM is three units in every language, `layout`, `rrk` and `stm`, each over the ones it uses, and
-  a type's name is its own in all of them. A pull request that widens the subset adds the lowering to the document, the three emitters and
-  a sample every target runs.
+- STM has no ELK engine of its own. The layered engine, ReindeerRenderingKernel (RRK), lives in
+  ipjohnson/ReindeerRenderingKernal under ELK's licence, as the owner decided on 2026-12-14. STM reaches ELK only through
+  `IElkLayoutEngine` in `src/SplashTheMusical.Layout/Elk`, which a host gives a `Mermaid` or registers in its container.
+  Without one, the layouts `elk` and `elk.box` are laid out with dagre with a warning. A session in this repository
+  does not read RRK's source or ELK's source, and no file in it is under ELK's licence. Every package STM publishes is MIT.
 - Renderers write SVG only through `SvgWriter`, which throws on an element or attribute outside `SvgValues`. A renderer
   that needs a new one adds it to `SvgValues.Elements` or `SvgValues.Attributes`. A value of numbers is an interpolated
   string or an `ISvgValue`, not a string of `JsNumber.ToString`. A test that writes a document goes through

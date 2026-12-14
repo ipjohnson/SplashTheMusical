@@ -45,31 +45,6 @@ public class RequirementRenderTests
 		""";
 
 	[VerifyTest]
-	public void TheDrawingHasTheBoxesMermaidJsDraws()
-	{
-		// corpus/requirement/docs-requirementDiagram-003.boxes.txt.
-		var layout = Layout(Checkout);
-		var boxes = FlowchartLayout.BoxesOf(layout.Root).ToDictionary(box => box.Kind + " " + box.Name);
-		void Near(string name, double x, double y, double width, double height)
-		{
-			boxes.TryGetValue(name, out var box).Should().BeTrue($"no box {name} in {string.Join(", ", boxes.Keys)}");
-			Math.Abs(box.X - x).Should().BeLessThanOrEqualTo(0.01, $"{name} at {box.X}, {box.Y}");
-			Math.Abs(box.Y - y).Should().BeLessThanOrEqualTo(0.01, $"{name} at {box.X}, {box.Y}");
-			Math.Abs(box.Width - width).Should().BeLessThanOrEqualTo(0.01, $"{name} is {box.Width} by {box.Height}");
-			Math.Abs(box.Height - height).Should().BeLessThanOrEqualTo(0.01, $"{name} is {box.Width} by {box.Height}");
-		}
-
-		Near("node checkout_req", 8, 8, 280.578, 184);
-		Near("node payment_req", 126.16, 266, 311.703, 184);
-		Near("node checkout_service", 338.578, 44, 154.313, 112);
-		Near("edge-label checkout_req --> payment_req", 99.805, 217, 96.969, 24);
-		Near("edge-label checkout_service --> payment_req", 368.148, 217, 95.172, 24);
-		var viewBox = layout.ViewBox!.Value;
-		Math.Abs(viewBox.Width - 500.891).Should().BeLessThanOrEqualTo(0.01);
-		Math.Abs(viewBox.Height - 458).Should().BeLessThanOrEqualTo(0.01);
-	}
-
-	[VerifyTest]
 	public void TheBoxStacksTheTypeTheNameAndTheBodyLines()
 	{
 		var node = Node(Layout(Checkout), "checkout_req");

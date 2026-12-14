@@ -1,5 +1,6 @@
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Dagre;
+using SplashTheMusical.Layout.Elk;
 
 namespace SplashTheMusical.Diagrams;
 
@@ -76,8 +77,9 @@ internal static class GraphDrawing
 	}
 
 	/// <summary>
-	/// The context's ELK engine as the layout of <paramref name="layout"/>, or null for the dagre port. A warning of the
-	/// choice goes to the render's diagnostics.
+	/// The context's ELK engine as the layout of <paramref name="layout"/>, or null for the dagre port. Without an
+	/// <see cref="IElkLayoutEngine"/> the dagre port lays out <c>elk</c> and <c>elk.box</c> too, with no warning, because
+	/// STM has no ELK engine of its own. A warning of the choice goes to the render's diagnostics.
 	/// </summary>
 	public static Func<ElkGraph, ElkResult>? Choose(string? layout, DiagramRenderContext context)
 	{
@@ -87,13 +89,13 @@ internal static class GraphDrawing
 			context.Report(new MermaidDiagnostic(DiagnosticSeverity.Warning, warning, 0, 0));
 		}
 
-		return choice.Engine == GraphLayoutEngine.Layered ? Engine(context) : null;
+		return choice.Engine == GraphLayoutEngine.Layered && context.ElkEngine is not null ? Engine(context) : null;
 	}
 
 	/// <summary>The context's <see cref="DiagramRenderContext.ElkEngine"/> under the render's limits, token and deadline, with its pooled scratch.</summary>
 	public static Func<ElkGraph, ElkResult> Engine(DiagramRenderContext context)
 	{
-		var engine = context.ElkEngine;
+		var engine = context.ElkEngine ?? throw new InvalidOperationException("The render has no IElkLayoutEngine.");
 		var scratch = context.Scratch?.Dagre;
 		return graph =>
 		{

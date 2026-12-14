@@ -44,33 +44,6 @@ public class AgentflowRenderTests
 		""";
 
 	[VerifyTest]
-	public void TheDrawingHasTheBoxesMermaidJsDraws()
-	{
-		// corpus/agentflow/docs-agentflow-001.boxes.txt.
-		var layout = Layout(Reviewer);
-		var boxes = FlowchartLayout.BoxesOf(layout.Root).ToDictionary(box => box.Kind + " " + box.Name);
-		void Near(string name, double x, double y, double width, double height)
-		{
-			boxes.TryGetValue(name, out var box).Should().BeTrue($"no box {name} in {string.Join(", ", boxes.Keys)}");
-			Math.Abs(box.X - x).Should().BeLessThanOrEqualTo(0.01, $"{name} at {box.X}, {box.Y}");
-			Math.Abs(box.Y - y).Should().BeLessThanOrEqualTo(0.01, $"{name} at {box.X}, {box.Y}");
-			Math.Abs(box.Width - width).Should().BeLessThanOrEqualTo(0.01, $"{name} is {box.Width} by {box.Height}");
-			Math.Abs(box.Height - height).Should().BeLessThanOrEqualTo(0.01, $"{name} is {box.Width} by {box.Height}");
-		}
-
-		Near("group reviewer", 12, 12, 234, 435);
-		Near("node changes", 36, 60, 186, 36);
-		Near("node analyse", 54, 120, 150, 51);
-		Near("node lint", 47, 195, 164, 33);
-		Near("node ok", 44, 252, 171, 171);
-		var viewBox = layout.ViewBox!.Value;
-		viewBox.X.Should().Be(4);
-		viewBox.Y.Should().Be(4);
-		viewBox.Width.Should().Be(250);
-		viewBox.Height.Should().Be(451);
-	}
-
-	[VerifyTest]
 	public void ACollapsedFlowHidesWhatItHoldsAndTakesOverItsEdges()
 	{
 		var (nodes, edges) = Data(Collapsed);
