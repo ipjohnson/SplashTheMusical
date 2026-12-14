@@ -17,6 +17,56 @@ internal static partial class SwimlaneMaterializedGeometry
 
 	private static bool OrthogonallyAligned(SwimlanePoint a, SwimlanePoint b) => SameX(a, b, EpsLocal) || SameY(a, b, EpsLocal);
 
+	private static List<SwimlaneEdge> VisibleEdges(List<SwimlaneEdge> edges)
+	{
+		var visible = new List<SwimlaneEdge>(edges.Count);
+		foreach (var edge in edges)
+		{
+			if (!edge.IsLayoutOnly)
+			{
+				visible.Add(edge);
+			}
+		}
+
+		return visible;
+	}
+
+	private static List<SwimlanePoint> CopyPoints(List<SwimlanePoint> points)
+	{
+		var copy = new List<SwimlanePoint>(points.Count);
+		foreach (var point in points)
+		{
+			copy.Add(point.Copy());
+		}
+
+		return copy;
+	}
+
+	// The least top and greatest bottom of the rects, or their least left and greatest right, as Enumerable.Min and Max
+	// treat NaN: any NaN makes the least NaN, and the greatest is NaN only when every value is.
+	private static (double Low, double High) Extent(List<SwimlaneRectEntry> rects, bool topAndBottom)
+	{
+		var low = topAndBottom ? rects[0].Rect.Top : rects[0].Rect.Left;
+		var high = topAndBottom ? rects[0].Rect.Bottom : rects[0].Rect.Right;
+		for (var i = 1; i < rects.Count; i++)
+		{
+			var rect = rects[i].Rect;
+			var lo = topAndBottom ? rect.Top : rect.Left;
+			var hi = topAndBottom ? rect.Bottom : rect.Right;
+			if (lo < low || double.IsNaN(lo))
+			{
+				low = lo;
+			}
+
+			if (hi > high || double.IsNaN(high))
+			{
+				high = hi;
+			}
+		}
+
+		return (low, high);
+	}
+
 	private static List<string> EndpointIds(SwimlaneEdge edge)
 	{
 		var ids = new List<string>();
@@ -484,7 +534,7 @@ internal static partial class SwimlaneMaterializedGeometry
 		const double clearance = 20;
 		const int maxIterations = 8;
 		var (realNodeRects, labelRects) = CollectNodeRectEntries(nodeByIdMap.Values);
-		var visibleEdges = edges.Where(edge => !edge.IsLayoutOnly).ToList();
+		var visibleEdges = VisibleEdges(edges);
 
 		static List<SwimlanePoint> PointsFor(SwimlaneEdge edge, SwimlaneEdge? replacementEdge = null, List<SwimlanePoint>? replacement = null) =>
 			DedupeConsecutivePoints(ReferenceEquals(edge, replacementEdge) ? replacement ?? [] : edge.Points ?? []);
@@ -540,28 +590,30 @@ internal static partial class SwimlaneMaterializedGeometry
 		List<SwimlaneRectEntry> BlockingRectsFor(SwimlaneEdge edge, SwimlaneSegment rail)
 		{
 			var endpointIds = EndpointIds(edge);
-			return realNodeRects.Where(entry =>
+			var blocking = new List<SwimlaneRectEntry>();
+			foreach (var entry in realNodeRects)
 			{
 				if (endpointIds.Contains(entry.Id))
 				{
-					return false;
+					continue;
 				}
 
 				var rect = entry.Rect;
-				if (rail.Horizontal)
+				var blocks = rail.Horizontal
+					? OverlapLength(rail.A.X, rail.B.X, rect.Left, rect.Right) >= MinShared && rail.A.Y >= rect.Top - buffer && rail.A.Y <= rect.Bottom + buffer
+					: OverlapLength(rail.A.Y, rail.B.Y, rect.Top, rect.Bottom) >= MinShared && rail.A.X >= rect.Left - buffer && rail.A.X <= rect.Right + buffer;
+				if (blocks)
 				{
-					var xOverlap = OverlapLength(rail.A.X, rail.B.X, rect.Left, rect.Right);
-					return xOverlap >= MinShared && rail.A.Y >= rect.Top - buffer && rail.A.Y <= rect.Bottom + buffer;
+					blocking.Add(entry);
 				}
+			}
 
-				var yOverlap = OverlapLength(rail.A.Y, rail.B.Y, rect.Top, rect.Bottom);
-				return yOverlap >= MinShared && rail.A.X >= rect.Left - buffer && rail.A.X <= rect.Right + buffer;
-			}).ToList();
+			return blocking;
 		}
 
 		static List<SwimlanePoint>? CandidateByMovingRail(List<SwimlanePoint> points, SwimlaneSegment rail, double coord)
 		{
-			var candidate = points.Select(point => point.Copy()).ToList();
+			var candidate = CopyPoints(points);
 			if (rail.Horizontal)
 			{
 				candidate[rail.Index].Y = coord;
@@ -643,9 +695,8 @@ internal static partial class SwimlaneMaterializedGeometry
 					continue;
 				}
 
-				double[] coords = rail.Horizontal
-					? [blockers.Min(entry => entry.Rect.Top) - clearance, blockers.Max(entry => entry.Rect.Bottom) + clearance]
-					: [blockers.Min(entry => entry.Rect.Left) - clearance, blockers.Max(entry => entry.Rect.Right) + clearance];
+				var (low, high) = Extent(blockers, rail.Horizontal);
+				double[] coords = [low - clearance, high + clearance];
 				foreach (var coord in coords)
 				{
 					var candidate = CandidateByMovingRail(points, rail, coord);
@@ -682,7 +733,7 @@ internal static partial class SwimlaneMaterializedGeometry
 		const double buffer = 2;
 		const int maxIterations = 4;
 		var (realNodeRects, _) = CollectNodeRectEntries(nodeByIdMap.Values);
-		var visibleEdges = edges.Where(edge => !edge.IsLayoutOnly).ToList();
+		var visibleEdges = VisibleEdges(edges);
 		var noReplacements = new Dictionary<SwimlaneEdge, List<SwimlanePoint>>(ReferenceEqualityComparer.Instance);
 
 		static List<SwimlanePoint> ReplacementPointsFor(SwimlaneEdge edge, Dictionary<SwimlaneEdge, List<SwimlanePoint>> replacements) =>

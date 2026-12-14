@@ -45,23 +45,59 @@ internal static class SwimlaneCoordinates
 		var topLaneOfNode = SwimlaneLanes.Resolver(gWithDummies);
 		var labelLane = new Dictionary<string, string?>(StringComparer.Ordinal);
 		string? TopLaneOf(string id) => labelLane.TryGetValue(id, out var lane) ? lane : topLaneOfNode(id);
+
+		double SumWidths(List<string> ids)
+		{
+			var sum = 0.0;
+			foreach (var id in ids)
+			{
+				sum += Width(id);
+			}
+
+			return sum;
+		}
+
+		List<string> InLane(List<string> layer, string? lane)
+		{
+			var ids = new List<string>();
+			foreach (var id in layer)
+			{
+				if (TopLaneOf(id) == lane)
+				{
+					ids.Add(id);
+				}
+			}
+
+			return ids;
+		}
 		var laneOrderGlobal = SwimlaneLanes.Order(gWithDummies, preferredLaneOrder);
 
 		var lanesUsedSet = new HashSet<string>(StringComparer.Ordinal);
 		var hasNullLane = false;
-		foreach (var id in layers.SelectMany(layer => layer))
+		foreach (var layer in layers)
 		{
-			if (topLaneOfNode(id) is { } lane)
+			foreach (var id in layer)
 			{
-				lanesUsedSet.Add(lane);
-			}
-			else
-			{
-				hasNullLane = true;
+				if (topLaneOfNode(id) is { } lane)
+				{
+					lanesUsedSet.Add(lane);
+				}
+				else
+				{
+					hasNullLane = true;
+				}
 			}
 		}
 
-		var lanesUsed = laneOrderGlobal.Where(lanesUsedSet.Contains).ToList();
+		var lanesUsed = new List<string>();
+		foreach (var lane in laneOrderGlobal)
+		{
+			if (lanesUsedSet.Contains(lane))
+			{
+				lanesUsed.Add(lane);
+			}
+		}
+
 		var columns = new List<string?>();
 		if (hasNullLane)
 		{
@@ -112,19 +148,40 @@ internal static class SwimlaneCoordinates
 				topLaneOfNode(edge.Start) != topLaneOfNode(edge.End)));
 		}
 
-		var layerHeights = layers.Select(layer => layer.Aggregate(0.0, (m, v) => Math.Max(m, Height(v)))).ToList();
+		var layerHeights = new List<double>(layers.Count);
+		foreach (var layer in layers)
+		{
+			var height = 0.0;
+			foreach (var v in layer)
+			{
+				height = Math.Max(height, Height(v));
+			}
+
+			layerHeights.Add(height);
+		}
+
 		foreach (var label in rowLabels)
 		{
 			layerHeights[label.Rank] = Math.Max(layerHeights[label.Rank], Height(label.LabelId));
 		}
 
-		var extraLayerGaps = layers.Select(_ => 0.0).ToList();
+		var extraLayerGaps = new double[layers.Count];
 		if (isHorizontal)
 		{
 			for (var i = 0; i + 1 < layers.Count; i++)
 			{
-				var thisWidth = layers[i].Aggregate(0.0, (m, v) => Math.Max(m, Width(v)));
-				var nextWidth = layers[i + 1].Aggregate(0.0, (m, v) => Math.Max(m, Width(v)));
+				var thisWidth = 0.0;
+				foreach (var v in layers[i])
+				{
+					thisWidth = Math.Max(thisWidth, Width(v));
+				}
+
+				var nextWidth = 0.0;
+				foreach (var v in layers[i + 1])
+				{
+					nextWidth = Math.Max(nextWidth, Width(v));
+				}
+
 				var normalSpacing = (layerHeights[i] / 2) + (layerHeights[i + 1] / 2);
 				var requiredSpacing = (thisWidth + nextWidth) / 2;
 				extraLayerGaps[i] = Math.Max(0, requiredSpacing - normalSpacing - layerGap);
@@ -132,7 +189,7 @@ internal static class SwimlaneCoordinates
 		}
 
 		var flowStretch = isHorizontal ? SwimlaneDirections.FlowAxisStretch(gWithDummies.Layout.Nodes) : 1;
-		var labelGapNeed = layers.Select(_ => 0.0).ToList();
+		var labelGapNeed = new double[layers.Count];
 		foreach (var label in gapLabels)
 		{
 			var extent = isHorizontal ? Width(label.LabelId) : Height(label.LabelId);
@@ -140,7 +197,7 @@ internal static class SwimlaneCoordinates
 			labelGapNeed[label.Gap] = Math.Max(labelGapNeed[label.Gap], need);
 		}
 
-		for (var gap = 0; gap < labelGapNeed.Count; gap++)
+		for (var gap = 0; gap < labelGapNeed.Length; gap++)
 		{
 			extraLayerGaps[gap] += labelGapNeed[gap];
 		}
@@ -180,13 +237,13 @@ internal static class SwimlaneCoordinates
 
 			foreach (var (lane, ids) in perLane)
 			{
-				var total = ids.Sum(Width) + (nodeGap * Math.Max(0, ids.Count - 1));
+				var total = SumWidths(ids) + (nodeGap * Math.Max(0, ids.Count - 1));
 				laneWidth[lane] = Math.Max(laneWidth.GetValueOrDefault(lane), total);
 			}
 
 			if (hasNullLane && nullIds.Count > 0)
 			{
-				var total = nullIds.Sum(Width) + (nodeGap * Math.Max(0, nullIds.Count - 1));
+				var total = SumWidths(nullIds) + (nodeGap * Math.Max(0, nullIds.Count - 1));
 				laneWidth["null"] = Math.Max(laneWidth.GetValueOrDefault("null"), total);
 			}
 		}
@@ -232,8 +289,13 @@ internal static class SwimlaneCoordinates
 		{
 			var nodesWidth = 0.0;
 			var i = 0;
-			foreach (var id in layers[label.Rank].Where(id => TopLaneOf(id) == label.Lane))
+			foreach (var id in layers[label.Rank])
 			{
+				if (TopLaneOf(id) != label.Lane)
+				{
+					continue;
+				}
+
 				nodesWidth += Width(id) + (i > 0 ? nodeGap : 0);
 				i++;
 			}
@@ -245,8 +307,15 @@ internal static class SwimlaneCoordinates
 
 		var centerX = new Dictionary<string, double>(StringComparer.Ordinal);
 		{
-			var widths = columns.Select(lane => laneWidth.GetValueOrDefault(Key(lane))).ToList();
-			var totalWidth = widths.Sum() + (laneGap * Math.Max(0, columns.Count - 1));
+			var widths = new double[columns.Count];
+			var widthSum = 0.0;
+			for (var i = 0; i < columns.Count; i++)
+			{
+				widths[i] = laneWidth.GetValueOrDefault(Key(columns[i]));
+				widthSum += widths[i];
+			}
+
+			var totalWidth = widthSum + (laneGap * Math.Max(0, columns.Count - 1));
 			var cursor = -totalWidth / 2;
 			for (var i = 0; i < columns.Count; i++)
 			{
@@ -266,7 +335,7 @@ internal static class SwimlaneCoordinates
 			var layerHeight = layerHeights[li];
 			foreach (var lane in columns)
 			{
-				var inLane = layers[li].Where(id => TopLaneOf(id) == lane).ToList();
+				var inLane = InLane(layers[li], lane);
 				if (inLane.Count == 0)
 				{
 					continue;
@@ -280,8 +349,15 @@ internal static class SwimlaneCoordinates
 					continue;
 				}
 
-				var widths = inLane.Select(Width).ToList();
-				var total = widths.Sum() + (nodeGap * (inLane.Count - 1));
+				var widths = new double[inLane.Count];
+				var widthSum = 0.0;
+				for (var i = 0; i < inLane.Count; i++)
+				{
+					widths[i] = Width(inLane[i]);
+					widthSum += widths[i];
+				}
+
+				var total = widthSum + (nodeGap * (inLane.Count - 1));
 				var start = cx - (total / 2);
 				for (var i = 0; i < inLane.Count; i++)
 				{
@@ -302,12 +378,16 @@ internal static class SwimlaneCoordinates
 		foreach (var label in rowLabels)
 		{
 			var key = RowKey(label.Rank, label.Lane, label.Before);
-			var inRow = layers[label.Rank].Where(id => TopLaneOf(id) == label.Lane).ToList();
+			var inRow = InLane(layers[label.Rank], label.Lane);
 			if (!rowEdge.ContainsKey(key))
 			{
-				rowEdge[key] = label.Before
-					? inRow.Aggregate(double.PositiveInfinity, (m, id) => JsMin(m, Get(x, id) - (Width(id) / 2)))
-					: inRow.Aggregate(double.NegativeInfinity, (m, id) => JsMax(m, Get(x, id) + (Width(id) / 2)));
+				var edge = label.Before ? double.PositiveInfinity : double.NegativeInfinity;
+				foreach (var id in inRow)
+				{
+					edge = label.Before ? JsMin(edge, Get(x, id) - (Width(id) / 2)) : JsMax(edge, Get(x, id) + (Width(id) / 2));
+				}
+
+				rowEdge[key] = edge;
 			}
 
 			var w = Width(label.LabelId);
@@ -324,10 +404,17 @@ internal static class SwimlaneCoordinates
 
 		foreach (var group in gapLabelGroups)
 		{
-			var wanted = group.Select(l => l.CrossesLanes
-				? Get(x, l.End)
-				: ((x.TryGetValue(l.Start, out var s) ? s : 0) + (x.TryGetValue(l.End, out var e) ? e : 0)) / 2).ToList();
-			var order = Enumerable.Range(0, group.Count).ToList();
+			var wanted = new double[group.Count];
+			var order = new List<int>(group.Count);
+			for (var i = 0; i < group.Count; i++)
+			{
+				var l = group[i];
+				wanted[i] = l.CrossesLanes
+					? Get(x, l.End)
+					: ((x.TryGetValue(l.Start, out var s) ? s : 0) + (x.TryGetValue(l.End, out var e) ? e : 0)) / 2;
+				order.Add(i);
+			}
+
 			Dagre.JsSort.Sort(order, (a, b) =>
 			{
 				var difference = wanted[a] - wanted[b];
@@ -342,7 +429,7 @@ internal static class SwimlaneCoordinates
 				right = placed[i] + (w / 2);
 			}
 
-			var shift = (wanted.Sum() / wanted.Count) - (placed.Sum() / placed.Length);
+			var shift = (Sum(wanted) / wanted.Length) - (Sum(placed) / placed.Length);
 			for (var i = 0; i < group.Count; i++)
 			{
 				x[group[i].LabelId] = placed[i] + shift;
@@ -357,6 +444,17 @@ internal static class SwimlaneCoordinates
 		}
 
 		return (x, y);
+	}
+
+	private static double Sum(double[] values)
+	{
+		var sum = 0.0;
+		foreach (var value in values)
+		{
+			sum += value;
+		}
+
+		return sum;
 	}
 
 	private static double JsMin(double a, double b) => double.IsNaN(a) || double.IsNaN(b) ? double.NaN : Math.Min(a, b);

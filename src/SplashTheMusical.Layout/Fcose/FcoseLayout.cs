@@ -196,7 +196,15 @@ internal sealed partial class FcoseLayout
 			}
 		}
 
-		foreach (var ids in constraints.Vertical.Concat(constraints.Horizontal))
+		foreach (var ids in constraints.Vertical)
+		{
+			foreach (var id in ids)
+			{
+				Leaf(id);
+			}
+		}
+
+		foreach (var ids in constraints.Horizontal)
 		{
 			foreach (var id in ids)
 			{
@@ -869,9 +877,13 @@ internal sealed partial class FcoseLayout
 		var maxX = double.NegativeInfinity;
 		var minY = double.PositiveInfinity;
 		var maxY = double.NegativeInfinity;
-		var keys = _nodes.Where(node => _graph.Nodes[node.Index].Id != "__proto__").ToList();
-		foreach (var node in keys)
+		foreach (var node in _nodes)
 		{
+			if (_graph.Nodes[node.Index].Id == "__proto__")
+			{
+				continue;
+			}
+
 			var leftX = node.X;
 			var rightX = node.X + node.Width;
 			var topY = node.Y;
@@ -899,8 +911,13 @@ internal sealed partial class FcoseLayout
 
 		var diffX = centerX - (maxX + minX) / 2;
 		var diffY = centerY - (maxY + minY) / 2;
-		foreach (var node in keys)
+		foreach (var node in _nodes)
 		{
+			if (_graph.Nodes[node.Index].Id == "__proto__")
+			{
+				continue;
+			}
+
 			node.SetCenter(node.CenterX + diffX, node.CenterY + diffY);
 		}
 	}
