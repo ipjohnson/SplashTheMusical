@@ -16,7 +16,7 @@ public sealed class ElkEdge
 	public required IList<string> Targets { get; set; }
 
 	/// <summary>The ELK options of the edge by their keys.</summary>
-	public IDictionary<string, string>? LayoutOptions { get; set; }
+	public IReadOnlyDictionary<string, string>? LayoutOptions { get; set; }
 
 	/// <summary>
 	/// The edge's labels. Each label's options, such as <c>edgeLabels.placement</c>, say where it goes. The layout sets
@@ -34,7 +34,7 @@ public sealed class ElkEdge
 /// <summary>A section of an edge's route, as elkjs's <c>ElkEdgeSection</c> is: its start, its bends and its end.</summary>
 public sealed class ElkEdgeSection
 {
-	public required string Id { get; set; }
+	public string? Id { get; set; }
 
 	public ElkPoint StartPoint { get; set; }
 

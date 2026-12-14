@@ -3,47 +3,84 @@ using SplashTheMusical.Layout.Elk;
 namespace SplashTheMusical.Diagrams.Flowchart;
 
 /// <summary>The result of an ELK layout as the output step of <see cref="FlowchartElk"/> reads it.</summary>
-/// <param name="Nodes">The box of every node, the root included, with x and y relative to the node's parent, by its id in the graph.</param>
+/// <param name="Nodes">
+/// The box of every node, the root included, with x and y relative to the node's parent, by its id in the graph. Empty
+/// for a result <see cref="From"/> reads, whose boxes are on the graph's nodes.
+/// </param>
 /// <param name="Edges">The route of every edge, by its id.</param>
 internal sealed record ElkResult(
 	IReadOnlyDictionary<string, ElkResultBox> Nodes,
 	IReadOnlyDictionary<string, ElkResultRoute> Edges)
 {
+	private static readonly Dictionary<string, ElkResultBox> NoNodes = [];
+
+	/// <summary>Whether each node's box is on the <see cref="ElkGraphNode.Engine"/> of its node, as <see cref="From"/> leaves it.</summary>
+	private bool OnEngineNodes { get; init; }
+
 	/// <summary>
-	/// The result an <see cref="IElkLayoutEngine"/> wrote into <paramref name="graph"/>: every node's box, and every edge's
-	/// first section with its labels' boxes in the order of the edge's labels. An edge without sections has no points,
-	/// and a value the engine did not set is NaN.
+	/// The result an <see cref="IElkLayoutEngine"/> wrote into <paramref name="graph"/>, which
+	/// <see cref="FlowchartElk.EngineGraph"/> built: every edge's first section with its labels' boxes in the order of the
+	/// edge's labels, and each node's box on its node's <see cref="ElkGraphNode.Engine"/>. An edge without sections has no
+	/// points, and a value the engine did not set is NaN.
 	/// </summary>
 	public static ElkResult From(ElkNode graph)
 	{
 		ArgumentNullException.ThrowIfNull(graph);
-		var nodes = new Dictionary<string, ElkResultBox>(StringComparer.Ordinal);
-		var edges = new Dictionary<string, ElkResultRoute>(StringComparer.Ordinal);
-		var pending = new Stack<ElkNode>();
-		pending.Push(graph);
-		while (pending.Count > 0)
-		{
-			var node = pending.Pop();
-			nodes.TryAdd(node.Id, Box(node.X, node.Y, node.Width, node.Height));
-			if (node.Edges is { } held)
-			{
-				for (var i = 0; i < held.Count; i++)
-				{
-					var edge = held[i];
-					edges.TryAdd(edge.Id, Route(edge));
-				}
-			}
+		var edges = new Dictionary<string, ElkResultRoute>(CountEdges(graph), StringComparer.Ordinal);
+		ReadEdges(graph, edges);
+		return new ElkResult(NoNodes, edges) { OnEngineNodes = true };
+	}
 
-			if (node.Children is { } children)
+	/// <summary>The box of <paramref name="node"/> of <paramref name="graph"/>, relative to its parent, or false when the layout has none.</summary>
+	public bool TryGetBox(ElkGraph graph, ElkGraphNode node, out ElkResultBox box)
+	{
+		if (!OnEngineNodes)
+		{
+			return Nodes.TryGetValue(graph.EngineId(node), out box);
+		}
+
+		if (node.Engine is { } engine)
+		{
+			box = Box(engine.X, engine.Y, engine.Width, engine.Height);
+			return true;
+		}
+
+		box = default;
+		return false;
+	}
+
+	private static int CountEdges(ElkNode node)
+	{
+		var edges = node.Edges?.Count ?? 0;
+		if (node.Children is { } children)
+		{
+			for (var i = 0; i < children.Count; i++)
 			{
-				for (var i = children.Count - 1; i >= 0; i--)
-				{
-					pending.Push(children[i]);
-				}
+				edges += CountEdges(children[i]);
 			}
 		}
 
-		return new ElkResult(nodes, edges);
+		return edges;
+	}
+
+	private static void ReadEdges(ElkNode node, Dictionary<string, ElkResultRoute> edges)
+	{
+		if (node.Edges is { } held)
+		{
+			for (var i = 0; i < held.Count; i++)
+			{
+				var edge = held[i];
+				edges.TryAdd(edge.Id, Route(edge));
+			}
+		}
+
+		if (node.Children is { } children)
+		{
+			for (var i = 0; i < children.Count; i++)
+			{
+				ReadEdges(children[i], edges);
+			}
+		}
 	}
 
 	private static ElkResultRoute Route(ElkEdge edge)

@@ -12,7 +12,7 @@ public class RrkElkEngineTests
 	public void WritesTheLayeredEnginesResultIntoTheGraph()
 	{
 		var graph = Graph();
-		var expected = LayeredEngine.Run(RrkElkEngine.Input(Graph(), [], []));
+		var expected = LayeredEngine.Run(RrkElkEngine.Input(Graph()));
 
 		RrkElkEngine.Instance.Layout(graph);
 
@@ -59,7 +59,7 @@ public class RrkElkEngineTests
 	[VerifyTest]
 	public void ReadsTheOptionsMermaidSetsOnTheGraph()
 	{
-		var input = RrkElkEngine.Input(Graph(), [], []);
+		var input = RrkElkEngine.Input(Graph());
 
 		var root = input.Root;
 		root.Graph!.Direction.Should().Be(LayeredDirection.Right);
@@ -89,7 +89,7 @@ public class RrkElkEngineTests
 			Children = [new ElkNode { Id = "a", Width = 10, Height = 10 }],
 		};
 
-		var box = (LayeredBoxOptions)RrkElkEngine.Input(graph, [], []).Root.Graph!;
+		var box = (LayeredBoxOptions)RrkElkEngine.Input(graph).Root.Graph!;
 
 		(box.AspectRatio, box.ExpandNodes, box.ContentAlignment).Should().Be((1.6, true, LayeredContentAlignment.HCenter | LayeredContentAlignment.VTop));
 	}
@@ -106,7 +106,7 @@ public class RrkElkEngineTests
 	}
 
 	[VerifyTest]
-	public void RefusesAnEdgeToANodeTheGraphLacksWithTheEnginesMessage()
+	public void RefusesAnEdgeToANodeTheGraphLacks()
 	{
 		var graph = Graph();
 		graph.Edges![0].Targets = ["nowhere"];
@@ -114,7 +114,29 @@ public class RrkElkEngineTests
 		var thrown = Throws<ElkLayoutException>(() => RrkElkEngine.Instance.Layout(graph));
 
 		thrown.Message.Should().Be("The edge 'e1' ends on a node the graph lacks.");
-		thrown.InnerException.Should().BeOfType<LayeredException>();
+	}
+
+	[VerifyTest]
+	public void RefusesTwoEdgesOfOneId()
+	{
+		var graph = Graph();
+		graph.Edges![2].Id = "e1";
+
+		var thrown = Throws<ElkLayoutException>(() => RrkElkEngine.Instance.Layout(graph));
+
+		thrown.Message.Should().Be("Two edges have the id 'e1'.");
+	}
+
+	[VerifyTest]
+	public void RefusesTwoNodesOfOneIdAndANodeTwiceInTheTree()
+	{
+		var twoIds = Graph();
+		twoIds.Children![0].Id = "c";
+		var twice = Graph();
+		twice.Children![1].Children![1] = twice.Children![0];
+
+		Throws<ElkLayoutException>(() => RrkElkEngine.Instance.Layout(twoIds)).Message.Should().Be("Two nodes have the id 'c'.");
+		Throws<ElkLayoutException>(() => RrkElkEngine.Instance.Layout(twice)).Message.Should().Be("The node 'a' appears twice in the tree.");
 	}
 
 	[VerifyTest]

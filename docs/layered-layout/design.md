@@ -95,8 +95,8 @@ The 4 cases of the two other algorithms are 0.2% of the recordings. Every other 
 The engine is `src/SplashTheMusical.ReindeerRenderingKernel/Layered`, namespace `SplashTheMusical.Layout.Layered`. Like the dagre port,
 its types are internal. It does not reference the core and knows nothing of Mermaid. The core reaches it only through
 `IElkLayoutEngine`, as [elk-port.md](elk-port.md#how-stm-reaches-an-elk-engine) says: the core's ELK glue builds the ELK
-graph with mermaid's option strings, and `RrkElkEngine` reads them into the typed `LayeredInput` and writes the
-`LayeredLayout` back into the graph.
+graph with mermaid's option strings, and `RrkElkEngine` reads them into the engine's graph as `RrkLayered.Fill` reads
+a `LayeredInput`, and writes the result back into the ELK graph.
 
 ### Input
 

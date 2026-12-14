@@ -250,7 +250,7 @@ internal sealed partial class FlowchartElk
 	{
 		foreach (var elk in nodes)
 		{
-			if (!output.Result.Nodes.TryGetValue(output.Graph.EngineId(elk), out var box) || !output.Vertices.TryGetValue(elk.Id, out var vertex))
+			if (!output.Result.TryGetBox(output.Graph, elk, out var box) || !output.Vertices.TryGetValue(elk.Id, out var vertex))
 			{
 				continue;
 			}

@@ -55,14 +55,17 @@ in `FlowchartElk.EngineGraph`. The engine's `Layout` writes the coordinates into
 back for the output step. An engine refuses a graph with `ElkLayoutException`.
 
 The `Mermaid` constructor takes the engine, and `Services.AddSplashTheMusical` registers one with `TryAdd`, so a host's
-own registration wins. The default is `RrkElkEngine` of `SplashTheMusical.ReindeerRenderingKernel`, which reads the
-options into a `LayeredInput` and runs `LayeredEngine`. `DefaultElkEngine` is the one file of the core that names it,
+own registration wins. The default is `RrkElkEngine` of `SplashTheMusical.ReindeerRenderingKernel`. It reads the
+options into the engine's `RrkGraph` as `RrkLayered.Fill` reads a `LayeredInput`, lays it out as `LayeredEngine.Run`
+does, and writes ELK's result from the `RrkGraph` into the ELK graph. `DefaultElkEngine` is the one file of the core that names it,
 and `ElkLayoutEngineTests` fails when the core names any other type of the engine's project. The engine's project does
 not give the core its internals.
 
 `RrkElkEngine` also has the internal `IElkScratchLayoutEngine`, through which the core passes the render's
 `DagreScratch` and `LayoutCheck`, so the engine reuses pooled buffers and the render's deadline stops it inside its
-loops. The layout is the same through either method.
+loops. The layout is the same through either method. The core hands the engine the glue's option dictionaries
+without a copy, so the ELK graph costs no more bytes than the `LayeredInput` the core built before, and the budgets of
+`docs/benchmarks` hold.
 
 ### Licence
 

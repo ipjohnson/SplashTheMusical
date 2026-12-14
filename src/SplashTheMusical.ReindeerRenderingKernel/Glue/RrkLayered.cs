@@ -39,6 +39,18 @@ internal static class RrkLayered
 		var index = buffers?.Index ?? new Dictionary<string, int>(StringComparer.Ordinal);
 		var graph = rrk.Graph;
 		Fill(graph, input, nodes, index, buffers?.Pending ?? []);
+		LayOut(rrk, check);
+		return Layout(graph, nodes, input);
+	}
+
+	/// <summary>
+	/// Lays out the graph <paramref name="rrk"/> holds, which a fill has made: each layout run in
+	/// <c>RecursiveGraphLayoutEngine</c>'s order, and ELK's result left in the graph.
+	/// </summary>
+	/// <exception cref="LayeredException">The graph needs a part of ELK the port does not have.</exception>
+	public static void LayOut(RrkScratch rrk, LayoutCheck? check)
+	{
+		var graph = rrk.Graph;
 		if (check is not null && check != LayoutCheck.None)
 			rrk.StartChecking(check.Now);
 		try
@@ -61,8 +73,6 @@ internal static class RrkLayered
 		{
 			rrk.StopChecking();
 		}
-
-		return Layout(graph, nodes, input);
 	}
 
 	/// <summary>
@@ -157,7 +167,7 @@ internal static class RrkLayered
 	}
 
 	/// <summary>The bits of <see cref="RrkGraph.ContentAlignmentBits"/> for <paramref name="alignment"/>.</summary>
-	private static int ContentAlignmentBits(LayeredContentAlignment alignment)
+	public static int ContentAlignmentBits(LayeredContentAlignment alignment)
 	{
 		var bits = 0;
 		if (alignment.HasFlag(LayeredContentAlignment.VTop))

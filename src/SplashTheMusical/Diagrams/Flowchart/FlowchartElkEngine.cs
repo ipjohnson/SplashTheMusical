@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Dagre;
@@ -84,6 +86,7 @@ internal sealed partial class FlowchartElk
 			LayoutOptions = EngineOptions(node.LayoutOptions, node.Parent is null || kids is { Count: > 0 } ? spacing : 1),
 			Labels = EngineLabels(node.Labels),
 		};
+		node.Engine = engine;
 		if (kids is { Count: > 0 })
 		{
 			var children = new ElkNode[kids.Count];
@@ -103,26 +106,39 @@ internal sealed partial class FlowchartElk
 	/// other than 1 multiplies the spacing base, which is ELK's default when the node sets none, and the spacings of
 	/// <see cref="SpacingKeys"/> that the node sets to a number.
 	/// </summary>
-	private static Dictionary<string, string>? EngineOptions(OrderedDictionary<string, string?>? options, double spacing)
+	private static IReadOnlyDictionary<string, string>? EngineOptions(OrderedDictionary<string, string?>? options, double spacing)
 	{
-		Dictionary<string, string>? engine = null;
+		if (spacing == 1)
+		{
+			if (options is not { Count: > 0 })
+			{
+				return null;
+			}
+
+			foreach (var (_, value) in options)
+			{
+				if (value is null)
+				{
+					return new ElkOptions(options);
+				}
+			}
+
+			// No value is undefined, so the dictionary is the options ELK sees.
+			return options!;
+		}
+
+		var engine = new Dictionary<string, string>(StringComparer.Ordinal);
 		if (options is not null)
 		{
 			foreach (var (key, value) in options)
 			{
 				if (value is not null)
 				{
-					(engine ??= new Dictionary<string, string>(options.Count, StringComparer.Ordinal))[key] = value;
+					engine[key] = value;
 				}
 			}
 		}
 
-		if (spacing == 1)
-		{
-			return engine;
-		}
-
-		engine ??= new Dictionary<string, string>(StringComparer.Ordinal);
 		engine[SpacingBaseKey] = Format((Number(engine.GetValueOrDefault(SpacingBaseKey)) ?? DefaultSpacingBase) * spacing);
 		foreach (var key in SpacingKeys)
 		{
@@ -146,17 +162,25 @@ internal sealed partial class FlowchartElk
 		for (var i = 0; i < engine.Length; i++)
 		{
 			var label = labels[i];
-			Dictionary<string, string>? options = null;
-			foreach (var (key, value) in label.LayoutOptions)
+			engine[i] = new ElkLabel
 			{
-				(options ??= new Dictionary<string, string>(label.LayoutOptions.Count, StringComparer.Ordinal))[key] = value;
-			}
-
-			engine[i] = new ElkLabel { Text = label.Text, Width = label.Width, Height = label.Height, LayoutOptions = options };
+				Text = label.Text,
+				Width = label.Width,
+				Height = label.Height,
+				LayoutOptions = LabelOptions(label.LayoutOptions),
+			};
 		}
 
 		return engine;
 	}
+
+	/// <summary>The options of a label, one view for each list of options that labels share.</summary>
+	private static ElkOptions? LabelOptions(IReadOnlyList<KeyValuePair<string, string>> options) =>
+		options.Count == 0 ? null
+		: ReferenceEquals(options, CenterLabelOptions) ? LabelViews.Center
+		: ReferenceEquals(options, TailLabelOptions) ? LabelViews.Tail
+		: ReferenceEquals(options, HeadLabelOptions) ? LabelViews.Head
+		: new ElkOptions(options!);
 
 	/// <summary>The value as an option string that reads back as the same number.</summary>
 	private static string Format(double value) => value.ToString("R", CultureInfo.InvariantCulture);
@@ -166,4 +190,68 @@ internal sealed partial class FlowchartElk
 
 	private static double? Number(string? value) =>
 		value is not null && double.TryParse(value.AsSpan().Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : null;
+
+	/// <summary>
+	/// The views of the label options the glue shares. A class of their own, so that they are made after the options,
+	/// which another file of the partial class declares.
+	/// </summary>
+	private static class LabelViews
+	{
+		public static readonly ElkOptions Center = new(CenterLabelOptions!);
+
+		public static readonly ElkOptions Tail = new(TailLabelOptions!);
+
+		public static readonly ElkOptions Head = new(HeadLabelOptions!);
+	}
+
+	/// <summary>
+	/// The options of the glue's graph as the engine reads them, without a copy: the last value of each key, where a key
+	/// whose last value is null, which mermaid.js set to <c>undefined</c>, is left out.
+	/// </summary>
+	private sealed class ElkOptions(IReadOnlyList<KeyValuePair<string, string?>> options) : IReadOnlyDictionary<string, string>
+	{
+		public string this[string key] => TryGetValue(key, out var value) ? value : throw new KeyNotFoundException($"The option '{key}' is not set.");
+
+		public IEnumerable<string> Keys => this.Select(option => option.Key);
+
+		public IEnumerable<string> Values => this.Select(option => option.Value);
+
+		public int Count => this.Count();
+
+		public bool ContainsKey(string key) => TryGetValue(key, out _);
+
+		public bool TryGetValue(string key, [MaybeNullWhen(false)] out string value)
+		{
+			var last = LastIndexOf(key, options.Count);
+			value = last < 0 ? null : options[last].Value;
+			return value is not null;
+		}
+
+		public IEnumerator<KeyValuePair<string, string>> GetEnumerator()
+		{
+			for (var i = 0; i < options.Count; i++)
+			{
+				var (key, value) = options[i];
+				if (value is not null && LastIndexOf(key, options.Count) == i)
+				{
+					yield return new KeyValuePair<string, string>(key, value);
+				}
+			}
+		}
+
+		IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+		private int LastIndexOf(string key, int end)
+		{
+			for (var i = end - 1; i >= 0; i--)
+			{
+				if (string.Equals(options[i].Key, key, StringComparison.Ordinal))
+				{
+					return i;
+				}
+			}
+
+			return -1;
+		}
+	}
 }

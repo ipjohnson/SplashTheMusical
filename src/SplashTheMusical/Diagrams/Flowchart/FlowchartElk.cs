@@ -31,6 +31,9 @@ internal sealed class ElkGraphNode
 
 	/// <summary>The children, or null for a leaf.</summary>
 	public List<ElkGraphNode>? Children { get; set; }
+
+	/// <summary>The node of the graph <see cref="FlowchartElk.EngineGraph"/> last built for an ELK engine, which holds its layout.</summary>
+	public Layout.Elk.ElkNode? Engine { get; set; }
 }
 
 /// <summary>An edge of the graph mermaid.js gives ELK. Every edge is held by the root.</summary>

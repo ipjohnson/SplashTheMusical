@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using SplashTheMusical.Layout.Elk;
 using SplashTheMusical.Layout.Layered;
 
@@ -12,4 +13,13 @@ namespace SplashTheMusical.Diagrams;
 internal static class DefaultElkEngine
 {
 	public static IElkLayoutEngine Instance => RrkElkEngine.Instance;
+}
+
+/// <summary>
+/// A <see cref="Mermaid"/>'s host engines with its <see cref="IElkLayoutEngine"/>, which its renders' contexts read from
+/// the list they already hold, so that a render allocates nothing for the ELK engine.
+/// </summary>
+internal sealed class LayoutEngines(IList<ILayoutEngine> engines, IElkLayoutEngine elk) : ReadOnlyCollection<ILayoutEngine>(engines)
+{
+	public IElkLayoutEngine Elk { get; } = elk;
 }

@@ -62,7 +62,6 @@ public sealed partial class Mermaid : IMermaid
 	private readonly IThemeProvider _themes;
 	private readonly IMermaidStyleCache _styleCache;
 	private readonly MermaidBufferPool _bufferPool;
-	private readonly IElkLayoutEngine _elkEngine;
 
 	/// <param name="options">The options of every call. Default: <see cref="MermaidOptions.Default"/>.</param>
 	/// <param name="modules">
@@ -105,7 +104,6 @@ public sealed partial class Mermaid : IMermaid
 		IElkLayoutEngine? elkEngine = null)
 	{
 		_bufferPool = bufferPool ?? new MermaidBufferPool();
-		_elkEngine = elkEngine ?? DefaultElkEngine.Instance;
 		_options = options ?? MermaidOptions.Default;
 		_addedModules = modules is null ? [] : [.. modules];
 		var byType = new Dictionary<string, IDiagramModule>(StringComparer.Ordinal);
@@ -118,7 +116,7 @@ public sealed partial class Mermaid : IMermaid
 		_modules = byType.ToFrozenDictionary(StringComparer.Ordinal);
 		_textMeasurer = textMeasurer ?? TextMeasurer.Default;
 		_icons = icons ?? IconRegistry.Default;
-		_layoutEngines = layoutEngines is null ? [] : Array.AsReadOnly([.. layoutEngines]);
+		_layoutEngines = new LayoutEngines(layoutEngines is null ? [] : [.. layoutEngines], elkEngine ?? DefaultElkEngine.Instance);
 		_themes = themes ?? MermaidThemes.Default;
 		_siteConfig = WithLockedKeys(_options.SiteConfig, _options.LockedKeys);
 		var byName = new Dictionary<string, ResolvedLook>(StringComparer.Ordinal);
@@ -540,7 +538,6 @@ public sealed partial class Mermaid : IMermaid
 			Scratch = scratch,
 			Look = look.Options,
 			MathRandomSeed = options?.MathRandomSeed ?? 0,
-			ElkEngine = _elkEngine,
 		};
 		var layout = module.Layout(document, context);
 		checkpoint.Check();

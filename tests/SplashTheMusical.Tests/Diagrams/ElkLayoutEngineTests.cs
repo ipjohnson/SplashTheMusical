@@ -86,8 +86,8 @@ public class ElkLayoutEngineTests
 	public void TheLooksSpacingMultipliesTheSpacingsOfEveryGraph()
 	{
 		const string Source = "flowchart TD\n  A --> B\n  subgraph S\n    C --> D\n  end\n  B --> S\n";
-		var plain = RrkElkEngine.Input(Graph(Source, 1), [], []).Root;
-		var spaced = RrkElkEngine.Input(Graph(Source, 1.5), [], []).Root;
+		var plain = RrkElkEngine.Input(Graph(Source, 1)).Root;
+		var spaced = RrkElkEngine.Input(Graph(Source, 1.5)).Root;
 
 		foreach (var (a, b) in new[] { (plain, spaced), (plain.Children.Single(n => n.Id == "S"), spaced.Children.Single(n => n.Id == "S")) })
 		{

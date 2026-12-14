@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: EPL-2.0 OR GPL-3.0-or-later
 using SplashTheMusical.Layout.Dagre;
+using SplashTheMusical.Layout.Elk;
 using SplashTheMusical.Layout.Layered;
 
 namespace SplashTheMusical.Layout.Rrk;
@@ -21,15 +22,31 @@ internal sealed class RrkBuffers : IEngineScratch
 	/// <summary>The nodes <see cref="RrkLayered.Fill(RrkGraph, LayeredInput, List{LayeredNode}, Dictionary{string, int}, Stack{ValueTuple{LayeredNode, int}})"/> has yet to add.</summary>
 	public readonly Stack<(LayeredNode Node, int Parent)> Pending = new();
 
-	public long Size => Nodes.Capacity + Index.EnsureCapacity(0) + Pending.EnsureCapacity(0);
+	/// <summary>The nodes of the ELK graph <see cref="RrkElkEngine"/> lays out, in preorder.</summary>
+	public readonly List<ElkNode> ElkNodes = [];
 
-	public bool HoldsNoGraph => Nodes.Count == 0;
+	/// <summary>The edges of the ELK graph <see cref="RrkElkEngine"/> lays out, in the order of its input.</summary>
+	public readonly List<ElkEdge> ElkEdges = [];
+
+	/// <summary>The nodes of the ELK graph <see cref="RrkElkEngine"/> has yet to add, with their parents' ids in the graph and their directions.</summary>
+	public readonly Stack<(ElkNode Node, int Parent, LayeredDirection Direction)> ElkPending = new();
+
+	/// <summary>The edge ids <see cref="RrkElkEngine"/> has written, so that it refuses a repeated one.</summary>
+	public readonly HashSet<string> EdgeIds = new(StringComparer.Ordinal);
+
+	public long Size => Nodes.Capacity + Index.EnsureCapacity(0) + Pending.EnsureCapacity(0) + ElkNodes.Capacity + ElkEdges.Capacity + ElkPending.EnsureCapacity(0) + EdgeIds.EnsureCapacity(0);
+
+	public bool HoldsNoGraph => Nodes.Count == 0 && ElkNodes.Count == 0 && ElkEdges.Count == 0;
 
 	public void Release()
 	{
 		Nodes.Clear();
 		Index.Clear();
 		Pending.Clear();
+		ElkNodes.Clear();
+		ElkEdges.Clear();
+		ElkPending.Clear();
+		EdgeIds.Clear();
 	}
 }
 
