@@ -46,8 +46,8 @@ public class LayoutJsNumberTests
 	public void WritesNumbersAsJavaScriptDoes(double value, string text) => LayoutJsNumber.ToString(value).Should().Be(text);
 
 	/// <summary>
-	/// .NET's "R" format writes digits that do not read back at some powers of two, where the gap below is half the gap
-	/// above. JavaScript writes digits that do. A row's double is written with "R" too, so these are made here.
+	/// At a power of two the gap below is half the gap above. JavaScript writes digits that read back there. .NET 10's "R"
+	/// format on macOS arm64 does not, and a row's double is written with "R", so these doubles are made here.
 	/// </summary>
 	[VerifyTest]
 	public void PowersOfTwoReadBack()
@@ -56,7 +56,6 @@ public class LayoutJsNumberTests
 		LayoutJsNumber.ToString(power).Should().Be("2.9802322387695312e-8");
 		LayoutJsNumber.ToString(Math.BitDecrement(power)).Should().Be("2.980232238769531e-8");
 		LayoutJsNumber.ToString(Math.BitIncrement(power)).Should().Be("2.980232238769532e-8");
-		ShortestReference.Format(power).Should().Be("2.980232238769531e-8");
 	}
 
 	/// <summary>
