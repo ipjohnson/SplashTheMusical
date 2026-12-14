@@ -1,4 +1,3 @@
-using System.Globalization;
 using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Layout.Swimlane;
@@ -46,19 +45,7 @@ internal static class SwimlaneGeometry
 	public static double Sign(double value) => value > 0 ? 1 : value < 0 ? -1 : value;
 
 	/// <summary><c>toFixed</c>, for the keys mermaid builds of numbers.</summary>
-	public static string ToFixed(double value, int digits)
-	{
-		if (!double.IsFinite(value))
-		{
-			return JsNumber.ToString(value);
-		}
-
-		// JavaScript writes -0 without its sign.
-		var format = digits < FixedFormats.Length ? FixedFormats[digits] : "F" + digits.ToString(CultureInfo.InvariantCulture);
-		return (value == 0 ? 0.0 : value).ToString(format, CultureInfo.InvariantCulture);
-	}
-
-	private static readonly string[] FixedFormats = ["F0", "F1", "F2", "F3", "F4"];
+	public static string ToFixed(double value, int digits) => JsNumber.ToFixed(value, digits);
 
 	private static (double Cx, double Cy, SwimlaneRect Rect)? MeasuredNodeRect(SwimlaneNode node)
 	{

@@ -1,4 +1,3 @@
-using System.Globalization;
 using SplashTheMusical.Layout.Cose;
 using SplashTheMusical.Layout.Paths;
 
@@ -844,7 +843,8 @@ internal sealed partial class FcoseLayout
 
 		if (Math.Abs(value) >= 1e21)
 		{
-			var digits = Math.Abs(value).ToString("R", CultureInfo.InvariantCulture);
+			Span<char> digits = stackalloc char[JsNumber.MaxLength];
+			JsNumber.Format(Math.Abs(value), digits);
 			return Math.Sign(value) * (digits[0] - '0');
 		}
 
@@ -859,7 +859,7 @@ internal sealed partial class FcoseLayout
 		}
 	}
 
-	private static string JsString(double value) => value == 0 ? "0" : value.ToString("R", CultureInfo.InvariantCulture);
+	private static string JsString(double value) => JsNumber.ToString(value);
 
 	// aux.relocateComponent: moves every node so that the box of their boxes is centred on the given centre. It walks
 	// the keys of cose.js's idToLNode, a plain object, where the id __proto__ sets the prototype and is no key.
