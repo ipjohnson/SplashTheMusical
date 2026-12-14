@@ -21,9 +21,9 @@ public static class Services
 	/// The <see cref="Mermaid"/> instance takes <see cref="MermaidOptions"/>, <see cref="ITextMeasurer"/>,
 	/// <see cref="IIconProvider"/>, <see cref="IThemeProvider"/>, <see cref="IElkLayoutEngine"/>, <see cref="IMermaidStyleCache"/> and <see cref="MermaidBufferPool"/>
 	/// from the container, every <see cref="ILayoutEngine"/>, every <see cref="IDiagramLook"/>, and every <see cref="IDiagramModule"/> besides
-	/// <see cref="Mermaid.CoreModules"/>. The ELK engine is the layered engine of <c>SplashTheMusical.ReindeerRenderingKernel</c>,
-	/// the style cache a new <see cref="MermaidStyleCache"/> and the buffer pool a new <see cref="MermaidBufferPool"/>
-	/// unless the host registers one.
+	/// <see cref="Mermaid.CoreModules"/>. The style cache is a new <see cref="MermaidStyleCache"/> and the buffer pool a new
+	/// <see cref="MermaidBufferPool"/> unless the host registers one. No <see cref="IElkLayoutEngine"/> is registered, so
+	/// without a host's engine the layouts <c>elk</c> and <c>elk.box</c> are laid out with dagre.
 	/// </remarks>
 	public static void AddSplashTheMusical(this IServiceCollection collection)
 	{
@@ -32,7 +32,6 @@ public static class Services
 		collection.TryAddSingleton<ITextMeasurer>(TextMeasurer.Default);
 		collection.TryAddSingleton<IIconProvider>(IconRegistry.Default);
 		collection.TryAddSingleton<IThemeProvider>(MermaidThemes.Default);
-		collection.TryAddSingleton<IElkLayoutEngine>(DefaultElkEngine.Instance);
 		collection.TryAddSingleton<IMermaidStyleCache>(_ => new MermaidStyleCache());
 
 		// A host registers MermaidBufferPool.None to reuse no buffer, or a pool with other limits.
@@ -79,7 +78,7 @@ public static class Services
 			provider.GetRequiredService<IMermaidStyleCache>(),
 			provider.GetRequiredService<MermaidBufferPool>(),
 			provider.GetServices<IDiagramLook>(),
-			provider.GetRequiredService<IElkLayoutEngine>());
+			provider.GetService<IElkLayoutEngine>());
 }
 
 /// <summary>A step <see cref="Services.ConfigureMermaid"/> adds.</summary>

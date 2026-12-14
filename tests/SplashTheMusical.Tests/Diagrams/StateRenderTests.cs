@@ -70,7 +70,7 @@ public class StateRenderTests
 		// corpus/state/fuzz-047c5ed6c9d2e9eb. The inner statement changes the group a, whose parent becomes a, so
 		// addVertices never reaches it and ELK lays out an empty root. mermaid.js draws the group a alone.
 		var document = (StateDocument)Mermaid.Default.Parse("stateDiagram state  a\n{state\ta[[choice]]}");
-		var context = new DiagramRenderContext(MermaidConfig.Resolve(null, document, document.DiagramType), "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+		var context = new DiagramRenderContext(MermaidConfig.Resolve(null, document, document.DiagramType), "mermaid", TextMeasurer.Default, NoIcons.Instance, new LayoutEngines([], new ColumnElkEngine()), ResourceLimits.Unlimited);
 		var children = -1;
 		var layout = StateLayoutStep.Run(document, context, graph =>
 		{

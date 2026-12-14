@@ -45,7 +45,17 @@ internal static class VennLayout
 		var kept = new List<VennArea>(data.Count);
 		foreach (var datum in data)
 		{
-			if (!datum.Sets.Any(toRemove.Contains))
+			var removed = false;
+			foreach (var set in datum.Sets)
+			{
+				if (toRemove.Contains(set))
+				{
+					removed = true;
+					break;
+				}
+			}
+
+			if (!removed)
 			{
 				kept.Add(datum);
 			}
@@ -72,7 +82,13 @@ internal static class VennLayout
 		var areas = AddMissingAreas(sets, check);
 		var circles = BestInitialLayout(areas, random, check);
 
-		var setIds = circles.Keys.ToArray();
+		var keys = circles.Keys;
+		var setIds = new string[keys.Count];
+		for (var i = 0; i < setIds.Length; i++)
+		{
+			setIds[i] = keys[i];
+		}
+
 		var initial = new double[setIds.Length * 2];
 		var current = new JsObject<VennCircleState>();
 		for (var i = 0; i < setIds.Length; i++)
@@ -365,7 +381,14 @@ internal static class VennLayout
 			}
 		}
 
-		var pairs = areas.Where(a => a.Sets.Count == 2).ToList();
+		var pairs = new List<VennArea>();
+		foreach (var area in areas)
+		{
+			if (area.Sets.Count == 2)
+			{
+				pairs.Add(area);
+			}
+		}
 
 		foreach (var current in pairs)
 		{
@@ -416,7 +439,15 @@ internal static class VennLayout
 		for (var i = 1; i < mostOverlapped.Count; ++i)
 		{
 			var setIndex = mostOverlapped[i].Set;
-			var overlap = setOverlaps[setIndex].Where(o => positioned.In(o.Set)).ToList();
+			var overlap = new List<Overlap>();
+			foreach (var o in setOverlaps[setIndex])
+			{
+				if (positioned.In(o.Set))
+				{
+					overlap.Add(o);
+				}
+			}
+
 			var set = circles[setIndex];
 			JsSort.Sort(overlap, static (a, b) => b.Size - a.Size);
 

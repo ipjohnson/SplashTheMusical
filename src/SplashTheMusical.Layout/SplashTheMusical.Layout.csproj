@@ -3,8 +3,10 @@
     <Description>Graph layout engines, with no knowledge of Mermaid.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <Using Remove="System.Linq" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="SplashTheMusical" />
-    <InternalsVisibleTo Include="SplashTheMusical.ReindeerRenderingKernel" />
     <InternalsVisibleTo Include="SplashTheMusical.Tests" />
     <InternalsVisibleTo Include="SplashTheMusical.Conformance" />
     <InternalsVisibleTo Include="SplashTheMusical.Benchmarks" />

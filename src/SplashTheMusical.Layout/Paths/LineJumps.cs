@@ -1,6 +1,7 @@
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/lineJump.ts
 using System.Runtime.InteropServices;
 using System.Text;
+using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Layout.Markers;
 
 namespace SplashTheMusical.Layout.Paths;
@@ -268,15 +269,21 @@ internal static class LineJumps
 				}
 			}
 
-			var segJumps = (bySegment.TryGetValue(i, out var found) ? found : [])
-				.OrderBy(j => j.T)
-				.Where(j =>
+			var segJumps = new List<Jump>();
+			if (bySegment.TryGetValue(i, out var found))
+			{
+				JsSort.Sort(found, (p, q) => p.T - q.T);
+				foreach (var j in found)
 				{
 					var room = Math.Min(j.D - consumed, stop - j.D) - CornerJumpClearance;
 					j.R = Math.Min(j.R, room);
-					return j.R >= minUsefulRadius;
-				})
-				.ToList();
+					if (j.R >= minUsefulRadius)
+					{
+						segJumps.Add(j);
+					}
+				}
+			}
+
 			for (var k = 0; k < segJumps.Count - 1; k++)
 			{
 				var space = segJumps[k + 1].D - segJumps[k].D;

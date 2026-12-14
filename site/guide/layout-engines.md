@@ -17,12 +17,12 @@ flowchart LR
 
 | `layout` | Engine |
 |---|---|
-| `elk`, the default | STM's layered engine, which reproduces the layouts of the ELK layered algorithm mermaid.js uses. It is the package `SplashTheMusical.ReindeerRenderingKernel`, which `SplashTheMusical` references, so a host gets it without registering it. It ports ELK's layered algorithm and is published under ELK's licence, `EPL-2.0 OR GPL-3.0-or-later`, as [elk-port.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/layered-layout/elk-port.md) records |
+| `elk`, the default | The `IElkLayoutEngine` the host gives the `Mermaid` constructor or registers before `AddSplashTheMusical`, such as ReindeerRenderingKernel's, which reproduces the layouts of the ELK layered algorithm mermaid.js uses. STM has no ELK engine of its own, so without one `elk` is laid out with the dagre port |
 | `dagre` | A port of dagre-d3-es, the dagre mermaid.js uses |
 | `swimlane`, `cose-bilkent` and the other ELK algorithms, such as `elk.force` | The dagre port, with a warning that STM lays the name out with dagre |
 | a name nobody registers | The dagre port, with the warning mermaid.js logs |
 
-`elk` with a `config.elk` option the layered engine does not take also falls back to the dagre port, with a warning
+`elk` with a `config.elk` option the ELK glue does not pass on also falls back to the dagre port, with a warning
 that names the option. The warnings go to `RenderOptions.Diagnostics`.
 
 A mindmap is laid out with ports of cytoscape's force-directed layouts unless its `layout` names `elk`, `dagre` or a

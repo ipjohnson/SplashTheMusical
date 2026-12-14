@@ -49,10 +49,6 @@ run = 'node tools/corpus/corpus.mjs "${usage_checkout}"'
 description = "Write the gh-* and ms-* cases of corpus/ and their licence files in corpus/third-party from the pinned files corpus/third-party.tsv names. corpus/README.md describes them"
 run = "node tools/corpus/third-party.mjs"
 
-[tasks.transpile]
-description = "Write the TypeScript, Dart and Java of the transpiled subset to .artifacts/transpile. docs/transpile/subset.md describes it"
-run = "dotnet run --project tools/SplashTheMusical.Transpile -- .artifacts/transpile layout=src/SplashTheMusical.Common rrk:layout=src/SplashTheMusical.ReindeerRenderingKernel/Rrk samples:layout=tests/SplashTheMusical.Tests/Transpile/Samples probe:layout,rrk,samples=tests/SplashTheMusical.Tests/Transpile/Probe"
-
 [tasks.upstream-generate]
 description = "Write the MermaidConfig classes in src/SplashTheMusical/Config/Generated from a mermaid checkout's config schema"
 usage = '''
@@ -136,27 +132,10 @@ run = [
   "node tools/oracle/d3-format-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/D3Format/formats.txt",
 ]
 
-[tasks.stable-sort-fixture]
-description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/StableSort/comparisons.txt, the comparisons GWT's merge sort in the pinned elkjs asks on the lists StableSortTests checks"
-run = [
-  "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
-  "node tools/oracle/stable-sort-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/StableSort/comparisons.txt",
-]
-
 [tasks.parity]
 description = "Write .artifacts/parity/<type>.md for each type from the committed oracle output, the ledgers and corpus/l4"
 env = { STM_WRITE_REPORT = "1" }
 run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.ParityReportTests.WritesWhenAsked" --output Detailed'
-
-[tasks.baseline]
-description = "Write .artifacts/layered-layout/elk-baseline.md, the dagre port and Mermaider's Sugiyama scored against the recorded ELK layouts, and the layered engine scored by Same numbers"
-env = { STM_WRITE_BASELINE = "1" }
-run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.ElkBaselineTests.WritesWhenAsked" --output Detailed'
-
-[tasks.layout-quality]
-description = "Write .artifacts/layered-layout/quality.md, the layered engine's edge crossings, edge length, bends and canvas area beside ELK's on every recording, third-party cases included"
-env = { STM_WRITE_QUALITY = "1" }
-run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.LayoutQualityTests.WritesWhenAsked" --output Detailed'
 
 [tasks.elk-probe]
 description = "Run the pinned elkjs on a graph file and print its layout in the .elk.txt format. --help names the options"
@@ -187,28 +166,6 @@ run = [
   "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
   'node tools/oracle/elk-seeds.mjs corpus tests/SplashTheMusical.Conformance/Fixtures/elk-seeds ${usage_cases:-}',
 ]
-
-[tasks.elk-diff]
-description = "Feed seeded random graphs, flat and nested, to ELK and to the dagre port or the layered engine, and write the smallest graph of each difference to .artifacts/elk-diff"
-usage = '''
-arg "[graphs]" help="Random graphs" default="200"
-arg "[seed]" help="The seed. A find is reproducible from the seed, the nested share and its index" default="1"
-flag "--engine <engine>" help="dagre for the dagre port, or layered for the layered engine, held to ELK's numbers" default="dagre"
-flag "--nested <share>" help="The share of graphs that get containers, from 0 to 1. A graph that stays flat is the same at every share" default="0.5"
-'''
-run = [
-  "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
-  'STM_ELK_DIFF_GRAPHS="${usage_graphs}" STM_ELK_DIFF_SEED="${usage_seed}" STM_ELK_DIFF_ENGINE="${usage_engine}" STM_ELK_DIFF_NESTED="${usage_nested}" dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.ElkDifferentialTests.RunsWhenAsked" --output Detailed',
-]
-
-[tasks.stages]
-description = "Write a file per type to .artifacts/layered-layout/stages, the spikes of docs/layered-layout/design.md scored by every stage measure on its recordings"
-env = { STM_WRITE_STAGES = "1" }
-run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.ElkStageComparerTests.WritesWhenAsked" --output Detailed'
-
-[tasks.stage-totals]
-description = "Print the stage table of .artifacts/layered-layout/stages added up over every type. Run mise run stages first"
-run = "node tools/layered-layout/stage-totals.mjs .artifacts/layered-layout/stages"
 
 [tasks.elk-survey]
 description = "Write .artifacts/layered-layout/elk-survey.md from the committed .elk.txt files"
@@ -496,17 +453,6 @@ run = "dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- merm
 [tasks.bench-dagre]
 description = "Run the dagre port on generated graphs of 2 to 5, 10, 100 and 1,000 nodes, with new and with reused buffers, under JIT and native AOT, and rewrite docs/benchmarks/dagre.md"
 run = "dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- dagre"
-
-[tasks.bench-layered]
-description = "Run the new layered engine and the dagre port on the graphs of LayoutCases under JIT and native AOT, measure the engine's stages, and rewrite docs/benchmarks/layered.md"
-run = "dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- layered"
-
-[tasks.layered-budget]
-description = "Fail when the layered engine allocates more or takes longer than the dagre port on a case both lay out, or worse than its row of docs/benchmarks/layered-over-budget.txt"
-usage = '''
-flag "--bytes-only" help="Count the bytes only, without timing"
-'''
-run = 'dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- layered-budget $([ "${usage_bytes_only:-false}" = "true" ] && echo --bytes-only)'
 
 [tasks.bench-select]
 description = "Pick the benchmark set from the corpus and rewrite corpus/benchmarks/cases.txt"

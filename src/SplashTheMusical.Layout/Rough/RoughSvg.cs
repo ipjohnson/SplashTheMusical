@@ -53,7 +53,7 @@ internal static class RoughSvg
 				JsNumber.ToString(paint.StrokeWidth),
 				paint.Fill,
 				paint.FillRule,
-				paint.DashArray is { } dash ? string.Join(' ', dash.Select(JsNumber.ToString)).Trim() : null,
+				paint.DashArray is { } dash ? DashArray(dash) : null,
 				paint.HasDashOffset ? JsNumber.ToString(paint.DashOffset) : null));
 		}
 
@@ -122,6 +122,17 @@ internal static class RoughSvg
 
 	/// <summary><c>fillSketch</c>'s stroke width: the fill weight, or half the stroke width when it is negative.</summary>
 	private static double FillWeight(RoughOptions o) => o.FillWeight < 0 ? o.StrokeWidth / 2 : o.FillWeight;
+
+	private static string DashArray(IReadOnlyList<double> dash)
+	{
+		var parts = new string[dash.Count];
+		for (var i = 0; i < dash.Count; i++)
+		{
+			parts[i] = JsNumber.ToString(dash[i]);
+		}
+
+		return string.Join(' ', parts).Trim();
+	}
 
 	private static StringBuilder Number(StringBuilder path, double value)
 	{

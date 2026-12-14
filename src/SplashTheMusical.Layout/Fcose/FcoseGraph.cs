@@ -82,8 +82,18 @@ internal sealed class FcoseGraph
 			}
 		}
 
-		_children = [.. children.Select(c => c.ToArray())];
-		_edges = [.. nodeEdges.Select(c => c.ToArray())];
+		_children = new int[children.Length][];
+		for (var i = 0; i < children.Length; i++)
+		{
+			_children[i] = children[i].ToArray();
+		}
+
+		_edges = new int[nodeEdges.Length][];
+		for (var i = 0; i < nodeEdges.Length; i++)
+		{
+			_edges[i] = nodeEdges[i].ToArray();
+		}
+
 		_neighbors = new int[nodes.Count][];
 		for (var i = 0; i < nodes.Count; i++)
 		{

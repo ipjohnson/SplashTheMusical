@@ -166,5 +166,17 @@ internal sealed class PhaseGraph
 
 	public bool IsGroup(string id) => NodeById.TryGetValue(id, out var node) && node.IsGroup;
 
-	public List<PhaseEdge> Incoming(string v) => Edges.Where(e => e.Dst == v).ToList();
+	public List<PhaseEdge> Incoming(string v)
+	{
+		var incoming = new List<PhaseEdge>();
+		foreach (var e in Edges)
+		{
+			if (e.Dst == v)
+			{
+				incoming.Add(e);
+			}
+		}
+
+		return incoming;
+	}
 }

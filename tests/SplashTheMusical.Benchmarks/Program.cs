@@ -14,8 +14,6 @@ return args switch
 	["dagre", .. var rest] => Dagre(Option(rest, "--out") ?? "docs/benchmarks/dagre.md", Jobs(rest)),
 	["dagre-layout", var nodes] => DagreLayoutOnce(int.Parse(nodes, System.Globalization.CultureInfo.InvariantCulture)),
 	["dagre-phases", .. var files] when files.Length > 0 => DagrePhases.Print(files, Console.Out),
-	["layered", .. var rest] => Layered(Option(rest, "--out") ?? "docs/benchmarks/layered.md", Jobs(rest)),
-	["layered-budget", .. var rest] => LayeredBudgetRun(Jobs(rest), rest.Contains("--bytes-only")),
 	["sugiyama", .. var rest] => SugiyamaRun(Option(rest, "--out") ?? ".artifacts/bench/sugiyama.md", Jobs(rest)),
 	["render-types", var id, var stage] => RenderSplit.Types(Console.Out, id, stage),
 	["render-split", .. var rest] => RenderSplit.Print(Console.Out, rest.FirstOrDefault()),
@@ -25,27 +23,12 @@ return args switch
 	_ => Usage(),
 };
 
-static int Layered(string output, string[] jobs)
-{
-	var path = Repository.Resolve(output);
-	LayeredBenchmarks.Write(path, jobs);
-	Console.WriteLine($"Wrote {path}");
-	return 0;
-}
-
 static int SugiyamaRun(string output, string[] jobs)
 {
 	var path = Repository.Resolve(output);
 	SugiyamaBenchmarks.Write(path, jobs);
 	Console.WriteLine($"Wrote {path}");
 	return 0;
-}
-
-static int LayeredBudgetRun(string[] jobs, bool bytesOnly)
-{
-	var list = LayeredBudget.ReadList(File.ReadLines(Repository.Resolve(LayeredBudget.ListPath)));
-	var cases = LayoutCases.Names.Where(n => LayoutCases.EngineLaysOut(LayoutCases.Get(n))).ToList();
-	return LayeredBudget.Run(list, cases, jobs, bytesOnly, PairedRuns.MeasureLayouts, Console.Out);
 }
 
 static int BudgetRun(string baseline, string? run, bool paired, string[]? jobs)
@@ -92,11 +75,6 @@ static int Usage()
 		  dagre [--jobs JIT,AOT] [--out file]       run the dagre port on graphs of 2 to 5, 10, 100 and 1,000 nodes and write its result file
 		  dagre-layout <nodes>                      lay out one generated graph of that many nodes and print the time
 		  dagre-phases <dagre file>...              print the bytes each dagre phase allocates on each recorded layout of the files
-		  layered [--jobs JIT,AOT] [--out file]     run the layered engine, each of its stages and the dagre port on the graphs of
-		                                            LayoutCases and write its result file
-		  layered-budget [--jobs JIT,AOT] [--bytes-only]
-		                                            exit 1 when the layered engine allocates more or takes longer than the dagre port
-		                                            on a case both lay out, or worse than its row of docs/benchmarks/layered-over-budget.txt
 		  sugiyama [--jobs JIT,AOT] [--out file]    render the benchmark set's flowcharts with elk and with the layout sugiyama
 		                                            and write the result file, .artifacts/bench/sugiyama.md by default
 		  render-split [case]                     print the bytes and time of each case's parse, layout with a pooled scratch,
@@ -104,7 +82,7 @@ static int Usage()
 		  svg-sizes                                 print the characters of each case's SVG in each output with compact output off
 		                                            and on, beside Mermaider's SVG
 		  layout-types <case> <stage>               print the types a layout of a LayoutCases case allocates with a reused scratch,
-		                                            for the stage dagre or layered, or with new buffers for dagre-new or layered-new
+		                                            for the stage dagre, or with new buffers for dagre-new
 		  layout-time <case> <stage> <seconds>      run that layout for the seconds given and print the mean time of a call
 		STM_BENCH_CASES limits a run to the cases whose id contains it, and STM_BENCH_PARAMETERS bench, mermaider and budget
 		to the case/stage parameters it lists.

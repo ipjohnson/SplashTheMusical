@@ -69,7 +69,13 @@ internal static class SwimlaneTitleBands
 			byId[node.Id] = node;
 		}
 
-		return order.Select(id => byId[id]).ToList();
+		var nodes = new List<SwimlaneNode>(order.Count);
+		foreach (var id in order)
+		{
+			nodes.Add(byId[id]);
+		}
+
+		return nodes;
 	}
 
 	private static void LiftTopBands(SwimlaneGraph layout, string direction)
@@ -106,8 +112,13 @@ internal static class SwimlaneTitleBands
 		}
 
 		var topDelta = 0.0;
-		foreach (var edge in layout.Edges.Where(e => !e.IsLayoutOnly))
+		foreach (var edge in layout.Edges)
 		{
+			if (edge.IsLayoutOnly)
+			{
+				continue;
+			}
+
 			foreach (var segment in Segments(edge))
 			{
 				foreach (var (_, rect) in lanes)
@@ -168,8 +179,13 @@ internal static class SwimlaneTitleBands
 		}
 
 		var leftDelta = 0.0;
-		foreach (var edge in layout.Edges.Where(e => !e.IsLayoutOnly))
+		foreach (var edge in layout.Edges)
 		{
+			if (edge.IsLayoutOnly)
+			{
+				continue;
+			}
+
 			foreach (var segment in Segments(edge))
 			{
 				foreach (var (_, rect) in lanes)
