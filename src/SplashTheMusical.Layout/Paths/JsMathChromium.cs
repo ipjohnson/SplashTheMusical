@@ -6,11 +6,12 @@ namespace SplashTheMusical.Layout.Paths;
 /// <c>Fixtures/Cose/chromium-trig.txt</c>, where fdlibm misrounds about one in thirty. These compute the correctly
 /// rounded result: the argument is reduced by pi/2 exactly, and the Taylor series is summed in double-double
 /// arithmetic, whose error of about 2^-104 leaves the rounding wrong only for a result that close to the middle of two
-/// doubles.
+/// doubles. Past <see cref="ChromiumReductionLimit"/> the reduction is fdlibm's with the table of 2/pi, to about 2^-117
+/// of the remainder.
 /// </summary>
 internal static partial class JsMath
 {
-	// The largest argument the reduction takes exactly. Past it the functions return .NET's.
+	// The largest argument whose product with each part of pi/2 splits exactly into two doubles.
 	private const double ChromiumReductionLimit = 1073741824.0 * 1.5707963267948966;
 
 	// 2^-27. Below it x is the correctly rounded sine and 1 the correctly rounded cosine.
@@ -71,12 +72,7 @@ internal static partial class JsMath
 			return x;
 		}
 
-		if (Math.Abs(x) > ChromiumReductionLimit)
-		{
-			return Math.Sin(x);
-		}
-
-		var (r, quadrant) = ReduceExactly(x);
+		var (r, quadrant) = Math.Abs(x) > ChromiumReductionLimit ? ReduceLarge(x) : ReduceExactly(x);
 		return quadrant switch
 		{
 			0 => SineSeries(r),
@@ -99,12 +95,7 @@ internal static partial class JsMath
 			return 1.0;
 		}
 
-		if (Math.Abs(x) > ChromiumReductionLimit)
-		{
-			return Math.Cos(x);
-		}
-
-		var (r, quadrant) = ReduceExactly(x);
+		var (r, quadrant) = Math.Abs(x) > ChromiumReductionLimit ? ReduceLarge(x) : ReduceExactly(x);
 		return quadrant switch
 		{
 			0 => CosineSeries(r),
@@ -136,13 +127,41 @@ internal static partial class JsMath
 			Grow(expansion, ref length, Math.FusedMultiplyAdd(-n, part, -product));
 		}
 
+		return (Sum(expansion, length), (int)((long)n & 3));
+	}
+
+	// x minus n times pi/2 past ChromiumReductionLimit, from fdlibm's __kernel_rem_pio2 with the precision of its prec 3.
+	// Its terms are exact, so their expansion is too.
+	private static (DoubleDouble R, int Quadrant) ReduceLarge(double x)
+	{
+		Span<double> fq = stackalloc double[20];
+		var n = KernelRemPio2(x, 6, fq, out var jz, out var ih);
+		Span<double> expansion = stackalloc double[20];
+		var length = 0;
+		for (var i = jz; i >= 0; i--)
+		{
+			Grow(expansion, ref length, fq[i]);
+		}
+
+		var r = Sum(expansion, length);
+		if ((ih != 0) != (x < 0))
+		{
+			r = new DoubleDouble(-r.Hi, -r.Lo);
+		}
+
+		return (r, (x < 0 ? -n : n) & 3);
+	}
+
+	// The expansion, whose parts are in increasing magnitude, as a double-double.
+	private static DoubleDouble Sum(Span<double> expansion, int length)
+	{
 		var sum = new DoubleDouble(0, 0);
 		for (var i = 0; i < length; i++)
 		{
 			sum = DoubleDouble.Add(sum, new DoubleDouble(expansion[i], 0));
 		}
 
-		return (sum, (int)((long)n & 3));
+		return sum;
 	}
 
 	// Shewchuk's Grow-Expansion: adds b to the expansion, whose parts stay in increasing magnitude, and drops zeros.
