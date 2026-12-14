@@ -250,7 +250,9 @@ public class AnimatedSvgTests
 	[VerifyTest]
 	public void ANodesShadowOrGlowIsInItsLayerUnderItAndHiddenUntilTheNodeShows()
 	{
-		var animated = Animate(Mermaid.Default, Shadowed, "neon");
+		// Nodes far enough apart that neon's glow and shadow reach no other node.
+		var source = Shadowed.Replace("---\nanimation:", "---\nconfig:\n  flowchart:\n    rankSpacing: 120\nanimation:", StringComparison.Ordinal);
+		var animated = Animate(Mermaid.Default, source, "neon");
 		var ids = animated.Layers.Select(l => l.Id).ToList();
 
 		ids.Should().Equal(["e1", "A", "B", "static:0"], $"{string.Join(", ", ids)}");
@@ -260,7 +262,7 @@ public class AnimatedSvgTests
 		HasEffect(animated.Layers[0].Svg).Should().BeFalse();
 		HasEffect(animated.Layers[3].Svg).Should().BeFalse();
 		ManifestRules.Problems(animated.Manifest!, bundle: false).Should().BeEmpty();
-		HoldsTheStillAndHidesTheEffectsWithTheirNodes(animated, Shadowed);
+		HoldsTheStillAndHidesTheEffectsWithTheirNodes(animated, source);
 	}
 
 	[VerifyTest]

@@ -26,43 +26,8 @@ public class LayoutCancellationTests
 
 	private const string DagrePort = "SplashTheMusical.Layout.Dagre.";
 
-	/// <summary>The layered engine's crossing minimisation, ELK's P3.</summary>
-	private const string EngineOrdering = "SplashTheMusical.Layout.Rrk.LayerSweepCrossingMinimizer.";
-
-	private const string Engine = "SplashTheMusical.Layout.Rrk.";
-
 	/// <summary>The dense flowchart with <c>layout: dagre</c>, which the dagre port lays out.</summary>
 	private static readonly MermaidDocument Dense = Mermaid.Default.Parse(DenseFlowchart("dagre"), new ParseOptions { Limits = ResourceLimits.Unlimited });
-
-	/// <summary>The dense flowchart at the default <c>layout</c>, which the layered engine lays out.</summary>
-	private static readonly MermaidDocument DenseElk = Mermaid.Default.Parse(DenseFlowchart(null), new ParseOptions { Limits = ResourceLimits.Unlimited });
-
-	[VerifyTest]
-	public void ATokenCancelledDuringTheEnginesOrderingThrowsAtTheNextCheckOfTheEngine()
-	{
-		using var source = new CancellationTokenSource();
-		var clock = new PhaseClock(EngineOrdering, _ => source.Cancel());
-
-		var thrown = Throws<OperationCanceledException>(
-			() => Mermaid.Default.RenderSvg(DenseElk, new RenderOptions { Limits = Limits(clock) }, source.Token));
-
-		thrown.CancellationToken.Should().Be(source.Token);
-		clock.Triggered.Should().BeTrue();
-		clock.ReadsAfterTrigger.Should().Be(0);
-		thrown.StackTrace!.Should().Contain(Engine, $"{thrown.StackTrace}");
-	}
-
-	[VerifyTest]
-	public void ADeadlineOfAFewMillisecondsStopsTheDiagramInTheEngine()
-	{
-		var clock = new PhaseClock(Engine, c => c.Step = TimeSpan.FromMilliseconds(1));
-		var limits = ResourceLimits.Default with { RenderDeadline = TimeSpan.FromMilliseconds(3), TimeProvider = clock };
-
-		var thrown = Throws<MermaidResourceLimitException>(() => Mermaid.Default.RenderSvg(DenseElk, new RenderOptions { Limits = limits }));
-
-		thrown.LimitName.Should().Be(nameof(ResourceLimits.RenderDeadline));
-		thrown.StackTrace!.Should().Contain(Engine, $"{thrown.StackTrace}");
-	}
 
 	[VerifyTest]
 	public void TheDenseFlowchartHasTheNodesAndEdgesItSays()

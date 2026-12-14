@@ -1,8 +1,8 @@
 # Layout engines
 
 mermaid's `layout` config key names the engine that lays out a flowchart, state, class, ER, requirement, use case or
-agentflow diagram, and a mindmap whose `layout` names `elk`, `dagre` or a host's engine. STM has two of its own: `elk`, its layered engine and the default, and `dagre`, a port of mermaid.js's dagre. A host adds
-an engine by implementing `ILayoutEngine`. STM gives it a `LayoutGraph` of measured nodes, groups and edges, and the
+agentflow diagram, and a mindmap whose `layout` names `elk`, `dagre` or a host's engine. STM's own is `dagre`, a port of mermaid.js's dagre, which also lays out `elk`, the default, unless the host
+gives an `IElkLayoutEngine`. A host adds an engine by implementing `ILayoutEngine`. STM gives it a `LayoutGraph` of measured nodes, groups and edges, and the
 engine writes where each goes. STM draws the result with its own shapes, markers, labels and looks.
 
 ## The layout `sugiyama`

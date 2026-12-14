@@ -8,7 +8,6 @@ using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.State;
 using SplashTheMusical.Diagrams.Usecase;
 using SplashTheMusical.Layout.Elk;
-using SplashTheMusical.Layout.Layered;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Conformance;
@@ -29,7 +28,7 @@ internal sealed record ElkDrawingOutcome(string Case, bool InputSame, string? Er
 }
 
 /// <summary>
-/// The ceiling of rollout steps 12 and 13 of docs/layered-layout/design.md: each case of a graph type with an ELK recording drawn
+/// Each case of a graph type with an ELK recording drawn
 /// from ELK's own result through the ported glue of <c>render.ts</c>, and compared with mermaid.js's facts and boxes.
 /// What misses here is the glue's or the renderer's, not the engine's.
 /// </summary>
@@ -42,61 +41,47 @@ internal static class ElkDrawing
 	public const string ReportVariable = "STM_ELK_DRAWING_REPORT";
 
 	/// <summary>
-	/// ELK's recorded result in the shape of <see cref="LayeredEngine.Run"/>'s: every node's box relative to its parent,
-	/// and every edge's first section with its labels' boxes in the order of the edge's labels. An edge without
+	/// ELK's recorded result in the shape the output step of <see cref="FlowchartElk"/> reads: every node's box relative to
+	/// its parent, and every edge's first section with its labels' boxes in the order of the edge's labels. An edge without
 	/// sections has no points.
 	/// </summary>
-	public static LayeredLayout Result(ElkRecord record)
+	public static ElkResult DrawingResult(ElkRecord record)
 	{
-		var nodes = new Dictionary<string, LayeredBox>(StringComparer.Ordinal);
+		var nodes = new Dictionary<string, ElkResultBox>(StringComparer.Ordinal);
 		foreach (var place in record.Output.Places)
 		{
-			nodes.TryAdd(place.Id, new LayeredBox(place.X, place.Y, place.Width, place.Height));
+			nodes.TryAdd(place.Id, new ElkResultBox(place.X, place.Y, place.Width, place.Height));
 		}
 
 		var labelCounts = record.Input.Labels
 			.Where(label => label.OwnerKind == "edge")
 			.GroupBy(label => label.Owner, StringComparer.Ordinal)
 			.ToDictionary(group => group.Key, group => group.Max(label => label.Index) + 1, StringComparer.Ordinal);
-		var edges = new Dictionary<string, LayeredRoute>(StringComparer.Ordinal);
+		var edges = new Dictionary<string, ElkResultRoute>(StringComparer.Ordinal);
 		foreach (var route in record.Output.Routes)
 		{
-			var points = new List<LayeredPoint>();
+			var points = new List<ElkPoint>();
 			if (route.Sections.Count > 0 && route.Sections[0] is { Start: { } start, End: { } end } section)
 			{
-				points.Add(new LayeredPoint(start.X, start.Y));
-				points.AddRange(section.BendPoints.Select(p => new LayeredPoint(p.X, p.Y)));
-				points.Add(new LayeredPoint(end.X, end.Y));
+				points.Add(new ElkPoint(start.X, start.Y));
+				points.AddRange(section.BendPoints.Select(p => new ElkPoint(p.X, p.Y)));
+				points.Add(new ElkPoint(end.X, end.Y));
 			}
 
-			var labels = new LayeredBox[labelCounts.GetValueOrDefault(route.Id)];
-			Array.Fill(labels, new LayeredBox(double.NaN, double.NaN, double.NaN, double.NaN));
+			var labels = new ElkResultBox[labelCounts.GetValueOrDefault(route.Id)];
+			Array.Fill(labels, new ElkResultBox(double.NaN, double.NaN, double.NaN, double.NaN));
 			foreach (var label in record.Output.Labels)
 			{
 				if (label.OwnerKind == "edge" && label.Owner == route.Id && label.Index < labels.Length)
 				{
-					labels[label.Index] = new LayeredBox(label.X, label.Y, label.Width, label.Height);
+					labels[label.Index] = new ElkResultBox(label.X, label.Y, label.Width, label.Height);
 				}
 			}
 
-			edges.TryAdd(route.Id, new LayeredRoute(route.ElkContainer ?? route.Container, points, labels));
+			edges.TryAdd(route.Id, new ElkResultRoute(route.ElkContainer ?? route.Container, points, labels));
 		}
 
-		return new LayeredLayout(nodes, edges);
-	}
-
-	/// <summary>ELK's recorded result as <see cref="Result"/> gives it, in the shape the output step of <see cref="FlowchartElk"/> reads.</summary>
-	public static ElkResult DrawingResult(ElkRecord record)
-	{
-		var result = Result(record);
-		return new ElkResult(
-			result.Nodes.ToDictionary(node => node.Key, node => Box(node.Value), StringComparer.Ordinal),
-			result.Edges.ToDictionary(
-				edge => edge.Key,
-				edge => new ElkResultRoute(edge.Value.Container, [.. edge.Value.Points.Select(point => new ElkPoint(point.X, point.Y))], [.. edge.Value.Labels.Select(Box)]),
-				StringComparer.Ordinal));
-
-		static ElkResultBox Box(LayeredBox box) => new(box.X, box.Y, box.Width, box.Height);
+		return new ElkResult(nodes, edges);
 	}
 
 	/// <summary>A module that lays out from <paramref name="layout"/> and does the rest as <paramref name="inner"/> does.</summary>

@@ -216,7 +216,7 @@ The defaults below were read at `mermaid@12.3.0`. [upstream-map.md](upstream-map
 
 | Engine | Default for | Approach |
 |---|---|---|
-| `elk` | flowchart, class, state, ER, requirement, agentflow, usecase. The top-level `layout` default is `elk` | STM ports ELK's layered algorithm, as the owner decided on 2026-12-10. The engine becomes a derived work of ELK under `EPL-2.0 OR GPL-3.0-or-later`, in the package `SplashTheMusical.ReindeerRenderingKernel`, which the core references by default as mermaid depends on elkjs. [layered-layout/elk-port.md](layered-layout/elk-port.md) holds the rules. Until that date the engine of #25 was written without reading ELK's source. Parity is L3 and L4 for the share of cases the approved design sets. Flowchart, state, class, ER and requirement lay out with it since rollout step 13 of the [design](layered-layout/design.md#rollout). Open decision 8 records the decision |
+| `elk` | flowchart, class, state, ER, requirement, agentflow, usecase. The top-level `layout` default is `elk` | STM has no ELK engine of its own since 2026-12-14, when the owner decided to delete its port of ELK and ship 0.3.0-alpha with dagre for these types. A host gives an `IElkLayoutEngine`, such as ReindeerRenderingKernel's from ipjohnson/ReindeerRenderingKernal, and gets ELK's layouts. Without one, `elk` is laid out with the dagre port. [elk-layout.md](elk-layout.md) describes the seam and the glue. Open decision 8 records the decisions |
 | `dagre` | No type at default config. A diagram that sets `layout: dagre` gets it, and the `tiny` build falls back to it for `elk` | Port dagre to C#. Geometry parity depends on the same ranking, ordering and coordinate assignment |
 | `swimlane` | swimlane | Port mermaid's own lane layout and orthogonal router |
 | `cose-bilkent` | mindmap | Port with a fixed seed. Parity is topology, not position |
@@ -228,7 +228,7 @@ The defaults below were read at `mermaid@12.3.0`. [upstream-map.md](upstream-map
 The types in the `elk` row, swimlane and mindmap accept every registered layout name, which is how a diagram picks
 `dagre`, `swimlane`, `cose-bilkent`, the ELK variants or `tidy-tree`. The other types compute positions in their
 renderer and ignore `layout`. STM's flowchart picks its engine from `layout` through `GraphLayoutChoice`, and the
-[layered design](layered-layout/design.md#how-a-module-chooses-the-dagre-port-or-the-engine) has its table.
+[ELK layout](elk-layout.md#how-a-module-chooses-the-dagre-port-or-the-engine) has its table.
 
 The layout engine of a graph diagram is a choice. Decided on 2026-11-29 and built on 2026-12-01, each with what it
 costs to reverse:
@@ -560,9 +560,8 @@ package.
 
 cose-bilkent and fcose depend on different major versions of cose-base and layout-base. A port that shares one graph
 model between them would be smaller than the sum. The total leaves out ELK. elkjs 0.12.0 is GWT output of Eclipse ELK's
-Java, 4.8 MB in one file. Open decision 8 records the decision of 2026-12-10 to port ELK's layered algorithm into the
-package `SplashTheMusical.ReindeerRenderingKernel` under [layered-layout/elk-port.md](layered-layout/elk-port.md). The engine's
-[design](layered-layout/design.md) sizes the work.
+Java, 4.8 MB in one file. Open decision 8 records the decision of 2026-12-10 to port ELK's layered algorithm, and the decision of
+2026-12-14 to move the port out of this repository.
 
 ## 7. The test harness
 
@@ -773,8 +772,11 @@ lists the files parallel types share.
    `ElkLayoutComparer` on 2,746 of 3,059 cases with a layered recording, and 313 differed: 127 by boxes, 115 by order,
    56 by layers and 15 by bends. A layout equal to ELK's makes STM match stock mermaid.js everywhere, with nothing
    loaded into mermaid.js. An idea of the same day, to transpile the engine to JavaScript and load it into mermaid.js
-   in place of ELK, was dropped for this. [layered-layout/elk-port.md](layered-layout/elk-port.md) holds the rules that
-   replace the clean-room rules. What ELK's licence asks of a product that ships the engine compiled into its binary,
-   as a native AOT publish does, is open and left to the owner.
+   in place of ELK, was dropped for this.
+
+   On 2026-12-14 the owner decided to delete the port from this repository and release 0.3.0-alpha without it. The port
+   is ReindeerRenderingKernel, in ipjohnson/ReindeerRenderingKernal under ELK's licence. STM reaches an ELK engine only
+   through `IElkLayoutEngine`, which a host gives it, and without one lays out `elk` with the dagre port. Every package
+   STM publishes is MIT, and no file of this repository is under ELK's licence.
 9. **Default look.** Ten types default to look `neo` and theme `redux-color` at 12.3.0. The roadmap puts `neo` in
    phase 7. Moving `neo` and `redux-color` into phase 1 would give those types default-config parity from the start.
