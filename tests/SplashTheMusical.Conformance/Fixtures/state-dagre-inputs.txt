@@ -15,3 +15,10 @@ gh-itismyfield-agentdesk-2
 gh-lienjack-learn-agent-1
 gh-lienjack-learn-agent-2
 gh-murex-tcr-2
+# Cases mermaid.js lays out with ELK, which STM lays out with dagre while it has no ELK engine of its own.
+bug ipjohnson/ReindeerRenderingKernal#11
+e2e-state-diagram-v2-nightly-check-elk-elk-composite-entry-default-centering
+e2e-state-diagram-v2-nightly-check-elk-elk-notes-keep-their-layout
+e2e-state-diagram-v2-nightly-check-elk-elk-start-end-edge-centering
+e2e-state-diagram-v2-pr-check-composite-with-a-loop-starts-on-its-start-state
+gh-scorpio69t-technical-design-doc-1

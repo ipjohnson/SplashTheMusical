@@ -1,14 +1,9 @@
-using System.Reflection.Metadata;
-using System.Reflection.PortableExecutable;
 using Microsoft.Extensions.DependencyInjection;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Layout.Elk;
-using SplashTheMusical.Layout.Layered;
-using SplashTheMusical.Looks;
-using SplashTheMusical.Tests.Rendering;
 using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -16,33 +11,26 @@ namespace SplashTheMusical.Tests.Diagrams;
 /// <summary>The core's seam to an ELK engine, <see cref="IElkLayoutEngine"/>.</summary>
 public class ElkLayoutEngineTests
 {
-	/// <summary>Graph diagrams that lay out with <c>elk</c> by default, with groups, labels and directions.</summary>
-	private static readonly string[] Sources =
-	[
-		"flowchart TD\n  A -->|go| B\n  subgraph S\n    direction LR\n    C --> D\n  end\n  B --> S\n  D -.-> A\n",
-		"flowchart LR\n  a[Start] --> b{Choice}\n  b -->|yes| c((End))\n  b -->|no| a\n",
-		"classDiagram\nnamespace N {\n  class A\n  class B\n}\nA <|-- B : extends\nB --> C\n",
-		"stateDiagram-v2\n  [*] --> S\n  state S {\n    a --> b\n  }\n  S --> [*]\n",
-		"erDiagram\n  CUSTOMER ||--o{ ORDER : places\n  ORDER ||--|{ LINE : contains\n",
-	];
+	[VerifyTest]
+	public void WithoutAnEngineADiagramIsLaidOutWithDagreAndNoWarning()
+	{
+		const string Source = "flowchart TD\n  A -->|go| B\n  subgraph S\n    C --> D\n  end\n  B --> S\n";
+		var diagnostics = new List<MermaidDiagnostic>();
+
+		var svg = new Mermaid().RenderSvg(Source, new RenderOptions { Diagnostics = diagnostics });
+
+		svg.Should().Be(new Mermaid().RenderSvg("---\nconfig:\n  layout: dagre\n---\n" + Source));
+		diagnostics.Should().BeEmpty();
+	}
 
 	[VerifyTest]
-	public void AnEngineWithOnlyThePublicInterfaceDrawsTheSameSvgs()
+	public void AnEngineTheHostGivesLaysOutTheDiagram()
 	{
-		var engine = new PublicOnly(RrkElkEngine.Instance);
-		var mermaid = new Mermaid(elkEngine: engine);
-		var looks = new string?[] { null, StmLook.Calm.Name };
+		var engine = new ColumnElkEngine();
 
-		foreach (var source in Sources)
-		{
-			foreach (var look in looks)
-			{
-				var options = new RenderOptions { Look = look };
-				SvgDocuments.Checked(mermaid.RenderSvg(source, options)).Should().Be(Mermaid.Default.RenderSvg(source, options), source);
-			}
-		}
+		new Mermaid(elkEngine: engine).RenderSvg("flowchart TD\n  A --> B\n");
 
-		engine.Calls.Should().Be(Sources.Length * looks.Length);
+		engine.Calls.Should().Be(1);
 	}
 
 	[VerifyTest]
@@ -58,7 +46,7 @@ public class ElkLayoutEngineTests
 	[VerifyTest]
 	public void ADiagramThatAsksForDagreDoesNotCallTheEngine()
 	{
-		var engine = new PublicOnly(RrkElkEngine.Instance);
+		var engine = new ColumnElkEngine();
 
 		new Mermaid(elkEngine: engine).RenderSvg("---\nconfig:\n  layout: dagre\n---\nflowchart TD\n  A --> B\n");
 
@@ -86,32 +74,35 @@ public class ElkLayoutEngineTests
 	public void TheLooksSpacingMultipliesTheSpacingsOfEveryGraph()
 	{
 		const string Source = "flowchart TD\n  A --> B\n  subgraph S\n    C --> D\n  end\n  B --> S\n";
-		var plain = RrkElkEngine.Input(Graph(Source, 1)).Root;
-		var spaced = RrkElkEngine.Input(Graph(Source, 1.5)).Root;
+		var plain = Graph(Source, 1);
+		var spaced = Graph(Source, 1.5);
 
-		foreach (var (a, b) in new[] { (plain, spaced), (plain.Children.Single(n => n.Id == "S"), spaced.Children.Single(n => n.Id == "S")) })
+		foreach (var (a, b) in new[] { (plain, spaced), (NotNull(plain.Children).Single(n => n.Id == "S"), NotNull(spaced.Children).Single(n => n.Id == "S")) })
 		{
-			b.Graph!.SpacingBase.Should().Be(a.Graph!.SpacingBase * 1.5);
-			b.Graph!.NodeNode.Should().Be(a.Graph!.NodeNode * 1.5);
-			b.Graph!.EdgeEdge.Should().Be(a.Graph!.EdgeEdge * 1.5);
-			b.Graph!.EdgeNodeBetweenLayers.Should().Be(a.Graph!.EdgeNodeBetweenLayers * 1.5);
-			b.Graph!.Padding.Should().Be(a.Graph!.Padding);
+			var before = NotNull(a.LayoutOptions);
+			var after = NotNull(b.LayoutOptions);
+			Number(after["spacing.baseValue"]).Should().Be(Number(before.GetValueOrDefault("spacing.baseValue") ?? "20") * 1.5);
+			foreach (var key in new[] { "spacing.nodeNode", "elk.spacing.edgeEdge", "elk.layered.spacing.edgeNodeBetweenLayers" })
+			{
+				if (before.TryGetValue(key, out var value))
+				{
+					Number(after[key]).Should().Be(Number(value) * 1.5);
+				}
+			}
 		}
-
-		plain.Children.Single(n => n.Id == "A").Graph.Should().BeNull();
 	}
 
 	[VerifyTest]
-	public void AddSplashTheMusicalRegistersTheLayeredEngineAndAHostsEngineWins()
+	public void AddSplashTheMusicalRegistersNoEngineAndAHostsEngineWins()
 	{
 		var services = new ServiceCollection();
 		services.AddSplashTheMusical();
 		using (var provider = services.BuildServiceProvider())
 		{
-			provider.GetRequiredService<IElkLayoutEngine>().Should().BeSameAs(RrkElkEngine.Instance);
+			provider.GetService<IElkLayoutEngine>().Should().BeNull();
 		}
 
-		var engine = new PublicOnly(RrkElkEngine.Instance);
+		var engine = new ColumnElkEngine();
 		var hosted = new ServiceCollection().AddSingleton<IElkLayoutEngine>(engine);
 		hosted.AddSplashTheMusical();
 		using (var provider = hosted.BuildServiceProvider())
@@ -122,26 +113,7 @@ public class ElkLayoutEngineTests
 		engine.Calls.Should().Be(1);
 	}
 
-	[VerifyTest]
-	public void TheCoreNamesNoTypeOfTheEngineProjectButTheEngine()
-	{
-		var engine = typeof(RrkElkEngine).Assembly.GetName().Name;
-		using var stream = File.OpenRead(typeof(Mermaid).Assembly.Location);
-		using var pe = new PEReader(stream);
-		var metadata = pe.GetMetadataReader();
-		var named = new HashSet<string>();
-		foreach (var handle in metadata.TypeReferences)
-		{
-			var type = metadata.GetTypeReference(handle);
-			if (type.ResolutionScope.Kind == HandleKind.AssemblyReference
-				&& metadata.GetString(metadata.GetAssemblyReference((AssemblyReferenceHandle)type.ResolutionScope).Name) == engine)
-			{
-				named.Add(metadata.GetString(type.Namespace) + "." + metadata.GetString(type.Name));
-			}
-		}
-
-		VerifyEquivalent(named, new HashSet<string> { typeof(RrkElkEngine).FullName! });
-	}
+	private static double Number(string text) => double.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
 
 	private static ElkNode Graph(string source, double spacing)
 	{
@@ -149,20 +121,6 @@ public class ElkLayoutEngineTests
 		var config = MermaidConfig.Resolve(null, document, document.DiagramType);
 		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
 		return FlowchartElk.EngineGraph(new FlowchartModule().ElkInput(document, context), spacing);
-	}
-
-	/// <summary>An engine of a host: it has only the public interface, so the core gives it a token and no scratch.</summary>
-	private sealed class PublicOnly(IElkLayoutEngine inner) : IElkLayoutEngine
-	{
-		private int _calls;
-
-		public int Calls => _calls;
-
-		public void Layout(ElkNode graph, CancellationToken cancellationToken = default)
-		{
-			Interlocked.Increment(ref _calls);
-			inner.Layout(graph, cancellationToken);
-		}
 	}
 
 	private sealed class Refusing : IElkLayoutEngine

@@ -402,7 +402,7 @@ public class ClassRenderTests
 	}
 
 	private static DiagramRenderContext ElkContext(ClassDocument document) =>
-		new(MermaidConfig.Resolve(null, document, document.DiagramType), "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+		new(MermaidConfig.Resolve(null, document, document.DiagramType), "mermaid", TextMeasurer.Default, NoIcons.Instance, new LayoutEngines([], new ColumnElkEngine()), ResourceLimits.Unlimited);
 
 	private static ClassLayout Layout(string source)
 	{

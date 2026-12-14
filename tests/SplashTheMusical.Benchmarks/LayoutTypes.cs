@@ -4,8 +4,7 @@ namespace SplashTheMusical.Benchmarks;
 
 /// <summary>
 /// The types the runtime's allocation ticks name while a case of <see cref="LayoutCases"/> is laid out with a reused
-/// <see cref="DagreScratch"/>, by the dagre port or by the new engine, or with new buffers for the stages
-/// <c>dagre-new</c> and <c>layered-new</c>, as
+/// <see cref="DagreScratch"/> by the dagre port, or with new buffers for the stage <c>dagre-new</c>, as
 /// <see cref="RenderSplit.Types"/> prints them for a render's stage.
 /// </summary>
 internal static class LayoutTypes
@@ -46,22 +45,13 @@ internal static class LayoutTypes
 			var scratch = new DagreScratch();
 			action = () => LayoutCases.Dagre(c, scratch);
 		}
-		else if (stage == "layered")
-		{
-			var scratch = new DagreScratch();
-			action = () => LayoutCases.Layered(c, scratch);
-		}
 		else if (stage == "dagre-new")
 		{
 			action = () => LayoutCases.Dagre(c, null);
 		}
-		else if (stage == "layered-new")
-		{
-			action = () => LayoutCases.Layered(c, null);
-		}
 		else
 		{
-			throw new ArgumentException($"Unknown stage {stage}. Use dagre, layered, dagre-new or layered-new.", nameof(stage));
+			throw new ArgumentException($"Unknown stage {stage}. Use dagre or dagre-new.", nameof(stage));
 		}
 
 		return action;

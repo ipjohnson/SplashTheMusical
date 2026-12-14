@@ -12,8 +12,7 @@ namespace SplashTheMusical.Conformance;
 public class ElkInputTests
 {
 	/// <summary>
-	/// Rollout step 2's targets of docs/layered-layout/design.md: the share of each type's compared recordings whose
-	/// input must equal mermaid.js's.
+	/// The share of each type's compared recordings whose input must equal mermaid.js's.
 	/// </summary>
 	private static readonly Dictionary<string, double> Targets = new(StringComparer.Ordinal)
 	{
