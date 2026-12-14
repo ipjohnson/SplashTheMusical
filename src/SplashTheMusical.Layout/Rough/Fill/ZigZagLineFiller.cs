@@ -33,7 +33,7 @@ internal static class ZigZagLineFiller
 				o.Check.Tick();
 				var lstart = i * 2 * zo;
 				var lend = (i + 1) * 2 * zo;
-				var dz = Math.Sqrt(2 * Math.Pow(zo, 2));
+				var dz = Math.Sqrt(2 * JsMath.Pow(zo, 2));
 				var startX = p1.X + lstart * cos;
 				var startY = p1.Y + lstart * sin;
 				var endX = p1.X + lend * cos;

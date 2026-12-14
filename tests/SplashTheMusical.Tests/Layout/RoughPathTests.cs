@@ -32,7 +32,7 @@ public class RoughPathTests
 			var o = c.Options;
 			var simplified = o.Simplification != 0 && o.Simplification < 1;
 			var distance = simplified ? 4 - 4 * o.Simplification : (1 + o.Roughness) / 2;
-			var sets = PointsOnPath.Run(RoughGenerator.CleanPath(c.D!), 1, distance);
+			var sets = PointsOnPath.Run(RoughGenerator.CleanPath(c.D!), 1, distance, nodeMath: true);
 			problems.AddRange(RoughFixture.PointDifferences(c.Name, c.Flat, sets));
 		}
 
@@ -75,7 +75,7 @@ public class RoughPathTests
 
 	[VerifyTest]
 	public void ACurveThatNeverGetsFlatIsRefused() =>
-		Throws<ArgumentException>(() => PointsOnPath.Run("M 0 0 C 1e308 1e308 -1e308 -1e308 1e308 0", 1, 0));
+		Throws<ArgumentException>(() => PointsOnPath.Run("M 0 0 C 1e308 1e308 -1e308 -1e308 1e308 0", 1, 0, nodeMath: true));
 
 	[VerifyTest]
 	public void ANegativeDistanceIsRefused() =>
@@ -84,7 +84,7 @@ public class RoughPathTests
 	[VerifyTest]
 	public void TheParserReadsRelativeCommandsAsAbsolute()
 	{
-		var segments = PathData.Normalize(PathData.Absolutize(PathData.Parse("m 10 10 h 5 v 5 l -5 0 z m 1 1 2 2")));
+		var segments = PathData.Normalize(PathData.Absolutize(PathData.Parse("m 10 10 h 5 v 5 l -5 0 z m 1 1 2 2")), nodeMath: true);
 
 		string[] expected = ["M 10 10", "L 15 10", "L 15 15", "L 10 15", "Z ", "M 11 11", "L 13 13"];
 		segments.Select(s => $"{s.Key} {string.Join(' ', s.Data)}").ToList().Should().Equal(expected);

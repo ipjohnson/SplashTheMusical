@@ -7,7 +7,7 @@ namespace SplashTheMusical.Layout.Rough.Fill;
 internal readonly record struct RoughLine(RoughPoint Start, RoughPoint End)
 {
 	/// <summary><c>lineLength</c> in roughjs's <c>geometry.ts</c>.</summary>
-	public double Length => Math.Sqrt(Math.Pow(Start.X - End.X, 2) + Math.Pow(Start.Y - End.Y, 2));
+	public double Length => Math.Sqrt(JsMath.Pow(Start.X - End.X, 2) + JsMath.Pow(Start.Y - End.Y, 2));
 }
 
 /// <summary>

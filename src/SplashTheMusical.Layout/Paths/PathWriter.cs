@@ -15,7 +15,7 @@ internal struct PathWriter(StringBuilder text, int? digits = PathWriter.LineDigi
 	/// <summary>The digits d3-shape's <c>line()</c> gives its path.</summary>
 	public const int LineDigits = 3;
 
-	private readonly double _scale = digits is { } d ? Math.Pow(10, d) : double.NaN;
+	private readonly double _scale = digits is { } d ? JsMath.Pow(10, d) : double.NaN;
 	private bool _hasSubpath;
 
 	public readonly StringBuilder Text => text;

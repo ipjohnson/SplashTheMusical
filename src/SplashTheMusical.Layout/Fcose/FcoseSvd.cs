@@ -1,3 +1,5 @@
+using SplashTheMusical.Layout.Paths;
+
 namespace SplashTheMusical.Layout.Fcose;
 
 /// <summary>The singular value decomposition <c>A = U S V^T</c>, with the singular values in falling order.</summary>
@@ -241,8 +243,8 @@ internal static class FcoseSvd
 		}
 
 		var pp = p - 1;
-		var eps = Math.Pow(2.0, -52.0);
-		var tiny = Math.Pow(2.0, -966.0);
+		var eps = JsMath.Pow(2.0, -52.0);
+		var tiny = JsMath.Pow(2.0, -966.0);
 		var passes = 0;
 		while (p > 0)
 		{

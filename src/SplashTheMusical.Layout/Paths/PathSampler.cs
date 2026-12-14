@@ -259,7 +259,7 @@ internal sealed class PathSampler
 		}
 
 		var phi = rotation * Math.PI / 180;
-		var (cos, sin) = (Math.Cos(phi), Math.Sin(phi));
+		var (cos, sin) = (JsMath.Cos(phi), JsMath.Sin(phi));
 		var dx = (from.X - to.X) / 2;
 		var dy = (from.Y - to.Y) / 2;
 		var x1 = (cos * dx) + (sin * dy);
@@ -278,8 +278,8 @@ internal sealed class PathSampler
 		var cy1 = -factor * ry * x1 / rx;
 		var cx = (cos * cx1) - (sin * cy1) + ((from.X + to.X) / 2);
 		var cy = (sin * cx1) + (cos * cy1) + ((from.Y + to.Y) / 2);
-		var theta = Math.Atan2((y1 - cy1) / ry, (x1 - cx1) / rx);
-		var end = Math.Atan2((-y1 - cy1) / ry, (-x1 - cx1) / rx);
+		var theta = JsMath.Atan2((y1 - cy1) / ry, (x1 - cx1) / rx);
+		var end = JsMath.Atan2((-y1 - cy1) / ry, (-x1 - cx1) / rx);
 		var delta = end - theta;
 		if (sweep && delta < 0)
 		{
@@ -293,7 +293,7 @@ internal sealed class PathSampler
 		for (var i = 1; i <= Pieces; i++)
 		{
 			var angle = theta + (delta * i / Pieces);
-			var (ex, ey) = (rx * Math.Cos(angle), ry * Math.Sin(angle));
+			var (ex, ey) = (rx * JsMath.Cos(angle), ry * JsMath.Sin(angle));
 			Add(i == Pieces ? to : new PathPoint((cos * ex) - (sin * ey) + cx, (sin * ex) + (cos * ey) + cy), drawn: true);
 		}
 	}

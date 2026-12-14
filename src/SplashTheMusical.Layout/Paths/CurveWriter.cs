@@ -347,7 +347,7 @@ internal static class CurveWriter
 			{
 				var x23 = _x2 - x;
 				var y23 = _y2 - y;
-				_l23A2 = Math.Pow(x23 * x23 + y23 * y23, Alpha);
+				_l23A2 = JsMath.Pow(x23 * x23 + y23 * y23, Alpha);
 				_l23A = Math.Sqrt(_l23A2);
 			}
 

@@ -1,4 +1,5 @@
 using SplashTheMusical.Layout.Dagre;
+using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Layout.Sankey;
 
@@ -202,7 +203,7 @@ internal static class SankeyLayout
 		for (var i = 0; i < options.Iterations; ++i)
 		{
 			check.Now();
-			var alpha = Math.Pow(0.99, i);
+			var alpha = JsMath.ChromiumPow(0.99, i);
 			var beta = Math.Max(1 - alpha, (i + 1) / (double)options.Iterations);
 			RelaxRightToLeft(columns, options, py, alpha, beta, check);
 			RelaxLeftToRight(columns, options, py, alpha, beta, check);

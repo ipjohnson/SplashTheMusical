@@ -189,7 +189,8 @@ THIS SOFTWARE.
 ## fdlibm
 
 `src/SplashTheMusical.Layout/Paths/JsMath.cs` ports fdlibm's `acos`, `atan`, `atan2`, `sin`, `cos`, `log`, `pow`,
-their kernels and the medium-size `rem_pio2`, as V8's `src/base/ieee754.cc` has them.
+their kernels and the medium-size `rem_pio2`, and `JsMathAsinTanLog2.cs` ports `asin`, `tan` with `__kernel_tan`,
+and FreeBSD msun's `log2` with `k_log1p`, as V8's `src/base/ieee754.cc` has them.
 
 ```
 Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.

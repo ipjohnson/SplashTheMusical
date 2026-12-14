@@ -487,8 +487,9 @@ as its first line. Its lines are not sorted, and its escapes and numbers are wri
 
 `CoseReplayTests` in `tests/SplashTheMusical.Conformance` lays out each recording with `CoseBilkentLayout` from the
 copy of the seed that moved, or the first, and the recorded `Math.random` numbers, and holds every place and route to
-it within 0.01. Chromium's `Math.pow` is the platform's `pow`, not Node's, so the port's cooling uses .NET's
-`Math.Pow` there.
+it within 0.01. Chromium's `Math.pow` is the platform's `pow`, not Node's fdlibm, so the port's cooling takes
+`JsMath.ChromiumPow` there, the correctly rounded power. Apple's `pow`, which the oracle's Chromium calls on macOS, gives
+it except on arguments whose power lies very near the middle of two doubles.
 
 ## ELK probe
 
@@ -918,7 +919,9 @@ computes `Math.pow`, `Math.sin` and `Math.cos` otherwise than Chromium's in the 
 tests set `CoseOptions.NodeMath`, which takes `JsMath.Pow`, `JsMath.Sin` and `JsMath.Cos`. `JsMathChromiumTrigTests`
 holds `JsMath.ChromiumSin` and `JsMath.ChromiumCos`, which the port takes without it, to every result's bits of
 `chromium-trig.txt`. Its arguments are the angles cose-base's radial layout gives children, the `RandomSeed.seed`
-values from 1 to 1,000 and a seeded sample.
+values from 1 to 1,000 and a seeded sample. `JsMathChromiumPowTests` holds `JsMath.ChromiumPow`, which the cooling
+takes without it, to the correctly rounded power of `math.txt`'s arguments and of a seeded sample, which a fixed-point
+reference in the test computes.
 
 Each line of `layouts.txt` after the three comment lines has tab-separated fields, with numbers as JavaScript's
 `String()` writes them.
@@ -935,6 +938,17 @@ Each line of `layouts.txt` after the three comment lines has tab-separated field
 Each line of `math.txt` is `log`, the argument and the result, or `pow`, the base, the exponent and the result, with the
 result written as the 16 hexadecimal digits of its bits. Each line of `chromium-trig.txt` after its two comment lines,
 the second of which names the browser, is `sin` or `cos`, the argument and the result's bits.
+
+## asin, tan and log2
+
+`tests/SplashTheMusical.Tests/Fixtures/Math/asin-tan-log2.txt` holds V8's `Math.asin`, `Math.tan` and `Math.log2`.
+`mise run math-fixture` writes it with `math-fixture.mjs`, which runs in Node. Chromium's V8 computes these three with
+fdlibm too, as Node's does, so the file holds both. The arguments reach each branch of fdlibm's code: tiny arguments,
+the bounds of each range a function treats apart, the edges of the domain, NaN and the infinities, every integer to
+2,048 and powers of two for `log2`, and a seeded sample that includes the arc angles roughjs's `arcToCubicCurves` gives
+`asin` and `tan`. `JsMathAsinTanLog2Tests` holds `JsMath.Asin`, `JsMath.Tan` and `JsMath.Log2` to every result's bits.
+Each line after the two comment lines, the second of which names Node and V8, is the function, the argument as
+JavaScript's `String()` writes it and the result as the 16 hexadecimal digits of its bits.
 
 ## SVGs
 

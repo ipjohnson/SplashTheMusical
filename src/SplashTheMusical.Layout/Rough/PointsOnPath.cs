@@ -6,8 +6,8 @@ namespace SplashTheMusical.Layout.Rough;
 /// </summary>
 internal static class PointsOnPath
 {
-	public static List<List<RoughPoint>> Run(string path, double tolerance, double distance) =>
-		Run(PathData.Normalize(PathData.Absolutize(PathData.Parse(path))), tolerance, distance);
+	public static List<List<RoughPoint>> Run(string path, double tolerance, double distance, bool nodeMath) =>
+		Run(PathData.Normalize(PathData.Absolutize(PathData.Parse(path)), nodeMath), tolerance, distance);
 
 	/// <summary><c>pointsOnPath</c> of a path already normalized by <see cref="PathData.Normalize"/>.</summary>
 	public static List<List<RoughPoint>> Run(List<PathSegment> normalized, double tolerance, double distance)

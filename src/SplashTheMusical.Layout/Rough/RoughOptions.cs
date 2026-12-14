@@ -81,9 +81,9 @@ internal sealed record RoughOptions
 	public double FillShapeRoughnessGain { get; init; } = 0.8;
 
 	/// <summary>
-	/// Whether the pattern fills take <c>Math.sin</c> and <c>Math.cos</c> as Node 22's V8 computes them,
-	/// <see cref="Paths.JsMath.Sin"/> and <see cref="Paths.JsMath.Cos"/>, in which <c>tools/oracle/rough-fixture.mjs</c>
-	/// records its fills. When it is false, the default, they take them as Chromium's V8 computes them, where mermaid.js
+	/// Whether the fills, ellipses, arcs and path arcs take <c>Math.sin</c> and <c>Math.cos</c> as Node 22's V8 computes
+	/// them, <see cref="Paths.JsMath.Sin"/> and <see cref="Paths.JsMath.Cos"/>, in which <c>tools/oracle/rough-fixture.mjs</c>
+	/// records its drawings. When it is false, the default, they take them as Chromium's V8 computes them, where mermaid.js
 	/// runs: <see cref="Paths.JsMath.ChromiumSin"/> and <see cref="Paths.JsMath.ChromiumCos"/>.
 	/// </summary>
 	public bool NodeMath { get; init; }
