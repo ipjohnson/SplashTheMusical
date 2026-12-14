@@ -27,6 +27,7 @@ using SplashTheMusical.Diagrams.Venn;
 using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Diagrams.ZenUml;
 using SplashTheMusical.Icons;
+using SplashTheMusical.Layout.Elk;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Rendering;
@@ -61,6 +62,7 @@ public sealed partial class Mermaid : IMermaid
 	private readonly IThemeProvider _themes;
 	private readonly IMermaidStyleCache _styleCache;
 	private readonly MermaidBufferPool _bufferPool;
+	private readonly IElkLayoutEngine _elkEngine;
 
 	/// <param name="options">The options of every call. Default: <see cref="MermaidOptions.Default"/>.</param>
 	/// <param name="modules">
@@ -83,6 +85,10 @@ public sealed partial class Mermaid : IMermaid
 	/// <see cref="CoreLooks"/> and <see cref="ColorSchemeLook.BuiltIn"/>. A look of the same name as an earlier one or
 	/// a built-in scheme replaces it.
 	/// </param>
+	/// <param name="elkEngine">
+	/// The engine the graph diagrams lay out the layouts <c>elk</c> and <c>elk.box</c> with. Default: the layered engine of
+	/// <c>SplashTheMusical.ReindeerRenderingKernel</c>.
+	/// </param>
 	/// <exception cref="ArgumentException">
 	/// No look answers to <see cref="MermaidOptions.Look"/>, or it and <see cref="MermaidOptions.DiagramLook"/> are both set.
 	/// </exception>
@@ -95,9 +101,11 @@ public sealed partial class Mermaid : IMermaid
 		IThemeProvider? themes = null,
 		IMermaidStyleCache? styleCache = null,
 		MermaidBufferPool? bufferPool = null,
-		IEnumerable<IDiagramLook>? looks = null)
+		IEnumerable<IDiagramLook>? looks = null,
+		IElkLayoutEngine? elkEngine = null)
 	{
 		_bufferPool = bufferPool ?? new MermaidBufferPool();
+		_elkEngine = elkEngine ?? DefaultElkEngine.Instance;
 		_options = options ?? MermaidOptions.Default;
 		_addedModules = modules is null ? [] : [.. modules];
 		var byType = new Dictionary<string, IDiagramModule>(StringComparer.Ordinal);
@@ -532,6 +540,7 @@ public sealed partial class Mermaid : IMermaid
 			Scratch = scratch,
 			Look = look.Options,
 			MathRandomSeed = options?.MathRandomSeed ?? 0,
+			ElkEngine = _elkEngine,
 		};
 		var layout = module.Layout(document, context);
 		checkpoint.Check();

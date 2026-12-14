@@ -1018,6 +1018,9 @@ rented its output from `ArrayPool<byte>.Shared`.
    render's one `RenderScratch` serves whichever engine its diagram uses, and `Release`, `Clear` and `Size` cover both.
    The engine holds no state, and a layout gives the same values with and without a scratch, which
    `LayeredScratchTests` and `RrkRunTests` hold. The type keeps its name, because the core's glue already passes it.
+   The core reaches the engine through `IElkLayoutEngine`, whose public method takes no scratch, so `RrkElkEngine` also
+   has the internal `IElkScratchLayoutEngine` of `SplashTheMusical.Layout`, through which the core passes the render's
+   `DagreScratch` and `LayoutCheck`. An engine from outside the repository gets the render's token and no scratch.
    Cost to reverse: low. The scratch is internal, the engine takes it as an optional argument, and a separate type
    would add one field to `RenderScratch` and move `RrkBuffers` out of `DagreScratch`.
 

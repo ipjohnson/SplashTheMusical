@@ -1,7 +1,6 @@
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Dagre;
-using SplashTheMusical.Layout.Layered;
 using SplashTheMusical.Layout.Markers;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
@@ -67,7 +66,7 @@ internal static class StateLayoutStep
 	private const double ViewPadding = 8;
 
 	/// <param name="elk">The layout of the graph mermaid.js gives ELK, which takes the engine's place, or null.</param>
-	public static StateLayout Run(StateDocument document, DiagramRenderContext context, Func<ElkGraph, LayeredLayout>? elk = null)
+	public static StateLayout Run(StateDocument document, DiagramRenderContext context, Func<ElkGraph, ElkResult>? elk = null)
 	{
 		var config = context.Config;
 		var state = config.State;

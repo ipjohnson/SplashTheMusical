@@ -4,8 +4,10 @@ The layered graph layout engine of [SplashTheMusical](https://github.com/ipjohns
 layout `elk`. It is derived from the layered algorithm of the [Eclipse Layout Kernel](https://github.com/eclipse-elk/elk)
 (ELK) 0.12.1, the version the elkjs that mermaid.js uses is built from.
 
-The package has no public API. `SplashTheMusical` references it, so a host that installs `SplashTheMusical` gets the
-engine without registering anything:
+Its one public type is `RrkElkEngine`, an `IElkLayoutEngine` of `SplashTheMusical.Layout`, which lays out an ELK graph
+with mermaid's option keys and writes the coordinates into it. `SplashTheMusical` references the package and makes
+`RrkElkEngine` its default ELK engine, so a host that installs `SplashTheMusical` gets the engine without registering
+anything:
 
 ```bash
 dotnet add package SplashTheMusical --prerelease

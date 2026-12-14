@@ -76,7 +76,7 @@ internal sealed class ElkGraph
 	public IReadOnlyList<FlowEdge> LayoutEdges { get; init; } = [];
 
 	/// <summary>
-	/// The node's id in the layered engine's graph and result: its <see cref="ElkGraphNode.Id"/>, or the id made for it
+	/// The node's id in the graph and result of the ELK engine: its <see cref="ElkGraphNode.Id"/>, or the id made for it
 	/// when an earlier node of the tree has that id. ELK lays out a namespace and a class of one id as two nodes, where
 	/// the engine wants an id each.
 	/// </summary>

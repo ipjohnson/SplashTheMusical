@@ -1,4 +1,4 @@
-using SplashTheMusical.Layout.Layered;
+using SplashTheMusical.Layout.Elk;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -44,19 +44,25 @@ internal sealed partial class FlowchartElk
 	private static void Call(ILayoutEngine engine, LayoutGraph graph, Checkpoint checkpoint)
 	{
 		checkpoint.Check();
-		using (var deadline = checkpoint.DeadlineSource())
-		{
-			try
-			{
-				engine.Layout(graph, deadline?.Token ?? checkpoint.CancellationToken);
-			}
-			catch (OperationCanceledException) when (deadline is { IsCancellationRequested: true } && !checkpoint.CancellationToken.IsCancellationRequested)
-			{
-				checkpoint.ThrowDeadline();
-			}
-		}
-
+		CallWithDeadline(checkpoint, token => engine.Layout(graph, token));
 		checkpoint.Check();
+	}
+
+	/// <summary>
+	/// Calls <paramref name="call"/> with the render's token, cancelled at the render's deadline too. A cancellation by the
+	/// deadline throws the deadline's <see cref="MermaidResourceLimitException"/>.
+	/// </summary>
+	private static void CallWithDeadline(Checkpoint checkpoint, Action<CancellationToken> call)
+	{
+		using var deadline = checkpoint.DeadlineSource();
+		try
+		{
+			call(deadline?.Token ?? checkpoint.CancellationToken);
+		}
+		catch (OperationCanceledException) when (deadline is { IsCancellationRequested: true } && !checkpoint.CancellationToken.IsCancellationRequested)
+		{
+			checkpoint.ThrowDeadline();
+		}
 	}
 
 	/// <summary>The graph as a host engine gets it, and the id of each group by its index.</summary>
@@ -202,12 +208,12 @@ internal sealed partial class FlowchartElk
 	}
 
 	/// <summary>
-	/// The engine's layout in the layered engine's shape, which <see cref="DrawPlaced"/> reads: each box from its
+	/// The engine's layout as an <see cref="ElkResult"/>, which <see cref="DrawPlaced"/> reads: each box from its
 	/// parent's corner, and each route and its labels from the corner of its ends' lowest common group, as ELK gives them.
 	/// </summary>
 	/// <param name="nodeCount">The number of nodes the host graph was built with.</param>
 	/// <param name="groupCount">The number of groups the host graph was built with.</param>
-	private static LayeredLayout HostResult(string name, ElkGraph graph, LayoutGraph host, Dictionary<string, int> groups, int nodeCount, int groupCount)
+	private static ElkResult HostResult(string name, ElkGraph graph, LayoutGraph host, Dictionary<string, int> groups, int nodeCount, int groupCount)
 	{
 		if (host.Nodes.Count != nodeCount || host.Groups.Count != groupCount || host.Edges.Count != graph.Edges.Count)
 		{
@@ -215,31 +221,31 @@ internal sealed partial class FlowchartElk
 		}
 
 		Finite(name, host.Width, host.Height, "the graph's size");
-		var corners = new LayeredPoint[host.Groups.Count];
+		var corners = new ElkPoint[host.Groups.Count];
 		for (var i = 0; i < corners.Length; i++)
 		{
 			var group = host.Groups[i];
 			Finite(name, group.X, group.Y, "the group " + group.Id);
 			Finite(name, group.Width, group.Height, "the group " + group.Id);
-			corners[i] = new LayeredPoint(group.X - (group.Width / 2), group.Y - (group.Height / 2));
+			corners[i] = new ElkPoint(group.X - (group.Width / 2), group.Y - (group.Height / 2));
 		}
 
-		var boxes = new Dictionary<string, LayeredBox>(StringComparer.Ordinal) { [RootId] = new LayeredBox(0, 0, host.Width, host.Height) };
+		var boxes = new Dictionary<string, ElkResultBox>(StringComparer.Ordinal) { [RootId] = new ElkResultBox(0, 0, host.Width, host.Height) };
 		for (var i = 0; i < corners.Length; i++)
 		{
 			var group = host.Groups[i];
 			var parent = group.Group >= 0 ? corners[group.Group] : default;
-			boxes[group.Id] = new LayeredBox(corners[i].X - parent.X, corners[i].Y - parent.Y, group.Width, group.Height);
+			boxes[group.Id] = new ElkResultBox(corners[i].X - parent.X, corners[i].Y - parent.Y, group.Width, group.Height);
 		}
 
 		foreach (var node in host.Nodes)
 		{
 			Finite(name, node.X, node.Y, "the node " + node.Id);
 			var parent = node.Group >= 0 ? corners[node.Group] : default;
-			boxes[node.Id] = new LayeredBox(node.X - (node.Width / 2) - parent.X, node.Y - (node.Height / 2) - parent.Y, node.Width, node.Height);
+			boxes[node.Id] = new ElkResultBox(node.X - (node.Width / 2) - parent.X, node.Y - (node.Height / 2) - parent.Y, node.Width, node.Height);
 		}
 
-		var routes = new Dictionary<string, LayeredRoute>(StringComparer.Ordinal);
+		var routes = new Dictionary<string, ElkResultRoute>(StringComparer.Ordinal);
 		for (var i = 0; i < graph.Edges.Count; i++)
 		{
 			var elk = graph.Edges[i];
@@ -267,11 +273,11 @@ internal sealed partial class FlowchartElk
 				last--;
 			}
 
-			var points = new LayeredPoint[last - first + 1];
+			var points = new ElkPoint[last - first + 1];
 			for (var j = 0; j < points.Length; j++)
 			{
 				var point = edge.Points[first + j];
-				points[j] = new LayeredPoint(point.X - origin.X, point.Y - origin.Y);
+				points[j] = new ElkPoint(point.X - origin.X, point.Y - origin.Y);
 			}
 
 			// The output step reverses the route of an edge the input step reversed.
@@ -280,18 +286,18 @@ internal sealed partial class FlowchartElk
 				Array.Reverse(points);
 			}
 
-			var labels = new LayeredBox[edge.Labels.Count];
+			var labels = new ElkResultBox[edge.Labels.Count];
 			for (var j = 0; j < labels.Length; j++)
 			{
 				var label = edge.Labels[j];
 				Finite(name, label.X, label.Y, "a label of the edge " + edge.Id);
-				labels[j] = new LayeredBox(label.X - (label.Width / 2) - origin.X, label.Y - (label.Height / 2) - origin.Y, label.Width, label.Height);
+				labels[j] = new ElkResultBox(label.X - (label.Width / 2) - origin.X, label.Y - (label.Height / 2) - origin.Y, label.Width, label.Height);
 			}
 
-			routes[elk.Id] = new LayeredRoute(container, points, labels);
+			routes[elk.Id] = new ElkResultRoute(container, points, labels);
 		}
 
-		return new LayeredLayout(boxes, routes);
+		return new ElkResult(boxes, routes);
 	}
 
 	/// <summary>The box of an edge's end by its centre: the node's, or the group's.</summary>

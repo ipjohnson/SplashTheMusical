@@ -10,7 +10,6 @@
     <CheckForOverflowUnderflow Condition="'$(Configuration)' != 'Release'">true</CheckForOverflowUnderflow>
   </PropertyGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="SplashTheMusical" />
     <InternalsVisibleTo Include="SplashTheMusical.Tests" />
     <InternalsVisibleTo Include="SplashTheMusical.Conformance" />
     <InternalsVisibleTo Include="SplashTheMusical.Benchmarks" />

@@ -56,7 +56,7 @@ public sealed partial class StmFactsProvider : IFactsProvider
 	private static readonly Mermaid DefaultStm = new(new MermaidOptions { SiteConfig = OracleSite, Limits = ResourceLimits.Unlimited });
 
 	private readonly Mermaid _stm;
-	private readonly Func<ElkGraph, Layout.Layered.LayeredLayout>? _elk;
+	private readonly Func<ElkGraph, ElkResult>? _elk;
 
 	public StmFactsProvider()
 		: this(DefaultStm) { }
@@ -71,7 +71,7 @@ public sealed partial class StmFactsProvider : IFactsProvider
 	/// place of the engine's, which <paramref name="stm"/>'s modules of those types also draw, or null for each
 	/// module's own layout.
 	/// </param>
-	internal StmFactsProvider(Mermaid stm, Func<ElkGraph, Layout.Layered.LayeredLayout>? elk)
+	internal StmFactsProvider(Mermaid stm, Func<ElkGraph, ElkResult>? elk)
 	{
 		_stm = stm;
 		_elk = elk;

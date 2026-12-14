@@ -1,6 +1,7 @@
 using SplashTheMusical.Config;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Layout;
+using SplashTheMusical.Layout.Elk;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Text;
@@ -92,6 +93,9 @@ public sealed class DiagramRenderContext
 
 	/// <summary>The token and the deadline of the call.</summary>
 	internal Checkpoint Checkpoint { get; }
+
+	/// <summary>The engine the graph diagrams lay out <c>elk</c> and <c>elk.box</c> with. Default: <see cref="DefaultElkEngine.Instance"/>.</summary>
+	internal IElkLayoutEngine ElkEngine { get; init; } = DefaultElkEngine.Instance;
 
 	/// <summary>
 	/// The buffers the call rented from its <see cref="MermaidBufferPool"/>, or <c>null</c> when it has none, such as for

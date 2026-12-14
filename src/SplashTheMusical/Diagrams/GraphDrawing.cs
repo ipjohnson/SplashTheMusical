@@ -1,6 +1,5 @@
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Dagre;
-using SplashTheMusical.Layout.Layered;
 
 namespace SplashTheMusical.Diagrams;
 
@@ -13,7 +12,7 @@ internal static class GraphDrawing
 {
 	/// <summary>
 	/// The drawing of the layout data: with a host's <see cref="ILayoutEngine"/> that answers to the <c>layout</c>
-	/// config, through <see cref="FlowchartElk.LayOutWith"/>, or through mermaid.js's ELK glue with the layered engine,
+	/// config, through <see cref="FlowchartElk.LayOutWith"/>, or through mermaid.js's ELK glue with the context's <see cref="DiagramRenderContext.ElkEngine"/>,
 	/// or with <paramref name="elk"/> when it is given, or through the dagre port with the spacings.
 	/// </summary>
 	/// <param name="elk">The layout of the graph mermaid.js gives ELK, which takes the engine's place, or null.</param>
@@ -27,7 +26,7 @@ internal static class GraphDrawing
 		double nodeSpacing,
 		double rankSpacing,
 		DiagramRenderContext context,
-		Func<ElkGraph, LayeredLayout>? elk = null)
+		Func<ElkGraph, ElkResult>? elk = null)
 	{
 		var root = Lay(measure, painter, nodes, edges, direction, nodeSpacing, rankSpacing, context, elk);
 		if (context.Look.SeparateEdgeLabels)
@@ -47,7 +46,7 @@ internal static class GraphDrawing
 		double nodeSpacing,
 		double rankSpacing,
 		DiagramRenderContext context,
-		Func<ElkGraph, LayeredLayout>? elk)
+		Func<ElkGraph, ElkResult>? elk)
 	{
 		var config = context.Config;
 		if (elk is null && GraphLayoutChoice.HostEngine(config.Layout, context) is { } host)
@@ -77,10 +76,10 @@ internal static class GraphDrawing
 	}
 
 	/// <summary>
-	/// The layered engine as the layout of <paramref name="layout"/>, or null for the dagre port. A warning of the
+	/// The context's ELK engine as the layout of <paramref name="layout"/>, or null for the dagre port. A warning of the
 	/// choice goes to the render's diagnostics.
 	/// </summary>
-	public static Func<ElkGraph, LayeredLayout>? Choose(string? layout, DiagramRenderContext context)
+	public static Func<ElkGraph, ElkResult>? Choose(string? layout, DiagramRenderContext context)
 	{
 		var choice = GraphLayoutChoice.For(layout, context.Config.Elk);
 		if (choice.Warning is { } warning)
@@ -91,16 +90,17 @@ internal static class GraphDrawing
 		return choice.Engine == GraphLayoutEngine.Layered ? Engine(context) : null;
 	}
 
-	/// <summary>The layered engine under the render's limits, token and deadline, with its pooled scratch.</summary>
-	public static Func<ElkGraph, LayeredLayout> Engine(DiagramRenderContext context)
+	/// <summary>The context's <see cref="DiagramRenderContext.ElkEngine"/> under the render's limits, token and deadline, with its pooled scratch.</summary>
+	public static Func<ElkGraph, ElkResult> Engine(DiagramRenderContext context)
 	{
+		var engine = context.ElkEngine;
 		var scratch = context.Scratch?.Dagre;
 		return graph =>
 		{
 			// The engine does not expose its dummies, so the graph's nodes are counted, where the dagre port counts its own dummies too.
 			Parsing.ResourceGuard.NodesAfterLayout(graph.Nodes.Count + 1, context.Limits);
 			context.Checkpoint.Check();
-			var laid = FlowchartElk.LayOut(graph, scratch, context.LayoutCheck(), context.Look.LayeredSpacing);
+			var laid = FlowchartElk.LayOut(engine, graph, scratch, context.LayoutCheck(), context.Checkpoint, context.Look.LayeredSpacing);
 			context.Checkpoint.Check();
 			return laid;
 		};
