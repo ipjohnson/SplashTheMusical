@@ -16,16 +16,38 @@ internal static class SwimlaneLayering
 
 	public static List<string> SortedLocale(IEnumerable<string> ids)
 	{
-		var list = ids.ToList();
+		var list = new List<string>(ids);
 		JsSort.Sort(list, (a, b) => Compare(a, b));
 		return list;
 	}
 
 	public static List<string> SortedOrdinal(IEnumerable<string> ids)
 	{
-		var list = ids.ToList();
+		var list = new List<string>(ids);
 		list.Sort(string.CompareOrdinal);
 		return list;
+	}
+
+	public static List<List<string>> CopyLayers(List<List<string>> layering)
+	{
+		var layers = new List<List<string>>(layering.Count);
+		foreach (var layer in layering)
+		{
+			layers.Add(new List<string>(layer));
+		}
+
+		return layers;
+	}
+
+	private static int MinRankBelow(List<string> successors, Dictionary<string, int> rankOf)
+	{
+		var min = rankOf.GetValueOrDefault(successors[0]) - 1;
+		for (var i = 1; i < successors.Count; i++)
+		{
+			min = Math.Min(min, rankOf.GetValueOrDefault(successors[i]) - 1);
+		}
+
+		return min;
 	}
 
 	/// <summary><c>buildInDegreeMap</c>, as the node ids in graph order and their in-degrees.</summary>
@@ -72,7 +94,16 @@ internal static class SwimlaneLayering
 	/// </summary>
 	private static List<string> SortedSources(PhaseGraph g, Dictionary<string, int> indeg)
 	{
-		var sorted = SortedLocale(indeg.Where(pair => pair.Value == 0).Select(pair => pair.Key));
+		var sources = new List<string>();
+		foreach (var pair in indeg)
+		{
+			if (pair.Value == 0)
+			{
+				sources.Add(pair.Key);
+			}
+		}
+
+		var sorted = SortedLocale(sources);
 		var linked = new HashSet<string>(StringComparer.Ordinal);
 		foreach (var e in g.Edges)
 		{
@@ -81,9 +112,23 @@ internal static class SwimlaneLayering
 		}
 
 		bool Unconnected(string id) => !linked.Contains(id) && !g.IsGroup(id);
-		var unconnected = indeg.Keys.Where(id => indeg[id] == 0 && Unconnected(id)).ToList();
+		var unconnected = new List<string>();
+		foreach (var pair in indeg)
+		{
+			if (pair.Value == 0 && Unconnected(pair.Key))
+			{
+				unconnected.Add(pair.Key);
+			}
+		}
+
 		var next = 0;
-		return sorted.Select(id => Unconnected(id) ? unconnected[next++] : id).ToList();
+		var result = new List<string>(sorted.Count);
+		foreach (var id in sorted)
+		{
+			result.Add(Unconnected(id) ? unconnected[next++] : id);
+		}
+
+		return result;
 	}
 
 	/// <summary><c>topoSortIfAcyclic</c>: Kahn's order with the queue kept in ordinal order, or null on a cycle.</summary>
@@ -251,17 +296,28 @@ internal static class SwimlaneLayering
 		}
 
 		var inDegree = InDegrees(gn);
-		foreach (var v in gn.Nodes.Where(v => inDegree.GetValueOrDefault(v) == 0).Concat(gn.Nodes.Where(v => inDegree.GetValueOrDefault(v) != 0)))
+		foreach (var v in gn.Nodes)
 		{
-			if (color[v] == 0)
+			if (inDegree.GetValueOrDefault(v) == 0 && color[v] == 0)
 			{
 				Dfs(v);
 			}
 		}
 
-		var edges = gn.Edges
-			.Select(e => reversed.Contains($"{e.Id}:{e.Src}->{e.Dst}") ? new PhaseEdge(e.Id, e.Dst, e.Src, e.Ref) : e)
-			.ToList();
+		foreach (var v in gn.Nodes)
+		{
+			if (inDegree.GetValueOrDefault(v) != 0 && color[v] == 0)
+			{
+				Dfs(v);
+			}
+		}
+
+		var edges = new List<PhaseEdge>(gn.Edges.Count);
+		foreach (var e in gn.Edges)
+		{
+			edges.Add(reversed.Contains($"{e.Id}:{e.Src}->{e.Dst}") ? new PhaseEdge(e.Id, e.Dst, e.Src, e.Ref) : e);
+		}
+
 		return new PhaseGraph
 		{
 			Nodes = [.. gn.Nodes],
@@ -319,7 +375,8 @@ internal static class SwimlaneLayering
 		var rankOf = new Dictionary<string, int>(LongestPath(g, optimizeRanksByCrossings), StringComparer.Ordinal);
 		var (preds, succs) = Neighbours(g);
 		var order = TopologicalOrder(g) ?? [.. g.Nodes];
-		var revOrder = Enumerable.Reverse(order).ToList();
+		var revOrder = new List<string>(order);
+		revOrder.Reverse();
 
 		int ClampFeasible(string v, int desired)
 		{
@@ -330,7 +387,7 @@ internal static class SwimlaneLayering
 			}
 
 			var s = succs.GetValueOrDefault(v) ?? [];
-			var ub = s.Count > 0 ? s.Min(w => rankOf.GetValueOrDefault(w) - 1) : Math.Max(lb, desired);
+			var ub = s.Count > 0 ? MinRankBelow(s, rankOf) : Math.Max(lb, desired);
 			return Math.Min(Math.Max(desired, lb), ub);
 		}
 
@@ -347,8 +404,30 @@ internal static class SwimlaneLayering
 				}
 
 				double own = rankOf.GetValueOrDefault(v);
-				var predAvg = ps.Count > 0 ? ps.Aggregate(0.0, (a, u) => a + rankOf.GetValueOrDefault(u) + 1) / ps.Count : own;
-				var succAvg = ss.Count > 0 ? ss.Aggregate(0.0, (a, w) => a + rankOf.GetValueOrDefault(w) - 1) / ss.Count : own;
+				var predAvg = own;
+				if (ps.Count > 0)
+				{
+					var sum = 0.0;
+					foreach (var u in ps)
+					{
+						sum = sum + rankOf.GetValueOrDefault(u) + 1;
+					}
+
+					predAvg = sum / ps.Count;
+				}
+
+				var succAvg = own;
+				if (ss.Count > 0)
+				{
+					var sum = 0.0;
+					foreach (var w in ss)
+					{
+						sum = sum + rankOf.GetValueOrDefault(w) - 1;
+					}
+
+					succAvg = sum / ss.Count;
+				}
+
 				var desired = (int)JsMath.Round((predAvg + succAvg) / 2);
 				var clamped = ClampFeasible(v, desired);
 				if (!rankOf.TryGetValue(v, out var current) || clamped != current)
@@ -390,7 +469,7 @@ internal static class SwimlaneLayering
 			var s = succs.GetValueOrDefault(v) ?? [];
 			if (s.Count > 0)
 			{
-				var ub = s.Min(w => rankOf.GetValueOrDefault(w) - 1);
+				var ub = MinRankBelow(s, rankOf);
 				if (rankOf.GetValueOrDefault(v) > ub)
 				{
 					rankOf[v] = ub;
@@ -425,7 +504,13 @@ internal static class SwimlaneLayering
 			}
 			else
 			{
-				rankOf[v] = inc.Max(e => rankOf.GetValueOrDefault(e.Src) + 1);
+				var max = rankOf.GetValueOrDefault(inc[0].Src) + 1;
+				for (var i = 1; i < inc.Count; i++)
+				{
+					max = Math.Max(max, rankOf.GetValueOrDefault(inc[i].Src) + 1);
+				}
+
+				rankOf[v] = max;
 			}
 		}
 
@@ -439,7 +524,7 @@ internal static class SwimlaneLayering
 	public static (List<List<string>> Layers, PhaseGraph WithDummies) MakeProper(List<List<string>> layering, Dictionary<string, int> rankOf, PhaseGraph gAcyclic)
 	{
 		var g = PhaseGraph.Normalize(gAcyclic);
-		var layers = layering.Select(l => l.ToList()).ToList();
+		var layers = CopyLayers(layering);
 		var nodeById = new Dictionary<string, SwimlaneNode>(g.NodeById, StringComparer.Ordinal);
 		var dummies = new List<string>();
 		var dummySeq = 0;
@@ -459,7 +544,7 @@ internal static class SwimlaneLayering
 			return id;
 		}
 
-		var sorted = g.Edges.ToList();
+		var sorted = new List<PhaseEdge>(g.Edges);
 		JsSort.Sort(sorted, (a, b) => a.Id == b.Id ? a.Src == b.Src ? Compare(a.Dst, b.Dst) : Compare(a.Src, b.Src) : Compare(a.Id, b.Id));
 
 		var edges = new List<PhaseEdge>();
@@ -485,7 +570,14 @@ internal static class SwimlaneLayering
 		}
 
 		var known = new HashSet<string>(g.Nodes, StringComparer.Ordinal);
-		var nodes = g.Nodes.Concat(dummies.Where(id => !known.Contains(id))).ToList();
+		var nodes = new List<string>(g.Nodes);
+		foreach (var id in dummies)
+		{
+			if (!known.Contains(id))
+			{
+				nodes.Add(id);
+			}
+		}
 		var withDummies = new PhaseGraph
 		{
 			Nodes = nodes,

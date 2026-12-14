@@ -149,7 +149,7 @@ internal static class FcoseSpectral
 			}
 
 			var children = graph.Children(i);
-			while (!children.Any(c => !graph.IsParent(c)))
+			while (!HasLeaf(graph, children))
 			{
 				children = graph.Children(children[0]);
 			}
@@ -195,7 +195,14 @@ internal static class FcoseSpectral
 			var neighbors = new int[nodeSize][];
 			for (var i = 0; i < nodeSize; i++)
 			{
-				neighbors[i] = [.. neighborhood[i].Select(id => nodeIndexes.TryGetValue(id, out var at) && at < nodeSize ? at : -1)];
+				var ids = neighborhood[i];
+				var row = new int[ids.Count];
+				for (var j = 0; j < ids.Count; j++)
+				{
+					row[j] = nodeIndexes.TryGetValue(ids[j], out var at) && at < nodeSize ? at : -1;
+				}
+
+				neighbors[i] = row;
 			}
 
 			var (xs, ys) = Spectral(neighbors, options, random, check);
@@ -283,6 +290,19 @@ internal static class FcoseSpectral
 		return roots;
 	}
 
+	private static bool HasLeaf(FcoseGraph graph, int[] nodes)
+	{
+		foreach (var node in nodes)
+		{
+			if (!graph.IsParent(node))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	/// <summary>
 	/// <c>connectComponents</c> with a <c>dummyNodes</c> map: walks the components of the top-most nodes, and when there
 	/// are two or more adds a dummy node joined to the node with the fewest edges of each.
@@ -353,7 +373,16 @@ internal static class FcoseSpectral
 					top[node] = false;
 				}
 
-				topMostNodes = [.. topMostNodes.Where(n => top[n])];
+				var stillTop = new List<int>(topMostNodes.Count);
+				foreach (var n in topMostNodes)
+				{
+					if (top[n])
+					{
+						stillTop.Add(n);
+					}
+				}
+
+				topMostNodes = stillTop;
 				visitedTopMostNodes.Clear();
 				count++;
 			}
