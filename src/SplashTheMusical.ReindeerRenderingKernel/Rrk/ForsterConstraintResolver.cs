@@ -118,6 +118,8 @@ internal sealed class ForsterConstraintResolver
 	/// </summary>
 	public void ProcessConstraints(RrkLists lists, int nodes)
 	{
+		if (!HasConstraints(lists, nodes))
+			return;
 		_groupLists.Reset();
 		_groupCount = _stateCount;
 		_groupNodesUsed = _stateCount;
@@ -143,6 +145,27 @@ internal sealed class ForsterConstraintResolver
 				HasBarycenter[state] = HasBarycenter[first];
 			}
 		}
+	}
+
+	/// <summary>
+	/// Whether a node of the layer has a successor constraint. Without one no constraint is violated, every group keeps its
+	/// one node, and writing the nodes back leaves the layer and the barycenters as they are.
+	/// </summary>
+	private bool HasConstraints(RrkLists lists, int nodes)
+	{
+		var model = _model;
+		var modelLists = model.Lists;
+		var layerNodesStart = lists.Start(nodes);
+		var layerNodesCount = lists.Count(nodes);
+		var layerNodes = lists.Items.AsSpan(layerNodesStart, layerNodesCount);
+		for (var i = 0; i < layerNodes.Length; i++)
+		{
+			var successors = model.InLayerSuccessors(layerNodes[i]);
+			if (successors >= 0 && modelLists.Count(successors) > 0)
+				return true;
+		}
+
+		return false;
 	}
 
 	private void BuildConstraintsGraph(int groups)
