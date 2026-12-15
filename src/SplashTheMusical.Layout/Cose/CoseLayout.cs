@@ -885,7 +885,7 @@ internal sealed class CoseLayout
 			}
 
 			var exponent = JsMath.Log(100 * (_initialCoolingFactor - _finalTemperature)) / JsMath.Log(_maxCoolingCycle);
-			var power = _options.NodeMath ? JsMath.Pow(_coolingCycle, exponent) : Math.Pow(_coolingCycle, exponent);
+			var power = _options.NodeMath ? JsMath.Pow(_coolingCycle, exponent) : JsMath.ChromiumPow(_coolingCycle, exponent);
 			_coolingFactor = Math.Max(_initialCoolingFactor - power / 100 * _coolingAdjuster, _finalTemperature);
 		}
 

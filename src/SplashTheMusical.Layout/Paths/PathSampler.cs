@@ -11,7 +11,9 @@ namespace SplashTheMusical.Layout.Paths;
 internal sealed class PathSampler
 {
 	/// <summary>The chords a curve or an arc is measured as.</summary>
-	public const int Pieces = 256;
+	public const int Pieces = ArcSteps * ArcSteps;
+
+	private const int ArcSteps = 16;
 
 	private readonly List<PathPoint> _points = [];
 
@@ -259,7 +261,7 @@ internal sealed class PathSampler
 		}
 
 		var phi = rotation * Math.PI / 180;
-		var (cos, sin) = (Math.Cos(phi), Math.Sin(phi));
+		var (cos, sin) = (JsMath.Cos(phi), JsMath.Sin(phi));
 		var dx = (from.X - to.X) / 2;
 		var dy = (from.Y - to.Y) / 2;
 		var x1 = (cos * dx) + (sin * dy);
@@ -278,8 +280,8 @@ internal sealed class PathSampler
 		var cy1 = -factor * ry * x1 / rx;
 		var cx = (cos * cx1) - (sin * cy1) + ((from.X + to.X) / 2);
 		var cy = (sin * cx1) + (cos * cy1) + ((from.Y + to.Y) / 2);
-		var theta = Math.Atan2((y1 - cy1) / ry, (x1 - cx1) / rx);
-		var end = Math.Atan2((-y1 - cy1) / ry, (-x1 - cx1) / rx);
+		var theta = JsMath.Atan2((y1 - cy1) / ry, (x1 - cx1) / rx);
+		var end = JsMath.Atan2((-y1 - cy1) / ry, (-x1 - cx1) / rx);
 		var delta = end - theta;
 		if (sweep && delta < 0)
 		{
@@ -290,12 +292,31 @@ internal sealed class PathSampler
 			delta -= 2 * Math.PI;
 		}
 
-		for (var i = 1; i <= Pieces; i++)
+		// The angle of piece i = ArcSteps a + b is an anchor, theta + delta a / ArcSteps, plus an offset, delta b / Pieces.
+		// Its cosine and sine come from theirs by angle addition, so an arc takes 2 ArcSteps cosines and sines and not
+		// Pieces of them.
+		Span<double> offsetCos = stackalloc double[ArcSteps];
+		Span<double> offsetSin = stackalloc double[ArcSteps];
+		for (var b = 0; b < ArcSteps; b++)
 		{
-			var angle = theta + (delta * i / Pieces);
-			var (ex, ey) = (rx * Math.Cos(angle), ry * Math.Sin(angle));
-			Add(i == Pieces ? to : new PathPoint((cos * ex) - (sin * ey) + cx, (sin * ex) + (cos * ey) + cy), drawn: true);
+			var offset = delta * b / Pieces;
+			offsetCos[b] = JsMath.Cos(offset);
+			offsetSin[b] = JsMath.Sin(offset);
 		}
+
+		for (var a = 0; a < ArcSteps; a++)
+		{
+			var anchor = theta + (delta * a / ArcSteps);
+			var (anchorCos, anchorSin) = (JsMath.Cos(anchor), JsMath.Sin(anchor));
+			for (var b = a == 0 ? 1 : 0; b < ArcSteps; b++)
+			{
+				var ex = rx * ((anchorCos * offsetCos[b]) - (anchorSin * offsetSin[b]));
+				var ey = ry * ((anchorSin * offsetCos[b]) + (anchorCos * offsetSin[b]));
+				Add(new PathPoint((cos * ex) - (sin * ey) + cx, (sin * ex) + (cos * ey) + cy), drawn: true);
+			}
+		}
+
+		Add(to, drawn: true);
 	}
 
 	private static void SkipSeparators(ReadOnlySpan<char> span, ref int at)

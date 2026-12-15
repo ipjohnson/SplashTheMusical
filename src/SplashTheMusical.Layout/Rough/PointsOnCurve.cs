@@ -1,3 +1,5 @@
+using SplashTheMusical.Layout.Paths;
+
 namespace SplashTheMusical.Layout.Rough;
 
 /// <summary>
@@ -45,7 +47,7 @@ internal static class PointsOnCurve
 
 	private static double Distance(RoughPoint p1, RoughPoint p2) => Math.Sqrt(DistanceSq(p1, p2));
 
-	private static double DistanceSq(RoughPoint p1, RoughPoint p2) => Math.Pow(p1.X - p2.X, 2) + Math.Pow(p1.Y - p2.Y, 2);
+	private static double DistanceSq(RoughPoint p1, RoughPoint p2) => JsMath.Pow(p1.X - p2.X, 2) + JsMath.Pow(p1.Y - p2.Y, 2);
 
 	private static double DistanceToSegmentSq(RoughPoint p, RoughPoint v, RoughPoint w)
 	{

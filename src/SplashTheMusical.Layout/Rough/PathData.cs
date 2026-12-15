@@ -1,5 +1,6 @@
 using System.Globalization;
 using SplashTheMusical.Layout.Paths;
+using SplashTheMusical.Layout.Rough.Fill;
 
 namespace SplashTheMusical.Layout.Rough;
 
@@ -208,8 +209,11 @@ internal static class PathData
 		return output;
 	}
 
-	/// <summary><c>normalize</c>: absolute segments as <c>M</c>, <c>L</c>, <c>C</c> and <c>Z</c> only.</summary>
-	public static List<PathSegment> Normalize(List<PathSegment> segments)
+	/// <summary>
+	/// <c>normalize</c>: absolute segments as <c>M</c>, <c>L</c>, <c>C</c> and <c>Z</c> only. An arc's sines and cosines
+	/// are Node's when <paramref name="nodeMath"/> is true and Chromium's otherwise, as <see cref="RoughOptions.NodeMath"/> says.
+	/// </summary>
+	public static List<PathSegment> Normalize(List<PathSegment> segments, bool nodeMath)
 	{
 		var output = new List<PathSegment>(segments.Count);
 		var lastType = '\0';
@@ -312,7 +316,7 @@ internal static class PathData
 						}
 						else if (cx != x || cy != y)
 						{
-							foreach (var curve in ArcToCubicCurves(cx, cy, x, y, r1, r2, angle, largeArcFlag, sweepFlag))
+							foreach (var curve in ArcToCubicCurves(cx, cy, x, y, r1, r2, angle, largeArcFlag, sweepFlag, nodeMath))
 							{
 								output.Add(new('C', curve));
 							}
@@ -357,18 +361,18 @@ internal static class PathData
 		y,
 	];
 
-	private static (double X, double Y) Rotate(double x, double y, double angleRad) =>
-		(x * Math.Cos(angleRad) - y * Math.Sin(angleRad), x * Math.Sin(angleRad) + y * Math.Cos(angleRad));
+	private static (double X, double Y) Rotate(double x, double y, double angleRad, bool nodeMath) =>
+		(x * FillMath.Cos(angleRad, nodeMath) - y * FillMath.Sin(angleRad, nodeMath), x * FillMath.Sin(angleRad, nodeMath) + y * FillMath.Cos(angleRad, nodeMath));
 
 	/// <summary>JavaScript's truth of a number: neither 0 nor NaN.</summary>
 	private static bool Truthy(double value) => value != 0 && !double.IsNaN(value);
 
 	private static List<double[]> ArcToCubicCurves(
-		double x1, double y1, double x2, double y2, double r1, double r2, double angle, double largeArcFlag, double sweepFlag)
+		double x1, double y1, double x2, double y2, double r1, double r2, double angle, double largeArcFlag, double sweepFlag, bool nodeMath)
 	{
 		var angleRad = Math.PI * angle / 180;
-		(x1, y1) = Rotate(x1, y1, -angleRad);
-		(x2, y2) = Rotate(x2, y2, -angleRad);
+		(x1, y1) = Rotate(x1, y1, -angleRad, nodeMath);
+		(x2, y2) = Rotate(x2, y2, -angleRad, nodeMath);
 		var x = (x1 - x2) / 2;
 		var y = (y1 - y2) / 2;
 		var h = x * x / (r1 * r1) + y * y / (r2 * r2);
@@ -387,8 +391,8 @@ internal static class PathData
 		var k = sign * Math.Sqrt(Math.Abs(left / right));
 		var cx = k * r1 * y / r2 + (x1 + x2) / 2;
 		var cy = k * -r2 * x / r1 + (y1 + y2) / 2;
-		var f1 = Math.Asin(ToFixed9((y1 - cy) / r2));
-		var f2 = Math.Asin(ToFixed9((y2 - cy) / r2));
+		var f1 = JsMath.Asin(ToFixed9((y1 - cy) / r2));
+		var f2 = JsMath.Asin(ToFixed9((y2 - cy) / r2));
 		if (x1 < cx)
 		{
 			f1 = Math.PI - f1;
@@ -420,13 +424,13 @@ internal static class PathData
 		}
 
 		var points = new List<(double X, double Y)>();
-		ArcPoints(x1, y1, x2, y2, r1, r2, sweepFlag, f1, f2, cx, cy, points);
+		ArcPoints(x1, y1, x2, y2, r1, r2, sweepFlag, f1, f2, cx, cy, nodeMath, points);
 		var curves = new List<double[]>(points.Count / 3);
 		for (var i = 0; i < points.Count; i += 3)
 		{
-			var a = Rotate(points[i].X, points[i].Y, angleRad);
-			var b = Rotate(points[i + 1].X, points[i + 1].Y, angleRad);
-			var c = Rotate(points[i + 2].X, points[i + 2].Y, angleRad);
+			var a = Rotate(points[i].X, points[i].Y, angleRad, nodeMath);
+			var b = Rotate(points[i + 1].X, points[i + 1].Y, angleRad, nodeMath);
+			var c = Rotate(points[i + 2].X, points[i + 2].Y, angleRad, nodeMath);
 			curves.Add([a.X, a.Y, b.X, b.Y, c.X, c.Y]);
 		}
 
@@ -439,7 +443,7 @@ internal static class PathData
 	/// </summary>
 	private static void ArcPoints(
 		double x1, double y1, double x2, double y2, double r1, double r2, double sweepFlag, double f1, double f2, double cx, double cy,
-		List<(double X, double Y)> points)
+		bool nodeMath, List<(double X, double Y)> points)
 	{
 		var rest = new List<(double X, double Y)>();
 		var df = f2 - f1;
@@ -451,17 +455,17 @@ internal static class PathData
 			f2 = Truthy(sweepFlag) && f2 > f1
 				? f1 + Math.PI * 120 / 180 * 1
 				: f1 + Math.PI * 120 / 180 * -1;
-			x2 = cx + r1 * Math.Cos(f2);
-			y2 = cy + r2 * Math.Sin(f2);
-			ArcPoints(x2, y2, x2Old, y2Old, r1, r2, sweepFlag, f2, f2Old, cx, cy, rest);
+			x2 = cx + r1 * FillMath.Cos(f2, nodeMath);
+			y2 = cy + r2 * FillMath.Sin(f2, nodeMath);
+			ArcPoints(x2, y2, x2Old, y2Old, r1, r2, sweepFlag, f2, f2Old, cx, cy, nodeMath, rest);
 		}
 
 		df = f2 - f1;
-		var c1 = Math.Cos(f1);
-		var s1 = Math.Sin(f1);
-		var c2 = Math.Cos(f2);
-		var s2 = Math.Sin(f2);
-		var t = Math.Tan(df / 4);
+		var c1 = FillMath.Cos(f1, nodeMath);
+		var s1 = FillMath.Sin(f1, nodeMath);
+		var c2 = FillMath.Cos(f2, nodeMath);
+		var s2 = FillMath.Sin(f2, nodeMath);
+		var t = JsMath.Tan(df / 4);
 		var hx = 4.0 / 3 * r1 * t;
 		var hy = 4.0 / 3 * r2 * t;
 		var m2X = x1 + hx * s1;

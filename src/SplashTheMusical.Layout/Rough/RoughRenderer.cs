@@ -1,3 +1,4 @@
+using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Layout.Rough.Fill;
 
 namespace SplashTheMusical.Layout.Rough;
@@ -92,7 +93,7 @@ internal static class RoughRenderer
 
 	public static RoughEllipseParams GenerateEllipseParams(double width, double height, RoughOptions o)
 	{
-		var psq = Math.Sqrt(Math.PI * 2 * Math.Sqrt((Math.Pow(width / 2, 2) + Math.Pow(height / 2, 2)) / 2));
+		var psq = Math.Sqrt(Math.PI * 2 * Math.Sqrt((JsMath.Pow(width / 2, 2) + JsMath.Pow(height / 2, 2)) / 2));
 		var stepCount = Math.Ceiling(Math.Max(o.CurveStepCount, o.CurveStepCount / Math.Sqrt(200) * psq));
 		var increment = Math.PI * 2 / stepCount;
 		var rx = Math.Abs(width / 2);
@@ -165,10 +166,10 @@ internal static class RoughRenderer
 		var points = new List<RoughPoint>();
 		for (var angle = strt; angle <= stp; angle += increment)
 		{
-			points.Add(new(cx + rx * Math.Cos(angle), cy + ry * Math.Sin(angle)));
+			points.Add(new(cx + rx * FillMath.Cos(angle, o.NodeMath), cy + ry * FillMath.Sin(angle, o.NodeMath)));
 		}
 
-		points.Add(new(cx + rx * Math.Cos(stp), cy + ry * Math.Sin(stp)));
+		points.Add(new(cx + rx * FillMath.Cos(stp, o.NodeMath), cy + ry * FillMath.Sin(stp, o.NodeMath)));
 		points.Add(new(cx, cy));
 		return PatternFillPolygons([points], o);
 	}
@@ -232,13 +233,13 @@ internal static class RoughRenderer
 		{
 			if (roughClosure)
 			{
-				DoubleLine(cx, cy, cx + rx * Math.Cos(strt), cy + ry * Math.Sin(strt), o, false, ops);
-				DoubleLine(cx, cy, cx + rx * Math.Cos(stp), cy + ry * Math.Sin(stp), o, false, ops);
+				DoubleLine(cx, cy, cx + rx * FillMath.Cos(strt, o.NodeMath), cy + ry * FillMath.Sin(strt, o.NodeMath), o, false, ops);
+				DoubleLine(cx, cy, cx + rx * FillMath.Cos(stp, o.NodeMath), cy + ry * FillMath.Sin(stp, o.NodeMath), o, false, ops);
 			}
 			else
 			{
 				ops.Add(RoughOp.LineTo(cx, cy));
-				ops.Add(RoughOp.LineTo(cx + rx * Math.Cos(strt), cy + ry * Math.Sin(strt)));
+				ops.Add(RoughOp.LineTo(cx + rx * FillMath.Cos(strt, o.NodeMath), cy + ry * FillMath.Sin(strt, o.NodeMath)));
 			}
 		}
 
@@ -247,7 +248,7 @@ internal static class RoughRenderer
 
 	/// <summary><c>svgPath</c> of a path's <c>d</c>.</summary>
 	public static RoughOpSet SvgPath(string path, RoughOptions o) =>
-		SvgPath(PathData.Normalize(PathData.Absolutize(PathData.Parse(path))), o);
+		SvgPath(PathData.Normalize(PathData.Absolutize(PathData.Parse(path)), o.NodeMath), o);
 
 	/// <summary><c>svgPath</c> of a path already normalized by <see cref="PathData.Normalize"/>: each line and closing line as a double line, and each cubic curve as two rough curves.</summary>
 	public static RoughOpSet SvgPath(List<PathSegment> normalized, RoughOptions o)
@@ -310,7 +311,7 @@ internal static class RoughRenderer
 	/// <summary><c>_line</c>, its ops added to <paramref name="ops"/>.</summary>
 	private static void LineOps(double x1, double y1, double x2, double y2, RoughOptions o, bool move, bool overlay, List<RoughOp> ops)
 	{
-		var lengthSq = Math.Pow(x1 - x2, 2) + Math.Pow(y1 - y2, 2);
+		var lengthSq = JsMath.Pow(x1 - x2, 2) + JsMath.Pow(y1 - y2, 2);
 		var length = Math.Sqrt(lengthSq);
 		var roughnessGain = length < 200 ? 1
 			: length > 500 ? 0.4
@@ -436,42 +437,42 @@ internal static class RoughRenderer
 		if (o.Roughness == 0)
 		{
 			increment /= 4;
-			allPoints.Add(new(cx + rx * Math.Cos(-increment), cy + ry * Math.Sin(-increment)));
+			allPoints.Add(new(cx + rx * FillMath.Cos(-increment, o.NodeMath), cy + ry * FillMath.Sin(-increment, o.NodeMath)));
 			for (var angle = 0.0; angle <= Tau; angle += increment)
 			{
-				var p = new RoughPoint(cx + rx * Math.Cos(angle), cy + ry * Math.Sin(angle));
+				var p = new RoughPoint(cx + rx * FillMath.Cos(angle, o.NodeMath), cy + ry * FillMath.Sin(angle, o.NodeMath));
 				corePoints?.Add(p);
 				allPoints.Add(p);
 			}
 
-			allPoints.Add(new(cx + rx * Math.Cos(0), cy + ry * Math.Sin(0)));
-			allPoints.Add(new(cx + rx * Math.Cos(increment), cy + ry * Math.Sin(increment)));
+			allPoints.Add(new(cx + rx * FillMath.Cos(0, o.NodeMath), cy + ry * FillMath.Sin(0, o.NodeMath)));
+			allPoints.Add(new(cx + rx * FillMath.Cos(increment, o.NodeMath), cy + ry * FillMath.Sin(increment, o.NodeMath)));
 		}
 		else
 		{
 			var radOffset = OffsetOpt(0.5, o) - Math.PI / 2;
 			allPoints.Add(new(
-				OffsetOpt(offset, o) + cx + 0.9 * rx * Math.Cos(radOffset - increment),
-				OffsetOpt(offset, o) + cy + 0.9 * ry * Math.Sin(radOffset - increment)));
+				OffsetOpt(offset, o) + cx + 0.9 * rx * FillMath.Cos(radOffset - increment, o.NodeMath),
+				OffsetOpt(offset, o) + cy + 0.9 * ry * FillMath.Sin(radOffset - increment, o.NodeMath)));
 			var endAngle = Tau + radOffset - 0.01;
 			for (var angle = radOffset; angle < endAngle; angle += increment)
 			{
 				var p = new RoughPoint(
-					OffsetOpt(offset, o) + cx + rx * Math.Cos(angle),
-					OffsetOpt(offset, o) + cy + ry * Math.Sin(angle));
+					OffsetOpt(offset, o) + cx + rx * FillMath.Cos(angle, o.NodeMath),
+					OffsetOpt(offset, o) + cy + ry * FillMath.Sin(angle, o.NodeMath));
 				corePoints?.Add(p);
 				allPoints.Add(p);
 			}
 
 			allPoints.Add(new(
-				OffsetOpt(offset, o) + cx + rx * Math.Cos(radOffset + Tau + overlap * 0.5),
-				OffsetOpt(offset, o) + cy + ry * Math.Sin(radOffset + Tau + overlap * 0.5)));
+				OffsetOpt(offset, o) + cx + rx * FillMath.Cos(radOffset + Tau + overlap * 0.5, o.NodeMath),
+				OffsetOpt(offset, o) + cy + ry * FillMath.Sin(radOffset + Tau + overlap * 0.5, o.NodeMath)));
 			allPoints.Add(new(
-				OffsetOpt(offset, o) + cx + 0.98 * rx * Math.Cos(radOffset + overlap),
-				OffsetOpt(offset, o) + cy + 0.98 * ry * Math.Sin(radOffset + overlap)));
+				OffsetOpt(offset, o) + cx + 0.98 * rx * FillMath.Cos(radOffset + overlap, o.NodeMath),
+				OffsetOpt(offset, o) + cy + 0.98 * ry * FillMath.Sin(radOffset + overlap, o.NodeMath)));
 			allPoints.Add(new(
-				OffsetOpt(offset, o) + cx + 0.9 * rx * Math.Cos(radOffset + overlap * 0.5),
-				OffsetOpt(offset, o) + cy + 0.9 * ry * Math.Sin(radOffset + overlap * 0.5)));
+				OffsetOpt(offset, o) + cx + 0.9 * rx * FillMath.Cos(radOffset + overlap * 0.5, o.NodeMath),
+				OffsetOpt(offset, o) + cy + 0.9 * ry * FillMath.Sin(radOffset + overlap * 0.5, o.NodeMath)));
 		}
 
 		return allPoints;
@@ -482,15 +483,15 @@ internal static class RoughRenderer
 		var radOffset = strt + OffsetOpt(0.1, o);
 		var points = new List<RoughPoint>
 		{
-			new(OffsetOpt(offset, o) + cx + 0.9 * rx * Math.Cos(radOffset - increment), OffsetOpt(offset, o) + cy + 0.9 * ry * Math.Sin(radOffset - increment)),
+			new(OffsetOpt(offset, o) + cx + 0.9 * rx * FillMath.Cos(radOffset - increment, o.NodeMath), OffsetOpt(offset, o) + cy + 0.9 * ry * FillMath.Sin(radOffset - increment, o.NodeMath)),
 		};
 		for (var angle = radOffset; angle <= stp; angle += increment)
 		{
-			points.Add(new(OffsetOpt(offset, o) + cx + rx * Math.Cos(angle), OffsetOpt(offset, o) + cy + ry * Math.Sin(angle)));
+			points.Add(new(OffsetOpt(offset, o) + cx + rx * FillMath.Cos(angle, o.NodeMath), OffsetOpt(offset, o) + cy + ry * FillMath.Sin(angle, o.NodeMath)));
 		}
 
-		points.Add(new(cx + rx * Math.Cos(stp), cy + ry * Math.Sin(stp)));
-		points.Add(new(cx + rx * Math.Cos(stp), cy + ry * Math.Sin(stp)));
+		points.Add(new(cx + rx * FillMath.Cos(stp, o.NodeMath), cy + ry * FillMath.Sin(stp, o.NodeMath)));
+		points.Add(new(cx + rx * FillMath.Cos(stp, o.NodeMath), cy + ry * FillMath.Sin(stp, o.NodeMath)));
 		return CurveOps(points, o);
 	}
 }

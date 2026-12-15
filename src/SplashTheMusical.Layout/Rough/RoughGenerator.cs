@@ -123,7 +123,7 @@ internal static class RoughGenerator
 			return new RoughDrawable("path", paths, o);
 		}
 
-		var normalized = PathData.Normalize(PathData.Absolutize(PathData.Parse(CleanPath(d))));
+		var normalized = PathData.Normalize(PathData.Absolutize(PathData.Parse(CleanPath(d))), o.NodeMath);
 		var hasFill = Filled(o) && o.Fill != "transparent" && o.Fill != None;
 		var hasStroke = o.Stroke != None;
 		var simplified = o.Simplification != 0 && o.Simplification < 1;

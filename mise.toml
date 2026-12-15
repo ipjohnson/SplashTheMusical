@@ -121,6 +121,10 @@ run = [
   "node tools/oracle/cose-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/Cose/layouts.txt tests/SplashTheMusical.Tests/Fixtures/Cose/math.txt tests/SplashTheMusical.Tests/Fixtures/Cose/chromium-trig.txt",
 ]
 
+[tasks.math-fixture]
+description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/Math/asin-tan-log2.txt, V8's Math.asin, Math.tan and Math.log2"
+run = "node tools/oracle/math-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/Math/asin-tan-log2.txt"
+
 [tasks.trig-fixture]
 description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/Trig/large.txt, Node's Math.sin and Math.cos of arguments from 2^19 to the largest double"
 run = "node tools/oracle/trig-fixture.mjs tests/SplashTheMusical.Tests/Fixtures/Trig/large.txt"

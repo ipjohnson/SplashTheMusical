@@ -1,4 +1,5 @@
 using SplashTheMusical.Layout.Dagre;
+using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Layout.Swimlane;
 
@@ -432,7 +433,7 @@ internal static class SwimlaneMultitree
 			}
 		}
 
-		var maxLog = Math.Max(1, (int)Math.Ceiling(Math.Log2(Math.Max(1, n))) + 1);
+		var maxLog = Math.Max(1, (int)Math.Ceiling(JsMath.Log2(Math.Max(1, n))) + 1);
 		var up = new int[maxLog][];
 		up[0] = (int[])parentIdx.Clone();
 		for (var k = 1; k < maxLog; k++)

@@ -74,7 +74,7 @@ internal sealed record CoseOptions
 	/// Whether the layout takes <c>Math.pow</c>, <c>Math.sin</c> and <c>Math.cos</c> as Node 22's V8 computes them,
 	/// <see cref="JsMath.Pow"/>, <see cref="JsMath.Sin"/> and <see cref="JsMath.Cos"/>, in which
 	/// <c>tools/oracle/cose-fixture.mjs</c> records its layouts. When it is false, the default, the layout takes them as
-	/// Chromium 157's V8 computes them, where the oracle's mermaid.js runs: the platform's <c>pow</c>,
+	/// Chromium 157's V8 computes them, where the oracle's mermaid.js runs: <see cref="JsMath.ChromiumPow"/>,
 	/// <see cref="JsMath.ChromiumSin"/> and <see cref="JsMath.ChromiumCos"/>.
 	/// </summary>
 	public bool NodeMath { get; init; }

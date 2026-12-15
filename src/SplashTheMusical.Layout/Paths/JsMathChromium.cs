@@ -59,8 +59,8 @@ internal static partial class JsMath
 		3.7699876288159054e-33, 2.5870347832750324e-49,
 	];
 
-	/// <summary><c>Math.sin</c> as Chromium's V8 computes it, the correctly rounded sine.</summary>
-	public static double ChromiumSin(double x)
+	// The correctly rounded sine by the exact reduction and the double-double series, which ChromiumSin falls back on.
+	internal static double ChromiumSinExact(double x)
 	{
 		if (!double.IsFinite(x))
 		{
@@ -82,8 +82,8 @@ internal static partial class JsMath
 		};
 	}
 
-	/// <summary><c>Math.cos</c> as Chromium's V8 computes it, the correctly rounded cosine.</summary>
-	public static double ChromiumCos(double x)
+	// The correctly rounded cosine by the exact reduction and the double-double series, which ChromiumCos falls back on.
+	internal static double ChromiumCosExact(double x)
 	{
 		if (!double.IsFinite(x))
 		{
