@@ -4,18 +4,19 @@ namespace SplashTheMusical.Layout.Paths;
 /// The fast path of <see cref="ChromiumSin"/> and <see cref="ChromiumCos"/>, after Ziv's strategy. The argument is
 /// reduced by pi/2 to a double-double, and the series is summed with its first three terms in double-double arithmetic
 /// and the rest in doubles, to an error under 2^-62 of the result. When every value within the bound of
-/// <see cref="FastRelativeError"/> and <see cref="FastAbsoluteError"/> rounds to the same double, that double is the
+/// <see cref="FastRelativeError"/> and <see cref="FastReductionError"/> rounds to the same double, that double is the
 /// correctly rounded result. Otherwise the exact sum of <see cref="ChromiumSinExact"/> and
 /// <see cref="ChromiumCosExact"/> gives it.
 /// </summary>
 internal static partial class JsMath
 {
-	// The largest argument the fast path reduces. n times HalfPi2 and the parts of pi/2 past it stay under 2^-84.
+	// The largest argument the fast path reduces, where n times the part of pi/2 past HalfPi3 is under 2^-180.
 	private const double FastLimit = 1048576.0;
 
-	// 2^-60 of the result and 2^-80, which hold the error of the fast path with a margin.
+	// 2^-60 of the result, which holds the error of the series with a margin, and 2^-100 of the reduction's first terms,
+	// which holds the error of its double-double sums.
 	private const double FastRelativeError = 8.673617379884035e-19;
-	private const double FastAbsoluteError = 8.271806125530277e-25;
+	private const double FastReductionError = 7.888609052210118e-31;
 
 	// -1/3!, 1/4! and 1/5! as double-doubles.
 	private const double ThirdHi = -0.16666666666666666;
@@ -58,15 +59,19 @@ internal static partial class JsMath
 			return false;
 		}
 
+		// x - n pi/2 as x - p0, which is exact, less the low part of n HalfPi0 and n times the other parts of pi/2,
+		// each product split exactly into two doubles.
 		var n = Math.Floor(Fma(x, 0.6366197723675814, 0.5));
 		var p0 = n * HalfPi0;
+		var a = x - p0;
 		var p1 = n * HalfPi1;
-		var (rh, rl) = TwoSum(x - p0, -p1);
-		rl -= Fma(n, HalfPi0, -p0) + Fma(n, HalfPi1, -p1) + (n * HalfPi2);
-		(rh, rl) = QuickSum(rh, rl);
+		var p2 = n * HalfPi2;
+		var (sum, error) = TwoSum(a, -Fma(n, HalfPi0, -p0));
+		var r = DoubleDouble.Add(new DoubleDouble(sum, error), new DoubleDouble(-p1, -Fma(n, HalfPi1, -p1)));
+		r = DoubleDouble.Add(r, new DoubleDouble(-p2, -Fma(n, HalfPi2, -p2) - (n * HalfPi3)));
 		var quadrant = (int)((long)n & 3);
-		var (hi, lo) = ((quadrant & 1) == 0) == sine ? SineNear(rh, rl) : CosineNear(rh, rl);
-		var bound = (Math.Abs(hi) * FastRelativeError) + FastAbsoluteError;
+		var (hi, lo) = ((quadrant & 1) == 0) == sine ? SineNear(r.Hi, r.Lo) : CosineNear(r.Hi, r.Lo);
+		var bound = (Math.Abs(hi) * FastRelativeError) + (FastReductionError * (Math.Abs(a) + Math.Abs(p1)));
 		if (hi + (lo + bound) != hi || hi + (lo - bound) != hi)
 		{
 			return false;
