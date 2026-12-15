@@ -1,4 +1,3 @@
-using System.Globalization;
 using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Layout.Rough;
@@ -197,8 +196,7 @@ internal static class RoughLightPath
 
 		var whole = hundredths / 100;
 		var fraction = (int)(hundredths % 100);
-		whole.TryFormat(text[length..], out var digits, default, CultureInfo.InvariantCulture);
-		length += digits;
+		length += JsNumber.FormatWhole(whole, text[length..]);
 		if (fraction != 0)
 		{
 			text[length++] = '.';

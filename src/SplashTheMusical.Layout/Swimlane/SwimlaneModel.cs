@@ -1,3 +1,5 @@
+using SplashTheMusical.Layout.Paths;
+
 namespace SplashTheMusical.Layout.Swimlane;
 
 /// <summary>
@@ -77,7 +79,14 @@ internal sealed class SwimlanePoint(double x, double y) : IEquatable<SwimlanePoi
 
 	public override int GetHashCode() => HashCode.Combine(X, Y);
 
-	public override string ToString() => FormattableString.Invariant($"{X},{Y}");
+	public override string ToString()
+	{
+		Span<char> text = stackalloc char[(2 * JsNumber.MaxLength) + 1];
+		var length = JsNumber.Format(X, text);
+		text[length++] = ',';
+		length += JsNumber.Format(Y, text[length..]);
+		return new string(text[..length]);
+	}
 }
 
 internal readonly record struct SwimlaneRect(double Left, double Right, double Top, double Bottom);

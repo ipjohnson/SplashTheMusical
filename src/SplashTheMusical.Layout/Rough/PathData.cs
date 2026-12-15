@@ -1,4 +1,5 @@
 using System.Globalization;
+using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Layout.Rough;
 
@@ -471,11 +472,17 @@ internal static class PathData
 		points.AddRange(rest);
 	}
 
-	/// <summary><c>parseFloat(value.toFixed(9))</c>. Both round the value's exact digits half away from zero.</summary>
-	private static double ToFixed9(double value) =>
-		double.IsFinite(value) && Math.Abs(value) < 1e21
-			? double.Parse(value.ToString("F9", CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture)
-			: value;
+	/// <summary><c>parseFloat(value.toFixed(9))</c>.</summary>
+	private static double ToFixed9(double value)
+	{
+		if (!double.IsFinite(value) || Math.Abs(value) >= 1e21)
+		{
+			return value;
+		}
+
+		Span<char> text = stackalloc char[JsNumber.MaxFixedLength];
+		return double.Parse(text[..JsNumber.FormatFixed(value, 9, text)], NumberStyles.Float, CultureInfo.InvariantCulture);
+	}
 
 	private static int ParamsCount(char command) => command switch
 	{
