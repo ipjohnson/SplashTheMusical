@@ -216,7 +216,7 @@ internal sealed class CoseLayout
 		foreach (var i in members)
 		{
 			var input = nodes[i];
-			var node = new CoseNode(i, input.Id ?? i.ToString(System.Globalization.CultureInfo.InvariantCulture))
+			var node = new CoseNode(i, input.Id ?? JsNumber.ToString(i))
 			{
 				X = input.X - input.Width / 2,
 				Y = input.Y - input.Height / 2,

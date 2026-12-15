@@ -1,3 +1,5 @@
+using SplashTheMusical.Layout.Paths;
+
 namespace SplashTheMusical.Layout.Dagre;
 
 /// <summary>The graph dagre's phases work on: a compound multigraph of <see cref="LayoutNode"/> and <see cref="LayoutEdge"/>.</summary>
@@ -195,7 +197,7 @@ internal sealed class UniqueIds(int start = 0, bool keep = false)
 		var number = ++_counter;
 		if (_made is null)
 		{
-			return prefix + number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+			return Name(prefix, number);
 		}
 
 		if (!_made.TryGetValue(prefix, out var names) || names.Length <= number)
@@ -210,7 +212,13 @@ internal sealed class UniqueIds(int start = 0, bool keep = false)
 		}
 
 		Kept++;
-		return names[number] = prefix + number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+		return names[number] = Name(prefix, number);
+	}
+
+	private static string Name(string prefix, int number)
+	{
+		Span<char> digits = stackalloc char[JsNumber.MaxLength];
+		return string.Concat(prefix.AsSpan(), digits[..JsNumber.Format(number, digits)]);
 	}
 
 	/// <summary>Counts from 0 again, keeping the names.</summary>

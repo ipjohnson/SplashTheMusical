@@ -59,7 +59,7 @@ internal static partial class JsMath
 		return hx > 0 ? t : -t;
 	}
 
-	/// <summary><c>Math.tan</c>, fdlibm's <c>tan</c>, for arguments up to 2^19 times pi/2.</summary>
+	/// <summary><c>Math.tan</c>, fdlibm's <c>tan</c>.</summary>
 	public static double Tan(double x)
 	{
 		var ix = High(x) & 0x7fffffff;
@@ -73,11 +73,7 @@ internal static partial class JsMath
 			return double.NaN;
 		}
 
-		if (!TryReduce(x, out var y0, out var y1, out var n))
-		{
-			return Sin(x) / Cos(x);
-		}
-
+		var n = RemPio2(x, out var y0, out var y1);
 		return KernelTan(y0, y1, 1 - ((n & 1) << 1));
 	}
 

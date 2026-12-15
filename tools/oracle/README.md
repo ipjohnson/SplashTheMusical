@@ -1219,3 +1219,15 @@ of the character's cell from `getExtentOfChar` and subtracts that of the same fo
 functions `insertionSort`, `merge_1` and `mergeSort_0` of the pinned elkjs's `lib/elk-worker.js`, on lists of ids with
 a key each. A line holds the comparer, the keys, each comparison asked as `left,right` in order, and the sorted ids. The
 comparer `keys` subtracts the keys, and `cycle` orders them modulo 3 as a cycle, which is not a total order.
+
+## The large trigonometric fixture
+
+`trig-fixture.mjs` writes `tests/SplashTheMusical.Tests/Fixtures/Trig/large.txt`, Node's `Math.sin` and `Math.cos` of
+arguments from 2^19 to the largest double, where V8's fdlibm reduces the argument with `__kernel_rem_pio2`.
+`mise run trig-fixture` runs it in Node alone. The arguments are each power of two from 2^19 to 2^1023 and the
+neighbours of every eighth one, the largest double, a few round numbers, the neighbours of 2^19 and 2^30 times pi/2,
+products of integers and `Math.PI / 2` and their neighbours, 6381956970095103 times 2^797, which is the double nearest
+to a multiple of pi/2, and a seeded sample of every exponent, each also negated. Each line after the two comment lines,
+the second of which names Node and V8, is `sin` or `cos`, the argument as `String()` writes it and the result's bits.
+`JsMathLargeTrigTests` holds `JsMath.Sin` and `JsMath.Cos` to every result's bits, and holds `JsMath.ChromiumSin` and
+`JsMath.ChromiumCos` on the same arguments to the correctly rounded results, which the test computes with integers.
