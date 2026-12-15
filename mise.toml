@@ -181,6 +181,11 @@ description = "Rewrite docs/api/SplashTheMusical.txt, the core's public API, whi
 env = { STM_WRITE_API = "1" }
 run = 'dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.PublicApiTests."'
 
+[tasks.probe]
+description = "Rewrite tests/SplashTheMusical.Tests/Transpile/layout-probe.txt, the lines of the layout project's transpile probe, which LayoutProbeTests checks"
+env = { STM_WRITE_PROBE = "1" }
+run = 'dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.Transpile.LayoutProbeTests."'
+
 [tasks.stm-svg]
 description = "Write the SVG STM draws for each corpus case to .artifacts/stm/svg"
 env = { STM_SVG_DIR = "{{config_root}}/.artifacts/stm/svg" }
