@@ -14,32 +14,60 @@ internal static class SwimlaneDirections
 	/// <c>flowAxisStretch</c>: the average width over the average height of the nodes that are neither groups nor edge
 	/// labels, and at least 1.
 	/// </summary>
-	public static double FlowAxisStretch(IEnumerable<SwimlaneNode> nodes)
+	public static double FlowAxisStretch(List<SwimlaneNode> nodes)
 	{
-		var scaled = nodes.Where(n => !n.IsGroup && !n.IsEdgeLabel).ToList();
-		if (scaled.Count == 0)
+		var count = 0;
+		var totalWidth = 0.0;
+		var totalHeight = 0.0;
+		foreach (var n in nodes)
+		{
+			if (!n.IsGroup && !n.IsEdgeLabel)
+			{
+				count++;
+				totalWidth += n.Width ?? 0;
+				totalHeight += n.Height ?? 0;
+			}
+		}
+
+		if (count == 0)
 		{
 			return 1;
 		}
 
-		var totalWidth = scaled.Aggregate(0.0, (sum, n) => sum + (n.Width ?? 0));
-		var totalHeight = scaled.Aggregate(0.0, (sum, n) => sum + (n.Height ?? 0));
-		var averageWidth = totalWidth / scaled.Count;
-		var averageHeight = totalHeight / scaled.Count;
+		var averageWidth = totalWidth / count;
+		var averageHeight = totalHeight / count;
 		return averageHeight > 0 ? Math.Max(1, averageWidth / averageHeight) : 1;
 	}
 
 	/// <summary><c>applyBtDirectionTransform</c>.</summary>
 	public static bool ApplyBottomToTop(SwimlaneGraph layout) =>
-		!layout.Nodes.Any(n => !n.IsGroup) || MirrorAxis(layout, horizontal: false);
+		!HasContent(layout.Nodes) || MirrorAxis(layout, horizontal: false);
+
+	public static bool HasContent(List<SwimlaneNode> nodes)
+	{
+		foreach (var n in nodes)
+		{
+			if (!n.IsGroup)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
 
 	/// <summary><c>mirrorAxis</c>: every node and edge point reflected across the middle of the nodes' centres.</summary>
 	public static bool MirrorAxis(SwimlaneGraph layout, bool horizontal)
 	{
 		var min = double.PositiveInfinity;
 		var max = double.NegativeInfinity;
-		foreach (var node in layout.Nodes.Where(n => !n.IsGroup))
+		foreach (var node in layout.Nodes)
 		{
+			if (node.IsGroup)
+			{
+				continue;
+			}
+
 			if ((horizontal ? node.X : node.Y) is { } value)
 			{
 				min = JsMin(min, value);
@@ -98,7 +126,7 @@ internal static class SwimlaneDirections
 
 	private readonly record struct Bounds(double MinX, double MaxX, double MinY, double MaxY);
 
-	private static Bounds? BoundsOf(IEnumerable<SwimlaneNode> children)
+	private static Bounds? BoundsOf(List<SwimlaneNode> children)
 	{
 		var minX = double.PositiveInfinity;
 		var maxX = double.NegativeInfinity;
@@ -149,7 +177,15 @@ internal static class SwimlaneDirections
 	public static bool ApplyLeftToRight(SwimlaneGraph layout, string direction)
 	{
 		var nodes = layout.Nodes;
-		var contentNodes = nodes.Where(n => !n.IsGroup).ToList();
+		var contentNodes = new List<SwimlaneNode>();
+		foreach (var n in nodes)
+		{
+			if (!n.IsGroup)
+			{
+				contentNodes.Add(n);
+			}
+		}
+
 		var minX = double.PositiveInfinity;
 		var minY = double.PositiveInfinity;
 		foreach (var n in contentNodes)
@@ -201,12 +237,30 @@ internal static class SwimlaneDirections
 			byId[node.Id] = node;
 		}
 
-		var nested = nodes.Where(n => n.IsGroup && !string.IsNullOrEmpty(n.ParentId)).ToList();
-		var depths = nested.ToDictionary(g => g, g => GroupDepth(g, byId));
+		var nested = new List<SwimlaneNode>();
+		var depths = new Dictionary<SwimlaneNode, int>();
+		foreach (var n in nodes)
+		{
+			if (n.IsGroup && !string.IsNullOrEmpty(n.ParentId))
+			{
+				nested.Add(n);
+				depths.Add(n, GroupDepth(n, byId));
+			}
+		}
+
 		Dagre.JsSort.Sort(nested, (a, b) => depths[b] - depths[a]);
 		foreach (var group in nested)
 		{
-			if (BoundsOf(nodes.Where(n => n.ParentId == group.Id)) is { } bounds)
+			var children = new List<SwimlaneNode>();
+			foreach (var n in nodes)
+			{
+				if (n.ParentId == group.Id)
+				{
+					children.Add(n);
+				}
+			}
+
+			if (BoundsOf(children) is { } bounds)
 			{
 				var pad = group.Padding ?? 20;
 				group.X = (bounds.MinX + bounds.MaxX) / 2;
@@ -217,7 +271,15 @@ internal static class SwimlaneDirections
 		}
 
 		var lanes = new SwimlaneLanes(nodes);
-		var laneNodes = nodes.Where(n => lanes.IsLane(n.Id)).ToList();
+		var laneNodes = new List<SwimlaneNode>();
+		foreach (var n in nodes)
+		{
+			if (lanes.IsLane(n.Id))
+			{
+				laneNodes.Add(n);
+			}
+		}
+
 		if (laneNodes.Count == 0)
 		{
 			if (direction == "RL")
@@ -245,7 +307,15 @@ internal static class SwimlaneDirections
 			bucket.Add(n);
 		}
 
-		var maxPad = laneNodes.Aggregate(0.0, (m, lane) => (lane.Padding ?? 0) > m ? lane.Padding ?? 0 : m);
+		var maxPad = 0.0;
+		foreach (var lane in laneNodes)
+		{
+			if ((lane.Padding ?? 0) > maxPad)
+			{
+				maxPad = lane.Padding ?? 0;
+			}
+		}
+
 		var laneBounds = new List<(SwimlaneNode Lane, double ContentTop, double ContentBottom, double CenterY)>();
 		var globalMinX = double.PositiveInfinity;
 		var globalMaxX = double.NegativeInfinity;

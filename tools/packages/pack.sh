@@ -12,32 +12,28 @@ check=.artifacts/package-check
 rm -rf "$packages" "$check"
 dotnet pack SplashTheMusical.slnx -c Release -warnaserror -o "$packages"
 
-# The packages release.yml publishes, each with its licence expression. SplashTheMusical.ReindeerRenderingKernel is under ELK's licence,
-# as docs/layered-layout/elk-port.md says, and the others are MIT.
+# The packages release.yml publishes, all MIT, and no other.
 version=$(dotnet msbuild src/SplashTheMusical/SplashTheMusical.csproj -getProperty:Version)
-for entry in \
-	"SplashTheMusical:MIT" \
-	"SplashTheMusical.Layout:MIT" \
-	"SplashTheMusical.Common:MIT" \
-	"SplashTheMusical.Layout.Sugiyama:MIT" \
-	"SplashTheMusical.ReindeerRenderingKernel:EPL-2.0 OR GPL-3.0-or-later"; do
-	id=${entry%%:*}
-	licence=${entry#*:}
+expected="SplashTheMusical SplashTheMusical.Layout SplashTheMusical.Layout.Sugiyama"
+for id in $expected; do
 	if [ ! -f "$packages/$id.$version.nupkg" ]; then
 		echo "dotnet pack wrote no $id.$version.nupkg." >&2
 		exit 1
 	fi
-	if ! unzip -p "$packages/$id.$version.nupkg" "$id.nuspec" | grep -qF "<license type=\"expression\">$licence</license>"; then
-		echo "$id.$version.nupkg does not state the licence $licence." >&2
+	if ! unzip -p "$packages/$id.$version.nupkg" "$id.nuspec" | grep -qF "<license type=\"expression\">MIT</license>"; then
+		echo "$id.$version.nupkg does not state the licence MIT." >&2
 		exit 1
 	fi
 done
+written=$(cd "$packages" && ls -- *.nupkg | sed "s/\.$version\.nupkg\$//" | sort | tr '\n' ' ')
+if [ "$written" != "$(tr ' ' '\n' <<< "$expected" | sort | tr '\n' ' ')" ]; then
+	echo "dotnet pack wrote $written, not exactly $expected." >&2
+	exit 1
+fi
 
 # The files of a package that no build of the sample reads.
 for entry in \
-	SplashTheMusical:skills/splashthemusical-animate/SKILL.md \
-	SplashTheMusical.ReindeerRenderingKernel:LICENSE.md \
-	SplashTheMusical.ReindeerRenderingKernel:NOTICE.md; do
+	SplashTheMusical:skills/splashthemusical-animate/SKILL.md; do
 	id=${entry%%:*}
 	file=${entry#*:}
 	listing=$(unzip -Z1 "$packages/$id.$version.nupkg")

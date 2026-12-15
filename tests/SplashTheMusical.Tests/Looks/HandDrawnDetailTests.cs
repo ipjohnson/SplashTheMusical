@@ -19,7 +19,7 @@ public class HandDrawnDetailTests
 
 	// The SHA-256 of ErCase's SVG with each number to 2 decimals, as Mermaid.Default draws it with the layered engine
 	// that ports ELK and the default HandDrawnDetail, so a platform's last digit does not fail it.
-	private const string ErCaseHash = "6b33f87eedd5367d34854ce1fc2aee42af1c6ee4f31b7313cd6e4beb08e208e9";
+	private const string ErCaseHash = "1133f33133f85db9684030b5227693d7fa0aa361f569e088f41db8ebf92de09c";
 
 	private static readonly Mermaid Exact = Make(HandDrawnDetail.Exact, SvgOutput.Stylesheet);
 

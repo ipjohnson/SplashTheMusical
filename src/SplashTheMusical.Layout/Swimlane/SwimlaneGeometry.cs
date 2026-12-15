@@ -435,12 +435,25 @@ internal static class SwimlaneGeometry
 			Math.Abs(srcInfo.Cy - dstInfo.Cy) < epsilon);
 	}
 
-	public static bool SegmentHitsAnyRect(SwimlanePoint a, SwimlanePoint b, IEnumerable<SwimlaneRectEntry> rects, IReadOnlyCollection<string>? excludeIds = null,
+	private static bool Includes(IReadOnlyList<string> ids, string id)
+	{
+		for (var i = 0; i < ids.Count; i++)
+		{
+			if (ids[i] == id)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	public static bool SegmentHitsAnyRect(SwimlanePoint a, SwimlanePoint b, IEnumerable<SwimlaneRectEntry> rects, IReadOnlyList<string>? excludeIds = null,
 		double shrink = 0)
 	{
 		foreach (var entry in rects)
 		{
-			if (excludeIds is not null && excludeIds.Contains(entry.Id))
+			if (excludeIds is not null && Includes(excludeIds, entry.Id))
 			{
 				continue;
 			}

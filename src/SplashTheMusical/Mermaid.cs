@@ -85,8 +85,8 @@ public sealed partial class Mermaid : IMermaid
 	/// a built-in scheme replaces it.
 	/// </param>
 	/// <param name="elkEngine">
-	/// The engine the graph diagrams lay out the layouts <c>elk</c> and <c>elk.box</c> with. Default: the layered engine of
-	/// <c>SplashTheMusical.ReindeerRenderingKernel</c>.
+	/// The engine the graph diagrams lay out the layouts <c>elk</c> and <c>elk.box</c> with, such as ReindeerRenderingKernel's.
+	/// Default: none, and those layouts, <c>elk</c> being the default, are laid out with dagre.
 	/// </param>
 	/// <exception cref="ArgumentException">
 	/// No look answers to <see cref="MermaidOptions.Look"/>, or it and <see cref="MermaidOptions.DiagramLook"/> are both set.
@@ -116,7 +116,7 @@ public sealed partial class Mermaid : IMermaid
 		_modules = byType.ToFrozenDictionary(StringComparer.Ordinal);
 		_textMeasurer = textMeasurer ?? TextMeasurer.Default;
 		_icons = icons ?? IconRegistry.Default;
-		_layoutEngines = new LayoutEngines(layoutEngines is null ? [] : [.. layoutEngines], elkEngine ?? DefaultElkEngine.Instance);
+		_layoutEngines = new LayoutEngines(layoutEngines is null ? [] : [.. layoutEngines], elkEngine);
 		_themes = themes ?? MermaidThemes.Default;
 		_siteConfig = WithLockedKeys(_options.SiteConfig, _options.LockedKeys);
 		var byName = new Dictionary<string, ResolvedLook>(StringComparer.Ordinal);

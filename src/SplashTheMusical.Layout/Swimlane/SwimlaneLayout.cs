@@ -113,11 +113,11 @@ internal static class SwimlaneLayout
 	/// <summary>The direction transform. False when mermaid's post-processing stops after it.</summary>
 	private static bool Transform(SwimlaneGraph layout, SwimlaneOptions options)
 	{
-		var contentNodes = layout.Nodes.Count(n => !n.IsGroup);
+		var hasContent = SwimlaneDirections.HasContent(layout.Nodes);
 		return options.Direction switch
 		{
-			"LR" or "RL" => contentNodes == 0 || SwimlaneDirections.ApplyLeftToRight(layout, options.Direction),
-			"BT" => contentNodes == 0 || SwimlaneDirections.ApplyBottomToTop(layout),
+			"LR" or "RL" => !hasContent || SwimlaneDirections.ApplyLeftToRight(layout, options.Direction),
+			"BT" => !hasContent || SwimlaneDirections.ApplyBottomToTop(layout),
 			_ => true,
 		};
 	}
@@ -130,8 +130,13 @@ internal static class SwimlaneLayout
 	{
 		var nodeById = new Dictionary<string, SwimlaneNode>(StringComparer.Ordinal);
 		var order = new List<string>();
-		foreach (var node in layout.Nodes.Where(n => !n.IsEdgeLabel))
+		foreach (var node in layout.Nodes)
 		{
+			if (node.IsEdgeLabel)
+			{
+				continue;
+			}
+
 			if (!nodeById.ContainsKey(node.Id))
 			{
 				order.Add(node.Id);
@@ -151,11 +156,26 @@ internal static class SwimlaneLayout
 			edges.Add(new PhaseEdge(e.Id, e.Start, e.End, e));
 		}
 
-		var groups = layout.Nodes.Where(n => !n.IsEdgeLabel && n.IsGroup).Reverse();
-		var others = layout.Nodes.Where(n => !n.IsEdgeLabel && !n.IsGroup);
+		var nodes = new List<string>(layout.Nodes.Count);
+		for (var i = layout.Nodes.Count - 1; i >= 0; i--)
+		{
+			if (!layout.Nodes[i].IsEdgeLabel && layout.Nodes[i].IsGroup)
+			{
+				nodes.Add(layout.Nodes[i].Id);
+			}
+		}
+
+		foreach (var n in layout.Nodes)
+		{
+			if (!n.IsEdgeLabel && !n.IsGroup)
+			{
+				nodes.Add(n.Id);
+			}
+		}
+
 		return new PhaseGraph
 		{
-			Nodes = groups.Concat(others).Select(n => n.Id).ToList(),
+			Nodes = nodes,
 			Edges = edges,
 			Layout = layout,
 			NodeById = nodeById,
@@ -195,9 +215,9 @@ internal static class SwimlaneLayout
 		}
 
 		var allNodes = layout.Nodes;
-		foreach (var label in allNodes.Where(n => n.IsEdgeLabel))
+		foreach (var label in allNodes)
 		{
-			if (coordsX.TryGetValue(label.Id, out var lx) && coordsY.TryGetValue(label.Id, out var ly))
+			if (label.IsEdgeLabel && coordsX.TryGetValue(label.Id, out var lx) && coordsY.TryGetValue(label.Id, out var ly))
 			{
 				label.X = lx;
 				label.Y = ly;
@@ -218,8 +238,13 @@ internal static class SwimlaneLayout
 			var maxX = double.NegativeInfinity;
 			var minY = double.PositiveInfinity;
 			var maxY = double.NegativeInfinity;
-			foreach (var child in allNodes.Where(n => n.ParentId == group.Id))
+			foreach (var child in allNodes)
 			{
+				if (child.ParentId != group.Id)
+				{
+					continue;
+				}
+
 				double? cx = child.X ?? (coordsX.TryGetValue(child.Id, out var vx) ? vx : null);
 				double? cy = child.Y ?? (coordsY.TryGetValue(child.Id, out var vy) ? vy : null);
 				if (cx is not { } px || cy is not { } py)
@@ -294,7 +319,7 @@ internal static class SwimlaneLayout
 			lane.ContentTop = globalMinY;
 		}
 
-		var sortedLanes = topLevelGroups.ToList();
+		var sortedLanes = new List<SwimlaneNode>(topLevelGroups);
 		Dagre.JsSort.Sort(sortedLanes, (a, b) => (a.X ?? 0) - (b.X ?? 0));
 		var laneIds = new List<string>();
 		var centers = new List<double>();
@@ -386,9 +411,23 @@ internal static class SwimlaneLayout
 			return depth;
 		}
 
-		var groups = allNodes.Where(n => n.IsGroup).Select(n => (Node: n, Depth: Depth(n))).ToList();
+		var groups = new List<(SwimlaneNode Node, int Depth)>();
+		foreach (var n in allNodes)
+		{
+			if (n.IsGroup)
+			{
+				groups.Add((n, Depth(n)));
+			}
+		}
+
 		Dagre.JsSort.Sort(groups, (a, b) => b.Depth - a.Depth);
-		return groups.Select(entry => entry.Node).ToList();
+		var deepestFirst = new List<SwimlaneNode>(groups.Count);
+		foreach (var entry in groups)
+		{
+			deepestFirst.Add(entry.Node);
+		}
+
+		return deepestFirst;
 	}
 
 	/// <summary><c>assignTopLaneTitleRect</c>: the band at the top of a lane that holds its title.</summary>

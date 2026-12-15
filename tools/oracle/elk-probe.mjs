@@ -1,5 +1,5 @@
 // Runs the pinned elkjs on a graph and prints the positioned graph in the .elk.txt format. tools/oracle/README.md
-// describes the command, and docs/layered-layout/elk-port.md why ELK's layouts are the measure: it imports the
+// describes the command: it imports the
 // entry mermaid's render.ts imports, calls layout and reads the graph it returns. It opens no file of elkjs.
 import fs from 'node:fs'
 import path from 'node:path'

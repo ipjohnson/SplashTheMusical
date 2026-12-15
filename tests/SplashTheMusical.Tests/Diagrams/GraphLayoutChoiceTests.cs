@@ -2,7 +2,7 @@ using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Icons;
-using SplashTheMusical.Layout.Layered;
+using SplashTheMusical.Layout.Elk;
 using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -91,9 +91,20 @@ public class GraphLayoutChoiceTests
 	[VerifyTest]
 	public void AFlowchartAtTheDefaultConfigIsLaidOutByTheEngine()
 	{
-		var (layout, diagnostics) = Layout(Body);
+		var engine = new ColumnElkEngine();
+		var (layout, diagnostics) = Layout(Body, engine);
 
 		layout.DagreInputs.Should().BeEmpty();
+		diagnostics.Should().BeEmpty();
+		engine.Calls.Should().Be(1);
+	}
+
+	[VerifyTest]
+	public void AFlowchartAtTheDefaultConfigWithoutAnEngineIsLaidOutByTheDagrePort()
+	{
+		var (layout, diagnostics) = Layout(Body);
+
+		layout.DagreInputs.Should().NotBeEmpty();
 		diagnostics.Should().BeEmpty();
 	}
 
@@ -130,45 +141,18 @@ public class GraphLayoutChoiceTests
 	[VerifyTest]
 	public void FlowchartElkUsesTheEngineWhateverTheLayout()
 	{
-		var (layout, diagnostics) = Layout("---\nconfig:\n  layout: dagre\n---\nflowchart-elk TD\n  A --> B\n");
+		var (layout, diagnostics) = Layout("---\nconfig:\n  layout: dagre\n---\nflowchart-elk TD\n  A --> B\n", new ColumnElkEngine());
 
 		layout.DagreInputs.Should().BeEmpty();
 		diagnostics.Should().BeEmpty();
 	}
 
-	[VerifyTest]
-	public void TheEngineInputReadsTheGlueOptions()
-	{
-		var document = (FlowchartDocument)Mermaid.Default.Parse(Body);
-		var config = MermaidConfig.Resolve(null, document, document.DiagramType);
-		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
-		var input = RrkElkEngine.Input(FlowchartElk.EngineGraph(new FlowchartModule().ElkInput(document, context)));
-
-		var root = input.Root;
-		root.Graph!.Direction.Should().Be(LayeredDirection.Down);
-		root.Graph!.SpacingBase.Should().Be(40);
-		root.Graph!.PortsSurrounding.Should().Be(12);
-		var group = root.Children.Single(n => n.Id == "S");
-		group.Graph!.Direction.Should().Be(LayeredDirection.Right);
-		group.Graph!.SpacingBase.Should().Be(24);
-		group.Graph!.NodeNode.Should().Be(50);
-		group.Graph!.EdgeEdge.Should().Be(20);
-		group.Graph!.EdgeNodeBetweenLayers.Should().Be(30);
-		group.Graph!.Padding.Should().Be(new LayeredPadding(24, 24, 24, 24));
-		group.Graph!.MinimumSize!.Value.Width.Should().BeGreaterThan(0);
-		NotNull(group.Graph!.Header);
-		var edge = input.Edges.Single(e => e.Source == "A");
-		edge.Labels.Should().HaveCount(1);
-		edge.Labels[0].Placement.Should().Be(LabelPlacement.Center);
-		edge.Labels[0].Inline.Should().BeTrue();
-	}
-
-	private static (FlowchartLayout Layout, List<MermaidDiagnostic> Diagnostics) Layout(string source)
+	private static (FlowchartLayout Layout, List<MermaidDiagnostic> Diagnostics) Layout(string source, IElkLayoutEngine? engine = null)
 	{
 		var document = (FlowchartDocument)Mermaid.Default.Parse(source);
 		var config = MermaidConfig.Resolve(null, document, document.DiagramType);
 		var diagnostics = new List<MermaidDiagnostic>();
-		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited, diagnostics: diagnostics) { RecordDagreInputs = true };
+		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, new LayoutEngines([], engine), ResourceLimits.Unlimited, diagnostics: diagnostics) { RecordDagreInputs = true };
 		return (new FlowchartModule(document.DiagramType).Layout(document, context), diagnostics);
 	}
 }

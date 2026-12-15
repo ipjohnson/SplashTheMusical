@@ -223,26 +223,6 @@ jobs:
           name: packages
           path: .artifacts/package
 
-  # The bytes of the layered engine's budget on every pull request: on a case both lay out, the engine allocates no more
-  # than the dagre port under JIT and native AOT, or than its row of docs/benchmarks/layered-over-budget.txt. Bytes are
-  # exact on any runner. The benchmarks job also holds the time.
-  layered-budget:
-    name: layered engine bytes
-    needs: gate
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-
-      - name: Fail when the layered engine allocates more than the dagre port
-        run: dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- layered-budget --bytes-only
-
   # The budget of section 6 of the parity plan on every pull request: each parse and render row of a measured type in
   # docs/benchmarks/mermaider-baseline.md is no slower than Mermaider's by the median ratio of alternating rounds of one
   # process, and allocates no byte more, or is held to its row of docs/benchmarks/over-budget.txt. Each render-attributes
@@ -406,9 +386,6 @@ jobs:
 
       - name: Fail when STM's parse or render rows are over this run's Mermaider rows
         run: dotnet run --project tests/SplashTheMusical.Benchmarks -c Release --no-build -- budget .artifacts/bench/mermaider-baseline.md .artifacts/bench/stm.md --paired
-
-      - name: Fail when the layered engine takes longer or allocates more than the dagre port
-        run: dotnet run --project tests/SplashTheMusical.Benchmarks -c Release --no-build -- layered-budget
 
       - name: Show how this run differs from the committed numbers
         continue-on-error: true
@@ -771,8 +748,8 @@ jobs:
       - name: Let Chromium start its sandbox
         run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
 
-      - name: Test the upstream tools' version choice, mermaid 12 and 13 layouts, the third-party cases and their manifest, the ELK probe, the curve names, L4's scores, caches and comparison with the committed outcomes, the stage totals and the site's scripts
-        run: node --test tools/oracle/raster.test.mjs tools/oracle/l4-compare.test.mjs tools/upstream/versions.test.mjs tools/corpus/layout.test.mjs tools/corpus/third-party.test.mjs tools/oracle/dumps.test.mjs tools/oracle/elk-probe.test.mjs tools/oracle/curve-names.test.mjs tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/site/apng.test.mjs tools/layered-layout/stage-totals.test.mjs
+      - name: Test the upstream tools' version choice, mermaid 12 and 13 layouts, the third-party cases and their manifest, the ELK probe, the curve names, L4's scores, caches and comparison with the committed outcomes and the site's scripts
+        run: node --test tools/oracle/raster.test.mjs tools/oracle/l4-compare.test.mjs tools/upstream/versions.test.mjs tools/corpus/layout.test.mjs tools/corpus/third-party.test.mjs tools/oracle/dumps.test.mjs tools/oracle/elk-probe.test.mjs tools/oracle/curve-names.test.mjs tools/site/snapshot.test.mjs tools/site/parity.test.mjs tools/site/label-issue.test.mjs tools/site/playground.test.mjs tools/site/apng.test.mjs
 
       - name: Write STM's text of every accepted case and of random documents
         run: |

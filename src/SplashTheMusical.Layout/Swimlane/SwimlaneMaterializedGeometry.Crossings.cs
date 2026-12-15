@@ -362,7 +362,7 @@ internal static partial class SwimlaneMaterializedGeometry
 		const int MaxExhaustiveComponent = 6;
 
 		var (realNodeRects, labelRects) = CollectNodeRectEntries(nodeByIdMap.Values);
-		var visibleEdges = edges.Where(edge => !edge.IsLayoutOnly).ToList();
+		var visibleEdges = VisibleEdges(edges);
 
 		List<SwimlanePoint> ReplacementPointsFor(SwimlaneEdge edge, Dictionary<SwimlaneEdge, List<SwimlanePoint>>? replacements = null) =>
 			DedupeConsecutivePoints(replacements is not null && replacements.TryGetValue(edge, out var replaced) ? replaced : edge.Points ?? []);
@@ -589,8 +589,14 @@ internal static partial class SwimlaneMaterializedGeometry
 
 			while (coords.Count < component.Count)
 			{
-				var min = coords.Aggregate(double.PositiveInfinity, Math.Min);
-				var max = coords.Aggregate(double.NegativeInfinity, Math.Max);
+				var min = double.PositiveInfinity;
+				var max = double.NegativeInfinity;
+				foreach (var coord in coords)
+				{
+					min = Math.Min(min, coord);
+					max = Math.Max(max, coord);
+				}
+
 				var side = component[0].Side;
 				coords.Add(side is SwimlaneSide.Left or SwimlaneSide.Top
 					? min - (RailChannelGap * (component.Count - coords.Count))
@@ -602,7 +608,12 @@ internal static partial class SwimlaneMaterializedGeometry
 
 		List<List<double>> CoordinateAssignmentsFor(List<CrossingExternalRail> component)
 		{
-			var current = component.Select(rail => rail.Coord).ToList();
+			var current = new List<double>(component.Count);
+			foreach (var rail in component)
+			{
+				current.Add(rail.Coord);
+			}
+
 			var coords = UniqueCoordsFor(component);
 			var assignments = new List<List<double>>();
 			if (component.Count <= MaxExhaustiveComponent)
@@ -670,7 +681,15 @@ internal static partial class SwimlaneMaterializedGeometry
 			{
 				var rail = component[i];
 				var coord = assignment[i];
-				var points = draftByEdge.TryGetValue(rail.Edge, out var draft) ? draft : rail.Points.Select(point => new SwimlanePoint(point.X, point.Y)).ToList();
+				if (!draftByEdge.TryGetValue(rail.Edge, out var points))
+				{
+					points = new List<SwimlanePoint>(rail.Points.Count);
+					foreach (var point in rail.Points)
+					{
+						points.Add(new SwimlanePoint(point.X, point.Y));
+					}
+				}
+
 				if (rail.Vertical)
 				{
 					points[rail.SegmentIndex].X = coord;
@@ -817,7 +836,7 @@ internal static partial class SwimlaneMaterializedGeometry
 		const int MaxIterations = 8;
 
 		var (realNodeRects, labelRects) = CollectNodeRectEntries(nodeByIdMap.Values);
-		var visibleEdges = edges.Where(edge => !edge.IsLayoutOnly).ToList();
+		var visibleEdges = VisibleEdges(edges);
 
 		List<SwimlanePoint> PointsFor(SwimlaneEdge edge, SwimlaneEdge? replacementEdge = null, List<SwimlanePoint>? replacement = null) =>
 			DedupeConsecutivePoints(replacementEdge is not null && ReferenceEquals(edge, replacementEdge) ? replacement ?? [] : edge.Points ?? []);
@@ -1099,12 +1118,25 @@ internal static partial class SwimlaneMaterializedGeometry
 			nodeInfoById[node.Id] = node;
 		}
 
-		var realNodeRects = realNodes.Select(node => new SwimlaneRectEntry(node.Id, node.Rect)).ToList();
+		var realNodeRects = new List<SwimlaneRectEntry>(realNodes.Count);
+		var minTop = double.PositiveInfinity;
+		var maxBottom = double.NegativeInfinity;
+		var minLeft = double.PositiveInfinity;
+		var maxRight = double.NegativeInfinity;
+		foreach (var node in realNodes)
+		{
+			realNodeRects.Add(new SwimlaneRectEntry(node.Id, node.Rect));
+			minTop = Math.Min(minTop, node.Rect.Top);
+			maxBottom = Math.Max(maxBottom, node.Rect.Bottom);
+			minLeft = Math.Min(minLeft, node.Rect.Left);
+			maxRight = Math.Max(maxRight, node.Rect.Right);
+		}
+
 		SwimlaneSide[] sides = [SwimlaneSide.Top, SwimlaneSide.Bottom, SwimlaneSide.Left, SwimlaneSide.Right];
-		var outsideTop = realNodes.Aggregate(double.PositiveInfinity, (min, node) => Math.Min(min, node.Rect.Top)) - Anchor;
-		var outsideBottom = realNodes.Aggregate(double.NegativeInfinity, (max, node) => Math.Max(max, node.Rect.Bottom)) + Anchor;
-		var outsideLeft = realNodes.Aggregate(double.PositiveInfinity, (min, node) => Math.Min(min, node.Rect.Left)) - Anchor;
-		var outsideRight = realNodes.Aggregate(double.NegativeInfinity, (max, node) => Math.Max(max, node.Rect.Right)) + Anchor;
+		var outsideTop = minTop - Anchor;
+		var outsideBottom = maxBottom + Anchor;
+		var outsideLeft = minLeft - Anchor;
+		var outsideRight = maxRight + Anchor;
 		double OutsideTrack(SwimlaneSide side) => side switch
 		{
 			SwimlaneSide.Top => outsideTop,
@@ -1113,7 +1145,7 @@ internal static partial class SwimlaneMaterializedGeometry
 			_ => outsideRight,
 		};
 
-		var visibleEdges = edges.Where(edge => !edge.IsLayoutOnly).ToList();
+		var visibleEdges = VisibleEdges(edges);
 		var edgeIndex = new Dictionary<SwimlaneEdge, int>(ReferenceEqualityComparer.Instance);
 		for (var index = 0; index < visibleEdges.Count; index++)
 		{
@@ -1278,7 +1310,12 @@ internal static partial class SwimlaneMaterializedGeometry
 			foreach (var component in CrossingComponents(snapshot))
 			{
 				var componentSet = new HashSet<SwimlaneEdge>(component, ReferenceEqualityComparer.Instance);
-				var componentEndpointIds = new HashSet<string>(component.SelectMany(CrossingEndpointIds), StringComparer.Ordinal);
+				var componentEndpointIds = new HashSet<string>(StringComparer.Ordinal);
+				foreach (var edge in component)
+				{
+					componentEndpointIds.UnionWith(CrossingEndpointIds(edge));
+				}
+
 				var group = new List<SwimlaneEdge>(component);
 				foreach (var edge in visibleEdges)
 				{
@@ -1887,8 +1924,9 @@ internal static partial class SwimlaneMaterializedGeometry
 				return order != 0 ? order : a.Facts.Length - b.Facts.Length;
 			});
 			var result = new List<CrossingPairCandidate>();
-			foreach (var candidate in scored.Take(MaxCrossingPairCandidatesPerEdge))
+			for (var i = 0; i < scored.Count && i < MaxCrossingPairCandidatesPerEdge; i++)
 			{
+				var candidate = scored[i];
 				var facts = candidate.Facts;
 				result.Add(new CrossingPairCandidate(facts, facts.Horizontal, facts.Vertical, facts.TotalBends, facts.Length, candidate.CrossingsWith,
 					candidate.OtherCrossings));
@@ -2070,7 +2108,15 @@ internal static partial class SwimlaneMaterializedGeometry
 			var scoringContext = new CrossingPairScoring(current, currentBends, currentLength, baseBendsByEdge, baseLengthByEdge);
 			foreach (var group in groups)
 			{
-				var crossingEdgeSet = new HashSet<SwimlaneEdge>(group.Where(current.EdgeSet.Contains), ReferenceEqualityComparer.Instance);
+				var crossingEdgeSet = new HashSet<SwimlaneEdge>(ReferenceEqualityComparer.Instance);
+				foreach (var edge in group)
+				{
+					if (current.EdgeSet.Contains(edge))
+					{
+						crossingEdgeSet.Add(edge);
+					}
+				}
+
 				var options = new List<CrossingPairOption>();
 				foreach (var edge in group)
 				{

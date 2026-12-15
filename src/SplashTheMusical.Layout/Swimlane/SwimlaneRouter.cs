@@ -172,7 +172,16 @@ internal static class SwimlaneRouter
 			}
 
 			var laneModel = new SwimlaneLanes(nodes);
-			foreach (var group in nodes.Where(n => laneModel.IsLane(n.Id)).ToList())
+			var laneGroups = new List<SwimlaneNode>();
+			foreach (var n in nodes)
+			{
+				if (laneModel.IsLane(n.Id))
+				{
+					laneGroups.Add(n);
+				}
+			}
+
+			foreach (var group in laneGroups)
 			{
 				AssignLane(group, group.Id, []);
 			}
@@ -198,7 +207,16 @@ internal static class SwimlaneRouter
 		{
 			_laneByNodeId[n.Id] = lane;
 			path.Add(n);
-			foreach (var child in _layout.Nodes.Where(c => c.ParentId == n.Id).ToList())
+			var children = new List<SwimlaneNode>();
+			foreach (var c in _layout.Nodes)
+			{
+				if (c.ParentId == n.Id)
+				{
+					children.Add(c);
+				}
+			}
+
+			foreach (var child in children)
 			{
 				if (!path.Contains(child))
 				{
@@ -394,7 +412,13 @@ internal static class SwimlaneRouter
 
 				return a.Idx - b.Idx;
 			});
-			return entries.Select(entry => entry.Idx).ToList();
+			var order = new List<int>(entries.Count);
+			foreach (var entry in entries)
+			{
+				order.Add(entry.Idx);
+			}
+
+			return order;
 		}
 
 		private bool IsSegmentBlocked(SwimlanePoint p1, SwimlanePoint p2, string? excludeStart, string? excludeEnd)
@@ -520,7 +544,16 @@ internal static class SwimlaneRouter
 				{
 					var info = group[g];
 					var primaryLoad = Load(info.SrcId, info.SrcSide);
-					var secondary = SecondarySides(info).Aggregate((best, side) => Load(info.SrcId, side) < Load(info.SrcId, best) ? side : best);
+					var secondarySides = SecondarySides(info);
+					var secondary = secondarySides[0];
+					for (var k = 1; k < secondarySides.Length; k++)
+					{
+						if (Load(info.SrcId, secondarySides[k]) < Load(info.SrcId, secondary))
+						{
+							secondary = secondarySides[k];
+						}
+					}
+
 					var secondaryLoad = Load(info.SrcId, secondary);
 					if (secondaryLoad >= primaryLoad)
 					{
@@ -909,8 +942,19 @@ internal static class SwimlaneRouter
 
 			GetOrAddPipe(Orientation.Horizontal, pSrcAnchor.Y, bbMinX, bbMaxX);
 			GetOrAddPipe(Orientation.Horizontal, pDstAnchor.Y, bbMinX, bbMaxX);
-			var hPipes = _pipes.Where(p => p.Orientation == Orientation.Horizontal && p.Coord >= bbMinY && p.Coord <= bbMaxY).ToList();
-			var vPipes = _pipes.Where(p => p.Orientation == Orientation.Vertical && p.Coord >= bbMinX && p.Coord <= bbMaxX).ToList();
+			var hPipes = new List<Pipe>();
+			var vPipes = new List<Pipe>();
+			foreach (var p in _pipes)
+			{
+				if (p.Orientation == Orientation.Horizontal && p.Coord >= bbMinY && p.Coord <= bbMaxY)
+				{
+					hPipes.Add(p);
+				}
+				else if (p.Orientation == Orientation.Vertical && p.Coord >= bbMinX && p.Coord <= bbMaxX)
+				{
+					vPipes.Add(p);
+				}
+			}
 
 			bool CheckSegmentBlocked(SwimlanePoint p1, SwimlanePoint p2) => IsSegmentBlocked(p1, p2, e.Start, e.End);
 
@@ -1258,7 +1302,15 @@ internal static class SwimlaneRouter
 					var pathX = Math.Max(start.X, end.X);
 					var pathMinY = Math.Min(start.Y, end.Y);
 					var pathMaxY = Math.Max(start.Y, end.Y);
-					var detourObstacles = _obstacles.Where(obs => obs.MinX < pathX && obs.MaxX > pathX && obs.MinY < pathMaxY && obs.MaxY > pathMinY).ToList();
+					var detourObstacles = new List<Obstacle>();
+					foreach (var obs in _obstacles)
+					{
+						if (obs.MinX < pathX && obs.MaxX > pathX && obs.MinY < pathMaxY && obs.MaxY > pathMinY)
+						{
+							detourObstacles.Add(obs);
+						}
+					}
+
 					if (detourObstacles.Count > 0)
 					{
 						var visualMaxX = Math.Max(start.X, end.X);
@@ -1282,8 +1334,15 @@ internal static class SwimlaneRouter
 
 				if (wentLeft)
 				{
-					var detourObstacles = _obstacles.Where(obs => obs.MinX < Math.Min(start.X, end.X) + margin && obs.MinY < Math.Max(start.Y, end.Y)
-						&& obs.MaxY > Math.Min(start.Y, end.Y)).ToList();
+					var detourObstacles = new List<Obstacle>();
+					foreach (var obs in _obstacles)
+					{
+						if (obs.MinX < Math.Min(start.X, end.X) + margin && obs.MinY < Math.Max(start.Y, end.Y) && obs.MaxY > Math.Min(start.Y, end.Y))
+						{
+							detourObstacles.Add(obs);
+						}
+					}
+
 					if (detourObstacles.Count > 0)
 					{
 						var visualMinX = Math.Min(start.X, end.X);
@@ -1301,13 +1360,28 @@ internal static class SwimlaneRouter
 			double FindBestReturnY(double detourX)
 			{
 				var goingDown = end.Y > start.Y;
-				var relevantObs = _obstacles.Where(obs =>
-					Math.Min(start.X, end.X) < obs.MaxX && Math.Max(start.X, end.X) > obs.MinX
-					&& Math.Min(start.Y, end.Y) < obs.MaxY && Math.Max(start.Y, end.Y) > obs.MinY).ToList();
+				var relevantObs = new List<Obstacle>();
+				foreach (var obs in _obstacles)
+				{
+					if (Math.Min(start.X, end.X) < obs.MaxX && Math.Max(start.X, end.X) > obs.MinX
+						&& Math.Min(start.Y, end.Y) < obs.MaxY && Math.Max(start.Y, end.Y) > obs.MinY)
+					{
+						relevantObs.Add(obs);
+					}
+				}
+
 				var filteredObs = relevantObs;
 				if (_isLR && relevantObs.Count > 0)
 				{
-					var obsAtDetourX = relevantObs.Where(obs => obs.MinX < detourX && obs.MaxX > detourX).ToList();
+					var obsAtDetourX = new List<Obstacle>();
+					foreach (var obs in relevantObs)
+					{
+						if (obs.MinX < detourX && obs.MaxX > detourX)
+						{
+							obsAtDetourX.Add(obs);
+						}
+					}
+
 					if (obsAtDetourX.Count > 0)
 					{
 						filteredObs = obsAtDetourX;
@@ -1386,14 +1460,28 @@ internal static class SwimlaneRouter
 			{
 				s1.TrackIndex = t2.Index;
 				s2.TrackIndex = t1.Index;
-				t1.Segments = [.. t1.Segments.Where(r => r.EdgeIndex != s1.EdgeIndex || r.SegmentIndex != s1.SegmentIndex),
-					new SegmentRef(s2.EdgeIndex, s2.SegmentIndex, s2.From, s2.To)];
-				t2.Segments = [.. t2.Segments.Where(r => r.EdgeIndex != s2.EdgeIndex || r.SegmentIndex != s2.SegmentIndex),
-					new SegmentRef(s1.EdgeIndex, s1.SegmentIndex, s1.From, s1.To)];
+				t1.Segments = Without(t1.Segments, s1.EdgeIndex, s1.SegmentIndex);
+				t1.Segments.Add(new SegmentRef(s2.EdgeIndex, s2.SegmentIndex, s2.From, s2.To));
+				t2.Segments = Without(t2.Segments, s2.EdgeIndex, s2.SegmentIndex);
+				t2.Segments.Add(new SegmentRef(s1.EdgeIndex, s1.SegmentIndex, s1.From, s1.To));
 				return true;
 			}
 
 			return false;
+		}
+
+		private static List<SegmentRef> Without(List<SegmentRef> segments, int edgeIndex, int segmentIndex)
+		{
+			var kept = new List<SegmentRef>(segments.Count);
+			foreach (var r in segments)
+			{
+				if (r.EdgeIndex != edgeIndex || r.SegmentIndex != segmentIndex)
+				{
+					kept.Add(r);
+				}
+			}
+
+			return kept;
 		}
 
 		private static int CreateNewTrack(Pipe pipe)
@@ -1406,7 +1494,7 @@ internal static class SwimlaneRouter
 		private static void MoveSegmentToTrack(RoutedSegment seg, int trackIdx)
 		{
 			var oldTrack = seg.Pipe.Tracks[seg.TrackIndex];
-			oldTrack.Segments = [.. oldTrack.Segments.Where(r => r.EdgeIndex != seg.EdgeIndex || r.SegmentIndex != seg.SegmentIndex)];
+			oldTrack.Segments = Without(oldTrack.Segments, seg.EdgeIndex, seg.SegmentIndex);
 			seg.TrackIndex = trackIdx;
 			seg.Pipe.Tracks[trackIdx].Segments.Add(new SegmentRef(seg.EdgeIndex, seg.SegmentIndex, seg.From, seg.To));
 		}
@@ -1625,7 +1713,13 @@ internal static class SwimlaneRouter
 
 					return 0;
 				});
-				crossings += ResolveHandleConflicts(grp.Select(ei => _allRoutedSegments[_edgeSegmentIndices[ei]![0]]).ToList());
+				var handles = new List<RoutedSegment>(grp.Count);
+				foreach (var ei in grp)
+				{
+					handles.Add(_allRoutedSegments[_edgeSegmentIndices[ei]![0]]);
+				}
+
+				crossings += ResolveHandleConflicts(handles);
 			}
 
 			return crossings;
@@ -1678,7 +1772,13 @@ internal static class SwimlaneRouter
 
 					return a - b;
 				});
-				crossings += ResolveHandleConflicts(grp.Select(ei => _allRoutedSegments[_edgeSegmentIndices[ei]![^1]]).ToList());
+				var handles = new List<RoutedSegment>(grp.Count);
+				foreach (var ei in grp)
+				{
+					handles.Add(_allRoutedSegments[_edgeSegmentIndices[ei]![^1]]);
+				}
+
+				crossings += ResolveHandleConflicts(handles);
 			}
 
 			return crossings;
@@ -1782,16 +1882,38 @@ internal static class SwimlaneRouter
 					}
 
 					double Score(int t) => trackScores.GetValueOrDefault(t);
-					var leftTracks = usedTracks.Where(t => Score(t) < -1).ToList();
-					var rightTracks = usedTracks.Where(t => Score(t) > 1).ToList();
-					var neutralTracks = usedTracks.Where(t => Math.Abs(Score(t)) <= 1).ToList();
+					var leftTracks = new List<int>();
+					var rightTracks = new List<int>();
+					var neutralTracks = new List<int>();
+					foreach (var t in usedTracks)
+					{
+						var score = Score(t);
+						if (score < -1)
+						{
+							leftTracks.Add(t);
+						}
+						else if (score > 1)
+						{
+							rightTracks.Add(t);
+						}
+						else if (Math.Abs(score) <= 1)
+						{
+							neutralTracks.Add(t);
+						}
+					}
+
 					JsSort.Sort(leftTracks, (a, b) => Score(b) - Score(a));
 					JsSort.Sort(rightTracks, (a, b) => Score(a) - Score(b));
 
 					void AssignCoord(int trackIndex, double coord)
 					{
-						foreach (var s in cluster.Where(s => s.TrackIndex == trackIndex))
+						foreach (var s in cluster)
 						{
+							if (s.TrackIndex != trackIndex)
+							{
+								continue;
+							}
+
 							segmentCoords[(s.EdgeIndex, s.SegmentIndex)] = _straightIntraLaneEdges.Contains(s.EdgeIndex) ? pipe.Coord : coord;
 						}
 					}
@@ -1805,7 +1927,7 @@ internal static class SwimlaneRouter
 
 					if (neutralTracks.Count == 0 && usedTracks.Count > 0)
 					{
-						var byCentre = usedTracks.ToList();
+						var byCentre = new List<int>(usedTracks);
 						JsSort.Sort(byCentre, (a, b) => Math.Abs(Score(a)) - Math.Abs(Score(b)));
 						var bestTrack = byCentre[0];
 						leftTracks.Remove(bestTrack);
@@ -1851,12 +1973,14 @@ internal static class SwimlaneRouter
 				var src = _nodeById[e.Start!];
 				var dst = _nodeById[e.End!];
 				var (pSrcPort, pDstPort, _, _) = PortsForEdge(i, src, dst);
-				var lines = indices.Select(idx =>
+				var lines = new List<RoutedLine>(indices.Count);
+				foreach (var idx in indices)
 				{
 					var s = _allRoutedSegments[idx];
 					var coord = segmentCoords.TryGetValue((s.EdgeIndex, s.SegmentIndex), out var c) ? c : s.Pipe.Coord;
-					return new RoutedLine(s.Orientation, coord, s.From, s.To);
-				}).ToList();
+					lines.Add(new RoutedLine(s.Orientation, coord, s.From, s.To));
+				}
+
 				var newPoints = new List<SwimlanePoint> { pSrcPort };
 				for (var k = 0; k < lines.Count; k++)
 				{

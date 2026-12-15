@@ -58,30 +58,6 @@ public class UsecaseRenderTests
 		""";
 
 	[VerifyTest]
-	public void TheDrawingHasTheBoxesMermaidJsDraws()
-	{
-		// corpus/usecase/docs-usecase-001.boxes.txt.
-		var layout = Layout(Ordering);
-		var boxes = FlowchartLayout.BoxesOf(layout.Root).ToDictionary(box => box.Kind + " " + box.Name);
-		void Near(string name, double x, double y, double width, double height)
-		{
-			boxes.TryGetValue(name, out var box).Should().BeTrue($"no box {name} in {string.Join(", ", boxes.Keys)}");
-			Math.Abs(box.X - x).Should().BeLessThanOrEqualTo(0.01, $"{name} at {box.X}, {box.Y}");
-			Math.Abs(box.Y - y).Should().BeLessThanOrEqualTo(0.01, $"{name} at {box.X}, {box.Y}");
-			Math.Abs(box.Width - width).Should().BeLessThanOrEqualTo(0.01, $"{name} is {box.Width} by {box.Height}");
-			Math.Abs(box.Height - height).Should().BeLessThanOrEqualTo(0.01, $"{name} is {box.Width} by {box.Height}");
-		}
-
-		Near("node Customer", 12, 28.5, 80.688, 121);
-		Near("node Checkout", 166.688, 60, 160, 58);
-		Near("edge Customer --> Checkout", 92.688, 89, 70, 0);
-		var viewBox = layout.ViewBox!.Value;
-		Math.Abs(viewBox.X + 8).Should().BeLessThanOrEqualTo(0.01);
-		Math.Abs(viewBox.Width - 378.688).Should().BeLessThanOrEqualTo(0.01);
-		Math.Abs(viewBox.Height - 177.5).Should().BeLessThanOrEqualTo(0.01);
-	}
-
-	[VerifyTest]
 	public void TheShapesHaveTheSizesMermaidJsGivesElk()
 	{
 		// corpus/usecase/docs-usecase-023.elk.txt.
@@ -202,9 +178,11 @@ public class UsecaseRenderTests
 	{
 		// corpus/usecase/fuzz-empty-boundary-elk.
 		const string source = "usecase-beta\nactor Customer\nsystemBoundary Storefront\n  Browse(\"Browse catalogue\")\nend\nsystemBoundary Fulfilment\nend\nCustomer --> Browse\n";
-		var layout = Layout(source);
+		var document = Document(source);
+		var context = new DiagramRenderContext(MermaidConfig.Resolve(null, document, document.DiagramType), "mermaid", TextMeasurer.Default, NoIcons.Instance, new LayoutEngines([], new ColumnElkEngine()), ResourceLimits.Unlimited);
+		var layout = new UsecaseModule().Layout(document, context);
 		layout.Root.Clusters.Select(cluster => cluster.Id).ToList().Should().Contain("Fulfilment");
-		_ = SvgDocuments.Checked(Mermaid.Default.RenderSvg(source));
+		_ = SvgDocuments.Checked(new Mermaid(elkEngine: new ColumnElkEngine()).RenderSvg(source));
 	}
 
 	private static UsecaseDocument Document(string source) => (UsecaseDocument)Mermaid.Default.Parse(source);

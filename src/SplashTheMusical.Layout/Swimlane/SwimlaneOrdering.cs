@@ -16,7 +16,7 @@ internal static class SwimlaneOrdering
 
 	public static List<List<string>> OrderLayers(List<List<string>> layering, PhaseGraph gWithDummies, List<string>? preferredLaneOrder)
 	{
-		var layers = layering.Select(l => l.ToList()).ToList();
+		var layers = SwimlaneLayering.CopyLayers(layering);
 		var edges = gWithDummies.Edges;
 		var topLaneOf = SwimlaneLanes.Resolver(gWithDummies);
 		var laneOrder = SwimlaneLanes.Order(gWithDummies, preferredLaneOrder);
@@ -56,18 +56,31 @@ internal static class SwimlaneOrdering
 			return double.PositiveInfinity;
 		}
 
-		var a = values.ToList();
+		var a = new List<int>(values);
 		a.Sort();
 		var n = a.Count;
 		return n % 2 == 1 ? a[(n - 1) / 2] : 0.5 * (a[(n / 2) - 1] + a[n / 2]);
 	}
 
-	private static double Barycenter(List<int> values) =>
-		values.Count == 0 ? double.PositiveInfinity : values.Aggregate(0.0, (acc, v) => acc + v) / values.Count;
+	private static double Barycenter(List<int> values)
+	{
+		if (values.Count == 0)
+		{
+			return double.PositiveInfinity;
+		}
+
+		var sum = 0.0;
+		foreach (var v in values)
+		{
+			sum += v;
+		}
+
+		return sum / values.Count;
+	}
 
 	private static List<string> SortByHeuristic(List<string> nodes, Dictionary<string, List<int>> neighbours, Dictionary<string, int> currentIndex)
 	{
-		var sorted = nodes.ToList();
+		var sorted = new List<string>(nodes);
 		JsSort.Sort(sorted, (a, b) =>
 		{
 			var sa = Median(neighbours.GetValueOrDefault(a) ?? []);
@@ -189,21 +202,42 @@ internal static class SwimlaneOrdering
 		}
 
 		pairs.Sort((a, b) => a.U == b.U ? a.V - b.V : a.U - b.U);
-		return SwimlaneLayering.CountInversions(pairs.Select(p => p.V).ToList());
+		var lowerIndexes = new List<int>(pairs.Count);
+		foreach (var pair in pairs)
+		{
+			lowerIndexes.Add(pair.V);
+		}
+
+		return SwimlaneLayering.CountInversions(lowerIndexes);
 	}
 
 	private static List<string> TransposeImprove(List<string> upper, List<string> current, List<PhaseEdge> edges, List<string>? next,
 		Func<string, string?> topLaneOf)
 	{
-		var best = current.ToList();
+		var best = new List<string>(current);
 		var upperSet = new HashSet<string>(upper, StringComparer.Ordinal);
 		var layerSet = new HashSet<string>(current, StringComparer.Ordinal);
-		var edgesIn = edges.Where(e => upperSet.Contains(e.Src) && layerSet.Contains(e.Dst)).ToList();
+		var edgesIn = new List<PhaseEdge>();
+		foreach (var e in edges)
+		{
+			if (upperSet.Contains(e.Src) && layerSet.Contains(e.Dst))
+			{
+				edgesIn.Add(e);
+			}
+		}
+
 		List<PhaseEdge>? edgesOut = null;
 		if (next is not null)
 		{
 			var nextSet = new HashSet<string>(next, StringComparer.Ordinal);
-			edgesOut = edges.Where(e => layerSet.Contains(e.Src) && nextSet.Contains(e.Dst)).ToList();
+			edgesOut = [];
+			foreach (var e in edges)
+			{
+				if (layerSet.Contains(e.Src) && nextSet.Contains(e.Dst))
+				{
+					edgesOut.Add(e);
+				}
+			}
 		}
 
 		int Score(List<string> order) =>
@@ -352,7 +386,7 @@ internal static class SwimlaneOrdering
 
 	private static (List<string> Order, int Cost, int SourceDistance) GreedySwitch(List<string> start, List<LaneWeight> weights, Dictionary<string, int> sourceIndex)
 	{
-		var order = start.ToList();
+		var order = new List<string>(start);
 		var cost = Cost(order, weights);
 		var changed = true;
 		var sweeps = 0;
@@ -388,9 +422,15 @@ internal static class SwimlaneOrdering
 
 	private static uint SeedForRestart(List<string> sourceOrder, List<LaneWeight> weights, int restart)
 	{
-		var sorted = weights.ToList();
+		var sorted = new List<LaneWeight>(weights);
 		JsSort.Sort(sorted, (a, b) => a.A == b.A ? Compare(a.B, b.B) : Compare(a.A, b.A));
-		var signature = string.Join('|', sorted.Select(w => $"{w.A}:{w.B}:{w.Weight}"));
+		var parts = new string[sorted.Count];
+		for (var i = 0; i < sorted.Count; i++)
+		{
+			parts[i] = $"{sorted[i].A}:{sorted[i].B}:{sorted[i].Weight}";
+		}
+
+		var signature = string.Join('|', parts);
 		var text = $"{string.Join('|', sourceOrder)}#{signature}#{restart}";
 		var hash = 2166136261u;
 		foreach (var c in text)
@@ -405,7 +445,7 @@ internal static class SwimlaneOrdering
 	/// <summary><c>deterministicShuffle</c>: a Fisher–Yates shuffle driven by mulberry32.</summary>
 	private static List<string> Shuffle(List<string> order, uint seed)
 	{
-		var shuffled = order.ToList();
+		var shuffled = new List<string>(order);
 		var state = seed;
 		double Random()
 		{

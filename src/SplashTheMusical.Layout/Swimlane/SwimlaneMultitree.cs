@@ -28,7 +28,7 @@ internal static class SwimlaneMultitree
 		for (var pass = 0; pass < MaxCrossingOptimizationPasses; pass++)
 		{
 			var changed = false;
-			var nodesByRank = g.Nodes.ToList();
+			var nodesByRank = new List<string>(g.Nodes);
 			JsSort.Sort(nodesByRank, (a, b) => rankOf.GetValueOrDefault(b) - rankOf.GetValueOrDefault(a));
 			foreach (var v in nodesByRank)
 			{
@@ -135,14 +135,14 @@ internal static class SwimlaneMultitree
 
 		var crossCounts = SubtreeCrossCounts(g, rankOf, parent, children, roots);
 		var byRankThenId = ByRankThenId(rankOf);
-		var rootsSorted = roots.ToList();
+		var rootsSorted = new List<string>(roots);
 		JsSort.Sort(rootsSorted, (a, b) => byRankThenId(a, b));
 
 		var minLayer = new Dictionary<string, int>(StringComparer.Ordinal);
 		void Annotate(string node)
 		{
 			var min = rankOf.GetValueOrDefault(node);
-			var childList = (children.GetValueOrDefault(node) ?? []).ToList();
+			var childList = new List<string>(children.GetValueOrDefault(node) ?? []);
 			JsSort.Sort(childList, (a, b) => byRankThenId(a, b));
 			foreach (var child in childList)
 			{
@@ -200,7 +200,14 @@ internal static class SwimlaneMultitree
 				var mb = minLayer.TryGetValue(b, out var y) ? y : layer;
 				return ma != mb ? ma - mb : Compare(a, b);
 			});
-			return [.. future.Select(f => f.Child), .. present];
+			var ordered = new List<string>(future.Count + present.Count);
+			foreach (var f in future)
+			{
+				ordered.Add(f.Child);
+			}
+
+			ordered.AddRange(present);
+			return ordered;
 		}
 
 		var maxRank = 0;
@@ -243,7 +250,28 @@ internal static class SwimlaneMultitree
 			}
 		}
 
-		return layers.Select(layer => layer.Distinct(StringComparer.Ordinal).ToList()).ToList();
+		var distinct = new List<List<string>>(layers.Count);
+		foreach (var layer in layers)
+		{
+			distinct.Add(Distinct(layer));
+		}
+
+		return distinct;
+	}
+
+	private static List<string> Distinct(List<string> ids)
+	{
+		var seen = new HashSet<string>(StringComparer.Ordinal);
+		var result = new List<string>(ids.Count);
+		foreach (var id in ids)
+		{
+			if (seen.Add(id))
+			{
+				result.Add(id);
+			}
+		}
+
+		return result;
 	}
 
 	/// <summary>
@@ -276,7 +304,15 @@ internal static class SwimlaneMultitree
 
 		foreach (var node in topoOrder)
 		{
-			var candidates = (preds.GetValueOrDefault(node) ?? []).Where(parent.ContainsKey).ToList();
+			var candidates = new List<string>();
+			foreach (var pred in preds.GetValueOrDefault(node) ?? [])
+			{
+				if (parent.ContainsKey(pred))
+				{
+					candidates.Add(pred);
+				}
+			}
+
 			if (candidates.Count > 0)
 			{
 				var laneNode = laneOf(node);
@@ -314,7 +350,16 @@ internal static class SwimlaneMultitree
 			parent.TryAdd(node, null);
 		}
 
-		var roots = g.Nodes.Where(node => parent[node] is null).Distinct(StringComparer.Ordinal).ToList();
+		var roots = new List<string>();
+		foreach (var node in g.Nodes)
+		{
+			if (parent[node] is null)
+			{
+				roots.Add(node);
+			}
+		}
+
+		roots = Distinct(roots);
 		JsSort.Sort(roots, (a, b) =>
 		{
 			var ta = topoIndex.GetValueOrDefault(a);
@@ -339,7 +384,8 @@ internal static class SwimlaneMultitree
 		}
 
 		var n = nodes.Count;
-		var parentIdx = Enumerable.Repeat(-1, n).ToArray();
+		var parentIdx = new int[n];
+		Array.Fill(parentIdx, -1);
 		var depth = new int[n];
 		var queue = new Queue<string>();
 		var seen = new HashSet<string>(StringComparer.Ordinal);

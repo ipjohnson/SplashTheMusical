@@ -3,21 +3,6 @@ using SplashTheMusical;
 using SplashTheMusical.Benchmarks;
 using SplashTheMusical.Benchmarks.Paired;
 
-if (args is ["layout", .. var layout])
-{
-	return LayoutPairs.Run(layout);
-}
-
-if (args is ["stages", .. var stageCases])
-{
-	return StageBytes.Run(stageCases);
-}
-
-if (args is ["dump", .. var dumpFile])
-{
-	return LayoutDump.Run(dumpFile);
-}
-
 // Prints one tab-separated line per case/stage: the parameter, the rounds, the calls per round and side, STM's and the
 // reference's median ns per call, the median ratio of STM's time to the reference's, and the bytes one call of each
 // allocates. The reference is Mermaider's call, except for render-attributes, whose reference is STM's own render, and
