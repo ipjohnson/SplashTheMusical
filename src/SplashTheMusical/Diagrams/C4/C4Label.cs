@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/c4LabelHelper.ts
+using System.Linq;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Rendering.Shapes;
 using SplashTheMusical.Text;

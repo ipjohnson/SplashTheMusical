@@ -1,5 +1,6 @@
 // Upstream: packages/mermaid/src/diagrams/mindmap/mindmapRenderer.ts
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/cose-bilkent/render.ts
+using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Cose;

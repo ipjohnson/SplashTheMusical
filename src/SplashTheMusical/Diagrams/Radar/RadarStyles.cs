@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/radar/styles.ts
+using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Rendering;
 

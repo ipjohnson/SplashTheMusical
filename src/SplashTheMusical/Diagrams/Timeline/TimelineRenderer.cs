@@ -1,6 +1,7 @@
 // Upstream: packages/mermaid/src/diagrams/timeline/timelineRenderer.ts
 // Upstream: packages/mermaid/src/diagrams/timeline/timelineRendererVertical.ts
 // Upstream: packages/mermaid/src/diagrams/timeline/svgDraw.js
+using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 

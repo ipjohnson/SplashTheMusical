@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/git/gitGraphRenderer.ts
+using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 

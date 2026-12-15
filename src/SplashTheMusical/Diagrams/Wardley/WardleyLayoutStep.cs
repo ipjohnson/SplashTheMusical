@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/wardley/wardleyRenderer.ts
+using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Paths;

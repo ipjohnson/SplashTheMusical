@@ -1,6 +1,7 @@
 // Upstream: d3-time 3.1.1 src/interval.js, src/millisecond.js, src/second.js, src/minute.js, src/hour.js, src/day.js, src/week.js, src/month.js, src/year.js, src/ticks.js
 // Upstream: d3-array 3.2.5 src/ticks.js
 // Upstream: d3-scale 4.0.3 src/continuous.js, src/time.js
+using System.Linq;
 using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Diagrams.Gantt;

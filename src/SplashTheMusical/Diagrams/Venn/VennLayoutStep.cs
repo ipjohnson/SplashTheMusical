@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/venn/vennRenderer.ts
+using System.Linq;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Layout.Rough;
 using SplashTheMusical.Layout.Venn;

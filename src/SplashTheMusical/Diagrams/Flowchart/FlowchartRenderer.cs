@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Globalization;
+using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Layout.Markers;
 using SplashTheMusical.Layout.Paths;

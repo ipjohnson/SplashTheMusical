@@ -1,6 +1,7 @@
 // Upstream: packages/mermaid/src/diagrams/kanban/kanbanRenderer.ts
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/clusters.js
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/kanbanItem.ts
+using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Rendering;

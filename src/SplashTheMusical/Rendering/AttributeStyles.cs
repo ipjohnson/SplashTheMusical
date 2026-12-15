@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Linq;
 using SplashTheMusical.Themes;
 
 namespace SplashTheMusical.Rendering;

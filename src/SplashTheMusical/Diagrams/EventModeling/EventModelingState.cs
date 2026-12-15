@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace SplashTheMusical.Diagrams.EventModeling;
 
 /// <summary>A swimlane of the db's state: its index, which orders the lanes from the top, and its label.</summary>

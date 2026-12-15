@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace SplashTheMusical.Themes;
 
 /// <summary>mermaid's <c>packages/mermaid/src/themes/theme-default.js</c>.</summary>

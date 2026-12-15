@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace SplashTheMusical.Rendering;
 
 /// <summary>A rule of the stylesheet <see cref="SvgWriter.WriteStyle(IEnumerable{CssRule})"/> writes.</summary>

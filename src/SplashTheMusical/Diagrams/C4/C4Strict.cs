@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace SplashTheMusical.Diagrams.C4;
 
 /// <summary>

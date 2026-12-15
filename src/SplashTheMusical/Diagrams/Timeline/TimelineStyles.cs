@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/timeline/styles.js
+using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Rendering;

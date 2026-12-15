@@ -5,6 +5,7 @@
 // Upstream: packages/mermaid/src/diagrams/xychart/chartBuilder/components/plot/barPlot.ts
 // Upstream: packages/mermaid/src/diagrams/xychart/chartBuilder/components/plot/linePlot.ts
 // Upstream: packages/mermaid/src/diagrams/xychart/xychartRenderer.ts
+using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Layout.Paths;

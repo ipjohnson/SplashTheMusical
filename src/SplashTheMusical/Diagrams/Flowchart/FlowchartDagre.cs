@@ -1,5 +1,6 @@
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/dagre/index.js
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/dagre/mermaid-graphlib.js
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using SplashTheMusical.Layout;

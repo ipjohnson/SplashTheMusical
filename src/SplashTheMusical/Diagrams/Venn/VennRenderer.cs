@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/venn/vennRenderer.ts
+using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 

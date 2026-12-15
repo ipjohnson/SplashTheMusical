@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace SplashTheMusical.Animations;
 
 /// <summary>A module whose diagrams have a natural order, which the presets of an animation block expand along.</summary>

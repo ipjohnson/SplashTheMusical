@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/class/classRenderer-v3-unified.ts
+using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Dagre;

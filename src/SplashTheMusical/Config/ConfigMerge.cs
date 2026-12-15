@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Globalization;
+using System.Linq;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Themes;
 

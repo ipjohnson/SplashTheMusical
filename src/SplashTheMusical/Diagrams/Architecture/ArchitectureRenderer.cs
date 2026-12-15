@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/architecture/architectureRenderer.ts and svgDraw.ts
+using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Icons;

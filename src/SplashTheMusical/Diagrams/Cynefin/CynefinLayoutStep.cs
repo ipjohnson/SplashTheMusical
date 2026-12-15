@@ -1,5 +1,6 @@
 // Upstream: packages/mermaid/src/diagrams/cynefin/cynefinRenderer.ts
 // Upstream: packages/mermaid/src/diagrams/cynefin/cynefinDb.ts
+using System.Linq;
 using System.Text;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;

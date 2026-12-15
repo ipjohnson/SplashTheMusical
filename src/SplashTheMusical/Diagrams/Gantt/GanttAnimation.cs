@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.State;

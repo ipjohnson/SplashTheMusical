@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Text.Json;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.State;

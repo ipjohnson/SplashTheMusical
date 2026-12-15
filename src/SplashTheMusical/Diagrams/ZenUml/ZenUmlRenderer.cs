@@ -1,4 +1,5 @@
 // Upstream: @zenuml/core 3.50.1 src/svg/renderToSvg.ts and src/svg/components/*.ts
+using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 

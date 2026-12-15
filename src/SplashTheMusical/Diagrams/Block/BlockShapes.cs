@@ -1,5 +1,6 @@
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/composite.ts
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/blockArrow.ts
+using System.Linq;
 using SplashTheMusical.Rendering.Shapes;
 
 namespace SplashTheMusical.Diagrams.Block;

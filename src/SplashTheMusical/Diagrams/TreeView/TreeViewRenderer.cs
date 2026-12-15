@@ -1,5 +1,6 @@
 // Upstream: packages/mermaid/src/diagrams/treeView/renderer.ts
 using System.Globalization;
+using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Icons;

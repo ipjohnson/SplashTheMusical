@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace SplashTheMusical;
 
 public enum MermaidValueKind : byte

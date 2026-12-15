@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/requirement/styles.js
+using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Rendering;

@@ -3,6 +3,9 @@
     <Description>Parse, generate and render Mermaid diagrams in .NET.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <Using Remove="System.Linq" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="SplashTheMusical.Tests" />
     <InternalsVisibleTo Include="SplashTheMusical.Conformance" />
     <InternalsVisibleTo Include="SplashTheMusical.Upstream" />

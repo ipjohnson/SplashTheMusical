@@ -2,6 +2,7 @@
 // Upstream: packages/mermaid/src/diagrams/sequence/svgDraw.js
 // Upstream: packages/mermaid/src/diagrams/common/svgDrawCommon.ts
 using System.Globalization;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Diagrams.Flowchart;

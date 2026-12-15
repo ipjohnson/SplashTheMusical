@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/usecase/styles.ts
+using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Parsing;

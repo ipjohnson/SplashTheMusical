@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace SplashTheMusical.Animations;
 
 /// <summary>The choice of the ending a render plays, by <see cref="AnimationOptions.Ending"/>.</summary>

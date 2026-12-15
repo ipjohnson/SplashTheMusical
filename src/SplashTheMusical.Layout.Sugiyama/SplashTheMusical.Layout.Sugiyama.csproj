@@ -4,6 +4,9 @@
     <PackageTags>mermaid;diagrams;svg;layout;sugiyama;aot</PackageTags>
   </PropertyGroup>
   <ItemGroup>
+    <Using Remove="System.Linq" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="SplashTheMusical.Conformance" />
   </ItemGroup>
   <ItemGroup>

@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/quadrant-chart/quadrantRenderer.ts
+using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
