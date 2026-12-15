@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Writing;

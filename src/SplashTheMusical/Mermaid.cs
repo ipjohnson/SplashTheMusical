@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Collections.Frozen;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Text;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Config;

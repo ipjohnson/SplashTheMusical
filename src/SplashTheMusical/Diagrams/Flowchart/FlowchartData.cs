@@ -1,3 +1,4 @@
+using System.Linq;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Rendering.Shapes;
 

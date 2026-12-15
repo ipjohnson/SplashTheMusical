@@ -1,6 +1,7 @@
 // Upstream: packages/mermaid/src/diagrams/block/layout.ts
 // Upstream: packages/mermaid/src/diagrams/block/renderHelpers.ts
 // Upstream: packages/mermaid/src/diagrams/block/blockRenderer.ts
+using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Paths;

@@ -1,5 +1,6 @@
 // Upstream: packages/mermaid/src/diagrams/usecase/usecaseDb.ts
 // Upstream: packages/mermaid/src/diagrams/usecase/usecaseRenderer.ts
+using System.Linq;
 using SplashTheMusical.Diagrams.Flowchart;
 
 namespace SplashTheMusical.Diagrams.Usecase;

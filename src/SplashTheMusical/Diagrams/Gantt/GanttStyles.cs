@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/gantt/styles.js
+using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Rendering;

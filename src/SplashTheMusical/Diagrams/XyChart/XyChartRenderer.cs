@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/xychart/xychartRenderer.ts
+using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 

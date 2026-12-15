@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Collections.Frozen;
+using System.Linq;
 using System.Text;
 
 namespace SplashTheMusical.Rendering;

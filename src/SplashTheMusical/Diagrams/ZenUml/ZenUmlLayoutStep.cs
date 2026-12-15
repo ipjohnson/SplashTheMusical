@@ -3,6 +3,7 @@
 // src/svg/computeReturnDebt.ts, src/svg/renderToSvg.ts, src/positioning/Coordinates.ts,
 // src/positioning/david/DavidEisenstat.ts, src/positioning/VerticalCoordinates.ts, src/positioning/vertical/vm/*.ts,
 // src/positioning/FrameBorder.ts and src/parser/FrameBuilder.ts
+using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Text;

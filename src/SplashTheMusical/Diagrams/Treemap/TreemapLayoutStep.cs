@@ -1,6 +1,7 @@
 // Upstream: packages/mermaid/src/diagrams/treemap/renderer.ts
 using System.Buffers;
 using System.Globalization;
+using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Paths;

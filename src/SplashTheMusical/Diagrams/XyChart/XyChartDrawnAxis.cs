@@ -2,6 +2,7 @@
 // Upstream: packages/mermaid/src/diagrams/xychart/chartBuilder/components/axis/bandAxis.ts
 // Upstream: packages/mermaid/src/diagrams/xychart/chartBuilder/components/axis/linearAxis.ts
 using System.Globalization;
+using System.Linq;
 using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Diagrams.XyChart;

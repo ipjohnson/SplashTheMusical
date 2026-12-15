@@ -1,5 +1,6 @@
 // Upstream: packages/mermaid/src/diagrams/agentflow/agentflowDb.ts, shapes.ts, colorSlots.ts
 using System.Globalization;
+using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 

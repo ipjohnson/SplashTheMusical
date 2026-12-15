@@ -1,5 +1,6 @@
 // Upstream: packages/mermaid/src/diagrams/eventmodeling/db.ts
 // Upstream: packages/mermaid/src/diagrams/eventmodeling/renderer.ts
+using System.Linq;
 using System.Text;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;

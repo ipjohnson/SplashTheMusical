@@ -1,5 +1,6 @@
 // Upstream: packages/mermaid/src/diagrams/architecture/architectureDb.ts, architectureRenderer.ts and architectureTypes.ts
 using System.Globalization;
+using System.Linq;
 using SplashTheMusical.Layout.Fcose;
 
 namespace SplashTheMusical.Diagrams.Architecture;

@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Text;
 
 namespace SplashTheMusical.Diagrams.EventModeling;

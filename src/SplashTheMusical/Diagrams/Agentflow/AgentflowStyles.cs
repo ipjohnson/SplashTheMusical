@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/agentflow/styles.ts
+using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Parsing;

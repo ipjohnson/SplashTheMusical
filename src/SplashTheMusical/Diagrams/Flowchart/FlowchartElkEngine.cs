@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Linq;
 using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Layout.Elk;

@@ -1,13 +1,18 @@
 namespace SplashTheMusical.Tests.Layout;
 
 /// <summary>
-/// InauguralSwim transpiles the layout project, and it refuses LINQ. The project removes the implicit
-/// <c>System.Linq</c> using, so a call of an extension of <c>Enumerable</c> does not compile, and no source names the
-/// namespace to bring it back.
+/// InauguralSwim transpiles the layout project, the core and Sugiyama, and it refuses LINQ. Each of the three removes
+/// the implicit <c>System.Linq</c> using, so a call of an extension of <c>Enumerable</c> does not compile in a source
+/// that does not name the namespace. No source of the layout project or Sugiyama names it. Sources of the core still
+/// name it until issue #815 removes the last of its LINQ.
 /// </summary>
 public class LayoutSubsetTests
 {
-	public static IEnumerable<string> Projects() => ["SplashTheMusical.Layout"];
+	public static IEnumerable<string> Projects() =>
+		["SplashTheMusical.Layout", "SplashTheMusical", "SplashTheMusical.Layout.Sugiyama"];
+
+	public static IEnumerable<string> ProjectsWithoutLinq() =>
+		["SplashTheMusical.Layout", "SplashTheMusical.Layout.Sugiyama"];
 
 	[VerifyTest]
 	[RowSource(nameof(Projects))]
@@ -19,7 +24,7 @@ public class LayoutSubsetTests
 	}
 
 	[VerifyTest]
-	[RowSource(nameof(Projects))]
+	[RowSource(nameof(ProjectsWithoutLinq))]
 	public void NoSourceNamesSystemLinq(string project)
 	{
 		var folder = Path.Combine(Source(), project);

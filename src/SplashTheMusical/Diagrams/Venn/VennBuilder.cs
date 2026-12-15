@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace SplashTheMusical.Diagrams.Venn;
 
 /// <summary>A short fluent way to build a <see cref="VennDocument"/>: a title, then sets, unions, texts and styles, in order.</summary>

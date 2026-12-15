@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/requirementBox.ts
+using System.Linq;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Rough;
 using SplashTheMusical.Rendering.Shapes;

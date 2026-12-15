@@ -5,6 +5,7 @@
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/common/index.ts
 // Upstream: packages/mermaid/src/rendering-util/createGraph.ts
 using System.Globalization;
+using System.Linq;
 using SplashTheMusical.Config;
 
 namespace SplashTheMusical.Diagrams.Flowchart;

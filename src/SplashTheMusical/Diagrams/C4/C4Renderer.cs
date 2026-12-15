@@ -1,6 +1,7 @@
 // Upstream: packages/mermaid/src/diagrams/c4/c4Renderer.ts
 // Upstream: packages/mermaid/src/diagrams/c4/svgDraw.ts
 using System.Globalization;
+using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;

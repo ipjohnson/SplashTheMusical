@@ -1,3 +1,4 @@
+using System.Linq;
 using SplashTheMusical.Diagrams.Flowchart;
 
 namespace SplashTheMusical.Diagrams.Git;

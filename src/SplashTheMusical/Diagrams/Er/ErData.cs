@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/er/erDb.ts
+using System.Linq;
 using SplashTheMusical.Diagrams.Flowchart;
 
 namespace SplashTheMusical.Diagrams.Er;

@@ -6,6 +6,7 @@
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/usecaseBusiness.ts
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/usecaseJsonTable.ts
 using System.Globalization;
+using System.Linq;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Rendering.Shapes;
 

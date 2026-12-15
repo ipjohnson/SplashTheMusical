@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/ishikawa/ishikawaStyles.ts
+using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Rendering;
 

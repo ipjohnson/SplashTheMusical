@@ -1,3 +1,4 @@
+using System.Linq;
 using SplashTheMusical.Diagrams.State;
 
 namespace SplashTheMusical.Diagrams.XyChart;

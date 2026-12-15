@@ -1,5 +1,6 @@
 // Upstream: packages/mermaid/src/diagrams/sequence/styles.js
 using System.Globalization;
+using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Rendering;

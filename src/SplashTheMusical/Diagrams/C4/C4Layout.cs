@@ -2,6 +2,7 @@
 // Upstream: packages/mermaid/src/diagrams/c4/c4ShapeAdapter.ts
 // Upstream: packages/mermaid/src/diagrams/c4/svgDraw.ts
 using System.Globalization;
+using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
