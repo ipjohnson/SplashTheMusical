@@ -26,6 +26,9 @@
     <ProjectReference Include="../../tools/SplashTheMusical.Upstream/SplashTheMusical.Upstream.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../SplashTheMusical.Conformance/LineAssert.cs" Link="LineAssert.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <None Include="Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

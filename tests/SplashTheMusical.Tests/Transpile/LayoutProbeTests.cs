@@ -1,0 +1,198 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Severity = Microsoft.CodeAnalysis.DiagnosticSeverity;
+using SplashTheMusical.Benchmarks;
+using SplashTheMusical.Conformance;
+using SplashTheMusical.Tests.Transpile.Probe;
+
+namespace SplashTheMusical.Tests.Transpile;
+
+/// <summary>
+/// <see cref="LayoutProbe"/> against Transpile/layout-probe.txt, the lines InauguralSwim's targets of the layout project
+/// are held to. <c>STM_WRITE_PROBE=1</c> rewrites the file.
+/// </summary>
+public class LayoutProbeTests
+{
+	private const string WriteVariable = "STM_WRITE_PROBE";
+
+	/// <summary>
+	/// The types of .NET the probe may use beside the layout project's, each of which InauguralSwim lowers. The tuple is
+	/// what the layout project's dagre points and fcose centres are.
+	/// </summary>
+	private static readonly HashSet<string> DotNetTypes =
+	[
+		"System.String",
+		"System.Text.StringBuilder",
+		"System.Collections.Generic.List`1",
+		"System.Collections.Generic.IReadOnlyList`1",
+		"System.Collections.Generic.Dictionary`2",
+		"System.Nullable`1",
+		"System.ValueTuple`2",
+	];
+
+	/// <summary>The implicit usings of an SDK project, which the tests' project and InauguralSwim compile the probe with.</summary>
+	private const string ImplicitUsings = """
+		global using System;
+		global using System.Collections.Generic;
+		global using System.IO;
+		global using System.Linq;
+		global using System.Net.Http;
+		global using System.Threading;
+		global using System.Threading.Tasks;
+		""";
+
+	[VerifyTest]
+	public void TheProbesLinesAreTheCommittedLines()
+	{
+		var path = Path.Combine(Repository.Root(), "tests", "SplashTheMusical.Tests", "Transpile", "layout-probe.txt");
+		var lines = LayoutProbe.Lines();
+		if (Environment.GetEnvironmentVariable(WriteVariable) is { Length: > 0 })
+		{
+			File.WriteAllText(path, string.Join('\n', lines) + "\n");
+		}
+
+		var committed = File.Exists(path) ? File.ReadAllText(path).ReplaceLineEndings("\n").TrimEnd('\n').Split('\n') : [];
+		LineAssert.Equal(lines, committed, $"the probe's lines changed. Run with {WriteVariable}=1 to rewrite {path} and commit it");
+	}
+
+	[VerifyTest]
+	public void EveryLayoutGivesLines()
+	{
+		var lines = LayoutProbe.Lines();
+		string[] layouts = ["dagre", "cose", "fcose", "swimlane", "venn", "sankey", "treemap", "rough", "path"];
+
+		var missing = new List<string>();
+		foreach (var layout in layouts)
+		{
+			if (!lines.Exists(line => line.StartsWith(layout + " ", StringComparison.Ordinal)))
+			{
+				missing.Add(layout);
+			}
+		}
+
+		missing.Should().BeEmpty($"{string.Join('\n', missing)}");
+	}
+
+	[VerifyTest]
+	public void TwoRunsGiveTheSameLines()
+	{
+		LineAssert.Equal(LayoutProbe.Lines(), LayoutProbe.Lines());
+	}
+
+	[VerifyTest]
+	public void TheProbeCallsOnlyTheLayoutProject()
+	{
+		var folder = Path.Combine(Repository.Root(), "tests", "SplashTheMusical.Tests", "Transpile", "Probe");
+		var sources = new List<(string Path, string Text)>();
+		foreach (var file in Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories))
+		{
+			sources.Add((file, File.ReadAllText(file)));
+		}
+
+		var problems = Problems(sources);
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+	}
+
+	[VerifyTest]
+	public void TheCheckFindsACallOutsideTheLayoutProject()
+	{
+		const string Source = """
+			using SplashTheMusical.Layout.Paths;
+
+			internal static class Outside
+			{
+				public static string Run(List<double> values)
+				{
+					Console.WriteLine(values.Count);
+					var first = values.First();
+					return first.ToString() + JsNumber.ToString(first);
+				}
+			}
+			""";
+
+		var problems = Problems([("Outside.cs", Source)]);
+
+		LineAssert.Equal(
+			problems,
+			"Outside.cs:7: System.Console.WriteLine(int)",
+			"Outside.cs:8: System.Collections.Generic.IEnumerable<double>.First<double>()",
+			"Outside.cs:9: double.ToString()");
+	}
+
+	/// <summary>Each error of the sources' compilation, and each member they use outside the layout project and <see cref="DotNetTypes"/>.</summary>
+	private static List<string> Problems(List<(string Path, string Text)> sources)
+	{
+		var options = new CSharpParseOptions(LanguageVersion.Preview);
+		var trees = new List<SyntaxTree>();
+		foreach (var (path, text) in sources)
+		{
+			trees.Add(CSharpSyntaxTree.ParseText(text, options, path));
+		}
+
+		trees.Add(CSharpSyntaxTree.ParseText(ImplicitUsings, options, "implicit-usings.cs"));
+
+		// The name lets the compilation see the layout project's internals, as the tests' assembly does.
+		var compilation = CSharpCompilation.Create(
+			"SplashTheMusical.Tests",
+			trees,
+			References(),
+			new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
+		var problems = new List<string>();
+		foreach (var diagnostic in compilation.GetDiagnostics())
+		{
+			if (diagnostic.Severity == Severity.Error)
+			{
+				problems.Add(diagnostic.ToString());
+			}
+		}
+
+		foreach (var tree in trees)
+		{
+			var model = compilation.GetSemanticModel(tree);
+			foreach (var node in tree.GetRoot().DescendantNodes())
+			{
+				var symbol = model.GetSymbolInfo(node).Symbol;
+				if (symbol is IMethodSymbol { MethodKind: not MethodKind.BuiltinOperator } or IPropertySymbol or IFieldSymbol or IEventSymbol
+					&& !Allowed(symbol, compilation.Assembly))
+				{
+					// An invocation and the member access it holds name the same member.
+					var problem = $"{Path.GetFileName(tree.FilePath)}:{node.GetLocation().GetLineSpan().StartLinePosition.Line + 1}: {symbol.ToDisplayString()}";
+					if (!problems.Contains(problem))
+					{
+						problems.Add(problem);
+					}
+				}
+			}
+		}
+
+		return problems;
+	}
+
+	private static bool Allowed(ISymbol symbol, IAssemblySymbol probe)
+	{
+		var assembly = symbol.ContainingAssembly;
+		if (SymbolEqualityComparer.Default.Equals(assembly, probe) || assembly?.Name == "SplashTheMusical.Layout")
+		{
+			return true;
+		}
+
+		var type = symbol.ContainingType?.OriginalDefinition;
+		return type is not null && DotNetTypes.Contains($"{type.ContainingNamespace.ToDisplayString()}.{type.MetadataName}");
+	}
+
+	private static List<MetadataReference> References()
+	{
+		var runtime = Path.GetDirectoryName(typeof(object).Assembly.Location);
+		var references = new List<MetadataReference>();
+		foreach (var path in ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator))
+		{
+			if (Path.GetDirectoryName(path) == runtime || Path.GetFileNameWithoutExtension(path) == "SplashTheMusical.Layout")
+			{
+				references.Add(MetadataReference.CreateFromFile(path));
+			}
+		}
+
+		return references;
+	}
+}
