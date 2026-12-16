@@ -44,6 +44,7 @@ as SVG, in both SVG outputs and in every look.
 - [Animation](#animation)
 - [Data](#data)
 - [Components](#components)
+- [What a host gives a render](#what-a-host-gives-a-render)
 - [Problems](#problems)
 - [The engine](#the-engine)
 - [What stays out](#what-stays-out)
@@ -59,6 +60,8 @@ as SVG, in both SVG outputs and in every look.
 - An author names the states of a screen, such as Empty, List and Dialog, and writes one tree for all of them.
 - An author writes `PlanCard` and `AppShell`, the names of the project's own components. A workspace keeps a library
   that says how each is drawn, and every source of the workspace uses it.
+- A host gives a render its own preset and libraries as files, so every prototype of a workspace is drawn in that
+  workspace's styles and with its components.
 - A host draws the source as SVG in its light or dark look. A host that can flip shows the states as tabs. A host
   that cannot, such as a Markdown file on GitHub, draws every state in a row with its name under it.
 - A source with an `animation:` block plays as a tour through its states, with a caption for each step and a
@@ -90,6 +93,7 @@ others are this document's, and a review of it can change any of them.
 | 13 | A value from data | `$field` | This document's. `{field}` opens a YAML flow mapping, so it would need quotes every time |
 | 14 | The type's own settings | Keys of the body, not of `config` | This document's. `MermaidConfig` is generated from mermaid's schema, and this leaves it as it is |
 | 15 | Custom components | Defined in the source or in a library the host gives by name, with props and slots, and drawn from that definition | This document's, from the owner's comment at 22:52 that components be "defined in the file or separately (think a workspace has a set of components that are predefined)". STM runs no JavaScript, so it cannot draw the project's real component |
+| 16 | Styles and components from the host | A render takes the host's presets and libraries as files, by name, and STM opens none itself | The owner's, 23:00: "when sTM renders we should be able to provide additional files to help render styles + components" |
 
 ## An example
 
@@ -371,7 +375,7 @@ source changes its preset without changing its tree.
 | `wireframe`, the default | Grey, flat and low in detail. It says the screen is a sketch |
 | `clean` | A neutral finished interface |
 | `none` | The tags' layout defaults only, for a source that styles everything itself |
-| A host's own | A host registers a preset by name, such as AgentDriver's with its own colours and parts |
+| A host's own | A host gives a preset by name, as a file, such as AgentDriver's with its own colours and parts. [What a host gives a render](#what-a-host-gives-a-render) sets it out |
 
 The hand-drawn look is not a preset. It is the host's look, as for every type, and it applies to any preset.
 
@@ -528,8 +532,8 @@ body:
         - PlanCard: { title: Ship the editor, steps: 12 of 14 }
 ```
 
-- **`use` holds names, never paths or addresses.** The host gives the entry point its libraries by name, as it gives
-  icons through `IIconProvider`. STM opens no file and fetches nothing. A name the host does not have is a problem
+- **`use` holds names, never paths or addresses.** The host gives the render its libraries by name, as
+  [What a host gives a render](#what-a-host-gives-a-render) sets out. A name the host does not have is a problem
   that lists the libraries it has.
 - **A host may give libraries to every source.** A workspace's own set is then there without `use`, and `use` adds
   to it.
@@ -540,10 +544,7 @@ body:
 - **A library may use another.** A library that uses itself, directly or through another, is a problem.
 - **`stm` lists a library's components and their props.** That list is what a host hands an agent, so the agent
   writes names and props that exist.
-- **Where the files are kept is the host's.** AgentDriver would keep a workspace's libraries in its repository, so
-  a session on any machine reads the same ones.
-
-A library is part of a drawing's input. A host that keeps drawings keys them by the content of the libraries too.
+- **Where the files are kept is the host's.**
 
 ### What a component is not
 
@@ -553,6 +554,37 @@ A library is part of a drawing's input. A host that keeps drawings keys them by 
   do not meet another's.
 
 Components come after everything above in the rollout. They add no property and no layout rule.
+
+## What a host gives a render
+
+STM opens no file and fetches nothing. Everything a drawing needs besides its source comes from the host, as text,
+with the render call. The .NET, Dart and TypeScript packages take the same inputs.
+
+| Input | Is | When the host gives none |
+|---|---|---|
+| Presets | Files of this type by name, each with a `style` that covers the classes of [Presets](#presets) | STM's own: `wireframe`, `clean` and `none` |
+| The default preset | The preset of a source that names none | `wireframe` |
+| Libraries | Files of this type by name, each with `components` and `style` | None |
+| The default libraries | The names of the libraries every source gets without `use` | None |
+| The look | As for every type: light or dark, the corners, and the colours the custom properties carry | STM's default look |
+| Fonts and icons | `ITextMeasurer` and `IIconProvider`, as for every type | STM's own |
+
+- **A preset and a library are the same kind of file.** A source has one preset, which applies first and styles the
+  tags and the fixed classes. It has any number of libraries, which apply after it and add components and classes.
+- **A host's file is checked as a source is.** A problem in one names that file, its line and its column.
+- **Light and dark.** In a dark look the canvas has the class `dark`, so a file gives its dark colours in a
+  `:root.dark` rule. A file that takes its colours from the look's custom properties needs none.
+- **The command takes files.** `stm render plans.proto --preset base=design/base.proto --library app=design/app.proto`
+  gives a preset and a library by name, and `--default-library app` gives a library to the source without `use`.
+- **The files are part of the input.** A host that keeps drawings keys them by the content of every file it gave.
+
+**AgentDriver as a host.** These are AgentDriver's to design, and they are here to show what the inputs are for.
+
+- It ships a preset and a library of its own, in its app's colours and parts, so a prototype of one of its screens
+  looks like the app.
+- A workspace keeps its preset and libraries as files in its repository, so a session on any machine reads the same
+  ones. AgentDriver gives them to every render of that workspace, the libraries as default libraries.
+- Its tool for agents lists the components and props of those libraries, from what `stm` prints.
 
 ## Problems
 
