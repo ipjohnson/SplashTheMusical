@@ -1,6 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/user-journey/journeyRenderer.ts
 // Upstream: packages/mermaid/src/diagrams/user-journey/svgDraw.js
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
@@ -100,8 +99,16 @@ internal static class JourneyRenderer
 			}
 		}
 
-		var faces = drawing.Parts.OfType<JourneyTaskPart>().ToList();
-		if (states is not null && Enumerable.Range(0, faces.Count).Any(i => states.Draws(JourneyAnimation.TaskId(i))))
+		var faces = new List<JourneyTaskPart>();
+		foreach (var part in drawing.Parts)
+		{
+			if (part is JourneyTaskPart face)
+			{
+				faces.Add(face);
+			}
+		}
+
+		if (states is not null && DrawsFace(faces.Count, states))
 		{
 			svg.StartElement("g");
 			svg.WriteAttribute("class", "stm-states");
@@ -328,5 +335,18 @@ internal static class JourneyRenderer
 
 			svg.EndElement();
 		}
+	}
+
+	private static bool DrawsFace(int count, StateDrawing states)
+	{
+		for (var i = 0; i < count; i++)
+		{
+			if (states.Draws(JourneyAnimation.TaskId(i)))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 }

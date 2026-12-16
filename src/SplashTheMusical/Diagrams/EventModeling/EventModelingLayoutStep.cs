@@ -1,6 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/eventmodeling/db.ts
 // Upstream: packages/mermaid/src/diagrams/eventmodeling/renderer.ts
-using System.Linq;
 using System.Text;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
@@ -105,7 +104,8 @@ internal static class EventModelingLayoutStep
 			previousLane = lane;
 		}
 
-		var sorted = lanes.Values.OrderBy(l => l.Index).ToList();
+		var sorted = new List<Lane>(lanes.Values);
+		sorted.Sort((a, b) => a.Index.CompareTo(b.Index));
 		double laneY = 0;
 		foreach (var lane in sorted)
 		{

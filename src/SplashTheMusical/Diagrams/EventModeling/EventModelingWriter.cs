@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Text;
 
 namespace SplashTheMusical.Diagrams.EventModeling;
@@ -138,7 +137,7 @@ internal static class EventModelingWriter
 	}
 
 	private static bool Same(EventModelingDocument written, EventModelingDocument read) =>
-		written.Entities.SequenceEqual(read.Entities, StringComparer.Ordinal)
+		Same(written.Entities, read.Entities, string.Equals)
 		&& Same(written.Frames, read.Frames, Same)
 		&& Same(written.Data, read.Data, (a, b) => a.Name == b.Name && a.DataType == b.DataType && a.Block == b.Block)
 		&& Same(written.Notes, read.Notes, (a, b) => a.Frame == b.Frame && a.DataType == b.DataType && a.Block == b.Block)
@@ -149,7 +148,7 @@ internal static class EventModelingWriter
 		&& a.Name == b.Name
 		&& a.EntityType == b.EntityType
 		&& a.EntityIdentifier == b.EntityIdentifier
-		&& a.SourceFrames.SequenceEqual(b.SourceFrames, StringComparer.Ordinal)
+		&& Same(a.SourceFrames, b.SourceFrames, string.Equals)
 		&& a.DataReference == b.DataReference
 		&& a.DataType == b.DataType
 		&& a.DataInline == b.DataInline;

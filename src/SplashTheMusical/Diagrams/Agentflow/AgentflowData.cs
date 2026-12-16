@@ -1,6 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/agentflow/agentflowDb.ts, shapes.ts, colorSlots.ts
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 
@@ -342,8 +341,15 @@ internal static class AgentflowData
 		{
 			if (classes.TryGetValue(name, out var cls))
 			{
-				compiled.AddRange(cls.Styles.Select(s => s.Trim()));
-				compiled.AddRange(TextStyles(cls).Select(s => s.Trim()));
+				foreach (var style in cls.Styles)
+				{
+					compiled.Add(style.Trim());
+				}
+
+				foreach (var style in TextStyles(cls))
+				{
+					compiled.Add(style.Trim());
+				}
 			}
 		}
 

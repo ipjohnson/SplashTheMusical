@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using System.Text;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Parsing;
@@ -218,7 +217,12 @@ public static class AgentflowWriter
 	private static void WriteFlow(List<AgentflowFlow> flows, int[] parents, int at, ref int index, int depth, StringBuilder output)
 	{
 		var flow = flows[at];
-		var indent = string.Concat(Enumerable.Repeat(Indent, depth));
+		var indent = "";
+		for (var i = 0; i < depth; i++)
+		{
+			indent += Indent;
+		}
+
 		output.Append(indent).Append("flow");
 		if (flow.Id != string.Create(CultureInfo.InvariantCulture, $"subGraph{index}") || flow.Title.Length > 0 || flow.LabelType != AgentflowLabelType.Markdown)
 		{
@@ -385,7 +389,7 @@ public static class AgentflowWriter
 	/// </summary>
 	private static void AppendMetadata(StringBuilder output, MermaidValue metadata)
 	{
-		if (metadata.Entries.Values.Any(HoldsMapping))
+		if (AnyHoldsMapping(metadata.Entries.Values))
 		{
 			output.Append("@{\n");
 			AppendBlockMapping(output, metadata, 4, firstIndented: true);
@@ -410,9 +414,22 @@ public static class AgentflowWriter
 	private static bool HoldsMapping(MermaidValue value) => value.Kind switch
 	{
 		MermaidValueKind.Mapping => true,
-		MermaidValueKind.Sequence => value.Items.Any(HoldsMapping),
+		MermaidValueKind.Sequence => AnyHoldsMapping(value.Items),
 		_ => false,
 	};
+
+	private static bool AnyHoldsMapping(IEnumerable<MermaidValue> values)
+	{
+		foreach (var value in values)
+		{
+			if (HoldsMapping(value))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
 
 	/// <summary>The entries of a mapping, one per line at <paramref name="indent"/>, the first after the caller's <c>- </c> unless <paramref name="firstIndented"/>.</summary>
 	private static void AppendBlockMapping(StringBuilder output, MermaidValue mapping, int indent, bool firstIndented)

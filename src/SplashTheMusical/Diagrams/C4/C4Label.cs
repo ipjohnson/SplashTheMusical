@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/c4LabelHelper.ts
-using System.Linq;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Rendering.Shapes;
 using SplashTheMusical.Text;
@@ -84,7 +83,12 @@ internal sealed class C4ShapeLabel(ITextMeasurer measurer, IReadOnlyList<C4Secti
 		var width = 0.0;
 		foreach (var line in box.Lines)
 		{
-			var bold = line.Select(run => run with { Bold = true }).ToList();
+			var bold = new List<LabelRun>(line.Count);
+			foreach (var run in line)
+			{
+				bold.Add(run with { Bold = true });
+			}
+
 			var lineWidth = 0.0;
 			foreach (var word in bold)
 			{

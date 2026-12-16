@@ -1,4 +1,3 @@
-using System.Linq;
 
 namespace SplashTheMusical.Diagrams.EventModeling;
 
@@ -50,7 +49,7 @@ internal sealed class EventModelingState
 				// The db filters the frames by the names the sources give, so a source comes in the frames' order, once.
 				for (var source = 0; source <= i; source++)
 				{
-					if (frame.SourceFrames.Contains(frames[source].Name, StringComparer.Ordinal))
+					if (frame.SourceFrames.Contains(frames[source].Name))
 					{
 						relations.Add(new EventModelingRelation(source, i));
 					}

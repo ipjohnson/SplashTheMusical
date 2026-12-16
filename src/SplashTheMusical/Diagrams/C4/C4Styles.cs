@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/c4/styles.js
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Rendering;
 
@@ -52,7 +51,7 @@ internal static class C4Styles
 				declarations.Add(CssDeclaration.FromTheme("font-weight", weight));
 			}
 
-			if (declarations.Any(d => d is not null))
+			if (declarations.Exists(d => d is not null))
 			{
 				rules.Add(Rule([".c4-shape.c4-" + type + " .label"], [.. declarations]));
 			}
@@ -79,6 +78,14 @@ internal static class C4Styles
 
 	private static CssDeclaration? Fixed(string property, string value) => CssDeclaration.FromTheme(property, value);
 
-	private static CssStyleRule Rule(string[] selectors, params ReadOnlySpan<CssDeclaration?> declarations) =>
-		new([.. selectors.Select(CssSelector.Parse)], declarations);
+	private static CssStyleRule Rule(string[] selectors, params ReadOnlySpan<CssDeclaration?> declarations)
+	{
+		var parsed = new CssSelector[selectors.Length];
+		for (var i = 0; i < selectors.Length; i++)
+		{
+			parsed[i] = CssSelector.Parse(selectors[i]);
+		}
+
+		return new(parsed, declarations);
+	}
 }

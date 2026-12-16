@@ -1,6 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/user-journey/journeyRenderer.ts
 // Upstream: packages/mermaid/src/diagrams/user-journey/svgDraw.js
-using System.Linq;
 using System.Text;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Gantt;
@@ -61,7 +60,20 @@ internal static class JourneyLayoutStep
 		public JourneyLayout Run()
 		{
 			var tasks = Tasks();
-			var names = tasks.SelectMany(t => t.People).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+			var seen = new HashSet<string>(StringComparer.Ordinal);
+			var names = new List<string>();
+			foreach (var t in tasks)
+			{
+				foreach (var person in t.People)
+				{
+					if (seen.Add(person))
+					{
+						names.Add(person);
+					}
+				}
+			}
+
+			names.Sort(StringComparer.Ordinal);
 			var colours = _conf.ActorColours;
 			for (var i = 0; i < names.Count; i++)
 			{
@@ -123,11 +135,22 @@ internal static class JourneyLayoutStep
 						section,
 						XyChartEntities.Encode(task.Name),
 						JsDate.ToNumber(task.Score),
-						[.. task.People.Select(XyChartEntities.Encode)]));
+						Encode(task.People)));
 				}
 			}
 
 			return tasks;
+		}
+
+		private static List<string> Encode(List<string> people)
+		{
+			var encoded = new List<string>(people.Count);
+			foreach (var person in people)
+			{
+				encoded.Add(XyChartEntities.Encode(person));
+			}
+
+			return encoded;
 		}
 
 		/// <summary>

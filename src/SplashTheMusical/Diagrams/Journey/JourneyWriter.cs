@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Text;
 using SplashTheMusical.Writing;
 
@@ -98,7 +97,7 @@ internal static class JourneyWriter
 			var same = (document.Statements[i], read.Statements[i]) switch
 			{
 				(JourneySection a, JourneySection b) => a.Name == b.Name,
-				(JourneyTask a, JourneyTask b) => a.Name == b.Name && a.Score == b.Score && a.People.SequenceEqual(b.People, StringComparer.Ordinal),
+				(JourneyTask a, JourneyTask b) => a.Name == b.Name && a.Score == b.Score && SamePeople(a.People, b.People),
 				_ => false,
 			};
 			if (!same)
@@ -111,4 +110,22 @@ internal static class JourneyWriter
 	}
 
 	private static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.Ordinal);
+
+	private static bool SamePeople(List<string> a, List<string> b)
+	{
+		if (a.Count != b.Count)
+		{
+			return false;
+		}
+
+		for (var i = 0; i < a.Count; i++)
+		{
+			if (!Same(a[i], b[i]))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
 }

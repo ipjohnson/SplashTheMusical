@@ -1,6 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/usecase/usecaseDb.ts
 // Upstream: packages/mermaid/src/diagrams/usecase/usecaseRenderer.ts
-using System.Linq;
 using SplashTheMusical.Diagrams.Flowchart;
 
 namespace SplashTheMusical.Diagrams.Usecase;
@@ -139,7 +138,7 @@ internal static class UsecaseData
 				Classes = Classes(["default", "usecase-json-table"], json.Classes),
 				CssStyles = [.. json.Styles],
 				CssCompiledStyles = CompiledStyles(db, json.Classes),
-				Usecase = new UsecaseNodeContent(UsecaseNodeKind.Json, Rows: [.. json.Rows.Select(row => new UsecaseJson.Row(Escape(row.Key), Escape(row.Value)))])
+				Usecase = new UsecaseNodeContent(UsecaseNodeKind.Json, Rows: EscapedRows(json.Rows))
 				{
 					CellWrapWidth = cellWrapWidth is { } wrap && wrap != 0 && !double.IsNaN(wrap) ? wrap : 200,
 				},
@@ -302,32 +301,68 @@ internal static class UsecaseData
 	};
 
 	/// <summary><c>classNames</c>: the names that are set, then the element's classes, joined by spaces.</summary>
-	private static string Classes(string?[] names, IEnumerable<string> classes) =>
-		string.Join(' ', names.Where(name => !string.IsNullOrEmpty(name)).Concat(classes.Where(name => name.Length > 0)));
+	private static string Classes(string?[] names, IEnumerable<string> classes)
+	{
+		var joined = new List<string>();
+		foreach (var name in names)
+		{
+			if (!string.IsNullOrEmpty(name))
+			{
+				joined.Add(name);
+			}
+		}
+
+		foreach (var name in classes)
+		{
+			if (name.Length > 0)
+			{
+				joined.Add(name);
+			}
+		}
+
+		return string.Join(' ', joined);
+	}
+
+	private static List<UsecaseJson.Row> EscapedRows(List<UsecaseJson.Row> rows)
+	{
+		var escaped = new List<UsecaseJson.Row>(rows.Count);
+		foreach (var row in rows)
+		{
+			escaped.Add(new UsecaseJson.Row(Escape(row.Key), Escape(row.Value)));
+		}
+
+		return escaped;
+	}
 
 	/// <summary><c>getCompiledStyles</c>: the declarations of <c>default</c> and the classes, the last of each property in its first place.</summary>
 	private static List<string> CompiledStyles(UsecaseDb db, IEnumerable<string> classes)
 	{
 		var compiled = new OrderedDictionary<string, string>(StringComparer.Ordinal);
-		foreach (var name in classes.Prepend("default"))
+		Compile(db, compiled, "default");
+		foreach (var name in classes)
 		{
-			if (!db.ClassDefs.TryGetValue(name, out var styles))
-			{
-				continue;
-			}
-
-			foreach (var raw in styles)
-			{
-				var style = raw.Trim();
-				var separator = style.IndexOf(':', StringComparison.Ordinal);
-				var property = (separator < 0 ? style : style[..separator]).Trim();
-				if (property.Length > 0)
-				{
-					compiled[property] = style;
-				}
-			}
+			Compile(db, compiled, name);
 		}
 
 		return [.. compiled.Values];
+	}
+
+	private static void Compile(UsecaseDb db, OrderedDictionary<string, string> compiled, string name)
+	{
+		if (!db.ClassDefs.TryGetValue(name, out var styles))
+		{
+			return;
+		}
+
+		foreach (var raw in styles)
+		{
+			var style = raw.Trim();
+			var separator = style.IndexOf(':', StringComparison.Ordinal);
+			var property = (separator < 0 ? style : style[..separator]).Trim();
+			if (property.Length > 0)
+			{
+				compiled[property] = style;
+			}
+		}
 	}
 }

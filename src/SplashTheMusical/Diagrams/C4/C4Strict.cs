@@ -1,4 +1,3 @@
-using System.Linq;
 
 namespace SplashTheMusical.Diagrams.C4;
 
@@ -42,7 +41,27 @@ internal static class C4Strict
 	/// <summary>The positional arguments before the first named one, the element or the ends of the relation.</summary>
 	private static string Target(C4Update update, int count)
 	{
-		var names = update.Arguments.TakeWhile(a => a.Name is null).Select(a => a.Value).ToList();
-		return names.Count == 0 ? "" : " on " + string.Join(',', names.Take(count));
+		var names = new List<string>();
+		foreach (var argument in update.Arguments)
+		{
+			if (argument.Name is not null)
+			{
+				break;
+			}
+
+			names.Add(argument.Value);
+		}
+
+		if (names.Count == 0)
+		{
+			return "";
+		}
+
+		if (names.Count > count)
+		{
+			names.RemoveRange(count, names.Count - count);
+		}
+
+		return " on " + string.Join(',', names);
 	}
 }

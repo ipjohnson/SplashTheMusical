@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -23,8 +22,20 @@ internal static class JourneyAnimation
 	public static string TaskId(int index) => TaskPrefix + (index + 1).ToString(CultureInfo.InvariantCulture);
 
 	/// <summary>The sections' names, each once, in the order they are first written, which number the sections.</summary>
-	public static List<string> Sections(JourneyDocument document) =>
-		[.. document.Statements.OfType<JourneySection>().Select(s => s.Name).Distinct(StringComparer.Ordinal)];
+	public static List<string> Sections(JourneyDocument document)
+	{
+		var seen = new HashSet<string>(StringComparer.Ordinal);
+		var sections = new List<string>();
+		foreach (var statement in document.Statements)
+		{
+			if (statement is JourneySection section && seen.Add(section.Name))
+			{
+				sections.Add(section.Name);
+			}
+		}
+
+		return sections;
+	}
 
 	/// <summary>The animation id of the section of <paramref name="name"/>, or <c>null</c>.</summary>
 	public static string? SectionId(IReadOnlyList<string> sections, string name)
@@ -45,8 +56,13 @@ internal static class JourneyAnimation
 	{
 		var elements = new List<(string, ScopeElement)>();
 		var scores = new List<(ScopeElement Task, double Score)>();
-		foreach (var task in document.Statements.OfType<JourneyTask>())
+		foreach (var statement in document.Statements)
 		{
+			if (statement is not JourneyTask task)
+			{
+				continue;
+			}
+
 			var element = new ScopeElement(new AnimationElement(TaskId(elements.Count), AnimationElementKind.Node), null, task.Name.Trim(), null, null, []);
 			elements.Add((TaskPrefix, element));
 			if (double.TryParse(task.Score, NumberStyles.Float, CultureInfo.InvariantCulture, out var score) && double.IsFinite(score))
@@ -61,15 +77,36 @@ internal static class JourneyAnimation
 			elements.Add((SectionPrefix, new ScopeElement(new AnimationElement(SectionId(sections, name)!, AnimationElementKind.Group), null, name.Trim(), null, null, [])));
 		}
 
-		IReadOnlyList<ScopeElement> Scored(double? score) => [.. scores.Where(s => s.Score == score).Select(s => s.Task)];
+		IReadOnlyList<ScopeElement> Scored(double? score)
+		{
+			var scored = new List<ScopeElement>();
+			foreach (var (task, value) in scores)
+			{
+				if (value == score)
+				{
+					scored.Add(task);
+				}
+			}
+
+			return scored;
+		}
+
+		double? lowest = null;
+		double? highest = null;
+		foreach (var (_, value) in scores)
+		{
+			lowest = lowest is { } low && low <= value ? low : value;
+			highest = highest is { } high && high >= value ? high : value;
+		}
+
 		return AnimationScope.Numbered(
 			"user journey",
 			"task",
 			Hint,
 			elements,
 			notesBelow: true,
-			lowest: Scored(scores.Count > 0 ? scores.Min(s => s.Score) : null),
-			biggest: Scored(scores.Count > 0 ? scores.Max(s => s.Score) : null),
+			lowest: Scored(lowest),
+			biggest: Scored(highest),
 			arrives: true);
 	}
 
@@ -88,10 +125,10 @@ internal static class JourneyAnimation
 				continue;
 			}
 
-			if (statement is JourneyTask && scope.Elements.FirstOrDefault(e => e.Element.Id == TaskId(positions.Count)) is { } task)
+			if (statement is JourneyTask && Element(scope, TaskId(positions.Count)) is { } task)
 			{
 				var position = new List<ScopeElement> { task };
-				if (section is not null && placed.Add(section) && scope.Elements.FirstOrDefault(e => e.Element.Id == section) is { } group)
+				if (section is not null && placed.Add(section) && Element(scope, section) is { } group)
 				{
 					position.Add(group);
 				}
@@ -101,6 +138,19 @@ internal static class JourneyAnimation
 		}
 
 		return new AnimationOrder([.. positions], []);
+	}
+
+	private static ScopeElement? Element(AnimationScope scope, string id)
+	{
+		foreach (var element in scope.Elements)
+		{
+			if (element.Element.Id == id)
+			{
+				return element;
+			}
+		}
+
+		return null;
 	}
 
 	/// <summary>Where a task or a section is drawn: a task's card with its face and line, anchored at its card, and a section's header.</summary>
