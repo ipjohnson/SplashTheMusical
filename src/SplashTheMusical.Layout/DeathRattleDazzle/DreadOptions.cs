@@ -39,6 +39,13 @@ internal sealed class DreadOptions
 	/// <summary>Whether the swap rule runs after the order search.</summary>
 	public bool SwapRule { get; set; } = true;
 
+	/// <summary>
+	/// Whether the slide rules of the research code's <c>Cleanup.cs</c> run on the finished routes of the layered path.
+	/// The layered path does not have them, so it refuses true, and a drawing is the research code's with
+	/// <c>slides: false</c>.
+	/// </summary>
+	public bool Slides { get; set; }
+
 	/// <summary>Throws <see cref="ArgumentException"/> when a limit is negative.</summary>
 	public void Validate()
 	{

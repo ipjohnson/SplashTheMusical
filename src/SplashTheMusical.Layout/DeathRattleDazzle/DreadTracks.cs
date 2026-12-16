@@ -1,0 +1,251 @@
+namespace SplashTheMusical.Layout.DeathRattleDazzle;
+
+/// <summary>
+/// The layered path's flow coordinates and tracks. A rank is as deep as its deepest node. The channel after it holds a
+/// track for each jog that would otherwise share a line with an overlapping one, and then room for the labels of the
+/// edges that end in the next rank.
+/// </summary>
+/// <remarks>
+/// <para>
+/// It is the part of <c>LayeredLayout.Layout</c> in the research code of ipjohnson/SplashTheMusical#824 from the comment
+/// that begins "Flow coordinates" up to the routes. A jog is the run across the flow that a segment makes between two
+/// ranks when its ends do not line up. Giving each jog a track that no overlapping jog shares is the idea of the
+/// left-edge algorithm of channel routing, Hashimoto and Stevens, "Wire routing by optimizing channel assignment within
+/// large apertures", 1971. The research code cites the paper from memory, and the citation should be checked before it
+/// is relied on.
+/// </para>
+/// <para>
+/// The order in which jogs take tracks is the research code's own. Of two jogs that go up, the upper takes the earlier
+/// track, and of two that go down, the lower does, which keeps two edges that do not swap sides from crossing in the
+/// channel. The branches that leave one shared dummy are one net and take one track together. A net that leaves a line
+/// turns off before a net that arrives on the same line comes in, or the two would share a stretch of it.
+/// </para>
+/// <para>
+/// The research code keeps its nets in a list of tuples and finds a net by a scan of its keys. Here a net is an index
+/// with its jogs in a linked run of <see cref="DreadScratch.NextJog"/>, a shared dummy finds its net through
+/// <see cref="DreadScratch.ItemNet"/>, and the order of the nets is <see cref="DreadScratch.NetOrder"/>. The jogs are
+/// sorted by <see cref="DreadSort"/> as .NET sorts them, and a jog that goes down is sorted by its negated place, which
+/// orders it as the research code's reversed comparison does.
+/// </para>
+/// </remarks>
+internal static class DreadTracks
+{
+	/// <summary>How far the two ends of a segment may lie apart across the flow and still count as one line.</summary>
+	private const double Straight = 1e-6;
+
+	/// <summary>The room a label's channel keeps beyond the label's depth.</summary>
+	private const double LabelRoom = 8;
+
+	public static void Run(DreadInput input, DreadScratch scratch)
+	{
+		var n = input.NodeCount;
+		var ranks = scratch.RankCount;
+		var segments = scratch.SegmentCount;
+		var items = scratch.ItemCount;
+		var pitch = input.Pitch;
+		var rankGap = input.RankGap;
+		var rank = scratch.NodeRank;
+		scratch.LevelDepth = DreadScratch.Doubles(scratch.LevelDepth, ranks);
+		scratch.LevelStart = DreadScratch.Doubles(scratch.LevelStart, ranks);
+		scratch.TrackBase = DreadScratch.Doubles(scratch.TrackBase, ranks);
+		scratch.SegmentTrack = DreadScratch.Ints(scratch.SegmentTrack, segments);
+		scratch.Jogs = DreadScratch.Ints(scratch.Jogs, segments);
+		scratch.NetLow = DreadScratch.Doubles(scratch.NetLow, segments);
+		scratch.NetHigh = DreadScratch.Doubles(scratch.NetHigh, segments);
+		scratch.NetFirst = DreadScratch.Ints(scratch.NetFirst, segments);
+		scratch.NetLast = DreadScratch.Ints(scratch.NetLast, segments);
+		scratch.NextJog = DreadScratch.Ints(scratch.NextJog, segments);
+		scratch.NetOrder = DreadScratch.Ints(scratch.NetOrder, segments);
+		scratch.NetTrack = DreadScratch.Ints(scratch.NetTrack, segments);
+		scratch.ItemNet = DreadScratch.Ints(scratch.ItemNet, items);
+		scratch.SortBlocks = DreadScratch.Ints(scratch.SortBlocks, segments);
+		scratch.SortKeys = DreadScratch.Doubles(scratch.SortKeys, segments);
+		var levelDepth = scratch.LevelDepth;
+		var levelStart = scratch.LevelStart;
+		var track = scratch.SegmentTrack;
+		Array.Clear(levelDepth, 0, ranks);
+		Array.Clear(levelStart, 0, ranks);
+		Array.Clear(scratch.TrackBase, 0, ranks);
+		Array.Fill(track, -1, 0, segments);
+		Array.Fill(scratch.ItemNet, -1, 0, items);
+		for (var v = 0; v < n; v++)
+		{
+			levelDepth[rank[v]] = Math.Max(levelDepth[rank[v]], Depth(input, v));
+		}
+
+		for (var r = 0; r + 1 < ranks; r++)
+		{
+			var labelZone = 0.0;
+			for (var x = scratch.RankSegmentStart[r]; x < scratch.RankSegmentStart[r + 1]; x++)
+			{
+				var depth = scratch.SegmentLabelDepth[scratch.RankSegments[x]];
+				labelZone = Math.Max(labelZone, depth > 0 ? depth + LabelRoom : 0);
+			}
+
+			var jogs = SortJogs(scratch, r, true, 0);
+			jogs = SortJogs(scratch, r, false, jogs);
+			MakeNets(scratch, jogs);
+			OrderNets(scratch, pitch);
+			var tracks = AssignTracks(scratch, pitch);
+			scratch.TrackBase[r] = levelStart[r] + levelDepth[r] + rankGap / 2;
+			levelStart[r + 1] = levelStart[r] + levelDepth[r] + rankGap + Math.Max(tracks - 1, 0) * pitch + labelZone;
+		}
+	}
+
+	/// <summary>The depth of node <paramref name="v"/> along the ranks.</summary>
+	public static double Depth(DreadInput input, int v)
+	{
+		var horizontal = input.Direction == DreadDirection.LeftToRight || input.Direction == DreadDirection.RightToLeft;
+		return horizontal ? input.NodeWidth[v] : input.NodeHeight[v];
+	}
+
+	/// <summary>Where <paramref name="s"/> leaves its item across the flow.</summary>
+	public static double FromY(DreadScratch scratch, int s) => DreadCross.Centre(scratch, scratch.SegmentFrom[s]) + scratch.SegmentFromPort[s];
+
+	/// <summary>Where <paramref name="s"/> enters its item across the flow.</summary>
+	public static double ToY(DreadScratch scratch, int s) => DreadCross.Centre(scratch, scratch.SegmentTo[s]) + scratch.SegmentToPort[s];
+
+	/// <summary>
+	/// Writes the jogs of the channel after rank <paramref name="r"/> that go up, or down, to <see cref="DreadScratch.Jogs"/>
+	/// from <paramref name="at"/>, in the order they take tracks, and gives where they end.
+	/// </summary>
+	private static int SortJogs(DreadScratch scratch, int r, bool up, int at)
+	{
+		var sortBlocks = scratch.SortBlocks;
+		var sortKeys = scratch.SortKeys;
+		var count = 0;
+		for (var x = scratch.RankSegmentStart[r]; x < scratch.RankSegmentStart[r + 1]; x++)
+		{
+			var s = scratch.RankSegments[x];
+			var from = FromY(scratch, s);
+			var to = ToY(scratch, s);
+			if (up ? to < from - Straight : to > from + Straight)
+			{
+				sortBlocks[count] = s;
+				sortKeys[count] = up ? from : -from;
+				count++;
+			}
+		}
+
+		DreadSort.Sort(sortBlocks, sortKeys, count, false);
+		Array.Copy(sortBlocks, 0, scratch.Jogs, at, count);
+		return at + count;
+	}
+
+	/// <summary>
+	/// Gathers the first <paramref name="count"/> of <see cref="DreadScratch.Jogs"/> into nets, numbered in the order
+	/// their first jog comes, which is their first order.
+	/// </summary>
+	private static void MakeNets(DreadScratch scratch, int count)
+	{
+		var nets = 0;
+		var itemNet = scratch.ItemNet;
+		for (var x = 0; x < count; x++)
+		{
+			var s = scratch.Jogs[x];
+			var from = scratch.SegmentFrom[s];
+			var shared = scratch.ItemKind[from] == DreadItemKind.Dummy && scratch.ItemOutStart[from + 1] - scratch.ItemOutStart[from] > 1;
+			var a = FromY(scratch, s);
+			var b = ToY(scratch, s);
+			var low = Math.Min(a, b);
+			var high = Math.Max(a, b);
+			scratch.NextJog[s] = -1;
+			var net = shared ? itemNet[from] : -1;
+			if (net < 0)
+			{
+				net = nets++;
+				scratch.NetLow[net] = low;
+				scratch.NetHigh[net] = high;
+				scratch.NetFirst[net] = s;
+				scratch.NetLast[net] = s;
+				scratch.NetOrder[net] = net;
+				if (shared)
+				{
+					itemNet[from] = net;
+				}
+
+				continue;
+			}
+
+			scratch.NextJog[scratch.NetLast[net]] = s;
+			scratch.NetLast[net] = s;
+			scratch.NetLow[net] = Math.Min(scratch.NetLow[net], low);
+			scratch.NetHigh[net] = Math.Max(scratch.NetHigh[net], high);
+		}
+
+		for (var x = 0; x < count; x++)
+		{
+			itemNet[scratch.SegmentFrom[scratch.Jogs[x]]] = -1;
+		}
+
+		scratch.NetCount = nets;
+	}
+
+	/// <summary>
+	/// Moves each net that leaves a line another net before it arrives on to just before that net. After a move the
+	/// scan goes on from the moved net, because every pair before it was looked at and is unchanged. A net moves at most
+	/// as many times in all as there are nets.
+	/// </summary>
+	private static void OrderNets(DreadScratch scratch, double pitch)
+	{
+		var nets = scratch.NetCount;
+		var order = scratch.NetOrder;
+		var movesLeft = nets;
+		for (var i = 0; i < nets && movesLeft > 0; i++)
+		{
+			for (var j = i + 1; j < nets && movesLeft > 0; j++)
+			{
+				var leavesFirst = false;
+				for (var x = scratch.NetFirst[order[j]]; x >= 0; x = scratch.NextJog[x])
+				{
+					for (var y = scratch.NetFirst[order[i]]; y >= 0; y = scratch.NextJog[y])
+					{
+						leavesFirst |= Math.Abs(FromY(scratch, x) - ToY(scratch, y)) < pitch / 2 && Math.Abs(FromY(scratch, y) - ToY(scratch, x)) >= pitch / 2;
+					}
+				}
+
+				if (leavesFirst)
+				{
+					DreadBlocks.Move(order, 0, j, i);
+					movesLeft--;
+					j = i;
+				}
+			}
+		}
+	}
+
+	/// <summary>
+	/// Gives each net, in its order, the first track past every earlier net it overlaps, and its jogs that track. Gives
+	/// the number of tracks the channel holds.
+	/// </summary>
+	private static int AssignTracks(DreadScratch scratch, double pitch)
+	{
+		var nets = scratch.NetCount;
+		var order = scratch.NetOrder;
+		var netTrack = scratch.NetTrack;
+		var tracks = 0;
+		for (var i = 0; i < nets; i++)
+		{
+			var net = order[i];
+			var track = 0;
+			for (var j = 0; j < i; j++)
+			{
+				var other = order[j];
+				if (Math.Min(scratch.NetHigh[net], scratch.NetHigh[other]) - Math.Max(scratch.NetLow[net], scratch.NetLow[other]) > -pitch / 2)
+				{
+					track = Math.Max(track, netTrack[j] + 1);
+				}
+			}
+
+			netTrack[i] = track;
+			for (var x = scratch.NetFirst[net]; x >= 0; x = scratch.NextJog[x])
+			{
+				scratch.SegmentTrack[x] = track;
+			}
+
+			tracks = Math.Max(tracks, track + 1);
+		}
+
+		return tracks;
+	}
+}

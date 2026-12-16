@@ -340,7 +340,10 @@ public class DreadOrderTests
 			switch (f[0])
 			{
 				case "g":
-					input.GroupParent[g++] = int.Parse(f[1], CultureInfo.InvariantCulture);
+					input.GroupParent[g] = int.Parse(f[1], CultureInfo.InvariantCulture);
+
+					// A title of that many characters, as the research code measures one.
+					input.GroupTitleWidth[g++] = f.Length > 2 ? int.Parse(f[2], CultureInfo.InvariantCulture) * 13 * 0.56 : 0;
 					break;
 				case "n":
 					input.NodeWidth[v] = D(f[1]);

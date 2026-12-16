@@ -1,0 +1,234 @@
+namespace SplashTheMusical.Layout.DeathRattleDazzle;
+
+/// <summary>
+/// The layered path's cross coordinates: where each item lies across its rank. Each rank is stacked, each band is
+/// pushed on until its borders line up across its ranks, and then each item slides toward the median of what it joins,
+/// as far as its neighbours leave room, while the dummies of one long edge move to one line together.
+/// </summary>
+/// <remarks>
+/// <para>
+/// It is the part of <c>LayeredLayout.Layout</c> in the research code of ipjohnson/SplashTheMusical#824 that follows the
+/// ports, up to the flow coordinates. Aligning an item to the median of its neighbours is in Gansner, Koutsofios, North
+/// and Vo, "A technique for drawing directed graphs", 1993. The research code cites the paper from memory, and the
+/// citation should be checked before it is relied on. The gaps, the band alignment, the order of the slides and the
+/// straightening of a long edge are the research code's own. The stage is simple, and it is why few edges come out
+/// straight, which #824 lists among the known faults.
+/// </para>
+/// <para>
+/// The research code sorts what an item's segments ask for with .NET's sort of doubles, and so does this, with
+/// <c>Array.Sort</c>, which InauguralSwim writes as a port of .NET's introsort. The segments are read in the order of
+/// <see cref="DreadScratch.PortIn"/> and <see cref="DreadScratch.PortOut"/>, which is the research code's order after
+/// its port stage sorted them in place.
+/// </para>
+/// </remarks>
+internal static class DreadCross
+{
+	/// <summary>The gap before a band's top border, and after its bottom border.</summary>
+	private const double BandGap = 30;
+
+	/// <summary>The gap inside a band, between a border and the band's own items.</summary>
+	private const double BorderGap = 4;
+
+	/// <summary>The gap between a dummy and a node.</summary>
+	private const double DummyGap = 22;
+
+	public static void Run(DreadInput input, DreadScratch scratch)
+	{
+		var items = scratch.ItemCount;
+		var ranks = scratch.RankCount;
+		scratch.ItemStart = DreadScratch.Doubles(scratch.ItemStart, items);
+		var start = scratch.ItemStart;
+		var rankItems = scratch.RankItems;
+		var rankStart = scratch.RankStart;
+		for (var r = 0; r < ranks; r++)
+		{
+			for (var x = rankStart[r]; x < rankStart[r + 1]; x++)
+			{
+				var item = rankItems[x];
+				start[item] = x == rankStart[r] ? 0 : End(scratch, rankItems[x - 1]) + Gap(input, scratch, rankItems[x - 1], item);
+			}
+		}
+
+		for (var round = 0; round < 50; round++)
+		{
+			Align(scratch, scratch.BorderTop);
+			Align(scratch, scratch.BorderBottom);
+		}
+
+		var most = 0;
+		for (var i = 0; i < items; i++)
+		{
+			most = Math.Max(most, scratch.ItemInStart[i + 1] - scratch.ItemInStart[i]);
+			most = Math.Max(most, scratch.ItemOutStart[i + 1] - scratch.ItemOutStart[i]);
+		}
+
+		scratch.Wanted = DreadScratch.Doubles(scratch.Wanted, most);
+		for (var round = 0; round < 12; round++)
+		{
+			Straighten(input, scratch);
+			for (var r = 1; r < ranks; r++)
+			{
+				Slide(input, scratch, r, true, round % 2 == 0);
+				Slide(input, scratch, r, true, round % 2 != 0);
+			}
+
+			for (var r = ranks - 2; r >= 0; r--)
+			{
+				Slide(input, scratch, r, false, round % 2 == 0);
+				Slide(input, scratch, r, false, round % 2 != 0);
+			}
+		}
+
+		Straighten(input, scratch);
+	}
+
+	/// <summary>The centre of <paramref name="item"/> across its rank.</summary>
+	public static double Centre(DreadScratch scratch, int item) => scratch.ItemStart[item] + scratch.ItemBreadth[item] / 2;
+
+	/// <summary>Where <paramref name="item"/> ends across its rank.</summary>
+	public static double End(DreadScratch scratch, int item) => scratch.ItemStart[item] + scratch.ItemBreadth[item];
+
+	/// <summary>The least room between <paramref name="a"/> and <paramref name="b"/>, which follows it in its rank.</summary>
+	private static double Gap(DreadInput input, DreadScratch scratch, int a, int b)
+	{
+		var kindA = scratch.ItemKind[a];
+		var kindB = scratch.ItemKind[b];
+		return kindB == DreadItemKind.Top ? BandGap
+			: kindA == DreadItemKind.Top ? BorderGap
+			: kindB == DreadItemKind.Bottom ? BorderGap
+			: kindA == DreadItemKind.Bottom ? BandGap
+			: kindA == DreadItemKind.Dummy && kindB == DreadItemKind.Dummy ? input.Pitch
+			: kindA == DreadItemKind.Dummy || kindB == DreadItemKind.Dummy ? DummyGap
+			: input.NodeGap;
+	}
+
+	/// <summary>
+	/// Pushes each band's border of <paramref name="border"/>, and everything after it in its rank, on to the furthest
+	/// place that border has in any of the band's ranks.
+	/// </summary>
+	private static void Align(DreadScratch scratch, int[] border)
+	{
+		var bands = scratch.BandCount;
+		var start = scratch.ItemStart;
+		for (var b = 0; b < bands; b++)
+		{
+			var line = double.NegativeInfinity;
+			for (var r = scratch.BandFirst[b]; r <= scratch.BandLast[b]; r++)
+			{
+				line = Math.Max(line, start[border[r * bands + b]]);
+			}
+
+			for (var r = scratch.BandFirst[b]; r <= scratch.BandLast[b]; r++)
+			{
+				var item = border[r * bands + b];
+				var delta = line - start[item];
+				if (delta > 1e-9)
+				{
+					for (var x = scratch.RankStart[r] + scratch.ItemPlace[item]; x < scratch.RankStart[r + 1]; x++)
+					{
+						start[scratch.RankItems[x]] += delta;
+					}
+				}
+			}
+		}
+	}
+
+	/// <summary>
+	/// Slides each item of rank <paramref name="r"/> that is not a border toward the median of where its segments from
+	/// the rank before, or to the rank after, ask it to be, in the rank's order or against it.
+	/// </summary>
+	private static void Slide(DreadInput input, DreadScratch scratch, int r, bool fromPrevious, bool downward)
+	{
+		var first = scratch.RankStart[r];
+		var count = scratch.RankStart[r + 1] - first;
+		var rankItems = scratch.RankItems;
+		var start = scratch.ItemStart;
+		var wanted = scratch.Wanted;
+		var segmentStart = fromPrevious ? scratch.ItemInStart : scratch.ItemOutStart;
+		var segmentsOf = fromPrevious ? scratch.PortIn : scratch.PortOut;
+		for (var step = 0; step < count; step++)
+		{
+			var i = downward ? step : count - 1 - step;
+			var item = rankItems[first + i];
+			if (scratch.ItemKind[item] == DreadItemKind.Top || scratch.ItemKind[item] == DreadItemKind.Bottom)
+			{
+				continue;
+			}
+
+			var asked = 0;
+			for (var x = segmentStart[item]; x < segmentStart[item + 1]; x++)
+			{
+				var s = segmentsOf[x];
+				wanted[asked++] = fromPrevious
+					? Centre(scratch, scratch.SegmentFrom[s]) + scratch.SegmentFromPort[s] - scratch.SegmentToPort[s]
+					: Centre(scratch, scratch.SegmentTo[s]) + scratch.SegmentToPort[s] - scratch.SegmentFromPort[s];
+			}
+
+			if (asked == 0)
+			{
+				continue;
+			}
+
+			Array.Sort(wanted, 0, asked);
+			var centre = asked % 2 == 1 ? wanted[asked / 2] : (wanted[asked / 2 - 1] + wanted[asked / 2]) / 2;
+			var breadth = scratch.ItemBreadth[item];
+			var low = i == 0 ? double.NegativeInfinity : End(scratch, rankItems[first + i - 1]) + Gap(input, scratch, rankItems[first + i - 1], item);
+			var high = i == count - 1 ? double.PositiveInfinity : start[rankItems[first + i + 1]] - Gap(input, scratch, item, rankItems[first + i + 1]) - breadth;
+			if (low <= high)
+			{
+				start[item] = Math.Clamp(centre - breadth / 2, low, high);
+			}
+		}
+	}
+
+	/// <summary>
+	/// Moves the dummies of each edge that has any to one line together, when every rank they pass has room there: the
+	/// line of the edge's port at its tail, or else at its head, or else as near the first as the room allows.
+	/// </summary>
+	private static void Straighten(DreadInput input, DreadScratch scratch)
+	{
+		var pitch = input.Pitch;
+		var start = scratch.ItemStart;
+		var rankItems = scratch.RankItems;
+		var chain = scratch.Chain;
+		for (var e = 0; e < input.EdgeCount; e++)
+		{
+			var from = scratch.ChainStart[e];
+			var count = scratch.ChainStart[e + 1] - from;
+			if (count <= 1)
+			{
+				continue;
+			}
+
+			var low = double.NegativeInfinity;
+			var high = double.PositiveInfinity;
+			for (var k = 0; k + 1 < count; k++)
+			{
+				var item = scratch.SegmentTo[chain[from + k]];
+				var r = scratch.ItemRank[item];
+				var first = scratch.RankStart[r];
+				var i = scratch.ItemPlace[item];
+				var last = scratch.RankStart[r + 1] - first - 1;
+				low = Math.Max(low, i == 0 ? double.NegativeInfinity : End(scratch, rankItems[first + i - 1]) + Gap(input, scratch, rankItems[first + i - 1], item));
+				high = Math.Min(high, i == last ? double.PositiveInfinity : start[rankItems[first + i + 1]] - Gap(input, scratch, item, rankItems[first + i + 1]) - scratch.ItemBreadth[item]);
+			}
+
+			if (low > high)
+			{
+				continue;
+			}
+
+			var firstSegment = chain[from];
+			var lastSegment = chain[from + count - 1];
+			var fromSource = Centre(scratch, scratch.SegmentFrom[firstSegment]) + scratch.SegmentFromPort[firstSegment] - pitch / 2;
+			var fromTarget = Centre(scratch, scratch.SegmentTo[lastSegment]) + scratch.SegmentToPort[lastSegment] - pitch / 2;
+			var line = fromSource >= low && fromSource <= high ? fromSource
+				: fromTarget >= low && fromTarget <= high ? fromTarget
+				: Math.Clamp(fromSource, low, high);
+			for (var k = 0; k + 1 < count; k++)
+			{
+				start[scratch.SegmentTo[chain[from + k]]] = line;
+			}
+		}
+	}
+}
