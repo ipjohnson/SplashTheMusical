@@ -1,0 +1,196 @@
+namespace SplashTheMusical.Layout.Dread;
+
+/// <summary>
+/// The layered path's cycle stage: a depth-first walk in declared order turns each edge that closes a cycle, so the
+/// ranks that follow see a graph with no cycle.
+/// </summary>
+/// <remarks>
+/// <para>
+/// It is the part of <c>LayeredLayout.Layout</c> in the research code of ipjohnson/SplashTheMusical#824 that follows the
+/// outermost groups. Turning the back edges of a depth-first search is the cycle removal of Gansner, Koutsofios, North
+/// and Vo, "A technique for drawing directed graphs", 1993. Walking in declared order is the research code's own,
+/// because 85% of real edges already run from an earlier-declared node to a later one. The research code cites the
+/// paper from memory, and the citation should be checked before it is relied on.
+/// </para>
+/// <para>
+/// The research code walks with recursion. This walk keeps a stack of the nodes on its path and the next edge of each,
+/// which follows the edges in the same order and so turns the same ones, with no depth limit of the call stack.
+/// </para>
+/// <para>
+/// The research code sorts the nodes by key with <c>List.Sort</c>, which is not stable. Here two nodes of one key are in
+/// the order of their index. The order is the same wherever no two keys are equal, which holds for the research code's
+/// data, whose declared order is an offset in the source, and for a graph of 16 nodes or fewer, which <c>List.Sort</c>
+/// sorts by insertion.
+/// </para>
+/// <para>
+/// The research code leaves a self loop out of the layered path, and has no edge that ends on a group. Both are
+/// <see cref="DreadScratch.EdgeSkipped"/>, which no later stage of this phase reads as more than an edge that is not
+/// there.
+/// </para>
+/// </remarks>
+internal static class DreadCycles
+{
+	/// <summary>The key of a node the author did not declare, before its index is added, which sorts after every declared one.</summary>
+	private const double Undeclared = 1e9;
+
+	public static void Run(DreadInput input, DreadScratch scratch)
+	{
+		var n = input.NodeCount;
+		var m = input.EdgeCount;
+		scratch.NodeKey = DreadScratch.Doubles(scratch.NodeKey, n);
+		scratch.NodeOrder = DreadScratch.Ints(scratch.NodeOrder, n);
+		scratch.SortSpare = DreadScratch.Ints(scratch.SortSpare, n);
+		scratch.EdgeSkipped = DreadScratch.Bools(scratch.EdgeSkipped, m);
+		scratch.EdgeTurned = DreadScratch.Bools(scratch.EdgeTurned, m);
+		scratch.EdgeTail = DreadScratch.Ints(scratch.EdgeTail, m);
+		scratch.EdgeHead = DreadScratch.Ints(scratch.EdgeHead, m);
+		scratch.OutStart = DreadScratch.Ints(scratch.OutStart, n + 1);
+		scratch.OutEdges = DreadScratch.Ints(scratch.OutEdges, m);
+		scratch.VisitState = DreadScratch.Ints(scratch.VisitState, n);
+		scratch.VisitNext = DreadScratch.Ints(scratch.VisitNext, n);
+		scratch.VisitStack = DreadScratch.Ints(scratch.VisitStack, n);
+
+		var key = scratch.NodeKey;
+		var order = scratch.NodeOrder;
+		for (var v = 0; v < n; v++)
+		{
+			key[v] = input.NodeDeclared[v] < 0 ? Undeclared + v : input.NodeDeclared[v];
+			order[v] = v;
+		}
+
+		SortByKey(order, scratch.SortSpare, key, n);
+
+		var skipped = scratch.EdgeSkipped;
+		var turned = scratch.EdgeTurned;
+		var outStart = scratch.OutStart;
+		var outEdges = scratch.OutEdges;
+		Array.Clear(outStart, 0, n + 1);
+		for (var e = 0; e < m; e++)
+		{
+			var from = input.EdgeSource[e];
+			var to = input.EdgeTarget[e];
+			turned[e] = false;
+			skipped[e] = from < 0 || to < 0 || from == to;
+			if (!skipped[e])
+			{
+				outStart[from + 1]++;
+			}
+		}
+
+		for (var v = 0; v < n; v++)
+		{
+			outStart[v + 1] += outStart[v];
+		}
+
+		var next = scratch.VisitNext;
+		Array.Copy(outStart, next, n);
+		for (var e = 0; e < m; e++)
+		{
+			if (!skipped[e])
+			{
+				outEdges[next[input.EdgeSource[e]]++] = e;
+			}
+		}
+
+		var state = scratch.VisitState;
+		var stack = scratch.VisitStack;
+		Array.Clear(state, 0, n);
+		Array.Copy(outStart, next, n);
+		for (var i = 0; i < n; i++)
+		{
+			var root = order[i];
+			if (state[root] != 0)
+			{
+				continue;
+			}
+
+			var depth = 0;
+			stack[depth++] = root;
+			state[root] = 1;
+			while (depth > 0)
+			{
+				var v = stack[depth - 1];
+				if (next[v] == outStart[v + 1])
+				{
+					state[v] = 2;
+					depth--;
+					continue;
+				}
+
+				var e = outEdges[next[v]++];
+				var w = input.EdgeTarget[e];
+				if (state[w] == 1)
+				{
+					turned[e] = true;
+				}
+				else if (state[w] == 0)
+				{
+					state[w] = 1;
+					stack[depth++] = w;
+				}
+			}
+		}
+
+		for (var e = 0; e < m; e++)
+		{
+			if (skipped[e])
+			{
+				scratch.EdgeTail[e] = -1;
+				scratch.EdgeHead[e] = -1;
+			}
+			else
+			{
+				scratch.EdgeTail[e] = turned[e] ? input.EdgeTarget[e] : input.EdgeSource[e];
+				scratch.EdgeHead[e] = turned[e] ? input.EdgeSource[e] : input.EdgeTarget[e];
+			}
+		}
+	}
+
+	/// <summary>
+	/// Sorts the first <paramref name="count"/> nodes of <paramref name="order"/> by <paramref name="key"/>, and by index
+	/// where two keys are equal, with a merge of runs that double in length. <paramref name="spare"/> holds as many.
+	/// </summary>
+	private static void SortByKey(int[] order, int[] spare, double[] key, int count)
+	{
+		var from = order;
+		var to = spare;
+		var inSpare = false;
+		for (var width = 1; width < count; width *= 2)
+		{
+			for (var low = 0; low < count; low += 2 * width)
+			{
+				var middle = Math.Min(low + width, count);
+				var high = Math.Min(low + 2 * width, count);
+				var a = low;
+				var b = middle;
+				var at = low;
+				while (a < middle && b < high)
+				{
+					to[at++] = Before(from[b], from[a], key) ? from[b++] : from[a++];
+				}
+
+				while (a < middle)
+				{
+					to[at++] = from[a++];
+				}
+
+				while (b < high)
+				{
+					to[at++] = from[b++];
+				}
+			}
+
+			var swap = from;
+			from = to;
+			to = swap;
+			inSpare = !inSpare;
+		}
+
+		if (inSpare)
+		{
+			Array.Copy(from, order, count);
+		}
+	}
+
+	private static bool Before(int a, int b, double[] key) => key[a] < key[b] || (key[a] == key[b] && a < b);
+}

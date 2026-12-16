@@ -15,25 +15,233 @@ namespace SplashTheMusical.Layout.Dread;
 /// a release, without naming that interface, because InauguralSwim transpiles this folder as a unit of its own. Code
 /// outside the folder adapts it. The design is our own.
 /// </para>
+/// <para>
+/// The stages of the layered path read and write the arrays below by index. Each array is at least as long as what a
+/// stage writes, and may be longer, so only the counts' part means anything. A stage sizes the arrays it writes with
+/// <see cref="Ints"/>, <see cref="Doubles"/> and <see cref="Bools"/>, which keep an array that has room.
+/// </para>
 /// </remarks>
 internal sealed class DreadScratch
 {
 	private readonly DreadResult _result = new();
 
 	/// <summary>What the buffers hold room for, counted in doubles, ints and bools.</summary>
-	public long Size => _result.Size;
+	public long Size =>
+		_result.Size
+		+ NodeBand.Length + BandGroup.Length + BandFirst.Length + BandLast.Length + BandKey.Length
+		+ NodeKey.Length + NodeOrder.Length + EdgeSkipped.Length + EdgeTurned.Length + EdgeTail.Length + EdgeHead.Length
+		+ NodeRank.Length + TailStart.Length + TailEdges.Length
+		+ NodeItem.Length + ItemKind.Length + ItemNode.Length + ItemBand.Length + ItemRank.Length + ItemKey.Length
+		+ ItemBreadth.Length + ItemInStart.Length + ItemIn.Length + ItemOutStart.Length + ItemOut.Length
+		+ SegmentFrom.Length + SegmentTo.Length + SegmentEdge.Length + SegmentLabelBreadth.Length + SegmentLabelDepth.Length
+		+ EdgeJoined.Length + ChainStart.Length + Chain.Length + BorderTop.Length + BorderBottom.Length
+		+ SortSpare.Length + OutStart.Length + OutEdges.Length + VisitState.Length + VisitNext.Length + VisitStack.Length
+		+ InDegree.Length + Waiting.Length + Queue.Length + BandSinkRank.Length
+		+ EdgeShare.Length + EdgeSharedRun.Length + ShareStart.Length + Passing.Length + TrunkSegment.Length;
 
 	/// <summary>Whether the buffers hold nothing of a graph, as a new instance and <see cref="Release"/> leave them.</summary>
 	public bool HoldsNoGraph =>
-		_result.NodeCount == 0 && _result.EdgeCount == 0 && _result.GroupCount == 0 && _result.PointCount == 0;
+		_result.NodeCount == 0 && _result.EdgeCount == 0 && _result.GroupCount == 0 && _result.PointCount == 0
+		&& BandCount == 0 && RankCount == 0 && ItemCount == 0 && SegmentCount == 0;
+
+	/// <summary>The outermost groups that hold a node, each of which is a band across its ranks.</summary>
+	public int BandCount { get; set; }
+
+	/// <summary>The band of each node's outermost group, or -1 for a node in no group.</summary>
+	public int[] NodeBand { get; set; } = [];
+
+	/// <summary>The group of the input that each band is.</summary>
+	public int[] BandGroup { get; set; } = [];
+
+	/// <summary>The first rank of each band.</summary>
+	public int[] BandFirst { get; set; } = [];
+
+	/// <summary>The last rank of each band.</summary>
+	public int[] BandLast { get; set; } = [];
+
+	/// <summary>The least <see cref="NodeKey"/> of each band's nodes, which orders a band among the blocks of a rank.</summary>
+	public double[] BandKey { get; set; } = [];
+
+	/// <summary>
+	/// The key each node is ordered by: its declared order, or 1e9 and its index for a node the author did not declare.
+	/// </summary>
+	public double[] NodeKey { get; set; } = [];
+
+	/// <summary>The nodes by <see cref="NodeKey"/>, and by index where two keys are equal.</summary>
+	public int[] NodeOrder { get; set; } = [];
+
+	/// <summary>Whether each edge is left out of the layered path: a self loop, or an edge that ends on a group.</summary>
+	public bool[] EdgeSkipped { get; set; } = [];
+
+	/// <summary>Whether each edge closes a cycle, and so runs from its target to its source in the ranks.</summary>
+	public bool[] EdgeTurned { get; set; } = [];
+
+	/// <summary>The node each edge leaves in the ranks, its target when it is turned, or -1 when it is skipped.</summary>
+	public int[] EdgeTail { get; set; } = [];
+
+	/// <summary>The node each edge enters in the ranks, its source when it is turned, or -1 when it is skipped.</summary>
+	public int[] EdgeHead { get; set; } = [];
+
+	/// <summary>The ranks, so each node's rank is from 0 to <c>RankCount - 1</c>.</summary>
+	public int RankCount { get; set; }
+
+	public int[] NodeRank { get; set; } = [];
+
+	/// <summary>
+	/// The first of each node's edges in <see cref="TailEdges"/>, and their end at index <c>NodeCount</c>, so node
+	/// <c>v</c> is the tail of the edges from <c>TailStart[v]</c> to <c>TailStart[v + 1]</c>.
+	/// </summary>
+	public int[] TailStart { get; set; } = [];
+
+	/// <summary>The edges that are not skipped, by their tail and then by index.</summary>
+	public int[] TailEdges { get; set; } = [];
+
+	/// <summary>The items: nodes, then dummies, then the border items of the bands.</summary>
+	public int ItemCount { get; set; }
+
+	/// <summary>The segments, each of which joins two items of neighbouring ranks.</summary>
+	public int SegmentCount { get; set; }
+
+	/// <summary>The item of each node, which is the node's index.</summary>
+	public int[] NodeItem { get; set; } = [];
+
+	/// <summary>The <see cref="DreadItemKind"/> of each item.</summary>
+	public int[] ItemKind { get; set; } = [];
+
+	/// <summary>The node of each item, or -1.</summary>
+	public int[] ItemNode { get; set; } = [];
+
+	/// <summary>The band each item lies in, or -1.</summary>
+	public int[] ItemBand { get; set; } = [];
+
+	public int[] ItemRank { get; set; } = [];
+
+	/// <summary>The key that orders each item in its rank before the order search. A border item's is 0.</summary>
+	public double[] ItemKey { get; set; } = [];
+
+	/// <summary>The room each item takes across its rank.</summary>
+	public double[] ItemBreadth { get; set; } = [];
+
+	/// <summary>
+	/// The first of each item's incoming segments in <see cref="ItemIn"/>, and their end at index <see cref="ItemCount"/>.
+	/// </summary>
+	public int[] ItemInStart { get; set; } = [];
+
+	/// <summary>The segments that enter each item, in the order of their index.</summary>
+	public int[] ItemIn { get; set; } = [];
+
+	/// <summary>
+	/// The first of each item's outgoing segments in <see cref="ItemOut"/>, and their end at index <see cref="ItemCount"/>.
+	/// </summary>
+	public int[] ItemOutStart { get; set; } = [];
+
+	/// <summary>The segments that leave each item, in the order of their index.</summary>
+	public int[] ItemOut { get; set; } = [];
+
+	/// <summary>The item each segment leaves, in the rank before the one of <see cref="SegmentTo"/>.</summary>
+	public int[] SegmentFrom { get; set; } = [];
+
+	public int[] SegmentTo { get; set; } = [];
+
+	/// <summary>The edge that made each segment. A segment that compaction shares is the first such edge's.</summary>
+	public int[] SegmentEdge { get; set; } = [];
+
+	/// <summary>The breadth across the ranks of the label each segment carries, or 0. Only an edge's last segment carries one.</summary>
+	public double[] SegmentLabelBreadth { get; set; } = [];
+
+	/// <summary>The depth along the ranks of the label each segment carries, or 0.</summary>
+	public double[] SegmentLabelDepth { get; set; } = [];
+
+	/// <summary>Whether compaction let each edge share its dummies with other edges of its tail and line style.</summary>
+	public bool[] EdgeJoined { get; set; } = [];
+
+	/// <summary>
+	/// The first of each edge's segments in <see cref="Chain"/>, and their end at index <c>EdgeCount</c>. An edge has one
+	/// segment for each rank it crosses, and a skipped edge has none.
+	/// </summary>
+	public int[] ChainStart { get; set; } = [];
+
+	/// <summary>The segments of each edge from its tail to its head.</summary>
+	public int[] Chain { get; set; } = [];
+
+	/// <summary>The border item at the start of band <c>b</c> in rank <c>r</c>, at <c>r * BandCount + b</c>, or -1 outside the band's ranks.</summary>
+	public int[] BorderTop { get; set; } = [];
+
+	/// <summary>The border item at the end of band <c>b</c> in rank <c>r</c>, at <c>r * BandCount + b</c>, or -1.</summary>
+	public int[] BorderBottom { get; set; } = [];
+
+	/// <summary>The second half of the merge that sorts <see cref="NodeOrder"/>.</summary>
+	public int[] SortSpare { get; set; } = [];
+
+	/// <summary>The first of each node's edges by source in <see cref="OutEdges"/>, for the walk that finds cycles.</summary>
+	public int[] OutStart { get; set; } = [];
+
+	/// <summary>The edges that are not skipped, by their source and then by index.</summary>
+	public int[] OutEdges { get; set; } = [];
+
+	/// <summary>Each node's state in the walk: 0 not reached, 1 on the walk's path, 2 done.</summary>
+	public int[] VisitState { get; set; } = [];
+
+	/// <summary>The next of each node's edges in <see cref="OutEdges"/> that the walk follows.</summary>
+	public int[] VisitNext { get; set; } = [];
+
+	/// <summary>The nodes on the walk's path, from the first.</summary>
+	public int[] VisitStack { get; set; } = [];
+
+	/// <summary>The edges that enter each node in the ranks.</summary>
+	public int[] InDegree { get; set; } = [];
+
+	/// <summary>The edges into each node that the longest path has not yet passed.</summary>
+	public int[] Waiting { get; set; } = [];
+
+	/// <summary>The nodes whose rank the longest path knows, in the order it learnt them.</summary>
+	public int[] Queue { get; set; } = [];
+
+	/// <summary>The last rank of each band's nodes that leave no edge.</summary>
+	public int[] BandSinkRank { get; set; } = [];
+
+	/// <summary>The first edge of each edge's tail and line style, whose run of <see cref="Passing"/> the edge counts in.</summary>
+	public int[] EdgeShare { get; set; } = [];
+
+	/// <summary>The ranks each edge passes where another edge of its tail and line style passes too.</summary>
+	public int[] EdgeSharedRun { get; set; } = [];
+
+	/// <summary>The first of the ranks of each <see cref="EdgeShare"/> in <see cref="Passing"/> and <see cref="TrunkSegment"/>.</summary>
+	public int[] ShareStart { get; set; } = [];
+
+	/// <summary>The edges of one tail and line style that pass each rank after the tail.</summary>
+	public int[] Passing { get; set; } = [];
+
+	/// <summary>The segment that enters the dummy joined edges share in each rank after the tail, or -1.</summary>
+	public int[] TrunkSegment { get; set; } = [];
 
 	/// <summary>Starts a layout of <paramref name="input"/>: gives the result, empty and sized to the graph.</summary>
 	public DreadResult Start(DreadInput input)
 	{
 		_result.Reset(input.NodeCount, input.EdgeCount, input.GroupCount);
+		BandCount = 0;
+		RankCount = 0;
+		ItemCount = 0;
+		SegmentCount = 0;
 		return _result;
 	}
 
 	/// <summary>Empties the buffers and keeps their room.</summary>
-	public void Release() => _result.Reset(0, 0, 0);
+	public void Release()
+	{
+		_result.Reset(0, 0, 0);
+		BandCount = 0;
+		RankCount = 0;
+		ItemCount = 0;
+		SegmentCount = 0;
+	}
+
+	/// <summary>Gives <paramref name="array"/> when it holds <paramref name="length"/> ints, or a new array of that length.</summary>
+	public static int[] Ints(int[] array, int length) => array.Length >= length ? array : new int[length];
+
+	/// <summary>Gives <paramref name="array"/> when it holds <paramref name="length"/> doubles, or a new array of that length.</summary>
+	public static double[] Doubles(double[] array, int length) => array.Length >= length ? array : new double[length];
+
+	/// <summary>Gives <paramref name="array"/> when it holds <paramref name="length"/> bools, or a new array of that length.</summary>
+	public static bool[] Bools(bool[] array, int length) => array.Length >= length ? array : new bool[length];
 }
