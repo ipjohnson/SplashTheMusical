@@ -19,8 +19,7 @@ namespace SplashTheMusical.Layout.Dread;
 /// <para>
 /// The research code sorts the nodes by key with <c>List.Sort</c>, which is not stable. Here two nodes of one key are in
 /// the order of their index. The order is the same wherever no two keys are equal, which holds for the research code's
-/// data, whose declared order is an offset in the source, and for a graph of 16 nodes or fewer, which <c>List.Sort</c>
-/// sorts by insertion.
+/// data, whose declared order is an offset in the source.
 /// </para>
 /// <para>
 /// The research code leaves a self loop out of the layered path, and has no edge that ends on a group. Both are
