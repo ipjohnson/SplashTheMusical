@@ -94,6 +94,7 @@ others are this document's, and a review of it can change any of them.
 | 14 | The type's own settings | Keys of the body, not of `config` | This document's. `MermaidConfig` is generated from mermaid's schema, and this leaves it as it is |
 | 15 | Custom components | Defined in the source or in a library the host gives by name, with props and slots, and drawn from that definition | This document's, from the owner's comment at 22:52 that components be "defined in the file or separately (think a workspace has a set of components that are predefined)". STM runs no JavaScript, so it cannot draw the project's real component |
 | 16 | Styles and components from the host | A render takes the host's presets and libraries as files, by name, and STM opens none itself | The owner's, 23:00: "when sTM renders we should be able to provide additional files to help render styles + components" |
+| 17 | How far a style reaches | A top-level `style` reaches everything. A component's `style` reaches the component and what is under it, and nothing above or beside it | The owner's, 23:03: "Styles defined in the library top level would apply everywhere, styles in a component apply to it and any sub component. styles in a compoent do NOT apply above to parents or peers" |
 
 ## An example
 
@@ -287,6 +288,7 @@ cascade and inheritance are CSS's.
 | A tag, a class, an id, and any compound of them | `td`, `.card`, `#main`, `button.primary` |
 | A descendant and a child | `.board .card`, `.toolbar > button` |
 | `:root` | The canvas, which carries the state's class |
+| `:scope` | In a component's `style`, the root of the component |
 | `:first-child`, `:last-child`, `:nth-child(odd)`, `:nth-child(even)` | `tr:nth-child(even) td` |
 | `:not()` of a compound selector | `.item:not(.selected)` |
 | A list | `.a, .b` |
@@ -468,6 +470,9 @@ components:
       title:
       steps: ""
       status: info
+    style: |
+      :scope { gap: 8px }
+      h3 { font-size: 15px }
     body:
       - .card:
           class: $status
@@ -486,6 +491,7 @@ components:
 | Key | Holds |
 |---|---|
 | `props` | The component's props, each with its default. A prop with no default must be given |
+| `style` | CSS text that reaches only this component, as [Styles of a component](#styles-of-a-component) gives |
 | `body` | One element, the component's root, written as an element of the tree is |
 
 - **`$name` reads a prop.** A component sees its props and nothing else: no data set and no prop of the component
@@ -517,6 +523,25 @@ body:
 - **`class`, `style`, `in`, `each`, `if`, `children` and `slot` keep their meaning on a use** and are never props.
   Inside a repeat, a prop takes a row's value as any text does: `title: $name`.
 
+### Styles of a component
+
+A component may have a `style` of its own, and where a rule is written decides how far it reaches:
+
+| Where the rule is written | What it reaches |
+|---|---|
+| The `style` at the top of a source, a library or a preset | Every element of the drawing |
+| The `style` of a component | The component's root and everything under it: its own elements, the components it uses, and the children a use gives its slots |
+
+- **A component's rule never reaches up or sideways.** It matches no parent of the component, no element beside it
+  and no other component that is not under it.
+- **`:scope` is the component's root.** `:scope { gap: 8px }` styles the root of each use.
+- **Only the element a rule styles must be under the component.** The rest of the selector may match above it, so
+  `.state-empty .row` in a component still follows the canvas's state. This is how CSS's `@scope` matches.
+- **Which rule wins.** Specificity decides first, as in CSS. Between rules of the same specificity, the rule of the
+  nearest component wins over one written further out, and after that the order is the preset, the libraries in the
+  order of `use`, and the source.
+- **Custom properties still inherit.** A component that sets `--accent` on `:scope` gives it to everything under it.
+
 ### Libraries
 
 A library is a file of this type with `components` and `style` and no `body`. It draws nothing by itself. A source
@@ -537,8 +562,9 @@ body:
   that lists the libraries it has.
 - **A host may give libraries to every source.** A workspace's own set is then there without `use`, and `use` adds
   to it.
-- **The order of the cascade** is the preset, then each library's `style` in the order of `use`, then the source's
-  `style`. A library's `:root` rule is where a project sets `--accent` and the other custom properties to its own.
+- **A library's top `style` reaches every element**, and the `style` of one of its components reaches only that
+  component, as [Styles of a component](#styles-of-a-component) gives. A library's `:root` rule is where a project
+  sets `--accent` and the other custom properties to its own.
 - **A name defined twice.** The source's own `components` win over a library's, and a later library wins over an
   earlier one with a warning.
 - **A library may use another.** A library that uses itself, directly or through another, is a problem.
@@ -550,8 +576,6 @@ body:
 
 - **Not the project's code.** It is drawn from its definition here, and it can drift from the real component.
 - **Not logic.** It has `each` and `if`, and no computed prop, no condition of another kind and no script.
-- **Not a scope for styles.** A library's rules are in the one cascade, so a library names its classes so that they
-  do not meet another's.
 
 Components come after everything above in the rollout. They add no property and no layout rule.
 
@@ -654,9 +678,7 @@ The engine's design is a document of its own.
 9. **A positioned box and the canvas's height.** A dialog is positioned, so it adds nothing to its state's height.
    In the example it fits with 24 px to spare. Does the canvas grow to hold a positioned box, or is a cut one a
    warning?
-10. **Styles of a library.** A library's rules are in the one cascade, so two libraries can style the same class.
-    Should a component's rules reach only its own subtree?
-11. **A library drawn by itself.** A file with no `body` draws nothing. Should it draw a sheet of its components,
+10. **A library drawn by itself.** A file with no `body` draws nothing. Should it draw a sheet of its components,
     each with its name and its props, so a person can check a library against the real ones?
 
 ## Sources
