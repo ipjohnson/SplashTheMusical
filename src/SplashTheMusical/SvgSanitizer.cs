@@ -1,5 +1,4 @@
 using System.Collections.Frozen;
-using System.Linq;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical;
@@ -152,7 +151,7 @@ public static class SvgSanitizer
 		var style = allowStyle ? root.Children.Find(e => e.Kind == MarkupKind.Element && IsRendererStyle(e, root)) : null;
 		var elementsToRemove = root.DescendantsAndSelf().FindAll(e => e.NamespaceName != rootNamespace
 			|| (e.LocalName == "style" ? !ReferenceEquals(e, style) : !allowedElements.Contains(e.LocalName) || !SvgValues.Elements.Contains(e.LocalName)));
-		var removed = elementsToRemove.ToHashSet();
+		var removed = new HashSet<MarkupNode>(elementsToRemove);
 		foreach (var element in elementsToRemove)
 		{
 			violations.Add(new SvgViolation("element", element.LocalName));
@@ -243,7 +242,8 @@ public sealed class MermaidSvgException : Exception
 			throw new ArgumentException("At least one SVG violation is required.", nameof(violations));
 		}
 
-		Violations = Array.AsReadOnly(violations.ToArray());
+		SvgViolation[] copy = [.. violations];
+		Violations = Array.AsReadOnly(copy);
 	}
 
 	/// <summary>A copy of every violation the sanitizer found.</summary>

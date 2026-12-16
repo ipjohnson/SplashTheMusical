@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 
 namespace SplashTheMusical.Themes;
 
@@ -84,9 +83,20 @@ internal abstract class Theme
 			throw new InvalidOperationException("Cannot convert undefined or null to object");
 		}
 
-		var entries = overrides.Kind == MermaidValueKind.Mapping
-			? [.. overrides.Entries]
-			: overrides.Items.Select((item, i) => KeyValuePair.Create(i.ToString(CultureInfo.InvariantCulture), item)).ToList();
+		List<KeyValuePair<string, MermaidValue>> entries;
+		if (overrides.Kind == MermaidValueKind.Mapping)
+		{
+			entries = [.. overrides.Entries];
+		}
+		else
+		{
+			entries = new List<KeyValuePair<string, MermaidValue>>(overrides.Items.Count);
+			for (var i = 0; i < overrides.Items.Count; i++)
+			{
+				entries.Add(KeyValuePair.Create(i.ToString(CultureInfo.InvariantCulture), overrides.Items[i]));
+			}
+		}
+
 		foreach (var (key, value) in entries)
 		{
 			Set(key, value);

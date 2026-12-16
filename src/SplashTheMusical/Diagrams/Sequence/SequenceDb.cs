@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Text.Json;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.State;
@@ -85,9 +84,22 @@ internal sealed class SequenceDbActor(string name, string description, bool wrap
 	private static bool IsArrayIndex(string key, out uint index)
 	{
 		index = 0;
-		return key.Length > 0 && (key.Length == 1 || key[0] != '0') && key.All(char.IsAsciiDigit)
+		return key.Length > 0 && (key.Length == 1 || key[0] != '0') && IsAsciiDigits(key)
 			&& uint.TryParse(key, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out index)
 			&& index != uint.MaxValue;
+	}
+
+	private static bool IsAsciiDigits(string key)
+	{
+		foreach (var c in key)
+		{
+			if (!char.IsAsciiDigit(c))
+			{
+				return false;
+			}
+		}
+
+		return true;
 	}
 }
 

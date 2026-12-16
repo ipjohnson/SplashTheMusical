@@ -2,7 +2,6 @@
 // Upstream: packages/mermaid/src/diagrams/sequence/svgDraw.js
 // Upstream: packages/mermaid/src/diagrams/common/svgDrawCommon.ts
 using System.Globalization;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Diagrams.Flowchart;
@@ -131,7 +130,7 @@ internal static class SequenceRenderer
 			}
 		}
 
-		if (states is not null && layout.Actors.Any(a => states.Draws(a.Name)))
+		if (states is not null && DrawsAny(states, layout.Actors))
 		{
 			svg.StartElement("g");
 			svg.WriteAttribute("class", "stm-states");
@@ -144,7 +143,7 @@ internal static class SequenceRenderer
 			svg.EndElement();
 		}
 
-		if (messages is not null && Enumerable.Range(0, layout.Messages.Count).Any(i => messages.DrawsTokens(MessageId(i))))
+		if (messages is not null && DrawsTokens(messages, layout.Messages.Count))
 		{
 			svg.StartElement("g");
 			svg.WriteAttribute("class", "stm-tokens");
@@ -173,11 +172,25 @@ internal static class SequenceRenderer
 	/// </summary>
 	private static void WriteMessageItems(SvgWriter svg, SequenceLayout layout, bool neo, Checkpoint checkpoint, string svgId, AnimationStylesheet? animation)
 	{
-		var items = new List<(int Id, object Item, int Number)>(layout.Notes.Count + layout.Activations.Count + layout.Blocks.Count);
-		items.AddRange(layout.Notes.Select((n, i) => (n.Id, (object)n, i + 1)));
-		items.AddRange(layout.Activations.OrderBy(a => a.StartId).Select((a, i) => (a.StartId, (object)a, i + 1)));
-		items.AddRange(layout.Blocks.Select(b => (b.Id, (object)b, 0)));
-		foreach (var (_, item, number) in items.OrderBy(i => i.Id))
+		var items = new List<(int Id, object Item, int Number, int Index)>(layout.Notes.Count + layout.Activations.Count + layout.Blocks.Count);
+		for (var i = 0; i < layout.Notes.Count; i++)
+		{
+			items.Add((layout.Notes[i].Id, layout.Notes[i], i + 1, items.Count));
+		}
+
+		var started = ByStart(layout.Activations);
+		for (var i = 0; i < started.Count; i++)
+		{
+			items.Add((started[i].StartId, started[i], i + 1, items.Count));
+		}
+
+		foreach (var block in layout.Blocks)
+		{
+			items.Add((block.Id, block, 0, items.Count));
+		}
+
+		items.Sort(static (a, b) => a.Id != b.Id ? a.Id.CompareTo(b.Id) : a.Index.CompareTo(b.Index));
+		foreach (var (_, item, number, _) in items)
 		{
 			checkpoint.Check();
 			switch (item)
@@ -218,6 +231,51 @@ internal static class SequenceRenderer
 		WriteRect(svg, box.Rect, box.Fill, "rgb(0,0,0, 0.5)", "rect", null);
 		WriteTspanLabel(svg, box.Label, conf.ActorFont, "text", 0);
 		svg.EndElement();
+	}
+
+	/// <summary>The layout's activations in the order they start, an activation's place its number in <c>activation:n</c> less 1.</summary>
+	internal static List<SequenceActivationPlace> ByStart(IReadOnlyList<SequenceActivationPlace> activations)
+	{
+		var order = new List<(SequenceActivationPlace Activation, int Index)>(activations.Count);
+		for (var i = 0; i < activations.Count; i++)
+		{
+			order.Add((activations[i], i));
+		}
+
+		order.Sort(static (a, b) => a.Activation.StartId != b.Activation.StartId ? a.Activation.StartId.CompareTo(b.Activation.StartId) : a.Index.CompareTo(b.Index));
+		var started = new List<SequenceActivationPlace>(order.Count);
+		foreach (var (activation, _) in order)
+		{
+			started.Add(activation);
+		}
+
+		return started;
+	}
+
+	private static bool DrawsAny(StateDrawing states, IReadOnlyList<SequenceActorPlace> actors)
+	{
+		foreach (var actor in actors)
+		{
+			if (states.Draws(actor.Name))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static bool DrawsTokens(MessageDrawing messages, int count)
+	{
+		for (var i = 0; i < count; i++)
+		{
+			if (messages.DrawsTokens(MessageId(i)))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/// <summary>The animation id of the message at <paramref name="index"/> of the layout's messages, <c>msg:</c> and its number from 1.</summary>

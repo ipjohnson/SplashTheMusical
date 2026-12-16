@@ -1,4 +1,3 @@
-using System.Linq;
 
 namespace SplashTheMusical.Themes;
 
@@ -344,7 +343,7 @@ internal sealed class DefaultTheme : Theme
 	/// <summary>Every variable that holds <c>"calculated"</c> becomes <c>undefined</c>.</summary>
 	protected override void BeforeCalculate()
 	{
-		foreach (var name in Names.ToList())
+		foreach (var name in new List<string>(Names))
 		{
 			if (StrictEquals(Get(name), Str("calculated")))
 			{

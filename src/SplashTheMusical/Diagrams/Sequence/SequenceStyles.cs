@@ -1,6 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/sequence/styles.js
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Rendering;
@@ -103,8 +102,16 @@ internal static class SequenceStyles
 		return text.Contains("url(", StringComparison.Ordinal) ? null : CssDeclaration.FromTheme("filter", text);
 	}
 
-	private static CssStyleRule Rule(string[] selectors, params ReadOnlySpan<CssDeclaration?> declarations) =>
-		new([.. selectors.Select(CssSelector.Parse)], declarations);
+	private static CssStyleRule Rule(string[] selectors, params ReadOnlySpan<CssDeclaration?> declarations)
+	{
+		var parsed = new CssSelector[selectors.Length];
+		for (var i = 0; i < parsed.Length; i++)
+		{
+			parsed[i] = CssSelector.Parse(selectors[i]);
+		}
+
+		return new(parsed, declarations);
+	}
 
 	/// <summary>Whether <c>svgDraw.js</c>'s <c>COLOR_THEMES</c> holds the config's theme.</summary>
 	internal static bool IsColorTheme(MermaidConfig config) => Array.IndexOf(ColorThemes, config.Theme) >= 0;

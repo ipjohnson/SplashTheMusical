@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using SplashTheMusical.Writing;
@@ -348,7 +347,15 @@ internal static class PreambleParser
 		}
 
 		var lines = text.ToString().Split('\n');
-		return string.Join('\n', lines.Select((line, i) => i == lines.Length - 1 && line.Length == 0 ? line : indent + line));
+		for (var i = 0; i < lines.Length; i++)
+		{
+			if (i != lines.Length - 1 || lines[i].Length != 0)
+			{
+				lines[i] = indent + lines[i];
+			}
+		}
+
+		return string.Join('\n', lines);
 	}
 
 	private sealed record FrontMatterSpans(MermaidValue Root, YamlSpans Spans, int IndentLength, int YamlStart, int YamlEnd);

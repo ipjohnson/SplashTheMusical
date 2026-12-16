@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Themes;
 
 namespace SplashTheMusical.Looks;
@@ -60,7 +59,14 @@ internal sealed class ColorSchemeTheme(string themeName, SchemePalette palette) 
 		var cluster = p.Cluster.Hex;
 		var accent = p.Accent.Hex;
 		var muted = p.Muted.Hex;
-		var series = p.Series.Select(c => SchemeColor.Mix(c, p.Background, 0.75)).ToArray();
+		var series = new SchemeColor[p.Series.Length];
+		var seriesHex = new string[p.Series.Length];
+		for (var i = 0; i < series.Length; i++)
+		{
+			series[i] = SchemeColor.Mix(p.Series[i], p.Background, 0.75);
+			seriesHex[i] = p.Series[i].Hex;
+		}
+
 		var crit = SchemeColor.Mix(p.Blocked, p.Background, 0.3);
 		var task = SchemeColor.Mix(p.Accent, p.Background, 0.25);
 		var done = SchemeColor.Mix(p.Muted, p.Background, 0.25);
@@ -182,7 +188,7 @@ internal sealed class ColorSchemeTheme(string themeName, SchemePalette palette) 
 		v["xyChart"] = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
 		{
 			["backgroundColor"] = MermaidValue.FromString(background),
-			["plotColorPalette"] = MermaidValue.FromString(string.Join(',', p.Series.Select(c => c.Hex))),
+			["plotColorPalette"] = MermaidValue.FromString(string.Join(',', seriesHex)),
 		});
 		v["packet"] = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
 		{
