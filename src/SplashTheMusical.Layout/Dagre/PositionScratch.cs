@@ -56,12 +56,22 @@ internal sealed class PositionScratch
 	}
 
 	/// <summary>The x of each handle in one of the four alignments, room for <paramref name="size"/>, each NaN.</summary>
-	public double[] Xs(int alignment, int size) => NaNs(ref _xss[alignment], size);
+	public double[] Xs(int alignment, int size)
+	{
+		var xs = NaNs(_xss[alignment], size);
+		_xss[alignment] = xs;
+		return xs;
+	}
 
 	/// <summary>The balanced x of each handle, room for <paramref name="size"/>, each NaN.</summary>
-	public double[] Balanced(int size) => NaNs(ref _balanced, size);
+	public double[] Balanced(int size)
+	{
+		_balanced = NaNs(_balanced, size);
+		return _balanced;
+	}
 
-	private static double[] NaNs(ref double[] array, int size)
+	// The array, or a larger one when it holds fewer than size, with its first size elements NaN.
+	private static double[] NaNs(double[] array, int size)
 	{
 		if (array.Length < size)
 		{

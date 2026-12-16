@@ -480,7 +480,7 @@ internal class Graph<TNode, TEdge>
 
 	private KeyOrder ChildrenOf(int v) => v == Root ? _rootChildren! : _children[v]!;
 
-	private static int[] Filter(int[] edges, int[] ends, int end)
+	private int[] Filter(int[] edges, int[] ends, int end)
 	{
 		var count = 0;
 		foreach (var e in edges)

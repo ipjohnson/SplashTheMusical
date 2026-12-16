@@ -117,14 +117,13 @@ internal static partial class JsMath
 		}
 
 		Span<double> expansion = stackalloc double[9];
-		var length = 0;
-		Grow(expansion, ref length, x);
+		var length = Grow(expansion, 0, x);
 		Span<double> parts = [HalfPi0, HalfPi1, HalfPi2, HalfPi3];
 		foreach (var part in parts)
 		{
 			var product = -n * part;
-			Grow(expansion, ref length, product);
-			Grow(expansion, ref length, Math.FusedMultiplyAdd(-n, part, -product));
+			length = Grow(expansion, length, product);
+			length = Grow(expansion, length, Math.FusedMultiplyAdd(-n, part, -product));
 		}
 
 		return (Sum(expansion, length), (int)((long)n & 3));
@@ -140,7 +139,7 @@ internal static partial class JsMath
 		var length = 0;
 		for (var i = jz; i >= 0; i--)
 		{
-			Grow(expansion, ref length, fq[i]);
+			length = Grow(expansion, length, fq[i]);
 		}
 
 		var r = Sum(expansion, length);
@@ -165,7 +164,8 @@ internal static partial class JsMath
 	}
 
 	// Shewchuk's Grow-Expansion: adds b to the expansion, whose parts stay in increasing magnitude, and drops zeros.
-	private static void Grow(Span<double> expansion, ref int length, double b)
+	// It gives the expansion's new length.
+	private static int Grow(Span<double> expansion, int length, double b)
 	{
 		var q = b;
 		var kept = 0;
@@ -180,7 +180,7 @@ internal static partial class JsMath
 		}
 
 		expansion[kept++] = q;
-		length = kept;
+		return kept;
 	}
 
 	// sin r = r (1 - r^2/3! + r^4/5! - ...), to r^29/29!.

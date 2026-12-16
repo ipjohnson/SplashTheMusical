@@ -405,7 +405,8 @@ internal static class SwimlaneLayout
 			{
 				seen.Add(parentId);
 				depth++;
-				parentId = byId.GetValueOrDefault(parentId)?.ParentId;
+				var parent = byId.GetValueOrDefault(parentId);
+				parentId = parent?.ParentId;
 			}
 
 			return depth;

@@ -519,7 +519,7 @@ internal sealed partial class FcoseLayout
 				var nodeB = nodes[k];
 				if (_inGrid[nodeB.Index] && FirstCell(nodeB, left, right, top, bottom) is var (column, row) && WithinRange(nodeA, nodeB))
 				{
-					Add(ref count, new Candidate(column, row, k, nodeB));
+					count = Add(count, new Candidate(column, row, k, nodeB));
 				}
 			}
 
@@ -542,7 +542,7 @@ internal sealed partial class FcoseLayout
 						if (nodeA.Owner == nodeB.Owner && _order[nodeB.Index] > order && !_seen.Contains(nodeB) && WithinRange(nodeA, nodeB))
 						{
 							_seen.Add(nodeB);
-							Add(ref count, new Candidate(i, j, _order[nodeB.Index], nodeB));
+							count = Add(count, new Candidate(i, j, _order[nodeB.Index], nodeB));
 						}
 					}
 				}
@@ -552,7 +552,7 @@ internal sealed partial class FcoseLayout
 			{
 				if (nodeA.Owner == nodeB.Owner && _order[nodeB.Index] > order && FirstCell(nodeB, left, right, top, bottom) is var (column, row) && WithinRange(nodeA, nodeB))
 				{
-					Add(ref count, new Candidate(column, row, _order[nodeB.Index], nodeB));
+					count = Add(count, new Candidate(column, row, _order[nodeB.Index], nodeB));
 					sorted = false;
 				}
 			}
@@ -569,14 +569,16 @@ internal sealed partial class FcoseLayout
 		}
 	}
 
-	private void Add(ref int count, Candidate candidate)
+	// Adds the candidate after the first count, and gives the new count.
+	private int Add(int count, Candidate candidate)
 	{
 		if (count == _candidates.Length)
 		{
 			Array.Resize(ref _candidates, count * 2);
 		}
 
-		_candidates[count++] = candidate;
+		_candidates[count] = candidate;
+		return count + 1;
 	}
 
 	// The first cell of the window from left to right and top to bottom, by column, then row, that holds the node, or

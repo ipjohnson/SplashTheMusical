@@ -736,8 +736,12 @@ internal static class SwimlaneRouter
 				|| (_portGroups.GetValueOrDefault((nodeId, side, false)) ?? []).Exists(entry => EdgeHasLabelNode(entry.EdgeIdx));
 		}
 
-		private int FaceTotal(string? nodeId, SwimlaneSide side) =>
-			(_portGroups.GetValueOrDefault((nodeId ?? "", side, true))?.Count ?? 0) + (_portGroups.GetValueOrDefault((nodeId ?? "", side, false))?.Count ?? 0);
+		private int FaceTotal(string? nodeId, SwimlaneSide side)
+		{
+			var outgoing = _portGroups.GetValueOrDefault((nodeId ?? "", side, true));
+			var incoming = _portGroups.GetValueOrDefault((nodeId ?? "", side, false));
+			return (outgoing?.Count ?? 0) + (incoming?.Count ?? 0);
+		}
 
 		private static SwimlanePoint ApplyPortOffset(SwimlanePoint basePort, SwimlaneSide side, double offset) =>
 			side is SwimlaneSide.Top or SwimlaneSide.Bottom ? new(basePort.X + offset, basePort.Y) : new(basePort.X, basePort.Y + offset);

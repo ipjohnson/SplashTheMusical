@@ -173,7 +173,7 @@ internal static class DagreLayout
 			g.Check.Tick();
 			var edge = g.Edge(e);
 			edge.MinLen *= 2;
-			if (!string.Equals(edge.LabelPos, "c", StringComparison.OrdinalIgnoreCase))
+			if (edge.LabelPos is not ("c" or "C"))
 			{
 				if (graph.RankDir is "TB" or "BT")
 				{

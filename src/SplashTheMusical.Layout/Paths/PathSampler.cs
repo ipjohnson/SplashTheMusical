@@ -21,6 +21,9 @@ internal sealed class PathSampler
 	private readonly List<double> _lengths = [];
 	private readonly List<bool> _drawn = [];
 
+	// The index in the path's data that Parse reads next.
+	private int _at;
+
 	private PathSampler()
 	{
 	}
@@ -103,22 +106,22 @@ internal sealed class PathSampler
 
 	private bool Parse(string data)
 	{
-		var at = 0;
+		_at = 0;
 		var command = '\0';
 		var current = new PathPoint(0, 0);
 		var start = current;
 		var span = data.AsSpan();
 		while (true)
 		{
-			SkipSeparators(span, ref at);
-			if (at >= span.Length)
+			SkipSeparators(span);
+			if (_at >= span.Length)
 			{
 				return true;
 			}
 
-			if (char.IsAsciiLetter(span[at]))
+			if (char.IsAsciiLetter(span[_at]))
 			{
-				command = span[at++];
+				command = span[_at++];
 			}
 			else if (command is '\0' or 'Z' or 'z')
 			{
@@ -137,7 +140,7 @@ internal sealed class PathSampler
 			{
 				case 'M':
 					{
-						if (!Pair(span, ref at, origin, out var to))
+						if (!Pair(span, origin, out var to))
 						{
 							return false;
 						}
@@ -152,7 +155,7 @@ internal sealed class PathSampler
 
 				case 'L':
 					{
-						if (!Pair(span, ref at, origin, out var to))
+						if (!Pair(span, origin, out var to))
 						{
 							return false;
 						}
@@ -164,7 +167,7 @@ internal sealed class PathSampler
 
 				case 'H':
 					{
-						if (!Number(span, ref at, out var x))
+						if (!Number(span, out var x))
 						{
 							return false;
 						}
@@ -176,7 +179,7 @@ internal sealed class PathSampler
 
 				case 'V':
 					{
-						if (!Number(span, ref at, out var y))
+						if (!Number(span, out var y))
 						{
 							return false;
 						}
@@ -188,7 +191,7 @@ internal sealed class PathSampler
 
 				case 'C':
 					{
-						if (!Pair(span, ref at, origin, out var c1) || !Pair(span, ref at, origin, out var c2) || !Pair(span, ref at, origin, out var to))
+						if (!Pair(span, origin, out var c1) || !Pair(span, origin, out var c2) || !Pair(span, origin, out var to))
 						{
 							return false;
 						}
@@ -211,7 +214,7 @@ internal sealed class PathSampler
 
 				case 'Q':
 					{
-						if (!Pair(span, ref at, origin, out var c) || !Pair(span, ref at, origin, out var to))
+						if (!Pair(span, origin, out var c) || !Pair(span, origin, out var to))
 						{
 							return false;
 						}
@@ -230,8 +233,8 @@ internal sealed class PathSampler
 
 				case 'A':
 					{
-						if (!Number(span, ref at, out var rx) || !Number(span, ref at, out var ry) || !Number(span, ref at, out var rotation)
-							|| !Flag(span, ref at, out var large) || !Flag(span, ref at, out var sweep) || !Pair(span, ref at, origin, out var to))
+						if (!Number(span, out var rx) || !Number(span, out var ry) || !Number(span, out var rotation)
+							|| !Flag(span, out var large) || !Flag(span, out var sweep) || !Pair(span, origin, out var to))
 						{
 							return false;
 						}
@@ -319,18 +322,18 @@ internal sealed class PathSampler
 		Add(to, drawn: true);
 	}
 
-	private static void SkipSeparators(ReadOnlySpan<char> span, ref int at)
+	private void SkipSeparators(ReadOnlySpan<char> span)
 	{
-		while (at < span.Length && (span[at] is ',' || char.IsWhiteSpace(span[at])))
+		while (_at < span.Length && (span[_at] is ',' || char.IsWhiteSpace(span[_at])))
 		{
-			at++;
+			_at++;
 		}
 	}
 
-	private static bool Pair(ReadOnlySpan<char> span, ref int at, PathPoint origin, out PathPoint point)
+	private bool Pair(ReadOnlySpan<char> span, PathPoint origin, out PathPoint point)
 	{
 		point = default;
-		if (!Number(span, ref at, out var x) || !Number(span, ref at, out var y))
+		if (!Number(span, out var x) || !Number(span, out var y))
 		{
 			return false;
 		}
@@ -339,45 +342,45 @@ internal sealed class PathSampler
 		return true;
 	}
 
-	private static bool Flag(ReadOnlySpan<char> span, ref int at, out bool flag)
+	private bool Flag(ReadOnlySpan<char> span, out bool flag)
 	{
-		SkipSeparators(span, ref at);
+		SkipSeparators(span);
 		flag = false;
-		if (at >= span.Length || span[at] is not ('0' or '1'))
+		if (_at >= span.Length || span[_at] is not ('0' or '1'))
 		{
 			return false;
 		}
 
-		flag = span[at++] == '1';
+		flag = span[_at++] == '1';
 		return true;
 	}
 
-	private static bool Number(ReadOnlySpan<char> span, ref int at, out double value)
+	private bool Number(ReadOnlySpan<char> span, out double value)
 	{
-		SkipSeparators(span, ref at);
-		var begin = at;
-		if (at < span.Length && span[at] is '+' or '-')
+		SkipSeparators(span);
+		var begin = _at;
+		if (_at < span.Length && span[_at] is '+' or '-')
 		{
-			at++;
+			_at++;
 		}
 
 		var dot = false;
-		while (at < span.Length && (char.IsAsciiDigit(span[at]) || (span[at] == '.' && !dot)))
+		while (_at < span.Length && (char.IsAsciiDigit(span[_at]) || (span[_at] == '.' && !dot)))
 		{
-			dot |= span[at] == '.';
-			at++;
+			dot |= span[_at] == '.';
+			_at++;
 		}
 
-		if (at < span.Length && span[at] is 'e' or 'E' && at + 1 < span.Length
-			&& (char.IsAsciiDigit(span[at + 1]) || (span[at + 1] is '+' or '-' && at + 2 < span.Length && char.IsAsciiDigit(span[at + 2]))))
+		if (_at < span.Length && span[_at] is 'e' or 'E' && _at + 1 < span.Length
+			&& (char.IsAsciiDigit(span[_at + 1]) || (span[_at + 1] is '+' or '-' && _at + 2 < span.Length && char.IsAsciiDigit(span[_at + 2]))))
 		{
-			at += 2;
-			while (at < span.Length && char.IsAsciiDigit(span[at]))
+			_at += 2;
+			while (_at < span.Length && char.IsAsciiDigit(span[_at]))
 			{
-				at++;
+				_at++;
 			}
 		}
 
-		return double.TryParse(span[begin..at], NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+		return double.TryParse(span[begin.._at], NumberStyles.Float, CultureInfo.InvariantCulture, out value);
 	}
 }

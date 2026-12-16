@@ -185,9 +185,9 @@ internal static class ResolveConflicts
 /// dagre's <c>new Graph()</c> in <c>sweepLayerGraphs</c>. <see cref="Source"/> gives each node's handle in the layout
 /// graph, which identifies it across the layer graphs.
 /// </summary>
-internal sealed class ConstraintGraph : Graph<object, object>
+internal sealed class ConstraintGraph : Graph<ConstraintLabel, ConstraintLabel>
 {
-	private readonly object _label = new();
+	private readonly ConstraintLabel _label = new();
 	private readonly HandleMap _handles = new();
 	private int[] _sources = [];
 
@@ -225,3 +225,6 @@ internal sealed class ConstraintGraph : Graph<object, object>
 		return v;
 	}
 }
+
+/// <summary>The label of each node and edge of a <see cref="ConstraintGraph"/>, which dagre's constraint graph leaves empty.</summary>
+internal sealed class ConstraintLabel;
