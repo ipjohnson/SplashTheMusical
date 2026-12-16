@@ -1,5 +1,3 @@
-using System.Linq;
-
 namespace SplashTheMusical.Animations;
 
 /// <summary>
@@ -317,9 +315,27 @@ public sealed record AnimationColor(string Value) : AnimationValue
 public sealed record AnimationDash(IReadOnlyList<double> Pattern, double Offset) : AnimationValue
 {
 	public bool Equals(AnimationDash? other) =>
-		other is not null && Offset.Equals(other.Offset) && Pattern.SequenceEqual(other.Pattern);
+		other is not null && Offset.Equals(other.Offset) && SamePattern(Pattern, other.Pattern);
 
 	public override int GetHashCode() => HashCode.Combine(Offset, Pattern.Count);
+
+	private static bool SamePattern(IReadOnlyList<double> a, IReadOnlyList<double> b)
+	{
+		if (a.Count != b.Count)
+		{
+			return false;
+		}
+
+		for (var i = 0; i < a.Count; i++)
+		{
+			if (!a[i].Equals(b[i]))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
 }
 
 /// <summary>

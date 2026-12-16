@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Text;
 
@@ -19,7 +18,7 @@ internal sealed class MessageDrawing(AnimationMessages messages, AnimationRoles 
 	private const double ValueGap = 4;
 
 	/// <summary>Whether the link with the id has a token to draw.</summary>
-	public bool DrawsTokens(string ownerId) => messages.Of(ownerId).Any(o => o.Kind == MessageOverlayKind.Token);
+	public bool DrawsTokens(string ownerId) => Has(messages.Of(ownerId), MessageOverlayKind.Token);
 
 	/// <summary>Writes the drawing, the trails and the streams of the link with the id, in the link's coordinates.</summary>
 	public void WriteLink(SvgWriter svg, string ownerId)
@@ -37,7 +36,7 @@ internal sealed class MessageDrawing(AnimationMessages messages, AnimationRoles 
 	}
 
 	/// <summary>Whether the animation has a sweep's playhead to draw.</summary>
-	public bool DrawsPlayheads => messages.Overlays.Any(o => o.Kind == MessageOverlayKind.Playhead);
+	public bool DrawsPlayheads => Has(messages.Overlays, MessageOverlayKind.Playhead);
 
 	/// <summary>Writes each sweep's playhead, in the chart's coordinates.</summary>
 	public void WritePlayheads(SvgWriter svg)
@@ -87,7 +86,20 @@ internal sealed class MessageDrawing(AnimationMessages messages, AnimationRoles 
 	}
 
 	/// <summary>Whether a move grows the column with the id.</summary>
-	public bool DrawsGrown(string ownerId) => messages.Of(ownerId).Any(o => o.Kind == MessageOverlayKind.Grow);
+	public bool DrawsGrown(string ownerId) => Has(messages.Of(ownerId), MessageOverlayKind.Grow);
+
+	private static bool Has(IReadOnlyList<MessageOverlay> overlays, MessageOverlayKind kind)
+	{
+		foreach (var overlay in overlays)
+		{
+			if (overlay.Kind == kind)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
 
 	/// <summary>
 	/// Writes each copy of the rect of the column with the id that a move grows it to, each in its layer and group,

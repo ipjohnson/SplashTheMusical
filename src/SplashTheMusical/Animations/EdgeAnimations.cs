@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Diagrams;
 
 namespace SplashTheMusical.Animations;
@@ -77,8 +76,31 @@ internal sealed record EdgeAnimations(IReadOnlyList<EdgeFlow> Flows, IReadOnlyLi
 			}
 		}
 
-		var flows = Flows.Where(f => edges.ContainsKey(f.Edge)).ToList();
-		var steps = Steps.Where(s => edges.ContainsKey(s.Edge)).OrderBy(s => s.Step).ToList();
+		var flows = new List<EdgeFlow>();
+		foreach (var flow in Flows)
+		{
+			if (edges.ContainsKey(flow.Edge))
+			{
+				flows.Add(flow);
+			}
+		}
+
+		var ordered = new List<(EdgeStep Step, int Index)>();
+		foreach (var step in Steps)
+		{
+			if (edges.ContainsKey(step.Edge))
+			{
+				ordered.Add((step, ordered.Count));
+			}
+		}
+
+		ordered.Sort((a, b) => a.Step.Step != b.Step.Step ? a.Step.Step.CompareTo(b.Step.Step) : a.Index.CompareTo(b.Index));
+		var steps = new List<EdgeStep>(ordered.Count);
+		foreach (var (step, _) in ordered)
+		{
+			steps.Add(step);
+		}
+
 		if (flows.Count == 0 && steps.Count == 0)
 		{
 			return block;
@@ -88,7 +110,7 @@ internal sealed record EdgeAnimations(IReadOnlyList<EdgeFlow> Flows, IReadOnlyLi
 		var stepCycle = steps.Count == 0 ? 0 : StepDuration.TotalSeconds * StepCount;
 		var seconds = own is not null ? Math.Max(own.Duration.TotalSeconds, stepCycle)
 			: steps.Count > 0 ? stepCycle
-			: flows.Max(f => f.Period.TotalSeconds);
+			: LongestPeriod(flows);
 		var trackCount = flows.Count + steps.Count + (own?.Tracks.Count ?? 0);
 		var keyframes = (2 * flows.Count) + (own is null ? Math.Max(StepCount, 1) : 1);
 		if (trackCount > limits.MaxAnimationTracks)
@@ -133,7 +155,15 @@ internal sealed record EdgeAnimations(IReadOnlyList<EdgeFlow> Flows, IReadOnlyLi
 
 		if (own is not null)
 		{
-			var kept = tracks.Where(t => !own.Tracks.Any(o => o.Property == t.Property && o.Elements.Contains(t.Elements[0])));
+			var kept = new List<AnimationTrack>(tracks.Count);
+			foreach (var track in tracks)
+			{
+				if (!Overridden(own, track))
+				{
+					kept.Add(track);
+				}
+			}
+
 			var ownSteps = own.Steps;
 			if (cycle > own.Duration)
 			{
@@ -181,6 +211,42 @@ internal sealed record EdgeAnimations(IReadOnlyList<EdgeFlow> Flows, IReadOnlyLi
 	private (TimeSpan Begin, TimeSpan End) StepSpan(long number) =>
 		(TimeSpan.FromSeconds(StepDuration.TotalSeconds * (number - 1)), TimeSpan.FromSeconds(StepDuration.TotalSeconds * number));
 
+	private static double LongestPeriod(List<EdgeFlow> flows)
+	{
+		var longest = flows[0].Period.TotalSeconds;
+		for (var i = 1; i < flows.Count; i++)
+		{
+			if (flows[i].Period.TotalSeconds > longest)
+			{
+				longest = flows[i].Period.TotalSeconds;
+			}
+		}
+
+		return longest;
+	}
+
+	/// <summary>Whether a track of <paramref name="own"/> animates the property of <paramref name="track"/> on its element.</summary>
+	private static bool Overridden(DiagramAnimation own, AnimationTrack track)
+	{
+		foreach (var ownTrack in own.Tracks)
+		{
+			if (ownTrack.Property != track.Property)
+			{
+				continue;
+			}
+
+			foreach (var element in ownTrack.Elements)
+			{
+				if (element == track.Elements[0])
+				{
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
 	/// <summary>
 	/// A <c>dash</c> track from the edge's own pattern and offset at 0 to the end of the cycle, at the flow's speed
 	/// rounded to whole patterns, so a loop starts again without a jump. A pattern of an odd count is written twice, as
@@ -189,7 +255,12 @@ internal sealed record EdgeAnimations(IReadOnlyList<EdgeFlow> Flows, IReadOnlyLi
 	private static AnimationTrack FlowTrack(EdgeFlow flow, ScopeElement element, AnimationScope scope, TimeSpan cycle)
 	{
 		IReadOnlyList<double> pattern = flow.Pattern.Count % 2 == 1 ? [.. flow.Pattern, .. flow.Pattern] : flow.Pattern;
-		var period = pattern.Sum();
+		var period = 0.0;
+		foreach (var length in pattern)
+		{
+			period += length;
+		}
+
 		var patterns = Math.Max(1, Math.Round(Math.Abs(flow.Speed) * cycle.TotalSeconds / period));
 		var end = flow.Offset - (Math.Sign(flow.Speed) * patterns * period);
 		return new AnimationTrack

@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
@@ -162,7 +161,23 @@ internal sealed class AttentionDrawing
 	public AnimationStylesheet? Sheet { get; set; }
 
 	/// <summary>Whether anything is drawn beside the diagram or the view moves.</summary>
-	public static bool Draws(AnimationStates states) => states.MovesView || states.Overlays.Any(o => !o.OnElement);
+	public static bool Draws(AnimationStates states)
+	{
+		if (states.MovesView)
+		{
+			return true;
+		}
+
+		foreach (var overlay in states.Overlays)
+		{
+			if (!overlay.OnElement)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
 
 	/// <summary>Writes every placed overlay, in the order of the overlays, in the root's coordinates.</summary>
 	public void Write(SvgWriter svg)
@@ -254,7 +269,17 @@ internal sealed class AttentionDrawing
 		ITextMeasurer measurer)
 	{
 		var lines = Wrap(overlay.Text, measurer);
-		var width = lines.Max(l => TextWidth(l, measurer)) + (2 * PadX);
+		var widest = TextWidth(lines[0], measurer);
+		for (var i = 1; i < lines.Count; i++)
+		{
+			var lineWidth = TextWidth(lines[i], measurer);
+			if (lineWidth > widest)
+			{
+				widest = lineWidth;
+			}
+		}
+
+		var width = widest + (2 * PadX);
 		var height = (lines.Count * LineHeight) + (2 * PadY);
 		var anchor = place.Anchor;
 		(ShapeBounds Box, (double, double) Start, (double, double) End, int Crossings)? best = null;
@@ -275,7 +300,15 @@ internal sealed class AttentionDrawing
 				Side.Above => ((CenterX(anchor), anchor.MinY), (CenterX(box), box.MaxY)),
 				_ => ((CenterX(anchor), anchor.MaxY), (CenterX(box), box.MinY)),
 			};
-			var crossings = obstacles.Count(o => o.Element != overlay.Owner && Crosses(start, end, o.Box));
+			var crossings = 0;
+			foreach (var (element, obstacle) in obstacles)
+			{
+				if (element != overlay.Owner && Crosses(start, end, obstacle))
+				{
+					crossings++;
+				}
+			}
+
 			if (best is null || crossings < best.Value.Crossings)
 			{
 				best = (box, start, end, crossings);
@@ -493,7 +526,14 @@ internal sealed class AttentionDrawing
 		var outward = (((mx - CenterX(diagram)) * nx) + ((my - CenterY(diagram)) * ny)) >= 0 ? 1.0 : -1.0;
 		PlacedBecause? best = null;
 		var fewest = int.MaxValue;
-		foreach (var (sign, bend) in new[] { 1.0, 1.8, 2.6 }.SelectMany(f => new[] { (outward, least * f), (-outward, least * f) }))
+		var bends = new List<(double Sign, double Bend)>(6);
+		foreach (var f in (double[])[1.0, 1.8, 2.6])
+		{
+			bends.Add((outward, least * f));
+			bends.Add((-outward, least * f));
+		}
+
+		foreach (var (sign, bend) in bends)
 		{
 			var control = (X: mx + (sign * 2 * bend * nx), Y: my + (sign * 2 * bend * ny));
 			var (px, py) = (mx + (sign * bend * nx), my + (sign * bend * ny));
@@ -721,7 +761,13 @@ internal sealed class AttentionDrawing
 		Func<TimeSpan, TimeSpan, ShapeBounds> beside,
 		TimeSpan duration)
 	{
-		if (!focus.Any(f => f.Close))
+		var close = false;
+		foreach (var change in focus)
+		{
+			close |= change.Close;
+		}
+
+		if (!close)
 		{
 			return [];
 		}
@@ -890,7 +936,21 @@ internal sealed class AttentionDrawing
 			return overlay.Text;
 		}
 
-		var labels = overlay.Members.Select(m => scope.Elements.FirstOrDefault(e => e.Element == m)?.Label ?? m.Id);
+		var labels = new string[overlay.Members.Count];
+		for (var i = 0; i < labels.Length; i++)
+		{
+			var member = overlay.Members[i];
+			labels[i] = member.Id;
+			foreach (var element in scope.Elements)
+			{
+				if (element.Element == member)
+				{
+					labels[i] = element.Label;
+					break;
+				}
+			}
+		}
+
 		return string.Join(overlay.Kind == StateOverlayKind.Group ? ", " : " → ", labels);
 	}
 }

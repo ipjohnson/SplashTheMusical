@@ -33,7 +33,8 @@ internal sealed class SwimlaneLanes
 
 		string? lane = null;
 		var seen = new HashSet<string>(StringComparer.Ordinal) { id };
-		var current = _byId.GetValueOrDefault(id)?.ParentId;
+		var node = _byId.GetValueOrDefault(id);
+		var current = node?.ParentId;
 		while (!string.IsNullOrEmpty(current) && !seen.Contains(current))
 		{
 			if (_lanes.Contains(current))
@@ -43,7 +44,8 @@ internal sealed class SwimlaneLanes
 			}
 
 			seen.Add(current);
-			current = _byId.GetValueOrDefault(current)?.ParentId;
+			node = _byId.GetValueOrDefault(current);
+			current = node?.ParentId;
 		}
 
 		_laneOf[id] = lane;

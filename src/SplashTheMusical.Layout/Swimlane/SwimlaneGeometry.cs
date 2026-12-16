@@ -269,7 +269,11 @@ internal static class SwimlaneGeometry
 	public static SwimlaneRect RectFromCenterSize(double cx, double cy, double width, double height) =>
 		new(cx - (width / 2), cx + (width / 2), cy - (height / 2), cy + (height / 2));
 
-	public static SwimlaneRect? RectOfNodeBounds(SwimlaneNode node) => MeasuredNodeRect(node)?.Rect;
+	public static SwimlaneRect? RectOfNodeBounds(SwimlaneNode node)
+	{
+		var measured = MeasuredNodeRect(node);
+		return measured is null ? null : measured.Value.Rect;
+	}
 
 	public static SwimlanePoint PortForRectSide(SwimlaneNodeBounds node, SwimlaneSide side) => side switch
 	{

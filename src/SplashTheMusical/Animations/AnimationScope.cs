@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Diagrams.Class;
 using SplashTheMusical.Diagrams.Er;
 using SplashTheMusical.Diagrams.Flowchart;
@@ -70,7 +69,21 @@ internal sealed record ScopeBranch(ScopeElement? Link, ScopeElement Child);
 internal sealed record AnimationBoard(IReadOnlyList<ScopeElement> Columns, IReadOnlyDictionary<string, IReadOnlyList<ScopeElement>> Cards)
 {
 	/// <summary>The id of the column a card stands in at the start, or <c>null</c> for an element that is no card.</summary>
-	public string? ColumnOf(string cardId) => Cards.FirstOrDefault(c => c.Value.Any(e => e.Element.Id == cardId)).Key;
+	public string? ColumnOf(string cardId)
+	{
+		foreach (var (column, cards) in Cards)
+		{
+			foreach (var card in cards)
+			{
+				if (card.Element.Id == cardId)
+				{
+					return column;
+				}
+			}
+		}
+
+		return null;
+	}
 }
 
 /// <summary>A route's hops, in order, and the <c>"text"</c> written at its end, or <c>null</c>.</summary>
@@ -222,7 +235,7 @@ internal sealed class AnimationScope
 			}
 
 			levels.Add(next);
-			current = [.. next.Where(e => e.Element.Kind == AnimationElementKind.Node)];
+			current = next.FindAll(e => e.Element.Kind == AnimationElementKind.Node);
 		}
 	}
 
@@ -241,7 +254,26 @@ internal sealed class AnimationScope
 	public IEnumerable<string> SourceIds => _bySourceId.Keys;
 
 	/// <summary>The class names some element has, for a suggestion.</summary>
-	public IEnumerable<string> ClassNames => _elements.SelectMany(e => e.Classes).Distinct(StringComparer.Ordinal);
+	public IReadOnlyList<string> ClassNames
+	{
+		get
+		{
+			var seen = new HashSet<string>(StringComparer.Ordinal);
+			var names = new List<string>();
+			foreach (var element in _elements)
+			{
+				foreach (var name in element.Classes)
+				{
+					if (seen.Add(name))
+					{
+						names.Add(name);
+					}
+				}
+			}
+
+			return names;
+		}
+	}
 
 	/// <summary>The scope of a type that has no animation targets yet.</summary>
 	public static AnimationScope None(string diagramType) => new(diagramType, animated: false);
@@ -345,9 +377,12 @@ internal sealed class AnimationScope
 	public static AnimationScope Of(RequirementDb db)
 	{
 		var scope = new AnimationScope("requirement diagram");
-		foreach (var node in db.Requirements.Concat(db.Elements))
+		foreach (var nodes in (List<RequirementDbNode>[])[db.Requirements, db.Elements])
 		{
-			scope.Add(new ScopeElement(new AnimationElement(node.Name, AnimationElementKind.Node), node.Name, node.Name, null, null, node.Classes));
+			foreach (var node in nodes)
+			{
+				scope.Add(new ScopeElement(new AnimationElement(node.Name, AnimationElementKind.Node), node.Name, node.Name, null, null, node.Classes));
+			}
 		}
 
 		for (var i = 0; i < db.Relationships.Count; i++)
@@ -393,7 +428,12 @@ internal sealed class AnimationScope
 			scope.Add(message);
 		}
 
-		var labels = participants.ToDictionary(p => p.Element.Id, p => p.Label, StringComparer.Ordinal);
+		var labels = new Dictionary<string, string>(StringComparer.Ordinal);
+		foreach (var participant in participants)
+		{
+			labels.Add(participant.Element.Id, participant.Label);
+		}
+
 		var db = SequenceDb.From(document);
 		var notes = 0;
 		var signals = 0;
@@ -431,8 +471,15 @@ internal sealed class AnimationScope
 			}
 		}
 
+		var started = new List<(string Actor, int Start, string? With, int Index)>(ended.Count);
+		foreach (var (actor, start, after) in ended)
+		{
+			started.Add((actor, start, after, started.Count));
+		}
+
+		started.Sort((a, b) => a.Start != b.Start ? a.Start.CompareTo(b.Start) : a.Index.CompareTo(b.Index));
 		var activation = 0;
-		foreach (var (actor, _, after) in ended.OrderBy(a => a.Start))
+		foreach (var (actor, _, after, _) in started)
 		{
 			var id = "activation:" + (++activation).ToString(System.Globalization.CultureInfo.InvariantCulture);
 			scope.Add(new ScopeElement(new AnimationElement(id, AnimationElementKind.Activation), null, labels.GetValueOrDefault(actor, actor), null, null, []) { With = after });
@@ -641,9 +688,15 @@ internal sealed class AnimationScope
 			}
 
 			var pseudo = node.Shape is "stateStart" or "stateEnd";
-			var classes = node.CssClasses.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-				.Where(c => !c.StartsWith("statediagram-", StringComparison.Ordinal))
-				.ToList();
+			var classes = new List<string>();
+			foreach (var c in node.CssClasses.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+			{
+				if (!c.StartsWith("statediagram-", StringComparison.Ordinal))
+				{
+					classes.Add(c);
+				}
+			}
+
 			var label = pseudo ? StartOrEnd : node.Shape == "divider" ? "" : node.Label[0];
 			var element = new ScopeElement(
 				new AnimationElement(node.Id, node.IsGroup ? AnimationElementKind.Group : AnimationElementKind.Node),
@@ -714,7 +767,7 @@ internal sealed class AnimationScope
 		if (target.StartsWith("class:", StringComparison.Ordinal))
 		{
 			var name = target["class:".Length..];
-			AddWhere(elements, e => e.Classes.Contains(name, StringComparer.Ordinal));
+			AddWhere(elements, e => HasClass(e, name));
 			if (elements.Count > 0)
 			{
 				return null;
@@ -840,7 +893,7 @@ internal sealed class AnimationScope
 			return message;
 		}
 
-		var labelled = _elements.Where(e => e.Element.Kind != AnimationElementKind.Activation && Labelled(e, plain)).ToList();
+		var labelled = _elements.FindAll(e => e.Element.Kind != AnimationElementKind.Activation && Labelled(e, plain));
 		if (labelled.Count == 1)
 		{
 			elements.Add(labelled[0]);
@@ -886,7 +939,12 @@ internal sealed class AnimationScope
 			return $"'{target}' is not a route of two {EndWord}s: write the cause and its effect, such as Cron -> DB";
 		}
 
-		var names = parts.Select(p => p.Trim().TrimEnd('-').Trim()).ToArray();
+		var names = new string[parts.Length];
+		for (var i = 0; i < parts.Length; i++)
+		{
+			names[i] = parts[i].Trim().TrimEnd('-').Trim();
+		}
+
 		if (Array.Exists(names, n => n.Length == 0))
 		{
 			return $"'{target}' has an arrow without a name on one side: write the cause and its effect, such as Cron -> DB";
@@ -922,7 +980,7 @@ internal sealed class AnimationScope
 		&& !target.StartsWith("msg:", StringComparison.Ordinal)
 		&& !target.StartsWith("note:", StringComparison.Ordinal)
 		&& !target.StartsWith("activation:", StringComparison.Ordinal)
-		&& !_prefixed.Keys.Any(prefix => target.StartsWith(prefix, StringComparison.Ordinal))
+		&& !HasPrefix(target)
 		&& !IsRoute(target)
 		&& !(_numbered.Count > 0 && NumberRange(target) is not null)
 		&& !(Lands && target.Contains("..", StringComparison.Ordinal))
@@ -1025,7 +1083,7 @@ internal sealed class AnimationScope
 			return null;
 		}
 
-		var labelled = _elements.Where(e => IsEnd(e) && Labelled(e, name)).ToList();
+		var labelled = _elements.FindAll(e => IsEnd(e) && Labelled(e, name));
 		if (labelled.Count == 1)
 		{
 			return labelled[0];
@@ -1037,9 +1095,26 @@ internal sealed class AnimationScope
 			return null;
 		}
 
-		var ends = _elements.Where(IsEnd).ToList();
-		suggestion = Suggestions.Closest(name, ends.Select(Key).Concat(ends.Select(e => e.Label)).Where(n => n.Length > 0));
-		message = $"'{name}' names no {EndWord} of the {TypeName}: write the id or the label of one of its {EndWord}s, {List(ends.Select(e => Display(Key(e))))}";
+		var ends = _elements.FindAll(IsEnd);
+		var candidates = new List<string>();
+		foreach (var end in ends)
+		{
+			if (Key(end).Length > 0)
+			{
+				candidates.Add(Key(end));
+			}
+		}
+
+		foreach (var end in ends)
+		{
+			if (end.Label.Length > 0)
+			{
+				candidates.Add(end.Label);
+			}
+		}
+
+		suggestion = Suggestions.Closest(name, candidates);
+		message = $"'{name}' names no {EndWord} of the {TypeName}: write the id or the label of one of its {EndWord}s, {List(ends.ConvertAll(e => Display(Key(e))))}";
 		return null;
 	}
 
@@ -1113,7 +1188,7 @@ internal sealed class AnimationScope
 			{
 				if (Pseudo(i == 0 ? null : from, i == 0 && parts.Count > 1 ? parts[1] : null) is not { } pseudo)
 				{
-					return $"the {TypeName} has no {StartOrEnd} state: write a route of the states it has, such as {(_elements.FirstOrDefault(IsEnd)?.SourceId ?? "A")} -> B";
+					return $"the {TypeName} has no {StartOrEnd} state: write a route of the states it has, such as {(_elements.Find(IsEnd)?.SourceId ?? "A")} -> B";
 				}
 
 				name = pseudo.SourceId!;
@@ -1183,13 +1258,13 @@ internal sealed class AnimationScope
 		message = null;
 		var forward = Links(from, to);
 		var back = Links(to, from);
-		var forwardText = forward.Where(l => text is null || Labelled(l, text)).ToList();
+		var forwardText = forward.FindAll(l => text is null || Labelled(l, text));
 		if (forwardText.Count > 0)
 		{
 			return new ScopeHop(from, to, forwardText, false, text);
 		}
 
-		var backText = back.Where(l => text is null || Labelled(l, text)).ToList();
+		var backText = back.FindAll(l => text is null || Labelled(l, text));
 		if (backText.Count > 0)
 		{
 			return new ScopeHop(from, to, backText, true, text);
@@ -1202,7 +1277,20 @@ internal sealed class AnimationScope
 
 		if (forward.Count + back.Count > 0)
 		{
-			var texts = forward.Concat(back).Select(l => l.Label.Trim()).Distinct(StringComparer.Ordinal).Select(l => l.Length > 0 ? $"'{l}'" : "no text");
+			var seen = new HashSet<string>(StringComparer.Ordinal);
+			var texts = new List<string>();
+			foreach (var links in (List<ScopeElement>[])[forward, back])
+			{
+				foreach (var link in links)
+				{
+					var label = link.Label.Trim();
+					if (seen.Add(label))
+					{
+						texts.Add(label.Length > 0 ? $"'{label}'" : "no text");
+					}
+				}
+			}
+
 			message = $"{fromName} has no {LinkWord} to {toName} with the text '{text}'. Its {LinkWord}s with {toName} have {List(texts)}";
 			return null;
 		}
@@ -1218,10 +1306,22 @@ internal sealed class AnimationScope
 	/// </summary>
 	private List<ScopeElement> Through(ScopeElement from, ScopeElement to, string? text)
 	{
-		IEnumerable<ScopeElement> sources = from.Element.Kind == AnimationElementKind.Group
-			? _starts.Where(s => _pseudoParent[s.Element.Id] == from.Element.Id)
+		var sources = from.Element.Kind == AnimationElementKind.Group
+			? _starts.FindAll(s => _pseudoParent[s.Element.Id] == from.Element.Id)
 			: _ends.Contains(from) && _bySourceId.TryGetValue(_pseudoParent[from.Element.Id], out var composite) ? [composite] : [];
-		return [.. sources.SelectMany(s => Links(s, to)).Where(l => text is null || Labelled(l, text))];
+		var through = new List<ScopeElement>();
+		foreach (var source in sources)
+		{
+			foreach (var link in Links(source, to))
+			{
+				if (text is null || Labelled(link, text))
+				{
+					through.Add(link);
+				}
+			}
+		}
+
+		return through;
 	}
 
 	/// <summary>
@@ -1230,8 +1330,25 @@ internal sealed class AnimationScope
 	/// </summary>
 	public string NoLink(ScopeElement from, string fromName, string toName)
 	{
-		var outgoing = _elements.Where(e => IsLink(e) && e.From == from.SourceId).Select(e => Display(e.To!)).Distinct(StringComparer.Ordinal).ToList();
-		var incoming = _elements.Where(e => IsLink(e) && e.To == from.SourceId).Select(e => Display(e.From!)).Distinct(StringComparer.Ordinal).ToList();
+		var outgoing = new List<string>();
+		var incoming = new List<string>();
+		var seenOut = new HashSet<string>(StringComparer.Ordinal);
+		var seenIn = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var e in _elements)
+		{
+			if (IsLink(e) && e.From == from.SourceId && seenOut.Add(Display(e.To!)))
+			{
+				outgoing.Add(Display(e.To!));
+			}
+		}
+
+		foreach (var e in _elements)
+		{
+			if (IsLink(e) && e.To == from.SourceId && seenIn.Add(Display(e.From!)))
+			{
+				incoming.Add(Display(e.From!));
+			}
+		}
 		var has = (outgoing.Count, incoming.Count) switch
 		{
 			(0, 0) => $"{fromName} has no {LinkWord}s",
@@ -1256,7 +1373,15 @@ internal sealed class AnimationScope
 		}
 
 		var hop = $"{element.From}-->{element.To}";
-		var parallel = _elements.Count(e => IsLink(e) && e.From == element.From && e.To == element.To);
+		var parallel = 0;
+		foreach (var e in _elements)
+		{
+			if (IsLink(e) && e.From == element.From && e.To == element.To)
+			{
+				parallel++;
+			}
+		}
+
 		return parallel > 1 && element.Label.Trim().Length > 0 && !element.Label.Contains('|') ? $"{hop} |{element.Label.Trim()}|" : hop;
 	}
 
@@ -1316,20 +1441,63 @@ internal sealed class AnimationScope
 	}
 
 	private List<ScopeElement> Links(ScopeElement from, ScopeElement to) =>
-		[.. _elements.Where(e => IsLink(e) && e.From == from.SourceId && e.To == to.SourceId)];
+		_elements.FindAll(e => IsLink(e) && e.From == from.SourceId && e.To == to.SourceId);
 
 	private string Ambiguous(string name, List<ScopeElement> labelled) =>
-		$"'{name}' is the label of {List(labelled.Select(NameOf))}: write one of these instead";
+		$"'{name}' is the label of {List(labelled.ConvertAll(NameOf))}: write one of these instead";
 
 	/// <summary>What the diagram has that a name can name, for a message.</summary>
 	private string Has()
 	{
-		var ends = _elements.Where(IsEnd).Select(e => Display(Key(e))).ToList();
+		var ends = _elements.FindAll(IsEnd).ConvertAll(e => Display(Key(e)));
 		return ends.Count == 0 ? $"The {TypeName} has no {EndWord}s" : $"Its {EndWord}s are {List(ends)}";
 	}
 
 	/// <summary>Every id and label a plain name can be, for a suggestion.</summary>
-	private IEnumerable<string> Names => SourceIds.Concat(_elements.Select(e => e.Label.Trim()).Where(l => l.Length > 0));
+	private List<string> Names
+	{
+		get
+		{
+			var names = new List<string>(_bySourceId.Keys);
+			foreach (var element in _elements)
+			{
+				var label = element.Label.Trim();
+				if (label.Length > 0)
+				{
+					names.Add(label);
+				}
+			}
+
+			return names;
+		}
+	}
+
+	private static bool HasClass(ScopeElement element, string name)
+	{
+		for (var i = 0; i < element.Classes.Count; i++)
+		{
+			if (element.Classes[i] == name)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/// <summary>Whether <paramref name="target"/> starts with the prefix of a numbered target, such as <c>task:</c>.</summary>
+	private bool HasPrefix(string target)
+	{
+		foreach (var prefix in _prefixed.Keys)
+		{
+			if (target.StartsWith(prefix, StringComparison.Ordinal))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
 
 	private string EndWord => _endWord ?? _words?.End ?? (Sequence ? "participant" : StateMachine ? "state" : "node");
 
@@ -1376,9 +1544,22 @@ internal sealed class AnimationScope
 		var range = text.IndexOf("..", StringComparison.Ordinal);
 		var first = range < 0 ? text : text[..range].Trim();
 		var last = range < 0 ? "" : text[(range + 2)..].Trim();
-		return first.Length > 0 && first.All(char.IsAsciiDigit) && last.All(char.IsAsciiDigit) && (range < 0 || last.Length > 0)
+		return first.Length > 0 && Digits(first) && Digits(last) && (range < 0 || last.Length > 0)
 			? (first, last)
 			: null;
+	}
+
+	private static bool Digits(string text)
+	{
+		foreach (var c in text)
+		{
+			if (!char.IsAsciiDigit(c))
+			{
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	private static bool Labelled(ScopeElement element, string text) => element.Label.Trim() == text.Trim();
@@ -1392,8 +1573,17 @@ internal sealed class AnimationScope
 	/// <summary>"A, B and C", or the first eight and how many more.</summary>
 	private static string List(IEnumerable<string> names)
 	{
-		var all = names.Distinct(StringComparer.Ordinal).ToList();
-		var shown = all.Take(8).ToList();
+		var seen = new HashSet<string>(StringComparer.Ordinal);
+		var all = new List<string>();
+		foreach (var name in names)
+		{
+			if (seen.Add(name))
+			{
+				all.Add(name);
+			}
+		}
+
+		var shown = all.GetRange(0, Math.Min(all.Count, 8));
 		if (all.Count > shown.Count)
 		{
 			return string.Join(", ", shown) + " and " + (all.Count - shown.Count).ToString(System.Globalization.CultureInfo.InvariantCulture) + " more";

@@ -1,3 +1,5 @@
+using SplashTheMusical.Layout.Dagre;
+
 namespace SplashTheMusical.Layout.Fcose;
 
 /// <summary>The options of fcose's spectral layout, at fcose's defaults.</summary>
@@ -54,16 +56,6 @@ internal static class FcoseSpectral
 
 	private const double Infinity = 100000000;
 	private const double Small = 0.000000001;
-
-	/// <summary>
-	/// The keys a plain object has through <c>Object.prototype</c>. fcose's <c>getTopMostNodes</c> finds a node's
-	/// ancestors in a plain object, so an ancestor with one of these ids counts as one of the nodes.
-	/// </summary>
-	private static readonly HashSet<string> Inherited = new(StringComparer.Ordinal)
-	{
-		"constructor", "hasOwnProperty", "isPrototypeOf", "propertyIsEnumerable", "toLocaleString", "toString",
-		"valueOf", "__defineGetter__", "__defineSetter__", "__lookupGetter__", "__lookupSetter__", "__proto__",
-	};
 
 	/// <summary>
 	/// The <c>Math.random</c> mermaid's architecture renderer sets around fcose's run with <c>withSeededRandom</c>:
@@ -274,7 +266,9 @@ internal static class FcoseSpectral
 			for (var parent = graph.Parents[node]; parent >= 0; parent = graph.Parents[parent])
 			{
 				var id = graph.Nodes[parent].Id;
-				if (ids.Contains(id) || Inherited.Contains(id))
+				// fcose's getTopMostNodes finds a node's ancestors in a plain object, so an ancestor with the id of one of
+				// Object.prototype's keys counts as one of the nodes.
+				if (ids.Contains(id) || JsKeys.IsInherited(id))
 				{
 					root = false;
 					break;
