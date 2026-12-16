@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Diagrams.Flowchart;
 
 namespace SplashTheMusical.Diagrams.State;
@@ -358,7 +357,16 @@ internal sealed class StateData
 		}
 	}
 
-	private static List<Stmt> Clone(List<Stmt> statements) => [.. statements.Select(s => s.Clone())];
+	private static List<Stmt> Clone(List<Stmt> statements)
+	{
+		var clones = new List<Stmt>(statements.Count);
+		foreach (var statement in statements)
+		{
+			clones.Add(statement.Clone());
+		}
+
+		return clones;
+	}
 
 	/// <summary><c>dataFetcher</c>.</summary>
 	private void Fetch(Stmt? parent, Stmt item, bool altFlag)

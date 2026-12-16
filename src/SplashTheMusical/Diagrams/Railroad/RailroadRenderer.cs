@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/railroad/railroadRenderer.ts
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
@@ -130,7 +129,13 @@ internal static class RailroadRenderer
 			return;
 		}
 
-		var rings = layout.Rules.Select(r => (Id: r.Owner, Bounds: RailroadAnimation.NameBox(r, layout.Font.Size))).Concat(RailroadAnimation.Boxes(layout)).ToList();
+		var rings = new List<(string Id, ShapeBounds Bounds)>();
+		foreach (var rule in layout.Rules)
+		{
+			rings.Add((rule.Owner, RailroadAnimation.NameBox(rule, layout.Font.Size)));
+		}
+
+		rings.AddRange(RailroadAnimation.Boxes(layout));
 		if (!rings.Exists(r => states.Draws(r.Id)))
 		{
 			return;

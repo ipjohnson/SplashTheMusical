@@ -1,7 +1,6 @@
 // Upstream: packages/mermaid/src/diagrams/block/layout.ts
 // Upstream: packages/mermaid/src/diagrams/block/renderHelpers.ts
 // Upstream: packages/mermaid/src/diagrams/block/blockRenderer.ts
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Paths;
@@ -497,7 +496,10 @@ internal static class BlockLayoutStep
 
 		var rowOffsets = new Dictionary<long, double>();
 		var offset = 0.0;
-		foreach (var row in rowHeights.Keys.Order())
+		var rows = new long[rowHeights.Count];
+		rowHeights.Keys.CopyTo(rows, 0);
+		Array.Sort(rows);
+		foreach (var row in rows)
 		{
 			rowOffsets[row] = offset;
 			offset += rowHeights[row] + padding;

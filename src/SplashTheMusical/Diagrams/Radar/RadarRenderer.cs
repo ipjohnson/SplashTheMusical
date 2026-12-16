@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/radar/renderer.ts
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
@@ -122,7 +121,7 @@ internal static class RadarRenderer
 		svg.EndElement();
 
 		svg.EndElement();
-		if (states is not null && Enumerable.Range(0, layout.Curves.Length).Any(i => states.Draws(RadarAnimation.CurveId(i))))
+		if (states is not null && DrawsAny(states, layout.Curves.Length))
 		{
 			svg.StartElement("g");
 			svg.WriteAttribute("class", "stm-states");
@@ -134,5 +133,18 @@ internal static class RadarRenderer
 
 			svg.EndElement();
 		}
+	}
+
+	private static bool DrawsAny(StateDrawing states, int curves)
+	{
+		for (var i = 0; i < curves; i++)
+		{
+			if (states.Draws(RadarAnimation.CurveId(i)))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 }

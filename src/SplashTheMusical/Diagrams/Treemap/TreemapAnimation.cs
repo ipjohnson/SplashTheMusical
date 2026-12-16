@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -54,21 +53,47 @@ internal static class TreemapAnimation
 			}
 		}
 
-		IReadOnlyList<ScopeElement> Valued(double? value) => [.. values.Where(v => v.Value == value).Select(v => v.Tile)];
+		IReadOnlyList<ScopeElement> Valued(double? value)
+		{
+			var valued = new List<ScopeElement>();
+			foreach (var (tile, tileValue) in values)
+			{
+				if (tileValue == value)
+				{
+					valued.Add(tile);
+				}
+			}
+
+			return valued;
+		}
+
+		double? lowest = null;
+		double? biggest = null;
+		foreach (var (_, tileValue) in values)
+		{
+			lowest = lowest is { } low && low <= tileValue ? low : tileValue;
+			biggest = biggest is { } high && high >= tileValue ? high : tileValue;
+		}
+
 		return AnimationScope.Numbered(
 			"treemap",
 			"tile",
 			Hint,
 			elements,
-			lowest: Valued(values.Count > 0 ? values.Min(v => v.Value) : null),
-			biggest: Valued(values.Count > 0 ? values.Max(v => v.Value) : null));
+			lowest: Valued(lowest),
+			biggest: Valued(biggest));
 	}
 
 	/// <summary>Each tile a position, in source order, and each section with its first tile.</summary>
 	public static AnimationOrder Order(TreemapDocument document, AnimationScope scope)
 	{
 		var ids = Ids(document);
-		var byId = scope.Elements.ToDictionary(e => e.Element.Id, StringComparer.Ordinal);
+		var byId = new Dictionary<string, ScopeElement>(StringComparer.Ordinal);
+		foreach (var element in scope.Elements)
+		{
+			byId.Add(element.Element.Id, element);
+		}
+
 		var positions = new List<IReadOnlyList<ScopeElement>>();
 		var waiting = new List<ScopeElement>();
 		foreach (var node in Walk(document))

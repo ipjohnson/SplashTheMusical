@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -97,8 +96,7 @@ internal static class IshikawaAnimation
 	/// </summary>
 	public static AnimationOrder Order(AnimationScope scope, string? from)
 	{
-		var nodes = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Node).ToList();
-		var start = from is not null && scope.Find(from) is { Element.Kind: AnimationElementKind.Node } named ? named : nodes.FirstOrDefault();
+		var start = from is not null && scope.Find(from) is { Element.Kind: AnimationElementKind.Node } named ? named : FirstNode(scope);
 		if (start is null)
 		{
 			return new AnimationOrder([], []);
@@ -109,7 +107,13 @@ internal static class IshikawaAnimation
 		{
 			foreach (var cause in causes)
 			{
-				positions.Add([cause.Child, .. scope.Levels(cause.Child).SelectMany(level => level)]);
+				var position = new List<ScopeElement> { cause.Child };
+				foreach (var level in scope.Levels(cause.Child))
+				{
+					position.AddRange(level);
+				}
+
+				positions.Add(position);
 			}
 		}
 
@@ -133,18 +137,21 @@ internal static class IshikawaAnimation
 			return new AttentionPlace(head, head);
 		}
 
-		foreach (var branch in drawing.Pairs.SelectMany(p => p.Branches))
+		foreach (var pair in drawing.Pairs)
 		{
-			if (layout.IdOf(branch.Node) == element.Id)
+			foreach (var branch in pair.Branches)
 			{
-				return new AttentionPlace(Bounds(branch.Extent), Bounds(branch.LabelBox));
-			}
-
-			foreach (var bone in branch.Bones)
-			{
-				if (layout.IdOf(bone.Node) == element.Id)
+				if (layout.IdOf(branch.Node) == element.Id)
 				{
-					return new AttentionPlace(Bounds(bone.Extent), Bounds(bone.Label.Box));
+					return new AttentionPlace(Bounds(branch.Extent), Bounds(branch.LabelBox));
+				}
+
+				foreach (var bone in branch.Bones)
+				{
+					if (layout.IdOf(bone.Node) == element.Id)
+					{
+						return new AttentionPlace(Bounds(bone.Extent), Bounds(bone.Label.Box));
+					}
 				}
 			}
 		}
@@ -153,4 +160,17 @@ internal static class IshikawaAnimation
 	}
 
 	public static ShapeBounds Bounds(IshikawaBox box) => new(box.X, box.Y, box.Right, box.Bottom);
+
+	private static ScopeElement? FirstNode(AnimationScope scope)
+	{
+		foreach (var element in scope.Elements)
+		{
+			if (element.Element.Kind == AnimationElementKind.Node)
+			{
+				return element;
+			}
+		}
+
+		return null;
+	}
 }

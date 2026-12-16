@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -30,7 +29,13 @@ internal static class RailroadAnimation
 			var id = Take(name);
 			texts.Clear();
 			Texts(rule.Definition, texts);
-			rules.Add(new RuleIds(id, name, [.. texts.Select(t => (Take(id + "/" + t), t))]));
+			var boxes = new List<(string Id, string Text)>(texts.Count);
+			foreach (var text in texts)
+			{
+				boxes.Add((Take(id + "/" + text), text));
+			}
+
+			rules.Add(new RuleIds(id, name, boxes));
 		}
 
 		return rules;
@@ -114,7 +119,13 @@ internal static class RailroadAnimation
 		{
 			if (scope.Branches.TryGetValue(rule.Element.Id, out var boxes))
 			{
-				positions.Add([rule, .. boxes.Select(b => b.Child)]);
+				var position = new List<ScopeElement>(boxes.Count + 1) { rule };
+				foreach (var box in boxes)
+				{
+					position.Add(box.Child);
+				}
+
+				positions.Add(position);
 			}
 		}
 
@@ -134,7 +145,15 @@ internal static class RailroadAnimation
 			}
 		}
 
-		return Boxes(layout).FirstOrDefault(b => b.Id == element.Id) is { Id: not null } box ? new AttentionPlace(box.Bounds, box.Bounds) : null;
+		foreach (var box in Boxes(layout))
+		{
+			if (box.Id == element.Id)
+			{
+				return new AttentionPlace(box.Bounds, box.Bounds);
+			}
+		}
+
+		return null;
 	}
 
 	/// <summary>Each box of the diagram with its rect in the root's coordinates.</summary>

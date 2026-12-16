@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Rendering;
@@ -43,14 +42,35 @@ internal static class SankeyAnimation
 			}
 		}
 
-		IReadOnlyList<ScopeElement> Valued(double? value) => [.. values.Where(v => v.Value == value).Select(v => v.Flow)];
+		IReadOnlyList<ScopeElement> Valued(double? value)
+		{
+			var valued = new List<ScopeElement>();
+			foreach (var (flow, flowValue) in values)
+			{
+				if (flowValue == value)
+				{
+					valued.Add(flow);
+				}
+			}
+
+			return valued;
+		}
+
+		double? lowest = null;
+		double? biggest = null;
+		foreach (var (_, flowValue) in values)
+		{
+			lowest = lowest is { } low && low <= flowValue ? low : flowValue;
+			biggest = biggest is { } high && high >= flowValue ? high : flowValue;
+		}
+
 		return AnimationScope.Graph(
 			"sankey diagram",
 			elements,
 			new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal),
 			Words,
-			lowest: Valued(values.Count > 0 ? values.Min(v => v.Value) : null),
-			biggest: Valued(values.Count > 0 ? values.Max(v => v.Value) : null));
+			lowest: Valued(lowest),
+			biggest: Valued(biggest));
 	}
 
 	/// <summary>
@@ -109,6 +129,21 @@ internal static class SankeyAnimation
 		return layout.Links[number - 1];
 	}
 
-	private static SankeyNodeDrawing? Node(SankeyLayout layout, AnimationElement element) =>
-		element.Kind == AnimationElementKind.Node ? layout.Nodes.FirstOrDefault(n => n.Id == element.Id) : null;
+	private static SankeyNodeDrawing? Node(SankeyLayout layout, AnimationElement element)
+	{
+		if (element.Kind != AnimationElementKind.Node)
+		{
+			return null;
+		}
+
+		foreach (var node in layout.Nodes)
+		{
+			if (node.Id == element.Id)
+			{
+				return node;
+			}
+		}
+
+		return null;
+	}
 }

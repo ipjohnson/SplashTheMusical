@@ -1,6 +1,5 @@
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/classBox.ts
 // Upstream: packages/mermaid/src/diagrams/class/shapeUtil.ts
-using System.Linq;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Rough;
 using SplashTheMusical.Rendering.Shapes;
@@ -248,7 +247,13 @@ internal static class ClassBox
 		{
 			for (var i = 0; i < lines.Count; i++)
 			{
-				lines[i] = [.. lines[i].Select(run => run with { Bold = run.Bold || bold, Italic = run.Italic || italic })];
+				var runs = new List<LabelRun>(lines[i].Count);
+				foreach (var run in lines[i])
+				{
+					runs.Add(run with { Bold = run.Bold || bold, Italic = run.Italic || italic });
+				}
+
+				lines[i] = runs;
 			}
 		}
 

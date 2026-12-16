@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/sankey/sankeyRenderer.ts
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
@@ -156,7 +155,17 @@ internal static class SankeyRenderer
 	// The state actions' drawings on the nodes, after the flows, so none is drawn over them.
 	private static void WriteStates(SankeyLayout layout, SvgWriter svg, StateDrawing states)
 	{
-		if (!layout.Nodes.Any(n => states.Draws(n.Id)))
+		var drawsAny = false;
+		foreach (var node in layout.Nodes)
+		{
+			if (states.Draws(node.Id))
+			{
+				drawsAny = true;
+				break;
+			}
+		}
+
+		if (!drawsAny)
 		{
 			return;
 		}
@@ -174,7 +183,13 @@ internal static class SankeyRenderer
 	// The travels' tokens along the flows, after the flows and the states, so none is drawn over them.
 	private static void WriteTokens(SankeyLayout layout, SvgWriter svg, MessageDrawing messages)
 	{
-		if (!Enumerable.Range(0, layout.Links.Count).Any(i => messages.DrawsTokens(SankeyAnimation.LinkId(i))))
+		var drawsAny = false;
+		for (var i = 0; i < layout.Links.Count && !drawsAny; i++)
+		{
+			drawsAny = messages.DrawsTokens(SankeyAnimation.LinkId(i));
+		}
+
+		if (!drawsAny)
 		{
 			return;
 		}

@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Paths;
@@ -35,11 +34,25 @@ internal static class SwimlaneDrawing
 			}
 		}
 
-		var loose = nodes.Where(n => !n.IsGroup && string.IsNullOrEmpty(n.ParentId)).ToList();
+		var loose = new List<FlowNode>();
+		foreach (var node in nodes)
+		{
+			if (!node.IsGroup && string.IsNullOrEmpty(node.ParentId))
+			{
+				loose.Add(node);
+			}
+		}
+
 		if (loose.Count > 0)
 		{
 			if (!nodes.Exists(n => n.Id == DefaultLaneId))
 			{
+				var colorIndex = -1;
+				foreach (var node in nodes)
+				{
+					colorIndex = Math.Max(colorIndex, node.ColorIndex ?? -1);
+				}
+
 				nodes.Add(new FlowNode
 				{
 					Id = DefaultLaneId,
@@ -47,7 +60,7 @@ internal static class SwimlaneDrawing
 					IsGroup = true,
 					Shape = "swimlane",
 					Padding = DefaultLanePadding,
-					ColorIndex = nodes.Aggregate(-1, (max, n) => Math.Max(max, n.ColorIndex ?? -1)) + 1,
+					ColorIndex = colorIndex + 1,
 				});
 				lanes.Add(DefaultLaneId);
 			}
@@ -122,7 +135,12 @@ internal static class SwimlaneDrawing
 		SwimlaneLayout.Run(graph, Options(config, direction));
 		checkpoint.Check();
 
-		var placed = graph.Nodes.ToDictionary(n => n.Id, StringComparer.Ordinal);
+		var placed = new Dictionary<string, SwimlaneNode>(StringComparer.Ordinal);
+		foreach (var node in graph.Nodes)
+		{
+			placed.Add(node.Id, node);
+		}
+
 		foreach (var node in nodes)
 		{
 			var laid = placed[node.Id];
@@ -149,14 +167,28 @@ internal static class SwimlaneDrawing
 			}
 		}
 
-		var labels = labelled.ToDictionary(l => l.Edge, l => placed[l.LabelId]);
+		var labels = new Dictionary<FlowEdge, SwimlaneNode>();
+		foreach (var (labelledEdge, labelId) in labelled)
+		{
+			labels.Add(labelledEdge, placed[labelId]);
+		}
+
 		var jumpEdges = new List<(FlowchartEdgeDrawing Path, LineJumps.Edge Geometry)>();
 		for (var i = 0; i < edges.Count; i++)
 		{
 			checkpoint.Check();
 			var edge = edges[i];
 			var routed = routedEdges[i];
-			edge.Points = routed.Points is { } points ? [.. points.Select(p => new PathPoint(p.X, p.Y))] : [];
+			var pathPoints = new List<PathPoint>();
+			if (routed.Points is { } points)
+			{
+				foreach (var point in points)
+				{
+					pathPoints.Add(new PathPoint(point.X, point.Y));
+				}
+			}
+
+			edge.Points = pathPoints;
 			if (edge.Curve is null or "basis")
 			{
 				edge.Curve = "rounded";
@@ -200,7 +232,12 @@ internal static class SwimlaneDrawing
 			firstPoints.TryAdd(geometry.Id, geometry.Points);
 		}
 
-		var geometries = edges.Select(e => e.Geometry with { Points = firstPoints[e.Geometry.Id] }).ToList();
+		var geometries = new List<LineJumps.Edge>(edges.Count);
+		foreach (var (_, geometry) in edges)
+		{
+			geometries.Add(geometry with { Points = firstPoints[geometry.Id] });
+		}
+
 		foreach (var (id, data) in LineJumps.Apply(geometries, JumpRadius, gap))
 		{
 			var path = paths[id];

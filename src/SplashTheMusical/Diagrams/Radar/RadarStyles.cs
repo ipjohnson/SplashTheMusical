@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/radar/styles.ts
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Rendering;
 
@@ -56,11 +55,22 @@ internal static class RadarStyles
 		return rules;
 	}
 
-	private static readonly string[] ColorNames = [.. Enumerable.Range(0, 32).Select(i => "cScale" + i)];
+	private static readonly string[] ColorNames = Numbered("cScale");
 
-	private static readonly string[] CurveSelectors = [.. Enumerable.Range(0, 32).Select(i => ".radarCurve-" + i)];
+	private static readonly string[] CurveSelectors = Numbered(".radarCurve-");
 
-	private static readonly string[] LegendSelectors = [.. Enumerable.Range(0, 32).Select(i => ".radarLegendBox-" + i)];
+	private static readonly string[] LegendSelectors = Numbered(".radarLegendBox-");
+
+	private static string[] Numbered(string prefix)
+	{
+		var names = new string[32];
+		for (var i = 0; i < names.Length; i++)
+		{
+			names[i] = prefix + i;
+		}
+
+		return names;
+	}
 
 	private static CssStyleRule Rule(string selector, params ReadOnlySpan<CssDeclaration?> declarations) => new(CssSelector.Parse(selector), declarations);
 }

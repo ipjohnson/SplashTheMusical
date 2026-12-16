@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Dagre;
@@ -171,7 +170,7 @@ internal static class StateLayoutStep
 				Id = node.Id,
 				IsGroup = node.IsGroup,
 				Label = node.Label[0],
-				Description = [.. node.Label.Skip(1)],
+				Description = Description(node.Label),
 				// A note's group gets no labelType and no dir. Its note's edge crosses its border, so dagre never
 				// lays it out on its own.
 				LabelType = node.Shape == "noteGroup" ? FlowchartLabelType.String : FlowchartLabelType.Markdown,
@@ -214,6 +213,17 @@ internal static class StateLayoutStep
 		}
 
 		return (nodes, edges);
+	}
+
+	private static string[] Description(IReadOnlyList<string> label)
+	{
+		var description = new string[Math.Max(0, label.Count - 1)];
+		for (var i = 0; i < description.Length; i++)
+		{
+			description[i] = label[i + 1];
+		}
+
+		return description;
 	}
 
 	private static double Spacing(double? value) => value is { } number && number != 0 && !double.IsNaN(number) ? number : 50;

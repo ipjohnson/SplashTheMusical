@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/class/classRenderer-v3-unified.ts
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Dagre;
@@ -197,8 +196,8 @@ internal static class ClassLayoutStep
 				ClassBox = new ClassBoxContent(
 					node.Annotations.Count > 0 ? node.Annotations[0] : null,
 					node.Text,
-					[.. node.Attributes.Select(Line)],
-					[.. node.Methods.Select(Line)],
+					Lines(node.Attributes),
+					Lines(node.Methods),
 					padding ?? 12,
 					config.Class.HideEmptyMembersBox == true,
 					useGradient),
@@ -284,7 +283,16 @@ internal static class ClassLayoutStep
 	internal static string RelationId(ClassDataRelation relation, int count) =>
 		$"id_{relation.Id1}_{relation.Id2}_{count.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
 
-	private static ClassBoxLine Line(ClassMemberText member) => new(member.Text, member.Classifier == "*", member.Classifier == "$");
+	private static ClassBoxLine[] Lines(List<ClassMemberText> members)
+	{
+		var lines = new ClassBoxLine[members.Count];
+		for (var i = 0; i < lines.Length; i++)
+		{
+			lines[i] = new(members[i].Text, members[i].Classifier == "*", members[i].Classifier == "$");
+		}
+
+		return lines;
+	}
 
 	/// <summary><c>getArrowMarker</c>.</summary>
 	private static string Marker(ClassRelationEnd end) => end switch
