@@ -1,4 +1,3 @@
-using System.Linq;
 
 namespace SplashTheMusical.Rendering;
 
@@ -88,7 +87,22 @@ internal sealed class CssKeyframesRule : CssRule
 		}
 
 		Name = name;
-		Frames = [.. frames.Select(f => (f.Frame, (IReadOnlyList<CssDeclaration>)[.. f.Declarations.OfType<CssDeclaration>()]))];
+		var kept = new (string Frame, IReadOnlyList<CssDeclaration> Declarations)[frames.Count];
+		for (var i = 0; i < frames.Count; i++)
+		{
+			var declarations = new List<CssDeclaration>(frames[i].Declarations.Length);
+			foreach (var declaration in frames[i].Declarations)
+			{
+				if (declaration is not null)
+				{
+					declarations.Add(declaration);
+				}
+			}
+
+			kept[i] = (frames[i].Frame, declarations);
+		}
+
+		Frames = kept;
 	}
 
 	public string Name { get; }

@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Layout.Markers;
 using SplashTheMusical.Layout.Paths;
@@ -391,7 +390,7 @@ internal static class FlowchartRenderer
 		foreach (var edge in drawing.Edges)
 		{
 			checkpoint.Check();
-			var animated = (edge.Label is { HasText: true } || edge.Terminals.Any(t => t.Label.HasText)) && StartAnimated(svg, animation?.ClassOf(edge.Id));
+			var animated = (edge.Label is { HasText: true } || TerminalHasText(edge)) && StartAnimated(svg, animation?.ClassOf(edge.Id));
 			WriteEdgeLabel(svg, edge, style);
 			EndAnimated(svg, animated);
 		}
@@ -503,6 +502,19 @@ internal static class FlowchartRenderer
 		}
 
 		svg.EndElement();
+	}
+
+	private static bool TerminalHasText(FlowchartEdgeDrawing edge)
+	{
+		foreach (var terminal in edge.Terminals)
+		{
+			if (terminal.Label.HasText)
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private static bool StartAnimated(SvgWriter svg, string? classes) => AnimationStylesheet.StartGroup(svg, classes);
@@ -718,7 +730,7 @@ internal static class FlowchartRenderer
 
 		void WriteBlockEdgeLabel(FlowchartEdgeDrawing edge, string id)
 		{
-			var animated = animation is not null && (edge.Label is { HasText: true } || edge.Terminals.Any(t => t.Label.HasText)) && StartAnimated(svg, animation.ClassOf(id));
+			var animated = animation is not null && (edge.Label is { HasText: true } || TerminalHasText(edge)) && StartAnimated(svg, animation.ClassOf(id));
 			WriteEdgeLabel(svg, edge, style, id);
 			EndAnimated(svg, animated);
 		}

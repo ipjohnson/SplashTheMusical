@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -547,8 +546,15 @@ internal static class FlowchartData
 		{
 			if (classes.TryGetValue(name, out var cls))
 			{
-				compiled.AddRange(cls.Styles.Select(s => s.Trim()));
-				compiled.AddRange(cls.TextStyles.Select(s => s.Trim()));
+				foreach (var style in cls.Styles)
+				{
+					compiled.Add(style.Trim());
+				}
+
+				foreach (var style in cls.TextStyles)
+				{
+					compiled.Add(style.Trim());
+				}
 			}
 		}
 
