@@ -74,7 +74,9 @@ public class AllocationsTests
 		using var stop = new CancellationTokenSource();
 		using var started = new AutoResetEvent(false);
 		var startCollection = 0;
-		var rounds = Enumerable.Range(0, 4).Select(_ => new AutoResetEvent(false)).ToList();
+		// When the load threads hold every core, the scheduler can keep the measuring thread off a core for a long time.
+		var threads = Math.Clamp(Environment.ProcessorCount - 1, 1, 4);
+		var rounds = Enumerable.Range(0, threads).Select(_ => new AutoResetEvent(false)).ToList();
 		var load = rounds.Select(round => new Thread(() =>
 		{
 			// A live set the background collections mark, and arrays on the large object heap.
@@ -97,7 +99,8 @@ public class AllocationsTests
 			}
 
 			GC.KeepAlive(kept);
-		})).ToList();
+		})
+		{ Priority = ThreadPriority.Lowest }).ToList();
 		var background = GC.GetGCMemoryInfo(GCKind.Background).Index;
 		load.ForEach(thread => thread.Start());
 		try
