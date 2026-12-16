@@ -1,5 +1,3 @@
-using System.Linq;
-
 namespace SplashTheMusical.Animations;
 
 /// <summary>
@@ -80,9 +78,15 @@ internal sealed partial class AnimationReader
 			return new Expansion(lit, marks, TimeSpan.Zero, End: end);
 		}
 
-		var kept = expansion.Tracks
-			.Where(g => !lit.Exists(h => h.Property != AnimationProperty.Travel && h.Property == g.Property && g.Elements.All(h.Elements.Contains)))
-			.ToList();
+		var kept = new List<GeneratedTrack>();
+		foreach (var g in expansion.Tracks)
+		{
+			if (!lit.Exists(h => h.Property != AnimationProperty.Travel && h.Property == g.Property && Holds(h.Elements, g.Elements)))
+			{
+				kept.Add(g);
+			}
+		}
+
 		kept.AddRange(lit);
 		return expansion with { Tracks = kept };
 	}
@@ -164,16 +168,25 @@ internal sealed partial class AnimationReader
 				// The data picks nodes, which breathe, or links, such as a sankey diagram's flows, which light as a path does.
 				var drafts = kind == "node"
 					? ReadTargets(target, "node", null)
-					: [.. Ranked(kind).Where(e => !IsLink(e)).Select(e => new TargetDraft(TargetOf(e), [e]))];
+					: RankedTargets(kind, links: false);
 				if (kind != "node")
 				{
 					ringed.AddRange(Ranked(kind));
-					LightPath([.. Ranked(kind).Where(IsLink).Select(e => new TargetDraft(TargetOf(e), [e]))]);
+					LightPath(RankedTargets(kind, links: true));
 				}
 
 				foreach (var draft in drafts)
 				{
-					var nodes = new TargetDraft(draft.Target, draft.Elements.Where(e => e.Element.Kind is AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant).ToList());
+					var ringable = new List<ScopeElement>();
+					foreach (var e in draft.Elements)
+					{
+						if (e.Element.Kind is AnimationElementKind.Node or AnimationElementKind.Group or AnimationElementKind.Participant)
+						{
+							ringable.Add(e);
+						}
+					}
+
+					var nodes = new TargetDraft(draft.Target, ringable);
 					if (nodes.Elements.Count == 0)
 					{
 						Report(AnimationProblemCode.PropertyNotApplicable, target, $"'{draft.Target}' names no node, subgraph or participant: a node highlight rings one, so write path or flow for a link");
@@ -192,7 +205,16 @@ internal sealed partial class AnimationReader
 
 					// A participant's boxes are one layer of the manifest, which scales about one centre where the stylesheet
 					// scales each box about its own, so a participant keeps its ring without the breath.
-					var breathing = nodes with { Elements = nodes.Elements.Where(e => e.Element.Kind != AnimationElementKind.Participant && e.Pull is null).ToList() };
+					var still = new List<ScopeElement>();
+					foreach (var e in nodes.Elements)
+					{
+						if (e.Element.Kind != AnimationElementKind.Participant && e.Pull is null)
+						{
+							still.Add(e);
+						}
+					}
+
+					var breathing = nodes with { Elements = still };
 					Lit(breathing, AnimationProperty.Scale, target, taken, lit, b =>
 					{
 						b.Key(intro, MermaidValue.FromNumber(1), null);
@@ -206,9 +228,14 @@ internal sealed partial class AnimationReader
 
 					// An element that pulls out, such as a pie's slice or a quadrant chart's point, moves out along its direction
 					// and back each cycle.
-					foreach (var pulled in nodes.Elements.Where(e => e.Pull is not null))
+					foreach (var pulled in nodes.Elements)
 					{
-						var (x, y) = pulled.Pull!.Value;
+						if (pulled.Pull is not { } pull)
+						{
+							continue;
+						}
+
+						var (x, y) = pull;
 						Lit(new TargetDraft(TargetOf(pulled), [pulled]), AnimationProperty.Translate, target, taken, lit, b =>
 						{
 							b.Key(intro, Point(0, 0), null);
@@ -249,7 +276,23 @@ internal sealed partial class AnimationReader
 				break;
 		}
 
-		return way ?? string.Join(", ", ringed.Select(PickedLabel).Where(l => l.Length > 0).Distinct(StringComparer.Ordinal));
+		if (way is not null)
+		{
+			return way;
+		}
+
+		var labels = new List<string>();
+		var seen = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var element in ringed)
+		{
+			var label = PickedLabel(element);
+			if (label.Length > 0 && seen.Add(label))
+			{
+				labels.Add(label);
+			}
+		}
+
+		return string.Join(", ", labels);
 
 		// The links lit in the role's colour, and a sheen that runs the hops one after another in each cycle, each lit
 		// until the cycle ends.
@@ -260,7 +303,15 @@ internal sealed partial class AnimationReader
 				Lit(hop, AnimationProperty.Role, target, taken, lit, b => b.Key(TimeSpan.Zero, RoleValue(role ?? HighlightAccent), null));
 			}
 
-			var sheen = hops.Where(h => taken.Add((h.Target, AnimationProperty.Travel))).ToList();
+			var sheen = new List<TargetDraft>();
+			foreach (var hop in hops)
+			{
+				if (taken.Add((hop.Target, AnimationProperty.Travel)))
+				{
+					sheen.Add(hop);
+				}
+			}
+
 			for (var k = 0; k < cycles && sheen.Count > 0; k++)
 			{
 				var (start, length) = Part(intro, loop, k, cycles);
@@ -304,6 +355,45 @@ internal sealed partial class AnimationReader
 
 	/// <summary>The elements the data picks for <c>biggest</c> or <c>lowest</c>, or none when the type has no data.</summary>
 	private IReadOnlyList<ScopeElement> Ranked(string kind) => kind == "lowest" ? _scope.Lowest : _scope.Biggest;
+
+	/// <summary>A target of each element <see cref="Ranked"/> picks that is a link, or of each that is not.</summary>
+	private List<TargetDraft> RankedTargets(string kind, bool links)
+	{
+		var targets = new List<TargetDraft>();
+		foreach (var e in Ranked(kind))
+		{
+			if (IsLink(e) == links)
+			{
+				targets.Add(new TargetDraft(TargetOf(e), [e]));
+			}
+		}
+
+		return targets;
+	}
+
+	/// <summary>Whether <paramref name="all"/> holds every one of <paramref name="elements"/>.</summary>
+	private static bool Holds(IReadOnlyList<AnimationElement> all, IReadOnlyList<AnimationElement> elements)
+	{
+		foreach (var element in elements)
+		{
+			var held = false;
+			foreach (var other in all)
+			{
+				if (EqualityComparer<AnimationElement>.Default.Equals(other, element))
+				{
+					held = true;
+					break;
+				}
+			}
+
+			if (!held)
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
 
 	/// <summary>A track of <paramref name="property"/> on <paramref name="target"/>, unless a highlight before this one gave it one.</summary>
 	private static void Lit(TargetDraft target, AnimationProperty property, Node origin, HashSet<(string, AnimationProperty)> taken, List<GeneratedTrack> lit, Action<TrackBuilder> keys)

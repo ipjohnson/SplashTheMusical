@@ -1,5 +1,3 @@
-using System.Linq;
-
 namespace SplashTheMusical.Animations;
 
 /// <summary>
@@ -196,7 +194,7 @@ internal sealed partial class AnimationReader
 			return MermaidValue.FromEntries(entries);
 		}
 
-		var tracks = Kept(expansion.Tracks, [parts?.Tracks]).Select(t => t.Node.Value).ToList();
+		var tracks = Values(Kept(expansion.Tracks, [parts?.Tracks]));
 		if (parts?.Tracks is { } own)
 		{
 			tracks.AddRange(own.Value.Items);
@@ -207,7 +205,7 @@ internal sealed partial class AnimationReader
 			entries["tracks"] = MermaidValue.FromItems(tracks);
 		}
 
-		var marks = parts?.Marks is { } ownMarks ? [.. ownMarks.Value.Items] : expansion.Marks.Select(m => m.Value).ToList();
+		var marks = parts?.Marks is { } ownMarks ? [.. ownMarks.Value.Items] : Values(expansion.Marks, 0, expansion.Marks.Count);
 		if (marks.Count > 0)
 		{
 			entries["marks"] = MermaidValue.FromItems(marks);
@@ -224,7 +222,7 @@ internal sealed partial class AnimationReader
 	/// </summary>
 	private void ExpandEndings(OrderedDictionary<string, MermaidValue> entries, BlockParts parts, List<EndingDraft> endings, Expansion first)
 	{
-		var shared = parts.Marks is { } ownMarks ? [.. ownMarks.Value.Items] : first.Marks.Take(first.Shared).Select(m => m.Value).ToList();
+		var shared = parts.Marks is { } ownMarks ? [.. ownMarks.Value.Items] : Values(first.Marks, 0, first.Shared);
 		if (shared.Count > 0)
 		{
 			entries["marks"] = MermaidValue.FromItems(shared);
@@ -242,7 +240,7 @@ internal sealed partial class AnimationReader
 				item["as"] = MermaidValue.FromString(RoleNames[(int)role]);
 			}
 
-			var tracks = expansion is null ? [] : Kept(expansion.Tracks, [parts.Tracks, ending.Tracks]).Select(t => t.Node.Value).ToList();
+			var tracks = expansion is null ? [] : Values(Kept(expansion.Tracks, [parts.Tracks, ending.Tracks]));
 			tracks.AddRange(parts.Tracks?.Value.Items ?? []);
 			tracks.AddRange(ending.Tracks?.Value.Items ?? []);
 			if (tracks.Count > 0)
@@ -252,7 +250,7 @@ internal sealed partial class AnimationReader
 
 			List<MermaidValue> marks = ending.Marks is { } endingMarks
 				? [.. endingMarks.Value.Items]
-				: expansion?.Marks.Skip(expansion.Shared).Select(m => m.Value).ToList() ?? [];
+				: expansion is null ? [] : Values(expansion.Marks, expansion.Shared, expansion.Marks.Count);
 			if (marks.Count > 0 || tracks.Count == 0)
 			{
 				item["marks"] = MermaidValue.FromItems(marks);
@@ -384,15 +382,32 @@ internal sealed partial class AnimationReader
 	/// </summary>
 	private string? NothingToPlay(string name, Dictionary<string, Node> options, int before)
 	{
-		var limits = LimitingOptions.Where(options.ContainsKey).ToList();
+		var limits = new List<string>();
+		foreach (var option in LimitingOptions)
+		{
+			if (options.ContainsKey(option))
+			{
+				limits.Add(option);
+			}
+		}
+
 		if (limits.Count > 0 && Plays(name))
 		{
-			if (_problems.Skip(before).Any(p => p.Severity == DiagnosticSeverity.Error))
+			for (var i = Math.Max(0, before); i < _problems.Count; i++)
 			{
-				return null;
+				if (_problems[i].Severity == DiagnosticSeverity.Error)
+				{
+					return null;
+				}
 			}
 
-			var named = limits.Count == 1 ? $"'{limits[0]}' leaves" : $"{Joined([.. limits.Select(l => $"'{l}'")], "and")} leave";
+			var quoted = new List<string>(limits.Count);
+			foreach (var limit in limits)
+			{
+				quoted.Add($"'{limit}'");
+			}
+
+			var named = limits.Count == 1 ? $"'{limits[0]}' leaves" : $"{Joined(quoted, "and")} leave";
 			var them = limits.Count == 1 ? "it" : "them";
 			return $"{named} {name} nothing to play on this {_scope.TypeName}: change {them}, or remove {them}";
 		}
@@ -408,14 +423,22 @@ internal sealed partial class AnimationReader
 			"tour" => "which has no parts to light",
 			_ => "which has nothing to show",
 		};
-		var playing = Presets.Where(p => p != name && p != "auto" && Plays(p)).ToList();
+		var playing = new List<string>();
+		foreach (var preset in Presets)
+		{
+			if (preset != name && preset != "auto" && Plays(preset))
+			{
+				playing.Add(preset);
+			}
+		}
+
 		var write = playing.Count > 0 ? $"write {Joined(playing, "or")}" : "write steps or tracks, or remove it";
 		return $"{name} has nothing to play on this {_scope.TypeName}, {reason}: {write}";
 	}
 
 	/// <summary><paramref name="words"/> as a sentence lists them, such as <c>build, tour or point</c>.</summary>
 	private static string Joined(List<string> words, string last) =>
-		words.Count == 1 ? words[0] : $"{string.Join(", ", words.Take(words.Count - 1))} {last} {words[^1]}";
+		words.Count == 1 ? words[0] : $"{string.Join(", ", words.GetRange(0, words.Count - 1))} {last} {words[^1]}";
 
 	/// <summary>Whether preset <paramref name="name"/> without options has a step on the diagram, or for <c>point</c> something to pick. What trying it reports is dropped.</summary>
 	private bool Plays(string name)
@@ -452,8 +475,36 @@ internal sealed partial class AnimationReader
 		var order = _order!.Natural(from);
 		bool Keep(ScopeElement element) => only is null || only.Contains(element.Element);
 
+		// The elements that only keeps, of those that where takes.
+		List<ScopeElement> Keeping(IEnumerable<ScopeElement> elements, Func<ScopeElement, bool>? where = null)
+		{
+			var kept = new List<ScopeElement>();
+			foreach (var element in elements)
+			{
+				if ((where is null || where(element)) && Keep(element))
+				{
+					kept.Add(element);
+				}
+			}
+
+			return kept;
+		}
+
+		bool KeepsAll(IReadOnlyList<ScopeElement> elements)
+		{
+			foreach (var element in elements)
+			{
+				if (!Keep(element))
+				{
+					return false;
+				}
+			}
+
+			return true;
+		}
+
 		var steps = new List<StepDraft>();
-		void Step(ActionKind kind, IEnumerable<ScopeElement> elements) => StepOf(kind, Targets(elements.Where(Keep)));
+		void Step(ActionKind kind, IEnumerable<ScopeElement> elements, Func<ScopeElement, bool>? where = null) => StepOf(kind, Targets(Keeping(elements, where)));
 		void StepOf(ActionKind kind, List<TargetDraft> targets)
 		{
 			if (targets.Count > 0)
@@ -484,9 +535,9 @@ internal sealed partial class AnimationReader
 			steps.Add(new StepDraft(node, null, null, [new ActionDraft(ActionKind.Run, node, [transition], Message: new MessageDraft { Speed = 1 + RunRest })]));
 
 		// A hop whose links only keeps whole is named as the hop, so a reply stays one.
-		List<TargetDraft> Hop(ScopeHop hop) => hop.Links.All(Keep)
+		List<TargetDraft> Hop(ScopeHop hop) => KeepsAll(hop.Links)
 			? [new TargetDraft(hop.Target, [.. hop.Links], Reply: hop.Reply)]
-			: Targets(hop.Links.Where(Keep));
+			: Targets(Keeping(hop.Links));
 
 		var nodesOfPath = path is not null && path.Nodes[0].Element.Kind != AnimationElementKind.Participant;
 		switch (kind)
@@ -501,7 +552,7 @@ internal sealed partial class AnimationReader
 
 				foreach (var hop in path.Hops)
 				{
-					StepOf(ActionKind.Show, nodesOfPath && shown.Add(hop.To.Element.Id) ? [.. Targets(new[] { hop.To }.Where(Keep)), .. Hop(hop)] : Hop(hop));
+					StepOf(ActionKind.Show, nodesOfPath && shown.Add(hop.To.Element.Id) ? [.. Targets(Keeping([hop.To])), .. Hop(hop)] : Hop(hop));
 				}
 
 				break;
@@ -510,10 +561,13 @@ internal sealed partial class AnimationReader
 				foreach (var position in order.Positions)
 				{
 					_checkpoint.Check();
-					var actions = Targets(position.Where(e => _scope.Values.ContainsKey(e.Element.Id)).Where(Keep))
-						.Select(t => new ActionDraft(ActionKind.Set, node, [t], new StateDraft { From = 0, To = _scope.Values[t.Elements[0].Element.Id] }))
-						.ToList();
-					if (Targets(position.Where(e => !_scope.Values.ContainsKey(e.Element.Id)).Where(Keep)) is { Count: > 0 } shownTargets)
+					var actions = new List<ActionDraft>();
+					foreach (var t in Targets(Keeping(position, e => _scope.Values.ContainsKey(e.Element.Id))))
+					{
+						actions.Add(new ActionDraft(ActionKind.Set, node, [t], new StateDraft { From = 0, To = _scope.Values[t.Elements[0].Element.Id] }));
+					}
+
+					if (Targets(Keeping(position, e => !_scope.Values.ContainsKey(e.Element.Id))) is { Count: > 0 } shownTargets)
 					{
 						actions.Add(new ActionDraft(ActionKind.Show, node, shownTargets));
 					}
@@ -531,12 +585,12 @@ internal sealed partial class AnimationReader
 				{
 					_checkpoint.Check();
 					var actions = new List<ActionDraft>();
-					if (Targets(position.Where(e => e.Element.Kind != AnimationElementKind.Edge).Where(Keep)) is { Count: > 0 } nodes)
+					if (Targets(Keeping(position, e => e.Element.Kind != AnimationElementKind.Edge)) is { Count: > 0 } nodes)
 					{
 						actions.Add(new ActionDraft(ActionKind.Show, node, nodes));
 					}
 
-					if (Targets(position.Where(e => e.Element.Kind == AnimationElementKind.Edge).Where(Keep)) is { Count: > 0 } links)
+					if (Targets(Keeping(position, e => e.Element.Kind == AnimationElementKind.Edge)) is { Count: > 0 } links)
 					{
 						actions.Add(new ActionDraft(ActionKind.Draw, node, links));
 					}
@@ -589,7 +643,7 @@ internal sealed partial class AnimationReader
 				foreach (var position in order.Positions)
 				{
 					_checkpoint.Check();
-					Step(ActionKind.Travel, position.Where(e => e.Element.Kind == AnimationElementKind.Message));
+					Step(ActionKind.Travel, position, e => e.Element.Kind == AnimationElementKind.Message);
 				}
 
 				break;
@@ -598,8 +652,8 @@ internal sealed partial class AnimationReader
 				foreach (var position in order.Positions)
 				{
 					_checkpoint.Check();
-					var links = Targets(position.Where(e => e.Element.Kind == AnimationElementKind.Message).Where(Keep));
-					var shownWith = Targets(position.Where(e => e.Element.Kind != AnimationElementKind.Message).Where(Keep));
+					var links = Targets(Keeping(position, e => e.Element.Kind == AnimationElementKind.Message));
+					var shownWith = Targets(Keeping(position, e => e.Element.Kind != AnimationElementKind.Message));
 					if (links.Count == 0)
 					{
 						StepOf(ActionKind.Show, shownWith);
@@ -621,7 +675,7 @@ internal sealed partial class AnimationReader
 				foreach (var position in order.Positions)
 				{
 					_checkpoint.Check();
-					Step(ActionKind.Play, position.Where(e => e.Element.Kind == AnimationElementKind.Node));
+					Step(ActionKind.Play, position, e => e.Element.Kind == AnimationElementKind.Node);
 				}
 
 				break;
@@ -639,7 +693,28 @@ internal sealed partial class AnimationReader
 				break;
 			case "flow" when path is not null:
 				var flowing = new HashSet<AnimationElement>();
-				StepOf(ActionKind.Flow, [.. path.Hops.SelectMany(Hop).Where(t => t.Elements.Count(e => flowing.Add(e.Element)) > 0)]);
+				var flows = new List<TargetDraft>();
+				foreach (var hop in path.Hops)
+				{
+					foreach (var t in Hop(hop))
+					{
+						var added = 0;
+						foreach (var e in t.Elements)
+						{
+							if (flowing.Add(e.Element))
+							{
+								added++;
+							}
+						}
+
+						if (added > 0)
+						{
+							flows.Add(t);
+						}
+					}
+				}
+
+				StepOf(ActionKind.Flow, flows);
 				Caption($"{path.Nodes[0].Label} → {path.Nodes[^1].Label}");
 				break;
 			case "flow":
@@ -649,7 +724,7 @@ internal sealed partial class AnimationReader
 			case "tour" when path is not null && nodesOfPath:
 				foreach (var element in path.Nodes)
 				{
-					TourStep(Targets(new[] { element }.Where(Keep)));
+					TourStep(Targets(Keeping([element])));
 				}
 
 				break;
@@ -664,20 +739,30 @@ internal sealed partial class AnimationReader
 				foreach (var part in TourParts(order))
 				{
 					_checkpoint.Check();
-					TourStep(Targets(part.Where(Keep)));
+					TourStep(Targets(Keeping(part)));
 				}
 
 				break;
 			case WalkRun when path is not null:
-				foreach (var hop in path.Hops.Where(h => !h.Reply && h.Links.All(Keep)))
+				foreach (var hop in path.Hops)
 				{
+					if (hop.Reply || !KeepsAll(hop.Links))
+					{
+						continue;
+					}
+
 					RunStep(new TargetDraft(hop.Target, [.. hop.Links], new ScopeRoute([hop], null)));
 				}
 
 				break;
 			case WalkRun:
-				foreach (var transition in order.Edges.Where(Keep))
+				foreach (var transition in order.Edges)
 				{
+					if (!Keep(transition))
+					{
+						continue;
+					}
+
 					_checkpoint.Check();
 					if (transition.From is { } source && _scope.Find(source) is { } first && transition.To is { } reached && _scope.Find(reached) is { } next)
 					{
@@ -689,10 +774,16 @@ internal sealed partial class AnimationReader
 				break;
 			case WalkSweep when _scope.Plan is { } plan:
 				// Each step sweeps to where the next position's tasks start, and the last to the plan's end.
-				var starts = order.Positions
-					.Select(p => p.Where(e => plan.Tasks.ContainsKey(e.Element.Id)).Select(e => plan.Tasks[e.Element.Id].Start).DefaultIfEmpty(double.NaN).Min())
-					.Where(double.IsFinite)
-					.ToList();
+				var starts = new List<double>();
+				foreach (var position in order.Positions)
+				{
+					var start = EarliestStart(plan, position);
+					if (double.IsFinite(start))
+					{
+						starts.Add(start);
+					}
+				}
+
 				for (var k = 0; k < starts.Count; k++)
 				{
 					var to = k + 1 < starts.Count ? starts[k + 1] : plan.End;
@@ -747,7 +838,10 @@ internal sealed partial class AnimationReader
 		var hops = new List<(List<TargetDraft> Links, ScopeElement? From, ScopeElement? To)>();
 		if (path is not null)
 		{
-			hops.AddRange(path.Hops.Select(h => (hopTargets(h), (ScopeElement?)h.From, (ScopeElement?)h.To)));
+			foreach (var h in path.Hops)
+			{
+				hops.Add((hopTargets(h), h.From, h.To));
+			}
 		}
 		else
 		{
@@ -757,7 +851,7 @@ internal sealed partial class AnimationReader
 				_checkpoint.Check();
 				if (traced.Add(TargetOf(edge)))
 				{
-					hops.Add((Targets(new[] { edge }.Where(keep)), Find(edge.From), Find(edge.To)));
+					hops.Add((keep(edge) ? Targets([edge]) : [], Find(edge.From), Find(edge.To)));
 				}
 			}
 		}
@@ -781,9 +875,17 @@ internal sealed partial class AnimationReader
 			}
 		}
 
-		var members = order.Groups
-			.GroupBy(p => p.Value, p => p.Key, StringComparer.Ordinal)
-			.ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
+		var members = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+		foreach (var (member, group) in order.Groups)
+		{
+			if (!members.TryGetValue(group, out var inGroup))
+			{
+				inGroup = [];
+				members[group] = inGroup;
+			}
+
+			inGroup.Add(member);
+		}
 		var hiddenGroups = new Dictionary<string, bool>(StringComparer.Ordinal);
 		var onScreen = new HashSet<AnimationElement>();
 
@@ -797,7 +899,13 @@ internal sealed partial class AnimationReader
 		{
 			_checkpoint.Check();
 			var actions = new List<ActionDraft> { new(ActionKind.Travel, node, links) };
-			if (Targets([.. Reached(from, to), .. links.SelectMany(t => t.Elements)]) is { Count: > 0 } shown)
+			var reached = Reached(from, to);
+			foreach (var link in links)
+			{
+				reached.AddRange(link.Elements);
+			}
+
+			if (Targets(reached) is { Count: > 0 } shown)
 			{
 				actions.Add(new ActionDraft(ActionKind.Show, node, shown));
 			}
@@ -878,24 +986,34 @@ internal sealed partial class AnimationReader
 			yield break;
 		}
 
-		var placed = order.Positions
-			.SelectMany(p => p)
-			.Where(e => e.Element.Kind == AnimationElementKind.Node && e.SourceId is not null)
-			.Select(e => e.SourceId!)
-			.ToHashSet(StringComparer.Ordinal);
+		var placed = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var position in order.Positions)
+		{
+			foreach (var e in position)
+			{
+				if (e.Element.Kind == AnimationElementKind.Node && e.SourceId is not null)
+				{
+					placed.Add(e.SourceId);
+				}
+			}
+		}
+
 		foreach (var position in order.Positions)
 		{
 			if (_scope.Sequence)
 			{
-				foreach (var message in position.Where(e => e.Element.Kind == AnimationElementKind.Message))
+				foreach (var message in position)
 				{
-					yield return [message];
+					if (message.Element.Kind == AnimationElementKind.Message)
+					{
+						yield return [message];
+					}
 				}
 
 				continue;
 			}
 
-			var nodes = position.Where(e => e.Element.Kind == AnimationElementKind.Node).ToList();
+			var nodes = NodesOf(position);
 			if (_scope.Plan is not null)
 			{
 				foreach (var task in nodes)
@@ -907,11 +1025,34 @@ internal sealed partial class AnimationReader
 			{
 				yield return nodes;
 			}
-			else if (!position.All(e => e.From is { } from && e.To is { } to && placed.Contains(from) && placed.Contains(to)))
+			else if (!Between(position, placed))
 			{
-				yield return [.. position.Where(e => e.Element.Kind is not (AnimationElementKind.Note or AnimationElementKind.Activation))];
+				var part = new List<ScopeElement>();
+				foreach (var e in position)
+				{
+					if (e.Element.Kind is not (AnimationElementKind.Note or AnimationElementKind.Activation))
+					{
+						part.Add(e);
+					}
+				}
+
+				yield return part;
 			}
 		}
+	}
+
+	/// <summary>Whether every element of <paramref name="position"/> is a link between two nodes of <paramref name="placed"/>.</summary>
+	private static bool Between(IReadOnlyList<ScopeElement> position, HashSet<string> placed)
+	{
+		foreach (var e in position)
+		{
+			if (e.From is not { } from || e.To is not { } to || !placed.Contains(from) || !placed.Contains(to))
+			{
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/// <summary>
@@ -1077,7 +1218,7 @@ internal sealed partial class AnimationReader
 				"path",
 				Scalar(pathNode.Value) is { } route
 					? MermaidValue.FromString(route)
-					: MermaidValue.FromItems([.. path.Hops.Select(h => MermaidValue.FromString($"{TargetOf(h.From)} -> {TargetOf(h.To)}"))]),
+					: MermaidValue.FromItems(HopNames(path.Hops)),
 				role));
 		}
 
@@ -1097,7 +1238,128 @@ internal sealed partial class AnimationReader
 	}
 
 	/// <summary>What a <c>sweep</c> grows: every task of the chart, as <c>nodes</c>.</summary>
-	private TargetDraft SweptTasks() => new("nodes", [.. _scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Node)]);
+	private TargetDraft SweptTasks() => new("nodes", NodesOf(_scope.Elements));
+
+	/// <summary>The links and messages of the scope into <paramref name="id"/>, or out of it.</summary>
+	private List<ScopeElement> LinksAt(string? id, bool into)
+	{
+		var links = new List<ScopeElement>();
+		foreach (var e in _scope.Elements)
+		{
+			if (e.Element.Kind is AnimationElementKind.Edge or AnimationElementKind.Message && (into ? e.To == id : e.From == id))
+			{
+				links.Add(e);
+			}
+		}
+
+		return links;
+	}
+
+	/// <summary>The elements of <paramref name="targets"/>, each once, in order.</summary>
+	private static List<ScopeElement> ElementsOf(List<TargetDraft> targets)
+	{
+		var elements = new List<ScopeElement>();
+		var seen = new HashSet<ScopeElement>();
+		foreach (var target in targets)
+		{
+			foreach (var e in target.Elements)
+			{
+				if (seen.Add(e))
+				{
+					elements.Add(e);
+				}
+			}
+		}
+
+		return elements;
+	}
+
+	/// <summary>The greatest speed of a message of <paramref name="actions"/>, 1 for an action without one, and 1 without actions.</summary>
+	private static double Slowest(List<ActionDraft> actions)
+	{
+		if (actions.Count == 0)
+		{
+			return 1;
+		}
+
+		var slowest = double.NaN;
+		foreach (var action in actions)
+		{
+			var speed = action.Message?.Speed ?? 1;
+			if (double.IsNaN(slowest) || speed > slowest)
+			{
+				slowest = speed;
+			}
+		}
+
+		return slowest;
+	}
+
+	private static ScopeHop? FirstReply(IReadOnlyList<ScopeHop> hops)
+	{
+		foreach (var hop in hops)
+		{
+			if (hop.Reply)
+			{
+				return hop;
+			}
+		}
+
+		return null;
+	}
+
+	/// <summary>Each of <paramref name="hops"/> as <c>A -&gt; B</c>.</summary>
+	private static List<MermaidValue> HopNames(List<ScopeHop> hops)
+	{
+		var names = new List<MermaidValue>(hops.Count);
+		foreach (var h in hops)
+		{
+			names.Add(MermaidValue.FromString($"{TargetOf(h.From)} -> {TargetOf(h.To)}"));
+		}
+
+		return names;
+	}
+
+	private static List<ScopeElement> NodesOf(IEnumerable<ScopeElement> elements)
+	{
+		var nodes = new List<ScopeElement>();
+		foreach (var e in elements)
+		{
+			if (e.Element.Kind == AnimationElementKind.Node)
+			{
+				nodes.Add(e);
+			}
+		}
+
+		return nodes;
+	}
+
+	/// <summary>The earliest start of a task of <paramref name="position"/>, or NaN when it has no task or a task starts at NaN.</summary>
+	private static double EarliestStart(AnimationPlan plan, IReadOnlyList<ScopeElement> position)
+	{
+		var earliest = double.NaN;
+		var any = false;
+		foreach (var e in position)
+		{
+			if (!plan.Tasks.TryGetValue(e.Element.Id, out var task))
+			{
+				continue;
+			}
+
+			if (double.IsNaN(task.Start))
+			{
+				return double.NaN;
+			}
+
+			if (!any || task.Start < earliest)
+			{
+				earliest = task.Start;
+				any = true;
+			}
+		}
+
+		return earliest;
+	}
 
 	/// <summary>The targets of <paramref name="elements"/>, each once, with the elements each names.</summary>
 	private List<TargetDraft> Targets(IEnumerable<ScopeElement> elements)
@@ -1133,7 +1395,10 @@ internal sealed partial class AnimationReader
 		var elements = new HashSet<AnimationElement>();
 		foreach (var target in ReadTargets(node, "only", null))
 		{
-			elements.UnionWith(target.Elements.Select(e => e.Element));
+			foreach (var e in target.Elements)
+			{
+				elements.Add(e.Element);
+			}
 		}
 
 		return elements.Count > 0 ? elements : null;
@@ -1153,7 +1418,13 @@ internal sealed partial class AnimationReader
 				return null;
 			}
 
-			return new PathDraft([route!.First, .. route.Hops.Select(h => h.To)], [.. route.Hops]);
+			var routeNodes = new List<ScopeElement> { route!.First };
+			foreach (var hop in route.Hops)
+			{
+				routeNodes.Add(hop.To);
+			}
+
+			return new PathDraft(routeNodes, [.. route.Hops]);
 		}
 
 		if (node.Value.Kind != MermaidValueKind.Sequence || node.Value.Items.Count < 2)
@@ -1477,7 +1748,13 @@ internal sealed partial class AnimationReader
 				continue;
 			}
 
-			var moved = string.Join(", ", targets.SelectMany(t => t.Elements).Distinct().Select(e => e.Label));
+			var labels = new List<string>();
+			foreach (var e in ElementsOf(targets))
+			{
+				labels.Add(e.Label);
+			}
+
+			var moved = string.Join(", ", labels);
 			actions.Add(new ActionDraft(ActionKind.Move, map, targets, new StateDraft { Column = column, Text = $"{moved} → {column.Label}" }));
 		}
 	}
@@ -1709,7 +1986,15 @@ internal sealed partial class AnimationReader
 			var targets = new List<TargetDraft>();
 			foreach (var target in ReadTargets(barNode, name, ActionKind.Set))
 			{
-				var bars = target.Elements.Where(e => _scope.Values.ContainsKey(e.Element.Id)).ToList();
+				var bars = new List<ScopeElement>();
+				foreach (var e in target.Elements)
+				{
+					if (_scope.Values.ContainsKey(e.Element.Id))
+					{
+						bars.Add(e);
+					}
+				}
+
 				if (bars.Count == 0)
 				{
 					Report(AnimationProblemCode.PropertyNotApplicable, barNode, $"'{target.Target}' names no bar: {name} grows an XY chart's bars, so name a bar by its category or as bar:<n>");
@@ -1786,7 +2071,15 @@ internal sealed partial class AnimationReader
 	private void ReadTrace(Node node, List<ActionDraft> actions)
 	{
 		const string Form = "trace: Source -> Target";
-		var links = _scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Edge && e.From is not null && e.To is not null).ToList();
+		var links = new List<ScopeElement>();
+		foreach (var e in _scope.Elements)
+		{
+			if (e.Element.Kind == AnimationElementKind.Edge && e.From is not null && e.To is not null)
+			{
+				links.Add(e);
+			}
+		}
+
 		if (links.Count == 0)
 		{
 			Report(AnimationProblemCode.PropertyNotApplicable, node, $"the {_scope.TypeName} has no links for trace to follow: write focus or highlight", onKey: true);
@@ -1809,14 +2102,21 @@ internal sealed partial class AnimationReader
 		var (source, target) = (ends[0], ends[1]);
 		var reached = Reach(source.SourceId!, l => l.From!, l => l.To!);
 		var reaching = Reach(target.SourceId!, l => l.To!, l => l.From!);
-		var way = links.Where(l => reached.Contains(l.From!) && reaching.Contains(l.To!)).ToList();
-		if (way.Count == 0)
+		var targets = new List<TargetDraft>();
+		foreach (var l in links)
+		{
+			if (reached.Contains(l.From!) && reaching.Contains(l.To!))
+			{
+				targets.Add(new TargetDraft(TargetOf(l), [l]));
+			}
+		}
+
+		if (targets.Count == 0)
 		{
 			Report(AnimationProblemCode.UnknownTarget, node, $"{_scope.NameOf(source)} has no way to {_scope.NameOf(target)}: trace follows links in their direction, so name a node the first one reaches");
 			return;
 		}
 
-		var targets = way.Select(l => new TargetDraft(TargetOf(l), [l])).ToList();
 		actions.Add(new ActionDraft(ActionKind.Highlight, node, targets, new StateDraft { Text = $"{source.Label} → {target.Label}" }));
 		actions.Add(new ActionDraft(ActionKind.Focus, node, targets, new StateDraft()));
 
@@ -2211,11 +2511,11 @@ internal sealed partial class AnimationReader
 		List<(Node, ScopeElement)> Names(Node node)
 		{
 			var names = new List<(Node, ScopeElement)>();
-			var items = node.Value.Kind == MermaidValueKind.Sequence
-				? Enumerable.Range(0, node.Value.Items.Count).Select(i => Item(node, i))
-				: [node];
-			foreach (var item in items)
+			var sequence = node.Value.Kind == MermaidValueKind.Sequence;
+			var count = sequence ? node.Value.Items.Count : 1;
+			for (var i = 0; i < count; i++)
 			{
+				var item = sequence ? Item(node, i) : node;
 				if (NodeOf(item) is { } element)
 				{
 					names.Add((item, element));
@@ -2272,7 +2572,13 @@ internal sealed partial class AnimationReader
 		}
 
 		var back = new ScopeRoute(hops, null);
-		return [.. hops.Select((hop, i) => new TargetDraft(hop.Target, [.. hop.Links], back, i, hop.Reply))];
+		var replies = new List<TargetDraft>(hops.Count);
+		for (var i = 0; i < hops.Count; i++)
+		{
+			replies.Add(new TargetDraft(hops[i].Target, [.. hops[i].Links], back, i, hops[i].Reply));
+		}
+
+		return replies;
 	}
 
 	/// <summary>Gives each written target of <paramref name="targets"/>, a route's hops together, an equal share of the action's time, one after another.</summary>
@@ -2592,14 +2898,20 @@ internal sealed partial class AnimationReader
 				continue;
 			}
 
-			if (read!.Hops.FirstOrDefault(h => h.Reply) is { } back)
+			if (FirstReply(read!.Hops) is { } back)
 			{
 				Report(AnimationProblemCode.UnknownTarget, routeNode, _scope.NoLink(back.From, _scope.Display(back.From.Element.Id), _scope.Display(back.To.Element.Id)));
 				continue;
 			}
 
 			// Each transition takes a step's time, as a slow message takes two, and the ring rests on the last state.
-			actions.Add(new ActionDraft(kind, item, [.. read.Hops.Select((h, k) => new TargetDraft(h.Target, [.. h.Links], read, k))], Message: new MessageDraft { Speed = read.Hops.Count + RunRest }));
+			var transitions = new List<TargetDraft>(read.Hops.Count);
+			for (var k = 0; k < read.Hops.Count; k++)
+			{
+				transitions.Add(new TargetDraft(read.Hops[k].Target, [.. read.Hops[k].Links], read, k));
+			}
+
+			actions.Add(new ActionDraft(kind, item, transitions, Message: new MessageDraft { Speed = read.Hops.Count + RunRest }));
 		}
 	}
 
@@ -2673,7 +2985,7 @@ internal sealed partial class AnimationReader
 
 				for (var hop = 0; hop < route!.Hops.Count; hop++)
 				{
-					var links = route.Hops[hop].Links.ToList();
+					List<ScopeElement> links = [.. route.Hops[hop].Links];
 					if (property is { } linked && !links.Exists(e => TakesHere(e.Element.Kind, linked, action)))
 					{
 						Report(AnimationProblemCode.PropertyNotApplicable, item, NotApplicable(linked, name, links[0]));
@@ -2695,7 +3007,15 @@ internal sealed partial class AnimationReader
 
 			if (property is { } taken)
 			{
-				var taking = found.Where(e => TakesHere(e.Element.Kind, taken, action)).ToList();
+				var taking = new List<ScopeElement>();
+				foreach (var e in found)
+				{
+					if (TakesHere(e.Element.Kind, taken, action))
+					{
+						taking.Add(e);
+					}
+				}
+
 				if (taking.Count == 0)
 				{
 					Report(AnimationProblemCode.PropertyNotApplicable, item, NotApplicable(taken, name, found[0]));
@@ -2728,7 +3048,7 @@ internal sealed partial class AnimationReader
 		{
 			// A step without its own duration takes as long as its slowest message.
 			bases[i] = steps[i].Duration ?? stepDuration;
-			durations[i] = steps[i].Duration ?? Scale(stepDuration, steps[i].Actions.Count == 0 ? 1 : steps[i].Actions.Max(a => a.Message?.Speed ?? 1));
+			durations[i] = steps[i].Duration ?? Scale(stepDuration, Slowest(steps[i].Actions));
 			begins[i] = total;
 			total = Add(total, durations[i]);
 		}
@@ -2749,9 +3069,15 @@ internal sealed partial class AnimationReader
 				// A node a play lands is hidden until it lands.
 				if (action.Kind == ActionKind.Play && _scope.Lands)
 				{
-					foreach (var element in action.Targets.SelectMany(t => t.Elements).Where(e => e.Element.Kind == AnimationElementKind.Node))
+					foreach (var target in action.Targets)
 					{
-						visible.TryAdd(TargetOf(element), false);
+						foreach (var element in target.Elements)
+						{
+							if (element.Element.Kind == AnimationElementKind.Node)
+							{
+								visible.TryAdd(TargetOf(element), false);
+							}
+						}
 					}
 				}
 
@@ -2768,7 +3094,10 @@ internal sealed partial class AnimationReader
 					}
 					else if (action.Kind == ActionKind.Recover)
 					{
-						highlighted[i].UnionWith(Each(target).Select(t => t.Target));
+						foreach (var each in Each(target))
+						{
+							highlighted[i].Add(each.Target);
+						}
 					}
 				}
 			}
@@ -2800,17 +3129,28 @@ internal sealed partial class AnimationReader
 			var duration = durations[i];
 			var half = Add(begin, Half(duration));
 			var last = i + 1 == steps.Count;
-			var travelled = step.Actions
-				.Where(a => a.Kind == ActionKind.Travel)
-				.SelectMany(a => a.Targets)
-				.Select(t => t.Target)
-				.ToHashSet(StringComparer.Ordinal);
+			var travelled = new HashSet<string>(StringComparer.Ordinal);
+			foreach (var action in step.Actions)
+			{
+				if (action.Kind == ActionKind.Travel)
+				{
+					foreach (var target in action.Targets)
+					{
+						travelled.Add(target.Target);
+					}
+				}
+			}
 
 			// A mark of a link a play draws waits until the drawing is halfway, so it shows by the step's end.
 			var landed = new Dictionary<string, TimeSpan>(StringComparer.Ordinal);
-			foreach (var play in step.Actions.Where(a => a.Kind == ActionKind.Play))
+			foreach (var play in step.Actions)
 			{
-				var each = Targets(play.Targets.SelectMany(t => t.Elements).Distinct());
+				if (play.Kind != ActionKind.Play)
+				{
+					continue;
+				}
+
+				var each = Targets(ElementsOf(play.Targets));
 				for (var k = 0; k < each.Count; k++)
 				{
 					var (start, length) = Part(begin, duration, k, each.Count);
@@ -2863,9 +3203,12 @@ internal sealed partial class AnimationReader
 
 				if (action.Kind == ActionKind.Focus && action.State is { All: true })
 				{
-					foreach (var lifted in builders.Where(b => b.Property == AnimationProperty.Focus && b.Keys.Count > 0 && b.Keys[^1]["value"] is not { Kind: MermaidValueKind.String, String: "none" }))
+					foreach (var lifted in builders)
 					{
-						lifted.Set(begin, None, null);
+						if (lifted.Property == AnimationProperty.Focus && lifted.Keys.Count > 0 && lifted.Keys[^1]["value"] is not { Kind: MermaidValueKind.String, String: "none" })
+						{
+							lifted.Set(begin, None, null);
+						}
 					}
 
 					continue;
@@ -2875,7 +3218,7 @@ internal sealed partial class AnimationReader
 				{
 					// Each link draws from its sender to its receiver in an equal share of the step, in the order written, and
 					// each node that lands draws the links into it in the first half of its share and fades in after them.
-					var each = Targets(action.Targets.SelectMany(t => t.Elements).Distinct());
+					var each = Targets(ElementsOf(action.Targets));
 					for (var k = 0; k < each.Count; k++)
 					{
 						var (start, length) = Part(begin, duration, k, each.Count);
@@ -2900,11 +3243,29 @@ internal sealed partial class AnimationReader
 						ActionKind.Note => AnimationProperty.Note,
 						_ => AnimationProperty.Because,
 					};
-					var elements = action.Targets.SelectMany(t => t.Elements).Where(e => TakesHere(e.Element.Kind, property)).Select(e => e.Element).Distinct().ToList();
+					var elements = new List<AnimationElement>();
+					var seen = new HashSet<AnimationElement>();
+					foreach (var target in action.Targets)
+					{
+						foreach (var e in target.Elements)
+						{
+							if (TakesHere(e.Element.Kind, property) && seen.Add(e.Element))
+							{
+								elements.Add(e.Element);
+							}
+						}
+					}
+
 					var attention = new TrackBuilder(action.Targets[0].Target, property, action.Node, elements);
 					if (action.Kind is ActionKind.Group || (action.Kind == ActionKind.Note && action.Targets.Count > 1))
 					{
-						attention.TargetValue = MermaidValue.FromItems([.. action.Targets.Select(t => MermaidValue.FromString(t.Target))]);
+						var named = new List<MermaidValue>(action.Targets.Count);
+						foreach (var target in action.Targets)
+						{
+							named.Add(MermaidValue.FromString(target.Target));
+						}
+
+						attention.TargetValue = MermaidValue.FromItems(named);
 					}
 
 					if (begin > TimeSpan.Zero)
@@ -3145,7 +3506,16 @@ internal sealed partial class AnimationReader
 			marks.Add(Mark(step, i + 1, Add(begin, duration)));
 		}
 
-		return new Expansion([.. builders.Select(b => b.ToTrack()).OfType<GeneratedTrack>()], marks, Intro(steps, begins, shared, total), shared ?? steps.Count, total);
+		var generated = new List<GeneratedTrack>();
+		foreach (var builder in builders)
+		{
+			if (builder.ToTrack() is { } track)
+			{
+				generated.Add(track);
+			}
+		}
+
+		return new Expansion(generated, marks, Intro(steps, begins, shared, total), shared ?? steps.Count, total);
 
 		// The token a message action carries, from its own token, its block token's last label or neither, and what it
 		// becomes. A role colours the token, or what it becomes when it becomes something.
@@ -3179,11 +3549,21 @@ internal sealed partial class AnimationReader
 			}
 
 			head.Key(Add(begin, duration), MermaidValue.FromString(plan.Format(to)), "linear");
-			var reached = action.Targets[0].Elements
-				.Where(e => plan.Tasks.TryGetValue(e.Element.Id, out var span) && span.Start >= Math.Min(from, to) && span.Start < Math.Max(from, to))
-				.OrderBy(e => plan.Tasks[e.Element.Id].Start)
-				.Select(e => e.Label)
-				.ToList();
+			var swept = new List<ScopeElement>();
+			foreach (var e in action.Targets[0].Elements)
+			{
+				if (plan.Tasks.TryGetValue(e.Element.Id, out var span) && span.Start >= Math.Min(from, to) && span.Start < Math.Max(from, to))
+				{
+					swept.Add(e);
+				}
+			}
+
+			Layout.Dagre.JsSort.Sort(swept, (a, b) => plan.Tasks[a.Element.Id].Start.CompareTo(plan.Tasks[b.Element.Id].Start));
+			var reached = new List<string>(swept.Count);
+			foreach (var e in swept)
+			{
+				reached.Add(e.Label);
+			}
 			action.State.Text = reached.Count > 0 ? string.Join(", ", reached) : plan.Format(to);
 			playhead = to;
 		}
@@ -3193,7 +3573,7 @@ internal sealed partial class AnimationReader
 		{
 			var board = _scope.Board!;
 			var to = action.State!.Column!;
-			foreach (var card in Targets(action.Targets.SelectMany(t => t.Elements).Distinct()))
+			foreach (var card in Targets(ElementsOf(action.Targets)))
 			{
 				var id = card.Elements[0].Element.Id;
 				if ((columns.GetValueOrDefault(id) ?? board.ColumnOf(id)) is not { } from || from == to.Element.Id)
@@ -3204,7 +3584,17 @@ internal sealed partial class AnimationReader
 				var slide = Merged(card, AnimationProperty.Move, action.Node);
 				if (slide.Keys.Count == 0 || slide.LastKey < begin)
 				{
-					slide.Key(begin, MermaidValue.FromString(TargetOf(board.Columns.First(c => c.Element.Id == from))), null);
+					ScopeElement? standing = null;
+					foreach (var column in board.Columns)
+					{
+						if (column.Element.Id == from)
+						{
+							standing = column;
+							break;
+						}
+					}
+
+					slide.Key(begin, MermaidValue.FromString(TargetOf(standing ?? throw new InvalidOperationException($"The board has no column '{from}'."))), null);
 				}
 
 				slide.Key(half, MermaidValue.FromString(TargetOf(to)), "ease-in-out");
@@ -3216,14 +3606,27 @@ internal sealed partial class AnimationReader
 		// parents and its nodes faded in. A node a later step expands shows, and its subtree waits for that step.
 		void Expand(ActionDraft action, int index, TimeSpan begin, TimeSpan duration)
 		{
-			var later = steps.Skip(index + 1)
-				.SelectMany(s => s.Actions)
-				.Where(a => a.Kind == ActionKind.Expand)
-				.SelectMany(a => a.Targets)
-				.SelectMany(t => t.Elements)
-				.Select(e => e.Element.Id)
-				.ToHashSet(StringComparer.Ordinal);
-			foreach (var node in action.Targets.SelectMany(t => t.Elements).Where(e => e.Element.Kind == AnimationElementKind.Node).Distinct())
+			var later = new HashSet<string>(StringComparer.Ordinal);
+			for (var s = index + 1; s < steps.Count; s++)
+			{
+				foreach (var expand in steps[s].Actions)
+				{
+					if (expand.Kind != ActionKind.Expand)
+					{
+						continue;
+					}
+
+					foreach (var target in expand.Targets)
+					{
+						foreach (var e in target.Elements)
+						{
+							later.Add(e.Element.Id);
+						}
+					}
+				}
+			}
+
+			foreach (var node in NodesOf(ElementsOf(action.Targets)))
 			{
 				var levels = _scope.Levels(node, later);
 				for (var k = 0; k < levels.Count; k++)
@@ -3273,7 +3676,16 @@ internal sealed partial class AnimationReader
 
 			visible[node.Target] = true;
 			var id = node.Elements[0].SourceId;
-			var links = Targets(_scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Edge && e.To == id));
+			var into = new List<ScopeElement>();
+			foreach (var e in _scope.Elements)
+			{
+				if (e.Element.Kind == AnimationElementKind.Edge && e.To == id)
+				{
+					into.Add(e);
+				}
+			}
+
+			var links = Targets(into);
 			var landing = start;
 			if (links.Count > 0)
 			{
@@ -3368,10 +3780,10 @@ internal sealed partial class AnimationReader
 
 			// What leads into the node, or what leaves it where the flow starts.
 			var id = node.Elements[0].SourceId;
-			var links = _scope.Elements.Where(e => e.Element.Kind is AnimationElementKind.Edge or AnimationElementKind.Message && e.To == id).ToList();
+			var links = LinksAt(id, into: true);
 			if (links.Count == 0)
 			{
-				links = [.. _scope.Elements.Where(e => e.Element.Kind is AnimationElementKind.Edge or AnimationElementKind.Message && e.From == id)];
+				links = LinksAt(id, into: false);
 			}
 
 			foreach (var link in Targets(links))
@@ -3499,9 +3911,23 @@ internal sealed partial class AnimationReader
 			var first = Targets([route.First])[0];
 			var badge = State(first, AnimationProperty.Badge, action.Node, begin);
 			var badgeBefore = badge.ValueAt(begin) ?? None;
-			var links = action.Targets.SelectMany(Each).ToList();
-			var roles = links.Select(l => State(l, AnimationProperty.Role, action.Node, begin)).ToList();
-			var rolesBefore = roles.Select(r => r.ValueAt(begin) ?? None).ToList();
+			var links = new List<TargetDraft>();
+			foreach (var target in action.Targets)
+			{
+				links.AddRange(Each(target));
+			}
+
+			var roles = new List<TrackBuilder>(links.Count);
+			foreach (var l in links)
+			{
+				roles.Add(State(l, AnimationProperty.Role, action.Node, begin));
+			}
+
+			var rolesBefore = new List<MermaidValue>(roles.Count);
+			foreach (var r in roles)
+			{
+				rolesBefore.Add(r.ValueAt(begin) ?? None);
+			}
 			var unit = 0.0;
 			for (var k = 0; k < times; k++)
 			{
@@ -3580,7 +4006,13 @@ internal sealed partial class AnimationReader
 				return;
 			}
 
-			var refused = new TrackBuilder(target.Target, AnimationProperty.Because, action.Node, [.. target.Elements.Select(e => e.Element)]);
+			var refusedElements = new List<AnimationElement>(target.Elements.Count);
+			foreach (var e in target.Elements)
+			{
+				refusedElements.Add(e.Element);
+			}
+
+			var refused = new TrackBuilder(target.Target, AnimationProperty.Because, action.Node, refusedElements);
 			if (begin > TimeSpan.Zero)
 			{
 				refused.Key(TimeSpan.Zero, None, null);
@@ -3614,10 +4046,26 @@ internal sealed partial class AnimationReader
 	}
 
 	/// <summary>The event of a transition: the hop's <c>|text|</c>, or the label its transitions share, or <c>null</c>.</summary>
-	private static string? Event(ScopeHop hop) =>
-		hop.Text is { Length: > 0 } text ? text
-		: hop.Links.Select(l => l.Label.Trim()).Distinct(StringComparer.Ordinal).ToList() is [{ Length: > 0 } label] ? label
-		: null;
+	private static string? Event(ScopeHop hop)
+	{
+		if (hop.Text is { Length: > 0 } text)
+		{
+			return text;
+		}
+
+		var labels = new List<string>();
+		var seen = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var l in hop.Links)
+		{
+			var label = l.Label.Trim();
+			if (seen.Add(label))
+			{
+				labels.Add(label);
+			}
+		}
+
+		return labels is [{ Length: > 0 } shared] ? shared : null;
+	}
 
 	/// <summary>
 	/// The targets that name one element each of <paramref name="target"/>'s, by its source id, or <c>A--&gt;B</c> for an
@@ -3804,8 +4252,21 @@ internal sealed partial class AnimationReader
 
 	private static TimeSpan Min(TimeSpan a, TimeSpan b) => a < b ? a : b;
 
-	private static List<AnimationElement> Taking(TargetDraft target, AnimationProperty property) =>
-		[.. target.Elements.Where(e => Takes(e.Element.Kind, property)).Select(e => e.Element)];
+	private static List<AnimationElement> Taking(TargetDraft target, AnimationProperty property) => Taking(target.Elements, property);
+
+	private static List<AnimationElement> Taking(List<ScopeElement> elements, AnimationProperty property)
+	{
+		var taking = new List<AnimationElement>();
+		foreach (var e in elements)
+		{
+			if (Takes(e.Element.Kind, property))
+			{
+				taking.Add(e.Element);
+			}
+		}
+
+		return taking;
+	}
 
 	/// <summary>The mark that ends a step at <paramref name="end"/>, with its label and the ends of its first travel.</summary>
 	private Node Mark(StepDraft step, int number, TimeSpan end)
@@ -3837,9 +4298,15 @@ internal sealed partial class AnimationReader
 	/// </summary>
 	private string DefaultLabel(StepDraft step, int number)
 	{
-		if (step.Actions.SelectMany(a => a.Targets).FirstOrDefault(t => t.Route?.Text is not null) is { Route.Text: { } text })
+		foreach (var action in step.Actions)
 		{
-			return text;
+			foreach (var routed in action.Targets)
+			{
+				if (routed.Route?.Text is { } text)
+				{
+					return text;
+				}
+			}
 		}
 
 		if (step.Actions.Count == 0 || step.Actions[0] is { Kind: ActionKind.Hide or ActionKind.Flow or ActionKind.Clear } or { State.All: true })
@@ -3885,13 +4352,24 @@ internal sealed partial class AnimationReader
 	/// </summary>
 	private List<GeneratedTrack> Kept(List<GeneratedTrack> generated, IReadOnlyList<Node?> lists)
 	{
-		if (generated.Count == 0 || lists.All(l => l is null))
+		var tracks = new List<MermaidValue>();
+		var authored = false;
+		foreach (var list in lists)
+		{
+			if (list is { } items)
+			{
+				authored = true;
+				tracks.AddRange(items.Value.Items);
+			}
+		}
+
+		if (generated.Count == 0 || !authored)
 		{
 			return generated;
 		}
 
 		var own = new List<(AnimationProperty Property, HashSet<AnimationElement> Elements)>();
-		foreach (var track in lists.SelectMany(l => l?.Value.Items ?? []))
+		foreach (var track in tracks)
 		{
 			if (track.Kind != MermaidValueKind.Mapping || track["target"] is not { } target || Scalar(target) is not { Length: > 0 } text)
 			{
@@ -3911,13 +4389,58 @@ internal sealed partial class AnimationReader
 			var found = new List<ScopeElement>();
 			if (property >= 0 && _scope.Resolve(text, found, out _) is null)
 			{
-				own.Add(((AnimationProperty)property, [.. found.Where(e => Takes(e.Element.Kind, (AnimationProperty)property)).Select(e => e.Element)]));
+				own.Add(((AnimationProperty)property, [.. Taking(found, (AnimationProperty)property)]));
 			}
 		}
 
-		return generated
-			.Where(g => !own.Exists(o => o.Property == g.Property && g.Elements.All(o.Elements.Contains)))
-			.ToList();
+		var kept = new List<GeneratedTrack>();
+		foreach (var g in generated)
+		{
+			if (!own.Exists(o => o.Property == g.Property && Holds(o.Elements, g.Elements)))
+			{
+				kept.Add(g);
+			}
+		}
+
+		return kept;
+	}
+
+	/// <summary>Whether <paramref name="all"/> holds every one of <paramref name="elements"/>.</summary>
+	private static bool Holds(HashSet<AnimationElement> all, IReadOnlyList<AnimationElement> elements)
+	{
+		foreach (var element in elements)
+		{
+			if (!all.Contains(element))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/// <summary>The values of the nodes of <paramref name="tracks"/>.</summary>
+	private static List<MermaidValue> Values(List<GeneratedTrack> tracks)
+	{
+		var values = new List<MermaidValue>(tracks.Count);
+		foreach (var track in tracks)
+		{
+			values.Add(track.Node.Value);
+		}
+
+		return values;
+	}
+
+	/// <summary>The values of <paramref name="marks"/> from <paramref name="start"/> up to <paramref name="end"/>, as many of them as there are.</summary>
+	private static List<MermaidValue> Values(List<Node> marks, int start, int end)
+	{
+		var values = new List<MermaidValue>();
+		for (var i = Math.Max(0, start); i < Math.Min(end, marks.Count); i++)
+		{
+			values.Add(marks[i].Value);
+		}
+
+		return values;
 	}
 
 	private static MermaidValue Dash(double offset) => MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal)
