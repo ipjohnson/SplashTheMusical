@@ -94,6 +94,10 @@ document's, and a review of it can change any of them.
 | 15 | Custom components | Defined in the source or in a library the host gives by name, with props and slots, and drawn from that definition | This document's, from the owner's comment at 22:52 that components be "defined in the file or separately (think a workspace has a set of components that are predefined)". STM runs no JavaScript, so it cannot draw the project's real component |
 | 16 | Styles and components from the host | A render takes the host's presets and libraries as files, by name, and STM opens none itself | The owner's, 23:00: "when sTM renders we should be able to provide additional files to help render styles + components" |
 | 17 | How far a style reaches | A top-level `style` reaches everything. A component's `style` reaches the component and what is under it, and nothing above or beside it | The owner's, 23:03: "Styles defined in the library top level would apply everywhere, styles in a component apply to it and any sub component. styles in a compoent do NOT apply above to parents or peers" |
+| 18 | Which state a render draws | The state `RenderOptions.State` names, and every state in a row without it | This document's. `AnimationOptions.Ending` chooses an ending the same way, and `FrameAtStep` counts animation steps, which a source without an `animation:` block has none of |
+| 19 | A scalar's source text | A mode of `YamlReader` that keeps every plain scalar as its text | This document's. `YamlReader.ResolvePlain` makes values of `1.50`, `true`, `null` and `~`, and a text is shown as written |
+| 20 | Where the type's code lives | In the core, in a folder of its own outside `Diagrams`, with a module that `Mermaid.CoreModules` does not list | This document's. The animation's hooks on `DiagramModuleBase` and `DiagramRenderContext` are internal, so a module in another project cannot animate |
+| 21 | A dimmed layer | An element of its own, `.overlay`, which holds the dialog | This document's. A box paints only its own area, and the subset has no shadow spread and no pseudo-element |
 
 ## An example
 
@@ -140,19 +144,20 @@ body:
               children:
                 - td: $name
                 - td.num: $steps
-  - div#dialog.dialog:
+  - .overlay:
       in: Dialog
       children:
-        - h3: New plan
-        - input: { placeholder: Name }
-        - .row:
-            - .spacer:
-            - button: Cancel
-            - button.primary: Create
+        - div#dialog.dialog:
+            - h3: New plan
+            - input: { placeholder: Name }
+            - .row:
+                - .spacer:
+                - button: Cancel
+                - button.primary: Create
 ```
 
-The source has three states. The table is hidden in Empty, the note is hidden in the other two, and the dialog is
-drawn only in Dialog. The animation plays the three as a tour.
+The source has three states. The table is hidden in Empty, the note is hidden in the other two, and the overlay with
+its dialog is drawn only in Dialog. The animation plays the three as a tour.
 
 Drawn, the three states are these. Each picture is the canvas at 720 px wide, and all three have the same height.
 
@@ -169,7 +174,8 @@ Drawn, the three states are these. Each picture is the canvas at 720 px wide, an
 ![The Plans screen in the state List: the toolbar, and a table of two plans, Ship the editor with 12 of 14 steps and a green bar, and Delete version 1 with 3 of 20 steps and an amber bar](prototype/list.png)
 
 The pictures are Chromium's drawing of the example's tree as HTML, with a `wireframe` preset written for them. They
-are not STM's output, and the preset's look is not decided.
+are not STM's output, and the preset's look is not decided. They were drawn from the tree before the dialog got its
+`.overlay`.
 
 ## The file
 
@@ -190,6 +196,17 @@ Other front matter keys are dropped without an error, as today.
 **The file type.** A prototype is not a Mermaid diagram. `Mermaid.Default` refuses the keyword, so a `mermaid` fence
 never holds one, and mermaid.js is never handed one. The type has an entry point, a file extension and a fence name of
 its own. The fence name proposed is `prototype`. The extension is an [open question](#open-questions).
+
+**Where the code lives.** The type's parser, styles and renderer are in the core, in a folder of their own outside
+`src/SplashTheMusical/Diagrams`. Its module is an `IDiagramModule` that `Mermaid.CoreModules` does not list, so
+`Mermaid.Default` has no detector for the keyword. The entry point, `Prototype.Default`, is a `Mermaid` built with
+that module, and a host builds its own the same way.
+
+- The module is in the core because it animates. The hooks an animated type overrides on `DiagramModuleBase`, and
+  the drawings it reaches through `DiagramRenderContext`, are internal.
+- `GrammarHeaderTests` reads the parsers under `src/SplashTheMusical/Diagrams` only, so this parser needs no
+  upstream grammar line and the test needs no exception.
+- The folder is checked with `swim check` from its first commit, as the engine's is.
 
 ## The body
 
@@ -224,7 +241,9 @@ An element is one entry of a list: a mapping with a single key.
 
 **The key** is `tag#id.class.class`. The tag comes first, then at most one `#id`, then any number of `.class`. A key
 that starts with `.` has the tag `div`, so `.card` is `div.card`. A key with an id writes its tag, because YAML reads
-a `#` after a space as a comment. An id is unique in the source. A tag, an id and a class are CSS identifiers.
+a `#` after a space as a comment. An id is unique in the source. An element that repeats takes no id, because each
+copy would carry it: an id under an `each` or in a component's `body` is a problem that says to write a class. A tag,
+an id and a class are CSS identifiers.
 
 **The value** is one of four forms:
 
@@ -245,6 +264,7 @@ An element has text or children, never both. Text with one bold word in it is ri
 | `class` | Any | More classes, separated by spaces. It may hold `$field` |
 | `in` | Any | The states the element is drawn in, a name or a list. It is short for a `display: none` rule in every other state |
 | `each`, `if` | Any | A repeat and a condition, as [Data](#data) gives |
+| `slot` | A child of a component's use | The name of the slot the child goes to, as [Components](#components) gives |
 | `colspan` | `th`, `td` | The number of columns the cell spans |
 | `value`, `placeholder` | `input`, `select`, `textarea` | The text the control shows, and the text it shows dimmed when it has no value |
 | `type`, `checked` | `input` | `text`, the default, `checkbox` or `radio`, and whether a checkbox or a radio is on |
@@ -265,9 +285,13 @@ lists the tags. A name that starts with a capital letter or holds a hyphen is no
 | `icon` | An icon. It holds neither | The host's icon of that name, in the text's colour |
 | `hr` | A rule. It holds neither | A line across its parent |
 | `table`, `tr`, `th`, `td` | The parts of a [table](#tables) | Rows and cells |
+| `slot` | A place for the children of a use. Only in a component's `body`, as [Components](#components) gives | What the use gives it |
 
-**Text in YAML.** A text is shown as it is written in the source, so `1.50` shows `1.50` and `true` shows `true`. Four
-cases need quotes, and each is a problem with the fix when it is left unquoted:
+**Text in YAML.** A text is shown as it is written in the source, so `1.50` shows `1.50` and `true` shows `true`.
+The body is read in a mode of `YamlReader` that keeps every plain scalar as its text, where the front matter's mode
+resolves it with `ResolvePlain`. So `null` and `~` are texts too, and only a key with no value is an empty element.
+The parser reads the numbers and the booleans it expects, such as `canvas.width`, `colspan` and `checked`, from
+their text. Four cases need quotes, and each is a problem with the fix when it is left unquoted:
 
 - A text with `: ` in it, such as `"Due: tomorrow"`, or that ends in `:`.
 - A text with ` #` in it, because YAML starts a comment there.
@@ -292,8 +316,12 @@ cascade and inheritance are CSS's.
 | `:not()` of a compound selector | `.item:not(.selected)` |
 | A list | `.a, .b` |
 
-`CssSelector` already holds the combinators, `:not()` and `:nth-of-type()`. Every other selector, every at-rule and
-`!important` is a problem.
+Every other selector, every at-rule and `!important` is a problem.
+
+`CssSelector` and `CssMatcher` hold the combinators, `:not()`, `:nth-of-type()` and `:root` today, for the selectors
+STM writes into an SVG. New with this type are a reader of CSS text, `:first-child`, `:last-child`, `:nth-child()`
+and `:scope`, the table of properties below, `var()` and the rule of a component's reach. None of the source's CSS
+is written to the SVG as text: it is resolved to boxes and paint, so `CssDeclaration`'s allowlist stays as it is.
 
 ### Properties
 
@@ -365,7 +393,8 @@ source changes its preset without changing its tree.
 | Classes | Are |
 |---|---|
 | `.row`, `.grow`, `.spacer` | A flex row, a box that takes the free space, and an empty box that takes it |
-| `.window`, `.panel`, `.card`, `.dialog` | Surfaces. A dialog is centred over the canvas, above a dimmed layer |
+| `.window`, `.panel`, `.card`, `.dialog` | Surfaces |
+| `.overlay` | A dimmed layer over the whole canvas, which centres what it holds, such as a `.dialog` |
 | `.toolbar`, `.sidebar`, `.tabs`, `.tab`, `.list`, `.item` | Navigation and lists |
 | `.chip`, `.badge`, `.avatar` | Small parts |
 | `.selected`, `.disabled`, `.primary`, `.danger`, `.muted` | States of a part |
@@ -377,6 +406,10 @@ source changes its preset without changing its tree.
 | `clean` | A neutral finished interface |
 | `none` | The tags' layout defaults only, for a source that styles everything itself |
 | A host's own | A host gives a preset by name, as a file, such as a consumer's with its own colours and parts. [What a host gives a render](#what-a-host-gives-a-render) sets it out |
+
+Every class of a preset is written in the subset, so a host's preset draws all of them. `.overlay` is
+`position: absolute` with its four offsets at 0, a translucent `background`, and `justify-content: center` with
+`align-items: center`. The dialog is a second element inside it, because a box paints only its own area.
 
 The hand-drawn look is not a preset. It is the host's look, as for every type, and it applies to any preset.
 
@@ -392,13 +425,21 @@ The hand-drawn look is not a preset. It is the host's look, as for every type, a
 - **Each state is laid out on its own.** An element with `display: none` takes no space, so the rest of the screen
   moves as it would in a browser.
 - **Every state has the same canvas.** The canvas is as tall as the tallest state, so a flip does not move the
-  picture.
-- **A host that can flip shows a tab for each state**, in the order of `states`, and opens on the first.
-- **A host that cannot flip draws every state**, side by side in the order of `states`, each with its name under it.
-  `FrameAtStep` gives the stills.
+  picture. A positioned box, such as an `.overlay`, adds nothing to the height, and one the canvas cuts is the
+  warning of a box drawn outside the canvas.
+- **A render draws one state or all of them.** `RenderOptions.State` names the state a render draws, as
+  `AnimationOptions.Ending` names an ending. Without it, a render draws every state side by side in the order of
+  `states`, each with its name under it. The result lists the states' names in that order.
+- **A host that can flip shows a tab for each state**, from that list, and opens on the first. It renders each
+  state by its name.
+- **A host that cannot flip**, such as a Markdown file on GitHub, shows the render without `State`.
 
-A state name that names no state, in `in`, in a `state` action or as a selector's `state-` class, is a problem that
-lists the states.
+`FrameAtStep` is not how a host gets a state. It counts the steps of an animation, and a source without an
+`animation:` block has none.
+
+A state name that names no state, in `in`, in a `state` action, in `RenderOptions.State` or as a selector's `state-`
+class, is a problem that lists the states. Two names that give the same class, such as `In Review` and `in-review`,
+are a problem too.
 
 ## Animation
 
@@ -408,12 +449,25 @@ this type.
 **A new action, `state`.** A step with `state: Dialog` shows that state from the step's begin. A step without one
 keeps the state of the step before it, and the first step starts in the default state. The change is a crossfade.
 
+- **`state` is not one of the state actions** of [docs/animation.md](animation.md). Those, `mark`, `badge`, `count`
+  and `fill`, set how a target stands. `state` names a state of `states`.
+- **The crossfade is `opacity` tracks** on the layers of the two states, which the manifest already holds. So
+  `docs/animation/manifest.schema.json` does not change for it.
+- **A render that does not play draws no step.** With `AnimationOptions.Enabled` false, the render draws what a
+  source without the block draws: the state `RenderOptions.State` names, or every state in a row. It does not draw
+  the animation's final state, as a Mermaid type does.
+
 **The actions a prototype takes** are `state`, `show`, `hide`, `highlight`, `focus`, `callout`, `badge`, `mark` and
-`clear`. An action that needs a link, such as `travel` and `flow`, is `PropertyNotApplicable`.
+`clear`. An action that needs a link, such as `travel` and `flow`, is `PropertyNotApplicable`. `show` and `hide`
+fade an element where it stands and move nothing. `in` and `display: none` lay the state out without the element.
 
 **Targets.** A plain name is the element with that id, and otherwise the one element whose text it is.
 `class:<name>` is every element with the class. A name that names nothing, or the text of several elements, is
 `UnknownTarget`, as on every type.
+
+A target is found in the step's state. One that its `in` keeps out of that state is `UnknownTarget`, with the
+states that draw it in the message. One that a rule hides there is known only at the render, where the host's
+presets are, so its action draws nothing and is a warning with the picture.
 
 **The presets.**
 
@@ -436,7 +490,7 @@ A source with states and no `animation:` block does not move. The reader flips i
 | Attribute | Meaning |
 |---|---|
 | `each: plans` | Draws the element once for each row of the set `plans`, in order. A set with no rows draws nothing |
-| `$field` | In a text or in `class`, the row's value of that field. `${field}` is the same where a letter follows, and `$$` is a dollar sign |
+| `$field` | In a text or in `class`, the row's value of that field. `${field}` is the same where a letter follows, and `$$` is a dollar sign. A `$` that no letter, `_` or `{` follows is a dollar sign too, so `$40` is text |
 | `if: field` | Draws the element only when the row's field has a value other than nothing, `false` or `""`. `if: "!field"` is the opposite |
 
 - A `$field` outside a repeat, or one the row lacks, is a problem that lists the fields.
@@ -483,6 +537,8 @@ components:
             - p.muted: $steps
             - slot:
   Chip:
+    props:
+      text:
     body:
       - .chip: $text
 ```
@@ -574,7 +630,8 @@ body:
 ### What a component is not
 
 - **Not the project's code.** It is drawn from its definition here, and it can drift from the real component.
-- **Not logic.** It has `each` and `if`, and no computed prop, no condition of another kind and no script.
+- **Not logic.** It has `if` on a prop, and no computed prop, no condition of another kind and no script. Its body
+  has no `each`, because it sees no data set. A use repeats instead, with `each` on the use.
 
 Components come after everything above in the rollout. They add no property and no layout rule.
 
@@ -625,7 +682,8 @@ plans.proto:31:11: warning: the text 'Delete version 1' is 148 px wide in a box 
   slot or library.
 - **Warnings** come with the picture, in `RenderOptions.Diagnostics`: a text cut by its box, a box drawn outside the
   canvas, a rule that matches no element, and text with a contrast under 4.5 to 1 on its background.
-- **Limits** are `ResourceLimits`', with the element count against `MaxElements` after every repeat has run.
+- **Limits** are `ResourceLimits`', with the element count against `MaxElements` after every repeat has run, once
+  for each state the render draws.
 
 ## The engine
 
@@ -635,10 +693,13 @@ plans.proto:31:11: warning: the text 'Delete version 1' is 148 px wide in a box 
 - **It implements CSS's flex layout algorithm and the table rules above**, and nothing else of CSS layout.
 - **Its oracle is Chromium.** Each corpus case is the same tree and styles as an HTML page, and the comparison is of
   boxes within a tolerance and of rasters, as L3 and L4 are for the Mermaid types.
+- **The pages use the oracle's bundled font**, Liberation Sans in `tools/oracle/fonts`, whose widths STM's table has
+  from the same files. So text width is not a source of difference, as the plan's Font control section says of the
+  Mermaid types.
 - **It measures text through a callback**, because the layout project does not reference the core, where
   `ITextMeasurer` is. Line breaking is shared code, new with this type.
 - **It is written in InauguralSwim's subset from its first commit**, with `swim check` on its folder, as
-  `tools/swim/check.sh` holds `Dread`.
+  `tools/swim/check.sh` holds `src/SplashTheMusical.Layout/DeathRattleDazzle`.
 
 The engine's design is a document of its own.
 
@@ -664,22 +725,11 @@ The engine's design is a document of its own.
 3. **Pure YAML.** With the keyword as a key, `prototype:`, the file is a YAML stream of two documents that any YAML
    tool reads and a JSON Schema checks. The keyword line as Mermaid writes it gives that up. Is the keyword line
    worth it?
-4. **A scalar's source text.** `MermaidValue` holds a number as a `double`, so `1.50` reads back as `1.5`. A text
-   must be shown as written, so `YamlReader` has to give the scalar's text. Is that a mode of the reader, or a second
-   reader?
-5. **The grammar header.** `GrammarHeaderTests` fails a parser under `src/SplashTheMusical/Diagrams` without an
-   upstream grammar line, and this type has none. Does the type live in a project of its own, or does the test get an
-   exception?
-6. **Whose entry point.** Is it a second static, such as `Prototype.Default`, or a `Mermaid` built with the module
-   that a host asks for by name?
-7. **`in` beside the state classes.** They are two ways to hide an element. Is the short form worth the second way?
-8. **Auto margins.** `margin-left: auto` is the usual way to push a flex item to the far side. `.spacer` covers it
+4. **`in` beside the state classes.** They are two ways to hide an element. Is the short form worth the second way?
+5. **Auto margins.** `margin-left: auto` is the usual way to push a flex item to the far side. `.spacer` covers it
    here. Should the subset take auto margins too?
-9. **A positioned box and the canvas's height.** A dialog is positioned, so it adds nothing to its state's height.
-   In the example it fits with 24 px to spare. Does the canvas grow to hold a positioned box, or is a cut one a
-   warning?
-10. **A library drawn by itself.** A file with no `body` draws nothing. Should it draw a sheet of its components,
-    each with its name and its props, so a person can check a library against the real ones?
+6. **A library drawn by itself.** A file with no `body` draws nothing. Should it draw a sheet of its components,
+   each with its name and its props, so a person can check a library against the real ones?
 
 ## Sources
 
@@ -691,3 +741,9 @@ The engine's design is a document of its own.
   holds today.
 - `src/SplashTheMusical/Parsing/YamlReader.cs` and `src/SplashTheMusical/MermaidValue.cs`, for the YAML STM reads.
 - `src/SplashTheMusical/Diagrams/ILayoutEngine.cs`, for what a layout engine takes today.
+- `src/SplashTheMusical/Diagrams/DiagramModuleBase.cs` and `DiagramRenderContext.cs`, for the internal hooks an
+  animated type overrides.
+- `src/SplashTheMusical/AnimatedSvg.cs`, `MermaidOptions.cs` and `AnimationOptions.cs`, for `FrameAtStep`,
+  `RenderOptions` and `AnimationOptions.Ending`.
+- `tools/SplashTheMusical.Upstream/GrammarHeaders.cs`, for the folder `GrammarHeaderTests` reads.
+- [docs/mermaid-parity-plan.md](mermaid-parity-plan.md), for the oracle's font under Font control.
