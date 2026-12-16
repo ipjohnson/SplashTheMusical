@@ -13,6 +13,9 @@ namespace SplashTheMusical.Diagrams.Git;
 /// </summary>
 public sealed class GitModule : DiagramModule<GitDocument, GitLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static GitModule Instance { get; } = new();
+
 	internal override bool Animated => true;
 
 	internal override AnimationScope AnimationScope(MermaidDocument document) => GitAnimation.Scope((GitDocument)document);

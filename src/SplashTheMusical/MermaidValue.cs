@@ -1,4 +1,3 @@
-using System.Linq;
 
 namespace SplashTheMusical;
 
@@ -26,6 +25,11 @@ public sealed class MermaidValue : IEquatable<MermaidValue>
 	private readonly List<MermaidValue>? _items;
 	private readonly OrderedDictionary<string, MermaidValue>? _entries;
 
+	private MermaidValue()
+		: this(MermaidValueKind.Null)
+	{
+	}
+
 	private MermaidValue(MermaidValueKind kind) => Kind = kind;
 
 	private MermaidValue(bool value)
@@ -43,7 +47,7 @@ public sealed class MermaidValue : IEquatable<MermaidValue>
 	private MermaidValue(OrderedDictionary<string, MermaidValue> entries)
 		: this(MermaidValueKind.Mapping) => _entries = entries;
 
-	public static MermaidValue Null { get; } = new(MermaidValueKind.Null);
+	public static MermaidValue Null { get; } = new();
 
 	public static MermaidValue True { get; } = new(true);
 
@@ -101,7 +105,20 @@ public sealed class MermaidValue : IEquatable<MermaidValue>
 			case MermaidValueKind.String:
 				return string.Equals(_string, other._string, StringComparison.Ordinal);
 			case MermaidValueKind.Sequence:
-				return _items!.SequenceEqual(other._items!);
+				if (_items!.Count != other._items!.Count)
+				{
+					return false;
+				}
+
+				for (var i = 0; i < _items.Count; i++)
+				{
+					if (!_items[i].Equals(other._items[i]))
+					{
+						return false;
+					}
+				}
+
+				return true;
 			case MermaidValueKind.Mapping:
 				if (_entries!.Count != other._entries!.Count)
 				{
@@ -137,4 +154,22 @@ public sealed class MermaidValue : IEquatable<MermaidValue>
 	};
 
 	private InvalidOperationException WrongKind(MermaidValueKind wanted) => new($"The value is a {Kind}, not a {wanted}.");
+
+	/// <summary>An empty mapping, the config of a document without front matter config or directives.</summary>
+	internal static MermaidValue EmptyMapping { get; } = new(new OrderedDictionary<string, MermaidValue>());
+
+	/// <summary>The default config, which <see cref="Config.ConfigMerge"/> merges under every config.</summary>
+	internal static MermaidValue DefaultConfig { get; } = MakeDefaultConfig();
+
+	/// <summary><c>assignWithDepth({}, defaultConfig)</c>, which <c>initialize</c> starts the site config from.</summary>
+	internal static MermaidValue AssignedDefaultConfig { get; } = MakeAssignedDefaultConfig();
+
+	/// <summary>The variables of the <c>default</c> theme without overrides.</summary>
+	internal static MermaidValue? DefaultThemeVariables { get; } = MakeDefaultThemeVariables();
+
+	private static MermaidValue MakeDefaultConfig() => new Config.MermaidConfig().ToValue();
+
+	private static MermaidValue MakeAssignedDefaultConfig() => Config.ConfigMerge.AssignToEmpty(DefaultConfig);
+
+	private static MermaidValue? MakeDefaultThemeVariables() => Themes.Theme.Variables("default", null);
 }

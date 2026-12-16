@@ -12,6 +12,9 @@ namespace SplashTheMusical.Diagrams.Sankey;
 /// </summary>
 public sealed class SankeyModule : DiagramModule<SankeyDocument, SankeyLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static SankeyModule Instance { get; } = new();
+
 	internal override bool Animated => true;
 
 	internal override AnimationScope AnimationScope(MermaidDocument document) => SankeyAnimation.Scope((SankeyDocument)document);

@@ -11,6 +11,9 @@ namespace SplashTheMusical.Diagrams.Pie;
 /// </summary>
 public sealed class PieModule : DiagramModule<PieDocument, PieLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static PieModule Instance { get; } = new();
+
 	internal override bool Animated => true;
 
 	internal override AnimationScope AnimationScope(MermaidDocument document) => PieAnimation.Scope((PieDocument)document);

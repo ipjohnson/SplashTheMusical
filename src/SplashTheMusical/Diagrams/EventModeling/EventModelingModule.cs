@@ -14,6 +14,9 @@ namespace SplashTheMusical.Diagrams.EventModeling;
 /// </summary>
 public sealed class EventModelingModule : DiagramModule<EventModelingDocument, EventModelingLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static EventModelingModule Instance { get; } = new();
+
 	internal override bool Animated => true;
 
 	internal override AnimationScope AnimationScope(MermaidDocument document) => EventModelingAnimation.Scope((EventModelingDocument)document);

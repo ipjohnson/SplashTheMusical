@@ -12,6 +12,9 @@ namespace SplashTheMusical.Diagrams.XyChart;
 /// </summary>
 public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static XyChartModule Instance { get; } = new();
+
 	internal override bool Animated => true;
 
 	internal override AnimationScope AnimationScope(MermaidDocument document) => XyChartAnimation.Scope((XyChartDocument)document);

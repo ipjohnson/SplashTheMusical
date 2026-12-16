@@ -12,6 +12,9 @@ namespace SplashTheMusical.Diagrams.Kanban;
 /// </summary>
 public sealed class KanbanModule : DiagramModule<KanbanDocument, KanbanLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static KanbanModule Instance { get; } = new();
+
 	internal override bool Animated => true;
 
 	internal override AnimationScope AnimationScope(MermaidDocument document) => KanbanAnimation.Scope((KanbanDocument)document);

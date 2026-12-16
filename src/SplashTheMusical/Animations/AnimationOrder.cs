@@ -11,10 +11,10 @@ namespace SplashTheMusical.Animations;
 internal sealed record PointPick(PointPickKind Kind, IReadOnlyList<ScopeElement> Lit)
 {
 	/// <summary>The highlight <c>lowest</c> as <c>fail</c>.</summary>
-	public static readonly PointPick Lowest = new(PointPickKind.Lowest, []);
+	public static PointPick Lowest => new(PointPickKind.Lowest, []);
 
 	/// <summary>The highlight <c>biggest</c>.</summary>
-	public static readonly PointPick Biggest = new(PointPickKind.Biggest, []);
+	public static PointPick Biggest => new(PointPickKind.Biggest, []);
 
 	/// <summary>A highlight of each of <paramref name="lit"/>, or <c>null</c> when it is empty.</summary>
 	public static PointPick? Of(IReadOnlyList<ScopeElement> lit) => lit.Count > 0 ? new(PointPickKind.Lit, lit) : null;

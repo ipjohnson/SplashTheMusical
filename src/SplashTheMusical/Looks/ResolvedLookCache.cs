@@ -104,7 +104,7 @@ internal sealed class ResolvedLookCache
 /// </summary>
 internal static class LookKey
 {
-	public static IEqualityComparer<IDiagramLook> Comparer { get; } = new LookComparer();
+	public static IEqualityComparer<IDiagramLook> Comparer => LookComparer.Instance;
 
 	public static bool Same(IDiagramLook? x, IDiagramLook? y) =>
 		ReferenceEquals(x, y)
@@ -124,6 +124,8 @@ internal static class LookKey
 
 	private sealed class LookComparer : IEqualityComparer<IDiagramLook>
 	{
+		public static LookComparer Instance { get; } = new();
+
 		public bool Equals(IDiagramLook? x, IDiagramLook? y) => Same(x, y);
 
 		public int GetHashCode(IDiagramLook look) => Hash(look);

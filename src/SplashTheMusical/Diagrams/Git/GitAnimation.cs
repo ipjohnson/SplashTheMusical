@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Rendering;
@@ -14,7 +13,7 @@ namespace SplashTheMusical.Diagrams.Git;
 /// </summary>
 internal static class GitAnimation
 {
-	private static readonly ScopeWords Words = new("commit", "arrow", "commit, branch or arrow");
+	private static ScopeWords Words => new("commit", "arrow", "commit, branch or arrow");
 
 	public static AnimationScope Scope(GitDocument document)
 	{
@@ -46,7 +45,12 @@ internal static class GitAnimation
 			}
 		}
 
-		var children = members.ToDictionary(m => m.Key, m => (IReadOnlyList<string>)m.Value, StringComparer.Ordinal);
+		var children = new Dictionary<string, IReadOnlyList<string>>(members.Count, StringComparer.Ordinal);
+		foreach (var (branch, ids) in members)
+		{
+			children.Add(branch, ids);
+		}
+
 		return AnimationScope.Landing("git graph", elements, children, Words, notesBelow: (document.Direction ?? GitDirection.LR) == GitDirection.LR);
 	}
 
@@ -68,10 +72,10 @@ internal static class GitAnimation
 			case AnimationElementKind.Edge when Arrow(layout, element.Id) is { } arrow:
 				var color = arrow.Color.ToString(System.Globalization.CultureInfo.InvariantCulture);
 				return new(null, Paint(rules, ".arrow" + color, "stroke"), PathData(arrow), ArrowWidth(rules));
-			case AnimationElementKind.Node when layout.Commits.FirstOrDefault(c => c.Id == element.Id) is { } commit:
+			case AnimationElementKind.Node when Commit(layout, element.Id) is { } commit:
 				var cls = ".commit" + commit.Color;
 				return new(Paint(rules, cls, "fill") ?? Paint(rules, ".commit-bullets", "fill"), Paint(rules, cls, "stroke"), null);
-			case AnimationElementKind.Group when layout.Branches.FirstOrDefault(b => BranchId(b.Name) == element.Id) is { } branch:
+			case AnimationElementKind.Group when Branch(layout, element.Id) is { } branch:
 				var label = ".label" + JsNumber.ToString(branch.Color);
 				return new(Paint(rules, label, "fill"), Paint(rules, label, "stroke"), null);
 			default:
@@ -90,7 +94,7 @@ internal static class GitAnimation
 			case AnimationElementKind.Edge when Arrow(layout, element.Id) is { } arrow:
 				var (x, y) = Middle(arrow.Points);
 				return new AttentionPlace(Bounds(arrow.Box), new ShapeBounds(x, y, x, y));
-			case AnimationElementKind.Node when layout.Commits.FirstOrDefault(c => c.Id == element.Id) is { } commit:
+			case AnimationElementKind.Node when Commit(layout, element.Id) is { } commit:
 				var bullet = Bullet(commit);
 				var box = bullet;
 				if (commit.Label is { } label)
@@ -104,7 +108,7 @@ internal static class GitAnimation
 				}
 
 				return new AttentionPlace(box, bullet);
-			case AnimationElementKind.Group when layout.Branches.FirstOrDefault(b => BranchId(b.Name) == element.Id) is { } branch:
+			case AnimationElementKind.Group when Branch(layout, element.Id) is { } branch:
 				var name = Bounds(branch.LabelBox);
 				return new AttentionPlace(Bounds(branch.LineBox).Union(name), name);
 			default:
@@ -147,7 +151,44 @@ internal static class GitAnimation
 			? width
 			: 8;
 
-	private static GitArrow? Arrow(GitLayout layout, string id) => layout.Arrows.FirstOrDefault(a => ArrowId(a.From, a.To) == id);
+	private static GitArrow? Arrow(GitLayout layout, string id)
+	{
+		foreach (var arrow in layout.Arrows)
+		{
+			if (ArrowId(arrow.From, arrow.To) == id)
+			{
+				return arrow;
+			}
+		}
+
+		return null;
+	}
+
+	private static GitCommitPart? Commit(GitLayout layout, string id)
+	{
+		foreach (var commit in layout.Commits)
+		{
+			if (commit.Id == id)
+			{
+				return commit;
+			}
+		}
+
+		return null;
+	}
+
+	private static GitBranchPart? Branch(GitLayout layout, string id)
+	{
+		foreach (var branch in layout.Branches)
+		{
+			if (BranchId(branch.Name) == id)
+			{
+				return branch;
+			}
+		}
+
+		return null;
+	}
 
 	/// <summary>The value the last rule of the class <paramref name="selector"/> gives <paramref name="property"/>, or <c>null</c>.</summary>
 	private static string? Paint(List<CssRule> rules, string selector, string property)
@@ -156,7 +197,7 @@ internal static class GitAnimation
 		string? value = null;
 		foreach (var rule in rules)
 		{
-			if (rule is CssStyleRule style && style.Selectors.Contains(wanted))
+			if (rule is CssStyleRule style && HasSelector(style, wanted))
 			{
 				foreach (var declaration in style.Declarations)
 				{
@@ -169,6 +210,19 @@ internal static class GitAnimation
 		}
 
 		return value;
+	}
+
+	private static bool HasSelector(CssStyleRule style, CssSelector wanted)
+	{
+		foreach (var selector in style.Selectors)
+		{
+			if (selector.Equals(wanted))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/// <summary>The point halfway along the polyline of <paramref name="points"/>.</summary>

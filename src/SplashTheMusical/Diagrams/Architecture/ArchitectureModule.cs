@@ -13,6 +13,9 @@ namespace SplashTheMusical.Diagrams.Architecture;
 /// </summary>
 public sealed class ArchitectureModule : DiagramModule<ArchitectureDocument, ArchitectureLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static ArchitectureModule Instance { get; } = new();
+
 	internal override bool Animated => true;
 
 	internal override AnimationScope AnimationScope(MermaidDocument document) => ArchitectureAnimation.Scope((ArchitectureDocument)document);

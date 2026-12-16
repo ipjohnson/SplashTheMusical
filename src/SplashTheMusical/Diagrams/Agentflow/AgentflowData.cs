@@ -22,20 +22,17 @@ internal static class AgentflowData
 	private static readonly string[] Kinds = ["tool", "task", "decision", "input", "refdoc", "connector", "action"];
 
 	/// <summary><c>REMOVED_SHAPES</c>.</summary>
-	private static readonly HashSet<string> RemovedShapes = new(StringComparer.Ordinal)
-	{
-		"doc", "stadium", "terminal", "circle", "trapezoid", "inv_trapezoid", "inv-trapezoid", "doublecircle",
-		"double-circle", "typeDeclaration", "procs", "lean_left", "lean-left", "in-out", "cylinder", "ellipse", "odd",
-		"tag-rect", "tagged-rectangle", "delay", "half-rounded-rectangle", "lin-rect", "lined-rectangle", "win-pane",
-		"window-pane", "curv-trap", "curved-trapezoid",
-	};
+	private static bool IsRemovedShape(string shape) =>
+		shape is "doc" or "stadium" or "terminal" or "circle" or "trapezoid" or "inv_trapezoid" or "inv-trapezoid"
+			or "doublecircle" or "double-circle" or "typeDeclaration" or "procs" or "lean_left" or "lean-left"
+			or "in-out" or "cylinder" or "ellipse" or "odd" or "tag-rect" or "tagged-rectangle" or "delay"
+			or "half-rounded-rectangle" or "lin-rect" or "lined-rectangle" or "win-pane" or "window-pane"
+			or "curv-trap" or "curved-trapezoid";
 
 	/// <summary><c>ALLOWED_SHAPES</c>.</summary>
-	private static readonly HashSet<string> AllowedShapes = new(StringComparer.Ordinal)
-	{
-		"roundedRect", "subroutine", "subprocess", "subproc", "framed-rectangle", "lean-right", "diamond", "lin-doc",
-		"lined-document", "hexagon", "hex", "connector", "collapsedGroup",
-	};
+	private static bool IsAllowedShape(string shape) =>
+		shape is "roundedRect" or "subroutine" or "subprocess" or "subproc" or "framed-rectangle" or "lean-right"
+			or "diamond" or "lin-doc" or "lined-document" or "hexagon" or "hex" or "connector" or "collapsedGroup";
 
 	/// <summary>The layout data of the document under the resolved config.</summary>
 	public static (List<FlowNode> Nodes, List<FlowEdge> Edges) Get(AgentflowDocument document, MermaidConfig config)
@@ -257,7 +254,7 @@ internal static class AgentflowData
 			null or "square" or "squareRect" or "rect" => "roundedRect",
 			_ => resolved,
 		};
-		return RemovedShapes.Contains(shape) || !AllowedShapes.Contains(shape) ? "roundedRect" : shape;
+		return IsRemovedShape(shape) || !IsAllowedShape(shape) ? "roundedRect" : shape;
 	}
 
 	/// <summary>

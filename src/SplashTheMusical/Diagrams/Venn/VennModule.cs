@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Text;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
@@ -13,6 +12,9 @@ namespace SplashTheMusical.Diagrams.Venn;
 /// </summary>
 public sealed class VennModule : DiagramModule<VennDocument, VennLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static VennModule Instance { get; } = new();
+
 	internal override bool Animated => true;
 
 	internal override AnimationScope AnimationScope(MermaidDocument document) => VennAnimation.Scope((VennDocument)document);
@@ -24,7 +26,15 @@ public sealed class VennModule : DiagramModule<VennDocument, VennLayout>
 	/// <remarks>The labelled overlaps ringed and breathing, or else the biggest sets.</remarks>
 	internal override PointPick? Point(MermaidDocument document, AnimationScope scope)
 	{
-		IReadOnlyList<ScopeElement> labelled = [.. scope.Regions.Where(r => r.Label.Length > 0)];
+		var labelled = new List<ScopeElement>();
+		foreach (var region in scope.Regions)
+		{
+			if (region.Label.Length > 0)
+			{
+				labelled.Add(region);
+			}
+		}
+
 		return PointPick.Of(labelled.Count > 0 ? labelled : scope.Biggest);
 	}
 

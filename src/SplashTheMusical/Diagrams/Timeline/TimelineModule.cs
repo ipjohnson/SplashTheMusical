@@ -13,6 +13,9 @@ namespace SplashTheMusical.Diagrams.Timeline;
 /// </summary>
 public sealed class TimelineModule : DiagramModule<TimelineDocument, TimelineLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static TimelineModule Instance { get; } = new();
+
 	internal override bool Animated => true;
 
 	internal override AnimationScope AnimationScope(MermaidDocument document) => TimelineAnimation.Scope((TimelineDocument)document);

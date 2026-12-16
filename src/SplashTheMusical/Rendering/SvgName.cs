@@ -34,6 +34,13 @@ internal sealed class SvgName
 	public static readonly SvgName DataId = Known["data-id"];
 	public static readonly SvgName DataLook = Known["data-look"];
 
+	// The names rough.js's elements and the writer's images write.
+	internal static readonly SvgName StrokeWidth = Of("stroke-width");
+	internal static readonly SvgName FillRule = Of("fill-rule");
+	internal static readonly SvgName StrokeDashArray = Of("stroke-dasharray");
+	internal static readonly SvgName StrokeDashOffset = Of("stroke-dashoffset");
+	internal static readonly SvgName Image = Of("image");
+
 	private SvgName(string text)
 	{
 		Text = text;

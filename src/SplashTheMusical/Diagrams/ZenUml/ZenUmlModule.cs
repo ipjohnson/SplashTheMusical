@@ -13,6 +13,9 @@ namespace SplashTheMusical.Diagrams.ZenUml;
 /// </summary>
 public sealed class ZenUmlModule : DiagramModule<ZenUmlDocument, ZenUmlLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static ZenUmlModule Instance { get; } = new();
+
 	internal override bool Animated => true;
 
 	internal override AnimationScope AnimationScope(MermaidDocument document) => ZenUmlAnimation.Scope((ZenUmlDocument)document);

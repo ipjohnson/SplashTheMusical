@@ -1,6 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/gantt/ganttRenderer.js
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Parsing;
@@ -99,8 +98,8 @@ internal static class GanttLayoutStep
 		public GanttLayout Run()
 		{
 			_width = _conf.UseWidth ?? PageWidth;
-			var tasks = _db.Tasks.ToList();
-			var withoutVert = tasks.Where(t => !t.Vert).ToList();
+			var tasks = new List<GanttDbTask>(_db.Tasks);
+			var withoutVert = WithoutVert(tasks);
 			foreach (var task in withoutVert)
 			{
 				if (!_categories.Contains(task.Section))
@@ -140,16 +139,34 @@ internal static class GanttLayoutStep
 				_height += withoutVert.Count * _gap;
 				foreach (var category in _categories)
 				{
-					SetHeight(category, withoutVert.Count(t => t.Section == category));
+					var count = 0;
+					foreach (var task in withoutVert)
+					{
+						if (task.Section == category)
+						{
+							count++;
+						}
+					}
+
+					SetHeight(category, count);
 				}
 			}
 
 			_context.Checkpoint.Check();
 			_scale = new GanttTimeScale(Min(tasks, t => t.StartTime), Max(tasks, t => t.EndTime), 0, _width - _leftPadding - _rightPadding);
-			var sorted = tasks.OrderBy(t => t, Comparer<GanttDbTask>.Create(TaskCompare)).ToList();
+			var sorted = StableSorted(tasks, TaskCompare);
 			var excludes = ExcludeDays(sorted);
 			var (bottom, top) = Grid();
-			sorted = [.. sorted.OrderBy(t => t.Vert ? 1 : 0)];
+			var vertLast = WithoutVert(sorted);
+			foreach (var task in sorted)
+			{
+				if (task.Vert)
+				{
+					vertLast.Add(task);
+				}
+			}
+
+			sorted = vertLast;
 			var (bands, bars) = Rects(sorted);
 			var titles = SectionTitles();
 			var today = Today(out var todayRules);
@@ -187,13 +204,14 @@ internal static class GanttLayoutStep
 		/// </summary>
 		private static int MaxIntersections(List<GanttDbTask> tasks, int orderOffset)
 		{
-			var timeline = Enumerable.Repeat(double.NegativeInfinity, tasks.Count).ToArray();
-			var sorted = tasks.OrderBy(t => t, Comparer<GanttDbTask>.Create((a, b) =>
+			var timeline = new double[tasks.Count];
+			Array.Fill(timeline, double.NegativeInfinity);
+			var sorted = StableSorted(tasks, (a, b) =>
 			{
 				var byStart = (a.StartTime ?? double.NaN) - (b.StartTime ?? double.NaN);
 				var compare = byStart != 0 && !double.IsNaN(byStart) ? byStart : a.Order - b.Order;
 				return compare < 0 ? -1 : compare > 0 ? 1 : 0;
-			})).ToList();
+			});
 			var max = 0;
 			foreach (var task in sorted)
 			{
@@ -210,6 +228,57 @@ internal static class GanttLayoutStep
 			}
 
 			return max;
+		}
+
+		/// <summary>The tasks sorted by <paramref name="compare"/>, in their order where it ties.</summary>
+		private static List<GanttDbTask> StableSorted(List<GanttDbTask> tasks, Comparison<GanttDbTask> compare)
+		{
+			var order = new int[tasks.Count];
+			for (var i = 0; i < order.Length; i++)
+			{
+				order[i] = i;
+			}
+
+			Array.Sort(order, (a, b) =>
+			{
+				var c = compare(tasks[a], tasks[b]);
+				return c != 0 ? c : a - b;
+			});
+			var sorted = new List<GanttDbTask>(order.Length);
+			foreach (var i in order)
+			{
+				sorted.Add(tasks[i]);
+			}
+
+			return sorted;
+		}
+
+		private static List<GanttDbTask> WithoutVert(List<GanttDbTask> tasks)
+		{
+			var without = new List<GanttDbTask>(tasks.Count);
+			foreach (var task in tasks)
+			{
+				if (!task.Vert)
+				{
+					without.Add(task);
+				}
+			}
+
+			return without;
+		}
+
+		private static int CountWithoutVert(IReadOnlyList<GanttDbTask> tasks)
+		{
+			var count = 0;
+			foreach (var task in tasks)
+			{
+				if (!task.Vert)
+				{
+					count++;
+				}
+			}
+
+			return count;
 		}
 
 		private static int TaskCompare(GanttDbTask a, GanttDbTask b)
@@ -404,7 +473,7 @@ internal static class GanttLayoutStep
 				"minute" => GanttTimeInterval.MinuteInterval.Every(every),
 				"hour" => GanttTimeInterval.HourInterval.Every(every),
 				"day" => GanttTimeInterval.DayInterval.Every(every),
-				"week" => GanttTimeInterval.Weeks[(int)(_document.Weekday ?? DayOfWeek.Sunday)].Every(every),
+				"week" => GanttTimeInterval.WeekStartingOn((int)(_document.Weekday ?? DayOfWeek.Sunday)).Every(every),
 				_ => GanttTimeInterval.MonthInterval.Every(every),
 			};
 		}
@@ -435,7 +504,7 @@ internal static class GanttLayoutStep
 		/// <summary><c>drawRects</c>: a band for each row, then a bar and a text for each task.</summary>
 		private (List<GanttBand> Bands, List<GanttBar> Bars) Rects(List<GanttDbTask> tasks)
 		{
-			var withoutVert = tasks.Where(t => !t.Vert).ToList();
+			var withoutVert = WithoutVert(tasks);
 			var bands = new List<GanttBand>();
 			var seen = new HashSet<int>();
 			foreach (var task in withoutVert)
@@ -551,7 +620,7 @@ internal static class GanttLayoutStep
 			}
 
 			var y = task.Vert
-				? _gridLineStartPadding + (_db.Tasks.Count(t => !t.Vert) * _gap) + 60
+				? _gridLineStartPadding + (CountWithoutVert(_db.Tasks) * _gap) + 60
 				: (task.Order * _gap) + (_barHeight / 2) + ((_fontSize / 2) - 2) + _topPadding;
 
 			var classEnd = task.Milestone ? start + _barHeight : end;
@@ -641,7 +710,7 @@ internal static class GanttLayoutStep
 		private List<GanttSectionTitle> SectionTitles()
 		{
 			var titles = new List<GanttSectionTitle>();
-			var ordered = JsKeyOrder(_categoryHeights, c => c.Name).ToList();
+			var ordered = JsKeyOrder(_categoryHeights, c => c.Name);
 			var fontSizeValue = _conf.SectionFontSize;
 			var fontSize = fontSizeValue is null || fontSizeValue.Kind == MermaidValueKind.Null ? "undefined" : PreambleParser.ToJsString(fontSizeValue);
 			var size = JsDate.ToNumber(fontSize);
@@ -805,11 +874,36 @@ internal static class GanttLayoutStep
 	/// The order of JavaScript's <c>Object.keys</c> over keys added in the list's order: the keys that are array
 	/// indexes first, in numeric order, then the others as added.
 	/// </summary>
-	internal static IEnumerable<T> JsKeyOrder<T>(IEnumerable<T> items, Func<T, string> key)
+	internal static List<T> JsKeyOrder<T>(IEnumerable<T> items, Func<T, string> key)
 	{
-		var list = items.ToList();
-		var indexes = list.Where(i => IsArrayIndex(key(i))).OrderBy(i => uint.Parse(key(i), CultureInfo.InvariantCulture));
-		return indexes.Concat(list.Where(i => !IsArrayIndex(key(i))));
+		var indexes = new List<(T Item, uint Index, int At)>();
+		var others = new List<T>();
+		foreach (var item in items)
+		{
+			var name = key(item);
+			if (IsArrayIndex(name))
+			{
+				indexes.Add((item, uint.Parse(name, CultureInfo.InvariantCulture), indexes.Count));
+			}
+			else
+			{
+				others.Add(item);
+			}
+		}
+
+		indexes.Sort((a, b) =>
+		{
+			var c = a.Index.CompareTo(b.Index);
+			return c != 0 ? c : a.At - b.At;
+		});
+		var ordered = new List<T>(indexes.Count + others.Count);
+		foreach (var (item, _, _) in indexes)
+		{
+			ordered.Add(item);
+		}
+
+		ordered.AddRange(others);
+		return ordered;
 	}
 
 	private static bool IsArrayIndex(string key) =>

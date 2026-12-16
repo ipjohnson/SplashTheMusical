@@ -12,6 +12,9 @@ namespace SplashTheMusical.Diagrams.Er;
 /// </summary>
 public sealed class ErModule : DiagramModule<ErDocument, ErLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static ErModule Instance { get; } = new();
+
 	internal override MermaidDocument Strip(MermaidDocument document, StrictStyler styler) => ErStrict.Strip((ErDocument)document, styler);
 
 	internal override bool Animated => true;

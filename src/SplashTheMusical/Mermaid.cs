@@ -1,7 +1,6 @@
 using System.Buffers;
 using System.Collections.Frozen;
 using System.Collections.ObjectModel;
-using System.Linq;
 using System.Text;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
@@ -47,7 +46,7 @@ public sealed partial class Mermaid : IMermaid
 {
 	private const string DefaultSvgId = "mermaid";
 
-	private static readonly Func<MermaidStyleKey, MermaidStyles> CreateStyles = MermaidStyles.Resolve;
+	private static Func<MermaidStyleKey, MermaidStyles> CreateStyles => MermaidStyles.Resolve;
 
 	private readonly MermaidOptions _options;
 	private readonly FrozenDictionary<string, ResolvedLook> _looks;
@@ -108,7 +107,7 @@ public sealed partial class Mermaid : IMermaid
 		_options = options ?? MermaidOptions.Default;
 		_addedModules = modules is null ? [] : [.. modules];
 		var byType = new Dictionary<string, IDiagramModule>(StringComparer.Ordinal);
-		foreach (var module in CoreModules.Concat(_addedModules))
+		foreach (var module in (IDiagramModule[])[.. CoreModules, .. _addedModules])
 		{
 			ArgumentNullException.ThrowIfNull(module, nameof(modules));
 			byType[module.DiagramType] = module;
@@ -121,7 +120,7 @@ public sealed partial class Mermaid : IMermaid
 		_themes = themes ?? MermaidThemes.Default;
 		_siteConfig = WithLockedKeys(_options.SiteConfig, _options.LockedKeys);
 		var byName = new Dictionary<string, ResolvedLook>(StringComparer.Ordinal);
-		foreach (var look in looks is null ? CoreLooks : CoreLooks.Concat(looks))
+		foreach (var look in looks is null ? CoreLooks : (IDiagramLook[])[.. CoreLooks, .. looks])
 		{
 			ArgumentNullException.ThrowIfNull(look, nameof(looks));
 			byName[look.Name] = new ResolvedLook(look, _themes, _siteConfig);
@@ -142,10 +141,10 @@ public sealed partial class Mermaid : IMermaid
 	/// The looks every instance knows: <see cref="MermaidJsLook.Default"/>, which draws when no look is named, and the
 	/// looks of <see cref="StmLook.All"/>.
 	/// </summary>
-	public static IReadOnlyList<IDiagramLook> CoreLooks { get; } = new ReadOnlyCollection<IDiagramLook>([MermaidJsLook.Default, .. StmLook.All]);
+	public static IReadOnlyList<IDiagramLook> CoreLooks => new ReadOnlyCollection<IDiagramLook>([MermaidJsLook.Default, .. StmLook.All]);
 
 	/// <summary>The diagram modules of the core, one per diagram type STM supports.</summary>
-	public static IReadOnlyList<IDiagramModule> CoreModules { get; } = BuildCoreModules();
+	public static IReadOnlyList<IDiagramModule> CoreModules => BuildCoreModules();
 
 	// A type without a module here adds it in Diagrams/<Type>/Mermaid.<Type>.cs, which implements its Add hook, so types
 	// added in parallel do not change this file.
@@ -153,29 +152,29 @@ public sealed partial class Mermaid : IMermaid
 	{
 		List<IDiagramModule> modules =
 		[
-			new InfoModule(),
-			new FlowchartModule(FlowchartModule.FlowchartV2),
-			new FlowchartModule(FlowchartModule.FlowchartElk),
-			new StateModule(),
-			new ClassModule(),
-			new ErModule(),
-			new RequirementModule(),
-			new BlockModule(),
-			new C4Module(),
-			new SequenceModule(),
-			new ZenUmlModule(),
-			new PieModule(),
-			new XyChartModule(),
-			new GanttModule(),
-			new QuadrantModule(),
-			new FlowchartModule(FlowchartModule.Swimlane),
-			new TreemapModule(),
-			new SankeyModule(),
-			new MindmapModule(),
-			new PacketModule(),
-			new ArchitectureModule(),
-			new VennModule(),
-			new RadarModule(),
+			InfoModule.Instance,
+			FlowchartModule.V2Instance,
+			FlowchartModule.ElkInstance,
+			StateModule.Instance,
+			ClassModule.Instance,
+			ErModule.Instance,
+			RequirementModule.Instance,
+			BlockModule.Instance,
+			C4Module.Instance,
+			SequenceModule.Instance,
+			ZenUmlModule.Instance,
+			PieModule.Instance,
+			XyChartModule.Instance,
+			GanttModule.Instance,
+			QuadrantModule.Instance,
+			FlowchartModule.SwimlaneInstance,
+			TreemapModule.Instance,
+			SankeyModule.Instance,
+			MindmapModule.Instance,
+			PacketModule.Instance,
+			ArchitectureModule.Instance,
+			VennModule.Instance,
+			RadarModule.Instance,
 		];
 		AddJourney(modules);
 		AddTimeline(modules);
@@ -220,7 +219,9 @@ public sealed partial class Mermaid : IMermaid
 	/// An instance with the default options, <see cref="CoreModules"/>, the default extension points and a
 	/// <see cref="MermaidBufferPool"/> of its own.
 	/// </summary>
-	public static Mermaid Default { get; } = new();
+	public static Mermaid Default { get; } = MakeDefault();
+
+	private static Mermaid MakeDefault() => new();
 
 	/// <summary>The pool the renders of this instance rent their buffers from.</summary>
 	internal MermaidBufferPool BufferPool => _bufferPool;
@@ -591,7 +592,7 @@ public sealed partial class Mermaid : IMermaid
 			: null;
 		context.Animation = animation;
 		context.Scaled = (animation is not null || capture is not null) && lowered is not null
-			? lowered.Tracks.Where(t => t.Property == AnimationProperty.Scale).SelectMany(t => t.Elements).Select(e => e.Id).ToHashSet(StringComparer.Ordinal)
+			? ScaledIds(lowered)
 			: null;
 		if (states is not null && roles is not null)
 		{
@@ -852,8 +853,31 @@ public sealed partial class Mermaid : IMermaid
 		var entries = siteConfig is { Kind: MermaidValueKind.Mapping }
 			? new OrderedDictionary<string, MermaidValue>(siteConfig.Entries, StringComparer.Ordinal)
 			: new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal);
-		entries["secure"] = MermaidValue.FromItems([.. lockedKeys.Select(MermaidValue.FromString)]);
+		var secure = new List<MermaidValue>(lockedKeys.Count);
+		foreach (var key in lockedKeys)
+		{
+			secure.Add(MermaidValue.FromString(key));
+		}
+
+		entries["secure"] = MermaidValue.FromItems(secure);
 		return MermaidValue.FromEntries(entries);
+	}
+
+	private static HashSet<string> ScaledIds(DiagramAnimation animation)
+	{
+		var ids = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var track in animation.Tracks)
+		{
+			if (track.Property == AnimationProperty.Scale)
+			{
+				foreach (var element in track.Elements)
+				{
+					ids.Add(element.Id);
+				}
+			}
+		}
+
+		return ids;
 	}
 
 	private static MermaidDiagnostic Error(string message, ReadOnlySpan<char> source, int offset)

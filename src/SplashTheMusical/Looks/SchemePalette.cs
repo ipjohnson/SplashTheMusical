@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Themes;
 
 namespace SplashTheMusical.Looks;
@@ -11,8 +10,8 @@ namespace SplashTheMusical.Looks;
 internal sealed record SchemePalette
 {
 	// The green and red of Mermaider's CategoricalPalette, the colours of the classes done and blocked.
-	private static readonly SchemeColor Green = SchemeColor.FromKhroma("#59a14f");
-	private static readonly SchemeColor Red = SchemeColor.FromKhroma("#e15759");
+	private static SchemeColor Green => SchemeColor.FromKhroma("#59a14f");
+	private static SchemeColor Red => SchemeColor.FromKhroma("#e15759");
 
 	// Mermaider's CategoricalPalette, the Tableau 10 colours and two more, for pie slices and chart series.
 	private static readonly string[] Categorical =
@@ -102,8 +101,20 @@ internal sealed record SchemePalette
 			Border = SchemeColor.Readable(line, [background, surface, rowOdd, rowEven]),
 			Done = dark ? Brighter(Green) : Green,
 			Blocked = dark ? Brighter(Red) : Red,
-			Series = [.. Categorical.Select(c => dark ? Brighter(SchemeColor.FromKhroma(c)) : SchemeColor.FromKhroma(c))],
+			Series = SeriesColors(dark),
 		};
+	}
+
+	private static SchemeColor[] SeriesColors(bool dark)
+	{
+		var series = new SchemeColor[Categorical.Length];
+		for (var i = 0; i < series.Length; i++)
+		{
+			var color = SchemeColor.FromKhroma(Categorical[i]);
+			series[i] = dark ? Brighter(color) : color;
+		}
+
+		return series;
 	}
 
 	/// <summary>Mermaider's colour for a dark background: 18 points more HSL lightness.</summary>

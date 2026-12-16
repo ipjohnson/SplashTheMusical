@@ -12,6 +12,9 @@ namespace SplashTheMusical.Diagrams.State;
 /// </summary>
 public sealed class StateModule : DiagramModule<StateDocument, StateLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static StateModule Instance { get; } = new();
+
 	internal override MermaidDocument Strip(MermaidDocument document, StrictStyler styler) => StateStrict.Strip((StateDocument)document, styler);
 
 	internal override bool Animated => true;

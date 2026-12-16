@@ -1,0 +1,349 @@
+namespace SplashTheMusical.Layout.Dread;
+
+/// <summary>
+/// The layered path's item stage: an item for each node, a dummy item in every rank an edge passes, a segment between
+/// each two items an edge joins in neighbouring ranks, and a border item at each side of a band in every rank it spans.
+/// Compaction lets edges of one tail and one line style share their dummies, and so one line.
+/// </summary>
+/// <remarks>
+/// <para>
+/// It is the part of <c>LayeredLayout.Layout</c> in the research code of ipjohnson/SplashTheMusical#824 that follows the
+/// ranks, up to the border items. A dummy in every rank an edge passes is from Sugiyama, Tagawa and Toda, "Methods for
+/// visual understanding of hierarchical system structures", 1981. The border items follow the idea of compound graph
+/// layout, such as Sander, "Layout of compound directed graphs", 1996, and not that paper's method. The research code
+/// cites both from memory, and the citations should be checked before they are relied on. Compaction is the research
+/// code's own.
+/// </para>
+/// <para>
+/// Compaction. Edges of one tail and one line style that pass the same ranks may share one dummy in each of them, and
+/// part where the first of them ends. An edge joins when it would share at least a least number of ranks. At compaction
+/// 1 that number is one rank, at lower values it rises toward the longest shared run in the graph, and at 0 no edge
+/// joins.
+/// </para>
+/// <para>
+/// The research code keys its counts and its shared dummies by tail, line style and rank in dictionaries. Here the edges
+/// of one tail and line style are a share, named by its first edge, whose ranks after the tail are a run of
+/// <see cref="DreadScratch.Passing"/> and <see cref="DreadScratch.TrunkSegment"/>. A joined edge meets the shared dummies
+/// in the ranks right after its tail, and meets them from the dummy before, so the segment into a shared dummy is the one
+/// its first edge made, which the research code also finds.
+/// </para>
+/// </remarks>
+internal static class DreadItems
+{
+	/// <summary>The breadth of the border item at the start of a band, which the research code gives it.</summary>
+	private const double TopBorderBreadth = 34;
+
+	/// <summary>The breadth of the border item at the end of a band, which the research code gives it.</summary>
+	private const double BottomBorderBreadth = 12;
+
+	public static void Run(DreadInput input, DreadScratch scratch)
+	{
+		var n = input.NodeCount;
+		var m = input.EdgeCount;
+		var bands = scratch.BandCount;
+		var ranks = scratch.RankCount;
+		var rank = scratch.NodeRank;
+		var tail = scratch.EdgeTail;
+		var head = scratch.EdgeHead;
+		var skipped = scratch.EdgeSkipped;
+		var horizontal = input.Direction == DreadDirection.LeftToRight || input.Direction == DreadDirection.RightToLeft;
+
+		// Each edge has a segment for each rank it crosses, and each band two border items in each of its ranks.
+		scratch.ChainStart = DreadScratch.Ints(scratch.ChainStart, m + 1);
+		var chainStart = scratch.ChainStart;
+		var segments = 0;
+		var dummies = 0;
+		for (var e = 0; e < m; e++)
+		{
+			chainStart[e] = segments;
+			if (!skipped[e])
+			{
+				segments += rank[head[e]] - rank[tail[e]];
+				dummies += rank[head[e]] - rank[tail[e]] - 1;
+			}
+		}
+
+		chainStart[m] = segments;
+		var borders = 0;
+		for (var b = 0; b < bands; b++)
+		{
+			borders += 2 * (scratch.BandLast[b] - scratch.BandFirst[b] + 1);
+		}
+
+		var most = n + dummies + borders;
+		scratch.NodeItem = DreadScratch.Ints(scratch.NodeItem, n);
+		scratch.ItemKind = DreadScratch.Ints(scratch.ItemKind, most);
+		scratch.ItemNode = DreadScratch.Ints(scratch.ItemNode, most);
+		scratch.ItemBand = DreadScratch.Ints(scratch.ItemBand, most);
+		scratch.ItemRank = DreadScratch.Ints(scratch.ItemRank, most);
+		scratch.ItemKey = DreadScratch.Doubles(scratch.ItemKey, most);
+		scratch.ItemBreadth = DreadScratch.Doubles(scratch.ItemBreadth, most);
+		scratch.SegmentFrom = DreadScratch.Ints(scratch.SegmentFrom, segments);
+		scratch.SegmentTo = DreadScratch.Ints(scratch.SegmentTo, segments);
+		scratch.SegmentEdge = DreadScratch.Ints(scratch.SegmentEdge, segments);
+		scratch.SegmentLabelBreadth = DreadScratch.Doubles(scratch.SegmentLabelBreadth, segments);
+		scratch.SegmentLabelDepth = DreadScratch.Doubles(scratch.SegmentLabelDepth, segments);
+		scratch.Chain = DreadScratch.Ints(scratch.Chain, segments);
+		scratch.EdgeJoined = DreadScratch.Bools(scratch.EdgeJoined, m);
+		scratch.BorderTop = DreadScratch.Ints(scratch.BorderTop, ranks * bands);
+		scratch.BorderBottom = DreadScratch.Ints(scratch.BorderBottom, ranks * bands);
+		scratch.ItemCount = 0;
+		scratch.SegmentCount = 0;
+
+		for (var v = 0; v < n; v++)
+		{
+			scratch.NodeItem[v] = AddItem(
+				scratch,
+				DreadItemKind.Node,
+				v,
+				scratch.NodeBand[v],
+				rank[v],
+				scratch.NodeKey[v],
+				horizontal ? input.NodeHeight[v] : input.NodeWidth[v]);
+		}
+
+		var leastRun = Compaction(input, scratch);
+		var share = scratch.EdgeShare;
+		var trunk = scratch.TrunkSegment;
+		var band = scratch.NodeBand;
+		for (var e = 0; e < m; e++)
+		{
+			scratch.EdgeJoined[e] = false;
+			if (skipped[e])
+			{
+				continue;
+			}
+
+			var a = tail[e];
+			var b = head[e];
+			var at = chainStart[e];
+			var run = scratch.ShareStart[share[e]];
+			var previous = scratch.NodeItem[a];
+			var joined = scratch.EdgeSharedRun[e] >= leastRun;
+			scratch.EdgeJoined[e] = joined;
+			for (var r = rank[a] + 1; r < rank[b]; r++)
+			{
+				// A passing edge runs inside a band when both its ends are in the band, or when one end is and the rank
+				// is one the band spans.
+				var inside = band[a] == band[b] && band[a] >= 0 ? band[a]
+					: Spans(scratch, band[b], r) ? band[b]
+					: Spans(scratch, band[a], r) ? band[a]
+					: -1;
+				var k = run + r - rank[a] - 1;
+				if (joined && trunk[k] >= 0)
+				{
+					scratch.Chain[at++] = trunk[k];
+					previous = scratch.SegmentTo[trunk[k]];
+					continue;
+				}
+
+				var dummy = AddItem(scratch, DreadItemKind.Dummy, -1, inside, r, scratch.NodeKey[a] + 0.001 * (1 + e), input.Pitch);
+				var link = AddSegment(scratch, previous, dummy, e, 0, 0);
+				scratch.Chain[at++] = link;
+				if (joined)
+				{
+					trunk[k] = link;
+				}
+
+				previous = dummy;
+			}
+
+			var label = e * DreadInput.LabelSlots + DreadInput.CentreLabel;
+			var shown = input.LabelShown[label];
+			var width = shown ? input.LabelWidth[label] : 0;
+			var height = shown ? input.LabelHeight[label] : 0;
+			scratch.Chain[at] = AddSegment(scratch, previous, scratch.NodeItem[b], e, horizontal ? height : width, horizontal ? width : height);
+		}
+
+		for (var r = 0; r < ranks; r++)
+		{
+			for (var b = 0; b < bands; b++)
+			{
+				var slot = r * bands + b;
+				if (Spans(scratch, b, r))
+				{
+					scratch.BorderTop[slot] = AddItem(scratch, DreadItemKind.Top, -1, b, r, 0, TopBorderBreadth);
+					scratch.BorderBottom[slot] = AddItem(scratch, DreadItemKind.Bottom, -1, b, r, 0, BottomBorderBreadth);
+				}
+				else
+				{
+					scratch.BorderTop[slot] = -1;
+					scratch.BorderBottom[slot] = -1;
+				}
+			}
+		}
+
+		LinkItems(scratch);
+	}
+
+	/// <summary>
+	/// Counts, for each edge, the ranks it passes that another edge of its tail and line style passes too, and gives the
+	/// least such count an edge needs to join, which is <see cref="int.MaxValue"/> at compaction 0. It leaves each edge's
+	/// share in <see cref="DreadScratch.EdgeShare"/>, its count in <see cref="DreadScratch.EdgeSharedRun"/>, and no shared
+	/// dummy in <see cref="DreadScratch.TrunkSegment"/>.
+	/// </summary>
+	private static int Compaction(DreadInput input, DreadScratch scratch)
+	{
+		var n = input.NodeCount;
+		var m = input.EdgeCount;
+		var rank = scratch.NodeRank;
+		var tail = scratch.EdgeTail;
+		var head = scratch.EdgeHead;
+		var line = input.EdgeLine;
+		var tailStart = scratch.TailStart;
+		var tailEdges = scratch.TailEdges;
+		scratch.EdgeShare = DreadScratch.Ints(scratch.EdgeShare, m);
+		scratch.EdgeSharedRun = DreadScratch.Ints(scratch.EdgeSharedRun, m);
+		scratch.ShareStart = DreadScratch.Ints(scratch.ShareStart, m);
+		var share = scratch.EdgeShare;
+		var sharedRun = scratch.EdgeSharedRun;
+		var shareStart = scratch.ShareStart;
+
+		// The share of an edge is the first edge of its tail and line style. Its run holds the ranks its longest edge
+		// passes, and the longest length is kept in the count until the run's place is known.
+		for (var v = 0; v < n; v++)
+		{
+			for (var t = tailStart[v]; t < tailStart[v + 1]; t++)
+			{
+				var e = tailEdges[t];
+				share[e] = e;
+				sharedRun[e] = 0;
+				for (var f = tailStart[v]; f < t; f++)
+				{
+					if (line[tailEdges[f]] == line[e])
+					{
+						share[e] = tailEdges[f];
+						break;
+					}
+				}
+			}
+		}
+
+		for (var e = 0; e < m; e++)
+		{
+			if (!scratch.EdgeSkipped[e])
+			{
+				sharedRun[share[e]] = Math.Max(sharedRun[share[e]], rank[head[e]] - rank[tail[e]] - 1);
+			}
+		}
+
+		var total = 0;
+		for (var e = 0; e < m; e++)
+		{
+			if (!scratch.EdgeSkipped[e] && share[e] == e)
+			{
+				shareStart[e] = total;
+				total += sharedRun[e];
+			}
+		}
+
+		scratch.Passing = DreadScratch.Ints(scratch.Passing, total);
+		scratch.TrunkSegment = DreadScratch.Ints(scratch.TrunkSegment, total);
+		var passing = scratch.Passing;
+		Array.Clear(passing, 0, total);
+		Array.Fill(scratch.TrunkSegment, -1, 0, total);
+		for (var e = 0; e < m; e++)
+		{
+			if (!scratch.EdgeSkipped[e])
+			{
+				var run = shareStart[share[e]];
+				for (var r = rank[tail[e]] + 1; r < rank[head[e]]; r++)
+				{
+					passing[run + r - rank[tail[e]] - 1]++;
+				}
+			}
+		}
+
+		var longestRun = 0;
+		for (var e = 0; e < m; e++)
+		{
+			if (scratch.EdgeSkipped[e])
+			{
+				continue;
+			}
+
+			var run = shareStart[share[e]];
+			var shared = 0;
+			for (var r = rank[tail[e]] + 1; r < rank[head[e]]; r++)
+			{
+				shared += passing[run + r - rank[tail[e]] - 1] > 1 ? 1 : 0;
+			}
+
+			sharedRun[e] = shared;
+			longestRun = Math.Max(longestRun, shared);
+		}
+
+		var compaction = input.Compaction;
+		return compaction <= 0 ? int.MaxValue : 1 + (int)Math.Ceiling((1 - Math.Min(compaction, 1)) * Math.Max(longestRun - 1, 0));
+	}
+
+	/// <summary>Fills each item's segments in and out, in the order of the segments' index.</summary>
+	private static void LinkItems(DreadScratch scratch)
+	{
+		var items = scratch.ItemCount;
+		var segments = scratch.SegmentCount;
+		scratch.ItemInStart = DreadScratch.Ints(scratch.ItemInStart, items + 1);
+		scratch.ItemOutStart = DreadScratch.Ints(scratch.ItemOutStart, items + 1);
+		scratch.ItemIn = DreadScratch.Ints(scratch.ItemIn, segments);
+		scratch.ItemOut = DreadScratch.Ints(scratch.ItemOut, segments);
+		var inStart = scratch.ItemInStart;
+		var outStart = scratch.ItemOutStart;
+		Array.Clear(inStart, 0, items + 1);
+		Array.Clear(outStart, 0, items + 1);
+		for (var s = 0; s < segments; s++)
+		{
+			outStart[scratch.SegmentFrom[s] + 1]++;
+			inStart[scratch.SegmentTo[s] + 1]++;
+		}
+
+		for (var i = 0; i < items; i++)
+		{
+			outStart[i + 1] += outStart[i];
+			inStart[i + 1] += inStart[i];
+		}
+
+		// The starts count on while they place each segment, and step back one item after.
+		for (var s = 0; s < segments; s++)
+		{
+			scratch.ItemOut[outStart[scratch.SegmentFrom[s]]++] = s;
+			scratch.ItemIn[inStart[scratch.SegmentTo[s]]++] = s;
+		}
+
+		for (var i = items; i > 0; i--)
+		{
+			outStart[i] = outStart[i - 1];
+			inStart[i] = inStart[i - 1];
+		}
+
+		outStart[0] = 0;
+		inStart[0] = 0;
+	}
+
+	private static bool Spans(DreadScratch scratch, int band, int r) =>
+		band >= 0 && r >= scratch.BandFirst[band] && r <= scratch.BandLast[band];
+
+	private static int AddItem(DreadScratch scratch, int kind, int node, int band, int r, double key, double breadth)
+	{
+		var i = scratch.ItemCount;
+		scratch.ItemKind[i] = kind;
+		scratch.ItemNode[i] = node;
+		scratch.ItemBand[i] = band;
+		scratch.ItemRank[i] = r;
+		scratch.ItemKey[i] = key;
+		scratch.ItemBreadth[i] = breadth;
+		scratch.ItemCount = i + 1;
+		return i;
+	}
+
+	private static int AddSegment(DreadScratch scratch, int from, int to, int edge, double labelBreadth, double labelDepth)
+	{
+		var s = scratch.SegmentCount;
+		scratch.SegmentFrom[s] = from;
+		scratch.SegmentTo[s] = to;
+		scratch.SegmentEdge[s] = edge;
+		scratch.SegmentLabelBreadth[s] = labelBreadth;
+		scratch.SegmentLabelDepth[s] = labelDepth;
+		scratch.SegmentCount = s + 1;
+		return s;
+	}
+}

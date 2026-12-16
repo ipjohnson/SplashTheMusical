@@ -12,6 +12,9 @@ namespace SplashTheMusical.Diagrams.Block;
 /// </summary>
 public sealed class BlockModule : DiagramModule<BlockDocument, BlockLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static BlockModule Instance { get; } = new();
+
 	internal override MermaidDocument Strip(MermaidDocument document, StrictStyler styler) => BlockStrict.Strip((BlockDocument)document, styler);
 
 	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => BlockStyles.Rules(config);

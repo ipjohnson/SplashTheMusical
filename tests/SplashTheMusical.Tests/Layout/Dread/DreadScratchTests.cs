@@ -57,6 +57,29 @@ public class DreadScratchTests
 		scratch.Size.Should().Be(size);
 	}
 
+	[VerifyTest]
+	public void ReleaseAfterTheLayeredStagesHoldsNoGraphAndKeepsTheRoom()
+	{
+		var input = new DreadInput(3, 2, 1, 0, 0);
+		input.EdgeSource[0] = 0;
+		input.EdgeTarget[0] = 1;
+		input.EdgeSource[1] = 0;
+		input.EdgeTarget[1] = 2;
+		input.NodeGroup[2] = 0;
+		var scratch = DreadLayersTests.Lay(input, new DreadScratch());
+		scratch.HoldsNoGraph.Should().BeFalse();
+		var size = scratch.Size;
+
+		scratch.Release();
+
+		scratch.HoldsNoGraph.Should().BeTrue();
+		scratch.BandCount.Should().Be(0);
+		scratch.RankCount.Should().Be(0);
+		scratch.ItemCount.Should().Be(0);
+		scratch.SegmentCount.Should().Be(0);
+		scratch.Size.Should().Be(size);
+	}
+
 	/// <summary>The counts' part of every array of a result, and its counts and size, as text.</summary>
 	private static string Describe(DreadResult r)
 	{

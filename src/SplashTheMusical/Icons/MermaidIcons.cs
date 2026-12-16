@@ -10,16 +10,16 @@ public static class MermaidIcons
 	private const string Line = "fill: none; stroke: #fff; stroke-miterlimit: 10; stroke-width: 2px;";
 
 	/// <summary><c>unknownIcon</c>: the blue square with a question mark mermaid.js draws for an icon it cannot find.</summary>
-	public static MermaidIcon Unknown { get; } = new(
-		"""<g><rect width="80" height="80" style="fill: #087ebf; stroke-width: 0px;"/><text transform="translate(21.16 64.67)" style="fill: #fff; font-family: ArialMT, Arial; font-size: 67.75px;"><tspan x="0" y="0">?</tspan></text></g>""",
-		80,
-		80);
+	public static MermaidIcon Unknown => MermaidIcon.Unknown;
 
 	/// <summary>
 	/// The <c>mermaid-architecture</c> pack the architecture diagram registers: <c>database</c>, <c>server</c>,
 	/// <c>disk</c>, <c>internet</c>, <c>cloud</c>, <c>unknown</c> and <c>blank</c>.
 	/// </summary>
-	public static IconPack Architecture { get; } = new(
+	public static IconPack Architecture => IconPack.MermaidArchitecture;
+
+	/// <summary>Makes <see cref="Architecture"/>.</summary>
+	internal static IconPack MakeArchitecture() => new(
 		"mermaid-architecture",
 		[
 			new("database", Wrap(

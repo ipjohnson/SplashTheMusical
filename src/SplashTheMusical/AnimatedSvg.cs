@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Parsing;
 
@@ -98,14 +97,25 @@ public sealed class AnimatedSvg
 	/// <exception cref="MermaidResourceLimitException">The bundle is longer than <see cref="ResourceLimits.MaxOutputLength"/>.</exception>
 	public string WriteBundle()
 	{
-		var bundle = _document.Manifest(Base, [.. Layers.Select(l => l.Svg)], _others);
+		var bundle = _document.Manifest(Base, LayerTexts(), _others);
 		ResourceGuard.OutputLength(bundle.Length, _limits);
 		return bundle;
 	}
 
 	/// <summary>This render's manifest as the value of an ending's <c>manifest</c> in another's, its files in the folder <paramref name="folder"/>.</summary>
 	internal void WriteManifest(System.Text.Json.Utf8JsonWriter json, bool bundle, string folder) =>
-		_document.WriteManifest(json, bundle ? Base : null, bundle ? [.. Layers.Select(l => l.Svg)] : null, folder, null);
+		_document.WriteManifest(json, bundle ? Base : null, bundle ? LayerTexts() : null, folder, null);
+
+	private string[] LayerTexts()
+	{
+		var texts = new string[Layers.Count];
+		for (var i = 0; i < texts.Length; i++)
+		{
+			texts[i] = Layers[i].Svg;
+		}
+
+		return texts;
+	}
 
 	/// <summary>
 	/// The still attribute SVG of the diagram at <paramref name="time"/> of the cycle, with each track's value at that

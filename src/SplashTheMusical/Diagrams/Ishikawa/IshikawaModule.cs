@@ -13,6 +13,9 @@ namespace SplashTheMusical.Diagrams.Ishikawa;
 /// </summary>
 public sealed class IshikawaModule : DiagramModule<IshikawaDocument, IshikawaLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static IshikawaModule Instance { get; } = new();
+
 	internal override bool Animated => true;
 
 	internal override AnimationScope AnimationScope(MermaidDocument document) => IshikawaAnimation.Scope((IshikawaDocument)document);

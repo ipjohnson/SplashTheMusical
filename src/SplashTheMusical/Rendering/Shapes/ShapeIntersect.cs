@@ -10,7 +10,7 @@ internal abstract class ShapeIntersect
 	public abstract ShapePoint Find(ShapePoint center, double width, double height, ShapePoint point);
 
 	/// <summary><c>intersect.rect</c>.</summary>
-	public static ShapeIntersect Rect { get; } = new RectIntersect();
+	public static ShapeIntersect Rect => RectIntersect.Instance;
 
 	/// <summary><c>intersect.polygon</c> with the shape's points.</summary>
 	public static ShapeIntersect Polygon(IReadOnlyList<ShapePoint> points) => new PolygonIntersect(points);
@@ -22,7 +22,7 @@ internal abstract class ShapeIntersect
 	public static ShapeIntersect Ellipse(double rx, double ry) => new EllipseIntersect(rx, ry);
 
 	/// <summary><c>intersect.circle</c> with half the node's width, which the state start and end read when the edge is drawn.</summary>
-	public static ShapeIntersect CircleOfWidth { get; } = new CircleOfWidthIntersect();
+	public static ShapeIntersect CircleOfWidth => CircleOfWidthIntersect.Instance;
 
 	/// <summary>The cylinder's intersect: the rect's, moved onto the ellipse of the top or the bottom.</summary>
 	public static ShapeIntersect Cylinder(double rx, double ry) => new CylinderIntersect(rx, ry);
@@ -63,6 +63,8 @@ internal abstract class ShapeIntersect
 
 	private sealed class RectIntersect : ShapeIntersect
 	{
+		public static RectIntersect Instance { get; } = new();
+
 		public override ShapePoint Find(ShapePoint center, double width, double height, ShapePoint point) =>
 			RectPoint(center, width, height, point);
 	}
@@ -96,6 +98,8 @@ internal abstract class ShapeIntersect
 
 	private sealed class CircleOfWidthIntersect : ShapeIntersect
 	{
+		public static CircleOfWidthIntersect Instance { get; } = new();
+
 		public override ShapePoint Find(ShapePoint center, double width, double height, ShapePoint point) =>
 			EllipsePoint(center, width / 2, width / 2, point);
 	}

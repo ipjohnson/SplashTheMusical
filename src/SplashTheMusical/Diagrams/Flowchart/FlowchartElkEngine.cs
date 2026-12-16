@@ -176,9 +176,9 @@ internal sealed partial class FlowchartElk
 	/// <summary>The options of a label, one view for each list of options that labels share.</summary>
 	private static ElkOptions? LabelOptions(IReadOnlyList<KeyValuePair<string, string>> options) =>
 		options.Count == 0 ? null
-		: ReferenceEquals(options, CenterLabelOptions) ? LabelViews.Center
-		: ReferenceEquals(options, TailLabelOptions) ? LabelViews.Tail
-		: ReferenceEquals(options, HeadLabelOptions) ? LabelViews.Head
+		: ReferenceEquals(options, ElkOptions.CenterLabel) ? ElkOptions.Center
+		: ReferenceEquals(options, ElkOptions.TailLabel) ? ElkOptions.Tail
+		: ReferenceEquals(options, ElkOptions.HeadLabel) ? ElkOptions.Head
 		: new ElkOptions(options!);
 
 	/// <summary>The value as an option string that reads back as the same number.</summary>
@@ -191,24 +191,31 @@ internal sealed partial class FlowchartElk
 		value is not null && double.TryParse(value.AsSpan().Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : null;
 
 	/// <summary>
-	/// The views of the label options the glue shares. A class of their own, so that they are made after the options,
-	/// which another file of the partial class declares.
-	/// </summary>
-	private static class LabelViews
-	{
-		public static readonly ElkOptions Center = new(CenterLabelOptions!);
-
-		public static readonly ElkOptions Tail = new(TailLabelOptions!);
-
-		public static readonly ElkOptions Head = new(HeadLabelOptions!);
-	}
-
-	/// <summary>
 	/// The options of the glue's graph as the engine reads them: the last value of each key, in the order of those values,
 	/// where a key whose last value is null, which mermaid.js set to <c>undefined</c>, is left out.
 	/// </summary>
 	private sealed class ElkOptions(IReadOnlyList<KeyValuePair<string, string?>> options) : ReadOnlyDictionary<string, string>(Engine(options))
 	{
+		/// <summary>The options of a label at the middle of an edge.</summary>
+		public static readonly KeyValuePair<string, string>[] CenterLabel =
+		[
+			new("edgeLabels.inline", "true"),
+			new("edgeLabels.placement", "CENTER"),
+		];
+
+		/// <summary>The options of a label at an edge's tail.</summary>
+		public static readonly KeyValuePair<string, string>[] TailLabel = [new("edgeLabels.placement", "TAIL")];
+
+		/// <summary>The options of a label at an edge's head.</summary>
+		public static readonly KeyValuePair<string, string>[] HeadLabel = [new("edgeLabels.placement", "HEAD")];
+
+		/// <summary>The views of the label options the glue shares, made after the options above.</summary>
+		public static readonly ElkOptions Center = new(CenterLabel!);
+
+		public static readonly ElkOptions Tail = new(TailLabel!);
+
+		public static readonly ElkOptions Head = new(HeadLabel!);
+
 		private static Dictionary<string, string> Engine(IReadOnlyList<KeyValuePair<string, string?>> options)
 		{
 			var engine = new Dictionary<string, string>(StringComparer.Ordinal);

@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Text;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
@@ -13,6 +12,9 @@ namespace SplashTheMusical.Diagrams.Gantt;
 /// </summary>
 public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static GanttModule Instance { get; } = new();
+
 	internal override bool Animated => true;
 
 	internal override AnimationScope AnimationScope(MermaidDocument document) => GanttAnimation.Scope((GanttDocument)document);
@@ -65,8 +67,23 @@ public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
 			: new SweepGeometry(time.X, time.Top, time.Bottom, bars);
 	}
 
-	private static GanttBar? Bar(GanttLayout layout, AnimationElement element) =>
-		element.Kind == AnimationElementKind.Node ? layout.Drawing.Bars.FirstOrDefault(b => b.Task.Id == element.Id) : null;
+	private static GanttBar? Bar(GanttLayout layout, AnimationElement element)
+	{
+		if (element.Kind != AnimationElementKind.Node)
+		{
+			return null;
+		}
+
+		foreach (var bar in layout.Drawing.Bars)
+		{
+			if (bar.Task.Id == element.Id)
+			{
+				return bar;
+			}
+		}
+
+		return null;
+	}
 
 	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => GanttStyles.Rules(config);
 

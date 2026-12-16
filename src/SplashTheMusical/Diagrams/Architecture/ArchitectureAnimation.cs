@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Layout.Paths;
@@ -14,7 +13,7 @@ namespace SplashTheMusical.Diagrams.Architecture;
 /// </summary>
 internal static class ArchitectureAnimation
 {
-	private static readonly ScopeWords Words = new("node", "edge", "service, junction, group or edge");
+	private static ScopeWords Words => new("node", "edge", "service, junction, group or edge");
 
 	public static AnimationScope Scope(ArchitectureDocument document)
 	{
@@ -43,7 +42,12 @@ internal static class ArchitectureAnimation
 			elements.Add(new ScopeElement(new AnimationElement(EdgeId(edge.LhsId, edge.RhsId), AnimationElementKind.Edge), null, edge.Title ?? "", edge.LhsId, edge.RhsId, []));
 		}
 
-		var children = members.ToDictionary(m => m.Key, m => (IReadOnlyList<string>)m.Value, StringComparer.Ordinal);
+		var children = new Dictionary<string, IReadOnlyList<string>>(members.Count, StringComparer.Ordinal);
+		foreach (var (group, ids) in members)
+		{
+			children.Add(group, ids);
+		}
+
 		return AnimationScope.Graph("architecture diagram", elements, children, Words);
 
 		void Member(string? parent, string id)

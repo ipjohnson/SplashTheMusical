@@ -5,7 +5,7 @@ namespace SplashTheMusical.Rendering.Shapes;
 internal static partial class ShapeDrawings
 {
 	/// <summary><c>userNodeOverrides(node, { fill: 'none' })</c>, the options of a cylinder's inner line.</summary>
-	private static readonly ShapeRough UnfilledLine = new() { Fill = "none" };
+	private static ShapeRough UnfilledLine => ShapeRough.Unfilled;
 
 	public static ShapeGeometry Cylinder(ShapeNode node)
 	{

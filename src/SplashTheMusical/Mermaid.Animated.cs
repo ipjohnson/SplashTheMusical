@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Text;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Diagrams;
@@ -121,8 +120,9 @@ public sealed partial class Mermaid
 		var @base = layered.PartSvg(layered.Parts[0]);
 		long total = @base.Length;
 		var layers = new List<AnimatedLayer>(layered.Parts.Count - 1);
-		foreach (var part in layered.Parts.Skip(1))
+		for (var i = 1; i < layered.Parts.Count; i++)
 		{
+			var part = layered.Parts[i];
 			checkpoint.Check();
 			var svg = layered.PartSvg(part);
 			total += svg.Length;

@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Rendering.Shapes;
@@ -54,15 +53,60 @@ internal static class VennAnimation
 			}
 		}
 
-		IReadOnlyList<ScopeElement> Sized(double? size) => [.. sizes.Where(s => s.Size == size).Select(s => s.Set)];
+		IReadOnlyList<ScopeElement> Sized(double? size)
+		{
+			var picked = new List<ScopeElement>();
+			foreach (var (set, setSize) in sizes)
+			{
+				if (setSize == size)
+				{
+					picked.Add(set);
+				}
+			}
+
+			return picked;
+		}
+
 		return AnimationScope.Numbered(
 			"Venn diagram",
 			"set",
 			Hint,
 			elements,
-			lowest: Sized(sizes.Count > 0 ? sizes.Min(s => s.Size) : null),
-			biggest: Sized(sizes.Count > 0 ? sizes.Max(s => s.Size) : null),
+			lowest: Sized(sizes.Count > 0 ? Smallest(sizes) : null),
+			biggest: Sized(sizes.Count > 0 ? Largest(sizes) : null),
 			regions: overlaps);
+	}
+
+	/// <summary>The smallest size, or NaN when any size is NaN.</summary>
+	private static double Smallest(List<(ScopeElement Set, double Size)> sizes)
+	{
+		var min = sizes[0].Size;
+		for (var i = 1; i < sizes.Count && !double.IsNaN(min); i++)
+		{
+			var size = sizes[i].Size;
+			if (size < min || double.IsNaN(size))
+			{
+				min = size;
+			}
+		}
+
+		return min;
+	}
+
+	/// <summary>The largest size, skipping NaN unless every size is NaN.</summary>
+	private static double Largest(List<(ScopeElement Set, double Size)> sizes)
+	{
+		var max = sizes[0].Size;
+		for (var i = 1; i < sizes.Count; i++)
+		{
+			var size = sizes[i].Size;
+			if (size > max || double.IsNaN(max))
+			{
+				max = size;
+			}
+		}
+
+		return max;
 	}
 
 	/// <summary>
@@ -71,7 +115,12 @@ internal static class VennAnimation
 	/// </summary>
 	public static AnimationOrder Order(VennDocument document, AnimationScope scope)
 	{
-		var byId = scope.Elements.ToDictionary(e => e.Element.Id, StringComparer.Ordinal);
+		var byId = new Dictionary<string, ScopeElement>(scope.Elements.Count, StringComparer.Ordinal);
+		foreach (var e in scope.Elements)
+		{
+			byId.Add(e.Element.Id, e);
+		}
+
 		var positions = new List<List<ScopeElement>>();
 		var placed = new HashSet<string>(StringComparer.Ordinal);
 		var unions = new List<(IReadOnlyList<string> Sets, List<ScopeElement> Position)>();
@@ -83,7 +132,7 @@ internal static class VennAnimation
 				continue;
 			}
 
-			if (!area.Written && unions.Find(u => area.Sets.All(u.Sets.Contains)) is { Position: { } with })
+			if (!area.Written && unions.Find(u => Within(area.Sets, u.Sets)) is { Position: { } with })
 			{
 				with.Add(element);
 				continue;
@@ -175,14 +224,38 @@ internal static class VennAnimation
 	private static IEnumerable<(IReadOnlyList<string> Sets, string? Label, double Size, bool Written)> Drawn(VennDocument document)
 	{
 		var sets = VennLayoutStep.RenderSets(document);
-		var removed = sets.Where(s => s.Size == 0 && s.Sets.Count == 1).Select(s => s.Sets[0]).ToHashSet(StringComparer.Ordinal);
+		var removed = VennLayoutStep.Removed(sets);
 		for (var i = 0; i < sets.Count; i++)
 		{
 			var set = sets[i];
-			if (!set.Sets.Any(removed.Contains))
+			if (!VennLayoutStep.NamesAny(set.Sets, removed))
 			{
 				yield return (set.Sets, string.IsNullOrEmpty(set.Label) ? null : set.Label.Trim(), set.Size, i < document.Subsets.Count);
 			}
 		}
+	}
+
+	/// <summary>Whether each of <paramref name="sets"/> is one of <paramref name="union"/>.</summary>
+	private static bool Within(IReadOnlyList<string> sets, IReadOnlyList<string> union)
+	{
+		foreach (var set in sets)
+		{
+			var found = false;
+			foreach (var member in union)
+			{
+				if (member == set)
+				{
+					found = true;
+					break;
+				}
+			}
+
+			if (!found)
+			{
+				return false;
+			}
+		}
+
+		return true;
 	}
 }

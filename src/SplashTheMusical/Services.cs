@@ -1,4 +1,3 @@
-using System.Linq;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using SplashTheMusical.Diagrams;
@@ -40,7 +39,7 @@ public static class Services
 		// TryAddEnumerable keeps one registration per implementation type, and two core modules share FlowchartModule.
 		foreach (var module in Mermaid.CoreModules)
 		{
-			if (!collection.Any(descriptor => descriptor.ServiceType == typeof(IDiagramModule) && ReferenceEquals(descriptor.ImplementationInstance, module)))
+			if (!IsRegistered(collection, module))
 			{
 				collection.Add(ServiceDescriptor.Singleton<IDiagramModule>(module));
 			}
@@ -65,13 +64,57 @@ public static class Services
 		return collection.AddSingleton(new MermaidOptionsConfiguration(configure));
 	}
 
-	private static MermaidOptions CreateOptions(IServiceProvider provider) =>
-		provider.GetServices<MermaidOptionsConfiguration>().Aggregate(MermaidOptions.Default, (options, configuration) => configuration.Apply(options));
+	private static bool IsRegistered(IServiceCollection collection, IDiagramModule module)
+	{
+		foreach (var descriptor in collection)
+		{
+			if (descriptor.ServiceType == typeof(IDiagramModule) && ReferenceEquals(descriptor.ImplementationInstance, module))
+			{
+				return true;
+			}
+		}
 
-	private static Mermaid CreateMermaid(IServiceProvider provider) =>
-		new(
+		return false;
+	}
+
+	private static bool IsCoreModule(IDiagramModule module)
+	{
+		foreach (var core in Mermaid.CoreModules)
+		{
+			if (EqualityComparer<IDiagramModule>.Default.Equals(core, module))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static MermaidOptions CreateOptions(IServiceProvider provider)
+	{
+		var options = MermaidOptions.Default;
+		foreach (var configuration in provider.GetServices<MermaidOptionsConfiguration>())
+		{
+			options = configuration.Apply(options);
+		}
+
+		return options;
+	}
+
+	private static Mermaid CreateMermaid(IServiceProvider provider)
+	{
+		var added = new List<IDiagramModule>();
+		foreach (var module in provider.GetServices<IDiagramModule>())
+		{
+			if (!IsCoreModule(module))
+			{
+				added.Add(module);
+			}
+		}
+
+		return new(
 			provider.GetRequiredService<MermaidOptions>(),
-			provider.GetServices<IDiagramModule>().Where(module => !Mermaid.CoreModules.Contains(module)),
+			added,
 			provider.GetRequiredService<ITextMeasurer>(),
 			provider.GetRequiredService<IIconProvider>(),
 			provider.GetServices<ILayoutEngine>(),
@@ -80,6 +123,7 @@ public static class Services
 			provider.GetRequiredService<MermaidBufferPool>(),
 			provider.GetServices<IDiagramLook>(),
 			provider.GetService<IElkLayoutEngine>());
+	}
 }
 
 /// <summary>A step <see cref="Services.ConfigureMermaid"/> adds.</summary>

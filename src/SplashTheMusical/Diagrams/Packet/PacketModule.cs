@@ -12,6 +12,9 @@ namespace SplashTheMusical.Diagrams.Packet;
 /// </summary>
 public sealed class PacketModule : DiagramModule<PacketDocument, PacketLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static PacketModule Instance { get; } = new();
+
 	internal override bool Animated => true;
 
 	internal override AnimationScope AnimationScope(MermaidDocument document) => PacketAnimation.Scope((PacketDocument)document);

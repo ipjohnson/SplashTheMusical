@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Text;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
@@ -14,6 +13,9 @@ namespace SplashTheMusical.Diagrams.Sequence;
 /// </summary>
 public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static SequenceModule Instance { get; } = new();
+
 	internal override bool Animated => true;
 
 	internal override AnimationScope AnimationScope(MermaidDocument document) => Animations.AnimationScope.Of((SequenceDocument)document);
@@ -100,7 +102,7 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 		if (element.Kind == AnimationElementKind.Activation)
 		{
 			var activation = SequenceRenderer.IndexOf(element.Id, "activation:");
-			var started = sequence.Activations.OrderBy(a => a.StartId).ToList();
+			var started = SequenceRenderer.ByStart(sequence.Activations);
 			return activation >= 0 && activation < started.Count ? Whole(Bounds(started[activation].Rect)) : null;
 		}
 

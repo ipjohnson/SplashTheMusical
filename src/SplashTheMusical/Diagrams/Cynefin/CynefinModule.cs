@@ -12,6 +12,9 @@ namespace SplashTheMusical.Diagrams.Cynefin;
 /// </summary>
 public sealed class CynefinModule : DiagramModule<CynefinDocument, CynefinLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static CynefinModule Instance { get; } = new();
+
 	internal override bool Animated => true;
 
 	internal override AnimationScope AnimationScope(MermaidDocument document) => CynefinAnimation.Scope((CynefinDocument)document);

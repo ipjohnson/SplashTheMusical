@@ -26,7 +26,7 @@ internal static class MermaidStylesheet
 	/// more specific than this selector, so its declarations are <c>!important</c>. Without it the stylesheet output
 	/// paints the sheen's copies of the outline over with the node's fill and outline.
 	/// </summary>
-	public static readonly CssRule LookSheen = new CssStyleRule(
+	public static CssRule LookSheen => new CssStyleRule(
 		CssSelector.Parse(".node ." + Diagrams.Flowchart.FlowchartEffects.SheenClass + " *"),
 		CssDeclaration.WithReference("fill", string.Empty, Diagrams.Flowchart.FlowchartEffects.SheenSuffix, string.Empty, important: true),
 		CssDeclaration.FromTheme("stroke", "none", important: true));

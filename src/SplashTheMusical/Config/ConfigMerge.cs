@@ -1,6 +1,5 @@
 using System.Buffers;
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Themes;
 
@@ -21,10 +20,13 @@ internal static class ConfigMerge
 
 	private static readonly SearchValues<char> HexDigits = SearchValues.Create("0123456789abcdefABCDEF");
 
-	private static readonly MermaidValue Defaults = new MermaidConfig().ToValue();
+	private static MermaidValue Defaults => MermaidValue.DefaultConfig;
 
 	/// <summary><c>assignWithDepth({}, defaultConfig)</c>, which <c>initialize</c> starts the site config from.</summary>
-	private static readonly MermaidValue AssignedDefaults = Assign(Empty(), Defaults);
+	private static MermaidValue AssignedDefaults => MermaidValue.AssignedDefaultConfig;
+
+	/// <summary><c>assignWithDepth({}, value)</c>.</summary>
+	internal static MermaidValue AssignToEmpty(MermaidValue value) => Assign(Empty(), value);
 
 	/// <summary>
 	/// The config of a diagram of <paramref name="diagramType"/>, the id of mermaid.js's detector, whose front matter and
@@ -335,7 +337,13 @@ internal static class ConfigMerge
 	{
 		if (value.Kind == MermaidValueKind.Sequence)
 		{
-			return MermaidValue.FromItems([.. value.Items.Select(SanitizeDirective)]);
+			var items = new List<MermaidValue>(value.Items.Count);
+			foreach (var item in value.Items)
+			{
+				items.Add(SanitizeDirective(item));
+			}
+
+			return MermaidValue.FromItems(items);
 		}
 
 		if (value.Kind != MermaidValueKind.Mapping)
@@ -411,7 +419,7 @@ internal static class ConfigMerge
 		var entries = new OrderedDictionary<string, MermaidValue>(options.Entries.Count, StringComparer.Ordinal);
 		foreach (var (key, item) in options.Entries)
 		{
-			if (key == "secure" || secure.Contains(key) || key.StartsWith("__", StringComparison.Ordinal) || IsUnsafeString(item))
+			if (key == "secure" || IsSecure(secure, key) || key.StartsWith("__", StringComparison.Ordinal) || IsUnsafeString(item))
 			{
 				continue;
 			}
@@ -480,10 +488,35 @@ internal static class ConfigMerge
 	private static bool IsTheme(MermaidValue value, IThemeProvider themes) =>
 		value.Kind == MermaidValueKind.String && themes.HasTheme(value.String);
 
-	private static List<string> Secure(MermaidValue site) =>
-		site["secure"] is { Kind: MermaidValueKind.Sequence } secure
-			? [.. secure.Items.Where(i => i.Kind == MermaidValueKind.String).Select(i => i.String)]
-			: [];
+	private static bool IsSecure(IReadOnlyList<string> secure, string key)
+	{
+		foreach (var name in secure)
+		{
+			if (string.Equals(name, key, StringComparison.Ordinal))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static List<string> Secure(MermaidValue site)
+	{
+		var keys = new List<string>();
+		if (site["secure"] is { Kind: MermaidValueKind.Sequence } secure)
+		{
+			foreach (var item in secure.Items)
+			{
+				if (item.Kind == MermaidValueKind.String)
+				{
+					keys.Add(item.String);
+				}
+			}
+		}
+
+		return keys;
+	}
 
 	/// <summary><c>sanitizeDictionaryConfig</c>: drops each entry whose key looks like a prototype key or whose value is not a matching string.</summary>
 	private static MermaidValue SanitizeDictionary(MermaidValue dictionary, Func<string, bool> matches)
@@ -493,7 +526,16 @@ internal static class ConfigMerge
 
 		if (dictionary.Kind == MermaidValueKind.Sequence)
 		{
-			return MermaidValue.FromItems([.. dictionary.Items.Where((item, i) => Keep(i.ToString(CultureInfo.InvariantCulture), item))]);
+			var items = new List<MermaidValue>();
+			for (var i = 0; i < dictionary.Items.Count; i++)
+			{
+				if (Keep(i.ToString(CultureInfo.InvariantCulture), dictionary.Items[i]))
+				{
+					items.Add(dictionary.Items[i]);
+				}
+			}
+
+			return MermaidValue.FromItems(items);
 		}
 
 		var entries = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal);

@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/venn/vennRenderer.ts
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
@@ -140,8 +139,31 @@ internal static class VennRenderer
 	private static void WriteRegion(SvgWriter svg, StateDrawing states, string id, VennLayout layout, VennAreaDrawing area) =>
 		states.WriteRegion(svg, id, writer => WriteRegion(writer, layout, area));
 
-	private static string? TextAreaId(VennLayout layout, VennTextAreaDrawing textArea) =>
-		layout.Areas.Any(a => a.Sets.SequenceEqual(textArea.Sets)) ? VennAnimation.Id(textArea.Sets) : null;
+	private static string? TextAreaId(VennLayout layout, VennTextAreaDrawing textArea)
+	{
+		foreach (var area in layout.Areas)
+		{
+			if (VennWriter.SameIds(area.Sets, textArea.Sets))
+			{
+				return VennAnimation.Id(textArea.Sets);
+			}
+		}
+
+		return null;
+	}
+
+	private static VennAreaDrawing? Circle(VennLayout layout, string set)
+	{
+		foreach (var area in layout.Areas)
+		{
+			if (area.Sets is [var only] && only == set)
+			{
+				return area;
+			}
+		}
+
+		return null;
+	}
 
 	/// <summary>
 	/// The region of an overlap a focus lights: its outline filled once in each of its sets' fills at the set's
@@ -151,7 +173,7 @@ internal static class VennRenderer
 	{
 		foreach (var set in area.Sets)
 		{
-			if (layout.Areas.FirstOrDefault(a => a.Sets is [var only] && only == set) is not { Fill: { } fill } circle || !SvgValues.IsAllowedPaint(fill))
+			if (Circle(layout, set) is not { Fill: { } fill } circle || !SvgValues.IsAllowedPaint(fill))
 			{
 				continue;
 			}

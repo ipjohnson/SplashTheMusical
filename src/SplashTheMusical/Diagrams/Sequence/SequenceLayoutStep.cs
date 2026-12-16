@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Text;
@@ -70,7 +69,12 @@ internal sealed class SequenceLayoutStep
 			_actors[actor.Name] = new ActorModel(actor);
 		}
 
-		var boxes = db.Boxes.Select(b => new BoxModel(b)).ToList();
+		var boxes = new List<BoxModel>(db.Boxes.Count);
+		foreach (var box in db.Boxes)
+		{
+			boxes.Add(new BoxModel(box));
+		}
+
 		var boxOf = new Dictionary<SequenceDbBox, BoxModel>(ReferenceEqualityComparer.Instance);
 		foreach (var box in boxes)
 		{
@@ -82,7 +86,12 @@ internal sealed class SequenceLayoutStep
 			actor.Box = actor.Source.Box is { } source ? boxOf[source] : null;
 		}
 
-		var messages = db.Messages.Select(m => new MessageModel(m)).ToList();
+		var messages = new List<MessageModel>(db.Messages.Count);
+		foreach (var message in db.Messages)
+		{
+			messages.Add(new MessageModel(message));
+		}
+
 		var maxMessageWidthPerActor = MaxMessageWidthPerActor(messages);
 		conf.Height = CalculateActorMargins(maxMessageWidthPerActor, boxes);
 
@@ -90,13 +99,13 @@ internal sealed class SequenceLayoutStep
 		if (hasBoxes)
 		{
 			Bump(conf.BoxMargin);
-			if (boxes.Any(b => !string.IsNullOrEmpty(b.Name)))
+			if (boxes.Exists(b => !string.IsNullOrEmpty(b.Name)))
 			{
 				Bump(boxes[0].TextMaxHeight);
 			}
 		}
 
-		var actorKeys = _actors.Keys.ToList();
+		var actorKeys = new List<string>(_actors.Keys);
 		if (conf.HideUnusedParticipants)
 		{
 			var used = new HashSet<string>(StringComparer.Ordinal);
@@ -113,7 +122,7 @@ internal sealed class SequenceLayoutStep
 				}
 			}
 
-			actorKeys = [.. actorKeys.Where(used.Contains)];
+			actorKeys.RemoveAll(key => !used.Contains(key));
 		}
 
 		for (var i = 0; i < actorKeys.Count; i++)
@@ -212,7 +221,12 @@ internal sealed class SequenceLayoutStep
 		}
 
 		var placed = new List<SequenceActorPlace>(actorKeys.Count);
-		var tops = actorKeys.Select(key => DrawActor(_actors[key], footer: false)).ToList();
+		var tops = new List<SequenceActorDrawing>(actorKeys.Count);
+		foreach (var key in actorKeys)
+		{
+			tops.Add(DrawActor(_actors[key], footer: false));
+		}
+
 		var bottoms = new List<SequenceActorDrawing?>(actorKeys.Count);
 		if (conf.MirrorActors)
 		{
@@ -321,9 +335,23 @@ internal sealed class SequenceLayoutStep
 			return;
 		}
 
-		var stacked = _activations.Count(a => a.Actor == msg.From);
+		var stacked = ActivationsOf(msg.From);
 		var x = actor.X + (actor.Width / 2) + ((stacked - 1) * _conf.ActivationWidth / 2);
 		_activations.Add(new Activation(msg.From, x, x + _conf.ActivationWidth) { StartY = _verticalPos + 2, StartId = msg.Id });
+	}
+
+	private int ActivationsOf(string? actor)
+	{
+		var count = 0;
+		foreach (var activation in _activations)
+		{
+			if (activation.Actor == actor)
+			{
+				count++;
+			}
+		}
+
+		return count;
 	}
 
 	/// <summary>
@@ -362,7 +390,7 @@ internal sealed class SequenceLayoutStep
 			verticalPos += 12;
 		}
 
-		var level = _activations.Count(a => a.Actor == msg.From) % 3;
+		var level = ActivationsOf(msg.From) % 3;
 		var rect = new SequenceRect(activation.StartX, activation.StartY, activation.StopX - activation.StartX, verticalPos - activation.StartY);
 		_drawnActivations.Add(new SequenceActivationPlace(activation.Actor, rect, level)
 		{
@@ -464,9 +492,12 @@ internal sealed class SequenceLayoutStep
 			bounds = bounds.Union(SequenceRect.FromEdges(startX, sectionY, stopX, sectionY));
 		}
 
-		foreach (var line in label.Concat(title).Concat(sectionTitles))
+		foreach (var lines in (List<SequenceTextLine>[])[label, title, sectionTitles])
 		{
-			bounds = bounds.Union(line.Box);
+			foreach (var line in lines)
+			{
+				bounds = bounds.Union(line.Box);
+			}
 		}
 
 		var start = loop.Start;
@@ -560,7 +591,13 @@ internal sealed class SequenceLayoutStep
 		note.StartY = _verticalPos;
 		var width = note.Width is 0 or double.NaN ? conf.Width : note.Width;
 		var lines = DrawText(note.Message, note.StartX, note.StartY, width, conf.NoteAlign, "center", conf.NoteMargin, "1em", conf.NoteFont);
-		var textHeight = JsRound(lines.Sum(l => l.Box.Height));
+		var linesHeight = 0.0;
+		foreach (var line in lines)
+		{
+			linesHeight += line.Box.Height;
+		}
+
+		var textHeight = JsRound(linesHeight);
 		var height = textHeight + (2 * conf.NoteMargin);
 		Bump(height);
 		var rect = new SequenceRect(note.StartX, note.StartY, width, height);
@@ -791,7 +828,12 @@ internal sealed class SequenceLayoutStep
 		var maxBoxHeight = 0.0;
 		foreach (var box in boxes)
 		{
-			var totalWidth = box.ActorKeys.Sum(key => _actors[key].Width + _actors[key].Margin);
+			var totalWidth = 0.0;
+			foreach (var key in box.ActorKeys)
+			{
+				totalWidth += _actors[key].Width + _actors[key].Margin;
+			}
+
 			totalWidth += conf.BoxMargin * 8;
 			totalWidth -= 2 * conf.BoxTextMargin;
 			if (box.Wrap && box.Name is not null)
@@ -929,7 +971,7 @@ internal sealed class SequenceLayoutStep
 				case SequenceLineType.ActiveStart:
 					if (msg.From is not null && _actors.TryGetValue(msg.From, out var actor))
 					{
-						var stacked = _activations.Count(a => a.Actor == msg.From);
+						var stacked = ActivationsOf(msg.From);
 						var x = actor.X + (actor.Width / 2) + ((stacked - 1) * conf.ActivationWidth / 2);
 						_activations.Add(new Activation(msg.From, x, x + conf.ActivationWidth));
 					}
@@ -1552,7 +1594,13 @@ internal sealed class SequenceLayoutStep
 		{
 			shape = shape with { Y = shape.Y + shift };
 			bounds = bounds with { Y = bounds.Y + shift };
-			label = [.. label.Select(l => l with { Y = l.Y + shift, Box = l.Box with { Y = l.Box.Y + shift } })];
+			var shifted = new List<SequenceTextLine>(label.Count);
+			foreach (var line in label)
+			{
+				shifted.Add(line with { Y = line.Y + shift, Box = line.Box with { Y = line.Box.Y + shift } });
+			}
+
+			label = shifted;
 		}
 
 		return new SequenceActorDrawing(shape, bounds, label);

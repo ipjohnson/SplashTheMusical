@@ -11,6 +11,9 @@ namespace SplashTheMusical.Diagrams.Journey;
 /// </summary>
 public sealed class JourneyModule : DiagramModule<JourneyDocument, JourneyLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static JourneyModule Instance { get; } = new();
+
 	internal override bool Animated => true;
 
 	internal override AnimationScope AnimationScope(MermaidDocument document) => JourneyAnimation.Scope((JourneyDocument)document);

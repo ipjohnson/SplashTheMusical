@@ -133,18 +133,18 @@ internal static class GanttTimeFormat
 				output.Append(JsNumber.ToString(JsDate.WeekDay(d) == 0 ? 7 : JsDate.WeekDay(d)));
 				break;
 			case 'U':
-				output.Append(Pad(GanttTimeInterval.Weeks[0].Count(GanttTimeInterval.Year.Floor(d) - 1, d), pad, 2));
+				output.Append(Pad(GanttTimeInterval.WeekStartingOn(0).Count(GanttTimeInterval.Year.Floor(d) - 1, d), pad, 2));
 				break;
 			case 'V':
 				var iso = Iso(d);
 				var yearStart = GanttTimeInterval.Year.Floor(iso);
-				output.Append(Pad(GanttTimeInterval.Weeks[4].Count(yearStart, iso) + (JsDate.WeekDay(yearStart) == 4 ? 1 : 0), pad, 2));
+				output.Append(Pad(GanttTimeInterval.WeekStartingOn(4).Count(yearStart, iso) + (JsDate.WeekDay(yearStart) == 4 ? 1 : 0), pad, 2));
 				break;
 			case 'w':
 				output.Append(JsNumber.ToString(JsDate.WeekDay(d)));
 				break;
 			case 'W':
-				output.Append(Pad(GanttTimeInterval.Weeks[1].Count(GanttTimeInterval.Year.Floor(d) - 1, d), pad, 2));
+				output.Append(Pad(GanttTimeInterval.WeekStartingOn(1).Count(GanttTimeInterval.Year.Floor(d) - 1, d), pad, 2));
 				break;
 			case 'x':
 				Append(output, "%-m/%-d/%Y", d);
@@ -184,7 +184,7 @@ internal static class GanttTimeFormat
 	private static double Iso(double d)
 	{
 		var day = JsDate.WeekDay(d);
-		var thursday = GanttTimeInterval.Weeks[4];
+		var thursday = GanttTimeInterval.WeekStartingOn(4);
 		return day >= 4 || day == 0 ? thursday.Floor(d) : thursday.Ceil(d);
 	}
 

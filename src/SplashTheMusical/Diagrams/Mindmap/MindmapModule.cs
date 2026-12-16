@@ -12,6 +12,9 @@ namespace SplashTheMusical.Diagrams.Mindmap;
 /// </summary>
 public sealed class MindmapModule : DiagramModule<MindmapDocument, MindmapLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static MindmapModule Instance { get; } = new();
+
 	internal override bool Animated => true;
 
 	internal override AnimationScope AnimationScope(MermaidDocument document) => MindmapAnimation.Scope((MindmapDocument)document);

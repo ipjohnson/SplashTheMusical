@@ -189,7 +189,7 @@ internal static class XyChartLayoutStep
 	/// <summary>What mermaid.js throws when a data label's value is missing.</summary>
 	internal const string MissingLabelMessage = "Cannot read properties of undefined (reading 'toString')";
 
-	private static readonly MermaidValue? DefaultTheme = Themes.Theme.Variables("default", null)?["xyChart"];
+	private static MermaidValue? DefaultTheme => MermaidValue.DefaultThemeVariables?["xyChart"];
 
 	public static XyChartLayout Run(XyChartDocument document, MermaidConfig config, ITextMeasurer measurer)
 	{

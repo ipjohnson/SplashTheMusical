@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.State;
@@ -77,13 +76,25 @@ internal static class GanttAnimation
 	public static AnimationOrder Order(GanttDocument document, AnimationScope scope)
 	{
 		var plan = scope.Plan;
-		var tasks = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Node).ToList();
+		var tasks = new List<(ScopeElement Task, double Start, int Index)>();
+		foreach (var e in scope.Elements)
+		{
+			if (e.Element.Kind == AnimationElementKind.Node)
+			{
+				tasks.Add((e, plan?.Tasks.GetValueOrDefault(e.Element.Id).Start ?? 0, tasks.Count));
+			}
+		}
+
+		tasks.Sort((a, b) =>
+		{
+			var c = a.Start.CompareTo(b.Start);
+			return c != 0 ? c : a.Index - b.Index;
+		});
 		var positions = new List<List<ScopeElement>>();
 		var placed = new Dictionary<string, int>(StringComparer.Ordinal);
 		double? last = null;
-		foreach (var task in tasks.OrderBy(t => plan?.Tasks.GetValueOrDefault(t.Element.Id).Start ?? 0))
+		foreach (var (task, at, _) in tasks)
 		{
-			var at = plan?.Tasks.GetValueOrDefault(task.Element.Id).Start ?? 0;
 			if (last != at || positions.Count == 0)
 			{
 				positions.Add([]);
@@ -95,9 +106,23 @@ internal static class GanttAnimation
 		}
 
 		var db = Db(document);
-		foreach (var section in scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Group))
+		foreach (var section in scope.Elements)
 		{
-			var first = (db?.Tasks ?? []).Where(t => t.Section.Trim() == section.Label && t.Id is not null && placed.ContainsKey(t.Id)).Select(t => placed[t.Id!]).DefaultIfEmpty(0).Min();
+			if (section.Element.Kind != AnimationElementKind.Group)
+			{
+				continue;
+			}
+
+			int? earliest = null;
+			foreach (var t in db?.Tasks ?? [])
+			{
+				if (t.Section.Trim() == section.Label && t.Id is not null && placed.TryGetValue(t.Id, out var p) && (earliest is not { } e || p < e))
+				{
+					earliest = p;
+				}
+			}
+
+			var first = earliest ?? 0;
 			if (positions.Count == 0)
 			{
 				positions.Add([]);

@@ -5,5 +5,5 @@ namespace SplashTheMusical;
 
 public sealed partial class Mermaid
 {
-	static partial void AddKanban(List<IDiagramModule> modules) => modules.Add(new KanbanModule());
+	static partial void AddKanban(List<IDiagramModule> modules) => modules.Add(KanbanModule.Instance);
 }

@@ -1,5 +1,5 @@
+using System.Collections.Immutable;
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Themes;
@@ -62,57 +62,75 @@ public sealed class StmLook : IDiagramLook
 	/// <c>calm</c>: white nodes with slate outlines on a cool grey, medium round corners and roomy spacing. The look
 	/// STM recommends for an app.
 	/// </summary>
-	public static StmLook Calm { get; } = new LookDesign("calm", StmLooks.CalmLight, StmLooks.CalmShape).ToLook();
+	public static StmLook Calm { get; } = Make("calm");
 
 	/// <summary><c>calm-dark</c>: <see cref="Calm"/> on slate.</summary>
-	public static StmLook CalmDark { get; } = new LookDesign("calm-dark", StmLooks.CalmDark, StmLooks.CalmShape) { Dark = true }.ToLook();
+	public static StmLook CalmDark { get; } = Make("calm-dark");
 
 	/// <summary><c>paper</c>: ink outlines on warm cream, thin lines, nearly square corners, dashed groups and tight spacing.</summary>
-	public static StmLook Paper { get; } = new LookDesign("paper", StmLooks.PaperLight, StmLooks.PaperShape).ToLook();
+	public static StmLook Paper { get; } = Make("paper");
 
 	/// <summary><c>paper-dark</c>: <see cref="Paper"/> in light ink on warm charcoal.</summary>
-	public static StmLook PaperDark { get; } = new LookDesign("paper-dark", StmLooks.PaperDark, StmLooks.PaperShape) { Dark = true }.ToLook();
+	public static StmLook PaperDark { get; } = Make("paper-dark");
 
 	/// <summary><c>soft</c>: lavender nodes with heavier outlines, very round corners and the widest spacing.</summary>
-	public static StmLook Soft { get; } = new LookDesign("soft", StmLooks.SoftLight, StmLooks.SoftShape).ToLook();
+	public static StmLook Soft { get; } = Make("soft");
 
 	/// <summary><c>soft-dark</c>: <see cref="Soft"/> on deep violet.</summary>
-	public static StmLook SoftDark { get; } = new LookDesign("soft-dark", StmLooks.SoftDark, StmLooks.SoftShape) { Dark = true }.ToLook();
+	public static StmLook SoftDark { get; } = Make("soft-dark");
 
 	/// <summary><c>lift</c>: white cards that float on a soft shadow over pale grey.</summary>
-	public static StmLook Lift { get; } = new LookDesign("lift", StmLooks.LiftLight, StmLooks.LiftShape)
-	{
-		Shadow = new LookShadow(0, 3, 8, "#1e293b", 0.12) { ActiveColor = "#3b82f6", ActiveOpacity = 0.35, ActiveBlur = 9 },
-	}.ToLook();
+	public static StmLook Lift { get; } = Make("lift");
 
 	/// <summary><c>studio</c>: indigo tinted cards with a glossy top and a coloured shadow.</summary>
-	public static StmLook Studio { get; } = new LookDesign("studio", StmLooks.StudioLight, StmLooks.StudioShape)
-	{
-		Shadow = new LookShadow(0, 5, 10, "#4338ca", 0.2) { ActiveColor = "#6366f1", ActiveOpacity = 0.55, ActiveBlur = 12 },
-		Sheen = new LookSheen(0.85, 0) { Color = "#ffffff" },
-	}.ToLook();
+	public static StmLook Studio { get; } = Make("studio");
 
 	/// <summary><c>midnight</c>: deep navy cards with a heavy shadow and a faint top light.</summary>
-	public static StmLook Midnight { get; } = new LookDesign("midnight", StmLooks.MidnightDark, StmLooks.MidnightShape)
-	{
-		Dark = true,
-		Shadow = new LookShadow(0, 6, 12, "#000000", 0.55) { ActiveColor = "#60a5fa", ActiveOpacity = 0.5, ActiveBlur = 12 },
-		Sheen = new LookSheen(0.1, 0) { Color = "#ffffff" },
-	}.ToLook();
+	public static StmLook Midnight { get; } = Make("midnight");
 
 	/// <summary><c>neon</c>: violet outlines and cyan lines that glow on black.</summary>
-	public static StmLook Neon { get; } = new LookDesign("neon", StmLooks.NeonDark, StmLooks.NeonShape)
-	{
-		Dark = true,
-		Shadow = new LookShadow(0, 0, 12, "#a855f7", 0.4) { ActiveColor = "#22d3ee", ActiveOpacity = 0.75, ActiveBlur = 16 },
-		Sheen = new LookSheen(0.3, 0.04) { Color = "#c084fc", BottomColor = "#22d3ee" },
-	}.ToLook();
+	public static StmLook Neon { get; } = Make("neon");
 
 	/// <summary>
 	/// STM's own looks: <c>calm</c>, <c>paper</c> and <c>soft</c>, each light look before its dark one, and then
 	/// <c>lift</c>, <c>studio</c>, <c>midnight</c> and <c>neon</c>.
 	/// </summary>
-	public static IReadOnlyList<StmLook> All { get; } = [Calm, CalmDark, Paper, PaperDark, Soft, SoftDark, Lift, Studio, Midnight, Neon];
+	public static IReadOnlyList<StmLook> All => Looks;
+
+	private static ImmutableArray<StmLook> Looks { get; } = [Calm, CalmDark, Paper, PaperDark, Soft, SoftDark, Lift, Studio, Midnight, Neon];
+
+	/// <summary>STM's own look of the name <paramref name="name"/>.</summary>
+	private static StmLook Make(string name) => (name switch
+	{
+		"calm" => new LookDesign(name, StmLooks.CalmLight, StmLooks.CalmShape),
+		"calm-dark" => new LookDesign(name, StmLooks.CalmDark, StmLooks.CalmShape) { Dark = true },
+		"paper" => new LookDesign(name, StmLooks.PaperLight, StmLooks.PaperShape),
+		"paper-dark" => new LookDesign(name, StmLooks.PaperDark, StmLooks.PaperShape) { Dark = true },
+		"soft" => new LookDesign(name, StmLooks.SoftLight, StmLooks.SoftShape),
+		"soft-dark" => new LookDesign(name, StmLooks.SoftDark, StmLooks.SoftShape) { Dark = true },
+		"lift" => new LookDesign(name, StmLooks.LiftLight, StmLooks.LiftShape)
+		{
+			Shadow = new LookShadow(0, 3, 8, "#1e293b", 0.12) { ActiveColor = "#3b82f6", ActiveOpacity = 0.35, ActiveBlur = 9 },
+		},
+		"studio" => new LookDesign(name, StmLooks.StudioLight, StmLooks.StudioShape)
+		{
+			Shadow = new LookShadow(0, 5, 10, "#4338ca", 0.2) { ActiveColor = "#6366f1", ActiveOpacity = 0.55, ActiveBlur = 12 },
+			Sheen = new LookSheen(0.85, 0) { Color = "#ffffff" },
+		},
+		"midnight" => new LookDesign(name, StmLooks.MidnightDark, StmLooks.MidnightShape)
+		{
+			Dark = true,
+			Shadow = new LookShadow(0, 6, 12, "#000000", 0.55) { ActiveColor = "#60a5fa", ActiveOpacity = 0.5, ActiveBlur = 12 },
+			Sheen = new LookSheen(0.1, 0) { Color = "#ffffff" },
+		},
+		"neon" => new LookDesign(name, StmLooks.NeonDark, StmLooks.NeonShape)
+		{
+			Dark = true,
+			Shadow = new LookShadow(0, 0, 12, "#a855f7", 0.4) { ActiveColor = "#22d3ee", ActiveOpacity = 0.75, ActiveBlur = 16 },
+			Sheen = new LookSheen(0.3, 0.04) { Color = "#c084fc", BottomColor = "#22d3ee" },
+		},
+		_ => throw new ArgumentOutOfRangeException(nameof(name)),
+	}).ToLook();
 
 	/// <summary>The design the look was made from.</summary>
 	public LookDesign Design { get; }
@@ -201,8 +219,16 @@ public sealed class StmLook : IDiagramLook
 		return new LookClass(name, styles);
 	}
 
-	private static CssStyleRule Rule(string selector, params (string Property, string Value)[] declarations) =>
-		new(CssSelector.Parse(selector), [.. declarations.Select(d => CssDeclaration.FromTheme(d.Property, d.Value))]);
+	private static CssStyleRule Rule(string selector, params (string Property, string Value)[] declarations)
+	{
+		var parsed = new CssDeclaration?[declarations.Length];
+		for (var i = 0; i < parsed.Length; i++)
+		{
+			parsed[i] = CssDeclaration.FromTheme(declarations[i].Property, declarations[i].Value);
+		}
+
+		return new(CssSelector.Parse(selector), parsed);
+	}
 
 	private static string Px(double value) => value.ToString(CultureInfo.InvariantCulture) + "px";
 

@@ -12,6 +12,9 @@ namespace SplashTheMusical.Diagrams.Quadrant;
 /// </summary>
 public sealed class QuadrantModule : DiagramModule<QuadrantDocument, QuadrantLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static QuadrantModule Instance { get; } = new();
+
 	internal override bool Animated => true;
 
 	internal override AnimationScope AnimationScope(MermaidDocument document) => QuadrantAnimation.Scope((QuadrantDocument)document);

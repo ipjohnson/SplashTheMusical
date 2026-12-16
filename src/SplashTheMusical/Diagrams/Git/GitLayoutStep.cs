@@ -1,6 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/git/gitGraphRenderer.ts
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.XyChart;
@@ -148,8 +147,9 @@ internal static class GitLayoutStep
 		{
 			var branches = Branches();
 			var pos = 0.0;
-			foreach (var (name, index) in branches.Select((b, i) => (b, i)))
+			for (var index = 0; index < branches.Count; index++)
 			{
+				var name = branches[index];
 				_context.Checkpoint.Check();
 				var label = RowsBox(Rows(name), _font with { Family = _config.FontFamily ?? _font.Family });
 				_branchPos[name] = (pos, index);
@@ -210,10 +210,25 @@ internal static class GitLayoutStep
 		private List<string> Branches()
 		{
 			var mainOrder = _git.MainBranchOrder;
-			return [.. _data.Branches
-				.Select((b, i) => (b.Name, Order: b.Order ?? mainOrder ?? double.Parse("0." + i.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture)))
-				.OrderBy(b => b.Order)
-				.Select(b => b.Name)];
+			var ordered = new List<(string Name, double Order, int Index)>(_data.Branches.Count);
+			for (var i = 0; i < _data.Branches.Count; i++)
+			{
+				var b = _data.Branches[i];
+				ordered.Add((b.Name, b.Order ?? mainOrder ?? double.Parse("0." + i.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture), i));
+			}
+
+			ordered.Sort((a, b) =>
+			{
+				var c = a.Order.CompareTo(b.Order);
+				return c != 0 ? c : a.Index - b.Index;
+			});
+			var names = new List<string>(ordered.Count);
+			foreach (var b in ordered)
+			{
+				names.Add(b.Name);
+			}
+
+			return names;
 		}
 
 		/// <summary>
@@ -223,19 +238,15 @@ internal static class GitLayoutStep
 		private void Commits(bool draw)
 		{
 			var pos = _vertical ? DefaultPos : 0;
-			IEnumerable<Commit> order = _sorted;
-			if (_dir == GitDirection.BT)
+			var reverse = _dir == GitDirection.BT;
+			if (reverse && _parallel)
 			{
-				if (_parallel)
-				{
-					ParallelBottomToTop(pos);
-				}
-
-				order = Enumerable.Reverse(_sorted);
+				ParallelBottomToTop(pos);
 			}
 
-			foreach (var commit in order)
+			for (var i = 0; i < _sorted.Count; i++)
 			{
+				var commit = _sorted[reverse ? _sorted.Count - 1 - i : i];
 				_context.Checkpoint.Check();
 				if (_parallel)
 				{
@@ -324,7 +335,7 @@ internal static class GitLayoutStep
 			var curPos = defaultPos;
 			var maxPosition = defaultPos;
 			var roots = new List<GitDataCommit>();
-			foreach (var commit in _sorted.Select(c => c.Data))
+			foreach (var (commit, _) in _sorted)
 			{
 				if (commit.Parents.Count > 0)
 				{
@@ -346,7 +357,7 @@ internal static class GitLayoutStep
 				_commitPos[root.DrawnId] = (_branchPos[root.Branch].Pos, curPos + defaultPos);
 			}
 
-			foreach (var commit in _sorted.Select(c => c.Data))
+			foreach (var (commit, _) in _sorted)
 			{
 				if (commit.Parents.Count == 0)
 				{
@@ -680,7 +691,7 @@ internal static class GitLayoutStep
 					Neo = neo,
 					LabelX = labelX,
 					LabelY = labelY,
-					Rows = [.. rows.Select(Shown)],
+					Rows = Shown(rows),
 					LabelBox = labelBox.Box!.Value,
 				});
 			}
@@ -1026,6 +1037,17 @@ internal static class GitLayoutStep
 
 	/// <summary>A db text as the SVG shows it, with mermaid.js's entity codes as the characters they name.</summary>
 	internal static string Shown(string text) => text.Length == 0 ? text : EntityCodes.Decode(text);
+
+	private static string[] Shown(List<string> rows)
+	{
+		var shown = new string[rows.Count];
+		for (var i = 0; i < shown.Length; i++)
+		{
+			shown[i] = Shown(rows[i]);
+		}
+
+		return shown;
+	}
 
 	/// <summary>The number of a CSS size in pixels, such as <c>10px</c> or <c>16</c>.</summary>
 	internal static double? CssPixels(string? text)
