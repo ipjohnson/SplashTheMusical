@@ -1,8 +1,7 @@
 # The prototype diagram type
 
-Dec 16, 2026 · from AgentDriver chat `cht-5b5acb62`, with facts from the code at `c8117380`. This is a design for
-unbuilt work. Nothing of it is built. It outlines the syntax. The layout engine, the renderer and the rollout each
-get a design of their own.
+Dec 16, 2026 · with facts from the code at `c8117380`. This is a design for unbuilt work. Nothing of it is built. It
+outlines the syntax. The layout engine, the renderer and the rollout each get a design of their own.
 
 The keyword, key, class and option names here are proposals, apart from the ones [Decisions](#decisions) marks as the
 owner's.
@@ -28,7 +27,7 @@ as SVG, in both SVG outputs and in every look.
 - **Data fills a repeat.** A `data` block holds rows, an element repeats over them, and `$field` puts a value in a
   text.
 - **Components carry a project's own names.** A source or a library defines `PlanCard` once, with props and slots,
-  and the tree uses it as a tag. A host gives a workspace's libraries by name.
+  and the tree uses it as a tag. A host gives a project's libraries by name.
 
 ## Contents
 
@@ -58,10 +57,10 @@ as SVG, in both SVG outputs and in every look.
 - A screen with no `style` block still looks finished, because the preset styles every element and a set of classes
   such as `.card`, `.toolbar` and `.selected`.
 - An author names the states of a screen, such as Empty, List and Dialog, and writes one tree for all of them.
-- An author writes `PlanCard` and `AppShell`, the names of the project's own components. A workspace keeps a library
-  that says how each is drawn, and every source of the workspace uses it.
-- A host gives a render its own preset and libraries as files, so every prototype of a workspace is drawn in that
-  workspace's styles and with its components.
+- An author writes `PlanCard` and `AppShell`, the names of the project's own components. A project keeps a library
+  that says how each is drawn, and every source of the project uses it.
+- A host gives a render its own preset and libraries as files, so every prototype of a project is drawn in that
+  project's styles and with its components.
 - A host draws the source as SVG in its light or dark look. A host that can flip shows the states as tabs. A host
   that cannot, such as a Markdown file on GitHub, draws every state in a row with its name under it.
 - A source with an `animation:` block plays as a tour through its states, with a caption for each step and a
@@ -73,8 +72,8 @@ as SVG, in both SVG outputs and in every look.
 
 ## Decisions
 
-The owner's decisions are quoted from AgentDriver chat `cht-5b5acb62` on Dec 16, 2026, with the time in UTC. The
-others are this document's, and a review of it can change any of them.
+The owner's decisions are quoted as the owner gave them on Dec 16, 2026, with the time in UTC. The others are this
+document's, and a review of it can change any of them.
 
 | # | Decision | Choice | Whose |
 |---|---|---|---|
@@ -377,7 +376,7 @@ source changes its preset without changing its tree.
 | `wireframe`, the default | Grey, flat and low in detail. It says the screen is a sketch |
 | `clean` | A neutral finished interface |
 | `none` | The tags' layout defaults only, for a source that styles everything itself |
-| A host's own | A host gives a preset by name, as a file, such as AgentDriver's with its own colours and parts. [What a host gives a render](#what-a-host-gives-a-render) sets it out |
+| A host's own | A host gives a preset by name, as a file, such as a consumer's with its own colours and parts. [What a host gives a render](#what-a-host-gives-a-render) sets it out |
 
 The hand-drawn look is not a preset. It is the host's look, as for every type, and it applies to any preset.
 
@@ -560,7 +559,7 @@ body:
 - **`use` holds names, never paths or addresses.** The host gives the render its libraries by name, as
   [What a host gives a render](#what-a-host-gives-a-render) sets out. A name the host does not have is a problem
   that lists the libraries it has.
-- **A host may give libraries to every source.** A workspace's own set is then there without `use`, and `use` adds
+- **A host may give libraries to every source.** A project's own set is then there without `use`, and `use` adds
   to it.
 - **A library's top `style` reaches every element**, and the `style` of one of its components reaches only that
   component, as [Styles of a component](#styles-of-a-component) gives. A library's `:root` rule is where a project
@@ -602,13 +601,14 @@ with the render call. The .NET, Dart and TypeScript packages take the same input
   gives a preset and a library by name, and `--default-library app` gives a library to the source without `use`.
 - **The files are part of the input.** A host that keeps drawings keys them by the content of every file it gave.
 
-**AgentDriver as a host.** These are AgentDriver's to design, and they are here to show what the inputs are for.
+**What consumers do with them.** These are each consumer's to design, and they are here to show what the inputs are
+for.
 
-- It ships a preset and a library of its own, in its app's colours and parts, so a prototype of one of its screens
-  looks like the app.
-- A workspace keeps its preset and libraries as files in its repository, so a session on any machine reads the same
-  ones. AgentDriver gives them to every render of that workspace, the libraries as default libraries.
-- Its tool for agents lists the components and props of those libraries, from what `stm` prints.
+- A consumer ships a preset and a library of its own, in its app's colours and parts, so a prototype of one of its
+  screens looks like its app.
+- A consumer keeps each project's preset and libraries as files in the project's repository, so every machine reads
+  the same ones. It gives them to every render of that project, the libraries as default libraries.
+- A consumer's tool for agents lists the components and props of those libraries, from what `stm` prints.
 
 ## Problems
 
@@ -658,9 +658,9 @@ The engine's design is a document of its own.
 
 1. **The file extension.** `.proto` in the examples is a placeholder, because Protocol Buffers uses it. What should
    it be?
-2. **The name.** In AgentDriver, the open issue ipjohnson/AgentDriver#3129 proposes a `mockup` fence that draws a
-   running page, and "prototype" there means a running app. This type is named `prototype` and draws a mockup, so
-   the two words are crossed between the two repositories. Should one of them change?
+2. **The name.** Consumers already use both words another way: a "mockup" for a picture of a screen, and a
+   "prototype" for a running app. This type is named `prototype` and draws a mockup, so the two words are crossed.
+   Should the name change?
 3. **Pure YAML.** With the keyword as a key, `prototype:`, the file is a YAML stream of two documents that any YAML
    tool reads and a JSON Schema checks. The keyword line as Mermaid writes it gives that up. Is the keyword line
    worth it?
@@ -683,8 +683,6 @@ The engine's design is a document of its own.
 
 ## Sources
 
-- AgentDriver chat `cht-5b5acb62`, Dec 16, 2026, where the format, the layout modes, states and the names were
-  worked out.
 - [docs/animation.md](animation.md), for the `animation:` block, its actions, targets, presets and problems.
 - [docs/adding-a-diagram-type.md](adding-a-diagram-type.md), for a module's parts and the rules a Mermaid type keeps.
 - [docs/looks-and-svg-writers.md](looks-and-svg-writers.md), for the attribute output, shadows without `filter` and
