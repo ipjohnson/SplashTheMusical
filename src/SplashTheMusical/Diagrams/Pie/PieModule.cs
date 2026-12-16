@@ -9,20 +9,22 @@ namespace SplashTheMusical.Diagrams.Pie;
 /// the parser of <see cref="PieParser"/> and the writer of <see cref="PieWriter"/>, the layout of
 /// <see cref="PieLayoutStep"/> and the renderer of <see cref="PieRenderer"/>, which port <c>pieRenderer.ts</c>.
 /// </summary>
-public sealed class PieModule : DiagramModule<PieDocument, PieLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class PieModule : DiagramModule<PieDocument, PieLayout>
 {
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => PieAnimation.Scope((PieDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Entries(scope);
+	internal override AnimationScope AnimationScope(MermaidDocument document) => PieAnimation.Scope((PieDocument)document);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "point";
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Entries(scope);
+
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "point";
 
 	/// <remarks>The biggest slice, pulled out and back.</remarks>
-	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope) =>
+	internal override PointPick? Point(MermaidDocument document, AnimationScope scope) =>
 		scope.Biggest.Count > 0 ? PointPick.Biggest : null;
 
 	/// <remarks>A slice has its palette colour.</remarks>
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
 	{
 		var slices = ((PieLayout)layout).Slices;
 		for (var i = 0; i < slices.Count; i++)
@@ -36,9 +38,9 @@ public sealed class PieModule : DiagramModule<PieDocument, PieLayout>, IDiagramS
 		return default;
 	}
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => PieAnimation.Place((PieLayout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => PieAnimation.Place((PieLayout)layout, element);
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => PieStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => PieStyles.Rules(config);
 
 	public override string DiagramType => "pie";
 

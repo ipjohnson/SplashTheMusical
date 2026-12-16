@@ -28,17 +28,17 @@ public interface IDiagramModule
 	/// sets the front matter and directives of the document.
 	/// </summary>
 	/// <exception cref="MermaidResourceLimitException">The source exceeds one of the context's limits.</exception>
-	MermaidDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context);
+	MermaidDocument? ParseDocument(ReadOnlySpan<char> source, DiagramParseContext context);
 
 	/// <summary>Appends the diagram's body to <paramref name="output"/>, each line ending in LF. The caller writes the front matter and directives.</summary>
-	void Write(MermaidDocument document, StringBuilder output);
+	void WriteDocument(MermaidDocument document, StringBuilder output);
 
 	/// <summary>Computes the size of the drawing and the place of its parts.</summary>
-	DiagramLayout Layout(MermaidDocument document, DiagramRenderContext context);
+	DiagramLayout LayoutDocument(MermaidDocument document, DiagramRenderContext context);
 
 	/// <summary>
-	/// Draws <paramref name="document"/> with <paramref name="layout"/>, the result of <see cref="Layout"/>, inside the
+	/// Draws <paramref name="document"/> with <paramref name="layout"/>, the result of <see cref="LayoutDocument"/>, inside the
 	/// root <c>svg</c> element, after its stylesheet.
 	/// </summary>
-	void Render(MermaidDocument document, DiagramLayout layout, SvgWriter svg, DiagramRenderContext context);
+	void RenderDocument(MermaidDocument document, DiagramLayout layout, SvgWriter svg, DiagramRenderContext context);
 }

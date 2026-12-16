@@ -11,25 +11,27 @@ namespace SplashTheMusical.Diagrams.Agentflow;
 /// of <see cref="AgentflowWriter"/>. <see cref="AgentflowLayoutStep"/> lays it out with the engine
 /// <see cref="GraphLayoutChoice"/> picks, as flowchart does, and <see cref="FlowchartRenderer"/> draws it.
 /// </summary>
-public sealed class AgentflowModule : DiagramModule<AgentflowDocument, AgentflowLayout>, IDiagramStyles, IStrictStylingModule, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class AgentflowModule : DiagramModule<AgentflowDocument, AgentflowLayout>
 {
-	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => AgentflowStrict.Strip((AgentflowDocument)document, styler);
+	internal override MermaidDocument Strip(MermaidDocument document, StrictStyler styler) => AgentflowStrict.Strip((AgentflowDocument)document, styler);
 
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => AgentflowAnimation.Scope((AgentflowDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
+	internal override AnimationScope AnimationScope(MermaidDocument document) => AgentflowAnimation.Scope((AgentflowDocument)document);
+
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
 		AnimationOrder.Graph(scope, scope.Children, from);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "walk";
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "walk";
 
 	/// <remarks>A node has the theme's <c>mainBkg</c> and <c>nodeBorder</c>, a flow its cluster colours, and an edge its path.</remarks>
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		FlowchartRenderer.TargetOf(((AgentflowLayout)layout).Root, ((AgentflowLayout)layout).Style, element);
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) =>
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) =>
 		FlowchartRenderer.PlaceOf(((AgentflowLayout)layout).Root, element, 0, 0);
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => AgentflowStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => AgentflowStyles.Rules(config);
 
 	public override string DiagramType => "agentflow";
 

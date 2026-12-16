@@ -156,7 +156,7 @@ public class LookSvgsTests
 
 		public LookOptions Options { get; } = look.Options with { CompactOutput = false };
 
-		public IReadOnlyList<Rendering.CssRule> TypeRules(string diagramType, Config.MermaidConfig config) => ((ILookRules)look).TypeRules(diagramType, config);
+		public IReadOnlyList<Rendering.CssRule> TypeRules(string diagramType, Config.MermaidConfig config) => look.TypeRules(diagramType, config);
 	}
 
 	private static void Write(string path, string text)

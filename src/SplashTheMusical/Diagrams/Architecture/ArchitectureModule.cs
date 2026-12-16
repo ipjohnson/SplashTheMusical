@@ -11,21 +11,23 @@ namespace SplashTheMusical.Diagrams.Architecture;
 /// cytoscape-fcose, and the renderer of <see cref="ArchitectureRenderer"/>. It animates as a flowchart does, on the
 /// elements <see cref="ArchitectureAnimation"/> names.
 /// </summary>
-public sealed class ArchitectureModule : DiagramModule<ArchitectureDocument, ArchitectureLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class ArchitectureModule : DiagramModule<ArchitectureDocument, ArchitectureLayout>
 {
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => ArchitectureAnimation.Scope((ArchitectureDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
+	internal override AnimationScope AnimationScope(MermaidDocument document) => ArchitectureAnimation.Scope((ArchitectureDocument)document);
+
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
 		AnimationOrder.Graph(scope, scope.Children, from);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "walk";
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "walk";
 
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		ArchitectureAnimation.Target((ArchitectureLayout)layout, context.Config, element);
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => ArchitectureAnimation.Place((ArchitectureLayout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => ArchitectureAnimation.Place((ArchitectureLayout)layout, element);
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => ArchitectureStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => ArchitectureStyles.Rules(config);
 
 	public override string DiagramType => "architecture";
 

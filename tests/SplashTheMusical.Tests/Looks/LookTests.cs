@@ -186,17 +186,17 @@ public class LookTests
 
 		public bool Detect(ReadOnlySpan<char> text) => _box.Detect(text);
 
-		public MermaidDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context) => _box.Parse(source, context);
+		public MermaidDocument? ParseDocument(ReadOnlySpan<char> source, DiagramParseContext context) => _box.ParseDocument(source, context);
 
-		public void Write(MermaidDocument document, System.Text.StringBuilder output) => _box.Write(document, output);
+		public void WriteDocument(MermaidDocument document, System.Text.StringBuilder output) => _box.WriteDocument(document, output);
 
-		public DiagramLayout Layout(MermaidDocument document, DiagramRenderContext context)
+		public DiagramLayout LayoutDocument(MermaidDocument document, DiagramRenderContext context)
 		{
 			Context = context;
-			return _box.Layout(document, context);
+			return _box.LayoutDocument(document, context);
 		}
 
-		public void Render(MermaidDocument document, DiagramLayout layout, SvgWriter svg, DiagramRenderContext context) =>
-			_box.Render(document, layout, svg, context);
+		public void RenderDocument(MermaidDocument document, DiagramLayout layout, SvgWriter svg, DiagramRenderContext context) =>
+			_box.RenderDocument(document, layout, svg, context);
 	}
 }

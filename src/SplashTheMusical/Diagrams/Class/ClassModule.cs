@@ -11,14 +11,16 @@ namespace SplashTheMusical.Diagrams.Class;
 /// the engine <see cref="GraphLayoutChoice"/> picks, as flowchart does, and <see cref="Flowchart.FlowchartRenderer"/>
 /// draws it.
 /// </summary>
-public sealed class ClassModule : DiagramModule<ClassDocument, ClassLayout>, IDiagramStyles, IStrictStylingModule, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class ClassModule : DiagramModule<ClassDocument, ClassLayout>
 {
-	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => ClassStrict.Strip((ClassDocument)document, styler);
+	internal override MermaidDocument Strip(MermaidDocument document, StrictStyler styler) => ClassStrict.Strip((ClassDocument)document, styler);
 
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => Animations.AnimationScope.Of(ClassData.From((ClassDocument)document));
+	internal override bool Animated => true;
+
+	internal override AnimationScope AnimationScope(MermaidDocument document) => Animations.AnimationScope.Of(ClassData.From((ClassDocument)document));
 
 	/// <remarks>A namespace comes with the first of its classes and namespaces.</remarks>
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from)
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from)
 	{
 		var children = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
 		foreach (var space in ClassData.From((ClassDocument)document).Namespaces.Values)
@@ -29,18 +31,18 @@ public sealed class ClassModule : DiagramModule<ClassDocument, ClassLayout>, IDi
 		return AnimationOrder.Graph(scope, children, from);
 	}
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "build";
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "build";
 
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
 	{
 		var drawn = (ClassLayout)layout;
 		return Flowchart.FlowchartRenderer.TargetOf(drawn.Root, drawn.Style, element);
 	}
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) =>
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) =>
 		Flowchart.FlowchartRenderer.PlaceOf(((ClassLayout)layout).Root, element, 0, 0);
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => ClassStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => ClassStyles.Rules(config);
 
 	public override string DiagramType => "classDiagram";
 

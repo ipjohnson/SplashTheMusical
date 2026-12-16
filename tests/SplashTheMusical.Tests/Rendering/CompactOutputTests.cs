@@ -290,7 +290,7 @@ public class CompactOutputTests
 
 		public LookOptions Options { get; } = StmLook.Calm.Options with { CompactOutput = false };
 
-		public IReadOnlyList<CssRule> TypeRules(string diagramType, SplashTheMusical.Config.MermaidConfig config) => ((ILookRules)StmLook.Calm).TypeRules(diagramType, config);
+		public IReadOnlyList<CssRule> TypeRules(string diagramType, SplashTheMusical.Config.MermaidConfig config) => StmLook.Calm.TypeRules(diagramType, config);
 	}
 
 	/// <summary>
@@ -308,7 +308,7 @@ public class CompactOutputTests
 			foreach (var module in Mermaid.CoreModules)
 			{
 				var config = mermaid.ResolveStyles(module.DiagramType).Config;
-				var rules = MermaidStylesheet.Build(config, (module as SplashTheMusical.Diagrams.IDiagramStyles)?.StyleRules(config) ?? [], []);
+				var rules = MermaidStylesheet.Build(config, (module as SplashTheMusical.Diagrams.DiagramModuleBase)?.StyleRules(config) ?? [], []);
 				foreach (var selector in rules.OfType<CssStyleRule>().SelectMany(r => r.Selectors))
 				{
 					var outside = string.Concat(selector.Text.Split('(').Select(part => part[(part.IndexOf(')', StringComparison.Ordinal) + 1)..]));

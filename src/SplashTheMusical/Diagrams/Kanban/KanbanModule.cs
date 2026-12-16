@@ -10,26 +10,28 @@ namespace SplashTheMusical.Diagrams.Kanban;
 /// of <see cref="KanbanLayoutStep"/> and the renderer of <see cref="KanbanRenderer"/>, which port
 /// <c>kanbanRenderer.ts</c>, and the styles of <see cref="KanbanStyles"/>.
 /// </summary>
-public sealed class KanbanModule : DiagramModule<KanbanDocument, KanbanLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer, IBoardRenderer
+public sealed class KanbanModule : DiagramModule<KanbanDocument, KanbanLayout>
 {
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => KanbanAnimation.Scope((KanbanDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => KanbanAnimation.Order(scope);
+	internal override AnimationScope AnimationScope(MermaidDocument document) => KanbanAnimation.Scope((KanbanDocument)document);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "point";
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => KanbanAnimation.Order(scope);
+
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "point";
 
 	/// <remarks>The busiest column.</remarks>
-	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope) =>
+	internal override PointPick? Point(MermaidDocument document, AnimationScope scope) =>
 		KanbanAnimation.Point(scope);
 
 	/// <remarks>A card and a column take their paint from the stylesheet's rules, so neither has one of its own here.</remarks>
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => KanbanAnimation.Place((KanbanLayout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => KanbanAnimation.Place((KanbanLayout)layout, element);
 
-	BoardGeometry IBoardRenderer.Board(DiagramLayout layout, DiagramRenderContext context) => KanbanAnimation.Board((KanbanLayout)layout);
+	internal override BoardGeometry Board(DiagramLayout layout, DiagramRenderContext context) => KanbanAnimation.Board((KanbanLayout)layout);
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => KanbanStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => KanbanStyles.Rules(config);
 
 	public override string DiagramType => "kanban";
 

@@ -10,24 +10,26 @@ namespace SplashTheMusical.Diagrams.Radar;
 /// of <see cref="RadarLayoutStep"/> and the renderer of <see cref="RadarRenderer"/>, which port <c>renderer.ts</c>,
 /// and the styles of <see cref="RadarStyles"/>.
 /// </summary>
-public sealed class RadarModule : DiagramModule<RadarDocument, RadarLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class RadarModule : DiagramModule<RadarDocument, RadarLayout>
 {
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => RadarAnimation.Scope((RadarDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Entries(scope);
+	internal override AnimationScope AnimationScope(MermaidDocument document) => RadarAnimation.Scope((RadarDocument)document);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "point";
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Entries(scope);
+
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "point";
 
 	/// <remarks>The widest curves, ringed and breathing.</remarks>
-	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope) =>
+	internal override PointPick? Point(MermaidDocument document, AnimationScope scope) =>
 		scope.Biggest.Count > 0 ? PointPick.Biggest : null;
 
 	/// <remarks>A curve takes its paint from the stylesheet's <c>radarCurve-N</c> class, so it has none of its own here.</remarks>
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => RadarAnimation.Place((RadarLayout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => RadarAnimation.Place((RadarLayout)layout, element);
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => RadarStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => RadarStyles.Rules(config);
 
 	public override string DiagramType => "radar";
 

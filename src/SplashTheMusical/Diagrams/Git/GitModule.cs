@@ -11,20 +11,22 @@ namespace SplashTheMusical.Diagrams.Git;
 /// <c>gitGraphRenderer.ts</c>, and the styles of <see cref="GitStyles"/>. It animates on the elements
 /// <see cref="GitAnimation"/> names, and its commits land in order, the arrows into each drawing first.
 /// </summary>
-public sealed class GitModule : DiagramModule<GitDocument, GitLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class GitModule : DiagramModule<GitDocument, GitLayout>
 {
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => GitAnimation.Scope((GitDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Landing(scope, from);
+	internal override AnimationScope AnimationScope(MermaidDocument document) => GitAnimation.Scope((GitDocument)document);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "walk";
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Landing(scope, from);
 
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "walk";
+
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		GitAnimation.Target((GitLayout)layout, context.Config, element);
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => GitAnimation.Place((GitLayout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => GitAnimation.Place((GitLayout)layout, element);
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => GitStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => GitStyles.Rules(config);
 
 	public override string DiagramType => "gitGraph";
 

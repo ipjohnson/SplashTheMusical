@@ -182,11 +182,11 @@ public class MermaidBufferPoolTests
 	{
 		var scratch = new RenderScratch();
 		var (module, document, context) = Prepare(Flowchart, scratch);
-		var layout = module.Layout(document, context);
+		var layout = module.LayoutDocument(document, context);
 		var drawn = Draw(module, document, layout, context);
 
 		var (otherModule, otherDocument, otherContext) = Prepare(Other, scratch);
-		_ = otherModule.Layout(otherDocument, otherContext);
+		_ = otherModule.LayoutDocument(otherDocument, otherContext);
 
 		Draw(module, document, layout, context).Should().Be(drawn);
 	}
@@ -294,7 +294,7 @@ public class MermaidBufferPoolTests
 		SvgWriter.Write((module, document, layout, context), static (svg, state) =>
 		{
 			svg.StartElement("svg");
-			state.module.Render(state.document, state.layout, svg, state.context);
+			state.module.RenderDocument(state.document, state.layout, svg, state.context);
 			svg.EndElement();
 		});
 }

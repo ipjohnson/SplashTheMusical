@@ -11,20 +11,22 @@ namespace SplashTheMusical.Diagrams.Timeline;
 /// <c>timelineRenderer.ts</c>, <c>timelineRendererVertical.ts</c> and <c>svgDraw.js</c>, and the styles of
 /// <see cref="TimelineStyles"/>.
 /// </summary>
-public sealed class TimelineModule : DiagramModule<TimelineDocument, TimelineLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class TimelineModule : DiagramModule<TimelineDocument, TimelineLayout>
 {
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => TimelineAnimation.Scope((TimelineDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => TimelineAnimation.Order((TimelineDocument)document, scope);
+	internal override AnimationScope AnimationScope(MermaidDocument document) => TimelineAnimation.Scope((TimelineDocument)document);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "walk";
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => TimelineAnimation.Order((TimelineDocument)document, scope);
+
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "walk";
 
 	/// <remarks>A period and a section take their paint from the stylesheet's section classes, so neither has one of its own here.</remarks>
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => TimelineAnimation.Place((TimelineLayout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => TimelineAnimation.Place((TimelineLayout)layout, element);
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => TimelineStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => TimelineStyles.Rules(config);
 
 	public override string DiagramType => "timeline";
 

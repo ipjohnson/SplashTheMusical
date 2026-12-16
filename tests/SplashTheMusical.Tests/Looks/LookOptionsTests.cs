@@ -237,7 +237,7 @@ public class LookOptionsTests
 		var config = MermaidConfig.Resolve(null, document, document.DiagramType);
 		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited) { Look = look };
 		var module = Mermaid.CoreModules.First(module => module.DiagramType == document.DiagramType);
-		return module.Layout(document, context);
+		return module.LayoutDocument(document, context);
 	}
 
 	private static FlowchartDrawing Root(DiagramLayout layout) =>

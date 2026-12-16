@@ -49,14 +49,14 @@ public class RoundTripTests
 
 		public bool Detect(ReadOnlySpan<char> text) => _inner.Detect(text);
 
-		public MermaidDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context) => _inner.Parse(source, context);
+		public MermaidDocument? ParseDocument(ReadOnlySpan<char> source, DiagramParseContext context) => _inner.ParseDocument(source, context);
 
-		public void Write(MermaidDocument document, System.Text.StringBuilder output) => output.Append("info\naccTitle: added by the writer\n");
+		public void WriteDocument(MermaidDocument document, System.Text.StringBuilder output) => output.Append("info\naccTitle: added by the writer\n");
 
-		public DiagramLayout Layout(MermaidDocument document, DiagramRenderContext context) => _inner.Layout(document, context);
+		public DiagramLayout LayoutDocument(MermaidDocument document, DiagramRenderContext context) => _inner.LayoutDocument(document, context);
 
-		public void Render(MermaidDocument document, DiagramLayout layout, Rendering.SvgWriter svg, DiagramRenderContext context) =>
-			_inner.Render(document, layout, svg, context);
+		public void RenderDocument(MermaidDocument document, DiagramLayout layout, Rendering.SvgWriter svg, DiagramRenderContext context) =>
+			_inner.RenderDocument(document, layout, svg, context);
 	}
 }
 

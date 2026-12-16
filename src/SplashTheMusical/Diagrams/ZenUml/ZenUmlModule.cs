@@ -11,20 +11,22 @@ namespace SplashTheMusical.Diagrams.ZenUml;
 /// <see cref="ZenUmlRenderer"/>, which port @zenuml/core's <c>renderToSvg</c>. Its animation is a sequence
 /// diagram's, on the messages <see cref="ZenUmlAnimation"/> names.
 /// </summary>
-public sealed class ZenUmlModule : DiagramModule<ZenUmlDocument, ZenUmlLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class ZenUmlModule : DiagramModule<ZenUmlDocument, ZenUmlLayout>
 {
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => ZenUmlAnimation.Scope((ZenUmlDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Messages(scope);
+	internal override AnimationScope AnimationScope(MermaidDocument document) => ZenUmlAnimation.Scope((ZenUmlDocument)document);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "walk";
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Messages(scope);
 
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "walk";
+
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		ZenUmlAnimation.Target((ZenUmlLayout)layout, element);
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => ZenUmlAnimation.Place((ZenUmlLayout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => ZenUmlAnimation.Place((ZenUmlLayout)layout, element);
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => ZenUmlStyles.Rules();
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => ZenUmlStyles.Rules();
 
 	public override string DiagramType => "zenuml";
 

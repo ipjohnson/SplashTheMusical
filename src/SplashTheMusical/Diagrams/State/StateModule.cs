@@ -10,18 +10,20 @@ namespace SplashTheMusical.Diagrams.State;
 /// <see cref="StateParser"/> and the writer of <see cref="StateWriter"/>. <see cref="StateLayoutStep"/> lays it out with the
 /// engine <see cref="GraphLayoutChoice"/> picks, as flowchart does, and <see cref="Flowchart.FlowchartRenderer"/> draws it.
 /// </summary>
-public sealed class StateModule : DiagramModule<StateDocument, StateLayout>, IDiagramStyles, IStrictStylingModule, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class StateModule : DiagramModule<StateDocument, StateLayout>
 {
-	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => StateStrict.Strip((StateDocument)document, styler);
+	internal override MermaidDocument Strip(MermaidDocument document, StrictStyler styler) => StateStrict.Strip((StateDocument)document, styler);
 
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => Animations.AnimationScope.Of((StateDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
+	internal override AnimationScope AnimationScope(MermaidDocument document) => Animations.AnimationScope.Of((StateDocument)document);
+
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
 		AnimationOrder.Graph(scope, scope.Children, from, scope.Entries);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "walk";
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "walk";
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => StateStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => StateStyles.Rules(config);
 
 	public override string DiagramType => "stateDiagram";
 
@@ -65,9 +67,9 @@ public sealed class StateModule : DiagramModule<StateDocument, StateLayout>, IDi
 	}
 
 	/// <remarks>A state has the theme's <c>mainBkg</c> and <c>nodeBorder</c>, and a transition its <c>transitionColor</c> and path.</remarks>
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		Flowchart.FlowchartRenderer.TargetOf(((StateLayout)layout).Root, ((StateLayout)layout).Style, element);
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) =>
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) =>
 		Flowchart.FlowchartRenderer.PlaceOf(((StateLayout)layout).Root, element, 0, 0);
 }

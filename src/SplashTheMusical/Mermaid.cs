@@ -306,7 +306,7 @@ public sealed partial class Mermaid : IMermaid
 		var module = ModuleFor(document);
 		var builder = new StringBuilder();
 		PreambleWriter.Write(builder, document);
-		module.Write(document, builder);
+		module.WriteDocument(document, builder);
 		var newLine = (options ?? WriteOptions.Default).NewLine;
 		return newLine == "\n" ? builder.ToString() : builder.Replace("\n", newLine).ToString();
 	}
@@ -374,7 +374,7 @@ public sealed partial class Mermaid : IMermaid
 		}
 
 		checkpoint.Check();
-		var document = module.Parse(source, new DiagramParseContext(type, keyword, limits, diagnostics, checkpoint));
+		var document = module.ParseDocument(source, new DiagramParseContext(type, keyword, limits, diagnostics, checkpoint));
 		if (document is null)
 		{
 			if (!diagnostics.Exists(d => d.Severity == DiagnosticSeverity.Error))
@@ -421,13 +421,13 @@ public sealed partial class Mermaid : IMermaid
 
 	private static AnimationScope ScopeOf(IDiagramModule module, MermaidDocument document)
 	{
-		var scope = module is IAnimatedModule animated ? animated.AnimationScope(document) : AnimationScope.None(document.DiagramType);
+		var scope = module is DiagramModuleBase { Animated: true } animated ? animated.AnimationScope(document) : AnimationScope.None(document.DiagramType);
 		scope.Title = document.Title;
 		return scope;
 	}
 
 	private static DiagramOrder? OrderOf(IDiagramModule module, MermaidDocument document, AnimationScope scope) =>
-		module is IAnimationOrder ordered ? new DiagramOrder(ordered, document, scope) : null;
+		module is DiagramModuleBase { Animated: true } ordered ? new DiagramOrder(ordered, document, scope) : null;
 
 	/// <summary>
 	/// The source with the preset, the steps or the highlights of its front matter's <c>animation</c> block replaced by the tracks and
@@ -525,7 +525,7 @@ public sealed partial class Mermaid : IMermaid
 		{
 			var styler = new StrictStyler(strict, options?.Diagnostics, report: true);
 			documentConfig = styler.Config(documentConfig);
-			if (module is IStrictStylingModule strippable)
+			if (module is DiagramModuleBase strippable)
 			{
 				document = strippable.Strip(document, styler);
 			}
@@ -540,7 +540,7 @@ public sealed partial class Mermaid : IMermaid
 			Look = look.Options,
 			MathRandomSeed = options?.MathRandomSeed ?? 0,
 		};
-		var layout = module.Layout(document, context);
+		var layout = module.LayoutDocument(document, context);
 		checkpoint.Check();
 
 		var svgOutput = options?.Output ?? _options.Output;
@@ -552,7 +552,7 @@ public sealed partial class Mermaid : IMermaid
 		// The stylesheet output plays the animation, and the layers of Render's animation play the one it gives with the
 		// edge animations of mermaid.js's own syntax, which the stylesheet output draws as mermaid.js does. A travel that
 		// draws overlays is lowered only for an output that plays it, from the links the layout drew.
-		var animated = module as IAnimatedRenderer;
+		var animated = module is DiagramModuleBase { Animated: true } animatedModule ? animatedModule : null;
 		if (capture is not null)
 		{
 			capture.Model = animationOptions.Enabled ? Played(capture.Source, document, module, layout, limits, capture.Diagnostics) : null;
@@ -565,7 +565,7 @@ public sealed partial class Mermaid : IMermaid
 		var lowered = states?.Lowered ?? model;
 		AnimationTarget Target(AnimationElement element) => element.Kind == AnimationElementKind.Overlay ? default : animated!.Target(layout, context, element);
 		var messages = plays && lowered is not null && AnimationMessages.HasMessages(lowered)
-			? AnimationMessages.Lower(lowered, Target, (module as ISweptRenderer)?.Sweep(layout, context), (module as IBoardRenderer)?.Board(layout, context), (module as IBarRenderer)?.Bars(layout))
+			? AnimationMessages.Lower(lowered, Target, (module as DiagramModuleBase)?.Sweep(layout, context), (module as DiagramModuleBase)?.Board(layout, context), (module as DiagramModuleBase)?.Bars(layout))
 			: null;
 		lowered = messages?.Lowered ?? lowered;
 		LayerRecording? layers = null;
@@ -622,7 +622,7 @@ public sealed partial class Mermaid : IMermaid
 		WriteStart(svg, document, layout, id, styles, animation is null ? own : [.. own, .. animation.Rules], animation, margin);
 		checkpoint.Check();
 		var view = AnimationStylesheet.StartGroup(svg, animation?.ViewClass);
-		module.Render(document, layout, svg, context);
+		module.RenderDocument(document, layout, svg, context);
 		attention?.Write(svg);
 		AnimationStylesheet.EndGroup(svg, view);
 		checkpoint.Check();

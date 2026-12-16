@@ -10,25 +10,27 @@ namespace SplashTheMusical.Diagrams.Treemap;
 /// layout of <see cref="TreemapLayoutStep"/> and the renderer of <see cref="TreemapRenderer"/>, which port
 /// <c>renderer.ts</c>, and the styles of <see cref="TreemapStyles"/>.
 /// </summary>
-public sealed class TreemapModule : DiagramModule<TreemapDocument, TreemapLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class TreemapModule : DiagramModule<TreemapDocument, TreemapLayout>
 {
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => TreemapAnimation.Scope((TreemapDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => TreemapAnimation.Order((TreemapDocument)document, scope);
+	internal override AnimationScope AnimationScope(MermaidDocument document) => TreemapAnimation.Scope((TreemapDocument)document);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "point";
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => TreemapAnimation.Order((TreemapDocument)document, scope);
+
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "point";
 
 	/// <remarks>The biggest tiles, ringed and breathing.</remarks>
-	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope) =>
+	internal override PointPick? Point(MermaidDocument document, AnimationScope scope) =>
 		PointPick.Of(scope.Biggest);
 
 	/// <remarks>A tile has its colour scale's fill and stroke, and a section its own fill and its peer scale's stroke.</remarks>
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		TreemapAnimation.Target((TreemapLayout)layout, element);
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => TreemapAnimation.Place((TreemapLayout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => TreemapAnimation.Place((TreemapLayout)layout, element);
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => TreemapStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => TreemapStyles.Rules(config);
 
 	public override string DiagramType => "treemap";
 

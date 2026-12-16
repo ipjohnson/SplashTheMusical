@@ -381,7 +381,7 @@ public class HostLayoutEngineTests
 		var config = MermaidConfig.Resolve(null, document, document.DiagramType);
 		var module = global::SplashTheMusical.Mermaid.CoreModules.First(m => m.DiagramType == document.DiagramType);
 		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, engines, ResourceLimits.Unlimited);
-		return module.Layout(document, context) switch
+		return module.LayoutDocument(document, context) switch
 		{
 			FlowchartLayout layout => layout.Root,
 			StateLayout layout => layout.Root,

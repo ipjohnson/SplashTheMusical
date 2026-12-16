@@ -10,24 +10,26 @@ namespace SplashTheMusical.Diagrams.TreeView;
 /// layout of <see cref="TreeViewLayoutStep"/> and the renderer of <see cref="TreeViewRenderer"/>, which port
 /// <c>renderer.ts</c>, and the styles of <see cref="TreeViewStyles"/>.
 /// </summary>
-public sealed class TreeViewModule : DiagramModule<TreeViewDocument, TreeViewLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class TreeViewModule : DiagramModule<TreeViewDocument, TreeViewLayout>
 {
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => TreeViewAnimation.Scope((TreeViewDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Tree(scope, from);
+	internal override AnimationScope AnimationScope(MermaidDocument document) => TreeViewAnimation.Scope((TreeViewDocument)document);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "build";
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Tree(scope, from);
+
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "build";
 
 	/// <remarks>The root.</remarks>
-	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope) =>
+	internal override PointPick? Point(MermaidDocument document, AnimationScope scope) =>
 		AnimationOrder.TreePoint(scope);
 
 	/// <remarks>A row and its lines take their paint from the stylesheet's rules, so none has one of its own here.</remarks>
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => TreeViewAnimation.Place((TreeViewLayout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => TreeViewAnimation.Place((TreeViewLayout)layout, element);
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => TreeViewStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => TreeViewStyles.Rules(config);
 
 	public override string DiagramType => "treeView";
 

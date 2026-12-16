@@ -198,8 +198,8 @@ one step.
 | `walk` | What happens, in order? | Yes | One hop per step, in the order things happen. On a type with links, the diagram appears as the request reaches it: a dot travels each link in the order the source declares them, and the link and the node it reaches appear with it. With `reveal: false` the whole diagram is on screen and only the dots run. On a sequence or ZenUML diagram and a C4 dynamic diagram, each message or numbered relation draws from its sender to its receiver, with the notes and activations that come with it. On a state diagram, a `run` of each transition. On a gantt chart, a `sweep` through the plan. On a git graph, each commit lands, the arrows into it drawing first. On a timeline and a journey, each period or task arrives, as `build` shows it. |
 | `build` | What is it made of? | Yes | Starts empty and shows each element in the diagram's natural order. On a mindmap, each level's edges draw from their parents as its nodes appear. |
 | `tour` | What is each part? | Yes | Visits the parts of the diagram in natural order. In each step the part is lit and raised, the rest of the diagram dims, and the caption is the part's label. The focus ends with the last step, so the final state is the whole diagram undimmed. |
-| `point` | Where should I look? | No | A standing highlight on what the block names with `only` or `path`, or else on what the type's data picks, which its module's `IAnimationOrder.Point` gives: a journey's lowest-scored task as `fail`, a kanban board's busiest column, a mindmap's or a tree view's root, a chart's biggest entry, a treemap's biggest tiles, a Venn diagram's labelled overlaps or else its biggest sets, a packet's widest fields and a sankey diagram's biggest flows. A type without data, such as a flowchart or a sequence diagram, has nothing to pick, so there the author names the target, as [point's targets](#points-targets) gives it. |
-| `flow` | Which way does it move? | One | Shows the whole diagram and marches dashes along every edge for the whole cycle. On a Wardley map, along its longest chain of links, which its module's `IAnimationOrder.FlowPath` gives. |
+| `point` | Where should I look? | No | A standing highlight on what the block names with `only` or `path`, or else on what the type's data picks, which its module's `DiagramModuleBase.Point` gives: a journey's lowest-scored task as `fail`, a kanban board's busiest column, a mindmap's or a tree view's root, a chart's biggest entry, a treemap's biggest tiles, a Venn diagram's labelled overlaps or else its biggest sets, a packet's widest fields and a sankey diagram's biggest flows. A type without data, such as a flowchart or a sequence diagram, has nothing to pick, so there the author names the target, as [point's targets](#points-targets) gives it. |
+| `flow` | Which way does it move? | One | Shows the whole diagram and marches dashes along every edge for the whole cycle. On a Wardley map, along its longest chain of links, which its module's `DiagramModuleBase.FlowPath` gives. |
 
 `auto` plays the one of `walk`, `build`, `point` and `flow` that fits the diagram's type, as [auto](#auto) gives it.
 
@@ -366,9 +366,9 @@ diagram with one word and gets the story that fits it. Anything `auto` plays can
 flowchart without edges builds, and so does an XY chart without bars. The problems of the preset it did not play, such
 as a `from` that `walk` does not take, are not reported. With `path`, `auto` runs its preset along that route.
 
-A diagram module names its auto through `IAnimationOrder.Auto`, which answers with one of the five names and nothing
-else. What `point` rings comes from `IAnimationOrder.Point`, apart from the auto, so `point` on a mindmap rings the root
-while `auto` builds it. The route `flow` runs along comes from `IAnimationOrder.FlowPath`.
+A diagram module names its auto through `DiagramModuleBase.Auto`, which answers with one of the five names and nothing
+else. What `point` rings comes from `DiagramModuleBase.Point`, apart from the auto, so `point` on a mindmap rings the root
+while `auto` builds it. The route `flow` runs along comes from `DiagramModuleBase.FlowPath`.
 
 A Wardley map's longest chain starts at a root, a node no edge enters, or at the first node no pass from the roots
 reaches. A depth-first pass from each start leaves out each edge back to a node the pass is still in, so the chain
@@ -404,7 +404,7 @@ A preset counts one step per position in this order, so elements at the same pos
 exception on graphs: it takes the edges in the order the source declares them, because an author writes a request
 path in the order it happens, and breadth first would run a request and its response in one step.
 
-A diagram module gives its natural order through `IAnimationOrder`, as `AnimationOrder.Graph`,
+A diagram module gives its natural order through `DiagramModuleBase.NaturalOrder`, as `AnimationOrder.Graph`,
 `AnimationOrder.Messages` and `AnimationOrder.Landing` build it, so a type adds its order without a change to the expansion.
 
 ### Steps
@@ -806,7 +806,7 @@ shows the step's callouts and focus and the frame at the step before shows none 
 A callout, a group and a reason are overlays as the states' are: `AnimationStates` lowers each value a track shows to
 a `StateOverlay` of kind `Callout`, `Group` or `Because` and an `opacity` track that steps it, by an id such as
 `Orders~callout-0`, `Billing~group-0` or `Cron~because-0`. `AttentionDrawing` places them from the layout and the
-measurer, through `IAnimatedRenderer.Place`, and writes them after the module's drawing, in the root's coordinates.
+measurer, through `DiagramModuleBase.Place`, and writes them after the module's drawing, in the root's coordinates.
 The root's size and view box grow to hold them. `FocusLowering` multiplies the dim into each dimmed element's own
 `opacity`, one track per element, so both players and `FrameAt` read one opacity. The manifest's `view` and the
 stylesheet output's view group carry the view.
@@ -1313,7 +1313,7 @@ layout, `AnimationSweeps` lowers it, as `AnimationMessages` lowers a travel, to 
 - the task's own `opacity`, 0 until the playhead has passed its end, so its bar and its name show whole then.
 
 Each key falls where the playhead passes a task's start or end, linear between, so the dash grows at the playhead's
-pace. `GanttModule` gives the time scale and the bars through `ISweptRenderer`, and `GanttRenderer` draws each growth
+pace. `GanttModule` gives the time scale and the bars through `DiagramModuleBase.Sweep`, and `GanttRenderer` draws each growth
 after its bar, each copy after its name, and the playhead after the bars.
 
 A note brackets a gantt chart's rows right of it, as a sequence diagram's messages, and a timeline's periods or a
@@ -1349,7 +1349,7 @@ another type is `PropertyNotApplicable`.
 
 The model keeps a move as a `move` track per card, of the column it stands in. After the layout, `AnimationMoves` lowers
 the tracks, as `AnimationSweeps` lowers a sweep, along the `BoardGeometry` `KanbanModule` gives through
-`IBoardRenderer`:
+`DiagramModuleBase.Board`:
 
 - a `translate` track on each card whose place changes, from its place to its new one over each move;
 - per column and height it grows to, a copy of its rect at that height, such as `review~grow-0`, drawn over its rect and
@@ -1424,7 +1424,7 @@ lowers a sweep, to what both players draw:
 - the bar's own `opacity`, 1 while it holds its own value and 0 otherwise, and the growth's the other way, so a chart
   that ends on its data ends with the bar the still chart draws.
 
-`XyChartModule` gives each bar's baseline, far edge and scale through `IBarRenderer`, and `XyChartRenderer` draws each
+`XyChartModule` gives each bar's baseline, far edge and scale through `DiagramModuleBase.Bars`, and `XyChartRenderer` draws each
 growth after its bar and the pills after the plots. `XyChartAnimation`, `PieAnimation`, `RadarAnimation` and
 `QuadrantAnimation` build each type's targets, and `AnimationOrder.Entries` their natural order.
 

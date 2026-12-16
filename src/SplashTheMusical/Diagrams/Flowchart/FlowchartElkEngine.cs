@@ -1,5 +1,4 @@
-using System.Collections;
-using System.Diagnostics.CodeAnalysis;
+using System.Collections.ObjectModel;
 using System.Globalization;
 using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Dagre;
@@ -205,75 +204,29 @@ internal sealed partial class FlowchartElk
 	}
 
 	/// <summary>
-	/// The options of the glue's graph as the engine reads them, without a copy: the last value of each key, where a key
-	/// whose last value is null, which mermaid.js set to <c>undefined</c>, is left out.
+	/// The options of the glue's graph as the engine reads them: the last value of each key, in the order of those values,
+	/// where a key whose last value is null, which mermaid.js set to <c>undefined</c>, is left out.
 	/// </summary>
-	private sealed class ElkOptions(IReadOnlyList<KeyValuePair<string, string?>> options) : IReadOnlyDictionary<string, string>
+	private sealed class ElkOptions(IReadOnlyList<KeyValuePair<string, string?>> options) : ReadOnlyDictionary<string, string>(Engine(options))
 	{
-		public string this[string key] => TryGetValue(key, out var value) ? value : throw new KeyNotFoundException($"The option '{key}' is not set.");
-
-		public IEnumerable<string> Keys
+		private static Dictionary<string, string> Engine(IReadOnlyList<KeyValuePair<string, string?>> options)
 		{
-			get
-			{
-				foreach (var option in this)
-				{
-					yield return option.Key;
-				}
-			}
-		}
-
-		public IEnumerable<string> Values
-		{
-			get
-			{
-				foreach (var option in this)
-				{
-					yield return option.Value;
-				}
-			}
-		}
-
-		public int Count
-		{
-			get
-			{
-				var count = 0;
-				foreach (var _ in this)
-				{
-					count++;
-				}
-
-				return count;
-			}
-		}
-
-		public bool ContainsKey(string key) => TryGetValue(key, out _);
-
-		public bool TryGetValue(string key, [MaybeNullWhen(false)] out string value)
-		{
-			var last = LastIndexOf(key, options.Count);
-			value = last < 0 ? null : options[last].Value;
-			return value is not null;
-		}
-
-		public IEnumerator<KeyValuePair<string, string>> GetEnumerator()
-		{
+			var engine = new Dictionary<string, string>(StringComparer.Ordinal);
 			for (var i = 0; i < options.Count; i++)
 			{
 				var (key, value) = options[i];
-				if (value is not null && LastIndexOf(key, options.Count) == i)
+				if (value is not null && LastIndexOf(options, key) == i)
 				{
-					yield return new KeyValuePair<string, string>(key, value);
+					engine.Add(key, value);
 				}
 			}
+
+			return engine;
 		}
 
-		IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-
-		private int LastIndexOf(string key, int end)
+		private static int LastIndexOf(IReadOnlyList<KeyValuePair<string, string?>> options, string key)
 		{
-			for (var i = end - 1; i >= 0; i--)
+			for (var i = options.Count - 1; i >= 0; i--)
 			{
 				if (string.Equals(options[i].Key, key, StringComparison.Ordinal))
 				{

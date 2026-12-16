@@ -12,20 +12,22 @@ namespace SplashTheMusical.Diagrams.EventModeling;
 /// <see cref="EventModelingStyles"/>. The layout refuses the diagrams whose data text mermaid.js's measuring refuses,
 /// as <see cref="EventModelingText"/> says.
 /// </summary>
-public sealed class EventModelingModule : DiagramModule<EventModelingDocument, EventModelingLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class EventModelingModule : DiagramModule<EventModelingDocument, EventModelingLayout>
 {
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => EventModelingAnimation.Scope((EventModelingDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => EventModelingAnimation.Order(scope);
+	internal override AnimationScope AnimationScope(MermaidDocument document) => EventModelingAnimation.Scope((EventModelingDocument)document);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "build";
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => EventModelingAnimation.Order(scope);
 
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "build";
+
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		EventModelingAnimation.Target((EventModelingLayout)layout, element);
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => EventModelingAnimation.Place((EventModelingLayout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => EventModelingAnimation.Place((EventModelingLayout)layout, element);
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => EventModelingStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => EventModelingStyles.Rules(config);
 
 	public override string DiagramType => "eventmodeling";
 

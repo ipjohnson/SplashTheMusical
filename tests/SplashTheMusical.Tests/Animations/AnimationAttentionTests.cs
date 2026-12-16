@@ -355,7 +355,7 @@ public class AnimationAttentionTests
 	}
 
 	private static AnimationScope ScopeOf(string source) =>
-		((IAnimatedModule)new SplashTheMusical.Diagrams.Flowchart.FlowchartModule()).AnimationScope(Mermaid.Default.Parse(source));
+		new SplashTheMusical.Diagrams.Flowchart.FlowchartModule().AnimationScope(Mermaid.Default.Parse(source));
 
 	// The opacity of a track at the time, as a player reads it.
 	private static double Opacity(AnimationTrack track, TimeSpan time)

@@ -1,0 +1,99 @@
+using System.Text;
+using SplashTheMusical.Animations;
+using SplashTheMusical.Config;
+using SplashTheMusical.Rendering;
+
+namespace SplashTheMusical.Diagrams;
+
+/// <summary>
+/// The base of <see cref="DiagramModule{TDocument, TLayout}"/>. Its internal members are what the core's own modules give
+/// for animations, styles and strict styling. A module that overrides none of them answers with their defaults, which
+/// play no animation block, add no rules and drop no styling.
+/// </summary>
+public abstract class DiagramModuleBase : IDiagramModule
+{
+	public abstract string DiagramType { get; }
+
+	public abstract bool Detect(ReadOnlySpan<char> text);
+
+	public abstract MermaidDocument? ParseDocument(ReadOnlySpan<char> source, DiagramParseContext context);
+
+	public abstract void WriteDocument(MermaidDocument document, StringBuilder output);
+
+	public abstract DiagramLayout LayoutDocument(MermaidDocument document, DiagramRenderContext context);
+
+	public abstract void RenderDocument(MermaidDocument document, DiagramLayout layout, SvgWriter svg, DiagramRenderContext context);
+
+	/// <summary>
+	/// Whether an animation block can play on the module's diagrams. A module that sets it gives their scope with
+	/// <see cref="AnimationScope"/>, their natural order with <see cref="NaturalOrder"/> and <see cref="Auto"/>, and what
+	/// its renderer draws of each element with <see cref="Target"/> and <see cref="Place"/>.
+	/// </summary>
+	internal virtual bool Animated => false;
+
+	/// <summary>The elements of <paramref name="document"/> an animation's targets can name, in document order.</summary>
+	internal virtual AnimationScope AnimationScope(MermaidDocument document) => Animations.AnimationScope.None(document.DiagramType);
+
+	/// <summary>
+	/// The natural order of the elements of <paramref name="scope"/>, the scope of <paramref name="document"/>, which the
+	/// presets of an animation block expand along. <paramref name="from"/> is the source id of a node the order starts
+	/// from, or <c>null</c> for the diagram's roots.
+	/// </summary>
+	internal virtual AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => new([], []);
+
+	/// <summary>
+	/// The preset <c>auto</c> plays on <paramref name="document"/>: <c>walk</c>, <c>build</c>, <c>point</c> or
+	/// <c>flow</c>. When that preset has nothing to play on the diagram, <c>auto</c> plays <c>build</c>.
+	/// </summary>
+	internal virtual string Auto(MermaidDocument document, AnimationScope scope) => "build";
+
+	/// <summary>What the preset <c>point</c> rings on <paramref name="document"/>, or <c>null</c> when the type has nothing to pick.</summary>
+	internal virtual PointPick? Point(MermaidDocument document, AnimationScope scope) => null;
+
+	/// <summary>
+	/// The source ids of the nodes of the route the preset <c>flow</c> runs along, each linked to the next, or <c>null</c>
+	/// for every link of the diagram.
+	/// </summary>
+	internal virtual IReadOnlyList<string>? FlowPath(MermaidDocument document, AnimationScope scope) => null;
+
+	/// <summary>What the stylesheet output needs of <paramref name="element"/>, as <paramref name="layout"/> draws it.</summary>
+	internal virtual AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => new(null, null, null, 0);
+
+	/// <summary>
+	/// Where <paramref name="layout"/> draws <paramref name="element"/> in the root's coordinates, for a callout, a group,
+	/// a reason and a close focus, or <c>null</c> when it draws nothing of it.
+	/// </summary>
+	internal virtual AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => null;
+
+	/// <summary>Where <paramref name="layout"/> draws a gantt chart's times and tasks' bars, which a <c>sweep</c> runs along, or <c>null</c>.</summary>
+	internal virtual SweepGeometry? Sweep(DiagramLayout layout, DiagramRenderContext context) => null;
+
+	/// <summary>Where <paramref name="layout"/> draws a board's columns and cards, which a <c>move</c> moves, or <c>null</c>.</summary>
+	internal virtual BoardGeometry? Board(DiagramLayout layout, DiagramRenderContext context) => null;
+
+	/// <summary>Each bar <paramref name="layout"/> draws by its element's id, which a <c>grow</c> grows, or <c>null</c>.</summary>
+	internal virtual IReadOnlyDictionary<string, BarGeometry>? Bars(DiagramLayout layout) => null;
+
+	/// <summary>
+	/// Whether the source of <paramref name="document"/> may animate an edge without an <c>animation</c> block, as
+	/// mermaid.js's own syntax does, read without a layout, so a diagram that cannot is drawn once.
+	/// </summary>
+	internal virtual bool MayAnimateEdges(MermaidDocument document) => false;
+
+	/// <summary>The edges <paramref name="layout"/> draws that mermaid.js animates, or <c>null</c> when it animates none.</summary>
+	internal virtual EdgeAnimations? EdgeAnimations(DiagramLayout layout) => null;
+
+	/// <summary>
+	/// The rules of the type's <c>styles</c> function, which the stylesheet puts after the shared rules. They depend on
+	/// the config alone, so <see cref="MermaidStyles"/> writes them once for every diagram of the type and config. A
+	/// selector names the SVG's id with <see cref="CssSelector.SvgId"/>.
+	/// </summary>
+	internal virtual IReadOnlyList<CssRule> StyleRules(MermaidConfig config) => [];
+
+	/// <summary>
+	/// The document without the styling <paramref name="styler"/> drops, for <see cref="StrictStyling"/>, with each
+	/// dropped item given to <see cref="StrictStyler.Drop"/>. It never changes <paramref name="document"/>, and returns
+	/// it when nothing is dropped.
+	/// </summary>
+	internal virtual MermaidDocument Strip(MermaidDocument document, StrictStyler styler) => document;
+}
