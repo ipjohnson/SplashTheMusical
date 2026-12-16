@@ -1,7 +1,6 @@
 // Upstream: packages/mermaid/src/diagrams/timeline/timelineRenderer.ts
 // Upstream: packages/mermaid/src/diagrams/timeline/timelineRendererVertical.ts
 // Upstream: packages/mermaid/src/diagrams/timeline/svgDraw.js
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
@@ -69,7 +68,7 @@ internal static class TimelineRenderer
 			WriteTitle(layout.Title, svg);
 		}
 
-		var owners = layout.Nodes.Where(n => n.Kind != TimelineNodeKind.Event && n.Owner is not null).ToList();
+		var owners = layout.Nodes.FindAll(n => n.Kind != TimelineNodeKind.Event && n.Owner is not null);
 		if (states is not null && owners.Exists(n => states.Draws(n.Owner!)))
 		{
 			svg.StartElement("g");

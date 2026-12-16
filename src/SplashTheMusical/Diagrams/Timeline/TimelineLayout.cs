@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical.Diagrams.Timeline;
@@ -39,7 +38,22 @@ public sealed class TimelineLayout : DiagramLayout
 	internal int TitleAt { get; init; }
 
 	/// <summary>The nodes, in the order the SVG draws them.</summary>
-	internal IEnumerable<TimelineNode> Nodes => Parts.OfType<TimelineNode>();
+	internal List<TimelineNode> Nodes
+	{
+		get
+		{
+			var nodes = new List<TimelineNode>();
+			foreach (var part in Parts)
+			{
+				if (part is TimelineNode node)
+				{
+					nodes.Add(node);
+				}
+			}
+
+			return nodes;
+		}
+	}
 }
 
 /// <summary>A part of the drawing.</summary>

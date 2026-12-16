@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -40,12 +39,19 @@ internal static class TimelineAnimation
 	/// <summary>Each period a position, in the order they are drawn, and each section with its first period.</summary>
 	public static AnimationOrder Order(TimelineDocument document, AnimationScope scope)
 	{
-		var periods = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Node).ToList();
-		var positions = periods.Select(p => new List<ScopeElement> { p }).ToList();
+		var positions = new List<List<ScopeElement>>();
+		foreach (var element in scope.Elements)
+		{
+			if (element.Element.Kind == AnimationElementKind.Node)
+			{
+				positions.Add([element]);
+			}
+		}
+
 		var next = 0;
 		for (var i = 0; i < document.Sections.Count; i++)
 		{
-			if (scope.Elements.FirstOrDefault(e => e.Element.Id == SectionId(i)) is { } section && positions.Count > 0)
+			if (FirstWithId(scope.Elements, SectionId(i)) is { } section && positions.Count > 0)
 			{
 				positions[Math.Min(next, positions.Count - 1)].Add(section);
 			}
@@ -97,6 +103,32 @@ internal static class TimelineAnimation
 	/// </summary>
 	public static int Undrawn(TimelineDocument document) => document.Sections.Count > 0 ? document.Periods.Count : 0;
 
-	private static IEnumerable<TimelinePeriod> DrawnPeriods(TimelineDocument document) =>
-		document.Sections.Count > 0 ? document.Sections.SelectMany(s => s.Periods) : document.Periods;
+	private static List<TimelinePeriod> DrawnPeriods(TimelineDocument document)
+	{
+		if (document.Sections.Count == 0)
+		{
+			return document.Periods;
+		}
+
+		var periods = new List<TimelinePeriod>();
+		foreach (var section in document.Sections)
+		{
+			periods.AddRange(section.Periods);
+		}
+
+		return periods;
+	}
+
+	private static ScopeElement? FirstWithId(IReadOnlyList<ScopeElement> elements, string id)
+	{
+		foreach (var element in elements)
+		{
+			if (element.Element.Id == id)
+			{
+				return element;
+			}
+		}
+
+		return null;
+	}
 }

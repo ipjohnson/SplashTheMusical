@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/timeline/styles.js
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Rendering;
@@ -144,6 +143,14 @@ internal static class TimelineStyles
 			? CssDeclaration.FromTheme(property, Khroma.Rgba(Math.Round(r * Brightness), Math.Round(g * Brightness), Math.Round(b * Brightness), a))
 			: null;
 
-	private static CssStyleRule Rule(string[] selectors, params ReadOnlySpan<CssDeclaration?> declarations) =>
-		new([.. selectors.Select(CssSelector.Parse)], declarations);
+	private static CssStyleRule Rule(string[] selectors, params ReadOnlySpan<CssDeclaration?> declarations)
+	{
+		var parsed = new CssSelector[selectors.Length];
+		for (var i = 0; i < selectors.Length; i++)
+		{
+			parsed[i] = CssSelector.Parse(selectors[i]);
+		}
+
+		return new(parsed, declarations);
+	}
 }

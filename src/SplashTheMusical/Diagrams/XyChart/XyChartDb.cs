@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Diagrams.State;
 
 namespace SplashTheMusical.Diagrams.XyChart;
@@ -45,7 +44,13 @@ internal sealed class XyChartDb
 				case XyChartAxis { Axis: XyChartAxisKind.X } axis:
 					if (axis.Categories is { } categories)
 					{
-						db.XAxis = XyChartDbAxis.Band(db.XAxis.Title, [.. categories.Select(Trim)]);
+						var trimmed = new List<string>(categories.Count);
+						foreach (var category in categories)
+						{
+							trimmed.Add(Trim(category));
+						}
+
+						db.XAxis = XyChartDbAxis.Band(db.XAxis.Title, trimmed);
 						db._hasSetXAxis = true;
 					}
 					else if (axis.Range is { } range)

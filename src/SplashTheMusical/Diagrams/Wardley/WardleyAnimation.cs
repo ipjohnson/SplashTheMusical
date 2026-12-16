@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -72,8 +71,18 @@ internal static class WardleyAnimation
 	}
 
 	/// <summary>The line of a link or an evolve, which a travel runs along, or <c>null</c>.</summary>
-	public static WardleyLine? Line(WardleyLayout layout, string id) =>
-		Shapes(layout.Map).OfType<WardleyLine>().FirstOrDefault(l => l.Owner == id);
+	public static WardleyLine? Line(WardleyLayout layout, string id)
+	{
+		foreach (var shape in Shapes(layout.Map))
+		{
+			if (shape is WardleyLine line && line.Owner == id)
+			{
+				return line;
+			}
+		}
+
+		return null;
+	}
 
 	/// <summary>The path of a line as the renderer draws it, or <c>null</c> when an end is not a number.</summary>
 	public static string? PathData(WardleyLine line) =>
@@ -112,8 +121,18 @@ internal static class WardleyAnimation
 	}
 
 	/// <summary>The group of the node with the id.</summary>
-	public static WardleyGroup? Node(WardleyLayout layout, string id) =>
-		Shapes(layout.Map).OfType<WardleyGroup>().FirstOrDefault(g => g.NodeId == id);
+	public static WardleyGroup? Node(WardleyLayout layout, string id)
+	{
+		foreach (var shape in Shapes(layout.Map))
+		{
+			if (shape is WardleyGroup group && group.NodeId == id)
+			{
+				return group;
+			}
+		}
+
+		return null;
+	}
 
 	private static string N(double value) => JsNumber.ToString(value);
 }

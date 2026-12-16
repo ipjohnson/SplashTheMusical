@@ -1,6 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/cynefin/cynefinRenderer.ts
 // Upstream: packages/mermaid/src/diagrams/cynefin/cynefinDb.ts
-using System.Linq;
 using System.Text;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
@@ -76,7 +75,12 @@ internal static class CynefinLayoutStep
 		}
 
 		var domains = Domains(document);
-		var owners = CynefinAnimation.Items(document).ToDictionary(b => b.Domain, b => b.Items);
+		var owners = new Dictionary<CynefinDomain, List<(string Id, string Text)>>();
+		foreach (var (domain, blockItems, _) in CynefinAnimation.Items(document))
+		{
+			owners.Add(domain, blockItems);
+		}
+
 		var items = new List<CynefinItemDrawing>();
 		var font = new FontSpec(family, itemFontSize);
 		foreach (var domain in AllDomains)

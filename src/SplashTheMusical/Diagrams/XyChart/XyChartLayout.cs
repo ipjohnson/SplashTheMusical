@@ -5,7 +5,6 @@
 // Upstream: packages/mermaid/src/diagrams/xychart/chartBuilder/components/plot/barPlot.ts
 // Upstream: packages/mermaid/src/diagrams/xychart/chartBuilder/components/plot/linePlot.ts
 // Upstream: packages/mermaid/src/diagrams/xychart/xychartRenderer.ts
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Layout.Paths;
@@ -201,7 +200,12 @@ internal static class XyChartLayoutStep
 		var family = config.ThemeVariables?["fontFamily"] is { Kind: MermaidValueKind.String } f ? f.String : (config.FontFamily ?? "").TrimEnd(';');
 		var measure = new XyChartTextMeasure(measurer, family);
 		var theme = new Theme(config.ThemeVariables?["xyChart"]);
-		var palette = (theme.Get("plotColorPalette") ?? "").Split(',').Select(p => p.Trim()).ToArray();
+		var palette = (theme.Get("plotColorPalette") ?? "").Split(',');
+		for (var i = 0; i < palette.Length; i++)
+		{
+			palette[i] = palette[i].Trim();
+		}
+
 		var chart = new Chart
 		{
 			Width = c.Width ?? 700,
@@ -396,7 +400,7 @@ internal static class XyChartLayoutStep
 				sizes.Add(fontSize);
 			}
 
-			var size = sizes.Count == 0 ? double.PositiveInfinity : Math.Floor(sizes.Min());
+			var size = sizes.Count == 0 ? double.PositiveInfinity : Math.Floor(Smallest(sizes));
 			foreach (var (data, label) in items)
 			{
 				var x = outside ? data.X + data.Width + rightMargin : data.X + data.Width - rightMargin;
@@ -428,7 +432,7 @@ internal static class XyChartLayoutStep
 				sizes.Add(fontSize);
 			}
 
-			var size = sizes.Count == 0 ? double.PositiveInfinity : Math.Floor(sizes.Min());
+			var size = sizes.Count == 0 ? double.PositiveInfinity : Math.Floor(Smallest(sizes));
 			foreach (var (data, label) in items)
 			{
 				var y = outside ? data.Y - yOffset : data.Y + yOffset;
@@ -437,6 +441,21 @@ internal static class XyChartLayoutStep
 		}
 
 		return labels;
+	}
+
+	/// <summary>The smallest size, or NaN when a size is NaN.</summary>
+	private static double Smallest(List<double> sizes)
+	{
+		var smallest = sizes[0];
+		for (var i = 1; i < sizes.Count && !double.IsNaN(smallest); i++)
+		{
+			if (sizes[i] < smallest || double.IsNaN(sizes[i]))
+			{
+				smallest = sizes[i];
+			}
+		}
+
+		return smallest;
 	}
 
 	/// <summary>The chart config and data the components share.</summary>
@@ -544,7 +563,13 @@ internal static class XyChartLayoutStep
 			}
 
 			var fontSize = chart.LegendFontSize;
-			var text = measure.Max(_visible.Select(p => p.Data.Title), fontSize);
+			var titles = new string[_visible.Count];
+			for (var i = 0; i < _visible.Count; i++)
+			{
+				titles[i] = _visible[i].Data.Title;
+			}
+
+			var text = measure.Max(titles, fontSize);
 			var widthRequired = (chart.LegendPadding * 2) + MarkerSize + MarkerSpacing + text.Width;
 			var heightRequired = (chart.LegendPadding * 2) + (_visible.Count * fontSize) + ((_visible.Count - 1) * ItemSpacing);
 			if (widthRequired <= width && heightRequired <= height)

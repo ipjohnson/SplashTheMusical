@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -49,14 +48,42 @@ internal static class XyChartAnimation
 			}
 		}
 
-		IReadOnlyList<ScopeElement> Valued(double? value) => [.. valued.Where(v => v.Value == value).Select(v => v.Bar)];
+		IReadOnlyList<ScopeElement> Valued(double? value)
+		{
+			var matching = new List<ScopeElement>();
+			foreach (var (bar, number) in valued)
+			{
+				if (number == value)
+				{
+					matching.Add(bar);
+				}
+			}
+
+			return matching;
+		}
+
+		double? lowest = null;
+		double? highest = null;
+		foreach (var (_, number) in valued)
+		{
+			if (lowest is null || number < lowest)
+			{
+				lowest = number;
+			}
+
+			if (highest is null || number > highest)
+			{
+				highest = number;
+			}
+		}
+
 		return AnimationScope.Numbered(
 			"XY chart",
 			"bar",
 			Hint,
 			elements,
-			lowest: Valued(valued.Count > 0 ? valued.Min(v => v.Value) : null),
-			biggest: Valued(valued.Count > 0 ? valued.Max(v => v.Value) : null),
+			lowest: Valued(lowest),
+			biggest: Valued(highest),
 			values: values);
 	}
 
@@ -80,9 +107,12 @@ internal static class XyChartAnimation
 					continue;
 				}
 
-				foreach (var point in shape.Paths.SelectMany(p => p.Points))
+				foreach (var path in shape.Paths)
 				{
-					box = box.Add(point.X, point.Y);
+					foreach (var point in path.Points)
+					{
+						box = box.Add(point.X, point.Y);
+					}
 				}
 
 				foreach (var text in shape.Texts)

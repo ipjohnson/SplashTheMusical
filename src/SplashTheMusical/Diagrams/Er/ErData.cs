@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/er/erDb.ts
-using System.Linq;
 using SplashTheMusical.Diagrams.Flowchart;
 
 namespace SplashTheMusical.Diagrams.Er;
@@ -115,8 +114,15 @@ internal static class ErData
 		{
 			if (db.Class(name) is { } definition)
 			{
-				styles.AddRange(definition.Styles.Select(s => s.Trim()));
-				styles.AddRange(definition.TextStyles.Select(s => s.Trim()));
+				foreach (var style in definition.Styles)
+				{
+					styles.Add(style.Trim());
+				}
+
+				foreach (var style in definition.TextStyles)
+				{
+					styles.Add(style.Trim());
+				}
 			}
 		}
 

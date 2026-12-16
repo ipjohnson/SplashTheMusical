@@ -1,5 +1,5 @@
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/erBox.ts
-using System.Linq;
+using System.Text;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Rough;
 using SplashTheMusical.Rendering.Shapes;
@@ -236,7 +236,13 @@ internal static class ErBox
 		ShapeElement Divider(double x1, double y1, double x2, double y2)
 		{
 			var points = LineToPolygon(x1, y1, x2, y2, 0.0001);
-			return new() { Kind = ShapeElementKind.Polygon, Class = "divider", Rough = true, Points = points, Drawable = RoughGenerator.Polygon([.. points.Select(p => new RoughPoint(p.X, p.Y))], options) };
+			var roughPoints = new RoughPoint[points.Length];
+			for (var i = 0; i < points.Length; i++)
+			{
+				roughPoints[i] = new RoughPoint(points[i].X, points[i].Y);
+			}
+
+			return new() { Kind = ShapeElementKind.Polygon, Class = "divider", Rough = true, Points = points, Drawable = RoughGenerator.Polygon(roughPoints, options) };
 		}
 
 		elements.Add(Divider(x, nameLine, w + x, nameLine));
@@ -392,7 +398,16 @@ internal static class ErBox
 		if (html)
 		{
 			var lines = FlowchartLabelText.Lines(escaped, FlowchartLabelType.Markdown, true, measure.MarkdownAutoWrap);
-			List<List<LabelRun>> flat = [[new LabelRun(string.Concat(lines.SelectMany(line => line).Select(run => run.Text)), false, false)]];
+			var joined = new StringBuilder();
+			foreach (var line in lines)
+			{
+				foreach (var run in line)
+				{
+					joined.Append(run.Text);
+				}
+			}
+
+			List<List<LabelRun>> flat = [[new LabelRun(joined.ToString(), false, false)]];
 			var box = FlowchartLabelText.Measure(flat, measure.Font, double.PositiveInfinity, 0, true);
 			box.AlignStart = true;
 			return box;
@@ -401,7 +416,13 @@ internal static class ErBox
 		var svgLines = FlowchartLabels.SvgLines(escaped, FlowchartLabelType.Markdown);
 		if (svgLines.Count > 0)
 		{
-			svgLines[0] = [new LabelRun(string.Concat(svgLines[0].Select(run => run.Text)), false, false)];
+			var joined = new StringBuilder();
+			foreach (var run in svgLines[0])
+			{
+				joined.Append(run.Text);
+			}
+
+			svgLines[0] = [new LabelRun(joined.ToString(), false, false)];
 		}
 
 		var svgBox = FlowchartLabelText.MeasureSvg(svgLines, measure.Font, double.PositiveInfinity, 0, false);

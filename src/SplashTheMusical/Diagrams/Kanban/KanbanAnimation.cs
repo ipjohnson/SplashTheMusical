@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -57,7 +56,18 @@ internal static class KanbanAnimation
 			stack?.Add(card);
 		}
 
-		var busiest = columns.Count == 0 ? null : columns.MaxBy(c => cards[c.Element.Id].Count);
+		ScopeElement? busiest = null;
+		var most = 0;
+		foreach (var column in columns)
+		{
+			var count = cards[column.Element.Id].Count;
+			if (busiest is null || count > most)
+			{
+				busiest = column;
+				most = count;
+			}
+		}
+
 		return AnimationScope.Graph(
 			"kanban board",
 			elements,
@@ -79,8 +89,11 @@ internal static class KanbanAnimation
 		foreach (var column in board.Columns)
 		{
 			var cards = board.Cards[column.Element.Id];
-			positions.Add([column, .. cards.Take(1)]);
-			positions.AddRange(cards.Skip(1).Select(c => new List<ScopeElement> { c }));
+			positions.Add(cards.Count > 0 ? [column, cards[0]] : [column]);
+			for (var i = 1; i < cards.Count; i++)
+			{
+				positions.Add([cards[i]]);
+			}
 		}
 
 		return new AnimationOrder([.. positions], []);
@@ -94,14 +107,23 @@ internal static class KanbanAnimation
 	{
 		if (element.Kind == AnimationElementKind.Group)
 		{
-			return layout.Sections.FirstOrDefault(s => s.Id == element.Id) is { } section
+			return SectionWithId(layout, element.Id) is { } section
 				? new AttentionPlace(
 					new ShapeBounds(section.X, section.Y, section.X + section.Width, section.Y + section.Height),
 					new ShapeBounds(section.X, section.Y, section.X + section.Width, layout.CardsTop))
 				: null;
 		}
 
-		var card = layout.Cards.FirstOrDefault(c => c.Id == element.Id);
+		KanbanCardDrawing? card = null;
+		foreach (var drawn in layout.Cards)
+		{
+			if (drawn.Id == element.Id)
+			{
+				card = drawn;
+				break;
+			}
+		}
+
 		if (card is null)
 		{
 			return null;
@@ -109,6 +131,19 @@ internal static class KanbanAnimation
 
 		var box = new ShapeBounds(card.X - (card.Width / 2), card.Y - (card.Height / 2), card.X + (card.Width / 2), card.Y + (card.Height / 2));
 		return new AttentionPlace(box, box);
+	}
+
+	private static KanbanSectionDrawing? SectionWithId(KanbanLayout layout, string id)
+	{
+		foreach (var section in layout.Sections)
+		{
+			if (section.Id == id)
+			{
+				return section;
+			}
+		}
+
+		return null;
 	}
 
 	/// <summary>The board as the layout draws it, for <c>move</c>.</summary>
@@ -127,7 +162,12 @@ internal static class KanbanAnimation
 		}
 
 		var cards = new Dictionary<string, BoardCard>(StringComparer.Ordinal);
-		var stacks = columns.ToDictionary(c => c.Id, _ => new List<string>(), StringComparer.Ordinal);
+		var stacks = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+		foreach (var column in columns)
+		{
+			stacks.Add(column.Id, []);
+		}
+
 		foreach (var card in layout.Cards)
 		{
 			if (stacks.TryGetValue(card.Column, out var stack) && cards.TryAdd(card.Id, new BoardCard(card.X, card.Y, card.Stack)))
@@ -138,10 +178,16 @@ internal static class KanbanAnimation
 
 		var extra = layout.TitleExtra;
 		var bottom = layout.ViewBox is { } view ? view.Y + view.Height : 0;
+		var stackLists = new Dictionary<string, IReadOnlyList<string>>(stacks.Count, StringComparer.Ordinal);
+		foreach (var (id, stack) in stacks)
+		{
+			stackLists.Add(id, stack);
+		}
+
 		return new BoardGeometry(
 			columns,
 			cards,
-			stacks.ToDictionary(s => s.Key, s => (IReadOnlyList<string>)s.Value, StringComparer.Ordinal),
+			stackLists,
 			KanbanLayoutStep.CardGap,
 			stack => KanbanLayoutStep.ColumnHeight(stack, extra),
 			bottom,
