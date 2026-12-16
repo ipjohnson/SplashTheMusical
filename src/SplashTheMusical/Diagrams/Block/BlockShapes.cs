@@ -1,6 +1,5 @@
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/composite.ts
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/blockArrow.ts
-using System.Linq;
 using SplashTheMusical.Rendering.Shapes;
 
 namespace SplashTheMusical.Diagrams.Block;
@@ -92,7 +91,16 @@ internal static class BlockShapes
 			}
 		}
 
-		var key = string.Join('|', DirectionOrder.Where(set.Contains));
+		var present = new List<string>(DirectionOrder.Length);
+		foreach (var direction in DirectionOrder)
+		{
+			if (set.Contains(direction))
+			{
+				present.Add(direction);
+			}
+		}
+
+		var key = string.Join('|', present);
 		var p = nodePadding / 2;
 		var h = labelHeight + (4 * p);
 		var m = h / 2;

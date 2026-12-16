@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/ishikawa/ishikawaRenderer.ts
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
@@ -135,10 +134,16 @@ internal static class IshikawaRenderer
 		}
 
 		var rings = new List<(string Id, IshikawaBox Box)> { (layout.IdOf(drawing.Head.Node), drawing.Head.Box) };
-		foreach (var branch in drawing.Pairs.SelectMany(p => p.Branches))
+		foreach (var pair in drawing.Pairs)
 		{
-			rings.Add((layout.IdOf(branch.Node), branch.LabelBox));
-			rings.AddRange(branch.Bones.Select(b => (layout.IdOf(b.Node), b.Label.Box)));
+			foreach (var branch in pair.Branches)
+			{
+				rings.Add((layout.IdOf(branch.Node), branch.LabelBox));
+				foreach (var bone in branch.Bones)
+				{
+					rings.Add((layout.IdOf(bone.Node), bone.Label.Box));
+				}
+			}
 		}
 
 		if (!rings.Exists(r => states.Draws(r.Id)))

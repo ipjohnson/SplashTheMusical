@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/block/styles.ts
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Rendering;
@@ -86,7 +85,13 @@ internal static class BlockStyles
 	public static List<StyleClass> Classes(BlockDb db)
 	{
 		ArgumentNullException.ThrowIfNull(db);
-		return [.. db.Classes.Values.Select(c => new StyleClass(c.Id, c.Styles, c.TextStyles))];
+		var classes = new List<StyleClass>();
+		foreach (var c in db.Classes.Values)
+		{
+			classes.Add(new StyleClass(c.Id, c.Styles, c.TextStyles));
+		}
+
+		return classes;
 	}
 
 	/// <summary>
@@ -100,7 +105,7 @@ internal static class BlockStyles
 			return;
 		}
 
-		var look = config.Look is { Length: > 0 } name && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-') ? name : "classic";
+		var look = config.Look is { Length: > 0 } name && IsLookName(name) ? name : "classic";
 		var fills = backgrounds is { Kind: MermaidValueKind.Sequence } list && list.Items.Count > 0 ? list.Items : null;
 		var palette = borders.Items;
 		for (var i = 0; i < palette.Count; i++)
@@ -125,6 +130,27 @@ internal static class BlockStyles
 		}
 	}
 
-	private static CssStyleRule Rule(string[] selectors, params ReadOnlySpan<CssDeclaration?> declarations) =>
-		new([.. selectors.Select(CssSelector.Parse)], declarations);
+	private static bool IsLookName(string name)
+	{
+		foreach (var c in name)
+		{
+			if (!char.IsAsciiLetterOrDigit(c) && c is not ('_' or '-'))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	private static CssStyleRule Rule(string[] selectors, params ReadOnlySpan<CssDeclaration?> declarations)
+	{
+		var parsed = new CssSelector[selectors.Length];
+		for (var i = 0; i < selectors.Length; i++)
+		{
+			parsed[i] = CssSelector.Parse(selectors[i]);
+		}
+
+		return new(parsed, declarations);
+	}
 }

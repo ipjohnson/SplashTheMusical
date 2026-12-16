@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -22,7 +21,12 @@ internal static class RadarAnimation
 	public static AnimationScope Scope(RadarDocument document)
 	{
 		var axes = document.Axes.Count;
-		var values = document.Curves.Select(c => RadarDb.Values(document, c)).ToArray();
+		var values = new double[document.Curves.Count][];
+		for (var i = 0; i < values.Length; i++)
+		{
+			values[i] = RadarDb.Values(document, document.Curves[i]);
+		}
+
 		var max = document.Max ?? RadarLayoutStep.CurvesMax(values);
 		var min = document.Min ?? 0;
 		var elements = new List<(string, ScopeElement)>();
@@ -40,7 +44,12 @@ internal static class RadarAnimation
 
 			// The area between neighbouring axes is half the product of their radii and the sine of the angle between them,
 			// which every pair shares, so the sum of the products ranks the curves.
-			var radii = values[i].Select(v => RadarLayoutStep.RelativeRadius(v, min, max, 1)).ToArray();
+			var radii = new double[values[i].Length];
+			for (var k = 0; k < radii.Length; k++)
+			{
+				radii[k] = RadarLayoutStep.RelativeRadius(values[i][k], min, max, 1);
+			}
+
 			var area = 0.0;
 			for (var k = 0; k < radii.Length; k++)
 			{
@@ -54,14 +63,35 @@ internal static class RadarAnimation
 			}
 		}
 
-		IReadOnlyList<ScopeElement> Sized(double? area) => [.. areas.Where(a => a.Area == area).Select(a => a.Curve)];
+		IReadOnlyList<ScopeElement> Sized(double? area)
+		{
+			var sized = new List<ScopeElement>();
+			foreach (var (curve, value) in areas)
+			{
+				if (value == area)
+				{
+					sized.Add(curve);
+				}
+			}
+
+			return sized;
+		}
+
+		double? lowest = null;
+		double? biggest = null;
+		foreach (var (_, value) in areas)
+		{
+			lowest = lowest is { } low && low <= value ? low : value;
+			biggest = biggest is { } high && high >= value ? high : value;
+		}
+
 		return AnimationScope.Numbered(
 			"radar chart",
 			"curve",
 			Hint,
 			elements,
-			lowest: Sized(areas.Count > 0 ? areas.Min(a => a.Area) : null),
-			biggest: Sized(areas.Count > 0 ? areas.Max(a => a.Area) : null));
+			lowest: Sized(lowest),
+			biggest: Sized(biggest));
 	}
 
 	/// <summary>The box of a curve's points in the root's coordinates.</summary>

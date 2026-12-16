@@ -1,7 +1,6 @@
 // Upstream: packages/mermaid/src/diagrams/treemap/renderer.ts
 using System.Buffers;
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Paths;
@@ -247,7 +246,16 @@ internal static class TreemapLayoutStep
 		var classes = new List<StyleClass>();
 		foreach (var (name, styles) in ClassStyles(document))
 		{
-			classes.Add(new StyleClass(name, styles, [.. styles.Where(IsLabelStyle)]));
+			var labelStyles = new List<string>();
+			foreach (var style in styles)
+			{
+				if (IsLabelStyle(style))
+				{
+					labelStyles.Add(style);
+				}
+			}
+
+			classes.Add(new StyleClass(name, styles, labelStyles));
 		}
 
 		return classes;
@@ -344,8 +352,24 @@ internal static class TreemapLayoutStep
 	}
 
 	/// <summary>Label styles without their <c>font-size</c>, which d3's <c>style("font-size", ...)</c> replaces.</summary>
-	private static string WithoutFontSize(string labelStyles) =>
-		labelStyles.Length == 0 ? labelStyles : string.Join(';', labelStyles.Split(';').Where(s => s.Split(':')[0].Trim() != "font-size"));
+	private static string WithoutFontSize(string labelStyles)
+	{
+		if (labelStyles.Length == 0)
+		{
+			return labelStyles;
+		}
+
+		var kept = new List<string>();
+		foreach (var style in labelStyles.Split(';'))
+		{
+			if (style.Split(':')[0].Trim() != "font-size")
+			{
+				kept.Add(style);
+			}
+		}
+
+		return string.Join(';', kept);
+	}
 
 	/// <summary><c>isLabelStyle</c> of <c>handDrawnShapeStyles.ts</c>.</summary>
 	private static bool IsLabelStyle(string key) => key is "color" or "font-size" or "font-family" or "font-weight" or "font-style"
@@ -552,7 +576,15 @@ internal static class TreemapLayoutStep
 			}
 
 			var declarations = FlowchartStyles.Declarations(styles, important, colorAsFill);
-			return declarations.Any(d => d is not null) ? Add(key, declarations) : null;
+			foreach (var declaration in declarations)
+			{
+				if (declaration is not null)
+				{
+					return Add(key, declarations);
+				}
+			}
+
+			return null;
 		}
 
 		/// <summary>A leaf text's style: its font size and the label colour, then the label styles of its class.</summary>
