@@ -12,12 +12,6 @@ internal readonly record struct RolePaint(string Color, string On);
 /// <summary>The base colours of the four roles a look gives, as <c>#rrggbb</c>.</summary>
 internal readonly record struct RoleColors(string Ok, string Fail, string Warn, string Info);
 
-/// <summary>A look that gives the roles' base colours, as STM's own looks and the colour scheme looks do.</summary>
-internal interface ILookRoles
-{
-	RoleColors Roles { get; }
-}
-
 /// <summary>
 /// The colours the state actions draw in, from the theme and the look. Each role's colour is the look's colour of
 /// <c>done</c>, <c>blocked</c> and <c>active</c> for ok, fail and info, or a default, moved towards black or white until
@@ -72,12 +66,18 @@ internal sealed class AnimationRoles
 	public RolePaint Of(AnimationRole? role) => role is { } named ? this[named] : Neutral;
 
 	/// <param name="themeVariables">The theme variables of the render's config.</param>
-	/// <param name="look">The render's look, whose <see cref="ILookRoles"/> gives the base colours.</param>
+	/// <param name="look">The render's look, whose roles give the base colours when it is a <see cref="StmLook"/> or a <see cref="ColorSchemeLook"/>.</param>
 	public static AnimationRoles From(MermaidValue? themeVariables, IDiagramLook? look)
 	{
 		var background = Opaque(Variable(themeVariables, "background"), SchemeColor.White);
 		var dark = background.Luminance < 0.18;
-		var colors = (look as ILookRoles)?.Roles ?? (dark ? Brighter(Light) : Light);
+		RoleColors? own = look switch
+		{
+			StmLook stm => stm.Roles,
+			ColorSchemeLook scheme => scheme.Roles,
+			_ => null,
+		};
+		var colors = own ?? (dark ? Brighter(Light) : Light);
 		var text = Opaque(Variable(themeVariables, "primaryTextColor") ?? Variable(themeVariables, "textColor"), dark ? SchemeColor.White : SchemeColor.Black);
 		var line = Opaque(Variable(themeVariables, "lineColor"), text);
 		RolePaint[] roles =

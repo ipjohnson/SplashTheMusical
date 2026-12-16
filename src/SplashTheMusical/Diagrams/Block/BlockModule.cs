@@ -10,21 +10,23 @@ namespace SplashTheMusical.Diagrams.Block;
 /// <see cref="BlockLayoutStep"/> places the blocks on mermaid.js's grid of columns, whatever the <c>layout</c> config
 /// names, and <see cref="Flowchart.FlowchartRenderer"/> draws them with the shapes of the flowchart.
 /// </summary>
-public sealed class BlockModule : DiagramModule<BlockDocument, BlockLayout>, IDiagramStyles, IStrictStylingModule, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class BlockModule : DiagramModule<BlockDocument, BlockLayout>
 {
 	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
 	internal static BlockModule Instance { get; } = new();
 
-	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => BlockStrict.Strip((BlockDocument)document, styler);
+	internal override MermaidDocument Strip(MermaidDocument document, StrictStyler styler) => BlockStrict.Strip((BlockDocument)document, styler);
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => BlockStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => BlockStyles.Rules(config);
 
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => BlockAnimation.Scope((BlockDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
+	internal override AnimationScope AnimationScope(MermaidDocument document) => BlockAnimation.Scope((BlockDocument)document);
+
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
 		AnimationOrder.Graph(scope, scope.Children, from);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "walk";
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "walk";
 
 	public override string DiagramType => "block";
 
@@ -68,13 +70,13 @@ public sealed class BlockModule : DiagramModule<BlockDocument, BlockLayout>, IDi
 	}
 
 	/// <remarks>A block has the theme's <c>mainBkg</c> and <c>nodeBorder</c>, a composite block its cluster colours, and an edge its path.</remarks>
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
 	{
 		var block = (BlockLayout)layout;
 		return Flowchart.FlowchartRenderer.TargetOf(block.Root, block.Style, BlockAnimation.Drawn(block, element, asNode: false));
 	}
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element)
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element)
 	{
 		var block = (BlockLayout)layout;
 		return Flowchart.FlowchartRenderer.PlaceOf(block.Root, BlockAnimation.Drawn(block, element, asNode: true), 0, 0);

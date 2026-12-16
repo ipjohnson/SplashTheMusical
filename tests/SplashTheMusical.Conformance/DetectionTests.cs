@@ -103,13 +103,13 @@ public class DetectionTests
 
 		public bool Detect(ReadOnlySpan<char> text) => text.StartsWith("zenuml", StringComparison.Ordinal);
 
-		public MermaidDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context) => throw new NotSupportedException();
+		public MermaidDocument? ParseDocument(ReadOnlySpan<char> source, DiagramParseContext context) => throw new NotSupportedException();
 
-		public void Write(MermaidDocument document, StringBuilder output) => throw new NotSupportedException();
+		public void WriteDocument(MermaidDocument document, StringBuilder output) => throw new NotSupportedException();
 
-		public DiagramLayout Layout(MermaidDocument document, DiagramRenderContext context) => throw new NotSupportedException();
+		public DiagramLayout LayoutDocument(MermaidDocument document, DiagramRenderContext context) => throw new NotSupportedException();
 
-		public void Render(MermaidDocument document, DiagramLayout layout, SvgWriter svg, DiagramRenderContext context) =>
+		public void RenderDocument(MermaidDocument document, DiagramLayout layout, SvgWriter svg, DiagramRenderContext context) =>
 			throw new NotSupportedException();
 	}
 }

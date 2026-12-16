@@ -11,26 +11,28 @@ namespace SplashTheMusical.Diagrams.Wardley;
 /// <c>wardleyRenderer.ts</c>. A Wardley map has no styles of its own, because <c>draw</c> removes mermaid.js's
 /// stylesheet and colours every shape with attributes.
 /// </summary>
-public sealed class WardleyModule : DiagramModule<WardleyDocument, WardleyLayout>, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class WardleyModule : DiagramModule<WardleyDocument, WardleyLayout>
 {
 	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
 	internal static WardleyModule Instance { get; } = new();
 
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => WardleyAnimation.Scope((WardleyDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
+	internal override AnimationScope AnimationScope(MermaidDocument document) => WardleyAnimation.Scope((WardleyDocument)document);
+
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
 		AnimationOrder.Graph(scope, scope.Children, from);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "flow";
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "flow";
 
 	/// <remarks>The longest chain of links, from a node no link enters.</remarks>
-	IReadOnlyList<string>? IAnimationOrder.FlowPath(MermaidDocument document, AnimationScope scope) =>
+	internal override IReadOnlyList<string>? FlowPath(MermaidDocument document, AnimationScope scope) =>
 		AnimationOrder.LongestPath(scope) is { Count: >= 2 } path ? path : null;
 
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		WardleyAnimation.Target((WardleyLayout)layout, element);
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => WardleyAnimation.Place((WardleyLayout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => WardleyAnimation.Place((WardleyLayout)layout, element);
 
 	public override string DiagramType => "wardley";
 

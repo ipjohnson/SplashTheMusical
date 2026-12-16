@@ -194,7 +194,7 @@ public class AnimationTourTests
 	/// The ids of the elements at full opacity at each step's end, in order and joined by spaces, from the opacity the
 	/// lowered tracks give, which <see cref="AnimatedSvg.FrameAt"/> draws.
 	/// </summary>
-	private static List<string> LitAtEachStepsEnd(string source, IAnimatedModule module)
+	private static List<string> LitAtEachStepsEnd(string source, SplashTheMusical.Diagrams.DiagramModuleBase module)
 	{
 		var animation = Mermaid.Default.Parse(source).Animation!;
 		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
@@ -208,7 +208,7 @@ public class AnimationTourTests
 	}
 
 	/// <summary>The ids of the elements at full opacity at <paramref name="time"/>, in order and joined by spaces.</summary>
-	private static string LitAt(string source, IAnimatedModule module, TimeSpan time)
+	private static string LitAt(string source, SplashTheMusical.Diagrams.DiagramModuleBase module, TimeSpan time)
 	{
 		var scope = ScopeOf(source, module);
 		var lowered = AnimationStates.Lower(Mermaid.Default.Parse(source).Animation!, scope).Lowered;
@@ -228,7 +228,7 @@ public class AnimationTourTests
 		Dimmed(animated.FrameAtStep(steps - 1)).Should().Be(0);
 	}
 
-	private static AnimationScope ScopeOf(string source, IAnimatedModule module) => module.AnimationScope(Mermaid.Default.Parse(source));
+	private static AnimationScope ScopeOf(string source, SplashTheMusical.Diagrams.DiagramModuleBase module) => module.AnimationScope(Mermaid.Default.Parse(source));
 
 	private static double OpacityAt(DiagramAnimation lowered, AnimationElement element, TimeSpan time)
 	{

@@ -26,13 +26,6 @@ internal sealed record SweepBar(double X, double Y, double Width, double Height,
 /// </summary>
 internal sealed record SweepGeometry(Func<double, double> X, double Top, double Bottom, IReadOnlyDictionary<string, SweepBar> Bars);
 
-/// <summary>A module whose layout a <c>sweep</c> runs along.</summary>
-internal interface ISweptRenderer
-{
-	/// <summary>Where <paramref name="layout"/> draws the plan's times and the tasks' bars.</summary>
-	SweepGeometry Sweep(Diagrams.DiagramLayout layout, Diagrams.DiagramRenderContext context);
-}
-
 /// <summary>
 /// The lowering of a <c>sweep</c> track after the layout, to what both players draw: a playhead, a line down the chart
 /// that a translate track moves along the axis, and for each task a growth of its bar, a thick line along it that a dash

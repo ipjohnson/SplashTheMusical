@@ -86,11 +86,11 @@ internal static class ElkDrawing
 
 	/// <summary>A module that lays out from <paramref name="layout"/> and does the rest as <paramref name="inner"/> does.</summary>
 	private sealed class RecordedModule<TDocument, TLayout>(DiagramModule<TDocument, TLayout> inner, Func<TDocument, DiagramRenderContext, TLayout> layout)
-		: DiagramModule<TDocument, TLayout>, IDiagramStyles
+		: DiagramModule<TDocument, TLayout>
 		where TDocument : MermaidDocument
 		where TLayout : DiagramLayout
 	{
-		IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => ((IDiagramStyles)inner).StyleRules(config);
+		internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => inner.StyleRules(config);
 
 		public override string DiagramType => inner.DiagramType;
 

@@ -11,18 +11,20 @@ namespace SplashTheMusical.Diagrams.Sequence;
 /// <see cref="SequenceWriter"/>, the layout of <see cref="SequenceLayoutStep"/> and the renderer of
 /// <see cref="SequenceRenderer"/>.
 /// </summary>
-public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLayout>
 {
 	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
 	internal static SequenceModule Instance { get; } = new();
 
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => Animations.AnimationScope.Of((SequenceDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Messages(scope);
+	internal override AnimationScope AnimationScope(MermaidDocument document) => Animations.AnimationScope.Of((SequenceDocument)document);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "walk";
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Messages(scope);
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => SequenceStyles.Rules(config);
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "walk";
+
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => SequenceStyles.Rules(config);
 
 	public override string DiagramType => "sequence";
 
@@ -55,7 +57,7 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 	/// message, <c>msg:n</c>, is the <c>n</c>th message the layout places, in the theme's <c>signalColor</c>, along its
 	/// line or its self loop.
 	/// </remarks>
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
 	{
 		var sequence = (SequenceLayout)layout;
 		switch (element.Kind)
@@ -88,7 +90,7 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 	/// A participant is its column, from its top box to its bottom box, anchored at its top box. A message is its line
 	/// and its text, anchored at the middle of its line. A note and an activation are their rectangle.
 	/// </remarks>
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element)
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element)
 	{
 		var sequence = (SequenceLayout)layout;
 		if (element.Kind == AnimationElementKind.Note)

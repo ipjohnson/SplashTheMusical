@@ -69,7 +69,7 @@ public class AnimationAutoTests
 	[VerifyTest]
 	public void TheTableHoldsEveryTypeThatAnimates()
 	{
-		var animated = Mermaid.CoreModules.Where(m => m is IAnimationOrder).Select(m => m.DiagramType).ToHashSet();
+		var animated = Mermaid.CoreModules.Where(m => m is SplashTheMusical.Diagrams.DiagramModuleBase { Animated: true }).Select(m => m.DiagramType).ToHashSet();
 		var held = Table.Select(row => Mermaid.Default.Parse(Source("auto", row.Case)).DiagramType).ToHashSet();
 
 		VerifyEquivalent(held, animated);

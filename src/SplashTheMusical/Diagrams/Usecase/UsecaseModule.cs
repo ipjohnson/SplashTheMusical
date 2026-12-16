@@ -11,28 +11,30 @@ namespace SplashTheMusical.Diagrams.Usecase;
 /// <see cref="UsecaseWriter"/>. <see cref="UsecaseLayoutStep"/> lays it out with the engine
 /// <see cref="GraphLayoutChoice"/> picks, as flowchart does, and <see cref="FlowchartRenderer"/> draws it.
 /// </summary>
-public sealed class UsecaseModule : DiagramModule<UsecaseDocument, UsecaseLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class UsecaseModule : DiagramModule<UsecaseDocument, UsecaseLayout>
 {
 	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
 	internal static UsecaseModule Instance { get; } = new();
 
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => UsecaseAnimation.Scope((UsecaseDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
+	internal override AnimationScope AnimationScope(MermaidDocument document) => UsecaseAnimation.Scope((UsecaseDocument)document);
+
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
 		AnimationOrder.Graph(scope, scope.Children, from);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "walk";
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "walk";
 
 	/// <remarks>An actor or a use case has the theme's <c>mainBkg</c> and <c>nodeBorder</c>, a boundary its boundary colours, and a relationship its path.</remarks>
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		UsecaseAnimation.Target((UsecaseLayout)layout, context.Config, element);
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) =>
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) =>
 		FlowchartRenderer.PlaceOf(((UsecaseLayout)layout).Root, element, 0, 0);
 
 	public override string DiagramType => "usecase";
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => UsecaseStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => UsecaseStyles.Rules(config);
 
 	public override bool Detect(ReadOnlySpan<char> text) =>
 		text.StartsWith("usecase-beta", StringComparison.Ordinal)

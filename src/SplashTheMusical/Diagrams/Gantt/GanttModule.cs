@@ -10,25 +10,27 @@ namespace SplashTheMusical.Diagrams.Gantt;
 /// <c>ganttDetector.ts</c>, the parser of <see cref="GanttParser"/>, the writer of <see cref="GanttWriter"/> and the
 /// dates of <see cref="GanttDb"/>, the layout of <see cref="GanttLayoutStep"/> and the renderer of <see cref="GanttRenderer"/>.
 /// </summary>
-public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer, ISweptRenderer
+public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
 {
 	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
 	internal static GanttModule Instance { get; } = new();
 
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => GanttAnimation.Scope((GanttDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => GanttAnimation.Order((GanttDocument)document, scope);
+	internal override AnimationScope AnimationScope(MermaidDocument document) => GanttAnimation.Scope((GanttDocument)document);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "walk";
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => GanttAnimation.Order((GanttDocument)document, scope);
+
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "walk";
 
 	/// <remarks>A task has its bar's fill and border, as its classes give them in the theme. A section has neither.</remarks>
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		Bar((GanttLayout)layout, element) is { } bar
 			? new(GanttAnimation.Fill(bar.Task, context.Config), GanttAnimation.Stroke(bar.Task, context.Config), null)
 			: default;
 
 	/// <remarks>A task is its bar, and a section its title.</remarks>
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element)
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element)
 	{
 		var gantt = (GanttLayout)layout;
 		if (Bar(gantt, element) is { } bar)
@@ -46,7 +48,7 @@ public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>, IDi
 		return null;
 	}
 
-	SweepGeometry ISweptRenderer.Sweep(DiagramLayout layout, DiagramRenderContext context)
+	internal override SweepGeometry Sweep(DiagramLayout layout, DiagramRenderContext context)
 	{
 		var gantt = (GanttLayout)layout;
 		var bars = new Dictionary<string, SweepBar>(StringComparer.Ordinal);
@@ -83,7 +85,7 @@ public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>, IDi
 		return null;
 	}
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => GanttStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => GanttStyles.Rules(config);
 
 	public override string DiagramType => "gantt";
 

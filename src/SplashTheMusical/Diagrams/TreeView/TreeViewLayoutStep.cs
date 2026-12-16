@@ -19,7 +19,7 @@ namespace SplashTheMusical.Diagrams.TreeView;
 /// mermaid.js measures a label with <c>getBBox</c> before it places it. Chromium gives an SVG text the box of its line,
 /// the font's ascent and descent each rounded to whole pixels about the baseline <c>dominant-baseline: middle</c> sets,
 /// widened to 64ths of a pixel, united with the box of the glyphs' outlines. <see cref="Box"/> computes it, with the
-/// outlines the measurer knows through <see cref="ITextInkMeasurer"/>.
+/// outlines the measurer knows through <see cref="FontTableTextMeasurer"/>.
 /// </remarks>
 internal static class TreeViewLayoutStep
 {
@@ -178,7 +178,7 @@ internal static class TreeViewLayoutStep
 		var right = x + (Math.Ceiling(metrics.Width * 64) / 64);
 		var top = Math.Floor((baseline - Math.Floor(metrics.Ascent + 0.5)) * 64) / 64;
 		var bottom = Math.Ceiling((baseline + Math.Floor(metrics.Descent + 0.5)) * 64) / 64;
-		if (measurer is ITextInkMeasurer inkMeasurer && inkMeasurer.Ink(text, font) is { } ink)
+		if (measurer is FontTableTextMeasurer inkMeasurer && inkMeasurer.Ink(text, font) is { } ink)
 		{
 			var line = Math.Floor(baseline * 64) / 64;
 			left = Math.Min(left, x + ink.Left);

@@ -31,7 +31,7 @@ public sealed partial class Mermaid
 		// Draw reports an ending the options name that the animation lacks.
 		var played = AnimationEndings.Played(document.Animation, animationOptions, null);
 		var model = animationOptions.Enabled && played is { Duration.Ticks: > 0 } resolved ? resolved : null;
-		var edges = animationOptions.Enabled && ModuleFor(document) is IEdgeAnimations edgeModule && edgeModule.MayAnimateEdges(document);
+		var edges = animationOptions.Enabled && ModuleFor(document) is DiagramModuleBase edgeModule && edgeModule.MayAnimateEdges(document);
 		if (model is null && !edges)
 		{
 			return new RenderedSvg(RenderSvg(document, options, limits, checkpoint), null);
@@ -141,7 +141,7 @@ public sealed partial class Mermaid
 	private static DiagramAnimation? Played(DiagramAnimation? animation, MermaidDocument document, IDiagramModule module, DiagramLayout layout, ResourceLimits limits, ICollection<MermaidDiagnostic>? diagnostics)
 	{
 		var model = animation;
-		if (module is IEdgeAnimations source && source.EdgeAnimations(layout) is { } edges)
+		if (module is DiagramModuleBase source && source.EdgeAnimations(layout) is { } edges)
 		{
 			model = edges.With(model, ScopeOf(module, document), limits, out var dropped);
 			if (dropped is not null)

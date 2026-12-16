@@ -10,23 +10,25 @@ namespace SplashTheMusical.Diagrams.Cynefin;
 /// the layout of <see cref="CynefinLayoutStep"/> and the renderer of <see cref="CynefinRenderer"/>, which port
 /// <c>cynefinRenderer.ts</c> and <c>cynefinBoundaries.ts</c>, and the styles of <see cref="CynefinStyles"/>.
 /// </summary>
-public sealed class CynefinModule : DiagramModule<CynefinDocument, CynefinLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class CynefinModule : DiagramModule<CynefinDocument, CynefinLayout>
 {
 	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
 	internal static CynefinModule Instance { get; } = new();
 
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => CynefinAnimation.Scope((CynefinDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => CynefinAnimation.Order((CynefinDocument)document, scope);
+	internal override AnimationScope AnimationScope(MermaidDocument document) => CynefinAnimation.Scope((CynefinDocument)document);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "build";
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => CynefinAnimation.Order((CynefinDocument)document, scope);
 
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "build";
+
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		CynefinAnimation.Target((CynefinLayout)layout, context.Config, element);
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => CynefinAnimation.Place((CynefinLayout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => CynefinAnimation.Place((CynefinLayout)layout, element);
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => CynefinStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => CynefinStyles.Rules(config);
 
 	public override string DiagramType => "cynefin";
 

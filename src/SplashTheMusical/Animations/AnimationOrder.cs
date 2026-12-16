@@ -1,29 +1,6 @@
+using SplashTheMusical.Diagrams;
+
 namespace SplashTheMusical.Animations;
-
-/// <summary>A module whose diagrams have a natural order, which the presets of an animation block expand along.</summary>
-internal interface IAnimationOrder
-{
-	/// <summary>
-	/// The natural order of the elements of <paramref name="scope"/>, the scope of <paramref name="document"/>.
-	/// <paramref name="from"/> is the source id of a node the order starts from, or <c>null</c> for the diagram's roots.
-	/// </summary>
-	AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from);
-
-	/// <summary>
-	/// The preset <c>auto</c> plays on <paramref name="document"/>: <c>walk</c>, <c>build</c>, <c>point</c> or
-	/// <c>flow</c>. When that preset has nothing to play on the diagram, <c>auto</c> plays <c>build</c>.
-	/// </summary>
-	string Auto(MermaidDocument document, AnimationScope scope);
-
-	/// <summary>What the preset <c>point</c> rings on <paramref name="document"/>, or <c>null</c> when the type has nothing to pick.</summary>
-	PointPick? Point(MermaidDocument document, AnimationScope scope) => null;
-
-	/// <summary>
-	/// The source ids of the nodes of the route the preset <c>flow</c> runs along, each linked to the next, or <c>null</c>
-	/// for every link of the diagram.
-	/// </summary>
-	IReadOnlyList<string>? FlowPath(MermaidDocument document, AnimationScope scope) => null;
-}
 
 /// <summary>What the preset <c>point</c> rings: the highlight <c>lowest</c> or <c>biggest</c>, or each element of <see cref="Lit"/>.</summary>
 /// <param name="Kind">Which of the three the pick is.</param>
@@ -51,8 +28,8 @@ internal enum PointPickKind
 	Lit,
 }
 
-/// <summary>The natural order, the auto, the point and the flow route of one document, as its module's <see cref="IAnimationOrder"/> gives them.</summary>
-internal sealed class DiagramOrder(IAnimationOrder module, MermaidDocument document, AnimationScope scope)
+/// <summary>The natural order, the auto, the point and the flow route of one document, as its module gives them.</summary>
+internal sealed class DiagramOrder(DiagramModuleBase module, MermaidDocument document, AnimationScope scope)
 {
 	public AnimationOrder Natural(string? from) => module.NaturalOrder(document, scope, from);
 

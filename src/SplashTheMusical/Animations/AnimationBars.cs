@@ -22,13 +22,6 @@ internal sealed record BarGeometry(double Middle, double Thickness, bool Horizon
 	}
 }
 
-/// <summary>A module whose bars a <c>value</c> track grows.</summary>
-internal interface IBarRenderer
-{
-	/// <summary>Each bar <paramref name="layout"/> draws, by its element's id.</summary>
-	IReadOnlyDictionary<string, BarGeometry> Bars(DiagramLayout layout);
-}
-
 /// <summary>
 /// The lowering of a <c>value</c> track after the layout, to what both players draw: a growth of the bar, a thick line
 /// from its baseline in its fill, which a dash track draws as long as the value reaches, and a pill with each value the

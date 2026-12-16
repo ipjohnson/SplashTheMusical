@@ -4,23 +4,6 @@ using SplashTheMusical.Diagrams;
 namespace SplashTheMusical.Animations;
 
 /// <summary>
-/// A module whose source can animate its edges without an <c>animation</c> block, as mermaid.js's own syntax does, which
-/// the animation of <see cref="Mermaid.Render(MermaidDocument, RenderOptions?, CancellationToken)"/> plays with the
-/// block's tracks.
-/// </summary>
-internal interface IEdgeAnimations
-{
-	/// <summary>
-	/// Whether the source of <paramref name="document"/> may animate an edge, read without a layout, so a diagram that
-	/// cannot is drawn once.
-	/// </summary>
-	bool MayAnimateEdges(MermaidDocument document);
-
-	/// <summary>The edges <paramref name="layout"/> draws that mermaid.js animates, or <c>null</c> when it animates none.</summary>
-	EdgeAnimations? EdgeAnimations(DiagramLayout layout);
-}
-
-/// <summary>
 /// An edge whose dashes mermaid.js's stylesheet moves: the dash pattern and offset its path has, the units a second the
 /// offset falls by, which is negative when the dashes run backwards, and the length of the stylesheet's animation.
 /// </summary>

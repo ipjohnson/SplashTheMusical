@@ -15,19 +15,6 @@ namespace SplashTheMusical.Animations;
 /// <param name="StrokeWidth">The stroke width of an edge's or a message's line, which a drawing of it takes.</param>
 internal readonly record struct AnimationTarget(string? Fill, string? Stroke, string? Path, double StrokeWidth = 1);
 
-/// <summary>A module whose renderer draws an animation in the stylesheet output.</summary>
-internal interface IAnimatedRenderer
-{
-	/// <summary>What the stylesheet output needs of <paramref name="element"/>, as <paramref name="layout"/> draws it.</summary>
-	AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element);
-
-	/// <summary>
-	/// Where <paramref name="layout"/> draws <paramref name="element"/> in the root's coordinates, for a callout, a group,
-	/// a reason and a close focus, or <c>null</c> when it draws nothing of it.
-	/// </summary>
-	AttentionPlace? Place(DiagramLayout layout, AnimationElement element);
-}
-
 /// <summary>The parts of an element a renderer puts in a group of the element's class.</summary>
 internal enum AnimationPart
 {

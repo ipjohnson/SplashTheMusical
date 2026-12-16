@@ -14,7 +14,7 @@ namespace SplashTheMusical.Looks;
 /// look changes no shape, spacing or font, and STM draws no background, so the host paints
 /// <see cref="ColorScheme.Background"/> behind the SVG.
 /// </remarks>
-public sealed class ColorSchemeLook : IDiagramLook, Animations.ILookRoles
+public sealed class ColorSchemeLook : IDiagramLook
 {
 	/// <summary>The start of the name of each look of <see cref="BuiltIn"/>, such as <c>scheme-nord</c>.</summary>
 	public const string BuiltInPrefix = "scheme-";
@@ -44,7 +44,7 @@ public sealed class ColorSchemeLook : IDiagramLook, Animations.ILookRoles
 	}
 
 	/// <summary>The colours of <c>done</c>, <c>blocked</c> and <c>active</c> for ok, fail and info.</summary>
-	Animations.RoleColors Animations.ILookRoles.Roles => _roles;
+	internal Animations.RoleColors Roles => _roles;
 
 	public string Name { get; }
 

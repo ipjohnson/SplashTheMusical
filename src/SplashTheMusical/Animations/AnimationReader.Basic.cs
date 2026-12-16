@@ -312,7 +312,7 @@ internal sealed partial class AnimationReader
 	/// <summary>
 	/// The steps of preset <paramref name="name"/> along the diagram's natural order, limited by the options
 	/// <c>path</c>, <c>only</c> and <c>from</c> of <paramref name="options"/>. <c>auto</c> plays the preset the type's
-	/// <see cref="IAnimationOrder.Auto"/> names, or <c>build</c> when that preset has nothing to play. A <c>point</c>
+	/// <see cref="Diagrams.DiagramModuleBase.Auto"/> names, or <c>build</c> when that preset has nothing to play. A <c>point</c>
 	/// that comes here has nothing to pick. Another preset with no step is reported, as <see cref="NothingToPlay"/> says,
 	/// and expands to nothing.
 	/// </summary>
@@ -457,7 +457,7 @@ internal sealed partial class AnimationReader
 	/// <summary>
 	/// The steps of preset <paramref name="name"/>, <c>walk</c>, <c>build</c>, <c>tour</c> or <c>flow</c>, on the
 	/// diagram. <c>walk</c> repeats the action <see cref="WalkKind"/> gives the type, and <c>flow</c> runs along the
-	/// type's <see cref="IAnimationOrder.FlowPath"/> when the block has no <c>path</c> of its own.
+	/// type's <see cref="Diagrams.DiagramModuleBase.FlowPath"/> when the block has no <c>path</c> of its own.
 	/// </summary>
 	private List<StepDraft> PresetSteps(Node node, string name, Dictionary<string, Node> options)
 	{
@@ -1085,7 +1085,7 @@ internal sealed partial class AnimationReader
 	/// <summary>
 	/// The highlights <c>point</c> becomes, and <c>auto</c> on a type whose auto is <c>point</c>, at the place of
 	/// <paramref name="node"/>: what the block's <c>only</c> and <c>path</c> name, as <see cref="NamedPoint"/> gives
-	/// them, or else what the type's <see cref="IAnimationOrder.Point"/> picks, such as a journey's <c>lowest</c> as
+	/// them, or else what the type's <see cref="Diagrams.DiagramModuleBase.Point"/> picks, such as a journey's <c>lowest</c> as
 	/// <c>fail</c>, a chart's <c>biggest</c>, or a <c>node</c> and a <c>path</c> on what its data picks. The block's
 	/// <c>as</c> is the role of each. <c>null</c> when the block names no target and the type has nothing to pick, or its
 	/// auto is another preset.

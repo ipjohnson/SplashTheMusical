@@ -80,7 +80,7 @@ and every look with no code of its own when its module keeps these rules:
   C, Q, A and Z. Text is `text` and `tspan` with the baseline attributes mermaid.js writes. A `tspan` inside a `tspan`
   carries no style of its own.
 - **Take colours from theme variables and rules.** A colour comes from `MermaidConfig.ThemeVariables` or from a
-  `CssRule` of the type's `IDiagramStyles`, never from a literal in the renderer, so a look's theme and rules reach
+  `CssRule` of its module's `DiagramModuleBase.StyleRules`, never from a literal in the renderer, so a look's theme and rules reach
   it. A colour mermaid.js's styles write as a literal goes in a rule.
 - **Read spacing and fonts from the config.** Spacing, padding, font sizes and the font family come from
   `MermaidConfig`, where a look's `ConfigDefaults` sit under the site config. A look that wants wider ranks sets the

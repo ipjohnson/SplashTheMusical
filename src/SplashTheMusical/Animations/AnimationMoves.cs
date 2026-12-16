@@ -26,13 +26,6 @@ internal sealed record BoardGeometry(
 	double ViewBottom,
 	double Padding);
 
-/// <summary>A module whose cards a <c>move</c> moves.</summary>
-internal interface IBoardRenderer
-{
-	/// <summary>Where <paramref name="layout"/> draws the board's columns and cards.</summary>
-	BoardGeometry Board(Diagrams.DiagramLayout layout, Diagrams.DiagramRenderContext context);
-}
-
 /// <summary>
 /// The lowering of the <c>move</c> tracks after the layout, to what both players draw: a <c>translate</c> track on each
 /// card whose place changes, the moved card to the bottom of its new column and the cards below its old place up by its

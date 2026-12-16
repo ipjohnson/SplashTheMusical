@@ -144,7 +144,7 @@ internal static class RailroadFacts
 		var left = centred ? x - (advance / 2) : x;
 		var baseline = centred ? y + ((metrics.XHeight > 0 ? metrics.XHeight : font.Size / 2) / 2) : y;
 		Extent box = (left, baseline - Math.Floor(metrics.Ascent + 0.5), left + advance, baseline + Math.Floor(metrics.Descent + 0.5));
-		if (measurer is ITextInkMeasurer inkMeasurer && inkMeasurer.Ink(shown, font) is { } ink)
+		if (measurer is FontTableTextMeasurer inkMeasurer && inkMeasurer.Ink(shown, font) is { } ink)
 		{
 			box = (Math.Min(box.Left, left + ink.Left), Math.Min(box.Top, baseline + ink.Top), Math.Max(box.Right, left + ink.Right), Math.Max(box.Bottom, baseline + ink.Bottom));
 		}

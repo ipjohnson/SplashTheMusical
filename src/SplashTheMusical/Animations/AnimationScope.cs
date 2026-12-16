@@ -7,13 +7,6 @@ using SplashTheMusical.Diagrams.State;
 
 namespace SplashTheMusical.Animations;
 
-/// <summary>A module whose diagrams an animation block can name elements of.</summary>
-internal interface IAnimatedModule
-{
-	/// <summary>The elements of <paramref name="document"/> an animation's targets can name, in document order.</summary>
-	AnimationScope AnimationScope(MermaidDocument document);
-}
-
 /// <summary>An element a target can name, with what a step label and a caption read from it.</summary>
 /// <param name="SourceId">The id the source gives it, or <c>null</c> when a target cannot name it by an id.</param>
 /// <param name="From">The source id of an edge's or message's first end.</param>

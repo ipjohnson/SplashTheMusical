@@ -1220,14 +1220,24 @@ public class DiagramLayout
   public SvgViewBox? ViewBox { get; init; }
   public double Width { get; }
   public double? Height { get; }
-public abstract class DiagramModule<TDocument, TLayout> : IDiagramModule
+public abstract class DiagramModule<TDocument, TLayout> : DiagramModuleBase
   protected DiagramModule()
   public abstract TDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public abstract TLayout Layout(TDocument document, DiagramRenderContext context)
-  public abstract bool Detect(ReadOnlySpan<char> text)
-  public abstract string DiagramType { get; }
   public abstract void Render(TDocument document, TLayout layout, SvgWriter svg, DiagramRenderContext context)
   public abstract void Write(TDocument document, StringBuilder output)
+  public override DiagramLayout LayoutDocument(MermaidDocument document, DiagramRenderContext context)
+  public override MermaidDocument? ParseDocument(ReadOnlySpan<char> source, DiagramParseContext context)
+  public override void RenderDocument(MermaidDocument document, DiagramLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public override void WriteDocument(MermaidDocument document, StringBuilder output)
+public abstract class DiagramModuleBase : IDiagramModule
+  protected DiagramModuleBase()
+  public abstract DiagramLayout LayoutDocument(MermaidDocument document, DiagramRenderContext context)
+  public abstract MermaidDocument? ParseDocument(ReadOnlySpan<char> source, DiagramParseContext context)
+  public abstract bool Detect(ReadOnlySpan<char> text)
+  public abstract string DiagramType { get; }
+  public abstract void RenderDocument(MermaidDocument document, DiagramLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public abstract void WriteDocument(MermaidDocument document, StringBuilder output)
 public sealed class DiagramParseContext
   public CancellationToken CancellationToken { get; }
   public DiagramParseContext(string diagramType, int bodyStart, ResourceLimits limits, List<MermaidDiagnostic> diagnostics, CancellationToken cancellationToken = default)
@@ -1252,12 +1262,12 @@ public sealed class DiagramRenderContext
   public string SvgId { get; }
   public void Report(MermaidDiagnostic diagnostic)
 public interface IDiagramModule
-  public DiagramLayout Layout(MermaidDocument document, DiagramRenderContext context)
-  public MermaidDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+  public DiagramLayout LayoutDocument(MermaidDocument document, DiagramRenderContext context)
+  public MermaidDocument? ParseDocument(ReadOnlySpan<char> source, DiagramParseContext context)
   public bool Detect(ReadOnlySpan<char> text)
   public string DiagramType { get; }
-  public void Render(MermaidDocument document, DiagramLayout layout, SvgWriter svg, DiagramRenderContext context)
-  public void Write(MermaidDocument document, StringBuilder output)
+  public void RenderDocument(MermaidDocument document, DiagramLayout layout, SvgWriter svg, DiagramRenderContext context)
+  public void WriteDocument(MermaidDocument document, StringBuilder output)
 public interface ILayoutEngine
   public string Name { get; }
   public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default)

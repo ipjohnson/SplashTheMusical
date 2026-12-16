@@ -11,26 +11,28 @@ namespace SplashTheMusical.Diagrams.C4;
 /// renderer of <see cref="C4Renderer"/>. It animates as a flowchart does, on the elements <see cref="C4Animation"/>
 /// names, and a <c>C4Dynamic</c> diagram plays its numbered relations in order.
 /// </summary>
-public sealed class C4Module : DiagramModule<C4Document, C4Layout>, IDiagramStyles, IStrictStylingModule, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class C4Module : DiagramModule<C4Document, C4Layout>
 {
 	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
 	internal static C4Module Instance { get; } = new();
 
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => C4Animation.Scope((C4Document)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
+	internal override AnimationScope AnimationScope(MermaidDocument document) => C4Animation.Scope((C4Document)document);
+
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
 		AnimationOrder.Graph(scope, scope.Children, from);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "walk";
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "walk";
 
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		C4Animation.Target((C4Layout)layout, element);
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => C4Animation.Place((C4Layout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => C4Animation.Place((C4Layout)layout, element);
 
-	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => C4Strict.Strip((C4Document)document, styler);
+	internal override MermaidDocument Strip(MermaidDocument document, StrictStyler styler) => C4Strict.Strip((C4Document)document, styler);
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => C4Styles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => C4Styles.Rules(config);
 
 	private static readonly string[] AnywhereKeywords = ["C4Container", "C4Component", "C4Dynamic", "C4Deployment"];
 

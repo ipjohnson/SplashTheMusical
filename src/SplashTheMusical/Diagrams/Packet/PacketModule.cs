@@ -10,27 +10,29 @@ namespace SplashTheMusical.Diagrams.Packet;
 /// layout of <see cref="PacketLayoutStep"/> and the renderer of <see cref="PacketRenderer"/>, which port
 /// <c>renderer.ts</c>, and the styles of <see cref="PacketStyles"/>.
 /// </summary>
-public sealed class PacketModule : DiagramModule<PacketDocument, PacketLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class PacketModule : DiagramModule<PacketDocument, PacketLayout>
 {
 	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
 	internal static PacketModule Instance { get; } = new();
 
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => PacketAnimation.Scope((PacketDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => PacketAnimation.Order(scope);
+	internal override AnimationScope AnimationScope(MermaidDocument document) => PacketAnimation.Scope((PacketDocument)document);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "point";
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => PacketAnimation.Order(scope);
+
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "point";
 
 	/// <remarks>The widest fields.</remarks>
-	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope) =>
+	internal override PointPick? Point(MermaidDocument document, AnimationScope scope) =>
 		PointPick.Of(scope.Biggest);
 
 	/// <remarks>A field's fill and stroke come from the <c>.packetBlock</c> rule, so it has none of its own.</remarks>
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => PacketAnimation.Place((PacketLayout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => PacketAnimation.Place((PacketLayout)layout, element);
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => PacketStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => PacketStyles.Rules(config);
 
 	public override string DiagramType => "packet";
 

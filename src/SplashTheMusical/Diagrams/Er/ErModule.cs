@@ -10,17 +10,19 @@ namespace SplashTheMusical.Diagrams.Er;
 /// lays it out with the engine <see cref="GraphLayoutChoice"/> picks, as flowchart does, and
 /// <see cref="Flowchart.FlowchartRenderer"/> draws it.
 /// </summary>
-public sealed class ErModule : DiagramModule<ErDocument, ErLayout>, IDiagramStyles, IStrictStylingModule, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class ErModule : DiagramModule<ErDocument, ErLayout>
 {
 	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
 	internal static ErModule Instance { get; } = new();
 
-	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => ErStrict.Strip((ErDocument)document, styler);
+	internal override MermaidDocument Strip(MermaidDocument document, StrictStyler styler) => ErStrict.Strip((ErDocument)document, styler);
 
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => Animations.AnimationScope.Of(ErDb.From((ErDocument)document));
+	internal override bool Animated => true;
+
+	internal override AnimationScope AnimationScope(MermaidDocument document) => Animations.AnimationScope.Of(ErDb.From((ErDocument)document));
 
 	/// <remarks>A subgraph comes with the first of its entities and subgraphs.</remarks>
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from)
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from)
 	{
 		var children = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
 		foreach (var subgraph in ErDb.From((ErDocument)document).Subgraphs)
@@ -31,18 +33,18 @@ public sealed class ErModule : DiagramModule<ErDocument, ErLayout>, IDiagramStyl
 		return AnimationOrder.Graph(scope, children, from);
 	}
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "build";
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "build";
 
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
 	{
 		var drawn = (ErLayout)layout;
 		return Flowchart.FlowchartRenderer.TargetOf(drawn.Root, drawn.Style, element);
 	}
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) =>
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) =>
 		Flowchart.FlowchartRenderer.PlaceOf(((ErLayout)layout).Root, element, 0, 0);
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => ErStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => ErStyles.Rules(config);
 
 	public override string DiagramType => "er";
 

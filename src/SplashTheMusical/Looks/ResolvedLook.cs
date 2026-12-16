@@ -21,7 +21,7 @@ internal sealed class ResolvedLook
 		PerCall = perCall;
 		Themes = look.Themes is { } own ? new LookThemes(own, themes) : themes;
 		ConfigDefaults = look.ConfigDefaults;
-		Rules = look as ILookRules;
+		Rules = look is StmLook stm ? stm.Rules : look as ILookRules;
 		Options = look.Options ?? LookOptions.Default;
 		var classes = look.Classes ?? [];
 		_classes = new StyleClass[classes.Count];

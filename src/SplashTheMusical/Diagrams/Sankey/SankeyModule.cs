@@ -10,29 +10,31 @@ namespace SplashTheMusical.Diagrams.Sankey;
 /// layout of <see cref="SankeyLayoutStep"/> and the renderer of <see cref="SankeyRenderer"/>, which port
 /// <c>sankeyRenderer.ts</c>.
 /// </summary>
-public sealed class SankeyModule : DiagramModule<SankeyDocument, SankeyLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class SankeyModule : DiagramModule<SankeyDocument, SankeyLayout>
 {
 	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
 	internal static SankeyModule Instance { get; } = new();
 
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => SankeyAnimation.Scope((SankeyDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
+	internal override AnimationScope AnimationScope(MermaidDocument document) => SankeyAnimation.Scope((SankeyDocument)document);
+
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>
 		AnimationOrder.Graph(scope, scope.Children, from);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "flow";
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "flow";
 
 	/// <remarks>The biggest flows lit, with a sheen running along them.</remarks>
-	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope) =>
+	internal override PointPick? Point(MermaidDocument document, AnimationScope scope) =>
 		PointPick.Of(scope.Biggest);
 
 	/// <remarks>A node has its rect's fill, and a flow its path, its width and its stroke, or its source's colour under a gradient.</remarks>
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		SankeyAnimation.Target((SankeyLayout)layout, element);
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => SankeyAnimation.Place((SankeyLayout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => SankeyAnimation.Place((SankeyLayout)layout, element);
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => SankeyStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => SankeyStyles.Rules(config);
 
 	public override string DiagramType => "sankey";
 

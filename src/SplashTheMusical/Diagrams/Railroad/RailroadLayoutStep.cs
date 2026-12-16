@@ -110,7 +110,7 @@ internal static class RailroadLayoutStep
 		var right = Math.Ceiling(metrics.Width * 64) / 64;
 		var top = -Math.Floor(metrics.Ascent + 0.5);
 		var bottom = Math.Floor(metrics.Descent + 0.5);
-		if (measurer is ITextInkMeasurer inkMeasurer && inkMeasurer.Ink(shown, font) is { } ink)
+		if (measurer is FontTableTextMeasurer inkMeasurer && inkMeasurer.Ink(shown, font) is { } ink)
 		{
 			left = Math.Min(left, ink.Left);
 			right = Math.Max(right, ink.Right);

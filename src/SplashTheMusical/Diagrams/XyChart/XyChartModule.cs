@@ -10,23 +10,25 @@ namespace SplashTheMusical.Diagrams.XyChart;
 /// layout of <see cref="XyChartLayoutStep"/> and the renderer of <see cref="XyChartRenderer"/>. An XY chart has no
 /// styles of its own.
 /// </summary>
-public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout>, IAnimatedModule, IAnimationOrder, IAnimatedRenderer, IBarRenderer
+public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout>
 {
 	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
 	internal static XyChartModule Instance { get; } = new();
 
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => XyChartAnimation.Scope((XyChartDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Entries(scope);
+	internal override AnimationScope AnimationScope(MermaidDocument document) => XyChartAnimation.Scope((XyChartDocument)document);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "point";
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Entries(scope);
+
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "point";
 
 	/// <remarks>The biggest bars, ringed and breathing.</remarks>
-	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope) =>
+	internal override PointPick? Point(MermaidDocument document, AnimationScope scope) =>
 		scope.Biggest.Count > 0 ? PointPick.Biggest : null;
 
 	/// <remarks>A bar has its plot's colour, and a line plot its stroke.</remarks>
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
 	{
 		foreach (var shape in ((XyChartLayout)layout).Shapes)
 		{
@@ -54,9 +56,9 @@ public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout
 		return default;
 	}
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => XyChartAnimation.Place((XyChartLayout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => XyChartAnimation.Place((XyChartLayout)layout, element);
 
-	IReadOnlyDictionary<string, BarGeometry> IBarRenderer.Bars(DiagramLayout layout) => ((XyChartLayout)layout).Bars;
+	internal override IReadOnlyDictionary<string, BarGeometry> Bars(DiagramLayout layout) => ((XyChartLayout)layout).Bars;
 
 	/// <summary>What mermaid.js throws when <c>xychartRenderer.ts</c> reads the data of a chart with no plot.</summary>
 	private const string NoPlotMessage = "Cannot read properties of undefined (reading 'data')";

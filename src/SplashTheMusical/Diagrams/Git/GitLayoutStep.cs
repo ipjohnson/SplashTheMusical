@@ -934,7 +934,7 @@ internal static class GitLayoutStep
 			var right = start + width;
 			var top = Math.Floor((y - Math.Floor(metrics.Ascent + 0.5)) * 64) / 64;
 			var bottom = Math.Ceiling((y + Math.Floor(metrics.Descent + 0.5)) * 64) / 64;
-			if (_measurer is ITextInkMeasurer inkMeasurer && inkMeasurer.Ink(measured, font) is { } ink)
+			if (_measurer is FontTableTextMeasurer inkMeasurer && inkMeasurer.Ink(measured, font) is { } ink)
 			{
 				var line = Math.Floor(y * 64) / 64;
 				left = Math.Min(left, start + ink.Left);

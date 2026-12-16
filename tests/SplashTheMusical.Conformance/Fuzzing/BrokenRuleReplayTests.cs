@@ -65,9 +65,9 @@ public class BrokenRuleReplayTests
 
 		public bool Detect(ReadOnlySpan<char> text) => _flowchart.Detect(text);
 
-		public MermaidDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+		public MermaidDocument? ParseDocument(ReadOnlySpan<char> source, DiagramParseContext context)
 		{
-			var document = _flowchart.Parse(source, context);
+			var document = _flowchart.ParseDocument(source, context);
 			if (document is FlowchartDocument flowchart)
 			{
 				foreach (var edge in flowchart.Edges.Where(e => e.Stroke == FlowchartStroke.Thick))
@@ -79,11 +79,11 @@ public class BrokenRuleReplayTests
 			return document;
 		}
 
-		public void Write(MermaidDocument document, StringBuilder output) => _flowchart.Write(document, output);
+		public void WriteDocument(MermaidDocument document, StringBuilder output) => _flowchart.WriteDocument(document, output);
 
-		public DiagramLayout Layout(MermaidDocument document, DiagramRenderContext context) => _flowchart.Layout(document, context);
+		public DiagramLayout LayoutDocument(MermaidDocument document, DiagramRenderContext context) => _flowchart.LayoutDocument(document, context);
 
-		public void Render(MermaidDocument document, DiagramLayout layout, SvgWriter svg, DiagramRenderContext context) =>
-			_flowchart.Render(document, layout, svg, context);
+		public void RenderDocument(MermaidDocument document, DiagramLayout layout, SvgWriter svg, DiagramRenderContext context) =>
+			_flowchart.RenderDocument(document, layout, svg, context);
 	}
 }

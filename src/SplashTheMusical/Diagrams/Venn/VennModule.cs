@@ -10,19 +10,21 @@ namespace SplashTheMusical.Diagrams.Venn;
 /// <c>vennDetector.ts</c>, the parser of <see cref="VennParser"/> and the writer of <see cref="VennWriter"/>, the layout
 /// of <see cref="VennLayoutStep"/> and the renderer of <see cref="VennRenderer"/>, which port <c>vennRenderer.ts</c>.
 /// </summary>
-public sealed class VennModule : DiagramModule<VennDocument, VennLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class VennModule : DiagramModule<VennDocument, VennLayout>
 {
 	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
 	internal static VennModule Instance { get; } = new();
 
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => VennAnimation.Scope((VennDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => VennAnimation.Order((VennDocument)document, scope);
+	internal override AnimationScope AnimationScope(MermaidDocument document) => VennAnimation.Scope((VennDocument)document);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "point";
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => VennAnimation.Order((VennDocument)document, scope);
+
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "point";
 
 	/// <remarks>The labelled overlaps ringed and breathing, or else the biggest sets.</remarks>
-	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope)
+	internal override PointPick? Point(MermaidDocument document, AnimationScope scope)
 	{
 		var labelled = new List<ScopeElement>();
 		foreach (var region in scope.Regions)
@@ -37,15 +39,15 @@ public sealed class VennModule : DiagramModule<VennDocument, VennLayout>, IDiagr
 	}
 
 	/// <remarks>A set's circle has its fill and stroke. An overlap has neither of its own.</remarks>
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		VennAnimation.Target((VennLayout)layout, element);
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => VennAnimation.Place((VennLayout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => VennAnimation.Place((VennLayout)layout, element);
 
 	/// <summary>The message mermaid.js's renderer fails with on a diagram without sets.</summary>
 	internal const string NoSetMessage = "Cannot read properties of undefined (reading 'set')";
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(MermaidConfig config) => VennStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(MermaidConfig config) => VennStyles.Rules(config);
 
 	public override string DiagramType => "venn";
 

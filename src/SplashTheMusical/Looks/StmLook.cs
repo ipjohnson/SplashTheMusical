@@ -22,7 +22,7 @@ namespace SplashTheMusical.Looks;
 /// <see cref="LookOptions.Sheen"/>, so the attribute output draws it as the stylesheet output does. The SVG has no
 /// background of its own: a host paints <see cref="Background"/> behind it.
 /// </remarks>
-public sealed class StmLook : IDiagramLook, ILookRules, Animations.ILookRoles
+public sealed class StmLook : IDiagramLook
 {
 	private readonly LookTheme _theme;
 
@@ -35,6 +35,7 @@ public sealed class StmLook : IDiagramLook, ILookRules, Animations.ILookRoles
 		Check(design.Palette, design.Shape);
 		Design = design;
 		DesignHash = design.GetHashCode();
+		Rules = new LookRules(this);
 		var (name, shape, palette) = (design.Name, design.Shape, design.Palette);
 		_theme = new LookTheme(name, ThemeVariables(design));
 		ConfigDefaults = Defaults(name, shape);
@@ -143,7 +144,7 @@ public sealed class StmLook : IDiagramLook, ILookRules, Animations.ILookRoles
 	public bool Dark => Design.Dark;
 
 	/// <summary>The outlines of <c>done</c>, <c>blocked</c> and <c>active</c> for ok, fail and info.</summary>
-	Animations.RoleColors Animations.ILookRoles.Roles => new(
+	internal Animations.RoleColors Roles => new(
 		Design.Palette.Done.Stroke,
 		Design.Palette.Blocked.Stroke,
 		Animations.AnimationRoles.Warn(Dark),
@@ -167,7 +168,11 @@ public sealed class StmLook : IDiagramLook, ILookRules, Animations.ILookRoles
 
 	public LookOptions Options { get; }
 
-	IReadOnlyList<CssRule> ILookRules.TypeRules(string diagramType, MermaidConfig config)
+	/// <summary>The look's <see cref="TypeRules"/> as a <see cref="ILookRules"/>, one instance for the look.</summary>
+	internal ILookRules Rules { get; }
+
+	/// <inheritdoc cref="ILookRules.TypeRules"/>
+	internal IReadOnlyList<CssRule> TypeRules(string diagramType, MermaidConfig config)
 	{
 		// A group's frame is lighter than a node's outline, and an ER relation's circle is hollow on the background, where
 		// mermaid.js fills it white.
@@ -372,5 +377,11 @@ public sealed class StmLook : IDiagramLook, ILookRules, Animations.ILookRoles
 
 			return MermaidThemes.Default.GetThemeVariables("base", MermaidValue.FromEntries(merged));
 		}
+	}
+
+	/// <summary>The <see cref="ILookRules"/> of a look, which <see cref="ConfigSite"/> compares by reference.</summary>
+	private sealed class LookRules(StmLook look) : ILookRules
+	{
+		public IReadOnlyList<CssRule> TypeRules(string diagramType, MermaidConfig config) => look.TypeRules(diagramType, config);
 	}
 }

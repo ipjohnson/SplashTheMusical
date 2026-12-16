@@ -17,7 +17,7 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 /// <see cref="GraphLayoutChoice"/> picks from the <c>layout</c> config, and <see cref="FlowchartRenderer"/> draws it.
 /// The <c>layout</c> <c>swimlane</c>, a swimlane diagram's default, is drawn by <see cref="Swimlane.SwimlaneDrawing"/>.
 /// </summary>
-public sealed class FlowchartModule : DiagramModule<FlowchartDocument, FlowchartLayout>, IDiagramStyles, IStrictStylingModule, IAnimatedModule, IAnimationOrder, IAnimatedRenderer, IEdgeAnimations
+public sealed class FlowchartModule : DiagramModule<FlowchartDocument, FlowchartLayout>
 {
 	/// <summary>The instances of <see cref="Mermaid.CoreModules"/>, one per diagram type.</summary>
 	internal static FlowchartModule V2Instance { get; } = new(FlowchartV2);
@@ -26,11 +26,13 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 
 	internal static FlowchartModule SwimlaneInstance { get; } = new(Swimlane);
 
-	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => FlowchartStrict.Strip((FlowchartDocument)document, styler);
+	internal override MermaidDocument Strip(MermaidDocument document, StrictStyler styler) => FlowchartStrict.Strip((FlowchartDocument)document, styler);
 
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => Animations.AnimationScope.Of((FlowchartDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from)
+	internal override AnimationScope AnimationScope(MermaidDocument document) => Animations.AnimationScope.Of((FlowchartDocument)document);
+
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from)
 	{
 		var children = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
 		foreach (var subgraph in ((FlowchartDocument)document).Subgraphs)
@@ -41,9 +43,9 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		return AnimationOrder.Graph(scope, children, from);
 	}
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "walk";
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "walk";
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(MermaidConfig config) => FlowchartStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(MermaidConfig config) => FlowchartStyles.Rules(config);
 
 	public const string FlowchartV2 = "flowchart-v2";
 	public const string FlowchartElk = "flowchart-elk";
@@ -265,15 +267,15 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		FlowchartRenderer.Render(layout.Root, layout.Title, EdgeLabelBackground.InLook(layout.Style, context), svg, context.SvgId, context.Checkpoint, new FlowchartPictures(context), context.Styles, context.Animation, context.States, context.Messages);
 	}
 
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
 		FlowchartRenderer.TargetOf(((FlowchartLayout)layout).Root, ((FlowchartLayout)layout).Style, element);
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) =>
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) =>
 		FlowchartRenderer.PlaceOf(((FlowchartLayout)layout).Root, element, 0, 0);
 
-	EdgeAnimations? IEdgeAnimations.EdgeAnimations(DiagramLayout layout) => FlowchartEdgeAnimations.Of((FlowchartLayout)layout);
+	internal override EdgeAnimations? EdgeAnimations(DiagramLayout layout) => FlowchartEdgeAnimations.Of((FlowchartLayout)layout);
 
-	bool IEdgeAnimations.MayAnimateEdges(MermaidDocument document) => FlowchartEdgeAnimations.MayAnimate((FlowchartDocument)document);
+	internal override bool MayAnimateEdges(MermaidDocument document) => FlowchartEdgeAnimations.MayAnimate((FlowchartDocument)document);
 
 	/// <summary>The size of the title's text, from the <c>flowchartTitleText</c> rule of the flowchart stylesheet.</summary>
 	private const double TitleFontSize = 18;

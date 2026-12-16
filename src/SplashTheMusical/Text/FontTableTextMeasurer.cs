@@ -14,7 +14,7 @@ namespace SplashTheMusical.Text;
 /// The first call of each face builds that face's advances and kerning of printable ASCII, so later calls look a pair
 /// up by index instead of searching the kerning table.
 /// </remarks>
-public sealed class FontTableTextMeasurer : ITextMeasurer, ITextInkMeasurer
+public sealed class FontTableTextMeasurer : ITextMeasurer
 {
 	// Each face's table for printable ASCII, made on first use.
 	private readonly AsciiWidths?[] _ascii = new AsciiWidths?[FontTables.FamilyCount * 4];
@@ -74,7 +74,7 @@ public sealed class FontTableTextMeasurer : ITextMeasurer, ITextInkMeasurer
 	/// The box of the outlines of the printable ASCII characters of <paramref name="text"/>, which the tables hold. Any
 	/// other character moves the pen as <see cref="Measure"/> does and adds no outline.
 	/// </summary>
-	TextInk? ITextInkMeasurer.Ink(ReadOnlySpan<char> text, in FontSpec font)
+	internal TextInk? Ink(ReadOnlySpan<char> text, in FontSpec font)
 	{
 		var face = FontTables.Face((4 * FamilyOf(font.Family)) + (font.Weight > 500 ? 1 : 0) + (font.Style == FontStyle.Normal ? 0 : 2));
 		long pen = 0;

@@ -2,19 +2,6 @@
 namespace SplashTheMusical.Diagrams;
 
 /// <summary>
-/// A module whose diagrams have styling statements, which it drops from a copy of the document for
-/// <see cref="StrictStyling"/>.
-/// </summary>
-internal interface IStrictStylingModule
-{
-	/// <summary>
-	/// The document without the styling <paramref name="styler"/> drops, with each dropped item given to
-	/// <see cref="StrictStyler.Drop"/>. It never changes <paramref name="document"/>, and returns it when nothing is dropped.
-	/// </summary>
-	MermaidDocument Strip(MermaidDocument document, StrictStyler styler);
-}
-
-/// <summary>
 /// One render's <see cref="StrictStyling"/>: which classes stay, and where a dropped item goes. A styler that does not
 /// report drops silently, as <see cref="IMermaidRenderer.ResolveStyles(MermaidDocument, RenderOptions?)"/> needs.
 /// </summary>

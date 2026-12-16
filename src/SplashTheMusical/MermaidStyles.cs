@@ -148,7 +148,7 @@ public sealed class MermaidStyles
 	// share no site, so they keep the theme's parts themselves.
 	private IReadOnlyList<CssRule> TypeRules()
 	{
-		var own = (Key.Module as IDiagramStyles)?.StyleRules(Config) ?? [];
+		var own = (Key.Module as DiagramModuleBase)?.StyleRules(Config) ?? [];
 		if (Key.Site.LookRules is null && !Key.Site.LookSheen)
 		{
 			return own;

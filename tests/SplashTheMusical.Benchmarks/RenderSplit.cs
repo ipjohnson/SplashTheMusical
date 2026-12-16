@@ -33,7 +33,7 @@ internal static class RenderSplit
 			var scratch = new RenderScratch();
 			DiagramRenderContext Context() =>
 				new(styles, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited, false, null, Checkpoint.Start(ResourceLimits.Unlimited, default)) { Scratch = scratch };
-			var layout = module.Layout(document, Context());
+			var layout = module.LayoutDocument(document, Context());
 			var own = MermaidStylesheet.Own(styles.Config, layout.Classes, layout.ElementRules);
 			var buffer = new ArrayBufferWriter<byte>(1 << 20);
 			var attributeScratch = new RenderScratch();
@@ -42,7 +42,7 @@ internal static class RenderSplit
 			var parse = Measure(() => Mermaid.Default.Parse(source));
 			var lay = Measure(() =>
 			{
-				module.Layout(document, Context());
+				module.LayoutDocument(document, Context());
 				scratch.Release();
 			});
 			var context = Context();
@@ -61,7 +61,7 @@ internal static class RenderSplit
 				buffer.ResetWrittenCount();
 				var svg = new SvgWriter(buffer, svgOutput, TextMeasurer.Default, writerScratch);
 				Mermaid.WriteStart(svg, document, layout, "mermaid", styles, own);
-				module.Render(document, layout, svg, context);
+				module.RenderDocument(document, layout, svg, context);
 				svg.EndElement();
 				if (writerScratch is not null)
 				{
@@ -86,7 +86,7 @@ internal static class RenderSplit
 		var scratch = new RenderScratch();
 		DiagramRenderContext Context() =>
 			new(styles, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited, false, null, Checkpoint.Start(ResourceLimits.Unlimited, default)) { Scratch = scratch };
-		var layout = module.Layout(document, Context());
+		var layout = module.LayoutDocument(document, Context());
 		var own = MermaidStylesheet.Own(styles.Config, layout.Classes, layout.ElementRules);
 		var buffer = new ArrayBufferWriter<byte>(1 << 20);
 		var context = Context();
@@ -95,7 +95,7 @@ internal static class RenderSplit
 		{
 			"layout" => () =>
 			{
-				module.Layout(document, Context());
+				module.LayoutDocument(document, Context());
 				scratch.Release();
 			}
 			,
@@ -104,7 +104,7 @@ internal static class RenderSplit
 				buffer.ResetWrittenCount();
 				var svg = new SvgWriter(buffer, stage == "draw" ? SvgOutput.Stylesheet : SvgOutput.Attributes, TextMeasurer.Default, attributeScratch);
 				Mermaid.WriteStart(svg, document, layout, "mermaid", styles, own);
-				module.Render(document, layout, svg, context);
+				module.RenderDocument(document, layout, svg, context);
 				svg.EndElement();
 				svg.GiveStacks(attributeScratch);
 			}

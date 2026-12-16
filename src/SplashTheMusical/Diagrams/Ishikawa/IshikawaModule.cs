@@ -11,23 +11,25 @@ namespace SplashTheMusical.Diagrams.Ishikawa;
 /// <see cref="IshikawaLayoutStep"/> and the renderer of <see cref="IshikawaRenderer"/>, which port
 /// <c>ishikawaRenderer.ts</c>.
 /// </summary>
-public sealed class IshikawaModule : DiagramModule<IshikawaDocument, IshikawaLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class IshikawaModule : DiagramModule<IshikawaDocument, IshikawaLayout>
 {
 	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
 	internal static IshikawaModule Instance { get; } = new();
 
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => IshikawaAnimation.Scope((IshikawaDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => IshikawaAnimation.Order(scope, from);
+	internal override AnimationScope AnimationScope(MermaidDocument document) => IshikawaAnimation.Scope((IshikawaDocument)document);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "build";
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => IshikawaAnimation.Order(scope, from);
+
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "build";
 
 	/// <remarks>The head, the lines and the labels take their paint from the stylesheet's rules, so none has one of its own here.</remarks>
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => IshikawaAnimation.Place((IshikawaLayout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => IshikawaAnimation.Place((IshikawaLayout)layout, element);
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(MermaidConfig config) => IshikawaStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(MermaidConfig config) => IshikawaStyles.Rules(config);
 
 	public override string DiagramType => "ishikawa";
 

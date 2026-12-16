@@ -12,7 +12,7 @@ namespace SplashTheMusical.Diagrams.Railroad;
 /// of <see cref="RailroadWriter"/>, the layout of <see cref="RailroadLayoutStep"/> and the renderer of
 /// <see cref="RailroadRenderer"/>, which port <c>railroadRenderer.ts</c>, and the styles of <see cref="RailroadStyles"/>.
 /// </summary>
-public sealed class RailroadModule : DiagramModule<RailroadDocument, RailroadLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class RailroadModule : DiagramModule<RailroadDocument, RailroadLayout>
 {
 	/// <summary>The instances of <see cref="Mermaid.CoreModules"/>, one per notation.</summary>
 	internal static RailroadModule RailroadInstance { get; } = Of("railroad");
@@ -23,18 +23,20 @@ public sealed class RailroadModule : DiagramModule<RailroadDocument, RailroadLay
 
 	internal static RailroadModule PegInstance { get; } = Of("peg");
 
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => RailroadAnimation.Scope((RailroadDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => RailroadAnimation.Order(scope);
+	internal override AnimationScope AnimationScope(MermaidDocument document) => RailroadAnimation.Scope((RailroadDocument)document);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "build";
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => RailroadAnimation.Order(scope);
+
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "build";
 
 	/// <remarks>The boxes and the lines take their paint from the stylesheet's rules, so none has one of its own here.</remarks>
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => RailroadAnimation.Place((RailroadLayout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => RailroadAnimation.Place((RailroadLayout)layout, element);
 
-	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => RailroadStyles.Rules(config);
+	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => RailroadStyles.Rules(config);
 
 	private readonly RailroadNotation _notation;
 

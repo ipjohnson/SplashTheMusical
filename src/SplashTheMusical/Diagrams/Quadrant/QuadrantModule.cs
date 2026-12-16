@@ -10,23 +10,25 @@ namespace SplashTheMusical.Diagrams.Quadrant;
 /// <see cref="QuadrantWriter"/>, the layout of <see cref="QuadrantLayoutStep"/> and the renderer of
 /// <see cref="QuadrantRenderer"/>. A quadrant chart has no styles of its own.
 /// </summary>
-public sealed class QuadrantModule : DiagramModule<QuadrantDocument, QuadrantLayout>, IStrictStylingModule, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
+public sealed class QuadrantModule : DiagramModule<QuadrantDocument, QuadrantLayout>
 {
 	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
 	internal static QuadrantModule Instance { get; } = new();
 
-	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => QuadrantAnimation.Scope((QuadrantDocument)document);
+	internal override bool Animated => true;
 
-	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Entries(scope);
+	internal override AnimationScope AnimationScope(MermaidDocument document) => QuadrantAnimation.Scope((QuadrantDocument)document);
 
-	string IAnimationOrder.Auto(MermaidDocument document, AnimationScope scope) => "point";
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Entries(scope);
+
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "point";
 
 	/// <remarks>The points nearest the top right, ringed and moved towards it and back.</remarks>
-	PointPick? IAnimationOrder.Point(MermaidDocument document, AnimationScope scope) =>
+	internal override PointPick? Point(MermaidDocument document, AnimationScope scope) =>
 		scope.Biggest.Count > 0 ? PointPick.Biggest : null;
 
 	/// <remarks>A point has its circle's fill and stroke.</remarks>
-	AnimationTarget IAnimatedRenderer.Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
 	{
 		var quadrant = (QuadrantLayout)layout;
 		for (var i = 0; i < quadrant.Points.Count; i++)
@@ -40,9 +42,9 @@ public sealed class QuadrantModule : DiagramModule<QuadrantDocument, QuadrantLay
 		return default;
 	}
 
-	AttentionPlace? IAnimatedRenderer.Place(DiagramLayout layout, AnimationElement element) => QuadrantAnimation.Place((QuadrantLayout)layout, element);
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => QuadrantAnimation.Place((QuadrantLayout)layout, element);
 
-	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => QuadrantStrict.Strip((QuadrantDocument)document, styler);
+	internal override MermaidDocument Strip(MermaidDocument document, StrictStyler styler) => QuadrantStrict.Strip((QuadrantDocument)document, styler);
 
 	public override string DiagramType => "quadrantChart";
 
