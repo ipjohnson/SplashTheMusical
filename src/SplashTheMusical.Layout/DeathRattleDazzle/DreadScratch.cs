@@ -47,6 +47,11 @@ internal sealed class DreadScratch
 			size += SortSpare.Length + OutStart.Length + OutEdges.Length + VisitState.Length + VisitNext.Length + VisitStack.Length;
 			size += InDegree.Length + Waiting.Length + Queue.Length + BandSinkRank.Length;
 			size += EdgeShare.Length + EdgeSharedRun.Length + ShareStart.Length + Passing.Length + TrunkSegment.Length;
+			size += ListStart.Length + ListRank.Length + Blocks.Length + TopList.Length + InnerList.Length;
+			size += RankStart.Length + RankItems.Length + ItemPlace.Length + RankSegmentStart.Length + RankSegments.Length;
+			size += ChannelCost.Length + RankMiddle.Length + PlaceCost.Length + Upper.Length + Lower.Length;
+			size += Fenwick.Length + BucketEnd.Length + BucketPlaces.Length + KeptBlocks.Length + SortBlocks.Length + SortKeys.Length;
+			size += HeadStart.Length + HeadEdges.Length + FreshCost.Length + Marked.Length + Touched.Length + Affected.Length;
 			return size;
 		}
 	}
@@ -54,7 +59,7 @@ internal sealed class DreadScratch
 	/// <summary>Whether the buffers hold nothing of a graph, as a new instance and <see cref="Release"/> leave them.</summary>
 	public bool HoldsNoGraph =>
 		_result.NodeCount == 0 && _result.EdgeCount == 0 && _result.GroupCount == 0 && _result.PointCount == 0
-		&& BandCount == 0 && RankCount == 0 && ItemCount == 0 && SegmentCount == 0;
+		&& BandCount == 0 && RankCount == 0 && ItemCount == 0 && SegmentCount == 0 && ListCount == 0;
 
 	/// <summary>The outermost groups that hold a node, each of which is a band across its ranks.</summary>
 	public int BandCount { get; set; }
@@ -227,6 +232,117 @@ internal sealed class DreadScratch
 	/// <summary>The segment that enters the dummy joined edges share in each rank after the tail, or -1.</summary>
 	public int[] TrunkSegment { get; set; } = [];
 
+	/// <summary>
+	/// The lists of blocks the order search moves blocks in: for each rank its top list, then the list of each band that
+	/// spans the rank, in band order. A block is an item, or <c>-(b + 1)</c> for band <c>b</c> in a top list.
+	/// </summary>
+	public int ListCount { get; set; }
+
+	/// <summary>The first of each list's blocks in <see cref="Blocks"/>, and their end at index <see cref="ListCount"/>.</summary>
+	public int[] ListStart { get; set; } = [];
+
+	/// <summary>The rank of each list.</summary>
+	public int[] ListRank { get; set; } = [];
+
+	/// <summary>The blocks of every list, each list in its order.</summary>
+	public int[] Blocks { get; set; } = [];
+
+	/// <summary>The list of the loose items and the bands of each rank.</summary>
+	public int[] TopList { get; set; } = [];
+
+	/// <summary>The list of the items of band <c>b</c> in rank <c>r</c>, at <c>r * BandCount + b</c>, or -1 outside the band's ranks.</summary>
+	public int[] InnerList { get; set; } = [];
+
+	/// <summary>The first of each rank's items in <see cref="RankItems"/>, and their end at index <see cref="RankCount"/>.</summary>
+	public int[] RankStart { get; set; } = [];
+
+	/// <summary>The items of each rank in their order across it, with a band's items between its two border items.</summary>
+	public int[] RankItems { get; set; } = [];
+
+	/// <summary>The place of each item in its rank, from 0.</summary>
+	public int[] ItemPlace { get; set; } = [];
+
+	/// <summary>The first of the segments that leave each rank in <see cref="RankSegments"/>, and their end at index <see cref="RankCount"/>.</summary>
+	public int[] RankSegmentStart { get; set; } = [];
+
+	/// <summary>The segments by the rank they leave, and then by index.</summary>
+	public int[] RankSegments { get; set; } = [];
+
+	/// <summary>The cost of the channel between each rank and the next, as the order stage last counted it.</summary>
+	public double[] ChannelCost { get; set; } = [];
+
+	/// <summary>The cost of the order the search and the swap rule kept, which only the order stage reads.</summary>
+	public double OrderCost { get; set; }
+
+	/// <summary>The swaps the order search of the last layout scored.</summary>
+	public long Steps { get; set; }
+
+	/// <summary>The trades the swap rule of the last layout scored.</summary>
+	public long Trades { get; set; }
+
+	/// <summary>The pairs of segments the cost of the last layout compared.</summary>
+	public long Compared { get; set; }
+
+	/// <summary>The pairs of edges that share an end the swap rule of the last layout looked at.</summary>
+	public long Checked { get; set; }
+
+	/// <summary>The trades the swap rule of the last layout kept.</summary>
+	public int Swaps { get; set; }
+
+	/// <summary>The barycentre sweeps the last layout ran, which is 0 for a graph that is not crowded.</summary>
+	public int Sweeps { get; set; }
+
+	/// <summary>The middle place of each rank, from which the cost measures how far apart a segment's ends sit.</summary>
+	public double[] RankMiddle { get; set; } = [];
+
+	/// <summary>The cost of the order with the walked block at each place of its list.</summary>
+	public double[] PlaceCost { get; set; } = [];
+
+	/// <summary>The items of the first of two blocks that trade places.</summary>
+	public int[] Upper { get; set; } = [];
+
+	/// <summary>The items of the second of two blocks that trade places.</summary>
+	public int[] Lower { get; set; } = [];
+
+	/// <summary>The binary indexed tree that counts the crossings of a long channel.</summary>
+	public int[] Fenwick { get; set; } = [];
+
+	/// <summary>The end of each place's segments in <see cref="BucketPlaces"/>, for the count of a long channel.</summary>
+	public int[] BucketEnd { get; set; } = [];
+
+	/// <summary>The places of the far ends of a long channel's segments, by the place of their near ends.</summary>
+	public int[] BucketPlaces { get; set; } = [];
+
+	/// <summary>The blocks of the best order the sweeps found.</summary>
+	public int[] KeptBlocks { get; set; } = [];
+
+	/// <summary>The blocks of one list while <see cref="DreadSort"/> sorts them.</summary>
+	public int[] SortBlocks { get; set; } = [];
+
+	/// <summary>The keys of <see cref="SortBlocks"/>.</summary>
+	public double[] SortKeys { get; set; } = [];
+
+	/// <summary>
+	/// The first of each node's edges in <see cref="HeadEdges"/>, and their end at index <c>NodeCount</c>, so node
+	/// <c>v</c> is the head of the edges from <c>HeadStart[v]</c> to <c>HeadStart[v + 1]</c>.
+	/// </summary>
+	public int[] HeadStart { get; set; } = [];
+
+	/// <summary>The edges that are not skipped, by their head and then by index.</summary>
+	public int[] HeadEdges { get; set; } = [];
+
+	/// <summary>The cost of each channel next to a trade of the swap rule.</summary>
+	public double[] FreshCost { get; set; } = [];
+
+	/// <summary>Whether a channel is in <see cref="Affected"/>.</summary>
+	public bool[] Marked { get; set; } = [];
+
+	/// <summary>The ranks a trade of the swap rule changed.</summary>
+	public int[] Touched { get; set; } = [];
+
+	/// <summary>The channels next to the ranks a trade of the swap rule changed.</summary>
+	public int[] Affected { get; set; } = [];
+
 	/// <summary>Starts a layout of <paramref name="input"/>: gives the result, empty and sized to the graph.</summary>
 	public DreadResult Start(DreadInput input)
 	{
@@ -235,6 +351,7 @@ internal sealed class DreadScratch
 		RankCount = 0;
 		ItemCount = 0;
 		SegmentCount = 0;
+		ClearOrder();
 		return _result;
 	}
 
@@ -246,6 +363,19 @@ internal sealed class DreadScratch
 		RankCount = 0;
 		ItemCount = 0;
 		SegmentCount = 0;
+		ClearOrder();
+	}
+
+	private void ClearOrder()
+	{
+		ListCount = 0;
+		OrderCost = 0;
+		Steps = 0;
+		Trades = 0;
+		Compared = 0;
+		Checked = 0;
+		Swaps = 0;
+		Sweeps = 0;
 	}
 
 	/// <summary>Gives <paramref name="array"/> when it holds <paramref name="length"/> ints, or a new array of that length.</summary>
