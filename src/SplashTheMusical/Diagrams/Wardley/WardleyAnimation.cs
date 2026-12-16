@@ -16,7 +16,7 @@ internal static class WardleyAnimation
 	/// <summary>The prefix of an evolve's arrow's id.</summary>
 	public const string EvolvePrefix = "evolve:";
 
-	private static readonly ScopeWords Words = new("component", "link", "component, link or evolve");
+	private static ScopeWords Words => new("component", "link", "component, link or evolve");
 
 	/// <summary>The id of the <paramref name="number"/>th link the map draws, from 1.</summary>
 	public static string LinkId(int number) => "link-" + number.ToString(CultureInfo.InvariantCulture);

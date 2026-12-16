@@ -13,7 +13,7 @@ namespace SplashTheMusical.Diagrams.EventModeling;
 /// </summary>
 internal static class EventModelingAnimation
 {
-	private static readonly ScopeWords Words = new("frame", "relation", "frame, lane or relation");
+	private static ScopeWords Words => new("frame", "relation", "frame, lane or relation");
 
 	/// <summary>The id of the <paramref name="number"/>th relation the diagram draws, from 1.</summary>
 	public static string RelationId(int number) => "relation-" + number.ToString(CultureInfo.InvariantCulture);

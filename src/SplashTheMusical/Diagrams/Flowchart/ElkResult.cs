@@ -12,7 +12,7 @@ internal sealed record ElkResult(
 	IReadOnlyDictionary<string, ElkResultBox> Nodes,
 	IReadOnlyDictionary<string, ElkResultRoute> Edges)
 {
-	private static readonly Dictionary<string, ElkResultBox> NoNodes = [];
+	private static Dictionary<string, ElkResultBox> NoNodes => [];
 
 	/// <summary>Whether each node's box is on the <see cref="ElkGraphNode.Engine"/> of its node, as <see cref="From"/> leaves it.</summary>
 	private bool OnEngineNodes { get; init; }

@@ -14,7 +14,7 @@ namespace SplashTheMusical.Diagrams.C4;
 /// </summary>
 internal static class C4Animation
 {
-	private static readonly ScopeWords Words = new("element", "relation", "element, boundary or relation");
+	private static ScopeWords Words => new("element", "relation", "element, boundary or relation");
 
 	public static AnimationScope Scope(C4Document document)
 	{

@@ -33,7 +33,7 @@ internal sealed class AnimationRoles
 	public const double TextContrast = 4.5;
 
 	// Mermaider's categorical green, red, orange and blue.
-	private static readonly RoleColors Light = new("#59a14f", "#e15759", "#f28e2b", "#4e79a7");
+	private static RoleColors Light => new("#59a14f", "#e15759", "#f28e2b", "#4e79a7");
 
 	private readonly RolePaint[] _roles;
 

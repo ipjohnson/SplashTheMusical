@@ -1,12 +1,153 @@
 namespace SplashTheMusical.Rendering.Shapes;
 
 /// <summary>A node shape: the name of mermaid.js's drawing function for it, and the port of that function.</summary>
-internal sealed class NodeShape(string handler, Func<ShapeNode, ShapeGeometry> draw)
+internal sealed class NodeShape
 {
-	/// <summary>The drawing function's name, the handler of <c>corpus/shapes.txt</c>, such as <c>squareRect</c>.</summary>
-	public string Handler { get; } = handler;
+	private NodeShape(string handler)
+	{
+		Handler = handler;
+	}
 
-	public ShapeGeometry Draw(ShapeNode node) => draw(node);
+	/// <summary>The drawing function's name, the handler of <c>corpus/shapes.txt</c>, such as <c>squareRect</c>.</summary>
+	public string Handler { get; }
+
+	/// <summary>The shapes of <see cref="NodeShapes"/>, one per handler of <see cref="Draw"/>.</summary>
+	internal static readonly NodeShape[] Known =
+	[
+		new("anchor"),
+		new("bang"),
+		new("bowTieRect"),
+		new("browser"),
+		new("bucket"),
+		new("card"),
+		new("choice"),
+		new("circle"),
+		new("cloud"),
+		new("collapsedGroup"),
+		new("consoleWindow"),
+		new("crossedCircle"),
+		new("curlyBraceLeft"),
+		new("curlyBraceRight"),
+		new("curlyBraces"),
+		new("curvedTrapezoid"),
+		new("cylinder"),
+		new("datastore"),
+		new("defaultMindmapNode"),
+		new("dividedRectangle"),
+		new("doublecircle"),
+		new("filledCircle"),
+		new("flippedTriangle"),
+		new("folder"),
+		new("forkJoin"),
+		new("halfRoundedRectangle"),
+		new("hexagon"),
+		new("hourglass"),
+		new("icon"),
+		new("iconCircle"),
+		new("iconRounded"),
+		new("iconSquare"),
+		new("imageSquare"),
+		new("inv_trapezoid"),
+		new("lean_left"),
+		new("lean_right"),
+		new("lightningBolt"),
+		new("linedCylinder"),
+		new("linedWaveEdgedRect"),
+		new("mindmapCircle"),
+		new("multiRect"),
+		new("multiWaveEdgedRectangle"),
+		new("note"),
+		new("person"),
+		new("question"),
+		new("rect_left_inv_arrow"),
+		new("roundedRect"),
+		new("shadedProcess"),
+		new("slopedRect"),
+		new("squareRect"),
+		new("stadium"),
+		new("stateEnd"),
+		new("stateStart"),
+		new("subroutine"),
+		new("taggedRect"),
+		new("taggedWaveEdgedRectangle"),
+		new("text"),
+		new("tiltedCylinder"),
+		new("trapezoid"),
+		new("trapezoidalPentagon"),
+		new("triangle"),
+		new("waveEdgedRectangle"),
+		new("waveRectangle"),
+		new("windowPane"),
+	];
+
+	public ShapeGeometry Draw(ShapeNode node) => Handler switch
+	{
+		"anchor" => ShapeDrawings.Anchor(node),
+		"bang" => ShapeDrawings.Bang(node),
+		"bowTieRect" => ShapeDrawings.BowTieRect(node),
+		"browser" => ShapeDrawings.Browser(node),
+		"bucket" => ShapeDrawings.Bucket(node),
+		"card" => ShapeDrawings.Card(node),
+		"choice" => ShapeDrawings.Choice(node),
+		"circle" => ShapeDrawings.Circle(node),
+		"cloud" => ShapeDrawings.Cloud(node),
+		"collapsedGroup" => ShapeDrawings.CollapsedGroup(node),
+		"consoleWindow" => ShapeDrawings.ConsoleWindow(node),
+		"crossedCircle" => ShapeDrawings.CrossedCircle(node),
+		"curlyBraceLeft" => ShapeDrawings.CurlyBraceLeft(node),
+		"curlyBraceRight" => ShapeDrawings.CurlyBraceRight(node),
+		"curlyBraces" => ShapeDrawings.CurlyBraces(node),
+		"curvedTrapezoid" => ShapeDrawings.CurvedTrapezoid(node),
+		"cylinder" => ShapeDrawings.Cylinder(node),
+		"datastore" => ShapeDrawings.Datastore(node),
+		"defaultMindmapNode" => ShapeDrawings.DefaultMindmapNode(node),
+		"dividedRectangle" => ShapeDrawings.DividedRectangle(node),
+		"doublecircle" => ShapeDrawings.DoubleCircle(node),
+		"filledCircle" => ShapeDrawings.FilledCircle(node),
+		"flippedTriangle" => ShapeDrawings.FlippedTriangle(node),
+		"folder" => ShapeDrawings.Folder(node),
+		"forkJoin" => ShapeDrawings.ForkJoin(node),
+		"halfRoundedRectangle" => ShapeDrawings.HalfRoundedRectangle(node),
+		"hexagon" => ShapeDrawings.Hexagon(node),
+		"hourglass" => ShapeDrawings.Hourglass(node),
+		"icon" => ShapeDrawings.Icon(node),
+		"iconCircle" => ShapeDrawings.IconCircle(node),
+		"iconRounded" => ShapeDrawings.IconRounded(node),
+		"iconSquare" => ShapeDrawings.IconSquare(node),
+		"imageSquare" => ShapeDrawings.ImageSquare(node),
+		"inv_trapezoid" => ShapeDrawings.InvTrapezoid(node),
+		"lean_left" => ShapeDrawings.LeanLeft(node),
+		"lean_right" => ShapeDrawings.LeanRight(node),
+		"lightningBolt" => ShapeDrawings.LightningBolt(node),
+		"linedCylinder" => ShapeDrawings.LinedCylinder(node),
+		"linedWaveEdgedRect" => ShapeDrawings.LinedWaveEdgedRect(node),
+		"mindmapCircle" => ShapeDrawings.MindmapCircle(node),
+		"multiRect" => ShapeDrawings.MultiRect(node),
+		"multiWaveEdgedRectangle" => ShapeDrawings.MultiWaveEdgedRectangle(node),
+		"note" => ShapeDrawings.Note(node),
+		"person" => ShapeDrawings.Person(node),
+		"question" => ShapeDrawings.Question(node),
+		"rect_left_inv_arrow" => ShapeDrawings.RectLeftInvArrow(node),
+		"roundedRect" => ShapeDrawings.RoundedRect(node),
+		"shadedProcess" => ShapeDrawings.ShadedProcess(node),
+		"slopedRect" => ShapeDrawings.SlopedRect(node),
+		"squareRect" => ShapeDrawings.SquareRect(node),
+		"stadium" => ShapeDrawings.Stadium(node),
+		"stateEnd" => ShapeDrawings.StateEnd(node),
+		"stateStart" => ShapeDrawings.StateStart(node),
+		"subroutine" => ShapeDrawings.Subroutine(node),
+		"taggedRect" => ShapeDrawings.TaggedRect(node),
+		"taggedWaveEdgedRectangle" => ShapeDrawings.TaggedWaveEdgedRectangle(node),
+		"text" => ShapeDrawings.Text(node),
+		"tiltedCylinder" => ShapeDrawings.TiltedCylinder(node),
+		"trapezoid" => ShapeDrawings.Trapezoid(node),
+		"trapezoidalPentagon" => ShapeDrawings.TrapezoidalPentagon(node),
+		"triangle" => ShapeDrawings.Triangle(node),
+		"waveEdgedRectangle" => ShapeDrawings.WaveEdgedRectangle(node),
+		"waveRectangle" => ShapeDrawings.WaveRectangle(node),
+		"windowPane" => ShapeDrawings.WindowPane(node),
+		_ => throw new InvalidOperationException($"No drawing function is named {Handler}."),
+	};
 }
 
 /// <summary>
@@ -17,80 +158,12 @@ internal sealed class NodeShape(string handler, Func<ShapeNode, ShapeGeometry> d
 /// </summary>
 internal static class NodeShapes
 {
-	public static IReadOnlyList<NodeShape> All => Shapes;
-
-	private static readonly NodeShape[] Shapes =
-	[
-		new("anchor", ShapeDrawings.Anchor),
-		new("bang", ShapeDrawings.Bang),
-		new("bowTieRect", ShapeDrawings.BowTieRect),
-		new("browser", ShapeDrawings.Browser),
-		new("bucket", ShapeDrawings.Bucket),
-		new("card", ShapeDrawings.Card),
-		new("choice", ShapeDrawings.Choice),
-		new("circle", ShapeDrawings.Circle),
-		new("cloud", ShapeDrawings.Cloud),
-		new("collapsedGroup", ShapeDrawings.CollapsedGroup),
-		new("consoleWindow", ShapeDrawings.ConsoleWindow),
-		new("crossedCircle", ShapeDrawings.CrossedCircle),
-		new("curlyBraceLeft", ShapeDrawings.CurlyBraceLeft),
-		new("curlyBraceRight", ShapeDrawings.CurlyBraceRight),
-		new("curlyBraces", ShapeDrawings.CurlyBraces),
-		new("curvedTrapezoid", ShapeDrawings.CurvedTrapezoid),
-		new("cylinder", ShapeDrawings.Cylinder),
-		new("datastore", ShapeDrawings.Datastore),
-		new("defaultMindmapNode", ShapeDrawings.DefaultMindmapNode),
-		new("dividedRectangle", ShapeDrawings.DividedRectangle),
-		new("doublecircle", ShapeDrawings.DoubleCircle),
-		new("filledCircle", ShapeDrawings.FilledCircle),
-		new("flippedTriangle", ShapeDrawings.FlippedTriangle),
-		new("folder", ShapeDrawings.Folder),
-		new("forkJoin", ShapeDrawings.ForkJoin),
-		new("halfRoundedRectangle", ShapeDrawings.HalfRoundedRectangle),
-		new("hexagon", ShapeDrawings.Hexagon),
-		new("hourglass", ShapeDrawings.Hourglass),
-		new("icon", ShapeDrawings.Icon),
-		new("iconCircle", ShapeDrawings.IconCircle),
-		new("iconRounded", ShapeDrawings.IconRounded),
-		new("iconSquare", ShapeDrawings.IconSquare),
-		new("imageSquare", ShapeDrawings.ImageSquare),
-		new("inv_trapezoid", ShapeDrawings.InvTrapezoid),
-		new("lean_left", ShapeDrawings.LeanLeft),
-		new("lean_right", ShapeDrawings.LeanRight),
-		new("lightningBolt", ShapeDrawings.LightningBolt),
-		new("linedCylinder", ShapeDrawings.LinedCylinder),
-		new("linedWaveEdgedRect", ShapeDrawings.LinedWaveEdgedRect),
-		new("mindmapCircle", ShapeDrawings.MindmapCircle),
-		new("multiRect", ShapeDrawings.MultiRect),
-		new("multiWaveEdgedRectangle", ShapeDrawings.MultiWaveEdgedRectangle),
-		new("note", ShapeDrawings.Note),
-		new("person", ShapeDrawings.Person),
-		new("question", ShapeDrawings.Question),
-		new("rect_left_inv_arrow", ShapeDrawings.RectLeftInvArrow),
-		new("roundedRect", ShapeDrawings.RoundedRect),
-		new("shadedProcess", ShapeDrawings.ShadedProcess),
-		new("slopedRect", ShapeDrawings.SlopedRect),
-		new("squareRect", ShapeDrawings.SquareRect),
-		new("stadium", ShapeDrawings.Stadium),
-		new("stateEnd", ShapeDrawings.StateEnd),
-		new("stateStart", ShapeDrawings.StateStart),
-		new("subroutine", ShapeDrawings.Subroutine),
-		new("taggedRect", ShapeDrawings.TaggedRect),
-		new("taggedWaveEdgedRectangle", ShapeDrawings.TaggedWaveEdgedRectangle),
-		new("text", ShapeDrawings.Text),
-		new("tiltedCylinder", ShapeDrawings.TiltedCylinder),
-		new("trapezoid", ShapeDrawings.Trapezoid),
-		new("trapezoidalPentagon", ShapeDrawings.TrapezoidalPentagon),
-		new("triangle", ShapeDrawings.Triangle),
-		new("waveEdgedRectangle", ShapeDrawings.WaveEdgedRectangle),
-		new("waveRectangle", ShapeDrawings.WaveRectangle),
-		new("windowPane", ShapeDrawings.WindowPane),
-	];
+	public static IReadOnlyList<NodeShape> All => NodeShape.Known;
 
 	/// <summary>The shape drawn by the function named <paramref name="handler"/>, or null when the library has none.</summary>
 	public static NodeShape? ForHandler(ReadOnlySpan<char> handler)
 	{
-		foreach (var shape in Shapes)
+		foreach (var shape in NodeShape.Known)
 		{
 			if (handler.SequenceEqual(shape.Handler))
 			{

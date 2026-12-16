@@ -5,5 +5,5 @@ namespace SplashTheMusical;
 
 public sealed partial class Mermaid
 {
-	static partial void AddUsecase(List<IDiagramModule> modules) => modules.Add(new UsecaseModule());
+	static partial void AddUsecase(List<IDiagramModule> modules) => modules.Add(UsecaseModule.Instance);
 }

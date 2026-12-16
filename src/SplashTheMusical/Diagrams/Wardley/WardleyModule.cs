@@ -13,6 +13,9 @@ namespace SplashTheMusical.Diagrams.Wardley;
 /// </summary>
 public sealed class WardleyModule : DiagramModule<WardleyDocument, WardleyLayout>, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static WardleyModule Instance { get; } = new();
+
 	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => WardleyAnimation.Scope((WardleyDocument)document);
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>

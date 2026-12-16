@@ -3,13 +3,13 @@ namespace SplashTheMusical.Looks;
 /// <summary>The shapes and palettes of <see cref="StmLook"/>'s own looks.</summary>
 internal static class StmLooks
 {
-	public static readonly LookShape CalmShape = new(StrokeWidth: 1.5, GroupStrokeWidth: 1, GroupDash: null, CornerRadius: 6, RoundRadius: 14, Spacing: 1.2);
+	public static LookShape CalmShape => new(StrokeWidth: 1.5, GroupStrokeWidth: 1, GroupDash: null, CornerRadius: 6, RoundRadius: 14, Spacing: 1.2);
 
-	public static readonly LookShape PaperShape = new(StrokeWidth: 1, GroupStrokeWidth: 1, GroupDash: "5 3", CornerRadius: 2, RoundRadius: 8, Spacing: 0.85);
+	public static LookShape PaperShape => new(StrokeWidth: 1, GroupStrokeWidth: 1, GroupDash: "5 3", CornerRadius: 2, RoundRadius: 8, Spacing: 0.85);
 
-	public static readonly LookShape SoftShape = new(StrokeWidth: 2.5, GroupStrokeWidth: 1.5, GroupDash: null, CornerRadius: 12, RoundRadius: 22, Spacing: 1.45);
+	public static LookShape SoftShape => new(StrokeWidth: 2.5, GroupStrokeWidth: 1.5, GroupDash: null, CornerRadius: 12, RoundRadius: 22, Spacing: 1.45);
 
-	public static readonly LookPalette CalmLight = new()
+	public static LookPalette CalmLight => new()
 	{
 		Background = "#f8fafc",
 		Node = new("#ffffff", "#7b8aa3"),
@@ -29,7 +29,7 @@ internal static class StmLooks
 		Blocked = new("#fee2e2", "#b91c1c"),
 	};
 
-	public static readonly LookPalette CalmDark = new()
+	public static LookPalette CalmDark => new()
 	{
 		Background = "#0f172a",
 		Node = new("#1e293b", "#64748b"),
@@ -49,7 +49,7 @@ internal static class StmLooks
 		Blocked = new("#450a0a", "#f87171"),
 	};
 
-	public static readonly LookPalette PaperLight = new()
+	public static LookPalette PaperLight => new()
 	{
 		Background = "#fbf8f2",
 		Node = new("#fffdf9", "#4a443b"),
@@ -69,7 +69,7 @@ internal static class StmLooks
 		Blocked = new("#f9e1dc", "#a8322a"),
 	};
 
-	public static readonly LookPalette PaperDark = new()
+	public static LookPalette PaperDark => new()
 	{
 		Background = "#1a1815",
 		Node = new("#24211d", "#cfc6b6"),
@@ -89,7 +89,7 @@ internal static class StmLooks
 		Blocked = new("#3d1d19", "#e07a6e"),
 	};
 
-	public static readonly LookPalette SoftLight = new()
+	public static LookPalette SoftLight => new()
 	{
 		Background = "#fbfaff",
 		Node = new("#f1edff", "#8a7fd0"),
@@ -109,7 +109,7 @@ internal static class StmLooks
 		Blocked = new("#fde4e4", "#c03a3a"),
 	};
 
-	public static readonly LookPalette SoftDark = new()
+	public static LookPalette SoftDark => new()
 	{
 		Background = "#17151f",
 		Node = new("#262140", "#9d92e6"),
@@ -129,15 +129,15 @@ internal static class StmLooks
 		Blocked = new("#42181d", "#f2797f"),
 	};
 
-	public static readonly LookShape LiftShape = new(StrokeWidth: 1, GroupStrokeWidth: 1, GroupDash: null, CornerRadius: 10, RoundRadius: 18, Spacing: 1.3);
+	public static LookShape LiftShape => new(StrokeWidth: 1, GroupStrokeWidth: 1, GroupDash: null, CornerRadius: 10, RoundRadius: 18, Spacing: 1.3);
 
-	public static readonly LookShape StudioShape = new(StrokeWidth: 1.5, GroupStrokeWidth: 1, GroupDash: null, CornerRadius: 12, RoundRadius: 20, Spacing: 1.35);
+	public static LookShape StudioShape => new(StrokeWidth: 1.5, GroupStrokeWidth: 1, GroupDash: null, CornerRadius: 12, RoundRadius: 20, Spacing: 1.35);
 
-	public static readonly LookShape MidnightShape = new(StrokeWidth: 1, GroupStrokeWidth: 1, GroupDash: null, CornerRadius: 10, RoundRadius: 18, Spacing: 1.3);
+	public static LookShape MidnightShape => new(StrokeWidth: 1, GroupStrokeWidth: 1, GroupDash: null, CornerRadius: 10, RoundRadius: 18, Spacing: 1.3);
 
-	public static readonly LookShape NeonShape = new(StrokeWidth: 2, GroupStrokeWidth: 1, GroupDash: "4 4", CornerRadius: 8, RoundRadius: 16, Spacing: 1.4);
+	public static LookShape NeonShape => new(StrokeWidth: 2, GroupStrokeWidth: 1, GroupDash: "4 4", CornerRadius: 8, RoundRadius: 16, Spacing: 1.4);
 
-	public static readonly LookPalette LiftLight = new()
+	public static LookPalette LiftLight => new()
 	{
 		Background = "#f4f6fa",
 		Node = new("#ffffff", "#dde3ec"),
@@ -157,7 +157,7 @@ internal static class StmLooks
 		Blocked = new("#fef2f2", "#f87171"),
 	};
 
-	public static readonly LookPalette StudioLight = new()
+	public static LookPalette StudioLight => new()
 	{
 		Background = "#f5f5ff",
 		Node = new("#e0e3ff", "#818cf8"),
@@ -177,7 +177,7 @@ internal static class StmLooks
 		Blocked = new("#fecaca", "#dc2626"),
 	};
 
-	public static readonly LookPalette MidnightDark = new()
+	public static LookPalette MidnightDark => new()
 	{
 		Background = "#0b1020",
 		Node = new("#18213a", "#2e3b5e"),
@@ -197,7 +197,7 @@ internal static class StmLooks
 		Blocked = new("#3a141c", "#f87171"),
 	};
 
-	public static readonly LookPalette NeonDark = new()
+	public static LookPalette NeonDark => new()
 	{
 		Background = "#07060d",
 		Node = new("#151225", "#a855f7"),

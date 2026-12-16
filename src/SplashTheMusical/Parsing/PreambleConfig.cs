@@ -8,7 +8,7 @@ namespace SplashTheMusical.Parsing;
 internal static class PreambleConfig
 {
 	/// <summary>The config of a document without front matter config, <c>displayMode</c> or directives: an empty mapping.</summary>
-	public static readonly MermaidValue None = MermaidValue.FromEntries([]);
+	public static MermaidValue None => MermaidValue.EmptyMapping;
 
 	/// <summary>The merged config. <paramref name="diagramType"/> is the id of mermaid.js's detector, such as <c>flowchart-v2</c>.</summary>
 	public static MermaidValue Resolve(MermaidDocument document, string diagramType)

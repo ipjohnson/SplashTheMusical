@@ -57,7 +57,7 @@ public class GanttTimeTests
 	public void EveryFiltersByFieldOrByCount()
 	{
 		var scale = new GanttTimeScale(JsDate.Utc(2014, 0, 1), JsDate.Utc(2014, 1, 20), 0, 634);
-		SequenceAssert.Equal(scale.Ticks(GanttTimeInterval.Weeks[1].Every(2)).Select(Iso), "2014-01-13", "2014-01-27", "2014-02-10");
+		SequenceAssert.Equal(scale.Ticks(GanttTimeInterval.WeekStartingOn(1).Every(2)).Select(Iso), "2014-01-13", "2014-01-27", "2014-02-10");
 		SequenceAssert.Equal(
 			scale.Ticks(GanttTimeInterval.DayInterval.Every(10)).Select(Iso),
 			"2014-01-01", "2014-01-11", "2014-01-21", "2014-01-31", "2014-02-01", "2014-02-11");

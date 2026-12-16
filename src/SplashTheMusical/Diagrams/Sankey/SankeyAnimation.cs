@@ -17,7 +17,7 @@ internal static class SankeyAnimation
 {
 	public const string LinkPrefix = "link:";
 
-	private static readonly ScopeWords Words = new("node", "flow", "node or flow");
+	private static ScopeWords Words => new("node", "flow", "node or flow");
 
 	public static string LinkId(int index) => LinkPrefix + (index + 1).ToString(CultureInfo.InvariantCulture);
 

@@ -12,6 +12,9 @@ namespace SplashTheMusical.Diagrams.XyChart;
 /// </summary>
 public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout>, IAnimatedModule, IAnimationOrder, IAnimatedRenderer, IBarRenderer
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static XyChartModule Instance { get; } = new();
+
 	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => XyChartAnimation.Scope((XyChartDocument)document);
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Entries(scope);
