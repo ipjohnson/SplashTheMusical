@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Text;
 using SplashTheMusical.Diagrams.Pie;
 
@@ -54,7 +53,7 @@ internal static class VennWriter
 			}
 
 			body.Append('\n');
-			while (next < document.Texts.Count && document.Texts[next].Sets.SequenceEqual(subset.Sets, StringComparer.Ordinal))
+			while (next < document.Texts.Count && SameIds(document.Texts[next].Sets, subset.Sets))
 			{
 				var text = document.Texts[next++];
 				body.Append(Indent).Append(Indent).Append("text ");
@@ -134,7 +133,7 @@ internal static class VennWriter
 	/// <summary>A style value as its words when the lexer reads each as one <c>valueToken</c>, and otherwise as a <c>STRING</c>.</summary>
 	private static void WriteValue(StringBuilder output, string value)
 	{
-		var words = value.Length > 0 && (IsToken(value, identifierOnly: false) || value.Split(' ').All(word => IsToken(word, identifierOnly: false)));
+		var words = value.Length > 0 && (IsToken(value, identifierOnly: false) || EachWordIsToken(value));
 		if (words)
 		{
 			output.Append(value);
@@ -143,6 +142,19 @@ internal static class VennWriter
 		{
 			output.Append('"').Append(value).Append('"');
 		}
+	}
+
+	private static bool EachWordIsToken(string value)
+	{
+		foreach (var word in value.Split(' '))
+		{
+			if (!IsToken(word, identifierOnly: false))
+			{
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/// <summary>
@@ -234,8 +246,7 @@ internal static class VennWriter
 		for (var i = 0; i < document.Styles.Count; i++)
 		{
 			var (a, b) = (document.Styles[i], read.Styles[i]);
-			if (!SameIds(a.Targets, b.Targets) || a.Properties.Count != b.Properties.Count
-				|| !a.Properties.Zip(b.Properties).All(p => Same(p.First.Name, p.Second.Name) && Same(p.First.Value, p.Second.Value)))
+			if (!SameIds(a.Targets, b.Targets) || !SameProperties(a.Properties, b.Properties))
 			{
 				return $"style {i + 1} reads as another";
 			}
@@ -244,7 +255,41 @@ internal static class VennWriter
 		return null;
 	}
 
-	private static bool SameIds(List<string> a, List<string> b) => a.SequenceEqual(b, StringComparer.Ordinal);
+	private static bool SameProperties(List<VennStyleProperty> a, List<VennStyleProperty> b)
+	{
+		if (a.Count != b.Count)
+		{
+			return false;
+		}
+
+		for (var i = 0; i < a.Count; i++)
+		{
+			if (!Same(a[i].Name, b[i].Name) || !Same(a[i].Value, b[i].Value))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	internal static bool SameIds(IReadOnlyList<string> a, IReadOnlyList<string> b)
+	{
+		if (a.Count != b.Count)
+		{
+			return false;
+		}
+
+		for (var i = 0; i < a.Count; i++)
+		{
+			if (!Same(a[i], b[i]))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
 
 	private static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.Ordinal);
 }

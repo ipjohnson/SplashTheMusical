@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Text;
 using SplashTheMusical.Writing;
 
@@ -155,7 +154,7 @@ internal static class GanttWriter
 			return "the accessibility text reads as other text";
 		}
 
-		if (!document.Excludes.SequenceEqual(read.Excludes, StringComparer.Ordinal) || !document.Includes.SequenceEqual(read.Includes, StringComparer.Ordinal))
+		if (!Same(document.Excludes, read.Excludes) || !Same(document.Includes, read.Includes))
 		{
 			return "an excludes or includes statement reads as another";
 		}
@@ -184,4 +183,22 @@ internal static class GanttWriter
 	}
 
 	private static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.Ordinal);
+
+	private static bool Same(List<string> a, List<string> b)
+	{
+		if (a.Count != b.Count)
+		{
+			return false;
+		}
+
+		for (var i = 0; i < a.Count; i++)
+		{
+			if (!Same(a[i], b[i]))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
 }

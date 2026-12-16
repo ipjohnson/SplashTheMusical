@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/gantt/styles.js
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Rendering;
@@ -73,9 +72,27 @@ internal static class GanttStyles
 	}
 
 	/// <summary><c>.doneText0.taskTextOutsideLeft</c>, <c>.doneText0.taskTextOutsideRight</c> and on to section 3.</summary>
-	private static string[] OutsideSelectors(string prefix) =>
-		[.. "0123".SelectMany(i => new[] { string.Concat(".", prefix, i.ToString(), ".taskTextOutsideLeft"), string.Concat(".", prefix, i.ToString(), ".taskTextOutsideRight") })];
+	private static string[] OutsideSelectors(string prefix)
+	{
+		var selectors = new string[8];
+		var at = 0;
+		foreach (var i in "0123")
+		{
+			selectors[at++] = string.Concat(".", prefix, i.ToString(), ".taskTextOutsideLeft");
+			selectors[at++] = string.Concat(".", prefix, i.ToString(), ".taskTextOutsideRight");
+		}
 
-	private static CssStyleRule Rule(string[] selectors, params ReadOnlySpan<CssDeclaration?> declarations) =>
-		new([.. selectors.Select(CssSelector.Parse)], declarations);
+		return selectors;
+	}
+
+	private static CssStyleRule Rule(string[] selectors, params ReadOnlySpan<CssDeclaration?> declarations)
+	{
+		var parsed = new CssSelector[selectors.Length];
+		for (var i = 0; i < selectors.Length; i++)
+		{
+			parsed[i] = CssSelector.Parse(selectors[i]);
+		}
+
+		return new(parsed, declarations);
+	}
 }

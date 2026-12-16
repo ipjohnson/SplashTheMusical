@@ -1,6 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/architecture/architectureRenderer.ts and svgDraw.ts
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Icons;
@@ -70,7 +69,12 @@ internal static class ArchitectureLayoutStep
 		(double X, double Y) At(Dictionary<string, (double X, double Y)> from, string node) =>
 			from.TryGetValue(node, out var p) ? (Finite(p.X), Finite(p.Y)) : (0, 0);
 
-		var junctionIds = new HashSet<string>(document.Junctions.Select(j => j.Id), StringComparer.Ordinal);
+		var junctionIds = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var junction in document.Junctions)
+		{
+			junctionIds.Add(junction.Id);
+		}
+
 		var edges = new List<ArchitectureEdgeDrawing>(document.Edges.Count);
 		foreach (var edge in document.Edges)
 		{
@@ -86,7 +90,12 @@ internal static class ArchitectureLayoutStep
 			services.Add(Service(service, At(positions, service.Id), iconSize, font, context));
 		}
 
-		var junctions = document.Junctions.Select(j => new ArchitectureJunctionDrawing(j.Id, At(positions, j.Id).X, At(positions, j.Id).Y, iconSize)).ToList();
+		var junctions = new List<ArchitectureJunctionDrawing>(document.Junctions.Count);
+		foreach (var junction in document.Junctions)
+		{
+			junctions.Add(new ArchitectureJunctionDrawing(junction.Id, At(positions, junction.Id).X, At(positions, junction.Id).Y, iconSize));
+		}
+
 		var groups = Groups(document, id => At(positions, id), padding, iconSize, architecture.FontSize ?? 16, font, context);
 
 		var bounds = Bounds(edges, services, junctions, groups);
@@ -105,9 +114,25 @@ internal static class ArchitectureLayoutStep
 		double iconSize)
 	{
 		var parents = new HashSet<string>(StringComparer.Ordinal);
-		foreach (var parent in document.Groups.Select(g => g.Parent).Concat(document.Services.Select(s => s.Parent)).Concat(document.Junctions.Select(j => j.Parent)))
+		foreach (var group in document.Groups)
 		{
-			if (parent is not null)
+			if (group.Parent is { } parent)
+			{
+				parents.Add(parent);
+			}
+		}
+
+		foreach (var service in document.Services)
+		{
+			if (service.Parent is { } parent)
+			{
+				parents.Add(parent);
+			}
+		}
+
+		foreach (var junction in document.Junctions)
+		{
+			if (junction.Parent is { } parent)
 			{
 				parents.Add(parent);
 			}
@@ -144,11 +169,13 @@ internal static class ArchitectureLayoutStep
 		var architecture = context.Config.Architecture;
 		var multiplier = architecture.IdealEdgeLengthMultiplier ?? 1.5;
 		var elasticity = architecture.EdgeElasticity ?? 0.45;
-		var edges = document.Edges.Select(e =>
+		var edges = new List<FcoseEdge>(document.Edges.Count);
+		foreach (var e in document.Edges)
 		{
 			var (ideal, edgeElasticity) = FcoseLayout.MermaidEdge(parentOf.GetValueOrDefault(e.LhsId), parentOf.GetValueOrDefault(e.RhsId), iconSize, multiplier, elasticity);
-			return new FcoseEdge(e.LhsId, e.RhsId, ideal, edgeElasticity);
-		}).ToList();
+			edges.Add(new FcoseEdge(e.LhsId, e.RhsId, ideal, edgeElasticity));
+		}
+
 		var constraints = ArchitectureConstraints.Of(document, multiplier * iconSize);
 		var options = new FcoseLayoutOptions
 		{
@@ -169,7 +196,12 @@ internal static class ArchitectureLayoutStep
 			}
 		}
 
-		var secondStart = nodes.Select((n, i) => n with { X = firstRun[i].X, Y = firstRun[i].Y }).ToList();
+		var secondStart = new List<FcoseNode>(nodes.Count);
+		for (var i = 0; i < nodes.Count; i++)
+		{
+			secondStart.Add(nodes[i] with { X = firstRun[i].X, Y = firstRun[i].Y });
+		}
+
 		var secondRun = Run(new FcoseGraph(secondStart, edges), constraints, options, seed, check);
 		for (var i = 0; i < nodes.Count; i++)
 		{
@@ -456,7 +488,20 @@ internal static class ArchitectureLayoutStep
 		var html = text.Replace('\n', ' ').Replace('\r', ' ');
 		var measured = FlowchartLabelText.MeasureSvg(FlowchartLabels.SvgLines(html, FlowchartLabelType.Text), font, iconSize - 2, 0, false);
 		var clamp = Math.Max(0, (int)Math.Floor((iconSize - 2) / font.Size));
-		var lines = measured.Lines.Take(clamp).Select(l => string.Concat(l.Select(r => r.Text))).ToList();
+		var kept = Math.Min(clamp, measured.Lines.Count);
+		var lines = new List<string>(kept);
+		for (var i = 0; i < kept; i++)
+		{
+			var runs = measured.Lines[i];
+			var texts = new string[runs.Count];
+			for (var j = 0; j < texts.Length; j++)
+			{
+				texts[j] = runs[j].Text;
+			}
+
+			lines.Add(string.Concat(texts));
+		}
+
 		var metrics = font.Metrics("");
 		var lineHeight = metrics.Ascent + metrics.Descent;
 		var top = (iconSize - (lines.Count * lineHeight)) / 2;
@@ -531,8 +576,17 @@ internal static class ArchitectureLayoutStep
 			AddChild(junction.Parent, junction.Id);
 		}
 
-		var services = document.Services.ToDictionary(s => s.Id, StringComparer.Ordinal);
-		var groupIds = new HashSet<string>(document.Groups.Select(g => g.Id), StringComparer.Ordinal);
+		var services = new Dictionary<string, ArchitectureService>(document.Services.Count, StringComparer.Ordinal);
+		foreach (var service in document.Services)
+		{
+			services.Add(service.Id, service);
+		}
+
+		var groupIds = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var group in document.Groups)
+		{
+			groupIds.Add(group.Id);
+		}
 		var halfIconSize = iconSize / 2;
 		var boxes = new Dictionary<string, ArchitectureBox>(StringComparer.Ordinal);
 
@@ -551,7 +605,12 @@ internal static class ArchitectureLayoutStep
 			{
 				if (children.TryGetValue(id, out var list))
 				{
-					var inner = list.Select(Box).Aggregate((a, b) => a.Union(b));
+					var inner = Box(list[0]);
+					for (var i = 1; i < list.Count; i++)
+					{
+						inner = inner.Union(Box(list[i]));
+					}
+
 					box = Expand(inner, padding + GroupExpansion + BoxExpansion);
 				}
 				else
