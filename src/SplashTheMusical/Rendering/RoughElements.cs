@@ -11,10 +11,10 @@ namespace SplashTheMusical.Rendering;
 /// </summary>
 internal static class RoughElements
 {
-	private static readonly SvgName StrokeWidth = SvgName.Of("stroke-width");
-	private static readonly SvgName FillRule = SvgName.Of("fill-rule");
-	private static readonly SvgName StrokeDashArray = SvgName.Of("stroke-dasharray");
-	private static readonly SvgName StrokeDashOffset = SvgName.Of("stroke-dashoffset");
+	private static SvgName StrokeWidth => SvgName.StrokeWidth;
+	private static SvgName FillRule => SvgName.FillRule;
+	private static SvgName StrokeDashArray => SvgName.StrokeDashArray;
+	private static SvgName StrokeDashOffset => SvgName.StrokeDashOffset;
 
 	/// <summary>The paths of the drawable, each closed.</summary>
 	public static void WritePaths(SvgWriter svg, RoughDrawable drawable)

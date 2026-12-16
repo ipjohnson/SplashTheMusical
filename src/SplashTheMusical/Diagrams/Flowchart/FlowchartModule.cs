@@ -19,6 +19,13 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 /// </summary>
 public sealed class FlowchartModule : DiagramModule<FlowchartDocument, FlowchartLayout>, IDiagramStyles, IStrictStylingModule, IAnimatedModule, IAnimationOrder, IAnimatedRenderer, IEdgeAnimations
 {
+	/// <summary>The instances of <see cref="Mermaid.CoreModules"/>, one per diagram type.</summary>
+	internal static FlowchartModule V2Instance { get; } = new(FlowchartV2);
+
+	internal static FlowchartModule ElkInstance { get; } = new(FlowchartElk);
+
+	internal static FlowchartModule SwimlaneInstance { get; } = new(Swimlane);
+
 	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => FlowchartStrict.Strip((FlowchartDocument)document, styler);
 
 	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => Animations.AnimationScope.Of((FlowchartDocument)document);

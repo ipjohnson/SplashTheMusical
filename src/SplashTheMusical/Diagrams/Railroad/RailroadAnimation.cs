@@ -12,7 +12,7 @@ namespace SplashTheMusical.Diagrams.Railroad;
 /// </summary>
 internal static class RailroadAnimation
 {
-	private static readonly ScopeWords Words = new("box", "link", "rule or box");
+	private static ScopeWords Words => new("box", "link", "rule or box");
 
 	/// <summary>A rule's id and the ids and texts of its boxes, in the order the renderer draws them.</summary>
 	public sealed record RuleIds(string Id, string Name, IReadOnlyList<(string Id, string Text)> Boxes);

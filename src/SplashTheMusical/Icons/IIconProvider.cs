@@ -25,6 +25,12 @@ public interface IIconProvider
 /// </remarks>
 public sealed class MermaidIcon
 {
+	/// <summary>The icon of <see cref="MermaidIcons.Unknown"/>.</summary>
+	internal static MermaidIcon Unknown { get; } = new(
+		"""<g><rect width="80" height="80" style="fill: #087ebf; stroke-width: 0px;"/><text transform="translate(21.16 64.67)" style="fill: #fff; font-family: ArialMT, Arial; font-size: 67.75px;"><tspan x="0" y="0">?</tspan></text></g>""",
+		80,
+		80);
+
 	/// <summary>Makes an icon from an Iconify icon's fields, sanitizing <paramref name="body"/>.</summary>
 	/// <param name="body">The SVG content of the icon, without the <c>svg</c> element.</param>
 	/// <param name="width">The width of the view box. Iconify's default is 16.</param>

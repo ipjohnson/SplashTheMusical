@@ -12,6 +12,9 @@ namespace SplashTheMusical.Diagrams.Packet;
 /// </summary>
 public sealed class PacketModule : DiagramModule<PacketDocument, PacketLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static PacketModule Instance { get; } = new();
+
 	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => PacketAnimation.Scope((PacketDocument)document);
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => PacketAnimation.Order(scope);

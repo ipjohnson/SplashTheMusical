@@ -20,10 +20,13 @@ internal static class ConfigMerge
 
 	private static readonly SearchValues<char> HexDigits = SearchValues.Create("0123456789abcdefABCDEF");
 
-	private static readonly MermaidValue Defaults = new MermaidConfig().ToValue();
+	private static MermaidValue Defaults => MermaidValue.DefaultConfig;
 
 	/// <summary><c>assignWithDepth({}, defaultConfig)</c>, which <c>initialize</c> starts the site config from.</summary>
-	private static readonly MermaidValue AssignedDefaults = Assign(Empty(), Defaults);
+	private static MermaidValue AssignedDefaults => MermaidValue.AssignedDefaultConfig;
+
+	/// <summary><c>assignWithDepth({}, value)</c>.</summary>
+	internal static MermaidValue AssignToEmpty(MermaidValue value) => Assign(Empty(), value);
 
 	/// <summary>
 	/// The config of a diagram of <paramref name="diagramType"/>, the id of mermaid.js's detector, whose front matter and

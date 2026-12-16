@@ -42,7 +42,7 @@ public sealed class MermaidStyleCache : IMermaidStyleCache
 	}
 
 	/// <summary>A cache that keeps nothing, so each render resolves its styles.</summary>
-	public static IMermaidStyleCache None { get; } = new NoStyleCache();
+	public static IMermaidStyleCache None => NoStyleCache.Instance;
 
 	/// <summary>The number of keys with <see cref="MermaidStyleKey.HasCallConfig"/> it keeps.</summary>
 	public int Capacity { get; }
@@ -132,6 +132,8 @@ public sealed class MermaidStyleCache : IMermaidStyleCache
 
 	private sealed class NoStyleCache : IMermaidStyleCache
 	{
+		public static NoStyleCache Instance { get; } = new();
+
 		public MermaidStyles GetOrAdd(MermaidStyleKey key, Func<MermaidStyleKey, MermaidStyles> create)
 		{
 			ArgumentNullException.ThrowIfNull(key);

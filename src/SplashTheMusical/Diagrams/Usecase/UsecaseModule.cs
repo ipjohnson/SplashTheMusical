@@ -13,6 +13,9 @@ namespace SplashTheMusical.Diagrams.Usecase;
 /// </summary>
 public sealed class UsecaseModule : DiagramModule<UsecaseDocument, UsecaseLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static UsecaseModule Instance { get; } = new();
+
 	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => UsecaseAnimation.Scope((UsecaseDocument)document);
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>

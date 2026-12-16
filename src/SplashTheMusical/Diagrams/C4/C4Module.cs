@@ -13,6 +13,9 @@ namespace SplashTheMusical.Diagrams.C4;
 /// </summary>
 public sealed class C4Module : DiagramModule<C4Document, C4Layout>, IDiagramStyles, IStrictStylingModule, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static C4Module Instance { get; } = new();
+
 	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => C4Animation.Scope((C4Document)document);
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) =>

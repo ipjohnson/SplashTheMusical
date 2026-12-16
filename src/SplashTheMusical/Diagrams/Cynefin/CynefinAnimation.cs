@@ -17,7 +17,7 @@ internal static class CynefinAnimation
 	/// <summary>The id of confusion's badge of the items past its third, which the diagram does not draw.</summary>
 	public const string OverflowId = "confusion/more";
 
-	private static readonly ScopeWords Words = new("domain", "transition", "domain, item or transition");
+	private static ScopeWords Words => new("domain", "transition", "domain, item or transition");
 
 	/// <summary>The domains in the order the diagram draws their labels.</summary>
 	public static readonly CynefinDomain[] DrawnDomains = [CynefinDomain.Complex, CynefinDomain.Complicated, CynefinDomain.Chaotic, CynefinDomain.Clear, CynefinDomain.Confusion];

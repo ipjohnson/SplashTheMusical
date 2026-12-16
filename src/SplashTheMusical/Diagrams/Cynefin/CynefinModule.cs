@@ -12,6 +12,9 @@ namespace SplashTheMusical.Diagrams.Cynefin;
 /// </summary>
 public sealed class CynefinModule : DiagramModule<CynefinDocument, CynefinLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static CynefinModule Instance { get; } = new();
+
 	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => CynefinAnimation.Scope((CynefinDocument)document);
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => CynefinAnimation.Order((CynefinDocument)document, scope);

@@ -59,30 +59,34 @@ internal readonly record struct GitToken(GitTokenKind Kind, int Start, int Lengt
 /// </summary>
 internal ref struct GitLexer
 {
-	private static readonly (string Text, GitTokenKind Kind)[] Keywords =
-	[
-		("cherry-pick", GitTokenKind.CherryPick),
-		("gitGraph:", GitTokenKind.GitGraphColon),
-		("checkout", GitTokenKind.Checkout),
-		("gitGraph", GitTokenKind.GitGraph),
-		("HIGHLIGHT", GitTokenKind.Highlight),
-		("REVERSE", GitTokenKind.Reverse),
-		("parent:", GitTokenKind.Parent),
-		("commit", GitTokenKind.Commit),
-		("branch", GitTokenKind.Branch),
-		("switch", GitTokenKind.Switch),
-		("NORMAL", GitTokenKind.Normal),
-		("order:", GitTokenKind.Order),
-		("merge", GitTokenKind.Merge),
-		("type:", GitTokenKind.Type),
-		("msg:", GitTokenKind.Msg),
-		("tag:", GitTokenKind.Tag),
-		("id:", GitTokenKind.Id),
-		("LR", GitTokenKind.LR),
-		("TB", GitTokenKind.TB),
-		("BT", GitTokenKind.BT),
-		(":", GitTokenKind.Colon),
-	];
+	private const int KeywordCount = 21;
+
+	/// <summary>The keyword tokens in the order Chevrotain tries them.</summary>
+	private static (string Text, GitTokenKind Kind) Keyword(int index) => index switch
+	{
+		0 => ("cherry-pick", GitTokenKind.CherryPick),
+		1 => ("gitGraph:", GitTokenKind.GitGraphColon),
+		2 => ("checkout", GitTokenKind.Checkout),
+		3 => ("gitGraph", GitTokenKind.GitGraph),
+		4 => ("HIGHLIGHT", GitTokenKind.Highlight),
+		5 => ("REVERSE", GitTokenKind.Reverse),
+		6 => ("parent:", GitTokenKind.Parent),
+		7 => ("commit", GitTokenKind.Commit),
+		8 => ("branch", GitTokenKind.Branch),
+		9 => ("switch", GitTokenKind.Switch),
+		10 => ("NORMAL", GitTokenKind.Normal),
+		11 => ("order:", GitTokenKind.Order),
+		12 => ("merge", GitTokenKind.Merge),
+		13 => ("type:", GitTokenKind.Type),
+		14 => ("msg:", GitTokenKind.Msg),
+		15 => ("tag:", GitTokenKind.Tag),
+		16 => ("id:", GitTokenKind.Id),
+		17 => ("LR", GitTokenKind.LR),
+		18 => ("TB", GitTokenKind.TB),
+		19 => ("BT", GitTokenKind.BT),
+		20 => (":", GitTokenKind.Colon),
+		_ => throw new ArgumentOutOfRangeException(nameof(index)),
+	};
 
 	private readonly ReadOnlySpan<char> _source;
 
@@ -159,8 +163,9 @@ internal ref struct GitLexer
 			return true;
 		}
 
-		foreach (var (keyword, keywordKind) in Keywords)
+		for (var index = 0; index < KeywordCount; index++)
 		{
+			var (keyword, keywordKind) = Keyword(index);
 			if (!text.StartsWith(keyword, StringComparison.Ordinal))
 			{
 				continue;

@@ -49,10 +49,10 @@ internal static partial class ShapeDrawings
 		return Pictured(node, label, frame, imageWidth, imageHeight, null);
 	}
 
-	private static IReadOnlyList<KeyValuePair<string, string>> Hidden { get; } = [new("stroke-opacity", "0"), new("fill-opacity", "0")];
+	private static IReadOnlyList<KeyValuePair<string, string>> Hidden => [new("stroke-opacity", "0"), new("fill-opacity", "0")];
 
 	// The node's g is no .node, so no stylesheet rule replaces roughjs's own stroke width.
-	private static IReadOnlyList<KeyValuePair<string, string>> RoughStrokeWidth { get; } = [new("stroke-width", "1.3")];
+	private static IReadOnlyList<KeyValuePair<string, string>> RoughStrokeWidth => [new("stroke-width", "1.3")];
 
 	/// <summary>The frame of an icon: stroked in <c>mainBkg</c>, as the shapes set <c>options.stroke</c>.</summary>
 	private static KeyValuePair<string, string>[] FramePaints(ShapeNode node) => Paints(null, node.Colors.MainBackground, "1.3");

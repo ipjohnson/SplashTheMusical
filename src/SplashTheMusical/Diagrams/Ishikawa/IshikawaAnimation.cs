@@ -11,7 +11,7 @@ namespace SplashTheMusical.Diagrams.Ishikawa;
 /// </summary>
 internal static class IshikawaAnimation
 {
-	private static readonly ScopeWords Words = new("cause", "bone", "effect or cause");
+	private static ScopeWords Words => new("cause", "bone", "effect or cause");
 
 	/// <summary>
 	/// Each node's id: the effect's text, and a cause's path from the effect's causes down, with <c> (2)</c> and on after

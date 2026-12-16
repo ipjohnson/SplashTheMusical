@@ -15,7 +15,7 @@ namespace SplashTheMusical;
 /// </summary>
 public sealed class MermaidStyles
 {
-	private static readonly MermaidStyleKey Unkeyed = new("", null, new ConfigSite(null, MermaidThemes.Default), PreambleConfig.None, hasCallConfig: true);
+	private static MermaidStyleKey Unkeyed => MermaidStyleKey.Unkeyed;
 
 	private ScopedStylesheet? _stylesheet;
 	private ScopedMarkup? _markers;
@@ -180,6 +180,14 @@ public sealed class MermaidStyles
 public sealed class MermaidStyleKey : IEquatable<MermaidStyleKey>
 {
 	private readonly int _hash;
+
+	internal static MermaidStyleKey Unkeyed { get; } = new();
+
+	/// <summary>The key of styles that hold a config a caller resolved itself, which no render matches.</summary>
+	private MermaidStyleKey()
+		: this("", null, new ConfigSite(null, MermaidThemes.Default), PreambleConfig.None, hasCallConfig: true)
+	{
+	}
 
 	/// <param name="module">The module that draws the type, compared by reference, or <c>null</c> for none.</param>
 	internal MermaidStyleKey(string diagramType, IDiagramModule? module, ConfigSite site, MermaidValue documentConfig, bool hasCallConfig)

@@ -13,6 +13,9 @@ namespace SplashTheMusical.Diagrams.Agentflow;
 /// </summary>
 public sealed class AgentflowModule : DiagramModule<AgentflowDocument, AgentflowLayout>, IDiagramStyles, IStrictStylingModule, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static AgentflowModule Instance { get; } = new();
+
 	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => AgentflowStrict.Strip((AgentflowDocument)document, styler);
 
 	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => AgentflowAnimation.Scope((AgentflowDocument)document);

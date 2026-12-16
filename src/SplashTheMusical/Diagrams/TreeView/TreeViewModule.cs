@@ -12,6 +12,9 @@ namespace SplashTheMusical.Diagrams.TreeView;
 /// </summary>
 public sealed class TreeViewModule : DiagramModule<TreeViewDocument, TreeViewLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static TreeViewModule Instance { get; } = new();
+
 	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => TreeViewAnimation.Scope((TreeViewDocument)document);
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Tree(scope, from);

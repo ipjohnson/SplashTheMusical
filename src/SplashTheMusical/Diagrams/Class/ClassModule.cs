@@ -13,6 +13,9 @@ namespace SplashTheMusical.Diagrams.Class;
 /// </summary>
 public sealed class ClassModule : DiagramModule<ClassDocument, ClassLayout>, IDiagramStyles, IStrictStylingModule, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static ClassModule Instance { get; } = new();
+
 	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => ClassStrict.Strip((ClassDocument)document, styler);
 
 	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => Animations.AnimationScope.Of(ClassData.From((ClassDocument)document));

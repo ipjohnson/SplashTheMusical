@@ -11,6 +11,9 @@ namespace SplashTheMusical.Diagrams.Journey;
 /// </summary>
 public sealed class JourneyModule : DiagramModule<JourneyDocument, JourneyLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static JourneyModule Instance { get; } = new();
+
 	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => JourneyAnimation.Scope((JourneyDocument)document);
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => JourneyAnimation.Order((JourneyDocument)document, scope);

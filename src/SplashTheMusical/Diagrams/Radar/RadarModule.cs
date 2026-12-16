@@ -12,6 +12,9 @@ namespace SplashTheMusical.Diagrams.Radar;
 /// </summary>
 public sealed class RadarModule : DiagramModule<RadarDocument, RadarLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static RadarModule Instance { get; } = new();
+
 	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => RadarAnimation.Scope((RadarDocument)document);
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => AnimationOrder.Entries(scope);

@@ -58,55 +58,73 @@ internal sealed class GanttTimeInterval
 
 	/// <summary><c>timeSecond</c>.</summary>
 	public static GanttTimeInterval SecondInterval { get; } = new(
-		date => date - JsDate.Milliseconds(date),
+		FloorToSecond,
 		(date, step) => date + (step * Second),
 		(start, end) => (end - start) / Second,
-		JsDate.Seconds);
+		SecondOf);
 
 	/// <summary><c>timeMinute</c>.</summary>
 	public static GanttTimeInterval MinuteInterval { get; } = new(
-		date => date - JsDate.Milliseconds(date) - (JsDate.Seconds(date) * Second),
+		FloorToMinute,
 		(date, step) => date + (step * Minute),
 		(start, end) => (end - start) / Minute,
-		JsDate.Minutes);
+		MinuteOf);
 
 	/// <summary><c>timeHour</c>.</summary>
 	public static GanttTimeInterval HourInterval { get; } = new(
-		date => date - JsDate.Milliseconds(date) - (JsDate.Seconds(date) * Second) - (JsDate.Minutes(date) * Minute),
+		FloorToHour,
 		(date, step) => date + (step * Hour),
 		(start, end) => (end - start) / Hour,
-		JsDate.Hours);
+		HourOf);
 
 	/// <summary><c>timeDay</c>.</summary>
 	public static GanttTimeInterval DayInterval { get; } = new(
 		Midnight,
-		(date, step) => JsDate.SetDate(date, JsDate.Date(date) + step),
+		OffsetDays,
 		(start, end) => (end - start) / Day,
-		date => JsDate.Date(date) - 1);
+		DayField);
 
 	/// <summary><c>timeMonth</c>.</summary>
 	public static GanttTimeInterval MonthInterval { get; } = new(
-		date => Midnight(JsDate.SetDate(date, 1)),
-		(date, step) => JsDate.SetMonth(date, JsDate.Month(date) + step),
-		(start, end) => JsDate.Month(end) - JsDate.Month(start) + ((JsDate.Year(end) - JsDate.Year(start)) * 12),
-		JsDate.Month);
+		MonthStart,
+		OffsetMonths,
+		CountMonths,
+		MonthOf);
 
 	/// <summary><c>timeYear</c>, whose <c>every(k)</c> floors to a year that is a multiple of <c>k</c>.</summary>
 	public static GanttTimeInterval Year { get; } = new(
 		YearStart,
-		(date, step) => JsDate.SetFullYear(date, JsDate.Year(date) + step),
-		(start, end) => JsDate.Year(end) - JsDate.Year(start),
-		JsDate.Year,
-		k =>
-		{
-			k = Math.Floor(k);
-			return !double.IsFinite(k) || !(k > 0) ? null : new GanttTimeInterval(
-				date => YearStart(JsDate.SetFullYear(date, Math.Floor(JsDate.Year(date) / k) * k)),
-				(date, step) => JsDate.SetFullYear(date, JsDate.Year(date) + (step * k)));
-		});
+		OffsetYears,
+		CountYears,
+		YearOf,
+		EveryYears);
+
+	private static GanttTimeInterval Sunday { get; } = Weekday(0);
+
+	private static GanttTimeInterval Monday { get; } = Weekday(1);
+
+	private static GanttTimeInterval Tuesday { get; } = Weekday(2);
+
+	private static GanttTimeInterval Wednesday { get; } = Weekday(3);
+
+	private static GanttTimeInterval Thursday { get; } = Weekday(4);
+
+	private static GanttTimeInterval Friday { get; } = Weekday(5);
+
+	private static GanttTimeInterval Saturday { get; } = Weekday(6);
 
 	/// <summary><c>timeSunday</c> to <c>timeSaturday</c>, by <see cref="DayOfWeek"/>.</summary>
-	public static IReadOnlyList<GanttTimeInterval> Weeks { get; } = [Weekday(0), Weekday(1), Weekday(2), Weekday(3), Weekday(4), Weekday(5), Weekday(6)];
+	public static GanttTimeInterval WeekStartingOn(int day) => day switch
+	{
+		0 => Sunday,
+		1 => Monday,
+		2 => Tuesday,
+		3 => Wednesday,
+		4 => Thursday,
+		5 => Friday,
+		6 => Saturday,
+		_ => throw new ArgumentOutOfRangeException(nameof(day)),
+	};
 
 	/// <summary><c>interval.floor</c>.</summary>
 	public double Floor(double date) => _floor(date);
@@ -220,6 +238,46 @@ internal sealed class GanttTimeInterval
 
 	private static double Midnight(double date) => JsDate.TimeClip(JsDate.MakeDate(JsDate.Day(date), 0));
 
+	private static double FloorToSecond(double date) => date - JsDate.Milliseconds(date);
+
+	private static double FloorToMinute(double date) => date - JsDate.Milliseconds(date) - (JsDate.Seconds(date) * Second);
+
+	private static double FloorToHour(double date) =>
+		date - JsDate.Milliseconds(date) - (JsDate.Seconds(date) * Second) - (JsDate.Minutes(date) * Minute);
+
+	private static double SecondOf(double date) => JsDate.Seconds(date);
+
+	private static double MinuteOf(double date) => JsDate.Minutes(date);
+
+	private static double HourOf(double date) => JsDate.Hours(date);
+
+	private static double OffsetDays(double date, double step) => JsDate.SetDate(date, JsDate.Date(date) + step);
+
+	private static double DayField(double date) => JsDate.Date(date) - 1;
+
+	private static double MonthStart(double date) => Midnight(JsDate.SetDate(date, 1));
+
+	private static double OffsetMonths(double date, double step) => JsDate.SetMonth(date, JsDate.Month(date) + step);
+
+	private static double CountMonths(double start, double end) =>
+		JsDate.Month(end) - JsDate.Month(start) + ((JsDate.Year(end) - JsDate.Year(start)) * 12);
+
+	private static double MonthOf(double date) => JsDate.Month(date);
+
+	private static double OffsetYears(double date, double step) => JsDate.SetFullYear(date, JsDate.Year(date) + step);
+
+	private static double CountYears(double start, double end) => JsDate.Year(end) - JsDate.Year(start);
+
+	private static double YearOf(double date) => JsDate.Year(date);
+
+	private static GanttTimeInterval? EveryYears(double k)
+	{
+		k = Math.Floor(k);
+		return !double.IsFinite(k) || !(k > 0) ? null : new GanttTimeInterval(
+			date => YearStart(JsDate.SetFullYear(date, Math.Floor(JsDate.Year(date) / k) * k)),
+			(date, step) => JsDate.SetFullYear(date, JsDate.Year(date) + (step * k)));
+	}
+
 	private static double YearStart(double date) => JsDate.TimeClip(JsDate.MakeDate(JsDate.MakeDay(JsDate.Year(date), 0, 1), 0));
 
 	/// <summary><c>timeWeekday(i)</c>: weeks that start on the day <paramref name="day"/>, 0 for Sunday.</summary>
@@ -244,7 +302,7 @@ internal sealed class GanttTimeInterval
 		(HourInterval, 12, 12 * Hour),
 		(DayInterval, 1, Day),
 		(DayInterval, 2, 2 * Day),
-		(Weeks[0], 1, Week),
+		(Sunday, 1, Week),
 		(MonthInterval, 1, Day * 30),
 		(MonthInterval, 3, 3 * Day * 30),
 		(Year, 1, Day * 365),

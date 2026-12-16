@@ -10,6 +10,9 @@ namespace SplashTheMusical.Diagrams.Info;
 /// </summary>
 public sealed class InfoModule : DiagramModule<InfoDocument, InfoLayout>
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static InfoModule Instance { get; } = new();
+
 	public override string DiagramType => "info";
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("info", StringComparison.Ordinal);
