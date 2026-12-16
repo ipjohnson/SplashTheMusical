@@ -1,7 +1,6 @@
 // Upstream: packages/mermaid/src/diagrams/kanban/kanbanRenderer.ts
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/clusters.js
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/kanbanItem.ts
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Rendering;
@@ -82,17 +81,34 @@ internal static class KanbanRenderer
 		}
 
 		svg.EndElement();
-		if (states is not null && layout.Cards.Any(c => states.Draws(c.Id)))
+		if (states is not null && DrawsAny(layout.Cards, states))
 		{
 			svg.StartElement("g");
 			svg.WriteAttribute("class", "stm-states");
-			foreach (var card in layout.Cards.DistinctBy(c => c.Id))
+			var seen = new HashSet<string>(StringComparer.Ordinal);
+			foreach (var card in layout.Cards)
 			{
-				states.WriteOn(svg, card.Id, card.X, card.Y, card.Width, card.Height);
+				if (seen.Add(card.Id))
+				{
+					states.WriteOn(svg, card.Id, card.X, card.Y, card.Width, card.Height);
+				}
 			}
 
 			svg.EndElement();
 		}
+	}
+
+	private static bool DrawsAny(IReadOnlyList<KanbanCardDrawing> cards, StateDrawing states)
+	{
+		foreach (var card in cards)
+		{
+			if (states.Draws(card.Id))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private static void WriteRect(SvgWriter svg, double x, double y, double width, double height)

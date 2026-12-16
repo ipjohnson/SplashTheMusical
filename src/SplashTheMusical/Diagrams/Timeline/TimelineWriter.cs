@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Text;
 using SplashTheMusical.Writing;
 
@@ -137,7 +136,7 @@ internal static class TimelineWriter
 				return $"the period {periods[i].Text} reads as {read[i].Text}";
 			}
 
-			if (!periods[i].Events.SequenceEqual(read[i].Events, StringComparer.Ordinal))
+			if (!SameEvents(periods[i].Events, read[i].Events))
 			{
 				return $"the events of the period {periods[i].Text} read as other events";
 			}
@@ -147,4 +146,22 @@ internal static class TimelineWriter
 	}
 
 	private static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.Ordinal);
+
+	private static bool SameEvents(List<string> a, List<string> b)
+	{
+		if (a.Count != b.Count)
+		{
+			return false;
+		}
+
+		for (var i = 0; i < a.Count; i++)
+		{
+			if (!Same(a[i], b[i]))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
 }

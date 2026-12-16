@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Rendering.Shapes;
@@ -109,7 +108,15 @@ internal static class CynefinAnimation
 		var positions = new List<IReadOnlyList<ScopeElement>>();
 		foreach (var (_, items, overflow) in Items(document))
 		{
-			var position = items.Select(i => scope.Find(i.Id)).OfType<ScopeElement>().ToList();
+			var position = new List<ScopeElement>(items.Count);
+			foreach (var (id, _) in items)
+			{
+				if (scope.Find(id) is { } element)
+				{
+					position.Add(element);
+				}
+			}
+
 			if (overflow is not null && scope.Find(OverflowId) is { } more)
 			{
 				position.Add(more);
@@ -121,8 +128,16 @@ internal static class CynefinAnimation
 			}
 		}
 
-		var edges = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Edge).ToList();
-		positions.AddRange(edges.Select(e => (IReadOnlyList<ScopeElement>)[e]));
+		var edges = new List<ScopeElement>();
+		foreach (var element in scope.Elements)
+		{
+			if (element.Element.Kind == AnimationElementKind.Edge)
+			{
+				edges.Add(element);
+				positions.Add([element]);
+			}
+		}
+
 		return new AnimationOrder(positions, edges);
 	}
 
@@ -131,7 +146,7 @@ internal static class CynefinAnimation
 
 	/// <summary>An arrow's path with the theme's <c>arrowColor</c> and <c>arrowWidth</c>. A domain and an item paint themselves.</summary>
 	public static AnimationTarget Target(CynefinLayout layout, MermaidConfig config, AnimationElement element) =>
-		element.Kind == AnimationElementKind.Edge && layout.Arrows.FirstOrDefault(a => a.Owner == element.Id) is { } arrow
+		element.Kind == AnimationElementKind.Edge && ArrowOf(layout, element.Id) is { } arrow
 			? new(null, CynefinStyles.Paint(CynefinStyles.Variables(config), "arrowColor"), PathData(arrow), ArrowWidth(config))
 			: default;
 
@@ -154,13 +169,13 @@ internal static class CynefinAnimation
 			return new AttentionPlace(box, box);
 		}
 
-		if (layout.Items.FirstOrDefault(i => i.Owner == element.Id) is { } item)
+		if (ItemOf(layout, element.Id) is { } item)
 		{
 			var box = Shift(Badge(item), shift);
 			return new AttentionPlace(box, box);
 		}
 
-		if (layout.Arrows.FirstOrDefault(a => a.Owner == element.Id) is { } arrow)
+		if (ArrowOf(layout, element.Id) is { } arrow)
 		{
 			// The middle of a quadratic curve, at t = 0.5.
 			var x = (0.25 * arrow.X1) + (0.5 * arrow.ControlX) + (0.25 * arrow.X2);
@@ -174,6 +189,32 @@ internal static class CynefinAnimation
 
 	/// <summary>An item's badge in the diagram's group.</summary>
 	public static ShapeBounds Badge(CynefinItemDrawing item) => new(item.X, item.Y, item.X + item.Width, item.Y + CynefinLayoutStep.ItemHeight);
+
+	private static CynefinArrow? ArrowOf(CynefinLayout layout, string id)
+	{
+		foreach (var arrow in layout.Arrows)
+		{
+			if (arrow.Owner == id)
+			{
+				return arrow;
+			}
+		}
+
+		return null;
+	}
+
+	private static CynefinItemDrawing? ItemOf(CynefinLayout layout, string id)
+	{
+		foreach (var item in layout.Items)
+		{
+			if (item.Owner == id)
+			{
+				return item;
+			}
+		}
+
+		return null;
+	}
 
 	private static ShapeBounds Shift(ShapeBounds box, double by) => new(box.MinX + by, box.MinY + by, box.MaxX + by, box.MaxY + by);
 

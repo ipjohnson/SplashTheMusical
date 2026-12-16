@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Text;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Parsing;
@@ -50,7 +49,7 @@ internal static class KanbanWriter
 
 			if (node.CssClasses is { } classes)
 			{
-				if (classes.Length == 0 || classes.Any(KanbanLexer.IsLineTerminator))
+				if (classes.Length == 0 || HasLineTerminator(classes))
 				{
 					throw new ArgumentException($"The classes {classes} cannot be written so that they read back as themselves.", nameof(document));
 				}
@@ -163,6 +162,19 @@ internal static class KanbanWriter
 		&& !id.StartsWith("%%", StringComparison.Ordinal)
 		&& !id.StartsWith(":::", StringComparison.Ordinal)
 		&& !(id.StartsWith("kanban", StringComparison.OrdinalIgnoreCase) && (id.Length == 6 || !FlowchartText.IsWordChar(id[6])));
+
+	private static bool HasLineTerminator(string text)
+	{
+		foreach (var c in text)
+		{
+			if (KanbanLexer.IsLineTerminator(c))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
 
 	/// <summary>Fails when mermaid.js's preparation of the text, <see cref="FlowchartText.Prepare"/>, changes it.</summary>
 	private static void CheckPrepared(string text)

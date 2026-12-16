@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/wardley/wardleyRenderer.ts
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Paths;
@@ -233,10 +232,16 @@ internal static class WardleyLayoutStep
 				continue;
 			}
 
-			var sorted = pipeline.ComponentIds
-				.Where(id => positions.ContainsKey(id) && nodes.ContainsKey(id))
-				.OrderBy(id => nodes[id].X)
-				.ToList();
+			var placed = new List<string>(pipeline.ComponentIds.Count);
+			foreach (var id in pipeline.ComponentIds)
+			{
+				if (positions.ContainsKey(id) && nodes.ContainsKey(id))
+				{
+					placed.Add(id);
+				}
+			}
+
+			var sorted = SortedBy(placed, id => nodes[id].X);
 			for (var i = 0; i < sorted.Count - 1; i++)
 			{
 				var current = positions[sorted[i]];
@@ -497,11 +502,12 @@ internal static class WardleyLayoutStep
 		const double FontSize = 11;
 		var box = new WardleyGroup("wardley-annotations-box");
 		group.Children.Add(box);
-		var lines = data.Annotations
-			.Where(annotation => annotation.Text.Length > 0)
-			.OrderBy(annotation => annotation.Number)
-			.Select(annotation => JsNumber.ToString(annotation.Number) + ". " + EntityCodes.Decode(annotation.Text))
-			.ToList();
+		var written = data.Annotations.FindAll(annotation => annotation.Text.Length > 0);
+		var lines = new List<string>(written.Count);
+		foreach (var annotation in SortedBy(written, annotation => annotation.Number))
+		{
+			lines.Add(JsNumber.ToString(annotation.Number) + ". " + EntityCodes.Decode(annotation.Text));
+		}
 		if (lines.Count == 0)
 		{
 			return;
@@ -597,17 +603,45 @@ internal static class WardleyLayoutStep
 	/// </summary>
 	internal static List<WardleyData.Link> DrawnLinks(WardleyData data)
 	{
-		var ids = data.Nodes.Select(n => n.Id).ToHashSet(StringComparer.Ordinal);
+		var ids = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var node in data.Nodes)
+		{
+			ids.Add(node.Id);
+		}
+
 		var pipelines = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
 		foreach (var pipeline in data.Pipelines)
 		{
 			pipelines[pipeline.NodeId] = new HashSet<string>(pipeline.ComponentIds, StringComparer.Ordinal);
 		}
 
-		return data.Links
-			.Where(link => ids.Contains(link.Source) && ids.Contains(link.Target)
-				&& !(pipelines.TryGetValue(link.Target, out var members) && members.Contains(link.Source)))
-			.ToList();
+		return data.Links.FindAll(link => ids.Contains(link.Source) && ids.Contains(link.Target)
+			&& !(pipelines.TryGetValue(link.Target, out var members) && members.Contains(link.Source)));
+	}
+
+	/// <summary>The items in the order of their keys, and in their own order where the keys tie.</summary>
+	private static List<T> SortedBy<T>(List<T> items, Func<T, double> key)
+	{
+		var keys = new double[items.Count];
+		var order = new int[items.Count];
+		for (var i = 0; i < items.Count; i++)
+		{
+			keys[i] = key(items[i]);
+			order[i] = i;
+		}
+
+		Array.Sort(order, (a, b) =>
+		{
+			var byKey = keys[a].CompareTo(keys[b]);
+			return byKey != 0 ? byKey : a.CompareTo(b);
+		});
+		var sorted = new List<T>(items.Count);
+		foreach (var i in order)
+		{
+			sorted.Add(items[i]);
+		}
+
+		return sorted;
 	}
 
 	/// <summary>

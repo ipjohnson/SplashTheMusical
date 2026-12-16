@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/cynefin/cynefinRenderer.ts
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
@@ -199,7 +198,7 @@ internal static class CynefinRenderer
 		}
 
 		WriteStates(svg, layout, states);
-		if (messages is not null && layout.Arrows.Any(a => messages.DrawsTokens(a.Owner)))
+		if (messages is not null && DrawsTokens(layout, messages))
 		{
 			svg.StartElement(SvgName.G);
 			svg.WriteAttribute(SvgName.Class, "stm-tokens");
@@ -250,7 +249,7 @@ internal static class CynefinRenderer
 	// The state actions' drawings on the domains and the items, after the arrows, so no arrow is drawn over them.
 	private static void WriteStates(SvgWriter svg, CynefinLayout layout, StateDrawing? states)
 	{
-		if (states is null || !(layout.DomainExtents.Keys.Any(states.Draws) || layout.Items.Any(i => states.Draws(i.Owner))))
+		if (states is null || !DrawsStates(layout, states))
 		{
 			return;
 		}
@@ -269,6 +268,40 @@ internal static class CynefinRenderer
 		}
 
 		svg.EndElement();
+	}
+
+	private static bool DrawsTokens(CynefinLayout layout, MessageDrawing messages)
+	{
+		foreach (var arrow in layout.Arrows)
+		{
+			if (messages.DrawsTokens(arrow.Owner))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static bool DrawsStates(CynefinLayout layout, StateDrawing states)
+	{
+		foreach (var id in layout.DomainExtents.Keys)
+		{
+			if (states.Draws(id))
+			{
+				return true;
+			}
+		}
+
+		foreach (var item in layout.Items)
+		{
+			if (states.Draws(item.Owner))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private static void WriteCurve(SvgWriter svg, string className, CynefinCurve curve)

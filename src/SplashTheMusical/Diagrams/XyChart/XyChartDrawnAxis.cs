@@ -2,7 +2,6 @@
 // Upstream: packages/mermaid/src/diagrams/xychart/chartBuilder/components/axis/bandAxis.ts
 // Upstream: packages/mermaid/src/diagrams/xychart/chartBuilder/components/axis/linearAxis.ts
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Diagrams.XyChart;
@@ -400,7 +399,7 @@ internal sealed class XyChartLinearAxis : XyChartDrawnAxis
 		var (start, end) = GetRange();
 		_scale = new XyChartLinearScale(min, max, start, end);
 		_ticks = _scale.Ticks();
-		_tickTexts = [.. _ticks.Select(JsNumber.ToString)];
+		_tickTexts = TickTextsOf(_ticks);
 	}
 
 	protected override IReadOnlyList<string> TickTexts => _tickTexts;
@@ -410,7 +409,7 @@ internal sealed class XyChartLinearAxis : XyChartDrawnAxis
 		var (start, end) = GetRange();
 		_scale = Position == "left" ? new XyChartLinearScale(_max, _min, start, end) : new XyChartLinearScale(_min, _max, start, end);
 		_ticks = _scale.Ticks();
-		_tickTexts = [.. _ticks.Select(JsNumber.ToString)];
+		_tickTexts = TickTextsOf(_ticks);
 	}
 
 	protected override double TickPosition(int index) => _scale.Map(_ticks[index]);
@@ -427,4 +426,15 @@ internal sealed class XyChartLinearAxis : XyChartDrawnAxis
 			"-Infinity" => double.NegativeInfinity,
 			_ => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : double.NaN,
 		};
+
+	private static string[] TickTextsOf(List<double> ticks)
+	{
+		var texts = new string[ticks.Count];
+		for (var i = 0; i < ticks.Count; i++)
+		{
+			texts[i] = JsNumber.ToString(ticks[i]);
+		}
+
+		return texts;
+	}
 }

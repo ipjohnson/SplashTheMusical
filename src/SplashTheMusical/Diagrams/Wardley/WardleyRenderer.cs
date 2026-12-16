@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/wardley/wardleyRenderer.ts
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
@@ -117,7 +116,21 @@ internal static class WardleyRenderer
 		/// <summary>The rings, badges and counts on the nodes, and the travels' tokens, after the map.</summary>
 		public void WriteAfter(WardleyGroup map)
 		{
-			var nodes = WardleyAnimation.Shapes(map).OfType<WardleyGroup>().Where(g => g.NodeId is not null && g.Mark is not null).ToList();
+			var nodes = new List<WardleyGroup>();
+			var edges = new List<string>();
+			var seen = new HashSet<string>(StringComparer.Ordinal);
+			foreach (var shape in WardleyAnimation.Shapes(map))
+			{
+				if (shape is WardleyGroup { NodeId: not null, Mark: not null } node)
+				{
+					nodes.Add(node);
+				}
+				else if (shape is WardleyLine { Owner: { } owner } && seen.Add(owner))
+				{
+					edges.Add(owner);
+				}
+			}
+
 			if (states is not null && nodes.Exists(n => states.Draws(n.NodeId!)))
 			{
 				svg.StartElement(SvgName.G);
@@ -131,7 +144,6 @@ internal static class WardleyRenderer
 				svg.EndElement();
 			}
 
-			var edges = WardleyAnimation.Shapes(map).OfType<WardleyLine>().Select(l => l.Owner).OfType<string>().Distinct().ToList();
 			if (messages is not null && edges.Exists(messages.DrawsTokens))
 			{
 				svg.StartElement(SvgName.G);

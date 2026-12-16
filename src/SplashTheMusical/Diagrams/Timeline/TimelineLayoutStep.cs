@@ -2,7 +2,6 @@
 // Upstream: packages/mermaid/src/diagrams/timeline/timelineRendererVertical.ts
 // Upstream: packages/mermaid/src/diagrams/timeline/svgDraw.js
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Paths;
@@ -78,7 +77,12 @@ internal static class TimelineLayoutStep
 			_configFontSize = _config.FontSize ?? 16;
 			_leftMargin = _config.Timeline.LeftMargin ?? 50;
 			_colorLimit = ThemeValue(_config, "THEME_COLOR_LIMIT") is { Kind: MermaidValueKind.Number } limit ? limit.Number : 12;
-			_sections = [.. document.Sections.Select(s => s.Text)];
+			_sections = new List<string>(document.Sections.Count);
+			foreach (var section in document.Sections)
+			{
+				_sections.Add(section.Text);
+			}
+
 			foreach (var period in document.Periods)
 			{
 				_tasks.Add(new Task("", period));
@@ -117,7 +121,7 @@ internal static class TimelineLayoutStep
 				Parts = _parts,
 				HasMarker = !vertical,
 				Gradient = gradient,
-				DropShadow = _neo && _redux && _parts.OfType<TimelineNode>().Any() ? (dark ? "#FFFFFF" : "#000000", dark ? "0.2" : "0.06") : null,
+				DropShadow = _neo && _redux && _parts.Exists(p => p is TimelineNode) ? (dark ? "#FFFFFF" : "#000000", dark ? "0.2" : "0.06") : null,
 				Title = titleBox,
 				TitleAt = _titleAt,
 			};
@@ -160,7 +164,7 @@ internal static class TimelineLayoutStep
 				for (var sectionNumber = 0; sectionNumber < _sections.Count; sectionNumber++)
 				{
 					var section = _sections[sectionNumber];
-					var tasks = _tasks.Where(t => t.Section == section).ToList();
+					var tasks = _tasks.FindAll(t => t.Section == section);
 					Node(TimelineNodeKind.Section, section, section, sectionNumber, (200 * Math.Max(tasks.Count, 1)) - 50, 20, maxSectionHeight, false, null, masterX, SectionBeginY).Owner = TimelineAnimation.SectionId(sectionNumber);
 					masterY += maxSectionHeight + 50;
 					if (tasks.Count > 0)
@@ -306,7 +310,7 @@ internal static class TimelineLayoutStep
 				for (var sectionNumber = 0; sectionNumber < _sections.Count; sectionNumber++)
 				{
 					var section = _sections[sectionNumber];
-					var tasks = _tasks.Where(t => t.Section == section).ToList();
+					var tasks = _tasks.FindAll(t => t.Section == section);
 					var node = Node(TimelineNodeKind.Section, section, section, sectionNumber, sectionWidth, NodePadding, maxSectionHeight, false, null, timelineX - LeftWidth, masterY);
 					node.Owner = TimelineAnimation.SectionId(sectionNumber);
 					if (tasks.Count > 0)

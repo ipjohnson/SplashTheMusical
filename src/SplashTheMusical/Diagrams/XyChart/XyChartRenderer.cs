@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/xychart/xychartRenderer.ts
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
@@ -49,7 +48,19 @@ internal static class XyChartRenderer
 		Paint(svg, "fill", layout.Background);
 		svg.EndElement();
 		WriteChildren(svg, main, animation, messages);
-		var owners = layout.Shapes.SelectMany(s => s.Owners).Distinct(StringComparer.Ordinal).ToList();
+		var owners = new List<string>();
+		var seen = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var shape in layout.Shapes)
+		{
+			foreach (var owner in shape.Owners)
+			{
+				if (seen.Add(owner))
+				{
+					owners.Add(owner);
+				}
+			}
+		}
+
 		if (messages is not null)
 		{
 			foreach (var owner in owners)
