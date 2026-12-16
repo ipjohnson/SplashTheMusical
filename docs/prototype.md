@@ -150,6 +150,23 @@ body:
 The source has three states. The table is hidden in Empty, the note is hidden in the other two, and the dialog is
 drawn only in Dialog. The animation plays the three as a tour.
 
+Drawn, the three states are these. Each picture is the canvas at 720 px wide, and all three have the same height.
+
+**Empty**
+
+![The Plans screen in the state Empty: a toolbar with the title Plans and the button New plan, and under it the note "No plans yet. Start one with New plan."](prototype/empty.png)
+
+**Dialog**
+
+![The Plans screen in the state Dialog: the list of two plans under a dimmed layer, and over it a dialog titled New plan with a Name field and the buttons Cancel and Create](prototype/dialog.png)
+
+**List**
+
+![The Plans screen in the state List: the toolbar, and a table of two plans, Ship the editor with 12 of 14 steps and a green bar, and Delete version 1 with 3 of 20 steps and an amber bar](prototype/list.png)
+
+The pictures are Chromium's drawing of the example's tree as HTML, with a `wireframe` preset written for them. They
+are not STM's output, and the preset's look is not decided.
+
 ## The file
 
 A file has three parts, in Mermaid's order:
