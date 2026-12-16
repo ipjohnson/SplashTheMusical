@@ -1,4 +1,4 @@
-namespace SplashTheMusical.Layout.Dread;
+namespace SplashTheMusical.Layout.DeathRattleDazzle;
 
 /// <summary>
 /// What an item of a rank is, as <see cref="DreadScratch.ItemKind"/> holds it. The four kinds are the research code's,

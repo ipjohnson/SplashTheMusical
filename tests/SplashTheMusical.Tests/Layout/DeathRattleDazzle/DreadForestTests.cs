@@ -1,6 +1,6 @@
-using SplashTheMusical.Layout.Dread;
+using SplashTheMusical.Layout.DeathRattleDazzle;
 
-namespace SplashTheMusical.Tests.Layout.Dread;
+namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 
 /// <summary>
 /// <see cref="DreadForest.Classify"/>: each kind of the research code's <c>Forest.Classify</c>, in its order of tests,

@@ -1,6 +1,6 @@
-using SplashTheMusical.Layout.Dread;
+using SplashTheMusical.Layout.DeathRattleDazzle;
 
-namespace SplashTheMusical.Tests.Layout.Dread;
+namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 
 /// <summary>
 /// <see cref="DreadInput"/>'s defaults and <see cref="DreadInput.Validate"/>: a graph of two nodes in a group, an edge
@@ -45,7 +45,7 @@ public class DreadInputTests
 	{
 		var thrown = Throws<ArgumentException>(() => new DreadInput(nodes, edges, groups, sameRank, outlinePoints));
 
-		thrown.Message.Should().Be("A count of a dread graph is negative.");
+		thrown.Message.Should().Be("A count of a DeathRattleDazzle graph is negative.");
 	}
 
 	[VerifyTest]

@@ -1,7 +1,7 @@
-namespace SplashTheMusical.Layout.Dread;
+namespace SplashTheMusical.Layout.DeathRattleDazzle;
 
 /// <summary>
-/// The dread engine's tree path. It places a rooted forest as tidy trees and routes each edge as an orthogonal trace
+/// DeathRattleDazzle's tree path. It places a rooted forest as tidy trees and routes each edge as an orthogonal trace
 /// from a port of its own on its parent's side. A tree has no crossing by construction and needs no search, and 56% of
 /// the real flowcharts the research surveyed are forests.
 /// </summary>

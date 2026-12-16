@@ -1,7 +1,7 @@
-namespace SplashTheMusical.Layout.Dread;
+namespace SplashTheMusical.Layout.DeathRattleDazzle;
 
 /// <summary>
-/// The test for the dread engine's tree path: whether every component of a graph is a rooted tree, and if it is, each
+/// The test for DeathRattleDazzle's tree path: whether every component of a graph is a rooted tree, and if it is, each
 /// node's parent, the edge to it, its children and the roots. A component is rooted when every node has at most one
 /// incoming edge, so the edges run from the root outward, or every node has at most one outgoing edge, so they run
 /// inward to the root.

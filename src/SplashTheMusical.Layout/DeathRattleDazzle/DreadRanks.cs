@@ -1,4 +1,4 @@
-namespace SplashTheMusical.Layout.Dread;
+namespace SplashTheMusical.Layout.DeathRattleDazzle;
 
 /// <summary>
 /// The layered path's rank stage: the longest path from a source, then each source moves next to its nearest target,

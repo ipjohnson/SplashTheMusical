@@ -1,9 +1,9 @@
 using System.Globalization;
 using CsCheck;
 using SplashTheMusical.Conformance;
-using SplashTheMusical.Layout.Dread;
+using SplashTheMusical.Layout.DeathRattleDazzle;
 
-namespace SplashTheMusical.Tests.Layout.Dread;
+namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 
 /// <summary>
 /// <see cref="DreadTree"/>: graphs made by hand give the coordinates the research code of ipjohnson/SplashTheMusical#824

@@ -1,4 +1,4 @@
-namespace SplashTheMusical.Layout.Dread;
+namespace SplashTheMusical.Layout.DeathRattleDazzle;
 
 /// <summary>
 /// The layered path's item stage: an item for each node, a dummy item in every rank an edge passes, a segment between

@@ -1,7 +1,7 @@
-namespace SplashTheMusical.Layout.Dread;
+namespace SplashTheMusical.Layout.DeathRattleDazzle;
 
 /// <summary>
-/// A drawing the dread engine makes of a <see cref="DreadInput"/>: where each node, group frame and label is, each
+/// A drawing DeathRattleDazzle makes of a <see cref="DreadInput"/>: where each node, group frame and label is, each
 /// edge's route, and the size of the whole, as flat arrays with nodes, edges and groups as indexes.
 /// </summary>
 /// <remarks>
@@ -97,7 +97,7 @@ internal sealed class DreadResult
 	{
 		if (nodes < 0 || edges < 0 || groups < 0)
 		{
-			throw new ArgumentException("A count of a dread drawing is negative.");
+			throw new ArgumentException("A count of a DeathRattleDazzle drawing is negative.");
 		}
 
 		NodeCount = nodes;

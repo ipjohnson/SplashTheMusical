@@ -1,6 +1,6 @@
-using SplashTheMusical.Layout.Dread;
+using SplashTheMusical.Layout.DeathRattleDazzle;
 
-namespace SplashTheMusical.Tests.Layout.Dread;
+namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 
 /// <summary>
 /// A drawing made by hand for the gate's tests. <see cref="Clean"/> is three nodes of 40 by 20, A at (0, 0), B

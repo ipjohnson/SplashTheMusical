@@ -1,4 +1,4 @@
-namespace SplashTheMusical.Layout.Dread;
+namespace SplashTheMusical.Layout.DeathRattleDazzle;
 
 /// <summary>
 /// What <see cref="DreadForest.Classify"/> finds a graph to be: a rooted forest, which the tree path draws, or the first
