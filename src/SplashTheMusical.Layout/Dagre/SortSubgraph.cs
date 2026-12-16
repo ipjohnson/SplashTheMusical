@@ -7,12 +7,6 @@ namespace SplashTheMusical.Layout.Dagre;
 /// </summary>
 internal static class SortSubgraph
 {
-	private static readonly Func<ResolveConflicts.Resolved, ResolveConflicts.Resolved, double> CompareLeft =
-		static (entryV, entryW) => CompareWithBias(entryV, entryW, bias: false);
-
-	private static readonly Func<ResolveConflicts.Resolved, ResolveConflicts.Resolved, double> CompareRight =
-		static (entryV, entryW) => CompareWithBias(entryV, entryW, bias: true);
-
 	/// <summary>The nodes in their new order, and the barycenter and weight of the whole, when it has one.</summary>
 	public sealed class Result
 	{
@@ -170,7 +164,14 @@ internal static class SortSubgraph
 		double sum = 0;
 		double weight = 0;
 
-		JsSort.Sort(sortable, biasRight ? CompareRight : CompareLeft);
+		if (biasRight)
+		{
+			JsSort.Sort(sortable, CompareRight);
+		}
+		else
+		{
+			JsSort.Sort(sortable, CompareLeft);
+		}
 
 		var vsIndex = ConsumeUnsortable(vs, unsortable, 0);
 		foreach (var entry in sortable)
@@ -203,6 +204,12 @@ internal static class SortSubgraph
 
 		return index;
 	}
+
+	private static double CompareLeft(ResolveConflicts.Resolved entryV, ResolveConflicts.Resolved entryW) =>
+		CompareWithBias(entryV, entryW, bias: false);
+
+	private static double CompareRight(ResolveConflicts.Resolved entryV, ResolveConflicts.Resolved entryW) =>
+		CompareWithBias(entryV, entryW, bias: true);
 
 	private static double CompareWithBias(ResolveConflicts.Resolved entryV, ResolveConflicts.Resolved entryW, bool bias)
 	{

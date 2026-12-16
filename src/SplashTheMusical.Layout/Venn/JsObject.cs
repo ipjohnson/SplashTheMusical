@@ -11,16 +11,6 @@ internal sealed class JsObject<T>
 	private readonly List<string> _keys = [];
 	private readonly Dictionary<string, T> _values = new(StringComparer.Ordinal);
 
-	/// <summary>
-	/// The keys a plain object has through <c>Object.prototype</c>, which the <c>in</c> operator finds on every
-	/// object.
-	/// </summary>
-	private static readonly HashSet<string> Inherited = new(StringComparer.Ordinal)
-	{
-		"constructor", "hasOwnProperty", "isPrototypeOf", "propertyIsEnumerable", "toLocaleString", "toString",
-		"valueOf", "__defineGetter__", "__defineSetter__", "__lookupGetter__", "__lookupSetter__", "__proto__",
-	};
-
 	public IReadOnlyList<string> Keys => _keys;
 
 	public int Count => _keys.Count;
@@ -45,7 +35,7 @@ internal sealed class JsObject<T>
 	public bool HasOwn(string key) => _values.ContainsKey(key);
 
 	/// <summary>The <c>in</c> operator, which also finds the keys of <c>Object.prototype</c>.</summary>
-	public bool In(string key) => _values.ContainsKey(key) || Inherited.Contains(key);
+	public bool In(string key) => _values.ContainsKey(key) || JsKeys.IsInherited(key);
 
 	private void Insert(string key)
 	{

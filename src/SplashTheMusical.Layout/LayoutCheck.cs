@@ -49,5 +49,11 @@ internal sealed class LayoutCheck
 		}
 	}
 
-	public void NodesAfterNormalize(int count) => _nodesAfterNormalize?.Invoke(count);
+	public void NodesAfterNormalize(int count)
+	{
+		if (_nodesAfterNormalize is not null)
+		{
+			_nodesAfterNormalize(count);
+		}
+	}
 }

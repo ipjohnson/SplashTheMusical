@@ -29,4 +29,12 @@ internal static class JsKeys
 
 		return value <= MaxArrayIndex ? value : -1;
 	}
+
+	/// <summary>
+	/// Whether the key is one a plain object has through <c>Object.prototype</c>, which the <c>in</c> operator finds
+	/// on every object.
+	/// </summary>
+	public static bool IsInherited(string key) => key is "constructor" or "hasOwnProperty" or "isPrototypeOf"
+		or "propertyIsEnumerable" or "toLocaleString" or "toString" or "valueOf" or "__defineGetter__"
+		or "__defineSetter__" or "__lookupGetter__" or "__lookupSetter__" or "__proto__";
 }

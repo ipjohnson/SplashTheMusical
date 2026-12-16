@@ -92,7 +92,7 @@ internal static partial class SwimlaneMaterializedGeometry
 		}
 
 		/// <summary><see cref="SwimlaneGeometry.OrthogonalSegmentsStrictlyCross"/> of a horizontal and a vertical segment.</summary>
-		public bool StrictlyCrosses(in CrossingSegment other, double epsilon) =>
+		public bool StrictlyCrosses(CrossingSegment other, double epsilon) =>
 			Horizontal != other.Horizontal && other.At > Min + epsilon && other.At < Max - epsilon && At > other.Min + epsilon && At < other.Max - epsilon;
 
 		/// <summary>
@@ -1491,19 +1491,6 @@ internal static partial class SwimlaneMaterializedGeometry
 			candidates.Add(candidate);
 		}
 
-		// CrossingPathKey with each ToFixed made once for a coordinate. ToFixed gives -0 and 0 the same text, as Equals
-		// takes them for the same key.
-		var fixedCoordinates = new Dictionary<double, string>();
-		string FixedCoordinate(double value)
-		{
-			if (!fixedCoordinates.TryGetValue(value, out var text))
-			{
-				fixedCoordinates[value] = text = ToFixed(value, 3);
-			}
-
-			return text;
-		}
-
 		string PathKey(List<SwimlanePoint> points)
 		{
 			var key = new System.Text.StringBuilder(points.Count * 20);
@@ -1514,7 +1501,7 @@ internal static partial class SwimlaneMaterializedGeometry
 					key.Append('|');
 				}
 
-				key.Append(FixedCoordinate(points[i].X)).Append(',').Append(FixedCoordinate(points[i].Y));
+				key.Append(ToFixed(points[i].X, 3)).Append(',').Append(ToFixed(points[i].Y, 3));
 			}
 
 			return key.ToString();

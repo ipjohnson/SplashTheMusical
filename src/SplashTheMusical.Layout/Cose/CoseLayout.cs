@@ -98,7 +98,7 @@ internal sealed class CoseLayout
 
 	// The FR grid: cells of nodes, column by column, made on first use. Only the cells in _usedCells hold nodes, so a
 	// grid update clears those and not every cell of a wide layout.
-	private static readonly List<CoseNode> EmptyCell = [];
+	private readonly List<CoseNode> _emptyCell = [];
 	private List<CoseNode>?[] _cells = [];
 	private readonly List<int> _usedCells = [];
 	private int _gridColumns;
@@ -1249,7 +1249,7 @@ internal sealed class CoseLayout
 		}
 	}
 
-	private List<CoseNode> Cell(int column, int row) => _cells[column * _gridRows + row] ?? EmptyCell;
+	private List<CoseNode> Cell(int column, int row) => _cells[column * _gridRows + row] ?? _emptyCell;
 
 	private readonly record struct PrunedNode(CoseNode Node, CoseEdge Edge, CoseGraph Owner);
 }

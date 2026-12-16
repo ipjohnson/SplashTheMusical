@@ -40,8 +40,18 @@ internal static class SwimlaneCoordinates
 		}
 
 		SwimlaneNode? GetNode(string id) => labelById.GetValueOrDefault(id) ?? gWithDummies.NodeById.GetValueOrDefault(id);
-		double Width(string id) => GetNode(id)?.Width ?? 0;
-		double Height(string id) => GetNode(id)?.Height ?? 0;
+		double Width(string id)
+		{
+			var node = GetNode(id);
+			return node?.Width ?? 0;
+		}
+
+		double Height(string id)
+		{
+			var node = GetNode(id);
+			return node?.Height ?? 0;
+		}
+
 		var topLaneOfNode = SwimlaneLanes.Resolver(gWithDummies);
 		var labelLane = new Dictionary<string, string?>(StringComparer.Ordinal);
 		string? TopLaneOf(string id) => labelLane.TryGetValue(id, out var lane) ? lane : topLaneOfNode(id);
