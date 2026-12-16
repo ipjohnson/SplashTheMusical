@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 
@@ -37,7 +36,18 @@ internal static class AgentflowAnimation
 		var elements = new List<ScopeElement>();
 		var children = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
 		var added = new HashSet<string>(StringComparer.Ordinal);
-		foreach (var id in document.Nodes.Select(n => n.Id).Concat(document.Flows.Select(f => f.Id)))
+		var ids = new List<string>(document.Nodes.Count + document.Flows.Count);
+		foreach (var node in document.Nodes)
+		{
+			ids.Add(node.Id);
+		}
+
+		foreach (var flow in document.Flows)
+		{
+			ids.Add(flow.Id);
+		}
+
+		foreach (var id in ids)
 		{
 			if (!drawn.TryGetValue(id, out var node) || !added.Add(id))
 			{

@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/agentflow/styles.ts
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Parsing;
@@ -110,7 +109,13 @@ internal static class AgentflowStyles
 	public static List<StyleClass> Classes(AgentflowDocument document)
 	{
 		ArgumentNullException.ThrowIfNull(document);
-		return [.. document.Classes.Select(c => new StyleClass(c.Id, c.Styles, AgentflowData.TextStyles(c)))];
+		var classes = new List<StyleClass>(document.Classes.Count);
+		foreach (var c in document.Classes)
+		{
+			classes.Add(new StyleClass(c.Id, c.Styles, AgentflowData.TextStyles(c)));
+		}
+
+		return classes;
 	}
 
 	/// <summary>
@@ -124,7 +129,7 @@ internal static class AgentflowStyles
 			return;
 		}
 
-		var look = config.Look is { Length: > 0 } name && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-') ? name : "classic";
+		var look = config.Look is { Length: > 0 } name && IsLookName(name) ? name : "classic";
 		var fills = backgrounds is { Kind: MermaidValueKind.Sequence } list && list.Items.Count > 0 ? list.Items : null;
 		var palette = borders.Items;
 		CssDeclaration? Stroke(int slot) => CssDeclaration.FromTheme("stroke", PreambleParser.ToJsString(palette[slot % palette.Count]));
@@ -159,6 +164,27 @@ internal static class AgentflowStyles
 		}
 	}
 
-	private static CssStyleRule Rule(string[] selectors, params ReadOnlySpan<CssDeclaration?> declarations) =>
-		new([.. selectors.Select(CssSelector.Parse)], declarations);
+	private static bool IsLookName(string name)
+	{
+		foreach (var c in name)
+		{
+			if (!char.IsAsciiLetterOrDigit(c) && c is not ('_' or '-'))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	private static CssStyleRule Rule(string[] selectors, params ReadOnlySpan<CssDeclaration?> declarations)
+	{
+		var parsed = new CssSelector[selectors.Length];
+		for (var i = 0; i < selectors.Length; i++)
+		{
+			parsed[i] = CssSelector.Parse(selectors[i]);
+		}
+
+		return new(parsed, declarations);
+	}
 }

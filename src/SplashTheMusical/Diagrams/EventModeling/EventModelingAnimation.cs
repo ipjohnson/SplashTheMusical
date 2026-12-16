@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -19,22 +18,40 @@ internal static class EventModelingAnimation
 	public static string RelationId(int number) => "relation-" + number.ToString(CultureInfo.InvariantCulture);
 
 	/// <summary>The id of each lane, by the lanes' order from the top: its label, with <c> (2)</c> and on after a label an earlier lane has.</summary>
-	public static List<string> LaneIds(IEnumerable<string> labels)
+	public static List<string> LaneIds(List<EventModelingLane> lanes)
 	{
 		var taken = new HashSet<string>(StringComparer.Ordinal);
-		var ids = new List<string>();
-		foreach (var label in labels)
+		var ids = new List<string>(lanes.Count);
+		foreach (var lane in lanes)
 		{
-			var id = label;
-			for (var n = 2; !taken.Add(id); n++)
-			{
-				id = $"{label} ({n})";
-			}
-
-			ids.Add(id);
+			ids.Add(LaneId(taken, lane.Label));
 		}
 
 		return ids;
+	}
+
+	/// <summary>The id of each lane drawing, as <see cref="LaneIds(List{EventModelingLane})"/> gives the lanes'.</summary>
+	public static List<string> LaneIds(IReadOnlyList<EventModelingLaneDrawing> lanes)
+	{
+		var taken = new HashSet<string>(StringComparer.Ordinal);
+		var ids = new List<string>(lanes.Count);
+		foreach (var lane in lanes)
+		{
+			ids.Add(LaneId(taken, lane.Label));
+		}
+
+		return ids;
+	}
+
+	private static string LaneId(HashSet<string> taken, string label)
+	{
+		var id = label;
+		for (var n = 2; !taken.Add(id); n++)
+		{
+			id = $"{label} ({n})";
+		}
+
+		return id;
 	}
 
 	/// <summary>The frames in source order, then the lanes from the top, each with its frames as members, then the relations.</summary>
@@ -49,14 +66,23 @@ internal static class EventModelingAnimation
 			elements.Add(new ScopeElement(new AnimationElement(frame.Name, AnimationElementKind.Node), frame.Name, frame.EntityIdentifier, null, null, []));
 		}
 
-		var laneIds = LaneIds(state.Lanes.Select(l => l.Label));
+		var laneIds = LaneIds(state.Lanes);
 		var children = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
 		for (var i = 0; i < state.Lanes.Count; i++)
 		{
 			var lane = state.Lanes[i];
 			var id = laneIds[i];
 			elements.Add(new ScopeElement(new AnimationElement(id, AnimationElementKind.Group), id, lane.Label, null, null, []));
-			children[id] = [.. frames.Where((_, f) => state.BoxLanes[f] == lane.Index).Select(f => f.Name)];
+			var members = new List<string>();
+			for (var f = 0; f < frames.Count; f++)
+			{
+				if (state.BoxLanes[f] == lane.Index)
+				{
+					members.Add(frames[f].Name);
+				}
+			}
+
+			children[id] = members;
 		}
 
 		for (var i = 0; i < state.Relations.Count; i++)
@@ -74,9 +100,9 @@ internal static class EventModelingAnimation
 	/// </summary>
 	public static AnimationOrder Order(AnimationScope scope)
 	{
-		var edges = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Edge).ToList();
+		var edges = OfKind(scope, AnimationElementKind.Edge);
 		var laneOf = new Dictionary<string, ScopeElement>(StringComparer.Ordinal);
-		foreach (var lane in scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Group))
+		foreach (var lane in OfKind(scope, AnimationElementKind.Group))
 		{
 			foreach (var member in scope.Children.GetValueOrDefault(lane.Element.Id) ?? [])
 			{
@@ -86,7 +112,7 @@ internal static class EventModelingAnimation
 
 		var shown = new HashSet<string>(StringComparer.Ordinal);
 		var positions = new List<IReadOnlyList<ScopeElement>>();
-		foreach (var frame in scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Node))
+		foreach (var frame in OfKind(scope, AnimationElementKind.Node))
 		{
 			var position = new List<ScopeElement> { frame };
 			if (laneOf.TryGetValue(frame.Element.Id, out var lane) && shown.Add(lane.Element.Id))
@@ -94,11 +120,32 @@ internal static class EventModelingAnimation
 				position.Add(lane);
 			}
 
-			position.AddRange(edges.Where(e => e.To == frame.Element.Id));
+			foreach (var edge in edges)
+			{
+				if (edge.To == frame.Element.Id)
+				{
+					position.Add(edge);
+				}
+			}
+
 			positions.Add(position);
 		}
 
 		return new AnimationOrder(positions, edges);
+	}
+
+	private static List<ScopeElement> OfKind(AnimationScope scope, AnimationElementKind kind)
+	{
+		var found = new List<ScopeElement>();
+		foreach (var element in scope.Elements)
+		{
+			if (element.Element.Kind == kind)
+			{
+				found.Add(element);
+			}
+		}
+
+		return found;
 	}
 
 	/// <summary>A relation's line with its stroke, a frame's box with its paint, and a lane's rect with its paint.</summary>
@@ -133,7 +180,7 @@ internal static class EventModelingAnimation
 				var bounds = Bounds(box);
 				return new AttentionPlace(bounds, bounds);
 			case AnimationElementKind.Group:
-				var ids = LaneIds(layout.Lanes.Select(l => l.Label));
+				var ids = LaneIds(layout.Lanes);
 				var index = ids.IndexOf(element.Id);
 				if (index < 0)
 				{
@@ -169,8 +216,18 @@ internal static class EventModelingAnimation
 		return null;
 	}
 
-	private static EventModelingBoxDrawing? Box(EventModelingLayout layout, string name) =>
-		layout.Boxes.FirstOrDefault(b => b.Name == name);
+	private static EventModelingBoxDrawing? Box(EventModelingLayout layout, string name)
+	{
+		foreach (var box in layout.Boxes)
+		{
+			if (box.Name == name)
+			{
+				return box;
+			}
+		}
+
+		return null;
+	}
 
 	private static string N(double value) => JsNumber.ToString(value);
 }

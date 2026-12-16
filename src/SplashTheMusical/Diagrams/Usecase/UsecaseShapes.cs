@@ -6,7 +6,6 @@
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/usecaseBusiness.ts
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/usecaseJsonTable.ts
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -272,14 +271,37 @@ internal static class UsecaseShapes
 				Text(measure, row.Value, FlowchartLabelType.String, measure.Font, wrap, 0)));
 		}
 
-		var keyWidth = rows.Select(row => row.Key.Width).Prepend(0).Max() + (CellPaddingX * 2);
-		var measuredValueWidth = rows.Select(row => row.Value.Width).Prepend(0).Max() + (CellPaddingX * 2);
+		var widestKey = 0.0;
+		var widestValue = 0.0;
+		foreach (var row in rows)
+		{
+			if (row.Key.Width > widestKey)
+			{
+				widestKey = row.Key.Width;
+			}
+
+			if (row.Value.Width > widestValue)
+			{
+				widestValue = row.Value.Width;
+			}
+		}
+
+		var keyWidth = widestKey + (CellPaddingX * 2);
+		var measuredValueWidth = widestValue + (CellPaddingX * 2);
 		var titleWidth = title.Width + (CellPaddingX * 2);
 		var innerWidth = Math.Max(titleWidth, keyWidth + measuredValueWidth);
 		var valueWidth = measuredValueWidth + Math.Max(0, innerWidth - keyWidth - measuredValueWidth);
 		var titleHeight = title.Height + (CellPaddingY * 2);
-		var rowHeights = rows.Select(row => Math.Max(row.Key.Height, row.Value.Height) + (CellPaddingY * 2)).ToList();
-		var innerHeight = titleHeight + rowHeights.Sum();
+		var rowHeights = new List<double>(rows.Count);
+		var rowsHeight = 0.0;
+		foreach (var row in rows)
+		{
+			var rowHeight = Math.Max(row.Key.Height, row.Value.Height) + (CellPaddingY * 2);
+			rowHeights.Add(rowHeight);
+			rowsHeight += rowHeight;
+		}
+
+		var innerHeight = titleHeight + rowsHeight;
 		var borderWidth = BorderWidth(node);
 		var totalWidth = innerWidth + (borderWidth * 2);
 		var totalHeight = innerHeight + (borderWidth * 2);

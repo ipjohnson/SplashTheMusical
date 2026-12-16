@@ -1,5 +1,4 @@
 using System.Buffers;
-using System.Linq;
 using SplashTheMusical.Parsing;
 
 namespace SplashTheMusical.Diagrams.Usecase;
@@ -798,8 +797,17 @@ internal struct UsecaseModelBuilder : IDisposable
 			order.Add(id);
 		}
 
-		var firsts = symbols.ToArray().Select(s => s.First).ToArray();
-		order = [.. order.OrderBy(id => firsts[id])];
+		var firsts = new int[symbols.Length];
+		for (var id = 0; id < symbols.Length; id++)
+		{
+			firsts[id] = symbols[id].First;
+		}
+
+		order.Sort((a, b) =>
+		{
+			var byFirst = firsts[a].CompareTo(firsts[b]);
+			return byFirst != 0 ? byFirst : a.CompareTo(b);
+		});
 		foreach (var id in order)
 		{
 			var symbol = symbols[id];
@@ -840,7 +848,7 @@ internal struct UsecaseModelBuilder : IDisposable
 		{
 			if (symbols[id].Kind == SymbolKind.Json)
 			{
-				var json = _json.AsSpan().ToArray().First(j => j.Id == id);
+				var json = JsonDraftOf(id);
 				db.JsonNodes.Add(new UsecaseDbJson(ids[id], UsecaseJson.Rows(json.Statement.Json), Classes(id), Styles(id)));
 			}
 		}
@@ -906,6 +914,19 @@ internal struct UsecaseModelBuilder : IDisposable
 		}
 
 		return db;
+	}
+
+	private readonly JsonDraft JsonDraftOf(int id)
+	{
+		foreach (var json in _json.AsSpan())
+		{
+			if (json.Id == id)
+			{
+				return json;
+			}
+		}
+
+		throw new InvalidOperationException("Sequence contains no matching element");
 	}
 
 	/// <summary>

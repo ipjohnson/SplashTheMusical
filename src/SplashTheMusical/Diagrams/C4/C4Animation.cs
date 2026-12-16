@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -31,8 +30,9 @@ internal static class C4Animation
 		}
 
 		// The first boundary is the db's global one, which is not drawn.
-		foreach (var boundary in db.Boundaries.Skip(1))
+		for (var b = 1; b < db.Boundaries.Count; b++)
 		{
+			var boundary = db.Boundaries[b];
 			var alias = boundary.StringOf("alias") ?? "";
 			aliases.Add(alias);
 			elements.Add(new ScopeElement(new AnimationElement(alias, AnimationElementKind.Group), alias, Label(boundary, alias), null, null, []));
@@ -48,7 +48,12 @@ internal static class C4Animation
 			elements.Add(new ScopeElement(new AnimationElement(RelId(i), AnimationElementKind.Edge), sourceId, rel.TextOf("label") ?? "", rel.StringOf("from"), rel.StringOf("to"), []));
 		}
 
-		var children = members.ToDictionary(m => m.Key, m => (IReadOnlyList<string>)m.Value, StringComparer.Ordinal);
+		var children = new Dictionary<string, IReadOnlyList<string>>(members.Count, StringComparer.Ordinal);
+		foreach (var (key, value) in members)
+		{
+			children.Add(key, value);
+		}
+
 		return AnimationScope.Graph("C4 diagram", elements, children, Words, numbered: dynamic);
 
 		void Member(string? parent, string alias)
@@ -108,7 +113,7 @@ internal static class C4Animation
 
 			var box = ShapeBounds.None.Add(rel.Start.X, rel.Start.Y).Add(rel.End.X, rel.End.Y);
 			var (x, y) = ((rel.Start.X + rel.End.X) / 2, (rel.Start.Y + rel.End.Y) / 2);
-			if (rel.Texts.FirstOrDefault(t => t.Text.Length > 0) is { } label)
+			if (FirstText(rel.Texts) is { } label)
 			{
 				(x, y) = (label.X, label.Y + label.Dy);
 				box = box.Add(x, y);
@@ -141,6 +146,19 @@ internal static class C4Animation
 	{
 		var index = id.StartsWith("rel:", StringComparison.Ordinal) && int.TryParse(id.AsSpan(4), NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n - 1 : -1;
 		return index >= 0 && index < layout.Rels.Count ? layout.Rels[index] : null;
+	}
+
+	private static C4TextLine? FirstText(IReadOnlyList<C4TextLine> texts)
+	{
+		foreach (var text in texts)
+		{
+			if (text.Text.Length > 0)
+			{
+				return text;
+			}
+		}
+
+		return null;
 	}
 
 	private static string Label(C4DbItem item, string alias) => item["label"] is { Argument: null } && item.TextOf("label") is { Length: > 0 } label ? label : alias;

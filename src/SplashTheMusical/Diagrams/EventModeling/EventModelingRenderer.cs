@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/eventmodeling/renderer.ts
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
@@ -36,7 +35,7 @@ internal static class EventModelingRenderer
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		var animated = animation is not null || states is not null || messages is not null || svg.RecordsLayers;
-		var laneIds = animated ? EventModelingAnimation.LaneIds(layout.Lanes.Select(l => l.Label)) : null;
+		var laneIds = animated ? EventModelingAnimation.LaneIds(layout.Lanes) : null;
 		if (layout.Relations.Count > 0)
 		{
 			svg.StartElement("defs");
@@ -172,7 +171,7 @@ internal static class EventModelingRenderer
 	// The state actions' drawings on the lanes and the boxes, after the relations.
 	private static void WriteStates(SvgWriter svg, EventModelingLayout layout, List<string>? laneIds, StateDrawing? states)
 	{
-		if (states is null || laneIds is null || !(laneIds.Exists(states.Draws) || layout.Boxes.Any(b => states.Draws(b.Name))))
+		if (states is null || laneIds is null || !(laneIds.Exists(states.Draws) || DrawsBox(layout, states)))
 		{
 			return;
 		}
@@ -195,7 +194,7 @@ internal static class EventModelingRenderer
 
 	private static void WriteTokens(SvgWriter svg, EventModelingLayout layout, MessageDrawing? messages)
 	{
-		if (messages is null || !Enumerable.Range(1, layout.Relations.Count).Any(n => messages.DrawsTokens(EventModelingAnimation.RelationId(n))))
+		if (messages is null || !DrawsTokens(layout, messages))
 		{
 			return;
 		}
@@ -208,6 +207,32 @@ internal static class EventModelingRenderer
 		}
 
 		svg.EndElement();
+	}
+
+	private static bool DrawsBox(EventModelingLayout layout, StateDrawing states)
+	{
+		foreach (var box in layout.Boxes)
+		{
+			if (states.Draws(box.Name))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static bool DrawsTokens(EventModelingLayout layout, MessageDrawing messages)
+	{
+		for (var n = 1; n <= layout.Relations.Count; n++)
+		{
+			if (messages.DrawsTokens(EventModelingAnimation.RelationId(n)))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private static void WritePaint(SvgWriter svg, string name, string? paint)

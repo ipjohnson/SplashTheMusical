@@ -1,7 +1,6 @@
 // Upstream: packages/mermaid/src/diagrams/c4/c4Renderer.ts
 // Upstream: packages/mermaid/src/diagrams/c4/svgDraw.ts
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
@@ -46,8 +45,19 @@ internal static class C4Renderer
 	{
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
-		var shapes = layout.Drawings.OfType<C4ShapeDrawing>();
-		if (states is not null && shapes.Any(s => states.DrawsBehind(s.Alias)))
+		var shapes = new List<C4ShapeDrawing>();
+		if (states is not null)
+		{
+			foreach (var drawing in layout.Drawings)
+			{
+				if (drawing is C4ShapeDrawing shape)
+				{
+					shapes.Add(shape);
+				}
+			}
+		}
+
+		if (states is not null && shapes.Exists(s => states.DrawsBehind(s.Alias)))
 		{
 			svg.StartElement(SvgName.G);
 			svg.WriteAttribute(SvgName.Class, "stm-replicas");
@@ -126,7 +136,7 @@ internal static class C4Renderer
 		}
 
 		svg.EndElement();
-		if (states is not null && shapes.Any(s => states.Draws(s.Alias)))
+		if (states is not null && shapes.Exists(s => states.Draws(s.Alias)))
 		{
 			svg.StartElement(SvgName.G);
 			svg.WriteAttribute(SvgName.Class, "stm-states");
@@ -138,7 +148,7 @@ internal static class C4Renderer
 			svg.EndElement();
 		}
 
-		if (messages is not null && Enumerable.Range(0, layout.Rels.Count).Any(i => messages.DrawsTokens(C4Animation.RelId(i))))
+		if (messages is not null && DrawsTokens(layout, messages))
 		{
 			svg.StartElement(SvgName.G);
 			svg.WriteAttribute(SvgName.Class, "stm-tokens");
@@ -157,6 +167,19 @@ internal static class C4Renderer
 			svg.WriteText(title.Text);
 			svg.EndElement();
 		}
+	}
+
+	private static bool DrawsTokens(C4Layout layout, MessageDrawing messages)
+	{
+		for (var i = 0; i < layout.Rels.Count; i++)
+		{
+			if (messages.DrawsTokens(C4Animation.RelId(i)))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private static void WriteShape(SvgWriter svg, C4ShapeDrawing shape, string svgId)

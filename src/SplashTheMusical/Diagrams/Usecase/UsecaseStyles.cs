@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/usecase/styles.ts
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Parsing;
@@ -131,7 +130,7 @@ internal static class UsecaseStyles
 
 	/// <summary><c>safeLook</c>: the look when it is a plain name, or <c>classic</c>.</summary>
 	private static string Look(string? look) =>
-		look is { Length: > 0 } name && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-') ? name : "classic";
+		look is { Length: > 0 } name && IsLookName(name) ? name : "classic";
 
 	/// <summary>
 	/// <c>genColor</c>: under a colour theme, each palette slot's border and fill on the boundaries, and with
@@ -174,6 +173,27 @@ internal static class UsecaseStyles
 
 	private static string Px(double size) => JsNumber.ToString(size) + "px";
 
-	private static CssStyleRule Rule(string[] selectors, params ReadOnlySpan<CssDeclaration?> declarations) =>
-		new([.. selectors.Select(CssSelector.Parse)], declarations);
+	private static bool IsLookName(string name)
+	{
+		foreach (var c in name)
+		{
+			if (!char.IsAsciiLetterOrDigit(c) && c is not ('_' or '-'))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	private static CssStyleRule Rule(string[] selectors, params ReadOnlySpan<CssDeclaration?> declarations)
+	{
+		var parsed = new CssSelector[selectors.Length];
+		for (var i = 0; i < selectors.Length; i++)
+		{
+			parsed[i] = CssSelector.Parse(selectors[i]);
+		}
+
+		return new(parsed, declarations);
+	}
 }

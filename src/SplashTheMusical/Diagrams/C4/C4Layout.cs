@@ -2,7 +2,6 @@
 // Upstream: packages/mermaid/src/diagrams/c4/c4ShapeAdapter.ts
 // Upstream: packages/mermaid/src/diagrams/c4/svgDraw.ts
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
@@ -296,10 +295,24 @@ internal sealed class C4LayoutStep
 	}
 
 	/// <summary><c>getC4ShapeArray(parentBoundary)</c>.</summary>
-	private List<C4DbItem> Shapes(C4Value? parent) => [.. _db.Shapes.Where(s => C4Value.Same(s["parentBoundary"], parent))];
+	private List<C4DbItem> Shapes(C4Value? parent) => InBoundary(_db.Shapes, parent);
 
 	/// <summary><c>getBoundaries(parentBoundary)</c>.</summary>
-	private List<C4DbItem> Boundaries(C4Value? parent) => [.. _db.Boundaries.Where(b => C4Value.Same(b["parentBoundary"], parent))];
+	private List<C4DbItem> Boundaries(C4Value? parent) => InBoundary(_db.Boundaries, parent);
+
+	private static List<C4DbItem> InBoundary(List<C4DbItem> items, C4Value? parent)
+	{
+		var found = new List<C4DbItem>();
+		foreach (var item in items)
+		{
+			if (C4Value.Same(item["parentBoundary"], parent))
+			{
+				found.Add(item);
+			}
+		}
+
+		return found;
+	}
 
 	private void DrawInsideBoundary(Bounds parentBounds, List<C4DbItem> currentBoundaries)
 	{
@@ -457,12 +470,19 @@ internal sealed class C4LayoutStep
 		if (shapeName == "rounded")
 		{
 			// The inline rx and ry of 12px win over the rounded rect's own corner radius.
+			var elements = new ShapeElement[geometry.Elements.Count];
+			for (var i = 0; i < elements.Length; i++)
+			{
+				var e = geometry.Elements[i];
+				elements[i] = e.Kind == ShapeElementKind.Rect ? e with { Rx = 12, Ry = 12 } : e;
+			}
+
 			geometry = new ShapeGeometry
 			{
 				Width = geometry.Width,
 				Height = geometry.Height,
 				Bounds = geometry.Bounds,
-				Elements = [.. geometry.Elements.Select(e => e.Kind == ShapeElementKind.Rect ? e with { Rx = 12, Ry = 12 } : e)],
+				Elements = elements,
 				Label = geometry.Label,
 				LabelTranslate = geometry.LabelTranslate,
 				Intersect = geometry.Intersect,
