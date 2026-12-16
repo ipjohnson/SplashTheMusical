@@ -1,5 +1,3 @@
-using System.Linq;
-
 namespace SplashTheMusical.Animations;
 
 /// <summary>A module whose diagrams have a natural order, which the presets of an animation block expand along.</summary>
@@ -76,7 +74,16 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 	public IReadOnlyDictionary<string, string> Groups { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
 
 	/// <summary>The order of a chart: each element its own position, in document order, as a chart's entries come in source order.</summary>
-	public static AnimationOrder Entries(AnimationScope scope) => new([.. scope.Elements.Select(e => (IReadOnlyList<ScopeElement>)[e])], []);
+	public static AnimationOrder Entries(AnimationScope scope)
+	{
+		var positions = new List<IReadOnlyList<ScopeElement>>(scope.Elements.Count);
+		foreach (var element in scope.Elements)
+		{
+			positions.Add([element]);
+		}
+
+		return new(positions, []);
+	}
 
 	/// <summary>
 	/// The order of a tree, a mindmap or a tree view: its root, or the node <paramref name="from"/> names, then each level
@@ -84,7 +91,7 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 	/// </summary>
 	public static AnimationOrder Tree(AnimationScope scope, string? from)
 	{
-		var edges = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Edge).ToList();
+		var edges = OfKind(scope, AnimationElementKind.Edge);
 		if (TreeRoot(scope, from) is not { } root)
 		{
 			return new AnimationOrder([], edges);
@@ -105,8 +112,38 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 			return named;
 		}
 
-		var children = scope.Branches.Values.SelectMany(b => b).Select(b => b.Child.Element.Id).ToHashSet(StringComparer.Ordinal);
-		return scope.Elements.FirstOrDefault(e => e.Element.Kind == AnimationElementKind.Node && !children.Contains(e.Element.Id));
+		var children = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var branches in scope.Branches.Values)
+		{
+			foreach (var branch in branches)
+			{
+				children.Add(branch.Child.Element.Id);
+			}
+		}
+
+		foreach (var element in scope.Elements)
+		{
+			if (element.Element.Kind == AnimationElementKind.Node && !children.Contains(element.Element.Id))
+			{
+				return element;
+			}
+		}
+
+		return null;
+	}
+
+	private static List<ScopeElement> OfKind(AnimationScope scope, AnimationElementKind kind)
+	{
+		var elements = new List<ScopeElement>();
+		foreach (var element in scope.Elements)
+		{
+			if (element.Element.Kind == kind)
+			{
+				elements.Add(element);
+			}
+		}
+
+		return elements;
 	}
 
 	/// <summary>
@@ -119,9 +156,9 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 	/// <param name="implied">Links the passes follow that are no element, such as a composite state's to its start state.</param>
 	public static AnimationOrder Graph(AnimationScope scope, IReadOnlyDictionary<string, IReadOnlyList<string>> children, string? from, IReadOnlyList<ScopeElement>? implied = null)
 	{
-		var nodes = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Node).ToList();
-		var groups = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Group).ToList();
-		var edges = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Edge).ToList();
+		var nodes = OfKind(scope, AnimationElementKind.Node);
+		var groups = OfKind(scope, AnimationElementKind.Group);
+		var edges = OfKind(scope, AnimationElementKind.Edge);
 		var (vertices, known, outgoing, entered) = Adjacency(nodes, [.. edges, .. implied ?? []]);
 
 		var level = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -129,7 +166,7 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 		var last = -1;
 		var starts = from is not null && known.Contains(from)
 			? [from]
-			: vertices.Where(v => !entered.Contains(v)).ToList();
+			: Roots(vertices, entered);
 		Pass(starts, 0);
 		foreach (var vertex in vertices)
 		{
@@ -141,7 +178,14 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 
 		var groupPositions = new Dictionary<string, int>(StringComparer.Ordinal);
 		var positions = new List<List<ScopeElement>>();
-		foreach (var node in nodes.OrderBy(n => visits[Key(n)]))
+		var visited = new List<(ScopeElement Node, int Visit, int Index)>(nodes.Count);
+		for (var i = 0; i < nodes.Count; i++)
+		{
+			visited.Add((nodes[i], visits[Key(nodes[i])], i));
+		}
+
+		visited.Sort((a, b) => a.Visit != b.Visit ? a.Visit.CompareTo(b.Visit) : a.Index.CompareTo(b.Index));
+		foreach (var (node, _, _) in visited)
 		{
 			At(level[Key(node)]).Add(node);
 		}
@@ -161,9 +205,12 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 		{
 			if (children.TryGetValue(Key(group), out var members))
 			{
-				foreach (var member in members.Where(m => m != Key(group)))
+				foreach (var member in members)
 				{
-					memberOf.TryAdd(member, Key(group));
+					if (member != Key(group))
+					{
+						memberOf.TryAdd(member, Key(group));
+					}
 				}
 			}
 		}
@@ -246,9 +293,7 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 	/// </summary>
 	public static IReadOnlyList<string> LongestPath(AnimationScope scope)
 	{
-		var nodes = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Node);
-		var edges = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Edge);
-		var (vertices, _, outgoing, entered) = Adjacency(nodes, edges);
+		var (vertices, _, outgoing, entered) = Adjacency(OfKind(scope, AnimationElementKind.Node), OfKind(scope, AnimationElementKind.Edge));
 		if (vertices.Count == 0)
 		{
 			return [];
@@ -258,7 +303,7 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 		var length = new Dictionary<string, int>(StringComparer.Ordinal);
 		var next = new Dictionary<string, string?>(StringComparer.Ordinal);
 		var starts = new List<string>();
-		foreach (var root in vertices.Where(v => !entered.Contains(v)))
+		foreach (var root in Roots(vertices, entered))
 		{
 			Search(root);
 		}
@@ -335,6 +380,21 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 	/// </summary>
 	internal static string Key(ScopeElement node) => node.SourceId ?? node.Element.Id;
 
+	/// <summary>The vertices no edge enters, in order.</summary>
+	private static List<string> Roots(List<string> vertices, HashSet<string> entered)
+	{
+		var roots = new List<string>();
+		foreach (var vertex in vertices)
+		{
+			if (!entered.Contains(vertex))
+			{
+				roots.Add(vertex);
+			}
+		}
+
+		return roots;
+	}
+
 	/// <summary>
 	/// The vertices of a graph, its nodes and then the ends of its edges no node declares, in declaration order, and the
 	/// targets of each vertex's edges in declaration order.
@@ -390,7 +450,7 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 	/// </summary>
 	public static AnimationOrder Landing(AnimationScope scope, string? from)
 	{
-		var nodes = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Node).ToList();
+		var nodes = OfKind(scope, AnimationElementKind.Node);
 		var index = new Dictionary<string, int>(StringComparer.Ordinal);
 		for (var i = 0; i < nodes.Count; i++)
 		{
@@ -398,14 +458,25 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 		}
 
 		var start = from is not null && index.TryGetValue(from, out var named) ? named : 0;
-		var positions = nodes.Skip(start).Select(n => new List<ScopeElement> { n }).ToList();
-		var edges = scope.Elements
-			.Where(e => e.Element.Kind == AnimationElementKind.Edge)
-			.Select((e, i) => (Edge: e, At: e.To is not null && index.TryGetValue(e.To, out var to) ? to : -1, Order: i))
-			.OrderBy(e => e.At)
-			.ThenBy(e => e.Order)
-			.Select(e => e.Edge)
-			.ToList();
+		var positions = new List<List<ScopeElement>>();
+		for (var i = start; i < nodes.Count; i++)
+		{
+			positions.Add([nodes[i]]);
+		}
+
+		var entering = new List<(ScopeElement Edge, int At, int Order)>();
+		foreach (var edge in OfKind(scope, AnimationElementKind.Edge))
+		{
+			entering.Add((edge, edge.To is not null && index.TryGetValue(edge.To, out var to) ? to : -1, entering.Count));
+		}
+
+		entering.Sort((a, b) => a.At != b.At ? a.At.CompareTo(b.At) : a.Order.CompareTo(b.Order));
+		var edges = new List<ScopeElement>(entering.Count);
+		foreach (var (edge, _, _) in entering)
+		{
+			edges.Add(edge);
+		}
+
 		foreach (var edge in edges)
 		{
 			if (edge.To is not null && index.TryGetValue(edge.To, out var to) && to >= start)
@@ -414,7 +485,7 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 			}
 		}
 
-		foreach (var group in scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Group))
+		foreach (var group in OfKind(scope, AnimationElementKind.Group))
 		{
 			if (scope.Children.TryGetValue(Key(group), out var members) && members.Count > 0
 				&& index.TryGetValue(members[0], out var first) && first >= start)
@@ -432,19 +503,23 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 	/// </summary>
 	public static AnimationOrder Messages(AnimationScope scope)
 	{
-		var messages = scope.Elements.Where(e => e.Element.Kind == AnimationElementKind.Message).ToList();
-		var positions = messages.Select(m => new List<ScopeElement> { m }).ToList();
+		var messages = OfKind(scope, AnimationElementKind.Message);
+		var positions = new List<List<ScopeElement>>(messages.Count);
 		var index = new Dictionary<string, int>(StringComparer.Ordinal);
 		for (var i = 0; i < messages.Count; i++)
 		{
+			positions.Add([messages[i]]);
 			index[messages[i].Element.Id] = i;
 		}
 
 		if (positions.Count > 0)
 		{
-			foreach (var element in scope.Elements.Where(e => e.Element.Kind is AnimationElementKind.Note or AnimationElementKind.Activation))
+			foreach (var element in scope.Elements)
 			{
-				positions[element.With is { } message && index.TryGetValue(message, out var at) ? at : 0].Add(element);
+				if (element.Element.Kind is AnimationElementKind.Note or AnimationElementKind.Activation)
+				{
+					positions[element.With is { } message && index.TryGetValue(message, out var at) ? at : 0].Add(element);
+				}
 			}
 		}
 

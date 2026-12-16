@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 
 namespace SplashTheMusical.Animations;
 
@@ -56,16 +55,29 @@ internal static class AnimationMoves
 		var events = new List<(TimeSpan From, TimeSpan To, AnimationEase Ease, string Card, string Column)>();
 		foreach (var track in moves)
 		{
-			var keys = track.Keyframes.Where(k => k.Value is AnimationColumn).ToList();
-			foreach (var element in track.Elements.Where(e => board.Cards.ContainsKey(e.Id)))
+			var keys = new List<AnimationKeyframe>();
+			foreach (var key in track.Keyframes)
 			{
+				if (key.Value is AnimationColumn)
+				{
+					keys.Add(key);
+				}
+			}
+
+			foreach (var element in track.Elements)
+			{
+				if (!board.Cards.ContainsKey(element.Id))
+				{
+					continue;
+				}
+
 				elements.TryAdd(element.Id, element);
 				for (var i = 0; i < keys.Count; i++)
 				{
 					// The first key places the card from the start, and each later one of another column slides it.
 					var column = ((AnimationColumn)keys[i].Value).Column;
 					var stands = i == 0
-						? board.Stacks.TryGetValue(column, out var stack) && stack.Contains(element.Id)
+						? board.Stacks.TryGetValue(column, out var stack) && Holds(stack, element.Id)
 						: ((AnimationColumn)keys[i - 1].Value).Column == column;
 					if (!stands)
 					{
@@ -75,16 +87,46 @@ internal static class AnimationMoves
 			}
 		}
 
-		var stacks = board.Columns.ToDictionary(c => c.Id, c => board.Stacks.TryGetValue(c.Id, out var cards) ? cards.ToList() : [], StringComparer.Ordinal);
+		var stacks = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+		foreach (var column in board.Columns)
+		{
+			stacks.Add(column.Id, board.Stacks.TryGetValue(column.Id, out var cards) ? [.. cards] : []);
+		}
+
 		var translates = new Dictionary<string, List<AnimationKeyframe>>(StringComparer.Ordinal);
-		var counts = board.Columns.ToDictionary(c => c.Id, c => new List<(TimeSpan At, int Count)> { (TimeSpan.Zero, stacks[c.Id].Count) }, StringComparer.Ordinal);
-		var heights = board.Columns.ToDictionary(c => c.Id, c => c.Height, StringComparer.Ordinal);
+		var counts = new Dictionary<string, List<(TimeSpan At, int Count)>>(StringComparer.Ordinal);
+		var heights = new Dictionary<string, double>(StringComparer.Ordinal);
+		foreach (var column in board.Columns)
+		{
+			counts.Add(column.Id, [(TimeSpan.Zero, stacks[column.Id].Count)]);
+			heights.Add(column.Id, column.Height);
+		}
+
+		var groups = new Dictionary<(TimeSpan From, TimeSpan To), List<(TimeSpan From, TimeSpan To, AnimationEase Ease, string Card, string Column)>>();
+		var spans = new List<(TimeSpan From, TimeSpan To)>();
+		foreach (var move in events)
+		{
+			if (!stacks.ContainsKey(move.Column))
+			{
+				continue;
+			}
+
+			if (!groups.TryGetValue((move.From, move.To), out var group))
+			{
+				groups[(move.From, move.To)] = group = [];
+				spans.Add((move.From, move.To));
+			}
+
+			group.Add(move);
+		}
+
+		spans.Sort((a, b) => a.From != b.From ? a.From.CompareTo(b.From) : a.To.CompareTo(b.To));
 		var below = 0.0;
 		var positions = Positions(board, stacks);
-		foreach (var group in events.Where(e => board.Columns.Any(c => c.Id == e.Column)).GroupBy(e => (e.From, e.To)).OrderBy(g => g.Key.From).ThenBy(g => g.Key.To))
+		foreach (var (from, to) in spans)
 		{
-			var (from, to) = group.Key;
-			var ease = group.First().Ease;
+			var group = groups[(from, to)];
+			var ease = group[0].Ease;
 			foreach (var (_, _, _, card, column) in group)
 			{
 				foreach (var stack in stacks.Values)
@@ -121,7 +163,13 @@ internal static class AnimationMoves
 					counts[column.Id].Add((middle, count));
 				}
 
-				var height = board.HeightOf(stacks[column.Id].Sum(c => board.Cards[c].Height + board.Gap));
+				var stacked = 0.0;
+				foreach (var card in stacks[column.Id])
+				{
+					stacked += board.Cards[card].Height + board.Gap;
+				}
+
+				var height = board.HeightOf(stacked);
 				if (height > heights[column.Id] + 0.001)
 				{
 					heights[column.Id] = height;
@@ -200,6 +248,19 @@ internal static class AnimationMoves
 		return places;
 	}
 
+	private static bool Holds(IReadOnlyList<string> stack, string card)
+	{
+		for (var i = 0; i < stack.Count; i++)
+		{
+			if (stack[i] == card)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	private static AnimationPoint Point((double X, double Y) offset) => new(offset.X, offset.Y);
 
 	private static MessageOverlay Add(List<MessageOverlay> overlays, MessageOverlay overlay)
@@ -213,8 +274,15 @@ internal static class AnimationMoves
 
 	private static void Add(List<AnimationTrack> tracks, string target, AnimationElement element, AnimationProperty property, List<AnimationKeyframe> keys)
 	{
+		var sorted = new List<(AnimationKeyframe Key, int Index)>(keys.Count);
+		for (var i = 0; i < keys.Count; i++)
+		{
+			sorted.Add((keys[i], i));
+		}
+
+		sorted.Sort((a, b) => a.Key.At != b.Key.At ? a.Key.At.CompareTo(b.Key.At) : a.Index.CompareTo(b.Index));
 		var kept = new List<AnimationKeyframe>(keys.Count);
-		foreach (var key in keys.OrderBy(k => k.At))
+		foreach (var (key, _) in sorted)
 		{
 			if (kept.Count > 0 && key.At <= kept[^1].At)
 			{

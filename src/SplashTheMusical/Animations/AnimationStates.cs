@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 
 namespace SplashTheMusical.Animations;
 
@@ -163,10 +162,38 @@ internal sealed class AnimationStates
 	public IReadOnlyList<FocusChange> Focus { get; }
 
 	/// <summary>Whether a close focus moves the view.</summary>
-	public bool MovesView => Focus.Any(f => f.Close);
+	public bool MovesView
+	{
+		get
+		{
+			for (var i = 0; i < Focus.Count; i++)
+			{
+				if (Focus[i].Close)
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+	}
 
 	/// <summary>Whether an overlay is drawn on a node, a participant, an edge or a message, which grows the root by <see cref="StateDrawing.Margin"/>.</summary>
-	public bool HasElementOverlays => Overlays.Any(o => o.OnElement && o.Kind != StateOverlayKind.Region);
+	public bool HasElementOverlays
+	{
+		get
+		{
+			for (var i = 0; i < Overlays.Count; i++)
+			{
+				if (Overlays[i].OnElement && Overlays[i].Kind != StateOverlayKind.Region)
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+	}
 
 	/// <summary>The overlays of the element with the id, in drawing order.</summary>
 	public IReadOnlyList<StateOverlay> Of(string ownerId) => _byOwner.TryGetValue(ownerId, out var list) ? list : [];
@@ -181,7 +208,16 @@ internal sealed class AnimationStates
 	public static bool HasStates(DiagramAnimation animation)
 	{
 		ArgumentNullException.ThrowIfNull(animation);
-		return animation.Tracks.Any(t => IsState(t.Property));
+		var tracks = animation.Tracks;
+		for (var i = 0; i < tracks.Count; i++)
+		{
+			if (IsState(tracks[i].Property))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	public static bool IsState(AnimationProperty property) => property is AnimationProperty.Role or AnimationProperty.Badge or AnimationProperty.Count
@@ -264,7 +300,15 @@ internal sealed class AnimationStates
 			AddSpanning(overlays, track, numbers, animation.Duration);
 		}
 
-		var lowered = new List<AnimationTrack>(animation.Tracks.Where(t => !IsState(t.Property)));
+		var lowered = new List<AnimationTrack>();
+		foreach (var track in animation.Tracks)
+		{
+			if (!IsState(track.Property))
+			{
+				lowered.Add(track);
+			}
+		}
+
 		foreach (var overlay in overlays)
 		{
 			if (Opacity(overlay, animation.Duration) is { } track)
@@ -273,7 +317,13 @@ internal sealed class AnimationStates
 			}
 		}
 
-		var focus = FocusLowering.Changes([.. focused.Select(f => (f.Element, Combine(f.Tracks)))], scope, animation.Duration);
+		var lines = new List<(AnimationElement Element, Timeline Line)>(focused.Count);
+		foreach (var (element, tracks) in focused)
+		{
+			lines.Add((element, Combine(tracks)));
+		}
+
+		var focus = FocusLowering.Changes(lines, scope, animation.Duration);
 		if (scope is not null && focus.Count > 0)
 		{
 			lowered = FocusLowering.Dim(lowered, focus, scope, overlays, animation.Duration);
@@ -291,10 +341,8 @@ internal sealed class AnimationStates
 			return;
 		}
 
-		var line = Line(track);
-		line = line with { Changes = [.. line.Changes.Where(c => c.At < duration)] };
-		var values = new List<AnimationValue> { line.Initial };
-		values.AddRange(line.Changes.Select(c => c.Value));
+		var line = Before(Line(track), duration);
+		var values = Values(line);
 		var owner = track.Elements[0];
 		var (what, kind) = track.Property switch
 		{
@@ -302,7 +350,7 @@ internal sealed class AnimationStates
 			AnimationProperty.Note => ("note", StateOverlayKind.Note),
 			_ => ("because", StateOverlayKind.Because),
 		};
-		foreach (var note in values.OfType<AnimationNote>().Distinct())
+		foreach (var note in Distinct<AnimationNote>(values))
 		{
 			var key = owner.Id + "~" + what;
 			var number = numbers.GetValueOrDefault(key);
@@ -334,6 +382,50 @@ internal sealed class AnimationStates
 		}
 	}
 
+	/// <summary><paramref name="line"/> without its changes at <paramref name="duration"/> and after.</summary>
+	private static Timeline Before(Timeline line, TimeSpan duration)
+	{
+		var changes = new List<(TimeSpan At, AnimationValue Value)>();
+		foreach (var change in line.Changes)
+		{
+			if (change.At < duration)
+			{
+				changes.Add(change);
+			}
+		}
+
+		return line with { Changes = changes };
+	}
+
+	/// <summary>The initial value of <paramref name="line"/> and the value of each change, in order.</summary>
+	private static List<AnimationValue> Values(Timeline line)
+	{
+		var values = new List<AnimationValue>(line.Changes.Count + 1) { line.Initial };
+		foreach (var (_, value) in line.Changes)
+		{
+			values.Add(value);
+		}
+
+		return values;
+	}
+
+	/// <summary>The values of <paramref name="values"/> of the type <typeparamref name="T"/>, each once, in the order they first come.</summary>
+	private static List<T> Distinct<T>(List<AnimationValue> values)
+		where T : AnimationValue
+	{
+		var seen = new HashSet<T>();
+		var distinct = new List<T>();
+		foreach (var value in values)
+		{
+			if (value is T typed && seen.Add(typed))
+			{
+				distinct.Add(typed);
+			}
+		}
+
+		return distinct;
+	}
+
 	/// <summary>A value that holds from just after each change, and <see cref="Initial"/> before the first.</summary>
 	internal sealed record Timeline(AnimationValue Initial, List<(TimeSpan At, AnimationValue Value)> Changes)
 	{
@@ -360,13 +452,31 @@ internal sealed class AnimationStates
 	/// </summary>
 	private static Timeline Combine(List<AnimationTrack> tracks)
 	{
-		var lines = tracks.Select(t => (Track: t, Line: Line(t))).ToList();
+		var lines = new List<(AnimationTrack Track, Timeline Line)>(tracks.Count);
+		foreach (var track in tracks)
+		{
+			lines.Add((track, Line(track)));
+		}
+
 		if (lines.Count == 1)
 		{
 			return lines[0].Line;
 		}
 
-		var points = lines.SelectMany(l => l.Line.Changes.Select(c => c.At)).Distinct().Order().ToList();
+		var seen = new HashSet<TimeSpan>();
+		var points = new List<TimeSpan>();
+		foreach (var (_, line) in lines)
+		{
+			foreach (var (at, _) in line.Changes)
+			{
+				if (seen.Add(at))
+				{
+					points.Add(at);
+				}
+			}
+		}
+
+		points.Sort();
 		if (points.Count == 0)
 		{
 			return lines[0].Line;
@@ -419,9 +529,18 @@ internal sealed class AnimationStates
 	private static Timeline Line(AnimationTrack track)
 	{
 		// A node without replicas runs as one.
-		IReadOnlyList<AnimationKeyframe> keys = track.Property == AnimationProperty.Replicas
-			? [.. track.Keyframes.Select(k => k.Value is AnimationNone ? k with { Value = new AnimationNumber(1) } : k)]
-			: track.Keyframes;
+		var keys = track.Keyframes;
+		if (track.Property == AnimationProperty.Replicas)
+		{
+			var replicas = new List<AnimationKeyframe>(keys.Count);
+			foreach (var k in keys)
+			{
+				replicas.Add(k.Value is AnimationNone ? k with { Value = new AnimationNumber(1) } : k);
+			}
+
+			keys = replicas;
+		}
+
 		var changes = new List<(TimeSpan, AnimationValue)>();
 		for (var i = 0; i < keys.Count; i++)
 		{
@@ -521,15 +640,14 @@ internal sealed class AnimationStates
 	private static void AddOverlays(List<StateOverlay> overlays, AnimationElement owner, AnimationProperty property, Timeline line, TimeSpan duration)
 	{
 		// A change at the end of the cycle or after it is never drawn.
-		line = line with { Changes = [.. line.Changes.Where(c => c.At < duration)] };
-		var values = new List<AnimationValue> { line.Initial };
-		values.AddRange(line.Changes.Select(c => c.Value));
+		line = Before(line, duration);
+		var values = Values(line);
 		var link = owner.Kind is AnimationElementKind.Edge or AnimationElementKind.Message;
 		var counter = 0;
 		switch (property)
 		{
 			case AnimationProperty.Role:
-				foreach (var role in values.OfType<AnimationRoleValue>().Distinct())
+				foreach (var role in Distinct<AnimationRoleValue>(values))
 				{
 					Add(new StateOverlay(Name(link ? "link" : "mark"), owner, link ? StateOverlayKind.Link : StateOverlayKind.Ring) { Role = role.Role }, v => v.Equals(role));
 				}
@@ -537,14 +655,14 @@ internal sealed class AnimationStates
 				break;
 			case AnimationProperty.Badge or AnimationProperty.Count:
 				var kind = property == AnimationProperty.Badge ? StateOverlayKind.Badge : StateOverlayKind.Count;
-				foreach (var badge in values.OfType<AnimationBadge>().Distinct())
+				foreach (var badge in Distinct<AnimationBadge>(values))
 				{
 					Add(new StateOverlay(Name(property == AnimationProperty.Badge ? "badge" : "count"), owner, kind) { Role = badge.Role, Text = badge.Text }, v => v.Equals(badge));
 				}
 
 				break;
 			case AnimationProperty.Callout:
-				foreach (var note in values.OfType<AnimationNote>().Distinct())
+				foreach (var note in Distinct<AnimationNote>(values))
 				{
 					Add(new StateOverlay(Name("callout"), owner, StateOverlayKind.Callout) { Role = note.Role, Text = note.Text }, v => v.Equals(note));
 				}
@@ -555,23 +673,50 @@ internal sealed class AnimationStates
 				Add(new StateOverlay(Name(cut ? "cut" : "ghost"), owner, cut ? StateOverlayKind.Cut : StateOverlayKind.Ghost), v => v is AnimationOn);
 				break;
 			case AnimationProperty.Replicas:
-				var numbers = values.OfType<AnimationNumber>().Select(n => (int)n.Value).ToList();
-				for (var copy = 1; copy <= Math.Min(numbers.Max() - 1, MaxStacked); copy++)
+				var numbers = new List<int>();
+				foreach (var value in values)
+				{
+					if (value is AnimationNumber n)
+					{
+						numbers.Add((int)n.Value);
+					}
+				}
+
+				var most = numbers[0];
+				foreach (var number in numbers)
+				{
+					most = Math.Max(most, number);
+				}
+
+				for (var copy = 1; copy <= Math.Min(most - 1, MaxStacked); copy++)
 				{
 					var place = copy;
 					Add(new StateOverlay(Name("replica"), owner, StateOverlayKind.Replica) { Slot = place }, v => v is AnimationNumber n && n.Value > place);
 				}
 
-				foreach (var number in numbers.Where(n => n > 1).Distinct())
+				var tags = new HashSet<int>();
+				foreach (var number in numbers)
 				{
+					if (number <= 1 || !tags.Add(number))
+					{
+						continue;
+					}
+
 					var tag = number;
 					Add(new StateOverlay(Name("replicas"), owner, StateOverlayKind.Replicas) { Text = "×" + tag.ToString(CultureInfo.InvariantCulture) }, v => v is AnimationNumber n && (int)n.Value == tag);
 				}
 
 				break;
 			default:
-				foreach (var slots in values.OfType<AnimationMeter>().Select(m => m.Slots).Distinct())
+				var sizes = new HashSet<int>();
+				foreach (var value in values)
 				{
+					if (value is not AnimationMeter meter || !sizes.Add(meter.Slots))
+					{
+						continue;
+					}
+
+					var slots = meter.Slots;
 					Add(new StateOverlay(Name("meter"), owner, StateOverlayKind.Meter) { Slots = slots }, v => v is AnimationMeter m && m.Slots == slots);
 					for (var slot = 1; slot <= slots; slot++)
 					{
