@@ -1,0 +1,693 @@
+# The prototype diagram type
+
+Dec 16, 2026 · with facts from the code at `c8117380`. This is a design for unbuilt work. Nothing of it is built. It
+outlines the syntax. The layout engine, the renderer and the rollout each get a design of their own.
+
+The keyword, key, class and option names here are proposals, apart from the ones [Decisions](#decisions) marks as the
+owner's.
+
+## Summary
+
+A `prototype` is a picture of a screen, written as text. An agent or a person writes a tree of HTML-like elements in
+YAML and styles it with a subset of CSS. STM lays the tree out with a box layout engine named `prototype` and draws it
+as SVG, in both SVG outputs and in every look.
+
+- **It is a diagram type of STM's own.** mermaid.js has no such type, so it has no upstream grammar and no oracle
+  case. It has a file type and a fence name of its own, and `Mermaid.Default` refuses it.
+- **The file has Mermaid's shape.** A YAML front matter with `title`, `config` and `animation`, then the keyword
+  `prototype`, then the body.
+- **The body is YAML.** `style` holds CSS as text, and `body` holds the element tree. An element is one line:
+  `- div.card: Draft the plan`.
+- **The CSS is a closed subset.** Flexbox, a restricted table, the box model, paint and text properties. Anything
+  else is an error with its line, never a property that is silently dropped.
+- **States are named, and a host shows them as tabs.** A state is a class on the root, so the stylesheet says what
+  each state shows.
+- **Animation is the front matter's `animation:` block, as every type has.** One new action, `state`, flips to a
+  state. `focus`, `callout` and `highlight` point at elements.
+- **Data fills a repeat.** A `data` block holds rows, an element repeats over them, and `$field` puts a value in a
+  text.
+- **Components carry a project's own names.** A source or a library defines `PlanCard` once, with props and slots,
+  and the tree uses it as a tag. A host gives a project's libraries by name.
+
+## Contents
+
+- [What an author and a host get](#what-an-author-and-a-host-get)
+- [Decisions](#decisions)
+- [An example](#an-example)
+- [The file](#the-file)
+- [The body](#the-body)
+- [Elements](#elements)
+- [Styles](#styles)
+- [Presets](#presets)
+- [States](#states)
+- [Animation](#animation)
+- [Data](#data)
+- [Components](#components)
+- [What a host gives a render](#what-a-host-gives-a-render)
+- [Problems](#problems)
+- [The engine](#the-engine)
+- [What stays out](#what-stays-out)
+- [Open questions](#open-questions)
+- [Sources](#sources)
+
+## What an author and a host get
+
+- An author writes a screen in about twenty lines, with the tags, classes and CSS properties they already know from
+  HTML.
+- A screen with no `style` block still looks finished, because the preset styles every element and a set of classes
+  such as `.card`, `.toolbar` and `.selected`.
+- An author names the states of a screen, such as Empty, List and Dialog, and writes one tree for all of them.
+- An author writes `PlanCard` and `AppShell`, the names of the project's own components. A project keeps a library
+  that says how each is drawn, and every source of the project uses it.
+- A host gives a render its own preset and libraries as files, so every prototype of a project is drawn in that
+  project's styles and with its components.
+- A host draws the source as SVG in its light or dark look. A host that can flip shows the states as tabs. A host
+  that cannot, such as a Markdown file on GitHub, draws every state in a row with its name under it.
+- A source with an `animation:` block plays as a tour through its states, with a caption for each step and a
+  highlight on what the step is about.
+- A property, a tag or a selector outside the subset is reported with its line and column and with what is
+  supported in its place.
+- The same source gives the same SVG in .NET, Dart and TypeScript, because the type is written in the subset
+  InauguralSwim transpiles.
+
+## Decisions
+
+The owner's decisions are quoted as the owner gave them on Dec 16, 2026, with the time in UTC. The others are this
+document's, and a review of it can change any of them.
+
+| # | Decision | Choice | Whose |
+|---|---|---|---|
+| 1 | The source format | YAML, with elements as in HTML and styles as in CSS, drawn as SVG | The owner's, 21:13: "it needs to be yaml but with almost an html syntax with div etc and then apply css styles to generate good looking svg" |
+| 2 | The type and the engine | The diagram type `prototype`, laid out by an engine named `prototype` | The owner's, 22:38: "we'll use a new diagram type of 'prototype' and engine type of prototype" |
+| 3 | Where the animation is written | The front matter's `animation:` block | The owner's, 22:38: "we'll put animations in the header like mermaid syntax" |
+| 4 | The file type | One of its own, not Mermaid's | The owner's, 21:09: "name it a different file type and then people can adopt" |
+| 5 | The layout modes | Flexbox and tables. No grid and no rich text | The owner's, 21:57, of tables: "This one feels like we'd need it, grid and rich text we can skip" |
+| 6 | States and motion | States a reader flips as tabs, and an animation that flips between them with highlights | The owner's, 21:05: "different states which can be show as tabs that the user can flip and we could have allow animation just flip between the tabs (maybe even highlights)" |
+| 7 | Behaviour and data actions | Out. A prototype shows a screen, and the running app is where a screen behaves | This document's, from the owner's direction at 22:18 that prototypes with behaviour run "with the real app" |
+| 8 | An element's spelling | A YAML key of the tag, the id and the classes, as `div#main.card`, whose value is the text or the children | This document's. It is one line for each element |
+| 9 | Where the CSS is written | As CSS text in a block scalar, not as YAML mappings | This document's. In YAML, `color: #fff` is a key with a comment, and CSS text has no such trap |
+| 10 | A property outside the subset | An error | This document's. An agent cannot see the picture, so a dropped property is a wrong picture nobody reports |
+| 11 | The default layout of a box | A flex column | This document's. It stacks as a block does, and needs no block layout and no collapsing margins |
+| 12 | What a state is | A class on the root, `state-<name>` | This document's. The cascade then gives each state its layout, as an HTML author would write it |
+| 13 | A value from data | `$field` | This document's. `{field}` opens a YAML flow mapping, so it would need quotes every time |
+| 14 | The type's own settings | Keys of the body, not of `config` | This document's. `MermaidConfig` is generated from mermaid's schema, and this leaves it as it is |
+| 15 | Custom components | Defined in the source or in a library the host gives by name, with props and slots, and drawn from that definition | This document's, from the owner's comment at 22:52 that components be "defined in the file or separately (think a workspace has a set of components that are predefined)". STM runs no JavaScript, so it cannot draw the project's real component |
+| 16 | Styles and components from the host | A render takes the host's presets and libraries as files, by name, and STM opens none itself | The owner's, 23:00: "when sTM renders we should be able to provide additional files to help render styles + components" |
+| 17 | How far a style reaches | A top-level `style` reaches everything. A component's `style` reaches the component and what is under it, and nothing above or beside it | The owner's, 23:03: "Styles defined in the library top level would apply everywhere, styles in a component apply to it and any sub component. styles in a compoent do NOT apply above to parents or peers" |
+
+## An example
+
+```yaml
+---
+title: Plans
+animation:
+  steps:
+    - label: The list is empty at first
+      state: Empty
+      callout: { at: new, text: The only action on the page }
+    - label: New plan opens a dialog over the list
+      state: Dialog
+      focus: dialog
+    - label: The plan joins the list
+      state: List
+---
+prototype
+canvas: { width: 720 }
+states: [Empty, Dialog, List]
+data:
+  plans:
+    - { name: Ship the editor, steps: 12 of 14, status: ok }
+    - { name: Delete version 1, steps: 3 of 20, status: warn }
+style: |
+  .board { padding: 16px; gap: 12px }
+  .num { text-align: right; color: var(--muted) }
+  .state-empty table { display: none }
+  .state-list .empty, .state-dialog .empty { display: none }
+body:
+  - .toolbar:
+      - h2: Plans
+      - .spacer:
+      - button#new.primary: New plan
+  - .board:
+      - p.empty.muted: No plans yet. Start one with New plan.
+      - table:
+          - tr:
+              - th: Plan
+              - th.num: Steps
+          - tr:
+              each: plans
+              class: $status
+              children:
+                - td: $name
+                - td.num: $steps
+  - div#dialog.dialog:
+      in: Dialog
+      children:
+        - h3: New plan
+        - input: { placeholder: Name }
+        - .row:
+            - .spacer:
+            - button: Cancel
+            - button.primary: Create
+```
+
+The source has three states. The table is hidden in Empty, the note is hidden in the other two, and the dialog is
+drawn only in Dialog. The animation plays the three as a tour.
+
+Drawn, the three states are these. Each picture is the canvas at 720 px wide, and all three have the same height.
+
+**Empty**
+
+![The Plans screen in the state Empty: a toolbar with the title Plans and the button New plan, and under it the note "No plans yet. Start one with New plan."](prototype/empty.png)
+
+**Dialog**
+
+![The Plans screen in the state Dialog: the list of two plans under a dimmed layer, and over it a dialog titled New plan with a Name field and the buttons Cancel and Create](prototype/dialog.png)
+
+**List**
+
+![The Plans screen in the state List: the toolbar, and a table of two plans, Ship the editor with 12 of 14 steps and a green bar, and Delete version 1 with 3 of 20 steps and an amber bar](prototype/list.png)
+
+The pictures are Chromium's drawing of the example's tree as HTML, with a `wireframe` preset written for them. They
+are not STM's output, and the preset's look is not decided.
+
+## The file
+
+A file has three parts, in Mermaid's order:
+
+1. **The front matter**, optional, between two `---` lines. It is YAML, read as every type's is.
+2. **The keyword line**, `prototype`. It is the type's detector, as `kanban` is a kanban board's.
+3. **The body**, which is one YAML mapping to the end of the file.
+
+| Front matter key | Meaning |
+|---|---|
+| `title` | The picture's title, as for every type |
+| `config` | The config keys every type takes, such as `layout`, `fontFamily` and `themeVariables`. `layout` is `prototype` when it is left out, and no other value is accepted for this type |
+| `animation` | The animation block of [docs/animation.md](animation.md), with the additions under [Animation](#animation) |
+
+Other front matter keys are dropped without an error, as today.
+
+**The file type.** A prototype is not a Mermaid diagram. `Mermaid.Default` refuses the keyword, so a `mermaid` fence
+never holds one, and mermaid.js is never handed one. The type has an entry point, a file extension and a fence name of
+its own. The fence name proposed is `prototype`. The extension is an [open question](#open-questions).
+
+## The body
+
+| Key | Holds | Needed |
+|---|---|---|
+| `body` | The element tree, a list of [elements](#elements) | Yes, except in a [library](#libraries) |
+| `style` | CSS text, usually a `\|` block scalar, as [Styles](#styles) gives | No |
+| `preset` | The name of the [preset](#presets). `wireframe` when left out | No |
+| `canvas` | `width` in pixels, 800 when left out, and `height`, which is the content's height when left out | No |
+| `states` | The names of the [states](#states), in tab order. The first is the default | No |
+| `data` | Named data sets, each a list of mappings, as [Data](#data) gives | No |
+| `components` | The source's own components, as [Components](#components) gives | No |
+| `use` | The names of the component libraries the source uses, as [Libraries](#libraries) gives | No |
+
+A key outside this table is a problem.
+
+The root box is the canvas. It is a flex column as wide as `canvas.width`, it holds the elements of `body`, and
+`:root` selects it.
+
+## Elements
+
+An element is one entry of a list: a mapping with a single key.
+
+```yaml
+- div.card: Draft the plan          # text
+- div#main.board.wide:              # children
+    - h2: Backlog
+    - div.card: Draft the plan
+- input: { placeholder: Search }    # attributes
+- hr:                               # nothing
+```
+
+**The key** is `tag#id.class.class`. The tag comes first, then at most one `#id`, then any number of `.class`. A key
+that starts with `.` has the tag `div`, so `.card` is `div.card`. A key with an id writes its tag, because YAML reads
+a `#` after a space as a comment. An id is unique in the source. A tag, an id and a class are CSS identifiers.
+
+**The value** is one of four forms:
+
+| Value | Meaning |
+|---|---|
+| A scalar | The element's text |
+| A list | The element's children |
+| A mapping | The element's attributes, from the table below |
+| Nothing | An empty element |
+
+An element has text or children, never both. Text with one bold word in it is rich text, which stays out.
+
+| Attribute | On | Meaning |
+|---|---|---|
+| `text` | Any element that takes text | The text, when the element also needs another attribute |
+| `children` | Any element that takes children | The children, when the element also needs another attribute |
+| `style` | Any | Declarations for this element alone, as HTML's `style` attribute |
+| `class` | Any | More classes, separated by spaces. It may hold `$field` |
+| `in` | Any | The states the element is drawn in, a name or a list. It is short for a `display: none` rule in every other state |
+| `each`, `if` | Any | A repeat and a condition, as [Data](#data) gives |
+| `colspan` | `th`, `td` | The number of columns the cell spans |
+| `value`, `placeholder` | `input`, `select`, `textarea` | The text the control shows, and the text it shows dimmed when it has no value |
+| `type`, `checked` | `input` | `text`, the default, `checkbox` or `radio`, and whether a checkbox or a radio is on |
+| `name` | `icon` | The icon's name, as the host's `IIconProvider` knows it. A scalar value is the name too: `- icon: search` |
+| `alt` | `img` | The words the placeholder shows |
+
+**The tags.** A tag is a name with a default style and one of four behaviours. An unknown tag is a problem that
+lists the tags. A name that starts with a capital letter or holds a hyphen is not a tag. It is a
+[component](#components), which a source or a library defines.
+
+| Tag | Behaviour | Drawn as |
+|---|---|---|
+| `div` | A box. It holds text or children | Nothing of its own |
+| `p`, `h1`, `h2`, `h3` | A box that holds text | The text, wrapped to the box's width |
+| `button` | A box that holds text or children | The preset's button |
+| `input`, `select`, `textarea` | A control. It holds neither | The preset's field, check box, radio or select, with its `value` or `placeholder` |
+| `img` | A placeholder. It holds neither | A box with crossed lines and its `alt`. STM never fetches an image |
+| `icon` | An icon. It holds neither | The host's icon of that name, in the text's colour |
+| `hr` | A rule. It holds neither | A line across its parent |
+| `table`, `tr`, `th`, `td` | The parts of a [table](#tables) | Rows and cells |
+
+**Text in YAML.** A text is shown as it is written in the source, so `1.50` shows `1.50` and `true` shows `true`. Four
+cases need quotes, and each is a problem with the fix when it is left unquoted:
+
+- A text with `: ` in it, such as `"Due: tomorrow"`, or that ends in `:`.
+- A text with ` #` in it, because YAML starts a comment there.
+- A text that starts with one of `[ ] { } * & ! | > % @` or a backtick, or with `- `, `? ` or a quote.
+- A text that is empty, written `""`.
+
+## Styles
+
+`style` holds CSS as CSS is written: rules of selectors and declarations, and `/* comments */`. The rules apply after
+the preset's, so a rule of the source wins over a rule of the preset with the same specificity. Specificity, the
+cascade and inheritance are CSS's.
+
+### Selectors
+
+| Selector | Example |
+|---|---|
+| A tag, a class, an id, and any compound of them | `td`, `.card`, `#main`, `button.primary` |
+| A descendant and a child | `.board .card`, `.toolbar > button` |
+| `:root` | The canvas, which carries the state's class |
+| `:scope` | In a component's `style`, the root of the component |
+| `:first-child`, `:last-child`, `:nth-child(odd)`, `:nth-child(even)` | `tr:nth-child(even) td` |
+| `:not()` of a compound selector | `.item:not(.selected)` |
+| A list | `.a, .b` |
+
+`CssSelector` already holds the combinators, `:not()` and `:nth-of-type()`. Every other selector, every at-rule and
+`!important` is a problem.
+
+### Properties
+
+Every box is a flex container, and its default is a column. A box sizes as `box-sizing: border-box`.
+These defaults sit below every rule of the preset and of the source, as a browser's own stylesheet does, so `.row`
+alone makes a box a row.
+
+| Group | Properties | Values |
+|---|---|---|
+| Flex container | `display`, `flex-direction`, `flex-wrap`, `justify-content`, `align-items`, `gap`, `row-gap`, `column-gap` | `display` is `flex` or `none`. `flex-direction` is `column`, the default, or `row`. `flex-wrap` is `nowrap` or `wrap`. `justify-content` is `flex-start`, `center`, `flex-end`, `space-between`, `space-around` or `space-evenly`. `align-items` is `stretch`, `flex-start`, `center` or `flex-end` |
+| Flex item | `flex`, `flex-grow`, `flex-shrink`, `flex-basis`, `align-self` | As CSS, with `flex` as a number, `none`, `auto` or the three values |
+| Size | `width`, `height`, `min-width`, `min-height`, `max-width`, `max-height` | Pixels, a percentage or `auto` |
+| Space | `padding` and `margin`, with their four sides | Pixels, one to four values. Margins do not collapse |
+| Position | `position`, `top`, `right`, `bottom`, `left`, `z-index` | `position` is `static`, `relative` or `absolute`. An offset is pixels or a percentage |
+| Clip and hide | `overflow`, `visibility` | `visible` or `hidden` |
+| Paint | `background`, `background-color`, `opacity`, `border` with its sides and its `-width`, `-style` and `-color`, `border-radius`, `box-shadow` | A colour. A border's style is `solid`, `dashed`, `dotted` or `none`. A radius is pixels or a percentage. A shadow is an x offset, a y offset and a colour, with no blur |
+| Text | `color`, `font-family`, `font-size`, `font-weight`, `font-style`, `line-height`, `text-align`, `white-space`, `text-overflow`, `text-transform`, `text-decoration`, `letter-spacing` | `white-space` is `normal` or `nowrap`. `text-overflow` is `clip` or `ellipsis`. `text-transform` is `none` or `uppercase`. `text-decoration` is `none`, `underline` or `line-through` |
+| Table | `table-layout`, `vertical-align` | `auto` or `fixed`, and `top`, `middle` or `bottom` on a cell |
+
+- **Lengths** are `px`, and `0` needs no unit. Percentages are of the parent, where the table allows them. `em`,
+  `rem`, viewport units and `calc()` are problems.
+- **Colours** are hex, `rgb()`, `rgba()`, the CSS colour names, `transparent` and `currentColor`.
+- **A font family** is one the host's `ITextMeasurer` has a table for, or `sans-serif` or `monospace`. Text is
+  measured from the table, so a family without one is a problem that lists the families.
+- **A shadow has no blur**, because flutter_svg draws no `filter`. It is drawn as a look's shadow is, as a copy of the
+  outline under the box.
+- **A text never wraps in the viewer.** STM breaks the lines and writes each as its own positioned text, so a viewer
+  with another font moves no line.
+
+### Custom properties
+
+A rule may declare a custom property, `--name`, which inherits, and a value may read one with `var(--name)` or
+`var(--name, fallback)`. The look gives the canvas these, so a source that uses them follows the host's light or dark
+look:
+
+| Property | Is |
+|---|---|
+| `--bg`, `--surface` | The canvas's background, and the background of a raised box such as a card |
+| `--text`, `--muted` | The text's colour, and the colour of secondary text |
+| `--border` | The colour of rules and outlines |
+| `--accent`, `--on-accent` | The colour of the primary action, and of text on it |
+| `--ok`, `--warn`, `--fail`, `--info` | The colours of the four roles the animation's `as` takes |
+| `--radius` | The look's corner radius |
+| `--font`, `--mono` | The look's font family, and its monospaced one |
+
+A colour written as a literal is drawn as written in every look.
+
+### Tables
+
+A `table` holds `tr` rows, and a `tr` holds `th` and `td` cells. A cell holds text or children, as a `div` does.
+
+- **Column widths.** With `table-layout: fixed`, a column is as wide as the `width` of its cell in the first row,
+  and the columns without one share the rest. With `auto`, the default, each column is measured for its narrowest
+  and its widest content over every row. The table's width is shared between those two bounds in proportion, and
+  text wraps when the table is narrower than its widest content.
+- **Rows.** A row is as tall as its tallest cell. `vertical-align` places a cell's content in it.
+- **Spans.** `colspan` spans columns. `rowspan` is a problem.
+- **Borders.** A cell's borders are drawn as written, with no space between cells. `border-collapse` is a problem,
+  so a ruled table is a bottom border on each cell.
+- **Problems.** A percentage width beside an automatic one, a table inside a cell of an automatic column, and a
+  `tr`, `th` or `td` outside its parent.
+
+## Presets
+
+A preset is a stylesheet that applies before the source's `style`. It styles the tags, and it gives a fixed set of
+classes, so a source with no `style` block is a finished picture. Every preset gives the same class names, so a
+source changes its preset without changing its tree.
+
+| Classes | Are |
+|---|---|
+| `.row`, `.grow`, `.spacer` | A flex row, a box that takes the free space, and an empty box that takes it |
+| `.window`, `.panel`, `.card`, `.dialog` | Surfaces. A dialog is centred over the canvas, above a dimmed layer |
+| `.toolbar`, `.sidebar`, `.tabs`, `.tab`, `.list`, `.item` | Navigation and lists |
+| `.chip`, `.badge`, `.avatar` | Small parts |
+| `.selected`, `.disabled`, `.primary`, `.danger`, `.muted` | States of a part |
+| `.ok`, `.warn`, `.fail`, `.info` | The four roles |
+
+| Preset | Look |
+|---|---|
+| `wireframe`, the default | Grey, flat and low in detail. It says the screen is a sketch |
+| `clean` | A neutral finished interface |
+| `none` | The tags' layout defaults only, for a source that styles everything itself |
+| A host's own | A host gives a preset by name, as a file, such as a consumer's with its own colours and parts. [What a host gives a render](#what-a-host-gives-a-render) sets it out |
+
+The hand-drawn look is not a preset. It is the host's look, as for every type, and it applies to any preset.
+
+## States
+
+`states` lists the names of the screen's states. A source without it has one state.
+
+- **A state is a class on the root.** The state `Empty` puts the class `state-empty` on the canvas. The class is the
+  name in lower case with each run of other characters as one `-`. So `.state-empty table { display: none }` hides
+  the table in that state.
+- **`in` is the short form.** `in: Dialog` on an element draws it only in that state, and `in: [List, Dialog]` in
+  both.
+- **Each state is laid out on its own.** An element with `display: none` takes no space, so the rest of the screen
+  moves as it would in a browser.
+- **Every state has the same canvas.** The canvas is as tall as the tallest state, so a flip does not move the
+  picture.
+- **A host that can flip shows a tab for each state**, in the order of `states`, and opens on the first.
+- **A host that cannot flip draws every state**, side by side in the order of `states`, each with its name under it.
+  `FrameAtStep` gives the stills.
+
+A state name that names no state, in `in`, in a `state` action or as a selector's `state-` class, is a problem that
+lists the states.
+
+## Animation
+
+The front matter's `animation:` block is the one [docs/animation.md](animation.md) designs, with what follows for
+this type.
+
+**A new action, `state`.** A step with `state: Dialog` shows that state from the step's begin. A step without one
+keeps the state of the step before it, and the first step starts in the default state. The change is a crossfade.
+
+**The actions a prototype takes** are `state`, `show`, `hide`, `highlight`, `focus`, `callout`, `badge`, `mark` and
+`clear`. An action that needs a link, such as `travel` and `flow`, is `PropertyNotApplicable`.
+
+**Targets.** A plain name is the element with that id, and otherwise the one element whose text it is.
+`class:<name>` is every element with the class. A name that names nothing, or the text of several elements, is
+`UnknownTarget`, as on every type.
+
+**The presets.**
+
+| Preset | On a prototype |
+|---|---|
+| `tour` | One step for each state, in the order of `states`, with the state's name as the caption. On a source with one state, one step for each child of the canvas, with a `focus` on it |
+| `build` | Starts empty and shows each child of the canvas in order, then each of their children |
+| `point` | A standing highlight on what `only` names |
+| `auto` | `tour` |
+| `walk`, `flow` | `OptionNotApplicable` |
+
+**A step's label** is its `label`, and otherwise its state's name, and otherwise its first target's text.
+
+A source with states and no `animation:` block does not move. The reader flips its tabs.
+
+## Data
+
+`data` holds named sets, each a list of mappings. The values are scalars, shown as written.
+
+| Attribute | Meaning |
+|---|---|
+| `each: plans` | Draws the element once for each row of the set `plans`, in order. A set with no rows draws nothing |
+| `$field` | In a text or in `class`, the row's value of that field. `${field}` is the same where a letter follows, and `$$` is a dollar sign |
+| `if: field` | Draws the element only when the row's field has a value other than nothing, `false` or `""`. `if: "!field"` is the opposite |
+
+- A `$field` outside a repeat, or one the row lacks, is a problem that lists the fields.
+- A repeat inside a repeat reads the inner row first and then the outer one.
+- A value is never formatted. A number that should read `1,204` or `42%` is written that way in the data. Formatting
+  is left out until InauguralSwim's subset lowers it.
+- `class: $status` gives each row a class from its data, which the stylesheet then styles, as `.warn` in the example.
+
+## Components
+
+A component is a named subtree that the tree uses as a tag. With components a source says `PlanCard` and `AppShell`,
+the names the project's React, Vue or web components have, in place of the boxes each is made of. The prototype then
+reads as the code that will be written from it.
+
+STM runs no JavaScript and reads no project code. A component here is a stand-in for the real one, drawn in this
+language. Keeping it like the real one is the work of whoever keeps the library, and the running app is where the
+real one is seen.
+
+### A component's name
+
+A name starts with a capital letter, as `PlanCard`, or holds a hyphen, as `plan-card`. No tag does either, so a
+component never meets a tag, and both React's names and a custom element's names are taken as they are.
+
+### Defining one
+
+```yaml
+components:
+  PlanCard:
+    props:
+      title:
+      steps: ""
+      status: info
+    style: |
+      :scope { gap: 8px }
+      h3 { font-size: 15px }
+    body:
+      - .card:
+          class: $status
+          children:
+            - .row:
+                - h3: $title
+                - .spacer:
+                - slot: actions
+            - p.muted: $steps
+            - slot:
+  Chip:
+    body:
+      - .chip: $text
+```
+
+| Key | Holds |
+|---|---|
+| `props` | The component's props, each with its default. A prop with no default must be given |
+| `style` | CSS text that reaches only this component, as [Styles of a component](#styles-of-a-component) gives |
+| `body` | One element, the component's root, written as an element of the tree is |
+
+- **`$name` reads a prop.** A component sees its props and nothing else: no data set and no prop of the component
+  around it.
+- **`slot` is where the children of a use go.** `- slot:` is the default slot, and `- slot: actions` is a slot named
+  `actions`. A slot that is given nothing draws nothing.
+- **A component may use components.** One that uses itself, directly or through another, is a problem.
+
+### Using one
+
+```yaml
+body:
+  - PlanCard:
+      title: Ship the editor
+      steps: 12 of 14
+      status: ok
+      children:
+        - p: Two steps wait for review.
+        - button: { slot: actions, text: Open }
+  - PlanCard.wide: { title: Delete version 1 }
+  - Chip: Blocked
+```
+
+- **An attribute is a prop.** `title: Ship the editor` gives the prop `title`. A prop the component does not have is
+  a problem that lists its props.
+- **A scalar value is the prop `text`**, so `- Chip: Blocked` reads as `- button: Save` does.
+- **Children go to the default slot.** A child with `slot: actions` goes to that slot.
+- **The key's classes and id go on the root**, so `PlanCard.wide` adds `wide` beside `card`.
+- **`class`, `style`, `in`, `each`, `if`, `children` and `slot` keep their meaning on a use** and are never props.
+  Inside a repeat, a prop takes a row's value as any text does: `title: $name`.
+
+### Styles of a component
+
+A component may have a `style` of its own, and where a rule is written decides how far it reaches:
+
+| Where the rule is written | What it reaches |
+|---|---|
+| The `style` at the top of a source, a library or a preset | Every element of the drawing |
+| The `style` of a component | The component's root and everything under it: its own elements, the components it uses, and the children a use gives its slots |
+
+- **A component's rule never reaches up or sideways.** It matches no parent of the component, no element beside it
+  and no other component that is not under it.
+- **`:scope` is the component's root.** `:scope { gap: 8px }` styles the root of each use.
+- **Only the element a rule styles must be under the component.** The rest of the selector may match above it, so
+  `.state-empty .row` in a component still follows the canvas's state. This is how CSS's `@scope` matches.
+- **Which rule wins.** Specificity decides first, as in CSS. Between rules of the same specificity, the rule of the
+  nearest component wins over one written further out, and after that the order is the preset, the libraries in the
+  order of `use`, and the source.
+- **Custom properties still inherit.** A component that sets `--accent` on `:scope` gives it to everything under it.
+
+### Libraries
+
+A library is a file of this type with `components` and `style` and no `body`. It draws nothing by itself. A source
+names the libraries it uses:
+
+```yaml
+prototype
+use: [app]
+body:
+  - AppShell:
+      title: Plans
+      children:
+        - PlanCard: { title: Ship the editor, steps: 12 of 14 }
+```
+
+- **`use` holds names, never paths or addresses.** The host gives the render its libraries by name, as
+  [What a host gives a render](#what-a-host-gives-a-render) sets out. A name the host does not have is a problem
+  that lists the libraries it has.
+- **A host may give libraries to every source.** A project's own set is then there without `use`, and `use` adds
+  to it.
+- **A library's top `style` reaches every element**, and the `style` of one of its components reaches only that
+  component, as [Styles of a component](#styles-of-a-component) gives. A library's `:root` rule is where a project
+  sets `--accent` and the other custom properties to its own.
+- **A name defined twice.** The source's own `components` win over a library's, and a later library wins over an
+  earlier one with a warning.
+- **A library may use another.** A library that uses itself, directly or through another, is a problem.
+- **`stm` lists a library's components and their props.** That list is what a host hands an agent, so the agent
+  writes names and props that exist.
+- **Where the files are kept is the host's.**
+
+### What a component is not
+
+- **Not the project's code.** It is drawn from its definition here, and it can drift from the real component.
+- **Not logic.** It has `each` and `if`, and no computed prop, no condition of another kind and no script.
+
+Components come after everything above in the rollout. They add no property and no layout rule.
+
+## What a host gives a render
+
+STM opens no file and fetches nothing. Everything a drawing needs besides its source comes from the host, as text,
+with the render call. The .NET, Dart and TypeScript packages take the same inputs.
+
+| Input | Is | When the host gives none |
+|---|---|---|
+| Presets | Files of this type by name, each with a `style` that covers the classes of [Presets](#presets) | STM's own: `wireframe`, `clean` and `none` |
+| The default preset | The preset of a source that names none | `wireframe` |
+| Libraries | Files of this type by name, each with `components` and `style` | None |
+| The default libraries | The names of the libraries every source gets without `use` | None |
+| The look | As for every type: light or dark, the corners, and the colours the custom properties carry | STM's default look |
+| Fonts and icons | `ITextMeasurer` and `IIconProvider`, as for every type | STM's own |
+
+- **A preset and a library are the same kind of file.** A source has one preset, which applies first and styles the
+  tags and the fixed classes. It has any number of libraries, which apply after it and add components and classes.
+- **A host's file is checked as a source is.** A problem in one names that file, its line and its column.
+- **Light and dark.** In a dark look the canvas has the class `dark`, so a file gives its dark colours in a
+  `:root.dark` rule. A file that takes its colours from the look's custom properties needs none.
+- **The command takes files.** `stm render plans.proto --preset base=design/base.proto --library app=design/app.proto`
+  gives a preset and a library by name, and `--default-library app` gives a library to the source without `use`.
+- **The files are part of the input.** A host that keeps drawings keys them by the content of every file it gave.
+
+**What consumers do with them.** These are each consumer's to design, and they are here to show what the inputs are
+for.
+
+- A consumer ships a preset and a library of its own, in its app's colours and parts, so a prototype of one of its
+  screens looks like its app.
+- A consumer keeps each project's preset and libraries as files in the project's repository, so every machine reads
+  the same ones. It gives them to every render of that project, the libraries as default libraries.
+- A consumer's tool for agents lists the components and props of those libraries, from what `stm` prints.
+
+## Problems
+
+A problem has a line, a column, a code and a message that says what to write, as the animation's problems do:
+
+```text
+plans.proto:14:7: error: 'display: grid' is not supported. A box is a flex container: use display: flex, or a table.
+plans.proto:22:9: error: 'detials' is not a tag. The tags are div, p, h1, h2, h3, button, input, select, textarea, img, icon, hr, table, tr, th and td.
+plans.proto:31:11: warning: the text 'Delete version 1' is 148 px wide in a box of 96 px, and is cut.
+```
+
+- **Errors** refuse the render: YAML the reader refuses, an unknown key, tag, attribute, selector, property or
+  value, an id used twice, a prop that is missing, and a name that names no state, set, field, component, prop,
+  slot or library.
+- **Warnings** come with the picture, in `RenderOptions.Diagnostics`: a text cut by its box, a box drawn outside the
+  canvas, a rule that matches no element, and text with a contrast under 4.5 to 1 on its background.
+- **Limits** are `ResourceLimits`', with the element count against `MaxElements` after every repeat has run.
+
+## The engine
+
+`config.layout` is `prototype`, an engine in `SplashTheMusical.Layout` that lays out a tree of boxes. It is not an
+`ILayoutEngine`, which takes a `LayoutGraph` of nodes, groups and edges.
+
+- **It implements CSS's flex layout algorithm and the table rules above**, and nothing else of CSS layout.
+- **Its oracle is Chromium.** Each corpus case is the same tree and styles as an HTML page, and the comparison is of
+  boxes within a tolerance and of rasters, as L3 and L4 are for the Mermaid types.
+- **It measures text through a callback**, because the layout project does not reference the core, where
+  `ITextMeasurer` is. Line breaking is shared code, new with this type.
+- **It is written in InauguralSwim's subset from its first commit**, with `swim check` on its folder, as
+  `tools/swim/check.sh` holds `Dread`.
+
+The engine's design is a document of its own.
+
+## What stays out
+
+- **Grid, block layout, floats and collapsing margins.** A flex column stacks as a block does.
+- **Rich text.** A text has one style. One bold word in a wrapped line is not drawn.
+- **Behaviour.** No taps, no navigation, no forms that submit and no data actions. A screen that must behave is the
+  running app.
+- **Scripts, external images, external fonts and links.**
+- **Media queries, transitions, CSS animations, pseudo-elements and `!important`.**
+- **Formatting of numbers and dates.**
+- **Another diagram inside a box**, such as a flowchart beside its legend. It fits the tree as one more tag, and it
+  is a later design.
+
+## Open questions
+
+1. **The file extension.** `.proto` in the examples is a placeholder, because Protocol Buffers uses it. What should
+   it be?
+2. **The name.** Consumers already use both words another way: a "mockup" for a picture of a screen, and a
+   "prototype" for a running app. This type is named `prototype` and draws a mockup, so the two words are crossed.
+   Should the name change?
+3. **Pure YAML.** With the keyword as a key, `prototype:`, the file is a YAML stream of two documents that any YAML
+   tool reads and a JSON Schema checks. The keyword line as Mermaid writes it gives that up. Is the keyword line
+   worth it?
+4. **A scalar's source text.** `MermaidValue` holds a number as a `double`, so `1.50` reads back as `1.5`. A text
+   must be shown as written, so `YamlReader` has to give the scalar's text. Is that a mode of the reader, or a second
+   reader?
+5. **The grammar header.** `GrammarHeaderTests` fails a parser under `src/SplashTheMusical/Diagrams` without an
+   upstream grammar line, and this type has none. Does the type live in a project of its own, or does the test get an
+   exception?
+6. **Whose entry point.** Is it a second static, such as `Prototype.Default`, or a `Mermaid` built with the module
+   that a host asks for by name?
+7. **`in` beside the state classes.** They are two ways to hide an element. Is the short form worth the second way?
+8. **Auto margins.** `margin-left: auto` is the usual way to push a flex item to the far side. `.spacer` covers it
+   here. Should the subset take auto margins too?
+9. **A positioned box and the canvas's height.** A dialog is positioned, so it adds nothing to its state's height.
+   In the example it fits with 24 px to spare. Does the canvas grow to hold a positioned box, or is a cut one a
+   warning?
+10. **A library drawn by itself.** A file with no `body` draws nothing. Should it draw a sheet of its components,
+    each with its name and its props, so a person can check a library against the real ones?
+
+## Sources
+
+- [docs/animation.md](animation.md), for the `animation:` block, its actions, targets, presets and problems.
+- [docs/adding-a-diagram-type.md](adding-a-diagram-type.md), for a module's parts and the rules a Mermaid type keeps.
+- [docs/looks-and-svg-writers.md](looks-and-svg-writers.md), for the attribute output, shadows without `filter` and
+  what flutter_svg draws.
+- `src/SplashTheMusical/Rendering/CssSelector.cs` and `CssDeclaration.cs`, for the selectors and properties STM
+  holds today.
+- `src/SplashTheMusical/Parsing/YamlReader.cs` and `src/SplashTheMusical/MermaidValue.cs`, for the YAML STM reads.
+- `src/SplashTheMusical/Diagrams/ILayoutEngine.cs`, for what a layout engine takes today.
