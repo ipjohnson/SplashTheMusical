@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Parsing;
 
 namespace SplashTheMusical.Animations;
@@ -202,7 +201,7 @@ internal sealed partial class AnimationReader
 			});
 		}
 
-		return first! with { Endings = endings, Problems = [.. problems.OrderBy(p => p.Line).ThenBy(p => p.Column)] };
+		return first! with { Endings = endings, Problems = [.. ByPosition(problems)] };
 	}
 
 	/// <summary>A reader of the next ending, with the block's options and tokens and the tracks and keyframes the endings so far read.</summary>
@@ -548,20 +547,28 @@ internal sealed partial class AnimationReader
 		}
 		else if (expansion is not null)
 		{
-			ReadMarks(expansion.Marks.Take(shared));
+			ReadMarks(expansion.Marks, 0, shared);
 			_expandedIntro = expansion.Intro;
 		}
 
 		if (ending is not null)
 		{
-			_sharedEnd = _marks.Count > 0 ? _marks.Max(m => m.At) : TimeSpan.Zero;
+			_sharedEnd = TimeSpan.Zero;
+			for (var i = 0; i < _marks.Count; i++)
+			{
+				if (i == 0 || _marks[i].At > _sharedEnd)
+				{
+					_sharedEnd = _marks[i].At;
+				}
+			}
+
 			if (ending.Marks is { } endingMarks)
 			{
 				ReadMarks(endingMarks);
 			}
 			else if (expansion is not null)
 			{
-				ReadMarks(expansion.Marks.Skip(shared));
+				ReadMarks(expansion.Marks, shared, expansion.Marks.Count);
 			}
 		}
 
@@ -578,12 +585,13 @@ internal sealed partial class AnimationReader
 		}
 	}
 
-	private void ReadMarks(IEnumerable<Node> marks)
+	/// <summary>Reads the marks of <paramref name="marks"/> from <paramref name="start"/> up to <paramref name="end"/>, as many of them as there are.</summary>
+	private void ReadMarks(List<Node> marks, int start, int end)
 	{
-		foreach (var mark in marks)
+		for (var i = Math.Max(0, start); i < Math.Min(end, marks.Count); i++)
 		{
 			_checkpoint.Check();
-			ReadMark(mark);
+			ReadMark(marks[i]);
 		}
 	}
 
@@ -675,7 +683,15 @@ internal sealed partial class AnimationReader
 	/// </summary>
 	private DiagramAnimation? ExceedsExpanded(Node root, List<GeneratedTrack> generated, Expansion? expansion, Node?[] own, Node? marks, EndingDraft? ending)
 	{
-		var authored = own.SelectMany(l => l?.Value.Items ?? []).ToList();
+		var authored = new List<MermaidValue>();
+		foreach (var list in own)
+		{
+			if (list is { } items)
+			{
+				authored.AddRange(items.Value.Items);
+			}
+		}
+
 		var what = ending is null ? "the block expands" : "the block's endings expand";
 		var count = _used.Tracks + generated.Count + authored.Count;
 		if (count > _limits.MaxAnimationTracks)
@@ -688,7 +704,13 @@ internal sealed partial class AnimationReader
 		var expanded = expansion?.Marks.Count ?? 0;
 		var shared = ending is null ? expanded : expansion?.Shared ?? 0;
 		var markCount = (marks?.Value.Items.Count ?? shared) + (ending is null ? 0 : ending.Marks?.Value.Items.Count ?? expanded - shared);
-		var keyframes = _used.Keyframes + Keyframes(generated.Select(g => g.Node.Value)) + Keyframes(authored) + markCount;
+		var generatedTracks = new List<MermaidValue>(generated.Count);
+		foreach (var track in generated)
+		{
+			generatedTracks.Add(track.Node.Value);
+		}
+
+		var keyframes = _used.Keyframes + Keyframes(generatedTracks) + Keyframes(authored) + markCount;
 		_counted = (count, keyframes);
 		return keyframes > _limits.MaxAnimationKeyframes
 			? Exceeded(
@@ -915,7 +937,12 @@ internal sealed partial class AnimationReader
 			return Scalar(value);
 		}
 
-		var items = value.Items.Select(Scalar).ToList();
+		var items = new List<string?>(value.Items.Count);
+		foreach (var item in value.Items)
+		{
+			items.Add(Scalar(item));
+		}
+
 		return items.Count == 0 || items.Exists(i => i is not { Length: > 0 }) ? null : string.Join(", ", items);
 	}
 
@@ -952,12 +979,25 @@ internal sealed partial class AnimationReader
 		// A focus on a tree's node keeps its subtree lit.
 		if (draft.Property == AnimationProperty.Focus && _scope.Branches.Count > 0)
 		{
-			found.AddRange([.. found.Where(e => e.Element.Kind == AnimationElementKind.Node).SelectMany(e => _scope.Levels(e)).SelectMany(l => l)]);
+			var subtrees = new List<ScopeElement>();
+			foreach (var e in found)
+			{
+				if (e.Element.Kind == AnimationElementKind.Node)
+				{
+					foreach (var level in _scope.Levels(e))
+					{
+						subtrees.AddRange(level);
+					}
+				}
+			}
+
+			found.AddRange(subtrees);
 		}
 
-		foreach (var element in found.Distinct())
+		var distinct = new HashSet<ScopeElement>();
+		foreach (var element in found)
 		{
-			if (draft.Elements.Contains(element.Element))
+			if (!distinct.Add(element) || draft.Elements.Contains(element.Element))
 			{
 				continue;
 			}
@@ -1329,18 +1369,29 @@ internal sealed partial class AnimationReader
 		var found = new List<ScopeElement>();
 		if (Scalar(node.Value)?.Trim() is { Length: > 0 } text
 			&& _scope.Resolve(text, found, out _) is null
-			&& found is [var column]
-			&& board.Columns.Contains(column))
+			&& found is [var column])
 		{
-			return column;
+			foreach (var known in board.Columns)
+			{
+				if (known == column)
+				{
+					return column;
+				}
+			}
 		}
 
-		var names = string.Join(", ", board.Columns.Select(c => c.Label));
+		var labels = new List<string>(board.Columns.Count);
+		foreach (var known in board.Columns)
+		{
+			labels.Add(known.Label);
+		}
+
+		var names = string.Join(", ", labels);
 		Report(
 			AnimationProblemCode.UnknownTarget,
 			node,
 			$"{Describe(node.Value)} names no column of the {_scope.TypeName}: write the id or the label of one of its columns, {names}",
-			Suggestions.Closest(Scalar(node.Value) ?? "", board.Columns.Select(c => c.Label)));
+			Suggestions.Closest(Scalar(node.Value) ?? "", labels));
 		return null;
 	}
 
@@ -2066,7 +2117,15 @@ internal sealed partial class AnimationReader
 			return null;
 		}
 
-		var names = _ids.Keys.Concat(_byTarget.Where(pair => pair.Value.Count == 1 && pair.Value[0].Id is null).Select(pair => pair.Key));
+		var names = new List<string>(_ids.Keys);
+		foreach (var (target, tracks) in _byTarget)
+		{
+			if (tracks.Count == 1 && tracks[0].Id is null)
+			{
+				names.Add(target);
+			}
+		}
+
 		Report(
 			AnimationProblemCode.UnknownReference,
 			at,
@@ -2134,7 +2193,15 @@ internal sealed partial class AnimationReader
 		}
 		while (progress);
 
-		var pending = _tracks.Where(d => !d.Failed && !d.Resolved).ToList();
+		var pending = new List<TrackDraft>();
+		foreach (var draft in _tracks)
+		{
+			if (!draft.Failed && !draft.Resolved)
+			{
+				pending.Add(draft);
+			}
+		}
+
 		foreach (var draft in pending)
 		{
 			_checkpoint.Check();
@@ -2145,7 +2212,15 @@ internal sealed partial class AnimationReader
 					continue;
 				}
 
-				var members = pending.Where(m => Reaches(draft, m, pending) && Reaches(m, draft, pending)).Select(Name);
+				var members = new List<string>();
+				foreach (var member in pending)
+				{
+					if (Reaches(draft, member, pending) && Reaches(member, draft, pending))
+					{
+						members.Add(Name(member));
+					}
+				}
+
 				Report(
 					AnimationProblemCode.ReferenceCycle,
 					time.Node,
@@ -2262,7 +2337,16 @@ internal sealed partial class AnimationReader
 			}
 		}
 
-		var keys = draft.Keys.Where(k => !k.Dropped).OrderBy(k => k.Time).ToList();
+		var keys = new List<KeyDraft>();
+		foreach (var key in draft.Keys)
+		{
+			if (!key.Dropped)
+			{
+				keys.Add(key);
+			}
+		}
+
+		Layout.Dagre.JsSort.Sort(keys, (a, b) => a.Time.CompareTo(b.Time));
 		if (keys.Count == 0)
 		{
 			draft.Failed = true;
@@ -2454,7 +2538,8 @@ internal sealed partial class AnimationReader
 				continue;
 			}
 
-			var ordered = group.OrderBy(d => d.Begin).ToList();
+			var ordered = new List<TrackDraft>(group);
+			Layout.Dagre.JsSort.Sort(ordered, (a, b) => a.Begin.CompareTo(b.Begin));
 			for (var i = 0; i + 1 < ordered.Count; i++)
 			{
 				var earlier = ordered[i];
@@ -2524,7 +2609,8 @@ internal sealed partial class AnimationReader
 			}
 		}
 
-		var marks = _marks.OrderBy(m => m.At).ToList();
+		var marks = new List<MarkDraft>(_marks);
+		Layout.Dagre.JsSort.Sort(marks, (a, b) => a.At.CompareTo(b.At));
 		var duration = Max(Max(_duration ?? TimeSpan.Zero, end), marks.Count > 0 ? marks[^1].At : TimeSpan.Zero);
 		if (duration > _limits.MaxAnimationDuration)
 		{
@@ -2560,8 +2646,16 @@ internal sealed partial class AnimationReader
 			Intro = Intro(steps),
 			Tracks = tracks,
 			Steps = steps,
-			Problems = [.. _problems.OrderBy(p => p.Line).ThenBy(p => p.Column)],
+			Problems = [.. ByPosition(_problems)],
 		};
+	}
+
+	/// <summary><paramref name="problems"/> by line and then column, in the order reported where both are equal.</summary>
+	private static List<AnimationProblem> ByPosition(List<AnimationProblem> problems)
+	{
+		var sorted = new List<AnimationProblem>(problems);
+		Layout.Dagre.JsSort.Sort(sorted, (a, b) => a.Line != b.Line ? a.Line.CompareTo(b.Line) : a.Column.CompareTo(b.Column));
+		return sorted;
 	}
 
 	/// <summary>
@@ -2586,7 +2680,13 @@ internal sealed partial class AnimationReader
 
 		if (_introNode is { } node)
 		{
-			var ends = string.Join(", ", steps.Take(steps.Count - 1).Select(s => AnimationGrammar.Seconds(s.End)));
+			var earlier = new List<string>();
+			for (var i = 0; i + 1 < steps.Count; i++)
+			{
+				earlier.Add(AnimationGrammar.Seconds(steps[i].End));
+			}
+
+			var ends = string.Join(", ", earlier);
 			Report(
 				AnimationProblemCode.InvalidValue,
 				node,
@@ -2605,7 +2705,7 @@ internal sealed partial class AnimationReader
 		Elements = [.. draft.Elements],
 		Reversed = [.. draft.Reversed],
 		Property = draft.Property,
-		Keyframes = [.. draft.Keys.Select(k => new AnimationKeyframe(k.Time, k.Value, k.Ease))],
+		Keyframes = KeyframesOf(draft.Keys),
 		Travel = draft.Travel is { } travel
 			? new AnimationTravel(
 				draft.Begin,
@@ -2624,6 +2724,17 @@ internal sealed partial class AnimationReader
 		Begin = draft.Begin,
 		End = draft.End,
 	};
+
+	private static AnimationKeyframe[] KeyframesOf(List<KeyDraft> keys)
+	{
+		var keyframes = new AnimationKeyframe[keys.Count];
+		for (var i = 0; i < keys.Count; i++)
+		{
+			keyframes[i] = new AnimationKeyframe(keys[i].Time, keys[i].Value, keys[i].Ease);
+		}
+
+		return keyframes;
+	}
 
 	private static string StepLabel(int number) => "Step " + number.ToString(CultureInfo.InvariantCulture);
 
@@ -2759,7 +2870,21 @@ internal sealed partial class AnimationReader
 		public TimeSpan End { get; set; }
 
 		/// <summary>The times the track's begin and end depend on.</summary>
-		public IEnumerable<TimeRef> Times() => Travel is { } travel ? [travel.Begin] : Keys.Select(k => k.At);
+		public List<TimeRef> Times()
+		{
+			if (Travel is { } travel)
+			{
+				return [travel.Begin];
+			}
+
+			var times = new List<TimeRef>(Keys.Count);
+			foreach (var key in Keys)
+			{
+				times.Add(key.At);
+			}
+
+			return times;
+		}
 	}
 
 	private sealed class KeyDraft(TimeRef at, AnimationValue value, AnimationEase ease)
