@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Themes;
@@ -24,7 +23,14 @@ internal sealed class ResolvedLook
 		ConfigDefaults = look.ConfigDefaults;
 		Rules = look as ILookRules;
 		Options = look.Options ?? LookOptions.Default;
-		_classes = [.. (look.Classes ?? []).Select(c => new StyleClass(c.Name, c.Styles ?? [], c.TextStyles ?? []))];
+		var classes = look.Classes ?? [];
+		_classes = new StyleClass[classes.Count];
+		for (var i = 0; i < _classes.Length; i++)
+		{
+			var c = classes[i];
+			_classes[i] = new StyleClass(c.Name, c.Styles ?? [], c.TextStyles ?? []);
+		}
+
 		Site = SiteOf(siteConfig);
 	}
 
@@ -63,7 +69,7 @@ internal sealed class ResolvedLook
 		var merged = new List<StyleClass>(_classes.Length + diagram.Count);
 		foreach (var styleClass in _classes)
 		{
-			if (!diagram.Any(c => c.Id == styleClass.Id))
+			if (!HasClass(diagram, styleClass.Id))
 			{
 				merged.Add(styleClass);
 			}
@@ -71,6 +77,19 @@ internal sealed class ResolvedLook
 
 		merged.AddRange(diagram);
 		return merged;
+	}
+
+	private static bool HasClass(IReadOnlyList<StyleClass> classes, string id)
+	{
+		foreach (var styleClass in classes)
+		{
+			if (styleClass.Id == id)
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 }
 

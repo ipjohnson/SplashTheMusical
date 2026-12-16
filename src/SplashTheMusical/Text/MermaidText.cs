@@ -1,5 +1,4 @@
 using System.Buffers;
-using System.Linq;
 using System.Text;
 
 namespace SplashTheMusical.Text;
@@ -105,7 +104,8 @@ public static class MermaidText
 		}
 
 		completed.Add(nextLine);
-		return string.Join(joinWith, completed.Where(line => line.Length > 0));
+		completed.RemoveAll(line => line.Length == 0);
+		return string.Join(joinWith, completed);
 	}
 
 	/// <summary>
