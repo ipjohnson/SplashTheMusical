@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
@@ -139,7 +138,15 @@ internal static class FlowchartEffects
 				continue;
 			}
 
-			earlier ??= [.. nodes.Select(n => Extent(n, shadow))];
+			if (earlier is null)
+			{
+				earlier = new ShapeBounds[nodes.Count];
+				for (var i = 0; i < nodes.Count; i++)
+				{
+					earlier[i] = Extent(nodes[i], shadow);
+				}
+			}
+
 			for (var j = 0; j < k; j++)
 			{
 				if (Overlap(cast, earlier[j]))

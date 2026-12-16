@@ -1,7 +1,8 @@
-using System.Linq;
+using System.Text;
 using SplashTheMusical.Config;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Rendering;
+using SplashTheMusical.Rendering.Shapes;
 using SplashTheMusical.Themes;
 
 namespace SplashTheMusical.Diagrams.Flowchart;
@@ -145,15 +146,22 @@ internal static class FlowchartStyles
 	public static List<StyleClass> Classes(FlowchartDocument document)
 	{
 		ArgumentNullException.ThrowIfNull(document);
-		return [.. document.Classes.Select(c => new StyleClass(c.Id, c.Styles, c.TextStyles))];
+		var classes = new List<StyleClass>(document.Classes.Count);
+		foreach (var c in document.Classes)
+		{
+			classes.Add(new StyleClass(c.Id, c.Styles, c.TextStyles));
+		}
+
+		return classes;
 	}
 
 	/// <summary>The value <c>compileStyles</c>' <c>stylesMap</c> gives <paramref name="property"/>: the last of the class styles and the node's own, or <c>null</c>.</summary>
 	public static string? StyleValue(IReadOnlyList<string> compiled, IReadOnlyList<string> own, string property)
 	{
 		string? value = null;
-		foreach (var style in compiled.Concat(own))
+		for (var i = 0; i < compiled.Count + own.Count; i++)
 		{
+			var style = i < compiled.Count ? compiled[i] : own[i - compiled.Count];
 			var parts = style.Split(':');
 			if (parts[0].Trim() == property)
 			{
@@ -171,8 +179,9 @@ internal static class FlowchartStyles
 	public static double? LabelFontSize(IReadOnlyList<string> compiled, IReadOnlyList<string> own)
 	{
 		string? size = null;
-		foreach (var style in compiled.Concat(own))
+		for (var i = 0; i < compiled.Count + own.Count; i++)
 		{
+			var style = i < compiled.Count ? compiled[i] : own[i - compiled.Count];
 			var parts = style.Split(':');
 			if (parts[0].Trim() == "font-size")
 			{
@@ -196,8 +205,9 @@ internal static class FlowchartStyles
 		ArgumentNullException.ThrowIfNull(compiled);
 		ArgumentNullException.ThrowIfNull(own);
 		var map = new OrderedDictionary<string, string?>(StringComparer.Ordinal);
-		foreach (var style in compiled.Concat(own))
+		for (var i = 0; i < compiled.Count + own.Count; i++)
 		{
+			var style = i < compiled.Count ? compiled[i] : own[i - compiled.Count];
 			// styles2Map keeps the text between the first and second colons as the value.
 			var parts = style.Split(':');
 			map[parts[0].Trim()] = parts.Length > 1 ? parts[1].Trim() : null;
@@ -223,9 +233,26 @@ internal static class FlowchartStyles
 		ArgumentNullException.ThrowIfNull(compiled);
 		ArgumentNullException.ThrowIfNull(styles);
 		var fromClasses = string.Join(';', compiled);
-		var own = string.Concat(styles.Select(s => s + ";"));
-		var again = string.Concat(styles.Select(s => ";" + s));
+		var own = ConcatEach(styles, "", ";");
+		var again = ConcatEach(styles, ";", "");
 		return (fromClasses.Length > 0 ? fromClasses + ";" + own + ";" : own) + ";" + again;
+	}
+
+	/// <summary>Each style between <paramref name="before"/> and <paramref name="after"/>, concatenated.</summary>
+	internal static string ConcatEach(IReadOnlyList<string> styles, string before, string after)
+	{
+		if (styles.Count == 0)
+		{
+			return "";
+		}
+
+		var text = new StringBuilder();
+		foreach (var style in styles)
+		{
+			text.Append(before).Append(style).Append(after);
+		}
+
+		return text.ToString();
 	}
 
 	/// <summary>The stroke colour <c>insertEdge</c> reads from the path's style: the text after its first <c>stroke:</c>, up to a <c>;</c>.</summary>
@@ -287,7 +314,7 @@ internal static class FlowchartStyles
 		var count = 0;
 		string Next() => "stm-style-" + (count++).ToString(System.Globalization.CultureInfo.InvariantCulture);
 		void Add(string cls, string[] selectors, string styles, bool important, bool colorAsFill) =>
-			rules.Add(new CssStyleRule([.. selectors.Select(s => CssSelector.Parse("." + cls + s))], Declarations(styles, important, colorAsFill)));
+			rules.Add(new CssStyleRule(Selectors("." + cls, selectors), Declarations(styles, important, colorAsFill)));
 
 		var steps = false;
 		void Walk(FlowchartDrawing drawing)
@@ -305,8 +332,26 @@ internal static class FlowchartStyles
 						// background styles, fill turned to stroke, and the second with the border styles.
 						var frame = cluster.Shape == "swimlane" ? ">.swimlane-title>path" : ">g>path";
 						var styles = cluster.NodeStyles.Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-						var background = string.Join(';', styles.Where(s => s.Split(':')[0].Trim() == "fill").Select(s => "stroke" + s[s.IndexOf(':', StringComparison.Ordinal)..]));
-						var border = string.Join(';', styles.Where(s => s.Split(':')[0].Contains("stroke", StringComparison.Ordinal)));
+						var fills = new List<string>();
+						var strokes = new List<string>();
+						foreach (var s in styles)
+						{
+							if (s.Split(':')[0].Trim() == "fill")
+							{
+								fills.Add("stroke" + s[s.IndexOf(':', StringComparison.Ordinal)..]);
+							}
+						}
+
+						foreach (var s in styles)
+						{
+							if (s.Split(':')[0].Contains("stroke", StringComparison.Ordinal))
+							{
+								strokes.Add(s);
+							}
+						}
+
+						var background = string.Join(';', fills);
+						var border = string.Join(';', strokes);
 						foreach (var (selector, declarations) in (ReadOnlySpan<(string, string)>)[(":first-of-type", background), (":nth-of-type(2)", border)])
 						{
 							if (declarations.Length > 0)
@@ -326,7 +371,16 @@ internal static class FlowchartStyles
 					Add(edge.StyleClass = Next(), [""], edge.PathStyle, important: false, colorAsFill: false);
 				}
 
-				var label = string.Join(';', edge.LabelStyles.Split(';').Where(s => s.Split(':')[0].Trim() is var key && IsLabelStyle(key)));
+				var labelStyles = new List<string>();
+				foreach (var s in edge.LabelStyles.Split(';'))
+				{
+					if (IsLabelStyle(s.Split(':')[0].Trim()))
+					{
+						labelStyles.Add(s);
+					}
+				}
+
+				var label = string.Join(';', labelStyles);
 				if (label.Length > 0 && edge.Label is { HasText: true })
 				{
 					Add(edge.LabelStyleClass = Next(), [" text"], label, important: false, colorAsFill: true);
@@ -353,7 +407,7 @@ internal static class FlowchartStyles
 					var cls = node.StyleClass = Next();
 
 					// A roughjs group's style reaches its paths only by inheritance, under their own stroke and fill.
-					string[] selectors = node.Geometry?.Elements.Any(e => e.Drawable is not null) == true ? [">:not(.label)"] : [">:not(.label)", ">:not(.label) *"];
+					string[] selectors = node.Geometry is { } geometry && HasDrawable(geometry.Elements) ? [">:not(.label)"] : [">:not(.label)", ">:not(.label) *"];
 					Add(cls, selectors, node.NodeStyles, important: true, colorAsFill: false);
 					Add(cls, [">.label text"], node.LabelStyles, important: true, colorAsFill: true);
 				}
@@ -370,6 +424,19 @@ internal static class FlowchartStyles
 		return rules;
 	}
 
+	private static bool HasDrawable(IReadOnlyList<ShapeElement> elements)
+	{
+		foreach (var element in elements)
+		{
+			if (element.Drawable is not null)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	/// <summary><c>isLabelStyle</c> of <c>handDrawnShapeStyles.ts</c>.</summary>
 	private static bool IsLabelStyle(string key) => key is "color" or "font-size" or "font-family" or "font-weight" or "font-style"
 		or "text-decoration" or "text-align" or "text-transform" or "line-height" or "letter-spacing" or "word-spacing" or "text-shadow"
@@ -383,7 +450,7 @@ internal static class FlowchartStyles
 			return;
 		}
 
-		var look = config.Look is { Length: > 0 } name && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-') ? name : "classic";
+		var look = config.Look is { Length: > 0 } name && IsLookName(name) ? name : "classic";
 		var fills = backgrounds is { Kind: MermaidValueKind.Sequence } list && list.Items.Count > 0 ? list.Items : null;
 		var palette = borders.Items;
 		for (var i = 0; i < palette.Count; i++)
@@ -410,6 +477,19 @@ internal static class FlowchartStyles
 		}
 	}
 
+	private static bool IsLookName(string name)
+	{
+		foreach (var c in name)
+		{
+			if (!char.IsAsciiLetterOrDigit(c) && c is not ('_' or '-'))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
 	// fade: rgba() of the colour's channels at half opacity. khroma throws on a colour it cannot read, and the rule is
 	// left without the declaration.
 	private static CssDeclaration? Fade(string color)
@@ -425,5 +505,16 @@ internal static class FlowchartStyles
 	}
 
 	private static CssStyleRule Rule(string[] selectors, params ReadOnlySpan<CssDeclaration?> declarations) =>
-		new([.. selectors.Select(CssSelector.Parse)], declarations);
+		new(Selectors("", selectors), declarations);
+
+	private static CssSelector[] Selectors(string prefix, string[] selectors)
+	{
+		var parsed = new CssSelector[selectors.Length];
+		for (var i = 0; i < selectors.Length; i++)
+		{
+			parsed[i] = CssSelector.Parse(prefix + selectors[i]);
+		}
+
+		return parsed;
+	}
 }

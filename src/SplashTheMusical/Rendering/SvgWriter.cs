@@ -1,6 +1,5 @@
 using System.Buffers;
 using System.Globalization;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using SplashTheMusical.Text;
@@ -565,7 +564,7 @@ public sealed class SvgWriter
 	/// </summary>
 	internal static bool IsRemoteImage(string href)
 	{
-		if (href.Length > 2048 || href.AsSpan().ContainsAny(" \t\r\n\"'<>\\`{}|^") || href.Any(char.IsControl))
+		if (href.Length > 2048 || href.AsSpan().ContainsAny(" \t\r\n\"'<>\\`{}|^") || HasControl(href))
 		{
 			return false;
 		}
@@ -585,6 +584,19 @@ public sealed class SvgWriter
 		var port = colon < 0 ? [] : hostAndPort[(colon + 1)..];
 		return host.Length > 0 && !host.ContainsAny("@%") && (host[0] == '[' ? host[^1] == ']' : !host.ContainsAny("[]:"))
 			&& port.Length <= 5 && !port.ContainsAnyExcept("0123456789");
+	}
+
+	private static bool HasControl(string text)
+	{
+		foreach (var c in text)
+		{
+			if (char.IsControl(c))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/// <summary>Writes text inside the current element.</summary>
@@ -823,6 +835,19 @@ public sealed class SvgWriter
 		return new ScopedMarkup(buffer.WrittenSpan.ToArray(), offsets);
 	}
 
+	private static bool HasDeclarations(IReadOnlyList<CssStyleRule> rules)
+	{
+		foreach (var rule in rules)
+		{
+			if (rule.Declarations.Count > 0)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	// With holes, the id is left out and its place recorded.
 	private static void AppendStyle(StringBuilder css, string svgId, IEnumerable<CssRule> rules, List<int>? holes)
 	{
@@ -833,7 +858,7 @@ public sealed class SvgWriter
 				case CssStyleRule style when style.Declarations.Count > 0:
 					AppendStyleRule(css, svgId, style, holes);
 					break;
-				case CssMediaRule media when media.Rules.Any(r => r.Declarations.Count > 0):
+				case CssMediaRule media when HasDeclarations(media.Rules):
 					css.Append(media.Prelude).Append('{');
 					foreach (var style in media.Rules)
 					{
@@ -1588,7 +1613,18 @@ public sealed class SvgWriter
 
 		/// <summary>About how many bytes the output keeps between renders.</summary>
 		public long RetainedBytes =>
-			Elements.RetainedBytes + (Waiting?.Capacity ?? 0) + ((long)Nodes.Length * 3 * IntPtr.Size) + _recorded.Sum(c => (long)c.Content.Capacity + 128);
+			Elements.RetainedBytes + (Waiting?.Capacity ?? 0) + ((long)Nodes.Length * 3 * IntPtr.Size) + RecordedBytes();
+
+		private long RecordedBytes()
+		{
+			var bytes = 0L;
+			foreach (var recorded in _recorded)
+			{
+				bytes = checked(bytes + recorded.Content.Capacity + 128);
+			}
+
+			return bytes;
+		}
 
 		/// <summary>Reads a marker into one a render before this one recorded, where there is one.</summary>
 		/// <exception cref="FormatException">An attribute has a value a browser would read and this does not.</exception>

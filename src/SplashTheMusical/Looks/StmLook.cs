@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Themes;
@@ -196,8 +195,16 @@ public sealed class StmLook : IDiagramLook, ILookRules, Animations.ILookRoles
 		return new LookClass(name, styles);
 	}
 
-	private static CssStyleRule Rule(string selector, params (string Property, string Value)[] declarations) =>
-		new(CssSelector.Parse(selector), [.. declarations.Select(d => CssDeclaration.FromTheme(d.Property, d.Value))]);
+	private static CssStyleRule Rule(string selector, params (string Property, string Value)[] declarations)
+	{
+		var parsed = new CssDeclaration?[declarations.Length];
+		for (var i = 0; i < parsed.Length; i++)
+		{
+			parsed[i] = CssDeclaration.FromTheme(declarations[i].Property, declarations[i].Value);
+		}
+
+		return new(CssSelector.Parse(selector), parsed);
+	}
 
 	private static string Px(double value) => value.ToString(CultureInfo.InvariantCulture) + "px";
 

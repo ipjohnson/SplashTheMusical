@@ -1,6 +1,5 @@
 using System.Buffers;
 using System.Collections.Frozen;
-using System.Linq;
 using System.Text;
 
 namespace SplashTheMusical.Rendering;
@@ -58,10 +57,10 @@ internal static class SvgValues
 		"pointer-events", "attributeName", "begin", "dur", "path", "pathLength");
 
 	/// <summary>The elements <see cref="SvgWriter.StartElement"/> writes: the sanitizer's, less <c>image</c>.</summary>
-	public static readonly FrozenSet<string> WriterElements = FrozenSet.Create(StringComparer.Ordinal, [.. Elements.Where(e => e != "image")]);
+	public static readonly FrozenSet<string> WriterElements = FrozenSet.Create(StringComparer.Ordinal, [.. Without(Elements, "image")]);
 
 	/// <summary>The attributes <see cref="SvgWriter.WriteAttribute(string, string)"/> writes: the sanitizer's, less <c>xmlns</c>, which the writer adds to the root itself.</summary>
-	public static readonly FrozenSet<string> WriterAttributes = FrozenSet.Create(StringComparer.Ordinal, [.. Attributes.Where(a => a != "xmlns")]);
+	public static readonly FrozenSet<string> WriterAttributes = FrozenSet.Create(StringComparer.Ordinal, [.. Without(Attributes, "xmlns")]);
 
 	/// <summary>
 	/// The elements of the attribute output: those of <see cref="WriterElements"/> that flutter_svg 2.3.0 draws as
@@ -261,5 +260,19 @@ internal static class SvgValues
 		}
 
 		return isCleanSvg(svg) ? (bytes, false) : null;
+	}
+
+	private static List<string> Without(FrozenSet<string> names, string name)
+	{
+		var kept = new List<string>(names.Count);
+		foreach (var text in names)
+		{
+			if (text != name)
+			{
+				kept.Add(text);
+			}
+		}
+
+		return kept;
 	}
 }

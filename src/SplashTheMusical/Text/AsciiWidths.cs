@@ -1,4 +1,3 @@
-using System.Linq;
 
 namespace SplashTheMusical.Text;
 
@@ -33,8 +32,9 @@ internal sealed class AsciiWidths
 		_glyphs = glyphs;
 		var values = new List<int> { 0 };
 		var indexes = new byte[kerning.Length];
-		foreach (var (value, at) in kerning.Select((value, at) => (value, at)))
+		for (var at = 0; at < kerning.Length; at++)
 		{
+			var value = kerning[at];
 			var index = values.IndexOf(value);
 			if (index < 0)
 			{

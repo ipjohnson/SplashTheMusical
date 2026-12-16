@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Layout.Elk;
@@ -213,11 +212,41 @@ internal sealed partial class FlowchartElk
 	{
 		public string this[string key] => TryGetValue(key, out var value) ? value : throw new KeyNotFoundException($"The option '{key}' is not set.");
 
-		public IEnumerable<string> Keys => this.Select(option => option.Key);
+		public IEnumerable<string> Keys
+		{
+			get
+			{
+				foreach (var option in this)
+				{
+					yield return option.Key;
+				}
+			}
+		}
 
-		public IEnumerable<string> Values => this.Select(option => option.Value);
+		public IEnumerable<string> Values
+		{
+			get
+			{
+				foreach (var option in this)
+				{
+					yield return option.Value;
+				}
+			}
+		}
 
-		public int Count => this.Count();
+		public int Count
+		{
+			get
+			{
+				var count = 0;
+				foreach (var _ in this)
+				{
+					count++;
+				}
+
+				return count;
+			}
+		}
 
 		public bool ContainsKey(string key) => TryGetValue(key, out _);
 

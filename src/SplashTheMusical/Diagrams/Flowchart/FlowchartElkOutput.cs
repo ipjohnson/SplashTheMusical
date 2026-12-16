@@ -2,7 +2,6 @@
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/elk/geometry.ts
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/elk/lineHops.ts
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/common/index.ts
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Layout.Elk;
 using SplashTheMusical.Layout.Markers;
@@ -214,7 +213,21 @@ internal sealed partial class FlowchartElk
 			byId[node.Id] = node;
 		}
 
-		return [.. nodes.OrderBy(node => node.IsGroup ? 0 : 1).ThenBy(node => node.IsGroup ? GroupDepth(node, byId) : 0)];
+		var keyed = new List<(int Group, int Depth, int Index)>(nodes.Count);
+		for (var i = 0; i < nodes.Count; i++)
+		{
+			var node = nodes[i];
+			keyed.Add((node.IsGroup ? 0 : 1, node.IsGroup ? GroupDepth(node, byId) : 0, i));
+		}
+
+		keyed.Sort((a, b) => a.Group != b.Group ? a.Group.CompareTo(b.Group) : a.Depth != b.Depth ? a.Depth.CompareTo(b.Depth) : a.Index.CompareTo(b.Index));
+		var ordered = new List<FlowNode>(keyed.Count);
+		foreach (var (_, _, index) in keyed)
+		{
+			ordered.Add(nodes[index]);
+		}
+
+		return ordered;
 	}
 
 	/// <summary><c>getGroupDepth</c>: how many groups hold the node.</summary>
@@ -352,11 +365,15 @@ internal sealed partial class FlowchartElk
 			var children = elk.Children ?? [];
 			EvenGroupFrames(children, output);
 			var group = output.Vertices.GetValueOrDefault(elk.Id);
-			var boxes = children
-				.Select(child => output.Vertices.GetValueOrDefault(child.Id))
-				.Where(child => child is { HasOffset: true } && Truthy(child.Width) && Truthy(child.Height))
-				.Select(child => child!)
-				.ToList();
+			var boxes = new List<Vertex>();
+			foreach (var child in children)
+			{
+				if (output.Vertices.GetValueOrDefault(child.Id) is { HasOffset: true } box && Truthy(box.Width) && Truthy(box.Height))
+				{
+					boxes.Add(box);
+				}
+			}
+
 			if (group is not { HasOffset: true } || boxes.Count == 0)
 			{
 				continue;
@@ -521,7 +538,12 @@ internal sealed partial class FlowchartElk
 			}
 
 			var offset = CalcOffset(elkEdge.Edge.Start, elkEdge.Edge.End, output);
-			var points = route.Points.Select(point => Add(point, offset)).ToList();
+			var points = new List<PathPoint>(route.Points.Count);
+			foreach (var point in route.Points)
+			{
+				points.Add(Add(point, offset));
+			}
+
 			if (reversed)
 			{
 				points.Reverse();
@@ -940,7 +962,15 @@ internal sealed partial class FlowchartElk
 
 		if (clipped.Count < 2 || clipped.Exists(p => !double.IsFinite(p.X) || !double.IsFinite(p.Y)))
 		{
-			var cleaned = previous.Where(p => double.IsFinite(p.X) && double.IsFinite(p.Y)).ToList();
+			var cleaned = new List<PathPoint>();
+			foreach (var p in previous)
+			{
+				if (double.IsFinite(p.X) && double.IsFinite(p.Y))
+				{
+					cleaned.Add(p);
+				}
+			}
+
 			clipped = cleaned.Count >= 2 ? cleaned : previous;
 		}
 
@@ -1115,7 +1145,13 @@ internal sealed partial class FlowchartElk
 			return points;
 		}
 
-		return [start, .. points.Skip(2)];
+		var trimmed = new List<PathPoint>(points.Count - 1) { start };
+		for (var i = 2; i < points.Count; i++)
+		{
+			trimmed.Add(points[i]);
+		}
+
+		return trimmed;
 	}
 
 	/// <summary><c>ensureEndMarkerSegmentLength</c>: the same at the end, for the end marker.</summary>
@@ -1133,7 +1169,14 @@ internal sealed partial class FlowchartElk
 			return points;
 		}
 
-		return [.. points.Take(points.Count - 2), end];
+		var trimmed = new List<PathPoint>(points.Count - 1);
+		for (var i = 0; i < points.Count - 2; i++)
+		{
+			trimmed.Add(points[i]);
+		}
+
+		trimmed.Add(end);
+		return trimmed;
 	}
 
 	// render.ts: straightening
@@ -1341,13 +1384,19 @@ internal sealed partial class FlowchartElk
 	/// </summary>
 	internal static List<(FlowEdge Edge, List<StraightenedRun> Runs)> StraightenEdgeTerminals(IReadOnlyList<FlowEdge> edges)
 	{
-		var routes = edges.Select(edge => edge.Points ?? []).ToList();
-		var centres = edges
-			.Select(edge => !edge.HasPosition || edge.Label.Length == 0 || !Truthy(edge.Width) || !Truthy(edge.Height)
+		var routes = new List<List<PathPoint>>(edges.Count);
+		var centres = new List<PathPoint?>(edges.Count);
+		var labels = new List<Box?>(edges.Count);
+		foreach (var edge in edges)
+		{
+			routes.Add(edge.Points ?? []);
+			var centre = !edge.HasPosition || edge.Label.Length == 0 || !Truthy(edge.Width) || !Truthy(edge.Height)
 				? (PathPoint?)null
-				: new PathPoint(edge.X, edge.Y))
-			.ToList();
-		var labels = centres.Select((centre, i) => centre is { } c ? LabelBox(c, edges[i].Width, edges[i].Height) : (Box?)null).ToList();
+				: new PathPoint(edge.X, edge.Y);
+			centres.Add(centre);
+			labels.Add(centre is { } c ? LabelBox(c, edge.Width, edge.Height) : null);
+		}
+
 		static bool Covers(List<PathPoint> route, Box? box)
 		{
 			if (box is not { } b)
@@ -1682,7 +1731,7 @@ internal sealed partial class FlowchartElk
 
 		var movedStart = new PathPoint(points[0].X - start.X, points[0].Y - start.Y);
 		var movedEnd = new PathPoint(points[^1].X - end.X, points[^1].Y - end.Y);
-		foreach (var key in centers.Keys.ToList())
+		foreach (var key in new List<string>(centers.Keys))
 		{
 			var delta = key.StartsWith("start", StringComparison.Ordinal) ? movedStart : movedEnd;
 			var center = centers[key];

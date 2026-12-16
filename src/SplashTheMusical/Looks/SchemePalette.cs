@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Themes;
 
 namespace SplashTheMusical.Looks;
@@ -102,8 +101,20 @@ internal sealed record SchemePalette
 			Border = SchemeColor.Readable(line, [background, surface, rowOdd, rowEven]),
 			Done = dark ? Brighter(Green) : Green,
 			Blocked = dark ? Brighter(Red) : Red,
-			Series = [.. Categorical.Select(c => dark ? Brighter(SchemeColor.FromKhroma(c)) : SchemeColor.FromKhroma(c))],
+			Series = SeriesColors(dark),
 		};
+	}
+
+	private static SchemeColor[] SeriesColors(bool dark)
+	{
+		var series = new SchemeColor[Categorical.Length];
+		for (var i = 0; i < series.Length; i++)
+		{
+			var color = SchemeColor.FromKhroma(Categorical[i]);
+			series[i] = dark ? Brighter(color) : color;
+		}
+
+		return series;
 	}
 
 	/// <summary>Mermaider's colour for a dark background: 18 points more HSL lightness.</summary>

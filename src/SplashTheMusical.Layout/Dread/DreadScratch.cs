@@ -25,12 +25,18 @@ internal sealed class DreadScratch
 {
 	private readonly DreadResult _result = new();
 
+	/// <summary>The forest test's buffers and its last finding.</summary>
+	public DreadForest Forest { get; } = new();
+
+	/// <summary>The tree path's buffers.</summary>
+	public DreadTree Tree { get; } = new();
+
 	/// <summary>What the buffers hold room for, counted in doubles, ints and bools.</summary>
 	public long Size
 	{
 		get
 		{
-			var size = _result.Size;
+			var size = _result.Size + Forest.Size + Tree.Size;
 			size += NodeBand.Length + BandGroup.Length + BandFirst.Length + BandLast.Length + BandKey.Length;
 			size += NodeKey.Length + NodeOrder.Length + EdgeSkipped.Length + EdgeTurned.Length + EdgeTail.Length + EdgeHead.Length;
 			size += NodeRank.Length + TailStart.Length + TailEdges.Length;
