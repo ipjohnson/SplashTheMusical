@@ -27,6 +27,8 @@ as SVG, in both SVG outputs and in every look.
   state. `focus`, `callout` and `highlight` point at elements.
 - **Data fills a repeat.** A `data` block holds rows, an element repeats over them, and `$field` puts a value in a
   text.
+- **Components carry a project's own names.** A source or a library defines `PlanCard` once, with props and slots,
+  and the tree uses it as a tag. A host gives a workspace's libraries by name.
 
 ## Contents
 
@@ -55,6 +57,8 @@ as SVG, in both SVG outputs and in every look.
 - A screen with no `style` block still looks finished, because the preset styles every element and a set of classes
   such as `.card`, `.toolbar` and `.selected`.
 - An author names the states of a screen, such as Empty, List and Dialog, and writes one tree for all of them.
+- An author writes `PlanCard` and `AppShell`, the names of the project's own components. A workspace keeps a library
+  that says how each is drawn, and every source of the workspace uses it.
 - A host draws the source as SVG in its light or dark look. A host that can flip shows the states as tabs. A host
   that cannot, such as a Markdown file on GitHub, draws every state in a row with its name under it.
 - A source with an `animation:` block plays as a tour through its states, with a caption for each step and a
@@ -85,6 +89,7 @@ others are this document's, and a review of it can change any of them.
 | 12 | What a state is | A class on the root, `state-<name>` | This document's. The cascade then gives each state its layout, as an HTML author would write it |
 | 13 | A value from data | `$field` | This document's. `{field}` opens a YAML flow mapping, so it would need quotes every time |
 | 14 | The type's own settings | Keys of the body, not of `config` | This document's. `MermaidConfig` is generated from mermaid's schema, and this leaves it as it is |
+| 15 | Custom components | Defined in the source or in a library the host gives by name, with props and slots, and drawn from that definition | This document's, from the owner's comment at 22:52 that components be "defined in the file or separately (think a workspace has a set of components that are predefined)". STM runs no JavaScript, so it cannot draw the project's real component |
 
 ## An example
 
@@ -169,13 +174,14 @@ its own. The fence name proposed is `prototype`. The extension is an [open quest
 
 | Key | Holds | Needed |
 |---|---|---|
-| `body` | The element tree, a list of [elements](#elements) | Yes |
+| `body` | The element tree, a list of [elements](#elements) | Yes, except in a [library](#libraries) |
 | `style` | CSS text, usually a `\|` block scalar, as [Styles](#styles) gives | No |
 | `preset` | The name of the [preset](#presets). `wireframe` when left out | No |
 | `canvas` | `width` in pixels, 800 when left out, and `height`, which is the content's height when left out | No |
 | `states` | The names of the [states](#states), in tab order. The first is the default | No |
 | `data` | Named data sets, each a list of mappings, as [Data](#data) gives | No |
-| `components` | Named subtrees, as [Components](#components) gives | No |
+| `components` | The source's own components, as [Components](#components) gives | No |
+| `use` | The names of the component libraries the source uses, as [Libraries](#libraries) gives | No |
 
 A key outside this table is a problem.
 
@@ -225,7 +231,8 @@ An element has text or children, never both. Text with one bold word in it is ri
 | `alt` | `img` | The words the placeholder shows |
 
 **The tags.** A tag is a name with a default style and one of four behaviours. An unknown tag is a problem that
-lists the tags.
+lists the tags. A name that starts with a capital letter or holds a hyphen is not a tag. It is a
+[component](#components), which a source or a library defines.
 
 | Tag | Behaviour | Drawn as |
 |---|---|---|
@@ -418,30 +425,115 @@ A source with states and no `animation:` block does not move. The reader flips i
 
 ## Components
 
-`components` names subtrees that the tree then uses as tags. A component's name starts with a capital letter, so it
-never meets a tag.
+A component is a named subtree that the tree uses as a tag. With components a source says `PlanCard` and `AppShell`,
+the names the project's React, Vue or web components have, in place of the boxes each is made of. The prototype then
+reads as the code that will be written from it.
+
+STM runs no JavaScript and reads no project code. A component here is a stand-in for the real one, drawn in this
+language. Keeping it like the real one is the work of whoever keeps the library, and the running app is where the
+real one is seen.
+
+### A component's name
+
+A name starts with a capital letter, as `PlanCard`, or holds a hyphen, as `plan-card`. No tag does either, so a
+component never meets a tag, and both React's names and a custom element's names are taken as they are.
+
+### Defining one
 
 ```yaml
 components:
-  Shell:
-    .window:
-      - .toolbar:
-          - h2: $title
-      - .row.grow:
-          - .sidebar:
-              - .item: Chat
-              - .item: Work
-          - slot:
-body:
-  - Shell:
-      title: Plans
-      children:
-        - p: The page's own content
+  PlanCard:
+    props:
+      title:
+      steps: ""
+      status: info
+    body:
+      - .card:
+          class: $status
+          children:
+            - .row:
+                - h3: $title
+                - .spacer:
+                - slot: actions
+            - p.muted: $steps
+            - slot:
+  Chip:
+    body:
+      - .chip: $text
 ```
 
-- A component is one element. `slot` inside it is where the children of its use go.
-- `$name` inside a component reads the attribute of that name on its use, as `$title` reads `title` above.
-- A host registers components with its preset, so a source draws the host's shell with one line.
+| Key | Holds |
+|---|---|
+| `props` | The component's props, each with its default. A prop with no default must be given |
+| `body` | One element, the component's root, written as an element of the tree is |
+
+- **`$name` reads a prop.** A component sees its props and nothing else: no data set and no prop of the component
+  around it.
+- **`slot` is where the children of a use go.** `- slot:` is the default slot, and `- slot: actions` is a slot named
+  `actions`. A slot that is given nothing draws nothing.
+- **A component may use components.** One that uses itself, directly or through another, is a problem.
+
+### Using one
+
+```yaml
+body:
+  - PlanCard:
+      title: Ship the editor
+      steps: 12 of 14
+      status: ok
+      children:
+        - p: Two steps wait for review.
+        - button: { slot: actions, text: Open }
+  - PlanCard.wide: { title: Delete version 1 }
+  - Chip: Blocked
+```
+
+- **An attribute is a prop.** `title: Ship the editor` gives the prop `title`. A prop the component does not have is
+  a problem that lists its props.
+- **A scalar value is the prop `text`**, so `- Chip: Blocked` reads as `- button: Save` does.
+- **Children go to the default slot.** A child with `slot: actions` goes to that slot.
+- **The key's classes and id go on the root**, so `PlanCard.wide` adds `wide` beside `card`.
+- **`class`, `style`, `in`, `each`, `if`, `children` and `slot` keep their meaning on a use** and are never props.
+  Inside a repeat, a prop takes a row's value as any text does: `title: $name`.
+
+### Libraries
+
+A library is a file of this type with `components` and `style` and no `body`. It draws nothing by itself. A source
+names the libraries it uses:
+
+```yaml
+prototype
+use: [app]
+body:
+  - AppShell:
+      title: Plans
+      children:
+        - PlanCard: { title: Ship the editor, steps: 12 of 14 }
+```
+
+- **`use` holds names, never paths or addresses.** The host gives the entry point its libraries by name, as it gives
+  icons through `IIconProvider`. STM opens no file and fetches nothing. A name the host does not have is a problem
+  that lists the libraries it has.
+- **A host may give libraries to every source.** A workspace's own set is then there without `use`, and `use` adds
+  to it.
+- **The order of the cascade** is the preset, then each library's `style` in the order of `use`, then the source's
+  `style`. A library's `:root` rule is where a project sets `--accent` and the other custom properties to its own.
+- **A name defined twice.** The source's own `components` win over a library's, and a later library wins over an
+  earlier one with a warning.
+- **A library may use another.** A library that uses itself, directly or through another, is a problem.
+- **`stm` lists a library's components and their props.** That list is what a host hands an agent, so the agent
+  writes names and props that exist.
+- **Where the files are kept is the host's.** AgentDriver would keep a workspace's libraries in its repository, so
+  a session on any machine reads the same ones.
+
+A library is part of a drawing's input. A host that keeps drawings keys them by the content of the libraries too.
+
+### What a component is not
+
+- **Not the project's code.** It is drawn from its definition here, and it can drift from the real component.
+- **Not logic.** It has `each` and `if`, and no computed prop, no condition of another kind and no script.
+- **Not a scope for styles.** A library's rules are in the one cascade, so a library names its classes so that they
+  do not meet another's.
 
 Components come after everything above in the rollout. They add no property and no layout rule.
 
@@ -456,7 +548,8 @@ plans.proto:31:11: warning: the text 'Delete version 1' is 148 px wide in a box 
 ```
 
 - **Errors** refuse the render: YAML the reader refuses, an unknown key, tag, attribute, selector, property or
-  value, an id used twice, and a name that names no state, set, field or component.
+  value, an id used twice, a prop that is missing, and a name that names no state, set, field, component, prop,
+  slot or library.
 - **Warnings** come with the picture, in `RenderOptions.Diagnostics`: a text cut by its box, a box drawn outside the
   canvas, a rule that matches no element, and text with a contrast under 4.5 to 1 on its background.
 - **Limits** are `ResourceLimits`', with the element count against `MaxElements` after every repeat has run.
@@ -512,6 +605,10 @@ The engine's design is a document of its own.
 9. **A positioned box and the canvas's height.** A dialog is positioned, so it adds nothing to its state's height.
    In the example it fits with 24 px to spare. Does the canvas grow to hold a positioned box, or is a cut one a
    warning?
+10. **Styles of a library.** A library's rules are in the one cascade, so two libraries can style the same class.
+    Should a component's rules reach only its own subtree?
+11. **A library drawn by itself.** A file with no `body` draws nothing. Should it draw a sheet of its components,
+    each with its name and its props, so a person can check a library against the real ones?
 
 ## Sources
 
