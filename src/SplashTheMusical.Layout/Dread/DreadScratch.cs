@@ -26,18 +26,24 @@ internal sealed class DreadScratch
 	private readonly DreadResult _result = new();
 
 	/// <summary>What the buffers hold room for, counted in doubles, ints and bools.</summary>
-	public long Size =>
-		_result.Size
-		+ NodeBand.Length + BandGroup.Length + BandFirst.Length + BandLast.Length + BandKey.Length
-		+ NodeKey.Length + NodeOrder.Length + EdgeSkipped.Length + EdgeTurned.Length + EdgeTail.Length + EdgeHead.Length
-		+ NodeRank.Length + TailStart.Length + TailEdges.Length
-		+ NodeItem.Length + ItemKind.Length + ItemNode.Length + ItemBand.Length + ItemRank.Length + ItemKey.Length
-		+ ItemBreadth.Length + ItemInStart.Length + ItemIn.Length + ItemOutStart.Length + ItemOut.Length
-		+ SegmentFrom.Length + SegmentTo.Length + SegmentEdge.Length + SegmentLabelBreadth.Length + SegmentLabelDepth.Length
-		+ EdgeJoined.Length + ChainStart.Length + Chain.Length + BorderTop.Length + BorderBottom.Length
-		+ SortSpare.Length + OutStart.Length + OutEdges.Length + VisitState.Length + VisitNext.Length + VisitStack.Length
-		+ InDegree.Length + Waiting.Length + Queue.Length + BandSinkRank.Length
-		+ EdgeShare.Length + EdgeSharedRun.Length + ShareStart.Length + Passing.Length + TrunkSegment.Length;
+	public long Size
+	{
+		get
+		{
+			var size = _result.Size;
+			size += NodeBand.Length + BandGroup.Length + BandFirst.Length + BandLast.Length + BandKey.Length;
+			size += NodeKey.Length + NodeOrder.Length + EdgeSkipped.Length + EdgeTurned.Length + EdgeTail.Length + EdgeHead.Length;
+			size += NodeRank.Length + TailStart.Length + TailEdges.Length;
+			size += NodeItem.Length + ItemKind.Length + ItemNode.Length + ItemBand.Length + ItemRank.Length + ItemKey.Length;
+			size += ItemBreadth.Length + ItemInStart.Length + ItemIn.Length + ItemOutStart.Length + ItemOut.Length;
+			size += SegmentFrom.Length + SegmentTo.Length + SegmentEdge.Length + SegmentLabelBreadth.Length + SegmentLabelDepth.Length;
+			size += EdgeJoined.Length + ChainStart.Length + Chain.Length + BorderTop.Length + BorderBottom.Length;
+			size += SortSpare.Length + OutStart.Length + OutEdges.Length + VisitState.Length + VisitNext.Length + VisitStack.Length;
+			size += InDegree.Length + Waiting.Length + Queue.Length + BandSinkRank.Length;
+			size += EdgeShare.Length + EdgeSharedRun.Length + ShareStart.Length + Passing.Length + TrunkSegment.Length;
+			return size;
+		}
+	}
 
 	/// <summary>Whether the buffers hold nothing of a graph, as a new instance and <see cref="Release"/> leave them.</summary>
 	public bool HoldsNoGraph =>
