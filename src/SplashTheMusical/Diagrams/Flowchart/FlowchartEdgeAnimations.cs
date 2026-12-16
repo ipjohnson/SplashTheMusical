@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Animations;
 
 namespace SplashTheMusical.Diagrams.Flowchart;
@@ -26,7 +25,14 @@ internal static class FlowchartEdgeAnimations
 		var steps = new List<EdgeStep>();
 		var stepDuration = 0.0;
 		var stepCount = 0;
-		foreach (var edge in edges.OrderBy(e => e.Index))
+		var sorted = new List<(FlowchartEdgeDrawing Edge, int At)>(edges.Count);
+		for (var i = 0; i < edges.Count; i++)
+		{
+			sorted.Add((edges[i], i));
+		}
+
+		sorted.Sort((a, b) => a.Edge.Index != b.Edge.Index ? a.Edge.Index.CompareTo(b.Edge.Index) : a.At.CompareTo(b.At));
+		foreach (var (edge, _) in sorted)
 		{
 			if (Flow(edge) is { } flow)
 			{
@@ -53,7 +59,24 @@ internal static class FlowchartEdgeAnimations
 	public static bool MayAnimate(FlowchartDocument document)
 	{
 		ArgumentNullException.ThrowIfNull(document);
-		static bool Animates(IEnumerable<string>? styles) => styles?.Any(s => s.Contains("animation", StringComparison.OrdinalIgnoreCase)) == true;
+		static bool Animates(IEnumerable<string>? styles)
+		{
+			if (styles is null)
+			{
+				return false;
+			}
+
+			foreach (var style in styles)
+			{
+				if (style.Contains("animation", StringComparison.OrdinalIgnoreCase))
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
 		return document.Edges.Exists(e => e.Animate == true || e.Animation is not null || e.Step is not null || Animates(e.Styles))
 			|| Animates(document.DefaultEdgeStyles)
 			|| document.Classes.Exists(c => Animates(c.Styles));
@@ -113,7 +136,7 @@ internal static class FlowchartEdgeAnimations
 			: null;
 		var offset = dashoffset is not null ? (Lengths(dashoffset) is [var single] ? single : 0) : classSeconds is not null ? AnimationOffset : 0;
 		var (name, seconds) = animation is not null ? Shorthand(animation) : classSeconds is { } fromClass ? ("dash", fromClass) : (null, 0);
-		if (name != "dash" || seconds <= 0 || offset == 0 || pattern is null || pattern.Sum() <= 0)
+		if (name != "dash" || seconds <= 0 || offset == 0 || pattern is null || Sum(pattern) <= 0)
 		{
 			return null;
 		}
@@ -158,5 +181,16 @@ internal static class FlowchartEdgeAnimations
 		}
 
 		return lengths.Count == 0 ? null : [.. lengths];
+	}
+
+	private static double Sum(double[] values)
+	{
+		var sum = 0.0;
+		foreach (var value in values)
+		{
+			sum += value;
+		}
+
+		return sum;
 	}
 }

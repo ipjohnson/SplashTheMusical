@@ -5,7 +5,6 @@
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/common/index.ts
 // Upstream: packages/mermaid/src/rendering-util/createGraph.ts
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Config;
 
 namespace SplashTheMusical.Diagrams.Flowchart;
@@ -131,14 +130,23 @@ internal sealed partial class FlowchartElk
 	/// <c>CONTAINER_ALGORITHM_OVERRIDES</c>: the options <see cref="SubgraphOptions"/> sets because a container asked for
 	/// an algorithm of its own, which <c>clearContainerAlgorithmOptions</c> removes.
 	/// </summary>
-	private static readonly string[] ContainerAlgorithmOverrides =
-	[
-		"nodeSize.constraints", "nodeSize.minimum", "elk.algorithm", "elk.aspectRatio", "elk.contentAlignment", "elk.expandNodes", "elk.padding",
-		.. RectpackingOptions.Select(option => option.Key),
-	];
+	private static readonly string[] ContainerAlgorithmOverrides = AlgorithmOverrides(
+		"nodeSize.constraints", "nodeSize.minimum", "elk.algorithm", "elk.aspectRatio", "elk.contentAlignment", "elk.expandNodes", "elk.padding");
 
 	/// <summary>The width and height <c>configureSubgraphNodes</c> gives the label of a node without <c>labelData</c>.</summary>
 	private const double UnmeasuredLabelSize = 50;
+
+	private static string[] AlgorithmOverrides(params string[] options)
+	{
+		var overrides = new string[options.Length + RectpackingOptions.Length];
+		options.CopyTo(overrides, 0);
+		for (var i = 0; i < RectpackingOptions.Length; i++)
+		{
+			overrides[options.Length + i] = RectpackingOptions[i].Key;
+		}
+
+		return overrides;
+	}
 
 	/// <summary><c>TERMINAL_LABEL_MARKER_CLEARANCE</c>: half the width of the relation markers.</summary>
 	private const double TerminalLabelMarkerClearance = 6;
@@ -192,8 +200,17 @@ internal sealed partial class FlowchartElk
 	/// <param name="algorithm">The ELK algorithm, or null for the one of the config's <c>layout</c>.</param>
 	public ElkGraph Input(IReadOnlyList<FlowNode> layoutNodes, IReadOnlyList<FlowEdge> layoutEdges, string direction, MermaidConfig config, string? algorithm = null)
 	{
-		var nodes = layoutNodes.Select(node => node.Clone()).ToList();
-		var edges = layoutEdges.Select(edge => edge.Clone()).ToList();
+		var nodes = new List<FlowNode>(layoutNodes.Count);
+		foreach (var node in layoutNodes)
+		{
+			nodes.Add(node.Clone());
+		}
+
+		var edges = new List<FlowEdge>(layoutEdges.Count);
+		foreach (var edge in layoutEdges)
+		{
+			edges.Add(edge.Clone());
+		}
 
 		// applyElkEdgeRenderData, before the measuring. createText decodes the db's placeholders and entities, so the
 		// label is measured from the source's text, and ELK gets the db's text.
@@ -248,9 +265,13 @@ internal sealed partial class FlowchartElk
 			}
 
 			_measure.Edge(edge);
-			edge.TerminalLabelSizes = TerminalLabels(edge)
-				.Select(terminal => (terminal.Key, TerminalSize(terminal.Text)))
-				.ToList();
+			var sizes = new List<(string Key, (double Width, double Height) Size)>();
+			foreach (var (key, text) in TerminalLabels(edge))
+			{
+				sizes.Add((key, TerminalSize(text)));
+			}
+
+			edge.TerminalLabelSizes = sizes;
 		}
 	}
 
@@ -508,11 +529,19 @@ internal sealed partial class FlowchartElk
 	/// <summary><c>addSubGraphs</c>: the parent of each node a group holds.</summary>
 	private static void AddSubGraphs(List<FlowNode> nodes, ElkGraph graph)
 	{
-		foreach (var subgraph in nodes.Where(node => node.IsGroup))
+		foreach (var subgraph in nodes)
 		{
-			foreach (var node in nodes.Where(node => ParentOf(node) == subgraph.Id))
+			if (!subgraph.IsGroup)
 			{
-				graph.ParentById[node.Id] = subgraph.Id;
+				continue;
+			}
+
+			foreach (var node in nodes)
+			{
+				if (ParentOf(node) == subgraph.Id)
+				{
+					graph.ParentById[node.Id] = subgraph.Id;
+				}
 			}
 		}
 	}
@@ -524,8 +553,13 @@ internal sealed partial class FlowchartElk
 	/// </summary>
 	private static void AddVertices(List<FlowNode> nodes, ElkGraphNode parent, ElkGraph graph, string? parentId)
 	{
-		foreach (var node in nodes.Where(node => ParentOf(node) == parentId))
+		foreach (var node in nodes)
 		{
+			if (ParentOf(node) != parentId)
+			{
+				continue;
+			}
+
 			var child = new ElkGraphNode
 			{
 				Id = node.Id,
@@ -869,7 +903,17 @@ internal sealed partial class FlowchartElk
 			const int OnStack = 1;
 			const int Done = 2;
 			var state = new Dictionary<string, int>(StringComparer.Ordinal);
-			foreach (var root in order.Where(node => inDegree[node] == 0).Concat(order))
+			var roots = new List<string>(order.Count * 2);
+			foreach (var node in order)
+			{
+				if (inDegree[node] == 0)
+				{
+					roots.Add(node);
+				}
+			}
+
+			roots.AddRange(order);
+			foreach (var root in roots)
 			{
 				if (state.ContainsKey(root))
 				{
@@ -938,7 +982,12 @@ internal sealed partial class FlowchartElk
 	{
 		var edges = graph.Edges;
 		var parentById = graph.ParentById;
-		var order = Enumerable.Range(0, edges.Count).ToList();
+		var order = new List<int>(edges.Count);
+		for (var index = 0; index < edges.Count; index++)
+		{
+			order.Add(index);
+		}
+
 		for (var index = 0; index < edges.Count; index++)
 		{
 			var (source, target) = (edges[index].Source, edges[index].Target);
@@ -962,7 +1011,13 @@ internal sealed partial class FlowchartElk
 			}
 		}
 
-		graph.Edges = [.. order.Select(index => edges[index])];
+		var ordered = new List<ElkGraphEdge>(order.Count);
+		foreach (var index in order)
+		{
+			ordered.Add(edges[index]);
+		}
+
+		graph.Edges = ordered;
 	}
 
 	/// <summary><c>applyCyclicEntryConstraint</c> with <c>findCyclicEntryNodes</c>: the entry of each component without a source takes the first layer.</summary>
@@ -1000,8 +1055,18 @@ internal sealed partial class FlowchartElk
 		foreach (var ids in groups)
 		{
 			var idSet = new HashSet<string>(ids, StringComparer.Ordinal);
-			var inDegree = ids.Distinct(StringComparer.Ordinal).ToDictionary(id => id, _ => 0, StringComparer.Ordinal);
-			var neighbors = inDegree.Keys.ToDictionary(id => id, _ => new List<string>(), StringComparer.Ordinal);
+			var inDegree = new Dictionary<string, int>(StringComparer.Ordinal);
+			foreach (var id in ids)
+			{
+				inDegree.TryAdd(id, 0);
+			}
+
+			var neighbors = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+			foreach (var id in inDegree.Keys)
+			{
+				neighbors.Add(id, []);
+			}
+
 			var internalEdges = new List<(string Source, string Target)>();
 			foreach (var edge in edges)
 			{
@@ -1057,8 +1122,14 @@ internal sealed partial class FlowchartElk
 				continue;
 			}
 
-			var forward = inDegree.Keys.ToDictionary(id => id, _ => new List<string>(), StringComparer.Ordinal);
-			var residual = inDegree.Keys.ToDictionary(id => id, _ => 0, StringComparer.Ordinal);
+			var forward = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+			var residual = new Dictionary<string, int>(StringComparer.Ordinal);
+			foreach (var id in inDegree.Keys)
+			{
+				forward.Add(id, []);
+				residual.Add(id, 0);
+			}
+
 			foreach (var (source, target) in internalEdges)
 			{
 				if (Reaches(forward, target, source))
@@ -1082,7 +1153,17 @@ internal sealed partial class FlowchartElk
 			}
 		}
 
-		return [.. entries.Distinct(StringComparer.Ordinal)];
+		var distinct = new List<string>(entries.Count);
+		var seen = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var entry in entries)
+		{
+			if (seen.Add(entry))
+			{
+				distinct.Add(entry);
+			}
+		}
+
+		return distinct;
 	}
 
 	private static bool Reaches(Dictionary<string, List<string>> forward, string from, string to)

@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Text;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
@@ -293,7 +292,13 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		var direction = Direction(document.Direction);
 		if (flowchart.InheritDir == true)
 		{
-			nodes = [.. nodes.Select(n => n.IsGroup && n.Dir is null ? WithDir(n, direction) : n)];
+			var directed = new List<FlowNode>(nodes.Count);
+			foreach (var n in nodes)
+			{
+				directed.Add(n.IsGroup && n.Dir is null ? WithDir(n, direction) : n);
+			}
+
+			nodes = directed;
 		}
 
 		return (measure, nodes, edges, direction);

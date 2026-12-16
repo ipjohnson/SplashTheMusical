@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using System.Text;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Writing;
@@ -53,6 +52,21 @@ internal static class FlowchartWriter
 		&& SurvivesPreparation(label);
 
 	private static bool IsMarkdownText(string label) => IsStringText(label) && !label.Contains('`');
+
+	/// <summary>Whether <paramref name="list"/> ends with the items of <paramref name="end"/>, which is no longer.</summary>
+	internal static bool EndsWith(List<string> list, List<string> end)
+	{
+		var start = list.Count - end.Count;
+		for (var i = 0; i < end.Count; i++)
+		{
+			if (!string.Equals(list[start + i], end[i], StringComparison.Ordinal))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
 
 	private static bool IsPlainText(string label, bool trapezoid)
 	{
@@ -845,7 +859,7 @@ internal static class FlowchartWriter
 		private static string? BareTitle(FlowchartSubgraph subgraph, int statement)
 		{
 			var title = subgraph.Title;
-			var id = title.Any(PreambleParser.IsSpace) ? string.Create(CultureInfo.InvariantCulture, $"subGraph{statement}") : title;
+			var id = HasSpace(title) ? string.Create(CultureInfo.InvariantCulture, $"subGraph{statement}") : title;
 			if (subgraph.Id != id)
 			{
 				return null;
@@ -857,6 +871,19 @@ internal static class FlowchartWriter
 				FlowchartLabelType.Markdown when IsMarkdownText(title) => "\"`" + title + "`\"",
 				_ => null,
 			};
+		}
+
+		private static bool HasSpace(string title)
+		{
+			foreach (var c in title)
+			{
+				if (PreambleParser.IsSpace(c))
+				{
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		// ---- Classes and clicks ----
@@ -878,7 +905,7 @@ internal static class FlowchartWriter
 		private void WriteClasses(string id, List<string> classes, List<string>? later)
 		{
 			var count = classes.Count;
-			if (later is not null && later.Count <= count && classes.Skip(count - later.Count).SequenceEqual(later, StringComparer.Ordinal))
+			if (later is not null && later.Count <= count && EndsWith(classes, later))
 			{
 				count -= later.Count;
 			}

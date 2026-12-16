@@ -1,6 +1,5 @@
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/dagre/index.js
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/dagre/mermaid-graphlib.js
-using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using SplashTheMusical.Layout;
@@ -70,7 +69,26 @@ internal sealed class FlowchartDagre
 	/// in the order their measuring started, which is the depth-first order STM lays them out in. The layouts do not
 	/// depend on each other's order. Empty unless the context asked for <see cref="DiagramRenderContext.RecordDagreInputs"/>.
 	/// </summary>
-	public IReadOnlyList<DagreInput> Inputs => [.. _inputs.OrderBy(input => input.Height).Select(input => input.Input)];
+	public IReadOnlyList<DagreInput> Inputs
+	{
+		get
+		{
+			var order = new List<(int Height, int Index)>(_inputs.Count);
+			for (var i = 0; i < _inputs.Count; i++)
+			{
+				order.Add((_inputs[i].Height, i));
+			}
+
+			order.Sort((a, b) => a.Height != b.Height ? a.Height.CompareTo(b.Height) : a.Index.CompareTo(b.Index));
+			var inputs = new DagreInput[order.Count];
+			for (var i = 0; i < order.Count; i++)
+			{
+				inputs[i] = _inputs[order[i].Index].Input;
+			}
+
+			return inputs;
+		}
+	}
 
 	/// <summary>Lays out and draws the nodes and edges, and returns the drawing of the top <c>g.root</c>.</summary>
 	public FlowchartDrawing Render(List<FlowNode> nodes, List<FlowEdge> edges, string direction, double nodeSpacing, double rankSpacing)
@@ -346,7 +364,7 @@ internal sealed class FlowchartDagre
 			}
 		}
 
-		foreach (var id in _clusterDb.Keys.ToList())
+		foreach (var id in new List<string>(_clusterDb.Keys))
 		{
 			var cluster = _clusterDb[id];
 			var nonClusterChild = cluster.Id;
@@ -419,7 +437,13 @@ internal sealed class FlowchartDagre
 		}
 
 		var g = graph.G;
-		var nodes = g.Nodes().Select(g.Name).ToArray();
+		var ids = g.Nodes();
+		var nodes = new string[ids.Length];
+		for (var i = 0; i < ids.Length; i++)
+		{
+			nodes[i] = g.Name(ids[i]);
+		}
+
 		var hasChildren = false;
 		foreach (var node in nodes)
 		{
@@ -1367,14 +1391,69 @@ internal sealed class FlowchartDagre
 		var y = node.Y - yOffset;
 		return side switch
 		{
-			"bottom" => (x, points.Max(p => p.Y) + (labelHeight / 2) + Gap),
-			"right" => (points.Max(p => p.X) + (labelWidth / 2) + Gap, y),
-			"left" => (points.Min(p => p.X) - (labelWidth / 2) - Gap, y),
-			_ => (x, points.Min(p => p.Y) - (labelHeight / 2) - Gap),
+			"bottom" => (x, Max(points, p => p.Y) + (labelHeight / 2) + Gap),
+			"right" => (Max(points, p => p.X) + (labelWidth / 2) + Gap, y),
+			"left" => (Min(points, p => p.X) - (labelWidth / 2) - Gap, y),
+			_ => (x, Min(points, p => p.Y) - (labelHeight / 2) - Gap),
 		};
 	}
 
+	/// <summary>The largest value, skipping NaN unless every value is NaN.</summary>
+	private static double Max(List<PathPoint> points, Func<PathPoint, double> value)
+	{
+		if (points.Count == 0)
+		{
+			throw new InvalidOperationException("Sequence contains no elements");
+		}
+
+		var max = value(points[0]);
+		for (var i = 1; i < points.Count; i++)
+		{
+			var next = value(points[i]);
+			if (next > max || double.IsNaN(max))
+			{
+				max = next;
+			}
+		}
+
+		return max;
+	}
+
+	/// <summary>The smallest value, or NaN when any value is NaN.</summary>
+	private static double Min(List<PathPoint> points, Func<PathPoint, double> value)
+	{
+		if (points.Count == 0)
+		{
+			throw new InvalidOperationException("Sequence contains no elements");
+		}
+
+		var min = value(points[0]);
+		for (var i = 1; i < points.Count; i++)
+		{
+			var next = value(points[i]);
+			if (next < min || double.IsNaN(next))
+			{
+				min = next;
+			}
+		}
+
+		return min;
+	}
+
 	// insertEdge and positionEdgeLabel
+
+	private static string? FirstStroke(IReadOnlyList<string> styles)
+	{
+		foreach (var style in styles)
+		{
+			if (style.StartsWith("stroke:", StringComparison.Ordinal))
+			{
+				return style;
+			}
+		}
+
+		return null;
+	}
 
 	/// <summary>
 	/// <c>insertEdge</c> as the block renderer calls it, between nodes it placed itself: the edge has no <c>look</c>, and
@@ -1426,11 +1505,11 @@ internal sealed class FlowchartDagre
 		var useMargin = !edge.Animated && look == "neo";
 		var markerStart = EdgeMarkers.MarkerId(_measure.SvgId, _measure.DiagramType, edge.ArrowTypeStart, MarkerEnd.Start, useMargin);
 		var markerEnd = EdgeMarkers.MarkerId(_measure.SvgId, _measure.DiagramType, edge.ArrowTypeEnd, MarkerEnd.End, useMargin);
-		var pathStyle = hand is not null ? string.Concat(edge.Styles.Select(s => ";" + s)) : FlowchartStyles.EdgeStyle(edge.CssCompiledStyles, edge.Styles);
+		var pathStyle = hand is not null ? FlowchartStyles.ConcatEach(edge.Styles, ";", "") : FlowchartStyles.EdgeStyle(edge.CssCompiledStyles, edge.Styles);
 
 		// The handDrawn branch of insertEdge takes the whole first "stroke:" style as the colour.
 		var strokeColor = look == "handDrawn"
-			? edge.Styles.FirstOrDefault(s => s.StartsWith("stroke:", StringComparison.Ordinal))
+			? FirstStroke(edge.Styles)
 			: FlowchartStyles.StrokeColor(pathStyle);
 		var colored = new List<ColoredMarker>();
 		if (!string.IsNullOrWhiteSpace(strokeColor))
@@ -1465,7 +1544,7 @@ internal sealed class FlowchartDagre
 			MarkerEnd = markerEnd,
 			ColoredMarkers = colored,
 			PathStyle = pathStyle,
-			LabelStyles = string.Concat(edge.Styles.Select(s => ";" + s)),
+			LabelStyles = FlowchartStyles.ConcatEach(edge.Styles, ";", ""),
 			Invisible = edge.Stroke == FlowchartStroke.Invisible,
 			Thick = edge.Stroke == FlowchartStroke.Thick,
 			Label = edge.LabelBox,

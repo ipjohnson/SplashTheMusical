@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Themes;
 
@@ -208,7 +207,15 @@ internal static class FlowchartStepBadges
 	// pointAlongPolyline.
 	private static PathPoint? PointAlongPolyline(IReadOnlyList<PathPoint> points, double fraction)
 	{
-		var valid = points.Where(p => double.IsFinite(p.X) && double.IsFinite(p.Y)).ToList();
+		var valid = new List<PathPoint>(points.Count);
+		foreach (var p in points)
+		{
+			if (double.IsFinite(p.X) && double.IsFinite(p.Y))
+			{
+				valid.Add(p);
+			}
+		}
+
 		if (valid.Count == 0)
 		{
 			return null;

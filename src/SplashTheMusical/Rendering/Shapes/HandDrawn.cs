@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Rough;
@@ -100,9 +99,16 @@ internal sealed class HandDrawn
 		}
 
 		_queue = null;
-		foreach (var (_, _, draw) in queue.OrderBy(q => q.Texts).ThenBy(q => q.Order))
+		var order = new List<(int Texts, int Order, int Index)>(queue.Count);
+		for (var i = 0; i < queue.Count; i++)
 		{
-			draw();
+			order.Add((queue[i].Texts, queue[i].Order, i));
+		}
+
+		order.Sort((a, b) => a.Texts != b.Texts ? a.Texts.CompareTo(b.Texts) : a.Order != b.Order ? a.Order.CompareTo(b.Order) : a.Index.CompareTo(b.Index));
+		foreach (var (_, _, index) in order)
+		{
+			queue[index].Draw();
 		}
 	}
 
@@ -169,7 +175,7 @@ internal sealed class HandDrawn
 		}
 
 		var fill = rough.FillVariable is { } fillVariable ? Theme(fillVariable) ?? ShapeRough.NoFill : rough.Fill;
-		var stroke = rough.StrokeVariables is { } strokeVariables ? strokeVariables.Select(Theme).FirstOrDefault(v => !string.IsNullOrEmpty(v)) ?? "undefined" : rough.Stroke;
+		var stroke = rough.StrokeVariables is { } strokeVariables ? FirstThemed(strokeVariables) ?? "undefined" : rough.Stroke;
 		return o with
 		{
 			Roughness = rough.Roughness ?? o.Roughness,
@@ -184,17 +190,41 @@ internal sealed class HandDrawn
 		};
 	}
 
+	private string? FirstThemed(IReadOnlyList<string> variables)
+	{
+		foreach (var variable in variables)
+		{
+			if (Theme(variable) is { Length: > 0 } value)
+			{
+				return value;
+			}
+		}
+
+		return null;
+	}
+
 	/// <summary>The roughjs drawable of a rough element, in its own space.</summary>
 	public static RoughDrawable Draw(ShapeElement element, RoughOptions o) => element.Kind switch
 	{
 		ShapeElementKind.Rect => RoughGenerator.Rectangle(element.X, element.Y, element.Width, element.Height, o),
-		ShapeElementKind.Polygon => RoughGenerator.Polygon([.. element.Points!.Select(p => new RoughPoint(p.X, p.Y))], o),
+		ShapeElementKind.Polygon => RoughGenerator.Polygon(RoughPoints(element.Points!), o),
 		ShapeElementKind.Path => RoughGenerator.Path(element.PathData, o),
 		ShapeElementKind.Circle => RoughGenerator.Circle(element.X, element.Y, element.Rx * 2, o),
 		ShapeElementKind.Ellipse => RoughGenerator.Ellipse(element.X, element.Y, element.Rx * 2, element.Ry * 2, o),
 		ShapeElementKind.Line => RoughGenerator.Line(element.X, element.Y, element.Width, element.Height, o),
 		_ => throw new InvalidOperationException($"roughjs draws no {element.Kind}."),
 	};
+
+	private static RoughPoint[] RoughPoints(IReadOnlyList<ShapePoint> points)
+	{
+		var rough = new RoughPoint[points.Count];
+		for (var i = 0; i < points.Count; i++)
+		{
+			rough[i] = new RoughPoint(points[i].X, points[i].Y);
+		}
+
+		return rough;
+	}
 
 	/// <summary>
 	/// The geometry with each rough element drawn through roughjs, in the order of their <see cref="ShapeElement.RoughOrder"/>
@@ -211,8 +241,16 @@ internal sealed class HandDrawn
 		}
 
 		var drawn = new Dictionary<ShapeElement, RoughDrawable>(ReferenceEqualityComparer.Instance);
-		foreach (var element in rough.OrderBy(e => e.RoughOrder))
+		var order = new List<(int RoughOrder, int Index)>(rough.Count);
+		for (var i = 0; i < rough.Count; i++)
 		{
+			order.Add((rough[i].RoughOrder, i));
+		}
+
+		order.Sort((a, b) => a.RoughOrder != b.RoughOrder ? a.RoughOrder.CompareTo(b.RoughOrder) : a.Index.CompareTo(b.Index));
+		foreach (var (_, index) in order)
+		{
+			var element = rough[index];
 			drawn[element] = Draw(element, Options(element.RoughCall, compiledStyles, styles));
 		}
 
@@ -273,8 +311,9 @@ internal sealed class HandDrawn
 	public static Dictionary<string, string?> StylesMap(IReadOnlyList<string> compiledStyles, IReadOnlyList<string> styles)
 	{
 		var map = new Dictionary<string, string?>(StringComparer.Ordinal);
-		foreach (var style in compiledStyles.Concat(styles))
+		for (var i = 0; i < compiledStyles.Count + styles.Count; i++)
 		{
+			var style = i < compiledStyles.Count ? compiledStyles[i] : styles[i - compiledStyles.Count];
 			var parts = style.Split(':');
 			map[parts[0].Trim()] = parts.Length > 1 ? parts[1].Trim() : null;
 		}

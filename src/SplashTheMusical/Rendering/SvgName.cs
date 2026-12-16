@@ -1,5 +1,4 @@
 using System.Collections.Frozen;
-using System.Linq;
 using System.Text;
 
 namespace SplashTheMusical.Rendering;
@@ -95,7 +94,17 @@ internal sealed class SvgName
 			"data-look", "data-participant", "data-point", "data-points", "data-step", "data-store", "data-to", "data-type", "data-venn-sets",
 		];
 		var names = new Dictionary<string, SvgName>(StringComparer.Ordinal);
-		foreach (var text in SvgValues.Elements.Concat(SvgValues.Attributes).Concat(dataAndAria))
+		foreach (var text in SvgValues.Elements)
+		{
+			names.TryAdd(text, new SvgName(text));
+		}
+
+		foreach (var text in SvgValues.Attributes)
+		{
+			names.TryAdd(text, new SvgName(text));
+		}
+
+		foreach (var text in dataAndAria)
 		{
 			names.TryAdd(text, new SvgName(text));
 		}

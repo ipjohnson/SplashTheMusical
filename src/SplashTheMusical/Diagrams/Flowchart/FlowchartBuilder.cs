@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 
 namespace SplashTheMusical.Diagrams.Flowchart;
 
@@ -150,9 +149,18 @@ public sealed class FlowchartBuilder
 			throw new ArgumentException($"The subgraph '{id}' exists.", nameof(id));
 		}
 
-		var list = members.ToList();
-		var nested = list.Where(member => _subgraphs.ContainsKey(member) && !_nodes.ContainsKey(member)).Distinct(StringComparer.Ordinal).ToList();
-		if (nested.Count > _roots.Count || !nested.SequenceEqual(_roots.Skip(_roots.Count - nested.Count), StringComparer.Ordinal))
+		var list = new List<string>(members);
+		var nested = new List<string>();
+		var distinct = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var member in list)
+		{
+			if (_subgraphs.ContainsKey(member) && !_nodes.ContainsKey(member) && distinct.Add(member))
+			{
+				nested.Add(member);
+			}
+		}
+
+		if (nested.Count > _roots.Count || !FlowchartWriter.EndsWith(_roots, nested))
 		{
 			throw new ArgumentException(
 				"The subgraphs a subgraph holds are the last ones added that no subgraph holds yet, in the order they were added.",
