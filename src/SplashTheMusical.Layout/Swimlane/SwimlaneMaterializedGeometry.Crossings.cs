@@ -92,7 +92,7 @@ internal static partial class SwimlaneMaterializedGeometry
 		}
 
 		/// <summary><see cref="SwimlaneGeometry.OrthogonalSegmentsStrictlyCross"/> of a horizontal and a vertical segment.</summary>
-		public bool StrictlyCrosses(in CrossingSegment other, double epsilon) =>
+		public bool StrictlyCrosses(CrossingSegment other, double epsilon) =>
 			Horizontal != other.Horizontal && other.At > Min + epsilon && other.At < Max - epsilon && At > other.Min + epsilon && At < other.Max - epsilon;
 
 		/// <summary>
