@@ -1,5 +1,4 @@
 using System.Buffers;
-using System.Linq;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -69,7 +68,12 @@ internal sealed partial class LayeredDocument
 		Layers = layers;
 		checkpoint.Check();
 		Parts = Cut(SvgElement.Scan(still));
-		var byId = layers.ToDictionary(l => l.Id, StringComparer.Ordinal);
+		var byId = new Dictionary<string, Layer>(layers.Count, StringComparer.Ordinal);
+		foreach (var layer in layers)
+		{
+			byId.Add(layer.Id, layer);
+		}
+
 		foreach (var track in animation.Tracks)
 		{
 			foreach (var element in track.Elements)
@@ -427,7 +431,7 @@ internal sealed partial class LayeredDocument
 			json.WriteNumber("begin", Seconds(travel.Begin));
 			json.WriteNumber("dur", Seconds(travel.Duration));
 			Ease(json, travel.Ease);
-			if (track.Reversed.Any(e => e.Id == layer.Id))
+			if (Reverses(track, layer))
 			{
 				json.WriteBoolean("reverse", true);
 			}
@@ -573,6 +577,20 @@ internal sealed partial class LayeredDocument
 
 	internal static double Seconds(TimeSpan time) => time.Ticks / (double)TimeSpan.TicksPerSecond;
 
+	/// <summary>Whether <paramref name="track"/> runs its travel backwards along the layer's link.</summary>
+	private static bool Reverses(AnimationTrack track, Layer layer)
+	{
+		foreach (var element in track.Reversed)
+		{
+			if (element.Id == layer.Id)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	/// <summary>
 	/// The name of a state overlay: its element's label, or "from → to" for a link without one, and for a group or a
 	/// reason or a note <see cref="AttentionDrawing.Name"/>.
@@ -583,7 +601,16 @@ internal sealed partial class LayeredDocument
 	/// <summary>The name of an overlay's element: its label, or "from → to" for a link without one.</summary>
 	internal static string OwnerName(AnimationScope scope, AnimationElement owner)
 	{
-		var element = scope.Elements.FirstOrDefault(e => e.Element == owner);
+		ScopeElement? element = null;
+		foreach (var candidate in scope.Elements)
+		{
+			if (candidate.Element == owner)
+			{
+				element = candidate;
+				break;
+			}
+		}
+
 		if (element is null)
 		{
 			return owner.Id;
@@ -657,7 +684,9 @@ internal sealed partial class LayeredDocument
 		}
 
 		// An id the scope does not hold, which no renderer draws, is named by itself.
-		foreach (var id in wanted.Order(StringComparer.Ordinal))
+		var unnamed = new List<string>(wanted);
+		unnamed.Sort(StringComparer.Ordinal);
+		foreach (var id in unnamed)
 		{
 			names.Add((id, id));
 		}

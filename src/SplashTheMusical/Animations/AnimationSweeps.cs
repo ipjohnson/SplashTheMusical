@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 
 namespace SplashTheMusical.Animations;
 
@@ -58,14 +57,32 @@ internal static class AnimationSweeps
 		List<MessageOverlay> overlays,
 		Func<AnimationElement, string, string> name)
 	{
-		var keys = track.Keyframes.Where(k => k.Value is AnimationDate).ToList();
+		var keys = new List<AnimationKeyframe>();
+		foreach (var key in track.Keyframes)
+		{
+			if (key.Value is AnimationDate)
+			{
+				keys.Add(key);
+			}
+		}
+
 		if (keys.Count == 0 || track.Elements.Count == 0)
 		{
 			return;
 		}
 
-		var bars = track.Elements.Where(e => geometry.Bars.ContainsKey(e.Id)).ToList();
-		var samples = Samples(keys, bars.Select(e => geometry.Bars[e.Id]));
+		var bars = new List<AnimationElement>();
+		var shapes = new List<SweepBar>();
+		foreach (var element in track.Elements)
+		{
+			if (geometry.Bars.TryGetValue(element.Id, out var shape))
+			{
+				bars.Add(element);
+				shapes.Add(shape);
+			}
+		}
+
+		var samples = Samples(keys, shapes);
 		var owner = track.Elements[0];
 		var first = Date(keys, keys[0].At);
 		var x0 = geometry.X(first);
@@ -80,7 +97,13 @@ internal static class AnimationSweeps
 			Add(tracks, playhead.Id, AnimationProperty.Opacity, [new(keys[0].At, Number(0), AnimationEase.Linear), new(keys[0].At + Step, Number(1), AnimationEase.Linear)]);
 		}
 
-		Add(tracks, playhead.Id, AnimationProperty.Translate, [.. samples.Select(t => new AnimationKeyframe(t, new AnimationPoint(Round(geometry.X(Date(keys, t)) - x0), 0), AnimationEase.Linear))]);
+		var moves = new List<AnimationKeyframe>(samples.Count);
+		foreach (var t in samples)
+		{
+			moves.Add(new AnimationKeyframe(t, new AnimationPoint(Round(geometry.X(Date(keys, t)) - x0), 0), AnimationEase.Linear));
+		}
+
+		Add(tracks, playhead.Id, AnimationProperty.Translate, moves);
 
 		foreach (var element in bars)
 		{
@@ -100,7 +123,13 @@ internal static class AnimationSweeps
 				});
 				var growing = Toggles(samples, t => Reached(Date(keys, t)) && !Whole(Date(keys, t)));
 				Add(tracks, growth.Id, AnimationProperty.Opacity, growing);
-				Add(tracks, growth.Id, AnimationProperty.Dash, [.. samples.Select(t => new AnimationKeyframe(t, new AnimationDash([cover, cover], Round(cover - (Grown(bar, Date(keys, t)) * bar.Width))), AnimationEase.Linear))]);
+				var dashes = new List<AnimationKeyframe>(samples.Count);
+				foreach (var t in samples)
+				{
+					dashes.Add(new AnimationKeyframe(t, new AnimationDash([cover, cover], Round(cover - (Grown(bar, Date(keys, t)) * bar.Width))), AnimationEase.Linear));
+				}
+
+				Add(tracks, growth.Id, AnimationProperty.Dash, dashes);
 			}
 
 			var named = Add(overlays, new MessageOverlay(name(element, "name"), element, MessageOverlayKind.Name));
@@ -116,10 +145,28 @@ internal static class AnimationSweeps
 	/// The times the lowering keys: each key's, each time the playhead passes a bar's start or end, and on an eased segment
 	/// a time every sixteenth of it, in order.
 	/// </summary>
-	private static List<TimeSpan> Samples(List<AnimationKeyframe> keys, IEnumerable<SweepBar> bars)
+	private static List<TimeSpan> Samples(List<AnimationKeyframe> keys, List<SweepBar> bars)
 	{
-		var times = new SortedSet<TimeSpan>(keys.Select(k => k.At));
-		var dates = bars.SelectMany(b => (double[])[b.Start, b.End]).Distinct().ToList();
+		var times = new SortedSet<TimeSpan>();
+		foreach (var key in keys)
+		{
+			times.Add(key.At);
+		}
+
+		var dates = new List<double>();
+		var seen = new HashSet<double>();
+		foreach (var bar in bars)
+		{
+			if (seen.Add(bar.Start))
+			{
+				dates.Add(bar.Start);
+			}
+
+			if (seen.Add(bar.End))
+			{
+				dates.Add(bar.End);
+			}
+		}
 		for (var i = 1; i < keys.Count; i++)
 		{
 			var (from, to) = (keys[i - 1], keys[i]);

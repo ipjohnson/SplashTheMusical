@@ -1,5 +1,3 @@
-using System.Linq;
-
 namespace SplashTheMusical.Animations;
 
 /// <summary>
@@ -28,13 +26,26 @@ internal static class FocusLowering
 	/// </summary>
 	public static List<FocusChange> Changes(List<(AnimationElement Element, AnimationStates.Timeline Line)> lines, AnimationScope? scope, TimeSpan duration)
 	{
-		var times = lines.SelectMany(l => l.Line.Changes.Select(c => c.At)).Where(t => t < duration).Distinct().Order().ToList();
+		var times = new List<TimeSpan>();
+		var seen = new HashSet<TimeSpan>();
+		foreach (var (_, line) in lines)
+		{
+			foreach (var (at, _) in line.Changes)
+			{
+				if (at < duration && seen.Add(at))
+				{
+					times.Add(at);
+				}
+			}
+		}
+
+		times.Sort();
 		var changes = new List<FocusChange> { Lit(TimeSpan.Zero, l => l.Initial) };
 		foreach (var time in times)
 		{
 			var change = Lit(time, l => l.At(time + TimeSpan.FromTicks(1)));
 			var last = changes[^1];
-			if (change.Close != last.Close || !change.Lit.ToHashSet().SetEquals(last.Lit))
+			if (change.Close != last.Close || !new HashSet<AnimationElement>(change.Lit).SetEquals(last.Lit))
 			{
 				changes.Add(change);
 			}
@@ -58,7 +69,15 @@ internal static class FocusLowering
 			var lit = new List<AnimationElement>(focused);
 			if (scope is not null && focused.Count > 0)
 			{
-				var ends = scope.Elements.Where(e => focused.Contains(e.Element) && e.SourceId is not null).Select(e => e.SourceId!).ToHashSet(StringComparer.Ordinal);
+				var ends = new HashSet<string>(StringComparer.Ordinal);
+				foreach (var element in scope.Elements)
+				{
+					if (focused.Contains(element.Element) && element.SourceId is not null)
+					{
+						ends.Add(element.SourceId);
+					}
+				}
+
 				foreach (var element in scope.Elements)
 				{
 					if (element.From is null || element.To is null)
@@ -131,7 +150,7 @@ internal static class FocusLowering
 		foreach (var region in scope.Regions)
 		{
 			var element = region.Element;
-			if (Keys(focus, c => c.Lit.Contains(element) ? 1 : 0, duration) is not { } keys)
+			if (Keys(focus, c => Holds(c.Lit, element) ? 1 : 0, duration) is not { } keys)
 			{
 				continue;
 			}
@@ -139,11 +158,16 @@ internal static class FocusLowering
 			var overlay = new StateOverlay(element.Id + "~region", element, StateOverlayKind.Region);
 			foreach (var change in focus)
 			{
-				overlay.Changes.Add((change.At, change.Lit.Contains(element)));
+				overlay.Changes.Add((change.At, Holds(change.Lit, element)));
 			}
 
 			overlays.Add(overlay);
-			var frames = keys.Select(k => new AnimationKeyframe(k.At, new AnimationNumber(k.Factor), AnimationEase.Linear)).ToList();
+			var frames = new List<AnimationKeyframe>(keys.Count);
+			foreach (var (at, factor) in keys)
+			{
+				frames.Add(new AnimationKeyframe(at, new AnimationNumber(factor), AnimationEase.Linear));
+			}
+
 			tracks.Add(new AnimationTrack
 			{
 				Target = overlay.Id,
@@ -159,10 +183,33 @@ internal static class FocusLowering
 	}
 
 	/// <summary>The keys of the factor the focus multiplies the element's opacity by, or <c>null</c> when it never dims it.</summary>
-	private static List<(TimeSpan At, double Factor)>? Factors(IReadOnlyList<FocusChange> focus, AnimationElement element, TimeSpan duration) =>
-		focus.Any(c => Dims(c, element) < 1) ? Keys(focus, c => Dims(c, element), duration) : null;
+	private static List<(TimeSpan At, double Factor)>? Factors(IReadOnlyList<FocusChange> focus, AnimationElement element, TimeSpan duration)
+	{
+		foreach (var change in focus)
+		{
+			if (Dims(change, element) < 1)
+			{
+				return Keys(focus, c => Dims(c, element), duration);
+			}
+		}
 
-	private static double Dims(FocusChange change, AnimationElement element) => change.Lit.Count > 0 && !change.Lit.Contains(element) ? Dimmed : 1;
+		return null;
+	}
+
+	private static double Dims(FocusChange change, AnimationElement element) => change.Lit.Count > 0 && !Holds(change.Lit, element) ? Dimmed : 1;
+
+	private static bool Holds(IReadOnlyList<AnimationElement> elements, AnimationElement element)
+	{
+		for (var i = 0; i < elements.Count; i++)
+		{
+			if (elements[i] == element)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
 
 	/// <summary>
 	/// The keys of a value <paramref name="of"/> gives each change of the focus, each change fading over <see cref="Fade"/>
@@ -170,7 +217,17 @@ internal static class FocusLowering
 	/// </summary>
 	private static List<(TimeSpan At, double Factor)>? Keys(IReadOnlyList<FocusChange> focus, Func<FocusChange, double> of, TimeSpan duration)
 	{
-		if (focus.All(c => of(c) == 0))
+		var never = true;
+		foreach (var change in focus)
+		{
+			if (of(change) != 0)
+			{
+				never = false;
+				break;
+			}
+		}
+
+		if (never)
 		{
 			return null;
 		}
@@ -206,8 +263,37 @@ internal static class FocusLowering
 
 	private static List<AnimationTrack> Merge(List<AnimationTrack> tracks, AnimationElement element, List<(TimeSpan At, double Factor)> dims)
 	{
-		var own = tracks.Where(t => t.Property == AnimationProperty.Opacity && t.Keyframes.Count > 0 && t.Elements.Contains(element)).ToList();
-		var times = own.SelectMany(t => t.Keyframes.Select(k => k.At)).Concat(dims.Select(d => d.At)).Distinct().Order().ToList();
+		var own = new List<AnimationTrack>();
+		foreach (var track in tracks)
+		{
+			if (track.Property == AnimationProperty.Opacity && track.Keyframes.Count > 0 && Holds(track.Elements, element))
+			{
+				own.Add(track);
+			}
+		}
+
+		var times = new List<TimeSpan>();
+		var seen = new HashSet<TimeSpan>();
+		foreach (var track in own)
+		{
+			foreach (var key in track.Keyframes)
+			{
+				if (seen.Add(key.At))
+				{
+					times.Add(key.At);
+				}
+			}
+		}
+
+		foreach (var (at, _) in dims)
+		{
+			if (seen.Add(at))
+			{
+				times.Add(at);
+			}
+		}
+
+		times.Sort();
 		var keys = new List<AnimationKeyframe>();
 		for (var i = 0; i < times.Count; i++)
 		{
@@ -226,7 +312,16 @@ internal static class FocusLowering
 			}
 			else if (track.Elements.Count > 1)
 			{
-				merged.Add(track with { Elements = [.. track.Elements.Where(e => e != element)] });
+				var others = new List<AnimationElement>(track.Elements.Count - 1);
+				foreach (var other in track.Elements)
+				{
+					if (other != element)
+					{
+						others.Add(other);
+					}
+				}
+
+				merged.Add(track with { Elements = others });
 			}
 		}
 

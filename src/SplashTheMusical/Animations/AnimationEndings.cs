@@ -1,5 +1,3 @@
-using System.Linq;
-
 namespace SplashTheMusical.Animations;
 
 /// <summary>The choice of the ending a render plays, by <see cref="AnimationOptions.Ending"/>.</summary>
@@ -27,7 +25,13 @@ internal static class AnimationEndings
 		var index = Index(animation, name);
 		if (index < 0)
 		{
-			var names = string.Join(", ", animation.Endings.Select(e => $"'{e.Name}'"));
+			var quoted = new string[animation.Endings.Count];
+			for (var i = 0; i < quoted.Length; i++)
+			{
+				quoted[i] = $"'{animation.Endings[i].Name}'";
+			}
+
+			var names = string.Join(", ", quoted);
 			diagnostics?.Add(new MermaidDiagnostic(
 				DiagnosticSeverity.Warning,
 				$"The animation has no ending named '{name}', so it plays '{animation.Endings[0].Name}'. Its endings are {names}.",

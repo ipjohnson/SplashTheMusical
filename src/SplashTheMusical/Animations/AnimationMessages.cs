@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Animations;
@@ -142,7 +141,15 @@ internal sealed class AnimationMessages
 	public static bool HasMessages(DiagramAnimation animation)
 	{
 		ArgumentNullException.ThrowIfNull(animation);
-		return animation.Tracks.Any(t => (t.Travel is { } travel && Lowers(travel)) || t.Property is AnimationProperty.Sweep or AnimationProperty.Move or AnimationProperty.Value);
+		foreach (var track in animation.Tracks)
+		{
+			if ((track.Travel is { } travel && Lowers(travel)) || track.Property is AnimationProperty.Sweep or AnimationProperty.Move or AnimationProperty.Value)
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/// <summary>
@@ -163,7 +170,15 @@ internal sealed class AnimationMessages
 		var tracks = new List<AnimationTrack>();
 		var overlays = new List<MessageOverlay>();
 		var counters = new Dictionary<string, int>(StringComparer.Ordinal);
-		var moves = animation.Tracks.Where(t => t.Property == AnimationProperty.Move).ToList();
+		var moves = new List<AnimationTrack>();
+		foreach (var track in animation.Tracks)
+		{
+			if (track.Property == AnimationProperty.Move)
+			{
+				moves.Add(track);
+			}
+		}
+
 		foreach (var track in animation.Tracks)
 		{
 			if (track.Property == AnimationProperty.Move)
@@ -221,6 +236,19 @@ internal sealed class AnimationMessages
 		}
 	}
 
+	private static bool Holds(IReadOnlyList<AnimationElement> elements, AnimationElement element)
+	{
+		for (var i = 0; i < elements.Count; i++)
+		{
+			if (elements[i] == element)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	/// <summary>The lowering of one travel on one link.</summary>
 	private sealed class Travel(
 		AnimationTrack track,
@@ -234,7 +262,7 @@ internal sealed class AnimationMessages
 		List<MessageOverlay> overlays,
 		Func<AnimationElement, string, string> name)
 	{
-		private readonly bool _reverse = track.Reversed.Contains(link);
+		private readonly bool _reverse = Holds(track.Reversed, link);
 		private readonly double _length = sampler.TotalLength;
 		private readonly TimeSpan _begin = travel.Begin;
 		private readonly TimeSpan _end = travel.Begin + travel.Duration;
@@ -307,7 +335,14 @@ internal sealed class AnimationMessages
 			});
 			var cover = Cover;
 			Keys(overlay, AnimationProperty.Opacity, Shown(_begin, highlight.Until));
-			Keys(overlay, AnimationProperty.Dash, [.. Motion().Select(m => new AnimationKeyframe(m.At, Dash(cover, cover - m.Along), AnimationEase.Linear))]);
+			var motion = Motion();
+			var dashes = new List<AnimationKeyframe>(motion.Count);
+			foreach (var (at, along) in motion)
+			{
+				dashes.Add(new AnimationKeyframe(at, Dash(cover, cover - along), AnimationEase.Linear));
+			}
+
+			Keys(overlay, AnimationProperty.Dash, dashes);
 		}
 
 		private void LowerStream(AnimationStreamRate rate)
@@ -338,7 +373,12 @@ internal sealed class AnimationMessages
 			var start = At(0);
 			var motion = Motion();
 			var arrived = motion[^1];
-			var translate = motion.Select(m => new AnimationKeyframe(m.At, Offset(At(m.Along), start), AnimationEase.Linear)).ToList();
+			var translate = new List<AnimationKeyframe>(motion.Count);
+			foreach (var (at, along) in motion)
+			{
+				translate.Add(new AnimationKeyframe(at, Offset(At(along), start), AnimationEase.Linear));
+			}
+
 			var fallen = Later(_begin + Scale(travel.Duration, 0.75), arrived.At + Step);
 			if (travel.Ends == AnimationTravelEnd.Lost)
 			{

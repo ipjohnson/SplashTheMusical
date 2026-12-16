@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Diagrams;
 
 namespace SplashTheMusical.Animations;
@@ -47,14 +46,31 @@ internal static class AnimationBars
 		List<MessageOverlay> overlays,
 		Func<AnimationElement, string, string> name)
 	{
-		var keys = track.Keyframes.Where(k => k.Value is AnimationNumber).ToList();
+		var keys = new List<AnimationKeyframe>();
+		foreach (var key in track.Keyframes)
+		{
+			if (key.Value is AnimationNumber)
+			{
+				keys.Add(key);
+			}
+		}
+
 		if (keys.Count == 0)
 		{
 			return;
 		}
 
 		// The spans between the keys' times, each with the value it holds, or null while the value moves.
-		var times = keys.Select(k => k.At).Distinct().ToList();
+		var times = new List<TimeSpan>();
+		var seen = new HashSet<TimeSpan>();
+		foreach (var key in keys)
+		{
+			if (seen.Add(key.At))
+			{
+				times.Add(key.At);
+			}
+		}
+
 		var spans = new List<(TimeSpan From, double? Held)>();
 		if (times[0] > TimeSpan.Zero)
 		{
@@ -63,8 +79,8 @@ internal static class AnimationBars
 
 		for (var i = 0; i < times.Count; i++)
 		{
-			var last = Value(keys.Last(k => k.At == times[i]));
-			var holds = i + 1 == times.Count || Value(keys.First(k => k.At == times[i + 1])) == last;
+			var last = Value(LastAt(keys, times[i]));
+			var holds = i + 1 == times.Count || Value(FirstAt(keys, times[i + 1])) == last;
 			spans.Add((times[i], holds ? last : null));
 		}
 
@@ -88,9 +104,24 @@ internal static class AnimationBars
 			});
 			Add(tracks, element.Id, element, AnimationProperty.Opacity, Toggles(spans, held => held == bar.Value));
 			Add(tracks, growth.Id, Overlay(growth.Id), AnimationProperty.Opacity, Toggles(spans, held => held != bar.Value));
-			Add(tracks, growth.Id, Overlay(growth.Id), AnimationProperty.Dash, [.. keys.Select(k => new AnimationKeyframe(k.At, new AnimationDash([cover, cover], Round(cover - bar.Length(Value(k)))), k.Ease))]);
+			var dashes = new List<AnimationKeyframe>(keys.Count);
+			foreach (var key in keys)
+			{
+				dashes.Add(new AnimationKeyframe(key.At, new AnimationDash([cover, cover], Round(cover - bar.Length(Value(key)))), key.Ease));
+			}
 
-			foreach (var value in spans.Select(s => s.Held).OfType<double>().Where(v => v != bar.Value).Distinct())
+			Add(tracks, growth.Id, Overlay(growth.Id), AnimationProperty.Dash, dashes);
+
+			var values = new List<double>();
+			foreach (var (_, held) in spans)
+			{
+				if (held is { } value && value != bar.Value && !values.Contains(value))
+				{
+					values.Add(value);
+				}
+			}
+
+			foreach (var value in values)
 			{
 				var length = bar.Length(value);
 				var pill = Add(overlays, new MessageOverlay(name(element, "value"), element, MessageOverlayKind.Value)
@@ -106,6 +137,32 @@ internal static class AnimationBars
 
 	private static double Value(AnimationKeyframe key) => ((AnimationNumber)key.Value).Value;
 
+	private static AnimationKeyframe FirstAt(List<AnimationKeyframe> keys, TimeSpan at)
+	{
+		foreach (var key in keys)
+		{
+			if (key.At == at)
+			{
+				return key;
+			}
+		}
+
+		throw new InvalidOperationException("No key is at the time.");
+	}
+
+	private static AnimationKeyframe LastAt(List<AnimationKeyframe> keys, TimeSpan at)
+	{
+		for (var i = keys.Count - 1; i >= 0; i--)
+		{
+			if (keys[i].At == at)
+			{
+				return keys[i];
+			}
+		}
+
+		throw new InvalidOperationException("No key is at the time.");
+	}
+
 	/// <summary>
 	/// An opacity of 1 over the spans whose value <paramref name="shown"/> takes and 0 over the others, stepping in the
 	/// millisecond after a span begins.
@@ -114,8 +171,9 @@ internal static class AnimationBars
 	{
 		var was = shown(spans[0].Held);
 		var keys = new List<AnimationKeyframe> { new(TimeSpan.Zero, Number(was ? 1 : 0), AnimationEase.Linear) };
-		foreach (var (from, held) in spans.Skip(1))
+		for (var i = 1; i < spans.Count; i++)
 		{
+			var (from, held) = spans[i];
 			var now = shown(held);
 			if (now != was)
 			{
