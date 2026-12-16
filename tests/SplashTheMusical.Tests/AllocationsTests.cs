@@ -68,29 +68,67 @@ public class AllocationsTests
 	[VerifyTest]
 	public void MeasuresTheSameBytesWhileAnotherThreadStartsBackgroundCollections()
 	{
+		// A region's start waits for a running background collection to end, about 100 ms, so one round in ten starts one.
+		const int Rounds = 200;
+		const int RoundsPerCollection = 10;
 		using var stop = new CancellationTokenSource();
-		var load = Enumerable.Range(0, 4).Select(_ => new Thread(() =>
+		using var started = new AutoResetEvent(false);
+		var startCollection = 0;
+		var rounds = Enumerable.Range(0, 4).Select(_ => new AutoResetEvent(false)).ToList();
+		var load = rounds.Select(round => new Thread(() =>
 		{
-			// A live set the background collections mark for a while, and arrays on the large object heap that start them.
+			// A live set the background collections mark, and arrays on the large object heap.
 			var kept = new object[10_000];
-			for (var i = 0; !stop.IsCancellationRequested; i++)
+			for (var i = 0; round.WaitOne() && !stop.IsCancellationRequested;)
 			{
-				kept[i % kept.Length] = i % 200 == 0 ? new byte[100_000] : new byte[200];
+				// A collection induced during a region ends the region, so this one starts before the measuring thread starts one.
+				if (Interlocked.Exchange(ref startCollection, 0) == 1)
+				{
+					GC.Collect(2, GCCollectionMode.Forced, blocking: false);
+					started.Set();
+				}
+
+				// One batch, about 3 MB, a round. A thread that falls behind skips rounds, so a thread allocates at most
+				// two batches while a region runs, however long the measuring thread waits for a processor.
+				for (var end = i + 4_000; i < end; i++)
+				{
+					kept[i % kept.Length] = i % 200 == 0 ? new byte[100_000] : new byte[200];
+				}
 			}
 
 			GC.KeepAlive(kept);
 		})).ToList();
+		var background = GC.GetGCMemoryInfo(GCKind.Background).Index;
 		load.ForEach(thread => thread.Start());
 		try
 		{
-			var measured = Enumerable.Range(0, 200).Select(_ => Allocations.WithoutCollections(() => Allocations.Once(() => ManyObjects(10_000)))).ToList();
+			var measured = new List<long>(Rounds);
+			for (var i = 0; i < Rounds; i++)
+			{
+				var collect = i % RoundsPerCollection == 0;
+				if (collect)
+				{
+					Volatile.Write(ref startCollection, 1);
+				}
+
+				rounds.ForEach(round => round.Set());
+				if (collect)
+				{
+					started.WaitOne();
+				}
+
+				measured.Add(Allocations.WithoutCollections(() => Allocations.Once(() => ManyObjects(10_000))));
+			}
 
 			measured.Where(bytes => bytes != 10_000 * ObjectBytes).Should().BeEmpty($"{string.Join(", ", measured.Distinct())}");
+			GC.GetGCMemoryInfo(GCKind.Background).Index.Should().BeGreaterThan(background);
 		}
 		finally
 		{
 			stop.Cancel();
+			rounds.ForEach(round => round.Set());
 			load.ForEach(thread => thread.Join());
+			rounds.ForEach(round => round.Dispose());
 		}
 	}
 
