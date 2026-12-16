@@ -20,8 +20,14 @@ internal sealed class DreadScratch
 {
 	private readonly DreadResult _result = new();
 
+	/// <summary>The forest test's buffers and its last finding.</summary>
+	public DreadForest Forest { get; } = new();
+
+	/// <summary>The tree path's buffers.</summary>
+	public DreadTree Tree { get; } = new();
+
 	/// <summary>What the buffers hold room for, counted in doubles, ints and bools.</summary>
-	public long Size => _result.Size;
+	public long Size => _result.Size + Forest.Size + Tree.Size;
 
 	/// <summary>Whether the buffers hold nothing of a graph, as a new instance and <see cref="Release"/> leave them.</summary>
 	public bool HoldsNoGraph =>

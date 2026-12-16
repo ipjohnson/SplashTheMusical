@@ -9,8 +9,8 @@ namespace SplashTheMusical.Layout.Dread;
 /// It holds what the research code's <c>Drawing</c> of ipjohnson/SplashTheMusical#824 holds, and what the core's
 /// <c>LayoutGraph</c> takes back from an engine. A node's size is the size it is drawn at, because the layered path
 /// widens a node to hold a port for each edge. A group's frame is by its top left corner, as the research code's
-/// <c>Frame</c> is. A route runs from border to border, and its owner is the node whose side it leaves, which the gate
-/// uses: two traces of one owner may share a line where they leave it.
+/// <c>Frame</c> is. A route runs from border to border, and its owner is the node whose port it shares with its
+/// siblings, which the gate uses: two traces of one owner may share a line at that port.
 /// </para>
 /// <para>
 /// A <see cref="DreadScratch"/> keeps one instance and fills it again for each layout, so the arrays may be longer
@@ -68,7 +68,7 @@ internal sealed class DreadResult
 	/// <summary>The points of each edge's route. An edge of no points has no route.</summary>
 	public int[] RouteLength { get; private set; } = [];
 
-	/// <summary>The node whose side each edge's route leaves, or -1.</summary>
+	/// <summary>The node whose port each edge's route shares with its siblings, or -1. On the tree path it is the tree parent, which an inward tree's route enters.</summary>
 	public int[] RouteOwner { get; private set; } = [];
 
 	/// <summary>The points of every route, as x and y in turn, each route from its source's border to its target's.</summary>
