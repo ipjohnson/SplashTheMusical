@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Diagrams.Flowchart;
 
 namespace SplashTheMusical.Diagrams.Git;
@@ -166,11 +165,27 @@ internal sealed class GitData
 		switch (statement)
 		{
 			case GitCommit commit:
-				return [.. commit.Tags.Select(FlowchartLabels.Sanitized)];
+				var sanitized = new string[commit.Tags.Count];
+				for (var i = 0; i < sanitized.Length; i++)
+				{
+					sanitized[i] = FlowchartLabels.Sanitized(commit.Tags[i]);
+				}
+
+				return sanitized;
 			case GitMerge merge:
 				return [.. merge.Tags];
 			case GitCherryPick cherryPick when cherryPick.Tags.Count > 0:
-				return [.. cherryPick.Tags.Select(FlowchartLabels.Sanitized).Where(t => t.Length > 0)];
+				var tags = new List<string>(cherryPick.Tags.Count);
+				foreach (var tag in cherryPick.Tags)
+				{
+					var text = FlowchartLabels.Sanitized(tag);
+					if (text.Length > 0)
+					{
+						tags.Add(text);
+					}
+				}
+
+				return tags;
 			default:
 				var source = db.Commits[^1].OtherParent;
 				var merged = db.Commits[db.Resolve(source)].Kind == GitCommitKind.Merge;

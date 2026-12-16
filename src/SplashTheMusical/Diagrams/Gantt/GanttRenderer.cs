@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/gantt/ganttRenderer.js
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
@@ -73,7 +72,7 @@ internal static class GanttRenderer
 		}
 
 		SectionTitles(svg, layout, animation);
-		if (states is not null && drawing.Bars.Any(b => b.Task.Id is { } id && states.Draws(id)))
+		if (states is not null && DrawsAnyBar(drawing.Bars, states))
 		{
 			svg.StartElement("g");
 			svg.WriteAttribute("class", "stm-states");
@@ -108,6 +107,19 @@ internal static class GanttRenderer
 		svg.WriteAttribute("class", "titleText");
 		svg.WriteText(drawing.Title.Text);
 		svg.EndElement();
+	}
+
+	private static bool DrawsAnyBar(IReadOnlyList<GanttBar> bars, StateDrawing states)
+	{
+		foreach (var bar in bars)
+		{
+			if (bar.Task.Id is { } id && states.Draws(id))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/// <summary>d3's axis in a <c>g.grid</c>, with the label attributes <c>makeGrid</c> sets.</summary>

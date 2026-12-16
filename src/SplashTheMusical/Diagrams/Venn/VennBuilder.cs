@@ -1,4 +1,3 @@
-using System.Linq;
 
 namespace SplashTheMusical.Diagrams.Venn;
 
@@ -51,7 +50,13 @@ public sealed class VennBuilder
 	{
 		ArgumentNullException.ThrowIfNull(targets);
 		ArgumentNullException.ThrowIfNull(properties);
-		_document.Styles.Add(new VennStyle([.. targets], [.. properties.Select(p => new VennStyleProperty(p.Name, p.Value))]));
+		var styleProperties = new List<VennStyleProperty>(properties.Length);
+		foreach (var (name, value) in properties)
+		{
+			styleProperties.Add(new VennStyleProperty(name, value));
+		}
+
+		_document.Styles.Add(new VennStyle([.. targets], styleProperties));
 		return this;
 	}
 

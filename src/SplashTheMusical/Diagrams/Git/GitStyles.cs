@@ -1,6 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/git/styles.js
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Rendering;
@@ -199,6 +198,14 @@ internal static class GitStyles
 
 	private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
 
-	private static CssStyleRule Rule(string[] selectors, params ReadOnlySpan<CssDeclaration?> declarations) =>
-		new([.. selectors.Select(CssSelector.Parse)], declarations);
+	private static CssStyleRule Rule(string[] selectors, params ReadOnlySpan<CssDeclaration?> declarations)
+	{
+		var parsed = new CssSelector[selectors.Length];
+		for (var i = 0; i < selectors.Length; i++)
+		{
+			parsed[i] = CssSelector.Parse(selectors[i]);
+		}
+
+		return new(parsed, declarations);
+	}
 }

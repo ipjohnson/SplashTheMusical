@@ -1,6 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/architecture/architectureDb.ts, architectureRenderer.ts and architectureTypes.ts
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Layout.Fcose;
 
 namespace SplashTheMusical.Diagrams.Architecture;
@@ -160,8 +159,8 @@ internal static class ArchitectureConstraints
 				}
 			}
 
-			horizontalRaw.AddRange(Flatten(horizontalAlignments, "horizontal", groupAlignments).Where(ids => ids.Count > 1));
-			verticalRaw.AddRange(Flatten(verticalAlignments, "vertical", groupAlignments).Where(ids => ids.Count > 1));
+			AddAligned(horizontalRaw, Flatten(horizontalAlignments, "horizontal", groupAlignments));
+			AddAligned(verticalRaw, Flatten(verticalAlignments, "vertical", groupAlignments));
 		}
 
 		var declared = new HashSet<string>(StringComparer.Ordinal);
@@ -170,8 +169,8 @@ internal static class ArchitectureConstraints
 			declared.UnionWith(hint.Members);
 		}
 
-		var horizontal = horizontalRaw.Where(ids => !ids.Any(declared.Contains)).ToList();
-		var vertical = verticalRaw.Where(ids => !ids.Any(declared.Contains)).ToList();
+		var horizontal = Undeclared(horizontalRaw, declared);
+		var vertical = Undeclared(verticalRaw, declared);
 		foreach (var hint in hints)
 		{
 			if (hint.Members.Count < 2)
@@ -194,6 +193,42 @@ internal static class ArchitectureConstraints
 		}
 
 		return value;
+	}
+
+	private static void AddAligned(List<IReadOnlyList<string>> raw, IEnumerable<List<string>> flattened)
+	{
+		foreach (var ids in flattened)
+		{
+			if (ids.Count > 1)
+			{
+				raw.Add(ids);
+			}
+		}
+	}
+
+	// The alignments that hold no node an align statement names.
+	private static List<IReadOnlyList<string>> Undeclared(List<IReadOnlyList<string>> raw, HashSet<string> declared)
+	{
+		var kept = new List<IReadOnlyList<string>>();
+		foreach (var ids in raw)
+		{
+			var any = false;
+			foreach (var id in ids)
+			{
+				if (declared.Contains(id))
+				{
+					any = true;
+					break;
+				}
+			}
+
+			if (!any)
+			{
+				kept.Add(ids);
+			}
+		}
+
+		return kept;
 	}
 
 	// flattenAlignments: one list per row or column, or one per group where two groups are not aligned that way.

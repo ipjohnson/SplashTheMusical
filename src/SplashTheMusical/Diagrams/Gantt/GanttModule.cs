@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Text;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
@@ -63,8 +62,23 @@ public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>, IDi
 			: new SweepGeometry(time.X, time.Top, time.Bottom, bars);
 	}
 
-	private static GanttBar? Bar(GanttLayout layout, AnimationElement element) =>
-		element.Kind == AnimationElementKind.Node ? layout.Drawing.Bars.FirstOrDefault(b => b.Task.Id == element.Id) : null;
+	private static GanttBar? Bar(GanttLayout layout, AnimationElement element)
+	{
+		if (element.Kind != AnimationElementKind.Node)
+		{
+			return null;
+		}
+
+		foreach (var bar in layout.Drawing.Bars)
+		{
+			if (bar.Task.Id == element.Id)
+			{
+				return bar;
+			}
+		}
+
+		return null;
+	}
 
 	IReadOnlyList<CssRule> IDiagramStyles.StyleRules(Config.MermaidConfig config) => GanttStyles.Rules(config);
 

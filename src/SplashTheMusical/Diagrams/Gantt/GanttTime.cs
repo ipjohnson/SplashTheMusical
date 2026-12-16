@@ -1,7 +1,6 @@
 // Upstream: d3-time 3.1.1 src/interval.js, src/millisecond.js, src/second.js, src/minute.js, src/hour.js, src/day.js, src/week.js, src/month.js, src/year.js, src/ticks.js
 // Upstream: d3-array 3.2.5 src/ticks.js
 // Upstream: d3-scale 4.0.3 src/continuous.js, src/time.js
-using System.Linq;
 using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Diagrams.Gantt;
@@ -107,7 +106,7 @@ internal sealed class GanttTimeInterval
 		});
 
 	/// <summary><c>timeSunday</c> to <c>timeSaturday</c>, by <see cref="DayOfWeek"/>.</summary>
-	public static IReadOnlyList<GanttTimeInterval> Weeks { get; } = [.. Enumerable.Range(0, 7).Select(Weekday)];
+	public static IReadOnlyList<GanttTimeInterval> Weeks { get; } = [Weekday(0), Weekday(1), Weekday(2), Weekday(3), Weekday(4), Weekday(5), Weekday(6)];
 
 	/// <summary><c>interval.floor</c>.</summary>
 	public double Floor(double date) => _floor(date);

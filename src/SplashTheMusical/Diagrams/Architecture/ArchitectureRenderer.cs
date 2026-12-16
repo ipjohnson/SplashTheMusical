@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/architecture/architectureRenderer.ts and svgDraw.ts
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Icons;
@@ -47,7 +46,7 @@ internal static class ArchitectureRenderer
 		var icons = 0;
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "architecture-services");
-		if (states is not null && layout.Services.Any(s => states.DrawsBehind(s.Id)))
+		if (states is not null && AnyService(layout, states.DrawsBehind))
 		{
 			svg.StartElement(SvgName.G);
 			svg.WriteAttribute(SvgName.Class, "stm-replicas");
@@ -120,7 +119,7 @@ internal static class ArchitectureRenderer
 
 		svg.EndElement();
 		WriteStates(svg, layout, states);
-		if (messages is not null && layout.Edges.Any(e => messages.DrawsTokens(ArchitectureAnimation.EdgeId(e.Source, e.Target))))
+		if (messages is not null && AnyEdge(layout, messages.DrawsTokens))
 		{
 			svg.StartElement(SvgName.G);
 			svg.WriteAttribute(SvgName.Class, "stm-tokens");
@@ -131,6 +130,45 @@ internal static class ArchitectureRenderer
 
 			svg.EndElement();
 		}
+	}
+
+	private static bool AnyService(ArchitectureLayout layout, Func<string, bool> test)
+	{
+		foreach (var service in layout.Services)
+		{
+			if (test(service.Id))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static bool AnyJunction(ArchitectureLayout layout, Func<string, bool> test)
+	{
+		foreach (var junction in layout.Junctions)
+		{
+			if (test(junction.Id))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static bool AnyEdge(ArchitectureLayout layout, Func<string, bool> test)
+	{
+		foreach (var edge in layout.Edges)
+		{
+			if (test(ArchitectureAnimation.EdgeId(edge.Source, edge.Target)))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/// <summary>
@@ -154,7 +192,7 @@ internal static class ArchitectureRenderer
 	// The state actions' drawings on the services and junctions, after the groups, so no frame is drawn over them.
 	private static void WriteStates(SvgWriter svg, ArchitectureLayout layout, StateDrawing? states)
 	{
-		if (states is null || !(layout.Services.Any(s => states.Draws(s.Id)) || layout.Junctions.Any(j => states.Draws(j.Id))))
+		if (states is null || !(AnyService(layout, states.Draws) || AnyJunction(layout, states.Draws)))
 		{
 			return;
 		}

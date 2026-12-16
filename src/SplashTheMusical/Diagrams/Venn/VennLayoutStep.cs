@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/venn/vennRenderer.ts
-using System.Linq;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Layout.Rough;
 using SplashTheMusical.Layout.Venn;
@@ -59,6 +58,35 @@ internal static class VennLayoutStep
 
 	/// <summary>An entry of <c>ensurePairwiseSubsets</c>'s result: the db's subset, or a pair it adds without a label.</summary>
 	internal sealed record RenderSet(IReadOnlyList<string> Sets, double Size, string? Label);
+
+	/// <summary>The sets of size 0, which venn.js leaves out with every area that names one.</summary>
+	internal static HashSet<string> Removed(List<RenderSet> renderSets)
+	{
+		var removed = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var set in renderSets)
+		{
+			if (set.Size == 0 && set.Sets.Count == 1)
+			{
+				removed.Add(set.Sets[0]);
+			}
+		}
+
+		return removed;
+	}
+
+	/// <summary>Whether <paramref name="sets"/> names one of <paramref name="removed"/>.</summary>
+	internal static bool NamesAny(IReadOnlyList<string> sets, HashSet<string> removed)
+	{
+		foreach (var set in sets)
+		{
+			if (removed.Contains(set))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
 
 	/// <summary>
 	/// The db's subsets, each with its sets sorted and its size, then <c>ensurePairwiseSubsets</c>'s pairs: for each union
@@ -182,7 +210,15 @@ internal static class VennLayoutStep
 
 			var styleByKey = StyleByKey();
 			var renderSets = RenderSets(document);
-			var setCount = renderSets.Count(s => s.Sets.Count == 1);
+			var setCount = 0;
+			foreach (var set in renderSets)
+			{
+				if (set.Sets.Count == 1)
+				{
+					setCount++;
+				}
+			}
+
 			ResourceGuard.NodesAfterLayout(renderSets.Count + ((long)setCount * (setCount - 1) / 2), context.Limits);
 
 			VennTitleDrawing? titleDrawing = null;
@@ -230,16 +266,16 @@ internal static class VennLayoutStep
 			Dictionary<string, Dictionary<string, string>> styleByKey,
 			double scale)
 		{
-			var removed = new HashSet<string>(StringComparer.Ordinal);
+			var removed = Removed(renderSets);
+			var data = new List<RenderSet>(renderSets.Count);
 			foreach (var set in renderSets)
 			{
-				if (set.Size == 0 && set.Sets.Count == 1)
+				if (!NamesAny(set.Sets, removed))
 				{
-					removed.Add(set.Sets[0]);
+					data.Add(set);
 				}
 			}
 
-			var data = renderSets.Where(set => !set.Sets.Any(removed.Contains)).ToList();
 			var labels = new JsObject<string>();
 			foreach (var datum in data)
 			{
