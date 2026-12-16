@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Text;
 using SplashTheMusical.Conformance;
-using SplashTheMusical.Layout.Dread;
+using SplashTheMusical.Layout.DeathRattleDazzle;
 
-namespace SplashTheMusical.Tests.Layout.Dread;
+namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 
 /// <summary>
 /// The first stages of the layered path, <see cref="DreadBands"/>, <see cref="DreadCycles"/>, <see cref="DreadRanks"/>

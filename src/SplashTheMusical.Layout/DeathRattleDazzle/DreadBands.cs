@@ -1,4 +1,4 @@
-namespace SplashTheMusical.Layout.Dread;
+namespace SplashTheMusical.Layout.DeathRattleDazzle;
 
 /// <summary>
 /// The first stage of the layered path: the outermost group of each node, which the later stages lay out as a band

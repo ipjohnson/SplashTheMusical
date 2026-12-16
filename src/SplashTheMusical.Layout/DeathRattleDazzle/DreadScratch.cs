@@ -1,7 +1,7 @@
-namespace SplashTheMusical.Layout.Dread;
+namespace SplashTheMusical.Layout.DeathRattleDazzle;
 
 /// <summary>
-/// The buffers the dread engine uses again from one layout to the next, among them the <see cref="DreadResult"/> it
+/// The buffers DeathRattleDazzle uses again from one layout to the next, among them the <see cref="DreadResult"/> it
 /// fills. A caller that lays out many graphs passes one instance to each layout, and the result of a layout stays valid
 /// until the next layout starts with the same instance or <see cref="Release"/> is called.
 /// </summary>

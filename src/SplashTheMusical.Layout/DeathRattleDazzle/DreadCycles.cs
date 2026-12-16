@@ -1,4 +1,4 @@
-namespace SplashTheMusical.Layout.Dread;
+namespace SplashTheMusical.Layout.DeathRattleDazzle;
 
 /// <summary>
 /// The layered path's cycle stage: a depth-first walk in declared order turns each edge that closes a cycle, so the

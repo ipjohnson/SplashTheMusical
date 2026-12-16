@@ -1,0 +1,13 @@
+{
+  "units": [
+    {
+      "name": "deathrattledazzle",
+      "folders": ["../../src/SplashTheMusical.Layout/DeathRattleDazzle"]
+    }
+  ],
+  "targets": {
+    "ts": { "out": "../../.artifacts/swim-death-rattle-dazzle/ts" },
+    "dart": { "out": "../../.artifacts/swim-death-rattle-dazzle/dart" },
+    "java": { "out": "../../.artifacts/swim-death-rattle-dazzle/java" }
+  }
+}

@@ -1,6 +1,6 @@
-using SplashTheMusical.Layout.Dread;
+using SplashTheMusical.Layout.DeathRattleDazzle;
 
-namespace SplashTheMusical.Tests.Layout.Dread;
+namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 
 /// <summary>
 /// <see cref="DreadResult"/>: <see cref="DreadResult.Reset"/> makes an empty drawing of the counts whatever it held
@@ -74,7 +74,7 @@ public class DreadResultTests
 	{
 		var thrown = Throws<ArgumentException>(() => new DreadResult().Reset(0, -1, 0));
 
-		thrown.Message.Should().Be("A count of a dread drawing is negative.");
+		thrown.Message.Should().Be("A count of a DeathRattleDazzle drawing is negative.");
 	}
 
 	[VerifyTest]

@@ -1,9 +1,9 @@
-using SplashTheMusical.Layout.Dread;
+using SplashTheMusical.Layout.DeathRattleDazzle;
 
-namespace SplashTheMusical.Tests.Layout.Dread;
+namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 
 /// <summary>
-/// The gate of the research code's <c>Scorer.cs</c>, from ipjohnson/SplashTheMusical#824: the faults a drawing of the dread engine
+/// The gate of the research code's <c>Scorer.cs</c>, from ipjohnson/SplashTheMusical#824: the faults a drawing of DeathRattleDazzle
 /// must not have. Each is a count, and a drawing passes with all at zero. It reads only the finished geometry of a
 /// <see cref="DreadInput"/> and its <see cref="DreadResult"/>, so it judges any drawing.
 /// </summary>

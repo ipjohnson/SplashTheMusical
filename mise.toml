@@ -487,6 +487,6 @@ run = [
   "dotnet format SplashTheMusical.slnx --verify-no-changes --no-restore",
 ]
 
-[tasks.swim-dread]
-description = "Fetch InauguralSwim at the commit of tools/swim/commit.txt and run swim check on src/SplashTheMusical.Layout/Dread alone, failing on any problem"
+[tasks.swim-death-rattle-dazzle]
+description = "Fetch InauguralSwim at the commit of tools/swim/commit.txt and run swim check on src/SplashTheMusical.Layout/DeathRattleDazzle alone, failing on any problem"
 run = "bash tools/swim/check.sh"

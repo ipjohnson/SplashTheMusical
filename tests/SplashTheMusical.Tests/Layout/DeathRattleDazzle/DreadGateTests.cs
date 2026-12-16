@@ -1,4 +1,4 @@
-namespace SplashTheMusical.Tests.Layout.Dread;
+namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 
 /// <summary>
 /// <see cref="DreadGate"/> on drawings made by hand: <see cref="DreadSketch.Clean"/> passes, and each change that makes

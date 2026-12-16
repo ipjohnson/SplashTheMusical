@@ -1,7 +1,7 @@
-namespace SplashTheMusical.Layout.Dread;
+namespace SplashTheMusical.Layout.DeathRattleDazzle;
 
 /// <summary>
-/// The graph the dread engine lays out, as flat arrays with nodes, edges and groups as indexes. It holds sizes and no
+/// The graph DeathRattleDazzle lays out, as flat arrays with nodes, edges and groups as indexes. It holds sizes and no
 /// position.
 /// </summary>
 /// <remarks>
@@ -46,7 +46,7 @@ internal sealed class DreadInput
 	{
 		if (nodes < 0 || edges < 0 || groups < 0 || sameRank < 0 || outlinePoints < 0)
 		{
-			throw new ArgumentException("A count of a dread graph is negative.");
+			throw new ArgumentException("A count of a DeathRattleDazzle graph is negative.");
 		}
 
 		NodeCount = nodes;

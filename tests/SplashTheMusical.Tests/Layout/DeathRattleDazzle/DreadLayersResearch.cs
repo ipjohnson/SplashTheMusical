@@ -1,4 +1,4 @@
-namespace SplashTheMusical.Tests.Layout.Dread;
+namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 
 /// <summary>
 /// What the research code of ipjohnson/SplashTheMusical#824 gives for the graphs of <see cref="DreadLayersTests"/>, at
