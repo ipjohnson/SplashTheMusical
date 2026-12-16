@@ -1,0 +1,4 @@
+data/flowcharts-*.jsonl.gz
+.artifacts/
+bin/
+obj/

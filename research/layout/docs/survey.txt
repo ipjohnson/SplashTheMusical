@@ -1,0 +1,76 @@
+harvest: 32260 distinct flowcharts listed, 15611 repositories, 22531 kept at 3 per repository
+
+accepted flowcharts: 21806   refused or empty: 725   nodes 233081   edges 242161
+
+-- size and class
+nodes  median 8  p90 18  p99 45  max 1495
+edges  median 8  p90 19  p99 51  max 1353
+a chain                       22.9% (4986/21806)
+a star (one hub)               5.5% (1197/21806)
+a forest                      56.2% (12256/21806)
+1 or 2 edges past a forest    26.8% (5853/21806)
+3 to 5 edges past a forest    10.9% (2373/21806)
+more                           6.1% (1324/21806)
+directed acyclic              82.5% (17980/21806)
+  acyclic, no edge over one rank  57.0% (12423/21806)
+planar                        97.0% (21145/21806)
+more than one component       19.3% (4208/21806)
+one directed loop of 3+ nodes is the only cycle   4.7% (1035/21806)  median share of the nodes on it: 0.5
+has a mutual pair a->b, b->a   9.0% (1963/21806)
+direction: {'TB': 14140, 'LR': 7624, 'BT': 15, 'RL': 10, 'none': 17}
+  TB: connected acyclic diagrams 8844, ranks median 5 p90 10, widest rank median 3 p90 6
+  LR: connected acyclic diagrams 5279, ranks median 4 p90 8, widest rank median 2 p90 5
+
+-- what the author wrote by hand (share of diagrams)
+  classDef, style, class or :::         24.2% (5271/21806)
+  & between nodes                       12.7% (2768/21806)
+  a chain statement a --> b --> c        9.3% (2021/21806)
+  direction inside a subgraph            6.3% (1364/21806)
+  linkStyle                              1.1% (242/21806)
+  longer link such as --->               1.0% (217/21806)
+  invisible link ~~~                     0.6% (140/21806)
+
+-- declaration order
+diagrams where every id was found:  99.0% (21585/21806)
+edges from an earlier-declared node to a later one:  85.1% (197859/232490)
+one source node:  60.4% (13035/21585)  and it is declared first:  92.7% (12080/13035)
+cyclic diagrams with an exact minimum: 3619; edges against order are a minimum set:  51.5% (1863/3619)
+
+-- edges
+  solid      226521  against declaration order  13.2% (29934/226521)
+  dotted      13458  against declaration order  33.4% (4494/13458)
+  thick        1096  against declaration order  16.5% (181/1096)
+  invisible    1086  against declaration order   2.0% (22/1086)
+labelled:  29.5% (71320/242161)  two arrows:   1.4% (3289/242161)  end on a group:   2.2% (5324/242161)  parallel:   0.9% (2207/242161)  self loops: 388
+edge label length  median 9  p90 25   node label length  median 18  p90 45   nodes with a line break   0.0% (31/233081)
+first words of edge labels: [('no', 4327), ('yes', 4036), ('r', 1229), ('http', 924), ('https', 702), ('uses', 434), ('read', 415), ('api', 394), ('post', 377), ('get', 348), ('rest', 348), ('reads', 284), ('n', 274), ('s', 247), ('calls', 223), ('depends', 212)]
+
+-- decisions
+diamonds: 9077  with 2+ outs: 8022  all outs labelled:  94.3% (7562/8022)  yes and no:  49.4% (3961/8022)
+other shapes with 2+ outs, all labelled: 9125
+  branch yes   n= 4631  target is a sink  27.2% (1260/4631)  against declaration order   8.4% (390/4627)
+  branch no    n= 5022  target is a sink  35.0% (1758/5022)  against declaration order  12.4% (621/5018)
+  branch other n=32786  target is a sink  37.2% (12190/32786)  against declaration order  18.3% (5963/32617)
+  branch none  n= 1298  target is a sink  32.9% (427/1298)  against declaration order   6.4% (82/1280)
+yes/no pairs: 4270  more past yes 1618  more past no 1309
+
+-- fans
+nodes with 3+ outs: 16142  one label or none:  68.2% (11001/16142)  every target a sink:  26.4% (4265/16142)   nodes with 3+ ins: 10322
+
+-- shape by role
+  rect      n=200716  source   23%  inner   49%  sink   27%
+  diam      n=  9077  source    2%  inner   96%  sink    2%
+  cyl       n=  6798  source   10%  inner   24%  sink   65%
+  rounded   n=  5853  source   20%  inner   53%  sink   27%
+  stadium   n=  4969  source   39%  inner   21%  sink   39%
+  circle    n=  2650  source   31%  inner   38%  sink   32%
+  hex       n=   845  source   21%  inner   53%  sink   26%
+  lean-r    n=   653  source   27%  inner   50%  sink   23%
+  fr-rect   n=   644  source   18%  inner   54%  sink   28%
+
+-- groups
+diagrams with groups:  37.2% (8117/21806)
+top-level groups  median 3  p90 5   nested (depth 2+):  16.1% (1310/8117)
+every node is in a group:  58.8% (4772/8117)
+edges: inside one top group  48.3% (50237/103931)  across a border  45.4% (47184/103931)  outside all groups   6.3% (6510/103931)
+with 2+ connected top groups: 4674  the groups form no cycle:  76.7% (3587/4674)  and form chains:  46.7% (2185/4674)
