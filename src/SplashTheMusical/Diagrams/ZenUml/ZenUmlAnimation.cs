@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -28,7 +27,12 @@ internal static class ZenUmlAnimation
 		}
 
 		var sent = ZenUmlLayoutStep.Sent(document, default);
-		var labels = elements.ToDictionary(e => e.Element.Id, e => e.Label, StringComparer.Ordinal);
+		var labels = new Dictionary<string, string>(StringComparer.Ordinal);
+		foreach (var element in elements)
+		{
+			labels.Add(element.Element.Id, element.Label);
+		}
+
 		var activations = new List<ScopeElement>();
 		for (var i = 0; i < sent.Count; i++)
 		{

@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/treeView/renderer.ts
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.XyChart;
@@ -120,7 +119,16 @@ internal static class TreeViewLayoutStep
 			}
 		}
 
-		var descriptionX = rows.Max(r => r.LabelRight) + DescriptionGap;
+		var labelRight = rows[0].LabelRight;
+		for (var i = 1; i < rows.Count; i++)
+		{
+			if (rows[i].LabelRight > labelRight || double.IsNaN(labelRight))
+			{
+				labelRight = rows[i].LabelRight;
+			}
+		}
+
+		var descriptionX = labelRight + DescriptionGap;
 		var descriptionFont = new FontSpec(family, fontSize, 400, FontStyle.Italic);
 		foreach (var row in rows)
 		{

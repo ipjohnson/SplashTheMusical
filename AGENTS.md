@@ -79,6 +79,8 @@ These come from sections 3 and 6 of the plan. The build and the tests enforce wh
   single-file warnings are errors.
 - No regex. Parsers lex spans in one pass and do not split the source into line strings.
 - No reflection, no `dynamic`, no `Activator` and no runtime code generation.
+- No LINQ in the core, the layout project or Sugiyama, because InauguralSwim transpiles them and refuses it. Each removes
+  the implicit `System.Linq` using, and no source of theirs names `System.Linq`. `LinqSubsetTests` fails on one that does.
 - No global mutable state. Lookup tables are static read-only data, and diagram modules are listed explicitly.
   A cache object that holds only results of pure functions of immutable inputs, and publishes each entry atomically,
   is one of the two allowed forms of shared mutable state, as `MermaidStyleCache` and `ConfigSite` are. The other is a

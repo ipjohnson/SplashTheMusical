@@ -1,5 +1,4 @@
 // Upstream: @zenuml/core 3.50.1 src/svg/renderToSvg.ts and src/svg/components/*.ts
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
@@ -64,7 +63,12 @@ internal static class ZenUmlRenderer
 			svg.EndLayer();
 		}
 
-		var created = new HashSet<string>(layout.Creations.Select(c => c.Participant.Name), StringComparer.Ordinal);
+		var created = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var creation in layout.Creations)
+		{
+			created.Add(creation.Participant.Name);
+		}
+
 		foreach (var p in layout.Participants)
 		{
 			checkpoint.Check();
@@ -176,7 +180,7 @@ internal static class ZenUmlRenderer
 			svg.EndElement();
 		}
 
-		if (messages is not null && Enumerable.Range(0, layout.Sent.Count).Any(i => messages.DrawsTokens(ZenUmlAnimation.MessageId(i))))
+		if (messages is not null && DrawsAny(messages, layout.Sent.Count))
 		{
 			svg.StartElement("g");
 			svg.WriteAttribute("class", "stm-tokens");
@@ -787,5 +791,18 @@ internal static class ZenUmlRenderer
 		}
 
 		svg.EndElement();
+	}
+
+	private static bool DrawsAny(MessageDrawing messages, int sent)
+	{
+		for (var i = 0; i < sent; i++)
+		{
+			if (messages.DrawsTokens(ZenUmlAnimation.MessageId(i)))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 }

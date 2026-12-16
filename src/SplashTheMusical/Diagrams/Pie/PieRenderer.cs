@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/pie/pieRenderer.ts
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
@@ -114,7 +113,7 @@ internal static class PieRenderer
 		}
 
 		svg.EndElement();
-		if (states is not null && Enumerable.Range(0, layout.Slices.Count).Any(i => states.Draws(PieAnimation.SliceId(i))))
+		if (states is not null && DrawsAny(states, layout.Slices.Count))
 		{
 			svg.StartElement("g");
 			svg.WriteAttribute("class", "stm-states");
@@ -126,5 +125,18 @@ internal static class PieRenderer
 
 			svg.EndElement();
 		}
+	}
+
+	private static bool DrawsAny(StateDrawing states, int slices)
+	{
+		for (var i = 0; i < slices; i++)
+		{
+			if (states.Draws(PieAnimation.SliceId(i)))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 }

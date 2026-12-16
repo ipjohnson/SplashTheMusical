@@ -1,5 +1,3 @@
-using System.Linq;
-
 namespace SplashTheMusical.Diagrams.Requirement;
 
 /// <summary>
@@ -161,13 +159,16 @@ internal sealed class RequirementDb
 				styleClass.Styles.Add(style);
 			}
 
-			foreach (var node in Requirements.Concat(Elements))
+			foreach (var nodes in (List<RequirementDbNode>[])[Requirements, Elements])
 			{
-				if (node.Classes.Contains(id, StringComparer.Ordinal))
+				foreach (var node in nodes)
 				{
-					foreach (var style in styles)
+					if (node.Classes.Contains(id))
 					{
-						node.CssStyles.AddRange(style.Split(','));
+						foreach (var style in styles)
+						{
+							node.CssStyles.AddRange(style.Split(','));
+						}
 					}
 				}
 			}

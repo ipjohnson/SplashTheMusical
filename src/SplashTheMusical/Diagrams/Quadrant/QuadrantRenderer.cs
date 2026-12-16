@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/quadrant-chart/quadrantRenderer.ts
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
@@ -116,7 +115,7 @@ internal static class QuadrantRenderer
 
 		svg.EndElement();
 		svg.EndElement();
-		if (states is not null && Enumerable.Range(0, layout.Points.Count).Any(i => states.Draws(QuadrantAnimation.DrawnId(layout, i))))
+		if (states is not null && DrawsAny(states, layout))
 		{
 			svg.StartElement("g");
 			svg.WriteAttribute("class", "stm-states");
@@ -150,5 +149,18 @@ internal static class QuadrantRenderer
 		{
 			svg.WriteAttribute(name, value);
 		}
+	}
+
+	private static bool DrawsAny(StateDrawing states, QuadrantLayout layout)
+	{
+		for (var i = 0; i < layout.Points.Count; i++)
+		{
+			if (states.Draws(QuadrantAnimation.DrawnId(layout, i)))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 }

@@ -395,6 +395,9 @@ native AOT and runs it.
 - The code has no reflection, no `dynamic`, no `Activator`, no runtime code generation and no `Regex` built at run
   time.
 - Lookup tables are static data. Diagram modules are listed explicitly.
+- The core, the layout project and Sugiyama use no LINQ, because InauguralSwim transpiles them and refuses it. Each
+  removes the implicit `System.Linq` using, and no source of theirs names `System.Linq`. `LinqSubsetTests` fails on one
+  that does.
 - CI publishes `SplashTheMusical.Cli` and the conformance runner with `PublishAot` on Linux, macOS and Windows. ILC
   warnings fail the build.
 - The native conformance runner executes L0 to L3 on the whole corpus. AOT is therefore proven by the same cases as

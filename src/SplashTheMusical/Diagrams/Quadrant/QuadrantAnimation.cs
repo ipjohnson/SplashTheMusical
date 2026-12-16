@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -29,8 +28,13 @@ internal static class QuadrantAnimation
 	{
 		var elements = new List<(string, ScopeElement)>();
 		var places = new List<(ScopeElement Point, double X, double Y)>();
-		foreach (var point in document.Statements.OfType<QuadrantPoint>())
+		foreach (var statement in document.Statements)
 		{
+			if (statement is not QuadrantPoint point)
+			{
+				continue;
+			}
+
 			var element = new ScopeElement(new AnimationElement(PointId(elements.Count), AnimationElementKind.Node), null, point.Text.Trim(), null, null, point.ClassName is { } name ? [name] : [])
 			{
 				Pull = Corner,
@@ -50,8 +54,26 @@ internal static class QuadrantAnimation
 			}
 
 			double Distance((ScopeElement, double X, double Y) p) => Math.Pow(p.X - cornerX, 2) + Math.Pow(p.Y - cornerY, 2);
-			var least = places.Min(Distance);
-			return [.. places.Where(p => Distance(p) == least).Select(p => p.Point)];
+			var least = Distance(places[0]);
+			for (var i = 1; i < places.Count; i++)
+			{
+				var distance = Distance(places[i]);
+				if (distance < least || double.IsNaN(distance))
+				{
+					least = distance;
+				}
+			}
+
+			var nearest = new List<ScopeElement>();
+			foreach (var place in places)
+			{
+				if (Distance(place) == least)
+				{
+					nearest.Add(place.Point);
+				}
+			}
+
+			return nearest;
 		}
 
 		return AnimationScope.Numbered("quadrant chart", "point", Hint, elements, lowest: Nearest(0, 0), biggest: Nearest(1, 1));
