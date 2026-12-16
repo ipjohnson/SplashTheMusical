@@ -269,6 +269,8 @@ cascade and inheritance are CSS's.
 ### Properties
 
 Every box is a flex container, and its default is a column. A box sizes as `box-sizing: border-box`.
+These defaults sit below every rule of the preset and of the source, as a browser's own stylesheet does, so `.row`
+alone makes a box a row.
 
 | Group | Properties | Values |
 |---|---|---|
@@ -507,6 +509,9 @@ The engine's design is a document of its own.
 7. **`in` beside the state classes.** They are two ways to hide an element. Is the short form worth the second way?
 8. **Auto margins.** `margin-left: auto` is the usual way to push a flex item to the far side. `.spacer` covers it
    here. Should the subset take auto margins too?
+9. **A positioned box and the canvas's height.** A dialog is positioned, so it adds nothing to its state's height.
+   In the example it fits with 24 px to spare. Does the canvas grow to hold a positioned box, or is a cut one a
+   warning?
 
 ## Sources
 
