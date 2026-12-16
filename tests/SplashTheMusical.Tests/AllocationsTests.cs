@@ -69,7 +69,10 @@ public class AllocationsTests
 	public void MeasuresTheSameBytesWhileAnotherThreadStartsBackgroundCollections()
 	{
 		using var stop = new CancellationTokenSource();
-		var load = Enumerable.Range(0, 4).Select(_ => new Thread(() =>
+		// The load threads use up the region's budget in a few milliseconds. When they hold every core, the scheduler can
+		// keep the measuring thread off a core for that long, and the load ends each region before the call is measured.
+		var threads = Math.Clamp(Environment.ProcessorCount - 1, 1, 4);
+		var load = Enumerable.Range(0, threads).Select(_ => new Thread(() =>
 		{
 			// A live set the background collections mark for a while, and arrays on the large object heap that start them.
 			var kept = new object[10_000];
@@ -79,7 +82,8 @@ public class AllocationsTests
 			}
 
 			GC.KeepAlive(kept);
-		})).ToList();
+		})
+		{ Priority = ThreadPriority.Lowest }).ToList();
 		load.ForEach(thread => thread.Start());
 		try
 		{
