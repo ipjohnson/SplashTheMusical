@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using System.Text;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Rendering;
@@ -320,12 +319,33 @@ internal sealed class AnimationStylesheet
 	{
 		var timing = Timing(autoplay);
 		var index = 0;
-		var elements = scope.Elements.Select(e => e.Element)
-			.Concat((states?.Overlays ?? []).Select(o => new AnimationElement(o.Id, AnimationElementKind.Overlay)))
-			.Concat((messages?.Overlays ?? []).Select(o => new AnimationElement(o.Id, AnimationElementKind.Overlay)));
+		var elements = new List<AnimationElement>(scope.Elements.Count);
+		foreach (var element in scope.Elements)
+		{
+			elements.Add(element.Element);
+		}
+
+		foreach (var overlay in states?.Overlays ?? [])
+		{
+			elements.Add(new AnimationElement(overlay.Id, AnimationElementKind.Overlay));
+		}
+
+		foreach (var overlay in messages?.Overlays ?? [])
+		{
+			elements.Add(new AnimationElement(overlay.Id, AnimationElementKind.Overlay));
+		}
+
 		foreach (var element in elements)
 		{
-			var tracks = animation.Tracks.Where(t => t.Elements.Contains(element)).ToList();
+			var tracks = new List<AnimationTrack>();
+			foreach (var track in animation.Tracks)
+			{
+				if (Holds(track.Elements, element))
+				{
+					tracks.Add(track);
+				}
+			}
+
 			if (tracks.Count == 0)
 			{
 				continue;
@@ -338,7 +358,15 @@ internal sealed class AnimationStylesheet
 			var paint = new List<string>();
 			foreach (var property in Enum.GetValues<AnimationProperty>())
 			{
-				var keyed = tracks.Where(t => t.Property == property && property != AnimationProperty.Travel).ToList();
+				var keyed = new List<AnimationTrack>();
+				foreach (var track in tracks)
+				{
+					if (track.Property == property && property != AnimationProperty.Travel)
+					{
+						keyed.Add(track);
+					}
+				}
+
 				if (keyed.Count == 0 || Keyframes(Keys(keyed, property, target)) is not { } name)
 				{
 					continue;
@@ -364,9 +392,12 @@ internal sealed class AnimationStylesheet
 			}
 
 			var travels = 0;
-			foreach (var track in tracks.Where(t => t.Property == AnimationProperty.Travel))
+			foreach (var track in tracks)
 			{
-				AddTravel(element.Id, cls, travels++, track.Travel!, track.Reversed.Contains(element), target, timing);
+				if (track.Property == AnimationProperty.Travel)
+				{
+					AddTravel(element.Id, cls, travels++, track.Travel!, Holds(track.Reversed, element), target, timing);
+				}
 			}
 
 			var transforms = tracks.Exists(t => t.Property is AnimationProperty.Translate or AnimationProperty.Scale);
@@ -417,7 +448,26 @@ internal sealed class AnimationStylesheet
 			AnimationElementKind.Activation => [">g>rect", ">rect"],
 			_ => [">[data-et=\"message\"]", ">g>.message-line", ">g>.return-line"],
 		};
-		return [.. selectors.Select(s => CssSelector.Parse("." + cls + s))];
+		var parsed = new CssSelector[selectors.Length];
+		for (var i = 0; i < selectors.Length; i++)
+		{
+			parsed[i] = CssSelector.Parse("." + cls + selectors[i]);
+		}
+
+		return parsed;
+	}
+
+	private static bool Holds(IReadOnlyList<AnimationElement> elements, AnimationElement element)
+	{
+		for (var i = 0; i < elements.Count; i++)
+		{
+			if (elements[i] == element)
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/// <summary>
@@ -540,8 +590,15 @@ internal sealed class AnimationStylesheet
 	/// </summary>
 	private static List<Key> Keys(List<AnimationTrack> tracks, AnimationProperty property, AnimationTarget target)
 	{
+		var order = new List<(AnimationTrack Track, int Index)>(tracks.Count);
+		for (var i = 0; i < tracks.Count; i++)
+		{
+			order.Add((tracks[i], i));
+		}
+
+		order.Sort((a, b) => a.Track.Begin != b.Track.Begin ? a.Track.Begin.CompareTo(b.Track.Begin) : a.Index.CompareTo(b.Index));
 		var keys = new List<Key>();
-		foreach (var track in tracks.OrderBy(t => t.Begin))
+		foreach (var (track, _) in order)
 		{
 			for (var i = 0; i < track.Keyframes.Count; i++)
 			{
@@ -571,12 +628,32 @@ internal sealed class AnimationStylesheet
 			(AnimationProperty.StrokeWidth, AnimationNumber number) => [CssDeclaration.FromTheme("stroke-width", Number(number.Value) + "px")],
 			(AnimationProperty.Dash, AnimationDash dash) =>
 			[
-				CssDeclaration.FromTheme("stroke-dasharray", string.Join(',', dash.Pattern.Select(d => Number(d)))),
+				CssDeclaration.FromTheme("stroke-dasharray", DashArray(dash.Pattern)),
 				CssDeclaration.FromTheme("stroke-dashoffset", Number(dash.Offset)),
 			],
 			_ => [],
 		};
-		return [.. declarations.OfType<CssDeclaration>()];
+		var kept = new List<CssDeclaration>(declarations.Length);
+		foreach (var declaration in declarations)
+		{
+			if (declaration is not null)
+			{
+				kept.Add(declaration);
+			}
+		}
+
+		return [.. kept];
+	}
+
+	private static string DashArray(IReadOnlyList<double> pattern)
+	{
+		var numbers = new string[pattern.Count];
+		for (var i = 0; i < numbers.Length; i++)
+		{
+			numbers[i] = Number(pattern[i]);
+		}
+
+		return string.Join(',', numbers);
 	}
 
 	// inherit is the element's own paint, which the layout gives, because a keyframe of inherit would take the parent's.

@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Text;
@@ -78,7 +77,17 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 	public void WriteBehind(SvgWriter svg, string ownerId, double cx, double cy, double width, double height)
 	{
 		var paint = roles.Node;
-		foreach (var overlay in states.Of(ownerId).Where(o => o.Kind == StateOverlayKind.Replica && (all || o.ShownAtEnd)).OrderByDescending(o => o.Slot))
+		var replicas = new List<(StateOverlay Overlay, int Index)>();
+		foreach (var overlay in states.Of(ownerId))
+		{
+			if (overlay.Kind == StateOverlayKind.Replica && (all || overlay.ShownAtEnd))
+			{
+				replicas.Add((overlay, replicas.Count));
+			}
+		}
+
+		replicas.Sort((a, b) => a.Overlay.Slot != b.Overlay.Slot ? b.Overlay.Slot.CompareTo(a.Overlay.Slot) : a.Index.CompareTo(b.Index));
+		foreach (var (overlay, _) in replicas)
 		{
 			Begin(svg, overlay);
 			svg.StartElement(SvgName.Rect);
@@ -105,8 +114,8 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 		var overlays = states.Of(ownerId);
 		var top = cy - (height / 2);
 		var bottom = cy + (height / 2);
-		var ring = overlays.Any(o => o.Kind == StateOverlayKind.Ring);
-		var meter = overlays.Any(o => o.Kind == StateOverlayKind.Meter);
+		var ring = Has(overlays, StateOverlayKind.Ring);
+		var meter = Has(overlays, StateOverlayKind.Meter);
 		foreach (var kind in (StateOverlayKind[])[StateOverlayKind.Ghost, StateOverlayKind.Ring, StateOverlayKind.Meter, StateOverlayKind.Slot, StateOverlayKind.Badge, StateOverlayKind.Count, StateOverlayKind.Replicas])
 		{
 			foreach (var overlay in overlays)
@@ -225,6 +234,19 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 				End(svg, overlay);
 			}
 		}
+	}
+
+	private static bool Has(IReadOnlyList<StateOverlay> overlays, StateOverlayKind kind)
+	{
+		foreach (var overlay in overlays)
+		{
+			if (overlay.Kind == kind)
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private void WriteCut(SvgWriter svg, double x, double y)

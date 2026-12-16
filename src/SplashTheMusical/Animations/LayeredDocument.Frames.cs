@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using System.Text;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Rendering;
@@ -135,7 +134,12 @@ internal sealed partial class LayeredDocument
 			return tag;
 		}
 
-		var box = parts.Select(p => double.Parse(p, NumberStyles.Float, CultureInfo.InvariantCulture)).ToArray();
+		var box = new double[parts.Length];
+		for (var i = 0; i < parts.Length; i++)
+		{
+			box[i] = double.Parse(parts[i], NumberStyles.Float, CultureInfo.InvariantCulture);
+		}
+
 		var moved = $"{Number((box[0] - view.X) / view.Scale)} {Number((box[1] - view.Y) / view.Scale)} {Number(box[2] / view.Scale)} {Number(box[3] / view.Scale)}";
 		return tag[..start] + moved + tag[end..];
 	}
@@ -180,7 +184,7 @@ internal sealed partial class LayeredDocument
 				if (showsDot || showsHighlight)
 				{
 					var progress = Ease(travel.Ease, (time - begin).Ticks / (double)travel.Duration.Ticks);
-					state.Marks.Add((travel, showsDot, showsHighlight, progress, track.Reversed.Any(e => e.Id == layer.Id)));
+					state.Marks.Add((travel, showsDot, showsHighlight, progress, Reverses(track, layer)));
 				}
 			}
 		}
@@ -294,12 +298,23 @@ internal sealed partial class LayeredDocument
 			b.IsInherit ? layer.OwnColor(property) : b.Value,
 			p)),
 		(AnimationDash a, AnimationDash b) when a.Pattern.Count == b.Pattern.Count =>
-			new AnimationDash([.. a.Pattern.Zip(b.Pattern, (x, y) => Lerp(x, y, p))], Lerp(a.Offset, b.Offset, p)),
+			new AnimationDash(LerpPattern(a.Pattern, b.Pattern, p), Lerp(a.Offset, b.Offset, p)),
 		(AnimationDash a, AnimationDash b) => new AnimationDash(p < 0.5 ? a.Pattern : b.Pattern, Lerp(a.Offset, b.Offset, p)),
 		_ => p < 0.5 ? from : to,
 	};
 
 	private static double Lerp(double a, double b, double p) => a + ((b - a) * p);
+
+	private static double[] LerpPattern(IReadOnlyList<double> a, IReadOnlyList<double> b, double p)
+	{
+		var pattern = new double[a.Count];
+		for (var i = 0; i < pattern.Length; i++)
+		{
+			pattern[i] = Lerp(a[i], b[i], p);
+		}
+
+		return pattern;
+	}
 
 	private static string LerpColor(string from, string to, double p)
 	{

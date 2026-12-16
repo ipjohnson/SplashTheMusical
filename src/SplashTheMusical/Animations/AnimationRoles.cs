@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Themes;
 
@@ -81,7 +80,13 @@ internal sealed class AnimationRoles
 		var colors = (look as ILookRoles)?.Roles ?? (dark ? Brighter(Light) : Light);
 		var text = Opaque(Variable(themeVariables, "primaryTextColor") ?? Variable(themeVariables, "textColor"), dark ? SchemeColor.White : SchemeColor.Black);
 		var line = Opaque(Variable(themeVariables, "lineColor"), text);
-		RolePaint[] roles = [.. new[] { colors.Ok, colors.Fail, colors.Warn, colors.Info }.Select(c => Paint(Opaque(c, text), background))];
+		RolePaint[] roles =
+		[
+			Paint(Opaque(colors.Ok, text), background),
+			Paint(Opaque(colors.Fail, text), background),
+			Paint(Opaque(colors.Warn, text), background),
+			Paint(Opaque(colors.Info, text), background),
+		];
 		var neutral = new RolePaint(background.Hex, SchemeColor.Readable(text, [background], TextContrast).Hex);
 		var fill = Opaque(Variable(themeVariables, "mainBkg") ?? Variable(themeVariables, "primaryColor"), background);
 		var outline = Opaque(Variable(themeVariables, "nodeBorder") ?? Variable(themeVariables, "primaryBorderColor"), line);
