@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/diagrams/git/gitGraphRenderer.ts
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering;
 
@@ -93,7 +92,7 @@ internal static class GitRenderer
 		}
 
 		svg.EndElement();
-		if (states is not null && layout.Commits.Any(c => states.DrawsBehind(c.Id)))
+		if (states is not null && AnyCommit(layout, states.DrawsBehind))
 		{
 			svg.StartElement(SvgName.G);
 			svg.WriteAttribute(SvgName.Class, "stm-replicas");
@@ -133,7 +132,7 @@ internal static class GitRenderer
 
 		svg.EndElement();
 		WriteStates(svg, layout, states);
-		if (messages is not null && layout.Arrows.Any(a => messages.DrawsTokens(GitAnimation.ArrowId(a.From, a.To))))
+		if (messages is not null && AnyArrow(layout, messages.DrawsTokens))
 		{
 			svg.StartElement(SvgName.G);
 			svg.WriteAttribute(SvgName.Class, "stm-tokens");
@@ -154,6 +153,32 @@ internal static class GitRenderer
 			svg.WriteText(title.Text);
 			svg.EndElement();
 		}
+	}
+
+	private static bool AnyCommit(GitLayout layout, Func<string, bool> test)
+	{
+		foreach (var commit in layout.Commits)
+		{
+			if (test(commit.Id))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static bool AnyArrow(GitLayout layout, Func<string, bool> test)
+	{
+		foreach (var arrow in layout.Arrows)
+		{
+			if (test(GitAnimation.ArrowId(arrow.From, arrow.To)))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private static void Group(SvgWriter svg, string cls)
@@ -201,7 +226,7 @@ internal static class GitRenderer
 	// The state actions' drawings on the commits, after every commit, so no label is drawn over them.
 	private static void WriteStates(SvgWriter svg, GitLayout layout, StateDrawing? states)
 	{
-		if (states is null || !layout.Commits.Any(c => states.Draws(c.Id)))
+		if (states is null || !AnyCommit(layout, states.Draws))
 		{
 			return;
 		}

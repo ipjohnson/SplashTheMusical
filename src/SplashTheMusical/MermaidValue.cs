@@ -1,4 +1,3 @@
-using System.Linq;
 
 namespace SplashTheMusical;
 
@@ -106,7 +105,20 @@ public sealed class MermaidValue : IEquatable<MermaidValue>
 			case MermaidValueKind.String:
 				return string.Equals(_string, other._string, StringComparison.Ordinal);
 			case MermaidValueKind.Sequence:
-				return _items!.SequenceEqual(other._items!);
+				if (_items!.Count != other._items!.Count)
+				{
+					return false;
+				}
+
+				for (var i = 0; i < _items.Count; i++)
+				{
+					if (!_items[i].Equals(other._items[i]))
+					{
+						return false;
+					}
+				}
+
+				return true;
 			case MermaidValueKind.Mapping:
 				if (_entries!.Count != other._entries!.Count)
 				{

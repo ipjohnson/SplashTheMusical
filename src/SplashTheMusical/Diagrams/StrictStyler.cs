@@ -1,4 +1,3 @@
-using System.Linq;
 
 namespace SplashTheMusical.Diagrams;
 
@@ -36,7 +35,23 @@ internal sealed class StrictStyler
 	}
 
 	/// <summary>Whether a diagram may give an element the class <paramref name="className"/>.</summary>
-	public bool Allows(string className) => _policy.AllowedClasses.Contains(className);
+	public bool Allows(string className)
+	{
+		if (_policy.AllowedClasses is ICollection<string> collection)
+		{
+			return collection.Contains(className);
+		}
+
+		foreach (var allowed in _policy.AllowedClasses)
+		{
+			if (string.Equals(allowed, className, StringComparison.Ordinal))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
 
 	/// <summary>Reports <paramref name="item"/>, such as <c>classDef hot</c>, or refuses the diagram for it.</summary>
 	/// <exception cref="MermaidParseException">The mode is <see cref="StrictStylingMode.Refuse"/>.</exception>
@@ -110,7 +125,11 @@ internal sealed class StrictStyler
 				var item = Strip(value.Items[i], path);
 				if (items is null && !ReferenceEquals(item, value.Items[i]))
 				{
-					items = [.. value.Items.Take(i)];
+					items = new List<MermaidValue>(value.Items.Count);
+					for (var j = 0; j < i; j++)
+					{
+						items.Add(value.Items[j]);
+					}
 				}
 
 				items?.Add(item);
@@ -154,8 +173,13 @@ internal sealed class StrictStyler
 	private static OrderedDictionary<string, MermaidValue> Prefix(MermaidValue mapping, int count)
 	{
 		var entries = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal);
-		foreach (var (key, item) in mapping.Entries.Take(count))
+		foreach (var (key, item) in mapping.Entries)
 		{
+			if (entries.Count == count)
+			{
+				break;
+			}
+
 			entries.Add(key, item);
 		}
 

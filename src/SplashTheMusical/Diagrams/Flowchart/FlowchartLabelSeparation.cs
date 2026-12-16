@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Runtime.InteropServices;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
@@ -83,9 +82,27 @@ internal static class FlowchartLabelSeparation
 		var bestAcross = 0;
 		foreach (var loopsFirst in (ReadOnlySpan<bool>)[false, true])
 		{
-			var order = Enumerable.Range(0, labels.Count).OrderBy(i => labels[i].Terminal >= 0 ? 2 : labels[i].Loop == loopsFirst ? 0 : 1).ToList();
+			var keyed = new List<(int Key, int Index)>(labels.Count);
+			for (var i = 0; i < labels.Count; i++)
+			{
+				keyed.Add((labels[i].Terminal >= 0 ? 2 : labels[i].Loop == loopsFirst ? 0 : 1, i));
+			}
+
+			keyed.Sort((a, b) => a.Key != b.Key ? a.Key.CompareTo(b.Key) : a.Index.CompareTo(b.Index));
+			var order = new List<int>(keyed.Count);
+			foreach (var (_, index) in keyed)
+			{
+				order.Add(index);
+			}
+
 			var placed = new List<ShapeBounds>(fixedBoxes);
-			var waiting = order.Select(i => Box(labels[i].X, labels[i].Y, labels[i].Width, labels[i].Height)).ToArray();
+			var waiting = new ShapeBounds[order.Count];
+			for (var k = 0; k < order.Count; k++)
+			{
+				var label = labels[order[k]];
+				waiting[k] = Box(label.X, label.Y, label.Width, label.Height);
+			}
+
 			var at = new (double X, double Y)[labels.Count];
 			var across = 0;
 			for (var k = 0; k < order.Count; k++)

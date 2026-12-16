@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Themes;
 
 namespace SplashTheMusical.Rendering;
@@ -868,7 +867,18 @@ internal sealed class AttributeStyles
 			}
 		}
 
-		return parts.Length == 0 || dashes.Sum() == 0 ? null : dashes;
+		return parts.Length == 0 || Sum(dashes) == 0 ? null : dashes;
+	}
+
+	private static double Sum(double[] values)
+	{
+		var sum = 0.0;
+		foreach (var value in values)
+		{
+			sum += value;
+		}
+
+		return sum;
 	}
 
 	/// <summary>
@@ -893,7 +903,7 @@ internal sealed class AttributeStyles
 			return "none";
 		}
 
-		var total = dashes.Sum();
+		var total = Sum(dashes);
 		var start = ((offset % total) + total) % total;
 		var lengths = new List<double>(dashes.Length + 2);
 		if (start == 0)
@@ -930,7 +940,13 @@ internal sealed class AttributeStyles
 			}
 		}
 
-		return string.Join(',', lengths.Select(CssText.Number));
+		var numbers = new string[lengths.Count];
+		for (var i = 0; i < lengths.Count; i++)
+		{
+			numbers[i] = CssText.Number(lengths[i]);
+		}
+
+		return string.Join(',', numbers);
 	}
 
 	private static Property? PropertyOf(string name) => name switch

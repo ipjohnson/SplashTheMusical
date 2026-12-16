@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 
 namespace SplashTheMusical.Config;
 
@@ -45,7 +44,13 @@ internal static class ConfigValues
 	{
 		if (value is not null)
 		{
-			entries[key] = MermaidValue.FromItems([.. value.Select(MermaidValue.FromString)]);
+			var items = new List<MermaidValue>(value.Count);
+			foreach (var item in value)
+			{
+				items.Add(MermaidValue.FromString(item));
+			}
+
+			entries[key] = MermaidValue.FromItems(items);
 		}
 	}
 

@@ -1,7 +1,6 @@
 using System.Buffers;
 using System.Collections.Frozen;
 using System.Collections.ObjectModel;
-using System.Linq;
 using System.Text;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
@@ -108,7 +107,7 @@ public sealed partial class Mermaid : IMermaid
 		_options = options ?? MermaidOptions.Default;
 		_addedModules = modules is null ? [] : [.. modules];
 		var byType = new Dictionary<string, IDiagramModule>(StringComparer.Ordinal);
-		foreach (var module in CoreModules.Concat(_addedModules))
+		foreach (var module in (IDiagramModule[])[.. CoreModules, .. _addedModules])
 		{
 			ArgumentNullException.ThrowIfNull(module, nameof(modules));
 			byType[module.DiagramType] = module;
@@ -121,7 +120,7 @@ public sealed partial class Mermaid : IMermaid
 		_themes = themes ?? MermaidThemes.Default;
 		_siteConfig = WithLockedKeys(_options.SiteConfig, _options.LockedKeys);
 		var byName = new Dictionary<string, ResolvedLook>(StringComparer.Ordinal);
-		foreach (var look in looks is null ? CoreLooks : CoreLooks.Concat(looks))
+		foreach (var look in looks is null ? CoreLooks : (IDiagramLook[])[.. CoreLooks, .. looks])
 		{
 			ArgumentNullException.ThrowIfNull(look, nameof(looks));
 			byName[look.Name] = new ResolvedLook(look, _themes, _siteConfig);
@@ -593,7 +592,7 @@ public sealed partial class Mermaid : IMermaid
 			: null;
 		context.Animation = animation;
 		context.Scaled = (animation is not null || capture is not null) && lowered is not null
-			? lowered.Tracks.Where(t => t.Property == AnimationProperty.Scale).SelectMany(t => t.Elements).Select(e => e.Id).ToHashSet(StringComparer.Ordinal)
+			? ScaledIds(lowered)
 			: null;
 		if (states is not null && roles is not null)
 		{
@@ -854,8 +853,31 @@ public sealed partial class Mermaid : IMermaid
 		var entries = siteConfig is { Kind: MermaidValueKind.Mapping }
 			? new OrderedDictionary<string, MermaidValue>(siteConfig.Entries, StringComparer.Ordinal)
 			: new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal);
-		entries["secure"] = MermaidValue.FromItems([.. lockedKeys.Select(MermaidValue.FromString)]);
+		var secure = new List<MermaidValue>(lockedKeys.Count);
+		foreach (var key in lockedKeys)
+		{
+			secure.Add(MermaidValue.FromString(key));
+		}
+
+		entries["secure"] = MermaidValue.FromItems(secure);
 		return MermaidValue.FromEntries(entries);
+	}
+
+	private static HashSet<string> ScaledIds(DiagramAnimation animation)
+	{
+		var ids = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var track in animation.Tracks)
+		{
+			if (track.Property == AnimationProperty.Scale)
+			{
+				foreach (var element in track.Elements)
+				{
+					ids.Add(element.Id);
+				}
+			}
+		}
+
+		return ids;
 	}
 
 	private static MermaidDiagnostic Error(string message, ReadOnlySpan<char> source, int offset)

@@ -1,4 +1,3 @@
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Layout.Paths;
@@ -66,7 +65,14 @@ public sealed class FlowchartLayout : DiagramLayout
 		var edges = new List<(FlowchartEdgeDrawing Edge, double Dx, double Dy)>();
 		Collect(root, 0, 0, boxes, edges);
 		var used = new Dictionary<string, int>(StringComparer.Ordinal);
-		foreach (var (edge, dx, dy) in edges.OrderBy(e => e.Edge.Index))
+		var sorted = new List<(FlowchartEdgeDrawing Edge, double Dx, double Dy, int At)>(edges.Count);
+		for (var i = 0; i < edges.Count; i++)
+		{
+			sorted.Add((edges[i].Edge, edges[i].Dx, edges[i].Dy, i));
+		}
+
+		sorted.Sort((a, b) => a.Edge.Index != b.Edge.Index ? a.Edge.Index.CompareTo(b.Edge.Index) : a.At.CompareTo(b.At));
+		foreach (var (edge, dx, dy, _) in sorted)
 		{
 			if (!selfLoopSegments && edge.Id.Contains("-cyclic-special-", StringComparison.Ordinal))
 			{
@@ -390,7 +396,7 @@ internal sealed class FlowchartDrawing
 				var box = terminal.Label;
 				var x = terminal.X - (box.Width / 2);
 				var y = terminal.Y - (box.Height / 2);
-				var width = box.Html ? Math.Max(box.Lines.Sum(line => line.Sum(run => run.Text.Length)) * 9, box.Width) : box.Width;
+				var width = box.Html ? Math.Max(TextLength(box.Lines) * 9, box.Width) : box.Width;
 				bounds = bounds.Union(new ShapeBounds(x, y, x + width, y + box.Height));
 			}
 		}
@@ -402,6 +408,20 @@ internal sealed class FlowchartDrawing
 		}
 
 		return bounds;
+	}
+
+	private static int TextLength(IReadOnlyList<IReadOnlyList<LabelRun>> lines)
+	{
+		var length = 0;
+		foreach (var line in lines)
+		{
+			foreach (var run in line)
+			{
+				length = checked(length + run.Text.Length);
+			}
+		}
+
+		return length;
 	}
 }
 
