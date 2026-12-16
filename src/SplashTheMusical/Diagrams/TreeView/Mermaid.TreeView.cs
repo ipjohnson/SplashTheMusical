@@ -5,5 +5,5 @@ namespace SplashTheMusical;
 
 public sealed partial class Mermaid
 {
-	static partial void AddTreeView(List<IDiagramModule> modules) => modules.Add(new TreeViewModule());
+	static partial void AddTreeView(List<IDiagramModule> modules) => modules.Add(TreeViewModule.Instance);
 }

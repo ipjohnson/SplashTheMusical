@@ -5,5 +5,5 @@ namespace SplashTheMusical;
 
 public sealed partial class Mermaid
 {
-	static partial void AddTimeline(List<IDiagramModule> modules) => modules.Add(new TimelineModule());
+	static partial void AddTimeline(List<IDiagramModule> modules) => modules.Add(TimelineModule.Instance);
 }

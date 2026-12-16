@@ -5,5 +5,5 @@ namespace SplashTheMusical;
 
 public sealed partial class Mermaid
 {
-	static partial void AddIshikawa(List<IDiagramModule> modules) => modules.Add(new IshikawaModule());
+	static partial void AddIshikawa(List<IDiagramModule> modules) => modules.Add(IshikawaModule.Instance);
 }

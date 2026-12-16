@@ -13,18 +13,21 @@ internal static class TreeViewIcons
 {
 	public const string Prefix = "mermaid-treeview";
 
-	private static readonly MermaidIcon Folder = new(
+	private static MermaidIcon Folder => new(
 		"""<path fill="currentColor" d="M10.59 4.59A2 2 0 0 0 9.17 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.17z"/>""",
 		24,
 		24);
 
-	private static readonly MermaidIcon File = new(
+	private static MermaidIcon File => new(
 		"""<path fill="currentColor" fill-rule="evenodd" d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.83a2 2 0 0 0-.59-1.42l-4.82-4.82A2 2 0 0 0 13.17 2H6Zm7.5 1.9l4.6 4.6h-3.6a1 1 0 0 1-1-1V3.9Z" clip-rule="evenodd"/>""",
 		24,
 		24);
 
 	/// <summary><c>treeViewIcons</c>: <c>folder</c> and <c>file</c>, 24 units square, painted in <c>currentColor</c>.</summary>
-	public static IconPack Pack { get; } = new(Prefix, [new("folder", Folder), new("file", File)]);
+	public static IconPack Pack => IconPack.TreeView;
+
+	/// <summary>Makes <see cref="Pack"/>.</summary>
+	internal static IconPack MakePack() => new(Prefix, [new("folder", Folder), new("file", File)]);
 
 	/// <summary>
 	/// The box of what an icon draws, as a browser measures it, in its view box's units: the outline of the pack's

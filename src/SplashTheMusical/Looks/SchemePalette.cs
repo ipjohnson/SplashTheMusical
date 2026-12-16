@@ -11,8 +11,8 @@ namespace SplashTheMusical.Looks;
 internal sealed record SchemePalette
 {
 	// The green and red of Mermaider's CategoricalPalette, the colours of the classes done and blocked.
-	private static readonly SchemeColor Green = SchemeColor.FromKhroma("#59a14f");
-	private static readonly SchemeColor Red = SchemeColor.FromKhroma("#e15759");
+	private static SchemeColor Green => SchemeColor.FromKhroma("#59a14f");
+	private static SchemeColor Red => SchemeColor.FromKhroma("#e15759");
 
 	// Mermaider's CategoricalPalette, the Tableau 10 colours and two more, for pie slices and chart series.
 	private static readonly string[] Categorical =

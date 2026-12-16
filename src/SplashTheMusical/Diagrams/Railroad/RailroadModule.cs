@@ -14,6 +14,15 @@ namespace SplashTheMusical.Diagrams.Railroad;
 /// </summary>
 public sealed class RailroadModule : DiagramModule<RailroadDocument, RailroadLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	/// <summary>The instances of <see cref="Mermaid.CoreModules"/>, one per notation.</summary>
+	internal static RailroadModule RailroadInstance { get; } = Of("railroad");
+
+	internal static RailroadModule EbnfInstance { get; } = Of("ebnf");
+
+	internal static RailroadModule AbnfInstance { get; } = Of("abnf");
+
+	internal static RailroadModule PegInstance { get; } = Of("peg");
+
 	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => RailroadAnimation.Scope((RailroadDocument)document);
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => RailroadAnimation.Order(scope);
@@ -37,6 +46,14 @@ public sealed class RailroadModule : DiagramModule<RailroadDocument, RailroadLay
 	}
 
 	public override string DiagramType => TypeOf(_notation);
+
+	private static RailroadModule Of(string notation) => new(notation switch
+	{
+		"ebnf" => RailroadNotation.Ebnf,
+		"abnf" => RailroadNotation.Abnf,
+		"peg" => RailroadNotation.Peg,
+		_ => RailroadNotation.Railroad,
+	});
 
 	/// <summary>
 	/// mermaid.js's diagram id of <paramref name="notation"/>: <c>railroad</c>, <c>railroadEbnf</c>,

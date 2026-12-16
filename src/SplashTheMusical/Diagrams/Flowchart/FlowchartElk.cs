@@ -146,24 +146,23 @@ internal sealed partial class FlowchartElk
 	/// <summary>The font size of the <c>.edgeTerminals</c> rule, which a terminal label is measured in.</summary>
 	internal const double TerminalFontSize = 11;
 
-	private static readonly KeyValuePair<string, string>[] CenterLabelOptions =
-	[
-		new("edgeLabels.inline", "true"),
-		new("edgeLabels.placement", "CENTER"),
-	];
+	private static KeyValuePair<string, string>[] CenterLabelOptions => ElkOptions.CenterLabel;
 
-	private static readonly KeyValuePair<string, string>[] TailLabelOptions = [new("edgeLabels.placement", "TAIL")];
+	private static KeyValuePair<string, string>[] TailLabelOptions => ElkOptions.TailLabel;
 
-	private static readonly KeyValuePair<string, string>[] HeadLabelOptions = [new("edgeLabels.placement", "HEAD")];
+	private static KeyValuePair<string, string>[] HeadLabelOptions => ElkOptions.HeadLabel;
 
 	private readonly FlowchartMeasure _measure;
 
 	public FlowchartElk(FlowchartMeasure measure) => _measure = measure;
 
 	/// <summary><c>ELK_PRESETS</c>.</summary>
-	internal sealed record Preset(string Layering, string Placement, string ContainerPlacement, string Alignment, string CycleBreaking);
+	internal sealed record Preset(string Layering, string Placement, string ContainerPlacement, string Alignment, string CycleBreaking)
+	{
+		public static Preset Default { get; } = new("NETWORK_SIMPLEX", "BRANDES_KOEPF", "BRANDES_KOEPF", "BALANCED", "DEPTH_FIRST");
+	}
 
-	internal static readonly Preset DefaultPreset = new("NETWORK_SIMPLEX", "BRANDES_KOEPF", "BRANDES_KOEPF", "BALANCED", "DEPTH_FIRST");
+	internal static Preset DefaultPreset => Preset.Default;
 
 	/// <summary><c>resolveElkPreset</c>: the named preset, or <c>default</c> for an unknown name.</summary>
 	internal static Preset ResolvePreset(string? name) => name switch

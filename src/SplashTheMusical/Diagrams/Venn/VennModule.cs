@@ -13,6 +13,9 @@ namespace SplashTheMusical.Diagrams.Venn;
 /// </summary>
 public sealed class VennModule : DiagramModule<VennDocument, VennLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static VennModule Instance { get; } = new();
+
 	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => VennAnimation.Scope((VennDocument)document);
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => VennAnimation.Order((VennDocument)document, scope);

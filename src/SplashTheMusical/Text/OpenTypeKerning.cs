@@ -17,9 +17,14 @@ internal sealed class OpenTypeKerning
 	private const uint DefaultScript = 0x44464C54;
 	private const uint KernFeature = 0x6B65726E;
 
-	public static readonly OpenTypeKerning None = new([]);
+	public static readonly OpenTypeKerning None = new();
 
 	private readonly PairAdjustment[][] _lookups;
+
+	private OpenTypeKerning()
+		: this([])
+	{
+	}
 
 	private OpenTypeKerning(PairAdjustment[][] lookups) => _lookups = lookups;
 

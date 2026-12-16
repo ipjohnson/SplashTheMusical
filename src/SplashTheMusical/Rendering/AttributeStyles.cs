@@ -18,7 +18,7 @@ internal sealed class AttributeStyles
 {
 	private const int PropertyCount = (int)Property.StopOpacity + 1;
 
-	private static readonly ComputedStyle Initial = new();
+	private static ComputedStyle Initial => ComputedStyle.Initial;
 
 	// The inherited properties whose written value is the value the cascade gives, as Outputs converts it. font-family
 	// is not written: SvgWriter writes SvgOutput.FontFamily on each text.
@@ -1044,6 +1044,9 @@ internal readonly record struct Paint(string Text, double Alpha)
 /// <summary>The inherited values of an element that the attribute output derives attributes from.</summary>
 internal sealed class ComputedStyle
 {
+	/// <summary>The style of an element without a parent: every property at its initial value.</summary>
+	internal static ComputedStyle Initial { get; } = new();
+
 	public Paint Fill { get; set; } = Paint.Black;
 
 	public Paint Stroke { get; set; } = Paint.None;

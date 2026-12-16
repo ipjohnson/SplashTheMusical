@@ -18,7 +18,7 @@ namespace SplashTheMusical.Diagrams.Railroad;
 /// </remarks>
 internal sealed record RailroadStyleOptions
 {
-	private static readonly MermaidValue? DefaultTheme = Themes.Theme.Variables("default", null);
+	private static MermaidValue? DefaultTheme => MermaidValue.DefaultThemeVariables;
 
 	public double Padding { get; init; } = 10;
 

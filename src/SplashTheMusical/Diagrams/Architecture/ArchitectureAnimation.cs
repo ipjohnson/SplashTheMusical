@@ -14,7 +14,7 @@ namespace SplashTheMusical.Diagrams.Architecture;
 /// </summary>
 internal static class ArchitectureAnimation
 {
-	private static readonly ScopeWords Words = new("node", "edge", "service, junction, group or edge");
+	private static ScopeWords Words => new("node", "edge", "service, junction, group or edge");
 
 	public static AnimationScope Scope(ArchitectureDocument document)
 	{

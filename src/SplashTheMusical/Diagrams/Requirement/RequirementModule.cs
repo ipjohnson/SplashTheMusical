@@ -12,6 +12,9 @@ namespace SplashTheMusical.Diagrams.Requirement;
 /// </summary>
 public sealed class RequirementModule : DiagramModule<RequirementDocument, RequirementLayout>, IDiagramStyles, IStrictStylingModule, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static RequirementModule Instance { get; } = new();
+
 	MermaidDocument IStrictStylingModule.Strip(MermaidDocument document, StrictStyler styler) => RequirementStrict.Strip((RequirementDocument)document, styler);
 
 	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => Animations.AnimationScope.Of(RequirementDb.From((RequirementDocument)document));

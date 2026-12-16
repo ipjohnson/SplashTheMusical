@@ -13,6 +13,9 @@ namespace SplashTheMusical.Diagrams.Timeline;
 /// </summary>
 public sealed class TimelineModule : DiagramModule<TimelineDocument, TimelineLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static TimelineModule Instance { get; } = new();
+
 	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => TimelineAnimation.Scope((TimelineDocument)document);
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => TimelineAnimation.Order((TimelineDocument)document, scope);

@@ -12,7 +12,7 @@ namespace SplashTheMusical.Diagrams.C4;
 internal sealed class C4Db
 {
 	/// <summary>The fields the db stores as <c>{ text }</c> when a named argument sets them.</summary>
-	private static readonly HashSet<string> TextFields = new(["label", "descr", "techn", "type"], StringComparer.Ordinal);
+	private static bool IsTextField(string name) => name is "label" or "descr" or "techn" or "type";
 
 	private readonly List<C4Value?> _boundaryParseStack = [C4Value.String("")];
 	private C4Value _currentBoundaryParse = C4Value.String("global");
@@ -428,7 +428,7 @@ internal sealed class C4Db
 	{
 		if (value.Argument is { } argument)
 		{
-			item[argument.Name!] = TextFields.Contains(argument.Name!) ? C4Value.TextObject(argument.Value) : C4Value.String(argument.Value);
+			item[argument.Name!] = IsTextField(argument.Name!) ? C4Value.TextObject(argument.Value) : C4Value.String(argument.Value);
 		}
 		else
 		{
@@ -446,7 +446,7 @@ internal sealed class C4Db
 
 		if (v.Argument is { } argument)
 		{
-			item[argument.Name!] = TextFields.Contains(argument.Name!) ? C4Value.TextObject(argument.Value) : C4Value.String(argument.Value);
+			item[argument.Name!] = IsTextField(argument.Name!) ? C4Value.TextObject(argument.Value) : C4Value.String(argument.Value);
 		}
 		else
 		{

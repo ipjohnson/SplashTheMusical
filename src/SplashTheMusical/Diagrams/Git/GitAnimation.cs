@@ -14,7 +14,7 @@ namespace SplashTheMusical.Diagrams.Git;
 /// </summary>
 internal static class GitAnimation
 {
-	private static readonly ScopeWords Words = new("commit", "arrow", "commit, branch or arrow");
+	private static ScopeWords Words => new("commit", "arrow", "commit, branch or arrow");
 
 	public static AnimationScope Scope(GitDocument document)
 	{

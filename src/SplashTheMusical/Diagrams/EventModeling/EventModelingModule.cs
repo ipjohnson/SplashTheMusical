@@ -14,6 +14,9 @@ namespace SplashTheMusical.Diagrams.EventModeling;
 /// </summary>
 public sealed class EventModelingModule : DiagramModule<EventModelingDocument, EventModelingLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static EventModelingModule Instance { get; } = new();
+
 	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => EventModelingAnimation.Scope((EventModelingDocument)document);
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => EventModelingAnimation.Order(scope);

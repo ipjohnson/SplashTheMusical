@@ -404,7 +404,7 @@ internal static class GanttLayoutStep
 				"minute" => GanttTimeInterval.MinuteInterval.Every(every),
 				"hour" => GanttTimeInterval.HourInterval.Every(every),
 				"day" => GanttTimeInterval.DayInterval.Every(every),
-				"week" => GanttTimeInterval.Weeks[(int)(_document.Weekday ?? DayOfWeek.Sunday)].Every(every),
+				"week" => GanttTimeInterval.WeekStartingOn((int)(_document.Weekday ?? DayOfWeek.Sunday)).Every(every),
 				_ => GanttTimeInterval.MonthInterval.Every(every),
 			};
 		}

@@ -11,6 +11,16 @@ namespace SplashTheMusical.Icons;
 /// <remarks>A pack is immutable and thread safe.</remarks>
 public sealed class IconPack
 {
+	/// <summary>The pack of <see cref="MermaidIcons.Architecture"/>.</summary>
+	internal static IconPack MermaidArchitecture { get; } = MakeMermaidArchitecture();
+
+	/// <summary>The pack of <see cref="Diagrams.TreeView.TreeViewIcons.Pack"/>.</summary>
+	internal static IconPack TreeView { get; } = MakeTreeView();
+
+	private static IconPack MakeMermaidArchitecture() => MermaidIcons.MakeArchitecture();
+
+	private static IconPack MakeTreeView() => Diagrams.TreeView.TreeViewIcons.MakePack();
+
 	private const int MaxAliasDepth = 24;
 
 	private readonly FrozenDictionary<string, MermaidIcon> _icons;

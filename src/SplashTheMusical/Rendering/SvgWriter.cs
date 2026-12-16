@@ -49,7 +49,7 @@ public sealed class SvgWriter
 	// In the attribute output, an AttributeOutput that holds the mode's state, so the stylesheet output's writer has no
 	// field more than it had.
 	private readonly IBufferWriter<byte> _output;
-	private static readonly SvgName Image = SvgName.Of("image");
+	private static SvgName Image => SvgName.Image;
 
 	private SvgName[] _elements;
 	private SvgName[] _attributes;

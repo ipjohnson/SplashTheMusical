@@ -12,6 +12,9 @@ namespace SplashTheMusical.Diagrams.Kanban;
 /// </summary>
 public sealed class KanbanModule : DiagramModule<KanbanDocument, KanbanLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer, IBoardRenderer
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static KanbanModule Instance { get; } = new();
+
 	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => KanbanAnimation.Scope((KanbanDocument)document);
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => KanbanAnimation.Order(scope);

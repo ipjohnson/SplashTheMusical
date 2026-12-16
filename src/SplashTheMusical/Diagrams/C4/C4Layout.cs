@@ -196,15 +196,12 @@ internal sealed class C4LayoutStep
 	private const string DefaultLineColor = "#444444";
 	private const double SpriteSize = 48;
 
-	private static readonly HashSet<string> QueueShapes = new(
-		["system_queue", "external_system_queue", "container_queue", "external_container_queue", "component_queue", "external_component_queue"],
-		StringComparer.Ordinal);
+	private static bool IsQueueShape(string type) =>
+		type is "system_queue" or "external_system_queue" or "container_queue" or "external_container_queue" or "component_queue"
+			or "external_component_queue";
 
-	private static readonly HashSet<string> DbShapes = new(
-		["system_db", "external_system_db", "container_db", "external_container_db", "component_db", "external_component_db"],
-		StringComparer.Ordinal);
-
-	private static readonly HashSet<string> ElementTypes = new(C4Styles.ElementTypes, StringComparer.Ordinal);
+	private static bool IsDbShape(string type) =>
+		type is "system_db" or "external_system_db" or "container_db" or "external_container_db" or "component_db" or "external_component_db";
 
 	private readonly C4Db _db;
 	private readonly MermaidConfig _config;
@@ -431,7 +428,7 @@ internal sealed class C4LayoutStep
 		var external = type.StartsWith("external_", StringComparison.Ordinal);
 		var classes = "node c4-shape c4-" + type + (external ? " c4-external" : "");
 		var shapeName = ResolveShape(shape, type);
-		var known = ElementTypes.Contains(type);
+		var known = Array.IndexOf(C4Styles.ElementTypes, type) >= 0;
 		var fill = shape["bgColor"] is { } bg ? bg.Text : known ? ConfigString(type + "_bg_color") : null;
 		var stroke = shape["borderColor"] is { } border ? border.Text : known ? ConfigString(type + "_border_color") : null;
 		var fontColor = shape["fontColor"]?.Text ?? "#FFFFFF";
@@ -501,8 +498,8 @@ internal sealed class C4LayoutStep
 		}
 
 		return type is "person" or "external_person" ? "person"
-			: DbShapes.Contains(type) ? "cylinder"
-			: QueueShapes.Contains(type) ? "h-cyl"
+			: IsDbShape(type) ? "cylinder"
+			: IsQueueShape(type) ? "h-cyl"
 			: "rounded";
 	}
 

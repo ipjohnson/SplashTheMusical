@@ -25,7 +25,9 @@ public sealed class IconRegistry : IIconProvider
 	}
 
 	/// <summary>The icons mermaid.js ships: <see cref="MermaidIcons.Architecture"/>.</summary>
-	public static IconRegistry Default { get; } = new([MermaidIcons.Architecture]);
+	public static IconRegistry Default { get; } = MakeDefault();
+
+	private static IconRegistry MakeDefault() => new([MermaidIcons.Architecture]);
 
 	/// <summary>The prefixes of the registered packs.</summary>
 	public IReadOnlyCollection<string> Prefixes => _packs.Keys;

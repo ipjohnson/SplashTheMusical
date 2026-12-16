@@ -13,6 +13,9 @@ namespace SplashTheMusical.Diagrams.Gantt;
 /// </summary>
 public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>, IDiagramStyles, IAnimatedModule, IAnimationOrder, IAnimatedRenderer, ISweptRenderer
 {
+	/// <summary>The instance of <see cref="Mermaid.CoreModules"/>.</summary>
+	internal static GanttModule Instance { get; } = new();
+
 	AnimationScope IAnimatedModule.AnimationScope(MermaidDocument document) => GanttAnimation.Scope((GanttDocument)document);
 
 	AnimationOrder IAnimationOrder.NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => GanttAnimation.Order((GanttDocument)document, scope);
