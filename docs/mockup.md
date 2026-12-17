@@ -24,7 +24,8 @@ YAML and styles it with a subset of CSS. STM lays the tree out with a box layout
 as SVG, in both SVG outputs and in every look.
 
 - **It is a diagram type of STM's own.** mermaid.js has no such type, so it has no upstream grammar and no oracle
-  case. It has a file type and a fence name of its own, and `Mermaid.Default` refuses it.
+  case. It has a file type and a fence name of its own, and `Mermaid.Default` refuses it. A mermaid.js host that
+  registers STM's npm package draws it in a `mermaid` fence.
 - **The file has Mermaid's shape.** A YAML front matter with `title`, `config` and `animation`, then the keyword
   `mockup`, then the body.
 - **The body is YAML.** `style` holds CSS as text, and `body` holds the element tree. An element is one line:
@@ -56,6 +57,7 @@ as SVG, in both SVG outputs and in every look.
 - [Data](#data)
 - [Components](#components)
 - [What a host gives a render](#what-a-host-gives-a-render)
+- [In mermaid.js](#in-mermaidjs)
 - [Problems](#problems)
 - [What an agent is given](#what-an-agent-is-given)
 - [The engine](#the-engine)
@@ -115,6 +117,7 @@ say so. The others are this document's, and a review of it can change any of the
 | 22 | The file extension | `.mockup` | This document's. It is the type's name, and `.proto`, the placeholder before it, is Protocol Buffers' |
 | 23 | The engine's code name | PickwickTriplets, with the class prefix `Pwt` | The owner's, Dec 17: the name at 00:22, chosen from four on a card, and the prefix after it, as "PwtBox PwtFlex PwtTable". `config.layout` stays `mockup`, as decision 2 has it |
 | 24 | Built-in components | A library of about twenty, with Material Design 3's names and parts, drawn by STM's own presets | The owner's, Dec 17, 02:42, chosen from three on a card as "Material names, STM looks" |
+| 25 | A mockup in mermaid.js | A mermaid.js host that registers STM's npm package draws a mockup in a `mermaid` fence. STM's own entry points still refuse one there, and the `.mockup` file type and the `mockup` fence stay | The owner's, Dec 17: "When the mockup engine is complete, will I be able to emit just that as a library so it can be pulled into mermaid.js and a user that wanted to could use it?", and then "Can you write up an issue for this and queue it." The package is ipjohnson/SplashTheMusical#851 |
 
 ## An example
 
@@ -210,9 +213,14 @@ A file has three parts, in Mermaid's order:
 
 Other front matter keys are dropped without an error, as today.
 
-**The file type.** A mockup is not a Mermaid diagram. `Mermaid.Default` refuses the keyword, so a `mermaid` fence
-never holds one, and mermaid.js is never handed one. The type has an entry point, a file extension and a fence name of
-its own. The fence name proposed is `mockup`, and the extension `.mockup`.
+**The file type.** A mockup is not one of Mermaid's diagram types. STM's own entry points refuse a mockup in a
+`mermaid` fence. `Mermaid.Default` refuses the keyword, and `stm render` adds the type's module only for a file named
+`.mockup`. The type has an entry point, a file extension and a fence name of its own. The fence name proposed is
+`mockup`, and the extension `.mockup`.
+
+**In mermaid.js.** A mermaid.js host that registers STM's npm package draws a mockup in a `mermaid` fence, as
+decision 25 has it. ipjohnson/SplashTheMusical#851 builds the package. It is a second way to draw the same source, so
+the `.mockup` file type and the `mockup` fence stay. [In mermaid.js](#in-mermaidjs) says what differs there.
 
 **Where the code lives.** The type's parser, styles and renderer are in the core, in a folder of their own outside
 `src/SplashTheMusical/Diagrams`. Its module is an `IDiagramModule` that `Mermaid.CoreModules` does not list, so
@@ -753,6 +761,20 @@ app's own code. STM reads no project code, so a consumer's tool or an agent buil
 The app's font and icons come through `ITextMeasurer` and `IIconProvider`, so a text is as wide as in the app and an
 icon is the app's. What stays different is what the subset leaves out: a grid is written as rows or a table, and a
 text has one style.
+
+## In mermaid.js
+
+A mermaid.js host draws a mockup through STM's npm package, which ipjohnson/SplashTheMusical#851 builds. Its adapter
+registers the keyword `mockup` with mermaid's `registerExternalDiagrams`, as `packages/mermaid-zenuml` registers
+ZenUML. It measures text with STM's width tables and not the browser's, so its SVG is the one `stm render` draws.
+
+Three inputs differ from a render by STM. Each row is to be confirmed by the adapter's tests.
+
+| Input | Under STM | Under mermaid.js |
+|---|---|---|
+| The `animation:` block | Plays, as [Animation](#animation) says | mermaid.js reads the front matter itself and probably passes only `title` and `config` on. The block would then not play |
+| `config.layout` | `mockup`, or left out | `mockup` is not in mermaid's schema, so mermaid.js may warn or replace it |
+| The look | The host's, as the table under [What a host gives a render](#what-a-host-gives-a-render) has it | mermaid's theme and `themeVariables`, which the adapter maps to STM's look |
 
 ## Problems
 
