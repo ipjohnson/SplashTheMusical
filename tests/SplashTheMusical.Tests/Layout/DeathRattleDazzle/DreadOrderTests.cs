@@ -83,7 +83,7 @@ public class DreadOrderTests
 	{
 		var (input, options) = Parse(DreadOrderSpecs.Of(name));
 		var scratch = new DreadScratch();
-		DreadLayersTests.Lay(input, scratch);
+		DreadLayersTests.Lay(input, scratch, options);
 		DreadBlocks.Run(scratch);
 		var before = Crossings(scratch);
 		var least = LeastCrossings(scratch, 0);
@@ -412,12 +412,13 @@ public class DreadOrderTests
 		WorkLimit = 100_000_000,
 		NetCheckLimit = long.MaxValue,
 		MostItems = int.MaxValue,
+		ClearFrames = false,
 	};
 
 	/// <summary>Runs the stages up to the order on <paramref name="scratch"/>.</summary>
 	internal static DreadScratch Lay(DreadInput input, DreadOptions options, DreadScratch scratch)
 	{
-		DreadLayersTests.Lay(input, scratch);
+		DreadLayersTests.Lay(input, scratch, options);
 		DreadOrder.Run(input, scratch, options);
 		return scratch;
 	}

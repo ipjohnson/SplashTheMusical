@@ -15,6 +15,8 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// graphs", 1996, and not that paper's method. The research code cites the paper from memory, and the citation should
 /// be checked before it is relied on. The lists and the start order are the research code's own. A band as a block of
 /// its parent band's list, at every depth, is our own, and gives the research code's lists when no group is nested.
+/// When frames are kept clear, <see cref="DreadGroupOrder"/> gives the bands their keys before the lists are sorted, and
+/// <see cref="DreadSides"/> moves each item to its gap after.
 /// </para>
 /// <para>
 /// The research code keeps a list per rank and per rank and group, and a flattened list per rank. Here every list is a
@@ -27,6 +29,10 @@ internal static class DreadBlocks
 {
 	public static void Run(DreadScratch scratch)
 	{
+		if (scratch.ClearFrames)
+		{
+			DreadGroupOrder.Run(scratch);
+		}
 		var ranks = scratch.RankCount;
 		var bands = scratch.BandCount;
 		var items = scratch.ItemCount;
@@ -139,6 +145,11 @@ internal static class DreadBlocks
 
 			DreadSort.Sort(scratch.SortBlocks, scratch.SortKeys, count, true);
 			Array.Copy(scratch.SortBlocks, 0, blocks, start, count);
+		}
+
+		if (scratch.ClearFrames)
+		{
+			DreadSides.Run(scratch);
 		}
 
 		scratch.FlattenList = DreadScratch.Ints(scratch.FlattenList, bands + 1);

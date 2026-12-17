@@ -20,8 +20,9 @@ namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 /// frames of groups that neither holds the other do not overlap. Each member of a group, a node it holds directly or the
 /// frame of a group it holds, lies inside its frame with the group's padding around it and the title's height above it.
 /// A trace enters a frame only when the frame's group holds one of its ends. A group with no member has a frame of its
-/// title's size. The layered path does not yet keep every trace out of foreign frames, as
-/// <see cref="DreadFramesTests"/> records, so <see cref="TracesThroughFrames"/> is a count it may give.
+/// title's size. Some graphs have no order on their ranks that keeps every trace out of foreign frames, such as three
+/// groups on the same ranks with an edge between each pair, and <see cref="DreadFrameOracle"/> tells them.
+/// <see cref="DreadFramesTests"/> holds the layered path to zero <see cref="TracesThroughFrames"/> on every other graph.
 /// </para>
 /// <para>
 /// Three things the research code has no case of are judged here as follows. An edge end that is a group lies on the
@@ -62,6 +63,9 @@ internal sealed class DreadGate
 
 	/// <summary>Segments that enter the frame of a group that holds neither end of their edge.</summary>
 	public int TracesThroughFrames { get; private set; }
+
+	/// <summary>The edges of <see cref="TracesThroughFrames"/>, each counted once.</summary>
+	public int EdgesThroughFrames { get; private set; }
 
 	/// <summary>Groups with no member whose frame is missing or is not the size of their title.</summary>
 	public int EmptyFramesOffSize { get; private set; }
@@ -279,6 +283,7 @@ internal sealed class DreadGate
 			}
 		}
 
+		var through = new HashSet<int>();
 		foreach (var segment in segments)
 		{
 			var e = segment.Edge;
@@ -289,9 +294,12 @@ internal sealed class DreadGate
 					&& Hits(segment, result.GroupLeft[g] + result.GroupWidth[g] / 2, result.GroupTop[g] + result.GroupHeight[g] / 2, result.GroupWidth[g], result.GroupHeight[g]))
 				{
 					gate.TracesThroughFrames++;
+					through.Add(e);
 				}
 			}
 		}
+
+		gate.EdgesThroughFrames = through.Count;
 	}
 
 	/// <summary>A box as its left, top, right and bottom.</summary>

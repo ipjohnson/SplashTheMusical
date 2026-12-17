@@ -22,7 +22,19 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// a group's frame, in <see cref="DreadLoops"/>, an edge that ends on a group, through the work graph of
 /// <see cref="DreadEnds"/>, a pair of nodes that share a rank, in <see cref="DreadRanks"/> and
 /// <see cref="DreadSameRank"/>, an edge's least length, in <see cref="DreadRanks"/>, and the labels at an edge's head
-/// and tail. An invisible edge is laid out as any edge is. What it does not do, as the research code does not: room for
+/// and tail. An invisible edge is laid out as any edge is.
+/// </para>
+/// <para>
+/// When the research code's order passes the frame of a group that holds neither end of a segment's edge, and
+/// <see cref="DreadOptions.ClearFrames"/> is set, the item and order stages run again with frames kept clear: compaction
+/// parts an edge from a shared dummy in such a group, <see cref="DreadGroupOrder"/> and <see cref="DreadSides"/> give the
+/// order search a start that passes no such frame where an order of the ranks allows it, and the cost charges each pass.
+/// A graph whose research order passes none keeps the research code's drawing. Some graphs have no order that passes
+/// none, such as three groups on the same ranks with an edge between each pair, and then the cuts of
+/// <see cref="DreadSides"/> keep the passes few. This is our own.
+/// </para>
+/// <para>
+/// What it does not do, as the research code does not: room for
 /// labels in a top-to-bottom graph with wide text, and node outlines other than the box. A group's own direction is not
 /// honoured: every group is laid out in the graph's direction. #824 records that the research code draws a label
 /// touching something in about 3% of diagrams, and two traces on one line in about 0.3%.
@@ -73,6 +85,15 @@ internal static class DreadLayered
 		DreadItems.Run(work, scratch, options);
 		now.Now();
 		DreadOrder.Run(work, scratch, options);
+		if (options.ClearFrames && scratch.BandCount > 0 && DreadCost.Passes(scratch) > 0)
+		{
+			now.Now();
+			scratch.ClearFrames = true;
+			DreadItems.Run(work, scratch, options);
+			now.Now();
+			DreadOrder.Run(work, scratch, options);
+		}
+
 		if (work.SameRankCount > 0)
 		{
 			now.Now();
