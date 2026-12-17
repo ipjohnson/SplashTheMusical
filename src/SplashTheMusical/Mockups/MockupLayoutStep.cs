@@ -5,29 +5,97 @@ using SplashTheMusical.Themes;
 
 namespace SplashTheMusical.Mockups;
 
-/// <summary>The canvas of a laid out mockup with every box under it, and the texts the boxes hold.</summary>
-internal sealed class MockupLayout(MockupNode root, MockupTexts texts, double width, double height) : DiagramLayout(width, height)
-{
-	public MockupNode Root { get; } = root;
+/// <summary>One drawing of the canvas: its boxes and texts in one state, and how far right of the first it is drawn.</summary>
+internal sealed record MockupFrame(MockupNode Root, MockupTexts Texts, MockupState? State, double X);
 
-	public MockupTexts Texts { get; } = texts;
+/// <summary>
+/// A laid out mockup: one frame for the state the render names or for a source without states, and else a frame for
+/// each state, side by side with its name under it. Every frame has the same canvas.
+/// </summary>
+internal sealed class MockupLayout(List<MockupFrame> frames, double canvasWidth, double canvasHeight, double width, double height) : DiagramLayout(width, height)
+{
+	public List<MockupFrame> Frames { get; } = frames;
+
+	public double CanvasWidth { get; } = canvasWidth;
+
+	public double CanvasHeight { get; } = canvasHeight;
+
+	public MockupNode Root => Frames[0].Root;
+
+	public MockupTexts Texts => Frames[0].Texts;
 }
 
 /// <summary>Computes each element's style, gives PickwickTriplets a box for each element and each text, and runs it.</summary>
 internal static class MockupLayoutStep
 {
+	/// <summary>The space between two states drawn in a row, and the height their names take under them.</summary>
+	public const double FrameGap = 24;
+
+	public const double LabelHeight = 28;
+
 	public static MockupLayout Run(MockupDocument document, DiagramRenderContext context)
 	{
-		var dark = IsDark(context.Config.ThemeVariables);
-		var root = new MockupCascade(document).Root(document, dark);
+		MockupState? chosen = null;
+		if (context.State is { } name)
+		{
+			string[] names = [.. document.States.ConvertAll(s => s.Name)];
+			chosen = document.States.Find(s => s.Name == name)
+				?? throw new MermaidParseException(MockupProblems.Error(
+					MockupProblems.UnknownState,
+					names.Length == 0 ? $"'{name}' is not a state. The source has no states." : $"'{name}' is not a state. The states are {MockupProblems.List(names)}.",
+					0,
+					0));
+		}
+
+		// Every state is laid out, also for a render of one, because the canvas is as tall as the tallest of them.
+		var cascade = new MockupCascade(document);
+		var all = new List<MockupFrame>();
+		if (document.States.Count == 0)
+		{
+			all.Add(Frame(document, cascade, null, context));
+		}
+
+		foreach (var state in document.States)
+		{
+			all.Add(Frame(document, cascade, state, context));
+		}
+
+		var canvasHeight = 0.0;
+		foreach (var frame in all)
+		{
+			canvasHeight = Math.Max(canvasHeight, frame.Root.Box.BoxHeight);
+		}
+
+		var frames = new List<MockupFrame>();
+		foreach (var frame in all)
+		{
+			if (chosen is not null && frame.State != chosen)
+			{
+				continue;
+			}
+
+			if (frame.Root.Box.BoxHeight != canvasHeight)
+			{
+				PwtLayout.Run(frame.Root.Box, document.CanvasWidth, canvasHeight, true, frame.Texts);
+			}
+
+			frames.Add(frame with { X = frames.Count * (document.CanvasWidth + FrameGap) });
+		}
+
+		context.Checkpoint.Check();
+		var width = (frames.Count * document.CanvasWidth) + ((frames.Count - 1) * FrameGap);
+		var height = canvasHeight + (frames.Count > 1 ? LabelHeight : 0);
+		return new MockupLayout(frames, document.CanvasWidth, canvasHeight, width, height) { ViewBox = new SvgViewBox(0, 0, width, height) };
+	}
+
+	/// <summary>The canvas in one state, as tall as its own content unless the source gives the canvas a height.</summary>
+	public static MockupFrame Frame(MockupDocument document, MockupCascade cascade, MockupState? state, DiagramRenderContext context)
+	{
+		var root = cascade.Root(document, IsDark(context.Config.ThemeVariables), state);
 		var texts = new MockupTexts(context.TextMeasurer);
 		Build(root, texts, context);
 		PwtLayout.Run(root.Box, document.CanvasWidth, document.CanvasHeight ?? 0, document.CanvasHeight is not null, texts);
-		context.Checkpoint.Check();
-		return new MockupLayout(root, texts, document.CanvasWidth, root.Box.BoxHeight)
-		{
-			ViewBox = new SvgViewBox(0, 0, document.CanvasWidth, root.Box.BoxHeight),
-		};
+		return new MockupFrame(root, texts, state, 0);
 	}
 
 	/// <summary>Whether the look is a dark one: the theme says so with <c>darkMode</c>, or its background is dark.</summary>
@@ -72,6 +140,11 @@ internal static class MockupLayoutStep
 		(box.MinHeightUnit, box.MinHeightValue) = (style.MinHeight.Unit, style.MinHeight.Value);
 		(box.MaxWidthUnit, box.MaxWidthValue) = (style.MaxWidth.Unit, style.MaxWidth.Value);
 		(box.MaxHeightUnit, box.MaxHeightValue) = (style.MaxHeight.Unit, style.MaxHeight.Value);
+		box.Position = style.Position;
+		(box.TopUnit, box.TopValue) = (style.Offsets[0].Unit, style.Offsets[0].Value);
+		(box.RightUnit, box.RightValue) = (style.Offsets[1].Unit, style.Offsets[1].Value);
+		(box.BottomUnit, box.BottomValue) = (style.Offsets[2].Unit, style.Offsets[2].Value);
+		(box.LeftUnit, box.LeftValue) = (style.Offsets[3].Unit, style.Offsets[3].Value);
 		(box.PaddingTop, box.PaddingRight, box.PaddingBottom, box.PaddingLeft) = (style.Padding[0], style.Padding[1], style.Padding[2], style.Padding[3]);
 		(box.MarginTop, box.MarginRight, box.MarginBottom, box.MarginLeft) = (style.Margin[0], style.Margin[1], style.Margin[2], style.Margin[3]);
 		(box.BorderTop, box.BorderRight, box.BorderBottom, box.BorderLeft) = (style.BorderUsed(0), style.BorderUsed(1), style.BorderUsed(2), style.BorderUsed(3));

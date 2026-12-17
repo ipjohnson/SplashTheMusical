@@ -16,7 +16,8 @@ namespace SplashTheMusical.Conformance.Mockups;
 /// preset or a source wins over it.
 /// </para>
 /// <para>
-/// The canvas is the <c>html</c> element, which <c>:root</c> selects. The page's script moves the elements out of
+/// A page is the mockup in one state: the canvas has the state's class, and a rule hides each element whose
+/// <c>in</c> leaves the state out. The canvas is the <c>html</c> element, which <c>:root</c> selects. The page's script moves the elements out of
 /// <c>body</c> to it and removes <c>head</c> and <c>body</c>, so an element's place among its siblings and its parent
 /// are the mockup's, and it keeps the stylesheet as an adopted one.
 /// </para>
@@ -47,12 +48,12 @@ internal static class MockupPage
 		}
 		""";
 
-	public static string Html(MockupDocument document, bool dark)
+	public static string Html(MockupDocument document, bool dark, MockupState? state = null)
 	{
 		var html = new StringBuilder("<!doctype html>\n<html");
-		if (dark)
+		if (dark || state is not null)
 		{
-			html.Append(" class=\"dark\"");
+			html.Append(" class=\"").Append(dark ? "dark" : "").Append(dark && state is not null ? " " : "").Append(state?.Class).Append('"');
 		}
 
 		html.Append("><head><meta charset=\"utf-8\">\n<style>\n:root {");
@@ -61,7 +62,8 @@ internal static class MockupPage
 			html.Append(' ').Append(name).Append(": ").Append(name is "--font" or "--mono" ? Font : value).Append(';');
 		}
 
-		html.Append($" width: {Number(document.CanvasWidth)}px;");
+		// The canvas holds the absolute boxes that no positioned box is above.
+		html.Append($" position: relative; width: {Number(document.CanvasWidth)}px;");
 		if (document.CanvasHeight is { } height)
 		{
 			html.Append($" height: {Number(height)}px;");
@@ -70,7 +72,14 @@ internal static class MockupPage
 		html.Append(" }\n").Append(Reset).Append('\n');
 		html.Append(MockupPresets.TagsText).Append('\n');
 		html.Append(document.Preset == MockupPresets.Default ? MockupPresets.WireframeText : "").Append('\n');
-		html.Append(document.StyleText).Append("\n</style></head><body>");
+		html.Append(document.StyleText).Append('\n');
+		if (state is not null)
+		{
+			// in: an element that names states is not displayed in the others, whatever its rules say.
+			html.Append($"[data-in]:not([data-in~=\"{state.Slug}\"]) {{ display: none !important }}\n");
+		}
+
+		html.Append("</style></head><body>");
 		foreach (var element in document.Body)
 		{
 			Append(html, element);
@@ -90,6 +99,11 @@ internal static class MockupPage
 		if (element.Classes.Count > 0)
 		{
 			html.Append(" class=\"").AppendJoin(' ', element.Classes).Append('"');
+		}
+
+		if (element.In is { } shown)
+		{
+			html.Append(" data-in=\"").AppendJoin(' ', shown).Append('"');
 		}
 
 		if (element.StyleText is { } style)

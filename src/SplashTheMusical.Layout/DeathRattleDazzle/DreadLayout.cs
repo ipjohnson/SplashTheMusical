@@ -24,20 +24,25 @@ internal static class DreadLayout
 	/// <summary>
 	/// Lays out <paramref name="input"/> with the buffers of <paramref name="scratch"/>, within the limits of
 	/// <paramref name="options"/>, and gives the scratch's result, which stays valid until the scratch's next layout.
-	/// Throws <see cref="ArgumentException"/> when <see cref="DreadInput.Validate"/> refuses the graph or
-	/// <see cref="DreadOptions.Validate"/> refuses the options.
+	/// <paramref name="check"/> is the host's, which throws to stop the layout, or null for none. Throws
+	/// <see cref="ArgumentException"/> when <see cref="DreadInput.Validate"/> refuses the graph or
+	/// <see cref="DreadOptions.Validate"/> refuses the options, and <see cref="DreadTooLargeException"/> when the layered
+	/// path would make more items, or the graph has more groups, than <see cref="DreadOptions.MostItems"/>.
 	/// </summary>
-	public static DreadResult Run(DreadInput input, DreadScratch scratch, DreadOptions options)
+	public static DreadResult Run(DreadInput input, DreadScratch scratch, DreadOptions options, DreadCheck? check = null)
 	{
 		input.Validate();
 		options.Validate();
+		scratch.Begin(check);
+		scratch.Check.Now();
 		if (scratch.Forest.Classify(input) == DreadForestKind.Rooted)
 		{
+			scratch.Check.Now();
 			var result = scratch.Start(input);
-			scratch.Tree.Layout(input, scratch.Forest, result);
+			scratch.Tree.Layout(input, scratch.Forest, result, scratch.Check);
 			return result;
 		}
 
-		return DreadLayered.Run(input, scratch, options);
+		return DreadLayered.Run(input, scratch, options, check);
 	}
 }

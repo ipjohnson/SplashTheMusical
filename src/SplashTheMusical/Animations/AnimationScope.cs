@@ -966,6 +966,13 @@ internal sealed class AnimationScope
 	/// <summary>The element of a source id, for a mark's <c>from</c> and <c>to</c>.</summary>
 	public ScopeElement? Find(string sourceId) => _bySourceId.GetValueOrDefault(sourceId);
 
+	/// <summary>The label of the element of a source id, or the id when the scope has no such element.</summary>
+	public string LabelOf(string sourceId)
+	{
+		var element = Find(sourceId);
+		return element?.Label ?? sourceId;
+	}
+
 	/// <summary>Whether <paramref name="target"/> names an element by its label, not by an id or another form.</summary>
 	public bool NamesByLabel(string target) =>
 		target is not ("nodes" or "edges")
@@ -1181,7 +1188,8 @@ internal sealed class AnimationScope
 			{
 				if (Pseudo(i == 0 ? null : from, i == 0 && parts.Count > 1 ? parts[1] : null) is not { } pseudo)
 				{
-					return $"the {TypeName} has no {StartOrEnd} state: write a route of the states it has, such as {(_elements.Find(IsEnd)?.SourceId ?? "A")} -> B";
+					var endState = _elements.Find(IsEnd);
+					return $"the {TypeName} has no {StartOrEnd} state: write a route of the states it has, such as {(endState?.SourceId ?? "A")} -> B";
 				}
 
 				name = pseudo.SourceId!;

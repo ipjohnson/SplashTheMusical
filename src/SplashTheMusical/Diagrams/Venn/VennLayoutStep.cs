@@ -514,7 +514,8 @@ internal static class VennLayoutStep
 					var boxWidth = cellWidth * 0.9;
 					var boxHeight = cellHeight * 0.9;
 					var style = new InlineStyle();
-					style.Set("fill", styleByKey.GetValueOrDefault(nodes[i].Id)?.GetValueOrDefault("color"));
+					var nodeStyle = styleByKey.GetValueOrDefault(nodes[i].Id);
+					style.Set("fill", nodeStyle?.GetValueOrDefault("color"));
 					drawnNodes.Add(new VennTextNodeDrawing(
 						x - (boxWidth / 2),
 						y - (boxHeight / 2),

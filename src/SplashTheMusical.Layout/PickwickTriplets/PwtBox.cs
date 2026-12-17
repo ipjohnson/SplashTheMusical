@@ -7,7 +7,8 @@ namespace SplashTheMusical.Layout.PickwickTriplets;
 /// </summary>
 /// <remarks>
 /// A length is a unit and a value. A margin, a padding, a border and a gap are in pixels. The place is the box's
-/// border box, with <see cref="X"/> and <see cref="Y"/> from the border box of its parent.
+/// border box, with <see cref="X"/> and <see cref="Y"/> from the border box of its parent. An absolute box's place is
+/// from its parent too, whichever box its offsets are of.
 /// </remarks>
 internal sealed class PwtBox
 {
@@ -93,9 +94,35 @@ internal sealed class PwtBox
 
 	public double MarginLeft { get; set; }
 
+	public PwtPosition Position { get; set; }
+
+	public PwtUnit TopUnit { get; set; }
+
+	public double TopValue { get; set; }
+
+	public PwtUnit RightUnit { get; set; }
+
+	public double RightValue { get; set; }
+
+	public PwtUnit BottomUnit { get; set; }
+
+	public double BottomValue { get; set; }
+
+	public PwtUnit LeftUnit { get; set; }
+
+	public double LeftValue { get; set; }
+
+	/// <summary>Whether the box is one of its parent's flex items: it is shown and not absolute.</summary>
+	public bool InFlow => !Hidden && Position != PwtPosition.Absolute;
+
 	public double X { get; set; }
 
 	public double Y { get; set; }
+
+	/// <summary>How far a relative box is drawn from <see cref="X"/> and <see cref="Y"/>, where the layout has it.</summary>
+	public double ShiftX { get; set; }
+
+	public double ShiftY { get; set; }
 
 	public double BoxWidth { get; set; }
 

@@ -226,9 +226,12 @@ public sealed class FlowchartBuilder
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(id);
 		ArgumentException.ThrowIfNullOrWhiteSpace(className);
-		_nodes.GetValueOrDefault(id)?.Classes.Add(className);
-		_edges.GetValueOrDefault(id)?.Classes.Add(className);
-		_subgraphs.GetValueOrDefault(id)?.Classes.Add(className);
+		var node = _nodes.GetValueOrDefault(id);
+		node?.Classes.Add(className);
+		var edge = _edges.GetValueOrDefault(id);
+		edge?.Classes.Add(className);
+		var subgraph = _subgraphs.GetValueOrDefault(id);
+		subgraph?.Classes.Add(className);
 		return this;
 	}
 

@@ -61,6 +61,7 @@ internal static class DreadRoutes
 		var maxCross = double.NegativeInfinity;
 		for (var i = 0; i < scratch.ItemCount; i++)
 		{
+			scratch.Check.Tick();
 			minCross = Math.Min(minCross, scratch.ItemStart[i]);
 			maxCross = Math.Max(maxCross, DreadCross.End(scratch, i));
 		}
@@ -81,6 +82,7 @@ internal static class DreadRoutes
 
 		for (var e = 0; e < input.EdgeCount; e++)
 		{
+			scratch.Check.Tick();
 			if (scratch.ChainStart[e + 1] > scratch.ChainStart[e])
 			{
 				Route(input, scratch, result, e, total, minCross);
@@ -108,6 +110,7 @@ internal static class DreadRoutes
 		// A group comes after the group that holds it, so a parent's frame is placed before its groups'.
 		for (var g = 0; g < groups; g++)
 		{
+			scratch.Check.Tick();
 			if (scratch.GroupBand[g] >= 0)
 			{
 				continue;
@@ -250,6 +253,7 @@ internal static class DreadRoutes
 		Array.Fill(last, double.NegativeInfinity, 0, bands);
 		for (var v = 0; v < input.NodeCount; v++)
 		{
+			scratch.Check.Tick();
 			var b = scratch.NodeBand[v];
 			if (b >= 0)
 			{
@@ -263,6 +267,7 @@ internal static class DreadRoutes
 
 		for (var i = 0; i < scratch.ItemCount; i++)
 		{
+			scratch.Check.Tick();
 			if (scratch.ItemKind[i] != DreadItemKind.Group)
 			{
 				continue;
@@ -281,6 +286,7 @@ internal static class DreadRoutes
 		// A band comes after the band that holds it, so each band's frame is whole before its parent's takes it in.
 		for (var b = bands - 1; b >= 0; b--)
 		{
+			scratch.Check.Tick();
 			var slot = scratch.BandFirst[b] * bands + b;
 			var topC = scratch.ItemStart[scratch.BorderTop[slot]];
 			var bottomC = DreadCross.End(scratch, scratch.BorderBottom[slot]);

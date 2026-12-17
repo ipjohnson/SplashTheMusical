@@ -184,7 +184,7 @@ public class DreadLayersTests
 		DreadBands.Run(input, scratch);
 		DreadCycles.Run(input, scratch);
 		DreadRanks.Run(input, scratch);
-		DreadItems.Run(input, scratch);
+		DreadItems.Run(input, scratch, new DreadOptions());
 		return scratch;
 	}
 

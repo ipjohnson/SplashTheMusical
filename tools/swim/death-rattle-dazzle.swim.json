@@ -3,11 +3,23 @@
     {
       "name": "deathrattledazzle",
       "folders": ["../../src/SplashTheMusical.Layout/DeathRattleDazzle"]
+    },
+    {
+      "name": "dreadprobe",
+      "uses": ["deathrattledazzle"],
+      "folders": ["../../tests/SplashTheMusical.Tests/Transpile/DeathRattleDazzle"]
     }
   ],
   "targets": {
-    "ts": { "out": "../../.artifacts/swim-death-rattle-dazzle/ts" },
-    "dart": { "out": "../../.artifacts/swim-death-rattle-dazzle/dart" },
-    "java": { "out": "../../.artifacts/swim-death-rattle-dazzle/java" }
+    "ts": { "out": "../../.artifacts/swim-death-rattle-dazzle/ts", "name": "death-rattle-dazzle-probe", "version": "1.0.0" },
+    "dart": { "out": "../../.artifacts/swim-death-rattle-dazzle/dart", "name": "death_rattle_dazzle_probe", "version": "1.0.0" },
+    "java": {
+      "out": "../../.artifacts/swim-death-rattle-dazzle/java",
+      "package": "stm",
+      "name": "DeathRattleDazzle probe",
+      "version": "1.0.0",
+      "groupId": "stm",
+      "artifactId": "death-rattle-dazzle-probe"
+    }
   }
 }

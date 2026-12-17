@@ -77,6 +77,14 @@ internal sealed class MockupStyle
 
 	public MockupLength MaxHeight { get; set; }
 
+	public PwtPosition Position { get; set; }
+
+	/// <summary>The offsets <c>top</c>, <c>right</c>, <c>bottom</c> and <c>left</c>, each <c>auto</c> until a rule sets it.</summary>
+	public MockupLength[] Offsets { get; } = new MockupLength[4];
+
+	/// <summary>The <c>z-index</c>, with <c>auto</c> as 0: a positioned box is painted over the boxes that are not, in this order.</summary>
+	public int ZIndex { get; set; }
+
 	public double[] Padding { get; } = new double[4];
 
 	public double[] Margin { get; } = new double[4];

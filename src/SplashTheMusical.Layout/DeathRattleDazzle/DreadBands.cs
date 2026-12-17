@@ -45,14 +45,17 @@ internal static class DreadBands
 		var bands = 0;
 		for (var v = 0; v < n; v++)
 		{
+			scratch.Check.Tick();
 			var depth = 0;
 			for (var g = input.NodeGroup[v]; g >= 0 && groupBand[g] < 0; g = input.GroupParent[g])
 			{
+				scratch.Check.Tick();
 				chain[depth++] = g;
 			}
 
 			for (var k = depth - 1; k >= 0; k--)
 			{
+				scratch.Check.Tick();
 				var g = chain[k];
 				var parent = input.GroupParent[g];
 				groupBand[g] = bands;
@@ -73,6 +76,7 @@ internal static class DreadBands
 	{
 		while (band >= 0 && scratch.BandParent[band] >= 0)
 		{
+			scratch.Check.Tick();
 			band = scratch.BandParent[band];
 		}
 
@@ -98,6 +102,7 @@ internal static class DreadBands
 		Array.Clear(tallest, 0, groups);
 		for (var g = groups - 1; g >= 0; g--)
 		{
+			scratch.Check.Tick();
 			if (scratch.GroupBand[g] >= 0)
 			{
 				width[g] = 0;

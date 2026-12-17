@@ -22,6 +22,7 @@ internal ref struct MockupParser
 	private readonly DiagramParseContext _context;
 	private readonly YamlSpans _spans = new();
 	private readonly HashSet<string> _ids = new(StringComparer.Ordinal);
+	private readonly List<(MockupElement Element, List<(string Name, int Line, int Column)> Names)> _ins = [];
 	private int _elements;
 	private bool _failed;
 
@@ -99,8 +100,11 @@ internal ref struct MockupParser
 				case "canvas":
 					ReadCanvas(entry, valueSpan, document);
 					break;
-				case "states" or "data" or "components" or "use":
-					Fail(MockupProblems.NotBuilt, $"'{key}' is not built yet. This version reads body, style, preset and canvas.", keySpan.Line, keySpan.Column);
+				case "states":
+					ReadStates(entry, valueSpan, document);
+					break;
+				case "data" or "components" or "use":
+					Fail(MockupProblems.NotBuilt, $"'{key}' is not built yet. This version reads body, style, preset, canvas and states.", keySpan.Line, keySpan.Column);
 					break;
 				default:
 					Fail(MockupProblems.UnknownKey, $"'{key}' is not a key of a mockup. The keys are {MockupProblems.List(BodyKeys)}.", keySpan.Line, keySpan.Column);
@@ -113,6 +117,7 @@ internal ref struct MockupParser
 			Fail(MockupProblems.Yaml, "A mockup needs the key 'body' with its elements.", line + 1, 1);
 		}
 
+		ResolveStates(document);
 		foreach (var diagnostic in _context.Diagnostics)
 		{
 			if (diagnostic.Severity == DiagnosticSeverity.Error)
@@ -122,6 +127,115 @@ internal ref struct MockupParser
 		}
 
 		return _failed ? null : document;
+	}
+
+	private void ReadStates(MermaidValue entry, YamlSpan span, MockupDocument document)
+	{
+		if (entry.Kind != MermaidValueKind.Sequence || entry.Items.Count == 0)
+		{
+			Fail(MockupProblems.InvalidValue, "'states' is a list of names, such as 'states: [Empty, List]'.", span.Line, span.Column);
+			return;
+		}
+
+		for (var i = 0; i < entry.Items.Count; i++)
+		{
+			var place = _spans.Item(entry, i);
+			var name = entry.Items[i].Kind == MermaidValueKind.String ? entry.Items[i].String.Trim() : "";
+			var slug = MockupState.SlugOf(name);
+			if (slug.Length == 0)
+			{
+				Fail(MockupProblems.InvalidValue, "A state's name has a letter or a digit, such as Empty.", place.Line, place.Column);
+				continue;
+			}
+
+			if (document.States.Find(s => s.Slug == slug) is { } same)
+			{
+				Fail(MockupProblems.InvalidValue, $"The states '{same.Name}' and '{name}' give the same class, state-{slug}. Rename one.", place.Line, place.Column);
+				continue;
+			}
+
+			document.States.Add(new MockupState(name, slug));
+		}
+	}
+
+	/// <summary>The names an <c>in</c> attribute holds, a name or a list, kept until every state is read.</summary>
+	private void ReadIn(MockupElement element, MermaidValue value, YamlSpan span)
+	{
+		var names = new List<(string Name, int Line, int Column)>();
+		if (value.Kind == MermaidValueKind.String)
+		{
+			names.Add((value.String.Trim(), span.Line, span.Column));
+		}
+		else if (value.Kind == MermaidValueKind.Sequence)
+		{
+			for (var i = 0; i < value.Items.Count; i++)
+			{
+				var place = _spans.Item(value, i);
+				names.Add((value.Items[i].Kind == MermaidValueKind.String ? value.Items[i].String.Trim() : "", place.Line, place.Column));
+			}
+		}
+
+		if (names.Count == 0)
+		{
+			Fail(MockupProblems.InvalidValue, "'in' is a state's name or a list of them, such as 'in: Dialog' or 'in: [List, Dialog]'.", span.Line, span.Column);
+			return;
+		}
+
+		_ins.Add((element, names));
+	}
+
+	/// <summary>
+	/// Gives each element with <c>in</c> the states it names, and refuses a name, or a selector's <c>state-</c> class,
+	/// that names no state. The keys of a source come in any order, so this runs after all of them.
+	/// </summary>
+	private void ResolveStates(MockupDocument document)
+	{
+		string[] names = [.. document.States.ConvertAll(s => s.Name)];
+		var states = names.Length == 0
+			? "The source has no states. List them in 'states', such as 'states: [Empty, List]'."
+			: $"The states are {MockupProblems.List(names)}.";
+		foreach (var (element, written) in _ins)
+		{
+			element.In = [];
+			foreach (var (name, line, column) in written)
+			{
+				if (document.States.Find(s => s.Name == name) is { } state)
+				{
+					element.In.Add(state.Slug);
+				}
+				else
+				{
+					Fail(MockupProblems.UnknownState, $"'{name}' is not a state. {states}", line, column);
+				}
+			}
+		}
+
+		foreach (var rule in document.Rules)
+		{
+			foreach (var selector in rule.Selectors)
+			{
+				foreach (var compound in selector.Compounds)
+				{
+					CheckStateClasses(compound, document, rule, states);
+				}
+			}
+		}
+	}
+
+	private void CheckStateClasses(MockupCompound compound, MockupDocument document, MockupRule rule, string states)
+	{
+		foreach (var name in compound.Classes)
+		{
+			if (name.StartsWith("state-", StringComparison.Ordinal) && document.States.Find(s => s.Class == name) is null)
+			{
+				Fail(MockupProblems.UnknownState, $"The class '.{name}' names no state. {states}", rule.Line, rule.Column);
+			}
+		}
+
+		foreach (var not in compound.Not)
+		{
+			CheckStateClasses(not, document, rule, states);
+		}
 	}
 
 	private void ReadPreset(MermaidValue entry, YamlSpan span, MockupDocument document)
@@ -285,6 +399,9 @@ internal ref struct MockupParser
 					}
 
 					break;
+				case "in":
+					ReadIn(element, value, valueSpan);
+					break;
 				case "class":
 					if (Text(value, name, valueSpan) is { } classes)
 					{
@@ -310,7 +427,7 @@ internal ref struct MockupParser
 				default:
 					if (Array.IndexOf(Attributes, name) >= 0)
 					{
-						Fail(MockupProblems.NotBuilt, $"The attribute '{name}' is not built yet. This version reads text, children, style and class.", keySpan.Line, keySpan.Column);
+						Fail(MockupProblems.NotBuilt, $"The attribute '{name}' is not built yet. This version reads text, children, style, class and in.", keySpan.Line, keySpan.Column);
 					}
 					else
 					{

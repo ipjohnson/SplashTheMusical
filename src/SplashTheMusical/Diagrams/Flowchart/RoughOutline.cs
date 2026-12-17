@@ -27,9 +27,15 @@ internal static class RoughOutline
 	public static RoughPaint Paint(FlowNode node)
 	{
 		ArgumentNullException.ThrowIfNull(node);
-		string? Style(string name) => FlowchartStyles.StyleValue(node.CssCompiledStyles, node.CssStyles, name)?.Replace("!important", "", StringComparison.Ordinal).Trim();
+		string? Style(string name)
+		{
+			var value = FlowchartStyles.StyleValue(node.CssCompiledStyles, node.CssStyles, name);
+			return value?.Replace("!important", "", StringComparison.Ordinal).Trim();
+		}
+
 		string? Color(string name) => Style(name) is { Length: > 0 } value && Rendering.SvgValues.IsAllowedPaint(value) ? value : null;
-		var width = Style("stroke-width")?.Replace("px", "", StringComparison.Ordinal).Trim();
+		var strokeWidthStyle = Style("stroke-width");
+		var width = strokeWidthStyle?.Replace("px", "", StringComparison.Ordinal).Trim();
 		var strokeWidth = width is { Length: > 0 } && double.TryParse(width, NumberStyles.Float, CultureInfo.InvariantCulture, out _) ? width : "1.3";
 		return new RoughPaint(Color("fill"), Color("stroke"), strokeWidth, Dash(Style("stroke-dasharray")));
 	}

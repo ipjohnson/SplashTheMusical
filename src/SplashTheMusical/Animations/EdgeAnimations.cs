@@ -269,7 +269,7 @@ internal sealed record EdgeAnimations(IReadOnlyList<EdgeFlow> Flows, IReadOnlyLi
 			return edge.Label;
 		}
 
-		string Node(string? id) => id is null ? "" : scope.Find(id)?.Label ?? id;
+		string Node(string? id) => id is null ? "" : scope.LabelOf(id);
 		return $"{Node(edge.From)} → {Node(edge.To)}";
 	}
 

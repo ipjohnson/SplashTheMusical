@@ -817,7 +817,7 @@ internal sealed class AnimationStylesheet
 	// An element's label, and for an edge or a message without one "from → to" with its ends' labels, as a step's label is.
 	private static string Label(ScopeElement element, AnimationScope scope) =>
 		element.Label.Length == 0 && element.From is not null && element.To is not null
-			? $"{scope.Find(element.From)?.Label ?? element.From} → {scope.Find(element.To)?.Label ?? element.To}"
+			? $"{scope.LabelOf(element.From)} → {scope.LabelOf(element.To)}"
 			: element.Label;
 
 	private static void String(StringBuilder json, string? value)

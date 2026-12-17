@@ -62,6 +62,7 @@ internal static class DreadPorts
 		var most = 0;
 		for (var i = 0; i < items; i++)
 		{
+			scratch.Check.Tick();
 			most = Math.Max(most, Math.Max(outStart[i + 1] - outStart[i], inStart[i + 1] - inStart[i]));
 		}
 
@@ -74,6 +75,7 @@ internal static class DreadPorts
 		var place = scratch.ItemPlace;
 		for (var i = 0; i < items; i++)
 		{
+			scratch.Check.Tick();
 			if (scratch.ItemKind[i] != DreadItemKind.Node)
 			{
 				continue;

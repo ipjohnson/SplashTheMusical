@@ -11,8 +11,10 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// names its sources: <see cref="DreadBands"/>, <see cref="DreadCycles"/>, <see cref="DreadRanks"/>,
 /// <see cref="DreadItems"/>, <see cref="DreadOrder"/>, <see cref="DreadPorts"/>, <see cref="DreadCross"/>,
 /// <see cref="DreadTracks"/>, <see cref="DreadRoutes"/> and the slide rules of <see cref="DreadSlides"/>.
-/// <see cref="DreadOptions.Slides"/> is the switch of the slide rules, as <c>slides</c> is the research code's, and a
-/// crowded graph gives them <see cref="DreadOptions.CrowdedSlideWork"/> of work, as the research code does.
+/// <see cref="DreadOptions.Slides"/> is the switch of the slide rules, as <c>slides</c> is the research code's, and
+/// <see cref="DreadOptions.Work"/> gives them their work. The host's <see cref="DreadCheck"/> is called between the stages
+/// and ticks in their loops, and the item stage throws <see cref="DreadTooLargeException"/> for a graph that would make
+/// more than <see cref="DreadOptions.MostItems"/> items.
 /// </para>
 /// <para>
 /// It frames every group, at every depth, which the research code does not: <see cref="DreadBands"/> says how. What it
@@ -26,16 +28,28 @@ internal static class DreadLayered
 {
 	/// <summary>
 	/// Lays out <paramref name="input"/> by the layered path with the buffers of <paramref name="scratch"/>, within the
-	/// limits of <paramref name="options"/>, and gives the scratch's result. Throws <see cref="ArgumentException"/> when
-	/// <see cref="DreadInput.Validate"/> refuses the graph or <see cref="DreadOptions.Validate"/> refuses the options.
+	/// limits of <paramref name="options"/>, and gives the scratch's result. <paramref name="check"/> is the host's, which
+	/// throws to stop the layout, or null for none, and is called between the stages. Throws
+	/// <see cref="ArgumentException"/> when <see cref="DreadInput.Validate"/> refuses the graph or
+	/// <see cref="DreadOptions.Validate"/> refuses the options, and <see cref="DreadTooLargeException"/> when the graph
+	/// would make more items, or has more groups, than <see cref="DreadOptions.MostItems"/>.
 	/// </summary>
-	public static DreadResult Run(DreadInput input, DreadScratch scratch, DreadOptions options)
+	public static DreadResult Run(DreadInput input, DreadScratch scratch, DreadOptions options, DreadCheck? check = null)
 	{
 		input.Validate();
 		options.Validate();
+		scratch.Begin(check);
+		var now = scratch.Check;
+		now.Now();
 
 		var result = scratch.Start(input);
+		if (input.GroupCount > options.MostItems)
+		{
+			throw new DreadTooLargeException("groups", input.GroupCount, options.MostItems);
+		}
+
 		DreadBands.Run(input, scratch);
+		now.Now();
 		if (input.NodeCount == 0)
 		{
 			DreadRoutes.Empties(input, scratch, result);
@@ -43,16 +57,24 @@ internal static class DreadLayered
 		}
 
 		DreadCycles.Run(input, scratch);
+		now.Now();
 		DreadRanks.Run(input, scratch);
-		DreadItems.Run(input, scratch);
+		now.Now();
+		DreadItems.Run(input, scratch, options);
+		now.Now();
 		DreadOrder.Run(input, scratch, options);
+		now.Now();
 		DreadPorts.Run(input, scratch);
+		now.Now();
 		DreadCross.Run(input, scratch);
-		DreadTracks.Run(input, scratch);
+		now.Now();
+		DreadTracks.Run(input, scratch, options);
+		now.Now();
 		DreadRoutes.Run(input, scratch, result);
 		if (options.Slides)
 		{
-			DreadSlides.Run(input, scratch, result, options, scratch.ItemCount > options.CrowdedItems ? options.CrowdedSlideWork : 0);
+			now.Now();
+			DreadSlides.Run(input, scratch, result, options);
 		}
 
 		return result;

@@ -29,6 +29,12 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// sorted by <see cref="DreadSort"/> as .NET sorts them, and a jog that goes down is sorted by its negated place, which
 /// orders it as the research code's reversed comparison does.
 /// </para>
+/// <para>
+/// The research code orders the nets with no limit, and on a dense graph that order takes time that grows faster than
+/// the square of a channel's nets. Here the nets stop moving once the layout has compared
+/// <see cref="DreadOptions.NetChecks"/> pairs of jogs, a limit of our own under which every diagram of up to 100 nodes
+/// of the research data set keeps its coordinates.
+/// </para>
 /// </remarks>
 internal static class DreadTracks
 {
@@ -41,7 +47,7 @@ internal static class DreadTracks
 	/// <summary>The least room between a frame and a track, or the frame of a group of the next rank. It is our own.</summary>
 	private const double FrameGap = 4;
 
-	public static void Run(DreadInput input, DreadScratch scratch)
+	public static void Run(DreadInput input, DreadScratch scratch, DreadOptions options)
 	{
 		var n = input.NodeCount;
 		var ranks = scratch.RankCount;
@@ -50,6 +56,8 @@ internal static class DreadTracks
 		var pitch = input.Pitch;
 		var rankGap = input.RankGap;
 		var rank = scratch.NodeRank;
+		var netLimit = options.NetChecks(items);
+		scratch.NetChecks = 0;
 		scratch.LevelDepth = DreadScratch.Doubles(scratch.LevelDepth, ranks);
 		scratch.LevelStart = DreadScratch.Doubles(scratch.LevelStart, ranks);
 		scratch.TrackBase = DreadScratch.Doubles(scratch.TrackBase, ranks);
@@ -80,6 +88,7 @@ internal static class DreadTracks
 
 		for (var i = 0; i < items; i++)
 		{
+			scratch.Check.Tick();
 			if (scratch.ItemKind[i] == DreadItemKind.Group)
 			{
 				var r = scratch.ItemRank[i];
@@ -91,9 +100,11 @@ internal static class DreadTracks
 
 		for (var r = 0; r + 1 < ranks; r++)
 		{
+			scratch.Check.Tick();
 			var labelZone = 0.0;
 			for (var x = scratch.RankSegmentStart[r]; x < scratch.RankSegmentStart[r + 1]; x++)
 			{
+				scratch.Check.Tick();
 				var depth = scratch.SegmentLabelDepth[scratch.RankSegments[x]];
 				labelZone = Math.Max(labelZone, depth > 0 ? depth + LabelRoom : 0);
 			}
@@ -101,7 +112,7 @@ internal static class DreadTracks
 			var jogs = SortJogs(scratch, r, true, 0);
 			jogs = SortJogs(scratch, r, false, jogs);
 			MakeNets(scratch, jogs);
-			OrderNets(scratch, pitch);
+			OrderNets(scratch, pitch, netLimit);
 			var tracks = AssignTracks(scratch, pitch);
 			var after = Math.Max(0, scratch.RankRoomAfter[r] + FrameGap - rankGap / 2);
 			var before = Math.Max(0, scratch.RankRoomBefore[r + 1] + FrameGap - rankGap / 2);
@@ -128,6 +139,7 @@ internal static class DreadTracks
 		var after = scratch.BandRoomAfter;
 		for (var b = 0; b < bands; b++)
 		{
+			scratch.Check.Tick();
 			before[b] = Math.Max(DreadRoutes.FrameRoom, TitleBefore(input, scratch, b));
 			after[b] = Math.Max(DreadRoutes.FrameRoom, TitleAfter(input, scratch, b));
 		}
@@ -135,6 +147,7 @@ internal static class DreadTracks
 		// A band comes after the band that holds it, so each band's room is whole before it adds to its parent's.
 		for (var b = bands - 1; b >= 0; b--)
 		{
+			scratch.Check.Tick();
 			var parent = scratch.BandParent[b];
 			if (parent >= 0)
 			{
@@ -147,6 +160,7 @@ internal static class DreadTracks
 		Array.Clear(scratch.RankRoomAfter, 0, ranks);
 		for (var b = 0; b < bands; b++)
 		{
+			scratch.Check.Tick();
 			var first = scratch.BandFirst[b];
 			var last = scratch.BandLast[b];
 			scratch.RankRoomBefore[first] = Math.Max(scratch.RankRoomBefore[first], before[b]);
@@ -205,6 +219,7 @@ internal static class DreadTracks
 		var count = 0;
 		for (var x = scratch.RankSegmentStart[r]; x < scratch.RankSegmentStart[r + 1]; x++)
 		{
+			scratch.Check.Tick();
 			var s = scratch.RankSegments[x];
 			var from = FromY(scratch, s);
 			var to = ToY(scratch, s);
@@ -231,6 +246,7 @@ internal static class DreadTracks
 		var itemNet = scratch.ItemNet;
 		for (var x = 0; x < count; x++)
 		{
+			scratch.Check.Tick();
 			var s = scratch.Jogs[x];
 			var from = scratch.SegmentFrom[s];
 			var shared = scratch.ItemKind[from] == DreadItemKind.Dummy && scratch.ItemOutStart[from + 1] - scratch.ItemOutStart[from] > 1;
@@ -264,6 +280,7 @@ internal static class DreadTracks
 
 		for (var x = 0; x < count; x++)
 		{
+			scratch.Check.Tick();
 			itemNet[scratch.SegmentFrom[scratch.Jogs[x]]] = -1;
 		}
 
@@ -273,22 +290,25 @@ internal static class DreadTracks
 	/// <summary>
 	/// Moves each net that leaves a line another net before it arrives on to just before that net. After a move the
 	/// scan goes on from the moved net, because every pair before it was looked at and is unchanged. A net moves at most
-	/// as many times in all as there are nets.
+	/// as many times in all as there are nets, and no net moves once the layout has compared
+	/// <paramref name="limit"/> pairs of jogs.
 	/// </summary>
-	private static void OrderNets(DreadScratch scratch, double pitch)
+	private static void OrderNets(DreadScratch scratch, double pitch, long limit)
 	{
 		var nets = scratch.NetCount;
 		var order = scratch.NetOrder;
 		var movesLeft = nets;
-		for (var i = 0; i < nets && movesLeft > 0; i++)
+		for (var i = 0; i < nets && movesLeft > 0 && scratch.NetChecks < limit; i++)
 		{
-			for (var j = i + 1; j < nets && movesLeft > 0; j++)
+			for (var j = i + 1; j < nets && movesLeft > 0 && scratch.NetChecks < limit; j++)
 			{
+				scratch.Check.Tick();
 				var leavesFirst = false;
 				for (var x = scratch.NetFirst[order[j]]; x >= 0; x = scratch.NextJog[x])
 				{
 					for (var y = scratch.NetFirst[order[i]]; y >= 0; y = scratch.NextJog[y])
 					{
+						scratch.NetChecks++;
 						leavesFirst |= Math.Abs(FromY(scratch, x) - ToY(scratch, y)) < pitch / 2 && Math.Abs(FromY(scratch, y) - ToY(scratch, x)) >= pitch / 2;
 					}
 				}
@@ -319,6 +339,7 @@ internal static class DreadTracks
 			var track = 0;
 			for (var j = 0; j < i; j++)
 			{
+				scratch.Check.Tick();
 				var other = order[j];
 				if (Math.Min(scratch.NetHigh[net], scratch.NetHigh[other]) - Math.Max(scratch.NetLow[net], scratch.NetLow[other]) > -pitch / 2)
 				{

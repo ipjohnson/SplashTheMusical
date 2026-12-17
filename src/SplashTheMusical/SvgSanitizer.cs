@@ -186,8 +186,11 @@ public static class SvgSanitizer
 		return (violations, false);
 	}
 
-	private static string DefaultNamespace(MarkupNode element) =>
-		element.Attributes.FindLast(a => a.IsNamespaceDeclaration && a.Prefix.Length == 0)?.Value ?? "";
+	private static string DefaultNamespace(MarkupNode element)
+	{
+		var declaration = element.Attributes.FindLast(a => a.IsNamespaceDeclaration && a.Prefix.Length == 0);
+		return declaration?.Value ?? "";
+	}
 
 	private static SvgSanitizeResult Rejected(SvgViolation violation) =>
 		new() { Svg = SvgValues.EmptySvg, HasViolations = true, Violations = [violation] };

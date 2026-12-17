@@ -133,6 +133,65 @@ public class DreadFramesTests
 		DreadGate.Measure(input, result).ToString().Should().Be(Clean);
 	}
 
+	[VerifyTest]
+	public void AHostCheckStopsTheWalkOfADeepNesting()
+	{
+		// Each of 2000 nodes lies 2000 groups deep, so each walk out to its outermost group is long.
+		var input = new DreadInput(2000, 0, 2000, 0, 0);
+		for (var g = 1; g < input.GroupCount; g++)
+		{
+			input.GroupParent[g] = g - 1;
+		}
+
+		for (var v = 0; v < input.NodeCount; v++)
+		{
+			input.NodeWidth[v] = 40;
+			input.NodeHeight[v] = 20;
+			input.NodeGroup[v] = input.GroupCount - 1;
+		}
+
+		var calls = 0;
+		var check = new DreadCheck(() =>
+		{
+			calls++;
+			if (calls == 3)
+			{
+				throw new StoppedException();
+			}
+		});
+
+		Throws<StoppedException>(() => DreadLayout.Run(input, new DreadScratch(), new DreadOptions(), check));
+
+		calls.Should().Be(3);
+	}
+
+	[VerifyTest]
+	[Row("nested", 0)]
+	[Row("siblings", 2)]
+	public void ACheckThatDoesNotThrowChangesNoCoordinateOfANestedGraph(string name, int direction)
+	{
+		var input = Hand(name, (DreadDirection)direction);
+		var calls = 0;
+		var check = new DreadCheck(() => calls++);
+
+		var checkedHash = DreadFixtureTests.Hash(DreadLayout.Run(input, new DreadScratch(), new DreadOptions(), check));
+		var plainHash = DreadFixtureTests.Hash(DreadLayout.Run(input, new DreadScratch(), new DreadOptions()));
+
+		checkedHash.Should().Be(plainHash);
+		calls.Should().BeGreaterThan(0);
+	}
+
+	[VerifyTest]
+	public void MoreGroupsThanTheItemBoundGetTheException()
+	{
+		var input = new DreadInput(1, 0, 11, 0, 0);
+
+		var thrown = Throws<DreadTooLargeException>(() => DreadLayout.Run(input, new DreadScratch(), new DreadOptions { MostItems = 10 }));
+
+		thrown.What.Should().Be("groups");
+		thrown.Count.Should().Be(11);
+	}
+
 	/// <summary>
 	/// A slide of this graph ran a trace back over itself, and the research code's simplification of the trace kept a
 	/// point that did not turn, which the next slide moved into a slanted segment.
@@ -378,6 +437,11 @@ public class DreadFramesTests
 		writer.WriteAttribute("fill", fill);
 		writer.WriteAttribute("stroke", stroke);
 		writer.EndElement();
+	}
+
+	/// <summary>The exception a host's check throws to stop a layout.</summary>
+	private sealed class StoppedException : Exception
+	{
 	}
 
 	private static void Text(SvgWriter writer, double x, double y, string text)

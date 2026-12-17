@@ -80,6 +80,7 @@ internal static class DreadBlocks
 
 		for (var i = 0; i < items; i++)
 		{
+			scratch.Check.Tick();
 			if (!IsBorder(scratch, i))
 			{
 				listStart[ListOf(scratch, i) + 1]++;
@@ -89,6 +90,7 @@ internal static class DreadBlocks
 		var longestList = 0;
 		for (var k = 0; k < lists; k++)
 		{
+			scratch.Check.Tick();
 			longestList = Math.Max(longestList, listStart[k + 1]);
 			listStart[k + 1] += listStart[k];
 		}
@@ -108,6 +110,7 @@ internal static class DreadBlocks
 
 		for (var i = 0; i < items; i++)
 		{
+			scratch.Check.Tick();
 			if (!IsBorder(scratch, i))
 			{
 				blocks[listStart[ListOf(scratch, i)]++] = i;
@@ -124,6 +127,7 @@ internal static class DreadBlocks
 		scratch.SortKeys = DreadScratch.Doubles(scratch.SortKeys, longestList);
 		for (var k = 0; k < lists; k++)
 		{
+			scratch.Check.Tick();
 			var start = listStart[k];
 			var count = listStart[k + 1] - start;
 			for (var i = 0; i < count; i++)
@@ -148,6 +152,7 @@ internal static class DreadBlocks
 		Array.Clear(rankStart, 0, ranks + 1);
 		for (var i = 0; i < items; i++)
 		{
+			scratch.Check.Tick();
 			rankStart[scratch.ItemRank[i] + 1]++;
 		}
 

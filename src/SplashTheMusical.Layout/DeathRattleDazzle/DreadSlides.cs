@@ -17,8 +17,8 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// </para>
 /// <para>
 /// The work is bounded by counts and never by time, so a graph always gives the same drawing. A call tries at most
-/// <see cref="DreadOptions.TryLimit"/> traces, and stops trying when it has looked at more points of other traces than
-/// its work limit. <see cref="DreadScratch.SlideTries"/>, <see cref="DreadScratch.SlideWork"/> and
+/// <see cref="DreadOptions.Tries"/> traces, and stops trying when it has looked at more points of other traces than
+/// <see cref="DreadOptions.Work"/>, both of which scale with the graph's items. <see cref="DreadScratch.SlideTries"/>, <see cref="DreadScratch.SlideWork"/> and
 /// <see cref="DreadScratch.SlideMoves"/> hold what the last call counted.
 /// </para>
 /// <para>
@@ -56,23 +56,22 @@ internal static class DreadSlides
 	private const int HashModulus = 1_048_573;
 
 	/// <summary>
-	/// Applies the slide rules to the routes of <paramref name="result"/>, which <see cref="DreadRoutes"/> wrote, with at
-	/// most <paramref name="workLimit"/> points of other traces looked at, or <see cref="DreadOptions.WorkLimit"/> when it
-	/// is 0.
+	/// Applies the slide rules to the routes of <paramref name="result"/>, which <see cref="DreadRoutes"/> wrote, within
+	/// <see cref="DreadOptions.Tries"/> and <see cref="DreadOptions.Work"/> of the graph's items.
 	/// </summary>
-	public static void Run(DreadInput input, DreadScratch scratch, DreadResult result, DreadOptions options, long workLimit)
+	public static void Run(DreadInput input, DreadScratch scratch, DreadResult result, DreadOptions options)
 	{
 		scratch.SlideTries = 0;
 		scratch.SlideWork = 0;
 		scratch.SlideMoves = 0;
-		var n = input.NodeCount;
-		var frames = input.GroupCount;
-		var limit = workLimit > 0 ? workLimit : options.WorkLimit;
+		var limit = options.Work(scratch.ItemCount);
+		var tries = options.Tries(scratch.ItemCount);
 
 		var routes = 0;
 		var longest = 0;
 		for (var e = 0; e < input.EdgeCount; e++)
 		{
+			scratch.Check.Tick();
 			if (result.RouteLength[e] > 0)
 			{
 				routes++;
@@ -83,7 +82,6 @@ internal static class DreadSlides
 		scratch.SlideRoute = DreadScratch.Ints(scratch.SlideRoute, routes);
 		scratch.SlideBox = DreadScratch.Doubles(scratch.SlideBox, 4 * routes);
 		scratch.SlideStale = DreadScratch.Bools(scratch.SlideStale, routes);
-		scratch.SlideInFrame = DreadScratch.Bools(scratch.SlideInFrame, n * frames);
 		scratch.SlideTargets = DreadScratch.Doubles(scratch.SlideTargets, MostTargets);
 		scratch.SlideMoved = DreadScratch.Doubles(scratch.SlideMoved, 2 * longest);
 		scratch.SlideSimple = DreadScratch.Doubles(scratch.SlideSimple, 2 * longest);
@@ -91,26 +89,16 @@ internal static class DreadSlides
 		var r0 = 0;
 		for (var e = 0; e < input.EdgeCount; e++)
 		{
+			scratch.Check.Tick();
 			if (result.RouteLength[e] > 0)
 			{
 				scratch.SlideRoute[r0++] = e;
 			}
 		}
 
-		// The frames each node lies in, so a trace is kept out of a frame it neither starts nor ends in.
-		for (var v = 0; v < n; v++)
-		{
-			for (var g = 0; g < frames; g++)
-			{
-				var x = result.NodeX[v];
-				var y = result.NodeY[v];
-				scratch.SlideInFrame[v * frames + g] = x > result.GroupLeft[g] && x < result.GroupLeft[g] + result.GroupWidth[g]
-					&& y > result.GroupTop[g] && y < result.GroupTop[g] + result.GroupHeight[g];
-			}
-		}
-
 		for (var r = 0; r < routes; r++)
 		{
+			scratch.Check.Tick();
 			Box(scratch, result, r);
 			scratch.SlideStale[r] = true;
 		}
@@ -121,13 +109,14 @@ internal static class DreadSlides
 			var changed = false;
 			for (var r = 0; r < routes; r++)
 			{
+				scratch.Check.Tick();
 				// A trace that failed, with nothing near it changed since, would fail the same way again.
 				if (!scratch.SlideStale[r])
 				{
 					continue;
 				}
 
-				while (scratch.SlideTries < options.TryLimit && scratch.SlideWork < limit && Try(input, scratch, result, r))
+				while (scratch.SlideTries < tries && scratch.SlideWork < limit && TryRoute(input, scratch, result, r))
 				{
 					changed = true;
 					scratch.SlideMoves++;
@@ -144,7 +133,7 @@ internal static class DreadSlides
 	}
 
 	/// <summary>Tries the slides of route <paramref name="r"/> in turn, keeps the first that passes, and gives whether one did.</summary>
-	private static bool Try(DreadInput input, DreadScratch scratch, DreadResult result, int r)
+	private static bool TryRoute(DreadInput input, DreadScratch scratch, DreadResult result, int r)
 	{
 		scratch.SlideTries++;
 		var edge = scratch.SlideRoute[r];
@@ -276,6 +265,7 @@ internal static class DreadSlides
 				// Only a trace near where this one was or is can now be tried with another outcome.
 				for (var o = 0; o < scratch.SlideRouteCount; o++)
 				{
+					scratch.Check.Tick();
 					var minX = box[4 * o];
 					var minY = box[4 * o + 1];
 					var maxX = box[4 * o + 2];
@@ -300,6 +290,7 @@ internal static class DreadSlides
 		var to = input.EdgeTarget[edge];
 		for (var v = 0; v < input.NodeCount; v++)
 		{
+			scratch.Check.Tick();
 			if (end && (v == from || v == to))
 			{
 				continue;
@@ -313,6 +304,7 @@ internal static class DreadSlides
 
 		for (var o = 0; o < scratch.SlideRouteCount; o++)
 		{
+			scratch.Check.Tick();
 			var other = scratch.SlideRoute[o];
 			var label = other * DreadInput.LabelSlots + DreadInput.CentreLabel;
 			if (other != edge && result.LabelPlaced[label]
@@ -322,10 +314,11 @@ internal static class DreadSlides
 			}
 		}
 
-		var frames = input.GroupCount;
-		for (var g = 0; g < frames; g++)
+		// A trace is kept out of a frame it neither starts nor ends in.
+		for (var g = 0; g < input.GroupCount; g++)
 		{
-			if (result.GroupFramed[g] && !scratch.SlideInFrame[from * frames + g] && !scratch.SlideInFrame[to * frames + g]
+			scratch.Check.Tick();
+			if (result.GroupFramed[g] && !InFrame(result, from, g) && !InFrame(result, to, g)
 				&& HitsBox(ax, ay, bx, by, result.GroupLeft[g] + result.GroupWidth[g] / 2, result.GroupTop[g] + result.GroupHeight[g] / 2, result.GroupWidth[g], result.GroupHeight[g], 0))
 			{
 				return false;
@@ -337,6 +330,7 @@ internal static class DreadSlides
 		var points = result.Points;
 		for (var o = 0; o < scratch.SlideRouteCount; o++)
 		{
+			scratch.Check.Tick();
 			if (o == r || !Near(scratch, o, ax, ay, bx, by, pitch))
 			{
 				continue;
@@ -385,6 +379,7 @@ internal static class DreadSlides
 			var horizontal = Math.Abs(ay - by) < Eps;
 			for (var o = 0; o < scratch.SlideRouteCount; o++)
 			{
+				scratch.Check.Tick();
 				if (o == r || !Near(scratch, o, ax, ay, bx, by, 0))
 				{
 					continue;
@@ -439,6 +434,18 @@ internal static class DreadSlides
 	/// Every point it keeps but the ends turns. The research code checks a point only once, so a slide that runs a trace
 	/// back over itself can leave a point that does not turn, which a later slide moves sideways into a slanted segment.
 	/// </summary>
+	/// <summary>
+	/// Whether the centre of node <paramref name="v"/> lies inside the frame of group <paramref name="g"/>. Nodes and
+	/// frames stay where they are while the slide rules run, so the research code's table of these answers is not kept.
+	/// </summary>
+	private static bool InFrame(DreadResult result, int v, int g)
+	{
+		var x = result.NodeX[v];
+		var y = result.NodeY[v];
+		return x > result.GroupLeft[g] && x < result.GroupLeft[g] + result.GroupWidth[g]
+			&& y > result.GroupTop[g] && y < result.GroupTop[g] + result.GroupHeight[g];
+	}
+
 	private static int Simplify(double[] points, int count, double[] into)
 	{
 		var kept = 0;

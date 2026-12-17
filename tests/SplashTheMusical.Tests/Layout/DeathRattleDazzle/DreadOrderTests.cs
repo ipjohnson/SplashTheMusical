@@ -205,13 +205,13 @@ public class DreadOrderTests
 		var options = new DreadOptions();
 		switch (limit)
 		{
-			case "StepLimit": options.StepLimit = -1; break;
-			case "TradeLimit": options.TradeLimit = -1; break;
-			case "CheckLimit": options.CheckLimit = -1; break;
-			case "CompareLimit": options.CompareLimit = -1; break;
+			case "StepLimit": options.StepLimit = -2; break;
+			case "TradeLimit": options.TradeLimit = -2; break;
+			case "CheckLimit": options.CheckLimit = -2; break;
+			case "CompareLimit": options.CompareLimit = -2; break;
 			case "CrowdedItems": options.CrowdedItems = -1; break;
-			case "CrowdedStepLimit": options.CrowdedStepLimit = -1; break;
-			case "CrowdedSlideWork": options.CrowdedSlideWork = -1; break;
+			case "CrowdedStepLimit": options.CrowdedStepLimit = -2; break;
+			case "CrowdedSlideWork": options.CrowdedSlideWork = -2; break;
 			default: options.Reach = -1; break;
 		}
 
@@ -340,8 +340,9 @@ public class DreadOrderTests
 			},
 			Compaction = D(head[bar + 2]),
 		};
-		// The research texts the specs are held to were printed with slides: false.
-		var options = new DreadOptions { Slides = false };
+		// The research texts the specs are held to were printed with slides: false and the research code's fixed limits.
+		var options = Research();
+		options.Slides = false;
 		for (var i = bar + 3; i < head.Length; i++)
 		{
 			var pair = head[i].Split('=');
@@ -394,6 +395,24 @@ public class DreadOrderTests
 		input.Validate();
 		return (input, options);
 	}
+
+	/// <summary>
+	/// Options with the research code's fixed limits at every size, which the texts of ipjohnson/SplashTheMusical#824
+	/// were printed with.
+	/// </summary>
+	internal static DreadOptions Research() => new()
+	{
+		StepLimit = 2_000_000,
+		TradeLimit = DreadOptions.FullTrades,
+		CheckLimit = DreadOptions.FullChecks,
+		CompareLimit = DreadOptions.FullCompares,
+		CrowdedStepLimit = 300_000,
+		CrowdedSlideWork = 5_000_000,
+		TryLimit = DreadOptions.FullTries,
+		WorkLimit = 100_000_000,
+		NetCheckLimit = long.MaxValue,
+		MostItems = int.MaxValue,
+	};
 
 	/// <summary>Runs the stages up to the order on <paramref name="scratch"/>.</summary>
 	internal static DreadScratch Lay(DreadInput input, DreadOptions options, DreadScratch scratch)

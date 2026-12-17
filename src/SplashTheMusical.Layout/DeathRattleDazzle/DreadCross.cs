@@ -21,6 +21,12 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// <see cref="DreadScratch.PortIn"/> and <see cref="DreadScratch.PortOut"/>, which is the research code's order after
 /// its port stage sorted them in place.
 /// </para>
+/// <para>
+/// The research code aligns the bands in 50 rounds. Here the rounds stop at the first that moves nothing, because each
+/// round after it would read what it read and move nothing either, so the coordinates are the research code's. Nested
+/// bands may need more than 50 rounds, because a push of an outer border passes on to the borders inside it, so the
+/// most rounds is the larger of 50 and two for each band, which is our own.
+/// </para>
 /// </remarks>
 internal static class DreadCross
 {
@@ -45,22 +51,19 @@ internal static class DreadCross
 		{
 			for (var x = rankStart[r]; x < rankStart[r + 1]; x++)
 			{
+				scratch.Check.Tick();
 				var item = rankItems[x];
 				start[item] = x == rankStart[r] ? 0 : End(scratch, rankItems[x - 1]) + Gap(input, scratch, rankItems[x - 1], item);
 			}
 		}
 
-		// A round that moves no border leaves every later round nothing to move. Nested bands may need more rounds than
-		// the research code's 50, one for each border a push passes on to.
+		// A round that moves nothing leaves what the next round reads as it was, so the rounds after it would move nothing.
+		// Nested bands may need more rounds than the research code's 50, one for each border a push passes on to.
 		var rounds = Math.Max(50, 2 * scratch.BandCount + 2);
 		for (var round = 0; round < rounds; round++)
 		{
 			var moved = Align(scratch, scratch.BorderTop);
-			if (Align(scratch, scratch.BorderBottom))
-			{
-				moved = true;
-			}
-
+			moved = Align(scratch, scratch.BorderBottom) || moved;
 			if (!moved)
 			{
 				break;
@@ -70,6 +73,7 @@ internal static class DreadCross
 		var most = 0;
 		for (var i = 0; i < items; i++)
 		{
+			scratch.Check.Tick();
 			most = Math.Max(most, scratch.ItemInStart[i + 1] - scratch.ItemInStart[i]);
 			most = Math.Max(most, scratch.ItemOutStart[i + 1] - scratch.ItemOutStart[i]);
 		}
@@ -116,7 +120,7 @@ internal static class DreadCross
 
 	/// <summary>
 	/// Pushes each band's border of <paramref name="border"/>, and everything after it in its rank, on to the furthest
-	/// place that border has in any of the band's ranks, and gives whether it pushed any.
+	/// place that border has in any of the band's ranks, and gives whether it moved anything.
 	/// </summary>
 	private static bool Align(DreadScratch scratch, int[] border)
 	{
@@ -128,11 +132,13 @@ internal static class DreadCross
 			var line = double.NegativeInfinity;
 			for (var r = scratch.BandFirst[b]; r <= scratch.BandLast[b]; r++)
 			{
+				scratch.Check.Tick();
 				line = Math.Max(line, start[border[r * bands + b]]);
 			}
 
 			for (var r = scratch.BandFirst[b]; r <= scratch.BandLast[b]; r++)
 			{
+				scratch.Check.Tick();
 				var item = border[r * bands + b];
 				var delta = line - start[item];
 				if (delta > 1e-9)
@@ -164,6 +170,7 @@ internal static class DreadCross
 		var segmentsOf = fromPrevious ? scratch.PortIn : scratch.PortOut;
 		for (var step = 0; step < count; step++)
 		{
+			scratch.Check.Tick();
 			var i = downward ? step : count - 1 - step;
 			var item = rankItems[first + i];
 			if (scratch.ItemKind[item] == DreadItemKind.Top || scratch.ItemKind[item] == DreadItemKind.Bottom)
@@ -209,6 +216,7 @@ internal static class DreadCross
 		var chain = scratch.Chain;
 		for (var e = 0; e < input.EdgeCount; e++)
 		{
+			scratch.Check.Tick();
 			var from = scratch.ChainStart[e];
 			var count = scratch.ChainStart[e + 1] - from;
 			if (count <= 1)

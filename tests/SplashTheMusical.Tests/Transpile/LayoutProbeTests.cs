@@ -15,13 +15,19 @@ public class LayoutProbeTests
 {
 	private const string WriteVariable = "STM_WRITE_PROBE";
 
+	/// <summary>The namespace of DeathRattleDazzle, the one part of the layout project its probe may call.</summary>
+	private const string EngineNamespace = "SplashTheMusical.Layout.DeathRattleDazzle";
+
 	/// <summary>
 	/// The types of .NET the probe may use beside the layout project's, each of which InauguralSwim lowers. The tuple is
-	/// what the layout project's dagre points and fcose centres are.
+	/// what the layout project's dagre points and fcose centres are. Math and BitConverter write DeathRattleDazzle's
+	/// doubles.
 	/// </summary>
 	private static readonly HashSet<string> DotNetTypes =
 	[
 		"System.String",
+		"System.Math",
+		"System.BitConverter",
 		"System.Text.StringBuilder",
 		"System.Collections.Generic.List`1",
 		"System.Collections.Generic.IReadOnlyList`1",
@@ -59,7 +65,7 @@ public class LayoutProbeTests
 	public void EveryLayoutGivesLines()
 	{
 		var lines = LayoutProbe.Lines();
-		string[] layouts = ["dagre", "cose", "fcose", "swimlane", "venn", "sankey", "treemap", "rough", "path"];
+		string[] layouts = ["dagre", "cose", "fcose", "swimlane", "venn", "sankey", "treemap", "rough", "path", "dread"];
 
 		var missing = new List<string>();
 		foreach (var layout in layouts)
@@ -82,16 +88,35 @@ public class LayoutProbeTests
 	[VerifyTest]
 	public void TheProbeCallsOnlyTheLayoutProject()
 	{
-		var folder = Path.Combine(Repository.Root(), "tests", "SplashTheMusical.Tests", "Transpile", "Probe");
-		var sources = new List<(string Path, string Text)>();
-		foreach (var file in Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories))
-		{
-			sources.Add((file, File.ReadAllText(file)));
-		}
-
-		var problems = Problems(sources);
+		var problems = Problems([.. Sources("Probe"), .. Sources("DeathRattleDazzle")], null);
 
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+	}
+
+	[VerifyTest]
+	public void TheDreadProbeCallsOnlyTheEngine()
+	{
+		var problems = Problems(Sources("DeathRattleDazzle"), EngineNamespace);
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+	}
+
+	[VerifyTest]
+	public void TheCheckFindsACallOutsideTheEngine()
+	{
+		const string Source = """
+			using SplashTheMusical.Layout.DeathRattleDazzle;
+			using SplashTheMusical.Layout.Paths;
+
+			internal static class Outside
+			{
+				public static string Run(DreadInput input) => JsNumber.ToString(input.NodeGap);
+			}
+			""";
+
+		var problems = Problems([("Outside.cs", Source)], EngineNamespace);
+
+		LineAssert.Equal(problems, "Outside.cs:6: SplashTheMusical.Layout.Paths.JsNumber.ToString(double)");
 	}
 
 	[VerifyTest]
@@ -111,7 +136,7 @@ public class LayoutProbeTests
 			}
 			""";
 
-		var problems = Problems([("Outside.cs", Source)]);
+		var problems = Problems([("Outside.cs", Source)], null);
 
 		LineAssert.Equal(
 			problems,
@@ -120,8 +145,24 @@ public class LayoutProbeTests
 			"Outside.cs:9: double.ToString()");
 	}
 
-	/// <summary>Each error of the sources' compilation, and each member they use outside the layout project and <see cref="DotNetTypes"/>.</summary>
-	private static List<string> Problems(List<(string Path, string Text)> sources)
+	/// <summary>The C# files of a folder of Transpile.</summary>
+	private static List<(string Path, string Text)> Sources(string folder)
+	{
+		var path = Path.Combine(Repository.Root(), "tests", "SplashTheMusical.Tests", "Transpile", folder);
+		var sources = new List<(string Path, string Text)>();
+		foreach (var file in Directory.EnumerateFiles(path, "*.cs", SearchOption.AllDirectories))
+		{
+			sources.Add((file, File.ReadAllText(file)));
+		}
+
+		return sources;
+	}
+
+	/// <summary>
+	/// Each error of the sources' compilation, and each member they use outside the layout project and
+	/// <see cref="DotNetTypes"/>, or outside <paramref name="layoutNamespace"/> of the layout project when it is given.
+	/// </summary>
+	private static List<string> Problems(List<(string Path, string Text)> sources, string? layoutNamespace)
 	{
 		var options = new CSharpParseOptions(LanguageVersion.Preview);
 		var trees = new List<SyntaxTree>();
@@ -154,7 +195,7 @@ public class LayoutProbeTests
 			{
 				var symbol = model.GetSymbolInfo(node).Symbol;
 				if (symbol is IMethodSymbol { MethodKind: not MethodKind.BuiltinOperator } or IPropertySymbol or IFieldSymbol or IEventSymbol
-					&& !Allowed(symbol, compilation.Assembly))
+					&& !Allowed(symbol, compilation.Assembly, layoutNamespace))
 				{
 					// An invocation and the member access it holds name the same member.
 					var problem = $"{Path.GetFileName(tree.FilePath)}:{node.GetLocation().GetLineSpan().StartLinePosition.Line + 1}: {symbol.ToDisplayString()}";
@@ -169,12 +210,17 @@ public class LayoutProbeTests
 		return problems;
 	}
 
-	private static bool Allowed(ISymbol symbol, IAssemblySymbol probe)
+	private static bool Allowed(ISymbol symbol, IAssemblySymbol probe, string? layoutNamespace)
 	{
 		var assembly = symbol.ContainingAssembly;
-		if (SymbolEqualityComparer.Default.Equals(assembly, probe) || assembly?.Name == "SplashTheMusical.Layout")
+		if (SymbolEqualityComparer.Default.Equals(assembly, probe))
 		{
 			return true;
+		}
+
+		if (assembly?.Name == "SplashTheMusical.Layout")
+		{
+			return layoutNamespace is null || symbol.ContainingNamespace.ToDisplayString() == layoutNamespace;
 		}
 
 		var type = symbol.ContainingType?.OriginalDefinition;

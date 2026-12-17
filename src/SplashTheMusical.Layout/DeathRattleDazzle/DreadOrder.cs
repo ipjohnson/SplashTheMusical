@@ -53,11 +53,11 @@ internal static class DreadOrder
 		scratch.PlaceCost = DreadScratch.Doubles(scratch.PlaceCost, longest + 1);
 		scratch.Upper = DreadScratch.Ints(scratch.Upper, longest);
 		scratch.Lower = DreadScratch.Ints(scratch.Lower, longest);
-		var stepLimit = options.StepLimit;
+		var stepLimit = options.Steps(scratch.ItemCount);
 		if (scratch.ItemCount > options.CrowdedItems)
 		{
 			// The comparison and not Math.Min, because InauguralSwim has no lowering of Math.Min of longs.
-			if (options.CrowdedStepLimit < stepLimit)
+			if (options.CrowdedStepLimit != DreadOptions.Scale && options.CrowdedStepLimit < stepLimit)
 			{
 				stepLimit = options.CrowdedStepLimit;
 			}
@@ -92,6 +92,7 @@ internal static class DreadOrder
 				var n1 = scratch.ListStart[l + 1] - start;
 				for (var i = 0; i < n1 && scratch.Steps < stepLimit; i++)
 				{
+					scratch.Check.Tick();
 					// The cost with the block at every place of its list, found by walking it there one swap at a time.
 					var block = blocks[start + i];
 					var running = best;
@@ -150,6 +151,7 @@ internal static class DreadOrder
 	private static double SwapStep(DreadScratch scratch, int r, int start, int k)
 	{
 		scratch.Steps++;
+		scratch.Check.Tick();
 		var blocks = scratch.Blocks;
 		var place = scratch.ItemPlace;
 		var segmentFrom = scratch.SegmentFrom;

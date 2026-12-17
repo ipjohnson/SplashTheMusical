@@ -203,7 +203,7 @@ public class DreadLayeredTests
 	{
 		var (input, _) = DreadOrderTests.Parse(DreadLayeredSpecs.Of("hand chain"));
 
-		Throws<ArgumentException>(() => DreadLayered.Run(input, new DreadScratch(), new DreadOptions { StepLimit = -1 }));
+		Throws<ArgumentException>(() => DreadLayered.Run(input, new DreadScratch(), new DreadOptions { StepLimit = -2 }));
 	}
 
 	/// <summary>

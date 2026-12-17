@@ -25,6 +25,16 @@ internal sealed class DreadScratch
 {
 	private readonly DreadResult _result = new();
 
+	private readonly DreadCheck _noCheck = new(null);
+
+	public DreadScratch()
+	{
+		Check = _noCheck;
+	}
+
+	/// <summary>The host's check of the layout that runs, which <see cref="Begin"/> sets.</summary>
+	public DreadCheck Check { get; private set; }
+
 	/// <summary>The forest test's buffers and its last finding.</summary>
 	public DreadForest Forest { get; } = new();
 
@@ -60,7 +70,7 @@ internal sealed class DreadScratch
 			size += ItemStart.Length + Wanted.Length + LevelDepth.Length + LevelStart.Length + TrackBase.Length;
 			size += SegmentTrack.Length + Jogs.Length + NetLow.Length + NetHigh.Length + NetFirst.Length + NetLast.Length;
 			size += NextJog.Length + NetOrder.Length + NetTrack.Length + ItemNet.Length + RoutePoints.Length;
-			size += SlideRoute.Length + SlideBox.Length + SlideStale.Length + SlideInFrame.Length + SlideTargets.Length;
+			size += SlideRoute.Length + SlideBox.Length + SlideStale.Length + SlideTargets.Length;
 			size += SlideMoved.Length + SlideSimple.Length + KnownSlot.Length + KnownKey.Length + KnownEnd.Length + KnownClear.Length;
 			return size;
 		}
@@ -354,6 +364,9 @@ internal sealed class DreadScratch
 	/// <summary>The trades the swap rule of the last layout kept.</summary>
 	public int Swaps { get; set; }
 
+	/// <summary>The pairs of jogs the order of the nets of the last layout compared.</summary>
+	public long NetChecks { get; set; }
+
 	/// <summary>The barycentre sweeps the last layout ran, which is 0 for a graph that is not crowded.</summary>
 	public int Sweeps { get; set; }
 
@@ -492,9 +505,6 @@ internal sealed class DreadScratch
 	/// <summary>Whether something near each route changed since the slide rules last tried it.</summary>
 	public bool[] SlideStale { get; set; } = [];
 
-	/// <summary>Whether node <c>v</c> lies inside the frame of group <c>g</c>, at <c>v * GroupCount + g</c>.</summary>
-	public bool[] SlideInFrame { get; set; } = [];
-
 	/// <summary>The places one segment of a route is tried at.</summary>
 	public double[] SlideTargets { get; set; } = [];
 
@@ -546,9 +556,16 @@ internal sealed class DreadScratch
 		return _result;
 	}
 
+	/// <summary>Makes <paramref name="check"/> the check of the layout that starts, or no check when it is null.</summary>
+	public void Begin(DreadCheck? check)
+	{
+		Check = check ?? _noCheck;
+	}
+
 	/// <summary>Empties the buffers and keeps their room.</summary>
 	public void Release()
 	{
+		Check = _noCheck;
 		_result.Reset(0, 0, 0);
 		BandCount = 0;
 		RankCount = 0;
@@ -568,6 +585,7 @@ internal sealed class DreadScratch
 		Checked = 0;
 		Swaps = 0;
 		Sweeps = 0;
+		NetChecks = 0;
 		SlideRouteCount = 0;
 		SlideTries = 0;
 		SlideWork = 0;
