@@ -1,0 +1,26 @@
+using System.Diagnostics.CodeAnalysis;
+using SplashTheMusical.Diagrams;
+using SplashTheMusical.Mockups;
+
+namespace SplashTheMusical;
+
+/// <summary>
+/// The entry point of the diagram type <c>mockup</c>: a picture of a screen, written as a tree of HTML-like elements
+/// in YAML and styled with a subset of CSS. The type is STM's own, so <see cref="Mermaid.Default"/> refuses its keyword.
+/// </summary>
+/// <remarks>
+/// The type is a prototype. This version reads <c>body</c>, <c>style</c>, <c>preset</c> and <c>canvas</c>, and draws
+/// boxes and text with flex layout. Its syntax and this API may change in any release until the attribute is removed.
+/// </remarks>
+[Experimental(DiagnosticId)]
+public static class Mockup
+{
+	/// <summary>The id of the diagnostic a use of the type gives, which a project that uses it suppresses.</summary>
+	public const string DiagnosticId = "STM0001";
+
+	/// <summary>The module of the type, for a <see cref="Mermaid"/> a host builds with its own options.</summary>
+	public static IDiagramModule Module => MockupModule.Instance;
+
+	/// <summary>An instance with the default options that reads mockups besides every type <see cref="Mermaid.Default"/> reads.</summary>
+	public static Mermaid Default { get; } = new(modules: [MockupModule.Instance]);
+}

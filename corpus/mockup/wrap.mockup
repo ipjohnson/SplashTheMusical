@@ -1,0 +1,27 @@
+mockup
+preset: none
+canvas: { width: 320 }
+style: |
+  :root { line-height: 1.4; gap: 12px }
+  .tags { flex-direction: row; flex-wrap: wrap; gap: 6px 10px }
+  .tag { padding: 2px 8px; border: 1px solid #999999 }
+  .grid { flex-direction: row; flex-wrap: wrap; height: 120px }
+  .cell { width: 120px; height: 30px; background: #cccccc }
+  .fill { flex-direction: row; flex-wrap: wrap; gap: 4px }
+  .fill div { flex: 1 1 90px; background: #dddddd }
+body:
+  - .tags:
+      - .tag: unread
+      - .tag: has attachment
+      - .tag: from a teammate
+      - .tag: this week
+      - .tag: mentions me
+      - .tag: flagged
+      - .tag: long thread
+  - .grid: [{ .cell: }, { .cell: }, { .cell: }, { .cell: }, { .cell: }]
+  - .fill:
+      - div: one
+      - div: two
+      - div: three
+      - div: four
+      - div: five

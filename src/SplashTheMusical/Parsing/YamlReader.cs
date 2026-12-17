@@ -40,6 +40,7 @@ internal ref struct YamlReader
 	private readonly int _firstColumn;
 	private readonly Checkpoint _checkpoint;
 	private readonly YamlSpans? _spans;
+	private readonly bool _plainText;
 	private SourceCursor _cursor;
 	private bool _failed;
 
@@ -53,7 +54,8 @@ internal ref struct YamlReader
 		int firstLine,
 		int firstColumn,
 		Checkpoint checkpoint,
-		YamlSpans? spans)
+		YamlSpans? spans,
+		bool plainText)
 	{
 		_cursor = new SourceCursor(source);
 		_diagnostics = diagnostics;
@@ -62,6 +64,7 @@ internal ref struct YamlReader
 		_firstColumn = firstColumn;
 		_checkpoint = checkpoint;
 		_spans = spans;
+		_plainText = plainText;
 	}
 
 	/// <summary>
@@ -69,7 +72,8 @@ internal ref struct YamlReader
 	/// <c>null</c> and <paramref name="diagnostics"/> holds the error. <paramref name="firstLine"/> and
 	/// <paramref name="firstColumn"/> are the position of <paramref name="source"/> in the diagram, for the diagnostics.
 	/// <paramref name="checkpoint"/> is checked before each entry of a collection. <paramref name="spans"/>, when given,
-	/// gets the place of every node.
+	/// gets the place of every node. With <paramref name="plainText"/>, a plain scalar is its text, so <c>1.50</c>,
+	/// <c>true</c>, <c>null</c> and <c>~</c> are strings, and only a missing value is <see cref="MermaidValue.Null"/>.
 	/// </summary>
 	/// <exception cref="MermaidResourceLimitException">The collections nest deeper than <see cref="ResourceLimits.MaxRecursionDepth"/>.</exception>
 	/// <exception cref="OperationCanceledException">The checkpoint's token is cancelled.</exception>
@@ -80,9 +84,10 @@ internal ref struct YamlReader
 		int firstLine = 1,
 		int firstColumn = 1,
 		Checkpoint checkpoint = default,
-		YamlSpans? spans = null)
+		YamlSpans? spans = null,
+		bool plainText = false)
 	{
-		var reader = new YamlReader(source, diagnostics, (limits ?? ResourceLimits.Default).MaxRecursionDepth, firstLine, firstColumn, checkpoint, spans);
+		var reader = new YamlReader(source, diagnostics, (limits ?? ResourceLimits.Default).MaxRecursionDepth, firstLine, firstColumn, checkpoint, spans, plainText);
 		return reader.ReadDocument();
 	}
 
@@ -321,7 +326,7 @@ internal ref struct YamlReader
 			if (!SkipBlankLines() || comment || Indent <= parentIndent || IsMappingEntry() || IsDocumentMarker())
 			{
 				_lastSpan = span;
-				return _failed ? null : ResolvePlain(folded is null ? first : folded.ToString());
+				return _failed ? null : Plain(folded is null ? first : folded.ToString());
 			}
 
 			folded ??= new StringBuilder().Append(first);
@@ -393,7 +398,7 @@ internal ref struct YamlReader
 
 		var length = PlainLength(_cursor.Remaining, flow);
 		var text = _cursor.Remaining[..length].TrimEnd(" \t");
-		var value = ResolvePlain(text);
+		var value = Plain(text);
 		_cursor.Advance(text.Length);
 		return value;
 	}
@@ -1225,6 +1230,9 @@ internal ref struct YamlReader
 			return at;
 		}
 	}
+
+	private readonly MermaidValue Plain(ReadOnlySpan<char> text) =>
+		_plainText && text.Length > 0 ? MermaidValue.FromString(text.ToString()) : ResolvePlain(text);
 
 	/// <summary>Resolves a plain scalar by js-yaml's <c>JSON_SCHEMA</c>: null, boolean, integer, float, then string.</summary>
 	internal static MermaidValue ResolvePlain(ReadOnlySpan<char> text)

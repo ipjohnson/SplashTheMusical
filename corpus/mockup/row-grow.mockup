@@ -1,0 +1,26 @@
+mockup
+preset: none
+canvas: { width: 500 }
+style: |
+  :root { line-height: 1.4; gap: 10px }
+  .row { flex-direction: row }
+  .one { flex: 1 }
+  .two { flex: 2 }
+  .fixed { width: 80px }
+  .basis { flex: 1 1 100px }
+  .part { flex-grow: 0.25 }
+body:
+  - .row:
+      - div.one: one
+      - div.two: two
+  - .row:
+      - div.fixed: fixed
+      - div.one: grows
+      - div.fixed: fixed
+  - .row:
+      - div.basis: basis
+      - div.basis: basis and more text
+      - div: auto
+  - .row:
+      - div.part: a quarter of the free space
+      - div: auto

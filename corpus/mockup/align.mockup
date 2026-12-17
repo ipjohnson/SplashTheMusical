@@ -1,0 +1,36 @@
+mockup
+preset: none
+canvas: { width: 360 }
+style: |
+  :root { line-height: 1.4; gap: 6px }
+  .row { flex-direction: row; height: 60px; gap: 8px }
+  .start { align-items: flex-start }
+  .center { align-items: center }
+  .end { align-items: flex-end }
+  .tall { height: 50px; width: 40px; background: #cccccc }
+  .self-end { align-self: flex-end }
+  .self-center { align-self: center }
+  .self-stretch { align-self: stretch }
+  .col.center p { background: #eeeeee }
+body:
+  - .row:
+      - .tall:
+      - p: stretched
+      - p.self-end: at the end
+      - p.self-center: in the middle
+  - .row.start:
+      - .tall:
+      - p: start
+      - p.self-stretch: stretched
+  - .row.center:
+      - .tall:
+      - p: center
+  - .row.end:
+      - .tall:
+      - p: end
+  - .col.center:
+      - p: A centred line
+      - p: A longer centred line of text
+  - .col.end:
+      - p: At the end
+      - p.self-stretch: Stretched across

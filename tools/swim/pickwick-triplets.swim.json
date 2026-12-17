@@ -1,0 +1,13 @@
+{
+  "units": [
+    {
+      "name": "pickwicktriplets",
+      "folders": ["../../src/SplashTheMusical.Layout/PickwickTriplets"]
+    }
+  ],
+  "targets": {
+    "ts": { "out": "../../.artifacts/swim-pickwick-triplets/ts" },
+    "dart": { "out": "../../.artifacts/swim-pickwick-triplets/dart" },
+    "java": { "out": "../../.artifacts/swim-pickwick-triplets/java" }
+  }
+}

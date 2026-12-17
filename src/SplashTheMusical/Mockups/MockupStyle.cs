@@ -1,0 +1,160 @@
+using SplashTheMusical.Layout.PickwickTriplets;
+
+namespace SplashTheMusical.Mockups;
+
+/// <summary>A colour with channels from 0 to 255 and an alpha from 0 to 1, or <c>currentColor</c>.</summary>
+internal readonly record struct MockupColor(double R, double G, double B, double A, bool Current = false)
+{
+	public static MockupColor Transparent { get; } = new(0, 0, 0, 0);
+
+	public static MockupColor CurrentColor { get; } = new(0, 0, 0, 1, true);
+}
+
+internal readonly record struct MockupLength(PwtUnit Unit, double Value)
+{
+	public static MockupLength Auto { get; } = new(PwtUnit.Auto, 0);
+}
+
+internal enum MockupBorderStyle
+{
+	None,
+	Solid,
+	Dashed,
+	Dotted,
+}
+
+internal enum MockupTextAlign
+{
+	Left,
+	Center,
+	Right,
+}
+
+internal enum MockupDecoration
+{
+	None,
+	Underline,
+	LineThrough,
+}
+
+/// <summary>
+/// The computed style of one element: the value of every property of the subset. Sides are in CSS's order, top, right,
+/// bottom and left.
+/// </summary>
+internal sealed class MockupStyle
+{
+	public bool DisplayNone { get; set; }
+
+	public bool Row { get; set; }
+
+	public bool Wrap { get; set; }
+
+	public PwtJustify Justify { get; set; }
+
+	public PwtAlign AlignItems { get; set; } = PwtAlign.Stretch;
+
+	public PwtAlign AlignSelf { get; set; }
+
+	public double RowGap { get; set; }
+
+	public double ColumnGap { get; set; }
+
+	public double Grow { get; set; }
+
+	public double Shrink { get; set; } = 1;
+
+	public MockupLength Basis { get; set; }
+
+	public MockupLength Width { get; set; }
+
+	public MockupLength Height { get; set; }
+
+	public MockupLength MinWidth { get; set; }
+
+	public MockupLength MinHeight { get; set; }
+
+	public MockupLength MaxWidth { get; set; }
+
+	public MockupLength MaxHeight { get; set; }
+
+	public double[] Padding { get; } = new double[4];
+
+	public double[] Margin { get; } = new double[4];
+
+	/// <summary>The widths as written. <see cref="BorderUsed"/> is what a side draws.</summary>
+	public double[] BorderWidth { get; } = [3, 3, 3, 3];
+
+	public MockupBorderStyle[] BorderStyle { get; } = new MockupBorderStyle[4];
+
+	public MockupColor[] BorderColor { get; } = [MockupColor.CurrentColor, MockupColor.CurrentColor, MockupColor.CurrentColor, MockupColor.CurrentColor];
+
+	public MockupLength Radius { get; set; } = new(PwtUnit.Px, 0);
+
+	public bool OverflowHidden { get; set; }
+
+	public MockupColor Background { get; set; } = MockupColor.Transparent;
+
+	public double Opacity { get; set; } = 1;
+
+	public bool HasShadow { get; set; }
+
+	public double ShadowX { get; set; }
+
+	public double ShadowY { get; set; }
+
+	public MockupColor ShadowColor { get; set; }
+
+	public bool Ellipsis { get; set; }
+
+	// The properties from here on inherit.
+	public bool VisibilityHidden { get; set; }
+
+	public MockupColor Color { get; set; } = new(0, 0, 0, 1);
+
+	public string FontFamily { get; set; } = "sans-serif";
+
+	public double FontSize { get; set; } = 16;
+
+	public int FontWeight { get; set; } = 400;
+
+	public bool Italic { get; set; }
+
+	/// <summary>The line height in pixels, a multiple of the font size when <see cref="LineHeightIsFactor"/> is set, or 0 for <c>normal</c>.</summary>
+	public double LineHeight { get; set; }
+
+	public bool LineHeightIsFactor { get; set; }
+
+	public MockupTextAlign TextAlign { get; set; }
+
+	public bool NoWrap { get; set; }
+
+	public bool Uppercase { get; set; }
+
+	public MockupDecoration Decoration { get; set; }
+
+	/// <summary>The custom properties, which a style shares with its parent's until it sets one.</summary>
+	public Dictionary<string, string> Variables { get; set; } = [];
+
+	/// <summary>The width a side's border draws: none for the style <c>none</c>.</summary>
+	public double BorderUsed(int side) => BorderStyle[side] == MockupBorderStyle.None ? 0 : BorderWidth[side];
+
+	public MockupColor Resolve(MockupColor color) => color.Current ? Color : color;
+
+	/// <summary>A new style with the inherited properties of this one and the initial value of every other.</summary>
+	public MockupStyle Inherit() => new()
+	{
+		VisibilityHidden = VisibilityHidden,
+		Color = Color,
+		FontFamily = FontFamily,
+		FontSize = FontSize,
+		FontWeight = FontWeight,
+		Italic = Italic,
+		LineHeight = LineHeight,
+		LineHeightIsFactor = LineHeightIsFactor,
+		TextAlign = TextAlign,
+		NoWrap = NoWrap,
+		Uppercase = Uppercase,
+		Decoration = Decoration,
+		Variables = Variables,
+	};
+}

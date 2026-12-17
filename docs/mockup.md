@@ -1,7 +1,17 @@
 # The mockup diagram type
 
-Dec 16, 2026 · with facts from the code at `c8117380`. This is a design for unbuilt work. Nothing of it is built. It
-outlines the syntax. The layout engine, the renderer and the rollout each get a design of their own.
+Dec 16, 2026 · with facts from the code at `c8117380`. This is a design. It outlines the syntax. The layout engine,
+the renderer and the rollout each get a design of their own.
+
+A prototype of the first part is built, and the rest is not. `Mockup.Default` reads `body`, `style`, `preset` and
+`canvas`, and draws the tags `div`, `p`, `h1`, `h2`, `h3`, `button` and `hr` with flex layout, text and paint, in the
+presets `wireframe` and `none`. A part of this design that is not built yet is a problem with the code `NotBuilt`, so a
+source never draws without it. `stm render` reads a file named `.mockup`. The type is marked experimental, and its
+syntax and API may change.
+
+What is built is held to Chromium. Each case of `corpus/mockup` is laid out by Chromium as an HTML page of the same
+tree and styles, and a test fails when one of STM's boxes is off. [corpus/mockup/README.md](../corpus/mockup/README.md)
+describes the cases and `mise run mockup-oracle`.
 
 The keyword, key, class and option names here are proposals, apart from the ones [Decisions](#decisions) marks as the
 owner's.

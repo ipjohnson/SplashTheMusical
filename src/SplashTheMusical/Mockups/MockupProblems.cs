@@ -1,0 +1,32 @@
+namespace SplashTheMusical.Mockups;
+
+/// <summary>The codes of a mockup's problems, and the lists their messages name.</summary>
+internal static class MockupProblems
+{
+	public const string Yaml = "Yaml";
+	public const string UnknownKey = "UnknownKey";
+	public const string UnknownTag = "UnknownTag";
+	public const string UnknownAttribute = "UnknownAttribute";
+	public const string UnknownSelector = "UnknownSelector";
+	public const string UnknownProperty = "UnknownProperty";
+	public const string UnknownPreset = "UnknownPreset";
+	public const string InvalidValue = "InvalidValue";
+	public const string InvalidElement = "InvalidElement";
+	public const string DuplicateId = "DuplicateId";
+	public const string NotBuilt = "NotBuilt";
+
+	public static MermaidDiagnostic Error(string code, string message, int line, int column) =>
+		new(DiagnosticSeverity.Error, message, line, column) { Code = code };
+
+	/// <summary><c>a, b and c</c>.</summary>
+	public static string List(ReadOnlySpan<string> names)
+	{
+		var builder = new System.Text.StringBuilder();
+		for (var i = 0; i < names.Length; i++)
+		{
+			builder.Append(i == 0 ? "" : i == names.Length - 1 ? " and " : ", ").Append(names[i]);
+		}
+
+		return builder.ToString();
+	}
+}

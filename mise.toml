@@ -495,3 +495,16 @@ run = "bash tools/swim/check.sh"
 description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle/coordinates.txt, a hash of every coordinate DreadLayout.Run gives the graphs of graphs.txt beside it, which DreadFixtureTests checks"
 env = { STM_WRITE_DREAD = "1" }
 run = 'dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.Layout.DeathRattleDazzle.DreadFixtureTests."'
+
+[tasks.swim-pickwick-triplets]
+description = "Fetch InauguralSwim at the commit of tools/swim/commit.txt and run swim check on src/SplashTheMusical.Layout/PickwickTriplets alone, failing on any problem"
+run = "bash tools/swim/check.sh PickwickTriplets"
+
+[tasks.mockup-oracle]
+description = "Write Chromium's boxes of every case of corpus/mockup, from the HTML page STM writes of each, and Chromium's picture beside STM's as PNGs in .artifacts/mockup/screenshots"
+env = { STM_MOCKUP_PAGES = ".artifacts/mockup/pages" }
+run = [
+  "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
+  'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.Mockups.MockupCorpusTests.WritesThePagesWhenAsked"',
+  "node tools/oracle/mockup.mjs .artifacts/mockup/pages corpus/mockup .artifacts/mockup/screenshots",
+]

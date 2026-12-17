@@ -636,6 +636,12 @@ The run prints each distinct smallest graph and writes `report.md` with the coun
 them and of those that shrink to a graph with a container, then the graphs by measure, nested and smallest first, and
 each find's smallest graph as `finds/<measure>/<index>.txt`, a graph file of the probe.
 
+## Mockup pages
+
+`mockup.mjs` is the oracle of the diagram type `mockup`, which mermaid.js does not have. It lays out the HTML page STM
+writes of each case of `corpus/mockup` in Chromium, in the bundled font, and writes the boxes of the page's elements
+and text lines. [corpus/mockup/README.md](../../corpus/mockup/README.md) gives the format and the task that runs it.
+
 ## Theme variables
 
 `themes.txt` holds the computed variables of each theme in mermaid's themes table: `default`, `base`, `dark`,

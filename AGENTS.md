@@ -41,6 +41,7 @@ Build output goes to `.artifacts/`.
 |---|---|
 | The design, the conformance levels L0 to L4 and the corpus | [docs/mermaid-parity-plan.md](docs/mermaid-parity-plan.md) |
 | A new diagram type, its shared files and partial hooks | [docs/adding-a-diagram-type.md](docs/adding-a-diagram-type.md) |
+| The mockup diagram type, STM's own, in `src/SplashTheMusical/Mockups` | [docs/mockup.md](docs/mockup.md) |
 | Looks, colour schemes and the attribute output for flutter_svg | [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md) |
 | The `animation:` block, layers, manifest and stylesheet animation | [docs/animation.md](docs/animation.md) |
 | Buffers, caches, allocations and the benchmark budgets | [docs/render-performance.md](docs/render-performance.md) |
@@ -56,7 +57,7 @@ Build output goes to `.artifacts/`.
 | Project | Purpose |
 |---|---|
 | `src/SplashTheMusical` | Core: model, parsers, writers, config, themes, renderers, and `Services`, which registers STM in DI. |
-| `src/SplashTheMusical.Layout` | Graph layout engines, and `IElkLayoutEngine` with its ELK graph in `Elk`. No reference to the core and no knowledge of Mermaid. |
+| `src/SplashTheMusical.Layout` | Graph layout engines, `IElkLayoutEngine` with its ELK graph in `Elk`, and the box layout `PickwickTriplets`. No reference to the core and no knowledge of Mermaid. |
 | `src/SplashTheMusical.Layout.Sugiyama` | The layout `sugiyama`: Mermaider's `Sugiyama` package as an `ILayoutEngine`, a package of its own that references the core. |
 | `src/SplashTheMusical.Cli` | The `stm` command, published with native AOT. |
 | `samples/SplashTheMusical.Sample` | A host that registers STM with `Services.AddSplashTheMusical` and the layout `sugiyama`. CI publishes it with native AOT and runs it. |

@@ -170,6 +170,10 @@ public enum MermaidValueKind : byte
   Number = 2
   Sequence = 4
   String = 3
+public static class Mockup
+  public const string DiagnosticId = "STM0001"
+  public static IDiagramModule Module { get; }
+  public static Mermaid Default { get; }
 public sealed record ParseOptions : IEquatable<ParseOptions>
   public ParseOptions()
   public ResourceLimits? Limits { get; init; }

@@ -8,6 +8,8 @@
     <!-- ILC's Speed: renders about 9% faster than the default, for about 4% more binary. -->
     <OptimizationPreference>Speed</OptimizationPreference>
     <IsPackable>false</IsPackable>
+    <!-- stm renders a .mockup file with Mockup, which is experimental. -->
+    <NoWarn>$(NoWarn);STM0001</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../SplashTheMusical/SplashTheMusical.csproj" />

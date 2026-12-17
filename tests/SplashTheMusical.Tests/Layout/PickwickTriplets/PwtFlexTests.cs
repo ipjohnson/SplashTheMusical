@@ -1,0 +1,201 @@
+using SplashTheMusical.Layout.PickwickTriplets;
+
+namespace SplashTheMusical.Tests.Layout.PickwickTriplets;
+
+/// <summary>
+/// <see cref="PwtLayout"/> on small trees whose places follow from CSS Flexible Box Layout 1 by hand. The numbers are
+/// whole, so each check is exact.
+/// </summary>
+public class PwtFlexTests
+{
+	[VerifyTest]
+	public void AColumnStacksItsItemsAndStretchesThem()
+	{
+		var first = Sized(null, 30);
+		var second = Sized(null, 50);
+		var root = Run(new PwtBox { Children = [first, second] }, 200);
+
+		root.BoxHeight.Should().Be(80);
+		Place(first).Should().Be((0, 0, 200, 30));
+		Place(second).Should().Be((0, 30, 200, 50));
+	}
+
+	[VerifyTest]
+	public void ARowGivesItsFreeSpaceToTheItemsThatGrow()
+	{
+		var first = Sized(100, 20);
+		var second = new PwtBox { Grow = 1, BasisUnit = PwtUnit.Px };
+		var root = Run(new PwtBox { Row = true, Children = [first, second] }, 300);
+
+		Place(first).Should().Be((0, 0, 100, 20));
+		Place(second).Should().Be((100, 0, 200, 20));
+		root.BoxHeight.Should().Be(20);
+	}
+
+	[VerifyTest]
+	public void ARowShrinksItsItemsInProportionToTheirShrinkAndBase()
+	{
+		var first = Sized(200, 10);
+		var second = Sized(200, 10);
+		second.Shrink = 3;
+		Run(new PwtBox { Row = true, Children = [first, second] }, 200);
+
+		first.BoxWidth.Should().Be(150);
+		second.BoxWidth.Should().Be(50);
+		second.X.Should().Be(150);
+	}
+
+	[VerifyTest]
+	public void AnItemDoesNotShrinkBelowItsContentUnlessItClips()
+	{
+		var text = new PwtBox { Content = 0 };
+		var other = Sized(60, 10);
+		Run(new PwtBox { Row = true, Children = [text, other] }, 100, new Content(least: 90, most: 300, height: 10));
+
+		text.BoxWidth.Should().Be(90);
+		other.BoxWidth.Should().Be(10);
+
+		var clipped = new PwtBox { Content = 0, Clips = true };
+		var beside = Sized(60, 10);
+		beside.Shrink = 0;
+		Run(new PwtBox { Row = true, Children = [clipped, beside] }, 100, new Content(least: 90, most: 300, height: 10));
+
+		clipped.BoxWidth.Should().Be(40);
+	}
+
+	[VerifyTest]
+	[Row("Start", 0, 20, 40)]
+	[Row("Center", 30, 50, 70)]
+	[Row("End", 60, 80, 100)]
+	[Row("SpaceBetween", 0, 50, 100)]
+	[Row("SpaceAround", 10, 50, 90)]
+	[Row("SpaceEvenly", 15, 50, 85)]
+	public void JustifyContentPlacesTheItemsAlongTheLine(string name, double first, double second, double third)
+	{
+		var justify = Enum.Parse<PwtJustify>(name);
+		PwtBox[] items = [Sized(20, 10), Sized(20, 10), Sized(20, 10)];
+		Run(new PwtBox { Row = true, Justify = justify, Children = items }, 120);
+
+		(items[0].X, items[1].X, items[2].X).Should().Be((first, second, third));
+	}
+
+	[VerifyTest]
+	[Row("Start", 0, 40)]
+	[Row("Center", 30, 40)]
+	[Row("End", 60, 40)]
+	[Row("Stretch", 0, 40)]
+	public void AlignItemsPlacesAnItemAcrossTheLine(string name, double y, double height)
+	{
+		var align = Enum.Parse<PwtAlign>(name);
+		var item = Sized(50, 40);
+		var row = new PwtBox { Row = true, AlignItems = align, Children = [item], HeightUnit = PwtUnit.Px, HeightValue = 100 };
+		Run(new PwtBox { Children = [row] }, 200);
+
+		(item.Y, item.BoxHeight).Should().Be((y, height));
+	}
+
+	[VerifyTest]
+	public void AStretchedItemOfARowIsAsTallAsTheTallest()
+	{
+		var tall = Sized(50, 60);
+		var auto = new PwtBox { WidthUnit = PwtUnit.Px, WidthValue = 50 };
+		var top = new PwtBox { WidthUnit = PwtUnit.Px, WidthValue = 50, AlignSelf = PwtAlign.Start };
+		Run(new PwtBox { Row = true, Children = [tall, auto, top] }, 200);
+
+		auto.BoxHeight.Should().Be(60);
+		top.BoxHeight.Should().Be(0);
+	}
+
+	[VerifyTest]
+	public void ARowThatWrapsStartsANewLineWhenAnItemDoesNotFit()
+	{
+		PwtBox[] items = [Sized(60, 20), Sized(60, 30), Sized(30, 10), Sized(60, 20)];
+		var root = Run(new PwtBox { Row = true, Wrap = true, RowGap = 5, ColumnGap = 10, Children = items }, 100);
+
+		Place(items[0]).Should().Be((0, 0, 60, 20));
+		Place(items[1]).Should().Be((0, 25, 60, 30));
+		Place(items[2]).Should().Be((70, 25, 30, 10));
+		Place(items[3]).Should().Be((0, 60, 60, 20));
+		root.BoxHeight.Should().Be(80);
+	}
+
+	[VerifyTest]
+	public void PaddingBorderAndMarginsMoveAnItemAndAddToItsContainer()
+	{
+		var item = Sized(null, 20);
+		(item.MarginTop, item.MarginRight, item.MarginBottom, item.MarginLeft) = (5, 5, 5, 5);
+		var root = new PwtBox { Children = [item] };
+		(root.PaddingTop, root.PaddingRight, root.PaddingBottom, root.PaddingLeft) = (10, 10, 10, 10);
+		(root.BorderTop, root.BorderRight, root.BorderBottom, root.BorderLeft) = (2, 2, 2, 2);
+		Run(root, 200);
+
+		Place(item).Should().Be((17, 17, 166, 20));
+		root.BoxHeight.Should().Be(54);
+	}
+
+	[VerifyTest]
+	public void AContentIsAsTallAsItsWidthMakesIt()
+	{
+		var text = new PwtBox { Content = 0 };
+		var root = Run(new PwtBox { Children = [text] }, 80, new Content(least: 30, most: 150, height: 20));
+
+		// 150 wide in a box of 80 is two lines.
+		Place(text).Should().Be((0, 0, 80, 40));
+		root.BoxHeight.Should().Be(40);
+	}
+
+	[VerifyTest]
+	public void AHiddenItemTakesNoSpaceAndAPercentageIsOfTheContainer()
+	{
+		var hidden = Sized(null, 30);
+		hidden.Hidden = true;
+		var half = new PwtBox { WidthUnit = PwtUnit.Percent, WidthValue = 50, HeightUnit = PwtUnit.Px, HeightValue = 10 };
+		var root = Run(new PwtBox { Children = [hidden, half] }, 200);
+
+		Place(half).Should().Be((0, 0, 100, 10));
+		root.BoxHeight.Should().Be(10);
+	}
+
+	[VerifyTest]
+	public void AColumnOfAGivenHeightSharesItBetweenTheItemsThatGrow()
+	{
+		var head = Sized(null, 20);
+		var body = new PwtBox { Grow = 1, BasisUnit = PwtUnit.Px };
+		var foot = Sized(null, 30);
+		var root = new PwtBox { Children = [head, body, foot] };
+		PwtLayout.Run(root, 100, 200, true, new Content(0, 0, 0));
+
+		Place(body).Should().Be((0, 20, 100, 150));
+		foot.Y.Should().Be(170);
+		root.BoxHeight.Should().Be(200);
+	}
+
+	private static PwtBox Sized(double? width, double height)
+	{
+		var box = new PwtBox { HeightUnit = PwtUnit.Px, HeightValue = height };
+		if (width is { } pixels)
+		{
+			(box.WidthUnit, box.WidthValue) = (PwtUnit.Px, pixels);
+		}
+
+		return box;
+	}
+
+	private static PwtBox Run(PwtBox root, double width, IPwtContent? content = null)
+	{
+		PwtLayout.Run(root, width, 0, false, content ?? new Content(0, 0, 0));
+		return root;
+	}
+
+	private static (double X, double Y, double Width, double Height) Place(PwtBox box) => (box.X, box.Y, box.BoxWidth, box.BoxHeight);
+
+	/// <summary>A content of one line <paramref name="most"/> wide, which wraps to as many lines of <paramref name="height"/> as its box needs.</summary>
+	private sealed class Content(double least, double most, double height) : IPwtContent
+	{
+		public double MinWidth(int content) => least;
+
+		public double MaxWidth(int content) => most;
+
+		public double Height(int content, double width) => width <= 0 ? height : Math.Ceiling(most / width) * height;
+	}
+}

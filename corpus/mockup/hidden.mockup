@@ -1,0 +1,29 @@
+mockup
+preset: none
+canvas: { width: 300 }
+style: |
+  :root { line-height: 1.4; gap: 6px }
+  .gone { display: none }
+  .unseen { visibility: hidden }
+  .row { flex-direction: row; gap: 6px }
+  .row div { flex: 1; background: #dddddd }
+  p:first-child { font-weight: bold }
+  p:last-child { text-align: right }
+  .list p:nth-child(even) { padding-left: 20px }
+  .list p:not(.keep) { font-size: 12px }
+body:
+  - p: first
+  - p.gone: gone
+  - p.unseen: unseen but in its place
+  - .row:
+      - div: a
+      - div.gone: b
+      - div: c
+  - .list:
+      - p.keep: one
+      - p: two
+      - p.keep: three
+      - p: four
+  - .gone:
+      - p: under a hidden box
+  - p: last
