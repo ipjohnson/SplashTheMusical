@@ -46,6 +46,7 @@ as SVG, in both SVG outputs and in every look.
 - [What a host gives a render](#what-a-host-gives-a-render)
 - [Problems](#problems)
 - [The engine](#the-engine)
+- [Cost](#cost)
 - [What stays out](#what-stays-out)
 - [Open questions](#open-questions)
 - [Sources](#sources)
@@ -710,6 +711,19 @@ start with `Dread`. A source still writes `mockup`.
   `tools/swim/check.sh` holds `src/SplashTheMusical.Layout/DeathRattleDazzle`.
 
 The engine's design is a document of its own.
+
+## Cost
+
+These are goals. Nothing is measured, because nothing is built.
+
+- **A large mockup loads and renders in under 5 ms under AOT.** Large is 1,000 elements after every component and
+  repeat has run, with its library parsed in the same call. A screen such as AgentDriver's New chat is 139.
+- **The cost grows in step with the element count.** Box layout has no search, as a graph layout has for the order
+  of its nodes. The cascade looks a rule up by its tag, class and id, so it does not try every rule on every element.
+- **A `Mermaid` keeps a parsed preset and library**, keyed by the file's content, in a cache as `MermaidStyleCache`
+  is. A render then pays for its source alone.
+- **The benchmark set gets a small and a large mockup**, and the `budget` job holds their rows as it holds every
+  row.
 
 ## What stays out
 
