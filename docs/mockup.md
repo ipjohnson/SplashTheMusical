@@ -313,7 +313,7 @@ cascade and inheritance are CSS's.
 | A tag, a class, an id, and any compound of them | `td`, `.card`, `#main`, `button.primary` |
 | A descendant and a child | `.board .card`, `.toolbar > button` |
 | `:root` | The canvas, which carries the state's class |
-| `:scope` | In a component's `style`, the root of the component |
+| `:scope` | In a component's `style`, the root of the component. It compounds, so `:scope.selected` is the root of a use with that class |
 | `:first-child`, `:last-child`, `:nth-child(odd)`, `:nth-child(even)` | `tr:nth-child(even) td` |
 | `:not()` of a compound selector | `.item:not(.selected)` |
 | A list | `.a, .b` |
@@ -492,7 +492,7 @@ A source with states and no `animation:` block does not move. The reader flips i
 | Attribute | Meaning |
 |---|---|
 | `each: plans` | Draws the element once for each row of the set `plans`, in order. A set with no rows draws nothing |
-| `$field` | In a text or in `class`, the row's value of that field. `${field}` is the same where a letter follows, and `$$` is a dollar sign. A `$` that no letter, `_` or `{` follows is a dollar sign too, so `$40` is text |
+| `$field` | In a text or in the value of any attribute, such as `class`, `style` or an icon's `name`, the row's value of that field. `${field}` is the same where a letter follows, and `$$` is a dollar sign. A `$` that no letter, `_` or `{` follows is a dollar sign too, so `$40` is text |
 | `if: field` | Draws the element only when the row's field has a value other than nothing, `false` or `""`. `if: "!field"` is the opposite |
 
 - A `$field` outside a repeat, or one the row lacks, is a problem that lists the fields.
@@ -551,8 +551,9 @@ components:
 | `style` | CSS text that reaches only this component, as [Styles of a component](#styles-of-a-component) gives |
 | `body` | One element, the component's root, written as an element of the tree is |
 
-- **`$name` reads a prop.** A component sees its props and nothing else: no data set and no prop of the component
-  around it.
+- **`$name` reads a prop**, in a text and in the value of any attribute, so `style: "width: $value"` sizes a bar
+  from a prop and `- icon: $icon` names an icon from one. A component sees its props and nothing else: no data set
+  and no prop of the component around it.
 - **`slot` is where the children of a use go.** `- slot:` is the default slot, and `- slot: actions` is a slot named
   `actions`. A slot that is given nothing draws nothing.
 - **A component may use components.** One that uses itself, directly or through another, is a problem.
