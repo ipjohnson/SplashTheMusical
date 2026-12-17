@@ -11,7 +11,18 @@ namespace SplashTheMusical.Mockups;
 internal ref struct MockupParser
 {
 	private static readonly string[] BodyKeys = ["body", "style", "preset", "canvas", "states", "data", "components", "use"];
-	private static readonly string[] Tags = ["div", "p", "h1", "h2", "h3", "button", "input", "select", "textarea", "img", "icon", "hr", "table", "tr", "th", "td"];
+	private static readonly string[] Tags =
+	[
+		"div", "p", "h1", "h2", "h3", "h4", "h5", "h6", "button", "input", "select", "textarea", "img", "icon", "hr", "table", "tr", "th", "td",
+		"header", "nav", "main", "section", "aside", "footer", "article", "label", "span", "a", "strong", "em", "small", "ul", "ol", "li",
+	];
+
+	// The tags this version draws. Each is a box whose look is its rule in MockupPresets.TagsText.
+	private static readonly string[] Built =
+	[
+		"div", "p", "h1", "h2", "h3", "h4", "h5", "h6", "button", "hr",
+		"header", "nav", "main", "section", "aside", "footer", "article", "label", "span", "a", "strong", "em", "small",
+	];
 	private static readonly string[] Attributes =
 	[
 		"text", "children", "style", "class", "in", "each", "if", "slot", "colspan", "value", "placeholder", "type", "checked", "name", "alt",
@@ -466,9 +477,9 @@ internal ref struct MockupParser
 				: NoElement(MockupProblems.UnknownTag, $"'{tag}' is not a tag. The tags are {MockupProblems.List(Tags)}.", span.Line, span.Column);
 		}
 
-		if (tag is not ("div" or "p" or "h1" or "h2" or "h3" or "button" or "hr"))
+		if (Array.IndexOf(Built, tag) < 0)
 		{
-			return NoElement(MockupProblems.NotBuilt, $"The tag '{tag}' is not built yet. This version draws div, p, h1, h2, h3, button and hr.", span.Line, span.Column);
+			return NoElement(MockupProblems.NotBuilt, $"The tag '{tag}' is not built yet. This version draws {MockupProblems.List(Built)}.", span.Line, span.Column);
 		}
 
 		var element = new MockupElement { Tag = tag, Line = span.Line, Column = span.Column };

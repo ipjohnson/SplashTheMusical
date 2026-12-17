@@ -36,7 +36,7 @@ public class MockupCliTests
 		code.Should().Be(1);
 		stdout.Split('\n').Should().Equal(
 			["3:8: error UnknownProperty: 'float' is not supported. A box is a flex container: use flex-direction: row and justify-content.",
-			"5:5: error UnknownTag: 'detials' is not a tag. The tags are div, p, h1, h2, h3, button, input, select, textarea, img, icon, hr, table, tr, th and td.",
+			"5:5: error UnknownTag: 'detials' is not a tag. The tags are div, p, h1, h2, h3, h4, h5, h6, button, input, select, textarea, img, icon, hr, table, tr, th, td, header, nav, main, section, aside, footer, article, label, span, a, strong, em, small, ul, ol and li.",
 			""]);
 	}
 
