@@ -3,6 +3,9 @@
 The `.mmd` cases STM is tested on, with the mermaid.js oracle's output for each. Section 7 of
 [the parity plan](../docs/mermaid-parity-plan.md) describes the corpus and the harness that reads it.
 
+The folder `mockup` is apart from this: it holds the cases of STM's own diagram type, with Chromium as their oracle,
+and [mockup/README.md](mockup/README.md) describes it.
+
 ## Layout
 
 A case is `<type>/<source>-<name>.mmd`. `<type>` is the folder of the diagram type under `packages/mermaid/src/diagrams`

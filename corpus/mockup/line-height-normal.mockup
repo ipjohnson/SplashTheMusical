@@ -1,0 +1,24 @@
+mockup
+preset: none
+canvas: { width: 300 }
+style: |
+  .a { font-size: 11px }
+  .b { font-size: 12px }
+  .c { font-size: 13px }
+  .d { font-size: 14px }
+  .e { font-size: 15px }
+  .f { font-size: 18px }
+  .g { font-size: 20px }
+  .h { font-size: 24px; font-weight: bold }
+  .i { font-size: 32px; font-style: italic }
+body:
+  - p: The default size, with a text that wraps to a second line under the first one.
+  - p.a: Eleven pixels, with a text that wraps to a second line under the first one, and to a third.
+  - p.b: Twelve pixels, with a text that wraps to a second line under the first one.
+  - p.c: Thirteen pixels, with a text that wraps to a second line under the first one.
+  - p.d: Fourteen pixels, with a text that wraps to a second line under the first one.
+  - p.e: Fifteen pixels, with a text that wraps to a second line.
+  - p.f: Eighteen pixels, with a text that wraps.
+  - p.g: Twenty pixels, with a text that wraps.
+  - p.h: Twenty-four pixels and bold
+  - p.i: Thirty-two and italic

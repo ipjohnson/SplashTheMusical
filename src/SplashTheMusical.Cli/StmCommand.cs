@@ -106,7 +106,7 @@ public static partial class StmCommand
 		{
 			return Execute(command, options, stdin, stdout, stderr);
 		}
-		catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or MermaidResourceLimitException or NotSupportedException)
+		catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or MermaidResourceLimitException or MermaidParseException or NotSupportedException)
 		{
 			stderr.Write($"stm: {e.Message}\n");
 			return 1;
@@ -133,13 +133,17 @@ public static partial class StmCommand
 		}
 
 		var source = options.Input is null or "-" ? stdin().ReadToEnd() : File.ReadAllText(options.Input, Utf8);
-		var mermaid = new Mermaid(new MermaidOptions
-		{
-			SiteConfig = site,
-			Look = options.Look,
-			Output = options.Attributes || options.Animated || options.Bundle ? SvgOutput.Attributes : SvgOutput.Stylesheet,
-			Animation = new AnimationOptions { Ending = options.Ending },
-		});
+		// A mockup is not a Mermaid diagram, so only a file of its own type is read as one.
+		var mockup = options.Input is { } path && path.EndsWith(".mockup", StringComparison.OrdinalIgnoreCase);
+		var mermaid = new Mermaid(
+			new MermaidOptions
+			{
+				SiteConfig = site,
+				Look = options.Look,
+				Output = options.Attributes || options.Animated || options.Bundle ? SvgOutput.Attributes : SvgOutput.Stylesheet,
+				Animation = new AnimationOptions { Ending = options.Ending },
+			},
+			modules: mockup ? [Mockup.Module] : null);
 		var parsed = mermaid.TryParse(source, out var document, out var diagnostics);
 		var report = command == "parse" ? stdout : stderr;
 		foreach (var diagnostic in diagnostics)

@@ -1,0 +1,28 @@
+mockup
+preset: none
+canvas: { width: 300 }
+style: |
+  :root { line-height: 1.5; gap: 8px; padding: 8px }
+  .small { font-size: 11px }
+  .large { font-size: 24px; line-height: 30px }
+  .bold { font-weight: bold }
+  .italic { font-style: italic }
+  .both { font-weight: 700; font-style: italic }
+  .center { text-align: center }
+  .right { text-align: right }
+  .upper { text-transform: uppercase }
+  .nowrap { white-space: nowrap }
+  .tight { line-height: 1 }
+body:
+  - p: The quick brown fox jumps over the lazy dog, and then the dog wakes and follows the fox across the field.
+  - p.small: The quick brown fox jumps over the lazy dog, and then the dog wakes and follows the fox across the field.
+  - p.large: The quick brown fox jumps over the lazy dog.
+  - p.bold: The quick brown fox jumps over the lazy dog, and then the dog wakes and follows.
+  - p.italic: The quick brown fox jumps over the lazy dog, and then the dog wakes and follows.
+  - p.both: The quick brown fox jumps over the lazy dog, and then the dog wakes and follows.
+  - p.center: Centred text that is long enough to wrap to a second line of its own.
+  - p.right: Text at the right that is long enough to wrap to a second line of its own.
+  - p.upper: Text in capitals wraps where the capitals do.
+  - p.nowrap: A text that does not wrap however long it is, even past its canvas.
+  - p.tight: Lines with no leading between them, which is a line height of one, wrap closely.
+  - p: "Punctuation: commas, full stops. Numbers 1,204 and 42% and $40."
