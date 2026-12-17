@@ -1,0 +1,276 @@
+using SplashTheMusical.Config;
+using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Icons;
+using SplashTheMusical.Tests.Rendering;
+using SplashTheMusical.Text;
+
+namespace SplashTheMusical.Tests.Diagrams;
+
+/// <summary><c>layout: dread</c>, which <see cref="DreadLayoutEngine"/> lays out with the DeathRattleDazzle engine.</summary>
+public class DreadLayoutTests
+{
+	private const string Flowchart = """
+		flowchart TD
+		  A[Start] -->|go| B{Choice}
+		  subgraph G [Group]
+		    C[Inside] --> D((Round))
+		  end
+		  B -->|yes| C
+		  B -- no --> G
+		  D -.-> A
+		""";
+
+	private const string Boxes = """
+		flowchart LR
+		  A[Start] --> B[Load] --> C[Check]
+		  C -->|ok| D[Save]
+		  C -->|retry| B
+		  A --> E[Log] --> D
+		  D --> F[Done]
+		""";
+
+	private const string Nested = """
+		flowchart TB
+		  subgraph Outer
+		    subgraph Inner
+		      a --> b
+		    end
+		    c --> a
+		  end
+		  x --> x
+		  x --> Inner
+		  b -->|out| y
+		""";
+
+	private const string State = """
+		stateDiagram-v2
+		  [*] --> Idle
+		  Idle --> Busy : start
+		  state Busy {
+		    [*] --> Working
+		    Working --> Done
+		  }
+		  Busy --> [*]
+		""";
+
+	private const string Class = """
+		classDiagram
+		  Animal <|-- Dog : is
+		  Animal "1" --> "*" Leg : has
+		  class Dog {
+		    +bark()
+		  }
+		""";
+
+	private const string Er = """
+		erDiagram
+		  CUSTOMER ||--o{ ORDER : places
+		  ORDER ||--|{ LINE-ITEM : contains
+		""";
+
+	private const string Requirement = """
+		requirementDiagram
+		  requirement test_req {
+		    id: 1
+		    text: the test text.
+		    risk: high
+		    verifymethod: test
+		  }
+		  element test_entity {
+		    type: simulation
+		  }
+		  test_entity - satisfies -> test_req
+		""";
+
+	public static IEnumerable<string> Diagrams() => [Flowchart, State, Class, Er, Requirement];
+
+	[VerifyTest]
+	[RowSource(nameof(Diagrams))]
+	public void EachGraphTypeIsDrawnByTheEngineWithNoWarning(string body)
+	{
+		var recorder = new Recorder();
+		var diagnostics = new List<MermaidDiagnostic>();
+
+		var svg = new Mermaid(layoutEngines: [recorder]).RenderSvg(WithLayout("dread", body), new RenderOptions { Diagnostics = diagnostics });
+		var builtIn = Mermaid.Default.RenderSvg(WithLayout("dread", body), new RenderOptions { Diagnostics = diagnostics });
+
+		diagnostics.Select(d => d.Message).Should().BeEmpty();
+		recorder.Graphs.Should().HaveCount(1);
+		builtIn.Should().Be(svg);
+		builtIn.Should().NotBe(Mermaid.Default.RenderSvg(body));
+		SvgDocuments.Checked(builtIn);
+	}
+
+	[VerifyTest]
+	[RowSource(nameof(Diagrams))]
+	public void ADiagramWithoutTheKeyIsLaidOutWithDagre(string body)
+	{
+		var diagnostics = new List<MermaidDiagnostic>();
+
+		var svg = Mermaid.Default.RenderSvg(body, new RenderOptions { Diagnostics = diagnostics });
+
+		svg.Should().Be(Mermaid.Default.RenderSvg(WithLayout("dagre", body)));
+		diagnostics.Should().BeEmpty();
+	}
+
+	[VerifyTest]
+	public void EveryEdgeBetweenBoxesRunsHorizontallyAndVerticallyAndIsDrawnSo()
+	{
+		var recorder = new Recorder();
+		var source = WithLayout("dread", Boxes, "  flowchart:\n    curve: linear\n");
+		new Mermaid(layoutEngines: [recorder]).RenderSvg(source);
+		var root = Root(source);
+
+		var problems = new List<string>();
+		foreach (var edge in recorder.Graphs.Single().Edges)
+		{
+			for (var i = 1; i < edge.Points.Count; i++)
+			{
+				var (a, b) = (edge.Points[i - 1], edge.Points[i]);
+				if (!Straight(a.X, a.Y, b.X, b.Y))
+				{
+					problems.Add($"{edge.Id}: the route runs from {a} to {b}");
+				}
+			}
+		}
+
+		// STM rounds each bend with short pieces, so the drawn path is held at its ends and its runs.
+		foreach (var edge in root.Edges)
+		{
+			var points = FlowchartLabelSeparation.PathPoints(edge.PathData);
+			for (var i = 1; i < points.Count; i++)
+			{
+				var (a, b) = (points[i - 1], points[i]);
+				var end = i == 1 || i == points.Count - 1;
+				if (!Straight(a.X, a.Y, b.X, b.Y) && (end || Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y) > Corner))
+				{
+					problems.Add($"{edge.Id}: ({a.X}, {a.Y}) to ({b.X}, {b.Y}) in {edge.PathData}");
+				}
+			}
+		}
+
+		root.Edges.Should().HaveCount(7);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+	}
+
+	[VerifyTest]
+	public void AFlowchartWithAGroupInAGroupASelfLoopAndAnEdgeToAGroupIsDrawn()
+	{
+		var source = WithLayout("dread", Nested);
+		var diagnostics = new List<MermaidDiagnostic>();
+
+		SvgDocuments.Checked(Mermaid.Default.RenderSvg(source, new RenderOptions { Diagnostics = diagnostics }));
+		SvgDocuments.Checked(Mermaid.Default.RenderSvg(source, new RenderOptions { Output = SvgOutput.Attributes }));
+
+		diagnostics.Should().BeEmpty();
+		var root = Root(source);
+		var outer = root.Clusters.Single(c => c.Id == "Outer");
+		var inner = root.Clusters.Single(c => c.Id == "Inner");
+		(inner.Width > 0 && inner.Height > 0).Should().BeTrue();
+		(inner.X >= outer.X && inner.X + inner.Width <= outer.X + outer.Width).Should().BeTrue($"{inner.X} {inner.Width} in {outer.X} {outer.Width}");
+	}
+
+	[VerifyTest]
+	public void AHostsEngineNamedDreadComesFirst()
+	{
+		var grid = new GridLayoutEngine(GraphLayoutChoice.Dread);
+
+		var svg = new Mermaid(layoutEngines: [grid]).RenderSvg(WithLayout("dread", Flowchart));
+
+		grid.Graphs.Should().HaveCount(1);
+		svg.Should().NotBe(Mermaid.Default.RenderSvg(WithLayout("dread", Flowchart)));
+	}
+
+	[VerifyTest]
+	public void ACancelledTokenStopsTheLayout()
+	{
+		var graph = new LayoutGraph { Nodes = [new LayoutNode { Id = "a", Width = 10, Height = 10 }] };
+		using var source = new CancellationTokenSource();
+		source.Cancel();
+
+		Throws<OperationCanceledException>(() => DreadLayoutEngine.Instance.Layout(graph, source.Token));
+		Throws<OperationCanceledException>(() => Mermaid.Default.RenderSvg(WithLayout("dread", Flowchart), null, source.Token));
+	}
+
+	[VerifyTest]
+	public void TheEngineGivesTheRendersTokenBackAfterTheLayout()
+	{
+		using var source = new CancellationTokenSource();
+		var recorder = new Recorder { After = source.Cancel };
+
+		Throws<OperationCanceledException>(() => new Mermaid(layoutEngines: [recorder]).RenderSvg(WithLayout("dread", Flowchart), new RenderOptions { Limits = ResourceLimits.Unlimited }, source.Token));
+
+		recorder.Graphs.Should().HaveCount(1);
+	}
+
+	[VerifyTest]
+	public void EveryValueTheEngineWritesIsFinite()
+	{
+		foreach (var body in new[] { Flowchart, Boxes, Nested, State, Class, Er, Requirement })
+		{
+			var recorder = new Recorder();
+			new Mermaid(layoutEngines: [recorder]).RenderSvg(WithLayout("dread", body));
+			var graph = recorder.Graphs.Single();
+			var values = new List<double> { graph.Width, graph.Height };
+			foreach (var node in graph.Nodes)
+			{
+				values.AddRange([node.X, node.Y]);
+			}
+
+			foreach (var group in graph.Groups)
+			{
+				values.AddRange([group.X, group.Y, group.Width, group.Height]);
+			}
+
+			foreach (var edge in graph.Edges)
+			{
+				foreach (var point in edge.Points)
+				{
+					values.AddRange([point.X, point.Y]);
+				}
+
+				foreach (var label in edge.Labels)
+				{
+					values.AddRange([label.X, label.Y]);
+				}
+			}
+
+			values.TrueForAll(double.IsFinite).Should().BeTrue(body);
+		}
+	}
+
+	// The most a piece of a rounded bend runs along x and y together.
+	private const double Corner = 6;
+
+	private static bool Straight(double ax, double ay, double bx, double by) => Math.Abs(ax - bx) < 0.01 || Math.Abs(ay - by) < 0.01;
+
+	internal static string WithLayout(string layout, string body, string more = "") =>
+		$"---\nconfig:\n  layout: {layout}\n{more}---\n{body}";
+
+	private static FlowchartDrawing Root(string source)
+	{
+		var document = Mermaid.Default.Parse(source);
+		var config = MermaidConfig.Resolve(null, document, document.DiagramType);
+		var module = Mermaid.CoreModules.First(m => m.DiagramType == document.DiagramType);
+		var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+		return ((FlowchartLayout)module.LayoutDocument(document, context)).Root;
+	}
+
+	/// <summary>An engine named <c>dread</c> that lays out with <see cref="DreadLayoutEngine"/> and keeps each graph it was given.</summary>
+	private sealed class Recorder : ILayoutEngine
+	{
+		public List<LayoutGraph> Graphs { get; } = [];
+
+		public Action? After { get; init; }
+
+		public string Name => GraphLayoutChoice.Dread;
+
+		public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default)
+		{
+			Graphs.Add(graph);
+			DreadLayoutEngine.Instance.Layout(graph, cancellationToken);
+			After?.Invoke();
+		}
+	}
+}

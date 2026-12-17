@@ -3,8 +3,8 @@ namespace SplashTheMusical.Diagrams;
 /// <summary>
 /// A graph layout a diagram's <c>layout</c> config names. When an engine registered with <see cref="Mermaid"/> answers to
 /// the resolved <c>layout</c>, the flowchart, state, class, ER and requirement modules lay the diagram out with it, and
-/// STM draws the result with its own shapes, markers, labels and looks. An engine named <c>dagre</c> or <c>elk</c>
-/// replaces STM's built-in engine of that name.
+/// STM draws the result with its own shapes, markers, labels and looks. An engine named <c>dagre</c>, <c>elk</c> or
+/// <c>dread</c> replaces STM's built-in engine of that name.
 /// </summary>
 /// <remarks>An implementation is stateless and thread safe.</remarks>
 public interface ILayoutEngine

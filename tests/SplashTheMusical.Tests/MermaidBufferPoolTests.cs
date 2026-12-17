@@ -4,6 +4,7 @@ using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Rendering;
+using SplashTheMusical.Tests.Diagrams;
 using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Tests;
@@ -78,6 +79,32 @@ public class MermaidBufferPoolTests
 		pool.Count.Should().Be(1);
 		mermaid.BufferPool.Should().BeSameAs(pool);
 		Mermaid.Default.BufferPool.Should().NotBeSameAs(pool);
+	}
+
+	[VerifyTest]
+	public void ASecondRenderWithLayoutDreadReusesTheEnginesBuffers()
+	{
+		var pool = new MermaidBufferPool(maxRetained: 1);
+		var mermaid = new Mermaid(bufferPool: pool);
+		var source = DreadLayoutTests.WithLayout("dread", Flowchart);
+		var first = mermaid.RenderSvg(source);
+		var scratch = pool.Rent();
+		var buffers = NotNull(scratch.Dagre.Engine<DreadLayoutEngine.DreadBuffers>(() => throw new InvalidOperationException("The render kept no engine buffers.")));
+		var size = buffers.Size;
+		pool.Return(scratch);
+
+		var again = mermaid.RenderSvg(source);
+
+		again.Should().Be(first);
+		var next = pool.Rent();
+		next.Should().BeSameAs(scratch);
+		next.Dagre.Engine<DreadLayoutEngine.DreadBuffers>(() => throw new InvalidOperationException("The render kept no engine buffers.")).Should().BeSameAs(buffers);
+		buffers.HoldsNoGraph.Should().BeTrue();
+		size.Should().BeGreaterThan(0);
+		buffers.Size.Should().Be(size);
+		pool.Return(next);
+		var (steady, afterCollection) = Allocations.MeasureAfterCollection(() => mermaid.RenderSvg(source));
+		afterCollection.Should().Be(steady);
 	}
 
 	[VerifyTest]
