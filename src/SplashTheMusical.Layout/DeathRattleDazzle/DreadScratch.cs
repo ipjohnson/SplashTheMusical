@@ -52,6 +52,10 @@ internal sealed class DreadScratch
 			size += ChannelCost.Length + RankMiddle.Length + PlaceCost.Length + Upper.Length + Lower.Length;
 			size += Fenwick.Length + BucketEnd.Length + BucketPlaces.Length + KeptBlocks.Length + SortBlocks.Length + SortKeys.Length;
 			size += HeadStart.Length + HeadEdges.Length + FreshCost.Length + Marked.Length + Touched.Length + Affected.Length;
+			size += PortOut.Length + PortIn.Length + SegmentFromPort.Length + SegmentToPort.Length + PortOffset.Length;
+			size += ItemStart.Length + Wanted.Length + LevelDepth.Length + LevelStart.Length + TrackBase.Length;
+			size += SegmentTrack.Length + Jogs.Length + NetLow.Length + NetHigh.Length + NetFirst.Length + NetLast.Length;
+			size += NextJog.Length + NetOrder.Length + NetTrack.Length + ItemNet.Length + RoutePoints.Length;
 			return size;
 		}
 	}
@@ -316,7 +320,7 @@ internal sealed class DreadScratch
 	/// <summary>The blocks of the best order the sweeps found.</summary>
 	public int[] KeptBlocks { get; set; } = [];
 
-	/// <summary>The blocks of one list while <see cref="DreadSort"/> sorts them.</summary>
+	/// <summary>The blocks of one list, or the segments of one item or channel, while <see cref="DreadSort"/> sorts them.</summary>
 	public int[] SortBlocks { get; set; } = [];
 
 	/// <summary>The keys of <see cref="SortBlocks"/>.</summary>
@@ -342,6 +346,78 @@ internal sealed class DreadScratch
 
 	/// <summary>The channels next to the ranks a trade of the swap rule changed.</summary>
 	public int[] Affected { get; set; } = [];
+
+	/// <summary>
+	/// The segments that leave each item, in the layout of <see cref="ItemOut"/>: a node's in the order of its ports,
+	/// which is the order of the places of what they lead to, and any other item's as <see cref="ItemOut"/> holds them.
+	/// </summary>
+	public int[] PortOut { get; set; } = [];
+
+	/// <summary>The segments that enter each item, in the layout of <see cref="ItemIn"/>, a node's in the order of its ports.</summary>
+	public int[] PortIn { get; set; } = [];
+
+	/// <summary>Where each segment leaves its <see cref="SegmentFrom"/>, across the rank from the item's centre.</summary>
+	public double[] SegmentFromPort { get; set; } = [];
+
+	/// <summary>Where each segment enters its <see cref="SegmentTo"/>, across the rank from the item's centre.</summary>
+	public double[] SegmentToPort { get; set; } = [];
+
+	/// <summary>The offset of each port into a node from the node's first, before the ports are centred.</summary>
+	public double[] PortOffset { get; set; } = [];
+
+	/// <summary>Where each item starts across its rank. It ends <see cref="ItemBreadth"/> further on.</summary>
+	public double[] ItemStart { get; set; } = [];
+
+	/// <summary>Where an item's segments ask it to be, whose median it slides toward.</summary>
+	public double[] Wanted { get; set; } = [];
+
+	/// <summary>The depth along the ranks of each rank's deepest node.</summary>
+	public double[] LevelDepth { get; set; } = [];
+
+	/// <summary>Where each rank starts along the ranks.</summary>
+	public double[] LevelStart { get; set; } = [];
+
+	/// <summary>Where the first track of the channel after each rank lies along the ranks.</summary>
+	public double[] TrackBase { get; set; } = [];
+
+	/// <summary>The track of each segment's jog in its channel, or -1 for a segment that runs straight.</summary>
+	public int[] SegmentTrack { get; set; } = [];
+
+	/// <summary>The jogs of one channel in the order they take tracks: those that go up, then those that go down.</summary>
+	public int[] Jogs { get; set; } = [];
+
+	/// <summary>
+	/// The nets of one channel. A net is the jogs that take one track together: the branches that leave one shared
+	/// dummy, or one jog alone.
+	/// </summary>
+	public int NetCount { get; set; }
+
+	/// <summary>The least cross coordinate each net's jogs reach.</summary>
+	public double[] NetLow { get; set; } = [];
+
+	/// <summary>The most cross coordinate each net's jogs reach.</summary>
+	public double[] NetHigh { get; set; } = [];
+
+	/// <summary>The first jog of each net, whose next is in <see cref="NextJog"/>.</summary>
+	public int[] NetFirst { get; set; } = [];
+
+	/// <summary>The last jog of each net.</summary>
+	public int[] NetLast { get; set; } = [];
+
+	/// <summary>The next jog of each segment's net, or -1.</summary>
+	public int[] NextJog { get; set; } = [];
+
+	/// <summary>The nets of one channel in the order they take tracks.</summary>
+	public int[] NetOrder { get; set; } = [];
+
+	/// <summary>The track of the net at each place of <see cref="NetOrder"/>.</summary>
+	public int[] NetTrack { get; set; } = [];
+
+	/// <summary>The net of each shared dummy whose branches the channel has met, or -1.</summary>
+	public int[] ItemNet { get; set; } = [];
+
+	/// <summary>The points of one route while it is built, as x and y in turn.</summary>
+	public double[] RoutePoints { get; set; } = [];
 
 	/// <summary>Starts a layout of <paramref name="input"/>: gives the result, empty and sized to the graph.</summary>
 	public DreadResult Start(DreadInput input)
@@ -369,6 +445,7 @@ internal sealed class DreadScratch
 	private void ClearOrder()
 	{
 		ListCount = 0;
+		NetCount = 0;
 		OrderCost = 0;
 		Steps = 0;
 		Trades = 0;
