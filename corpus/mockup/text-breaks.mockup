@@ -1,0 +1,16 @@
+mockup
+preset: none
+canvas: { width: 200 }
+style: |
+  :root { line-height: 1.4; gap: 6px }
+  .row { flex-direction: row; gap: 6px }
+body:
+  - p: A state-of-the-art, well-known, long-standing, hard-to-break, easy-to-read sentence.
+  - p: Either and/or neither/nor both/and, with slashes between the words.
+  - p: Supercalifragilisticexpialidocious is wider than its box.
+  - p: See https://example.com/a/long/path/to/a/page?with=a&query=string for more.
+  - p: Em—dashes and en–dashes and (parentheses) and [brackets] wrap somewhere.
+  - .row:
+      - p: well-known
+      - p: state-of-the-art
+      - p: user-facing copy

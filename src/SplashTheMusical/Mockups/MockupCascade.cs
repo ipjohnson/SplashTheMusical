@@ -1,0 +1,197 @@
+using System.Text;
+using SplashTheMusical.Layout.PickwickTriplets;
+
+namespace SplashTheMusical.Mockups;
+
+/// <summary>One box of the drawing: the canvas, an element, or the text of an element, with its computed style and its place.</summary>
+internal sealed class MockupNode
+{
+	/// <summary>The element, or <c>null</c> for the canvas and for a text.</summary>
+	public MockupElement? Element { get; init; }
+
+	public MockupNode? Parent { get; init; }
+
+	public string? Tag => Element?.Tag;
+
+	public string? Id => Element?.Id;
+
+	public List<string> Classes { get; init; } = [];
+
+	/// <summary>The place among the elements of the parent, from 0, and how many those are.</summary>
+	public int Index { get; init; }
+
+	public int Siblings { get; init; }
+
+	public required MockupStyle Style { get; init; }
+
+	public List<MockupNode> Children { get; } = [];
+
+	public PwtBox Box { get; } = new();
+
+	/// <summary>The text's index in <see cref="MockupTexts"/>, or -1 for a box that is not a text.</summary>
+	public int Run { get; init; } = -1;
+}
+
+/// <summary>
+/// CSS's cascade over a mockup's tree: for each element the declarations of the rules that match it, in the order of
+/// specificity and then of the tags' defaults, the preset and the source, then the element's own <c>style</c>.
+/// Inherited properties and custom properties come from the parent.
+/// </summary>
+internal sealed class MockupCascade
+{
+	private readonly List<(MockupSelector Selector, MockupRule Rule, int Order)> _rules = [];
+	private readonly List<(int Specificity, int Order, MockupRule Rule)> _matches = [];
+
+	public MockupCascade(MockupDocument document)
+	{
+		Add(MockupPresets.TagRules);
+		Add(MockupPresets.Rules(document.Preset));
+		Add(document.Rules);
+	}
+
+	/// <summary>The canvas with every element under it, each with its computed style.</summary>
+	public MockupNode Root(MockupDocument document, bool dark)
+	{
+		var style = new MockupStyle { Variables = MockupPresets.Variables(dark) };
+		var root = new MockupNode { Style = style, Classes = dark ? ["dark"] : [] };
+		Compute(root, []);
+		AddChildren(root, document.Body);
+		return root;
+	}
+
+	private void Add(IReadOnlyList<MockupRule> rules)
+	{
+		foreach (var rule in rules)
+		{
+			foreach (var selector in rule.Selectors)
+			{
+				_rules.Add((selector, rule, _rules.Count));
+			}
+		}
+	}
+
+	private void AddChildren(MockupNode parent, List<MockupElement> elements)
+	{
+		for (var i = 0; i < elements.Count; i++)
+		{
+			var element = elements[i];
+			var node = new MockupNode
+			{
+				Element = element,
+				Parent = parent,
+				Classes = element.Classes,
+				Index = i,
+				Siblings = elements.Count,
+				Style = parent.Style.Inherit(),
+			};
+			Compute(node, element.Style);
+			parent.Children.Add(node);
+			AddChildren(node, element.Children);
+		}
+	}
+
+	private void Compute(MockupNode node, List<MockupDeclaration> own)
+	{
+		_matches.Clear();
+		foreach (var (selector, rule, order) in _rules)
+		{
+			if (selector.Matches(node))
+			{
+				_matches.Add((selector.Specificity, order, rule));
+			}
+		}
+
+		_matches.Sort(static (a, b) => a.Specificity != b.Specificity ? a.Specificity.CompareTo(b.Specificity) : a.Order.CompareTo(b.Order));
+		var style = node.Style;
+		var copied = false;
+		for (var pass = 0; pass < 2; pass++)
+		{
+			var custom = pass == 0;
+			for (var i = 0; i <= _matches.Count; i++)
+			{
+				foreach (var declaration in i < _matches.Count ? _matches[i].Rule.Declarations : own)
+				{
+					if (declaration.Property.StartsWith("--", StringComparison.Ordinal) != custom)
+					{
+						continue;
+					}
+
+					var value = Substitute(declaration.Value, style.Variables, declaration);
+					if (custom)
+					{
+						if (!copied)
+						{
+							style.Variables = new(style.Variables, StringComparer.Ordinal);
+							copied = true;
+						}
+
+						style.Variables[declaration.Property] = value;
+					}
+					else if (MockupProperties.Apply(style, declaration.Property, value) is { } problem)
+					{
+						throw new MermaidParseException(MockupProblems.Error(problem.Code, problem.Message, declaration.Line, declaration.Column));
+					}
+				}
+			}
+		}
+	}
+
+	/// <summary>The value with each <c>var(--name)</c> and <c>var(--name, fallback)</c> replaced by the custom property's value.</summary>
+	private static string Substitute(string value, Dictionary<string, string> variables, MockupDeclaration declaration)
+	{
+		var open = value.IndexOf("var(", StringComparison.Ordinal);
+		if (open < 0)
+		{
+			return value;
+		}
+
+		var builder = new StringBuilder();
+		var rest = value.AsSpan();
+		while (open >= 0)
+		{
+			builder.Append(rest[..open]);
+			var depth = 0;
+			var close = -1;
+			var comma = -1;
+			for (var i = open + 3; i < rest.Length && close < 0; i++)
+			{
+				depth += rest[i] == '(' ? 1 : rest[i] == ')' ? -1 : 0;
+				if (depth == 0)
+				{
+					close = i;
+				}
+				else if (rest[i] == ',' && depth == 1 && comma < 0)
+				{
+					comma = i;
+				}
+			}
+
+			if (close < 0)
+			{
+				throw Problem(declaration, $"'{value}' has a var( without its ')'.");
+			}
+
+			var name = rest[(open + 4)..(comma < 0 ? close : comma)].Trim().ToString();
+			if (variables.TryGetValue(name, out var found))
+			{
+				builder.Append(found);
+			}
+			else if (comma >= 0)
+			{
+				builder.Append(Substitute(rest[(comma + 1)..close].Trim().ToString(), variables, declaration));
+			}
+			else
+			{
+				throw Problem(declaration, $"The custom property '{name}' is not set. Set it in a rule, such as ':root {{ {name}: ... }}', or give a fallback: var({name}, ...).");
+			}
+
+			rest = rest[(close + 1)..];
+			open = rest.IndexOf("var(", StringComparison.Ordinal);
+		}
+
+		return builder.Append(rest).ToString();
+	}
+
+	private static MermaidParseException Problem(MockupDeclaration declaration, string message) =>
+		new(MockupProblems.Error(MockupProblems.InvalidValue, message, declaration.Line, declaration.Column));
+}

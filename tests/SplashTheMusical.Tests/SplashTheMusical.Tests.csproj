@@ -7,6 +7,8 @@
       count would depend on which tests ran first.
     -->
     <TieredPGO>false</TieredPGO>
+    <!-- The tests of Mockup, which is experimental. -->
+    <NoWarn>$(NoWarn);STM0001</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="VerificationGlue.Tests" />

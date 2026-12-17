@@ -1,0 +1,26 @@
+mockup
+preset: none
+canvas: { width: 300 }
+style: |
+  :root { line-height: 1.4; gap: 10px }
+  .row { flex-direction: row; gap: 8px }
+  .wide { width: 200px }
+  .rigid { flex-shrink: 0 }
+  .clip { overflow: hidden }
+  .nowrap { white-space: nowrap }
+body:
+  - .row:
+      - div: The first of two texts that must share a row narrower than both
+      - div: The second text, which is the shorter
+  - .row:
+      - div.wide: two hundred
+      - div.wide: two hundred
+  - .row:
+      - div.wide.rigid: rigid
+      - div.wide: gives way
+  - .row:
+      - div.nowrap: This text does not wrap at all
+      - div.nowrap.clip: This one is clipped and so it shrinks
+  - .row:
+      - div: Incomprehensibilities
+      - div: Characteristically extraordinary
