@@ -10,11 +10,15 @@
     <!-- Mermaider's layout engine: the package src/SplashTheMusical.Layout.Sugiyama adapts, which mise run baseline also
          scores against ELK. Keep it at Mermaider's version. -->
     <PackageVersion Include="Sugiyama" Version="0.19.0" />
+    <!-- src/SplashTheMusical.Raster draws with SkiaSharp. The Linux native library is the one without fontconfig. -->
+    <PackageVersion Include="SkiaSharp" Version="4.159.0" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
   </ItemGroup>
   <ItemGroup Condition="'$(StmFromPackages)' == 'true'">
     <!-- The sample, built from the packages of this commit -->
     <PackageVersion Include="SplashTheMusical" Version="$(Version)" />
     <PackageVersion Include="SplashTheMusical.Layout.Sugiyama" Version="$(Version)" />
+    <PackageVersion Include="SplashTheMusical.Raster" Version="$(Version)" />
   </ItemGroup>
   <ItemGroup>
     <!-- Test dependencies -->

@@ -297,6 +297,16 @@ depends = ["stm-svg", "corpus-oracle"]
 env = { STM_RASTER_CACHE = "{{config_root}}/.artifacts/cache/stm-raster" }
 run = 'STM_RASTER_CASES="${usage_cases}" node tools/oracle/raster.mjs corpus .artifacts/corpus/svg .artifacts/stm/svg .artifacts/screenshots/l4 .artifacts/screenshots .artifacts/corpus/raster'
 
+[tasks.raster-package]
+description = "Draw a few corpus cases and mockups with SplashTheMusical.Raster and in Chromium, and write their similarity scores and side-by-side PNGs to .artifacts/raster-package"
+usage = 'arg "[cases]" help="Comma-separated case names, such as flowchart/docs-flowchart-001,mockup/text, in place of the default cases" default=""'
+env = { STM_RASTER_PACKAGE_DIR = "{{config_root}}/.artifacts/raster-package/drawn" }
+run = [
+  "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
+  'STM_RASTER_CASES="${usage_cases}" dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName=SplashTheMusical.Tests.Raster.RasterComparisonWriter.WritesTheSvgsAndPngsWhenAsked"',
+  'node tools/oracle/raster-package.mjs "$STM_RASTER_PACKAGE_DIR" .artifacts/raster-package/scores',
+]
+
 [tasks.flutter-probe]
 description = "Draw a folder of SVG files through flutter_svg 2.3.0, and fail when it discards an element of one. Needs flutter on PATH"
 usage = '''
