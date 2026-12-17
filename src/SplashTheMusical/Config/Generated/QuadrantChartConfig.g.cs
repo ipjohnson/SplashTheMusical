@@ -184,30 +184,34 @@ public sealed partial class QuadrantChartConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static QuadrantChartConfig FromValue(MermaidValue? value) => new()
+	internal static QuadrantChartConfig FromValue(MermaidValue? value)
 	{
-		UseWidth = ConfigValues.ReadNumber(value?["useWidth"]),
-		UseMaxWidth = ConfigValues.ReadBoolean(value?["useMaxWidth"]),
-		Theme = ConfigValues.ReadString(value?["theme"]),
-		Look = ConfigValues.ReadString(value?["look"]),
-		Layout = ConfigValues.ReadString(value?["layout"]),
-		ChartWidth = ConfigValues.ReadNumber(value?["chartWidth"]),
-		ChartHeight = ConfigValues.ReadNumber(value?["chartHeight"]),
-		TitleFontSize = ConfigValues.ReadNumber(value?["titleFontSize"]),
-		TitlePadding = ConfigValues.ReadNumber(value?["titlePadding"]),
-		QuadrantPadding = ConfigValues.ReadNumber(value?["quadrantPadding"]),
-		XAxisLabelPadding = ConfigValues.ReadNumber(value?["xAxisLabelPadding"]),
-		YAxisLabelPadding = ConfigValues.ReadNumber(value?["yAxisLabelPadding"]),
-		XAxisLabelFontSize = ConfigValues.ReadNumber(value?["xAxisLabelFontSize"]),
-		YAxisLabelFontSize = ConfigValues.ReadNumber(value?["yAxisLabelFontSize"]),
-		QuadrantLabelFontSize = ConfigValues.ReadNumber(value?["quadrantLabelFontSize"]),
-		QuadrantTextTopPadding = ConfigValues.ReadNumber(value?["quadrantTextTopPadding"]),
-		PointTextPadding = ConfigValues.ReadNumber(value?["pointTextPadding"]),
-		PointLabelFontSize = ConfigValues.ReadNumber(value?["pointLabelFontSize"]),
-		PointRadius = ConfigValues.ReadNumber(value?["pointRadius"]),
-		XAxisPosition = ConfigValues.ReadString(value?["xAxisPosition"]),
-		YAxisPosition = ConfigValues.ReadString(value?["yAxisPosition"]),
-		QuadrantInternalBorderStrokeWidth = ConfigValues.ReadNumber(value?["quadrantInternalBorderStrokeWidth"]),
-		QuadrantExternalBorderStrokeWidth = ConfigValues.ReadNumber(value?["quadrantExternalBorderStrokeWidth"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			UseWidth = ConfigValues.ReadNumber(mapping["useWidth"]),
+			UseMaxWidth = ConfigValues.ReadBoolean(mapping["useMaxWidth"]),
+			Theme = ConfigValues.ReadString(mapping["theme"]),
+			Look = ConfigValues.ReadString(mapping["look"]),
+			Layout = ConfigValues.ReadString(mapping["layout"]),
+			ChartWidth = ConfigValues.ReadNumber(mapping["chartWidth"]),
+			ChartHeight = ConfigValues.ReadNumber(mapping["chartHeight"]),
+			TitleFontSize = ConfigValues.ReadNumber(mapping["titleFontSize"]),
+			TitlePadding = ConfigValues.ReadNumber(mapping["titlePadding"]),
+			QuadrantPadding = ConfigValues.ReadNumber(mapping["quadrantPadding"]),
+			XAxisLabelPadding = ConfigValues.ReadNumber(mapping["xAxisLabelPadding"]),
+			YAxisLabelPadding = ConfigValues.ReadNumber(mapping["yAxisLabelPadding"]),
+			XAxisLabelFontSize = ConfigValues.ReadNumber(mapping["xAxisLabelFontSize"]),
+			YAxisLabelFontSize = ConfigValues.ReadNumber(mapping["yAxisLabelFontSize"]),
+			QuadrantLabelFontSize = ConfigValues.ReadNumber(mapping["quadrantLabelFontSize"]),
+			QuadrantTextTopPadding = ConfigValues.ReadNumber(mapping["quadrantTextTopPadding"]),
+			PointTextPadding = ConfigValues.ReadNumber(mapping["pointTextPadding"]),
+			PointLabelFontSize = ConfigValues.ReadNumber(mapping["pointLabelFontSize"]),
+			PointRadius = ConfigValues.ReadNumber(mapping["pointRadius"]),
+			XAxisPosition = ConfigValues.ReadString(mapping["xAxisPosition"]),
+			YAxisPosition = ConfigValues.ReadString(mapping["yAxisPosition"]),
+			QuadrantInternalBorderStrokeWidth = ConfigValues.ReadNumber(mapping["quadrantInternalBorderStrokeWidth"]),
+			QuadrantExternalBorderStrokeWidth = ConfigValues.ReadNumber(mapping["quadrantExternalBorderStrokeWidth"]),
+		};
+	}
 }

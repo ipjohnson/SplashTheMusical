@@ -171,27 +171,31 @@ public sealed partial class GanttDiagramConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static GanttDiagramConfig FromValue(MermaidValue? value) => new()
+	internal static GanttDiagramConfig FromValue(MermaidValue? value)
 	{
-		UseWidth = ConfigValues.ReadNumber(value?["useWidth"]),
-		UseMaxWidth = ConfigValues.ReadBoolean(value?["useMaxWidth"]),
-		Theme = ConfigValues.ReadString(value?["theme"]),
-		Look = ConfigValues.ReadString(value?["look"]),
-		Layout = ConfigValues.ReadString(value?["layout"]),
-		TitleTopMargin = ConfigValues.ReadNumber(value?["titleTopMargin"]),
-		BarHeight = ConfigValues.ReadNumber(value?["barHeight"]),
-		BarGap = ConfigValues.ReadNumber(value?["barGap"]),
-		TopPadding = ConfigValues.ReadNumber(value?["topPadding"]),
-		RightPadding = ConfigValues.ReadNumber(value?["rightPadding"]),
-		LeftPadding = ConfigValues.ReadNumber(value?["leftPadding"]),
-		GridLineStartPadding = ConfigValues.ReadNumber(value?["gridLineStartPadding"]),
-		FontSize = ConfigValues.ReadNumber(value?["fontSize"]),
-		SectionFontSize = ConfigValues.ReadValue(value?["sectionFontSize"]),
-		NumberSectionStyles = ConfigValues.ReadNumber(value?["numberSectionStyles"]),
-		AxisFormat = ConfigValues.ReadString(value?["axisFormat"]),
-		TickInterval = ConfigValues.ReadString(value?["tickInterval"]),
-		TopAxis = ConfigValues.ReadBoolean(value?["topAxis"]),
-		DisplayMode = ConfigValues.ReadString(value?["displayMode"]),
-		Weekday = ConfigValues.ReadString(value?["weekday"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			UseWidth = ConfigValues.ReadNumber(mapping["useWidth"]),
+			UseMaxWidth = ConfigValues.ReadBoolean(mapping["useMaxWidth"]),
+			Theme = ConfigValues.ReadString(mapping["theme"]),
+			Look = ConfigValues.ReadString(mapping["look"]),
+			Layout = ConfigValues.ReadString(mapping["layout"]),
+			TitleTopMargin = ConfigValues.ReadNumber(mapping["titleTopMargin"]),
+			BarHeight = ConfigValues.ReadNumber(mapping["barHeight"]),
+			BarGap = ConfigValues.ReadNumber(mapping["barGap"]),
+			TopPadding = ConfigValues.ReadNumber(mapping["topPadding"]),
+			RightPadding = ConfigValues.ReadNumber(mapping["rightPadding"]),
+			LeftPadding = ConfigValues.ReadNumber(mapping["leftPadding"]),
+			GridLineStartPadding = ConfigValues.ReadNumber(mapping["gridLineStartPadding"]),
+			FontSize = ConfigValues.ReadNumber(mapping["fontSize"]),
+			SectionFontSize = ConfigValues.ReadValue(mapping["sectionFontSize"]),
+			NumberSectionStyles = ConfigValues.ReadNumber(mapping["numberSectionStyles"]),
+			AxisFormat = ConfigValues.ReadString(mapping["axisFormat"]),
+			TickInterval = ConfigValues.ReadString(mapping["tickInterval"]),
+			TopAxis = ConfigValues.ReadBoolean(mapping["topAxis"]),
+			DisplayMode = ConfigValues.ReadString(mapping["displayMode"]),
+			Weekday = ConfigValues.ReadString(mapping["weekday"]),
+		};
+	}
 }

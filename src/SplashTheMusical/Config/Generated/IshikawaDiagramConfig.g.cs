@@ -61,13 +61,17 @@ public sealed partial class IshikawaDiagramConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static IshikawaDiagramConfig FromValue(MermaidValue? value) => new()
+	internal static IshikawaDiagramConfig FromValue(MermaidValue? value)
 	{
-		UseWidth = ConfigValues.ReadNumber(value?["useWidth"]),
-		UseMaxWidth = ConfigValues.ReadBoolean(value?["useMaxWidth"]),
-		Theme = ConfigValues.ReadString(value?["theme"]),
-		Look = ConfigValues.ReadString(value?["look"]),
-		Layout = ConfigValues.ReadString(value?["layout"]),
-		DiagramPadding = ConfigValues.ReadNumber(value?["diagramPadding"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			UseWidth = ConfigValues.ReadNumber(mapping["useWidth"]),
+			UseMaxWidth = ConfigValues.ReadBoolean(mapping["useMaxWidth"]),
+			Theme = ConfigValues.ReadString(mapping["theme"]),
+			Look = ConfigValues.ReadString(mapping["look"]),
+			Layout = ConfigValues.ReadString(mapping["layout"]),
+			DiagramPadding = ConfigValues.ReadNumber(mapping["diagramPadding"]),
+		};
+	}
 }

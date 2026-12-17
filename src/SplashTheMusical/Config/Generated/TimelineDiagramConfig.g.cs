@@ -193,34 +193,38 @@ public sealed partial class TimelineDiagramConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static TimelineDiagramConfig FromValue(MermaidValue? value) => new()
+	internal static TimelineDiagramConfig FromValue(MermaidValue? value)
 	{
-		UseWidth = ConfigValues.ReadNumber(value?["useWidth"]),
-		UseMaxWidth = ConfigValues.ReadBoolean(value?["useMaxWidth"]),
-		Theme = ConfigValues.ReadString(value?["theme"]),
-		Look = ConfigValues.ReadString(value?["look"]),
-		Layout = ConfigValues.ReadString(value?["layout"]),
-		DiagramMarginX = ConfigValues.ReadNumber(value?["diagramMarginX"]),
-		DiagramMarginY = ConfigValues.ReadNumber(value?["diagramMarginY"]),
-		LeftMargin = ConfigValues.ReadNumber(value?["leftMargin"]),
-		Width = ConfigValues.ReadNumber(value?["width"]),
-		Height = ConfigValues.ReadNumber(value?["height"]),
-		Padding = ConfigValues.ReadNumber(value?["padding"]),
-		BoxMargin = ConfigValues.ReadNumber(value?["boxMargin"]),
-		BoxTextMargin = ConfigValues.ReadNumber(value?["boxTextMargin"]),
-		NoteMargin = ConfigValues.ReadNumber(value?["noteMargin"]),
-		MessageMargin = ConfigValues.ReadNumber(value?["messageMargin"]),
-		MessageAlign = ConfigValues.ReadString(value?["messageAlign"]),
-		BottomMarginAdj = ConfigValues.ReadNumber(value?["bottomMarginAdj"]),
-		RightAngles = ConfigValues.ReadBoolean(value?["rightAngles"]),
-		TaskFontSize = ConfigValues.ReadValue(value?["taskFontSize"]),
-		TaskFontFamily = ConfigValues.ReadString(value?["taskFontFamily"]),
-		TaskMargin = ConfigValues.ReadNumber(value?["taskMargin"]),
-		ActivationWidth = ConfigValues.ReadNumber(value?["activationWidth"]),
-		TextPlacement = ConfigValues.ReadString(value?["textPlacement"]),
-		ActorColours = ConfigValues.ReadStringList(value?["actorColours"]),
-		SectionFills = ConfigValues.ReadStringList(value?["sectionFills"]),
-		SectionColours = ConfigValues.ReadStringList(value?["sectionColours"]),
-		DisableMulticolor = ConfigValues.ReadBoolean(value?["disableMulticolor"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			UseWidth = ConfigValues.ReadNumber(mapping["useWidth"]),
+			UseMaxWidth = ConfigValues.ReadBoolean(mapping["useMaxWidth"]),
+			Theme = ConfigValues.ReadString(mapping["theme"]),
+			Look = ConfigValues.ReadString(mapping["look"]),
+			Layout = ConfigValues.ReadString(mapping["layout"]),
+			DiagramMarginX = ConfigValues.ReadNumber(mapping["diagramMarginX"]),
+			DiagramMarginY = ConfigValues.ReadNumber(mapping["diagramMarginY"]),
+			LeftMargin = ConfigValues.ReadNumber(mapping["leftMargin"]),
+			Width = ConfigValues.ReadNumber(mapping["width"]),
+			Height = ConfigValues.ReadNumber(mapping["height"]),
+			Padding = ConfigValues.ReadNumber(mapping["padding"]),
+			BoxMargin = ConfigValues.ReadNumber(mapping["boxMargin"]),
+			BoxTextMargin = ConfigValues.ReadNumber(mapping["boxTextMargin"]),
+			NoteMargin = ConfigValues.ReadNumber(mapping["noteMargin"]),
+			MessageMargin = ConfigValues.ReadNumber(mapping["messageMargin"]),
+			MessageAlign = ConfigValues.ReadString(mapping["messageAlign"]),
+			BottomMarginAdj = ConfigValues.ReadNumber(mapping["bottomMarginAdj"]),
+			RightAngles = ConfigValues.ReadBoolean(mapping["rightAngles"]),
+			TaskFontSize = ConfigValues.ReadValue(mapping["taskFontSize"]),
+			TaskFontFamily = ConfigValues.ReadString(mapping["taskFontFamily"]),
+			TaskMargin = ConfigValues.ReadNumber(mapping["taskMargin"]),
+			ActivationWidth = ConfigValues.ReadNumber(mapping["activationWidth"]),
+			TextPlacement = ConfigValues.ReadString(mapping["textPlacement"]),
+			ActorColours = ConfigValues.ReadStringList(mapping["actorColours"]),
+			SectionFills = ConfigValues.ReadStringList(mapping["sectionFills"]),
+			SectionColours = ConfigValues.ReadStringList(mapping["sectionColours"]),
+			DisableMulticolor = ConfigValues.ReadBoolean(mapping["disableMulticolor"]),
+		};
+	}
 }

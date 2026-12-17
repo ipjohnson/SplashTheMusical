@@ -211,16 +211,20 @@ public sealed class ConfigWriter
 		code.Append("\t/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null\n");
 		code.Append("\t/// property, and a missing nested mapping gives a nested config of nulls.\n");
 		code.Append("\t/// </summary>\n");
-		code.Append($"\tinternal static {configClass.Name} FromValue(MermaidValue? value) => new()\n\t{{\n");
+		// MermaidValue.Null has no entries, so its indexer gives null for every key, as value?[key] would. InauguralSwim
+		// refuses the null-conditional index.
+		code.Append($"\tinternal static {configClass.Name} FromValue(MermaidValue? value)\n\t{{\n");
+		code.Append("\t\tvar mapping = value ?? MermaidValue.Null;\n");
+		code.Append("\t\treturn new()\n\t\t{\n");
 		foreach (var property in configClass.Properties)
 		{
-			var item = $"value?[{Quote(property.Key)}]";
+			var item = $"mapping[{Quote(property.Key)}]";
 			code.Append(property.Kind == ValueKind.Object
-				? $"\t\t{property.Name} = {property.Class!.Name}.FromValue({item}),\n"
-				: $"\t\t{property.Name} = ConfigValues.{Reader(property.Kind)}({item}),\n");
+				? $"\t\t\t{property.Name} = {property.Class!.Name}.FromValue({item}),\n"
+				: $"\t\t\t{property.Name} = ConfigValues.{Reader(property.Kind)}({item}),\n");
 		}
 
-		code.Append("\t};\n}\n");
+		code.Append("\t\t};\n\t}\n}\n");
 		return code.ToString();
 	}
 

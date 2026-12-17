@@ -126,23 +126,27 @@ public sealed partial class SankeyDiagramConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static SankeyDiagramConfig FromValue(MermaidValue? value) => new()
+	internal static SankeyDiagramConfig FromValue(MermaidValue? value)
 	{
-		UseWidth = ConfigValues.ReadNumber(value?["useWidth"]),
-		UseMaxWidth = ConfigValues.ReadBoolean(value?["useMaxWidth"]),
-		Theme = ConfigValues.ReadString(value?["theme"]),
-		Look = ConfigValues.ReadString(value?["look"]),
-		Layout = ConfigValues.ReadString(value?["layout"]),
-		Width = ConfigValues.ReadNumber(value?["width"]),
-		Height = ConfigValues.ReadNumber(value?["height"]),
-		LinkColor = ConfigValues.ReadString(value?["linkColor"]),
-		NodeAlignment = ConfigValues.ReadString(value?["nodeAlignment"]),
-		ShowValues = ConfigValues.ReadBoolean(value?["showValues"]),
-		Prefix = ConfigValues.ReadString(value?["prefix"]),
-		Suffix = ConfigValues.ReadString(value?["suffix"]),
-		NodeWidth = ConfigValues.ReadNumber(value?["nodeWidth"]),
-		NodePadding = ConfigValues.ReadNumber(value?["nodePadding"]),
-		LabelStyle = ConfigValues.ReadString(value?["labelStyle"]),
-		NodeColors = ConfigValues.ReadStringMap(value?["nodeColors"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			UseWidth = ConfigValues.ReadNumber(mapping["useWidth"]),
+			UseMaxWidth = ConfigValues.ReadBoolean(mapping["useMaxWidth"]),
+			Theme = ConfigValues.ReadString(mapping["theme"]),
+			Look = ConfigValues.ReadString(mapping["look"]),
+			Layout = ConfigValues.ReadString(mapping["layout"]),
+			Width = ConfigValues.ReadNumber(mapping["width"]),
+			Height = ConfigValues.ReadNumber(mapping["height"]),
+			LinkColor = ConfigValues.ReadString(mapping["linkColor"]),
+			NodeAlignment = ConfigValues.ReadString(mapping["nodeAlignment"]),
+			ShowValues = ConfigValues.ReadBoolean(mapping["showValues"]),
+			Prefix = ConfigValues.ReadString(mapping["prefix"]),
+			Suffix = ConfigValues.ReadString(mapping["suffix"]),
+			NodeWidth = ConfigValues.ReadNumber(mapping["nodeWidth"]),
+			NodePadding = ConfigValues.ReadNumber(mapping["nodePadding"]),
+			LabelStyle = ConfigValues.ReadString(mapping["labelStyle"]),
+			NodeColors = ConfigValues.ReadStringMap(mapping["nodeColors"]),
+		};
+	}
 }

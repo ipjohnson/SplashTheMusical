@@ -226,36 +226,40 @@ public sealed partial class RailroadDiagramConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static RailroadDiagramConfig FromValue(MermaidValue? value) => new()
+	internal static RailroadDiagramConfig FromValue(MermaidValue? value)
 	{
-		UseWidth = ConfigValues.ReadNumber(value?["useWidth"]),
-		UseMaxWidth = ConfigValues.ReadBoolean(value?["useMaxWidth"]),
-		Theme = ConfigValues.ReadString(value?["theme"]),
-		Look = ConfigValues.ReadString(value?["look"]),
-		Layout = ConfigValues.ReadString(value?["layout"]),
-		CompactMode = ConfigValues.ReadBoolean(value?["compactMode"]),
-		Padding = ConfigValues.ReadNumber(value?["padding"]),
-		VerticalSeparation = ConfigValues.ReadNumber(value?["verticalSeparation"]),
-		HorizontalSeparation = ConfigValues.ReadNumber(value?["horizontalSeparation"]),
-		ArcRadius = ConfigValues.ReadNumber(value?["arcRadius"]),
-		FontSize = ConfigValues.ReadNumber(value?["fontSize"]),
-		FontFamily = ConfigValues.ReadString(value?["fontFamily"]),
-		TerminalFill = ConfigValues.ReadString(value?["terminalFill"]),
-		TerminalStroke = ConfigValues.ReadString(value?["terminalStroke"]),
-		TerminalTextColor = ConfigValues.ReadString(value?["terminalTextColor"]),
-		NonTerminalFill = ConfigValues.ReadString(value?["nonTerminalFill"]),
-		NonTerminalStroke = ConfigValues.ReadString(value?["nonTerminalStroke"]),
-		NonTerminalTextColor = ConfigValues.ReadString(value?["nonTerminalTextColor"]),
-		LineColor = ConfigValues.ReadString(value?["lineColor"]),
-		StrokeWidth = ConfigValues.ReadNumber(value?["strokeWidth"]),
-		MarkerFill = ConfigValues.ReadString(value?["markerFill"]),
-		CommentFill = ConfigValues.ReadString(value?["commentFill"]),
-		CommentStroke = ConfigValues.ReadString(value?["commentStroke"]),
-		CommentTextColor = ConfigValues.ReadString(value?["commentTextColor"]),
-		SpecialFill = ConfigValues.ReadString(value?["specialFill"]),
-		SpecialStroke = ConfigValues.ReadString(value?["specialStroke"]),
-		RuleNameColor = ConfigValues.ReadString(value?["ruleNameColor"]),
-		ShowMarkers = ConfigValues.ReadBoolean(value?["showMarkers"]),
-		MarkerRadius = ConfigValues.ReadNumber(value?["markerRadius"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			UseWidth = ConfigValues.ReadNumber(mapping["useWidth"]),
+			UseMaxWidth = ConfigValues.ReadBoolean(mapping["useMaxWidth"]),
+			Theme = ConfigValues.ReadString(mapping["theme"]),
+			Look = ConfigValues.ReadString(mapping["look"]),
+			Layout = ConfigValues.ReadString(mapping["layout"]),
+			CompactMode = ConfigValues.ReadBoolean(mapping["compactMode"]),
+			Padding = ConfigValues.ReadNumber(mapping["padding"]),
+			VerticalSeparation = ConfigValues.ReadNumber(mapping["verticalSeparation"]),
+			HorizontalSeparation = ConfigValues.ReadNumber(mapping["horizontalSeparation"]),
+			ArcRadius = ConfigValues.ReadNumber(mapping["arcRadius"]),
+			FontSize = ConfigValues.ReadNumber(mapping["fontSize"]),
+			FontFamily = ConfigValues.ReadString(mapping["fontFamily"]),
+			TerminalFill = ConfigValues.ReadString(mapping["terminalFill"]),
+			TerminalStroke = ConfigValues.ReadString(mapping["terminalStroke"]),
+			TerminalTextColor = ConfigValues.ReadString(mapping["terminalTextColor"]),
+			NonTerminalFill = ConfigValues.ReadString(mapping["nonTerminalFill"]),
+			NonTerminalStroke = ConfigValues.ReadString(mapping["nonTerminalStroke"]),
+			NonTerminalTextColor = ConfigValues.ReadString(mapping["nonTerminalTextColor"]),
+			LineColor = ConfigValues.ReadString(mapping["lineColor"]),
+			StrokeWidth = ConfigValues.ReadNumber(mapping["strokeWidth"]),
+			MarkerFill = ConfigValues.ReadString(mapping["markerFill"]),
+			CommentFill = ConfigValues.ReadString(mapping["commentFill"]),
+			CommentStroke = ConfigValues.ReadString(mapping["commentStroke"]),
+			CommentTextColor = ConfigValues.ReadString(mapping["commentTextColor"]),
+			SpecialFill = ConfigValues.ReadString(mapping["specialFill"]),
+			SpecialStroke = ConfigValues.ReadString(mapping["specialStroke"]),
+			RuleNameColor = ConfigValues.ReadString(mapping["ruleNameColor"]),
+			ShowMarkers = ConfigValues.ReadBoolean(mapping["showMarkers"]),
+			MarkerRadius = ConfigValues.ReadNumber(mapping["markerRadius"]),
+		};
+	}
 }

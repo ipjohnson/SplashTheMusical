@@ -164,33 +164,37 @@ public sealed partial class StateDiagramConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static StateDiagramConfig FromValue(MermaidValue? value) => new()
+	internal static StateDiagramConfig FromValue(MermaidValue? value)
 	{
-		UseWidth = ConfigValues.ReadNumber(value?["useWidth"]),
-		UseMaxWidth = ConfigValues.ReadBoolean(value?["useMaxWidth"]),
-		Theme = ConfigValues.ReadString(value?["theme"]),
-		Look = ConfigValues.ReadString(value?["look"]),
-		Layout = ConfigValues.ReadString(value?["layout"]),
-		WrappingWidth = ConfigValues.ReadNumber(value?["wrappingWidth"]),
-		MinNodeWidth = ConfigValues.ReadNumber(value?["minNodeWidth"]),
-		TitleTopMargin = ConfigValues.ReadNumber(value?["titleTopMargin"]),
-		ArrowMarkerAbsolute = ConfigValues.ReadBoolean(value?["arrowMarkerAbsolute"]),
-		DividerMargin = ConfigValues.ReadNumber(value?["dividerMargin"]),
-		SizeUnit = ConfigValues.ReadNumber(value?["sizeUnit"]),
-		Padding = ConfigValues.ReadNumber(value?["padding"]),
-		TextHeight = ConfigValues.ReadNumber(value?["textHeight"]),
-		TitleShift = ConfigValues.ReadNumber(value?["titleShift"]),
-		NoteMargin = ConfigValues.ReadNumber(value?["noteMargin"]),
-		NodeSpacing = ConfigValues.ReadNumber(value?["nodeSpacing"]),
-		RankSpacing = ConfigValues.ReadNumber(value?["rankSpacing"]),
-		ForkWidth = ConfigValues.ReadNumber(value?["forkWidth"]),
-		ForkHeight = ConfigValues.ReadNumber(value?["forkHeight"]),
-		MiniPadding = ConfigValues.ReadNumber(value?["miniPadding"]),
-		FontSizeFactor = ConfigValues.ReadNumber(value?["fontSizeFactor"]),
-		FontSize = ConfigValues.ReadNumber(value?["fontSize"]),
-		LabelHeight = ConfigValues.ReadNumber(value?["labelHeight"]),
-		EdgeLengthFactor = ConfigValues.ReadString(value?["edgeLengthFactor"]),
-		CompositTitleSize = ConfigValues.ReadNumber(value?["compositTitleSize"]),
-		Radius = ConfigValues.ReadNumber(value?["radius"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			UseWidth = ConfigValues.ReadNumber(mapping["useWidth"]),
+			UseMaxWidth = ConfigValues.ReadBoolean(mapping["useMaxWidth"]),
+			Theme = ConfigValues.ReadString(mapping["theme"]),
+			Look = ConfigValues.ReadString(mapping["look"]),
+			Layout = ConfigValues.ReadString(mapping["layout"]),
+			WrappingWidth = ConfigValues.ReadNumber(mapping["wrappingWidth"]),
+			MinNodeWidth = ConfigValues.ReadNumber(mapping["minNodeWidth"]),
+			TitleTopMargin = ConfigValues.ReadNumber(mapping["titleTopMargin"]),
+			ArrowMarkerAbsolute = ConfigValues.ReadBoolean(mapping["arrowMarkerAbsolute"]),
+			DividerMargin = ConfigValues.ReadNumber(mapping["dividerMargin"]),
+			SizeUnit = ConfigValues.ReadNumber(mapping["sizeUnit"]),
+			Padding = ConfigValues.ReadNumber(mapping["padding"]),
+			TextHeight = ConfigValues.ReadNumber(mapping["textHeight"]),
+			TitleShift = ConfigValues.ReadNumber(mapping["titleShift"]),
+			NoteMargin = ConfigValues.ReadNumber(mapping["noteMargin"]),
+			NodeSpacing = ConfigValues.ReadNumber(mapping["nodeSpacing"]),
+			RankSpacing = ConfigValues.ReadNumber(mapping["rankSpacing"]),
+			ForkWidth = ConfigValues.ReadNumber(mapping["forkWidth"]),
+			ForkHeight = ConfigValues.ReadNumber(mapping["forkHeight"]),
+			MiniPadding = ConfigValues.ReadNumber(mapping["miniPadding"]),
+			FontSizeFactor = ConfigValues.ReadNumber(mapping["fontSizeFactor"]),
+			FontSize = ConfigValues.ReadNumber(mapping["fontSize"]),
+			LabelHeight = ConfigValues.ReadNumber(mapping["labelHeight"]),
+			EdgeLengthFactor = ConfigValues.ReadString(mapping["edgeLengthFactor"]),
+			CompositTitleSize = ConfigValues.ReadNumber(mapping["compositTitleSize"]),
+			Radius = ConfigValues.ReadNumber(mapping["radius"]),
+		};
+	}
 }

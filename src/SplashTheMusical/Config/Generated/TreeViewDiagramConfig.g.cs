@@ -130,20 +130,24 @@ public sealed partial class TreeViewDiagramConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static TreeViewDiagramConfig FromValue(MermaidValue? value) => new()
+	internal static TreeViewDiagramConfig FromValue(MermaidValue? value)
 	{
-		UseWidth = ConfigValues.ReadNumber(value?["useWidth"]),
-		UseMaxWidth = ConfigValues.ReadBoolean(value?["useMaxWidth"]),
-		Theme = ConfigValues.ReadString(value?["theme"]),
-		Look = ConfigValues.ReadString(value?["look"]),
-		Layout = ConfigValues.ReadString(value?["layout"]),
-		RowIndent = ConfigValues.ReadNumber(value?["rowIndent"]),
-		PaddingX = ConfigValues.ReadNumber(value?["paddingX"]),
-		PaddingY = ConfigValues.ReadNumber(value?["paddingY"]),
-		LineThickness = ConfigValues.ReadNumber(value?["lineThickness"]),
-		ShowIcons = ConfigValues.ReadBoolean(value?["showIcons"]),
-		DefaultIconPack = ConfigValues.ReadString(value?["defaultIconPack"]),
-		FilenameIcons = ConfigValues.ReadStringMap(value?["filenameIcons"]),
-		ExtensionIcons = ConfigValues.ReadStringMap(value?["extensionIcons"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			UseWidth = ConfigValues.ReadNumber(mapping["useWidth"]),
+			UseMaxWidth = ConfigValues.ReadBoolean(mapping["useMaxWidth"]),
+			Theme = ConfigValues.ReadString(mapping["theme"]),
+			Look = ConfigValues.ReadString(mapping["look"]),
+			Layout = ConfigValues.ReadString(mapping["layout"]),
+			RowIndent = ConfigValues.ReadNumber(mapping["rowIndent"]),
+			PaddingX = ConfigValues.ReadNumber(mapping["paddingX"]),
+			PaddingY = ConfigValues.ReadNumber(mapping["paddingY"]),
+			LineThickness = ConfigValues.ReadNumber(mapping["lineThickness"]),
+			ShowIcons = ConfigValues.ReadBoolean(mapping["showIcons"]),
+			DefaultIconPack = ConfigValues.ReadString(mapping["defaultIconPack"]),
+			FilenameIcons = ConfigValues.ReadStringMap(mapping["filenameIcons"]),
+			ExtensionIcons = ConfigValues.ReadStringMap(mapping["extensionIcons"]),
+		};
+	}
 }

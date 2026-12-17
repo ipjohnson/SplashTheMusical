@@ -156,26 +156,30 @@ public sealed partial class XYChartConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static XYChartConfig FromValue(MermaidValue? value) => new()
+	internal static XYChartConfig FromValue(MermaidValue? value)
 	{
-		UseWidth = ConfigValues.ReadNumber(value?["useWidth"]),
-		UseMaxWidth = ConfigValues.ReadBoolean(value?["useMaxWidth"]),
-		Theme = ConfigValues.ReadString(value?["theme"]),
-		Look = ConfigValues.ReadString(value?["look"]),
-		Layout = ConfigValues.ReadString(value?["layout"]),
-		Width = ConfigValues.ReadNumber(value?["width"]),
-		Height = ConfigValues.ReadNumber(value?["height"]),
-		TitleFontSize = ConfigValues.ReadNumber(value?["titleFontSize"]),
-		TitlePadding = ConfigValues.ReadNumber(value?["titlePadding"]),
-		ShowDataLabel = ConfigValues.ReadBoolean(value?["showDataLabel"]),
-		ShowDataLabelOutsideBar = ConfigValues.ReadBoolean(value?["showDataLabelOutsideBar"]),
-		ShowTitle = ConfigValues.ReadBoolean(value?["showTitle"]),
-		ShowLegend = ConfigValues.ReadBoolean(value?["showLegend"]),
-		LegendFontSize = ConfigValues.ReadNumber(value?["legendFontSize"]),
-		LegendPadding = ConfigValues.ReadNumber(value?["legendPadding"]),
-		XAxis = XYChartAxisConfig.FromValue(value?["xAxis"]),
-		YAxis = XYChartAxisConfig.FromValue(value?["yAxis"]),
-		ChartOrientation = ConfigValues.ReadString(value?["chartOrientation"]),
-		PlotReservedSpacePercent = ConfigValues.ReadNumber(value?["plotReservedSpacePercent"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			UseWidth = ConfigValues.ReadNumber(mapping["useWidth"]),
+			UseMaxWidth = ConfigValues.ReadBoolean(mapping["useMaxWidth"]),
+			Theme = ConfigValues.ReadString(mapping["theme"]),
+			Look = ConfigValues.ReadString(mapping["look"]),
+			Layout = ConfigValues.ReadString(mapping["layout"]),
+			Width = ConfigValues.ReadNumber(mapping["width"]),
+			Height = ConfigValues.ReadNumber(mapping["height"]),
+			TitleFontSize = ConfigValues.ReadNumber(mapping["titleFontSize"]),
+			TitlePadding = ConfigValues.ReadNumber(mapping["titlePadding"]),
+			ShowDataLabel = ConfigValues.ReadBoolean(mapping["showDataLabel"]),
+			ShowDataLabelOutsideBar = ConfigValues.ReadBoolean(mapping["showDataLabelOutsideBar"]),
+			ShowTitle = ConfigValues.ReadBoolean(mapping["showTitle"]),
+			ShowLegend = ConfigValues.ReadBoolean(mapping["showLegend"]),
+			LegendFontSize = ConfigValues.ReadNumber(mapping["legendFontSize"]),
+			LegendPadding = ConfigValues.ReadNumber(mapping["legendPadding"]),
+			XAxis = XYChartAxisConfig.FromValue(mapping["xAxis"]),
+			YAxis = XYChartAxisConfig.FromValue(mapping["yAxis"]),
+			ChartOrientation = ConfigValues.ReadString(mapping["chartOrientation"]),
+			PlotReservedSpacePercent = ConfigValues.ReadNumber(mapping["plotReservedSpacePercent"]),
+		};
+	}
 }

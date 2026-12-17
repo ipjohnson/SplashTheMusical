@@ -80,16 +80,20 @@ public sealed partial class VennDiagramConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static VennDiagramConfig FromValue(MermaidValue? value) => new()
+	internal static VennDiagramConfig FromValue(MermaidValue? value)
 	{
-		UseWidth = ConfigValues.ReadNumber(value?["useWidth"]),
-		UseMaxWidth = ConfigValues.ReadBoolean(value?["useMaxWidth"]),
-		Theme = ConfigValues.ReadString(value?["theme"]),
-		Look = ConfigValues.ReadString(value?["look"]),
-		Layout = ConfigValues.ReadString(value?["layout"]),
-		Width = ConfigValues.ReadNumber(value?["width"]),
-		Height = ConfigValues.ReadNumber(value?["height"]),
-		Padding = ConfigValues.ReadNumber(value?["padding"]),
-		UseDebugLayout = ConfigValues.ReadBoolean(value?["useDebugLayout"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			UseWidth = ConfigValues.ReadNumber(mapping["useWidth"]),
+			UseMaxWidth = ConfigValues.ReadBoolean(mapping["useMaxWidth"]),
+			Theme = ConfigValues.ReadString(mapping["theme"]),
+			Look = ConfigValues.ReadString(mapping["look"]),
+			Layout = ConfigValues.ReadString(mapping["layout"]),
+			Width = ConfigValues.ReadNumber(mapping["width"]),
+			Height = ConfigValues.ReadNumber(mapping["height"]),
+			Padding = ConfigValues.ReadNumber(mapping["padding"]),
+			UseDebugLayout = ConfigValues.ReadBoolean(mapping["useDebugLayout"]),
+		};
+	}
 }

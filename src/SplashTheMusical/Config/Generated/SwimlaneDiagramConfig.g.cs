@@ -96,16 +96,20 @@ public sealed partial class SwimlaneDiagramConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static SwimlaneDiagramConfig FromValue(MermaidValue? value) => new()
+	internal static SwimlaneDiagramConfig FromValue(MermaidValue? value)
 	{
-		UseWidth = ConfigValues.ReadNumber(value?["useWidth"]),
-		UseMaxWidth = ConfigValues.ReadBoolean(value?["useMaxWidth"]),
-		Theme = ConfigValues.ReadString(value?["theme"]),
-		Look = ConfigValues.ReadString(value?["look"]),
-		Layout = ConfigValues.ReadString(value?["layout"]),
-		LineHops = ConfigValues.ReadValue(value?["lineHops"]),
-		IgnoreCrossLaneEdges = ConfigValues.ReadBoolean(value?["ignoreCrossLaneEdges"]),
-		OptimizeRanksByCrossings = ConfigValues.ReadBoolean(value?["optimizeRanksByCrossings"]),
-		AutomaticLaneOrdering = ConfigValues.ReadBoolean(value?["automaticLaneOrdering"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			UseWidth = ConfigValues.ReadNumber(mapping["useWidth"]),
+			UseMaxWidth = ConfigValues.ReadBoolean(mapping["useMaxWidth"]),
+			Theme = ConfigValues.ReadString(mapping["theme"]),
+			Look = ConfigValues.ReadString(mapping["look"]),
+			Layout = ConfigValues.ReadString(mapping["layout"]),
+			LineHops = ConfigValues.ReadValue(mapping["lineHops"]),
+			IgnoreCrossLaneEdges = ConfigValues.ReadBoolean(mapping["ignoreCrossLaneEdges"]),
+			OptimizeRanksByCrossings = ConfigValues.ReadBoolean(mapping["optimizeRanksByCrossings"]),
+			AutomaticLaneOrdering = ConfigValues.ReadBoolean(mapping["automaticLaneOrdering"]),
+		};
+	}
 }

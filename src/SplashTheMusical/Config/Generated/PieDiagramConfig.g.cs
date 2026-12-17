@@ -86,16 +86,20 @@ public sealed partial class PieDiagramConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static PieDiagramConfig FromValue(MermaidValue? value) => new()
+	internal static PieDiagramConfig FromValue(MermaidValue? value)
 	{
-		UseWidth = ConfigValues.ReadNumber(value?["useWidth"]),
-		UseMaxWidth = ConfigValues.ReadBoolean(value?["useMaxWidth"]),
-		Theme = ConfigValues.ReadString(value?["theme"]),
-		Look = ConfigValues.ReadString(value?["look"]),
-		Layout = ConfigValues.ReadString(value?["layout"]),
-		TextPosition = ConfigValues.ReadNumber(value?["textPosition"]),
-		DonutHole = ConfigValues.ReadNumber(value?["donutHole"]),
-		LegendPosition = ConfigValues.ReadString(value?["legendPosition"]),
-		HighlightSlice = ConfigValues.ReadString(value?["highlightSlice"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			UseWidth = ConfigValues.ReadNumber(mapping["useWidth"]),
+			UseMaxWidth = ConfigValues.ReadBoolean(mapping["useMaxWidth"]),
+			Theme = ConfigValues.ReadString(mapping["theme"]),
+			Look = ConfigValues.ReadString(mapping["look"]),
+			Layout = ConfigValues.ReadString(mapping["layout"]),
+			TextPosition = ConfigValues.ReadNumber(mapping["textPosition"]),
+			DonutHole = ConfigValues.ReadNumber(mapping["donutHole"]),
+			LegendPosition = ConfigValues.ReadString(mapping["legendPosition"]),
+			HighlightSlice = ConfigValues.ReadString(mapping["highlightSlice"]),
+		};
+	}
 }

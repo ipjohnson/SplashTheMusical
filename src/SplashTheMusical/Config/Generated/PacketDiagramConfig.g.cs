@@ -110,19 +110,23 @@ public sealed partial class PacketDiagramConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static PacketDiagramConfig FromValue(MermaidValue? value) => new()
+	internal static PacketDiagramConfig FromValue(MermaidValue? value)
 	{
-		UseWidth = ConfigValues.ReadNumber(value?["useWidth"]),
-		UseMaxWidth = ConfigValues.ReadBoolean(value?["useMaxWidth"]),
-		Theme = ConfigValues.ReadString(value?["theme"]),
-		Look = ConfigValues.ReadString(value?["look"]),
-		Layout = ConfigValues.ReadString(value?["layout"]),
-		RowHeight = ConfigValues.ReadNumber(value?["rowHeight"]),
-		BitWidth = ConfigValues.ReadNumber(value?["bitWidth"]),
-		BitsPerRow = ConfigValues.ReadNumber(value?["bitsPerRow"]),
-		ShowBits = ConfigValues.ReadBoolean(value?["showBits"]),
-		BitOrder = ConfigValues.ReadString(value?["bitOrder"]),
-		PaddingX = ConfigValues.ReadNumber(value?["paddingX"]),
-		PaddingY = ConfigValues.ReadNumber(value?["paddingY"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			UseWidth = ConfigValues.ReadNumber(mapping["useWidth"]),
+			UseMaxWidth = ConfigValues.ReadBoolean(mapping["useMaxWidth"]),
+			Theme = ConfigValues.ReadString(mapping["theme"]),
+			Look = ConfigValues.ReadString(mapping["look"]),
+			Layout = ConfigValues.ReadString(mapping["layout"]),
+			RowHeight = ConfigValues.ReadNumber(mapping["rowHeight"]),
+			BitWidth = ConfigValues.ReadNumber(mapping["bitWidth"]),
+			BitsPerRow = ConfigValues.ReadNumber(mapping["bitsPerRow"]),
+			ShowBits = ConfigValues.ReadBoolean(mapping["showBits"]),
+			BitOrder = ConfigValues.ReadString(mapping["bitOrder"]),
+			PaddingX = ConfigValues.ReadNumber(mapping["paddingX"]),
+			PaddingY = ConfigValues.ReadNumber(mapping["paddingY"]),
+		};
+	}
 }

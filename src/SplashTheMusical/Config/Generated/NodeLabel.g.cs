@@ -39,11 +39,15 @@ public sealed partial class NodeLabel
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static NodeLabel FromValue(MermaidValue? value) => new()
+	internal static NodeLabel FromValue(MermaidValue? value)
 	{
-		Width = ConfigValues.ReadNumber(value?["width"]),
-		Height = ConfigValues.ReadNumber(value?["height"]),
-		X = ConfigValues.ReadNumber(value?["x"]),
-		Y = ConfigValues.ReadNumber(value?["y"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			Width = ConfigValues.ReadNumber(mapping["width"]),
+			Height = ConfigValues.ReadNumber(mapping["height"]),
+			X = ConfigValues.ReadNumber(mapping["x"]),
+			Y = ConfigValues.ReadNumber(mapping["y"]),
+		};
+	}
 }

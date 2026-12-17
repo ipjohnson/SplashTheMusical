@@ -120,23 +120,27 @@ public sealed partial class ClassDiagramConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static ClassDiagramConfig FromValue(MermaidValue? value) => new()
+	internal static ClassDiagramConfig FromValue(MermaidValue? value)
 	{
-		UseWidth = ConfigValues.ReadNumber(value?["useWidth"]),
-		UseMaxWidth = ConfigValues.ReadBoolean(value?["useMaxWidth"]),
-		Theme = ConfigValues.ReadString(value?["theme"]),
-		Look = ConfigValues.ReadString(value?["look"]),
-		Layout = ConfigValues.ReadString(value?["layout"]),
-		TitleTopMargin = ConfigValues.ReadNumber(value?["titleTopMargin"]),
-		ArrowMarkerAbsolute = ConfigValues.ReadBoolean(value?["arrowMarkerAbsolute"]),
-		DividerMargin = ConfigValues.ReadNumber(value?["dividerMargin"]),
-		Padding = ConfigValues.ReadNumber(value?["padding"]),
-		TextHeight = ConfigValues.ReadNumber(value?["textHeight"]),
-		NodeSpacing = ConfigValues.ReadNumber(value?["nodeSpacing"]),
-		RankSpacing = ConfigValues.ReadNumber(value?["rankSpacing"]),
-		DiagramPadding = ConfigValues.ReadNumber(value?["diagramPadding"]),
-		HtmlLabels = ConfigValues.ReadBoolean(value?["htmlLabels"]),
-		HideEmptyMembersBox = ConfigValues.ReadBoolean(value?["hideEmptyMembersBox"]),
-		HierarchicalNamespaces = ConfigValues.ReadBoolean(value?["hierarchicalNamespaces"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			UseWidth = ConfigValues.ReadNumber(mapping["useWidth"]),
+			UseMaxWidth = ConfigValues.ReadBoolean(mapping["useMaxWidth"]),
+			Theme = ConfigValues.ReadString(mapping["theme"]),
+			Look = ConfigValues.ReadString(mapping["look"]),
+			Layout = ConfigValues.ReadString(mapping["layout"]),
+			TitleTopMargin = ConfigValues.ReadNumber(mapping["titleTopMargin"]),
+			ArrowMarkerAbsolute = ConfigValues.ReadBoolean(mapping["arrowMarkerAbsolute"]),
+			DividerMargin = ConfigValues.ReadNumber(mapping["dividerMargin"]),
+			Padding = ConfigValues.ReadNumber(mapping["padding"]),
+			TextHeight = ConfigValues.ReadNumber(mapping["textHeight"]),
+			NodeSpacing = ConfigValues.ReadNumber(mapping["nodeSpacing"]),
+			RankSpacing = ConfigValues.ReadNumber(mapping["rankSpacing"]),
+			DiagramPadding = ConfigValues.ReadNumber(mapping["diagramPadding"]),
+			HtmlLabels = ConfigValues.ReadBoolean(mapping["htmlLabels"]),
+			HideEmptyMembersBox = ConfigValues.ReadBoolean(mapping["hideEmptyMembersBox"]),
+			HierarchicalNamespaces = ConfigValues.ReadBoolean(mapping["hierarchicalNamespaces"]),
+		};
+	}
 }

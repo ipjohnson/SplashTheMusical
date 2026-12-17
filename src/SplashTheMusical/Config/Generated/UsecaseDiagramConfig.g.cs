@@ -184,24 +184,28 @@ public sealed partial class UsecaseDiagramConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static UsecaseDiagramConfig FromValue(MermaidValue? value) => new()
+	internal static UsecaseDiagramConfig FromValue(MermaidValue? value)
 	{
-		UseWidth = ConfigValues.ReadNumber(value?["useWidth"]),
-		UseMaxWidth = ConfigValues.ReadBoolean(value?["useMaxWidth"]),
-		Theme = ConfigValues.ReadString(value?["theme"]),
-		Look = ConfigValues.ReadString(value?["look"]),
-		Layout = ConfigValues.ReadString(value?["layout"]),
-		WrappingWidth = ConfigValues.ReadNumber(value?["wrappingWidth"]),
-		MinNodeWidth = ConfigValues.ReadNumber(value?["minNodeWidth"]),
-		ActorFontSize = ConfigValues.ReadNumber(value?["actorFontSize"]),
-		ActorFontFamily = ConfigValues.ReadString(value?["actorFontFamily"]),
-		ActorFontWeight = ConfigValues.ReadString(value?["actorFontWeight"]),
-		UsecaseFontSize = ConfigValues.ReadNumber(value?["usecaseFontSize"]),
-		UsecaseFontFamily = ConfigValues.ReadString(value?["usecaseFontFamily"]),
-		UsecaseFontWeight = ConfigValues.ReadString(value?["usecaseFontWeight"]),
-		NodeSpacing = ConfigValues.ReadNumber(value?["nodeSpacing"]),
-		RankSpacing = ConfigValues.ReadNumber(value?["rankSpacing"]),
-		DiagramPadding = ConfigValues.ReadNumber(value?["diagramPadding"]),
-		ColorScheme = ConfigValues.ReadString(value?["colorScheme"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			UseWidth = ConfigValues.ReadNumber(mapping["useWidth"]),
+			UseMaxWidth = ConfigValues.ReadBoolean(mapping["useMaxWidth"]),
+			Theme = ConfigValues.ReadString(mapping["theme"]),
+			Look = ConfigValues.ReadString(mapping["look"]),
+			Layout = ConfigValues.ReadString(mapping["layout"]),
+			WrappingWidth = ConfigValues.ReadNumber(mapping["wrappingWidth"]),
+			MinNodeWidth = ConfigValues.ReadNumber(mapping["minNodeWidth"]),
+			ActorFontSize = ConfigValues.ReadNumber(mapping["actorFontSize"]),
+			ActorFontFamily = ConfigValues.ReadString(mapping["actorFontFamily"]),
+			ActorFontWeight = ConfigValues.ReadString(mapping["actorFontWeight"]),
+			UsecaseFontSize = ConfigValues.ReadNumber(mapping["usecaseFontSize"]),
+			UsecaseFontFamily = ConfigValues.ReadString(mapping["usecaseFontFamily"]),
+			UsecaseFontWeight = ConfigValues.ReadString(mapping["usecaseFontWeight"]),
+			NodeSpacing = ConfigValues.ReadNumber(mapping["nodeSpacing"]),
+			RankSpacing = ConfigValues.ReadNumber(mapping["rankSpacing"]),
+			DiagramPadding = ConfigValues.ReadNumber(mapping["diagramPadding"]),
+			ColorScheme = ConfigValues.ReadString(mapping["colorScheme"]),
+		};
+	}
 }
