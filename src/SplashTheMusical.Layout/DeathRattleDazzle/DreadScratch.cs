@@ -25,6 +25,16 @@ internal sealed class DreadScratch
 {
 	private readonly DreadResult _result = new();
 
+	private readonly DreadCheck _noCheck = new(null);
+
+	public DreadScratch()
+	{
+		Check = _noCheck;
+	}
+
+	/// <summary>The host's check of the layout that runs, which <see cref="Begin"/> sets.</summary>
+	public DreadCheck Check { get; private set; }
+
 	/// <summary>The forest test's buffers and its last finding.</summary>
 	public DreadForest Forest { get; } = new();
 
@@ -295,6 +305,9 @@ internal sealed class DreadScratch
 	/// <summary>The trades the swap rule of the last layout kept.</summary>
 	public int Swaps { get; set; }
 
+	/// <summary>The pairs of jogs the order of the nets of the last layout compared.</summary>
+	public long NetChecks { get; set; }
+
 	/// <summary>The barycentre sweeps the last layout ran, which is 0 for a graph that is not crowded.</summary>
 	public int Sweeps { get; set; }
 
@@ -487,9 +500,16 @@ internal sealed class DreadScratch
 		return _result;
 	}
 
+	/// <summary>Makes <paramref name="check"/> the check of the layout that starts, or no check when it is null.</summary>
+	public void Begin(DreadCheck? check)
+	{
+		Check = check ?? _noCheck;
+	}
+
 	/// <summary>Empties the buffers and keeps their room.</summary>
 	public void Release()
 	{
+		Check = _noCheck;
 		_result.Reset(0, 0, 0);
 		BandCount = 0;
 		RankCount = 0;
@@ -509,6 +529,7 @@ internal sealed class DreadScratch
 		Checked = 0;
 		Swaps = 0;
 		Sweeps = 0;
+		NetChecks = 0;
 		SlideRouteCount = 0;
 		SlideTries = 0;
 		SlideWork = 0;

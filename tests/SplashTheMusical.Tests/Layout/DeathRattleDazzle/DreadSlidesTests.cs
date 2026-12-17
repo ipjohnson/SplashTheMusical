@@ -126,8 +126,8 @@ public class DreadSlidesTests
 	{
 		var input = Moved();
 
-		Throws<ArgumentException>(() => DreadLayered.Run(input, new DreadScratch(), new DreadOptions { TryLimit = -1 }));
-		Throws<ArgumentException>(() => DreadLayered.Run(input, new DreadScratch(), new DreadOptions { WorkLimit = -1 }));
+		Throws<ArgumentException>(() => DreadLayered.Run(input, new DreadScratch(), new DreadOptions { TryLimit = -2 }));
+		Throws<ArgumentException>(() => DreadLayered.Run(input, new DreadScratch(), new DreadOptions { WorkLimit = -2 }));
 	}
 
 	[VerifyTest]

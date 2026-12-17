@@ -429,7 +429,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22.23"
 
@@ -737,7 +737,7 @@ jobs:
         with:
           global-json-file: global.json
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22.23"
 
@@ -801,5 +801,55 @@ jobs:
           path: |
             .artifacts/roundtrip
             .artifacts/roundtrip-oracle.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # mise run swim-death-rattle-dazzle: InauguralSwim at the pin of tools/swim/commit.txt writes DeathRattleDazzle and its
+  # probe in TypeScript, Dart and Java, tsc type-checks the TypeScript, and each target runs the probe and must give the
+  # lines of dread in layout-probe.txt, which the gate's LayoutProbeTests holds to .NET. No job needs this one, so it adds
+  # no time to the others. The actions of Dart and Java are pinned as InauguralSwim's own CI pins them.
+  swim-death-rattle-dazzle:
+    name: swim-death-rattle-dazzle
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      STM_REQUIRE_TARGETS: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.23"
+
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: stable
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Transpile DeathRattleDazzle and its probe, and hold each target's lines to .NET's
+        run: bash tools/swim/run.sh
+
+      - name: Upload the targets and their lines
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: swim-death-rattle-dazzle
+          path: |
+            .artifacts/swim-death-rattle-dazzle
+            !.artifacts/swim-death-rattle-dazzle/ts/node_modules
+            !.artifacts/swim-death-rattle-dazzle/java/classes
+            !.artifacts/swim-death-rattle-dazzle/dart/.dart_tool
           if-no-files-found: ignore
           retention-days: 7

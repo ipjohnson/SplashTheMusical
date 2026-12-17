@@ -38,6 +38,7 @@ internal static class DreadCost
 		var cost = Bands(scratch);
 		for (var r = 0; r < ranks; r++)
 		{
+			scratch.Check.Tick();
 			scratch.ChannelCost[r] = Channel(scratch, r);
 			cost += scratch.ChannelCost[r];
 		}
@@ -69,6 +70,7 @@ internal static class DreadCost
 			scratch.Compared += (long)count * count / 2;
 			for (var i = 0; i < count; i++)
 			{
+				scratch.Check.Tick();
 				var from = place[segmentFrom[segments[start + i]]];
 				var to = place[segmentTo[segments[start + i]]];
 				cost += 0.02 * Math.Abs((from - middle) - (to - middleNext));
@@ -98,6 +100,7 @@ internal static class DreadCost
 		var closeness = 0.0;
 		for (var i = 0; i < count; i++)
 		{
+			scratch.Check.Tick();
 			var from = place[segmentFrom[segments[start + i]]];
 			var to = place[segmentTo[segments[start + i]]];
 			closeness += Math.Abs((from - middle) - (to - middleNext));
@@ -109,6 +112,7 @@ internal static class DreadCost
 		var sum = 0;
 		for (var p = 0; p < here; p++)
 		{
+			scratch.Check.Tick();
 			var size = bucketEnd[p];
 			bucketEnd[p] = sum;
 			sum += size;
@@ -116,6 +120,7 @@ internal static class DreadCost
 
 		for (var i = 0; i < count; i++)
 		{
+			scratch.Check.Tick();
 			var from = place[segmentFrom[segments[start + i]]];
 			bucketPlaces[bucketEnd[from]++] = place[segmentTo[segments[start + i]]];
 		}
@@ -125,6 +130,7 @@ internal static class DreadCost
 		var begin = 0;
 		for (var p = 0; p < here; p++)
 		{
+			scratch.Check.Tick();
 			var end = bucketEnd[p];
 			for (var k = begin; k < end; k++)
 			{
@@ -161,6 +167,7 @@ internal static class DreadCost
 		var cost = 0.0;
 		for (var g = 0; g < bands; g++)
 		{
+			scratch.Check.Tick();
 			for (var h = g + 1; h < bands; h++)
 			{
 				var seen = 0;
@@ -193,6 +200,7 @@ internal static class DreadCost
 		var sum = 0.0;
 		for (var i = 0; i < count; i++)
 		{
+			scratch.Check.Tick();
 			var it = of[i];
 			for (var o = scratch.ItemOutStart[it]; o < scratch.ItemOutStart[it + 1]; o++)
 			{

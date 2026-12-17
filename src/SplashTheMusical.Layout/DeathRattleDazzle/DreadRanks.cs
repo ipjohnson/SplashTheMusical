@@ -48,6 +48,7 @@ internal static class DreadRanks
 		Array.Clear(tailStart, 0, n + 1);
 		for (var e = 0; e < m; e++)
 		{
+			scratch.Check.Tick();
 			if (!scratch.EdgeSkipped[e])
 			{
 				tailStart[scratch.EdgeTail[e] + 1]++;
@@ -57,12 +58,14 @@ internal static class DreadRanks
 
 		for (var v = 0; v < n; v++)
 		{
+			scratch.Check.Tick();
 			tailStart[v + 1] += tailStart[v];
 		}
 
 		Array.Copy(tailStart, waiting, n);
 		for (var e = 0; e < m; e++)
 		{
+			scratch.Check.Tick();
 			if (!scratch.EdgeSkipped[e])
 			{
 				tailEdges[waiting[scratch.EdgeTail[e]]++] = e;
@@ -84,6 +87,7 @@ internal static class DreadRanks
 
 		for (var taken = 0; taken < queued; taken++)
 		{
+			scratch.Check.Tick();
 			var v = queue[taken];
 			for (var t = tailStart[v]; t < tailStart[v + 1]; t++)
 			{
@@ -98,6 +102,7 @@ internal static class DreadRanks
 
 		for (var v = 0; v < n; v++)
 		{
+			scratch.Check.Tick();
 			if (indeg[v] == 0 && tailStart[v + 1] > tailStart[v])
 			{
 				var nearest = int.MaxValue;
@@ -115,6 +120,7 @@ internal static class DreadRanks
 		Array.Fill(sinkRank, int.MinValue, 0, bands);
 		for (var v = 0; v < n; v++)
 		{
+			scratch.Check.Tick();
 			var b = scratch.NodeBand[v];
 			if (b >= 0 && tailStart[v + 1] == tailStart[v])
 			{
@@ -124,6 +130,7 @@ internal static class DreadRanks
 
 		for (var v = 0; v < n; v++)
 		{
+			scratch.Check.Tick();
 			var b = scratch.NodeBand[v];
 			if (b >= 0 && tailStart[v + 1] == tailStart[v])
 			{
@@ -135,11 +142,13 @@ internal static class DreadRanks
 		var highest = int.MinValue;
 		for (var v = 0; v < n; v++)
 		{
+			scratch.Check.Tick();
 			lowest = Math.Min(lowest, rank[v]);
 		}
 
 		for (var v = 0; v < n; v++)
 		{
+			scratch.Check.Tick();
 			rank[v] -= lowest;
 			highest = Math.Max(highest, rank[v]);
 		}
@@ -154,6 +163,7 @@ internal static class DreadRanks
 		Array.Fill(key, double.MaxValue, 0, bands);
 		for (var v = 0; v < n; v++)
 		{
+			scratch.Check.Tick();
 			var b = scratch.NodeBand[v];
 			if (b >= 0)
 			{

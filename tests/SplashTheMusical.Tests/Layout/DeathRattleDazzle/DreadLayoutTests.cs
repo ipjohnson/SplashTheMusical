@@ -137,7 +137,7 @@ public class DreadLayoutTests
 		input.NodeHeight[0] = -1;
 
 		Throws<ArgumentException>(() => DreadLayout.Run(input, new DreadScratch(), new DreadOptions()));
-		Throws<ArgumentException>(() => DreadLayout.Run(Forest(), new DreadScratch(), new DreadOptions { TryLimit = -1 }));
+		Throws<ArgumentException>(() => DreadLayout.Run(Forest(), new DreadScratch(), new DreadOptions { TryLimit = -2 }));
 	}
 
 	/// <summary>Asserts that <see cref="DreadLayout"/> draws <paramref name="input"/> as the layered path does, and gives the drawing.</summary>
