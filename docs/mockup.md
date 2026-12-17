@@ -9,6 +9,10 @@ presets `wireframe` and `none`. A part of this design that is not built yet is a
 source never draws without it. `stm render` reads a file named `.mockup`. The type is marked experimental, and its
 syntax and API may change.
 
+What is built is held to Chromium. Each case of `corpus/mockup` is laid out by Chromium as an HTML page of the same
+tree and styles, and a test fails when one of STM's boxes is off. [corpus/mockup/README.md](../corpus/mockup/README.md)
+describes the cases and `mise run mockup-oracle`.
+
 The keyword, key, class and option names here are proposals, apart from the ones [Decisions](#decisions) marks as the
 owner's.
 

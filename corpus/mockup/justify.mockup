@@ -1,0 +1,26 @@
+mockup
+preset: none
+canvas: { width: 360 }
+style: |
+  :root { line-height: 1.4; gap: 6px }
+  .row { flex-direction: row }
+  .col { height: 90px }
+  .a { justify-content: flex-start }
+  .b { justify-content: center }
+  .c { justify-content: flex-end }
+  .d { justify-content: space-between }
+  .e { justify-content: space-around }
+  .f { justify-content: space-evenly }
+  .gap { gap: 12px }
+  .box { width: 50px; height: 20px; background: #cccccc }
+body:
+  - .row.a: [{ .box: }, { .box: }, { .box: }]
+  - .row.b: [{ .box: }, { .box: }, { .box: }]
+  - .row.c: [{ .box: }, { .box: }, { .box: }]
+  - .row.d: [{ .box: }, { .box: }, { .box: }]
+  - .row.e: [{ .box: }, { .box: }, { .box: }]
+  - .row.f: [{ .box: }, { .box: }, { .box: }]
+  - .row.b.gap: [{ .box: }, { .box: }, { .box: }]
+  - .col.b: [{ .box: }, { .box: }]
+  - .col.d: [{ .box: }, { .box: }]
+  - .col.f: [{ .box: }, { .box: }]

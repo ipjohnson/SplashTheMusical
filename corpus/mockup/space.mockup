@@ -1,0 +1,30 @@
+mockup
+preset: none
+canvas: { width: 360 }
+style: |
+  :root { line-height: 1.4; padding: 12px 20px 8px 4px; gap: 10px }
+  .box { background: #dddddd; border: 2px solid #888888 }
+  .m { margin: 10px }
+  .m4 { margin: 4px 8px 12px 16px }
+  .ml { margin-left: 40px }
+  .neg { margin-top: -6px }
+  .p { padding: 10px }
+  .p4 { padding: 4px 8px 12px 16px }
+  .b4 { border-width: 1px 3px 5px 7px }
+  .bt { border: 0 solid #888888; border-top-width: 4px }
+  .row { flex-direction: row; gap: 4px 20px }
+  .dashed { border: 3px dashed #888888; border-radius: 6px }
+body:
+  - .box.m: margin
+  - .box.m4: four margins
+  - .box.ml: margin-left
+  - .box.neg: a negative margin
+  - .box.p: padding
+  - .box.p4: four paddings
+  - .box.b4: four borders
+  - .box.bt: one border
+  - .row:
+      - .box.m: a
+      - .box.p: b
+      - .box.m.p: c
+  - .dashed.p: dashed

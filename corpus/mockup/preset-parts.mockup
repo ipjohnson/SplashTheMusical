@@ -1,0 +1,41 @@
+mockup
+canvas: { width: 520 }
+style: |
+  :root { padding: 16px; gap: 12px }
+  .cols { flex-direction: row; gap: 12px; align-items: flex-start }
+  .cols > div { flex: 1 }
+body:
+  - .tabs:
+      - .tab.selected: Overview
+      - .tab: Activity
+      - .tab: Settings
+  - .cols:
+      - .panel:
+          - h3: A panel
+          - p.muted: Secondary text in a panel.
+          - .row:
+              - .chip: chip
+              - .badge: badge
+              - .avatar: AK
+      - .card:
+          - h3: A card
+          - p.ok: All checks pass.
+          - p.warn: One check is slow.
+          - p.fail: One check fails.
+          - p.info: One check is new.
+  - .window:
+      - .toolbar:
+          - h3: A window
+          - .spacer:
+          - button: Cancel
+          - button.primary: Save
+          - button.danger: Delete
+      - .item.selected: A selected item
+      - .item: An item
+      - .item.disabled: A disabled item
+  - .dialog:
+      - h3: A dialog
+      - p: A dialog has a shadow under it.
+      - .row:
+          - .grow:
+          - button.primary: OK

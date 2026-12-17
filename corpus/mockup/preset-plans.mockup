@@ -1,0 +1,38 @@
+---
+title: Plans
+---
+mockup
+canvas: { width: 720 }
+style: |
+  .board { padding: 16px; gap: 12px }
+  .cards { flex-direction: row; gap: 12px; align-items: flex-start }
+  .cards .card { flex: 1 }
+  .steps { font-size: 12px }
+body:
+  - .toolbar:
+      - h2: Plans
+      - .spacer:
+      - button: Import
+      - button#new.primary: New plan
+  - .board:
+      - p.muted: Two plans are running. A plan is a list of steps that agents work through in order.
+      - .cards:
+          - .card:
+              - .row:
+                  - h3: Ship the editor
+                  - .spacer:
+                  - .badge: Running
+              - p: The editor opens a plan, shows each step with its state, and lets a person reorder the steps that have not started.
+              - p.steps.ok: 12 of 14 steps
+          - .card:
+              - .row:
+                  - h3: Delete version 1
+                  - .spacer:
+                  - .chip: Waiting
+              - p: Remove the old API once every caller has moved.
+              - p.steps.warn: 3 of 20 steps
+      - hr:
+      - .row:
+          - p.muted: Updated a minute ago
+          - .spacer:
+          - button.danger: Stop all

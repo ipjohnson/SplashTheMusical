@@ -88,6 +88,7 @@ internal ref struct MockupParser
 				case "style":
 					if (Text(entry, "style", valueSpan) is { } css)
 					{
+						document.StyleText = css;
 						MockupCssReader.ReadRules(css, TextPlace(valueSpan), document.Rules, _context.Add);
 					}
 
@@ -279,6 +280,7 @@ internal ref struct MockupParser
 				case "style":
 					if (Text(value, name, valueSpan) is { } css)
 					{
+						element.StyleText = css;
 						MockupCssReader.ReadDeclarations(css, TextPlace(valueSpan), element.Style, _context.Add);
 					}
 

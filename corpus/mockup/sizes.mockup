@@ -1,0 +1,30 @@
+mockup
+preset: none
+canvas: { width: 400 }
+style: |
+  :root { line-height: 1.4; gap: 8px; padding: 10px }
+  div { background: #dddddd }
+  .w { width: 150px }
+  .h { height: 40px }
+  .half { width: 50% }
+  .min { min-width: 300px; align-self: flex-start }
+  .max { max-width: 120px }
+  .minh { min-height: 50px }
+  .maxh { max-height: 20px }
+  .row { flex-direction: row; height: 80px; background: transparent }
+  .ph { height: 50% }
+  .pw { width: 25% }
+  .padded { width: 150px; padding: 10px 20px; border: 5px solid #999999 }
+body:
+  - .w: a width
+  - .h: a height
+  - .half: half of the canvas
+  - .min: a least width
+  - .max: a greatest width that makes this text wrap
+  - .minh: a least height
+  - .maxh: a greatest height that this text is taller than because it wraps to a second line here
+  - .row:
+      - .ph: half the row's height
+      - .pw: a quarter
+      - .pw.ph: both
+  - .padded: a border box

@@ -1,0 +1,116 @@
+using System.Net;
+using System.Text;
+using SplashTheMusical.Mockups;
+
+namespace SplashTheMusical.Conformance.Mockups;
+
+/// <summary>
+/// A mockup as the HTML page Chromium lays out for the comparison: the same tree, with the look's custom properties,
+/// STM's own stylesheets and the source's <c>style</c> as CSS text, so the cascade, the layout and the paint are
+/// Chromium's.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The reset gives every tag what a mockup's box starts with: a flex column that sizes as a border box, with none of
+/// the browser's own margins, borders and fonts. It is in <c>:where()</c>, so it has no specificity and every rule of a
+/// preset or a source wins over it.
+/// </para>
+/// <para>
+/// The canvas is the <c>html</c> element, which <c>:root</c> selects. The page's script moves the elements out of
+/// <c>body</c> to it and removes <c>head</c> and <c>body</c>, so an element's place among its siblings and its parent
+/// are the mockup's, and it keeps the stylesheet as an adopted one.
+/// </para>
+/// </remarks>
+internal static class MockupPage
+{
+	/// <summary>The font of the page, the oracle's bundled one, which STM measures <c>sans-serif</c> with.</summary>
+	public const string Font = "\"Liberation Sans\"";
+
+	private const string Reset = """
+		:where(html, body, div, p, h1, h2, h3, button, hr) {
+			display: flex; flex-direction: column; box-sizing: border-box; margin: 0; padding: 0;
+			border: medium none currentColor; border-radius: 0; background: transparent; overflow: visible;
+			color: inherit; font: inherit; text-align: inherit; text-transform: inherit; letter-spacing: inherit;
+			appearance: none;
+		}
+		""";
+
+	private const string Script = """
+		{
+		const sheet = new CSSStyleSheet();
+		sheet.replaceSync([...document.querySelectorAll('style')].map(s => s.textContent).join('\n'));
+		document.adoptedStyleSheets = [sheet];
+		const root = document.documentElement;
+		for (const child of [...document.body.children]) if (child.tagName !== 'SCRIPT') root.appendChild(child);
+		document.head.remove();
+		document.body.remove();
+		}
+		""";
+
+	public static string Html(MockupDocument document, bool dark)
+	{
+		var html = new StringBuilder("<!doctype html>\n<html");
+		if (dark)
+		{
+			html.Append(" class=\"dark\"");
+		}
+
+		html.Append("><head><meta charset=\"utf-8\">\n<style>\n:root {");
+		foreach (var (name, value) in MockupPresets.Variables(dark))
+		{
+			html.Append(' ').Append(name).Append(": ").Append(name is "--font" or "--mono" ? Font : value).Append(';');
+		}
+
+		html.Append($" width: {Number(document.CanvasWidth)}px;");
+		if (document.CanvasHeight is { } height)
+		{
+			html.Append($" height: {Number(height)}px;");
+		}
+
+		html.Append(" }\n").Append(Reset).Append('\n');
+		html.Append(MockupPresets.TagsText).Append('\n');
+		html.Append(document.Preset == MockupPresets.Default ? MockupPresets.WireframeText : "").Append('\n');
+		html.Append(document.StyleText).Append("\n</style></head><body>");
+		foreach (var element in document.Body)
+		{
+			Append(html, element);
+		}
+
+		return html.Append("<script>\n").Append(Script).Append("\n</script></body></html>\n").ToString();
+	}
+
+	private static void Append(StringBuilder html, MockupElement element)
+	{
+		html.Append('<').Append(element.Tag);
+		if (element.Id is { } id)
+		{
+			html.Append(" id=\"").Append(id).Append('"');
+		}
+
+		if (element.Classes.Count > 0)
+		{
+			html.Append(" class=\"").AppendJoin(' ', element.Classes).Append('"');
+		}
+
+		if (element.StyleText is { } style)
+		{
+			html.Append(" style=\"").Append(WebUtility.HtmlEncode(style)).Append('"');
+		}
+
+		html.Append('>');
+		if (element.Tag == "hr")
+		{
+			return;
+		}
+
+		html.Append(WebUtility.HtmlEncode(element.Text ?? ""));
+		foreach (var child in element.Children)
+		{
+			Append(html, child);
+		}
+
+		html.Append("</").Append(element.Tag).Append('>');
+	}
+
+	private static string Number(double value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+}

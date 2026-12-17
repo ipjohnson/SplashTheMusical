@@ -1,0 +1,15 @@
+mockup
+preset: none
+canvas: { width: 400 }
+style: |
+  :root { line-height: 1.5 }
+body:
+  - h1: A heading of the first size
+  - h2: A heading of the second size
+  - h3: A heading of the third size
+  - p: A paragraph under the headings, which is long enough to wrap to a second line in a canvas of this width.
+  - div:
+      - p: A paragraph in a box.
+      - p: Another paragraph in the same box.
+  - hr:
+  - button: A button

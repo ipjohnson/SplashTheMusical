@@ -13,6 +13,9 @@ internal sealed class MockupDocument : MermaidDocument
 
 	public List<MockupRule> Rules { get; init; } = [];
 
+	/// <summary>The text of <c>style</c> as written, which <see cref="Rules"/> were read from.</summary>
+	public string StyleText { get; set; } = "";
+
 	public string Preset { get; set; } = MockupPresets.Default;
 
 	public double CanvasWidth { get; set; } = DefaultCanvasWidth;
@@ -35,6 +38,9 @@ internal sealed class MockupElement
 
 	/// <summary>The declarations of the element's <c>style</c> attribute.</summary>
 	public List<MockupDeclaration> Style { get; init; } = [];
+
+	/// <summary>The text of the <c>style</c> attribute as written.</summary>
+	public string? StyleText { get; set; }
 
 	public int Line { get; init; }
 

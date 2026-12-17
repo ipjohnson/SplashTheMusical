@@ -12,8 +12,11 @@ internal readonly record struct MockupLine(int Start, int Length, double Width);
 /// </summary>
 internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 {
-	/// <summary>What <c>line-height: normal</c> is of the font size, about what Chromium gives Liberation Sans.</summary>
-	private const double NormalLineHeight = 1.15;
+	/// <summary>
+	/// The line gap of the bundled Liberation Sans, of its font size: 67 of its 2048 units. <see cref="ITextMeasurer"/>
+	/// gives a font's ascent and descent and no line gap, so every font takes this one.
+	/// </summary>
+	private const double LineGap = 67.0 / 2048;
 
 	private readonly List<Run> _runs = [];
 
@@ -21,11 +24,16 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 	public int Add(string text, MockupStyle style)
 	{
 		var collapsed = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-		_runs.Add(new Run(
-			style.Uppercase ? collapsed.ToUpperInvariant() : collapsed,
-			new FontSpec(style.FontFamily, style.FontSize, style.FontWeight, style.Italic ? FontStyle.Italic : FontStyle.Normal),
-			style.LineHeight == 0 ? style.FontSize * NormalLineHeight : style.LineHeightIsFactor ? style.LineHeight * style.FontSize : style.LineHeight,
-			style.NoWrap));
+		var font = new FontSpec(style.FontFamily, style.FontSize, style.FontWeight, style.Italic ? FontStyle.Italic : FontStyle.Normal);
+		var lineHeight = style.LineHeightIsFactor ? style.LineHeight * style.FontSize : style.LineHeight;
+		if (style.LineHeight == 0)
+		{
+			// line-height: normal, as Chromium has it: the ascent, the descent and the line gap, each in whole pixels.
+			var metrics = measurer.Measure("x", font);
+			lineHeight = Whole(metrics.Ascent) + Whole(metrics.Descent) + Whole(LineGap * style.FontSize);
+		}
+
+		_runs.Add(new Run(style.Uppercase ? collapsed.ToUpperInvariant() : collapsed, font, lineHeight, style.NoWrap));
 		return _runs.Count - 1;
 	}
 
@@ -35,12 +43,25 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 
 	public double LineHeight(int index) => _runs[index].LineHeight;
 
-	/// <summary>How far under the top of a line its baseline is: the font's ascent under half of the line's leading.</summary>
-	public double Baseline(int index)
+	/// <summary>
+	/// Where a line's glyphs stand in its height, as Chromium places them: the font's ascent and descent are whole
+	/// pixels, and the half of the leading above them is rounded down. <c>Top</c> is from the top of the line to the
+	/// top of the ascent, and the baseline is <c>Ascent</c> under that.
+	/// </summary>
+	public (double Top, double Ascent, double Height) LineBox(int index)
 	{
 		var run = _runs[index];
 		var metrics = measurer.Measure("x", run.Font);
-		return ((run.LineHeight - metrics.Ascent - metrics.Descent) / 2) + metrics.Ascent;
+		var ascent = Whole(metrics.Ascent);
+		var descent = Whole(metrics.Descent);
+		return (Math.Floor((run.LineHeight - ascent - descent) / 2), ascent, ascent + descent);
+	}
+
+	/// <summary>How far under the top of a line its baseline is.</summary>
+	public double Baseline(int index)
+	{
+		var (top, ascent, _) = LineBox(index);
+		return top + ascent;
 	}
 
 	public double Width(int index, ReadOnlySpan<char> text) => measurer.Measure(text, _runs[index].Font).Width;
@@ -54,9 +75,13 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 		}
 
 		var widest = 0.0;
-		foreach (var word in run.Text.AsSpan().Split(' '))
+		var text = run.Text.AsSpan();
+		var at = 0;
+		while (at < text.Length)
 		{
-			widest = Math.Max(widest, Width(content, run.Text.AsSpan()[word]));
+			var (end, next) = NextBreak(text, at);
+			widest = Math.Max(widest, Width(content, text[at..end]));
+			at = next;
 		}
 
 		return widest;
@@ -89,20 +114,21 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 			var start = 0;
 			var end = -1;
 			var lineWidth = 0.0;
-			foreach (var word in text.Split(' '))
+			var at = 0;
+			while (at < text.Length)
 			{
-				var (offset, length) = word.GetOffsetAndLength(text.Length);
-				var wordEnd = offset + length;
-				var candidate = Width(index, text[start..wordEnd]);
+				var (pieceEnd, next) = NextBreak(text, at);
+				var candidate = Width(index, text[start..pieceEnd]);
 				if (end >= 0 && candidate > width + 0.01)
 				{
 					lines.Add(new(start, end - start, lineWidth));
-					start = offset;
-					candidate = Width(index, text[start..wordEnd]);
+					start = at;
+					candidate = Width(index, text[start..pieceEnd]);
 				}
 
-				end = wordEnd;
+				end = pieceEnd;
 				lineWidth = candidate;
+				at = next;
 			}
 
 			lines.Add(new(start, end - start, lineWidth));
@@ -112,6 +138,47 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 		run.LinesWidth = width;
 		return lines;
 	}
+
+	/// <summary>
+	/// The first place at or after <paramref name="from"/> where a line may end: the end of the piece before it, and
+	/// where the next piece starts, which is past a space. A line may end at a space, after a hyphen between a letter
+	/// and a letter, after <c>?</c> and <c>!</c> before a letter or a digit, after an en dash, and on either side of an
+	/// em dash, as Chromium breaks the text of the corpus. The rest of Unicode's line breaking is not here.
+	/// </summary>
+	private static (int End, int Next) NextBreak(ReadOnlySpan<char> text, int from)
+	{
+		for (var i = from; i < text.Length - 1; i++)
+		{
+			var c = text[i];
+			var next = text[i + 1];
+			if (c == ' ')
+			{
+				return (i, i + 1);
+			}
+
+			if (next == ' ')
+			{
+				continue;
+			}
+
+			var breaks = c switch
+			{
+				'-' => i > from && char.IsLetterOrDigit(text[i - 1]) && char.IsLetter(next),
+				'?' or '!' => char.IsLetterOrDigit(next),
+				'\u2013' => true,
+				'\u2014' => next != '\u2014',
+				_ => next == '\u2014',
+			};
+			if (breaks)
+			{
+				return (i + 1, i + 1);
+			}
+		}
+
+		return (text.Length, text.Length);
+	}
+
+	private static double Whole(double value) => Math.Round(value, MidpointRounding.AwayFromZero);
 
 	private sealed class Run(string text, FontSpec font, double lineHeight, bool noWrap)
 	{
