@@ -51,7 +51,7 @@ internal sealed class AttributeStyles
 	/// <inheritdoc cref="TypeOrder"/>
 	internal const int OwnOrder = 4 << 16;
 
-	// Each cache holds results of pure functions of its key, kept from one render to the next by the RenderScratch that
+	// Each cache holds results of pure functions of its key, kept from one render to the next by the SvgScratch that
 	// holds this instance, and emptied when it grows past this many entries.
 	private const int MaxCached = 4096;
 

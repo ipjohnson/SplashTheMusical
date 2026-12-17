@@ -1,4 +1,3 @@
-using SplashTheMusical.Diagrams;
 using SplashTheMusical.Layout.PickwickTriplets;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Text;
@@ -17,12 +16,12 @@ internal ref struct MockupRenderer
 
 	private readonly MockupLayout _layout;
 	private readonly SvgWriter _svg;
-	private readonly DiagramRenderContext _context;
+	private readonly MockupRenderContext _context;
 	private readonly List<(MockupNode Node, double X, double Y)> _positioned = [];
 	private MockupTexts _texts;
 	private int _clips;
 
-	private MockupRenderer(MockupLayout layout, SvgWriter svg, DiagramRenderContext context)
+	private MockupRenderer(MockupLayout layout, SvgWriter svg, MockupRenderContext context)
 	{
 		_layout = layout;
 		_svg = svg;
@@ -30,7 +29,7 @@ internal ref struct MockupRenderer
 		_texts = layout.Texts;
 	}
 
-	public static void Draw(MockupLayout layout, SvgWriter svg, DiagramRenderContext context)
+	public static void Draw(MockupLayout layout, SvgWriter svg, MockupRenderContext context)
 	{
 		var renderer = new MockupRenderer(layout, svg, context);
 		foreach (var frame in layout.Frames)

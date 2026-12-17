@@ -16,6 +16,12 @@ internal static class MermaidStylesheet
 {
 	private const string DropShadow = "url(#drop-shadow)";
 
+	/// <summary>The suffix of the sheen gradient's id, after the SVG's id.</summary>
+	public const string SheenSuffix = "-stm-sheen";
+
+	/// <summary>The class of the group of a node's sheen, which <see cref="LookSheen"/> paints.</summary>
+	public const string SheenClass = "stm-sheen";
+
 	/// <summary>The names of the <c>@keyframes</c> rules <see cref="Before"/> writes, the only ones a source's <c>animation</c> may name.</summary>
 	public static readonly System.Collections.Frozen.FrozenSet<string> KeyframeNames =
 		System.Collections.Frozen.FrozenSet.Create(StringComparer.Ordinal, "edge-animation-frame", "dash");
@@ -27,8 +33,8 @@ internal static class MermaidStylesheet
 	/// paints the sheen's copies of the outline over with the node's fill and outline.
 	/// </summary>
 	public static CssRule LookSheen => new CssStyleRule(
-		CssSelector.Parse(".node ." + Diagrams.Flowchart.FlowchartEffects.SheenClass + " *"),
-		CssDeclaration.WithReference("fill", string.Empty, Diagrams.Flowchart.FlowchartEffects.SheenSuffix, string.Empty, important: true),
+		CssSelector.Parse(".node ." + SheenClass + " *"),
+		CssDeclaration.WithReference("fill", string.Empty, SheenSuffix, string.Empty, important: true),
 		CssDeclaration.FromTheme("stroke", "none", important: true));
 
 	/// <param name="config">The resolved config, whose <see cref="MermaidConfig.ThemeVariables"/> fill the templates.</param>

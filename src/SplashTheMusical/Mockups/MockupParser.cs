@@ -1,5 +1,4 @@
 using System.Globalization;
-using SplashTheMusical.Diagrams;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Rendering;
 
@@ -19,21 +18,21 @@ internal ref struct MockupParser
 	];
 
 	private readonly ReadOnlySpan<char> _source;
-	private readonly DiagramParseContext _context;
+	private readonly MockupParseContext _context;
 	private readonly YamlSpans _spans = new();
 	private readonly HashSet<string> _ids = new(StringComparer.Ordinal);
 	private readonly List<(MockupElement Element, List<(string Name, int Line, int Column)> Names)> _ins = [];
 	private int _elements;
 	private bool _failed;
 
-	private MockupParser(ReadOnlySpan<char> source, DiagramParseContext context)
+	private MockupParser(ReadOnlySpan<char> source, MockupParseContext context)
 	{
 		_source = source;
 		_context = context;
 	}
 
 	/// <summary>The document, or <c>null</c> with every problem found in <paramref name="context"/>.</summary>
-	public static MockupDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+	public static MockupDocument? Parse(ReadOnlySpan<char> source, MockupParseContext context)
 	{
 		var parser = new MockupParser(source, context);
 		return parser.Read();

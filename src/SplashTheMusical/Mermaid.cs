@@ -754,7 +754,7 @@ public sealed partial class Mermaid : IMermaid
 	{
 		var look = LookFor(options);
 		var site = options?.SiteConfig is { } siteConfig ? look.SiteOf(WithLockedKeys(siteConfig, _options.LockedKeys)) : look.Site;
-		return new MermaidStyleKey(diagramType, _modules.GetValueOrDefault(diagramType), site, documentConfig, look.PerCall || !ReferenceEquals(site, look.Site) || documentConfig.Entries.Count > 0);
+		return new MermaidStyleKey(diagramType, _modules.GetValueOrDefault(diagramType) as IDiagramStyleRules, site, documentConfig, look.PerCall || !ReferenceEquals(site, look.Site) || documentConfig.Entries.Count > 0);
 	}
 
 	/// <summary>The look the options name or give, or the instance's.</summary>
