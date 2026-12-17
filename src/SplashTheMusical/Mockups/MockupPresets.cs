@@ -14,13 +14,20 @@ internal static class MockupPresets
 		h1 { font-size: 28px; font-weight: bold }
 		h2 { font-size: 22px; font-weight: bold }
 		h3 { font-size: 17px; font-weight: bold }
+		h4 { font-size: 15px; font-weight: bold }
+		h5 { font-size: 14px; font-weight: bold }
+		h6 { font-size: 12px; font-weight: bold }
+		strong { font-weight: bold }
+		em { font-style: italic }
+		small { font-size: 12px }
+		a { color: var(--accent); text-decoration: underline }
 		button { flex-direction: row; align-items: center; justify-content: center }
 		hr { border-top: 1px solid var(--border) }
 		""";
 
 	internal const string WireframeText = """
 		:root { font-size: 14px; line-height: 1.4 }
-		h1, h2, h3 { line-height: 1.25 }
+		h1, h2, h3, h4, h5, h6 { line-height: 1.25 }
 		button { padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); white-space: nowrap }
 		.row { flex-direction: row; align-items: center; gap: 8px }
 		.grow, .spacer { flex: 1 }
@@ -47,6 +54,10 @@ internal static class MockupPresets
 		.warn { color: var(--warn) }
 		.fail { color: var(--fail) }
 		.info { color: var(--info) }
+		.badge.ok { background: var(--ok); color: var(--on-accent) }
+		.badge.warn { background: var(--warn); color: var(--on-accent) }
+		.badge.fail { background: var(--fail); color: var(--on-accent) }
+		.badge.info { background: var(--info); color: var(--on-accent) }
 		""";
 
 	private static readonly string[] AllNames = [Default, "none"];

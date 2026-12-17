@@ -1,0 +1,16 @@
+mockup
+canvas: { width: 360 }
+style: |
+  :root { padding: 16px; gap: 8px }
+body:
+  - .row:
+      - .badge: plain
+      - .badge.ok: ok
+      - .badge.warn: late
+      - .badge.fail: failed
+      - .badge.info: new
+  - .row:
+      - p.ok: ok text
+      - p.warn: warn text
+      - p.fail: fail text
+      - p.info: info text
