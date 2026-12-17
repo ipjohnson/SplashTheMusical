@@ -16,12 +16,24 @@ internal static class MockupPresets
 		h3 { font-size: 17px; font-weight: bold }
 		button { flex-direction: row; align-items: center; justify-content: center }
 		hr { border-top: 1px solid var(--border) }
+		input, select { width: 200px; height: 32px; min-width: 0; min-height: 0 }
+		textarea { width: 300px; height: 80px; min-width: 0; min-height: 0 }
+		input[type=checkbox], input[type=radio] { width: 16px; height: 16px; flex: none }
+		img { width: 160px; height: 120px; min-width: 0; min-height: 0 }
+		icon { width: 20px; height: 20px; flex: none }
 		""";
 
 	internal const string WireframeText = """
 		:root { font-size: 14px; line-height: 1.4 }
 		h1, h2, h3 { line-height: 1.25 }
 		button { padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); white-space: nowrap }
+		input, select, textarea { padding: 0 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg) }
+		select { padding-right: 28px }
+		textarea { padding: 6px 8px }
+		input[type=checkbox], input[type=radio] { padding: 0; border-color: var(--muted) }
+		input[type=radio] { border-radius: 50% }
+		input[checked] { background: var(--accent); border-color: var(--accent); color: var(--on-accent) }
+		img { border: 1px solid var(--border); background: var(--surface); color: var(--muted) }
 		.row { flex-direction: row; align-items: center; gap: 8px }
 		.grow, .spacer { flex: 1 }
 		.window { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); overflow: hidden }

@@ -1,0 +1,28 @@
+mockup
+canvas: { width: 420 }
+style: |
+  :root { padding: 16px; gap: 12px }
+  .wide { width: auto }
+  .narrow { width: 180px }
+  .big { height: 40px; font-size: 18px }
+body:
+  - input: { placeholder: Name }
+  - input: { value: Ship the editor }
+  - input.wide: { type: text, placeholder: A field as wide as the canvas }
+  - .row:
+      - input: { type: checkbox, checked: true }
+      - p: Remember me
+      - input: { type: checkbox }
+      - p: Send me mail
+  - .row:
+      - input: { type: radio, checked: true }
+      - p: Daily
+      - input: { type: radio }
+      - p: Weekly
+  - .row:
+      - input.grow: { placeholder: Search }
+      - button.primary: Go
+  - .row.narrow:
+      - input: { value: A field that must shrink in a narrow row }
+      - button: Clear
+  - input.big: { value: A taller field }

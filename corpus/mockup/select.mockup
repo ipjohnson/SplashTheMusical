@@ -1,0 +1,15 @@
+mockup
+canvas: { width: 420 }
+style: |
+  :root { padding: 16px; gap: 12px }
+  .wide { width: auto }
+body:
+  - select: { value: Weekly }
+  - select: { placeholder: Choose a plan }
+  - select.wide: { value: A select as wide as the canvas }
+  - .row:
+      - p: Status
+      - select.grow: { value: Open }
+  - .row:
+      - select: { value: A value too long for the width of the select }
+      - button: Apply

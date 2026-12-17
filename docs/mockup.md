@@ -4,8 +4,8 @@ Dec 16, 2026 · with facts from the code at `c8117380`. This is a design. It out
 the renderer and the rollout each get a design of their own.
 
 A prototype of the first part is built, and the rest is not. `Mockup.Default` reads `body`, `style`, `preset`,
-`canvas` and `states`, and draws the tags `div`, `p`, `h1`, `h2`, `h3`, `button` and `hr` with flex layout, positioned
-boxes, text and paint, in the presets `wireframe` and `none`. An element's `in` and `RenderOptions.State` are built,
+`canvas` and `states`, and draws every tag but the table's with flex layout, positioned boxes, text and paint, in the
+presets `wireframe` and `none`. An element's `in` and `RenderOptions.State` are built,
 and the animation's `state` action is not. A part of this design that is not built yet is a problem with the code `NotBuilt`, so a
 source never draws without it. `stm render` reads a file named `.mockup`. The type is marked experimental, and its
 syntax and API may change.
@@ -314,6 +314,23 @@ lists the tags. A name that starts with a capital letter or holds a hyphen is no
 | `table`, `tr`, `th`, `td` | The parts of a [table](#tables) | Rows and cells |
 | `slot` | A place for the children of a use. Only in a component's `body`, as [Components](#components) gives | What the use gives it |
 
+**Controls, images and icons.** Each has a size of its own, which the tags' defaults under every preset give and a
+rule may change. Neither its value nor its alt sizes it.
+
+| Element | Width and height | Drawn inside the box |
+|---|---|---|
+| `input`, `select` | 200 by 32 px | The value, or the placeholder at half the text's opacity, on one line in the middle, cut with an ellipsis. A select has a chevron at its right |
+| `input` of type `checkbox` or `radio` | 16 by 16 px, with `flex: none` | A check mark, or a dot, in the text's colour when it is checked |
+| `textarea` | 300 by 80 px | The value or the placeholder, wrapped from the top, as many lines as fit |
+| `img` | 160 by 120 px | Its two diagonals and its alt in the middle, in the text's colour |
+| `icon` | 20 by 20 px, with `flex: none` | The icon, fitted to the content box, in the text's colour |
+
+A control and an img have `min-width: 0` and `min-height: 0`, so a row that is too narrow shrinks them as it shrinks
+a box. `wireframe` gives the fields a border and a padding, a check box and a radio their outline, a checked one the
+accent's fill, and an img the surface's background and the muted colour. An icon's name is the one the host's
+`IIconProvider` knows, such as `mdi:magnify` for an Iconify pack. A name the host lacks draws mermaid's unknown icon,
+and is the warning `UnknownIcon` with the element's line.
+
 **Text in YAML.** A text is shown as it is written in the source, so `1.50` shows `1.50` and `true` shows `true`.
 The body is read in a mode of `YamlReader` that keeps every plain scalar as its text, where the front matter's mode
 resolves it with `ResolvePlain`. So `null` and `~` are texts too, and only a key with no value is an empty element.
@@ -341,14 +358,16 @@ cascade and inheritance are CSS's.
 | `:scope` | In a component's `style`, the root of the component. It compounds, so `:scope.selected` is the root of a use with that class |
 | `:first-child`, `:last-child`, `:nth-child(odd)`, `:nth-child(even)` | `tr:nth-child(even) td` |
 | `:not()` of a compound selector | `.item:not(.selected)` |
+| An input's type, and whether it is checked | `input[type=checkbox]`, `input[type=radio][checked]`, `input:not([type=radio])` |
 | A list | `.a, .b` |
 
 Every other selector, every at-rule and `!important` is a problem.
 
 `CssSelector` and `CssMatcher` hold the combinators, `:not()`, `:nth-of-type()` and `:root` today, for the selectors
-STM writes into an SVG. New with this type are a reader of CSS text, `:first-child`, `:last-child`, `:nth-child()`
-and `:scope`, the table of properties below, `var()` and the rule of a component's reach. None of the source's CSS
-is written to the SVG as text: it is resolved to boxes and paint, so `CssDeclaration`'s allowlist stays as it is.
+STM writes into an SVG. New with this type are a reader of CSS text, `:first-child`, `:last-child`, `:nth-child()`,
+`:scope`, `[type=...]` and `[checked]`, the table of properties below, `var()` and the rule of a component's reach.
+None of the source's CSS is written to the SVG as text: it is resolved to boxes and paint, so `CssDeclaration`'s
+allowlist stays as it is.
 
 ### Properties
 
@@ -792,7 +811,8 @@ plans.mockup:31:11: warning: the text 'Delete version 1' is 148 px wide in a box
   value, an id used twice, a prop that is missing, and a name that names no state, set, field, component, prop,
   slot or library.
 - **Warnings** come with the picture, in `RenderOptions.Diagnostics`: a text cut by its box, a box drawn outside the
-  canvas, a rule that matches no element, and text with a contrast under 4.5 to 1 on its background.
+  canvas, a rule that matches no element, an icon the host does not have, and text with a contrast under 4.5 to 1 on
+  its background.
 - **Limits** are `ResourceLimits`', with the element count against `MaxElements` after every repeat has run, once
   for each state the render draws.
 

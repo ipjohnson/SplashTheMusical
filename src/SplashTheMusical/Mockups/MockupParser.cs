@@ -349,14 +349,16 @@ internal ref struct MockupParser
 			return null;
 		}
 
-		var holdsNothing = element.Tag == "hr";
 		switch (value.Kind)
 		{
 			case MermaidValueKind.Null:
 				break;
-			case MermaidValueKind.String when holdsNothing:
-			case MermaidValueKind.Sequence when holdsNothing:
-				Fail(MockupProblems.InvalidElement, $"'{element.Tag}' holds no text and no children.", valueSpan.Line, valueSpan.Column);
+			case MermaidValueKind.String when element.Tag == "icon":
+				element.Name = value.String;
+				break;
+			case MermaidValueKind.String when element.HoldsNothing:
+			case MermaidValueKind.Sequence when element.HoldsNothing:
+				Fail(MockupProblems.InvalidElement, HoldsNothing(element.Tag), valueSpan.Line, valueSpan.Column);
 				break;
 			case MermaidValueKind.String:
 				element.Text = value.String;
@@ -369,11 +371,26 @@ internal ref struct MockupParser
 				break;
 		}
 
+		if (element.Tag == "icon" && string.IsNullOrWhiteSpace(element.Name))
+		{
+			Fail(MockupProblems.InvalidElement, "An icon needs its name, such as '- icon: search' or '- icon: { name: search }'.", keySpan.Line, keySpan.Column);
+		}
+
 		return element;
 	}
 
+	/// <summary>The problem of a text or children given to an element that holds neither, with what to write instead.</summary>
+	private static string HoldsNothing(string tag) => tag switch
+	{
+		"input" or "select" or "textarea" => $"'{tag}' holds no text and no children. It shows its value or its placeholder, such as '- {tag}: {{ placeholder: Name }}'.",
+		"img" => "'img' holds no text and no children. It shows its alt, such as '- img: { alt: Logo }'.",
+		_ => $"'{tag}' holds no text and no children.",
+	};
+
 	private void ReadAttributes(MockupElement element, string elementKey, MermaidValue attributes)
 	{
+		YamlSpan? shown = null;
+		YamlSpan? toggled = null;
 		for (var i = 0; i < attributes.Entries.Count; i++)
 		{
 			var (name, value) = attributes.EntryAt(i);
@@ -381,9 +398,57 @@ internal ref struct MockupParser
 			var valueSpan = _spans.Value(attributes, i);
 			switch (name)
 			{
-				case "text" when element.Tag == "hr":
-				case "children" when element.Tag == "hr":
-					Fail(MockupProblems.InvalidElement, "'hr' holds no text and no children.", keySpan.Line, keySpan.Column);
+				case "text" or "children" when element.HoldsNothing:
+					Fail(MockupProblems.InvalidElement, HoldsNothing(element.Tag), keySpan.Line, keySpan.Column);
+					break;
+				case "value" or "placeholder" when element.Tag is not ("input" or "select" or "textarea"):
+				case "type" or "checked" when element.Tag != "input":
+				case "name" when element.Tag != "icon":
+				case "alt" when element.Tag != "img":
+					Fail(MockupProblems.InvalidElement, $"'{name}' is an attribute of {AttributeOwners(name)}, and not of '{element.Tag}'.", keySpan.Line, keySpan.Column);
+					break;
+				case "value":
+					element.Value = Text(value, name, valueSpan);
+					shown ??= keySpan;
+					break;
+				case "placeholder":
+					element.Placeholder = Text(value, name, valueSpan);
+					shown ??= keySpan;
+					break;
+				case "name":
+					element.Name = Text(value, name, valueSpan);
+					break;
+				case "alt":
+					element.Alt = Text(value, name, valueSpan);
+					break;
+				case "type":
+					if (Text(value, name, valueSpan) is { } type)
+					{
+						if (type is "text" or "checkbox" or "radio")
+						{
+							element.Type = type;
+						}
+						else
+						{
+							Fail(MockupProblems.InvalidValue, $"'{type}' is not an input's type. The types are text, checkbox and radio.", valueSpan.Line, valueSpan.Column);
+						}
+					}
+
+					break;
+				case "checked":
+					if (Text(value, name, valueSpan) is { } on)
+					{
+						if (on is "true" or "false")
+						{
+							element.Checked = on == "true";
+							toggled = keySpan;
+						}
+						else
+						{
+							Fail(MockupProblems.InvalidValue, "'checked' is true or false.", valueSpan.Line, valueSpan.Column);
+						}
+					}
+
 					break;
 				case "text":
 					element.Text = Text(value, name, valueSpan);
@@ -427,7 +492,7 @@ internal ref struct MockupParser
 				default:
 					if (Array.IndexOf(Attributes, name) >= 0)
 					{
-						Fail(MockupProblems.NotBuilt, $"The attribute '{name}' is not built yet. This version reads text, children, style, class and in.", keySpan.Line, keySpan.Column);
+						Fail(MockupProblems.NotBuilt, $"The attribute '{name}' is not built yet. This version reads text, children, style, class, in, value, placeholder, type, checked, name and alt.", keySpan.Line, keySpan.Column);
 					}
 					else
 					{
@@ -442,7 +507,25 @@ internal ref struct MockupParser
 		{
 			Fail(MockupProblems.InvalidElement, $"'{elementKey}' has text and children. An element has one or the other, so put the text in a child such as 'p'.", element.Line, element.Column);
 		}
+
+		if (element.IsToggle && shown is { } text)
+		{
+			Fail(MockupProblems.InvalidElement, $"An input of type {element.Type} shows no text. Put its label in an element beside it, such as '- p: Remember me'.", text.Line, text.Column);
+		}
+
+		if (toggled is { } place && !element.IsToggle)
+		{
+			Fail(MockupProblems.InvalidElement, "'checked' is for an input of type checkbox or radio, such as '- input: { type: checkbox, checked: true }'.", place.Line, place.Column);
+		}
 	}
+
+	private static string AttributeOwners(string attribute) => attribute switch
+	{
+		"value" or "placeholder" => "input, select and textarea",
+		"type" or "checked" => "input",
+		"name" => "icon",
+		_ => "img",
+	};
 
 	/// <summary>The element a key <c>tag#id.class.class</c> names, with no value yet.</summary>
 	private MockupElement? ReadKey(string key, YamlSpan span)
@@ -467,9 +550,9 @@ internal ref struct MockupParser
 				: NoElement(MockupProblems.UnknownTag, $"'{tag}' is not a tag. The tags are {MockupProblems.List(Tags)}.", span.Line, span.Column);
 		}
 
-		if (tag is not ("div" or "p" or "h1" or "h2" or "h3" or "button" or "hr"))
+		if (tag is "table" or "tr" or "th" or "td")
 		{
-			return NoElement(MockupProblems.NotBuilt, $"The tag '{tag}' is not built yet. This version draws div, p, h1, h2, h3, button and hr.", span.Line, span.Column);
+			return NoElement(MockupProblems.NotBuilt, $"The tag '{tag}' is not built yet. This version draws div, p, h1, h2, h3, button, input, select, textarea, img, icon and hr.", span.Line, span.Column);
 		}
 
 		var element = new MockupElement { Tag = tag, Line = span.Line, Column = span.Column };

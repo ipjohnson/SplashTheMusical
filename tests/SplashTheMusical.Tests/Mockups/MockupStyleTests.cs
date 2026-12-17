@@ -17,6 +17,9 @@ public class MockupStyleTests
 	[Row("tr:nth-child(even) td", 0x000102)]
 	[Row(".item:not(.selected)", 0x000200)]
 	[Row("p:first-child:last-child", 0x000201)]
+	[Row("input[type=checkbox]", 0x000101)]
+	[Row("input[type=\"radio\"][checked]", 0x000201)]
+	[Row(":not([type=text])", 0x000100)]
 	public void ASelectorHasCsssSpecificity(string text, int specificity)
 	{
 		MockupSelector.TryParse(text, out var selector, out var error).Should().BeTrue(error);
@@ -28,7 +31,10 @@ public class MockupStyleTests
 	[Row("*")]
 	[Row("a + b")]
 	[Row("a ~ b")]
-	[Row("[type=text]")]
+	[Row("[type=email]")]
+	[Row("[value=x]")]
+	[Row("[checked=true]")]
+	[Row("[type=text")]
 	[Row("p::before")]
 	[Row("a:hover")]
 	[Row("li:nth-child(3)")]
@@ -218,6 +224,28 @@ public class MockupStyleTests
 
 		NotNull(problem);
 		problem.Value.Code.Should().Be("InvalidValue");
+	}
+
+	[VerifyTest]
+	public void AttributeSelectorsMatchAnInputsTypeAndWhetherItIsChecked()
+	{
+		var styles = Styles(
+			"input { width: 1px }\ninput[type=checkbox] { width: 2px }\ninput[checked] { width: 3px }\ninput:not([type=radio]) { height: 5px }",
+			"  - input.a: { placeholder: x }\n  - input.b: { type: checkbox }\n  - input.c: { type: checkbox, checked: true }\n  - input.d: { type: radio, checked: true }\n  - input.e: { type: text }\n");
+
+		new[] { ".a", ".b", ".c", ".d", ".e" }.Select(key => (styles[key].Width.Value, styles[key].Height.Value)).Should().Equal([(1, 5), (2, 5), (3, 5), (3, 16), (1, 5)]);
+	}
+
+	[VerifyTest]
+	public void TheTagsDefaultsSizeEveryControlImgAndIcon()
+	{
+		var styles = Styles(
+			"",
+			"  - input.a:\n  - input.b: { type: checkbox }\n  - input.c: { type: radio }\n  - select.d:\n  - textarea.e:\n  - img.f:\n  - icon.g: x:y\n");
+
+		new[] { ".a", ".b", ".c", ".d", ".e", ".f", ".g" }.Select(key => (styles[key].Width.Value, styles[key].Height.Value)).Should().Equal(
+			[(200, 32), (16, 16), (16, 16), (200, 32), (300, 80), (160, 120), (20, 20)]);
+		(styles[".b"].Shrink, styles[".g"].Shrink, styles[".a"].MinWidth.Unit).Should().Be((0, 0, PwtUnit.Px));
 	}
 
 	[VerifyTest]
