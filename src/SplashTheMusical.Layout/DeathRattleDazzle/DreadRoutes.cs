@@ -54,6 +54,7 @@ internal static class DreadRoutes
 		var maxCross = double.NegativeInfinity;
 		for (var i = 0; i < scratch.ItemCount; i++)
 		{
+			scratch.Check.Tick();
 			minCross = Math.Min(minCross, scratch.ItemStart[i]);
 			maxCross = Math.Max(maxCross, DreadCross.End(scratch, i));
 		}
@@ -74,6 +75,7 @@ internal static class DreadRoutes
 
 		for (var e = 0; e < input.EdgeCount; e++)
 		{
+			scratch.Check.Tick();
 			if (scratch.ChainStart[e + 1] > scratch.ChainStart[e])
 			{
 				Route(input, scratch, result, e, total, minCross);
@@ -186,6 +188,7 @@ internal static class DreadRoutes
 		var last = double.NegativeInfinity;
 		for (var v = 0; v < input.NodeCount; v++)
 		{
+			scratch.Check.Tick();
 			if (scratch.NodeBand[v] == b)
 			{
 				var r = scratch.NodeRank[v];

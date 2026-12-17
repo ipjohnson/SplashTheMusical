@@ -36,6 +36,7 @@ internal static class DreadSwapRule
 		Array.Clear(headStart, 0, n + 1);
 		for (var e = 0; e < m; e++)
 		{
+			scratch.Check.Tick();
 			if (!scratch.EdgeSkipped[e])
 			{
 				headStart[scratch.EdgeHead[e] + 1]++;
@@ -49,6 +50,7 @@ internal static class DreadSwapRule
 
 		for (var e = 0; e < m; e++)
 		{
+			scratch.Check.Tick();
 			if (!scratch.EdgeSkipped[e])
 			{
 				scratch.HeadEdges[headStart[scratch.EdgeHead[e]]++] = e;
@@ -61,13 +63,16 @@ internal static class DreadSwapRule
 		}
 
 		headStart[0] = 0;
-		for (var round = 0; round < 100 && Uncross(scratch, options, m); round++)
+		var checks = options.Checks(scratch.ItemCount);
+		var trades = options.Trades(scratch.ItemCount);
+		var compares = options.Compares(scratch.ItemCount);
+		for (var round = 0; round < 100 && Uncross(scratch, checks, trades, compares, m); round++)
 		{
 		}
 	}
 
 	/// <summary>Looks for a trade that lowers the cost, keeps the first it finds and tells whether it found one.</summary>
-	private static bool Uncross(DreadScratch scratch, DreadOptions options, int m)
+	private static bool Uncross(DreadScratch scratch, long checks, long trades, long compares, int m)
 	{
 		var tailStart = scratch.TailStart;
 		var tailEdges = scratch.TailEdges;
@@ -88,8 +93,9 @@ internal static class DreadSwapRule
 			var jEnd = headStart[b + 1];
 			while (i < iEnd || j < jEnd)
 			{
+				scratch.Check.Tick();
 				scratch.Checked++;
-				if (scratch.Checked > options.CheckLimit || scratch.Trades >= options.TradeLimit || scratch.Compared > options.CompareLimit)
+				if (scratch.Checked > checks || scratch.Trades >= trades || scratch.Compared > compares)
 				{
 					return false;
 				}

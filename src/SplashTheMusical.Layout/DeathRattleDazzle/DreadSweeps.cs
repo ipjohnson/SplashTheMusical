@@ -55,6 +55,7 @@ internal static class DreadSweeps
 			var r = down ? step : ranks - 1 - step;
 			for (var l = 0; l < scratch.ListCount; l++)
 			{
+				scratch.Check.Tick();
 				var start = scratch.ListStart[l];
 				var count = scratch.ListStart[l + 1] - start;
 				if (scratch.ListRank[l] != r || count < 2)

@@ -36,7 +36,12 @@ internal static class DreadItems
 	/// <summary>The breadth of the border item at the end of a band, which the research code gives it.</summary>
 	private const double BottomBorderBreadth = 12;
 
-	public static void Run(DreadInput input, DreadScratch scratch)
+	/// <summary>
+	/// Makes the items and segments of the ranks the rank stage left in <paramref name="scratch"/>. Throws
+	/// <see cref="DreadTooLargeException"/>, before it allocates for them, when the graph would make more items or more
+	/// slots of the groups' tables of borders than <see cref="DreadOptions.MostItems"/>.
+	/// </summary>
+	public static void Run(DreadInput input, DreadScratch scratch, DreadOptions options)
 	{
 		var n = input.NodeCount;
 		var m = input.EdgeCount;
@@ -48,13 +53,41 @@ internal static class DreadItems
 		var skipped = scratch.EdgeSkipped;
 		var horizontal = input.Direction == DreadDirection.LeftToRight || input.Direction == DreadDirection.RightToLeft;
 
-		// Each edge has a segment for each rank it crosses, and each band two border items in each of its ranks.
+		// Each edge has a segment for each rank it crosses, and each band two border items in each of its ranks. The
+		// counts are longs, so a graph too large for an int's count is refused and not wrapped.
+		long counted = n;
+		for (var e = 0; e < m; e++)
+		{
+			scratch.Check.Tick();
+			if (!skipped[e])
+			{
+				counted += rank[head[e]] - rank[tail[e]] - 1;
+			}
+		}
+
+		for (var b = 0; b < bands; b++)
+		{
+			counted += 2L * (scratch.BandLast[b] - scratch.BandFirst[b] + 1);
+		}
+
+		if (counted > options.MostItems)
+		{
+			throw new DreadTooLargeException("items", counted, options.MostItems);
+		}
+
+		var slots = (long)ranks * bands;
+		if (slots > options.MostItems)
+		{
+			throw new DreadTooLargeException("slots of the groups' borders", slots, options.MostItems);
+		}
+
 		scratch.ChainStart = DreadScratch.Ints(scratch.ChainStart, m + 1);
 		var chainStart = scratch.ChainStart;
 		var segments = 0;
 		var dummies = 0;
 		for (var e = 0; e < m; e++)
 		{
+			scratch.Check.Tick();
 			chainStart[e] = segments;
 			if (!skipped[e])
 			{
@@ -108,6 +141,7 @@ internal static class DreadItems
 		var band = scratch.NodeBand;
 		for (var e = 0; e < m; e++)
 		{
+			scratch.Check.Tick();
 			scratch.EdgeJoined[e] = false;
 			if (skipped[e])
 			{
@@ -205,6 +239,7 @@ internal static class DreadItems
 		{
 			for (var t = tailStart[v]; t < tailStart[v + 1]; t++)
 			{
+				scratch.Check.Tick();
 				var e = tailEdges[t];
 				share[e] = e;
 				sharedRun[e] = 0;
@@ -221,6 +256,7 @@ internal static class DreadItems
 
 		for (var e = 0; e < m; e++)
 		{
+			scratch.Check.Tick();
 			if (!scratch.EdgeSkipped[e])
 			{
 				sharedRun[share[e]] = Math.Max(sharedRun[share[e]], rank[head[e]] - rank[tail[e]] - 1);
@@ -230,6 +266,7 @@ internal static class DreadItems
 		var total = 0;
 		for (var e = 0; e < m; e++)
 		{
+			scratch.Check.Tick();
 			if (!scratch.EdgeSkipped[e] && share[e] == e)
 			{
 				shareStart[e] = total;
@@ -244,6 +281,7 @@ internal static class DreadItems
 		Array.Fill(scratch.TrunkSegment, -1, 0, total);
 		for (var e = 0; e < m; e++)
 		{
+			scratch.Check.Tick();
 			if (!scratch.EdgeSkipped[e])
 			{
 				var run = shareStart[share[e]];
@@ -257,6 +295,7 @@ internal static class DreadItems
 		var longestRun = 0;
 		for (var e = 0; e < m; e++)
 		{
+			scratch.Check.Tick();
 			if (scratch.EdgeSkipped[e])
 			{
 				continue;
@@ -292,6 +331,7 @@ internal static class DreadItems
 		Array.Clear(outStart, 0, items + 1);
 		for (var s = 0; s < segments; s++)
 		{
+			scratch.Check.Tick();
 			outStart[scratch.SegmentFrom[s] + 1]++;
 			inStart[scratch.SegmentTo[s] + 1]++;
 		}
@@ -305,6 +345,7 @@ internal static class DreadItems
 		// The starts count on while they place each segment, and step back one item after.
 		for (var s = 0; s < segments; s++)
 		{
+			scratch.Check.Tick();
 			scratch.ItemOut[outStart[scratch.SegmentFrom[s]]++] = s;
 			scratch.ItemIn[inStart[scratch.SegmentTo[s]]++] = s;
 		}

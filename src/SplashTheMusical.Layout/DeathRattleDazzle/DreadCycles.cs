@@ -66,6 +66,7 @@ internal static class DreadCycles
 		Array.Clear(outStart, 0, n + 1);
 		for (var e = 0; e < m; e++)
 		{
+			scratch.Check.Tick();
 			var from = input.EdgeSource[e];
 			var to = input.EdgeTarget[e];
 			turned[e] = false;
@@ -85,6 +86,7 @@ internal static class DreadCycles
 		Array.Copy(outStart, next, n);
 		for (var e = 0; e < m; e++)
 		{
+			scratch.Check.Tick();
 			if (!skipped[e])
 			{
 				outEdges[next[input.EdgeSource[e]]++] = e;
@@ -108,6 +110,7 @@ internal static class DreadCycles
 			state[root] = 1;
 			while (depth > 0)
 			{
+				scratch.Check.Tick();
 				var v = stack[depth - 1];
 				if (next[v] == outStart[v + 1])
 				{
@@ -132,6 +135,7 @@ internal static class DreadCycles
 
 		for (var e = 0; e < m; e++)
 		{
+			scratch.Check.Tick();
 			if (skipped[e])
 			{
 				scratch.EdgeTail[e] = -1;
