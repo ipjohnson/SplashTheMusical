@@ -8,8 +8,9 @@ namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 /// <summary>
 /// <see cref="DreadLayered"/>: the layered path gives the drawing the research code of ipjohnson/SplashTheMusical#824
 /// gives with <c>slides: false</c>, which <see cref="DreadLayeredResearch"/> holds, for graphs made by hand in each
-/// direction and seeded random graphs. Random graphs give finite drawings with no node overlap, no trace through a node
-/// and no slanted segment, and a used scratch gives a new one's bits.
+/// direction and seeded random graphs. Random graphs laid out with the default options, and so with the slide rules,
+/// give finite drawings with no node overlap, no trace through a node and no slanted segment, and a used scratch gives
+/// a new one's bits.
 /// </summary>
 public class DreadLayeredTests
 {
@@ -161,15 +162,6 @@ public class DreadLayeredTests
 	}
 
 	[VerifyTest]
-	public void TheSlideRulesAreRefused()
-	{
-		var (input, options) = DreadOrderTests.Parse(DreadLayeredSpecs.Of("hand chain"));
-		options.Slides = true;
-
-		Throws<ArgumentException>(() => DreadLayered.Run(input, new DreadScratch(), options));
-	}
-
-	[VerifyTest]
 	public void AGraphTheInputRefusesIsRefused()
 	{
 		var (input, options) = DreadOrderTests.Parse(DreadLayeredSpecs.Of("hand chain"));
@@ -227,7 +219,7 @@ public class DreadLayeredTests
 	}
 
 	/// <summary>Every value of a drawing, in full, to compare two drawings bit for bit.</summary>
-	private static string Whole(DreadInput input, DreadResult result)
+	internal static string Whole(DreadInput input, DreadResult result)
 	{
 		var b = new StringBuilder();
 		DreadLayeredSpecs.Line(b, "size", result.Width, result.Height);
@@ -326,7 +318,7 @@ public class DreadLayeredTests
 	/// up to twice as many edges as nodes, without self loops and without an end on a group: node sizes from 20 to 160,
 	/// some edges labelled, two line styles, and some nodes not declared.
 	/// </summary>
-	private static DreadInput RandomGraph(int count, int direction, double compaction, int seed)
+	internal static DreadInput RandomGraph(int count, int direction, double compaction, int seed)
 	{
 		var random = new Random(seed);
 		var groups = random.Next(4);

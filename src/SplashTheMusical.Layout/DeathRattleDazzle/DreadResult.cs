@@ -204,6 +204,27 @@ internal sealed class DreadResult
 		RouteLength[edge]++;
 	}
 
+	/// <summary>
+	/// Writes the first <paramref name="count"/> points of <paramref name="points"/>, as x and y in turn, over the route
+	/// of <paramref name="edge"/>. The route keeps its place in <see cref="Points"/>, so a route of more points than it
+	/// has throws <see cref="ArgumentException"/>.
+	/// </summary>
+	public void ReplaceRoute(int edge, double[] points, int count)
+	{
+		if (edge < 0 || edge >= EdgeCount)
+		{
+			throw new ArgumentException($"Edge {edge} is not an edge of the drawing.");
+		}
+
+		if (count < 0 || count > RouteLength[edge])
+		{
+			throw new ArgumentException($"A route of {count} points does not fit in place of edge {edge}'s {RouteLength[edge]}.");
+		}
+
+		Array.Copy(points, 0, Points, 2 * RouteStart[edge], 2 * count);
+		RouteLength[edge] = count;
+	}
+
 	/// <summary>The x of point <paramref name="i"/> of <paramref name="edge"/>'s route.</summary>
 	public double PointX(int edge, int i) => Points[2 * (RouteStart[edge] + i)];
 

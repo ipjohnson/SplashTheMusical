@@ -314,7 +314,8 @@ public class DreadOrderTests
 			},
 			Compaction = D(head[bar + 2]),
 		};
-		var options = new DreadOptions();
+		// The research texts the specs are held to were printed with slides: false.
+		var options = new DreadOptions { Slides = false };
 		for (var i = bar + 3; i < head.Length; i++)
 		{
 			var pair = head[i].Split('=');
