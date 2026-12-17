@@ -377,18 +377,19 @@ public class DreadTimes
 				return (watch.Elapsed.TotalMilliseconds, "tree", null);
 			}
 
+			var work = DreadEnds.Work(input, scratch);
 			var stages = new (string Name, Action Run)[]
 			{
-				("bands", () => DreadBands.Run(input, scratch)),
-				("cycles", () => DreadCycles.Run(input, scratch)),
-				("ranks", () => DreadRanks.Run(input, scratch)),
-				("items", () => DreadItems.Run(input, scratch, options)),
-				("order", () => DreadOrder.Run(input, scratch, options)),
-				("ports", () => DreadPorts.Run(input, scratch)),
-				("cross", () => DreadCross.Run(input, scratch)),
-				("tracks", () => DreadTracks.Run(input, scratch, options)),
+				("bands", () => DreadBands.Run(work, scratch)),
+				("cycles", () => DreadCycles.Run(work, scratch)),
+				("ranks", () => DreadRanks.Run(work, scratch)),
+				("items", () => DreadItems.Run(work, scratch, options)),
+				("order", () => DreadOrder.Run(work, scratch, options)),
+				("ports", () => DreadPorts.Run(work, scratch)),
+				("cross", () => DreadCross.Run(work, scratch)),
+				("tracks", () => DreadTracks.Run(work, scratch, options)),
 			};
-			var result = scratch.Start(input);
+			var result = scratch.Start(work);
 			var slowest = "";
 			void Stage(string name, Action run)
 			{
@@ -406,8 +407,8 @@ public class DreadTimes
 				Stage(name, run);
 			}
 
-			Stage("routes", () => DreadRoutes.Run(input, scratch, result));
-			Stage("slides", () => DreadSlides.Run(input, scratch, result, options));
+			Stage("routes", () => DreadRoutes.Run(work, scratch, result));
+			Stage("slides", () => DreadSlides.Run(work, scratch, result, options));
 			return (watch.Elapsed.TotalMilliseconds, slowest, null);
 		}
 		catch (Exception e)

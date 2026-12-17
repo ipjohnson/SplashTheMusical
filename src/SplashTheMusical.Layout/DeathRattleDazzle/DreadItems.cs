@@ -24,6 +24,10 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// size in the band's first rank, keyed past every node so it starts at the end of its list.
 /// </para>
 /// <para>
+/// An edge's label at its head and at its tail sit beside its last and its first segment, and those segments carry their
+/// sizes, so the later stages keep room for them. This is our own.
+/// </para>
+/// <para>
 /// Compaction. Edges of one tail and one line style that pass the same ranks may share one dummy in each of them, and
 /// part where the first of them ends. An edge joins when it would share at least a least number of ranks. At compaction
 /// 1 that number is one rank, at lower values it rises toward the longest shared run in the graph, and at 0 no edge
@@ -138,6 +142,10 @@ internal static class DreadItems
 		scratch.SegmentEdge = DreadScratch.Ints(scratch.SegmentEdge, segments);
 		scratch.SegmentLabelBreadth = DreadScratch.Doubles(scratch.SegmentLabelBreadth, segments);
 		scratch.SegmentLabelDepth = DreadScratch.Doubles(scratch.SegmentLabelDepth, segments);
+		scratch.SegmentNearFromBreadth = DreadScratch.Doubles(scratch.SegmentNearFromBreadth, segments);
+		scratch.SegmentNearFromDepth = DreadScratch.Doubles(scratch.SegmentNearFromDepth, segments);
+		scratch.SegmentNearToBreadth = DreadScratch.Doubles(scratch.SegmentNearToBreadth, segments);
+		scratch.SegmentNearToDepth = DreadScratch.Doubles(scratch.SegmentNearToDepth, segments);
 		scratch.Chain = DreadScratch.Ints(scratch.Chain, segments);
 		scratch.EdgeJoined = DreadScratch.Bools(scratch.EdgeJoined, m);
 		scratch.BorderTop = DreadScratch.Ints(scratch.BorderTop, ranks * bands);
@@ -219,6 +227,7 @@ internal static class DreadItems
 			var width = shown ? input.LabelWidth[label] : 0;
 			var height = shown ? input.LabelHeight[label] : 0;
 			scratch.Chain[at] = AddSegment(scratch, previous, scratch.NodeItem[b], e, horizontal ? height : width, horizontal ? width : height);
+			Near(input, scratch, e, horizontal);
 		}
 
 		for (var r = 0; r < ranks; r++)
@@ -255,6 +264,31 @@ internal static class DreadItems
 		}
 
 		LinkItems(scratch);
+	}
+
+	/// <summary>
+	/// Gives the first segment of edge <paramref name="e"/> the size of the label at its tail in the ranks, and its last
+	/// segment the size of the label at its head in the ranks, which are its source's and target's labels, or the other
+	/// way round for an edge the cycle stage turned. A segment that compaction shares keeps the larger.
+	/// </summary>
+	private static void Near(DreadInput input, DreadScratch scratch, int e, bool horizontal)
+	{
+		var turned = scratch.EdgeTurned[e];
+		var first = scratch.Chain[scratch.ChainStart[e]];
+		var last = scratch.Chain[scratch.ChainStart[e + 1] - 1];
+		var from = e * DreadInput.LabelSlots + (turned ? DreadInput.HeadLabel : DreadInput.TailLabel);
+		var to = e * DreadInput.LabelSlots + (turned ? DreadInput.TailLabel : DreadInput.HeadLabel);
+		if (input.LabelShown[from])
+		{
+			scratch.SegmentNearFromBreadth[first] = Math.Max(scratch.SegmentNearFromBreadth[first], horizontal ? input.LabelHeight[from] : input.LabelWidth[from]);
+			scratch.SegmentNearFromDepth[first] = Math.Max(scratch.SegmentNearFromDepth[first], horizontal ? input.LabelWidth[from] : input.LabelHeight[from]);
+		}
+
+		if (input.LabelShown[to])
+		{
+			scratch.SegmentNearToBreadth[last] = Math.Max(scratch.SegmentNearToBreadth[last], horizontal ? input.LabelHeight[to] : input.LabelWidth[to]);
+			scratch.SegmentNearToDepth[last] = Math.Max(scratch.SegmentNearToDepth[last], horizontal ? input.LabelWidth[to] : input.LabelHeight[to]);
+		}
 	}
 
 	/// <summary>Whether group <paramref name="g"/> holds no node and its parent is a band, so it is an item of that band.</summary>
@@ -481,6 +515,10 @@ internal static class DreadItems
 		scratch.SegmentEdge[s] = edge;
 		scratch.SegmentLabelBreadth[s] = labelBreadth;
 		scratch.SegmentLabelDepth[s] = labelDepth;
+		scratch.SegmentNearFromBreadth[s] = 0;
+		scratch.SegmentNearFromDepth[s] = 0;
+		scratch.SegmentNearToBreadth[s] = 0;
+		scratch.SegmentNearToDepth[s] = 0;
 		scratch.SegmentCount = s + 1;
 		return s;
 	}

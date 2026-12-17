@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Draws a SplashTheMusical render, a Mermaid diagram or a mockup, as a PNG with SkiaSharp, in-process and with no browser.</Description>
+    <PackageTags>mermaid;diagrams;svg;png;raster;skiasharp;aot</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Linq" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SplashTheMusical.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The package's own README, in place of the repository's that Directory.Build.props packs. -->
+    <None Remove="$(MSBuildThisFileDirectory)../../README.md" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- SkiaSharp brings the native library of macOS and Windows. Linux's has no fontconfig dependency, so it loads on a
+         system without fontconfig. -->
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SplashTheMusical/SplashTheMusical.csproj" />
+  </ItemGroup>
+  <!-- The package reads the core's SVG with its internal SvgMarkup, so it depends on the core of its own version alone. -->
+  <Target Name="DependOnTheCoreOfThisVersion" AfterTargets="_GetProjectReferenceVersions">
+    <ItemGroup>
+      <_ProjectReferencesWithVersions Update="@(_ProjectReferencesWithVersions)" ProjectVersion="[%(_ProjectReferencesWithVersions.ProjectVersion)]" />
+    </ItemGroup>
+  </Target>
+</Project>

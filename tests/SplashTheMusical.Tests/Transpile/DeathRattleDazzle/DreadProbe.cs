@@ -12,7 +12,8 @@ namespace SplashTheMusical.Tests.Transpile.DeathRattleDazzle;
 /// <remarks>
 /// The graphs take both paths of the engine: a forest of an outward and an inward tree for the tree path, and for the
 /// layered path a graph with a cycle, a group in a group, a labelled edge, a self loop, an edge that ends on a group
-/// and a node of five outgoing edges, at compaction 0, 0.5 and 1 in each of the four directions. One scratch serves
+/// and a node of five outgoing edges, at compaction 0, 0.5 and 1 in each of the four directions, and a graph of every
+/// kind of edge the research code has no case of, top to bottom and left to right. One scratch serves
 /// every layout, as a host's does. Two sizes are not multiples of a power of 2, so some numbers are written as bits.
 /// Four graphs take the stages that keep traces out of foreign frames: one whose groups must change their order, one
 /// whose sides take a second order of the groups, one whose compaction parts an edge from a shared dummy, and one that
@@ -33,6 +34,8 @@ internal static class DreadProbe
 		Add(lines, "layered-lr-1", DreadLayout.Run(Layered(DreadDirection.LeftToRight, 1), scratch, options));
 		Add(lines, "layered-bt-0.5", DreadLayout.Run(Layered(DreadDirection.BottomToTop, 0.5), scratch, options));
 		Add(lines, "layered-rl-1", DreadLayout.Run(Layered(DreadDirection.RightToLeft, 1), scratch, options));
+		Add(lines, "whole-tb", DreadLayout.Run(Whole(DreadDirection.TopToBottom), scratch, options));
+		Add(lines, "whole-lr", DreadLayout.Run(Whole(DreadDirection.LeftToRight), scratch, options));
 		Add(lines, "frames-groups", DreadLayout.Run(Groups(), scratch, options));
 		Add(lines, "frames-orders", DreadLayout.Run(Orders(), scratch, options));
 		Add(lines, "frames-parting", DreadLayout.Run(Parting(), scratch, options));
@@ -107,6 +110,68 @@ internal static class DreadProbe
 		Edge(input, 10, 0, 3);
 		Label(input, 1, 40, 16);
 		input.EdgeLine[6] = 1;
+		return input;
+	}
+
+	/// <summary>
+	/// Every kind of edge the research code has no case of: node 1 loops to itself with a label, nodes 3 and 0 share a
+	/// rank with an edge between them, two edges join 0 and 2 one each way, one edge is invisible, one has a least length
+	/// of 3, one has labels at its head and tail, and edges end on group 0, which holds 2 and 4, on group 1 inside it, on
+	/// group 2, which holds nothing, and loop on group 0's frame.
+	/// </summary>
+	private static DreadInput Whole(DreadDirection direction)
+	{
+		var input = new DreadInput(6, 14, 3, 1, 0);
+		input.Direction = direction;
+		Node(input, 0, 90, 36);
+		Node(input, 1, 70, 30);
+		Node(input, 2, 80, 30);
+		Node(input, 3, 60, 30);
+		Node(input, 4, 64.3, 36);
+		Node(input, 5, 72, 30);
+		input.GroupParent[1] = 0;
+		input.GroupPadding[0] = 8;
+		input.GroupPadding[1] = 6;
+		input.GroupPadding[2] = 6;
+		input.GroupTitleWidth[0] = 40;
+		input.GroupTitleHeight[0] = 16;
+		input.GroupTitleWidth[2] = 36;
+		input.GroupTitleHeight[2] = 14;
+		input.NodeGroup[2] = 0;
+		input.NodeGroup[4] = 1;
+		Edge(input, 0, 0, 1);
+		Edge(input, 1, 1, 1);
+		Edge(input, 2, 0, 2);
+		Edge(input, 3, 2, 0);
+		Edge(input, 4, 3, 0);
+		Edge(input, 5, 1, 5);
+		Edge(input, 6, 0, 5);
+		Edge(input, 7, 2, 4);
+		input.EdgeSource[8] = 5;
+		input.EdgeTargetGroup[8] = 0;
+		input.EdgeSourceGroup[9] = 1;
+		input.EdgeTarget[9] = 5;
+		input.EdgeSourceGroup[10] = 0;
+		input.EdgeTargetGroup[10] = 2;
+		input.EdgeSource[11] = 4;
+		input.EdgeTargetGroup[11] = 0;
+		input.EdgeSourceGroup[12] = 0;
+		input.EdgeTargetGroup[12] = 0;
+		Edge(input, 13, 3, 4);
+		input.EdgeInvisible[5] = true;
+		input.EdgeMinLength[6] = 3;
+		input.SameRankFirst[0] = 3;
+		input.SameRankSecond[0] = 0;
+		Label(input, 1, 30, 14);
+		Label(input, 7, 26.6, 14);
+		var head = 7 * DreadInput.LabelSlots + DreadInput.HeadLabel;
+		input.LabelShown[head] = true;
+		input.LabelWidth[head] = 18;
+		input.LabelHeight[head] = 12;
+		var tail = 7 * DreadInput.LabelSlots + DreadInput.TailLabel;
+		input.LabelShown[tail] = true;
+		input.LabelWidth[tail] = 22;
+		input.LabelHeight[tail] = 12;
 		return input;
 	}
 
@@ -251,7 +316,6 @@ internal static class DreadProbe
 			Label(input, e, labelWidth, labelHeight);
 		}
 	}
-
 	private static void Node(DreadInput input, int v, double width, double height)
 	{
 		input.NodeWidth[v] = width;

@@ -46,6 +46,7 @@ Build output goes to `.artifacts/`.
 | The `animation:` block, layers, manifest and stylesheet animation | [docs/animation.md](docs/animation.md) |
 | Buffers, caches, allocations and the benchmark budgets | [docs/render-performance.md](docs/render-performance.md) |
 | The ELK seam `IElkLayoutEngine` and mermaid's ELK glue | [docs/elk-layout.md](docs/elk-layout.md) |
+| The PNG package `SplashTheMusical.Raster`: what it draws, its fonts and what it does not draw | [docs/raster.md](docs/raster.md) |
 | Moving to another mermaid version | [docs/upstream-updates.md](docs/upstream-updates.md) |
 | Where CI's time goes | [docs/ci-speed.md](docs/ci-speed.md) |
 | The oracle's outputs and caches | [tools/oracle/README.md](tools/oracle/README.md) |
@@ -59,6 +60,7 @@ Build output goes to `.artifacts/`.
 | `src/SplashTheMusical` | Core: model, parsers, writers, config, themes, renderers, and `Services`, which registers STM in DI. |
 | `src/SplashTheMusical.Layout` | Graph layout engines, `IElkLayoutEngine` with its ELK graph in `Elk`, and the box layout `PickwickTriplets`. No reference to the core and no knowledge of Mermaid. |
 | `src/SplashTheMusical.Layout.Sugiyama` | The layout `sugiyama`: Mermaider's `Sugiyama` package as an `ILayoutEngine`, a package of its own that references the core. |
+| `src/SplashTheMusical.Raster` | Draws an SVG of the attribute output as a PNG with SkiaSharp, a package of its own that references the core. |
 | `src/SplashTheMusical.Cli` | The `stm` command, published with native AOT. |
 | `samples/SplashTheMusical.Sample` | A host that registers STM with `Services.AddSplashTheMusical` and the layout `sugiyama`. CI publishes it with native AOT and runs it. |
 | `site/wasm` | STM for the browser, which the site's playground page runs in a worker. |

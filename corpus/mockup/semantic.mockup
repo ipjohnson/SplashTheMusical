@@ -1,0 +1,33 @@
+mockup
+canvas: { width: 560 }
+style: |
+  main { flex-direction: row; gap: 12px; padding: 12px }
+  aside { width: 140px; gap: 6px }
+  section { flex: 1; gap: 8px }
+  article { gap: 4px; padding: 8px; border: 1px solid var(--border) }
+  footer { padding: 8px 12px; border-top: 1px solid var(--border) }
+body:
+  - header.toolbar:
+      - h3: Release notes
+      - .spacer:
+      - nav.row:
+          - a: Docs
+          - a: Issues
+  - main:
+      - aside:
+          - h6: Versions
+          - label: 0.4.0-alpha
+          - label: 0.3.0-alpha
+      - section:
+          - h4: What is new
+          - article:
+              - h5: Mockups
+              - p: A picture of a screen, written in YAML.
+              - small: Experimental
+          - article:
+              - h5: layout dread
+              - strong: Orthogonal edges for five graph types.
+              - em: Self loops have no route yet.
+              - span: Part of 824.
+  - footer:
+      - small.muted: Published 17 December

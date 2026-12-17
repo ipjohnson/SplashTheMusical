@@ -451,9 +451,9 @@ e2e-flowchart-visual-check-should-render-a-diamond-shaped-node-using-shape-confi
 e2e-flowchart-visual-check-should-render-a-rounded-rectangle-and-a-normal-rectangle 5e58291c8e5ca66d 5e58291c8e5ca66d 5e58291c8e5ca66d
 e2e-flowchart-visual-check-should-render-a-stadium-shaped-node 7d061d424c581950 7d061d424c581950 7d061d424c581950
 e2e-flowchart-visual-check-should-render-aws-icons-with-labels-and-rect-elements 51e4def37b966fd4 51e4def37b966fd4 51e4def37b966fd4
-e2e-flowchart-visual-check-should-render-labeled-self-loops b6fabafd354b0935 b6fabafd354b0935 b6fabafd354b0935
+e2e-flowchart-visual-check-should-render-labeled-self-loops 05de00d7282acd0f 05de00d7282acd0f 05de00d7282acd0f
 e2e-flowchart-visual-check-should-render-multiple-aws-icons-with-rect-elements-in-a-flowchart 4aa71d1ca2b90acd 4aa71d1ca2b90acd 4aa71d1ca2b90acd
-e2e-flowchart-visual-check-should-render-self-loops-in-non-tb-directions f7e409a9c3cff60d f7e409a9c3cff60d f7e409a9c3cff60d
+e2e-flowchart-visual-check-should-render-self-loops-in-non-tb-directions 3487d941cd091ced 3487d941cd091ced 3487d941cd091ced
 e2e-flowchart-visual-check-should-render-single-aws-icon-with-rect-elements-without-unintended-opacity 1654fcfa299d713d 1654fcfa299d713d 1654fcfa299d713d
 e2e-flowchart-visual-check-stadium-tall-labels 021fe838dab9fc0e 021fe838dab9fc0e 021fe838dab9fc0e
 e2e-flowchart-visual-check-sub-graphs-and-markdown-strings 9f09e1e46ce7a90a 9f09e1e46ce7a90a 9f09e1e46ce7a90a
@@ -667,7 +667,7 @@ mermaider-compat-flowchart-multiple-edges e1a995637c4af20e e1a995637c4af20e e1a9
 mermaider-compat-flowchart-nested-subgraphs 848a6e2e7111f6fd 848a6e2e7111f6fd 848a6e2e7111f6fd
 mermaider-compat-flowchart-open-ended b22d7fb960ff6465 b22d7fb960ff6465 b22d7fb960ff6465
 mermaider-compat-flowchart-parallel-links 3c09a8f05cefb14d 3c09a8f05cefb14d 3c09a8f05cefb14d
-mermaider-compat-flowchart-self-loop fe08b5b1c7b6a32d fe08b5b1c7b6a32d fe08b5b1c7b6a32d
+mermaider-compat-flowchart-self-loop 0a5c1d1ca2b90acd 0a5c1d1ca2b90acd 0a5c1d1ca2b90acd
 mermaider-compat-flowchart-simple-subgraph 01508885e76ecb37 01508885e76ecb37 01508885e76ecb37
 mermaider-compat-flowchart-single-circle 3d97f655772d78fd 3d97f655772d78fd 3d97f655772d78fd
 mermaider-compat-flowchart-single-diamond 6279bcfa299d713d 6279bcfa299d713d 6279bcfa299d713d
@@ -776,13 +776,13 @@ ms-azure-samples-art-voice-agent-accelerator-5 7942c3d314d258b5 7942c3d314d258b5
 ms-azure-samples-art-voice-agent-accelerator-6 b786ea71af95ef15 b786ea71af95ef15 b786ea71af95ef15
 ms-azure-samples-autoauth-solution-accelerator-1 bdf59f025fc2864e bdf59f025fc2864e bdf59f025fc2864e
 ms-azure-samples-azure-ai-travel-agents-1 484f997fffe09915 484f997fffe09915 484f997fffe09915
-ms-azure-samples-azureml-industry-labs-1 1e20d8c6cf34ac55 1e20d8c6cf34ac55 1e20d8c6cf34ac55
+ms-azure-samples-azureml-industry-labs-1 1af60dfae077902d 1af60dfae077902d 1af60dfae077902d
 ms-azure-samples-chat-with-your-data-solution-accelerator-1 e6e201ba4dfd54ed 479482e756107627 1bda07685b850d56
 ms-azure-samples-chat-with-your-data-solution-accelerator-2 4839f4c6cf34ac55 4839f4c6cf34ac55 4839f4c6cf34ac55
 ms-azure-samples-chat-with-your-data-solution-accelerator-3 faff639b18b63298 f2f82b7dbbf4584a eaeb5aff70b1ac12
 ms-azure-samples-chat-with-your-data-solution-accelerator-4 b675b812f02ce95d b675b812f02ce95d b675b812f02ce95d
 ms-azure-samples-claims-processing-hack-1 572153a9a79dd68d 572153a9a79dd68d 572153a9a79dd68d
-ms-azure-samples-cognitive-services-speech-sdk-1 2dbc603cd5774ae5 2dbc603cd5774ae5 2dbc603cd5774ae5
+ms-azure-samples-cognitive-services-speech-sdk-1 e2affe5425141e3f e2affe5425141e3f e2affe5425141e3f
 ms-azure-samples-cognitive-services-speech-sdk-2 dcb4359593fb7f5a dcb4359593fb7f5a dcb4359593fb7f5a
 ms-azure-samples-durable-task-scheduler-1 3b177209638a5ff3 3b177209638a5ff3 3b177209638a5ff3
 ms-azure-samples-eshoplite-2 4e87ca71af95ef15 4e87ca71af95ef15 4e87ca71af95ef15
@@ -819,7 +819,7 @@ ms-microsoft-agent-learning-1 b9dc0864373facc1 b9dc0864373facc1 b9dc0864373facc1
 ms-microsoft-agentic-journeys-1 e1a487461771f14a cef023589bec0aca cef023589bec0aca
 ms-microsoft-agenticai-design-patterns-5 afbfead7873d4924 afbfead7873d4924 afbfead7873d4924
 ms-microsoft-agenticai-design-patterns-6 dca0912bb7755a68 dca0912bb7755a68 dca0912bb7755a68
-ms-microsoft-agenticai-design-patterns-8 d340b8b94ce726e3 d340b8b94ce726e3 d340b8b94ce726e3
+ms-microsoft-agenticai-design-patterns-8 c09695f65a522831 c09695f65a522831 c09695f65a522831
 ms-microsoft-agentplatformadvisor-1 bf46fd81a942d878 bf46fd81a942d878 bf46fd81a942d878
 ms-microsoft-ai-agent-runbooks-3 381ee8953b0db5bb 381ee8953b0db5bb 381ee8953b0db5bb
 ms-microsoft-ai-agent-runbooks-4 10ebe38135d89521 10ebe38135d89521 10ebe38135d89521
@@ -842,7 +842,7 @@ ms-microsoft-aibast-agents-library-6 50950882fdc8c62b 50950882fdc8c62b 50950882f
 ms-microsoft-aibast-agents-library-7 207346bffc7fdadd 207346bffc7fdadd 207346bffc7fdadd
 ms-microsoft-aibast-agents-library-8 d636e75b9de4fd6f d636e75b9de4fd6f d636e75b9de4fd6f
 ms-microsoft-aici-2 eedbd1641d981755 eedbd1641d981755 eedbd1641d981755
-ms-microsoft-aici-3 b882b54f531d9512 b882b54f531d9512 b882b54f531d9512
+ms-microsoft-aici-3 f209a5224199a2bd f209a5224199a2bd f209a5224199a2bd
 ms-microsoft-amplifier-unified-1 15b112883d2e58a4 15b112883d2e58a4 15b112883d2e58a4
 ms-microsoft-amplifier-unified-2 9a70db98f913583a 9a70db98f913583a 9a70db98f913583a
 ms-microsoft-aspire-samples-1 2dc4bd1ca2b90acd 2dc4bd1ca2b90acd 2dc4bd1ca2b90acd
@@ -938,7 +938,7 @@ ms-microsoft-nvx-2 e215e73a46fd0825 e215e73a46fd0825 e215e73a46fd0825
 ms-microsoft-onnxruntime-2 b3a90eed0c430a9d b3a90eed0c430a9d b3a90eed0c430a9d
 ms-microsoft-onnxruntime-3 31beb30551f98b79 31beb30551f98b79 31beb30551f98b79
 ms-microsoft-openaiworkshop-2 1666ab70990b1b94 1666ab70990b1b94 1666ab70990b1b94
-ms-microsoft-openaiworkshop-4 3cddc9db1af4ea7b 3cddc9db1af4ea7b 3cddc9db1af4ea7b
+ms-microsoft-openaiworkshop-4 fcdf0238c371dc5f fcdf0238c371dc5f fcdf0238c371dc5f
 ms-microsoft-openaiworkshop-5 9454228841434e75 9454228841434e75 9454228841434e75
 ms-microsoft-physical-ai-toolchain-1 2a4326180588e6ad 2a4326180588e6ad 2a4326180588e6ad
 ms-microsoft-physical-ai-toolchain-2 ed5f9c7b95a8a7c1 ed5f9c7b95a8a7c1 ed5f9c7b95a8a7c1

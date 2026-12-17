@@ -152,7 +152,7 @@ public class MockupCorpusTests
 	{
 		var styles = Mockup.Default.ResolveStyles(document);
 		var context = new DiagramRenderContext(styles.Config, "mermaid", TextMeasurer.Default, IconRegistry.Default, [], ResourceLimits.Default);
-		return MockupBoxes.Lines(MockupLayoutStep.Frame(document, new MockupCascade(document), state, context));
+		return MockupBoxes.Lines(MockupLayoutStep.Frame(document, new MockupCascade(document), state, MockupModule.RenderContext(context)));
 	}
 
 	/// <summary>What the first line of STM's boxes that is not Chromium's differs in, or <c>null</c> when every edge is within <see cref="Tolerance"/>.</summary>

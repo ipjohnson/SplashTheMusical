@@ -16,12 +16,24 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// </para>
 /// <para>
 /// A source is a node no edge enters, and an end point is a node no edge leaves, both after the cycle stage turned its
-/// edges and with the skipped edges left out. The research code has no least length of an edge and no pair of nodes
-/// that share a rank, so this stage reads neither.
+/// edges and with the skipped edges left out.
+/// </para>
+/// <para>
+/// The research code has no least length of an edge and no pair of nodes that share a rank. Here the longest path steps
+/// an edge's least length, or one rank for a length under one, and a source moves to the nearest rank its edges'
+/// lengths allow, which is the longest path of Sugiyama, Tagawa and Toda with weights, as Gansner, Koutsofios, North and
+/// Vo, 1993, write an edge's least length. A class of <see cref="DreadScratch.NodeClass"/> is ranked as one node and its
+/// nodes share its rank, and a node of a class of two or more keeps that rank when the end points of its band move. A
+/// step is held under <see cref="MostRank"/>, so no length overflows a rank, and a graph whose ranks would need more
+/// items than its bound is refused by <see cref="DreadItems"/>. These are our own. A graph with lengths of one and no
+/// pair gets the research code's ranks.
 /// </para>
 /// </remarks>
 internal static class DreadRanks
 {
+	/// <summary>The most rank a step of the longest path reaches, so a sum of lengths does not overflow.</summary>
+	private const int MostRank = 1 << 29;
+
 	public static void Run(DreadInput input, DreadScratch scratch)
 	{
 		var n = input.NodeCount;
@@ -44,6 +56,8 @@ internal static class DreadRanks
 		var head = scratch.EdgeHead;
 		var indeg = scratch.InDegree;
 		var waiting = scratch.Waiting;
+		var cls = scratch.NodeClass;
+		var classNext = scratch.ClassNext;
 		Array.Clear(rank, 0, n);
 		Array.Clear(indeg, 0, n);
 		Array.Clear(tailStart, 0, n + 1);
@@ -53,7 +67,7 @@ internal static class DreadRanks
 			if (!scratch.EdgeSkipped[e])
 			{
 				tailStart[scratch.EdgeTail[e] + 1]++;
-				indeg[head[e]]++;
+				indeg[cls[head[e]]]++;
 			}
 		}
 
@@ -73,14 +87,15 @@ internal static class DreadRanks
 			}
 		}
 
-		// The longest path from a source, with the sources queued in declared order.
+		// The longest path from a source, with the sources queued in declared order. A class is queued as its first node,
+		// and leaves by the edges of each of its nodes.
 		Array.Copy(indeg, waiting, n);
 		var queue = scratch.Queue;
 		var queued = 0;
 		for (var i = 0; i < n; i++)
 		{
 			var v = scratch.NodeOrder[i];
-			if (waiting[v] == 0)
+			if (cls[v] == v && waiting[v] == 0)
 			{
 				queue[queued++] = v;
 			}
@@ -88,33 +103,49 @@ internal static class DreadRanks
 
 		for (var taken = 0; taken < queued; taken++)
 		{
-			scratch.Check.Tick();
-			var v = queue[taken];
-			for (var t = tailStart[v]; t < tailStart[v + 1]; t++)
+			var c = queue[taken];
+			for (var u = c; u >= 0; u = classNext[u])
 			{
-				var w = head[tailEdges[t]];
-				rank[w] = Math.Max(rank[w], rank[v] + 1);
-				if (--waiting[w] == 0)
+				scratch.Check.Tick();
+				for (var t = tailStart[u]; t < tailStart[u + 1]; t++)
 				{
-					queue[queued++] = w;
+					var e = tailEdges[t];
+					var w = cls[head[e]];
+					rank[w] = Math.Max(rank[w], Step(rank[c], Length(input, e)));
+					if (--waiting[w] == 0)
+					{
+						queue[queued++] = w;
+					}
 				}
 			}
 		}
 
+		Spread(scratch, n);
 		for (var v = 0; v < n; v++)
 		{
 			scratch.Check.Tick();
-			if (indeg[v] == 0 && tailStart[v + 1] > tailStart[v])
+			if (cls[v] != v || indeg[v] != 0)
 			{
-				var nearest = int.MaxValue;
-				for (var t = tailStart[v]; t < tailStart[v + 1]; t++)
-				{
-					nearest = Math.Min(nearest, rank[head[tailEdges[t]]]);
-				}
+				continue;
+			}
 
-				rank[v] = nearest - 1;
+			var nearest = int.MaxValue;
+			for (var u = v; u >= 0; u = classNext[u])
+			{
+				for (var t = tailStart[u]; t < tailStart[u + 1]; t++)
+				{
+					var e = tailEdges[t];
+					nearest = Math.Min(nearest, rank[head[e]] - Length(input, e));
+				}
+			}
+
+			if (nearest != int.MaxValue)
+			{
+				rank[v] = nearest;
 			}
 		}
+
+		Spread(scratch, n);
 
 		// The end points of an outermost band share the last rank of any of them, as the research code's bands, which are
 		// the outermost groups, do.
@@ -124,7 +155,7 @@ internal static class DreadRanks
 		{
 			scratch.Check.Tick();
 			var b = DreadBands.Outermost(scratch, scratch.NodeBand[v]);
-			if (b >= 0 && tailStart[v + 1] == tailStart[v])
+			if (b >= 0 && tailStart[v + 1] == tailStart[v] && Alone(scratch, v))
 			{
 				sinkRank[b] = Math.Max(sinkRank[b], rank[v]);
 			}
@@ -134,7 +165,7 @@ internal static class DreadRanks
 		{
 			scratch.Check.Tick();
 			var b = DreadBands.Outermost(scratch, scratch.NodeBand[v]);
-			if (b >= 0 && tailStart[v + 1] == tailStart[v])
+			if (b >= 0 && tailStart[v + 1] == tailStart[v] && Alone(scratch, v))
 			{
 				rank[v] = sinkRank[b];
 			}
@@ -175,4 +206,25 @@ internal static class DreadRanks
 			}
 		}
 	}
+
+	/// <summary>The ranks edge <paramref name="e"/> spans at least: its least length, and one for a length under one.</summary>
+	private static int Length(DreadInput input, int e) => Math.Min(Math.Max(1, input.EdgeMinLength[e]), MostRank);
+
+	/// <summary><paramref name="rank"/> and <paramref name="length"/> more, held under <see cref="MostRank"/>.</summary>
+	private static int Step(int rank, int length) => rank > MostRank - length ? MostRank : rank + length;
+
+	/// <summary>Gives each node the rank of its class's first node.</summary>
+	private static void Spread(DreadScratch scratch, int n)
+	{
+		var rank = scratch.NodeRank;
+		var cls = scratch.NodeClass;
+		for (var v = 0; v < n; v++)
+		{
+			scratch.Check.Tick();
+			rank[v] = rank[cls[v]];
+		}
+	}
+
+	/// <summary>Whether node <paramref name="v"/> is the only node of its class.</summary>
+	private static bool Alone(DreadScratch scratch, int v) => scratch.NodeClass[v] == v && scratch.ClassNext[v] < 0;
 }

@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using SplashTheMusical;
 using SplashTheMusical.Layout.Sugiyama;
 using SplashTheMusical.Looks;
+using SplashTheMusical.Raster;
 
 var services = new ServiceCollection();
 // A host's own style cache, here one that keeps up to 16 entries of diagrams with config of their own.
@@ -131,6 +132,20 @@ catch (OperationCanceledException)
 	if (passed != drawn)
 	{
 		Console.Error.WriteLine("The look passed on the render drew otherwise than the same look named.");
+		return 1;
+	}
+}
+
+// The flowchart as a PNG with SplashTheMusical.Raster, as docs/raster.md shows, without fonts, so its text is drawn in a
+// system font.
+{
+	var flat = Mermaid.Default.RenderSvg(source, new RenderOptions { Output = SvgOutput.Attributes });
+	byte[] png = RasterImage.Png(flat, new RasterOptions { Scale = 1 });
+
+	ReadOnlySpan<byte> signature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+	if (!png.AsSpan().StartsWith(signature) || png.Length < 1000)
+	{
+		Console.Error.WriteLine("RasterImage.Png drew no PNG of the flowchart.");
 		return 1;
 	}
 }

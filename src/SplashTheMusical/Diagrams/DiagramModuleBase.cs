@@ -10,7 +10,7 @@ namespace SplashTheMusical.Diagrams;
 /// for animations, styles and strict styling. A module that overrides none of them answers with their defaults, which
 /// play no animation block, add no rules and drop no styling.
 /// </summary>
-public abstract class DiagramModuleBase : IDiagramModule
+public abstract class DiagramModuleBase : IDiagramModule, IDiagramStyleRules
 {
 	public abstract string DiagramType { get; }
 
@@ -89,6 +89,8 @@ public abstract class DiagramModuleBase : IDiagramModule
 	/// selector names the SVG's id with <see cref="CssSelector.SvgId"/>.
 	/// </summary>
 	internal virtual IReadOnlyList<CssRule> StyleRules(MermaidConfig config) => [];
+
+	IReadOnlyList<CssRule> IDiagramStyleRules.StyleRules(MermaidConfig config) => StyleRules(config);
 
 	/// <summary>
 	/// The document without the styling <paramref name="styler"/> drops, for <see cref="StrictStyling"/>, with each

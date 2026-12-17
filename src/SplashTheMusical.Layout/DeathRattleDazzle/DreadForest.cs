@@ -17,7 +17,9 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// The research code keeps lists, a dictionary and a set. Here each is a flat array, which a <see cref="DreadScratch"/>
 /// keeps from one layout to the next. The kinds come in the research code's order of tests: groups first, then the
 /// first edge in the graph's order that is a self loop or repeats a pair, then a cycle, then a component that runs
-/// neither way. A component that runs both ways, as a path does, runs outward.
+/// neither way. A component that runs both ways, as a path does, runs outward. A same-rank pair, an edge of a least
+/// length over one rank and a label at an edge's head or tail come after the groups, because the tree path keeps none
+/// of them, and those tests are our own.
 /// </para>
 /// </remarks>
 internal sealed class DreadForest
@@ -82,6 +84,22 @@ internal sealed class DreadForest
 		if (input.SameRankCount > 0)
 		{
 			return DreadForestKind.SameRank;
+		}
+
+		for (var e = 0; e < m; e++)
+		{
+			if (input.EdgeMinLength[e] > 1)
+			{
+				return DreadForestKind.LeastLength;
+			}
+		}
+
+		for (var e = 0; e < m; e++)
+		{
+			if (input.LabelShown[e * DreadInput.LabelSlots + DreadInput.HeadLabel] || input.LabelShown[e * DreadInput.LabelSlots + DreadInput.TailLabel])
+			{
+				return DreadForestKind.EndLabels;
+			}
 		}
 
 		Room(n, m);

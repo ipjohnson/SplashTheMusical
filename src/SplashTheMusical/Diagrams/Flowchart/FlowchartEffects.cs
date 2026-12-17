@@ -11,12 +11,6 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 /// </summary>
 internal static class FlowchartEffects
 {
-	/// <summary>The suffix of the sheen gradient's id, after the SVG's id.</summary>
-	public const string SheenSuffix = "-stm-sheen";
-
-	/// <summary>The class of the group of a node's sheen, which <see cref="MermaidStylesheet.LookSheen"/> paints.</summary>
-	public const string SheenClass = "stm-sheen";
-
 	/// <summary>The class of the group of a node's shadow.</summary>
 	public const string ShadowClass = "stm-shadow";
 
@@ -33,7 +27,7 @@ internal static class FlowchartEffects
 	public static void WriteSheenGradient(SvgWriter svg, string svgId, LookSheen sheen)
 	{
 		svg.StartElement("linearGradient");
-		svg.WriteAttribute("id", svgId + SheenSuffix);
+		svg.WriteAttribute("id", svgId + MermaidStylesheet.SheenSuffix);
 		svg.WriteAttribute("gradientUnits", "objectBoundingBox");
 		svg.WriteAttribute("x1", "0%");
 		svg.WriteAttribute("y1", "0%");
@@ -293,8 +287,8 @@ internal static class FlowchartEffects
 		}
 
 		svg.StartElement("g");
-		svg.WriteAttribute("class", SheenClass);
-		var fill = $"url(#{svgId}{SheenSuffix})";
+		svg.WriteAttribute("class", MermaidStylesheet.SheenClass);
+		var fill = $"url(#{svgId}{MermaidStylesheet.SheenSuffix})";
 		foreach (var element in outlines)
 		{
 			WriteCopy(svg, element, style.CornerRadius, fill, null, 0, 1);
@@ -315,8 +309,8 @@ internal static class FlowchartEffects
 	{
 		var rect = new ShapeElement { Kind = ShapeElementKind.Rect, X = x, Y = y, Width = width, Height = height, Rx = radius, Ry = radius };
 		svg.StartElement("g");
-		svg.WriteAttribute("class", SheenClass);
-		WriteCopy(svg, rect, null, $"url(#{svgId}{SheenSuffix})", null, 0, 1);
+		svg.WriteAttribute("class", MermaidStylesheet.SheenClass);
+		WriteCopy(svg, rect, null, $"url(#{svgId}{MermaidStylesheet.SheenSuffix})", null, 0, 1);
 		svg.EndElement();
 	}
 
