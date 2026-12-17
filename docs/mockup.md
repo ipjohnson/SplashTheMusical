@@ -72,7 +72,7 @@ as SVG, in both SVG outputs and in every look.
 
 ## Decisions
 
-The owner's decisions are quoted as the owner gave them on Dec 16, 2026, with the time in UTC, and the name on
+The owner's decisions are quoted as the owner gave them on Dec 16, 2026, with the time in UTC, and the two names on
 Dec 17. The others are this document's, and a review of it can change any of them.
 
 | # | Decision | Choice | Whose |
@@ -99,6 +99,7 @@ Dec 17. The others are this document's, and a review of it can change any of the
 | 20 | Where the type's code lives | In the core, in a folder of its own outside `Diagrams`, with a module that `Mermaid.CoreModules` does not list | This document's. The animation's hooks on `DiagramModuleBase` and `DiagramRenderContext` are internal, so a module in another project cannot animate |
 | 21 | A dimmed layer | An element of its own, `.overlay`, which holds the dialog | This document's. A box paints only its own area, and the subset has no shadow spread and no pseudo-element |
 | 22 | The file extension | `.mockup` | This document's. It is the type's name, and `.proto`, the placeholder before it, is Protocol Buffers' |
+| 23 | The engine's code name | PickwickTriplets, with the class prefix `Pwt` | The owner's, Dec 17: the name at 00:22, chosen from four on a card, and the prefix after it, as "PwtBox PwtFlex PwtTable". `config.layout` stays `mockup`, as decision 2 has it |
 
 ## An example
 
@@ -691,6 +692,10 @@ plans.mockup:31:11: warning: the text 'Delete version 1' is 148 px wide in a box
 
 `config.layout` is `mockup`, an engine in `SplashTheMusical.Layout` that lays out a tree of boxes. It is not an
 `ILayoutEngine`, which takes a `LayoutGraph` of nodes, groups and edges.
+
+The engine's code is named PickwickTriplets. It is the folder `src/SplashTheMusical.Layout/PickwickTriplets`, beside
+`DeathRattleDazzle`, and its classes start with `Pwt`, such as `PwtBox`, `PwtFlex` and `PwtTable`, as that engine's
+start with `Dread`. A source still writes `mockup`.
 
 - **It implements CSS's flex layout algorithm and the table rules above**, and nothing else of CSS layout.
 - **Its oracle is Chromium.** Each corpus case is the same tree and styles as an HTML page, and the comparison is of
