@@ -699,6 +699,10 @@ mockup comes from STM, in three forms:
 - **A reference of one page.** `stm mockup --reference` prints the tags, the attributes, the selectors, the
   properties with their values and the preset's classes. It is written from the tables the parser reads, so it
   cannot allow what the parser refuses. A host puts it in the agent's instructions.
+  It also says what an agent cannot see in a table of properties, which four agents in a trial each asked for:
+  the default font size, line height and colour of each tag, the default size of an icon and of a control, what an
+  absolutely positioned box is placed against, whether a text wraps and what an ellipsis needs, and one worked
+  example of an icon beside a label.
 - **The project's components.** `stm` lists a library's components and their props, as [Libraries](#libraries)
   gives.
 - **Problems that say what to write.** `stm mockup --check` prints each problem as `stm animate --check` does. An
