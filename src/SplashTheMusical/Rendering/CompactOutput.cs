@@ -13,7 +13,7 @@ namespace SplashTheMusical.Rendering;
 /// the render's output without the ranges of definitions nothing names and of empty groups.
 /// </summary>
 /// <remarks>
-/// A <see cref="RenderScratch"/> keeps one for the next render, which reuses its buffers.
+/// An <see cref="SvgScratch"/> keeps one for the next render, which reuses its buffers.
 /// docs/looks-and-svg-writers.md records what it leaves out and why the picture stays the same.
 /// </remarks>
 internal sealed class CompactOutput

@@ -504,6 +504,10 @@ run = "bash tools/swim/check.sh PickwickTriplets"
 description = "Fetch InauguralSwim at the commit of tools/swim/commit.txt and run swim check on the units of tools/swim/mockup.swim.json, the mockup type and the code it reaches, failing on any problem"
 run = "bash tools/swim/check.sh Mockup"
 
+[tasks.swim-mockup-core]
+description = "Fetch InauguralSwim at the commit of tools/swim/commit.txt and run swim check on tools/swim/mockup-core.swim.json, the mockup type with the core code it reaches, printing what swim refuses there and failing only when a unit does not compile"
+run = "bash tools/swim/check.sh MockupCore refusals"
+
 [tasks.mockup-oracle]
 description = "Write Chromium's boxes of every case of corpus/mockup, from the HTML page STM writes of each, and Chromium's picture beside STM's as PNGs in .artifacts/mockup/screenshots"
 env = { STM_MOCKUP_PAGES = ".artifacts/mockup/pages" }

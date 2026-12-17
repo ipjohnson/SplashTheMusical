@@ -54,6 +54,9 @@ public sealed class DiagramParseContext
 
 	public IReadOnlyList<MermaidDiagnostic> Diagnostics => _diagnostics;
 
+	/// <summary>The list <see cref="Diagnostics"/> reads, for a parser that takes a context of its own.</summary>
+	internal List<MermaidDiagnostic> DiagnosticList => _diagnostics;
+
 	public void Add(MermaidDiagnostic diagnostic) => _diagnostics.Add(diagnostic);
 
 	/// <summary>Adds an error at a 1-based line and column.</summary>
