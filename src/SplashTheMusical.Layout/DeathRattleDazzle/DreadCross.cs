@@ -3,7 +3,8 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// <summary>
 /// The layered path's cross coordinates: where each item lies across its rank. Each rank is stacked, each band is
 /// pushed on until its borders line up across its ranks, and then each item slides toward the median of what it joins,
-/// as far as its neighbours leave room, while the dummies of one long edge move to one line together.
+/// as far as its neighbours leave room, while the dummies of one long edge move to one line together. A band inside a
+/// band lies between its parent's borders, so its parent's frame holds its own.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -27,7 +28,7 @@ internal static class DreadCross
 	private const double BandGap = 30;
 
 	/// <summary>The gap inside a band, between a border and the band's own items.</summary>
-	private const double BorderGap = 4;
+	public const double BorderGap = 4;
 
 	/// <summary>The gap between a dummy and a node.</summary>
 	private const double DummyGap = 22;
@@ -49,10 +50,21 @@ internal static class DreadCross
 			}
 		}
 
-		for (var round = 0; round < 50; round++)
+		// A round that moves no border leaves every later round nothing to move. Nested bands may need more rounds than
+		// the research code's 50, one for each border a push passes on to.
+		var rounds = Math.Max(50, 2 * scratch.BandCount + 2);
+		for (var round = 0; round < rounds; round++)
 		{
-			Align(scratch, scratch.BorderTop);
-			Align(scratch, scratch.BorderBottom);
+			var moved = Align(scratch, scratch.BorderTop);
+			if (Align(scratch, scratch.BorderBottom))
+			{
+				moved = true;
+			}
+
+			if (!moved)
+			{
+				break;
+			}
 		}
 
 		var most = 0;
@@ -104,10 +116,11 @@ internal static class DreadCross
 
 	/// <summary>
 	/// Pushes each band's border of <paramref name="border"/>, and everything after it in its rank, on to the furthest
-	/// place that border has in any of the band's ranks.
+	/// place that border has in any of the band's ranks, and gives whether it pushed any.
 	/// </summary>
-	private static void Align(DreadScratch scratch, int[] border)
+	private static bool Align(DreadScratch scratch, int[] border)
 	{
+		var moved = false;
 		var bands = scratch.BandCount;
 		var start = scratch.ItemStart;
 		for (var b = 0; b < bands; b++)
@@ -124,6 +137,7 @@ internal static class DreadCross
 				var delta = line - start[item];
 				if (delta > 1e-9)
 				{
+					moved = true;
 					for (var x = scratch.RankStart[r] + scratch.ItemPlace[item]; x < scratch.RankStart[r + 1]; x++)
 					{
 						start[scratch.RankItems[x]] += delta;
@@ -131,6 +145,8 @@ internal static class DreadCross
 				}
 			}
 		}
+
+		return moved;
 	}
 
 	/// <summary>

@@ -1,9 +1,10 @@
 namespace SplashTheMusical.Layout.DeathRattleDazzle;
 
 /// <summary>
-/// The blocks the order search moves. Each rank has a top list of blocks, each a loose item or the band of a group, and
-/// each band has a list of its own items in each rank it spans. A rank's order is its top list with each band laid out
-/// as its top border, its own items and its bottom border, so nothing foreign lies inside a group's frame.
+/// The blocks the order search moves. Each rank has a top list of blocks, each a loose item or the band of an outermost
+/// group, and each band has a list of its own items and the bands of its groups in each rank it spans. A rank's order is
+/// its top list with each band laid out as its top border, its list and its bottom border, so nothing foreign lies
+/// inside a group's frame.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -12,7 +13,8 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// being the least key of its nodes, and a band's list by item key, each with ties broken by the block's number. A band
 /// that moves as one block follows the idea of compound graph layout, such as Sander, "Layout of compound directed
 /// graphs", 1996, and not that paper's method. The research code cites the paper from memory, and the citation should
-/// be checked before it is relied on. The lists and the start order are the research code's own.
+/// be checked before it is relied on. The lists and the start order are the research code's own. A band as a block of
+/// its parent band's list, at every depth, is our own, and gives the research code's lists when no group is nested.
 /// </para>
 /// <para>
 /// The research code keeps a list per rank and per rank and group, and a flattened list per rank. Here every list is a
@@ -71,7 +73,7 @@ internal static class DreadBlocks
 			{
 				if (Spans(scratch, b, r))
 				{
-					listStart[scratch.TopList[r] + 1]++;
+					listStart[ParentList(scratch, b, r) + 1]++;
 				}
 			}
 		}
@@ -99,7 +101,7 @@ internal static class DreadBlocks
 			{
 				if (Spans(scratch, b, r))
 				{
-					blocks[listStart[scratch.TopList[r]]++] = -(b + 1);
+					blocks[listStart[ParentList(scratch, b, r)]++] = -(b + 1);
 				}
 			}
 		}
@@ -135,6 +137,9 @@ internal static class DreadBlocks
 			Array.Copy(scratch.SortBlocks, 0, blocks, start, count);
 		}
 
+		scratch.FlattenList = DreadScratch.Ints(scratch.FlattenList, bands + 1);
+		scratch.FlattenAt = DreadScratch.Ints(scratch.FlattenAt, bands + 1);
+		scratch.FlattenSlot = DreadScratch.Ints(scratch.FlattenSlot, bands + 1);
 		SegmentsOfRanks(scratch);
 		scratch.RankStart = DreadScratch.Ints(scratch.RankStart, ranks + 1);
 		scratch.RankItems = DreadScratch.Ints(scratch.RankItems, items);
@@ -157,33 +162,9 @@ internal static class DreadBlocks
 	/// <summary>Writes the items of rank <paramref name="r"/> in the order of its lists, and their places.</summary>
 	public static void FlattenRank(DreadScratch scratch, int r)
 	{
-		var blocks = scratch.Blocks;
-		var listStart = scratch.ListStart;
 		var rankItems = scratch.RankItems;
-		var bands = scratch.BandCount;
 		var first = scratch.RankStart[r];
-		var at = first;
-		var top = scratch.TopList[r];
-		for (var x = listStart[top]; x < listStart[top + 1]; x++)
-		{
-			var block = blocks[x];
-			if (block >= 0)
-			{
-				rankItems[at++] = block;
-				continue;
-			}
-
-			var slot = r * bands - block - 1;
-			var inner = scratch.InnerList[slot];
-			rankItems[at++] = scratch.BorderTop[slot];
-			for (var y = listStart[inner]; y < listStart[inner + 1]; y++)
-			{
-				rankItems[at++] = blocks[y];
-			}
-
-			rankItems[at++] = scratch.BorderBottom[slot];
-		}
-
+		var at = Lay(scratch, scratch.TopList[r], -1, r, rankItems, first);
 		for (var i = first; i < at; i++)
 		{
 			scratch.ItemPlace[rankItems[i]] = i - first;
@@ -200,7 +181,7 @@ internal static class DreadBlocks
 
 	/// <summary>
 	/// Writes the items of <paramref name="block"/> of rank <paramref name="r"/> to <paramref name="into"/> and gives
-	/// their count: the item itself, or a band's top border, its own items and its bottom border.
+	/// their count: the item itself, or a band's top border, its own items and bands and its bottom border.
 	/// </summary>
 	public static int ItemsOf(DreadScratch scratch, int block, int r, int[] into)
 	{
@@ -211,16 +192,7 @@ internal static class DreadBlocks
 		}
 
 		var slot = r * scratch.BandCount - block - 1;
-		var inner = scratch.InnerList[slot];
-		var count = 0;
-		into[count++] = scratch.BorderTop[slot];
-		for (var y = scratch.ListStart[inner]; y < scratch.ListStart[inner + 1]; y++)
-		{
-			into[count++] = scratch.Blocks[y];
-		}
-
-		into[count++] = scratch.BorderBottom[slot];
-		return count;
+		return Lay(scratch, scratch.InnerList[slot], slot, r, into, 0);
 	}
 
 	/// <summary>The list that holds item <paramref name="item"/>, which is not a border item.</summary>
@@ -285,6 +257,69 @@ internal static class DreadBlocks
 		}
 
 		start[0] = 0;
+	}
+
+	/// <summary>
+	/// Writes the items of <paramref name="list"/> of rank <paramref name="r"/> to <paramref name="into"/> from
+	/// <paramref name="at"/>, each band's between its borders, and gives where they end. When <paramref name="slot"/> is
+	/// a band's slot, the list is that band's and its borders are written around it. The bands within bands are walked
+	/// with a stack, so a deep nesting needs no deep call.
+	/// </summary>
+	private static int Lay(DreadScratch scratch, int list, int slot, int r, int[] into, int at)
+	{
+		var blocks = scratch.Blocks;
+		var listStart = scratch.ListStart;
+		var lists = scratch.FlattenList;
+		var places = scratch.FlattenAt;
+		var slots = scratch.FlattenSlot;
+		var bands = scratch.BandCount;
+		if (slot >= 0)
+		{
+			into[at++] = scratch.BorderTop[slot];
+		}
+
+		var depth = 0;
+		lists[0] = list;
+		places[0] = listStart[list];
+		slots[0] = slot;
+		while (depth >= 0)
+		{
+			var x = places[depth];
+			if (x == listStart[lists[depth] + 1])
+			{
+				if (slots[depth] >= 0)
+				{
+					into[at++] = scratch.BorderBottom[slots[depth]];
+				}
+
+				depth--;
+				continue;
+			}
+
+			places[depth] = x + 1;
+			var block = blocks[x];
+			if (block >= 0)
+			{
+				into[at++] = block;
+				continue;
+			}
+
+			var inner = r * bands - block - 1;
+			into[at++] = scratch.BorderTop[inner];
+			depth++;
+			lists[depth] = scratch.InnerList[inner];
+			places[depth] = listStart[lists[depth]];
+			slots[depth] = inner;
+		}
+
+		return at;
+	}
+
+	/// <summary>The list that holds the block of band <paramref name="b"/> in rank <paramref name="r"/>: its parent's, or the rank's top list.</summary>
+	private static int ParentList(DreadScratch scratch, int b, int r)
+	{
+		var parent = scratch.BandParent[b];
+		return parent >= 0 ? scratch.InnerList[r * scratch.BandCount + parent] : scratch.TopList[r];
 	}
 
 	private static bool IsBorder(DreadScratch scratch, int item) =>

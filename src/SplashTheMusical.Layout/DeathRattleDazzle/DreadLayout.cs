@@ -12,11 +12,11 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// the plan's design for the engine, and our own. No paper is behind it.
 /// </para>
 /// <para>
-/// Three kinds of graph the research code does not take go to the layered path, and get what the research code's
-/// layered path draws of them until a later phase draws them in full. A self loop gets no route. An edge that ends on a
-/// group gets no route, as the research code leaves such an edge out of its data. A nested group is laid out as part
-/// of its outermost group, which alone gets a frame. A pair of nodes that must share a rank, which the research code
-/// has no case of, goes to the layered path, which does not yet hold the pair to one rank.
+/// Kinds of graph the research code does not take go to the layered path. A nested group gets a frame of its own inside
+/// its parent's, and a group with no node a frame of its title's size, as <see cref="DreadBands"/> says. A self loop
+/// gets no route, and nor does an edge that ends on a group, as the research code leaves such an edge out of its data,
+/// until a later phase draws them. A pair of nodes that must share a rank, which the research code has no case of, goes
+/// to the layered path, which does not yet hold the pair to one rank.
 /// </para>
 /// </remarks>
 internal static class DreadLayout

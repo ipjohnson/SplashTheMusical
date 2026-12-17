@@ -15,9 +15,10 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// crowded graph gives them <see cref="DreadOptions.CrowdedSlideWork"/> of work, as the research code does.
 /// </para>
 /// <para>
-/// What it does not do, as the research code does not: frames for nested groups, room for labels in a top-to-bottom
-/// graph with wide text, self loops, edges that end on a group, and node outlines other than the box. A self loop and an
-/// edge that ends on a group get no route. #824 records that the research code draws a label touching something in
+/// It frames every group, at every depth, which the research code does not: <see cref="DreadBands"/> says how. What it
+/// does not do, as the research code does not: room for labels in a top-to-bottom graph with wide text, self loops,
+/// edges that end on a group, and node outlines other than the box. A self loop and an edge that ends on a group get no
+/// route. #824 records that the research code draws a label touching something in
 /// about 3% of diagrams, and two traces on one line in about 0.3%.
 /// </para>
 /// </remarks>
@@ -34,12 +35,13 @@ internal static class DreadLayered
 		options.Validate();
 
 		var result = scratch.Start(input);
+		DreadBands.Run(input, scratch);
 		if (input.NodeCount == 0)
 		{
+			DreadRoutes.Empties(input, scratch, result);
 			return result;
 		}
 
-		DreadBands.Run(input, scratch);
 		DreadCycles.Run(input, scratch);
 		DreadRanks.Run(input, scratch);
 		DreadItems.Run(input, scratch);

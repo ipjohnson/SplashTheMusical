@@ -14,8 +14,34 @@ namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 /// </summary>
 public class DreadOrderTests
 {
-	/// <summary>The graphs whose research text <see cref="DreadOrderResearch"/> holds.</summary>
-	public static IEnumerable<string> Cases() => DreadOrderResearch.Names;
+	/// <summary>
+	/// The graphs whose research text <see cref="DreadOrderResearch"/> holds, but for those with a group inside a group,
+	/// which the stage lays out as a band of its own where the research code does not.
+	/// </summary>
+	public static IEnumerable<string> Cases()
+	{
+		foreach (var name in DreadOrderResearch.Names)
+		{
+			if (!Nested(Parse(DreadOrderSpecs.Of(name)).Input))
+			{
+				yield return name;
+			}
+		}
+	}
+
+	/// <summary>Whether a group of <paramref name="input"/> lies inside another.</summary>
+	internal static bool Nested(DreadInput input)
+	{
+		for (var g = 0; g < input.GroupCount; g++)
+		{
+			if (input.GroupParent[g] >= 0)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
 
 	[VerifyTest]
 	[RowSource(nameof(Cases))]

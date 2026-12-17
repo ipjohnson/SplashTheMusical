@@ -2,7 +2,8 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 
 /// <summary>
 /// The layered path's rank stage: the longest path from a source, then each source moves next to its nearest target,
-/// and the end points of a band share the band's last rank. It also gives each band its first and last rank and its key.
+/// and the end points of an outermost band share the band's last rank. It also gives each band its first and last rank
+/// and its key, from every node it holds at any depth.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -110,12 +111,13 @@ internal static class DreadRanks
 			}
 		}
 
-		// The end points of a band share the last rank of any of them.
+		// The end points of an outermost band share the last rank of any of them, as the research code's bands, which are
+		// the outermost groups, do.
 		var sinkRank = scratch.BandSinkRank;
 		Array.Fill(sinkRank, int.MinValue, 0, bands);
 		for (var v = 0; v < n; v++)
 		{
-			var b = scratch.NodeBand[v];
+			var b = DreadBands.Outermost(scratch, scratch.NodeBand[v]);
 			if (b >= 0 && tailStart[v + 1] == tailStart[v])
 			{
 				sinkRank[b] = Math.Max(sinkRank[b], rank[v]);
@@ -124,7 +126,7 @@ internal static class DreadRanks
 
 		for (var v = 0; v < n; v++)
 		{
-			var b = scratch.NodeBand[v];
+			var b = DreadBands.Outermost(scratch, scratch.NodeBand[v]);
 			if (b >= 0 && tailStart[v + 1] == tailStart[v])
 			{
 				rank[v] = sinkRank[b];
@@ -154,8 +156,7 @@ internal static class DreadRanks
 		Array.Fill(key, double.MaxValue, 0, bands);
 		for (var v = 0; v < n; v++)
 		{
-			var b = scratch.NodeBand[v];
-			if (b >= 0)
+			for (var b = scratch.NodeBand[v]; b >= 0; b = scratch.BandParent[b])
 			{
 				first[b] = Math.Min(first[b], rank[v]);
 				last[b] = Math.Max(last[b], rank[v]);

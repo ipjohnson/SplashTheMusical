@@ -66,7 +66,7 @@ internal static class DreadSlides
 		scratch.SlideWork = 0;
 		scratch.SlideMoves = 0;
 		var n = input.NodeCount;
-		var frames = scratch.BandCount;
+		var frames = input.GroupCount;
 		var limit = workLimit > 0 ? workLimit : options.WorkLimit;
 
 		var routes = 0;
@@ -100,12 +100,11 @@ internal static class DreadSlides
 		// The frames each node lies in, so a trace is kept out of a frame it neither starts nor ends in.
 		for (var v = 0; v < n; v++)
 		{
-			for (var f = 0; f < frames; f++)
+			for (var g = 0; g < frames; g++)
 			{
-				var g = scratch.BandGroup[f];
 				var x = result.NodeX[v];
 				var y = result.NodeY[v];
-				scratch.SlideInFrame[v * frames + f] = x > result.GroupLeft[g] && x < result.GroupLeft[g] + result.GroupWidth[g]
+				scratch.SlideInFrame[v * frames + g] = x > result.GroupLeft[g] && x < result.GroupLeft[g] + result.GroupWidth[g]
 					&& y > result.GroupTop[g] && y < result.GroupTop[g] + result.GroupHeight[g];
 			}
 		}
@@ -323,11 +322,10 @@ internal static class DreadSlides
 			}
 		}
 
-		var frames = scratch.BandCount;
-		for (var f = 0; f < frames; f++)
+		var frames = input.GroupCount;
+		for (var g = 0; g < frames; g++)
 		{
-			var g = scratch.BandGroup[f];
-			if (!scratch.SlideInFrame[from * frames + f] && !scratch.SlideInFrame[to * frames + f]
+			if (result.GroupFramed[g] && !scratch.SlideInFrame[from * frames + g] && !scratch.SlideInFrame[to * frames + g]
 				&& HitsBox(ax, ay, bx, by, result.GroupLeft[g] + result.GroupWidth[g] / 2, result.GroupTop[g] + result.GroupHeight[g] / 2, result.GroupWidth[g], result.GroupHeight[g], 0))
 			{
 				return false;
@@ -438,6 +436,8 @@ internal static class DreadSlides
 	/// <summary>
 	/// Writes the <paramref name="count"/> points of <paramref name="points"/> to <paramref name="into"/> without a point
 	/// on the one before it, and with a point in line with the two before it in that one's place, and gives their count.
+	/// Every point it keeps but the ends turns. The research code checks a point only once, so a slide that runs a trace
+	/// back over itself can leave a point that does not turn, which a later slide moves sideways into a slanted segment.
 	/// </summary>
 	private static int Simplify(double[] points, int count, double[] into)
 	{
@@ -446,23 +446,38 @@ internal static class DreadSlides
 		{
 			var x = points[2 * i];
 			var y = points[2 * i + 1];
-			if (kept > 0 && Math.Abs(into[2 * kept - 2] - x) < Eps && Math.Abs(into[2 * kept - 1] - y) < Eps)
-			{
-				continue;
-			}
 
-			if (kept > 1)
+			// A point in line with the last two takes the last one's place, which may leave the last on the one before
+			// or in line with the two before, so the check runs again until the last point turns.
+			var same = false;
+			while (kept > 0)
 			{
+				if (Math.Abs(into[2 * kept - 2] - x) < Eps && Math.Abs(into[2 * kept - 1] - y) < Eps)
+				{
+					same = true;
+					break;
+				}
+
+				if (kept < 2)
+				{
+					break;
+				}
+
 				var ax = into[2 * kept - 4];
 				var ay = into[2 * kept - 3];
 				var bx = into[2 * kept - 2];
 				var by = into[2 * kept - 1];
-				if ((Math.Abs(ax - bx) < Eps && Math.Abs(bx - x) < Eps) || (Math.Abs(ay - by) < Eps && Math.Abs(by - y) < Eps))
+				if (!(Math.Abs(ax - bx) < Eps && Math.Abs(bx - x) < Eps) && !(Math.Abs(ay - by) < Eps && Math.Abs(by - y) < Eps))
 				{
-					into[2 * kept - 2] = x;
-					into[2 * kept - 1] = y;
-					continue;
+					break;
 				}
+
+				kept--;
+			}
+
+			if (same)
+			{
+				continue;
 			}
 
 			into[2 * kept] = x;

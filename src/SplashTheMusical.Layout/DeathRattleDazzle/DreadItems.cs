@@ -2,8 +2,9 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 
 /// <summary>
 /// The layered path's item stage: an item for each node, a dummy item in every rank an edge passes, a segment between
-/// each two items an edge joins in neighbouring ranks, and a border item at each side of a band in every rank it spans.
-/// Compaction lets edges of one tail and one line style share their dummies, and so one line.
+/// each two items an edge joins in neighbouring ranks, a border item at each side of a band in every rank it spans, and
+/// an item for each group that holds no node and lies in a band. Compaction lets edges of one tail and one line style
+/// share their dummies, and so one line.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -13,6 +14,14 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// layout, such as Sander, "Layout of compound directed graphs", 1996, and not that paper's method. The research code
 /// cites both from memory, and the citations should be checked before they are relied on. Compaction is the research
 /// code's own.
+/// </para>
+/// <para>
+/// The rest is our own. A dummy lies in the deepest band of its edge's head that spans its rank, below the band that
+/// holds both ends, or else in the deepest such band of its tail, or else in the band that holds both ends, which is
+/// the research code's choice when no group is nested. A border item is as broad as the research code makes it, or
+/// broader when the group's padding, and in a graph whose ranks run across the page its title above, need more room
+/// between the frame and the band's items. A group that holds no node and lies in a band is an item of its frame's
+/// size in the band's first rank, keyed past every node so it starts at the end of its list.
 /// </para>
 /// <para>
 /// Compaction. Edges of one tail and one line style that pass the same ranks may share one dummy in each of them, and
@@ -35,6 +44,9 @@ internal static class DreadItems
 
 	/// <summary>The breadth of the border item at the end of a band, which the research code gives it.</summary>
 	private const double BottomBorderBreadth = 12;
+
+	/// <summary>The key of the item of a group that holds no node, past every node's, so it starts at the end of its band.</summary>
+	private const double EmptyKey = 4e9;
 
 	public static void Run(DreadInput input, DreadScratch scratch)
 	{
@@ -70,7 +82,13 @@ internal static class DreadItems
 			borders += 2 * (scratch.BandLast[b] - scratch.BandFirst[b] + 1);
 		}
 
-		var most = n + dummies + borders;
+		var empties = 0;
+		for (var g = 0; g < input.GroupCount; g++)
+		{
+			empties += IsEmptyInBand(input, scratch, g) ? 1 : 0;
+		}
+
+		var most = n + dummies + borders + empties;
 		scratch.NodeItem = DreadScratch.Ints(scratch.NodeItem, n);
 		scratch.ItemKind = DreadScratch.Ints(scratch.ItemKind, most);
 		scratch.ItemNode = DreadScratch.Ints(scratch.ItemNode, most);
@@ -116,6 +134,7 @@ internal static class DreadItems
 
 			var a = tail[e];
 			var b = head[e];
+			var common = Common(scratch, band[a], band[b]);
 			var at = chainStart[e];
 			var run = scratch.ShareStart[share[e]];
 			var previous = scratch.NodeItem[a];
@@ -123,12 +142,11 @@ internal static class DreadItems
 			scratch.EdgeJoined[e] = joined;
 			for (var r = rank[a] + 1; r < rank[b]; r++)
 			{
-				// A passing edge runs inside a band when both its ends are in the band, or when one end is and the rank
-				// is one the band spans.
-				var inside = band[a] == band[b] && band[a] >= 0 ? band[a]
-					: Spans(scratch, band[b], r) ? band[b]
-					: Spans(scratch, band[a], r) ? band[a]
-					: -1;
+				// A passing edge runs inside the deepest band of its head that the rank is one of, below the band that
+				// holds both its ends, or else of its tail, or else inside the band that holds both ends.
+				var inside = Deepest(scratch, band[b], common, r);
+				inside = inside >= 0 ? inside : Deepest(scratch, band[a], common, r);
+				inside = inside >= 0 ? inside : common;
 				var k = run + r - rank[a] - 1;
 				if (joined && trunk[k] >= 0)
 				{
@@ -162,8 +180,13 @@ internal static class DreadItems
 				var slot = r * bands + b;
 				if (Spans(scratch, b, r))
 				{
-					scratch.BorderTop[slot] = AddItem(scratch, DreadItemKind.Top, -1, b, r, 0, TopBorderBreadth);
-					scratch.BorderBottom[slot] = AddItem(scratch, DreadItemKind.Bottom, -1, b, r, 0, BottomBorderBreadth);
+					var g = scratch.BandGroup[b];
+					var padding = input.GroupPadding[g];
+					var title = horizontal ? input.GroupTitleHeight[g] : 0;
+					var top = Math.Max(TopBorderBreadth, padding + title - DreadCross.BorderGap);
+					var bottom = Math.Max(BottomBorderBreadth, padding - DreadCross.BorderGap);
+					scratch.BorderTop[slot] = AddItem(scratch, DreadItemKind.Top, -1, b, r, 0, top);
+					scratch.BorderBottom[slot] = AddItem(scratch, DreadItemKind.Bottom, -1, b, r, 0, bottom);
 				}
 				else
 				{
@@ -173,7 +196,57 @@ internal static class DreadItems
 			}
 		}
 
+		for (var g = 0; g < input.GroupCount; g++)
+		{
+			if (IsEmptyInBand(input, scratch, g))
+			{
+				var b = scratch.GroupBand[input.GroupParent[g]];
+				AddItem(scratch, DreadItemKind.Group, g, b, scratch.BandFirst[b], EmptyKey + g, horizontal ? scratch.EmptyHeight[g] : scratch.EmptyWidth[g]);
+			}
+		}
+
 		LinkItems(scratch);
+	}
+
+	/// <summary>Whether group <paramref name="g"/> holds no node and its parent is a band, so it is an item of that band.</summary>
+	public static bool IsEmptyInBand(DreadInput input, DreadScratch scratch, int g)
+	{
+		var parent = input.GroupParent[g];
+		return scratch.GroupBand[g] < 0 && parent >= 0 && scratch.GroupBand[parent] >= 0;
+	}
+
+	/// <summary>The deepest band that holds both <paramref name="x"/> and <paramref name="y"/>, or -1.</summary>
+	private static int Common(DreadScratch scratch, int x, int y)
+	{
+		for (var p = x; p >= 0; p = scratch.BandParent[p])
+		{
+			for (var q = y; q >= 0; q = scratch.BandParent[q])
+			{
+				if (p == q)
+				{
+					return p;
+				}
+			}
+		}
+
+		return -1;
+	}
+
+	/// <summary>
+	/// The deepest of <paramref name="band"/> and the bands that hold it, up to and not counting <paramref name="stop"/>,
+	/// that spans rank <paramref name="r"/>, or -1.
+	/// </summary>
+	private static int Deepest(DreadScratch scratch, int band, int stop, int r)
+	{
+		for (var b = band; b >= 0 && b != stop; b = scratch.BandParent[b])
+		{
+			if (Spans(scratch, b, r))
+			{
+				return b;
+			}
+		}
+
+		return -1;
 	}
 
 	/// <summary>

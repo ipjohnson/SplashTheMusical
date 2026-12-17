@@ -3,7 +3,8 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// <summary>
 /// The layered path's flow coordinates and tracks. A rank is as deep as its deepest node. The channel after it holds a
 /// track for each jog that would otherwise share a line with an overlapping one, and then room for the labels of the
-/// edges that end in the next rank.
+/// edges that end in the next rank. A channel widens where the frames that end before it or start after it need more
+/// room than half the rank gap, so a frame reaches no track and no frame of another rank.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -12,7 +13,8 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// ranks when its ends do not line up. Giving each jog a track that no overlapping jog shares is the idea of the
 /// left-edge algorithm of channel routing, Hashimoto and Stevens, "Wire routing by optimizing channel assignment within
 /// large apertures", 1971. The research code cites the paper from memory, and the citation should be checked before it
-/// is relied on.
+/// is relied on. The room for frames is our own. A channel keeps the research code's size while every frame beside it
+/// keeps no more than half the rank gap less <see cref="FrameGap"/> beyond its nodes, as the research code's 16 does.
 /// </para>
 /// <para>
 /// The order in which jogs take tracks is the research code's own. Of two jogs that go up, the upper takes the earlier
@@ -35,6 +37,9 @@ internal static class DreadTracks
 
 	/// <summary>The room a label's channel keeps beyond the label's depth.</summary>
 	private const double LabelRoom = 8;
+
+	/// <summary>The least room between a frame and a track, or the frame of a group of the next rank. It is our own.</summary>
+	private const double FrameGap = 4;
 
 	public static void Run(DreadInput input, DreadScratch scratch)
 	{
@@ -73,6 +78,17 @@ internal static class DreadTracks
 			levelDepth[rank[v]] = Math.Max(levelDepth[rank[v]], Depth(input, v));
 		}
 
+		for (var i = 0; i < items; i++)
+		{
+			if (scratch.ItemKind[i] == DreadItemKind.Group)
+			{
+				var r = scratch.ItemRank[i];
+				levelDepth[r] = Math.Max(levelDepth[r], GroupDepth(input, scratch, scratch.ItemNode[i]));
+			}
+		}
+
+		Rooms(input, scratch);
+
 		for (var r = 0; r + 1 < ranks; r++)
 		{
 			var labelZone = 0.0;
@@ -87,9 +103,82 @@ internal static class DreadTracks
 			MakeNets(scratch, jogs);
 			OrderNets(scratch, pitch);
 			var tracks = AssignTracks(scratch, pitch);
-			scratch.TrackBase[r] = levelStart[r] + levelDepth[r] + rankGap / 2;
-			levelStart[r + 1] = levelStart[r] + levelDepth[r] + rankGap + Math.Max(tracks - 1, 0) * pitch + labelZone;
+			var after = Math.Max(0, scratch.RankRoomAfter[r] + FrameGap - rankGap / 2);
+			var before = Math.Max(0, scratch.RankRoomBefore[r + 1] + FrameGap - rankGap / 2);
+			scratch.TrackBase[r] = levelStart[r] + levelDepth[r] + rankGap / 2 + after;
+			levelStart[r + 1] = levelStart[r] + levelDepth[r] + rankGap + Math.Max(tracks - 1, 0) * pitch + labelZone + after + before;
 		}
+	}
+
+	/// <summary>
+	/// The room each band's frame keeps before and after its members along the ranks, and the most room the frames that
+	/// start and end in each rank keep. A band keeps its padding, and its title on the side that is the top of the page,
+	/// beyond its own nodes, and beyond the frame of each band it holds. It keeps at least the research code's
+	/// <see cref="DreadRoutes.FrameRoom"/> beyond its own nodes.
+	/// </summary>
+	private static void Rooms(DreadInput input, DreadScratch scratch)
+	{
+		var bands = scratch.BandCount;
+		var ranks = scratch.RankCount;
+		scratch.BandRoomBefore = DreadScratch.Doubles(scratch.BandRoomBefore, bands);
+		scratch.BandRoomAfter = DreadScratch.Doubles(scratch.BandRoomAfter, bands);
+		scratch.RankRoomBefore = DreadScratch.Doubles(scratch.RankRoomBefore, ranks);
+		scratch.RankRoomAfter = DreadScratch.Doubles(scratch.RankRoomAfter, ranks);
+		var before = scratch.BandRoomBefore;
+		var after = scratch.BandRoomAfter;
+		for (var b = 0; b < bands; b++)
+		{
+			before[b] = Math.Max(DreadRoutes.FrameRoom, TitleBefore(input, scratch, b));
+			after[b] = Math.Max(DreadRoutes.FrameRoom, TitleAfter(input, scratch, b));
+		}
+
+		// A band comes after the band that holds it, so each band's room is whole before it adds to its parent's.
+		for (var b = bands - 1; b >= 0; b--)
+		{
+			var parent = scratch.BandParent[b];
+			if (parent >= 0)
+			{
+				before[parent] = Math.Max(before[parent], before[b] + TitleBefore(input, scratch, parent));
+				after[parent] = Math.Max(after[parent], after[b] + TitleAfter(input, scratch, parent));
+			}
+		}
+
+		Array.Clear(scratch.RankRoomBefore, 0, ranks);
+		Array.Clear(scratch.RankRoomAfter, 0, ranks);
+		for (var b = 0; b < bands; b++)
+		{
+			var first = scratch.BandFirst[b];
+			var last = scratch.BandLast[b];
+			scratch.RankRoomBefore[first] = Math.Max(scratch.RankRoomBefore[first], before[b]);
+			scratch.RankRoomAfter[last] = Math.Max(scratch.RankRoomAfter[last], after[b]);
+		}
+	}
+
+	/// <summary>
+	/// The padding of band <paramref name="b"/>'s group, and its title's height when the start of the ranks is the top
+	/// of the page.
+	/// </summary>
+	public static double TitleBefore(DreadInput input, DreadScratch scratch, int b)
+	{
+		var g = scratch.BandGroup[b];
+		return input.GroupPadding[g] + (input.Direction == DreadDirection.TopToBottom ? input.GroupTitleHeight[g] : 0);
+	}
+
+	/// <summary>
+	/// The padding of band <paramref name="b"/>'s group, and its title's height when the end of the ranks is the top of
+	/// the page.
+	/// </summary>
+	public static double TitleAfter(DreadInput input, DreadScratch scratch, int b)
+	{
+		var g = scratch.BandGroup[b];
+		return input.GroupPadding[g] + (input.Direction == DreadDirection.BottomToTop ? input.GroupTitleHeight[g] : 0);
+	}
+
+	/// <summary>The depth along the ranks of the frame of group <paramref name="g"/>, which holds no node.</summary>
+	public static double GroupDepth(DreadInput input, DreadScratch scratch, int g)
+	{
+		var horizontal = input.Direction == DreadDirection.LeftToRight || input.Direction == DreadDirection.RightToLeft;
+		return horizontal ? scratch.EmptyWidth[g] : scratch.EmptyHeight[g];
 	}
 
 	/// <summary>The depth of node <paramref name="v"/> along the ranks.</summary>

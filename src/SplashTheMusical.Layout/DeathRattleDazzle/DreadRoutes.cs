@@ -3,7 +3,7 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// <summary>
 /// The end of the layered path's drawing: the coordinates of the items turned to the page for the graph's direction,
 /// and written to a <see cref="DreadResult"/> as each node's centre and size, each edge's route through its ports and
-/// tracks, each edge's label and the frame of each outermost group.
+/// tracks, each edge's label and the frame of each group.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -23,7 +23,14 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// estimates a group's title as 13 times 0.56 per character, and here the title is
 /// <see cref="DreadInput.GroupTitleWidth"/>, with the research code's 24 of room. A title wider than its frame widens a
 /// frame in the last rank of a left-to-right graph, where nothing lies beyond it. The research code shortens any other
-/// title to fit, which a drawing of positions leaves to the renderer. Only the outermost groups are framed.
+/// title to fit, which a drawing of positions leaves to the renderer.
+/// </para>
+/// <para>
+/// A frame of a group inside a group, and of a group that holds no node, is our own. A band's frame holds the frames of
+/// the bands inside it with its padding around them and its title's height on the side that is the top of the page, and
+/// keeps at least the research code's 16 beyond its own nodes. It is written after the frames it holds, so a title that
+/// widens an inner frame widens the outer one too. A group that holds no node and lies in a band is the frame of its
+/// item. One in no band is placed in a row beyond the drawing, and the groups inside such a group in a row inside it.
 /// </para>
 /// </remarks>
 internal static class DreadRoutes
@@ -31,8 +38,8 @@ internal static class DreadRoutes
 	/// <summary>How close two points are to count as one, or two coordinates to count as one line.</summary>
 	private const double Same = 1e-6;
 
-	/// <summary>The room between a frame and the deepest end of its nodes along the flow.</summary>
-	private const double FrameRoom = 16;
+	/// <summary>The least room between a frame and the deepest end of its nodes along the flow, which the research code gives it.</summary>
+	public const double FrameRoom = 16;
 
 	/// <summary>The room a title keeps beyond its width.</summary>
 	private const double TitleRoom = 24;
@@ -80,10 +87,57 @@ internal static class DreadRoutes
 			}
 		}
 
-		for (var b = 0; b < scratch.BandCount; b++)
+		Frames(input, scratch, result, total, minCross);
+		Empties(input, scratch, result);
+	}
+
+	/// <summary>
+	/// Places the frame of each group that holds no node and lies in no band: the outermost of them in a row beyond the
+	/// drawing, and each inside its parent's frame, after its padding and title, in a row a node gap apart. A group of the
+	/// item of a band, which <see cref="Frames"/> placed, places its own groups here too.
+	/// </summary>
+	public static void Empties(DreadInput input, DreadScratch scratch, DreadResult result)
+	{
+		var groups = input.GroupCount;
+		scratch.EmptyNextX = DreadScratch.Doubles(scratch.EmptyNextX, groups);
+		scratch.EmptyNextY = DreadScratch.Doubles(scratch.EmptyNextY, groups);
+		var x = input.NodeCount > 0 ? result.Width + input.NodeGap : 0;
+		var right = result.Width;
+		var bottom = result.Height;
+
+		// A group comes after the group that holds it, so a parent's frame is placed before its groups'.
+		for (var g = 0; g < groups; g++)
 		{
-			Frame(input, scratch, result, b, total, minCross);
+			if (scratch.GroupBand[g] >= 0)
+			{
+				continue;
+			}
+
+			var parent = input.GroupParent[g];
+			if (parent < 0)
+			{
+				result.GroupLeft[g] = x;
+				result.GroupTop[g] = 0;
+				x += scratch.EmptyWidth[g] + input.NodeGap;
+			}
+			else if (scratch.GroupBand[parent] < 0)
+			{
+				result.GroupLeft[g] = scratch.EmptyNextX[parent];
+				result.GroupTop[g] = scratch.EmptyNextY[parent];
+				scratch.EmptyNextX[parent] += scratch.EmptyWidth[g] + input.NodeGap;
+			}
+
+			result.GroupFramed[g] = true;
+			result.GroupWidth[g] = scratch.EmptyWidth[g];
+			result.GroupHeight[g] = scratch.EmptyHeight[g];
+			scratch.EmptyNextX[g] = result.GroupLeft[g] + input.GroupPadding[g];
+			scratch.EmptyNextY[g] = result.GroupTop[g] + input.GroupTitleHeight[g] + input.GroupPadding[g];
+			right = Math.Max(right, result.GroupLeft[g] + result.GroupWidth[g]);
+			bottom = Math.Max(bottom, result.GroupTop[g] + result.GroupHeight[g]);
 		}
+
+		result.Width = right;
+		result.Height = bottom;
 	}
 
 	private static void Route(DreadInput input, DreadScratch scratch, DreadResult result, int e, double total, double minCross)
@@ -176,49 +230,100 @@ internal static class DreadRoutes
 		return count + 1;
 	}
 
-	private static void Frame(DreadInput input, DreadScratch scratch, DreadResult result, int b, double total, double minCross)
+	/// <summary>
+	/// Writes the frame of each band, from the innermost out, and of each group that is an item of a band. A frame spans
+	/// its band's borders across the flow, and along it its own nodes and items with their room, and the frame of each
+	/// band it holds with its padding, and its title on the side that is the top of the page.
+	/// </summary>
+	private static void Frames(DreadInput input, DreadScratch scratch, DreadResult result, double total, double minCross)
 	{
 		var horizontal = input.Direction == DreadDirection.LeftToRight || input.Direction == DreadDirection.RightToLeft;
 		var reversed = input.Direction == DreadDirection.BottomToTop || input.Direction == DreadDirection.RightToLeft;
 		var levelStart = scratch.LevelStart;
 		var levelDepth = scratch.LevelDepth;
-		var first = double.PositiveInfinity;
-		var last = double.NegativeInfinity;
+		var bands = scratch.BandCount;
+		scratch.FrameFirst = DreadScratch.Doubles(scratch.FrameFirst, bands);
+		scratch.FrameLast = DreadScratch.Doubles(scratch.FrameLast, bands);
+		var first = scratch.FrameFirst;
+		var last = scratch.FrameLast;
+		Array.Fill(first, double.PositiveInfinity, 0, bands);
+		Array.Fill(last, double.NegativeInfinity, 0, bands);
 		for (var v = 0; v < input.NodeCount; v++)
 		{
-			if (scratch.NodeBand[v] == b)
+			var b = scratch.NodeBand[v];
+			if (b >= 0)
 			{
 				var r = scratch.NodeRank[v];
 				var centre = levelStart[r] + levelDepth[r] / 2;
 				var depth = DreadTracks.Depth(input, v);
-				first = Math.Min(first, centre - depth / 2 - FrameRoom);
-				last = Math.Max(last, centre + depth / 2 + FrameRoom);
+				first[b] = Math.Min(first[b], centre - depth / 2 - Math.Max(FrameRoom, DreadTracks.TitleBefore(input, scratch, b)));
+				last[b] = Math.Max(last[b], centre + depth / 2 + Math.Max(FrameRoom, DreadTracks.TitleAfter(input, scratch, b)));
 			}
 		}
 
-		var slot = scratch.BandFirst[b] * scratch.BandCount + b;
-		var topC = scratch.ItemStart[scratch.BorderTop[slot]];
-		var bottomC = DreadCross.End(scratch, scratch.BorderBottom[slot]);
-		var ax = PageX(topC, first, total, minCross, horizontal, reversed);
-		var ay = PageY(topC, first, total, minCross, horizontal, reversed);
-		var bx = PageX(bottomC, last, total, minCross, horizontal, reversed);
-		var by = PageY(bottomC, last, total, minCross, horizontal, reversed);
-		var group = scratch.BandGroup[b];
-		var width = Math.Abs(ax - bx);
-		var title = input.GroupTitleWidth[group] + TitleRoom;
-		if (title > width && scratch.BandLast[b] == scratch.RankCount - 1 && horizontal && !reversed)
+		for (var i = 0; i < scratch.ItemCount; i++)
 		{
-			width = title;
+			if (scratch.ItemKind[i] != DreadItemKind.Group)
+			{
+				continue;
+			}
+
+			var b = scratch.ItemBand[i];
+			var g = scratch.ItemNode[i];
+			var r = scratch.ItemRank[i];
+			var centre = levelStart[r] + levelDepth[r] / 2;
+			var depth = DreadTracks.GroupDepth(input, scratch, g);
+			first[b] = Math.Min(first[b], centre - depth / 2 - Math.Max(FrameRoom, DreadTracks.TitleBefore(input, scratch, b)));
+			last[b] = Math.Max(last[b], centre + depth / 2 + Math.Max(FrameRoom, DreadTracks.TitleAfter(input, scratch, b)));
+			Write(result, g, scratch.ItemStart[i], centre - depth / 2, DreadCross.End(scratch, i), centre + depth / 2, total, minCross, horizontal, reversed);
 		}
 
+		// A band comes after the band that holds it, so each band's frame is whole before its parent's takes it in.
+		for (var b = bands - 1; b >= 0; b--)
+		{
+			var slot = scratch.BandFirst[b] * bands + b;
+			var topC = scratch.ItemStart[scratch.BorderTop[slot]];
+			var bottomC = DreadCross.End(scratch, scratch.BorderBottom[slot]);
+			var group = scratch.BandGroup[b];
+			Write(result, group, topC, first[b], bottomC, last[b], total, minCross, horizontal, reversed);
+
+			// A title wider than its frame widens a frame of the last rank of a left-to-right graph, where nothing lies beyond it.
+			var title = input.GroupTitleWidth[group] + TitleRoom;
+			if (title > result.GroupWidth[group] && scratch.BandLast[b] == scratch.RankCount - 1 && horizontal && !reversed)
+			{
+				result.GroupWidth[group] = title;
+				last[b] = Math.Max(last[b], first[b] + title);
+				result.Width = Math.Max(result.Width, result.GroupLeft[group] + title);
+			}
+
+			var parent = scratch.BandParent[b];
+			if (parent >= 0)
+			{
+				first[parent] = Math.Min(first[parent], first[b] - DreadTracks.TitleBefore(input, scratch, parent));
+				last[parent] = Math.Max(last[parent], last[b] + DreadTracks.TitleAfter(input, scratch, parent));
+			}
+		}
+	}
+
+	/// <summary>
+	/// Writes the frame of group <paramref name="g"/> from <paramref name="lowC"/> to <paramref name="highC"/> across the
+	/// flow and from <paramref name="firstT"/> to <paramref name="lastT"/> along it, and widens the drawing to hold it.
+	/// </summary>
+	private static void Write(DreadResult result, int g, double lowC, double firstT, double highC, double lastT, double total, double minCross, bool horizontal, bool reversed)
+	{
+		var ax = PageX(lowC, firstT, total, minCross, horizontal, reversed);
+		var ay = PageY(lowC, firstT, total, minCross, horizontal, reversed);
+		var bx = PageX(highC, lastT, total, minCross, horizontal, reversed);
+		var by = PageY(highC, lastT, total, minCross, horizontal, reversed);
 		var left = Math.Min(ax, bx);
 		var top = Math.Min(ay, by);
+		var width = Math.Abs(ax - bx);
 		var height = Math.Abs(ay - by);
-		result.GroupFramed[group] = true;
-		result.GroupLeft[group] = left;
-		result.GroupTop[group] = top;
-		result.GroupWidth[group] = width;
-		result.GroupHeight[group] = height;
+		result.GroupFramed[g] = true;
+		result.GroupLeft[g] = left;
+		result.GroupTop[g] = top;
+		result.GroupWidth[g] = width;
+		result.GroupHeight[g] = height;
 		result.Width = Math.Max(result.Width, left + width);
 		result.Height = Math.Max(result.Height, top + height);
 	}

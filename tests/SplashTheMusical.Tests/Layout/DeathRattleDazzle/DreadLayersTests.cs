@@ -14,7 +14,9 @@ namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 /// <remarks>
 /// The mixed graph has a cycle, nested groups, long edges, a self loop, a node that is not declared and labels, left to
 /// right. The fan graph has one source with long edges of two line styles and a group at the end, top to bottom. The
-/// steps graph has joined edges whose shared dummies grow, from two sources, bottom to top.
+/// steps graph has joined edges whose shared dummies grow, from two sources, bottom to top. The research code bands the
+/// nodes of the mixed graph's inner group with its outer group, so its text holds the graph with those nodes moved to
+/// the outer group, and the bands of the graph as it is are checked apart.
 /// </remarks>
 public class DreadLayersTests
 {
@@ -32,10 +34,47 @@ public class DreadLayersTests
 	{
 		var (graph, compaction) = Case(row);
 		var (input, names) = Graph(graph, compaction);
+		Flatten(input);
 
 		var scratch = Lay(input, new DreadScratch());
 
 		LineAssert.Equal(Describe(input, scratch, names).Split('\n'), DreadLayersResearch.Of(graph, compaction).Split('\n'));
+	}
+
+	[VerifyTest]
+	public void EveryGroupThatHoldsANodeAtAnyDepthIsABandInsideItsParents()
+	{
+		var (input, _) = Graph("mixed", 0);
+
+		var s = Lay(input, new DreadScratch());
+
+		// Node 2 is in side, node 3 in outer and nodes 4, 5 and 8 in inner, which is inside outer.
+		s.BandCount.Should().Be(3);
+		VerifyEquivalent(s.BandGroup[..3], new[] { 2, 0, 1 });
+		VerifyEquivalent(s.BandParent[..3], new[] { -1, -1, 1 });
+		VerifyEquivalent(s.NodeBand[..9], new[] { -1, -1, 0, 1, 2, 2, -1, -1, 2 });
+		s.BandFirst[1].Should().Be(Math.Min(s.NodeRank[3], s.BandFirst[2]));
+		s.BandLast[1].Should().Be(Math.Max(s.NodeRank[3], s.BandLast[2]));
+	}
+
+	/// <summary>
+	/// Moves the nodes of each group inside a group to its outermost group, and makes the inner groups outermost groups
+	/// of no node, which is the graph the research code lays out, because it bands a node with its outermost group.
+	/// </summary>
+	private static void Flatten(DreadInput input)
+	{
+		for (var v = 0; v < input.NodeCount; v++)
+		{
+			var g = input.NodeGroup[v];
+			while (g >= 0 && input.GroupParent[g] >= 0)
+			{
+				g = input.GroupParent[g];
+			}
+
+			input.NodeGroup[v] = g;
+		}
+
+		Array.Fill(input.GroupParent, -1);
 	}
 
 	[VerifyTest]
@@ -116,9 +155,9 @@ public class DreadLayersTests
 	}
 
 	[VerifyTest]
-	public void ABandIsTheGroupAtMost64GroupsAboveANode()
+	public void EveryGroupOfADeepChainIsABandInsideTheBandBeforeIt()
 	{
-		var input = new DreadInput(2, 0, 70, 0, 0);
+		var input = new DreadInput(2, 1, 70, 0, 0);
 		for (var g = 1; g < 70; g++)
 		{
 			input.GroupParent[g] = g - 1;
@@ -126,13 +165,16 @@ public class DreadLayersTests
 
 		input.NodeGroup[0] = 69;
 		input.NodeGroup[1] = 63;
+		input.EdgeSource[0] = 1;
+		input.EdgeTarget[0] = 0;
 		input.Validate();
 
 		var scratch = Lay(input, new DreadScratch());
 
-		scratch.BandCount.Should().Be(2);
-		VerifyEquivalent(scratch.BandGroup[..2], new[] { 6, 0 });
-		VerifyEquivalent(scratch.NodeBand[..2], new[] { 0, 1 });
+		scratch.BandCount.Should().Be(70);
+		VerifyEquivalent(scratch.BandGroup[..70], Enumerable.Range(0, 70).ToArray());
+		VerifyEquivalent(scratch.BandParent[..70], Enumerable.Range(-1, 70).ToArray());
+		VerifyEquivalent(scratch.NodeBand[..2], new[] { 69, 63 });
 	}
 
 	/// <summary>Starts a layout of <paramref name="input"/> on <paramref name="scratch"/> and runs the stages in order.</summary>
