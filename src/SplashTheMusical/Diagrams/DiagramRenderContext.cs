@@ -171,8 +171,21 @@ public sealed class DiagramRenderContext
 	}
 
 	/// <summary>Whether a layout that calls dagre keeps each call's input for its <c>DagreInputs</c>, as the conformance tests ask.</summary>
-	/// <summary><see cref="RenderOptions.State"/>, which the mockup's layout reads.</summary>
-	internal string? State { get; init; }
+	/// <summary>
+	/// <see cref="RenderOptions.State"/>, which the mockup's layout reads. It is kept in the object of the drawings,
+	/// which only a render that names a state then makes larger, so no other render allocates a byte more for it.
+	/// </summary>
+	internal string? State
+	{
+		get => (_drawings as StatedDrawings)?.State;
+		init
+		{
+			if (value is not null)
+			{
+				_drawings = new StatedDrawings(value);
+			}
+		}
+	}
 
 	internal bool RecordDagreInputs { get; init; }
 
@@ -218,7 +231,7 @@ public sealed class DiagramRenderContext
 }
 
 /// <summary>What an animated render draws besides the diagram, which <see cref="DiagramRenderContext"/> holds apart.</summary>
-internal sealed class AnimationDrawings
+internal class AnimationDrawings
 {
 	public Animations.AnimationStylesheet? Animation { get; set; }
 
@@ -227,4 +240,10 @@ internal sealed class AnimationDrawings
 	public Animations.MessageDrawing? Messages { get; set; }
 
 	public IReadOnlySet<string>? Scaled { get; set; }
+}
+
+/// <summary>The drawings of a render that names a state of a mockup, with the state's name.</summary>
+internal sealed class StatedDrawings(string state) : AnimationDrawings
+{
+	public string State { get; } = state;
 }
