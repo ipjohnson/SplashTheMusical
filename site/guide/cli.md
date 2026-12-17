@@ -48,7 +48,8 @@ on a usage error, after which it prints its usage. `stm help` prints the usage.
 
 `stm parse` prints the diagnostics of the diagram to standard output, one per line in the form
 [Parsing and diagnostics](/guide/parsing) describes. It exits with 1 when the diagram does not parse, so a CI job can
-check a folder of diagrams with it.
+check a folder of diagrams with it. Of a `.mockup` file, it prints the diagnostics to standard error and the mockup's
+source in its canonical form to standard output.
 
 ## format
 

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Globalization;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace SplashTheMusical.Tests.Generation;
 
@@ -9,6 +10,10 @@ namespace SplashTheMusical.Tests.Generation;
 /// type compare line by line and a difference names its path. It reads the model by reflection, which the test
 /// project may do, so a new document type needs no dump of its own.
 /// </summary>
+/// <remarks>
+/// A <c>Line</c> or <c>Column</c> is where the source wrote a part, such as a mockup's element, and the canonical
+/// form writes it elsewhere, so the dump leaves both out.
+/// </remarks>
 public static class DocumentDump
 {
 	public static List<string> Lines(MermaidDocument document)
@@ -61,6 +66,13 @@ public static class DocumentDump
 			case bool or Enum:
 				lines.Add(path + " = " + value);
 				return;
+			case ITuple tuple:
+				for (var i = 0; i < tuple.Length; i++)
+				{
+					Append(lines, $"{path}.Item{i + 1}", tuple[i], depth + 1);
+				}
+
+				return;
 			case IEnumerable items:
 				var index = 0;
 				foreach (var item in items)
@@ -87,7 +99,7 @@ public static class DocumentDump
 
 		foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance).OrderBy(p => p.Name, StringComparer.Ordinal))
 		{
-			if (property.GetIndexParameters().Length == 0)
+			if (property.GetIndexParameters().Length == 0 && property.Name is not (nameof(MermaidDiagnostic.Line) or nameof(MermaidDiagnostic.Column)))
 			{
 				Append(lines, path + "." + property.Name, property.GetValue(value), depth + 1);
 			}

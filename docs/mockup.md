@@ -8,8 +8,9 @@ A prototype of the first part is built, and the rest is not. `Mockup.Default` re
 `icon`, `hr`, `header`, `nav`, `main`, `section`, `aside`, `footer`, `article`, `label`, `span`, `a`, `strong`, `em`
 and `small` with flex layout, positioned boxes, text and paint, in the presets `wireframe` and `none`. An element's `in`
 and `RenderOptions.State` are built, and the animation's `state` action is not. A part of this design that is not
-built yet is a problem with the code `NotBuilt`, so a source never draws without it. `stm render` reads a file named `.mockup`. The type is marked experimental, and its
-syntax and API may change.
+built yet is a problem with the code `NotBuilt`, so a source never draws without it. `stm render` reads a file named `.mockup`. `Mermaid.Write` writes a mockup
+back in [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints. The type is marked
+experimental, and its syntax and API may change.
 
 What is built is held to Chromium. Each case of `corpus/mockup` is laid out by Chromium as an HTML page of the same
 tree and styles, and a test fails when one of STM's boxes is off. [corpus/mockup/README.md](../corpus/mockup/README.md)
@@ -350,6 +351,21 @@ their text. Four cases need quotes, and each is a problem with the fix when it i
 - A text with ` #` in it, because YAML starts a comment there.
 - A text that starts with one of `[ ] { } * & ! | > % @` or a backtick, or with `- `, `? ` or a quote.
 - A text that is empty, written `""`.
+
+### The canonical form
+
+`Mermaid.Write` and `stm parse` write a mockup as one canonical source, and `MockupWriter` is its code:
+
+- The keyword line, then the body's keys in the order of the table under [The body](#the-body). A key that holds its
+  default, such as `preset: wireframe` or a canvas 800 px wide, is left out.
+- `style` is a `|` block scalar, with `|-` or `|+` where the text ends in no line break or in more than one. A text
+  that a block scalar would not give back, such as one whose first line starts with a space, is double-quoted.
+- An element without children is one line: `- hr:`, `- p: Text`, `- icon: search`, or its attributes in the flow
+  style, as `- input: { placeholder: Name }`. An element with children has its attributes on the lines under its key,
+  then `children:`. Its classes are all in the key, and the attributes follow the order of the table of attributes.
+- A text is plain where YAML reads it back as written, and double-quoted otherwise. That is the four cases above, a
+  text with a space at either end or a control character, and in the flow style a text with `,`, `[`, `]`, `{` or `}`.
+- Comments are not kept.
 
 ## Styles
 

@@ -275,10 +275,6 @@ public class MockupRenderTests
 	public void TheSameSourceGivesTheSameSvg() =>
 		Mockup.Default.RenderSvg(Screen).Should().Be(Mockup.Default.RenderSvg(Screen));
 
-	[VerifyTest]
-	public void WritingAMockupAsTextIsNotBuilt() =>
-		Throws<NotSupportedException>(() => Mockup.Default.Write(MockupParserTests.Parse(Screen)));
-
 	/// <summary>The <c>text</c> element whose content is <paramref name="content"/>, from its start to its end.</summary>
 	private static string TextElement(string svg, string content)
 	{
