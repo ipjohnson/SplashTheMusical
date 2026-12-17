@@ -22,7 +22,8 @@ public static partial class StmCommand
 		       stm version
 
 		render  parses the diagram and writes its SVG, or its PNG
-		parse   prints the diagnostics of the diagram, and exits with 1 when it does not parse
+		parse   prints the diagnostics of the diagram, and exits with 1 when it does not parse. Of a .mockup file it
+		        prints the source in its canonical form, and the diagnostics to stderr
 		format  parses the diagram and writes it back as Mermaid text
 		animate reads the animation block of the front matter:
 		        --expand prints the source with its preset, steps or highlights replaced by the tracks and marks they expand to
@@ -152,7 +153,7 @@ public static partial class StmCommand
 			},
 			modules: mockup ? [Mockup.Module] : null);
 		var parsed = mermaid.TryParse(source, out var document, out var diagnostics);
-		var report = command == "parse" ? stdout : stderr;
+		var report = command == "parse" && !mockup ? stdout : stderr;
 		foreach (var diagnostic in diagnostics)
 		{
 			report.Write(diagnostic + "\n");
@@ -165,6 +166,11 @@ public static partial class StmCommand
 
 		if (command == "parse")
 		{
+			if (mockup)
+			{
+				stdout.Write(mermaid.Write(document!));
+			}
+
 			return 0;
 		}
 
