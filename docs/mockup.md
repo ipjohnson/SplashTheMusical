@@ -710,8 +710,7 @@ gives that to every parse and render.
 - **Changed by building another.** `With(name, text)` gives a new registry that reuses the parsed form of every
   file that did not change, so an editor that saves one library pays for that file alone.
 - **Layered.** A registry is built on another: STM's own, with `wireframe`, `clean`, `none` and the
-  [built-in components](#the-built-in-components), then a consumer's
-  for its app, then a project's.
+  [built-in components](#the-built-in-components), then a consumer's for its app, then a project's.
 - **Named in the result.** A registry has a `Version`, a hash of its files' content. A host that keeps drawings
   keys them by the source, the version, the look and the state.
 - **Given in two places.** The mockup module takes a registry when a `Mermaid` is built, and `ParseOptions` and
