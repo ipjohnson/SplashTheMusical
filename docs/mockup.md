@@ -1,4 +1,4 @@
-# The prototype diagram type
+# The mockup diagram type
 
 Dec 16, 2026 · with facts from the code at `c8117380`. This is a design for unbuilt work. Nothing of it is built. It
 outlines the syntax. The layout engine, the renderer and the rollout each get a design of their own.
@@ -8,14 +8,14 @@ owner's.
 
 ## Summary
 
-A `prototype` is a picture of a screen, written as text. An agent or a person writes a tree of HTML-like elements in
-YAML and styles it with a subset of CSS. STM lays the tree out with a box layout engine named `prototype` and draws it
+A `mockup` is a picture of a screen, written as text. An agent or a person writes a tree of HTML-like elements in
+YAML and styles it with a subset of CSS. STM lays the tree out with a box layout engine named `mockup` and draws it
 as SVG, in both SVG outputs and in every look.
 
 - **It is a diagram type of STM's own.** mermaid.js has no such type, so it has no upstream grammar and no oracle
   case. It has a file type and a fence name of its own, and `Mermaid.Default` refuses it.
 - **The file has Mermaid's shape.** A YAML front matter with `title`, `config` and `animation`, then the keyword
-  `prototype`, then the body.
+  `mockup`, then the body.
 - **The body is YAML.** `style` holds CSS as text, and `body` holds the element tree. An element is one line:
   `- div.card: Draft the plan`.
 - **The CSS is a closed subset.** Flexbox, a restricted table, the box model, paint and text properties. Anything
@@ -59,7 +59,7 @@ as SVG, in both SVG outputs and in every look.
 - An author names the states of a screen, such as Empty, List and Dialog, and writes one tree for all of them.
 - An author writes `PlanCard` and `AppShell`, the names of the project's own components. A project keeps a library
   that says how each is drawn, and every source of the project uses it.
-- A host gives a render its own preset and libraries as files, so every prototype of a project is drawn in that
+- A host gives a render its own preset and libraries as files, so every mockup of a project is drawn in that
   project's styles and with its components.
 - A host draws the source as SVG in its light or dark look. A host that can flip shows the states as tabs. A host
   that cannot, such as a Markdown file on GitHub, draws every state in a row with its name under it.
@@ -72,18 +72,18 @@ as SVG, in both SVG outputs and in every look.
 
 ## Decisions
 
-The owner's decisions are quoted as the owner gave them on Dec 16, 2026, with the time in UTC. The others are this
-document's, and a review of it can change any of them.
+The owner's decisions are quoted as the owner gave them on Dec 16, 2026, with the time in UTC, and the name on
+Dec 17. The others are this document's, and a review of it can change any of them.
 
 | # | Decision | Choice | Whose |
 |---|---|---|---|
 | 1 | The source format | YAML, with elements as in HTML and styles as in CSS, drawn as SVG | The owner's, 21:13: "it needs to be yaml but with almost an html syntax with div etc and then apply css styles to generate good looking svg" |
-| 2 | The type and the engine | The diagram type `prototype`, laid out by an engine named `prototype` | The owner's, 22:38: "we'll use a new diagram type of 'prototype' and engine type of prototype" |
+| 2 | The type and the engine | The diagram type `mockup`, laid out by an engine named `mockup` | The owner's, Dec 17, 00:09: "there wasn't a good reason to call it prototype. So we can call it mockup". It replaces the name of Dec 16, 22:38, "we'll use a new diagram type of 'prototype' and engine type of prototype", whose engine took the type's name, as it does here |
 | 3 | Where the animation is written | The front matter's `animation:` block | The owner's, 22:38: "we'll put animations in the header like mermaid syntax" |
 | 4 | The file type | One of its own, not Mermaid's | The owner's, 21:09: "name it a different file type and then people can adopt" |
 | 5 | The layout modes | Flexbox and tables. No grid and no rich text | The owner's, 21:57, of tables: "This one feels like we'd need it, grid and rich text we can skip" |
 | 6 | States and motion | States a reader flips as tabs, and an animation that flips between them with highlights | The owner's, 21:05: "different states which can be show as tabs that the user can flip and we could have allow animation just flip between the tabs (maybe even highlights)" |
-| 7 | Behaviour and data actions | Out. A prototype shows a screen, and the running app is where a screen behaves | This document's, from the owner's direction at 22:18 that prototypes with behaviour run "with the real app" |
+| 7 | Behaviour and data actions | Out. A mockup shows a screen, and the running app is where a screen behaves | This document's, from the owner's direction at 22:18 that prototypes with behaviour run "with the real app" |
 | 8 | An element's spelling | A YAML key of the tag, the id and the classes, as `div#main.card`, whose value is the text or the children | This document's. It is one line for each element |
 | 9 | Where the CSS is written | As CSS text in a block scalar, not as YAML mappings | This document's. In YAML, `color: #fff` is a key with a comment, and CSS text has no such trap |
 | 10 | A property outside the subset | An error | This document's. An agent cannot see the picture, so a dropped property is a wrong picture nobody reports |
@@ -98,7 +98,7 @@ document's, and a review of it can change any of them.
 | 19 | A scalar's source text | A mode of `YamlReader` that keeps every plain scalar as its text | This document's. `YamlReader.ResolvePlain` makes values of `1.50`, `true`, `null` and `~`, and a text is shown as written |
 | 20 | Where the type's code lives | In the core, in a folder of its own outside `Diagrams`, with a module that `Mermaid.CoreModules` does not list | This document's. The animation's hooks on `DiagramModuleBase` and `DiagramRenderContext` are internal, so a module in another project cannot animate |
 | 21 | A dimmed layer | An element of its own, `.overlay`, which holds the dialog | This document's. A box paints only its own area, and the subset has no shadow spread and no pseudo-element |
-| 22 | The name beside "mockup" | `prototype` stays, though consumers call a picture of a screen a mockup and a running app a prototype | This document's, from decision 2. The name was weighed against `mockup` twice, and it is not an open question |
+| 22 | The file extension | `.mockup` | This document's. It is the type's name, and `.proto`, the placeholder before it, is Protocol Buffers' |
 
 ## An example
 
@@ -116,7 +116,7 @@ animation:
     - label: The plan joins the list
       state: List
 ---
-prototype
+mockup
 canvas: { width: 720 }
 states: [Empty, Dialog, List]
 data:
@@ -164,15 +164,15 @@ Drawn, the three states are these. Each picture is the canvas at 720 px wide, an
 
 **Empty**
 
-![The Plans screen in the state Empty: a toolbar with the title Plans and the button New plan, and under it the note "No plans yet. Start one with New plan."](prototype/empty.png)
+![The Plans screen in the state Empty: a toolbar with the title Plans and the button New plan, and under it the note "No plans yet. Start one with New plan."](mockup/empty.png)
 
 **Dialog**
 
-![The Plans screen in the state Dialog: the list of two plans under a dimmed layer, and over it a dialog titled New plan with a Name field and the buttons Cancel and Create](prototype/dialog.png)
+![The Plans screen in the state Dialog: the list of two plans under a dimmed layer, and over it a dialog titled New plan with a Name field and the buttons Cancel and Create](mockup/dialog.png)
 
 **List**
 
-![The Plans screen in the state List: the toolbar, and a table of two plans, Ship the editor with 12 of 14 steps and a green bar, and Delete version 1 with 3 of 20 steps and an amber bar](prototype/list.png)
+![The Plans screen in the state List: the toolbar, and a table of two plans, Ship the editor with 12 of 14 steps and a green bar, and Delete version 1 with 3 of 20 steps and an amber bar](mockup/list.png)
 
 The pictures are Chromium's drawing of the example's tree as HTML, with a `wireframe` preset written for them. They
 are not STM's output, and the preset's look is not decided. They were drawn from the tree before the dialog got its
@@ -183,24 +183,24 @@ are not STM's output, and the preset's look is not decided. They were drawn from
 A file has three parts, in Mermaid's order:
 
 1. **The front matter**, optional, between two `---` lines. It is YAML, read as every type's is.
-2. **The keyword line**, `prototype`. It is the type's detector, as `kanban` is a kanban board's.
+2. **The keyword line**, `mockup`. It is the type's detector, as `kanban` is a kanban board's.
 3. **The body**, which is one YAML mapping to the end of the file.
 
 | Front matter key | Meaning |
 |---|---|
 | `title` | The picture's title, as for every type |
-| `config` | The config keys every type takes, such as `layout`, `fontFamily` and `themeVariables`. `layout` is `prototype` when it is left out, and no other value is accepted for this type |
+| `config` | The config keys every type takes, such as `layout`, `fontFamily` and `themeVariables`. `layout` is `mockup` when it is left out, and no other value is accepted for this type |
 | `animation` | The animation block of [docs/animation.md](animation.md), with the additions under [Animation](#animation) |
 
 Other front matter keys are dropped without an error, as today.
 
-**The file type.** A prototype is not a Mermaid diagram. `Mermaid.Default` refuses the keyword, so a `mermaid` fence
+**The file type.** A mockup is not a Mermaid diagram. `Mermaid.Default` refuses the keyword, so a `mermaid` fence
 never holds one, and mermaid.js is never handed one. The type has an entry point, a file extension and a fence name of
-its own. The fence name proposed is `prototype`. The extension is an [open question](#open-questions).
+its own. The fence name proposed is `mockup`, and the extension `.mockup`.
 
 **Where the code lives.** The type's parser, styles and renderer are in the core, in a folder of their own outside
 `src/SplashTheMusical/Diagrams`. Its module is an `IDiagramModule` that `Mermaid.CoreModules` does not list, so
-`Mermaid.Default` has no detector for the keyword. The entry point, `Prototype.Default`, is a `Mermaid` built with
+`Mermaid.Default` has no detector for the keyword. The entry point, `Mockup.Default`, is a `Mermaid` built with
 that module, and a host builds its own the same way.
 
 - The module is in the core because it animates. The hooks an animated type overrides on `DiagramModuleBase`, and
@@ -458,7 +458,7 @@ keeps the state of the step before it, and the first step starts in the default 
   source without the block draws: the state `RenderOptions.State` names, or every state in a row. It does not draw
   the animation's final state, as a Mermaid type does.
 
-**The actions a prototype takes** are `state`, `show`, `hide`, `highlight`, `focus`, `callout`, `badge`, `mark` and
+**The actions a mockup takes** are `state`, `show`, `hide`, `highlight`, `focus`, `callout`, `badge`, `mark` and
 `clear`. An action that needs a link, such as `travel` and `flow`, is `PropertyNotApplicable`. `show` and `hide`
 fade an element where it stands and move nothing. `in` and `display: none` lay the state out without the element.
 
@@ -472,7 +472,7 @@ presets are, so its action draws nothing and is a warning with the picture.
 
 **The presets.**
 
-| Preset | On a prototype |
+| Preset | On a mockup |
 |---|---|
 | `tour` | One step for each state, in the order of `states`, with the state's name as the caption. On a source with one state, one step for each child of the canvas, with a `focus` on it |
 | `build` | Starts empty and shows each child of the canvas in order, then each of their children |
@@ -503,7 +503,7 @@ A source with states and no `animation:` block does not move. The reader flips i
 ## Components
 
 A component is a named subtree that the tree uses as a tag. With components a source says `PlanCard` and `AppShell`,
-the names the project's React, Vue or web components have, in place of the boxes each is made of. The prototype then
+the names the project's React, Vue or web components have, in place of the boxes each is made of. The mockup then
 reads as the code that will be written from it.
 
 STM runs no JavaScript and reads no project code. A component here is a stand-in for the real one, drawn in this
@@ -604,7 +604,7 @@ A library is a file of this type with `components` and `style` and no `body`. It
 names the libraries it uses:
 
 ```yaml
-prototype
+mockup
 use: [app]
 body:
   - AppShell:
@@ -655,14 +655,15 @@ with the render call. The .NET, Dart and TypeScript packages take the same input
 - **A host's file is checked as a source is.** A problem in one names that file, its line and its column.
 - **Light and dark.** In a dark look the canvas has the class `dark`, so a file gives its dark colours in a
   `:root.dark` rule. A file that takes its colours from the look's custom properties needs none.
-- **The command takes files.** `stm render plans.proto --preset base=design/base.proto --library app=design/app.proto`
-  gives a preset and a library by name, and `--default-library app` gives a library to the source without `use`.
+- **The command takes files.** `stm render plans.mockup --preset base=design/base.mockup` gives a preset by name,
+  `--library app=design/app.mockup` gives a library by name, and `--default-library app` gives a library to the
+  source without `use`.
 - **The files are part of the input.** A host that keeps drawings keys them by the content of every file it gave.
 
 **What consumers do with them.** These are each consumer's to design, and they are here to show what the inputs are
 for.
 
-- A consumer ships a preset and a library of its own, in its app's colours and parts, so a prototype of one of its
+- A consumer ships a preset and a library of its own, in its app's colours and parts, so a mockup of one of its
   screens looks like its app.
 - A consumer keeps each project's preset and libraries as files in the project's repository, so every machine reads
   the same ones. It gives them to every render of that project, the libraries as default libraries.
@@ -673,9 +674,9 @@ for.
 A problem has a line, a column, a code and a message that says what to write, as the animation's problems do:
 
 ```text
-plans.proto:14:7: error: 'display: grid' is not supported. A box is a flex container: use display: flex, or a table.
-plans.proto:22:9: error: 'detials' is not a tag. The tags are div, p, h1, h2, h3, button, input, select, textarea, img, icon, hr, table, tr, th and td.
-plans.proto:31:11: warning: the text 'Delete version 1' is 148 px wide in a box of 96 px, and is cut.
+plans.mockup:14:7: error: 'display: grid' is not supported. A box is a flex container: use display: flex, or a table.
+plans.mockup:22:9: error: 'detials' is not a tag. The tags are div, p, h1, h2, h3, button, input, select, textarea, img, icon, hr, table, tr, th and td.
+plans.mockup:31:11: warning: the text 'Delete version 1' is 148 px wide in a box of 96 px, and is cut.
 ```
 
 - **Errors** refuse the render: YAML the reader refuses, an unknown key, tag, attribute, selector, property or
@@ -688,7 +689,7 @@ plans.proto:31:11: warning: the text 'Delete version 1' is 148 px wide in a box 
 
 ## The engine
 
-`config.layout` is `prototype`, an engine in `SplashTheMusical.Layout` that lays out a tree of boxes. It is not an
+`config.layout` is `mockup`, an engine in `SplashTheMusical.Layout` that lays out a tree of boxes. It is not an
 `ILayoutEngine`, which takes a `LayoutGraph` of nodes, groups and edges.
 
 - **It implements CSS's flex layout algorithm and the table rules above**, and nothing else of CSS layout.
@@ -718,15 +719,13 @@ The engine's design is a document of its own.
 
 ## Open questions
 
-1. **The file extension.** `.proto` in the examples is a placeholder, because Protocol Buffers uses it. What should
-   it be?
-2. **Pure YAML.** With the keyword as a key, `prototype:`, the file is a YAML stream of two documents that any YAML
+1. **Pure YAML.** With the keyword as a key, `mockup:`, the file is a YAML stream of two documents that any YAML
    tool reads and a JSON Schema checks. The keyword line as Mermaid writes it gives that up. Is the keyword line
    worth it?
-3. **`in` beside the state classes.** They are two ways to hide an element. Is the short form worth the second way?
-4. **Auto margins.** `margin-left: auto` is the usual way to push a flex item to the far side. `.spacer` covers it
+2. **`in` beside the state classes.** They are two ways to hide an element. Is the short form worth the second way?
+3. **Auto margins.** `margin-left: auto` is the usual way to push a flex item to the far side. `.spacer` covers it
    here. Should the subset take auto margins too?
-5. **A library drawn by itself.** A file with no `body` draws nothing. Should it draw a sheet of its components,
+4. **A library drawn by itself.** A file with no `body` draws nothing. Should it draw a sheet of its components,
    each with its name and its props, so a person can check a library against the real ones?
 
 ## Sources
