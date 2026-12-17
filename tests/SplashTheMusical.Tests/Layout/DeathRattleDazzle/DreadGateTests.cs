@@ -256,7 +256,22 @@ public class DreadGateTests
 		var sketch = DreadSketch.Framed();
 		sketch.Edges[1].Points = [200, -10, 200, -25, -35, -25, -35, 100, -20, 100];
 
-		Measure(sketch).ToString().Should().Be(Counts(tracesThroughFrames: 1));
+		var gate = Measure(sketch);
+
+		gate.ToString().Should().Be(Counts(tracesThroughFrames: 1));
+		gate.EdgesThroughFrames.Should().Be(1);
+	}
+
+	[VerifyTest]
+	public void TwoSegmentsOfOneEdgeThroughAFrameAreOneEdgeThroughFrames()
+	{
+		var sketch = DreadSketch.Framed();
+		sketch.Edges[1].Points = [200, -10, 200, -25, -35, -25, -35, 15, 35, 15, 35, 100, 20, 100];
+
+		var gate = Measure(sketch);
+
+		gate.ToString().Should().Be(Counts(tracesThroughFrames: 2));
+		gate.EdgesThroughFrames.Should().Be(1);
 	}
 
 	[VerifyTest]

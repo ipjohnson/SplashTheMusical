@@ -31,6 +31,11 @@ internal static class PwtIntrinsic
 
 	private static double Measure(PwtBox box, IPwtContent content, bool max)
 	{
+		if (box.Table)
+		{
+			return PwtTable.Intrinsic(box, content, max);
+		}
+
 		var inner = 0.0;
 		if (box.Content >= 0)
 		{

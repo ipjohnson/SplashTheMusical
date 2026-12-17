@@ -90,6 +90,22 @@ internal sealed class DreadOptions
 	/// <summary>Whether the slide rules of <see cref="DreadSlides"/> run on the finished routes of the layered path.</summary>
 	public bool Slides { get; set; } = true;
 
+	/// <summary>
+	/// Whether the layered path keeps each trace out of the frame of every group that holds neither of its ends: by
+	/// <see cref="DreadGroupOrder"/> and <see cref="DreadSides"/> before the order search, by the charge of
+	/// <see cref="DreadCost.Foreign"/> in the order's cost, and by an edge that parts from the dummies it shares with
+	/// another where they lie in such a group. The research code does none of these, and its drawing is the one without
+	/// them.
+	/// </summary>
+	public bool ClearFrames { get; set; } = true;
+
+	/// <summary>
+	/// The steps that <see cref="DreadClauses"/>, the tries of the siblings' orders and the cuts of
+	/// <see cref="DreadSides"/> may take together on one graph. Past it each item keeps the side its key gave it. The
+	/// value is our own, and no graph of the corpus or of the random graphs of the tests comes near it.
+	/// </summary>
+	public long SideWorkLimit { get; set; } = 20_000_000;
+
 	/// <summary>The most traces the slide rules try on one graph, or <see cref="Scale"/> for <see cref="FullTries"/> scaled.</summary>
 	public long TryLimit { get; set; } = Scale;
 
@@ -172,6 +188,11 @@ internal sealed class DreadOptions
 		if (CrowdedItems < 0 || Negative(CrowdedStepLimit) || Negative(CrowdedSlideWork))
 		{
 			throw new ArgumentException("A limit of a crowded graph is negative.");
+		}
+
+		if (SideWorkLimit < 0)
+		{
+			throw new ArgumentException("The work limit of the sides is negative.");
 		}
 
 		if (Reach < 0)

@@ -5,6 +5,7 @@ it starts at once and needs no .NET runtime.
 
 ```console
 $ stm render diagram.mmd -o diagram.svg --theme dark
+$ stm render plans.mockup -o plans.png
 $ stm parse diagram.mmd
 $ stm format diagram.mmd
 $ stm animate --check diagram.mmd
@@ -24,13 +25,13 @@ $ .artifacts/publish/SplashTheMusical.Cli/release/stm version
 
 ## Input and output
 
-Each command reads one `.mmd` file, or standard input when the file is missing or `-`. `render` and `format` write to
-standard output unless `-o` names a file. `stm` exits with 0 on success, 1 when the diagram or a file is refused, and 2
+Each command reads one `.mmd` or `.mockup` file, or standard input when the file is missing or `-`. `render` and
+`format` write to standard output unless `-o` names a file. `stm` exits with 0 on success, 1 when the diagram or a file is refused, and 2
 on a usage error, after which it prints its usage. `stm help` prints the usage.
 
 ## render
 
-`stm render` parses the diagram and writes its SVG. Its diagnostics go to standard error.
+`stm render` parses the diagram and writes its SVG, or its PNG. Its diagnostics go to standard error.
 
 | Option | What it does |
 |---|---|
@@ -41,8 +42,21 @@ on a usage error, after which it prints its usage. `stm help` prints the usage.
 | `--animated` | Writes an [animated diagram](/guide/animation) for a player without CSS to the folder `-o` names: `base.svg`, a `layer-<n>.svg` per layer and `manifest.json`. Of an animation with endings, each ending it does not play goes to the folder `ending-<n>` |
 | `--bundle` | Writes the manifest with each SVG's text inlined, as one JSON document |
 | `--ending <name>` | Plays the named ending of the animation block instead of the first |
+| `--png` | Writes a PNG to the file `-o` names. An `-o` that ends in `.png` writes one without it |
+| `--scale <n>` | The pixels of the PNG per unit of the SVG, 2 by default |
 
 `--animated` and `--bundle` write the attribute output, and exit with 1 when the diagram does not animate.
+
+### A PNG
+
+`stm render plans.mockup -o plans.png` writes a PNG of a mockup, and an `-o` of a Mermaid diagram that ends in `.png`
+writes its PNG. `stm` draws it with the package `SplashTheMusical.Raster`, which needs no browser. It draws the attribute
+output, whether `--attributes` is given or not, and sets the text in Liberation Sans, the font STM measures every label
+with, so each line sits where the SVG puts it. `stm` carries the font's regular and bold faces. The PNG is the SVG's
+viewBox times `--scale`. `stm` exits with 1 when the PNG would have more than 64 megapixels, and a smaller scale then
+fits. A PNG is not written with `--animated` or `--bundle`.
+
+`dotnet publish` puts SkiaSharp's native library, `libSkiaSharp`, beside `stm`, and `stm` needs it to write a PNG.
 
 ## parse
 

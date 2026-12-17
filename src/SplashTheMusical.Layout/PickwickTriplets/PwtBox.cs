@@ -25,6 +25,21 @@ internal sealed class PwtBox
 
 	public bool Wrap { get; set; }
 
+	/// <summary>
+	/// <c>display: table</c>, which <see cref="PwtTable"/> places. Its shown children that are not absolute are its rows,
+	/// and theirs are its cells. A row and a cell are boxes as any other, and a cell is a flex container for what it holds.
+	/// </summary>
+	public bool Table { get; set; }
+
+	/// <summary><c>table-layout: fixed</c>, which a table follows only when its width is not <c>auto</c>, as Chromium does.</summary>
+	public bool FixedLayout { get; set; }
+
+	/// <summary>A cell's <c>colspan</c>: how many columns it spans. A value under 1 is 1.</summary>
+	public int ColumnSpan { get; set; } = 1;
+
+	/// <summary>Where a cell's content stands in its row. A browser's own stylesheet gives a cell <c>middle</c>.</summary>
+	public PwtVerticalAlign VerticalAlign { get; set; } = PwtVerticalAlign.Middle;
+
 	/// <summary><c>overflow: hidden</c>, which lets the box shrink below its content as a flex item.</summary>
 	public bool Clips { get; set; }
 

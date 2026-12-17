@@ -31,7 +31,9 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// Compaction. Edges of one tail and one line style that pass the same ranks may share one dummy in each of them, and
 /// part where the first of them ends. An edge joins when it would share at least a least number of ranks. At compaction
 /// 1 that number is one rank, at lower values it rises toward the longest shared run in the graph, and at 0 no edge
-/// joins.
+/// joins. When frames are kept clear, an edge parts from the shared dummies at the first that lies in a band that holds
+/// neither of its ends, and goes on with dummies of its own, which is our own. Either way the stage counts such edges in
+/// <see cref="DreadScratch.Unfit"/>.
 /// </para>
 /// <para>
 /// The research code keys its counts and its shared dummies by tail, line style and rank in dictionaries. Here the edges
@@ -150,6 +152,7 @@ internal static class DreadItems
 		scratch.BorderBottom = DreadScratch.Ints(scratch.BorderBottom, ranks * bands);
 		scratch.ItemCount = 0;
 		scratch.SegmentCount = 0;
+		scratch.Unfit = 0;
 
 		for (var v = 0; v < n; v++)
 		{
@@ -183,6 +186,7 @@ internal static class DreadItems
 			var run = scratch.ShareStart[share[e]];
 			var previous = scratch.NodeItem[a];
 			var joined = scratch.EdgeSharedRun[e] >= leastRun;
+			var parted = false;
 			scratch.EdgeJoined[e] = joined;
 			for (var r = rank[a] + 1; r < rank[b]; r++)
 			{
@@ -192,7 +196,15 @@ internal static class DreadItems
 				inside = inside >= 0 ? inside : Deepest(scratch, band[a], common, r);
 				inside = inside >= 0 ? inside : common;
 				var k = run + r - rank[a] - 1;
-				if (joined && trunk[k] >= 0)
+				if (joined && !parted && trunk[k] >= 0 && !Fits(scratch, scratch.ItemBand[scratch.SegmentTo[trunk[k]]], band[a], band[b]))
+				{
+					// The shared dummy lies in a band that holds neither end of this edge, so the edge parts here when
+					// frames are kept clear.
+					scratch.Unfit++;
+					parted = scratch.ClearFrames;
+				}
+
+				if (joined && !parted && trunk[k] >= 0)
 				{
 					scratch.Chain[at++] = trunk[k];
 					previous = scratch.SegmentTo[trunk[k]];
@@ -202,7 +214,7 @@ internal static class DreadItems
 				var dummy = AddItem(scratch, DreadItemKind.Dummy, -1, inside, r, scratch.NodeKey[a] + 0.001 * (1 + e), input.Pitch);
 				var link = AddSegment(scratch, previous, dummy, e, 0, 0);
 				scratch.Chain[at++] = link;
-				if (joined)
+				if (joined && !parted)
 				{
 					trunk[k] = link;
 				}
@@ -303,6 +315,13 @@ internal static class DreadItems
 
 		return -1;
 	}
+
+	/// <summary>
+	/// Whether a dummy in band <paramref name="dummy"/> may carry an edge whose ends lie in bands
+	/// <paramref name="tail"/> and <paramref name="head"/>: it lies in no band, or in one that holds an end.
+	/// </summary>
+	private static bool Fits(DreadScratch scratch, int dummy, int tail, int head) =>
+		dummy < 0 || DreadCost.Holds(scratch, dummy, tail) || DreadCost.Holds(scratch, dummy, head);
 
 	/// <summary>
 	/// The deepest of <paramref name="band"/> and the bands that hold it, up to and not counting <paramref name="stop"/>,

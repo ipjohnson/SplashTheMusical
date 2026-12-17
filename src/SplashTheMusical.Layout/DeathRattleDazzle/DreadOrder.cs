@@ -21,6 +21,11 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// all, and the swap rule starts from that cost, so each stage keeps the research code's order bit for bit. The
 /// counters are in <see cref="DreadScratch"/>, and the research code's timers are left out.
 /// </para>
+/// <para>
+/// When <see cref="DreadScratch.ClearFrames"/> is set, <see cref="DreadBlocks"/> starts from the order of
+/// <see cref="DreadGroupOrder"/> and <see cref="DreadSides"/>, and the cost and a swap's change in it carry the charge of
+/// <see cref="DreadCost.Foreign"/>. That is our own, and it leaves the order of a graph without groups as it was.
+/// </para>
 /// </remarks>
 internal static class DreadOrder
 {
@@ -32,6 +37,7 @@ internal static class DreadOrder
 	public static void Run(DreadInput input, DreadScratch scratch, DreadOptions options)
 	{
 		options.Validate();
+		scratch.SideWorkLimit = options.SideWorkLimit;
 		DreadBlocks.Run(scratch);
 		scratch.Steps = 0;
 		scratch.Trades = 0;
@@ -192,6 +198,11 @@ internal static class DreadOrder
 		}
 
 		var bands = scratch.BandCount > 1 && blocks[start + k] < 0 && blocks[start + k + 1] < 0;
+		if (scratch.ClearFrames && (blocks[start + k] < 0 || blocks[start + k + 1] < 0))
+		{
+			delta += DreadCost.ForeignSwap(scratch, upper, uppers, lower, lowers, r);
+		}
+
 		delta -= DreadCost.Closeness(scratch, upper, uppers, r) + DreadCost.Closeness(scratch, lower, lowers, r) + (bands ? DreadCost.Bands(scratch) : 0);
 		for (var x = 0; x < uppers; x++)
 		{

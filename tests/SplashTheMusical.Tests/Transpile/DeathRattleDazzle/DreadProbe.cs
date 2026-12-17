@@ -15,6 +15,9 @@ namespace SplashTheMusical.Tests.Transpile.DeathRattleDazzle;
 /// and a node of five outgoing edges, at compaction 0, 0.5 and 1 in each of the four directions, and a graph of every
 /// kind of edge the research code has no case of, top to bottom and left to right. One scratch serves
 /// every layout, as a host's does. Two sizes are not multiples of a power of 2, so some numbers are written as bits.
+/// Four graphs take the stages that keep traces out of foreign frames: one whose groups must change their order, one
+/// whose sides take a second order of the groups, one whose compaction parts an edge from a shared dummy, and one that
+/// no order keeps clear, which the cuts place.
 /// </remarks>
 internal static class DreadProbe
 {
@@ -33,6 +36,10 @@ internal static class DreadProbe
 		Add(lines, "layered-rl-1", DreadLayout.Run(Layered(DreadDirection.RightToLeft, 1), scratch, options));
 		Add(lines, "whole-tb", DreadLayout.Run(Whole(DreadDirection.TopToBottom), scratch, options));
 		Add(lines, "whole-lr", DreadLayout.Run(Whole(DreadDirection.LeftToRight), scratch, options));
+		Add(lines, "frames-groups", DreadLayout.Run(Groups(), scratch, options));
+		Add(lines, "frames-orders", DreadLayout.Run(Orders(), scratch, options));
+		Add(lines, "frames-parting", DreadLayout.Run(Parting(), scratch, options));
+		Add(lines, "frames-cut", DreadLayout.Run(Cut(), scratch, options));
 		return lines;
 	}
 
@@ -168,6 +175,147 @@ internal static class DreadProbe
 		return input;
 	}
 
+	/// <summary>
+	/// Three groups of two nodes on two ranks, keyed so the order of their keys puts the third between the two that an
+	/// edge joins.
+	/// </summary>
+	private static DreadInput Groups()
+	{
+		var input = new DreadInput(6, 4, 3, 0, 0);
+		for (var g = 0; g < 3; g++)
+		{
+			G(input, g, -1, 8, 50, 16);
+		}
+
+		N(input, 0, 60, 30, 50, 0);
+		N(input, 1, 60, 30, 60, 0);
+		N(input, 2, 60, 30, 20, 1);
+		N(input, 3, 60, 30, 25, 1);
+		N(input, 4, 60, 30, 0, 2);
+		N(input, 5, 60, 30, 5, 2);
+		E(input, 0, 0, 1, 0, 0, 0);
+		E(input, 1, 2, 3, 0, 0, 0);
+		E(input, 2, 4, 5, 0, 0, 0);
+		E(input, 3, 0, 5, 0, 0, 0);
+		return input;
+	}
+
+	/// <summary>A random graph of the frame tests, of seed 1360, whose sides need the second order of the groups it tries.</summary>
+	private static DreadInput Orders()
+	{
+		var input = new DreadInput(7, 12, 6, 0, 0);
+		input.Direction = DreadDirection.RightToLeft;
+		input.Compaction = 0.5;
+		G(input, 0, -1, 12, 70, 0);
+		G(input, 1, 0, 8, 70, 0);
+		G(input, 2, 0, 8, 62, 22);
+		G(input, 3, 2, 12, 62, 16);
+		G(input, 4, 0, 8, 56, 19);
+		G(input, 5, -1, 8, 115, 0);
+		N(input, 0, 31, 52, 60, 1);
+		N(input, 1, 102, 33, 20, 0);
+		N(input, 2, 43, 54, 0, 4);
+		N(input, 3, 53, 30, 40, 1);
+		N(input, 4, 85, 22, 10, 5);
+		N(input, 5, 21, 79, 30, 5);
+		N(input, 6, 114, 20, 50, 0);
+		E(input, 0, 2, 6, 1, 0, 0);
+		E(input, 1, 1, 0, 0, 71, 21);
+		E(input, 2, 1, 5, 1, 0, 0);
+		E(input, 3, 1, 5, 1, 0, 0);
+		E(input, 4, 1, 2, 1, 0, 0);
+		E(input, 5, 3, 0, 0, 0, 0);
+		E(input, 6, 6, 2, 0, 67, 15);
+		E(input, 7, 3, 1, 1, 0, 0);
+		E(input, 8, 3, 6, 0, 0, 0);
+		E(input, 9, 3, 4, 0, 0, 0);
+		E(input, 10, 5, 0, 0, 0, 0);
+		E(input, 11, 6, 1, 0, 0, 0);
+		return input;
+	}
+
+	/// <summary>A random graph of the frame tests, of seed 1046, where an edge parts from a dummy it would share in a foreign group.</summary>
+	private static DreadInput Parting()
+	{
+		var input = new DreadInput(6, 9, 3, 0, 0);
+		input.Direction = DreadDirection.LeftToRight;
+		input.Compaction = 1;
+		G(input, 0, -1, 16, 109, 21);
+		G(input, 1, 0, 0, 66, 18);
+		G(input, 2, -1, 0, 93, 0);
+		N(input, 0, 54, 68, 40, 1);
+		N(input, 1, 88, 41, 50, 0);
+		N(input, 2, 149, 32, 30, 1);
+		N(input, 3, 33, 49, 10, 0);
+		N(input, 4, 86, 73, 20, 1);
+		N(input, 5, 65, 55, 0, 2);
+		E(input, 0, 5, 4, 0, 0, 0);
+		E(input, 1, 2, 4, 0, 0, 0);
+		E(input, 2, 3, 1, 0, 0, 0);
+		E(input, 3, 2, 5, 1, 68, 17);
+		E(input, 4, 5, 0, 1, 0, 0);
+		E(input, 5, 4, 3, 1, 0, 0);
+		E(input, 6, 0, 2, 1, 44, 19);
+		E(input, 7, 3, 2, 1, 0, 0);
+		E(input, 8, 5, 1, 1, 0, 0);
+		return input;
+	}
+
+	/// <summary>A random graph of the frame tests, of seed 736, that no order keeps clear.</summary>
+	private static DreadInput Cut()
+	{
+		var input = new DreadInput(7, 11, 4, 0, 0);
+		input.Direction = DreadDirection.RightToLeft;
+		G(input, 0, -1, 4, 62, 0);
+		G(input, 1, 0, 4, 83, 0);
+		G(input, 2, 0, 0, 61, 0);
+		G(input, 3, 2, 12, 47, 21);
+		N(input, 0, 65, 35, 30, 0);
+		N(input, 1, 109, 60, 20, 1);
+		N(input, 2, 155, 43, 50, -1);
+		N(input, 3, 94, 31, 0, -1);
+		N(input, 4, 99, 78, 40, 2);
+		N(input, 5, 124, 80, -1, 1);
+		N(input, 6, 90, 76, 10, 2);
+		E(input, 0, 1, 4, 1, 0, 0);
+		E(input, 1, 3, 5, 1, 0, 0);
+		E(input, 2, 4, 5, 0, 69, 17);
+		E(input, 3, 0, 5, 0, 0, 0);
+		E(input, 4, 3, 0, 1, 66, 14);
+		E(input, 5, 4, 2, 1, 64, 17);
+		E(input, 6, 1, 5, 1, 0, 0);
+		E(input, 7, 1, 2, 1, 0, 0);
+		E(input, 8, 4, 1, 1, 0, 0);
+		E(input, 9, 4, 2, 0, 0, 0);
+		E(input, 10, 2, 0, 0, 0, 0);
+		return input;
+	}
+
+	private static void G(DreadInput input, int g, int parent, double padding, double titleWidth, double titleHeight)
+	{
+		input.GroupParent[g] = parent;
+		input.GroupPadding[g] = padding;
+		input.GroupTitleWidth[g] = titleWidth;
+		input.GroupTitleHeight[g] = titleHeight;
+	}
+
+	private static void N(DreadInput input, int v, double width, double height, int declared, int group)
+	{
+		input.NodeWidth[v] = width;
+		input.NodeHeight[v] = height;
+		input.NodeDeclared[v] = declared;
+		input.NodeGroup[v] = group;
+	}
+
+	private static void E(DreadInput input, int e, int source, int target, int line, double labelWidth, double labelHeight)
+	{
+		Edge(input, e, source, target);
+		input.EdgeLine[e] = line;
+		if (labelWidth > 0)
+		{
+			Label(input, e, labelWidth, labelHeight);
+		}
+	}
 	private static void Node(DreadInput input, int v, double width, double height)
 	{
 		input.NodeWidth[v] = width;
