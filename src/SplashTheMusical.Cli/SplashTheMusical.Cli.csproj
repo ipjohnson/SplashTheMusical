@@ -13,6 +13,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../SplashTheMusical/SplashTheMusical.csproj" />
+    <ProjectReference Include="../SplashTheMusical.IconPacks/SplashTheMusical.IconPacks.csproj" />
     <ProjectReference Include="../SplashTheMusical.Layout/SplashTheMusical.Layout.csproj" />
   </ItemGroup>
 

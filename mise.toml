@@ -64,6 +64,20 @@ flag "--check" help="Write nothing, and fail when the generated tables differ fr
 '''
 run = 'dotnet run --project tools/SplashTheMusical.Upstream -- fonts $([ "${usage_check:-false}" = "true" ] && echo --check)'
 
+[tasks.icons]
+description = "Write the icon packs of src/SplashTheMusical.IconPacks/Generated from the Iconify sets tools/icons/package.json pins, as tools/icons/bundle.json selects them"
+usage = '''
+flag "--check" help="Write nothing, and fail when a generated file differs from the committed one"
+'''
+run = [
+  "test -d tools/icons/node_modules || npm ci --prefix tools/icons --no-audit --no-fund",
+  'dotnet run --project tools/SplashTheMusical.Upstream -- icons $([ "${usage_check:-false}" = "true" ] && echo --check)',
+]
+
+[tasks.icons-rank]
+description = "Write tools/icons/material-symbols-rank.txt, Material Symbols most popular first, from Google Fonts' metadata. Run mise run icons after it"
+run = "dotnet run --project tools/SplashTheMusical.Upstream -- icons-rank"
+
 [tasks.upstream-compatibility]
 description = "Write MermaidCompatibility in src/SplashTheMusical/Generated from the mermaid version in tools/oracle/package-lock.json"
 usage = '''
