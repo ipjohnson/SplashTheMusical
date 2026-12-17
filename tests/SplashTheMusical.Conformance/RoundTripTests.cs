@@ -73,7 +73,7 @@ public static class RoundTrip
 	public static Result Run(string corpus, IReadOnlyList<IDiagramModule> modules, Func<string, bool>? include = null)
 	{
 		var types = new HashSet<string>(modules.Select(m => m.DiagramType), StringComparer.Ordinal);
-		var mermaid = new Mermaid(new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited }, modules);
+		var mermaid = new Mermaid(new MermaidOptions { DagreForElk = true, SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited }, modules);
 		var provider = new StmFactsProvider(mermaid);
 		var counts = new Dictionary<string, int>(StringComparer.Ordinal);
 		var problems = new List<string>();
