@@ -422,6 +422,41 @@ public class DreadFramesTests
 	}
 
 	/// <summary>
+	/// No trace of a grouped flowchart of the coordinates fixture passes the frame of a group that holds neither of its
+	/// ends, at compaction 0, 0.5 and 1, but on a graph whose ranks <see cref="DreadFrameOracle"/> finds no order for.
+	/// </summary>
+	[VerifyTest]
+	public void NoTraceOfAGroupedFixtureFlowchartPassesAForeignFrame()
+	{
+		var specs = DreadFixtureTests.Graphs(File.ReadAllText(Path.Combine(Repository.Root(), "tests", "SplashTheMusical.Tests", "Fixtures", "DeathRattleDazzle", "graphs.txt")));
+		var problems = new List<string>();
+		var grouped = 0;
+		foreach (var spec in specs)
+		{
+			var input = DreadOrderTests.Parse(spec).Input;
+			if (input.GroupCount == 0)
+			{
+				continue;
+			}
+
+			grouped++;
+			foreach (var compaction in new[] { 0, 0.5, 1 })
+			{
+				input.Compaction = compaction;
+				var scratch = new DreadScratch();
+				var gate = DreadGate.Measure(input, DreadLayout.Run(input, scratch, new DreadOptions()));
+				if (gate.TracesThroughFrames > 0 && DreadFrameOracle.Avoidable(scratch) != false)
+				{
+					problems.Add($"{spec[6..spec.IndexOf(" |", StringComparison.Ordinal)]} at compaction {compaction}: {gate}");
+				}
+			}
+		}
+
+		grouped.Should().BeGreaterThan(0);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+	}
+
+	/// <summary>
 	/// Writes a flowchart of the corpus as the research code's order draws it and as the engine draws it with frames kept
 	/// clear, as SVG to .artifacts/death-rattle-dazzle when <c>STM_DREAD_PICTURES=1</c>, and checks that the research
 	/// drawing passes a foreign frame and the engine's does not.
