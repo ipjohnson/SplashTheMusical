@@ -429,7 +429,7 @@ A colour written as a literal is drawn as written in every look.
 A `table` holds `tr` rows, and a `tr` holds `th` and `td` cells. A cell holds text or children, as a `div` does.
 
 - **Column widths.** With `table-layout: fixed`, a column is as wide as the `width` of its cell in the first row,
-  and the columns without one share the rest. With `auto`, the default, each column is measured for its narrowest
+  and the columns without one share the rest. As in Chromium, a table follows `fixed` only when it has a `width`. With `auto`, the default, each column is measured for its narrowest
   and its widest content over every row. The table's width is shared between those two bounds in proportion, and
   text wraps when the table is narrower than its widest content.
 - **Rows.** A row is as tall as its tallest cell. `vertical-align` places a cell's content in it.
