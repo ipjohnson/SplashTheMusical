@@ -249,7 +249,8 @@ internal sealed class GanttDb
 	{
 		foreach (var id in ids.Split(','))
 		{
-			FindTask(id)?.Classes.Add(className);
+			var task = FindTask(id);
+			task?.Classes.Add(className);
 		}
 	}
 

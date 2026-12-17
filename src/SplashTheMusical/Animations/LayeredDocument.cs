@@ -617,7 +617,7 @@ internal sealed partial class LayeredDocument
 		}
 
 		return element.Label.Length == 0 && element.From is not null && element.To is not null
-			? $"{scope.Find(element.From)?.Label ?? element.From} → {scope.Find(element.To)?.Label ?? element.To}"
+			? $"{scope.LabelOf(element.From)} → {scope.LabelOf(element.To)}"
 			: element.Label;
 	}
 
@@ -693,7 +693,7 @@ internal sealed partial class LayeredDocument
 
 		return names;
 
-		string Label(string id) => scope.Find(id)?.Label ?? id;
+		string Label(string id) => scope.LabelOf(id);
 	}
 
 	/// <summary>

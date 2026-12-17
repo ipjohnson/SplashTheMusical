@@ -711,7 +711,8 @@ internal sealed class AttributeStyles
 			parts.Add(own);
 		}
 
-		var box = element.AttributeText("viewBox")?.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries);
+		var viewBox = element.AttributeText("viewBox");
+		var box = viewBox?.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries);
 		if (box is { Length: 4 } && width is { } w && height is { } h
 			&& ParseNumber(box[0]) is { } bx && ParseNumber(box[1]) is { } by && ParseNumber(box[2]) is { } bw and > 0 && ParseNumber(box[3]) is { } bh and > 0)
 		{

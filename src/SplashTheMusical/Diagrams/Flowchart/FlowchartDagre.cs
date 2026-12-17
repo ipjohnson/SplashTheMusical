@@ -1587,7 +1587,8 @@ internal sealed class FlowchartDagre
 	/// </summary>
 	private static string? Paint(string? color)
 	{
-		var bare = (color is not null && color.StartsWith("stroke:", StringComparison.Ordinal) ? color["stroke:".Length..] : color)?.Trim();
+		var stroke = color is not null && color.StartsWith("stroke:", StringComparison.Ordinal) ? color["stroke:".Length..] : color;
+		var bare = stroke?.Trim();
 		return bare is not null && Rendering.SvgValues.IsAllowedPaint(bare) ? bare : null;
 	}
 
