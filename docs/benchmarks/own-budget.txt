@@ -27,7 +27,7 @@
 # STM_BENCH_PARAMETERS set to the case's render, such as state-medium/render, and says why the numbers moved.
 JIT	class-large	render	bytes	3913872	look handDrawn. Mermaider draws plain shapes.
 JIT	class-large	render	time	24.581	look handDrawn. Mermaider draws plain shapes.
-JIT	requirement-small	render	bytes	211792	look handDrawn. Mermaider draws plain shapes.
+JIT	requirement-small	render	bytes	211616	look handDrawn. Mermaider draws plain shapes.
 JIT	requirement-small	render	time	12.922	look handDrawn. Mermaider draws plain shapes.
 JIT	state-medium	render	bytes	134160	look handDrawn. Mermaider draws plain shapes.
 JIT	state-medium	render	time	10.629	look handDrawn. Mermaider draws plain shapes.
@@ -36,7 +36,7 @@ JIT	venn-large	render	bytes	326880	look handDrawn. Mermaider draws plain shapes.
 JIT	venn-large	render	time	3.766	look handDrawn. Mermaider draws plain shapes.
 AOT	class-large	render	bytes	3916096	look handDrawn. Mermaider draws plain shapes.
 AOT	class-large	render	time	27.643	look handDrawn. Mermaider draws plain shapes.
-AOT	requirement-small	render	bytes	211920	look handDrawn. Mermaider draws plain shapes.
+AOT	requirement-small	render	bytes	211600	look handDrawn. Mermaider draws plain shapes.
 AOT	requirement-small	render	time	14.275	look handDrawn. Mermaider draws plain shapes.
 AOT	state-medium	render	bytes	134112	look handDrawn. Mermaider draws plain shapes.
 AOT	state-medium	render	time	11.885	look handDrawn. Mermaider draws plain shapes.
