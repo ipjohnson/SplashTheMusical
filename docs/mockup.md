@@ -27,7 +27,8 @@ as SVG, in both SVG outputs and in every look.
 - **Data fills a repeat.** A `data` block holds rows, an element repeats over them, and `$field` puts a value in a
   text.
 - **Components carry a project's own names.** A source or a library defines `PlanCard` once, with props and slots,
-  and the tree uses it as a tag. A host gives a project's libraries by name.
+  and the tree uses it as a tag. A host gives a project's libraries by name. STM has a built-in set with the
+  names of Material Design 3, which a project reskins or replaces.
 
 ## Contents
 
@@ -74,8 +75,8 @@ as SVG, in both SVG outputs and in every look.
 
 ## Decisions
 
-The owner's decisions are quoted as the owner gave them on Dec 16, 2026, with the time in UTC, and the two names on
-Dec 17. The others are this document's, and a review of it can change any of them.
+The owner's decisions are quoted as the owner gave them on Dec 16, 2026, with the time in UTC, and those of Dec 17
+say so. The others are this document's, and a review of it can change any of them.
 
 | # | Decision | Choice | Whose |
 |---|---|---|---|
@@ -102,6 +103,7 @@ Dec 17. The others are this document's, and a review of it can change any of the
 | 21 | A dimmed layer | An element of its own, `.overlay`, which holds the dialog | This document's. A box paints only its own area, and the subset has no shadow spread and no pseudo-element |
 | 22 | The file extension | `.mockup` | This document's. It is the type's name, and `.proto`, the placeholder before it, is Protocol Buffers' |
 | 23 | The engine's code name | PickwickTriplets, with the class prefix `Pwt` | The owner's, Dec 17: the name at 00:22, chosen from four on a card, and the prefix after it, as "PwtBox PwtFlex PwtTable". `config.layout` stays `mockup`, as decision 2 has it |
+| 24 | Built-in components | A library of about twenty, with Material Design 3's names and parts, drawn by STM's own presets | The owner's, Dec 17, 02:42, chosen from three on a card as "Material names, STM looks" |
 
 ## An example
 
@@ -632,13 +634,41 @@ body:
   writes names and props that exist.
 - **Where the files are kept is the host's.**
 
+### The built-in components
+
+STM's own registry has a library, `standard`, that every source gets without `use`. Its components have the names
+and the parts of Material Design 3, which an agent already knows.
+
+| Group | Components |
+|---|---|
+| Navigation | `AppBar`, `NavigationRail`, `NavigationBar`, `NavigationDrawer`, `Tabs` |
+| Containment | `Card`, `List`, `ListItem`, `Dialog`, `Menu`, `Divider`, `DataTable` |
+| Actions | `Button`, `IconButton`, `Chip` |
+| Input | `TextField`, `Checkbox`, `Radio`, `Switch` |
+| Communication | `Badge`, `Snackbar`, `ProgressIndicator` |
+
+- **A part is a prop or a slot.** A list item's leading part, headline, supporting text and trailing part are its
+  props and slots. The props and slots of each component are set when the components are designed.
+- **A component that shows an icon takes it as a prop**, as `- Button: { icon: add, text: New plan }`. An icon
+  beside a label then needs no wrapper, which is what four agents in a trial each found verbose.
+- **The look is the preset's.** `wireframe` and `clean` each style every built-in component, as each gives every
+  class of [Presets](#presets). So a source changes its look without changing its tree.
+- **The names are Material's and the look is not.** No preset takes Material's colours, shapes or type. A preset
+  that ever takes a value from Material's tokens or icons is listed in `THIRD-PARTY-NOTICES.md`.
+- **A project reskins them.** Its preset sets the custom properties and restyles the components, and defines none.
+- **A project replaces them.** Its library defines a component of the same name, and the later layer of the
+  registry wins. Replacing a built-in component is no warning.
+- **The classes stay.** `.card`, `.toolbar` and the others are what the components are styled by, and a source
+  may still use them on a plain box.
+
 ### What a component is not
 
 - **Not the project's code.** It is drawn from its definition here, and it can drift from the real component.
 - **Not logic.** It has `if` on a prop, and no computed prop, no condition of another kind and no script. Its body
   has no `each`, because it sees no data set. A use repeats instead, with `each` on the use.
 
-Components come after everything above in the rollout. They add no property and no layout rule.
+Components come after everything above in the rollout, and the built-in ones come with them. They add no property
+and no layout rule.
 
 ## What a host gives a render
 
@@ -679,7 +709,8 @@ gives that to every parse and render.
   `IconRegistry.Default`. It is data and not a cache.
 - **Changed by building another.** `With(name, text)` gives a new registry that reuses the parsed form of every
   file that did not change, so an editor that saves one library pays for that file alone.
-- **Layered.** A registry is built on another: STM's own, with `wireframe`, `clean` and `none`, then a consumer's
+- **Layered.** A registry is built on another: STM's own, with `wireframe`, `clean`, `none` and the
+  [built-in components](#the-built-in-components), then a consumer's
   for its app, then a project's.
 - **Named in the result.** A registry has a `Version`, a hash of its files' content. A host that keeps drawings
   keys them by the source, the version, the look and the state.
