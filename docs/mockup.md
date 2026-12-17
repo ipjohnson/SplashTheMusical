@@ -37,7 +37,8 @@ as SVG, in both SVG outputs and in every look.
 - **Data fills a repeat.** A `data` block holds rows, an element repeats over them, and `$field` puts a value in a
   text.
 - **Components carry a project's own names.** A source or a library defines `PlanCard` once, with props and slots,
-  and the tree uses it as a tag. A host gives a project's libraries by name.
+  and the tree uses it as a tag. A host gives a project's libraries by name. STM has a built-in set with the
+  names of Material Design 3, which a project reskins or replaces.
 
 ## Contents
 
@@ -55,7 +56,9 @@ as SVG, in both SVG outputs and in every look.
 - [Components](#components)
 - [What a host gives a render](#what-a-host-gives-a-render)
 - [Problems](#problems)
+- [What an agent is given](#what-an-agent-is-given)
 - [The engine](#the-engine)
+- [Cost](#cost)
 - [What stays out](#what-stays-out)
 - [Open questions](#open-questions)
 - [Sources](#sources)
@@ -82,8 +85,8 @@ as SVG, in both SVG outputs and in every look.
 
 ## Decisions
 
-The owner's decisions are quoted as the owner gave them on Dec 16, 2026, with the time in UTC, and the two names on
-Dec 17. The others are this document's, and a review of it can change any of them.
+The owner's decisions are quoted as the owner gave them on Dec 16, 2026, with the time in UTC, and those of Dec 17
+say so. The others are this document's, and a review of it can change any of them.
 
 | # | Decision | Choice | Whose |
 |---|---|---|---|
@@ -110,6 +113,7 @@ Dec 17. The others are this document's, and a review of it can change any of the
 | 21 | A dimmed layer | An element of its own, `.overlay`, which holds the dialog | This document's. A box paints only its own area, and the subset has no shadow spread and no pseudo-element |
 | 22 | The file extension | `.mockup` | This document's. It is the type's name, and `.proto`, the placeholder before it, is Protocol Buffers' |
 | 23 | The engine's code name | PickwickTriplets, with the class prefix `Pwt` | The owner's, Dec 17: the name at 00:22, chosen from four on a card, and the prefix after it, as "PwtBox PwtFlex PwtTable". `config.layout` stays `mockup`, as decision 2 has it |
+| 24 | Built-in components | A library of about twenty, with Material Design 3's names and parts, drawn by STM's own presets | The owner's, Dec 17, 02:42, chosen from three on a card as "Material names, STM looks" |
 
 ## An example
 
@@ -323,7 +327,7 @@ cascade and inheritance are CSS's.
 | A tag, a class, an id, and any compound of them | `td`, `.card`, `#main`, `button.primary` |
 | A descendant and a child | `.board .card`, `.toolbar > button` |
 | `:root` | The canvas, which carries the state's class |
-| `:scope` | In a component's `style`, the root of the component |
+| `:scope` | In a component's `style`, the root of the component. It compounds, so `:scope.selected` is the root of a use with that class |
 | `:first-child`, `:last-child`, `:nth-child(odd)`, `:nth-child(even)` | `tr:nth-child(even) td` |
 | `:not()` of a compound selector | `.item:not(.selected)` |
 | A list | `.a, .b` |
@@ -502,7 +506,7 @@ A source with states and no `animation:` block does not move. The reader flips i
 | Attribute | Meaning |
 |---|---|
 | `each: plans` | Draws the element once for each row of the set `plans`, in order. A set with no rows draws nothing |
-| `$field` | In a text or in `class`, the row's value of that field. `${field}` is the same where a letter follows, and `$$` is a dollar sign. A `$` that no letter, `_` or `{` follows is a dollar sign too, so `$40` is text |
+| `$field` | In a text or in the value of any attribute, such as `class`, `style` or an icon's `name`, the row's value of that field. `${field}` is the same where a letter follows, and `$$` is a dollar sign. A `$` that no letter, `_` or `{` follows is a dollar sign too, so `$40` is text |
 | `if: field` | Draws the element only when the row's field has a value other than nothing, `false` or `""`. `if: "!field"` is the opposite |
 
 - A `$field` outside a repeat, or one the row lacks, is a problem that lists the fields.
@@ -561,8 +565,9 @@ components:
 | `style` | CSS text that reaches only this component, as [Styles of a component](#styles-of-a-component) gives |
 | `body` | One element, the component's root, written as an element of the tree is |
 
-- **`$name` reads a prop.** A component sees its props and nothing else: no data set and no prop of the component
-  around it.
+- **`$name` reads a prop**, in a text and in the value of any attribute, so `style: "width: $value"` sizes a bar
+  from a prop and `- icon: $icon` names an icon from one. A component sees its props and nothing else: no data set
+  and no prop of the component around it.
 - **`slot` is where the children of a use go.** `- slot:` is the default slot, and `- slot: actions` is a slot named
   `actions`. A slot that is given nothing draws nothing.
 - **A component may use components.** One that uses itself, directly or through another, is a problem.
@@ -639,13 +644,41 @@ body:
   writes names and props that exist.
 - **Where the files are kept is the host's.**
 
+### The built-in components
+
+STM's own registry has a library, `standard`, that every source gets without `use`. Its components have the names
+and the parts of Material Design 3, which an agent already knows.
+
+| Group | Components |
+|---|---|
+| Navigation | `AppBar`, `NavigationRail`, `NavigationBar`, `NavigationDrawer`, `Tabs` |
+| Containment | `Card`, `List`, `ListItem`, `Dialog`, `Menu`, `Divider`, `DataTable` |
+| Actions | `Button`, `IconButton`, `Chip` |
+| Input | `TextField`, `Checkbox`, `Radio`, `Switch` |
+| Communication | `Badge`, `Snackbar`, `ProgressIndicator` |
+
+- **A part is a prop or a slot.** A list item's leading part, headline, supporting text and trailing part are its
+  props and slots. The props and slots of each component are set when the components are designed.
+- **A component that shows an icon takes it as a prop**, as `- Button: { icon: add, text: New plan }`. An icon
+  beside a label then needs no wrapper, which is what four agents in a trial each found verbose.
+- **The look is the preset's.** `wireframe` and `clean` each style every built-in component, as each gives every
+  class of [Presets](#presets). So a source changes its look without changing its tree.
+- **The names are Material's and the look is not.** No preset takes Material's colours, shapes or type. A preset
+  that ever takes a value from Material's tokens or icons is listed in `THIRD-PARTY-NOTICES.md`.
+- **A project reskins them.** Its preset sets the custom properties and restyles the components, and defines none.
+- **A project replaces them.** Its library defines a component of the same name, and the later layer of the
+  registry wins. Replacing a built-in component is no warning.
+- **The classes stay.** `.card`, `.toolbar` and the others are what the components are styled by, and a source
+  may still use them on a plain box.
+
 ### What a component is not
 
 - **Not the project's code.** It is drawn from its definition here, and it can drift from the real component.
 - **Not logic.** It has `if` on a prop, and no computed prop, no condition of another kind and no script. Its body
   has no `each`, because it sees no data set. A use repeats instead, with `each` on the use.
 
-Components come after everything above in the rollout. They add no property and no layout rule.
+Components come after everything above in the rollout, and the built-in ones come with them. They add no property
+and no layout rule.
 
 ## What a host gives a render
 
@@ -671,6 +704,30 @@ with the render call. The .NET, Dart and TypeScript packages take the same input
   source without `use`.
 - **The files are part of the input.** A host that keeps drawings keys them by the content of every file it gave.
 
+**The registry.** A host does not hand each render loose files. It builds a `MockupRegistry` from them once, and
+gives that to every parse and render.
+
+- **Built from text.** `MockupRegistry.Build` takes each preset and library as a name and its text, with the default
+  preset and the default libraries. STM still opens no file: the `stm` command and the host read them.
+- **Checked once.** The build parses every file, holds it to the subset, follows each library's `use` and settles
+  a name defined twice. A broken library is reported with its file, line and column when the registry is built,
+  and not again on every render.
+- **Built for lookup.** It holds each component as a parsed tree with its props and slots, and each rule with its
+  specificity, found by the tag, class or id its selector ends in. A render expands only the components its source
+  uses.
+- **Immutable.** A built registry never changes, so every thread and every `Mermaid` shares one, as they share
+  `IconRegistry.Default`. It is data and not a cache.
+- **Changed by building another.** `With(name, text)` gives a new registry that reuses the parsed form of every
+  file that did not change, so an editor that saves one library pays for that file alone.
+- **Layered.** A registry is built on another: STM's own, with `wireframe`, `clean`, `none` and the
+  [built-in components](#the-built-in-components), then a consumer's for its app, then a project's.
+- **Named in the result.** A registry has a `Version`, a hash of its files' content. A host that keeps drawings
+  keys them by the source, the version, the look and the state.
+- **Given in two places.** The mockup module takes a registry when a `Mermaid` is built, and `ParseOptions` and
+  `RenderOptions` take one for a single call, as a host with many projects needs. A parse takes it too, because a
+  component's name and props are checked when the source is parsed.
+- **Read by tools.** `stm` lists the components and props of a registry, which is what a host hands an agent.
+
 **What consumers do with them.** These are each consumer's to design, and they are here to show what the inputs are
 for.
 
@@ -679,6 +736,22 @@ for.
 - A consumer keeps each project's preset and libraries as files in the project's repository, so every machine reads
   the same ones. It gives them to every render of that project, the libraries as default libraries.
 - A consumer's tool for agents lists the components and props of those libraries, from what `stm` prints.
+
+**Built from the project's repository.** A mockup is styled as the app is when its preset and library come from the
+app's own code. STM reads no project code, so a consumer's tool or an agent builds them, in three layers:
+
+- **The tokens, by a script.** It reads the colours, radii, spacing and font sizes where the project keeps them, such
+  as CSS custom properties, a Tailwind config or a Flutter `ThemeData`, and writes the preset's `:root` rule. It
+  runs in the project's CI, so the preset cannot drift from the app.
+- **The components, by an agent.** It reads each component's source and writes a component of the same name, with
+  its props and slots. `stm mockup --check` holds what it writes to the subset.
+- **The check, by picture.** The project draws each component with STM and compares it with the app's own picture
+  of that component, such as a Storybook story or a Flutter golden file, as STM compares itself with mermaid.js.
+  A component that has drifted fails the comparison.
+
+The app's font and icons come through `ITextMeasurer` and `IIconProvider`, so a text is as wide as in the app and an
+icon is the app's. What stays different is what the subset leaves out: a grid is written as rows or a table, and a
+text has one style.
 
 ## Problems
 
@@ -697,6 +770,27 @@ plans.mockup:31:11: warning: the text 'Delete version 1' is 148 px wide in a box
   canvas, a rule that matches no element, and text with a contrast under 4.5 to 1 on its background.
 - **Limits** are `ResourceLimits`', with the element count against `MaxElements` after every repeat has run, once
   for each state the render draws.
+
+## What an agent is given
+
+An agent has seen Mermaid where it learned to write, and it has not seen this language. So what it needs to write a
+mockup comes from STM, in three forms:
+
+- **A reference of one page.** `stm mockup --reference` prints the tags, the attributes, the selectors, the
+  properties with their values and the preset's classes. It is written from the tables the parser reads, so it
+  cannot allow what the parser refuses. A host puts it in the agent's instructions.
+  It also says what an agent cannot see in a table of properties, which four agents in a trial each asked for:
+  the default font size, line height and colour of each tag, the default size of an icon and of a control, what an
+  absolutely positioned box is placed against, whether a text wraps and what an ellipsis needs, and one worked
+  example of an icon beside a label.
+- **The project's components.** `stm` lists a library's components and their props, as [Libraries](#libraries)
+  gives.
+- **Problems that say what to write.** `stm mockup --check` prints each problem as `stm animate --check` does. An
+  agent that writes from habit, such as `display: grid`, is told the supported form and corrects it in its next
+  turn.
+
+The parts of the syntax are ones an agent knows: YAML, HTML's tag names, a CSS selector as an element's key, and CSS
+text. What the reference has to teach is how they are put together here and where the subset ends.
 
 ## The engine
 
@@ -719,6 +813,19 @@ start with `Dread`. A source still writes `mockup`.
   `tools/swim/check.sh` holds `src/SplashTheMusical.Layout/DeathRattleDazzle`.
 
 The engine's design is a document of its own.
+
+## Cost
+
+These are goals. Nothing is measured, because nothing is built.
+
+- **A large mockup loads and renders in under 5 ms under AOT.** Large is 1,000 elements after every component and
+  repeat has run, with its registry already built. A screen such as AgentDriver's New chat is 139.
+- **The cost grows in step with the element count.** Box layout has no search, as a graph layout has for the order
+  of its nodes. The cascade looks a rule up by its tag, class and id, so it does not try every rule on every element.
+- **Presets and libraries are parsed once**, when the [registry](#what-a-host-gives-a-render) is built. A render
+  then pays for its source alone.
+- **The benchmark set gets a small and a large mockup**, and the `budget` job holds their rows as it holds every
+  row.
 
 ## What stays out
 
