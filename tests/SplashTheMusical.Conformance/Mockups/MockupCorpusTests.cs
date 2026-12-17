@@ -86,6 +86,16 @@ public class MockupCorpusTests
 	}
 
 	[VerifyTest]
+	public void ThePresetCasesAreOneTreeInEachPreset()
+	{
+		var clean = File.ReadAllText(Path.Combine(Corpus, "preset-clean.mockup"), Encoding.UTF8);
+		var wireframe = File.ReadAllText(Path.Combine(Corpus, "preset-wireframe.mockup"), Encoding.UTF8);
+
+		clean.Should().Contain("\npreset: clean\n");
+		wireframe.Replace("\npreset: wireframe\n", "\npreset: clean\n", StringComparison.Ordinal).Should().Be(clean);
+	}
+
+	[VerifyTest]
 	public void ADifferenceNamesTheFirstBoxThatIsOff()
 	{
 		string[] chromium = ["/ html 0 0 100 50", "/0 p 0 0 100 20", "/0 #text 0 2 40 16"];

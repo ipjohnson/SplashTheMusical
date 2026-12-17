@@ -61,7 +61,7 @@ internal sealed class MockupCascade
 	/// </summary>
 	public MockupNode Root(MockupDocument document, bool dark, MockupState? state = null)
 	{
-		var style = new MockupStyle { Variables = MockupPresets.Variables(dark) };
+		var style = new MockupStyle { Variables = MockupPresets.Variables(document.Preset, dark) };
 		List<string> classes = dark ? ["dark"] : [];
 		if (state is not null)
 		{
