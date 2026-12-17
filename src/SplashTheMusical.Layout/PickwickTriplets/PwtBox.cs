@@ -1,0 +1,122 @@
+namespace SplashTheMusical.Layout.PickwickTriplets;
+
+/// <summary>
+/// One box of the tree PickwickTriplets lays out: the values of the CSS properties that place it, its children, and
+/// after <see cref="PwtLayout.Run"/> its place. Every box is a flex container, and it sizes as
+/// <c>box-sizing: border-box</c> does.
+/// </summary>
+/// <remarks>
+/// A length is a unit and a value. A margin, a padding, a border and a gap are in pixels. The place is the box's
+/// border box, with <see cref="X"/> and <see cref="Y"/> from the border box of its parent.
+/// </remarks>
+internal sealed class PwtBox
+{
+	public PwtBox[] Children { get; set; } = [];
+
+	/// <summary>The index <see cref="IPwtContent"/> measures the box's content by, or -1 for a box that holds only boxes.</summary>
+	public int Content { get; set; } = -1;
+
+	/// <summary><c>display: none</c>. The box takes no space and gets no place.</summary>
+	public bool Hidden { get; set; }
+
+	/// <summary><c>flex-direction: row</c>. A box is a column without it.</summary>
+	public bool Row { get; set; }
+
+	public bool Wrap { get; set; }
+
+	/// <summary><c>overflow: hidden</c>, which lets the box shrink below its content as a flex item.</summary>
+	public bool Clips { get; set; }
+
+	public PwtJustify Justify { get; set; }
+
+	public PwtAlign AlignItems { get; set; } = PwtAlign.Stretch;
+
+	public PwtAlign AlignSelf { get; set; }
+
+	public double RowGap { get; set; }
+
+	public double ColumnGap { get; set; }
+
+	public double Grow { get; set; }
+
+	public double Shrink { get; set; } = 1;
+
+	public PwtUnit BasisUnit { get; set; }
+
+	public double BasisValue { get; set; }
+
+	public PwtUnit WidthUnit { get; set; }
+
+	public double WidthValue { get; set; }
+
+	public PwtUnit HeightUnit { get; set; }
+
+	public double HeightValue { get; set; }
+
+	public PwtUnit MinWidthUnit { get; set; }
+
+	public double MinWidthValue { get; set; }
+
+	public PwtUnit MinHeightUnit { get; set; }
+
+	public double MinHeightValue { get; set; }
+
+	public PwtUnit MaxWidthUnit { get; set; }
+
+	public double MaxWidthValue { get; set; }
+
+	public PwtUnit MaxHeightUnit { get; set; }
+
+	public double MaxHeightValue { get; set; }
+
+	public double PaddingTop { get; set; }
+
+	public double PaddingRight { get; set; }
+
+	public double PaddingBottom { get; set; }
+
+	public double PaddingLeft { get; set; }
+
+	public double BorderTop { get; set; }
+
+	public double BorderRight { get; set; }
+
+	public double BorderBottom { get; set; }
+
+	public double BorderLeft { get; set; }
+
+	public double MarginTop { get; set; }
+
+	public double MarginRight { get; set; }
+
+	public double MarginBottom { get; set; }
+
+	public double MarginLeft { get; set; }
+
+	public double X { get; set; }
+
+	public double Y { get; set; }
+
+	public double BoxWidth { get; set; }
+
+	public double BoxHeight { get; set; }
+
+	/// <summary>Whether the box has a place, and the width and kind of height it was placed with, which a second call with the same ones reuses.</summary>
+	internal bool Placed { get; set; }
+
+	internal double PlacedWidth { get; set; }
+
+	internal bool PlacedDefinite { get; set; }
+
+	internal bool HasMinContent { get; set; }
+
+	internal double MinContent { get; set; }
+
+	internal bool HasMaxContent { get; set; }
+
+	internal double MaxContent { get; set; }
+
+	public double FrameWidth => PaddingLeft + PaddingRight + BorderLeft + BorderRight;
+
+	public double FrameHeight => PaddingTop + PaddingBottom + BorderTop + BorderBottom;
+}

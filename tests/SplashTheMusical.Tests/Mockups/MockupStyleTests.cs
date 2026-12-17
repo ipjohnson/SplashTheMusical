@@ -1,0 +1,223 @@
+using SplashTheMusical.Layout.PickwickTriplets;
+using SplashTheMusical.Mockups;
+
+namespace SplashTheMusical.Tests.Mockups;
+
+/// <summary>The selectors, the cascade and the properties of a mockup's CSS subset, and STM's own presets.</summary>
+public class MockupStyleTests
+{
+	[VerifyTest]
+	[Row("p", 0x000001)]
+	[Row(".card", 0x000100)]
+	[Row("#main", 0x010000)]
+	[Row("button.primary", 0x000101)]
+	[Row(".board .card", 0x000200)]
+	[Row(".toolbar > button", 0x000101)]
+	[Row(":root", 0x000100)]
+	[Row("tr:nth-child(even) td", 0x000102)]
+	[Row(".item:not(.selected)", 0x000200)]
+	[Row("p:first-child:last-child", 0x000201)]
+	public void ASelectorHasCsssSpecificity(string text, int specificity)
+	{
+		MockupSelector.TryParse(text, out var selector, out var error).Should().BeTrue(error);
+
+		selector.Specificity.Should().Be(specificity);
+	}
+
+	[VerifyTest]
+	[Row("*")]
+	[Row("a + b")]
+	[Row("a ~ b")]
+	[Row("[type=text]")]
+	[Row("p::before")]
+	[Row("a:hover")]
+	[Row("li:nth-child(3)")]
+	[Row(":not(.a .b)")]
+	[Row("> p")]
+	[Row("p >")]
+	[Row(":scope")]
+	[Row("")]
+	public void ASelectorOutsideTheSubsetIsRefused(string text)
+	{
+		MockupSelector.TryParse(text, out _, out var error).Should().BeFalse();
+
+		error.Should().NotBeEmpty();
+	}
+
+	[VerifyTest]
+	public void SelectorsMatchByTagClassIdPlaceAndAncestors()
+	{
+		var styles = Styles(
+			"""
+			.list > p { width: 1px }
+			.list p { height: 2px }
+			p:first-child { min-width: 3px }
+			p:last-child { min-height: 4px }
+			p:nth-child(odd) { max-width: 5px }
+			p:nth-child(even) { max-height: 6px }
+			p:not(.b) { row-gap: 7px }
+			#deep { column-gap: 8px }
+			:root > div { flex-grow: 9 }
+			""",
+			"""
+			  - .list:
+			      - p.a: one
+			      - p.b: two
+			      - div:
+			          - p#deep: three
+			""");
+
+		var (one, two, deep) = (styles["one"], styles["two"], styles["three"]);
+		(one.Width.Value, one.Height.Value, one.MinWidth.Value, one.MinHeight.Value, one.MaxWidth.Value, one.MaxHeight.Value, one.RowGap).Should().Be((1, 2, 3, 0, 5, 0, 7));
+		(two.Width.Value, two.MinWidth.Value, two.MaxWidth.Value, two.MaxHeight.Value, two.RowGap).Should().Be((1, 0, 0, 6, 0));
+		(deep.Width.Value, deep.Height.Value, deep.MinWidth.Value, deep.MinHeight.Value, deep.ColumnGap).Should().Be((0, 2, 3, 4, 8));
+		styles[".list"].Grow.Should().Be(9);
+	}
+
+	[VerifyTest]
+	public void TheCascadeOrdersBySpecificityThenByOrderAndTheStyleAttributeWins()
+	{
+		var styles = Styles(
+			"""
+			p.a { font-size: 20px; width: 20px; height: 20px }
+			p { font-size: 10px }
+			.a { width: 30px; height: 30px }
+			.a { width: 40px }
+			""",
+			"""
+			  - p.a: { text: one, style: "height: 50px" }
+			""");
+
+		var one = styles["one"];
+		(one.FontSize, one.Width.Value, one.Height.Value).Should().Be((20, 20, 50));
+	}
+
+	[VerifyTest]
+	public void TheSourcesRulesComeAfterThePresets()
+	{
+		var styles = Styles(".card { padding: 3px }", "  - .card: one\n", preset: "wireframe");
+
+		styles["one"].Padding.Should().Equal([3.0, 3, 3, 3]);
+		styles["one"].RowGap.Should().Be(6);
+	}
+
+	[VerifyTest]
+	public void TextPropertiesAndCustomPropertiesInheritAndTheOthersDoNot()
+	{
+		var styles = Styles(
+			"""
+			.outer { color: #ff0000; font-size: 20px; font-weight: bold; text-align: center; padding: 8px; --gap: 12px; --tone: var(--missing, #00ff00) }
+			.inner { gap: var(--gap); background: var(--tone); border: 2px solid currentColor }
+			.reset { --gap: 4px }
+			.reset p { gap: var(--gap) }
+			""",
+			"""
+			  - .outer:
+			      - .inner: one
+			      - .reset:
+			          - p: two
+			""");
+
+		var one = styles["one"];
+		(one.Color, one.FontSize, one.FontWeight, one.TextAlign).Should().Be((new MockupColor(255, 0, 0, 1), 20, 700, MockupTextAlign.Center));
+		(one.Padding[0], one.RowGap, one.Background, one.Resolve(one.BorderColor[0])).Should().Be((0, 12, new MockupColor(0, 255, 0, 1), new MockupColor(255, 0, 0, 1)));
+		styles["two"].RowGap.Should().Be(4);
+	}
+
+	[VerifyTest]
+	public void ACustomPropertyThatIsNotSetIsAProblemAtTheDeclaration()
+	{
+		var document = MockupParserTests.Parse("mockup\nstyle: |\n  p { color: var(--brand) }\nbody:\n  - p: one\n");
+
+		var problem = Throws<MermaidParseException>(() => Mockup.Default.RenderSvg(document)).Diagnostics[0];
+
+		(problem.Line, problem.Column, problem.Code).Should().Be((3, 7, "InvalidValue"));
+		problem.Message.Should().Contain("'--brand' is not set");
+	}
+
+	[VerifyTest]
+	public void ShorthandsSetTheirSides()
+	{
+		var styles = Styles(
+			"""
+			.a { padding: 1px 2px; margin: 1px 2px 3px; border: 1px dashed #000000; border-left: 4px solid #ffffff; border-width: 1px 2px 3px 4px; flex: 2 }
+			.b { border-style: solid; border-top-width: 7px; border-bottom-color: #0000ff; flex: 1 0 40px; gap: 3px 5px }
+			.c { flex: none; border-bottom: 2px solid }
+			""",
+			"  - .a: one\n  - .b: two\n  - .c: three\n");
+
+		var (a, b, c) = (styles["one"], styles["two"], styles["three"]);
+		a.Padding.Should().Equal([1.0, 2, 1, 2]);
+		a.Margin.Should().Equal([1.0, 2, 3, 2]);
+		a.BorderWidth.Should().Equal([1.0, 2, 3, 4]);
+		a.BorderStyle.Should().Equal([MockupBorderStyle.Dashed, MockupBorderStyle.Dashed, MockupBorderStyle.Dashed, MockupBorderStyle.Solid]);
+		(a.Grow, a.Shrink, a.Basis).Should().Be((2, 1, new MockupLength(PwtUnit.Px, 0)));
+		(b.BorderUsed(0), b.BorderUsed(1), b.BorderColor[2], b.RowGap, b.ColumnGap).Should().Be((7, 3, new MockupColor(0, 0, 255, 1), 3, 5));
+		(b.Grow, b.Shrink, b.Basis).Should().Be((1, 0, new MockupLength(PwtUnit.Px, 40)));
+		(c.Grow, c.Shrink, c.Basis.Unit, c.BorderUsed(2), c.BorderUsed(0)).Should().Be((0, 0, PwtUnit.Auto, 2, 0));
+	}
+
+	[VerifyTest]
+	[Row("width", "2em")]
+	[Row("width", "calc(100% - 2px)")]
+	[Row("padding", "-1px")]
+	[Row("color", "hsl(0, 100%, 50%)")]
+	[Row("color", "inherit")]
+	[Row("font-family", "Comic Sans MS")]
+	[Row("border-radius", "4px 8px")]
+	[Row("box-shadow", "0 2px 4px #000000")]
+	[Row("justify-content", "stretch")]
+	[Row("opacity", "2")]
+	[Row("line-height", "1.5em")]
+	[Row("flex", "1 1")]
+	public void AValueOutsideAPropertysGrammarIsRefused(string property, string value)
+	{
+		var problem = MockupProperties.Apply(new MockupStyle(), property, value);
+
+		NotNull(problem);
+		problem.Value.Code.Should().Be("InvalidValue");
+	}
+
+	[VerifyTest]
+	public void StmsOwnPresetsAreWrittenInTheSubset()
+	{
+		MockupPresets.TagRules.Should().NotBeEmpty();
+		MockupPresets.Rules("wireframe").Should().NotBeEmpty();
+		MockupPresets.Rules("none").Should().BeEmpty();
+
+		// Every class docs/mockup.md gives a preset, apart from .overlay, which needs position, and .list, which is a column as every box is.
+		string[] classes =
+		[
+			"row", "grow", "spacer", "window", "panel", "card", "dialog", "toolbar", "sidebar", "tabs", "tab", "item", "chip", "badge", "avatar",
+			"selected", "disabled", "primary", "danger", "muted", "ok", "warn", "fail", "info",
+		];
+		foreach (var name in classes)
+		{
+			var text = MockupPresets.WireframeText;
+			(text.Contains($".{name} ", StringComparison.Ordinal) || text.Contains($".{name},", StringComparison.Ordinal)).Should().BeTrue(name);
+		}
+	}
+
+	/// <summary>The computed style of each element of <paramref name="body"/> by its text, and of each element without text by its key.</summary>
+	private static Dictionary<string, MockupStyle> Styles(string css, string body, string preset = "none")
+	{
+		var style = string.Join('\n', css.Split('\n').Select(line => "  " + line));
+		var document = MockupParserTests.Parse($"mockup\npreset: {preset}\nstyle: |\n{style}\nbody:\n{body}");
+		var styles = new Dictionary<string, MockupStyle>();
+		void Add(MockupNode node)
+		{
+			if (node.Element is { } element)
+			{
+				styles[element.Text ?? "." + string.Join('.', element.Classes)] = node.Style;
+			}
+
+			foreach (var child in node.Children)
+			{
+				Add(child);
+			}
+		}
+
+		Add(new MockupCascade(document).Root(document, dark: false));
+		return styles;
+	}
+}

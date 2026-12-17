@@ -1,0 +1,281 @@
+using SplashTheMusical.Rendering;
+
+namespace SplashTheMusical.Mockups;
+
+/// <summary>One compound selector, such as <c>button.primary:first-child</c>.</summary>
+internal sealed class MockupCompound
+{
+	public string? Tag { get; set; }
+
+	public string? Id { get; set; }
+
+	public List<string> Classes { get; } = [];
+
+	public bool Root { get; set; }
+
+	public bool FirstChild { get; set; }
+
+	public bool LastChild { get; set; }
+
+	/// <summary>1 for <c>:nth-child(odd)</c>, 2 for <c>:nth-child(even)</c>, and 0 for neither.</summary>
+	public int Nth { get; set; }
+
+	public List<MockupCompound> Not { get; } = [];
+
+	/// <summary>Whether <c>&gt;</c> joins this compound to the one on its left. A space joins them without it.</summary>
+	public bool Child { get; set; }
+
+	public bool Matches(MockupNode node)
+	{
+		if ((Tag is not null && Tag != node.Tag) || (Id is not null && Id != node.Id) || (Root && node.Parent is not null))
+		{
+			return false;
+		}
+
+		foreach (var name in Classes)
+		{
+			if (!node.Classes.Contains(name))
+			{
+				return false;
+			}
+		}
+
+		if ((FirstChild && node.Index != 0) || (LastChild && node.Index != node.Siblings - 1) || (Nth == 1 && node.Index % 2 != 0) || (Nth == 2 && node.Index % 2 != 1))
+		{
+			return false;
+		}
+
+		foreach (var not in Not)
+		{
+			if (not.Matches(node))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+}
+
+/// <summary>
+/// A selector of the mockup's subset: compounds of a tag, an id, classes, <c>:root</c>, <c>:first-child</c>,
+/// <c>:last-child</c>, <c>:nth-child(odd)</c>, <c>:nth-child(even)</c> and <c>:not()</c>, joined by a space or
+/// <c>&gt;</c>. Its specificity is CSS's.
+/// </summary>
+internal sealed class MockupSelector
+{
+	private const string Supported = "A selector is a tag, a .class, an #id, :root, :first-child, :last-child, :nth-child(odd), :nth-child(even) or :not(), joined by a space or '>'.";
+
+	public List<MockupCompound> Compounds { get; } = [];
+
+	/// <summary>The ids, then the classes and pseudo-classes, then the tags, each in eight bits.</summary>
+	public int Specificity { get; private set; }
+
+	public bool Matches(MockupNode node) => Matches(Compounds.Count - 1, node);
+
+	private bool Matches(int index, MockupNode node)
+	{
+		if (!Compounds[index].Matches(node))
+		{
+			return false;
+		}
+
+		if (index == 0)
+		{
+			return true;
+		}
+
+		for (var up = node.Parent; up is not null; up = up.Parent)
+		{
+			if (Matches(index - 1, up))
+			{
+				return true;
+			}
+
+			if (Compounds[index].Child)
+			{
+				return false;
+			}
+		}
+
+		return false;
+	}
+
+	public static bool TryParse(ReadOnlySpan<char> text, out MockupSelector selector, out string error)
+	{
+		selector = new MockupSelector();
+		error = "";
+		var at = 0;
+		var child = false;
+		while (true)
+		{
+			while (at < text.Length && CssText.IsWhitespace(text[at]))
+			{
+				at++;
+			}
+
+			if (at < text.Length && text[at] == '>')
+			{
+				if (child || selector.Compounds.Count == 0)
+				{
+					error = $"'{text}' is not a selector. '>' stands between two selectors.";
+					return false;
+				}
+
+				child = true;
+				at++;
+				continue;
+			}
+
+			if (at >= text.Length)
+			{
+				break;
+			}
+
+			var compound = new MockupCompound { Child = child };
+			var specificity = 0;
+			if (!ReadCompound(text, ref at, compound, ref specificity, out error))
+			{
+				return false;
+			}
+
+			selector.Compounds.Add(compound);
+			selector.Specificity += specificity;
+			child = false;
+		}
+
+		if (selector.Compounds.Count == 0 || child)
+		{
+			error = text.Length == 0 ? "A rule needs a selector before its '{'." : $"'{text}' is not a selector. '>' stands between two selectors.";
+			return false;
+		}
+
+		return true;
+	}
+
+	private static bool ReadCompound(ReadOnlySpan<char> text, ref int at, MockupCompound compound, ref int specificity, out string error)
+	{
+		error = "";
+		var start = at;
+		while (at < text.Length && !CssText.IsWhitespace(text[at]) && text[at] != '>' && text[at] != ')')
+		{
+			var mark = text[at];
+			if (mark is '.' or '#')
+			{
+				var name = Name(text, at + 1);
+				if (name.Length == 0 || (mark == '#' && compound.Id is not null))
+				{
+					error = $"'{text}' is not a selector. {Supported}";
+					return false;
+				}
+
+				if (mark == '.')
+				{
+					compound.Classes.Add(name.ToString());
+					specificity += 1 << 8;
+				}
+				else
+				{
+					compound.Id = name.ToString();
+					specificity += 1 << 16;
+				}
+
+				at += 1 + name.Length;
+			}
+			else if (mark == ':')
+			{
+				var name = Name(text, at + 1);
+				at += 1 + name.Length;
+				specificity += 1 << 8;
+				if (name is "not" or "nth-child")
+				{
+					var close = at < text.Length && text[at] == '(' ? text[at..].IndexOf(')') : -1;
+					if (close < 0)
+					{
+						error = $"':{name}' needs its argument in parentheses.";
+						return false;
+					}
+
+					var argument = text.Slice(at + 1, close - 1).Trim();
+					at += close + 1;
+					if (name is "nth-child")
+					{
+						compound.Nth = argument is "odd" ? 1 : argument is "even" ? 2 : 0;
+						if (compound.Nth == 0)
+						{
+							error = $"':nth-child({argument})' is not supported. Write :nth-child(odd) or :nth-child(even).";
+							return false;
+						}
+					}
+					else
+					{
+						var inner = new MockupCompound();
+						var innerAt = 0;
+						var innerSpecificity = 0;
+						if (argument.Length == 0 || !ReadCompound(argument, ref innerAt, inner, ref innerSpecificity, out error) || innerAt != argument.Length)
+						{
+							error = $"':not({argument})' is not supported. :not() takes one compound selector, such as :not(.selected).";
+							return false;
+						}
+
+						compound.Not.Add(inner);
+						specificity += innerSpecificity - (1 << 8);
+					}
+				}
+				else if (name is "root")
+				{
+					compound.Root = true;
+				}
+				else if (name is "first-child")
+				{
+					compound.FirstChild = true;
+				}
+				else if (name is "last-child")
+				{
+					compound.LastChild = true;
+				}
+				else if (name is "scope")
+				{
+					error = "':scope' is the root of a component, and components are not built yet.";
+					return false;
+				}
+				else
+				{
+					error = $"':{name}' is not supported. {Supported}";
+					return false;
+				}
+			}
+			else if (at == start && CssText.IsNameChar(mark))
+			{
+				var name = Name(text, at);
+				compound.Tag = name.ToString();
+				specificity += 1;
+				at += name.Length;
+			}
+			else
+			{
+				error = $"'{text}' is not a selector. {Supported}";
+				return false;
+			}
+		}
+
+		if (at == start)
+		{
+			error = $"'{text}' is not a selector. {Supported}";
+			return false;
+		}
+
+		return true;
+	}
+
+	private static ReadOnlySpan<char> Name(ReadOnlySpan<char> text, int start)
+	{
+		var end = start;
+		while (end < text.Length && CssText.IsNameChar(text[end]))
+		{
+			end++;
+		}
+
+		return text[start..end];
+	}
+}

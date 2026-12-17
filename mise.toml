@@ -490,3 +490,7 @@ run = [
 [tasks.swim-death-rattle-dazzle]
 description = "Fetch InauguralSwim at the commit of tools/swim/commit.txt and run swim check on src/SplashTheMusical.Layout/DeathRattleDazzle alone, failing on any problem"
 run = "bash tools/swim/check.sh"
+
+[tasks.swim-pickwick-triplets]
+description = "Fetch InauguralSwim at the commit of tools/swim/commit.txt and run swim check on src/SplashTheMusical.Layout/PickwickTriplets alone, failing on any problem"
+run = "bash tools/swim/check.sh PickwickTriplets"

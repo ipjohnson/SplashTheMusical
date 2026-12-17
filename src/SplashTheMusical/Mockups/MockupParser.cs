@@ -1,0 +1,481 @@
+using System.Globalization;
+using SplashTheMusical.Diagrams;
+using SplashTheMusical.Parsing;
+using SplashTheMusical.Rendering;
+
+namespace SplashTheMusical.Mockups;
+
+/// <summary>
+/// Reads the body of a mockup, the YAML mapping under the keyword line, as docs/mockup.md gives it. It has no upstream
+/// grammar, because mermaid.js has no such type.
+/// </summary>
+internal ref struct MockupParser
+{
+	private static readonly string[] BodyKeys = ["body", "style", "preset", "canvas", "states", "data", "components", "use"];
+	private static readonly string[] Tags = ["div", "p", "h1", "h2", "h3", "button", "input", "select", "textarea", "img", "icon", "hr", "table", "tr", "th", "td"];
+	private static readonly string[] Attributes =
+	[
+		"text", "children", "style", "class", "in", "each", "if", "slot", "colspan", "value", "placeholder", "type", "checked", "name", "alt",
+	];
+
+	private readonly ReadOnlySpan<char> _source;
+	private readonly DiagramParseContext _context;
+	private readonly YamlSpans _spans = new();
+	private readonly HashSet<string> _ids = new(StringComparer.Ordinal);
+	private int _elements;
+	private bool _failed;
+
+	private MockupParser(ReadOnlySpan<char> source, DiagramParseContext context)
+	{
+		_source = source;
+		_context = context;
+	}
+
+	/// <summary>The document, or <c>null</c> with every problem found in <paramref name="context"/>.</summary>
+	public static MockupDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
+	{
+		var parser = new MockupParser(source, context);
+		return parser.Read();
+	}
+
+	private MockupDocument? Read()
+	{
+		var start = _context.BodyStart + MockupDocument.Type.Length;
+		var lineEnd = _source[start..].IndexOf('\n');
+		var yamlStart = lineEnd < 0 ? _source.Length : start + lineEnd + 1;
+		var (line, column) = PlaceOf(start);
+		var rest = _source[start..(lineEnd < 0 ? _source.Length : start + lineEnd)].Trim();
+		if (rest.Length > 0 && rest[0] != '#')
+		{
+			return Fail(MockupProblems.Yaml, "The keyword line holds only 'mockup'. The body starts on the next line.", line, column);
+		}
+
+		var problems = new List<MermaidDiagnostic>();
+		var value = YamlReader.Read(_source[yamlStart..], problems, _context.Limits, line + 1, 1, _context.Checkpoint, _spans, plainText: true);
+		foreach (var problem in problems)
+		{
+			_context.Add(problem with { Code = MockupProblems.Yaml });
+		}
+
+		if (value is null)
+		{
+			return null;
+		}
+
+		if (value.Kind == MermaidValueKind.Null)
+		{
+			return Fail(MockupProblems.Yaml, "A mockup needs the key 'body' with its elements.", line + 1, 1);
+		}
+
+		if (value.Kind != MermaidValueKind.Mapping)
+		{
+			return Fail(MockupProblems.Yaml, "A mockup's body is a mapping with the key 'body', such as 'body:' and under it '  - h1: Plans'.", line + 1, 1);
+		}
+
+		var document = new MockupDocument();
+		var hasBody = false;
+		for (var i = 0; i < value.Entries.Count; i++)
+		{
+			var (key, entry) = value.EntryAt(i);
+			var keySpan = _spans.Key(value, i);
+			var valueSpan = _spans.Value(value, i);
+			switch (key)
+			{
+				case "body":
+					hasBody = true;
+					ReadChildren(entry, valueSpan, document.Body, "body");
+					break;
+				case "style":
+					if (Text(entry, "style", valueSpan) is { } css)
+					{
+						MockupCssReader.ReadRules(css, TextPlace(valueSpan), document.Rules, _context.Add);
+					}
+
+					break;
+				case "preset":
+					ReadPreset(entry, valueSpan, document);
+					break;
+				case "canvas":
+					ReadCanvas(entry, valueSpan, document);
+					break;
+				case "states" or "data" or "components" or "use":
+					Fail(MockupProblems.NotBuilt, $"'{key}' is not built yet. This version reads body, style, preset and canvas.", keySpan.Line, keySpan.Column);
+					break;
+				default:
+					Fail(MockupProblems.UnknownKey, $"'{key}' is not a key of a mockup. The keys are {MockupProblems.List(BodyKeys)}.", keySpan.Line, keySpan.Column);
+					break;
+			}
+		}
+
+		if (!hasBody)
+		{
+			Fail(MockupProblems.Yaml, "A mockup needs the key 'body' with its elements.", line + 1, 1);
+		}
+
+		foreach (var diagnostic in _context.Diagnostics)
+		{
+			if (diagnostic.Severity == DiagnosticSeverity.Error)
+			{
+				return null;
+			}
+		}
+
+		return _failed ? null : document;
+	}
+
+	private void ReadPreset(MermaidValue entry, YamlSpan span, MockupDocument document)
+	{
+		if (Text(entry, "preset", span) is not { } name)
+		{
+			return;
+		}
+
+		if (!MockupPresets.Has(name))
+		{
+			Fail(MockupProblems.UnknownPreset, $"'{name}' is not a preset. The presets are {MockupProblems.List(MockupPresets.Names)}.", span.Line, span.Column);
+			return;
+		}
+
+		document.Preset = name;
+	}
+
+	private void ReadCanvas(MermaidValue entry, YamlSpan span, MockupDocument document)
+	{
+		if (entry.Kind != MermaidValueKind.Mapping)
+		{
+			Fail(MockupProblems.InvalidValue, "'canvas' is a mapping, such as 'canvas: { width: 720 }'.", span.Line, span.Column);
+			return;
+		}
+
+		for (var i = 0; i < entry.Entries.Count; i++)
+		{
+			var (key, value) = entry.EntryAt(i);
+			var keySpan = _spans.Key(entry, i);
+			var valueSpan = _spans.Value(entry, i);
+			if (key is not ("width" or "height"))
+			{
+				Fail(MockupProblems.UnknownKey, $"'{key}' is not a key of 'canvas'. The keys are width and height.", keySpan.Line, keySpan.Column);
+				continue;
+			}
+
+			if (value.Kind != MermaidValueKind.String
+				|| !double.TryParse(value.String, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var pixels)
+				|| pixels <= 0
+				|| pixels > 100_000)
+			{
+				Fail(MockupProblems.InvalidValue, $"The canvas's {key} is a number of pixels above 0, such as 720.", valueSpan.Line, valueSpan.Column);
+				continue;
+			}
+
+			if (key == "width")
+			{
+				document.CanvasWidth = pixels;
+			}
+			else
+			{
+				document.CanvasHeight = pixels;
+			}
+		}
+	}
+
+	/// <summary>The elements of a list, which is <c>body</c> or an element's children.</summary>
+	private void ReadChildren(MermaidValue list, YamlSpan span, List<MockupElement> into, string owner)
+	{
+		if (list.Kind == MermaidValueKind.Null)
+		{
+			return;
+		}
+
+		if (list.Kind != MermaidValueKind.Sequence)
+		{
+			Fail(MockupProblems.InvalidElement, $"The children of '{owner}' are a list, with one '- tag: ...' line for each element.", span.Line, span.Column);
+			return;
+		}
+
+		for (var i = 0; i < list.Items.Count; i++)
+		{
+			_context.Checkpoint.Check();
+			var item = list.Items[i];
+			var itemSpan = _spans.Item(list, i);
+			if (item.Kind == MermaidValueKind.String)
+			{
+				// "- hr" with no colon is a scalar, and it is the element all the same.
+				if (ReadElement(item.String, MermaidValue.Null, itemSpan, itemSpan) is { } bare)
+				{
+					into.Add(bare);
+				}
+
+				continue;
+			}
+
+			if (item.Kind != MermaidValueKind.Mapping || item.Entries.Count != 1)
+			{
+				Fail(MockupProblems.InvalidElement, "An element is one key and its value, such as '- div.card: Draft the plan'. Its attributes and children are indented under the key.", itemSpan.Line, itemSpan.Column);
+				continue;
+			}
+
+			var (key, value) = item.EntryAt(0);
+			if (ReadElement(key, value, _spans.Key(item, 0), _spans.Value(item, 0)) is { } element)
+			{
+				into.Add(element);
+			}
+		}
+	}
+
+	private MockupElement? ReadElement(string key, MermaidValue value, YamlSpan keySpan, YamlSpan valueSpan)
+	{
+		if (++_elements > _context.Limits.MaxElements)
+		{
+			throw new MermaidResourceLimitException(nameof(ResourceLimits.MaxElements), _elements, _context.Limits.MaxElements, keySpan.Line, keySpan.Column);
+		}
+
+		if (ReadKey(key, keySpan) is not { } element)
+		{
+			return null;
+		}
+
+		var holdsNothing = element.Tag == "hr";
+		switch (value.Kind)
+		{
+			case MermaidValueKind.Null:
+				break;
+			case MermaidValueKind.String when holdsNothing:
+			case MermaidValueKind.Sequence when holdsNothing:
+				Fail(MockupProblems.InvalidElement, $"'{element.Tag}' holds no text and no children.", valueSpan.Line, valueSpan.Column);
+				break;
+			case MermaidValueKind.String:
+				element.Text = value.String;
+				break;
+			case MermaidValueKind.Sequence:
+				ReadChildren(value, valueSpan, element.Children, key);
+				break;
+			case MermaidValueKind.Mapping:
+				ReadAttributes(element, key, value);
+				break;
+		}
+
+		return element;
+	}
+
+	private void ReadAttributes(MockupElement element, string elementKey, MermaidValue attributes)
+	{
+		for (var i = 0; i < attributes.Entries.Count; i++)
+		{
+			var (name, value) = attributes.EntryAt(i);
+			var keySpan = _spans.Key(attributes, i);
+			var valueSpan = _spans.Value(attributes, i);
+			switch (name)
+			{
+				case "text" when element.Tag == "hr":
+				case "children" when element.Tag == "hr":
+					Fail(MockupProblems.InvalidElement, "'hr' holds no text and no children.", keySpan.Line, keySpan.Column);
+					break;
+				case "text":
+					element.Text = Text(value, name, valueSpan);
+					break;
+				case "children":
+					ReadChildren(value, valueSpan, element.Children, elementKey);
+					break;
+				case "style":
+					if (Text(value, name, valueSpan) is { } css)
+					{
+						MockupCssReader.ReadDeclarations(css, TextPlace(valueSpan), element.Style, _context.Add);
+					}
+
+					break;
+				case "class":
+					if (Text(value, name, valueSpan) is { } classes)
+					{
+						foreach (var range in classes.AsSpan().Split(' '))
+						{
+							var one = classes.AsSpan()[range];
+							if (one.Length == 0)
+							{
+								continue;
+							}
+
+							if (!CssText.IsIdentifier(one))
+							{
+								Fail(MockupProblems.InvalidValue, $"'{one}' is not a class name.", valueSpan.Line, valueSpan.Column);
+								continue;
+							}
+
+							element.Classes.Add(one.ToString());
+						}
+					}
+
+					break;
+				default:
+					if (Array.IndexOf(Attributes, name) >= 0)
+					{
+						Fail(MockupProblems.NotBuilt, $"The attribute '{name}' is not built yet. This version reads text, children, style and class.", keySpan.Line, keySpan.Column);
+					}
+					else
+					{
+						Fail(MockupProblems.UnknownAttribute, $"'{name}' is not an attribute. The attributes are {MockupProblems.List(Attributes)}.", keySpan.Line, keySpan.Column);
+					}
+
+					break;
+			}
+		}
+
+		if (element.Text is not null && element.Children.Count > 0)
+		{
+			Fail(MockupProblems.InvalidElement, $"'{elementKey}' has text and children. An element has one or the other, so put the text in a child such as 'p'.", element.Line, element.Column);
+		}
+	}
+
+	/// <summary>The element a key <c>tag#id.class.class</c> names, with no value yet.</summary>
+	private MockupElement? ReadKey(string key, YamlSpan span)
+	{
+		var text = key.AsSpan();
+		var tagEnd = text.IndexOfAny('#', '.');
+		var tag = (tagEnd < 0 ? text : text[..tagEnd]).ToString();
+		if (tag.Length == 0)
+		{
+			tag = "div";
+		}
+
+		if (tag.Length > 0 && (char.IsAsciiLetterUpper(tag[0]) || tag.Contains('-')))
+		{
+			return NoElement(MockupProblems.NotBuilt, $"'{tag}' is a component's name, and components are not built yet.", span.Line, span.Column);
+		}
+
+		if (tag == "slot" || Array.IndexOf(Tags, tag) < 0)
+		{
+			return tag == "slot"
+				? NoElement(MockupProblems.InvalidElement, "'slot' is only for a component's body.", span.Line, span.Column)
+				: NoElement(MockupProblems.UnknownTag, $"'{tag}' is not a tag. The tags are {MockupProblems.List(Tags)}.", span.Line, span.Column);
+		}
+
+		if (tag is not ("div" or "p" or "h1" or "h2" or "h3" or "button" or "hr"))
+		{
+			return NoElement(MockupProblems.NotBuilt, $"The tag '{tag}' is not built yet. This version draws div, p, h1, h2, h3, button and hr.", span.Line, span.Column);
+		}
+
+		var element = new MockupElement { Tag = tag, Line = span.Line, Column = span.Column };
+		var at = tagEnd < 0 ? text.Length : tagEnd;
+		while (at < text.Length)
+		{
+			var mark = text[at];
+			var next = text[(at + 1)..].IndexOfAny('#', '.');
+			var name = next < 0 ? text[(at + 1)..] : text.Slice(at + 1, next);
+			if (!CssText.IsIdentifier(name))
+			{
+				return NoElement(MockupProblems.InvalidElement, $"'{key}' is not an element's key. A key is a tag, then at most one #id, then any number of .class, such as 'div#main.card'.", span.Line, span.Column + at);
+			}
+
+			if (mark == '.')
+			{
+				element.Classes.Add(name.ToString());
+			}
+			else if (element.Id is not null || element.Classes.Count > 0)
+			{
+				return NoElement(MockupProblems.InvalidElement, $"'{key}' is not an element's key. The one #id comes before the classes, such as 'div#main.card'.", span.Line, span.Column + at);
+			}
+			else
+			{
+				element.Id = name.ToString();
+				if (!_ids.Add(element.Id))
+				{
+					return NoElement(MockupProblems.DuplicateId, $"The id '{element.Id}' is used twice. An id names one element, so use a class for several.", span.Line, span.Column + at);
+				}
+			}
+
+			at += 1 + name.Length;
+		}
+
+		return element;
+	}
+
+	/// <summary>The text of a scalar value, or <c>null</c> with a problem.</summary>
+	private string? Text(MermaidValue value, string key, YamlSpan span)
+	{
+		if (value.Kind == MermaidValueKind.String)
+		{
+			return value.String;
+		}
+
+		Fail(MockupProblems.InvalidValue, $"'{key}' is a text.", span.Line, span.Column);
+		return null;
+	}
+
+	/// <summary>Where the text of the scalar at <paramref name="span"/> starts: after a quote, or on the line under a block scalar's indicator.</summary>
+	private readonly MockupTextPlace TextPlace(YamlSpan span)
+	{
+		var offset = OffsetOf(span.Line, span.Column);
+		if (offset >= _source.Length)
+		{
+			return new(span.Line, span.Column, 0);
+		}
+
+		if (_source[offset] is '"' or '\'')
+		{
+			return new(span.Line, span.Column + 1, 0);
+		}
+
+		if (_source[offset] is not ('|' or '>'))
+		{
+			return new(span.Line, span.Column, 0);
+		}
+
+		var lineEnd = _source[offset..].IndexOf('\n');
+		var indent = 0;
+		if (lineEnd >= 0)
+		{
+			var next = _source[(offset + lineEnd + 1)..];
+			while (indent < next.Length && next[indent] == ' ')
+			{
+				indent++;
+			}
+		}
+
+		return new(span.Line + 1, indent + 1, indent);
+	}
+
+	private readonly int OffsetOf(int line, int column)
+	{
+		var offset = 0;
+		for (var current = 1; current < line; current++)
+		{
+			var end = _source[offset..].IndexOf('\n');
+			if (end < 0)
+			{
+				return _source.Length;
+			}
+
+			offset += end + 1;
+		}
+
+		return Math.Min(_source.Length, offset + column - 1);
+	}
+
+	private readonly (int Line, int Column) PlaceOf(int offset)
+	{
+		var line = 1;
+		var lineStart = 0;
+		for (var i = 0; i < offset; i++)
+		{
+			if (_source[i] == '\n')
+			{
+				line++;
+				lineStart = i + 1;
+			}
+		}
+
+		return (line, offset - lineStart + 1);
+	}
+
+	private MockupDocument? Fail(string code, string message, int line, int column)
+	{
+		_failed = true;
+		_context.Add(MockupProblems.Error(code, message, line, column));
+		return null;
+	}
+
+	private MockupElement? NoElement(string code, string message, int line, int column)
+	{
+		Fail(code, message, line, column);
+		return null;
+	}
+}
