@@ -103,16 +103,18 @@ internal sealed class DreadTree
 			throw new ArgumentException("The graph is not a rooted forest, so the tree path does not take it.");
 		}
 
+		scratch.Begin(null);
 		var result = scratch.Start(input);
-		scratch.Tree.Layout(input, scratch.Forest, result);
+		scratch.Tree.Layout(input, scratch.Forest, result, scratch.Check);
 		return result;
 	}
 
 	/// <summary>
 	/// Fills <paramref name="result"/>, which is empty and sized to <paramref name="input"/>, with the drawing of the
-	/// rooted forest <paramref name="forest"/> of <paramref name="input"/>.
+	/// rooted forest <paramref name="forest"/> of <paramref name="input"/>, with a tick of <paramref name="check"/> for each
+	/// node of each pass over the nodes.
 	/// </summary>
-	public void Layout(DreadInput input, DreadForest forest, DreadResult result)
+	public void Layout(DreadInput input, DreadForest forest, DreadResult result, DreadCheck check)
 	{
 		var n = input.NodeCount;
 		Room(n);
@@ -123,6 +125,7 @@ internal sealed class DreadTree
 		var pitch = input.Pitch;
 		for (var i = 0; i < n; i++)
 		{
+			check.Tick();
 			_breadth[i] = horizontal ? input.NodeHeight[i] : input.NodeWidth[i];
 			_depth[i] = horizontal ? input.NodeWidth[i] : input.NodeHeight[i];
 			_labelBreadth[i] = 0;
@@ -144,6 +147,7 @@ internal sealed class DreadTree
 		var roots = forest.RootCount;
 		for (var r = 0; r < roots; r++)
 		{
+			check.Tick();
 			var root = forest.Roots[r];
 			_roots[r] = root;
 			_first[root] = FirstDeclared(forest, root);
@@ -155,6 +159,7 @@ internal sealed class DreadTree
 		var total = 0.0;
 		for (var r = 0; r < roots; r++)
 		{
+			check.Tick();
 			var root = _roots[r];
 			Measure(forest, root);
 			Place(forest, root, nodeGap);
@@ -179,6 +184,7 @@ internal sealed class DreadTree
 
 			for (var i = 0; i < count; i++)
 			{
+				check.Tick();
 				var v = _members[i];
 				_levelDepth[_level[v]] = Math.Max(_levelDepth[_level[v]], _depth[v]);
 				if (_labelDepth[v] > 0)
@@ -189,6 +195,7 @@ internal sealed class DreadTree
 
 			for (var i = 0; i < count; i++)
 			{
+				check.Tick();
 				var v = _members[i];
 				var start = forest.ChildStart[v];
 				var m = forest.ChildStart[v + 1] - start;
@@ -238,6 +245,7 @@ internal sealed class DreadTree
 			var componentDepth = _levelStart[levels - 1] + _levelDepth[levels - 1];
 			for (var i = 0; i < count; i++)
 			{
+				check.Tick();
 				var v = _members[i];
 				_c[v] += offset - min;
 				_t[v] = _levelStart[_level[v]] + _levelDepth[_level[v]] / 2;
@@ -245,6 +253,7 @@ internal sealed class DreadTree
 
 			for (var i = 0; i < count; i++)
 			{
+				check.Tick();
 				var v = _members[i];
 				var p = forest.Parent[v];
 				if (p < 0)
@@ -276,6 +285,7 @@ internal sealed class DreadTree
 			{
 				for (var i = 0; i < count; i++)
 				{
+					check.Tick();
 					TurnOver(_members[i], componentDepth);
 				}
 			}
@@ -289,6 +299,7 @@ internal sealed class DreadTree
 		result.Height = horizontal ? across : total;
 		for (var v = 0; v < n; v++)
 		{
+			check.Tick();
 			var along = reversed ? total - _t[v] : _t[v];
 			result.NodeX[v] = horizontal ? along : _c[v];
 			result.NodeY[v] = horizontal ? _c[v] : along;

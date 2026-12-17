@@ -30,6 +30,7 @@ internal static class DreadBands
 		var bands = 0;
 		for (var v = 0; v < n; v++)
 		{
+			scratch.Check.Tick();
 			nodeBand[v] = -1;
 			var outermost = input.NodeGroup[v];
 			if (outermost < 0)
