@@ -10,7 +10,9 @@ namespace SplashTheMusical.Config;
 internal static partial class ConfigKeys
 {
 	/// <summary>mermaid.js's <c>configKeys</c>, sorted by UTF-16 code unit.</summary>
-	private static readonly string[] Names =
+	private static readonly string[] Names = BuildNames();
+
+	private static string[] BuildNames() =>
 	[
 		"$ref",
 		"THEME_COLOR_LIMIT",
