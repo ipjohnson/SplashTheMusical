@@ -133,7 +133,7 @@ internal static class DreadSlides
 					continue;
 				}
 
-				while (scratch.SlideTries < tries && scratch.SlideWork < limit && Try(input, scratch, result, r))
+				while (scratch.SlideTries < tries && scratch.SlideWork < limit && TryRoute(input, scratch, result, r))
 				{
 					changed = true;
 					scratch.SlideMoves++;
@@ -150,7 +150,7 @@ internal static class DreadSlides
 	}
 
 	/// <summary>Tries the slides of route <paramref name="r"/> in turn, keeps the first that passes, and gives whether one did.</summary>
-	private static bool Try(DreadInput input, DreadScratch scratch, DreadResult result, int r)
+	private static bool TryRoute(DreadInput input, DreadScratch scratch, DreadResult result, int r)
 	{
 		scratch.SlideTries++;
 		var edge = scratch.SlideRoute[r];

@@ -1,0 +1,26 @@
+mockup
+canvas: { width: 420 }
+states: [List, Dialog]
+style: |
+  .board { padding: 16px; gap: 8px }
+  .dialog { width: 260px }
+  .actions { justify-content: flex-end }
+body:
+  - .toolbar:
+      - h3: Plans
+      - .spacer:
+      - button.primary: New plan
+  - .board:
+      - .card: Ship the editor
+      - .card: Delete version 1
+      - .card: Write the release notes
+      - .card: Tell the team
+  - .overlay:
+      in: Dialog
+      children:
+        - .dialog:
+            - h3: New plan
+            - p: A plan needs a name before its first step can run.
+            - .row.actions:
+                - button: Cancel
+                - button.primary: Create

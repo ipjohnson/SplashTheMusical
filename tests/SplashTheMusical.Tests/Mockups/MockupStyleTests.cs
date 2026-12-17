@@ -158,6 +158,46 @@ public class MockupStyleTests
 	}
 
 	[VerifyTest]
+	public void PositionItsOffsetsAndZIndexAreRead()
+	{
+		var styles = Styles(
+			"""
+			.a { position: absolute; top: 4px; right: 10%; bottom: -6px; left: auto; z-index: 3 }
+			.b { position: relative; left: 0; z-index: auto }
+			""",
+			"  - .a: one\n  - .b: two\n  - p: three\n");
+
+		var (a, b) = (styles["one"], styles["two"]);
+		(a.Position, a.ZIndex, b.Position, b.ZIndex, styles["three"].Position).Should().Be((PwtPosition.Absolute, 3, PwtPosition.Relative, 0, PwtPosition.Static));
+		a.Offsets.Should().Equal([new MockupLength(PwtUnit.Px, 4), new MockupLength(PwtUnit.Percent, 10), new MockupLength(PwtUnit.Px, -6), MockupLength.Auto]);
+		b.Offsets[3].Should().Be(new MockupLength(PwtUnit.Px, 0));
+	}
+
+	[VerifyTest]
+	public void TheCanvasHasItsStatesClassAndInLeavesAnElementOut()
+	{
+		var document = MockupParserTests.Parse("""
+			mockup
+			preset: none
+			states: [Empty, List]
+			style: |
+			  .state-empty .rows { display: none }
+			  .state-list p { font-weight: bold }
+			body:
+			  - .rows: rows
+			  - p: { text: note, in: Empty }
+			""");
+		var cascade = new MockupCascade(document);
+
+		var empty = cascade.Root(document, dark: false, document.States[0]);
+		var list = cascade.Root(document, dark: false, document.States[1]);
+
+		empty.Classes.Should().Equal(["state-empty"]);
+		(empty.Children[0].Style.DisplayNone, empty.Children[1].Style.DisplayNone, empty.Children[1].Style.FontWeight).Should().Be((true, false, 400));
+		(list.Children[0].Style.DisplayNone, list.Children[1].Style.DisplayNone, list.Children[1].Style.FontWeight).Should().Be((false, true, 700));
+	}
+
+	[VerifyTest]
 	[Row("width", "2em")]
 	[Row("width", "calc(100% - 2px)")]
 	[Row("padding", "-1px")]
@@ -170,6 +210,8 @@ public class MockupStyleTests
 	[Row("opacity", "2")]
 	[Row("line-height", "1.5em")]
 	[Row("flex", "1 1")]
+	[Row("top", "1em")]
+	[Row("z-index", "1.5")]
 	public void AValueOutsideAPropertysGrammarIsRefused(string property, string value)
 	{
 		var problem = MockupProperties.Apply(new MockupStyle(), property, value);
@@ -185,10 +227,10 @@ public class MockupStyleTests
 		MockupPresets.Rules("wireframe").Should().NotBeEmpty();
 		MockupPresets.Rules("none").Should().BeEmpty();
 
-		// Every class docs/mockup.md gives a preset, apart from .overlay, which needs position, and .list, which is a column as every box is.
+		// Every class docs/mockup.md gives a preset, apart from .list, which is a column as every box is.
 		string[] classes =
 		[
-			"row", "grow", "spacer", "window", "panel", "card", "dialog", "toolbar", "sidebar", "tabs", "tab", "item", "chip", "badge", "avatar",
+			"row", "grow", "spacer", "window", "panel", "card", "dialog", "overlay", "toolbar", "sidebar", "tabs", "tab", "item", "chip", "badge", "avatar",
 			"selected", "disabled", "primary", "danger", "muted", "ok", "warn", "fail", "info",
 		];
 		foreach (var name in classes)

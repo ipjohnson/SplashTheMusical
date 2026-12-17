@@ -4344,7 +4344,7 @@ internal sealed partial class AnimationReader
 		return string.IsNullOrWhiteSpace(label) ? StepLabel(number) : label;
 	}
 
-	private string NodeLabel(string? id) => id is null ? "" : _scope.Find(id)?.Label ?? id;
+	private string NodeLabel(string? id) => id is null ? "" : _scope.LabelOf(id);
 
 	/// <summary>
 	/// The expanded tracks that no track of the block replaces. A track of the block replaces an expanded track of the

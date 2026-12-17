@@ -351,7 +351,8 @@ internal static class UsecaseShapes
 	/// <summary><c>numericStrokeWidth</c> of the node's <c>stroke-width</c>: the number it starts with when it is finite and not negative, or 1.</summary>
 	private static double BorderWidth(FlowNode node)
 	{
-		var value = FlowchartStyles.StyleValue(node.CssCompiledStyles, node.CssStyles, "stroke-width")?.Trim();
+		var style = FlowchartStyles.StyleValue(node.CssCompiledStyles, node.CssStyles, "stroke-width");
+		var value = style?.Trim();
 		if (value is null)
 		{
 			return 1;

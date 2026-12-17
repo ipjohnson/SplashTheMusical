@@ -10,14 +10,14 @@ namespace SplashTheMusical.Conformance.Mockups;
 /// </summary>
 internal static class MockupBoxes
 {
-	public static List<string> Lines(MockupLayout layout)
+	public static List<string> Lines(MockupFrame frame)
 	{
 		var lines = new List<string>();
-		Add(lines, layout, layout.Root, "/", 0, 0);
+		Add(lines, frame.Texts, frame.Root, "/", 0, 0);
 		return lines;
 	}
 
-	private static void Add(List<string> lines, MockupLayout layout, MockupNode node, string path, double originX, double originY)
+	private static void Add(List<string> lines, MockupTexts texts, MockupNode node, string path, double originX, double originY)
 	{
 		var box = node.Box;
 		var tag = node.Tag ?? "html";
@@ -27,19 +27,18 @@ internal static class MockupBoxes
 			return;
 		}
 
-		var x = originX + box.X;
-		var y = originY + box.Y;
+		var x = originX + box.X + box.ShiftX;
+		var y = originY + box.Y + box.ShiftY;
 		lines.Add(Line(path, tag, x, y, box.BoxWidth, box.BoxHeight));
 		var index = 0;
 		foreach (var child in node.Children)
 		{
 			if (child.Run < 0)
 			{
-				Add(lines, layout, child, $"{(path == "/" ? "" : path)}/{index++}", x, y);
+				Add(lines, texts, child, $"{(path == "/" ? "" : path)}/{index++}", x, y);
 				continue;
 			}
 
-			var texts = layout.Texts;
 			var (top, _, height) = texts.LineBox(child.Run);
 			var lineHeight = texts.LineHeight(child.Run);
 			var textLines = texts.Lines(child.Run, child.Box.BoxWidth);

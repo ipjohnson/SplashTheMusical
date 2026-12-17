@@ -151,10 +151,13 @@ internal static class CynefinAnimation
 			: default;
 
 	/// <summary>The stroke width of <c>.cynefinArrowLine</c>, the theme's <c>arrowWidth</c>, or 1 when the browser drops it.</summary>
-	public static double ArrowWidth(MermaidConfig config) =>
-		double.TryParse(CynefinStyles.Text(CynefinStyles.Variables(config)?["arrowWidth"]), NumberStyles.Float, CultureInfo.InvariantCulture, out var width) && double.IsFinite(width) && width > 0
+	public static double ArrowWidth(MermaidConfig config)
+	{
+		var variables = CynefinStyles.Variables(config);
+		return double.TryParse(CynefinStyles.Text(variables?["arrowWidth"]), NumberStyles.Float, CultureInfo.InvariantCulture, out var width) && double.IsFinite(width) && width > 0
 			? width
 			: 1;
+	}
 
 	/// <summary>
 	/// Where an element is drawn, in the root's coordinates: a domain's label and descriptions, an item's badge, and a

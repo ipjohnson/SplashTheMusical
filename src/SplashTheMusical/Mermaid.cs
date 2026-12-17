@@ -540,6 +540,7 @@ public sealed partial class Mermaid : IMermaid
 			Scratch = scratch,
 			Look = look.Options,
 			MathRandomSeed = options?.MathRandomSeed ?? 0,
+			State = options?.State,
 		};
 		var layout = module.LayoutDocument(document, context);
 		checkpoint.Check();

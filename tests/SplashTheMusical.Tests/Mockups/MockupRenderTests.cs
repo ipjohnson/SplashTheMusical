@@ -103,6 +103,86 @@ public class MockupRenderTests
 		svg.Should().NotContain("others");
 	}
 
+	private const string Stateful = """
+		mockup
+		preset: none
+		canvas: { width: 200 }
+		states: [Short, Tall]
+		style: |
+		  p { height: 30px }
+		  .mark { position: absolute; right: 0; bottom: 0; width: 10px; height: 10px; background: #ff0000 }
+		body:
+		  - p: always
+		  - p: { text: only when tall, in: Tall }
+		  - .mark:
+		""";
+
+	[VerifyTest]
+	public void ARenderOfOneStateDrawsItOnACanvasAsTallAsTheTallestState()
+	{
+		var document = MockupParserTests.Parse(Stateful);
+		var low = Layout(document, "Short");
+		var high = Layout(document, "Tall");
+
+		(low.Frames.Count, low.Width, low.Height, high.Height).Should().Be((1, 200, 60, 60));
+		low.Root.Children[1].Box.Hidden.Should().BeTrue();
+		high.Root.Children[1].Box.Hidden.Should().BeFalse();
+
+		// The absolute box is at the canvas's corner, which is the tallest state's in both.
+		var mark = low.Root.Children[2].Box;
+		(mark.X, mark.Y).Should().Be((190, 50));
+		var svg = Mockup.Default.RenderSvg(document, new RenderOptions { State = "Short" });
+		svg.Should().Contain(">always<");
+		svg.Should().NotContain("only when tall");
+	}
+
+	[VerifyTest]
+	public void ARenderWithoutAStateDrawsEveryStateInARowWithItsName()
+	{
+		var document = MockupParserTests.Parse(Stateful);
+		var layout = Layout(document, null);
+
+		(layout.Frames.Count, layout.Frames[1].X, layout.Width, layout.Height).Should().Be((2, 224, 424, 88));
+		var svg = Mockup.Default.RenderSvg(document);
+		svg.Should().Contain("<g transform=\"translate(224,0)\">");
+		svg.Should().Contain(">Short</text>");
+		svg.Should().Contain(">Tall</text>");
+		(svg.Split(">always<").Length - 1).Should().Be(2);
+		(svg.Split("only when tall").Length - 1).Should().Be(1);
+	}
+
+	[VerifyTest]
+	public void AStateThatTheSourceDoesNotHaveIsAProblemThatListsTheStates()
+	{
+		var problem = Throws<MermaidParseException>(() => Mockup.Default.RenderSvg(Stateful, new RenderOptions { State = "Wide" })).Diagnostics[0];
+
+		(problem.Code, problem.Message).Should().Be(("UnknownState", "'Wide' is not a state. The states are Short and Tall."));
+		Throws<MermaidParseException>(() => Mockup.Default.RenderSvg(Screen, new RenderOptions { State = "Wide" })).Diagnostics[0].Message
+			.Should().Be("'Wide' is not a state. The source has no states.");
+	}
+
+	[VerifyTest]
+	public void APositionedBoxIsDrawnOverTheBoxesThatAreNotInTheOrderOfItsZIndex()
+	{
+		var svg = Mockup.Default.RenderSvg("""
+			mockup
+			preset: none
+			style: |
+			  .a { position: absolute; z-index: 2 }
+			  .b { position: relative }
+			  .c { position: absolute; z-index: 1 }
+			body:
+			  - .a: first
+			  - .b: second
+			  - .c: third
+			  - p: fourth
+			""");
+
+		var order = new[] { "fourth", "second", "third", "first" }.Select(text => svg.IndexOf($">{text}<", StringComparison.Ordinal)).ToArray();
+		order.Should().Equal(order.Order().ToArray());
+		order[0].Should().BeGreaterThan(0);
+	}
+
 	[VerifyTest]
 	public void TheSameSourceGivesTheSameSvg() =>
 		Mockup.Default.RenderSvg(Screen).Should().Be(Mockup.Default.RenderSvg(Screen));
@@ -111,11 +191,15 @@ public class MockupRenderTests
 	public void WritingAMockupAsTextIsNotBuilt() =>
 		Throws<NotSupportedException>(() => Mockup.Default.Write(MockupParserTests.Parse(Screen)));
 
-	private static MockupLayout Layout(string source)
+	private static MockupLayout Layout(string source) => Layout(MockupParserTests.Parse(source), null);
+
+	private static MockupLayout Layout(MockupDocument document, string? state)
 	{
-		var document = MockupParserTests.Parse(source);
 		var styles = Mockup.Default.ResolveStyles(document);
-		var context = new SplashTheMusical.Diagrams.DiagramRenderContext(styles.Config, "mermaid", TextMeasurer.Default, SplashTheMusical.Icons.IconRegistry.Default, [], ResourceLimits.Default);
+		var context = new SplashTheMusical.Diagrams.DiagramRenderContext(styles.Config, "mermaid", TextMeasurer.Default, SplashTheMusical.Icons.IconRegistry.Default, [], ResourceLimits.Default)
+		{
+			State = state,
+		};
 		return (MockupLayout)Mockup.Module.LayoutDocument(document, context);
 	}
 }

@@ -12,5 +12,6 @@ internal static class PwtLayout
 		root.X = 0;
 		root.Y = 0;
 		PwtFlex.Place(root, width, height, hasHeight, content);
+		PwtPositioned.Run(root, content);
 	}
 }

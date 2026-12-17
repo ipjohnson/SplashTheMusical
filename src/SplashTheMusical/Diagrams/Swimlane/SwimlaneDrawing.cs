@@ -293,7 +293,8 @@ internal static class SwimlaneDrawing
 	private static string? LaneIdOf(string id, Dictionary<string, FlowNode> byId, HashSet<string> lanes)
 	{
 		var seen = new HashSet<string>(StringComparer.Ordinal) { id };
-		var current = byId.GetValueOrDefault(id)?.ParentId;
+		var node = byId.GetValueOrDefault(id);
+		var current = node?.ParentId;
 		while (!string.IsNullOrEmpty(current) && seen.Add(current))
 		{
 			if (lanes.Contains(current))
@@ -301,7 +302,8 @@ internal static class SwimlaneDrawing
 				return current;
 			}
 
-			current = byId.GetValueOrDefault(current)?.ParentId;
+			node = byId.GetValueOrDefault(current);
+			current = node?.ParentId;
 		}
 
 		return null;
