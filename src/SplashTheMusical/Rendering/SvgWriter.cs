@@ -73,7 +73,7 @@ public sealed class SvgWriter
 	{
 	}
 
-	private SvgWriter(IBufferWriter<byte> output, RenderScratch? scratch)
+	private SvgWriter(IBufferWriter<byte> output, SvgScratch? scratch)
 	{
 		ArgumentNullException.ThrowIfNull(output);
 		_output = output;
@@ -86,7 +86,7 @@ public sealed class SvgWriter
 	/// <param name="scratch">The scratch whose stacks the writer takes, or <c>null</c> for new ones.</param>
 	/// <param name="compact">Whether the writer writes <see cref="Looks.LookOptions.CompactOutput"/>.</param>
 	/// <param name="layers">In the attribute output, what records the places of the animated elements, or <c>null</c>.</param>
-	internal SvgWriter(IBufferWriter<byte> output, SvgOutput svgOutput, ITextMeasurer? measurer = null, RenderScratch? scratch = null, bool compact = false, LayerRecording? layers = null)
+	internal SvgWriter(IBufferWriter<byte> output, SvgOutput svgOutput, ITextMeasurer? measurer = null, SvgScratch? scratch = null, bool compact = false, LayerRecording? layers = null)
 		: this(output, scratch)
 	{
 		ArgumentNullException.ThrowIfNull(svgOutput);
@@ -134,7 +134,7 @@ public sealed class SvgWriter
 	public bool IsComplete => _depth == 0;
 
 	/// <summary>Gives the stacks back to the scratch, grown as the document needed them. The writer writes nothing after.</summary>
-	internal void GiveStacks(RenderScratch scratch)
+	internal void GiveStacks(SvgScratch scratch)
 	{
 		scratch.SvgElements = _elements;
 		scratch.SvgAttributes = _attributes;
@@ -1579,7 +1579,7 @@ public sealed class SvgWriter
 	// The attribute output: the writer's output, which writes to the document, to Waiting while the root's start tag
 	// waits through title and desc for the rules, or to a marker's content while it is recorded. It holds the cascade,
 	// the elements, output names and marker ends by depth, the recorded markers, the ids named before any marker had
-	// them, and the depth of the filter whose content it skips. A RenderScratch keeps one for the next render, which
+	// them, and the depth of the filter whose content it skips. An SvgScratch keeps one for the next render, which
 	// reuses its elements, buffers and caches.
 	internal sealed class AttributeOutput : IBufferWriter<byte>
 	{

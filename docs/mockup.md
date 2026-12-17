@@ -234,6 +234,11 @@ that module, and a host builds its own the same way.
 - `tools/swim/mockup.swim.json` holds the type to InauguralSwim's subset, and CI's `swim-mockup` job runs `swim check`
   on it. It holds the engine and the files of `Layout/Paths` and `Layout/Rough` that the type reaches. The folder and
   the core code it reaches join it once swim takes them, as ipjohnson/SplashTheMusical#851 plans.
+- `tools/swim/mockup-core.swim.json` adds a unit of the folder and the core code it reaches, every other file of the
+  core excluded, and `mise run swim-mockup-core` prints what swim refuses there. CI does not run it. The parser takes a
+  `MockupParseContext` and the layout step and renderer a `MockupRenderContext`, which `MockupModule` makes from the
+  core's contexts. So the unit leaves out `Mockup.cs`, `MockupModule.cs`, the contexts and the modules, which name
+  every diagram type.
 
 ## The body
 

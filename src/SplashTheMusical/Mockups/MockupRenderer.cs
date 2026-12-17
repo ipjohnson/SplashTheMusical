@@ -1,4 +1,3 @@
-using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Layout.PickwickTriplets;
@@ -25,14 +24,14 @@ internal ref struct MockupRenderer
 
 	private readonly MockupLayout _layout;
 	private readonly SvgWriter _svg;
-	private readonly DiagramRenderContext _context;
+	private readonly MockupRenderContext _context;
 	private readonly List<(MockupNode Node, double X, double Y)> _positioned = [];
 	private readonly HashSet<MockupElement> _unknownIcons = new(ReferenceEqualityComparer.Instance);
 	private MockupTexts _texts;
 	private int _clips;
 	private int _icons;
 
-	private MockupRenderer(MockupLayout layout, SvgWriter svg, DiagramRenderContext context)
+	private MockupRenderer(MockupLayout layout, SvgWriter svg, MockupRenderContext context)
 	{
 		_layout = layout;
 		_svg = svg;
@@ -49,7 +48,7 @@ internal ref struct MockupRenderer
 		_ => null,
 	};
 
-	public static void Draw(MockupLayout layout, SvgWriter svg, DiagramRenderContext context)
+	public static void Draw(MockupLayout layout, SvgWriter svg, MockupRenderContext context)
 	{
 		var renderer = new MockupRenderer(layout, svg, context);
 		foreach (var frame in layout.Frames)

@@ -33,7 +33,7 @@ internal static class MockupLayoutStep
 
 	public const double LabelHeight = 28;
 
-	public static MockupLayout Run(MockupDocument document, DiagramRenderContext context)
+	public static MockupLayout Run(MockupDocument document, MockupRenderContext context)
 	{
 		MockupState? chosen = null;
 		if (context.State is { } name)
@@ -89,9 +89,9 @@ internal static class MockupLayoutStep
 	}
 
 	/// <summary>The canvas in one state, as tall as its own content unless the source gives the canvas a height.</summary>
-	public static MockupFrame Frame(MockupDocument document, MockupCascade cascade, MockupState? state, DiagramRenderContext context)
+	public static MockupFrame Frame(MockupDocument document, MockupCascade cascade, MockupState? state, MockupRenderContext context)
 	{
-		var root = cascade.Root(document, IsDark(context.Config.ThemeVariables), state);
+		var root = cascade.Root(document, IsDark(context.ThemeVariables), state);
 		var texts = new MockupTexts(context.TextMeasurer);
 		Build(root, texts, context);
 		PwtLayout.Run(root.Box, document.CanvasWidth, document.CanvasHeight ?? 0, document.CanvasHeight is not null, texts);
@@ -117,7 +117,7 @@ internal static class MockupLayoutStep
 			&& Khroma.IsDark(background.String);
 	}
 
-	private static void Build(MockupNode node, MockupTexts texts, DiagramRenderContext context)
+	private static void Build(MockupNode node, MockupTexts texts, MockupRenderContext context)
 	{
 		context.Checkpoint.Check();
 		var style = node.Style;

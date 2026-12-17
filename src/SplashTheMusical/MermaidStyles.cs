@@ -148,7 +148,7 @@ public sealed class MermaidStyles
 	// share no site, so they keep the theme's parts themselves.
 	private IReadOnlyList<CssRule> TypeRules()
 	{
-		var own = (Key.Module as DiagramModuleBase)?.StyleRules(Config) ?? [];
+		var own = Key.Module?.StyleRules(Config) ?? [];
 		if (Key.Site.LookRules is null && !Key.Site.LookSheen)
 		{
 			return own;
@@ -190,7 +190,7 @@ public sealed class MermaidStyleKey : IEquatable<MermaidStyleKey>
 	}
 
 	/// <param name="module">The module that draws the type, compared by reference, or <c>null</c> for none.</param>
-	internal MermaidStyleKey(string diagramType, IDiagramModule? module, ConfigSite site, MermaidValue documentConfig, bool hasCallConfig)
+	internal MermaidStyleKey(string diagramType, IDiagramStyleRules? module, ConfigSite site, MermaidValue documentConfig, bool hasCallConfig)
 	{
 		DiagramType = diagramType;
 		Module = module;
@@ -204,10 +204,10 @@ public sealed class MermaidStyleKey : IEquatable<MermaidStyleKey>
 	public string DiagramType { get; }
 
 	/// <summary>
-	/// The module that draws the type, whose rules and markers the styles hold. Two instances with the core modules share
-	/// them, and a module a host adds gets entries of its own.
+	/// The module that draws the type, whose rules the styles hold. Two instances with the core modules share them, and a
+	/// module a host adds gets entries of its own.
 	/// </summary>
-	internal IDiagramModule? Module { get; }
+	internal IDiagramStyleRules? Module { get; }
 
 	/// <summary>
 	/// The site config, with <see cref="MermaidOptions.LockedKeys"/> applied and the look's

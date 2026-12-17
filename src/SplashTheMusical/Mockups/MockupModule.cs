@@ -21,7 +21,7 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 	public override MockupDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		return MockupParser.Parse(source, context);
+		return MockupParser.Parse(source, new MockupParseContext(context.BodyStart, context.Limits, context.Checkpoint, context.DiagnosticList));
 	}
 
 	public override void Write(MockupDocument document, StringBuilder output) =>
@@ -31,7 +31,7 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		return MockupLayoutStep.Run(document, context);
+		return MockupLayoutStep.Run(document, RenderContext(context));
 	}
 
 	public override void Render(MockupDocument document, MockupLayout layout, SvgWriter svg, DiagramRenderContext context)
@@ -39,6 +39,14 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
-		MockupRenderer.Draw(layout, svg, context);
+		MockupRenderer.Draw(layout, svg, RenderContext(context));
 	}
+
+	/// <summary>The part of the core's context that the type's layout step and renderer read.</summary>
+	internal static MockupRenderContext RenderContext(DiagramRenderContext context) =>
+		new(context.Checkpoint, context.TextMeasurer, context.SvgId, context.State, context.Config.ThemeVariables)
+		{
+			Icons = context.Icons,
+			Report = context.Report,
+		};
 }
