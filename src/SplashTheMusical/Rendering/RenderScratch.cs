@@ -4,7 +4,7 @@ using SplashTheMusical.Layout.Dagre;
 namespace SplashTheMusical.Rendering;
 
 /// <summary>
-/// What one parse or render reuses from the calls before it: the output buffer of the overloads that return a string,
+/// What one parse or render reuses from the calls before it: the output buffer of a render,
 /// <see cref="SvgWriter"/>'s stacks, the builder that edge paths are written in, and the dagre port's buffers. A call
 /// rents one from its <see cref="MermaidBufferPool"/> and returns it when it ends.
 /// </summary>
@@ -17,7 +17,7 @@ internal sealed class RenderScratch : SvgScratch
 	/// <summary>About the bytes of one of <see cref="DagreScratch.Size"/>'s slots: a handle's arrays and its four sets.</summary>
 	internal const int DagreSlotBytes = 64;
 
-	/// <summary>The output of the overloads that return a string.</summary>
+	/// <summary>The output of a render, which a render to an <c>IBufferWriter</c> gives its <see cref="Sink"/> as it fills.</summary>
 	public PooledBufferWriter Output { get; } = new();
 
 	/// <summary>What takes <see cref="Output"/>'s bytes for a render to an <c>IBufferWriter</c>, made by the first one.</summary>
