@@ -1,14 +1,14 @@
 namespace SplashTheMusical.Layout.DeathRattleDazzle;
 
 /// <summary>
-/// The work each search stage of the layered path may do on one graph, and whether the swap rule runs. A stage that
-/// reaches its limit stops and keeps the best order it has. A limit counts steps and never time, so the same graph
-/// always gives the same drawing.
+/// The work each search stage of the layered path may do on one graph, and whether the swap rule and the slide rules
+/// run. A stage that reaches its limit stops and keeps the best it has. A limit counts steps and never time, so the
+/// same graph always gives the same drawing.
 /// </summary>
 /// <remarks>
-/// The research code of ipjohnson/SplashTheMusical#824 keeps these limits in static fields of <c>LayeredLayout</c>, and
-/// the defaults are its values. The limits are the research code's own, and no paper is behind them. What each stage
-/// counted on its last layout is in <see cref="DreadScratch"/>.
+/// The research code of ipjohnson/SplashTheMusical#824 keeps these limits in static fields of <c>LayeredLayout</c> and
+/// of <c>Cleanup</c>, and the defaults are its values. The limits are the research code's own, and no paper is behind
+/// them. What each stage counted on its last layout is in <see cref="DreadScratch"/>.
 /// </remarks>
 internal sealed class DreadOptions
 {
@@ -39,12 +39,17 @@ internal sealed class DreadOptions
 	/// <summary>Whether the swap rule runs after the order search.</summary>
 	public bool SwapRule { get; set; } = true;
 
+	/// <summary>Whether the slide rules of <see cref="DreadSlides"/> run on the finished routes of the layered path.</summary>
+	public bool Slides { get; set; } = true;
+
+	/// <summary>The most traces the slide rules try on one graph.</summary>
+	public long TryLimit { get; set; } = 20_000;
+
 	/// <summary>
-	/// Whether the slide rules of the research code's <c>Cleanup.cs</c> run on the finished routes of the layered path.
-	/// The layered path does not have them, so it refuses true, and a drawing is the research code's with
-	/// <c>slides: false</c>.
+	/// The most points of other traces the slide rules look at on one graph that is not crowded, or on a crowded one
+	/// when <see cref="CrowdedSlideWork"/> is 0.
 	/// </summary>
-	public bool Slides { get; set; }
+	public long WorkLimit { get; set; } = 100_000_000;
 
 	/// <summary>Throws <see cref="ArgumentException"/> when a limit is negative.</summary>
 	public void Validate()
@@ -52,6 +57,11 @@ internal sealed class DreadOptions
 		if (StepLimit < 0 || TradeLimit < 0 || CheckLimit < 0 || CompareLimit < 0)
 		{
 			throw new ArgumentException("A limit of the order search or the swap rule is negative.");
+		}
+
+		if (TryLimit < 0 || WorkLimit < 0)
+		{
+			throw new ArgumentException("A limit of the slide rules is negative.");
 		}
 
 		if (CrowdedItems < 0 || CrowdedStepLimit < 0 || CrowdedSlideWork < 0)

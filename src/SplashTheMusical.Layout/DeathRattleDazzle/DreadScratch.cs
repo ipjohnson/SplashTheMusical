@@ -56,6 +56,8 @@ internal sealed class DreadScratch
 			size += ItemStart.Length + Wanted.Length + LevelDepth.Length + LevelStart.Length + TrackBase.Length;
 			size += SegmentTrack.Length + Jogs.Length + NetLow.Length + NetHigh.Length + NetFirst.Length + NetLast.Length;
 			size += NextJog.Length + NetOrder.Length + NetTrack.Length + ItemNet.Length + RoutePoints.Length;
+			size += SlideRoute.Length + SlideBox.Length + SlideStale.Length + SlideInFrame.Length + SlideTargets.Length;
+			size += SlideMoved.Length + SlideSimple.Length + KnownSlot.Length + KnownKey.Length + KnownEnd.Length + KnownClear.Length;
 			return size;
 		}
 	}
@@ -63,7 +65,7 @@ internal sealed class DreadScratch
 	/// <summary>Whether the buffers hold nothing of a graph, as a new instance and <see cref="Release"/> leave them.</summary>
 	public bool HoldsNoGraph =>
 		_result.NodeCount == 0 && _result.EdgeCount == 0 && _result.GroupCount == 0 && _result.PointCount == 0
-		&& BandCount == 0 && RankCount == 0 && ItemCount == 0 && SegmentCount == 0 && ListCount == 0;
+		&& BandCount == 0 && RankCount == 0 && ItemCount == 0 && SegmentCount == 0 && ListCount == 0 && SlideRouteCount == 0;
 
 	/// <summary>The outermost groups that hold a node, each of which is a band across its ranks.</summary>
 	public int BandCount { get; set; }
@@ -419,6 +421,60 @@ internal sealed class DreadScratch
 	/// <summary>The points of one route while it is built, as x and y in turn.</summary>
 	public double[] RoutePoints { get; set; } = [];
 
+	/// <summary>The routes the slide rules try, each an edge with a route, in the order of the edges.</summary>
+	public int SlideRouteCount { get; set; }
+
+	/// <summary>The edge of each route the slide rules try.</summary>
+	public int[] SlideRoute { get; set; } = [];
+
+	/// <summary>The box around each route the slide rules try, as its least x, least y, most x and most y in turn.</summary>
+	public double[] SlideBox { get; set; } = [];
+
+	/// <summary>Whether something near each route changed since the slide rules last tried it.</summary>
+	public bool[] SlideStale { get; set; } = [];
+
+	/// <summary>Whether node <c>v</c> lies inside the frame of band <c>b</c>, at <c>v * BandCount + b</c>.</summary>
+	public bool[] SlideInFrame { get; set; } = [];
+
+	/// <summary>The places one segment of a route is tried at.</summary>
+	public double[] SlideTargets { get; set; } = [];
+
+	/// <summary>The points of a route with one segment slid, as x and y in turn.</summary>
+	public double[] SlideMoved { get; set; } = [];
+
+	/// <summary>The points of <see cref="SlideMoved"/> without the points that no longer turn.</summary>
+	public double[] SlideSimple { get; set; } = [];
+
+	/// <summary>
+	/// The stamp of each slot of the table of segments the slide rules found clear or not. A slot holds a segment when
+	/// its stamp is <see cref="KnownStamp"/>.
+	/// </summary>
+	public int[] KnownSlot { get; set; } = [];
+
+	/// <summary>The segment of each slot, as the x and y of its two points in turn.</summary>
+	public double[] KnownKey { get; set; } = [];
+
+	/// <summary>Whether the segment of each slot is the first or the last of its route.</summary>
+	public bool[] KnownEnd { get; set; } = [];
+
+	/// <summary>Whether the segment of each slot is clear.</summary>
+	public bool[] KnownClear { get; set; } = [];
+
+	/// <summary>The stamp of the slots the table holds now.</summary>
+	public int KnownStamp { get; set; }
+
+	/// <summary>The segments the table holds now.</summary>
+	public int KnownCount { get; set; }
+
+	/// <summary>The traces the slide rules of the last layout tried.</summary>
+	public long SlideTries { get; set; }
+
+	/// <summary>The points of other traces the slide rules of the last layout looked at.</summary>
+	public long SlideWork { get; set; }
+
+	/// <summary>The slides the slide rules of the last layout kept.</summary>
+	public int SlideMoves { get; set; }
+
 	/// <summary>Starts a layout of <paramref name="input"/>: gives the result, empty and sized to the graph.</summary>
 	public DreadResult Start(DreadInput input)
 	{
@@ -453,6 +509,10 @@ internal sealed class DreadScratch
 		Checked = 0;
 		Swaps = 0;
 		Sweeps = 0;
+		SlideRouteCount = 0;
+		SlideTries = 0;
+		SlideWork = 0;
+		SlideMoves = 0;
 	}
 
 	/// <summary>Gives <paramref name="array"/> when it holds <paramref name="length"/> ints, or a new array of that length.</summary>
