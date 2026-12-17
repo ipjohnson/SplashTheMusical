@@ -93,3 +93,169 @@ path edge M0,0L6.667,1.667C13.333,3.333,26.667,6.667,36.667,15C46.667,23.333,53.
 path rounded M0,0L21.42631680488679,5.356579201221697Q40,10 48.562044897651006,27.124089795302005L51.437955102348994,32.875910204697995Q60,50 78.5736831951132,54.6434207987783L100,60
 path jump across M0,50 L44,50 A6,6 0 0 1 56,50 L100,50
 path length 156.13434313808588
+dread tree-tb size 520 242
+dread tree-tb node 0 140 20 120 40
+dread tree-tb node 1 30 133 60 30
+dread tree-tb node 2 140 133 80 30
+dread tree-tb node 3 250 133 60 30
+dread tree-tb node 4 140 220 50 44
+dread tree-tb node 5 430 123 90 36
+dread tree-tb node 6 375 15 70 30
+dread tree-tb node 7 485 15 70 30
+dread tree-tb edge 0 owner 0 120,40 120,65 30,65 30,118
+dread tree-tb edge 1 owner 0 140,40 140,118
+dread tree-tb label 1 0 140 98
+dread tree-tb edge 2 owner 0 160,40 160,65 250,65 250,118
+dread tree-tb edge 3 owner 2 140,148 140,198
+dread tree-tb edge 4 owner 5 375,30 375,80 420,80 420,105
+dread tree-tb label 4 0 375 48.5
+dread tree-tb edge 5 owner 5 485,30 485,80 440,80 440,105
+dread tree-rl size 398 330
+dread tree-rl node 0 338 85 120 40
+dread tree-rl node 1 140 15 60 30
+dread tree-rl node 2 140 85 80 30
+dread tree-rl node 3 140 155 60 30
+dread tree-rl node 4 25 85 50 44
+dread tree-rl node 5 x4067f66666666666 280 90 36
+dread tree-rl node 6 363 245 70 30
+dread tree-rl node 7 363 315 70 30
+dread tree-rl edge 0 owner 0 278,75 253,75 253,15 170,15
+dread tree-rl edge 1 owner 0 278,85 180,85
+dread tree-rl label 1 0 210 85
+dread tree-rl edge 2 owner 0 278,95 253,95 253,155 170,155
+dread tree-rl edge 3 owner 2 100,85 50,85
+dread tree-rl edge 4 owner 5 328,245 x40705b3333333333,245 x40705b3333333333,272 x406d966666666666,272
+dread tree-rl label 4 0 x4072d5999999999a 245
+dread tree-rl edge 5 owner 5 328,315 x40705b3333333333,315 x40705b3333333333,288 x406d966666666666,288
+dread layered-tb-0 size x4074c4cccccccccd 442
+dread layered-tb-0 node 0 x405749999999999a 20 100 40
+dread layered-tb-0 node 1 x4068c9999999999a 117 60 30
+dread layered-tb-0 node 2 160 233 80 30
+dread layered-tb-0 node 3 102 328 60 36
+dread layered-tb-0 node 4 73 411 50 30
+dread layered-tb-0 node 5 x405749999999999a 117 x4051933333333333 30
+dread layered-tb-0 node 6 x4072c4cccccccccd 117 64 30
+dread layered-tb-0 edge 0 owner 0 x405c49999999999a,40 x405c49999999999a,77 x4068c9999999999a,77 x4068c9999999999a,102
+dread layered-tb-0 edge 1 owner 1 x406a09999999999a,132 x406a09999999999a,169 160,169 160,218
+dread layered-tb-0 label 1 0 160 200
+dread layered-tb-0 edge 2 owner 2 160,248 160,273 114,273 114,310
+dread layered-tb-0 edge 3 owner 3 102,310 102,157 x406789999999999a,157 x406789999999999a,132
+dread layered-tb-0 edge 4 owner 3 102,346 102,371 79,371 79,396
+dread layered-tb-0 edge 5 owner 0 x405749999999999a,40 x405749999999999a,102
+dread layered-tb-0 edge 6 owner 0 x4060a4cccccccccd,40 x4060a4cccccccccd,65 x4072c4cccccccccd,65 x4072c4cccccccccd,102
+dread layered-tb-0 edge 7 owner 0 x404a933333333334,40 x404a933333333334,65 x403d266666666668,65 x403d266666666668,371 67,371 67,396
+dread layered-tb-0 edge 8 owner -1
+dread layered-tb-0 edge 9 owner -1
+dread layered-tb-0 edge 10 owner 0 x405249999999999a,40 x405249999999999a,77 44,77 44,285 90,285 90,310
+dread layered-tb-0 group 0 0 202 216 240
+dread layered-tb-0 group 1 unframed
+dread layered-tb-1 size x407344cccccccccd 442
+dread layered-tb-1 node 0 x405e6e6666666667 20 100 40
+dread layered-tb-1 node 1 x4065c9999999999a 117 60 30
+dread layered-tb-1 node 2 136 233 80 30
+dread layered-tb-1 node 3 102 328 60 36
+dread layered-tb-1 node 4 73 411 50 30
+dread layered-tb-1 node 5 x405149999999999a 117 x4051933333333333 30
+dread layered-tb-1 node 6 x407144cccccccccd 117 64 30
+dread layered-tb-1 edge 0 owner 0 x4060773333333334,40 x4060773333333334,77 x4065c9999999999a,77 x4065c9999999999a,102
+dread layered-tb-1 edge 1 owner 1 x406709999999999a,132 x406709999999999a,169 136,169 136,218
+dread layered-tb-1 label 1 0 136 200
+dread layered-tb-1 edge 2 owner 2 136,248 136,273 114,273 114,310
+dread layered-tb-1 edge 3 owner 3 102,310 102,273 78,273 78,157 x406489999999999a,157 x406489999999999a,132
+dread layered-tb-1 edge 4 owner 3 102,346 102,371 79,371 79,396
+dread layered-tb-1 edge 5 owner 0 x405bee6666666667,40 x405bee6666666667,77 x405149999999999a,77 x405149999999999a,102
+dread layered-tb-1 edge 6 owner 0 x4062f73333333334,40 x4062f73333333334,65 x407144cccccccccd,65 x407144cccccccccd,102
+dread layered-tb-1 edge 7 owner 0 x4056ee6666666667,40 x4056ee6666666667,65 x4018000000000010,65 x4018000000000010,157 44,157 44,371 67,371 67,396
+dread layered-tb-1 edge 8 owner -1
+dread layered-tb-1 edge 9 owner -1
+dread layered-tb-1 edge 10 owner 0 x4056ee6666666667,40 x4056ee6666666667,65 x4018000000000010,65 x4018000000000010,157 44,157 44,285 90,285 90,310
+dread layered-tb-1 group 0 0 202 192 240
+dread layered-tb-1 group 1 unframed
+dread layered-lr-0 size x4084426666666666 228
+dread layered-lr-0 node 0 50 73 100 64
+dread layered-lr-0 node 1 x4068a4cccccccccd 143 60 30
+dread layered-lr-0 node 2 x4077e4cccccccccd 135 80 30
+dread layered-lr-0 node 3 x407f64cccccccccd 92 60 40
+dread layered-lr-0 node 4 x4082fa6666666666 68 50 30
+dread layered-lr-0 node 5 x4068a4cccccccccd 73 x4051933333333333 30
+dread layered-lr-0 node 6 x4068a4cccccccccd 213 64 30
+dread layered-lr-0 edge 0 owner 0 100,85 137,85 137,143 x4064e4cccccccccd,143
+dread layered-lr-0 edge 1 owner 1 x406c64cccccccccd,150 x4070d4cccccccccd,150 x4070d4cccccccccd,135 x407564cccccccccd,135
+dread layered-lr-0 label 1 0 x407384cccccccccd 135
+dread layered-lr-0 edge 2 owner 2 x407a64cccccccccd,135 x407bf4cccccccccd,135 x407bf4cccccccccd,104 x407d84cccccccccd,104
+dread layered-lr-0 edge 3 owner 3 x407d84cccccccccd,92 x407014cccccccccd,92 x407014cccccccccd,136 x406c64cccccccccd,136
+dread layered-lr-0 edge 4 owner 3 x4080a26666666666,92 x40816a6666666666,92 x40816a6666666666,74 x4082326666666666,74
+dread layered-lr-0 edge 5 owner 0 100,73 162,73
+dread layered-lr-0 edge 6 owner 0 100,97 125,97 125,213 x4064a4cccccccccd,213
+dread layered-lr-0 edge 7 owner 0 100,49 125,49 125,37 x40816a6666666666,37 x40816a6666666666,62 x4082326666666666,62
+dread layered-lr-0 edge 8 owner -1
+dread layered-lr-0 edge 9 owner -1
+dread layered-lr-0 edge 10 owner 0 100,61 137,61 137,49 x407bf4cccccccccd,49 x407bf4cccccccccd,80 x407d84cccccccccd,80
+dread layered-lr-0 group 0 x407464cccccccccd 0 x40741fffffffffff 166
+dread layered-lr-0 group 1 unframed
+dread layered-lr-1 size x4084a26666666666 204
+dread layered-lr-1 node 0 50 84 100 52
+dread layered-lr-1 node 1 x4068a4cccccccccd 119 60 30
+dread layered-lr-1 node 2 x4077e4cccccccccd 111 80 30
+dread layered-lr-1 node 3 x4080126666666666 92 60 40
+dread layered-lr-1 node 4 x40835a6666666666 68 50 30
+dread layered-lr-1 node 5 x4068a4cccccccccd 49 x4051933333333333 30
+dread layered-lr-1 node 6 x4068a4cccccccccd 189 64 30
+dread layered-lr-1 edge 0 owner 0 100,90 137,90 137,119 x4064e4cccccccccd,119
+dread layered-lr-1 edge 1 owner 1 x406c64cccccccccd,126 x4070d4cccccccccd,126 x4070d4cccccccccd,111 x407564cccccccccd,111
+dread layered-lr-1 label 1 0 x407384cccccccccd 111
+dread layered-lr-1 edge 2 owner 2 x407a64cccccccccd,111 x407bf4cccccccccd,111 x407bf4cccccccccd,104 x407e44cccccccccc,104
+dread layered-lr-1 edge 3 owner 3 x407e44cccccccccc,92 x407bf4cccccccccd,92 x407bf4cccccccccd,80 x407014cccccccccd,80 x407014cccccccccd,112 x406c64cccccccccd,112
+dread layered-lr-1 edge 4 owner 3 x4081026666666666,92 x4081ca6666666666,92 x4081ca6666666666,74 x4082926666666666,74
+dread layered-lr-1 edge 5 owner 0 100,78 137,78 137,49 162,49
+dread layered-lr-1 edge 6 owner 0 100,102 125,102 125,189 x4064a4cccccccccd,189
+dread layered-lr-1 edge 7 owner 0 100,66 125,66 125,6 x407014cccccccccd,6 x407014cccccccccd,44 x4081ca6666666666,44 x4081ca6666666666,62 x4082926666666666,62
+dread layered-lr-1 edge 8 owner -1
+dread layered-lr-1 edge 9 owner -1
+dread layered-lr-1 edge 10 owner 0 100,66 125,66 125,6 x407014cccccccccd,6 x407014cccccccccd,44 x407cb4cccccccccd,44 x407cb4cccccccccd,80 x407e44cccccccccc,80
+dread layered-lr-1 group 0 x407464cccccccccd 0 x4074dfffffffffff 142
+dread layered-lr-1 group 1 unframed
+dread layered-bt-0.5 size x407344cccccccccd 426
+dread layered-bt-0.5 node 0 x405e6e6666666667 406 100 40
+dread layered-bt-0.5 node 1 x4065c9999999999a 309 60 30
+dread layered-bt-0.5 node 2 136 193 80 30
+dread layered-bt-0.5 node 3 102 98 60 36
+dread layered-bt-0.5 node 4 73 15 50 30
+dread layered-bt-0.5 node 5 x405149999999999a 309 x4051933333333333 30
+dread layered-bt-0.5 node 6 x407144cccccccccd 309 64 30
+dread layered-bt-0.5 edge 0 owner 0 x4060773333333334,386 x4060773333333334,349 x4065c9999999999a,349 x4065c9999999999a,324
+dread layered-bt-0.5 edge 1 owner 1 x406709999999999a,294 x406709999999999a,257 136,257 136,208
+dread layered-bt-0.5 label 1 0 136 226
+dread layered-bt-0.5 edge 2 owner 2 136,178 136,153 114,153 114,116
+dread layered-bt-0.5 edge 3 owner 3 102,116 102,153 78,153 78,269 x406489999999999a,269 x406489999999999a,294
+dread layered-bt-0.5 edge 4 owner 3 102,80 102,55 79,55 79,30
+dread layered-bt-0.5 edge 5 owner 0 x405bee6666666667,386 x405bee6666666667,349 x405149999999999a,349 x405149999999999a,324
+dread layered-bt-0.5 edge 6 owner 0 x4062f73333333334,386 x4062f73333333334,361 x407144cccccccccd,361 x407144cccccccccd,324
+dread layered-bt-0.5 edge 7 owner 0 x4056ee6666666667,386 x4056ee6666666667,361 x4018000000000010,361 x4018000000000010,269 44,269 44,55 67,55 67,30
+dread layered-bt-0.5 edge 8 owner -1
+dread layered-bt-0.5 edge 9 owner -1
+dread layered-bt-0.5 edge 10 owner 0 x4056ee6666666667,386 x4056ee6666666667,361 x4018000000000010,361 x4018000000000010,269 44,269 44,141 90,141 90,116
+dread layered-bt-0.5 group 0 0 -16 192 240
+dread layered-bt-0.5 group 1 unframed
+dread layered-rl-1 size x4084226666666666 204
+dread layered-rl-1 node 0 x4082926666666666 84 100 52
+dread layered-rl-1 node 1 x407bf26666666666 119 60 30
+dread layered-rl-1 node 2 x40705fffffffffff 111 80 30
+dread layered-rl-1 node 3 130 92 60 40
+dread layered-rl-1 node 4 25 68 50 30
+dread layered-rl-1 node 5 x407bf26666666666 49 x4051933333333333 30
+dread layered-rl-1 node 6 x407bf26666666666 189 64 30
+dread layered-rl-1 edge 0 owner 0 x4081026666666666,90 x407fb4cccccccccc,90 x407fb4cccccccccc,119 x407dd26666666666,119
+dread layered-rl-1 edge 1 owner 1 x407a126666666666,126 x40776fffffffffff,126 x40776fffffffffff,111 x4072dfffffffffff,111
+dread layered-rl-1 label 1 0 x4074bfffffffffff 111
+dread layered-rl-1 edge 2 owner 2 x406bbffffffffffe,111 x40689ffffffffffe,111 x40689ffffffffffe,104 160,104
+dread layered-rl-1 edge 3 owner 3 160,92 x40689ffffffffffe,92 x40689ffffffffffe,80 x40782fffffffffff,80 x40782fffffffffff,112 x407a126666666666,112
+dread layered-rl-1 edge 4 owner 3 100,92 75,92 75,74 50,74
+dread layered-rl-1 edge 5 owner 0 x4081026666666666,78 x407fb4cccccccccc,78 x407fb4cccccccccc,49 x407e24cccccccccc,49
+dread layered-rl-1 edge 6 owner 0 x4081026666666666,102 x40803a6666666666,102 x40803a6666666666,189 x407df26666666666,189
+dread layered-rl-1 edge 7 owner 0 x4081026666666666,66 x40803a6666666666,66 x40803a6666666666,6 x40782fffffffffff,6 x40782fffffffffff,44 75,44 75,62 50,62
+dread layered-rl-1 edge 8 owner -1
+dread layered-rl-1 edge 9 owner -1
+dread layered-rl-1 edge 10 owner 0 x4081026666666666,66 x40803a6666666666,66 x40803a6666666666,6 x40782fffffffffff,6 x40782fffffffffff,44 x40671ffffffffffe,44 x40671ffffffffffe,80 160,80
+dread layered-rl-1 group 0 -16 0 x4074dfffffffffff 142
+dread layered-rl-1 group 1 unframed

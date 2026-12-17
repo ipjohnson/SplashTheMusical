@@ -4,8 +4,9 @@
 #
 # It fetches InauguralSwim at the commit of tools/swim/commit.txt into .artifacts/inauguralswim, builds its command
 # src/InauguralSwim.Cli, and runs swim check on the engine's file of tools/swim, such as death-rattle-dazzle.swim.json,
-# whose unit is the folder alone and whose targets are ts, dart and java. It prints what swim check prints, and fails when swim check fails or prints a
-# line that is not a warning. The way it fetches a pinned commit and runs the check follows tests/stm/run.sh of
+# whose first unit is the folder alone and whose targets are ts, dart and java. A second unit may be the engine's probe,
+# as DeathRattleDazzle's is, which tools/swim/run.sh builds and runs after this check. It prints what swim check prints,
+# and fails when swim check fails or prints a line that is not a warning. The way it fetches a pinned commit and runs the check follows tests/stm/run.sh of
 # InauguralSwim, which THIRD-PARTY-NOTICES.md lists.
 #
 #   tools/swim/check.sh                         DeathRattleDazzle, with InauguralSwim at the pin
@@ -18,7 +19,6 @@ here="$repo/tools/swim"
 engine="${1:-DeathRattleDazzle}"
 # DeathRattleDazzle gives death-rattle-dazzle, the name of the engine's file and of its folder in .artifacts.
 name="$(sed -e 's/\([a-z]\)\([A-Z]\)/\1-\2/g' <<< "$engine" | tr '[:upper:]' '[:lower:]')"
-folder="src/SplashTheMusical.Layout/$engine"
 config="$here/$name.swim.json"
 [[ -f "$config" ]] || { echo "No tools/swim/$name.swim.json for the engine $engine." >&2; exit 1; }
 url=https://github.com/ipjohnson/InauguralSwim
@@ -57,7 +57,7 @@ sed -e "s|$repo/||g" "$run/swim.txt"
 
 problems="$(grep -v -c -e ': warning: ' -e '^$' "$run/swim.txt" || true)"
 if [[ $status -ne 0 || $problems -ne 0 ]]; then
-	echo "swim check exited with $status and printed $problems problems of $folder." >&2
+	echo "swim check exited with $status and printed $problems problems of tools/swim/$name.swim.json." >&2
 	exit 1
 fi
-echo "swim check printed no problem of $folder."
+echo "swim check printed no problem of tools/swim/$name.swim.json."

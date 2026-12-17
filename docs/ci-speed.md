@@ -214,3 +214,10 @@ may still commit `corpus/l4` from `mise run raster`. The
 [oracle README](../tools/oracle/README.md#the-committed-outcomes-and-mains-pull-request) describes the comparison and
 the records commit.
 
+
+## The swim-death-rattle-dazzle job
+
+The `swim-death-rattle-dazzle` job runs `tools/swim/run.sh`, which builds InauguralSwim, transpiles DeathRattleDazzle
+and its probe, and runs the probe with node, dart and java. It runs on Linux after the gate, and no job needs it, so it
+is on no other job's path. On a developer's Mac on 2026-12-17 the script took 3.2 minutes: 1.2 to build swim, 1 for
+`swim check`, 0.6 for `swim build`, and 0.4 for tsc and the three targets.
