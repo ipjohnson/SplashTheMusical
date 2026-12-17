@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Text;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Writing;
@@ -216,7 +215,7 @@ internal static class RequirementWriter
 			var style = styles[i];
 			var hash = style.IndexOf('#', StringComparison.Ordinal);
 			if (style.Length == 0
-				|| !style.All(c => Flowchart.FlowchartText.IsWordChar(c) || c is ':' or '-' or '#' or ';')
+				|| !StyleChars(style)
 				|| (hash >= 0 && style.IndexOf(';', hash) >= 0))
 			{
 				throw new ArgumentException($"The style {style} cannot be written so that it reads back as itself.", nameof(styles));
@@ -375,4 +374,17 @@ internal static class RequirementWriter
 		RequirementRelationshipType.Traces => "traces",
 		_ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
 	};
+
+	private static bool StyleChars(string style)
+	{
+		foreach (var c in style)
+		{
+			if (!Flowchart.FlowchartText.IsWordChar(c) && c is not (':' or '-' or '#' or ';'))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
 }

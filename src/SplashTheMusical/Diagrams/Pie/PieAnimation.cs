@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -42,14 +41,51 @@ internal static class PieAnimation
 			values.Add((element, value));
 		}
 
-		IReadOnlyList<ScopeElement> Valued(double? value) => [.. values.Where(v => v.Value == value).Select(v => v.Slice)];
+		IReadOnlyList<ScopeElement> Valued(double? value)
+		{
+			var valued = new List<ScopeElement>();
+			foreach (var (slice, sliceValue) in values)
+			{
+				if (sliceValue == value)
+				{
+					valued.Add(slice);
+				}
+			}
+
+			return valued;
+		}
+
+		double? lowest = null;
+		double? biggest = null;
+		if (values.Count > 0)
+		{
+			var low = values[0].Value;
+			var high = low;
+			for (var i = 1; i < values.Count; i++)
+			{
+				var value = values[i].Value;
+				if (value < low || double.IsNaN(value))
+				{
+					low = value;
+				}
+
+				if (value > high || double.IsNaN(high))
+				{
+					high = value;
+				}
+			}
+
+			lowest = low;
+			biggest = high;
+		}
+
 		return AnimationScope.Numbered(
 			"pie chart",
 			"slice",
 			Hint,
 			elements,
-			lowest: Valued(values.Count > 0 ? values.Min(v => v.Value) : null),
-			biggest: Valued(values.Count > 0 ? values.Max(v => v.Value) : null));
+			lowest: Valued(lowest),
+			biggest: Valued(biggest));
 	}
 
 	/// <summary>Where a slice is drawn: the box of its arc.</summary>

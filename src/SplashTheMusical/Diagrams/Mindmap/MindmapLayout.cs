@@ -1,6 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/mindmap/mindmapRenderer.ts
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/cose-bilkent/render.ts
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Cose;
@@ -112,7 +111,13 @@ internal static class MindmapLayoutStep
 		{
 			if (GraphLayoutChoice.HostEngine(layout, context) is not null || layout is GraphLayoutChoice.Dagre or GraphLayoutChoice.Elk)
 			{
-				return GraphDrawing.Draw(measure, painter, [.. nodes.Select(n => n.Node)], edges, "TB", Spacing, Spacing, context);
+				var flowNodes = new List<FlowNode>(nodes.Count);
+				foreach (var node in nodes)
+				{
+					flowNodes.Add(node.Node);
+				}
+
+				return GraphDrawing.Draw(measure, painter, flowNodes, edges, "TB", Spacing, Spacing, context);
 			}
 
 			context.Report(new MermaidDiagnostic(DiagnosticSeverity.Warning, $"STM has no layout {layout}, so the mindmap is laid out with {CoseBilkent}.", 0, 0));

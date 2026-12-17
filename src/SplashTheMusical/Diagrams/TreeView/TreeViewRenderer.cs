@@ -1,6 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/treeView/renderer.ts
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Icons;
@@ -65,7 +64,15 @@ internal static class TreeViewRenderer
 
 		Close();
 		svg.EndElement();
-		var rows = layout.Parts.OfType<TreeViewRow>().Where(r => r.Owner is not null).ToList();
+		var rows = new List<TreeViewRow>();
+		foreach (var part in layout.Parts)
+		{
+			if (part is TreeViewRow { Owner: not null } row)
+			{
+				rows.Add(row);
+			}
+		}
+
 		if (states is not null && rows.Exists(r => states.Draws(r.Owner!)))
 		{
 			svg.StartElement("g");

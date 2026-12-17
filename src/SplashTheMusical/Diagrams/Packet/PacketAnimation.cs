@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -58,21 +57,52 @@ internal static class PacketAnimation
 			elements.Add((FieldPrefix, new ScopeElement(new AnimationElement(FieldId(i), AnimationElementKind.Node), null, document.Blocks[i].Label.Trim(), null, null, [])));
 		}
 
-		IReadOnlyList<ScopeElement> Wide(double? bits) =>
-			[.. elements.Where((_, i) => fields[i].End - fields[i].Start + 1 == bits).Select(e => e.Item2)];
-		var widths = fields.Select(f => f.End - f.Start + 1).Where(double.IsFinite).ToList();
+		IReadOnlyList<ScopeElement> Wide(double? bits)
+		{
+			var wide = new List<ScopeElement>();
+			for (var i = 0; i < elements.Count; i++)
+			{
+				if (fields[i].End - fields[i].Start + 1 == bits)
+				{
+					wide.Add(elements[i].Item2);
+				}
+			}
+
+			return wide;
+		}
+
+		double? narrowest = null;
+		double? widest = null;
+		foreach (var (start, end) in fields)
+		{
+			var width = end - start + 1;
+			if (double.IsFinite(width))
+			{
+				narrowest = narrowest is { } low && low <= width ? low : width;
+				widest = widest is { } high && high >= width ? high : width;
+			}
+		}
+
 		return AnimationScope.Numbered(
 			"packet diagram",
 			"field",
 			Hint,
 			elements,
-			lowest: Wide(widths.Count > 0 ? widths.Min() : null),
-			biggest: Wide(widths.Count > 0 ? widths.Max() : null));
+			lowest: Wide(narrowest),
+			biggest: Wide(widest));
 	}
 
 	/// <summary>Each field a position, in source order.</summary>
-	public static AnimationOrder Order(AnimationScope scope) =>
-		new([.. scope.Elements.Select(e => (IReadOnlyList<ScopeElement>)[e])], []);
+	public static AnimationOrder Order(AnimationScope scope)
+	{
+		var positions = new IReadOnlyList<ScopeElement>[scope.Elements.Count];
+		for (var i = 0; i < positions.Length; i++)
+		{
+			positions[i] = [scope.Elements[i]];
+		}
+
+		return new(positions, []);
+	}
 
 	/// <summary>Where a field is drawn: the box of all its pieces, anchored at its first piece.</summary>
 	public static AttentionPlace? Place(PacketLayout layout, AnimationElement element)

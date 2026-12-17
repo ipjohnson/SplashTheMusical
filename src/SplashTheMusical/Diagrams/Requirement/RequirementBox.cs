@@ -1,5 +1,4 @@
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/requirementBox.ts
-using System.Linq;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Rough;
 using SplashTheMusical.Rendering.Shapes;
@@ -182,7 +181,13 @@ internal static class RequirementBox
 		{
 			for (var i = 0; i < lines.Count; i++)
 			{
-				lines[i] = [.. lines[i].Select(run => run with { Bold = true })];
+				var bolded = new List<LabelRun>(lines[i].Count);
+				foreach (var run in lines[i])
+				{
+					bolded.Add(run with { Bold = true });
+				}
+
+				lines[i] = bolded;
 			}
 		}
 

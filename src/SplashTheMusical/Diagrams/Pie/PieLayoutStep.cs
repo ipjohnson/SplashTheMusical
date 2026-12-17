@@ -1,6 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/pie/pieRenderer.ts
 using System.Globalization;
-using System.Linq;
 using SplashTheMusical.Config;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Rendering;
@@ -222,7 +221,13 @@ internal static class PieLayoutStep
 			}
 		}
 
-		var angles = PieArc.Pie([.. shown.Select(i => sections[i].Value)]);
+		var shownValues = new double[shown.Count];
+		for (var n = 0; n < shown.Count; n++)
+		{
+			shownValues[n] = sections[shown[n]].Value;
+		}
+
+		var angles = PieArc.Pie(shownValues);
 		var drawn = new List<(int, PieAngles)>(shown.Count);
 		for (var n = 0; n < shown.Count; n++)
 		{

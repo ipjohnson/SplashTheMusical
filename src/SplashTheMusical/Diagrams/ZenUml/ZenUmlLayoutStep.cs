@@ -3,8 +3,8 @@
 // src/svg/computeReturnDebt.ts, src/svg/renderToSvg.ts, src/positioning/Coordinates.ts,
 // src/positioning/david/DavidEisenstat.ts, src/positioning/VerticalCoordinates.ts, src/positioning/vertical/vm/*.ts,
 // src/positioning/FrameBorder.ts and src/parser/FrameBuilder.ts
-using System.Linq;
 using SplashTheMusical.Config;
+using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Text;
 
@@ -201,7 +201,11 @@ internal sealed class ZenUmlLayoutStep
 
 		var diagramHeight = Math.Max(Math.Max(totalHeight + 28, maxOccurrenceBottom + 13), Math.Max(maxOtherY + 13, built.MaxReturnBottom));
 		var lifelineBottom = diagramHeight + ParticipantVisualHeight - 28;
-		var lifelines = participants.Select(p => new ZenUmlLifelineGeometry(p.Name, p.X, p.Y + p.Height, lifelineBottom)).ToList();
+		var lifelines = new List<ZenUmlLifelineGeometry>(participants.Count);
+		foreach (var p in participants)
+		{
+			lifelines.Add(new ZenUmlLifelineGeometry(p.Name, p.X, p.Y + p.Height, lifelineBottom));
+		}
 
 		var leftParticipant = _ordered.Count > 0 ? _ordered[0].Name : "";
 		var rightParticipant = _ordered.Count > 0 ? _ordered[^1].Name : "";
@@ -1688,7 +1692,8 @@ internal sealed class ZenUmlLayoutStep
 		}
 
 		const double MinReturnGap = 16;
-		var sorted = returns.OrderBy(r => r.Y).ToList();
+		var sorted = new List<ZenUmlReturnGeometry>(returns);
+		JsSort.Sort(sorted, (a, b) => a.Y.CompareTo(b.Y));
 		for (var i = 1; i < sorted.Count; i++)
 		{
 			if (sorted[i].Y - sorted[i - 1].Y < MinReturnGap)
