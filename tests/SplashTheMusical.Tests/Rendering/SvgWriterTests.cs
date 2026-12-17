@@ -312,6 +312,24 @@ public class SvgWriterTests
 	}
 
 	[VerifyTest]
+	public void AWriterOfABufferWriterWritesEachDocumentWhenItsRootEnds()
+	{
+		var buffer = new ArrayBufferWriter<byte>();
+		buffer.Write("<!-- -->"u8);
+		var writer = new SvgWriter(buffer);
+		writer.StartElement("svg");
+		writer.StartElement("g");
+		writer.EndElement();
+
+		buffer.WrittenCount.Should().Be(8);
+		writer.EndElement();
+		writer.StartElement("svg");
+		writer.EndElement();
+
+		Encoding.UTF8.GetString(buffer.WrittenSpan).Should().Be("<!-- -->" + Root + "><g/></svg>" + Root + "/>");
+	}
+
+	[VerifyTest]
 	public void TheStringOverloadThrowsWhenAnElementIsLeftOpen() =>
 		Throws<InvalidOperationException>(() => SvgWriter.Write(0, static (writer, _) => writer.StartElement("svg")));
 

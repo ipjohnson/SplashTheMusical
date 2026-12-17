@@ -151,7 +151,7 @@ public class TextBaselineTests
 	[VerifyTest]
 	public void AnInnerTspanThatDrawsSomethingOfItsOwnThrows()
 	{
-		var writer = new SvgWriter(new ArrayBufferWriter<byte>(), SvgOutput.Attributes);
+		var writer = new SvgWriter(new PooledBufferWriter(), SvgOutput.Attributes);
 		writer.StartElement("svg");
 		writer.StartElement("text");
 		writer.StartElement("tspan");
@@ -168,7 +168,7 @@ public class TextBaselineTests
 	[Row("50%")]
 	public void AYThatIsNotOneLengthThrows(string y)
 	{
-		var writer = new SvgWriter(new ArrayBufferWriter<byte>(), SvgOutput.Attributes);
+		var writer = new SvgWriter(new PooledBufferWriter(), SvgOutput.Attributes);
 		writer.StartElement("svg");
 		writer.StartElement("text");
 		writer.WriteAttribute("y", y);
@@ -246,7 +246,7 @@ public class TextBaselineTests
 
 	private static string Render(string markup, ITextMeasurer? measurer = null, SvgOutput? output = null)
 	{
-		var buffer = new ArrayBufferWriter<byte>();
+		var buffer = new PooledBufferWriter();
 		var writer = new SvgWriter(buffer, output ?? SvgOutput.Attributes, measurer);
 		writer.StartElement("svg");
 		writer.WriteAttribute("id", "t-root");

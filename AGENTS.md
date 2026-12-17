@@ -75,7 +75,9 @@ Build output goes to `.artifacts/`.
 These come from sections 3 and 6 of the plan. The build and the tests enforce what they can.
 
 - The core's only package dependency is `Microsoft.Extensions.DependencyInjection.Abstractions`, at the lowest
-  version that serves `net10.0`. `ServicesTests` fails on any other `PackageReference` in
+  version that serves `net10.0`. Its one other `PackageReference` is the source-only `InauguralSwim.Annotations` with
+  `PrivateAssets="all"`, whose `[DotNetOnly]` keeps .NET-only overloads out of InauguralSwim's targets and which the
+  package does not depend on. `ServicesTests` fails on any other `PackageReference` in
   `src/SplashTheMusical/SplashTheMusical.csproj`.
 - The layout project does not reference the core.
 - Every project under `src` sets `IsAotCompatible` to `true` through `Directory.Build.props`. Trim, AOT and
