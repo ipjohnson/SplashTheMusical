@@ -30,7 +30,8 @@ internal static class MockupPage
 	public const string Font = "\"Liberation Sans\"";
 
 	private const string Reset = """
-		:where(html, body, div, p, h1, h2, h3, button, hr, input, select, textarea, img, icon) {
+		:where(html, body, div, p, h1, h2, h3, h4, h5, h6, button, hr, input, select, textarea, img, icon, header, nav, main,
+			section, aside, footer, article, label, span, a, strong, em, small) {
 			display: flex; flex-direction: column; box-sizing: border-box; margin: 0; padding: 0;
 			border: medium none currentColor; border-radius: 0; background: transparent; overflow: visible;
 			color: inherit; font: inherit; text-align: inherit; text-transform: inherit; letter-spacing: inherit;

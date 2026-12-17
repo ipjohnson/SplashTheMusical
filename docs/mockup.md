@@ -4,10 +4,11 @@ Dec 16, 2026 · with facts from the code at `c8117380`. This is a design. It out
 the renderer and the rollout each get a design of their own.
 
 A prototype of the first part is built, and the rest is not. `Mockup.Default` reads `body`, `style`, `preset`,
-`canvas` and `states`, and draws every tag but the table's with flex layout, positioned boxes, text and paint, in the
-presets `wireframe` and `none`. An element's `in` and `RenderOptions.State` are built,
-and the animation's `state` action is not. A part of this design that is not built yet is a problem with the code `NotBuilt`, so a
-source never draws without it. `stm render` reads a file named `.mockup`. The type is marked experimental, and its
+`canvas` and `states`, and draws the tags `div`, `p`, `h1` to `h6`, `button`, `input`, `select`, `textarea`, `img`,
+`icon`, `hr`, `header`, `nav`, `main`, `section`, `aside`, `footer`, `article`, `label`, `span`, `a`, `strong`, `em`
+and `small` with flex layout, positioned boxes, text and paint, in the presets `wireframe` and `none`. An element's `in`
+and `RenderOptions.State` are built, and the animation's `state` action is not. A part of this design that is not
+built yet is a problem with the code `NotBuilt`, so a source never draws without it. `stm render` reads a file named `.mockup`. The type is marked experimental, and its
 syntax and API may change.
 
 What is built is held to Chromium. Each case of `corpus/mockup` is laid out by Chromium as an HTML page of the same
@@ -310,7 +311,10 @@ lists the tags. A name that starts with a capital letter or holds a hyphen is no
 | Tag | Behaviour | Drawn as |
 |---|---|---|
 | `div` | A box. It holds text or children | Nothing of its own |
-| `p`, `h1`, `h2`, `h3` | A box that holds text | The text, wrapped to the box's width |
+| `p`, `h1` to `h6` | A box that holds text | The text, wrapped to the box's width |
+| `header`, `nav`, `main`, `section`, `aside`, `footer`, `article` | A box, as `div` | Nothing of its own |
+| `label`, `span`, `a`, `strong`, `em`, `small` | A box that holds text or children, as `div` | Its text in HTML's default style: bold for `strong`, italic for `em`, smaller for `small`, and underlined in `--accent` for `a` |
+| `ul`, `ol`, `li` | A list and its items. An `li` holds text or children | Each item with a bullet, or with its number in an `ol` |
 | `button` | A box that holds text or children | The preset's button |
 | `input`, `select`, `textarea` | A control. It holds neither | The preset's field, check box, radio or select, with its `value` or `placeholder` |
 | `img` | A placeholder. It holds neither | A box with crossed lines and its `alt`. STM never fetches an image |

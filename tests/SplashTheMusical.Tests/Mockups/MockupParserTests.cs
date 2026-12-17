@@ -62,6 +62,32 @@ public class MockupParserTests
 	}
 
 	[VerifyTest]
+	[Row("header")]
+	[Row("nav")]
+	[Row("main")]
+	[Row("section")]
+	[Row("aside")]
+	[Row("footer")]
+	[Row("article")]
+	[Row("label")]
+	[Row("span")]
+	[Row("a")]
+	[Row("strong")]
+	[Row("em")]
+	[Row("small")]
+	[Row("h4")]
+	[Row("h5")]
+	[Row("h6")]
+	public void ASemanticTagIsABox(string tag)
+	{
+		var document = Parse($"mockup\nbody:\n  - {tag}.x: Text\n  - {tag}:\n      - p: Child\n");
+
+		document.Body[0].Tag.Should().Be(tag);
+		document.Body[0].Text.Should().Be("Text");
+		document.Body[1].Children.Should().HaveCount(1);
+	}
+
+	[VerifyTest]
 	public void ATextIsShownAsItIsWritten()
 	{
 		var document = Parse("""
@@ -113,7 +139,7 @@ public class MockupParserTests
 	}
 
 	[VerifyTest]
-	[Row("mockup\nbody:\n  - detials: x\n", 3, 5, "UnknownTag", "'detials' is not a tag. The tags are div, p, h1, h2, h3, button, input, select, textarea, img, icon, hr, table, tr, th and td.")]
+	[Row("mockup\nbody:\n  - detials: x\n", 3, 5, "UnknownTag", "'detials' is not a tag. The tags are div, p, h1, h2, h3, h4, h5, h6, button, input, select, textarea, img, icon, hr, table, tr, th, td, header, nav, main, section, aside, footer, article, label, span, a, strong, em, small, ul, ol and li.")]
 	[Row("mockup\nbody:\n  - p: x\nfoo: 1\n", 4, 1, "UnknownKey", "'foo' is not a key of a mockup. The keys are body, style, preset, canvas, states, data, components and use.")]
 	[Row("mockup\nbody:\n  - p: { bold: yes }\n", 3, 10, "UnknownAttribute", null)]
 	[Row("mockup\nbody:\n  - p#a: x\n  - p#a: y\n", 4, 6, "DuplicateId", "The id 'a' is used twice. An id names one element, so use a class for several.")]
@@ -134,6 +160,7 @@ public class MockupParserTests
 	[Row("mockup\nbody:\n  - icon:\n", 3, 5, "InvalidElement", "An icon needs its name, such as '- icon: search' or '- icon: { name: search }'.")]
 	[Row("mockup\nbody:\n  - icon: { class: big }\n", 3, 5, "InvalidElement", null)]
 	[Row("mockup\nstyle: |\n  input[type=email] { color: red }\nbody:\n  - p: x\n", 3, 3, "UnknownSelector", "'[type=email]' is not supported. An attribute selector is [type=text], [type=checkbox], [type=radio] or [checked].")]
+	[Row("mockup\nbody:\n  - li: x\n", 3, 5, "NotBuilt", "The tag 'li' is not built yet. This version draws div, p, h1, h2, h3, h4, h5, h6, button, input, select, textarea, img, icon, hr, header, nav, main, section, aside, footer, article, label, span, a, strong, em and small.")]
 	[Row("mockup\nbody:\n  - PlanCard: x\n", 3, 5, "NotBuilt", "'PlanCard' is a component's name, and components are not built yet.")]
 	[Row("mockup\ncomponents: {}\nbody:\n  - p: x\n", 2, 1, "NotBuilt", null)]
 	[Row("mockup\nstates: [A, B]\nbody:\n  - p: { text: x, in: C }\n", 4, 23, "UnknownState", "'C' is not a state. The states are A and B.")]
