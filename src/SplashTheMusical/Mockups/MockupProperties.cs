@@ -11,7 +11,7 @@ namespace SplashTheMusical.Mockups;
 /// </summary>
 internal static class MockupProperties
 {
-	private static readonly string[] NotBuilt = ["position", "top", "right", "bottom", "left", "z-index", "table-layout", "vertical-align", "letter-spacing"];
+	private static readonly string[] NotBuilt = ["table-layout", "vertical-align", "letter-spacing"];
 
 	private static readonly string[] Sides = ["top", "right", "bottom", "left"];
 
@@ -80,6 +80,28 @@ internal static class MockupProperties
 			case "display":
 				expected = one is "flex" or "none" ? null : one == "grid" ? Hint("grid") : "display is flex or none.";
 				style.DisplayNone = one == "none";
+				return true;
+			case "position":
+				PwtPosition? position = one switch
+				{
+					"static" => PwtPosition.Static,
+					"relative" => PwtPosition.Relative,
+					"absolute" => PwtPosition.Absolute,
+					_ => null,
+				};
+				expected = position is null ? "position is static, relative or absolute. fixed and sticky are not supported." : null;
+				style.Position = position ?? style.Position;
+				return true;
+			case "top" or "right" or "bottom" or "left":
+				var offset = MockupLength.Auto;
+				var negative = one.StartsWith('-');
+				expected = one == "auto" || Size(negative ? one[1..] : one, "", out offset) ? null : $"{property} is a length in pixels, a percentage or auto.";
+				style.Offsets[Array.IndexOf(Sides, property)] = negative ? offset with { Value = -offset.Value } : offset;
+				return true;
+			case "z-index":
+				var z = 0;
+				expected = one == "auto" || int.TryParse(one, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out z) ? null : "z-index is a whole number or auto.";
+				style.ZIndex = z;
 				return true;
 			case "flex-direction":
 				expected = one is "row" or "column" ? null : "flex-direction is column or row.";
@@ -582,6 +604,9 @@ internal static class MockupProperties
 
 	private static bool Number(ReadOnlySpan<char> text, out double number) =>
 		double.TryParse(text, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out number) && double.IsFinite(number);
+
+	/// <summary>A colour of the subset: hex, <c>rgb()</c>, <c>rgba()</c>, a CSS colour name, <c>transparent</c> or <c>currentColor</c>.</summary>
+	public static bool TryColor(string text, out MockupColor color) => Color(text.Trim(), out color);
 
 	private static bool Color(string text, out MockupColor color)
 	{

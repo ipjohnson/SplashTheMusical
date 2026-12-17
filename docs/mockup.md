@@ -3,9 +3,10 @@
 Dec 16, 2026 · with facts from the code at `c8117380`. This is a design. It outlines the syntax. The layout engine,
 the renderer and the rollout each get a design of their own.
 
-A prototype of the first part is built, and the rest is not. `Mockup.Default` reads `body`, `style`, `preset` and
-`canvas`, and draws the tags `div`, `p`, `h1`, `h2`, `h3`, `button` and `hr` with flex layout, text and paint, in the
-presets `wireframe` and `none`. A part of this design that is not built yet is a problem with the code `NotBuilt`, so a
+A prototype of the first part is built, and the rest is not. `Mockup.Default` reads `body`, `style`, `preset`,
+`canvas` and `states`, and draws the tags `div`, `p`, `h1`, `h2`, `h3`, `button` and `hr` with flex layout, positioned
+boxes, text and paint, in the presets `wireframe` and `none`. An element's `in` and `RenderOptions.State` are built,
+and the animation's `state` action is not. A part of this design that is not built yet is a problem with the code `NotBuilt`, so a
 source never draws without it. `stm render` reads a file named `.mockup`. The type is marked experimental, and its
 syntax and API may change.
 

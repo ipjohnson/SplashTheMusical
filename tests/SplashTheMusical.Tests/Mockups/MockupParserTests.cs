@@ -49,6 +49,22 @@ public class MockupParserTests
 	}
 
 	[VerifyTest]
+	public void StatesAreNamedAndAnElementNamesTheOnesItIsDrawnIn()
+	{
+		var document = Parse("""
+			mockup
+			body:
+			  - p: { text: one, in: In Review }
+			  - p: { text: two, in: [Empty, In Review] }
+			  - p: three
+			states: [Empty, In Review]
+			""");
+
+		document.States.Select(s => (s.Name, s.Slug, s.Class)).Should().Equal([("Empty", "empty", "state-empty"), ("In Review", "in-review", "state-in-review")]);
+		document.Body.Select(e => e.In is null ? null : string.Join(' ', e.In)).Should().Equal(["in-review", "empty in-review", null]);
+	}
+
+	[VerifyTest]
 	public void TheFrontMatterIsReadAsForEveryType()
 	{
 		var document = Parse("---\ntitle: Plans\nconfig:\n  theme: dark\n---\nmockup\nbody:\n  - p: Hello\n");
@@ -76,7 +92,13 @@ public class MockupParserTests
 	[Row("mockup\nbody:\n  - hr: x\n", 3, 9, "InvalidElement", "'hr' holds no text and no children.")]
 	[Row("mockup\nbody:\n  - table:\n", 3, 5, "NotBuilt", null)]
 	[Row("mockup\nbody:\n  - PlanCard: x\n", 3, 5, "NotBuilt", "'PlanCard' is a component's name, and components are not built yet.")]
-	[Row("mockup\nstates: [A, B]\nbody:\n  - p: x\n", 2, 1, "NotBuilt", null)]
+	[Row("mockup\ncomponents: {}\nbody:\n  - p: x\n", 2, 1, "NotBuilt", null)]
+	[Row("mockup\nstates: [A, B]\nbody:\n  - p: { text: x, in: C }\n", 4, 23, "UnknownState", "'C' is not a state. The states are A and B.")]
+	[Row("mockup\nbody:\n  - p: { text: x, in: [A] }\nstates: [B]\n", 3, 24, "UnknownState", "'A' is not a state. The states are B.")]
+	[Row("mockup\nbody:\n  - p: { text: x, in: A }\n", 3, 23, "UnknownState", "'A' is not a state. The source has no states. List them in 'states', such as 'states: [Empty, List]'.")]
+	[Row("mockup\nstates: [A]\nstyle: |\n  p { color: red }\n  .state-b p, .x:not(.state-c) { color: red }\nbody:\n  - p: x\n", 5, 3, "UnknownState", "The class '.state-b' names no state. The states are A.")]
+	[Row("mockup\nstates: [In Review, in-review]\nbody:\n  - p: x\n", 2, 21, "InvalidValue", "The states 'In Review' and 'in-review' give the same class, state-in-review. Rename one.")]
+	[Row("mockup\nstates: Empty\nbody:\n  - p: x\n", 2, 9, "InvalidValue", null)]
 	[Row("mockup\npreset: shiny\nbody:\n  - p: x\n", 2, 9, "UnknownPreset", "'shiny' is not a preset. The presets are wireframe and none.")]
 	[Row("mockup\ncanvas: { width: wide }\nbody:\n  - p: x\n", 2, 18, "InvalidValue", "The canvas's width is a number of pixels above 0, such as 720.")]
 	[Row("mockup\nstyle: |\n  .a { display: grid }\nbody:\n  - p: x\n", 3, 8, "InvalidValue", "'display: grid' is not supported. A box is a flex container: use display: flex, or a table.")]
@@ -84,7 +106,8 @@ public class MockupParserTests
 	[Row("mockup\nstyle: \".a { float: left }\"\nbody:\n  - p: x\n", 2, 14, "UnknownProperty", "'float' is not supported. A box is a flex container: use flex-direction: row and justify-content.")]
 	[Row("mockup\nstyle: |\n  @media print { .a { color: red } }\nbody:\n  - p: x\n", 3, 3, "UnknownSelector", null)]
 	[Row("mockup\nstyle: |\n  .a { color: red !important }\nbody:\n  - p: x\n", 3, 15, "InvalidValue", null)]
-	[Row("mockup\nstyle: |\n  .a { position: absolute }\nbody:\n  - p: x\n", 3, 8, "NotBuilt", "'position' is not built yet.")]
+	[Row("mockup\nstyle: |\n  .a { vertical-align: top }\nbody:\n  - p: x\n", 3, 8, "NotBuilt", "'vertical-align' is not built yet.")]
+	[Row("mockup\nstyle: |\n  .a { position: fixed }\nbody:\n  - p: x\n", 3, 8, "InvalidValue", "'position: fixed' is not supported. position is static, relative or absolute. fixed and sticky are not supported.")]
 	[Row("mockup\nbody:\n  - p: { text: x, style: \"width: 2em\" }\n", 3, 27, "InvalidValue", null)]
 	[Row("mockup\nbody:\n  - p: [unclosed\n", 3, 0, "Yaml", null)]
 	[Row("mockup\n", 2, 1, "Yaml", "A mockup needs the key 'body' with its elements.")]

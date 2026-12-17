@@ -49,13 +49,22 @@ internal sealed class MockupCascade
 		Add(document.Rules);
 	}
 
-	/// <summary>The canvas with every element under it, each with its computed style.</summary>
-	public MockupNode Root(MockupDocument document, bool dark)
+	/// <summary>
+	/// The canvas with every element under it, each with its computed style, in <paramref name="state"/>. The canvas
+	/// has the state's class, and an element whose <c>in</c> leaves the state out is not displayed.
+	/// </summary>
+	public MockupNode Root(MockupDocument document, bool dark, MockupState? state = null)
 	{
 		var style = new MockupStyle { Variables = MockupPresets.Variables(dark) };
-		var root = new MockupNode { Style = style, Classes = dark ? ["dark"] : [] };
+		List<string> classes = dark ? ["dark"] : [];
+		if (state is not null)
+		{
+			classes.Add(state.Class);
+		}
+
+		var root = new MockupNode { Style = style, Classes = classes };
 		Compute(root, []);
-		AddChildren(root, document.Body);
+		AddChildren(root, document.Body, state);
 		return root;
 	}
 
@@ -70,7 +79,7 @@ internal sealed class MockupCascade
 		}
 	}
 
-	private void AddChildren(MockupNode parent, List<MockupElement> elements)
+	private void AddChildren(MockupNode parent, List<MockupElement> elements, MockupState? state)
 	{
 		for (var i = 0; i < elements.Count; i++)
 		{
@@ -85,8 +94,13 @@ internal sealed class MockupCascade
 				Style = parent.Style.Inherit(),
 			};
 			Compute(node, element.Style);
+			if (state is not null && element.In is { } shown && !shown.Contains(state.Slug))
+			{
+				node.Style.DisplayNone = true;
+			}
+
 			parent.Children.Add(node);
-			AddChildren(node, element.Children);
+			AddChildren(node, element.Children, state);
 		}
 	}
 

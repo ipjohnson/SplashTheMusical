@@ -8,6 +8,10 @@ type, so the oracle of a case is Chromium's layout of the same tree as an HTML p
 | `<case>.mockup` | The source | By hand |
 | `<case>.chromium.txt` | Chromium's boxes of the case's page | `mise run mockup-oracle` |
 
+A case with `states` has a page for each state, and so a file for each: `<case>@<state>.chromium.txt`, with the state's
+name as its class has it, such as `plans@in-review`. Each state is compared on a canvas as tall as its own content. A
+render gives every state the height of the tallest, which a unit test holds.
+
 `MockupCorpusTests` in `tests/SplashTheMusical.Conformance/Mockups` lays out each source and fails when an edge of one
 of STM's boxes is more than its `Tolerance` from Chromium's. It reads only the committed files, so it needs no Node
 and no Chromium.

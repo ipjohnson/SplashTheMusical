@@ -13,9 +13,13 @@ internal ref struct MockupRenderer
 {
 	private const string Ellipsis = "…";
 
+	private const double LabelSize = 12;
+
 	private readonly MockupLayout _layout;
 	private readonly SvgWriter _svg;
 	private readonly DiagramRenderContext _context;
+	private readonly List<(MockupNode Node, double X, double Y)> _positioned = [];
+	private MockupTexts _texts;
 	private int _clips;
 
 	private MockupRenderer(MockupLayout layout, SvgWriter svg, DiagramRenderContext context)
@@ -23,15 +27,77 @@ internal ref struct MockupRenderer
 		_layout = layout;
 		_svg = svg;
 		_context = context;
+		_texts = layout.Texts;
 	}
 
 	public static void Draw(MockupLayout layout, SvgWriter svg, DiagramRenderContext context)
 	{
 		var renderer = new MockupRenderer(layout, svg, context);
-		renderer.DrawBox(layout.Root, 0, 0);
+		foreach (var frame in layout.Frames)
+		{
+			renderer.DrawFrame(frame);
+		}
 	}
 
-	private void DrawBox(MockupNode node, double originX, double originY)
+	/// <summary>
+	/// Draws one state: the boxes that are not positioned in the order of the tree, then the positioned ones over them
+	/// in the order of their <c>z-index</c>, and under the canvas the state's name when the drawing holds several.
+	/// </summary>
+	private void DrawFrame(MockupFrame frame)
+	{
+		_texts = frame.Texts;
+		var several = _layout.Frames.Count > 1;
+		if (several)
+		{
+			_svg.StartElement("g");
+			if (frame.X != 0)
+			{
+				_svg.WriteAttribute("transform", $"translate({frame.X},0)");
+			}
+		}
+
+		_positioned.Clear();
+		DrawBox(frame.Root, 0, 0);
+		for (var next = 0; next < _positioned.Count; next++)
+		{
+			// The lowest z-index that is left, and the earliest of the tree among equals. A box drawn here may add more.
+			var lowest = next;
+			for (var i = next + 1; i < _positioned.Count; i++)
+			{
+				if (_positioned[i].Node.Style.ZIndex < _positioned[lowest].Node.Style.ZIndex)
+				{
+					lowest = i;
+				}
+			}
+
+			var (node, x, y) = _positioned[lowest];
+			_positioned.RemoveAt(lowest);
+			_positioned.Insert(next, (node, x, y));
+			DrawBox(node, x, y, positioned: true);
+		}
+
+		if (several && frame.State is { } state)
+		{
+			var style = frame.Root.Style;
+			var color = style.Variables.TryGetValue("--muted", out var muted) && MockupProperties.TryColor(muted, out var parsed) ? parsed : style.Color;
+			_svg.StartElement("text");
+			_svg.WriteAttribute("x", _layout.CanvasWidth / 2);
+			_svg.WriteAttribute("y", _layout.CanvasHeight + 19);
+			_svg.WriteAttribute("text-anchor", "middle");
+			_svg.WriteAttribute("font-family", style.FontFamily);
+			_svg.WriteAttribute("font-size", LabelSize);
+			WriteFill("fill", color);
+			_svg.WriteText(state.Name);
+			_svg.EndElement();
+		}
+
+		if (several)
+		{
+			_svg.EndElement();
+		}
+	}
+
+	private void DrawBox(MockupNode node, double originX, double originY, bool positioned = false)
 	{
 		_context.Checkpoint.Check();
 		var box = node.Box;
@@ -41,8 +107,14 @@ internal ref struct MockupRenderer
 			return;
 		}
 
-		var x = originX + box.X;
-		var y = originY + box.Y;
+		if (!positioned && node.Run < 0 && node.Parent is not null && style.Position != PwtPosition.Static)
+		{
+			_positioned.Add((node, originX, originY));
+			return;
+		}
+
+		var x = originX + box.X + box.ShiftX;
+		var y = originY + box.Y + box.ShiftY;
 		if (node.Run >= 0)
 		{
 			if (!style.VisibilityHidden)
@@ -165,7 +237,7 @@ internal ref struct MockupRenderer
 
 	private readonly void DrawText(MockupNode node, double x, double y)
 	{
-		var texts = _layout.Texts;
+		var texts = _texts;
 		var style = node.Style;
 		var run = node.Run;
 		var text = texts.Text(run).AsSpan();

@@ -43,7 +43,7 @@ internal static class PwtIntrinsic
 		for (var i = 0; i < box.Children.Length; i++)
 		{
 			var child = box.Children[i];
-			if (child.Hidden)
+			if (!child.InFlow)
 			{
 				continue;
 			}

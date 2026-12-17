@@ -1,0 +1,34 @@
+mockup
+preset: none
+canvas: { width: 400, height: 300 }
+style: |
+  :root { line-height: 1.4; padding: 10px; gap: 10px }
+  .frame { position: relative; height: 100px; border: 2px solid #999999; padding: 6px }
+  .abs { position: absolute; background: #dddddd }
+  .tl { top: 4px; left: 8px }
+  .br { right: 8px; bottom: 4px }
+  .fill { top: 10px; right: 30%; bottom: 10px; left: 30% }
+  .sized { top: 50%; left: 50%; width: 40px; height: 20px }
+  .wide { left: 0; bottom: 0; width: 100% }
+  .rel { position: relative; top: 6px; left: 20px; background: #eeeeee }
+  .back { position: relative; right: 10px; bottom: 4px }
+  .corner { position: absolute; top: 0; right: 0; padding: 4px; background: #cccccc }
+  .static { position: absolute; background: #cccccc }
+  .center { position: relative; height: 60px; flex-direction: row; justify-content: center; align-items: center; border: 1px solid #999999 }
+  .margin { position: absolute; top: 0; left: 0; margin: 5px 7px }
+body:
+  - .frame:
+      - p: In the flow
+      - .abs.tl: top left
+      - .abs.br: bottom right
+      - .abs.fill:
+      - .abs.sized:
+  - .frame:
+      - p.rel: Moved down and right
+      - p.back: Moved up and left
+      - .abs.wide: as wide as the frame
+      - .abs.margin: with margins
+  - .center:
+      - p: flow
+      - .static: where a lone item would be
+  - .corner: on the canvas

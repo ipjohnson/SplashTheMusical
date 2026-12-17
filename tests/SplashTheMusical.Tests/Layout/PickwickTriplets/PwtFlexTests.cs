@@ -170,6 +170,49 @@ public class PwtFlexTests
 		root.BoxHeight.Should().Be(200);
 	}
 
+	[VerifyTest]
+	public void AnAbsoluteBoxTakesNoSpaceAndStandsByItsOffsetsInItsContainingBlock()
+	{
+		var flow = Sized(null, 20);
+		var corner = Sized(30, 10);
+		(corner.Position, corner.RightUnit, corner.RightValue, corner.BottomUnit, corner.BottomValue) = (PwtPosition.Absolute, PwtUnit.Px, 5, PwtUnit.Px, 7);
+		var filling = new PwtBox { Position = PwtPosition.Absolute, TopUnit = PwtUnit.Px, RightUnit = PwtUnit.Px, BottomUnit = PwtUnit.Px, LeftUnit = PwtUnit.Percent, LeftValue = 50 };
+		var frame = new PwtBox { Position = PwtPosition.Relative, HeightUnit = PwtUnit.Px, HeightValue = 100, Children = [flow, corner, filling] };
+		(frame.BorderTop, frame.BorderRight, frame.BorderBottom, frame.BorderLeft, frame.PaddingLeft) = (2, 2, 2, 2, 10);
+		var above = Sized(null, 40);
+		var root = Run(new PwtBox { Children = [above, frame] }, 200);
+
+		root.BoxHeight.Should().Be(140);
+		Place(flow).Should().Be((12, 2, 186, 20));
+
+		// The offsets are from the frame's padding box, which is 196 by 96 inside its border.
+		Place(corner).Should().Be((163, 81, 30, 10));
+		Place(filling).Should().Be((100, 2, 98, 96));
+	}
+
+	[VerifyTest]
+	public void AnAbsoluteBoxWithoutOffsetsStandsWhereItsParentWouldPutItsOnlyItem()
+	{
+		var item = Sized(20, 10);
+		item.Position = PwtPosition.Absolute;
+		var parent = new PwtBox { Row = true, Justify = PwtJustify.Center, AlignItems = PwtAlign.End, HeightUnit = PwtUnit.Px, HeightValue = 50, Children = [item] };
+		Run(new PwtBox { Children = [parent] }, 100);
+
+		Place(item).Should().Be((40, 40, 20, 10));
+	}
+
+	[VerifyTest]
+	public void ARelativeBoxKeepsItsPlaceInTheLayoutAndIsShifted()
+	{
+		var first = Sized(null, 20);
+		(first.Position, first.LeftUnit, first.LeftValue, first.BottomUnit, first.BottomValue) = (PwtPosition.Relative, PwtUnit.Px, 15, PwtUnit.Px, 4);
+		var second = Sized(null, 20);
+		Run(new PwtBox { Children = [first, second] }, 100);
+
+		(first.X, first.Y, first.ShiftX, first.ShiftY).Should().Be((0, 0, 15, -4));
+		second.Y.Should().Be(20);
+	}
+
 	private static PwtBox Sized(double? width, double height)
 	{
 		var box = new PwtBox { HeightUnit = PwtUnit.Px, HeightValue = height };

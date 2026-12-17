@@ -58,7 +58,8 @@ internal ref struct MockupCssReader
 				return;
 			}
 
-			var rule = new MockupRule();
+			var (line, column) = _place.At(_text, start);
+			var rule = new MockupRule { Line = line, Column = column };
 			ReadSelectors(_text.Slice(start, open), start, rule.Selectors);
 			_at = start + open + 1;
 			Declarations(rule.Declarations, inRule: true);
