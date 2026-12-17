@@ -1,3 +1,4 @@
+using System.Globalization;
 using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Layout.DeathRattleDazzle;
 
@@ -16,8 +17,9 @@ namespace SplashTheMusical.Diagrams;
 /// scratch, so the <see cref="MermaidBufferPool"/> of a <see cref="Mermaid"/> reuses them.
 /// </para>
 /// <para>
-/// <see cref="DreadLayout.Run"/> takes no check, so a cancelled token or a passed deadline is seen before and after the
-/// layout, not during it. The engine frames only a group that is outermost among the groups that hold nodes. Another
+/// The render's token reaches the engine through a <see cref="DreadCheck"/>, so a cancelled token or a passed deadline
+/// stops the layout part way. A graph over <see cref="DreadOptions.MostItems"/> gets <see cref="DreadTooLargeException"/>,
+/// and the graph diagrams lay it out with dagre with the warning <see cref="TooLarge"/> gives. The engine frames only a group that is outermost among the groups that hold nodes. Another
 /// group gets the box around its members, its padding and its title, so STM still draws its frame, and a frame grows to
 /// hold the groups inside it.
 /// </para>
@@ -41,9 +43,19 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 		cancellationToken.ThrowIfCancellationRequested();
 		var buffers = pool?.Engine(static () => new DreadBuffers()) ?? new DreadBuffers();
 		var input = Input(graph, out var slots);
-		var result = DreadLayout.Run(input, buffers.Scratch, buffers.Options);
+		var check = cancellationToken.CanBeCanceled ? new DreadCheck(cancellationToken.ThrowIfCancellationRequested) : null;
+		var result = DreadLayout.Run(input, buffers.Scratch, buffers.Options, check);
 		cancellationToken.ThrowIfCancellationRequested();
 		Write(graph, result, slots);
+	}
+
+	/// <summary>The warning of a graph the engine refused as too large, which is then laid out with dagre.</summary>
+	public static MermaidDiagnostic TooLarge(DreadTooLargeException exception)
+	{
+		ArgumentNullException.ThrowIfNull(exception);
+		var count = exception.Count.ToString(CultureInfo.InvariantCulture);
+		var bound = exception.Bound.ToString(CultureInfo.InvariantCulture);
+		return new MermaidDiagnostic(DiagnosticSeverity.Warning, $"The layout {GraphLayoutChoice.Dread} would make {count} {exception.What}, over its bound of {bound}, so the diagram is laid out with dagre.", 0, 0);
 	}
 
 	private static DreadInput Input(LayoutGraph graph, out int[] slots)

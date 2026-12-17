@@ -204,6 +204,30 @@ public class DreadLayoutTests
 		recorder.Graphs.Should().HaveCount(1);
 	}
 
+	// The class, ER and requirement sources are trees, which the engine lays out by its tree path, which has no bound.
+	public static IEnumerable<string> Layered() => [Flowchart, State];
+
+	[VerifyTest]
+	[RowSource(nameof(Layered))]
+	public void AGraphOverTheEnginesBoundIsLaidOutWithDagreWithAWarning(string body)
+	{
+		var mermaid = new Mermaid(bufferPool: new MermaidBufferPool(maxRetained: 1));
+		var source = WithLayout("dread", body);
+		mermaid.RenderSvg(source);
+		var scratch = mermaid.BufferPool.Rent();
+		NotNull(scratch.Dagre.Engine<DreadLayoutEngine.DreadBuffers>(() => throw new InvalidOperationException("The render kept no engine buffers."))).Options.MostItems = 1;
+		mermaid.BufferPool.Return(scratch);
+		var diagnostics = new List<MermaidDiagnostic>();
+
+		var svg = mermaid.RenderSvg(source, new RenderOptions { Diagnostics = diagnostics });
+
+		var warning = Single(diagnostics);
+		warning.Severity.Should().Be(DiagnosticSeverity.Warning);
+		warning.Message.Should().Contain("The layout dread would make ");
+		warning.Message.Should().Contain("over its bound of 1, so the diagram is laid out with dagre.");
+		svg.Should().Be(Mermaid.Default.RenderSvg(WithLayout("dagre", body)));
+	}
+
 	[VerifyTest]
 	public void EveryValueTheEngineWritesIsFinite()
 	{
