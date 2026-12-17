@@ -853,3 +853,25 @@ jobs:
             !.artifacts/swim-death-rattle-dazzle/dart/.dart_tool
           if-no-files-found: ignore
           retention-days: 7
+
+  # mise run swim-mockup: swim check at the pin of tools/swim/commit.txt on tools/swim/mockup.swim.json, which fails on
+  # any problem. The file holds PickwickTriplets and the files of Layout/Paths and Layout/Rough that the mockup type
+  # reaches. Each unit compiles alone, so a folder joins only once swim takes it and all it reaches. Until then the file
+  # leaves out src/SplashTheMusical/Mockups and the core folders it reaches: Rendering, Config, Themes, Text, Parsing,
+  # Looks, Animations, Writing and the core's root files. ipjohnson/SplashTheMusical#851 adds them. No job needs this one.
+  swim-mockup:
+    name: swim-mockup
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Check the mockup type's units with swim
+        run: bash tools/swim/check.sh Mockup

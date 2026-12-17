@@ -58,7 +58,11 @@ internal struct PathWriter(StringBuilder text, int? digits = PathWriter.LineDigi
 		}
 
 		Span<char> buffer = stackalloc char[JsNumber.MaxLength];
-		text.Append(buffer[..JsNumber.Format(value, buffer)]);
+		var length = JsNumber.Format(value, buffer);
+		for (var i = 0; i < length; i++)
+		{
+			text.Append(buffer[i]);
+		}
 	}
 
 	private readonly void Command(char command, double x, double y)

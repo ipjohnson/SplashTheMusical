@@ -102,7 +102,7 @@ internal static class PathData
 			switch (key)
 			{
 				case 'M':
-					output.Add(new('M', [.. data]));
+					output.Add(new('M', (double[])data.Clone()));
 					(cx, cy) = (data[0], data[1]);
 					(subx, suby) = (data[0], data[1]);
 					break;
@@ -114,7 +114,7 @@ internal static class PathData
 					suby = cy;
 					break;
 				case 'L':
-					output.Add(new('L', [.. data]));
+					output.Add(new('L', (double[])data.Clone()));
 					(cx, cy) = (data[0], data[1]);
 					break;
 				case 'l':
@@ -123,7 +123,7 @@ internal static class PathData
 					output.Add(new('L', [cx, cy]));
 					break;
 				case 'C':
-					output.Add(new('C', [.. data]));
+					output.Add(new('C', (double[])data.Clone()));
 					cx = data[4];
 					cy = data[5];
 					break;
@@ -136,7 +136,7 @@ internal static class PathData
 						break;
 					}
 				case 'Q':
-					output.Add(new('Q', [.. data]));
+					output.Add(new('Q', (double[])data.Clone()));
 					cx = data[2];
 					cy = data[3];
 					break;
@@ -149,7 +149,7 @@ internal static class PathData
 						break;
 					}
 				case 'A':
-					output.Add(new('A', [.. data]));
+					output.Add(new('A', (double[])data.Clone()));
 					cx = data[5];
 					cy = data[6];
 					break;
@@ -159,7 +159,7 @@ internal static class PathData
 					output.Add(new('A', [data[0], data[1], data[2], data[3], data[4], cx, cy]));
 					break;
 				case 'H':
-					output.Add(new('H', [.. data]));
+					output.Add(new('H', (double[])data.Clone()));
 					cx = data[0];
 					break;
 				case 'h':
@@ -167,7 +167,7 @@ internal static class PathData
 					output.Add(new('H', [cx]));
 					break;
 				case 'V':
-					output.Add(new('V', [.. data]));
+					output.Add(new('V', (double[])data.Clone()));
 					cy = data[0];
 					break;
 				case 'v':
@@ -175,7 +175,7 @@ internal static class PathData
 					output.Add(new('V', [cy]));
 					break;
 				case 'S':
-					output.Add(new('S', [.. data]));
+					output.Add(new('S', (double[])data.Clone()));
 					cx = data[2];
 					cy = data[3];
 					break;
@@ -188,7 +188,7 @@ internal static class PathData
 						break;
 					}
 				case 'T':
-					output.Add(new('T', [.. data]));
+					output.Add(new('T', (double[])data.Clone()));
 					cx = data[0];
 					cy = data[1];
 					break;
@@ -223,19 +223,19 @@ internal static class PathData
 			switch (key)
 			{
 				case 'M':
-					output.Add(new('M', [.. data]));
+					output.Add(new('M', (double[])data.Clone()));
 					(cx, cy) = (data[0], data[1]);
 					(subx, suby) = (data[0], data[1]);
 					break;
 				case 'C':
-					output.Add(new('C', [.. data]));
+					output.Add(new('C', (double[])data.Clone()));
 					cx = data[4];
 					cy = data[5];
 					lcx = data[2];
 					lcy = data[3];
 					break;
 				case 'L':
-					output.Add(new('L', [.. data]));
+					output.Add(new('L', (double[])data.Clone()));
 					(cx, cy) = (data[0], data[1]);
 					break;
 				case 'H':
@@ -485,7 +485,8 @@ internal static class PathData
 		}
 
 		Span<char> text = stackalloc char[JsNumber.MaxFixedLength];
-		return double.Parse(text[..JsNumber.FormatFixed(value, 9, text)], NumberStyles.Float, CultureInfo.InvariantCulture);
+		var length = JsNumber.FormatFixed(value, 9, text);
+		return double.Parse(text[..length], NumberStyles.Float, CultureInfo.InvariantCulture);
 	}
 
 	private static int ParamsCount(char command) => command switch
@@ -510,15 +511,15 @@ internal static class PathData
 			{
 				i++;
 			}
-			else if (Commands.Contains(c, StringComparison.Ordinal))
+			else if (Commands.Contains(c))
 			{
 				tokens.Add(Token.ForCommand(c));
 				i++;
 			}
 			else if (NumberLength(d, i) is var length and > 0)
 			{
-				var text = d.AsSpan(i, length);
-				tokens.Add(Token.ForNumber(double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture), text.ToString()));
+				var text = d.Substring(i, length);
+				tokens.Add(Token.ForNumber(double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture), text));
 				i += length;
 			}
 			else

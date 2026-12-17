@@ -39,30 +39,22 @@ internal static class JsNumber
 	public static string ToString(double value)
 	{
 		Span<char> text = stackalloc char[MaxLength];
-		return new string(text[..Format(value, text)]);
+		var length = Format(value, text);
+		return new string(text[..length]);
 	}
 
 	/// <summary>Writes <paramref name="value"/> to <paramref name="destination"/>, which holds at least <see cref="MaxLength"/> characters, and returns the count written.</summary>
 	public static int Format(double value, Span<char> destination)
 	{
-		if (double.IsNaN(value))
+		var word = double.IsNaN(value) ? "NaN"
+			: value == double.PositiveInfinity ? "Infinity"
+			: value == double.NegativeInfinity ? "-Infinity"
+			: value == 0 ? "0"
+			: null;
+		if (word is not null)
 		{
-			return Copy("NaN", destination);
-		}
-
-		if (value == double.PositiveInfinity)
-		{
-			return Copy("Infinity", destination);
-		}
-
-		if (value == double.NegativeInfinity)
-		{
-			return Copy("-Infinity", destination);
-		}
-
-		if (value == 0)
-		{
-			return Copy("0", destination);
+			ReadOnlySpan<char> text = word;
+			return Copy(text, destination);
 		}
 
 		if (TryFormatDecimal(value, destination) is var written and > 0)
@@ -77,7 +69,8 @@ internal static class JsNumber
 	public static string ToFixed(double value, int digits)
 	{
 		Span<char> text = stackalloc char[MaxFixedLength];
-		return new string(text[..FormatFixed(value, digits, text)]);
+		var length = FormatFixed(value, digits, text);
+		return new string(text[..length]);
 	}
 
 	/// <summary>
@@ -114,7 +107,8 @@ internal static class JsNumber
 				var error = ProductError(magnitude, Powers[digits], product);
 				var floor = Math.Floor(product);
 				var rounded = product - floor - 0.5 >= -error ? floor + 1 : floor;
-				return at + FixedLayout(whole[..FormatWhole(rounded, whole)], digits, destination[at..]);
+				var wholeLength = FormatWhole(rounded, whole);
+				return at + FixedLayout(whole[..wholeLength], digits, destination[at..]);
 			}
 		}
 
@@ -151,7 +145,13 @@ internal static class JsNumber
 			length = Trim(n, length);
 		}
 
-		whole[..count].Reverse();
+		for (var i = 0; i < count / 2; i++)
+		{
+			var swap = whole[i];
+			whole[i] = whole[count - 1 - i];
+			whole[count - 1 - i] = swap;
+		}
+
 		return at + FixedLayout(whole[..count], digits, destination[at..]);
 	}
 

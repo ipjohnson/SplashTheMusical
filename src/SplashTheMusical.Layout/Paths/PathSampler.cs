@@ -332,7 +332,7 @@ internal sealed class PathSampler
 
 	private bool Pair(ReadOnlySpan<char> span, PathPoint origin, out PathPoint point)
 	{
-		point = default;
+		point = new PathPoint(0, 0);
 		if (!Number(span, out var x) || !Number(span, out var y))
 		{
 			return false;

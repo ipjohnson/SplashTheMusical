@@ -1,0 +1,61 @@
+{
+  "units": [
+    {
+      "name": "pickwicktriplets",
+      "folders": [
+        "../../src/SplashTheMusical.Layout/PickwickTriplets"
+      ]
+    },
+    {
+      "name": "layout",
+      "folders": [
+        "../../src/SplashTheMusical.Layout/Paths",
+        "../../src/SplashTheMusical.Layout/Rough"
+      ],
+      "exclude": [
+        "**/Platform/**",
+        "../../src/SplashTheMusical.Layout/Paths/Curve.cs",
+        "../../src/SplashTheMusical.Layout/Paths/CurveWriter.cs",
+        "../../src/SplashTheMusical.Layout/Paths/EdgePath.cs",
+        "../../src/SplashTheMusical.Layout/Paths/LineJumps.cs",
+        "../../src/SplashTheMusical.Layout/Paths/RoundedPath.cs",
+        "../../src/SplashTheMusical.Layout/Rough/PointsOnCurve.cs",
+        "../../src/SplashTheMusical.Layout/Rough/PointsOnPath.cs",
+        "../../src/SplashTheMusical.Layout/Rough/RoughGenerator.cs",
+        "../../src/SplashTheMusical.Layout/Rough/RoughLightPath.cs",
+        "../../src/SplashTheMusical.Layout/Rough/RoughOps.cs",
+        "../../src/SplashTheMusical.Layout/Rough/RoughOptions.cs",
+        "../../src/SplashTheMusical.Layout/Rough/RoughRandom.cs",
+        "../../src/SplashTheMusical.Layout/Rough/RoughRenderer.cs",
+        "../../src/SplashTheMusical.Layout/Rough/RoughStrokeBudget.cs",
+        "../../src/SplashTheMusical.Layout/Rough/RoughSvg.cs",
+        "../../src/SplashTheMusical.Layout/Rough/Fill/DashedFiller.cs",
+        "../../src/SplashTheMusical.Layout/Rough/Fill/DotFiller.cs",
+        "../../src/SplashTheMusical.Layout/Rough/Fill/HachureFill.cs",
+        "../../src/SplashTheMusical.Layout/Rough/Fill/RoughFiller.cs",
+        "../../src/SplashTheMusical.Layout/Rough/Fill/ZigZagFiller.cs",
+        "../../src/SplashTheMusical.Layout/Rough/Fill/ZigZagLineFiller.cs"
+      ]
+    }
+  ],
+  "targets": {
+    "ts": {
+      "out": "../../.artifacts/swim-mockup/ts",
+      "name": "stm-mockup",
+      "version": "1.0.0"
+    },
+    "dart": {
+      "out": "../../.artifacts/swim-mockup/dart",
+      "name": "stm_mockup",
+      "version": "1.0.0"
+    },
+    "java": {
+      "out": "../../.artifacts/swim-mockup/java",
+      "package": "stm",
+      "name": "STM mockup",
+      "version": "1.0.0",
+      "groupId": "stm",
+      "artifactId": "stm-mockup"
+    }
+  }
+}

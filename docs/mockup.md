@@ -223,7 +223,9 @@ that module, and a host builds its own the same way.
   the drawings it reaches through `DiagramRenderContext`, are internal.
 - `GrammarHeaderTests` reads the parsers under `src/SplashTheMusical/Diagrams` only, so this parser needs no
   upstream grammar line and the test needs no exception.
-- The folder is checked with `swim check` from its first commit, as the engine's is.
+- `tools/swim/mockup.swim.json` holds the type to InauguralSwim's subset, and CI's `swim-mockup` job runs `swim check`
+  on it. It holds the engine and the files of `Layout/Paths` and `Layout/Rough` that the type reaches. The folder and
+  the core code it reaches join it once swim takes them, as ipjohnson/SplashTheMusical#851 plans.
 
 ## The body
 
