@@ -3,7 +3,8 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// <summary>
 /// The layered path's cross coordinates: where each item lies across its rank. Each rank is stacked, each band is
 /// pushed on until its borders line up across its ranks, and then each item slides toward the median of what it joins,
-/// as far as its neighbours leave room, while the dummies of one long edge move to one line together.
+/// as far as its neighbours leave room, while the dummies of one long edge move to one line together. A band inside a
+/// band lies between its parent's borders, so its parent's frame holds its own.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -22,7 +23,9 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// </para>
 /// <para>
 /// The research code aligns the bands in 50 rounds. Here the rounds stop at the first that moves nothing, because each
-/// round after it would read what it read and move nothing either, so the coordinates are the research code's.
+/// round after it would read what it read and move nothing either, so the coordinates are the research code's. Nested
+/// bands may need more than 50 rounds, because a push of an outer border passes on to the borders inside it, so the
+/// most rounds is the larger of 50 and two for each band, which is our own.
 /// </para>
 /// </remarks>
 internal static class DreadCross
@@ -31,7 +34,7 @@ internal static class DreadCross
 	private const double BandGap = 30;
 
 	/// <summary>The gap inside a band, between a border and the band's own items.</summary>
-	private const double BorderGap = 4;
+	public const double BorderGap = 4;
 
 	/// <summary>The gap between a dummy and a node.</summary>
 	private const double DummyGap = 22;
@@ -55,7 +58,9 @@ internal static class DreadCross
 		}
 
 		// A round that moves nothing leaves what the next round reads as it was, so the rounds after it would move nothing.
-		for (var round = 0; round < 50; round++)
+		// Nested bands may need more rounds than the research code's 50, one for each border a push passes on to.
+		var rounds = Math.Max(50, 2 * scratch.BandCount + 2);
+		for (var round = 0; round < rounds; round++)
 		{
 			var moved = Align(scratch, scratch.BorderTop);
 			moved = Align(scratch, scratch.BorderBottom) || moved;

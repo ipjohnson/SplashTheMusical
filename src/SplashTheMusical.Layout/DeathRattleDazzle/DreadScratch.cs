@@ -48,6 +48,10 @@ internal sealed class DreadScratch
 		{
 			var size = _result.Size + Forest.Size + Tree.Size;
 			size += NodeBand.Length + BandGroup.Length + BandFirst.Length + BandLast.Length + BandKey.Length;
+			size += BandParent.Length + GroupBand.Length + GroupChain.Length + EmptyWidth.Length + EmptyHeight.Length;
+			size += EmptyRow.Length + EmptyTallest.Length + EmptyNextX.Length + EmptyNextY.Length;
+			size += FlattenList.Length + FlattenAt.Length + FlattenSlot.Length + BandRoomBefore.Length + BandRoomAfter.Length;
+			size += RankRoomBefore.Length + RankRoomAfter.Length + FrameFirst.Length + FrameLast.Length;
 			size += NodeKey.Length + NodeOrder.Length + EdgeSkipped.Length + EdgeTurned.Length + EdgeTail.Length + EdgeHead.Length;
 			size += NodeRank.Length + TailStart.Length + TailEdges.Length;
 			size += NodeItem.Length + ItemKind.Length + ItemNode.Length + ItemBand.Length + ItemRank.Length + ItemKey.Length;
@@ -66,7 +70,7 @@ internal sealed class DreadScratch
 			size += ItemStart.Length + Wanted.Length + LevelDepth.Length + LevelStart.Length + TrackBase.Length;
 			size += SegmentTrack.Length + Jogs.Length + NetLow.Length + NetHigh.Length + NetFirst.Length + NetLast.Length;
 			size += NextJog.Length + NetOrder.Length + NetTrack.Length + ItemNet.Length + RoutePoints.Length;
-			size += SlideRoute.Length + SlideBox.Length + SlideStale.Length + SlideInFrame.Length + SlideTargets.Length;
+			size += SlideRoute.Length + SlideBox.Length + SlideStale.Length + SlideTargets.Length;
 			size += SlideMoved.Length + SlideSimple.Length + KnownSlot.Length + KnownKey.Length + KnownEnd.Length + KnownClear.Length;
 			return size;
 		}
@@ -77,14 +81,68 @@ internal sealed class DreadScratch
 		_result.NodeCount == 0 && _result.EdgeCount == 0 && _result.GroupCount == 0 && _result.PointCount == 0
 		&& BandCount == 0 && RankCount == 0 && ItemCount == 0 && SegmentCount == 0 && ListCount == 0 && SlideRouteCount == 0;
 
-	/// <summary>The outermost groups that hold a node, each of which is a band across its ranks.</summary>
+	/// <summary>The groups that hold a node at any depth, each of which is a band across its ranks.</summary>
 	public int BandCount { get; set; }
 
-	/// <summary>The band of each node's outermost group, or -1 for a node in no group.</summary>
+	/// <summary>The band of the group that holds each node directly, or -1 for a node in no group.</summary>
 	public int[] NodeBand { get; set; } = [];
 
 	/// <summary>The group of the input that each band is.</summary>
 	public int[] BandGroup { get; set; } = [];
+
+	/// <summary>The band of the group that holds each band's group, or -1 for an outermost band. A parent comes first.</summary>
+	public int[] BandParent { get; set; } = [];
+
+	/// <summary>The band of each group, or -1 for a group that holds no node.</summary>
+	public int[] GroupBand { get; set; } = [];
+
+	/// <summary>The groups from a node's group out to the first that has a band, while the bands are numbered.</summary>
+	public int[] GroupChain { get; set; } = [];
+
+	/// <summary>The width of the frame of each group that holds no node, or 0 for a band's group.</summary>
+	public double[] EmptyWidth { get; set; } = [];
+
+	/// <summary>The height of the frame of each group that holds no node, or 0 for a band's group.</summary>
+	public double[] EmptyHeight { get; set; } = [];
+
+	/// <summary>The width of the row of the frames each group holds, or -1 when it holds none, while the sizes are found.</summary>
+	public double[] EmptyRow { get; set; } = [];
+
+	/// <summary>The height of the tallest frame each group holds, while the sizes are found.</summary>
+	public double[] EmptyTallest { get; set; } = [];
+
+	/// <summary>The left of the next frame each group that holds no node takes in, while the frames are placed.</summary>
+	public double[] EmptyNextX { get; set; } = [];
+
+	/// <summary>The top of the frames each group that holds no node takes in.</summary>
+	public double[] EmptyNextY { get; set; } = [];
+
+	/// <summary>The list each depth of the walk that flattens a rank is in.</summary>
+	public int[] FlattenList { get; set; } = [];
+
+	/// <summary>The next block of the list of each depth of the walk.</summary>
+	public int[] FlattenAt { get; set; } = [];
+
+	/// <summary>The slot of the band whose list each depth of the walk is, or -1 for a top list.</summary>
+	public int[] FlattenSlot { get; set; } = [];
+
+	/// <summary>The room each band's frame keeps before its members along the ranks, at most.</summary>
+	public double[] BandRoomBefore { get; set; } = [];
+
+	/// <summary>The room each band's frame keeps after its members along the ranks, at most.</summary>
+	public double[] BandRoomAfter { get; set; } = [];
+
+	/// <summary>The most room the frames of the bands that start in each rank keep before it.</summary>
+	public double[] RankRoomBefore { get; set; } = [];
+
+	/// <summary>The most room the frames of the bands that end in each rank keep after it.</summary>
+	public double[] RankRoomAfter { get; set; } = [];
+
+	/// <summary>Where each band's frame starts along the ranks, while the frames are written.</summary>
+	public double[] FrameFirst { get; set; } = [];
+
+	/// <summary>Where each band's frame ends along the ranks.</summary>
+	public double[] FrameLast { get; set; } = [];
 
 	/// <summary>The first rank of each band.</summary>
 	public int[] BandFirst { get; set; } = [];
@@ -129,7 +187,7 @@ internal sealed class DreadScratch
 	/// <summary>The edges that are not skipped, by their tail and then by index.</summary>
 	public int[] TailEdges { get; set; } = [];
 
-	/// <summary>The items: nodes, then dummies, then the border items of the bands.</summary>
+	/// <summary>The items: nodes, then dummies, then the border items of the bands, then the items of groups that hold no node.</summary>
 	public int ItemCount { get; set; }
 
 	/// <summary>The segments, each of which joins two items of neighbouring ranks.</summary>
@@ -141,7 +199,7 @@ internal sealed class DreadScratch
 	/// <summary>The <see cref="DreadItemKind"/> of each item.</summary>
 	public int[] ItemKind { get; set; } = [];
 
-	/// <summary>The node of each item, or -1.</summary>
+	/// <summary>The node of each item, the group of a <see cref="DreadItemKind.Group"/> item, or -1.</summary>
 	public int[] ItemNode { get; set; } = [];
 
 	/// <summary>The band each item lies in, or -1.</summary>
@@ -250,7 +308,8 @@ internal sealed class DreadScratch
 
 	/// <summary>
 	/// The lists of blocks the order search moves blocks in: for each rank its top list, then the list of each band that
-	/// spans the rank, in band order. A block is an item, or <c>-(b + 1)</c> for band <c>b</c> in a top list.
+	/// spans the rank, in band order. A block is an item, or <c>-(b + 1)</c> for band <c>b</c> in a top list or in the
+	/// list of its parent band.
 	/// </summary>
 	public int ListCount { get; set; }
 
@@ -445,9 +504,6 @@ internal sealed class DreadScratch
 
 	/// <summary>Whether something near each route changed since the slide rules last tried it.</summary>
 	public bool[] SlideStale { get; set; } = [];
-
-	/// <summary>Whether node <c>v</c> lies inside the frame of band <c>b</c>, at <c>v * BandCount + b</c>.</summary>
-	public bool[] SlideInFrame { get; set; } = [];
 
 	/// <summary>The places one segment of a route is tried at.</summary>
 	public double[] SlideTargets { get; set; } = [];

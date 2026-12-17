@@ -106,8 +106,9 @@ internal sealed class DreadOptions
 	public int FullItems { get; set; } = 600;
 
 	/// <summary>
-	/// The most items, and the most slots of the groups' tables of borders, the layered path may make. A graph that would
-	/// make more gets <see cref="DreadTooLargeException"/> before the engine allocates for its items.
+	/// The most items, and the most slots of the groups' tables of borders, the layered path may make, and the most groups
+	/// a graph may have. A graph that would make more, or has more groups, gets <see cref="DreadTooLargeException"/>
+	/// before the engine allocates for its items.
 	/// </summary>
 	public int MostItems { get; set; } = 40_000;
 

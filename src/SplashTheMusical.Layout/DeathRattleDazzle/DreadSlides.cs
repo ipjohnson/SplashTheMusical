@@ -64,8 +64,6 @@ internal static class DreadSlides
 		scratch.SlideTries = 0;
 		scratch.SlideWork = 0;
 		scratch.SlideMoves = 0;
-		var n = input.NodeCount;
-		var frames = scratch.BandCount;
 		var limit = options.Work(scratch.ItemCount);
 		var tries = options.Tries(scratch.ItemCount);
 
@@ -84,7 +82,6 @@ internal static class DreadSlides
 		scratch.SlideRoute = DreadScratch.Ints(scratch.SlideRoute, routes);
 		scratch.SlideBox = DreadScratch.Doubles(scratch.SlideBox, 4 * routes);
 		scratch.SlideStale = DreadScratch.Bools(scratch.SlideStale, routes);
-		scratch.SlideInFrame = DreadScratch.Bools(scratch.SlideInFrame, n * frames);
 		scratch.SlideTargets = DreadScratch.Doubles(scratch.SlideTargets, MostTargets);
 		scratch.SlideMoved = DreadScratch.Doubles(scratch.SlideMoved, 2 * longest);
 		scratch.SlideSimple = DreadScratch.Doubles(scratch.SlideSimple, 2 * longest);
@@ -96,20 +93,6 @@ internal static class DreadSlides
 			if (result.RouteLength[e] > 0)
 			{
 				scratch.SlideRoute[r0++] = e;
-			}
-		}
-
-		// The frames each node lies in, so a trace is kept out of a frame it neither starts nor ends in.
-		for (var v = 0; v < n; v++)
-		{
-			scratch.Check.Tick();
-			for (var f = 0; f < frames; f++)
-			{
-				var g = scratch.BandGroup[f];
-				var x = result.NodeX[v];
-				var y = result.NodeY[v];
-				scratch.SlideInFrame[v * frames + f] = x > result.GroupLeft[g] && x < result.GroupLeft[g] + result.GroupWidth[g]
-					&& y > result.GroupTop[g] && y < result.GroupTop[g] + result.GroupHeight[g];
 			}
 		}
 
@@ -331,11 +314,11 @@ internal static class DreadSlides
 			}
 		}
 
-		var frames = scratch.BandCount;
-		for (var f = 0; f < frames; f++)
+		// A trace is kept out of a frame it neither starts nor ends in.
+		for (var g = 0; g < input.GroupCount; g++)
 		{
-			var g = scratch.BandGroup[f];
-			if (!scratch.SlideInFrame[from * frames + f] && !scratch.SlideInFrame[to * frames + f]
+			scratch.Check.Tick();
+			if (result.GroupFramed[g] && !InFrame(result, from, g) && !InFrame(result, to, g)
 				&& HitsBox(ax, ay, bx, by, result.GroupLeft[g] + result.GroupWidth[g] / 2, result.GroupTop[g] + result.GroupHeight[g] / 2, result.GroupWidth[g], result.GroupHeight[g], 0))
 			{
 				return false;
@@ -448,7 +431,21 @@ internal static class DreadSlides
 	/// <summary>
 	/// Writes the <paramref name="count"/> points of <paramref name="points"/> to <paramref name="into"/> without a point
 	/// on the one before it, and with a point in line with the two before it in that one's place, and gives their count.
+	/// Every point it keeps but the ends turns. The research code checks a point only once, so a slide that runs a trace
+	/// back over itself can leave a point that does not turn, which a later slide moves sideways into a slanted segment.
 	/// </summary>
+	/// <summary>
+	/// Whether the centre of node <paramref name="v"/> lies inside the frame of group <paramref name="g"/>. Nodes and
+	/// frames stay where they are while the slide rules run, so the research code's table of these answers is not kept.
+	/// </summary>
+	private static bool InFrame(DreadResult result, int v, int g)
+	{
+		var x = result.NodeX[v];
+		var y = result.NodeY[v];
+		return x > result.GroupLeft[g] && x < result.GroupLeft[g] + result.GroupWidth[g]
+			&& y > result.GroupTop[g] && y < result.GroupTop[g] + result.GroupHeight[g];
+	}
+
 	private static int Simplify(double[] points, int count, double[] into)
 	{
 		var kept = 0;
@@ -456,23 +453,38 @@ internal static class DreadSlides
 		{
 			var x = points[2 * i];
 			var y = points[2 * i + 1];
-			if (kept > 0 && Math.Abs(into[2 * kept - 2] - x) < Eps && Math.Abs(into[2 * kept - 1] - y) < Eps)
-			{
-				continue;
-			}
 
-			if (kept > 1)
+			// A point in line with the last two takes the last one's place, which may leave the last on the one before
+			// or in line with the two before, so the check runs again until the last point turns.
+			var same = false;
+			while (kept > 0)
 			{
+				if (Math.Abs(into[2 * kept - 2] - x) < Eps && Math.Abs(into[2 * kept - 1] - y) < Eps)
+				{
+					same = true;
+					break;
+				}
+
+				if (kept < 2)
+				{
+					break;
+				}
+
 				var ax = into[2 * kept - 4];
 				var ay = into[2 * kept - 3];
 				var bx = into[2 * kept - 2];
 				var by = into[2 * kept - 1];
-				if ((Math.Abs(ax - bx) < Eps && Math.Abs(bx - x) < Eps) || (Math.Abs(ay - by) < Eps && Math.Abs(by - y) < Eps))
+				if (!(Math.Abs(ax - bx) < Eps && Math.Abs(bx - x) < Eps) && !(Math.Abs(ay - by) < Eps && Math.Abs(by - y) < Eps))
 				{
-					into[2 * kept - 2] = x;
-					into[2 * kept - 1] = y;
-					continue;
+					break;
 				}
+
+				kept--;
+			}
+
+			if (same)
+			{
+				continue;
 			}
 
 			into[2 * kept] = x;

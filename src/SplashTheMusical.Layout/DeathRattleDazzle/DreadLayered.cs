@@ -17,9 +17,10 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// more than <see cref="DreadOptions.MostItems"/> items.
 /// </para>
 /// <para>
-/// What it does not do, as the research code does not: frames for nested groups, room for labels in a top-to-bottom
-/// graph with wide text, self loops, edges that end on a group, and node outlines other than the box. A self loop and an
-/// edge that ends on a group get no route. #824 records that the research code draws a label touching something in
+/// It frames every group, at every depth, which the research code does not: <see cref="DreadBands"/> says how. What it
+/// does not do, as the research code does not: room for labels in a top-to-bottom graph with wide text, self loops,
+/// edges that end on a group, and node outlines other than the box. A self loop and an edge that ends on a group get no
+/// route. #824 records that the research code draws a label touching something in
 /// about 3% of diagrams, and two traces on one line in about 0.3%.
 /// </para>
 /// </remarks>
@@ -31,7 +32,7 @@ internal static class DreadLayered
 	/// throws to stop the layout, or null for none, and is called between the stages. Throws
 	/// <see cref="ArgumentException"/> when <see cref="DreadInput.Validate"/> refuses the graph or
 	/// <see cref="DreadOptions.Validate"/> refuses the options, and <see cref="DreadTooLargeException"/> when the graph
-	/// would make more items than <see cref="DreadOptions.MostItems"/>.
+	/// would make more items, or has more groups, than <see cref="DreadOptions.MostItems"/>.
 	/// </summary>
 	public static DreadResult Run(DreadInput input, DreadScratch scratch, DreadOptions options, DreadCheck? check = null)
 	{
@@ -42,13 +43,19 @@ internal static class DreadLayered
 		now.Now();
 
 		var result = scratch.Start(input);
-		if (input.NodeCount == 0)
+		if (input.GroupCount > options.MostItems)
 		{
-			return result;
+			throw new DreadTooLargeException("groups", input.GroupCount, options.MostItems);
 		}
 
 		DreadBands.Run(input, scratch);
 		now.Now();
+		if (input.NodeCount == 0)
+		{
+			DreadRoutes.Empties(input, scratch, result);
+			return result;
+		}
+
 		DreadCycles.Run(input, scratch);
 		now.Now();
 		DreadRanks.Run(input, scratch);

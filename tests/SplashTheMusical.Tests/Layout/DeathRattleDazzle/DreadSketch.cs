@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 /// <summary>
 /// A drawing made by hand for the gate's tests. <see cref="Clean"/> is three nodes of 40 by 20, A at (0, 0), B
 /// at (0, 100) and C at (200, 0), with A to B straight down and C to B down and across to B's right side, and A to B's
-/// label clear of everything at (-50, 50). Each test changes one thing and builds it.
+/// label clear of everything at (-50, 50). <see cref="Framed"/> has groups. Each test changes one thing and builds it.
 /// </summary>
 internal sealed class DreadSketch
 {
@@ -26,6 +26,24 @@ internal sealed class DreadSketch
 		return sketch;
 	}
 
+	/// <summary>
+	/// <see cref="Clean"/> without its label, with A in group I inside group O, which also holds B, and an empty group
+	/// E. I and O have a padding of 10 and a title 20 high, and their frames are as tight as that allows: I is
+	/// (-30, -40) to (30, 20) and O is (-40, -70) to (40, 120). E is a frame of its title's size, 50 by 20, at
+	/// (100, 150). C is in no group, and its trace enters O, which holds its target B.
+	/// </summary>
+	public static DreadSketch Framed()
+	{
+		var sketch = Clean();
+		sketch.Edges[0].Label = null;
+		sketch.Nodes[0] = sketch.Nodes[0] with { Group = 1 };
+		sketch.Nodes[1] = sketch.Nodes[1] with { Group = 0 };
+		sketch.Groups.Add(new SketchGroup(-40, -70, 80, 190) { Padding = 10, TitleHeight = 20 });
+		sketch.Groups.Add(new SketchGroup(-30, -40, 60, 60) { Parent = 0, Padding = 10, TitleHeight = 20 });
+		sketch.Groups.Add(new SketchGroup(100, 150, 50, 20) { TitleWidth = 50, TitleHeight = 20 });
+		return sketch;
+	}
+
 	public (DreadInput Input, DreadResult Result) Build()
 	{
 		var input = new DreadInput(Nodes.Count, Edges.Count, Groups.Count, 0, 0);
@@ -35,6 +53,7 @@ internal sealed class DreadSketch
 		{
 			input.NodeWidth[v] = Nodes[v].Width;
 			input.NodeHeight[v] = Nodes[v].Height;
+			input.NodeGroup[v] = Nodes[v].Group;
 			result.NodeX[v] = Nodes[v].X;
 			result.NodeY[v] = Nodes[v].Y;
 			result.NodeWidth[v] = Nodes[v].Width;
@@ -43,6 +62,10 @@ internal sealed class DreadSketch
 
 		for (var g = 0; g < Groups.Count; g++)
 		{
+			input.GroupParent[g] = Groups[g].Parent;
+			input.GroupPadding[g] = Groups[g].Padding;
+			input.GroupTitleWidth[g] = Groups[g].TitleWidth;
+			input.GroupTitleHeight[g] = Groups[g].TitleHeight;
 			result.GroupFramed[g] = Groups[g].Framed;
 			result.GroupLeft[g] = Groups[g].Left;
 			result.GroupTop[g] = Groups[g].Top;
@@ -80,9 +103,18 @@ internal sealed class DreadSketch
 	}
 }
 
-internal sealed record SketchNode(double X, double Y, double Width = 40, double Height = 20);
+internal sealed record SketchNode(double X, double Y, double Width = 40, double Height = 20, int Group = -1);
 
-internal sealed record SketchGroup(double Left, double Top, double Width, double Height, bool Framed = true);
+internal sealed record SketchGroup(double Left, double Top, double Width, double Height, bool Framed = true)
+{
+	public int Parent { get; init; } = -1;
+
+	public double Padding { get; init; }
+
+	public double TitleWidth { get; init; }
+
+	public double TitleHeight { get; init; }
+}
 
 internal sealed record SketchLabel(double X, double Y, bool Placed = true);
 

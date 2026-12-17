@@ -15,6 +15,15 @@ namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 /// drawing.
 /// </para>
 /// <para>
+/// The six frame rules are ours, for the frames of nested groups, which the research code does not draw. Every group
+/// has a frame. A node lies inside the frame of each group that holds it, and no other node overlaps that frame. Two
+/// frames of groups that neither holds the other do not overlap. Each member of a group, a node it holds directly or the
+/// frame of a group it holds, lies inside its frame with the group's padding around it and the title's height above it.
+/// A trace enters a frame only when the frame's group holds one of its ends. A group with no member has a frame of its
+/// title's size. The layered path does not yet keep every trace out of foreign frames, as
+/// <see cref="DreadFramesTests"/> records, so <see cref="TracesThroughFrames"/> is a count it may give.
+/// </para>
+/// <para>
 /// Three things the research code has no case of are judged here as follows. An edge end that is a group lies on the
 /// border of the group's frame. An invisible edge is not drawn, so its route and its labels are not judged. A label the
 /// engine did not place is not judged.
@@ -36,12 +45,37 @@ internal sealed class DreadGate
 
 	public int LabelHits { get; private set; }
 
-	public bool Passes => NodeOverlaps + TracesThroughNodes + TracesOnOneLine + SlantedSegments + EndsOffBorder + LabelHits == 0;
+	/// <summary>Nodes that do not lie inside the frame of a group that holds them, or whose group has no frame.</summary>
+	public int NodesOutsideFrames { get; private set; }
+
+	/// <summary>Nodes that overlap the frame of a group that does not hold them.</summary>
+	public int ForeignNodesInFrames { get; private set; }
+
+	/// <summary>Pairs of frames that overlap, of groups neither of which holds the other.</summary>
+	public int FrameOverlaps { get; private set; }
+
+	/// <summary>
+	/// Members of a group without the group's padding around them and its title's room above them inside its frame. A
+	/// node outside the frame is one of <see cref="NodesOutsideFrames"/> instead.
+	/// </summary>
+	public int CrowdedFrames { get; private set; }
+
+	/// <summary>Segments that enter the frame of a group that holds neither end of their edge.</summary>
+	public int TracesThroughFrames { get; private set; }
+
+	/// <summary>Groups with no member whose frame is missing or is not the size of their title.</summary>
+	public int EmptyFramesOffSize { get; private set; }
+
+	public bool Passes =>
+		NodeOverlaps + TracesThroughNodes + TracesOnOneLine + SlantedSegments + EndsOffBorder + LabelHits
+		+ NodesOutsideFrames + ForeignNodesInFrames + FrameOverlaps + CrowdedFrames + TracesThroughFrames + EmptyFramesOffSize == 0;
 
 	/// <summary>Each fault the gate found, by its name and count, for a check's message.</summary>
 	public override string ToString() =>
 		$"node overlaps {NodeOverlaps}, traces through nodes {TracesThroughNodes}, traces on one line {TracesOnOneLine}, "
-		+ $"slanted segments {SlantedSegments}, ends off border {EndsOffBorder}, label hits {LabelHits}";
+		+ $"slanted segments {SlantedSegments}, ends off border {EndsOffBorder}, label hits {LabelHits}, "
+		+ $"nodes outside frames {NodesOutsideFrames}, foreign nodes in frames {ForeignNodesInFrames}, frame overlaps {FrameOverlaps}, "
+		+ $"crowded frames {CrowdedFrames}, traces through frames {TracesThroughFrames}, empty frames off size {EmptyFramesOffSize}";
 
 	private readonly record struct Segment(double Ax, double Ay, double Bx, double By, int Edge, int Owner)
 	{
@@ -163,8 +197,147 @@ internal sealed class DreadGate
 			}
 		}
 
+		MeasureFrames(input, result, segments, gate);
 		return gate;
 	}
+
+	private static void MeasureFrames(DreadInput input, DreadResult result, List<Segment> segments, DreadGate gate)
+	{
+		var n = input.NodeCount;
+		var groups = input.GroupCount;
+		for (var v = 0; v < n; v++)
+		{
+			var box = NodeBox(result, v);
+			for (var g = input.NodeGroup[v]; g >= 0; g = input.GroupParent[g])
+			{
+				if (!result.GroupFramed[g] || !Within(box, FrameBox(result, g)))
+				{
+					gate.NodesOutsideFrames++;
+				}
+			}
+
+			for (var g = 0; g < groups; g++)
+			{
+				if (result.GroupFramed[g] && !HoldsNode(input, g, v) && Overlap(box, FrameBox(result, g)))
+				{
+					gate.ForeignNodesInFrames++;
+				}
+			}
+		}
+
+		for (var g = 0; g < groups; g++)
+		{
+			for (var h = g + 1; h < groups; h++)
+			{
+				if (result.GroupFramed[g] && result.GroupFramed[h] && !HoldsGroup(input, g, h) && !HoldsGroup(input, h, g)
+					&& Overlap(FrameBox(result, g), FrameBox(result, h)))
+				{
+					gate.FrameOverlaps++;
+				}
+			}
+		}
+
+		for (var g = 0; g < groups; g++)
+		{
+			var members = 0;
+			var frame = FrameBox(result, g);
+			var padding = input.GroupPadding[g];
+			var title = input.GroupTitleHeight[g];
+			for (var v = 0; v < n; v++)
+			{
+				if (input.NodeGroup[v] != g)
+				{
+					continue;
+				}
+
+				members++;
+				var box = NodeBox(result, v);
+				if (result.GroupFramed[g] && Within(box, frame) && !Within(Grown(box, padding, title), frame))
+				{
+					gate.CrowdedFrames++;
+				}
+			}
+
+			for (var h = g + 1; h < groups; h++)
+			{
+				if (input.GroupParent[h] != g)
+				{
+					continue;
+				}
+
+				members++;
+				if (result.GroupFramed[h] && (!result.GroupFramed[g] || !Within(Grown(FrameBox(result, h), padding, title), frame)))
+				{
+					gate.CrowdedFrames++;
+				}
+			}
+
+			if (members == 0
+				&& (!result.GroupFramed[g] || Math.Abs(result.GroupWidth[g] - input.GroupTitleWidth[g]) > Eps || Math.Abs(result.GroupHeight[g] - title) > Eps))
+			{
+				gate.EmptyFramesOffSize++;
+			}
+		}
+
+		foreach (var segment in segments)
+		{
+			var e = segment.Edge;
+			for (var g = 0; g < groups; g++)
+			{
+				if (result.GroupFramed[g] && !HoldsEnd(input, g, input.EdgeSource[e], input.EdgeSourceGroup[e])
+					&& !HoldsEnd(input, g, input.EdgeTarget[e], input.EdgeTargetGroup[e])
+					&& Hits(segment, result.GroupLeft[g] + result.GroupWidth[g] / 2, result.GroupTop[g] + result.GroupHeight[g] / 2, result.GroupWidth[g], result.GroupHeight[g]))
+				{
+					gate.TracesThroughFrames++;
+				}
+			}
+		}
+	}
+
+	/// <summary>A box as its left, top, right and bottom.</summary>
+	private readonly record struct Box(double Left, double Top, double Right, double Bottom);
+
+	private static Box NodeBox(DreadResult result, int v) =>
+		new(result.NodeX[v] - result.NodeWidth[v] / 2, result.NodeY[v] - result.NodeHeight[v] / 2, result.NodeX[v] + result.NodeWidth[v] / 2, result.NodeY[v] + result.NodeHeight[v] / 2);
+
+	private static Box FrameBox(DreadResult result, int g) =>
+		new(result.GroupLeft[g], result.GroupTop[g], result.GroupLeft[g] + result.GroupWidth[g], result.GroupTop[g] + result.GroupHeight[g]);
+
+	/// <summary>The box with <paramref name="padding"/> around it and <paramref name="title"/> more above it.</summary>
+	private static Box Grown(Box box, double padding, double title) =>
+		new(box.Left - padding, box.Top - padding - title, box.Right + padding, box.Bottom + padding);
+
+	private static bool Within(Box inner, Box outer) =>
+		inner.Left >= outer.Left - Eps && inner.Top >= outer.Top - Eps && inner.Right <= outer.Right + Eps && inner.Bottom <= outer.Bottom + Eps;
+
+	/// <summary>Whether the insides of the two boxes overlap.</summary>
+	private static bool Overlap(Box a, Box b) =>
+		a.Right > b.Left + Eps && a.Left < b.Right - Eps && a.Bottom > b.Top + Eps && a.Top < b.Bottom - Eps;
+
+	/// <summary>Whether group <paramref name="g"/> holds node <paramref name="v"/> at any depth.</summary>
+	private static bool HoldsNode(DreadInput input, int g, int v)
+	{
+		var group = input.NodeGroup[v];
+		return group >= 0 && HoldsGroup(input, g, group);
+	}
+
+	/// <summary>Whether group <paramref name="g"/> is group <paramref name="h"/> or holds it at any depth.</summary>
+	private static bool HoldsGroup(DreadInput input, int g, int h)
+	{
+		for (var x = h; x >= 0; x = input.GroupParent[x])
+		{
+			if (x == g)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/// <summary>Whether group <paramref name="g"/> holds an edge's end: its node, or its group.</summary>
+	private static bool HoldsEnd(DreadInput input, int g, int node, int group) =>
+		node >= 0 ? HoldsNode(input, g, node) : HoldsGroup(input, g, group);
 
 	private static bool Judged(DreadInput input, DreadResult result, int label) =>
 		input.LabelShown[label] && result.LabelPlaced[label] && !input.EdgeInvisible[label / DreadInput.LabelSlots];

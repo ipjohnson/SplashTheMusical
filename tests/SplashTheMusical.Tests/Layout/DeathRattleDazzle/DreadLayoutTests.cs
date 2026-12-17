@@ -6,8 +6,8 @@ namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 
 /// <summary>
 /// <see cref="DreadLayout"/>: a rooted forest without groups takes the tree path and every other graph the layered path
-/// with the slide rules, a graph the research code does not take is drawn as the research code's layered path draws it,
-/// and a used scratch gives a new one's bits.
+/// with the slide rules, a graph the research code does not take is drawn by the layered path, a nested group gets a frame
+/// of its own, and a used scratch gives a new one's bits.
 /// </summary>
 public class DreadLayoutTests
 {
@@ -79,7 +79,7 @@ public class DreadLayoutTests
 	}
 
 	[VerifyTest]
-	public void ANestedGroupIsFramedOnlyAsPartOfItsOutermostGroup()
+	public void ANestedGroupHasAFrameInsideItsParents()
 	{
 		var input = new DreadInput(3, 2, 2, 0, 0);
 		for (var v = 0; v < 3; v++)
@@ -89,6 +89,7 @@ public class DreadLayoutTests
 		}
 
 		input.GroupParent[1] = 0;
+		input.GroupPadding[0] = 8;
 		input.NodeGroup[1] = 0;
 		input.NodeGroup[2] = 1;
 		input.EdgeSource[0] = 0;
@@ -99,7 +100,11 @@ public class DreadLayoutTests
 		var result = AssertLayered(input);
 
 		result.GroupFramed[0].Should().BeTrue();
-		result.GroupFramed[1].Should().BeFalse();
+		result.GroupFramed[1].Should().BeTrue();
+		result.GroupLeft[1].Should().BeGreaterThan(result.GroupLeft[0]);
+		result.GroupTop[1].Should().BeGreaterThan(result.GroupTop[0]);
+		(result.GroupLeft[1] + result.GroupWidth[1]).Should().BeLessThan(result.GroupLeft[0] + result.GroupWidth[0]);
+		(result.GroupTop[1] + result.GroupHeight[1]).Should().BeLessThan(result.GroupTop[0] + result.GroupHeight[0]);
 	}
 
 	[VerifyTest]

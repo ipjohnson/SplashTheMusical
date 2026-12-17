@@ -14,8 +14,36 @@ namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 /// </summary>
 public class DreadLayeredTests
 {
-	/// <summary>The graphs whose research text <see cref="DreadLayeredResearch"/> holds.</summary>
-	public static IEnumerable<string> Cases() => DreadLayeredResearch.Names;
+	/// <summary>
+	/// The graphs whose research text <see cref="DreadLayeredResearch"/> holds, but for those with a group inside a group
+	/// or a group that holds no node, which the path frames where the research code does not.
+	/// </summary>
+	public static IEnumerable<string> Cases()
+	{
+		foreach (var name in DreadLayeredResearch.Names)
+		{
+			var input = DreadOrderTests.Parse(DreadLayeredSpecs.Of(name)).Input;
+			if (!DreadOrderTests.Nested(input) && !HasEmptyGroup(input))
+			{
+				yield return name;
+			}
+		}
+	}
+
+	/// <summary>Whether a group of <paramref name="input"/> holds no node.</summary>
+	internal static bool HasEmptyGroup(DreadInput input)
+	{
+		var held = new bool[input.GroupCount];
+		for (var v = 0; v < input.NodeCount; v++)
+		{
+			if (input.NodeGroup[v] >= 0)
+			{
+				held[input.NodeGroup[v]] = true;
+			}
+		}
+
+		return Array.IndexOf(held, false) >= 0;
+	}
 
 	[VerifyTest]
 	[RowSource(nameof(Cases))]

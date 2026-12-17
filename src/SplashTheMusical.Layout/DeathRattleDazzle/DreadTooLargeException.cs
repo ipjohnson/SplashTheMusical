@@ -20,7 +20,7 @@ internal sealed class DreadTooLargeException : Exception
 		Bound = bound;
 	}
 
-	/// <summary>What was counted: items, or slots of the groups' borders.</summary>
+	/// <summary>What was counted: items, groups, or slots of the groups' borders.</summary>
 	public string What { get; }
 
 	/// <summary>How many the layout would make.</summary>
