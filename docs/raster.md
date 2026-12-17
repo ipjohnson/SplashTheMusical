@@ -111,8 +111,8 @@ The issue (ipjohnson/SplashTheMusical#862) preferred a drawer of STM's subset to
 library used reflection. Svg.Skia 5.2.5 was checked first, on 2026-12-17: a console app that draws an SVG with it
 publishes with native AOT on macOS with no trim or AOT warning. It was not chosen for its weight. The native executable
 was 14.4 MB with Svg.Skia against 1.7 MB with SkiaSharp alone, and Svg.Skia brings seven more packages, among them
-HarfBuzzSharp with a native library of 3 MB per platform. The attribute output is 19 elements and 48 attributes, which
-the package draws in about 1,400 lines, and `RasterSubsetTests` holds it to that list.
+HarfBuzzSharp with a native library of 3 MB per platform. The attribute output is a small subset of SVG, and
+`RasterSubsetTests` holds the drawer to `SvgValues.AttributeOutputElements` and `SvgValues.AttributeOutputAttributes`.
 
 ## Native libraries
 
