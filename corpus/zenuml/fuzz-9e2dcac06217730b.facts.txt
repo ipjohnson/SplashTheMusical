@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 9e2dcac06217730b
+accept	yes
+drawn	yes
+group	Backend	API
+icon	_STARTER_
+label	API
+label	Backend
+label	BookingService(
+message	sync	_STARTER_	_STARTER_	BookingService(
+participant	0	_STARTER_
+participant	1	API	API
+type	zenuml

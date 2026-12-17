@@ -1,0 +1,7 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 693f8a3de56fa6e5
+accept	yes
+drawn	yes
+section
+type	gantt

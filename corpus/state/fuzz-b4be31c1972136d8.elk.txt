@@ -1,0 +1,69 @@
+# mermaid.js ELK layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source b4be31c1972136d8
+layout	1
+node	root
+option	node	root		elk.hierarchyHandling	INCLUDE_CHILDREN
+option	node	root		elk.algorithm	elk.layered
+option	node	root		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	root		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	root		elk.layered.mergeEdges	false
+option	node	root		elk.direction	DOWN
+option	node	root		spacing.baseValue	40
+option	node	root		elk.layered.crossingMinimization.forceNodeModelOrder	false
+option	node	root		elk.layered.considerModelOrder.strategy	NODES_AND_EDGES
+option	node	root		elk.layered.unnecessaryBendpoints	true
+option	node	root		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	root		elk.layered.layering.strategy	NETWORK_SIMPLEX
+option	node	root		elk.layered.layering.coffmanGraham.layerBound	4
+option	node	root		elk.layered.wrapping.multiEdge.improveCuts	true
+option	node	root		elk.layered.wrapping.multiEdge.improveWrappedEdges	true
+option	node	root		elk.layered.edgeRouting.selfLoopDistribution	EQUALLY
+option	node	root		elk.layered.mergeHierarchyEdges	true
+option	node	root		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+node	x_1	root
+option	node	x_1		nodeSize.constraints	[MINIMUM_SIZE, NODE_LABELS]
+option	node	x_1		nodeSize.minimum	(30.578125, 0)
+option	node	x_1		spacing.baseValue	24
+option	node	x_1		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	x_1		elk.spacing.edgeEdge	20
+option	node	x_1		spacing.nodeNode	50
+option	node	x_1		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	x_1		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	x_1		elk.layered.mergeEdges	false
+option	node	x_1		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	x_1		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	x_1		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	x_1		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	x_1		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	x_1		elk.algorithm	elk.layered
+option	node	x_1		elk.direction	DOWN
+option	node	x_1		elk.hierarchyHandling	SEPARATE_CHILDREN
+label	node	x_1	0	x_1	22.578125	19
+node	divider-id-1	x_1
+node	id-8ukmx1nf1ni-2	x_1
+option	node	id-8ukmx1nf1ni-2		spacing.baseValue	24
+option	node	id-8ukmx1nf1ni-2		elk.layered.spacing.edgeNodeBetweenLayers	30
+option	node	id-8ukmx1nf1ni-2		elk.spacing.edgeEdge	20
+option	node	id-8ukmx1nf1ni-2		spacing.nodeNode	50
+option	node	id-8ukmx1nf1ni-2		elk.padding	[top=24,left=24,bottom=24,right=24]
+option	node	id-8ukmx1nf1ni-2		nodeLabels.placement	[H_CENTER V_TOP, INSIDE]
+option	node	id-8ukmx1nf1ni-2		elk.layered.mergeEdges	false
+option	node	id-8ukmx1nf1ni-2		elk.layered.nodePlacement.bk.fixedAlignment	BALANCED
+option	node	id-8ukmx1nf1ni-2		elk.layered.nodePlacement.strategy	BRANDES_KOEPF
+option	node	id-8ukmx1nf1ni-2		elk.layered.cycleBreaking.strategy	DEPTH_FIRST
+option	node	id-8ukmx1nf1ni-2		elk.layered.nodePlacement.networkSimplex.nodeFlexibility	PORT_POSITION
+option	node	id-8ukmx1nf1ni-2		elk.spacing.portsSurrounding	[top=12,left=12,bottom=12,right=12]
+option	node	id-8ukmx1nf1ni-2		elk.algorithm	elk.layered
+option	node	id-8ukmx1nf1ni-2		elk.direction	DOWN
+option	node	id-8ukmx1nf1ni-2		elk.hierarchyHandling	SEPARATE_CHILDREN
+label	node	id-8ukmx1nf1ni-2	0		0	0
+node	state>>	id-8ukmx1nf1ni-2	136	37
+result
+place	root		0	0	256	205
+place	x_1	root	12	12	232	181
+place-label	node	x_1	0	104.7109375	5	22.578125	19
+place	divider-id-1	x_1	24	48	0	0
+place	id-8ukmx1nf1ni-2	x_1	24	72	184	85
+place-label	node	id-8ukmx1nf1ni-2	0	0	0	0	0
+place	state>>	id-8ukmx1nf1ni-2	24	24	136	37

@@ -1,0 +1,8 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d2df107251dd3bbb
+accept	yes
+drawn	yes
+label	Bugfixb19
+task		Bugfixb19		2000-01-01 00:00	2000-01-01 00:00
+type	gantt

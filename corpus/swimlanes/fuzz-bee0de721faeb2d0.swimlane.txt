@@ -1,0 +1,33 @@
+# mermaid.js swimlane layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source bee0de721faeb2d0
+layout	1
+option	direction	TB
+option	nodeSpacing	50
+option	rankSpacing	50
+option	ignoreCrossLaneEdges	true
+option	optimizeRanksByCrossings	true
+option	automaticLaneOrdering	false
+node	Supply_Chain_Head		group			8
+node	Requestor		group			8
+node	7	__swimlane_default__		152	45	15
+node	9	__swimlane_default__		152	45	15
+node	__swimlane_default__		group			20
+node	edge-label-7-9-L_7_9_0	__swimlane_default__	edge-label,dummy	22.84375	42
+edge	L_7_9_0	7	9		edge-label-7-9-L_7_9_0
+edge	L_7_9_0-to-label	7	edge-label-7-9-L_7_9_0	layout-only
+edge	L_7_9_0-from-label	edge-label-7-9-L_7_9_0	9	layout-only
+placed	Supply_Chain_Head	0	107	0	286
+placed	Requestor	0	107	0	286
+placed	7	0	22.5	152	45
+placed	9	0	191.5	152	45
+placed	__swimlane_default__	0	107	192	286
+placed	edge-label-7-9-L_7_9_0	0	107	22.84375	42
+route	L_7_9_0	0,45 0,169
+result
+place	Supply_Chain_Head	0	107	0	286
+place	Requestor	0	107	0	286
+place	7	0	22.5	152	45
+place	9	0	191.5	152	45
+place	__swimlane_default__	0	107	192	286
+place	edge-label-7-9-L_7_9_0	0	107	22.84375	42

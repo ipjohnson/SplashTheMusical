@@ -1,0 +1,7 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d2df107251dd3bbb
+box	task	/ Bugfixb19	392	50	0	20
+box	task-text	/ Bugfixb19	397	53.5	48.938	12.283
+canvas	0	0	784	124
+font	Liberation Sans	38

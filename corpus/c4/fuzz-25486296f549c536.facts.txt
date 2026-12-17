@@ -1,0 +1,9 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 25486296f549c536
+accept	yes
+boundary	hub	system	SYSTEM
+drawn	yes
+element	crm	system	internal			,,	hub
+label	SYSTEM
+type	c4

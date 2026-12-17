@@ -1,0 +1,5 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 936a86f00a71ef43
+accept	no
+# error org.eclipse.elk.core.UnsupportedGraphException: The source or the target of edge ElkEdge "id_B1_entity-B2-0_0" ElkNode "B1" (0,0 | 0,0) -> ElkNode "entity-B2-0" (0,0 | 100,81) could not be found. This usually happens when an edge connects a node laid out by ELK Layered to a node in another level of hierarchy laid out by either another instance of ELK Layered or another layout algorithm alltogether. The former can be solved by setting the hierarchyHandling option to INCLUDE_CHILDREN.

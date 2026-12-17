@@ -1,0 +1,8 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ec77fcc14da13c68
+accept	yes
+drawn	yes
+icon	]	&lt;--&gt;
+node	]	default
+type	mindmap

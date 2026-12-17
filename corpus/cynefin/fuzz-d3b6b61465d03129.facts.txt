@@ -1,0 +1,7 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d3b6b61465d03129
+accept	yes
+drawn	yes
+item	complicated	0	heartbreak
+type	cynefin

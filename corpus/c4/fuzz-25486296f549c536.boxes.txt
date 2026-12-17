@@ -1,0 +1,7 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 25486296f549c536
+box	boundary	hub	150	122	316	229.807
+box	element	crm	200	222	216	79.807
+canvas	0	-10	616	461.807
+font	Liberation Sans	66

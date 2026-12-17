@@ -1,0 +1,8 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ffa7aaad1e7bd81f
+box	actor	Host	0	0	150	73
+box	actor-bottom	Host	0	93	150	73
+canvas	-50	-10	250	217
+font	Kohinoor Devanagari	4
+font	Liberation Sans	40

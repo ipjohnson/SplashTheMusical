@@ -1,0 +1,14 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ee5a47e33e7e2570
+accept	yes
+drawn	yes
+icon	_STARTER_
+label	B
+label	nested_sync_method
+message	async	_STARTER_	nested_sync_method
+message	sync	_STARTER_	B
+participant	0	_STARTER_
+participant	1	B	B
+participant	2	nested_sync_method	nested_sync_method
+type	zenuml

@@ -526,8 +526,10 @@ flowchart/e2e-katex-pr-check-4-should-render-consecutive-latex-equations-separat
 flowchart/fuzz-03180f3e17018d73	fail
 flowchart/fuzz-0cdbc37c23c80a2d	pass
 flowchart/fuzz-0e92c22ed1dc771d	pass
+flowchart/fuzz-14494ac7c58465bd	fail
 flowchart/fuzz-14d2d530062261f9	fail
 flowchart/fuzz-173e4044c391c6f1	fail
+flowchart/fuzz-1a52d2e1dccc97ef	fail
 flowchart/fuzz-1ee482c3cdfc290c	fail
 flowchart/fuzz-2280f01ceb2b0234	pass
 flowchart/fuzz-23534837f168152d	fail
@@ -540,7 +542,10 @@ flowchart/fuzz-486e5cac920fcb52	fail
 flowchart/fuzz-4da07481c61f02e4	fail
 flowchart/fuzz-4f46c0439dafb945	fail
 flowchart/fuzz-5130f16484ce6712	fail
+flowchart/fuzz-57a5e36804c55f2a	pass
+flowchart/fuzz-6beb40e20bfa76f7	fail
 flowchart/fuzz-6d5620ca62542de8	pass
+flowchart/fuzz-6d7e091098d55b71	pass
 flowchart/fuzz-75583d70b166ed09	fail
 flowchart/fuzz-75d7e945c1eecdd2	pass
 flowchart/fuzz-773a730b60ccee16	pass

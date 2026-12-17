@@ -1,0 +1,10 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ee5a47e33e7e2570
+box	message	_STARTER_ --> B	56.813	107	108.188	17.25
+box	message	_STARTER_ --> nested_sync_method	56.813	161	251.188	17.25
+box	participant	B	133	63	78	38
+box	participant	_STARTER_	27.5	63	78	38
+box	participant	nested_sync_method	224.949	63	166.102	38
+canvas	0	0	405	233
+font	Liberation Sans	42

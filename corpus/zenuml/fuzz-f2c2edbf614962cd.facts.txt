@@ -1,0 +1,15 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source f2c2edbf614962cd
+accept	yes
+drawn	yes
+fragment	loop
+fragment	loop
+icon	_STARTER_
+label	PurchaseService
+label	order
+message	sync	_STARTER_	PurchaseService
+message	sync	_STARTER_	_STARTER_	order
+participant	0	_STARTER_
+participant	1	PurchaseService	PurchaseService
+type	zenuml

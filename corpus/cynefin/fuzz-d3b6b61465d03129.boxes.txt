@@ -1,0 +1,6 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source d3b6b61465d03129
+box	domain-label	complicated	592.006	149.635	95.988	17.959
+canvas	0	0	880	680
+font	Liberation Sans	442

@@ -1,0 +1,10 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 1169adb20cce2af3
+accept	yes
+drawn	yes
+label	V
+label	t
+stage	0	V
+stage	1	t
+type	wardley

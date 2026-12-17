@@ -1,0 +1,7 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0287a2e52f5535c4
+accept	yes
+drawn	no
+title	title
+type	eventmodeling

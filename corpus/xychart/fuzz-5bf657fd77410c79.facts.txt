@@ -1,0 +1,43 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 5bf657fd77410c79
+accept	yes
+config	xyChart.chartOrientation	60
+config	xyChart.height	600
+config	xyChart.titleFontSize	10
+config	xyChart.titlePadding	5
+config	xyChart.width	1000
+config	xyChart.xAxis.labelPadding	10
+config	xyChart.xAxis.tickLength	10
+config	xyChart.xAxis.tickWidth	5
+config	xyChart.xAxis.titleFontSize	30
+config	xyChart.xAxis.titlePadding	20
+config	xyChart.yAxis.labelFontSize	10
+config	xyChart.yAxis.tickLength	10
+config	xyChart.yAxis.tickWidth	5
+config	xyChart.yAxis.titleFontSize	30
+config	xyChart.yAxis.titlePadding	20
+drawn	yes
+label	Months
+label	dec
+label	janoct
+label	nov
+preamble-config	xyChart.chartOrientation	60
+preamble-config	xyChart.height	600
+preamble-config	xyChart.titleFontSize	10
+preamble-config	xyChart.titlePadding	5
+preamble-config	xyChart.width	1000
+preamble-config	xyChart.xAxis.labelPadding	10
+preamble-config	xyChart.xAxis.tickLength	10
+preamble-config	xyChart.xAxis.tickWidth	5
+preamble-config	xyChart.xAxis.titleFontSize	30
+preamble-config	xyChart.xAxis.titlePadding	20
+preamble-config	xyChart.yAxis.labelFontSize	10
+preamble-config	xyChart.yAxis.tickLength	10
+preamble-config	xyChart.yAxis.tickWidth	5
+preamble-config	xyChart.yAxis.titleFontSize	30
+preamble-config	xyChart.yAxis.titlePadding	20
+series	line	5000,60006000,
+type	xychart
+x-axis	Months	janoct,nov,dec
+y-axis

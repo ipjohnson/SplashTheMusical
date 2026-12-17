@@ -1,0 +1,14 @@
+# mermaid.js dagre layouts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 58ce995385be46af
+layout	1
+graph	TB	50	20	50	8	8
+node	Active		136	37
+node	Active----parent		0	0
+node	Active----note-0	Active----parent	150	72
+edge	Active	Active----note-0	Active-Active----note-0	1	1	0	0	10	c
+size	236	225
+place	Active	118	26.5	136	37
+place	Active----parent	118	156	220	122
+place	Active----note-0	118	156	150	72
+route	Active	Active----note-0	Active-Active----note-0			118,45 118,70 118,95 118,120

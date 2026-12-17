@@ -1,0 +1,9 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ac325cb495937357
+accept	yes
+drawn	yes
+series	bar	36
+type	xychart
+x-axis
+y-axis

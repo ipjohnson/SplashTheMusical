@@ -1,0 +1,12 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 7af6243b63989808
+accept	yes
+config	look	"neo"
+config	sequence.fontFamily	""
+config	theme	"redux-color"
+drawn	no
+preamble-config		""
+preamble-config	sequence.	true
+preamble-config	sequence.fontFamily	""
+type	sequence

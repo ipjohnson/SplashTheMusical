@@ -1,0 +1,10 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source 0242ba733a8b8c6b
+accept	yes
+drawn	yes
+preamble-config	0.xyChart.plotColorPalette	null
+series	line	35
+type	xychart
+x-axis
+y-axis

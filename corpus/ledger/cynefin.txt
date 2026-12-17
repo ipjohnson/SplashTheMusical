@@ -1,1 +1,12 @@
 # The parity ledger of cynefin. corpus/ledger/README.md describes it.
+bug #286
+fuzz-2c747f81d60ecb30	L1
+fuzz-5b41ec99e6ec8eaa	L0
+fuzz-5b41ec99e6ec8eaa	L1
+fuzz-5b41ec99e6ec8eaa	L2
+fuzz-5b41ec99e6ec8eaa	L3
+fuzz-a61c0d0903b1ee82	L0
+fuzz-a61c0d0903b1ee82	L1
+fuzz-a61c0d0903b1ee82	L2
+fuzz-a61c0d0903b1ee82	L3
+fuzz-d3b6b61465d03129	L1

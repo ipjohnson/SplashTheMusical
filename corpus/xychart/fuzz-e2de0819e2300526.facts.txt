@@ -1,0 +1,16 @@
+# mermaid.js facts. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source e2de0819e2300526
+accept	yes
+config	theme	"base"
+drawn	yes
+preamble-config	fontFamily	"serif"
+preamble-config	theme	"base"
+preamble-config	xyChart.backgroundColor	""
+preamble-config	xyChart.titleColor	"#1B3A66"
+preamble-config	xyChart.xAxisLabelColor	""
+preamble-config	xyChart.yAxisLabelColor	""
+series	line	103
+type	xychart
+x-axis
+y-axis

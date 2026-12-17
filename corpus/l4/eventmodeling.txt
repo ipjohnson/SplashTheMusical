@@ -18,6 +18,8 @@ eventmodeling/e2e-eventmodeling-pr-check-translation-pattern	pass
 eventmodeling/e2e-eventmodeling-pr-check-with-data-block-reference	pass
 eventmodeling/e2e-eventmodeling-pr-check-with-multiple-source-relations	pass
 eventmodeling/e2e-eventmodeling-pr-check-with-qualified-names	pass
+eventmodeling/fuzz-0287a2e52f5535c4	fail
+eventmodeling/fuzz-442190f7f532cea8	fail
 eventmodeling/parser-eventmodeling-001	pass
 eventmodeling/parser-eventmodeling-002	pass
 eventmodeling/parser-eventmodeling-003	pass

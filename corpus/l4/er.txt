@@ -241,10 +241,12 @@ er/fuzz-4d7a0fe008c51b98	fail
 er/fuzz-580a0be1c376bb16	n/a
 er/fuzz-64a4a09ce42ede15	n/a
 er/fuzz-64e1c309b7a6b56b	n/a
+er/fuzz-72818c6d64a8506e	fail
 er/fuzz-72f3a983f7d0a067	pass
 er/fuzz-73e8c87f8b3ddf1a	fail
 er/fuzz-798cdb1352f46d96	n/a
 er/fuzz-89dfd82e4f98adc1	fail
+er/fuzz-936a86f00a71ef43	fail
 er/fuzz-941c15a8ddc20f90	fail
 er/fuzz-9a2b0026681e4853	fail
 er/fuzz-c06611dec58f0d8f	pass
@@ -252,6 +254,7 @@ er/fuzz-c323d82457ab168f	pass
 er/fuzz-d863fe5fcccaabaa	n/a
 er/fuzz-e0654b223d0b1d2c	pass
 er/fuzz-e9ea083c85d1aade	n/a
+er/fuzz-f3259ecfd8950b19	fail
 er/gh-ada87-gitcodeviewer-1	fail
 er/gh-alexander777444-coys-1	pass
 er/gh-alexleighton-termaid-1	fail

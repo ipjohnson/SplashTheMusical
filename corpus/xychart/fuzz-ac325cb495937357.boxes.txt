@@ -1,0 +1,9 @@
+# mermaid.js boxes. Refresh with: mise run oracle
+# mermaid 12.3.0
+# source ac325cb495937357
+box	axis	x	32.578	468	667.422	27
+box	axis	y	5	0	26.578	467
+box	plot	plot	267.764	233.5	197.051	233.5
+box	series	0	267.764	233.5	197.051	233.5
+canvas	0	0	700	500
+font	Liberation Sans	6
