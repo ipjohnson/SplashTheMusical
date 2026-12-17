@@ -140,6 +140,7 @@ internal static class MockupWriter
 		count += element.Text is null ? 0 : 1;
 		count += element.StyleText is null ? 0 : 1;
 		count += element.In is null ? 0 : 1;
+		count += element.ColumnSpan is null ? 0 : 1;
 		count += element.Value is null ? 0 : 1;
 		count += element.Placeholder is null ? 0 : 1;
 		count += element.Type is null ? 0 : 1;
@@ -180,6 +181,7 @@ internal static class MockupWriter
 			output.Append(flow ? "" : "\n");
 		}
 
+		WriteAttribute(output, "colspan", element.ColumnSpan?.ToString(CultureInfo.InvariantCulture), flow, indent, ref first);
 		WriteAttribute(output, "value", element.Value, flow, indent, ref first);
 		WriteAttribute(output, "placeholder", element.Placeholder, flow, indent, ref first);
 		WriteAttribute(output, "type", element.Type, flow, indent, ref first);

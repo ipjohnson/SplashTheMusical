@@ -20,13 +20,16 @@ internal ref struct MockupParser
 	// The tags this version draws. Each is a box whose look is its rule in MockupPresets.TagsText.
 	private static readonly string[] Built =
 	[
-		"div", "p", "h1", "h2", "h3", "h4", "h5", "h6", "button", "input", "select", "textarea", "img", "icon", "hr",
+		"div", "p", "h1", "h2", "h3", "h4", "h5", "h6", "button", "input", "select", "textarea", "img", "icon", "hr", "table", "tr", "th", "td",
 		"header", "nav", "main", "section", "aside", "footer", "article", "label", "span", "a", "strong", "em", "small",
 	];
 	private static readonly string[] Attributes =
 	[
 		"text", "children", "style", "class", "in", "each", "if", "slot", "colspan", "value", "placeholder", "type", "checked", "name", "alt",
 	];
+
+	/// <summary>The most columns a cell spans, as HTML's <c>colspan</c> has it.</summary>
+	private const int MaxColumnSpan = 1000;
 
 	private readonly ReadOnlySpan<char> _source;
 	private readonly MockupParseContext _context;
@@ -127,6 +130,7 @@ internal ref struct MockupParser
 			Fail(MockupProblems.Yaml, "A mockup needs the key 'body' with its elements.", line + 1, 1);
 		}
 
+		CheckTables(document.Body, null);
 		ResolveStates(document);
 		foreach (var diagnostic in _context.Diagnostics)
 		{
@@ -247,6 +251,43 @@ internal ref struct MockupParser
 			CheckStateClasses(not, document, rule, states);
 		}
 	}
+
+	/// <summary>
+	/// Refuses a <c>tr</c> outside a <c>table</c>, a cell outside a <c>tr</c>, and anything else under either, as an HTML
+	/// parser would move it out of the table.
+	/// </summary>
+	private void CheckTables(List<MockupElement> elements, MockupElement? parent)
+	{
+		foreach (var element in elements)
+		{
+			var tag = element.Tag;
+			if (tag == "tr" && parent?.Tag != "table")
+			{
+				Fail(MockupProblems.InvalidElement, $"A 'tr' is a row of a table, and its parent is {Parent(parent)}. Put it under a table, such as '- table:' with '- tr:' under it.", element.Line, element.Column);
+			}
+			else if (tag is "th" or "td" && parent?.Tag != "tr")
+			{
+				Fail(MockupProblems.InvalidElement, $"A '{tag}' is a cell of a row, and its parent is {Parent(parent)}. Put it under a row, such as '- tr:' with '- {tag}: Plan' under it.", element.Line, element.Column);
+			}
+			else if (parent?.Tag == "table" && tag != "tr")
+			{
+				Fail(MockupProblems.InvalidElement, $"A table holds only 'tr' rows, and '{tag}' is not one. Put it in a cell, such as '- tr:' with '- td:' under it and the '{tag}' under that.", element.Line, element.Column);
+			}
+			else if (parent?.Tag == "tr" && tag is not ("th" or "td"))
+			{
+				Fail(MockupProblems.InvalidElement, $"A row holds only 'th' and 'td' cells, and '{tag}' is not one. Put it in a cell, such as '- td:' with the '{tag}' under it.", element.Line, element.Column);
+			}
+
+			if (tag is "table" or "tr" && element.Text is not null)
+			{
+				Fail(MockupProblems.InvalidElement, $"A '{tag}' holds no text. Put the text in a cell, such as '- td: {element.Text}'.", element.Line, element.Column);
+			}
+
+			CheckTables(element.Children, element);
+		}
+	}
+
+	private static string Parent(MockupElement? parent) => parent is null ? "the canvas" : $"'{parent.Tag}'";
 
 	private void ReadPreset(MermaidValue entry, YamlSpan span, MockupDocument document)
 	{
@@ -415,6 +456,7 @@ internal ref struct MockupParser
 				case "type" or "checked" when element.Tag != "input":
 				case "name" when element.Tag != "icon":
 				case "alt" when element.Tag != "img":
+				case "colspan" when element.Tag is not ("th" or "td"):
 					Fail(MockupProblems.InvalidElement, $"'{name}' is an attribute of {AttributeOwners(name)}, and not of '{element.Tag}'.", keySpan.Line, keySpan.Column);
 					break;
 				case "value":
@@ -460,6 +502,23 @@ internal ref struct MockupParser
 					}
 
 					break;
+				case "colspan":
+					if (Text(value, name, valueSpan) is { } span)
+					{
+						if (int.TryParse(span, NumberStyles.None, CultureInfo.InvariantCulture, out var columns) && columns is >= 1 and <= MaxColumnSpan)
+						{
+							element.ColumnSpan = columns;
+						}
+						else
+						{
+							Fail(MockupProblems.InvalidValue, $"'colspan' is a whole number of columns from 1 to {MaxColumnSpan}, such as 'colspan: 2'.", valueSpan.Line, valueSpan.Column);
+						}
+					}
+
+					break;
+				case "rowspan":
+					Fail(MockupProblems.UnknownAttribute, "'rowspan' is not supported. A cell spans one row, so write a cell in each row it would span, and leave the ones under the first empty.", keySpan.Line, keySpan.Column);
+					break;
 				case "text":
 					element.Text = Text(value, name, valueSpan);
 					break;
@@ -502,7 +561,7 @@ internal ref struct MockupParser
 				default:
 					if (Array.IndexOf(Attributes, name) >= 0)
 					{
-						Fail(MockupProblems.NotBuilt, $"The attribute '{name}' is not built yet. This version reads text, children, style, class, in, value, placeholder, type, checked, name and alt.", keySpan.Line, keySpan.Column);
+						Fail(MockupProblems.NotBuilt, $"The attribute '{name}' is not built yet. This version reads text, children, style, class, in, colspan, value, placeholder, type, checked, name and alt.", keySpan.Line, keySpan.Column);
 					}
 					else
 					{
@@ -534,6 +593,7 @@ internal ref struct MockupParser
 		"value" or "placeholder" => "input, select and textarea",
 		"type" or "checked" => "input",
 		"name" => "icon",
+		"colspan" => "th and td",
 		_ => "img",
 	};
 

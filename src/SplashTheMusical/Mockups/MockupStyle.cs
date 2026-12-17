@@ -114,6 +114,12 @@ internal sealed class MockupStyle
 
 	public bool Ellipsis { get; set; }
 
+	/// <summary><c>table-layout: fixed</c> on a table.</summary>
+	public bool FixedLayout { get; set; }
+
+	/// <summary>Where a cell's content stands in its row. The tags' defaults give a cell <c>middle</c>, as a browser's own stylesheet does.</summary>
+	public PwtVerticalAlign VerticalAlign { get; set; } = PwtVerticalAlign.Middle;
+
 	// The properties from here on inherit.
 	public bool VisibilityHidden { get; set; }
 
