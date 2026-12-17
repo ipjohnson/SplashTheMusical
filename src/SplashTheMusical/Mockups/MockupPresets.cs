@@ -28,6 +28,7 @@ internal static class MockupPresets
 		.panel { padding: 12px; gap: 8px; border: 1px solid var(--border); border-radius: var(--radius) }
 		.card { padding: 12px; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius) }
 		.dialog { padding: 16px; gap: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 4px rgba(0, 0, 0, 0.15) }
+		.overlay { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0, 0, 0, 0.35); justify-content: center; align-items: center }
 		.toolbar { flex-direction: row; align-items: center; gap: 8px; padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--border) }
 		.sidebar { padding: 12px; gap: 4px; background: var(--surface); border-right: 1px solid var(--border) }
 		.tabs { flex-direction: row; gap: 4px; border-bottom: 1px solid var(--border) }

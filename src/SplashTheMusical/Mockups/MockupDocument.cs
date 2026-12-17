@@ -16,11 +16,39 @@ internal sealed class MockupDocument : MermaidDocument
 	/// <summary>The text of <c>style</c> as written, which <see cref="Rules"/> were read from.</summary>
 	public string StyleText { get; set; } = "";
 
+	/// <summary>The states of <c>states</c>, in tab order. A source without the key has none, and is drawn once.</summary>
+	public List<MockupState> States { get; init; } = [];
+
 	public string Preset { get; set; } = MockupPresets.Default;
 
 	public double CanvasWidth { get; set; } = DefaultCanvasWidth;
 
 	public double? CanvasHeight { get; set; }
+}
+
+/// <summary>A state of the screen: its name as written, and the class the canvas has in it, <c>state-</c> and <see cref="Slug"/>.</summary>
+internal sealed record MockupState(string Name, string Slug)
+{
+	public string Class => "state-" + Slug;
+
+	/// <summary>The name in lower case with each run of characters that are not letters or digits as one <c>-</c>.</summary>
+	public static string SlugOf(string name)
+	{
+		var slug = new System.Text.StringBuilder();
+		foreach (var c in name.Trim())
+		{
+			if (char.IsLetterOrDigit(c))
+			{
+				slug.Append(char.ToLowerInvariant(c));
+			}
+			else if (slug.Length > 0 && slug[^1] != '-')
+			{
+				slug.Append('-');
+			}
+		}
+
+		return slug.ToString().TrimEnd('-');
+	}
 }
 
 /// <summary>One element of the tree, with the place of its key in the source.</summary>
@@ -42,6 +70,9 @@ internal sealed class MockupElement
 	/// <summary>The text of the <c>style</c> attribute as written.</summary>
 	public string? StyleText { get; set; }
 
+	/// <summary>The slugs of the states <c>in</c> names, the only ones the element is drawn in, or <c>null</c> for every state.</summary>
+	public List<string>? In { get; set; }
+
 	public int Line { get; init; }
 
 	public int Column { get; init; }
@@ -56,6 +87,10 @@ internal sealed class MockupRule
 	public List<MockupSelector> Selectors { get; init; } = [];
 
 	public List<MockupDeclaration> Declarations { get; init; } = [];
+
+	public int Line { get; init; }
+
+	public int Column { get; init; }
 }
 
 /// <summary>

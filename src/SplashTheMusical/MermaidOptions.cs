@@ -109,6 +109,14 @@ public sealed record RenderOptions
 	public AnimationOptions? Animation { get; init; }
 
 	/// <summary>
+	/// The name of the state a mockup is drawn in, one of its <c>states</c>, as a host that shows the states as tabs
+	/// draws each. Default: none, and a mockup with states draws every state in a row, each with its name under it.
+	/// No other diagram type reads it.
+	/// </summary>
+	/// <exception cref="MermaidParseException">A render of a mockup that has no state of the name.</exception>
+	public string? State { get; init; }
+
+	/// <summary>
 	/// The time the diagram is drawn at, as mermaid.js reads <c>new Date()</c>: where a gantt chart draws its today
 	/// marker, and the day a gantt date without one resolves against. Its wall-clock time in its offset is the local time
 	/// mermaid.js reads. Default: the <see cref="ResourceLimits.TimeProvider"/>'s current time in UTC.

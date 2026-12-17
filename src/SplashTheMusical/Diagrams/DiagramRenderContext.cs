@@ -171,6 +171,9 @@ public sealed class DiagramRenderContext
 	}
 
 	/// <summary>Whether a layout that calls dagre keeps each call's input for its <c>DagreInputs</c>, as the conformance tests ask.</summary>
+	/// <summary><see cref="RenderOptions.State"/>, which the mockup's layout reads.</summary>
+	internal string? State { get; init; }
+
 	internal bool RecordDagreInputs { get; init; }
 
 	/// <summary>

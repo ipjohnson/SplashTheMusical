@@ -39,7 +39,7 @@ internal static class PwtFlex
 		var count = 0;
 		for (var i = 0; i < box.Children.Length; i++)
 		{
-			if (!box.Children[i].Hidden)
+			if (box.Children[i].InFlow)
 			{
 				count++;
 			}
@@ -56,7 +56,7 @@ internal static class PwtFlex
 		count = 0;
 		for (var i = 0; i < box.Children.Length; i++)
 		{
-			if (!box.Children[i].Hidden)
+			if (box.Children[i].InFlow)
 			{
 				items[count++] = box.Children[i];
 			}
