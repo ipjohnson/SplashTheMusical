@@ -13,7 +13,9 @@ namespace SplashTheMusical.Conformance.Mockups;
 /// <para>
 /// The reset gives every tag what a mockup's box starts with: a flex column that sizes as a border box, with none of
 /// the browser's own margins, borders and fonts. It is in <c>:where()</c>, so it has no specificity and every rule of a
-/// preset or a source wins over it.
+/// preset or a source wins over it. A control is the browser's own, with <c>appearance: none</c>, and an icon is an
+/// element the browser does not know, an empty box. tools/oracle/mockup.mjs lists nothing inside a control, an img or an
+/// icon, because a mockup's has nothing inside.
 /// </para>
 /// <para>
 /// A page is the mockup in one state: the canvas has the state's class, and a rule hides each element whose
@@ -28,13 +30,14 @@ internal static class MockupPage
 	public const string Font = "\"Liberation Sans\"";
 
 	private const string Reset = """
-		:where(html, body, div, p, h1, h2, h3, h4, h5, h6, button, hr, header, nav, main, section, aside, footer, article,
-			label, span, a, strong, em, small) {
+		:where(html, body, div, p, h1, h2, h3, h4, h5, h6, button, hr, input, select, textarea, img, icon, header, nav, main,
+			section, aside, footer, article, label, span, a, strong, em, small) {
 			display: flex; flex-direction: column; box-sizing: border-box; margin: 0; padding: 0;
 			border: medium none currentColor; border-radius: 0; background: transparent; overflow: visible;
 			color: inherit; font: inherit; text-align: inherit; text-transform: inherit; letter-spacing: inherit;
-			appearance: none;
+			appearance: none; resize: none;
 		}
+		::placeholder { color: currentColor; opacity: 0.5 }
 		""";
 
 	private const string Script = """
@@ -112,10 +115,27 @@ internal static class MockupPage
 			html.Append(" style=\"").Append(WebUtility.HtmlEncode(style)).Append('"');
 		}
 
-		html.Append('>');
-		if (element.Tag == "hr")
+		Attribute(html, "type", element.Type);
+		Attribute(html, "value", element.Tag == "input" ? element.Value : null);
+		Attribute(html, "placeholder", element.Placeholder);
+		Attribute(html, "name", element.Name);
+		Attribute(html, "alt", element.Alt);
+		if (element.Checked)
 		{
-			return;
+			html.Append(" checked");
+		}
+
+		html.Append('>');
+		switch (element.Tag)
+		{
+			case "hr" or "input" or "img":
+				return;
+			case "textarea":
+				html.Append(WebUtility.HtmlEncode(element.Value ?? "")).Append("</textarea>");
+				return;
+			case "select":
+				html.Append("<option>").Append(WebUtility.HtmlEncode(MockupRenderer.ShownText(element) ?? "")).Append("</option></select>");
+				return;
 		}
 
 		html.Append(WebUtility.HtmlEncode(element.Text ?? ""));
@@ -125,6 +145,14 @@ internal static class MockupPage
 		}
 
 		html.Append("</").Append(element.Tag).Append('>');
+	}
+
+	private static void Attribute(StringBuilder html, string name, string? value)
+	{
+		if (value is not null)
+		{
+			html.Append(' ').Append(name).Append("=\"").Append(WebUtility.HtmlEncode(value)).Append('"');
+		}
 	}
 
 	private static string Number(double value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);

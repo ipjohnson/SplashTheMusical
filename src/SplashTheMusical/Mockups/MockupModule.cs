@@ -44,5 +44,9 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 
 	/// <summary>The part of the core's context that the type's layout step and renderer read.</summary>
 	internal static MockupRenderContext RenderContext(DiagramRenderContext context) =>
-		new(context.Checkpoint, context.TextMeasurer, context.SvgId, context.State, context.Config.ThemeVariables);
+		new(context.Checkpoint, context.TextMeasurer, context.SvgId, context.State, context.Config.ThemeVariables)
+		{
+			Icons = context.Icons,
+			Report = context.Report,
+		};
 }

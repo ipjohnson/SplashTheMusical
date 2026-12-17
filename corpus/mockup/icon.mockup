@@ -1,0 +1,19 @@
+mockup
+canvas: { width: 420 }
+style: |
+  :root { padding: 16px; gap: 12px }
+  .big { width: 40px; height: 40px }
+  .accent { color: var(--accent) }
+body:
+  - icon: mermaid-architecture:cloud
+  - .row:
+      - icon: mermaid-architecture:database
+      - p: Databases
+      - .spacer:
+      - icon.big.accent: { name: mermaid-architecture:server }
+  - button.row:
+      - icon: mermaid-architecture:internet
+      - p: Open the site
+  - .row:
+      - icon: mermaid-architecture:disk
+      - p: An icon keeps its size in a row too narrow for the text beside it, which wraps.
