@@ -664,6 +664,30 @@ with the render call. The .NET, Dart and TypeScript packages take the same input
   source without `use`.
 - **The files are part of the input.** A host that keeps drawings keys them by the content of every file it gave.
 
+**The registry.** A host does not hand each render loose files. It builds a `MockupRegistry` from them once, and
+gives that to every parse and render.
+
+- **Built from text.** `MockupRegistry.Build` takes each preset and library as a name and its text, with the default
+  preset and the default libraries. STM still opens no file: the `stm` command and the host read them.
+- **Checked once.** The build parses every file, holds it to the subset, follows each library's `use` and settles
+  a name defined twice. A broken library is reported with its file, line and column when the registry is built,
+  and not again on every render.
+- **Built for lookup.** It holds each component as a parsed tree with its props and slots, and each rule with its
+  specificity, found by the tag, class or id its selector ends in. A render expands only the components its source
+  uses.
+- **Immutable.** A built registry never changes, so every thread and every `Mermaid` shares one, as they share
+  `IconRegistry.Default`. It is data and not a cache.
+- **Changed by building another.** `With(name, text)` gives a new registry that reuses the parsed form of every
+  file that did not change, so an editor that saves one library pays for that file alone.
+- **Layered.** A registry is built on another: STM's own, with `wireframe`, `clean` and `none`, then a consumer's
+  for its app, then a project's.
+- **Named in the result.** A registry has a `Version`, a hash of its files' content. A host that keeps drawings
+  keys them by the source, the version, the look and the state.
+- **Given in two places.** The mockup module takes a registry when a `Mermaid` is built, and `ParseOptions` and
+  `RenderOptions` take one for a single call, as a host with many projects needs. A parse takes it too, because a
+  component's name and props are checked when the source is parsed.
+- **Read by tools.** `stm` lists the components and props of a registry, which is what a host hands an agent.
+
 **What consumers do with them.** These are each consumer's to design, and they are here to show what the inputs are
 for.
 
@@ -755,11 +779,11 @@ The engine's design is a document of its own.
 These are goals. Nothing is measured, because nothing is built.
 
 - **A large mockup loads and renders in under 5 ms under AOT.** Large is 1,000 elements after every component and
-  repeat has run, with its library parsed in the same call. A screen such as AgentDriver's New chat is 139.
+  repeat has run, with its registry already built. A screen such as AgentDriver's New chat is 139.
 - **The cost grows in step with the element count.** Box layout has no search, as a graph layout has for the order
   of its nodes. The cascade looks a rule up by its tag, class and id, so it does not try every rule on every element.
-- **A `Mermaid` keeps a parsed preset and library**, keyed by the file's content, in a cache as `MermaidStyleCache`
-  is. A render then pays for its source alone.
+- **Presets and libraries are parsed once**, when the [registry](#what-a-host-gives-a-render) is built. A render
+  then pays for its source alone.
 - **The benchmark set gets a small and a large mockup**, and the `budget` job holds their rows as it holds every
   row.
 
