@@ -175,20 +175,24 @@ public sealed partial class ElkConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static ElkConfig FromValue(MermaidValue? value) => new()
+	internal static ElkConfig FromValue(MermaidValue? value)
 	{
-		MergeEdges = ConfigValues.ReadBoolean(value?["mergeEdges"]),
-		NodePlacementStrategy = ConfigValues.ReadString(value?["nodePlacementStrategy"]),
-		NodePlacementAlignment = ConfigValues.ReadString(value?["nodePlacementAlignment"]),
-		Preset = ConfigValues.ReadString(value?["preset"]),
-		StraightenEdges = ConfigValues.ReadBoolean(value?["straightenEdges"]),
-		LineHops = ConfigValues.ReadValue(value?["lineHops"]),
-		LayeringStrategy = ConfigValues.ReadString(value?["layeringStrategy"]),
-		LayeringLayerBound = ConfigValues.ReadNumber(value?["layeringLayerBound"]),
-		CycleBreakingStrategy = ConfigValues.ReadString(value?["cycleBreakingStrategy"]),
-		ForceNodeModelOrder = ConfigValues.ReadBoolean(value?["forceNodeModelOrder"]),
-		ConsiderModelOrder = ConfigValues.ReadString(value?["considerModelOrder"]),
-		KeepEntryNodeOnTop = ConfigValues.ReadBoolean(value?["keepEntryNodeOnTop"]),
-		OrientFeedbackEdges = ConfigValues.ReadBoolean(value?["orientFeedbackEdges"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			MergeEdges = ConfigValues.ReadBoolean(mapping["mergeEdges"]),
+			NodePlacementStrategy = ConfigValues.ReadString(mapping["nodePlacementStrategy"]),
+			NodePlacementAlignment = ConfigValues.ReadString(mapping["nodePlacementAlignment"]),
+			Preset = ConfigValues.ReadString(mapping["preset"]),
+			StraightenEdges = ConfigValues.ReadBoolean(mapping["straightenEdges"]),
+			LineHops = ConfigValues.ReadValue(mapping["lineHops"]),
+			LayeringStrategy = ConfigValues.ReadString(mapping["layeringStrategy"]),
+			LayeringLayerBound = ConfigValues.ReadNumber(mapping["layeringLayerBound"]),
+			CycleBreakingStrategy = ConfigValues.ReadString(mapping["cycleBreakingStrategy"]),
+			ForceNodeModelOrder = ConfigValues.ReadBoolean(mapping["forceNodeModelOrder"]),
+			ConsiderModelOrder = ConfigValues.ReadString(mapping["considerModelOrder"]),
+			KeepEntryNodeOnTop = ConfigValues.ReadBoolean(mapping["keepEntryNodeOnTop"]),
+			OrientFeedbackEdges = ConfigValues.ReadBoolean(mapping["orientFeedbackEdges"]),
+		};
+	}
 }

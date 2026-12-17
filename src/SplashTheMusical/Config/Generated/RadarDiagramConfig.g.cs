@@ -121,21 +121,25 @@ public sealed partial class RadarDiagramConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static RadarDiagramConfig FromValue(MermaidValue? value) => new()
+	internal static RadarDiagramConfig FromValue(MermaidValue? value)
 	{
-		UseWidth = ConfigValues.ReadNumber(value?["useWidth"]),
-		UseMaxWidth = ConfigValues.ReadBoolean(value?["useMaxWidth"]),
-		Theme = ConfigValues.ReadString(value?["theme"]),
-		Look = ConfigValues.ReadString(value?["look"]),
-		Layout = ConfigValues.ReadString(value?["layout"]),
-		Width = ConfigValues.ReadNumber(value?["width"]),
-		Height = ConfigValues.ReadNumber(value?["height"]),
-		MarginTop = ConfigValues.ReadNumber(value?["marginTop"]),
-		MarginRight = ConfigValues.ReadNumber(value?["marginRight"]),
-		MarginBottom = ConfigValues.ReadNumber(value?["marginBottom"]),
-		MarginLeft = ConfigValues.ReadNumber(value?["marginLeft"]),
-		AxisScaleFactor = ConfigValues.ReadNumber(value?["axisScaleFactor"]),
-		AxisLabelFactor = ConfigValues.ReadNumber(value?["axisLabelFactor"]),
-		CurveTension = ConfigValues.ReadNumber(value?["curveTension"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			UseWidth = ConfigValues.ReadNumber(mapping["useWidth"]),
+			UseMaxWidth = ConfigValues.ReadBoolean(mapping["useMaxWidth"]),
+			Theme = ConfigValues.ReadString(mapping["theme"]),
+			Look = ConfigValues.ReadString(mapping["look"]),
+			Layout = ConfigValues.ReadString(mapping["layout"]),
+			Width = ConfigValues.ReadNumber(mapping["width"]),
+			Height = ConfigValues.ReadNumber(mapping["height"]),
+			MarginTop = ConfigValues.ReadNumber(mapping["marginTop"]),
+			MarginRight = ConfigValues.ReadNumber(mapping["marginRight"]),
+			MarginBottom = ConfigValues.ReadNumber(mapping["marginBottom"]),
+			MarginLeft = ConfigValues.ReadNumber(mapping["marginLeft"]),
+			AxisScaleFactor = ConfigValues.ReadNumber(mapping["axisScaleFactor"]),
+			AxisLabelFactor = ConfigValues.ReadNumber(mapping["axisLabelFactor"]),
+			CurveTension = ConfigValues.ReadNumber(mapping["curveTension"]),
+		};
+	}
 }

@@ -31,9 +31,13 @@ public sealed partial class SubGraphTitleMarginConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static SubGraphTitleMarginConfig FromValue(MermaidValue? value) => new()
+	internal static SubGraphTitleMarginConfig FromValue(MermaidValue? value)
 	{
-		Top = ConfigValues.ReadNumber(value?["top"]),
-		Bottom = ConfigValues.ReadNumber(value?["bottom"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			Top = ConfigValues.ReadNumber(mapping["top"]),
+			Bottom = ConfigValues.ReadNumber(mapping["bottom"]),
+		};
+	}
 }

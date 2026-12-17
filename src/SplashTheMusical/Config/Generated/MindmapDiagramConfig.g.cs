@@ -81,16 +81,20 @@ public sealed partial class MindmapDiagramConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static MindmapDiagramConfig FromValue(MermaidValue? value) => new()
+	internal static MindmapDiagramConfig FromValue(MermaidValue? value)
 	{
-		UseWidth = ConfigValues.ReadNumber(value?["useWidth"]),
-		UseMaxWidth = ConfigValues.ReadBoolean(value?["useMaxWidth"]),
-		Theme = ConfigValues.ReadString(value?["theme"]),
-		Look = ConfigValues.ReadString(value?["look"]),
-		Layout = ConfigValues.ReadString(value?["layout"]),
-		ColorBy = ConfigValues.ReadString(value?["colorBy"]),
-		Padding = ConfigValues.ReadNumber(value?["padding"]),
-		MaxNodeWidth = ConfigValues.ReadNumber(value?["maxNodeWidth"]),
-		LayoutAlgorithm = ConfigValues.ReadString(value?["layoutAlgorithm"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			UseWidth = ConfigValues.ReadNumber(mapping["useWidth"]),
+			UseMaxWidth = ConfigValues.ReadBoolean(mapping["useMaxWidth"]),
+			Theme = ConfigValues.ReadString(mapping["theme"]),
+			Look = ConfigValues.ReadString(mapping["look"]),
+			Layout = ConfigValues.ReadString(mapping["layout"]),
+			ColorBy = ConfigValues.ReadString(mapping["colorBy"]),
+			Padding = ConfigValues.ReadNumber(mapping["padding"]),
+			MaxNodeWidth = ConfigValues.ReadNumber(mapping["maxNodeWidth"]),
+			LayoutAlgorithm = ConfigValues.ReadString(mapping["layoutAlgorithm"]),
+		};
+	}
 }

@@ -107,19 +107,23 @@ public sealed partial class XYChartAxisConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static XYChartAxisConfig FromValue(MermaidValue? value) => new()
+	internal static XYChartAxisConfig FromValue(MermaidValue? value)
 	{
-		ShowLabel = ConfigValues.ReadBoolean(value?["showLabel"]),
-		LabelFontSize = ConfigValues.ReadNumber(value?["labelFontSize"]),
-		LabelPadding = ConfigValues.ReadNumber(value?["labelPadding"]),
-		ShowTitle = ConfigValues.ReadBoolean(value?["showTitle"]),
-		TitleFontSize = ConfigValues.ReadNumber(value?["titleFontSize"]),
-		TitlePadding = ConfigValues.ReadNumber(value?["titlePadding"]),
-		ShowTick = ConfigValues.ReadBoolean(value?["showTick"]),
-		TickLength = ConfigValues.ReadNumber(value?["tickLength"]),
-		TickWidth = ConfigValues.ReadNumber(value?["tickWidth"]),
-		ShowAxisLine = ConfigValues.ReadBoolean(value?["showAxisLine"]),
-		AxisLineWidth = ConfigValues.ReadNumber(value?["axisLineWidth"]),
-		LabelRotation = ConfigValues.ReadNumber(value?["labelRotation"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			ShowLabel = ConfigValues.ReadBoolean(mapping["showLabel"]),
+			LabelFontSize = ConfigValues.ReadNumber(mapping["labelFontSize"]),
+			LabelPadding = ConfigValues.ReadNumber(mapping["labelPadding"]),
+			ShowTitle = ConfigValues.ReadBoolean(mapping["showTitle"]),
+			TitleFontSize = ConfigValues.ReadNumber(mapping["titleFontSize"]),
+			TitlePadding = ConfigValues.ReadNumber(mapping["titlePadding"]),
+			ShowTick = ConfigValues.ReadBoolean(mapping["showTick"]),
+			TickLength = ConfigValues.ReadNumber(mapping["tickLength"]),
+			TickWidth = ConfigValues.ReadNumber(mapping["tickWidth"]),
+			ShowAxisLine = ConfigValues.ReadBoolean(mapping["showAxisLine"]),
+			AxisLineWidth = ConfigValues.ReadNumber(mapping["axisLineWidth"]),
+			LabelRotation = ConfigValues.ReadNumber(mapping["labelRotation"]),
+		};
+	}
 }

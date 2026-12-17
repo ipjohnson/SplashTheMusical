@@ -128,21 +128,25 @@ public sealed partial class ArchitectureDiagramConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static ArchitectureDiagramConfig FromValue(MermaidValue? value) => new()
+	internal static ArchitectureDiagramConfig FromValue(MermaidValue? value)
 	{
-		UseWidth = ConfigValues.ReadNumber(value?["useWidth"]),
-		UseMaxWidth = ConfigValues.ReadBoolean(value?["useMaxWidth"]),
-		Theme = ConfigValues.ReadString(value?["theme"]),
-		Look = ConfigValues.ReadString(value?["look"]),
-		Layout = ConfigValues.ReadString(value?["layout"]),
-		Padding = ConfigValues.ReadNumber(value?["padding"]),
-		IconSize = ConfigValues.ReadNumber(value?["iconSize"]),
-		FontSize = ConfigValues.ReadNumber(value?["fontSize"]),
-		Randomize = ConfigValues.ReadBoolean(value?["randomize"]),
-		NodeSeparation = ConfigValues.ReadNumber(value?["nodeSeparation"]),
-		IdealEdgeLengthMultiplier = ConfigValues.ReadNumber(value?["idealEdgeLengthMultiplier"]),
-		EdgeElasticity = ConfigValues.ReadNumber(value?["edgeElasticity"]),
-		NumIter = ConfigValues.ReadNumber(value?["numIter"]),
-		Seed = ConfigValues.ReadNumber(value?["seed"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			UseWidth = ConfigValues.ReadNumber(mapping["useWidth"]),
+			UseMaxWidth = ConfigValues.ReadBoolean(mapping["useMaxWidth"]),
+			Theme = ConfigValues.ReadString(mapping["theme"]),
+			Look = ConfigValues.ReadString(mapping["look"]),
+			Layout = ConfigValues.ReadString(mapping["layout"]),
+			Padding = ConfigValues.ReadNumber(mapping["padding"]),
+			IconSize = ConfigValues.ReadNumber(mapping["iconSize"]),
+			FontSize = ConfigValues.ReadNumber(mapping["fontSize"]),
+			Randomize = ConfigValues.ReadBoolean(mapping["randomize"]),
+			NodeSeparation = ConfigValues.ReadNumber(mapping["nodeSeparation"]),
+			IdealEdgeLengthMultiplier = ConfigValues.ReadNumber(mapping["idealEdgeLengthMultiplier"]),
+			EdgeElasticity = ConfigValues.ReadNumber(mapping["edgeElasticity"]),
+			NumIter = ConfigValues.ReadNumber(mapping["numIter"]),
+			Seed = ConfigValues.ReadNumber(mapping["seed"]),
+		};
+	}
 }

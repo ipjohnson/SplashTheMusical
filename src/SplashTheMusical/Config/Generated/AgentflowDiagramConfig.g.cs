@@ -119,18 +119,22 @@ public sealed partial class AgentflowDiagramConfig
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
 	/// property, and a missing nested mapping gives a nested config of nulls.
 	/// </summary>
-	internal static AgentflowDiagramConfig FromValue(MermaidValue? value) => new()
+	internal static AgentflowDiagramConfig FromValue(MermaidValue? value)
 	{
-		UseWidth = ConfigValues.ReadNumber(value?["useWidth"]),
-		UseMaxWidth = ConfigValues.ReadBoolean(value?["useMaxWidth"]),
-		Theme = ConfigValues.ReadString(value?["theme"]),
-		Look = ConfigValues.ReadString(value?["look"]),
-		Layout = ConfigValues.ReadString(value?["layout"]),
-		TitleTopMargin = ConfigValues.ReadNumber(value?["titleTopMargin"]),
-		DiagramPadding = ConfigValues.ReadNumber(value?["diagramPadding"]),
-		NodeSpacing = ConfigValues.ReadNumber(value?["nodeSpacing"]),
-		RankSpacing = ConfigValues.ReadNumber(value?["rankSpacing"]),
-		WrappingWidth = ConfigValues.ReadNumber(value?["wrappingWidth"]),
-		MinNodeWidth = ConfigValues.ReadNumber(value?["minNodeWidth"]),
-	};
+		var mapping = value ?? MermaidValue.Null;
+		return new()
+		{
+			UseWidth = ConfigValues.ReadNumber(mapping["useWidth"]),
+			UseMaxWidth = ConfigValues.ReadBoolean(mapping["useMaxWidth"]),
+			Theme = ConfigValues.ReadString(mapping["theme"]),
+			Look = ConfigValues.ReadString(mapping["look"]),
+			Layout = ConfigValues.ReadString(mapping["layout"]),
+			TitleTopMargin = ConfigValues.ReadNumber(mapping["titleTopMargin"]),
+			DiagramPadding = ConfigValues.ReadNumber(mapping["diagramPadding"]),
+			NodeSpacing = ConfigValues.ReadNumber(mapping["nodeSpacing"]),
+			RankSpacing = ConfigValues.ReadNumber(mapping["rankSpacing"]),
+			WrappingWidth = ConfigValues.ReadNumber(mapping["wrappingWidth"]),
+			MinNodeWidth = ConfigValues.ReadNumber(mapping["minNodeWidth"]),
+		};
+	}
 }
