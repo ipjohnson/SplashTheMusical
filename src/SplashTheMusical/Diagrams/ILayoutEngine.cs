@@ -159,6 +159,9 @@ public sealed class LayoutEdge
 	/// <summary>Whether STM draws no line for the edge, such as for a flowchart's <c>~~~</c>.</summary>
 	public bool Invisible { get; init; }
 
+	/// <summary>The edge's line style as STM draws it, which <see cref="LayoutLine"/> names.</summary>
+	internal int Line { get; init; }
+
 	/// <summary>The edge's labels: its centre label first, and labels at its head and tail, such as a class relation's multiplicity.</summary>
 	public List<LayoutLabel> Labels { get; init; } = [];
 
@@ -191,6 +194,20 @@ public enum LayoutLabelPlacement
 	Center,
 	Head,
 	Tail,
+}
+
+/// <summary>The values of <see cref="LayoutEdge.Line"/>, by the pattern and weight STM draws an edge's line with.</summary>
+internal static class LayoutLine
+{
+	public const int Solid = 0;
+
+	public const int Thick = 1;
+
+	public const int Dotted = 2;
+
+	public const int Dashed = 3;
+
+	public const int Invisible = 4;
 }
 
 public readonly record struct LayoutPoint(double X, double Y);
