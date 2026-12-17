@@ -75,7 +75,7 @@ internal sealed class CompactOutput
 	public PooledBufferWriter Held { get; } = new();
 
 	/// <summary>The render's output, which <see cref="Finish"/> writes the document to.</summary>
-	public IBufferWriter<byte> Output { get; set; } = null!;
+	public PooledBufferWriter Output { get; set; } = null!;
 
 	/// <summary>
 	/// In the attribute output, the number of the clip each marker's shapes are drawn in, by the marker's id. Every end of

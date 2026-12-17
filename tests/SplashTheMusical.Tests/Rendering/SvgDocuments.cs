@@ -12,7 +12,7 @@ internal static class SvgDocuments
 	/// <summary>Writes a document in <see cref="SvgOutput.Attributes"/>.</summary>
 	public static string WriteAttributes(Action<SvgWriter> write)
 	{
-		var buffer = new ArrayBufferWriter<byte>();
+		var buffer = new PooledBufferWriter();
 		var writer = new SvgWriter(buffer, SvgOutput.Attributes);
 		write(writer);
 		if (!writer.IsComplete)

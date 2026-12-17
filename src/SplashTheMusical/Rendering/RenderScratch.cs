@@ -20,6 +20,9 @@ internal sealed class RenderScratch : SvgScratch
 	/// <summary>The output of the overloads that return a string.</summary>
 	public PooledBufferWriter Output { get; } = new();
 
+	/// <summary>What takes <see cref="Output"/>'s bytes for a render to an <c>IBufferWriter</c>, made by the first one.</summary>
+	public BufferSink? Sink { get; set; }
+
 	/// <summary>The dagre port's graphs and arrays, which every dagre layout of the call shares.</summary>
 	public DagreScratch Dagre { get; } = new();
 
@@ -37,6 +40,7 @@ internal sealed class RenderScratch : SvgScratch
 	public void Release()
 	{
 		Output.Reset();
+		Output.Sink = null;
 		Dagre.Release();
 		Path.Clear();
 		ReleaseSvg();

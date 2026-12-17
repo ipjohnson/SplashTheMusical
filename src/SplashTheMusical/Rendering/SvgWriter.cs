@@ -2,15 +2,16 @@ using System.Buffers;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
+using InauguralSwim;
 using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Rendering;
 
 /// <summary>
-/// Writes SVG as UTF-8 to an <see cref="IBufferWriter{T}"/>. It writes only the elements of
-/// <see cref="SvgValues.WriterElements"/> and the attributes of <see cref="SvgValues.WriterAttributes"/>, <c>data-*</c> and
-/// <c>aria-*</c>, and escapes every text and attribute value, so everything it writes passes <see cref="SvgSanitizer"/>
-/// unchanged. Its stylesheet comes only from typed rules, so a value from the diagram source or the config cannot add a
+/// Writes SVG as UTF-8 to a <see cref="PooledBufferWriter"/>, or in .NET to an <see cref="IBufferWriter{T}"/>. It
+/// writes only the elements of <see cref="SvgValues.WriterElements"/> and the attributes of
+/// <see cref="SvgValues.WriterAttributes"/>, <c>data-*</c> and <c>aria-*</c>, and escapes every text and attribute value,
+/// so everything it writes passes <see cref="SvgSanitizer"/> unchanged. Its stylesheet comes only from typed rules, so a value from the diagram source or the config cannot add a
 /// rule, leave the SVG's scope or load a resource. Numbers are written as JavaScript writes them, whatever the culture.
 /// </summary>
 /// <remarks>
@@ -45,9 +46,12 @@ public sealed class SvgWriter
 
 	private static readonly SearchValues<char> AttributeEscapes = SearchValues.Create(Escapes("&<>\"\t\n\r"));
 
-	// In the attribute output, an AttributeOutput that holds the mode's state, so the stylesheet output's writer has no
-	// field more than it had.
-	private readonly IBufferWriter<byte> _output;
+	// What the writer writes to: the document, or in the attribute output the buffer AttributeOutput.Target names.
+	private PooledBufferWriter _output;
+
+	// The attribute output's state, RecordFragment's recording, or the copy to an IBufferWriter, which no writer has two
+	// of, in one field so the writer of a render has no field more than it had.
+	private OutputMode? _mode;
 	private static SvgName Image => SvgName.Image;
 
 	private SvgName[] _elements;
@@ -61,19 +65,27 @@ public sealed class SvgWriter
 	private string? _rootId;
 	private bool _styleWritten;
 
-	// While RecordFragment writes, the output and the places of the SVG id marks in it. One field holds both, so the
-	// writer of a render has no field more than it had before compact output.
-	private FragmentRecording? _recording;
-
 	// With LookOptions.CompactOutput, the held document, what may be left out of it and the render's output it goes to.
 	private readonly CompactOutput? _compact;
 
+	/// <summary>
+	/// A writer that writes each document to <paramref name="output"/> when its root element ends. Only .NET has it,
+	/// because InauguralSwim's targets have no <see cref="IBufferWriter{T}"/>.
+	/// </summary>
+	[DotNetOnly]
 	public SvgWriter(IBufferWriter<byte> output)
-		: this(output, scratch: null)
+		: this(new PooledBufferWriter(0), scratch: null)
 	{
+		ArgumentNullException.ThrowIfNull(output);
+		var document = _output;
+		_mode = new DocumentCopy(() =>
+		{
+			output.Write(document.WrittenSpan);
+			document.Reset();
+		});
 	}
 
-	private SvgWriter(IBufferWriter<byte> output, SvgScratch? scratch)
+	private SvgWriter(PooledBufferWriter output, SvgScratch? scratch)
 	{
 		ArgumentNullException.ThrowIfNull(output);
 		_output = output;
@@ -86,7 +98,7 @@ public sealed class SvgWriter
 	/// <param name="scratch">The scratch whose stacks the writer takes, or <c>null</c> for new ones.</param>
 	/// <param name="compact">Whether the writer writes <see cref="Looks.LookOptions.CompactOutput"/>.</param>
 	/// <param name="layers">In the attribute output, what records the places of the animated elements, or <c>null</c>.</param>
-	internal SvgWriter(IBufferWriter<byte> output, SvgOutput svgOutput, ITextMeasurer? measurer = null, SvgScratch? scratch = null, bool compact = false, LayerRecording? layers = null)
+	internal SvgWriter(PooledBufferWriter output, SvgOutput svgOutput, ITextMeasurer? measurer = null, SvgScratch? scratch = null, bool compact = false, LayerRecording? layers = null)
 		: this(output, scratch)
 	{
 		ArgumentNullException.ThrowIfNull(svgOutput);
@@ -108,7 +120,7 @@ public sealed class SvgWriter
 			var state = scratch?.Attributes ?? new AttributeOutput();
 			state.Start(document, new TextPlacement(measurer ?? TextMeasurer.Default, svgOutput.FontFamily));
 			state.Layers = layers;
-			_output = state;
+			_mode = state;
 			if (scratch is not null)
 			{
 				scratch.Attributes = state;
@@ -152,7 +164,7 @@ public sealed class SvgWriter
 	{
 		ArgumentNullException.ThrowIfNull(write);
 		var buffer = new PooledBufferWriter();
-		var writer = new SvgWriter(buffer);
+		var writer = new SvgWriter(buffer, scratch: null);
 		write(writer, state);
 		if (!writer.IsComplete)
 		{
@@ -166,16 +178,16 @@ public sealed class SvgWriter
 	/// Whether <see cref="WriteFragment"/> writes, which it does in the stylesheet output unless the output is compact,
 	/// which writes each definition through the writer so it can leave out the ones nothing names.
 	/// </summary>
-	internal bool WritesFragments => _output is not AttributeOutput && _compact is null;
+	internal bool WritesFragments => _mode is not AttributeOutput && _compact is null;
 
 	/// <summary>
 	/// Whether the output plays animation: the stylesheet output does, and the attribute output, which flutter_svg draws
 	/// without SMIL or CSS animation, draws the still state and leaves out what only an animation shows.
 	/// </summary>
-	internal bool WritesAnimation => _output is not AttributeOutput;
+	internal bool WritesAnimation => _mode is not AttributeOutput;
 
 	/// <summary>Whether <see cref="BeginLayer(string)"/> records layers, so a renderer needs its elements' animation ids.</summary>
-	internal bool RecordsLayers => _output is AttributeOutput { Layers: not null };
+	internal bool RecordsLayers => _mode is AttributeOutput { Layers: not null };
 
 	/// <summary>
 	/// Whether the output takes the attribute <paramref name="name"/>: each of the writer's attributes in the stylesheet
@@ -186,7 +198,7 @@ public sealed class SvgWriter
 	{
 		var svgName = SvgName.Of(name);
 		return svgName.IsDataOrAria
-			|| (_output is AttributeOutput ? svgName.IsAttributeOutputAttribute || svgName.IsFoldedAttribute : svgName.IsWriterAttribute);
+			|| (_mode is AttributeOutput ? svgName.IsAttributeOutputAttribute || svgName.IsFoldedAttribute : svgName.IsWriterAttribute);
 	}
 
 	/// <summary>
@@ -197,7 +209,7 @@ public sealed class SvgWriter
 	/// </summary>
 	internal void BeginLayer(string id)
 	{
-		if (_output is AttributeOutput { Layers: { } layers })
+		if (_mode is AttributeOutput { Layers: { } layers })
 		{
 			layers.Begin(id);
 		}
@@ -212,7 +224,7 @@ public sealed class SvgWriter
 	/// </summary>
 	internal void BeginNumberedLayer(string prefix, int number)
 	{
-		if (_output is AttributeOutput { Layers: { } layers })
+		if (_mode is AttributeOutput { Layers: { } layers })
 		{
 			layers.Begin(prefix + number.ToString(CultureInfo.InvariantCulture));
 		}
@@ -221,7 +233,7 @@ public sealed class SvgWriter
 	/// <summary>Ends the elements <see cref="BeginLayer(string)"/> started.</summary>
 	internal void EndLayer()
 	{
-		if (_output is AttributeOutput { Layers: { } layers })
+		if (_mode is AttributeOutput { Layers: { } layers })
 		{
 			layers.End();
 		}
@@ -234,7 +246,7 @@ public sealed class SvgWriter
 	/// </summary>
 	internal void BeginEffect(bool apart)
 	{
-		if (_output is AttributeOutput { Layers: { } layers })
+		if (_mode is AttributeOutput { Layers: { } layers })
 		{
 			layers.BeginEffect(apart);
 		}
@@ -243,7 +255,7 @@ public sealed class SvgWriter
 	/// <summary>Ends the elements <see cref="BeginEffect"/> started.</summary>
 	internal void EndEffect(bool apart)
 	{
-		if (_output is AttributeOutput { Layers: { } layers })
+		if (_mode is AttributeOutput { Layers: { } layers })
 		{
 			layers.EndEffect(apart);
 		}
@@ -258,9 +270,9 @@ public sealed class SvgWriter
 	internal static ScopedMarkup RecordFragment<TState>(TState state, Action<SvgWriter, TState> write)
 	{
 		ArgumentNullException.ThrowIfNull(write);
-		var buffer = new ArrayBufferWriter<byte>();
-		var recording = new FragmentRecording(buffer);
-		var writer = new SvgWriter(buffer) { _recording = recording };
+		var buffer = new PooledBufferWriter(0);
+		var recording = new FragmentRecording();
+		var writer = new SvgWriter(buffer, scratch: null) { _mode = recording };
 		writer.StartElement("svg");
 		writer.StartElement("g");
 		writer.CloseStartTag();
@@ -304,7 +316,7 @@ public sealed class SvgWriter
 	{
 		var text = markup.Text.AsSpan();
 		var start = 0;
-		if (_recording?.Holes is null && !svgId.AsSpan().ContainsAny(escapes) && Ascii.IsValid(svgId))
+		if (_mode is not FragmentRecording { Holes: not null } && !svgId.AsSpan().ContainsAny(escapes) && Ascii.IsValid(svgId))
 		{
 			var length = text.Length + (markup.Holes.Length * svgId.Length);
 			var destination = _output.GetSpan(length);
@@ -362,7 +374,7 @@ public sealed class SvgWriter
 			throw new InvalidOperationException($"<{_elements[_depth - 1]}> holds only text.");
 		}
 
-		if (_output is AttributeOutput styles)
+		if (_mode is AttributeOutput styles)
 		{
 			StartStyledElement(styles, name);
 			return;
@@ -452,7 +464,7 @@ public sealed class SvgWriter
 		where T : ISvgValue
 	{
 		int written;
-		if (_output is AttributeOutput styles)
+		if (_mode is AttributeOutput styles)
 		{
 			var room = styles.Elements.Room(Math.Max(length, 64));
 			while (!value.TryFormat(room, out written))
@@ -524,7 +536,7 @@ public sealed class SvgWriter
 			throw new ArgumentException("The image is not a data URI the sanitizer keeps, or an allowed remote URL.", nameof(href));
 		}
 
-		if (_output is AttributeOutput styles)
+		if (_mode is AttributeOutput styles)
 		{
 			WriteStyledImage(styles, href, width, height, transform);
 			return;
@@ -608,7 +620,7 @@ public sealed class SvgWriter
 			throw new InvalidOperationException("Text must be inside an element.");
 		}
 
-		if (_output is AttributeOutput styles)
+		if (_mode is AttributeOutput styles)
 		{
 			if (_depth == 1)
 			{
@@ -649,7 +661,7 @@ public sealed class SvgWriter
 			throw new InvalidOperationException("No element is open.");
 		}
 
-		if (_output is AttributeOutput styles)
+		if (_mode is AttributeOutput styles)
 		{
 			EndStyledElement(styles);
 			return;
@@ -668,21 +680,25 @@ public sealed class SvgWriter
 			Write(">"u8);
 		}
 
-		CloseCompact();
+		ElementClosed();
 	}
 
-	// The element at _depth has ended. At the root's end the held document goes to the render's output.
-	private void CloseCompact()
+	// The element at _depth has ended. At the root's end the held document goes to the render's output, and a writer of
+	// an IBufferWriter copies the document to it.
+	private void ElementClosed()
 	{
-		if (_compact is null)
+		if (_compact is not null)
 		{
-			return;
+			_compact.Close(_depth);
+			if (_depth == 0)
+			{
+				_compact.Finish();
+			}
 		}
 
-		_compact.Close(_depth);
-		if (_depth == 0)
+		if (_depth == 0 && _mode is DocumentCopy document)
 		{
-			_compact.Finish();
+			document.Copy();
 		}
 	}
 
@@ -698,7 +714,7 @@ public sealed class SvgWriter
 	{
 		ArgumentNullException.ThrowIfNull(rules);
 		CheckStyle();
-		if (_output is AttributeOutput styles)
+		if (_mode is AttributeOutput styles)
 		{
 			EndAttributeStyle(styles, [], rules);
 			return;
@@ -726,7 +742,7 @@ public sealed class SvgWriter
 		ArgumentNullException.ThrowIfNull(styles);
 		ArgumentNullException.ThrowIfNull(own);
 		CheckStyle();
-		if (_output is AttributeOutput attributes)
+		if (_mode is AttributeOutput attributes)
 		{
 			EndAttributeStyle(attributes, styles.CompiledRules, own);
 			return;
@@ -820,8 +836,8 @@ public sealed class SvgWriter
 		var holes = new List<int>();
 		AppendStyle(css, string.Empty, rules, holes);
 		var text = css.ToString();
-		var buffer = new ArrayBufferWriter<byte>(text.Length + 16);
-		var writer = new SvgWriter(buffer);
+		var buffer = new PooledBufferWriter(text.Length + 16);
+		var writer = new SvgWriter(buffer, scratch: null);
 		var offsets = new int[holes.Count];
 		var from = 0;
 		for (var i = 0; i < holes.Count; i++)
@@ -977,7 +993,7 @@ public sealed class SvgWriter
 			_compact.SetId(_depth - 1, value);
 		}
 
-		if (_output is AttributeOutput styles)
+		if (_mode is AttributeOutput styles)
 		{
 			if (name.Text == "marker-mid")
 			{
@@ -1006,7 +1022,7 @@ public sealed class SvgWriter
 		if (_startTagOpen)
 		{
 			_startTagOpen = false;
-			if (_output is AttributeOutput styles)
+			if (_mode is AttributeOutput styles)
 			{
 				WriteStyledStartTag(styles, _depth - 1, selfClosing: false);
 			}
@@ -1039,7 +1055,7 @@ public sealed class SvgWriter
 			{
 				_startTagOpen = false;
 				styles.RootWaiting = true;
-				styles.Target = styles.Waiting ??= new ArrayBufferWriter<byte>();
+				Retarget(styles, styles.Waiting ??= new PooledBufferWriter(0));
 			}
 		}
 		else
@@ -1115,7 +1131,7 @@ public sealed class SvgWriter
 
 		if (styles.RecordingDepth == depth)
 		{
-			styles.Target = styles.RecordingTarget!;
+			Retarget(styles, styles.RecordingTarget!);
 			styles.RecordingTarget = null;
 			styles.RecordingDepth = -1;
 		}
@@ -1139,7 +1155,7 @@ public sealed class SvgWriter
 			styles.SkipDepth = -1;
 		}
 
-		CloseCompact();
+		ElementClosed();
 	}
 
 	// Matches the element at depth against the rules and writes its start tag with the attributes the cascade gives. An
@@ -1198,7 +1214,7 @@ public sealed class SvgWriter
 			styles.Markers.TryAdd(marker.Id, marker);
 			styles.RecordingDepth = depth;
 			styles.RecordingTarget = styles.Target;
-			styles.Target = marker.Content;
+			Retarget(styles, marker.Content);
 			return;
 		}
 
@@ -1434,10 +1450,17 @@ public sealed class SvgWriter
 		}
 
 		styles.RootWaiting = false;
-		styles.Target = styles.Document;
+		Retarget(styles, styles.Document);
 		WriteStyledStartTag(styles, 0, selfClosing: false);
 		styles.Document.Write(styles.Waiting!.WrittenSpan);
-		styles.Waiting.Clear();
+		styles.Waiting.Reset();
+	}
+
+	// The attribute output writes to the document, to Waiting or to a marker's content.
+	private void Retarget(AttributeOutput styles, PooledBufferWriter target)
+	{
+		styles.Target = target;
+		_output = target;
 	}
 
 	private void WriteStyledImage(AttributeOutput styles, string href, double width, double height, string transform)
@@ -1473,43 +1496,18 @@ public sealed class SvgWriter
 		Write("\""u8);
 	}
 
-	// Native AOT has no profile to devirtualize the interface calls of an IBufferWriter, so a render's own buffer, the
-	// usual output, is called directly.
-	private void Write(ReadOnlySpan<byte> bytes)
-	{
-		if (_output is PooledBufferWriter pooled)
-		{
-			pooled.Write(bytes);
-		}
-		else
-		{
-			_output.Write(bytes);
-		}
-	}
+	private void Write(ReadOnlySpan<byte> bytes) => _output.Write(bytes);
 
 	// Names come from the allowlists, so every character is ASCII.
 	private void WriteAscii(string text)
 	{
-		var pooled = _output as PooledBufferWriter;
-		var span = pooled is not null ? pooled.GetSpan(text.Length) : _output.GetSpan(text.Length);
+		var span = _output.GetSpan(text.Length);
 		for (var i = 0; i < text.Length; i++)
 		{
 			span[i] = (byte)text[i];
 		}
 
-		Advance(pooled, text.Length);
-	}
-
-	private void Advance(PooledBufferWriter? pooled, int count)
-	{
-		if (pooled is not null)
-		{
-			pooled.Advance(count);
-		}
-		else
-		{
-			_output.Advance(count);
-		}
+		_output.Advance(text.Length);
 	}
 
 	private void WriteEscaped(ReadOnlySpan<char> text, SearchValues<char> escapes)
@@ -1523,9 +1521,9 @@ public sealed class SvgWriter
 				return;
 			}
 
-			if (_recording?.Holes is { } holes && text[at] == CssSelector.SvgId[0])
+			if (_mode is FragmentRecording recording && recording.Holes is not null && text[at] == CssSelector.SvgId[0])
 			{
-				holes.Add(_recording.Output.WrittenCount);
+				recording.Holes.Add(_output.WrittenCount);
 			}
 			else
 			{
@@ -1541,10 +1539,8 @@ public sealed class SvgWriter
 	{
 		if (!text.IsEmpty)
 		{
-			var pooled = _output as PooledBufferWriter;
-			var size = Encoding.UTF8.GetMaxByteCount(text.Length);
-			var span = pooled is not null ? pooled.GetSpan(size) : _output.GetSpan(size);
-			Advance(pooled, Encoding.UTF8.GetBytes(text, span));
+			var span = _output.GetSpan(Encoding.UTF8.GetMaxByteCount(text.Length));
+			_output.Advance(Encoding.UTF8.GetBytes(text, span));
 		}
 	}
 
@@ -1581,7 +1577,7 @@ public sealed class SvgWriter
 	// the elements, output names and marker ends by depth, the recorded markers, the ids named before any marker had
 	// them, and the depth of the filter whose content it skips. An SvgScratch keeps one for the next render, which
 	// reuses its elements, buffers and caches.
-	internal sealed class AttributeOutput : IBufferWriter<byte>
+	internal sealed class AttributeOutput : OutputMode
 	{
 		public readonly AttributeStyles Styles = new();
 		public readonly CssDocument Elements = new();
@@ -1592,9 +1588,9 @@ public sealed class SvgWriter
 		/// <summary>The recorded markers' own styles, which go back to <see cref="Elements"/> with the markers.</summary>
 		public readonly List<ComputedStyle> MarkerStyles = [];
 		public TextPlacement Text = null!;
-		public IBufferWriter<byte> Document = null!;
-		public IBufferWriter<byte> Target = null!;
-		public IBufferWriter<byte>? RecordingTarget;
+		public PooledBufferWriter Document = null!;
+		public PooledBufferWriter Target = null!;
+		public PooledBufferWriter? RecordingTarget;
 		public int RecordingDepth = -1;
 		public CssElement[] Nodes = new CssElement[16];
 		public string[] OutputNames = new string[16];
@@ -1604,7 +1600,7 @@ public sealed class SvgWriter
 		public bool HoldsText;
 		public int ClipCount;
 		public bool RootWaiting;
-		public ArrayBufferWriter<byte>? Waiting;
+		public PooledBufferWriter? Waiting;
 
 		private readonly List<RecordedMarker> _recorded = [];
 		private int _recordedUsed;
@@ -1642,7 +1638,7 @@ public sealed class SvgWriter
 		}
 
 		/// <summary>Starts a document written to <paramref name="document"/>.</summary>
-		public void Start(IBufferWriter<byte> document, TextPlacement text)
+		public void Start(PooledBufferWriter document, TextPlacement text)
 		{
 			Document = document;
 			Target = document;
@@ -1654,7 +1650,7 @@ public sealed class SvgWriter
 			HoldsText = false;
 			ClipCount = 0;
 			RootWaiting = false;
-			Waiting?.Clear();
+			Waiting?.Reset();
 			Resolved.Clear();
 			Elements.Clear();
 			ClearMarkers();
@@ -1687,22 +1683,25 @@ public sealed class SvgWriter
 			Elements.Clear();
 			Array.Clear(Nodes);
 			Array.Clear(Uses);
-			Waiting?.Clear();
+			Waiting?.Reset();
 		}
-
-		public void Advance(int count) => Target.Advance(count);
-
-		public Memory<byte> GetMemory(int sizeHint = 0) => Target.GetMemory(sizeHint);
-
-		public Span<byte> GetSpan(int sizeHint = 0) => Target.GetSpan(sizeHint);
 	}
 
-	// What RecordFragment writes to, and, once the fragment's elements start, the places of the SVG id marks in it.
-	private sealed class FragmentRecording(ArrayBufferWriter<byte> output)
+	/// <summary>What a writer does besides writing to its buffer, in one of the modes that derive from it.</summary>
+	internal abstract class OutputMode
 	{
-		public ArrayBufferWriter<byte> Output { get; } = output;
+	}
 
+	// Once the elements of RecordFragment's fragment start, the places of the SVG id marks in the writer's buffer.
+	private sealed class FragmentRecording : OutputMode
+	{
 		public List<int>? Holes { get; set; }
+	}
+
+	// What copies a writer's document to the IBufferWriter it was made with, and empties its buffer, when the root ends.
+	private sealed class DocumentCopy(Action copy) : OutputMode
+	{
+		public Action Copy { get; } = copy;
 	}
 
 	// The markers an element names, its ends, and what its markers take from it and from its parent.

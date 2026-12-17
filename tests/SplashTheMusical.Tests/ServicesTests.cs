@@ -175,12 +175,15 @@ public class ServicesTests
 	}
 
 	[VerifyTest]
-	public void TheCoreProjectReferencesOnlyTheDependencyInjectionAbstractions()
+	public void TheCoreProjectDependsOnlyOnTheDependencyInjectionAbstractions()
 	{
 		var project = File.ReadAllLines(Path.Combine(Repository(), "src", "SplashTheMusical", "SplashTheMusical.csproj"));
 
 		project.Where(line => line.Contains("PackageReference", StringComparison.Ordinal)).Select(line => line.Trim())
-			.Should().Equal(["<PackageReference Include=\"Microsoft.Extensions.DependencyInjection.Abstractions\" />"]);
+			.Should().Equal([
+				"<PackageReference Include=\"Microsoft.Extensions.DependencyInjection.Abstractions\" />",
+				"<PackageReference Include=\"InauguralSwim.Annotations\" PrivateAssets=\"all\" />",
+			]);
 	}
 
 	private static void AssertBoxIsMeasuredBy(ServiceProvider provider, FixedMeasurer measurer)

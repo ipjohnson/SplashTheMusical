@@ -819,7 +819,8 @@ The paired run here is JIT only. CI's `benchmarks` job runs the same program und
 
 ### A render to a buffer
 
-`Mermaid.RenderSvg(document, IBufferWriter<byte>)` returns no string. Its bytes are the "render to a buffer" column
+`Mermaid.RenderSvg(document, IBufferWriter<byte>)` returns no string. It draws into the render's own buffer, as the
+string overload does, and writes the buffer to the destination once. Its bytes are the "render to a buffer" column
 above with the parse taken out: the string a render returns is two bytes per character of the SVG, 20 KB of er-small's
 41 KB and 107 KB of flowchart-large's 435 KB. Mermaider's `render` row returns a string, so the string overload is the
 one held to it. A host that writes the SVG to a stream or a response saves the string's bytes and the time to decode it.

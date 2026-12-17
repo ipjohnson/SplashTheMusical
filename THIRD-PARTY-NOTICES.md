@@ -1289,7 +1289,8 @@ SOFTWARE.
 builds its command and runs `swim check`, in the way of that repository's `tests/stm/run.sh`, which it follows.
 `tools/swim/run.sh` builds DeathRattleDazzle's probe with `swim build`, type-checks its TypeScript, runs it on each
 target and compares the lines with .NET's, following that repository's `tests/rrk/run.sh`. The mains of
-`tools/swim/death-rattle-dazzle` follow its `tests/rrk/main`.
+`tools/swim/death-rattle-dazzle` follow its `tests/rrk/main`. `src/SplashTheMusical` compiles the source file of its
+package InauguralSwim.Annotations, the internal attribute classes of `[DotNetOnly]` and the other escape hatches.
 
 ```
 MIT License
