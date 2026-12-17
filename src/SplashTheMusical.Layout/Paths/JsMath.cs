@@ -48,8 +48,9 @@ internal static partial class JsMath
 
 		var sum = 0.0;
 		var compensation = 0.0;
-		foreach (var value in (ReadOnlySpan<double>)[a, b])
+		for (var i = 0; i < 2; i++)
 		{
+			var value = i == 0 ? a : b;
 			var n = value / max;
 			var summand = n * n - compensation;
 			var preliminary = sum + summand;

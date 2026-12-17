@@ -23,6 +23,8 @@ internal static partial class JsMath
 	private const double HalfPi2 = -1.4973849048591698e-33;
 	private const double HalfPi3 = 5.562271104316826e-50;
 
+	private static ReadOnlySpan<double> HalfPiParts => [HalfPi0, HalfPi1, HalfPi2, HalfPi3];
+
 	// 1/k! as double-double pairs, the high and the low part, for k from 0 to 30.
 	private static ReadOnlySpan<double> InverseFactorials =>
 	[
@@ -118,8 +120,7 @@ internal static partial class JsMath
 
 		Span<double> expansion = stackalloc double[9];
 		var length = Grow(expansion, 0, x);
-		Span<double> parts = [HalfPi0, HalfPi1, HalfPi2, HalfPi3];
-		foreach (var part in parts)
+		foreach (var part in HalfPiParts)
 		{
 			var product = -n * part;
 			length = Grow(expansion, length, product);
