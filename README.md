@@ -34,6 +34,7 @@ dotnet add package SplashTheMusical --prerelease
 | `SplashTheMusical` | The core: parsers, writers, config, themes and renderers. It references `SplashTheMusical.Layout`, so a host gets it by installing the core. | MIT |
 | `SplashTheMusical.Layout` | The graph layout engines, such as the dagre port, and `IElkLayoutEngine`, through which STM lays out `elk`. | MIT |
 | `SplashTheMusical.Layout.Sugiyama` | The layout `sugiyama`, which a host registers itself. | MIT |
+| `SplashTheMusical.Raster` | `RasterImage.Png`, which draws a render of the attribute output as a PNG with SkiaSharp, with no browser. [docs/raster.md](docs/raster.md) describes it. | MIT |
 
 ## Render
 

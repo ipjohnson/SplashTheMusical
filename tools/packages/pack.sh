@@ -14,7 +14,7 @@ dotnet pack SplashTheMusical.slnx -c Release -warnaserror -o "$packages"
 
 # The packages release.yml publishes, all MIT, and no other.
 version=$(dotnet msbuild src/SplashTheMusical/SplashTheMusical.csproj -getProperty:Version)
-expected="SplashTheMusical SplashTheMusical.Layout SplashTheMusical.Layout.Sugiyama"
+expected="SplashTheMusical SplashTheMusical.Layout SplashTheMusical.Layout.Sugiyama SplashTheMusical.Raster"
 for id in $expected; do
 	if [ ! -f "$packages/$id.$version.nupkg" ]; then
 		echo "dotnet pack wrote no $id.$version.nupkg." >&2
@@ -25,6 +25,16 @@ for id in $expected; do
 		exit 1
 	fi
 done
+# The raster package reads the core's internals, so it depends on the core of its own version alone.
+if ! unzip -p "$packages/SplashTheMusical.Raster.$version.nupkg" SplashTheMusical.Raster.nuspec | grep -qF "<dependency id=\"SplashTheMusical\" version=\"[$version]\""; then
+	echo "SplashTheMusical.Raster.$version.nupkg does not depend on SplashTheMusical [$version] exactly." >&2
+	exit 1
+fi
+# It ships no font: Liberation Sans is under the SIL Open Font License, and every package is MIT.
+if unzip -Z1 "$packages/SplashTheMusical.Raster.$version.nupkg" | grep -qiE '\.(ttf|otf|woff2?)$'; then
+	echo "SplashTheMusical.Raster.$version.nupkg holds a font file." >&2
+	exit 1
+fi
 written=$(cd "$packages" && ls -- *.nupkg | sed "s/\.$version\.nupkg\$//" | sort | tr '\n' ' ')
 if [ "$written" != "$(tr ' ' '\n' <<< "$expected" | sort | tr '\n' ' ')" ]; then
 	echo "dotnet pack wrote $written, not exactly $expected." >&2
