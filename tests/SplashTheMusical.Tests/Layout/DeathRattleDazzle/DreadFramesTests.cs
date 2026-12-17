@@ -11,8 +11,9 @@ namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 /// <summary>
 /// The frames <see cref="DreadLayout"/> draws for groups at every depth: every group of graphs made by hand and of random
 /// graphs with groups up to four deep has a frame that <see cref="DreadGate"/>'s frame rules pass, a frame inside a
-/// frame keeps its parent's padding and title, and a group with no member is as big as its title. On random graphs a
-/// trace may pass a frame whose group holds neither of its ends, which the hand graphs do not.
+/// frame keeps its parent's padding and title, and a group with no member is as big as its title. No trace passes a
+/// frame whose group holds neither of its ends, but on a graph that <see cref="DreadFrameOracle"/> finds no order of its
+/// ranks for, such as three groups on the same ranks with an edge between each pair.
 /// </summary>
 public class DreadFramesTests
 {
@@ -207,10 +208,9 @@ public class DreadFramesTests
 	}
 
 	/// <summary>
-	/// Every frame rule but one holds on random graphs. A trace may still pass a frame whose group holds neither of its
-	/// ends, because a band covers each channel between two ranks it spans, so the trace between two groups on either
-	/// side of it crosses it, and no order avoids that when three groups on the same ranks are joined in pairs. The
-	/// research code's outermost bands do the same, and a later step of ipjohnson/SplashTheMusical#824 takes it on.
+	/// Every frame rule holds on random graphs. A trace passes a frame whose group holds neither of its ends only on a
+	/// graph whose ranks have no order that keeps every trace out of such frames, which
+	/// <see cref="DreadFrameOracle"/> finds by trying them all.
 	/// </summary>
 	[VerifyTest]
 	public void RandomGraphsWithGroupsUpToFourDeepPassTheFrameRules() =>
@@ -220,9 +220,14 @@ public class DreadFramesTests
 			var used = new DreadScratch();
 			DreadLayout.Run(NestedGraph(31 - nodes, 3 - direction, 1 - compaction / 2.0, seed ^ 1), used, new DreadOptions());
 
-			var result = DreadLayout.Run(input, new DreadScratch(), new DreadOptions());
+			var scratch = new DreadScratch();
+			var result = DreadLayout.Run(input, scratch, new DreadOptions());
 			var gate = DreadGate.Measure(input, result);
 			var whole = DreadLayeredTests.Whole(input, result);
+			if (gate.TracesThroughFrames > 0)
+			{
+				DreadFrameOracle.Avoidable(scratch).Should().Be(false, $"{gate}");
+			}
 
 			gate.NodesOutsideFrames.Should().Be(0, $"{gate}");
 			gate.ForeignNodesInFrames.Should().Be(0, $"{gate}");
@@ -234,6 +239,164 @@ public class DreadFramesTests
 			gate.SlantedSegments.Should().Be(0, $"{gate}");
 			LineAssert.Equal(DreadLayeredTests.Whole(input, DreadLayout.Run(input, used, new DreadOptions())).Split('\n'), whole.Split('\n'));
 		});
+
+	/// <summary>
+	/// The exception to the rule that a trace enters a frame only when the frame's group holds one of its ends. Three
+	/// groups lie on the same two ranks with an edge between each pair, so whichever group lies in the middle, the edge
+	/// between the other two passes its frame, and no order of the ranks avoids it.
+	/// </summary>
+	[VerifyTest]
+	[Row(0)]
+	[Row(1)]
+	[Row(2)]
+	[Row(3)]
+	public void ThreeGroupsOnTheSameRanksJoinedInPairsPutOneTraceThroughAFrame(int direction)
+	{
+		var input = Triangle((DreadDirection)direction);
+		var scratch = new DreadScratch();
+
+		var gate = DreadGate.Measure(input, DreadLayout.Run(input, scratch, new DreadOptions()));
+
+		gate.EdgesThroughFrames.Should().Be(1, $"{gate}");
+		DreadFrameOracle.Avoidable(scratch).Should().Be(false);
+		scratch.SidesCut.Should().BeTrue();
+		gate.ToString().Should().Be(Clean.Replace("traces through frames 0", $"traces through frames {gate.TracesThroughFrames}", StringComparison.Ordinal));
+	}
+
+	/// <summary>
+	/// Three groups on two ranks whose keys put the third between the two that an edge joins: the research code's order
+	/// passes the third's frame, and the group order puts the joined groups side by side.
+	/// </summary>
+	[VerifyTest]
+	[Row(0)]
+	[Row(2)]
+	public void TheGroupOrderPutsTwoJoinedGroupsSideBySide(int direction)
+	{
+		var input = Keyed((DreadDirection)direction);
+
+		var research = DreadGate.Measure(input, DreadLayout.Run(input, new DreadScratch(), new DreadOptions { ClearFrames = false }));
+		var scratch = new DreadScratch();
+		var gate = DreadGate.Measure(input, DreadLayout.Run(input, scratch, new DreadOptions()));
+
+		research.TracesThroughFrames.Should().BeGreaterThan(0);
+		gate.ToString().Should().Be(Clean);
+		scratch.ClearFrames.Should().BeTrue();
+		scratch.SideOrders.Should().Be(0);
+	}
+
+	/// <summary>
+	/// Random graphs of the seeds named, whose research drawing passes a foreign frame, each by the way the engine
+	/// clears it: the sides alone, the sides after a second order of the groups, an edge that parts from a shared dummy
+	/// in a foreign group, and the cuts for a graph no order clears, which pass fewer frames than the research code.
+	/// </summary>
+	[VerifyTest]
+	[Row(1645, "clauses")]
+	[Row(1360, "orders")]
+	[Row(1046, "parting")]
+	[Row(514, "cut")]
+	public void EachWayOfClearingFramesTakesItsGraph(int seed, string way)
+	{
+		var input = Seeded(seed);
+
+		var research = DreadGate.Measure(input, DreadLayout.Run(input, new DreadScratch(), new DreadOptions { ClearFrames = false }));
+		var scratch = new DreadScratch();
+		var gate = DreadGate.Measure(input, DreadLayout.Run(input, scratch, new DreadOptions()));
+
+		research.TracesThroughFrames.Should().BeGreaterThan(0);
+		scratch.ClearFrames.Should().BeTrue();
+		scratch.SidesCut.Should().Be(way == "cut");
+		(scratch.SideOrders > 0).Should().Be(way == "orders" || way == "cut");
+		(scratch.Unfit > 0).Should().Be(way == "parting");
+		if (way == "cut")
+		{
+			DreadFrameOracle.Avoidable(scratch).Should().Be(false);
+			gate.TracesThroughFrames.Should().BeLessThan(research.TracesThroughFrames);
+		}
+		else
+		{
+			gate.TracesThroughFrames.Should().Be(0, $"{gate}");
+		}
+	}
+
+	/// <summary>A graph whose research drawing passes no foreign frame keeps that drawing, and its stages run once.</summary>
+	[VerifyTest]
+	[Row("nested", 0)]
+	[Row("siblings", 2)]
+	public void AGraphWhoseResearchDrawingPassesNoFrameKeepsIt(string name, int direction)
+	{
+		var input = Hand(name, (DreadDirection)direction);
+		var scratch = new DreadScratch();
+
+		var cleared = DreadFixtureTests.Hash(DreadLayout.Run(input, scratch, new DreadOptions()));
+		var research = DreadFixtureTests.Hash(DreadLayout.Run(input, new DreadScratch(), new DreadOptions { ClearFrames = false }));
+
+		cleared.Should().Be(research);
+		scratch.ClearFrames.Should().BeFalse();
+	}
+
+	/// <summary>
+	/// When the sides' work runs out, each item keeps the side of its key and the cuts do not run, and the layout still
+	/// ends with a drawing that every other rule passes.
+	/// </summary>
+	[VerifyTest]
+	public void SidesWhoseWorkRunsOutKeepTheSidesOfTheirKeys()
+	{
+		var input = Seeded(1645);
+		var scratch = new DreadScratch();
+
+		var gate = DreadGate.Measure(input, DreadLayout.Run(input, scratch, new DreadOptions { SideWorkLimit = 0 }));
+
+		scratch.ClearFrames.Should().BeTrue();
+		scratch.SidesCut.Should().BeTrue();
+		Array.IndexOf(scratch.SidesMoved, true, 0, scratch.BandCount + 1).Should().Be(-1);
+		gate.ToString().Should().Be(Clean.Replace("traces through frames 0", $"traces through frames {gate.TracesThroughFrames}", StringComparison.Ordinal));
+	}
+
+	/// <summary>
+	/// Eight groups on two ranks, the first joined to each of the others, which no order clears, have more orders than
+	/// the engine tries, so it tries none and places the sides by the cuts, and the group order moves one group at a time.
+	/// </summary>
+	[VerifyTest]
+	public void GroupsWithTooManyOrdersGoToTheCuts()
+	{
+		var input = new DreadInput(16, 15, 8, 0, 0);
+		for (var g = 0; g < 8; g++)
+		{
+			input.GroupPadding[g] = 8;
+			input.GroupTitleWidth[g] = 40;
+			input.GroupTitleHeight[g] = 16;
+			input.NodeGroup[2 * g] = g;
+			input.NodeGroup[2 * g + 1] = g;
+			(input.EdgeSource[g], input.EdgeTarget[g]) = (2 * g, 2 * g + 1);
+		}
+
+		for (var v = 0; v < 16; v++)
+		{
+			input.NodeWidth[v] = 50;
+			input.NodeHeight[v] = 30;
+		}
+
+		for (var g = 1; g < 8; g++)
+		{
+			(input.EdgeSource[7 + g], input.EdgeTarget[7 + g]) = (0, 2 * g + 1);
+		}
+
+		var scratch = new DreadScratch();
+		var gate = DreadGate.Measure(input, DreadLayout.Run(input, scratch, new DreadOptions()));
+
+		scratch.SideOrders.Should().Be(0);
+		scratch.SidesCut.Should().BeTrue();
+		DreadFrameOracle.Avoidable(scratch).Should().Be(false);
+		gate.ToString().Should().Be(Clean.Replace("traces through frames 0", $"traces through frames {gate.TracesThroughFrames}", StringComparison.Ordinal));
+	}
+
+	[VerifyTest]
+	public void ANegativeSideWorkLimitIsRefused()
+	{
+		var input = Hand("nested", DreadDirection.TopToBottom);
+
+		Throws<ArgumentException>(() => DreadLayout.Run(input, new DreadScratch(), new DreadOptions { SideWorkLimit = -1 }));
+	}
 
 	/// <summary>
 	/// Writes the two graphs made by hand, top to bottom and left to right, as SVG to .artifacts/death-rattle-dazzle
@@ -255,6 +418,35 @@ public class DreadFramesTests
 			var folder = Path.Combine(Repository.Root(), ".artifacts", "death-rattle-dazzle");
 			Directory.CreateDirectory(folder);
 			File.WriteAllText(Path.Combine(folder, $"{name}-{(DreadDirection)direction}.svg"), svg);
+		}
+	}
+
+	/// <summary>
+	/// Writes a flowchart of the corpus as the research code's order draws it and as the engine draws it with frames kept
+	/// clear, as SVG to .artifacts/death-rattle-dazzle when <c>STM_DREAD_PICTURES=1</c>, and checks that the research
+	/// drawing passes a foreign frame and the engine's does not.
+	/// </summary>
+	[VerifyTest]
+	[Row("docs-flowchart-099")]
+	[Row("gh-yahorbarkouski-semantic-mermaid-1")]
+	public void APictureOfAFlowchartBeforeAndAfterIsAnSvg(string name)
+	{
+		var specs = DreadFixtureTests.Graphs(File.ReadAllText(Path.Combine(Repository.Root(), "tests", "SplashTheMusical.Tests", "Fixtures", "DeathRattleDazzle", "graphs.txt")));
+		var input = DreadOrderTests.Parse(specs.Find(spec => spec.StartsWith($"graph {name} |", StringComparison.Ordinal)) ?? throw new ArgumentException(name)).Input;
+		var before = DreadLayout.Run(input, new DreadScratch(), new DreadOptions { ClearFrames = false });
+		var beforeSvg = Picture(input, before);
+		var beforeGate = DreadGate.Measure(input, before);
+		var after = DreadLayout.Run(input, new DreadScratch(), new DreadOptions());
+		var afterSvg = Picture(input, after);
+
+		beforeGate.TracesThroughFrames.Should().BeGreaterThan(0);
+		DreadGate.Measure(input, after).ToString().Should().Be(Clean);
+		if (Environment.GetEnvironmentVariable(PicturesVariable) is { Length: > 0 })
+		{
+			var folder = Path.Combine(Repository.Root(), ".artifacts", "death-rattle-dazzle");
+			Directory.CreateDirectory(folder);
+			File.WriteAllText(Path.Combine(folder, $"{name}-before.svg"), beforeSvg);
+			File.WriteAllText(Path.Combine(folder, $"{name}-after.svg"), afterSvg);
 		}
 	}
 
@@ -312,6 +504,77 @@ public class DreadFramesTests
 			}
 		}
 
+		input.Validate();
+		return input;
+	}
+
+	/// <summary>The random graph of <see cref="NestedGraph"/> whose size, direction and compaction come from <paramref name="seed"/> too.</summary>
+	internal static DreadInput Seeded(int seed)
+	{
+		var random = new Random(seed);
+		var count = 1 + random.Next(30);
+		var direction = random.Next(4);
+		return NestedGraph(count, direction, random.Next(3) / 2.0, seed);
+	}
+
+	/// <summary>
+	/// Three groups of two nodes on two ranks, each node of the first rank joined to the node of its group below, and an
+	/// edge from the first group to each other and from the second to the third.
+	/// </summary>
+	internal static DreadInput Triangle(DreadDirection direction)
+	{
+		var input = new DreadInput(6, 6, 3, 0, 0) { Direction = direction };
+		for (var g = 0; g < 3; g++)
+		{
+			input.GroupPadding[g] = 8;
+			input.GroupTitleWidth[g] = 50;
+			input.GroupTitleHeight[g] = 16;
+			input.NodeGroup[2 * g] = g;
+			input.NodeGroup[2 * g + 1] = g;
+			input.EdgeSource[g] = 2 * g;
+			input.EdgeTarget[g] = 2 * g + 1;
+		}
+
+		for (var v = 0; v < 6; v++)
+		{
+			input.NodeWidth[v] = 60;
+			input.NodeHeight[v] = 30;
+		}
+
+		(input.EdgeSource[3], input.EdgeTarget[3]) = (0, 3);
+		(input.EdgeSource[4], input.EdgeTarget[4]) = (2, 5);
+		(input.EdgeSource[5], input.EdgeTarget[5]) = (0, 5);
+		input.Validate();
+		return input;
+	}
+
+	/// <summary>
+	/// Three groups of two nodes on two ranks, declared so the order of their keys is the third, the second and the
+	/// first, with an edge from the first group to the third.
+	/// </summary>
+	internal static DreadInput Keyed(DreadDirection direction)
+	{
+		var input = new DreadInput(6, 4, 3, 0, 0) { Direction = direction };
+		int[] declared = [50, 60, 20, 25, 0, 5];
+		for (var g = 0; g < 3; g++)
+		{
+			input.GroupPadding[g] = 8;
+			input.GroupTitleWidth[g] = 50;
+			input.GroupTitleHeight[g] = 16;
+			input.NodeGroup[2 * g] = g;
+			input.NodeGroup[2 * g + 1] = g;
+			input.EdgeSource[g] = 2 * g;
+			input.EdgeTarget[g] = 2 * g + 1;
+		}
+
+		for (var v = 0; v < 6; v++)
+		{
+			input.NodeWidth[v] = 60;
+			input.NodeHeight[v] = 30;
+			input.NodeDeclared[v] = declared[v];
+		}
+
+		(input.EdgeSource[3], input.EdgeTarget[3]) = (0, 5);
 		input.Validate();
 		return input;
 	}

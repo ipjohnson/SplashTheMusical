@@ -8,7 +8,8 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// <remarks>
 /// <para>
 /// It is the cost of <c>LayeredLayout.Layout</c> in the research code of ipjohnson/SplashTheMusical#824, and its terms
-/// and weights are the research code's own. Counting crossings between neighbouring ranks is the measure of the layered
+/// and weights are the research code's own, but for the charge of <see cref="Foreign"/> for a segment that passes a band
+/// that holds neither end of its edge, which is our own and counts only when frames are kept clear. Counting crossings between neighbouring ranks is the measure of the layered
 /// method of Sugiyama, Tagawa and Toda, "Methods for visual understanding of hierarchical system structures", 1981. A
 /// channel of more than 48 segments is counted as the inversions of its far ends once the segments are ordered by their
 /// near ends, with a binary indexed tree, after Barth, Jünger and Mutzel, "Simple and efficient bilayer cross
@@ -28,6 +29,12 @@ internal static class DreadCost
 {
 	/// <summary>The most segments a channel has for its crossings to be counted pair by pair.</summary>
 	private const int PairwiseSegments = 48;
+
+	/// <summary>
+	/// The charge for one segment that passes a band that holds neither end of its edge, above any count of crossings a
+	/// real diagram has, and below <see cref="Bands"/>' charge.
+	/// </summary>
+	public const double ForeignCharge = 1e6;
 
 	/// <summary>Flattens every rank, and gives the cost of the order with each channel's cost in <see cref="DreadScratch.ChannelCost"/>.</summary>
 	public static double Full(DreadScratch scratch)
@@ -85,7 +92,7 @@ internal static class DreadCost
 				}
 			}
 
-			return cost;
+			return cost + Foreign(scratch, r);
 		}
 
 		scratch.Compared += count * 12L;
@@ -155,8 +162,140 @@ internal static class DreadCost
 			begin = end;
 		}
 
-		return 0.02 * closeness + crossings;
+		return 0.02 * closeness + crossings + Foreign(scratch, r);
 	}
+
+	/// <summary>
+	/// The charge for the segments of the channel between rank <paramref name="r"/> and the next that pass a foreign
+	/// band: a band that spans both ranks, holds neither end of the segment's edge, and has the segment's two ends on
+	/// its two sides.
+	/// </summary>
+	public static double Foreign(DreadScratch scratch, int r) => scratch.ClearFrames ? ChannelPasses(scratch, r) * ForeignCharge : 0;
+
+	/// <summary>
+	/// The segments of every channel that pass a foreign band, and the edges the item stage found joined onto a dummy
+	/// in a foreign band, whether or not frames are kept clear.
+	/// </summary>
+	public static int Passes(DreadScratch scratch)
+	{
+		var passes = scratch.Unfit;
+		for (var r = 0; r + 1 < scratch.RankCount; r++)
+		{
+			passes += ChannelPasses(scratch, r);
+		}
+
+		return passes;
+	}
+
+	/// <summary>The segments of the channel between rank <paramref name="r"/> and the next that pass a foreign band.</summary>
+	private static int ChannelPasses(DreadScratch scratch, int r)
+	{
+		var bands = scratch.BandCount;
+		var segments = scratch.RankSegments;
+		var passes = 0;
+		for (var x = scratch.RankSegmentStart[r]; x < scratch.RankSegmentStart[r + 1]; x++)
+		{
+			var s = segments[x];
+			var e = scratch.SegmentEdge[s];
+			for (var b = 0; b < bands; b++)
+			{
+				scratch.Check.Tick();
+				if (scratch.BandFirst[b] <= r && scratch.BandLast[b] > r && Side(scratch, scratch.SegmentFrom[s], r, b) != Side(scratch, scratch.SegmentTo[s], r + 1, b)
+					&& IsForeign(scratch, b, e))
+				{
+					passes++;
+				}
+			}
+		}
+
+		return passes;
+	}
+
+	/// <summary>
+	/// The change in <see cref="Foreign"/> when the neighbouring blocks of rank <paramref name="r"/> whose items are the
+	/// first <paramref name="uppers"/> of <paramref name="upper"/> and the first <paramref name="lowers"/> of
+	/// <paramref name="lower"/>, in that order, trade places. Each item of one block passes every band of the other.
+	/// </summary>
+	public static double ForeignSwap(DreadScratch scratch, int[] upper, int uppers, int[] lower, int lowers, int r) =>
+		Crossed(scratch, upper, uppers, lower, lowers, r, -1) + Crossed(scratch, lower, lowers, upper, uppers, r, 1);
+
+	/// <summary>Whether band <paramref name="b"/> holds neither end of edge <paramref name="e"/>.</summary>
+	public static bool IsForeign(DreadScratch scratch, int b, int e) =>
+		!Holds(scratch, b, scratch.NodeBand[scratch.EdgeTail[e]]) && !Holds(scratch, b, scratch.NodeBand[scratch.EdgeHead[e]]);
+
+	/// <summary>Whether band <paramref name="b"/> is band <paramref name="inner"/> or holds it at any depth.</summary>
+	public static bool Holds(DreadScratch scratch, int b, int inner)
+	{
+		for (var x = inner; x >= 0; x = scratch.BandParent[x])
+		{
+			scratch.Check.Tick();
+			if (x == b)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/// <summary>
+	/// Which side of band <paramref name="b"/> item <paramref name="item"/> of rank <paramref name="r"/> lies on: -1
+	/// before its top border, 1 after its bottom border, and 0 inside.
+	/// </summary>
+	public static int Side(DreadScratch scratch, int item, int r, int b)
+	{
+		var slot = r * scratch.BandCount + b;
+		var place = scratch.ItemPlace[item];
+		return place < scratch.ItemPlace[scratch.BorderTop[slot]] ? -1 : place > scratch.ItemPlace[scratch.BorderBottom[slot]] ? 1 : 0;
+	}
+
+	/// <summary>
+	/// The change in the foreign charge when each item of <paramref name="movers"/> passes each band of
+	/// <paramref name="passed"/>, from its side <paramref name="from"/> to the other.
+	/// </summary>
+	private static double Crossed(DreadScratch scratch, int[] movers, int moverCount, int[] passed, int passedCount, int r, int from)
+	{
+		var delta = 0.0;
+		for (var p = 0; p < passedCount; p++)
+		{
+			var top = passed[p];
+			if (scratch.ItemKind[top] != DreadItemKind.Top)
+			{
+				continue;
+			}
+
+			var b = scratch.ItemBand[top];
+			for (var x = 0; x < moverCount; x++)
+			{
+				var a = movers[x];
+				for (var o = scratch.ItemOutStart[a]; o < scratch.ItemOutStart[a + 1]; o++)
+				{
+					var s = scratch.ItemOut[o];
+					if (scratch.BandLast[b] > r && IsForeign(scratch, b, scratch.SegmentEdge[s]))
+					{
+						delta += Change(Side(scratch, scratch.SegmentTo[s], r + 1, b), from);
+					}
+				}
+
+				for (var i = scratch.ItemInStart[a]; i < scratch.ItemInStart[a + 1]; i++)
+				{
+					var s = scratch.ItemIn[i];
+					if (scratch.BandFirst[b] < r && IsForeign(scratch, b, scratch.SegmentEdge[s]))
+					{
+						delta += Change(Side(scratch, scratch.SegmentFrom[s], r - 1, b), from);
+					}
+				}
+			}
+		}
+
+		return delta;
+	}
+
+	/// <summary>
+	/// The change in the charge of a segment whose far end lies on side <paramref name="far"/> of a band when its near end
+	/// moves from side <paramref name="from"/> of the band to the other.
+	/// </summary>
+	private static double Change(int far, int from) => far == from ? ForeignCharge : far == -from ? -ForeignCharge : 0;
 
 	/// <summary>The charge for every two bands that swap sides between two ranks they both span.</summary>
 	public static double Bands(DreadScratch scratch)

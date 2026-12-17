@@ -96,7 +96,7 @@ docs-flowchart-095 b1c034b853cc3c8d b1c034b853cc3c8d b1c034b853cc3c8d
 docs-flowchart-096 b1c034b853cc3c8d b1c034b853cc3c8d b1c034b853cc3c8d
 docs-flowchart-097 e09c7cfa299d713d e09c7cfa299d713d e09c7cfa299d713d
 docs-flowchart-098 db91dfb960ff6465 db91dfb960ff6465 db91dfb960ff6465
-docs-flowchart-099 6a7fdf8174bb582f 6a7fdf8174bb582f 6a7fdf8174bb582f
+docs-flowchart-099 e330df8174bb582f e330df8174bb582f e330df8174bb582f
 docs-flowchart-100 3f2a39b9ff607e27 3f2a39b9ff607e27 3f2a39b9ff607e27
 docs-flowchart-104 bc078d1ca2b90acd bc078d1ca2b90acd bc078d1ca2b90acd
 docs-flowchart-105 b4d570ef11f50071 b4d570ef11f50071 b4d570ef11f50071
@@ -150,7 +150,7 @@ e2e-flowchart-nightly-check-dagre-6088-4-should-handle-diamond-shape-intersectio
 e2e-flowchart-nightly-check-dagre-6088-5-should-handle-diamond-shape-intersections 862a991c8e5ca66d 862a991c8e5ca66d 862a991c8e5ca66d
 e2e-flowchart-nightly-check-dagre-6088-6-should-handle-diamond-shape-intersections 4350c885e76ecb37 4350c885e76ecb37 4350c885e76ecb37
 e2e-flowchart-nightly-check-dagre-61-dagre-fontawesome-icons-in-edge-labels af7c9a165b574577 af7c9a165b574577 af7c9a165b574577
-e2e-flowchart-nightly-check-dagre-62-dagre-should-render-styled-subgraphs 12d3d7745543641d 19bfd3aa3d2d53ad 19bfd3aa3d2d53ad
+e2e-flowchart-nightly-check-dagre-62-dagre-should-render-styled-subgraphs 12d3d7745543641d 35d2ceff40b2006d 35d2ceff40b2006d
 e2e-flowchart-nightly-check-dagre-65-dagre-text-color-from-classes 8ddabd1ca2b90acd 8ddabd1ca2b90acd 8ddabd1ca2b90acd
 e2e-flowchart-nightly-check-dagre-6647-dagre-should-keep-node-order-when-using-dagre-layout-unless-it-would-add-crossings fbf432180588e6ad fbf432180588e6ad fbf432180588e6ad
 e2e-flowchart-nightly-check-dagre-7213-should-render-dagre-edges-with-right-angles-not-curves 29f02d90f725c8c5 29f02d90f725c8c5 29f02d90f725c8c5
@@ -182,7 +182,7 @@ e2e-flowchart-nightly-check-handdrawn-apply-default-class-to-all-nodes-which-do-
 e2e-flowchart-nightly-check-handdrawn-chaining-of-nodes e039276f7211a550 e039276f7211a550 e039276f7211a550
 e2e-flowchart-nightly-check-handdrawn-fontawesome-icons-in-edge-labels 6e80edbbae157c72 6e80edbbae157c72 6e80edbbae157c72
 e2e-flowchart-nightly-check-handdrawn-fontawesome-icons-in-edge-labels-2 5c9c16531cd8ff1c 5c9c16531cd8ff1c 5c9c16531cd8ff1c
-e2e-flowchart-nightly-check-handdrawn-fontawesome-icons-in-edge-labels-3 ff2057d08372d727 54b5024c56fd3efd 54b5024c56fd3efd
+e2e-flowchart-nightly-check-handdrawn-fontawesome-icons-in-edge-labels-3 ff2057d08372d727 ae2442b114493dc7 ae2442b114493dc7
 e2e-flowchart-nightly-check-handdrawn-handle-link-click-events-link-anchor-mailto-other-protocol-script bc8e5d92c7eb97b0 bc8e5d92c7eb97b0 bc8e5d92c7eb97b0
 e2e-flowchart-nightly-check-handdrawn-handle-styling-for-all-node-shapes 2fd27806f39a952f 2fd27806f39a952f 2fd27806f39a952f
 e2e-flowchart-nightly-check-handdrawn-handle-styling-with-style-expressions 065d6f63d19379fb 065d6f63d19379fb 065d6f63d19379fb
@@ -216,7 +216,7 @@ e2e-flowchart-nightly-check-handdrawn-should-render-escaped-without-html-labels 
 e2e-flowchart-nightly-check-handdrawn-should-render-hexagons 0565cc844001f3fe 0565cc844001f3fe 0565cc844001f3fe
 e2e-flowchart-nightly-check-handdrawn-should-render-labels-with-numbers-at-the-start 5c9c16531cd8ff1c 5c9c16531cd8ff1c 5c9c16531cd8ff1c
 e2e-flowchart-nightly-check-handdrawn-should-render-non-escaped-with-html-labels 031f92ddc2306202 031f92ddc2306202 031f92ddc2306202
-e2e-flowchart-nightly-check-handdrawn-should-render-styled-subgraphs ff2057d08372d727 54b5024c56fd3efd 54b5024c56fd3efd
+e2e-flowchart-nightly-check-handdrawn-should-render-styled-subgraphs ff2057d08372d727 ae2442b114493dc7 ae2442b114493dc7
 e2e-flowchart-nightly-check-handdrawn-should-render-subgraphs 9383778f318856f8 9383778f318856f8 9383778f318856f8
 e2e-flowchart-nightly-check-handdrawn-should-render-subgraphs-with-a-title-starting-with-a-digit 9383778f318856f8 9383778f318856f8 9383778f318856f8
 e2e-flowchart-nightly-check-handdrawn-should-style-nodes-via-a-class a7c71adc75ad0f93 a7c71adc75ad0f93 a7c71adc75ad0f93
@@ -350,7 +350,7 @@ e2e-flowchart-pr-check-8368-elk-label-parallel-edge 1428fbcbd6bcbd61 1428fbcbd6b
 e2e-flowchart-visual-check-1-should-render-a-simple-flowchart 154ce96bfe80b995 154ce96bfe80b995 154ce96bfe80b995
 e2e-flowchart-visual-check-1-should-render-a-simple-flowchart-no-htmllabels 9a02416bfe80b995 9a02416bfe80b995 9a02416bfe80b995
 e2e-flowchart-visual-check-10-should-render-subgraphs-with-a-title-starting-with-a-digit 80c251418e80a50f 80c251418e80a50f 80c251418e80a50f
-e2e-flowchart-visual-check-11-should-render-styled-subgraphs 12d3d7745543641d 19bfd3aa3d2d53ad 19bfd3aa3d2d53ad
+e2e-flowchart-visual-check-11-should-render-styled-subgraphs 12d3d7745543641d 35d2ceff40b2006d 35d2ceff40b2006d
 e2e-flowchart-visual-check-13-should-render-color-of-styled-nodes db91dfb960ff6465 db91dfb960ff6465 db91dfb960ff6465
 e2e-flowchart-visual-check-14-should-render-hexagons 50beb96bfe80b995 50beb96bfe80b995 50beb96bfe80b995
 e2e-flowchart-visual-check-1433-should-render-a-titled-flowchart-with-titletopmargin-set-to-0 b22d7fb960ff6465 b22d7fb960ff6465 b22d7fb960ff6465
@@ -404,7 +404,7 @@ e2e-flowchart-visual-check-6-should-render-non-escaped-with-html-labels b22d7fb9
 e2e-flowchart-visual-check-60-handle-styling-for-all-node-shapes-v2 ebf76152cc1de354 ebf76152cc1de354 ebf76152cc1de354
 e2e-flowchart-visual-check-61-fontawesome-icons-in-edge-labels af7c9a165b574577 af7c9a165b574577 af7c9a165b574577
 e2e-flowchart-visual-check-61-fontawesome-icons-in-edge-labels-2 af7c9a165b574577 af7c9a165b574577 af7c9a165b574577
-e2e-flowchart-visual-check-62-should-render-styled-subgraphs 12d3d7745543641d 19bfd3aa3d2d53ad 19bfd3aa3d2d53ad
+e2e-flowchart-visual-check-62-should-render-styled-subgraphs 12d3d7745543641d 35d2ceff40b2006d 35d2ceff40b2006d
 e2e-flowchart-visual-check-6369-edge-color-should-affect-arrow-head 84223e0cf0f65c45 84223e0cf0f65c45 84223e0cf0f65c45
 e2e-flowchart-visual-check-65-1-text-color-from-classes 8ddabd1ca2b90acd 8ddabd1ca2b90acd 8ddabd1ca2b90acd
 e2e-flowchart-visual-check-65-2-bold-text-from-classes 81153cfa299d713d 81153cfa299d713d 81153cfa299d713d
@@ -619,7 +619,7 @@ gh-wistrand-melker-1 8ddabd1ca2b90acd 8ddabd1ca2b90acd 8ddabd1ca2b90acd
 gh-wyang10-airflow-dbt-demo-1 685390994dde6277 685390994dde6277 685390994dde6277
 gh-xrey167-ptr-1 4c53e586198ba11e 4c53e586198ba11e 4c53e586198ba11e
 gh-xxlv-archflow-1 5a468c784d8af5a5 5a468c784d8af5a5 5a468c784d8af5a5
-gh-yahorbarkouski-semantic-mermaid-1 e4749d97ecd95b52 e4749d97ecd95b52 e4749d97ecd95b52
+gh-yahorbarkouski-semantic-mermaid-1 f7c55e591bd21001 f7c55e591bd21001 f7c55e591bd21001
 gh-yokozi-jp-spring-modulith-ai-dlc-1 e5bdb0784d8af5a5 e5bdb0784d8af5a5 e5bdb0784d8af5a5
 gh-ystory-pstack-1 6a976077ba5f1817 6a976077ba5f1817 6a976077ba5f1817
 gh-ystory-pstack-2 90147f351280ec8f 90147f351280ec8f 90147f351280ec8f
@@ -688,7 +688,7 @@ mermaider-compat-flowchart-trailing-whitespace f2cacd1ca2b90acd f2cacd1ca2b90acd
 mermaider-compat-flowchart-two-node-cycle f404d110292eaa1d f404d110292eaa1d f404d110292eaa1d
 mermaider-db-flow-01-system 01351694a5657329 ad5b27bcc844d1e9 7f7313cccc2ff465
 mermaider-db-flow-03-isolated 51ca504c0bf859e8 dbe3baf116a727c8 dbe3baf116a727c8
-mermaider-db-flow-04-composing 7a37944afdc2d927 7a37944afdc2d927 7a37944afdc2d927
+mermaider-db-flow-04-composing b0e07abe3d8bc5bd b0e07abe3d8bc5bd b0e07abe3d8bc5bd
 mermaider-flowchart-chained 77e55804f84e16d5 77e55804f84e16d5 77e55804f84e16d5
 mermaider-flowchart-collapsed-subgraph 5f42258b4f7b6dbd 5f42258b4f7b6dbd 5f42258b4f7b6dbd
 mermaider-flowchart-default-class 6cf35eda6e786e3d 6cf35eda6e786e3d 6cf35eda6e786e3d
@@ -781,7 +781,7 @@ ms-azure-samples-chat-with-your-data-solution-accelerator-1 e6e201ba4dfd54ed 479
 ms-azure-samples-chat-with-your-data-solution-accelerator-2 4839f4c6cf34ac55 4839f4c6cf34ac55 4839f4c6cf34ac55
 ms-azure-samples-chat-with-your-data-solution-accelerator-3 faff639b18b63298 f2f82b7dbbf4584a eaeb5aff70b1ac12
 ms-azure-samples-chat-with-your-data-solution-accelerator-4 b675b812f02ce95d b675b812f02ce95d b675b812f02ce95d
-ms-azure-samples-claims-processing-hack-1 f3ed13a9a79dd68d f3ed13a9a79dd68d f3ed13a9a79dd68d
+ms-azure-samples-claims-processing-hack-1 572153a9a79dd68d 572153a9a79dd68d 572153a9a79dd68d
 ms-azure-samples-cognitive-services-speech-sdk-1 2dbc603cd5774ae5 2dbc603cd5774ae5 2dbc603cd5774ae5
 ms-azure-samples-cognitive-services-speech-sdk-2 dcb4359593fb7f5a dcb4359593fb7f5a dcb4359593fb7f5a
 ms-azure-samples-durable-task-scheduler-1 3b177209638a5ff3 3b177209638a5ff3 3b177209638a5ff3
@@ -905,7 +905,7 @@ ms-microsoft-hrdiutilities-2 232c59144554999a 232c59144554999a 232c59144554999a
 ms-microsoft-hve-core-2 0da6dd1ca2b90acd 0da6dd1ca2b90acd 0da6dd1ca2b90acd
 ms-microsoft-hve-core-5 a6abd28a46282866 a6abd28a46282866 a6abd28a46282866
 ms-microsoft-hve-core-6 646dd262615e5272 646dd262615e5272 646dd262615e5272
-ms-microsoft-hve-core-7 3dce761f2b25e442 17c46a9e45474fd8 17c46a9e45474fd8
+ms-microsoft-hve-core-7 4fac8f3ffe9f9fd5 aa3da7f552db3dea aa3da7f552db3dea
 ms-microsoft-hve-core-8 19a43a0e0a007be0 19a43a0e0a007be0 19a43a0e0a007be0
 ms-microsoft-ignite26-brk301-1 f298847e2c060e95 f298847e2c060e95 f298847e2c060e95
 ms-microsoft-ignite26-lab663-1 2053745ed92f7884 2053745ed92f7884 2053745ed92f7884
@@ -937,7 +937,7 @@ ms-microsoft-nacelle-1 c7c709238f405ec8 abf914483803e918 abf914483803e918
 ms-microsoft-nvx-2 e215e73a46fd0825 e215e73a46fd0825 e215e73a46fd0825
 ms-microsoft-onnxruntime-2 b3a90eed0c430a9d b3a90eed0c430a9d b3a90eed0c430a9d
 ms-microsoft-onnxruntime-3 31beb30551f98b79 31beb30551f98b79 31beb30551f98b79
-ms-microsoft-openaiworkshop-2 33ee7c4b654941cf 33ee7c4b654941cf 33ee7c4b654941cf
+ms-microsoft-openaiworkshop-2 1666ab70990b1b94 1666ab70990b1b94 1666ab70990b1b94
 ms-microsoft-openaiworkshop-4 3cddc9db1af4ea7b 3cddc9db1af4ea7b 3cddc9db1af4ea7b
 ms-microsoft-openaiworkshop-5 9454228841434e75 9454228841434e75 9454228841434e75
 ms-microsoft-physical-ai-toolchain-1 2a4326180588e6ad 2a4326180588e6ad 2a4326180588e6ad
@@ -963,7 +963,7 @@ ms-microsoft-trident-1 3fabddbef5a3a8ce 3fabddbef5a3a8ce 3fabddbef5a3a8ce
 ms-microsoft-trident-2 f14d845a1cd8d6e5 f14d845a1cd8d6e5 f14d845a1cd8d6e5
 ms-microsoft-trpl-1 5c774c6b24f5c8f5 5c774c6b24f5c8f5 5c774c6b24f5c8f5
 ms-microsoft-typespec-1 3491a1b72c141040 3491a1b72c141040 3491a1b72c141040
-ms-microsoft-uefi-fdo-sample-1 61df4823e12b3498 3140301eb76bc3a4 3140301eb76bc3a4
+ms-microsoft-uefi-fdo-sample-1 61df4823e12b3498 61df4823e12b3498 61df4823e12b3498
 ms-microsoft-universal-lake-1 079e2a71af95ef15 079e2a71af95ef15 079e2a71af95ef15
 ms-microsoft-upgrade-agent-samples-1 e1c1a004f84e16d5 e1c1a004f84e16d5 e1c1a004f84e16d5
 ms-microsoft-vscode-1 e53792fd6d907f29 e53792fd6d907f29 e53792fd6d907f29

@@ -178,13 +178,13 @@ public class DreadLayersTests
 	}
 
 	/// <summary>Starts a layout of <paramref name="input"/> on <paramref name="scratch"/> and runs the stages in order.</summary>
-	internal static DreadScratch Lay(DreadInput input, DreadScratch scratch)
+	internal static DreadScratch Lay(DreadInput input, DreadScratch scratch, DreadOptions? options = null)
 	{
 		scratch.Start(input);
 		DreadBands.Run(input, scratch);
 		DreadCycles.Run(input, scratch);
 		DreadRanks.Run(input, scratch);
-		DreadItems.Run(input, scratch, new DreadOptions());
+		DreadItems.Run(input, scratch, options ?? new DreadOptions());
 		return scratch;
 	}
 
