@@ -46,18 +46,18 @@ public class DreadLayoutTests
 	}
 
 	[VerifyTest]
-	public void ASelfLoopTakesTheLayeredPathAndGetsNoRoute()
+	public void ASelfLoopTakesTheLayeredPathAndGetsARoute()
 	{
 		var input = DreadTreeTests.Graph(DreadDirection.TopToBottom, [(60, 30, 0), (60, 30, 1)], [(0, 1, 0, 0), (1, 1, 0, 0)]);
 
 		var result = AssertLayered(input);
 
 		result.RouteLength[0].Should().BeGreaterThan(0);
-		result.RouteLength[1].Should().Be(0);
+		result.RouteLength[1].Should().Be(4);
 	}
 
 	[VerifyTest]
-	public void AnEdgeThatEndsOnAGroupTakesTheLayeredPathAndGetsNoRoute()
+	public void AnEdgeThatEndsOnAGroupTakesTheLayeredPathAndGetsARoute()
 	{
 		var input = new DreadInput(3, 2, 1, 0, 0);
 		for (var v = 0; v < 3; v++)
@@ -75,7 +75,7 @@ public class DreadLayoutTests
 		var result = AssertLayered(input);
 
 		result.RouteLength[0].Should().BeGreaterThan(0);
-		result.RouteLength[1].Should().Be(0);
+		result.RouteLength[1].Should().BeGreaterThanOrEqualTo(2);
 	}
 
 	[VerifyTest]

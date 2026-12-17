@@ -1,8 +1,8 @@
 namespace SplashTheMusical.Layout.DeathRattleDazzle;
 
 /// <summary>
-/// DeathRattleDazzle's entry point. It draws a graph whose every component is a rooted tree, and that has no group, by
-/// the tree path, <see cref="DreadTree"/>, and every other graph by the layered path, <see cref="DreadLayered"/>, with
+/// DeathRattleDazzle's entry point. It draws a graph whose every component is a rooted tree, and that has no group and
+/// nothing else the tree path does not keep, by the tree path, <see cref="DreadTree"/>, and every other graph by the layered path, <see cref="DreadLayered"/>, with
 /// the slide rules as the options ask.
 /// </summary>
 /// <remarks>
@@ -12,11 +12,17 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// the plan's design for the engine, and our own. No paper is behind it.
 /// </para>
 /// <para>
-/// Kinds of graph the research code does not take go to the layered path. A nested group gets a frame of its own inside
-/// its parent's, and a group with no node a frame of its title's size, as <see cref="DreadBands"/> says. A self loop
-/// gets no route, and nor does an edge that ends on a group, as the research code leaves such an edge out of its data,
-/// until a later phase draws them. A pair of nodes that must share a rank, which the research code has no case of, goes
-/// to the layered path, which does not yet hold the pair to one rank.
+/// Kinds of graph the research code does not take go to the layered path, which draws every graph a
+/// <see cref="DreadInput"/> holds. A nested group gets a frame of its own inside its parent's, and a group with no node a
+/// frame of its title's size, as <see cref="DreadBands"/> says. A self loop, two or more edges between one pair of
+/// nodes, an edge that ends on a group, a pair of nodes that must share a rank, an edge of a least length over one rank
+/// and a label at an edge's head or tail each send a graph to the layered path, because the tree path keeps none of them,
+/// and <see cref="DreadLayered"/> names the stage that draws each. An invisible edge is laid out by either path as any
+/// edge is, so its ends are placed by it.
+/// </para>
+/// <para>
+/// A group's own direction, <see cref="DreadInput.GroupDirection"/>, is not honoured: a group is laid out in the graph's
+/// direction, as everything else is.
 /// </para>
 /// </remarks>
 internal static class DreadLayout

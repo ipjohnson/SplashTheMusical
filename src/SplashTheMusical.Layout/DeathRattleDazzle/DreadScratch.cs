@@ -25,6 +25,9 @@ internal sealed class DreadScratch
 {
 	private readonly DreadResult _result = new();
 
+	/// <summary>The drawing of the input when the layered path lays out a work graph of its own, which <see cref="DreadEnds"/> writes.</summary>
+	private readonly DreadResult _final = new();
+
 	private readonly DreadCheck _noCheck = new(null);
 
 	public DreadScratch()
@@ -46,7 +49,13 @@ internal sealed class DreadScratch
 	{
 		get
 		{
-			var size = _result.Size + Forest.Size + Tree.Size;
+			var size = _result.Size + _final.Size + Forest.Size + Tree.Size;
+			size += NodeClass.Length + ClassNext.Length + NodeFixed.Length + NodeLoopRoom.Length + NodeLoops.Length + NodeLoopAt.Length + NodeLoopSeen.Length + RankFlatSeen.Length;
+			size += EdgeFrameLoop.Length + EdgeCutSource.Length + EdgeCutTarget.Length + RankFlats.Length;
+			size += SegmentNearFromBreadth.Length + SegmentNearFromDepth.Length + SegmentNearToBreadth.Length + SegmentNearToDepth.Length;
+			size += GroupHolds.Length + GroupEnd.Length + GroupFrameNode.Length + GroupDropped.Length + GroupWork.Length;
+			size += GroupNode.Length + WorkRep.Length + EndWidth.Length + EndHeight.Length + EndRow.Length + EndTallest.Length;
+			size += EndNextX.Length + EndNextY.Length;
 			size += NodeBand.Length + BandGroup.Length + BandFirst.Length + BandLast.Length + BandKey.Length;
 			size += BandParent.Length + GroupBand.Length + GroupChain.Length + EmptyWidth.Length + EmptyHeight.Length;
 			size += EmptyRow.Length + EmptyTallest.Length + EmptyNextX.Length + EmptyNextY.Length;
@@ -79,10 +88,104 @@ internal sealed class DreadScratch
 	/// <summary>Whether the buffers hold nothing of a graph, as a new instance and <see cref="Release"/> leave them.</summary>
 	public bool HoldsNoGraph =>
 		_result.NodeCount == 0 && _result.EdgeCount == 0 && _result.GroupCount == 0 && _result.PointCount == 0
+		&& _final.NodeCount == 0 && _final.EdgeCount == 0 && _final.GroupCount == 0 && _final.PointCount == 0
 		&& BandCount == 0 && RankCount == 0 && ItemCount == 0 && SegmentCount == 0 && ListCount == 0 && SlideRouteCount == 0;
 
 	/// <summary>The groups that hold a node at any depth, each of which is a band across its ranks.</summary>
 	public int BandCount { get; set; }
+
+	/// <summary>
+	/// The node that stands for each node's class of nodes that share a rank, the first of the class by
+	/// <see cref="NodeKey"/>. A node of no same-rank pair is its own.
+	/// </summary>
+	public int[] NodeClass { get; set; } = [];
+
+	/// <summary>The next node of each node's class by <see cref="NodeKey"/>, or -1, so a class is a run from its first node.</summary>
+	public int[] ClassNext { get; set; } = [];
+
+	/// <summary>Whether each node is the frame of a group that holds no node, which keeps its size and holds its ports inside it.</summary>
+	public bool[] NodeFixed { get; set; } = [];
+
+	/// <summary>The room each node keeps across its rank beyond its box for its self loops and their labels, or 0.</summary>
+	public double[] NodeLoopRoom { get; set; } = [];
+
+	/// <summary>The self loops of each node, while the routes are written.</summary>
+	public int[] NodeLoops { get; set; } = [];
+
+	/// <summary>The self loops of each node drawn so far, while the routes are written.</summary>
+	public int[] NodeLoopSeen { get; set; } = [];
+
+	/// <summary>The edges inside each rank drawn so far, while the routes are written.</summary>
+	public int[] RankFlatSeen { get; set; } = [];
+
+	/// <summary>Where the next label of a node's self loops starts across its rank, while the routes are written.</summary>
+	public double[] NodeLoopAt { get; set; } = [];
+
+	/// <summary>The group whose frame each edge loops on, when it leaves and enters one group that holds a node, or -1.</summary>
+	public int[] EdgeFrameLoop { get; set; } = [];
+
+	/// <summary>The group at whose frame each edge's route is cut at its source end, or -1.</summary>
+	public int[] EdgeCutSource { get; set; } = [];
+
+	/// <summary>The group at whose frame each edge's route is cut at its target end, or -1.</summary>
+	public int[] EdgeCutTarget { get; set; } = [];
+
+	/// <summary>The edges inside each rank, between two nodes of one class, while the routes are written.</summary>
+	public int[] RankFlats { get; set; } = [];
+
+	/// <summary>The room after the last rank that the edges inside it take.</summary>
+	public double EndRoom { get; set; }
+
+	/// <summary>The breadth across the ranks of the label beside each segment's start, or 0. Only an edge's first segment carries one.</summary>
+	public double[] SegmentNearFromBreadth { get; set; } = [];
+
+	/// <summary>The depth along the ranks of the label beside each segment's start, or 0.</summary>
+	public double[] SegmentNearFromDepth { get; set; } = [];
+
+	/// <summary>The breadth of the label beside each segment's end, or 0. Only an edge's last segment carries one.</summary>
+	public double[] SegmentNearToBreadth { get; set; } = [];
+
+	/// <summary>The depth of the label beside each segment's end, or 0.</summary>
+	public double[] SegmentNearToDepth { get; set; } = [];
+
+	/// <summary>Whether each group of the input holds a node at any depth, or the frame node of a group, while the work graph is made.</summary>
+	public bool[] GroupHolds { get; set; } = [];
+
+	/// <summary>Whether each group of the input is an end of an edge.</summary>
+	public bool[] GroupEnd { get; set; } = [];
+
+	/// <summary>Whether each group of the input is an end of an edge and holds no node, so the work graph lays out its frame as a node.</summary>
+	public bool[] GroupFrameNode { get; set; } = [];
+
+	/// <summary>Whether each group of the input is a frame node's group or inside one, so the work graph leaves it out.</summary>
+	public bool[] GroupDropped { get; set; } = [];
+
+	/// <summary>The group of the work graph of each group of the input, or -1 for a group it leaves out.</summary>
+	public int[] GroupWork { get; set; } = [];
+
+	/// <summary>The node of the work graph that is the frame of each group of the input, or -1.</summary>
+	public int[] GroupNode { get; set; } = [];
+
+	/// <summary>The node each group of the work graph stands in for as an edge's end: the first it holds at any depth by declared order.</summary>
+	public int[] WorkRep { get; set; } = [];
+
+	/// <summary>The width of the frame of each group of the input that the work graph leaves out.</summary>
+	public double[] EndWidth { get; set; } = [];
+
+	/// <summary>The height of the frame of each group of the input that the work graph leaves out.</summary>
+	public double[] EndHeight { get; set; } = [];
+
+	/// <summary>The width of the row of the frames each left out group holds, or -1, while the sizes are found.</summary>
+	public double[] EndRow { get; set; } = [];
+
+	/// <summary>The height of the tallest frame each left out group holds, while the sizes are found.</summary>
+	public double[] EndTallest { get; set; } = [];
+
+	/// <summary>The left of the next frame each left out group takes in.</summary>
+	public double[] EndNextX { get; set; } = [];
+
+	/// <summary>The top of the frames each left out group takes in.</summary>
+	public double[] EndNextY { get; set; } = [];
 
 	/// <summary>The band of the group that holds each node directly, or -1 for a node in no group.</summary>
 	public int[] NodeBand { get; set; } = [];
@@ -161,7 +264,11 @@ internal sealed class DreadScratch
 	/// <summary>The nodes by <see cref="NodeKey"/>, and by index where two keys are equal.</summary>
 	public int[] NodeOrder { get; set; } = [];
 
-	/// <summary>Whether each edge is left out of the layered path: a self loop, or an edge that ends on a group.</summary>
+	/// <summary>
+	/// Whether each edge is left out of the ranks: a self loop, an edge between two nodes of one class, or an edge with an
+	/// end that is no node. The routes draw the first two otherwise, and the work graph of <see cref="DreadEnds"/> has none
+	/// of the third.
+	/// </summary>
 	public bool[] EdgeSkipped { get; set; } = [];
 
 	/// <summary>Whether each edge closes a cycle, and so runs from its target to its source in the ranks.</summary>
@@ -548,12 +655,23 @@ internal sealed class DreadScratch
 	public DreadResult Start(DreadInput input)
 	{
 		_result.Reset(input.NodeCount, input.EdgeCount, input.GroupCount);
+		_final.Reset(0, 0, 0);
 		BandCount = 0;
 		RankCount = 0;
 		ItemCount = 0;
 		SegmentCount = 0;
 		ClearOrder();
 		return _result;
+	}
+
+	/// <summary>
+	/// Gives the drawing of <paramref name="input"/>, empty and sized to it, while the result of <see cref="Start"/> holds
+	/// the drawing of the work graph the layered path made of it.
+	/// </summary>
+	public DreadResult Drawing(DreadInput input)
+	{
+		_final.Reset(input.NodeCount, input.EdgeCount, input.GroupCount);
+		return _final;
 	}
 
 	/// <summary>Makes <paramref name="check"/> the check of the layout that starts, or no check when it is null.</summary>
@@ -567,6 +685,7 @@ internal sealed class DreadScratch
 	{
 		Check = _noCheck;
 		_result.Reset(0, 0, 0);
+		_final.Reset(0, 0, 0);
 		BandCount = 0;
 		RankCount = 0;
 		ItemCount = 0;
@@ -586,6 +705,7 @@ internal sealed class DreadScratch
 		Swaps = 0;
 		Sweeps = 0;
 		NetChecks = 0;
+		EndRoom = 0;
 		SlideRouteCount = 0;
 		SlideTries = 0;
 		SlideWork = 0;

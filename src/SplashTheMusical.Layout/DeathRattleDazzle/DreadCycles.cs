@@ -23,8 +23,14 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// </para>
 /// <para>
 /// The research code leaves a self loop out of the layered path, and has no edge that ends on a group. Both are
-/// <see cref="DreadScratch.EdgeSkipped"/>, which no later stage of this phase reads as more than an edge that is not
-/// there.
+/// <see cref="DreadScratch.EdgeSkipped"/>, which the ranks and the order read as an edge that is not there.
+/// </para>
+/// <para>
+/// Nodes that must share a rank are one class, the union of the same-rank pairs, and the walk takes a class as one
+/// node, so a cycle through two nodes of a class is turned as any other. An edge between two nodes of one class is
+/// skipped, and <see cref="DreadRoutes"/> draws it inside the rank. A class stands for its first node by key. Merging
+/// the nodes of a constraint into one is a common way to keep it, and this use of it is our own. A graph with no pair has
+/// a class of each node and is walked as before.
 /// </para>
 /// </remarks>
 internal static class DreadCycles
@@ -48,6 +54,8 @@ internal static class DreadCycles
 		scratch.VisitState = DreadScratch.Ints(scratch.VisitState, n);
 		scratch.VisitNext = DreadScratch.Ints(scratch.VisitNext, n);
 		scratch.VisitStack = DreadScratch.Ints(scratch.VisitStack, n);
+		scratch.NodeClass = DreadScratch.Ints(scratch.NodeClass, n);
+		scratch.ClassNext = DreadScratch.Ints(scratch.ClassNext, n);
 
 		var key = scratch.NodeKey;
 		var order = scratch.NodeOrder;
@@ -58,6 +66,8 @@ internal static class DreadCycles
 		}
 
 		SortByKey(order, scratch.SortSpare, key, n);
+		Classes(input, scratch);
+		var cls = scratch.NodeClass;
 
 		var skipped = scratch.EdgeSkipped;
 		var turned = scratch.EdgeTurned;
@@ -70,10 +80,10 @@ internal static class DreadCycles
 			var from = input.EdgeSource[e];
 			var to = input.EdgeTarget[e];
 			turned[e] = false;
-			skipped[e] = from < 0 || to < 0 || from == to;
+			skipped[e] = from < 0 || to < 0 || cls[from] == cls[to];
 			if (!skipped[e])
 			{
-				outStart[from + 1]++;
+				outStart[cls[from] + 1]++;
 			}
 		}
 
@@ -89,7 +99,7 @@ internal static class DreadCycles
 			scratch.Check.Tick();
 			if (!skipped[e])
 			{
-				outEdges[next[input.EdgeSource[e]]++] = e;
+				outEdges[next[cls[input.EdgeSource[e]]]++] = e;
 			}
 		}
 
@@ -99,7 +109,7 @@ internal static class DreadCycles
 		Array.Copy(outStart, next, n);
 		for (var i = 0; i < n; i++)
 		{
-			var root = order[i];
+			var root = cls[order[i]];
 			if (state[root] != 0)
 			{
 				continue;
@@ -120,7 +130,7 @@ internal static class DreadCycles
 				}
 
 				var e = outEdges[next[v]++];
-				var w = input.EdgeTarget[e];
+				var w = cls[input.EdgeTarget[e]];
 				if (state[w] == 1)
 				{
 					turned[e] = true;
@@ -147,6 +157,87 @@ internal static class DreadCycles
 				scratch.EdgeHead[e] = turned[e] ? input.EdgeSource[e] : input.EdgeTarget[e];
 			}
 		}
+	}
+
+	/// <summary>
+	/// Gives each node its class in <see cref="DreadScratch.NodeClass"/> and the run of each class in
+	/// <see cref="DreadScratch.ClassNext"/>, in the order of <see cref="DreadScratch.NodeOrder"/>. The classes are found
+	/// with a disjoint-set forest, which is textbook. While they are, <see cref="DreadScratch.VisitState"/> holds each
+	/// root's first node and <see cref="DreadScratch.VisitStack"/> each class's last node so far, both of which the walk
+	/// fills again.
+	/// </summary>
+	private static void Classes(DreadInput input, DreadScratch scratch)
+	{
+		var n = input.NodeCount;
+		var cls = scratch.NodeClass;
+		var classNext = scratch.ClassNext;
+		for (var v = 0; v < n; v++)
+		{
+			cls[v] = v;
+			classNext[v] = -1;
+		}
+
+		if (input.SameRankCount == 0)
+		{
+			return;
+		}
+
+		for (var p = 0; p < input.SameRankCount; p++)
+		{
+			scratch.Check.Tick();
+			var a = Find(scratch, input.SameRankFirst[p]);
+			var b = Find(scratch, input.SameRankSecond[p]);
+			if (a != b)
+			{
+				cls[b] = a;
+			}
+		}
+
+		var first = scratch.VisitState;
+		var last = scratch.VisitStack;
+		Array.Fill(first, -1, 0, n);
+		for (var i = 0; i < n; i++)
+		{
+			scratch.Check.Tick();
+			var v = scratch.NodeOrder[i];
+			var root = Find(scratch, v);
+			if (first[root] < 0)
+			{
+				first[root] = v;
+			}
+			else
+			{
+				classNext[last[root]] = v;
+			}
+
+			last[root] = v;
+		}
+
+		// Each node's root is found before any class is renamed, and then each node takes its root's first node.
+		for (var v = 0; v < n; v++)
+		{
+			scratch.Check.Tick();
+			last[v] = Find(scratch, v);
+		}
+
+		for (var v = 0; v < n; v++)
+		{
+			cls[v] = first[last[v]];
+		}
+	}
+
+	/// <summary>The root of <paramref name="v"/>'s set, with the path halved on the way.</summary>
+	private static int Find(DreadScratch scratch, int v)
+	{
+		var parent = scratch.NodeClass;
+		while (parent[v] != v)
+		{
+			scratch.Check.Tick();
+			parent[v] = parent[parent[v]];
+			v = parent[v];
+		}
+
+		return v;
 	}
 
 	/// <summary>

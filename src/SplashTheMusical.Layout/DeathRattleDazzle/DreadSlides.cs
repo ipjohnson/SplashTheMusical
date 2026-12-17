@@ -16,6 +16,11 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// pulled apart.
 /// </para>
 /// <para>
+/// A self loop and a loop on a frame stay as <see cref="DreadLoops"/> drew them, a trace keeps clear of the labels at
+/// other edges' heads and tails as of their centre labels, and a first segment keeps room for the label at its tail as
+/// the last keeps room for the labels at its head. These are our own, and change nothing of a graph without them.
+/// </para>
+/// <para>
 /// The work is bounded by counts and never by time, so a graph always gives the same drawing. A call tries at most
 /// <see cref="DreadOptions.Tries"/> traces, and stops trying when it has looked at more points of other traces than
 /// <see cref="DreadOptions.Work"/>, both of which scale with the graph's items. <see cref="DreadScratch.SlideTries"/>, <see cref="DreadScratch.SlideWork"/> and
@@ -137,7 +142,7 @@ internal static class DreadSlides
 	{
 		scratch.SlideTries++;
 		var edge = scratch.SlideRoute[r];
-		if (scratch.EdgeJoined[edge])
+		if (input.EdgeSource[edge] == input.EdgeTarget[edge] || scratch.EdgeJoined[edge])
 		{
 			return false;
 		}
@@ -149,6 +154,8 @@ internal static class DreadSlides
 		var before = -1;
 		var length = Length(points, start, count);
 		var label = edge * DreadInput.LabelSlots + DreadInput.CentreLabel;
+		var head = edge * DreadInput.LabelSlots + DreadInput.HeadLabel;
+		var tail = edge * DreadInput.LabelSlots + DreadInput.TailLabel;
 		var targets = scratch.SlideTargets;
 		var moved = scratch.SlideMoved;
 		var simple = scratch.SlideSimple;
@@ -184,7 +191,7 @@ internal static class DreadSlides
 			{
 				var target = targets[k];
 
-				// The first and last segments keep a stub, and the last one keeps room for its label.
+				// The first and last segments keep a stub, and room for the labels beside them.
 				var room = Stub;
 				if (i + 2 == count - 1 && result.LabelPlaced[label])
 				{
@@ -192,7 +199,20 @@ internal static class DreadSlides
 					room = Math.Max(Stub, (lastHorizontal ? input.LabelWidth[label] : input.LabelHeight[label]) + LabelRoom);
 				}
 
-				if ((i == 1 && Math.Abs(target - previous) < Stub) || (i + 2 == count - 1 && Math.Abs(target - next) < room))
+				if (i + 2 == count - 1 && result.LabelPlaced[head])
+				{
+					var lastHorizontal = Math.Abs(points[start + 2 * count - 3] - points[start + 2 * count - 1]) < Eps;
+					room = Math.Max(room, (lastHorizontal ? input.LabelWidth[head] : input.LabelHeight[head]) + LabelRoom);
+				}
+
+				var firstRoom = Stub;
+				if (i == 1 && result.LabelPlaced[tail])
+				{
+					var firstHorizontal = Math.Abs(points[start + 1] - points[start + 3]) < Eps;
+					firstRoom = Math.Max(Stub, (firstHorizontal ? input.LabelWidth[tail] : input.LabelHeight[tail]) + LabelRoom + DreadTracks.LabelLift);
+				}
+
+				if ((i == 1 && Math.Abs(target - previous) < firstRoom) || (i + 2 == count - 1 && Math.Abs(target - next) < room))
 				{
 					continue;
 				}
@@ -306,11 +326,19 @@ internal static class DreadSlides
 		{
 			scratch.Check.Tick();
 			var other = scratch.SlideRoute[o];
-			var label = other * DreadInput.LabelSlots + DreadInput.CentreLabel;
-			if (other != edge && result.LabelPlaced[label]
-				&& HitsBox(ax, ay, bx, by, result.LabelX[label], result.LabelY[label], input.LabelWidth[label], input.LabelHeight[label], LabelClearance))
+			if (other == edge)
 			{
-				return false;
+				continue;
+			}
+
+			for (var slot = 0; slot < DreadInput.LabelSlots; slot++)
+			{
+				var label = other * DreadInput.LabelSlots + slot;
+				if (result.LabelPlaced[label]
+					&& HitsBox(ax, ay, bx, by, result.LabelX[label], result.LabelY[label], input.LabelWidth[label], input.LabelHeight[label], LabelClearance))
+				{
+					return false;
+				}
 			}
 		}
 

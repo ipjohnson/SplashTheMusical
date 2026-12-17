@@ -17,6 +17,11 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// keeps no more than half the rank gap less <see cref="FrameGap"/> beyond its nodes, as the research code's 16 does.
 /// </para>
 /// <para>
+/// A channel also keeps room before its tracks for the labels at the tails of the edges that leave its rank, and its
+/// label zone holds the labels at their heads, which sit beside their traces. A rank is as deep as the labels of its
+/// nodes' self loops. These are our own, and a graph with no such label keeps the research code's channels.
+/// </para>
+/// <para>
 /// The order in which jogs take tracks is the research code's own. Of two jogs that go up, the upper takes the earlier
 /// track, and of two that go down, the lower does, which keeps two edges that do not swap sides from crossing in the
 /// channel. The branches that leave one shared dummy are one net and take one track together. A net that leaves a line
@@ -43,6 +48,9 @@ internal static class DreadTracks
 
 	/// <summary>The room a label's channel keeps beyond the label's depth.</summary>
 	private const double LabelRoom = 8;
+
+	/// <summary>The room between a rank and the label at the tail of an edge that leaves it.</summary>
+	public const double LabelLift = 10;
 
 	/// <summary>The least room between a frame and a track, or the frame of a group of the next rank. It is our own.</summary>
 	private const double FrameGap = 4;
@@ -96,17 +104,22 @@ internal static class DreadTracks
 			}
 		}
 
+		LoopDepths(input, scratch);
 		Rooms(input, scratch);
 
 		for (var r = 0; r + 1 < ranks; r++)
 		{
 			scratch.Check.Tick();
 			var labelZone = 0.0;
+			var tailZone = 0.0;
 			for (var x = scratch.RankSegmentStart[r]; x < scratch.RankSegmentStart[r + 1]; x++)
 			{
 				scratch.Check.Tick();
-				var depth = scratch.SegmentLabelDepth[scratch.RankSegments[x]];
+				var s = scratch.RankSegments[x];
+				var depth = Math.Max(scratch.SegmentLabelDepth[s], scratch.SegmentNearToDepth[s]);
 				labelZone = Math.Max(labelZone, depth > 0 ? depth + LabelRoom : 0);
+				var tail = scratch.SegmentNearFromDepth[s];
+				tailZone = Math.Max(tailZone, tail > 0 ? tail + LabelLift + LabelRoom : 0);
 			}
 
 			var jogs = SortJogs(scratch, r, true, 0);
@@ -116,9 +129,73 @@ internal static class DreadTracks
 			var tracks = AssignTracks(scratch, pitch);
 			var after = Math.Max(0, scratch.RankRoomAfter[r] + FrameGap - rankGap / 2);
 			var before = Math.Max(0, scratch.RankRoomBefore[r + 1] + FrameGap - rankGap / 2);
-			scratch.TrackBase[r] = levelStart[r] + levelDepth[r] + rankGap / 2 + after;
-			levelStart[r + 1] = levelStart[r] + levelDepth[r] + rankGap + Math.Max(tracks - 1, 0) * pitch + labelZone + after + before;
+			scratch.TrackBase[r] = levelStart[r] + levelDepth[r] + rankGap / 2 + after + tailZone;
+			levelStart[r + 1] = levelStart[r] + levelDepth[r] + rankGap + Math.Max(tracks - 1, 0) * pitch + labelZone + after + before + tailZone;
 		}
+
+		EndRoom(input, scratch);
+	}
+
+	/// <summary>
+	/// Deepens each rank to hold the labels of its nodes' self loops, which sit beside their node at its centre along the
+	/// ranks, so no such label reaches a channel.
+	/// </summary>
+	private static void LoopDepths(DreadInput input, DreadScratch scratch)
+	{
+		var horizontal = input.Direction == DreadDirection.LeftToRight || input.Direction == DreadDirection.RightToLeft;
+		for (var e = 0; e < input.EdgeCount; e++)
+		{
+			scratch.Check.Tick();
+			var v = input.EdgeSource[e];
+			if (v < 0 || v != input.EdgeTarget[e] || scratch.EdgeFrameLoop[e] >= 0)
+			{
+				continue;
+			}
+
+			var r = scratch.NodeRank[v];
+			for (var slot = 0; slot < DreadInput.LabelSlots; slot++)
+			{
+				var label = e * DreadInput.LabelSlots + slot;
+				if (input.LabelShown[label])
+				{
+					scratch.LevelDepth[r] = Math.Max(scratch.LevelDepth[r], horizontal ? input.LabelWidth[label] : input.LabelHeight[label]);
+				}
+			}
+		}
+	}
+
+	/// <summary>
+	/// Counts the edges inside each rank in <see cref="DreadScratch.RankFlats"/>, which <see cref="DreadRoutes"/> runs in
+	/// the half of the rank gap after their rank, and gives the drawing that half beyond its last rank when an edge lies
+	/// inside the last rank.
+	/// </summary>
+	private static void EndRoom(DreadInput input, DreadScratch scratch)
+	{
+		var ranks = scratch.RankCount;
+		scratch.RankFlats = DreadScratch.Ints(scratch.RankFlats, ranks);
+		Array.Clear(scratch.RankFlats, 0, ranks);
+		scratch.EndRoom = 0;
+		for (var e = 0; e < input.EdgeCount; e++)
+		{
+			scratch.Check.Tick();
+			if (IsFlat(input, scratch, e))
+			{
+				var r = scratch.NodeRank[input.EdgeSource[e]];
+				scratch.RankFlats[r]++;
+				if (r == ranks - 1)
+				{
+					scratch.EndRoom = input.RankGap / 2;
+				}
+			}
+		}
+	}
+
+	/// <summary>Whether edge <paramref name="e"/> joins two nodes of one class, so it lies inside their rank.</summary>
+	public static bool IsFlat(DreadInput input, DreadScratch scratch, int e)
+	{
+		var from = input.EdgeSource[e];
+		var to = input.EdgeTarget[e];
+		return from >= 0 && to >= 0 && from != to && scratch.NodeClass[from] == scratch.NodeClass[to];
 	}
 
 	/// <summary>

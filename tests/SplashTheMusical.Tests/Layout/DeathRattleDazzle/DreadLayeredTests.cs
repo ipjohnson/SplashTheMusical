@@ -16,18 +16,33 @@ public class DreadLayeredTests
 {
 	/// <summary>
 	/// The graphs whose research text <see cref="DreadLayeredResearch"/> holds, but for those with a group inside a group
-	/// or a group that holds no node, which the path frames where the research code does not.
+	/// or a group that holds no node, which the path frames where the research code does not, and those with a self loop,
+	/// which the path draws beside its node where the research code leaves it out.
 	/// </summary>
 	public static IEnumerable<string> Cases()
 	{
 		foreach (var name in DreadLayeredResearch.Names)
 		{
 			var input = DreadOrderTests.Parse(DreadLayeredSpecs.Of(name)).Input;
-			if (!DreadOrderTests.Nested(input) && !HasEmptyGroup(input))
+			if (!DreadOrderTests.Nested(input) && !HasEmptyGroup(input) && !HasSelfLoop(input))
 			{
 				yield return name;
 			}
 		}
+	}
+
+	/// <summary>Whether an edge of <paramref name="input"/> leaves and enters one node.</summary>
+	internal static bool HasSelfLoop(DreadInput input)
+	{
+		for (var e = 0; e < input.EdgeCount; e++)
+		{
+			if (input.EdgeSource[e] >= 0 && input.EdgeSource[e] == input.EdgeTarget[e])
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/// <summary>Whether a group of <paramref name="input"/> holds no node.</summary>
@@ -155,7 +170,7 @@ public class DreadLayeredTests
 	}
 
 	[VerifyTest]
-	public void ASelfLoopAndAnEdgeToAGroupGetNoRoute()
+	public void ASelfLoopAndAnEdgeToAGroupGetARoute()
 	{
 		var input = new DreadInput(3, 4, 1, 0, 0);
 		input.NodeGroup[2] = 0;
@@ -172,8 +187,8 @@ public class DreadLayeredTests
 		var result = DreadLayered.Run(input, new DreadScratch(), new DreadOptions());
 
 		result.RouteLength[0].Should().BeGreaterThanOrEqualTo(2);
-		result.RouteLength[1].Should().Be(0);
-		result.RouteLength[2].Should().Be(0);
+		result.RouteLength[1].Should().Be(4);
+		result.RouteLength[2].Should().BeGreaterThanOrEqualTo(2);
 		result.RouteLength[3].Should().BeGreaterThanOrEqualTo(2);
 		result.GroupFramed[0].Should().BeTrue();
 	}
@@ -298,7 +313,7 @@ public class DreadLayeredTests
 	}
 
 	/// <summary>Each value of the drawing that is not finite, by what it is.</summary>
-	private static List<string> NotFinite(DreadInput input, DreadResult result)
+	internal static List<string> NotFinite(DreadInput input, DreadResult result)
 	{
 		var problems = new List<string>();
 		void Check(string what, double value)

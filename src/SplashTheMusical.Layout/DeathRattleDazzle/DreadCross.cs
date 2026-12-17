@@ -31,7 +31,7 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 internal static class DreadCross
 {
 	/// <summary>The gap before a band's top border, and after its bottom border.</summary>
-	private const double BandGap = 30;
+	public const double BandGap = 30;
 
 	/// <summary>The gap inside a band, between a border and the band's own items.</summary>
 	public const double BorderGap = 4;
