@@ -673,6 +673,22 @@ for.
   the same ones. It gives them to every render of that project, the libraries as default libraries.
 - A consumer's tool for agents lists the components and props of those libraries, from what `stm` prints.
 
+**Built from the project's repository.** A mockup is styled as the app is when its preset and library come from the
+app's own code. STM reads no project code, so a consumer's tool or an agent builds them, in three layers:
+
+- **The tokens, by a script.** It reads the colours, radii, spacing and font sizes where the project keeps them, such
+  as CSS custom properties, a Tailwind config or a Flutter `ThemeData`, and writes the preset's `:root` rule. It
+  runs in the project's CI, so the preset cannot drift from the app.
+- **The components, by an agent.** It reads each component's source and writes a component of the same name, with
+  its props and slots. `stm mockup --check` holds what it writes to the subset.
+- **The check, by picture.** The project draws each component with STM and compares it with the app's own picture
+  of that component, such as a Storybook story or a Flutter golden file, as STM compares itself with mermaid.js.
+  A component that has drifted fails the comparison.
+
+The app's font and icons come through `ITextMeasurer` and `IIconProvider`, so a text is as wide as in the app and an
+icon is the app's. What stays different is what the subset leaves out: a grid is written as rows or a table, and a
+text has one style.
+
 ## Problems
 
 A problem has a line, a column, a code and a message that says what to write, as the animation's problems do:
