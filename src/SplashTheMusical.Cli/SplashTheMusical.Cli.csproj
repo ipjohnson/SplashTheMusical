@@ -14,6 +14,13 @@
   <ItemGroup>
     <ProjectReference Include="../SplashTheMusical/SplashTheMusical.csproj" />
     <ProjectReference Include="../SplashTheMusical.Layout/SplashTheMusical.Layout.csproj" />
+    <ProjectReference Include="../SplashTheMusical.Raster/SplashTheMusical.Raster.csproj" />
+  </ItemGroup>
+  <!-- render's PNG sets its text in Liberation Sans, which STM measures with. The attribute output writes no font-style,
+       so the italic faces are not embedded. -->
+  <ItemGroup>
+    <EmbeddedResource Include="../../tools/oracle/fonts/LiberationSans-Regular.ttf" LogicalName="LiberationSans-Regular.ttf" />
+    <EmbeddedResource Include="../../tools/oracle/fonts/LiberationSans-Bold.ttf" LogicalName="LiberationSans-Bold.ttf" />
   </ItemGroup>
 
   <!-- CI's reflection probe: with StmReflectionProbe=true the analyzers are off and ReflectionProbe.cs is compiled, so only

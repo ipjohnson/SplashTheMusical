@@ -51,6 +51,17 @@ string svg = Mermaid.Default.RenderSvg("""
 
 A host that uses dependency injection registers `IMermaid` with `services.AddSplashTheMusical()`.
 
+## Write a PNG
+
+The package `SplashTheMusical.Raster` draws a render of the attribute output as a PNG, with no browser.
+[docs/raster.md](docs/raster.md) describes it. The `stm` command writes one when `-o` ends in `.png`, with the text in
+the Liberation Sans it carries:
+
+```bash
+dotnet publish src/SplashTheMusical.Cli
+.artifacts/publish/SplashTheMusical.Cli/release/stm render plans.mockup -o plans.png --scale 2
+```
+
 ## Render an animated diagram
 
 A flowchart or sequence diagram with an `animation:` block in its front matter animates. `RenderSvg` plays it with CSS
