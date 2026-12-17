@@ -9,8 +9,9 @@ namespace SplashTheMusical;
 /// in YAML and styled with a subset of CSS. The type is STM's own, so <see cref="Mermaid.Default"/> refuses its keyword.
 /// </summary>
 /// <remarks>
-/// The type is a prototype. This version reads <c>body</c>, <c>style</c>, <c>preset</c> and <c>canvas</c>, and draws
-/// boxes and text with flex layout. Its syntax and this API may change in any release until the attribute is removed.
+/// The type is a prototype. This version reads <c>body</c>, <c>style</c>, <c>preset</c>, <c>canvas</c> and
+/// <c>states</c>, and draws boxes, text, controls, images and icons with flex layout. Its syntax and this API may change
+/// in any release until the attribute is removed.
 /// </remarks>
 [Experimental(DiagnosticId)]
 public static class Mockup

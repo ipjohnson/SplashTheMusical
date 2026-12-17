@@ -61,7 +61,8 @@ The cases are copied unchanged except for line ends, trailing spaces and indenta
 [liberationfonts/liberation-fonts](https://github.com/liberationfonts/liberation-fonts). They are under the SIL Open
 Font License 1.1, whose full text is in `tools/oracle/fonts/LICENSE`. The advance widths and kerning in
 `src/SplashTheMusical/Text/Generated/FontTables.g.cs` are generated from them. The documentation site serves the four
-faces with that license file, for its playground page.
+faces with that license file, for its playground page. The `stm` command embeds the regular and bold faces unchanged, to
+draw the text of the PNGs it writes. The command is not a package, so no package STM publishes carries the fonts.
 
 ```
 Digitized data copyright (c) 2010 Google Corporation
@@ -1289,7 +1290,8 @@ SOFTWARE.
 builds its command and runs `swim check`, in the way of that repository's `tests/stm/run.sh`, which it follows.
 `tools/swim/run.sh` builds DeathRattleDazzle's probe with `swim build`, type-checks its TypeScript, runs it on each
 target and compares the lines with .NET's, following that repository's `tests/rrk/run.sh`. The mains of
-`tools/swim/death-rattle-dazzle` follow its `tests/rrk/main`.
+`tools/swim/death-rattle-dazzle` follow its `tests/rrk/main`. `src/SplashTheMusical` compiles the source file of its
+package InauguralSwim.Annotations, the internal attribute classes of `[DotNetOnly]` and the other escape hatches.
 
 ```
 MIT License

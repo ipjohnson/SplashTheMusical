@@ -73,6 +73,30 @@ internal sealed class MockupElement
 	/// <summary>The slugs of the states <c>in</c> names, the only ones the element is drawn in, or <c>null</c> for every state.</summary>
 	public List<string>? In { get; set; }
 
+	/// <summary>The text a control shows, its <c>value</c>.</summary>
+	public string? Value { get; set; }
+
+	/// <summary>The text a control shows dimmed when it has no value.</summary>
+	public string? Placeholder { get; set; }
+
+	/// <summary>An input's <c>type</c> as written: <c>text</c>, <c>checkbox</c> or <c>radio</c>, or <c>null</c> for <c>text</c>.</summary>
+	public string? Type { get; set; }
+
+	/// <summary>Whether a check box or a radio is on.</summary>
+	public bool Checked { get; set; }
+
+	/// <summary>An icon's name, as the host's icon provider knows it.</summary>
+	public string? Name { get; set; }
+
+	/// <summary>The words an img's placeholder shows.</summary>
+	public string? Alt { get; set; }
+
+	/// <summary>Whether the element is an input of type <c>checkbox</c> or <c>radio</c>.</summary>
+	public bool IsToggle => Tag == "input" && Type is "checkbox" or "radio";
+
+	/// <summary>Whether the element holds neither text nor children: a control, an img, an icon or an hr.</summary>
+	public bool HoldsNothing => Tag is "input" or "select" or "textarea" or "img" or "icon" or "hr";
+
 	public int Line { get; init; }
 
 	public int Column { get; init; }

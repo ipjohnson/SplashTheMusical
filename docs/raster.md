@@ -7,6 +7,26 @@ package: only `SplashTheMusical.Raster` depends on SkiaSharp.
 
 The package is AOT compatible. Its sources use no reflection and no LINQ, as the core's do.
 
+## Write a PNG with stm
+
+The `stm` command writes a PNG when `-o` ends in `.png`, or when `--png` is given with an `-o` of any name:
+
+```bash
+stm render plans.mockup -o plans.png
+stm render diagram.mmd -o diagram.png --scale 1 --look calm
+stm render diagram.mmd -o diagram.out --png
+```
+
+`stm` renders the attribute output for the PNG whatever `--attributes` says, and draws it with `RasterImage.Png`.
+`--scale` sets `RasterOptions.Scale`, 2 by default. The text is set in Liberation Sans, whose regular and bold faces the
+command embeds from `tools/oracle/fonts`. The command is not a package, so it may carry a font under the SIL Open Font
+License. `stm` exits with 1 when `RasterImage.Png` refuses the SVG, such as for a PNG over `RasterImage.MaxPixels`, and
+with 2 when a PNG goes with `--animated` or `--bundle`, or `--scale` with no PNG.
+
+The native `stm` loads SkiaSharp's native library, `libSkiaSharp`, which `dotnet publish` puts beside it. CI's build job
+publishes `stm` with native AOT on Linux, macOS and Windows, writes a PNG of a flowchart and of a mockup with it, and
+fails when either is missing, empty or not a PNG.
+
 ## How a host calls it
 
 ```csharp

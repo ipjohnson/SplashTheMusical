@@ -30,6 +30,12 @@ internal sealed class MockupNode
 
 	/// <summary>The text's index in <see cref="MockupTexts"/>, or -1 for a box that is not a text.</summary>
 	public int Run { get; init; } = -1;
+
+	/// <summary>
+	/// The index in <see cref="MockupTexts"/> of the text a control or an img shows inside its box, or -1. It is drawn
+	/// and not laid out, because the box's size is its own.
+	/// </summary>
+	public int Shown { get; set; } = -1;
 }
 
 /// <summary>
@@ -55,7 +61,7 @@ internal sealed class MockupCascade
 	/// </summary>
 	public MockupNode Root(MockupDocument document, bool dark, MockupState? state = null)
 	{
-		var style = new MockupStyle { Variables = MockupPresets.Variables(dark) };
+		var style = new MockupStyle { Variables = MockupPresets.Variables(document.Preset, dark) };
 		List<string> classes = dark ? ["dark"] : [];
 		if (state is not null)
 		{

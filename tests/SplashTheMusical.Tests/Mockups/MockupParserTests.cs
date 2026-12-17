@@ -33,6 +33,35 @@ public class MockupParserTests
 	}
 
 	[VerifyTest]
+	public void ReadsTheControlsImgsAndIconsWithTheirAttributes()
+	{
+		var document = Parse("""
+			mockup
+			body:
+			  - input: { placeholder: Name }
+			  - input: { type: checkbox, checked: true }
+			  - input: { type: radio, checked: false }
+			  - select: { value: Weekly }
+			  - textarea: { value: Notes, placeholder: More }
+			  - img: { alt: Logo }
+			  - icon: mdi:magnify
+			  - icon: { name: mdi:plus, class: big }
+			""");
+
+		document.Body.Select(e => (e.Tag, e.Type, e.Checked, e.IsToggle)).Should().Equal(
+		[
+			("input", null, false, false), ("input", "checkbox", true, true), ("input", "radio", false, true), ("select", null, false, false),
+			("textarea", null, false, false), ("img", null, false, false), ("icon", null, false, false), ("icon", null, false, false),
+		]);
+		document.Body.Select(e => (e.Value, e.Placeholder, e.Alt, e.Name)).Should().Equal(
+		[
+			(null, "Name", null, null), (null, null, null, null), (null, null, null, null), ("Weekly", null, null, null),
+			("Notes", "More", null, null), (null, null, "Logo", null), (null, null, null, "mdi:magnify"), (null, null, null, "mdi:plus"),
+		]);
+		document.Body.TrueForAll(e => e.Text is null).Should().BeTrue();
+	}
+
+	[VerifyTest]
 	[Row("header")]
 	[Row("nav")]
 	[Row("main")]
@@ -117,7 +146,21 @@ public class MockupParserTests
 	[Row("mockup\nbody:\n  - div.a#b: x\n", 3, 10, "InvalidElement", null)]
 	[Row("mockup\nbody:\n  - hr: x\n", 3, 9, "InvalidElement", "'hr' holds no text and no children.")]
 	[Row("mockup\nbody:\n  - table:\n", 3, 5, "NotBuilt", null)]
-	[Row("mockup\nbody:\n  - li: x\n", 3, 5, "NotBuilt", "The tag 'li' is not built yet. This version draws div, p, h1, h2, h3, h4, h5, h6, button, hr, header, nav, main, section, aside, footer, article, label, span, a, strong, em and small.")]
+	[Row("mockup\nbody:\n  - input: Name\n", 3, 12, "InvalidElement", "'input' holds no text and no children. It shows its value or its placeholder, such as '- input: { placeholder: Name }'.")]
+	[Row("mockup\nbody:\n  - img:\n      - p: x\n", 4, 7, "InvalidElement", "'img' holds no text and no children. It shows its alt, such as '- img: { alt: Logo }'.")]
+	[Row("mockup\nbody:\n  - select: { text: x }\n", 3, 15, "InvalidElement", "'select' holds no text and no children. It shows its value or its placeholder, such as '- select: { placeholder: Name }'.")]
+	[Row("mockup\nbody:\n  - p: { value: x }\n", 3, 10, "InvalidElement", "'value' is an attribute of input, select and textarea, and not of 'p'.")]
+	[Row("mockup\nbody:\n  - select: { type: radio }\n", 3, 15, "InvalidElement", "'type' is an attribute of input, and not of 'select'.")]
+	[Row("mockup\nbody:\n  - img: { name: x }\n", 3, 12, "InvalidElement", "'name' is an attribute of icon, and not of 'img'.")]
+	[Row("mockup\nbody:\n  - icon: { alt: x }\n", 3, 13, "InvalidElement", "'alt' is an attribute of img, and not of 'icon'.")]
+	[Row("mockup\nbody:\n  - input: { type: email }\n", 3, 20, "InvalidValue", "'email' is not an input's type. The types are text, checkbox and radio.")]
+	[Row("mockup\nbody:\n  - input: { type: checkbox, checked: yes }\n", 3, 39, "InvalidValue", "'checked' is true or false.")]
+	[Row("mockup\nbody:\n  - input: { checked: true }\n", 3, 14, "InvalidElement", "'checked' is for an input of type checkbox or radio, such as '- input: { type: checkbox, checked: true }'.")]
+	[Row("mockup\nbody:\n  - input: { type: radio, placeholder: Daily }\n", 3, 27, "InvalidElement", "An input of type radio shows no text. Put its label in an element beside it, such as '- p: Remember me'.")]
+	[Row("mockup\nbody:\n  - icon:\n", 3, 5, "InvalidElement", "An icon needs its name, such as '- icon: search' or '- icon: { name: search }'.")]
+	[Row("mockup\nbody:\n  - icon: { class: big }\n", 3, 5, "InvalidElement", null)]
+	[Row("mockup\nstyle: |\n  input[type=email] { color: red }\nbody:\n  - p: x\n", 3, 3, "UnknownSelector", "'[type=email]' is not supported. An attribute selector is [type=text], [type=checkbox], [type=radio] or [checked].")]
+	[Row("mockup\nbody:\n  - li: x\n", 3, 5, "NotBuilt", "The tag 'li' is not built yet. This version draws div, p, h1, h2, h3, h4, h5, h6, button, input, select, textarea, img, icon, hr, header, nav, main, section, aside, footer, article, label, span, a, strong, em and small.")]
 	[Row("mockup\nbody:\n  - PlanCard: x\n", 3, 5, "NotBuilt", "'PlanCard' is a component's name, and components are not built yet.")]
 	[Row("mockup\ncomponents: {}\nbody:\n  - p: x\n", 2, 1, "NotBuilt", null)]
 	[Row("mockup\nstates: [A, B]\nbody:\n  - p: { text: x, in: C }\n", 4, 23, "UnknownState", "'C' is not a state. The states are A and B.")]
@@ -126,7 +169,7 @@ public class MockupParserTests
 	[Row("mockup\nstates: [A]\nstyle: |\n  p { color: red }\n  .state-b p, .x:not(.state-c) { color: red }\nbody:\n  - p: x\n", 5, 3, "UnknownState", "The class '.state-b' names no state. The states are A.")]
 	[Row("mockup\nstates: [In Review, in-review]\nbody:\n  - p: x\n", 2, 21, "InvalidValue", "The states 'In Review' and 'in-review' give the same class, state-in-review. Rename one.")]
 	[Row("mockup\nstates: Empty\nbody:\n  - p: x\n", 2, 9, "InvalidValue", null)]
-	[Row("mockup\npreset: shiny\nbody:\n  - p: x\n", 2, 9, "UnknownPreset", "'shiny' is not a preset. The presets are wireframe and none.")]
+	[Row("mockup\npreset: shiny\nbody:\n  - p: x\n", 2, 9, "UnknownPreset", "'shiny' is not a preset. The presets are wireframe, clean and none.")]
 	[Row("mockup\ncanvas: { width: wide }\nbody:\n  - p: x\n", 2, 18, "InvalidValue", "The canvas's width is a number of pixels above 0, such as 720.")]
 	[Row("mockup\nstyle: |\n  .a { display: grid }\nbody:\n  - p: x\n", 3, 8, "InvalidValue", "'display: grid' is not supported. A box is a flex container: use display: flex, or a table.")]
 	[Row("mockup\nstyle: |\n  .a { color: red }\n  .b:hover { color: red }\nbody:\n  - p: x\n", 4, 3, "UnknownSelector", null)]

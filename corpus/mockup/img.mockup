@@ -1,0 +1,19 @@
+mockup
+canvas: { width: 420 }
+style: |
+  :root { padding: 16px; gap: 12px }
+  .hero { width: auto; height: 90px }
+  .thumb { width: 48px; height: 48px }
+body:
+  - img: { alt: Logo }
+  - img.hero: { alt: A picture as wide as the canvas }
+  - .row:
+      - img.thumb: { alt: Avatar }
+      - .grow:
+          - h3: Ada Lovelace
+          - p.muted: Wrote the first program
+  - .row:
+      - img: { alt: One }
+      - img: { alt: Two }
+      - img: { alt: Three }
+  - img:

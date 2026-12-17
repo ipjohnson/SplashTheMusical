@@ -1,3 +1,4 @@
+using SplashTheMusical.Icons;
 using SplashTheMusical.Mockups;
 using SplashTheMusical.Text;
 
@@ -95,6 +96,21 @@ public class MockupRenderTests
 	}
 
 	[VerifyTest]
+	[Row("wireframe", false, "rgb(255,255,255)", "rgb(68,68,68)")]
+	[Row("wireframe", true, "rgb(30,30,30)", "rgb(214,214,214)")]
+	[Row("clean", false, "rgb(255,255,255)", "rgb(47,111,222)")]
+	[Row("clean", true, "rgb(22,24,29)", "rgb(122,165,245)")]
+	public void APresetDrawsItsPaletteInALightAndADarkLook(string preset, bool dark, string background, string accent)
+	{
+		var front = dark ? "---\nconfig:\n  theme: dark\n---\n" : "";
+		var svg = Mockup.Default.RenderSvg($"{front}mockup\npreset: {preset}\nbody:\n  - .list:\n      - .item.selected: One\n      - .item: Two\n  - button.primary: Save\n");
+
+		svg.Should().Contain($"fill=\"{background}\"");
+		svg.Should().Contain($"fill=\"{accent}\"");
+		TextElement(svg, "Save").Should().NotBeEmpty();
+	}
+
+	[VerifyTest]
 	public void ATextThatDoesNotFitItsClippedBoxEndsWithAnEllipsis()
 	{
 		var svg = Mockup.Default.RenderSvg("mockup\nstyle: |\n  .name { width: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }\nbody:\n  - .name: Aiko Kobayashi and three others\n");
@@ -183,13 +199,112 @@ public class MockupRenderTests
 		order[0].Should().BeGreaterThan(0);
 	}
 
+	private const string Controls = """
+		mockup
+		canvas: { width: 400 }
+		body:
+		  - input: { placeholder: Name }
+		  - input: { value: Ship the editor }
+		  - input: { type: checkbox, checked: true }
+		  - input: { type: radio, checked: true }
+		  - input: { type: radio }
+		  - select: { value: Weekly }
+		  - textarea: { value: Notes on the plan }
+		""";
+
+	[VerifyTest]
+	[Row(false)]
+	[Row(true)]
+	public void AControlDrawsItsValueOrItsDimmedPlaceholder(bool attributes)
+	{
+		var svg = Mockup.Default.RenderSvg(Controls, new RenderOptions { Output = attributes ? SvgOutput.Attributes : SvgOutput.Stylesheet });
+
+		TextElement(svg, "Name").Should().Contain("fill-opacity=\"0.5\"");
+		foreach (var value in (string[])["Ship the editor", "Weekly", "Notes on the plan"])
+		{
+			TextElement(svg, value).Should().NotContain("fill-opacity");
+		}
+
+		// The check box's mark and the select's chevron are paths, and only the radio that is on has a dot.
+		(svg.Split("<path ").Length - 1, svg.Split("<circle ").Length - 1).Should().Be((2, 1));
+	}
+
+	[VerifyTest]
+	public void AControlHasTheSizeOfTheTagsDefaults()
+	{
+		var layout = Layout(Controls);
+		var boxes = layout.Root.Children.Select(child => (child.Box.BoxWidth, child.Box.BoxHeight)).ToArray();
+
+		boxes.Should().Equal([(200, 32), (200, 32), (16, 16), (16, 16), (16, 16), (200, 32), (300, 80)]);
+		layout.Root.Children.TrueForAll(child => child.Children.Count == 0).Should().BeTrue();
+	}
+
+	[VerifyTest]
+	public void AValueWiderThanItsFieldIsCutWithAnEllipsis()
+	{
+		var svg = Mockup.Default.RenderSvg("mockup\nbody:\n  - select: { value: A value much too long for the two hundred pixels of a select }\n");
+
+		svg.Should().Contain("…</text>");
+		svg.Should().NotContain("of a select");
+	}
+
+	[VerifyTest]
+	public void AnImgIsABoxWithCrossedLinesAndItsAlt()
+	{
+		var svg = Mockup.Default.RenderSvg("mockup\nbody:\n  - img: { alt: Logo }\n");
+
+		(svg.Split("<line ").Length - 1).Should().Be(2);
+		svg.Should().Contain("x1=\"1\" y1=\"1\" x2=\"159\" y2=\"119\"");
+		TextElement(svg, "Logo").Should().Contain("text-anchor=\"middle\"");
+		svg.Should().NotContain("<image");
+	}
+
+	[VerifyTest]
+	public void AnIconIsTheHostsIconInTheTextsColour()
+	{
+		var mermaid = new Mermaid(modules: [Mockup.Module], icons: new Square());
+		var diagnostics = new List<MermaidDiagnostic>();
+		var svg = mermaid.RenderSvg("mockup\nstyle: |\n  .red { color: #ff0000 }\nbody:\n  - icon.red: test:square\n  - icon: { name: test:square }\n", new RenderOptions { Diagnostics = diagnostics });
+
+		diagnostics.Should().BeEmpty();
+		svg.Should().Contain("color=\"rgb(255,0,0)\"");
+		svg.Should().Contain("color=\"rgb(34,34,34)\"");
+		svg.Should().Contain("<svg width=\"20\" height=\"20\" viewBox=\"0 0 16 16\">");
+		(svg.Split("fill=\"currentColor\"").Length - 1).Should().Be(2);
+	}
+
+	[VerifyTest]
+	public void AnIconTheHostLacksIsAWarningOnceAndDrawsTheUnknownIcon()
+	{
+		var diagnostics = new List<MermaidDiagnostic>();
+		var svg = Mockup.Default.RenderSvg("mockup\nstates: [A, B]\nbody:\n  - icon: mdi:nothing\n", new RenderOptions { Diagnostics = diagnostics });
+
+		var warning = Single(diagnostics);
+		warning.Code.Should().Be("UnknownIcon");
+		(warning.Severity, warning.Line, warning.Column).Should().Be((DiagnosticSeverity.Warning, 4, 5));
+		warning.Message.Should().StartWith("The icon 'mdi:nothing' is not one the host gives");
+		svg.Should().Contain("#087ebf");
+	}
+
 	[VerifyTest]
 	public void TheSameSourceGivesTheSameSvg() =>
 		Mockup.Default.RenderSvg(Screen).Should().Be(Mockup.Default.RenderSvg(Screen));
 
-	[VerifyTest]
-	public void WritingAMockupAsTextIsNotBuilt() =>
-		Throws<NotSupportedException>(() => Mockup.Default.Write(MockupParserTests.Parse(Screen)));
+	/// <summary>The <c>text</c> element whose content is <paramref name="content"/>, from its start to its end.</summary>
+	private static string TextElement(string svg, string content)
+	{
+		var end = svg.IndexOf($">{content}</text>", StringComparison.Ordinal);
+		end.Should().BeGreaterThan(0, content);
+		var start = svg.LastIndexOf("<text ", end, StringComparison.Ordinal);
+		return svg[start..end];
+	}
+
+	private sealed class Square : IIconProvider
+	{
+		private static readonly MermaidIcon Icon = new("<path d=\"M0 0h16v16H0z\" fill=\"currentColor\"/>");
+
+		public MermaidIcon? GetIcon(string name) => name == "test:square" ? Icon : null;
+	}
 
 	private static MockupLayout Layout(string source) => Layout(MockupParserTests.Parse(source), null);
 

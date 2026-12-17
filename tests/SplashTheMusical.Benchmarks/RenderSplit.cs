@@ -35,7 +35,7 @@ internal static class RenderSplit
 				new(styles, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited, false, null, Checkpoint.Start(ResourceLimits.Unlimited, default)) { Scratch = scratch };
 			var layout = module.LayoutDocument(document, Context());
 			var own = MermaidStylesheet.Own(styles.Config, layout.Classes, layout.ElementRules);
-			var buffer = new ArrayBufferWriter<byte>(1 << 20);
+			var buffer = new PooledBufferWriter(1 << 20);
 			var attributeScratch = new RenderScratch();
 			var sink = new ArrayBufferWriter<byte>(1 << 20);
 
@@ -58,7 +58,7 @@ internal static class RenderSplit
 
 			void Draw(SvgOutput svgOutput, RenderScratch? writerScratch)
 			{
-				buffer.ResetWrittenCount();
+				buffer.Reset();
 				var svg = new SvgWriter(buffer, svgOutput, TextMeasurer.Default, writerScratch);
 				Mermaid.WriteStart(svg, document, layout, "mermaid", styles, own);
 				module.RenderDocument(document, layout, svg, context);
@@ -88,7 +88,7 @@ internal static class RenderSplit
 			new(styles, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited, false, null, Checkpoint.Start(ResourceLimits.Unlimited, default)) { Scratch = scratch };
 		var layout = module.LayoutDocument(document, Context());
 		var own = MermaidStylesheet.Own(styles.Config, layout.Classes, layout.ElementRules);
-		var buffer = new ArrayBufferWriter<byte>(1 << 20);
+		var buffer = new PooledBufferWriter(1 << 20);
 		var context = Context();
 		var attributeScratch = new RenderScratch();
 		Action action = stage switch
@@ -101,7 +101,7 @@ internal static class RenderSplit
 			,
 			"draw" or "draw-attributes" => () =>
 			{
-				buffer.ResetWrittenCount();
+				buffer.Reset();
 				var svg = new SvgWriter(buffer, stage == "draw" ? SvgOutput.Stylesheet : SvgOutput.Attributes, TextMeasurer.Default, attributeScratch);
 				Mermaid.WriteStart(svg, document, layout, "mermaid", styles, own);
 				module.RenderDocument(document, layout, svg, context);

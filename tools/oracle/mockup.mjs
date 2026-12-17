@@ -6,7 +6,8 @@
 // <pages> holds <case>.html, and <case>.svg, STM's drawing, when screenshots are wanted. For each page it writes
 // <corpus>/<case>.chromium.txt: a line for each element in document order with its path, its tag and its border box,
 // and a line `#text` for each line box of a text. An element with display: none is `none`, and nothing under it is
-// listed. With <screenshots> it writes <case>.png there, Chromium's picture on the left and STM's on the right.
+// listed. Nothing inside an input, a select, a textarea, an img or an icon is listed either. With <screenshots> it
+// writes <case>.png there, Chromium's picture on the left and STM's on the right.
 // Every page is drawn in the bundled Liberation Sans, and a run never reaches the network.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -46,6 +47,8 @@ function boxes() {
 			return
 		}
 		line(path, tag, element.getBoundingClientRect())
+		// A control, an img and an icon hold nothing in a mockup: a select's option and a textarea's value are the page's.
+		if (['input', 'select', 'textarea', 'img', 'icon'].includes(tag)) return
 		for (const node of element.childNodes) {
 			if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue
 			const range = document.createRange()

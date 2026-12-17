@@ -1,3 +1,5 @@
+using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Icons;
 using SplashTheMusical.Layout.PickwickTriplets;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Text;
@@ -14,12 +16,20 @@ internal ref struct MockupRenderer
 
 	private const double LabelSize = 12;
 
+	/// <summary>The opacity of a placeholder's text, of the field's colour.</summary>
+	private const double PlaceholderOpacity = 0.5;
+
+	/// <summary>The width at the right of a select that its chevron is centred in.</summary>
+	private const double Chevron = 28;
+
 	private readonly MockupLayout _layout;
 	private readonly SvgWriter _svg;
 	private readonly MockupRenderContext _context;
 	private readonly List<(MockupNode Node, double X, double Y)> _positioned = [];
+	private readonly HashSet<MockupElement> _unknownIcons = new(ReferenceEqualityComparer.Instance);
 	private MockupTexts _texts;
 	private int _clips;
+	private int _icons;
 
 	private MockupRenderer(MockupLayout layout, SvgWriter svg, MockupRenderContext context)
 	{
@@ -28,6 +38,15 @@ internal ref struct MockupRenderer
 		_context = context;
 		_texts = layout.Texts;
 	}
+
+	/// <summary>The text a control or an img shows: a field's value or else its placeholder, and an img's alt.</summary>
+	public static string? ShownText(MockupElement element) => element.Tag switch
+	{
+		"input" when element.IsToggle => null,
+		"input" or "select" or "textarea" => string.IsNullOrEmpty(element.Value) ? element.Placeholder : element.Value,
+		"img" => element.Alt,
+		_ => null,
+	};
 
 	public static void Draw(MockupLayout layout, SvgWriter svg, MockupRenderContext context)
 	{
@@ -134,6 +153,10 @@ internal ref struct MockupRenderer
 		if (!style.VisibilityHidden)
 		{
 			DrawSurface(style, x, y, box.BoxWidth, box.BoxHeight);
+			if (node.Element is { HoldsNothing: true } element)
+			{
+				DrawPart(node, element, x, y);
+			}
 		}
 
 		var clipped = style.OverflowHidden && node.Children.Count > 0;
@@ -240,7 +263,6 @@ internal ref struct MockupRenderer
 		var style = node.Style;
 		var run = node.Run;
 		var text = texts.Text(run).AsSpan();
-		var font = texts.Font(run);
 		var width = node.Box.BoxWidth;
 		var parent = node.Parent!;
 
@@ -267,41 +289,294 @@ internal ref struct MockupRenderer
 				width = room;
 			}
 
-			_svg.StartElement("text");
-			_svg.WriteAttribute("x", style.TextAlign switch
+			var left = style.TextAlign switch
 			{
 				MockupTextAlign.Center => x + (width / 2),
 				MockupTextAlign.Right => x + width,
 				_ => x,
-			});
-			_svg.WriteAttribute("y", y + (i * texts.LineHeight(run)) + texts.Baseline(run));
-			if (style.TextAlign != MockupTextAlign.Left)
-			{
-				_svg.WriteAttribute("text-anchor", style.TextAlign == MockupTextAlign.Center ? "middle" : "end");
-			}
+			};
+			WriteText(run, shortened ?? content, left, y + (i * texts.LineHeight(run)) + texts.Baseline(run), style.TextAlign, style, color);
+		}
+	}
 
-			_svg.WriteAttribute("font-family", font.Family);
-			_svg.WriteAttribute("font-size", font.Size);
-			if (font.Weight != 400)
-			{
-				_svg.WriteAttribute("font-weight", font.Weight);
-			}
+	/// <summary>One line of text in the font of <paramref name="run"/>, anchored at <paramref name="x"/> as <paramref name="align"/> says.</summary>
+	private readonly void WriteText(int run, ReadOnlySpan<char> text, double x, double baseline, MockupTextAlign align, MockupStyle style, MockupColor color)
+	{
+		var font = _texts.Font(run);
+		_svg.StartElement("text");
+		_svg.WriteAttribute("x", x);
+		_svg.WriteAttribute("y", baseline);
+		if (align != MockupTextAlign.Left)
+		{
+			_svg.WriteAttribute("text-anchor", align == MockupTextAlign.Center ? "middle" : "end");
+		}
 
-			if (font.Style == FontStyle.Italic)
-			{
-				_svg.WriteAttribute("font-style", "italic");
-			}
+		_svg.WriteAttribute("font-family", font.Family);
+		_svg.WriteAttribute("font-size", font.Size);
+		if (font.Weight != 400)
+		{
+			_svg.WriteAttribute("font-weight", font.Weight);
+		}
 
-			if (style.Decoration != MockupDecoration.None)
-			{
-				_svg.WriteAttribute("text-decoration", style.Decoration == MockupDecoration.Underline ? "underline" : "line-through");
-			}
+		if (font.Style == FontStyle.Italic)
+		{
+			_svg.WriteAttribute("font-style", "italic");
+		}
 
-			WriteFill("fill", color);
-			_svg.WriteText(shortened ?? content);
+		if (style.Decoration != MockupDecoration.None)
+		{
+			_svg.WriteAttribute("text-decoration", style.Decoration == MockupDecoration.Underline ? "underline" : "line-through");
+		}
+
+		WriteFill("fill", color);
+		_svg.WriteText(text);
+		_svg.EndElement();
+	}
+
+	/// <summary>
+	/// What a control, an img or an icon draws inside its box: a field's value or its dimmed placeholder, the mark of a
+	/// check box or a radio that is on, a select's chevron, an img's crossed lines and alt, or the icon.
+	/// </summary>
+	private void DrawPart(MockupNode node, MockupElement element, double x, double y)
+	{
+		var box = node.Box;
+		var style = node.Style;
+		var left = x + box.BorderLeft + box.PaddingLeft;
+		var top = y + box.BorderTop + box.PaddingTop;
+		var width = Math.Max(0, box.BoxWidth - box.FrameWidth);
+		var height = Math.Max(0, box.BoxHeight - box.FrameHeight);
+		switch (element.Tag)
+		{
+			case "input" when element.IsToggle:
+				if (element.Checked)
+				{
+					DrawMark(element.Type == "radio", style.Color, x, y, box.BoxWidth, box.BoxHeight);
+				}
+
+				break;
+			case "input" or "select":
+				var room = width;
+				if (element.Tag == "select")
+				{
+					var right = x + box.BoxWidth - box.BorderRight;
+					room = Math.Max(0, width - Math.Max(0, Chevron - box.PaddingRight));
+					DrawChevron(style.Color, right - (Chevron / 2), y + (box.BoxHeight / 2));
+				}
+
+				if (node.Shown >= 0)
+				{
+					var lineTop = top + ((height - _texts.LineHeight(node.Shown)) / 2);
+					DrawLine(node, element, left, lineTop, room);
+				}
+
+				break;
+			case "textarea" when node.Shown >= 0:
+				var lineHeight = _texts.LineHeight(node.Shown);
+				var lines = _texts.Lines(node.Shown, width);
+				var text = _texts.Text(node.Shown).AsSpan();
+				var color = TextColor(element, style);
+				for (var i = 0; i < lines.Count && (i == 0 || (i + 1) * lineHeight <= height + 0.01); i++)
+				{
+					WriteText(node.Shown, text.Slice(lines[i].Start, lines[i].Length), Anchor(style, left, width), top + (i * lineHeight) + _texts.Baseline(node.Shown), style.TextAlign, style, color);
+				}
+
+				break;
+			case "img":
+				DrawCross(style, x, y, box);
+				if (node.Shown >= 0)
+				{
+					DrawAlt(node, left, top, width, height);
+				}
+
+				break;
+			case "icon":
+				DrawIcon(element, style, left, top, width, height);
+				break;
+		}
+	}
+
+	/// <summary>A field's one line of text in a box <paramref name="room"/> wide, cut with an ellipsis when it is wider.</summary>
+	private readonly void DrawLine(MockupNode node, MockupElement element, double left, double lineTop, double room)
+	{
+		var run = node.Shown;
+		var text = _texts.Text(run);
+		var shown = Fit(run, text, room);
+		WriteText(run, shown, Anchor(node.Style, left, room), lineTop + _texts.Baseline(run), node.Style.TextAlign, node.Style, TextColor(element, node.Style));
+	}
+
+	/// <summary>An img's alt in the middle of its box, on its background so that the crossed lines do not run through it.</summary>
+	private readonly void DrawAlt(MockupNode node, double left, double top, double width, double height)
+	{
+		var run = node.Shown;
+		var style = node.Style;
+		var shown = Fit(run, _texts.Text(run), width);
+		var textWidth = _texts.Width(run, shown);
+		var lineHeight = _texts.LineHeight(run);
+		var lineTop = top + ((height - lineHeight) / 2);
+		if (style.Resolve(style.Background) is { A: > 0 } background)
+		{
+			var pad = Math.Min(4, Math.Max(0, (width - textWidth) / 2));
+			WriteRect(left + ((width - textWidth) / 2) - pad, lineTop, textWidth + (2 * pad), lineHeight, 0, 0);
+			WriteFill("fill", background);
+			_svg.EndElement();
+		}
+
+		WriteText(run, shown, left + (width / 2), lineTop + _texts.Baseline(run), MockupTextAlign.Center, style, style.Color);
+	}
+
+	/// <summary>The two diagonals of an img's box inside its border, in the text's colour.</summary>
+	private readonly void DrawCross(MockupStyle style, double x, double y, PwtBox box)
+	{
+		var (left, top) = (x + box.BorderLeft, y + box.BorderTop);
+		var (right, bottom) = (x + box.BoxWidth - box.BorderRight, y + box.BoxHeight - box.BorderBottom);
+		if (right <= left || bottom <= top)
+		{
+			return;
+		}
+
+		foreach (var (x1, x2) in ((double, double)[])[(left, right), (right, left)])
+		{
+			_svg.StartElement("line");
+			_svg.WriteAttribute("x1", x1);
+			_svg.WriteAttribute("y1", top);
+			_svg.WriteAttribute("x2", x2);
+			_svg.WriteAttribute("y2", bottom);
+			WriteFill("stroke", style.Color);
+			_svg.WriteAttribute("stroke-width", 1);
 			_svg.EndElement();
 		}
 	}
+
+	/// <summary>A check mark, or a radio's dot, in the middle of a box <paramref name="width"/> by <paramref name="height"/>.</summary>
+	private readonly void DrawMark(bool radio, MockupColor color, double x, double y, double width, double height)
+	{
+		if (radio)
+		{
+			_svg.StartElement("circle");
+			_svg.WriteAttribute("cx", x + (width / 2));
+			_svg.WriteAttribute("cy", y + (height / 2));
+			_svg.WriteAttribute("r", Math.Min(width, height) / 4);
+			WriteFill("fill", color);
+			_svg.EndElement();
+			return;
+		}
+
+		_svg.StartElement("path");
+		_svg.WriteAttribute("d", $"M{x + (width * 0.24)} {y + (height * 0.52)} L{x + (width * 0.42)} {y + (height * 0.7)} L{x + (width * 0.76)} {y + (height * 0.32)}");
+		_svg.WriteAttribute("fill", "none");
+		WriteFill("stroke", color);
+		_svg.WriteAttribute("stroke-width", Math.Max(1.5, Math.Min(width, height) / 8));
+		_svg.WriteAttribute("stroke-linecap", "round");
+		_svg.WriteAttribute("stroke-linejoin", "round");
+		_svg.EndElement();
+	}
+
+	/// <summary>A select's chevron, centred on (<paramref name="cx"/>, <paramref name="cy"/>).</summary>
+	private readonly void DrawChevron(MockupColor color, double cx, double cy)
+	{
+		_svg.StartElement("path");
+		_svg.WriteAttribute("d", $"M{cx - 4} {cy - 2} L{cx} {cy + 2} L{cx + 4} {cy - 2}");
+		_svg.WriteAttribute("fill", "none");
+		WriteFill("stroke", color);
+		_svg.WriteAttribute("stroke-width", 1.5);
+		_svg.WriteAttribute("stroke-linecap", "round");
+		_svg.WriteAttribute("stroke-linejoin", "round");
+		_svg.EndElement();
+	}
+
+	/// <summary>
+	/// The host's icon of the element's name, fitted to the box and drawn in the text's colour through
+	/// <c>currentColor</c>. A name the host lacks draws mermaid's unknown icon and gives a warning.
+	/// </summary>
+	private void DrawIcon(MockupElement element, MockupStyle style, double left, double top, double width, double height)
+	{
+		var name = element.Name ?? "";
+		var icon = _context.Icons.GetIcon(name);
+		if (icon is null)
+		{
+			if (_unknownIcons.Add(element))
+			{
+				_context.Report(new MermaidDiagnostic(
+					DiagnosticSeverity.Warning,
+					$"The icon '{name}' is not one the host gives, so it is drawn as the unknown icon. A name is the pack's prefix and the icon's name, such as mdi:magnify.",
+					element.Line,
+					element.Column)
+				{ Code = MockupProblems.UnknownIcon });
+			}
+
+			icon = MermaidIcons.Unknown;
+		}
+
+		if (width <= 0 || height <= 0)
+		{
+			return;
+		}
+
+		var (viewLeft, viewTop, viewWidth, viewHeight, transform) = icon.Drawing();
+		var color = style.Color;
+		_svg.StartElement("g");
+		_svg.WriteAttribute("transform", new SvgTranslate(left, top));
+		_svg.WriteAttribute("color", $"rgb({Channel(color.R)},{Channel(color.G)},{Channel(color.B)})");
+		if (color.A < 1)
+		{
+			_svg.WriteAttribute("opacity", color.A);
+		}
+
+		_svg.StartElement("svg");
+		_svg.WriteAttribute("width", width);
+		_svg.WriteAttribute("height", height);
+		_svg.WriteAttribute("viewBox", $"{viewLeft} {viewTop} {viewWidth} {viewHeight}");
+		if (transform is not null)
+		{
+			_svg.StartElement("g");
+			_svg.WriteAttribute("transform", transform);
+		}
+
+		var idPrefix = $"{_context.SvgId}-icon{_icons++}-";
+		foreach (var part in icon.Content)
+		{
+			FlowchartPictures.WriteContent(_svg, part, idPrefix);
+		}
+
+		if (transform is not null)
+		{
+			_svg.EndElement();
+		}
+
+		_svg.EndElement();
+		_svg.EndElement();
+	}
+
+	/// <summary>The text, or as much of it as fits in <paramref name="room"/> with an ellipsis after it.</summary>
+	private readonly string Fit(int run, string text, double room)
+	{
+		if (_texts.Width(run, text) <= room + 0.01)
+		{
+			return text;
+		}
+
+		for (var keep = text.Length - 1; keep > 0; keep--)
+		{
+			var shortened = string.Concat(text.AsSpan(0, keep).TrimEnd(), Ellipsis);
+			if (_texts.Width(run, shortened) <= room)
+			{
+				return shortened;
+			}
+		}
+
+		return Ellipsis;
+	}
+
+	/// <summary>A field's text colour: the style's, at half its opacity for a placeholder.</summary>
+	private static MockupColor TextColor(MockupElement element, MockupStyle style) =>
+		string.IsNullOrEmpty(element.Value) ? style.Color with { A = style.Color.A * PlaceholderOpacity } : style.Color;
+
+	private static double Anchor(MockupStyle style, double left, double width) => style.TextAlign switch
+	{
+		MockupTextAlign.Center => left + (width / 2),
+		MockupTextAlign.Right => left + width,
+		_ => left,
+	};
 
 	/// <summary>The corner radii of a box, which are at most half of its sides.</summary>
 	private static (double X, double Y) Radius(MockupStyle style, double width, double height)

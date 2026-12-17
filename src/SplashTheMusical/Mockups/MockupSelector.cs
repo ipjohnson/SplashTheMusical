@@ -22,6 +22,9 @@ internal sealed class MockupCompound
 
 	public List<MockupCompound> Not { get; } = [];
 
+	/// <summary>The attribute selectors: <c>[type=...]</c> with its value, and <c>[checked]</c> with none.</summary>
+	public List<(string Name, string? Value)> Attributes { get; } = [];
+
 	/// <summary>Whether <c>&gt;</c> joins this compound to the one on its left. A space joins them without it.</summary>
 	public bool Child { get; set; }
 
@@ -35,6 +38,15 @@ internal sealed class MockupCompound
 		foreach (var name in Classes)
 		{
 			if (!node.Classes.Contains(name))
+			{
+				return false;
+			}
+		}
+
+		foreach (var (name, value) in Attributes)
+		{
+			var holds = name == "checked" ? node.Element?.Checked == true : node.Element?.Type is { } type && type == value;
+			if (!holds)
 			{
 				return false;
 			}
@@ -58,13 +70,14 @@ internal sealed class MockupCompound
 }
 
 /// <summary>
-/// A selector of the mockup's subset: compounds of a tag, an id, classes, <c>:root</c>, <c>:first-child</c>,
-/// <c>:last-child</c>, <c>:nth-child(odd)</c>, <c>:nth-child(even)</c> and <c>:not()</c>, joined by a space or
+/// A selector of the mockup's subset: compounds of a tag, an id, classes, <c>[type=...]</c>, <c>[checked]</c>,
+/// <c>:root</c>, <c>:first-child</c>, <c>:last-child</c>, <c>:nth-child(odd)</c>, <c>:nth-child(even)</c> and
+/// <c>:not()</c>, joined by a space or
 /// <c>&gt;</c>. Its specificity is CSS's.
 /// </summary>
 internal sealed class MockupSelector
 {
-	private const string Supported = "A selector is a tag, a .class, an #id, :root, :first-child, :last-child, :nth-child(odd), :nth-child(even) or :not(), joined by a space or '>'.";
+	private const string Supported = "A selector is a tag, a .class, an #id, [type=...], [checked], :root, :first-child, :last-child, :nth-child(odd), :nth-child(even) or :not(), joined by a space or '>'.";
 
 	public List<MockupCompound> Compounds { get; } = [];
 
@@ -182,6 +195,18 @@ internal sealed class MockupSelector
 
 				at += 1 + name.Length;
 			}
+			else if (mark == '[')
+			{
+				var close = text[at..].IndexOf(']');
+				if (close < 0 || !ReadAttribute(text.Slice(at + 1, close - 1), compound, out error))
+				{
+					error = error.Length > 0 ? error : $"'{text}' has a '[' without its ']'.";
+					return false;
+				}
+
+				specificity += 1 << 8;
+				at += close + 1;
+			}
 			else if (mark == ':')
 			{
 				var name = Name(text, at + 1);
@@ -266,6 +291,34 @@ internal sealed class MockupSelector
 		}
 
 		return true;
+	}
+
+	/// <summary>Reads what stands between <c>[</c> and <c>]</c>: <c>type=</c> and an input's type, quoted or not, or <c>checked</c>.</summary>
+	private static bool ReadAttribute(ReadOnlySpan<char> inner, MockupCompound compound, out string error)
+	{
+		error = "";
+		var equals = inner.IndexOf('=');
+		var name = (equals < 0 ? inner : inner[..equals]).Trim();
+		var value = equals < 0 ? ReadOnlySpan<char>.Empty : inner[(equals + 1)..].Trim();
+		if (value.Length >= 2 && value[0] is '"' or '\'' && value[^1] == value[0])
+		{
+			value = value[1..^1];
+		}
+
+		if (name is "checked" && equals < 0)
+		{
+			compound.Attributes.Add(("checked", null));
+			return true;
+		}
+
+		if (name is "type" && value is "text" or "checkbox" or "radio")
+		{
+			compound.Attributes.Add(("type", value.ToString()));
+			return true;
+		}
+
+		error = $"'[{inner}]' is not supported. An attribute selector is [type=text], [type=checkbox], [type=radio] or [checked].";
+		return false;
 	}
 
 	private static ReadOnlySpan<char> Name(ReadOnlySpan<char> text, int start)

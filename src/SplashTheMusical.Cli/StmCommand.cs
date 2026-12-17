@@ -1,6 +1,7 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
-using SplashTheMusical.IconPacks;
+using SplashTheMusical.Raster;
 using SplashTheMusical.Themes;
 
 namespace SplashTheMusical.Cli;
@@ -10,6 +11,7 @@ public static partial class StmCommand
 {
 	public const string Usage = """
 		usage: stm render [input] [-o output] [--look name] [--theme name] [--config file] [--attributes] [--ending name]
+		       stm render [input] -o file.png [--png] [--scale n] [--look name] [--theme name] [--config file] [--ending name]
 		       stm render --animated [input] -o folder [--look name] [--theme name] [--config file] [--ending name]
 		       stm render --bundle [input] [-o output] [--look name] [--theme name] [--config file] [--ending name]
 		       stm parse [input]
@@ -19,8 +21,9 @@ public static partial class StmCommand
 		       stm animate --check [input] [--json]
 		       stm version
 
-		render  parses the diagram and writes its SVG
-		parse   prints the diagnostics of the diagram, and exits with 1 when it does not parse
+		render  parses the diagram and writes its SVG, or its PNG
+		parse   prints the diagnostics of the diagram, and exits with 1 when it does not parse. Of a .mockup file it
+		        prints the source in its canonical form, and the diagnostics to stderr
 		format  parses the diagram and writes it back as Mermaid text
 		animate reads the animation block of the front matter:
 		        --expand prints the source with its preset, steps or highlights replaced by the tracks and marks they expand to
@@ -30,13 +33,17 @@ public static partial class StmCommand
 		        prints the problems as a JSON array instead
 		version prints the STM version and the mermaid.js version it was verified against
 
-		input is a .mmd file, or stdin when it is missing or -. Output goes to stdout unless -o names a file.
+		input is a .mmd file or a .mockup file, or stdin when it is missing or -. Output goes to stdout unless -o names a
+		file.
 		--look names a look: mermaid, the default, or calm, calm-dark, paper, paper-dark, soft, soft-dark,
 		lift, studio, midnight or neon.
 		--theme names a mermaid theme, such as dark. --config names a JSON file with mermaid's site config, as
 		mermaid.initialize takes it. --theme overrides its theme. --attributes writes the styles as presentation
 		attributes instead of a stylesheet, for viewers without CSS, such as flutter_svg. animate --expand and
 		--resolve print the block's problems to stderr.
+		render writes a PNG instead of the SVG when -o ends in .png or --png is given, with the text in Liberation
+		Sans, which stm carries. It draws the attribute output. --scale gives the pixels per unit of the SVG, 2 by
+		default.
 		render --animated writes the animation of the diagram's animation block and of a flowchart's mermaid.js edge
 		animations for a player without CSS, in the
 		attribute output, cut in the still's order: base.svg, layer-<n>.svg for each later run of one animated element or
@@ -141,13 +148,13 @@ public static partial class StmCommand
 			{
 				SiteConfig = site,
 				Look = options.Look,
-				Output = options.Attributes || options.Animated || options.Bundle ? SvgOutput.Attributes : SvgOutput.Stylesheet,
+				Output = options.Attributes || options.Animated || options.Bundle || options.Png ? SvgOutput.Attributes : SvgOutput.Stylesheet,
 				Animation = new AnimationOptions { Ending = options.Ending },
 			},
 			modules: mockup ? [Mockup.Module] : null,
 			icons: BundledIcons.Default);
 		var parsed = mermaid.TryParse(source, out var document, out var diagnostics);
-		var report = command == "parse" ? stdout : stderr;
+		var report = command == "parse" && !mockup ? stdout : stderr;
 		foreach (var diagnostic in diagnostics)
 		{
 			report.Write(diagnostic + "\n");
@@ -160,6 +167,11 @@ public static partial class StmCommand
 
 		if (command == "parse")
 		{
+			if (mockup)
+			{
+				stdout.Write(mermaid.Write(document!));
+			}
+
 			return 0;
 		}
 
@@ -180,6 +192,11 @@ public static partial class StmCommand
 				return WriteAnimated(rendered, options, stdout, stderr);
 			}
 
+			if (options.Png)
+			{
+				return WritePng(rendered.Svg, options, stderr);
+			}
+
 			Write(rendered.Svg + "\n", options.Output, stdout);
 			return 0;
 		}
@@ -198,6 +215,38 @@ public static partial class StmCommand
 		{
 			File.WriteAllText(output, text, Utf8);
 		}
+	}
+
+	private static int WritePng(string svg, Options options, TextWriter stderr)
+	{
+		byte[] png;
+		try
+		{
+			png = RasterImage.Png(svg, new RasterOptions
+			{
+				Scale = options.Scale ?? RasterOptions.Default.Scale,
+				Fonts = [Font("LiberationSans-Regular.ttf"), Font("LiberationSans-Bold.ttf")],
+			});
+		}
+		catch (ArgumentException e)
+		{
+			var message = e.ParamName is { } name ? e.Message.Replace($" (Parameter '{name}')", "", StringComparison.Ordinal) : e.Message;
+			stderr.Write($"stm: {message}\n");
+			return 1;
+		}
+
+		File.WriteAllBytes(options.Output!, png);
+		return 0;
+	}
+
+	/// <summary>The bytes of a font file the project embeds.</summary>
+	private static byte[] Font(string name)
+	{
+		using var stream = typeof(StmCommand).Assembly.GetManifestResourceStream(name)
+			?? throw new InvalidOperationException($"stm was built without the font {name}.");
+		var bytes = new byte[stream.Length];
+		stream.ReadExactly(bytes);
+		return bytes;
 	}
 
 	/// <summary>
@@ -304,12 +353,12 @@ public static partial class StmCommand
 		return 2;
 	}
 
-	private sealed record Options(string? Input, string? Output, string? Look, string? Theme, string? Config, bool Attributes, bool Animated, bool Bundle, string? Ending)
+	private sealed record Options(string? Input, string? Output, string? Look, string? Theme, string? Config, bool Attributes, bool Animated, bool Bundle, string? Ending, bool Png, double? Scale)
 	{
 		public static Options? Parse(string command, IReadOnlyList<string> args, out string? error)
 		{
-			string? input = null, output = null, look = null, theme = null, config = null, ending = null;
-			bool attributes = false, animated = false, bundle = false;
+			string? input = null, output = null, look = null, theme = null, config = null, ending = null, scaleText = null;
+			bool attributes = false, animated = false, bundle = false, png = false;
 			error = null;
 			for (var i = 1; i < args.Count && error is null; i++)
 			{
@@ -343,6 +392,13 @@ public static partial class StmCommand
 						error = bundle ? $"{arg} is given twice" : null;
 						bundle = true;
 						break;
+					case "--png" when command == "render":
+						error = png ? $"{arg} is given twice" : null;
+						png = true;
+						break;
+					case "--scale" when command == "render":
+						error = Next(args, ref i, ref scaleText);
+						break;
 					case ['-', _, ..]:
 						error = $"{command} has no option {arg}";
 						break;
@@ -358,7 +414,25 @@ public static partial class StmCommand
 				error = "--animated needs -o with the folder it writes the SVGs and the manifest to";
 			}
 
-			return error is null ? new Options(input, output, look, theme, config, attributes, animated, bundle, ending) : null;
+			png = png || output is not null && output.EndsWith(".png", StringComparison.OrdinalIgnoreCase);
+			error ??= png && (animated || bundle) ? "a PNG is one picture, so it is not written with --animated or --bundle"
+				: png && output is null or "-" ? "--png needs -o with the file it writes the PNG to"
+				: scaleText is not null && !png ? "--scale applies only to a PNG: give --png or an -o that ends in .png"
+				: null;
+			double? scale = null;
+			if (error is null && scaleText is not null)
+			{
+				if (double.TryParse(scaleText, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && value > 0 && double.IsFinite(value))
+				{
+					scale = value;
+				}
+				else
+				{
+					error = $"--scale needs a positive number, not '{scaleText}'";
+				}
+			}
+
+			return error is null ? new Options(input, output, look, theme, config, attributes, animated, bundle, ending, png, scale) : null;
 		}
 
 		// The value after the option at i, or the error when it is missing or the option was given before.

@@ -60,6 +60,13 @@ internal sealed class DreadScratch
 			size += BandParent.Length + GroupBand.Length + GroupChain.Length + EmptyWidth.Length + EmptyHeight.Length;
 			size += EmptyRow.Length + EmptyTallest.Length + EmptyNextX.Length + EmptyNextY.Length;
 			size += FlattenList.Length + FlattenAt.Length + FlattenSlot.Length + BandRoomBefore.Length + BandRoomAfter.Length;
+			size += GroupChildStart.Length + GroupChildren.Length + GroupKeys.Length + GroupTrial.Length + GroupBest.Length;
+			size += GroupIndex.Length + GroupPlace.Length + GroupPrefix.Length + DemandU.Length + DemandW.Length;
+			size += DemandUnit.Length + DemandMask.Length + ItemUnit.Length + UnitItem.Length + UnitGap.Length;
+			size += GroupBase.Length + GroupPerm.Length + GroupKeyAt.Length + ItemVar.Length + ImplyStart.Length + ImplyTo.Length;
+			size += LiteralValue.Length + Trail.Length;
+			size += ItemGap.Length + ItemCut.Length + ItemStartGap.Length + BandItemStart.Length + BandItems.Length + SidesMoved.Length;
+			size += FlowHead.Length + FlowNext.Length + FlowTo.Length + FlowCap.Length + FlowVia.Length + FlowQueue.Length;
 			size += RankRoomBefore.Length + RankRoomAfter.Length + FrameFirst.Length + FrameLast.Length;
 			size += NodeKey.Length + NodeOrder.Length + EdgeSkipped.Length + EdgeTurned.Length + EdgeTail.Length + EdgeHead.Length;
 			size += NodeRank.Length + TailStart.Length + TailEdges.Length;
@@ -90,6 +97,15 @@ internal sealed class DreadScratch
 		_result.NodeCount == 0 && _result.EdgeCount == 0 && _result.GroupCount == 0 && _result.PointCount == 0
 		&& _final.NodeCount == 0 && _final.EdgeCount == 0 && _final.GroupCount == 0 && _final.PointCount == 0
 		&& BandCount == 0 && RankCount == 0 && ItemCount == 0 && SegmentCount == 0 && ListCount == 0 && SlideRouteCount == 0;
+
+	/// <summary>
+	/// Whether the item and order stages keep traces out of foreign frames, which the layered path sets when the
+	/// research code's order passes one and <see cref="DreadOptions.ClearFrames"/> is set.
+	/// </summary>
+	public bool ClearFrames { get; set; }
+
+	/// <summary>The edges the item stage found joined onto a shared dummy in a band that holds neither of their ends.</summary>
+	public int Unfit { get; set; }
 
 	/// <summary>The groups that hold a node at any depth, each of which is a band across its ranks.</summary>
 	public int BandCount { get; set; }
@@ -246,6 +262,144 @@ internal sealed class DreadScratch
 
 	/// <summary>Where each band's frame ends along the ranks.</summary>
 	public double[] FrameLast { get; set; } = [];
+
+	/// <summary>
+	/// Where the siblings of each parent start in <see cref="GroupChildren"/>, the outermost bands' at index 0 and the
+	/// bands held by band b at index b + 1, and their end at index <see cref="BandCount"/> + 1.
+	/// </summary>
+	public int[] GroupChildStart { get; set; } = [];
+
+	/// <summary>The bands by parent, and within a parent in the order of their keys once the group order has run.</summary>
+	public int[] GroupChildren { get; set; } = [];
+
+	/// <summary>The keys of one parent's siblings in their order, while the group order runs.</summary>
+	public double[] GroupKeys { get; set; } = [];
+
+	/// <summary>An order of one parent's siblings the group order scores, each named by its place in the keys' order.</summary>
+	public int[] GroupTrial { get; set; } = [];
+
+	/// <summary>The best order of one parent's siblings the group order has found.</summary>
+	public int[] GroupBest { get; set; } = [];
+
+	/// <summary>The place of each sibling in <see cref="GroupTrial"/>, by its place in the keys' order.</summary>
+	public int[] GroupIndex { get; set; } = [];
+
+	/// <summary>
+	/// The place of each band among its siblings: in the order of their keys while the group order scores them, and in
+	/// the order it keeps after.
+	/// </summary>
+	public int[] GroupPlace { get; set; } = [];
+
+	/// <summary>How many counted siblings lie before each place of an order, for one ask.</summary>
+	public int[] GroupPrefix { get; set; } = [];
+
+	/// <summary>The sibling that holds an end of each ask of the group order, or -1 for an end outside the parent.</summary>
+	public int[] DemandU { get; set; } = [];
+
+	/// <summary>The sibling that holds the other end of each ask of two siblings, or -1.</summary>
+	public int[] DemandW { get; set; } = [];
+
+	/// <summary>The unit of the item of the parent's own list that each ask is made for, or -1 for an ask of siblings alone.</summary>
+	public int[] DemandUnit { get; set; } = [];
+
+	/// <summary>Whether each sibling counts for each ask: it spans the ask's channel and holds neither end of its edge.</summary>
+	public bool[] DemandMask { get; set; } = [];
+
+	/// <summary>The unit of each item of a parent's own list that the group order has an ask for, or -1.</summary>
+	public int[] ItemUnit { get; set; } = [];
+
+	/// <summary>The item of each unit.</summary>
+	public int[] UnitItem { get; set; } = [];
+
+	/// <summary>The units of the parent the group order orders now.</summary>
+	public int UnitCount { get; set; }
+
+	/// <summary>The passes of each unit's segments from each gap between the siblings, while an order is scored.</summary>
+	public int[] UnitGap { get; set; } = [];
+
+	/// <summary>The gap between the bands of its parent's list that each item of the list lies in, once the sides are placed.</summary>
+	public int[] ItemGap { get; set; } = [];
+
+	/// <summary>The siblings in the order <see cref="DreadGroupOrder"/> chose, while other orders are tried.</summary>
+	public int[] GroupBase { get; set; } = [];
+
+	/// <summary>The order of each parent's siblings that is tried, as places in <see cref="GroupBase"/>.</summary>
+	public int[] GroupPerm { get; set; } = [];
+
+	/// <summary>The key of the sibling at each place of <see cref="GroupBase"/>, which the sibling at that place takes.</summary>
+	public double[] GroupKeyAt { get; set; } = [];
+
+	/// <summary>The first variable of each item of a list that has bands, one for each band, or -1.</summary>
+	public int[] ItemVar { get; set; } = [];
+
+	/// <summary>Where the implications of each literal start in <see cref="ImplyTo"/>.</summary>
+	public int[] ImplyStart { get; set; } = [];
+
+	/// <summary>The literal each implication leads to. Literal 2v is variable v, and 2v + 1 its negation.</summary>
+	public int[] ImplyTo { get; set; } = [];
+
+	/// <summary>The value of each literal: 1 true, -1 false and 0 not set.</summary>
+	public int[] LiteralValue { get; set; } = [];
+
+	/// <summary>The literals set true, in the order they were set.</summary>
+	public int[] Trail { get; set; } = [];
+
+	/// <summary>The literals of <see cref="Trail"/>.</summary>
+	public int TrailLength { get; set; }
+
+	/// <summary>The first band whose near side each item of a list lies on, or -1, while the list's cuts run.</summary>
+	public int[] ItemCut { get; set; } = [];
+
+	/// <summary>The gap each item's key gives it.</summary>
+	public int[] ItemStartGap { get; set; } = [];
+
+	/// <summary>
+	/// Where the items of each band's own list start in <see cref="BandItems"/>, those of no band at index 0 and those of
+	/// band b at index b + 1, and their end at index <see cref="BandCount"/> + 1.
+	/// </summary>
+	public int[] BandItemStart { get; set; } = [];
+
+	/// <summary>The items that are not borders, by the band whose own list holds them.</summary>
+	public int[] BandItems { get; set; } = [];
+
+	/// <summary>Whether an item of the list of no band, at index 0, or of band b, at index b + 1, left the gap of its key.</summary>
+	public bool[] SidesMoved { get; set; } = [];
+
+	/// <summary>The first arc of each node of a cut, or -1.</summary>
+	public int[] FlowHead { get; set; } = [];
+
+	/// <summary>The next arc of the same node, or -1.</summary>
+	public int[] FlowNext { get; set; } = [];
+
+	/// <summary>The node each arc leads to. An arc and its reverse are an even index and the odd one after it.</summary>
+	public int[] FlowTo { get; set; } = [];
+
+	/// <summary>What each arc can still carry.</summary>
+	public int[] FlowCap { get; set; } = [];
+
+	/// <summary>The arc each node of a cut was reached by, -1 for the source and -2 for a node not reached.</summary>
+	public int[] FlowVia { get; set; } = [];
+
+	/// <summary>The nodes of a cut a walk has reached, in the order it reached them.</summary>
+	public int[] FlowQueue { get; set; } = [];
+
+	/// <summary>The arcs of the cut that is built.</summary>
+	public int FlowArcs { get; set; }
+
+	/// <summary>The source of the cut that is built, which follows its items. The sink follows the source.</summary>
+	public int FlowSource { get; set; }
+
+	/// <summary>The steps the clauses, the tries of orders and the cuts of the last layout took.</summary>
+	public long SidesWork { get; set; }
+
+	/// <summary>The <see cref="DreadOptions.SideWorkLimit"/> of the layout that runs.</summary>
+	public long SideWorkLimit { get; set; } = 20_000_000;
+
+	/// <summary>The orders of the siblings other than the first that the last layout tried.</summary>
+	public int SideOrders { get; set; }
+
+	/// <summary>Whether the last layout placed the sides by the cuts, because no order it tried kept every frame clear.</summary>
+	public bool SidesCut { get; set; }
 
 	/// <summary>The first rank of each band.</summary>
 	public int[] BandFirst { get; set; } = [];
@@ -660,6 +814,7 @@ internal sealed class DreadScratch
 		RankCount = 0;
 		ItemCount = 0;
 		SegmentCount = 0;
+		ClearFrames = false;
 		ClearOrder();
 		return _result;
 	}
@@ -696,6 +851,13 @@ internal sealed class DreadScratch
 	private void ClearOrder()
 	{
 		ListCount = 0;
+		UnitCount = 0;
+		FlowArcs = 0;
+		TrailLength = 0;
+		FlowSource = 0;
+		SidesWork = 0;
+		SideOrders = 0;
+		SidesCut = false;
 		NetCount = 0;
 		OrderCost = 0;
 		Steps = 0;

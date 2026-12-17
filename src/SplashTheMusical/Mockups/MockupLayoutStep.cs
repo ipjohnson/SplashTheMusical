@@ -149,6 +149,11 @@ internal static class MockupLayoutStep
 		(box.MarginTop, box.MarginRight, box.MarginBottom, box.MarginLeft) = (style.Margin[0], style.Margin[1], style.Margin[2], style.Margin[3]);
 		(box.BorderTop, box.BorderRight, box.BorderBottom, box.BorderLeft) = (style.BorderUsed(0), style.BorderUsed(1), style.BorderUsed(2), style.BorderUsed(3));
 
+		if (node.Element is { } element && MockupRenderer.ShownText(element) is { Length: > 0 } shown)
+		{
+			node.Shown = texts.Add(shown, style);
+		}
+
 		if (node.Element is { Text: { Length: > 0 } text })
 		{
 			// A text is a box of its own inside its element, as a browser wraps a flex container's text in an anonymous item.

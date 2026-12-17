@@ -1,0 +1,12 @@
+mockup
+canvas: { width: 420 }
+style: |
+  :root { padding: 16px; gap: 12px }
+  .wide { width: auto; height: 120px }
+body:
+  - textarea: { placeholder: Describe the plan }
+  - textarea: { value: "The plan ships the editor first and then the viewer, which waits on the new renderer and its tests." }
+  - textarea.wide: { value: A textarea as wide as the canvas }
+  - .row:
+      - textarea.grow: { placeholder: A note }
+      - button.primary: Send

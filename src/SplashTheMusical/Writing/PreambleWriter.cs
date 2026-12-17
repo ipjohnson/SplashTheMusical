@@ -416,7 +416,7 @@ internal static class PreambleWriter
 	}
 
 	/// <summary>A double-quoted string, which YAML and JSON read the same way.</summary>
-	private static void WriteQuoted(StringBuilder builder, string text, bool escapeDirectiveCharacters)
+	internal static void WriteQuoted(StringBuilder builder, string text, bool escapeDirectiveCharacters)
 	{
 		builder.Append('"');
 		foreach (var c in text)
@@ -456,7 +456,7 @@ internal static class PreambleWriter
 	}
 
 	/// <summary>Control characters, the Unicode line and paragraph separators and the byte order mark, and for a directive also <c>'</c>, <c>%</c> and surrogates.</summary>
-	private static bool NeedsEscape(char c, bool escapeDirectiveCharacters)
+	internal static bool NeedsEscape(char c, bool escapeDirectiveCharacters)
 	{
 		int code = c;
 		return code < 0x20
