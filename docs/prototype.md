@@ -98,6 +98,7 @@ document's, and a review of it can change any of them.
 | 19 | A scalar's source text | A mode of `YamlReader` that keeps every plain scalar as its text | This document's. `YamlReader.ResolvePlain` makes values of `1.50`, `true`, `null` and `~`, and a text is shown as written |
 | 20 | Where the type's code lives | In the core, in a folder of its own outside `Diagrams`, with a module that `Mermaid.CoreModules` does not list | This document's. The animation's hooks on `DiagramModuleBase` and `DiagramRenderContext` are internal, so a module in another project cannot animate |
 | 21 | A dimmed layer | An element of its own, `.overlay`, which holds the dialog | This document's. A box paints only its own area, and the subset has no shadow spread and no pseudo-element |
+| 22 | The name beside "mockup" | `prototype` stays, though consumers call a picture of a screen a mockup and a running app a prototype | This document's, from decision 2. The name was weighed against `mockup` twice, and it is not an open question |
 
 ## An example
 
@@ -719,16 +720,13 @@ The engine's design is a document of its own.
 
 1. **The file extension.** `.proto` in the examples is a placeholder, because Protocol Buffers uses it. What should
    it be?
-2. **The name.** Consumers already use both words another way: a "mockup" for a picture of a screen, and a
-   "prototype" for a running app. This type is named `prototype` and draws a mockup, so the two words are crossed.
-   Should the name change?
-3. **Pure YAML.** With the keyword as a key, `prototype:`, the file is a YAML stream of two documents that any YAML
+2. **Pure YAML.** With the keyword as a key, `prototype:`, the file is a YAML stream of two documents that any YAML
    tool reads and a JSON Schema checks. The keyword line as Mermaid writes it gives that up. Is the keyword line
    worth it?
-4. **`in` beside the state classes.** They are two ways to hide an element. Is the short form worth the second way?
-5. **Auto margins.** `margin-left: auto` is the usual way to push a flex item to the far side. `.spacer` covers it
+3. **`in` beside the state classes.** They are two ways to hide an element. Is the short form worth the second way?
+4. **Auto margins.** `margin-left: auto` is the usual way to push a flex item to the far side. `.spacer` covers it
    here. Should the subset take auto margins too?
-6. **A library drawn by itself.** A file with no `body` draws nothing. Should it draw a sheet of its components,
+5. **A library drawn by itself.** A file with no `body` draws nothing. Should it draw a sheet of its components,
    each with its name and its props, so a person can check a library against the real ones?
 
 ## Sources
