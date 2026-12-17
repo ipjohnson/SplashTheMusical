@@ -45,6 +45,7 @@ as SVG, in both SVG outputs and in every look.
 - [Components](#components)
 - [What a host gives a render](#what-a-host-gives-a-render)
 - [Problems](#problems)
+- [What an agent is given](#what-an-agent-is-given)
 - [The engine](#the-engine)
 - [Cost](#cost)
 - [What stays out](#what-stays-out)
@@ -689,6 +690,23 @@ plans.mockup:31:11: warning: the text 'Delete version 1' is 148 px wide in a box
   canvas, a rule that matches no element, and text with a contrast under 4.5 to 1 on its background.
 - **Limits** are `ResourceLimits`', with the element count against `MaxElements` after every repeat has run, once
   for each state the render draws.
+
+## What an agent is given
+
+An agent has seen Mermaid where it learned to write, and it has not seen this language. So what it needs to write a
+mockup comes from STM, in three forms:
+
+- **A reference of one page.** `stm mockup --reference` prints the tags, the attributes, the selectors, the
+  properties with their values and the preset's classes. It is written from the tables the parser reads, so it
+  cannot allow what the parser refuses. A host puts it in the agent's instructions.
+- **The project's components.** `stm` lists a library's components and their props, as [Libraries](#libraries)
+  gives.
+- **Problems that say what to write.** `stm mockup --check` prints each problem as `stm animate --check` does. An
+  agent that writes from habit, such as `display: grid`, is told the supported form and corrects it in its next
+  turn.
+
+The parts of the syntax are ones an agent knows: YAML, HTML's tag names, a CSS selector as an element's key, and CSS
+text. What the reference has to teach is how they are put together here and where the subset ends.
 
 ## The engine
 
