@@ -36,15 +36,25 @@ internal sealed partial class FlowchartElk
 		var (host, groups) = HostGraph(graph, direction, nodeSpacing, rankSpacing);
 		var (nodeCount, groupCount) = (host.Nodes.Count, host.Groups.Count);
 		ResourceGuard.NodesAfterLayout(nodeCount + groupCount + 1, context.Limits);
-		Call(engine, host, context.Checkpoint);
+		Call(engine, host, context);
 		return DrawPlaced(graph, HostResult(engine.Name, graph, host, groups, nodeCount, groupCount), painter);
 	}
 
 	/// <summary>The engine's call, with the render's token cancelled at its deadline too, and the render's checks before and after it.</summary>
-	private static void Call(ILayoutEngine engine, LayoutGraph graph, Checkpoint checkpoint)
+	private static void Call(ILayoutEngine engine, LayoutGraph graph, DiagramRenderContext context)
 	{
+		var checkpoint = context.Checkpoint;
 		checkpoint.Check();
-		CallWithDeadline(checkpoint, token => engine.Layout(graph, token));
+		if (engine is DreadLayoutEngine dread)
+		{
+			var pool = context.Scratch?.Dagre;
+			CallWithDeadline(checkpoint, token => dread.Layout(graph, pool, token));
+		}
+		else
+		{
+			CallWithDeadline(checkpoint, token => engine.Layout(graph, token));
+		}
+
 		checkpoint.Check();
 	}
 

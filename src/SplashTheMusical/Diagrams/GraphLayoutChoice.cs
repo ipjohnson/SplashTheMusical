@@ -34,6 +34,9 @@ internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, stri
 	/// <summary>ELK's box algorithm, which the layered engine lays out with the new engine's <c>BoxLayoutProvider</c>.</summary>
 	public const string ElkBox = "elk.box";
 
+	/// <summary>The layout of STM's own engine DeathRattleDazzle, which <see cref="DreadLayoutEngine"/> runs.</summary>
+	public const string Dread = "dread";
+
 	/// <summary>The layouts mermaid.js registers besides <c>dagre</c>, <c>elk</c> and <c>elk.box</c>, which STM lays out with dagre.</summary>
 	private static readonly string[] OtherRegistered =
 		["swimlane", "cose-bilkent", "elk.stress", "elk.force", "elk.mrtree", "elk.sporeOverlap", "elk.rectpacking"];
@@ -56,13 +59,14 @@ internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, stri
 	}
 
 	/// <summary>
-	/// The host's engine that answers to <paramref name="layout"/>, or null. The graph diagrams lay out with it when there
-	/// is one, before the built-in engines.
+	/// The host's engine that answers to <paramref name="layout"/>, or for <c>dread</c> without one,
+	/// <see cref="DreadLayoutEngine"/>, or null. The graph diagrams lay out with it when there is one, before the
+	/// built-in engines.
 	/// </summary>
 	public static ILayoutEngine? HostEngine(string? layout, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		return layout is null ? null : context.LayoutEngine(layout);
+		return layout is null ? null : context.LayoutEngine(layout) ?? (layout == Dread ? DreadLayoutEngine.Instance : null);
 	}
 
 	/// <summary>The choice for <paramref name="layout"/> among the built-in engines.</summary>

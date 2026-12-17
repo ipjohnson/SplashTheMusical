@@ -1,5 +1,6 @@
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Layout.Dagre;
+using SplashTheMusical.Layout.DeathRattleDazzle;
 using SplashTheMusical.Layout.Elk;
 
 namespace SplashTheMusical.Diagrams;
@@ -52,10 +53,19 @@ internal static class GraphDrawing
 		var config = context.Config;
 		if (elk is null && GraphLayoutChoice.HostEngine(config.Layout, context) is { } host)
 		{
-			return new FlowchartElk(measure).LayOutWith(host, nodes, edges, direction, nodeSpacing, rankSpacing, painter, context);
+			try
+			{
+				return new FlowchartElk(measure).LayOutWith(host, nodes, edges, direction, nodeSpacing, rankSpacing, painter, context);
+			}
+			catch (DreadTooLargeException e)
+			{
+				context.Report(DreadLayoutEngine.TooLarge(e));
+			}
 		}
-
-		elk ??= Choose(config.Layout, context);
+		else
+		{
+			elk ??= Choose(config.Layout, context);
+		}
 
 		// The ELK glue climbs the parents of an edge's ends without end. The dagre port refuses the graph as graphlib's
 		// setParent does. A group that is its own parent and touches no edge is left out of ELK's graph, as mermaid.js
