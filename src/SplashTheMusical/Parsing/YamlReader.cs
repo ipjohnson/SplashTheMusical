@@ -522,9 +522,11 @@ internal ref struct YamlReader
 		switch (Current)
 		{
 			case '"':
-				return ReadDoubleQuoted()?.String;
+				var doubleQuoted = ReadDoubleQuoted();
+				return doubleQuoted?.String;
 			case '\'':
-				return ReadSingleQuoted()?.String;
+				var singleQuoted = ReadSingleQuoted();
+				return singleQuoted?.String;
 			case '[':
 			case '{':
 			case '?' when IsSpaceOrEnd(_cursor.Peek(1)):

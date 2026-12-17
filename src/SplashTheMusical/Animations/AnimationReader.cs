@@ -1326,7 +1326,8 @@ internal sealed partial class AnimationReader
 			return null;
 		}
 
-		if (Scalar(node.Value)?.Trim() is { Length: > 0 } text)
+		var scalar = Scalar(node.Value);
+		if (scalar?.Trim() is { Length: > 0 } text)
 		{
 			if (text == "end")
 			{
@@ -1367,7 +1368,8 @@ internal sealed partial class AnimationReader
 		}
 
 		var found = new List<ScopeElement>();
-		if (Scalar(node.Value)?.Trim() is { Length: > 0 } text
+		var scalar = Scalar(node.Value);
+		if (scalar?.Trim() is { Length: > 0 } text
 			&& _scope.Resolve(text, found, out _) is null
 			&& found is [var column])
 		{
