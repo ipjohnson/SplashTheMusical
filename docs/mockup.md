@@ -6,7 +6,7 @@ the renderer and the rollout each get a design of their own.
 A prototype of the first part is built, and the rest is not. `Mockup.Default` reads `body`, `style`, `preset`,
 `canvas` and `states`, and draws the tags `div`, `p`, `h1` to `h6`, `button`, `input`, `select`, `textarea`, `img`,
 `icon`, `hr`, `header`, `nav`, `main`, `section`, `aside`, `footer`, `article`, `label`, `span`, `a`, `strong`, `em`
-and `small` with flex layout, positioned boxes, text and paint, in the presets `wireframe` and `none`. An element's `in`
+and `small` with flex layout, positioned boxes, text and paint, in the presets `wireframe`, `clean` and `none`. An element's `in`
 and `RenderOptions.State` are built, and the animation's `state` action is not. A part of this design that is not
 built yet is a problem with the code `NotBuilt`, so a source never draws without it. `stm render` reads a file named `.mockup`. `Mermaid.Write` writes a mockup
 back in [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints. The type is marked
@@ -439,6 +439,10 @@ look:
 | `--font`, `--mono` | The look's font family, and its monospaced one |
 
 A colour written as a literal is drawn as written in every look.
+
+Until a look gives its colours, each of STM's presets gives these a light and a dark value of its own. `wireframe` and
+`none` give greys, and `clean` gives a blue accent and a radius of 8 px. A source's `:root` rule wins over them in
+both looks.
 
 ### Tables
 

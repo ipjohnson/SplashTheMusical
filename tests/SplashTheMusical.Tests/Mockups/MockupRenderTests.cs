@@ -96,6 +96,21 @@ public class MockupRenderTests
 	}
 
 	[VerifyTest]
+	[Row("wireframe", false, "rgb(255,255,255)", "rgb(68,68,68)")]
+	[Row("wireframe", true, "rgb(30,30,30)", "rgb(214,214,214)")]
+	[Row("clean", false, "rgb(255,255,255)", "rgb(47,111,222)")]
+	[Row("clean", true, "rgb(22,24,29)", "rgb(122,165,245)")]
+	public void APresetDrawsItsPaletteInALightAndADarkLook(string preset, bool dark, string background, string accent)
+	{
+		var front = dark ? "---\nconfig:\n  theme: dark\n---\n" : "";
+		var svg = Mockup.Default.RenderSvg($"{front}mockup\npreset: {preset}\nbody:\n  - .list:\n      - .item.selected: One\n      - .item: Two\n  - button.primary: Save\n");
+
+		svg.Should().Contain($"fill=\"{background}\"");
+		svg.Should().Contain($"fill=\"{accent}\"");
+		TextElement(svg, "Save").Should().NotBeEmpty();
+	}
+
+	[VerifyTest]
 	public void ATextThatDoesNotFitItsClippedBoxEndsWithAnEllipsis()
 	{
 		var svg = Mockup.Default.RenderSvg("mockup\nstyle: |\n  .name { width: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }\nbody:\n  - .name: Aiko Kobayashi and three others\n");

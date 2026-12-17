@@ -253,18 +253,66 @@ public class MockupStyleTests
 	{
 		MockupPresets.TagRules.Should().NotBeEmpty();
 		MockupPresets.Rules("wireframe").Should().NotBeEmpty();
+		MockupPresets.Rules("clean").Should().NotBeEmpty();
 		MockupPresets.Rules("none").Should().BeEmpty();
+		MockupPresets.Text("none").Should().BeEmpty();
+	}
 
-		// Every class docs/mockup.md gives a preset, apart from .list, which is a column as every box is.
+	[VerifyTest]
+	[Row("wireframe")]
+	[Row("clean")]
+	public void APresetGivesEveryClassOfThePresetsTable(string preset)
+	{
 		string[] classes =
 		[
-			"row", "grow", "spacer", "window", "panel", "card", "dialog", "overlay", "toolbar", "sidebar", "tabs", "tab", "item", "chip", "badge", "avatar",
-			"selected", "disabled", "primary", "danger", "muted", "ok", "warn", "fail", "info",
+			"row", "grow", "spacer", "window", "panel", "card", "dialog", "overlay", "toolbar", "sidebar", "tabs", "tab", "list", "item", "chip", "badge",
+			"avatar", "selected", "disabled", "primary", "danger", "muted", "ok", "warn", "fail", "info",
 		];
+		var text = MockupPresets.Text(preset);
+		var missing = new List<string>();
 		foreach (var name in classes)
 		{
-			var text = MockupPresets.WireframeText;
-			(text.Contains($".{name} ", StringComparison.Ordinal) || text.Contains($".{name},", StringComparison.Ordinal)).Should().BeTrue(name);
+			if (!text.Contains($".{name} ", StringComparison.Ordinal) && !text.Contains($".{name},", StringComparison.Ordinal))
+			{
+				missing.Add(name);
+			}
+		}
+
+		missing.Should().BeEmpty($"{string.Join(", ", missing)}");
+	}
+
+	[VerifyTest]
+	public void EveryPresetSetsTheSameCustomPropertiesInBothLooks()
+	{
+		var names = MockupPresets.Variables("wireframe", dark: false).Keys.ToHashSet();
+		foreach (var preset in MockupPresets.Names)
+		{
+			VerifyEquivalent(MockupPresets.Variables(preset, dark: false).Keys.ToHashSet(), names);
+			VerifyEquivalent(MockupPresets.Variables(preset, dark: true).Keys.ToHashSet(), names);
+		}
+
+		MockupPresets.Variables("clean", dark: false)["--accent"].Should().NotBe(MockupPresets.Variables("wireframe", dark: false)["--accent"]);
+		MockupPresets.Variables("clean", dark: true)["--bg"].Should().NotBe(MockupPresets.Variables("clean", dark: false)["--bg"]);
+	}
+
+	[VerifyTest]
+	public void ASourcesCustomPropertyWinsOverThePresetsInBothLooks()
+	{
+		foreach (var dark in new[] { false, true })
+		{
+			var document = MockupParserTests.Parse("mockup\npreset: clean\nstyle: |\n  :root { --accent: #ff0000 }\nbody:\n  - button.primary: Save\n");
+			var button = new MockupCascade(document).Root(document, dark).Children[0].Style;
+			(button.Background.R, button.Background.G, button.Background.B).Should().Be((255, 0, 0));
+		}
+	}
+
+	[VerifyTest]
+	public void TheLastItemOfAListHasNoRule()
+	{
+		foreach (var preset in new[] { "wireframe", "clean" })
+		{
+			var styles = Styles("", "  - .list:\n      - .item: one\n      - .item: two\n", preset);
+			(styles["one"].BorderStyle[2], styles["two"].BorderStyle[2]).Should().Be((MockupBorderStyle.Solid, MockupBorderStyle.None));
 		}
 	}
 
