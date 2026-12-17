@@ -17,11 +17,15 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// more than <see cref="DreadOptions.MostItems"/> items.
 /// </para>
 /// <para>
-/// It frames every group, at every depth, which the research code does not: <see cref="DreadBands"/> says how. What it
-/// does not do, as the research code does not: room for labels in a top-to-bottom graph with wide text, self loops,
-/// edges that end on a group, and node outlines other than the box. A self loop and an edge that ends on a group get no
-/// route. #824 records that the research code draws a label touching something in
-/// about 3% of diagrams, and two traces on one line in about 0.3%.
+/// It frames every group, at every depth, which the research code does not: <see cref="DreadBands"/> says how. It also
+/// draws what the research code leaves out: a self loop, an edge between two nodes that must share a rank and a loop on
+/// a group's frame, in <see cref="DreadLoops"/>, an edge that ends on a group, through the work graph of
+/// <see cref="DreadEnds"/>, a pair of nodes that share a rank, in <see cref="DreadRanks"/> and
+/// <see cref="DreadSameRank"/>, an edge's least length, in <see cref="DreadRanks"/>, and the labels at an edge's head
+/// and tail. An invisible edge is laid out as any edge is. What it does not do, as the research code does not: room for
+/// labels in a top-to-bottom graph with wide text, and node outlines other than the box. A group's own direction is not
+/// honoured: every group is laid out in the graph's direction. #824 records that the research code draws a label
+/// touching something in about 3% of diagrams, and two traces on one line in about 0.3%.
 /// </para>
 /// </remarks>
 internal static class DreadLayered
@@ -48,35 +52,53 @@ internal static class DreadLayered
 			throw new DreadTooLargeException("groups", input.GroupCount, options.MostItems);
 		}
 
-		DreadBands.Run(input, scratch);
-		now.Now();
-		if (input.NodeCount == 0)
+		var work = DreadEnds.Work(input, scratch);
+		if (work != input)
 		{
-			DreadRoutes.Empties(input, scratch, result);
+			result = scratch.Start(work);
+		}
+
+		DreadBands.Run(work, scratch);
+		now.Now();
+		if (work.NodeCount == 0)
+		{
+			DreadRoutes.Empties(work, scratch, result);
 			return result;
 		}
 
-		DreadCycles.Run(input, scratch);
+		DreadCycles.Run(work, scratch);
 		now.Now();
-		DreadRanks.Run(input, scratch);
+		DreadRanks.Run(work, scratch);
 		now.Now();
-		DreadItems.Run(input, scratch, options);
+		DreadItems.Run(work, scratch, options);
 		now.Now();
-		DreadOrder.Run(input, scratch, options);
+		DreadOrder.Run(work, scratch, options);
+		if (work.SameRankCount > 0)
+		{
+			now.Now();
+			DreadSameRank.Run(work, scratch);
+		}
+
 		now.Now();
-		DreadPorts.Run(input, scratch);
+		DreadPorts.Run(work, scratch);
 		now.Now();
-		DreadCross.Run(input, scratch);
+		DreadCross.Run(work, scratch);
 		now.Now();
-		DreadTracks.Run(input, scratch, options);
+		DreadTracks.Run(work, scratch, options);
 		now.Now();
-		DreadRoutes.Run(input, scratch, result);
+		DreadRoutes.Run(work, scratch, result);
 		if (options.Slides)
 		{
 			now.Now();
-			DreadSlides.Run(input, scratch, result, options);
+			DreadSlides.Run(work, scratch, result, options);
 		}
 
-		return result;
+		if (work == input)
+		{
+			return result;
+		}
+
+		now.Now();
+		return DreadEnds.Finish(input, work, scratch, result);
 	}
 }

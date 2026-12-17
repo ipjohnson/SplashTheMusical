@@ -32,6 +32,11 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// widens an inner frame widens the outer one too. A group that holds no node and lies in a band is the frame of its
 /// item. One in no band is placed in a row beyond the drawing, and the groups inside such a group in a row inside it.
 /// </para>
+/// <para>
+/// A label at an edge's tail sits beside its first segment just after the rank it leaves, and a label at its head beside
+/// its last segment just before the rank it enters, beyond the centre label. A self loop, an edge inside a rank and a
+/// loop on a group's frame are drawn by <see cref="DreadLoops"/>. These are our own.
+/// </para>
 /// </remarks>
 internal static class DreadRoutes
 {
@@ -45,7 +50,7 @@ internal static class DreadRoutes
 	private const double TitleRoom = 24;
 
 	/// <summary>The room between a label and the rank its edge ends in.</summary>
-	private const double LabelLift = 10;
+	public const double LabelLift = 10;
 
 	public static void Run(DreadInput input, DreadScratch scratch, DreadResult result)
 	{
@@ -56,7 +61,7 @@ internal static class DreadRoutes
 		var levelStart = scratch.LevelStart;
 		var levelDepth = scratch.LevelDepth;
 		var rank = scratch.NodeRank;
-		var total = levelStart[ranks - 1] + levelDepth[ranks - 1];
+		var total = levelStart[ranks - 1] + levelDepth[ranks - 1] + scratch.EndRoom;
 		var minCross = double.PositiveInfinity;
 		var maxCross = double.NegativeInfinity;
 		for (var i = 0; i < scratch.ItemCount; i++)
@@ -71,10 +76,10 @@ internal static class DreadRoutes
 		for (var v = 0; v < n; v++)
 		{
 			var item = scratch.NodeItem[v];
-			var breadth = scratch.ItemBreadth[item];
+			var breadth = scratch.ItemBreadth[item] - scratch.NodeLoopRoom[v];
 			result.NodeWidth[v] = horizontal ? input.NodeWidth[v] : breadth;
 			result.NodeHeight[v] = horizontal ? breadth : input.NodeHeight[v];
-			var c = DreadCross.Centre(scratch, item);
+			var c = NodeCentre(scratch, v);
 			var t = levelStart[rank[v]] + levelDepth[rank[v]] / 2;
 			result.NodeX[v] = PageX(c, t, total, minCross, horizontal, reversed);
 			result.NodeY[v] = PageY(c, t, total, minCross, horizontal, reversed);
@@ -89,8 +94,17 @@ internal static class DreadRoutes
 			}
 		}
 
+		DreadLoops.Run(input, scratch, result, total, minCross);
 		Frames(input, scratch, result, total, minCross);
+		DreadLoops.Frames(input, scratch, result, total, minCross);
 		Empties(input, scratch, result);
+	}
+
+	/// <summary>The centre of node <paramref name="v"/>'s box across its rank, before the room of its self loops.</summary>
+	public static double NodeCentre(DreadScratch scratch, int v)
+	{
+		var item = scratch.NodeItem[v];
+		return scratch.ItemStart[item] + (scratch.ItemBreadth[item] - scratch.NodeLoopRoom[v]) / 2;
 	}
 
 	/// <summary>
@@ -187,6 +201,34 @@ internal static class DreadRoutes
 				result.LabelX[label] = PageX(toY, t, total, minCross, horizontal, reversed);
 				result.LabelY[label] = PageY(toY, t, total, minCross, horizontal, reversed);
 			}
+
+			// A label at an end sits beside the trace: after a rank, before its tracks, or before a rank, beside the centre label.
+			var backward = scratch.EdgeTurned[e];
+			if (k == first)
+			{
+				var label = e * DreadInput.LabelSlots + (backward ? DreadInput.HeadLabel : DreadInput.TailLabel);
+				if (input.LabelShown[label])
+				{
+					var across = horizontal ? input.LabelHeight[label] : input.LabelWidth[label];
+					var along = horizontal ? input.LabelWidth[label] : input.LabelHeight[label];
+					var c = fromY + DreadPorts.LabelGap + across / 2;
+					var t = levelStart[r] + levelDepth[r] + DreadTracks.LabelLift + along / 2;
+					Place(result, label, c, t, total, minCross, horizontal, reversed);
+				}
+			}
+
+			if (k == last - 1)
+			{
+				var label = e * DreadInput.LabelSlots + (backward ? DreadInput.TailLabel : DreadInput.HeadLabel);
+				if (input.LabelShown[label])
+				{
+					var across = horizontal ? input.LabelHeight[label] : input.LabelWidth[label];
+					var along = horizontal ? input.LabelWidth[label] : input.LabelHeight[label];
+					var c = toY + scratch.SegmentLabelBreadth[s] / 2 + DreadPorts.LabelGap + across / 2;
+					var t = levelStart[r + 1] - LabelLift - along / 2;
+					Place(result, label, c, t, total, minCross, horizontal, reversed);
+				}
+			}
 		}
 
 		var points = scratch.RoutePoints;
@@ -200,12 +242,20 @@ internal static class DreadRoutes
 		result.RouteOwner[e] = input.EdgeSource[e];
 	}
 
+	/// <summary>Places <paramref name="label"/> at <paramref name="c"/> across the flow and <paramref name="t"/> along it.</summary>
+	public static void Place(DreadResult result, int label, double c, double t, double total, double minCross, bool horizontal, bool reversed)
+	{
+		result.LabelPlaced[label] = true;
+		result.LabelX[label] = PageX(c, t, total, minCross, horizontal, reversed);
+		result.LabelY[label] = PageY(c, t, total, minCross, horizontal, reversed);
+	}
+
 	/// <summary>
 	/// Adds the point at <paramref name="c"/> across the flow and <paramref name="t"/> along it to the first
 	/// <paramref name="count"/> points of <paramref name="points"/>, and gives their new count. A point on the last
 	/// point is dropped, and one in line with the last two takes the last one's place.
 	/// </summary>
-	private static int Add(double[] points, int count, double c, double t, double total, double minCross, bool horizontal, bool reversed)
+	public static int Add(double[] points, int count, double c, double t, double total, double minCross, bool horizontal, bool reversed)
 	{
 		var x = PageX(c, t, total, minCross, horizontal, reversed);
 		var y = PageY(c, t, total, minCross, horizontal, reversed);
@@ -335,10 +385,10 @@ internal static class DreadRoutes
 	}
 
 	/// <summary>The x on the page of the point at <paramref name="c"/> across the flow and <paramref name="t"/> along it.</summary>
-	private static double PageX(double c, double t, double total, double minCross, bool horizontal, bool reversed) =>
+	public static double PageX(double c, double t, double total, double minCross, bool horizontal, bool reversed) =>
 		horizontal ? (reversed ? total - t : t) : c - minCross;
 
 	/// <summary>The y on the page of the point at <paramref name="c"/> across the flow and <paramref name="t"/> along it.</summary>
-	private static double PageY(double c, double t, double total, double minCross, bool horizontal, bool reversed) =>
+	public static double PageY(double c, double t, double total, double minCross, bool horizontal, bool reversed) =>
 		horizontal ? c - minCross : (reversed ? total - t : t);
 }

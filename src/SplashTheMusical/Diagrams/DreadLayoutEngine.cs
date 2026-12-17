@@ -19,9 +19,9 @@ namespace SplashTheMusical.Diagrams;
 /// <para>
 /// The render's token reaches the engine through a <see cref="DreadCheck"/>, so a cancelled token or a passed deadline
 /// stops the layout part way. A graph over <see cref="DreadOptions.MostItems"/> gets <see cref="DreadTooLargeException"/>,
-/// and the graph diagrams lay it out with dagre with the warning <see cref="TooLarge"/> gives. The engine frames only a group that is outermost among the groups that hold nodes. Another
-/// group gets the box around its members, its padding and its title, so STM still draws its frame, and a frame grows to
-/// hold the groups inside it.
+/// and the graph diagrams lay it out with dagre with the warning <see cref="TooLarge"/> gives. The engine frames every
+/// group. A group it leaves unframed would get the box around its members, its padding and its title, and a frame grows
+/// to hold the groups inside it.
 /// </para>
 /// </remarks>
 internal sealed class DreadLayoutEngine : ILayoutEngine
