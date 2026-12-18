@@ -287,6 +287,94 @@ public class MockupRenderTests
 	}
 
 	[VerifyTest]
+	public void ATableDrawsAHeaderRowBordersAsWrittenAndTextWrappedInItsCells()
+	{
+		const string source = """
+			mockup
+			preset: none
+			canvas: { width: 300 }
+			style: |
+			  table { width: 300px; table-layout: fixed; font-size: 10px; line-height: 2 }
+			  th, td { padding: 4px; border-bottom: 1px solid #cccccc }
+			  .first { width: 100px }
+			  .top { vertical-align: top }
+			body:
+			  - table:
+			      - tr:
+			          - th.first: Plan
+			          - th: Notes
+			      - tr:
+			          - td.top: Ship
+			          - td: one two three four five six seven eight nine ten eleven twelve thirteen fourteen
+			""";
+		var layout = Layout(source);
+		var table = layout.Root.Children[0];
+		var (header, row) = (table.Children[0], table.Children[1]);
+		var notes = row.Children[1];
+		var lines = layout.Texts.Lines(notes.Children[0].Run, notes.Children[0].Box.BoxWidth);
+
+		(table.Box.BoxWidth, header.Box.Y, header.Box.BoxHeight).Should().Be((300, 0, 29));
+		(header.Children[0].Box.BoxWidth, header.Children[1].Box.X, header.Children[1].Box.BoxWidth).Should().Be((100, 100, 200));
+		lines.Count.Should().BeGreaterThan(1);
+		(row.Box.Y, row.Box.BoxHeight, notes.Box.BoxHeight).Should().Be((29, (lines.Count * 20) + 9, (lines.Count * 20) + 9));
+		row.Children[0].Children[0].Box.Y.Should().Be(4);
+
+		var svg = Mockup.Default.RenderSvg(source);
+		TextElement(svg, "Plan").Should().Contain("font-weight=\"700\"");
+		TextElement(svg, "Ship").Should().NotContain("font-weight");
+		(svg.Split("<line ").Length - 1).Should().Be(4);
+		svg.Should().Contain("y1=\"28.5\"");
+	}
+
+	[VerifyTest]
+	[Row("tr { border-bottom: 1px solid red }", 4, 9, "InvalidValue", "A row draws no border and has no padding or margin. Put them on its cells, such as 'td { border-bottom: 1px solid #ccc }'.")]
+	[Row("td { margin: 2px }", 5, 13, "InvalidValue", "A cell has no margin, because the cells of a table touch. Space what it holds with its padding.")]
+	[Row(".a { width: 50% }", 5, 13, "InvalidValue", "A 'td' has a percentage width beside column 2, which has none. Give every column of the table a width, in pixels or as a percentage, or give this cell a width in pixels.")]
+	[Row(".b { width: 40% }", 8, 13, "InvalidValue", "A cell that spans columns takes a width in pixels and not a percentage. Give the percentage to a cell of one column.")]
+	[Row(".a { width: 50% } td { width: 30% } .b { width: auto }", 0, 0, null, null)]
+	[Row(".a { color: red }", 11, 17, "InvalidElement", "A table inside a cell of a column of automatic width is not supported. Give the column a width in pixels on a cell, such as 'style: \"width: 240px\"', or give the outer table a width and 'table-layout: fixed'.")]
+	[Row("td { width: 100px }", 0, 0, null, null)]
+	[Row(":root > table { width: 300px; table-layout: fixed }", 0, 0, null, null)]
+	public void WhatATablesLayoutDoesNotTakeIsAProblemAtTheRender(string rule, int line, int column, string? code, string? message)
+	{
+		var source = $$"""
+			mockup
+			body:
+			  - table:
+			      - tr:
+			          - td.a: a
+			          - td: b
+			      - tr:
+			          - td.b: { text: c, colspan: 2 }
+			      - tr:
+			          - td:
+			              - table:
+			                  - tr:
+			                      - td: d
+			style: "{{rule}}"
+			""";
+		if (code is null)
+		{
+			Mockup.Default.RenderSvg(source).Should().Contain(">d</text>");
+			return;
+		}
+
+		var problem = Throws<MermaidParseException>(() => Mockup.Default.RenderSvg(source)).Diagnostics[0];
+		(problem.Code, problem.Line, problem.Column, problem.Message).Should().Be((code, line, column, message!));
+	}
+
+	[VerifyTest]
+	public void TableLayoutAndVerticalAlignReachTheBoxes()
+	{
+		var layout = Layout("mockup\nstyle: |\n  table { width: 200px; table-layout: fixed }\n  td { vertical-align: bottom }\nbody:\n  - table:\n      - tr:\n          - td: { text: a, colspan: 3 }\n");
+		var table = layout.Root.Children[0];
+		var cell = table.Children[0].Children[0];
+
+		(table.Box.Table, table.Box.FixedLayout).Should().Be((true, true));
+		(cell.Box.ColumnSpan, cell.Box.VerticalAlign).Should().Be((3, SplashTheMusical.Layout.PickwickTriplets.PwtVerticalAlign.Bottom));
+	}
+
+	[VerifyTest]
 	[Row(false)]
 	[Row(true)]
 	public void ABoxWithTwoRoundedCornersAndABorderOnOneSideDrawsItsBorderAsOneRing(bool attributes)

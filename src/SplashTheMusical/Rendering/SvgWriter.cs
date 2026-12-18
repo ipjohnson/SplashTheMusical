@@ -1219,6 +1219,12 @@ public sealed class SvgWriter
 		}
 
 		styles.Uses[depth] = ReadMarkerUse(styles, node, resolved);
+		if (depth == 0)
+		{
+			// A player paints in viewBox units over the base and the layers, which lands on the lines only at scale 1.
+			resolved.SizeToViewBox();
+		}
+
 		if (depth == 0 && !node.HasAttribute("viewBox") && (node.HasAttribute("width") || node.HasAttribute("height")))
 		{
 			// flutter_svg cannot size a root with a width and no height, as the info diagram writes it, and no viewBox,
@@ -1293,7 +1299,7 @@ public sealed class SvgWriter
 				throw new InvalidOperationException($"The attribute output gave '{attribute}' a value SvgWriter does not write.");
 			}
 
-			WriteRawAttribute(attribute, value);
+			WriteRawAttribute(attribute, value, root: depth == 0);
 		}
 
 		Write(selfClosing ? "/>"u8 : ">"u8);
@@ -1487,12 +1493,12 @@ public sealed class SvgWriter
 		Write("/>"u8);
 	}
 
-	private void WriteRawAttribute(string name, ReadOnlySpan<char> value)
+	private void WriteRawAttribute(string name, ReadOnlySpan<char> value, bool root = false)
 	{
 		Write(" "u8);
 		WriteAscii(name);
 		Write("=\""u8);
-		WriteEscaped(_compact is null ? value : _compact.Value(name, value), AttributeEscapes);
+		WriteEscaped(_compact is null ? value : _compact.Value(name, value, root), AttributeEscapes);
 		Write("\""u8);
 	}
 

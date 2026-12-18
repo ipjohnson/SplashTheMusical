@@ -1,0 +1,21 @@
+mockup
+preset: clean
+canvas: { width: 360 }
+style: |
+  :root { padding: 12px }
+  .id { white-space: nowrap }
+  .when { width: 90px }
+body:
+  - table:
+      - tr:
+          - th.id: Ticket
+          - th: Summary
+          - th.when: Updated
+      - tr:
+          - td.id: STM-1042
+          - td: The importer drops the last row of a sheet when the sheet ends without a line break
+          - td.when: Yesterday at noon
+      - tr:
+          - td.id: STM-998
+          - td: Tables need column widths
+          - td.when: Today

@@ -73,6 +73,9 @@ internal sealed class MockupElement
 	/// <summary>The slugs of the states <c>in</c> names, the only ones the element is drawn in, or <c>null</c> for every state.</summary>
 	public List<string>? In { get; set; }
 
+	/// <summary>A cell's <c>colspan</c> as written, or <c>null</c> for one column.</summary>
+	public int? ColumnSpan { get; set; }
+
 	/// <summary>The text a control shows, its <c>value</c>.</summary>
 	public string? Value { get; set; }
 
