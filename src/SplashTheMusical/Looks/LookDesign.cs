@@ -114,23 +114,24 @@ public sealed record LookPalette
 	public required LookPaint Blocked { get; init; }
 
 	/// <summary>Every colour, by the name of its property.</summary>
-	internal IEnumerable<(string Name, string Color)> Colors()
+	internal List<(string Name, string Color)> Colors()
 	{
-		yield return (nameof(Background), Background);
+		List<(string Name, string Color)> colors = [(nameof(Background), Background)];
 		foreach (var (name, paint) in new[] { (nameof(Node), Node), (nameof(Group), Group), (nameof(Note), Note), (nameof(Idle), Idle), (nameof(Active), Active), (nameof(Done), Done), (nameof(Blocked), Blocked) })
 		{
-			yield return (name + "." + nameof(LookPaint.Fill), paint.Fill);
-			yield return (name + "." + nameof(LookPaint.Stroke), paint.Stroke);
+			colors.Add((name + "." + nameof(LookPaint.Fill), paint.Fill));
+			colors.Add((name + "." + nameof(LookPaint.Stroke), paint.Stroke));
 		}
 
-		yield return (nameof(NodeText), NodeText);
-		yield return (nameof(Text), Text);
-		yield return (nameof(Line), Line);
-		yield return (nameof(GroupTitle), GroupTitle);
-		yield return (nameof(NoteText), NoteText);
-		yield return (nameof(Lifeline), Lifeline);
-		yield return (nameof(Activation), Activation);
-		yield return (nameof(RowEven), RowEven);
+		colors.Add((nameof(NodeText), NodeText));
+		colors.Add((nameof(Text), Text));
+		colors.Add((nameof(Line), Line));
+		colors.Add((nameof(GroupTitle), GroupTitle));
+		colors.Add((nameof(NoteText), NoteText));
+		colors.Add((nameof(Lifeline), Lifeline));
+		colors.Add((nameof(Activation), Activation));
+		colors.Add((nameof(RowEven), RowEven));
+		return colors;
 	}
 }
 

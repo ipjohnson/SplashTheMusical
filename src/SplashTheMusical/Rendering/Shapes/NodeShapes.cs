@@ -12,7 +12,9 @@ internal sealed class NodeShape
 	public string Handler { get; }
 
 	/// <summary>The shapes of <see cref="NodeShapes"/>, one per handler of <see cref="Draw"/>.</summary>
-	internal static readonly NodeShape[] Known =
+	internal static readonly NodeShape[] Known = BuildKnown();
+
+	private static NodeShape[] BuildKnown() =>
 	[
 		new("anchor"),
 		new("bang"),

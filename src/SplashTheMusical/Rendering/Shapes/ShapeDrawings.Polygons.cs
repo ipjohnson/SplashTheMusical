@@ -20,9 +20,16 @@ internal static partial class ShapeDrawings
 		const double adjustment = 0.5;
 		ShapePoint[] points = [new(s / 2, 0), new(s, -s / 2), new(s / 2, -s), new(0, -s / 2)];
 		var translate = new ShapePoint(-s / 2 + adjustment, s / 2);
-		var element = node.IsHandDrawn
-			? RoughPath(string.Join(' ', $"M{N(s / 2)},{N(0)}", $"L{N(s)},{N(-s / 2)}", $"L{N(s / 2)},{N(-s)}", $"L{N(0)},{N(-s / 2)}", "Z"), translate: translate)
-			: new ShapeElement { Kind = ShapeElementKind.Polygon, Points = points, Class = "label-container", Translate = translate };
+		ShapeElement element;
+		if (node.IsHandDrawn)
+		{
+			element = RoughPath(string.Join(' ', $"M{N(s / 2)},{N(0)}", $"L{N(s)},{N(-s / 2)}", $"L{N(s / 2)},{N(-s)}", $"L{N(0)},{N(-s / 2)}", "Z"), translate: translate);
+		}
+		else
+		{
+			element = new ShapeElement { Kind = ShapeElementKind.Polygon, Points = points, Class = "label-container", Translate = translate };
+		}
+
 		return Finish(element, label, LabelHelperTranslate(label), ShapeIntersect.Polygon(points));
 	}
 

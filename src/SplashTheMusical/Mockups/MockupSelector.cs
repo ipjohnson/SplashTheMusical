@@ -45,7 +45,7 @@ internal sealed class MockupCompound
 
 		foreach (var (name, value) in Attributes)
 		{
-			var holds = name == "checked" ? node.Element?.Checked == true : node.Element?.Type is { } type && type == value;
+			var holds = name == "checked" ? node.Element is not null && node.Element.Checked : node.Element?.Type is { } type && type == value;
 			if (!holds)
 			{
 				return false;

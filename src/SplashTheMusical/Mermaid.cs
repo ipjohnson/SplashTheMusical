@@ -572,7 +572,7 @@ public sealed partial class Mermaid : IMermaid
 		}
 
 		var svg = new SvgWriter(output, svgOutput, _textMeasurer, scratch, look.Options.CompactOutput && capture is null, layers);
-		var writesAnimation = svg.WritesAnimation && model is { Steps.Count: > 0, Duration.Ticks: > 0 };
+		var writesAnimation = svg.WritesAnimation && model is not null && model.Steps.Count > 0 && model.Duration.Ticks > 0;
 
 		// An output that plays the animation draws every state, and a still output the states of the final frame.
 		var all = states is not null && (writesAnimation || (capture is not null && states.Lowered.Duration > TimeSpan.Zero));
@@ -610,7 +610,7 @@ public sealed partial class Mermaid : IMermaid
 		var margin = attention?.Margin ?? (states is { HasElementOverlays: true } ? StateDrawing.Margin : default);
 		if (messages is { Below: > 0 } && (animation is not null || capture is not null))
 		{
-			margin = margin with { Bottom = Math.Max(margin.Bottom, messages.Below) };
+			margin = (margin.Top, margin.Right, Math.Max(margin.Bottom, messages.Below), margin.Left);
 		}
 		var own = MermaidStylesheet.Own(config, look.Classes(layout.Classes), layout.ElementRules);
 		WriteStart(svg, document, layout, id, styles, animation is null ? own : [.. own, .. animation.Rules], animation, margin);

@@ -70,8 +70,10 @@ internal sealed class ResolvedLookCache
 	{
 		IDiagramLook? oldest = null;
 		var oldestUse = long.MaxValue;
-		foreach (var (look, entry) in _entries)
+		foreach (var pair in _entries)
 		{
+			var look = pair.Key;
+			var entry = pair.Value;
 			if (entry.LastUse < oldestUse)
 			{
 				oldest = look;
@@ -106,14 +108,25 @@ internal static class LookKey
 {
 	public static IEqualityComparer<IDiagramLook> Comparer => LookComparer.Instance;
 
-	public static bool Same(IDiagramLook? x, IDiagramLook? y) =>
-		ReferenceEquals(x, y)
-		|| (x, y) switch
+	public static bool Same(IDiagramLook? x, IDiagramLook? y)
+	{
+		if (ReferenceEquals(x, y))
 		{
-			(StmLook a, StmLook b) => a.DesignHash == b.DesignHash && a.Design.Equals(b.Design),
-			(ColorSchemeLook a, ColorSchemeLook b) => string.Equals(a.Name, b.Name, StringComparison.Ordinal) && a.Colors.Equals(b.Colors) && a.Options.Equals(b.Options),
-			_ => false,
-		};
+			return true;
+		}
+
+		if (x is StmLook a && y is StmLook b)
+		{
+			return a.DesignHash == b.DesignHash && a.Design.Equals(b.Design);
+		}
+
+		if (x is ColorSchemeLook c && y is ColorSchemeLook d)
+		{
+			return string.Equals(c.Name, d.Name, StringComparison.Ordinal) && c.Colors.Equals(d.Colors) && c.Options.Equals(d.Options);
+		}
+
+		return false;
+	}
 
 	public static int Hash(IDiagramLook look) => look switch
 	{

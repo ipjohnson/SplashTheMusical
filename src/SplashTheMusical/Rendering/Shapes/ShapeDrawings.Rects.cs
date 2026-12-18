@@ -25,14 +25,27 @@ internal static partial class ShapeDrawings
 		var labelShiftY = -(separatorGap + indicatorRowHeight) / 2;
 		var translate = label.Html ? new ShapePoint(-label.Width / 2, -label.Height / 2 + labelShiftY) : new ShapePoint(0, -label.Height / 2 + labelShiftY);
 		var cls = flow ? "basic label-container flow-collapsed" : "basic label-container collapsed-group";
-		var rect = node.IsHandDrawn
-			? RoughPath(ShapePaths.RoundedRect(x, y, totalWidth, totalHeight, radius), cls) with
+		ShapeElement rect;
+		if (node.IsHandDrawn)
+		{
+			var path = RoughPath(ShapePaths.RoundedRect(x, y, totalWidth, totalHeight, radius), cls);
+			ShapeRough rough;
+			if (flow)
 			{
-				RoughCall = flow
-					? new ShapeRough { Fill = "none", StrokeVariables = ["flowContainerStroke", "secondaryBorderColor"], StrokeWidth = 0.75, FillWeight = 0 }
-					: new ShapeRough { FillVariable = "clusterBkg", StrokeVariables = ["clusterBorder"], FillStyle = "solid" },
+				rough = new ShapeRough { Fill = "none", StrokeVariables = ["flowContainerStroke", "secondaryBorderColor"], StrokeWidth = 0.75, FillWeight = 0 };
 			}
-			: Rect(x, y, totalWidth, totalHeight, cls, radius);
+			else
+			{
+				rough = new ShapeRough { FillVariable = "clusterBkg", StrokeVariables = ["clusterBorder"], FillStyle = "solid" };
+			}
+
+			rect = path with { RoughCall = rough };
+		}
+		else
+		{
+			rect = Rect(x, y, totalWidth, totalHeight, cls, radius);
+		}
+
 		var separatorY = y + padding + label.Height + separatorGap;
 		var separator = new ShapeElement
 		{
