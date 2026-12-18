@@ -10,10 +10,11 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// <para>
 /// It is the part of <c>LayeredLayout.Layout</c> in the research code of ipjohnson/SplashTheMusical#824 from the comment
 /// that begins "Flow coordinates" up to the routes. A jog is the run across the flow that a segment makes between two
-/// ranks when its ends do not line up. Giving each jog a track that no overlapping jog shares is the idea of the
-/// left-edge algorithm of channel routing, Hashimoto and Stevens, "Wire routing by optimizing channel assignment within
-/// large apertures", 1971. The research code cites the paper from memory, and the citation should be checked before it
-/// is relied on. The room for frames is our own. A channel keeps the research code's size while every frame beside it
+/// ranks when its ends do not line up. Giving each jog a track that no overlapping jog shares is the channel
+/// assignment of Hashimoto and Stevens, "Wire routing by optimizing channel assignment within large apertures",
+/// Proceedings of the 8th Design Automation Workshop, 1971, which puts wire segments, taken as intervals, in the fewest
+/// channels with no two overlapping in one, and which later work calls the left-edge algorithm. The room for frames is
+/// our own. A channel keeps the research code's size while every frame beside it
 /// keeps no more than half the rank gap less <see cref="FrameGap"/> beyond its nodes, as the research code's 16 does.
 /// </para>
 /// <para>

@@ -10,8 +10,7 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// <para>
 /// It is the research code's <c>Forest.cs</c> of ipjohnson/SplashTheMusical#824. The test is our own, and no paper is
 /// behind it. The components are found with a disjoint-set forest, which is textbook and is not from a paper the
-/// research cites. The research code's citations are from memory or from a search summary, and should be checked before
-/// they are relied on.
+/// research cites.
 /// </para>
 /// <para>
 /// The research code keeps lists, a dictionary and a set. Here each is a flat array, which a <see cref="DreadScratch"/>

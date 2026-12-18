@@ -32,7 +32,7 @@ dotnet add package SplashTheMusical --prerelease
 | Package | What it holds | Licence |
 |---|---|---|
 | `SplashTheMusical` | The core: parsers, writers, config, themes and renderers. It references `SplashTheMusical.Layout`, so a host gets it by installing the core. | MIT |
-| `SplashTheMusical.Layout` | The graph layout engines, such as the dagre port, and `IElkLayoutEngine`, through which STM lays out `elk`. | MIT |
+| `SplashTheMusical.Layout` | The graph layout engines, such as the dagre port and STM's own engine DeathRattleDazzle, the layout `dread`, which [docs/death-rattle-dazzle-layout.md](docs/death-rattle-dazzle-layout.md) describes, and `IElkLayoutEngine`, through which STM lays out `elk`. | MIT |
 | `SplashTheMusical.Layout.Sugiyama` | The layout `sugiyama`, which a host registers itself. | MIT |
 | `SplashTheMusical.Raster` | `RasterImage.Png`, which draws a render of the attribute output as a PNG with SkiaSharp, with no browser. [docs/raster.md](docs/raster.md) describes it. | MIT |
 
@@ -86,8 +86,8 @@ The [documentation site](https://ipjohnson.github.io/SplashTheMusical/) has the 
 - [Generating and writing documents](https://ipjohnson.github.io/SplashTheMusical/guide/generating)
 - [The `stm` command](https://ipjohnson.github.io/SplashTheMusical/guide/cli)
 - [Limits for untrusted input](https://ipjohnson.github.io/SplashTheMusical/guide/untrusted-input)
-- [Layout engines](https://ipjohnson.github.io/SplashTheMusical/guide/layout-engines), with `elk`, `dagre`, a host's
-  own engine and the `sugiyama` package
+- [Layout engines](https://ipjohnson.github.io/SplashTheMusical/guide/layout-engines), with `elk`, `dread`, `dagre`, a
+  host's own engine and the `sugiyama` package
 - [Strict styling](https://ipjohnson.github.io/SplashTheMusical/guide/strict-styling)
 - [Performance](https://ipjohnson.github.io/SplashTheMusical/guide/performance): the style cache and `MermaidBufferPool`
 - [Looks](https://ipjohnson.github.io/SplashTheMusical/guide/looks) and colour schemes

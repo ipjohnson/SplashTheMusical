@@ -7,10 +7,10 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// <remarks>
 /// <para>
 /// It is the part of <c>LayeredLayout.Layout</c> in the research code of ipjohnson/SplashTheMusical#824 that follows the
-/// outermost groups. Turning the back edges of a depth-first search is the cycle removal of Gansner, Koutsofios, North
-/// and Vo, "A technique for drawing directed graphs", 1993. Walking in declared order is the research code's own,
-/// because 85% of real edges already run from an earlier-declared node to a later one. The research code cites the
-/// paper from memory, and the citation should be checked before it is relied on.
+/// outermost groups. Turning the back edges of a depth-first search, with the edges searched in the order of the
+/// graph's input, is the cycle removal of section 2.1 of Gansner, Koutsofios, North and Vo, "A technique for drawing
+/// directed graphs", IEEE Transactions on Software Engineering 19(3), 1993. The research code walks in declared order
+/// because 85% of real edges already run from an earlier-declared node to a later one.
 /// </para>
 /// <para>
 /// The research code walks with recursion. This walk keeps a stack of the nodes on its path and the next edge of each,

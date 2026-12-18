@@ -9,10 +9,10 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// <para>
 /// It is the part of <c>LayeredLayout.Layout</c> in the research code of ipjohnson/SplashTheMusical#824 that runs when a
 /// graph has more than <see cref="DreadOptions.CrowdedItems"/> items. Sorting by the mean place of the neighbours is the
-/// barycentre method of Sugiyama, Tagawa and Toda, "Methods for visual understanding of hierarchical system
-/// structures", 1981. The research code cites the paper from memory, and the citation should be checked before it is
-/// relied on. The twelve sweeps, the rule for a block with no neighbour on that side and the tie term are the research
-/// code's own.
+/// barycentric method of Sugiyama, Tagawa and Toda, "Methods for visual understanding of hierarchical system
+/// structures", IEEE Transactions on Systems, Man, and Cybernetics 11(2), 1981, as section 3 of Gansner, Koutsofios,
+/// North and Vo, 1993, credits it. Sweeping the ranks down and up in turn is the scheme that section describes. The
+/// twelve sweeps, the rule for a block with no neighbour on that side and the tie term are the research code's own.
 /// </para>
 /// <para>
 /// A block with no neighbour on that side keeps its share of the way along the rank. Each key gains its place times

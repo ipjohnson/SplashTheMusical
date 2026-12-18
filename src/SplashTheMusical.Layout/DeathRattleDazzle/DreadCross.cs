@@ -9,11 +9,11 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// <remarks>
 /// <para>
 /// It is the part of <c>LayeredLayout.Layout</c> in the research code of ipjohnson/SplashTheMusical#824 that follows the
-/// ports, up to the flow coordinates. Aligning an item to the median of its neighbours is in Gansner, Koutsofios, North
-/// and Vo, "A technique for drawing directed graphs", 1993. The research code cites the paper from memory, and the
-/// citation should be checked before it is relied on. The gaps, the band alignment, the order of the slides and the
-/// straightening of a long edge are the research code's own. The stage is simple, and it is why few edges come out
-/// straight, which #824 lists among the known faults.
+/// ports, up to the flow coordinates. Placing an item at the median of its neighbours is the heuristic of section 4.1,
+/// <c>medianpos</c>, of Gansner, Koutsofios, North and Vo, "A technique for drawing directed graphs", IEEE Transactions
+/// on Software Engineering 19(3), 1993, which that paper then replaces with an optimal placement by network simplex.
+/// The gaps, the band alignment, the order of the slides and the straightening of a long edge are the research code's
+/// own. The stage is simple, and it is why few edges come out straight, which #824 lists among the known faults.
 /// </para>
 /// <para>
 /// The research code sorts what an item's segments ask for with .NET's sort of doubles, and so does this, with

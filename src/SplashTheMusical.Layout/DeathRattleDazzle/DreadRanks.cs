@@ -8,11 +8,11 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// <remarks>
 /// <para>
 /// It is the part of <c>LayeredLayout.Layout</c> in the research code of ipjohnson/SplashTheMusical#824 that follows the
-/// cycles. The longest path from a source is the plainest ranking of the layered method of Sugiyama, Tagawa and Toda,
-/// "Methods for visual understanding of hierarchical system structures", 1981. The two adjustments are the research
-/// code's own. The research code cites the paper from memory, and the citation should be checked before it is relied
-/// on. The ranking makes more dummy items than a ranking that minimises edge length would, which is the main cost on
-/// dense diagrams.
+/// cycles. The longest path from a source gives each node the least rank its incoming edges allow, which is the
+/// initial feasible ranking <c>init_rank</c> of section 2.3 of Gansner, Koutsofios, North and Vo, "A technique for
+/// drawing directed graphs", IEEE Transactions on Software Engineering 19(3), 1993. That paper goes on to shorten the
+/// edges with network simplex, and this stage does not. The two adjustments are the research code's own. The ranking
+/// makes more dummy items than a ranking that minimises edge length would, which is the main cost on dense diagrams.
 /// </para>
 /// <para>
 /// A source is a node no edge enters, and an end point is a node no edge leaves, both after the cycle stage turned its
@@ -21,8 +21,8 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// <para>
 /// The research code has no least length of an edge and no pair of nodes that share a rank. Here the longest path steps
 /// an edge's least length, or one rank for a length under one, and a source moves to the nearest rank its edges'
-/// lengths allow, which is the longest path of Sugiyama, Tagawa and Toda with weights, as Gansner, Koutsofios, North and
-/// Vo, 1993, write an edge's least length. A class of <see cref="DreadScratch.NodeClass"/> is ranked as one node and its
+/// lengths allow. An edge's least length is the δ of section 2 of Gansner, Koutsofios, North and Vo, 1993, which their
+/// <c>init_rank</c> also steps. A class of <see cref="DreadScratch.NodeClass"/> is ranked as one node and its
 /// nodes share its rank, and a node of a class of two or more keeps that rank when the end points of its band move. A
 /// step is held under <see cref="MostRank"/>, so no length overflows a rank, and a graph whose ranks would need more
 /// items than its bound is refused by <see cref="DreadItems"/>. These are our own. A graph with lengths of one and no
