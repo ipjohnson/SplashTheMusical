@@ -16,7 +16,9 @@ namespace SplashTheMusical.Diagrams.Packet;
 internal static class PacketStyles
 {
 	/// <summary><c>defaultPacketStyleOptions</c>.</summary>
-	private static readonly (string Name, string Value)[] Defaults =
+	private static readonly (string Name, string Value)[] Defaults = BuildDefaults();
+
+	private static (string Name, string Value)[] BuildDefaults() =>
 	[
 		("byteFontSize", "10px"),
 		("startByteColor", "black"),

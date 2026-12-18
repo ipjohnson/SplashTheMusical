@@ -20,6 +20,7 @@ internal sealed partial class LayeredDocument
 	private readonly int[] _spanOwners;
 	private readonly IReadOnlyList<(string Id, string Label)> _names;
 
+	/// <param name="fontFamily">The <see cref="SvgOutput.FontFamily"/> the still names on each <c>text</c> and measures its labels with.</param>
 	/// <param name="animation">The animation the layers play, with its state tracks lowered to overlays.</param>
 	/// <param name="model">The document's animation, as the reader gave it.</param>
 	/// <param name="states">The lowering of the state tracks, whose overlays are named by their element, or <c>null</c>.</param>
@@ -28,6 +29,7 @@ internal sealed partial class LayeredDocument
 	public LayeredDocument(
 		byte[] still,
 		LayerRecording recording,
+		string fontFamily,
 		DiagramAnimation animation,
 		bool autoplay,
 		AnimationScope scope,
@@ -44,6 +46,7 @@ internal sealed partial class LayeredDocument
 		Animation = animation;
 		Model = model ?? animation;
 		ViewBox = recording.ViewBox;
+		FontFamily = fontFamily;
 
 		// An animated element per slot that has a span, in the order of its first span in the document.
 		var bySlot = new int[recording.Elements.Count];
@@ -57,7 +60,14 @@ internal sealed partial class LayeredDocument
 			{
 				bySlot[span.Layer] = layers.Count;
 				var element = recording.Elements[span.Layer];
-				var center = recording.Bounds[span.Layer] is { } box ? ((box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2) : ((double, double)?)null;
+				(double X, double Y)? center = null;
+				var bounds = recording.Bounds[span.Layer];
+				if (bounds.HasValue)
+				{
+					var box = bounds.Value;
+					center = ((box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2);
+				}
+
 				layers.Add(new Layer(element.Id, element.Kind, layers.Count, recording.Painted[span.Layer] ? recording.Geometry[span.Layer] : null, center));
 			}
 
@@ -113,6 +123,9 @@ internal sealed partial class LayeredDocument
 	public List<(Layer Layer, AnimationTrack Track)> Tracks { get; } = [];
 
 	public (double X, double Y, double Width, double Height) ViewBox { get; }
+
+	/// <summary>The family the still names on each <c>text</c> and measures its labels with.</summary>
+	public string FontFamily { get; }
 
 	/// <summary>The still attribute output.</summary>
 	public string Still => Encoding.UTF8.GetString(_still);
@@ -289,6 +302,7 @@ internal sealed partial class LayeredDocument
 		json.WriteNumberValue(ViewBox.Width);
 		json.WriteNumberValue(ViewBox.Height);
 		json.WriteEndArray();
+		json.WriteString("fontFamily", FontFamily);
 		json.WriteNumber("duration", Seconds(Animation.Duration));
 		json.WriteBoolean("autoplay", Autoplay);
 		json.WriteBoolean("loop", Animation.Loop);
@@ -382,7 +396,7 @@ internal sealed partial class LayeredDocument
 			json.WriteString("svg", folder + part.FileName);
 		}
 
-		if (part is not { Painter: true, Layer: { } layer })
+		if (!part.Painter || part.Layer is not { } layer)
 		{
 			json.WriteEndObject();
 			return;

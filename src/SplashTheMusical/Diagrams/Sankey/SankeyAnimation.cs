@@ -47,7 +47,7 @@ internal static class SankeyAnimation
 			var valued = new List<ScopeElement>();
 			foreach (var (flow, flowValue) in values)
 			{
-				if (flowValue == value)
+				if (value.HasValue && flowValue == value.Value)
 				{
 					valued.Add(flow);
 				}

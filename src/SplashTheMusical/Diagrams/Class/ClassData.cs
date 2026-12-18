@@ -54,7 +54,7 @@ internal sealed class ClassData
 				{
 					case ClassAnnotation:
 						return true;
-					case ClassMemberStatement { Member: { } member } when ClassMemberText.IsUnreadableMethod(FlowchartLabels.Sanitized(member)):
+					case ClassMemberStatement { Member: not null } unreadable when ClassMemberText.IsUnreadableMethod(FlowchartLabels.Sanitized(unreadable.Member)):
 						return true;
 					case ClassDefinition definition when IsBlank(definition.Label) || IsBlank(definition.Name):
 						return true;
@@ -62,8 +62,8 @@ internal sealed class ClassData
 						return true;
 					case ClassMemberStatement member when IsBlank(member.ClassName):
 						return true;
-					case ClassDefinition { Members: { } members }:
-						foreach (var member in members)
+					case ClassDefinition { Members: not null } withMembers:
+						foreach (var member in withMembers.Members)
 						{
 							if (ClassMemberText.IsUnreadableMethod(member))
 							{
@@ -125,10 +125,10 @@ internal sealed class ClassData
 				return true;
 			case ClassDefinition definition:
 				return ReadDefinition(definition);
-			case ClassMemberStatement { Member: { } member } memberStatement:
+			case ClassMemberStatement { Member: not null } memberStatement:
 				// cleanupLabel sanitizes the text after the colon before addMember reads it.
-				var position = ClassMemberPosition.Of(memberStatement.MemberPosition, member);
-				var cleaned = SanitizedMember(member, SplitClassName(memberStatement.ClassName).Name, position);
+				var position = ClassMemberPosition.Of(memberStatement.MemberPosition, memberStatement.Member);
+				var cleaned = SanitizedMember(memberStatement.Member, SplitClassName(memberStatement.ClassName).Name, position);
 				return AddMember(memberStatement.ClassName, cleaned, null);
 			case ClassMemberStatement:
 				return true;
@@ -271,12 +271,13 @@ internal sealed class ClassData
 			return;
 		}
 
-		Classes[name] = new ClassDataNode(name)
+		var node = new ClassDataNode(name)
 		{
 			Type = type,
 			Label = name,
 			Text = type.Length > 0 ? $"{name}&lt;{type}&gt;" : name,
 		};
+		Classes[name] = node;
 	}
 
 	/// <param name="position">

@@ -99,7 +99,8 @@ internal static class RequirementBox
 			{
 				var options = hand.NodeOverrides(node.CssCompiledStyles, node.CssStyles);
 				var rect = RoughGenerator.Rectangle(x0, y0, totalWidth, totalHeight, options);
-				List<ShapeElement> rough = [new() { Kind = ShapeElementKind.Rect, Class = "basic label-container outer-path", Rough = true, X = x0, Y = y0, Width = totalWidth, Height = totalHeight, Drawable = rect }];
+				var outer = new ShapeElement { Kind = ShapeElementKind.Rect, Class = "basic label-container outer-path", Rough = true, X = x0, Y = y0, Width = totalWidth, Height = totalHeight, Drawable = rect };
+				List<ShapeElement> rough = [outer];
 				if (divided)
 				{
 					var line = RoughGenerator.Line(x0, lineY, x0 + totalWidth, lineY, options);
@@ -117,7 +118,7 @@ internal static class RequirementBox
 
 	private static void Place(FlowNode node, ShapeBounds bounds, List<ShapeElement> elements)
 	{
-		node.Geometry = new ShapeGeometry
+		var geometry = new ShapeGeometry
 		{
 			Width = bounds.Width,
 			Height = bounds.Height,
@@ -125,6 +126,7 @@ internal static class RequirementBox
 			Elements = elements,
 			Intersect = ShapeIntersect.Rect,
 		};
+		node.Geometry = geometry;
 		node.Width = bounds.Width;
 		node.Height = bounds.Height;
 	}
@@ -141,15 +143,23 @@ internal static class RequirementBox
 		{
 			// The neo look draws the divider as a thin polygon, so that a gradient stroke has a box to paint.
 			const double Thickness = RoughOutline.DividerThickness;
-			elements.Add(measure.Look == "neo"
-				? new ShapeElement
+			ShapeElement divider;
+			if (measure.Look == "neo")
+			{
+				divider = new ShapeElement
 				{
 					Kind = ShapeElementKind.Polygon,
 					Class = "divider",
 					Points = [new(x0, lineY), new(x0 + totalWidth, lineY), new(x0 + totalWidth, lineY + Thickness), new(x0, lineY + Thickness)],
 					Roughjs = paint,
-				}
-				: new ShapeElement { Kind = ShapeElementKind.Line, Class = "divider", X = x0, Y = lineY, Width = x0 + totalWidth, Height = lineY, Roughjs = paint });
+				};
+			}
+			else
+			{
+				divider = new ShapeElement { Kind = ShapeElementKind.Line, Class = "divider", X = x0, Y = lineY, Width = x0 + totalWidth, Height = lineY, Roughjs = paint };
+			}
+
+			elements.Add(divider);
 		}
 
 		return elements;

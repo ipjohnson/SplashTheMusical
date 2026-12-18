@@ -58,7 +58,7 @@ internal static class TreemapAnimation
 			var valued = new List<ScopeElement>();
 			foreach (var (tile, tileValue) in values)
 			{
-				if (tileValue == value)
+				if (value.HasValue && tileValue == value.Value)
 				{
 					valued.Add(tile);
 				}
@@ -138,7 +138,7 @@ internal static class TreemapAnimation
 
 		foreach (var section in layout.Sections)
 		{
-			if (section is { Node: { } node, Label: not null } && ids.GetValueOrDefault(node) == element.Id)
+			if (section is { Node: not null, Label: not null } && ids.GetValueOrDefault(section.Node) == element.Id)
 			{
 				return new AnimationTarget(section.Fill, section.Stroke, null);
 			}
@@ -161,7 +161,7 @@ internal static class TreemapAnimation
 
 		foreach (var section in layout.Sections)
 		{
-			if (section is { Node: { } node, Label: not null } && ids.GetValueOrDefault(node) == element.Id)
+			if (section is { Node: not null, Label: not null } && ids.GetValueOrDefault(section.Node) == element.Id)
 			{
 				return section.Box;
 			}
@@ -171,8 +171,9 @@ internal static class TreemapAnimation
 	}
 
 	/// <summary>The document's nodes in source order, each before the nodes it holds.</summary>
-	private static IEnumerable<TreemapNode> Walk(TreemapDocument document)
+	private static List<TreemapNode> Walk(TreemapDocument document)
 	{
+		var walked = new List<TreemapNode>();
 		var stack = new Stack<TreemapNode>();
 		for (var i = document.Nodes.Count - 1; i >= 0; i--)
 		{
@@ -181,12 +182,14 @@ internal static class TreemapAnimation
 
 		while (stack.TryPop(out var node))
 		{
-			yield return node;
+			walked.Add(node);
 			for (var i = node.Children.Count - 1; i >= 0; i--)
 			{
 				stack.Push(node.Children[i]);
 			}
 		}
+
+		return walked;
 	}
 
 	private static string Id(string prefix, int number) => prefix + number.ToString(CultureInfo.InvariantCulture);

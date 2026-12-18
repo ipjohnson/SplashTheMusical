@@ -99,9 +99,12 @@ public static class SvgSanitizer
 			return new SvgSanitizeResult { Svg = SvgValues.EmptySvg, HasViolations = true, Violations = violations };
 		}
 
-		return violations.Count == 0
-			? new SvgSanitizeResult { Svg = svg, HasViolations = false, Violations = [] }
-			: new SvgSanitizeResult { Svg = SvgMarkup.Write(document), HasViolations = true, Violations = violations };
+		if (violations.Count == 0)
+		{
+			return new SvgSanitizeResult { Svg = svg, HasViolations = false, Violations = [] };
+		}
+
+		return new SvgSanitizeResult { Svg = SvgMarkup.Write(document), HasViolations = true, Violations = violations };
 	}
 
 	/// <summary>

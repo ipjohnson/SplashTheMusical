@@ -12,7 +12,9 @@ namespace SplashTheMusical.Diagrams.Gantt;
 /// </summary>
 internal sealed class GanttDb
 {
-	private static readonly string[] TagNames = ["active", "done", "crit", "milestone", "vert"];
+	private static readonly string[] TagNames = BuildTagNames();
+
+	private static string[] BuildTagNames() => ["active", "done", "crit", "milestone", "vert"];
 
 	private readonly List<GanttDbTask> _tasks = [];
 	private readonly Dictionary<string, int> _positions = new(StringComparer.Ordinal);

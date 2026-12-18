@@ -195,7 +195,7 @@ public class VennRenderTests
 		return [.. style.Split('}').Select(r => r.Replace("#mermaid ", "", StringComparison.Ordinal))];
 	}
 
-	private static ShapeBounds Box(VennAreaDrawing area) => PathBounds.Measure(area.Path.ToString());
+	private static ShapeBounds Box(VennAreaDrawing area) => PathBounds.Measure(SplashTheMusical.Rendering.SvgText.Format(area.Path));
 
 	private static void Near(ShapeBounds box, double x, double y, double width, double height)
 	{

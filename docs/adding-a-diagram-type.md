@@ -43,7 +43,7 @@ Each type gets a folder under `src/SplashTheMusical/Diagrams`, and its namespace
 | Styles | `src/SplashTheMusical/Diagrams/Flowchart/FlowchartStyles.cs` | The type's `styles` function as typed `CssRule`s, and `classDef`, `style` and `linkStyle` as rules on `stm-style-N` classes |
 | Labels | `src/SplashTheMusical/Diagrams/Flowchart/FlowchartLabels.cs`, `src/SplashTheMusical/Diagrams/Flowchart/FlowchartText.cs` | Markdown strings, entity codes and line breaks in labels |
 | Shapes | `src/SplashTheMusical/Diagrams/Flowchart/FlowchartShapes.cs` over `src/SplashTheMusical/Rendering/Shapes/NodeShapes.cs` | Which shape names the type accepts and which library shape each node draws |
-| Registration | `src/SplashTheMusical/Diagrams/<Type>/Mermaid.<Type>.cs` | The type's `Add<Type>` hook of `Mermaid`, which adds one instance to `Mermaid.CoreModules` |
+| Registration | `src/SplashTheMusical/Mermaid.cs` | One line in `Mermaid.BuildCoreModules`, which adds the type's module to `Mermaid.CoreModules` |
 
 Reuse what is shared rather than copy it:
 
@@ -311,13 +311,14 @@ How each line is checked, and how flowchart met it:
 Parallel type issues touch these files. Keep each change to the lines of your type, and regenerate generated files
 after rebasing instead of merging them by hand.
 
-`Mermaid.CoreModules`, `StmFactsProvider.Facts`, `DocumentGenerators.All`, `StmBenchmarks.Measured`,
-`CancellationTests.Sources`, `LookCases.All` and `TestLook`'s theme variables each declare a partial hook for every
-diagram type that has no entry yet, such as `Mermaid.AddJourney`, `StmFactsProvider.AddJourneyFacts`,
-`DocumentGenerators.AddJourney`, `StmBenchmarks.AddJourney`, `CancellationTests.AddJourney`, `LookCases.AddGit` and
-`TestLook.AddGitThemeVariables`. A type implements its hooks in files of its own, named `<Class>.<Type>.cs` beside the
-class or in the type's folder, and does not change those seven files. A partial method with no body compiles to
-nothing. A new type that has no hook, such as one a mermaid upgrade adds, adds its hooks to the seven files in a pull
+`StmFactsProvider.Facts`, `DocumentGenerators.All`, `StmBenchmarks.Measured`, `CancellationTests.Sources`,
+`LookCases.All` and `TestLook`'s theme variables each declare a partial hook for every diagram type that has no entry
+yet, such as `StmFactsProvider.AddJourneyFacts`, `DocumentGenerators.AddJourney`, `StmBenchmarks.AddJourney`,
+`CancellationTests.AddJourney`, `LookCases.AddGit` and `TestLook.AddGitThemeVariables`. A type implements its hooks in
+files of its own, named `<Class>.<Type>.cs` beside the class, and does not change those six files. The core has no
+partial hook, because InauguralSwim lowers no partial method: a new type adds its module to
+`Mermaid.BuildCoreModules` itself. A partial method with no body compiles to
+nothing. A new type that has no hook, such as one a mermaid upgrade adds, adds its hooks to the six files in a pull
 request of its own first. The conformance project compiles `LookCases.*.cs` and `TestLook.*.cs` by a wildcard, so its
 project file needs no change. `LookOptionsTests.Cases` picks its cases by diagram type, and the flutter probe reads
 every file of `tools/flutter-svg-probe/cases`, so neither needs a change. `CrashFuzzerTests` finds a new type's corpus
@@ -325,7 +326,7 @@ folder by itself and needs no change.
 
 | File | Change | How to keep it small |
 |---|---|---|
-| `src/SplashTheMusical/Mermaid.cs` | None | `Mermaid.<Type>.cs` in the type's folder implements `Add<Type>` |
+| `src/SplashTheMusical/Mermaid.cs` | One line | The type's module at the end of the list in `BuildCoreModules` |
 | `tests/SplashTheMusical.Conformance/StmFactsProvider.cs` | None | `StmFactsProvider.<Type>.cs` implements `Add<Type>Facts`, and the fact and box code is in `<Type>Facts.cs` |
 | `src/SplashTheMusical/Diagrams/DiagramDetector.cs` | Usually none. The `switch` detects every type already | Change it only to fix a detection `DetectionTests` shows wrong for your type |
 | `tests/SplashTheMusical.Conformance/OverlapLint.cs` | The type's row of `Roles`, if wrong | Only your row |

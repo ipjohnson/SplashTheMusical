@@ -55,6 +55,6 @@ internal static class FlowchartShapes
 		{
 			null or "square" => "squareRect",
 			"round" => "roundedRect",
-			var shape => shape,
+			_ => node.Shape,
 		};
 }

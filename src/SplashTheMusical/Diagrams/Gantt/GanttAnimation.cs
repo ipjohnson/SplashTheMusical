@@ -19,7 +19,9 @@ internal static class GanttAnimation
 	private const string Hint = "write a task's id or name, task:<n>, task:<first>..task:<last>, a section's name, section:<n>, class:<name> or nodes";
 
 	// The ISO 8601 forms a sweep's date is read in besides the chart's dateFormat, the first the one the expansion writes for midnight.
-	private static readonly string[] IsoFormats = ["YYYY-MM-DD", "YYYY-MM-DD[T]HH:mm", "YYYY-MM-DD[T]HH:mm:ss", "YYYY-MM-DD[T]HH:mm:ss.SSS"];
+	private static readonly string[] IsoFormats = BuildIsoFormats();
+
+	private static string[] BuildIsoFormats() => ["YYYY-MM-DD", "YYYY-MM-DD[T]HH:mm", "YYYY-MM-DD[T]HH:mm:ss", "YYYY-MM-DD[T]HH:mm:ss.SSS"];
 
 	public static string SectionId(int index) => SectionPrefix + (index + 1).ToString(CultureInfo.InvariantCulture);
 
@@ -95,7 +97,7 @@ internal static class GanttAnimation
 		double? last = null;
 		foreach (var (task, at, _) in tasks)
 		{
-			if (last != at || positions.Count == 0)
+			if (!last.HasValue || last.Value != at || positions.Count == 0)
 			{
 				positions.Add([]);
 				last = at;

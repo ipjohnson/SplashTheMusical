@@ -24,7 +24,9 @@ internal enum CoseQuality
 internal sealed record CoseOptions
 {
 	/// <summary>What mermaid's cose-bilkent layout passes: <c>quality: "proof"</c> and the defaults.</summary>
-	public static CoseOptions Mermaid { get; } = new() { Quality = CoseQuality.Proof };
+	public static CoseOptions Mermaid { get; } = BuildMermaid();
+
+	private static CoseOptions BuildMermaid() => new() { Quality = CoseQuality.Proof };
 
 	public CoseQuality Quality { get; init; } = CoseQuality.Default;
 

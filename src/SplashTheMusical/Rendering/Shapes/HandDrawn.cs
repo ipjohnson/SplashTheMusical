@@ -348,7 +348,12 @@ internal sealed class HandDrawn
 internal sealed record ShapeRough
 {
 	/// <summary>Options that fill nothing.</summary>
-	internal static ShapeRough Unfilled { get; } = new() { Fill = "none" };
+	internal static ShapeRough Unfilled { get; } = BuildUnfilled();
+
+	private static ShapeRough BuildUnfilled()
+	{
+		return new ShapeRough { Fill = "none" };
+	}
 
 	/// <summary>The fill value that stands for roughjs's <c>fill: undefined</c>, no fill at all, as <c>fill: 'none'</c> is not.</summary>
 	public const string NoFill = "\0undefined";

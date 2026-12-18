@@ -168,7 +168,8 @@ internal static class ClassBox
 				var options = hand.NodeOverrides(node.CssCompiledStyles, node.CssStyles);
 				var rect = RoughGenerator.Rectangle(rectX, rectY, rectWidth, rectHeight, options);
 				var drawn = PathBounds.Measure(rect);
-				List<ShapeElement> rough = [new() { Kind = ShapeElementKind.Rect, Class = "basic label-container outer-path", Rough = true, X = rectX, Y = rectY, Width = rectWidth, Height = rectHeight, Drawable = rect }];
+				var outer = new ShapeElement { Kind = ShapeElementKind.Rect, Class = "basic label-container outer-path", Rough = true, X = rectX, Y = rectY, Width = rectWidth, Height = rectHeight, Drawable = rect };
+				List<ShapeElement> rough = [outer];
 				if (dividers)
 				{
 					rough.Add(RoughDivider(dividerClass, drawn, firstLineY, options));
@@ -182,7 +183,8 @@ internal static class ClassBox
 		}
 
 		var paint = RoughOutline.Paint(node);
-		List<ShapeElement> elements = [new() { Kind = ShapeElementKind.Rect, Class = "basic label-container outer-path", X = rectX, Y = rectY, Width = rectWidth, Height = rectHeight, Roughjs = paint }];
+		var outerRect = new ShapeElement { Kind = ShapeElementKind.Rect, Class = "basic label-container outer-path", X = rectX, Y = rectY, Width = rectWidth, Height = rectHeight, Roughjs = paint };
+		List<ShapeElement> elements = [outerRect];
 		if (dividers)
 		{
 			elements.Add(Divider(dividerClass, rectX, rectWidth, firstLineY, paint));
@@ -194,7 +196,7 @@ internal static class ClassBox
 
 	private static void Place(FlowNode node, ShapeBounds bounds, List<ShapeElement> elements)
 	{
-		node.Geometry = new ShapeGeometry
+		var geometry = new ShapeGeometry
 		{
 			Width = bounds.Width,
 			Height = bounds.Height,
@@ -202,6 +204,7 @@ internal static class ClassBox
 			Elements = elements,
 			Intersect = ShapeIntersect.Rect,
 		};
+		node.Geometry = geometry;
 		node.Width = bounds.Width;
 		node.Height = bounds.Height;
 	}

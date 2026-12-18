@@ -189,7 +189,8 @@ internal ref struct GitParser
 
 		if (Peek is Kind.LR or Kind.TB or Kind.BT)
 		{
-			_document.Direction = Take().Kind switch
+			var direction = Take().Kind;
+			_document.Direction = direction switch
 			{
 				Kind.TB => GitDirection.TB,
 				Kind.BT => GitDirection.BT,
@@ -232,7 +233,8 @@ internal ref struct GitParser
 
 	private GitStatement? ParseStatement()
 	{
-		GitStatement? statement = Take().Kind switch
+		var keyword = Take().Kind;
+		GitStatement? statement = keyword switch
 		{
 			Kind.Commit => ParseCommit(),
 			Kind.Branch => ParseBranch(),

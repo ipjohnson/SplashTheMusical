@@ -177,8 +177,8 @@ internal static class SwimlaneEndpointClip
 
 	private static double ClampToCornerClearance(double value, double min, double max)
 	{
-		var (lo, hi) = CornerClearanceRange(min, max);
-		return Math.Min(hi, Math.Max(lo, value));
+		var range = CornerClearanceRange(min, max);
+		return Math.Min(range.Hi, Math.Max(range.Lo, value));
 	}
 
 	private static Range? IntersectRanges(List<Range> ranges)

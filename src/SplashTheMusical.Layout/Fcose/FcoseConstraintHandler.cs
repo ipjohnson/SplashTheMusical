@@ -97,12 +97,13 @@ internal sealed partial class FcoseLayout
 				{
 					var first = constraints.IdToNode[c.First];
 					var second = constraints.IdToNode[c.Second];
-					relative[i] = c with
+					var gapped = c with
 					{
 						Gap = c.Horizontal
 							? _defaultEdgeLength + first.Width / 2 + second.Width / 2
 							: _defaultEdgeLength + first.Height / 2 + second.Height / 2,
 					};
+					relative[i] = gapped;
 				}
 			}
 		}
@@ -178,7 +179,12 @@ internal sealed partial class FcoseLayout
 				{
 					var (toDummy, target) = adjacent.Horizontal ? (nodeToDummyVertical, dagOnHorizontal) : (nodeToDummyHorizontal, dagOnVertical);
 					var sourceId = toDummy.GetValueOrDefault(nodeId) ?? nodeId;
-					var targetNode = toDummy.TryGetValue(adjacent.Id, out var dummy) ? adjacent with { Id = dummy } : adjacent;
+					var targetNode = adjacent;
+					if (toDummy.TryGetValue(adjacent.Id, out var dummy))
+					{
+						targetNode = adjacent with { Id = dummy };
+					}
+
 					if (!target.TryGetValue(sourceId, out var list))
 					{
 						target[sourceId] = list = [];

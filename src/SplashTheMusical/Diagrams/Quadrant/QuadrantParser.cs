@@ -262,9 +262,16 @@ internal ref struct QuadrantParser
 			return false;
 		}
 
-		var point = styles is null
-			? new QuadrantPoint(text, x, y) { ClassName = className }
-			: new QuadrantPoint(text, x, y) { ClassName = className, Styles = styles };
+		QuadrantPoint point;
+		if (styles is null)
+		{
+			point = new QuadrantPoint(text, x, y) { ClassName = className };
+		}
+		else
+		{
+			point = new QuadrantPoint(text, x, y) { ClassName = className, Styles = styles };
+		}
+
 		_statements.Add(point);
 		return true;
 	}

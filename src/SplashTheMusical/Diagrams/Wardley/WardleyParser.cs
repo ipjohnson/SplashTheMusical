@@ -643,7 +643,8 @@ internal ref struct WardleyParser
 		_value.AddRange(text[2..close]);
 		link.Arrow = WardleyArrow.Flow;
 		link.ArrowLabel = Store();
-		link.ArrowFlow = text[(close + 1)..] switch
+		var flow = text[(close + 1)..];
+		link.ArrowFlow = flow switch
 		{
 			"<>" => WardleyFlow.Both,
 			"<" => WardleyFlow.Backward,
@@ -651,13 +652,16 @@ internal ref struct WardleyParser
 		};
 	}
 
-	private readonly WardleyFlow Port(WardleyToken token) =>
-		_text.Slice(token.Start, token.Length) switch
+	private readonly WardleyFlow Port(WardleyToken token)
+	{
+		var port = _text.Slice(token.Start, token.Length);
+		return port switch
 		{
 			"+<>" => WardleyFlow.Both,
 			"+<" => WardleyFlow.Backward,
 			_ => WardleyFlow.Forward,
 		};
+	}
 
 	private bool ParseEvolve()
 	{

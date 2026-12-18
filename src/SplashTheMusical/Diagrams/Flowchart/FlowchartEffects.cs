@@ -166,7 +166,7 @@ internal static class FlowchartEffects
 	/// <summary>The box a node's shadow or glow covers, in its drawing's coordinates, or <c>null</c> when it has none.</summary>
 	private static ShapeBounds? Cast(FlowchartNodeDrawing node, LookShadow shadow)
 	{
-		if (node is not { Subgraph: null, IsDummy: false, Geometry: { } geometry } || geometry.Bounds.IsEmpty || Outlines(geometry).Count == 0)
+		if (node is not { Subgraph: null, IsDummy: false } || node.Geometry is not { } geometry || geometry.Bounds.IsEmpty || Outlines(geometry).Count == 0)
 		{
 			return null;
 		}

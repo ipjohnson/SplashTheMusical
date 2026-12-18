@@ -66,7 +66,7 @@ public static class AgentflowWriter
 
 		foreach (var edge in document.Edges)
 		{
-			if (edge.Metadata is { Kind: MermaidValueKind.Mapping, Entries.Count: > 0 } metadata)
+			if (edge.Metadata is { Kind: MermaidValueKind.Mapping } metadata && metadata.Entries.Count > 0)
 			{
 				output.Append(Indent).Append(edge.Id);
 				AppendMetadata(output, metadata);
@@ -98,7 +98,7 @@ public static class AgentflowWriter
 				output.Append("[\"").Append(node.Label).Append("\"]");
 			}
 
-			if (node.Metadata is { Kind: MermaidValueKind.Mapping, Entries.Count: > 0 } connectorData)
+			if (node.Metadata is { Kind: MermaidValueKind.Mapping } connectorData && connectorData.Entries.Count > 0)
 			{
 				AppendMetadata(output, connectorData);
 			}
@@ -107,7 +107,7 @@ public static class AgentflowWriter
 			return;
 		}
 
-		var metadata = node.Metadata is { Kind: MermaidValueKind.Mapping, Entries.Count: > 0 } data ? data : null;
+		var metadata = node.Metadata is { Kind: MermaidValueKind.Mapping } data && data.Entries.Count > 0 ? data : null;
 		if (metadata is null)
 		{
 			output.Append(Indent).Append(node.Id);
@@ -233,7 +233,7 @@ public static class AgentflowWriter
 			}
 		}
 
-		if (flow.Metadata is { Kind: MermaidValueKind.Mapping, Entries.Count: > 0 } metadata)
+		if (flow.Metadata is { Kind: MermaidValueKind.Mapping } metadata && metadata.Entries.Count > 0)
 		{
 			AppendMetadata(output, metadata);
 		}
@@ -451,18 +451,18 @@ public static class AgentflowWriter
 
 	private static void AppendBlockValue(StringBuilder output, MermaidValue value, int indent)
 	{
-		if (value is { Kind: MermaidValueKind.Mapping, Entries.Count: > 0 })
+		if (value is { Kind: MermaidValueKind.Mapping } && value.Entries.Count > 0)
 		{
 			output.Append('\n');
 			AppendBlockMapping(output, value, indent + 2, firstIndented: true);
 		}
-		else if (value is { Kind: MermaidValueKind.Sequence, Items.Count: > 0 } && HoldsMapping(value))
+		else if (value is { Kind: MermaidValueKind.Sequence } && value.Items.Count > 0 && HoldsMapping(value))
 		{
 			output.Append('\n');
 			foreach (var item in value.Items)
 			{
 				output.Append(' ', indent + 2).Append('-');
-				if (item is { Kind: MermaidValueKind.Mapping, Entries.Count: > 0 })
+				if (item is { Kind: MermaidValueKind.Mapping } && item.Entries.Count > 0)
 				{
 					output.Append(' ');
 					AppendBlockMapping(output, item, indent + 4, firstIndented: false);

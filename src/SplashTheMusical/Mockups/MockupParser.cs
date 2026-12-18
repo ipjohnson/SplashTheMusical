@@ -10,20 +10,30 @@ namespace SplashTheMusical.Mockups;
 /// </summary>
 internal ref struct MockupParser
 {
-	private static readonly string[] BodyKeys = ["body", "style", "preset", "canvas", "states", "data", "components", "use"];
-	private static readonly string[] Tags =
+	private static readonly string[] BodyKeys = BuildBodyKeys();
+
+	private static string[] BuildBodyKeys() => ["body", "style", "preset", "canvas", "states", "data", "components", "use"];
+
+	private static readonly string[] Tags = BuildTags();
+
+	private static string[] BuildTags() =>
 	[
 		"div", "p", "h1", "h2", "h3", "h4", "h5", "h6", "button", "input", "select", "textarea", "img", "icon", "hr", "table", "tr", "th", "td",
 		"header", "nav", "main", "section", "aside", "footer", "article", "label", "span", "a", "strong", "em", "small", "ul", "ol", "li",
 	];
 
 	// The tags this version draws. Each is a box whose look is its rule in MockupPresets.TagsText.
-	private static readonly string[] Built =
+	private static readonly string[] Built = BuildBuilt();
+
+	private static string[] BuildBuilt() =>
 	[
 		"div", "p", "h1", "h2", "h3", "h4", "h5", "h6", "button", "input", "select", "textarea", "img", "icon", "hr", "table", "tr", "th", "td",
 		"header", "nav", "main", "section", "aside", "footer", "article", "label", "span", "a", "strong", "em", "small",
 	];
-	private static readonly string[] Attributes =
+
+	private static readonly string[] Attributes = BuildAttributes();
+
+	private static string[] BuildAttributes() =>
 	[
 		"text", "children", "style", "class", "in", "each", "if", "slot", "colspan", "value", "placeholder", "type", "checked", "name", "alt",
 	];
@@ -68,7 +78,14 @@ internal ref struct MockupParser
 		var value = YamlReader.Read(_source[yamlStart..], problems, _context.Limits, line + 1, 1, _context.Checkpoint, _spans, plainText: true);
 		foreach (var problem in problems)
 		{
-			_context.Add(Unquoted(problem) ?? problem with { Code = MockupProblems.Yaml });
+			if (Unquoted(problem) is { } unquoted)
+			{
+				_context.Add(unquoted);
+			}
+			else
+			{
+				_context.Add(problem with { Code = MockupProblems.Yaml });
+			}
 		}
 
 		if (value is null)
@@ -90,7 +107,9 @@ internal ref struct MockupParser
 		var hasBody = false;
 		for (var i = 0; i < value.Entries.Count; i++)
 		{
-			var (key, entry) = value.EntryAt(i);
+			var pair = value.EntryAt(i);
+			var key = pair.Key;
+			var entry = pair.Value;
 			var keySpan = _spans.Key(value, i);
 			var valueSpan = _spans.Value(value, i);
 			switch (key)
@@ -315,7 +334,9 @@ internal ref struct MockupParser
 
 		for (var i = 0; i < entry.Entries.Count; i++)
 		{
-			var (key, value) = entry.EntryAt(i);
+			var pair = entry.EntryAt(i);
+			var key = pair.Key;
+			var value = pair.Value;
 			var keySpan = _spans.Key(entry, i);
 			var valueSpan = _spans.Value(entry, i);
 			if (key is not ("width" or "height"))
@@ -380,7 +401,9 @@ internal ref struct MockupParser
 				continue;
 			}
 
-			var (key, value) = item.EntryAt(0);
+			var pair = item.EntryAt(0);
+			var key = pair.Key;
+			var value = pair.Value;
 			if (ReadElement(key, value, _spans.Key(item, 0), _spans.Value(item, 0)) is { } element)
 			{
 				into.Add(element);
@@ -444,7 +467,9 @@ internal ref struct MockupParser
 		YamlSpan? toggled = null;
 		for (var i = 0; i < attributes.Entries.Count; i++)
 		{
-			var (name, value) = attributes.EntryAt(i);
+			var pair = attributes.EntryAt(i);
+			var name = pair.Key;
+			var value = pair.Value;
 			var keySpan = _spans.Key(attributes, i);
 			var valueSpan = _spans.Value(attributes, i);
 			switch (name)

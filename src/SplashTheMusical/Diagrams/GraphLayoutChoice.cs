@@ -40,7 +40,9 @@ internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, stri
 	public const string Dread = "dread";
 
 	/// <summary>The layouts mermaid.js registers besides <c>dagre</c>, <c>elk</c> and <c>elk.box</c>, which STM lays out with dagre.</summary>
-	private static readonly string[] OtherRegistered =
+	private static readonly string[] OtherRegistered = BuildOtherRegistered();
+
+	private static string[] BuildOtherRegistered() =>
 		["swimlane", "cose-bilkent", "elk.stress", "elk.force", "elk.mrtree", "elk.sporeOverlap", "elk.rectpacking"];
 
 	/// <summary>The choice for the config's <c>layout</c> among the built-in engines.</summary>
@@ -144,12 +146,12 @@ internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, stri
 			return "cycleBreakingStrategy=" + (elk.CycleBreakingStrategy ?? preset.CycleBreaking);
 		}
 
-		if (elk.MergeEdges == true)
+		if (elk.MergeEdges ?? false)
 		{
 			return "mergeEdges=true";
 		}
 
-		if (elk.ForceNodeModelOrder == true)
+		if (elk.ForceNodeModelOrder ?? false)
 		{
 			return "forceNodeModelOrder=true";
 		}

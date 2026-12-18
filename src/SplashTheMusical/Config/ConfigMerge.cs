@@ -16,7 +16,9 @@ internal static class ConfigMerge
 	/// <summary>The value of <c>sanitizeCss</c> for CSS whose braces do not balance.</summary>
 	private const string UnbalancedCss = "{ /* ERROR: Unbalanced CSS */ }";
 
-	private static readonly string[] AppearanceKeys = ["theme", "look", "layout"];
+	private static readonly string[] AppearanceKeys = BuildAppearanceKeys();
+
+	private static string[] BuildAppearanceKeys() => ["theme", "look", "layout"];
 
 	private static readonly SearchValues<char> HexDigits = SearchValues.Create("0123456789abcdefABCDEF");
 

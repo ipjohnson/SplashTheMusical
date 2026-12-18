@@ -127,7 +127,9 @@ internal static class MockupPresets
 		.badge.info { background: var(--info); color: var(--on-accent) }
 		""";
 
-	private static readonly string[] AllNames = [Default, Clean, "none"];
+	private static readonly string[] AllNames = BuildAllNames();
+
+	private static string[] BuildAllNames() => [Default, Clean, "none"];
 
 	private static readonly MockupRule[] Tags = Read(TagsText);
 
@@ -136,7 +138,9 @@ internal static class MockupPresets
 	private static readonly MockupRule[] CleanRules = Read(CleanText);
 
 	// Each custom property with its light and its dark value. wireframe and none draw in greys.
-	private static readonly (string Name, string Light, string Dark)[] Greys =
+	private static readonly (string Name, string Light, string Dark)[] Greys = BuildGreys();
+
+	private static (string Name, string Light, string Dark)[] BuildGreys() =>
 	[
 		("--bg", "#ffffff", "#1e1e1e"),
 		("--surface", "#f4f4f4", "#2b2b2b"),
@@ -154,7 +158,9 @@ internal static class MockupPresets
 		("--mono", "monospace", "monospace"),
 	];
 
-	private static readonly (string Name, string Light, string Dark)[] CleanColours =
+	private static readonly (string Name, string Light, string Dark)[] CleanColours = BuildCleanColours();
+
+	private static (string Name, string Light, string Dark)[] BuildCleanColours() =>
 	[
 		("--bg", "#ffffff", "#16181d"),
 		("--surface", "#f5f7fa", "#20242b"),

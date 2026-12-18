@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Flowchart;
@@ -146,11 +147,26 @@ public class DreadLayoutTests
 		mermaid.RenderSvg(WithLayout("dread", body)).Should().Be(Mermaid.Default.RenderSvg(WithLayout("dread", body)));
 	}
 
+	// x is narrower than the labels of the edges that enter it, so the engine widens it beyond its drawn box to hold their ports.
+	private const string FanIn = """
+		flowchart TD
+		  a[First] -->|a long label| x[x]
+		  b[Second] -->|another long label| x
+		  c[Third] -->|a third long label| x
+		  d[Fourth] -->|the fourth long label| x
+		  x --> e[End] & f[Other end] & g[Last end]
+		  x --> x
+		""";
+
+	public static IEnumerable<(string Body, int Edges)> BoxSources() =>
+		[(Boxes, 7), (FanIn, 8), (FanIn.Replace("flowchart TD", "flowchart LR", StringComparison.Ordinal), 8), (FanIn.Replace("flowchart TD", "flowchart BT", StringComparison.Ordinal), 8)];
+
 	[VerifyTest]
-	public void EveryEdgeBetweenBoxesRunsHorizontallyAndVerticallyAndIsDrawnSo()
+	[RowSource(nameof(BoxSources))]
+	public void EveryEdgeBetweenBoxesRunsHorizontallyAndVerticallyAndIsDrawnSo(string body, int edges)
 	{
 		var recorder = new Recorder();
-		var source = WithLayout("dread", Boxes, "  flowchart:\n    curve: linear\n");
+		var source = WithLayout("dread", body, "  flowchart:\n    curve: linear\n");
 		new Mermaid(layoutEngines: [recorder]).RenderSvg(source);
 		var root = Root(source);
 
@@ -182,7 +198,34 @@ public class DreadLayoutTests
 			}
 		}
 
-		root.Edges.Should().HaveCount(7);
+		root.Edges.Should().HaveCount(edges);
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+	}
+
+	[VerifyTest]
+	public void TheEngineWidensANodeBeyondItsDrawnBoxAndEachEndIsKeptOnTheBox()
+	{
+		var recorder = new Recorder();
+		new Mermaid(layoutEngines: [recorder]).RenderSvg(WithLayout("dread", FanIn));
+		var graph = recorder.Graphs.Single();
+		var x = graph.Nodes.FindIndex(n => n.Id == "x");
+
+		var drawn = DreadLayout.Run(DreadLayoutEngine.Input(graph, out _), new DreadScratch(), new DreadOptions());
+
+		drawn.NodeWidth[x].Should().BeGreaterThan(graph.Nodes[x].Width);
+		var problems = new List<string>();
+		foreach (var edge in graph.Edges)
+		{
+			foreach (var (node, point) in new[] { (edge.Source, edge.Points[0]), (edge.Target, edge.Points[^1]) })
+			{
+				var box = graph.Nodes[node];
+				if (Math.Abs(point.X - box.X) > (box.Width / 2) + 0.5 || Math.Abs(point.Y - box.Y) > (box.Height / 2) + 0.5)
+				{
+					problems.Add($"{edge.Id} ends at {point}, beyond {box.Id} at ({box.X}, {box.Y}) of {box.Width} by {box.Height}");
+				}
+			}
+		}
+
 		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
 	}
 
@@ -223,6 +266,44 @@ public class DreadLayoutTests
 
 		Throws<OperationCanceledException>(() => DreadLayoutEngine.Instance.Layout(graph, source.Token));
 		Throws<OperationCanceledException>(() => Mermaid.Default.RenderSvg(WithLayout("dread", Flowchart), null, source.Token));
+	}
+
+	[VerifyTest]
+	[Trait("Category", "Deadline")]
+	[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
+	public void ATokenCancelledPartWayStopsTheLayout()
+	{
+		var watch = Stopwatch.StartNew();
+		DreadLayoutEngine.Instance.Layout(Dense(300, 900));
+		var full = watch.Elapsed;
+		using var source = new CancellationTokenSource(full / 10);
+		watch.Restart();
+
+		Throws<OperationCanceledException>(() => DreadLayoutEngine.Instance.Layout(Dense(300, 900), source.Token));
+
+		(watch.Elapsed < full / 2).Should().BeTrue($"the layout stopped after {watch.Elapsed} of {full}");
+	}
+
+	[VerifyTest]
+	public void EachEdgeGivesTheEngineItsLineStyle()
+	{
+		var flowchart = new Recorder();
+		var @class = new Recorder();
+		new Mermaid(layoutEngines: [flowchart]).RenderSvg(WithLayout("dread", "flowchart LR\n  a --> b\n  b ==> c\n  c -.-> d\n  d ~~~ e\n  e --- f\n"));
+		new Mermaid(layoutEngines: [@class]).RenderSvg(WithLayout("dread", "classDiagram\n  A <|-- B\n  B ..> C\n  C .. D\n"));
+
+		var lines = new List<int>();
+		foreach (var graph in new[] { flowchart.Graphs.Single(), @class.Graphs.Single() })
+		{
+			var input = DreadLayoutEngine.Input(graph, out _);
+			for (var e = 0; e < graph.Edges.Count; e++)
+			{
+				input.EdgeLine[e].Should().Be(graph.Edges[e].Line);
+				lines.Add(input.EdgeLine[e]);
+			}
+		}
+
+		VerifyEquivalent(lines, [LayoutLine.Solid, LayoutLine.Thick, LayoutLine.Dotted, LayoutLine.Invisible, LayoutLine.Solid, LayoutLine.Solid, LayoutLine.Dashed, LayoutLine.Dashed]);
 	}
 
 	[VerifyTest]
@@ -363,6 +444,24 @@ public class DreadLayoutTests
 	private const double Corner = 6;
 
 	private static bool Straight(double ax, double ay, double bx, double by) => Math.Abs(ax - bx) < 0.01 || Math.Abs(ay - by) < 0.01;
+
+	/// <summary>A seeded graph of <paramref name="nodes"/> boxes and <paramref name="edges"/> edges between boxes drawn at random.</summary>
+	private static LayoutGraph Dense(int nodes, int edges)
+	{
+		var random = new Random(1);
+		var graph = new LayoutGraph();
+		for (var v = 0; v < nodes; v++)
+		{
+			graph.Nodes.Add(new LayoutNode { Id = $"n{v}", Width = 60, Height = 30 });
+		}
+
+		for (var e = 0; e < edges; e++)
+		{
+			graph.Edges.Add(new LayoutEdge { Id = $"e{e}", Source = random.Next(nodes), Target = random.Next(nodes) });
+		}
+
+		return graph;
+	}
 
 	internal static string WithLayout(string layout, string body, string more = "") =>
 		$"---\nconfig:\n  layout: {layout}\n{more}---\n{body}";

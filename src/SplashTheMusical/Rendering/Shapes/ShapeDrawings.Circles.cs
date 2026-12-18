@@ -41,24 +41,25 @@ internal static partial class ShapeDrawings
 	{
 		var width = StateSize(node.Width, node.Height);
 		var lineColor = node.Colors.LineColor;
+
+		// solidStateFill
+		var solid = new ShapeRough
+		{
+			NodeOverrides = false,
+			Fill = lineColor ?? ShapeRough.NoFill,
+			HachureAngle = 120,
+			HachureGap = 1.5,
+			FillWeight = 1.5,
+			Roughness = 0.7,
+			Stroke = lineColor,
+		};
 		var circle = new ShapeElement
 		{
 			Kind = ShapeElementKind.Circle,
 			Rx = width / 2,
 			Class = "state-start",
 			Rough = node.IsHandDrawn,
-
-			// solidStateFill
-			RoughCall = new ShapeRough
-			{
-				NodeOverrides = false,
-				Fill = lineColor ?? ShapeRough.NoFill,
-				HachureAngle = 120,
-				HachureGap = 1.5,
-				FillWeight = 1.5,
-				Roughness = 0.7,
-				Stroke = lineColor,
-			},
+			RoughCall = solid,
 		};
 		return Finish(circle, null, default, ShapeIntersect.CircleOfWidth);
 	}
@@ -68,15 +69,17 @@ internal static partial class ShapeDrawings
 		var width = StateSize(node.Width, node.Height);
 		var colors = node.Colors;
 		var innerColor = colors.StateBorder ?? colors.NodeBorder;
+		var outerRough = new ShapeRough { Stroke = colors.LineColor, StrokeWidth = 2 };
 		var outer = Circle(0, 0, width / 2, rough: true) with
 		{
 			Attributes = Paints(colors.MainBackground, colors.LineColor, "2"),
-			RoughCall = new ShapeRough { Stroke = colors.LineColor, StrokeWidth = 2 },
+			RoughCall = outerRough,
 		};
+		var innerRough = new ShapeRough { Fill = innerColor ?? ShapeRough.NoFill, Stroke = innerColor, StrokeWidth = 2, FillStyle = "solid" };
 		var inner = Circle(0, 0, width * 5 / 14 / 2, rough: true) with
 		{
 			Attributes = Paints(innerColor, innerColor, "2"),
-			RoughCall = new ShapeRough { Fill = innerColor ?? ShapeRough.NoFill, Stroke = innerColor, StrokeWidth = 2, FillStyle = "solid" },
+			RoughCall = innerRough,
 		};
 		var group = Group(node.IsHandDrawn ? null : "outer-path", outer, inner);
 		return Finish(group, null, default, ShapeIntersect.CircleOfWidth);

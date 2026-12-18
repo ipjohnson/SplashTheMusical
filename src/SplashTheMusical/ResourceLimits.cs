@@ -63,18 +63,23 @@ public sealed record ResourceLimits
 	public static ResourceLimits Default { get; } = new();
 
 	/// <summary>No limits. Use it only for trusted input.</summary>
-	public static ResourceLimits Unlimited { get; } = new()
+	public static ResourceLimits Unlimited { get; } = BuildUnlimited();
+
+	private static ResourceLimits BuildUnlimited()
 	{
-		MaxInputLength = int.MaxValue,
-		MaxLines = int.MaxValue,
-		MaxLineLength = int.MaxValue,
-		MaxElements = int.MaxValue,
-		MaxNodesAfterLayout = int.MaxValue,
-		MaxRecursionDepth = int.MaxValue,
-		MaxOutputLength = int.MaxValue,
-		MaxAnimationTracks = int.MaxValue,
-		MaxAnimationKeyframes = int.MaxValue,
-		MaxAnimationDuration = TimeSpan.MaxValue,
-		RenderDeadline = null,
-	};
+		return new ResourceLimits
+		{
+			MaxInputLength = int.MaxValue,
+			MaxLines = int.MaxValue,
+			MaxLineLength = int.MaxValue,
+			MaxElements = int.MaxValue,
+			MaxNodesAfterLayout = int.MaxValue,
+			MaxRecursionDepth = int.MaxValue,
+			MaxOutputLength = int.MaxValue,
+			MaxAnimationTracks = int.MaxValue,
+			MaxAnimationKeyframes = int.MaxValue,
+			MaxAnimationDuration = TimeSpan.MaxValue,
+			RenderDeadline = null,
+		};
+	}
 }

@@ -76,7 +76,7 @@ internal static class MockupLayoutStep
 		var frames = new List<MockupFrame>();
 		foreach (var frame in all)
 		{
-			if (chosen is not null && frame.State != chosen)
+			if (chosen is not null && (frame.State is null || !frame.State.Equals(chosen)))
 			{
 				continue;
 			}
@@ -175,7 +175,7 @@ internal static class MockupLayoutStep
 			node.Shown = texts.Add(shown, style);
 		}
 
-		if (node.Element is { Text: { Length: > 0 } text })
+		if (node.Element?.Text is { Length: > 0 } text)
 		{
 			// A text is a box of its own inside its element, as a browser wraps a flex container's text in an anonymous item.
 			node.Children.Add(new MockupNode { Parent = node, Style = style, Run = texts.Add(text, style) });
@@ -192,7 +192,8 @@ internal static class MockupLayoutStep
 				{
 					// A text cut with an ellipsis fills at most its element's content box, and the ellipsis ends there.
 					child.Box.Clips = true;
-					(child.Box.MaxWidthUnit, child.Box.MaxWidthValue) = (PwtUnit.Percent, 100);
+					child.Box.MaxWidthUnit = PwtUnit.Percent;
+					child.Box.MaxWidthValue = 100;
 				}
 			}
 			else

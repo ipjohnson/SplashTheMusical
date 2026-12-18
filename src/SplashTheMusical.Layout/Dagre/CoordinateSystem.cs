@@ -1,3 +1,5 @@
+using SplashTheMusical.Layout.Paths;
+
 namespace SplashTheMusical.Layout.Dagre;
 
 /// <summary>
@@ -64,7 +66,7 @@ internal static class CoordinateSystem
 			{
 				for (var i = 0; i < points.Count; i++)
 				{
-					points[i] = (points[i].X, -points[i].Y);
+					points[i] = new PathPoint(points[i].X, -points[i].Y);
 				}
 			}
 
@@ -92,7 +94,7 @@ internal static class CoordinateSystem
 			{
 				for (var i = 0; i < points.Count; i++)
 				{
-					points[i] = (points[i].Y, points[i].X);
+					points[i] = new PathPoint(points[i].Y, points[i].X);
 				}
 			}
 

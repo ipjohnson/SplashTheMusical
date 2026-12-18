@@ -10,10 +10,10 @@ namespace SplashTheMusical.Tests.Animations;
 /// </summary>
 internal static class ManifestRules
 {
-	private static readonly string[] Top = ["version", "svg", "svgText", "viewBox", "duration", "autoplay", "loop", "hold", "intro", "steps", "names", "layers", "tracks", "view", "ending", "endings"];
+	private static readonly string[] Top = ["version", "svg", "svgText", "viewBox", "fontFamily", "duration", "autoplay", "loop", "hold", "intro", "steps", "names", "layers", "tracks", "view", "ending", "endings"];
 	private static readonly string[] Ending = ["name", "as", "begin", "manifest"];
 	private static readonly string[] Roles = ["ok", "fail", "warn", "info"];
-	private static readonly string[] TopRequired = ["version", "viewBox", "duration", "autoplay", "loop", "hold", "intro", "steps", "names", "layers", "tracks"];
+	private static readonly string[] TopRequired = ["version", "viewBox", "fontFamily", "duration", "autoplay", "loop", "hold", "intro", "steps", "names", "layers", "tracks"];
 	private static readonly string[] Step = ["begin", "end", "label", "from", "to"];
 	private static readonly string[] Layer = ["id", "index", "svg", "svgText", "path", "fill", "stroke", "strokeWidth", "dash", "center"];
 	private static readonly string[] Travel = ["layer", "property", "begin", "dur", "ease", "reverse", "dot", "highlight"];
@@ -50,6 +50,8 @@ internal static class ManifestRules
 		{
 			problems.Add("$.viewBox has a negative size");
 		}
+
+		NonEmptyString(root.GetProperty("fontFamily"), "$.fontFamily", problems);
 
 		var duration = Number(root.GetProperty("duration"), "$.duration", problems);
 		if (duration is <= 0)

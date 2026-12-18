@@ -54,8 +54,11 @@ internal sealed class CssDeclaration
 	/// <c>transform-origin</c>, <c>translate</c> and <c>scale</c>. Neither a theme nor the source can give one of these
 	/// properties. It is <c>null</c> for another property or a value outside the property's grammar.
 	/// </summary>
-	public static CssDeclaration? Animated(string property, string value, bool important = false) =>
-		Kind(property) == PropertyKind.AnimationOnly && IsAnimationValue(property, value, null) ? new(property, value, null, string.Empty, important) : null;
+	public static CssDeclaration? Animated(string property, string value, bool important = false)
+	{
+		var kind = Kind(property);
+		return kind.HasValue && kind.Value == PropertyKind.AnimationOnly && IsAnimationValue(property, value, null) ? new(property, value, null, string.Empty, important) : null;
+	}
 
 	/// <summary>
 	/// <c>${value}<paramref name="unit"/></c> in a template: the value as JavaScript's <c>String</c> writes it, and

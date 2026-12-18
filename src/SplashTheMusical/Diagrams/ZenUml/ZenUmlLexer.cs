@@ -118,7 +118,9 @@ internal readonly record struct ZenUmlToken(ZenUmlTokenKind Kind, int Start, int
 /// </summary>
 internal ref struct ZenUmlLexer
 {
-	private static readonly string[] Units =
+	private static readonly string[] Units = BuildUnits();
+
+	private static string[] BuildUnits() =>
 	[
 		"milliseconds", "millisecond", "ms", "seconds", "second", "secs", "sec", "s", "minutes", "minute", "mins", "min",
 		"hours", "hour", "hrs", "hr", "h", "days", "day", "d", "weeks", "week", "w",

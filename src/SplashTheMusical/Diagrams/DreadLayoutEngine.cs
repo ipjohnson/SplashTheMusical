@@ -12,9 +12,10 @@ namespace SplashTheMusical.Diagrams;
 /// <remarks>
 /// <para>
 /// It maps a <see cref="LayoutGraph"/> to a <see cref="DreadInput"/>, runs <see cref="DreadLayout.Run"/> and writes the
-/// <see cref="DreadResult"/> back. Each node's index is its declared order, every edge has line style 0, and compaction
-/// is 0. Each edge end's marker length is <see cref="LayoutEdge.SourceMarker"/> or <see cref="LayoutEdge.TargetMarker"/>,
-/// so the engine keeps the edge's labels clear of the markers STM draws. A render keeps the engine's buffers in the slot <see cref="DagreScratch.Engine{T}"/> of the render's pooled
+/// <see cref="DreadResult"/> back. Each node's index is its declared order, each edge's line style is its
+/// <see cref="LayoutEdge.Line"/>, and compaction is 0. Each edge end's marker length is <see cref="LayoutEdge.SourceMarker"/>
+/// or <see cref="LayoutEdge.TargetMarker"/>, so the engine keeps the edge's labels clear of the markers STM draws. A
+/// render keeps the engine's buffers in the slot <see cref="DagreScratch.Engine{T}"/> of the render's pooled
 /// scratch, so the <see cref="MermaidBufferPool"/> of a <see cref="Mermaid"/> reuses them.
 /// </para>
 /// <para>
@@ -59,7 +60,7 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 		return new MermaidDiagnostic(DiagnosticSeverity.Warning, $"The layout {GraphLayoutChoice.Dread} would make {count} {exception.What}, over its bound of {bound}, so the diagram is laid out with dagre.", 0, 0);
 	}
 
-	private static DreadInput Input(LayoutGraph graph, out int[] slots)
+	internal static DreadInput Input(LayoutGraph graph, out int[] slots)
 	{
 		var outlinePoints = 0;
 		foreach (var node in graph.Nodes)
@@ -111,6 +112,7 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 			input.EdgeTargetGroup[e] = edge.Target >= 0 ? -1 : edge.TargetGroup;
 			input.EdgeMinLength[e] = Math.Max(0, (int)Math.Round(edge.MinLength));
 			input.EdgeInvisible[e] = edge.Invisible;
+			input.EdgeLine[e] = edge.Line;
 			input.EdgeSourceMarker[e] = edge.SourceMarker;
 			input.EdgeTargetMarker[e] = edge.TargetMarker;
 			foreach (var l in edge.Labels)
@@ -213,9 +215,135 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 			}
 		}
 
+		KeepEndsOnBoxes(graph);
 		graph.Width = right;
 		graph.Height = bottom;
 	}
+
+	/// <summary>
+	/// Moves each route end that lies beyond its node's box across the rank onto the box, keeping every segment
+	/// horizontal or vertical. The engine widens a node across its rank to hold a port for each edge, and STM draws the
+	/// node at its measured size, so a port of a widened node can lie beside the drawn box.
+	/// </summary>
+	/// <remarks>
+	/// An end whose segment runs across the rank, such as a self loop's, slides along that segment onto the box's side. An
+	/// end whose segment runs along the rank turns into the box's side inside the engine's widened node, where nothing
+	/// else is drawn. Of the ends that turn into one side from one face, the one nearest the box turns nearest that face,
+	/// so none crosses another's segment.
+	/// </remarks>
+	private static void KeepEndsOnBoxes(LayoutGraph graph)
+	{
+		var across = graph.Direction is LayoutDirection.LeftToRight or LayoutDirection.RightToLeft ? 1 : 0;
+		List<SideEnd>? turns = null;
+		for (var e = 0; e < graph.Edges.Count; e++)
+		{
+			var edge = graph.Edges[e];
+			if (edge.Points.Count < 2)
+			{
+				continue;
+			}
+
+			if (edge.Source >= 0)
+			{
+				EndOnBox(graph, e, true, edge.Source, across, ref turns);
+			}
+
+			if (edge.Target >= 0)
+			{
+				EndOnBox(graph, e, false, edge.Target, across, ref turns);
+			}
+		}
+
+		if (turns is null)
+		{
+			return;
+		}
+
+		// Each run of one node, side and face, nearest the box first.
+		turns.Sort(static (a, b) => a.Node != b.Node ? a.Node.CompareTo(b.Node)
+			: a.Side != b.Side ? a.Side.CompareTo(b.Side)
+			: a.Face != b.Face ? a.Face.CompareTo(b.Face)
+			: a.Over != b.Over ? a.Over.CompareTo(b.Over)
+			: a.Edge != b.Edge ? a.Edge.CompareTo(b.Edge)
+			: a.AtSource.CompareTo(b.AtSource));
+		for (var first = 0; first < turns.Count;)
+		{
+			var end = first + 1;
+			while (end < turns.Count && turns[end].Node == turns[first].Node && turns[end].Side == turns[first].Side && turns[end].Face == turns[first].Face)
+			{
+				end++;
+			}
+
+			var count = end - first;
+			for (var i = first; i < end; i++)
+			{
+				var turn = turns[i];
+				var node = graph.Nodes[turn.Node];
+				var (centreAcross, centreAlong) = Split(new LayoutPoint(node.X, node.Y), across);
+				var (halfAcross, halfAlong) = Split(new LayoutPoint(node.Width / 2, node.Height / 2), across);
+				var depth = centreAlong + (turn.Face * halfAlong * (count - (i - first)) / (count + 1));
+				var points = graph.Edges[turn.Edge].Points;
+				var at = turn.AtSource ? 0 : points.Count - 1;
+				var (portAcross, _) = Split(points[at], across);
+				var onSide = Join(centreAcross + (turn.Side * halfAcross), depth, across);
+				var corner = Join(portAcross, depth, across);
+				points.RemoveAt(at);
+				if (turn.AtSource)
+				{
+					points.InsertRange(0, [onSide, corner]);
+				}
+				else
+				{
+					points.AddRange([corner, onSide]);
+				}
+			}
+
+			first = end;
+		}
+	}
+
+	/// <summary>
+	/// Slides the end of edge <paramref name="e"/> at <paramref name="v"/> onto the node's box when its segment runs across
+	/// the rank, or adds it to <paramref name="turns"/> when its segment runs along the rank, if it lies beyond the box.
+	/// </summary>
+	private static void EndOnBox(LayoutGraph graph, int e, bool atSource, int v, int across, ref List<SideEnd>? turns)
+	{
+		var points = graph.Edges[e].Points;
+		var at = atSource ? 0 : points.Count - 1;
+		var next = atSource ? 1 : points.Count - 2;
+		var node = graph.Nodes[v];
+		var (portAcross, portAlong) = Split(points[at], across);
+		var (nextAcross, nextAlong) = Split(points[next], across);
+		var (centreAcross, centreAlong) = Split(new LayoutPoint(node.X, node.Y), across);
+		var (halfAcross, _) = Split(new LayoutPoint(node.Width / 2, node.Height / 2), across);
+		var over = Math.Abs(portAcross - centreAcross) - halfAcross;
+		if (over <= 0.5)
+		{
+			return;
+		}
+
+		var side = portAcross > centreAcross ? 1 : -1;
+		if (Math.Abs(nextAlong - portAlong) < 0.01)
+		{
+			points[at] = Join(centreAcross + (side * halfAcross), portAlong, across);
+		}
+		else if (Math.Abs(nextAcross - portAcross) < 0.01)
+		{
+			var face = nextAlong > centreAlong ? 1 : -1;
+			(turns ??= []).Add(new SideEnd(e, atSource, v, side, face, over));
+		}
+	}
+
+	/// <summary>A point as its coordinate across the ranks and its coordinate along them.</summary>
+	private static (double Across, double Along) Split(LayoutPoint point, int across) => across == 0 ? (point.X, point.Y) : (point.Y, point.X);
+
+	private static LayoutPoint Join(double across, double along, int axis) => axis == 0 ? new LayoutPoint(across, along) : new LayoutPoint(along, across);
+
+	/// <summary>
+	/// An end of edge <see cref="Edge"/> beyond the box of <see cref="Node"/> on side <see cref="Side"/> across the rank,
+	/// whose segment leaves face <see cref="Face"/>, by <see cref="Over"/>.
+	/// </summary>
+	private readonly record struct SideEnd(int Edge, bool AtSource, int Node, int Side, int Face, double Over);
 
 	/// <summary>Sets an unframed group's box to the box of its members, its padding and its title above them.</summary>
 	private static void Enclose(LayoutGraph graph, LayoutGroup group)

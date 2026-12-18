@@ -43,7 +43,9 @@ internal static class UsecaseShapes
 	private const string AwesomeSilhouette =
 		"M 0 -34 C 7.18 -34 13 -28.18 13 -21 C 13 -13.82 7.18 -8 0 -8 C -7.18 -8 -13 -13.82 -13 -21 C -13 -28.18 -7.18 -34 0 -34 Z M -24 25 C -24 7 -14 -3 0 -3 C 14 -3 24 7 24 25 C 24 28 21 30 18 30 H -18 C -21 30 -24 28 -24 25 Z";
 
-	private static readonly KeyValuePair<string, string>[] NoFill = [new("fill", "none")];
+	private static readonly KeyValuePair<string, string>[] NoFill = BuildNoFill();
+
+	private static KeyValuePair<string, string>[] BuildNoFill() => [new("fill", "none")];
 
 	public static void Draw(FlowchartMeasure measure, UsecaseNodeContent content, FlowNode node)
 	{
@@ -151,7 +153,7 @@ internal static class UsecaseShapes
 			Translate = new ShapePoint(0, glyphY),
 			Children = glyph,
 		};
-		node.Geometry = new ShapeGeometry
+		var geometry = new ShapeGeometry
 		{
 			Width = totalWidth,
 			Height = totalHeight,
@@ -160,6 +162,7 @@ internal static class UsecaseShapes
 			Intersect = ShapeIntersect.Rect,
 			Picture = picture,
 		};
+		node.Geometry = geometry;
 		node.Labels = labels;
 		node.Width = totalWidth;
 		node.Height = totalHeight;
@@ -199,16 +202,18 @@ internal static class UsecaseShapes
 		var padding = node.Padding / 2;
 		var rx = (label.Width / 2) + (padding * 2);
 		var ry = (label.Height / 2) + (padding * 2);
-		node.Geometry = new ShapeGeometry
+		var ellipse = new ShapeElement { Kind = ShapeElementKind.Ellipse, Class = "basic label-container", X = 0, Y = 0, Rx = rx, Ry = ry };
+		var geometry = new ShapeGeometry
 		{
 			Width = rx * 2,
 			Height = ry * 2,
 			Bounds = new ShapeBounds(-rx, -ry, rx, ry),
-			Elements = [new ShapeElement { Kind = ShapeElementKind.Ellipse, Class = "basic label-container", X = 0, Y = 0, Rx = rx, Ry = ry }],
+			Elements = [ellipse],
 			Label = label.ToShapeLabel(),
 			LabelTranslate = new ShapePoint(-label.Width / 2, -label.Height / 2),
 			Intersect = ShapeIntersect.Ellipse(rx, ry),
 		};
+		node.Geometry = geometry;
 		node.LabelBox = label;
 		node.Width = rx * 2;
 		node.Height = ry * 2;
@@ -241,18 +246,20 @@ internal static class UsecaseShapes
 		}
 
 		labels.Add((label, -label.Width / 2, (labelHeight / 2) - label.Height));
-		node.Geometry = new ShapeGeometry
+		var ellipse = new ShapeElement { Kind = ShapeElementKind.Ellipse, Class = "basic label-container usecase-business-ellipse", X = 0, Y = 0, Rx = rx, Ry = ry };
+		var geometry = new ShapeGeometry
 		{
 			Width = rx * 2,
 			Height = ry * 2,
 			Bounds = new ShapeBounds(-rx, -ry, rx, ry),
 			Elements =
 			[
-				new ShapeElement { Kind = ShapeElementKind.Ellipse, Class = "basic label-container usecase-business-ellipse", X = 0, Y = 0, Rx = rx, Ry = ry },
+				ellipse,
 				Path($"M {Js(markerStartX)} {Js(markerStartY)} L {Js(markerEndX)} {Js(markerEndY)}", "usecase-business-marker", NoFill),
 			],
 			Intersect = ShapeIntersect.Ellipse(rx, ry),
 		};
+		node.Geometry = geometry;
 		node.Labels = labels;
 		node.Width = rx * 2;
 		node.Height = ry * 2;
@@ -331,18 +338,17 @@ internal static class UsecaseShapes
 			rowTop += rowHeight;
 		}
 
-		node.Geometry = new ShapeGeometry
+		var border = Cell("label-container usecase-json-border", -totalWidth / 2, -totalHeight / 2, totalWidth, totalHeight);
+		var table = new ShapeElement { Kind = ShapeElementKind.Group, Class = "usecase-json-table-grid", Children = grid };
+		var geometry = new ShapeGeometry
 		{
 			Width = totalWidth,
 			Height = totalHeight,
 			Bounds = new ShapeBounds(-totalWidth / 2, -totalHeight / 2, totalWidth / 2, totalHeight / 2),
-			Elements =
-			[
-				Cell("label-container usecase-json-border", -totalWidth / 2, -totalHeight / 2, totalWidth, totalHeight),
-				new ShapeElement { Kind = ShapeElementKind.Group, Class = "usecase-json-table-grid", Children = grid },
-			],
+			Elements = [border, table],
 			Intersect = ShapeIntersect.Rect,
 		};
+		node.Geometry = geometry;
 		node.Labels = labels;
 		node.Width = totalWidth;
 		node.Height = totalHeight;

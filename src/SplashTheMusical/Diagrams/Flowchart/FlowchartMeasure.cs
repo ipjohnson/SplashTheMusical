@@ -73,7 +73,7 @@ internal sealed class FlowchartMeasure
 		_wrappingWidth = Truthy(_configWrappingWidth) ? _configWrappingWidth!.Value : DefaultWrapWidth;
 		_imageSize = ImageSizeFactor * (config.FontSize ?? 16);
 		_minNodeWidth = (nodeLabels is { } minimum ? minimum.MinNodeWidth : config.Flowchart.MinNodeWidth) ?? 0;
-		_markdownAutoWrap = config.MarkdownAutoWrap != false;
+		_markdownAutoWrap = config.MarkdownAutoWrap ?? true;
 		Padding = Truthy(config.Flowchart.Padding) ? config.Flowchart.Padding!.Value : 8;
 		LineColor = ThemeString(config, "lineColor");
 		BadgeTextColors = [ThemeString(config, "background"), ThemeString(config, "primaryTextColor")];
@@ -166,7 +166,7 @@ internal sealed class FlowchartMeasure
 		if (node.Shape == "labelRect")
 		{
 			var dummy = new ShapeElement { Kind = ShapeElementKind.Rect, Width = DummySize, Height = DummySize };
-			node.Geometry = new ShapeGeometry
+			var dummyGeometry = new ShapeGeometry
 			{
 				Width = DummySize,
 				Height = DummySize,
@@ -174,6 +174,7 @@ internal sealed class FlowchartMeasure
 				Elements = [dummy],
 				Intersect = ShapeIntersect.Rect,
 			};
+			node.Geometry = dummyGeometry;
 			node.Width = DummySize;
 			node.Height = DummySize;
 			return;
@@ -185,7 +186,7 @@ internal sealed class FlowchartMeasure
 			return;
 		}
 
-		if (node is { Shape: "classBox", ClassBox: { } content })
+		if (node.Shape == "classBox" && node.ClassBox is { } content)
 		{
 			Class.ClassBox.Measure(this, node, content);
 			return;
@@ -197,7 +198,7 @@ internal sealed class FlowchartMeasure
 			return;
 		}
 
-		if (node is { Shape: "requirementBox", RequirementBox: { } requirement })
+		if (node.Shape == "requirementBox" && node.RequirementBox is { } requirement)
 		{
 			Requirement.RequirementBox.Draw(this, requirement, node);
 			return;
@@ -229,8 +230,8 @@ internal sealed class FlowchartMeasure
 			Width = width,
 			Height = height,
 			HasLabel = node.Label.Length > 0,
-			AssetWidth = vertex?.AssetWidth,
-			AssetHeight = vertex?.AssetHeight,
+			AssetWidth = vertex is null ? null : vertex.AssetWidth,
+			AssetHeight = vertex is null ? null : vertex.AssetHeight,
 			LabelPosition = vertex?.LabelPosition,
 			Constraint = vertex?.Constraint,
 			ImageNaturalWidth = imageSide,
@@ -298,14 +299,16 @@ internal sealed class FlowchartMeasure
 		var rect = new ShapeElement { Kind = ShapeElementKind.Rect, Class = "outer title-state", X = x, Y = y, Width = width + padding, Height = height + padding };
 		var line = new ShapeElement { Kind = ShapeElementKind.Line, Class = "divider", X = x, Y = dividerY, Width = width / 2 + halfPadding, Height = dividerY };
 		var bounds = new ShapeBounds(x, y, x + width + padding, y + height + padding);
-		node.Geometry = new ShapeGeometry
+		var group = new ShapeElement { Kind = ShapeElementKind.Group, Children = [rect, line] };
+		var geometry = new ShapeGeometry
 		{
 			Width = bounds.Width,
 			Height = bounds.Height,
 			Bounds = bounds,
-			Elements = [new ShapeElement { Kind = ShapeElementKind.Group, Children = [rect, line] }],
+			Elements = [group],
 			Intersect = ShapeIntersect.Rect,
 		};
+		node.Geometry = geometry;
 		node.Labels = [(title, labelX + titleX, labelY), (description, labelX + descriptionX, labelY + descriptionY)];
 		node.Width = bounds.Width;
 		node.Height = bounds.Height;
@@ -326,7 +329,12 @@ internal sealed class FlowchartMeasure
 	/// <summary>Sizes the edge's label, which dagre makes room for. An SVG label has a background 2 wider on each side.</summary>
 	public void Edge(FlowEdge edge)
 	{
-		var font = EdgeLabelFontSize is { } size ? new FlowchartFont(Font.Measurer, Font.Family, size) { Checkpoint = Font.Checkpoint } : Font;
+		var font = Font;
+		if (EdgeLabelFontSize is { } size)
+		{
+			font = new FlowchartFont(Font.Measurer, Font.Family, size) { Checkpoint = Font.Checkpoint };
+		}
+
 		var box = EdgeHtmlLabels
 			? FlowchartLabelText.Measure(FlowchartLabelText.Lines(edge.Label, edge.LabelType, true, _markdownAutoWrap), font, DefaultWrapWidth, 0, true)
 			: FlowchartLabelText.MeasureSvg(FlowchartLabels.SvgLines(edge.Label, edge.LabelType), font, DefaultWrapWidth, 0, edge.Label.Length > 0);

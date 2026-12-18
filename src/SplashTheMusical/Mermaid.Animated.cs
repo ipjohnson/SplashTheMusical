@@ -30,7 +30,7 @@ public sealed partial class Mermaid
 
 		// Draw reports an ending the options name that the animation lacks.
 		var played = AnimationEndings.Played(document.Animation, animationOptions, null);
-		var model = animationOptions.Enabled && played is { Duration.Ticks: > 0 } resolved ? resolved : null;
+		var model = animationOptions.Enabled && played is not null && played.Duration.Ticks > 0 ? played : null;
 		var edges = animationOptions.Enabled && ModuleFor(document) is DiagramModuleBase edgeModule && edgeModule.MayAnimateEdges(document);
 		if (model is null && !edges)
 		{
@@ -44,7 +44,12 @@ public sealed partial class Mermaid
 			&& !LookFor(options).Options.CompactOutput
 			&& (model is null || (!AnimationStates.HasStates(model) && !AnimationMessages.HasMessages(model)));
 		var svg = shared ? null : RenderSvg(document, options, limits, checkpoint);
-		var layerOptions = !shared && options is { Diagnostics: not null } ? options with { Diagnostics = null } : options;
+		var layerOptions = options;
+		if (!shared && options is { Diagnostics: not null })
+		{
+			layerOptions = options with { Diagnostics = null };
+		}
+
 		var (still, layered, @base, layers, total) = RenderLayers(document, layerOptions, limits, checkpoint, model, options?.Diagnostics);
 		if (layered is null)
 		{
@@ -61,7 +66,12 @@ public sealed partial class Mermaid
 
 		// Each ending the render does not play is a render of its own, whose diagnostics the first already gave.
 		var others = new AnimatedSvg?[playing.Endings.Count];
-		var quiet = options is null ? null : options with { Diagnostics = null };
+		RenderOptions? quiet = null;
+		if (options is not null)
+		{
+			quiet = options with { Diagnostics = null };
+		}
+
 		foreach (var (index, animation) in AnimationEndings.Others(playing))
 		{
 			checkpoint.Check();
@@ -116,7 +126,7 @@ public sealed partial class Mermaid
 		}
 
 		checkpoint.Check();
-		var layered = new LayeredDocument(bytes, capture.Recording!, animation, (options?.Animation ?? _options.Animation).Autoplay, ScopeOf(ModuleFor(document), document), checkpoint, plays, capture.States, capture.Messages, capture.Attention?.View);
+		var layered = new LayeredDocument(bytes, capture.Recording!, capture.FontFamily!, animation, (options?.Animation ?? _options.Animation).Autoplay, ScopeOf(ModuleFor(document), document), checkpoint, plays, capture.States, capture.Messages, capture.Attention?.View);
 		var @base = layered.PartSvg(layered.Parts[0]);
 		long total = @base.Length;
 		var layers = new List<AnimatedLayer>(layered.Parts.Count - 1);
@@ -150,7 +160,7 @@ public sealed partial class Mermaid
 			}
 		}
 
-		return model is { Duration.Ticks: > 0 } ? model : null;
+		return model is not null && model.Duration.Ticks > 0 ? model : null;
 	}
 
 	/// <summary>
@@ -210,5 +220,8 @@ public sealed partial class Mermaid
 		public AttentionDrawing? Attention { get; set; }
 
 		public LayerRecording? Recording { get; set; }
+
+		/// <summary>The <see cref="SvgOutput.FontFamily"/> the still names on each <c>text</c> and measures its labels with.</summary>
+		public string? FontFamily { get; set; }
 	}
 }

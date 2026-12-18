@@ -93,7 +93,7 @@ internal static class ErLayoutStep
 				Theme(config, "rowOdd"),
 				Theme(config, "rowEven"),
 				Theme(config, "nodeBorder"),
-				config.HtmlLabels != true,
+				!(config.HtmlLabels ?? false),
 				new FontSpec((config.FontFamily ?? "Arial").TrimEnd(';'), config.FontSize ?? 12)),
 			EdgeLabelFontSize = EdgeLabelFontSize,
 		};
@@ -147,7 +147,7 @@ internal static class ErLayoutStep
 		};
 		return new ErLayout(
 			width,
-			er.UseMaxWidth == false ? height : null,
+			!(er.UseMaxWidth ?? true) ? height : null,
 			viewBox,
 			root,
 			title,

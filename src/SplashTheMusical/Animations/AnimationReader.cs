@@ -16,30 +16,49 @@ internal sealed partial class AnimationReader
 	private const string TimeForms = "write a time such as 0.5s or 500ms, or a track's begin or end such as intro.end + 0.2s";
 	private const string EaseForms = "write linear, ease, ease-in, ease-out, ease-in-out or cubic-bezier(x1, y1, x2, y2) with x1 and x2 from 0 to 1";
 
-	private static readonly string[] BlockKeys = ["preset", "path", "only", "from", "reveal", "as", "stepDuration", "loop", "hold", "intro", "duration", "tokens", "steps", "tracks", "marks", "endings", "highlights"];
-	private static readonly string[] PropertyNames =
+	private static readonly string[] BlockKeys = BuildBlockKeys();
+	private static string[] BuildBlockKeys() => ["preset", "path", "only", "from", "reveal", "as", "stepDuration", "loop", "hold", "intro", "duration", "tokens", "steps", "tracks", "marks", "endings", "highlights"];
+	private static readonly string[] PropertyNames = BuildPropertyNames();
+
+	private static string[] BuildPropertyNames() =>
 	[
 		"opacity", "translate", "scale", "fill", "stroke", "stroke-width", "dash", "travel", "role", "badge", "count", "meter",
 		"focus", "callout", "group", "because", "cut", "ghost", "replicas", "note", "sweep", "move", "value",
 	];
-	private static readonly string[] RoleNames = ["ok", "fail", "warn", "info"];
-	private static readonly string[] BadgeKeys = ["text", "as"];
-	private static readonly string[] GroupKeys = ["label", "as"];
-	private static readonly string[] FocusValues = ["on", "close", "none"];
-	private static readonly string[] CountKeys = ["value", "unit", "as"];
+	private static readonly string[] RoleNames = BuildRoleNames();
+	private static string[] BuildRoleNames() => ["ok", "fail", "warn", "info"];
+	private static readonly string[] BadgeKeys = BuildBadgeKeys();
+	private static string[] BuildBadgeKeys() => ["text", "as"];
+	private static readonly string[] GroupKeys = BuildGroupKeys();
+	private static string[] BuildGroupKeys() => ["label", "as"];
+	private static readonly string[] FocusValues = BuildFocusValues();
+	private static string[] BuildFocusValues() => ["on", "close", "none"];
+	private static readonly string[] CountKeys = BuildCountKeys();
+	private static string[] BuildCountKeys() => ["value", "unit", "as"];
 	private static readonly string[] TrackKeys = ["id", "target", .. PropertyNames];
-	private static readonly string[] KeyframeKeys = ["at", "value", "ease"];
-	private static readonly string[] TravelKeys = ["begin", "dur", "ease", "dot", "highlight", "token", "becomes", "ends", "stream", "draw", "erase"];
-	private static readonly string[] EndNames = ["arrives", "lost", "stall"];
-	private static readonly string[] RateNames = ["trickle", "steady", "busy"];
-	private static readonly string[] DotKeys = ["r", "fill"];
-	private static readonly string[] HighlightKeys = ["width", "opacity", "until"];
-	private static readonly string[] DashKeys = ["pattern", "offset"];
-	private static readonly string[] MarkKeys = ["at", "label", "from", "to"];
-	private static readonly string[] EndingKeys = ["name", "as", "steps", "tracks", "marks"];
-	internal static readonly string[] Presets = ["walk", "build", "tour", "point", "flow", "auto"];
+	private static readonly string[] KeyframeKeys = BuildKeyframeKeys();
+	private static string[] BuildKeyframeKeys() => ["at", "value", "ease"];
+	private static readonly string[] TravelKeys = BuildTravelKeys();
+	private static string[] BuildTravelKeys() => ["begin", "dur", "ease", "dot", "highlight", "token", "becomes", "ends", "stream", "draw", "erase"];
+	private static readonly string[] EndNames = BuildEndNames();
+	private static string[] BuildEndNames() => ["arrives", "lost", "stall"];
+	private static readonly string[] RateNames = BuildRateNames();
+	private static string[] BuildRateNames() => ["trickle", "steady", "busy"];
+	private static readonly string[] DotKeys = BuildDotKeys();
+	private static string[] BuildDotKeys() => ["r", "fill"];
+	private static readonly string[] HighlightKeys = BuildHighlightKeys();
+	private static string[] BuildHighlightKeys() => ["width", "opacity", "until"];
+	private static readonly string[] DashKeys = BuildDashKeys();
+	private static string[] BuildDashKeys() => ["pattern", "offset"];
+	private static readonly string[] MarkKeys = BuildMarkKeys();
+	private static string[] BuildMarkKeys() => ["at", "label", "from", "to"];
+	private static readonly string[] EndingKeys = BuildEndingKeys();
+	private static string[] BuildEndingKeys() => ["name", "as", "steps", "tracks", "marks"];
+	internal static readonly string[] Presets = BuildPresets();
+	private static string[] BuildPresets() => ["walk", "build", "tour", "point", "flow", "auto"];
 	private const string PresetList = "walk, build, tour, point, flow or auto";
-	private static readonly string[] EaseNames = ["linear", "ease", "ease-in", "ease-out", "ease-in-out"];
+	private static readonly string[] EaseNames = BuildEaseNames();
+	private static string[] BuildEaseNames() => ["linear", "ease", "ease-in", "ease-out", "ease-in-out"];
 
 	private readonly YamlSpans? _spans;
 	private readonly AnimationScope _scope;
@@ -192,12 +211,13 @@ internal sealed partial class AnimationReader
 			}
 
 			first ??= animation;
+			var unreported = animation with { Problems = [] };
 			endings.Add(new AnimationEnding
 			{
 				Name = draft.Name,
 				Role = draft.Role,
 				Begin = reader._sharedEnd,
-				Animation = animation with { Problems = [] },
+				Animation = unreported,
 			});
 		}
 
@@ -410,18 +430,16 @@ internal sealed partial class AnimationReader
 
 					break;
 				case "reveal":
-					if (!CheckPresetOption(root, key, node))
+					if (CheckPresetOption(root, key, node))
 					{
-						break;
-					}
-
-					if (node.Value.Kind == MermaidValueKind.Boolean)
-					{
-						parts.Options[key] = node;
-					}
-					else
-					{
-						Report(AnimationProblemCode.InvalidValue, node, "write reveal: true or reveal: false");
+						if (node.Value.Kind == MermaidValueKind.Boolean)
+						{
+							parts.Options[key] = node;
+						}
+						else
+						{
+							Report(AnimationProblemCode.InvalidValue, node, "write reveal: true or reveal: false");
+						}
 					}
 
 					break;
@@ -439,14 +457,15 @@ internal sealed partial class AnimationReader
 					if (node.Value.Kind != MermaidValueKind.Mapping)
 					{
 						Report(AnimationProblemCode.InvalidValue, node, "write tokens: and a map of names to texts, such as { order: \"order #42\" }");
-						break;
 					}
-
-					foreach (var (name, value) in Entries(node))
+					else
 					{
-						if (ReadToken(value, "token") is { } token)
+						foreach (var (name, value) in Entries(node))
 						{
-							_tokens[name] = token;
+							if (ReadToken(value, "token") is { } token)
+							{
+								_tokens[name] = token;
+							}
 						}
 					}
 
@@ -471,32 +490,39 @@ internal sealed partial class AnimationReader
 			}
 		}
 
-		if (parts is { Preset: not null, Steps: { } steps })
+		if (parts.Preset is not null && parts.Steps.HasValue)
 		{
 			Report(
 				AnimationProblemCode.InvalidValue,
-				steps,
+				parts.Steps.Value,
 				"a block has a preset or steps, not both: remove steps, or remove the preset and its options",
 				onKey: true);
 			parts.Steps = null;
 		}
 
-		if (parts is { Preset: not null, Endings: { } endings })
+		if (parts.Preset is not null && parts.Endings.HasValue)
 		{
 			Report(
 				AnimationProblemCode.InvalidValue,
-				endings,
+				parts.Endings.Value,
 				"a block has a preset or endings, not both: write the shared beginning as steps, or remove endings",
 				onKey: true);
 			parts.Endings = null;
 		}
 
 		// A point, or an auto that is a point, such as a journey's, joins the block's highlights.
-		if (parts.Preset is { Value: { Kind: MermaidValueKind.String, String: "auto" or "point" } } auto && PointHighlights(auto, parts) is { } picked)
+		if (parts.Preset is { } auto && auto.Value is { Kind: MermaidValueKind.String, String: "auto" or "point" } && PointHighlights(auto, parts) is { } picked)
 		{
-			parts.Highlights = parts.Highlights is { } own
-				? own with { Value = MermaidValue.FromItems([.. picked.Value.Items, .. own.Value.Items]) }
-				: picked;
+			if (parts.Highlights is { } own)
+			{
+				var joined = own with { Value = MermaidValue.FromItems([.. picked.Value.Items, .. own.Value.Items]) };
+				parts.Highlights = joined;
+			}
+			else
+			{
+				parts.Highlights = picked;
+			}
+
 			parts.Preset = null;
 		}
 
@@ -517,7 +543,7 @@ internal sealed partial class AnimationReader
 	/// </summary>
 	private DiagramAnimation ReadExpanded(Node root, Expansion? expansion, Node? tracks, Node? marks, EndingDraft? ending)
 	{
-		Node?[] own = [tracks, ending?.Tracks];
+		Node?[] own = [tracks, ending is null ? null : ending.Tracks];
 		var generated = expansion is null ? new List<GeneratedTrack>() : Kept(expansion.Tracks, own);
 		if ((expansion is not null || ending is not null) && ExceedsExpanded(root, generated, expansion, own, marks, ending) is { } exceeded)
 		{
@@ -599,7 +625,7 @@ internal sealed partial class AnimationReader
 	private DiagramAnimation? ExceedsCounts(Node root)
 	{
 		var keyframes = 0L;
-		if (Entry(root, "tracks") is { Value.Kind: MermaidValueKind.Sequence } tracks)
+		if (Entry(root, "tracks") is { } tracks && tracks.Value is { Kind: MermaidValueKind.Sequence })
 		{
 			if (tracks.Value.Items.Count > _limits.MaxAnimationTracks)
 			{
@@ -611,15 +637,15 @@ internal sealed partial class AnimationReader
 			keyframes += Keyframes(tracks.Value.Items);
 		}
 
-		if (Entry(root, "marks") is { Value.Kind: MermaidValueKind.Sequence } marks)
+		if (Entry(root, "marks") is { } marks && marks.Value is { Kind: MermaidValueKind.Sequence })
 		{
 			keyframes += marks.Value.Items.Count;
 		}
 
 		// An ending's own tracks and marks, which are read once per ending as the block's are.
-		if (Entry(root, "endings") is { Value.Kind: MermaidValueKind.Sequence } endings)
+		if (Entry(root, "endings") is { } endings && endings.Value is { Kind: MermaidValueKind.Sequence })
 		{
-			var count = (long)(Entry(root, "tracks") is { Value.Kind: MermaidValueKind.Sequence } shared ? shared.Value.Items.Count : 0);
+			var count = (long)(Entry(root, "tracks") is { } shared && shared.Value is { Kind: MermaidValueKind.Sequence } ? shared.Value.Items.Count : 0);
 			foreach (var ending in endings.Value.Items)
 			{
 				if (ending.Kind != MermaidValueKind.Mapping)
@@ -1047,7 +1073,7 @@ internal sealed partial class AnimationReader
 	/// </summary>
 	/// <param name="action">The action of a step that animates the property, or <c>null</c> for a track.</param>
 	private bool TakesHere(AnimationElementKind kind, AnimationProperty property, ActionKind? action = null) =>
-		Takes(kind, property) || (_scope.Lands && kind == AnimationElementKind.Node && action == ActionKind.Play);
+		Takes(kind, property) || (_scope.Lands && kind == AnimationElementKind.Node && action is ActionKind.Play);
 
 	/// <param name="name">The property, or the action of a step that animates it, such as <c>flow</c>.</param>
 	private string NotApplicable(AnimationProperty property, string name, ScopeElement element)
@@ -1881,7 +1907,7 @@ internal sealed partial class AnimationReader
 			return;
 		}
 
-		draft.Travel = new TravelDraft(new TimeRef(time, begin!.Value), length, ease, dot, highlight)
+		var travel = new TravelDraft(new TimeRef(time, begin!.Value), length, ease, dot, highlight)
 		{
 			Token = token,
 			Becomes = becomes,
@@ -1889,6 +1915,7 @@ internal sealed partial class AnimationReader
 			Stream = stream,
 			Link = link,
 		};
+		draft.Travel = travel;
 	}
 
 	/// <summary>A token: its text, or a map of an optional <c>text</c> and <c>as</c>. <c>null</c> with a problem otherwise.</summary>
@@ -2571,7 +2598,8 @@ internal sealed partial class AnimationReader
 				return;
 			}
 
-			draft.Travel = travel with { Duration = at - draft.Begin };
+			var cut = travel with { Duration = at - draft.Begin };
+			draft.Travel = cut;
 			if (travel.Highlight is { } highlight && highlight.Resolved > at)
 			{
 				highlight.Resolved = at;
@@ -2700,16 +2728,12 @@ internal sealed partial class AnimationReader
 		return TimeSpan.Zero;
 	}
 
-	private static AnimationTrack ToTrack(TrackDraft draft) => new()
+	private static AnimationTrack ToTrack(TrackDraft draft)
 	{
-		Id = draft.Id,
-		Target = draft.Target!,
-		Elements = [.. draft.Elements],
-		Reversed = [.. draft.Reversed],
-		Property = draft.Property,
-		Keyframes = KeyframesOf(draft.Keys),
-		Travel = draft.Travel is { } travel
-			? new AnimationTravel(
+		AnimationTravel? resolved = null;
+		if (draft.Travel is { } travel)
+		{
+			resolved = new AnimationTravel(
 				draft.Begin,
 				travel.Duration,
 				travel.Ease,
@@ -2721,11 +2745,22 @@ internal sealed partial class AnimationReader
 				Ends = travel.Ends,
 				Stream = travel.Stream,
 				Link = travel.Link,
-			}
-			: null,
-		Begin = draft.Begin,
-		End = draft.End,
-	};
+			};
+		}
+
+		return new()
+		{
+			Id = draft.Id,
+			Target = draft.Target!,
+			Elements = [.. draft.Elements],
+			Reversed = [.. draft.Reversed],
+			Property = draft.Property,
+			Keyframes = KeyframesOf(draft.Keys),
+			Travel = resolved,
+			Begin = draft.Begin,
+			End = draft.End,
+		};
+	}
 
 	private static AnimationKeyframe[] KeyframesOf(List<KeyDraft> keys)
 	{
@@ -2806,17 +2841,22 @@ internal sealed partial class AnimationReader
 		return index < 0 ? null : EntryNode(map, index).Node;
 	}
 
-	private IEnumerable<(string Key, Node Node)> Entries(Node map)
+	private List<(string Key, Node Node)> Entries(Node map)
 	{
+		var entries = new List<(string Key, Node Node)>(map.Value.Entries.Count);
 		for (var i = 0; i < map.Value.Entries.Count; i++)
 		{
-			yield return EntryNode(map, i);
+			entries.Add(EntryNode(map, i));
 		}
+
+		return entries;
 	}
 
 	private (string Key, Node Node) EntryNode(Node map, int index)
 	{
-		var (key, value) = map.Value.EntryAt(index);
+		var entry = map.Value.EntryAt(index);
+		var key = entry.Key;
+		var value = entry.Value;
 		var path = map.Path.Length == 0 ? key : $"{map.Path}.{key}";
 		var span = _spans?.Value(map.Value, index) ?? default;
 		var keySpan = _spans?.Key(map.Value, index) ?? default;

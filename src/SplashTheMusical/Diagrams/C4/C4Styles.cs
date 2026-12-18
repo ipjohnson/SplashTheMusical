@@ -15,7 +15,9 @@ namespace SplashTheMusical.Diagrams.C4;
 internal static class C4Styles
 {
 	/// <summary>The element types in the order of <c>C4_ELEMENT_TYPES</c>: each type, then its external form.</summary>
-	internal static readonly string[] ElementTypes =
+	internal static readonly string[] ElementTypes = BuildElementTypes();
+
+	private static string[] BuildElementTypes() =>
 	[
 		"person", "external_person", "system", "external_system", "system_db", "external_system_db", "system_queue", "external_system_queue",
 		"container", "external_container", "container_db", "external_container_db", "container_queue", "external_container_queue",

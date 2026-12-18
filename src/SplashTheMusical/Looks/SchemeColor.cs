@@ -85,8 +85,6 @@ internal readonly record struct SchemeColor(byte R, byte G, byte B)
 
 	public string Hex => string.Create(CultureInfo.InvariantCulture, $"#{R:x2}{G:x2}{B:x2}");
 
-	public override string ToString() => Hex;
-
 	private static double MinContrast(SchemeColor text, ReadOnlySpan<SchemeColor> fills)
 	{
 		var min = double.PositiveInfinity;

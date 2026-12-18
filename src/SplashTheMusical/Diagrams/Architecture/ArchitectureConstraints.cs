@@ -22,11 +22,13 @@ internal static class ArchitectureConstraints
 		var nodes = Nodes(document);
 		var (spatialMaps, groupAlignments) = DataStructures(nodes);
 		var (horizontal, vertical) = Alignments(nodes, spatialMaps, groupAlignments, document.Alignments);
+		var relative = new List<FcoseRelativeConstraint>();
+		AddRelativeConstraints(relative, spatialMaps, document.Alignments, gap);
 		return new FcoseConstraints
 		{
 			Horizontal = horizontal,
 			Vertical = vertical,
-			Relative = RelativeConstraints(spatialMaps, document.Alignments, gap),
+			Relative = relative,
 		};
 	}
 
@@ -249,8 +251,12 @@ internal static class ArchitectureConstraints
 			{
 				for (var j = i + 1; j < alignments.Count; j++)
 				{
-					var (aGroup, aIds) = alignments.GetAt(i);
-					var (bGroup, bIds) = alignments.GetAt(j);
+					var a = alignments.GetAt(i);
+					var b = alignments.GetAt(j);
+					var aGroup = a.Key;
+					var aIds = a.Value;
+					var bGroup = b.Key;
+					var bIds = b.Value;
 					if ((groupAlignments.TryGetValue(GroupKey(aGroup, bGroup), out var alignment) && alignment == direction)
 						|| aGroup == DefaultGroup
 						|| bGroup == DefaultGroup)
@@ -271,9 +277,12 @@ internal static class ArchitectureConstraints
 
 	// getRelativeConstraints: the align statements' neighbours, then each grid neighbour of a breadth-first walk of each
 	// piece's grid from its origin, except a pair an align statement places.
-	private static List<FcoseRelativeConstraint> RelativeConstraints(List<OrderedDictionary<string, (int X, int Y)>> spatialMaps, List<ArchitectureAlignment> hints, double gap)
+	private static void AddRelativeConstraints(
+		List<FcoseRelativeConstraint> constraints,
+		List<OrderedDictionary<string, (int X, int Y)>> spatialMaps,
+		List<ArchitectureAlignment> hints,
+		double gap)
 	{
-		var constraints = new List<FcoseRelativeConstraint>();
 		var declaredPairs = new HashSet<(string, string)>();
 		foreach (var hint in hints)
 		{
@@ -307,9 +316,10 @@ internal static class ArchitectureConstraints
 					continue;
 				}
 
-				foreach (var (dir, dx, dy) in directions)
+				foreach (var direction in directions)
 				{
-					var next = (current.X + dx, current.Y + dy);
+					var dir = direction.Dir;
+					var next = (current.X + direction.Dx, current.Y + direction.Dy);
 					if (!inverse.TryGetValue(next, out var nextId) || visited.Contains(next))
 					{
 						continue;
@@ -331,8 +341,6 @@ internal static class ArchitectureConstraints
 				}
 			}
 		}
-
-		return constraints;
 	}
 
 	/// <summary><c>architectureGroupAlignmentKey</c>: the two group ids in JavaScript's sort order.</summary>

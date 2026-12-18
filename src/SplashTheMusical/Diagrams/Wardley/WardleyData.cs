@@ -101,6 +101,7 @@ internal sealed class WardleyData
 
 		foreach (var component in document.Components)
 		{
+			var offset = component.Label;
 			AddNode(
 				data,
 				nodes,
@@ -109,8 +110,8 @@ internal sealed class WardleyData
 				Percent(component.Evolution),
 				Percent(component.Visibility),
 				"component",
-				component.Label?.X,
-				component.Label?.Y,
+				offset.HasValue ? offset.Value.X : null,
+				offset.HasValue ? offset.Value.Y : null,
 				component.Inertia,
 				component.Strategy);
 		}
@@ -139,7 +140,8 @@ internal sealed class WardleyData
 			foreach (var component in pipeline.Components)
 			{
 				var id = pipeline.Parent + "_" + component.Name;
-				AddNode(data, nodes, id, component.Name, Percent(component.Evolution), parent.Y, "pipeline-component", component.Label?.X, component.Label?.Y, null, null);
+				var offset = component.Label;
+				AddNode(data, nodes, id, component.Name, Percent(component.Evolution), parent.Y, "pipeline-component", offset.HasValue ? offset.Value.X : null, offset.HasValue ? offset.Value.Y : null, null, null);
 				started.ComponentIds.Add(id);
 				nodes[id].InPipeline = true;
 			}

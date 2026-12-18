@@ -113,7 +113,7 @@ internal static class RadarLayoutStep
 			}
 		}
 
-		return new RadarLayout(totalWidth, config.UseMaxWidth == false ? totalHeight : null, new SvgViewBox(0, 0, totalWidth, totalHeight))
+		return new RadarLayout(totalWidth, !(config.UseMaxWidth ?? true) ? totalHeight : null, new SvgViewBox(0, 0, totalWidth, totalHeight))
 		{
 			Center = center,
 			Graticule = document.Graticule ?? RadarGraticule.Circle,

@@ -1599,17 +1599,7 @@ internal ref struct AgentflowParser
 		switch (value.Kind)
 		{
 			case MermaidValueKind.Mapping:
-				var changed = false;
-				foreach (var (key, entry) in value.Entries)
-				{
-					if (key is "__proto__" or "constructor" or "prototype" || !ReferenceEquals(WithoutPrototypeKeys(entry), entry))
-					{
-						changed = true;
-						break;
-					}
-				}
-
-				if (!changed)
+				if (!HoldsPrototypeKey(value))
 				{
 					return value;
 				}
@@ -1638,6 +1628,19 @@ internal ref struct AgentflowParser
 			default:
 				return value;
 		}
+	}
+
+	private static bool HoldsPrototypeKey(MermaidValue mapping)
+	{
+		foreach (var (key, entry) in mapping.Entries)
+		{
+			if (key is "__proto__" or "constructor" or "prototype" || !ReferenceEquals(WithoutPrototypeKeys(entry), entry))
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private static MermaidValue Merge(MermaidValue? existing, MermaidValue added)
@@ -1964,9 +1967,14 @@ internal ref struct AgentflowParser
 		_flowCount++;
 		var idIndex = IdIndex(id);
 		var existing = _flowOf[idIndex];
-		var flow = existing >= 0 ? _flows[existing] : new AgentflowFlow(id) { Title = title, LabelType = titleType, Direction = direction };
-		if (existing >= 0)
+		AgentflowFlow flow;
+		if (existing < 0)
 		{
+			flow = new AgentflowFlow(id) { Title = title, LabelType = titleType, Direction = direction };
+		}
+		else
+		{
+			flow = _flows[existing];
 			if (title.Length > 0)
 			{
 				flow.Title = title;
@@ -2025,11 +2033,11 @@ internal ref struct AgentflowParser
 	/// <summary>Copies the collections into the document and gives each node its tooltip.</summary>
 	private bool Finish()
 	{
-		foreach (var (id, tooltip) in _tooltips.AsSpan())
+		foreach (var tooltip in _tooltips.AsSpan())
 		{
-			if (Lookup(id, ref _nodeOf) is var node and >= 0)
+			if (Lookup(tooltip.Key, ref _nodeOf) is var node and >= 0)
 			{
-				_nodes[node].Tooltip = tooltip;
+				_nodes[node].Tooltip = tooltip.Value;
 			}
 		}
 

@@ -108,7 +108,7 @@ internal ref struct PacketParser
 				return $"Packet block {Number(start)} - {Number(block.End ?? start)} is not contiguous. It should start from {Number(lastBit + 1)}.";
 			}
 
-			if (block.Bits == 0)
+			if (block.Bits is 0)
 			{
 				return $"Packet block {Number(start)} is invalid. Cannot have a zero bit field.";
 			}

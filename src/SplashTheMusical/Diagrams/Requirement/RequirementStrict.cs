@@ -29,22 +29,36 @@ internal static class RequirementStrict
 					break;
 				case RequirementDefinition requirement:
 					var requirementClasses = styler.Classes(requirement.Classes, requirement.Name);
-					copy.Statements.Add(ReferenceEquals(requirementClasses, requirement.Classes)
-						? requirement
-						: new RequirementDefinition(requirement.Name, requirement.Kind)
+					if (ReferenceEquals(requirementClasses, requirement.Classes))
+					{
+						copy.Statements.Add(requirement);
+					}
+					else
+					{
+						var styledRequirement = new RequirementDefinition(requirement.Name, requirement.Kind)
 						{
 							Id = requirement.Id,
 							Text = requirement.Text,
 							Risk = requirement.Risk,
 							VerifyMethod = requirement.VerifyMethod,
 							Classes = requirementClasses,
-						});
+						};
+						copy.Statements.Add(styledRequirement);
+					}
+
 					break;
 				case RequirementElement element:
 					var elementClasses = styler.Classes(element.Classes, element.Name);
-					copy.Statements.Add(ReferenceEquals(elementClasses, element.Classes)
-						? element
-						: new RequirementElement(element.Name) { Type = element.Type, DocRef = element.DocRef, Classes = elementClasses });
+					if (ReferenceEquals(elementClasses, element.Classes))
+					{
+						copy.Statements.Add(element);
+					}
+					else
+					{
+						var styledElement = new RequirementElement(element.Name) { Type = element.Type, DocRef = element.DocRef, Classes = elementClasses };
+						copy.Statements.Add(styledElement);
+					}
+
 					break;
 				default:
 					copy.Statements.Add(statement);

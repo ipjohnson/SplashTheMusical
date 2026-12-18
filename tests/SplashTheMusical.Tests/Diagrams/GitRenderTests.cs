@@ -146,11 +146,11 @@ public class GitRenderTests
 	{
 		var config = MermaidConfig.Resolve(null, Mermaid.Default.Parse("gitGraph\n  commit\n"), "gitGraph");
 		var rules = GitStyles.Rules(config).OfType<CssStyleRule>().ToList();
-		rules.Count(r => r.Selectors.Any(s => s.ToString() == ".commit0")).Should().Be(1);
-		rules.Any(r => r.Selectors.Any(s => s.ToString() == ".arrow")).Should().BeTrue();
+		rules.Count(r => r.Selectors.Any(s => s.Text == ".commit0")).Should().Be(1);
+		rules.Any(r => r.Selectors.Any(s => s.Text == ".arrow")).Should().BeTrue();
 
 		var neo = MermaidConfig.Resolve(null, Mermaid.Default.Parse("---\nconfig:\n  look: neo\n  theme: redux\n---\ngitGraph\n  commit\n"), "gitGraph");
-		GitStyles.Rules(neo).OfType<CssStyleRule>().Any(r => r.Selectors.Any(s => s.ToString() == ".branchLabelBkg")).Should().BeTrue();
+		GitStyles.Rules(neo).OfType<CssStyleRule>().Any(r => r.Selectors.Any(s => s.Text == ".branchLabelBkg")).Should().BeTrue();
 		var layout = Layout("---\nconfig:\n  look: neo\n  theme: redux\n---\ngitGraph\n  commit\n");
 		NotNull(layout.DropShadow);
 		layout.Branches[0].Neo.Should().BeTrue();

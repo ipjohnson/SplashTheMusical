@@ -4,7 +4,9 @@ namespace SplashTheMusical.Themes;
 public sealed class MermaidThemes : IThemeProvider
 {
 	/// <summary>The keys of <c>packages/mermaid/src/themes/index.js</c>, sorted.</summary>
-	private static readonly string[] Names =
+	private static readonly string[] Names = BuildNames();
+
+	private static string[] BuildNames() =>
 		["base", "dark", "default", "forest", "neo", "neo-dark", "neutral", "redux", "redux-color", "redux-dark", "redux-dark-color"];
 
 	private MermaidThemes()

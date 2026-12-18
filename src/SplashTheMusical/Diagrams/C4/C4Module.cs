@@ -34,7 +34,9 @@ public sealed class C4Module : DiagramModule<C4Document, C4Layout>
 
 	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => C4Styles.Rules(config);
 
-	private static readonly string[] AnywhereKeywords = ["C4Container", "C4Component", "C4Dynamic", "C4Deployment"];
+	private static readonly string[] AnywhereKeywords = BuildAnywhereKeywords();
+
+	private static string[] BuildAnywhereKeywords() => ["C4Container", "C4Component", "C4Dynamic", "C4Deployment"];
 
 	public override string DiagramType => "c4";
 

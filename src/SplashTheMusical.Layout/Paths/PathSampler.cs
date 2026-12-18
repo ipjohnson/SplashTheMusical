@@ -72,7 +72,7 @@ internal sealed class PathSampler
 	}
 
 	/// <summary>The box of the path's points, its curves and arcs measured as chords, or <c>null</c> for a path without points.</summary>
-	public (double MinX, double MinY, double MaxX, double MaxY)? Bounds()
+	public PathBox? Bounds()
 	{
 		if (_points.Count == 0)
 		{
@@ -88,7 +88,7 @@ internal sealed class PathSampler
 			maxY = Math.Max(maxY, point.Y);
 		}
 
-		return (minX, minY, maxX, maxY);
+		return new PathBox(minX, minY, maxX, maxY);
 	}
 
 	private void Add(PathPoint point, bool drawn)
@@ -384,3 +384,6 @@ internal sealed class PathSampler
 		return double.TryParse(span[begin.._at], NumberStyles.Float, CultureInfo.InvariantCulture, out value);
 	}
 }
+
+/// <summary>The box of a path's points, which <see cref="PathSampler.Bounds"/> gives.</summary>
+internal readonly record struct PathBox(double MinX, double MinY, double MaxX, double MaxY);

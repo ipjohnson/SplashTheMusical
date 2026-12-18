@@ -37,7 +37,12 @@ internal static class SwimlanePortSwap
 				continue;
 			}
 
-			var (srcId, dstId, srcInfo, dstInfo, collinearX, collinearY) = nodePair;
+			var srcId = nodePair.SrcId;
+			var dstId = nodePair.DstId;
+			var srcInfo = nodePair.SrcInfo;
+			var dstInfo = nodePair.DstInfo;
+			var collinearX = nodePair.CollinearX;
+			var collinearY = nodePair.CollinearY;
 			if (collinearX || collinearY)
 			{
 				continue;

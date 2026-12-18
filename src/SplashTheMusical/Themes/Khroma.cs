@@ -30,9 +30,9 @@ internal static class Khroma
 		Add(ref current, changes, ref count, Channel.A, channels.A);
 
 		var changed = Parse(color);
-		foreach (var (channel, value) in changes[..count])
+		foreach (var change in changes[..count])
 		{
-			changed.Set(channel, Clamp(channel, value));
+			changed.Set(change.Channel, Clamp(change.Channel, change.Value));
 		}
 
 		return changed.Stringify();
@@ -288,7 +288,9 @@ internal static class Khroma
 		return true;
 	}
 
-	private static readonly (string Name, Func<double, double> Factor)[] HueUnits =
+	private static readonly (string Name, Func<double, double> Factor)[] HueUnits = BuildHueUnits();
+
+	private static (string Name, Func<double, double> Factor)[] BuildHueUnits() =>
 	[
 		("deg", h => h),
 		("grad", h => h * .9),

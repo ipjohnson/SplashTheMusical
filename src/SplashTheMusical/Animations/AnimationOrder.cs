@@ -84,7 +84,7 @@ internal sealed record AnimationOrder(IReadOnlyList<IReadOnlyList<ScopeElement>>
 	/// <summary>The node <paramref name="from"/> names, or else the first node no branch leads to.</summary>
 	private static ScopeElement? TreeRoot(AnimationScope scope, string? from)
 	{
-		if (from is not null && scope.Find(from) is { Element.Kind: AnimationElementKind.Node } named)
+		if (from is not null && scope.Find(from) is { } named && named.Element is { Kind: AnimationElementKind.Node })
 		{
 			return named;
 		}

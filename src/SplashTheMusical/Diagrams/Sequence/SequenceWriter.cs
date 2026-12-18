@@ -181,7 +181,7 @@ internal static class SequenceWriter
 		SequenceBoxData.Parse(Encode(text), out var color, out var title, out var wrap);
 		var readColor = color.IsEmpty ? SequenceBoxData.Transparent : Restore(color);
 		var readTitle = title.IsEmpty ? null : Restore(title);
-		if (readColor != box.Color || readTitle != box.Title || wrap != box.Wrap)
+		if (readColor != box.Color || readTitle != box.Title || !SameWrap(wrap, box.Wrap))
 		{
 			throw new ArgumentException($"The box line {text} reads back as another colour or title.", nameof(box));
 		}
@@ -368,8 +368,10 @@ internal static class SequenceWriter
 	{
 		true => "wrap:",
 		false => "nowrap:",
-		null => "",
+		_ => "",
 	};
+
+	private static bool SameWrap(bool? a, bool? b) => a is null ? b is null : b is not null && a.Value == b.Value;
 
 	/// <summary>Text that <c>parseMessage</c> reads back as itself: trimmed, one line, and without a wrap prefix of its own when <paramref name="wrap"/> is not set.</summary>
 	private static void CheckMessage(string text, bool? wrap)

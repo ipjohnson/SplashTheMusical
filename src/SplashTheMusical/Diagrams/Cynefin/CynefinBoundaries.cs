@@ -174,6 +174,4 @@ internal readonly record struct CynefinCurve(double[] Values) : ISvgValue
 		written = text.Length;
 		return !text.Overflowed;
 	}
-
-	public override string ToString() => SvgText.Format(this);
 }

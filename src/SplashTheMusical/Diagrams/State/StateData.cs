@@ -221,28 +221,45 @@ internal sealed class StateData
 		var result = new List<Stmt>(statements.Count);
 		foreach (var statement in statements)
 		{
-			result.Add(statement switch
+			Stmt stmt;
+			switch (statement)
 			{
-				StateDeclaration declaration => State(declaration.State.Id, declaration.Description ?? ""),
-				StateTransition transition => new Stmt
-				{
-					Kind = StmtKind.Relation,
-					State1 = State(transition.From.Id, ""),
-					State2 = State(transition.To.Id, ""),
-					Description = transition.Label,
-				},
-				StateBlock block => Block(block),
-				StateDivider => new Stmt { Kind = StmtKind.State, Id = $"divider-id-{++_dividers}", Type = "divider" },
-				StateNote note => new Stmt
-				{
-					Kind = StmtKind.State,
-					Id = StateLexer.Trim(note.Id).ToString(),
-					Type = null,
-					Note = note,
-				},
-				StateDirection direction => new Stmt { Kind = StmtKind.Direction, Id = direction.Direction },
-				_ => new Stmt { Kind = StmtKind.Other },
-			});
+				case StateDeclaration declaration:
+					stmt = State(declaration.State.Id, declaration.Description ?? "");
+					break;
+				case StateTransition transition:
+					stmt = new Stmt
+					{
+						Kind = StmtKind.Relation,
+						State1 = State(transition.From.Id, ""),
+						State2 = State(transition.To.Id, ""),
+						Description = transition.Label,
+					};
+					break;
+				case StateBlock block:
+					stmt = Block(block);
+					break;
+				case StateDivider:
+					stmt = new Stmt { Kind = StmtKind.State, Id = $"divider-id-{++_dividers}", Type = "divider" };
+					break;
+				case StateNote note:
+					stmt = new Stmt
+					{
+						Kind = StmtKind.State,
+						Id = StateLexer.Trim(note.Id).ToString(),
+						Type = null,
+						Note = note,
+					};
+					break;
+				case StateDirection direction:
+					stmt = new Stmt { Kind = StmtKind.Direction, Id = direction.Direction };
+					break;
+				default:
+					stmt = new Stmt { Kind = StmtKind.Other };
+					break;
+			}
+
+			result.Add(stmt);
 		}
 
 		return result;
@@ -379,11 +396,11 @@ internal sealed class StateData
 		if (itemId != Root)
 		{
 			var shape = "rect";
-			if (item.Start == true)
+			if (item.Start ?? false)
 			{
 				shape = "stateStart";
 			}
-			else if (item.Start == false)
+			else if (!(item.Start ?? true))
 			{
 				shape = "stateEnd";
 			}

@@ -139,8 +139,8 @@ internal static class EventModelingWriter
 	private static bool Same(EventModelingDocument written, EventModelingDocument read) =>
 		Same(written.Entities, read.Entities, string.Equals)
 		&& Same(written.Frames, read.Frames, Same)
-		&& Same(written.Data, read.Data, (a, b) => a.Name == b.Name && a.DataType == b.DataType && a.Block == b.Block)
-		&& Same(written.Notes, read.Notes, (a, b) => a.Frame == b.Frame && a.DataType == b.DataType && a.Block == b.Block)
+		&& Same(written.Data, read.Data, (a, b) => a.Name == b.Name && SameDataType(a.DataType, b.DataType) && a.Block == b.Block)
+		&& Same(written.Notes, read.Notes, (a, b) => a.Frame == b.Frame && SameDataType(a.DataType, b.DataType) && a.Block == b.Block)
 		&& Same(written.Gwts, read.Gwts, (a, b) => a.Frame == b.Frame && Same(a.Given, b.Given, Same) && Same(a.When, b.When, Same) && Same(a.Then, b.Then, Same));
 
 	private static bool Same(EventModelingFrame a, EventModelingFrame b) =>
@@ -150,8 +150,11 @@ internal static class EventModelingWriter
 		&& a.EntityIdentifier == b.EntityIdentifier
 		&& Same(a.SourceFrames, b.SourceFrames, string.Equals)
 		&& a.DataReference == b.DataReference
-		&& a.DataType == b.DataType
+		&& SameDataType(a.DataType, b.DataType)
 		&& a.DataInline == b.DataInline;
+
+	private static bool SameDataType(EventModelingDataType? a, EventModelingDataType? b) =>
+		a.HasValue ? b.HasValue && a.Value == b.Value : !b.HasValue;
 
 	private static bool Same(EventModelingGwtStatement a, EventModelingGwtStatement b) => a.EntityType == b.EntityType && a.Entity == b.Entity;
 

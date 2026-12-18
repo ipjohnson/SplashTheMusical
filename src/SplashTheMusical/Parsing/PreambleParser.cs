@@ -239,7 +239,11 @@ internal static class PreambleParser
 			return source.ToString();
 		}
 
-		var (root, spans, indentLength, yamlStart, yamlEnd) = front;
+		var root = front.Root;
+		var spans = front.Spans;
+		var indentLength = front.IndentLength;
+		var yamlStart = front.YamlStart;
+		var yamlEnd = front.YamlEnd;
 		var index = root.IndexOfKey("animation");
 		if (index < 0)
 		{
@@ -263,7 +267,9 @@ internal static class PreambleParser
 		var yaml = new StringBuilder();
 		for (var i = 0; i < root.Entries.Count; i++)
 		{
-			var (name, value) = root.EntryAt(i);
+			var pair = root.EntryAt(i);
+			var name = pair.Key;
+			var value = pair.Value;
 			if (i == index)
 			{
 				yaml.Append(entry);

@@ -38,8 +38,10 @@ internal static class TreeViewBoxDrawing
 		var keywordLine = -1;
 		var keywordEnd = 0;
 		var number = 0;
-		foreach (var (start, end) in new LineRanges(text))
+		foreach (var range in new LineRanges(text))
 		{
+			var start = range.Start;
+			var end = range.End;
 			if (Trim(text[start..end]).SequenceEqual(Keyword))
 			{
 				keywordLine = number;
@@ -57,8 +59,10 @@ internal static class TreeViewBoxDrawing
 
 		number = 0;
 		var first = true;
-		foreach (var (start, end) in new LineRanges(text))
+		foreach (var range in new LineRanges(text))
 		{
+			var start = range.Start;
+			var end = range.End;
 			var line = text[start..end];
 			number++;
 			if (number <= keywordLine + 1 || Trim(line).IsEmpty || IsComment(line) || IsMetadata(line))
@@ -141,8 +145,10 @@ internal static class TreeViewBoxDrawing
 	{
 		width = 0;
 		var found = false;
-		foreach (var (start, end) in new LineRanges(body))
+		foreach (var range in new LineRanges(body))
 		{
+			var start = range.Start;
+			var end = range.End;
 			var line = body[start..end];
 			if (Trim(line).IsEmpty || IsComment(line) || IsMetadata(line) || IsDecorationOnly(line))
 			{

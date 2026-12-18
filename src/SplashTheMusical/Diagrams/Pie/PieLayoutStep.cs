@@ -27,7 +27,9 @@ internal static class PieLayoutStep
 	private const double Center = PieWidth / 2;
 	private const double HighlightScale = 1.05;
 
-	private static readonly string[] PaletteNames = ["pie1", "pie2", "pie3", "pie4", "pie5", "pie6", "pie7", "pie8", "pie9", "pie10", "pie11", "pie12"];
+	private static readonly string[] PaletteNames = BuildPaletteNames();
+
+	private static string[] BuildPaletteNames() => ["pie1", "pie2", "pie3", "pie4", "pie5", "pie6", "pie7", "pie8", "pie9", "pie10", "pie11", "pie12"];
 
 	public static PieLayout Run(PieDocument document, DiagramRenderContext context)
 	{
@@ -188,7 +190,7 @@ internal static class PieLayoutStep
 		var viewBoxX = Math.Min(0, titleLeft);
 		var viewBoxRight = Math.Max(chartAndLegendWidth, titleRight);
 		var totalWidth = viewBoxRight - viewBoxX;
-		return new PieLayout(totalWidth, pieConfig.UseMaxWidth == false ? chartAndLegendHeight : null, new SvgViewBox(viewBoxX, 0, totalWidth, chartAndLegendHeight))
+		return new PieLayout(totalWidth, !(pieConfig.UseMaxWidth ?? true) ? chartAndLegendHeight : null, new SvgViewBox(viewBoxX, 0, totalWidth, chartAndLegendHeight))
 		{
 			PieTransform = pieTransform,
 			PieOffset = pieOffset,

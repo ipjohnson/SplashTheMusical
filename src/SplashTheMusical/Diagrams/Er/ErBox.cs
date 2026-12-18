@@ -283,6 +283,12 @@ internal static class ErBox
 			var even = (i + 1) % 2 == 0 && rowY != 0;
 			var fill = even ? settings.RowEven : settings.RowOdd;
 			var stroke = settings.NodeBorder is { } border && Rendering.SvgValues.IsAllowedPaint(border) ? border : null;
+			var rowPaint = paint with
+			{
+				Fill = fill is not null && Rendering.SvgValues.IsAllowedPaint(fill) ? fill : null,
+				Stroke = stroke,
+				Filled = !string.IsNullOrEmpty(fill),
+			};
 			elements.Add(new ShapeElement
 			{
 				Kind = ShapeElementKind.Rect,
@@ -292,12 +298,7 @@ internal static class ErBox
 				Y = nameHeight + y + rowY,
 				Width = w,
 				Height = rowHeight,
-				Roughjs = paint with
-				{
-					Fill = fill is not null && Rendering.SvgValues.IsAllowedPaint(fill) ? fill : null,
-					Stroke = stroke,
-					Filled = !string.IsNullOrEmpty(fill),
-				},
+				Roughjs = rowPaint,
 			});
 		}
 
@@ -331,11 +332,14 @@ internal static class ErBox
 			: 0;
 		// labelHelper's label takes the font-size of the entity's style and classDef. Their font-weight does not show:
 		// the text's tspan sets its own.
-		var font = FlowchartStyles.LabelFontSize(node.CssCompiledStyles, node.CssStyles) is { } size
-			? new FlowchartFont(measure.Font.Measurer, measure.Font.Family, size) { Checkpoint = measure.Font.Checkpoint }
-			: null;
+		FlowchartFont? font = null;
+		if (FlowchartStyles.LabelFontSize(node.CssCompiledStyles, node.CssStyles) is { } size)
+		{
+			font = new FlowchartFont(measure.Font.Measurer, measure.Font.Family, size) { Checkpoint = measure.Font.Checkpoint };
+		}
+
 		var label = measure.Text(node.Label, node.LabelType, minimum > 0 ? minimum : measure.WrappingWidth, html, font);
-		label.FontSize = font?.Size;
+		label.FontSize = font is null ? null : font.Size;
 		label.RunsSetStyle = !html;
 		label.AtTextOrigin = !html;
 		var w = Math.Max(label.Width + (padding * 2), minimum);
@@ -350,7 +354,11 @@ internal static class ErBox
 			// The background is drawRect's rect in the default look, which roughjs does not draw.
 			node.Background = geometry;
 			node.BackgroundStyles = BackgroundStyles(hand);
-			hand.Queue(2, () => Place(node, hand.Apply(Geometry(geometry.Bounds, [rect with { Rough = true }]), node.CssCompiledStyles, node.CssStyles)));
+			hand.Queue(2, () =>
+			{
+				var roughRect = rect with { Rough = true };
+				Place(node, hand.Apply(Geometry(geometry.Bounds, [roughRect]), node.CssCompiledStyles, node.CssStyles));
+			});
 			return;
 		}
 

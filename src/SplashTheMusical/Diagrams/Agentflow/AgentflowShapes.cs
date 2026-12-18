@@ -30,7 +30,8 @@ public static class AgentflowShapes
 			return "tool";
 		}
 
-		return (type is null ? null : Resolve(type)) switch
+		var resolved = type is null ? null : Resolve(type);
+		return resolved switch
 		{
 			"hexagon" or "hex" => "action",
 			"lean-right" or "lean_right" => "input",

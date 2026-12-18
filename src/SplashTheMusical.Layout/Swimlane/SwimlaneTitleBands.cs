@@ -22,8 +22,9 @@ internal static class SwimlaneTitleBands
 
 	private readonly record struct Segment(SwimlanePoint A, SwimlanePoint B, bool Horizontal, bool Vertical);
 
-	private static IEnumerable<Segment> Segments(SwimlaneEdge edge)
+	private static List<Segment> Segments(SwimlaneEdge edge)
 	{
+		var segments = new List<Segment>();
 		var points = new List<SwimlanePoint>();
 		foreach (var point in edge.Points ?? [])
 		{
@@ -41,9 +42,11 @@ internal static class SwimlaneTitleBands
 			var vertical = Math.Abs(a.X - b.X) < Epsilon && Math.Abs(a.Y - b.Y) > Epsilon;
 			if (horizontal || vertical)
 			{
-				yield return new Segment(a, b, horizontal, vertical);
+				segments.Add(new Segment(a, b, horizontal, vertical));
 			}
 		}
+
+		return segments;
 	}
 
 	private static double Overlap(double a1, double a2, double b1, double b2) =>
@@ -140,9 +143,10 @@ internal static class SwimlaneTitleBands
 
 		foreach (var (node, rect) in lanes)
 		{
-			node.Y -= topDelta / 2;
-			node.Height += topDelta;
-			node.TitleRect = rect with { Top = rect.Top - topDelta, Bottom = rect.Bottom - topDelta };
+			node.Y = node.Y!.Value - topDelta / 2;
+			node.Height = node.Height!.Value + topDelta;
+			var lifted = rect with { Top = rect.Top - topDelta, Bottom = rect.Bottom - topDelta };
+			node.TitleRect = lifted;
 		}
 	}
 
@@ -211,9 +215,10 @@ internal static class SwimlaneTitleBands
 
 		foreach (var (node, rect) in lanes)
 		{
-			node.X -= leftDelta / 2;
-			node.Width += leftDelta;
-			node.TitleRect = rect with { Left = rect.Left - leftDelta, Right = rect.Right - leftDelta };
+			node.X = node.X!.Value - leftDelta / 2;
+			node.Width = node.Width!.Value + leftDelta;
+			var shifted = rect with { Left = rect.Left - leftDelta, Right = rect.Right - leftDelta };
+			node.TitleRect = shifted;
 		}
 	}
 }

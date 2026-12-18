@@ -2,6 +2,7 @@
   "version": 1,
   "svg": "base.svg",
   "viewBox": [0, -49.294921875, 1026.96875, 150.44362075975835],
+  "fontFamily": "Liberation Sans",
   "duration": 6,
   "autoplay": true,
   "loop": true,

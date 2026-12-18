@@ -384,13 +384,13 @@ internal ref struct ErLexer
 			case '"':
 				{
 					var close = rest[1..].IndexOf('"');
-					if (close < 0)
+					if (close >= 0)
 					{
-						break;
+						var inner = rest.Slice(1, close);
+						return Token(inner.Length > 0 && !inner.ContainsAny(NotInEntityName) ? ErTokenKind.EntityName : ErTokenKind.Word, close + 2);
 					}
 
-					var inner = rest.Slice(1, close);
-					return Token(inner.Length > 0 && !inner.ContainsAny(NotInEntityName) ? ErTokenKind.EntityName : ErTokenKind.Word, close + 2);
+					break;
 				}
 
 			case '{':

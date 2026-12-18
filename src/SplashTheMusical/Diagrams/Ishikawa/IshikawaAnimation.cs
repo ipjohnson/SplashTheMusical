@@ -96,7 +96,7 @@ internal static class IshikawaAnimation
 	/// </summary>
 	public static AnimationOrder Order(AnimationScope scope, string? from)
 	{
-		var start = from is not null && scope.Find(from) is { Element.Kind: AnimationElementKind.Node } named ? named : FirstNode(scope);
+		var start = from is not null && scope.Find(from) is { } named && named.Element.Kind == AnimationElementKind.Node ? named : FirstNode(scope);
 		if (start is null)
 		{
 			return new AnimationOrder([], []);

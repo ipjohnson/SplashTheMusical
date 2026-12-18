@@ -94,12 +94,17 @@ internal static class JourneyWriter
 
 		for (var i = 0; i < document.Statements.Count; i++)
 		{
-			var same = (document.Statements[i], read.Statements[i]) switch
+			var written = document.Statements[i];
+			var readBack = read.Statements[i];
+			var same = false;
+			if (written is JourneySection writtenSection && readBack is JourneySection readSection)
 			{
-				(JourneySection a, JourneySection b) => a.Name == b.Name,
-				(JourneyTask a, JourneyTask b) => a.Name == b.Name && a.Score == b.Score && SamePeople(a.People, b.People),
-				_ => false,
-			};
+				same = writtenSection.Name == readSection.Name;
+			}
+			else if (written is JourneyTask writtenTask && readBack is JourneyTask readTask)
+			{
+				same = writtenTask.Name == readTask.Name && writtenTask.Score == readTask.Score && SamePeople(writtenTask.People, readTask.People);
+			}
 			if (!same)
 			{
 				return $"statement {i + 1} reads as another";
