@@ -21,6 +21,7 @@
     <!-- The sample, built from the packages of this commit -->
     <PackageVersion Include="SplashTheMusical" Version="$(Version)" />
     <PackageVersion Include="SplashTheMusical.Layout.Sugiyama" Version="$(Version)" />
+    <PackageVersion Include="SplashTheMusical.IconPacks" Version="$(Version)" />
     <PackageVersion Include="SplashTheMusical.Raster" Version="$(Version)" />
   </ItemGroup>
   <ItemGroup>
