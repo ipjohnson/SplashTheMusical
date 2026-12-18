@@ -23,8 +23,9 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// A route of the last two kinds is cut at the first point, walking from its other end, where it meets the frame of its
 /// group, so it ends on the frame's border. Each part of the route that is kept is a part of a route of the work graph,
 /// so it keeps clear of every node as that route does. The labels of a cut route are placed again: the centre label at
-/// the middle of its longest segment, and a label at a cut end beside the route's last or first segment. No room is kept
-/// for them.
+/// the middle of its longest segment, and a label at a cut end beside the route's last or first segment. A label keeps
+/// the marker at a cut end and a label lift clear of that end, and a centre label whose middle lies closer to an end
+/// moves along its segment when the segment is long enough. No room is kept for them.
 /// </para>
 /// <para>
 /// A graph with no edge that ends on a group is laid out as it is, with no work graph.
@@ -282,6 +283,8 @@ internal static class DreadEnds
 			work.EdgeLine[e] = input.EdgeLine[e];
 			work.EdgeMinLength[e] = input.EdgeMinLength[e];
 			work.EdgeInvisible[e] = input.EdgeInvisible[e];
+			work.EdgeSourceMarker[e] = input.EdgeSourceMarker[e];
+			work.EdgeTargetMarker[e] = input.EdgeTargetMarker[e];
 			for (var slot = 0; slot < DreadInput.LabelSlots; slot++)
 			{
 				var label = e * DreadInput.LabelSlots + slot;
@@ -584,27 +587,43 @@ internal static class DreadEnds
 			}
 
 			var next = Math.Min(longest + 1, count - 1);
-			Put(result, centre, (points[2 * longest] + points[2 * next]) / 2, (points[2 * longest + 1] + points[2 * next + 1]) / 2);
+			var ax = points[2 * longest];
+			var ay = points[2 * longest + 1];
+			var bx = points[2 * next];
+			var by = points[2 * next + 1];
+			var half = (Math.Abs(by - ay) <= Math.Abs(bx - ax) ? work.LabelWidth[centre] : work.LabelHeight[centre]) / 2;
+			var low = half + (longest == 0 ? DreadRoutes.LabelLift + work.EdgeSourceMarker[e] : 0);
+			var high = length - half - (next == count - 1 ? DreadRoutes.LabelLift + work.EdgeTargetMarker[e] : 0);
+			if (low <= high && (length / 2 < low || length / 2 > high))
+			{
+				// The middle lies within a marker and a label lift of an end, so the label moves along to clear it.
+				var along = Math.Clamp(length / 2, low, high) / length;
+				Put(result, centre, ax + (bx - ax) * along, ay + (by - ay) * along);
+			}
+			else
+			{
+				Put(result, centre, (ax + bx) / 2, (ay + by) / 2);
+			}
 		}
 
 		var head = e * DreadInput.LabelSlots + DreadInput.HeadLabel;
 		if (cutTarget >= 0 && work.LabelShown[head])
 		{
-			Beside(work, result, head, points, count - 1, Math.Max(count - 2, 0));
+			Beside(work, result, head, points, count - 1, Math.Max(count - 2, 0), DreadRoutes.LabelLift + work.EdgeTargetMarker[e]);
 		}
 
 		var tail = e * DreadInput.LabelSlots + DreadInput.TailLabel;
 		if (cutSource >= 0 && work.LabelShown[tail])
 		{
-			Beside(work, result, tail, points, 0, Math.Min(1, count - 1));
+			Beside(work, result, tail, points, 0, Math.Min(1, count - 1), DreadRoutes.LabelLift + work.EdgeSourceMarker[e]);
 		}
 	}
 
 	/// <summary>
 	/// Places <paramref name="label"/> beside the segment from point <paramref name="end"/> of <paramref name="points"/>
-	/// toward point <paramref name="toward"/>, a label lift along it from the end and a label gap to its side.
+	/// toward point <paramref name="toward"/>, <paramref name="lift"/> along it from the end and a label gap to its side.
 	/// </summary>
-	private static void Beside(DreadInput work, DreadResult result, int label, double[] points, int end, int toward)
+	private static void Beside(DreadInput work, DreadResult result, int label, double[] points, int end, int toward, double lift)
 	{
 		var ex = points[2 * end];
 		var ey = points[2 * end + 1];
@@ -615,12 +634,12 @@ internal static class DreadEnds
 		if (Math.Abs(dx) >= Math.Abs(dy))
 		{
 			var step = dx < 0 ? -1.0 : 1.0;
-			Put(result, label, ex + step * (DreadRoutes.LabelLift + width / 2), ey + DreadPorts.LabelGap + height / 2);
+			Put(result, label, ex + step * (lift + width / 2), ey + DreadPorts.LabelGap + height / 2);
 		}
 		else
 		{
 			var step = dy < 0 ? -1.0 : 1.0;
-			Put(result, label, ex + DreadPorts.LabelGap + width / 2, ey + step * (DreadRoutes.LabelLift + height / 2));
+			Put(result, label, ex + DreadPorts.LabelGap + width / 2, ey + step * (lift + height / 2));
 		}
 	}
 

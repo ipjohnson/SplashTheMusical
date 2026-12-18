@@ -13,7 +13,8 @@ namespace SplashTheMusical.Diagrams;
 /// <para>
 /// It maps a <see cref="LayoutGraph"/> to a <see cref="DreadInput"/>, runs <see cref="DreadLayout.Run"/> and writes the
 /// <see cref="DreadResult"/> back. Each node's index is its declared order, every edge has line style 0, and compaction
-/// is 0. A render keeps the engine's buffers in the slot <see cref="DagreScratch.Engine{T}"/> of the render's pooled
+/// is 0. Each edge end's marker length is <see cref="LayoutEdge.SourceMarker"/> or <see cref="LayoutEdge.TargetMarker"/>,
+/// so the engine keeps the edge's labels clear of the markers STM draws. A render keeps the engine's buffers in the slot <see cref="DagreScratch.Engine{T}"/> of the render's pooled
 /// scratch, so the <see cref="MermaidBufferPool"/> of a <see cref="Mermaid"/> reuses them.
 /// </para>
 /// <para>
@@ -110,6 +111,8 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 			input.EdgeTargetGroup[e] = edge.Target >= 0 ? -1 : edge.TargetGroup;
 			input.EdgeMinLength[e] = Math.Max(0, (int)Math.Round(edge.MinLength));
 			input.EdgeInvisible[e] = edge.Invisible;
+			input.EdgeSourceMarker[e] = edge.SourceMarker;
+			input.EdgeTargetMarker[e] = edge.TargetMarker;
 			foreach (var l in edge.Labels)
 			{
 				var slot = l.Placement switch
