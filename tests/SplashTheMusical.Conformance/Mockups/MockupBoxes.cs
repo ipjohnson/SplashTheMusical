@@ -44,14 +44,24 @@ internal static class MockupBoxes
 			var textLines = texts.Lines(child.Run, child.Box.BoxWidth);
 			for (var i = 0; i < textLines.Count; i++)
 			{
-				var spare = child.Box.BoxWidth - textLines[i].Width;
+				// A line wider than its box starts at the box's start.
+				var spare = Math.Max(0, child.Box.BoxWidth - textLines[i].Width);
 				var offset = child.Style.TextAlign switch
 				{
 					MockupTextAlign.Center => spare / 2,
 					MockupTextAlign.Right => spare,
 					_ => 0,
 				};
-				lines.Add(Line(path, "#text", x + child.Box.X + offset, y + child.Box.Y + (i * lineHeight) + top, textLines[i].Width, height));
+				var lineX = x + child.Box.X + offset;
+				var lineY = y + child.Box.Y + (i * lineHeight) + top;
+				lines.Add(Line(path, "#text", lineX, lineY, textLines[i].Width, height));
+
+				// Chromium gives a text that an ellipsis cuts a second box, of the part it keeps.
+				var line = texts.Text(child.Run).AsSpan(textLines[i].Start, textLines[i].Length);
+				if (MockupLayoutStep.Cuts(child.Style) && texts.Kept(child.Run, line, child.Box.BoxWidth) is var kept and >= 0)
+				{
+					lines.Add(Line(path, "#text", lineX, lineY, texts.Width(child.Run, line[..kept]), height));
+				}
 			}
 		}
 	}

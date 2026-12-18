@@ -99,6 +99,36 @@ public class MockupStyleTests
 	}
 
 	[VerifyTest]
+	[Row("8px", "8 8 8 8")]
+	[Row("8px 4px", "8 4 8 4")]
+	[Row("8px 4px 2px", "8 4 2 4")]
+	[Row("8px 4px 2px 1px", "8 4 2 1")]
+	[Row("50% 0", "50% 0 50% 0")]
+	public void ABorderRadiusTakesOneToFourCornersAsPaddingTakesItsSides(string value, string corners)
+	{
+		var style = new MockupStyle();
+
+		MockupProperties.Apply(style, "border-radius", value).Should().BeNull();
+		string.Join(' ', style.Radii.Select(r => $"{r.Value}{(r.Unit == SplashTheMusical.Layout.PickwickTriplets.PwtUnit.Percent ? "%" : "")}")).Should().Be(corners);
+	}
+
+	[VerifyTest]
+	public void ACornersOwnRadiusSetsThatCornerAlone()
+	{
+		var styles = Styles(".a { border-radius: 2px; border-bottom-right-radius: 9px; border-top-left-radius: 10% }", "  - .a: x\n");
+
+		styles["x"].Radii.Select(r => r.Value).Should().Equal([10, 2, 9, 2]);
+	}
+
+	[VerifyTest]
+	public void LetterSpacingInheritsAndNormalIsNone()
+	{
+		var styles = Styles(".a { letter-spacing: 1.5px }\n.b { letter-spacing: normal }\n.c { letter-spacing: -1px }", "  - .a:\n      - p: inner\n      - p.b: normal\n  - p.c: tight\n");
+
+		(styles["inner"].LetterSpacing, styles["normal"].LetterSpacing, styles["tight"].LetterSpacing).Should().Be((1.5, 0.0, -1.0));
+	}
+
+	[VerifyTest]
 	public void TheSourcesRulesComeAfterThePresets()
 	{
 		var styles = Styles(".card { padding: 3px }", "  - .card: one\n", preset: "wireframe");
@@ -210,7 +240,11 @@ public class MockupStyleTests
 	[Row("color", "hsl(0, 100%, 50%)")]
 	[Row("color", "inherit")]
 	[Row("font-family", "Comic Sans MS")]
-	[Row("border-radius", "4px 8px")]
+	[Row("border-radius", "4px / 8px")]
+	[Row("border-radius", "1px 2px 3px 4px 5px")]
+	[Row("border-radius", "-4px")]
+	[Row("border-top-left-radius", "4px 8px")]
+	[Row("letter-spacing", "0.1em")]
 	[Row("box-shadow", "0 2px 4px #000000")]
 	[Row("justify-content", "stretch")]
 	[Row("opacity", "2")]

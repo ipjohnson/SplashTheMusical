@@ -18,7 +18,8 @@ and no Chromium.
 
 A `.chromium.txt` has a line for each element in document order: its path from the canvas, its tag and its border box
 as `x y width height` from the canvas's corner. The canvas is `/ html`. A line `#text` follows an element for each
-line of its text, with the box of that line's glyphs. An element with `display: none` is `none`, and nothing under it
+line of its text, with the box of that line's glyphs. A line that an ellipsis cuts has a second `#text`, the box of
+the part kept before the ellipsis. An element with `display: none` is `none`, and nothing under it
 is listed.
 
 `MockupWriterTests` in `tests/SplashTheMusical.Tests/Mockups` writes each source back in its canonical form, and fails
