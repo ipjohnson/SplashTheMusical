@@ -6,10 +6,13 @@ the renderer and the rollout each get a design of their own.
 A prototype of the first part is built, and the rest is not. `Mockup.Default` reads `body`, `style`, `preset`,
 `canvas` and `states`, and draws the tags `div`, `p`, `h1` to `h6`, `button`, `input`, `select`, `textarea`, `img`,
 `icon`, `hr`, `table`, `tr`, `th`, `td`, `header`, `nav`, `main`, `section`, `aside`, `footer`, `article`, `label`,
-`span`, `a`, `strong`, `em` and `small` with flex layout, table layout, positioned boxes, text and paint, in the presets `wireframe`, `clean` and `none`. An element's `in`
-and `RenderOptions.State` are built, and the animation's `state` action is not. A part of this design that is not
-built yet is a problem with the code `NotBuilt`, so a source never draws without it. `stm render` reads a file named `.mockup`. `Mermaid.Write` writes a mockup
-back in [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints. The type is marked
+`span`, `a`, `strong`, `em` and `small` with flex layout, table layout, positioned boxes, text and paint, in the
+presets `wireframe`, `clean` and `none`. An element's `in` and `RenderOptions.State` are built, and the animation's
+`state` action is not. A part of this design that is not built yet is a problem with the code `NotBuilt`, so a
+source never draws without it. Of what decision 26 added, `ul`, `ol`, `li`, `code`, the familiar CSS, the
+approximated properties and runs of text are not built, and the code still refuses them with the problems it gave
+before. `stm render` reads a file named `.mockup`. `Mermaid.Write` writes a mockup back in
+[the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints. The type is marked
 experimental, and its syntax and API may change.
 
 What is built is held to Chromium. Each case of `corpus/mockup` is laid out by Chromium as an HTML page of the same
@@ -32,8 +35,11 @@ as SVG, in both SVG outputs and in every look.
   `mockup`, then the body.
 - **The body is YAML.** `style` holds CSS as text, and `body` holds the element tree. An element is one line:
   `- div.card: Draft the plan`.
-- **The CSS is a closed subset.** Flexbox, a restricted table, the box model, paint and text properties. Anything
-  else is an error with its line, never a property that is silently dropped.
+- **The CSS is a closed subset.** Flexbox, simple grids, a restricted table, the box model, paint and text
+  properties. A property that changes layout outside it is an error with its line. A property that changes only
+  how a box looks is drawn as near as the subset can, with a warning. No property is silently dropped.
+- **An agent's habits draw.** HTML's semantic tags, `em` and `rem`, `margin: auto`, `repeat(3, 1fr)` and a bold
+  word inside a sentence are part of the language, because an agent writes them without being asked.
 - **States are named, and a host shows them as tabs.** A state is a class on the root, so the stylesheet says what
   each state shows.
 - **Animation is the front matter's `animation:` block, as every type has.** One new action, `state`, flips to a
@@ -83,8 +89,10 @@ as SVG, in both SVG outputs and in every look.
   that cannot, such as a Markdown file on GitHub, draws every state in a row with its name under it.
 - A source with an `animation:` block plays as a tour through its states, with a caption for each step and a
   highlight on what the step is about.
+- A bold word, a link or a piece of code inside a sentence is drawn in the sentence's line.
 - A property, a tag or a selector outside the subset is reported with its line and column and with what is
-  supported in its place.
+  supported in its place. A shadow's blur or a gradient is drawn as near as the subset can, and the warning says
+  what was drawn.
 - The same source gives the same SVG in .NET, Dart and TypeScript, because the type is written in the subset
   InauguralSwim transpiles.
 
@@ -99,12 +107,12 @@ say so. The others are this document's, and a review of it can change any of the
 | 2 | The type and the engine | The diagram type `mockup`, laid out by an engine named `mockup` | The owner's, Dec 17, 00:09: "there wasn't a good reason to call it prototype. So we can call it mockup". It replaces the name of Dec 16, 22:38, "we'll use a new diagram type of 'prototype' and engine type of prototype", whose engine took the type's name, as it does here |
 | 3 | Where the animation is written | The front matter's `animation:` block | The owner's, 22:38: "we'll put animations in the header like mermaid syntax" |
 | 4 | The file type | One of its own, not Mermaid's | The owner's, 21:09: "name it a different file type and then people can adopt" |
-| 5 | The layout modes | Flexbox and tables. No grid and no rich text | The owner's, 21:57, of tables: "This one feels like we'd need it, grid and rich text we can skip" |
+| 5 | The layout modes | Flexbox, tables, simple grids and runs of text inside a line | The owner's, 21:57, of tables: "This one feels like we'd need it, grid and rich text we can skip". The owner's choice of Dec 17 in decision 26 added simple grids and runs of text |
 | 6 | States and motion | States a reader flips as tabs, and an animation that flips between them with highlights | The owner's, 21:05: "different states which can be show as tabs that the user can flip and we could have allow animation just flip between the tabs (maybe even highlights)" |
 | 7 | Behaviour and data actions | Out. A mockup shows a screen, and the running app is where a screen behaves | This document's, from the owner's direction at 22:18 that prototypes with behaviour run "with the real app" |
 | 8 | An element's spelling | A YAML key of the tag, the id and the classes, as `div#main.card`, whose value is the text or the children | This document's. It is one line for each element |
 | 9 | Where the CSS is written | As CSS text in a block scalar, not as YAML mappings | This document's. In YAML, `color: #fff` is a key with a comment, and CSS text has no such trap |
-| 10 | A property outside the subset | An error | This document's. An agent cannot see the picture, so a dropped property is a wrong picture nobody reports |
+| 10 | A property outside the subset | An error when it changes a box's size or place, and when the property or its value is unknown. A property that changes only how a box looks is drawn as near as the subset can, with the warning `Approximated` that says what was drawn instead, as [Approximated properties](#approximated-properties) lists | The owner's, Dec 17, as part of "All four" in decision 26. It replaces this document's first choice, which made every such property an error. The warning keeps that choice's reason: an agent cannot see the picture, so a property drawn differently is reported |
 | 11 | The default layout of a box | A flex column | This document's. It stacks as a block does, and needs no block layout and no collapsing margins |
 | 12 | What a state is | A class on the root, `state-<name>` | This document's. The cascade then gives each state its layout, as an HTML author would write it |
 | 13 | A value from data | `$field` | This document's. `{field}` opens a YAML flow mapping, so it would need quotes every time |
@@ -115,11 +123,12 @@ say so. The others are this document's, and a review of it can change any of the
 | 18 | Which state a render draws | The state `RenderOptions.State` names, and every state in a row without it | This document's. `AnimationOptions.Ending` chooses an ending the same way, and `FrameAtStep` counts animation steps, which a source without an `animation:` block has none of |
 | 19 | A scalar's source text | A mode of `YamlReader` that keeps every plain scalar as its text | This document's. `YamlReader.ResolvePlain` makes values of `1.50`, `true`, `null` and `~`, and a text is shown as written |
 | 20 | Where the type's code lives | In the core, in a folder of its own outside `Diagrams`, with a module that `Mermaid.CoreModules` does not list | This document's. The animation's hooks on `DiagramModuleBase` and `DiagramRenderContext` are internal, so a module in another project cannot animate |
-| 21 | A dimmed layer | An element of its own, `.overlay`, which holds the dialog | This document's. A box paints only its own area, and the subset has no shadow spread and no pseudo-element |
+| 21 | A dimmed layer | An element of its own, `.overlay`, which holds the dialog | This document's. A box paints only its own area, and the subset has no pseudo-element |
 | 22 | The file extension | `.mockup` | This document's. It is the type's name, and `.proto`, the placeholder before it, is Protocol Buffers' |
 | 23 | The engine's code name | PickwickTriplets, with the class prefix `Pwt` | The owner's, Dec 17: the name at 00:22, chosen from four on a card, and the prefix after it, as "PwtBox PwtFlex PwtTable". `config.layout` stays `mockup`, as decision 2 has it |
 | 24 | Built-in components | A library of about twenty, with Material Design 3's names and parts, drawn by STM's own presets | The owner's, Dec 17, 02:42, chosen from three on a card as "Material names, STM looks" |
 | 25 | A mockup in mermaid.js | A mermaid.js host that registers STM's npm package draws a mockup in a `mermaid` fence. STM's own entry points still refuse one there, and the `.mockup` file type and the `mockup` fence stay | The owner's, Dec 17: "When the mockup engine is complete, will I be able to emit just that as a library so it can be pulled into mermaid.js and a user that wanted to could use it?", and then "Can you write up an issue for this and queue it." The package is ipjohnson/SplashTheMusical#851 |
+| 26 | What an agent writes by habit | Four kinds of it are part of the language: HTML's semantic tags, familiar CSS (`display: block` and `inline-flex`, `em` and `rem`, `margin: auto` and simple grids), looks-only properties drawn as near as the subset can with a warning, and runs of text inside a line | The owner's, Dec 17, "All four" on a card. A trial of that day wrote two screens from this design, and each drew on the first try, but its agents wrote these four from habit and the subset refused them. `margin: auto` closes the open question of auto margins |
 
 ## An example
 
@@ -284,11 +293,11 @@ an id and a class are CSS identifiers.
 | Value | Meaning |
 |---|---|
 | A scalar | The element's text |
-| A list | The element's children |
+| A list | The element's children, or its text as runs, as [Text inside a line](#text-inside-a-line) gives |
 | A mapping | The element's attributes, from the table below |
 | Nothing | An empty element |
 
-An element has text or children, never both. Text with one bold word in it is rich text, which stays out.
+An element has text or children, never both. A text with a bold word in it is a list of runs.
 
 | Attribute | On | Meaning |
 |---|---|---|
@@ -304,18 +313,23 @@ An element has text or children, never both. Text with one bold word in it is ri
 | `type`, `checked` | `input` | `text`, the default, `checkbox` or `radio`, and whether a checkbox or a radio is on |
 | `name` | `icon` | The icon's name, as the host's `IIconProvider` knows it. A scalar value is the name too: `- icon: search` |
 | `alt` | `img` | The words the placeholder shows |
+| `href` | `a` | Where the link goes. It is kept and written back, and draws nothing, because a mockup follows no link |
 
-**The tags.** A tag is a name with a default style and one of four behaviours. An unknown tag is a problem that
-lists the tags. A name that starts with a capital letter or holds a hyphen is not a tag. It is a
+**The tags.** A tag is a name with a default style and one of the behaviours below. An unknown tag is a problem
+that lists the tags. A name that starts with a capital letter or holds a hyphen is not a tag. It is a
 [component](#components), which a source or a library defines.
+
+HTML's semantic tags are tags here because an agent writes them by habit, as decision 26 has it. Each behaves as
+`div` or `p` does, with the default style HTML gives it. None adds a layout rule.
 
 | Tag | Behaviour | Drawn as |
 |---|---|---|
 | `div` | A box. It holds text or children | Nothing of its own |
-| `p`, `h1` to `h6` | A box that holds text | The text, wrapped to the box's width |
+| `p`, `h1` to `h6` | A box that holds text, as runs or as one scalar | The text, wrapped to the box's width. A heading is bold, at 28, 22, 17, 15, 14 and 12 px from `h1` to `h6` |
 | `header`, `nav`, `main`, `section`, `aside`, `footer`, `article` | A box, as `div` | Nothing of its own |
-| `label`, `span`, `a`, `strong`, `em`, `small` | A box that holds text or children, as `div` | Its text in HTML's default style: bold for `strong`, italic for `em`, smaller for `small`, and underlined in `--accent` for `a` |
-| `ul`, `ol`, `li` | A list and its items. An `li` holds text or children | Each item with a bullet, or with its number in an `ol` |
+| `label`, `span`, `a`, `strong`, `em`, `small`, `code` | A box that holds text or children, as `div`. Inside a line of runs, a run and not a box | Its text in HTML's default style: bold for `strong`, italic for `em`, 12 px for `small`, `--mono` for `code`, and underlined in `--accent` for `a` |
+| `ul`, `ol` | A list, a box as `div` whose children are `li` | Its items, with a left padding of 24 px in which their markers stand |
+| `li` | An item of a list, a box that holds text or children, as `div`. Only in a `ul` or an `ol` | A bullet before its first line, or in an `ol` its number and a full stop, in the padding of its list. `list-style-type` sets the marker |
 | `button` | A box that holds text or children | The preset's button |
 | `input`, `select`, `textarea` | A control. It holds neither | The preset's field, check box, radio or select, with its `value` or `placeholder` |
 | `img` | A placeholder. It holds neither | A box with crossed lines and its `alt`. STM never fetches an image |
@@ -349,7 +363,7 @@ their text. Four cases need quotes:
 
 - A text with `: ` in it, such as `"Due: tomorrow"`, or that ends in `:`.
 - A text with ` #` in it, because YAML starts a comment there.
-- A text that starts with one of `[ ] { } * & ! | > % @` or a backtick, or with `- `, `? ` or a quote.
+- A text that starts with one of `[ ] { } , * & ! | > % @` or a backtick, or with `- `, `? `, `: ` or a quote.
 - A text that is empty, written `""`.
 
 The first and the third, left unquoted, are a problem that names the text and gives it quoted, such as `The text
@@ -357,6 +371,57 @@ The first and the third, left unquoted, are a problem that names the text and gi
 A value that starts with `[` or `{` and closes at its end is the list or the mapping it looks like. The other two are
 not problems: YAML reads ` #` and what follows as a comment, which a source may write after any value, and an
 element with nothing after its key is empty.
+
+### Text inside a line
+
+A text with a bold word, an italic word, a link, code or small text in it is a list of runs. A scalar of the list is
+a run of the element's own text. An element of the list is a run in its tag's style.
+
+```yaml
+- p:
+    - Ship the editor by
+    - strong: Friday
+    - ", then read"
+    - a: { href: /notes, text: the notes }
+    - .
+- li:
+    - Run
+    - code: mise run check
+    - before you push.
+```
+
+The first draws "Ship the editor by **Friday**, then read the notes." as one wrapped paragraph, with "the notes" as a
+link.
+
+- **When a list is runs.** The list of a `p` or a heading is always runs. The list of any other element is runs when
+  one of its items is a scalar, and its children otherwise. So an `li` of a scalar and a `code` is one line, and a
+  `.row` of two `span` elements is still a row of two boxes.
+- **A run is never a box.** It has no size, no padding, no border, no margin and no background. A line breaks inside
+  a run at a space, and between two runs where a space joins them.
+- **A run's key** is `span`, `strong`, `em`, `a`, `small` or `code`, with any number of classes, as
+  `strong.warn: late`. A run has no id, because an animation's target is a box. Another tag in a line is a problem
+  that says a box is not drawn inside a line, and to give it a line of its own or to make the parent a `.row`.
+- **A run's value** is its text, or a list of runs for a run inside a run, as `- a: [Read, { strong: more }]`. An
+  `a` also takes the mapping of `text` and `href`. A run takes no other attribute. `$field` reads a row or a prop in
+  a run's text, as in any text.
+- **A run takes six properties**, from the cascade and from the element and the run around it: `color`,
+  `font-family`, `font-size`, `font-weight`, `font-style` and `text-decoration`. A rule that gives a run another
+  property, such as a preset's `.badge` with its padding, is drawn without it, with the warning `Approximated`. The
+  element's `line-height`, `text-align`, `white-space`, `text-overflow`, `text-transform` and `letter-spacing` hold
+  for the whole line.
+- **Runs are joined with one space**, because YAML drops the spaces at either end of a plain scalar. No space goes
+  before a run that starts with `.`, `,`, `;`, `:`, `!`, `?` or `)`, and none after a run that ends with `(`. A word
+  is not split between two runs. A run that starts with `,` or `!` is quoted, as Text in YAML under
+  [Elements](#elements) says, and the problem of an unquoted one gives it quoted.
+- **A line is as tall as CSS's line box.** A run with a larger `font-size` makes its line taller, as Chromium does,
+  and the corpus holds it to Chromium's.
+- **It is drawn as one `text` for each line**, with a `tspan` for each part of a run on that line, so both SVG outputs
+  and flutter_svg draw it. An `a` is underlined for each part.
+
+The block list above needs no quotes but for a run that starts with a comma. The same list in the flow style,
+`- li: [Run, code: mise run check, before you push.]`, holds a single-pair mapping inside a flow sequence, which
+`YamlReader` refuses today. js-yaml reads it, so the step that builds runs adds it to `YamlReader`. Until then,
+`{ code: mise run check }` in braces is the flow form.
 
 ### The canonical form
 
@@ -369,6 +434,8 @@ element with nothing after its key is empty.
 - An element without children is one line: `- hr:`, `- p: Text`, `- icon: search`, or its attributes in the flow
   style, as `- input: { placeholder: Name }`. An element with children has its attributes on the lines under its key,
   then `children:`. Its classes are all in the key, and the attributes follow the order of the table of attributes.
+- A text of runs is a list in the block style, one run on each line, with a run written as a text or an element
+  without children is.
 - A text is plain where YAML reads it back as written, and double-quoted otherwise. That is the four cases above, a
   text with a space at either end or a control character, and in the flow style a text with `,`, `[`, `]`, `{` or `}`.
 - Comments are not kept.
@@ -384,6 +451,7 @@ cascade and inheritance are CSS's.
 | Selector | Example |
 |---|---|
 | A tag, a class, an id, and any compound of them | `td`, `.card`, `#main`, `button.primary` |
+| `*`, every element | `* { box-sizing: border-box }`, `.toolbar > *` |
 | A descendant and a child | `.board .card`, `.toolbar > button` |
 | `:root` | The canvas, which carries the state's class |
 | `:scope` | In a component's `style`, the root of the component. It compounds, so `:scope.selected` is the root of a use with that class |
@@ -392,11 +460,13 @@ cascade and inheritance are CSS's.
 | An input's type, and whether it is checked | `input[type=checkbox]`, `input[type=radio][checked]`, `input:not([type=radio])` |
 | A list | `.a, .b` |
 
-Every other selector, every at-rule and `!important` is a problem.
+A selector with `:hover`, `:focus`, `:focus-visible`, `:active` or `:visited` names a moment a picture does not show.
+Its rule matches nothing, with the warning `Approximated`. Every other selector, every at-rule and `!important` is a
+problem.
 
 `CssSelector` and `CssMatcher` hold the combinators, `:not()`, `:nth-of-type()` and `:root` today, for the selectors
 STM writes into an SVG. New with this type are a reader of CSS text, `:first-child`, `:last-child`, `:nth-child()`,
-`:scope`, `[type=...]` and `[checked]`, the table of properties below, `var()` and the rule of a component's reach.
+`:scope`, `*`, `[type=...]` and `[checked]`, the table of properties below, `var()` and the rule of a component's reach.
 None of the source's CSS is written to the SVG as text: it is resolved to boxes and paint, so `CssDeclaration`'s
 allowlist stays as it is.
 
@@ -408,23 +478,32 @@ alone makes a box a row.
 
 | Group | Properties | Values |
 |---|---|---|
-| Flex container | `display`, `flex-direction`, `flex-wrap`, `justify-content`, `align-items`, `gap`, `row-gap`, `column-gap` | `display` is `flex` or `none`. `flex-direction` is `column`, the default, or `row`. `flex-wrap` is `nowrap` or `wrap`. `justify-content` is `flex-start`, `center`, `flex-end`, `space-between`, `space-around` or `space-evenly`. `align-items` is `stretch`, `flex-start`, `center` or `flex-end` |
+| Flex container | `display`, `flex-direction`, `flex-wrap`, `justify-content`, `align-items`, `gap`, `row-gap`, `column-gap` | `display` is `flex`, `block`, `inline-flex`, `inline-block`, `grid` or `none`, as [Display](#display) gives. `flex-direction` is `column`, the default, or `row`. `flex-wrap` is `nowrap` or `wrap`. `justify-content` is `flex-start`, `center`, `flex-end`, `space-between`, `space-around` or `space-evenly`. `align-items` is `stretch`, `flex-start`, `center` or `flex-end` |
 | Flex item | `flex`, `flex-grow`, `flex-shrink`, `flex-basis`, `align-self` | As CSS, with `flex` as a number, `none`, `auto` or the three values |
-| Size | `width`, `height`, `min-width`, `min-height`, `max-width`, `max-height` | Pixels, a percentage or `auto` |
-| Space | `padding` and `margin`, with their four sides | Pixels, one to four values. Margins do not collapse |
-| Position | `position`, `top`, `right`, `bottom`, `left`, `z-index` | `position` is `static`, `relative` or `absolute`. An offset is pixels or a percentage |
+| Grid | `grid-template-columns`, `grid-column` | As [Grids](#grids) gives. A grid takes `gap`, `row-gap`, `column-gap` and `align-items` as a flex container does |
+| Size | `width`, `height`, `min-width`, `min-height`, `max-width`, `max-height` | A length, a percentage or `auto` |
+| Space | `padding` and `margin`, with their four sides | A length, one to four values. A margin may also be `auto`, as [Auto margins](#auto-margins) gives. Margins do not collapse |
+| Box model | `box-sizing` | `border-box`, which every box is. `content-box` is a problem |
+| Position | `position`, `top`, `right`, `bottom`, `left`, `inset`, `z-index`, `transform` | `position` is `static`, `relative` or `absolute`. An offset is a length or a percentage, and `inset` takes one to four of them for the sides, as `padding` does. `transform` is `none`, or `translate()`, `translateX()` and `translateY()` of lengths and percentages of the box's own size, which move the box where it is drawn and move no other box. Every other transform function is approximated |
 | Clip and hide | `overflow`, `visibility` | `visible` or `hidden` |
-| Paint | `background`, `background-color`, `opacity`, `border` with its sides and its `-width`, `-style` and `-color`, `border-radius` and the four corners' `border-top-left-radius` to `border-bottom-left-radius`, `box-shadow` | A colour. A border's style is `solid`, `dashed`, `dotted` or `none`. A radius is pixels or a percentage, and `border-radius` takes one to four of them for the corners from the top left, as `padding` takes its sides. A percentage is of the width across and of the height down. A shadow is an x offset, a y offset and a colour, with no blur |
-| Text | `color`, `font-family`, `font-size`, `font-weight`, `font-style`, `line-height`, `text-align`, `white-space`, `text-overflow`, `text-transform`, `text-decoration`, `letter-spacing` | `white-space` is `normal` or `nowrap`. `text-overflow` is `clip` or `ellipsis`. `text-transform` is `none` or `uppercase`. `text-decoration` is `none`, `underline` or `line-through`. `letter-spacing` is `normal` or pixels, which may be below 0 |
+| Paint | `background`, `background-color`, `opacity`, `border` with its sides and its `-width`, `-style` and `-color`, `border-radius` and the four corners' `border-top-left-radius` to `border-bottom-left-radius`, `box-shadow`, `outline` with its `-width`, `-style` and `-color`, `outline-offset` | A colour. A border's style is `solid`, `dashed`, `dotted` or `none`. A radius is a length or a percentage, and `border-radius` takes one to four of them for the corners from the top left, as `padding` takes its sides. A percentage is of the width across and of the height down. A shadow is an x offset, a y offset, an optional spread that grows the outline, and a colour. A blur, `inset` and a second shadow are approximated. An outline is a border's value, drawn outside the border box at `outline-offset` with the box's radii, and it moves no box |
+| Text | `color`, `font-family`, `font-size`, `font-weight`, `font-style`, `line-height`, `text-align`, `white-space`, `text-overflow`, `text-transform`, `text-decoration`, `letter-spacing` | `white-space` is `normal` or `nowrap`. `text-overflow` is `clip` or `ellipsis`. `text-transform` is `none` or `uppercase`. `text-decoration` is `none`, `underline` or `line-through`. `letter-spacing` is `normal` or a length, which may be below 0 |
+| List | `list-style`, `list-style-type` | `disc`, the default of a `ul`, `decimal`, the default of an `ol`, or `none`. It is read on the `li` and inherits from its list, as CSS's does |
 | Table | `table-layout`, `vertical-align` | `auto` or `fixed`, and `top`, `middle` or `bottom` on a cell |
 
-- **Lengths** are `px`, and `0` needs no unit. Percentages are of the parent, where the table allows them. `em`,
-  `rem`, viewport units and `calc()` are problems.
-- **Colours** are hex, `rgb()`, `rgba()`, the CSS colour names, `transparent` and `currentColor`.
+- **Lengths** are `px`, `em` and `rem`, and `0` needs no unit. An `em` is the element's `font-size`, and in
+  `font-size` itself the parent's. A `rem` is the canvas's `font-size`, which is 16 px unless a rule sets it, and
+  `wireframe` and `clean` set it to 14 px. Both are resolved to pixels before layout, as CSS resolves them, so
+  `padding: 1.5rem` is 21 px under `wireframe`. Percentages are of the parent, where the table allows them.
+  Viewport units and `calc()` are problems.
+- **Colours** are hex, `rgb()` and `rgba()` with commas or with spaces and a `/` before the alpha, as
+  `rgb(0 0 0 / 0.1)`, `hsl()` and `hsla()` in the same two forms, the CSS colour names, `transparent` and
+  `currentColor`.
 - **A font family** is one the host's `ITextMeasurer` has a table for, or `sans-serif` or `monospace`. Text is
   measured from the table, so a family without one is a problem that lists the families.
 - **A shadow has no blur**, because flutter_svg draws no `filter`. It is drawn as a look's shadow is, as a copy of the
-  outline under the box.
+  outline under the box. A blur is dropped with a warning, as [Approximated properties](#approximated-properties)
+  lists.
 - **An ellipsis needs three properties** on the element that holds the text: `text-overflow: ellipsis`,
   `overflow: hidden` and `white-space: nowrap`. The text is then at most as wide as the element's content box, and an
   ellipsis ends it there. A browser draws no ellipsis on the text of a flex container, so the corpus's page wraps such
@@ -438,6 +517,87 @@ alone makes a box a row.
   both outputs and flutter_svg draw it.
 - **A text never wraps in the viewer.** STM breaks the lines and writes each as its own positioned text, so a viewer
   with another font moves no line.
+
+### Display
+
+`display` takes the values an HTML author writes. Each but `none` is a flex container or a grid.
+
+| Value | Is |
+|---|---|
+| `flex` | A flex container, a column unless `flex-direction` makes it a row, as every box is |
+| `block` | A flex column. It stacks its children as a block does, with no block layout and no collapsing margins |
+| `inline-flex`, `inline-block` | A flex row that sizes to its content. In a column whose `align-items` is `stretch`, it is placed at the start and not stretched |
+| `grid` | A grid of columns, as [Grids](#grids) gives |
+| `none` | Not drawn, and it takes no space |
+
+An inline box is one whose `display` is `inline-flex` or `inline-block`. A `span` or an `a` is a box as `div` is
+until a rule says so, as the table of tags gives. In a column that no rule makes `display: flex`, two or
+more inline boxes beside each other share one row that wraps, as an HTML line holds them. So
+`nav a { display: inline-block }` puts a nav's links in a line. In a box that a rule makes `display: flex`, and in a
+row or a grid, an inline box is an item as any box is, as CSS's flex layout makes it one. `inline-grid` is a problem.
+
+### Auto margins
+
+A margin of `auto` takes free space, as CSS gives it in a flex container.
+
+- **Along a row or a column**, the auto margins of the items share the free space before `justify-content` does. So
+  `margin-left: auto` pushes an item and those after it to a row's far end, as `.spacer` does.
+- **Across a row or a column**, an item with an auto margin is not stretched, and its auto margins share the space
+  beside it. So `margin: 0 auto` with a `max-width` centres a box in a column.
+- **In a grid's cell**, an auto margin places the item in its cell as it does across a flex container.
+- **On a box with `position: absolute`** an auto margin is a problem that says to place the box with its offsets.
+
+### Grids
+
+`display: grid` makes a box a grid of columns. It is the shape an agent writes for a row of cards or a form of
+labels and fields, and nothing more of CSS's grid.
+
+- **Columns.** `grid-template-columns` is a list of tracks. A track is a length, a percentage or a number of `fr`,
+  such as `200px 1fr` or `1fr 2fr`. `repeat(n, track)` writes n tracks, as `repeat(3, 1fr)`, and may stand in the
+  list beside others.
+- **Widths.** The fixed tracks take their width and the gaps take theirs. The `fr` tracks share the rest in
+  proportion. An `fr` track is never narrower than the narrowest its items can be, as CSS's `1fr` is
+  `minmax(auto, 1fr)`. The engine's design says how an item that spans several `fr` tracks sets their minimum, held
+  to Chromium.
+- **Placement.** The children fill the cells in order, row by row. `grid-column: span n` gives an item n columns, and
+  `grid-column: 1 / -1` gives it every column. An item that does not fit in the rest of its row starts the next row,
+  and the cells it leaves are empty, as CSS's placement leaves them.
+- **Rows.** A row is as tall as its tallest item. `row-gap` or `gap` separates the rows. `align-items` and
+  `align-self` place an item in its row, and `stretch` is the default.
+
+A grid outside that shape is a problem that names the supported form:
+`'grid-template-columns: repeat(auto-fill, minmax(200px, 1fr))' is not supported. A grid's columns are lengths,
+percentages and fr, such as 'repeat(3, 1fr)' or '200px 1fr', and an item spans them with 'grid-column: span 2'. Its
+rows are as tall as their content.` The forms outside it are `grid-template-rows`, `grid-template-areas`, `grid`,
+`grid-area`, `grid-row`, `grid-column` with other line numbers, `grid-auto-flow`, `grid-auto-rows`,
+`grid-auto-columns`, `justify-items`, `justify-self`, `place-items`, and the tracks `auto`, `min-content`,
+`max-content`, `minmax()`, `fit-content()`, `auto-fill` and `auto-fit`.
+
+### Approximated properties
+
+A property in this table changes no box's size or place. It is drawn as near as the subset can, with the warning
+`Approximated` that names the declaration and says what was drawn instead, once for each declaration however many
+elements it matches. Decision 10 gives the reason. A property that changes layout outside the subset, an unknown
+property and an unknown value stay errors.
+
+| Property or value | Drawn instead |
+|---|---|
+| A `box-shadow` with a blur | The shadow without its blur, a copy of the outline at its offsets |
+| A `box-shadow` of several shadows | The first, approximated as above |
+| A `box-shadow` with `inset` | Nothing |
+| `text-shadow` | Nothing |
+| `linear-gradient()`, `radial-gradient()` or `conic-gradient()` in `background` or `background-image` | The gradient's first colour |
+| `url()` in `background` or `background-image` | Nothing, because STM fetches no image |
+| `transform` with `rotate()`, `scale()`, `skew()` or `matrix()` | The box as if the function were not there, with any `translate()` of the same value kept |
+| `filter`, `backdrop-filter` | Nothing, because flutter_svg draws no `filter` |
+| `cursor`, `pointer-events`, `user-select` | Nothing, because a picture has no pointer |
+| `transition`, `animation`, `will-change` and their longhands | Nothing. A mockup moves only through its front matter's `animation:` block |
+| `-webkit-font-smoothing`, `-moz-osx-font-smoothing`, `text-rendering` | Nothing, because the viewer draws the text its own way |
+| A selector with `:hover`, `:focus`, `:focus-visible`, `:active` or `:visited` | Nothing. The rule matches no element |
+| A property other than a run's six on a [run](#text-inside-a-line) | The run without it |
+
+`outline` and a `translate()` are not in the table, because they are drawn as CSS draws them, as the table of
+properties gives.
 
 ### Custom properties
 
@@ -466,9 +626,10 @@ both looks.
 A `table` holds `tr` rows, and a `tr` holds `th` and `td` cells. A cell holds text or children, as a `div` does.
 
 - **Column widths.** With `table-layout: fixed`, a column is as wide as the `width` of its cell in the first row,
-  and the columns without one share the rest. As in Chromium, a table follows `fixed` only when it has a `width`. With `auto`, the default, each column is measured for its narrowest
-  and its widest content over every row. The table's width is shared between those two bounds in proportion, and
-  text wraps when the table is narrower than its widest content.
+  and the columns without one share the rest. As in Chromium, a table follows `fixed` only when it has a `width`.
+  With `auto`, the default, each column is measured for its narrowest and its widest content over every row.
+  The table's width is shared between those two bounds in proportion, and text wraps when the table is narrower than
+  its widest content.
 - **Rows.** A row is as tall as its tallest cell. `vertical-align` places a cell's content in it.
 - **Spans.** `colspan` spans columns. `rowspan` is a problem.
 - **Borders.** A cell's borders are drawn as written, with no space between cells. `border-collapse` and
@@ -831,8 +992,8 @@ app's own code. STM reads no project code, so a consumer's tool or an agent buil
   A component that has drifted fails the comparison.
 
 The app's font and icons come through `ITextMeasurer` and `IIconProvider`, so a text is as wide as in the app and an
-icon is the app's. What stays different is what the subset leaves out: a grid is written as rows or a table, and a
-text has one style.
+icon is the app's. What stays different is what the subset leaves out: a grid beyond columns is written as rows or a
+table, and a shadow has no blur.
 
 ## In mermaid.js
 
@@ -853,17 +1014,26 @@ Three inputs differ from a render by STM. Each row is to be confirmed by the ada
 A problem has a line, a column, a code and a message that says what to write, as the animation's problems do:
 
 ```text
-plans.mockup:14:7: error: 'display: grid' is not supported. A box is a flex container: use display: flex, or a table.
-plans.mockup:22:9: error: 'detials' is not a tag. The tags are div, p, h1, h2, h3, button, input, select, textarea, img, icon, hr, table, tr, th and td.
+plans.mockup:14:7: error: 'float: right' is not supported. A box is a flex container: use flex-direction: row and justify-content.
+plans.mockup:22:9: error: 'detials' is not a tag. The tags are div, p, h1 to h6, header, nav, main, section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, code, button, input, select, textarea, img, icon, hr, table, tr, th and td.
+plans.mockup:9:23: warning: 'box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2)' is drawn without its blur, as 0 4px rgba(0, 0, 0, 0.2).
 plans.mockup:31:11: warning: the text 'Delete version 1' is 148 px wide in a box of 96 px, and is cut.
 ```
 
 - **Errors** refuse the render: YAML the reader refuses, an unknown key, tag, attribute, selector, property or
-  value, an id used twice, a prop that is missing, and a name that names no state, set, field, component, prop,
-  slot or library.
+  value, a property that changes layout outside the subset, a grid outside the shape [Grids](#grids) gives, a box
+  inside a line of runs, an id used twice, a prop that is missing, and a name that names no state, set, field,
+  component, prop, slot or library.
 - **Warnings** come with the picture, in `RenderOptions.Diagnostics`: a text cut by its box, a box drawn outside the
   canvas, a rule that matches no element, an icon the host does not have, and text with a contrast under 4.5 to 1 on
   its background.
+- **The warning `Approximated`** is a property drawn as near as the subset can, from the table of
+  [Approximated properties](#approximated-properties): a `box-shadow` drawn without its blur, without its second
+  shadow or not at all for `inset`, a `text-shadow` dropped, a gradient drawn as its first colour, a `url()`
+  background dropped, a `transform` drawn without its `rotate()`, `scale()`, `skew()` or `matrix()`, a `filter` or
+  `backdrop-filter` dropped, `cursor`, `pointer-events`, `user-select`, `transition`, `animation`, `will-change` and
+  the font smoothing properties dropped, a rule of `:hover`, `:focus`, `:focus-visible`, `:active` or `:visited` that
+  matches nothing, and a property a run cannot take. Its message gives the declaration and what was drawn.
 - **Limits** are `ResourceLimits`', with the element count against `MaxElements` after every repeat has run, once
   for each state the render draws.
 
@@ -878,12 +1048,14 @@ mockup comes from STM, in three forms:
   It also says what an agent cannot see in a table of properties, which four agents in a trial each asked for:
   the default font size, line height and colour of each tag, the default size of an icon and of a control, what an
   absolutely positioned box is placed against, whether a text wraps and what an ellipsis needs, and one worked
-  example of an icon beside a label.
+  example of an icon beside a label. It lists the [approximated properties](#approximated-properties) with what each
+  draws.
 - **The project's components.** `stm` lists a library's components and their props, as [Libraries](#libraries)
   gives.
 - **Problems that say what to write.** `stm mockup --check` prints each problem as `stm animate --check` does. An
-  agent that writes from habit, such as `display: grid`, is told the supported form and corrects it in its next
-  turn.
+  agent that writes from habit outside the subset, such as `float: right` or
+  `repeat(auto-fill, minmax(200px, 1fr))`, is told the supported form and corrects it in its next turn. The habits
+  decision 26 names draw without a correction.
 
 The parts of the syntax are ones an agent knows: YAML, HTML's tag names, a CSS selector as an element's key, and CSS
 text. What the reference has to teach is how they are put together here and where the subset ends.
@@ -925,12 +1097,16 @@ These are goals. Nothing is measured, because nothing is built.
 
 ## What stays out
 
-- **Grid, block layout, floats and collapsing margins.** A flex column stacks as a block does.
-- **Rich text.** A text has one style. One bold word in a wrapped line is not drawn.
+- **Layout beyond flex, tables and simple columns**: named areas, placement by line, rows of a set height, block
+  layout, floats and collapsing margins. `display: block` is a flex column, which stacks as a block
+  does.
+- **A box inside a line.** A run of text is never a box, so a badge or a button in the middle of a sentence is not
+  drawn there. A `.row` of the text and the badge is.
 - **Behaviour.** No taps, no navigation, no forms that submit and no data actions. A screen that must behave is the
   running app.
-- **Scripts, external images, external fonts and links.**
-- **Media queries, transitions, CSS animations, pseudo-elements and `!important`.**
+- **Scripts, external images, external fonts, and links that are followed.** An `a` is drawn, and its `href` goes
+  nowhere.
+- **Media queries, pseudo-elements and `!important`.** `transition` and `animation` are dropped with a warning.
 - **Formatting of numbers and dates.**
 - **Another diagram inside a box**, such as a flowchart beside its legend. It fits the tree as one more tag, and it
   is a later design.
@@ -941,9 +1117,7 @@ These are goals. Nothing is measured, because nothing is built.
    tool reads and a JSON Schema checks. The keyword line as Mermaid writes it gives that up. Is the keyword line
    worth it?
 2. **`in` beside the state classes.** They are two ways to hide an element. Is the short form worth the second way?
-3. **Auto margins.** `margin-left: auto` is the usual way to push a flex item to the far side. `.spacer` covers it
-   here. Should the subset take auto margins too?
-4. **A library drawn by itself.** A file with no `body` draws nothing. Should it draw a sheet of its components,
+3. **A library drawn by itself.** A file with no `body` draws nothing. Should it draw a sheet of its components,
    each with its name and its props, so a person can check a library against the real ones?
 
 ## Sources
