@@ -12,16 +12,21 @@ check=.artifacts/package-check
 rm -rf "$packages" "$check"
 dotnet pack SplashTheMusical.slnx -c Release -warnaserror -o "$packages"
 
-# The packages release.yml publishes, all MIT, and no other.
+# The packages release.yml publishes and no other. Each is MIT, apart from the icons of SplashTheMusical.IconPacks, which
+# keep their own licences.
 version=$(dotnet msbuild src/SplashTheMusical/SplashTheMusical.csproj -getProperty:Version)
-expected="SplashTheMusical SplashTheMusical.Layout SplashTheMusical.Layout.Sugiyama SplashTheMusical.Raster"
+expected="SplashTheMusical SplashTheMusical.Layout SplashTheMusical.Layout.Sugiyama SplashTheMusical.IconPacks SplashTheMusical.Raster"
 for id in $expected; do
 	if [ ! -f "$packages/$id.$version.nupkg" ]; then
 		echo "dotnet pack wrote no $id.$version.nupkg." >&2
 		exit 1
 	fi
-	if ! unzip -p "$packages/$id.$version.nupkg" "$id.nuspec" | grep -qF "<license type=\"expression\">MIT</license>"; then
-		echo "$id.$version.nupkg does not state the licence MIT." >&2
+	licence=MIT
+	if [ "$id" = SplashTheMusical.IconPacks ]; then
+		licence="MIT AND Apache-2.0 AND CC-BY-4.0 AND CC0-1.0"
+	fi
+	if ! unzip -p "$packages/$id.$version.nupkg" "$id.nuspec" | grep -qF "<license type=\"expression\">$licence</license>"; then
+		echo "$id.$version.nupkg does not state the licence $licence." >&2
 		exit 1
 	fi
 done
@@ -30,7 +35,7 @@ if ! unzip -p "$packages/SplashTheMusical.Raster.$version.nupkg" SplashTheMusica
 	echo "SplashTheMusical.Raster.$version.nupkg does not depend on SplashTheMusical [$version] exactly." >&2
 	exit 1
 fi
-# It ships no font: Liberation Sans is under the SIL Open Font License, and every package is MIT.
+# It ships no font: Liberation Sans is under the SIL Open Font License, and the raster package is MIT.
 if unzip -Z1 "$packages/SplashTheMusical.Raster.$version.nupkg" | grep -qiE '\.(ttf|otf|woff2?)$'; then
 	echo "SplashTheMusical.Raster.$version.nupkg holds a font file." >&2
 	exit 1

@@ -61,7 +61,7 @@ internal static class MockupPage
 		}
 
 		html.Append("><head><meta charset=\"utf-8\">\n<style>\n:root {");
-		foreach (var (name, value) in MockupPresets.Variables(dark))
+		foreach (var (name, value) in MockupPresets.Variables(document.Preset, dark))
 		{
 			html.Append(' ').Append(name).Append(": ").Append(name is "--font" or "--mono" ? Font : value).Append(';');
 		}
@@ -75,7 +75,7 @@ internal static class MockupPage
 
 		html.Append(" }\n").Append(Reset).Append('\n');
 		html.Append(MockupPresets.TagsText).Append('\n');
-		html.Append(document.Preset == MockupPresets.Default ? MockupPresets.WireframeText : "").Append('\n');
+		html.Append(MockupPresets.Text(document.Preset)).Append('\n');
 		html.Append(document.StyleText).Append('\n');
 		if (state is not null)
 		{

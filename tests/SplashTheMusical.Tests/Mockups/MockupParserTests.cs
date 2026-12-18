@@ -169,7 +169,7 @@ public class MockupParserTests
 	[Row("mockup\nstates: [A]\nstyle: |\n  p { color: red }\n  .state-b p, .x:not(.state-c) { color: red }\nbody:\n  - p: x\n", 5, 3, "UnknownState", "The class '.state-b' names no state. The states are A.")]
 	[Row("mockup\nstates: [In Review, in-review]\nbody:\n  - p: x\n", 2, 21, "InvalidValue", "The states 'In Review' and 'in-review' give the same class, state-in-review. Rename one.")]
 	[Row("mockup\nstates: Empty\nbody:\n  - p: x\n", 2, 9, "InvalidValue", null)]
-	[Row("mockup\npreset: shiny\nbody:\n  - p: x\n", 2, 9, "UnknownPreset", "'shiny' is not a preset. The presets are wireframe and none.")]
+	[Row("mockup\npreset: shiny\nbody:\n  - p: x\n", 2, 9, "UnknownPreset", "'shiny' is not a preset. The presets are wireframe, clean and none.")]
 	[Row("mockup\ncanvas: { width: wide }\nbody:\n  - p: x\n", 2, 18, "InvalidValue", "The canvas's width is a number of pixels above 0, such as 720.")]
 	[Row("mockup\nstyle: |\n  .a { display: grid }\nbody:\n  - p: x\n", 3, 8, "InvalidValue", "'display: grid' is not supported. A box is a flex container: use display: flex, or a table.")]
 	[Row("mockup\nstyle: |\n  .a { color: red }\n  .b:hover { color: red }\nbody:\n  - p: x\n", 4, 3, "UnknownSelector", null)]

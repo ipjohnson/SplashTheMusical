@@ -132,7 +132,7 @@ public partial class StmBenchmarks
 		var own = MermaidStylesheet.Own(styles.Config, layout.Classes, layout.ElementRules);
 		return () =>
 		{
-			var buffer = new ArrayBufferWriter<byte>();
+			var buffer = new PooledBufferWriter(0);
 			var svg = new SvgWriter(buffer, output, TextMeasurer.Default);
 			Mermaid.WriteStart(svg, document, layout, "mermaid", styles, own);
 			module.RenderDocument(document, layout, svg, context);

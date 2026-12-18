@@ -177,8 +177,9 @@ that generation would have prevented.
 - `MermaidConfig` is generated from mermaid's `packages/mermaid/src/schemas/config.schema.yaml` by
   `tools/SplashTheMusical.Upstream`. The generated C# is committed, so a new config key shows up as a diff.
 - Precedence follows mermaid.js: defaults, then site config from the host, then front matter, then directives.
-- JSON is read with `Utf8JsonReader`. Front matter and `@{ ... }` node metadata are YAML, read by a small hand-written
-  YAML reader for the subset mermaid accepts. Neither uses reflection.
+- JSON is read with `Utf8JsonReader`, except a directive's arguments, which `DirectiveJson` reads over chars because
+  InauguralSwim does not lower `System.Text.Json`. Front matter and `@{ ... }` node metadata are YAML, read by a small
+  hand-written YAML reader for the subset mermaid accepts. Neither uses reflection.
 - The host can lock keys, as mermaid's `secure` list does, so untrusted diagrams cannot change them.
 
 ### Theming
@@ -270,8 +271,9 @@ graph through the port.
 ### Rendering
 
 - One renderer per diagram type, writing through a typed `SvgWriter`.
-- `SvgWriter` writes UTF-8 to an `IBufferWriter<byte>`. It can emit only allowlisted elements and attributes, and it
-  escapes every text value. Safe output is then a property of the writer, and the hot path does not need a second XML
+- `SvgWriter` writes UTF-8 to a `PooledBufferWriter`, a sealed class of STM that InauguralSwim lowers. Its constructor
+  of an `IBufferWriter<byte>` is for .NET only, marked `[DotNetOnly]`. It can emit only allowlisted elements and
+  attributes, and it escapes every text value. Safe output is then a property of the writer, and the hot path does not need a second XML
   pass. The sanitizer stays for user-supplied icons and as a check in tests.
 - Element ids and class names follow mermaid.js where it is cheap. Stylesheets written for mermaid output then work,
   and the harness can pair elements by id.

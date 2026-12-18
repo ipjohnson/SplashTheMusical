@@ -123,7 +123,7 @@ internal sealed partial class LayeredDocument
 	/// </summary>
 	public string PartSvg(Part part)
 	{
-		var output = new ArrayBufferWriterOf(1024);
+		var output = new System.Buffers.ArrayBufferWriter<byte>(1024);
 		var root = part.Root;
 		output.Write(_still.AsSpan(root.Start, root.TagEnd - root.Start));
 		var open = new List<SvgElement>();
@@ -149,9 +149,9 @@ internal sealed partial class LayeredDocument
 		output.Write("</"u8);
 		output.Write(Encoding.ASCII.GetBytes(root.Name));
 		output.Write(">"u8);
-		return output.Text;
+		return Encoding.UTF8.GetString(output.WrittenSpan);
 
-		static void Close(ArrayBufferWriterOf output, List<SvgElement> open, int keep)
+		static void Close(System.Buffers.ArrayBufferWriter<byte> output, List<SvgElement> open, int keep)
 		{
 			for (var i = open.Count - 1; i >= keep; i--)
 			{
@@ -256,13 +256,13 @@ internal sealed partial class LayeredDocument
 	/// </summary>
 	public string Manifest(string? baseText, IReadOnlyList<string>? layerTexts, IReadOnlyList<AnimatedSvg?>? others = null)
 	{
-		var buffer = new ArrayBufferWriterOf(4096);
+		var buffer = new System.Buffers.ArrayBufferWriter<byte>(4096);
 		using (var json = new Utf8JsonWriter(buffer, baseText is not null ? CompactJson : IndentedJson))
 		{
 			WriteManifest(json, baseText, layerTexts, "", others);
 		}
 
-		return buffer.Text;
+		return Encoding.UTF8.GetString(buffer.WrittenSpan);
 	}
 
 	/// <summary>
@@ -818,21 +818,5 @@ internal sealed partial class LayeredDocument
 			&& (property == AnimationProperty.Fill ? Color(g.Fill, g.FillOpacity) : Color(g.Stroke, g.StrokeOpacity)) is { } color
 				? color
 				: "#00000000";
-	}
-
-	/// <summary>A growing UTF-8 buffer whose text is the document.</summary>
-	private sealed class ArrayBufferWriterOf(int capacity) : System.Buffers.IBufferWriter<byte>
-	{
-		private readonly System.Buffers.ArrayBufferWriter<byte> _inner = new(Math.Max(capacity, 256));
-
-		public string Text => Encoding.UTF8.GetString(_inner.WrittenSpan);
-
-		public void Write(ReadOnlySpan<byte> bytes) => _inner.Write(bytes);
-
-		public void Advance(int count) => _inner.Advance(count);
-
-		public Memory<byte> GetMemory(int sizeHint = 0) => _inner.GetMemory(sizeHint);
-
-		public Span<byte> GetSpan(int sizeHint = 0) => _inner.GetSpan(sizeHint);
 	}
 }

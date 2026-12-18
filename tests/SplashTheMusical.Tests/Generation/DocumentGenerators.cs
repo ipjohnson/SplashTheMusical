@@ -53,6 +53,7 @@ public static partial class DocumentGenerators
 		AddWardley(all);
 		AddCynefin(all);
 		AddEventModeling(all);
+		AddMockup(all);
 		return all;
 	}
 
@@ -80,6 +81,8 @@ public static partial class DocumentGenerators
 
 	static partial void AddEventModeling(List<DocumentGenerator> all);
 
+	static partial void AddMockup(List<DocumentGenerator> all);
+
 	/// <summary>The names of <see cref="All"/>, for <c>[RowSource]</c>.</summary>
 	public static IEnumerable<string> Names() => All.Select(g => g.Name);
 
@@ -88,4 +91,11 @@ public static partial class DocumentGenerators
 
 /// <param name="Name">The generator's name, which names its oracle sample folder.</param>
 /// <param name="Documents">Random documents the writer can write. A document may be of more than one diagram type, as a flowchart is <c>flowchart-v2</c> or <c>flowchart-elk</c>.</param>
-public sealed record DocumentGenerator(string Name, Gen<MermaidDocument> Documents);
+public sealed record DocumentGenerator(string Name, Gen<MermaidDocument> Documents)
+{
+	/// <summary>
+	/// Whether mermaid.js reads the written documents, so <c>OracleSampleTests</c> writes a sample of them for the oracle.
+	/// A type of STM's own, such as <c>mockup</c>, is not one.
+	/// </summary>
+	public bool MermaidJsReads { get; init; } = true;
+}

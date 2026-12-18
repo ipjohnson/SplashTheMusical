@@ -1290,7 +1290,8 @@ SOFTWARE.
 builds its command and runs `swim check`, in the way of that repository's `tests/stm/run.sh`, which it follows.
 `tools/swim/run.sh` builds DeathRattleDazzle's probe with `swim build`, type-checks its TypeScript, runs it on each
 target and compares the lines with .NET's, following that repository's `tests/rrk/run.sh`. The mains of
-`tools/swim/death-rattle-dazzle` follow its `tests/rrk/main`.
+`tools/swim/death-rattle-dazzle` follow its `tests/rrk/main`. `src/SplashTheMusical` compiles the source file of its
+package InauguralSwim.Annotations, the internal attribute classes of `[DotNetOnly]` and the other escape hatches.
 
 ```
 MIT License
@@ -1346,4 +1347,28 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+## Material Symbols, SVG Logos and Font Awesome Free
+
+`src/SplashTheMusical.IconPacks/Generated/IconBundle.g.cs` holds icons of four Iconify icon sets, which `mise run icons`
+cuts down to the icons `tools/icons/bundle.json` selects and stores compressed. The icons themselves are not changed.
+`src/SplashTheMusical.IconPacks/Generated/icons.txt` lists each one. The sets are the ones the npm packages of
+`tools/icons/package.json` hold.
+
+- **Material Symbols**, by Google, from [google/material-design-icons](https://github.com/google/material-design-icons),
+  as `@iconify-json/material-symbols` 1.2.103 packs them. They are under the Apache License 2.0, whose text is in the
+  JamaJS notice above. The repository has no `NOTICE` file.
+- **SVG Logos**, by Gil Barbara, from [gilbarbara/logos](https://github.com/gilbarbara/logos), as `@iconify-json/logos`
+  1.2.21 packs them. They are dedicated to the public domain under
+  [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The logos are their owners' trademarks.
+- **Font Awesome Free** 7.3 solid and brands icons, from [FortAwesome/Font-Awesome](https://github.com/FortAwesome/Font-Awesome),
+  as `@iconify-json/fa7-solid` 1.2.5 and `@iconify-json/fa7-brands` 1.2.4 pack them. They are under the
+  [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/). The brand
+  icons are their owners' trademarks.
+
+```
+Font Awesome Free by @fontawesome - https://fontawesome.com
+License - https://fontawesome.com/license/free
+Copyright (c) 2026 Fonticons, Inc. (https://fontawesome.com)
 ```

@@ -206,7 +206,7 @@ public class AttributeOutputTests
 	[Row("gradientTransform")]
 	public void AnAttributeOutsideTheAttributeOutputThrows(string name)
 	{
-		var writer = new SvgWriter(new ArrayBufferWriter<byte>(), SvgOutput.Attributes);
+		var writer = new SvgWriter(new PooledBufferWriter(), SvgOutput.Attributes);
 		writer.StartElement("svg");
 
 		Throws<ArgumentException>(() => writer.WriteAttribute(name, "1"));
@@ -217,7 +217,7 @@ public class AttributeOutputTests
 	[Row("feGaussianBlur")]
 	public void AFilterPrimitiveOutsideAFilterThrows(string name)
 	{
-		var writer = new SvgWriter(new ArrayBufferWriter<byte>(), SvgOutput.Attributes);
+		var writer = new SvgWriter(new PooledBufferWriter(), SvgOutput.Attributes);
 		writer.StartElement("svg");
 
 		Throws<ArgumentException>(() => writer.StartElement(name));

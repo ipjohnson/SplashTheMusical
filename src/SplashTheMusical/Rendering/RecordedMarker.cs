@@ -18,7 +18,7 @@ internal sealed class RecordedMarker
 	public ComputedStyle Style { get; private set; } = null!;
 
 	/// <summary>The marker's children, written with the attributes the cascade gave them.</summary>
-	public ArrayBufferWriter<byte> Content { get; } = new();
+	public PooledBufferWriter Content { get; } = new(0);
 
 	public double RefX { get; private set; }
 
@@ -88,7 +88,7 @@ internal sealed class RecordedMarker
 
 		var auto = orient.SequenceEqual("auto") ? "auto" : orient.SequenceEqual("auto-start-reverse") ? "auto-start-reverse" : null;
 		var recorded = reuse ?? new RecordedMarker();
-		recorded.Content.ResetWrittenCount();
+		recorded.Content.Reset();
 		recorded.Id = id;
 		recorded.Style = marker.Style!;
 		recorded.RefX = Length(marker, "refX") ?? 0;

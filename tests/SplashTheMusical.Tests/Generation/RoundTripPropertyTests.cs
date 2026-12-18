@@ -35,10 +35,13 @@ public class RoundTripPropertyTests
 	/// <summary><see cref="ResourceLimits.Default"/> without the deadline, because the tests check text and a slow runner must not fail them.</summary>
 	public static readonly ParseOptions WithoutDeadline = new() { Limits = ResourceLimits.Default with { RenderDeadline = null } };
 
+	/// <summary>The instance that writes and reads the documents: <see cref="Mermaid.Default"/>'s types and <c>mockup</c>.</summary>
+	public static Mermaid Mermaid => Mockup.Default;
+
 	public static void AssertRoundTrips(MermaidDocument document)
 	{
-		var written = Mermaid.Default.Write(document);
-		if (!Mermaid.Default.TryParse(written, out var again, out var diagnostics, WithoutDeadline))
+		var written = Mermaid.Write(document);
+		if (!Mermaid.TryParse(written, out var again, out var diagnostics, WithoutDeadline))
 		{
 			Fail($"The written text did not parse: {string.Join("; ", diagnostics)}");
 		}
@@ -52,7 +55,7 @@ public class RoundTripPropertyTests
 	{
 		try
 		{
-			return "\n" + Mermaid.Default.Write(document);
+			return "\n" + Mermaid.Write(document);
 		}
 		catch (ArgumentException exception)
 		{

@@ -1,0 +1,355 @@
+using System.Globalization;
+using System.Text;
+using SplashTheMusical.Writing;
+
+namespace SplashTheMusical.Mockups;
+
+/// <summary>
+/// Writes a mockup as one canonical source, the inverse of <see cref="MockupParser"/>. The keyword line comes first,
+/// then <c>body</c>, <c>style</c>, <c>preset</c>, <c>canvas</c> and <c>states</c> in the order of docs/mockup.md's
+/// table of the body, each left out where it holds its default. An element without children is one line. A text is
+/// plain where <c>YamlReader</c> reads it back as the same text, and double-quoted otherwise.
+/// </summary>
+internal static class MockupWriter
+{
+	private const string Indent = "  ";
+
+	public static void Write(MockupDocument document, StringBuilder output)
+	{
+		output.Append(MockupDocument.Type).Append('\n');
+		if (document.Body.Count == 0)
+		{
+			output.Append("body: []\n");
+		}
+		else
+		{
+			output.Append("body:\n");
+			foreach (var element in document.Body)
+			{
+				WriteElement(output, element, document, Indent);
+			}
+		}
+
+		if (document.StyleText.Length > 0)
+		{
+			output.Append("style:");
+			WriteBlockText(output, document.StyleText);
+		}
+
+		if (document.Preset != MockupPresets.Default)
+		{
+			output.Append("preset: ");
+			WriteText(output, document.Preset, flow: false);
+			output.Append('\n');
+		}
+
+		if (document.CanvasWidth != MockupDocument.DefaultCanvasWidth || document.CanvasHeight is not null)
+		{
+			output.Append("canvas: { width: ").Append(Pixels(document.CanvasWidth));
+			if (document.CanvasHeight is { } height)
+			{
+				output.Append(", height: ").Append(Pixels(height));
+			}
+
+			output.Append(" }\n");
+		}
+
+		if (document.States.Count > 0)
+		{
+			output.Append("states: [");
+			for (var i = 0; i < document.States.Count; i++)
+			{
+				output.Append(i == 0 ? "" : ", ");
+				WriteText(output, document.States[i].Name, flow: true);
+			}
+
+			output.Append("]\n");
+		}
+	}
+
+	/// <summary>
+	/// An element as an entry of a list at <paramref name="indent"/>: its key alone, its key and its text, its key and its
+	/// attributes in the flow style, or, when it has children, its key with its attributes and children on the lines below.
+	/// </summary>
+	private static void WriteElement(StringBuilder output, MockupElement element, MockupDocument document, string indent)
+	{
+		output.Append(indent).Append("- ");
+		WriteKey(output, element);
+		output.Append(':');
+		var attributes = AttributeCount(element);
+		if (element.Children.Count == 0)
+		{
+			if (attributes == 0)
+			{
+				output.Append('\n');
+			}
+			else if (attributes == 1 && (element.Text ?? (element.Tag == "icon" ? element.Name : null)) is { } scalar)
+			{
+				output.Append(' ');
+				WriteText(output, scalar, flow: false);
+				output.Append('\n');
+			}
+			else
+			{
+				output.Append(" { ");
+				WriteAttributes(output, element, document, flow: true, "");
+				output.Append(" }\n");
+			}
+
+			return;
+		}
+
+		output.Append('\n');
+		var inner = indent + Indent + Indent;
+		if (attributes > 0)
+		{
+			WriteAttributes(output, element, document, flow: false, inner);
+			output.Append(inner).Append("children:\n");
+			inner += Indent;
+		}
+
+		foreach (var child in element.Children)
+		{
+			WriteElement(output, child, document, inner);
+		}
+	}
+
+	/// <summary><c>tag#id.class.class</c>, with the tag left out of a <c>div</c> that has classes and no id.</summary>
+	private static void WriteKey(StringBuilder output, MockupElement element)
+	{
+		if (element.Tag != "div" || element.Id is not null || element.Classes.Count == 0)
+		{
+			output.Append(element.Tag);
+		}
+
+		if (element.Id is { } id)
+		{
+			output.Append('#').Append(id);
+		}
+
+		foreach (var name in element.Classes)
+		{
+			output.Append('.').Append(name);
+		}
+	}
+
+	/// <summary>The attributes <see cref="WriteAttributes"/> writes. The classes are in the key, and the children after them.</summary>
+	private static int AttributeCount(MockupElement element)
+	{
+		var count = 0;
+		count += element.Text is null ? 0 : 1;
+		count += element.StyleText is null ? 0 : 1;
+		count += element.In is null ? 0 : 1;
+		count += element.Value is null ? 0 : 1;
+		count += element.Placeholder is null ? 0 : 1;
+		count += element.Type is null ? 0 : 1;
+		count += element.Checked ? 1 : 0;
+		count += element.Name is null ? 0 : 1;
+		count += element.Alt is null ? 0 : 1;
+		return count;
+	}
+
+	/// <summary>
+	/// The attributes in the order of docs/mockup.md's table: in the flow style, separated by commas, or each on a line
+	/// of its own at <paramref name="indent"/>.
+	/// </summary>
+	private static void WriteAttributes(StringBuilder output, MockupElement element, MockupDocument document, bool flow, string indent)
+	{
+		var first = true;
+		WriteAttribute(output, "text", element.Text, flow, indent, ref first);
+		WriteAttribute(output, "style", element.StyleText, flow, indent, ref first);
+		if (element.In is { } states)
+		{
+			Key(output, "in", flow, indent, ref first);
+			if (states.Count == 1)
+			{
+				WriteText(output, StateName(document, states[0]), flow);
+			}
+			else
+			{
+				output.Append('[');
+				for (var i = 0; i < states.Count; i++)
+				{
+					output.Append(i == 0 ? "" : ", ");
+					WriteText(output, StateName(document, states[i]), flow: true);
+				}
+
+				output.Append(']');
+			}
+
+			output.Append(flow ? "" : "\n");
+		}
+
+		WriteAttribute(output, "value", element.Value, flow, indent, ref first);
+		WriteAttribute(output, "placeholder", element.Placeholder, flow, indent, ref first);
+		WriteAttribute(output, "type", element.Type, flow, indent, ref first);
+		WriteAttribute(output, "checked", element.Checked ? "true" : null, flow, indent, ref first);
+		WriteAttribute(output, "name", element.Name, flow, indent, ref first);
+		WriteAttribute(output, "alt", element.Alt, flow, indent, ref first);
+	}
+
+	private static void WriteAttribute(StringBuilder output, string name, string? value, bool flow, string indent, ref bool first)
+	{
+		if (value is null)
+		{
+			return;
+		}
+
+		Key(output, name, flow, indent, ref first);
+		WriteText(output, value, flow);
+		output.Append(flow ? "" : "\n");
+	}
+
+	private static void Key(StringBuilder output, string name, bool flow, string indent, ref bool first)
+	{
+		output.Append(flow ? first ? "" : ", " : indent).Append(name).Append(": ");
+		first = false;
+	}
+
+	/// <summary>The name of the state whose class ends in <paramref name="slug"/>, as <c>states</c> writes it.</summary>
+	private static string StateName(MockupDocument document, string slug)
+	{
+		foreach (var state in document.States)
+		{
+			if (state.Slug == slug)
+			{
+				return state.Name;
+			}
+		}
+
+		throw new ArgumentException($"An element is drawn in the state '{slug}', which is not one of the document's states.", nameof(document));
+	}
+
+	/// <summary>A text after <c>key: </c>, plain or double-quoted.</summary>
+	private static void WriteText(StringBuilder output, string text, bool flow)
+	{
+		if (IsPlain(text, flow))
+		{
+			output.Append(text);
+		}
+		else
+		{
+			PreambleWriter.WriteQuoted(output, text, escapeDirectiveCharacters: false);
+		}
+	}
+
+	/// <summary>
+	/// Whether <c>YamlReader</c>, in the mode that keeps a plain scalar as its text, reads <paramref name="text"/> written
+	/// plain as the same text. These are the four cases of docs/mockup.md's Text in YAML, and the texts with a space at
+	/// either end, a control character or, in the flow style, a flow indicator.
+	/// </summary>
+	internal static bool IsPlain(ReadOnlySpan<char> text, bool flow)
+	{
+		if (text.IsEmpty || text[^1] is ' ' or ':')
+		{
+			return false;
+		}
+
+		switch (text[0])
+		{
+			case ' ' or ',' or '[' or ']' or '{' or '}' or '#' or '&' or '*' or '!' or '|' or '>' or '\'' or '"' or '%' or '@' or '`':
+				return false;
+			case '-' or '?' or ':' when text.Length == 1 || text[1] == ' ':
+				return false;
+		}
+
+		for (var i = 0; i < text.Length; i++)
+		{
+			var c = text[i];
+			if (PreambleWriter.NeedsEscape(c, escapeDirectiveCharacters: false)
+				|| (c == ':' && text[i + 1] == ' ')
+				|| (c == '#' && i > 0 && text[i - 1] == ' ')
+				|| (flow && c is ',' or '[' or ']' or '{' or '}'))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/// <summary>
+	/// A text after <c>key:</c> as a literal block scalar, with the chomping indicator that keeps its line breaks at the
+	/// end, or double-quoted when a block scalar would not read back as the same text.
+	/// </summary>
+	private static void WriteBlockText(StringBuilder output, string text)
+	{
+		var end = text.Length;
+		while (end > 0 && text[end - 1] == '\n')
+		{
+			end--;
+		}
+
+		var body = text.AsSpan(0, end);
+		if (!IsBlockSafe(body))
+		{
+			output.Append(' ');
+			PreambleWriter.WriteQuoted(output, text, escapeDirectiveCharacters: false);
+			output.Append('\n');
+			return;
+		}
+
+		var breaks = text.Length - end;
+		output.Append(breaks == 0 ? " |-\n" : breaks == 1 ? " |\n" : " |+\n");
+		foreach (var range in body.Split('\n'))
+		{
+			var line = body[range];
+			if (line.Length > 0)
+			{
+				output.Append(Indent).Append(line);
+			}
+
+			output.Append('\n');
+		}
+
+		output.Append('\n', breaks > 1 ? breaks - 1 : 0);
+	}
+
+	/// <summary>
+	/// Whether the lines of <paramref name="body"/> read back from a block scalar as written: the first sets the
+	/// indentation, so it starts with neither a space nor a line break, and a line of spaces alone would read as empty.
+	/// </summary>
+	private static bool IsBlockSafe(ReadOnlySpan<char> body)
+	{
+		if (body.IsEmpty || body[0] is ' ' or '\n')
+		{
+			return false;
+		}
+
+		foreach (var c in body)
+		{
+			if (c is not ('\n' or '\t') && PreambleWriter.NeedsEscape(c, escapeDirectiveCharacters: false))
+			{
+				return false;
+			}
+		}
+
+		foreach (var range in body.Split('\n'))
+		{
+			var line = body[range];
+			if (line.Length > 0 && line.IndexOfAnyExcept(' ') < 0)
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/// <summary>A number of pixels as the parser reads it: digits and at most one decimal point, with no exponent.</summary>
+	private static string Pixels(double value)
+	{
+		var text = value.ToString("R", CultureInfo.InvariantCulture);
+		var e = text.IndexOf('E', StringComparison.Ordinal);
+		if (e < 0)
+		{
+			return text;
+		}
+
+		var digits = text[..e].Replace(".", "", StringComparison.Ordinal);
+		var exponent = int.Parse(text.AsSpan(e + 1), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
+		return exponent < 0
+			? "0." + new string('0', -exponent - 1) + digits
+			: digits + new string('0', exponent - (digits.Length - 1));
+	}
+}

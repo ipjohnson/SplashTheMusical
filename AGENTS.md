@@ -60,6 +60,7 @@ Build output goes to `.artifacts/`.
 | `src/SplashTheMusical` | Core: model, parsers, writers, config, themes, renderers, and `Services`, which registers STM in DI. |
 | `src/SplashTheMusical.Layout` | Graph layout engines, `IElkLayoutEngine` with its ELK graph in `Elk`, and the box layout `PickwickTriplets`. No reference to the core and no knowledge of Mermaid. |
 | `src/SplashTheMusical.Layout.Sugiyama` | The layout `sugiyama`: Mermaider's `Sugiyama` package as an `ILayoutEngine`, a package of its own that references the core. |
+| `src/SplashTheMusical.IconPacks` | Icons cut from Material Symbols, SVG Logos and Font Awesome by `mise run icons`, as `BundledIcons`. A package of its own that references the core, and the `stm` command includes it. |
 | `src/SplashTheMusical.Raster` | Draws an SVG of the attribute output as a PNG with SkiaSharp, a package of its own that references the core. |
 | `src/SplashTheMusical.Cli` | The `stm` command, published with native AOT. |
 | `samples/SplashTheMusical.Sample` | A host that registers STM with `Services.AddSplashTheMusical` and the layout `sugiyama`. CI publishes it with native AOT and runs it. |
@@ -75,7 +76,9 @@ Build output goes to `.artifacts/`.
 These come from sections 3 and 6 of the plan. The build and the tests enforce what they can.
 
 - The core's only package dependency is `Microsoft.Extensions.DependencyInjection.Abstractions`, at the lowest
-  version that serves `net10.0`. `ServicesTests` fails on any other `PackageReference` in
+  version that serves `net10.0`. Its one other `PackageReference` is the source-only `InauguralSwim.Annotations` with
+  `PrivateAssets="all"`, whose `[DotNetOnly]` keeps .NET-only overloads out of InauguralSwim's targets and which the
+  package does not depend on. `ServicesTests` fails on any other `PackageReference` in
   `src/SplashTheMusical/SplashTheMusical.csproj`.
 - The layout project does not reference the core.
 - Every project under `src` sets `IsAotCompatible` to `true` through `Directory.Build.props`. Trim, AOT and
@@ -94,9 +97,10 @@ These come from sections 3 and 6 of the plan. The build and the tests enforce wh
 - STM has no ELK engine of its own. The layered engine, ReindeerRenderingKernel (RRK), lives in
   ipjohnson/ReindeerRenderingKernal under ELK's licence, as the owner decided on 2026-12-14. STM reaches ELK only through
   `IElkLayoutEngine` in `src/SplashTheMusical.Layout/Elk`, which a host gives a `Mermaid` or registers in its container.
-  Without one, the layouts `elk` and `elk.box` are laid out with STM's own engine DeathRattleDazzle, as the owner decided
-  on 2026-12-17, and the conformance harness keeps them on dagre through the internal `MermaidOptions.DagreForElk`. A session in this repository
-  does not read RRK's source or ELK's source, and no file in it is under ELK's licence. Every package STM publishes is MIT.
+  Without one, the layouts `elk` and `elk.box` are laid out with dagre with a warning. A session in this repository
+  does not read RRK's source or ELK's source, and no file in it is under ELK's licence. Every package STM publishes is MIT,
+  apart from the icons `SplashTheMusical.IconPacks` holds, which keep their licences, as ipjohnson/SplashTheMusical#873
+  records.
 - Renderers write SVG only through `SvgWriter`, which throws on an element or attribute outside `SvgValues`. A renderer
   that needs a new one adds it to `SvgValues.Elements` or `SvgValues.Attributes`. A value of numbers is an interpolated
   string or an `ISvgValue`, not a string of `JsNumber.ToString`. A test that writes a document goes through

@@ -33,6 +33,16 @@ public class PwtFlexTests
 	}
 
 	[VerifyTest]
+	public void ABasisOfZeroKeepsAnItemsPaddingAndBorder()
+	{
+		var first = new PwtBox { Grow = 1, BasisUnit = PwtUnit.Px, PaddingLeft = 9, PaddingRight = 9, BorderLeft = 1, BorderRight = 1 };
+		var second = new PwtBox { Grow = 1, BasisUnit = PwtUnit.Px };
+		Run(new PwtBox { Row = true, Children = [first, second] }, 300);
+
+		(first.BoxWidth, second.X, second.BoxWidth).Should().Be((160, 160, 140));
+	}
+
+	[VerifyTest]
 	public void ARowShrinksItsItemsInProportionToTheirShrinkAndBase()
 	{
 		var first = Sized(200, 10);
