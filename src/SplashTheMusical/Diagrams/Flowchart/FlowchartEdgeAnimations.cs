@@ -39,7 +39,7 @@ internal static class FlowchartEdgeAnimations
 				flows.Add(flow);
 			}
 
-			if (edge.Step is { MotionPath.Length: > 0 } step)
+			if (edge.Step is { } step && step.MotionPath.Length > 0)
 			{
 				steps.Add(new EdgeStep(edge.Id, step.Step));
 				stepDuration = step.Duration;
@@ -77,7 +77,7 @@ internal static class FlowchartEdgeAnimations
 			return false;
 		}
 
-		return document.Edges.Exists(e => e.Animate == true || e.Animation is not null || e.Step is not null || Animates(e.Styles))
+		return document.Edges.Exists(e => (e.Animate ?? false) || e.Animation is not null || e.Step is not null || Animates(e.Styles))
 			|| Animates(document.DefaultEdgeStyles)
 			|| document.Classes.Exists(c => Animates(c.Styles));
 	}

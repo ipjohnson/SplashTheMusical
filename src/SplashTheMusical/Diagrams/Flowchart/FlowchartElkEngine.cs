@@ -14,7 +14,9 @@ internal sealed partial class FlowchartElk
 	private const string SpacingBaseKey = "spacing.baseValue";
 
 	/// <summary>The spacings besides the base that the look's spacing multiplies.</summary>
-	private static readonly string[] SpacingKeys = ["spacing.nodeNode", "elk.spacing.edgeEdge", "elk.layered.spacing.edgeNodeBetweenLayers"];
+	private static readonly string[] SpacingKeys = BuildSpacingKeys();
+
+	private static string[] BuildSpacingKeys() => ["spacing.nodeNode", "elk.spacing.edgeEdge", "elk.layered.spacing.edgeNodeBetweenLayers"];
 
 	/// <summary>
 	/// Lays out the graph mermaid.js gives ELK with <paramref name="engine"/>, and reads its result. An engine of this
@@ -61,13 +63,14 @@ internal sealed partial class FlowchartElk
 		for (var i = 0; i < edges.Length; i++)
 		{
 			var edge = graph.Edges[i];
-			edges[i] = new ElkEdge
+			var engineEdge = new ElkEdge
 			{
 				Id = edge.Id,
 				Sources = [edge.Source],
 				Targets = [edge.Target],
 				Labels = EngineLabels(edge.Labels),
 			};
+			edges[i] = engineEdge;
 		}
 
 		root.Edges = edges;
@@ -161,13 +164,14 @@ internal sealed partial class FlowchartElk
 		for (var i = 0; i < engine.Length; i++)
 		{
 			var label = labels[i];
-			engine[i] = new ElkLabel
+			var engineLabel = new ElkLabel
 			{
 				Text = label.Text,
 				Width = label.Width,
 				Height = label.Height,
 				LayoutOptions = LabelOptions(label.LayoutOptions),
 			};
+			engine[i] = engineLabel;
 		}
 
 		return engine;
@@ -197,17 +201,23 @@ internal sealed partial class FlowchartElk
 	private sealed class ElkOptions(IReadOnlyList<KeyValuePair<string, string?>> options) : ReadOnlyDictionary<string, string>(Engine(options))
 	{
 		/// <summary>The options of a label at the middle of an edge.</summary>
-		public static readonly KeyValuePair<string, string>[] CenterLabel =
+		public static readonly KeyValuePair<string, string>[] CenterLabel = BuildCenterLabel();
+
+		private static KeyValuePair<string, string>[] BuildCenterLabel() =>
 		[
 			new("edgeLabels.inline", "true"),
 			new("edgeLabels.placement", "CENTER"),
 		];
 
 		/// <summary>The options of a label at an edge's tail.</summary>
-		public static readonly KeyValuePair<string, string>[] TailLabel = [new("edgeLabels.placement", "TAIL")];
+		public static readonly KeyValuePair<string, string>[] TailLabel = BuildTailLabel();
+
+		private static KeyValuePair<string, string>[] BuildTailLabel() => [new("edgeLabels.placement", "TAIL")];
 
 		/// <summary>The options of a label at an edge's head.</summary>
-		public static readonly KeyValuePair<string, string>[] HeadLabel = [new("edgeLabels.placement", "HEAD")];
+		public static readonly KeyValuePair<string, string>[] HeadLabel = BuildHeadLabel();
+
+		private static KeyValuePair<string, string>[] BuildHeadLabel() => [new("edgeLabels.placement", "HEAD")];
 
 		/// <summary>The views of the label options the glue shares, made after the options above.</summary>
 		public static readonly ElkOptions Center = new(CenterLabel!);
@@ -221,7 +231,8 @@ internal sealed partial class FlowchartElk
 			var engine = new Dictionary<string, string>(StringComparer.Ordinal);
 			for (var i = 0; i < options.Count; i++)
 			{
-				var (key, value) = options[i];
+				var key = options[i].Key;
+				var value = options[i].Value;
 				if (value is not null && LastIndexOf(options, key) == i)
 				{
 					engine.Add(key, value);

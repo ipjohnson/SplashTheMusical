@@ -135,7 +135,7 @@ internal static class FlowchartStepBadges
 			{
 				Collect(subgraph, dx + node.X, dy + node.Y, obstacles, queue);
 			}
-			else if (!node.IsDummy && node.Geometry is { Bounds.IsEmpty: false } geometry)
+			else if (!node.IsDummy && node.Geometry is { } geometry && !geometry.Bounds.IsEmpty)
 			{
 				var bounds = geometry.Bounds;
 				obstacles.Add(new Obstacle(dx + node.X + bounds.MinX + (bounds.Width / 2), dy + node.Y + bounds.MinY + (bounds.Height / 2), bounds.Width / 2, bounds.Height / 2));

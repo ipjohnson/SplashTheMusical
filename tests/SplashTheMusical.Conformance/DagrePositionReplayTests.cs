@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using SplashTheMusical.Layout.Dagre;
+using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Conformance;
 
@@ -136,6 +137,9 @@ public class DagrePositionReplayTests
 		actual != expected && !(double.IsNaN(actual) && double.IsNaN(expected)) && !(Math.Abs(actual - expected) <= Tolerance);
 
 	private static string Points(IReadOnlyList<(double X, double Y)> points) =>
+		string.Join(' ', points.Select(p => Text($"{p.X},{p.Y}")));
+
+	private static string Points(IReadOnlyList<PathPoint> points) =>
 		string.Join(' ', points.Select(p => Text($"{p.X},{p.Y}")));
 
 	private static string Text(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);

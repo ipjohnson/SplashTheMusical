@@ -14,9 +14,13 @@ internal static class GanttDayjs
 {
 	private const string DefaultFormat = "YYYY-MM-DDTHH:mm:ssZ";
 
-	private static readonly string[] Weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+	private static readonly string[] Weekdays = BuildWeekdays();
 
-	private static readonly string[] Months =
+	private static string[] BuildWeekdays() => ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+	private static readonly string[] Months = BuildMonths();
+
+	private static string[] BuildMonths() =>
 		["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 	/// <summary>
@@ -116,7 +120,7 @@ internal static class GanttDayjs
 					parsed.Hours = hours + 12;
 				}
 			}
-			else if (parsed.Hours == 12)
+			else if (parsed.Hours is 12)
 			{
 				parsed.Hours = 0;
 			}
@@ -270,7 +274,8 @@ internal static class GanttDayjs
 			case 'w':
 				return Run(2) == 2 ? (TokenKind.Week2, 2) : (TokenKind.Week, 1);
 			case 'M':
-				return Run(4) switch
+				var monthRun = Run(4);
+				return monthRun switch
 				{
 					1 => (TokenKind.Month, 1),
 					2 => (TokenKind.Month2, 2),
@@ -286,7 +291,8 @@ internal static class GanttDayjs
 			case 's':
 				return (TokenKind.Seconds, Run(2));
 			case 'S':
-				return Run(3) switch
+				var fractionRun = Run(3);
+				return fractionRun switch
 				{
 					1 => (TokenKind.Tenths, 1),
 					2 => (TokenKind.Hundredths, 2),
@@ -636,7 +642,9 @@ internal static class GanttDayjs
 		return string.Concat(JsNumber.ToString(n), suffix);
 	}
 
-	private static readonly string[] Suffixes = ["th", "st", "nd", "rd"];
+	private static readonly string[] Suffixes = BuildSuffixes();
+
+	private static string[] BuildSuffixes() => ["th", "st", "nd", "rd"];
 
 	/// <summary>
 	/// <c>advancedFormat</c>'s <c>\[([^\]]+)]|Q|wo|ww|w|WW|W|zzz|z|gggg|GGGG|Do|X|x|k{1,2}|S</c>, whose results the

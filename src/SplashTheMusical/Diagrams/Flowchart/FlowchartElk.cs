@@ -109,11 +109,15 @@ internal sealed partial class FlowchartElk
 	private const double RectpackingContainerPadding = 10;
 
 	/// <summary><c>CONTAINER_ALGORITHMS</c>: the ELK algorithms a container may select through <c>@{ algorithm: … }</c>.</summary>
-	internal static readonly string[] ContainerAlgorithms =
+	internal static readonly string[] ContainerAlgorithms = BuildContainerAlgorithms();
+
+	private static string[] BuildContainerAlgorithms() =>
 		["elk.layered", "elk.box", "elk.rectpacking", "elk.stress", "elk.force", "elk.mrtree", "elk.radial", "elk.sporeOverlap"];
 
 	/// <summary><c>RECTPACKING_OPTIONS</c>, in their order.</summary>
-	private static readonly KeyValuePair<string, string>[] RectpackingOptions =
+	private static readonly KeyValuePair<string, string>[] RectpackingOptions = BuildRectpackingOptions();
+
+	private static KeyValuePair<string, string>[] BuildRectpackingOptions() =>
 	[
 		new("spacing.baseValue", "15"),
 		new("spacing.nodeNode", "15"),
@@ -264,10 +268,11 @@ internal sealed partial class FlowchartElk
 			}
 
 			_measure.Edge(edge);
-			var sizes = new List<(string Key, (double Width, double Height) Size)>();
+			var sizes = new List<(string Key, double Width, double Height)>();
 			foreach (var (key, text) in TerminalLabels(edge))
 			{
-				sizes.Add((key, TerminalSize(text)));
+				var size = TerminalSize(text);
+				sizes.Add((key, size.Width, size.Height));
 			}
 
 			edge.TerminalLabelSizes = sizes;
@@ -401,27 +406,30 @@ internal sealed partial class FlowchartElk
 		|| !string.IsNullOrEmpty(edge.EndLabelLeft) || !string.IsNullOrEmpty(edge.EndLabelRight);
 
 	/// <summary>The terminal labels <c>insertEdgeLabel</c> draws, in its order.</summary>
-	private static IEnumerable<(string Key, string Text)> TerminalLabels(FlowEdge edge)
+	private static List<(string Key, string Text)> TerminalLabels(FlowEdge edge)
 	{
+		var labels = new List<(string Key, string Text)>();
 		if (!string.IsNullOrEmpty(edge.StartLabelLeft))
 		{
-			yield return ("startLeft", edge.StartLabelLeft);
+			labels.Add(("startLeft", edge.StartLabelLeft));
 		}
 
 		if (!string.IsNullOrEmpty(edge.StartLabelRight))
 		{
-			yield return ("startRight", edge.StartLabelRight);
+			labels.Add(("startRight", edge.StartLabelRight));
 		}
 
 		if (!string.IsNullOrEmpty(edge.EndLabelLeft))
 		{
-			yield return ("endLeft", edge.EndLabelLeft);
+			labels.Add(("endLeft", edge.EndLabelLeft));
 		}
 
 		if (!string.IsNullOrEmpty(edge.EndLabelRight))
 		{
-			yield return ("endRight", edge.EndLabelRight);
+			labels.Add(("endRight", edge.EndLabelRight));
 		}
+
+		return labels;
 	}
 
 	/// <summary><c>createLabel</c>'s box of a terminal label, in the <c>.edgeTerminals</c> font size.</summary>
@@ -470,13 +478,13 @@ internal sealed partial class FlowchartElk
 		AddEdges(edges, texts, graph, algorithm);
 		ConfigureSubgraphNodes(nodes, graph, elk, algorithm);
 		ConfigureCrossHierarchyEdges(graph);
-		if (elk.OrientFeedbackEdges != false)
+		if (elk.OrientFeedbackEdges ?? true)
 		{
 			ReverseSubgraphFeedbackEdges(graph);
 		}
 
 		OrderEdgesByNesting(graph);
-		if (elk.KeepEntryNodeOnTop == true)
+		if (elk.KeepEntryNodeOnTop ?? false)
 		{
 			ApplyCyclicEntryConstraint(nodes, edges, graph);
 		}
@@ -612,8 +620,9 @@ internal sealed partial class FlowchartElk
 			elkEdge.Labels.Add(new ElkGraphLabel(texts[edge], edge.Width, edge.Height, CenterLabelOptions));
 			if (algorithm == "elk.layered")
 			{
-				foreach (var (key, size) in edge.TerminalLabelSizes)
+				foreach (var label in edge.TerminalLabelSizes)
 				{
+					var key = label.Key;
 					var atStart = key.StartsWith("start", StringComparison.Ordinal);
 					var marker = atStart ? edge.ArrowTypeStart : edge.ArrowTypeEnd;
 					var pad = !string.IsNullOrEmpty(marker) && marker != "none" ? TerminalLabelMarkerClearance : 0;
@@ -626,8 +635,8 @@ internal sealed partial class FlowchartElk
 					};
 					elkEdge.Labels.Add(new ElkGraphLabel(
 						LabelText(text ?? ""),
-						size.Width + (2 * pad),
-						size.Height + (2 * pad),
+						label.Width + (2 * pad),
+						label.Height + (2 * pad),
 						atStart ? TailLabelOptions : HeadLabelOptions,
 						key));
 				}
@@ -705,9 +714,9 @@ internal sealed partial class FlowchartElk
 			if (container == "elk.rectpacking")
 			{
 				var rectPadTop = labelH + RectpackingContainerPadding;
-				foreach (var (key, value) in RectpackingOptions)
+				foreach (var option in RectpackingOptions)
 				{
-					options[key] = value;
+					options[option.Key] = option.Value;
 				}
 
 				options["elk.padding"] = ContainerPaddingValue(rectPadTop, RectpackingContainerPadding);

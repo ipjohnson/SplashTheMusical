@@ -1974,7 +1974,16 @@ internal ref struct FlowchartParser
 		_subgraphCount++;
 		var idIndex = IdIndex(id);
 		var existing = _subgraphOf[idIndex];
-		var subgraph = existing >= 0 ? _subgraphs[existing] : new FlowchartSubgraph(id, title) { LabelType = titleType, Direction = direction };
+		FlowchartSubgraph subgraph;
+		if (existing >= 0)
+		{
+			subgraph = _subgraphs[existing];
+		}
+		else
+		{
+			subgraph = new FlowchartSubgraph(id, title) { LabelType = titleType, Direction = direction };
+		}
+
 		var target = existing >= 0 ? existing : _subgraphs.Count;
 		_stamp++;
 		var members = _members.AsSpan()[frame..];
@@ -2073,8 +2082,10 @@ internal ref struct FlowchartParser
 	/// </summary>
 	private bool Finish()
 	{
-		foreach (var (id, tooltip) in _tooltips.AsSpan())
+		foreach (var entry in _tooltips.AsSpan())
 		{
+			var id = entry.Key;
+			var tooltip = entry.Value;
 			if (Lookup(id, ref _nodeOf) is var node and >= 0)
 			{
 				_nodes[node].Tooltip = tooltip;

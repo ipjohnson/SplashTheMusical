@@ -1,3 +1,5 @@
+using SplashTheMusical.Layout.Paths;
+
 namespace SplashTheMusical.Layout.Dagre;
 
 /// <summary>
@@ -78,7 +80,7 @@ internal static class Normalize
 				g.Check.Tick();
 				var w = g.Successors(v)[0];
 				g.RemoveNode(v);
-				origLabel.Points!.Add((node.X, node.Y));
+				origLabel.Points!.Add(new PathPoint(node.X, node.Y));
 				if (node.Dummy == "edge-label")
 				{
 					origLabel.HasPosition = true;

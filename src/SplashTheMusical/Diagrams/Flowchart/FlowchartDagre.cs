@@ -28,7 +28,7 @@ internal sealed class FlowchartDagre
 	private readonly bool _mergeSelfLoops;
 	private readonly double _titleTopMargin;
 	private readonly double _titleTotalMargin;
-	private readonly List<(int Height, DagreInput Input)> _inputs = [];
+	private readonly List<RecordedInput> _inputs = [];
 	private readonly bool _recordInputs;
 
 	// The render's buffers, or buffers of this instance's own, made at their first use.
@@ -98,6 +98,9 @@ internal sealed class FlowchartDagre
 		Run(graph);
 		return Paint(graph, top: true).Drawing;
 	}
+
+	/// <summary>A dagre input with the height of its graph, the order <see cref="Inputs"/> sorts by.</summary>
+	private readonly record struct RecordedInput(int Height, DagreInput Input);
 
 	private sealed class ClusterInfo
 	{
@@ -190,7 +193,7 @@ internal sealed class FlowchartDagre
 		mid.Id = nodeId + "-cyclic-special-mid";
 		edge2.Label = "";
 		edge2.ArrowTypeStart = "none";
-		if (node?.IsGroup == true)
+		if (node is not null && node.IsGroup)
 		{
 			edge1.FromCluster = nodeId;
 			edge2.ToCluster = nodeId;
@@ -339,7 +342,8 @@ internal sealed class FlowchartDagre
 			{
 				var id = g.Name(v);
 				_descendants[id] = ExtractDescendants(id, g);
-				_clusterDb[id] = new ClusterInfo { Id = FindNonClusterChild(id, g, id), ClusterData = g.NodeOrDefault(v) };
+				var cluster = new ClusterInfo { Id = FindNonClusterChild(id, g, id), ClusterData = g.NodeOrDefault(v) };
+				_clusterDb[id] = cluster;
 			}
 		}
 
@@ -479,7 +483,7 @@ internal sealed class FlowchartDagre
 		foreach (var v in g.Nodes())
 		{
 			g.Check.Tick();
-			if (g.NodeOrDefault(v) is { ClusterNode: true, Graph: { } inner })
+			if (g.NodeOrDefault(v) is { ClusterNode: true } clusterNode && clusterNode.Graph is { } inner)
 			{
 				Extractor(inner, depth + 1);
 			}
@@ -618,7 +622,7 @@ internal sealed class FlowchartDagre
 				continue;
 			}
 
-			if (node is { ClusterNode: true, Graph: { } inner })
+			if (node.ClusterNode && node.Graph is { } inner)
 			{
 				inner.RankSep = graph.RankSep + 25;
 				inner.NodeSep = graph.NodeSep;
@@ -633,7 +637,8 @@ internal sealed class FlowchartDagre
 			}
 			else if (g.HasChildren(v))
 			{
-				_clusterDb[node.Id] = new ClusterInfo { Id = FindNonClusterChild(node.Id, g, null), Node = node };
+				var cluster = new ClusterInfo { Id = FindNonClusterChild(node.Id, g, null), Node = node };
+				_clusterDb[node.Id] = cluster;
 			}
 			else
 			{
@@ -704,7 +709,7 @@ internal sealed class FlowchartDagre
 
 		if (_recordInputs)
 		{
-			_inputs.Add((Height(graph), new DagreInput(options, recordedNodes!, recordedEdges!)));
+			_inputs.Add(new RecordedInput(Height(graph), new DagreInput(options, recordedNodes!, recordedEdges!)));
 		}
 
 		DagreLayout.Run(laid);
@@ -739,12 +744,14 @@ internal sealed class FlowchartDagre
 			}
 
 			var routed = laid.Edge(le);
-			var points = new List<PathPoint>(routed.Points?.Count ?? 0);
-			if (routed.Points is { } routedPoints)
+			var routedPoints = routed.Points;
+			var capacity = routedPoints is null ? 0 : routedPoints.Count;
+			var points = new List<PathPoint>(capacity);
+			if (routedPoints is not null)
 			{
-				foreach (var (x, y) in routedPoints)
+				foreach (var point in routedPoints)
 				{
-					points.Add(new PathPoint(x, y));
+					points.Add(point);
 				}
 			}
 
@@ -766,7 +773,7 @@ internal sealed class FlowchartDagre
 		foreach (var v in g.Nodes())
 		{
 			g.Check.Tick();
-			if (g.NodeOrDefault(v) is { ClusterNode: true, Graph: { } inner })
+			if (g.NodeOrDefault(v) is { ClusterNode: true } clusterNode && clusterNode.Graph is { } inner)
 			{
 				height = Math.Max(height, Height(inner) + 1);
 			}
@@ -814,7 +821,8 @@ internal sealed class FlowchartDagre
 				}
 				else
 				{
-					_clusterDb[node.Id] = new ClusterInfo { Node = node };
+					var cluster = new ClusterInfo { Node = node };
+					_clusterDb[node.Id] = cluster;
 				}
 			}
 			else
@@ -832,7 +840,7 @@ internal sealed class FlowchartDagre
 			{
 				for (var i = 0; i < points.Count; i++)
 				{
-					points[i] = points[i] with { Y = points[i].Y + offset };
+					points[i] = new PathPoint(points[i].X, points[i].Y + offset);
 				}
 			}
 
@@ -1499,7 +1507,13 @@ internal sealed class FlowchartDagre
 		}
 		// The handDrawn branch of insertEdge draws the path through roughjs and keeps the drawable's one path.
 		var hand = look == "handDrawn" ? _measure.HandDrawn : null;
-		var drawable = hand is not null && data.Length > 0 ? RoughGenerator.Path(data, hand.Defaults() with { Roughness = 0.3 }) : null;
+		RoughDrawable? drawable = null;
+		if (hand is not null && data.Length > 0)
+		{
+			var options = hand.Defaults() with { Roughness = 0.3 };
+			drawable = RoughGenerator.Path(data, options);
+		}
+
 		var drawn = drawable is not null ? RoughSvg.DrawnPath(drawable, drawable.Sets[0]) : data;
 		var classes = " " + StrokeClasses(edge) + (hand is not null ? " transition" : "") + (edge.Classes.Length > 0 ? " " + edge.Classes : "") + (edge.AnimationClass is { } animation ? " " + animation : "");
 		var useMargin = !edge.Animated && look == "neo";
@@ -1616,7 +1630,8 @@ internal sealed class FlowchartDagre
 			var font = new FlowchartFont(_measure.Font.Measurer, _measure.Font.Family, FlowchartElk.TerminalFontSize) { Checkpoint = _measure.Font.Checkpoint };
 			var box = _measure.Text(text, FlowchartLabelType.String, double.PositiveInfinity, _measure.EdgeHtmlLabels, font);
 			var (x, y) = (edge.X, edge.Y);
-			if (edge.TerminalLabelCenters?.TryGetValue(key, out var center) == true)
+			var centers = edge.TerminalLabelCenters;
+			if (centers is not null && centers.TryGetValue(key, out var center))
 			{
 				(x, y) = (center.X, center.Y);
 			}
@@ -1674,7 +1689,7 @@ internal sealed class FlowchartDagre
 				span[i] = char.IsAsciiLetterOrDigit(text[i]) ? text[i] : '_';
 			}
 		});
-		var marker = new ColoredMarker(markerId, markerId + "_" + id, paint, EdgeMarkers.FindArrowType(arrowType)?.Fill == true);
+		var marker = new ColoredMarker(markerId, markerId + "_" + id, paint, EdgeMarkers.FindArrowType(arrowType) is { Fill: true });
 		colored.Add(marker);
 		return marker.Id;
 	}
