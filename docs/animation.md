@@ -1807,6 +1807,9 @@ output plays the animation with CSS. `RenderedSvg` is a struct, so a diagram tha
   element's elements, by the element's id, or a run of elements no track touches, by the id `static:<n>`.
 - `Manifest`, a JSON document.
 
+The root of the base and of each layer has a `width` and `height` equal to its `viewBox`'s width and height, as every
+root of the attribute output has, so a player that paints in `viewBox` units over them draws at scale 1.
+
 `AnimatedSvg.WriteBundle` writes all three as one JSON document, the manifest with each layer's SVG inlined under
 `svgText`, for a host that gets one document over the wire.
 

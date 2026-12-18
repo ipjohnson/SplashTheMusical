@@ -226,13 +226,17 @@ internal sealed class CompactOutput
 	/// The value to write for the attribute <paramref name="name"/>: numbers rounded where it holds coordinates, lengths
 	/// or a transform, and each class name once. Otherwise <paramref name="value"/>.
 	/// </summary>
-	public ReadOnlySpan<char> Value(string name, ReadOnlySpan<char> value) =>
+	/// <param name="root">
+	/// Whether the attribute is the attribute output's root's, whose <c>width</c> and <c>height</c> are rounded as its
+	/// <c>viewBox</c> is, so they stay equal to it.
+	/// </param>
+	public ReadOnlySpan<char> Value(string name, ReadOnlySpan<char> value, bool root = false) =>
 		name == "class" ? Classes(value)
-		: RoundedAttributes.Contains(name) ? Round(value, name == "transform", DecimalsOf(name, value))
+		: RoundedAttributes.Contains(name) ? Round(value, name == "transform", DecimalsOf(name, value, root))
 		: value;
 
-	private static int DecimalsOf(string name, ReadOnlySpan<char> value) =>
-		name is "transform" or "viewBox" or "y" or "dy" ? PlacementDecimals
+	private static int DecimalsOf(string name, ReadOnlySpan<char> value, bool root) =>
+		name is "transform" or "viewBox" or "y" or "dy" || (root && name is "width" or "height") ? PlacementDecimals
 		: name == "d" && value.Contains(", ", StringComparison.Ordinal) ? RoughDecimals
 		: Decimals;
 
