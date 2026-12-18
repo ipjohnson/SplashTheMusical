@@ -30,10 +30,10 @@ public class SugiyamaCorpusTests
 	[Row("agentflow")]
 	public void EveryCaseLaysOutWithSugiyama(string type)
 	{
-		var builtIn = new Mermaid(new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited });
+		var builtIn = new Mermaid(new MermaidOptions { DagreForElk = true, SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited });
 		var engine = new CheckedSugiyama();
 		// A case's own layout key would choose another engine, so the site config locks it.
-		var sugiyama = new Mermaid(new MermaidOptions { SiteConfig = SugiyamaSite, LockedKeys = ["layout"], Limits = ResourceLimits.Default }, layoutEngines: [engine]);
+		var sugiyama = new Mermaid(new MermaidOptions { DagreForElk = true, SiteConfig = SugiyamaSite, LockedKeys = ["layout"], Limits = ResourceLimits.Default }, layoutEngines: [engine]);
 		var problems = new List<string>();
 		var drawn = 0;
 		foreach (var name in CorpusCheck.Cases(CorpusCheck.CorpusRoot).Where(n => n.StartsWith(type + "/", StringComparison.Ordinal)))

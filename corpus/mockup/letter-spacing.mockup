@@ -1,0 +1,27 @@
+mockup
+preset: none
+canvas: { width: 320 }
+style: |
+  :root { line-height: 1.4; gap: 8px; padding: 8px }
+  .wide { letter-spacing: 2px }
+  .tight { letter-spacing: -0.5px }
+  .label { font-size: 11px; font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase }
+  .center { text-align: center }
+  .right { text-align: right }
+  .row { flex-direction: row; gap: 8px; align-items: center }
+  .chip { padding: 2px 8px; background: #dddddd; letter-spacing: 1px }
+  .normal { letter-spacing: normal }
+  .cut { width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 1px }
+body:
+  - p.wide: Letters two pixels apart wrap where the wider words no longer fit the line.
+  - p.tight: Letters half a pixel closer than the font sets them, over two lines of text.
+  - p.label: Section label
+  - p.wide.center: Centred and spaced
+  - p.wide.right: Spaced at the right
+  - .row:
+      - .chip: Draft
+      - .chip: In review
+      - .chip.normal: Normal
+  - .wide:
+      - p: Inherited from its parent
+  - p.cut: A spaced text that the ellipsis cuts

@@ -97,6 +97,9 @@ public sealed class DiagramRenderContext
 	/// <summary>The engine the graph diagrams lay out <c>elk</c> and <c>elk.box</c> with, or null when the host gave none.</summary>
 	internal IElkLayoutEngine? ElkEngine => _layoutEngines is LayoutEngines engines ? engines.Elk : null;
 
+	/// <inheritdoc cref="MermaidOptions.DagreForElk"/>
+	internal bool DagreForElk => _layoutEngines is LayoutEngines { DagreForElk: true };
+
 	/// <summary>
 	/// The buffers the call rented from its <see cref="MermaidBufferPool"/>, or <c>null</c> when it has none, such as for
 	/// a context a host made. Nothing a layout returns may point into them.

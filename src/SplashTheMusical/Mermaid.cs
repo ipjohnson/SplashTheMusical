@@ -116,7 +116,7 @@ public sealed partial class Mermaid : IMermaid
 		_modules = byType.ToFrozenDictionary(StringComparer.Ordinal);
 		_textMeasurer = textMeasurer ?? TextMeasurer.Default;
 		_icons = icons ?? IconRegistry.Default;
-		_layoutEngines = new LayoutEngines(layoutEngines is null ? [] : [.. layoutEngines], elkEngine);
+		_layoutEngines = new LayoutEngines(layoutEngines is null ? [] : [.. layoutEngines], elkEngine, _options.DagreForElk);
 		_themes = themes ?? MermaidThemes.Default;
 		_siteConfig = WithLockedKeys(_options.SiteConfig, _options.LockedKeys);
 		var byName = new Dictionary<string, ResolvedLook>(StringComparer.Ordinal);

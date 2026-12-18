@@ -20,7 +20,7 @@ public class ClassDagreInputTests
 	/// <summary>The fewest cases whose graphs must equal mermaid.js's, so the comparison cannot pass by comparing nothing.</summary>
 	private const int MinimumSame = 300;
 
-	private static readonly Mermaid Stm = new(new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited });
+	private static readonly Mermaid Stm = new(new MermaidOptions { DagreForElk = true, SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited });
 
 	private static string ListPath => Path.Combine(CorpusCheck.RepositoryRoot, "tests", "SplashTheMusical.Conformance", "Fixtures", "class-dagre-inputs.txt");
 

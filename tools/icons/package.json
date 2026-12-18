@@ -1,0 +1,12 @@
+{
+  "name": "splashthemusical-icons",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Iconify icon sets that mise run icons cuts SplashTheMusical.IconPacks from",
+  "devDependencies": {
+    "@iconify-json/fa7-brands": "1.2.4",
+    "@iconify-json/fa7-solid": "1.2.5",
+    "@iconify-json/logos": "1.2.21",
+    "@iconify-json/material-symbols": "1.2.103"
+  }
+}

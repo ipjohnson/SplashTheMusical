@@ -1,7 +1,8 @@
 name: Release
 
 # Pushing a tag v<version> publishes the packages of that commit to nuget.org: SplashTheMusical, SplashTheMusical.Layout,
-# SplashTheMusical.Layout.Sugiyama and SplashTheMusical.Raster, all MIT, which tools/packages/pack.sh fails without. The tag must equal the Version of Directory.Build.props, such as v0.0.1-alpha,
+# SplashTheMusical.Layout.Sugiyama, SplashTheMusical.IconPacks and SplashTheMusical.Raster, with the licences
+# tools/packages/pack.sh fails without. The tag must equal the Version of Directory.Build.props, such as v0.0.1-alpha,
 # and its commit must be on main. nuget.org refuses a version it already has, so each release takes a new version.
 on:
   push:
@@ -75,7 +76,7 @@ jobs:
           NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
         run: |
           version=${GITHUB_REF_NAME#v}
-          for id in SplashTheMusical SplashTheMusical.Layout SplashTheMusical.Layout.Sugiyama SplashTheMusical.Raster; do
+          for id in SplashTheMusical SplashTheMusical.Layout SplashTheMusical.Layout.Sugiyama SplashTheMusical.IconPacks SplashTheMusical.Raster; do
             dotnet nuget push ".artifacts/package/$id.$version.nupkg" \
               --api-key "$NUGET_API_KEY" \
               --source https://api.nuget.org/v3/index.json

@@ -1,6 +1,7 @@
 // Upstream: packages/mermaid/src/rendering-util/render.ts
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
+using SplashTheMusical.Layout.Elk;
 
 namespace SplashTheMusical.Diagrams;
 
@@ -20,7 +21,8 @@ internal enum GraphLayoutEngine
 /// <summary>
 /// The engine for a diagram's <c>layout</c>, as <c>getRegisteredLayoutAlgorithm</c> picks a registered layout: a name
 /// a host's <see cref="ILayoutEngine"/> answers to goes to that engine, <c>elk</c> and <c>elk.box</c> to the layered
-/// engine and <c>dagre</c> to the dagre port. Every other name goes to the dagre port with a warning, which for a name mermaid.js
+/// engine when the host gave an <see cref="IElkLayoutEngine"/> and to DeathRattleDazzle when it did not, and <c>dagre</c>
+/// to the dagre port. Every other name goes to the dagre port with a warning, which for a name mermaid.js
 /// does not register is the warning mermaid.js logs.
 /// </summary>
 /// <param name="Warning">The warning the render reports, or null.</param>
@@ -59,15 +61,27 @@ internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, stri
 	}
 
 	/// <summary>
-	/// The host's engine that answers to <paramref name="layout"/>, or for <c>dread</c> without one,
-	/// <see cref="DreadLayoutEngine"/>, or null. The graph diagrams lay out with it when there is one, before the
-	/// built-in engines.
+	/// The host's engine that answers to <paramref name="layout"/>, or <see cref="DreadLayoutEngine"/> for <c>dread</c>
+	/// without one and for <c>elk</c> and <c>elk.box</c> without an <see cref="IElkLayoutEngine"/>, or null. The graph
+	/// diagrams lay out with it when there is one, before the built-in engines.
 	/// </summary>
 	public static ILayoutEngine? HostEngine(string? layout, DiagramRenderContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
-		return layout is null ? null : context.LayoutEngine(layout) ?? (layout == Dread ? DreadLayoutEngine.Instance : null);
+		if (layout is null)
+		{
+			return null;
+		}
+
+		return context.LayoutEngine(layout)
+			?? (layout == Dread || (layout is Elk or ElkBox && context.ElkEngine is null && !context.DagreForElk) ? DreadLayoutEngine.Instance : null);
 	}
+
+	/// <summary>
+	/// Whether <paramref name="host"/> is DeathRattleDazzle standing in for <c>elk</c>, so a graph it refuses goes to
+	/// the dagre port, which refuses it with mermaid.js's message.
+	/// </summary>
+	public static bool IsElkFallback(string? layout, ILayoutEngine host) => host == DreadLayoutEngine.Instance && layout != Dread;
 
 	/// <summary>The choice for <paramref name="layout"/> among the built-in engines.</summary>
 	public static GraphLayoutChoice For(string? layout, ElkConfig elk)

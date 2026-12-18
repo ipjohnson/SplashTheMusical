@@ -13,6 +13,8 @@ public class AnimationSvgsTests
 	/// <summary>The environment variable that names the folder <c>mise run same-picture-animation</c> writes to.</summary>
 	public const string FolderVariable = "STM_ANIMATION_SVG_DIR";
 
+	private static readonly Mermaid Stm = new(new MermaidOptions { DagreForElk = true });
+
 	private static readonly RenderOptions Refusing = new() { Animation = AnimationOptions.Default with { OnProblem = AnimationProblemMode.Refuse } };
 
 	private const string Flowchart = """
@@ -915,7 +917,7 @@ public class AnimationSvgsTests
 	{
 		foreach (var (name, source, options) in All())
 		{
-			var rendered = Mermaid.Default.Render(source, options);
+			var rendered = Stm.Render(source, options);
 			rendered.IsAnimated.Should().BeTrue(name);
 			rendered.Animation!.Animation.Steps.Count.Should().BeGreaterThan(0, name);
 			rendered.Svg.Should().Contain("class=\"stm-animation\"", $"{name} has no metadata element");
@@ -923,7 +925,7 @@ public class AnimationSvgsTests
 
 		foreach (var (name, look, source) in LookCases)
 		{
-			var svg = Mermaid.Default.Render(source, Refusing with { Look = look }).Svg;
+			var svg = Stm.Render(source, Refusing with { Look = look }).Svg;
 			svg.Should().Contain("class=\"stm-shadow\"", $"{name} has no shadow");
 			var everyShadowFirst = svg.Contains("class=\"stm-shadows\"", StringComparison.Ordinal);
 			everyShadowFirst.Should().Be(name.EndsWith("every-shadow-first", StringComparison.Ordinal), $"{name} writes its shadows in the other order");
@@ -947,7 +949,7 @@ public class AnimationSvgsTests
 		var files = 0;
 		foreach (var (name, source, options) in All())
 		{
-			var rendered = Mermaid.Default.Render(source, options);
+			var rendered = Stm.Render(source, options);
 			var animated = rendered.Animation!;
 			var animation = animated.Animation;
 			var caseFolder = Path.Combine(folder, name);

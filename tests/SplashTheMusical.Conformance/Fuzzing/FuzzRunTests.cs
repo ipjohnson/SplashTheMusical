@@ -139,7 +139,7 @@ public class FuzzRunTests
 		var root = CorpusCheck.RepositoryRoot;
 		var corpus = CorpusCheck.CorpusRoot;
 		var checkout = Environment.GetEnvironmentVariable(MermaidVariable) is { Length: > 0 } m ? m : null;
-		var stmProvider = new StmFactsProvider(new Mermaid(new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Default }));
+		var stmProvider = new StmFactsProvider(new Mermaid(new MermaidOptions { DagreForElk = true, SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Default }));
 		using var oracle = new OracleProcess(root, TimeSpan.FromSeconds(30));
 		var maxFinds = Environment.GetEnvironmentVariable(MaxFindsVariable) is { Length: > 0 } finds ? int.Parse(finds, CultureInfo.InvariantCulture) : 5;
 		var runner = new DifferentialRunner(DifferentialRunner.SupportedTypes(oracle), stmProvider.Facts) { MaxFinds = maxFinds };

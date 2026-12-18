@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using SplashTheMusical.IconPacks;
 using SplashTheMusical.Raster;
 using SplashTheMusical.Themes;
 
@@ -151,7 +152,8 @@ public static partial class StmCommand
 				Output = options.Attributes || options.Animated || options.Bundle || options.Png ? SvgOutput.Attributes : SvgOutput.Stylesheet,
 				Animation = new AnimationOptions { Ending = options.Ending },
 			},
-			modules: mockup ? [Mockup.Module] : null);
+			modules: mockup ? [Mockup.Module] : null,
+			icons: BundledIcons.Default);
 		var parsed = mermaid.TryParse(source, out var document, out var diagnostics);
 		var report = command == "parse" && !mockup ? stdout : stderr;
 		foreach (var diagnostic in diagnostics)
