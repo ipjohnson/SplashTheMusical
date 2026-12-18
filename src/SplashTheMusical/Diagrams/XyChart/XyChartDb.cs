@@ -58,7 +58,8 @@ internal sealed class XyChartDb
 						db.SetXAxisRange(range.Min, range.Max);
 					}
 
-					db.XAxis = db.XAxis with { Title = Trim(axis.Title) };
+					var titledX = db.XAxis with { Title = Trim(axis.Title) };
+					db.XAxis = titledX;
 					break;
 				case XyChartAxis axis:
 					if (axis.Range is { } yRange)
@@ -67,7 +68,8 @@ internal sealed class XyChartDb
 						db._hasSetYAxis = true;
 					}
 
-					db.YAxis = db.YAxis with { Title = Trim(axis.Title) };
+					var titledY = db.YAxis with { Title = Trim(axis.Title) };
+					db.YAxis = titledY;
 					break;
 				case XyChartPlot plot:
 					db.AddPlot(plot);

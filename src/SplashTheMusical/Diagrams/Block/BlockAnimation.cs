@@ -19,9 +19,9 @@ internal static class BlockAnimation
 		Walk(db.Blocks, null, 0);
 		foreach (var edge in db.Edges)
 		{
-			if (edge is { Id: { } id, Start: { } start, End: { } end } && drawn.Contains(start) && drawn.Contains(end))
+			if (edge is { Id: not null, Start: not null, End: not null } && drawn.Contains(edge.Start) && drawn.Contains(edge.End))
 			{
-				elements.Add(new ScopeElement(new AnimationElement(id, AnimationElementKind.Edge), null, edge.Label ?? "", start, end, []));
+				elements.Add(new ScopeElement(new AnimationElement(edge.Id, AnimationElementKind.Edge), null, edge.Label ?? "", edge.Start, edge.End, []));
 			}
 		}
 
@@ -68,10 +68,18 @@ internal static class BlockAnimation
 	/// The element as the drawing of <paramref name="layout"/> names it: an edge by its drawing's id, and a composite
 	/// block, which the drawing holds as a node, as a node when <paramref name="asNode"/> is set.
 	/// </summary>
-	public static AnimationElement Drawn(BlockLayout layout, AnimationElement element, bool asNode) => element.Kind switch
+	public static AnimationElement Drawn(BlockLayout layout, AnimationElement element, bool asNode)
 	{
-		AnimationElementKind.Edge => element with { Id = layout.EdgeIdPrefix + element.Id },
-		AnimationElementKind.Group when asNode => element with { Kind = AnimationElementKind.Node },
-		_ => element,
-	};
+		if (element.Kind == AnimationElementKind.Edge)
+		{
+			return element with { Id = layout.EdgeIdPrefix + element.Id };
+		}
+
+		if (element.Kind == AnimationElementKind.Group && asNode)
+		{
+			return element with { Kind = AnimationElementKind.Node };
+		}
+
+		return element;
+	}
 }

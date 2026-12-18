@@ -125,7 +125,7 @@ internal sealed class RequirementDb
 			foreach (var name in classNames)
 			{
 				node.Classes.Add(name);
-				if (_classLookup.GetValueOrDefault(name) is { Styles.Count: > 0 } styleClass)
+				if (_classLookup.GetValueOrDefault(name) is { } styleClass && styleClass.Styles.Count > 0)
 				{
 					node.CssStyles.AddRange(styleClass.Styles);
 				}

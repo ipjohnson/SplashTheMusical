@@ -305,65 +305,61 @@ internal ref struct MindmapLexer
 			case NodeCondition:
 				return NodeRule(rest, out matched);
 			case StringCondition:
-				if (rest.IsEmpty)
+				if (!rest.IsEmpty)
 				{
-					break;
+					if (rest[0] == '"')
+					{
+						Pop();
+						return Skip(1);
+					}
+
+					return Token(MindmapTokenKind.NodeDescription, NotAny(rest, '"'));
 				}
 
-				if (rest[0] == '"')
-				{
-					Pop();
-					return Skip(1);
-				}
-
-				return Token(MindmapTokenKind.NodeDescription, NotAny(rest, '"'));
+				break;
 			case MarkdownCondition:
-				if (rest.IsEmpty)
+				if (!rest.IsEmpty)
 				{
-					break;
-				}
+					if (rest[0] is not ('`' or '"'))
+					{
+						return Token(MindmapTokenKind.NodeDescription, rest.IndexOfAny('`', '"') is >= 0 and var end ? end : rest.Length);
+					}
 
-				if (rest[0] is not ('`' or '"'))
-				{
-					return Token(MindmapTokenKind.NodeDescription, rest.IndexOfAny('`', '"') is >= 0 and var end ? end : rest.Length);
-				}
-
-				if (rest.StartsWith("`\""))
-				{
-					Pop();
-					return Skip(2);
+					if (rest.StartsWith("`\""))
+					{
+						Pop();
+						return Skip(2);
+					}
 				}
 
 				break;
 			case IconCondition:
-				if (rest.IsEmpty)
+				if (!rest.IsEmpty)
 				{
-					break;
+					if (rest[0] == ')')
+					{
+						Pop();
+						return Skip(1);
+					}
+
+					return Token(MindmapTokenKind.Icon, NotAny(rest, ')'));
 				}
 
-				if (rest[0] == ')')
-				{
-					Pop();
-					return Skip(1);
-				}
-
-				return Token(MindmapTokenKind.Icon, NotAny(rest, ')'));
+				break;
 			case ClassCondition:
-				if (rest.IsEmpty)
+				if (!rest.IsEmpty)
 				{
-					break;
-				}
+					if (rest.IndexOfAny(LineEnds) is not 0 and var lineEnd)
+					{
+						Pop();
+						return Token(MindmapTokenKind.Class, lineEnd < 0 ? rest.Length : lineEnd);
+					}
 
-				if (rest.IndexOfAny(LineEnds) is not 0 and var lineEnd)
-				{
-					Pop();
-					return Token(MindmapTokenKind.Class, lineEnd < 0 ? rest.Length : lineEnd);
-				}
-
-				if (rest[0] == '\n')
-				{
-					Pop();
-					return Skip(1);
+					if (rest[0] == '\n')
+					{
+						Pop();
+						return Skip(1);
+					}
 				}
 
 				break;

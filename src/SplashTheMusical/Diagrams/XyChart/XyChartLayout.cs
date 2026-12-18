@@ -255,7 +255,8 @@ internal static class XyChartLayoutStep
 			{
 				if (shapes[i].Rects.Count > 0)
 				{
-					shapes[i] = shapes[i] with { DataLabels = DataLabels(shapes[i].Rects, labelData, chart.Horizontal, c.ShowDataLabelOutsideBar ?? false, theme.Get("dataLabelColor")) };
+					var labelled = shapes[i] with { DataLabels = DataLabels(shapes[i].Rects, labelData, chart.Horizontal, c.ShowDataLabelOutsideBar ?? false, theme.Get("dataLabelColor")) };
+					shapes[i] = labelled;
 				}
 			}
 		}
@@ -523,14 +524,17 @@ internal static class XyChartLayoutStep
 			_rect.Width = halfWidth * 2;
 		}
 
-		public IEnumerable<XyChartShape> Drawables()
+		public List<XyChartShape> Drawables()
 		{
+			var shapes = new List<XyChartShape>();
 			if (_show)
 			{
-				yield return XyChartShape.Of(
+				shapes.Add(XyChartShape.Of(
 					["chart-title"],
-					[new XyChartText(chart.Title, _rect.X + (_rect.Width / 2), _rect.Y + (_rect.Height / 2), color, chart.TitleFontSize, 0, "middle", "center")]);
+					[new XyChartText(chart.Title, _rect.X + (_rect.Width / 2), _rect.Y + (_rect.Height / 2), color, chart.TitleFontSize, 0, "middle", "center")]));
 			}
+
+			return shapes;
 		}
 	}
 
@@ -642,8 +646,9 @@ internal static class XyChartLayoutStep
 			_rect.Y = y;
 		}
 
-		public IEnumerable<XyChartShape> Drawables(XyChartDrawnAxis xAxis, XyChartDrawnAxis yAxis)
+		public List<XyChartShape> Drawables(XyChartDrawnAxis xAxis, XyChartDrawnAxis yAxis)
 		{
+			var drawn = new List<XyChartShape>();
 			var (bars, lines) = (0, 0);
 			for (var i = 0; i < chart.Plots.Count; i++)
 			{
@@ -654,7 +659,8 @@ internal static class XyChartLayoutStep
 					var owner = XyChartAnimation.LineId(lines++);
 					foreach (var shape in Line(plot, finalData, i))
 					{
-						yield return shape with { Owners = [owner] };
+						var owned = shape with { Owners = [owner] };
+						drawn.Add(owned);
 					}
 				}
 				else
@@ -674,16 +680,20 @@ internal static class XyChartLayoutStep
 						}
 					}
 
-					yield return shape with { Owners = owners };
+					var barShape = shape with { Owners = owners };
+					drawn.Add(barShape);
 				}
 			}
+
+			return drawn;
 		}
 
-		private IEnumerable<XyChartShape> Line(Plot plot, List<(double X, double Y)> finalData, int index)
+		private List<XyChartShape> Line(Plot plot, List<(double X, double Y)> finalData, int index)
 		{
+			var shapes = new List<XyChartShape>();
 			if (finalData.Count == 0)
 			{
-				yield break;
+				return shapes;
 			}
 
 			var points = new List<PathPoint>(finalData.Count);
@@ -699,7 +709,7 @@ internal static class XyChartLayoutStep
 			}
 
 			var d = CurveWriter.ToString(Curve.Linear, [.. points]);
-			yield return XyChartShape.Of(["plot", $"line-plot-{index}"], [new XyChartPath(d, null, plot.Color, 2, points)]);
+			shapes.Add(XyChartShape.Of(["plot", $"line-plot-{index}"], [new XyChartPath(d, null, plot.Color, 2, points)]));
 			if (plot.Data.PointLabels is { Count: > 0 } pointLabels)
 			{
 				var texts = new List<XyChartText>();
@@ -719,9 +729,11 @@ internal static class XyChartLayoutStep
 
 				if (texts.Count > 0)
 				{
-					yield return XyChartShape.Of(["plot", $"line-plot-{index}", "labels"], texts);
+					shapes.Add(XyChartShape.Of(["plot", $"line-plot-{index}", "labels"], texts));
 				}
 			}
+
+			return shapes;
 		}
 
 		private XyChartShape Bar(Plot plot, List<(double X, double Y)> finalData, XyChartDrawnAxis xAxis, int index)
@@ -742,13 +754,20 @@ internal static class XyChartLayoutStep
 	{
 		public string? Get(string name) => Text(applied?[name]) ?? Text(DefaultTheme?[name]);
 
-		private static string? Text(MermaidValue? value) =>
-			value?.Kind switch
+		private static string? Text(MermaidValue? value)
+		{
+			if (value is null)
+			{
+				return null;
+			}
+
+			return value.Kind switch
 			{
 				MermaidValueKind.String => value.String,
 				MermaidValueKind.Number => JsNumber.ToString(value.Number),
 				_ => null,
 			};
+		}
 	}
 }
 

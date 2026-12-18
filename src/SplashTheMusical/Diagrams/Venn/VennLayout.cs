@@ -151,8 +151,6 @@ internal readonly struct VennPath(IReadOnlyList<VennArc> arcs) : ISvgValue
 		return !text.Overflowed;
 	}
 
-	public override string ToString() => SvgText.Format(this);
-
 	private static void QuarterArc(ref SvgText text, double r, double x, double y)
 	{
 		text.Append(" A ");

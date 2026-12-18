@@ -107,13 +107,19 @@ internal ref struct BlockLexer
 	private const byte AccDescrMultiline = 13;
 
 	/// <summary>The starts of a node's brackets, in the grammar's order.</summary>
-	private static readonly string[] NodeStarts = ["-)", "(-", "))", ")", "(((", "((", "{{", "{", ">", "([", "(", "[[", "[|", "[(", ")))", "[\\", "[/", "["];
+	private static readonly string[] NodeStarts = BuildNodeStarts();
+
+	private static string[] BuildNodeStarts() => ["-)", "(-", "))", ")", "(((", "((", "{{", "{", ">", "([", "(", "[[", "[|", "[(", ")))", "[\\", "[/", "["];
 
 	/// <summary>The ends of a node's brackets, in the grammar's order.</summary>
-	private static readonly string[] NodeEnds = ["(((", ")))", "))", "}}", "}", "(-", "-)", "((", "]]", "(", "])", "\\]", "/]", ")]", ")", "]>", "]"];
+	private static readonly string[] NodeEnds = BuildNodeEnds();
+
+	private static string[] BuildNodeEnds() => ["(((", ")))", "))", "}}", "}", "(-", "-)", "((", "]]", "(", "])", "\\]", "/]", ")]", ")", "]>", "]"];
 
 	/// <summary>The words of the <c>ARROW_DIR</c> rules, in the grammar's order.</summary>
-	private static readonly string[] Directions = ["right", "left", "x", "y", "up", "down"];
+	private static readonly string[] Directions = BuildDirections();
+
+	private static string[] BuildDirections() => ["right", "left", "x", "y", "up", "down"];
 
 	private readonly ReadOnlySpan<char> _text;
 	private PooledList<byte> _conditions;

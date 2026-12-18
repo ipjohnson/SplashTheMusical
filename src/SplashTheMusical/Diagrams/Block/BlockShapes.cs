@@ -11,7 +11,9 @@ namespace SplashTheMusical.Diagrams.Block;
 /// </summary>
 internal static class BlockShapes
 {
-	private static readonly string[] DirectionOrder = ["right", "left", "up", "down"];
+	private static readonly string[] DirectionOrder = BuildDirectionOrder();
+
+	private static string[] BuildDirectionOrder() => ["right", "left", "up", "down"];
 
 	/// <summary>
 	/// <c>composite</c>: a rect of the label's size plus the padding, or of the node's own size once it is

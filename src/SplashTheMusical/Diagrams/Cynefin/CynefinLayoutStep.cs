@@ -175,17 +175,19 @@ internal static class CynefinLayoutStep
 	private static Dictionary<string, Rendering.Shapes.ShapeBounds> Extents(ITextMeasurer measurer, List<CynefinText> labels, FontSpec labelFont, List<CynefinText> subtitles, FontSpec subtitleFont)
 	{
 		var extents = new Dictionary<string, Rendering.Shapes.ShapeBounds>(StringComparer.Ordinal);
-		foreach (var (texts, font) in (ReadOnlySpan<(List<CynefinText>, FontSpec)>)[(labels, labelFont), (subtitles, subtitleFont)])
-		{
-			foreach (var text in texts)
-			{
-				var width = measurer.Measure(text.Text, font).Width;
-				var box = new Rendering.Shapes.ShapeBounds(text.X - (width / 2), text.Y - (font.Size / 2), text.X + (width / 2), text.Y + (font.Size / 2));
-				extents[text.Owner!] = extents.TryGetValue(text.Owner!, out var known) ? known.Union(box) : box;
-			}
-		}
-
+		AddExtents(extents, measurer, labels, labelFont);
+		AddExtents(extents, measurer, subtitles, subtitleFont);
 		return extents;
+	}
+
+	private static void AddExtents(Dictionary<string, Rendering.Shapes.ShapeBounds> extents, ITextMeasurer measurer, List<CynefinText> texts, FontSpec font)
+	{
+		foreach (var text in texts)
+		{
+			var width = measurer.Measure(text.Text, font).Width;
+			var box = new Rendering.Shapes.ShapeBounds(text.X - (width / 2), text.Y - (font.Size / 2), text.X + (width / 2), text.Y + (font.Size / 2));
+			extents[text.Owner!] = extents.TryGetValue(text.Owner!, out var known) ? known.Union(box) : box;
+		}
 	}
 
 	/// <summary>

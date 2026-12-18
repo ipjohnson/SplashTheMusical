@@ -34,7 +34,7 @@ internal static class MindmapStyles
 		var theme = config.Theme;
 		var look = config.Look;
 		var html = config.HtmlLabels ?? true;
-		var redux = theme?.Contains("redux", StringComparison.Ordinal) == true;
+		var redux = theme is not null && theme.Contains("redux", StringComparison.Ordinal);
 		var reduxOnly = theme is "redux" or "redux-dark";
 		var limit = Option("THEME_COLOR_LIMIT") is { Kind: MermaidValueKind.Number } count ? (int)Math.Min(count.Number, 1000) : 0;
 

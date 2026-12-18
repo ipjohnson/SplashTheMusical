@@ -108,7 +108,7 @@ internal sealed class GitData
 					commit.Kind,
 					tags[seq],
 					merge is null ? null : db.BranchName(db.Commits[db.Resolve(commit.OtherParent)].Branch),
-					merge?.Type)
+					merge is null ? null : merge.Type)
 				{
 					Seq = seq,
 					DrawnId = DrawnId(commit.Id, ref db),

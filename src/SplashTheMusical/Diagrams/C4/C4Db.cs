@@ -314,7 +314,9 @@ internal sealed class C4Db
 		AssignAttribute(rel, "link", At(args, 7));
 	}
 
-	private static readonly string[] ElementStyleFields =
+	private static readonly string[] ElementStyleFields = BuildElementStyleFields();
+
+	private static string[] BuildElementStyleFields() =>
 		["bgColor", "fontColor", "borderColor", "shadowing", "shape", "sprite", "techn", "legendText", "legendSprite"];
 
 	/// <summary>
@@ -400,12 +402,21 @@ internal sealed class C4Db
 		}
 	}
 
-	private static double ParseInt(C4Value? value) => value switch
+	private static double ParseInt(C4Value? value)
 	{
-		null => double.NaN,
-		{ Argument: { } argument } => JsParseInt(argument.Value),
-		{ } v => JsParseInt(v.Text ?? ""),
-	};
+		if (value is null)
+		{
+			return double.NaN;
+		}
+
+		var given = value.Value;
+		if (given.Argument is not null)
+		{
+			return JsParseInt(given.Argument.Value);
+		}
+
+		return JsParseInt(given.Text ?? "");
+	}
 
 	/// <summary>
 	/// A text field of a positional slot: <c>{ text: value }</c>, or, for a named argument, the field it names, wrapped
@@ -571,7 +582,19 @@ internal readonly record struct C4Value(string? Str, C4Argument? Argument, doubl
 		: Argument is not null ? "[object Object]" : IsNumber ? JsNumber.ToString(Num) : Str ?? "undefined";
 
 	/// <summary>The <c>text</c> of <c>{ text }</c> as JavaScript's <c>String</c> gives it, or <c>null</c> when the value is not wrapped.</summary>
-	public string? WrappedText => Wrapped ? (this with { Wrapped = false }).Text : null;
+	public string? WrappedText
+	{
+		get
+		{
+			if (!Wrapped)
+			{
+				return null;
+			}
+
+			var unwrapped = this with { Wrapped = false };
+			return unwrapped.Text;
+		}
+	}
 
 	/// <summary>JavaScript's <c>===</c> on two fields, either <c>undefined</c>.</summary>
 	public static bool Same(C4Value? a, C4Value? b)

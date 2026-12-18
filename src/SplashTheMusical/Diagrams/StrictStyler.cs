@@ -8,7 +8,9 @@ namespace SplashTheMusical.Diagrams;
 internal sealed class StrictStyler
 {
 	/// <summary>The config keys a diagram cannot set, dropped at every depth as a locked key is.</summary>
-	internal static readonly string[] ConfigKeys = ["theme", "themeVariables", "themeCSS", "look", "fontFamily"];
+	internal static readonly string[] ConfigKeys = BuildConfigKeys();
+
+	private static string[] BuildConfigKeys() => ["theme", "themeVariables", "themeCSS", "look", "fontFamily"];
 
 	private readonly StrictStyling _policy;
 	private readonly ICollection<MermaidDiagnostic>? _diagnostics;

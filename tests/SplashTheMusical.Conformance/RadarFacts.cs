@@ -3,6 +3,7 @@ using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Radar;
 using SplashTheMusical.Layout.Paths;
+using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
 using SplashTheMusical.Text;
 
@@ -119,7 +120,7 @@ internal static class RadarFacts
 			Rect? path = null;
 			if (layout.Graticule == RadarGraticule.Circle && layout.Curves.FirstOrDefault(c => c.Index == i) is { Points: not null } drawn)
 			{
-				var bounds = PathBounds.Measure(new RadarCurvePath(drawn.Points, layout.CurveTension).ToString());
+				var bounds = PathBounds.Measure(SvgText.Format(new RadarCurvePath(drawn.Points, layout.CurveTension)));
 				path = bounds.IsEmpty ? null : new Rect(cx + bounds.MinX, cy + bounds.MinY, cx + bounds.MaxX, cy + bounds.MaxY);
 			}
 

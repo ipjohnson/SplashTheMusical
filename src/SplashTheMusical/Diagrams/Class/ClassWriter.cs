@@ -230,7 +230,7 @@ internal static class ClassWriter
 				break;
 			case ClassInteractionKind.ClickCall:
 				if (interaction.Target.Length == 0 || ClassLexer.IsSpace(interaction.Target[0]) || interaction.Target.Contains('(', StringComparison.Ordinal)
-					|| interaction.Arguments?.Contains(')', StringComparison.Ordinal) == true)
+					|| (interaction.Arguments is not null && interaction.Arguments.Contains(')', StringComparison.Ordinal)))
 				{
 					throw new ArgumentException($"The callback {interaction.Target} of {interaction.ClassName} cannot be written after call.", nameof(interaction));
 				}

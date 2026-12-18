@@ -320,8 +320,10 @@ internal static class C4Renderer
 			Paint(svg, "stroke", shape.Stroke);
 		}
 
-		foreach (var (name, value) in element.Attributes ?? [])
+		foreach (var attribute in element.Attributes ?? [])
 		{
+			var name = attribute.Key;
+			var value = attribute.Value;
 			if ((SvgValues.WriterAttributes.Contains(name) || SvgValues.IsDataOrAriaName(name)) && SvgValues.IsAllowedValue(name, value))
 			{
 				svg.WriteAttribute(name, value);

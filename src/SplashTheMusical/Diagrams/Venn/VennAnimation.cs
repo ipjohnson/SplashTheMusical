@@ -58,7 +58,7 @@ internal static class VennAnimation
 			var picked = new List<ScopeElement>();
 			foreach (var (set, setSize) in sizes)
 			{
-				if (setSize == size)
+				if (size.HasValue && setSize == size.Value)
 				{
 					picked.Add(set);
 				}
@@ -132,10 +132,14 @@ internal static class VennAnimation
 				continue;
 			}
 
-			if (!area.Written && unions.Find(u => Within(area.Sets, u.Sets)) is { Position: { } with })
+			if (!area.Written)
 			{
-				with.Add(element);
-				continue;
+				var union = unions.Find(u => Within(area.Sets, u.Sets));
+				if (union.Position is not null)
+				{
+					union.Position.Add(element);
+					continue;
+				}
 			}
 
 			List<ScopeElement> position = [element];
@@ -196,7 +200,7 @@ internal static class VennAnimation
 			return new ShapeBounds(circle.X - circle.Radius, circle.Y - circle.Radius, circle.X + circle.Radius, circle.Y + circle.Radius);
 		}
 
-		if (PathSampler.Read(area.Path.ToString()) is not { TotalLength: > 0 } sampler)
+		if (PathSampler.Read(Rendering.SvgText.Format(area.Path)) is not { TotalLength: > 0 } sampler)
 		{
 			return null;
 		}
@@ -221,8 +225,9 @@ internal static class VennAnimation
 	/// The areas venn.js draws, in its order: the db's subsets, then the overlaps it adds for unions of three sets or
 	/// more, without those that name a set of size 0. <paramref name="Written"/> is whether a statement gives the area.
 	/// </summary>
-	private static IEnumerable<(IReadOnlyList<string> Sets, string? Label, double Size, bool Written)> Drawn(VennDocument document)
+	private static List<(IReadOnlyList<string> Sets, string? Label, double Size, bool Written)> Drawn(VennDocument document)
 	{
+		var drawn = new List<(IReadOnlyList<string> Sets, string? Label, double Size, bool Written)>();
 		var sets = VennLayoutStep.RenderSets(document);
 		var removed = VennLayoutStep.Removed(sets);
 		for (var i = 0; i < sets.Count; i++)
@@ -230,9 +235,11 @@ internal static class VennAnimation
 			var set = sets[i];
 			if (!VennLayoutStep.NamesAny(set.Sets, removed))
 			{
-				yield return (set.Sets, string.IsNullOrEmpty(set.Label) ? null : set.Label.Trim(), set.Size, i < document.Subsets.Count);
+				drawn.Add((set.Sets, string.IsNullOrEmpty(set.Label) ? null : set.Label.Trim(), set.Size, i < document.Subsets.Count));
 			}
 		}
+
+		return drawn;
 	}
 
 	/// <summary>Whether each of <paramref name="sets"/> is one of <paramref name="union"/>.</summary>
