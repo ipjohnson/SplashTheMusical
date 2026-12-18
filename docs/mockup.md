@@ -5,8 +5,8 @@ the renderer and the rollout each get a design of their own.
 
 A prototype of the first part is built, and the rest is not. `Mockup.Default` reads `body`, `style`, `preset`,
 `canvas` and `states`, and draws the tags `div`, `p`, `h1` to `h6`, `button`, `input`, `select`, `textarea`, `img`,
-`icon`, `hr`, `header`, `nav`, `main`, `section`, `aside`, `footer`, `article`, `label`, `span`, `a`, `strong`, `em`
-and `small` with flex layout, positioned boxes, text and paint, in the presets `wireframe`, `clean` and `none`. An element's `in`
+`icon`, `hr`, `table`, `tr`, `th`, `td`, `header`, `nav`, `main`, `section`, `aside`, `footer`, `article`, `label`,
+`span`, `a`, `strong`, `em` and `small` with flex layout, table layout, positioned boxes, text and paint, in the presets `wireframe`, `clean` and `none`. An element's `in`
 and `RenderOptions.State` are built, and the animation's `state` action is not. A part of this design that is not
 built yet is a problem with the code `NotBuilt`, so a source never draws without it. `stm render` reads a file named `.mockup`. `Mermaid.Write` writes a mockup
 back in [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints. The type is marked
@@ -471,10 +471,15 @@ A `table` holds `tr` rows, and a `tr` holds `th` and `td` cells. A cell holds te
   text wraps when the table is narrower than its widest content.
 - **Rows.** A row is as tall as its tallest cell. `vertical-align` places a cell's content in it.
 - **Spans.** `colspan` spans columns. `rowspan` is a problem.
-- **Borders.** A cell's borders are drawn as written, with no space between cells. `border-collapse` is a problem,
-  so a ruled table is a bottom border on each cell.
-- **Problems.** A percentage width beside an automatic one, a table inside a cell of an automatic column, and a
-  `tr`, `th` or `td` outside its parent.
+- **Borders.** A cell's borders are drawn as written, with no space between cells. `border-collapse` and
+  `border-spacing` are problems, so a ruled table is a bottom border on each cell. A row draws no border and has no
+  padding, and a row and a cell have no margin, so each of those is a problem too.
+- **Defaults.** A `th` is bold under every preset. `wireframe` and `clean` give each cell a padding and a bottom
+  border, and a `th` the surface's background or the muted colour.
+- **Problems.** A percentage width beside a column with no width, a percentage width on a cell that spans columns,
+  a table inside a cell of an automatic column, and a `tr`, `th` or `td` outside its parent. A column is automatic
+  when the table's layout is automatic and no cell gives the column a width. The parser finds a tag outside its
+  parent. The others depend on the cascade, so the render finds them, as it finds a `var()` that is not set.
 
 ## Presets
 

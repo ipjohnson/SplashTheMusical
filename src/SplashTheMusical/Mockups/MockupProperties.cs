@@ -11,7 +11,7 @@ namespace SplashTheMusical.Mockups;
 /// </summary>
 internal static class MockupProperties
 {
-	private static readonly string[] NotBuilt = ["table-layout", "vertical-align"];
+	private static readonly string[] NotBuilt = [];
 
 	private static readonly string[] Sides = ["top", "right", "bottom", "left"];
 
@@ -64,8 +64,8 @@ internal static class MockupProperties
 			"A box is a flex container: use display: flex, or a table.",
 		"float" or "clear" => "A box is a flex container: use flex-direction: row and justify-content.",
 		"transition" or "animation" or "transform" => "A mockup moves only through its front matter's animation block.",
-		"border-collapse" => "A cell's borders are drawn as written, so a ruled table is a bottom border on each cell.",
-		_ => "The properties are those of docs/mockup.md: flex, size, space, paint and text.",
+		"border-collapse" or "border-spacing" => "A cell's borders are drawn as written with no space between cells, so a ruled table is a bottom border on each cell, such as 'td { border-bottom: 1px solid #ccc }'.",
+		_ => "The properties are those of docs/mockup.md: flex, size, space, position, paint, text and table.",
 	};
 
 	/// <summary>
@@ -360,6 +360,21 @@ internal static class MockupProperties
 			case "text-transform":
 				expected = one is "none" or "uppercase" ? null : "text-transform is none or uppercase.";
 				style.Uppercase = one == "uppercase";
+				return true;
+			case "table-layout":
+				expected = one is "auto" or "fixed" ? null : "table-layout is auto or fixed.";
+				style.FixedLayout = one == "fixed";
+				return true;
+			case "vertical-align":
+				PwtVerticalAlign? verticalAlign = one switch
+				{
+					"top" => PwtVerticalAlign.Top,
+					"middle" => PwtVerticalAlign.Middle,
+					"bottom" => PwtVerticalAlign.Bottom,
+					_ => null,
+				};
+				expected = verticalAlign is null ? "vertical-align is top, middle or bottom, and places what a cell holds in its row." : null;
+				style.VerticalAlign = verticalAlign ?? style.VerticalAlign;
 				return true;
 			case "text-decoration":
 				MockupDecoration? decoration = one switch

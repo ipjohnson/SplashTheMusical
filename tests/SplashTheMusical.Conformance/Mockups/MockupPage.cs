@@ -18,6 +18,11 @@ namespace SplashTheMusical.Conformance.Mockups;
 /// icon, because a mockup's has nothing inside.
 /// </para>
 /// <para>
+/// A table, a row and a cell are the browser's <c>display: table</c>, <c>table-row</c> and <c>table-cell</c>, with no
+/// space between cells and a cell's content in the middle. The page's script takes out the <c>tbody</c> the HTML
+/// parser puts around the rows, so a row's parent is its table, as in the mockup.
+/// </para>
+/// <para>
 /// A page is the mockup in one state: the canvas has the state's class, and a rule hides each element whose
 /// <c>in</c> leaves the state out. The canvas is the <c>html</c> element, which <c>:root</c> selects. The page's script moves the elements out of
 /// <c>body</c> to it and removes <c>head</c> and <c>body</c>, so an element's place among its siblings and its parent
@@ -38,12 +43,15 @@ internal static class MockupPage
 
 	private const string Reset = """
 		:where(html, body, div, p, h1, h2, h3, h4, h5, h6, button, hr, input, select, textarea, img, icon, header, nav, main,
-			section, aside, footer, article, label, span, a, strong, em, small) {
+			section, aside, footer, article, label, span, a, strong, em, small, table, tr, th, td) {
 			display: flex; flex-direction: column; box-sizing: border-box; margin: 0; padding: 0;
 			border: medium none currentColor; border-radius: 0; background: transparent; overflow: visible;
 			color: inherit; font: inherit; text-align: inherit; text-transform: inherit; letter-spacing: inherit;
 			appearance: none; resize: none;
 		}
+		:where(table) { display: table; border-collapse: separate; border-spacing: 0 }
+		:where(tr) { display: table-row }
+		:where(th, td) { display: table-cell; vertical-align: middle }
 		::placeholder { color: currentColor; opacity: 0.5 }
 		mockup-text { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 		""";
@@ -53,6 +61,7 @@ internal static class MockupPage
 		const sheet = new CSSStyleSheet();
 		sheet.replaceSync([...document.querySelectorAll('style')].map(s => s.textContent).join('\n'));
 		document.adoptedStyleSheets = [sheet];
+		for (const section of [...document.querySelectorAll('tbody')]) section.replaceWith(...section.childNodes);
 		const root = document.documentElement;
 		for (const child of [...document.body.children]) if (child.tagName !== 'SCRIPT') root.appendChild(child);
 		document.head.remove();
@@ -133,6 +142,7 @@ internal static class MockupPage
 			html.Append(" style=\"").Append(WebUtility.HtmlEncode(style)).Append('"');
 		}
 
+		Attribute(html, "colspan", element.ColumnSpan?.ToString(System.Globalization.CultureInfo.InvariantCulture));
 		Attribute(html, "type", element.Type);
 		Attribute(html, "value", element.Tag == "input" ? element.Value : null);
 		Attribute(html, "placeholder", element.Placeholder);
