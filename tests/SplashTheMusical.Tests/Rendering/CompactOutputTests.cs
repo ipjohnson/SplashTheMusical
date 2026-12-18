@@ -142,7 +142,7 @@ public class CompactOutputTests
 	[VerifyTest]
 	public void WritesOneDocumentAfterAnother()
 	{
-		var buffer = new ArrayBufferWriter<byte>();
+		var buffer = new PooledBufferWriter();
 		var writer = new SvgWriter(buffer, SvgOutput.Stylesheet, compact: true);
 		for (var i = 0; i < 2; i++)
 		{
@@ -337,7 +337,7 @@ public class CompactOutputTests
 
 	private static string WriteCompact(Action<SvgWriter> write)
 	{
-		var buffer = new ArrayBufferWriter<byte>();
+		var buffer = new PooledBufferWriter();
 		var writer = new SvgWriter(buffer, SvgOutput.Stylesheet, compact: true);
 		write(writer);
 		writer.IsComplete.Should().BeTrue();

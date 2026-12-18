@@ -24,8 +24,12 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 		return MockupParser.Parse(source, new MockupParseContext(context.BodyStart, context.Limits, context.Checkpoint, context.DiagnosticList));
 	}
 
-	public override void Write(MockupDocument document, StringBuilder output) =>
-		throw new NotSupportedException("STM does not write a mockup as text yet.");
+	public override void Write(MockupDocument document, StringBuilder output)
+	{
+		ArgumentNullException.ThrowIfNull(document);
+		ArgumentNullException.ThrowIfNull(output);
+		MockupWriter.Write(document, output);
+	}
 
 	public override MockupLayout Layout(MockupDocument document, DiagramRenderContext context)
 	{

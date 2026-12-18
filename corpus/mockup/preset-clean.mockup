@@ -1,0 +1,66 @@
+mockup
+preset: clean
+canvas: { width: 640 }
+states: [Screen, Dialog]
+style: |
+  .content { align-items: stretch; gap: 0 }
+  .sidebar { width: 150px }
+  main { flex: 1; padding: 16px; gap: 12px }
+  .cols { flex-direction: row; gap: 12px; align-items: flex-start }
+  .cols > div { flex: 1 }
+  .dialog { width: 300px }
+body:
+  - .window:
+      - .toolbar:
+          - .avatar: AK
+          - h3: Plans
+          - .spacer:
+          - button: Cancel
+          - button.primary: Save
+          - button.danger: Delete
+      - .row.content:
+          - .sidebar:
+              - .item.selected: Overview
+              - .item: Activity
+              - .item.disabled: Archive
+          - main:
+              - .tabs:
+                  - .tab.selected: Plans
+                  - .tab: Reviews
+                  - .tab: Settings
+              - .cols:
+                  - .panel:
+                      - h3: A panel
+                      - p.muted: Secondary text in a panel.
+                      - .row:
+                          - .chip: chip
+                          - .badge: badge
+                          - .badge.ok: ok
+                  - .card:
+                      - h3: A card
+                      - p.ok: All checks pass.
+                      - p.warn: One check is slow.
+                      - p.fail: One check fails.
+                      - p.info: One check is new.
+              - .list:
+                  - .item.selected: Ship the editor
+                  - .item:
+                      - span: Delete version 1
+                      - .grow:
+                      - .badge.warn: slow
+                  - .item.disabled: Write the release notes
+                  - .item:
+                      - span: Tell the team
+                      - .grow:
+                      - .badge.fail: failed
+                      - .badge.info: new
+  - .overlay:
+      in: Dialog
+      children:
+        - .dialog:
+            - h3: New plan
+            - p: A plan needs a name before its first step can run.
+            - .row:
+                - .grow:
+                - button: Cancel
+                - button.primary: Create

@@ -1,4 +1,5 @@
 using SplashTheMusical.Cli;
+using SplashTheMusical.Conformance;
 
 namespace SplashTheMusical.Tests.Mockups;
 
@@ -29,12 +30,36 @@ public class MockupCliTests
 	}
 
 	[VerifyTest]
+	public void ParsePrintsTheSourceInItsCanonicalForm()
+	{
+		var (code, stdout, stderr) = Run(
+			"plans.mockup",
+			"mockup\ncanvas: {width: 720}\nstyle: |\n  .a { gap: 4px }\nbody:\n  - div.a:\n    - h1: 'Due: tomorrow'\n  - input: {placeholder: Name}\n",
+			"parse");
+
+		code.Should().Be(0);
+		stderr.Should().BeEmpty();
+		LineAssert.Equal(
+			stdout.Split('\n'),
+			"mockup",
+			"body:",
+			"  - .a:",
+			"      - h1: \"Due: tomorrow\"",
+			"  - input: { placeholder: Name }",
+			"style: |",
+			"  .a { gap: 4px }",
+			"canvas: { width: 720 }",
+			"");
+	}
+
+	[VerifyTest]
 	public void ParsePrintsEachProblemWithItsPlace()
 	{
-		var (code, stdout, _) = Run("bad.mockup", "mockup\nstyle: |\n  .a { float: left }\nbody:\n  - detials: x\n", "parse");
+		var (code, stdout, stderr) = Run("bad.mockup", "mockup\nstyle: |\n  .a { float: left }\nbody:\n  - detials: x\n", "parse");
 
 		code.Should().Be(1);
-		stdout.Split('\n').Should().Equal(
+		stdout.Should().BeEmpty();
+		stderr.Split('\n').Should().Equal(
 			["3:8: error UnknownProperty: 'float' is not supported. A box is a flex container: use flex-direction: row and justify-content.",
 			"5:5: error UnknownTag: 'detials' is not a tag. The tags are div, p, h1, h2, h3, h4, h5, h6, button, input, select, textarea, img, icon, hr, table, tr, th, td, header, nav, main, section, aside, footer, article, label, span, a, strong, em, small, ul, ol and li.",
 			""]);

@@ -5,7 +5,7 @@ namespace SplashTheMusical.Tests.Generation;
 /// <summary>
 /// The random half of section 7's oracle round trip: <c>mise run oracle-roundtrip</c> runs this with
 /// <see cref="FolderVariable"/> set, and it writes <see cref="Count"/> random documents of each generator of
-/// <see cref="DocumentGenerators"/> to <c>&lt;folder&gt;/random/&lt;generator&gt;</c>. The oracle must accept every
+/// <see cref="DocumentGenerators"/> that mermaid.js reads to <c>&lt;folder&gt;/random/&lt;generator&gt;</c>. The oracle must accept every
 /// one, which <c>OracleRoundTripTests</c> in the conformance project checks. Otherwise it writes nothing.
 /// </summary>
 /// <remarks>
@@ -41,7 +41,7 @@ public class OracleSampleTests
 			Directory.Delete(random, recursive: true);
 		}
 
-		foreach (var generator in DocumentGenerators.All)
+		foreach (var generator in DocumentGenerators.All.Where(g => g.MermaidJsReads))
 		{
 			var target = Directory.CreateDirectory(Path.Combine(random, generator.Name)).FullName;
 			var texts = Texts(generator, seed);
@@ -88,7 +88,7 @@ public class OracleSampleTests
 		var texts = new List<string>(Count);
 		for (var i = 0; i < Count; i++)
 		{
-			texts.Add(Mermaid.Default.Write(generator.Documents.Generate(pcg, null, out _)));
+			texts.Add(RoundTripPropertyTests.Mermaid.Write(generator.Documents.Generate(pcg, null, out _)));
 		}
 
 		return texts;

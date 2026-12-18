@@ -51,7 +51,8 @@ internal static class GraphDrawing
 		Func<ElkGraph, ElkResult>? elk)
 	{
 		var config = context.Config;
-		if (elk is null && GraphLayoutChoice.HostEngine(config.Layout, context) is { } host)
+		if (elk is null && GraphLayoutChoice.HostEngine(config.Layout, context) is { } host
+			&& !(GraphLayoutChoice.IsElkFallback(config.Layout, host) && EdgeClimbsParentCycle(nodes, edges)))
 		{
 			try
 			{

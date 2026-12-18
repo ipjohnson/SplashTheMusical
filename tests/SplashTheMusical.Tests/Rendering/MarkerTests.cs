@@ -205,7 +205,7 @@ public class MarkerTests
 	[VerifyTest]
 	public void MarkerMidThrows()
 	{
-		var writer = new SvgWriter(new System.Buffers.ArrayBufferWriter<byte>(), SvgOutput.Attributes);
+		var writer = new SvgWriter(new PooledBufferWriter(), SvgOutput.Attributes);
 		writer.StartElement("svg");
 		writer.StartElement("path");
 

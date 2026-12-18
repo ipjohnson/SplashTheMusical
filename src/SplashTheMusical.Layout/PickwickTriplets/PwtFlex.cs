@@ -117,7 +117,9 @@ internal static class PwtFlex
 				greatest[i] = Length(item.MaxHeightUnit, item.MaxHeightValue, innerHeight, definite, Unbounded);
 			}
 
+			// A size is a border box's, and its content box is never below 0, so a basis of 0 is the item's padding and border.
 			var frame = row ? item.FrameWidth : item.FrameHeight;
+			baseSize[i] = Math.Max(baseSize[i], frame);
 			least[i] = Math.Max(least[i], frame);
 			target[i] = Clamp(baseSize[i], least[i], greatest[i]);
 		}

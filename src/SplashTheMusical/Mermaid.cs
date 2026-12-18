@@ -116,7 +116,7 @@ public sealed partial class Mermaid : IMermaid
 		_modules = byType.ToFrozenDictionary(StringComparer.Ordinal);
 		_textMeasurer = textMeasurer ?? TextMeasurer.Default;
 		_icons = icons ?? IconRegistry.Default;
-		_layoutEngines = new LayoutEngines(layoutEngines is null ? [] : [.. layoutEngines], elkEngine);
+		_layoutEngines = new LayoutEngines(layoutEngines is null ? [] : [.. layoutEngines], elkEngine, _options.DagreForElk);
 		_themes = themes ?? MermaidThemes.Default;
 		_siteConfig = WithLockedKeys(_options.SiteConfig, _options.LockedKeys);
 		var byName = new Dictionary<string, ResolvedLook>(StringComparer.Ordinal);
@@ -293,11 +293,17 @@ public sealed partial class Mermaid : IMermaid
 		CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(utf8Destination);
-		var counter = new CountingBufferWriter(utf8Destination);
 		var limits = options?.Limits ?? _options.Limits;
 		var scratch = _bufferPool.Rent();
-		Draw(document, counter, options, limits, Checkpoint.Start(limits, cancellationToken), scratch);
-		ResourceGuard.OutputLength(counter.Written, limits);
+		var sink = scratch.Sink as BufferWriterSink ?? new BufferWriterSink();
+		scratch.Sink = sink;
+		sink.Start(utf8Destination);
+		scratch.Output.Sink = sink;
+		Draw(document, scratch.Output, options, limits, Checkpoint.Start(limits, cancellationToken), scratch);
+		scratch.Output.Flush();
+		scratch.Output.Sink = null;
+		ResourceGuard.OutputLength(sink.Written, limits);
+		sink.Release();
 		_bufferPool.Return(scratch);
 	}
 
@@ -506,7 +512,7 @@ public sealed partial class Mermaid : IMermaid
 	/// recording of its animated elements. The render is then in the attribute output, without
 	/// <see cref="Looks.LookOptions.CompactOutput"/>.
 	/// </param>
-	private void Draw(MermaidDocument document, IBufferWriter<byte> output, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint, RenderScratch scratch, AnimatedCapture? capture = null)
+	private void Draw(MermaidDocument document, PooledBufferWriter output, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint, RenderScratch scratch, AnimatedCapture? capture = null)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		var module = ModuleFor(document);
@@ -893,18 +899,26 @@ public sealed partial class Mermaid : IMermaid
 		public override string DiagramType => "";
 	}
 
-	private sealed class CountingBufferWriter(IBufferWriter<byte> inner) : IBufferWriter<byte>
+	// Writes the render's buffer to an IBufferWriter each time it is full and at the end, and counts the bytes. A
+	// RenderScratch keeps one for the next render.
+	private sealed class BufferWriterSink : BufferSink
 	{
+		private IBufferWriter<byte>? _destination;
+
 		public long Written { get; private set; }
 
-		public void Advance(int count)
+		public void Start(IBufferWriter<byte> destination)
 		{
-			inner.Advance(count);
-			Written += count;
+			_destination = destination;
+			Written = 0;
 		}
 
-		public Memory<byte> GetMemory(int sizeHint = 0) => inner.GetMemory(sizeHint);
+		public void Release() => _destination = null;
 
-		public Span<byte> GetSpan(int sizeHint = 0) => inner.GetSpan(sizeHint);
+		public override void Write(byte[] bytes, int count)
+		{
+			_destination!.Write(bytes.AsSpan(0, count));
+			Written += count;
+		}
 	}
 }

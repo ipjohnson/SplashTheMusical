@@ -17,7 +17,7 @@ public class StylesheetTests
 {
 	private const string SvgId = "styles";
 
-	private static readonly Mermaid Stm = new(new MermaidOptions { SiteConfig = Site(), Limits = ResourceLimits.Unlimited });
+	private static readonly Mermaid Stm = new(new MermaidOptions { DagreForElk = true, SiteConfig = Site(), Limits = ResourceLimits.Unlimited });
 
 	/// <summary>
 	/// A quadrant chart has no rules of its own, so its stylesheet is the shared rules alone. A flowchart's adds

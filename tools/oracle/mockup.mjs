@@ -49,14 +49,18 @@ function boxes() {
 		line(path, tag, element.getBoundingClientRect())
 		// A control, an img and an icon hold nothing in a mockup: a select's option and a textarea's value are the page's.
 		if (['input', 'select', 'textarea', 'img', 'icon'].includes(tag)) return
-		for (const node of element.childNodes) {
-			if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue
+		// The page wraps a text that an ellipsis cuts in a mockup-text block, whose text is its element's.
+		for (const child of element.childNodes) {
+			const node = child.nodeName === 'MOCKUP-TEXT' ? child.firstChild : child
+			if (!node || node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue
 			const range = document.createRange()
 			range.selectNodeContents(node)
 			for (const rect of range.getClientRects()) line(path, '#text', rect)
 		}
 		let index = 0
-		for (const child of element.children) walk(child, `${path === '/' ? '' : path}/${index++}`)
+		for (const child of element.children) {
+			if (child.tagName !== 'MOCKUP-TEXT') walk(child, `${path === '/' ? '' : path}/${index++}`)
+		}
 	}
 	walk(document.documentElement, '/')
 	return lines

@@ -23,15 +23,13 @@ internal static class EntityCodes
 			return text.ToString();
 		}
 
-		char[]? rented = null;
-		var buffer = text.Length <= StackLimit ? stackalloc char[StackLimit] : (rented = ArrayPool<char>.Shared.Rent(text.Length));
-		var result = buffer[..Decode(text, buffer)].ToString();
-		if (rented is not null)
+		Span<char> buffer = stackalloc char[StackLimit];
+		if (text.Length > StackLimit)
 		{
-			ArrayPool<char>.Shared.Return(rented);
+			buffer = new char[text.Length];
 		}
 
-		return result;
+		return buffer[..Decode(text, buffer)].ToString();
 	}
 
 	/// <summary>Decodes into <paramref name="destination"/>, which is at least as long as <paramref name="text"/>.</summary>

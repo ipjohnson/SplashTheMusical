@@ -35,7 +35,7 @@ internal static class ElkInputComparer
 	/// <summary>The types whose modules build the ELK input.</summary>
 	public static readonly string[] Types = ["flowchart", "state", "class", "er", "requirement", "agentflow", "usecase"];
 
-	private static readonly Mermaid Stm = new(new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited });
+	private static readonly Mermaid Stm = new(new MermaidOptions { DagreForElk = true, SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited });
 
 	/// <summary>The outcome of every recording of the <see cref="Types"/> but the hand-drawn ones, in ordinal order of the files.</summary>
 	public static List<ElkInputOutcome> Run(string corpus)

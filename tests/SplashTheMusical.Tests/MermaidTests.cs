@@ -34,6 +34,47 @@ public class MermaidTests
 	}
 
 	[VerifyTest]
+	public void RenderingToABufferAddsToWhatItHolds()
+	{
+		var buffer = new ArrayBufferWriter<byte>();
+		buffer.Write("<!-- -->"u8);
+		var document = Mermaid.Default.Parse("info");
+
+		Mermaid.Default.RenderSvg(document, buffer);
+
+		Encoding.UTF8.GetString(buffer.WrittenSpan).Should().Be("<!-- -->" + Mermaid.Default.RenderSvg(document));
+	}
+
+	[VerifyTest]
+	public void RenderingToABufferOverTheOutputLimitThrows()
+	{
+		var document = Mermaid.Default.Parse("info");
+		var limits = ResourceLimits.Default with { MaxOutputLength = 100 };
+
+		var thrown = Throws<MermaidResourceLimitException>(() =>
+			Mermaid.Default.RenderSvg(document, new ArrayBufferWriter<byte>(), new RenderOptions { Limits = limits }));
+
+		thrown.LimitName.Should().Be(nameof(ResourceLimits.MaxOutputLength));
+	}
+
+	[VerifyTest]
+	public void ARenderToABufferDoesNotHoldTheWholeSvgInTheScratch()
+	{
+		var pool = new MermaidBufferPool(maxRetained: 1);
+		var mermaid = new Mermaid(bufferPool: pool);
+		var document = mermaid.Parse("graph TD\n" + string.Join('\n', Enumerable.Range(0, 40).Select(i => $"A{i} --> A{i + 1}")));
+		var buffer = new ArrayBufferWriter<byte>();
+
+		mermaid.RenderSvg(document, buffer);
+
+		var scratch = pool.Rent();
+		scratch.Output.Capacity.Should().BeLessThan(buffer.WrittenCount / 2);
+		scratch.Output.Sink.Should().BeNull();
+		pool.Return(scratch);
+		Encoding.UTF8.GetString(buffer.WrittenSpan).Should().Be(mermaid.RenderSvg(document));
+	}
+
+	[VerifyTest]
 	public void AnAddedModuleAndAReplacedMeasurerAreUsed()
 	{
 		var measurer = new FixedMeasurer(123);

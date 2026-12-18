@@ -1,0 +1,48 @@
+mockup
+preset: none
+canvas: { width: 360 }
+style: |
+  :root { line-height: 1.4; padding: 12px; gap: 12px }
+  .row { flex-direction: row; gap: 12px; align-items: flex-start }
+  .box { width: 96px; height: 56px; padding: 8px; background: #dddddd }
+  .one { border-radius: 12px }
+  .two { border-radius: 16px 4px }
+  .three { border-radius: 20px 8px 2px }
+  .four { border-radius: 0 12px 24px 6px }
+  .half { border-radius: 50% }
+  .pill { width: 140px; border-radius: 28px }
+  .ellipse { border-radius: 40% 10% }
+  .big { border-radius: 60px 0 0 0 }
+  .corner { border-top-left-radius: 18px; border-bottom-right-radius: 18px }
+  .tab { border-radius: 10px 10px 0 0; border-bottom: 3px solid #3366cc }
+  .accent { border-radius: 8px; border-left: 6px solid #cc3333 }
+  .callout { border: 1px solid #888888; border-left: 6px solid #3366cc; border-radius: 10px }
+  .sides { border-style: solid; border-width: 2px 4px 6px 8px; border-color: #cc3333 #33aa33 #3366cc #888888; border-radius: 14px }
+  .dashed { border-radius: 12px; border-bottom: 2px dashed #555555; border-top: 2px solid #555555 }
+  .shadow { border-radius: 4px 16px; box-shadow: 3px 4px rgba(0, 0, 0, 0.3) }
+  .clip { border-radius: 0 0 20px 20px; border: 4px solid #888888; overflow: hidden; padding: 0 }
+  .clip .fill { height: 80px; background: #3366cc }
+body:
+  - .row:
+      - .box.one: one
+      - .box.two: two
+      - .box.three: three
+  - .row:
+      - .box.four: four
+      - .box.half: 50%
+      - .box.ellipse: 40% 10%
+  - .row:
+      - .box.pill: a pill
+      - .box.big: too big
+  - .row:
+      - .box.corner: two corners
+      - .box.tab: a tab
+      - .box.accent: an accent
+  - .row:
+      - .box.callout: a callout
+      - .box.sides: four sides
+      - .box.dashed: dashed
+  - .row:
+      - .box.shadow: a shadow
+      - .box.clip:
+          - .fill:

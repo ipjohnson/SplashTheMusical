@@ -1,8 +1,3 @@
-using System.Buffers;
-using System.Globalization;
-using System.Text;
-using System.Text.Json;
-
 namespace SplashTheMusical.Parsing;
 
 /// <summary>
@@ -10,7 +5,7 @@ namespace SplashTheMusical.Parsing;
 /// <c>packages/mermaid/src/utils.ts</c>. Its pattern is
 /// <c>%%{\s*(?:(\w+)\s*:|(\w+))\s*(?:(\w+)|((?:(?!}%%).|\r?\n)*))?\s*(?:}%%)?</c>. One word after the colon is kept as a
 /// string. Anything else up to <c>}%%</c> has every <c>'</c> replaced with <c>"</c> and is parsed as JSON, here with
-/// <see cref="Utf8JsonReader"/>. The closing <c>}%%</c> is optional, as in the pattern.
+/// <see cref="DirectiveJson"/>. The closing <c>}%%</c> is optional, as in the pattern.
 /// </summary>
 internal static class DirectiveReader
 {
@@ -62,7 +57,7 @@ internal static class DirectiveReader
 			var close = source[argumentsStart..].IndexOf(Close, StringComparison.Ordinal);
 			end = close < 0 ? source.Length : argumentsStart + close;
 			var json = source[argumentsStart..end].Trim();
-			if (!json.IsEmpty && !TryParseJson(json, limits, line, column, out arguments, out var error))
+			if (!json.IsEmpty && !DirectiveJson.TryRead(json, limits.MaxRecursionDepth, line, column, out arguments, out var error))
 			{
 				diagnostics.Add(new MermaidDiagnostic(
 					DiagnosticSeverity.Warning,
@@ -145,88 +140,5 @@ internal static class DirectiveReader
 		}
 
 		return i;
-	}
-
-	private static bool TryParseJson(
-		ReadOnlySpan<char> json,
-		ResourceLimits limits,
-		int line,
-		int column,
-		out MermaidValue? value,
-		out string? error)
-	{
-		var rented = ArrayPool<byte>.Shared.Rent(Encoding.UTF8.GetMaxByteCount(json.Length));
-		try
-		{
-			var utf8 = rented.AsSpan(0, Encoding.UTF8.GetBytes(json, rented));
-			utf8.Replace((byte)'\'', (byte)'"');
-			var maxDepth = limits.MaxRecursionDepth;
-			var reader = new Utf8JsonReader(utf8, new JsonReaderOptions { MaxDepth = maxDepth == int.MaxValue ? maxDepth : maxDepth + 1 });
-			reader.Read();
-			value = ReadValue(ref reader, 0, maxDepth, line, column);
-
-			// Content after the value throws here.
-			reader.Read();
-			error = null;
-			return true;
-		}
-		catch (Exception exception) when (exception is JsonException or InvalidOperationException)
-		{
-			value = null;
-			error = exception.Message;
-			return false;
-		}
-		finally
-		{
-			ArrayPool<byte>.Shared.Return(rented);
-		}
-	}
-
-	private static MermaidValue ReadValue(ref Utf8JsonReader reader, int depth, int maxDepth, int line, int column)
-	{
-		switch (reader.TokenType)
-		{
-			case JsonTokenType.StartObject:
-				Enter(depth + 1, maxDepth, line, column);
-				var entries = new OrderedDictionary<string, MermaidValue>();
-				while (reader.Read() && reader.TokenType != JsonTokenType.EndObject)
-				{
-					var key = reader.GetString()!;
-					reader.Read();
-					entries[key] = ReadValue(ref reader, depth + 1, maxDepth, line, column);
-				}
-
-				return MermaidValue.FromEntries(entries);
-			case JsonTokenType.StartArray:
-				Enter(depth + 1, maxDepth, line, column);
-				var items = new List<MermaidValue>();
-				while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
-				{
-					items.Add(ReadValue(ref reader, depth + 1, maxDepth, line, column));
-				}
-
-				return MermaidValue.FromItems(items);
-			case JsonTokenType.String:
-				return MermaidValue.FromString(reader.GetString()!);
-			case JsonTokenType.Number:
-				return MermaidValue.FromNumber(
-					reader.TryGetDouble(out var number)
-						? number
-						: double.Parse(reader.ValueSpan, NumberStyles.Float, CultureInfo.InvariantCulture));
-			case JsonTokenType.True:
-				return MermaidValue.True;
-			case JsonTokenType.False:
-				return MermaidValue.False;
-			default:
-				return MermaidValue.Null;
-		}
-	}
-
-	private static void Enter(int depth, int maxDepth, int line, int column)
-	{
-		if (depth > maxDepth)
-		{
-			throw new MermaidResourceLimitException(nameof(ResourceLimits.MaxRecursionDepth), depth, maxDepth, line, column);
-		}
 	}
 }

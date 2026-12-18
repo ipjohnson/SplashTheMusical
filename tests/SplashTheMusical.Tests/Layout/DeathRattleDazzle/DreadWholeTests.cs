@@ -357,7 +357,7 @@ public class DreadWholeTests
 	}
 
 	private static readonly string Clean =
-		"node overlaps 0, traces through nodes 0, traces on one line 0, slanted segments 0, ends off border 0, label hits 0, "
+		"node overlaps 0, traces through nodes 0, traces on one line 0, slanted segments 0, ends off border 0, label hits 0, labels on markers 0, "
 		+ "nodes outside frames 0, foreign nodes in frames 0, frame overlaps 0, crowded frames 0, traces through frames 0, empty frames off size 0";
 
 	/// <summary>The frame faults of the gate but a trace through a frame.</summary>
