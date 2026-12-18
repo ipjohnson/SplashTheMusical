@@ -12,6 +12,7 @@ select	Chromium's native select, with no chevron and its text at the top	#887
 # Pages of mostly text. Chromium's glyphs on macOS have about 1.5 times as many pixels darker than mid-grey as
 # SplashTheMusical.Raster's on Linux.
 ellipsis	text lighter than Chromium's on macOS	#888
+em-rem	text lighter than Chromium's on macOS	#888
 line-height-normal	text lighter than Chromium's on macOS, and italic text drawn upright	#888
 row-grow	text lighter than Chromium's on macOS	#888
 sizes	text lighter than Chromium's on macOS	#888

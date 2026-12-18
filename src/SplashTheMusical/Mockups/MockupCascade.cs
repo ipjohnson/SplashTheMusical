@@ -124,14 +124,23 @@ internal sealed class MockupCascade
 		_matches.Sort(static (a, b) => a.Specificity != b.Specificity ? a.Specificity.CompareTo(b.Specificity) : a.Order.CompareTo(b.Order));
 		var style = node.Style;
 		var copied = false;
-		for (var pass = 0; pass < 2; pass++)
+
+		// The custom properties first, then font-size, which an em of every other property is of.
+		for (var pass = 0; pass < 3; pass++)
 		{
+			if (pass == 2 && node.Parent is null)
+			{
+				// A rem in the canvas's own font-size is of the initial 16px, and in every other property of the canvas's font size.
+				style.RootFontSize = style.FontSize;
+			}
+
 			var custom = pass == 0;
 			for (var i = 0; i <= _matches.Count; i++)
 			{
 				foreach (var declaration in i < _matches.Count ? _matches[i].Rule.Declarations : own)
 				{
-					if (declaration.Property.StartsWith("--", StringComparison.Ordinal) != custom)
+					if (declaration.Property.StartsWith("--", StringComparison.Ordinal) != custom
+						|| (!custom && (declaration.Property == "font-size") != (pass == 1)))
 					{
 						continue;
 					}

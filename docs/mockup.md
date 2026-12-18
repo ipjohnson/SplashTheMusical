@@ -9,9 +9,9 @@ A prototype of the first part is built, and the rest is not. `Mockup.Default` re
 `span`, `a`, `strong`, `em` and `small` with flex layout, table layout, positioned boxes, text and paint, in the
 presets `wireframe`, `clean` and `none`. An element's `in` and `RenderOptions.State` are built, and the animation's
 `state` action is not. A part of this design that is not built yet is a problem with the code `NotBuilt`, so a
-source never draws without it. Of what decision 26 added, `ul`, `ol`, `li`, `code`, the familiar CSS, the
-approximated properties and runs of text are not built, and the code still refuses them with the problems it gave
-before. `stm render` reads a file named `.mockup`. `Mermaid.Write` writes a mockup back in
+source never draws without it. Of what decision 26 added, the familiar CSS is built: `display: block`, `inline-flex`
+and `inline-block`, `em` and `rem`, auto margins and simple grids. `ul`, `ol`, `li`, `code`, the approximated
+properties and runs of text are not built, and the code still refuses them with the problems it gave before. `stm render` reads a file named `.mockup`. `Mermaid.Write` writes a mockup back in
 [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints. The type is marked
 experimental, and its syntax and API may change.
 
@@ -557,8 +557,8 @@ labels and fields, and nothing more of CSS's grid.
   list beside others.
 - **Widths.** The fixed tracks take their width and the gaps take theirs. The `fr` tracks share the rest in
   proportion. An `fr` track is never narrower than the narrowest its items can be, as CSS's `1fr` is
-  `minmax(auto, 1fr)`. The engine's design says how an item that spans several `fr` tracks sets their minimum, held
-  to Chromium.
+  `minmax(auto, 1fr)`. An item that spans several tracks, one of them `fr`, adds only its own `width` or `min-width`
+  to their minimum, because CSS gives such an item an automatic minimum width of 0, and Chromium sizes it so.
 - **Placement.** The children fill the cells in order, row by row. `grid-column: span n` gives an item n columns, and
   `grid-column: 1 / -1` gives it every column. An item that does not fit in the rest of its row starts the next row,
   and the cells it leaves are empty, as CSS's placement leaves them.
@@ -1069,7 +1069,8 @@ The engine's code is named PickwickTriplets. It is the folder `src/SplashTheMusi
 `DeathRattleDazzle`, and its classes start with `Pwt`, such as `PwtBox`, `PwtFlex` and `PwtTable`, as that engine's
 start with `Dread`. A source still writes `mockup`.
 
-- **It implements CSS's flex layout algorithm and the table rules above**, and nothing else of CSS layout.
+- **It implements CSS's flex layout algorithm, the table rules and the simple grids above**, and nothing else of CSS
+  layout.
 - **Its oracle is Chromium.** Each corpus case is the same tree and styles as an HTML page, and the comparison is of
   boxes within a tolerance and of rasters, as L3 and L4 are for the Mermaid types.
 - **The pages use the oracle's bundled font**, Liberation Sans in `tools/oracle/fonts`, whose widths STM's table has
