@@ -31,6 +31,11 @@
       "minItems": 4,
       "items": false
     },
+    "fontFamily": {
+      "description": "The one font family every text of the base and the layers names, which STM measured the labels with: SvgOutput.FontFamily of the render, Liberation Sans by default. A host draws the labels in this family, or in a font with its metrics.",
+      "type": "string",
+      "minLength": 1
+    },
     "duration": { "$ref": "#/$defs/duration" },
     "autoplay": { "$ref": "#/$defs/autoplay" },
     "loop": { "$ref": "#/$defs/loop" },
@@ -105,7 +110,7 @@
     "ending": ["endings"],
     "endings": ["ending"]
   },
-  "required": ["version", "viewBox", "duration", "autoplay", "loop", "hold", "intro", "steps", "names", "layers", "tracks"],
+  "required": ["version", "viewBox", "fontFamily", "duration", "autoplay", "loop", "hold", "intro", "steps", "names", "layers", "tracks"],
   "additionalProperties": false,
   "oneOf": [
     {

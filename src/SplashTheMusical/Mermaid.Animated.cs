@@ -116,7 +116,7 @@ public sealed partial class Mermaid
 		}
 
 		checkpoint.Check();
-		var layered = new LayeredDocument(bytes, capture.Recording!, animation, (options?.Animation ?? _options.Animation).Autoplay, ScopeOf(ModuleFor(document), document), checkpoint, plays, capture.States, capture.Messages, capture.Attention?.View);
+		var layered = new LayeredDocument(bytes, capture.Recording!, capture.FontFamily!, animation, (options?.Animation ?? _options.Animation).Autoplay, ScopeOf(ModuleFor(document), document), checkpoint, plays, capture.States, capture.Messages, capture.Attention?.View);
 		var @base = layered.PartSvg(layered.Parts[0]);
 		long total = @base.Length;
 		var layers = new List<AnimatedLayer>(layered.Parts.Count - 1);
@@ -210,5 +210,8 @@ public sealed partial class Mermaid
 		public AttentionDrawing? Attention { get; set; }
 
 		public LayerRecording? Recording { get; set; }
+
+		/// <summary>The <see cref="SvgOutput.FontFamily"/> the still names on each <c>text</c> and measures its labels with.</summary>
+		public string? FontFamily { get; set; }
 	}
 }
