@@ -1,0 +1,19 @@
+# The pages of corpus/mockup whose committed picture score in picture-scores.txt is under MockupPictureTests.Threshold,
+# 0.95, each with its cause and its issue. A line is the page, a tab, the cause, a tab and the issue as #<number>.
+# MockupPictureTests fails on a page under 0.95 this file does not name, and on a page it names that scores 0.95 or more.
+#
+# MockupPage draws these with Chromium's own img and controls, and draws no icon, where docs/mockup.md designs a
+# crossed placeholder, the preset's controls and the registry's icon.
+icon	the page draws no icon	#887
+img	Chromium draws a broken image where the design draws a crossed placeholder with its alt centred	#887
+input	Chromium's native check box and radio, where the design draws a tick and a ring	#887
+select	Chromium's native select, with no chevron and its text at the top	#887
+#
+# Pages of mostly text. Chromium's glyphs on macOS have about 1.5 times as many pixels darker than mid-grey as
+# SplashTheMusical.Raster's on Linux.
+ellipsis	text lighter than Chromium's on macOS	#888
+line-height-normal	text lighter than Chromium's on macOS, and italic text drawn upright	#888
+row-grow	text lighter than Chromium's on macOS	#888
+sizes	text lighter than Chromium's on macOS	#888
+space	text lighter than Chromium's on macOS	#888
+text-breaks	text lighter than Chromium's on macOS	#888

@@ -1,3 +1,5 @@
+using SplashTheMusical.Animations;
+
 namespace SplashTheMusical.Rendering;
 
 /// <summary>
@@ -44,6 +46,62 @@ internal sealed class ResolvedAttributes(CssDocument document)
 		return false;
 	}
 
+	/// <summary>The four numbers of <c>viewBox</c>, or <c>null</c> when it is missing or holds fewer than four.</summary>
+	public (double X, double Y, double Width, double Height)? ViewBox()
+	{
+		if (!TryGet("viewBox", out var box))
+		{
+			return null;
+		}
+
+		Span<double> numbers = stackalloc double[4];
+		var at = 0;
+		for (var count = 0; count < 4; count++)
+		{
+			SkipSeparators(box, ref at);
+			if (!Affine.TryNumber(box, ref at, out numbers[count]))
+			{
+				return null;
+			}
+		}
+
+		return (numbers[0], numbers[1], numbers[2], numbers[3]);
+	}
+
+	/// <summary>
+	/// Replaces <c>width</c> and <c>height</c> with the width and height of <c>viewBox</c>, in the characters the view box
+	/// is written in, and adds either before the view box when it is missing. Does nothing without a view box of four
+	/// numbers whose width and height are not negative.
+	/// </summary>
+	public void SizeToViewBox()
+	{
+		var index = IndexOf("viewBox");
+		if (index < 0)
+		{
+			return;
+		}
+
+		var (_, start, length) = _items[index];
+		var box = document.Span(start, length);
+		var at = 0;
+		Span<int> starts = stackalloc int[4];
+		Span<int> ends = stackalloc int[4];
+		for (var count = 0; count < 4; count++)
+		{
+			SkipSeparators(box, ref at);
+			starts[count] = at;
+			if (!Affine.TryNumber(box, ref at, out var number) || (count >= 2 && number < 0))
+			{
+				return;
+			}
+
+			ends[count] = at;
+		}
+
+		Set("width", start + starts[2], ends[2] - starts[2]);
+		Set("height", start + starts[3], ends[3] - starts[3]);
+	}
+
 	/// <summary>Removes each attribute named <paramref name="first"/>, <paramref name="second"/> or <paramref name="third"/>.</summary>
 	public void Remove(string first, string second, string third)
 	{
@@ -53,6 +111,41 @@ internal sealed class ResolvedAttributes(CssDocument document)
 			{
 				_items.RemoveAt(i);
 			}
+		}
+	}
+
+	private int IndexOf(string name)
+	{
+		for (var i = 0; i < _items.Count; i++)
+		{
+			if (string.Equals(_items[i].Name, name, StringComparison.Ordinal))
+			{
+				return i;
+			}
+		}
+
+		return -1;
+	}
+
+	// Gives name the value at start, in its place when the element has it and otherwise before the viewBox.
+	private void Set(string name, int start, int length)
+	{
+		var index = IndexOf(name);
+		if (index >= 0)
+		{
+			_items[index] = (name, start, length);
+		}
+		else
+		{
+			_items.Insert(IndexOf("viewBox"), (name, start, length));
+		}
+	}
+
+	private static void SkipSeparators(ReadOnlySpan<char> text, ref int at)
+	{
+		while (at < text.Length && (char.IsWhiteSpace(text[at]) || text[at] == ','))
+		{
+			at++;
 		}
 	}
 }
