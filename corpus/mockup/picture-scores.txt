@@ -3,6 +3,7 @@ align	0.9696	0.3305
 badge-roles	0.9743	0.9072
 column-stack	0.9769	0.9470
 ellipsis	0.9380	0.7034
+hand-drawn	0.8871	0.2060
 hidden	0.9932	0.9270
 icon	0.9297	0.5290
 img	0.8608	0.3050
