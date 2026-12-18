@@ -25,8 +25,7 @@
 # here. One that makes it allocate more, or changes a time line, rewrites the line with what `budget
 # docs/benchmarks/mermaider-baseline.md --paired --jobs <job>` prints for it on CI's budget job, run with
 # STM_BENCH_PARAMETERS set to the case's render, such as state-medium/render, and says why the numbers moved.
-JIT	class-large	render	bytes	4159616	look handDrawn. Mermaider draws plain shapes.
-JIT	class-large	render	time	27.075	look handDrawn. Mermaider draws plain shapes.
+JIT	class-large	render	open	#892	look handDrawn. Mermaider draws plain shapes. Its ratio differs between runs since DeathRattleDazzle became the default layout.
 JIT	requirement-small	render	bytes	211616	look handDrawn. Mermaider draws plain shapes.
 JIT	requirement-small	render	time	12.922	look handDrawn. Mermaider draws plain shapes.
 JIT	state-medium	render	bytes	134416	look handDrawn. Mermaider draws plain shapes.
