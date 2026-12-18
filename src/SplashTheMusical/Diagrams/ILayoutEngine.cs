@@ -159,6 +159,12 @@ public sealed class LayoutEdge
 	/// <summary>Whether STM draws no line for the edge, such as for a flowchart's <c>~~~</c>.</summary>
 	public bool Invisible { get; init; }
 
+	/// <summary>How far along the route, back from the source, the marker STM draws at the source reaches, or 0.</summary>
+	internal double SourceMarker { get; init; }
+
+	/// <summary>How far along the route, back from the target, the marker STM draws at the target reaches, or 0.</summary>
+	internal double TargetMarker { get; init; }
+
 	/// <summary>The edge's labels: its centre label first, and labels at its head and tail, such as a class relation's multiplicity.</summary>
 	public List<LayoutLabel> Labels { get; init; } = [];
 

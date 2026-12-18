@@ -209,7 +209,7 @@ A file has three parts, in Mermaid's order:
 
 | Front matter key | Meaning |
 |---|---|
-| `title` | The picture's title, as for every type |
+| `title` | The picture's title, as for every type. It is drawn centred over the canvas in 18 px text of the canvas's font and colour, in a band 32 px tall above it |
 | `config` | The config keys every type takes, such as `layout`, `fontFamily` and `themeVariables`. `layout` is `mockup` when it is left out, and no other value is accepted for this type |
 | `animation` | The animation block of [docs/animation.md](animation.md), with the additions under [Animation](#animation) |
 
@@ -345,12 +345,18 @@ and is the warning `UnknownIcon` with the element's line.
 The body is read in a mode of `YamlReader` that keeps every plain scalar as its text, where the front matter's mode
 resolves it with `ResolvePlain`. So `null` and `~` are texts too, and only a key with no value is an empty element.
 The parser reads the numbers and the booleans it expects, such as `canvas.width`, `colspan` and `checked`, from
-their text. Four cases need quotes, and each is a problem with the fix when it is left unquoted:
+their text. Four cases need quotes:
 
 - A text with `: ` in it, such as `"Due: tomorrow"`, or that ends in `:`.
 - A text with ` #` in it, because YAML starts a comment there.
 - A text that starts with one of `[ ] { } * & ! | > % @` or a backtick, or with `- `, `? ` or a quote.
 - A text that is empty, written `""`.
+
+The first and the third, left unquoted, are a problem that names the text and gives it quoted, such as `The text
+'Due: tomorrow' has ': ' in it, which YAML reads as a key and its value, so it needs quotes. Write "Due: tomorrow".`
+A value that starts with `[` or `{` and closes at its end is the list or the mapping it looks like. The other two are
+not problems: YAML reads ` #` and what follows as a comment, which a source may write after any value, and an
+element with nothing after its key is empty.
 
 ### The canonical form
 
@@ -408,8 +414,8 @@ alone makes a box a row.
 | Space | `padding` and `margin`, with their four sides | Pixels, one to four values. Margins do not collapse |
 | Position | `position`, `top`, `right`, `bottom`, `left`, `z-index` | `position` is `static`, `relative` or `absolute`. An offset is pixels or a percentage |
 | Clip and hide | `overflow`, `visibility` | `visible` or `hidden` |
-| Paint | `background`, `background-color`, `opacity`, `border` with its sides and its `-width`, `-style` and `-color`, `border-radius`, `box-shadow` | A colour. A border's style is `solid`, `dashed`, `dotted` or `none`. A radius is pixels or a percentage. A shadow is an x offset, a y offset and a colour, with no blur |
-| Text | `color`, `font-family`, `font-size`, `font-weight`, `font-style`, `line-height`, `text-align`, `white-space`, `text-overflow`, `text-transform`, `text-decoration`, `letter-spacing` | `white-space` is `normal` or `nowrap`. `text-overflow` is `clip` or `ellipsis`. `text-transform` is `none` or `uppercase`. `text-decoration` is `none`, `underline` or `line-through` |
+| Paint | `background`, `background-color`, `opacity`, `border` with its sides and its `-width`, `-style` and `-color`, `border-radius` and the four corners' `border-top-left-radius` to `border-bottom-left-radius`, `box-shadow` | A colour. A border's style is `solid`, `dashed`, `dotted` or `none`. A radius is pixels or a percentage, and `border-radius` takes one to four of them for the corners from the top left, as `padding` takes its sides. A percentage is of the width across and of the height down. A shadow is an x offset, a y offset and a colour, with no blur |
+| Text | `color`, `font-family`, `font-size`, `font-weight`, `font-style`, `line-height`, `text-align`, `white-space`, `text-overflow`, `text-transform`, `text-decoration`, `letter-spacing` | `white-space` is `normal` or `nowrap`. `text-overflow` is `clip` or `ellipsis`. `text-transform` is `none` or `uppercase`. `text-decoration` is `none`, `underline` or `line-through`. `letter-spacing` is `normal` or pixels, which may be below 0 |
 | Table | `table-layout`, `vertical-align` | `auto` or `fixed`, and `top`, `middle` or `bottom` on a cell |
 
 - **Lengths** are `px`, and `0` needs no unit. Percentages are of the parent, where the table allows them. `em`,
@@ -419,6 +425,17 @@ alone makes a box a row.
   measured from the table, so a family without one is a problem that lists the families.
 - **A shadow has no blur**, because flutter_svg draws no `filter`. It is drawn as a look's shadow is, as a copy of the
   outline under the box.
+- **An ellipsis needs three properties** on the element that holds the text: `text-overflow: ellipsis`,
+  `overflow: hidden` and `white-space: nowrap`. The text is then at most as wide as the element's content box, and an
+  ellipsis ends it there. A browser draws no ellipsis on the text of a flex container, so the corpus's page wraps such
+  a text in a block, which cuts it as STM does. An element as wide as its text, such as one in a column with
+  `align-items: center` and no `width`, cuts nothing.
+- **A line wider than its box starts at the box's start**, whatever its `text-align`, as CSS places it.
+- **A rounded border whose sides differ** is the ring between the box's outline and the inside of its border. Each
+  side paints its part of the ring, cut along the line from the box's corner through the border's inner corner, as a
+  browser joins two sides. A dashed or dotted side of such a border is drawn along its straight part only.
+- **Letter spacing is drawn with `dx`.** Each character after a line's first is a `tspan` moved by the spacing, so
+  both outputs and flutter_svg draw it.
 - **A text never wraps in the viewer.** STM breaks the lines and writes each as its own positioned text, so a viewer
   with another font moves no line.
 

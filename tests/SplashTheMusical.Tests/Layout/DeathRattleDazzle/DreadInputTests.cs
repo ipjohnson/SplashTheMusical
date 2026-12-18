@@ -27,6 +27,8 @@ public class DreadInputTests
 		VerifyEquivalent(input.EdgeSourceGroup, new[] { -1, -1 });
 		VerifyEquivalent(input.EdgeTargetGroup, new[] { -1, -1 });
 		VerifyEquivalent(input.EdgeMinLength, new[] { 1, 1 });
+		VerifyEquivalent(input.EdgeSourceMarker, new[] { 0.0, 0.0 });
+		VerifyEquivalent(input.EdgeTargetMarker, new[] { 0.0, 0.0 });
 		input.LabelShown.Length.Should().Be(6);
 		input.LabelWidth.Length.Should().Be(6);
 		VerifyEquivalent(input.GroupParent, new[] { -1, -1 });
@@ -79,6 +81,8 @@ public class DreadInputTests
 		"edge with no target",
 		"edge target out of range",
 		"least length",
+		"source marker",
+		"target marker",
 		"label size",
 		"group parent after",
 		"group parent itself",
@@ -208,6 +212,12 @@ public class DreadInputTests
 			case "least length":
 				input.EdgeMinLength[1] = -1;
 				return "Edge 1 has a negative least length.";
+			case "source marker":
+				input.EdgeSourceMarker[0] = -1;
+				return "Edge 0 has a marker length that is negative or not finite.";
+			case "target marker":
+				input.EdgeTargetMarker[1] = double.PositiveInfinity;
+				return "Edge 1 has a marker length that is negative or not finite.";
 			case "label size":
 				input.LabelHeight[DreadInput.LabelSlots + DreadInput.TailLabel] = -2;
 				return "Edge 1 has a label of slot 2 with a size that is negative or not finite.";

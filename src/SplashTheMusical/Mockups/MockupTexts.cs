@@ -18,6 +18,8 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 	/// </summary>
 	private const double LineGap = 67.0 / 2048;
 
+	public const string Ellipsis = "…";
+
 	private readonly List<Run> _runs = [];
 
 	/// <summary>Adds a text in a style's font, with its runs of white space as one space each, and gives its index.</summary>
@@ -33,7 +35,7 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 			lineHeight = Whole(metrics.Ascent) + Whole(metrics.Descent) + Whole(LineGap * style.FontSize);
 		}
 
-		_runs.Add(new Run(style.Uppercase ? collapsed.ToUpperInvariant() : collapsed, font, lineHeight, style.NoWrap));
+		_runs.Add(new Run(style.Uppercase ? collapsed.ToUpperInvariant() : collapsed, font, lineHeight, style.NoWrap, style.LetterSpacing));
 		return _runs.Count - 1;
 	}
 
@@ -42,6 +44,9 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 	public FontSpec Font(int index) => _runs[index].Font;
 
 	public double LineHeight(int index) => _runs[index].LineHeight;
+
+	/// <summary>The space after each character of a run, its <c>letter-spacing</c>.</summary>
+	public double LetterSpacing(int index) => _runs[index].LetterSpacing;
 
 	/// <summary>
 	/// Where a line's glyphs stand in its height, as Chromium places them: the font's ascent and descent are whole
@@ -64,7 +69,48 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 		return top + ascent;
 	}
 
-	public double Width(int index, ReadOnlySpan<char> text) => measurer.Measure(text, _runs[index].Font).Width;
+	/// <summary>The width of a text in a run's font, with the run's <c>letter-spacing</c> after each character, the last too, as Chromium spaces it.</summary>
+	public double Width(int index, ReadOnlySpan<char> text)
+	{
+		var run = _runs[index];
+		var width = measurer.Measure(text, run.Font).Width;
+		return run.LetterSpacing == 0 ? width : width + (run.LetterSpacing * Characters(text));
+	}
+
+	/// <summary>
+	/// How many characters of a line an ellipsis keeps in <paramref name="room"/>, or -1 when the whole line fits. A space
+	/// before the ellipsis stays, as Chromium keeps it.
+	/// </summary>
+	public int Kept(int index, ReadOnlySpan<char> text, double room)
+	{
+		if (Width(index, text) <= room + 0.01)
+		{
+			return -1;
+		}
+
+		var ellipsis = Width(index, Ellipsis);
+		for (var keep = text.Length - 1; keep > 0; keep--)
+		{
+			if (!char.IsHighSurrogate(text[keep - 1]) && Width(index, text[..keep]) + ellipsis <= room)
+			{
+				return keep;
+			}
+		}
+
+		return 0;
+	}
+
+	/// <summary>The characters of a text, with a surrogate pair as one.</summary>
+	public static int Characters(ReadOnlySpan<char> text)
+	{
+		var count = 0;
+		foreach (var c in text)
+		{
+			count += char.IsLowSurrogate(c) ? 0 : 1;
+		}
+
+		return count;
+	}
 
 	public double MinWidth(int content)
 	{
@@ -180,7 +226,7 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 
 	private static double Whole(double value) => Math.Round(value, MidpointRounding.AwayFromZero);
 
-	private sealed class Run(string text, FontSpec font, double lineHeight, bool noWrap)
+	private sealed class Run(string text, FontSpec font, double lineHeight, bool noWrap, double letterSpacing)
 	{
 		public string Text { get; } = text;
 
@@ -189,6 +235,8 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 		public double LineHeight { get; } = lineHeight;
 
 		public bool NoWrap { get; } = noWrap;
+
+		public double LetterSpacing { get; } = letterSpacing;
 
 		public List<MockupLine>? Lines { get; set; }
 
