@@ -30,9 +30,17 @@ internal static class TreemapLayoutStep
 	private const double ValueScaleFactor = 0.6;
 	private const string Ellipsis = "...";
 
-	private static readonly string[] ColorNames = ["cScale0", "cScale1", "cScale2", "cScale3", "cScale4", "cScale5", "cScale6", "cScale7", "cScale8", "cScale9", "cScale10", "cScale11"];
-	private static readonly string[] PeerNames = ["cScalePeer0", "cScalePeer1", "cScalePeer2", "cScalePeer3", "cScalePeer4", "cScalePeer5", "cScalePeer6", "cScalePeer7", "cScalePeer8", "cScalePeer9", "cScalePeer10", "cScalePeer11"];
-	private static readonly string[] LabelNames = ["cScaleLabel0", "cScaleLabel1", "cScaleLabel2", "cScaleLabel3", "cScaleLabel4", "cScaleLabel5", "cScaleLabel6", "cScaleLabel7", "cScaleLabel8", "cScaleLabel9", "cScaleLabel10", "cScaleLabel11"];
+	private static readonly string[] ColorNames = BuildColorNames();
+
+	private static string[] BuildColorNames() => ["cScale0", "cScale1", "cScale2", "cScale3", "cScale4", "cScale5", "cScale6", "cScale7", "cScale8", "cScale9", "cScale10", "cScale11"];
+
+	private static readonly string[] PeerNames = BuildPeerNames();
+
+	private static string[] BuildPeerNames() => ["cScalePeer0", "cScalePeer1", "cScalePeer2", "cScalePeer3", "cScalePeer4", "cScalePeer5", "cScalePeer6", "cScalePeer7", "cScalePeer8", "cScalePeer9", "cScalePeer10", "cScalePeer11"];
+
+	private static readonly string[] LabelNames = BuildLabelNames();
+
+	private static string[] BuildLabelNames() => ["cScaleLabel0", "cScaleLabel1", "cScaleLabel2", "cScaleLabel3", "cScaleLabel4", "cScaleLabel5", "cScaleLabel6", "cScaleLabel7", "cScaleLabel8", "cScaleLabel9", "cScaleLabel10", "cScaleLabel11"];
 
 	public static TreemapLayout Run(TreemapDocument document, DiagramRenderContext context)
 	{

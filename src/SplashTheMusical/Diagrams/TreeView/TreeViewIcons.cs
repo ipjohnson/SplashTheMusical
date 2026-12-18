@@ -69,7 +69,7 @@ internal static class TreeViewIcons
 			return Qualify(icon, pack);
 		}
 
-		if (config.ShowIcons != true)
+		if (!(config.ShowIcons ?? false))
 		{
 			return null;
 		}

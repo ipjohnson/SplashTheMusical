@@ -80,7 +80,7 @@ internal static class MindmapLayoutStep
 		var padding = mindmap.Padding ?? 10;
 		var width = bounds.Width + (padding * 2);
 		var height = bounds.Height + (padding * 2);
-		return new MindmapLayout(width, mindmap.UseMaxWidth == false ? height : null, root, style)
+		return new MindmapLayout(width, !(mindmap.UseMaxWidth ?? true) ? height : null, root, style)
 		{
 			ViewBox = new SvgViewBox(bounds.MinX - padding, bounds.MinY - padding, width, height),
 		};
@@ -149,8 +149,9 @@ internal static class MindmapLayoutStep
 		for (var i = 0; i < nodes.Count; i++)
 		{
 			context.Checkpoint.Check();
-			var (node, width, height) = nodes[i];
-			measure.Node(node, "TB", width, height);
+			var entry = nodes[i];
+			var node = entry.Node;
+			measure.Node(node, "TB", entry.Width, entry.Height);
 
 			// render reads each node's size from getBBox, whose SVGRect holds floats.
 			input[i] = new CoseLayoutNode(node.Id, (float)node.Width, (float)node.Height);

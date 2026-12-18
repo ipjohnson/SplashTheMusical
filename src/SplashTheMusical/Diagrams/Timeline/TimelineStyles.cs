@@ -39,8 +39,8 @@ internal static class TimelineStyles
 		CssDeclaration? Paint(string property, string? value) => CssDeclaration.FromTheme(property, value ?? "undefined");
 
 		var theme = config.Theme;
-		var redux = theme?.Contains("redux", StringComparison.Ordinal) == true;
-		var dark = theme?.Contains("dark", StringComparison.Ordinal) == true;
+		var redux = theme is not null && theme.Contains("redux", StringComparison.Ordinal);
+		var dark = theme is not null && theme.Contains("dark", StringComparison.Ordinal);
 		var colorTheme = FlowchartStyles.IsColorTheme(config);
 		IReadOnlyList<MermaidValue> palette = Variable("borderColorArray") is { Kind: MermaidValueKind.Sequence } items ? items.Items : [];
 		var neo = config.Look == "neo";

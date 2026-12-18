@@ -18,7 +18,9 @@ internal static class AgentflowData
 	private const string DomIdPrefix = "agentflow-";
 
 	/// <summary><c>KIND_SLOT</c>: the palette slot of each vertex kind, in its order.</summary>
-	private static readonly string[] Kinds = ["tool", "task", "decision", "input", "refdoc", "connector", "action"];
+	private static readonly string[] Kinds = BuildKinds();
+
+	private static string[] BuildKinds() => ["tool", "task", "decision", "input", "refdoc", "connector", "action"];
 
 	/// <summary><c>REMOVED_SHAPES</c>.</summary>
 	private static bool IsRemovedShape(string shape) =>

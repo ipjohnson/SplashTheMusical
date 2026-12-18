@@ -115,8 +115,6 @@ internal readonly record struct RadarCurvePath(ShapePoint[] Points, double Tensi
 		var c2 = new ShapePoint(p2.X - ((p3.X - p1.X) * Tension), p2.Y - ((p3.Y - p1.Y) * Tension));
 		return (c1, c2, p2);
 	}
-
-	public override string ToString() => SvgText.Format(this);
 }
 
 /// <summary>The <c>points</c> of a graticule polygon: the point at <paramref name="Radius"/> on each direction.</summary>
@@ -140,6 +138,4 @@ internal readonly record struct RadarRingPoints(ShapePoint[] Directions, double 
 		written = text.Length;
 		return !text.Overflowed;
 	}
-
-	public override string ToString() => SvgText.Format(this);
 }

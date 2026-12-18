@@ -123,7 +123,7 @@ internal static class StateLayoutStep
 		};
 		return new StateLayout(
 			width,
-			state.UseMaxWidth == false ? height : null,
+			!(state.UseMaxWidth ?? true) ? height : null,
 			viewBox,
 			root,
 			title,
@@ -175,11 +175,7 @@ internal static class StateLayoutStep
 				// lays it out on its own.
 				LabelType = node.Shape == "noteGroup" ? FlowchartLabelType.String : FlowchartLabelType.Markdown,
 				ParentId = node.ParentId,
-				Shape = node.Shape switch
-				{
-					null or "rect" => "roundedRect",
-					var shape => shape,
-				},
+				Shape = node.Shape is null or "rect" ? "roundedRect" : node.Shape,
 				Dir = node.IsGroup && node.Shape != "noteGroup" ? node.Direction ?? "TB" : null,
 				Padding = node.Padding ?? flowchartPadding ?? 0,
 				DomId = node.DomId,

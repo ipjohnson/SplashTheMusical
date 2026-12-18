@@ -82,12 +82,16 @@ internal static class GitLayoutStep
 	internal static MermaidValue? ThemeValue(MermaidConfig config, string name) =>
 		config.ThemeVariables is { Kind: MermaidValueKind.Mapping } variables && variables.Entries.TryGetValue(name, out var value) ? value : null;
 
-	internal static string? ThemeString(MermaidConfig config, string name) => ThemeValue(config, name) switch
+	internal static string? ThemeString(MermaidConfig config, string name)
 	{
-		{ Kind: MermaidValueKind.String } value => value.String,
-		{ Kind: MermaidValueKind.Number } value => JsNumber.ToString(value.Number),
-		_ => null,
-	};
+		var themed = ThemeValue(config, name);
+		return themed switch
+		{
+			{ Kind: MermaidValueKind.String } value => value.String,
+			{ Kind: MermaidValueKind.Number } value => JsNumber.ToString(value.Number),
+			_ => null,
+		};
+	}
 
 	/// <summary>A commit of the db's map while the renderer runs.</summary>
 	private sealed record Commit(GitDataCommit Data, int Index);
@@ -141,7 +145,7 @@ internal static class GitLayoutStep
 			}
 		}
 
-		private bool Rotate => _git.RotateCommitLabel == true;
+		private bool Rotate => _git.RotateCommitLabel ?? false;
 
 		public GitLayout Run()
 		{
@@ -151,13 +155,15 @@ internal static class GitLayoutStep
 			{
 				var name = branches[index];
 				_context.Checkpoint.Check();
-				var label = RowsBox(Rows(name), _font with { Family = _config.FontFamily ?? _font.Family });
+				var rows = Rows(name);
+				var branchFont = _font with { Family = _config.FontFamily ?? _font.Family };
+				var label = RowsBox(rows, branchFont);
 				_branchPos[name] = (pos, index);
 				pos += 50 + (Rotate ? 40 : 0) + (_vertical ? (label?.Width ?? 0) / 2 : 0);
 			}
 
 			Commits(false);
-			var drawnBranches = _git.ShowBranches == true ? DrawBranches(branches) : [];
+			var drawnBranches = (_git.ShowBranches ?? false) ? DrawBranches(branches) : [];
 			var arrows = Arrows();
 			Commits(true);
 
@@ -180,7 +186,7 @@ internal static class GitLayoutStep
 					bounds.Add(shape.Box);
 				}
 
-				bounds.Add(commit.Label?.Box);
+				bounds.Add(commit.Label is null ? null : commit.Label.Box);
 				foreach (var tag in commit.Tags)
 				{
 					bounds.Add(tag.Box);
@@ -189,13 +195,13 @@ internal static class GitLayoutStep
 			}
 
 			var title = Title(bounds.Box);
-			bounds.Add(title?.Box);
+			bounds.Add(title is null ? null : title.Box);
 			var box = bounds.Box ?? default;
 			var padding = _git.DiagramPadding ?? 8;
 			var width = box.Width + (padding * 2);
 			var height = box.Height + (padding * 2);
 			var useGradient = ThemeValue(_config, "useGradient") is { } gradient && PreambleParser.IsTruthy(gradient);
-			return new GitLayout(width, _git.UseMaxWidth == true ? null : height, new SvgViewBox(box.X - padding, box.Y - padding, width, height))
+			return new GitLayout(width, (_git.UseMaxWidth ?? false) ? null : height, new SvgViewBox(box.X - padding, box.Y - padding, width, height))
 			{
 				Gradient = useGradient ? (ThemeString(_config, "gradientStart") ?? "undefined", ThemeString(_config, "gradientStop") ?? "undefined") : null,
 				DropShadow = _config.Look == "neo" && _redux ? ThemeString(_config, "filterColor") ?? "undefined" : null,
@@ -457,7 +463,7 @@ internal static class GitLayoutStep
 		/// <summary><c>drawCommitLabel</c>.</summary>
 		private GitCommitLabel? Label(GitDataCommit commit, double x, double y, double posWithOffset, double pos)
 		{
-			if (commit.Kind == GitCommitKind.CherryPick || (commit.Kind == GitCommitKind.Merge && commit.Id is null) || _git.ShowCommitLabel != true)
+			if (commit.Kind == GitCommitKind.CherryPick || (commit.Kind == GitCommitKind.Merge && commit.Id is null) || !(_git.ShowCommitLabel ?? false))
 			{
 				return null;
 			}
@@ -621,7 +627,12 @@ internal static class GitLayoutStep
 			var parts = new List<GitBranchPart>();
 			var limit = _redux ? ThemeNumber(ThemeValue(_config, "THEME_COLOR_LIMIT")) : ThemeColorLimit;
 			var neo = _config.Look == "neo";
-			var font = _redux ? _font with { Weight = FontWeight(ThemeValue(_config, "noteFontWeight")) } : _font;
+			var font = _font;
+			if (_redux)
+			{
+				font = _font with { Weight = FontWeight(ThemeValue(_config, "noteFontWeight")) };
+			}
+
 			for (var index = 0; index < branches.Count; index++)
 			{
 				var name = branches[index];
@@ -676,7 +687,7 @@ internal static class GitLayoutStep
 
 				var labelBox = default(GitBounds);
 				labelBox.Add(move is { } m ? background.Offset(m.X, m.Y) : background);
-				labelBox.Add(text?.Offset(labelX, labelY));
+				labelBox.Add(text is null ? null : text.Value.Offset(labelX, labelY));
 				parts.Add(new GitBranchPart
 				{
 					Name = name,
@@ -909,7 +920,12 @@ internal static class GitLayoutStep
 		private FontSpec CommitLabelFont()
 		{
 			var font = _font with { Size = CssPixels(ThemeString(_config, "commitLabelFontSize")) ?? _font.Size };
-			return NeoColors(_config.Theme) ? font with { Weight = FontWeight(ThemeValue(_config, "noteFontWeight")) } : font;
+			if (NeoColors(_config.Theme))
+			{
+				return font with { Weight = FontWeight(ThemeValue(_config, "noteFontWeight")) };
+			}
+
+			return font;
 		}
 
 		/// <summary>The font of <c>.tag-label</c>: <c>tagLabelFontSize</c>.</summary>

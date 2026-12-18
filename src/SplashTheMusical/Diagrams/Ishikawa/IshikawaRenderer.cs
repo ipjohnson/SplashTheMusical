@@ -116,7 +116,7 @@ internal static class IshikawaRenderer
 
 	private static void End(SvgWriter svg, string id, ShapeBounds extent, bool classed, IReadOnlySet<string>? scaled)
 	{
-		if (scaled?.Contains(id) == true)
+		if (scaled is not null && scaled.Contains(id))
 		{
 			AnimationStylesheet.WriteExtent(svg, extent);
 		}

@@ -244,7 +244,7 @@ internal sealed class C4LayoutStep
 		_c4Wrap = c4.Wrap ?? true;
 
 		// Each shape, boundary and relation takes the db's wrap when it is added, which is the root wrap the parse ran with.
-		_textWrap = _config.Wrap == true && _c4Wrap;
+		_textWrap = (_config.Wrap ?? false) && _c4Wrap;
 		_look = (_config.Look ?? "classic") switch
 		{
 			"neo" => ShapeLook.Neo,
@@ -288,7 +288,7 @@ internal sealed class C4LayoutStep
 
 		var extra = title is null ? 0 : 60;
 		var viewBox = new SvgViewBox(boxStartX - _marginX, -(_marginY + extra), width, height + extra);
-		return new C4Layout(width, config.C4.UseMaxWidth == false ? height : null, viewBox, _drawings, rels, title);
+		return new C4Layout(width, !(config.C4.UseMaxWidth ?? true) ? height : null, viewBox, _drawings, rels, title);
 	}
 
 	/// <summary><c>getC4ShapeArray(parentBoundary)</c>.</summary>
@@ -457,9 +457,15 @@ internal sealed class C4LayoutStep
 		}
 
 		// A named argument in the label's place makes the label's text an object, which c4LabelHelper reads as no name.
-		Add("c4-name", shape["label"] is { Argument: not null } ? null : Text(shape, "label"), elementFont with { Weight = 700 });
-		Add("c4-type", Stereotype(type, Text(shape, "techn")), elementFont with { Size = elementFont.Size * 0.75 });
-		Add("c4-descr", Text(shape, "descr"), elementFont with { Size = elementFont.Size * 0.82 });
+		var nameText = shape["label"] is { Argument: not null } ? null : Text(shape, "label");
+		var nameFont = elementFont with { Weight = 700 };
+		Add("c4-name", nameText, nameFont);
+		var typeText = Stereotype(type, Text(shape, "techn"));
+		var typeFont = elementFont with { Size = elementFont.Size * 0.75 };
+		Add("c4-type", typeText, typeFont);
+		var descrText = Text(shape, "descr");
+		var descrFont = elementFont with { Size = elementFont.Size * 0.82 };
+		Add("c4-descr", descrText, descrFont);
 
 		var label = new C4ShapeLabel(_measurer, sections, _shapePadding, _c4Wrap, _config.Flowchart.WrappingWidth ?? 200, _checkpoint);
 		var node = new ShapeNode { Label = label, Look = _look, Padding = _shapePadding, Width = _elementWidth, HtmlLabels = false };
@@ -471,7 +477,13 @@ internal sealed class C4LayoutStep
 			for (var i = 0; i < elements.Length; i++)
 			{
 				var e = geometry.Elements[i];
-				elements[i] = e.Kind == ShapeElementKind.Rect ? e with { Rx = 12, Ry = 12 } : e;
+				var rounded = e;
+				if (e.Kind == ShapeElementKind.Rect)
+				{
+					rounded = e with { Rx = 12, Ry = 12 };
+				}
+
+				elements[i] = rounded;
 			}
 
 			geometry = new ShapeGeometry
@@ -524,15 +536,19 @@ internal sealed class C4LayoutStep
 	}
 
 	/// <summary>The Structurizr shape keywords of <c>SHAPE_KEYWORDS</c>, in any case.</summary>
-	private static string? Keyword(string? value) => value?.ToLowerInvariant() switch
+	private static string? Keyword(string? value)
 	{
-		"person" => "person",
-		"box" or "rounded" => "rounded",
-		"cylinder" or "database" or "db" => "cylinder",
-		"queue" or "pipe" => "h-cyl",
-		"component" => "fr-rect",
-		_ => null,
-	};
+		var lower = value?.ToLowerInvariant();
+		return lower switch
+		{
+			"person" => "person",
+			"box" or "rounded" => "rounded",
+			"cylinder" or "database" or "db" => "cylinder",
+			"queue" or "pipe" => "h-cyl",
+			"component" => "fr-rect",
+			_ => null,
+		};
+	}
 
 	/// <summary><c>stereotypeText</c>: <c>[Software System]</c>, or <c>[Container: technology]</c> with a technology.</summary>
 	private static string Stereotype(string type, string? techn)
@@ -819,7 +835,7 @@ internal sealed class C4LayoutStep
 		var sizeValue = _c4[prefix + "FontSize"];
 		var weightValue = _c4[prefix + "FontWeight"];
 		return new FontSpec(
-			familyValue is { Kind: MermaidValueKind.String, String.Length: > 0 } f ? f.String : family,
+			familyValue is { Kind: MermaidValueKind.String } f && f.String.Length > 0 ? f.String : family,
 			FontSize(sizeValue) ?? size,
 			FontWeight(weightValue));
 	}

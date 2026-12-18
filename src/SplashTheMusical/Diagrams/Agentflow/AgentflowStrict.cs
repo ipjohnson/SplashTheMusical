@@ -35,17 +35,22 @@ internal static class AgentflowStrict
 		foreach (var flow in document.Flows)
 		{
 			var classes = styler.Classes(flow.Classes, flow.Id)!;
-			copy.Flows.Add(ReferenceEquals(classes, flow.Classes)
-				? flow
-				: new AgentflowFlow(flow.Id)
-				{
-					Title = flow.Title,
-					LabelType = flow.LabelType,
-					Nodes = flow.Nodes,
-					Direction = flow.Direction,
-					Metadata = flow.Metadata,
-					Classes = classes,
-				});
+			if (ReferenceEquals(classes, flow.Classes))
+			{
+				copy.Flows.Add(flow);
+				continue;
+			}
+
+			var styled = new AgentflowFlow(flow.Id)
+			{
+				Title = flow.Title,
+				LabelType = flow.LabelType,
+				Nodes = flow.Nodes,
+				Direction = flow.Direction,
+				Metadata = flow.Metadata,
+				Classes = classes,
+			};
+			copy.Flows.Add(styled);
 		}
 
 		return copy;

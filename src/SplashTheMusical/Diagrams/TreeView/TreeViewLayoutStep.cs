@@ -161,7 +161,7 @@ internal static class TreeViewLayoutStep
 		}
 
 		var viewBox = new SvgViewBox(-(lineThickness / 2), 0, totalWidth, totalHeight);
-		return new TreeViewLayout(totalWidth, tree.UseMaxWidth == false ? totalHeight : null, viewBox)
+		return new TreeViewLayout(totalWidth, !(tree.UseMaxWidth ?? true) ? totalHeight : null, viewBox)
 		{
 			Parts = parts,
 			LineThickness = lineThickness,
@@ -230,8 +230,22 @@ internal static class TreeViewLayoutStep
 	}
 
 	/// <summary>A row while the tree is laid out: <c>positionLabel</c>'s <c>RenderInfo</c> and what the later phases add.</summary>
-	private sealed record Row(TreeViewNode? Node, string Name, string Classes, TreeViewBox Box, double LabelX, double CenterY, double LabelRight) : TreeViewPart
+	private sealed class Row(TreeViewNode? node, string name, string classes, TreeViewBox box, double labelX, double centerY, double labelRight) : TreeViewPart
 	{
+		public TreeViewNode? Node { get; } = node;
+
+		public string Name { get; } = name;
+
+		public string Classes { get; } = classes;
+
+		public TreeViewBox Box { get; } = box;
+
+		public double LabelX { get; } = labelX;
+
+		public double CenterY { get; } = centerY;
+
+		public double LabelRight { get; } = labelRight;
+
 		public MermaidIcon? Icon { get; init; }
 
 		public double IconX { get; init; }

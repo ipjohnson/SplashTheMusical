@@ -134,7 +134,7 @@ internal static class RequirementLayoutStep
 		};
 		return new RequirementLayout(
 			width,
-			state.UseMaxWidth == false ? height : null,
+			!(state.UseMaxWidth ?? true) ? height : null,
 			viewBox,
 			root,
 			title,
