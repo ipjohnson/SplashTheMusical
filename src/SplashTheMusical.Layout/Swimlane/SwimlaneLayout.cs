@@ -434,7 +434,13 @@ internal static class SwimlaneLayout
 	/// <summary><c>assignTopLaneTitleRect</c>: the band at the top of a lane that holds its title.</summary>
 	private static void AssignTopLaneTitleRect(SwimlaneNode lane)
 	{
-		if (lane is not { X: { } x, Y: { } y, Width: { } width, Height: { } height, ContentTop: { } contentTop }
+		var laneX = lane.X;
+		var laneY = lane.Y;
+		var laneWidth = lane.Width;
+		var laneHeight = lane.Height;
+		var laneContentTop = lane.ContentTop;
+		if (laneX is not { } x || laneY is not { } y || laneWidth is not { } width || laneHeight is not { } height
+			|| laneContentTop is not { } contentTop
 			|| !double.IsFinite(x) || !double.IsFinite(y) || !double.IsFinite(width) || !double.IsFinite(height)
 			|| !double.IsFinite(contentTop) || width <= 0 || height <= 0)
 		{

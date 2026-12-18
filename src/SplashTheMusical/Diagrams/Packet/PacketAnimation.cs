@@ -62,7 +62,7 @@ internal static class PacketAnimation
 			var wide = new List<ScopeElement>();
 			for (var i = 0; i < elements.Count; i++)
 			{
-				if (fields[i].End - fields[i].Start + 1 == bits)
+				if (bits.HasValue && fields[i].End - fields[i].Start + 1 == bits.Value)
 				{
 					wide.Add(elements[i].Item2);
 				}
@@ -126,16 +126,19 @@ internal static class PacketAnimation
 	public static ShapeBounds Box(PacketBlockDrawing block) => new(block.X, block.Y, block.X + block.Width, block.Y + block.Height);
 
 	/// <summary>Each piece the layout draws with the id of its field, or <c>null</c> for a piece of no field.</summary>
-	public static IEnumerable<(string? Id, PacketBlockDrawing Block)> Pieces(PacketLayout layout)
+	public static List<(string? Id, PacketBlockDrawing Block)> Pieces(PacketLayout layout)
 	{
+		var pieces = new List<(string? Id, PacketBlockDrawing Block)>();
 		var fields = layout.Fields;
 		foreach (var word in layout.Words)
 		{
 			foreach (var block in word)
 			{
 				var index = FieldOf(fields, block.Start);
-				yield return (index < 0 ? null : FieldId(index), block);
+				pieces.Add((index < 0 ? null : FieldId(index), block));
 			}
 		}
+
+		return pieces;
 	}
 }

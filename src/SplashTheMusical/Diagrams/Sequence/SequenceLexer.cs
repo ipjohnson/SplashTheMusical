@@ -649,7 +649,9 @@ internal ref struct SequenceLexer
 	}
 
 	/// <summary>The arrow terminals in the grammar's order, each with the text the writer writes for it.</summary>
-	public static readonly (string Pattern, SequenceArrow Arrow)[] Arrows =
+	public static readonly (string Pattern, SequenceArrow Arrow)[] Arrows = BuildArrows();
+
+	private static (string Pattern, SequenceArrow Arrow)[] BuildArrows() =>
 	[
 		("->>", SequenceArrow.Solid),
 		("<<->>", SequenceArrow.BidirectionalSolid),

@@ -24,7 +24,9 @@ namespace SplashTheMusical.Diagrams.Sequence;
 /// </remarks>
 internal static class SequenceStyles
 {
-	private static readonly string[] ColorThemes = ["redux-color", "redux-dark-color"];
+	private static readonly string[] ColorThemes = BuildColorThemes();
+
+	private static string[] BuildColorThemes() => ["redux-color", "redux-dark-color"];
 
 	/// <summary><c>getStyles</c> with the options <c>createUserStyles</c> passes: the theme variables and the config's <c>look</c>.</summary>
 	public static List<CssRule> Rules(MermaidConfig config)
@@ -141,8 +143,10 @@ internal sealed class SequencePalette
 			return;
 		}
 
-		_borders = Option("borderColorArray") is { Kind: MermaidValueKind.Sequence, Items.Count: > 0 } borders ? borders.Items : null;
-		_backgrounds = Option("bkgColorArray") is { Kind: MermaidValueKind.Sequence, Items.Count: > 0 } backgrounds ? backgrounds.Items : null;
+		var borders = Option("borderColorArray");
+		_borders = borders is { Kind: MermaidValueKind.Sequence } && borders.Items.Count > 0 ? borders.Items : null;
+		var backgrounds = Option("bkgColorArray");
+		_backgrounds = backgrounds is { Kind: MermaidValueKind.Sequence } && backgrounds.Items.Count > 0 ? backgrounds.Items : null;
 		_mainBackground = Option("mainBkg");
 		Enabled = true;
 	}

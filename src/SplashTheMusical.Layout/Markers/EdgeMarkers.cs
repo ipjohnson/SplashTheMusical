@@ -151,7 +151,9 @@ internal static class EdgeMarkers
 	private const string RequirementArrow = "M0,0\n      L20,10\n      M20,10\n      L0,20";
 
 	/// <summary>The <c>markers</c> table, in its order. Each set lists its markers in the order mermaid inserts them.</summary>
-	public static ImmutableArray<MarkerSet> Sets { get; } =
+	public static ImmutableArray<MarkerSet> Sets { get; } = BuildSets();
+
+	private static ImmutableArray<MarkerSet> BuildSets() =>
 	[
 		Set("extension",
 			Marker("extensionStart", "marker extension", true, [A("refX", "18"), A("refY", "7"), A("markerWidth", "20"), A("markerHeight", "28"), A("orient", "auto"), A("markerUnits", UserSpace)],

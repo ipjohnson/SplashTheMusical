@@ -76,7 +76,12 @@ internal static class UsecaseAnimation
 		}
 
 		var variable = HasClass(edge.Classes, "relationship-include") ? "usecaseIncludeLine" : HasClass(edge.Classes, "relationship-extend") ? "usecaseExtendLine" : null;
-		return variable is not null && Theme(config, variable) is { } stroke ? target with { Stroke = stroke } : target;
+		if (variable is not null && Theme(config, variable) is { } stroke)
+		{
+			return target with { Stroke = stroke };
+		}
+
+		return target;
 
 		static bool HasClass(string classes, string name)
 		{

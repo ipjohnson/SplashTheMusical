@@ -126,7 +126,7 @@ internal static class ZenUmlAnimation
 					return null;
 				}
 
-				var (x1, y1, x2, y2) = drawn.Ends;
+				var (x1, y1, x2, y2) = (drawn.X1, drawn.Y1, drawn.X2, drawn.Y2);
 				var box = new ShapeBounds(Math.Min(x1, x2) + dx, Math.Min(y1, y2) - 16 + dy, Math.Max(x1, x2) + dx, Math.Max(y1, y2) + dy);
 				var (mx, my) = (((x1 + x2) / 2) + dx, ((y1 + y2) / 2) + dy);
 				return new AttentionPlace(box, new ShapeBounds(mx, my, mx, my));
@@ -138,7 +138,7 @@ internal static class ZenUmlAnimation
 	/// and a return's from its sender to its receiver, and a self call's loop. A self return, which draws an icon, is a
 	/// short line under its label. <c>null</c> when the layout draws no message of that number.
 	/// </summary>
-	private static (string Path, (double X1, double Y1, double X2, double Y2) Ends)? Line(ZenUmlLayout layout, string id)
+	private static MessageLine? Line(ZenUmlLayout layout, string id)
 	{
 		var index = id.StartsWith("msg:", StringComparison.Ordinal) && int.TryParse(id.AsSpan(4), NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n - 1 : -1;
 		if (index < 0 || index >= layout.Sent.Count)
@@ -158,7 +158,7 @@ internal static class ZenUmlAnimation
 			var (x, y) = (self.X + 1, self.Y + (self.Open ? 20 : 14));
 			var end = self.Open ? 1 : 14;
 			var path = $"M{N(x)},{N(y + 2)}L{N(x + 26)},{N(y + 2)}Q{N(x + 28)},{N(y + 2)} {N(x + 28)},{N(y + 4)}L{N(x + 28)},{N(y + 13)}Q{N(x + 28)},{N(y + 15)} {N(x + 26)},{N(y + 15)}L{N(x + end)},{N(y + 15)}";
-			return (path, (x, y + 2, x + 28, y + 15));
+			return new MessageLine(path, x, y + 2, x + 28, y + 15);
 		}
 
 		if (layout.Creations.Find(c => c.Message.Number == number) is { } creation)
@@ -179,9 +179,12 @@ internal static class ZenUmlAnimation
 
 		return null;
 
-		static (string, (double, double, double, double)) Straight(double x1, double x2, double y) =>
-			($"M{N(x1)},{N(y)}L{N(x2)},{N(y)}", (x1, y, x2, y));
+		static MessageLine Straight(double x1, double x2, double y) =>
+			new($"M{N(x1)},{N(y)}L{N(x2)},{N(y)}", x1, y, x2, y);
 	}
+
+	/// <summary>A message's line: its path and its two ends.</summary>
+	private readonly record struct MessageLine(string Path, double X1, double Y1, double X2, double Y2);
 
 	private static string N(double value) => JsNumber.ToString(value);
 }

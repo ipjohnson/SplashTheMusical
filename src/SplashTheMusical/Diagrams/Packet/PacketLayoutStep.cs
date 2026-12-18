@@ -65,7 +65,7 @@ internal static class PacketLayoutStep
 			drawn.Add(blocks);
 		}
 
-		return new PacketLayout(svgWidth, packet.UseMaxWidth == false ? svgHeight : null, new(0, 0, svgWidth, svgHeight))
+		return new PacketLayout(svgWidth, packet.UseMaxWidth is false ? svgHeight : null, new(0, 0, svgWidth, svgHeight))
 		{
 			Words = drawn,
 			Title = new PacketText(title, svgWidth / 2, svgHeight - (totalRowHeight / 2), "middle", true),

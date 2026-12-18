@@ -81,23 +81,25 @@ internal static class PacketWriter
 	private static void WriteRange(StringBuilder output, PacketBlock block)
 	{
 		ArgumentNullException.ThrowIfNull(block.Label, nameof(block));
-		switch (block)
+		var start = block.Start;
+		var bits = block.Bits;
+		if (start.HasValue && !bits.HasValue)
 		{
-			case { Start: { } start, Bits: null }:
-				WriteNumber(output, start);
-				if (block.End is { } end)
-				{
-					output.Append('-');
-					WriteNumber(output, end);
-				}
-
-				break;
-			case { Start: null, End: null, Bits: { } bits }:
-				output.Append('+');
-				WriteNumber(output, bits);
-				break;
-			default:
-				throw new ArgumentException("A packet block has a start, with or without an end, or a width alone.", nameof(block));
+			WriteNumber(output, start.Value);
+			if (block.End is { } end)
+			{
+				output.Append('-');
+				WriteNumber(output, end);
+			}
+		}
+		else if (!start.HasValue && block.End is null && bits.HasValue)
+		{
+			output.Append('+');
+			WriteNumber(output, bits.Value);
+		}
+		else
+		{
+			throw new ArgumentException("A packet block has a start, with or without an end, or a width alone.", nameof(block));
 		}
 	}
 

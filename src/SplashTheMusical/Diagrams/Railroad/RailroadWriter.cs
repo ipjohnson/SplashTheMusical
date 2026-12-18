@@ -312,12 +312,12 @@ internal static class RailroadWriter
 		}
 
 		var (min, max) = (repetition.Min, repetition.Max);
-		if (min < 0 || max < 0 || (min == 0 && max == 1))
+		if (min < 0 || max is < 0 || (min == 0 && max is 1))
 		{
 			throw new ArgumentException($"ABNF has no repetition of {min} to {max?.ToString(CultureInfo.InvariantCulture) ?? "any"} times. A repetition of 0 to 1 reads back as an optional expression.", nameof(expression));
 		}
 
-		if (max == min)
+		if (max.HasValue && max.Value == min)
 		{
 			body.Append(CultureInfo.InvariantCulture, $"{min}");
 		}

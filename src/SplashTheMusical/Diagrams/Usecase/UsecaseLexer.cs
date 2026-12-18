@@ -393,11 +393,11 @@ internal ref struct UsecaseLexer
 			("class", UsecaseTokenKind.Class),
 			("style", UsecaseTokenKind.Style),
 		];
-		foreach (var (text, kind) in keywords)
+		foreach (var keyword in keywords)
 		{
-			if (rest.StartsWith(text, StringComparison.Ordinal))
+			if (rest.StartsWith(keyword.Text, StringComparison.Ordinal))
 			{
-				return (kind, text.Length);
+				return (keyword.Kind, keyword.Text.Length);
 			}
 		}
 

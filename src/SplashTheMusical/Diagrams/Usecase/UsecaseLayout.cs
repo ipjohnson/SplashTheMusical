@@ -147,7 +147,7 @@ internal static class UsecaseLayoutStep
 		};
 		return new UsecaseLayout(
 			width,
-			usecase.UseMaxWidth == false ? height : null,
+			usecase.UseMaxWidth is false ? height : null,
 			viewBox,
 			root,
 			title,

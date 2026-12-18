@@ -58,11 +58,9 @@ public sealed class UsecaseBuilder
 	/// <summary>Adds the association <c>source --&gt; target</c>, or <c>source -- "label" --&gt; target</c>.</summary>
 	public UsecaseBuilder Association(string source, string target, string? label = null)
 	{
-		_document.Statements.Add(new UsecaseNodeStatement
-		{
-			Node = Node(source, null),
-			Relation = new UsecaseRelation { Label = label is null ? null : new UsecaseText(label), Target = Node(target, null) },
-		});
+		var sourceNode = Node(source, null);
+		var relation = new UsecaseRelation { Label = label is null ? null : new UsecaseText(label), Target = Node(target, null) };
+		_document.Statements.Add(new UsecaseNodeStatement { Node = sourceNode, Relation = relation });
 		return this;
 	}
 

@@ -419,7 +419,8 @@ internal ref struct ArchitectureParser
 			return Fail("Expecting token of type 'ARROW_DIRECTION' but found");
 		}
 
-		direction = _text[Take().Start] switch
+		var letter = _text[Take().Start];
+		direction = letter switch
 		{
 			'L' => ArchitectureDirection.Left,
 			'R' => ArchitectureDirection.Right,

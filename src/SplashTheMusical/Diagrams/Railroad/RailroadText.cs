@@ -62,12 +62,13 @@ internal static class RailroadText
 			if (c == '\\' && at + 1 < content.Length)
 			{
 				at++;
-				output.Add(content[at] switch
+				var escaped = content[at];
+				output.Add(escaped switch
 				{
 					'n' => '\n',
 					'r' => '\r',
 					't' => '\t',
-					var other => other,
+					_ => escaped,
 				});
 				continue;
 			}

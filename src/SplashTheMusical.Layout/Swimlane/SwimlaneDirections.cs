@@ -97,9 +97,16 @@ internal static class SwimlaneDirections
 
 			if (node.TitleRect is { } rect)
 			{
-				node.TitleRect = horizontal
-					? rect with { Left = Mirror(rect.Right), Right = Mirror(rect.Left) }
-					: rect with { Top = Mirror(rect.Bottom), Bottom = Mirror(rect.Top) };
+				if (horizontal)
+				{
+					var mirrored = rect with { Left = Mirror(rect.Right), Right = Mirror(rect.Left) };
+					node.TitleRect = mirrored;
+				}
+				else
+				{
+					var mirrored = rect with { Top = Mirror(rect.Bottom), Bottom = Mirror(rect.Top) };
+					node.TitleRect = mirrored;
+				}
 			}
 		}
 

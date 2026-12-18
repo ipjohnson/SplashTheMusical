@@ -121,9 +121,9 @@ internal static class Order
 		// lodash's sortBy on the rank, which is stable, as LINQ's OrderBy gave it: NaN first, then by rank, then by place.
 		var sorted = simpleNodes.AsSpan(0, count);
 		sorted.Sort(static (a, b) => a.Rank.CompareTo(b.Rank) is var byRank and not 0 ? byRank : a.Index.CompareTo(b.Index));
-		foreach (var (_, _, v) in sorted)
+		foreach (var key in sorted)
 		{
-			Dfs(v);
+			Dfs(key.V);
 		}
 	}
 

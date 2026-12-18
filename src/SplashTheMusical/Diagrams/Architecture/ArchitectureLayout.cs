@@ -62,13 +62,16 @@ internal sealed record ArchitectureLabel(FlowchartLabelBox Text, string Transfor
 /// <summary>An arrowhead: the points of its polygon, its translate and the size of its square.</summary>
 internal readonly record struct ArchitectureArrow(string Points, double X, double Y, double Size);
 
+/// <summary>A point of an edge's path.</summary>
+internal readonly record struct ArchitecturePoint(double X, double Y);
+
 /// <summary>An edge: its path's three points, its arrowheads and its label.</summary>
 internal sealed record ArchitectureEdgeDrawing(
 	string Source,
 	string Target,
-	(double X, double Y) Start,
-	(double X, double Y) Middle,
-	(double X, double Y) End,
+	ArchitecturePoint Start,
+	ArchitecturePoint Middle,
+	ArchitecturePoint End,
 	ArchitectureArrow? SourceArrow,
 	ArchitectureArrow? TargetArrow,
 	ArchitectureLabel? Label)

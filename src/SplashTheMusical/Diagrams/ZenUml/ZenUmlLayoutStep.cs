@@ -565,38 +565,41 @@ internal sealed class ZenUmlLayoutStep
 
 	// The parse tree walks.
 
-	private static IEnumerable<List<ZenUmlStatement>?> Blocks(ZenUmlStatement statement)
+	private static List<List<ZenUmlStatement>?> Blocks(ZenUmlStatement statement)
 	{
+		var blocks = new List<List<ZenUmlStatement>?>();
 		switch (statement)
 		{
 			case ZenUmlMessage m:
-				yield return m.Statements;
+				blocks.Add(m.Statements);
 				break;
 			case ZenUmlCreation c:
-				yield return c.Statements;
+				blocks.Add(c.Statements);
 				break;
 			case ZenUmlAlt alt:
-				yield return alt.Statements;
+				blocks.Add(alt.Statements);
 				foreach (var branch in alt.ElseIfs)
 				{
-					yield return branch.Statements;
+					blocks.Add(branch.Statements);
 				}
 
-				yield return alt.Else?.Statements;
+				blocks.Add(alt.Else?.Statements);
 				break;
 			case ZenUmlTry tcf:
-				yield return tcf.Statements;
+				blocks.Add(tcf.Statements);
 				foreach (var branch in tcf.Catches)
 				{
-					yield return branch.Statements;
+					blocks.Add(branch.Statements);
 				}
 
-				yield return tcf.Finally;
+				blocks.Add(tcf.Finally);
 				break;
 			case ZenUmlFragment f:
-				yield return f.Statements;
+				blocks.Add(f.Statements);
 				break;
 		}
+
+		return blocks;
 	}
 
 	/// <summary>The scope of the statements in a statement's blocks.</summary>
@@ -1266,7 +1269,7 @@ internal sealed class ZenUmlLayoutStep
 			}
 
 			maxDepth--;
-			if (owner is not null && ownerKind == ZenUmlDrawnKind.Sync)
+			if (owner is not null && ownerKind.HasValue && ownerKind.Value == ZenUmlDrawnKind.Sync)
 			{
 				debt[maxDepth] += occurrenceInner + (assigned ? 4 : 0);
 			}
@@ -1698,7 +1701,8 @@ internal sealed class ZenUmlLayoutStep
 		{
 			if (sorted[i].Y - sorted[i - 1].Y < MinReturnGap)
 			{
-				sorted[i] = sorted[i] with { Y = sorted[i - 1].Y + MinReturnGap };
+				var moved = sorted[i] with { Y = sorted[i - 1].Y + MinReturnGap };
+				sorted[i] = moved;
 			}
 		}
 
@@ -1719,7 +1723,15 @@ internal sealed class ZenUmlLayoutStep
 				}
 			}
 
-			shifted.Add(depth > 0 ? inner with { X = inner.X + (depth * OccurrenceBarSideWidth) } : inner);
+			if (depth > 0)
+			{
+				var moved = inner with { X = inner.X + (depth * OccurrenceBarSideWidth) };
+				shifted.Add(moved);
+			}
+			else
+			{
+				shifted.Add(inner);
+			}
 		}
 
 		occurrences.Clear();
@@ -1767,7 +1779,7 @@ internal sealed class ZenUmlLayoutStep
 			}
 		}
 
-		if (statement is ZenUmlFragment { Kind: ZenUmlFragmentKind.Par, Statements: { Count: > 1 } inner } && sections.Count == 0)
+		if (statement is ZenUmlFragment { Kind: ZenUmlFragmentKind.Par } par && par.Statements is { } inner && inner.Count > 1 && sections.Count == 0)
 		{
 			sections.Add(new ZenUmlSectionGeometry { Y = top });
 			for (var i = 1; i < inner.Count; i++)
@@ -1792,13 +1804,18 @@ internal sealed class ZenUmlLayoutStep
 			Sections = sections,
 			Number = info.Number,
 		};
-		var comment = commentText is null ? null : new ZenUmlCommentGeometry
+		ZenUmlCommentGeometry? comment = null;
+		if (commentText is not null)
 		{
-			X = x + 1,
-			Y = top + 1 + CommentFontAscent,
-			Lines = ZenUmlText.MarkdownLines(commentText),
-			FragmentComment = true,
-		};
+			comment = new ZenUmlCommentGeometry
+			{
+				X = x + 1,
+				Y = top + 1 + CommentFontAscent,
+				Lines = ZenUmlText.MarkdownLines(commentText),
+				FragmentComment = true,
+			};
+		}
+
 		return (fragment, comment);
 	}
 
