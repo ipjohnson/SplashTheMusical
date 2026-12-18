@@ -582,6 +582,7 @@ public sealed partial class Mermaid : IMermaid
 			capture.Animation = capture.Model is null ? null : animated is null ? capture.Model : lowered;
 			capture.States = capture.Model is null ? null : states;
 			capture.Messages = messages;
+			capture.FontFamily = svgOutput.FontFamily;
 			layers = capture.Recording = Record(capture.Animation, scratch.Output);
 		}
 

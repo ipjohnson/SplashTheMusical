@@ -1852,6 +1852,7 @@ the final state.
   "version": 1,
   "svg": "base.svg",
   "viewBox": [0, 0, 420, 120],
+  "fontFamily": "Liberation Sans",
   "duration": 1.6,
   "autoplay": true,
   "loop": true,
@@ -1891,6 +1892,9 @@ the final state.
   state overlay's id has the label of the element it is drawn on. A `static:<n>` id has no name.
 - `svg` names the base SVG, `base.svg`, and a layer's `svg` its file, `layer-<index>.svg`. In the bundle
   `AnimatedSvg.WriteBundle` writes, `svgText` holds each SVG's text in their place.
+- `fontFamily` is `SvgOutput.FontFamily` of the render, `Liberation Sans` by default: the one family every `text` of
+  the base and the layers names, which STM measured the labels with. A host draws the labels in it, or in a font with
+  its metrics, without reading an SVG.
 - A layer's `index` is its position in `layers`, from 0. It is unique in the manifest, so a host addresses one layer by
   it in both forms. A layer's `id` names its element and is not unique, because an element whose elements are apart in
   the still has a layer per run.
