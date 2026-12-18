@@ -32,7 +32,7 @@ internal static class ClassStrict
 					}
 
 					break;
-				case ClassDefinition { CssClass: { } className } definition when styler.Class(className, definition.Name) is null:
+				case ClassDefinition { CssClass: not null } definition when styler.Class(definition.CssClass, definition.Name) is null:
 					kept.Add(new ClassDefinition(definition.Name)
 					{
 						Label = definition.Label,

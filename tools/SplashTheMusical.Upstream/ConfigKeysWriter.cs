@@ -35,7 +35,8 @@ public static class ConfigKeysWriter
 		code.Append("namespace SplashTheMusical.Config;\n\n");
 		code.Append("internal static partial class ConfigKeys\n{\n");
 		code.Append("\t/// <summary>mermaid.js's <c>configKeys</c>, sorted by UTF-16 code unit.</summary>\n");
-		code.Append("\tprivate static readonly string[] Names =\n\t[\n");
+		code.Append("\tprivate static readonly string[] Names = BuildNames();\n\n");
+		code.Append("\tprivate static string[] BuildNames() =>\n\t[\n");
 		foreach (var name in names)
 		{
 			code.Append("\t\t\"").Append(name.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal)).Append("\",\n");

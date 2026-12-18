@@ -53,8 +53,8 @@ public class RailroadRenderTests
 		first.X.Should().Be(20);
 		first.Y.Should().Be(0);
 		choice.Children[1].Y.Should().Be(45);
-		choice.Paths[0].Data.ToString().Should().Be("M 0 221 A 10 10 0 0 0 10 211 L 10 28.5 A 10 10 0 0 1 20 18.5 L 20 18.5");
-		choice.Paths[1].Data.ToString().Should().Be("M 48.90625 18.5 L 48.90625 18.5 A 10 10 0 0 1 58.90625 28.5 L 58.90625 211 A 10 10 0 0 0 68.90625 221");
+		SvgText.Format(choice.Paths[0].Data).Should().Be("M 0 221 A 10 10 0 0 0 10 211 L 10 28.5 A 10 10 0 0 1 20 18.5 L 20 18.5");
+		SvgText.Format(choice.Paths[1].Data).Should().Be("M 48.90625 18.5 L 48.90625 18.5 A 10 10 0 0 1 58.90625 28.5 L 58.90625 211 A 10 10 0 0 0 68.90625 221");
 	}
 
 	[VerifyTest]
@@ -69,7 +69,7 @@ public class RailroadRenderTests
 		oneOrMore.Paths.Should().HaveCount(3);
 		oneOrMore.Height.Should().Be(57);
 		oneOrMore.Up.Should().Be(18.5);
-		oneOrMore.Paths[2].Data.ToString().Should().Be("M 48.90625 18.5 A 10 10 0 0 1 58.90625 28.5 L 58.90625 47 A 10 10 0 0 1 48.90625 57 L 20 57 A 10 10 0 0 1 10 47 L 10 28.5 A 10 10 0 0 1 20 18.5");
+		SvgText.Format(oneOrMore.Paths[2].Data).Should().Be("M 48.90625 18.5 A 10 10 0 0 1 58.90625 28.5 L 58.90625 47 A 10 10 0 0 1 48.90625 57 L 20 57 A 10 10 0 0 1 10 47 L 10 28.5 A 10 10 0 0 1 20 18.5");
 		zeroOrMore.Paths.Should().HaveCount(4);
 		zeroOrMore.Height.Should().Be(77);
 		zeroOrMore.Up.Should().Be(38.5);

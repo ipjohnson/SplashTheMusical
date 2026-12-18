@@ -22,7 +22,9 @@ internal sealed class D3Format
 	private const char Micro = (char)0xB5;
 	private const char InfinitySign = (char)0x221E;
 
-	private static readonly string[] Prefixes = ["y", "z", "a", "f", "p", "n", Micro.ToString(), "m", "", "k", "M", "G", "T", "P", "E", "Z", "Y"];
+	private static readonly string[] Prefixes = BuildPrefixes();
+
+	private static string[] BuildPrefixes() => ["y", "z", "a", "f", "p", "n", Micro.ToString(), "m", "", "k", "M", "G", "T", "P", "E", "Z", "Y"];
 
 	private readonly char _fill;
 	private readonly char _align;
@@ -43,7 +45,16 @@ internal sealed class D3Format
 
 	private D3Format(Specifier specifier, long maxLength)
 	{
-		var (fill, align, sign, symbol, zero, width, comma, precision, trim, type) = specifier;
+		var fill = specifier.Fill;
+		var align = specifier.Align;
+		var sign = specifier.Sign;
+		var symbol = specifier.Symbol;
+		var zero = specifier.Zero;
+		var width = specifier.Width;
+		var comma = specifier.Comma;
+		var precision = specifier.Precision;
+		var trim = specifier.Trim;
+		var type = specifier.Type;
 		if (type == 'n')
 		{
 			comma = true;

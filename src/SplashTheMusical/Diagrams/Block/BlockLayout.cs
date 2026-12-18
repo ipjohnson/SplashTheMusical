@@ -91,7 +91,9 @@ internal static class BlockLayoutStep
 		List<FlowchartClass>? classes = null;
 		foreach (var definition in db.Classes.Values)
 		{
-			(classes ??= []).Add(new FlowchartClass(definition.Id) { Styles = definition.Styles });
+			classes ??= [];
+			var flowchartClass = new FlowchartClass(definition.Id) { Styles = definition.Styles };
+			classes.Add(flowchartClass);
 		}
 
 		// A classDef named for the group every block and edge is in reaches the span of every label. The theme makes an
@@ -168,11 +170,14 @@ internal static class BlockLayoutStep
 			checkpoint.Check();
 			var edge = db.Edges[i];
 			if (string.IsNullOrEmpty(edge.Start) || string.IsNullOrEmpty(edge.End)
-				|| db.Block(edge.Start) is not { Size: { } start } startBlock
-				|| db.Block(edge.End) is not { Size: { } end } endBlock)
+				|| db.Block(edge.Start) is not { Size: not null } startBlock
+				|| db.Block(edge.End) is not { Size: not null } endBlock)
 			{
 				continue;
 			}
+
+			var start = startBlock.Size;
+			var end = endBlock.Size;
 
 			var middle = new PathPoint(start.X + ((end.X - start.X) / 2), start.Y + ((end.Y - start.Y) / 2));
 			var flowEdge = new FlowEdge
@@ -215,7 +220,7 @@ internal static class BlockLayoutStep
 		// The height the root svg gets when useMaxWidth is off, with a "magic factor" for wide diagrams. An empty diagram
 		// has no aspect, and gets no height.
 		var magicFactor = Math.Max(1, Math.Floor((0.125 * (bounds.Width / bounds.Height)) + 0.5));
-		double? height = double.IsFinite(magicFactor) && config.Block.UseMaxWidth != true ? bounds.Height + magicFactor + 10 : null;
+		double? height = double.IsFinite(magicFactor) && !(config.Block.UseMaxWidth ?? false) ? bounds.Height + magicFactor + 10 : null;
 		var viewBox = new SvgViewBox(bounds.MinX - ViewPadding, bounds.MinY - ViewPadding, bounds.Width + (ViewPadding * 2), bounds.Height + (ViewPadding * 2));
 		var style = new FlowchartStyle(
 			DiagramType,
@@ -344,7 +349,7 @@ internal static class BlockLayoutStep
 	internal static void SetBlockSizes(BlockDbBlock block, double siblingWidth, double siblingHeight, double padding, Checkpoint checkpoint)
 	{
 		checkpoint.Check();
-		if (!Truthy(block.Size?.Width))
+		if (!Truthy(block.Size is null ? null : block.Size.Width))
 		{
 			block.Size = new BlockSize(siblingWidth, siblingHeight);
 		}
@@ -411,7 +416,7 @@ internal static class BlockLayoutStep
 			}
 		}
 
-		var own = OrZero(block.Size?.Width);
+		var own = OrZero(block.Size is null ? null : block.Size.Width);
 		if (width < own)
 		{
 			width = own;

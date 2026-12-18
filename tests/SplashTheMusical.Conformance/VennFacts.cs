@@ -44,7 +44,7 @@ internal static class VennFacts
 				continue;
 			}
 
-			var bounds = PathBounds.Measure(area.Path.ToString());
+			var bounds = PathBounds.Measure(SplashTheMusical.Rendering.SvgText.Format(area.Path));
 			if (bounds.IsEmpty || (bounds.Width == 0 && bounds.Height == 0))
 			{
 				continue;

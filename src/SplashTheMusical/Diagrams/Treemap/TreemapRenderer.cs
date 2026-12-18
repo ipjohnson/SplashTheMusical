@@ -46,7 +46,7 @@ internal static class TreemapRenderer
 		var ids = svg.RecordsLayers || animation is not null || states is not null ? layout.AnimationIds : null;
 		foreach (var section in layout.Sections)
 		{
-			var id = section is { Node: { } node, Label: not null } ? ids?.GetValueOrDefault(node) : null;
+			var id = section is { Node: not null, Label: not null } ? ids?.GetValueOrDefault(section.Node) : null;
 			var animated = Begin(svg, id, animation);
 			Section(section, svg, svgId);
 			End(svg, id, animated);
@@ -94,7 +94,7 @@ internal static class TreemapRenderer
 		var boxes = new List<(string Id, TreemapBox Box)>();
 		foreach (var section in layout.Sections)
 		{
-			if (section is { Node: { } node, Label: not null } && ids.TryGetValue(node, out var id) && states.Draws(id))
+			if (section is { Node: not null, Label: not null } && ids.TryGetValue(section.Node, out var id) && states.Draws(id))
 			{
 				boxes.Add((id, section.Box));
 			}

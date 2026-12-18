@@ -62,7 +62,8 @@ internal static class CoseBilkentLayout
 				throw new ArgumentException($"Two nodes have the id '{node.Id}'.", nameof(nodes));
 			}
 
-			inputs[i] = new CoseInputNode(node.Width, node.Height, node.X ?? 0, node.Y ?? 0) { Id = node.Id };
+			var input = new CoseInputNode(node.Width, node.Height, node.X ?? 0, node.Y ?? 0) { Id = node.Id };
+			inputs[i] = input;
 		}
 
 		var ends = new (int Source, int Target)[edges.Count];
@@ -87,7 +88,8 @@ internal static class CoseBilkentLayout
 		var positioned = new CosePositionedNode[nodes.Count];
 		for (var i = 0; i < nodes.Count; i++)
 		{
-			positioned[i] = new CosePositionedNode(nodes[i].Id, centers[i].X, centers[i].Y);
+			var center = centers[i];
+			positioned[i] = new CosePositionedNode(nodes[i].Id, center.X, center.Y);
 		}
 
 		var routed = new CosePositionedEdge[edges.Count];

@@ -256,12 +256,19 @@ internal ref struct RailroadParser
 				}
 
 				var value = StringValue(Take());
-				result = keyword.Kind switch
+				if (keyword.Kind == Kind.Terminal)
 				{
-					Kind.Terminal => new RailroadTerminal { Value = value },
-					Kind.Nonterminal => new RailroadNonterminal { Name = value },
-					_ => new RailroadSpecial { Text = value },
-				};
+					result = new RailroadTerminal { Value = value };
+				}
+				else if (keyword.Kind == Kind.Nonterminal)
+				{
+					result = new RailroadNonterminal { Name = value };
+				}
+				else
+				{
+					result = new RailroadSpecial { Text = value };
+				}
+
 				break;
 			case Kind.Sequence or Kind.Choice:
 				var start = _stack.Count;
@@ -289,12 +296,19 @@ internal ref struct RailroadParser
 					return null;
 				}
 
-				result = keyword.Kind switch
+				if (keyword.Kind == Kind.Optional)
 				{
-					Kind.Optional => new RailroadOptional { Element = inner },
-					Kind.OneOrMore => new RailroadRepetition { Element = inner, Min = 1 },
-					_ => new RailroadRepetition { Element = inner, Min = 0 },
-				};
+					result = new RailroadOptional { Element = inner };
+				}
+				else if (keyword.Kind == Kind.OneOrMore)
+				{
+					result = new RailroadRepetition { Element = inner, Min = 1 };
+				}
+				else
+				{
+					result = new RailroadRepetition { Element = inner, Min = 0 };
+				}
+
 				break;
 		}
 
@@ -423,10 +437,20 @@ internal ref struct RailroadParser
 				return group is not null && Expect(Kind.CloseParen, ")") ? group : null;
 			case Kind.OpenBracket:
 				var optional = ParseChoice(depth + 1);
-				return optional is not null && Expect(Kind.CloseBracket, "]") ? new RailroadOptional { Element = optional } : null;
+				if (optional is null || !Expect(Kind.CloseBracket, "]"))
+				{
+					return null;
+				}
+
+				return new RailroadOptional { Element = optional };
 			default:
 				var repeated = ParseChoice(depth + 1);
-				return repeated is not null && Expect(Kind.CloseBrace, "}") ? new RailroadRepetition { Element = repeated, Min = 0 } : null;
+				if (repeated is null || !Expect(Kind.CloseBrace, "}"))
+				{
+					return null;
+				}
+
+				return new RailroadRepetition { Element = repeated, Min = 0 };
 		}
 	}
 
@@ -508,9 +532,12 @@ internal ref struct RailroadParser
 		}
 
 		_guard.Elements(++_elements, _cursor);
-		return least == 0 && max == 1
-			? new RailroadOptional { Element = inner }
-			: new RailroadRepetition { Element = inner, Min = least, Max = max };
+		if (least == 0 && max is 1)
+		{
+			return new RailroadOptional { Element = inner };
+		}
+
+		return new RailroadRepetition { Element = inner, Min = least, Max = max };
 	}
 
 	/// <summary><c>parseInt</c> of a run of digits, with an empty run as 0 and a count past <see cref="int.MaxValue"/> as it.</summary>
@@ -548,7 +575,12 @@ internal ref struct RailroadParser
 			case Kind.OpenBracket:
 				_ = Take();
 				var optional = ParseAbnfAlternation(depth + 1);
-				return optional is not null && Expect(Kind.CloseBracket, "]") ? new RailroadOptional { Element = optional } : null;
+				if (optional is null || !Expect(Kind.CloseBracket, "]"))
+				{
+					return null;
+				}
+
+				return new RailroadOptional { Element = optional };
 			default:
 				return FailWith("Expecting: one of these possible Token sequences:\n  1. [ABNF_STRING]\n  2. [ABNF_NUMVAL]\n  3. [ABNF_RULENAME]\n  4. [(]\n  5. [[]\nbut found:");
 		}

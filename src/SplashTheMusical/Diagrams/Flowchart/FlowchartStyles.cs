@@ -14,7 +14,9 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 internal static class FlowchartStyles
 {
 	/// <summary><c>COLOR_THEMES</c> of <c>diagrams/common/colorThemeGate.ts</c>.</summary>
-	private static readonly string[] ColorThemes = ["redux-color", "redux-dark-color"];
+	private static readonly string[] ColorThemes = BuildColorThemes();
+
+	private static string[] BuildColorThemes() => ["redux-color", "redux-dark-color"];
 
 	/// <summary>
 	/// <c>getStyles</c> with the options <c>createUserStyles</c> passes: the theme variables with the config's
@@ -352,12 +354,14 @@ internal static class FlowchartStyles
 
 						var background = string.Join(';', fills);
 						var border = string.Join(';', strokes);
-						foreach (var (selector, declarations) in (ReadOnlySpan<(string, string)>)[(":first-of-type", background), (":nth-of-type(2)", border)])
+						if (background.Length > 0)
 						{
-							if (declarations.Length > 0)
-							{
-								Add(cls, [frame + selector], declarations, important: true, colorAsFill: false);
-							}
+							Add(cls, [frame + ":first-of-type"], background, important: true, colorAsFill: false);
+						}
+
+						if (border.Length > 0)
+						{
+							Add(cls, [frame + ":nth-of-type(2)"], border, important: true, colorAsFill: false);
 						}
 					}
 				}
@@ -365,7 +369,7 @@ internal static class FlowchartStyles
 
 			foreach (var edge in drawing.Edges)
 			{
-				steps |= edge.Step is { MotionPath.Length: > 0 };
+				steps |= edge.Step is { } edgeStep && edgeStep.MotionPath.Length > 0;
 				if (edge.PathStyle.Trim(';').Length > 0)
 				{
 					Add(edge.StyleClass = Next(), [""], edge.PathStyle, important: false, colorAsFill: false);

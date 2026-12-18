@@ -213,7 +213,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 			FlowchartLabelSeparation.Apply(root, context.Checkpoint);
 		}
 
-		if (flowchart.StepNumbers == true)
+		if (flowchart.StepNumbers ?? false)
 		{
 			FlowchartStepBadges.Place(root);
 		}
@@ -240,7 +240,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		var style = context.Styles.LayoutValue((Type: DiagramType, Config: config, Measure: measure), static s => Style(s.Type, s.Config, s.Measure));
 		return new FlowchartLayout(
 			width,
-			flowchart.UseMaxWidth == true ? null : height,
+			(flowchart.UseMaxWidth ?? false) ? null : height,
 			viewBox,
 			root,
 			title,
@@ -311,9 +311,9 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		{
 			HandDrawn = HandDrawn.For(config, context),
 		};
-		var (nodes, edges) = FlowchartData.Get(document, measure.Padding, flowchart.Curve, flowchart.StepDuration, flowchart.StepNumbers == true);
+		var (nodes, edges) = FlowchartData.Get(document, measure.Padding, flowchart.Curve, flowchart.StepDuration, flowchart.StepNumbers ?? false);
 		var direction = Direction(document.Direction);
-		if (flowchart.InheritDir == true)
+		if (flowchart.InheritDir ?? false)
 		{
 			var directed = new List<FlowNode>(nodes.Count);
 			foreach (var n in nodes)

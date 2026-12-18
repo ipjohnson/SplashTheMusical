@@ -23,9 +23,16 @@ internal static class QuadrantStrict
 					}
 
 					var className = styler.Class(point.ClassName, point.Text);
-					copy.Statements.Add(point.Styles.Count == 0 && className == point.ClassName
-						? point
-						: new QuadrantPoint(point.Text, point.X, point.Y) { ClassName = className });
+					if (point.Styles.Count == 0 && className == point.ClassName)
+					{
+						copy.Statements.Add(point);
+					}
+					else
+					{
+						var styledPoint = new QuadrantPoint(point.Text, point.X, point.Y) { ClassName = className };
+						copy.Statements.Add(styledPoint);
+					}
+
 					break;
 				default:
 					copy.Statements.Add(statement);

@@ -35,23 +35,37 @@ internal static class ErStrict
 					break;
 				case ErEntity entity:
 					var entityClasses = styler.Classes(entity.Classes, entity.Name);
-					kept.Add(ReferenceEquals(entityClasses, entity.Classes)
-						? entity
-						: new ErEntity(entity.Name) { Alias = entity.Alias, Classes = entityClasses, Attributes = entity.Attributes });
+					if (ReferenceEquals(entityClasses, entity.Classes))
+					{
+						kept.Add(entity);
+					}
+					else
+					{
+						var styledEntity = new ErEntity(entity.Name) { Alias = entity.Alias, Classes = entityClasses, Attributes = entity.Attributes };
+						kept.Add(styledEntity);
+					}
+
 					break;
 				case ErRelationship relationship:
 					var classesA = styler.Classes(relationship.ClassesA, relationship.EntityA);
 					var classesB = styler.Classes(relationship.ClassesB, relationship.EntityB);
-					kept.Add(ReferenceEquals(classesA, relationship.ClassesA) && ReferenceEquals(classesB, relationship.ClassesB)
-						? relationship
-						: new ErRelationship(relationship.EntityA, relationship.EntityB, relationship.Role)
+					if (ReferenceEquals(classesA, relationship.ClassesA) && ReferenceEquals(classesB, relationship.ClassesB))
+					{
+						kept.Add(relationship);
+					}
+					else
+					{
+						var styledRelationship = new ErRelationship(relationship.EntityA, relationship.EntityB, relationship.Role)
 						{
 							CardinalityA = relationship.CardinalityA,
 							CardinalityB = relationship.CardinalityB,
 							Identifying = relationship.Identifying,
 							ClassesA = classesA,
 							ClassesB = classesB,
-						});
+						};
+						kept.Add(styledRelationship);
+					}
+
 					break;
 				case ErSubgraph subgraph:
 					var inner = new ErSubgraph(subgraph.Id) { Title = subgraph.Title };

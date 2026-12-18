@@ -95,8 +95,8 @@ internal static class AnimationBars
 				Width = bar.Thickness,
 				Stroke = bar.Fill,
 			});
-			Add(tracks, element.Id, element, AnimationProperty.Opacity, Toggles(spans, held => held == bar.Value));
-			Add(tracks, growth.Id, Overlay(growth.Id), AnimationProperty.Opacity, Toggles(spans, held => held != bar.Value));
+			Add(tracks, element.Id, element, AnimationProperty.Opacity, Toggles(spans, held => held.HasValue && held.Value == bar.Value));
+			Add(tracks, growth.Id, Overlay(growth.Id), AnimationProperty.Opacity, Toggles(spans, held => !held.HasValue || held.Value != bar.Value));
 			var dashes = new List<AnimationKeyframe>(keys.Count);
 			foreach (var key in keys)
 			{
@@ -123,7 +123,7 @@ internal static class AnimationBars
 					Start = bar.Horizontal ? (Round(bar.Base + length), Round(bar.Middle)) : (Round(bar.Middle), Round(bar.Base - length)),
 					Beside = bar.Horizontal,
 				});
-				Add(tracks, pill.Id, Overlay(pill.Id), AnimationProperty.Opacity, Toggles(spans, held => held == value));
+				Add(tracks, pill.Id, Overlay(pill.Id), AnimationProperty.Opacity, Toggles(spans, held => held.HasValue && held.Value == value));
 			}
 		}
 	}

@@ -28,7 +28,9 @@ namespace SplashTheMusical.Diagrams.Gantt;
 /// </summary>
 internal ref struct GanttParser
 {
-	private static readonly string[] Tags = ["active", "done", "crit", "milestone", "vert"];
+	private static readonly string[] Tags = BuildTags();
+
+	private static string[] BuildTags() => ["active", "done", "crit", "milestone", "vert"];
 
 	private readonly ReadOnlySpan<char> _text;
 	private readonly ReadOnlySpan<GanttToken> _tokens;

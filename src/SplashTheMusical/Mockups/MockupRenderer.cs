@@ -788,8 +788,15 @@ internal ref struct MockupRenderer
 	}
 
 	/// <summary>A field's text colour: the style's, at half its opacity for a placeholder.</summary>
-	private static MockupColor TextColor(MockupElement element, MockupStyle style) =>
-		string.IsNullOrEmpty(element.Value) ? style.Color with { A = style.Color.A * PlaceholderOpacity } : style.Color;
+	private static MockupColor TextColor(MockupElement element, MockupStyle style)
+	{
+		if (string.IsNullOrEmpty(element.Value))
+		{
+			return style.Color with { A = style.Color.A * PlaceholderOpacity };
+		}
+
+		return style.Color;
+	}
 
 	private static double Anchor(MockupStyle style, double left, double width) => style.TextAlign switch
 	{

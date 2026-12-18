@@ -50,7 +50,9 @@ public sealed class BlockBuilder
 	/// <summary>Adds <c>start --&gt; end</c>, or <c>start -- "label" --&gt; end</c>.</summary>
 	public BlockBuilder Edge(string start, string end, string? label = null)
 	{
-		_document.Statements.Add(new BlockEdge(new BlockNode(start), new BlockLink { Label = label }, new BlockNode(end)));
+		var startNode = new BlockNode(start);
+		var link = new BlockLink { Label = label };
+		_document.Statements.Add(new BlockEdge(startNode, link, new BlockNode(end)));
 		return this;
 	}
 

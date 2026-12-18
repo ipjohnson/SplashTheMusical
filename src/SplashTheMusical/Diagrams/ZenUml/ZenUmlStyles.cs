@@ -56,7 +56,8 @@ internal static class ZenUmlStyles
 		var list = new CssDeclaration?[declarations.Length];
 		for (var i = 0; i < declarations.Length; i++)
 		{
-			list[i] = CssDeclaration.FromTheme(declarations[i].Property, declarations[i].Value);
+			var declaration = declarations[i];
+			list[i] = CssDeclaration.FromTheme(declaration.Property, declaration.Value);
 		}
 
 		return new CssStyleRule(CssSelector.Parse(selector), list);

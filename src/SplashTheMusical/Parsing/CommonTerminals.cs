@@ -202,7 +202,8 @@ internal static class CommonTerminals
 			}
 
 			at++;
-			output.Add(inner[at] switch
+			var escaped = inner[at];
+			output.Add(escaped switch
 			{
 				'b' => '\b',
 				'f' => '\f',
@@ -211,7 +212,7 @@ internal static class CommonTerminals
 				't' => '\t',
 				'v' => '\v',
 				'0' => '\0',
-				var other => other,
+				_ => escaped,
 			});
 		}
 	}

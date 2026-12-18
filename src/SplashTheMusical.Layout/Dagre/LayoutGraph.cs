@@ -159,7 +159,7 @@ internal sealed class LayoutEdge
 	public double LabelRank { get; set; } = double.NaN;
 
 	/// <summary>The edge's points, or null until <c>normalize.run</c> or <c>assignNodeIntersects</c> gives it some.</summary>
-	public List<(double X, double Y)>? Points { get; set; }
+	public List<PathPoint>? Points { get; set; }
 
 	/// <summary>
 	/// Whether <c>normalize.undo</c> gave the label a position. dagre tests for an own <c>x</c> property, so this stays

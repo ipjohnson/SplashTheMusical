@@ -127,6 +127,10 @@ internal static class UsecaseData
 
 		foreach (var json in db.JsonNodes)
 		{
+			var content = new UsecaseNodeContent(UsecaseNodeKind.Json, Rows: EscapedRows(json.Rows))
+			{
+				CellWrapWidth = cellWrapWidth is { } wrap && wrap != 0 && !double.IsNaN(wrap) ? wrap : 200,
+			};
 			nodes.Add(new FlowNode
 			{
 				Id = json.Id,
@@ -138,10 +142,7 @@ internal static class UsecaseData
 				Classes = Classes(["default", "usecase-json-table"], json.Classes),
 				CssStyles = [.. json.Styles],
 				CssCompiledStyles = CompiledStyles(db, json.Classes),
-				Usecase = new UsecaseNodeContent(UsecaseNodeKind.Json, Rows: EscapedRows(json.Rows))
-				{
-					CellWrapWidth = cellWrapWidth is { } wrap && wrap != 0 && !double.IsNaN(wrap) ? wrap : 200,
-				},
+				Usecase = content,
 			});
 		}
 

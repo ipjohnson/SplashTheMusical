@@ -33,9 +33,15 @@ internal static class RoughGenerator
 		var outline = RoughRenderer.EllipseWithParams(x, y, o, ellipseParams, out var estimatedPoints);
 		if (Filled(o))
 		{
-			paths.Add(Solid(o)
-				? RoughRenderer.EllipseWithParams(x, y, o, ellipseParams) with { Type = RoughOpSetType.FillPath }
-				: RoughRenderer.PatternFillPolygons([estimatedPoints], o));
+			if (Solid(o))
+			{
+				var solid = RoughRenderer.EllipseWithParams(x, y, o, ellipseParams) with { Type = RoughOpSetType.FillPath };
+				paths.Add(solid);
+			}
+			else
+			{
+				paths.Add(RoughRenderer.PatternFillPolygons([estimatedPoints], o));
+			}
 		}
 
 		return Outlined("ellipse", paths, outline, o);

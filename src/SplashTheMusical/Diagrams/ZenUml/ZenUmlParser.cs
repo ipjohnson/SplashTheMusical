@@ -451,7 +451,8 @@ internal ref struct ZenUmlParser
 					}
 				}
 
-				_document.Starter = new ZenUmlStarter { Name = name };
+				var starter = new ZenUmlStarter { Name = name };
+				_document.Starter = starter;
 				return;
 			}
 			else if (ParticipantLength(inGroup: false) is > 0 and var length)
@@ -662,7 +663,12 @@ internal ref struct ZenUmlParser
 		if (_depth > 0 && FailsAtEnd() is not Decision.None and var decision)
 		{
 			Recover(decision);
-			return decision == Decision.Stat ? null : new ZenUmlMessage { Comment = comment };
+			if (decision == Decision.Stat)
+			{
+				return null;
+			}
+
+			return new ZenUmlMessage { Comment = comment };
 		}
 
 		_errorAt = -1;
@@ -672,7 +678,8 @@ internal ref struct ZenUmlParser
 			case Kind.If:
 				return ParseAlt(comment);
 			case Kind.Par or Kind.Opt or Kind.Critical or Kind.While:
-				var kind = Take().Kind switch
+				var taken = Take().Kind;
+				var kind = taken switch
 				{
 					Kind.Par => ZenUmlFragmentKind.Par,
 					Kind.Opt => ZenUmlFragmentKind.Opt,
@@ -721,7 +728,13 @@ internal ref struct ZenUmlParser
 				return new ZenUmlReturn { Comment = comment, Expression = expression };
 			case Kind.AnnotationReturn:
 				Take();
-				return (ZenUmlStatement?)ParseAsync(comment, reply: true) ?? new ZenUmlReturn { Comment = comment };
+				var asyncReply = ParseAsync(comment, reply: true);
+				if (asyncReply is not null)
+				{
+					return asyncReply;
+				}
+
+				return new ZenUmlReturn { Comment = comment };
 			case Kind.Divider:
 				var divider = Slice(Take());
 				var equals = divider.IndexOf("==", StringComparison.Ordinal);
@@ -832,7 +845,12 @@ internal ref struct ZenUmlParser
 			Take();
 		}
 
-		return string.IsNullOrEmpty(text) ? null : new ZenUmlRef(text) { Comment = comment };
+		if (string.IsNullOrEmpty(text))
+		{
+			return null;
+		}
+
+		return new ZenUmlRef(text) { Comment = comment };
 	}
 
 	/// <summary><c>creation</c> from <c>NEW</c>, after the assignment the caller read.</summary>
@@ -927,9 +945,12 @@ internal ref struct ZenUmlParser
 				}
 
 				var content = Content();
-				return sender.Length == 0
-					? null
-					: new ZenUmlReturnMessage(sender) { Comment = comment, FromEmoji = senderEmoji, To = target, ToEmoji = targetEmoji, Content = content };
+				if (sender.Length == 0)
+				{
+					return null;
+				}
+
+				return new ZenUmlReturnMessage(sender) { Comment = comment, FromEmoji = senderEmoji, To = target, ToEmoji = targetEmoji, Content = content };
 			default:
 				return new ZenUmlMessage { Comment = comment, Signature = Func(), Statements = Terminator() };
 		}

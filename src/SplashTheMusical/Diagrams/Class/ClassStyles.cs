@@ -18,7 +18,9 @@ namespace SplashTheMusical.Diagrams.Class;
 /// </remarks>
 internal static class ClassStyles
 {
-	private static readonly string[] Markers = ["composition", "dependency", "extension", "aggregation", "lollipop"];
+	private static readonly string[] Markers = BuildMarkers();
+
+	private static string[] BuildMarkers() => ["composition", "dependency", "extension", "aggregation", "lollipop"];
 
 	/// <summary><c>getStyles</c> with the options <c>createUserStyles</c> passes: the theme variables with the config's <c>theme</c> and <c>look</c>.</summary>
 	/// <remarks>The markers the template selects by the end of their ids are named with <see cref="CssSelector.SvgId"/>.</remarks>

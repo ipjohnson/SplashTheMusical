@@ -216,12 +216,20 @@ internal sealed class BlockDb
 					break;
 				case BlockComposite composite:
 					{
-						var block = composite.Header switch
+						BlockDbBlock block;
+						if (composite.Header is BlockNode header)
 						{
-							BlockNode header => Node(header, header.Width),
-							BlockEdge => new BlockDbBlock(),
-							_ => new BlockDbBlock { Id = GenerateId(), Label = "" },
-						};
+							block = Node(header, header.Width);
+						}
+						else if (composite.Header is BlockEdge)
+						{
+							block = new BlockDbBlock();
+						}
+						else
+						{
+							block = new BlockDbBlock { Id = GenerateId(), Label = "" };
+						}
+
 						block.Type = "composite";
 						block.Children = Items(composite.Statements);
 						items.Add(block);

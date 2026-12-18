@@ -174,7 +174,7 @@ internal static class GanttLayoutStep
 			var drawing = new GanttDrawing(excludes, bottom, top, bands, bars, titles, today, title);
 			return new GanttLayout(
 				_width,
-				_conf.UseMaxWidth == false ? _height : null,
+				!(_conf.UseMaxWidth ?? true) ? _height : null,
 				new SvgViewBox(0, 0, _width, _height),
 				drawing,
 				todayRules)
@@ -419,7 +419,7 @@ internal static class GanttLayoutStep
 			var interval = TickInterval(intervalText);
 			var ticks = _scale.Ticks(interval);
 			var bottom = Axis(top: false, _leftPadding, _height - 50, tickSize, ticks, axisFormat);
-			var top = _conf.TopAxis == true ? Axis(top: true, _leftPadding, _topPadding, tickSize, ticks, axisFormat) : null;
+			var top = (_conf.TopAxis ?? false) ? Axis(top: true, _leftPadding, _topPadding, tickSize, ticks, axisFormat) : null;
 			return (bottom, top);
 		}
 
@@ -876,14 +876,16 @@ internal static class GanttLayoutStep
 	/// </summary>
 	internal static List<T> JsKeyOrder<T>(IEnumerable<T> items, Func<T, string> key)
 	{
-		var indexes = new List<(T Item, uint Index, int At)>();
+		var indexed = new List<T>();
+		var indexes = new List<(uint Index, int At)>();
 		var others = new List<T>();
 		foreach (var item in items)
 		{
 			var name = key(item);
 			if (IsArrayIndex(name))
 			{
-				indexes.Add((item, uint.Parse(name, CultureInfo.InvariantCulture), indexes.Count));
+				indexes.Add((uint.Parse(name, CultureInfo.InvariantCulture), indexed.Count));
+				indexed.Add(item);
 			}
 			else
 			{
@@ -897,9 +899,9 @@ internal static class GanttLayoutStep
 			return c != 0 ? c : a.At - b.At;
 		});
 		var ordered = new List<T>(indexes.Count + others.Count);
-		foreach (var (item, _, _) in indexes)
+		foreach (var (_, at) in indexes)
 		{
-			ordered.Add(item);
+			ordered.Add(indexed[at]);
 		}
 
 		ordered.AddRange(others);

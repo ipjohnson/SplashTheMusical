@@ -11,11 +11,17 @@ namespace SplashTheMusical.Mockups;
 /// </summary>
 internal static class MockupProperties
 {
-	private static readonly string[] NotBuilt = [];
+	private static readonly string[] NotBuilt = BuildNotBuilt();
 
-	private static readonly string[] Sides = ["top", "right", "bottom", "left"];
+	private static string[] BuildNotBuilt() => [];
 
-	private static readonly string[] Corners = ["border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius"];
+	private static readonly string[] Sides = BuildSides();
+
+	private static string[] BuildSides() => ["top", "right", "bottom", "left"];
+
+	private static readonly string[] Corners = BuildCorners();
+
+	private static string[] BuildCorners() => ["border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius"];
 
 	/// <summary>
 	/// The problem of a declaration as it is written, or <c>null</c>. A value with <c>var()</c> is checked when the
@@ -98,7 +104,12 @@ internal static class MockupProperties
 				var offset = MockupLength.Auto;
 				var negative = one.StartsWith('-');
 				expected = one == "auto" || Size(negative ? one[1..] : one, "", out offset) ? null : $"{property} is a length in pixels, a percentage or auto.";
-				style.Offsets[Array.IndexOf(Sides, property)] = negative ? offset with { Value = -offset.Value } : offset;
+				if (negative)
+				{
+					offset = offset with { Value = -offset.Value };
+				}
+
+				style.Offsets[Array.IndexOf(Sides, property)] = offset;
 				return true;
 			case "z-index":
 				var z = 0;

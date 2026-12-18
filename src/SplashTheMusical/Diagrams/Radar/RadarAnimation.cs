@@ -68,7 +68,7 @@ internal static class RadarAnimation
 			var sized = new List<ScopeElement>();
 			foreach (var (curve, value) in areas)
 			{
-				if (value == area)
+				if (area.HasValue && value == area.Value)
 				{
 					sized.Add(curve);
 				}

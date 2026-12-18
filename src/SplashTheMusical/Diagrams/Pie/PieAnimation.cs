@@ -18,10 +18,10 @@ internal static class PieAnimation
 	public static string SliceId(int index) => SlicePrefix + (index + 1).ToString(CultureInfo.InvariantCulture);
 
 	/// <summary>The unit direction from the centre through the middle of an arc, as d3 measures angles clockwise from 12 o'clock.</summary>
-	public static (double X, double Y) Bisector(PieAngles angles)
+	public static PieBisector Bisector(PieAngles angles)
 	{
 		var middle = (angles.StartAngle + angles.EndAngle) / 2;
-		return (Math.Round(Math.Sin(middle), 6), Math.Round(-Math.Cos(middle), 6));
+		return new PieBisector(Math.Round(Math.Sin(middle), 6), Math.Round(-Math.Cos(middle), 6));
 	}
 
 	/// <summary>The slices the chart draws, in order, each pulling out along its bisector.</summary>
@@ -33,9 +33,10 @@ internal static class PieAnimation
 		foreach (var (index, angles) in PieLayoutStep.DrawnSlices(sections))
 		{
 			var (label, value) = sections[index];
+			var bisector = Bisector(angles);
 			var element = new ScopeElement(new AnimationElement(SliceId(elements.Count), AnimationElementKind.Node), null, label.Trim(), null, null, [])
 			{
-				Pull = Bisector(angles),
+				Pull = (bisector.X, bisector.Y),
 			};
 			elements.Add((SlicePrefix, element));
 			values.Add((element, value));
@@ -46,7 +47,7 @@ internal static class PieAnimation
 			var valued = new List<ScopeElement>();
 			foreach (var (slice, sliceValue) in values)
 			{
-				if (sliceValue == value)
+				if (value.HasValue && sliceValue == value.Value)
 				{
 					valued.Add(slice);
 				}
@@ -107,7 +108,8 @@ internal static class PieAnimation
 	public static ShapeBounds Ring(PieSliceDrawing slice)
 	{
 		var box = Box(slice.Box);
-		var (x, y) = slice.Bisector;
+		var x = slice.Bisector.X;
+		var y = slice.Bisector.Y;
 		var pull = AnimationReader.HighlightPull;
 		return box.Union(new ShapeBounds(box.MinX + (x * pull), box.MinY + (y * pull), box.MaxX + (x * pull), box.MaxY + (y * pull)));
 	}

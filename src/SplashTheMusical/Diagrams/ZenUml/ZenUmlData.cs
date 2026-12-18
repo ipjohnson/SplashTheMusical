@@ -304,10 +304,10 @@ internal sealed class ZenUmlData
 				{
 					depth--;
 				}
-				else if (depth == 0 && IsName(token.Kind) && previous?.Kind is not ZenUmlTokenKind.Dot)
+				else if (depth == 0 && IsName(token.Kind) && (!previous.HasValue || previous.Value.Kind != ZenUmlTokenKind.Dot))
 				{
 					var next = NextVisible(tokens.AsSpan(), i + 1);
-					if (next.Kind == ZenUmlTokenKind.Dot || previous?.Kind == ZenUmlTokenKind.New)
+					if (next.Kind == ZenUmlTokenKind.Dot || (previous.HasValue && previous.Value.Kind == ZenUmlTokenKind.New))
 					{
 						var text = expression.AsSpan(token.Start, token.Length);
 						names.Add(token.Kind is ZenUmlTokenKind.Id or ZenUmlTokenKind.DigitLeadingName ? text.ToString() : ZenUmlText.Format(text));

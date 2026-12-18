@@ -39,9 +39,12 @@ public sealed class KanbanBuilder
 			throw new InvalidOperationException("A card follows a column.");
 		}
 
-		var metadata = assigned is null && ticket is null && priority is null
-			? null
-			: new KanbanMetadata { Assigned = assigned, Ticket = ticket, Priority = priority };
+		KanbanMetadata? metadata = null;
+		if (assigned is not null || ticket is not null || priority is not null)
+		{
+			metadata = new KanbanMetadata { Assigned = assigned, Ticket = ticket, Priority = priority };
+		}
+
 		_document.Nodes.Add(new KanbanNode(CardIndent, id, text) { Shape = KanbanNodeShape.Rect, Metadata = metadata });
 		return this;
 	}

@@ -376,7 +376,8 @@ internal static class VennLayout
 			if (area.Sets.Count == 1)
 			{
 				var set = area.Sets[0];
-				circles[set] = new VennCircleState(set, 1e10, 1e10, Math.Sqrt(area.Size / Math.PI)) { Size = area.Size };
+				var circle = new VennCircleState(set, 1e10, 1e10, Math.Sqrt(area.Size / Math.PI)) { Size = area.Size };
+				circles[set] = circle;
 				setOverlaps[set] = [];
 			}
 		}

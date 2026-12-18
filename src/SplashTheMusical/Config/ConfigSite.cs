@@ -121,11 +121,6 @@ internal static class ConfigHash
 				break;
 			case MermaidValueKind.Mapping:
 				hash.Add(value.Entries.Count);
-				if (value.Entries.Count == 0)
-				{
-					break;
-				}
-
 				foreach (var (key, item) in value.Entries)
 				{
 					hash.Add(key, StringComparer.Ordinal);

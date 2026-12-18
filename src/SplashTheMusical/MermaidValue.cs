@@ -127,9 +127,9 @@ public sealed class MermaidValue : IEquatable<MermaidValue>
 
 				for (var i = 0; i < _entries.Count; i++)
 				{
-					var (key, value) = _entries.GetAt(i);
-					var (otherKey, otherValue) = other._entries.GetAt(i);
-					if (!string.Equals(key, otherKey, StringComparison.Ordinal) || !value.Equals(otherValue))
+					var entry = _entries.GetAt(i);
+					var otherEntry = other._entries.GetAt(i);
+					if (!string.Equals(entry.Key, otherEntry.Key, StringComparison.Ordinal) || !entry.Value.Equals(otherEntry.Value))
 					{
 						return false;
 					}

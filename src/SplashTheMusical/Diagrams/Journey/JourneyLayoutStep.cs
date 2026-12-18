@@ -263,7 +263,7 @@ internal static class JourneyLayoutStep
 		/// <c>drawTasks</c>: a section header before the first task of each run of tasks of one section, wide enough for
 		/// the run, and each task at its index's place, each added to the bounds.
 		/// </summary>
-		private List<JourneyPart> Parts(List<DbTask> tasks, double leftMargin, Bounds bounds)
+		private List<IJourneyPart> Parts(List<DbTask> tasks, double leftMargin, Bounds bounds)
 		{
 			var width = _conf.Width ?? 150;
 			var height = _conf.Height ?? 50;
@@ -274,7 +274,7 @@ internal static class JourneyLayoutStep
 			var fills = _conf.SectionFills;
 			var textColours = _conf.SectionColours;
 			var placement = Placement(_conf.TextPlacement);
-			var parts = new List<JourneyPart>();
+			var parts = new List<IJourneyPart>();
 			var lastSection = "";
 			var sectionNumber = 0;
 			string? fill = "#CCC";
@@ -435,7 +435,8 @@ internal static class JourneyLayoutStep
 			}
 
 			var text = value.Trim();
-			double? size = text.ToLowerInvariant() switch
+			var keyword = text.ToLowerInvariant();
+			double? size = keyword switch
 			{
 				"xx-small" => 9,
 				"x-small" => 10,
@@ -541,7 +542,8 @@ internal static class JourneyLayoutStep
 	{
 		var variables = config.ThemeVariables;
 		var family = variables?["fontFamily"] is { Kind: MermaidValueKind.String } f ? f.String : "sans-serif";
-		var size = variables?["fontSize"] switch
+		var fontSize = variables?["fontSize"];
+		var size = fontSize switch
 		{
 			{ Kind: MermaidValueKind.Number } n => n.Number,
 			{ Kind: MermaidValueKind.String } s => AttributeStyles.Length(s.String, 16),

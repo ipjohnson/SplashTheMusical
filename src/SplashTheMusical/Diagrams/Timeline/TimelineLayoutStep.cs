@@ -71,9 +71,14 @@ internal static class TimelineLayoutStep
 			var family = (ThemeString(_config, "fontFamily") ?? _config.FontFamily ?? DefaultFamily).TrimEnd(';');
 			var size = ParseFontSize(ThemeString(_config, "fontSize")) ?? _config.FontSize ?? 16;
 			_font = new FontSpec(family, size);
-			_redux = _config.Theme?.Contains("redux", StringComparison.Ordinal) == true;
+			_redux = _config.Theme is not null && _config.Theme.Contains("redux", StringComparison.Ordinal);
 			_neo = _config.Look == "neo";
-			_nodeFont = _redux ? _font with { Weight = FontWeight(ThemeValue(_config, "fontWeight")) } : _font;
+			_nodeFont = _font;
+			if (_redux)
+			{
+				_nodeFont = _font with { Weight = FontWeight(ThemeValue(_config, "fontWeight")) };
+			}
+
 			_configFontSize = _config.FontSize ?? 16;
 			_leftMargin = _config.Timeline.LeftMargin ?? 50;
 			_colorLimit = ThemeValue(_config, "THEME_COLOR_LIMIT") is { Kind: MermaidValueKind.Number } limit ? limit.Number : 12;
@@ -99,7 +104,7 @@ internal static class TimelineLayoutStep
 
 		public TimelineLayout Run()
 		{
-			var vertical = _document.Direction == TimelineDirection.TopDown;
+			var vertical = _document.Direction.HasValue && _document.Direction.Value == TimelineDirection.TopDown;
 			var title = Title();
 			var titleBox = vertical ? Vertical(title) : Horizontal(title);
 			var bounds = Bounds(_parts);
@@ -115,7 +120,7 @@ internal static class TimelineLayoutStep
 			var gradient = _neo && ThemeValue(_config, "useGradient") is { Kind: MermaidValueKind.Boolean, Boolean: true } && theme != "neutral"
 				? (ThemeString(_config, "gradientStart") ?? "undefined", ThemeString(_config, "gradientStop") ?? "undefined")
 				: ((string, string)?)null;
-			var dark = theme?.Contains("dark", StringComparison.Ordinal) == true;
+			var dark = theme is not null && theme.Contains("dark", StringComparison.Ordinal);
 			return new TimelineLayout(width + (padding * 2), useMaxWidth ? null : height + (padding * 2), new SvgViewBox(x - padding, y - padding, width + (2 * padding), height + (2 * padding)))
 			{
 				Parts = _parts,
@@ -221,7 +226,7 @@ internal static class TimelineLayoutStep
 				Own(first, task);
 
 				masterX += 200;
-				if (withoutSections && _config.Timeline.DisableMulticolor != true)
+				if (withoutSections && !(_config.Timeline.DisableMulticolor ?? false))
 				{
 					sectionColor++;
 				}
@@ -298,7 +303,7 @@ internal static class TimelineLayoutStep
 
 					Own(first, task);
 					y += taskSpacing;
-					if (withoutSections && _config.Timeline.DisableMulticolor != true)
+					if (withoutSections && !(_config.Timeline.DisableMulticolor ?? false))
 					{
 						sectionColor++;
 					}
@@ -459,12 +464,16 @@ internal static class TimelineLayoutStep
 	internal static MermaidValue? ThemeValue(MermaidConfig config, string name) =>
 		config.ThemeVariables is { Kind: MermaidValueKind.Mapping } variables && variables.Entries.TryGetValue(name, out var value) ? value : null;
 
-	internal static string? ThemeString(MermaidConfig config, string name) => ThemeValue(config, name) switch
+	internal static string? ThemeString(MermaidConfig config, string name)
 	{
-		{ Kind: MermaidValueKind.String } value => value.String,
-		{ Kind: MermaidValueKind.Number } value => JsNumber.ToString(value.Number),
-		_ => null,
-	};
+		var themed = ThemeValue(config, name);
+		return themed switch
+		{
+			{ Kind: MermaidValueKind.String } value => value.String,
+			{ Kind: MermaidValueKind.Number } value => JsNumber.ToString(value.Number),
+			_ => null,
+		};
+	}
 
 	/// <summary>The number at the start of a size such as <c>16px</c>.</summary>
 	private static double? ParseFontSize(string? text)

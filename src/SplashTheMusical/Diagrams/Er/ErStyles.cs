@@ -17,7 +17,9 @@ namespace SplashTheMusical.Diagrams.Er;
 /// </remarks>
 internal static class ErStyles
 {
-	private static readonly string[] ColorThemes = ["redux-color", "redux-dark-color"];
+	private static readonly string[] ColorThemes = BuildColorThemes();
+
+	private static string[] BuildColorThemes() => ["redux-color", "redux-dark-color"];
 
 	/// <summary>
 	/// The theme variable of the <c>.edgeLabel</c> background: <c>erEdgeLabelBackground</c> in a colour theme that sets

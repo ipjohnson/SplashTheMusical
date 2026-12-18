@@ -33,7 +33,7 @@ internal sealed record JourneyDrawing(
 	string? TaskFontSize,
 	string? TaskFontFamily,
 	IReadOnlyList<JourneyLegendEntry> Legend,
-	IReadOnlyList<JourneyPart> Parts,
+	IReadOnlyList<IJourneyPart> Parts,
 	JourneyTitle? Title,
 	JourneyActivityLine ActivityLine);
 
@@ -64,11 +64,11 @@ internal sealed record JourneyLegendLine(string Text, double X, double Y, double
 internal sealed record JourneyActor(double Cx, double Cy, int Position, string? Fill, string? Title);
 
 /// <summary>A section's header or a task.</summary>
-internal abstract record JourneyPart;
+internal interface IJourneyPart;
 
 /// <summary><c>drawSection</c>: the header of a run of tasks in one section.</summary>
 /// <param name="Name">The section's name as the db holds it.</param>
-internal sealed record JourneySectionPart(string Name, JourneyRect Rect, JourneyLabel Label) : JourneyPart;
+internal sealed record JourneySectionPart(string Name, JourneyRect Rect, JourneyLabel Label) : IJourneyPart;
 
 /// <summary><c>drawTask</c>: the dashed line down to the face, the face, the card, the people's circles and the label.</summary>
 /// <param name="Section">The name of the section the task belongs to, as the db holds it.</param>
@@ -82,7 +82,7 @@ internal sealed record JourneyTaskPart(
 	JourneyFace Face,
 	JourneyRect Rect,
 	IReadOnlyList<JourneyActor> People,
-	JourneyLabel Label) : JourneyPart;
+	JourneyLabel Label) : IJourneyPart;
 
 /// <summary>A rounded rect with its fill colour, when it is one the writer takes, and its classes.</summary>
 internal sealed record JourneyRect(double X, double Y, double Width, double Height, string? Fill, string Class);

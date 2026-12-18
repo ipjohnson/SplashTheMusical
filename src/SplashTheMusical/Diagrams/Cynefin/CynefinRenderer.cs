@@ -237,7 +237,7 @@ internal static class CynefinRenderer
 			return;
 		}
 
-		if (scaled?.Contains(id) == true && layout.DomainExtents.TryGetValue(id, out var extent))
+		if (scaled is not null && scaled.Contains(id) && layout.DomainExtents.TryGetValue(id, out var extent))
 		{
 			AnimationStylesheet.WriteExtent(svg, extent);
 		}

@@ -255,10 +255,8 @@ internal sealed record EdgeLabelBackground(string Paint, bool Html, int Layers =
 			return style;
 		}
 
-		return style with
-		{
-			EdgeLabelBackground = new EdgeLabelBackground(OpaquePaint(context.Config, style.EdgeLabelBackground?.Paint), Html: true) { Opaque = true },
-		};
+		var background = new EdgeLabelBackground(OpaquePaint(context.Config, style.EdgeLabelBackground?.Paint), Html: true) { Opaque = true };
+		return style with { EdgeLabelBackground = background };
 	}
 
 	/// <summary>

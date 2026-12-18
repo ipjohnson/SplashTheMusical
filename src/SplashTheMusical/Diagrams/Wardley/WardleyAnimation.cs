@@ -55,17 +55,21 @@ internal static class WardleyAnimation
 	}
 
 	/// <summary>The groups, lines and texts of the map, depth first, as the renderer writes them.</summary>
-	public static IEnumerable<WardleyShape> Shapes(WardleyGroup group)
+	public static List<IWardleyShape> Shapes(WardleyGroup group)
+	{
+		var shapes = new List<IWardleyShape>();
+		AddShapes(group, shapes);
+		return shapes;
+	}
+
+	private static void AddShapes(WardleyGroup group, List<IWardleyShape> shapes)
 	{
 		foreach (var child in group.Children)
 		{
-			yield return child;
+			shapes.Add(child);
 			if (child is WardleyGroup inner)
 			{
-				foreach (var shape in Shapes(inner))
-				{
-					yield return shape;
-				}
+				AddShapes(inner, shapes);
 			}
 		}
 	}
@@ -117,7 +121,7 @@ internal static class WardleyAnimation
 			return new AttentionPlace(box, new ShapeBounds(x, y, x, y));
 		}
 
-		return Node(layout, element.Id) is { Extent: { } extent, Mark: { } mark } ? new AttentionPlace(extent, mark) : null;
+		return Node(layout, element.Id) is { } node && node.Extent.HasValue && node.Mark.HasValue ? new AttentionPlace(node.Extent.Value, node.Mark.Value) : null;
 	}
 
 	/// <summary>The group of the node with the id.</summary>

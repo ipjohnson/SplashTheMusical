@@ -27,8 +27,11 @@ public sealed class MindmapModule : DiagramModule<MindmapDocument, MindmapLayout
 	internal override PointPick? Point(MermaidDocument document, AnimationScope scope) =>
 		AnimationOrder.TreePoint(scope);
 
-	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) =>
-		((MindmapLayout)layout) is { Root: { } root } drawn ? Flowchart.FlowchartRenderer.TargetOf(root, drawn.Style, element) : default;
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element)
+	{
+		var drawn = (MindmapLayout)layout;
+		return drawn.Root is { } root ? Flowchart.FlowchartRenderer.TargetOf(root, drawn.Style, element) : default;
+	}
 
 	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) =>
 		((MindmapLayout)layout).Root is { } root ? Flowchart.FlowchartRenderer.PlaceOf(root, element, 0, 0) : null;

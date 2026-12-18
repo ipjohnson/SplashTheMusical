@@ -82,7 +82,7 @@ internal static class JourneyAnimation
 			var scored = new List<ScopeElement>();
 			foreach (var (task, value) in scores)
 			{
-				if (value == score)
+				if (score.HasValue && value == score.Value)
 				{
 					scored.Add(task);
 				}

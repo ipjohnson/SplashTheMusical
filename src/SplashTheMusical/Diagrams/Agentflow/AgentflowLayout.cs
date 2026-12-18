@@ -122,7 +122,7 @@ internal static class AgentflowLayoutStep
 		var style = context.Styles.LayoutValue((Config: config, Measure: measure), static s => Style(s.Config, s.Measure));
 		return new AgentflowLayout(
 			width,
-			agentflow.UseMaxWidth == false ? height : null,
+			!(agentflow.UseMaxWidth ?? true) ? height : null,
 			viewBox,
 			root,
 			title,

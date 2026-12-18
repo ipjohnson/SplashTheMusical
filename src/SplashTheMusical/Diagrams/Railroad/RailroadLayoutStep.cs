@@ -221,10 +221,14 @@ internal static class RailroadLayoutStep
 			RailroadChoice choice => Choice(choice.Alternatives),
 			RailroadOptional optional => Optional(optional.Element),
 			RailroadRepetition repetition => Repetition(repetition.Element, repetition.Min),
-			RailroadExclusion exclusion => Sequence([exclusion.Element, new RailroadTerminal { Value = "-" }, exclusion.Except]),
-			RailroadLookahead lookahead => Expression(new RailroadSpecial { Text = RailroadText.LookaheadText(lookahead) }),
+			RailroadExclusion exclusion => Sequence([exclusion.Element, NewTerminal("-"), exclusion.Except]),
+			RailroadLookahead lookahead => Expression(NewSpecial(RailroadText.LookaheadText(lookahead))),
 			_ => throw new InvalidOperationException($"Unknown node type: {expression.GetType().Name}"),
 		};
+
+		private static RailroadTerminal NewTerminal(string value) => new() { Value = value };
+
+		private static RailroadSpecial NewSpecial(string text) => new() { Text = text };
 
 		/// <summary><c>renderTerminal</c>, <c>renderNonTerminal</c> and <c>renderSpecial</c>: the text and the padding round it.</summary>
 		private RailroadItem Box(RailroadItemKind kind, string shown, string measured)

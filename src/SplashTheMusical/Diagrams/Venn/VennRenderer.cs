@@ -173,14 +173,14 @@ internal static class VennRenderer
 	{
 		foreach (var set in area.Sets)
 		{
-			if (Circle(layout, set) is not { Fill: { } fill } circle || !SvgValues.IsAllowedPaint(fill))
+			if (Circle(layout, set) is not { Fill: not null } circle || !SvgValues.IsAllowedPaint(circle.Fill))
 			{
 				continue;
 			}
 
 			svg.StartElement("path");
 			svg.WriteAttribute("d", area.Path);
-			svg.WriteAttribute("fill", fill);
+			svg.WriteAttribute("fill", circle.Fill);
 			svg.WriteAttribute("fill-opacity", VennAnimation.Opacity(circle.FillOpacity));
 			svg.WriteAttribute("stroke", "none");
 			svg.EndElement();

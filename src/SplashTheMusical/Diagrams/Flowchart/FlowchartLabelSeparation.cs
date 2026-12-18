@@ -65,7 +65,7 @@ internal static class FlowchartLabelSeparation
 
 			for (var t = 0; t < edge.Terminals.Count; t++)
 			{
-				if (edge.Terminals[t] is { Label.HasText: true } terminal)
+				if (edge.Terminals[t] is { } terminal && terminal.Label is { HasText: true })
 				{
 					labels.Add(new Label(e, t, terminal.Label.Width, terminal.Label.Height, terminal.X, terminal.Y, false));
 				}
@@ -109,8 +109,8 @@ internal static class FlowchartLabelSeparation
 			{
 				checkpoint.Check();
 				var label = labels[order[k]];
-				bool moved;
-				(at[order[k]], moved) = Place(drawing.Edges[label.Edge], ref paths[label.Edge], label, placed, waiting.AsSpan(k + 1));
+				var (placedX, placedY, moved) = Place(drawing.Edges[label.Edge], ref paths[label.Edge], label, placed, waiting.AsSpan(k + 1));
+				at[order[k]] = (placedX, placedY);
 				across += moved ? 1 : 0;
 			}
 
@@ -127,7 +127,8 @@ internal static class FlowchartLabelSeparation
 
 		for (var i = 0; i < labels.Count; i++)
 		{
-			var (label, (x, y)) = (labels[i], best![i]);
+			var label = labels[i];
+			var (x, y) = best![i];
 			var edge = drawing.Edges[label.Edge];
 			if (label.Terminal < 0)
 			{
@@ -136,7 +137,8 @@ internal static class FlowchartLabelSeparation
 			else if (x != label.X || y != label.Y)
 			{
 				List<FlowchartTerminalLabel> terminals = [.. edge.Terminals];
-				terminals[label.Terminal] = terminals[label.Terminal] with { X = x, Y = y };
+				var placedTerminal = terminals[label.Terminal] with { X = x, Y = y };
+				terminals[label.Terminal] = placedTerminal;
 				edge.Terminals = terminals;
 			}
 		}
@@ -279,13 +281,13 @@ internal static class FlowchartLabelSeparation
 
 	// Where the label goes: where it is when that is free, or the nearest free place by its edge, or across its edge,
 	// which Across says. A place by its edge that also keeps off the labels still waiting at their own places wins.
-	private static ((double X, double Y) At, bool Across) Place(FlowchartEdgeDrawing edge, ref List<ShapePoint>? path, Label label, List<ShapeBounds> placed, ReadOnlySpan<ShapeBounds> waiting)
+	private static (double X, double Y, bool Across) Place(FlowchartEdgeDrawing edge, ref List<ShapePoint>? path, Label label, List<ShapeBounds> placed, ReadOnlySpan<ShapeBounds> waiting)
 	{
 		var (width, height, x, y) = (label.Width, label.Height, label.X, label.Y);
 		if (!double.IsFinite(x) || !double.IsFinite(y) || Free(Box(x, y, width, height), placed, 0))
 		{
 			placed.Add(Box(x, y, width, height));
-			return ((x, y), false);
+			return (x, y, false);
 		}
 
 		path ??= PathPoints(edge.PathData);
@@ -293,7 +295,7 @@ internal static class FlowchartLabelSeparation
 		var near = Nearest(samples, width, height, x, y, placed, waiting);
 		var at = near ?? Across(samples, width, height, x, y, placed);
 		placed.Add(Box(at.X, at.Y, width, height));
-		return (at, near is null);
+		return (at.X, at.Y, near is null);
 	}
 
 	private static (double X, double Y)? Nearest(List<(ShapePoint Point, double Nx, double Ny)> samples, double width, double height, double x, double y, List<ShapeBounds> placed, ReadOnlySpan<ShapeBounds> waiting)

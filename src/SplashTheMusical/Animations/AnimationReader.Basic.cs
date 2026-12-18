@@ -6,7 +6,9 @@ namespace SplashTheMusical.Animations;
 /// </summary>
 internal sealed partial class AnimationReader
 {
-	internal static readonly string[] ActionNames =
+	internal static readonly string[] ActionNames = BuildActionNames();
+
+	private static string[] BuildActionNames() =>
 	[
 		"show", "hide", "highlight", "travel", "flow", "mark", "badge", "count", "fill", "clear",
 		"focus", "callout", "group", "because",
@@ -21,21 +23,36 @@ internal sealed partial class AnimationReader
 	];
 
 	private static readonly string[] StepKeys = [.. ActionNames, "label", "duration"];
-	private static readonly string[] NoteActionKeys = ["span", "text", "as"];
-	private static readonly string[] BadgeActionKeys = ["at", "text", "as"];
-	private static readonly string[] CountActionKeys = ["at", "from", "to", "unit", "as"];
-	private static readonly string[] FillActionKeys = ["at", "value"];
-	private static readonly string[] FocusActionKeys = ["at", "close"];
-	private static readonly string[] GroupActionKeys = ["nodes", "label", "as"];
-	private static readonly string[] BecauseActionKeys = ["route", "text", "as"];
-	private static readonly string[] CascadeKeys = ["route", "reason"];
-	private static readonly string[] RetryKeys = ["route", "times", "backoff", "succeeds"];
-	private static readonly string[] TravelActionKeys = ["route", "from", "to", "token", "becomes", "as", "each", "ends", "speed"];
-	private static readonly string[] PingActionKeys = ["route", "from", "to", "request", "reply", "as", "speed"];
-	private static readonly string[] StreamActionKeys = ["route", "from", "to", "rate", "always"];
-	private static readonly string[] TryKeys = ["route", "reason"];
-	private static readonly string[] MoveKeys = ["cards", "to"];
-	private static readonly string[] SetActionKeys = ["bar", "value"];
+	private static readonly string[] NoteActionKeys = BuildNoteActionKeys();
+	private static string[] BuildNoteActionKeys() => ["span", "text", "as"];
+	private static readonly string[] BadgeActionKeys = BuildBadgeActionKeys();
+	private static string[] BuildBadgeActionKeys() => ["at", "text", "as"];
+	private static readonly string[] CountActionKeys = BuildCountActionKeys();
+	private static string[] BuildCountActionKeys() => ["at", "from", "to", "unit", "as"];
+	private static readonly string[] FillActionKeys = BuildFillActionKeys();
+	private static string[] BuildFillActionKeys() => ["at", "value"];
+	private static readonly string[] FocusActionKeys = BuildFocusActionKeys();
+	private static string[] BuildFocusActionKeys() => ["at", "close"];
+	private static readonly string[] GroupActionKeys = BuildGroupActionKeys();
+	private static string[] BuildGroupActionKeys() => ["nodes", "label", "as"];
+	private static readonly string[] BecauseActionKeys = BuildBecauseActionKeys();
+	private static string[] BuildBecauseActionKeys() => ["route", "text", "as"];
+	private static readonly string[] CascadeKeys = BuildCascadeKeys();
+	private static string[] BuildCascadeKeys() => ["route", "reason"];
+	private static readonly string[] RetryKeys = BuildRetryKeys();
+	private static string[] BuildRetryKeys() => ["route", "times", "backoff", "succeeds"];
+	private static readonly string[] TravelActionKeys = BuildTravelActionKeys();
+	private static string[] BuildTravelActionKeys() => ["route", "from", "to", "token", "becomes", "as", "each", "ends", "speed"];
+	private static readonly string[] PingActionKeys = BuildPingActionKeys();
+	private static string[] BuildPingActionKeys() => ["route", "from", "to", "request", "reply", "as", "speed"];
+	private static readonly string[] StreamActionKeys = BuildStreamActionKeys();
+	private static string[] BuildStreamActionKeys() => ["route", "from", "to", "rate", "always"];
+	private static readonly string[] TryKeys = BuildTryKeys();
+	private static string[] BuildTryKeys() => ["route", "reason"];
+	private static readonly string[] MoveKeys = BuildMoveKeys();
+	private static string[] BuildMoveKeys() => ["cards", "to"];
+	private static readonly string[] SetActionKeys = BuildSetActionKeys();
+	private static string[] BuildSetActionKeys() => ["bar", "value"];
 	private const string ActionList = "show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, ping, stream, draw, erase, run, try, play, note, sweep, move, expand, set or trace";
 
 	/// <summary>How much longer than a step a <c>speed: slow</c> message takes.</summary>
@@ -183,7 +200,7 @@ internal sealed partial class AnimationReader
 		}
 
 		// The block's own marks replace the steps the expansion's intro ends one of.
-		if ((_intro ?? (parts?.Marks is null ? expansion.Intro : TimeSpan.Zero)) is { Ticks: > 0 } intro)
+		if ((_intro ?? (parts is null || parts.Marks is null ? expansion.Intro : TimeSpan.Zero)) is { Ticks: > 0 } intro)
 		{
 			entries["intro"] = Time(intro);
 		}
@@ -194,8 +211,8 @@ internal sealed partial class AnimationReader
 			return MermaidValue.FromEntries(entries);
 		}
 
-		var tracks = Values(Kept(expansion.Tracks, [parts?.Tracks]));
-		if (parts?.Tracks is { } own)
+		var tracks = Values(Kept(expansion.Tracks, [parts is null ? null : parts.Tracks]));
+		if (parts is not null && parts.Tracks is { } own)
 		{
 			tracks.AddRange(own.Value.Items);
 		}
@@ -205,7 +222,7 @@ internal sealed partial class AnimationReader
 			entries["tracks"] = MermaidValue.FromItems(tracks);
 		}
 
-		var marks = parts?.Marks is { } ownMarks ? [.. ownMarks.Value.Items] : Values(expansion.Marks, 0, expansion.Marks.Count);
+		var marks = parts is not null && parts.Marks is { } ownMarks ? [.. ownMarks.Value.Items] : Values(expansion.Marks, 0, expansion.Marks.Count);
 		if (marks.Count > 0)
 		{
 			entries["marks"] = MermaidValue.FromItems(marks);
@@ -372,7 +389,8 @@ internal sealed partial class AnimationReader
 	}
 
 	/// <summary>The options that limit what a preset plays to part of the diagram.</summary>
-	private static readonly string[] LimitingOptions = ["path", "only", "from"];
+	private static readonly string[] LimitingOptions = BuildLimitingOptions();
+	private static string[] BuildLimitingOptions() => ["path", "only", "from"];
 
 	/// <summary>
 	/// The problem of preset <paramref name="name"/>, which has no step on the diagram with <paramref name="options"/>:
@@ -518,7 +536,8 @@ internal sealed partial class AnimationReader
 		{
 			if (steps.Count > 0 && !string.IsNullOrWhiteSpace(label))
 			{
-				steps[^1] = steps[^1] with { Label = label };
+				var captioned = steps[^1] with { Label = label };
+				steps[^1] = captioned;
 			}
 		}
 
@@ -531,8 +550,11 @@ internal sealed partial class AnimationReader
 			}
 		}
 
-		void RunStep(TargetDraft transition) =>
-			steps.Add(new StepDraft(node, null, null, [new ActionDraft(ActionKind.Run, node, [transition], Message: new MessageDraft { Speed = 1 + RunRest })]));
+		void RunStep(TargetDraft transition)
+		{
+			var message = new MessageDraft { Speed = 1 + RunRest };
+			steps.Add(new StepDraft(node, null, null, [new ActionDraft(ActionKind.Run, node, [transition], Message: message)]));
+		}
 
 		// A hop whose links only keeps whole is named as the hop, so a reply stays one.
 		List<TargetDraft> Hop(ScopeHop hop) => KeepsAll(hop.Links)
@@ -564,7 +586,8 @@ internal sealed partial class AnimationReader
 					var actions = new List<ActionDraft>();
 					foreach (var t in Targets(Keeping(position, e => _scope.Values.ContainsKey(e.Element.Id))))
 					{
-						actions.Add(new ActionDraft(ActionKind.Set, node, [t], new StateDraft { From = 0, To = _scope.Values[t.Elements[0].Element.Id] }));
+						var state = new StateDraft { From = 0, To = _scope.Values[t.Elements[0].Element.Id] };
+						actions.Add(new ActionDraft(ActionKind.Set, node, [t], state));
 					}
 
 					if (Targets(Keeping(position, e => !_scope.Values.ContainsKey(e.Element.Id))) is { Count: > 0 } shownTargets)
@@ -787,7 +810,8 @@ internal sealed partial class AnimationReader
 				for (var k = 0; k < starts.Count; k++)
 				{
 					var to = k + 1 < starts.Count ? starts[k + 1] : plan.End;
-					steps.Add(new StepDraft(node, null, null, [new ActionDraft(ActionKind.Sweep, node, [SweptTasks()], new StateDraft { Date = to })]));
+					var state = new StateDraft { Date = to };
+					steps.Add(new StepDraft(node, null, null, [new ActionDraft(ActionKind.Sweep, node, [SweptTasks()], state)]));
 				}
 
 				break;
@@ -974,16 +998,17 @@ internal sealed partial class AnimationReader
 	/// position when it has no node, such as a Cynefin diagram's transition or an XY chart's line. A position of only
 	/// links between nodes of other parts, which <c>from</c> can leave, is no part.
 	/// </summary>
-	private IEnumerable<List<ScopeElement>> TourParts(AnimationOrder order)
+	private List<List<ScopeElement>> TourParts(AnimationOrder order)
 	{
+		var parts = new List<List<ScopeElement>>();
 		if (_scope.Board is { } board)
 		{
 			foreach (var column in board.Columns)
 			{
-				yield return [column, .. board.Cards[column.Element.Id]];
+				parts.Add([column, .. board.Cards[column.Element.Id]]);
 			}
 
-			yield break;
+			return parts;
 		}
 
 		var placed = new HashSet<string>(StringComparer.Ordinal);
@@ -1006,7 +1031,7 @@ internal sealed partial class AnimationReader
 				{
 					if (message.Element.Kind == AnimationElementKind.Message)
 					{
-						yield return [message];
+						parts.Add([message]);
 					}
 				}
 
@@ -1018,12 +1043,12 @@ internal sealed partial class AnimationReader
 			{
 				foreach (var task in nodes)
 				{
-					yield return [task];
+					parts.Add([task]);
 				}
 			}
 			else if (nodes.Count > 0)
 			{
-				yield return nodes;
+				parts.Add(nodes);
 			}
 			else if (!Between(position, placed))
 			{
@@ -1036,9 +1061,11 @@ internal sealed partial class AnimationReader
 					}
 				}
 
-				yield return part;
+				parts.Add(part);
 			}
 		}
+
+		return parts;
 	}
 
 	/// <summary>Whether every element of <paramref name="position"/> is a link between two nodes of <paramref name="placed"/>.</summary>
@@ -1097,7 +1124,7 @@ internal sealed partial class AnimationReader
 			return null;
 		}
 
-		var role = parts?.Role;
+		var role = parts is null ? null : parts.Role;
 		if (parts is not null && (parts.Options.ContainsKey("only") || parts.Options.ContainsKey("path")))
 		{
 			return NamedPoint(node, parts.Options, role);
@@ -1212,7 +1239,7 @@ internal sealed partial class AnimationReader
 		}
 
 		// A route as written keeps its text and replies. A list of names becomes a route per hop it links.
-		if (options.TryGetValue("path", out var pathNode) && ReadPath(pathNode) is { Hops.Count: > 0 } path)
+		if (options.TryGetValue("path", out var pathNode) && ReadPath(pathNode) is { } path && path.Hops is { Count: > 0 })
 		{
 			items.Add(PointItem(
 				"path",
@@ -1518,7 +1545,7 @@ internal sealed partial class AnimationReader
 			return null;
 		}
 
-		return NodeOf(node) is { Element.Kind: AnimationElementKind.Node } element ? element.SourceId : null;
+		return NodeOf(node) is { } element && element.Element is { Kind: AnimationElementKind.Node } ? element.SourceId : null;
 	}
 
 	/// <summary>The node, group or participant <paramref name="node"/> names by its id or its label, or <c>null</c> with a problem.</summary>
@@ -1609,7 +1636,8 @@ internal sealed partial class AnimationReader
 					{
 						if (ReadSweepDate(node) is { } date)
 						{
-							actions.Add(new ActionDraft(ActionKind.Sweep, node, [SweptTasks()], new StateDraft { Date = date }));
+							var state = new StateDraft { Date = date };
+							actions.Add(new ActionDraft(ActionKind.Sweep, node, [SweptTasks()], state));
 						}
 
 						continue;
@@ -1642,7 +1670,13 @@ internal sealed partial class AnimationReader
 					var targets = ReadTargets(node, key, kind);
 					if (targets.Count > 0)
 					{
-						actions.Add(new ActionDraft(kind, node, targets, Message: kind == ActionKind.Stream ? new MessageDraft { Rate = AnimationStreamRate.Steady } : null));
+						MessageDraft? message = null;
+						if (kind == ActionKind.Stream)
+						{
+							message = new MessageDraft { Rate = AnimationStreamRate.Steady };
+						}
+
+						actions.Add(new ActionDraft(kind, node, targets, Message: message));
 					}
 				}
 				else if (key == "duration")
@@ -1839,16 +1873,16 @@ internal sealed partial class AnimationReader
 		var valid = true;
 		foreach (var (key, child) in Entries(map))
 		{
-			switch ((kind, key))
+			switch (key)
 			{
-				case (_, "at"):
+				case "at":
 					at = child;
 					break;
-				case (_, "as") when kind is ActionKind.Badge or ActionKind.Count:
+				case "as" when kind is ActionKind.Badge or ActionKind.Count:
 					state.Role = ReadRole(child, $"the {name}");
 					valid &= state.Role is not null;
 					break;
-				case (ActionKind.Badge, "text"):
+				case "text" when kind == ActionKind.Badge:
 					state.Text = Scalar(child.Value) is { Length: > 0 } text ? text : null;
 					if (state.Text is null)
 					{
@@ -1857,15 +1891,15 @@ internal sealed partial class AnimationReader
 					}
 
 					break;
-				case (ActionKind.Count, "from"):
+				case "from" when kind == ActionKind.Count:
 					state.From = CountNumber(child);
 					valid &= state.From is not null;
 					break;
-				case (ActionKind.Count, "to"):
+				case "to" when kind == ActionKind.Count:
 					state.To = CountNumber(child);
 					valid &= state.To is not null;
 					break;
-				case (ActionKind.Count, "unit"):
+				case "unit" when kind == ActionKind.Count:
 					state.Unit = Scalar(child.Value);
 					if (state.Unit is null)
 					{
@@ -1874,7 +1908,7 @@ internal sealed partial class AnimationReader
 					}
 
 					break;
-				case (ActionKind.Fill, "value"):
+				case "value" when kind == ActionKind.Fill:
 					valid &= ReadFillValue(child, state);
 					break;
 				default:
@@ -2145,7 +2179,8 @@ internal sealed partial class AnimationReader
 		const string Form = "focus: [API, Orders DB], focus: { at: [API, Orders DB], close: true } or focus: all";
 		if (Scalar(node.Value) == "all")
 		{
-			actions.Add(new ActionDraft(ActionKind.Focus, node, [], new StateDraft { All = true }));
+			var all = new StateDraft { All = true };
+			actions.Add(new ActionDraft(ActionKind.Focus, node, [], all));
 			return;
 		}
 
@@ -2599,7 +2634,8 @@ internal sealed partial class AnimationReader
 
 		for (var i = 0; i < targets.Count; i++)
 		{
-			targets[i] = targets[i] with { Share = (groups[i], count) };
+			var shared = targets[i] with { Share = new TargetShare(groups[i], count) };
+			targets[i] = shared;
 		}
 	}
 
@@ -2709,12 +2745,12 @@ internal sealed partial class AnimationReader
 			{
 				foreach (var (key, child) in Entries(item))
 				{
-					switch ((kind, key))
+					switch (key)
 					{
-						case (_, "route"):
+						case "route":
 							route = child;
 							break;
-						case (ActionKind.Cascade, "reason"):
+						case "reason" when kind == ActionKind.Cascade:
 							state.Text = Scalar(child.Value) is { Length: > 0 } reason ? reason : null;
 							if (state.Text is null)
 							{
@@ -2723,7 +2759,7 @@ internal sealed partial class AnimationReader
 							}
 
 							break;
-						case (ActionKind.Retry, "times"):
+						case "times" when kind == ActionKind.Retry:
 							if (Number(child.Value) is { } times && times >= 1 && times <= MaxRetries && times == Math.Floor(times))
 							{
 								state.Times = (int)times;
@@ -2735,7 +2771,7 @@ internal sealed partial class AnimationReader
 							}
 
 							break;
-						case (ActionKind.Retry, "backoff" or "succeeds"):
+						case "backoff" or "succeeds" when kind == ActionKind.Retry:
 							if (child.Value.Kind != MermaidValueKind.Boolean)
 							{
 								Report(AnimationProblemCode.InvalidValue, child, $"{Describe(child.Value)} is not true or false: write {key}: true or {key}: false");
@@ -2894,7 +2930,8 @@ internal sealed partial class AnimationReader
 				var target = hop.Links.Count > 0 && !hop.Reply
 					? new TargetDraft(hop.Target, [.. hop.Links], read)
 					: new TargetDraft($"{hop.From.SourceId} -> {hop.To.SourceId}", [hop.From, hop.To], read);
-				actions.Add(new ActionDraft(kind, item, [target], new StateDraft { Text = reason }));
+				var state = new StateDraft { Text = reason };
+				actions.Add(new ActionDraft(kind, item, [target], state));
 				continue;
 			}
 
@@ -3296,7 +3333,8 @@ internal sealed partial class AnimationReader
 								var wait = State(node, AnimationProperty.Count, action.Node, begin);
 								wait.Set(begin, CountValue(0, "ms", AnimationRole.Warn), null);
 								wait.Key(Add(begin, TimeSpan.FromTicks((long)(duration.Ticks * HangShare))), CountValue(waited, "ms", AnimationRole.Warn), "linear");
-								(Memory(node.Target).Count, Memory(node.Target).Unit) = (waited, "ms");
+								var stalled = Memory(node.Target);
+								(stalled.Count, stalled.Unit) = (waited, "ms");
 								FailureOf(node.Target).Hung = true;
 							}
 
@@ -3377,15 +3415,14 @@ internal sealed partial class AnimationReader
 							break;
 						case ActionKind.Show or ActionKind.Hide:
 							var show = action.Kind == ActionKind.Show;
-							if (visible[target.Target] == show)
+							if (visible[target.Target] != show)
 							{
-								break;
+								visible[target.Target] = show;
+								var fade = Merged(target, AnimationProperty.Opacity, action.Node);
+								fade.Key(begin, MermaidValue.FromNumber(show ? 0 : 1), null);
+								fade.Key(half, MermaidValue.FromNumber(show ? 1 : 0), "ease-out");
 							}
 
-							visible[target.Target] = show;
-							var fade = Merged(target, AnimationProperty.Opacity, action.Node);
-							fade.Key(begin, MermaidValue.FromNumber(show ? 0 : 1), null);
-							fade.Key(half, MermaidValue.FromNumber(show ? 1 : 0), "ease-out");
 							break;
 						case ActionKind.Highlight:
 							if (target.Elements.Exists(e => e.Element.Kind is not (AnimationElementKind.Edge or AnimationElementKind.Message)))
@@ -3462,7 +3499,7 @@ internal sealed partial class AnimationReader
 							var slots = action.State!.Slots ?? metered.Slots ?? DefaultSlots;
 							var filled = Math.Min(action.State.Filled!.Value, slots);
 							var meter = State(target, AnimationProperty.Meter, action.Node, begin);
-							meter.Set(begin, MeterValue(metered.Slots == slots ? metered.Filled ?? 0 : 0, slots), null);
+							meter.Set(begin, MeterValue(metered.Slots.HasValue && metered.Slots.Value == slots ? metered.Filled ?? 0 : 0, slots), null);
 							meter.Key(half, MeterValue(filled, slots), "ease-out");
 							(metered.Filled, metered.Slots) = (filled, slots);
 							break;
@@ -3484,20 +3521,19 @@ internal sealed partial class AnimationReader
 							break;
 						default:
 							var flow = Merged(target, AnimationProperty.Dash, action.Node);
-							if (flow.Keys.Count > 0 || total <= begin)
+							if (flow.Keys.Count == 0 && total > begin)
 							{
-								break;
+								var patterns = Math.Max(1, Math.Round(FlowSpeed * (total - begin).TotalSeconds / (FlowDash + FlowGap)));
+								flow.Key(begin, Dash(0), null);
+								flow.Key(total, Dash((target.Reply ? 1 : -1) * patterns * (FlowDash + FlowGap)), "linear");
 							}
 
-							var patterns = Math.Max(1, Math.Round(FlowSpeed * (total - begin).TotalSeconds / (FlowDash + FlowGap)));
-							flow.Key(begin, Dash(0), null);
-							flow.Key(total, Dash((target.Reply ? 1 : -1) * patterns * (FlowDash + FlowGap)), "linear");
 							break;
 					}
 				}
 
 				// A token of the block carries on with what it became and the role it took.
-				if (action.Message is { TokenName: { } name } && (becomes ?? token) is { } carried)
+				if (action.Message is { } carrier && carrier.TokenName is { } name && (becomes ?? token) is { } carried)
 				{
 					declared[name] = carried;
 				}
@@ -3529,10 +3565,16 @@ internal sealed partial class AnimationReader
 			var carried = message.TokenName is { } name ? declared[name] : message.Token;
 			if (message.Becomes is { } text)
 			{
-				return (carried, new AnimationToken(text, message.Role ?? carried?.Role));
+				return (carried, new AnimationToken(text, message.Role ?? (carried is null ? null : carried.Role)));
 			}
 
-			return (message.Role is { } role ? (carried ?? new AnimationToken("", null)) with { Role = role } : carried, null);
+			if (message.Role is { } role)
+			{
+				var recoloured = (carried ?? new AnimationToken("", null)) with { Role = role };
+				return (recoloured, null);
+			}
+
+			return (carried, null);
 		}
 
 		// The playhead moves, linear over the step, from where the last sweep left it, and the step's label names the tasks
@@ -4085,7 +4127,7 @@ internal sealed partial class AnimationReader
 	{
 		var limit = shared ?? steps.Count;
 		var count = 0;
-		while (count < limit && steps[count] is { Label: null, Actions: { Count: > 0 } actions } && actions.TrueForAll(a => a.Kind == ActionKind.Show))
+		while (count < limit && steps[count] is { Label: null } leading && leading.Actions is { Count: > 0 } actions && actions.TrueForAll(a => a.Kind == ActionKind.Show))
 		{
 			count++;
 		}
@@ -4278,7 +4320,8 @@ internal sealed partial class AnimationReader
 		};
 		if (step.Actions.Find(a => a.Kind is ActionKind.Travel or ActionKind.Stream or ActionKind.Draw or ActionKind.Erase or ActionKind.Run or ActionKind.Try or ActionKind.Play) is { } travel)
 		{
-			if (travel.Targets[0].Ends is ({ } from, { } to))
+			var ends = travel.Targets[0].Ends;
+			if (ends.From is { } from && ends.To is { } to)
 			{
 				entries["from"] = MermaidValue.FromString(from);
 				entries["to"] = MermaidValue.FromString(to);
@@ -4309,17 +4352,17 @@ internal sealed partial class AnimationReader
 			}
 		}
 
-		if (step.Actions.Count == 0 || step.Actions[0] is { Kind: ActionKind.Hide or ActionKind.Flow or ActionKind.Clear } or { State.All: true })
+		if (step.Actions.Count == 0 || step.Actions[0] is { Kind: ActionKind.Hide or ActionKind.Flow or ActionKind.Clear } || step.Actions[0].State is { All: true })
 		{
 			return StepLabel(number);
 		}
 
-		if (step.Actions[0] is { Kind: ActionKind.Callout or ActionKind.Group or ActionKind.Because or ActionKind.Note or ActionKind.Sweep or ActionKind.Move, State.Text: { } note } && !string.IsNullOrWhiteSpace(note))
+		if (step.Actions[0] is { Kind: ActionKind.Callout or ActionKind.Group or ActionKind.Because or ActionKind.Note or ActionKind.Sweep or ActionKind.Move } noted && noted.State is { } notedState && notedState.Text is { } note && !string.IsNullOrWhiteSpace(note))
 		{
 			return note;
 		}
 
-		if (step.Actions[0] is { Kind: ActionKind.Highlight, State.Text: { } way })
+		if (step.Actions[0] is { Kind: ActionKind.Highlight } lit && lit.State is { } litState && litState.Text is { } way)
 		{
 			return way;
 		}
@@ -4338,7 +4381,8 @@ internal sealed partial class AnimationReader
 
 		var target = step.Actions[0].Targets[0];
 		var element = target.Elements[0];
-		var label = (element.Label.Length == 0 || step.Actions[0].Kind is ActionKind.Cascade or ActionKind.Retry) && target.Ends is ({ } from, { } to)
+		var ends = target.Ends;
+		var label = (element.Label.Length == 0 || step.Actions[0].Kind is ActionKind.Cascade or ActionKind.Retry) && ends.From is { } from && ends.To is { } to
 			? $"{NodeLabel(from)} → {NodeLabel(to)}"
 			: element.Label;
 		return string.IsNullOrWhiteSpace(label) ? StepLabel(number) : label;
@@ -4666,13 +4710,16 @@ internal sealed partial class AnimationReader
 	private sealed record TargetDraft(string Target, List<ScopeElement> Elements, ScopeRoute? Route = null, int Hop = 0, bool Reply = false)
 	{
 		/// <summary>The target's place among the ones that run one after another, and their number.</summary>
-		public (int Index, int Count) Share { get; init; } = (0, 1);
+		public TargetShare Share { get; init; } = new(0, 1);
 
 		/// <summary>The source ids of the ends the target runs from and to: a route's first and last, or its element's in the target's direction.</summary>
 		public (string? From, string? To) Ends => Route is { } route
 			? (route.First.SourceId, route.Last.SourceId)
 			: Reply ? (Elements[0].To, Elements[0].From) : (Elements[0].From, Elements[0].To);
 	}
+
+	/// <summary>A target's place among the ones that run one after another, and their number.</summary>
+	private readonly record struct TargetShare(int Index, int Count);
 
 	/// <summary>The nodes a preset's <c>path</c> names and the hops between them.</summary>
 	private sealed record PathDraft(List<ScopeElement> Nodes, List<ScopeHop> Hops);

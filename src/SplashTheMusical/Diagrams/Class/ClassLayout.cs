@@ -115,7 +115,7 @@ internal static class ClassLayoutStep
 		};
 		return new ClassLayout(
 			width,
-			state.UseMaxWidth == false ? height : null,
+			!(state.UseMaxWidth ?? true) ? height : null,
 			viewBox,
 			root,
 			title,
@@ -134,7 +134,7 @@ internal static class ClassLayoutStep
 	private static (FlowchartMeasure Measure, ClassData Data, List<FlowNode> Nodes, List<FlowEdge> Edges) Data(ClassDocument document, DiagramRenderContext context)
 	{
 		var config = context.Config;
-		var measure = new FlowchartMeasure(config, context.SvgId, FlowchartDagre.ClassDiagramType, context.TextMeasurer, null, (config.Flowchart.WrappingWidth, null), context.Checkpoint)
+		var measure = new FlowchartMeasure(config, context.SvgId, FlowchartDagre.ClassDiagramType, context.TextMeasurer, null, (config.Flowchart.WrappingWidth, (double?)null), context.Checkpoint)
 		{
 			HandDrawn = HandDrawn.For(config, context),
 		};
@@ -199,7 +199,7 @@ internal static class ClassLayoutStep
 					Lines(node.Attributes),
 					Lines(node.Methods),
 					padding ?? 12,
-					config.Class.HideEmptyMembersBox == true,
+					config.Class.HideEmptyMembersBox ?? false,
 					useGradient),
 			});
 		}

@@ -21,7 +21,9 @@ namespace SplashTheMusical.Diagrams.Agentflow;
 internal static class AgentflowStyles
 {
 	/// <summary><c>KINDS</c> of <c>colorSlots.ts</c>, each at the palette slot of its place.</summary>
-	private static readonly string[] Kinds = ["tool", "task", "decision", "input", "refdoc", "connector", "action"];
+	private static readonly string[] Kinds = BuildKinds();
+
+	private static string[] BuildKinds() => ["tool", "task", "decision", "input", "refdoc", "connector", "action"];
 
 	/// <summary><c>getStyles</c> with the options <c>createUserStyles</c> passes: the theme variables with the config's <c>theme</c> and <c>look</c>.</summary>
 	public static List<CssRule> Rules(MermaidConfig config)

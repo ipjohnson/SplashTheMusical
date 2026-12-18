@@ -361,12 +361,12 @@ internal sealed class AnimationStates
 				Role = note.Role,
 				Text = note.Text,
 			};
-			overlay.Initial = line.Initial.Equals(note);
+			overlay.Initial = line.Initial == note;
 			var shown = overlay.Initial;
 			var ever = shown;
 			foreach (var (at, value) in line.Changes)
 			{
-				var now = value.Equals(note);
+				var now = value == note;
 				if (now != shown)
 				{
 					overlay.Changes.Add((at, now));
@@ -535,7 +535,15 @@ internal sealed class AnimationStates
 			var replicas = new List<AnimationKeyframe>(keys.Count);
 			foreach (var k in keys)
 			{
-				replicas.Add(k.Value is AnimationNone ? k with { Value = new AnimationNumber(1) } : k);
+				if (k.Value is AnimationNone)
+				{
+					var one = k with { Value = new AnimationNumber(1) };
+					replicas.Add(one);
+				}
+				else
+				{
+					replicas.Add(k);
+				}
 			}
 
 			keys = replicas;
@@ -546,9 +554,10 @@ internal sealed class AnimationStates
 		{
 			var key = keys[i];
 			var next = i + 1 < keys.Count ? keys[i + 1] : (AnimationKeyframe?)null;
-			switch (key.Value, next?.Value)
+			var nextValue = next?.Value;
+			switch (key.Value)
 			{
-				case (AnimationNumber from, AnimationNumber to):
+				case AnimationNumber from when nextValue is AnimationNumber to:
 					var stackSpan = next!.Value.At - key.At;
 					var stacked = Rolls(Math.Abs(to.Value - from.Value), stackSpan);
 					changes.Add((key.At, from));
@@ -559,7 +568,7 @@ internal sealed class AnimationStates
 					}
 
 					break;
-				case (AnimationCount from, AnimationCount to):
+				case AnimationCount from when nextValue is AnimationCount to:
 					var decimals = Math.Max(Decimals(from.Value), Decimals(to.Value));
 					var span = next!.Value.At - key.At;
 					var rolls = Rolls(Math.Abs(to.Value - from.Value) * Math.Pow(10, decimals), span);
@@ -572,7 +581,7 @@ internal sealed class AnimationStates
 					}
 
 					break;
-				case (AnimationMeter from, AnimationMeter to) when from.Slots == to.Slots:
+				case AnimationMeter from when nextValue is AnimationMeter to && from.Slots == to.Slots:
 					var meterSpan = next!.Value.At - key.At;
 					var steps = Rolls(Math.Abs(to.Value - from.Value), meterSpan);
 					changes.Add((key.At, from));
@@ -584,7 +593,7 @@ internal sealed class AnimationStates
 					}
 
 					break;
-				case (AnimationCount count, _):
+				case AnimationCount count:
 					changes.Add((key.At, Text(count, count.Value, Decimals(count.Value))));
 					break;
 				default:
@@ -649,7 +658,7 @@ internal sealed class AnimationStates
 			case AnimationProperty.Role:
 				foreach (var role in Distinct<AnimationRoleValue>(values))
 				{
-					Add(new StateOverlay(Name(link ? "link" : "mark"), owner, link ? StateOverlayKind.Link : StateOverlayKind.Ring) { Role = role.Role }, v => v.Equals(role));
+					Add(new StateOverlay(Name(link ? "link" : "mark"), owner, link ? StateOverlayKind.Link : StateOverlayKind.Ring) { Role = role.Role }, v => v == role);
 				}
 
 				break;
@@ -657,14 +666,14 @@ internal sealed class AnimationStates
 				var kind = property == AnimationProperty.Badge ? StateOverlayKind.Badge : StateOverlayKind.Count;
 				foreach (var badge in Distinct<AnimationBadge>(values))
 				{
-					Add(new StateOverlay(Name(property == AnimationProperty.Badge ? "badge" : "count"), owner, kind) { Role = badge.Role, Text = badge.Text }, v => v.Equals(badge));
+					Add(new StateOverlay(Name(property == AnimationProperty.Badge ? "badge" : "count"), owner, kind) { Role = badge.Role, Text = badge.Text }, v => v == badge);
 				}
 
 				break;
 			case AnimationProperty.Callout:
 				foreach (var note in Distinct<AnimationNote>(values))
 				{
-					Add(new StateOverlay(Name("callout"), owner, StateOverlayKind.Callout) { Role = note.Role, Text = note.Text }, v => v.Equals(note));
+					Add(new StateOverlay(Name("callout"), owner, StateOverlayKind.Callout) { Role = note.Role, Text = note.Text }, v => v == note);
 				}
 
 				break;
@@ -777,7 +786,8 @@ internal sealed class AnimationStates
 		{
 			if (keys.Count > 0 && at <= keys[^1].At)
 			{
-				keys[^1] = keys[^1] with { Value = Number(now) };
+				var merged = keys[^1] with { Value = Number(now) };
+				keys[^1] = merged;
 			}
 			else
 			{

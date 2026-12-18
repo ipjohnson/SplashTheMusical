@@ -53,7 +53,7 @@ internal static class XyChartAnimation
 			var matching = new List<ScopeElement>();
 			foreach (var (bar, number) in valued)
 			{
-				if (number == value)
+				if (value.HasValue && number == value.Value)
 				{
 					matching.Add(bar);
 				}

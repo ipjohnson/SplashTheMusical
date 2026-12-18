@@ -24,8 +24,6 @@ internal readonly record struct SvgTranslate(double X, double Y, string Separato
 		written = text.Length;
 		return !text.Overflowed;
 	}
-
-	public override string ToString() => SvgText.Format(this);
 }
 
 /// <summary>A polygon's or polyline's <c>points</c>: <c>x,y</c> for each point, separated by a space.</summary>
@@ -49,8 +47,6 @@ internal readonly struct SvgPoints(IReadOnlyList<Shapes.ShapePoint> points) : IS
 		written = text.Length;
 		return !text.Overflowed;
 	}
-
-	public override string ToString() => SvgText.Format(this);
 }
 
 /// <summary>Writes text and numbers to a span, and records whether they did not fit.</summary>

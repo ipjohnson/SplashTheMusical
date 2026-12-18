@@ -17,7 +17,9 @@ namespace SplashTheMusical.Diagrams;
 /// </remarks>
 internal static class DiagramDetector
 {
-	private static readonly string[] AnywhereC4 = ["C4Container", "C4Component", "C4Dynamic", "C4Deployment"];
+	private static readonly string[] AnywhereC4 = BuildAnywhereC4();
+
+	private static string[] BuildAnywhereC4() => ["C4Container", "C4Component", "C4Dynamic", "C4Deployment"];
 
 	/// <summary>
 	/// The id of the first of mermaid.js's detectors that matches, or <c>null</c> when none does.

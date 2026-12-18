@@ -157,18 +157,18 @@ internal static class RailroadAnimation
 	}
 
 	/// <summary>Each box of the diagram with its rect in the root's coordinates.</summary>
-	public static IEnumerable<(string Id, ShapeBounds Bounds)> Boxes(RailroadLayout layout)
+	public static List<(string Id, ShapeBounds Bounds)> Boxes(RailroadLayout layout)
 	{
+		var boxes = new List<(string Id, ShapeBounds Bounds)>();
 		foreach (var rule in layout.Rules)
 		{
-			foreach (var box in Boxes(rule.Definition, rule.DefinitionX, rule.Y + rule.DefinitionY))
-			{
-				yield return box;
-			}
+			AddBoxes(boxes, rule.Definition, rule.DefinitionX, rule.Y + rule.DefinitionY);
 		}
+
+		return boxes;
 	}
 
-	private static IEnumerable<(string Id, ShapeBounds Bounds)> Boxes(RailroadItem item, double x, double y)
+	private static void AddBoxes(List<(string Id, ShapeBounds Bounds)> boxes, RailroadItem item, double x, double y)
 	{
 		if (item.Placed)
 		{
@@ -178,16 +178,13 @@ internal static class RailroadAnimation
 
 		if (item.Children.Count == 0)
 		{
-			yield return (item.Owner, new ShapeBounds(x, y, x + item.Width, y + item.Height));
-			yield break;
+			boxes.Add((item.Owner, new ShapeBounds(x, y, x + item.Width, y + item.Height)));
+			return;
 		}
 
 		foreach (var child in item.Children)
 		{
-			foreach (var box in Boxes(child, x, y))
-			{
-				yield return box;
-			}
+			AddBoxes(boxes, child, x, y);
 		}
 	}
 

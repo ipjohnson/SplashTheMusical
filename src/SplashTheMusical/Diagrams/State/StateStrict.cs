@@ -34,26 +34,47 @@ internal static class StateStrict
 					break;
 				case StateDeclaration declaration:
 					var state = Ref(declaration.State, styler);
-					kept.Add(ReferenceEquals(state, declaration.State)
-						? declaration
-						: new StateDeclaration(state) { Description = declaration.Description });
+					if (ReferenceEquals(state, declaration.State))
+					{
+						kept.Add(declaration);
+					}
+					else
+					{
+						var styledDeclaration = new StateDeclaration(state) { Description = declaration.Description };
+						kept.Add(styledDeclaration);
+					}
+
 					break;
 				case StateTransition transition:
 					var from = Ref(transition.From, styler);
 					var to = Ref(transition.To, styler);
-					kept.Add(ReferenceEquals(from, transition.From) && ReferenceEquals(to, transition.To)
-						? transition
-						: new StateTransition(from, to) { Label = transition.Label });
+					if (ReferenceEquals(from, transition.From) && ReferenceEquals(to, transition.To))
+					{
+						kept.Add(transition);
+					}
+					else
+					{
+						var styledTransition = new StateTransition(from, to) { Label = transition.Label };
+						kept.Add(styledTransition);
+					}
+
 					break;
 				case StateClick click:
 					var clicked = Ref(click.State, styler);
-					kept.Add(ReferenceEquals(clicked, click.State)
-						? click
-						: new StateClick(clicked, click.Url) { Tooltip = click.Tooltip });
+					if (ReferenceEquals(clicked, click.State))
+					{
+						kept.Add(click);
+					}
+					else
+					{
+						var styledClick = new StateClick(clicked, click.Url) { Tooltip = click.Tooltip };
+						kept.Add(styledClick);
+					}
+
 					break;
-				case StateBlock { Statements: { } inner } block:
-					var blockStatements = new List<StateStatement>(inner.Count);
-					Statements(inner, blockStatements, styler);
+				case StateBlock { Statements: not null } block:
+					var blockStatements = new List<StateStatement>(block.Statements.Count);
+					Statements(block.Statements, blockStatements, styler);
 					kept.Add(new StateBlock(block.Id) { Kind = block.Kind, Description = block.Description, Statements = blockStatements });
 					break;
 				default:

@@ -156,7 +156,7 @@ internal static class KanbanAnimation
 			if (seen.Add(section.Id))
 			{
 				var title = section.Label;
-				var count = (section.X + section.Width - CountInset, title.Box.HasText ? title.Y + (title.Box.Height / 2) : section.Y + 14);
+				var count = new ShapePoint(section.X + section.Width - CountInset, title.Box.HasText ? title.Y + (title.Box.Height / 2) : section.Y + 14);
 				columns.Add(new BoardColumn(section.Id, section.X, section.Y, section.Width, section.Height, layout.CardsTop, count));
 			}
 		}

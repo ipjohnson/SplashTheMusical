@@ -7,7 +7,9 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 /// </summary>
 internal static class LegacyCharacterReferences
 {
-	private static readonly (string Name, char Value)[] References =
+	private static readonly (string Name, char Value)[] References = BuildReferences();
+
+	private static (string Name, char Value)[] BuildReferences() =>
 	[
 		("AElig", 'Æ'), ("AMP", '&'), ("Aacute", 'Á'), ("Acirc", 'Â'), ("Agrave", 'À'), ("Aring", 'Å'), ("Atilde", 'Ã'),
 		("Auml", 'Ä'), ("COPY", '©'), ("Ccedil", 'Ç'), ("ETH", 'Ð'), ("Eacute", 'É'), ("Ecirc", 'Ê'), ("Egrave", 'È'),

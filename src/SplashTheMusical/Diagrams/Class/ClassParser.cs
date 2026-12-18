@@ -639,23 +639,24 @@ internal ref struct ClassParser
 					{
 						interaction.Tooltip = Plain(Take().Text(_text));
 					}
-
-					break;
 				}
-
-				if (Peek != Kind.Href)
+				else
 				{
-					return Fail("'CALLBACK_NAME', 'HREF'");
+					if (Peek != Kind.Href)
+					{
+						return Fail("'CALLBACK_NAME', 'HREF'");
+					}
+
+					_ = Take();
+					if (Peek != Kind.Str)
+					{
+						return Fail("'STR'");
+					}
+
+					interaction = new ClassInteraction(ClassInteractionKind.ClickHref, name, Plain(Take().Text(_text)));
+					LinkTail(interaction);
 				}
 
-				_ = Take();
-				if (Peek != Kind.Str)
-				{
-					return Fail("'STR'");
-				}
-
-				interaction = new ClassInteraction(ClassInteractionKind.ClickHref, name, Plain(Take().Text(_text)));
-				LinkTail(interaction);
 				break;
 		}
 

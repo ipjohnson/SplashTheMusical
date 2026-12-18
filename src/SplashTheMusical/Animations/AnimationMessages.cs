@@ -325,13 +325,14 @@ internal sealed class AnimationMessages
 
 		private void LowerTrail(AnimationHighlight highlight)
 		{
+			var carried = travel.Token ?? travel.Becomes;
 			var overlay = Add(new MessageOverlay(name(link, "trail"), link, MessageOverlayKind.Trail)
 			{
 				Path = Directed,
 				Width = highlight.Width,
 				Opacity = highlight.Opacity,
 				Stroke = target.Stroke,
-				Token = new AnimationToken("", (travel.Token ?? travel.Becomes)?.Role),
+				Token = new AnimationToken("", carried is null ? null : carried.Role),
 			});
 			var cover = Cover;
 			Keys(overlay, AnimationProperty.Opacity, Shown(_begin, highlight.Until));
@@ -482,7 +483,8 @@ internal sealed class AnimationMessages
 			{
 				if (kept.Count > 0 && key.At <= kept[^1].At)
 				{
-					kept[^1] = kept[^1] with { Value = key.Value };
+					var merged = kept[^1] with { Value = key.Value };
+					kept[^1] = merged;
 					continue;
 				}
 

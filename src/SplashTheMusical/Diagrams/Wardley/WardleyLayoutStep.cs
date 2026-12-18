@@ -23,7 +23,9 @@ namespace SplashTheMusical.Diagrams.Wardley;
 /// </remarks>
 internal static class WardleyLayoutStep
 {
-	private static readonly string[] DefaultStages = ["Genesis", "Custom Built", "Product", "Commodity"];
+	private static readonly string[] DefaultStages = BuildDefaultStages();
+
+	private static string[] BuildDefaultStages() => ["Genesis", "Custom Built", "Product", "Commodity"];
 
 	public static WardleyLayout Run(WardleyDocument document, DiagramRenderContext context)
 	{
@@ -137,7 +139,9 @@ internal static class WardleyLayoutStep
 		{
 			context.Checkpoint.Check();
 			var group = Node(node, positions[node.Id], theme, nodeRadius, nodeLabelOffset, labelFontSize, squareSize);
-			(group.Extent, group.Mark) = Boxes(group, context.TextMeasurer, FontFamily(config));
+			var (extent, mark) = Boxes(group, context.TextMeasurer, FontFamily(config));
+			group.Extent = extent;
+			group.Mark = mark;
 			nodesGroup.Children.Add(group);
 		}
 
@@ -396,12 +400,12 @@ internal static class WardleyLayoutStep
 				break;
 		}
 
-		if (!node.IsPipelineParent && node.SourceStrategy != WardleyStrategy.Market && !anchor)
+		if (!node.IsPipelineParent && node.SourceStrategy.GetValueOrDefault() != WardleyStrategy.Market && !anchor)
 		{
 			group.Children.Add(new WardleyCircle(null, x, y, nodeRadius, theme.ComponentFill, theme.ComponentStroke, 1));
 		}
 
-		if (node.SourceStrategy == WardleyStrategy.Market)
+		if (node.SourceStrategy.GetValueOrDefault() == WardleyStrategy.Market)
 		{
 			var triangleRadius = nodeRadius * 1.2;
 			var across = triangleRadius * Math.Cos(Math.PI / 6);
@@ -425,7 +429,7 @@ internal static class WardleyLayoutStep
 			});
 		}
 
-		if (node.Inertia == true)
+		if (node.Inertia ?? false)
 		{
 			var offset = node.IsPipelineParent ? (squareSize / 2) + 15 : nodeRadius + 15;
 			if (node.SourceStrategy is not null)
@@ -661,8 +665,14 @@ internal static class WardleyLayoutStep
 				case WardleyCircle circle:
 					mark = mark.Union(new(circle.Cx - circle.R, circle.Cy - circle.R, circle.Cx + circle.R, circle.Cy + circle.R));
 					break;
-				case WardleyRect { X: { } x, Y: { } y } rect:
-					mark = mark.Union(new(x, y, x + rect.Width, y + rect.Height));
+				case WardleyRect rect:
+					if (rect.X.HasValue && rect.Y.HasValue)
+					{
+						var x = rect.X.Value;
+						var y = rect.Y.Value;
+						mark = mark.Union(new(x, y, x + rect.Width, y + rect.Height));
+					}
+
 					break;
 				case WardleyLine { Class: "wardley-inertia" } inertia:
 					rest = rest.Union(Box(inertia));
@@ -734,7 +744,7 @@ internal static class WardleyLayoutStep
 		private static MermaidValue? Member(MermaidValue? value, string name) => value is { Kind: MermaidValueKind.Mapping } ? value[name] : null;
 
 		private static string? Text(MermaidValue? value) =>
-			value?.Kind switch
+			value is null ? null : value.Kind switch
 			{
 				MermaidValueKind.String => value.String,
 				MermaidValueKind.Number => JsNumber.ToString(value.Number),

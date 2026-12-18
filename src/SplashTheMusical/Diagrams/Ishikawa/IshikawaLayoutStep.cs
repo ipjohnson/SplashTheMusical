@@ -142,7 +142,8 @@ internal static class IshikawaLayoutStep
 				}
 			}
 
-			head = head with { Y = spineY, Box = head.Box with { Y = head.Box.Y + spineY } };
+			var headBox = head.Box with { Y = head.Box.Y + spineY };
+			head = head with { Y = spineY, Box = headBox };
 			var spine = new IshikawaLine(spineX, spineY, 0, spineY);
 			var bounds = IshikawaBox.Of(spine).Union(head.Box);
 			foreach (var pair in pairs)

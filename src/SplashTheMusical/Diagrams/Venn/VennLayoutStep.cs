@@ -35,10 +35,14 @@ internal static class VennLayoutStep
 {
 	private const double ReferenceWidth = 1600;
 
-	private static readonly string[] PaletteNames = ["venn1", "venn2", "venn3", "venn4", "venn5", "venn6", "venn7", "venn8"];
+	private static readonly string[] PaletteNames = BuildPaletteNames();
+
+	private static string[] BuildPaletteNames() => ["venn1", "venn2", "venn3", "venn4", "venn5", "venn6", "venn7", "venn8"];
 
 	/// <summary>d3's <c>schemeCategory10</c>, which venn.js's chart colours the sets with before mermaid.js does.</summary>
-	private static readonly string[] Category10 =
+	private static readonly string[] Category10 = BuildCategory10();
+
+	private static string[] BuildCategory10() =>
 		["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf"];
 
 	/// <exception cref="MermaidParseException">venn.js or khroma fails, as they make mermaid.js's render fail.</exception>
@@ -242,7 +246,7 @@ internal static class VennLayoutStep
 
 			var drawn = Areas(renderSets, chart, layout, HandDrawn.For(config, context), themeColors, styleByKey, scale);
 			var textAreas = document.Texts.Count > 0 ? TextAreas(renderSets, layout, styleByKey, scale) : null;
-			return new VennLayout(width, venn.UseMaxWidth == false ? height : null, new SvgViewBox(0, 0, width, height), _rules)
+			return new VennLayout(width, !(venn.UseMaxWidth ?? true) ? height : null, new SvgViewBox(0, 0, width, height), _rules)
 			{
 				Title = titleDrawing,
 				OffsetY = titleHeight,
@@ -419,7 +423,8 @@ internal static class VennLayoutStep
 			foreach (var (index, fill) in crossHatched)
 			{
 				var area = drawn[index];
-				var path = RoughGenerator.Path(area.Path.ToString(), hand!.Defaults() with
+				var pathText = SvgText.Format(area.Path);
+				var options = hand!.Defaults() with
 				{
 					Roughness = 0.7,
 					Fill = Khroma.Transparentize(fill, 0.3),
@@ -428,8 +433,10 @@ internal static class VennLayoutStep
 					HachureGap = 6,
 					HachureAngle = 60,
 					Stroke = "none",
-				});
-				drawn[index] = area with { Rough = path };
+				};
+				var path = RoughGenerator.Path(pathText, options);
+				var roughArea = area with { Rough = path };
+				drawn[index] = roughArea;
 			}
 
 			return drawn;
@@ -464,7 +471,7 @@ internal static class VennLayoutStep
 				nodes.Add(node);
 			}
 
-			var debug = context.Config.Venn.UseDebugLayout == true;
+			var debug = context.Config.Venn.UseDebugLayout ?? false;
 			var areaFontSize = 40 * scale;
 			var font = new FontSpec(FontFamily(), areaFontSize);
 			var fontSizeText = JsNumber.ToString(areaFontSize) + "px";
