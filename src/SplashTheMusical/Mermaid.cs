@@ -4,28 +4,40 @@ using System.Collections.ObjectModel;
 using System.Text;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
-using SplashTheMusical.Diagrams;
+using SplashTheMusical.Diagrams.Agentflow;
 using SplashTheMusical.Diagrams.Architecture;
 using SplashTheMusical.Diagrams.Block;
 using SplashTheMusical.Diagrams.C4;
 using SplashTheMusical.Diagrams.Class;
+using SplashTheMusical.Diagrams.Cynefin;
 using SplashTheMusical.Diagrams.Er;
+using SplashTheMusical.Diagrams.EventModeling;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Diagrams.Gantt;
+using SplashTheMusical.Diagrams.Git;
 using SplashTheMusical.Diagrams.Info;
+using SplashTheMusical.Diagrams.Ishikawa;
+using SplashTheMusical.Diagrams.Journey;
+using SplashTheMusical.Diagrams.Kanban;
 using SplashTheMusical.Diagrams.Mindmap;
 using SplashTheMusical.Diagrams.Packet;
 using SplashTheMusical.Diagrams.Pie;
 using SplashTheMusical.Diagrams.Quadrant;
 using SplashTheMusical.Diagrams.Radar;
+using SplashTheMusical.Diagrams.Railroad;
 using SplashTheMusical.Diagrams.Requirement;
 using SplashTheMusical.Diagrams.Sankey;
 using SplashTheMusical.Diagrams.Sequence;
 using SplashTheMusical.Diagrams.State;
+using SplashTheMusical.Diagrams.Timeline;
+using SplashTheMusical.Diagrams.TreeView;
 using SplashTheMusical.Diagrams.Treemap;
+using SplashTheMusical.Diagrams.Usecase;
 using SplashTheMusical.Diagrams.Venn;
+using SplashTheMusical.Diagrams.Wardley;
 using SplashTheMusical.Diagrams.XyChart;
 using SplashTheMusical.Diagrams.ZenUml;
+using SplashTheMusical.Diagrams;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Layout.Elk;
 using SplashTheMusical.Looks;
@@ -146,8 +158,6 @@ public sealed partial class Mermaid : IMermaid
 	/// <summary>The diagram modules of the core, one per diagram type STM supports.</summary>
 	public static IReadOnlyList<IDiagramModule> CoreModules => BuildCoreModules();
 
-	// A type without a module here adds it in Diagrams/<Type>/Mermaid.<Type>.cs, which implements its Add hook, so types
-	// added in parallel do not change this file.
 	private static ReadOnlyCollection<IDiagramModule> BuildCoreModules()
 	{
 		List<IDiagramModule> modules =
@@ -175,45 +185,21 @@ public sealed partial class Mermaid : IMermaid
 			ArchitectureModule.Instance,
 			VennModule.Instance,
 			RadarModule.Instance,
+			JourneyModule.Instance,
+			TimelineModule.Instance,
+			KanbanModule.Instance,
+			TreeViewModule.Instance,
+			UsecaseModule.Instance,
+			AgentflowModule.Instance,
+			GitModule.Instance,
+			IshikawaModule.Instance,
+			RailroadModule.RailroadInstance,
+			WardleyModule.Instance,
+			CynefinModule.Instance,
+			EventModelingModule.Instance,
 		];
-		AddJourney(modules);
-		AddTimeline(modules);
-		AddKanban(modules);
-		AddTreeView(modules);
-		AddUsecase(modules);
-		AddAgentflow(modules);
-		AddGit(modules);
-		AddIshikawa(modules);
-		AddRailroad(modules);
-		AddWardley(modules);
-		AddCynefin(modules);
-		AddEventModeling(modules);
 		return modules.AsReadOnly();
 	}
-
-	static partial void AddJourney(List<IDiagramModule> modules);
-
-	static partial void AddTimeline(List<IDiagramModule> modules);
-
-	static partial void AddKanban(List<IDiagramModule> modules);
-
-	static partial void AddTreeView(List<IDiagramModule> modules);
-
-	static partial void AddUsecase(List<IDiagramModule> modules);
-
-	static partial void AddAgentflow(List<IDiagramModule> modules);
-
-	static partial void AddGit(List<IDiagramModule> modules);
-
-	static partial void AddIshikawa(List<IDiagramModule> modules);
-
-	static partial void AddRailroad(List<IDiagramModule> modules);
-
-	static partial void AddWardley(List<IDiagramModule> modules);
-
-	static partial void AddCynefin(List<IDiagramModule> modules);
-
-	static partial void AddEventModeling(List<IDiagramModule> modules);
 
 	/// <summary>
 	/// An instance with the default options, <see cref="CoreModules"/>, the default extension points and a
