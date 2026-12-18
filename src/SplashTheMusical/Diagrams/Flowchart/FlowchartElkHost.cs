@@ -102,6 +102,7 @@ internal sealed partial class FlowchartElk
 				TargetGroup = groups.GetValueOrDefault(end, -1),
 				MinLength = edge.Edge.MinLen,
 				Invisible = edge.Edge.Stroke == FlowchartStroke.Invisible,
+				Line = HostLine(edge.Edge),
 				SourceMarker = MarkerLengths.Of(edge.Edge.ArrowTypeStart),
 				TargetMarker = MarkerLengths.Of(edge.Edge.ArrowTypeEnd),
 				Labels = labels,
@@ -110,6 +111,16 @@ internal sealed partial class FlowchartElk
 
 		return (host, groups);
 	}
+
+	/// <summary>The edge's line style, by the thickness and pattern <c>StrokeClasses</c> of the painter gives it.</summary>
+	private static int HostLine(FlowEdge edge) => edge.Stroke switch
+	{
+		FlowchartStroke.Invisible => LayoutLine.Invisible,
+		_ when edge.Pattern == "dashed" => LayoutLine.Dashed,
+		_ when edge.Pattern == "dotted" || edge.Stroke == FlowchartStroke.Dotted => LayoutLine.Dotted,
+		FlowchartStroke.Thick => LayoutLine.Thick,
+		_ => LayoutLine.Solid,
+	};
 
 	private static void AddHostChildren(ElkGraph graph, ElkGraphNode parent, int group, LayoutGraph host, Dictionary<string, int> nodes, Dictionary<string, int> groups)
 	{
