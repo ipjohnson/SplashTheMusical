@@ -40,7 +40,7 @@ internal static class WardleyRenderer
 	/// <summary>The writer, the SVG's id and the animation's drawings, which every shape of the map is written with.</summary>
 	private sealed class Drawing(SvgWriter svg, string svgId, AnimationStylesheet? animation, StateDrawing? states, MessageDrawing? messages, IReadOnlySet<string>? scaled)
 	{
-		public void Write(WardleyShape shape)
+		public void Write(IWardleyShape shape)
 		{
 			if (shape is not WardleyGroup group)
 			{
@@ -77,7 +77,7 @@ internal static class WardleyRenderer
 			svg.EndElement();
 		}
 
-		private void WriteRun(List<WardleyShape> shapes, int start, int end, string owner)
+		private void WriteRun(List<IWardleyShape> shapes, int start, int end, string owner)
 		{
 			svg.BeginLayer(owner);
 			var classed = AnimationStylesheet.StartGroup(svg, animation?.ClassOf(owner));
@@ -98,9 +98,9 @@ internal static class WardleyRenderer
 					Write(shapes[i]);
 				}
 
-				if (shapes[i] is WardleyGroup { Extent: { } extent } && scaled?.Contains(owner) == true)
+				if (shapes[i] is WardleyGroup scaledGroup && scaledGroup.Extent.HasValue && scaled is not null && scaled.Contains(owner))
 				{
-					AnimationStylesheet.WriteExtent(svg, extent);
+					AnimationStylesheet.WriteExtent(svg, scaledGroup.Extent.Value);
 				}
 			}
 
@@ -125,7 +125,7 @@ internal static class WardleyRenderer
 				{
 					nodes.Add(node);
 				}
-				else if (shape is WardleyLine { Owner: { } owner } && seen.Add(owner))
+				else if (shape is WardleyLine ownedLine && ownedLine.Owner is { } owner && seen.Add(owner))
 				{
 					edges.Add(owner);
 				}
@@ -177,7 +177,7 @@ internal static class WardleyRenderer
 	}
 
 	/// <param name="edge">Whether a line is a link's in a group of the stylesheet output's animation, so it carries <c>data-edge</c>.</param>
-	private static void Write(SvgWriter svg, WardleyShape shape, string svgId, bool edge)
+	private static void Write(SvgWriter svg, IWardleyShape shape, string svgId, bool edge)
 	{
 		switch (shape)
 		{

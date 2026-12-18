@@ -1,3 +1,5 @@
+using SplashTheMusical.Layout.Paths;
+
 namespace SplashTheMusical.Layout.Dagre;
 
 /// <summary>A port of dagre's <c>util.js</c>.</summary>
@@ -162,7 +164,7 @@ internal static class Util
 	}
 
 	/// <summary>Where the line from the centre of the node's box to the point leaves the box.</summary>
-	public static (double X, double Y) IntersectRect(LayoutNode rect, (double X, double Y) point)
+	public static PathPoint IntersectRect(LayoutNode rect, PathPoint point)
 	{
 		var x = rect.X;
 		var y = rect.Y;
@@ -199,7 +201,7 @@ internal static class Util
 			sy = w * dy / dx;
 		}
 
-		return (x + sx, y + sy);
+		return new PathPoint(x + sx, y + sy);
 	}
 
 	/// <summary>dagre's <c>buildLayerMatrix</c>: the nodes of each rank, each at its order. A gap holds -1.</summary>

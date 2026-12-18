@@ -166,13 +166,22 @@ internal static class GanttWriter
 
 		for (var i = 0; i < document.Statements.Count; i++)
 		{
-			var same = (document.Statements[i], read.Statements[i]) switch
+			var left = document.Statements[i];
+			var right = read.Statements[i];
+			var same = false;
+			if (left is GanttSection sectionA && right is GanttSection sectionB)
 			{
-				(GanttSection a, GanttSection b) => a.Name == b.Name,
-				(GanttTask a, GanttTask b) => a.Name == b.Name && a.Data == b.Data,
-				(GanttClick a, GanttClick b) => a.Ids == b.Ids && a.Callback == b.Callback && a.CallbackArguments == b.CallbackArguments && a.Href == b.Href,
-				_ => false,
-			};
+				same = sectionA.Name == sectionB.Name;
+			}
+			else if (left is GanttTask taskA && right is GanttTask taskB)
+			{
+				same = taskA.Name == taskB.Name && taskA.Data == taskB.Data;
+			}
+			else if (left is GanttClick clickA && right is GanttClick clickB)
+			{
+				same = clickA.Ids == clickB.Ids && clickA.Callback == clickB.Callback && clickA.CallbackArguments == clickB.CallbackArguments && clickA.Href == clickB.Href;
+			}
+
 			if (!same)
 			{
 				return $"statement {i + 1} reads as another";

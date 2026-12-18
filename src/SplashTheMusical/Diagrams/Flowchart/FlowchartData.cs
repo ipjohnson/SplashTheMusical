@@ -221,7 +221,7 @@ internal sealed class FlowEdge
 	// Measured and laid out.
 
 	/// <summary><c>terminalLabelSizes</c>: the box of each terminal label <c>insertEdgeLabel</c> measured, in its order.</summary>
-	public IReadOnlyList<(string Key, (double Width, double Height) Size)> TerminalLabelSizes { get; set; } = [];
+	public IReadOnlyList<(string Key, double Width, double Height)> TerminalLabelSizes { get; set; } = [];
 
 	/// <summary><c>terminalLabelCenters</c>: the centre the ELK output gives each terminal label it placed, by key, in placing order.</summary>
 	public OrderedDictionary<string, PathPoint>? TerminalLabelCenters { get; set; }
@@ -522,8 +522,8 @@ internal static class FlowchartData
 				Classes = raw.Stroke == FlowchartStroke.Invisible ? "" : "edge-thickness-normal edge-pattern-solid flowchart-link",
 				Styles = [.. document.DefaultEdgeStyles ?? [], .. raw.Styles ?? []],
 				CssCompiledStyles = compiled,
-				Animated = raw.Animate == true || raw.Animation is not null || compiled.Exists(s => s.Contains("animation", StringComparison.Ordinal)),
-				AnimationClass = raw.Animation is { } animation ? "edge-animation-" + animation : raw.Animate == true ? "edge-animation-fast" : null,
+				Animated = (raw.Animate ?? false) || raw.Animation is not null || compiled.Exists(s => s.Contains("animation", StringComparison.Ordinal)),
+				AnimationClass = raw.Animation is { } animation ? "edge-animation-" + animation : (raw.Animate ?? false) ? "edge-animation-fast" : null,
 				Step = raw.Step is { } step ? new FlowEdgeStep(step, stepCount, duration, stepNumbers) : null,
 				KeepsPoints = stepNumbers && stepCount > 0,
 			});

@@ -286,7 +286,9 @@ internal sealed class GanttTimeInterval
 		(date, step) => JsDate.SetDate(date, JsDate.Date(date) + (step * 7)),
 		(start, end) => (end - start) / Week);
 
-	private static readonly (GanttTimeInterval Interval, double Step, double Duration)[] TickIntervals =
+	private static readonly (GanttTimeInterval Interval, double Step, double Duration)[] TickIntervals = BuildTickIntervals();
+
+	private static (GanttTimeInterval Interval, double Step, double Duration)[] BuildTickIntervals() =>
 	[
 		(SecondInterval, 1, Second),
 		(SecondInterval, 5, 5 * Second),
@@ -338,8 +340,14 @@ internal sealed class GanttTimeInterval
 		if (!double.IsNaN(target))
 		{
 			i = 0;
-			while (i < TickIntervals.Length && TickIntervals[i].Duration <= target)
+			while (i < TickIntervals.Length)
 			{
+				var tick = TickIntervals[i];
+				if (tick.Duration > target)
+				{
+					break;
+				}
+
 				i++;
 			}
 		}
@@ -354,7 +362,9 @@ internal sealed class GanttTimeInterval
 			return Millisecond.Every(Math.Max(TickStep(start, stop, count), 1));
 		}
 
-		var (picked, step, _) = TickIntervals[target / TickIntervals[i - 1].Duration < TickIntervals[i].Duration / target ? i - 1 : i];
+		var below = TickIntervals[i - 1];
+		var above = TickIntervals[i];
+		var (picked, step, _) = target / below.Duration < above.Duration / target ? below : above;
 		return picked.Every(step);
 	}
 

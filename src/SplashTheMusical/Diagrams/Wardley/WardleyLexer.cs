@@ -374,8 +374,10 @@ internal ref struct WardleyLexer
 			return 0;
 		}
 
-		foreach (var (word, wordKind) in keywords)
+		foreach (var keyword in keywords)
 		{
+			var word = keyword.Word;
+			var wordKind = keyword.Kind;
 			if (text.StartsWith(word, StringComparison.Ordinal))
 			{
 				kind = wordKind;

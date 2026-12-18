@@ -87,7 +87,7 @@ public class FlowchartElkOutputTests
 	{
 		var edge = Edge("A", "B");
 		edge.Points = [new(0, 0), new(0, 100)];
-		edge.TerminalLabelSizes = [("endRight", (8, 8))];
+		edge.TerminalLabelSizes = [("endRight", 8, 8)];
 		edge.TerminalLabelCenters = new(StringComparer.Ordinal) { ["endRight"] = new PathPoint(10, 90) };
 		FlowchartElk.PutTerminalLabelsOnTheirSide([edge], []);
 		edge.TerminalLabelCenters["endRight"].Should().Be(new PathPoint(-10, 90));
@@ -102,7 +102,7 @@ public class FlowchartElkOutputTests
 		var group = new FlowNode { Id = "G", IsGroup = true, X = 0, Y = 0, Width = 100, Height = 100 };
 		var edge = Edge("A", "B");
 		edge.Points = [new(20, 80), new(20, 20)];
-		edge.TerminalLabelSizes = [("startLeft", (6, 6))];
+		edge.TerminalLabelSizes = [("startLeft", 6, 6)];
 		edge.TerminalLabelCenters = new(StringComparer.Ordinal) { ["startLeft"] = new PathPoint(25, 50) };
 		FlowchartElk.SlideTerminalLabelsOffFrames([edge], [group]);
 		var moved = edge.TerminalLabelCenters["startLeft"];

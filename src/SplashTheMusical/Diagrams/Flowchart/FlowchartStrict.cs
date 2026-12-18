@@ -40,16 +40,20 @@ internal static class FlowchartStrict
 		foreach (var subgraph in document.Subgraphs)
 		{
 			var classes = styler.Classes(subgraph.Classes, subgraph.Id)!;
-			copy.Subgraphs.Add(ReferenceEquals(classes, subgraph.Classes)
-				? subgraph
-				: new FlowchartSubgraph(subgraph.Id, subgraph.Title)
+			var styled = subgraph;
+			if (!ReferenceEquals(classes, subgraph.Classes))
+			{
+				styled = new FlowchartSubgraph(subgraph.Id, subgraph.Title)
 				{
 					LabelType = subgraph.LabelType,
 					Nodes = subgraph.Nodes,
 					Direction = subgraph.Direction,
 					Classes = classes,
 					Metadata = subgraph.Metadata,
-				});
+				};
+			}
+
+			copy.Subgraphs.Add(styled);
 		}
 
 		return copy;

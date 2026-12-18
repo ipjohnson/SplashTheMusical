@@ -132,7 +132,7 @@ internal static class WardleyFacts
 		var groups = new List<WardleyGroup>();
 		var links = new List<WardleyLine>();
 		Walk(layout.Map, texts, groups, links);
-		var taken = new HashSet<WardleyShape>(ReferenceEqualityComparer.Instance);
+		var taken = new HashSet<IWardleyShape>(ReferenceEqualityComparer.Instance);
 		var names = new Dictionary<string, int>(StringComparer.Ordinal);
 
 		void Add(string kind, string name, Rect? box)
@@ -149,7 +149,7 @@ internal static class WardleyFacts
 		}
 
 		T? ByText<T>(IEnumerable<T> candidates, Func<T, string> textOf, string label)
-			where T : WardleyShape
+			where T : class, IWardleyShape
 		{
 			var want = Key(label);
 			if (want.Length == 0)
@@ -169,7 +169,7 @@ internal static class WardleyFacts
 			return null;
 		}
 
-		Rect? Box(WardleyShape shape) => ShapeBox(shape, measurer, family, scale);
+		Rect? Box(IWardleyShape shape) => ShapeBox(shape, measurer, family, scale);
 
 		if (document.DiagramTitle is { Length: > 0 } title)
 		{
@@ -245,7 +245,7 @@ internal static class WardleyFacts
 	/// <c>y</c>, half an x-height below it for <c>middle</c> and half the rounded ascent less descent for
 	/// <c>central</c>.
 	/// </summary>
-	private static Rect? ShapeBox(WardleyShape shape, ITextMeasurer measurer, string family, double scale)
+	private static Rect? ShapeBox(IWardleyShape shape, ITextMeasurer measurer, string family, double scale)
 	{
 		switch (shape)
 		{

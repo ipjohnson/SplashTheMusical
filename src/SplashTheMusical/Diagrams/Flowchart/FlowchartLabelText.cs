@@ -163,7 +163,8 @@ internal static class FlowchartLabelText
 			Trim(runs);
 			if (html && runs.Count > 0 && StartsWithIconAndSpace(segment))
 			{
-				runs[0] = runs[0] with { Text = " " + runs[0].Text };
+				var spacedFirst = runs[0] with { Text = " " + runs[0].Text };
+				runs[0] = spacedFirst;
 				runs.Insert(0, new LabelRun("", false, false));
 			}
 
@@ -209,7 +210,12 @@ internal static class FlowchartLabelText
 				var lineWidth = 2 * inset;
 				for (var i = 0; i < line.Count; i++)
 				{
-					var run = i == 1 && line[0].Text.Length == 0 ? line[i] with { Text = line[i].Text.TrimStart(' ') } : line[i];
+					var run = line[i];
+					if (i == 1 && line[0].Text.Length == 0)
+					{
+						run = run with { Text = run.Text.TrimStart(' ') };
+					}
+
 					lineWidth += Ceiling(font.Width(run));
 				}
 
@@ -347,7 +353,13 @@ internal static class FlowchartLabelText
 		var spaced = new List<LabelRun>(words.Count);
 		for (var i = 0; i < words.Count; i++)
 		{
-			spaced.Add(i == 0 ? words[i] : words[i] with { Text = " " + words[i].Text });
+			var word = words[i];
+			if (i != 0)
+			{
+				word = word with { Text = " " + word.Text };
+			}
+
+			spaced.Add(word);
 		}
 
 		return spaced;
@@ -359,7 +371,13 @@ internal static class FlowchartLabelText
 		var width = 0.0;
 		for (var i = 0; i < words.Count; i++)
 		{
-			width += font.Width(i == 0 ? words[i] : words[i] with { Text = " " + words[i].Text });
+			var word = words[i];
+			if (i != 0)
+			{
+				word = word with { Text = " " + word.Text };
+			}
+
+			width += font.Width(word);
 		}
 
 		return width;
@@ -434,7 +452,9 @@ internal static class FlowchartLabelText
 			used = System.Globalization.StringInfo.GetNextTextElementLength(word.Text);
 		}
 
-		return (word with { Text = word.Text[..used] }, word with { Text = word.Text[used..] });
+		var head = word with { Text = word.Text[..used] };
+		var tail = word with { Text = word.Text[used..] };
+		return (head, tail);
 	}
 
 	public static double LineWidth(IReadOnlyList<LabelRun> line, FlowchartFont font)
@@ -516,10 +536,16 @@ internal static class FlowchartLabelText
 	{
 		for (var i = 0; i < runs.Count; i++)
 		{
-			var run = i == 0 && spaced ? runs[i] with { Text = " " + runs[i].Text } : runs[i];
+			var run = runs[i];
+			if (i == 0 && spaced)
+			{
+				run = run with { Text = " " + run.Text };
+			}
+
 			if (line.Count > 0 && line[^1].Text.Length > 0 && line[^1].Bold == run.Bold && line[^1].Italic == run.Italic)
 			{
-				line[^1] = line[^1] with { Text = line[^1].Text + run.Text };
+				var joined = line[^1] with { Text = line[^1].Text + run.Text };
+				line[^1] = joined;
 			}
 			else
 			{
@@ -690,7 +716,8 @@ internal static class FlowchartLabelText
 			var text = runs[0].Text.TrimStart(' ');
 			if (text.Length > 0)
 			{
-				runs[0] = runs[0] with { Text = text };
+				var trimmed = runs[0] with { Text = text };
+				runs[0] = trimmed;
 				break;
 			}
 
@@ -702,7 +729,8 @@ internal static class FlowchartLabelText
 			var text = runs[^1].Text.TrimEnd(' ');
 			if (text.Length > 0)
 			{
-				runs[^1] = runs[^1] with { Text = text };
+				var trimmed = runs[^1] with { Text = text };
+				runs[^1] = trimmed;
 				break;
 			}
 
@@ -713,7 +741,8 @@ internal static class FlowchartLabelText
 		{
 			if (runs[i - 1].Text.EndsWith(' ') && runs[i].Text.StartsWith(' '))
 			{
-				runs[i] = runs[i] with { Text = runs[i].Text.TrimStart(' ') };
+				var trimmed = runs[i] with { Text = runs[i].Text.TrimStart(' ') };
+				runs[i] = trimmed;
 			}
 		}
 	}

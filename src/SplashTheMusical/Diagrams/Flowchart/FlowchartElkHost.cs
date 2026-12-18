@@ -201,11 +201,11 @@ internal sealed partial class FlowchartElk
 
 	private static LayoutLabelPlacement HostPlacement(ElkGraphLabel label)
 	{
-		foreach (var (key, value) in label.LayoutOptions)
+		foreach (var option in label.LayoutOptions)
 		{
-			if (key == "edgeLabels.placement")
+			if (option.Key == "edgeLabels.placement")
 			{
-				return value switch
+				return option.Value switch
 				{
 					"HEAD" => LayoutLabelPlacement.Head,
 					"TAIL" => LayoutLabelPlacement.Tail,

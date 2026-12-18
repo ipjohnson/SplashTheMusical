@@ -1,3 +1,5 @@
+using SplashTheMusical.Layout.Paths;
+
 namespace SplashTheMusical.Layout.Dagre;
 
 /// <summary>A port of dagre's <c>layout.js</c>, from dagre-d3-es 7.0.14, the version mermaid 12.3.0 uses.</summary>
@@ -321,11 +323,11 @@ internal static class DagreLayout
 			g.RemoveNode(v);
 			selfEdge.Label.Points =
 			[
-				(x + (2 * dx / 3), y - dy),
-				(x + (5 * dx / 6), y - dy),
-				(x + dx, y),
-				(x + (5 * dx / 6), y + dy),
-				(x + (2 * dx / 3), y + dy),
+				new PathPoint(x + (2 * dx / 3), y - dy),
+				new PathPoint(x + (5 * dx / 6), y - dy),
+				new PathPoint(x + dx, y),
+				new PathPoint(x + (5 * dx / 6), y + dy),
+				new PathPoint(x + (2 * dx / 3), y + dy),
 			];
 			selfEdge.Label.HasPosition = true;
 			selfEdge.Label.X = node.X;
@@ -450,7 +452,7 @@ internal static class DagreLayout
 			{
 				for (var i = 0; i < points.Count; i++)
 				{
-					points[i] = (points[i].X - minX, points[i].Y - minY);
+					points[i] = new PathPoint(points[i].X - minX, points[i].Y - minY);
 				}
 			}
 
@@ -474,14 +476,12 @@ internal static class DagreLayout
 			var edge = g.Edge(e);
 			var nodeV = g.Node(g.EdgeV(e));
 			var nodeW = g.Node(g.EdgeW(e));
-			(double X, double Y) p1;
-			(double X, double Y) p2;
+			var p1 = new PathPoint(nodeW.X, nodeW.Y);
+			var p2 = new PathPoint(nodeV.X, nodeV.Y);
 			if (edge.Points is not { } points)
 			{
 				points = [];
 				edge.Points = points;
-				p1 = (nodeW.X, nodeW.Y);
-				p2 = (nodeV.X, nodeV.Y);
 			}
 			else
 			{

@@ -696,7 +696,7 @@ internal static class FlowchartWriter
 
 			foreach (var subgraph in document.Subgraphs)
 			{
-				if (subgraph.Metadata is { Kind: MermaidValueKind.Mapping, Entries.Count: > 0 } metadata)
+				if (subgraph.Metadata is { Kind: MermaidValueKind.Mapping } metadata && metadata.Entries.Count > 0)
 				{
 					var line = Line(0).Append(subgraph.Id).Append("@{ ");
 					var first = true;

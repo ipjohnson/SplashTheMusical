@@ -106,7 +106,9 @@ internal ref struct GanttLexer
 	private const byte CallbackArgsCondition = 6;
 	private const byte ClickCondition = 7;
 
-	private static readonly string[] Days = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+	private static readonly string[] Days = BuildDays();
+
+	private static string[] BuildDays() => ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 
 	private readonly ReadOnlySpan<char> _text;
 	private PooledList<byte> _conditions;

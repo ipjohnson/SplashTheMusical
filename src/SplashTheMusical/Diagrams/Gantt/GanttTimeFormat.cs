@@ -10,14 +10,22 @@ namespace SplashTheMusical.Diagrams.Gantt;
 /// </summary>
 internal static class GanttTimeFormat
 {
-	private static readonly string[] Days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+	private static readonly string[] Days = BuildDays();
 
-	private static readonly string[] ShortDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+	private static string[] BuildDays() => ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-	private static readonly string[] Months =
+	private static readonly string[] ShortDays = BuildShortDays();
+
+	private static string[] BuildShortDays() => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+	private static readonly string[] Months = BuildMonths();
+
+	private static string[] BuildMonths() =>
 		["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-	private static readonly string[] ShortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+	private static readonly string[] ShortMonths = BuildShortMonths();
+
+	private static string[] BuildShortMonths() => ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 	public static string Format(string specifier, double date)
 	{

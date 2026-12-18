@@ -96,7 +96,7 @@ internal static class FlowchartRenderer
 
 	private static void WriteLookDefs(SvgWriter svg, string svgId, FlowchartStyle style)
 	{
-		var flood = style.Theme?.Contains("dark", StringComparison.Ordinal) == true ? "#FFFFFF" : "#000000";
+		var flood = style.Theme is { } theme && theme.Contains("dark", StringComparison.Ordinal) ? "#FFFFFF" : "#000000";
 		foreach (var (suffix, size, offset) in new[] { ("-drop-shadow", "130%", 4), ("-drop-shadow-small", "150%", 2) })
 		{
 			svg.StartElement("defs");
@@ -215,18 +215,21 @@ internal static class FlowchartRenderer
 		}
 	}
 
-	private static IEnumerable<MarkerDefinition> SetMarkers(FlowchartStyle style)
+	private static List<MarkerDefinition> SetMarkers(FlowchartStyle style)
 	{
+		var markers = new List<MarkerDefinition>();
 		foreach (var name in EdgeMarkers.SetsFor(style.Markers, style.Look == "neo"))
 		{
 			if (EdgeMarkers.FindSet(name) is { } set)
 			{
 				foreach (var marker in set.Markers)
 				{
-					yield return marker;
+					markers.Add(marker);
 				}
 			}
 		}
+
+		return markers;
 	}
 
 	private static void WriteMarker(SvgWriter svg, MarkerDefinition marker, string id, FlowchartStyle style, ColoredMarker? color)
@@ -440,7 +443,7 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute(SvgName.Class, "stm-states");
 		foreach (var node in drawing.Nodes)
 		{
-			if (node is { Subgraph: null, IsDummy: false, Geometry: { } geometry })
+			if (node is { Subgraph: null, IsDummy: false } && node.Geometry is { } geometry)
 			{
 				states.WriteOn(svg, node.Id, node.X, node.Y, geometry.Width, geometry.Height);
 			}
@@ -495,7 +498,7 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute(SvgName.Class, "stm-replicas");
 		foreach (var node in drawing.Nodes)
 		{
-			if (node is { Subgraph: null, IsDummy: false, Geometry: { } geometry })
+			if (node is { Subgraph: null, IsDummy: false } && node.Geometry is { } geometry)
 			{
 				states.WriteBehind(svg, node.Id, node.X, node.Y, geometry.Width, geometry.Height);
 			}
@@ -572,7 +575,7 @@ internal static class FlowchartRenderer
 			case AnimationElementKind.Node:
 				foreach (var node in drawing.Nodes)
 				{
-					if (node is { Subgraph: null, IsDummy: false, Geometry: { } geometry } && node.Id == element.Id)
+					if (node is { Subgraph: null, IsDummy: false } && node.Geometry is { } geometry && node.Id == element.Id)
 					{
 						var box = geometry.Bounds.Offset(new ShapePoint(node.X + dx, node.Y + dy));
 						return new AttentionPlace(box, box);
@@ -952,31 +955,31 @@ internal static class FlowchartRenderer
 	/// <summary><c>usecaseSystemBoundary</c>: a package's tab, the body and the title.</summary>
 	private static void WriteBoundary(SvgWriter svg, FlowchartClusterDrawing cluster, FlowchartStyle style)
 	{
-		foreach (var (band, cls) in (ReadOnlySpan<(SwimlaneBand?, string)>)[
-			(cluster.BoundaryTab, "boundary-tab system-boundary-package-tab label-container"),
-			(cluster.BoundaryBody, "boundary-body label-container")])
-		{
-			if (band is not { } rect)
-			{
-				continue;
-			}
-
-			svg.StartElement("rect");
-			svg.WriteAttribute("class", cls);
-			svg.WriteAttribute("x", rect.X);
-			svg.WriteAttribute("y", rect.Y);
-			svg.WriteAttribute("width", rect.Width);
-			svg.WriteAttribute("height", rect.Height);
-			WriteCorners(svg, style.CornerRadius);
-			Paint(svg, "fill", style.ClusterFill);
-			Paint(svg, "stroke", style.ClusterStroke);
-			svg.EndElement();
-		}
-
+		WriteBoundaryBand(svg, cluster.BoundaryTab, "boundary-tab system-boundary-package-tab label-container", style);
+		WriteBoundaryBand(svg, cluster.BoundaryBody, "boundary-body label-container", style);
 		svg.StartElement("g");
 		svg.WriteAttribute("class", "cluster-label system-boundary-title");
 		svg.WriteAttribute("transform", Translate(cluster.LabelX, cluster.LabelY));
 		WriteText(svg, cluster.Label, style, "nodeLabel");
+		svg.EndElement();
+	}
+
+	private static void WriteBoundaryBand(SvgWriter svg, SwimlaneBand? band, string cls, FlowchartStyle style)
+	{
+		if (band is not { } rect)
+		{
+			return;
+		}
+
+		svg.StartElement("rect");
+		svg.WriteAttribute("class", cls);
+		svg.WriteAttribute("x", rect.X);
+		svg.WriteAttribute("y", rect.Y);
+		svg.WriteAttribute("width", rect.Width);
+		svg.WriteAttribute("height", rect.Height);
+		WriteCorners(svg, style.CornerRadius);
+		Paint(svg, "fill", style.ClusterFill);
+		Paint(svg, "stroke", style.ClusterStroke);
 		svg.EndElement();
 	}
 
@@ -1077,7 +1080,13 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute("height", cluster.Height);
 		if (cluster.Shape != "divider")
 		{
-			WriteCorners(svg, style.CornerRadius ?? style.StateCorners?.Cluster);
+			var radius = style.CornerRadius;
+			if (radius is null && style.StateCorners.HasValue)
+			{
+				radius = style.StateCorners.Value.Cluster;
+			}
+
+			WriteCorners(svg, radius);
 		}
 
 		svg.WriteAttribute("data-look", style.Look);
@@ -1164,7 +1173,7 @@ internal static class FlowchartRenderer
 
 		svg.EndElement();
 		animation?.WriteTravels(svg, layer ?? edge.Id);
-		if (edge.Step is { MotionPath.Length: > 0 } step && svg.WritesAnimation)
+		if (edge.Step is { } step && step.MotionPath.Length > 0 && svg.WritesAnimation)
 		{
 			WriteStepMarks(svg, edge, step, svgId);
 		}
@@ -1318,7 +1327,7 @@ internal static class FlowchartRenderer
 		svg.WriteAttribute(SvgName.Class, "edge-step-badges");
 		foreach (var edge in drawing.Edges)
 		{
-			if (edge is not { Badge: { } badge, Step: { } step })
+			if (edge.Badge is not { } badge || edge.Step is not { } step)
 			{
 				continue;
 			}
@@ -1482,8 +1491,10 @@ internal static class FlowchartRenderer
 			}
 
 			// The fill, stroke and stroke width are the classic drawing's, which roughjs's options replace.
-			foreach (var (key, value) in element.Attributes ?? [])
+			foreach (var attribute in element.Attributes ?? [])
 			{
+				var key = attribute.Key;
+				var value = attribute.Value;
 				if (key is not ("fill" or "stroke" or "stroke-width"))
 				{
 					WriteChecked(svg, key, value);

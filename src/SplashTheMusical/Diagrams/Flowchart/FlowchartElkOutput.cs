@@ -92,7 +92,8 @@ internal sealed partial class FlowchartElk
 			Result = result;
 			foreach (var (id, node) in graph.Nodes)
 			{
-				Vertices[id] = new Vertex { Elk = node };
+				var vertex = new Vertex { Elk = node };
+				Vertices[id] = vertex;
 			}
 
 			foreach (var node in graph.LayoutNodes)
@@ -127,7 +128,7 @@ internal sealed partial class FlowchartElk
 	/// <param name="painter">The paint functions shared with the dagre renderer.</param>
 	public static FlowchartDrawing Draw(ElkGraph graph, ElkResult result, FlowchartDagre painter, MermaidConfig config)
 	{
-		ApplyLayoutResult(graph, result, config.Elk.StraightenEdges != false);
+		ApplyLayoutResult(graph, result, config.Elk.StraightenEdges ?? true);
 		var drawing = Paint(graph, painter);
 		ApplyLineJumps(graph.LayoutEdges, drawing, config.Elk.LineHops);
 		return drawing;
@@ -468,7 +469,7 @@ internal sealed partial class FlowchartElk
 	private static void ApplyEdgeLayout(Output output, bool straightenEdges, bool placed)
 	{
 		var edges = output.Graph.LayoutEdges;
-		var terminalLabelPorts = new List<(FlowEdge Edge, PathPoint Start, PathPoint End)>();
+		var terminalLabelPorts = new List<TerminalLabelPort>();
 		foreach (var edge in edges)
 		{
 			edge.TerminalLabelCenters = null;
@@ -597,7 +598,7 @@ internal sealed partial class FlowchartElk
 			if (layoutEdge.TerminalLabelCenters is not null)
 			{
 				terminalLabelPorts.RemoveAll(entry => ReferenceEquals(entry.Edge, layoutEdge));
-				terminalLabelPorts.Add((layoutEdge, ports.Start, ports.End));
+				terminalLabelPorts.Add(new TerminalLabelPort(layoutEdge, ports.Start, ports.End));
 			}
 		}
 
@@ -1341,6 +1342,12 @@ internal sealed partial class FlowchartElk
 	/// <summary><c>Box</c>: corners.</summary>
 	private readonly record struct Box(double X1, double Y1, double X2, double Y2);
 
+	/// <summary>A side of a frame, from <c>A</c> to <c>B</c>.</summary>
+	private readonly record struct FrameSegment(PathPoint A, PathPoint B);
+
+	/// <summary>The ports of a terminal label's edge.</summary>
+	private readonly record struct TerminalLabelPort(FlowEdge Edge, PathPoint Start, PathPoint End);
+
 	/// <summary><c>segmentHitsBox</c>, by Liang and Barsky's clipping.</summary>
 	private static bool SegmentHitsBox(PathPoint a, PathPoint b, Box box)
 	{
@@ -1349,8 +1356,10 @@ internal sealed partial class FlowchartElk
 		var dx = b.X - a.X;
 		var dy = b.Y - a.Y;
 		ReadOnlySpan<(double P, double Q)> sides = [(-dx, a.X - box.X1), (dx, box.X2 - a.X), (-dy, a.Y - box.Y1), (dy, box.Y2 - a.Y)];
-		foreach (var (p, q) in sides)
+		foreach (var side in sides)
 		{
+			var p = side.P;
+			var q = side.Q;
 			if (p == 0)
 			{
 				if (q < 0)
@@ -1523,7 +1532,7 @@ internal sealed partial class FlowchartElk
 	}
 
 	/// <summary>A placed terminal label: its edge, key, centre and size, and the end segment it sits by.</summary>
-	private readonly record struct PlacedLabel(FlowEdge Edge, string Key, PathPoint Center, (double Width, double Height) Size, bool AtStart, int Segment, PathPoint From, PathPoint To, double Length);
+	private readonly record struct PlacedLabel(FlowEdge Edge, string Key, PathPoint Center, double Width, double Height, bool AtStart, int Segment, PathPoint From, PathPoint To, double Length);
 
 	/// <summary><c>placedTerminalLabels</c>.</summary>
 	private static List<PlacedLabel> PlacedTerminalLabels(IReadOnlyList<FlowEdge> edges)
@@ -1553,7 +1562,7 @@ internal sealed partial class FlowchartElk
 					continue;
 				}
 
-				placed.Add(new PlacedLabel(edge, key, center, size, atStart, segment, from, to, length));
+				placed.Add(new PlacedLabel(edge, key, center, size.Width, size.Height, atStart, segment, from, to, length));
 			}
 		}
 
@@ -1562,11 +1571,11 @@ internal sealed partial class FlowchartElk
 
 	private static (double Width, double Height)? TerminalSize(FlowEdge edge, string key)
 	{
-		foreach (var (k, size) in edge.TerminalLabelSizes)
+		foreach (var label in edge.TerminalLabelSizes)
 		{
-			if (k == key)
+			if (label.Key == key)
 			{
-				return size;
+				return (label.Width, label.Height);
 			}
 		}
 
@@ -1578,7 +1587,7 @@ internal sealed partial class FlowchartElk
 	{
 		private readonly IReadOnlyList<FlowEdge> _edges;
 		private readonly List<Box> _nodeBoxes = [];
-		private readonly List<(PathPoint A, PathPoint B)> _frameSegments = [];
+		private readonly List<FrameSegment> _frameSegments = [];
 		private readonly List<Box> _centreLabelBoxes = [];
 
 		public Obstacles(IReadOnlyList<FlowEdge> edges, IReadOnlyList<FlowNode> nodes)
@@ -1595,10 +1604,10 @@ internal sealed partial class FlowchartElk
 
 				var (topLeft, topRight) = (new PathPoint(box.X1, box.Y1), new PathPoint(box.X2, box.Y1));
 				var (bottomRight, bottomLeft) = (new PathPoint(box.X2, box.Y2), new PathPoint(box.X1, box.Y2));
-				_frameSegments.Add((topLeft, topRight));
-				_frameSegments.Add((topRight, bottomRight));
-				_frameSegments.Add((bottomRight, bottomLeft));
-				_frameSegments.Add((bottomLeft, topLeft));
+				_frameSegments.Add(new FrameSegment(topLeft, topRight));
+				_frameSegments.Add(new FrameSegment(topRight, bottomRight));
+				_frameSegments.Add(new FrameSegment(bottomRight, bottomLeft));
+				_frameSegments.Add(new FrameSegment(bottomLeft, topLeft));
 			}
 
 			foreach (var edge in edges)
@@ -1662,7 +1671,8 @@ internal sealed partial class FlowchartElk
 		var obstacles = new Obstacles(edges, nodes);
 		foreach (var label in PlacedTerminalLabels(edges))
 		{
-			var (width, height) = label.Size;
+			var width = label.Width;
+			var height = label.Height;
 			if (!obstacles.HitsFrame(LabelBox(label.Center, width, height)))
 			{
 				continue;
@@ -1714,7 +1724,7 @@ internal sealed partial class FlowchartElk
 			}
 
 			var mirrored = new PathPoint(label.Center.X - (2 * offset * normalX), label.Center.Y - (2 * offset * normalY));
-			if (!obstacles.Blocked(LabelBox(mirrored, label.Size.Width, label.Size.Height), label.Edge, label.Key, label.Segment))
+			if (!obstacles.Blocked(LabelBox(mirrored, label.Width, label.Height), label.Edge, label.Key, label.Segment))
 			{
 				label.Edge.TerminalLabelCenters![label.Key] = mirrored;
 			}
