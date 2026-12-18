@@ -289,17 +289,17 @@ internal sealed partial class LayeredDocument
 		return keys[^1].Value;
 	}
 
-	private static AnimationValue Interpolate(AnimationValue from, AnimationValue to, double p, Layer layer, AnimationProperty property) => (from, to) switch
+	private static AnimationValue Interpolate(AnimationValue from, AnimationValue to, double p, Layer layer, AnimationProperty property) => from switch
 	{
-		(AnimationNumber a, AnimationNumber b) => new AnimationNumber(Lerp(a.Value, b.Value, p)),
-		(AnimationPoint a, AnimationPoint b) => new AnimationPoint(Lerp(a.X, b.X, p), Lerp(a.Y, b.Y, p)),
-		(AnimationColor a, AnimationColor b) => new AnimationColor(LerpColor(
+		AnimationNumber a when to is AnimationNumber b => new AnimationNumber(Lerp(a.Value, b.Value, p)),
+		AnimationPoint a when to is AnimationPoint b => new AnimationPoint(Lerp(a.X, b.X, p), Lerp(a.Y, b.Y, p)),
+		AnimationColor a when to is AnimationColor b => new AnimationColor(LerpColor(
 			a.IsInherit ? layer.OwnColor(property) : a.Value,
 			b.IsInherit ? layer.OwnColor(property) : b.Value,
 			p)),
-		(AnimationDash a, AnimationDash b) when a.Pattern.Count == b.Pattern.Count =>
+		AnimationDash a when to is AnimationDash b && a.Pattern.Count == b.Pattern.Count =>
 			new AnimationDash(LerpPattern(a.Pattern, b.Pattern, p), Lerp(a.Offset, b.Offset, p)),
-		(AnimationDash a, AnimationDash b) => new AnimationDash(p < 0.5 ? a.Pattern : b.Pattern, Lerp(a.Offset, b.Offset, p)),
+		AnimationDash a when to is AnimationDash b => new AnimationDash(p < 0.5 ? a.Pattern : b.Pattern, Lerp(a.Offset, b.Offset, p)),
 		_ => p < 0.5 ? from : to,
 	};
 

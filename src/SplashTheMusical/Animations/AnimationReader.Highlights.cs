@@ -6,7 +6,8 @@ namespace SplashTheMusical.Animations;
 /// </summary>
 internal sealed partial class AnimationReader
 {
-	private static readonly string[] HighlightKinds = ["node", "path", "flow"];
+	private static readonly string[] HighlightKinds = BuildHighlightKinds();
+	private static string[] BuildHighlightKinds() => ["node", "path", "flow"];
 	private static readonly string[] StandingKeys = [.. HighlightKinds, "as"];
 
 	/// <summary>The cycle of a highlights-only block, which no step gives a length.</summary>

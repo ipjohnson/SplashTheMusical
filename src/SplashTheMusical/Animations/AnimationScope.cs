@@ -204,7 +204,7 @@ internal sealed class AnimationScope
 			var next = new List<ScopeElement>();
 			foreach (var parent in current)
 			{
-				if ((parent != node && stop?.Contains(parent.Element.Id) == true) || !Branches.TryGetValue(parent.Element.Id, out var branches))
+				if ((parent != node && stop is not null && stop.Contains(parent.Element.Id)) || !Branches.TryGetValue(parent.Element.Id, out var branches))
 				{
 					continue;
 				}
@@ -1350,13 +1350,10 @@ internal sealed class AnimationScope
 				incoming.Add(Display(e.From!));
 			}
 		}
-		var has = (outgoing.Count, incoming.Count) switch
-		{
-			(0, 0) => $"{fromName} has no {LinkWord}s",
-			(_, 0) => $"{fromName} has {LinkWord}s to {List(outgoing)}",
-			(0, _) => $"{fromName} has {LinkWord}s from {List(incoming)}",
-			_ => $"{fromName} has {LinkWord}s to {List(outgoing)}, and from {List(incoming)}",
-		};
+		var has = outgoing.Count == 0 && incoming.Count == 0 ? $"{fromName} has no {LinkWord}s"
+			: incoming.Count == 0 ? $"{fromName} has {LinkWord}s to {List(outgoing)}"
+			: outgoing.Count == 0 ? $"{fromName} has {LinkWord}s from {List(incoming)}"
+			: $"{fromName} has {LinkWord}s to {List(outgoing)}, and from {List(incoming)}";
 		return $"{fromName} has no {LinkWord} to {toName}. {has}";
 	}
 

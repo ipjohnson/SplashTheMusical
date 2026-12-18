@@ -1,4 +1,5 @@
 using System.Globalization;
+using SplashTheMusical.Rendering.Shapes;
 
 namespace SplashTheMusical.Animations;
 
@@ -9,7 +10,7 @@ internal sealed record BoardCard(double X, double Y, double Height);
 /// A column as the layout draws it: its rect, where its first card's box starts, and where its count is drawn.
 /// </summary>
 /// <param name="Count">The centre of the pill of the column's count, at the right of its title.</param>
-internal sealed record BoardColumn(string Id, double X, double Y, double Width, double Height, double CardsTop, (double X, double Y) Count);
+internal sealed record BoardColumn(string Id, double X, double Y, double Width, double Height, double CardsTop, ShapePoint Count);
 
 /// <summary>
 /// A kanban board as its layout draws it: its columns in order, its cards by their element ids, the cards each column
@@ -195,7 +196,7 @@ internal static class AnimationMoves
 				var pill = Add(overlays, new MessageOverlay(name(owner, "count"), owner, MessageOverlayKind.Token)
 				{
 					Token = new AnimationToken(changes[k].Count.ToString(CultureInfo.InvariantCulture), null),
-					Start = column.Count,
+					Start = (column.Count.X, column.Count.Y),
 				});
 				var shown = new List<AnimationKeyframe>();
 				if (k == 0)
@@ -279,7 +280,8 @@ internal static class AnimationMoves
 		{
 			if (kept.Count > 0 && key.At <= kept[^1].At)
 			{
-				kept[^1] = kept[^1] with { Value = key.Value };
+				var merged = kept[^1] with { Value = key.Value };
+				kept[^1] = merged;
 				continue;
 			}
 

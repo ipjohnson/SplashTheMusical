@@ -40,21 +40,28 @@ internal static class AnimationEndings
 			return animation;
 		}
 
-		return index == 0
-			? animation
-			: animation.Endings[index].Animation with { Endings = animation.Endings, Problems = animation.Problems, Playing = index };
+		if (index == 0)
+		{
+			return animation;
+		}
+
+		return animation.Endings[index].Animation with { Endings = animation.Endings, Problems = animation.Problems, Playing = index };
 	}
 
 	/// <summary>The animation of each ending but <paramref name="played"/>'s, by its place among the endings, each with the block's endings and its place.</summary>
-	public static IEnumerable<(int Index, DiagramAnimation Animation)> Others(DiagramAnimation played)
+	public static List<(int Index, DiagramAnimation Animation)> Others(DiagramAnimation played)
 	{
+		var others = new List<(int Index, DiagramAnimation Animation)>(played.Endings.Count);
 		for (var i = 0; i < played.Endings.Count; i++)
 		{
 			if (i != played.Playing)
 			{
-				yield return (i, played.Endings[i].Animation with { Endings = played.Endings, Playing = i });
+				var other = played.Endings[i].Animation with { Endings = played.Endings, Playing = i };
+				others.Add((i, other));
 			}
 		}
+
+		return others;
 	}
 
 	private static int Index(DiagramAnimation animation, string name)

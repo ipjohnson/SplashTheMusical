@@ -61,7 +61,7 @@ internal sealed class AttentionDrawing
 	private readonly AnimationRoles _roles;
 	private readonly string _fontFamily;
 	private readonly bool _all;
-	private readonly Dictionary<string, Placed> _placed = new(StringComparer.Ordinal);
+	private readonly Dictionary<string, IPlaced> _placed = new(StringComparer.Ordinal);
 
 	public AttentionDrawing(
 		AnimationStates states,
@@ -108,7 +108,7 @@ internal sealed class AttentionDrawing
 		var callouts = new List<(ShapeBounds Box, List<(TimeSpan From, TimeSpan To)> Shown)>();
 		foreach (var overlay in states.Overlays)
 		{
-			Placed? placed = overlay.Kind switch
+			IPlaced? placed = overlay.Kind switch
 			{
 				StateOverlayKind.Callout when Place(overlay.Owner) is { } place =>
 					PlaceCallout(overlay, place, clear, obstacles, callouts, Shown(overlay, duration), measurer),
@@ -122,7 +122,7 @@ internal sealed class AttentionDrawing
 			if (placed is not null)
 			{
 				_placed[overlay.Id] = placed;
-				extent = extent.Union(placed.Extent);
+				extent = extent.Union(placed.Bounds());
 			}
 		}
 
@@ -144,7 +144,7 @@ internal sealed class AttentionDrawing
 		{
 			if (_placed.TryGetValue(overlay.Id, out var placed) && Overlaps(Shown(overlay, _states.Lowered.Duration), [(from, to)]))
 			{
-				box = box.Union(placed.Extent);
+				box = box.Union(placed.Bounds());
 			}
 		}
 
@@ -227,25 +227,43 @@ internal sealed class AttentionDrawing
 		}
 	}
 
-	private abstract record Placed(ShapeBounds Extent);
+	private interface IPlaced
+	{
+		ShapeBounds Bounds();
+	}
 
-	private sealed record PlacedCallout(ShapeBounds Extent, ShapeBounds Box, IReadOnlyList<string> Lines, (double X, double Y) Start, (double X, double Y) End) : Placed(Extent);
+	private sealed record PlacedCallout(ShapeBounds Extent, ShapeBounds Box, IReadOnlyList<string> Lines, ShapePoint Start, ShapePoint End) : IPlaced
+	{
+		public ShapeBounds Bounds() => Extent;
+	}
 
-	private sealed record PlacedGroup(ShapeBounds Extent, ShapeBounds Outline, ShapeBounds? Label, string Text) : Placed(Extent);
+	private sealed record PlacedGroup(ShapeBounds Extent, ShapeBounds Outline, ShapeBounds? Label, string Text) : IPlaced
+	{
+		public ShapeBounds Bounds() => Extent;
+	}
 
-	private sealed record PlacedNote(ShapeBounds Extent, double X, double Top, double Bottom, ShapeBounds Label, string Text) : Placed(Extent);
+	private sealed record PlacedNote(ShapeBounds Extent, double X, double Top, double Bottom, ShapeBounds Label, string Text) : IPlaced
+	{
+		public ShapeBounds Bounds() => Extent;
+	}
 
-	private sealed record PlacedNoteBelow(ShapeBounds Extent, double Y, double Left, double Right, ShapeBounds Label, string Text) : Placed(Extent);
+	private sealed record PlacedNoteBelow(ShapeBounds Extent, double Y, double Left, double Right, ShapeBounds Label, string Text) : IPlaced
+	{
+		public ShapeBounds Bounds() => Extent;
+	}
 
 	private sealed record PlacedBecause(
 		ShapeBounds Extent,
-		(double X, double Y) From,
-		(double X, double Y) Control,
-		(double X, double Y) To,
-		(double X, double Y) Wing1,
-		(double X, double Y) Wing2,
+		ShapePoint From,
+		ShapePoint Control,
+		ShapePoint To,
+		ShapePoint Wing1,
+		ShapePoint Wing2,
 		ShapeBounds? Label,
-		string Text) : Placed(Extent);
+		string Text) : IPlaced
+	{
+		public ShapeBounds Bounds() => Extent;
+	}
 
 	private enum Side
 	{
@@ -259,7 +277,7 @@ internal sealed class AttentionDrawing
 	/// A callout on the first side whose leader crosses no other node, right, left, above or below, or else on the side
 	/// whose leader crosses fewest, moved along its side past the callouts already placed that show at the same time.
 	/// </summary>
-	private Placed PlaceCallout(
+	private IPlaced PlaceCallout(
 		StateOverlay overlay,
 		AttentionPlace place,
 		ShapeBounds clear,
@@ -282,7 +300,7 @@ internal sealed class AttentionDrawing
 		var width = widest + (2 * PadX);
 		var height = (lines.Count * LineHeight) + (2 * PadY);
 		var anchor = place.Anchor;
-		(ShapeBounds Box, (double, double) Start, (double, double) End, int Crossings)? best = null;
+		(ShapeBounds Box, ShapePoint Start, ShapePoint End, int Crossings)? best = null;
 		foreach (var side in (Side[])[Side.Right, Side.Left, Side.Above, Side.Below])
 		{
 			var box = side switch
@@ -295,10 +313,10 @@ internal sealed class AttentionDrawing
 			box = Stack(box, side, shown, callouts);
 			var (start, end) = side switch
 			{
-				Side.Right => ((anchor.MaxX, CenterY(anchor)), (box.MinX, CenterY(box))),
-				Side.Left => ((anchor.MinX, CenterY(anchor)), (box.MaxX, CenterY(box))),
-				Side.Above => ((CenterX(anchor), anchor.MinY), (CenterX(box), box.MaxY)),
-				_ => ((CenterX(anchor), anchor.MaxY), (CenterX(box), box.MinY)),
+				Side.Right => (new ShapePoint(anchor.MaxX, CenterY(anchor)), new ShapePoint(box.MinX, CenterY(box))),
+				Side.Left => (new ShapePoint(anchor.MinX, CenterY(anchor)), new ShapePoint(box.MaxX, CenterY(box))),
+				Side.Above => (new ShapePoint(CenterX(anchor), anchor.MinY), new ShapePoint(CenterX(box), box.MaxY)),
+				_ => (new ShapePoint(CenterX(anchor), anchor.MaxY), new ShapePoint(CenterX(box), box.MinY)),
 			};
 			var crossings = 0;
 			foreach (var (element, obstacle) in obstacles)
@@ -322,7 +340,7 @@ internal sealed class AttentionDrawing
 
 		var (chosen, from, to, _) = best!.Value;
 		callouts.Add((chosen, shown));
-		var extent = chosen.Add(from.Item1, from.Item2).Add(to.Item1, to.Item2);
+		var extent = chosen.Add(from.X, from.Y).Add(to.X, to.Y);
 		return new PlacedCallout(Grow(extent, Edge), chosen, lines, from, to);
 	}
 
@@ -355,7 +373,7 @@ internal sealed class AttentionDrawing
 	}
 
 	/// <summary>An outline around the boxes of the group's members, with its label on a pill across its top left.</summary>
-	private Placed? PlaceGroup(StateOverlay overlay, Func<AnimationElement, AttentionPlace?> places, ITextMeasurer measurer)
+	private IPlaced? PlaceGroup(StateOverlay overlay, Func<AnimationElement, AttentionPlace?> places, ITextMeasurer measurer)
 	{
 		var box = ShapeBounds.None;
 		foreach (var member in overlay.Members)
@@ -390,7 +408,7 @@ internal sealed class AttentionDrawing
 	/// time and that it would overlap. A timeline's periods and a journey's tasks run across the diagram, so their notes
 	/// go under it.
 	/// </summary>
-	private Placed? PlaceNoteBelow(
+	private IPlaced? PlaceNoteBelow(
 		StateOverlay overlay,
 		Func<AnimationElement, AttentionPlace?> places,
 		ShapeBounds clear,
@@ -444,7 +462,7 @@ internal sealed class AttentionDrawing
 	/// its text on a pill right of it, moved right past the callouts and notes already placed that show at the same time
 	/// and that it would overlap.
 	/// </summary>
-	private Placed? PlaceNote(
+	private IPlaced? PlaceNote(
 		StateOverlay overlay,
 		Func<AnimationElement, AttentionPlace?> places,
 		ShapeBounds clear,
@@ -497,7 +515,7 @@ internal sealed class AttentionDrawing
 	/// bend and an arrowhead at the effect. It bends away from the diagram's centre first, then towards it, each time
 	/// more, and takes the first bend whose curve and reason cover no other node, or else the one that covers fewest.
 	/// </summary>
-	private Placed? PlaceBecause(
+	private IPlaced? PlaceBecause(
 		StateOverlay overlay,
 		AttentionPlace cause,
 		AttentionPlace effect,
@@ -577,15 +595,15 @@ internal sealed class AttentionDrawing
 				var tangent = Math.Sqrt((tx * tx) + (ty * ty));
 				(tx, ty) = tangent > 0 ? (tx / tangent, ty / tangent) : (ux, uy);
 				var (baseX, baseY) = (to.X - (ArrowLength * tx), to.Y - (ArrowLength * ty));
-				var wing1 = (baseX - (ArrowLength / 2 * ty), baseY + (ArrowLength / 2 * tx));
-				var wing2 = (baseX + (ArrowLength / 2 * ty), baseY - (ArrowLength / 2 * tx));
-				var extent = ShapeBounds.Of([new(from.X, from.Y), new(control.X, control.Y), new(to.X, to.Y), new(wing1.Item1, wing1.Item2), new(wing2.Item1, wing2.Item2)]);
+				var wing1 = new ShapePoint(baseX - (ArrowLength / 2 * ty), baseY + (ArrowLength / 2 * tx));
+				var wing2 = new ShapePoint(baseX + (ArrowLength / 2 * ty), baseY - (ArrowLength / 2 * tx));
+				var extent = ShapeBounds.Of([new(from.X, from.Y), new(control.X, control.Y), new(to.X, to.Y), wing1, wing2]);
 				if (label is { } shownLabel)
 				{
 					extent = extent.Union(shownLabel);
 				}
 
-				best = new PlacedBecause(Grow(extent, Edge), (from.X, from.Y), (control.X, control.Y), (to.X, to.Y), wing1, wing2, label, overlay.Text);
+				best = new PlacedBecause(Grow(extent, Edge), new ShapePoint(from.X, from.Y), new ShapePoint(control.X, control.Y), new ShapePoint(to.X, to.Y), wing1, wing2, label, overlay.Text);
 				fewest = hits;
 			}
 
@@ -878,7 +896,7 @@ internal sealed class AttentionDrawing
 	}
 
 	/// <summary>Whether the segment passes through the inside of the box, its edges left out.</summary>
-	private static bool Crosses((double X, double Y) a, (double X, double Y) b, ShapeBounds box)
+	private static bool Crosses(ShapePoint a, ShapePoint b, ShapeBounds box)
 	{
 		var inner = Grow(box, -1);
 		if (inner.IsEmpty)
