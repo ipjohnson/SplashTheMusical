@@ -55,6 +55,9 @@ public sealed partial class StmFactsProvider : IFactsProvider
 
 	private static readonly Mermaid DefaultStm = new(new MermaidOptions { DagreForElk = true, SiteConfig = OracleSite, Limits = ResourceLimits.Unlimited });
 
+	/// <summary>The engines of the contexts made here, which lay out <c>elk</c> with the dagre port as <see cref="DefaultStm"/> does.</summary>
+	private static readonly LayoutEngines DagreForElk = new([], null, dagreForElk: true);
+
 	private readonly Mermaid _stm;
 	private readonly Func<ElkGraph, ElkResult>? _elk;
 
@@ -114,7 +117,7 @@ public sealed partial class StmFactsProvider : IFactsProvider
 
 	/// <summary>A context of the oracle's config, with the seed of the case's <c>Math.random</c>.</summary>
 	private static DiagramRenderContext Context(MermaidConfig config) =>
-		new(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited) { MathRandomSeed = t_mathRandomSeed };
+		new(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, DagreForElk, ResourceLimits.Unlimited) { MathRandomSeed = t_mathRandomSeed };
 
 	private CaseFacts FactsOf(string source)
 	{
@@ -180,67 +183,67 @@ public sealed partial class StmFactsProvider : IFactsProvider
 		else if (document is ClassDocument classDocument)
 		{
 			ClassFacts.Add(facts, classDocument, config);
-			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, DagreForElk, ResourceLimits.Unlimited);
 			canvas = ClassFacts.Boxes(boxes, classDocument, config, ClassLayoutStep.Run(classDocument, context, _elk));
 		}
 		else if (document is ErDocument er)
 		{
 			ErFacts.Add(facts, er, svg);
-			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, DagreForElk, ResourceLimits.Unlimited);
 			canvas = ErFacts.Boxes(boxes, er, ErLayoutStep.Run(er, context, _elk));
 		}
 		else if (document is RequirementDocument requirement)
 		{
 			RequirementFacts.Add(facts, requirement, svg);
-			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, DagreForElk, ResourceLimits.Unlimited);
 			canvas = RequirementFacts.Boxes(boxes, requirement, RequirementLayoutStep.Run(requirement, context, _elk));
 		}
 		else if (document is C4Document c4)
 		{
 			C4Facts.Add(facts, c4, svg);
-			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, DagreForElk, ResourceLimits.Unlimited);
 			canvas = C4Facts.Boxes(boxes, c4, new C4Module().Layout(c4, context), TextMeasurer.Default);
 		}
 		else if (document is BlockDocument block)
 		{
 			BlockFacts.Add(facts, block, svg);
-			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, DagreForElk, ResourceLimits.Unlimited);
 			canvas = BlockFacts.Boxes(boxes, block, new BlockModule().Layout(block, context));
 		}
 		else if (document is SequenceDocument sequence)
 		{
 			SequenceFacts.Add(facts, sequence);
-			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, DagreForElk, ResourceLimits.Unlimited);
 			canvas = SequenceFacts.Boxes(boxes, new SequenceModule().Layout(sequence, context));
 		}
 		else if (document is ZenUmlDocument zenUml)
 		{
 			ZenUmlFacts.Add(facts, zenUml, svg);
-			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, DagreForElk, ResourceLimits.Unlimited);
 			canvas = ZenUmlFacts.Boxes(boxes, new ZenUmlModule().Layout(zenUml, context));
 		}
 		else if (document is PieDocument pie)
 		{
 			PieFacts.Add(facts, pie, svg);
-			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, DagreForElk, ResourceLimits.Unlimited);
 			canvas = PieFacts.Boxes(boxes, pie, new PieModule().Layout(pie, context));
 		}
 		else if (document is XyChartDocument xyChart)
 		{
 			XyChartFacts.Add(facts, xyChart, config, svg);
-			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, DagreForElk, ResourceLimits.Unlimited);
 			canvas = XyChartFacts.Boxes(boxes, xyChart, new XyChartModule().Layout(xyChart, context), config, TextMeasurer.Default);
 		}
 		else if (document is GanttDocument gantt)
 		{
 			GanttFacts.Add(facts, gantt, svg);
-			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited) { Now = GanttFacts.OracleDay };
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, DagreForElk, ResourceLimits.Unlimited) { Now = GanttFacts.OracleDay };
 			canvas = GanttFacts.Boxes(boxes, gantt, new GanttModule().Layout(gantt, context), TextMeasurer.Default);
 		}
 		else if (document is QuadrantDocument quadrant)
 		{
 			QuadrantFacts.Add(facts, quadrant, svg);
-			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, DagreForElk, ResourceLimits.Unlimited);
 			canvas = QuadrantFacts.Boxes(boxes, quadrant, new QuadrantModule().Layout(quadrant, context), config, TextMeasurer.Default);
 		}
 		else if (document is TreemapDocument treemap)
@@ -248,13 +251,13 @@ public sealed partial class StmFactsProvider : IFactsProvider
 			TreemapFacts.Add(facts, treemap, svg);
 
 			// The treemap config is not in MermaidConfig, so the layout reads it from the styles the render resolves.
-			var context = new DiagramRenderContext(_stm.ResolveStyles(treemap, OracleRender), "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited, false, null, Checkpoint.Start(ResourceLimits.Unlimited, default));
+			var context = new DiagramRenderContext(_stm.ResolveStyles(treemap, OracleRender), "mermaid", TextMeasurer.Default, NoIcons.Instance, DagreForElk, ResourceLimits.Unlimited, false, null, Checkpoint.Start(ResourceLimits.Unlimited, default));
 			canvas = TreemapFacts.Boxes(boxes, treemap, new TreemapModule().Layout(treemap, context));
 		}
 		else if (document is SankeyDocument sankey)
 		{
 			SankeyFacts.Add(facts, sankey, svg);
-			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, DagreForElk, ResourceLimits.Unlimited);
 			canvas = SankeyFacts.Boxes(boxes, new SankeyModule().Layout(sankey, context));
 		}
 		else if (document is MindmapDocument mindmap)
@@ -262,31 +265,31 @@ public sealed partial class StmFactsProvider : IFactsProvider
 			MindmapFacts.Add(facts, mindmap, svg);
 
 			// The layout reads whether the document sets its layout from the styles the render resolves.
-			var context = new DiagramRenderContext(_stm.ResolveStyles(mindmap, OracleRender), "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited, false, null, Checkpoint.Start(ResourceLimits.Unlimited, default));
+			var context = new DiagramRenderContext(_stm.ResolveStyles(mindmap, OracleRender), "mermaid", TextMeasurer.Default, NoIcons.Instance, DagreForElk, ResourceLimits.Unlimited, false, null, Checkpoint.Start(ResourceLimits.Unlimited, default));
 			canvas = MindmapFacts.Boxes(boxes, mindmap, new MindmapModule().Layout(mindmap, context));
 		}
 		else if (document is PacketDocument packet)
 		{
 			PacketFacts.Add(facts, packet, config, svg);
-			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, DagreForElk, ResourceLimits.Unlimited);
 			canvas = PacketFacts.Boxes(boxes, packet, config, new PacketModule().Layout(packet, context), TextMeasurer.Default);
 		}
 		else if (document is ArchitectureDocument architecture)
 		{
 			ArchitectureFacts.Add(facts, architecture, svg);
-			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, DagreForElk, ResourceLimits.Unlimited);
 			canvas = ArchitectureFacts.Boxes(boxes, new ArchitectureModule().Layout(architecture, context));
 		}
 		else if (document is VennDocument venn)
 		{
 			VennFacts.Add(facts, venn, svg);
-			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, DagreForElk, ResourceLimits.Unlimited);
 			canvas = VennFacts.Boxes(boxes, venn, new VennModule().Layout(venn, context));
 		}
 		else if (document is RadarDocument radar)
 		{
 			RadarFacts.Add(facts, radar, svg);
-			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, [], ResourceLimits.Unlimited);
+			var context = new DiagramRenderContext(config, "mermaid", TextMeasurer.Default, NoIcons.Instance, DagreForElk, ResourceLimits.Unlimited);
 			canvas = RadarFacts.Boxes(boxes, radar, new RadarModule().Layout(radar, context), config, TextMeasurer.Default);
 		}
 		else
