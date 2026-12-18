@@ -43,7 +43,7 @@ internal static class MockupLook
 		var text = SchemeColor.Readable(given, fills);
 		var muted = SchemeColor.Readable(SchemeColor.Mix(text, background, MutedText), fills);
 		var border = Opaque(Variable(themeVariables, "nodeBorder") ?? Variable(themeVariables, "primaryBorderColor") ?? Variable(themeVariables, "lineColor"), background, muted);
-		var roles = AnimationRoles.From(themeVariables, context.DiagramLook);
+		var roles = AnimationRoles.From(themeVariables, context.Styles.Key.Site.LookRoles);
 		var variables = new Dictionary<string, string>(StringComparer.Ordinal)
 		{
 			["--bg"] = background.Hex,
