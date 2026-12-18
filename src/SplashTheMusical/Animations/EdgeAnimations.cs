@@ -89,7 +89,7 @@ internal sealed record EdgeAnimations(IReadOnlyList<EdgeFlow> Flows, IReadOnlyLi
 			return block;
 		}
 
-		var own = block is { Duration.Ticks: > 0 } ? block : null;
+		var own = block is not null && block.Duration.Ticks > 0 ? block : null;
 		var stepCycle = steps.Count == 0 ? 0 : StepDuration.TotalSeconds * StepCount;
 		var seconds = own is not null ? Math.Max(own.Duration.TotalSeconds, stepCycle)
 			: steps.Count > 0 ? stepCycle

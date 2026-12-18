@@ -113,17 +113,17 @@ internal readonly record struct Affine(double A, double B, double C, double D, d
 				"skewY" => Kind.SkewY,
 				_ => Kind.None,
 			};
-			Affine? next = (kind, count) switch
+			Affine? next = kind switch
 			{
-				(Kind.Matrix, 6) => new Affine(numbers[0], numbers[1], numbers[2], numbers[3], numbers[4], numbers[5]),
-				(Kind.Translate, 1) => Translate(numbers[0], 0),
-				(Kind.Translate, 2) => Translate(numbers[0], numbers[1]),
-				(Kind.Scale, 1) => Scale(numbers[0], numbers[0]),
-				(Kind.Scale, 2) => Scale(numbers[0], numbers[1]),
-				(Kind.Rotate, 1) => Rotation(numbers[0]),
-				(Kind.Rotate, 3) => Translate(numbers[1], numbers[2]).Then(Rotation(numbers[0])).Then(Translate(-numbers[1], -numbers[2])),
-				(Kind.SkewX, 1) => new Affine(1, 0, Math.Tan(numbers[0] * Math.PI / 180), 1, 0, 0),
-				(Kind.SkewY, 1) => new Affine(1, Math.Tan(numbers[0] * Math.PI / 180), 0, 1, 0, 0),
+				Kind.Matrix when count == 6 => new Affine(numbers[0], numbers[1], numbers[2], numbers[3], numbers[4], numbers[5]),
+				Kind.Translate when count == 1 => Translate(numbers[0], 0),
+				Kind.Translate when count == 2 => Translate(numbers[0], numbers[1]),
+				Kind.Scale when count == 1 => Scale(numbers[0], numbers[0]),
+				Kind.Scale when count == 2 => Scale(numbers[0], numbers[1]),
+				Kind.Rotate when count == 1 => Rotation(numbers[0]),
+				Kind.Rotate when count == 3 => Translate(numbers[1], numbers[2]).Then(Rotation(numbers[0])).Then(Translate(-numbers[1], -numbers[2])),
+				Kind.SkewX when count == 1 => new Affine(1, 0, Math.Tan(numbers[0] * Math.PI / 180), 1, 0, 0),
+				Kind.SkewY when count == 1 => new Affine(1, Math.Tan(numbers[0] * Math.PI / 180), 0, 1, 0, 0),
 				_ => null,
 			};
 			if (next is not { } transform)

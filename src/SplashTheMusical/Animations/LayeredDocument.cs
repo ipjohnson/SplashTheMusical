@@ -57,7 +57,14 @@ internal sealed partial class LayeredDocument
 			{
 				bySlot[span.Layer] = layers.Count;
 				var element = recording.Elements[span.Layer];
-				var center = recording.Bounds[span.Layer] is { } box ? ((box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2) : ((double, double)?)null;
+				(double X, double Y)? center = null;
+				var bounds = recording.Bounds[span.Layer];
+				if (bounds.HasValue)
+				{
+					var box = bounds.Value;
+					center = ((box.MinX + box.MaxX) / 2, (box.MinY + box.MaxY) / 2);
+				}
+
 				layers.Add(new Layer(element.Id, element.Kind, layers.Count, recording.Painted[span.Layer] ? recording.Geometry[span.Layer] : null, center));
 			}
 
@@ -381,7 +388,7 @@ internal sealed partial class LayeredDocument
 			json.WriteString("svg", folder + part.FileName);
 		}
 
-		if (part is not { Painter: true, Layer: { } layer })
+		if (!part.Painter || part.Layer is not { } layer)
 		{
 			json.WriteEndObject();
 			return;

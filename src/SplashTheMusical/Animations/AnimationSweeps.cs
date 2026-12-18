@@ -293,7 +293,8 @@ internal static class AnimationSweeps
 		{
 			if (kept.Count > 0 && key.At <= kept[^1].At)
 			{
-				kept[^1] = kept[^1] with { Value = key.Value };
+				var merged = kept[^1] with { Value = key.Value };
+				kept[^1] = merged;
 				continue;
 			}
 

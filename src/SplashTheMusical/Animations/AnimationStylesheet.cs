@@ -605,15 +605,15 @@ internal sealed class AnimationStylesheet
 
 	private static CssDeclaration[] Declarations(AnimationProperty property, AnimationValue value, AnimationTarget target)
 	{
-		CssDeclaration?[] declarations = (property, value) switch
+		CssDeclaration?[] declarations = property switch
 		{
-			(AnimationProperty.Opacity, AnimationNumber number) => [CssDeclaration.FromTheme("opacity", Number(number.Value))],
-			(AnimationProperty.Translate, AnimationPoint point) => [CssDeclaration.Animated("translate", $"{Number(point.X)}px {Number(point.Y)}px")],
-			(AnimationProperty.Scale, AnimationNumber number) => [CssDeclaration.Animated("scale", Number(number.Value))],
-			(AnimationProperty.Fill, AnimationColor color) => [Paint("fill", color, target.Fill)],
-			(AnimationProperty.Stroke, AnimationColor color) => [Paint("stroke", color, target.Stroke)],
-			(AnimationProperty.StrokeWidth, AnimationNumber number) => [CssDeclaration.FromTheme("stroke-width", Number(number.Value) + "px")],
-			(AnimationProperty.Dash, AnimationDash dash) =>
+			AnimationProperty.Opacity when value is AnimationNumber number => [CssDeclaration.FromTheme("opacity", Number(number.Value))],
+			AnimationProperty.Translate when value is AnimationPoint point => [CssDeclaration.Animated("translate", $"{Number(point.X)}px {Number(point.Y)}px")],
+			AnimationProperty.Scale when value is AnimationNumber number => [CssDeclaration.Animated("scale", Number(number.Value))],
+			AnimationProperty.Fill when value is AnimationColor color => [Paint("fill", color, target.Fill)],
+			AnimationProperty.Stroke when value is AnimationColor color => [Paint("stroke", color, target.Stroke)],
+			AnimationProperty.StrokeWidth when value is AnimationNumber number => [CssDeclaration.FromTheme("stroke-width", Number(number.Value) + "px")],
+			AnimationProperty.Dash when value is AnimationDash dash =>
 			[
 				CssDeclaration.FromTheme("stroke-dasharray", DashArray(dash.Pattern)),
 				CssDeclaration.FromTheme("stroke-dashoffset", Number(dash.Offset)),
