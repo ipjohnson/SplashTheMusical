@@ -22,6 +22,13 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// nodes' self loops. These are our own, and a graph with no such label keeps the research code's channels.
 /// </para>
 /// <para>
+/// Each zone also holds the marker at the end its labels sit by, from <see cref="DreadInput.EdgeSourceMarker"/> and
+/// <see cref="DreadInput.EdgeTargetMarker"/>, so <see cref="DreadRoutes"/> can leave a label lift between a label and
+/// the marker. A label zone is deep enough too that a label on a segment that starts at a node keeps a label lift
+/// beyond the marker there. This is our own, and a graph with no marker keeps the channels it had without it while its
+/// rank gap is at least 12.
+/// </para>
+/// <para>
 /// The order in which jogs take tracks is the research code's own. Of two jogs that go up, the upper takes the earlier
 /// track, and of two that go down, the lower does, which keeps two edges that do not swap sides from crossing in the
 /// channel. The branches that leave one shared dummy are one net and take one track together. A net that leaves a line
@@ -112,14 +119,16 @@ internal static class DreadTracks
 			scratch.Check.Tick();
 			var labelZone = 0.0;
 			var tailZone = 0.0;
+			var reach = 0.0;
 			for (var x = scratch.RankSegmentStart[r]; x < scratch.RankSegmentStart[r + 1]; x++)
 			{
 				scratch.Check.Tick();
 				var s = scratch.RankSegments[x];
 				var depth = Math.Max(scratch.SegmentLabelDepth[s], scratch.SegmentNearToDepth[s]);
-				labelZone = Math.Max(labelZone, depth > 0 ? depth + LabelRoom : 0);
+				labelZone = Math.Max(labelZone, depth > 0 ? depth + scratch.SegmentToMarker[s] + LabelRoom : 0);
+				reach = Math.Max(reach, depth > 0 ? depth + scratch.SegmentToMarker[s] + 2 * LabelLift + scratch.SegmentFromMarker[s] : 0);
 				var tail = scratch.SegmentNearFromDepth[s];
-				tailZone = Math.Max(tailZone, tail > 0 ? tail + LabelLift + LabelRoom : 0);
+				tailZone = Math.Max(tailZone, tail > 0 ? tail + scratch.SegmentFromMarker[s] + LabelLift + LabelRoom : 0);
 			}
 
 			var jogs = SortJogs(scratch, r, true, 0);
@@ -129,6 +138,9 @@ internal static class DreadTracks
 			var tracks = AssignTracks(scratch, pitch);
 			var after = Math.Max(0, scratch.RankRoomAfter[r] + FrameGap - rankGap / 2);
 			var before = Math.Max(0, scratch.RankRoomBefore[r + 1] + FrameGap - rankGap / 2);
+
+			// A label at the end of a segment that starts at a node keeps a label lift beyond the marker there too.
+			labelZone = Math.Max(labelZone, reach - rankGap - Math.Max(tracks - 1, 0) * pitch - after - before - tailZone);
 			scratch.TrackBase[r] = levelStart[r] + levelDepth[r] + rankGap / 2 + after + tailZone;
 			levelStart[r + 1] = levelStart[r] + levelDepth[r] + rankGap + Math.Max(tracks - 1, 0) * pitch + labelZone + after + before + tailZone;
 		}
