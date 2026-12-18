@@ -372,6 +372,95 @@ public class MockupRenderTests
 
 		(table.Box.Table, table.Box.FixedLayout).Should().Be((true, true));
 		(cell.Box.ColumnSpan, cell.Box.VerticalAlign).Should().Be((3, SplashTheMusical.Layout.PickwickTriplets.PwtVerticalAlign.Bottom));
+	[Row(false)]
+	[Row(true)]
+	public void ABoxWithTwoRoundedCornersAndABorderOnOneSideDrawsItsBorderAsOneRing(bool attributes)
+	{
+		var svg = Mockup.Default.RenderSvg(
+			"mockup\npreset: none\nstyle: |\n  .tab { width: 100px; height: 40px; background: #dddddd; border-radius: 10px 10px 0 0; border-top: 4px solid #3366cc }\nbody:\n  - .tab:\n",
+			new RenderOptions { Output = attributes ? SvgOutput.Attributes : SvgOutput.Stylesheet });
+
+		svg.Should().Contain("d=\"M10 0 H90 A10 10 0 0 1 100 10 V40 H0 V10 A10 10 0 0 1 10 0 Z\"");
+		svg.Should().Contain("d=\"M10 0 H90 A10 10 0 0 1 100 10 V40 H0 V10 A10 10 0 0 1 10 0 Z M10 4 H90 A10 6 0 0 1 100 10 V40 H0 V10 A10 6 0 0 1 10 4 Z\"");
+		svg.Should().Contain("fill-rule=\"evenodd\"");
+		svg.Should().NotContain("<line");
+	}
+
+	[VerifyTest]
+	public void SidesOfDifferentColoursOnARoundedBoxEachPaintTheirPartOfTheRing()
+	{
+		var svg = Mockup.Default.RenderSvg("mockup\npreset: none\nstyle: |\n  .a { width: 100px; height: 40px; border: 1px solid #888888; border-left: 6px solid #3366cc; border-radius: 8px }\nbody:\n  - .a:\n");
+
+		(svg.Split("<clipPath").Length - 1).Should().Be(4);
+		(svg.Split("fill-rule=\"evenodd\"").Length - 1).Should().Be(4);
+		svg.Should().Contain("clip-path=\"url(#mermaid-clip-3)\"");
+	}
+
+	[VerifyTest]
+	public void RadiiThatOverlapAreScaledDownTogether()
+	{
+		var corners = MockupCorners.Of(Style("border-radius: 60px 0 0 60px"), 100, 40);
+
+		(corners.TopLeftX, corners.TopLeftY, corners.BottomLeftX, corners.BottomLeftY).Should().Be((20.0, 20.0, 20.0, 20.0));
+		MockupCorners.Of(Style("border-radius: 50%"), 100, 40).Radius(2).Should().Be((50.0, 20.0));
+		MockupCorners.Of(Style("border-radius: 8px 0 0"), 100, 40).Square.Should().BeFalse();
+		MockupCorners.Of(Style("border-radius: 0"), 100, 40).Square.Should().BeTrue();
+	}
+
+	[VerifyTest]
+	[Row(false)]
+	[Row(true)]
+	public void LetterSpacingWidensTheTextAndDrawsEachCharacterApart(bool attributes)
+	{
+		const string Source = "mockup\npreset: none\nstyle: |\n  p { align-self: flex-start; white-space: nowrap }\n  .s { letter-spacing: 2px }\nbody:\n  - p: Ab c\n  - p.s: Ab c\n";
+		var layout = Layout(Source);
+		var svg = Mockup.Default.RenderSvg(Source, new RenderOptions { Output = attributes ? SvgOutput.Attributes : SvgOutput.Stylesheet });
+
+		layout.Root.Children[1].Box.BoxWidth.Should().BeApproximately(layout.Root.Children[0].Box.BoxWidth + 8, 0.001);
+		svg.Should().Contain("A<tspan dx=\"2\">b </tspan><tspan dx=\"4\">c</tspan></text>");
+	}
+
+	[VerifyTest]
+	public void ACentredSpacedTextMovesBackByHalfItsLastSpacing()
+	{
+		var svg = Mockup.Default.RenderSvg("mockup\npreset: none\ncanvas: { width: 200 }\nstyle: |\n  p { text-align: center; letter-spacing: 4px }\nbody:\n  - p: Ab\n");
+
+		TextElement(svg, "A<tspan dx=\"4\">b</tspan>").Should().Contain("x=\"98\"");
+	}
+
+	[VerifyTest]
+	public void TheFrontMattersTitleIsDrawnOverTheCanvas()
+	{
+		var svg = Mockup.Default.RenderSvg("---\ntitle: Plans\n---\nmockup\npreset: none\ncanvas: { width: 200, height: 100 }\nbody:\n  - p: Hello\n");
+		var layout = Layout("---\ntitle: Plans\n---\nmockup\ncanvas: { width: 200, height: 100 }\nbody:\n  - p: Hello\n");
+
+		(layout.Title, layout.Height, layout.ViewBox).Should().Be(("Plans", (double?)132, (SplashTheMusical.Diagrams.SvgViewBox?)new SplashTheMusical.Diagrams.SvgViewBox(0, -32, 200, 132)));
+		var title = TextElement(svg, "Plans");
+		title.Should().Contain("x=\"100\" y=\"-10\" text-anchor=\"middle\"");
+		title.Should().Contain("font-size=\"18\"");
+		Layout("mockup\nbody:\n  - p: Hello\n").ViewBox!.Value.Y.Should().Be(0);
+	}
+
+	[VerifyTest]
+	public void ACentredTextThatIsCutStartsAtItsContentBoxAndEndsInAnEllipsis()
+	{
+		const string Source = "mockup\npreset: none\nstyle: |\n  .card { width: 100px; padding: 10px }\n  .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center }\nbody:\n  - .card:\n      - p.t: A title that is far too long for its card\n";
+		var layout = Layout(Source);
+		var text = layout.Root.Children[0].Children[0].Children[0];
+
+		(text.Box.X, text.Box.BoxWidth).Should().Be((0.0, 80.0));
+		var svg = Mockup.Default.RenderSvg(Source);
+		var title = TextElement(svg, "A title th…");
+		title.Should().Contain("x=\"10\"");
+		title.Should().NotContain("text-anchor");
+	}
+
+	[VerifyTest]
+	public void ATextWiderThanItsBoxStartsAtItsStartWhateverItsAlignment()
+	{
+		var svg = Mockup.Default.RenderSvg("mockup\npreset: none\nstyle: |\n  p { width: 50px; white-space: nowrap; text-align: right }\nbody:\n  - p: A text far wider than fifty pixels\n");
+
+		TextElement(svg, "A text far wider than fifty pixels").Should().Contain("<text x=\"0\"");
 	}
 
 	[VerifyTest]
@@ -392,6 +481,14 @@ public class MockupRenderTests
 		private static readonly MermaidIcon Icon = new("<path d=\"M0 0h16v16H0z\" fill=\"currentColor\"/>");
 
 		public MermaidIcon? GetIcon(string name) => name == "test:square" ? Icon : null;
+	}
+
+	private static MockupStyle Style(string declarations)
+	{
+		var style = new MockupStyle();
+		var colon = declarations.IndexOf(':', StringComparison.Ordinal);
+		MockupProperties.Apply(style, declarations[..colon].Trim(), declarations[(colon + 1)..].Trim()).Should().BeNull();
+		return style;
 	}
 
 	private static MockupLayout Layout(string source) => Layout(MockupParserTests.Parse(source), null);

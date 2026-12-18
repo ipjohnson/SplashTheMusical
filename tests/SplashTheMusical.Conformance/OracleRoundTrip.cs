@@ -40,7 +40,7 @@ public static class OracleRoundTrip
 
 		Directory.CreateDirectory(target);
 		var types = new HashSet<string>(Mermaid.CoreModules.Select(m => m.DiagramType), StringComparer.Ordinal);
-		var stm = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Unlimited });
+		var stm = new Mermaid(new MermaidOptions { DagreForElk = true, Limits = ResourceLimits.Unlimited });
 		var written = 0;
 		foreach (var name in CorpusCheck.Cases(corpus))
 		{

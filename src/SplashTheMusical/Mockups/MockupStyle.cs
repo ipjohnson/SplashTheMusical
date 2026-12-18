@@ -96,7 +96,8 @@ internal sealed class MockupStyle
 
 	public MockupColor[] BorderColor { get; } = [MockupColor.CurrentColor, MockupColor.CurrentColor, MockupColor.CurrentColor, MockupColor.CurrentColor];
 
-	public MockupLength Radius { get; set; } = new(PwtUnit.Px, 0);
+	/// <summary>The corner radii in CSS's order: top left, top right, bottom right and bottom left.</summary>
+	public MockupLength[] Radii { get; } = [new(PwtUnit.Px, 0), new(PwtUnit.Px, 0), new(PwtUnit.Px, 0), new(PwtUnit.Px, 0)];
 
 	public bool OverflowHidden { get; set; }
 
@@ -146,6 +147,9 @@ internal sealed class MockupStyle
 
 	public MockupDecoration Decoration { get; set; }
 
+	/// <summary>The space in pixels after each character, 0 for <c>normal</c>.</summary>
+	public double LetterSpacing { get; set; }
+
 	/// <summary>The custom properties, which a style shares with its parent's until it sets one.</summary>
 	public Dictionary<string, string> Variables { get; set; } = [];
 
@@ -169,6 +173,7 @@ internal sealed class MockupStyle
 		NoWrap = NoWrap,
 		Uppercase = Uppercase,
 		Decoration = Decoration,
+		LetterSpacing = LetterSpacing,
 		Variables = Variables,
 	};
 }

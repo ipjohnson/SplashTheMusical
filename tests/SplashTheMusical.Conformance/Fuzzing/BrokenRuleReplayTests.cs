@@ -24,7 +24,7 @@ public class BrokenRuleReplayTests
 	[VerifyTest]
 	public void FindsAndMinimizesAThickLinkRuleBrokenInTheFlowchartParser()
 	{
-		var stm = new StmFactsProvider(new Mermaid(new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited }, [new BrokenThickRule()]));
+		var stm = new StmFactsProvider(new Mermaid(new MermaidOptions { DagreForElk = true, SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited }, [new BrokenThickRule()]));
 		var corpus = CorpusCheck.CorpusRoot;
 		using var process = Environment.GetEnvironmentVariable(RecordVariable) is { Length: > 0 } ? new OracleProcess(CorpusCheck.RepositoryRoot, TimeSpan.FromSeconds(30)) : null;
 		var oracle = process is null

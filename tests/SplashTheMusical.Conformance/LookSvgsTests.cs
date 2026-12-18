@@ -48,10 +48,12 @@ public class LookSvgsTests
 	/// <summary>Each of <see cref="StmLook.All"/> with <see cref="LookOptions.CompactOutput"/> off, by the name of the look.</summary>
 	private static readonly Dictionary<string, PlainLook> PlainLooks = StmLook.All.ToDictionary(l => l.Name, l => new PlainLook(l), StringComparer.Ordinal);
 
-	private static readonly Mermaid Stylesheet = new(new MermaidOptions { Limits = ResourceLimits.Unlimited }, looks: [TestLook.Instance, TwoColours, .. PlainLooks.Values]);
+	private static readonly Mermaid MermaidJsLook = new(new MermaidOptions { DagreForElk = true });
+
+	private static readonly Mermaid Stylesheet = new(new MermaidOptions { DagreForElk = true, Limits = ResourceLimits.Unlimited }, looks: [TestLook.Instance, TwoColours, .. PlainLooks.Values]);
 
 	private static readonly Mermaid Attributes = new(
-		new MermaidOptions { Limits = ResourceLimits.Unlimited, Output = SvgOutput.Attributes },
+		new MermaidOptions { DagreForElk = true, Limits = ResourceLimits.Unlimited, Output = SvgOutput.Attributes },
 		looks: [TestLook.Instance, TwoColours, .. PlainLooks.Values]);
 
 	[VerifyTest]
@@ -61,7 +63,7 @@ public class LookSvgsTests
 		{
 			var options = new RenderOptions { Look = TestLook.LookName };
 			var svg = Stylesheet.RenderSvg(source, options);
-			svg.Should().NotBe(Mermaid.Default.RenderSvg(source), $"{name} draws as in the mermaid.js look");
+			svg.Should().NotBe(MermaidJsLook.RenderSvg(source), $"{name} draws as in the mermaid.js look");
 
 			// A treemap, a radar chart and a timeline paint the colour scale and a venn diagram its sets with venn1 to venn8,
 			// which the base theme derives from the primary colour, not the colour itself. A kanban board lightens the colour
@@ -89,7 +91,7 @@ public class LookSvgsTests
 			var options = new RenderOptions { Look = look };
 			var svg = Stylesheet.RenderSvg(source, options);
 			var colour = Stylesheet.ResolveStyles(Stylesheet.Parse(source), options).Config.ThemeVariables!["mainBkg"]!.String;
-			svg.Should().NotBe(Mermaid.Default.RenderSvg(source), $"{name} draws as in the mermaid.js look");
+			svg.Should().NotBe(MermaidJsLook.RenderSvg(source), $"{name} draws as in the mermaid.js look");
 			svg.Should().Contain(colour, $"{name} lacks the scheme's node colour {colour}");
 		}
 	}
@@ -115,7 +117,7 @@ public class LookSvgsTests
 			Write(Path.Combine(folder, "corpus", name + ".facts.txt"), "accept\tyes\n");
 			Write(Path.Combine(folder, "svg", name + ".svg"), Stylesheet.RenderSvg(source, options));
 			Write(Path.Combine(folder, "attribute-svg", name + ".svg"), Attributes.RenderSvg(source, options));
-			Write(Path.Combine(folder, "mermaid-svg", name + ".svg"), Mermaid.Default.RenderSvg(source));
+			Write(Path.Combine(folder, "mermaid-svg", name + ".svg"), MermaidJsLook.RenderSvg(source));
 
 			// STM's looks write the compact output, and mise run same-picture-looks holds it to the output without it.
 			var plain = new RenderOptions { Look = PlainLooks.TryGetValue(look, out var without) ? without.Name : look };

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using SplashTheMusical;
+using SplashTheMusical.IconPacks;
 using SplashTheMusical.Layout.Sugiyama;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Raster;
@@ -9,6 +10,7 @@ var services = new ServiceCollection();
 services.AddSingleton<IMermaidStyleCache>(new MermaidStyleCache(capacity: 16));
 services.AddSplashTheMusical();
 services.AddSugiyamaLayout();
+services.AddBundledIcons();
 using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
 
 var mermaid = provider.GetRequiredService<IMermaid>();
@@ -37,6 +39,16 @@ var sugiyama = mermaid.RenderSvg("---\nconfig:\n  layout: sugiyama\n---\n" + Flo
 if (!sugiyama.StartsWith("<svg", StringComparison.Ordinal) || warnings.Count > 0 || sugiyama == mermaid.RenderSvg(Flowchart))
 {
 	Console.Error.WriteLine("The flowchart was not laid out with sugiyama.");
+	return 1;
+}
+
+// An architecture diagram that names an icon of the bundle, which AddBundledIcons registered. Without it STM would draw
+// mermaid's unknown icon with a warning.
+warnings.Clear();
+var cloud = mermaid.RenderSvg("architecture-beta\n  service fn(logos:aws-lambda)[Function]\n", new RenderOptions { Diagnostics = warnings });
+if (!cloud.StartsWith("<svg", StringComparison.Ordinal) || warnings.Count > 0)
+{
+	Console.Error.WriteLine("The architecture diagram did not draw the bundle's icon.");
 	return 1;
 }
 

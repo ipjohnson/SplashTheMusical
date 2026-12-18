@@ -28,6 +28,13 @@ namespace SplashTheMusical.Conformance.Mockups;
 /// <c>body</c> to it and removes <c>head</c> and <c>body</c>, so an element's place among its siblings and its parent
 /// are the mockup's, and it keeps the stylesheet as an adopted one.
 /// </para>
+/// <para>
+/// Chromium draws no ellipsis on the text of a flex container, because the text is an anonymous flex item as wide as
+/// itself. So the script wraps the text of an element that cuts it with an ellipsis, one with <c>text-overflow:
+/// ellipsis</c>, <c>overflow: hidden</c> and <c>white-space: nowrap</c>, in a <c>mockup-text</c> block. The block is at
+/// most as wide as the element's content box, and cuts its text there with an ellipsis, as STM draws it.
+/// tools/oracle/mockup.mjs lists the block's text as its element's.
+/// </para>
 /// </remarks>
 internal static class MockupPage
 {
@@ -46,6 +53,7 @@ internal static class MockupPage
 		:where(tr) { display: table-row }
 		:where(th, td) { display: table-cell; vertical-align: middle }
 		::placeholder { color: currentColor; opacity: 0.5 }
+		mockup-text { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 		""";
 
 	private const string Script = """
@@ -58,6 +66,16 @@ internal static class MockupPage
 		for (const child of [...document.body.children]) if (child.tagName !== 'SCRIPT') root.appendChild(child);
 		document.head.remove();
 		document.body.remove();
+		for (const element of root.querySelectorAll('*')) {
+			const style = getComputedStyle(element);
+			if (style.textOverflow !== 'ellipsis' || style.overflowX === 'visible' || style.whiteSpace !== 'nowrap') continue;
+			for (const node of [...element.childNodes]) {
+				if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue;
+				const wrapper = document.createElement('mockup-text');
+				node.replaceWith(wrapper);
+				wrapper.appendChild(node);
+			}
+		}
 		}
 		""";
 

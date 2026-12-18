@@ -103,7 +103,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		{
 			try
 			{
-				return LayoutWithHost(document, context, host);
+				return LayoutWithHost(document, context, host, GraphLayoutChoice.IsElkFallback(layout, host));
 			}
 			catch (DreadTooLargeException e)
 			{
@@ -189,10 +189,15 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 	}
 
 	/// <summary><c>draw</c> with a host's engine, which <see cref="Flowchart.FlowchartElk.LayOutWith"/> lays out and draws.</summary>
-	private FlowchartLayout LayoutWithHost(FlowchartDocument document, DiagramRenderContext context, ILayoutEngine engine)
+	private FlowchartLayout LayoutWithHost(FlowchartDocument document, DiagramRenderContext context, ILayoutEngine engine, bool elkFallback)
 	{
 		var flowchart = context.Config.Flowchart;
 		var (measure, nodes, edges, direction) = Data(document, context);
+		if (elkFallback && GraphDrawing.EdgeClimbsParentCycle(nodes, edges))
+		{
+			return LayoutWithDagre(document, context);
+		}
+
 		var painter = new FlowchartDagre(measure, DiagramType, flowchart.SubGraphTitleMargin.Top ?? 0, flowchart.SubGraphTitleMargin.Bottom ?? 0, context);
 		var root = new FlowchartElk(measure).LayOutWith(engine, nodes, edges, direction, Spacing(flowchart.NodeSpacing), Spacing(flowchart.RankSpacing), painter, context);
 		return Finish(document, context, measure, root, []);

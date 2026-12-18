@@ -104,6 +104,22 @@ public class MockupParserTests
 	}
 
 	[VerifyTest]
+	public void ATextThatYamlNeedsQuotedIsReadWhenItIsQuoted()
+	{
+		var document = Parse("""
+			mockup
+			body:
+			  - p: "Due: tomorrow"
+			  - p: "[x] done"
+			  - p: '"Hi" she said'
+			  - p: "Note #1"
+			  - p: a:b
+			""");
+
+		document.Body.Select(e => e.Text).Should().Equal(["Due: tomorrow", "[x] done", "\"Hi\" she said", "Note #1", "a:b"]);
+	}
+
+	[VerifyTest]
 	public void StatesAreNamedAndAnElementNamesTheOnesItIsDrawnIn()
 	{
 		var document = Parse("""
@@ -191,6 +207,15 @@ public class MockupParserTests
 	[Row("mockup\nstyle: |\n  .a { position: fixed }\nbody:\n  - p: x\n", 3, 8, "InvalidValue", "'position: fixed' is not supported. position is static, relative or absolute. fixed and sticky are not supported.")]
 	[Row("mockup\nbody:\n  - p: { text: x, style: \"width: 2em\" }\n", 3, 27, "InvalidValue", null)]
 	[Row("mockup\nbody:\n  - p: [unclosed\n", 3, 0, "Yaml", null)]
+	[Row("mockup\nbody:\n  - p: Due: tomorrow\n", 3, 8, "Yaml", "The text 'Due: tomorrow' has ': ' in it, which YAML reads as a key and its value, so it needs quotes. Write \"Due: tomorrow\".")]
+	[Row("mockup\nbody:\n  - p:\n      text: Ends:\n  - p: x\n", 4, 13, "Yaml", "The text 'Ends:' ends in ':', which YAML reads as a key, so it needs quotes. Write \"Ends:\".")]
+	[Row("mockup\nbody:\n  - div:\n      - label.done: [x] done  # a comment\n", 4, 21, "Yaml", "The text '[x] done' starts with '[', which YAML reads as the start of a list, so it needs quotes. Write \"[x] done\".")]
+	[Row("mockup\nbody:\n  - p: - one\n", 3, 8, "Yaml", "The text '- one' starts with '- ', which YAML reads as a list's item, so it needs quotes. Write \"- one\".")]
+	[Row("mockup\nbody:\n  - p: *bold*\n", 3, 8, "Yaml", "The text '*bold*' starts with '*', which YAML reads as an alias, so it needs quotes. Write \"*bold*\".")]
+	[Row("mockup\nbody:\n  - p: @mention\n", 3, 8, "Yaml", "The text '@mention' starts with '@', which YAML keeps for itself, so it needs quotes. Write \"@mention\".")]
+	[Row("mockup\nbody:\n  - p: | piped\n", 3, 8, "Yaml", "The text '| piped' starts with '|', which YAML reads as the start of a block of text, so it needs quotes. Write \"| piped\".")]
+	[Row("mockup\nbody:\n  - p: \"Hi\" she said\n", 3, 8, "Yaml", "The text '\"Hi\" she said' starts with a quote, which YAML reads as the start of a quoted text, so it needs quotes. Write '\"Hi\" she said'.")]
+	[Row("mockup\nbody:\n  - p: { text: x\n", 3, 0, "Yaml", "The flow collection has no closing '}'.")]
 	[Row("mockup\n", 2, 1, "Yaml", "A mockup needs the key 'body' with its elements.")]
 	public void AProblemHasItsPlaceItsCodeAndWhatToWrite(string source, int line, int column, string code, string? message)
 	{

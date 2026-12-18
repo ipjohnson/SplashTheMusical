@@ -64,7 +64,7 @@ STM positions every line itself. Each `text` and `tspan` is drawn at the `x` and
 absolute position to the next is moved by its `text-anchor`. The text should be drawn in the font STM measured it with,
 which is Liberation Sans unless the host built its own `ITextMeasurer`.
 
-Liberation Sans is under the SIL Open Font License 1.1, and every package STM publishes is MIT. So the package ships no
+Liberation Sans is under the SIL Open Font License 1.1, and the raster package is MIT. So the package ships no
 font. The host gives the font files as bytes in `RasterOptions.Fonts`. A text takes the face nearest its `font-weight`,
 and bold text with only a regular face is emboldened by SkiaSharp. The `font-family` the SVG names is not matched against
 the given fonts, because the attribute output writes one family on every text. A character none of the given fonts has

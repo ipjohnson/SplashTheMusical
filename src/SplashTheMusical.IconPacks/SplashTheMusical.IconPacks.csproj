@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Icons for SplashTheMusical: Material Symbols' most popular icons, the cloud logos of SVG Logos, and Font Awesome's common solid and brand icons, as Iconify icon packs.</Description>
+    <PackageTags>mermaid;diagrams;svg;icons;iconify;material-symbols;font-awesome;aot</PackageTags>
+    <!-- STM's code is MIT. The icons keep their own licences, which THIRD-PARTY-NOTICES.md gives. -->
+    <PackageLicenseExpression>MIT AND Apache-2.0 AND CC-BY-4.0 AND CC0-1.0</PackageLicenseExpression>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Linq" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SplashTheMusical.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The package's own README, in place of the repository's that Directory.Build.props packs. -->
+    <None Remove="$(MSBuildThisFileDirectory)../../README.md" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SplashTheMusical/SplashTheMusical.csproj" />
+  </ItemGroup>
+</Project>

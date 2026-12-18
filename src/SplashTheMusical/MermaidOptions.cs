@@ -57,6 +57,13 @@ public sealed record MermaidOptions
 	/// </summary>
 	public AnimationOptions Animation { get; init; } = AnimationOptions.Default;
 
+	/// <summary>
+	/// Whether <c>elk</c> and <c>elk.box</c> without an <see cref="Layout.Elk.IElkLayoutEngine"/> are laid out with the
+	/// dagre port, as before DeathRattleDazzle took them. The conformance harness sets it, because L3 and L4 measure
+	/// STM's ports of mermaid.js against the oracle and DeathRattleDazzle claims no parity.
+	/// </summary>
+	internal bool DagreForElk { get; init; }
+
 	public static MermaidOptions Default { get; } = new();
 }
 

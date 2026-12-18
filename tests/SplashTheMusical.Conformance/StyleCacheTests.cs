@@ -13,14 +13,14 @@ public class StyleCacheTests
 	[VerifyTest]
 	public void EveryCaseDrawsTheSameSvgWithAndWithoutTheCache()
 	{
-		var options = new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited };
+		var options = new MermaidOptions { DagreForElk = true, SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited };
 		var uncached = new Mermaid(options, styleCache: MermaidStyleCache.None);
 		var cache = new MermaidStyleCache(capacity: 8);
 		var cached = new Mermaid(options, styleCache: cache);
 		var attributes = options with { Output = SvgOutput.Attributes };
 		var uncachedAttributes = new Mermaid(attributes, styleCache: MermaidStyleCache.None);
 		var cachedAttributes = new Mermaid(attributes, styleCache: cache);
-		var callSite = new Mermaid(new MermaidOptions { Limits = ResourceLimits.Unlimited }, styleCache: new MermaidStyleCache(capacity: 4));
+		var callSite = new Mermaid(new MermaidOptions { DagreForElk = true, Limits = ResourceLimits.Unlimited }, styleCache: new MermaidStyleCache(capacity: 4));
 		var problems = new List<string>();
 		var drawn = 0;
 		MermaidStyles? previous = null;

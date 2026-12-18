@@ -10,11 +10,15 @@ internal sealed record MockupFrame(MockupNode Root, MockupTexts Texts, MockupSta
 
 /// <summary>
 /// A laid out mockup: one frame for the state the render names or for a source without states, and else a frame for
-/// each state, side by side with its name under it. Every frame has the same canvas.
+/// each state, side by side with its name under it. Every frame has the same canvas. The front matter's title is over
+/// the frames, in a band of <see cref="MockupLayoutStep.TitleHeight"/> above the viewBox's 0.
 /// </summary>
 internal sealed class MockupLayout(List<MockupFrame> frames, double canvasWidth, double canvasHeight, double width, double height) : DiagramLayout(width, height)
 {
 	public List<MockupFrame> Frames { get; } = frames;
+
+	/// <summary>The front matter's title, or <c>null</c>.</summary>
+	public string? Title { get; init; }
 
 	public double CanvasWidth { get; } = canvasWidth;
 
@@ -32,6 +36,9 @@ internal static class MockupLayoutStep
 	public const double FrameGap = 24;
 
 	public const double LabelHeight = 28;
+
+	/// <summary>The height of the band above the canvas that the title is drawn in.</summary>
+	public const double TitleHeight = 32;
 
 	public static MockupLayout Run(MockupDocument document, MockupRenderContext context)
 	{
@@ -85,7 +92,13 @@ internal static class MockupLayoutStep
 		context.Checkpoint.Check();
 		var width = (frames.Count * document.CanvasWidth) + ((frames.Count - 1) * FrameGap);
 		var height = canvasHeight + (frames.Count > 1 ? LabelHeight : 0);
-		return new MockupLayout(frames, document.CanvasWidth, canvasHeight, width, height) { ViewBox = new SvgViewBox(0, 0, width, height) };
+		var title = string.IsNullOrWhiteSpace(document.Title) ? null : document.Title.Trim();
+		var top = title is null ? 0 : TitleHeight;
+		return new MockupLayout(frames, document.CanvasWidth, canvasHeight, width, height + top)
+		{
+			ViewBox = new SvgViewBox(0, -top, width, height + top),
+			Title = title,
+		};
 	}
 
 	/// <summary>The canvas in one state, as tall as its own content unless the source gives the canvas a height.</summary>
@@ -117,6 +130,9 @@ internal static class MockupLayoutStep
 			&& alpha > 0
 			&& Khroma.IsDark(background.String);
 	}
+
+	/// <summary>Whether an element's text ends in an ellipsis where its box cuts it.</summary>
+	public static bool Cuts(MockupStyle style) => style.Ellipsis && style.OverflowHidden && style.NoWrap;
 
 	private static void Build(MockupNode node, MockupTexts texts, MockupRenderContext context)
 	{
@@ -172,6 +188,12 @@ internal static class MockupLayoutStep
 			if (child.Run >= 0)
 			{
 				child.Box.Content = child.Run;
+				if (Cuts(child.Style))
+				{
+					// A text cut with an ellipsis fills at most its element's content box, and the ellipsis ends there.
+					child.Box.Clips = true;
+					(child.Box.MaxWidthUnit, child.Box.MaxWidthValue) = (PwtUnit.Percent, 100);
+				}
 			}
 			else
 			{

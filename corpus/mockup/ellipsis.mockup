@@ -1,0 +1,27 @@
+mockup
+preset: none
+canvas: { width: 320 }
+style: |
+  :root { line-height: 1.4; gap: 8px; padding: 8px }
+  .card { width: 180px; padding: 8px; gap: 4px; border: 1px solid #888888 }
+  .title { font-size: 17px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .row { flex-direction: row; gap: 8px; align-items: center }
+  .tag { padding: 2px 6px; background: #dddddd }
+  .centre { align-items: center }
+  .middle { text-align: center }
+  .fits { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .clip { white-space: nowrap; overflow: hidden }
+body:
+  - .card:
+      - h3.title: Ship the editor before the end of the quarter
+      - p: Two lines of plain text under the cut title, which wrap as they always do.
+  - .card.centre:
+      - h3.title: A centred title that is too long for its card
+  - .card:
+      - h3.title.middle: Short title
+      - h3.title.middle: A title with text-align center that is cut
+  - .row:
+      - .tag: Draft
+      - .title.fits: A title in a row beside a tag, cut where the row ends
+  - .card:
+      - p.clip: A text that is cut with no ellipsis when overflow is hidden

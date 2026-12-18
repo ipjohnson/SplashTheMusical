@@ -56,6 +56,7 @@ public static class StmSvgs
 		private readonly Mermaid _stm = new(
 			new MermaidOptions
 			{
+				DagreForElk = true,
 				SiteConfig = StmFactsProvider.OracleSite,
 				Limits = ResourceLimits.Unlimited,
 				Output = output,
