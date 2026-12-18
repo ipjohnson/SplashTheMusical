@@ -1,4 +1,5 @@
 using SplashTheMusical.Layout.Elk;
+using SplashTheMusical.Layout.Markers;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -101,6 +102,8 @@ internal sealed partial class FlowchartElk
 				TargetGroup = groups.GetValueOrDefault(end, -1),
 				MinLength = edge.Edge.MinLen,
 				Invisible = edge.Edge.Stroke == FlowchartStroke.Invisible,
+				SourceMarker = MarkerLengths.Of(edge.Edge.ArrowTypeStart),
+				TargetMarker = MarkerLengths.Of(edge.Edge.ArrowTypeEnd),
 				Labels = labels,
 			});
 		}

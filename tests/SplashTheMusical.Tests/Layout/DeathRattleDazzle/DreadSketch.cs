@@ -80,6 +80,8 @@ internal sealed class DreadSketch
 			input.EdgeSourceGroup[e] = edge.FromGroup ? edge.From : -1;
 			input.EdgeTarget[e] = edge.To;
 			input.EdgeInvisible[e] = edge.Invisible;
+			input.EdgeSourceMarker[e] = edge.SourceMarker;
+			input.EdgeTargetMarker[e] = edge.TargetMarker;
 			result.RouteOwner[e] = edge.Owner;
 			for (var i = 0; i + 1 < edge.Points.Length; i += 2)
 			{
@@ -136,4 +138,10 @@ internal sealed class SketchEdge
 
 	/// <summary>The centre label of 30 by 14, or none.</summary>
 	public SketchLabel? Label { get; set; }
+
+	/// <summary>The length of the marker at the source.</summary>
+	public double SourceMarker { get; set; }
+
+	/// <summary>The length of the marker at the target.</summary>
+	public double TargetMarker { get; set; }
 }

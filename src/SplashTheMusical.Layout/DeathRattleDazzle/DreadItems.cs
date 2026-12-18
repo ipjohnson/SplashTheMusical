@@ -146,6 +146,8 @@ internal static class DreadItems
 		scratch.SegmentNearFromDepth = DreadScratch.Doubles(scratch.SegmentNearFromDepth, segments);
 		scratch.SegmentNearToBreadth = DreadScratch.Doubles(scratch.SegmentNearToBreadth, segments);
 		scratch.SegmentNearToDepth = DreadScratch.Doubles(scratch.SegmentNearToDepth, segments);
+		scratch.SegmentFromMarker = DreadScratch.Doubles(scratch.SegmentFromMarker, segments);
+		scratch.SegmentToMarker = DreadScratch.Doubles(scratch.SegmentToMarker, segments);
 		scratch.Chain = DreadScratch.Ints(scratch.Chain, segments);
 		scratch.EdgeJoined = DreadScratch.Bools(scratch.EdgeJoined, m);
 		scratch.BorderTop = DreadScratch.Ints(scratch.BorderTop, ranks * bands);
@@ -267,9 +269,10 @@ internal static class DreadItems
 	}
 
 	/// <summary>
-	/// Gives the first segment of edge <paramref name="e"/> the size of the label at its tail in the ranks, and its last
-	/// segment the size of the label at its head in the ranks, which are its source's and target's labels, or the other
-	/// way round for an edge the cycle stage turned. A segment that compaction shares keeps the larger.
+	/// Gives the first segment of edge <paramref name="e"/> the size of the label at its tail in the ranks and the length
+	/// of the marker there, and its last segment the size of the label at its head in the ranks and the length of the
+	/// marker there, which are its source's and target's, or the other way round for an edge the cycle stage turned. A
+	/// segment that compaction shares keeps the larger.
 	/// </summary>
 	private static void Near(DreadInput input, DreadScratch scratch, int e, bool horizontal)
 	{
@@ -278,6 +281,10 @@ internal static class DreadItems
 		var last = scratch.Chain[scratch.ChainStart[e + 1] - 1];
 		var from = e * DreadInput.LabelSlots + (turned ? DreadInput.HeadLabel : DreadInput.TailLabel);
 		var to = e * DreadInput.LabelSlots + (turned ? DreadInput.TailLabel : DreadInput.HeadLabel);
+		var fromMarker = turned ? input.EdgeTargetMarker[e] : input.EdgeSourceMarker[e];
+		var toMarker = turned ? input.EdgeSourceMarker[e] : input.EdgeTargetMarker[e];
+		scratch.SegmentFromMarker[first] = Math.Max(scratch.SegmentFromMarker[first], fromMarker);
+		scratch.SegmentToMarker[last] = Math.Max(scratch.SegmentToMarker[last], toMarker);
 		if (input.LabelShown[from])
 		{
 			scratch.SegmentNearFromBreadth[first] = Math.Max(scratch.SegmentNearFromBreadth[first], horizontal ? input.LabelHeight[from] : input.LabelWidth[from]);
@@ -519,6 +526,8 @@ internal static class DreadItems
 		scratch.SegmentNearFromDepth[s] = 0;
 		scratch.SegmentNearToBreadth[s] = 0;
 		scratch.SegmentNearToDepth[s] = 0;
+		scratch.SegmentFromMarker[s] = 0;
+		scratch.SegmentToMarker[s] = 0;
 		scratch.SegmentCount = s + 1;
 		return s;
 	}
