@@ -31,6 +31,10 @@ space	0.9329	0.7275
 states@empty	0.9802	0.9380
 states@list	0.9768	0.7512
 states@in-review	0.9637	0.6742
+table-auto	0.9772	0.7736
+table-colspan	0.9677	0.8616
+table-fixed	0.9695	0.8622
+table-wrap	0.9759	0.8642
 text-breaks	0.9438	0.6394
 text	0.9568	0.7642
 textarea	0.9913	0.9270
