@@ -97,15 +97,15 @@ internal abstract class Theme
 			}
 		}
 
-		foreach (var (key, value) in entries)
+		foreach (var entry in entries)
 		{
-			Set(key, value);
+			Set(entry.Key, entry.Value);
 		}
 
 		UpdateColors();
-		foreach (var (key, value) in entries)
+		foreach (var entry in entries)
 		{
-			Set(key, ApplyOverride(Get(key), value));
+			Set(entry.Key, ApplyOverride(Get(entry.Key), entry.Value));
 		}
 
 		AfterCalculate(overrides);
@@ -161,11 +161,12 @@ internal abstract class Theme
 	protected static MermaidValue Obj(params ReadOnlySpan<(string Key, MermaidValue? Value)> properties)
 	{
 		var entries = new OrderedDictionary<string, MermaidValue>(properties.Length, StringComparer.Ordinal);
-		foreach (var (key, value) in properties)
+		foreach (var property in properties)
 		{
+			var value = property.Value;
 			if (value is not null)
 			{
-				entries[key] = value;
+				entries[property.Key] = value;
 			}
 		}
 
@@ -182,14 +183,22 @@ internal abstract class Theme
 	protected static MermaidValue? Nullish(MermaidValue? value) => value is null || value.Kind == MermaidValueKind.Null ? null : value;
 
 	/// <summary>JavaScript's truthiness, with <c>undefined</c> as <c>null</c>.</summary>
-	protected static bool Truthy(MermaidValue? value) => value?.Kind switch
+	protected static bool Truthy(MermaidValue? value)
 	{
-		null or MermaidValueKind.Null => false,
-		MermaidValueKind.Boolean => value.Boolean,
-		MermaidValueKind.Number => value.Number != 0 && !double.IsNaN(value.Number),
-		MermaidValueKind.String => value.String.Length > 0,
-		_ => true,
-	};
+		if (value is null)
+		{
+			return false;
+		}
+
+		return value.Kind switch
+		{
+			MermaidValueKind.Null => false,
+			MermaidValueKind.Boolean => value.Boolean,
+			MermaidValueKind.Number => value.Number != 0 && !double.IsNaN(value.Number),
+			MermaidValueKind.String => value.String.Length > 0,
+			_ => true,
+		};
+	}
 
 	/// <summary><c>===</c>. Objects are equal only when they are the same object.</summary>
 	protected static bool StrictEquals(MermaidValue? left, MermaidValue? right)

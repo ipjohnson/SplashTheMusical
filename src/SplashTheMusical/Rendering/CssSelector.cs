@@ -6,7 +6,7 @@ namespace SplashTheMusical.Rendering;
 /// One complex selector of a rule, held as stylis writes it. <see cref="SvgWriter"/> puts the SVG's id selector in
 /// front of it, as mermaid's <c>compileCSS</c> scopes every rule. <see cref="Root"/> is the id selector alone.
 /// </summary>
-internal readonly struct CssSelector : IEquatable<CssSelector>
+internal readonly record struct CssSelector
 {
 	private CssSelector(string text) => Text = text;
 
@@ -178,12 +178,4 @@ internal readonly struct CssSelector : IEquatable<CssSelector>
 
 		return true;
 	}
-
-	public bool Equals(CssSelector other) => string.Equals(Text, other.Text, StringComparison.Ordinal);
-
-	public override bool Equals(object? obj) => obj is CssSelector other && Equals(other);
-
-	public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(Text ?? string.Empty);
-
-	public override string ToString() => Text;
 }

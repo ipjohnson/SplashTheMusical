@@ -167,10 +167,10 @@ internal sealed class OpenTypeKerning
 		var keys = new uint[pairs.Count];
 		var values = new short[pairs.Count];
 		var i = 0;
-		foreach (var ((left, right), value) in pairs)
+		foreach (var pair in pairs)
 		{
-			keys[i] = ((uint)left << 16) | (uint)right;
-			values[i] = (short)value;
+			keys[i] = ((uint)pair.Key.Left << 16) | (uint)pair.Key.Right;
+			values[i] = (short)pair.Value;
 			i++;
 		}
 

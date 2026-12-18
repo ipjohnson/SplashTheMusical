@@ -209,7 +209,7 @@ public sealed class SvgWriter
 	/// </summary>
 	internal void BeginLayer(string id)
 	{
-		if (_mode is AttributeOutput { Layers: { } layers })
+		if (_mode is AttributeOutput styles && styles.Layers is { } layers)
 		{
 			layers.Begin(id);
 		}
@@ -224,7 +224,7 @@ public sealed class SvgWriter
 	/// </summary>
 	internal void BeginNumberedLayer(string prefix, int number)
 	{
-		if (_mode is AttributeOutput { Layers: { } layers })
+		if (_mode is AttributeOutput styles && styles.Layers is { } layers)
 		{
 			layers.Begin(prefix + number.ToString(CultureInfo.InvariantCulture));
 		}
@@ -233,7 +233,7 @@ public sealed class SvgWriter
 	/// <summary>Ends the elements <see cref="BeginLayer(string)"/> started.</summary>
 	internal void EndLayer()
 	{
-		if (_mode is AttributeOutput { Layers: { } layers })
+		if (_mode is AttributeOutput styles && styles.Layers is { } layers)
 		{
 			layers.End();
 		}
@@ -246,7 +246,7 @@ public sealed class SvgWriter
 	/// </summary>
 	internal void BeginEffect(bool apart)
 	{
-		if (_mode is AttributeOutput { Layers: { } layers })
+		if (_mode is AttributeOutput styles && styles.Layers is { } layers)
 		{
 			layers.BeginEffect(apart);
 		}
@@ -255,7 +255,7 @@ public sealed class SvgWriter
 	/// <summary>Ends the elements <see cref="BeginEffect"/> started.</summary>
 	internal void EndEffect(bool apart)
 	{
-		if (_mode is AttributeOutput { Layers: { } layers })
+		if (_mode is AttributeOutput styles && styles.Layers is { } layers)
 		{
 			layers.EndEffect(apart);
 		}

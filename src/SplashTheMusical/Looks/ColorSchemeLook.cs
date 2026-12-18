@@ -100,7 +100,9 @@ public sealed class ColorSchemeLook : IDiagramLook
 	/// The palettes of <c>Themes.BuiltIn</c> in Mermaider's <c>src/Mermaider/Theming/Themes.cs</c>. Each line is its
 	/// <c>Line</c>, which Mermaider computes as its <c>Default</c> colour mixed 74% into <c>Fg</c>.
 	/// </summary>
-	private static readonly ColorSchemeLook[] BuiltInLooks =
+	private static readonly ColorSchemeLook[] BuiltInLooks = BuildBuiltInLooks();
+
+	private static ColorSchemeLook[] BuildBuiltInLooks() =>
 	[
 		Scheme("zinc-light", "#FFFFFF", "#27272A", "#3b82f6", null, "#546072"),
 		Scheme("zinc-dark", "#18181B", "#FAFAFA", "#60a5fa", null, "#AFBAC9"),

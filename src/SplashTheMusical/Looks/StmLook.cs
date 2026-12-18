@@ -34,7 +34,7 @@ public sealed class StmLook : IDiagramLook
 		ArgumentNullException.ThrowIfNull(design.Shape, nameof(design));
 		Check(design.Palette, design.Shape);
 		Design = design;
-		DesignHash = design.GetHashCode();
+		DesignHash = StringComparer.Ordinal.GetHashCode(design.Name);
 		Rules = new LookRules(this);
 		var (name, shape, palette) = (design.Name, design.Shape, design.Palette);
 		_theme = new LookTheme(name, ThemeVariables(design));
@@ -100,42 +100,56 @@ public sealed class StmLook : IDiagramLook
 	private static ImmutableArray<StmLook> Looks { get; } = [Calm, CalmDark, Paper, PaperDark, Soft, SoftDark, Lift, Studio, Midnight, Neon];
 
 	/// <summary>STM's own look of the name <paramref name="name"/>.</summary>
-	private static StmLook Make(string name) => (name switch
+	private static StmLook Make(string name) => DesignOf(name).ToLook();
+
+	private static LookDesign DesignOf(string name)
 	{
-		"calm" => new LookDesign(name, StmLooks.CalmLight, StmLooks.CalmShape),
-		"calm-dark" => new LookDesign(name, StmLooks.CalmDark, StmLooks.CalmShape) { Dark = true },
-		"paper" => new LookDesign(name, StmLooks.PaperLight, StmLooks.PaperShape),
-		"paper-dark" => new LookDesign(name, StmLooks.PaperDark, StmLooks.PaperShape) { Dark = true },
-		"soft" => new LookDesign(name, StmLooks.SoftLight, StmLooks.SoftShape),
-		"soft-dark" => new LookDesign(name, StmLooks.SoftDark, StmLooks.SoftShape) { Dark = true },
-		"lift" => new LookDesign(name, StmLooks.LiftLight, StmLooks.LiftShape)
+		switch (name)
 		{
-			Shadow = new LookShadow(0, 3, 8, "#1e293b", 0.12) { ActiveColor = "#3b82f6", ActiveOpacity = 0.35, ActiveBlur = 9 },
-		},
-		"studio" => new LookDesign(name, StmLooks.StudioLight, StmLooks.StudioShape)
-		{
-			Shadow = new LookShadow(0, 5, 10, "#4338ca", 0.2) { ActiveColor = "#6366f1", ActiveOpacity = 0.55, ActiveBlur = 12 },
-			Sheen = new LookSheen(0.85, 0) { Color = "#ffffff" },
-		},
-		"midnight" => new LookDesign(name, StmLooks.MidnightDark, StmLooks.MidnightShape)
-		{
-			Dark = true,
-			Shadow = new LookShadow(0, 6, 12, "#000000", 0.55) { ActiveColor = "#60a5fa", ActiveOpacity = 0.5, ActiveBlur = 12 },
-			Sheen = new LookSheen(0.1, 0) { Color = "#ffffff" },
-		},
-		"neon" => new LookDesign(name, StmLooks.NeonDark, StmLooks.NeonShape)
-		{
-			Dark = true,
-			Shadow = new LookShadow(0, 0, 12, "#a855f7", 0.4) { ActiveColor = "#22d3ee", ActiveOpacity = 0.75, ActiveBlur = 16 },
-			Sheen = new LookSheen(0.3, 0.04) { Color = "#c084fc", BottomColor = "#22d3ee" },
-		},
-		_ => throw new ArgumentOutOfRangeException(nameof(name)),
-	}).ToLook();
+			case "calm":
+				return new LookDesign(name, StmLooks.CalmLight, StmLooks.CalmShape);
+			case "calm-dark":
+				return new LookDesign(name, StmLooks.CalmDark, StmLooks.CalmShape) { Dark = true };
+			case "paper":
+				return new LookDesign(name, StmLooks.PaperLight, StmLooks.PaperShape);
+			case "paper-dark":
+				return new LookDesign(name, StmLooks.PaperDark, StmLooks.PaperShape) { Dark = true };
+			case "soft":
+				return new LookDesign(name, StmLooks.SoftLight, StmLooks.SoftShape);
+			case "soft-dark":
+				return new LookDesign(name, StmLooks.SoftDark, StmLooks.SoftShape) { Dark = true };
+			case "lift":
+				{
+					var shadow = new LookShadow(0, 3, 8, "#1e293b", 0.12) { ActiveColor = "#3b82f6", ActiveOpacity = 0.35, ActiveBlur = 9 };
+					return new LookDesign(name, StmLooks.LiftLight, StmLooks.LiftShape) { Shadow = shadow };
+				}
+			case "studio":
+				{
+					var shadow = new LookShadow(0, 5, 10, "#4338ca", 0.2) { ActiveColor = "#6366f1", ActiveOpacity = 0.55, ActiveBlur = 12 };
+					var sheen = new LookSheen(0.85, 0) { Color = "#ffffff" };
+					return new LookDesign(name, StmLooks.StudioLight, StmLooks.StudioShape) { Shadow = shadow, Sheen = sheen };
+				}
+			case "midnight":
+				{
+					var shadow = new LookShadow(0, 6, 12, "#000000", 0.55) { ActiveColor = "#60a5fa", ActiveOpacity = 0.5, ActiveBlur = 12 };
+					var sheen = new LookSheen(0.1, 0) { Color = "#ffffff" };
+					return new LookDesign(name, StmLooks.MidnightDark, StmLooks.MidnightShape) { Dark = true, Shadow = shadow, Sheen = sheen };
+				}
+			case "neon":
+				{
+					var shadow = new LookShadow(0, 0, 12, "#a855f7", 0.4) { ActiveColor = "#22d3ee", ActiveOpacity = 0.75, ActiveBlur = 16 };
+					var sheen = new LookSheen(0.3, 0.04) { Color = "#c084fc", BottomColor = "#22d3ee" };
+					return new LookDesign(name, StmLooks.NeonDark, StmLooks.NeonShape) { Dark = true, Shadow = shadow, Sheen = sheen };
+				}
+			default:
+				throw new ArgumentOutOfRangeException(nameof(name));
+		}
+	}
 
 	/// <summary>The design the look was made from.</summary>
 	public LookDesign Design { get; }
 
-	/// <summary>The hash of <see cref="Design"/> by value, which equal designs share.</summary>
+	/// <summary>The hash of the name of <see cref="Design"/>, which equal designs share.</summary>
 	internal int DesignHash { get; }
 
 	public string Name => Design.Name;
@@ -224,7 +238,8 @@ public sealed class StmLook : IDiagramLook
 		var parsed = new CssDeclaration?[declarations.Length];
 		for (var i = 0; i < parsed.Length; i++)
 		{
-			parsed[i] = CssDeclaration.FromTheme(declarations[i].Property, declarations[i].Value);
+			var declaration = declarations[i];
+			parsed[i] = CssDeclaration.FromTheme(declaration.Property, declaration.Value);
 		}
 
 		return new(CssSelector.Parse(selector), parsed);

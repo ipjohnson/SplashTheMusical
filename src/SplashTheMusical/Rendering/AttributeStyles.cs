@@ -815,31 +815,43 @@ internal sealed class AttributeStyles
 		static bool Is(ReadOnlySpan<char> unit, string name) => unit.Equals(name, StringComparison.OrdinalIgnoreCase);
 	}
 
-	private static double? FontSize(string value, double parent) => value.Trim().ToLowerInvariant() switch
+	private static double? FontSize(string value, double parent)
 	{
-		"xx-small" => 9,
-		"x-small" => 10,
-		"small" => 13,
-		"medium" => 16,
-		"large" => 18,
-		"x-large" => 24,
-		"xx-large" => 32,
-		"xxx-large" => 48,
-		"smaller" => parent / 1.2,
-		"larger" => parent * 1.2,
-		var text when text.EndsWith('%') => Alpha(text, clamp: false) is { } share ? share * parent : null,
-		var text => Length(text, parent),
-	};
+		var text = value.Trim().ToLowerInvariant();
+		if (text.EndsWith('%'))
+		{
+			return Alpha(text, clamp: false) is { } share ? share * parent : null;
+		}
+
+		return text switch
+		{
+			"xx-small" => 9,
+			"x-small" => 10,
+			"small" => 13,
+			"medium" => 16,
+			"large" => 18,
+			"x-large" => 24,
+			"xx-large" => 32,
+			"xxx-large" => 48,
+			"smaller" => parent / 1.2,
+			"larger" => parent * 1.2,
+			_ => Length(text, parent),
+		};
+	}
 
 	// CSS Fonts 4's table of bolder and lighter.
-	private static double? FontWeight(string value, double parent) => value.Trim().ToLowerInvariant() switch
+	private static double? FontWeight(string value, double parent)
 	{
-		"normal" => 400,
-		"bold" => 700,
-		"bolder" => parent < 350 ? 400 : parent < 550 ? 700 : 900,
-		"lighter" => parent < 550 ? 100 : parent < 750 ? 400 : 700,
-		var text => ParseNumber(text) is { } number and >= 1 and <= 1000 ? number : null,
-	};
+		var text = value.Trim().ToLowerInvariant();
+		return text switch
+		{
+			"normal" => 400,
+			"bold" => 700,
+			"bolder" => parent < 350 ? 400 : parent < 550 ? 700 : 900,
+			"lighter" => parent < 550 ? 100 : parent < 750 ? 400 : 700,
+			_ => ParseNumber(text) is { } number and >= 1 and <= 1000 ? number : null,
+		};
+	}
 
 	// The lengths of a dash array, repeated to an even count, or null for none. A value with a length this does not
 	// convert, such as a percentage, is kept as text in raw.

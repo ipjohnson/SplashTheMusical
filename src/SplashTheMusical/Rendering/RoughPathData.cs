@@ -62,8 +62,6 @@ internal readonly struct RoughPathData(RoughOpSet drawing, LayoutCheck check, Ro
 		written = text.Length;
 		return !text.Overflowed;
 	}
-
-	public override string ToString() => SvgText.Format(this);
 }
 
 /// <summary>
@@ -74,6 +72,4 @@ internal readonly struct RoughLightPathData(RoughOpSet drawing, bool straight, L
 {
 	public bool TryFormat(Span<char> destination, out int written) =>
 		RoughLightPath.TryFormat(drawing, straight, destination, check, budget, out written);
-
-	public override string ToString() => SvgText.Format(this);
 }

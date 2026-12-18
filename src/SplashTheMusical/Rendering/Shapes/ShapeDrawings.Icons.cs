@@ -86,7 +86,8 @@ internal static partial class ShapeDrawings
 
 		// An icon is iconSize square, centred on its frame. An image fills its frame.
 		var (pictureWidth, pictureHeight) = iconSide is { } side ? (side, side) : (width, height);
-		var geometry = Finish([picture with { Translate = new ShapePoint(0, centre) }, outer], label, labelTranslate, intersect);
+		var placed = picture with { Translate = new ShapePoint(0, centre) };
+		var geometry = Finish([placed, outer], label, labelTranslate, intersect);
 		return new ShapeGeometry
 		{
 			Width = geometry.Width,

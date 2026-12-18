@@ -185,23 +185,32 @@ internal sealed class LayerRecording
 			if (outline is not null)
 			{
 				var ownTransform = resolved.TryGet("transform", out var text) ? text.ToString() : null;
-				Geometry[_active] = new LayerGeometry(name, outline, _matrix[depth], ownTransform, style.Fill, style.FillOpacity, Solid(style.Stroke), style.StrokeOpacity, StrokeWidth(style), style.Dashes, style.DashOffset)
+				var geometry = new LayerGeometry(name, outline, _matrix[depth], ownTransform, style.Fill, style.FillOpacity, Solid(style.Stroke), style.StrokeOpacity, StrokeWidth(style), style.Dashes, style.DashOffset)
 				{
 					TagStart = _tagStart[depth],
 					TagEnd = _tagEnd[depth],
 				};
+				Geometry[_active] = geometry;
 				_geometryDepth = depth;
 			}
 		}
 
-		if (Scaled[_active] && _apartEffects == 0 && PathData.Outline(name, a => Attribute(resolved, a)) is { } path && PathSampler.Read(path)?.Bounds() is { } box)
+		if (Scaled[_active] && _apartEffects == 0 && PathData.Outline(name, a => Attribute(resolved, a)) is { } path && PathSampler.Read(path) is { } sampled && sampled.Bounds() is { } box)
 		{
 			var m = _matrix[depth];
 			var bounds = Bounds[_active];
-			foreach (var (x, y) in (ReadOnlySpan<(double, double)>)[(box.MinX, box.MinY), (box.MaxX, box.MinY), (box.MinX, box.MaxY), (box.MaxX, box.MaxY)])
+			foreach (var corner in (ReadOnlySpan<(double X, double Y)>)[(box.MinX, box.MinY), (box.MaxX, box.MinY), (box.MinX, box.MaxY), (box.MaxX, box.MaxY)])
 			{
-				var (px, py) = m.Apply(x, y);
-				bounds = bounds is { } b ? (Math.Min(b.MinX, px), Math.Min(b.MinY, py), Math.Max(b.MaxX, px), Math.Max(b.MaxY, py)) : (px, py, px, py);
+				var (px, py) = m.Apply(corner.X, corner.Y);
+				if (bounds.HasValue)
+				{
+					var b = bounds.Value;
+					bounds = (Math.Min(b.MinX, px), Math.Min(b.MinY, py), Math.Max(b.MaxX, px), Math.Max(b.MaxY, py));
+				}
+				else
+				{
+					bounds = (px, py, px, py);
+				}
 			}
 
 			Bounds[_active] = bounds;
@@ -240,11 +249,16 @@ internal sealed class LayerRecording
 	}
 
 	/// <summary>The colour of the gradient a <c>url(#id)</c> paint names, or the paint as it is.</summary>
-	private Paint Solid(Paint paint) =>
-		paint.Text.StartsWith("url(#", StringComparison.Ordinal) && paint.Text.EndsWith(')')
-			&& _gradients?.GetValueOrDefault(paint.Text[5..^1]) is { } first && first.Text.StartsWith('#')
-			? first
-			: paint;
+	private Paint Solid(Paint paint)
+	{
+		if (!paint.Text.StartsWith("url(#", StringComparison.Ordinal) || !paint.Text.EndsWith(')') || _gradients is null)
+		{
+			return paint;
+		}
+
+		var first = _gradients.GetValueOrDefault(paint.Text[5..^1]);
+		return first.Text.StartsWith('#') ? first : paint;
+	}
 
 	// An edge or a message is redrawn by its line, and any other element by its outline.
 	private static bool IsGeometry(AnimationElementKind kind, string name) =>

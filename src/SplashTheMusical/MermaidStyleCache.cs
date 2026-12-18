@@ -104,8 +104,10 @@ public sealed class MermaidStyleCache : IMermaidStyleCache
 	{
 		MermaidStyleKey? oldest = null;
 		var oldestUse = long.MaxValue;
-		foreach (var (key, entry) in _bounded)
+		foreach (var pair in _bounded)
 		{
+			var key = pair.Key;
+			var entry = pair.Value;
 			if (entry.LastUse < oldestUse)
 			{
 				oldest = key;

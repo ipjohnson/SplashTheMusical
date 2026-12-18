@@ -33,8 +33,10 @@ public sealed class IconPack
 		ArgumentNullException.ThrowIfNull(icons);
 		Prefix = prefix;
 		var map = new Dictionary<string, MermaidIcon>(StringComparer.Ordinal);
-		foreach (var (name, icon) in icons)
+		foreach (var pair in icons)
 		{
+			var name = pair.Key;
+			var icon = pair.Value;
 			ArgumentNullException.ThrowIfNull(name, nameof(icons));
 			ArgumentNullException.ThrowIfNull(icon, nameof(icons));
 			map[name] = icon;

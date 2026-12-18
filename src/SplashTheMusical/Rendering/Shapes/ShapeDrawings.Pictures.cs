@@ -171,11 +171,9 @@ internal static partial class ShapeDrawings
 		var w = Math.Max(Math.Max(label.Width + padding * 2, node.Width ?? 0), 90);
 		var h = Math.Max(label.Height + padding * 2 + barHeight, node.Height ?? 0);
 		var top = -h / 2;
-		List<ShapeElement> children =
-		[
-			node.IsHandDrawn ? RoughPath(ShapePaths.RoundedRect(-w / 2, top, w, h, radius)) : Rect(-w / 2, top, w, h, null, radius),
-			new ShapeElement { Kind = ShapeElementKind.Line, X = -w / 2, Y = top + barHeight, Width = w / 2, Height = top + barHeight },
-		];
+		var frame = node.IsHandDrawn ? RoughPath(ShapePaths.RoundedRect(-w / 2, top, w, h, radius)) : Rect(-w / 2, top, w, h, null, radius);
+		var bar = new ShapeElement { Kind = ShapeElementKind.Line, X = -w / 2, Y = top + barHeight, Width = w / 2, Height = top + barHeight };
+		List<ShapeElement> children = [frame, bar];
 		for (var i = 0; i < 3; i++)
 		{
 			children.Add(Circle(-w / 2 + 12 + i * 9, top + barHeight / 2, 2.5));
