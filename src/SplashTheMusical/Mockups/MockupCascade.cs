@@ -57,11 +57,21 @@ internal sealed class MockupCascade
 
 	/// <summary>
 	/// The canvas with every element under it, each with its computed style, in <paramref name="state"/>. The canvas
-	/// has the state's class, and an element whose <c>in</c> leaves the state out is not displayed.
+	/// has the state's class, and the class <c>dark</c> in a dark look, and an element whose <c>in</c> leaves the state
+	/// out is not displayed. The canvas's custom properties are the preset's, with <paramref name="look"/>'s over them.
 	/// </summary>
-	public MockupNode Root(MockupDocument document, bool dark, MockupState? state = null)
+	public MockupNode Root(MockupDocument document, bool dark, MockupState? state = null, IReadOnlyDictionary<string, string>? look = null)
 	{
-		var style = new MockupStyle { Variables = MockupPresets.Variables(document.Preset, dark) };
+		var variables = MockupPresets.Variables(document.Preset, dark);
+		if (look is not null)
+		{
+			foreach (var (name, value) in look)
+			{
+				variables[name] = value;
+			}
+		}
+
+		var style = new MockupStyle { Variables = variables };
 		List<string> classes = dark ? ["dark"] : [];
 		if (state is not null)
 		{

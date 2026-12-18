@@ -545,6 +545,7 @@ public sealed partial class Mermaid : IMermaid
 			Now = options?.Now ?? limits.TimeProvider.GetUtcNow(),
 			Scratch = scratch,
 			Look = look.Options,
+			DiagramLook = look.Look,
 			MathRandomSeed = options?.MathRandomSeed ?? 0,
 			State = options?.State,
 		};

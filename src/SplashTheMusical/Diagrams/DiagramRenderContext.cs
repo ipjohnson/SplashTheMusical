@@ -67,6 +67,12 @@ public sealed class DiagramRenderContext
 	/// <summary>The options of the look the diagram is drawn in. Default: <see cref="LookOptions.Default"/>.</summary>
 	public LookOptions Look { get; init; } = LookOptions.Default;
 
+	/// <summary>
+	/// The look itself, whose role colours a mockup's custom properties take as <c>AnimationRoles</c> does, or
+	/// <c>null</c> for a context a host made.
+	/// </summary>
+	internal IDiagramLook? DiagramLook { get; init; }
+
 	/// <summary>Adds a warning of the render to the caller's <see cref="RenderOptions.Diagnostics"/>, when it gave one.</summary>
 	public void Report(MermaidDiagnostic diagnostic) => _diagnostics?.Add(diagnostic);
 

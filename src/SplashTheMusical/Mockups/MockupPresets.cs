@@ -195,8 +195,8 @@ internal static class MockupPresets
 	};
 
 	/// <summary>
-	/// The custom properties the canvas starts with under a preset, for a light or a dark look. They are STM's own until
-	/// a look gives its colours.
+	/// The custom properties the canvas starts with under a preset, for a light or a dark look. A look whose theme is
+	/// not one of mermaid's gives its own over them, which <see cref="MockupLook"/> reads.
 	/// </summary>
 	public static Dictionary<string, string> Variables(string preset, bool dark)
 	{
