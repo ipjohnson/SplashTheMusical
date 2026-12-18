@@ -25,12 +25,14 @@ public delegate IReadOnlyList<PairedRow> Pair(IReadOnlyList<ResultRow> rows);
 public sealed record ListedRow(string Key, string Kind, double Limit, string Issue, string Why);
 
 /// <summary>
-/// A line of <see cref="Budget.OwnPath"/>: STM's render of a case Mermaider draws unlike STM, held to a budget of STM's own.
+/// A line of <see cref="Budget.OwnPath"/>, held to a budget of STM's own: STM's render of a case Mermaider draws unlike
+/// STM, or STM's render with <c>layout: dread</c>, the stage <see cref="Budget.DreadStage"/>, of a flowchart.
 /// </summary>
-/// <param name="Key">The key of the render row, as <see cref="ResultRow.Key"/>.</param>
+/// <param name="Key">The key of the row, as <see cref="ResultRow.Key"/>.</param>
 /// <param name="Kind">
-/// <c>time</c>, whose limit is the median ratio to STM's render of the same source in the classic look, <c>bytes</c>,
-/// whose limit is the bytes one call of STM allocates, exactly, or <c>open</c>, a row not held yet, which has no limit.
+/// <c>time</c>, whose limit is the median ratio to STM's render of the same source in the classic look, or with the
+/// default layout for a <see cref="Budget.DreadStage"/> row, <c>bytes</c>, whose limit is the bytes one call of STM
+/// allocates, exactly, or <c>open</c>, a row not held yet, which has no limit.
 /// </param>
 /// <param name="Issue">The issue of an <c>open</c> line, such as <c>#623</c>, and null for the other kinds.</param>
 public sealed record OwnRow(string Key, string Kind, double Limit, string Why, string? Issue = null);
@@ -44,6 +46,13 @@ public sealed record OwnRow(string Key, string Kind, double Limit, string Why, s
 /// </param>
 public sealed record OwnBudget(IReadOnlyList<OwnRow> Lines, IReadOnlyDictionary<string, string> Unlike)
 {
+	/// <summary>
+	/// Every benchmark case whose render with <c>layout: dread</c>, the stage <see cref="Budget.DreadStage"/>, the budget
+	/// holds: the cases of the types of <see cref="DreadRender.Types"/>. Each needs a <c>time</c> and a <c>bytes</c> line of
+	/// that stage per job, or an <c>open</c> line, and no other case may have one.
+	/// </summary>
+	public IReadOnlyList<string> Dread { get; init; } = [];
+
 	/// <summary>No lines and no case that needs one.</summary>
 	public static OwnBudget None { get; } = new([], new Dictionary<string, string>());
 }
@@ -53,7 +62,8 @@ public sealed record OwnBudget(IReadOnlyList<OwnRow> Lines, IReadOnlyDictionary<
 /// allocation than Mermaider on the same case, job and stage. A row of <see cref="ListPath"/> is held to its limit
 /// instead. The attribute output's <c>render-attributes</c> is held to STM's own <c>render</c>: no more bytes, and at
 /// most <see cref="AttributeTimeFactor"/> of its time. The <c>render</c> of a case Mermaider draws unlike STM, which has
-/// no Mermaider row, is held to its lines of <see cref="OwnPath"/>. Only a row over its line fails. A row under its line
+/// no Mermaider row, is held to its lines of <see cref="OwnPath"/>, and so is the render of a flowchart with
+/// <c>layout: dread</c>, <see cref="DreadStage"/>, against STM's render with the default layout. Only a row over its line fails. A row under its line
 /// prints the line to set and passes, because the exact numbers come from main's runner, and CI's
 /// <c>own-budget-record</c> job commits the bytes lines of <see cref="OwnPath"/> to main.
 /// </summary>
@@ -68,7 +78,16 @@ public static class Budget
 	/// </summary>
 	public const string OwnStage = "render-classic";
 
-	/// <summary>The kinds of line each job's render of a case of <see cref="OwnBudget.Unlike"/> needs, unless it has an <see cref="OpenKind"/> line.</summary>
+	/// <summary>
+	/// The stage of STM's render with <c>layout: dread</c>, in the benchmarks, the paired program and the lines of
+	/// <see cref="OwnPath"/>. The paired program times it against STM's render of the same source with the default layout.
+	/// </summary>
+	public const string DreadStage = DreadRender.Stage;
+
+	/// <summary>Why a <see cref="DreadStage"/> row is held to lines of <see cref="OwnPath"/>.</summary>
+	private const string DreadReason = "layout: dread";
+
+	/// <summary>The kinds of line each job's row of <see cref="OwnBudget"/> needs, unless it has an <see cref="OpenKind"/> line.</summary>
 	private static readonly string[] OwnKinds = ["bytes", "time"];
 
 	/// <summary>The kind of line of <see cref="OwnPath"/> for a row that is not held yet: measured and printed, and never failed.</summary>
@@ -158,26 +177,32 @@ public static class Budget
 		var heldJobs = baseline.Select(b => b.Job).Where(j => jobs is null || jobs.Contains(j)).Distinct().Order(StringComparer.Ordinal).ToList();
 		var ownLines = own.Lines.ToDictionary(l => (l.Key, l.Kind));
 		var allJobs = baseline.Select(b => b.Job).ToHashSet(StringComparer.Ordinal);
+		var targets = Targets(own).ToList();
 		foreach (var line in own.Lines)
 		{
 			var cells = line.Key.Split(' ');
-			if (!allJobs.Contains(cells[0]) || !own.Unlike.ContainsKey(cells[1]))
+			if (allJobs.Contains(cells[0]) && targets.Any(t => t.Id == cells[1] && t.Stage == cells[2]))
 			{
-				output.WriteLine($"{line.Key}: has {(line.Kind == OpenKind ? "an" : "a")} {line.Kind} line in {OwnPath}, but it is not the render of a benchmark case Mermaider draws unlike STM, so Mermaider's row holds it. Remove its line.");
-				failures++;
+				continue;
 			}
+
+			var article = line.Kind == OpenKind ? "an" : "a";
+			output.WriteLine(cells[2] == DreadStage
+				? $"{line.Key}: has {article} {line.Kind} line in {OwnPath}, but it is not the render with layout: dread of a benchmark case of {string.Join(", ", DreadRender.Types.Order(StringComparer.Ordinal))}. Remove its line."
+				: $"{line.Key}: has {article} {line.Kind} line in {OwnPath}, but it is not the render of a benchmark case Mermaider draws unlike STM, so Mermaider's row holds it. Remove its line.");
+			failures++;
 		}
 
 		var ownHeld = new List<(ResultRow Row, string Reason, OwnRow Bytes, OwnRow Time)>();
 		var ownOpen = new List<(ResultRow Row, OwnRow Open)>();
 		foreach (var job in heldJobs)
 		{
-			foreach (var id in own.Unlike.Keys.Order(StringComparer.Ordinal))
+			foreach (var (id, stage, reason) in targets)
 			{
-				var key = new ResultRow(job, id, "render", 0, 0, 0);
+				var key = new ResultRow(job, id, stage, 0, 0, 0);
 				if (ownLines.TryGetValue((key.Key, OpenKind), out var open))
 				{
-					if (measures(id + "/render"))
+					if (measures(id + "/" + stage))
 					{
 						ownOpen.Add((key, open));
 					}
@@ -185,15 +210,16 @@ public static class Budget
 					continue;
 				}
 
-				var reason = own.Unlike[id];
 				var missing = OwnKinds.Where(kind => !ownLines.ContainsKey((key.Key, kind))).ToList();
 				foreach (var kind in missing)
 				{
-					output.WriteLine($"{key.Key}: Mermaider draws it unlike STM ({reason}), and {OwnPath} has no {kind} line for it. Add one with the measured value.");
+					output.WriteLine(stage == DreadStage
+						? $"{key.Key}: the render with layout: dread is held to its own lines, and {OwnPath} has no {kind} line for it. Add one with the measured value."
+						: $"{key.Key}: Mermaider draws it unlike STM ({reason}), and {OwnPath} has no {kind} line for it. Add one with the measured value.");
 					failures++;
 				}
 
-				if (missing.Count == 0 && measures(id + "/render"))
+				if (missing.Count == 0 && measures(id + "/" + stage))
 				{
 					ownHeld.Add((key, reason, ownLines[(key.Key, "bytes")], ownLines[(key.Key, "time")]));
 				}
@@ -261,7 +287,7 @@ public static class Budget
 			foreach (var (row, reason, bytes, time) in ownHeld)
 			{
 				output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-					$"{row.Key}: {reason}, so judged by the paired measurement alone against its lines of {OwnPath}, {bytes.Limit} B and {time.Limit:F3} of the classic look's time"));
+					$"{row.Key}: {reason}, so judged by the paired measurement alone against its lines of {OwnPath}, {bytes.Limit} B and {time.Limit:F3} of {ReferenceName(row.Stage)}'s time"));
 			}
 
 			foreach (var (row, open) in ownOpen)
@@ -273,11 +299,11 @@ public static class Budget
 		{
 			var rows = held.Select(h => h.Actual)
 				.Concat(attributes.Select(a => a.Attributes))
-				.Concat(ownHeld.Select(o => o.Row with { Stage = OwnStage }))
-				.Concat(ownOpen.Select(o => o.Row with { Stage = OwnStage }))
+				.Concat(ownHeld.Select(o => o.Row with { Stage = PairedStage(o.Row.Stage) }))
+				.Concat(ownOpen.Select(o => o.Row with { Stage = PairedStage(o.Row.Stage) }))
 				.ToList();
-			var ownByKey = ownHeld.ToDictionary(o => (o.Row with { Stage = OwnStage }).Key, StringComparer.Ordinal);
-			var openByKey = ownOpen.ToDictionary(o => (o.Row with { Stage = OwnStage }).Key, StringComparer.Ordinal);
+			var ownByKey = ownHeld.ToDictionary(o => (o.Row with { Stage = PairedStage(o.Row.Stage) }).Key, StringComparer.Ordinal);
+			var openByKey = ownOpen.ToDictionary(o => (o.Row with { Stage = PairedStage(o.Row.Stage) }).Key, StringComparer.Ordinal);
 			output.WriteLine($"Timing {rows.Count} rows in alternating rounds.");
 			var measured = pair(rows).ToDictionary(r => r.Key, StringComparer.Ordinal);
 			foreach (var row in rows)
@@ -298,15 +324,17 @@ public static class Budget
 				{
 					failures += Attributes(row.Key, result.Ratio, result.StmBytes, result.MermaiderBytes, output, detail);
 				}
-				else if (row.Stage == OwnStage && openByKey.TryGetValue(row.Key, out var opened))
+				else if (openByKey.TryGetValue(row.Key, out var opened))
 				{
+					var reference = Reference(opened.Row.Stage);
 					output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-						$"{key}: open under {opened.Open.Issue} in {OwnPath}, so not held: allocation {result.StmBytes} B to {result.MermaiderBytes} B in the classic look, {result.Ratio:F3} of STM's render in the classic look, {detail}"));
+						$"{key}: open under {opened.Open.Issue} in {OwnPath}, so not held: allocation {result.StmBytes} B to {result.MermaiderBytes} B {reference}, {result.Ratio:F3} of STM's render {reference}, {detail}"));
 				}
-				else if (row.Stage == OwnStage)
+				else if (ownByKey.ContainsKey(row.Key))
 				{
-					failures += OwnTime(key, result.Ratio, ownRow.Time, output, detail);
-					failures += OwnBytes(key, result.StmBytes, result.MermaiderBytes, ownRow.Bytes, output);
+					var reference = Reference(ownRow.Row.Stage);
+					failures += OwnTime(key, result.Ratio, ownRow.Time, reference, output, detail);
+					failures += OwnBytes(key, result.StmBytes, result.MermaiderBytes, ownRow.Bytes, reference, output);
 				}
 				else
 				{
@@ -322,9 +350,22 @@ public static class Budget
 		return failures == 0 ? 0 : 1;
 	}
 
-	private static int OwnTime(string key, double ratio, OwnRow line, TextWriter output, string detail)
+	/// <summary>The rows <see cref="OwnPath"/> may hold: the case, the stage of its lines and why the row has lines of its own.</summary>
+	private static IEnumerable<(string Id, string Stage, string Reason)> Targets(OwnBudget own) =>
+		own.Unlike.Keys.Order(StringComparer.Ordinal).Select(id => (id, "render", own.Unlike[id]))
+			.Concat(own.Dread.Order(StringComparer.Ordinal).Select(id => (id, DreadStage, DreadReason)));
+
+	/// <summary>The paired program's stage that measures a row with lines of <see cref="OwnPath"/> of <paramref name="stage"/>.</summary>
+	public static string PairedStage(string stage) => stage == DreadStage ? DreadStage : OwnStage;
+
+	/// <summary>The reference a row of <paramref name="stage"/> is measured against, after the words "STM's render".</summary>
+	private static string Reference(string stage) => stage == DreadStage ? "with the default layout" : "in the classic look";
+
+	private static string ReferenceName(string stage) => stage == DreadStage ? "the default layout" : "the classic look";
+
+	private static int OwnTime(string key, double ratio, OwnRow line, string reference, TextWriter output, string detail)
 	{
-		var of = string.Create(CultureInfo.InvariantCulture, $"{ratio:F3} of STM's render in the classic look, {detail}");
+		var of = string.Create(CultureInfo.InvariantCulture, $"{ratio:F3} of STM's render {reference}, {detail}");
 		if (ratio > line.Limit * (1 + Noise))
 		{
 			output.WriteLine(string.Create(CultureInfo.InvariantCulture,
@@ -343,7 +384,7 @@ public static class Budget
 		return 0;
 	}
 
-	private static int OwnBytes(string key, long bytes, long classicBytes, OwnRow line, TextWriter output)
+	private static int OwnBytes(string key, long bytes, long referenceBytes, OwnRow line, string reference, TextWriter output)
 	{
 		var limit = (long)line.Limit;
 		if (bytes > limit)
@@ -354,11 +395,11 @@ public static class Budget
 
 		if (bytes < limit)
 		{
-			output.WriteLine($"{key}: allocation {bytes} B is under its line's {limit} B in {OwnPath}, to {classicBytes} B in the classic look, so the line to set is {bytes}. CI commits it to main after the merge.");
+			output.WriteLine($"{key}: allocation {bytes} B is under its line's {limit} B in {OwnPath}, to {referenceBytes} B {reference}, so the line to set is {bytes}. CI commits it to main after the merge.");
 			return 0;
 		}
 
-		output.WriteLine($"{key}: allocation {bytes} B, its line's {limit} B in {OwnPath}, to {classicBytes} B in the classic look");
+		output.WriteLine($"{key}: allocation {bytes} B, its line's {limit} B in {OwnPath}, to {referenceBytes} B {reference}");
 		return 0;
 	}
 
@@ -482,8 +523,9 @@ public static class Budget
 	public static IReadOnlyList<ListedRow> ReadList() => ReadList(File.ReadLines(Repository.Resolve(ListPath)));
 
 	/// <summary>
-	/// The lines of the committed budget of STM's own: tab-separated job, case, <c>render</c>, <c>time</c> or <c>bytes</c>,
-	/// the limit and why, or job, case, <c>render</c>, <c>open</c>, the issue as <c>#</c> and its number, and why. A bytes
+	/// The lines of the committed budget of STM's own: tab-separated job, case, the stage <c>render</c> or
+	/// <see cref="DreadStage"/>, <c>time</c> or <c>bytes</c>, the limit and why, or job, case, the stage, <c>open</c>, the
+	/// issue as <c>#</c> and its number, and why. A bytes
 	/// limit is a whole number. A row with an <c>open</c> line has no other line. Lines that start with <c>#</c> are comments.
 	/// </summary>
 	public static IReadOnlyList<OwnRow> ReadOwn(IEnumerable<string> lines)
@@ -499,11 +541,11 @@ public static class Budget
 			var cells = line.Split('\t');
 			if (cells.Length == 6 && cells[3] == OpenKind)
 			{
-				if (cells[2] != "render"
+				if (cells[2] is not ("render" or DreadStage)
 					|| cells[4].Length < 2 || cells[4][0] != '#' || cells[4].AsSpan(1).ContainsAnyExceptInRange('0', '9')
 					|| cells[5].Trim().Length == 0)
 				{
-					throw new FormatException($"{OwnPath}: expected job, case, render, open, the issue as #<number> and why, tab-separated, in '{line}'");
+					throw new FormatException($"{OwnPath}: expected job, case, render or {DreadStage}, open, the issue as #<number> and why, tab-separated, in '{line}'");
 				}
 
 				var openRow = new OwnRow($"{cells[0]} {cells[1]} {cells[2]}", OpenKind, 0, cells[5], cells[4]);
@@ -517,14 +559,14 @@ public static class Budget
 			}
 
 			if (cells.Length != 6
-				|| cells[2] != "render"
+				|| cells[2] is not ("render" or DreadStage)
 				|| cells[3] is not ("time" or "bytes")
 				|| !double.TryParse(cells[4], NumberStyles.Float, CultureInfo.InvariantCulture, out var limit)
 				|| !(limit > 0)
 				|| (cells[3] == "bytes" && limit != Math.Floor(limit))
 				|| cells[5].Trim().Length == 0)
 			{
-				throw new FormatException($"{OwnPath}: expected job, case, render, time or bytes, the limit, a whole number of bytes or a ratio over 0, and why, tab-separated, in '{line}'");
+				throw new FormatException($"{OwnPath}: expected job, case, render or {DreadStage}, time or bytes, the limit, a whole number of bytes or a ratio over 0, and why, tab-separated, in '{line}'");
 			}
 
 			var row = new OwnRow($"{cells[0]} {cells[1]} {cells[2]}", cells[3], limit, cells[5]);
@@ -553,7 +595,8 @@ public static class Budget
 	/// is. Writes one line per bytes line, with its limit and the bytes counted.
 	/// </summary>
 	/// <param name="measure">
-	/// Counts the bytes of the <see cref="OwnStage"/> rows it is given, as <see cref="PairedRuns.MeasureBytes"/> does.
+	/// Counts the bytes of the <see cref="OwnStage"/> and <see cref="DreadStage"/> rows it is given, as
+	/// <see cref="PairedRuns.MeasureBytes"/> does.
 	/// </param>
 	/// <exception cref="FormatException">The lines are not a budget <see cref="ReadOwn(IEnumerable{string})"/> reads.</exception>
 	/// <exception cref="InvalidOperationException">The measurement gave no row for a bytes line.</exception>
@@ -562,7 +605,7 @@ public static class Budget
 		var rows = ReadOwn(lines)
 			.Where(l => l.Kind == "bytes" && jobs.Contains(l.Key[..l.Key.IndexOf(' ', StringComparison.Ordinal)]))
 			.Select(l => l.Key.Split(' '))
-			.Select(cells => new ResultRow(cells[0], cells[1], OwnStage, 0, 0, 0))
+			.Select(cells => new ResultRow(cells[0], cells[1], PairedStage(cells[2]), 0, 0, 0))
 			.ToList();
 		output.WriteLine($"Counting the bytes of {rows.Count} rows of {OwnPath}.");
 		var measured = measure(rows).ToDictionary(r => r.Key, StringComparer.Ordinal);
@@ -576,7 +619,7 @@ public static class Budget
 				continue;
 			}
 
-			var key = $"{cells[0]} {cells[1]} {OwnStage}";
+			var key = $"{cells[0]} {cells[1]} {PairedStage(cells[2])}";
 			if (!measured.TryGetValue(key, out var row))
 			{
 				throw new InvalidOperationException($"{cells[0]} {cells[1]} {cells[2]}: the paired measurement gave no row");
@@ -591,16 +634,19 @@ public static class Budget
 	}
 
 	/// <summary>
-	/// The committed budget of STM's own, with the benchmark cases that Mermaider draws unlike STM. It reads every case of
-	/// the set, not only the ones <see cref="BenchmarkSet.FilterVariable"/> selects, so that a line is judged against the
-	/// whole set.
+	/// The committed budget of STM's own, with the benchmark cases that Mermaider draws unlike STM and the cases whose render
+	/// with <c>layout: dread</c> it holds. It reads every case of the set, not only the ones
+	/// <see cref="BenchmarkSet.FilterVariable"/> selects, so that a line is judged against the whole set.
 	/// </summary>
 	public static OwnBudget ReadOwnBudget() => new(
 		ReadOwn(),
 		BenchmarkSet.Load()
 			.Select(c => (c.Id, Reason: MermaiderDrawing.Unlike(c.Source)))
 			.Where(c => c.Reason is not null)
-			.ToDictionary(c => c.Id, c => c.Reason!, StringComparer.Ordinal));
+			.ToDictionary(c => c.Id, c => c.Reason!, StringComparer.Ordinal))
+	{
+		Dread = [.. BenchmarkSet.Load().Where(c => DreadRender.Types.Contains(c.Type)).Select(c => c.Id)],
+	};
 
 	/// <summary>The corpus folder of a case id such as <c>flowchart-small</c>.</summary>
 	private static string TypeOf(string id) => id[..id.LastIndexOf('-')];

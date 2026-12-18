@@ -271,17 +271,67 @@ public class BudgetTests
 	}
 
 	[VerifyTest]
-	public void TheCommittedOwnBudgetHoldsTheHandDrawnCasesUnderBothJobs()
+	public void TheCommittedOwnBudgetHoldsTheHandDrawnCasesAndTheDreadRowsUnderBothJobs()
 	{
 		var own = Budget.ReadOwnBudget();
 		var keys = own.Lines.Select(l => $"{l.Key} {l.Kind}").ToHashSet();
+		var rows = own.Unlike.Keys.Select(id => (Id: id, Stage: "render")).Concat(own.Dread.Select(id => (Id: id, Stage: Budget.DreadStage)));
 
 		VerifyEquivalent(own.Unlike.Keys.ToHashSet(), new HashSet<string> { "class-large", "requirement-small", "state-medium", "swimlanes-medium", "venn-large" });
+		VerifyEquivalent(own.Dread.ToHashSet(), new HashSet<string> { "flowchart-small", "flowchart-medium", "flowchart-large" });
 		VerifyEquivalent(keys, (
 			from job in Runs.AllJobs
-			from id in own.Unlike.Keys
-			from kind in keys.Contains($"{job} {id} render {Budget.OpenKind}") ? new[] { Budget.OpenKind } : new[] { "bytes", "time" }
-			select $"{job} {id} render {kind}").ToHashSet());
+			from row in rows
+			from kind in keys.Contains($"{job} {row.Id} {row.Stage} {Budget.OpenKind}") ? new[] { Budget.OpenKind } : new[] { "bytes", "time" }
+			select $"{job} {row.Id} {row.Stage} {kind}").ToHashSet());
+	}
+
+	[VerifyTest]
+	public void HoldsTheRenderWithLayoutDreadToItsOwnLinesAgainstTheDefaultLayout()
+	{
+		var (exit, lines, asked) = RunOwn(DreadLines());
+
+		exit.Should().Be(0, $"{string.Join('\n', lines)}");
+		asked.Select(r => r.Key).Should().Equal(new[] { "AOT flowchart-medium parse", "AOT flowchart-medium render", "AOT flowchart-medium render-attributes", "AOT flowchart-medium render-dread" });
+		lines.Should().Contain("AOT flowchart-medium render-dread: allocation 9000 B, its line's 9000 B in docs/benchmarks/own-budget.txt, to 5000 B with the default layout");
+		lines.Any(l => l.StartsWith("AOT flowchart-medium render-dread: within its line's ratio 2.000 in docs/benchmarks/own-budget.txt, 2.000 of STM's render with the default layout", StringComparison.Ordinal)).Should().BeTrue();
+
+		(exit, lines, _) = RunOwn(DreadLines(), bytes: 9001, ratio: 2.21);
+		exit.Should().Be(1);
+		lines.Should().Contain("AOT flowchart-medium render-dread: allocation 9001 B is over its line's 9000 B in docs/benchmarks/own-budget.txt");
+		lines.Any(l => l.StartsWith("AOT flowchart-medium render-dread: time is over its line's ratio 2.000 in docs/benchmarks/own-budget.txt and the noise of 10%, 2.210 of STM's render with the default layout", StringComparison.Ordinal)).Should().BeTrue();
+
+		(exit, lines, _) = RunOwn(DreadLines(), bytes: 8999);
+		exit.Should().Be(0, $"{string.Join('\n', lines)}");
+		lines.Should().Contain("AOT flowchart-medium render-dread: allocation 8999 B is under its line's 9000 B in docs/benchmarks/own-budget.txt, to 5000 B with the default layout, so the line to set is 8999. CI commits it to main after the merge.");
+	}
+
+	[VerifyTest]
+	public void FailsARenderWithLayoutDreadWithoutItsLinesAndALineOfACaseTheRuleDoesNotCover()
+	{
+		var (exit, lines, asked) = RunOwn(DreadLines(bytes: false));
+		exit.Should().Be(1);
+		lines.Should().Contain("AOT flowchart-medium render-dread: the render with layout: dread is held to its own lines, and docs/benchmarks/own-budget.txt has no bytes line for it. Add one with the measured value.");
+		asked.Select(r => r.Stage).Should().NotContain(Budget.DreadStage);
+
+		(exit, lines, _) = RunOwn(Dread(new OwnRow("AOT flowchart-medium render-dread", Budget.OpenKind, 0, "why", "#824"), new OwnRow("AOT flowchart-small render-dread", Budget.OpenKind, 0, "why", "#824")));
+		exit.Should().Be(1);
+		lines.Should().Contain("AOT flowchart-small render-dread: has an open line in docs/benchmarks/own-budget.txt, but it is not the render with layout: dread of a benchmark case of flowchart. Remove its line.");
+		lines[^1].Should().StartWith("1 rows over");
+	}
+
+	[VerifyTest]
+	public void MeasuresAndPrintsARenderWithLayoutDreadWithAnOpenLineWithoutHoldingIt()
+	{
+		var (exit, lines, asked) = RunOwn(Dread(new OwnRow("AOT flowchart-medium render-dread", Budget.OpenKind, 0, "why", "#824")), ratio: 30, bytes: 5_700_000);
+
+		exit.Should().Be(0, $"{string.Join('\n', lines)}");
+		asked.Select(r => r.Key).Should().Contain("AOT flowchart-medium render-dread");
+		lines.Any(l => l.StartsWith("AOT flowchart-medium render-dread: open under #824 in docs/benchmarks/own-budget.txt, so not held: allocation 5700000 B to 5000 B with the default layout, 30.000 of STM's render with the default layout", StringComparison.Ordinal)).Should().BeTrue();
+
+		(exit, _, asked) = RunOwn(Dread(new OwnRow("AOT flowchart-medium render-dread", Budget.OpenKind, 0, "why", "#824")), measures: p => p != "flowchart-medium/" + Budget.DreadStage);
+		exit.Should().Be(0);
+		asked.Select(r => r.Stage).Should().NotContain(Budget.DreadStage);
 	}
 
 	[VerifyTest]
@@ -397,6 +447,15 @@ public class BudgetTests
 
 		asked.Should().Equal(new[] { new ResultRow("JIT", "state-medium", Budget.OwnStage, 0, 0, 0) });
 		SequenceAssert.Equal(written, [.. file[..2], "JIT\tstate-medium\trender\tbytes\t136000\tlook handDrawn.", .. file[3..]]);
+
+		string[] dread = ["JIT\tflowchart-small\trender-dread\tbytes\t95000\tlayout: dread", "JIT\tflowchart-small\trender-dread\ttime\t1.02\tlayout: dread"];
+		written = Budget.WriteOwnBytes(dread, ["JIT"], rows =>
+		{
+			asked = rows;
+			return [.. rows.Select(r => new PairedRow(r.Key, 0, 0, 0, 0, 94888, 94968))];
+		}, TextWriter.Null);
+		asked.Should().Equal(new[] { new ResultRow("JIT", "flowchart-small", Budget.DreadStage, 0, 0, 0) });
+		SequenceAssert.Equal(written, ["JIT\tflowchart-small\trender-dread\tbytes\t94888\tlayout: dread", dread[1]]);
 		output.ToString().Should().Contain("JIT state-medium render: bytes line 137048 B, measured 136000 B");
 
 		written = Budget.WriteOwnBytes(file, ["JIT", "AOT"], rows => [.. rows.Select(r => new PairedRow(r.Key, 0, 0, 0, 0, r.Job == "AOT" ? 137100 : 137048, 0))], TextWriter.Null);
@@ -427,7 +486,7 @@ public class BudgetTests
 		var bytes = Budget.ReadOwn(file).Where(l => l.Kind == "bytes").ToDictionary(l => l.Key, l => (long)l.Limit, StringComparer.Ordinal);
 
 		var written = Budget.WriteOwnBytes(file, Runs.AllJobs, rows =>
-			[.. rows.Select(r => new PairedRow(r.Key, 0, 0, 0, 0, bytes[(r with { Stage = "render" }).Key], 0))], TextWriter.Null);
+			[.. rows.Select(r => new PairedRow(r.Key, 0, 0, 0, 0, bytes[(r with { Stage = r.Stage == Budget.OwnStage ? "render" : r.Stage }).Key], 0))], TextWriter.Null);
 
 		SequenceAssert.Equal(written, file);
 	}
@@ -531,7 +590,13 @@ public class BudgetTests
 			new OwnRow("JIT state-medium render", "bytes", 53648, "look handDrawn."),
 			new OwnRow("JIT state-medium render", "time", 1.02, "look handDrawn."),
 		});
+		Budget.ReadOwn(["JIT\tflowchart-small\trender-dread\ttime\t1.02\tlayout: dread", "JIT\tflowchart-medium\trender-dread\topen\t#824\tlayout: dread"]).Should().Equal(new[]
+		{
+			new OwnRow("JIT flowchart-small render-dread", "time", 1.02, "layout: dread"),
+			new OwnRow("JIT flowchart-medium render-dread", Budget.OpenKind, 0, "layout: dread", "#824"),
+		});
 		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tstate-medium\tparse\tbytes\t2928\twhy"]));
+		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tflowchart-small\trender-sugiyama\ttime\t1.02\twhy"]));
 		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tstate-medium\trender\tbytes\t53648.5\twhy"]));
 		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tstate-medium\trender\ttime\t0\twhy"]));
 		Throws<FormatException>(() => Budget.ReadOwn(["JIT\tstate-medium\trender\ttime\t1.02\t "]));
@@ -573,12 +638,19 @@ public class BudgetTests
 	/// <summary><see cref="OwnLines(bool, bool)"/> with more lines.</summary>
 	private static OwnBudget OwnLinesWith(params OwnRow[] lines) => Own([.. OwnLines().Lines, .. lines]);
 
+	/// <summary>flowchart-medium as a case whose render with layout: dread is held, with a bytes line of 9,000 B and a time line of 2.</summary>
+	private static OwnBudget DreadLines(bool bytes = true, bool time = true) => Dread(
+		[.. bytes ? new[] { new OwnRow("AOT flowchart-medium render-dread", "bytes", 9000, "why") } : [], .. time ? new[] { new OwnRow("AOT flowchart-medium render-dread", "time", 2.0, "why") } : []]);
+
+	private static OwnBudget Dread(params OwnRow[] lines) =>
+		new(lines, new Dictionary<string, string>(StringComparer.Ordinal)) { Dread = ["flowchart-medium"] };
+
 	private static OwnBudget Own(OwnRow[] lines) =>
 		new(lines, new Dictionary<string, string>(StringComparer.Ordinal) { ["flowchart-medium"] = "look handDrawn" });
 
 	/// <summary>
-	/// Runs the budget on <see cref="OwnBaseline"/> without a run file. The paired measurement gives the render-classic row
-	/// the ratio and bytes, against 5,000 B in the classic look, and every other row half Mermaider's time within its bytes.
+	/// Runs the budget on <see cref="OwnBaseline"/> without a run file. The paired measurement gives the render-classic and
+	/// render-dread rows the ratio and bytes, against 5,000 B in the classic look, and every other row half Mermaider's time within its bytes.
 	/// </summary>
 	private static (int Exit, string[] Lines, IReadOnlyList<ResultRow> Asked) RunOwn(OwnBudget own, double ratio = 2.0, long bytes = 9000, IReadOnlyCollection<string>? jobs = null, Func<string, bool>? measures = null)
 	{
@@ -591,7 +663,7 @@ public class BudgetTests
 			var exit = Budget.Run(baseline, null, Flowchart, ["flowchart-medium"], [], output, rows =>
 			{
 				asked = rows;
-				return [.. rows.Select(r => r.Stage == Budget.OwnStage
+				return [.. rows.Select(r => r.Stage is Budget.OwnStage or Budget.DreadStage
 					? new PairedRow(r.Key, 300, ratio * 1000, 1000, ratio, bytes, 5000)
 					: new PairedRow(r.Key, 300, 500, 1000, 0.5, 1000, 2000))];
 			}, jobs, own, measures);

@@ -90,7 +90,8 @@ public partial class StmBenchmarks
 
 	/// <summary>
 	/// The stages. <c>render</c> starts from the source, as Mermaider's <c>render</c> does, so it is parse, layout and render
-	/// together. <c>render-attributes</c> is <c>render</c> in <see cref="SvgOutput.Attributes"/>. <c>write</c> writes the
+	/// together. <c>render-attributes</c> is <c>render</c> in <see cref="SvgOutput.Attributes"/>. <c>render-dread</c> is
+	/// <c>render</c> with <c>layout: dread</c>, <see cref="DreadRender"/>, on the flowcharts. <c>write</c> writes the
 	/// document's Mermaid text. <c>write-svg</c> and <c>write-svg-attributes</c> write the SVG of a laid-out diagram in
 	/// each output, so they hold the cost of the attribute output's cascade, markers and text placement alone.
 	/// </summary>
@@ -100,6 +101,7 @@ public partial class StmBenchmarks
 		new("layout", Measured, PrepareLayout, layout => ((Func<DiagramLayout>)layout)()),
 		new("render", Measured, source => source, source => Mermaid.Default.RenderSvg((string)source)),
 		new("render-attributes", Measured, source => source, source => Mermaid.Default.RenderSvg((string)source, AttributeOutput)),
+		new(DreadRender.Stage, DreadRender.Types, source => source, source => DreadRender.Mermaid.RenderSvg((string)source)),
 		new("write", Measured, source => Mermaid.Default.Parse(source), document => Mermaid.Default.Write((MermaidDocument)document)),
 		new("write-svg", Measured, source => PrepareSvg(source, SvgOutput.Stylesheet), write => ((Func<int>)write)()),
 		new("write-svg-attributes", Measured, source => PrepareSvg(source, SvgOutput.Attributes), write => ((Func<int>)write)()),
