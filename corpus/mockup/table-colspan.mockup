@@ -1,0 +1,27 @@
+mockup
+canvas: { width: 520 }
+style: |
+  :root { padding: 16px; gap: 16px }
+  .fixed { width: 360px; table-layout: fixed }
+  .total { font-weight: bold }
+  .wide { width: 180px }
+body:
+  - table:
+      - tr:
+          - th: { text: Quarter, colspan: 2 }
+          - th: Total
+      - tr:
+          - td: Q1
+          - td: January to March
+          - td: "1,204"
+      - tr:
+          - td.total: { text: All the quarters of the year so far, colspan: 2 }
+          - td: "4,810"
+  - table.fixed:
+      - tr:
+          - th.wide: { text: Owner and team, colspan: 2 }
+          - th: State
+      - tr:
+          - td: Ana
+          - td: Core
+          - td: Open

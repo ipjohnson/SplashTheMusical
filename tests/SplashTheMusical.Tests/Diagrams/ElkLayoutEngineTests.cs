@@ -12,14 +12,14 @@ namespace SplashTheMusical.Tests.Diagrams;
 public class ElkLayoutEngineTests
 {
 	[VerifyTest]
-	public void WithoutAnEngineADiagramIsLaidOutWithDagreAndNoWarning()
+	public void WithoutAnEngineADiagramIsLaidOutWithDeathRattleDazzleAndNoWarning()
 	{
 		const string Source = "flowchart TD\n  A -->|go| B\n  subgraph S\n    C --> D\n  end\n  B --> S\n";
 		var diagnostics = new List<MermaidDiagnostic>();
 
 		var svg = new Mermaid().RenderSvg(Source, new RenderOptions { Diagnostics = diagnostics });
 
-		svg.Should().Be(new Mermaid().RenderSvg("---\nconfig:\n  layout: dagre\n---\n" + Source));
+		svg.Should().Be(new Mermaid().RenderSvg("---\nconfig:\n  layout: dread\n---\n" + Source));
 		diagnostics.Should().BeEmpty();
 	}
 

@@ -1,0 +1,32 @@
+mockup
+canvas: { width: 560 }
+style: |
+  :root { padding: 16px; gap: 16px }
+  .num { text-align: right }
+  .top { vertical-align: top }
+  .bottom { vertical-align: bottom }
+  .narrow { align-self: flex-start }
+  td.box { border: 1px solid var(--border) }
+body:
+  - table:
+      - tr:
+          - th: Name
+          - th.num: Runs
+          - th: Note
+      - tr:
+          - td.top: Build
+          - td.num.bottom: "1204"
+          - td:
+              - p: Every push to main
+              - small.muted: and every pull request
+      - tr:
+          - td: Test
+          - td.num: "87"
+          - td.box: Nightly
+  - table.narrow:
+      - tr:
+          - th: Key
+          - th: Value
+      - tr:
+          - td: Region
+          - td: eu-west-1

@@ -21,7 +21,7 @@ public class FlowchartStyleTests
 		["securityLevel"] = MermaidValue.FromString("strict"),
 	});
 
-	private static readonly Mermaid Stm = new(new MermaidOptions { SiteConfig = Site, Limits = ResourceLimits.Unlimited });
+	private static readonly Mermaid Stm = new(new MermaidOptions { DagreForElk = true, SiteConfig = Site, Limits = ResourceLimits.Unlimited });
 
 	/// <summary>
 	/// Each node's shape and label style, each cluster's rect style and colour slot, and each edge's path style and

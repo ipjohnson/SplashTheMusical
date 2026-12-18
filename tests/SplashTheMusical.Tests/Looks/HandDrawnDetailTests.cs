@@ -17,9 +17,9 @@ public class HandDrawnDetailTests
 {
 	private const string ErCase = "er/e2e-er-diagram-visual-check-a-not-so-simple-er-diagram-handdrawn-look";
 
-	// The SHA-256 of ErCase's SVG with each number to 2 decimals, as Mermaid.Default draws it with the layered engine
-	// that ports ELK and the default HandDrawnDetail, so a platform's last digit does not fail it.
-	private const string ErCaseHash = "1133f33133f85db9684030b5227693d7fa0aa361f569e088f41db8ebf92de09c";
+	// The SHA-256 of ErCase's SVG with each number to 2 decimals, as Mermaid.Default draws it with DeathRattleDazzle
+	// and the default HandDrawnDetail, so a platform's last digit does not fail it.
+	private const string ErCaseHash = "a82af8b1b0cf6f3c856558a591b8a093b3e2661aaffb199e76e5a074aef0ff51";
 
 	private static readonly Mermaid Exact = Make(HandDrawnDetail.Exact, SvgOutput.Stylesheet);
 

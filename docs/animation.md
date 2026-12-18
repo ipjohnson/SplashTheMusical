@@ -1807,6 +1807,9 @@ output plays the animation with CSS. `RenderedSvg` is a struct, so a diagram tha
   element's elements, by the element's id, or a run of elements no track touches, by the id `static:<n>`.
 - `Manifest`, a JSON document.
 
+The root of the base and of each layer has a `width` and `height` equal to its `viewBox`'s width and height, as every
+root of the attribute output has, so a player that paints in `viewBox` units over them draws at scale 1.
+
 `AnimatedSvg.WriteBundle` writes all three as one JSON document, the manifest with each layer's SVG inlined under
 `svgText`, for a host that gets one document over the wire.
 
@@ -1863,10 +1866,10 @@ the final state.
   ],
   "names": { "Client": "Client", "API": "Auth API", "e1": "POST /login" },
   "layers": [
-    { "id": "e1", "svg": "layer-0.svg", "path": "M164,34.5L200,34.5", "stroke": "#333333", "strokeWidth": 2 },
-    { "id": "e1", "svg": "layer-1.svg" },
-    { "id": "Client", "svg": "layer-2.svg" },
-    { "id": "API", "svg": "layer-3.svg" }
+    { "id": "e1", "index": 0, "svg": "layer-0.svg", "path": "M164,34.5L200,34.5", "stroke": "#333333", "strokeWidth": 2 },
+    { "id": "e1", "index": 1, "svg": "layer-1.svg" },
+    { "id": "Client", "index": 2, "svg": "layer-2.svg" },
+    { "id": "API", "index": 3, "svg": "layer-3.svg" }
   ],
   "tracks": [
     { "layer": "Client", "property": "opacity",
@@ -1891,6 +1894,9 @@ the final state.
   state overlay's id has the label of the element it is drawn on. A `static:<n>` id has no name.
 - `svg` names the base SVG, `base.svg`, and a layer's `svg` its file, `layer-<index>.svg`. In the bundle
   `AnimatedSvg.WriteBundle` writes, `svgText` holds each SVG's text in their place.
+- A layer's `index` is its position in `layers`, from 0. It is unique in the manifest, so a host addresses one layer by
+  it in both forms. A layer's `id` names its element and is not unique, because an element whose elements are apart in
+  the still has a layer per run.
 - Layers follow the order of their elements in the still SVG, so the base and the layers stacked in manifest order
   draw the still. An edge's path with its markers is one layer and its label another, both with the edge's id. A
   sequence message's layer, whose id is `msg:<n>`, holds its text, its line and its arrowhead. A `static:<n>` layer

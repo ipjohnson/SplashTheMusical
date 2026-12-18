@@ -217,7 +217,7 @@ The defaults below were read at `mermaid@12.3.0`. [upstream-map.md](upstream-map
 
 | Engine | Default for | Approach |
 |---|---|---|
-| `elk` | flowchart, class, state, ER, requirement, agentflow, usecase. The top-level `layout` default is `elk` | STM has no ELK engine of its own since 2026-12-14, when the owner decided to delete its port of ELK and ship 0.3.0-alpha with dagre for these types. A host gives an `IElkLayoutEngine`, such as ReindeerRenderingKernel's from ipjohnson/ReindeerRenderingKernal, and gets ELK's layouts. Without one, `elk` is laid out with the dagre port. [elk-layout.md](elk-layout.md) describes the seam and the glue. Open decision 8 records the decisions |
+| `elk` | flowchart, class, state, ER, requirement, agentflow, usecase. The top-level `layout` default is `elk` | STM has no ELK engine of its own since 2026-12-14, when the owner decided to delete its port of ELK and ship 0.3.0-alpha with dagre for these types. A host gives an `IElkLayoutEngine`, such as ReindeerRenderingKernel's from ipjohnson/ReindeerRenderingKernal, and gets ELK's layouts. Without one, `elk` is laid out with STM's own engine DeathRattleDazzle since 2026-12-17. [elk-layout.md](elk-layout.md) describes the seam and the glue. Open decision 8 records the decisions |
 | `dagre` | No type at default config. A diagram that sets `layout: dagre` gets it, and the `tiny` build falls back to it for `elk` | Port dagre to C#. Geometry parity depends on the same ranking, ordering and coordinate assignment |
 | `swimlane` | swimlane | Port mermaid's own lane layout and orthogonal router |
 | `cose-bilkent` | mindmap | Port with a fixed seed. Parity is topology, not position |
@@ -783,5 +783,10 @@ lists the files parallel types share.
    is ReindeerRenderingKernel, in ipjohnson/ReindeerRenderingKernal under ELK's licence. STM reaches an ELK engine only
    through `IElkLayoutEngine`, which a host gives it, and without one lays out `elk` with the dagre port. Every package
    STM publishes is MIT, and no file of this repository is under ELK's licence.
+
+   On 2026-12-17 the owner decided that `elk` without an `IElkLayoutEngine` is laid out with STM's own engine
+   DeathRattleDazzle in place of the dagre port: "I think dread is good enough to be used when layout: elk if the user
+   wants very close to elk they can use RRK". DeathRattleDazzle claims no parity with ELK. The conformance harness keeps
+   the dagre port for `elk` without an engine, so L3, L4 and `corpus/l4` measure the same ports as before.
 9. **Default look.** Ten types default to look `neo` and theme `redux-color` at 12.3.0. The roadmap puts `neo` in
    phase 7. Moving `neo` and `redux-color` into phase 1 would give those types default-config parity from the start.

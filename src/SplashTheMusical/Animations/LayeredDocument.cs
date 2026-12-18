@@ -379,6 +379,7 @@ internal sealed partial class LayeredDocument
 	{
 		json.WriteStartObject();
 		json.WriteString("id", part.Id);
+		json.WriteNumber("index", part.Index);
 		if (text is not null)
 		{
 			json.WriteString("svgText", text);

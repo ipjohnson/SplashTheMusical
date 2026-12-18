@@ -50,8 +50,9 @@ A mockup is drawn the same way, from `Mockup.Default.RenderSvg(source, new Rende
 | `Background` | `#ffffff` | The colour under the drawing, in any form CSS reads. `transparent` leaves the PNG transparent where nothing is drawn. |
 | `Fonts` | none | The bytes of the font files the text is drawn in, one file per face. |
 
-The size is the viewBox's, not the root's `width` and `height`, because some diagrams write a `height` that differs from
-their viewBox, as mermaid.js's sequence diagram does. Chromium in the oracle draws the same viewBox.
+The size is the viewBox's, not the root's `width` and `height`. The attribute output gives its root the viewBox's width
+and height, but the stylesheet output keeps mermaid.js's, whose sequence diagram writes a `height` that differs from its
+viewBox. Chromium in the oracle draws the same viewBox.
 
 `RasterImage.Png` throws `ArgumentException` when the SVG is not well-formed, when its root is not an `svg` of the SVG
 namespace, when it has no size, or when the PNG would have more than `RasterImage.MaxPixels` (64 megapixels). It throws
@@ -64,7 +65,7 @@ STM positions every line itself. Each `text` and `tspan` is drawn at the `x` and
 absolute position to the next is moved by its `text-anchor`. The text should be drawn in the font STM measured it with,
 which is Liberation Sans unless the host built its own `ITextMeasurer`.
 
-Liberation Sans is under the SIL Open Font License 1.1, and every package STM publishes is MIT. So the package ships no
+Liberation Sans is under the SIL Open Font License 1.1, and the raster package is MIT. So the package ships no
 font. The host gives the font files as bytes in `RasterOptions.Fonts`. A text takes the face nearest its `font-weight`,
 and bold text with only a regular face is emboldened by SkiaSharp. The `font-family` the SVG names is not matched against
 the given fonts, because the attribute output writes one family on every text. A character none of the given fonts has
@@ -147,3 +148,7 @@ at scale 1 in Liberation Sans, and scores it against Chromium's raster of the sa
 L4 (`tools/oracle/l4-page.mjs`). It writes `.artifacts/raster-package/scores/scores.txt` and, for each case, the two rasters
 side by side. A comma-separated list of case names, such as `flowchart/docs-flowchart-001,mockup/text`, replaces the
 default cases. The task fails no case. Its scores are a report, and no committed file holds them.
+
+`MockupPictureTests` holds the package's raster of every page of `corpus/mockup` to Chromium's picture of the same tree
+as an HTML page, with the same structural similarity ported to C#. It fails when a page scores worse than its committed
+score. [corpus/mockup/README.md](../corpus/mockup/README.md#pictures) describes the files and the task that writes them.

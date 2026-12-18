@@ -29,10 +29,18 @@ namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 /// border of the group's frame. An invisible edge is not drawn, so its route and its labels are not judged. A label the
 /// engine did not place is not judged.
 /// </para>
+/// <para>
+/// The marker rule is ours too. The caller draws a marker, such as an arrowhead, over the stretch of a trace that
+/// <see cref="DreadInput.EdgeSourceMarker"/> or <see cref="DreadInput.EdgeTargetMarker"/> gives back from that end.
+/// No label of the edge comes within <see cref="MarkerGap"/> of that stretch, and no label covers an end of its trace.
+/// </para>
 /// </remarks>
 internal sealed class DreadGate
 {
 	private const double Eps = 0.01;
+
+	/// <summary>The least room between a label and the marker at an end of its own edge's trace.</summary>
+	public const double MarkerGap = 2;
 
 	public int NodeOverlaps { get; private set; }
 
@@ -45,6 +53,12 @@ internal sealed class DreadGate
 	public int EndsOffBorder { get; private set; }
 
 	public int LabelHits { get; private set; }
+
+	/// <summary>
+	/// Labels that come within <see cref="MarkerGap"/> of the stretch of their own edge's trace that the marker at an end
+	/// covers, once for each label and end.
+	/// </summary>
+	public int LabelsOnMarkers { get; private set; }
 
 	/// <summary>Nodes that do not lie inside the frame of a group that holds them, or whose group has no frame.</summary>
 	public int NodesOutsideFrames { get; private set; }
@@ -71,13 +85,13 @@ internal sealed class DreadGate
 	public int EmptyFramesOffSize { get; private set; }
 
 	public bool Passes =>
-		NodeOverlaps + TracesThroughNodes + TracesOnOneLine + SlantedSegments + EndsOffBorder + LabelHits
+		NodeOverlaps + TracesThroughNodes + TracesOnOneLine + SlantedSegments + EndsOffBorder + LabelHits + LabelsOnMarkers
 		+ NodesOutsideFrames + ForeignNodesInFrames + FrameOverlaps + CrowdedFrames + TracesThroughFrames + EmptyFramesOffSize == 0;
 
 	/// <summary>Each fault the gate found, by its name and count, for a check's message.</summary>
 	public override string ToString() =>
 		$"node overlaps {NodeOverlaps}, traces through nodes {TracesThroughNodes}, traces on one line {TracesOnOneLine}, "
-		+ $"slanted segments {SlantedSegments}, ends off border {EndsOffBorder}, label hits {LabelHits}, "
+		+ $"slanted segments {SlantedSegments}, ends off border {EndsOffBorder}, label hits {LabelHits}, labels on markers {LabelsOnMarkers}, "
 		+ $"nodes outside frames {NodesOutsideFrames}, foreign nodes in frames {ForeignNodesInFrames}, frame overlaps {FrameOverlaps}, "
 		+ $"crowded frames {CrowdedFrames}, traces through frames {TracesThroughFrames}, empty frames off size {EmptyFramesOffSize}";
 
@@ -197,6 +211,19 @@ internal sealed class DreadGate
 				if (segment.Edge != edge && Hits(segment, x, y, width, height))
 				{
 					gate.LabelHits++;
+				}
+			}
+
+			foreach (var atTarget in new[] { false, true })
+			{
+				var marker = atTarget ? input.EdgeTargetMarker[edge] : input.EdgeSourceMarker[edge];
+				foreach (var piece in Stretch(result, edge, atTarget, marker))
+				{
+					if (Hits(piece, x, y, width + 2 * MarkerGap, height + 2 * MarkerGap))
+					{
+						gate.LabelsOnMarkers++;
+						break;
+					}
 				}
 			}
 		}
@@ -369,6 +396,38 @@ internal sealed class DreadGate
 		var dy = Math.Abs(py - y);
 		var inside = dx <= width / 2 + Eps && dy <= height / 2 + Eps;
 		return inside && (Math.Abs(dx - width / 2) < Eps || Math.Abs(dy - height / 2) < Eps);
+	}
+
+	/// <summary>
+	/// The pieces of edge <paramref name="e"/>'s trace within <paramref name="length"/> of its end at the target or at
+	/// the source, from that end, which is a piece of no length when <paramref name="length"/> is 0.
+	/// </summary>
+	private static List<Segment> Stretch(DreadResult result, int e, bool atTarget, double length)
+	{
+		var pieces = new List<Segment>();
+		var count = result.RouteLength[e];
+		var left = length;
+		for (var k = 0; k + 1 < count; k++)
+		{
+			var i = atTarget ? count - 1 - k : k;
+			var j = atTarget ? i - 1 : i + 1;
+			var ax = result.PointX(e, i);
+			var ay = result.PointY(e, i);
+			var bx = result.PointX(e, j);
+			var by = result.PointY(e, j);
+			var span = Math.Sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
+			if (span >= left)
+			{
+				var f = span > 0 ? left / span : 0;
+				pieces.Add(new Segment(ax, ay, ax + (bx - ax) * f, ay + (by - ay) * f, e, -1));
+				break;
+			}
+
+			pieces.Add(new Segment(ax, ay, bx, by, e, -1));
+			left -= span;
+		}
+
+		return pieces;
 	}
 
 	/// <summary>Whether the segment passes through the inside of the box.</summary>

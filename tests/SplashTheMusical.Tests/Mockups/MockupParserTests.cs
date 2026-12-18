@@ -104,6 +104,22 @@ public class MockupParserTests
 	}
 
 	[VerifyTest]
+	public void ATextThatYamlNeedsQuotedIsReadWhenItIsQuoted()
+	{
+		var document = Parse("""
+			mockup
+			body:
+			  - p: "Due: tomorrow"
+			  - p: "[x] done"
+			  - p: '"Hi" she said'
+			  - p: "Note #1"
+			  - p: a:b
+			""");
+
+		document.Body.Select(e => e.Text).Should().Equal(["Due: tomorrow", "[x] done", "\"Hi\" she said", "Note #1", "a:b"]);
+	}
+
+	[VerifyTest]
 	public void StatesAreNamedAndAnElementNamesTheOnesItIsDrawnIn()
 	{
 		var document = Parse("""
@@ -145,7 +161,16 @@ public class MockupParserTests
 	[Row("mockup\nbody:\n  - p#a: x\n  - p#a: y\n", 4, 6, "DuplicateId", "The id 'a' is used twice. An id names one element, so use a class for several.")]
 	[Row("mockup\nbody:\n  - div.a#b: x\n", 3, 10, "InvalidElement", null)]
 	[Row("mockup\nbody:\n  - hr: x\n", 3, 9, "InvalidElement", "'hr' holds no text and no children.")]
-	[Row("mockup\nbody:\n  - table:\n", 3, 5, "NotBuilt", null)]
+	[Row("mockup\nbody:\n  - td: x\n", 3, 5, "InvalidElement", "A 'td' is a cell of a row, and its parent is the canvas. Put it under a row, such as '- tr:' with '- td: Plan' under it.")]
+	[Row("mockup\nbody:\n  - table:\n      - th: x\n", 4, 9, "InvalidElement", "A 'th' is a cell of a row, and its parent is 'table'. Put it under a row, such as '- tr:' with '- th: Plan' under it.")]
+	[Row("mockup\nbody:\n  - div:\n      - tr:\n", 4, 9, "InvalidElement", "A 'tr' is a row of a table, and its parent is 'div'. Put it under a table, such as '- table:' with '- tr:' under it.")]
+	[Row("mockup\nbody:\n  - table:\n      - div: x\n", 4, 9, "InvalidElement", "A table holds only 'tr' rows, and 'div' is not one. Put it in a cell, such as '- tr:' with '- td:' under it and the 'div' under that.")]
+	[Row("mockup\nbody:\n  - table:\n      - tr:\n          - p: x\n", 5, 13, "InvalidElement", "A row holds only 'th' and 'td' cells, and 'p' is not one. Put it in a cell, such as '- td:' with the 'p' under it.")]
+	[Row("mockup\nbody:\n  - table: Plans\n", 3, 5, "InvalidElement", "A 'table' holds no text. Put the text in a cell, such as '- td: Plans'.")]
+	[Row("mockup\nbody:\n  - table:\n      - tr:\n          - td: { text: x, rowspan: 2 }\n", 5, 28, "UnknownAttribute", "'rowspan' is not supported. A cell spans one row, so write a cell in each row it would span, and leave the ones under the first empty.")]
+	[Row("mockup\nbody:\n  - table:\n      - tr:\n          - td: { text: x, colspan: 0 }\n", 5, 37, "InvalidValue", "'colspan' is a whole number of columns from 1 to 1000, such as 'colspan: 2'.")]
+	[Row("mockup\nbody:\n  - p: { text: x, colspan: 2 }\n", 3, 19, "InvalidElement", "'colspan' is an attribute of th and td, and not of 'p'.")]
+	[Row("mockup\nstyle: |\n  table { border-collapse: collapse }\nbody:\n  - p: x\n", 3, 11, "UnknownProperty", "'border-collapse' is not supported. A cell's borders are drawn as written with no space between cells, so a ruled table is a bottom border on each cell, such as 'td { border-bottom: 1px solid #ccc }'.")]
 	[Row("mockup\nbody:\n  - input: Name\n", 3, 12, "InvalidElement", "'input' holds no text and no children. It shows its value or its placeholder, such as '- input: { placeholder: Name }'.")]
 	[Row("mockup\nbody:\n  - img:\n      - p: x\n", 4, 7, "InvalidElement", "'img' holds no text and no children. It shows its alt, such as '- img: { alt: Logo }'.")]
 	[Row("mockup\nbody:\n  - select: { text: x }\n", 3, 15, "InvalidElement", "'select' holds no text and no children. It shows its value or its placeholder, such as '- select: { placeholder: Name }'.")]
@@ -160,7 +185,7 @@ public class MockupParserTests
 	[Row("mockup\nbody:\n  - icon:\n", 3, 5, "InvalidElement", "An icon needs its name, such as '- icon: search' or '- icon: { name: search }'.")]
 	[Row("mockup\nbody:\n  - icon: { class: big }\n", 3, 5, "InvalidElement", null)]
 	[Row("mockup\nstyle: |\n  input[type=email] { color: red }\nbody:\n  - p: x\n", 3, 3, "UnknownSelector", "'[type=email]' is not supported. An attribute selector is [type=text], [type=checkbox], [type=radio] or [checked].")]
-	[Row("mockup\nbody:\n  - li: x\n", 3, 5, "NotBuilt", "The tag 'li' is not built yet. This version draws div, p, h1, h2, h3, h4, h5, h6, button, input, select, textarea, img, icon, hr, header, nav, main, section, aside, footer, article, label, span, a, strong, em and small.")]
+	[Row("mockup\nbody:\n  - li: x\n", 3, 5, "NotBuilt", "The tag 'li' is not built yet. This version draws div, p, h1, h2, h3, h4, h5, h6, button, input, select, textarea, img, icon, hr, table, tr, th, td, header, nav, main, section, aside, footer, article, label, span, a, strong, em and small.")]
 	[Row("mockup\nbody:\n  - PlanCard: x\n", 3, 5, "NotBuilt", "'PlanCard' is a component's name, and components are not built yet.")]
 	[Row("mockup\ncomponents: {}\nbody:\n  - p: x\n", 2, 1, "NotBuilt", null)]
 	[Row("mockup\nstates: [A, B]\nbody:\n  - p: { text: x, in: C }\n", 4, 23, "UnknownState", "'C' is not a state. The states are A and B.")]
@@ -176,10 +201,20 @@ public class MockupParserTests
 	[Row("mockup\nstyle: \".a { float: left }\"\nbody:\n  - p: x\n", 2, 14, "UnknownProperty", "'float' is not supported. A box is a flex container: use flex-direction: row and justify-content.")]
 	[Row("mockup\nstyle: |\n  @media print { .a { color: red } }\nbody:\n  - p: x\n", 3, 3, "UnknownSelector", null)]
 	[Row("mockup\nstyle: |\n  .a { color: red !important }\nbody:\n  - p: x\n", 3, 15, "InvalidValue", null)]
-	[Row("mockup\nstyle: |\n  .a { vertical-align: top }\nbody:\n  - p: x\n", 3, 8, "NotBuilt", "'vertical-align' is not built yet.")]
+	[Row("mockup\nstyle: |\n  .a { vertical-align: baseline }\nbody:\n  - p: x\n", 3, 8, "InvalidValue", "'vertical-align: baseline' is not supported. vertical-align is top, middle or bottom, and places what a cell holds in its row.")]
+	[Row("mockup\nstyle: |\n  .a { table-layout: fit }\nbody:\n  - p: x\n", 3, 8, "InvalidValue", "'table-layout: fit' is not supported. table-layout is auto or fixed.")]
 	[Row("mockup\nstyle: |\n  .a { position: fixed }\nbody:\n  - p: x\n", 3, 8, "InvalidValue", "'position: fixed' is not supported. position is static, relative or absolute. fixed and sticky are not supported.")]
 	[Row("mockup\nbody:\n  - p: { text: x, style: \"width: 2em\" }\n", 3, 27, "InvalidValue", null)]
 	[Row("mockup\nbody:\n  - p: [unclosed\n", 3, 0, "Yaml", null)]
+	[Row("mockup\nbody:\n  - p: Due: tomorrow\n", 3, 8, "Yaml", "The text 'Due: tomorrow' has ': ' in it, which YAML reads as a key and its value, so it needs quotes. Write \"Due: tomorrow\".")]
+	[Row("mockup\nbody:\n  - p:\n      text: Ends:\n  - p: x\n", 4, 13, "Yaml", "The text 'Ends:' ends in ':', which YAML reads as a key, so it needs quotes. Write \"Ends:\".")]
+	[Row("mockup\nbody:\n  - div:\n      - label.done: [x] done  # a comment\n", 4, 21, "Yaml", "The text '[x] done' starts with '[', which YAML reads as the start of a list, so it needs quotes. Write \"[x] done\".")]
+	[Row("mockup\nbody:\n  - p: - one\n", 3, 8, "Yaml", "The text '- one' starts with '- ', which YAML reads as a list's item, so it needs quotes. Write \"- one\".")]
+	[Row("mockup\nbody:\n  - p: *bold*\n", 3, 8, "Yaml", "The text '*bold*' starts with '*', which YAML reads as an alias, so it needs quotes. Write \"*bold*\".")]
+	[Row("mockup\nbody:\n  - p: @mention\n", 3, 8, "Yaml", "The text '@mention' starts with '@', which YAML keeps for itself, so it needs quotes. Write \"@mention\".")]
+	[Row("mockup\nbody:\n  - p: | piped\n", 3, 8, "Yaml", "The text '| piped' starts with '|', which YAML reads as the start of a block of text, so it needs quotes. Write \"| piped\".")]
+	[Row("mockup\nbody:\n  - p: \"Hi\" she said\n", 3, 8, "Yaml", "The text '\"Hi\" she said' starts with a quote, which YAML reads as the start of a quoted text, so it needs quotes. Write '\"Hi\" she said'.")]
+	[Row("mockup\nbody:\n  - p: { text: x\n", 3, 0, "Yaml", "The flow collection has no closing '}'.")]
 	[Row("mockup\n", 2, 1, "Yaml", "A mockup needs the key 'body' with its elements.")]
 	public void AProblemHasItsPlaceItsCodeAndWhatToWrite(string source, int line, int column, string code, string? message)
 	{
@@ -203,7 +238,7 @@ public class MockupParserTests
 	{
 		Mockup.Default.TryParse("mockup\nstyle: |\n  .a { colour: red; float: left }\nbody:\n  - detials: x\n  - p: { colspan: 2 }\n", out _, out var diagnostics);
 
-		diagnostics.Select(d => (d.Line, d.Column, d.Code)).Should().Equal([(3, 8, "UnknownProperty"), (3, 21, "UnknownProperty"), (5, 5, "UnknownTag"), (6, 10, "NotBuilt")]);
+		diagnostics.Select(d => (d.Line, d.Column, d.Code)).Should().Equal([(3, 8, "UnknownProperty"), (3, 21, "UnknownProperty"), (5, 5, "UnknownTag"), (6, 10, "InvalidElement")]);
 	}
 
 	[VerifyTest]

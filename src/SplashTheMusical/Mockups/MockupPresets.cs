@@ -30,6 +30,7 @@ internal static class MockupPresets
 		input[type=checkbox], input[type=radio] { width: 16px; height: 16px; flex: none }
 		img { width: 160px; height: 120px; min-width: 0; min-height: 0 }
 		icon { width: 20px; height: 20px; flex: none }
+		th { font-weight: bold }
 		""";
 
 	internal const string WireframeText = """
@@ -43,6 +44,8 @@ internal static class MockupPresets
 		input[type=radio] { border-radius: 50% }
 		input[checked] { background: var(--accent); border-color: var(--accent); color: var(--on-accent) }
 		img { border: 1px solid var(--border); background: var(--surface); color: var(--muted) }
+		th, td { padding: 6px 8px; border-bottom: 1px solid var(--border) }
+		th { background: var(--surface) }
 		.row { flex-direction: row; align-items: center; gap: 8px }
 		.grow, .spacer { flex: 1 }
 		.window { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); overflow: hidden }
@@ -88,6 +91,8 @@ internal static class MockupPresets
 		input[type=radio] { border-radius: 50% }
 		input[checked] { background: var(--accent); border-color: var(--accent); color: var(--on-accent) }
 		img { border-radius: var(--radius); background: var(--surface); color: var(--muted) }
+		th, td { padding: 10px 12px; border-bottom: 1px solid var(--border) }
+		th { color: var(--muted) }
 		.row { flex-direction: row; align-items: center; gap: 12px }
 		.grow, .spacer { flex: 1 }
 		.window { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); box-shadow: 0 2px rgba(0, 0, 0, 0.08); overflow: hidden }

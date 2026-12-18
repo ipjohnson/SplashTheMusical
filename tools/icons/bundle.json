@@ -1,0 +1,68 @@
+{
+  "packs": [
+    {
+      "name": "MaterialSymbols",
+      "set": "material-symbols",
+      "prefixes": ["material-symbols"],
+      "ranked": {
+        "file": "material-symbols-rank.txt",
+        "top": 600,
+        "suffixes": ["", "-outline"]
+      }
+    },
+    {
+      "name": "Logos",
+      "set": "logos",
+      "prefixes": ["logos"],
+      "startsWith": ["aws", "azure", "docker", "google-cloud", "kubernetes", "microsoft-azure", "terraform"],
+      "exclude": ["google-cloud-functions"]
+    },
+    {
+      "name": "FontAwesomeSolid",
+      "set": "fa7-solid",
+      "prefixes": ["fa", "fas"],
+      "categories": [
+        "Alert",
+        "Arrows",
+        "Audio & Video",
+        "Buildings",
+        "Business",
+        "Chat",
+        "Code",
+        "Communication",
+        "Computers",
+        "Date & Time",
+        "Design",
+        "Editors",
+        "Files",
+        "Images",
+        "Interfaces",
+        "Logistics",
+        "Payments & Shopping",
+        "Science",
+        "Security",
+        "Shapes",
+        "Spinners",
+        "Status",
+        "Toggle",
+        "Users & People",
+        "Writing"
+      ],
+      "names": [
+        "ban", "bell", "book", "camera-retro", "car", "check", "circle", "cloud", "code", "coffee", "cogs", "database",
+        "film", "gear", "gears", "heart", "house", "magnifying-glass", "server", "spinner", "star", "user", "users", "wrench"
+      ]
+    },
+    {
+      "name": "FontAwesomeBrands",
+      "set": "fa7-brands",
+      "prefixes": ["fab"],
+      "names": [
+        "android", "angular", "apple", "aws", "bitbucket", "confluence", "creative-commons", "discord", "docker",
+        "facebook", "figma", "git-alt", "github", "gitlab", "google", "instagram", "java", "jira", "js", "linkedin",
+        "linux", "microsoft", "node-js", "npm", "python", "react", "reddit", "slack", "stack-overflow", "twitter",
+        "vuejs", "windows", "x-twitter", "youtube"
+      ]
+    }
+  ]
+}

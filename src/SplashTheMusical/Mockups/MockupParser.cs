@@ -27,7 +27,7 @@ internal ref struct MockupParser
 
 	private static string[] BuildBuilt() =>
 	[
-		"div", "p", "h1", "h2", "h3", "h4", "h5", "h6", "button", "input", "select", "textarea", "img", "icon", "hr",
+		"div", "p", "h1", "h2", "h3", "h4", "h5", "h6", "button", "input", "select", "textarea", "img", "icon", "hr", "table", "tr", "th", "td",
 		"header", "nav", "main", "section", "aside", "footer", "article", "label", "span", "a", "strong", "em", "small",
 	];
 
@@ -37,6 +37,9 @@ internal ref struct MockupParser
 	[
 		"text", "children", "style", "class", "in", "each", "if", "slot", "colspan", "value", "placeholder", "type", "checked", "name", "alt",
 	];
+
+	/// <summary>The most columns a cell spans, as HTML's <c>colspan</c> has it.</summary>
+	private const int MaxColumnSpan = 1000;
 
 	private readonly ReadOnlySpan<char> _source;
 	private readonly MockupParseContext _context;
@@ -75,7 +78,14 @@ internal ref struct MockupParser
 		var value = YamlReader.Read(_source[yamlStart..], problems, _context.Limits, line + 1, 1, _context.Checkpoint, _spans, plainText: true);
 		foreach (var problem in problems)
 		{
-			_context.Add(problem with { Code = MockupProblems.Yaml });
+			if (Unquoted(problem) is { } unquoted)
+			{
+				_context.Add(unquoted);
+			}
+			else
+			{
+				_context.Add(problem with { Code = MockupProblems.Yaml });
+			}
 		}
 
 		if (value is null)
@@ -139,6 +149,7 @@ internal ref struct MockupParser
 			Fail(MockupProblems.Yaml, "A mockup needs the key 'body' with its elements.", line + 1, 1);
 		}
 
+		CheckTables(document.Body, null);
 		ResolveStates(document);
 		foreach (var diagnostic in _context.Diagnostics)
 		{
@@ -259,6 +270,43 @@ internal ref struct MockupParser
 			CheckStateClasses(not, document, rule, states);
 		}
 	}
+
+	/// <summary>
+	/// Refuses a <c>tr</c> outside a <c>table</c>, a cell outside a <c>tr</c>, and anything else under either, as an HTML
+	/// parser would move it out of the table.
+	/// </summary>
+	private void CheckTables(List<MockupElement> elements, MockupElement? parent)
+	{
+		foreach (var element in elements)
+		{
+			var tag = element.Tag;
+			if (tag == "tr" && parent?.Tag != "table")
+			{
+				Fail(MockupProblems.InvalidElement, $"A 'tr' is a row of a table, and its parent is {Parent(parent)}. Put it under a table, such as '- table:' with '- tr:' under it.", element.Line, element.Column);
+			}
+			else if (tag is "th" or "td" && parent?.Tag != "tr")
+			{
+				Fail(MockupProblems.InvalidElement, $"A '{tag}' is a cell of a row, and its parent is {Parent(parent)}. Put it under a row, such as '- tr:' with '- {tag}: Plan' under it.", element.Line, element.Column);
+			}
+			else if (parent?.Tag == "table" && tag != "tr")
+			{
+				Fail(MockupProblems.InvalidElement, $"A table holds only 'tr' rows, and '{tag}' is not one. Put it in a cell, such as '- tr:' with '- td:' under it and the '{tag}' under that.", element.Line, element.Column);
+			}
+			else if (parent?.Tag == "tr" && tag is not ("th" or "td"))
+			{
+				Fail(MockupProblems.InvalidElement, $"A row holds only 'th' and 'td' cells, and '{tag}' is not one. Put it in a cell, such as '- td:' with the '{tag}' under it.", element.Line, element.Column);
+			}
+
+			if (tag is "table" or "tr" && element.Text is not null)
+			{
+				Fail(MockupProblems.InvalidElement, $"A '{tag}' holds no text. Put the text in a cell, such as '- td: {element.Text}'.", element.Line, element.Column);
+			}
+
+			CheckTables(element.Children, element);
+		}
+	}
+
+	private static string Parent(MockupElement? parent) => parent is null ? "the canvas" : $"'{parent.Tag}'";
 
 	private void ReadPreset(MermaidValue entry, YamlSpan span, MockupDocument document)
 	{
@@ -433,6 +481,7 @@ internal ref struct MockupParser
 				case "type" or "checked" when element.Tag != "input":
 				case "name" when element.Tag != "icon":
 				case "alt" when element.Tag != "img":
+				case "colspan" when element.Tag is not ("th" or "td"):
 					Fail(MockupProblems.InvalidElement, $"'{name}' is an attribute of {AttributeOwners(name)}, and not of '{element.Tag}'.", keySpan.Line, keySpan.Column);
 					break;
 				case "value":
@@ -478,6 +527,23 @@ internal ref struct MockupParser
 					}
 
 					break;
+				case "colspan":
+					if (Text(value, name, valueSpan) is { } span)
+					{
+						if (int.TryParse(span, NumberStyles.None, CultureInfo.InvariantCulture, out var columns) && columns is >= 1 and <= MaxColumnSpan)
+						{
+							element.ColumnSpan = columns;
+						}
+						else
+						{
+							Fail(MockupProblems.InvalidValue, $"'colspan' is a whole number of columns from 1 to {MaxColumnSpan}, such as 'colspan: 2'.", valueSpan.Line, valueSpan.Column);
+						}
+					}
+
+					break;
+				case "rowspan":
+					Fail(MockupProblems.UnknownAttribute, "'rowspan' is not supported. A cell spans one row, so write a cell in each row it would span, and leave the ones under the first empty.", keySpan.Line, keySpan.Column);
+					break;
 				case "text":
 					element.Text = Text(value, name, valueSpan);
 					break;
@@ -520,7 +586,7 @@ internal ref struct MockupParser
 				default:
 					if (Array.IndexOf(Attributes, name) >= 0)
 					{
-						Fail(MockupProblems.NotBuilt, $"The attribute '{name}' is not built yet. This version reads text, children, style, class, in, value, placeholder, type, checked, name and alt.", keySpan.Line, keySpan.Column);
+						Fail(MockupProblems.NotBuilt, $"The attribute '{name}' is not built yet. This version reads text, children, style, class, in, colspan, value, placeholder, type, checked, name and alt.", keySpan.Line, keySpan.Column);
 					}
 					else
 					{
@@ -552,6 +618,7 @@ internal ref struct MockupParser
 		"value" or "placeholder" => "input, select and textarea",
 		"type" or "checked" => "input",
 		"name" => "icon",
+		"colspan" => "th and td",
 		_ => "img",
 	};
 
@@ -616,6 +683,145 @@ internal ref struct MockupParser
 		}
 
 		return element;
+	}
+
+	/// <summary>
+	/// The problem of a text that YAML needs quoted, in place of the reader's own words when the reader's problem is in
+	/// a value written after a key on its line: a text with <c>: </c> in it or that ends in <c>:</c>, and one that starts
+	/// with a character YAML reads as syntax. It says what to write, or it is <c>null</c> for any other problem.
+	/// </summary>
+	private readonly MermaidDiagnostic? Unquoted(MermaidDiagnostic problem)
+	{
+		var lineStart = OffsetOf(problem.Line, 1);
+		var rest = _source[lineStart..];
+		var lineEnd = rest.IndexOf('\n');
+		var line = (lineEnd < 0 ? rest : rest[..lineEnd]).TrimEnd();
+		var at = 0;
+		while (true)
+		{
+			while (at < line.Length && line[at] == ' ')
+			{
+				at++;
+			}
+
+			if (at + 1 < line.Length && line[at] == '-' && line[at + 1] == ' ')
+			{
+				at += 2;
+				continue;
+			}
+
+			break;
+		}
+
+		var colon = at;
+		while (colon < line.Length && line[colon] != ' ' && !(line[colon] == ':' && (colon + 1 == line.Length || line[colon + 1] == ' ')))
+		{
+			colon++;
+		}
+
+		if (colon == at || colon >= line.Length || line[colon] != ':')
+		{
+			return null;
+		}
+
+		var start = colon + 1;
+		while (start < line.Length && line[start] == ' ')
+		{
+			start++;
+		}
+
+		var value = line[start..];
+		var comment = value.IndexOf(" #", StringComparison.Ordinal);
+		value = (comment < 0 ? value : value[..comment]).TrimEnd();
+		if (value.Length == 0 || problem.Column < start + 1)
+		{
+			return null;
+		}
+
+		var text = value.ToString();
+		var reason = UnquotedReason(value);
+		return reason is null
+			? null
+			: MockupProblems.Error(MockupProblems.Yaml, $"The text '{text}' {reason}, so it needs quotes. Write {Quoted(text)}.", problem.Line, start + 1);
+	}
+
+	/// <summary>Why YAML does not read <paramref name="value"/> as a plain text, or <c>null</c> when it may be what it looks like.</summary>
+	private static string? UnquotedReason(ReadOnlySpan<char> value)
+	{
+		var first = value[0];
+		switch (first)
+		{
+			case '"' or '\'':
+				var close = value[1..].IndexOf(first);
+				return close >= 0 && close + 2 == value.Length ? null : "starts with a quote, which YAML reads as the start of a quoted text";
+			case '[' or '{':
+				return Closes(value) ? null : $"starts with '{first}', which YAML reads as the start of a {(first == '[' ? "list" : "mapping")}";
+			case '|' or '>':
+				var header = 1;
+				while (header < value.Length && (value[header] is '+' or '-' || char.IsAsciiDigit(value[header])))
+				{
+					header++;
+				}
+
+				return header == value.Length ? null : $"starts with '{first}', which YAML reads as the start of a block of text";
+			case '*' or '&' or '!':
+				return $"starts with '{first}', which YAML reads as {(first == '*' ? "an alias" : first == '&' ? "an anchor" : "a tag")}";
+			case '%' or '@' or '`' or ']' or '}':
+				return $"starts with '{first}', which YAML keeps for itself";
+			case '-' or '?' when value.Length == 1 || value[1] == ' ':
+				return $"starts with '{first} ', which YAML reads as {(first == '-' ? "a list's item" : "a key")}";
+		}
+
+		if (value[^1] == ':')
+		{
+			return "ends in ':', which YAML reads as a key";
+		}
+
+		return value.IndexOf(": ", StringComparison.Ordinal) >= 0 ? "has ': ' in it, which YAML reads as a key and its value" : null;
+	}
+
+	/// <summary>Whether a value that opens a flow collection closes it at its end, so that it is the collection it looks like.</summary>
+	private static bool Closes(ReadOnlySpan<char> value)
+	{
+		var depth = 0;
+		char quote = default;
+		for (var i = 0; i < value.Length; i++)
+		{
+			var c = value[i];
+			if (quote != default)
+			{
+				quote = c == quote ? default : quote;
+				continue;
+			}
+
+			if (c is '"' or '\'')
+			{
+				quote = c;
+			}
+			else if (c is '[' or '{')
+			{
+				depth++;
+			}
+			else if (c is ']' or '}' && --depth == 0)
+			{
+				return i == value.Length - 1;
+			}
+		}
+
+		return true;
+	}
+
+	/// <summary>A text in the quotes that keep it as it is: double quotes, or single quotes around a text with a double quote.</summary>
+	private static string Quoted(string text)
+	{
+		if (!text.Contains('"', StringComparison.Ordinal))
+		{
+			return $"\"{text}\"";
+		}
+
+		return !text.Contains('\'', StringComparison.Ordinal)
+			? $"'{text}'"
+			: $"\"{text.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal)}\"";
 	}
 
 	/// <summary>The text of a scalar value, or <c>null</c> with a problem.</summary>

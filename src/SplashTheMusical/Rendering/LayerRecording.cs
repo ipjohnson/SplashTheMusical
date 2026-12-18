@@ -287,7 +287,7 @@ internal sealed class LayerRecording
 	{
 		var x = Number(resolved, "x") ?? 0;
 		var y = Number(resolved, "y") ?? 0;
-		if (ViewBoxOf(resolved) is not var (left, top, boxWidth, boxHeight) || boxWidth <= 0 || boxHeight <= 0
+		if (resolved.ViewBox() is not var (left, top, boxWidth, boxHeight) || boxWidth <= 0 || boxHeight <= 0
 			|| Number(resolved, "width") is not { } width || Number(resolved, "height") is not { } height)
 		{
 			return Affine.Translate(x, y);
@@ -309,7 +309,7 @@ internal sealed class LayerRecording
 
 	private static (double, double, double, double) RootBox(ResolvedAttributes resolved)
 	{
-		if (ViewBoxOf(resolved) is { } viewBox)
+		if (resolved.ViewBox() is { } viewBox)
 		{
 			return viewBox;
 		}
@@ -317,37 +317,6 @@ internal sealed class LayerRecording
 		var width = resolved.TryGet("width", out var w) && double.TryParse(w, System.Globalization.CultureInfo.InvariantCulture, out var wv) ? wv : 0;
 		var height = resolved.TryGet("height", out var h) && double.TryParse(h, System.Globalization.CultureInfo.InvariantCulture, out var hv) ? hv : 0;
 		return (0, 0, width, height);
-	}
-
-	private static (double, double, double, double)? ViewBoxOf(ResolvedAttributes resolved)
-	{
-		Span<double> numbers = stackalloc double[4];
-		if (resolved.TryGet("viewBox", out var box))
-		{
-			var at = 0;
-			var count = 0;
-			while (count < 4)
-			{
-				while (at < box.Length && (char.IsWhiteSpace(box[at]) || box[at] == ','))
-				{
-					at++;
-				}
-
-				if (!Affine.TryNumber(box, ref at, out numbers[count]))
-				{
-					break;
-				}
-
-				count++;
-			}
-
-			if (count == 4)
-			{
-				return (numbers[0], numbers[1], numbers[2], numbers[3]);
-			}
-		}
-
-		return null;
 	}
 
 	private void Grow(int depth)

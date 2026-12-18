@@ -26,6 +26,14 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// the research code's coordinates bit for bit.
 /// </para>
 /// <para>
+/// A centre label sits on the last stretch of its trace, before the child. Its far side keeps
+/// <see cref="DreadRoutes.LabelLift"/> beyond the marker at the child's end, and its zone between the levels is deep
+/// enough that its near side keeps a label lift beyond the marker at the parent's end too, so a label never covers or
+/// touches an arrowhead. The caller gives each end's marker length in <see cref="DreadInput.EdgeSourceMarker"/> and
+/// <see cref="DreadInput.EdgeTargetMarker"/>. We chose that over a label in the middle of its trace because the label
+/// stays beside the node it leads to, and moves no further than the marker needs. The rule is our own.
+/// </para>
+/// <para>
 /// Flow coordinates are used inside: c runs across the flow and t along it. Breadth and depth are a node's extents on
 /// them. Each component is laid out top to bottom with its root first, and an inward component is then turned over.
 /// </para>
@@ -36,6 +44,8 @@ internal sealed class DreadTree
 	private double[] _depth = [];
 	private double[] _labelBreadth = [];
 	private double[] _labelDepth = [];
+	private double[] _nearMarker = [];
+	private double[] _farMarker = [];
 	private double[] _effective = [];
 	private double[] _rel = [];
 	private double[] _offset = [];
@@ -65,6 +75,9 @@ internal sealed class DreadTree
 	private double[] _labelZone = [];
 	private double[] _levelStart = [];
 
+	/// <summary>The room a label's zone keeps beyond the label's depth and the marker at the child's end.</summary>
+	private const double LabelRoom = 8;
+
 	/// <summary>The height of the stack of <see cref="Place"/>.</summary>
 	private int _top;
 
@@ -81,6 +94,7 @@ internal sealed class DreadTree
 		get
 		{
 			long size = _breadth.Length + _depth.Length + _labelBreadth.Length + _labelDepth.Length + _effective.Length;
+			size += _nearMarker.Length + _farMarker.Length;
 			size += _rel.Length + _offset.Length + _c.Length + _t.Length + _port.Length + _labelAt.Length;
 			size += _points.Length + _pointCount.Length + _labelled.Length + _size.Length + _level.Length;
 			size += _height.Length + _track.Length + _kids.Length + _key.Length + _first.Length + _roots.Length;
@@ -130,7 +144,17 @@ internal sealed class DreadTree
 			_depth[i] = horizontal ? input.NodeWidth[i] : input.NodeHeight[i];
 			_labelBreadth[i] = 0;
 			_labelDepth[i] = 0;
+			_nearMarker[i] = 0;
+			_farMarker[i] = 0;
 			var parentEdge = forest.ParentEdge[i];
+			if (parentEdge >= 0)
+			{
+				// An edge of an inward tree enters the parent, so its source is the child.
+				var inward = input.EdgeTarget[parentEdge] != i;
+				_nearMarker[i] = inward ? input.EdgeSourceMarker[parentEdge] : input.EdgeTargetMarker[parentEdge];
+				_farMarker[i] = inward ? input.EdgeTargetMarker[parentEdge] : input.EdgeSourceMarker[parentEdge];
+			}
+
 			if (parentEdge >= 0 && input.LabelShown[parentEdge * DreadInput.LabelSlots + DreadInput.CentreLabel])
 			{
 				var label = parentEdge * DreadInput.LabelSlots + DreadInput.CentreLabel;
@@ -187,10 +211,6 @@ internal sealed class DreadTree
 				check.Tick();
 				var v = _members[i];
 				_levelDepth[_level[v]] = Math.Max(_levelDepth[_level[v]], _depth[v]);
-				if (_labelDepth[v] > 0)
-				{
-					_labelZone[_level[v] - 1] = Math.Max(_labelZone[_level[v] - 1], _labelDepth[v] + 8);
-				}
 			}
 
 			for (var i = 0; i < count; i++)
@@ -237,6 +257,19 @@ internal sealed class DreadTree
 				_tracks[_level[v]] = Math.Max(_tracks[_level[v]], needed);
 			}
 
+			for (var i = 0; i < count; i++)
+			{
+				check.Tick();
+				var v = _members[i];
+				if (_labelDepth[v] > 0)
+				{
+					var l = _level[v] - 1;
+					var gap = rankGap + Math.Max(_tracks[l] - 1, 0) * pitch;
+					var zone = _labelDepth[v] + _nearMarker[v] + Math.Max(LabelRoom, 2 * DreadRoutes.LabelLift + _farMarker[v] - gap);
+					_labelZone[l] = Math.Max(_labelZone[l], zone);
+				}
+			}
+
 			for (var l = 1; l < levels; l++)
 			{
 				_levelStart[l] = _levelStart[l - 1] + _levelDepth[l - 1] + rankGap + Math.Max(_tracks[l - 1] - 1, 0) * pitch + _labelZone[l - 1];
@@ -277,7 +310,7 @@ internal sealed class DreadTree
 				if (_labelDepth[v] > 0)
 				{
 					_labelled[v] = true;
-					_labelAt[v] = _levelStart[_level[v]] - 10 - _labelDepth[v] / 2;
+					_labelAt[v] = _levelStart[_level[v]] - DreadRoutes.LabelLift - _nearMarker[v] - _labelDepth[v] / 2;
 				}
 			}
 
@@ -692,6 +725,8 @@ internal sealed class DreadTree
 		_depth = new double[nodes];
 		_labelBreadth = new double[nodes];
 		_labelDepth = new double[nodes];
+		_nearMarker = new double[nodes];
+		_farMarker = new double[nodes];
 		_effective = new double[nodes];
 		_rel = new double[nodes];
 		_offset = new double[nodes];

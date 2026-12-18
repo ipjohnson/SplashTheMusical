@@ -64,6 +64,20 @@ flag "--check" help="Write nothing, and fail when the generated tables differ fr
 '''
 run = 'dotnet run --project tools/SplashTheMusical.Upstream -- fonts $([ "${usage_check:-false}" = "true" ] && echo --check)'
 
+[tasks.icons]
+description = "Write the icon packs of src/SplashTheMusical.IconPacks/Generated from the Iconify sets tools/icons/package.json pins, as tools/icons/bundle.json selects them"
+usage = '''
+flag "--check" help="Write nothing, and fail when a generated file differs from the committed one"
+'''
+run = [
+  "test -d tools/icons/node_modules || npm ci --prefix tools/icons --no-audit --no-fund",
+  'dotnet run --project tools/SplashTheMusical.Upstream -- icons $([ "${usage_check:-false}" = "true" ] && echo --check)',
+]
+
+[tasks.icons-rank]
+description = "Write tools/icons/material-symbols-rank.txt, Material Symbols most popular first, from Google Fonts' metadata. Run mise run icons after it"
+run = "dotnet run --project tools/SplashTheMusical.Upstream -- icons-rank"
+
 [tasks.upstream-compatibility]
 description = "Write MermaidCompatibility in src/SplashTheMusical/Generated from the mermaid version in tools/oracle/package-lock.json"
 usage = '''
@@ -519,10 +533,25 @@ description = "Fetch InauguralSwim at the commit of tools/swim/commit.txt and ru
 run = "bash tools/swim/check.sh MockupCore refusals"
 
 [tasks.mockup-oracle]
-description = "Write Chromium's boxes of every case of corpus/mockup, from the HTML page STM writes of each, and Chromium's picture beside STM's as PNGs in .artifacts/mockup/screenshots"
+description = "Write Chromium's boxes and picture of every case of corpus/mockup, from the HTML page STM writes of each, and Chromium's picture beside STM's as PNGs in .artifacts/mockup/screenshots. Runs mockup-pictures after"
 env = { STM_MOCKUP_PAGES = ".artifacts/mockup/pages" }
 run = [
   "test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund",
   'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.Mockups.MockupCorpusTests.WritesThePagesWhenAsked"',
   "node tools/oracle/mockup.mjs .artifacts/mockup/pages corpus/mockup .artifacts/mockup/screenshots",
 ]
+depends_post = ["mockup-pictures"]
+
+[tasks.mockup-pictures]
+description = "Score STM's raster of every page of corpus/mockup against Chromium's committed picture of it on Linux, and write corpus/mockup/picture-scores.txt and STM's rasters to .artifacts/mockup/pictures. Needs no Chromium. Off Linux it runs in the .NET SDK's Linux container, and needs Docker"
+env = { STM_MOCKUP_PICTURE_SCORES = "corpus/mockup/picture-scores.txt", STM_MOCKUP_PICTURES = ".artifacts/mockup/pictures" }
+run = '''
+filter="FullyQualifiedName=SplashTheMusical.Tests.Mockups.MockupPictureTests.WritesTheScoresWhenAsked"
+if [ "$(uname -s)" = Linux ]; then
+  dotnet run --project tests/SplashTheMusical.Tests -- --filter "$filter"
+else
+  docker run --rm -v "$PWD:/src" -v stm-mockup-pictures-nuget:/root/.nuget/packages -w /src \
+    -e STM_MOCKUP_PICTURE_SCORES -e STM_MOCKUP_PICTURES mcr.microsoft.com/dotnet/sdk:10.0 \
+    dotnet run --property:ArtifactsPath=/tmp/artifacts --project tests/SplashTheMusical.Tests -- --filter "$filter"
+fi
+'''

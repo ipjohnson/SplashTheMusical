@@ -2,12 +2,17 @@ using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Icons;
+using SplashTheMusical.Layout.DeathRattleDazzle;
+using SplashTheMusical.Layout.Markers;
 using SplashTheMusical.Tests.Rendering;
 using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
-/// <summary><c>layout: dread</c>, which <see cref="DreadLayoutEngine"/> lays out with the DeathRattleDazzle engine.</summary>
+/// <summary>
+/// <c>layout: dread</c>, and <c>elk</c> without an ELK engine, which <see cref="DreadLayoutEngine"/> lays out with the
+/// DeathRattleDazzle engine.
+/// </summary>
 public class DreadLayoutTests
 {
 	private const string Flowchart = """
@@ -98,20 +103,47 @@ public class DreadLayoutTests
 		diagnostics.Select(d => d.Message).Should().BeEmpty();
 		recorder.Graphs.Should().HaveCount(1);
 		builtIn.Should().Be(svg);
-		builtIn.Should().NotBe(Mermaid.Default.RenderSvg(body));
+		builtIn.Should().NotBe(Mermaid.Default.RenderSvg(WithLayout("dagre", body)));
 		SvgDocuments.Checked(builtIn);
 	}
 
 	[VerifyTest]
 	[RowSource(nameof(Diagrams))]
-	public void ADiagramWithoutTheKeyIsLaidOutWithDagre(string body)
+	public void ElkWithoutAnElkEngineIsDrawnByTheEngine(string body)
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
+		var dread = Mermaid.Default.RenderSvg(WithLayout("dread", body));
 
 		var svg = Mermaid.Default.RenderSvg(body, new RenderOptions { Diagnostics = diagnostics });
 
-		svg.Should().Be(Mermaid.Default.RenderSvg(WithLayout("dagre", body)));
+		svg.Should().Be(dread);
+		Mermaid.Default.RenderSvg(WithLayout("elk", body)).Should().Be(dread);
+		Mermaid.Default.RenderSvg(WithLayout("elk.box", body)).Should().Be(dread);
 		diagnostics.Should().BeEmpty();
+	}
+
+	[VerifyTest]
+	[RowSource(nameof(Diagrams))]
+	public void ElkWithAnElkEngineIsDrawnByThatEngine(string body)
+	{
+		var engine = new ColumnElkEngine();
+
+		var svg = new Mermaid(elkEngine: engine).RenderSvg(body);
+
+		svg.Should().NotBe(Mermaid.Default.RenderSvg(body));
+		svg.Should().NotBe(Mermaid.Default.RenderSvg(WithLayout("dagre", body)));
+	}
+
+	[VerifyTest]
+	[RowSource(nameof(Diagrams))]
+	public void DagreForElkKeepsElkOnTheDagrePort(string body)
+	{
+		var mermaid = new Mermaid(new MermaidOptions { DagreForElk = true });
+
+		var svg = mermaid.RenderSvg(body);
+
+		svg.Should().Be(Mermaid.Default.RenderSvg(WithLayout("dagre", body)));
+		mermaid.RenderSvg(WithLayout("dread", body)).Should().Be(Mermaid.Default.RenderSvg(WithLayout("dread", body)));
 	}
 
 	[VerifyTest]
@@ -262,6 +294,69 @@ public class DreadLayoutTests
 
 			values.TrueForAll(double.IsFinite).Should().BeTrue(body);
 		}
+	}
+
+	private const string Transitions = """
+		stateDiagram
+		  [*] --> S1
+		  S1 --> S2: long line using<br/>should work
+		  S1 --> S3: long line using <br>should work
+		  S1 --> S4: long line using \nshould work
+		""";
+
+	[VerifyTest]
+	public void EachEdgeGivesTheEngineTheLengthsOfItsMarkers()
+	{
+		var flowchart = Recorded(Flowchart);
+		var state = Recorded(State);
+		var er = Recorded(Er);
+
+		foreach (var edge in flowchart.Edges)
+		{
+			edge.SourceMarker.Should().Be(0);
+			edge.TargetMarker.Should().Be(MarkerLengths.Of("arrow_point"));
+		}
+
+		foreach (var edge in state.Edges)
+		{
+			edge.SourceMarker.Should().Be(0);
+			edge.TargetMarker.Should().Be(MarkerLengths.Of("arrow_barb"));
+		}
+
+		foreach (var edge in er.Edges)
+		{
+			edge.SourceMarker.Should().BeGreaterThan(0);
+			edge.TargetMarker.Should().BeGreaterThan(0);
+		}
+	}
+
+	[VerifyTest]
+	public void EachTransitionLabelKeepsALabelLiftBeyondItsArrowhead()
+	{
+		var graph = Recorded(Transitions);
+
+		var labelled = 0;
+		foreach (var edge in graph.Edges)
+		{
+			// The transition from the start state has a label of no size.
+			if (edge.Labels is not [{ Height: > 0 } label])
+			{
+				continue;
+			}
+
+			labelled++;
+			var end = edge.Points[^1];
+			(label.Y + (label.Height / 2)).Should().BeLessThanOrEqualTo(end.Y - edge.TargetMarker - DreadRoutes.LabelLift + 1e-9);
+		}
+
+		labelled.Should().Be(3);
+	}
+
+	private static LayoutGraph Recorded(string body)
+	{
+		var recorder = new Recorder();
+		new Mermaid(layoutEngines: [recorder]).RenderSvg(WithLayout("dread", body));
+		return Single(recorder.Graphs);
 	}
 
 	// The most a piece of a rounded bend runs along x and y together.

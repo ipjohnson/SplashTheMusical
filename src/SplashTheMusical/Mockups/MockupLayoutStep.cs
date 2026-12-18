@@ -10,11 +10,15 @@ internal sealed record MockupFrame(MockupNode Root, MockupTexts Texts, MockupSta
 
 /// <summary>
 /// A laid out mockup: one frame for the state the render names or for a source without states, and else a frame for
-/// each state, side by side with its name under it. Every frame has the same canvas.
+/// each state, side by side with its name under it. Every frame has the same canvas. The front matter's title is over
+/// the frames, in a band of <see cref="MockupLayoutStep.TitleHeight"/> above the viewBox's 0.
 /// </summary>
 internal sealed class MockupLayout(List<MockupFrame> frames, double canvasWidth, double canvasHeight, double width, double height) : DiagramLayout(width, height)
 {
 	public List<MockupFrame> Frames { get; } = frames;
+
+	/// <summary>The front matter's title, or <c>null</c>.</summary>
+	public string? Title { get; init; }
 
 	public double CanvasWidth { get; } = canvasWidth;
 
@@ -32,6 +36,9 @@ internal static class MockupLayoutStep
 	public const double FrameGap = 24;
 
 	public const double LabelHeight = 28;
+
+	/// <summary>The height of the band above the canvas that the title is drawn in.</summary>
+	public const double TitleHeight = 32;
 
 	public static MockupLayout Run(MockupDocument document, MockupRenderContext context)
 	{
@@ -85,7 +92,13 @@ internal static class MockupLayoutStep
 		context.Checkpoint.Check();
 		var width = (frames.Count * document.CanvasWidth) + ((frames.Count - 1) * FrameGap);
 		var height = canvasHeight + (frames.Count > 1 ? LabelHeight : 0);
-		return new MockupLayout(frames, document.CanvasWidth, canvasHeight, width, height) { ViewBox = new SvgViewBox(0, 0, width, height) };
+		var title = string.IsNullOrWhiteSpace(document.Title) ? null : document.Title.Trim();
+		var top = title is null ? 0 : TitleHeight;
+		return new MockupLayout(frames, document.CanvasWidth, canvasHeight, width, height + top)
+		{
+			ViewBox = new SvgViewBox(0, -top, width, height + top),
+			Title = title,
+		};
 	}
 
 	/// <summary>The canvas in one state, as tall as its own content unless the source gives the canvas a height.</summary>
@@ -94,6 +107,7 @@ internal static class MockupLayoutStep
 		var root = cascade.Root(document, IsDark(context.ThemeVariables), state);
 		var texts = new MockupTexts(context.TextMeasurer);
 		Build(root, texts, context);
+		CheckTables(root);
 		PwtLayout.Run(root.Box, document.CanvasWidth, document.CanvasHeight ?? 0, document.CanvasHeight is not null, texts);
 		return new MockupFrame(root, texts, state, 0);
 	}
@@ -117,6 +131,9 @@ internal static class MockupLayoutStep
 			&& Khroma.IsDark(background.String);
 	}
 
+	/// <summary>Whether an element's text ends in an ellipsis where its box cuts it.</summary>
+	public static bool Cuts(MockupStyle style) => style.Ellipsis && style.OverflowHidden && style.NoWrap;
+
 	private static void Build(MockupNode node, MockupTexts texts, MockupRenderContext context)
 	{
 		context.Checkpoint.Check();
@@ -126,6 +143,10 @@ internal static class MockupLayoutStep
 		box.Row = style.Row;
 		box.Wrap = style.Wrap;
 		box.Clips = style.OverflowHidden;
+		box.Table = node.Tag == "table";
+		box.FixedLayout = style.FixedLayout;
+		box.ColumnSpan = node.Element?.ColumnSpan ?? 1;
+		box.VerticalAlign = style.VerticalAlign;
 		box.Justify = style.Justify;
 		box.AlignItems = style.AlignItems;
 		box.AlignSelf = style.AlignSelf;
@@ -167,6 +188,13 @@ internal static class MockupLayoutStep
 			if (child.Run >= 0)
 			{
 				child.Box.Content = child.Run;
+				if (Cuts(child.Style))
+				{
+					// A text cut with an ellipsis fills at most its element's content box, and the ellipsis ends there.
+					child.Box.Clips = true;
+					child.Box.MaxWidthUnit = PwtUnit.Percent;
+					child.Box.MaxWidthValue = 100;
+				}
 			}
 			else
 			{
@@ -178,4 +206,159 @@ internal static class MockupLayoutStep
 
 		box.Children = children;
 	}
+
+	/// <summary>
+	/// Refuses what a table's layout does not take, once the cascade has given every element its style: a frame on a
+	/// row, a margin on a cell, a percentage width beside a column of automatic width, and a table inside a cell of a
+	/// column of automatic width.
+	/// </summary>
+	private static void CheckTables(MockupNode node)
+	{
+		if (node.Box.Hidden)
+		{
+			return;
+		}
+
+		if (node.Tag == "table")
+		{
+			CheckTable(node);
+		}
+
+		foreach (var child in node.Children)
+		{
+			CheckTables(child);
+		}
+	}
+
+	private static void CheckTable(MockupNode table)
+	{
+		var columns = 0;
+		var rows = new List<List<(MockupNode Cell, int Start, int Span)>>();
+		foreach (var row in table.Children)
+		{
+			if (!row.Box.InFlow)
+			{
+				continue;
+			}
+
+			var style = row.Style;
+			for (var side = 0; side < 4; side++)
+			{
+				if (style.BorderUsed(side) > 0 || style.Padding[side] != 0 || style.Margin[side] != 0)
+				{
+					throw Problem(MockupProblems.InvalidValue, row, "A row draws no border and has no padding or margin. Put them on its cells, such as 'td { border-bottom: 1px solid #ccc }'.");
+				}
+			}
+
+			var cells = new List<(MockupNode, int, int)>();
+			var column = 0;
+			foreach (var cell in row.Children)
+			{
+				if (!cell.Box.InFlow)
+				{
+					continue;
+				}
+
+				for (var side = 0; side < 4; side++)
+				{
+					if (cell.Style.Margin[side] != 0)
+					{
+						throw Problem(MockupProblems.InvalidValue, cell, "A cell has no margin, because the cells of a table touch. Space what it holds with its padding.");
+					}
+				}
+
+				var span = cell.Box.ColumnSpan;
+				cells.Add((cell, column, span));
+				column += span;
+			}
+
+			columns = Math.Max(columns, column);
+			rows.Add(cells);
+		}
+
+		// A fixed table takes its columns from its first row, and an automatic one from every row.
+		var isFixed = table.Style.FixedLayout && table.Style.Width.Unit != PwtUnit.Auto;
+		var pixels = new bool[columns];
+		var percents = new bool[columns];
+		MockupNode? percent = null;
+		for (var r = 0; r < rows.Count && (r == 0 || !isFixed); r++)
+		{
+			foreach (var (cell, start, span) in rows[r])
+			{
+				var width = cell.Style.Width.Unit;
+				if (width == PwtUnit.Percent && span > 1 && !isFixed)
+				{
+					throw Problem(MockupProblems.InvalidValue, cell, "A cell that spans columns takes a width in pixels and not a percentage. Give the percentage to a cell of one column.");
+				}
+
+				if (width == PwtUnit.Percent)
+				{
+					percent ??= cell;
+				}
+
+				for (var i = start; i < start + span; i++)
+				{
+					pixels[i] |= width == PwtUnit.Px;
+					percents[i] |= width == PwtUnit.Percent;
+				}
+			}
+		}
+
+		for (var i = 0; i < columns && percent is not null; i++)
+		{
+			if (!pixels[i] && !percents[i])
+			{
+				throw Problem(MockupProblems.InvalidValue, percent, $"A '{percent.Tag}' has a percentage width beside column {i + 1}, which has none. Give every column of the table a width, in pixels or as a percentage, or give this cell a width in pixels.");
+			}
+		}
+
+		if (isFixed)
+		{
+			return;
+		}
+
+		foreach (var cells in rows)
+		{
+			foreach (var (cell, start, span) in cells)
+			{
+				var automatic = false;
+				for (var i = start; i < start + span; i++)
+				{
+					automatic |= !pixels[i] && !percents[i];
+				}
+
+				if (automatic && InnerTable(cell) is { } inner)
+				{
+					throw Problem(MockupProblems.InvalidElement, inner, "A table inside a cell of a column of automatic width is not supported. Give the column a width in pixels on a cell, such as 'style: \"width: 240px\"', or give the outer table a width and 'table-layout: fixed'.");
+				}
+			}
+		}
+	}
+
+	/// <summary>The first shown table under <paramref name="node"/>.</summary>
+	private static MockupNode? InnerTable(MockupNode node)
+	{
+		foreach (var child in node.Children)
+		{
+			if (child.Box.Hidden || child.Run >= 0)
+			{
+				continue;
+			}
+
+			if (child.Tag == "table")
+			{
+				return child;
+			}
+
+			if (InnerTable(child) is { } found)
+			{
+				return found;
+			}
+		}
+
+		return null;
+	}
+
+	private static MermaidParseException Problem(string code, MockupNode node, string message) =>
+		new(MockupProblems.Error(code, message, node.Element?.Line ?? 0, node.Element?.Column ?? 0));
 }

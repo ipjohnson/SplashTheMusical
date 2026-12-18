@@ -13,6 +13,8 @@ namespace SplashTheMusical.Upstream;
 /// generated file differs from the committed one.
 /// <c>fonts [--check]</c> writes the text measurer's width tables to src/SplashTheMusical/Text/Generated from the font
 /// files <see cref="FontTableWriter.Families"/> names.
+/// <c>icons [--check]</c> writes the packs of src/SplashTheMusical.IconPacks/Generated with <see cref="IconBundleWriter"/>.
+/// <c>icons-rank</c> writes tools/icons/material-symbols-rank.txt from Google Fonts' metadata of Material Symbols.
 /// <c>compatibility [--check]</c> writes <c>MermaidCompatibility</c> to src/SplashTheMusical/Generated from the mermaid
 /// version in tools/oracle/package-lock.json.
 /// <c>delta &lt;old checkout&gt; &lt;new checkout&gt; &lt;before&gt; &lt;after&gt;</c> writes &lt;after&gt;/upstream-delta.md, the
@@ -22,7 +24,7 @@ namespace SplashTheMusical.Upstream;
 public static class Program
 {
 	private const string Usage =
-		"usage: SplashTheMusical.Upstream config <mermaid checkout> [--check]\n       SplashTheMusical.Upstream fonts [--check]\n       SplashTheMusical.Upstream compatibility [--check]\n       SplashTheMusical.Upstream delta <old checkout> <new checkout> <before folder> <after folder>";
+		"usage: SplashTheMusical.Upstream config <mermaid checkout> [--check]\n       SplashTheMusical.Upstream fonts [--check]\n       SplashTheMusical.Upstream icons [--check]\n       SplashTheMusical.Upstream icons-rank\n       SplashTheMusical.Upstream compatibility [--check]\n       SplashTheMusical.Upstream delta <old checkout> <new checkout> <before folder> <after folder>";
 
 	public static int Main(string[] args)
 	{
@@ -40,6 +42,25 @@ public static class Program
 			var compatibility = new Dictionary<string, string> { [CompatibilityWriter.FileName] = CompatibilityWriter.Write(root) };
 			var target = CompatibilityWriter.Folder(root);
 			return args.Length == 2 ? GeneratedFiles.Check(target, compatibility) : GeneratedFiles.Write(target, compatibility);
+		}
+
+		if (args.Length is 1 or 2 && args[0] == "icons" && (args.Length == 1 || args[1] == "--check"))
+		{
+			var root = FindRepository();
+			var bundle = IconBundleWriter.Write(root);
+			var target = IconBundleWriter.Folder(root);
+			return args.Length == 2 ? GeneratedFiles.Check(target, bundle) : GeneratedFiles.Write(target, bundle);
+		}
+
+		if (args.Length == 1 && args[0] == "icons-rank")
+		{
+			var root = FindRepository();
+			using var http = new HttpClient();
+			var metadata = http.GetStringAsync(IconBundleWriter.RankSource).GetAwaiter().GetResult();
+			var path = Path.Combine(root, "tools", "icons", "material-symbols-rank.txt");
+			File.WriteAllText(path, IconBundleWriter.Rank(metadata));
+			Console.WriteLine($"wrote {path}");
+			return 0;
 		}
 
 		if (args.Length == 5 && args[0] == "delta")

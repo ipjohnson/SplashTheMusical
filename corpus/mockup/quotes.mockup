@@ -1,0 +1,17 @@
+mockup
+preset: none
+canvas: { width: 300 }
+style: |
+  :root { line-height: 1.4; gap: 4px; padding: 8px }
+body:
+  - p: "Due: tomorrow"
+  - p: "Ends:"
+  - p: "Note #1"
+  - p: "[x] Ship the editor"
+  - p: "{draft} Delete version 1"
+  - p: "* Starred"
+  - p: "@owner"
+  - p: "- Not a list item"
+  - p: '"Quoted" at the start'
+  - p: 12:30
+  - p: a:b

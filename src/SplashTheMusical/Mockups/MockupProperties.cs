@@ -13,11 +13,15 @@ internal static class MockupProperties
 {
 	private static readonly string[] NotBuilt = BuildNotBuilt();
 
-	private static string[] BuildNotBuilt() => ["table-layout", "vertical-align", "letter-spacing"];
+	private static string[] BuildNotBuilt() => [];
 
 	private static readonly string[] Sides = BuildSides();
 
 	private static string[] BuildSides() => ["top", "right", "bottom", "left"];
+
+	private static readonly string[] Corners = BuildCorners();
+
+	private static string[] BuildCorners() => ["border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius"];
 
 	/// <summary>
 	/// The problem of a declaration as it is written, or <c>null</c>. A value with <c>var()</c> is checked when the
@@ -66,8 +70,8 @@ internal static class MockupProperties
 			"A box is a flex container: use display: flex, or a table.",
 		"float" or "clear" => "A box is a flex container: use flex-direction: row and justify-content.",
 		"transition" or "animation" or "transform" => "A mockup moves only through its front matter's animation block.",
-		"border-collapse" => "A cell's borders are drawn as written, so a ruled table is a bottom border on each cell.",
-		_ => "The properties are those of docs/mockup.md: flex, size, space, paint and text.",
+		"border-collapse" or "border-spacing" => "A cell's borders are drawn as written with no space between cells, so a ruled table is a bottom border on each cell, such as 'td { border-bottom: 1px solid #ccc }'.",
+		_ => "The properties are those of docs/mockup.md: flex, size, space, position, paint, text and table.",
 	};
 
 	/// <summary>
@@ -263,8 +267,18 @@ internal static class MockupProperties
 				style.Opacity = expected is null ? opacity : style.Opacity;
 				return true;
 			case "border-radius":
-				expected = Size(one, "", out var radius) && radius.Value >= 0 ? null : "border-radius is one length in pixels or one percentage.";
-				style.Radius = expected is null ? radius : style.Radius;
+				expected = SetRadii(style, parts) ? null : "border-radius is one to four lengths in pixels or percentages, such as 8px or 8px 8px 0 0.";
+				return true;
+			case "border-top-left-radius" or "border-top-right-radius" or "border-bottom-right-radius" or "border-bottom-left-radius":
+				if (Size(one, "", out var corner))
+				{
+					style.Radii[Array.IndexOf(Corners, property)] = corner;
+				}
+				else
+				{
+					expected = $"{property} is a length in pixels or a percentage, such as 8px.";
+				}
+
 				return true;
 			case "box-shadow":
 				expected = SetShadow(style, parts) ? null : "box-shadow is none, or an x offset, a y offset and a colour, such as 0 2px rgba(0, 0, 0, 0.2). A shadow has no blur.";
@@ -339,9 +353,39 @@ internal static class MockupProperties
 				expected = one is "clip" or "ellipsis" ? null : "text-overflow is clip or ellipsis.";
 				style.Ellipsis = one == "ellipsis";
 				return true;
+			case "letter-spacing":
+				if (one == "normal")
+				{
+					style.LetterSpacing = 0;
+				}
+				else if (Pixels(one, out var spacing))
+				{
+					style.LetterSpacing = spacing;
+				}
+				else
+				{
+					expected = "letter-spacing is normal or a length in pixels, such as 0.5px.";
+				}
+
+				return true;
 			case "text-transform":
 				expected = one is "none" or "uppercase" ? null : "text-transform is none or uppercase.";
 				style.Uppercase = one == "uppercase";
+				return true;
+			case "table-layout":
+				expected = one is "auto" or "fixed" ? null : "table-layout is auto or fixed.";
+				style.FixedLayout = one == "fixed";
+				return true;
+			case "vertical-align":
+				PwtVerticalAlign? verticalAlign = one switch
+				{
+					"top" => PwtVerticalAlign.Top,
+					"middle" => PwtVerticalAlign.Middle,
+					"bottom" => PwtVerticalAlign.Bottom,
+					_ => null,
+				};
+				expected = verticalAlign is null ? "vertical-align is top, middle or bottom, and places what a cell holds in its row." : null;
+				style.VerticalAlign = verticalAlign ?? style.VerticalAlign;
 				return true;
 			case "text-decoration":
 				MockupDecoration? decoration = one switch
@@ -553,6 +597,30 @@ internal static class MockupProperties
 		style.ShadowX = x;
 		style.ShadowY = y;
 		style.ShadowColor = color;
+		return true;
+	}
+
+	/// <summary>One to four radii for the four corners, in CSS's order from the top left, as padding takes its sides.</summary>
+	private static bool SetRadii(MockupStyle style, string[] parts)
+	{
+		if (parts.Length is 0 or > 4)
+		{
+			return false;
+		}
+
+		Span<MockupLength> values = stackalloc MockupLength[4];
+		for (var i = 0; i < parts.Length; i++)
+		{
+			if (!Size(parts[i], "", out values[i]))
+			{
+				return false;
+			}
+		}
+
+		style.Radii[0] = values[0];
+		style.Radii[1] = parts.Length > 1 ? values[1] : values[0];
+		style.Radii[2] = parts.Length > 2 ? values[2] : values[0];
+		style.Radii[3] = parts.Length > 3 ? values[3] : style.Radii[1];
 		return true;
 	}
 

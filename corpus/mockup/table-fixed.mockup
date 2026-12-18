@@ -1,0 +1,21 @@
+mockup
+canvas: { width: 480 }
+style: |
+  :root { padding: 16px }
+  table { width: 420px; table-layout: fixed }
+  .plan { width: 200px }
+  .late { color: var(--fail) }
+body:
+  - table:
+      - tr:
+          - th.plan: Plan
+          - th: Steps
+          - th: Status
+      - tr:
+          - td: Ship the editor
+          - td: 12 of 14
+          - td: On track
+      - tr:
+          - td: Delete version 1 of the importer and every caller it still has
+          - td: 3 of 20
+          - td.late: Late

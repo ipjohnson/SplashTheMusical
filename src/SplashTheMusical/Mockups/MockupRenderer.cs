@@ -12,9 +12,13 @@ namespace SplashTheMusical.Mockups;
 /// </summary>
 internal ref struct MockupRenderer
 {
-	private const string Ellipsis = "…";
-
 	private const double LabelSize = 12;
+
+	/// <summary>The size of the title's text, as the title of a Mermaid type is drawn.</summary>
+	private const double TitleSize = 18;
+
+	/// <summary>How far under the top of the title's band its baseline is.</summary>
+	private const double TitleBaseline = 22;
 
 	/// <summary>The opacity of a placeholder's text, of the field's colour.</summary>
 	private const double PlaceholderOpacity = 0.5;
@@ -51,10 +55,30 @@ internal ref struct MockupRenderer
 	public static void Draw(MockupLayout layout, SvgWriter svg, MockupRenderContext context)
 	{
 		var renderer = new MockupRenderer(layout, svg, context);
+		if (layout.Title is { } title)
+		{
+			renderer.DrawTitle(title);
+		}
+
 		foreach (var frame in layout.Frames)
 		{
 			renderer.DrawFrame(frame);
 		}
+	}
+
+	/// <summary>The front matter's title, centred over the frames in the canvas's font and text colour.</summary>
+	private readonly void DrawTitle(string title)
+	{
+		var style = _layout.Root.Style;
+		_svg.StartElement("text");
+		_svg.WriteAttribute("x", _layout.Width / 2);
+		_svg.WriteAttribute("y", TitleBaseline - MockupLayoutStep.TitleHeight);
+		_svg.WriteAttribute("text-anchor", "middle");
+		_svg.WriteAttribute("font-family", style.FontFamily);
+		_svg.WriteAttribute("font-size", TitleSize);
+		WriteFill("fill", style.Color);
+		_svg.WriteText(title);
+		_svg.EndElement();
 	}
 
 	/// <summary>
@@ -165,13 +189,8 @@ internal ref struct MockupRenderer
 			var id = $"{_context.SvgId}-clip-{_clips++}";
 			_svg.StartElement("clipPath");
 			_svg.WriteAttribute("id", id);
-			WriteRect(
-				x + box.BorderLeft,
-				y + box.BorderTop,
-				box.BoxWidth - box.BorderLeft - box.BorderRight,
-				box.BoxHeight - box.BorderTop - box.BorderBottom,
-				Math.Max(0, Radius(style, box.BoxWidth, box.BoxHeight).X - box.BorderLeft),
-				Math.Max(0, Radius(style, box.BoxWidth, box.BoxHeight).Y - box.BorderTop));
+			var corners = MockupCorners.Of(style, box.BoxWidth, box.BoxHeight);
+			WriteShape(new MockupRoundedBox(x, y, box.BoxWidth, box.BoxHeight, corners).Inset(box.BorderTop, box.BorderRight, box.BorderBottom, box.BorderLeft));
 			_svg.EndElement();
 			_svg.EndElement();
 			_svg.StartElement("g");
@@ -195,19 +214,19 @@ internal ref struct MockupRenderer
 	}
 
 	/// <summary>The shadow, the background and the border of a box.</summary>
-	private readonly void DrawSurface(MockupStyle style, double x, double y, double width, double height)
+	private void DrawSurface(MockupStyle style, double x, double y, double width, double height)
 	{
-		var (rx, ry) = Radius(style, width, height);
+		var outer = new MockupRoundedBox(x, y, width, height, MockupCorners.Of(style, width, height));
 		if (style.HasShadow && style.Resolve(style.ShadowColor) is { A: > 0 } shadow)
 		{
-			WriteRect(x + style.ShadowX, y + style.ShadowY, width, height, rx, ry);
+			WriteShape(outer with { X = x + style.ShadowX, Y = y + style.ShadowY });
 			WriteFill("fill", shadow);
 			_svg.EndElement();
 		}
 
 		if (style.Background.A > 0 || style.Background.Current)
 		{
-			WriteRect(x, y, width, height, rx, ry);
+			WriteShape(outer);
 			WriteFill("fill", style.Resolve(style.Background));
 			_svg.EndElement();
 		}
@@ -216,21 +235,37 @@ internal ref struct MockupRenderer
 		var uniform = top > 0;
 		for (var side = 1; side < 4; side++)
 		{
-			uniform &= style.BorderUsed(side) == top
-				&& style.BorderStyle[side] == style.BorderStyle[0]
-				&& style.Resolve(style.BorderColor[side]) == style.Resolve(style.BorderColor[0]);
+			uniform &= style.BorderUsed(side) == top && SameLine(style, side, 0);
 		}
 
 		if (uniform)
 		{
 			// A stroke is centred on its outline, so the outline is half the border's width inside the box.
-			WriteRect(x + (top / 2), y + (top / 2), width - top, height - top, Math.Max(0, rx - (top / 2)), Math.Max(0, ry - (top / 2)));
+			var half = top / 2;
+			WriteShape(outer.Inset(half, half, half, half));
 			_svg.WriteAttribute("fill", "none");
 			WriteStroke(style, 0);
 			_svg.EndElement();
 			return;
 		}
 
+		if (outer.Corners.Square)
+		{
+			DrawSideLines(style, outer);
+			return;
+		}
+
+		DrawRoundedSides(style, outer);
+	}
+
+	/// <summary>Whether two sides of a border have the same style and colour.</summary>
+	private static bool SameLine(MockupStyle style, int side, int other) =>
+		style.BorderStyle[side] == style.BorderStyle[other] && style.Resolve(style.BorderColor[side]) == style.Resolve(style.BorderColor[other]);
+
+	/// <summary>The sides of a square box's border as a line each.</summary>
+	private readonly void DrawSideLines(MockupStyle style, MockupRoundedBox outer)
+	{
+		var (x, y, width, height) = (outer.X, outer.Y, outer.Width, outer.Height);
 		for (var side = 0; side < 4; side++)
 		{
 			var used = style.BorderUsed(side);
@@ -247,14 +282,162 @@ internal ref struct MockupRenderer
 				2 => (x, y + height - half, x + width, y + height - half),
 				_ => (x + half, y, x + half, y + height),
 			};
-			_svg.StartElement("line");
-			_svg.WriteAttribute("x1", x1);
-			_svg.WriteAttribute("y1", y1);
-			_svg.WriteAttribute("x2", x2);
-			_svg.WriteAttribute("y2", y2);
-			WriteStroke(style, side);
+			WriteLine(style, side, x1, y1, x2, y2);
+		}
+	}
+
+	/// <summary>
+	/// The border of a rounded box whose sides differ: the ring between the box's outline and the inside of its border.
+	/// A ring of one style and colour is one path. Otherwise each side paints the part of the ring that the lines from
+	/// its outer corners through the border's inner corners cut out, as Chromium joins two sides. A dashed or dotted
+	/// side of such a border is a line along the side between its corners.
+	/// </summary>
+	private void DrawRoundedSides(MockupStyle style, MockupRoundedBox outer)
+	{
+		var (top, right, bottom, left) = (style.BorderUsed(0), style.BorderUsed(1), style.BorderUsed(2), style.BorderUsed(3));
+		var ring = new MockupOutline(outer, outer.Inset(top, right, bottom, left));
+		var first = -1;
+		var oneLine = true;
+		for (var side = 0; side < 4; side++)
+		{
+			if (style.BorderUsed(side) > 0)
+			{
+				first = first < 0 ? side : first;
+				oneLine &= SameLine(style, side, first);
+			}
+		}
+
+		if (first < 0)
+		{
+			return;
+		}
+
+		if (oneLine && style.BorderStyle[first] == MockupBorderStyle.Solid)
+		{
+			WriteRing(ring, style.Resolve(style.BorderColor[first]));
+			_svg.EndElement();
+			return;
+		}
+
+		for (var side = 0; side < 4; side++)
+		{
+			var used = style.BorderUsed(side);
+			if (used <= 0)
+			{
+				continue;
+			}
+
+			if (style.BorderStyle[side] != MockupBorderStyle.Solid)
+			{
+				var (x, y, width, height) = (outer.X, outer.Y, outer.Width, outer.Height);
+				var half = used / 2;
+				var (x1, y1, x2, y2) = side switch
+				{
+					0 => (x + outer.Corners.Radius(0).X, y + half, x + width - outer.Corners.Radius(1).X, y + half),
+					1 => (x + width - half, y + outer.Corners.Radius(1).Y, x + width - half, y + height - outer.Corners.Radius(2).Y),
+					2 => (x + width - outer.Corners.Radius(2).X, y + height - half, x + outer.Corners.Radius(3).X, y + height - half),
+					_ => (x + half, y + height - outer.Corners.Radius(3).Y, x + half, y + outer.Corners.Radius(0).Y),
+				};
+				WriteLine(style, side, x1, y1, x2, y2);
+				continue;
+			}
+
+			var id = $"{_context.SvgId}-clip-{_clips++}";
+			_svg.StartElement("clipPath");
+			_svg.WriteAttribute("id", id);
+			_svg.StartElement("path");
+			_svg.WriteAttribute("d", SideArea(side, outer, top, right, bottom, left));
+			_svg.EndElement();
+			_svg.EndElement();
+			WriteRing(ring, style.Resolve(style.BorderColor[side]));
+			_svg.WriteAttribute("clip-path", $"url(#{id})");
 			_svg.EndElement();
 		}
+	}
+
+	/// <summary>
+	/// The part of a box a side of its border paints: the box cut along the line from each of the side's outer corners
+	/// through the border's inner corner there, and along the box's middle, so that two sides never paint the same place.
+	/// </summary>
+	private static MockupPolygon SideArea(int side, MockupRoundedBox outer, double top, double right, double bottom, double left)
+	{
+		var (x, y, width, height) = (outer.X, outer.Y, outer.Width, outer.Height);
+		ReadOnlySpan<double> corners = [x, y, x + width, y, x + width, y + height, x, y + height];
+		ReadOnlySpan<double> inner = [x + left, y + top, x + width - right, y + top, x + width - right, y + height - bottom, x + left, y + height - bottom];
+		var next = (side + 1) % 4;
+		var (startX, startY, endX, endY) = (corners[2 * side], corners[(2 * side) + 1], corners[2 * next], corners[(2 * next) + 1]);
+		var (middleX, middleY) = ((startX + endX) / 2, (startY + endY) / 2);
+		var points = new List<(double X, double Y)>(8) { (x, y), (x + width, y), (x + width, y + height), (x, y + height) };
+		foreach (var corner in (ReadOnlySpan<int>)[side, next])
+		{
+			var (cornerX, cornerY) = (corners[2 * corner], corners[(2 * corner) + 1]);
+			points = Cut(points, cornerX, cornerY, inner[2 * corner] - cornerX, inner[(2 * corner) + 1] - cornerY, middleX, middleY);
+		}
+
+		points = Cut(points, x + (width / 2), y + (height / 2), endX - startX, endY - startY, middleX, middleY);
+		var values = new double[points.Count * 2];
+		for (var i = 0; i < points.Count; i++)
+		{
+			(values[2 * i], values[(2 * i) + 1]) = points[i];
+		}
+
+		return new MockupPolygon(values, values.Length);
+	}
+
+	/// <summary>
+	/// The part of a polygon on the side of the line through (<paramref name="x"/>, <paramref name="y"/>) along
+	/// (<paramref name="dx"/>, <paramref name="dy"/>) where (<paramref name="keepX"/>, <paramref name="keepY"/>) is. A
+	/// line that the kept point is on cuts nothing.
+	/// </summary>
+	private static List<(double X, double Y)> Cut(List<(double X, double Y)> polygon, double x, double y, double dx, double dy, double keepX, double keepY)
+	{
+		var keep = (dx * (keepY - y)) - (dy * (keepX - x));
+		if (Math.Abs(keep) < 1e-9)
+		{
+			return polygon;
+		}
+
+		double Side((double X, double Y) point) => ((dx * (point.Y - y)) - (dy * (point.X - x))) * Math.Sign(keep);
+
+		var cut = new List<(double X, double Y)>(polygon.Count + 2);
+		for (var i = 0; i < polygon.Count; i++)
+		{
+			var from = polygon[i];
+			var to = polygon[(i + 1) % polygon.Count];
+			var (fromSide, toSide) = (Side(from), Side(to));
+			if (fromSide >= 0)
+			{
+				cut.Add(from);
+			}
+
+			if ((fromSide >= 0) != (toSide >= 0))
+			{
+				var t = fromSide / (fromSide - toSide);
+				cut.Add((from.X + (t * (to.X - from.X)), from.Y + (t * (to.Y - from.Y))));
+			}
+		}
+
+		return cut;
+	}
+
+	/// <summary>Starts a path of a border's ring, filled with <paramref name="color"/>, which the caller ends.</summary>
+	private readonly void WriteRing(MockupOutline ring, MockupColor color)
+	{
+		_svg.StartElement("path");
+		_svg.WriteAttribute("d", ring);
+		_svg.WriteAttribute("fill-rule", "evenodd");
+		WriteFill("fill", color);
+	}
+
+	private readonly void WriteLine(MockupStyle style, int side, double x1, double y1, double x2, double y2)
+	{
+		_svg.StartElement("line");
+		_svg.WriteAttribute("x1", x1);
+		_svg.WriteAttribute("y1", y1);
+		_svg.WriteAttribute("x2", x2);
+		_svg.WriteAttribute("y2", y2);
+		WriteStroke(style, side);
+		_svg.EndElement();
 	}
 
 	private readonly void DrawText(MockupNode node, double x, double y)
@@ -264,11 +447,9 @@ internal ref struct MockupRenderer
 		var run = node.Run;
 		var text = texts.Text(run).AsSpan();
 		var width = node.Box.BoxWidth;
-		var parent = node.Parent!;
 
-		// A text that does not wrap may be wider than its element, which then cuts it.
-		var room = parent.Box.BoxWidth - parent.Box.FrameWidth;
-		var cuts = parent.Style.Ellipsis && parent.Style.OverflowHidden && style.NoWrap;
+		// The layout makes a text that an ellipsis cuts at most as wide as its element's content box.
+		var cuts = MockupLayoutStep.Cuts(style);
 		var lines = texts.Lines(run, width);
 		var color = style.Color;
 		for (var i = 0; i < lines.Count; i++)
@@ -277,25 +458,20 @@ internal ref struct MockupRenderer
 			var content = text.Slice(line.Start, line.Length);
 			var lineWidth = line.Width;
 			string? shortened = null;
-			if (cuts && lineWidth > room + 0.01)
+			if (cuts && lineWidth > width + 0.01)
 			{
-				var keep = content.Length;
-				while (keep > 0 && texts.Width(run, shortened = string.Concat(content[..keep].TrimEnd(), Ellipsis)) > room)
-				{
-					keep--;
-				}
-
-				shortened = keep == 0 ? Ellipsis : shortened;
-				width = room;
+				shortened = Fit(run, content.ToString(), width);
 			}
 
-			var left = style.TextAlign switch
+			// A line wider than its box starts at the box's start, whatever its text-align, as CSS has it.
+			var align = lineWidth > width + 0.01 ? MockupTextAlign.Left : style.TextAlign;
+			var left = align switch
 			{
 				MockupTextAlign.Center => x + (width / 2),
 				MockupTextAlign.Right => x + width,
 				_ => x,
 			};
-			WriteText(run, shortened ?? content, left, y + (i * texts.LineHeight(run)) + texts.Baseline(run), style.TextAlign, style, color);
+			WriteText(run, shortened ?? content, left, y + (i * texts.LineHeight(run)) + texts.Baseline(run), align, style, color);
 		}
 	}
 
@@ -303,6 +479,15 @@ internal ref struct MockupRenderer
 	private readonly void WriteText(int run, ReadOnlySpan<char> text, double x, double baseline, MockupTextAlign align, MockupStyle style, MockupColor color)
 	{
 		var font = _texts.Font(run);
+		var spacing = _texts.LetterSpacing(run);
+
+		// The spacing after the last character is in the line's width, and a dx is only between two characters.
+		x -= align switch
+		{
+			MockupTextAlign.Center => spacing / 2,
+			MockupTextAlign.Right => spacing,
+			_ => 0,
+		};
 		_svg.StartElement("text");
 		_svg.WriteAttribute("x", x);
 		_svg.WriteAttribute("y", baseline);
@@ -329,8 +514,56 @@ internal ref struct MockupRenderer
 		}
 
 		WriteFill("fill", color);
-		_svg.WriteText(text);
+		if (spacing == 0)
+		{
+			_svg.WriteText(text);
+		}
+		else
+		{
+			WriteSpaced(text, spacing);
+		}
+
 		_svg.EndElement();
+	}
+
+	/// <summary>
+	/// A text with <paramref name="spacing"/> after each character: each character after the first is a <c>tspan</c>
+	/// with that <c>dx</c>, which every viewer and both outputs draw. A space goes with the character before it, and the
+	/// character after it takes its spacing too.
+	/// </summary>
+	private readonly void WriteSpaced(ReadOnlySpan<char> text, double spacing)
+	{
+		var at = 0;
+		var gap = 0.0;
+		while (at < text.Length)
+		{
+			var length = char.IsHighSurrogate(text[at]) && at + 1 < text.Length ? 2 : 1;
+			while (at + length < text.Length && text[at + length] == ' ')
+			{
+				length++;
+			}
+
+			var spaces = 0;
+			while (spaces < length && text[at + length - 1 - spaces] == ' ')
+			{
+				spaces++;
+			}
+
+			if (at == 0)
+			{
+				_svg.WriteText(text[..length]);
+			}
+			else
+			{
+				_svg.StartElement("tspan");
+				_svg.WriteAttribute("dx", gap);
+				_svg.WriteText(text.Slice(at, length));
+				_svg.EndElement();
+			}
+
+			gap = spacing * (1 + spaces);
+			at += length;
+		}
 	}
 
 	/// <summary>
@@ -550,21 +783,8 @@ internal ref struct MockupRenderer
 	/// <summary>The text, or as much of it as fits in <paramref name="room"/> with an ellipsis after it.</summary>
 	private readonly string Fit(int run, string text, double room)
 	{
-		if (_texts.Width(run, text) <= room + 0.01)
-		{
-			return text;
-		}
-
-		for (var keep = text.Length - 1; keep > 0; keep--)
-		{
-			var shortened = string.Concat(text.AsSpan(0, keep).TrimEnd(), Ellipsis);
-			if (_texts.Width(run, shortened) <= room)
-			{
-				return shortened;
-			}
-		}
-
-		return Ellipsis;
+		var kept = _texts.Kept(run, text, room);
+		return kept < 0 ? text : string.Concat(text.AsSpan(0, kept), MockupTexts.Ellipsis);
 	}
 
 	/// <summary>A field's text colour: the style's, at half its opacity for a placeholder.</summary>
@@ -585,13 +805,21 @@ internal ref struct MockupRenderer
 		_ => left,
 	};
 
-	/// <summary>The corner radii of a box, which are at most half of its sides.</summary>
-	private static (double X, double Y) Radius(MockupStyle style, double width, double height)
+	/// <summary>
+	/// Starts the shape of a rounded box, which the caller ends after its paint: a <c>rect</c> when its corners are
+	/// alike, and else a <c>path</c>.
+	/// </summary>
+	private readonly void WriteShape(MockupRoundedBox box)
 	{
-		var rx = style.Radius.Unit == PwtUnit.Percent ? style.Radius.Value * width / 100 : style.Radius.Value;
-		var ry = style.Radius.Unit == PwtUnit.Percent ? style.Radius.Value * height / 100 : style.Radius.Value;
-		var scale = Math.Min(1, Math.Min(rx > 0 ? width / (2 * rx) : 1, ry > 0 ? height / (2 * ry) : 1));
-		return (rx * scale, ry * scale);
+		if (box.Corners.Uniform)
+		{
+			var (rx, ry) = box.Corners.Radius(0);
+			WriteRect(box.X, box.Y, box.Width, box.Height, rx, ry);
+			return;
+		}
+
+		_svg.StartElement("path");
+		_svg.WriteAttribute("d", new MockupOutline(box));
 	}
 
 	/// <summary>Starts a <c>rect</c>, which the caller ends after its paint.</summary>

@@ -53,6 +53,7 @@ internal sealed class DreadScratch
 			size += NodeClass.Length + ClassNext.Length + NodeFixed.Length + NodeLoopRoom.Length + NodeLoops.Length + NodeLoopAt.Length + NodeLoopSeen.Length + RankFlatSeen.Length;
 			size += EdgeFrameLoop.Length + EdgeCutSource.Length + EdgeCutTarget.Length + RankFlats.Length;
 			size += SegmentNearFromBreadth.Length + SegmentNearFromDepth.Length + SegmentNearToBreadth.Length + SegmentNearToDepth.Length;
+			size += SegmentFromMarker.Length + SegmentToMarker.Length;
 			size += GroupHolds.Length + GroupEnd.Length + GroupFrameNode.Length + GroupDropped.Length + GroupWork.Length;
 			size += GroupNode.Length + WorkRep.Length + EndWidth.Length + EndHeight.Length + EndRow.Length + EndTallest.Length;
 			size += EndNextX.Length + EndNextY.Length;
@@ -163,6 +164,15 @@ internal sealed class DreadScratch
 
 	/// <summary>The depth of the label beside each segment's end, or 0.</summary>
 	public double[] SegmentNearToDepth { get; set; } = [];
+
+	/// <summary>
+	/// The length of the marker at each segment's start, the longest of its edges' when compaction shares it, or 0. Only
+	/// an edge's first segment starts at a node and has one.
+	/// </summary>
+	public double[] SegmentFromMarker { get; set; } = [];
+
+	/// <summary>The length of the marker at each segment's end, or 0. Only an edge's last segment ends at a node and has one.</summary>
+	public double[] SegmentToMarker { get; set; } = [];
 
 	/// <summary>Whether each group of the input holds a node at any depth, or the frame node of a group, while the work graph is made.</summary>
 	public bool[] GroupHolds { get; set; } = [];

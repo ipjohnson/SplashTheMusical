@@ -100,11 +100,11 @@ public class GraphLayoutChoiceTests
 	}
 
 	[VerifyTest]
-	public void AFlowchartAtTheDefaultConfigWithoutAnEngineIsLaidOutByTheDagrePort()
+	public void AFlowchartAtTheDefaultConfigWithoutAnEngineIsLaidOutByDeathRattleDazzle()
 	{
 		var (layout, diagnostics) = Layout(Body);
 
-		layout.DagreInputs.Should().NotBeEmpty();
+		layout.DagreInputs.Should().BeEmpty();
 		diagnostics.Should().BeEmpty();
 	}
 
