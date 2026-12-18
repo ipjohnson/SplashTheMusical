@@ -147,3 +147,7 @@ at scale 1 in Liberation Sans, and scores it against Chromium's raster of the sa
 L4 (`tools/oracle/l4-page.mjs`). It writes `.artifacts/raster-package/scores/scores.txt` and, for each case, the two rasters
 side by side. A comma-separated list of case names, such as `flowchart/docs-flowchart-001,mockup/text`, replaces the
 default cases. The task fails no case. Its scores are a report, and no committed file holds them.
+
+`MockupPictureTests` holds the package's raster of every page of `corpus/mockup` to Chromium's picture of the same tree
+as an HTML page, with the same structural similarity ported to C#. It fails when a page scores worse than its committed
+score. [corpus/mockup/README.md](../corpus/mockup/README.md#pictures) describes the files and the task that writes them.
