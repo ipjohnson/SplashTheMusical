@@ -53,7 +53,7 @@ public sealed partial class StmFactsProvider : IFactsProvider
 
 	private static readonly Lazy<IReadOnlySet<string>> UndefinedSitePaths = new(() => ConfigLines.UndefinedPaths(CorpusCheck.CorpusRoot));
 
-	private static readonly Mermaid DefaultStm = new(new MermaidOptions { SiteConfig = OracleSite, Limits = ResourceLimits.Unlimited });
+	private static readonly Mermaid DefaultStm = new(new MermaidOptions { DagreForElk = true, SiteConfig = OracleSite, Limits = ResourceLimits.Unlimited });
 
 	private readonly Mermaid _stm;
 	private readonly Func<ElkGraph, ElkResult>? _elk;

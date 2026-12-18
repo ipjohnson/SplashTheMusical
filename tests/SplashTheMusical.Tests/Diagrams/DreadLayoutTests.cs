@@ -7,7 +7,10 @@ using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Tests.Diagrams;
 
-/// <summary><c>layout: dread</c>, which <see cref="DreadLayoutEngine"/> lays out with the DeathRattleDazzle engine.</summary>
+/// <summary>
+/// <c>layout: dread</c>, and <c>elk</c> without an ELK engine, which <see cref="DreadLayoutEngine"/> lays out with the
+/// DeathRattleDazzle engine.
+/// </summary>
 public class DreadLayoutTests
 {
 	private const string Flowchart = """
@@ -98,20 +101,47 @@ public class DreadLayoutTests
 		diagnostics.Select(d => d.Message).Should().BeEmpty();
 		recorder.Graphs.Should().HaveCount(1);
 		builtIn.Should().Be(svg);
-		builtIn.Should().NotBe(Mermaid.Default.RenderSvg(body));
+		builtIn.Should().NotBe(Mermaid.Default.RenderSvg(WithLayout("dagre", body)));
 		SvgDocuments.Checked(builtIn);
 	}
 
 	[VerifyTest]
 	[RowSource(nameof(Diagrams))]
-	public void ADiagramWithoutTheKeyIsLaidOutWithDagre(string body)
+	public void ElkWithoutAnElkEngineIsDrawnByTheEngine(string body)
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
+		var dread = Mermaid.Default.RenderSvg(WithLayout("dread", body));
 
 		var svg = Mermaid.Default.RenderSvg(body, new RenderOptions { Diagnostics = diagnostics });
 
-		svg.Should().Be(Mermaid.Default.RenderSvg(WithLayout("dagre", body)));
+		svg.Should().Be(dread);
+		Mermaid.Default.RenderSvg(WithLayout("elk", body)).Should().Be(dread);
+		Mermaid.Default.RenderSvg(WithLayout("elk.box", body)).Should().Be(dread);
 		diagnostics.Should().BeEmpty();
+	}
+
+	[VerifyTest]
+	[RowSource(nameof(Diagrams))]
+	public void ElkWithAnElkEngineIsDrawnByThatEngine(string body)
+	{
+		var engine = new ColumnElkEngine();
+
+		var svg = new Mermaid(elkEngine: engine).RenderSvg(body);
+
+		svg.Should().NotBe(Mermaid.Default.RenderSvg(body));
+		svg.Should().NotBe(Mermaid.Default.RenderSvg(WithLayout("dagre", body)));
+	}
+
+	[VerifyTest]
+	[RowSource(nameof(Diagrams))]
+	public void DagreForElkKeepsElkOnTheDagrePort(string body)
+	{
+		var mermaid = new Mermaid(new MermaidOptions { DagreForElk = true });
+
+		var svg = mermaid.RenderSvg(body);
+
+		svg.Should().Be(Mermaid.Default.RenderSvg(WithLayout("dagre", body)));
+		mermaid.RenderSvg(WithLayout("dread", body)).Should().Be(Mermaid.Default.RenderSvg(WithLayout("dread", body)));
 	}
 
 	[VerifyTest]

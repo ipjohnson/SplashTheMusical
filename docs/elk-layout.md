@@ -8,7 +8,11 @@ port, ReindeerRenderingKernel (RRK), lives in ipjohnson/ReindeerRenderingKernal 
 STM reaches an ELK engine only through `IElkLayoutEngine` in `src/SplashTheMusical.Layout/Elk`. It takes the graph
 mermaid.js gives elkjs, as `ElkNode`, `ElkEdge` and `ElkLabel`, and writes elkjs's layout into it. A host passes one to
 the `Mermaid` constructor or registers one in its container before `AddSplashTheMusical`. Without one, `elk` and
-`elk.box` are laid out with the dagre port and no warning.
+`elk.box` are laid out with STM's own engine DeathRattleDazzle, the layout `dread`, and no warning. The owner decided
+this on 2026-12-17: "I think dread is good enough to be used when layout: elk if the user wants very close to elk they
+can use RRK". DeathRattleDazzle does not reproduce ELK's layouts. The conformance harness sets the internal
+`MermaidOptions.DagreForElk`, so it keeps laying out `elk` without an engine with the dagre port, because L3 and L4
+measure STM's ports of mermaid.js against the oracle.
 
 ## How a module chooses the dagre port or the engine
 
@@ -24,11 +28,11 @@ STM's graph modules read the resolved `layout` once in their layout step, throug
 |---|---|---|
 | a name a host's registered `ILayoutEngine` answers to, `dagre` and `elk` included | The host's engine, through `FlowchartElk.LayOutWith` | none |
 | `elk`, the default, and `elk.box`, with an `IElkLayoutEngine` | That engine, through the ELK glue | none |
-| `elk`, the default, and `elk.box`, without an `IElkLayoutEngine` | The dagre port | none |
+| `elk`, the default, and `elk.box`, without an `IElkLayoutEngine` | DeathRattleDazzle, through `FlowchartElk.LayOutWith`, or the dagre port over its item bound | none, or a warning that names the bound |
 | `dagre` | The dagre port, through `FlowchartDagre` | none |
 | any other ELK name, `swimlane` or `cose-bilkent` | The dagre port | A warning that STM lays out the name with dagre |
 | a name mermaid does not register | The dagre port | The warning mermaid.js logs |
-| `elk` with a `config.elk` value outside what the glue passes on | The dagre port | A warning that names the value |
+| `elk` with a `config.elk` value outside what the glue passes on, with an `IElkLayoutEngine` | The dagre port | A warning that names the value |
 
 ## A host's engine
 

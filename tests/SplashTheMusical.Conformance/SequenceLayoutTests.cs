@@ -16,7 +16,7 @@ public class SequenceLayoutTests
 	/// <summary>The fewest cases of each group that must pass, so the check cannot pass by comparing nothing.</summary>
 	private const int MinimumPassing = 100;
 
-	private static readonly Mermaid Stm = new(new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited });
+	private static readonly Mermaid Stm = new(new MermaidOptions { DagreForElk = true, SiteConfig = StmFactsProvider.OracleSite, Limits = ResourceLimits.Unlimited });
 
 	[VerifyTest]
 	public void SequenceCasesPassL3()

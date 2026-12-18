@@ -67,7 +67,7 @@ public class CoseReplayTests
 	[VerifyTest]
 	public void MindmapsGiveTheLayoutTheRecordedInput()
 	{
-		var stm = new Mermaid(new MermaidOptions { SiteConfig = StmFactsProvider.OracleSite });
+		var stm = new Mermaid(new MermaidOptions { DagreForElk = true, SiteConfig = StmFactsProvider.OracleSite });
 		var problems = new List<string>();
 		var listed = InputDifferences.Value;
 		var fixedCases = new List<string>();
