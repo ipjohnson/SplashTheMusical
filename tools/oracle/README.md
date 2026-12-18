@@ -640,7 +640,8 @@ each find's smallest graph as `finds/<measure>/<index>.txt`, a graph file of the
 
 `mockup.mjs` is the oracle of the diagram type `mockup`, which mermaid.js does not have. It lays out the HTML page STM
 writes of each case of `corpus/mockup` in Chromium, in the bundled font, and writes the boxes of the page's elements
-and text lines. [corpus/mockup/README.md](../../corpus/mockup/README.md) gives the format and the task that runs it.
+and text lines, and Chromium's picture of the page, which `MockupPictureTests` scores STM's raster against.
+[corpus/mockup/README.md](../../corpus/mockup/README.md) gives the formats and the tasks that run it.
 
 ## Theme variables
 
