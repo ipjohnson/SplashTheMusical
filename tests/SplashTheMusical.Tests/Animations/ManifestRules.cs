@@ -5,7 +5,8 @@ namespace SplashTheMusical.Tests.Animations;
 /// <summary>
 /// The rules of docs/animation/manifest.schema.json, checked by hand: the required members, their types and bounds, no
 /// member the schema does not name, and the file or bundle form throughout. It also checks what the schema says in words:
-/// the steps run from 0 to the duration without gaps, and every track names a layer.
+/// the steps run from 0 to the duration without gaps, each layer's index is its position and names its file, and every
+/// track names a layer.
 /// </summary>
 internal static class ManifestRules
 {
@@ -14,7 +15,7 @@ internal static class ManifestRules
 	private static readonly string[] Roles = ["ok", "fail", "warn", "info"];
 	private static readonly string[] TopRequired = ["version", "viewBox", "duration", "autoplay", "loop", "hold", "intro", "steps", "names", "layers", "tracks"];
 	private static readonly string[] Step = ["begin", "end", "label", "from", "to"];
-	private static readonly string[] Layer = ["id", "svg", "svgText", "path", "fill", "stroke", "strokeWidth", "dash", "center"];
+	private static readonly string[] Layer = ["id", "index", "svg", "svgText", "path", "fill", "stroke", "strokeWidth", "dash", "center"];
 	private static readonly string[] Travel = ["layer", "property", "begin", "dur", "ease", "reverse", "dot", "highlight"];
 
 	/// <summary>Each rule <paramref name="manifest"/> breaks, with its place.</summary>
@@ -86,8 +87,8 @@ internal static class ManifestRules
 			}
 		}
 
-		// An animated element's id repeats on each of its layers, a static:<n> id counts from 0, and an id's painter
-		// members are on one layer.
+		// An animated element's id repeats on each of its layers, a static:<n> id counts from 0, an id's painter members
+		// are on one layer, and each layer's index is its position.
 		var layers = new HashSet<string>(StringComparer.Ordinal);
 		var painted = new HashSet<string>(StringComparer.Ordinal);
 		var statics = 0;
@@ -97,8 +98,10 @@ internal static class ManifestRules
 			var i = 0;
 			foreach (var layer in layerArray.EnumerateArray())
 			{
-				var place = $"$.layers[{i++}]";
-				if (CheckLayer(layer, place, file, other, problems) is not { } id)
+				var position = i++;
+				var place = $"$.layers[{position}]";
+				var fileName = bundle ? null : $"{folder}layer-{position}.svg";
+				if (CheckLayer(layer, place, position, fileName, file, other, problems) is not { } id)
 				{
 					continue;
 				}
@@ -328,9 +331,10 @@ internal static class ManifestRules
 		}
 	}
 
-	private static string? CheckLayer(JsonElement layer, string place, string file, string other, List<string> problems)
+	/// <param name="fileName">The file form's name of the layer's SVG, or <c>null</c> in the bundle form.</param>
+	private static string? CheckLayer(JsonElement layer, string place, int position, string? fileName, string file, string other, List<string> problems)
 	{
-		if (!Object(layer, place, Layer, ["id"], problems))
+		if (!Object(layer, place, Layer, ["id", "index"], problems))
 		{
 			return null;
 		}
@@ -340,6 +344,20 @@ internal static class ManifestRules
 		if (layer.TryGetProperty(file, out var svg))
 		{
 			NonEmptyString(svg, $"{place}.{file}", problems);
+			if (fileName is not null && svg.ValueKind == JsonValueKind.String && svg.GetString() != fileName)
+			{
+				problems.Add($"{place}.svg '{svg.GetString()}' is not {fileName}");
+			}
+		}
+
+		var index = layer.GetProperty("index");
+		if (index.ValueKind != JsonValueKind.Number || !index.TryGetInt32(out var value) || value < 0)
+		{
+			problems.Add($"{place}.index {index.GetRawText()} is not a non-negative integer");
+		}
+		else if (value != position)
+		{
+			problems.Add($"{place}.index {value} is not its position, {position}");
 		}
 
 		var id = layer.GetProperty("id");

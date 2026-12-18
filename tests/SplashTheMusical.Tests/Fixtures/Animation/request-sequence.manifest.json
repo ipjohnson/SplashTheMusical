@@ -28,16 +28,16 @@
     "msg:6": "200 OK with the token"
   },
   "layers": [
-    { "id": "msg:1", "svg": "layer-0.svg", "path": "M76,117L295,117", "stroke": "#28253d", "strokeWidth": 1.5 },
-    { "id": "msg:2", "svg": "layer-1.svg", "path": "M303,161L495,161", "stroke": "#28253d", "strokeWidth": 1.5 },
-    { "id": "msg:3", "svg": "layer-2.svg", "path": "M503,205L695,205", "stroke": "#28253d", "strokeWidth": 1.5 },
-    { "id": "msg:4", "svg": "layer-3.svg", "path": "M701,249L509,249", "stroke": "#28253d", "strokeWidth": 1.5,
+    { "id": "msg:1", "index": 0, "svg": "layer-0.svg", "path": "M76,117L295,117", "stroke": "#28253d", "strokeWidth": 1.5 },
+    { "id": "msg:2", "index": 1, "svg": "layer-1.svg", "path": "M303,161L495,161", "stroke": "#28253d", "strokeWidth": 1.5 },
+    { "id": "msg:3", "index": 2, "svg": "layer-2.svg", "path": "M503,205L695,205", "stroke": "#28253d", "strokeWidth": 1.5 },
+    { "id": "msg:4", "index": 3, "svg": "layer-3.svg", "path": "M701,249L509,249", "stroke": "#28253d", "strokeWidth": 1.5,
       "dash": { "pattern": [3, 3], "offset": 0 } },
-    { "id": "msg:5", "svg": "layer-4.svg", "path": "M501,293L309,293", "stroke": "#28253d", "strokeWidth": 1.5,
+    { "id": "msg:5", "index": 4, "svg": "layer-4.svg", "path": "M501,293L309,293", "stroke": "#28253d", "strokeWidth": 1.5,
       "dash": { "pattern": [3, 3], "offset": 0 } },
-    { "id": "msg:6", "svg": "layer-5.svg", "path": "M301,337L82,337", "stroke": "#28253d", "strokeWidth": 1.5,
+    { "id": "msg:6", "index": 5, "svg": "layer-5.svg", "path": "M301,337L82,337", "stroke": "#28253d", "strokeWidth": 1.5,
       "dash": { "pattern": [3, 3], "offset": 0 } },
-    { "id": "static:0", "svg": "layer-6.svg" }
+    { "id": "static:0", "index": 6, "svg": "layer-6.svg" }
   ],
   "tracks": [
     { "layer": "msg:1", "property": "travel", "begin": 0, "dur": 1, "ease": [0, 0, 1, 1],
