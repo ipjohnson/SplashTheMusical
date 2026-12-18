@@ -22,6 +22,9 @@ internal sealed class FcoseLayoutOptions
 /// </summary>
 internal readonly record struct FcoseRelativeConstraint(bool Horizontal, string First, string Second, double Gap);
 
+/// <summary>The centre of a node after <see cref="FcoseLayout.Run"/>.</summary>
+internal readonly record struct FcoseCenter(double X, double Y);
+
 /// <summary>
 /// The constraints mermaid's renderer gives fcose: the node ids of each vertical and horizontal alignment, and the
 /// relative placements. mermaid always gives the alignment object, so fcose always handles constraints, and gives no
@@ -150,7 +153,7 @@ internal sealed partial class FcoseLayout
 	/// <param name="check">Stops the layout part way, or <c>null</c> for no check.</param>
 	/// <exception cref="ArgumentException">A constraint names an id that is not a node without children.</exception>
 	/// <exception cref="FcoseException">fcose's JavaScript throws, such as V8's <c>Invalid array length</c> when contradicting relative placements leave a position infinite.</exception>
-	public static (double X, double Y)[] Run(
+	public static FcoseCenter[] Run(
 		FcoseGraph graph,
 		FcoseConstraints constraints,
 		FcoseLayoutOptions options,
@@ -176,10 +179,10 @@ internal sealed partial class FcoseLayout
 		layout.AddEdges();
 		layout.RunLayout(constraints);
 		layout.Relocate(centerX, centerY);
-		var centers = new (double X, double Y)[graph.Count];
+		var centers = new FcoseCenter[graph.Count];
 		for (var i = 0; i < graph.Count; i++)
 		{
-			centers[i] = (layout._nodes[i].CenterX, layout._nodes[i].CenterY);
+			centers[i] = new FcoseCenter(layout._nodes[i].CenterX, layout._nodes[i].CenterY);
 		}
 
 		return centers;
@@ -710,7 +713,7 @@ internal sealed partial class FcoseLayout
 				node.DisplacementY = limit * CoseGeometry.Sign(node.DisplacementY);
 			}
 
-			if (node.Child is { Nodes.Count: > 0 })
+			if (node.Child is { } child && child.Nodes.Count > 0)
 			{
 				PropagateDisplacementToChildren(node, node.DisplacementX, node.DisplacementY);
 			}

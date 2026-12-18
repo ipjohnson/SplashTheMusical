@@ -532,7 +532,8 @@ internal static class SwimlaneLayering
 		string AddDummyAt(int layer)
 		{
 			var id = $"placeholder-{dummySeq++}";
-			nodeById[id] = new SwimlaneNode { Id = id, Width = 0, Height = 0 };
+			var placeholder = new SwimlaneNode { Id = id, Width = 0, Height = 0 };
+			nodeById[id] = placeholder;
 			dummies.Add(id);
 			while (layers.Count <= layer)
 			{

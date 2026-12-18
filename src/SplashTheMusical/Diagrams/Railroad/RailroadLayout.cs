@@ -120,6 +120,4 @@ internal readonly record struct RailroadPathData(string Commands, double[] Value
 		written = text.Length;
 		return !text.Overflowed;
 	}
-
-	public override string ToString() => SvgText.Format(this);
 }

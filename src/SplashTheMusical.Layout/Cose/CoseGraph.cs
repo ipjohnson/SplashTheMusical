@@ -181,7 +181,7 @@ internal sealed class CoseNode
 	/// <summary><c>updateBounds</c> of a compound node: the box of its child graph with that graph's margin.</summary>
 	public void UpdateBounds()
 	{
-		if (Child is not { Nodes.Count: > 0 } child)
+		if (Child is not { } child || child.Nodes.Count <= 0)
 		{
 			return;
 		}

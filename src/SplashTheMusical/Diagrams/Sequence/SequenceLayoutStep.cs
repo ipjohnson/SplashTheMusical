@@ -735,12 +735,12 @@ internal sealed class SequenceLayoutStep
 				continue;
 			}
 
-			if (msg.Placement == SequenceNotePlacement.LeftOf && actor.PrevActor is null)
+			if (msg.Placement.HasValue && msg.Placement.Value == SequenceNotePlacement.LeftOf && actor.PrevActor is null)
 			{
 				continue;
 			}
 
-			if (msg.Placement == SequenceNotePlacement.RightOf && actor.NextActor is null)
+			if (msg.Placement.HasValue && msg.Placement.Value == SequenceNotePlacement.RightOf && actor.NextActor is null)
 			{
 				continue;
 			}
@@ -763,15 +763,15 @@ internal sealed class SequenceLayoutStep
 				Max(msg.From, messageWidth / 2);
 				Max(msg.To, messageWidth / 2);
 			}
-			else if (msg.Placement == SequenceNotePlacement.RightOf)
+			else if (msg.Placement.HasValue && msg.Placement.Value == SequenceNotePlacement.RightOf)
 			{
 				Max(msg.From, messageWidth);
 			}
-			else if (msg.Placement == SequenceNotePlacement.LeftOf)
+			else if (msg.Placement.HasValue && msg.Placement.Value == SequenceNotePlacement.LeftOf)
 			{
 				Max(actor.PrevActor, messageWidth);
 			}
-			else if (msg.Placement == SequenceNotePlacement.Over)
+			else if (msg.Placement.HasValue && msg.Placement.Value == SequenceNotePlacement.Over)
 			{
 				if (actor.PrevActor is not null)
 				{
@@ -1044,14 +1044,14 @@ internal sealed class SequenceLayoutStep
 			StartX = from.X,
 			Message = text,
 		};
-		if (msg.Placement == SequenceNotePlacement.RightOf)
+		if (msg.Placement.HasValue && msg.Placement.Value == SequenceNotePlacement.RightOf)
 		{
 			note.Width = shouldWrap
 				? Math.Max(conf.Width, dims.Width)
 				: Math.Max((from.Width / 2) + (to.Width / 2), dims.Width + (2 * conf.NoteMargin));
 			note.StartX = startX + ((from.Width + conf.ActorMargin) / 2);
 		}
-		else if (msg.Placement == SequenceNotePlacement.LeftOf)
+		else if (msg.Placement.HasValue && msg.Placement.Value == SequenceNotePlacement.LeftOf)
 		{
 			note.Width = shouldWrap
 				? Math.Max(conf.Width, dims.Width + (2 * conf.NoteMargin))
@@ -1597,7 +1597,9 @@ internal sealed class SequenceLayoutStep
 			var shifted = new List<SequenceTextLine>(label.Count);
 			foreach (var line in label)
 			{
-				shifted.Add(line with { Y = line.Y + shift, Box = line.Box with { Y = line.Box.Y + shift } });
+				var box = line.Box with { Y = line.Box.Y + shift };
+				var moved = line with { Y = line.Y + shift, Box = box };
+				shifted.Add(moved);
 			}
 
 			label = shifted;

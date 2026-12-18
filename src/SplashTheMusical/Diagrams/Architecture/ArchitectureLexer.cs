@@ -240,7 +240,8 @@ internal ref struct ArchitectureLexer
 	{
 		if (id > 0)
 		{
-			return text[..id] switch
+			var word = text[..id];
+			return word switch
 			{
 				"architecture-beta" => ArchitectureTokenKind.ArchitectureBeta,
 				"junction" => ArchitectureTokenKind.Junction,

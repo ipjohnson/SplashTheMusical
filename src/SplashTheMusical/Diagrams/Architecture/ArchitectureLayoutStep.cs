@@ -93,14 +93,15 @@ internal static class ArchitectureLayoutStep
 		var junctions = new List<ArchitectureJunctionDrawing>(document.Junctions.Count);
 		foreach (var junction in document.Junctions)
 		{
-			junctions.Add(new ArchitectureJunctionDrawing(junction.Id, At(positions, junction.Id).X, At(positions, junction.Id).Y, iconSize));
+			var center = At(positions, junction.Id);
+			junctions.Add(new ArchitectureJunctionDrawing(junction.Id, center.X, center.Y, iconSize));
 		}
 
 		var groups = Groups(document, id => At(positions, id), padding, iconSize, architecture.FontSize ?? 16, font, context);
 
 		var bounds = Bounds(edges, services, junctions, groups);
 		var viewBox = new SvgViewBox(bounds.X - padding, bounds.Y - padding, bounds.Width + (2 * padding), bounds.Height + (2 * padding));
-		return new ArchitectureLayout(viewBox.Width, architecture.UseMaxWidth == false ? viewBox.Height : null, viewBox, edges, services, junctions, groups, fontSize);
+		return new ArchitectureLayout(viewBox.Width, architecture.UseMaxWidth is false ? viewBox.Height : null, viewBox, edges, services, junctions, groups, fontSize);
 	}
 
 	/// <summary>
@@ -192,7 +193,8 @@ internal static class ArchitectureLayoutStep
 		{
 			if (!parents.Contains(nodes[i].Id))
 			{
-				first[nodes[i].Id] = firstRun[i];
+				var center = firstRun[i];
+				first[nodes[i].Id] = (center.X, center.Y);
 			}
 		}
 
@@ -207,14 +209,15 @@ internal static class ArchitectureLayoutStep
 		{
 			if (!parents.Contains(nodes[i].Id))
 			{
-				second[nodes[i].Id] = secondRun[i];
+				var center = secondRun[i];
+				second[nodes[i].Id] = (center.X, center.Y);
 			}
 		}
 
 		return (first, second);
 	}
 
-	private static (double X, double Y)[] Run(FcoseGraph graph, FcoseConstraints constraints, FcoseLayoutOptions options, double seed, LayoutCheck check)
+	private static FcoseCenter[] Run(FcoseGraph graph, FcoseConstraints constraints, FcoseLayoutOptions options, double seed, LayoutCheck check)
 	{
 		var random = FcoseSpectral.MermaidRandom(seed) ?? FcoseSpectral.MermaidRandom(1)!;
 		try
@@ -369,7 +372,15 @@ internal static class ArchitectureLayoutStep
 			label = EdgeLabel(edge.Title, sourceDir, targetDir, (startX, startY), (midX, midY), (endX, endY), font);
 		}
 
-		return new ArchitectureEdgeDrawing(edge.LhsId, edge.RhsId, (startX, startY), (midX, midY), (endX, endY), sourceArrow, targetArrow, label);
+		return new ArchitectureEdgeDrawing(
+			edge.LhsId,
+			edge.RhsId,
+			new ArchitecturePoint(startX, startY),
+			new ArchitecturePoint(midX, midY),
+			new ArchitecturePoint(endX, endY),
+			sourceArrow,
+			targetArrow,
+			label);
 	}
 
 	/// <summary><c>ArchitectureDirectionArrow</c> and <c>ArchitectureDirectionArrowShift</c> at an end of an edge.</summary>
@@ -701,7 +712,7 @@ internal static class ArchitectureLayoutStep
 				}
 			}
 
-			if (edge.Label is { Text.HasText: true } label)
+			if (edge.Label is { } label && label.Text.HasText)
 			{
 				Add(label.Box);
 			}
@@ -725,7 +736,7 @@ internal static class ArchitectureLayoutStep
 				Add(new ArchitectureBox(group.IconX, group.IconY, group.IconSize, group.IconSize));
 			}
 
-			if (group.Title is { Text.HasText: true } title)
+			if (group.Title is { } title && title.Text.HasText)
 			{
 				Add(title.Box);
 			}
@@ -761,8 +772,10 @@ internal static class ArchitectureLayoutStep
 		var y1 = double.PositiveInfinity;
 		var x2 = double.NegativeInfinity;
 		var y2 = double.NegativeInfinity;
-		foreach (var (px, py) in (ReadOnlySpan<(double, double)>)[(box.X, box.Y), (box.Right, box.Y), (box.X, box.Bottom), (box.Right, box.Bottom)])
+		foreach (var corner in (ReadOnlySpan<(double X, double Y)>)[(box.X, box.Y), (box.Right, box.Y), (box.X, box.Bottom), (box.Right, box.Bottom)])
 		{
+			var px = corner.X;
+			var py = corner.Y;
 			var x = cx + ((px - cx) * cos) - ((py - cy) * sin);
 			var y = cy + ((px - cx) * sin) + ((py - cy) * cos);
 			(x1, y1, x2, y2) = (Math.Min(x1, x), Math.Min(y1, y), Math.Max(x2, x), Math.Max(y2, y));

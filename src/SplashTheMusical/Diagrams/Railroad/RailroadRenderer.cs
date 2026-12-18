@@ -38,7 +38,7 @@ internal static class RailroadRenderer
 		ArgumentNullException.ThrowIfNull(svg);
 		foreach (var rule in layout.Rules)
 		{
-			var drawing = new Drawing(svg, layout.CornerRadius, rule.Owner, animation, scaled?.Contains(rule.Owner) == true ? RailroadAnimation.Extent(rule, layout.Font.Size) : null);
+			var drawing = new Drawing(svg, layout.CornerRadius, rule.Owner, animation, scaled is not null && scaled.Contains(rule.Owner) ? RailroadAnimation.Extent(rule, layout.Font.Size) : null);
 			svg.StartElement("g");
 			svg.WriteAttribute("class", "railroad-rule");
 			svg.WriteAttribute("transform", new SvgTranslate(0, rule.Y));

@@ -241,6 +241,8 @@ public class ArchitectureLayoutTests
 		return new ArchitectureModule().Layout(document, context);
 	}
 
+	private static void Near(ArchitecturePoint actual, double x, double y) => Near((actual.X, actual.Y), x, y);
+
 	private static void Near((double X, double Y) actual, double x, double y) =>
 		(Math.Abs(actual.X - x) < 1e-6 && Math.Abs(actual.Y - y) < 1e-6).Should().BeTrue($"{actual} is not ({x}, {y})");
 }

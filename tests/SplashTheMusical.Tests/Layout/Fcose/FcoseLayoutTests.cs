@@ -73,7 +73,7 @@ public class FcoseLayoutTests
 			var start = new Dictionary<string, (double X, double Y)>(StringComparer.Ordinal);
 			for (var i = 0; i < c.Nodes.Count; i++)
 			{
-				start[c.Nodes[i].Id] = first.Positions[i];
+				start[c.Nodes[i].Id] = (first.Positions[i].X, first.Positions[i].Y);
 			}
 
 			problems.AddRange(Differences(c, 1, LayOut(c, start, c.Runs[1], LayoutCheck.None)));
@@ -158,7 +158,7 @@ public class FcoseLayoutTests
 
 	private static Case Largest() => Cases().Where(c => c.Runs[0].Error is null && c.Constraints.Relative.Count > 0).MaxBy(c => c.Nodes.Count)!;
 
-	private static ((double X, double Y)[]? Positions, Exception? Thrown, int Calls) LayOut(Case c, Dictionary<string, (double X, double Y)> start, Run run, LayoutCheck check)
+	private static (FcoseCenter[]? Positions, Exception? Thrown, int Calls) LayOut(Case c, Dictionary<string, (double X, double Y)> start, Run run, LayoutCheck check)
 	{
 		var nodes = c.Nodes.Select(n => n with { X = start[n.Id].X, Y = start[n.Id].Y }).ToList();
 		var seeded = FcoseSpectral.MermaidRandom(c.Seed)!;
@@ -179,7 +179,7 @@ public class FcoseLayoutTests
 		}
 	}
 
-	private static List<string> Differences(Case c, int r, ((double X, double Y)[]? Positions, Exception? Thrown, int Calls) actual)
+	private static List<string> Differences(Case c, int r, (FcoseCenter[]? Positions, Exception? Thrown, int Calls) actual)
 	{
 		var run = c.Runs[r];
 		var problems = new List<string>();

@@ -682,9 +682,16 @@ internal ref struct SequenceParser
 
 		_ = Take();
 		_depth--;
-		var block = sectionsFrom == _sections.Count
-			? new SequenceBlock(kind) { Text = text, Wrap = wrap, Statements = statements }
-			: new SequenceBlock(kind) { Text = text, Wrap = wrap, Statements = statements, Sections = Sections(sectionsFrom) };
+		SequenceBlock block;
+		if (sectionsFrom == _sections.Count)
+		{
+			block = new SequenceBlock(kind) { Text = text, Wrap = wrap, Statements = statements };
+		}
+		else
+		{
+			block = new SequenceBlock(kind) { Text = text, Wrap = wrap, Statements = statements, Sections = Sections(sectionsFrom) };
+		}
+
 		_statements.Add(block);
 		return true;
 	}

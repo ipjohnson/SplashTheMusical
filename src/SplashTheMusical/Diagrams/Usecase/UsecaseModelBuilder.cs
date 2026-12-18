@@ -540,8 +540,9 @@ internal struct UsecaseModelBuilder : IDisposable
 			case SymbolKind.Usecase:
 				foreach (var property in assignment.Properties)
 				{
-					if (property is { Key: "business", Flag: { } business })
+					if (property is { Key: "business" } && property.Flag.HasValue)
 					{
+						var business = property.Flag.Value;
 						symbol.Business = business ? (sbyte)1 : (sbyte)0;
 					}
 					else
@@ -598,8 +599,9 @@ internal struct UsecaseModelBuilder : IDisposable
 			{
 				ApplyActorProperty(ref symbol, id, property, replace: false);
 			}
-			else if (property is { Key: "business", Flag: { } business })
+			else if (property is { Key: "business" } && property.Flag.HasValue)
 			{
+				var business = property.Flag.Value;
 				if (symbol.Business >= 0 && symbol.Business != (business ? 1 : 0))
 				{
 					Refuse($"Use case '{IdText(id)}' has conflicting business metadata");
@@ -631,7 +633,7 @@ internal struct UsecaseModelBuilder : IDisposable
 
 			symbol.ActorType = type;
 		}
-		else if (property is { Key: "icon", Value: { } icon })
+		else if (property is { Key: "icon" } && property.Value is { } icon)
 		{
 			if (!replace && symbol.Icon is not null && symbol.Icon != icon)
 			{
@@ -640,8 +642,9 @@ internal struct UsecaseModelBuilder : IDisposable
 
 			symbol.Icon = icon;
 		}
-		else if (property is { Key: "business", Flag: { } business })
+		else if (property is { Key: "business" } && property.Flag.HasValue)
 		{
+			var business = property.Flag.Value;
 			if (!replace && symbol.Business >= 0 && symbol.Business != (business ? 1 : 0))
 			{
 				Refuse($"Actor '{IdText(id)}' has conflicting business metadata");
@@ -870,11 +873,11 @@ internal struct UsecaseModelBuilder : IDisposable
 
 					foreach (var property in assignment.Properties)
 					{
-						if (property is { Key: "animate", Flag: { } flag })
+						if (property is { Key: "animate" } && property.Flag.HasValue)
 						{
-							animate = flag;
+							animate = property.Flag.Value;
 						}
-						else if (property is { Key: "animation", Value: { } speed })
+						else if (property is { Key: "animation" } && property.Value is { } speed)
 						{
 							animation = speed;
 							animate = true;

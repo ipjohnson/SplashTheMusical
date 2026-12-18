@@ -7,7 +7,9 @@ namespace SplashTheMusical.Layout.Dagre;
 /// </summary>
 internal static class BrandesKopf
 {
-	private static readonly string[] Alignments = ["ul", "ur", "dl", "dr"];
+	private static readonly string[] Alignments = BuildAlignments();
+
+	private static string[] BuildAlignments() => ["ul", "ur", "dl", "dr"];
 
 	/// <summary>
 	/// The x of each node of the layering, indexed by handle. A handle outside the layering holds NaN. The array belongs

@@ -421,7 +421,9 @@ internal sealed class SequenceDb
 
 		if (doc?["alias"] is { } alias && IsTruthy(alias) && Scalar(alias) is { } aliasText && (description is null || description.Value.Text == id))
 		{
-			description = (Restore(aliasText), description?.Wrap);
+			var restored = Restore(aliasText);
+			var wrap = description.HasValue ? description.Value.Wrap : null;
+			description = (restored, wrap);
 		}
 
 		if (_actorIndex.TryGetValue(id, out var existing))

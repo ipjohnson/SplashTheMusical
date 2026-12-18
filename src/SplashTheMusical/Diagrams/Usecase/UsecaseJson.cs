@@ -68,8 +68,9 @@ internal static class UsecaseJson
 			case List<KeyValuePair<string, object?>> members:
 				// A key that repeats keeps its first place and takes its last value.
 				var visited = new HashSet<string>(StringComparer.Ordinal);
-				foreach (var (key, _) in members)
+				foreach (var pair in members)
 				{
+					var key = pair.Key;
 					if (visited.Add(key))
 					{
 						var member = members.FindLast(m => m.Key == key).Value;
