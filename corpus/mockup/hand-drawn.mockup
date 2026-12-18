@@ -1,0 +1,36 @@
+---
+config:
+  look: handDrawn
+---
+mockup
+canvas: { width: 480 }
+style: |
+  :root { padding: 16px; gap: 12px }
+  .callout { padding: 8px; border: 1px solid #888888; border-left: 6px solid #3366cc; border-radius: 10px }
+  .dashed { padding: 8px; border: 2px dashed #555555; border-radius: 6px }
+body:
+  - .toolbar:
+      - h3: Sketched
+      - .spacer:
+      - input: { placeholder: Search }
+      - button.primary: Save
+  - .card:
+      - p: A card's outline is a rough stroke.
+      - .row:
+          - input: { type: checkbox, checked: true }
+          - input: { type: radio }
+          - button: Cancel
+          - button.danger: Delete
+  - .callout: A rounded box with sides of two widths.
+  - .dashed: A dashed outline.
+  - table:
+      - tr:
+          - th: Plan
+          - th: Steps
+      - tr:
+          - td: Ship the editor
+          - td: 12 of 14
+  - .row:
+      - img: { alt: Preview }
+      - textarea: { placeholder: Notes }
+  - hr:
