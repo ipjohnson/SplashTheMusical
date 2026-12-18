@@ -489,7 +489,7 @@ public class DreadFramesTests
 		"nodes outside frames 0, foreign nodes in frames 0, frame overlaps 0, crowded frames 0, traces through frames 0, empty frames off size 0";
 
 	private static readonly string Clean =
-		"node overlaps 0, traces through nodes 0, traces on one line 0, slanted segments 0, ends off border 0, label hits 0, " + NoFrameFault;
+		"node overlaps 0, traces through nodes 0, traces on one line 0, slanted segments 0, ends off border 0, label hits 0, labels on markers 0, " + NoFrameFault;
 
 	/// <summary>
 	/// A graph made by hand. <c>nested</c> has groups three deep inside group 0, a group beside group 0, a group with no

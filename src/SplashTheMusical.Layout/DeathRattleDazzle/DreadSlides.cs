@@ -48,7 +48,7 @@ internal static class DreadSlides
 	/// <summary>The room a segment keeps from another edge's label.</summary>
 	private const double LabelClearance = 3;
 
-	/// <summary>The room the last segment keeps beyond its label.</summary>
+	/// <summary>The room the last segment keeps beyond its label and the marker at its end.</summary>
 	private const double LabelRoom = 16;
 
 	/// <summary>The most rounds over every trace.</summary>
@@ -196,20 +196,20 @@ internal static class DreadSlides
 				if (i + 2 == count - 1 && result.LabelPlaced[label])
 				{
 					var lastHorizontal = Math.Abs(points[start + 2 * count - 3] - points[start + 2 * count - 1]) < Eps;
-					room = Math.Max(Stub, (lastHorizontal ? input.LabelWidth[label] : input.LabelHeight[label]) + LabelRoom);
+					room = Math.Max(Stub, (lastHorizontal ? input.LabelWidth[label] : input.LabelHeight[label]) + LabelRoom + input.EdgeTargetMarker[edge]);
 				}
 
 				if (i + 2 == count - 1 && result.LabelPlaced[head])
 				{
 					var lastHorizontal = Math.Abs(points[start + 2 * count - 3] - points[start + 2 * count - 1]) < Eps;
-					room = Math.Max(room, (lastHorizontal ? input.LabelWidth[head] : input.LabelHeight[head]) + LabelRoom);
+					room = Math.Max(room, (lastHorizontal ? input.LabelWidth[head] : input.LabelHeight[head]) + LabelRoom + input.EdgeTargetMarker[edge]);
 				}
 
 				var firstRoom = Stub;
 				if (i == 1 && result.LabelPlaced[tail])
 				{
 					var firstHorizontal = Math.Abs(points[start + 1] - points[start + 3]) < Eps;
-					firstRoom = Math.Max(Stub, (firstHorizontal ? input.LabelWidth[tail] : input.LabelHeight[tail]) + LabelRoom + DreadTracks.LabelLift);
+					firstRoom = Math.Max(Stub, (firstHorizontal ? input.LabelWidth[tail] : input.LabelHeight[tail]) + LabelRoom + DreadTracks.LabelLift + input.EdgeSourceMarker[edge]);
 				}
 
 				if ((i == 1 && Math.Abs(target - previous) < firstRoom) || (i + 2 == count - 1 && Math.Abs(target - next) < room))

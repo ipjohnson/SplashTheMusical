@@ -2,6 +2,8 @@ using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Icons;
+using SplashTheMusical.Layout.DeathRattleDazzle;
+using SplashTheMusical.Layout.Markers;
 using SplashTheMusical.Tests.Rendering;
 using SplashTheMusical.Text;
 
@@ -262,6 +264,69 @@ public class DreadLayoutTests
 
 			values.TrueForAll(double.IsFinite).Should().BeTrue(body);
 		}
+	}
+
+	private const string Transitions = """
+		stateDiagram
+		  [*] --> S1
+		  S1 --> S2: long line using<br/>should work
+		  S1 --> S3: long line using <br>should work
+		  S1 --> S4: long line using \nshould work
+		""";
+
+	[VerifyTest]
+	public void EachEdgeGivesTheEngineTheLengthsOfItsMarkers()
+	{
+		var flowchart = Recorded(Flowchart);
+		var state = Recorded(State);
+		var er = Recorded(Er);
+
+		foreach (var edge in flowchart.Edges)
+		{
+			edge.SourceMarker.Should().Be(0);
+			edge.TargetMarker.Should().Be(MarkerLengths.Of("arrow_point"));
+		}
+
+		foreach (var edge in state.Edges)
+		{
+			edge.SourceMarker.Should().Be(0);
+			edge.TargetMarker.Should().Be(MarkerLengths.Of("arrow_barb"));
+		}
+
+		foreach (var edge in er.Edges)
+		{
+			edge.SourceMarker.Should().BeGreaterThan(0);
+			edge.TargetMarker.Should().BeGreaterThan(0);
+		}
+	}
+
+	[VerifyTest]
+	public void EachTransitionLabelKeepsALabelLiftBeyondItsArrowhead()
+	{
+		var graph = Recorded(Transitions);
+
+		var labelled = 0;
+		foreach (var edge in graph.Edges)
+		{
+			// The transition from the start state has a label of no size.
+			if (edge.Labels is not [{ Height: > 0 } label])
+			{
+				continue;
+			}
+
+			labelled++;
+			var end = edge.Points[^1];
+			(label.Y + (label.Height / 2)).Should().BeLessThanOrEqualTo(end.Y - edge.TargetMarker - DreadRoutes.LabelLift + 1e-9);
+		}
+
+		labelled.Should().Be(3);
+	}
+
+	private static LayoutGraph Recorded(string body)
+	{
+		var recorder = new Recorder();
+		new Mermaid(layoutEngines: [recorder]).RenderSvg(WithLayout("dread", body));
+		return Single(recorder.Graphs);
 	}
 
 	// The most a piece of a rounded bend runs along x and y together.

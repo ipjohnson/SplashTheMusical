@@ -74,6 +74,8 @@ internal sealed class DreadInput
 		EdgeLine = new int[edges];
 		EdgeMinLength = new int[edges];
 		EdgeInvisible = new bool[edges];
+		EdgeSourceMarker = new double[edges];
+		EdgeTargetMarker = new double[edges];
 		LabelShown = new bool[edges * LabelSlots];
 		LabelWidth = new double[edges * LabelSlots];
 		LabelHeight = new double[edges * LabelSlots];
@@ -166,6 +168,15 @@ internal sealed class DreadInput
 	/// <summary>Whether each edge is drawn with no line, such as a flowchart's <c>~~~</c>.</summary>
 	public bool[] EdgeInvisible { get; }
 
+	/// <summary>
+	/// How far along each edge's trace, back from its source, the marker drawn there reaches, such as an arrowhead, or
+	/// 0 for none. Every label of the edge keeps this room and a label lift from that end.
+	/// </summary>
+	public double[] EdgeSourceMarker { get; }
+
+	/// <summary>How far along each edge's trace, back from its target, the marker drawn there reaches, or 0 for none.</summary>
+	public double[] EdgeTargetMarker { get; }
+
 	/// <summary>Whether each edge has the label of each slot, at <c>e * LabelSlots + slot</c>.</summary>
 	public bool[] LabelShown { get; }
 
@@ -196,7 +207,7 @@ internal sealed class DreadInput
 	/// <summary>
 	/// Throws <see cref="ArgumentException"/>, naming the first fault, when the graph is not one the engine takes: an
 	/// index out of range, an edge end that is neither one node nor one group, a group before the group that holds it,
-	/// a size that is negative or not finite, a compaction outside 0 to 1, or an outline that is not a polygon.
+	/// a size or a marker length that is negative or not finite, a compaction outside 0 to 1, or an outline that is not a polygon.
 	/// </summary>
 	public void Validate()
 	{
@@ -268,6 +279,11 @@ internal sealed class DreadInput
 			if (EdgeMinLength[e] < 0)
 			{
 				throw new ArgumentException($"Edge {e} has a negative least length.");
+			}
+
+			if (!IsSize(EdgeSourceMarker[e]) || !IsSize(EdgeTargetMarker[e]))
+			{
+				throw new ArgumentException($"Edge {e} has a marker length that is negative or not finite.");
 			}
 
 			for (var slot = 0; slot < LabelSlots; slot++)

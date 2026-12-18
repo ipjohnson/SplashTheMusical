@@ -19,6 +19,14 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// sits on its trace just before its target, which works left to right and is too wide top to bottom, as #824 records.
 /// </para>
 /// <para>
+/// The research code puts a label's far side <see cref="LabelLift"/> before the rank, where the marker at the target
+/// lies, so the label covers an arrowhead or touches it. Here each label keeps the length of the marker at its end,
+/// from <see cref="DreadInput.EdgeSourceMarker"/> and <see cref="DreadInput.EdgeTargetMarker"/>, and a label lift beyond
+/// it, and <see cref="DreadTracks"/> deepens the channel to hold that room. We chose the marker lengths of the caller
+/// over a label in the middle of its trace because the label stays beside the node it leads to, as the research code
+/// places it, and moves no further than the marker needs. This is our own.
+/// </para>
+/// <para>
 /// A frame spans its band's border items across the flow and its nodes with 16 to spare along it. The research code
 /// estimates a group's title as 13 times 0.56 per character, and here the title is
 /// <see cref="DreadInput.GroupTitleWidth"/>, with the research code's 24 of room. A title wider than its frame widens a
@@ -49,7 +57,7 @@ internal static class DreadRoutes
 	/// <summary>The room a title keeps beyond its width.</summary>
 	private const double TitleRoom = 24;
 
-	/// <summary>The room between a label and the rank its edge ends in.</summary>
+	/// <summary>The room between a label and the marker at the end of its edge in the next rank, or the rank when the end has none.</summary>
 	public const double LabelLift = 10;
 
 	public static void Run(DreadInput input, DreadScratch scratch, DreadResult result)
@@ -196,7 +204,7 @@ internal static class DreadRoutes
 			if (labelDepth > 0)
 			{
 				var label = e * DreadInput.LabelSlots + DreadInput.CentreLabel;
-				var t = levelStart[r + 1] - LabelLift - labelDepth / 2;
+				var t = levelStart[r + 1] - LabelLift - scratch.SegmentToMarker[s] - labelDepth / 2;
 				result.LabelPlaced[label] = true;
 				result.LabelX[label] = PageX(toY, t, total, minCross, horizontal, reversed);
 				result.LabelY[label] = PageY(toY, t, total, minCross, horizontal, reversed);
@@ -212,7 +220,7 @@ internal static class DreadRoutes
 					var across = horizontal ? input.LabelHeight[label] : input.LabelWidth[label];
 					var along = horizontal ? input.LabelWidth[label] : input.LabelHeight[label];
 					var c = fromY + DreadPorts.LabelGap + across / 2;
-					var t = levelStart[r] + levelDepth[r] + DreadTracks.LabelLift + along / 2;
+					var t = levelStart[r] + levelDepth[r] + DreadTracks.LabelLift + scratch.SegmentFromMarker[s] + along / 2;
 					Place(result, label, c, t, total, minCross, horizontal, reversed);
 				}
 			}
@@ -225,7 +233,7 @@ internal static class DreadRoutes
 					var across = horizontal ? input.LabelHeight[label] : input.LabelWidth[label];
 					var along = horizontal ? input.LabelWidth[label] : input.LabelHeight[label];
 					var c = toY + scratch.SegmentLabelBreadth[s] / 2 + DreadPorts.LabelGap + across / 2;
-					var t = levelStart[r + 1] - LabelLift - along / 2;
+					var t = levelStart[r + 1] - LabelLift - scratch.SegmentToMarker[s] - along / 2;
 					Place(result, label, c, t, total, minCross, horizontal, reversed);
 				}
 			}

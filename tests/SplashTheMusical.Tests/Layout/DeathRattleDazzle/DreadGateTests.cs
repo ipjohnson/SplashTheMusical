@@ -3,7 +3,7 @@ namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 /// <summary>
 /// <see cref="DreadGate"/> on drawings made by hand: <see cref="DreadSketch.Clean"/> passes, and each change that makes
 /// one fault gives that fault alone, and so does each change to <see cref="DreadSketch.Framed"/> that breaks one frame
-/// rule. A check compares all twelve counts, so a change that makes a second fault fails it.
+/// rule. A check compares all thirteen counts, so a change that makes a second fault fails it.
 /// </summary>
 public class DreadGateTests
 {
@@ -96,7 +96,7 @@ public class DreadGateTests
 	public void ALabelOnANodeIsALabelHit()
 	{
 		var sketch = DreadSketch.Clean();
-		sketch.Edges[0].Label = new SketchLabel(0, 95);
+		sketch.Edges[0].Label = new SketchLabel(0, 110);
 
 		Measure(sketch).ToString().Should().Be(Counts(labelHits: 1));
 	}
@@ -292,6 +292,58 @@ public class DreadGateTests
 		return DreadGate.Measure(input, result);
 	}
 
+	[VerifyTest]
+	public void ALabelOnTheArrowheadIsALabelOnAMarker()
+	{
+		var sketch = DreadSketch.Clean();
+		sketch.Edges[0].TargetMarker = 10;
+		sketch.Edges[0].Label = new SketchLabel(0, 72);
+
+		var gate = Measure(sketch);
+
+		gate.ToString().Should().Be(Counts(labelsOnMarkers: 1));
+		gate.Passes.Should().BeFalse();
+	}
+
+	[VerifyTest]
+	public void ALabelOnTheMarkerAtTheSourceIsALabelOnAMarker()
+	{
+		var sketch = DreadSketch.Clean();
+		sketch.Edges[0].SourceMarker = 10;
+		sketch.Edges[0].Label = new SketchLabel(0, 28);
+
+		Measure(sketch).ToString().Should().Be(Counts(labelsOnMarkers: 1));
+	}
+
+	[VerifyTest]
+	public void ALabelTheMarkerGapClearOfTheArrowheadPasses()
+	{
+		var sketch = DreadSketch.Clean();
+		sketch.Edges[0].TargetMarker = 10;
+		sketch.Edges[0].Label = new SketchLabel(0, 80 - DreadGate.MarkerGap - 7);
+
+		Measure(sketch).ToString().Should().Be(Counts());
+	}
+
+	[VerifyTest]
+	public void ALabelOverTheEndOfATraceWithNoMarkerIsALabelOnAMarker()
+	{
+		var sketch = DreadSketch.Clean();
+		sketch.Edges[0].Label = new SketchLabel(0, 82);
+
+		Measure(sketch).ToString().Should().Be(Counts(labelsOnMarkers: 1));
+	}
+
+	[VerifyTest]
+	public void AMarkerStretchFollowsTheTraceAroundATurn()
+	{
+		var sketch = DreadSketch.Clean();
+		sketch.Edges[1].TargetMarker = 200;
+		sketch.Edges[1].Label = new SketchLabel(200, 72);
+
+		Measure(sketch).ToString().Should().Be(Counts(labelsOnMarkers: 1));
+	}
+
 	private static string Counts(
 		int nodeOverlaps = 0,
 		int tracesThroughNodes = 0,
@@ -299,6 +351,7 @@ public class DreadGateTests
 		int slantedSegments = 0,
 		int endsOffBorder = 0,
 		int labelHits = 0,
+		int labelsOnMarkers = 0,
 		int nodesOutsideFrames = 0,
 		int foreignNodesInFrames = 0,
 		int frameOverlaps = 0,
@@ -306,7 +359,7 @@ public class DreadGateTests
 		int tracesThroughFrames = 0,
 		int emptyFramesOffSize = 0) =>
 		$"node overlaps {nodeOverlaps}, traces through nodes {tracesThroughNodes}, traces on one line {tracesOnOneLine}, "
-		+ $"slanted segments {slantedSegments}, ends off border {endsOffBorder}, label hits {labelHits}, "
+		+ $"slanted segments {slantedSegments}, ends off border {endsOffBorder}, label hits {labelHits}, labels on markers {labelsOnMarkers}, "
 		+ $"nodes outside frames {nodesOutsideFrames}, foreign nodes in frames {foreignNodesInFrames}, frame overlaps {frameOverlaps}, "
 		+ $"crowded frames {crowdedFrames}, traces through frames {tracesThroughFrames}, empty frames off size {emptyFramesOffSize}";
 }
