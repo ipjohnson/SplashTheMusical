@@ -1,9 +1,11 @@
+using SplashTheMusical.Layout.DeathRattleDazzle;
+
 namespace SplashTheMusical.Diagrams;
 
 internal readonly partial struct DreadRefinement
 {
 	private const double PortOffset = 6;
-	private const double Turn = 22;
+	private const double Turn = DreadTracks.PairTurn;
 
 	private double Rank(int index)
 	{
@@ -57,18 +59,35 @@ internal readonly partial struct DreadRefinement
 		return expected == 0;
 	}
 
+	private static bool EligibleForPairs(LayoutGraph graph)
+	{
+		if (graph.Nodes.Count > 8 || graph.Edges.Count is < 2 or > 10 || graph.Groups.Count != 0)
+		{
+			return false;
+		}
+
+		foreach (var edge in graph.Edges)
+		{
+			if (edge.Invisible || edge.Source < 0 || edge.Target < 0 || edge.Source == edge.Target
+				|| edge.Labels.Count > 1 || edge.Labels is [{ Placement: not LayoutLabelPlacement.Center }])
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
 	private void SpreadPairs()
 	{
-		if (_graph.Nodes.Count > 8 || _graph.Edges.Count > 10)
+		if (!CanSpreadPairs)
 		{
 			return;
 		}
 
 		foreach (var edge in _graph.Edges)
 		{
-			if (edge.Invisible || edge.Source < 0 || edge.Target < 0 || edge.Source == edge.Target
-				|| edge.Points.Count is < 2 or > 12 || edge.Labels.Count > 1
-				|| edge.Labels is [{ Placement: not LayoutLabelPlacement.Center }])
+			if (edge.Points.Count is < 2 or > 12)
 			{
 				return;
 			}
@@ -88,7 +107,7 @@ internal readonly partial struct DreadRefinement
 
 		for (var n = 0; n < _graph.Nodes.Count; n++)
 		{
-			if (Half(n) < 14 || !Room(n, 1, 2))
+			if (Half(n) < DreadTracks.PairHalfBreadth || !Room(n, 1, 2))
 			{
 				continue;
 			}
@@ -139,12 +158,12 @@ internal readonly partial struct DreadRefinement
 		var a = forward.Labels[0];
 		var b = reverse.Labels[0];
 		var spare = (end - start - Math.Max(Length(a), Length(b))) / 2;
-		if (spare < 32 || Half(target) < 14 || !Same(axis, Lane(target)))
+		if (spare < DreadTracks.PairMinSpare || Half(target) < DreadTracks.PairHalfBreadth || !Same(axis, Lane(target)))
 		{
 			return;
 		}
 
-		var turn = Math.Min(Turn, spare - 14);
+		var turn = Math.Min(Turn, spare - DreadTracks.PairLabelGap);
 		var spread = Math.Max(Math.Max(Depth(a), Depth(b)) / 2 + 9, Math.Min(32, Math.Min(Half(source), Half(target))));
 		var middle = (start + end) / 2;
 		var top = axis - spread;
@@ -197,7 +216,7 @@ internal readonly partial struct DreadRefinement
 		// halfway across the final gap, keeping the two incoming markers apart.
 		var leave = Face(branch, 1);
 		if (Named(join) || !Room(branch, 1, 1) || !Room(target, -1, 2) || !Same(Lane(target), axis)
-			|| finish - leave < 44 || Half(target) < 14 || Math.Abs(lane - axis) <= 8)
+			|| finish - leave < 44 || Half(target) < DreadTracks.PairHalfBreadth || Math.Abs(lane - axis) <= 8)
 		{
 			return;
 		}
@@ -258,8 +277,8 @@ internal readonly partial struct DreadRefinement
 	private bool ClearRoute(LayoutEdge edge)
 	{
 		var points = edge.Points;
-		if (Math.Abs(Along(points[1]) - Along(points[0])) < edge.SourceMarker + 4
-			|| Math.Abs(Along(points[^1]) - Along(points[^2])) < edge.TargetMarker + 4)
+		if (Math.Abs(Along(points[1]) - Along(points[0])) < edge.SourceMarker + DreadTracks.PairMarkerGap
+			|| Math.Abs(Along(points[^1]) - Along(points[^2])) < edge.TargetMarker + DreadTracks.PairMarkerGap)
 		{
 			return false;
 		}
@@ -269,7 +288,7 @@ internal readonly partial struct DreadRefinement
 			var label = edge.Labels[0];
 			var centre = new LayoutPoint(label.X, label.Y);
 			if (!Free(centre, centre, edge, label.Width, label.Height)
-				|| Math.Abs(Along(points[^1]) - Along(centre)) < Length(label) / 2 + edge.TargetMarker + 4)
+				|| Math.Abs(Along(points[^1]) - Along(centre)) < Length(label) / 2 + edge.TargetMarker + DreadTracks.PairMarkerGap)
 			{
 				return false;
 			}
