@@ -9,20 +9,23 @@ public class PlaygroundExampleTests
 	private const string Folder = "site/.vitepress/theme/examples";
 	private const string List = "site/.vitepress/theme/playground-examples.js";
 
-	private static readonly Mermaid Stm = new(new MermaidOptions { Limits = ResourceLimits.Default with { RenderDeadline = null } });
+	private static readonly Mermaid Stm = new(
+		new MermaidOptions { Limits = ResourceLimits.Default with { RenderDeadline = null } },
+		modules: [Mockup.Module]);
 
 	public static IEnumerable<string> Files() =>
-		Directory.GetFiles(Path.Combine(SiteSamples.Repository(), Folder), "*.mmd")
-			.Select(f => Path.GetFileNameWithoutExtension(f))
+		Directory.EnumerateFiles(Path.Combine(SiteSamples.Repository(), Folder))
+			.Where(f => Path.GetExtension(f) is ".mmd" or ".mockup")
+			.Select(f => Path.GetFileName(f))
 			.Order(StringComparer.Ordinal);
 
 	[VerifyTest]
 	[RowSource(nameof(Files))]
 	public void TheExampleDrawsWithoutAProblem(string file)
 	{
-		var problems = Problems(File.ReadAllText(Path.Combine(SiteSamples.Repository(), Folder, file + ".mmd")));
+		var problems = Problems(File.ReadAllText(Path.Combine(SiteSamples.Repository(), Folder, file)));
 
-		problems.Should().BeEmpty($"{Folder}/{file}.mmd:\n{string.Join('\n', problems)}");
+		problems.Should().BeEmpty($"{Folder}/{file}:\n{string.Join('\n', problems)}");
 	}
 
 	[VerifyTest]
@@ -30,7 +33,7 @@ public class PlaygroundExampleTests
 	{
 		var listed = Listed(File.ReadAllText(Path.Combine(SiteSamples.Repository(), List))).Select(e => e.File).ToHashSet();
 
-		VerifyEquivalent(listed, Files().ToHashSet());
+		VerifyEquivalent(listed, Files().Select(f => Path.GetFileNameWithoutExtension(f)).ToHashSet());
 	}
 
 	[VerifyTest]

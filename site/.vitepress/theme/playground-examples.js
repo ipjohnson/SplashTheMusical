@@ -1,14 +1,13 @@
 // The playground's examples. Each source is a file of ./examples, which PlaygroundExampleTests in
 // tests/SplashTheMusical.Tests/Site checks with STM, so every file there is an example of this list.
-const sources = import.meta.glob('./examples/*.mmd', { query: '?raw', import: 'default', eager: true })
+const sources = import.meta.glob('./examples/*.{mmd,mockup}', { query: '?raw', import: 'default', eager: true })
 
 function example(name, file) {
-	const source = sources[`./examples/${file}.mmd`]
-	if (source === undefined) throw new Error(`The playground has no example ./examples/${file}.mmd.`)
+	const source = sources[`./examples/${file}.mmd`] ?? sources[`./examples/${file}.mockup`]
+	if (source === undefined) throw new Error(`The playground has no example named ${file}.`)
 	return { name, file, source }
 }
 
-// One per diagram type both STM and the page's mermaid.js draw.
 export const examples = [
 	example('Flowchart', 'flowchart'),
 	example('Animated request flow', 'request-flow'),
@@ -19,6 +18,7 @@ export const examples = [
 	example('C4', 'c4'),
 	example('Requirement', 'requirement'),
 	example('Block', 'block'),
+	example('Mockup', 'account-settings'),
 ]
 
 // One row per preset of docs/animation.md, each with the viewer's question and an example per diagram type.

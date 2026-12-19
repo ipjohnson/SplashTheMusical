@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { isMockupSource } from '../../site/.vitepress/theme/playground-source.js'
 
 const read = file => JSON.parse(fs.readFileSync(new URL(file, import.meta.url), 'utf8'))
 
@@ -12,4 +13,17 @@ test("the site's mermaid is the oracle's", () => {
 		read('../../site/package-lock.json').packages['node_modules/mermaid'].version,
 		read('../../tools/oracle/package-lock.json').packages['node_modules/mermaid'].version,
 	)
+})
+
+test('an edited mockup uses the STM preview even when its body has an error', () => {
+	assert.equal(isMockupSource('mockup'), true)
+	assert.equal(isMockupSource('mockup # comment\nbody: ['), true)
+	assert.equal(isMockupSource('---\r\ntitle: Account settings\r\n---\r\n%% Notes\r\nmockup\r\nbody: []'), true)
+	assert.equal(isMockupSource('%%{init: {\n"theme": "dark"\n}}%% mockup\nbody: []'), true)
+})
+
+test('Mermaid source that mentions mockup still uses the comparison', () => {
+	assert.equal(isMockupSource('---\ntitle: mockup\n---\nflowchart LR\n  mockup --> diagram'), false)
+	assert.equal(isMockupSource('mockupExample\nbody: []'), false)
+	assert.equal(isMockupSource('%% mockup'), false)
 })
