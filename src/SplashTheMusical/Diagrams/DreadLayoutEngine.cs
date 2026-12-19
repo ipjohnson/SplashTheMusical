@@ -49,6 +49,7 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 		var result = DreadLayout.Run(input, buffers.Scratch, buffers.Options, check);
 		cancellationToken.ThrowIfCancellationRequested();
 		Write(graph, result, slots);
+		new DreadRefinement(graph, check).Apply();
 	}
 
 	/// <summary>The warning of a graph the engine refused as too large, which is then laid out with dagre.</summary>
