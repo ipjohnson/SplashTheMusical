@@ -104,7 +104,7 @@ internal static class MockupLayoutStep
 	/// <summary>The canvas in one state, as tall as its own content unless the source gives the canvas a height.</summary>
 	public static MockupFrame Frame(MockupDocument document, MockupCascade cascade, MockupState? state, MockupRenderContext context)
 	{
-		var root = cascade.Root(document, IsDark(context.ThemeVariables), state);
+		var root = cascade.Root(document, IsDark(context.ThemeVariables), state, context.LookVariables);
 		var texts = new MockupTexts(context.TextMeasurer);
 		Build(root, texts, context);
 		CheckTables(root);
