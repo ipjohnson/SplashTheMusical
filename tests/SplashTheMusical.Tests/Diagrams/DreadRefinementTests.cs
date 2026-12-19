@@ -61,7 +61,9 @@ public class DreadRefinementTests
 		var graph = Parallel();
 		var route = new LayoutEdge
 		{
-			Id = "step", Source = 0, Target = 3,
+			Id = "step",
+			Source = 0,
+			Target = 3,
 			Points = [new(40, 104), new(60, 104), new(60, 108), new(200, 108), new(200, 155), new(240, 155)],
 		};
 		graph.Edges.Add(route);
