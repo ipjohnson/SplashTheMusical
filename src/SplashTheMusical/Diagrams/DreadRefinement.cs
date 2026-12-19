@@ -49,6 +49,7 @@ internal readonly partial struct DreadRefinement(LayoutGraph graph, DreadCheck? 
 		if (_graph.Groups.Count == 0)
 		{
 			ClearLabels();
+			SpreadPairs();
 		}
 
 		_check?.Now();
@@ -105,7 +106,7 @@ internal readonly partial struct DreadRefinement(LayoutGraph graph, DreadCheck? 
 			{
 				_check?.Tick();
 				var run = runs[i];
-				if (Same(run.Rank, first.Rank))
+				if (i == 0 || Same(run.Rank, first.Rank))
 				{
 					var label = _graph.Edges[run.Edge].Labels[0];
 					var along = Along(new(label.X, label.Y));
@@ -207,10 +208,7 @@ internal readonly partial struct DreadRefinement(LayoutGraph graph, DreadCheck? 
 			for (var i = 1; i < edge.Points.Count; i++)
 			{
 				_check?.Tick();
-				var p = edge.Points[i - 1];
-				var q = edge.Points[i];
-				if (DreadSlides.HitsBox(a.X, a.Y, b.X, b.Y, (p.X + q.X) / 2, (p.Y + q.Y) / 2,
-					Math.Abs(p.X - q.X) + width, Math.Abs(p.Y - q.Y) + height, 2))
+				if (Meets(a, b, edge.Points[i - 1], edge.Points[i], width, height))
 				{
 					return false;
 				}
@@ -261,21 +259,11 @@ internal readonly partial struct DreadRefinement(LayoutGraph graph, DreadCheck? 
 			var next = Across(centre) + (lane < Across(centre) ? -1 : 1) * (Depth(label) / 2 + 10);
 			var start = Point(Along(a), next);
 			var end = Point(Along(b), next);
-			// Leave the carrying segment and its neighbours alone. A move must not strand the
-			// route's own label or make another part of the same route double back through it.
-			if (edge.Labels is [var own] && own.Width > 0 && own.Height > 0 &&
-				(DreadSlides.HitsBox(before.X, before.Y, a.X, a.Y, own.X, own.Y, own.Width, own.Height, 2)
-				|| DreadSlides.HitsBox(a.X, a.Y, b.X, b.Y, own.X, own.Y, own.Width, own.Height, 2)
-				|| DreadSlides.HitsBox(b.X, b.Y, after.X, after.Y, own.X, own.Y, own.Width, own.Height, 2)
-				|| DreadSlides.HitsBox(start.X, start.Y, end.X, end.Y, own.X, own.Y, own.Width, own.Height, 2)))
-			{
-				return true;
-			}
-
 			if (Same(Along(before), Along(a)) && Same(Along(after), Along(b))
 				&& (lane - Across(before)) * (next - Across(before)) > 0 && (lane - Across(after)) * (next - Across(after)) > 0
 				&& Math.Abs(next - Across(before)) >= (i == 2 ? edge.SourceMarker + 4 : 4)
 				&& Math.Abs(next - Across(after)) >= (i == points.Count - 2 ? edge.TargetMarker + 4 : 4)
+				&& SweepClear(edge, i, a, end)
 				&& Free(before, start, edge) && Free(start, end, edge) && Free(end, after, edge))
 			{
 				points[i - 1] = start;
@@ -287,4 +275,31 @@ internal readonly partial struct DreadRefinement(LayoutGraph graph, DreadCheck? 
 
 		return false;
 	}
+
+	// The rectangle swept from the old lane to the new one must leave the route's own label
+	// and all non-adjacent parts of the same line untouched.
+	private bool SweepClear(LayoutEdge edge, int at, LayoutPoint a, LayoutPoint b)
+	{
+		foreach (var label in edge.Labels)
+		{
+			if (label.Width > 0 && label.Height > 0 && DreadSlides.HitsBox(a.X, a.Y, b.X, b.Y, label.X, label.Y, label.Width, label.Height, 2))
+			{
+				return false;
+			}
+		}
+
+		for (var i = 1; i < edge.Points.Count; i++)
+		{
+			_check?.Tick();
+			if (Math.Abs(i - at) > 1 && Meets(a, b, edge.Points[i - 1], edge.Points[i], 0, 0))
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	private static bool Meets(LayoutPoint a, LayoutPoint b, LayoutPoint p, LayoutPoint q, double width, double height) =>
+		DreadSlides.HitsBox(a.X, a.Y, b.X, b.Y, (p.X + q.X) / 2, (p.Y + q.Y) / 2, Math.Abs(p.X - q.X) + width, Math.Abs(p.Y - q.Y) + height, 2);
 }
