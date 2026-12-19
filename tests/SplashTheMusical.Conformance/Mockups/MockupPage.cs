@@ -35,6 +35,11 @@ namespace SplashTheMusical.Conformance.Mockups;
 /// most as wide as the element's content box, and cuts its text there with an ellipsis, as STM draws it.
 /// tools/oracle/mockup.mjs lists the block's text as its element's.
 /// </para>
+/// <para>
+/// A box that no rule gives a <c>display</c> puts its inline boxes in lines, as an HTML block does, where the reset's
+/// flex column would make each an item. So such a box that holds an inline box is <c>display: block</c> on the page,
+/// with the attribute <c>data-lines</c>, and STM's cascade says which boxes those are.
+/// </para>
 /// </remarks>
 internal static class MockupPage
 {
@@ -53,6 +58,7 @@ internal static class MockupPage
 		:where(tr) { display: table-row }
 		:where(th, td) { display: table-cell; vertical-align: middle }
 		::placeholder { color: currentColor; opacity: 0.5 }
+		:where([data-lines]) { display: block }
 		mockup-text { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 		""";
 
@@ -111,15 +117,31 @@ internal static class MockupPage
 		}
 
 		html.Append("</style></head><body>");
+		var lines = new HashSet<MockupElement>(ReferenceEqualityComparer.Instance);
+		Lines(new MockupCascade(document).Root(document, dark, state), lines);
 		foreach (var element in document.Body)
 		{
-			Append(html, element);
+			Append(html, element, lines);
 		}
 
 		return html.Append("<script>\n").Append(Script).Append("\n</script></body></html>\n").ToString();
 	}
 
-	private static void Append(StringBuilder html, MockupElement element)
+	/// <summary>The elements that no rule gives a <c>display</c> and that hold an inline box.</summary>
+	private static void Lines(MockupNode node, HashSet<MockupElement> lines)
+	{
+		foreach (var child in node.Children)
+		{
+			if (child.Style.Inline && node.Element is { } element && node.Style.Display == MockupDisplay.Default)
+			{
+				lines.Add(element);
+			}
+
+			Lines(child, lines);
+		}
+	}
+
+	private static void Append(StringBuilder html, MockupElement element, HashSet<MockupElement> lines)
 	{
 		html.Append('<').Append(element.Tag);
 		if (element.Id is { } id)
@@ -135,6 +157,11 @@ internal static class MockupPage
 		if (element.In is { } shown)
 		{
 			html.Append(" data-in=\"").AppendJoin(' ', shown).Append('"');
+		}
+
+		if (lines.Contains(element))
+		{
+			html.Append(" data-lines");
 		}
 
 		if (element.StyleText is { } style)
@@ -169,7 +196,7 @@ internal static class MockupPage
 		html.Append(WebUtility.HtmlEncode(element.Text ?? ""));
 		foreach (var child in element.Children)
 		{
-			Append(html, child);
+			Append(html, child, lines);
 		}
 
 		html.Append("</").Append(element.Tag).Append('>');

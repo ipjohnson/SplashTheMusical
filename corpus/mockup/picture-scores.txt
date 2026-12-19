@@ -2,7 +2,11 @@
 align	0.9696	0.3305
 badge-roles	0.9743	0.9072
 column-stack	0.9769	0.9470
+display	0.9592	0.7469
 ellipsis	0.9380	0.7034
+em-rem	0.9444	0.7797
+grid-tracks	0.9636	0.6860
+grid	0.9612	0.8189
 hand-drawn	0.8871	0.2060
 hidden	0.9932	0.9270
 icon	0.9297	0.5290
@@ -11,6 +15,7 @@ input	0.9401	0.3834
 justify	0.9993	0.9682
 letter-spacing	0.9559	0.7974
 line-height-normal	0.9357	0.6359
+margin-auto	0.9808	0.8975
 nested	0.9631	0.8525
 overlay@list	0.9564	0.8551
 overlay@dialog	0.9612	0.8244

@@ -364,6 +364,29 @@ public class MockupRenderTests
 	}
 
 	[VerifyTest]
+	[Row(".a { position: absolute; margin: 0 auto }", "InvalidValue", "A box with 'position: absolute' takes no auto margin. Place it with its offsets, such as 'top: 0; right: 0'.")]
+	[Row("tr { margin-left: auto }", "InvalidValue", "A row draws no border and has no padding or margin. Put them on its cells, such as 'td { border-bottom: 1px solid #ccc }'.")]
+	[Row("td { margin-top: auto }", "InvalidValue", "A cell has no margin, because the cells of a table touch. Space what it holds with its padding.")]
+	public void AnAutoMarginWhereNoFreeSpaceIsSharedIsAProblemAtTheRender(string rule, string code, string message)
+	{
+		var source = $"mockup\nstyle: \"{rule}\"\nbody:\n  - p.a: x\n  - table:\n      - tr:\n          - td: y\n";
+
+		var problem = Throws<MermaidParseException>(() => Mockup.Default.RenderSvg(source)).Diagnostics[0];
+		(problem.Code, problem.Message).Should().Be((code, message));
+	}
+
+	[VerifyTest]
+	public void DisplayGridAndAutoMarginsReachTheBoxes()
+	{
+		var layout = Layout("mockup\nstyle: |\n  .g { display: grid; grid-template-columns: 10px repeat(2, 1fr) }\n  .w { grid-column: span 2; margin-left: auto }\n  .i { display: inline-block }\nbody:\n  - .g:\n      - p.w: a\n  - .d:\n      - span.i: b\n");
+		var grid = layout.Root.Children[0];
+		var lines = layout.Root.Children[1];
+
+		(grid.Box.Grid, grid.Box.GridColumnUnits.Length, grid.Box.GridColumnUnits[1], grid.Box.Children[0].GridColumnSpan, grid.Box.Children[0].MarginLeftAuto).Should().Be((true, 3, SplashTheMusical.Layout.PickwickTriplets.PwtUnit.Fr, 2, true));
+		(lines.Box.InlineLines, lines.Children[0].Box.Inline, lines.Children[0].Box.Row, grid.Box.InlineLines).Should().Be((true, true, true, false));
+	}
+
+	[VerifyTest]
 	public void TableLayoutAndVerticalAlignReachTheBoxes()
 	{
 		var layout = Layout("mockup\nstyle: |\n  table { width: 200px; table-layout: fixed }\n  td { vertical-align: bottom }\nbody:\n  - table:\n      - tr:\n          - td: { text: a, colspan: 3 }\n");
