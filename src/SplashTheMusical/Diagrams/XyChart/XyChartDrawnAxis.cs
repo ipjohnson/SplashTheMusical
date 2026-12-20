@@ -246,24 +246,24 @@ internal abstract class XyChartDrawnAxis
 		if (_showAxisLine)
 		{
 			var x = _rect.X + _rect.Width - (s.AxisLineWidth / 2);
-			shapes.Add(XyChartShape.Of(["left-axis", "axisl-line"], [Line(x, _rect.Y, x, _rect.Y + _rect.Height, " ", _theme.AxisLineColor, s.AxisLineWidth)]));
+			shapes.Add(XyChartShape.OfPaths(["left-axis", "axisl-line"], [Line(x, _rect.Y, x, _rect.Y + _rect.Height, " ", _theme.AxisLineColor, s.AxisLineWidth)]));
 		}
 
 		if (_showLabel)
 		{
 			var x = _rect.X + _rect.Width - (_showLabel ? s.LabelPadding : 0) - (_showTick ? s.TickLength : 0) - (_showAxisLine ? s.AxisLineWidth : 0);
-			shapes.Add(XyChartShape.Of(["left-axis", "label"], Ticks((text, position) => new XyChartText(text, x, position, _theme.LabelColor, s.LabelFontSize, 0, "middle", "right"))));
+			shapes.Add(XyChartShape.OfTexts(["left-axis", "label"], Ticks((text, position) => new XyChartText(text, x, position, _theme.LabelColor, s.LabelFontSize, 0, "middle", "right"))));
 		}
 
 		if (_showTick)
 		{
 			var x = _rect.X + _rect.Width - (_showAxisLine ? s.AxisLineWidth : 0);
-			shapes.Add(XyChartShape.Of(["left-axis", "ticks"], Ticks((_, position) => Line(x, position, x - s.TickLength, position, "", _theme.TickColor, s.TickWidth))));
+			shapes.Add(XyChartShape.OfPaths(["left-axis", "ticks"], Ticks((_, position) => Line(x, position, x - s.TickLength, position, "", _theme.TickColor, s.TickWidth))));
 		}
 
 		if (_showTitle)
 		{
-			shapes.Add(XyChartShape.Of(
+			shapes.Add(XyChartShape.OfTexts(
 				["left-axis", "title"],
 				[new XyChartText(_title, _rect.X + s.TitlePadding, _rect.Y + (_rect.Height / 2), _theme.TitleColor, s.TitleFontSize, 270, "top", "center")]));
 		}
@@ -278,7 +278,7 @@ internal abstract class XyChartDrawnAxis
 		if (_showAxisLine)
 		{
 			var y = _rect.Y + (s.AxisLineWidth / 2);
-			shapes.Add(XyChartShape.Of(["bottom-axis", "axis-line"], [Line(_rect.X, y, _rect.X + _rect.Width, y, "", _theme.AxisLineColor, s.AxisLineWidth)]));
+			shapes.Add(XyChartShape.OfPaths(["bottom-axis", "axis-line"], [Line(_rect.X, y, _rect.X + _rect.Width, y, "", _theme.AxisLineColor, s.AxisLineWidth)]));
 		}
 
 		if (_showLabel)
@@ -286,18 +286,18 @@ internal abstract class XyChartDrawnAxis
 			var dx = OffsetByRotation(true);
 			var y = _rect.Y + s.LabelPadding + (_showTick ? s.TickLength : 0) + (_showAxisLine ? s.AxisLineWidth : 0) + Math.Abs(OffsetByRotation(false));
 			var rotation = _rotation * 180 / Math.PI;
-			shapes.Add(XyChartShape.Of(["bottom-axis", "label"], Ticks((text, position) => new XyChartText(text, position + dx, y, _theme.LabelColor, s.LabelFontSize, rotation, "top", "center"))));
+			shapes.Add(XyChartShape.OfTexts(["bottom-axis", "label"], Ticks((text, position) => new XyChartText(text, position + dx, y, _theme.LabelColor, s.LabelFontSize, rotation, "top", "center"))));
 		}
 
 		if (_showTick)
 		{
 			var y = _rect.Y + (_showAxisLine ? s.AxisLineWidth : 0);
-			shapes.Add(XyChartShape.Of(["bottom-axis", "ticks"], Ticks((_, position) => Line(position, y, position, y + s.TickLength, "", _theme.TickColor, s.TickWidth))));
+			shapes.Add(XyChartShape.OfPaths(["bottom-axis", "ticks"], Ticks((_, position) => Line(position, y, position, y + s.TickLength, "", _theme.TickColor, s.TickWidth))));
 		}
 
 		if (_showTitle)
 		{
-			shapes.Add(XyChartShape.Of(
+			shapes.Add(XyChartShape.OfTexts(
 				["bottom-axis", "title"],
 				[new XyChartText(_title, RangeStart + ((RangeEnd - RangeStart) / 2), _rect.Y + _rect.Height - s.TitlePadding - _titleTextHeight, _theme.TitleColor, s.TitleFontSize, 0, "top", "center")]));
 		}
@@ -312,27 +312,27 @@ internal abstract class XyChartDrawnAxis
 		if (_showAxisLine)
 		{
 			var y = _rect.Y + _rect.Height - (s.AxisLineWidth / 2);
-			shapes.Add(XyChartShape.Of(["top-axis", "axis-line"], [Line(_rect.X, y, _rect.X + _rect.Width, y, "", _theme.AxisLineColor, s.AxisLineWidth)]));
+			shapes.Add(XyChartShape.OfPaths(["top-axis", "axis-line"], [Line(_rect.X, y, _rect.X + _rect.Width, y, "", _theme.AxisLineColor, s.AxisLineWidth)]));
 		}
 
 		if (_showLabel)
 		{
 			var y = _rect.Y + (_showTitle ? _titleTextHeight + (s.TitlePadding * 2) : 0) + s.LabelPadding;
-			shapes.Add(XyChartShape.Of(["top-axis", "label"], Ticks((text, position) => new XyChartText(text, position, y, _theme.LabelColor, s.LabelFontSize, 0, "top", "center"))));
+			shapes.Add(XyChartShape.OfTexts(["top-axis", "label"], Ticks((text, position) => new XyChartText(text, position, y, _theme.LabelColor, s.LabelFontSize, 0, "top", "center"))));
 		}
 
 		if (_showTick)
 		{
 			var y = _rect.Y;
 			var line = _showAxisLine ? s.AxisLineWidth : 0;
-			shapes.Add(XyChartShape.Of(
+			shapes.Add(XyChartShape.OfPaths(
 				["top-axis", "ticks"],
 				Ticks((_, position) => Line(position, y + _rect.Height - line, position, y + _rect.Height - s.TickLength - line, "", _theme.TickColor, s.TickWidth))));
 		}
 
 		if (_showTitle)
 		{
-			shapes.Add(XyChartShape.Of(
+			shapes.Add(XyChartShape.OfTexts(
 				["top-axis", "title"],
 				[new XyChartText(_title, _rect.X + (_rect.Width / 2), _rect.Y + s.TitlePadding, _theme.TitleColor, s.TitleFontSize, 0, "top", "center")]));
 		}

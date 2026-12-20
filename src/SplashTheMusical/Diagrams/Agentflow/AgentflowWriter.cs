@@ -389,7 +389,7 @@ public static class AgentflowWriter
 	/// </summary>
 	private static void AppendMetadata(StringBuilder output, MermaidValue metadata)
 	{
-		if (AnyHoldsMapping(metadata.Entries.Values))
+		if (AnyEntryHoldsMapping(metadata))
 		{
 			output.Append("@{\n");
 			AppendBlockMapping(output, metadata, 4, firstIndented: true);
@@ -418,7 +418,20 @@ public static class AgentflowWriter
 		_ => false,
 	};
 
-	private static bool AnyHoldsMapping(IEnumerable<MermaidValue> values)
+	private static bool AnyEntryHoldsMapping(MermaidValue mapping)
+	{
+		foreach (var (_, value) in mapping.Entries)
+		{
+			if (HoldsMapping(value))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static bool AnyHoldsMapping(IReadOnlyList<MermaidValue> values)
 	{
 		foreach (var value in values)
 		{

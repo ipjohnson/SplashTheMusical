@@ -88,7 +88,7 @@ internal static class EventModelingWriter
 			.Append(frame.Kind == EventModelingFrameKind.ResetFrame ? "rf " : "tf ")
 			.Append(frame.Name)
 			.Append(' ')
-			.Append(EventModelingLexer.Name(frame.EntityType))
+			.Append(EventModelingLexer.EntityTypeName(frame.EntityType))
 			.Append(' ')
 			.Append(frame.EntityIdentifier);
 		foreach (var source in frame.SourceFrames)
@@ -104,7 +104,7 @@ internal static class EventModelingWriter
 
 		if (frame.DataType is { } type)
 		{
-			body.Append(" `").Append(EventModelingLexer.Name(type)).Append('`');
+			body.Append(" `").Append(EventModelingLexer.DataTypeName(type)).Append('`');
 		}
 
 		if (frame.DataInline is { } inline)
@@ -120,7 +120,7 @@ internal static class EventModelingWriter
 		ArgumentNullException.ThrowIfNull(block);
 		if (type is { } dataType)
 		{
-			body.Append(" `").Append(EventModelingLexer.Name(dataType)).Append('`');
+			body.Append(" `").Append(EventModelingLexer.DataTypeName(dataType)).Append('`');
 		}
 
 		body.Append(' ').Append(block).Append('\n');
@@ -132,7 +132,7 @@ internal static class EventModelingWriter
 		foreach (var statement in statements)
 		{
 			ArgumentNullException.ThrowIfNull(statement, nameof(statements));
-			body.Append(Indent).Append(Indent).Append(Indent).Append(EventModelingLexer.Name(statement.EntityType)).Append(' ').Append(statement.Entity).Append('\n');
+			body.Append(Indent).Append(Indent).Append(Indent).Append(EventModelingLexer.EntityTypeName(statement.EntityType)).Append(' ').Append(statement.Entity).Append('\n');
 		}
 	}
 

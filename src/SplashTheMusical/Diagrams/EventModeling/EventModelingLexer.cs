@@ -131,7 +131,7 @@ internal ref struct EventModelingLexer
 	};
 
 	/// <summary>The keyword of <paramref name="type"/>.</summary>
-	public static string Name(EventModelingEntityType type) => type switch
+	public static string EntityTypeName(EventModelingEntityType type) => type switch
 	{
 		EventModelingEntityType.Rmo => "rmo",
 		EventModelingEntityType.ReadModel => "readmodel",
@@ -160,7 +160,7 @@ internal ref struct EventModelingLexer
 	};
 
 	/// <summary>The keyword of <paramref name="type"/>.</summary>
-	public static string Name(EventModelingDataType type) => type switch
+	public static string DataTypeName(EventModelingDataType type) => type switch
 	{
 		EventModelingDataType.Json => "json",
 		EventModelingDataType.Jsobj => "jsobj",

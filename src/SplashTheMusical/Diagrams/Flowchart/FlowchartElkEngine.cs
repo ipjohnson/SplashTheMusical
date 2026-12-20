@@ -121,7 +121,7 @@ internal sealed partial class FlowchartElk
 			{
 				if (value is null)
 				{
-					return new ElkOptions(options);
+					return new ElkOptions(new List<KeyValuePair<string, string?>>(options));
 				}
 			}
 

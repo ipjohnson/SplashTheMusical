@@ -35,7 +35,7 @@ internal static class EventModelingRenderer
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		var animated = animation is not null || states is not null || messages is not null || svg.RecordsLayers;
-		var laneIds = animated ? EventModelingAnimation.LaneIds(layout.Lanes) : null;
+		var laneIds = animated ? EventModelingAnimation.DrawingLaneIds(layout.Lanes) : null;
 		if (layout.Relations.Count > 0)
 		{
 			svg.StartElement("defs");
