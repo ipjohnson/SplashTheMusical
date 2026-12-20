@@ -503,9 +503,13 @@ internal static class BrandesKopf
 		private List<int>?[] _in = [];
 		private List<int>?[] _out = [];
 		private int _size;
+		private int _mostEdges;
 
-		/// <summary>The slots of the arrays.</summary>
-		public long Size => _present.Length + _visited.Length + _in.Length + _out.Length + _edges.Capacity;
+		/// <summary>
+		/// The slots of the arrays. The edges count as the most the graph has held, because InauguralSwim refuses a
+		/// read of <see cref="List{T}.Capacity"/>.
+		/// </summary>
+		public long Size => _present.Length + _visited.Length + _in.Length + _out.Length + _mostEdges;
 
 		/// <summary>Empties the graph for blocks of handles below <paramref name="size"/>.</summary>
 		public void Start(int size)
@@ -556,6 +560,7 @@ internal static class BrandesKopf
 			(_in[to] ??= []).Add(_edges.Count);
 			(_out[from] ??= []).Add(_edges.Count);
 			_edges.Add((from, to, Math.Max(separation, 0)));
+			_mostEdges = Math.Max(_mostEdges, _edges.Count);
 		}
 
 		/// <summary>
