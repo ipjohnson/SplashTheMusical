@@ -84,6 +84,7 @@ internal ref struct MockupParser
 		("checked", ["input"], "true or false, on a checkbox or a radio"),
 		("name", ["icon"], "The icon's name. '- icon: material-symbols:search' gives it too"),
 		("alt", ["img"], "The words the placeholder shows"),
+		("href", ["a"], "Where the link goes. It is kept, and draws nothing"),
 	];
 
 	private static readonly string[] Attributes = BuildAttributes();
@@ -410,13 +411,13 @@ internal ref struct MockupParser
 				Fail(MockupProblems.InvalidElement, $"A list holds only 'li' items, and '{tag}' is not one. Put it in an item, such as '- li:' with the '{tag}' under it.", element.Line, element.Column);
 			}
 
-			if ((tag is "table" or "tr" || IsRowGroup(tag)) && element.Text is not null)
+			if ((tag is "table" or "tr" || IsRowGroup(tag)) && (element.Text is not null || element.Runs is not null))
 			{
-				Fail(MockupProblems.InvalidElement, $"A '{tag}' holds no text. Put the text in a cell, such as '- td: {element.Text}'.", element.Line, element.Column);
+				Fail(MockupProblems.InvalidElement, $"A '{tag}' holds no text. Put the text in a cell, such as '- td: {element.Text ?? "Plan"}'.", element.Line, element.Column);
 			}
-			else if (tag is "ul" or "ol" && element.Text is not null)
+			else if (tag is "ul" or "ol" && (element.Text is not null || element.Runs is not null))
 			{
-				Fail(MockupProblems.InvalidElement, $"A '{tag}' holds no text. Put the text in an item, such as '- li: {element.Text}'.", element.Line, element.Column);
+				Fail(MockupProblems.InvalidElement, $"A '{tag}' holds no text. Put the text in an item, such as '- li: {element.Text ?? "Plan"}'.", element.Line, element.Column);
 			}
 
 			CheckParents(element.Children, element);
@@ -556,6 +557,10 @@ internal ref struct MockupParser
 			case MermaidValueKind.String:
 				element.Text = value.String;
 				break;
+			case MermaidValueKind.Sequence when IsRuns(element.Tag, value):
+				element.Runs = [];
+				ReadRuns(value, valueSpan, element.Runs);
+				break;
 			case MermaidValueKind.Sequence:
 				ReadChildren(value, valueSpan, element.Children, key);
 				break;
@@ -570,6 +575,118 @@ internal ref struct MockupParser
 		}
 
 		return element;
+	}
+
+	/// <summary>Whether a list is the runs of a text: always for a <c>p</c> and a heading, and for another element when an item is a text.</summary>
+	private static bool IsRuns(string tag, MermaidValue list)
+	{
+		if (tag is "p" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6")
+		{
+			return true;
+		}
+
+		foreach (var item in list.Items)
+		{
+			if (item.Kind == MermaidValueKind.String)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/// <summary>The runs of a list: each item a text, or one key of a run's tag and its value.</summary>
+	private void ReadRuns(MermaidValue list, YamlSpan span, List<MockupRun> into)
+	{
+		for (var i = 0; i < list.Items.Count; i++)
+		{
+			_context.Checkpoint.Check();
+			var item = list.Items[i];
+			var itemSpan = _spans.Item(list, i);
+			if (item.Kind == MermaidValueKind.String)
+			{
+				into.Add(new MockupRun(item.String, null));
+				continue;
+			}
+
+			if (item.Kind != MermaidValueKind.Mapping || item.Entries.Count != 1)
+			{
+				Fail(MockupProblems.InvalidElement, "A run is a text, such as '- Ship the editor by', or one key and its value, such as '- strong: Friday'.", itemSpan.Line == 0 ? span.Line : itemSpan.Line, itemSpan.Line == 0 ? span.Column : itemSpan.Column);
+				continue;
+			}
+
+			var pair = item.EntryAt(0);
+			if (ReadRun(pair.Key, pair.Value, _spans.Key(item, 0), _spans.Value(item, 0)) is { } run)
+			{
+				into.Add(new MockupRun(null, run));
+			}
+		}
+	}
+
+	/// <summary>An inline element of a line: a run's tag with classes, and its text, its runs, or an a's text and href.</summary>
+	private MockupElement? ReadRun(string key, MermaidValue value, YamlSpan keySpan, YamlSpan valueSpan)
+	{
+		if (++_elements > _context.Limits.MaxElements)
+		{
+			throw new MermaidResourceLimitException(nameof(ResourceLimits.MaxElements), _elements, _context.Limits.MaxElements, keySpan.Line, keySpan.Column);
+		}
+
+		if (ReadKey(key, keySpan) is not { } run)
+		{
+			return null;
+		}
+
+		if (!MockupRun.IsRunTag(run.Tag))
+		{
+			return NoElement(MockupProblems.InvalidElement, $"'{run.Tag}' is a box, and a box is not drawn inside a line of text. A run is span, strong, em, a, small or code. Give the '{run.Tag}' a line of its own, or make the parent a '.row' to put boxes side by side.", keySpan.Line, keySpan.Column);
+		}
+
+		if (run.Id is not null)
+		{
+			return NoElement(MockupProblems.InvalidElement, $"A run has no id, because an animation's target is a box. Give it a class, such as '{run.Tag}.{run.Id}'.", keySpan.Line, keySpan.Column);
+		}
+
+		switch (value.Kind)
+		{
+			case MermaidValueKind.String:
+				run.Text = value.String;
+				break;
+			case MermaidValueKind.Sequence:
+				run.Runs = [];
+				ReadRuns(value, valueSpan, run.Runs);
+				break;
+			case MermaidValueKind.Mapping:
+				for (var i = 0; i < value.Entries.Count; i++)
+				{
+					var pair = value.EntryAt(i);
+					var place = _spans.Key(value, i);
+					var span = _spans.Value(value, i);
+					if (run.Tag != "a" || pair.Key is not ("text" or "href"))
+					{
+						Fail(MockupProblems.InvalidElement, run.Tag == "a"
+							? $"A run takes no attribute but an a's text and href, and '{pair.Key}' is not one. Style a run with a rule, such as 'p a {{ color: red }}'."
+							: $"A run takes no attribute, and '{pair.Key}' is one. Write its text after its key, such as '- {run.Tag}: Friday', and style it with a rule, such as 'p {run.Tag} {{ color: red }}'.", place.Line, place.Column);
+					}
+					else if (pair.Key == "href")
+					{
+						run.Href = Text(pair.Value, "href", span);
+					}
+					else if (pair.Value.Kind == MermaidValueKind.Sequence)
+					{
+						run.Runs = [];
+						ReadRuns(pair.Value, span, run.Runs);
+					}
+					else
+					{
+						run.Text = Text(pair.Value, "text", span);
+					}
+				}
+
+				break;
+		}
+
+		return run;
 	}
 
 	/// <summary>The problem of a text or children given to an element that holds neither, with what to write instead.</summary>
@@ -636,6 +753,9 @@ internal ref struct MockupParser
 				case "alt":
 					element.Alt = Text(value, name, valueSpan);
 					break;
+				case "href":
+					element.Href = Text(value, name, valueSpan);
+					break;
 				case "type":
 					if (Text(value, name, valueSpan) is { } type)
 					{
@@ -679,6 +799,10 @@ internal ref struct MockupParser
 					}
 
 					break;
+				case "text" when value.Kind == MermaidValueKind.Sequence:
+					element.Runs = [];
+					ReadRuns(value, valueSpan, element.Runs);
+					break;
 				case "text":
 					element.Text = Text(value, name, valueSpan);
 					break;
@@ -721,7 +845,7 @@ internal ref struct MockupParser
 			}
 		}
 
-		if (element.Text is not null && element.Children.Count > 0)
+		if ((element.Text is not null || element.Runs is not null) && element.Children.Count > 0)
 		{
 			Fail(MockupProblems.InvalidElement, $"'{elementKey}' has text and children. An element has one or the other, so put the text in a child such as 'p'.", element.Line, element.Column);
 		}
@@ -807,6 +931,7 @@ internal ref struct MockupParser
 		var lineEnd = rest.IndexOf('\n');
 		var line = (lineEnd < 0 ? rest : rest[..lineEnd]).TrimEnd();
 		var at = 0;
+		var item = false;
 		while (true)
 		{
 			while (at < line.Length && line[at] == ' ')
@@ -817,6 +942,7 @@ internal ref struct MockupParser
 			if (at + 1 < line.Length && line[at] == '-' && line[at + 1] == ' ')
 			{
 				at += 2;
+				item = true;
 				continue;
 			}
 
@@ -829,15 +955,23 @@ internal ref struct MockupParser
 			colon++;
 		}
 
-		if (colon == at || colon >= line.Length || line[colon] != ':')
+		int start;
+		if (colon > at && colon < line.Length && line[colon] == ':')
+		{
+			start = colon + 1;
+			while (start < line.Length && line[start] == ' ')
+			{
+				start++;
+			}
+		}
+		else if (item && at < line.Length && line[at] is ',' or '!' or '%' or '@' or '`' or '&' or '*')
+		{
+			// A list's item that is a text, such as a run of a line.
+			start = at;
+		}
+		else
 		{
 			return null;
-		}
-
-		var start = colon + 1;
-		while (start < line.Length && line[start] == ' ')
-		{
-			start++;
 		}
 
 		var value = line[start..];
@@ -876,7 +1010,7 @@ internal ref struct MockupParser
 				return header == value.Length ? null : $"starts with '{first}', which YAML reads as the start of a block of text";
 			case '*' or '&' or '!':
 				return $"starts with '{first}', which YAML reads as {(first == '*' ? "an alias" : first == '&' ? "an anchor" : "a tag")}";
-			case '%' or '@' or '`' or ']' or '}':
+			case '%' or '@' or '`' or ']' or '}' or ',':
 				return $"starts with '{first}', which YAML keeps for itself";
 			case '-' or '?' when value.Length == 1 || value[1] == ' ':
 				return $"starts with '{first} ', which YAML reads as {(first == '-' ? "a list's item" : "a key")}";

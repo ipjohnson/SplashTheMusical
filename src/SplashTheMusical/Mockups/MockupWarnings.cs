@@ -216,7 +216,7 @@ internal sealed class MockupWarnings
 		var contentTop = parentY + outer.BorderTop + outer.PaddingTop;
 		var contentWidth = Math.Max(0, outer.BoxWidth - outer.FrameWidth);
 		var contentHeight = Math.Max(0, outer.BoxHeight - outer.FrameHeight);
-		var height = lines.Count * _texts.LineHeight(run);
+		var height = lines.Count == 0 ? 0 : lines[^1].Top + lines[^1].Height;
 		var how = parent.Style.OverflowHidden ? "is cut" : "runs past it";
 		string? cut = null;
 		if (MockupLayoutStep.Cuts(style) && widest > box.BoxWidth + Tolerance)

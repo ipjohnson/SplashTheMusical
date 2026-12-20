@@ -474,6 +474,12 @@ internal ref struct MockupRenderer
 		var texts = _texts;
 		var style = node.Style;
 		var run = node.Run;
+		if (texts.HasRuns(run))
+		{
+			DrawRuns(node, x, y);
+			return;
+		}
+
 		var text = texts.Text(run).AsSpan();
 		var width = node.Box.BoxWidth;
 
@@ -489,7 +495,7 @@ internal ref struct MockupRenderer
 			string? shortened = null;
 			if (cuts && lineWidth > width + 0.01)
 			{
-				shortened = Fit(run, content.ToString(), width);
+				shortened = Fit(run, line.Start, line.Length, width);
 			}
 
 			// A line wider than its box starts at the box's start, whatever its text-align, as CSS has it.
@@ -500,7 +506,117 @@ internal ref struct MockupRenderer
 				MockupTextAlign.Right => x + width,
 				_ => x,
 			};
-			WriteText(run, shortened ?? content, left, y + (i * texts.LineHeight(run)) + texts.Baseline(run), align, style.Decoration, color);
+			WriteText(run, shortened ?? content, left, y + line.Top + line.Baseline, align, style.Decoration, color);
+		}
+	}
+
+	/// <summary>
+	/// A text of runs: a <c>text</c> for each line, in the element's font at the line's start, with a <c>tspan</c> at its
+	/// own <c>x</c> for each part of a run on the line, so a viewer with another font moves no part. A part writes only
+	/// what differs from the element's font, colour and decoration. An ellipsis is in the element's style.
+	/// </summary>
+	private readonly void DrawRuns(MockupNode node, double x, double y)
+	{
+		var texts = _texts;
+		var style = node.Style;
+		var run = node.Run;
+		var text = texts.Text(run).AsSpan();
+		var width = node.Box.BoxWidth;
+		var cuts = MockupLayoutStep.Cuts(style);
+		var spacing = texts.LetterSpacing(run);
+		var font = texts.Font(run);
+		var fragments = new List<MockupFragment>();
+		foreach (var line in texts.Lines(run, width))
+		{
+			var kept = cuts && line.Width > width + 0.01 ? texts.Kept(run, line.Start, line.Length, width) : -1;
+			var end = kept >= 0 ? line.Start + kept : line.Start + line.Length;
+
+			// A line wider than its box starts at the box's start, whatever its text-align, as CSS has it.
+			var spare = line.Width > width + 0.01 ? 0 : width - line.Width;
+			var left = x + style.TextAlign switch
+			{
+				MockupTextAlign.Center => spare / 2,
+				MockupTextAlign.Right => spare,
+				_ => 0,
+			};
+			_svg.StartElement("text");
+			_svg.WriteAttribute("x", left);
+			_svg.WriteAttribute("y", y + line.Top + line.Baseline);
+			WriteFont(font, style, null);
+			fragments.Clear();
+			texts.Fragments(run, line, fragments);
+			foreach (var fragment in fragments)
+			{
+				var length = Math.Min(fragment.Length, end - fragment.Start);
+				if (length <= 0)
+				{
+					continue;
+				}
+
+				var segment = fragment.Segment;
+				_svg.StartElement("tspan");
+				_svg.WriteAttribute("x", left + fragment.X);
+				WriteFont(segment.Font, segment.Style, (font, style));
+				if (spacing == 0)
+				{
+					_svg.WriteText(text.Slice(fragment.Start, length));
+				}
+				else
+				{
+					WriteSpaced(text.Slice(fragment.Start, length), spacing);
+				}
+
+				_svg.EndElement();
+			}
+
+			if (kept >= 0)
+			{
+				_svg.StartElement("tspan");
+				_svg.WriteAttribute("x", left + texts.Width(run, line.Start, end));
+				_svg.WriteText(MockupTexts.Ellipsis);
+				_svg.EndElement();
+			}
+
+			_svg.EndElement();
+		}
+	}
+
+	/// <summary>
+	/// The font, the decoration and the fill of a text, or of a part of it those that differ from <paramref name="outer"/>,
+	/// the text's own.
+	/// </summary>
+	private readonly void WriteFont(FontSpec font, MockupStyle style, (FontSpec Font, MockupStyle Style)? outer)
+	{
+		var whole = outer is null;
+		var (outerFont, outerStyle) = outer ?? (font, style);
+		if (whole || font.Family != outerFont.Family)
+		{
+			_svg.WriteAttribute("font-family", font.Family);
+		}
+
+		if (whole || font.Size != outerFont.Size)
+		{
+			_svg.WriteAttribute("font-size", font.Size);
+		}
+
+		if (whole ? font.Weight != 400 : font.Weight != outerFont.Weight)
+		{
+			_svg.WriteAttribute("font-weight", font.Weight);
+		}
+
+		if (whole ? font.Style == FontStyle.Italic : font.Style != outerFont.Style)
+		{
+			_svg.WriteAttribute("font-style", font.Style == FontStyle.Italic ? "italic" : "normal");
+		}
+
+		if ((whole || style.Decoration != outerStyle.Decoration) && style.Decoration != MockupDecoration.None)
+		{
+			_svg.WriteAttribute("text-decoration", style.Decoration == MockupDecoration.Underline ? "underline" : "line-through");
+		}
+
+		if (whole || style.Color != outerStyle.Color)
+		{
+			WriteFill("fill", style.Color);
 		}
 	}
 
@@ -676,7 +792,7 @@ internal ref struct MockupRenderer
 	{
 		var run = node.Shown;
 		var text = _texts.Text(run);
-		var shown = Fit(run, text, room);
+		var shown = Fit(run, 0, text.Length, room);
 		WriteText(run, shown, Anchor(node.Style, left, room), lineTop + _texts.Baseline(run), node.Style.TextAlign, node.Style.Decoration, TextColor(element, node.Style));
 	}
 
@@ -685,7 +801,7 @@ internal ref struct MockupRenderer
 	{
 		var run = node.Shown;
 		var style = node.Style;
-		var shown = Fit(run, _texts.Text(run), width);
+		var shown = Fit(run, 0, _texts.Text(run).Length, width);
 		var textWidth = _texts.Width(run, shown);
 		var lineHeight = _texts.LineHeight(run);
 		var lineTop = top + ((height - lineHeight) / 2);
@@ -838,11 +954,12 @@ internal ref struct MockupRenderer
 		_svg.EndElement();
 	}
 
-	/// <summary>The text, or as much of it as fits in <paramref name="room"/> with an ellipsis after it.</summary>
-	private readonly string Fit(int run, string text, double room)
+	/// <summary>The text from <paramref name="start"/>, or as much of it as fits in <paramref name="room"/> with an ellipsis after it.</summary>
+	private readonly string Fit(int run, int start, int length, double room)
 	{
-		var kept = _texts.Kept(run, text, room);
-		return kept < 0 ? text : string.Concat(text.AsSpan(0, kept), MockupTexts.Ellipsis);
+		var text = _texts.Text(run).AsSpan(start, length);
+		var kept = _texts.Kept(run, start, length, room);
+		return kept < 0 ? text.ToString() : string.Concat(text[..kept], MockupTexts.Ellipsis);
 	}
 
 	/// <summary>A field's text colour: the style's, at half its opacity for a placeholder.</summary>
