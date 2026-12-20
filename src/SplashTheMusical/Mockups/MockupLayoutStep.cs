@@ -55,7 +55,7 @@ internal static class MockupLayoutStep
 		}
 
 		// Every state is laid out, also for a render of one, because the canvas is as tall as the tallest of them.
-		var cascade = new MockupCascade(document);
+		var cascade = new MockupCascade(document, context.Report);
 		var all = new List<MockupFrame>();
 		if (document.States.Count == 0)
 		{
@@ -89,24 +89,40 @@ internal static class MockupLayoutStep
 			frames.Add(frame with { X = frames.Count * (document.CanvasWidth + FrameGap) });
 		}
 
+		foreach (var (declaration, tag) in cascade.RunApproximations)
+		{
+			context.Report(new MermaidDiagnostic(
+				DiagnosticSeverity.Warning,
+				$"'{declaration.Property}: {declaration.Value}' is drawn without it on the run '{tag}'. A run is not a box, and takes only color, font-family, font-size, font-weight, font-style and text-decoration.",
+				declaration.Line,
+				declaration.Column)
+			{ Code = MockupProblems.Approximated });
+		}
+
 		context.Checkpoint.Check();
 		var width = (frames.Count * document.CanvasWidth) + ((frames.Count - 1) * FrameGap);
 		var height = canvasHeight + (frames.Count > 1 ? LabelHeight : 0);
 		var title = string.IsNullOrWhiteSpace(document.Title) ? null : document.Title.Trim();
 		var top = title is null ? 0 : TitleHeight;
-		return new MockupLayout(frames, document.CanvasWidth, canvasHeight, width, height + top)
+		var layout = new MockupLayout(frames, document.CanvasWidth, canvasHeight, width, height + top)
 		{
 			ViewBox = new SvgViewBox(0, -top, width, height + top),
 			Title = title,
 		};
+		MockupWarnings.Report(layout, cascade, context);
+		return layout;
 	}
 
-	/// <summary>The canvas in one state, as tall as its own content unless the source gives the canvas a height.</summary>
+	/// <summary>
+	/// The canvas in one state, as tall as its own content unless the source gives the canvas a height. Its elements are
+	/// held to <see cref="ResourceLimits.MaxElements"/>.
+	/// </summary>
 	public static MockupFrame Frame(MockupDocument document, MockupCascade cascade, MockupState? state, MockupRenderContext context)
 	{
 		var root = cascade.Root(document, IsDark(context.ThemeVariables), state, context.LookVariables);
 		var texts = new MockupTexts(context.TextMeasurer);
-		Build(root, texts, context);
+		var elements = 0;
+		Build(root, texts, context, ref elements);
 		CheckTables(root);
 		PwtLayout.Run(root.Box, document.CanvasWidth, document.CanvasHeight ?? 0, document.CanvasHeight is not null, texts);
 		return new MockupFrame(root, texts, state, 0);
@@ -134,16 +150,21 @@ internal static class MockupLayoutStep
 	/// <summary>Whether an element's text ends in an ellipsis where its box cuts it.</summary>
 	public static bool Cuts(MockupStyle style) => style.Ellipsis && style.OverflowHidden && style.NoWrap;
 
-	private static void Build(MockupNode node, MockupTexts texts, MockupRenderContext context)
+	private static void Build(MockupNode node, MockupTexts texts, MockupRenderContext context, ref int elements)
 	{
 		context.Checkpoint.Check();
+		if (node.Element is { } counted && ++elements > context.Limits.MaxElements)
+		{
+			throw new MermaidResourceLimitException(nameof(ResourceLimits.MaxElements), elements, context.Limits.MaxElements, counted.Line, counted.Column);
+		}
+
 		var style = node.Style;
 		var box = node.Box;
 		box.Hidden = style.DisplayNone;
 		box.Row = style.DirectionSet ? style.Row : style.Inline;
 		box.Inline = style.Inline;
 		box.InlineLines = style.Display is MockupDisplay.Default or MockupDisplay.Block;
-		box.Grid = style.Display == MockupDisplay.Grid && node.Tag is not ("table" or "tr");
+		box.Grid = style.Display == MockupDisplay.Grid && node.Tag is not ("table" or "tr" or "thead" or "tbody" or "tfoot");
 		box.GridColumnUnits = new PwtUnit[style.GridColumns.Length];
 		box.GridColumnValues = new double[style.GridColumns.Length];
 		for (var i = 0; i < style.GridColumns.Length; i++)
@@ -155,6 +176,7 @@ internal static class MockupLayoutStep
 		box.Wrap = style.Wrap;
 		box.Clips = style.OverflowHidden;
 		box.Table = node.Tag == "table";
+		box.RowGroup = node.Tag is "thead" or "tbody" or "tfoot";
 		box.FixedLayout = style.FixedLayout;
 		box.ColumnSpan = node.Element?.ColumnSpan ?? 1;
 		box.VerticalAlign = style.VerticalAlign;
@@ -196,6 +218,15 @@ internal static class MockupLayoutStep
 			// A text is a box of its own inside its element, as a browser wraps a flex container's text in an anonymous item.
 			node.Children.Add(new MockupNode { Parent = node, Style = style, Run = texts.Add(text, style) });
 		}
+		else if (node.Element?.Runs is { } runs)
+		{
+			var pieces = new List<MockupPiece>();
+			Pieces(node, runs, pieces);
+			if (pieces.Count > 0)
+			{
+				node.Children.Add(new MockupNode { Parent = node, Style = style, Run = texts.Add(pieces, style) });
+			}
+		}
 
 		var children = new PwtBox[node.Children.Count];
 		var items = 0;
@@ -225,7 +256,7 @@ internal static class MockupLayoutStep
 			}
 			else
 			{
-				Build(child, texts, context);
+				Build(child, texts, context, ref elements);
 			}
 
 			children[i] = child.Box;
@@ -241,6 +272,45 @@ internal static class MockupLayoutStep
 		MockupListStyle.Decimal => number.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".",
 		_ => null,
 	};
+
+	/// <summary>
+	/// The pieces of a line of runs, each in the style of the element or the run that holds it, with a space between two
+	/// runs where <see cref="MockupRun.Spaced"/> puts one. A space is in the style of what holds both runs.
+	/// </summary>
+	private static void Pieces(MockupNode holder, List<MockupRun> runs, List<MockupPiece> into)
+	{
+		var owner = holder.IsRun ? holder : null;
+		var inline = 0;
+		MockupRun? previous = null;
+		foreach (var run in runs)
+		{
+			var node = run.Element is null ? null : holder.Inlines[inline++];
+			if (MockupRun.First(run) == '\0')
+			{
+				continue;
+			}
+
+			if (previous is not null && MockupRun.Spaced(previous, run))
+			{
+				into.Add(new MockupPiece(" ", holder.Style, owner));
+			}
+
+			if (node is null)
+			{
+				into.Add(new MockupPiece(run.Text!, holder.Style, owner));
+			}
+			else if (node.Element!.Runs is { } inner)
+			{
+				Pieces(node, inner, into);
+			}
+			else
+			{
+				into.Add(new MockupPiece(node.Element.Text ?? "", node.Style, node));
+			}
+
+			previous = run;
+		}
+	}
 
 	/// <summary>
 	/// Refuses what a table's layout does not take, once the cascade has given every element its style: a frame on a
@@ -269,12 +339,8 @@ internal static class MockupLayoutStep
 	{
 		var columns = 0;
 		var rows = new List<List<(MockupNode Cell, int Start, int Span)>>();
-		foreach (var row in table.Children)
+		foreach (var row in Rows(table))
 		{
-			if (!row.Box.InFlow)
-			{
-				continue;
-			}
 
 			var style = row.Style;
 			for (var side = 0; side < 4; side++)
@@ -368,6 +434,46 @@ internal static class MockupLayoutStep
 				}
 			}
 		}
+	}
+
+	/// <summary>
+	/// The rows of a table that take part in its layout, a row group's in its place, after refusing a frame on a group as
+	/// on a row.
+	/// </summary>
+	private static List<MockupNode> Rows(MockupNode table)
+	{
+		var rows = new List<MockupNode>();
+		foreach (var child in table.Children)
+		{
+			if (!child.Box.InFlow)
+			{
+				continue;
+			}
+
+			if (!child.Box.RowGroup)
+			{
+				rows.Add(child);
+				continue;
+			}
+
+			for (var side = 0; side < 4; side++)
+			{
+				if (child.Style.BorderUsed(side) > 0 || child.Style.Padding[side] != 0 || child.Style.Margin[side] != 0 || child.Style.MarginAuto[side])
+				{
+					throw Problem(MockupProblems.InvalidValue, child, $"A '{child.Tag}' draws no border and has no padding or margin. Put them on its cells, such as '{child.Tag} th {{ border-bottom: 1px solid #ccc }}'.");
+				}
+			}
+
+			foreach (var row in child.Children)
+			{
+				if (row.Box.InFlow)
+				{
+					rows.Add(row);
+				}
+			}
+		}
+
+		return rows;
 	}
 
 	/// <summary>The first shown table under <paramref name="node"/>.</summary>

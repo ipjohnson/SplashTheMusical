@@ -5,7 +5,7 @@
 //
 // <pages> holds <case>.html, and <case>.svg, STM's drawing, when screenshots are wanted. For each page it writes
 // <corpus>/<case>.chromium.txt: a line for each element in document order with its path, its tag and its border box,
-// and a line `#text` for each line box of a text. An element with display: none is `none`, and nothing under it is
+// and a line `#text` for each line box of a text. A run of a line is listed as an element, with the box of its parts. An element with display: none is `none`, and nothing under it is
 // listed. Nothing inside an input, a select, a textarea, an img or an icon is listed either. It also writes
 // <corpus>/<case>.chromium.png, Chromium's picture of the page at one pixel per CSS pixel, which MockupPictureTests
 // scores STM's raster against. With <screenshots> it writes <case>.png there, Chromium's picture on the left and STM's
@@ -62,8 +62,10 @@ function boxes() {
 		line(path, tag, element.getBoundingClientRect())
 		// A control, an img and an icon hold nothing in a mockup: a select's option and a textarea's value are the page's.
 		if (['input', 'select', 'textarea', 'img', 'icon'].includes(tag)) return
-		// The page wraps a text that an ellipsis cuts in a mockup-text block, whose text is its element's.
-		for (const child of element.childNodes) {
+		// The page wraps a text that an ellipsis cuts in a mockup-text block, whose text is its element's, and a text of
+		// runs in a mockup-line block, whose texts and runs are its element's.
+		const children = [...element.childNodes].flatMap(child => child.nodeName === 'MOCKUP-LINE' ? [...child.childNodes] : [child])
+		for (const child of children) {
 			const node = child.nodeName === 'MOCKUP-TEXT' ? child.firstChild : child
 			if (!node || node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue
 			const range = document.createRange()
@@ -71,8 +73,8 @@ function boxes() {
 			for (const rect of range.getClientRects()) line(path, '#text', rect)
 		}
 		let index = 0
-		for (const child of element.children) {
-			if (child.tagName !== 'MOCKUP-TEXT') walk(child, `${path === '/' ? '' : path}/${index++}`)
+		for (const child of children) {
+			if (child.nodeType === Node.ELEMENT_NODE && child.tagName !== 'MOCKUP-TEXT') walk(child, `${path === '/' ? '' : path}/${index++}`)
 		}
 	}
 	walk(document.documentElement, '/')

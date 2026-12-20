@@ -34,65 +34,108 @@ internal sealed class PwtTableGrid
 	/// <summary>The count of columns, which the row that spans the most gives.</summary>
 	public int Columns { get; set; }
 
-	/// <summary>The grid of <paramref name="table"/>: its shown children that are not absolute, and theirs.</summary>
+	/// <summary>
+	/// The grid of <paramref name="table"/>: its shown children that are not absolute, and theirs. A row group's rows
+	/// take its place among the rows.
+	/// </summary>
 	public static PwtTableGrid Of(PwtBox table)
 	{
 		var rows = 0;
 		var cells = 0;
 		for (var i = 0; i < table.Children.Length; i++)
 		{
-			var row = table.Children[i];
-			if (!row.InFlow)
+			var child = table.Children[i];
+			if (!child.InFlow)
 			{
 				continue;
 			}
 
-			rows++;
-			for (var j = 0; j < row.Children.Length; j++)
+			if (!child.RowGroup)
 			{
-				if (row.Children[j].InFlow)
+				rows++;
+				cells += CellCount(child);
+				continue;
+			}
+
+			for (var j = 0; j < child.Children.Length; j++)
+			{
+				if (child.Children[j].InFlow)
 				{
-					cells++;
+					rows++;
+					cells += CellCount(child.Children[j]);
 				}
 			}
 		}
 
 		var grid = new PwtTableGrid(rows, cells);
-		var r = 0;
-		var c = 0;
 		for (var i = 0; i < table.Children.Length; i++)
 		{
-			var row = table.Children[i];
-			if (!row.InFlow)
+			var child = table.Children[i];
+			if (!child.InFlow)
 			{
 				continue;
 			}
 
-			grid.Rows[r] = row;
-			grid.FirstCell[r] = c;
-			var column = 0;
-			for (var j = 0; j < row.Children.Length; j++)
+			if (!child.RowGroup)
 			{
-				var cell = row.Children[j];
-				if (!cell.InFlow)
-				{
-					continue;
-				}
-
-				var span = Math.Max(1, cell.ColumnSpan);
-				grid.Cells[c] = cell;
-				grid.RowOf[c] = r;
-				grid.Start[c] = column;
-				grid.Span[c] = span;
-				column += span;
-				c++;
+				grid.Add(child);
+				continue;
 			}
 
-			grid.Columns = Math.Max(grid.Columns, column);
-			r++;
+			for (var j = 0; j < child.Children.Length; j++)
+			{
+				if (child.Children[j].InFlow)
+				{
+					grid.Add(child.Children[j]);
+				}
+			}
 		}
 
 		grid.FirstCell[rows] = cells;
 		return grid;
+	}
+
+	private static int CellCount(PwtBox row)
+	{
+		var cells = 0;
+		for (var j = 0; j < row.Children.Length; j++)
+		{
+			if (row.Children[j].InFlow)
+			{
+				cells++;
+			}
+		}
+
+		return cells;
+	}
+
+	private int _addedRows;
+
+	private int _addedCells;
+
+	private void Add(PwtBox row)
+	{
+		Rows[_addedRows] = row;
+		FirstCell[_addedRows] = _addedCells;
+		var column = 0;
+		for (var j = 0; j < row.Children.Length; j++)
+		{
+			var cell = row.Children[j];
+			if (!cell.InFlow)
+			{
+				continue;
+			}
+
+			var span = Math.Max(1, cell.ColumnSpan);
+			Cells[_addedCells] = cell;
+			RowOf[_addedCells] = _addedRows;
+			Start[_addedCells] = column;
+			Span[_addedCells] = span;
+			column += span;
+			_addedCells++;
+		}
+
+		Columns = Math.Max(Columns, column);
+		_addedRows++;
 	}
 }

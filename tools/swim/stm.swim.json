@@ -1,0 +1,18 @@
+{
+  "units": [
+    {
+      "name": "layout",
+      "folders": ["../../src/SplashTheMusical.Layout"]
+    },
+    {
+      "name": "splashthemusical",
+      "uses": ["layout"],
+      "folders": ["../../src/SplashTheMusical"],
+      "exclude": ["../../src/SplashTheMusical/Services.cs"]
+    }
+  ],
+  "targets": {
+    "ts": { "out": "../../.artifacts/swim-stm/ts", "name": "splash-the-musical", "version": "0.0.0" },
+    "dart": { "out": "../../.artifacts/swim-stm/dart", "name": "splash_the_musical", "version": "0.0.0" }
+  }
+}

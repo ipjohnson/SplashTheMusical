@@ -103,11 +103,13 @@ internal static class PwtTable
 		table.BoxHeight = total + table.FrameHeight;
 
 		var y = table.BorderTop + table.PaddingTop;
+		var rowTop = new double[rows];
 		for (var r = 0; r < rows; r++)
 		{
 			var row = grid.Rows[r];
 			row.X = table.BorderLeft + table.PaddingLeft;
 			row.Y = y;
+			rowTop[r] = y;
 			row.BoxWidth = innerWidth;
 			row.BoxHeight = rowHeight[r];
 			for (var c = grid.FirstCell[r]; c < grid.FirstCell[r + 1]; c++)
@@ -132,6 +134,54 @@ internal static class PwtTable
 			}
 
 			y += rowHeight[r];
+		}
+
+		PlaceRowGroups(table, grid, rowTop, innerWidth);
+	}
+
+	/// <summary>
+	/// Gives each row group the place of its rows, from the top of its first to the bottom of its last, and moves its
+	/// rows into it. A group with no row is as tall as nothing, where the next row starts.
+	/// </summary>
+	private static void PlaceRowGroups(PwtBox table, PwtTableGrid grid, double[] rowTop, double innerWidth)
+	{
+		var r = 0;
+		var y = table.BorderTop + table.PaddingTop;
+		for (var i = 0; i < table.Children.Length; i++)
+		{
+			var child = table.Children[i];
+			if (!child.InFlow)
+			{
+				continue;
+			}
+
+			if (!child.RowGroup)
+			{
+				y = rowTop[r] + grid.Rows[r].BoxHeight;
+				r++;
+				continue;
+			}
+
+			child.X = table.BorderLeft + table.PaddingLeft;
+			child.Y = r < grid.Rows.Length ? rowTop[r] : y;
+			child.BoxWidth = innerWidth;
+			var bottom = child.Y;
+			for (var j = 0; j < child.Children.Length; j++)
+			{
+				var row = child.Children[j];
+				if (!row.InFlow)
+				{
+					continue;
+				}
+
+				bottom = rowTop[r] + row.BoxHeight;
+				row.X = 0;
+				row.Y = rowTop[r] - child.Y;
+				r++;
+			}
+
+			child.BoxHeight = bottom - child.Y;
+			y = bottom;
 		}
 	}
 

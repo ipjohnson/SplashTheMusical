@@ -20,7 +20,8 @@ namespace SplashTheMusical.Conformance.Mockups;
 /// <para>
 /// A table, a row and a cell are the browser's <c>display: table</c>, <c>table-row</c> and <c>table-cell</c>, with no
 /// space between cells and a cell's content in the middle. The page's script takes out the <c>tbody</c> the HTML
-/// parser puts around the rows, so a row's parent is its table, as in the mockup.
+/// parser puts around the rows, so a row's parent is its table, as in the mockup. A <c>tbody</c> of the mockup has the
+/// attribute <c>data-group</c>, which keeps it.
 /// </para>
 /// <para>
 /// A page is the mockup in one state: the canvas has the state's class, and a rule hides each element whose
@@ -34,6 +35,12 @@ namespace SplashTheMusical.Conformance.Mockups;
 /// ellipsis</c>, <c>overflow: hidden</c> and <c>white-space: nowrap</c>, in a <c>mockup-text</c> block. The block is at
 /// most as wide as the element's content box, and cuts its text there with an ellipsis, as STM draws it.
 /// tools/oracle/mockup.mjs lists the block's text as its element's.
+/// </para>
+/// <para>
+/// A text of runs is a <c>mockup-line</c> block inside its element, which holds the text and the runs as HTML's inline
+/// elements, because each element child of a flex container would be a flex item of its own. The block is the text's
+/// anonymous item, as STM lays it out. tools/oracle/mockup.mjs lists what the block holds as its element's. A selector
+/// such as <c>p &gt; strong</c> does not match the run on the page, so a case selects a run without <c>&gt;</c>.
 /// </para>
 /// <para>
 /// A box that no rule gives a <c>display</c> puts its inline boxes in lines, as an HTML block does, where the reset's
@@ -51,13 +58,17 @@ internal static class MockupPage
 
 	private const string Reset = """
 		:where(html, body, div, p, h1, h2, h3, h4, h5, h6, button, hr, input, select, textarea, img, icon, header, nav, main,
-			section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, table, tr, th, td) {
+			section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, b, i, u, s, mark, kbd, code, blockquote,
+			figure, figcaption, form, table, thead, tbody, tfoot, tr, th, td) {
 			display: flex; flex-direction: column; box-sizing: border-box; margin: 0; padding: 0;
 			border: medium none currentColor; border-radius: 0; background: transparent; overflow: visible;
 			color: inherit; font: inherit; text-align: inherit; text-transform: inherit; letter-spacing: inherit;
 			appearance: none; resize: none;
 		}
 		:where(table) { display: table; border-collapse: separate; border-spacing: 0 }
+		:where(thead) { display: table-header-group }
+		:where(tbody) { display: table-row-group }
+		:where(tfoot) { display: table-footer-group }
 		:where(tr) { display: table-row }
 		:where(th, td) { display: table-cell; vertical-align: middle }
 		::placeholder { color: currentColor; opacity: 0.5 }
@@ -68,6 +79,8 @@ internal static class MockupPage
 		li[data-marker=decimal]::before { content: counter(mockup-item) ". " }
 		:where([data-lines]) { display: block }
 		mockup-text { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+		mockup-line { display: block }
+		mockup-line * { display: inline !important }
 		""";
 
 	private const string Script = """
@@ -75,7 +88,7 @@ internal static class MockupPage
 		const sheet = new CSSStyleSheet();
 		sheet.replaceSync([...document.querySelectorAll('style')].map(s => s.textContent).join('\n'));
 		document.adoptedStyleSheets = [sheet];
-		for (const section of [...document.querySelectorAll('tbody')]) section.replaceWith(...section.childNodes);
+		for (const section of [...document.querySelectorAll('tbody:not([data-group])')]) section.replaceWith(...section.childNodes);
 		const root = document.documentElement;
 		for (const child of [...document.body.children]) if (child.tagName !== 'SCRIPT') root.appendChild(child);
 		document.head.remove();
@@ -84,6 +97,10 @@ internal static class MockupPage
 			const style = getComputedStyle(element);
 			if (style.textOverflow !== 'ellipsis' || style.overflowX === 'visible' || style.whiteSpace !== 'nowrap') continue;
 			for (const node of [...element.childNodes]) {
+				if (node.nodeName === 'MOCKUP-LINE') {
+					node.style.cssText = 'max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis';
+					continue;
+				}
 				if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue;
 				const wrapper = document.createElement('mockup-text');
 				node.replaceWith(wrapper);
@@ -168,6 +185,11 @@ internal static class MockupPage
 			html.Append(" data-in=\"").AppendJoin(' ', shown).Append('"');
 		}
 
+		if (element.Tag == "tbody")
+		{
+			html.Append(" data-group");
+		}
+
 		if (lines.Contains(element))
 		{
 			html.Append(" data-lines");
@@ -184,6 +206,7 @@ internal static class MockupPage
 		Attribute(html, "placeholder", element.Placeholder);
 		Attribute(html, "name", element.Name);
 		Attribute(html, "alt", element.Alt);
+		Attribute(html, "href", element.Href);
 		if (element.Checked)
 		{
 			html.Append(" checked");
@@ -203,12 +226,61 @@ internal static class MockupPage
 		}
 
 		html.Append(WebUtility.HtmlEncode(element.Text ?? ""));
+		if (element.Runs is { } runs)
+		{
+			html.Append("<mockup-line>");
+			AppendRuns(html, runs);
+			html.Append("</mockup-line>");
+		}
+
 		foreach (var child in element.Children)
 		{
 			Append(html, child, lines);
 		}
 
 		html.Append("</").Append(element.Tag).Append('>');
+	}
+
+	/// <summary>The runs of a line as HTML's inline elements, with a space between two runs where STM joins them with one.</summary>
+	private static void AppendRuns(StringBuilder html, List<MockupRun> runs)
+	{
+		MockupRun? previous = null;
+		foreach (var run in runs)
+		{
+			if (MockupRun.First(run) == '\0')
+			{
+				continue;
+			}
+
+			if (previous is not null && MockupRun.Spaced(previous, run))
+			{
+				html.Append(' ');
+			}
+
+			if (run.Element is not { } element)
+			{
+				html.Append(WebUtility.HtmlEncode(run.Text));
+			}
+			else
+			{
+				html.Append('<').Append(element.Tag);
+				if (element.Classes.Count > 0)
+				{
+					html.Append(" class=\"").AppendJoin(' ', element.Classes).Append('"');
+				}
+
+				Attribute(html, "href", element.Href);
+				html.Append('>').Append(WebUtility.HtmlEncode(element.Text ?? ""));
+				if (element.Runs is { } inner)
+				{
+					AppendRuns(html, inner);
+				}
+
+				html.Append("</").Append(element.Tag).Append('>');
+			}
+
+			previous = run;
+		}
 	}
 
 	private static void Attribute(StringBuilder html, string name, string? value)

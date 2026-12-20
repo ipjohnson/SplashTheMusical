@@ -19,8 +19,13 @@ internal static class MockupPresets
 		h4 { font-size: 15px; font-weight: bold }
 		h5 { font-size: 14px; font-weight: bold }
 		h6 { font-size: 12px; font-weight: bold }
-		strong { font-weight: bold }
-		em { font-style: italic }
+		strong, b { font-weight: bold }
+		em, i { font-style: italic }
+		u { text-decoration: underline }
+		s { text-decoration: line-through }
+		mark { background: #ffff00; color: #000000 }
+		code, kbd { font-family: var(--mono) }
+		blockquote, figure { margin: 1em 40px }
 		small { font-size: 12px }
 		a { color: var(--accent); text-decoration: underline }
 		ul, ol { padding-left: 24px }

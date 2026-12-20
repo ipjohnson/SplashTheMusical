@@ -23,6 +23,28 @@ internal static class MockupProperties
 
 	private static string[] BuildCorners() => ["border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius"];
 
+	private static readonly string[] Motion = BuildMotion();
+
+	private static string[] BuildMotion() =>
+	[
+		"transition", "transition-property", "transition-duration", "transition-timing-function", "transition-delay", "transition-behavior",
+		"animation", "animation-name", "animation-duration", "animation-timing-function", "animation-delay", "animation-iteration-count",
+		"animation-direction", "animation-fill-mode", "animation-play-state", "animation-composition", "will-change",
+	];
+
+	private static readonly string[] Gradients = BuildGradients();
+
+	private static string[] BuildGradients() =>
+		["linear-gradient", "radial-gradient", "conic-gradient", "repeating-linear-gradient", "repeating-radial-gradient", "repeating-conic-gradient"];
+
+	/// <summary>The transform functions that are drawn as if they were not there.</summary>
+	private static readonly string[] Dropped = BuildDropped();
+
+	private static string[] BuildDropped() =>
+	[
+		"rotate", "rotateX", "rotateY", "rotateZ", "rotate3d", "scale", "scaleX", "scaleY", "scaleZ", "scale3d", "skew", "skewX", "skewY", "matrix", "matrix3d",
+	];
+
 	/// <summary>
 	/// The problem of a declaration as it is written, or <c>null</c>. A value with <c>var()</c> is checked when the
 	/// cascade knows the custom property, and a custom property holds any text.
@@ -42,26 +64,35 @@ internal static class MockupProperties
 			: null;
 	}
 
+	/// <inheritdoc cref="Apply(MockupStyle, string, string?, out string?)"/>
+	public static (string Code, string Message)? Apply(MockupStyle style, string property, string? value) => Apply(style, property, value, out _);
+
 	/// <summary>
 	/// Sets <paramref name="property"/> to <paramref name="value"/> on <paramref name="style"/>, or gives the problem.
-	/// A <c>null</c> value checks only that the property is one of the subset.
+	/// A <c>null</c> value checks only that the property is one of the subset. <paramref name="approximated"/> is the
+	/// message of the warning <c>Approximated</c> when the declaration is drawn as near as the subset can.
 	/// </summary>
-	public static (string Code, string Message)? Apply(MockupStyle style, string property, string? value)
+	public static (string Code, string Message)? Apply(MockupStyle style, string property, string? value, out string? approximated)
 	{
+		approximated = null;
 		if (Array.IndexOf(NotBuilt, property) >= 0)
 		{
 			return (MockupProblems.NotBuilt, $"'{property}' is not built yet.");
 		}
 
-		var known = Set(style, property, value ?? "", value is null, out var expected);
+		var known = Set(style, property, value ?? "", value is null, out var expected, out var drawn);
 		if (!known)
 		{
 			return (MockupProblems.UnknownProperty, $"'{property}' is not supported. {Hint(property)}");
 		}
 
-		return expected is null || value is null
-			? null
-			: (MockupProblems.InvalidValue, $"'{property}: {value}' is not supported. {expected}");
+		if (expected is null || value is null)
+		{
+			approximated = drawn is null || value is null ? null : $"'{property}: {value}' {drawn}";
+			return null;
+		}
+
+		return (MockupProblems.InvalidValue, $"'{property}: {value}' is not supported. {expected}");
 	}
 
 	/// <summary>What a grid outside the subset's shape is told to write.</summary>
@@ -70,18 +101,26 @@ internal static class MockupProperties
 	private static string Hint(string property) => property switch
 	{
 		"float" or "clear" => "A box is a flex container: use flex-direction: row and justify-content.",
-		"transition" or "animation" or "transform" => "A mockup moves only through its front matter's animation block.",
 		"border-collapse" or "border-spacing" => "A cell's borders are drawn as written with no space between cells, so a ruled table is a bottom border on each cell, such as 'td { border-bottom: 1px solid #ccc }'.",
 		_ => "The properties are those of docs/mockup.md: flex, grid, size, space, position, paint, text and table.",
 	};
 
 	/// <summary>
-	/// Whether the property is known. <paramref name="expected"/> says what the property takes when the value is not it.
-	/// With <paramref name="nameOnly"/> no value is read.
+	/// Whether the property is known. <paramref name="expected"/> says what the property takes when the value is not it,
+	/// and <paramref name="drawn"/> what is drawn in its place when it is approximated. With <paramref name="nameOnly"/>
+	/// no value is read.
 	/// </summary>
-	private static bool Set(MockupStyle style, string property, string value, bool nameOnly, out string? expected)
+	private static bool Set(MockupStyle style, string property, string value, bool nameOnly, out string? expected, out string? drawn)
 	{
 		expected = null;
+		drawn = null;
+		if (Approximate(property) is { } reason)
+		{
+			expected = nameOnly || value.Trim().Length > 0 ? null : $"{property} needs a value.";
+			drawn = nameOnly || value.Trim() is "none" or "auto" ? null : reason;
+			return true;
+		}
+
 		var parts = nameOnly ? [] : Split(value);
 		var one = parts.Length == 1 ? parts[0] : "";
 		switch (property)
@@ -124,13 +163,7 @@ internal static class MockupProperties
 				return true;
 			case "top" or "right" or "bottom" or "left":
 				var offset = MockupLength.Auto;
-				var negative = one.StartsWith('-');
-				expected = one == "auto" || Size(negative ? one[1..] : one, style, "", out offset) ? null : $"{property} is a length, a percentage or auto.";
-				if (negative)
-				{
-					offset = offset with { Value = -offset.Value };
-				}
-
+				expected = one == "auto" || Signed(one, style, out offset) ? null : $"{property} is a length, a percentage or auto.";
 				style.Offsets[Array.IndexOf(Sides, property)] = offset;
 				return true;
 			case "z-index":
@@ -283,9 +316,16 @@ internal static class MockupProperties
 				expected = one is "visible" or "hidden" ? null : "visibility is visible or hidden.";
 				style.VisibilityHidden = one == "hidden";
 				return true;
-			case "background" or "background-color":
+			case "background-color":
 				expected = Color(one, out var background) ? null : $"{property} is a colour: hex, rgb(), rgba(), a CSS colour name, transparent or currentColor.";
 				style.Background = background;
+				return true;
+			case "background" or "background-image":
+				expected = SetBackground(style, property == "background", parts, out drawn)
+					? null
+					: property == "background"
+						? "background is a colour: hex, rgb(), rgba(), a CSS colour name, transparent or currentColor. A gradient is drawn as its first colour."
+						: "background-image is none or a gradient, which is drawn as its first colour.";
 				return true;
 			case "opacity":
 				expected = Number(one, out var opacity) && opacity is >= 0 and <= 1 ? null : "opacity is a number from 0 to 1.";
@@ -306,7 +346,14 @@ internal static class MockupProperties
 
 				return true;
 			case "box-shadow":
-				expected = SetShadow(style, parts) ? null : "box-shadow is none, or an x offset, a y offset and a colour, such as 0 2px rgba(0, 0, 0, 0.2). A shadow has no blur.";
+				expected = nameOnly || SetShadow(style, value, out drawn)
+					? null
+					: "box-shadow is none, or an x offset, a y offset, an optional blur and spread, and a colour, such as 0 2px rgba(0, 0, 0, 0.2). A blur is drawn as no blur.";
+				return true;
+			case "transform":
+				expected = nameOnly || SetTransform(style, parts, out drawn)
+					? null
+					: "transform is none, or translate(), translateX() and translateY() of lengths and percentages. rotate(), scale(), skew() and matrix() are drawn as if they were not there.";
 				return true;
 			case "color":
 				expected = Color(one, out var color) && !color.Current ? null : "color is a colour: hex, rgb(), rgba(), a CSS colour name or transparent.";
@@ -438,6 +485,19 @@ internal static class MockupProperties
 
 		return SetBorder(style, property, parts, out expected) || SetSide(style, property, one, out expected);
 	}
+
+	/// <summary>
+	/// What is drawn in place of a property that changes no box and that the subset does not draw, or <c>null</c> for
+	/// every other property.
+	/// </summary>
+	private static string? Approximate(string property) => property switch
+	{
+		"text-shadow" => "is not drawn, because a text has no shadow in a mockup.",
+		"filter" or "backdrop-filter" => "is not drawn, because flutter_svg draws no filter.",
+		"cursor" or "pointer-events" or "user-select" => "is not drawn, because a picture has no pointer.",
+		"-webkit-font-smoothing" or "-moz-osx-font-smoothing" or "text-rendering" => "is not drawn, because the viewer draws the text its own way.",
+		_ => Array.IndexOf(Motion, property) >= 0 ? "is not drawn. A mockup moves only through its front matter's animation block." : null,
+	};
 
 	/// <summary><c>padding-top</c>, <c>margin-left</c> and the other sides.</summary>
 	private static bool SetSide(MockupStyle style, string property, string one, out string? expected)
@@ -625,23 +685,234 @@ internal static class MockupProperties
 		return false;
 	}
 
-	private static bool SetShadow(MockupStyle style, string[] parts)
+	/// <summary>
+	/// A list of shadows, of which the first is drawn. Its blur is dropped, and a shadow with <c>inset</c> is not drawn.
+	/// <paramref name="drawn"/> says so.
+	/// </summary>
+	private static bool SetShadow(MockupStyle style, string value, out string? drawn)
 	{
-		if (parts.Length == 1 && parts[0] == "none")
+		drawn = null;
+		var shadows = SplitCommas(value);
+		if (shadows.Count == 1 && shadows[0] == "none")
 		{
 			style.HasShadow = false;
 			return true;
 		}
 
-		if (parts.Length != 3 || !Pixels(parts[0], style, out var x) || !Pixels(parts[1], style, out var y) || !Color(parts[2], out var color))
+		var inset = false;
+		var blurred = false;
+		var shown = "";
+		Span<double> lengths = stackalloc double[4];
+		for (var i = 0; i < shadows.Count; i++)
+		{
+			var parts = Split(shadows[i]);
+			var count = 0;
+			var hasColor = false;
+			var color = MockupColor.CurrentColor;
+			var isInset = false;
+			var blur = -1;
+			for (var p = 0; p < parts.Length; p++)
+			{
+				if (parts[p] == "inset" && !isInset)
+				{
+					isInset = true;
+				}
+				else if (count < 4 && Pixels(parts[p], style, out lengths[count]))
+				{
+					blur = count == 2 ? p : blur;
+					count++;
+				}
+				else if (!hasColor && Color(parts[p], out color))
+				{
+					hasColor = true;
+				}
+				else
+				{
+					return false;
+				}
+			}
+
+			if (count < 2 || (count > 2 && lengths[2] < 0))
+			{
+				return false;
+			}
+
+			if (i > 0)
+			{
+				continue;
+			}
+
+			inset = isInset;
+			blurred = count > 2 && lengths[2] != 0;
+			var kept = new List<string>();
+			for (var p = 0; p < parts.Length; p++)
+			{
+				if (parts[p] != "inset" && (p != blur || !blurred))
+				{
+					kept.Add(parts[p]);
+				}
+			}
+
+			shown = string.Join(' ', kept);
+			style.HasShadow = !isInset;
+			style.ShadowX = lengths[0];
+			style.ShadowY = lengths[1];
+			style.ShadowSpread = count > 3 ? lengths[3] : 0;
+			style.ShadowColor = color;
+		}
+
+		var several = shadows.Count > 1;
+		drawn = inset
+			? "is not drawn, because a mockup draws no inset shadow."
+			: several
+				? blurred ? $"is drawn as its first shadow without its blur, as {shown}." : $"is drawn as its first shadow, {shown}."
+				: blurred ? $"is drawn without its blur, as {shown}." : null;
+		return true;
+	}
+
+	/// <summary>
+	/// A colour, <c>none</c>, a gradient drawn as its first colour, or a <c>url()</c> that is not drawn. Only the shorthand
+	/// <c>background</c> sets the colour with an image, as CSS's shorthand resets it.
+	/// </summary>
+	private static bool SetBackground(MockupStyle style, bool shorthand, string[] parts, out string? drawn)
+	{
+		drawn = null;
+		if (parts.Length != 1)
 		{
 			return false;
 		}
 
-		style.HasShadow = true;
-		style.ShadowX = x;
-		style.ShadowY = y;
-		style.ShadowColor = color;
+		var one = parts[0];
+		if (one == "none")
+		{
+			style.Background = shorthand ? MockupColor.Transparent : style.Background;
+			return true;
+		}
+
+		if (shorthand && Color(one, out var color))
+		{
+			style.Background = color;
+			return true;
+		}
+
+		var open = one.IndexOf('(');
+		if (open < 0 || !one.EndsWith(')'))
+		{
+			return false;
+		}
+
+		var name = one[..open];
+		if (name == "url")
+		{
+			style.Background = shorthand ? MockupColor.Transparent : style.Background;
+			drawn = "is not drawn, because STM fetches no image.";
+			return true;
+		}
+
+		if (Array.IndexOf(Gradients, name) < 0)
+		{
+			return false;
+		}
+
+		foreach (var argument in SplitCommas(one[(open + 1)..^1]))
+		{
+			foreach (var part in Split(argument))
+			{
+				if (Color(part, out var first))
+				{
+					style.Background = first;
+					drawn = $"is drawn as its first colour, {part}.";
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
+	/// <summary>
+	/// <c>none</c>, or a list of transform functions: each <c>translate()</c> moves the box, and a function of
+	/// <see cref="Dropped"/> is drawn as if it were not there, which <paramref name="drawn"/> says.
+	/// </summary>
+	private static bool SetTransform(MockupStyle style, string[] parts, out string? drawn)
+	{
+		drawn = null;
+		var x = new MockupLength(PwtUnit.Px, 0);
+		var y = new MockupLength(PwtUnit.Px, 0);
+		if (parts.Length == 1 && parts[0] == "none")
+		{
+			(style.TranslateX, style.TranslateY) = (x, y);
+			return true;
+		}
+
+		if (parts.Length == 0)
+		{
+			return false;
+		}
+
+		var dropped = new List<string>();
+		var kept = new List<string>();
+		foreach (var part in parts)
+		{
+			var open = part.IndexOf('(');
+			if (open <= 0 || !part.EndsWith(')'))
+			{
+				return false;
+			}
+
+			var name = part[..open];
+			var arguments = SplitCommas(part[(open + 1)..^1]);
+			if (Array.IndexOf(Dropped, name) >= 0)
+			{
+				dropped.Add(part);
+				continue;
+			}
+
+			var ok = name switch
+			{
+				"translate" => arguments.Count is 1 or 2 && Move(ref x, arguments[0], style) && (arguments.Count == 1 || Move(ref y, arguments[1], style)),
+				"translateX" => arguments.Count == 1 && Move(ref x, arguments[0], style),
+				"translateY" => arguments.Count == 1 && Move(ref y, arguments[0], style),
+				_ => false,
+			};
+			if (!ok)
+			{
+				return false;
+			}
+
+			kept.Add(part);
+		}
+
+		(style.TranslateX, style.TranslateY) = (x, y);
+		if (dropped.Count > 0)
+		{
+			drawn = kept.Count > 0
+				? $"is drawn without {MockupProblems.List([.. dropped])}, as {string.Join(' ', kept)}."
+				: $"is drawn without {MockupProblems.List([.. dropped])}.";
+		}
+
+		return true;
+	}
+
+	/// <summary>Adds a translate's length to <paramref name="total"/>, which holds lengths in pixels or percentages but not both.</summary>
+	private static bool Move(ref MockupLength total, string text, MockupStyle style)
+	{
+		if (!Signed(text, style, out var length))
+		{
+			return false;
+		}
+
+		if (length.Value == 0)
+		{
+			return true;
+		}
+
+		if (total.Value != 0 && total.Unit != length.Unit)
+		{
+			return false;
+		}
+
+		total = new(length.Unit, total.Value + length.Value);
 		return true;
 	}
 
@@ -828,6 +1099,19 @@ internal static class MockupProperties
 		return false;
 	}
 
+	/// <summary>A length or a percentage, which may be below 0.</summary>
+	private static bool Signed(string text, MockupStyle style, out MockupLength length)
+	{
+		var negative = text.StartsWith('-');
+		if (!Size(negative ? text[1..] : text, style, "", out length))
+		{
+			return false;
+		}
+
+		length = negative ? new(length.Unit, -length.Value) : length;
+		return true;
+	}
+
 	/// <summary>
 	/// A length in pixels: <c>0</c>, or a number of <c>px</c>, <c>em</c> or <c>rem</c>. An <c>em</c> is the element's
 	/// font size, or with <paramref name="ofParent"/>, for <c>font-size</c> itself, the parent's. A <c>rem</c> is the
@@ -925,5 +1209,25 @@ internal static class MockupProperties
 		}
 
 		return [.. parts];
+	}
+
+	/// <summary>The parts of a value that commas outside parentheses separate, each trimmed.</summary>
+	private static List<string> SplitCommas(string value)
+	{
+		var parts = new List<string>();
+		var depth = 0;
+		var start = 0;
+		for (var i = 0; i <= value.Length; i++)
+		{
+			var c = i < value.Length ? value[i] : ',';
+			depth += c == '(' ? 1 : c == ')' ? -1 : 0;
+			if (c == ',' && depth <= 0)
+			{
+				parts.Add(value[start..i].Trim());
+				start = i + 1;
+			}
+		}
+
+		return parts;
 	}
 }

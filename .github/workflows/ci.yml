@@ -896,3 +896,45 @@ jobs:
 
       - name: Check the mockup type's units with swim
         run: bash tools/swim/check.sh Mockup
+
+  # mise run swim-stm: swim check at the head of InauguralSwim's main on tools/swim/stm.swim.json, the layout project and
+  # the core. It reports what swim refuses in the step summary and uploads the list, and it does not fail on what it
+  # finds. Once swim check reports no problem, it also builds the TypeScript and Dart and reports tsc and dart analyze.
+  # No job needs this one.
+  swim-stm:
+    name: swim-stm
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.23"
+
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
+        with:
+          sdk: stable
+
+      - name: Report what swim refuses in all of STM
+        run: bash tools/swim/report.sh
+
+      - name: Upload the report and the problems
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: swim-stm
+          path: |
+            .artifacts/swim-stm
+            !.artifacts/swim-stm/ts/node_modules
+            !.artifacts/swim-stm/dart/.dart_tool
+          if-no-files-found: ignore
+          retention-days: 7

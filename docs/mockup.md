@@ -10,11 +10,12 @@ A prototype of the first part is built, and the rest is not. `Mockup.Default` re
 and paint, in the presets `wireframe`, `clean` and `none`, in every look and in both SVG outputs. An element's `in` and
 `RenderOptions.State` are built, and the animation's `state` action is not. A part of this design that is not built
 yet is a problem with the code `NotBuilt`, so a source never draws without it. Of what decision 26 added, the familiar
-CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids.
-`code`, the approximated properties and runs of text are not built, and the code still refuses them with the problems
-it gave before. `stm render` reads a file named `.mockup`. `Mermaid.Write` writes a mockup back in
-[the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints. The type is marked
-experimental, and its syntax and API may change.
+CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids. The
+[approximated properties](#approximated-properties) are built too, with `transform`'s `translate()` and a shadow's
+spread. `code` and runs of text are not built, and the code still refuses them with the problems it gave before. The
+warnings and limits of [Problems](#problems) are built. `stm render` reads a file named `.mockup`. `Mermaid.Write`
+writes a mockup back in [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints. The
+type is marked experimental, and its syntax and API may change.
 
 What is built is held to Chromium. Each case of `corpus/mockup` is laid out by Chromium as an HTML page of the same
 tree and styles, and a test fails when one of STM's boxes is off. [corpus/mockup/README.md](../corpus/mockup/README.md)
@@ -323,7 +324,7 @@ An element has text or children, never both. A text with a bold word in it is a 
 | `slot` | A child of a component's use | The name of the slot the child goes to, as [Components](#components) gives |
 | `colspan` | `th`, `td` | The number of columns the cell spans |
 | `value`, `placeholder` | `input`, `select`, `textarea` | The text the control shows, and the text it shows dimmed when it has no value. `value: auto` is a value STM makes up, as [Values STM makes up](#values-stm-makes-up) gives |
-| `type`, `checked` | `input` | `text`, the default, `email`, `tel`, `number`, `date`, `password`, `checkbox` or `radio`, and whether a checkbox or a radio is on. `email`, `tel`, `number` and `date` draw as `text` and tell `value: auto` what to make up. `password` draws its value as one dot for each character |
+| `type`, `checked` | `input` | `text`, the default, `email`, `tel`, `number`, `date`, `password`, `search`, `url`, `checkbox` or `radio`, and whether a checkbox or a radio is on. `email`, `tel`, `number`, `date`, `search` and `url` draw as `text`, and the first four tell `value: auto` what to make up. `password` draws its value as one dot for each character |
 | `name` | `icon` | The icon's name, as the host's `IIconProvider` knows it. A scalar value is the name too: `- icon: search` |
 | `alt` | `img` | The words the placeholder shows |
 | `href` | `a` | Where the link goes. It is kept and written back, and draws nothing, because a mockup follows no link |
@@ -340,7 +341,9 @@ HTML's semantic tags are tags here because an agent writes them by habit, as dec
 | `div` | A box. It holds text or children | Nothing of its own |
 | `p`, `h1` to `h6` | A box that holds text, as runs or as one scalar | The text, wrapped to the box's width. A heading is bold, at 28, 22, 17, 15, 14 and 12 px from `h1` to `h6` |
 | `header`, `nav`, `main`, `section`, `aside`, `footer`, `article` | A box, as `div` | Nothing of its own |
-| `label`, `span`, `a`, `strong`, `em`, `small`, `code` | A box that holds text or children, as `div`. Inside a line of runs, a run and not a box | Its text in HTML's default style: bold for `strong`, italic for `em`, 12 px for `small`, `--mono` for `code`, and underlined in `--accent` for `a` |
+| `label`, `span`, `a`, `strong`, `b`, `em`, `i`, `u`, `s`, `mark`, `small`, `code`, `kbd` | A box that holds text or children, as `div`. Inside a line of runs, a run and not a box | Its text in HTML's default style: bold for `strong` and `b`, italic for `em` and `i`, underlined for `u`, struck through for `s`, black on yellow for `mark`, 12 px for `small`, `--mono` for `code` and `kbd`, and underlined in `--accent` for `a` |
+| `blockquote`, `figure` | A box, as `div` | Nothing of its own, with HTML's margin of `1em 40px` |
+| `figcaption`, `form` | A box, as `div` | Nothing of its own. A `form` submits nothing |
 | `ul`, `ol` | A list, a box as `div` whose children are `li`. It holds no text | Its items, with a left padding of 24 px in which their markers stand |
 | `li` | An item of a list, a box that holds text or children, as `div`. Only in a `ul` or an `ol` | A bullet before its first line, or in an `ol` its number and a full stop, in the padding of its list. `list-style-type` sets the marker. The marker and a space after it end at the top left of the item's content box, in the item's font and colour and never underlined. An item that is not displayed takes no number |
 | `button` | A box that holds text or children | The preset's button |
@@ -348,7 +351,7 @@ HTML's semantic tags are tags here because an agent writes them by habit, as dec
 | `img` | A placeholder. It holds neither | A box with crossed lines and its `alt`. STM never fetches an image |
 | `icon` | An icon. It holds neither | The host's icon of that name, in the text's colour |
 | `hr` | A rule. It holds neither | A line across its parent |
-| `table`, `tr`, `th`, `td` | The parts of a [table](#tables) | Rows and cells |
+| `table`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td` | The parts of a [table](#tables) | Row groups, rows and cells |
 | `slot` | A place for the children of a use. Only in a component's `body`, as [Components](#components) gives | What the use gives it |
 
 **Controls, images and icons.** Each has a size of its own, which the tags' defaults under every preset give and a
@@ -356,7 +359,7 @@ rule may change. Neither its value nor its alt sizes it.
 
 | Element | Width and height | Drawn inside the box |
 |---|---|---|
-| `input`, `select` | 200 by 32 px | The value, or the placeholder at half the text's opacity, on one line in the middle, cut with an ellipsis. A select has a chevron at its right |
+| `input`, `select` | 200 by 32 px | The value, or the placeholder at half the text's opacity, on one line in the middle, cut with an ellipsis. A select has a chevron at its right. An input of type `password` shows a dot for each character of its value. The other text types show their value as written |
 | `input` of type `checkbox` or `radio` | 16 by 16 px, with `flex: none` | A check mark, or a dot, in the text's colour when it is checked |
 | `textarea` | 300 by 80 px | The value or the placeholder, wrapped from the top, as many lines as fit |
 | `img` | 160 by 120 px | Its two diagonals and its alt in the middle, in the text's colour |
@@ -433,8 +436,13 @@ link.
 
 The block list above needs no quotes but for a run that starts with a comma. The same list in the flow style,
 `- li: [Run, code: mise run check, before you push.]`, holds a single-pair mapping inside a flow sequence, which
-`YamlReader` refuses today. js-yaml reads it, so the step that builds runs adds it to `YamlReader`. Until then,
-`{ code: mise run check }` in braces is the flow form.
+`YamlReader` reads as js-yaml does.
+
+`MockupTexts` measures a text of runs as segments, each in its run's font, and breaks it at the spaces of the whole
+line, so a line ends inside any run and a word that spans two runs stays whole. A line's height is CSS's line box:
+the most that the element's own font and each run on the line, with the runs around it, need over and under the
+baseline, each with its own `line-height`. Chromium's page writes the runs as inline elements in a block of their own
+inside the element, which is the line's anonymous flex item.
 
 ### The canonical form
 
@@ -470,7 +478,7 @@ cascade and inheritance are CSS's.
 | `:scope` | In a component's `style`, the root of the component. It compounds, so `:scope.selected` is the root of a use with that class |
 | `:first-child`, `:last-child`, `:nth-child(odd)`, `:nth-child(even)` | `tr:nth-child(even) td` |
 | `:not()` of a compound selector | `.item:not(.selected)` |
-| An input's type, and whether it is checked | `input[type=checkbox]`, `input[type=radio][checked]`, `input:not([type=radio])` |
+| An input's type, and whether it is checked | `input[type=checkbox]`, `input[type=password]`, `input[type=radio][checked]`, `input:not([type=radio])` |
 | A list | `.a, .b` |
 
 A selector with `:hover`, `:focus`, `:focus-visible`, `:active` or `:visited` names a moment a picture does not show.
@@ -600,7 +608,7 @@ property and an unknown value stay errors.
 | A `box-shadow` of several shadows | The first, approximated as above |
 | A `box-shadow` with `inset` | Nothing |
 | `text-shadow` | Nothing |
-| `linear-gradient()`, `radial-gradient()` or `conic-gradient()` in `background` or `background-image` | The gradient's first colour |
+| `linear-gradient()`, `radial-gradient()` or `conic-gradient()`, or its `repeating-` form, in `background` or `background-image` | The gradient's first colour |
 | `url()` in `background` or `background-image` | Nothing, because STM fetches no image |
 | `transform` with `rotate()`, `scale()`, `skew()` or `matrix()` | The box as if the function were not there, with any `translate()` of the same value kept |
 | `filter`, `backdrop-filter` | Nothing, because flutter_svg draws no `filter` |
@@ -611,7 +619,9 @@ property and an unknown value stay errors.
 | A property other than a run's six on a [run](#text-inside-a-line) | The run without it |
 
 `outline` and a `translate()` are not in the table, because they are drawn as CSS draws them, as the table of
-properties gives.
+properties gives. A value of `none` or `auto` of a property the table drops, such as `transition: none`, drops nothing
+and is no warning. The cascade gives the warnings with the render, in `RenderOptions.Diagnostics`, and a parse gives
+none.
 
 ### Custom properties
 
@@ -656,6 +666,9 @@ or dark values. A source's `:root` rule wins over the preset and the look.
 ### Tables
 
 A `table` holds `tr` rows, and a `tr` holds `th` and `td` cells. A cell holds text or children, as a `div` does.
+A table may group its rows in a `thead`, `tbody` and `tfoot`, which hold `tr` rows only. A group is as wide as the
+table's content box and as tall as its rows, and draws no border, padding or margin. A `thead` comes before the
+table's other rows and groups and a `tfoot` after them, because a browser draws them there whatever their order.
 
 - **Column widths.** With `table-layout: fixed`, a column is as wide as the `width` of its cell in the first row,
   and the columns without one share the rest. As in Chromium, a table follows `fixed` only when it has a `width`.
@@ -670,7 +683,7 @@ A `table` holds `tr` rows, and a `tr` holds `th` and `td` cells. A cell holds te
 - **Defaults.** A `th` is bold under every preset. `wireframe` and `clean` give each cell a padding and a bottom
   border, and a `th` the surface's background or the muted colour.
 - **Problems.** A percentage width beside a column with no width, a percentage width on a cell that spans columns,
-  a table inside a cell of an automatic column, and a `tr`, `th` or `td` outside its parent. A column is automatic
+  a table inside a cell of an automatic column, a frame on a row group, and a `tr`, `th`, `td` or row group outside its parent, or a `thead` or `tfoot` out of its place. A column is automatic
   when the table's layout is automatic and no cell gives the column a width. The parser finds a tag outside its
   parent. The others depend on the cascade, so the render finds them, as it finds a `var()` that is not set.
 
@@ -1186,7 +1199,7 @@ A problem has a line, a column, a code and a message that says what to write, as
 plans.mockup:14:7: error: 'float: right' is not supported. A box is a flex container: use flex-direction: row and justify-content.
 plans.mockup:22:9: error: 'detials' is not a tag. The tags are div, p, h1 to h6, header, nav, main, section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, code, button, input, select, textarea, img, icon, hr, table, tr, th and td.
 plans.mockup:9:23: warning: 'box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2)' is drawn without its blur, as 0 4px rgba(0, 0, 0, 0.2).
-plans.mockup:31:11: warning: the text 'Delete version 1' is 148 px wide in a box of 96 px, and is cut.
+plans.mockup:31:11: warning: The text 'Delete version 1' is 148 px wide in a box of 96 px, and is cut. Give its box more room, or the text fewer words.
 ```
 
 - **Errors** refuse the render: YAML the reader refuses, an unknown key, tag, attribute, selector, property or
@@ -1195,7 +1208,17 @@ plans.mockup:31:11: warning: the text 'Delete version 1' is 148 px wide in a box
   component, prop, slot or library.
 - **Warnings** come with the picture, in `RenderOptions.Diagnostics`: a text cut by its box, a box drawn outside the
   canvas, a rule that matches no element, an icon the host does not have, and text with a contrast under 4.5 to 1 on
-  its background.
+  its background. Each is given once for an element, however many states draw it. Their codes are these:
+  - `TextCut`: a text wider or taller than its element's content box, or placed past it, with both sizes in the
+    message. It says whether the box cuts the text or the text runs past it. A text an ellipsis ends, a field's value
+    or placeholder, an img's alt and the lines a textarea does not show are cut too.
+  - `OffCanvas`: a box that reaches past an edge of the canvas, with how far. What is inside it is not reported
+    again, and nor is a box inside one that clips, unless it is positioned.
+  - `UnmatchedRule`: a selector of the source's `style` that matches no element in any state, at the selector. A
+    selector that names the class `dark` matches in the other look, and is not reported.
+  - `LowContrast`: a text whose colour has a contrast under 4.5 to 1 with the backgrounds under it, painted over white
+    in the order of the tree. A placeholder and an alt are drawn dimmed on purpose and are not held to it.
+  - `UnknownIcon`: an icon the host does not have.
 - **The warning `Approximated`** is a property drawn as near as the subset can, from the table of
   [Approximated properties](#approximated-properties): a `box-shadow` drawn without its blur, without its second
   shadow or not at all for `inset`, a `text-shadow` dropped, a gradient drawn as its first colour, a `url()`
@@ -1204,7 +1227,9 @@ plans.mockup:31:11: warning: the text 'Delete version 1' is 148 px wide in a box
   the font smoothing properties dropped, a rule of `:hover`, `:focus`, `:focus-visible`, `:active` or `:visited` that
   matches nothing, and a property a run cannot take. Its message gives the declaration and what was drawn.
 - **Limits** are `ResourceLimits`', with the element count against `MaxElements` after every repeat has run, once
-  for each state the render draws.
+  for each state the render draws. The parse counts the elements too, so a source past the limit is refused before it
+  is laid out. The parse checks `RenderDeadline` and the call's token before each element, the layout before each
+  element of each state, and the drawing before each box and text.
 
 ## What an agent is given
 

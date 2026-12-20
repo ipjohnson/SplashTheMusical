@@ -21,13 +21,14 @@ internal ref struct MockupParser
 	[
 		"div", "p", "h1", "h2", "h3", "h4", "h5", "h6", "header", "nav", "main", "section", "aside", "footer", "article", "ul", "ol", "li",
 		"label", "span", "a", "strong", "em", "small", "button", "input", "select", "textarea", "img", "icon", "hr", "table", "tr", "th", "td",
+		"b", "i", "u", "s", "mark", "kbd", "code", "blockquote", "figure", "figcaption", "form", "thead", "tbody", "tfoot",
 	];
 
 	private static readonly string[] Attributes = BuildAttributes();
 
 	private static string[] BuildAttributes() =>
 	[
-		"text", "children", "style", "class", "in", "each", "if", "slot", "colspan", "value", "placeholder", "type", "checked", "name", "alt",
+		"text", "children", "style", "class", "in", "each", "if", "slot", "colspan", "value", "placeholder", "type", "checked", "name", "alt", "href",
 	];
 
 	/// <summary>The most columns a cell spans, as HTML's <c>colspan</c> has it.</summary>
@@ -264,30 +265,56 @@ internal ref struct MockupParser
 	}
 
 	/// <summary>
-	/// Refuses a <c>tr</c> outside a <c>table</c>, a cell outside a <c>tr</c>, and anything else under either, as an HTML
-	/// parser would move it out of the table. Refuses an <c>li</c> outside a <c>ul</c> or an <c>ol</c>, and anything
-	/// else under a list.
+	/// Refuses a <c>tr</c> outside a <c>table</c> or a row group, a row group outside a <c>table</c>, a cell outside a
+	/// <c>tr</c>, and anything else under any of them, as an HTML parser would move it out of the table. A <c>thead</c>
+	/// comes before every row and other group of its table, and a <c>tfoot</c> after them, because a browser draws them
+	/// there whatever their order. Refuses an <c>li</c> outside a <c>ul</c> or an <c>ol</c>, and anything else under a
+	/// list.
 	/// </summary>
 	private void CheckParents(List<MockupElement> elements, MockupElement? parent)
 	{
+		var rowsSeen = false;
+		var footSeen = false;
 		foreach (var element in elements)
 		{
 			var tag = element.Tag;
-			if (tag == "tr" && parent?.Tag != "table")
+			if (tag == "tr" && parent?.Tag is not ("table" or "thead" or "tbody" or "tfoot"))
 			{
 				Fail(MockupProblems.InvalidElement, $"A 'tr' is a row of a table, and its parent is {Parent(parent)}. Put it under a table, such as '- table:' with '- tr:' under it.", element.Line, element.Column);
+			}
+			else if (IsRowGroup(tag) && parent?.Tag != "table")
+			{
+				Fail(MockupProblems.InvalidElement, $"A '{tag}' groups the rows of a table, and its parent is {Parent(parent)}. Put it under a table, such as '- table:' with '- {tag}:' under it.", element.Line, element.Column);
 			}
 			else if (tag is "th" or "td" && parent?.Tag != "tr")
 			{
 				Fail(MockupProblems.InvalidElement, $"A '{tag}' is a cell of a row, and its parent is {Parent(parent)}. Put it under a row, such as '- tr:' with '- {tag}: Plan' under it.", element.Line, element.Column);
 			}
-			else if (parent?.Tag == "table" && tag != "tr")
+			else if (parent?.Tag == "table" && tag != "tr" && !IsRowGroup(tag))
 			{
-				Fail(MockupProblems.InvalidElement, $"A table holds only 'tr' rows, and '{tag}' is not one. Put it in a cell, such as '- tr:' with '- td:' under it and the '{tag}' under that.", element.Line, element.Column);
+				Fail(MockupProblems.InvalidElement, $"A table holds only 'tr' rows and the groups 'thead', 'tbody' and 'tfoot', and '{tag}' is not one. Put it in a cell, such as '- tr:' with '- td:' under it and the '{tag}' under that.", element.Line, element.Column);
+			}
+			else if (IsRowGroup(parent?.Tag) && tag != "tr")
+			{
+				Fail(MockupProblems.InvalidElement, $"A '{parent!.Tag}' holds only 'tr' rows, and '{tag}' is not one. Put it in a cell, such as '- tr:' with '- td:' under it and the '{tag}' under that.", element.Line, element.Column);
 			}
 			else if (parent?.Tag == "tr" && tag is not ("th" or "td"))
 			{
 				Fail(MockupProblems.InvalidElement, $"A row holds only 'th' and 'td' cells, and '{tag}' is not one. Put it in a cell, such as '- td:' with the '{tag}' under it.", element.Line, element.Column);
+			}
+			else if (parent?.Tag == "table" && tag == "thead" && rowsSeen)
+			{
+				Fail(MockupProblems.InvalidElement, "A 'thead' is drawn at the top of its table, so it comes first. Move it above the table's rows and groups.", element.Line, element.Column);
+			}
+			else if (parent?.Tag == "table" && footSeen)
+			{
+				Fail(MockupProblems.InvalidElement, "A 'tfoot' is drawn at the bottom of its table, so it comes last. Move it below the table's rows and groups.", element.Line, element.Column);
+			}
+
+			if (parent?.Tag == "table")
+			{
+				rowsSeen = true;
+				footSeen |= tag == "tfoot";
 			}
 
 			if (tag == "li" && parent?.Tag is not ("ul" or "ol"))
@@ -299,18 +326,20 @@ internal ref struct MockupParser
 				Fail(MockupProblems.InvalidElement, $"A list holds only 'li' items, and '{tag}' is not one. Put it in an item, such as '- li:' with the '{tag}' under it.", element.Line, element.Column);
 			}
 
-			if (tag is "table" or "tr" && element.Text is not null)
+			if ((tag is "table" or "tr" || IsRowGroup(tag)) && (element.Text is not null || element.Runs is not null))
 			{
-				Fail(MockupProblems.InvalidElement, $"A '{tag}' holds no text. Put the text in a cell, such as '- td: {element.Text}'.", element.Line, element.Column);
+				Fail(MockupProblems.InvalidElement, $"A '{tag}' holds no text. Put the text in a cell, such as '- td: {element.Text ?? "Plan"}'.", element.Line, element.Column);
 			}
-			else if (tag is "ul" or "ol" && element.Text is not null)
+			else if (tag is "ul" or "ol" && (element.Text is not null || element.Runs is not null))
 			{
-				Fail(MockupProblems.InvalidElement, $"A '{tag}' holds no text. Put the text in an item, such as '- li: {element.Text}'.", element.Line, element.Column);
+				Fail(MockupProblems.InvalidElement, $"A '{tag}' holds no text. Put the text in an item, such as '- li: {element.Text ?? "Plan"}'.", element.Line, element.Column);
 			}
 
 			CheckParents(element.Children, element);
 		}
 	}
+
+	private static bool IsRowGroup(string? tag) => tag is "thead" or "tbody" or "tfoot";
 
 	private static string Parent(MockupElement? parent) => parent is null ? "the canvas" : $"'{parent.Tag}'";
 
@@ -443,6 +472,10 @@ internal ref struct MockupParser
 			case MermaidValueKind.String:
 				element.Text = value.String;
 				break;
+			case MermaidValueKind.Sequence when IsRuns(element.Tag, value):
+				element.Runs = [];
+				ReadRuns(value, valueSpan, element.Runs);
+				break;
 			case MermaidValueKind.Sequence:
 				ReadChildren(value, valueSpan, element.Children, key);
 				break;
@@ -457,6 +490,118 @@ internal ref struct MockupParser
 		}
 
 		return element;
+	}
+
+	/// <summary>Whether a list is the runs of a text: always for a <c>p</c> and a heading, and for another element when an item is a text.</summary>
+	private static bool IsRuns(string tag, MermaidValue list)
+	{
+		if (tag is "p" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6")
+		{
+			return true;
+		}
+
+		foreach (var item in list.Items)
+		{
+			if (item.Kind == MermaidValueKind.String)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/// <summary>The runs of a list: each item a text, or one key of a run's tag and its value.</summary>
+	private void ReadRuns(MermaidValue list, YamlSpan span, List<MockupRun> into)
+	{
+		for (var i = 0; i < list.Items.Count; i++)
+		{
+			_context.Checkpoint.Check();
+			var item = list.Items[i];
+			var itemSpan = _spans.Item(list, i);
+			if (item.Kind == MermaidValueKind.String)
+			{
+				into.Add(new MockupRun(item.String, null));
+				continue;
+			}
+
+			if (item.Kind != MermaidValueKind.Mapping || item.Entries.Count != 1)
+			{
+				Fail(MockupProblems.InvalidElement, "A run is a text, such as '- Ship the editor by', or one key and its value, such as '- strong: Friday'.", itemSpan.Line == 0 ? span.Line : itemSpan.Line, itemSpan.Line == 0 ? span.Column : itemSpan.Column);
+				continue;
+			}
+
+			var pair = item.EntryAt(0);
+			if (ReadRun(pair.Key, pair.Value, _spans.Key(item, 0), _spans.Value(item, 0)) is { } run)
+			{
+				into.Add(new MockupRun(null, run));
+			}
+		}
+	}
+
+	/// <summary>An inline element of a line: a run's tag with classes, and its text, its runs, or an a's text and href.</summary>
+	private MockupElement? ReadRun(string key, MermaidValue value, YamlSpan keySpan, YamlSpan valueSpan)
+	{
+		if (++_elements > _context.Limits.MaxElements)
+		{
+			throw new MermaidResourceLimitException(nameof(ResourceLimits.MaxElements), _elements, _context.Limits.MaxElements, keySpan.Line, keySpan.Column);
+		}
+
+		if (ReadKey(key, keySpan) is not { } run)
+		{
+			return null;
+		}
+
+		if (!MockupRun.IsRunTag(run.Tag))
+		{
+			return NoElement(MockupProblems.InvalidElement, $"'{run.Tag}' is a box, and a box is not drawn inside a line of text. A run is span, strong, em, a, small or code. Give the '{run.Tag}' a line of its own, or make the parent a '.row' to put boxes side by side.", keySpan.Line, keySpan.Column);
+		}
+
+		if (run.Id is not null)
+		{
+			return NoElement(MockupProblems.InvalidElement, $"A run has no id, because an animation's target is a box. Give it a class, such as '{run.Tag}.{run.Id}'.", keySpan.Line, keySpan.Column);
+		}
+
+		switch (value.Kind)
+		{
+			case MermaidValueKind.String:
+				run.Text = value.String;
+				break;
+			case MermaidValueKind.Sequence:
+				run.Runs = [];
+				ReadRuns(value, valueSpan, run.Runs);
+				break;
+			case MermaidValueKind.Mapping:
+				for (var i = 0; i < value.Entries.Count; i++)
+				{
+					var pair = value.EntryAt(i);
+					var place = _spans.Key(value, i);
+					var span = _spans.Value(value, i);
+					if (run.Tag != "a" || pair.Key is not ("text" or "href"))
+					{
+						Fail(MockupProblems.InvalidElement, run.Tag == "a"
+							? $"A run takes no attribute but an a's text and href, and '{pair.Key}' is not one. Style a run with a rule, such as 'p a {{ color: red }}'."
+							: $"A run takes no attribute, and '{pair.Key}' is one. Write its text after its key, such as '- {run.Tag}: Friday', and style it with a rule, such as 'p {run.Tag} {{ color: red }}'.", place.Line, place.Column);
+					}
+					else if (pair.Key == "href")
+					{
+						run.Href = Text(pair.Value, "href", span);
+					}
+					else if (pair.Value.Kind == MermaidValueKind.Sequence)
+					{
+						run.Runs = [];
+						ReadRuns(pair.Value, span, run.Runs);
+					}
+					else
+					{
+						run.Text = Text(pair.Value, "text", span);
+					}
+				}
+
+				break;
+		}
+
+		return run;
 	}
 
 	/// <summary>The problem of a text or children given to an element that holds neither, with what to write instead.</summary>
@@ -487,6 +632,7 @@ internal ref struct MockupParser
 				case "type" or "checked" when element.Tag != "input":
 				case "name" when element.Tag != "icon":
 				case "alt" when element.Tag != "img":
+				case "href" when element.Tag != "a":
 				case "colspan" when element.Tag is not ("th" or "td"):
 					Fail(MockupProblems.InvalidElement, $"'{name}' is an attribute of {AttributeOwners(name)}, and not of '{element.Tag}'.", keySpan.Line, keySpan.Column);
 					break;
@@ -504,16 +650,19 @@ internal ref struct MockupParser
 				case "alt":
 					element.Alt = Text(value, name, valueSpan);
 					break;
+				case "href":
+					element.Href = Text(value, name, valueSpan);
+					break;
 				case "type":
 					if (Text(value, name, valueSpan) is { } type)
 					{
-						if (type is "text" or "checkbox" or "radio")
+						if (MockupElement.IsInputType(type))
 						{
 							element.Type = type;
 						}
 						else
 						{
-							Fail(MockupProblems.InvalidValue, $"'{type}' is not an input's type. The types are text, checkbox and radio.", valueSpan.Line, valueSpan.Column);
+							Fail(MockupProblems.InvalidValue, $"'{type}' is not an input's type. The types are {MockupProblems.List(MockupElement.InputTypes)}.", valueSpan.Line, valueSpan.Column);
 						}
 					}
 
@@ -549,6 +698,10 @@ internal ref struct MockupParser
 					break;
 				case "rowspan":
 					Fail(MockupProblems.UnknownAttribute, "'rowspan' is not supported. A cell spans one row, so write a cell in each row it would span, and leave the ones under the first empty.", keySpan.Line, keySpan.Column);
+					break;
+				case "text" when value.Kind == MermaidValueKind.Sequence:
+					element.Runs = [];
+					ReadRuns(value, valueSpan, element.Runs);
 					break;
 				case "text":
 					element.Text = Text(value, name, valueSpan);
@@ -592,7 +745,7 @@ internal ref struct MockupParser
 				default:
 					if (Array.IndexOf(Attributes, name) >= 0)
 					{
-						Fail(MockupProblems.NotBuilt, $"The attribute '{name}' is not built yet. This version reads text, children, style, class, in, colspan, value, placeholder, type, checked, name and alt.", keySpan.Line, keySpan.Column);
+						Fail(MockupProblems.NotBuilt, $"The attribute '{name}' is not built yet. This version reads text, children, style, class, in, colspan, value, placeholder, type, checked, name, alt and href.", keySpan.Line, keySpan.Column);
 					}
 					else
 					{
@@ -603,7 +756,7 @@ internal ref struct MockupParser
 			}
 		}
 
-		if (element.Text is not null && element.Children.Count > 0)
+		if ((element.Text is not null || element.Runs is not null) && element.Children.Count > 0)
 		{
 			Fail(MockupProblems.InvalidElement, $"'{elementKey}' has text and children. An element has one or the other, so put the text in a child such as 'p'.", element.Line, element.Column);
 		}
@@ -625,6 +778,7 @@ internal ref struct MockupParser
 		"type" or "checked" => "input",
 		"name" => "icon",
 		"colspan" => "th and td",
+		"href" => "a",
 		_ => "img",
 	};
 
@@ -698,6 +852,7 @@ internal ref struct MockupParser
 		var lineEnd = rest.IndexOf('\n');
 		var line = (lineEnd < 0 ? rest : rest[..lineEnd]).TrimEnd();
 		var at = 0;
+		var item = false;
 		while (true)
 		{
 			while (at < line.Length && line[at] == ' ')
@@ -708,6 +863,7 @@ internal ref struct MockupParser
 			if (at + 1 < line.Length && line[at] == '-' && line[at + 1] == ' ')
 			{
 				at += 2;
+				item = true;
 				continue;
 			}
 
@@ -720,15 +876,23 @@ internal ref struct MockupParser
 			colon++;
 		}
 
-		if (colon == at || colon >= line.Length || line[colon] != ':')
+		int start;
+		if (colon > at && colon < line.Length && line[colon] == ':')
+		{
+			start = colon + 1;
+			while (start < line.Length && line[start] == ' ')
+			{
+				start++;
+			}
+		}
+		else if (item && at < line.Length && line[at] is ',' or '!' or '%' or '@' or '`' or '&' or '*')
+		{
+			// A list's item that is a text, such as a run of a line.
+			start = at;
+		}
+		else
 		{
 			return null;
-		}
-
-		var start = colon + 1;
-		while (start < line.Length && line[start] == ' ')
-		{
-			start++;
 		}
 
 		var value = line[start..];
@@ -767,7 +931,7 @@ internal ref struct MockupParser
 				return header == value.Length ? null : $"starts with '{first}', which YAML reads as the start of a block of text";
 			case '*' or '&' or '!':
 				return $"starts with '{first}', which YAML reads as {(first == '*' ? "an alias" : first == '&' ? "an anchor" : "a tag")}";
-			case '%' or '@' or '`' or ']' or '}':
+			case '%' or '@' or '`' or ']' or '}' or ',':
 				return $"starts with '{first}', which YAML keeps for itself";
 			case '-' or '?' when value.Length == 1 || value[1] == ' ':
 				return $"starts with '{first} ', which YAML reads as {(first == '-' ? "a list's item" : "a key")}";

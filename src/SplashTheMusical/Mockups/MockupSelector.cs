@@ -28,9 +28,12 @@ internal sealed class MockupCompound
 	/// <summary>Whether <c>&gt;</c> joins this compound to the one on its left. A space joins them without it.</summary>
 	public bool Child { get; set; }
 
+	/// <summary>The pseudo-class of a moment a picture does not show, such as <c>hover</c>, which no element is in.</summary>
+	public string? Moment { get; set; }
+
 	public bool Matches(MockupNode node)
 	{
-		if ((Tag is not null && Tag != node.Tag) || (Id is not null && Id != node.Id) || (Root && node.Parent is not null))
+		if (Moment is not null || (Tag is not null && Tag != node.Tag) || (Id is not null && Id != node.Id) || (Root && node.Parent is not null))
 		{
 			return false;
 		}
@@ -81,8 +84,18 @@ internal sealed class MockupSelector
 
 	public List<MockupCompound> Compounds { get; } = [];
 
+	/// <summary>The pseudo-class of a moment, such as <c>hover</c>, of a compound outside <c>:not()</c>, so the selector matches no element.</summary>
+	public string? Moment { get; private set; }
+
 	/// <summary>The ids, then the classes and pseudo-classes, then the tags, each in eight bits.</summary>
 	public int Specificity { get; private set; }
+
+	/// <summary>The selector as written, and its place in the text it was read from.</summary>
+	public string Text { get; set; } = "";
+
+	public int Line { get; set; }
+
+	public int Column { get; set; }
 
 	public bool Matches(MockupNode node) => Matches(Compounds.Count - 1, node);
 
@@ -154,6 +167,7 @@ internal sealed class MockupSelector
 
 			selector.Compounds.Add(compound);
 			selector.Specificity += specificity;
+			selector.Moment ??= compound.Moment;
 			child = false;
 		}
 
@@ -259,6 +273,10 @@ internal sealed class MockupSelector
 				{
 					compound.LastChild = true;
 				}
+				else if (name is "hover" or "focus" or "focus-visible" or "active" or "visited")
+				{
+					compound.Moment = name.ToString();
+				}
 				else if (name is "scope")
 				{
 					error = "':scope' is the root of a component, and components are not built yet.";
@@ -311,13 +329,13 @@ internal sealed class MockupSelector
 			return true;
 		}
 
-		if (name is "type" && value is "text" or "checkbox" or "radio")
+		if (name is "type" && MockupElement.IsInputType(value.ToString()))
 		{
 			compound.Attributes.Add(("type", value.ToString()));
 			return true;
 		}
 
-		error = $"'[{inner}]' is not supported. An attribute selector is [type=text], [type=checkbox], [type=radio] or [checked].";
+		error = $"'[{inner}]' is not supported. An attribute selector is [checked] or [type=...] with an input's type, such as [type=checkbox].";
 		return false;
 	}
 
