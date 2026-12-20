@@ -460,6 +460,44 @@ public class DreadLayoutTests
 	}
 
 	[VerifyTest]
+	[Row("LR")]
+	[Row("RL")]
+	public void AWiderReplyGetsRoomForBothTurnsWithoutWideningTheNextGap(string direction)
+	{
+		var recorder = new Recorder();
+		var source = $$"""
+			---
+			animation: auto
+			config:
+			  theme: default
+			  layout: dread
+			---
+			flowchart {{direction}}
+			  Client[Browser] -->|request| API[API gateway]
+			  API -->|query| DB[(Database)]
+			  DB -.->|rows| API
+			  API -.->|response| Client
+			""";
+		new Mermaid(layoutEngines: [recorder]).RenderSvg(source, new RenderOptions { Limits = ResourceLimits.Unlimited });
+		var graph = Single(recorder.Graphs);
+		var request = graph.Edges[0];
+		var query = graph.Edges[1];
+		var reply = graph.Edges[3];
+		foreach (var edge in graph.Edges)
+		{
+			edge.Points.Should().HaveCount(6);
+			Math.Abs(edge.Points[^1].X - edge.Points[^2].X).Should().BeGreaterThanOrEqualTo(edge.TargetMarker + 4);
+		}
+
+		reply.Labels[0].X.Should().Be(request.Labels[0].X);
+		query.Labels[0].X.Should().Be(graph.Edges[2].Labels[0].X);
+		// The first gap needs a 19px marker run and 14px beside the label on each side.
+		// The second already fits with the standard rank spacing and label room.
+		Math.Abs(request.Points[^1].X - request.Points[0].X).Should().Be(reply.Labels[0].Width + 66);
+		Math.Abs(query.Points[^1].X - query.Points[0].X).Should().Be(graph.RankSpacing + query.Labels[0].Width + query.TargetMarker + 8);
+	}
+
+	[VerifyTest]
 	[Row("LR", true)]
 	[Row("RL", true)]
 	[Row("TD", false)]

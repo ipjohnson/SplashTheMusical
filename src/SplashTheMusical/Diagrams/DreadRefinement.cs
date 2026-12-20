@@ -8,6 +8,8 @@ namespace SplashTheMusical.Diagrams;
 /// </summary>
 internal readonly partial struct DreadRefinement(LayoutGraph graph, DreadCheck? check)
 {
+	internal bool CanSpreadPairs { get; } = EligibleForPairs(graph);
+
 	private readonly LayoutGraph _graph = graph;
 	private readonly DreadCheck? _check = check;
 	private readonly bool _horizontal = graph.Direction is LayoutDirection.LeftToRight or LayoutDirection.RightToLeft;

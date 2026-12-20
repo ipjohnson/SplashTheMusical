@@ -136,6 +136,26 @@ public class DreadRefinementTests
 	}
 
 	[VerifyTest]
+	[Row(2, 40, 104)]
+	[Row(2, 20, 98)]
+	[Row(9, 40, 98)]
+	public void OnlyAnEligiblePairReservesExtraSpace(int count, int height, double expectedGap)
+	{
+		var graph = Pair();
+		graph.Nodes.Clear();
+		for (var i = 0; i < count; i++)
+		{
+			graph.Nodes.Add(new LayoutNode { Id = $"n{i}", Width = 40, Height = height });
+		}
+
+		DreadLayoutEngine.Instance.Layout(graph);
+
+		// Without markers the 40px label needs 32px either side for the paired bends.
+		// A graph that cannot use them keeps the normal 50px rank gap and 8px label room.
+		(graph.Nodes[1].X - graph.Nodes[0].X - 40).Should().Be(expectedGap);
+	}
+
+	[VerifyTest]
 	public void AnObstacleOnTheReturnLaneRestoresBothRoutesAndLabels()
 	{
 		var graph = Pair();
