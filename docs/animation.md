@@ -196,9 +196,9 @@ one step.
 | Preset | The viewer's question | Steps | What plays |
 |---|---|---|---|
 | `walk` | What happens, in order? | Yes | One hop per step, in the order things happen. On a type with links, the diagram appears as the request reaches it: a dot travels each link in the order the source declares them, and the link and the node it reaches appear with it. With `reveal: false` the whole diagram is on screen and only the dots run. On a sequence or ZenUML diagram and a C4 dynamic diagram, each message or numbered relation draws from its sender to its receiver, with the notes and activations that come with it. On a state diagram, a `run` of each transition. On a gantt chart, a `sweep` through the plan. On a git graph, each commit lands, the arrows into it drawing first. On a timeline and a journey, each period or task arrives, as `build` shows it. On a mockup, a person fills the screen in, as [docs/mockup.md](mockup.md#a-walk) gives. |
-| `build` | What is it made of? | Yes | Starts empty and shows each element in the diagram's natural order. On a mindmap, each level's edges draw from their parents as its nodes appear. |
-| `tour` | What is each part? | Yes | Visits the parts of the diagram in natural order. In each step the part is lit and raised, the rest of the diagram dims, and the caption is the part's label. The focus ends with the last step, so the final state is the whole diagram undimmed. |
-| `point` | Where should I look? | No | A standing highlight on what the block names with `only` or `path`, or else on what the type's data picks, which its module's `DiagramModuleBase.Point` gives: a journey's lowest-scored task as `fail`, a kanban board's busiest column, a mindmap's or a tree view's root, a chart's biggest entry, a treemap's biggest tiles, a Venn diagram's labelled overlaps or else its biggest sets, a packet's widest fields and a sankey diagram's biggest flows. A type without data, such as a flowchart or a sequence diagram, has nothing to pick, so there the author names the target, as [point's targets](#points-targets) gives it. |
+| `build` | What is it made of? | Yes | Starts empty and shows each element in the diagram's natural order. On a mindmap, each level's edges draw from their parents as its nodes appear. On a pie, the slices and the legend start empty, and each slice slides in from `AnimationReader.ShowSlide`, 40 units, out along the middle of its arc as it fades in, with its legend entry fading in beside it. |
+| `tour` | What is each part? | Yes | Visits the parts of the diagram in natural order. In each step the part is lit and raised, the rest of the diagram dims, and the caption is the part's label. The focus ends with the last step, so the final state is the whole diagram undimmed. On a pie, a slice is pulled out along the middle of its arc in place of being raised, held there for its step, and slides back as the next one comes out. Its legend entry stays lit and moves towards the pie, and the other entries dim with their slices. |
+| `point` | Where should I look? | No | A standing highlight on what the block names with `only` or `path`, or else on what the type's data picks, which its module's `DiagramModuleBase.Point` gives: a journey's lowest-scored task as `fail`, a kanban board's busiest column, a mindmap's or a tree view's root, a chart's biggest entry, a treemap's biggest tiles, a Venn diagram's labelled overlaps or else its biggest sets, a packet's widest fields and a sankey diagram's biggest flows. On a pie, the biggest slice and its legend entry move out and back together, and nothing rings the slice. A type without data, such as a flowchart or a sequence diagram, has nothing to pick, so there the author names the target, as [point's targets](#points-targets) gives it. |
 | `flow` | Which way does it move? | One | Shows the whole diagram and marches dashes along every edge for the whole cycle. On a Wardley map, along its longest chain of links, which its module's `DiagramModuleBase.FlowPath` gives. |
 
 `auto` plays the one of `walk`, `build`, `point` and `flow` that fits the diagram's type, as [auto](#auto) gives it.
@@ -387,7 +387,7 @@ the layered engine, and `stm animate --expand` needs no layout.
 | Git graph | Each commit is a position, in the order it lands, with the arrows into it and the branches it is the first commit of. With `from`, the commits before it and their branches are visible from the start, and so is a branch without commits. |
 | Gantt | Tasks by start, those that start together in one position, then in the db's order. Sections come with their first task. |
 | Timeline, journey | Periods or tasks in the order they are drawn, one per position. Sections come with their first period or task. |
-| XY, pie, radar, quadrant chart | Entries in source order, one per position: an XY chart's bars and line plots in the order of the plots, a pie's slices, a radar's curves and a quadrant chart's points. Titles, axes, legends and quadrants are no target, so they are visible from the start. |
+| XY, pie, radar, quadrant chart | Entries in source order, one per position: an XY chart's bars and line plots in the order of the plots, a pie's slices, a radar's curves and a quadrant chart's points. Titles, axes, legends and quadrants are no target, so they are visible from the start, except a pie's legend entries, which follow their slices. |
 | Kanban | Cards column by column, one per position. A column comes with its first card, or alone when it has none. |
 | Mindmap, tree view | The root, or the node `from` names, then each level below it, a node with the edge into it. `build` shows a level's nodes and draws a mindmap's edges into them from their parents, as `expand` grows a level. A tree view's rows have no edges and fade in. |
 | Treemap | Tiles in source order, one per position. A section comes with its first tile. |
@@ -426,12 +426,12 @@ animation:
 
 | Action | What it does |
 |---|---|
-| `show` | Fades the targets in. Targets that no `show` names are visible from the start. |
-| `hide` | Fades the targets out. |
-| `highlight` | Pulses the targets' outline, and keeps the outline raised until the next step begins. |
+| `show` | Fades the targets in. Targets that no `show` names are visible from the start. A pie's slice also slides in from outside along the middle of its arc. |
+| `hide` | Fades the targets out. A pie's slice also slides out along the middle of its arc. |
+| `highlight` | Pulses the targets' outline, and keeps the outline raised until the next step begins. A pie's slice pulses out along the middle of its arc in place of the outline, and stays out until the next step begins. |
 | `travel` | Runs a dot along the target edges, with the edge highlighted from the step's begin until the next step begins. |
 | `flow` | Marches dashes along the target edges from this step to the end of the cycle. |
-| `mark` | Gives each target a role, `ok`, `fail`, `warn` or `info`, until a `clear` or another `mark`. A node or participant gets a ring and the role's glyph, an edge or a message the role's colour. |
+| `mark` | Gives each target a role, `ok`, `fail`, `warn` or `info`, until a `clear` or another `mark`. A node or participant gets a ring and the role's glyph, an edge or a message the role's colour. A pie's slice takes no role and draws no ring: it is pulled out along the middle of its arc for the step. |
 | `badge` | Pins a short text above the target nodes or participants until a `clear` or another `badge`. |
 | `count` | Rolls a number below the target nodes or participants to a new value, through the values between. |
 | `fill` | Fills or drains a meter of slots below the target nodes or participants, one slot at a time. |
@@ -479,12 +479,12 @@ The actions expand to tracks as follows, and the [fixtures](#contract) hold the 
 
 | Action | Track per target |
 |---|---|
-| `show` | `opacity` from 0 at the step's begin to 1 at the middle of the step, with `ease-out` |
-| `hide` | `opacity` from 1 at the step's begin to 0 at the middle of the step, with `ease-out` |
+| `show` | `opacity` from 0 at the step's begin to 1 at the middle of the step, with `ease-out`. On a pie's slice, also `translate` from `AnimationReader.ShowSlide` out along the middle of its arc to 0 over the same time |
+| `hide` | `opacity` from 1 at the step's begin to 0 at the middle of the step, with `ease-out`. On a pie's slice, also `translate` from where it is to `AnimationReader.ShowSlide` out over the same time |
 | `travel` | `travel` from the step's begin for the whole step, `linear`, with a dot of radius 4 and a highlight of width 4 and opacity 0.6, both in the path's stroke colour, until the step's end |
-| `highlight` | On a node, group or participant, `scale` from 1 at the step's begin to 1.12 at a quarter of the step, with `ease-out`, and 1.06 at its middle, with `ease-in-out`, held until the next step begins and back to 1 a quarter of that step later. On an edge or a message, a `travel` without a dot. |
+| `highlight` | On a node, group or participant, `scale` from 1 at the step's begin to 1.12 at a quarter of the step, with `ease-out`, and 1.06 at its middle, with `ease-in-out`, held until the next step begins and back to 1 a quarter of that step later. On a pie's slice, `translate` in place of the `scale`, out along the middle of its arc: from 0 to `AnimationReader.PulsePull`, 15 units, at a quarter of the step and `AnimationReader.HighlightPull`, 10 units, at its middle, held and back in the same way. On an edge or a message, a `travel` without a dot. |
 | `flow` | `dash` of pattern `[9, 5]` from offset 0 at the step's begin to the end of the last step, `linear`, at mermaid's fast speed of 45 units a second rounded to whole patterns |
-| `mark` | `role` of the role, or `none` for `clear`, at the step's begin |
+| `mark` | `role` of the role, or `none` for `clear`, at the step's begin. On a pie's slice no `role`, and `translate` from 0 at the step's begin to `AnimationReader.HighlightPull` out at its middle, with `ease-out`, held until the next step begins and back to 0 a quarter of that step later. `clear` adds nothing on a slice |
 | `badge` | `badge` of the text and its `as` at the step's begin |
 | `count` | `count` of `from`, else the target's last count, else 0, at the step's begin, and of `to` at the middle of the step, with `ease-out`. The unit is the action's, else the last count's |
 | `fill` | `meter` of the target's last filled slots, or 0 when the slots change, at the step's begin, and of the new value at the middle of the step, with `ease-out` |
@@ -982,7 +982,7 @@ animation:
 
 | Highlight | Target | What the viewer sees |
 |---|---|---|
-| `node` | Nodes, subgraphs or participants | A ring in the role's colour, else `info`'s, the look's colour of `active`, and the node breathing to a scale of 1.05 and back each cycle. A subgraph takes no ring. A participant takes no breath, because its boxes are one layer of the manifest, which scales about one centre where the stylesheet scales each box about its own. A pie's slice takes no ring and pulls out, as below |
+| `node` | Nodes, subgraphs or participants | A ring in the role's colour, else `info`'s, the look's colour of `active`, and the node breathing to a scale of 1.05 and back each cycle. A subgraph takes no ring. A participant takes no breath, because its boxes are one layer of the manifest, which scales about one centre where the stylesheet scales each box about its own. A pie's slice takes no ring and pulls out, as below, and its legend entry moves with it |
 | `path` | A [route](#targets) or links | The links lit in the role's colour, else `info`'s, and a sheen running along the route each cycle, its hops one after another |
 | `flow` | A route or links | Dashes marching along the links in the direction of travel, backwards on a reply hop, and the role's colour on the links when it has `as` |
 
@@ -996,7 +996,9 @@ such as a flowchart or a sequence diagram, draws neither, and each is a `Propert
 direction to pull out along, a pie's slice or a quadrant chart's point, breathes by moving `AnimationReader.HighlightPull`, 10 units, out along it
 and back each cycle, a `translate` track in place of the `scale`. A pie's slice has `ScopeElement.PullOnly`, so a
 highlight lights no role on it and draws no ring and no glyph, because a ring around a big slice's box would cross the
-rest of the chart. `as` on a highlight that lights only slices is a `PropertyNotApplicable` problem.
+rest of the chart. `as` on a highlight that lights only slices is a `PropertyNotApplicable` problem. The slice's legend
+entry moves towards the pie and back in time with it, as [XY, pie, radar and quadrant charts](#xy-pie-radar-and-quadrant-charts)
+says.
 
 Each highlight moves in whole cycles over the loop, from the intro's end to the end of the last step, so the loop
 restarts on the value it ends on. A breath or a sheen takes about `AnimationReader.HighlightCycle`, 2 s, rounded so the
@@ -1385,7 +1387,7 @@ A chart's elements have no ids, so a target names one by its label, or by number
 | Type | Nodes | Drawn as one element | `biggest`, and `lowest` |
 |---|---|---|---|
 | XY chart | Each bar by its category or `bar:<n>`, counted through the bar plots in source order, and each line plot by its title or `line:<n>` | A bar and its data label, in two layers. A line plot's path and its point labels | The bars of the largest value, and of the smallest |
-| Pie | Each slice it draws by its label or `slice:<n>`, in the order of the sections | A slice's arc and its percentage, in two layers | The slices of the largest value, and of the smallest |
+| Pie | Each slice it draws by its label or `slice:<n>`, in the order of the sections | A slice's arc and its percentage, in two layers. Its legend entry is an element of its own, `slice:<n>~legend`, that plays the slice's tracks | The slices of the largest value, and of the smallest |
 | Radar | Each curve it draws by its name, its label or `curve:<n>` in source order | A curve | The curves that enclose the most area, and the least |
 | Quadrant | Each point by its text or `point:<n>` in source order | A point's circle and its text | The points nearest the top right corner, and the bottom left |
 
@@ -1393,8 +1395,34 @@ A category that two bar plots share names two bars, which is an `UnknownTarget` 
 names one of them by number. A slice of under 1% of the sum, which mermaid.js does not draw, and a curve without a
 value for every axis are no element. A radar ranks its curves by the sum of the products of the radii on neighbouring
 axes, which is the curve's area over the sine of the angle between two axes, rounded to 9 places so curves of the same
-area tie. A highlight of a slice pulls it out along the middle of its arc rather than scaling it, and draws no ring. A `mark`
-step rings a slice, and its ring covers the slice pulled out. A highlight moves a quadrant chart's point towards the top right corner and
+area tie.
+
+Every animation on a pie shows its slice by moving it along the middle of its arc, `ScopeElement.Pull`, and a slice,
+which has `ScopeElement.PullOnly`, takes no ring:
+
+| Preset or action | What a pie draws |
+|---|---|
+| `build`, `show`, `hide` | The slice slides in from `AnimationReader.ShowSlide`, 40 units, out as it fades in, or out to it as it fades out. Its legend entry fades with it |
+| `tour` | Each step pulls its slice out, past 10 units to 15 and back to 10, holds it there for the step, and slides it back as the next one comes out. The rest of the chart and the other legend entries dim, and the slice's entry stays lit and moves towards the pie |
+| `point`, `auto`, the highlights `node`, `biggest` and `lowest` | The slice moves 10 units out and back each cycle, and its legend entry moves towards the pie and back with it. Nothing rings it, and `as` is a problem, as [highlights](#highlights) says |
+| `highlight` | As a step of `tour`: out to 15 units and back to 10, held until the next step begins |
+| `mark` | The slice is pulled 10 units out by the middle of the step and held until the next step begins, with its legend entry moved towards the pie. It takes no role, so it draws no ring, glyph or colour. The role a mark must give is still read, and is no problem on a slice |
+| `walk`, `flow` | Nothing: the pie has no links, so each is an `OptionNotApplicable` warning |
+
+The failure actions `fail` and `hang` still give a slice their role and ring it, because the ring is what they show.
+
+A legend entry is a target of no step. `PieAnimation.Scope` makes it a `ScopeFollower` of its slice in
+`AnimationScope.Followers`, because a track names every layer of its id and the entry moves along another direction
+than its slice. After the layout, `AnimationFollowers.Lower` gives it a copy of each of its slice's `opacity` tracks,
+with the focus's dims merged in, and of each `translate` track with its values turned into a move of
+`AnimationFollowers.Nudge`, 4 units, times the slice's distance over 10 units, at most 4 units, towards the pie.
+`PieLayout.LegendNudge` gives the direction: left of a legend on the right or in the centre, right of one on the left,
+down from one on top and up from one below. `PieRenderer` draws each entry of a drawn slice in a group of the entry's
+classes and a layer of its id, after the title, so the stylesheet output animates the group and the attribute output
+cuts it as a layer of its own, which the manifest's `names` give the slice's label. A legend entry of a section
+mermaid.js draws no slice of stays still.
+
+A highlight moves a quadrant chart's point towards the top right corner and
 back in the same way, because the stylesheet would scale the point's text about the text's own centre and the layered
 output about the circle's. A point's circle and its text are two parts of its layer, so a `highlight` step's pulse
 scales the circle about its own centre in both outputs.
@@ -1690,7 +1718,7 @@ path and `offset-distance` animated from 0% to 100%.
   them on a `g` around each part it draws: a node, a subgraph, an edge's path and its label, a message's text and
   line, and a participant's drawing at the top and the bottom. A participant's lifeline gets `stm-anim-N-fade`, which
   only its opacity animates, so a `scale` does not stretch it. Each state overlay gets the next classes after the
-  scope's elements, on a `g` around it, and the `metadata` names it as the manifest does.
+  scope's elements and its followers, such as a pie's legend entries, on a `g` around it, and the `metadata` names it as the manifest does.
 - `opacity`, `translate` and `scale` animate that group. `translate` and `scale` are CSS's own properties, with
   `transform-box: fill-box` and `transform-origin: 50% 50%`, so they compose with the `transform` attribute of what is
   inside and scale it about its centre. `fill`, `stroke`, `stroke-width` and `dash` animate the shapes inside: a node's
@@ -1893,7 +1921,7 @@ the final state.
   `hold` and `intro` are `DiagramAnimation`'s: a looping player holds the final state for `hold`, seeks to `intro`
   without a fade and plays on. `intro` is 0 or the end of a step before the last.
 - `steps` is `DiagramAnimation.Steps`. `names` gives the label of each id a step's `from` or `to` names and of each
-  animated layer's id, so a host can write a caption such as "Step 2 of 6: Client → Auth API · POST /login". A
+  animated layer's id, a pie's legend entry the label of its slice, so a host can write a caption such as "Step 2 of 6: Client → Auth API · POST /login". A
   state overlay's id has the label of the element it is drawn on. A `static:<n>` id has no name.
 - `svg` names the base SVG, `base.svg`, and a layer's `svg` its file, `layer-<index>.svg`. In the bundle
   `AnimatedSvg.WriteBundle` writes, `svgText` holds each SVG's text in their place.
@@ -2080,6 +2108,8 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   [auto](#auto): the expansion of `auto` equals that of the preset it picks on a case of every type that animates, and
   that of `build` where that preset has nothing to play. `AnimationPointTests` holds `point` with named targets: `only`
   and `path` on a flowchart in the role of `as`, the problem without a target, and a pie's pick with and without them.
+  `AnimationChartsTests` holds what each preset and action draws on a pie: the slices' moves in the model and their
+  legend entries' tracks in the manifest and the stylesheet, for each legend position.
   `AnimationTourTests` holds `tour`: its focus and highlight of each part on a flowchart, an ER diagram, a pie, a
   kanban board and a sequence diagram, with `path` and `only`, what is lit at each step's end, the stills, and the
   whole diagram at full opacity at the last step's end.

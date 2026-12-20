@@ -97,6 +97,15 @@ internal sealed partial class AnimationReader
 	/// <summary>The scale a <c>highlight</c> keeps a node at until the next step begins.</summary>
 	private const double PulseHeld = 1.06;
 
+	/// <summary>
+	/// How far a <c>highlight</c> pulls a pie's slice out at a quarter of the step, before it settles at
+	/// <see cref="HighlightPull"/> until the next step begins.
+	/// </summary>
+	internal const double PulsePull = 15;
+
+	/// <summary>How far out along its direction a <c>show</c> slides a pie's slice in from, and a <c>hide</c> slides it out to.</summary>
+	internal const double ShowSlide = 40;
+
 	private enum ActionKind
 	{
 		Show,
@@ -3097,12 +3106,30 @@ internal sealed partial class AnimationReader
 		// A recover pulses its node too, so a highlight of the step before holds into it.
 		var highlighted = new HashSet<string>[steps.Count];
 		var pulsed = new HashSet<string>[steps.Count];
+
+		// The pie's slices a highlight or a mark pulls out in each step, so one pulled in the step before stays out.
+		var pulled = new HashSet<string>[steps.Count];
 		for (var i = 0; i < steps.Count; i++)
 		{
 			highlighted[i] = new HashSet<string>(StringComparer.Ordinal);
 			pulsed[i] = new HashSet<string>(StringComparer.Ordinal);
+			pulled[i] = new HashSet<string>(StringComparer.Ordinal);
 			foreach (var action in steps[i].Actions)
 			{
+				if (action.Kind == ActionKind.Highlight || (action.Kind == ActionKind.Mark && !action.State!.Clear))
+				{
+					foreach (var target in action.Targets)
+					{
+						foreach (var element in target.Elements)
+						{
+							if (element.PullOnly)
+							{
+								pulled[i].Add(TargetOf(element));
+							}
+						}
+					}
+				}
+
 				// A node a play lands is hidden until it lands.
 				if (action.Kind == ActionKind.Play && _scope.Lands)
 				{
@@ -3421,11 +3448,20 @@ internal sealed partial class AnimationReader
 								var fade = Merged(target, AnimationProperty.Opacity, action.Node);
 								fade.Key(begin, MermaidValue.FromNumber(show ? 0 : 1), null);
 								fade.Key(half, MermaidValue.FromNumber(show ? 1 : 0), "ease-out");
+								foreach (var slid in target.Elements)
+								{
+									Slide(slid, action.Node, begin, half, show);
+								}
 							}
 
 							break;
 						case ActionKind.Highlight:
-							if (target.Elements.Exists(e => e.Element.Kind is not (AnimationElementKind.Edge or AnimationElementKind.Message)))
+							foreach (var slice in target.Elements)
+							{
+								PullOut(slice, action.Node, i, pulse: true);
+							}
+
+							if (target.Elements.Exists(e => e.Element.Kind is not (AnimationElementKind.Edge or AnimationElementKind.Message) && !e.PullOnly))
 							{
 								var pulse = Merged(target, AnimationProperty.Scale, action.Node);
 								if (pulse.LastKey != begin || pulse.Keys.Count == 0)
@@ -3456,8 +3492,22 @@ internal sealed partial class AnimationReader
 							break;
 						case ActionKind.Mark:
 							var role = action.State!.Clear ? None : MermaidValue.FromString(RoleNames[(int)action.State.Role!.Value]);
+							foreach (var slice in target.Elements)
+							{
+								if (!action.State.Clear)
+								{
+									PullOut(slice, action.Node, i, pulse: false);
+								}
+							}
+
 							foreach (var marked in landed.Count > 0 && target.Elements.Exists(e => landed.ContainsKey(TargetOf(e))) ? Each(target) : [target])
 							{
+								// A pie's slice is pulled out for the step rather than ringed.
+								if (marked.Elements.TrueForAll(e => e.PullOnly))
+								{
+									continue;
+								}
+
 								var at = landed.GetValueOrDefault(marked.Target, begin);
 								State(marked, AnimationProperty.Role, action.Node, at).Set(at, role, null);
 							}
@@ -3752,6 +3802,58 @@ internal sealed partial class AnimationReader
 			}
 
 			return remembered;
+		}
+
+		// A pie's slice slides in from outside along its direction as it shows, and out as it hides.
+		void Slide(ScopeElement slice, Node origin, TimeSpan begin, TimeSpan half, bool show)
+		{
+			if (!slice.PullOnly || slice.Pull is not { } way)
+			{
+				return;
+			}
+
+			var slide = Merged(new TargetDraft(TargetOf(slice), [slice]), AnimationProperty.Translate, origin);
+			var outside = Out(way, ShowSlide);
+			slide.Set(begin, show ? outside : slide.ValueAt(begin) ?? Out(way, 0), null);
+			slide.Set(half, show ? Out(way, 0) : outside, "ease-out");
+		}
+
+		// A highlight pulls a pie's slice out past HighlightPull and settles it there, and a mark pulls it out to it. Either
+		// holds it until the next step begins, and it moves back over a quarter of that step unless that step pulls it too.
+		void PullOut(ScopeElement slice, Node origin, int i, bool pulse)
+		{
+			if (!slice.PullOnly || slice.Pull is not { } way)
+			{
+				return;
+			}
+
+			var id = TargetOf(slice);
+			var begin = begins[i];
+			var half = Add(begin, Half(durations[i]));
+			var pull = Merged(new TargetDraft(id, [slice]), AnimationProperty.Translate, origin);
+			if (i == 0 || !pulled[i - 1].Contains(id))
+			{
+				pull.Set(begin, pull.ValueAt(begin) ?? Out(way, 0), null);
+			}
+
+			if (pulse)
+			{
+				pull.Set(Add(begin, Quarter(durations[i])), Out(way, PulsePull), "ease-out");
+				pull.Set(half, Out(way, HighlightPull), "ease-in-out");
+			}
+			else
+			{
+				pull.Set(half, Out(way, HighlightPull), "ease-out");
+			}
+
+			if (i + 1 < steps.Count)
+			{
+				pull.Set(begins[i + 1], Out(way, HighlightPull), null);
+				if (!pulled[i + 1].Contains(id))
+				{
+					pull.Set(Add(begins[i + 1], Quarter(durations[i + 1])), Out(way, 0), "ease-in-out");
+				}
+			}
 		}
 
 		TrackBuilder Merged(TargetDraft target, AnimationProperty property, Node origin)
@@ -4116,6 +4218,10 @@ internal sealed partial class AnimationReader
 	private List<TargetDraft> Each(TargetDraft target) => Targets(target.Elements);
 
 	private static MermaidValue RoleValue(AnimationRole role) => MermaidValue.FromString(RoleNames[(int)role]);
+
+	/// <summary>The point <paramref name="distance"/> out along <paramref name="way"/>, as a translate's value.</summary>
+	private static MermaidValue Out((double X, double Y) way, double distance) =>
+		Point(Math.Round(way.X * distance, 3) + 0, Math.Round(way.Y * distance, 3) + 0);
 
 	/// <summary>
 	/// The end of the leading steps that only <c>show</c> and have no label, which play once before the loop repeats the

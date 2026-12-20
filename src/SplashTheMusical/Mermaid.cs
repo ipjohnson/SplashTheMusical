@@ -565,6 +565,11 @@ public sealed partial class Mermaid : IMermaid
 			? AnimationMessages.Lower(lowered, Target, (module as DiagramModuleBase)?.Sweep(layout, context), (module as DiagramModuleBase)?.Board(layout, context), (module as DiagramModuleBase)?.Bars(layout))
 			: null;
 		lowered = messages?.Lowered ?? lowered;
+		if (plays && lowered is not null && animated is not null && animated.FollowerNudge(layout) is { } toward)
+		{
+			lowered = AnimationFollowers.Lower(lowered, ScopeOf(module, document).Followers, toward);
+		}
+
 		LayerRecording? layers = null;
 		if (capture is not null)
 		{

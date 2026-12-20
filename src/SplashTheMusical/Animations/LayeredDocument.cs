@@ -681,6 +681,15 @@ internal sealed partial class LayeredDocument
 			names.Add((id, label));
 		}
 
+		// A follower, such as a pie's legend entry, is named as its leader.
+		foreach (var follower in scope.Followers)
+		{
+			if (wanted.Remove(follower.Element.Id))
+			{
+				names.Add((follower.Element.Id, follower.Leader.Label));
+			}
+		}
+
 		// A state or message overlay is named as the element it is drawn on.
 		foreach (var overlay in states?.Overlays ?? [])
 		{

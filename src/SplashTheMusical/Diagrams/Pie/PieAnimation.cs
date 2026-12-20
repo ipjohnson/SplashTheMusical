@@ -6,8 +6,9 @@ namespace SplashTheMusical.Diagrams.Pie;
 
 /// <summary>
 /// What an animation names on a pie chart: each slice it draws by its label or <c>slice:&lt;n&gt;</c> in the order of
-/// the sections. A slice's highlight pulls it out along the middle of its arc. The highlight <c>biggest</c> picks the
-/// slices of the largest value, and <c>lowest</c> those of the smallest.
+/// the sections. Every action shows a slice by moving it along the middle of its arc, and its legend entry,
+/// <c>slice:&lt;n&gt;~legend</c>, follows it. The highlight <c>biggest</c> picks the slices of the largest value, and
+/// <c>lowest</c> those of the smallest.
 /// </summary>
 internal static class PieAnimation
 {
@@ -17,6 +18,9 @@ internal static class PieAnimation
 
 	public static string SliceId(int index) => SlicePrefix + (index + 1).ToString(CultureInfo.InvariantCulture);
 
+	/// <summary>The id of the legend entry of the slice at <paramref name="index"/>, which plays the slice's tracks.</summary>
+	public static string LegendId(int index) => SliceId(index) + "~legend";
+
 	/// <summary>The unit direction from the centre through the middle of an arc, as d3 measures angles clockwise from 12 o'clock.</summary>
 	public static PieBisector Bisector(PieAngles angles)
 	{
@@ -24,11 +28,12 @@ internal static class PieAnimation
 		return new PieBisector(Math.Round(Math.Sin(middle), 6), Math.Round(-Math.Cos(middle), 6));
 	}
 
-	/// <summary>The slices the chart draws, in order, each pulling out along its bisector.</summary>
+	/// <summary>The slices the chart draws, in order, each pulling out along its bisector, and their legend entries.</summary>
 	public static AnimationScope Scope(PieDocument document)
 	{
 		var sections = PieLayoutStep.Sections(document);
 		var elements = new List<(string, ScopeElement)>();
+		var followers = new List<ScopeFollower>();
 		var values = new List<(ScopeElement Slice, double Value)>();
 		foreach (var (index, angles) in PieLayoutStep.DrawnSlices(sections))
 		{
@@ -39,6 +44,7 @@ internal static class PieAnimation
 				Pull = (bisector.X, bisector.Y),
 				PullOnly = true,
 			};
+			followers.Add(new ScopeFollower(new AnimationElement(LegendId(elements.Count), AnimationElementKind.Node), element));
 			elements.Add((SlicePrefix, element));
 			values.Add((element, value));
 		}
@@ -87,7 +93,8 @@ internal static class PieAnimation
 			Hint,
 			elements,
 			lowest: Valued(lowest),
-			biggest: Valued(biggest));
+			biggest: Valued(biggest),
+			followers: followers);
 	}
 
 	/// <summary>Where a slice is drawn: the box of its arc.</summary>
@@ -105,7 +112,10 @@ internal static class PieAnimation
 		return null;
 	}
 
-	/// <summary>The box a mark rings on a slice: its arc's, and the same moved out as far as a highlight pulls it.</summary>
+	/// <summary>
+	/// The box a state overlay is drawn on, such as the ring of a <c>fail</c>: the slice's arc's, and the same moved out as
+	/// far as a highlight pulls it.
+	/// </summary>
 	public static ShapeBounds Ring(PieSliceDrawing slice)
 	{
 		var box = Box(slice.Box);

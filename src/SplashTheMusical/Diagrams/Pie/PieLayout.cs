@@ -29,6 +29,12 @@ public sealed class PieLayout : DiagramLayout
 	/// <summary>One entry per section, drawn or not, in the order of the sections.</summary>
 	internal IReadOnlyList<PieLegendDrawing> Legend { get; init; } = [];
 
+	/// <summary>
+	/// The unit direction from the legend towards the pie, which a legend entry moves along while its slice is moved out:
+	/// left of a legend on the right or in the centre, right of one on the left, down from one on top and up from one below.
+	/// </summary>
+	internal (double X, double Y) LegendNudge { get; init; } = (-1, 0);
+
 	/// <summary>The text of the title element, which is empty when the diagram has no title.</summary>
 	internal string Title { get; init; } = "";
 
@@ -60,4 +66,8 @@ internal readonly record struct PieBisector(double X, double Y);
 /// <param name="Color">The swatch's colour, or <c>null</c> when the theme's colour is not a paint the writer accepts.</param>
 /// <param name="Transform">The group's <c>transform</c>.</param>
 /// <param name="Box">The box of the swatch and the text.</param>
-internal sealed record PieLegendDrawing(string Label, string Text, string? Color, string Transform, PieBox Box);
+internal sealed record PieLegendDrawing(string Label, string Text, string? Color, string Transform, PieBox Box)
+{
+	/// <summary>The index of the entry's slice in <see cref="PieLayout.Slices"/>, or <c>null</c> when the chart draws no slice of it.</summary>
+	public int? Slice { get; init; }
+}

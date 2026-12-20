@@ -138,7 +138,7 @@ public class AnimationPointTests
 
 		var marked = Animate("steps:\n  - mark: { Rats: fail }", Pets);
 		marked.Problems.Should().BeEmpty($"{string.Join('\n', marked.Problems)}");
-		marked.Tracks.Single(t => t.Property == AnimationProperty.Role).Keyframes[^1].Value.Should().Be(new AnimationRoleValue(AnimationRole.Fail));
+		marked.Tracks.Select(t => (t.Target, t.Property)).Should().Equal([("slice:3", AnimationProperty.Translate)]);
 
 		var named = Animate("preset: point\nonly: Rats", Pets);
 		named.Problems.Should().BeEmpty($"{string.Join('\n', named.Problems)}");

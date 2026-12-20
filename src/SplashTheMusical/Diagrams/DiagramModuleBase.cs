@@ -75,6 +75,12 @@ public abstract class DiagramModuleBase : IDiagramModule, IDiagramStyleRules
 	internal virtual IReadOnlyDictionary<string, BarGeometry>? Bars(DiagramLayout layout) => null;
 
 	/// <summary>
+	/// The unit direction from the scope's <see cref="AnimationScope.Followers"/> towards the chart, as <paramref name="layout"/>
+	/// places them, which a follower moves along while its leader is moved out, or <c>null</c> when it has none.
+	/// </summary>
+	internal virtual (double X, double Y)? FollowerNudge(DiagramLayout layout) => null;
+
+	/// <summary>
 	/// Whether the source of <paramref name="document"/> may animate an edge without an <c>animation</c> block, as
 	/// mermaid.js's own syntax does, read without a layout, so a diagram that cannot is drawn once.
 	/// </summary>
