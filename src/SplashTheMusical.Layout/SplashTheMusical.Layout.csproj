@@ -6,6 +6,10 @@
     <Using Remove="System.Linq" />
   </ItemGroup>
   <ItemGroup>
+    <!-- [DotNetOnly] keeps ElkLayoutException's .NET constructors out of InauguralSwim's targets. Nothing of it ships. -->
+    <PackageReference Include="InauguralSwim.Annotations" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="SplashTheMusical" />
     <InternalsVisibleTo Include="SplashTheMusical.Tests" />
     <InternalsVisibleTo Include="SplashTheMusical.Conformance" />

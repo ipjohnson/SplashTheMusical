@@ -80,8 +80,8 @@ internal static class PointsOnPath
 			AppendPendingCurve();
 			if (currentPoints.Count > 0)
 			{
-				sets.Add(currentPoints);
-				currentPoints = [];
+				sets.Add([.. currentPoints]);
+				currentPoints.Clear();
 			}
 		}
 	}

@@ -137,21 +137,36 @@ internal sealed class OrderScratch
 
 	public SortSubgraph.Entry Entry(int v)
 	{
-		var entry = _entries.Next() ?? _entries.Add(new SortSubgraph.Entry());
+		var entry = _entries.Next();
+		if (entry is null)
+		{
+			entry = _entries.Add(new SortSubgraph.Entry());
+		}
+
 		entry.Reset(v);
 		return entry;
 	}
 
 	public SortSubgraph.Result Result(List<int> vs)
 	{
-		var result = _results.Next() ?? _results.Add(new SortSubgraph.Result());
+		var result = _results.Next();
+		if (result is null)
+		{
+			result = _results.Add(new SortSubgraph.Result());
+		}
+
 		result.Reset(vs);
 		return result;
 	}
 
 	public ResolveConflicts.Resolved Resolved(int v, int i)
 	{
-		var resolved = _resolved.Next() ?? _resolved.Add(new ResolveConflicts.Resolved());
+		var resolved = _resolved.Next();
+		if (resolved is null)
+		{
+			resolved = _resolved.Add(new ResolveConflicts.Resolved());
+		}
+
 		resolved.Reset(IntList(), v, i);
 		return resolved;
 	}
@@ -165,7 +180,12 @@ internal sealed class OrderScratch
 
 	private static List<T> Empty<T>(Arena<List<T>> lists)
 	{
-		var list = lists.Next() ?? lists.Add([]);
+		var list = lists.Next();
+		if (list is null)
+		{
+			list = lists.Add([]);
+		}
+
 		list.Clear();
 		return list;
 	}

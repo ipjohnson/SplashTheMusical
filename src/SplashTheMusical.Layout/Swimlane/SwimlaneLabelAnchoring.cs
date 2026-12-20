@@ -206,7 +206,8 @@ internal static class SwimlaneLabelAnchoring
 				continue;
 			}
 
-			if (edge.Points is not { Count: >= 2 } pts)
+			var pts = edge.Points;
+			if (pts is not { Count: >= 2 })
 			{
 				continue;
 			}
@@ -395,11 +396,27 @@ internal static class SwimlaneLabelAnchoring
 				return null;
 			}
 
-			var chosen = TryPool(poolBase)
-				?? (poolBase.Count < segments.Count ? TryPool(segments) : null)
-				?? FindLaneContainingFallback(segments, true)
-				?? FindLaneContainingFallback(segments, false)
-				?? FindLaneContainingFallback(segments, false, true);
+			var chosen = TryPool(poolBase);
+			if (chosen is null && poolBase.Count < segments.Count)
+			{
+				chosen = TryPool(segments);
+			}
+
+			if (chosen is null)
+			{
+				chosen = FindLaneContainingFallback(segments, true);
+			}
+
+			if (chosen is null)
+			{
+				chosen = FindLaneContainingFallback(segments, false);
+			}
+
+			if (chosen is null)
+			{
+				chosen = FindLaneContainingFallback(segments, false, true);
+			}
+
 			if (chosen is not { } choice)
 			{
 				continue;

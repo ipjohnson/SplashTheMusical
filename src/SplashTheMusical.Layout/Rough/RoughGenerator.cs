@@ -87,16 +87,16 @@ internal static class RoughGenerator
 	}
 
 	public static RoughDrawable Curve(IReadOnlyList<RoughPoint> points, RoughOptions o) =>
-		points.Count == 0 ? Curve(Array.Empty<IReadOnlyList<RoughPoint>>(), o) : Curve([points], o);
+		points.Count == 0 ? Curves(Array.Empty<IReadOnlyList<RoughPoint>>(), o) : Curves([points], o);
 
 	/// <summary>
 	/// <c>curve</c> of several lists of points, as one path. Only its solid fill is ported, because its pattern fills
 	/// fill the points of points-on-curve's <c>pointsOnBezierCurves</c>.
 	/// </summary>
-	public static RoughDrawable Curve(IReadOnlyList<IReadOnlyList<RoughPoint>> pointsList, RoughOptions o)
+	public static RoughDrawable Curves(IReadOnlyList<IReadOnlyList<RoughPoint>> pointsList, RoughOptions o)
 	{
 		var paths = new List<RoughOpSet>(2);
-		var outline = RoughRenderer.Curve(pointsList, o);
+		var outline = RoughRenderer.Curves(pointsList, o);
 		if (Filled(o) && o.Fill != None)
 		{
 			if (!Solid(o))
@@ -104,7 +104,7 @@ internal static class RoughGenerator
 				throw new NotSupportedException($"roughjs's '{o.FillStyle}' fill of a curve fills points-on-curve's points, which are not ported.");
 			}
 
-			var fillShape = RoughRenderer.Curve(pointsList, o with
+			var fillShape = RoughRenderer.Curves(pointsList, o with
 			{
 				DisableMultiStroke = true,
 				Roughness = o.Roughness != 0 ? o.Roughness + o.FillShapeRoughnessGain : 0,

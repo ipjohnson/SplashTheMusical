@@ -1,3 +1,5 @@
+using InauguralSwim;
+
 namespace SplashTheMusical.Layout.Elk;
 
 /// <summary>
@@ -21,6 +23,7 @@ public interface IElkLayoutEngine
 /// <summary>A graph an <see cref="IElkLayoutEngine"/> does not lay out, such as one whose edge ends on a node it lacks.</summary>
 public sealed class ElkLayoutException : Exception
 {
+	[DotNetOnly]
 	public ElkLayoutException()
 	{
 	}
@@ -30,6 +33,7 @@ public sealed class ElkLayoutException : Exception
 	{
 	}
 
+	[DotNetOnly]
 	public ElkLayoutException(string message, Exception innerException)
 		: base(message, innerException)
 	{
