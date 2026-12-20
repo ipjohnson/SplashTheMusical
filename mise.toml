@@ -520,6 +520,11 @@ description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle/c
 env = { STM_WRITE_DREAD = "1" }
 run = 'dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.Layout.DeathRattleDazzle.DreadFixtureTests."'
 
+[tasks.death-rattle-dazzle-svg]
+description = "Write the SVG STM draws with layout: dread for each flowchart, state, class, ER and requirement corpus case to .artifacts/death-rattle-dazzle/svg, for a person to look through"
+env = { STM_DREAD_SVG_DIR = "{{config_root}}/.artifacts/death-rattle-dazzle/svg" }
+run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.DreadCorpusTests.WritesTheSvgsWhenAsked" --output Detailed'
+
 [tasks.swim-pickwick-triplets]
 description = "Fetch InauguralSwim at the commit of tools/swim/commit.txt and run swim check on src/SplashTheMusical.Layout/PickwickTriplets alone, failing on any problem"
 run = "bash tools/swim/check.sh PickwickTriplets"

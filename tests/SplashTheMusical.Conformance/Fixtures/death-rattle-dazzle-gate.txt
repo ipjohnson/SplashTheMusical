@@ -1,0 +1,4 @@
+# The corpus cases whose drawing with layout: dread has a fault of DreadGate that DreadCorpusTests lets a list hold,
+# each with its cause and its issue. A line is the case, a tab, the fault, a tab, the cause, a tab and the issue as
+# #<number>. The fault is one of: label hits, labels on markers, traces on one line, ends off border. DreadCorpusTests
+# fails on a case with such a fault this file does not list, and on an entry whose case no longer has its fault.
