@@ -12,14 +12,14 @@ namespace SplashTheMusical.Parsing;
 /// <remarks>
 /// <para>
 /// Supported: block mappings, block sequences, a sequence at the same indentation as its key, compact entries such as
-/// <c>- key: value</c>, flow mappings and flow sequences that may span lines, plain, single-quoted and double-quoted
+/// <c>- key: value</c>, flow mappings and flow sequences that may span lines, single-pair mappings inside a flow
+/// sequence, such as <c>[a: 1]</c>, plain, single-quoted and double-quoted
 /// scalars, which fold onto one line when they span lines, literal and folded block scalars with their chomping
 /// indicators, and comments.
 /// </para>
 /// <para>
 /// Not supported, each with an error: anchors, aliases, tags, complex keys, YAML directives, document markers, plain
-/// scalars that continue on the next line inside a flow collection, single-pair mappings inside a flow sequence, and
-/// indentation indicators on block scalars.
+/// scalars that continue on the next line inside a flow collection, and indentation indicators on block scalars.
 /// </para>
 /// <para>
 /// js-yaml stops at the first error, and so does the reader. Mapping keys are the key's text, where JavaScript would
@@ -472,14 +472,54 @@ internal ref struct YamlReader
 			}
 			else
 			{
+				var itemStart = _cursor.Position;
 				var value = ParseInlineValue(depth + 1, flow: true);
 				if (value is null)
 				{
 					return null;
 				}
 
+				var itemSpan = _lastSpan;
+				var itemEnd = _cursor.Position;
+				while (Current is ' ' or '\t')
+				{
+					_cursor.Advance(1);
+				}
+
+				if (Current == ':' && (_cursor.Peek(1) is ',' or ']' or '}' || IsSpaceOrEnd(_cursor.Peek(1))))
+				{
+					// A single-pair mapping, as js-yaml reads [a: b]: the item is its key.
+					if (value.Kind is MermaidValueKind.Sequence or MermaidValueKind.Mapping)
+					{
+						return Fail("Complex mapping keys are not supported.");
+					}
+
+					var key = plain ? _cursor.Source[itemStart..itemEnd].ToString() : value.String;
+					_cursor.Advance(1);
+					SkipFlowSpace();
+					var pairValue = MermaidValue.Null;
+					var pairSpan = Here(0);
+					plain = false;
+					if (Current != ',' && Current != close && !_cursor.IsAtEnd)
+					{
+						plain = IsPlainStart(_cursor.Remaining, flow: true);
+						var parsed = ParseInlineValue(depth + 1, flow: true);
+						if (parsed is null)
+						{
+							return null;
+						}
+
+						pairValue = parsed;
+						pairSpan = _lastSpan;
+					}
+
+					var pair = new OrderedDictionary<string, MermaidValue> { [key] = pairValue };
+					value = MermaidValue.FromEntries(pair);
+					_spans?.Add(value, [itemSpan, pairSpan]);
+				}
+
 				items!.Add(value);
-				spans?.Add(_lastSpan);
+				spans?.Add(itemSpan);
 			}
 
 			var lineBefore = _cursor.Line;
@@ -493,11 +533,6 @@ internal ref struct YamlReader
 			if (Current == close || _cursor.IsAtEnd)
 			{
 				continue;
-			}
-
-			if (!mapping && Current == ':')
-			{
-				return Fail("Single-pair mappings inside a flow sequence are not supported.");
 			}
 
 			if (plain && _cursor.Line > lineBefore)

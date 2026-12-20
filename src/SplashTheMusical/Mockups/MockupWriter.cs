@@ -77,7 +77,14 @@ internal static class MockupWriter
 		WriteKey(output, element);
 		output.Append(':');
 		var attributes = AttributeCount(element);
-		if (element.Children.Count == 0)
+		if (element.Runs is { } runs && attributes == 1 && ReadsAsRuns(element.Tag, runs))
+		{
+			output.Append('\n');
+			WriteRuns(output, runs, indent + Indent + Indent);
+			return;
+		}
+
+		if (element.Children.Count == 0 && element.Runs is null)
 		{
 			if (attributes == 0)
 			{
@@ -101,6 +108,12 @@ internal static class MockupWriter
 
 		output.Append('\n');
 		var inner = indent + Indent + Indent;
+		if (element.Runs is not null)
+		{
+			WriteAttributes(output, element, document, flow: false, inner);
+			return;
+		}
+
 		if (attributes > 0)
 		{
 			WriteAttributes(output, element, document, flow: false, inner);
@@ -137,7 +150,7 @@ internal static class MockupWriter
 	private static int AttributeCount(MockupElement element)
 	{
 		var count = 0;
-		count += element.Text is null ? 0 : 1;
+		count += element.Text is null && element.Runs is null ? 0 : 1;
 		count += element.StyleText is null ? 0 : 1;
 		count += element.In is null ? 0 : 1;
 		count += element.ColumnSpan is null ? 0 : 1;
@@ -147,6 +160,7 @@ internal static class MockupWriter
 		count += element.Checked ? 1 : 0;
 		count += element.Name is null ? 0 : 1;
 		count += element.Alt is null ? 0 : 1;
+		count += element.Href is null ? 0 : 1;
 		return count;
 	}
 
@@ -157,6 +171,13 @@ internal static class MockupWriter
 	private static void WriteAttributes(StringBuilder output, MockupElement element, MockupDocument document, bool flow, string indent)
 	{
 		var first = true;
+		if (element.Runs is { } runs)
+		{
+			output.Append(indent).Append("text:\n");
+			WriteRuns(output, runs, indent + Indent);
+			first = false;
+		}
+
 		WriteAttribute(output, "text", element.Text, flow, indent, ref first);
 		WriteAttribute(output, "style", element.StyleText, flow, indent, ref first);
 		if (element.In is { } states)
@@ -188,6 +209,81 @@ internal static class MockupWriter
 		WriteAttribute(output, "checked", element.Checked ? "true" : null, flow, indent, ref first);
 		WriteAttribute(output, "name", element.Name, flow, indent, ref first);
 		WriteAttribute(output, "alt", element.Alt, flow, indent, ref first);
+		WriteAttribute(output, "href", element.Href, flow, indent, ref first);
+	}
+
+	/// <summary>Whether the parser reads a list written under an element's key as these runs: always for a <c>p</c> and a heading, and else when a run is a text.</summary>
+	private static bool ReadsAsRuns(string tag, List<MockupRun> runs)
+	{
+		if (tag is "p" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6")
+		{
+			return true;
+		}
+
+		foreach (var run in runs)
+		{
+			if (run.Element is null)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/// <summary>
+	/// Runs as a block list at <paramref name="indent"/>, one on each line: a text, or a run's key with its text, its
+	/// runs on the lines below, or an a's text and href in the flow style.
+	/// </summary>
+	private static void WriteRuns(StringBuilder output, List<MockupRun> runs, string indent)
+	{
+		foreach (var run in runs)
+		{
+			output.Append(indent).Append("- ");
+			if (run.Element is not { } element)
+			{
+				WriteText(output, run.Text ?? "", flow: false);
+				output.Append('\n');
+				continue;
+			}
+
+			WriteKey(output, element);
+			output.Append(':');
+			if (element.Runs is { } inner)
+			{
+				output.Append('\n');
+				if (element.Href is null)
+				{
+					WriteRuns(output, inner, indent + Indent + Indent);
+					continue;
+				}
+
+				output.Append(indent).Append(Indent).Append(Indent).Append("text:\n");
+				WriteRuns(output, inner, indent + Indent + Indent + Indent);
+				output.Append(indent).Append(Indent).Append(Indent).Append("href: ");
+				WriteText(output, element.Href, flow: false);
+				output.Append('\n');
+				continue;
+			}
+
+			if (element.Href is not null)
+			{
+				var first = true;
+				output.Append(" { ");
+				WriteAttribute(output, "text", element.Text, flow: true, "", ref first);
+				WriteAttribute(output, "href", element.Href, flow: true, "", ref first);
+				output.Append(" }\n");
+				continue;
+			}
+
+			if (element.Text is { } text)
+			{
+				output.Append(' ');
+				WriteText(output, text, flow: false);
+			}
+
+			output.Append('\n');
+		}
 	}
 
 	private static void WriteAttribute(StringBuilder output, string name, string? value, bool flow, string indent, ref bool first)

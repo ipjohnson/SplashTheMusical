@@ -16,6 +16,7 @@ internal static class MockupProblems
 	public const string InvalidElement = "InvalidElement";
 	public const string DuplicateId = "DuplicateId";
 	public const string NotBuilt = "NotBuilt";
+	public const string Approximated = "Approximated";
 
 	public static MermaidDiagnostic Error(string code, string message, int line, int column) =>
 		new(DiagnosticSeverity.Error, message, line, column) { Code = code };

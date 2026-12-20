@@ -185,7 +185,7 @@ public class MockupParserTests
 	[Row("mockup\nbody:\n  - icon:\n", 3, 5, "InvalidElement", "An icon needs its name, such as '- icon: search' or '- icon: { name: search }'.")]
 	[Row("mockup\nbody:\n  - icon: { class: big }\n", 3, 5, "InvalidElement", null)]
 	[Row("mockup\nstyle: |\n  input[type=email] { color: red }\nbody:\n  - p: x\n", 3, 3, "UnknownSelector", "'[type=email]' is not supported. An attribute selector is [type=text], [type=checkbox], [type=radio] or [checked].")]
-	[Row("mockup\nbody:\n  - li: x\n", 3, 5, "NotBuilt", "The tag 'li' is not built yet. This version draws div, p, h1, h2, h3, h4, h5, h6, button, input, select, textarea, img, icon, hr, table, tr, th, td, header, nav, main, section, aside, footer, article, label, span, a, strong, em and small.")]
+	[Row("mockup\nbody:\n  - li: x\n", 3, 5, "NotBuilt", "The tag 'li' is not built yet. This version draws div, p, h1, h2, h3, h4, h5, h6, button, input, select, textarea, img, icon, hr, table, tr, th, td, header, nav, main, section, aside, footer, article, label, span, a, strong, em, small and code.")]
 	[Row("mockup\nbody:\n  - PlanCard: x\n", 3, 5, "NotBuilt", "'PlanCard' is a component's name, and components are not built yet.")]
 	[Row("mockup\ncomponents: {}\nbody:\n  - p: x\n", 2, 1, "NotBuilt", null)]
 	[Row("mockup\nstates: [A, B]\nbody:\n  - p: { text: x, in: C }\n", 4, 23, "UnknownState", "'C' is not a state. The states are A and B.")]

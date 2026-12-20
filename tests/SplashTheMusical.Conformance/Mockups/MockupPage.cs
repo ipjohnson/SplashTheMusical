@@ -35,6 +35,12 @@ namespace SplashTheMusical.Conformance.Mockups;
 /// most as wide as the element's content box, and cuts its text there with an ellipsis, as STM draws it.
 /// tools/oracle/mockup.mjs lists the block's text as its element's.
 /// </para>
+/// <para>
+/// A text of runs is a <c>mockup-line</c> block inside its element, which holds the text and the runs as HTML's inline
+/// elements, because each element child of a flex container would be a flex item of its own. The block is the text's
+/// anonymous item, as STM lays it out. tools/oracle/mockup.mjs lists what the block holds as its element's. A selector
+/// such as <c>p &gt; strong</c> does not match the run on the page, so a case selects a run without <c>&gt;</c>.
+/// </para>
 /// </remarks>
 internal static class MockupPage
 {
@@ -43,7 +49,7 @@ internal static class MockupPage
 
 	private const string Reset = """
 		:where(html, body, div, p, h1, h2, h3, h4, h5, h6, button, hr, input, select, textarea, img, icon, header, nav, main,
-			section, aside, footer, article, label, span, a, strong, em, small, table, tr, th, td) {
+			section, aside, footer, article, label, span, a, strong, em, small, code, table, tr, th, td) {
 			display: flex; flex-direction: column; box-sizing: border-box; margin: 0; padding: 0;
 			border: medium none currentColor; border-radius: 0; background: transparent; overflow: visible;
 			color: inherit; font: inherit; text-align: inherit; text-transform: inherit; letter-spacing: inherit;
@@ -54,6 +60,8 @@ internal static class MockupPage
 		:where(th, td) { display: table-cell; vertical-align: middle }
 		::placeholder { color: currentColor; opacity: 0.5 }
 		mockup-text { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+		mockup-line { display: block }
+		mockup-line * { display: inline !important }
 		""";
 
 	private const string Script = """
@@ -70,6 +78,10 @@ internal static class MockupPage
 			const style = getComputedStyle(element);
 			if (style.textOverflow !== 'ellipsis' || style.overflowX === 'visible' || style.whiteSpace !== 'nowrap') continue;
 			for (const node of [...element.childNodes]) {
+				if (node.nodeName === 'MOCKUP-LINE') {
+					node.style.cssText = 'max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis';
+					continue;
+				}
 				if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue;
 				const wrapper = document.createElement('mockup-text');
 				node.replaceWith(wrapper);
@@ -148,6 +160,7 @@ internal static class MockupPage
 		Attribute(html, "placeholder", element.Placeholder);
 		Attribute(html, "name", element.Name);
 		Attribute(html, "alt", element.Alt);
+		Attribute(html, "href", element.Href);
 		if (element.Checked)
 		{
 			html.Append(" checked");
@@ -167,12 +180,61 @@ internal static class MockupPage
 		}
 
 		html.Append(WebUtility.HtmlEncode(element.Text ?? ""));
+		if (element.Runs is { } runs)
+		{
+			html.Append("<mockup-line>");
+			AppendRuns(html, runs);
+			html.Append("</mockup-line>");
+		}
+
 		foreach (var child in element.Children)
 		{
 			Append(html, child);
 		}
 
 		html.Append("</").Append(element.Tag).Append('>');
+	}
+
+	/// <summary>The runs of a line as HTML's inline elements, with a space between two runs where STM joins them with one.</summary>
+	private static void AppendRuns(StringBuilder html, List<MockupRun> runs)
+	{
+		MockupRun? previous = null;
+		foreach (var run in runs)
+		{
+			if (MockupRun.First(run) == '\0')
+			{
+				continue;
+			}
+
+			if (previous is not null && MockupRun.Spaced(previous, run))
+			{
+				html.Append(' ');
+			}
+
+			if (run.Element is not { } element)
+			{
+				html.Append(WebUtility.HtmlEncode(run.Text));
+			}
+			else
+			{
+				html.Append('<').Append(element.Tag);
+				if (element.Classes.Count > 0)
+				{
+					html.Append(" class=\"").AppendJoin(' ', element.Classes).Append('"');
+				}
+
+				Attribute(html, "href", element.Href);
+				html.Append('>').Append(WebUtility.HtmlEncode(element.Text ?? ""));
+				if (element.Runs is { } inner)
+				{
+					AppendRuns(html, inner);
+				}
+
+				html.Append("</").Append(element.Tag).Append('>');
+			}
+
+			previous = run;
+		}
 	}
 
 	private static void Attribute(StringBuilder html, string name, string? value)
