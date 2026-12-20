@@ -160,7 +160,7 @@ internal static class PwtPositioned
 		}
 		else
 		{
-			absoluteY = parentY + parent.BorderTop + parent.PaddingTop + child.MarginTop + (spareY * (parent.Row ? across : along));
+			absoluteY = parentY + parent.ContentTop + child.MarginTop + (spareY * (parent.Row ? across : along));
 		}
 
 		child.X = absoluteX - parentX;

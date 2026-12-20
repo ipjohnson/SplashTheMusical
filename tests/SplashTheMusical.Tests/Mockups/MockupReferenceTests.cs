@@ -340,14 +340,14 @@ public class MockupReferenceTests
 		var lines = Mockup.Reference.TrimEnd('\n').Split('\n');
 
 		lines.Where(line => line.Length > MockupReference.Width).Should().BeEmpty();
-		lines.Length.Should().BeLessThanOrEqualTo(185);
+		lines.Length.Should().BeLessThanOrEqualTo(200);
 		Mockup.Reference.Should().EndWith("\n");
 	}
 
 	/// <summary>Whether the tag parses in the parent it needs, with no value or with a text.</summary>
 	private static bool Takes(string tag)
 	{
-		foreach (var value in new[] { "", " x" })
+		foreach (var value in new[] { "", " x", "\n      - summary: x" })
 		{
 			if (Parses(Within(tag, $"- {tag}:{value}")))
 			{
@@ -369,7 +369,10 @@ public class MockupReferenceTests
 	private static string Within(string tag, string element) => tag switch
 	{
 		"li" => $"mockup\nbody:\n  - ul:\n      {element}\n",
-		"tr" or "thead" or "tbody" or "tfoot" => $"mockup\nbody:\n  - table:\n      {element}\n",
+		"tr" or "thead" or "tbody" or "tfoot" or "caption" => $"mockup\nbody:\n  - table:\n      {element}\n",
+		"option" => $"mockup\nbody:\n  - select:\n      {element}\n",
+		"legend" => $"mockup\nbody:\n  - fieldset:\n      {element}\n",
+		"summary" => $"mockup\nbody:\n  - details:\n      {element}\n",
 		"th" or "td" => $"mockup\nbody:\n  - table:\n      - tr:\n          {element}\n",
 		_ => $"mockup\nbody:\n  {element}\n",
 	};

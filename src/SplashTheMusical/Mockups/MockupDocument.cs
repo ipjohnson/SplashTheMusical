@@ -98,6 +98,15 @@ internal sealed class MockupElement
 	/// <summary>Whether a check box or a radio is on.</summary>
 	public bool Checked { get; set; }
 
+	/// <summary>Whether an option is the one its select shows.</summary>
+	public bool Selected { get; set; }
+
+	/// <summary>A progress bar's <c>max</c> as written, a number above 0, or <c>null</c> for 1.</summary>
+	public string? Max { get; set; }
+
+	/// <summary>Whether a details shows what it holds, and whether a dialog is drawn.</summary>
+	public bool Open { get; set; }
+
 	/// <summary>An icon's name, as the host's icon provider knows it.</summary>
 	public string? Name { get; set; }
 
@@ -110,8 +119,41 @@ internal sealed class MockupElement
 	/// <summary>Whether the element is an input of type <c>checkbox</c> or <c>radio</c>.</summary>
 	public bool IsToggle => Tag == "input" && Type is "checkbox" or "radio";
 
-	/// <summary>Whether the element holds neither text nor children: a control, an img, an icon or an hr.</summary>
-	public bool HoldsNothing => Tag is "input" or "select" or "textarea" or "img" or "icon" or "hr";
+	/// <summary>
+	/// Whether the element draws a part of its own inside its box and holds no text: a control, a progress bar, an img,
+	/// an icon or an hr. A select holds its options, and the others hold nothing.
+	/// </summary>
+	public bool DrawsPart => Tag is "input" or "select" or "textarea" or "progress" or "img" or "icon" or "hr";
+
+	/// <summary>Whether a control shows a value, its own or a select's option, and not its placeholder.</summary>
+	public bool ShowsValue => !string.IsNullOrEmpty(Value) || (Tag == "select" && Children.Count > 0);
+
+	/// <summary>Whether the element holds neither text nor children.</summary>
+	public bool HoldsNothing => DrawsPart && Tag != "select";
+
+	/// <summary>The part of a progress bar that is filled, its value over its max between 0 and 1, or 0 without a value.</summary>
+	public double Filled
+	{
+		get
+		{
+			if (!TryNumber(Value, out var value))
+			{
+				return 0;
+			}
+
+			var max = TryNumber(Max, out var written) ? written : 1;
+			return Math.Clamp(value / max, 0, 1);
+		}
+	}
+
+	/// <summary>A number as a progress bar's <c>value</c> and <c>max</c> take it: digits with at most one decimal point.</summary>
+	public static bool TryNumber(string? text, out double number)
+	{
+		number = 0;
+		return text is { Length: > 0 }
+			&& double.TryParse(text, System.Globalization.NumberStyles.AllowDecimalPoint, System.Globalization.CultureInfo.InvariantCulture, out number)
+			&& double.IsFinite(number);
+	}
 
 	public int Line { get; init; }
 

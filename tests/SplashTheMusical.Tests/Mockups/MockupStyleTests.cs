@@ -191,6 +191,48 @@ public class MockupStyleTests
 	}
 
 	[VerifyTest]
+	public void TheWidgetTagsHaveHtmlsDefaultStyles()
+	{
+		var styles = Styles(
+			":root { font-size: 16px }",
+			"  - fieldset.f:\n      - legend: legend\n  - table:\n      - caption: caption\n      - tr:\n          - td: cell\n  - details:\n      - summary: summary\n  - progress.bar:\n");
+
+		var fieldset = styles[".f"];
+		(fieldset.BorderUsed(0), fieldset.BorderUsed(1), fieldset.BorderUsed(2), fieldset.BorderUsed(3)).Should().Be((2, 2, 2, 2));
+		(Math.Round(fieldset.Padding[0], 9), fieldset.Padding[1], fieldset.Padding[2], fieldset.Padding[3]).Should().Be((5.6, 12, 10, 12));
+		fieldset.Margin.Should().Equal([0.0, 2, 0, 2]);
+		styles["legend"].Padding.Should().Equal([0.0, 2, 0, 2]);
+		styles["caption"].TextAlign.Should().Be(MockupTextAlign.Center);
+		styles["summary"].Padding[3].Should().Be(16);
+		var bar = styles[".bar"];
+		(bar.Width.Value, bar.Height.Value).Should().Be((160, 16));
+		(bar.Background, bar.Color).Should().Be((new MockupColor(194, 194, 194, 1), new MockupColor(68, 68, 68, 1)));
+	}
+
+	[VerifyTest]
+	public void AClosedDialogAndWhatAClosedDetailsHoldsAreNotDisplayedWhateverTheRulesSay()
+	{
+		var styles = Styles(
+			"p, dialog { display: flex }",
+			"  - details:\n      - summary: closed summary\n      - p: hidden\n  - details:\n      open: true\n      children:\n        - summary: open summary\n        - p: shown\n  - dialog: closed\n  - dialog: { open: true, text: open }\n");
+
+		(styles["closed summary"].DisplayNone, styles["hidden"].DisplayNone).Should().Be((false, true));
+		(styles["open summary"].DisplayNone, styles["shown"].DisplayNone).Should().Be((false, false));
+		(styles["closed"].DisplayNone, styles["open"].DisplayNone).Should().Be((true, false));
+	}
+
+	[VerifyTest]
+	[Row("wireframe")]
+	[Row("clean")]
+	public void ADialogHasThePresetsDialogLook(string preset)
+	{
+		var styles = Styles("", "  - dialog: { open: true, text: tag }\n  - .dialog: class\n", preset);
+
+		styles["tag"].Padding.Should().Equal(styles["class"].Padding);
+		(styles["tag"].Background, styles["tag"].ShadowY).Should().Be((styles["class"].Background, styles["class"].ShadowY));
+	}
+
+	[VerifyTest]
 	public void ShorthandsSetTheirSides()
 	{
 		var styles = Styles(

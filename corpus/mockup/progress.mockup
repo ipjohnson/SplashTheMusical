@@ -1,0 +1,12 @@
+mockup
+canvas: { width: 320 }
+style: |
+  :root { padding: 16px; gap: 8px }
+  .wide { width: 100% }
+body:
+  - label: Uploading
+  - progress: { value: 0.3 }
+  - label: 7 of 10 steps
+  - progress: { value: 7, max: 10 }
+  - progress.wide: { value: 1 }
+  - progress:

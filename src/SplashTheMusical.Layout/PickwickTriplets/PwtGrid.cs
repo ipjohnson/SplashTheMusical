@@ -90,7 +90,7 @@ internal static class PwtGrid
 		}
 
 		var left = grid.BorderLeft + grid.PaddingLeft;
-		var top = grid.BorderTop + grid.PaddingTop;
+		var top = grid.ContentTop;
 		for (var i = 0; i < count; i++)
 		{
 			var item = items[i];
