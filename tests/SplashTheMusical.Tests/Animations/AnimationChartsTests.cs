@@ -137,6 +137,33 @@ public class AnimationChartsTests
 	}
 
 	[VerifyTest]
+	public void HangAndFailPullASliceOutWithoutARingAndKeepTheirCountAndBadge()
+	{
+		const string written = "steps:\n  - hang: Dogs\n  - fail: Dogs\n  - show: Rats";
+		const string block = "animation:\n  steps:\n    - hang: Dogs\n    - fail: Dogs\n    - show: Rats";
+		var steps = Animate(written, Corpus(Pie));
+		steps.Problems.Should().BeEmpty($"{string.Join('\n', steps.Problems)}");
+		steps.Tracks.Where(t => t.Property == AnimationProperty.Role).Should().BeEmpty();
+		steps.Tracks.Where(t => t.Target == "slice:1").Select(t => t.Property).Should().Equal([AnimationProperty.Translate, AnimationProperty.Count, AnimationProperty.Badge]);
+
+		// The slice is out from the middle of the hang until the step after the fail, which does not pull it.
+		var pulls = Pulls(steps, "slice:1");
+		pulls[0].Should().Be("0=0");
+		pulls[1].Should().Be("0.5=10");
+		pulls[^2].Should().Be("2=10");
+		pulls[^1].Should().Be("2.25=0");
+
+		var animated = Render(block, Pie);
+		Keys(animated, "slice:1~legend", "translate")[^1].Should().Be("2.25=[0,0]");
+		Keys(animated, "slice:1~legend", "translate")[1].Should().Be("0.5=[-4,0]");
+
+		var still = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Framed(block, Pie)));
+		still.Should().NotContain("stm-state-mark");
+		still.Should().Contain("stm-state-count");
+		still.Should().Contain("stm-state-badge");
+	}
+
+	[VerifyTest]
 	public void TheStylesheetMovesEachLegendEntryInAGroupOfItsOwn()
 	{
 		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Framed("animation: tour", Pie)));

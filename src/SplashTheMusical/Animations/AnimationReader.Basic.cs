@@ -3107,7 +3107,8 @@ internal sealed partial class AnimationReader
 		var highlighted = new HashSet<string>[steps.Count];
 		var pulsed = new HashSet<string>[steps.Count];
 
-		// The pie's slices a highlight or a mark pulls out in each step, so one pulled in the step before stays out.
+		// The pie's slices a highlight, a mark, a hang or a fail pulls out in each step, so one pulled in the step before
+		// stays out.
 		var pulled = new HashSet<string>[steps.Count];
 		for (var i = 0; i < steps.Count; i++)
 		{
@@ -3116,7 +3117,7 @@ internal sealed partial class AnimationReader
 			pulled[i] = new HashSet<string>(StringComparer.Ordinal);
 			foreach (var action in steps[i].Actions)
 			{
-				if (action.Kind == ActionKind.Highlight || (action.Kind == ActionKind.Mark && !action.State!.Clear))
+				if (action.Kind is ActionKind.Highlight or ActionKind.Hang or ActionKind.Fail || (action.Kind == ActionKind.Mark && !action.State!.Clear))
 				{
 					foreach (var target in action.Targets)
 					{
@@ -3356,7 +3357,11 @@ internal sealed partial class AnimationReader
 							foreach (var node in Each(target))
 							{
 								var waited = Math.Round(TimeSpan.FromTicks((long)(duration.Ticks * HangShare)).TotalMilliseconds);
-								State(node, AnimationProperty.Role, action.Node, begin).Set(begin, RoleValue(AnimationRole.Warn), null);
+								if (!PullsOut(node, action.Node, i))
+								{
+									State(node, AnimationProperty.Role, action.Node, begin).Set(begin, RoleValue(AnimationRole.Warn), null);
+								}
+
 								var wait = State(node, AnimationProperty.Count, action.Node, begin);
 								wait.Set(begin, CountValue(0, "ms", AnimationRole.Warn), null);
 								wait.Key(Add(begin, TimeSpan.FromTicks((long)(duration.Ticks * HangShare))), CountValue(waited, "ms", AnimationRole.Warn), "linear");
@@ -3369,7 +3374,7 @@ internal sealed partial class AnimationReader
 						case ActionKind.Fail:
 							foreach (var node in Each(target))
 							{
-								Fail(node, action.Node, begin, half, action.State!.Text);
+								Fail(node, action.Node, begin, half, action.State!.Text, pulled: PullsOut(node, action.Node, i));
 							}
 
 							break;
@@ -3856,6 +3861,23 @@ internal sealed partial class AnimationReader
 			}
 		}
 
+		// Pulls out a target of only pie slices, as a mark does, in place of the role a failure gives it, and returns whether
+		// it did.
+		bool PullsOut(TargetDraft node, Node origin, int i)
+		{
+			if (node.Elements.Count == 0 || !node.Elements.TrueForAll(e => e.PullOnly))
+			{
+				return false;
+			}
+
+			foreach (var slice in node.Elements)
+			{
+				PullOut(slice, origin, i, pulse: false);
+			}
+
+			return true;
+		}
+
 		TrackBuilder Merged(TargetDraft target, AnimationProperty property, Node origin)
 		{
 			if (!merged.TryGetValue((target.Target, property), out var builder))
@@ -3901,10 +3923,15 @@ internal sealed partial class AnimationReader
 			fade.Set(half, MermaidValue.FromNumber(to), "ease-out");
 		}
 
-		void Fail(TargetDraft node, Node origin, TimeSpan begin, TimeSpan half, string? reason, bool cuts = true)
+		// A pie's slice that fails is pulled out for the step rather than ringed, and keeps its reason's badge.
+		void Fail(TargetDraft node, Node origin, TimeSpan begin, TimeSpan half, string? reason, bool cuts = true, bool pulled = false)
 		{
 			var failure = FailureOf(node.Target);
-			State(node, AnimationProperty.Role, origin, begin).Set(begin, RoleValue(AnimationRole.Fail), null);
+			if (!pulled)
+			{
+				State(node, AnimationProperty.Role, origin, begin).Set(begin, RoleValue(AnimationRole.Fail), null);
+			}
+
 			if ((reason ?? (failure.Hung ? "timeout" : null)) is { } text)
 			{
 				State(node, AnimationProperty.Badge, origin, begin).Set(begin, BadgeValue(text, AnimationRole.Fail), null);

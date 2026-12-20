@@ -157,7 +157,7 @@ Charts have no links either. Name a pie's slice by its label or `slice:2`, a qua
 counted through the bar plots, and a line plot by its title or `line:1`. A category two bar plots share names two
 bars, so name one by number. `highlights: [biggest]` and `[lowest]` let the data pick, and `build` grows an XY chart's
 bars from their baseline. Every action on a pie moves its slice and draws no ring: `show` slides it in, and
-`highlight` and `mark` pull it out for the step. Its legend entry follows it without being named.
+`highlight`, `mark`, `hang` and `fail` pull it out for the step. Its legend entry follows it without being named.
 
 Treemaps, Venn and packet diagrams have no links either. Name a treemap's tile or section by its name, or `tile:2`,
 `section:1`; a Venn set by its id or label and an overlap by its label or its sets joined with `&`, such as

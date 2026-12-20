@@ -113,8 +113,8 @@ internal static class PieAnimation
 	}
 
 	/// <summary>
-	/// The box a state overlay is drawn on, such as the ring of a <c>fail</c>: the slice's arc's, and the same moved out as
-	/// far as a highlight pulls it.
+	/// The box a state overlay is drawn around, such as the badge of a <c>fail</c> or the count of a <c>hang</c>: the slice's
+	/// arc's, and the same moved out as far as a highlight pulls it.
 	/// </summary>
 	public static ShapeBounds Ring(PieSliceDrawing slice)
 	{

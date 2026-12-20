@@ -721,8 +721,8 @@ animation:
 
 | Action | Form | What the viewer sees |
 |---|---|---|
-| `hang` | Nodes or participants, as `show` takes targets | The node takes `warn`'s ring, and a count below it rolls the wait in milliseconds through three quarters of the step |
-| `fail` | Nodes or participants, or a map of them to reasons, such as `{ API: timeout }` | The node takes `fail`'s ring and cross, and the reason as a `fail` badge, or `timeout` after a `hang`. The `hang`'s wait clears. Its links in are cut, or its links out when nothing leads into it |
+| `hang` | Nodes or participants, as `show` takes targets | The node takes `warn`'s ring, and a count below it rolls the wait in milliseconds through three quarters of the step. A pie's slice takes no ring: it is pulled out for the step as a `mark` pulls it, with its count |
+| `fail` | Nodes or participants, or a map of them to reasons, such as `{ API: timeout }` | The node takes `fail`'s ring and cross, and the reason as a `fail` badge, or `timeout` after a `hang`. The `hang`'s wait clears. Its links in are cut, or its links out when nothing leads into it. A pie's slice takes no ring or cross: it is pulled out for the step as a `mark` pulls it, with its badge |
 | `cut`, `restore` | Edges or messages | The link fades to 0.35 with a cross in a disc at its middle, and comes back |
 | `cascade` | A route, `{ route, reason }`, or a list of them | The route's first node fails with the reason as its badge. Then a dot runs each hop in turn, along the link or against it, and the link and the node it reaches take `fail` as it arrives |
 | `retry` | A route, `{ route, times, backoff, succeeds }`, or a list of them. `times` is 1 to 10 and 3 by default | Numbered attempts: a badge `1/3`, `2/3` on the route's first node and a dot along the route each. Each lost attempt turns the route's links `fail` until the next one starts. With `backoff` each wait is twice the one before. The last attempt arrives `ok` with `succeeds`, and `fail` without it. The badge and the links' colours return to what they were at the step's end |
@@ -739,8 +739,8 @@ They expand to tracks per element, each named by its source id or `A-->B`:
 
 | Action | Tracks |
 |---|---|
-| `hang` | `role` of `warn` at the step's begin, and `count` from `{ value: 0, unit: ms, as: warn }` at the begin to the waited milliseconds at three quarters of the step, `linear` |
-| `fail` | `role` of `fail` and `badge` of the reason at the step's begin, `count` of `none` after a `hang`, and a `cut` of each link |
+| `hang` | `role` of `warn` at the step's begin, and `count` from `{ value: 0, unit: ms, as: warn }` at the begin to the waited milliseconds at three quarters of the step, `linear`. On a pie's slice, the `translate` of a `mark` in place of the `role` |
+| `fail` | `role` of `fail` and `badge` of the reason at the step's begin, `count` of `none` after a `hang`, and a `cut` of each link. On a pie's slice, the `translate` of a `mark` in place of the `role` |
 | `cut` | `opacity` from the link's last value at the step's begin to 0.35 at its middle, `ease-out`, and `cut` of `true` at the begin |
 | `restore` | `opacity` back to 1, or to 0.4 on a ghost, and `cut` of `none` |
 | `cascade` | The cause's `role` and `badge`, then per hop, each an equal share of the step with a last share left for the still: a `travel` with a dot, and `role` of `fail` on the hop's links and its last node at the hop's end |
@@ -1407,9 +1407,10 @@ which has `ScopeElement.PullOnly`, takes no ring:
 | `point`, `auto`, the highlights `node`, `biggest` and `lowest` | The slice moves 10 units out and back each cycle, and its legend entry moves towards the pie and back with it. Nothing rings it, and `as` is a problem, as [highlights](#highlights) says |
 | `highlight` | As a step of `tour`: out to 15 units and back to 10, held until the next step begins |
 | `mark` | The slice is pulled 10 units out by the middle of the step and held until the next step begins, with its legend entry moved towards the pie. It takes no role, so it draws no ring, glyph or colour. The role a mark must give is still read, and is no problem on a slice |
+| `hang`, `fail` | As `mark`, with no ring. A `hang`'s count and a `fail`'s badge are drawn above and below the slice as on a node |
 | `walk`, `flow` | Nothing: the pie has no links, so each is an `OptionNotApplicable` warning |
 
-The failure actions `fail` and `hang` still give a slice their role and ring it, because the ring is what they show.
+No action draws a ring on a pie: `AnimationReader` writes no `role` track on a slice.
 
 A legend entry is a target of no step. `PieAnimation.Scope` makes it a `ScopeFollower` of its slice in
 `AnimationScope.Followers`, because a track names every layer of its id and the entry moves along another direction
