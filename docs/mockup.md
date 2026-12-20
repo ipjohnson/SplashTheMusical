@@ -361,6 +361,7 @@ HTML's semantic tags are tags here because an agent writes them by habit, as dec
 | `img` | A placeholder. It holds neither | A box with crossed lines and its `alt`. STM never fetches an image |
 | `icon` | An icon. It holds neither | The host's icon of that name, in the text's colour |
 | `hr` | A rule. It holds neither | A line across its parent |
+| `br` | A line break. It holds neither. Only inside a line of runs, as [Text inside a line](#text-inside-a-line) gives | The end of its line |
 | `table`, `caption`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td` | The parts of a [table](#tables) | A caption, row groups, rows and cells. A caption's text is centred |
 | `slot` | A place for the children of a use. Only in a component's `body`, as [Components](#components) gives | What the use gives it |
 
@@ -416,8 +417,8 @@ corpus holds STM's boxes to Chromium's.
 
 ### Text inside a line
 
-A text with a bold word, an italic word, a link, code or small text in it is a list of runs. A scalar of the list is
-a run of the element's own text. An element of the list is a run in its tag's style.
+A text with a bold word, an italic word, a link, code, a key or small text in it is a list of runs. A scalar of the
+list is a run of the element's own text. An element of the list is a run in its tag's style, and a `br` ends the line.
 
 ```yaml
 - p:
@@ -430,24 +431,32 @@ a run of the element's own text. An element of the list is a run in its tag's st
     - Run
     - code: mise run check
     - before you push.
+- p: [Press, kbd: Ctrl+S, to save., br:, mark: Unsaved, changes are lost.]
 ```
 
 The first draws "Ship the editor by **Friday**, then read the notes." as one wrapped paragraph, with "the notes" as a
-link.
+link. The last draws "Press Ctrl+S to save." on one line and "Unsaved changes are lost." on the next, with "Unsaved"
+on yellow.
 
 - **When a list is runs.** The list of a `p` or a heading is always runs. The list of any other element is runs when
   one of its items is a scalar, and its children otherwise. So an `li` of a scalar and a `code` is one line, and a
   `.row` of two `span` elements is still a row of two boxes.
 - **A run is never a box.** It has no size, no padding, no border, no margin and no background. A line breaks inside
   a run at a space, and between two runs where a space joins them.
-- **A run's key** is `span`, `strong`, `em`, `a`, `small` or `code`, with any number of classes, as
-  `strong.warn: late`. A run has no id, because an animation's target is a box. Another tag in a line is a problem
-  that says a box is not drawn inside a line, and to give it a line of its own or to make the parent a `.row`.
+- **A run's key** is `span`, `strong`, `b`, `em`, `i`, `u`, `s`, `mark`, `a`, `small`, `code` or `kbd`, with any
+  number of classes, as `strong.warn: late`. Each has the style the tags' defaults give it as a box. A run has no id,
+  because an animation's target is a box. Another tag in a line is a problem that says a box is not drawn inside a
+  line, and to give it a line of its own or to make the parent a `.row`.
+- **A `br`** is a run with no value, `- br:`. The line ends there and the next run starts a line, with no space
+  on either side. Two make an empty line between them, as tall as the element's line. A `br` at the end starts no
+  line. A `br` takes no text, and a `br` outside a list of runs is a problem that gives the list it goes in.
 - **A run's value** is its text, or a list of runs for a run inside a run, as `- a: [Read, { strong: more }]`. An
   `a` also takes the mapping of `text` and `href`. A run takes no other attribute. `$field` reads a row or a prop in
   a run's text, as in any text.
-- **A run takes six properties**, from the cascade and from the element and the run around it: `color`,
-  `font-family`, `font-size`, `font-weight`, `font-style` and `text-decoration`. A rule that gives a run another
+- **A run takes seven properties**, from the cascade and from the element and the run around it: `color`,
+  `font-family`, `font-size`, `font-weight`, `font-style`, `text-decoration` and `background`. A run's background
+  is not inherited. It is drawn behind the run's glyphs on each line, as wide as they are and as tall as its font's
+  ascent and descent, as CSS paints an inline box, so a `mark` is black on yellow behind its words alone. A rule that gives a run another
   property, such as a preset's `.badge` with its padding, is drawn without it, with the warning `Approximated`. The
   element's `line-height`, `text-align`, `white-space`, `text-overflow`, `text-transform` and `letter-spacing` hold
   for the whole line.
@@ -458,14 +467,17 @@ link.
 - **A line is as tall as CSS's line box.** A run with a larger `font-size` makes its line taller, as Chromium does,
   and the corpus holds it to Chromium's.
 - **It is drawn as one `text` for each line**, with a `tspan` for each part of a run on that line, so both SVG outputs
-  and flutter_svg draw it. An `a` is underlined for each part.
+  and flutter_svg draw it. An `a` is underlined for each part. A run's background is a `rect` for each line, drawn
+  before the line's `text`.
 
 The block list above needs no quotes but for a run that starts with a comma. The same list in the flow style,
 `- li: [Run, code: mise run check, before you push.]`, holds a single-pair mapping inside a flow sequence, which
 `YamlReader` reads as js-yaml does.
 
 `MockupTexts` measures a text of runs as segments, each in its run's font, and breaks it at the spaces of the whole
-line, so a line ends inside any run and a word that spans two runs stays whole. A line's height is CSS's line box:
+line, so a line ends inside any run and a word that spans two runs stays whole. A `br` is a line break in the text,
+in no segment, and the text wraps between two of them as it wraps a text without one, so `white-space: nowrap` keeps
+its breaks. A line's height is CSS's line box:
 the most that the element's own font and each run on the line, with the runs around it, need over and under the
 baseline, each with its own `line-height`. Chromium's page writes the runs as inline elements in a block of their own
 inside the element, which is the line's anonymous flex item.
@@ -641,7 +653,7 @@ property and an unknown value stay errors.
 | `transition`, `animation`, `will-change` and their longhands | Nothing. A mockup moves only through its front matter's `animation:` block |
 | `-webkit-font-smoothing`, `-moz-osx-font-smoothing`, `text-rendering` | Nothing, because the viewer draws the text its own way |
 | A selector with `:hover`, `:focus`, `:focus-visible`, `:active` or `:visited` | Nothing. The rule matches no element |
-| A property other than a run's six on a [run](#text-inside-a-line) | The run without it |
+| A property other than a run's seven on a [run](#text-inside-a-line) | The run without it |
 
 `outline` and a `translate()` are not in the table, because they are drawn as CSS draws them, as the table of
 properties gives. A value of `none` or `auto` of a property the table drops, such as `transition: none`, drops nothing

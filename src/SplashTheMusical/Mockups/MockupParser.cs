@@ -628,19 +628,29 @@ internal ref struct MockupParser
 			throw new MermaidResourceLimitException(nameof(ResourceLimits.MaxElements), _elements, _context.Limits.MaxElements, keySpan.Line, keySpan.Column);
 		}
 
-		if (ReadKey(key, keySpan) is not { } run)
+		if (ReadKey(key, keySpan, inLine: true) is not { } run)
 		{
 			return null;
 		}
 
-		if (!MockupRun.IsRunTag(run.Tag))
+		if (run.Tag != "br" && !MockupRun.IsRunTag(run.Tag))
 		{
-			return NoElement(MockupProblems.InvalidElement, $"'{run.Tag}' is a box, and a box is not drawn inside a line of text. A run is span, strong, em, a, small or code. Give the '{run.Tag}' a line of its own, or make the parent a '.row' to put boxes side by side.", keySpan.Line, keySpan.Column);
+			return NoElement(MockupProblems.InvalidElement, $"'{run.Tag}' is a box, and a box is not drawn inside a line of text. A run is span, strong, b, em, i, u, s, mark, a, small, code or kbd, and br breaks the line. Give the '{run.Tag}' a line of its own, or make the parent a '.row' to put boxes side by side.", keySpan.Line, keySpan.Column);
 		}
 
 		if (run.Id is not null)
 		{
 			return NoElement(MockupProblems.InvalidElement, $"A run has no id, because an animation's target is a box. Give it a class, such as '{run.Tag}.{run.Id}'.", keySpan.Line, keySpan.Column);
+		}
+
+		if (run.Tag == "br")
+		{
+			if (value.Kind != MermaidValueKind.Null)
+			{
+				Fail(MockupProblems.InvalidElement, "A 'br' holds nothing, because it only breaks the line. Write it as '- br:', and put the text after it in a run of its own.", valueSpan.Line, valueSpan.Column);
+			}
+
+			return run;
 		}
 
 		switch (value.Kind)
@@ -912,7 +922,7 @@ internal ref struct MockupParser
 	};
 
 	/// <summary>The element a key <c>tag#id.class.class</c> names, with no value yet.</summary>
-	private MockupElement? ReadKey(string key, YamlSpan span)
+	private MockupElement? ReadKey(string key, YamlSpan span, bool inLine = false)
 	{
 		var text = key.AsSpan();
 		var tagEnd = text.IndexOfAny('#', '.');
@@ -927,7 +937,12 @@ internal ref struct MockupParser
 			return NoElement(MockupProblems.NotBuilt, $"'{tag}' is a component's name, and components are not built yet.", span.Line, span.Column);
 		}
 
-		if (tag == "slot" || Array.IndexOf(Tags, tag) < 0)
+		if (tag == "br" && !inLine)
+		{
+			return NoElement(MockupProblems.InvalidElement, "'br' is a line break inside a paragraph of runs, such as '- p: [First line, br:, Second line]'. Outside one, give each line an element of its own, such as '- p: First line'.", span.Line, span.Column);
+		}
+
+		if (tag != "br" && (tag == "slot" || Array.IndexOf(Tags, tag) < 0))
 		{
 			return tag == "slot"
 				? NoElement(MockupProblems.InvalidElement, "'slot' is only for a component's body.", span.Line, span.Column)

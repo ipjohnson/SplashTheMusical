@@ -93,7 +93,7 @@ internal static class MockupLayoutStep
 		{
 			context.Report(new MermaidDiagnostic(
 				DiagnosticSeverity.Warning,
-				$"'{declaration.Property}: {declaration.Value}' is drawn without it on the run '{tag}'. A run is not a box, and takes only color, font-family, font-size, font-weight, font-style and text-decoration.",
+				$"'{declaration.Property}: {declaration.Value}' is drawn without it on the run '{tag}'. A run is not a box, and takes only color, font-family, font-size, font-weight, font-style, text-decoration and background.",
 				declaration.Line,
 				declaration.Column)
 			{ Code = MockupProblems.Approximated });
@@ -277,7 +277,8 @@ internal static class MockupLayoutStep
 
 	/// <summary>
 	/// The pieces of a line of runs, each in the style of the element or the run that holds it, with a space between two
-	/// runs where <see cref="MockupRun.Spaced"/> puts one. A space is in the style of what holds both runs.
+	/// runs where <see cref="MockupRun.Spaced"/> puts one. A space is in the style of what holds both runs. A <c>br</c>
+	/// is a break, with no space on either side.
 	/// </summary>
 	private static void Pieces(MockupNode holder, List<MockupRun> runs, List<MockupPiece> into)
 	{
@@ -287,6 +288,13 @@ internal static class MockupLayoutStep
 		foreach (var run in runs)
 		{
 			var node = run.Element is null ? null : holder.Inlines[inline++];
+			if (run.IsBreak)
+			{
+				into.Add(new MockupPiece("", holder.Style, owner, Break: true));
+				previous = null;
+				continue;
+			}
+
 			if (MockupRun.First(run) == '\0')
 			{
 				continue;

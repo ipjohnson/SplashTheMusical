@@ -575,7 +575,8 @@ internal ref struct MockupRenderer
 	/// <summary>
 	/// A text of runs: a <c>text</c> for each line, in the element's font at the line's start, with a <c>tspan</c> at its
 	/// own <c>x</c> for each part of a run on the line, so a viewer with another font moves no part. A part writes only
-	/// what differs from the element's font, colour and decoration. An ellipsis is in the element's style.
+	/// what differs from the element's font, colour and decoration. An ellipsis is in the element's style. A line that a
+	/// break leaves empty draws nothing.
 	/// </summary>
 	private readonly void DrawRuns(MockupNode node, double x, double y)
 	{
@@ -588,8 +589,16 @@ internal ref struct MockupRenderer
 		var spacing = texts.LetterSpacing(run);
 		var font = texts.Font(run);
 		var fragments = new List<MockupFragment>();
+		var backgrounds = new List<(MockupNode Run, int Depth, double Left, double Right)>();
 		foreach (var line in texts.Lines(run, width))
 		{
+			fragments.Clear();
+			texts.Fragments(run, line, fragments);
+			if (fragments.Count == 0)
+			{
+				continue;
+			}
+
 			var kept = cuts && line.Width > width + 0.01 ? texts.Kept(run, line.Start, line.Length, width) : -1;
 			var end = kept >= 0 ? line.Start + kept : line.Start + line.Length;
 
@@ -601,12 +610,11 @@ internal ref struct MockupRenderer
 				MockupTextAlign.Right => spare,
 				_ => 0,
 			};
+			DrawRunBackgrounds(run, fragments, backgrounds, end, left, y + line.Top + line.Baseline);
 			_svg.StartElement("text");
 			_svg.WriteAttribute("x", left);
 			_svg.WriteAttribute("y", y + line.Top + line.Baseline);
 			WriteFont(font, style, null);
-			fragments.Clear();
-			texts.Fragments(run, line, fragments);
 			foreach (var fragment in fragments)
 			{
 				var length = Math.Min(fragment.Length, end - fragment.Start);
@@ -639,6 +647,69 @@ internal ref struct MockupRenderer
 				_svg.EndElement();
 			}
 
+			_svg.EndElement();
+		}
+	}
+
+	/// <summary>
+	/// The background of each run on a line that has one, behind the glyphs of its parts before <paramref name="end"/>: as
+	/// wide as they are, and as tall as the run's font's ascent and descent over and under the line's baseline, as
+	/// Chromium paints an inline box. A run's background is drawn before the runs inside it.
+	/// </summary>
+	private readonly void DrawRunBackgrounds(int run, List<MockupFragment> fragments, List<(MockupNode Run, int Depth, double Left, double Right)> backgrounds, int end, double left, double baseline)
+	{
+		backgrounds.Clear();
+		foreach (var fragment in fragments)
+		{
+			var length = Math.Min(fragment.Length, end - fragment.Start);
+			if (length <= 0)
+			{
+				continue;
+			}
+
+			var right = fragment.X + (length == fragment.Length ? fragment.Width : _texts.Width(run, fragment.Start, fragment.Start + length));
+			var depth = 0;
+			for (var owner = fragment.Segment.Owner; owner is { IsRun: true }; owner = owner.Parent)
+			{
+				depth++;
+			}
+
+			for (var owner = fragment.Segment.Owner; owner is { IsRun: true }; owner = owner.Parent, depth--)
+			{
+				if (owner.Style.Background.A <= 0 && !owner.Style.Background.Current)
+				{
+					continue;
+				}
+
+				var found = false;
+				for (var i = 0; i < backgrounds.Count; i++)
+				{
+					if (ReferenceEquals(backgrounds[i].Run, owner))
+					{
+						backgrounds[i] = backgrounds[i] with { Left = Math.Min(backgrounds[i].Left, fragment.X), Right = Math.Max(backgrounds[i].Right, right) };
+						found = true;
+						break;
+					}
+				}
+
+				if (!found)
+				{
+					var at = backgrounds.Count;
+					while (at > 0 && backgrounds[at - 1].Depth > depth)
+					{
+						at--;
+					}
+
+					backgrounds.Insert(at, (owner, depth, fragment.X, right));
+				}
+			}
+		}
+
+		foreach (var (owner, _, from, to) in backgrounds)
+		{
+			var (ascent, height) = _texts.Glyphs(MockupTexts.FontOf(owner.Style));
+			WriteRect(left + from, baseline - ascent, to - from, height, 0, 0);
+			WriteFill("fill", owner.Style.Resolve(owner.Style.Background));
 			_svg.EndElement();
 		}
 	}
