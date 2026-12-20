@@ -83,6 +83,11 @@ if [[ $problems -ne 0 || $status -ne 0 ]]; then
 	awk -F': ' 'NF >= 3 { print $2 } NF < 3 { print "(other)" }' "$run/problems.txt" | sort | uniq -c | sort -rn |
 		awk '{ n = $1; $1 = ""; sub(/^ /, ""); printf("| %s | %d |\n", $0, n) }' >> "$report"
 	say ""
+	say "| Project | Problems |"
+	say "|---|---:|"
+	awk -F':' '{ print $1 }' "$run/problems.txt" | awk -F'/' '{ print ($1 == "src" ? $1 "/" $2 : "(other)") }' |
+		sort | uniq -c | sort -rn | awk '{ printf("| %s | %d |\n", $2, $1) }' >> "$report"
+	say ""
 	say "| Folder | Problems |"
 	say "|---|---:|"
 	# The folder is the file's path up to its third part, such as src/SplashTheMusical/Diagrams, or its fourth under Diagrams.
