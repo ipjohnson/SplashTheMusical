@@ -207,6 +207,16 @@ Each item below was checked against the code. The headers of the files it names 
 | The refinement | `DreadRefinementTests` in `tests/SplashTheMusical.Tests/Diagrams` | `DreadRefinement` lines labels up only when the whole row is clear, slides a run only into a free lane, keeps a head label with its marker, spreads pairs only on small graphs without frames, and puts both routes and labels back when a lane is blocked |
 | The transpile | `mise run swim-death-rattle-dazzle`, which runs `tools/swim/run.sh`, and the CI job of the same name | InauguralSwim writes the folder in TypeScript, Dart and Java, and each target runs the probe of `tests/SplashTheMusical.Tests/Transpile/DeathRattleDazzle` and must print the lines of `dread` in `layout-probe.txt`, which `LayoutProbeTests` holds to .NET. `tools/swim/death-rattle-dazzle.swim.json` names the units |
 
+| The scores | `mise run death-rattle-dazzle-scores`, which runs `DreadMeasureTests` in `tests/SplashTheMusical.Conformance/DeathRattleDazzle` through `tools/death-rattle-dazzle/measure.sh` | The gate and the scores of the research code's `Scorer.cs`, which `DreadScore` measures and `DreadScoreTests` holds on drawings made by hand, of what STM draws with `layout: dread` on the corpus's cases of the five types and on the research data set when it is readable. It writes them by size class to `.artifacts/death-rattle-dazzle/scores.md` for a labelled commit, build or this checkout, and `--difference` writes the difference of two labelled runs. `--engine` scores the engine's result before `DreadRefinement` |
+| The sheet | `mise run death-rattle-dazzle-sheet` | Draws the cases of `tests/SplashTheMusical.Conformance/Fixtures/death-rattle-dazzle-sheet-cases.txt`, or the cases named, to an HTML page and a PNG per case in `.artifacts/death-rattle-dazzle/sheets/<label>`. `--pair` puts two labels side by side at one scale, with each drawing's crossings and bends as drawn, its line drawn and its gate. A change to the layout shows the fixture's cases before and after it |
+
+A commit is measured with this checkout's gate and scores: `measure.sh` builds the commit's core from `git archive` under
+`.artifacts/death-rattle-dazzle/builds` and runs this checkout's tool with that core's two assemblies. The data set is
+read from `~/layout-research-seed/data`, or from the folder `STM_DREAD_DATA` names, with at most three diagrams of one
+repository. `STM_DREAD_DATA=none` leaves it out, and `STM_DREAD_DATA_LIMIT` takes only its first diagrams, the same ones
+on every build. The whole data set takes long, because each large graph is laid out three times: by the engine alone,
+as STM draws it, and without a leaf.
+
 `DreadTimes` writes a table of each stage's time to `.artifacts/dread/times.md` when `STM_DREAD_TIMES` is set, and
 `DreadFramesTests` writes its pictures to `.artifacts/death-rattle-dazzle` when `STM_DREAD_PICTURES=1`.
 
