@@ -74,7 +74,7 @@ public static class PairedRuns
 					row.Case + "/" + row.Stage,
 					Repository.Resolve("corpus/" + BenchmarkSet.Find(row.Case).CorpusCase + ".mmd"),
 				];
-				var environment = job == "JIT" && row.Stage == Budget.OwnStage ? WithoutDynamicPgo : null;
+				var environment = job == "JIT" && row.Stage is Budget.OwnStage or Budget.DreadStage ? WithoutDynamicPgo : null;
 				results.AddRange(Execute(program, arguments, environment).Select(line => Parse(job, line)));
 			}
 		}

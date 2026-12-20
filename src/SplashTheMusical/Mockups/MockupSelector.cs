@@ -87,15 +87,15 @@ internal sealed class MockupSelector
 	/// <summary>The pseudo-class of a moment, such as <c>hover</c>, of a compound outside <c>:not()</c>, so the selector matches no element.</summary>
 	public string? Moment { get; private set; }
 
-	/// <summary>The selector as written, kept for a selector with a <see cref="Moment"/>.</summary>
-	public string Text { get; private set; } = "";
+	/// <summary>The ids, then the classes and pseudo-classes, then the tags, each in eight bits.</summary>
+	public int Specificity { get; private set; }
+
+	/// <summary>The selector as written, and its place in the text it was read from.</summary>
+	public string Text { get; set; } = "";
 
 	public int Line { get; set; }
 
 	public int Column { get; set; }
-
-	/// <summary>The ids, then the classes and pseudo-classes, then the tags, each in eight bits.</summary>
-	public int Specificity { get; private set; }
 
 	public bool Matches(MockupNode node) => Matches(Compounds.Count - 1, node);
 
@@ -177,7 +177,6 @@ internal sealed class MockupSelector
 			return false;
 		}
 
-		selector.Text = selector.Moment is null ? "" : text.ToString();
 		return true;
 	}
 

@@ -54,13 +54,17 @@ internal sealed class MockupCascade
 	private readonly List<(int Specificity, int Order, MockupRule Rule)> _matches = [];
 	private readonly HashSet<MockupDeclaration> _approximated = [];
 	private readonly Action<MermaidDiagnostic> _report;
+	private readonly int _sourceStart;
+	private readonly bool[] _sourceMatched;
 
 	public MockupCascade(MockupDocument document, Action<MermaidDiagnostic>? report = null)
 	{
 		_report = report ?? (static _ => { });
 		Add(MockupPresets.TagRules);
 		Add(MockupPresets.Rules(document.Preset));
+		_sourceStart = _rules.Count;
 		Add(document.Rules);
+		_sourceMatched = new bool[_rules.Count - _sourceStart];
 		foreach (var rule in document.Rules)
 		{
 			foreach (var selector in rule.Selectors)
@@ -75,6 +79,22 @@ internal sealed class MockupCascade
 				}
 			}
 		}
+	}
+
+	/// <summary>The selectors of the source's <c>style</c> that matched no element of any tree this cascade built.</summary>
+	public List<MockupSelector> Unmatched()
+	{
+		var unmatched = new List<MockupSelector>();
+		for (var i = 0; i < _sourceMatched.Length; i++)
+		{
+			// A selector of a moment is the warning Approximated instead.
+			if (!_sourceMatched[i] && _rules[_sourceStart + i].Selector.Moment is null)
+			{
+				unmatched.Add(_rules[_sourceStart + i].Selector);
+			}
+		}
+
+		return unmatched;
 	}
 
 	/// <summary>
@@ -149,6 +169,11 @@ internal sealed class MockupCascade
 		{
 			if (selector.Matches(node))
 			{
+				if (order >= _sourceStart)
+				{
+					_sourceMatched[order - _sourceStart] = true;
+				}
+
 				_matches.Add((selector.Specificity, order, rule));
 			}
 		}

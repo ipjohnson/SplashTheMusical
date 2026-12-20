@@ -90,6 +90,21 @@ public partial class CancellationTests
 
 	static partial void AddEventModeling(Dictionary<string, string> sources);
 
+	/// <summary>
+	/// A small diagram of each of STM's own types, which <see cref="Mermaid.CoreModules"/> does not list, with the module
+	/// that reads it.
+	/// </summary>
+	internal static readonly List<(IDiagramModule Module, string Source)> OwnSources = BuildOwnSources();
+
+	private static List<(IDiagramModule Module, string Source)> BuildOwnSources()
+	{
+		var sources = new List<(IDiagramModule Module, string Source)>();
+		AddMockup(sources);
+		return sources;
+	}
+
+	static partial void AddMockup(List<(IDiagramModule Module, string Source)> sources);
+
 	private static object? Sink;
 
 	[VerifyTest]
@@ -111,23 +126,42 @@ public partial class CancellationTests
 		using var cancelled = new CancellationTokenSource();
 		cancelled.Cancel();
 		var token = cancelled.Token;
-		IMermaid mermaid = Mermaid.Default;
 		foreach (var source in Sources.Values)
 		{
-			var document = mermaid.Parse(source);
-			Action[] calls =
-			[
-				() => mermaid.Parse(source, cancellationToken: token),
-				() => mermaid.TryParse(source, out _, out _, cancellationToken: token),
-				() => mermaid.RenderSvg(source, cancellationToken: token),
-				() => mermaid.RenderSvg(document, cancellationToken: token),
-				() => mermaid.RenderSvg(document, new ArrayBufferWriter<byte>(), cancellationToken: token),
-			];
-			foreach (var call in calls)
-			{
-				var thrown = Throws<OperationCanceledException>(call);
-				thrown.CancellationToken.Should().Be(token);
-			}
+			EveryEntryPointThrows(Mermaid.Default, source, token);
+		}
+	}
+
+	[VerifyTest]
+	public void ATokenCancelledBeforeTheCallThrowsFromEveryEntryPointOfEachOwnType()
+	{
+		using var cancelled = new CancellationTokenSource();
+		cancelled.Cancel();
+		var token = cancelled.Token;
+		OwnSources.Should().NotBeEmpty();
+		foreach (var (module, source) in OwnSources)
+		{
+			var mermaid = new Mermaid(modules: [module]);
+			mermaid.Parse(source).DiagramType.Should().Be(module.DiagramType);
+			EveryEntryPointThrows(mermaid, source, token);
+		}
+	}
+
+	private static void EveryEntryPointThrows(IMermaid mermaid, string source, CancellationToken token)
+	{
+		var document = mermaid.Parse(source);
+		Action[] calls =
+		[
+			() => mermaid.Parse(source, cancellationToken: token),
+			() => mermaid.TryParse(source, out _, out _, cancellationToken: token),
+			() => mermaid.RenderSvg(source, cancellationToken: token),
+			() => mermaid.RenderSvg(document, cancellationToken: token),
+			() => mermaid.RenderSvg(document, new ArrayBufferWriter<byte>(), cancellationToken: token),
+		];
+		foreach (var call in calls)
+		{
+			var thrown = Throws<OperationCanceledException>(call);
+			thrown.CancellationToken.Should().Be(token);
 		}
 	}
 

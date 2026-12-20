@@ -17,6 +17,10 @@ internal static class MockupProblems
 	public const string DuplicateId = "DuplicateId";
 	public const string NotBuilt = "NotBuilt";
 	public const string Approximated = "Approximated";
+	public const string TextCut = "TextCut";
+	public const string OffCanvas = "OffCanvas";
+	public const string UnmatchedRule = "UnmatchedRule";
+	public const string LowContrast = "LowContrast";
 
 	public static MermaidDiagnostic Error(string code, string message, int line, int column) =>
 		new(DiagnosticSeverity.Error, message, line, column) { Code = code };
