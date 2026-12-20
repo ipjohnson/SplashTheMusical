@@ -63,6 +63,10 @@ internal static class VennLayoutStep
 		{
 			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, e.Message, 0, 0));
 		}
+		catch (RoughPathException e)
+		{
+			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, e.Message, 0, 0));
+		}
 	}
 
 	/// <summary>An entry of <c>ensurePairwiseSubsets</c>'s result: the db's subset, or a pair it adds without a label.</summary>
