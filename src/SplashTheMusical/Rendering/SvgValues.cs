@@ -106,8 +106,8 @@ internal static class SvgValues
 
 	private static readonly FrozenSet<string> ReferenceAttributes = FrozenSet.Create(StringComparer.Ordinal, "marker-start", "marker-mid", "marker-end", "filter", "clip-path");
 
-	private static readonly FrozenSet<string> ColorFunctions = FrozenSet.Create(
-		StringComparer.OrdinalIgnoreCase, "rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color");
+	/// <summary>The names <see cref="IsColorFunction"/> takes, compared without case by <see cref="CssText.IsOneOfIgnoreCase"/>.</summary>
+	private static readonly string[] ColorFunctions = ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color"];
 
 	private static readonly SearchValues<char> ColorArgument = SearchValues.Create(
 		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#%.,/+- \t\n\r\f\v");
@@ -218,7 +218,7 @@ internal static class SvgValues
 		}
 
 		var arguments = value[(open + 1)..^1];
-		return !arguments.IsEmpty && !arguments.ContainsAnyExcept(ColorArgument) && ColorFunctions.GetAlternateLookup<ReadOnlySpan<char>>().Contains(value[..open]);
+		return !arguments.IsEmpty && !arguments.ContainsAnyExcept(ColorArgument) && CssText.IsOneOfIgnoreCase(value[..open], ColorFunctions);
 	}
 
 	/// <summary>

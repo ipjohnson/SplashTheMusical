@@ -312,7 +312,8 @@ internal sealed class CssDeclaration
 
 	private static readonly SearchValues<char> StringForbidden = SearchValues.Create(";{}()[]\\<>&!@/*`=\r\f");
 
-	private static readonly FrozenSet<string> Functions = FrozenSet.Create(StringComparer.OrdinalIgnoreCase, "rgb", "rgba", "hsl", "hsla", "drop-shadow", "blur");
+	/// <summary>The functions a value may call, compared without case by <see cref="CssText.IsOneOfIgnoreCase"/>.</summary>
+	private static readonly string[] Functions = ["rgb", "rgba", "hsl", "hsla", "drop-shadow", "blur"];
 
 	private static bool IsNames(ReadOnlySpan<char> text)
 	{
@@ -367,7 +368,7 @@ internal sealed class CssDeclaration
 					name--;
 				}
 
-				if (!Functions.GetAlternateLookup<ReadOnlySpan<char>>().Contains(span[name..i]))
+				if (!CssText.IsOneOfIgnoreCase(span[name..i], Functions))
 				{
 					return false;
 				}

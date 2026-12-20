@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace SplashTheMusical.Parsing;
 
 /// <summary>A place in the source: the 1-based line and column of a YAML node's first character, and its length on that line.</summary>
@@ -9,7 +11,13 @@ internal readonly record struct YamlSpan(int Line, int Column, int Length);
 /// </summary>
 internal sealed class YamlSpans
 {
-	private readonly Dictionary<MermaidValue, YamlSpan[]> _children = new(ReferenceEqualityComparer.Instance);
+	/// <summary>
+	/// The index in <see cref="_children"/> of the last collection added with each identity hash. A collection is found
+	/// by its reference, because <see cref="MermaidValue"/> compares by value and two collections may be equal.
+	/// </summary>
+	private readonly Dictionary<int, int> _last = [];
+
+	private readonly List<Child> _children = [];
 
 	/// <param name="columnShift">Added to every column, for YAML that was read with an indent taken off each line.</param>
 	public YamlSpans(int columnShift = 0) => ColumnShift = columnShift;
@@ -19,17 +27,49 @@ internal sealed class YamlSpans
 	/// <summary>The place of the document's root node.</summary>
 	public YamlSpan Root { get; internal set; }
 
-	internal void Add(MermaidValue collection, List<YamlSpan> spans) => _children[collection] = [.. spans];
+	internal void Add(MermaidValue collection, List<YamlSpan> spans)
+	{
+		var hash = RuntimeHelpers.GetHashCode(collection);
+		var index = IndexOf(collection, hash);
+		if (index >= 0)
+		{
+			_children[index] = _children[index] with { Spans = [.. spans] };
+			return;
+		}
+
+		_children.Add(new Child(collection, [.. spans], _last.TryGetValue(hash, out var previous) ? previous : -1));
+		_last[hash] = _children.Count - 1;
+	}
+
+	private int IndexOf(MermaidValue collection, int hash)
+	{
+		var index = _last.TryGetValue(hash, out var last) ? last : -1;
+		while (index >= 0 && !ReferenceEquals(_children[index].Collection, collection))
+		{
+			index = _children[index].Previous;
+		}
+
+		return index;
+	}
+
+	private YamlSpan[] SpansOf(MermaidValue collection)
+	{
+		var index = IndexOf(collection, RuntimeHelpers.GetHashCode(collection));
+		return index < 0 ? [] : _children[index].Spans;
+	}
 
 	/// <summary>The place of item <paramref name="index"/> of <paramref name="sequence"/>, or the empty span when it was not recorded.</summary>
 	public YamlSpan Item(MermaidValue sequence, int index) =>
-		_children.TryGetValue(sequence, out var spans) && index < spans.Length ? spans[index] : default;
+		SpansOf(sequence) is var spans && index < spans.Length ? spans[index] : default;
 
 	/// <summary>The place of the key of entry <paramref name="index"/> of <paramref name="mapping"/>.</summary>
 	public YamlSpan Key(MermaidValue mapping, int index) =>
-		_children.TryGetValue(mapping, out var spans) && (2 * index) < spans.Length ? spans[2 * index] : default;
+		SpansOf(mapping) is var spans && (2 * index) < spans.Length ? spans[2 * index] : default;
 
 	/// <summary>The place of the value of entry <paramref name="index"/> of <paramref name="mapping"/>.</summary>
 	public YamlSpan Value(MermaidValue mapping, int index) =>
-		_children.TryGetValue(mapping, out var spans) && (2 * index) + 1 < spans.Length ? spans[(2 * index) + 1] : default;
+		SpansOf(mapping) is var spans && (2 * index) + 1 < spans.Length ? spans[(2 * index) + 1] : default;
+
+	/// <param name="Previous">The index of the collection added before it with the same identity hash, or -1.</param>
+	private readonly record struct Child(MermaidValue Collection, YamlSpan[] Spans, int Previous);
 }

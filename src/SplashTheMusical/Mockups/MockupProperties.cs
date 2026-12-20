@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Globalization;
 using SplashTheMusical.Layout.PickwickTriplets;
 using SplashTheMusical.Text;
@@ -87,11 +88,11 @@ internal static class MockupProperties
 		("Not drawn", ["animation-iteration-count", "animation-fill-mode", "animation-play-state", "animation-composition"], "<any>", ""),
 	];
 
-	private static readonly HashSet<string> Taken = BuildTaken();
+	private static readonly FrozenSet<string> Taken = BuildTaken();
 
-	private static HashSet<string> BuildTaken()
+	private static FrozenSet<string> BuildTaken()
 	{
-		var names = new HashSet<string>(StringComparer.Ordinal);
+		var names = new List<string>();
 		foreach (var row in Table)
 		{
 			foreach (var name in row.Names)
@@ -100,7 +101,7 @@ internal static class MockupProperties
 			}
 		}
 
-		return names;
+		return FrozenSet.Create(StringComparer.Ordinal, [.. names]);
 	}
 
 	/// <summary>The properties of CSS's grid outside the subset's shape, which are told the shape.</summary>
