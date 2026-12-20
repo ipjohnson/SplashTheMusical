@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Layout.DeathRattleDazzle;
 using SplashTheMusical.Tests.Layout.DeathRattleDazzle;
@@ -38,7 +40,7 @@ public class DreadCorpusTests
 	/// <summary>The faults <see cref="ListPath"/> may hold a case to.</summary>
 	public static readonly string[] Listable = [LabelHits, LabelsOnMarkers, TracesOnOneLine, EndsOffBorder];
 
-	private static readonly string[] Types = ["flowchart", "state", "class", "er", "requirement"];
+	internal static readonly string[] Types = ["flowchart", "state", "class", "er", "requirement"];
 
 	private static readonly MermaidValue DreadSite = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>
 	{
@@ -244,9 +246,9 @@ public class DreadCorpusTests
 		}
 
 		var listable = new HashSet<string>();
-		var found = GatedDread.Judge(input, result, new DreadScratch(), listable, out var gate);
+		var found = Judge(input, result, new DreadScratch(), listable, out var gate);
 
-		(GatedDread.NotFinite(result) ?? "").Should().Be(notFinite);
+		(NotFinite(result) ?? "").Should().Be(notFinite);
 		if (change != "nan")
 		{
 			found.Should().Be(hard, $"{gate}");
@@ -254,15 +256,15 @@ public class DreadCorpusTests
 		}
 	}
 
-	private static IEnumerable<string> Cases() =>
+	internal static IEnumerable<string> Cases() =>
 		CorpusCheck.Cases(CorpusCheck.CorpusRoot).Where(n => Array.IndexOf(Types, n[..Math.Max(0, n.IndexOf('/', StringComparison.Ordinal))]) >= 0);
 
 	/// <summary>A <see cref="Mermaid"/> whose site config locks <c>layout: dread</c>, so a case's own layout key does not choose another engine.</summary>
-	private static Mermaid Dread(ResourceLimits limits, ILayoutEngine[] engines) =>
+	internal static Mermaid Dread(ResourceLimits limits, ILayoutEngine[] engines) =>
 		new(new MermaidOptions { SiteConfig = DreadSite, LockedKeys = ["layout"], Limits = limits }, layoutEngines: engines);
 
 	/// <summary>Whether the dagre port refuses the case too, as mermaid.js refuses it.</summary>
-	private static bool Refused(MermaidDocument document)
+	internal static bool Refused(MermaidDocument document)
 	{
 		try
 		{
@@ -304,7 +306,52 @@ public class DreadCorpusTests
 	}
 
 	/// <summary>The options <see cref="DreadLayoutEngine"/> runs the engine with on <paramref name="graph"/>.</summary>
-	internal static DreadOptions Options(LayoutGraph graph) => new() { ReservePairSpace = new DreadRefinement(graph, null).CanSpreadPairs };
+	/// <remarks>
+	/// <c>mise run death-rattle-dazzle-scores</c> runs this project against the core of an older build, which may have no
+	/// <see cref="DreadRefinement.CanSpreadPairs"/> or no <see cref="DreadRefinement"/>. Such a build ran the engine with
+	/// the default options, and the JIT tells it by failing to compile <see cref="Reserving"/>.
+	/// </remarks>
+	internal static DreadOptions Options(LayoutGraph graph)
+	{
+		try
+		{
+			return Reserving(graph);
+		}
+		catch (MissingMemberException)
+		{
+			return new();
+		}
+		catch (TypeLoadException)
+		{
+			return new();
+		}
+	}
+
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	private static DreadOptions Reserving(LayoutGraph graph) => new() { ReservePairSpace = new DreadRefinement(graph, null).CanSpreadPairs };
+
+	/// <summary>
+	/// Lays <paramref name="graph"/> out as <see cref="DreadLayoutEngine"/> does, after running the engine alone on the
+	/// same input for the result and the scratch the gate reads. Throws <see cref="DreadTooLargeException"/> for a graph
+	/// over the engine's bound, before it changes the graph.
+	/// </summary>
+	internal static DreadLaidOut Lay(LayoutGraph graph, CancellationToken cancellationToken)
+	{
+		var input = DreadLayoutEngine.Input(graph, out var slots);
+		var scratch = new DreadScratch();
+		var engineStart = Stopwatch.GetTimestamp();
+		var engine = DreadLayout.Run(input, scratch, Options(graph));
+		var engineTime = Stopwatch.GetElapsedTime(engineStart);
+		var start = Stopwatch.GetTimestamp();
+		DreadLayoutEngine.Instance.Layout(graph, cancellationToken);
+		return new DreadLaidOut(input, slots, scratch, engine, engineTime, Stopwatch.GetElapsedTime(start));
+	}
+
+	/// <summary>
+	/// The engine's input, the slot of each label, the engine's scratch and result with the time it took, and the time
+	/// <see cref="DreadLayoutEngine"/> took to lay the graph out.
+	/// </summary>
+	internal sealed record DreadLaidOut(DreadInput Input, int[] Slots, DreadScratch Scratch, DreadResult Engine, TimeSpan EngineTime, TimeSpan LayoutTime);
 
 	/// <summary>
 	/// The drawing STM draws, as a <see cref="DreadResult"/>: <paramref name="graph"/> after <see cref="DreadLayoutEngine"/>
@@ -355,6 +402,73 @@ public class DreadCorpusTests
 	}
 
 	/// <summary>
+	/// Whether <see cref="DreadGate"/> finds a fault no list may hold in <paramref name="result"/>, adding each fault of
+	/// <see cref="Listable"/> it finds to <paramref name="listable"/>.
+	/// </summary>
+	internal static bool Judge(DreadInput input, DreadResult result, DreadScratch scratch, HashSet<string> listable, out DreadGate gate)
+	{
+		gate = DreadGate.Measure(input, result);
+		var throughFrames = gate.TracesThroughFrames > 0 && DreadFrameOracle.Avoidable(scratch) != false;
+		Note(listable, gate.LabelHits, LabelHits);
+		Note(listable, gate.LabelsOnMarkers, LabelsOnMarkers);
+		Note(listable, gate.TracesOnOneLine, TracesOnOneLine);
+		Note(listable, gate.EndsOffBorder, EndsOffBorder);
+		return gate.NodeOverlaps + gate.TracesThroughNodes + gate.SlantedSegments + gate.NodesOutsideFrames + gate.ForeignNodesInFrames
+			+ gate.FrameOverlaps + gate.CrowdedFrames + gate.EmptyFramesOffSize > 0 || throughFrames;
+	}
+
+	private static void Note(HashSet<string> listable, int count, string fault)
+	{
+		if (count > 0)
+		{
+			listable.Add(fault);
+		}
+	}
+
+	/// <summary>The first value of the result that is not finite, by its name, or null.</summary>
+	internal static string? NotFinite(DreadResult r)
+	{
+		if (!double.IsFinite(r.Width) || !double.IsFinite(r.Height))
+		{
+			return "the size";
+		}
+
+		for (var v = 0; v < r.NodeCount; v++)
+		{
+			if (!double.IsFinite(r.NodeX[v]) || !double.IsFinite(r.NodeY[v]) || !double.IsFinite(r.NodeWidth[v]) || !double.IsFinite(r.NodeHeight[v]))
+			{
+				return $"node {v}";
+			}
+		}
+
+		for (var g = 0; g < r.GroupCount; g++)
+		{
+			if (r.GroupFramed[g] && (!double.IsFinite(r.GroupLeft[g]) || !double.IsFinite(r.GroupTop[g]) || !double.IsFinite(r.GroupWidth[g]) || !double.IsFinite(r.GroupHeight[g])))
+			{
+				return $"group {g}";
+			}
+		}
+
+		for (var i = 0; i < 2 * r.PointCount; i++)
+		{
+			if (!double.IsFinite(r.Points[i]))
+			{
+				return $"route point {i / 2}";
+			}
+		}
+
+		for (var l = 0; l < r.EdgeCount * DreadInput.LabelSlots; l++)
+		{
+			if (r.LabelPlaced[l] && (!double.IsFinite(r.LabelX[l]) || !double.IsFinite(r.LabelY[l])))
+			{
+				return $"label {l}";
+			}
+		}
+
+		return null;
+	}
+
+	/// <summary>
 	/// The layout <c>dread</c>, which runs the engine as <see cref="DreadLayoutEngine"/> does, lays the graph out with
 	/// <see cref="DreadLayoutEngine"/>, and measures <see cref="DreadGate"/> on the drawing STM draws.
 	/// </summary>
@@ -390,12 +504,10 @@ public class DreadCorpusTests
 		private void Layout(LayoutGraph graph, CancellationToken cancellationToken)
 		{
 			Calls++;
-			var input = DreadLayoutEngine.Input(graph, out var slots);
-			var scratch = new DreadScratch();
-			DreadResult engine;
+			DreadLaidOut laid;
 			try
 			{
-				engine = DreadLayout.Run(input, scratch, Options(graph));
+				laid = Lay(graph, cancellationToken);
 			}
 			catch (DreadTooLargeException exception)
 			{
@@ -403,7 +515,7 @@ public class DreadCorpusTests
 				throw;
 			}
 
-			DreadLayoutEngine.Instance.Layout(graph, cancellationToken);
+			var (input, slots, scratch, engine) = (laid.Input, laid.Slots, laid.Scratch, laid.Engine);
 			if (NotFinite(engine) is { } what)
 			{
 				Faults.Add($"{_case}: the engine's {what} is not finite");
@@ -423,7 +535,7 @@ public class DreadCorpusTests
 		private void Judge(DreadInput input, DreadResult result, DreadScratch scratch)
 		{
 			var before = Listable.Count;
-			if (Judge(input, result, scratch, Listable, out var gate))
+			if (DreadCorpusTests.Judge(input, result, scratch, Listable, out var gate))
 			{
 				Faults.Add($"{_case}: {gate}");
 			}
@@ -432,73 +544,6 @@ public class DreadCorpusTests
 			{
 				Gate = gate;
 			}
-		}
-
-		/// <summary>
-		/// Whether <see cref="DreadGate"/> finds a fault no list may hold in <paramref name="result"/>, adding each fault of
-		/// <see cref="DreadCorpusTests.Listable"/> it finds to <paramref name="listable"/>.
-		/// </summary>
-		internal static bool Judge(DreadInput input, DreadResult result, DreadScratch scratch, HashSet<string> listable, out DreadGate gate)
-		{
-			gate = DreadGate.Measure(input, result);
-			var throughFrames = gate.TracesThroughFrames > 0 && DreadFrameOracle.Avoidable(scratch) != false;
-			Note(listable, gate.LabelHits, DreadCorpusTests.LabelHits);
-			Note(listable, gate.LabelsOnMarkers, DreadCorpusTests.LabelsOnMarkers);
-			Note(listable, gate.TracesOnOneLine, DreadCorpusTests.TracesOnOneLine);
-			Note(listable, gate.EndsOffBorder, DreadCorpusTests.EndsOffBorder);
-			return gate.NodeOverlaps + gate.TracesThroughNodes + gate.SlantedSegments + gate.NodesOutsideFrames + gate.ForeignNodesInFrames
-				+ gate.FrameOverlaps + gate.CrowdedFrames + gate.EmptyFramesOffSize > 0 || throughFrames;
-		}
-
-		private static void Note(HashSet<string> listable, int count, string fault)
-		{
-			if (count > 0)
-			{
-				listable.Add(fault);
-			}
-		}
-
-		/// <summary>The first value of the result that is not finite, by its name, or null.</summary>
-		internal static string? NotFinite(DreadResult r)
-		{
-			if (!double.IsFinite(r.Width) || !double.IsFinite(r.Height))
-			{
-				return "the size";
-			}
-
-			for (var v = 0; v < r.NodeCount; v++)
-			{
-				if (!double.IsFinite(r.NodeX[v]) || !double.IsFinite(r.NodeY[v]) || !double.IsFinite(r.NodeWidth[v]) || !double.IsFinite(r.NodeHeight[v]))
-				{
-					return $"node {v}";
-				}
-			}
-
-			for (var g = 0; g < r.GroupCount; g++)
-			{
-				if (r.GroupFramed[g] && (!double.IsFinite(r.GroupLeft[g]) || !double.IsFinite(r.GroupTop[g]) || !double.IsFinite(r.GroupWidth[g]) || !double.IsFinite(r.GroupHeight[g])))
-				{
-					return $"group {g}";
-				}
-			}
-
-			for (var i = 0; i < 2 * r.PointCount; i++)
-			{
-				if (!double.IsFinite(r.Points[i]))
-				{
-					return $"route point {i / 2}";
-				}
-			}
-
-			for (var l = 0; l < r.EdgeCount * DreadInput.LabelSlots; l++)
-			{
-				if (r.LabelPlaced[l] && (!double.IsFinite(r.LabelX[l]) || !double.IsFinite(r.LabelY[l])))
-				{
-					return $"label {l}";
-				}
-			}
-
-			return null;
 		}
 
 		private sealed class Named(GatedDread gated, string name) : ILayoutEngine

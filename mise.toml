@@ -529,6 +529,42 @@ description = "Write the SVG STM draws with layout: dread for each flowchart, st
 env = { STM_DREAD_SVG_DIR = "{{config_root}}/.artifacts/death-rattle-dazzle/svg" }
 run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.DreadCorpusTests.WritesTheSvgsWhenAsked" --output Detailed'
 
+[tasks.death-rattle-dazzle-scores]
+description = "Write the gate and the scores of what STM draws with layout: dread, by size class, for the corpus's flowchart, state, class, ER and requirement cases and the research data set when it is readable, to .artifacts/death-rattle-dazzle/scores.md, for a labelled commit, build or this checkout. --difference writes the difference of two labelled runs instead"
+usage = '''
+arg "[label]" help="The run's name, such as main or before-weekend" default="current"
+flag "--commit <commit>" help="Measure this commit's core, built from git archive under .artifacts/death-rattle-dazzle/builds"
+flag "--build <folder>" help="Measure the SplashTheMusical.dll and SplashTheMusical.Layout.dll of this folder of a build"
+flag "--engine" help="Score the engine's result alone, before DreadRefinement"
+flag "--difference <labels>" help="Two labels, such as before-weekend,main: write .artifacts/death-rattle-dazzle/difference-<a>-against-<b>.md of their runs"
+'''
+run = '''
+if [ -n "${usage_difference:-}" ]; then
+  bash tools/death-rattle-dazzle/measure.sh difference "${usage_difference%%,*}" "${usage_difference#*,}"
+else
+  bash tools/death-rattle-dazzle/measure.sh scores "${usage_label}" --commit "${usage_commit:-}" --build "${usage_build:-}" $([ "${usage_engine:-false}" = "true" ] && echo --engine)
+fi
+'''
+
+[tasks.death-rattle-dazzle-sheet]
+description = "Draw corpus cases or data set ids with layout: dread, by default those of tests/SplashTheMusical.Conformance/Fixtures/death-rattle-dazzle-sheet-cases.txt, and write an HTML page and a PNG per case to .artifacts/death-rattle-dazzle/sheets/<label>. --pair puts two labels' sheets side by side at one scale on one page"
+usage = '''
+arg "[label]" help="The sheet's name, such as main or before-weekend" default="current"
+flag "--cases <cases>" help="Comma-separated corpus cases or data set ids, in place of the fixture's"
+flag "--commit <commit>" help="Draw with this commit's core, built from git archive under .artifacts/death-rattle-dazzle/builds"
+flag "--build <folder>" help="Draw with the SplashTheMusical.dll and SplashTheMusical.Layout.dll of this folder of a build"
+flag "--engine" help="Measure the engine's result alone, before DreadRefinement, for the captions"
+flag "--pair <labels>" help="Two labels, such as before-weekend,main: write .artifacts/death-rattle-dazzle/sheets/<a>-against-<b> from their sheets"
+'''
+run = '''
+test -d tools/oracle/node_modules || npm ci --prefix tools/oracle --no-audit --no-fund
+if [ -n "${usage_pair:-}" ]; then
+  bash tools/death-rattle-dazzle/measure.sh pair "${usage_pair%%,*}" "${usage_pair#*,}"
+else
+  bash tools/death-rattle-dazzle/measure.sh sheet "${usage_label}" --cases "${usage_cases:-}" --commit "${usage_commit:-}" --build "${usage_build:-}" $([ "${usage_engine:-false}" = "true" ] && echo --engine)
+fi
+'''
+
 [tasks.swim-pickwick-triplets]
 description = "Fetch InauguralSwim at the commit of tools/swim/commit.txt and run swim check on src/SplashTheMusical.Layout/PickwickTriplets alone, failing on any problem"
 run = "bash tools/swim/check.sh PickwickTriplets"
