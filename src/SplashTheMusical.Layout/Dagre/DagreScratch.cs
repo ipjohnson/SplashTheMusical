@@ -2,7 +2,7 @@ namespace SplashTheMusical.Layout.Dagre;
 
 /// <summary>
 /// The buffers the dagre port and the layered engine use again from one layout to the next: the graphs a layout makes,
-/// the names of its dummy nodes and the engine's own buffers in <see cref="Engine{T}"/>. A caller that lays out
+/// the names of its dummy nodes and the engine's own buffers in <see cref="Engine"/>. A caller that lays out
 /// many graphs passes one instance to each layout. The graphs of a layout, the result among them, stay valid until the
 /// next layout starts with the same instance or <see cref="Release"/> is called.
 /// </summary>
@@ -113,12 +113,11 @@ internal sealed class DagreScratch
 
 	/// <summary>
 	/// The buffers of the layout engine that keeps its own here, made by <paramref name="create"/> when a layout first
-	/// asks, or null for an instance that keeps nothing. One engine type fills the slot, and another engine gets null
-	/// from it, so that engine lays out with new buffers.
+	/// asks, or null for an instance that keeps nothing. The caller casts the result to its buffer type. One engine type
+	/// fills the slot, and another engine's cast gives null, so that engine lays out with new buffers.
 	/// </summary>
-	public T? Engine<T>(Func<T> create)
-		where T : class, IEngineScratch
-		=> _pooled ? (_engine ??= create()) as T : null;
+	public IEngineScratch? Engine(Func<IEngineScratch> create)
+		=> _pooled ? (_engine ??= create()) : null;
 
 	/// <summary>
 	/// What the instance holds: the node and edge slots of its graphs and the names it keeps. A caller that keeps the

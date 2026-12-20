@@ -15,7 +15,7 @@ namespace SplashTheMusical.Diagrams;
 /// <see cref="DreadResult"/> back. Each node's index is its declared order, each edge's line style is its
 /// <see cref="LayoutEdge.Line"/>, and compaction is 0. Each edge end's marker length is <see cref="LayoutEdge.SourceMarker"/>
 /// or <see cref="LayoutEdge.TargetMarker"/>, so the engine keeps the edge's labels clear of the markers STM draws. A
-/// render keeps the engine's buffers in the slot <see cref="DagreScratch.Engine{T}"/> of the render's pooled
+/// render keeps the engine's buffers in the slot <see cref="DagreScratch.Engine"/> of the render's pooled
 /// scratch, so the <see cref="MermaidBufferPool"/> of a <see cref="Mermaid"/> reuses them.
 /// </para>
 /// <para>
@@ -43,7 +43,7 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 	{
 		ArgumentNullException.ThrowIfNull(graph);
 		cancellationToken.ThrowIfCancellationRequested();
-		var buffers = pool?.Engine(static () => new DreadBuffers()) ?? new DreadBuffers();
+		var buffers = pool?.Engine(static () => new DreadBuffers()) as DreadBuffers ?? new DreadBuffers();
 		var input = Input(graph, out var slots);
 		var check = cancellationToken.CanBeCanceled ? new DreadCheck(cancellationToken.ThrowIfCancellationRequested) : null;
 		var refinement = new DreadRefinement(graph, check);
