@@ -22,6 +22,7 @@ internal static class MockupPresets
 		strong { font-weight: bold }
 		em { font-style: italic }
 		small { font-size: 12px }
+		code { font-family: var(--mono) }
 		a { color: var(--accent); text-decoration: underline }
 		button { flex-direction: row; align-items: center; justify-content: center }
 		hr { border-top: 1px solid var(--border) }

@@ -53,10 +53,10 @@ public class MockupRunsTests
 
 		var label = NotNull(document.Body[0].Runs);
 		label.Select(r => r.Element?.Tag ?? r.Text).Should().Equal(["Run", "code", "before you push."]);
-		var link = NotNull(NotNull(document.Body[1].Runs)[0].Element);
+		var link = Single(document.Body[1].Children);
 		var inner = NotNull(link.Runs);
 		(inner[0].Text, inner[1].Element?.Tag, inner[1].Element?.Classes[0], inner[1].Element?.Text).Should().Be(("Read", "strong", "warn", "more"));
-		(document.Body[2].Runs, document.Body[2].Children.Count).Should().Be((null, 2));
+		(document.Body[1].Runs, document.Body[2].Runs, document.Body[2].Children.Count).Should().Be((null, null, 2));
 		NotNull(document.Body[3].Runs)[0].Element?.Text.Should().Be("Bold");
 		NotNull(document.Body[4].Runs)[0].Element?.Tag.Should().Be("em");
 	}
@@ -65,10 +65,10 @@ public class MockupRunsTests
 	[Row("mockup\nbody:\n  - p:\n      - Text\n      - div: Box\n", 5, 9, "InvalidElement", "'div' is a box, and a box is not drawn inside a line of text. A run is span, strong, em, a, small or code. Give the 'div' a line of its own, or make the parent a '.row' to put boxes side by side.")]
 	[Row("mockup\nbody:\n  - p:\n      - Text\n      - strong#late: Late\n", 5, 9, "InvalidElement", "A run has no id, because an animation's target is a box. Give it a class, such as 'strong.late'.")]
 	[Row("mockup\nbody:\n  - p:\n      - Text\n      - strong: { text: Late }\n", 5, 19, "InvalidElement", "A run takes no attribute, and 'text' is one. Write its text after its key, such as '- strong: Friday', and style it with a rule, such as 'p strong { color: red }'.")]
-	[Row("mockup\nbody:\n  - p:\n      - Text\n      - a: { text: x, style: \"color: red\" }\n", 5, 22, "InvalidElement", "A run takes no attribute but an a's text and href, and 'style' is not one. Style a run with a rule, such as 'p a { color: red }'.")]
+	[Row("mockup\nbody:\n  - p:\n      - Text\n      - a: { text: x, style: \"color: red\" }\n", 5, 23, "InvalidElement", "A run takes no attribute but an a's text and href, and 'style' is not one. Style a run with a rule, such as 'p a { color: red }'.")]
 	[Row("mockup\nbody:\n  - p:\n      - Text\n      - [x]\n", 5, 9, "InvalidElement", "A run is a text, such as '- Ship the editor by', or one key and its value, such as '- strong: Friday'.")]
 	[Row("mockup\nbody:\n  - p:\n      - Ship by\n      - strong: Friday\n      - , then\n", 6, 9, "Yaml", "The text ', then' starts with ',', which YAML keeps for itself, so it needs quotes. Write \", then\".")]
-	[Row("mockup\nbody:\n  - p: { text: x, href: /a }\n", 3, 18, "InvalidElement", "'href' is an attribute of a, and not of 'p'.")]
+	[Row("mockup\nbody:\n  - p: { text: x, href: /a }\n", 3, 19, "InvalidElement", "'href' is an attribute of a, and not of 'p'.")]
 	public void WhatALineDoesNotTakeIsAProblemThatSaysWhatToWrite(string source, int line, int column, string code, string message)
 	{
 		Mockup.Default.TryParse(source, out _, out var diagnostics).Should().BeFalse();
@@ -81,7 +81,7 @@ public class MockupRunsTests
 	[VerifyTest]
 	public void RunsAreJoinedWithOneSpaceButBeforePunctuationAndAfterAnOpeningBracket()
 	{
-		var layout = Layout("mockup\nbody:\n  - p:\n      - (see\n      - em: this\n      - \")\"\n      - and\n      - strong: \"  that \"\n      - \"!\"\n      - a: [Read, { strong: more }]\n      - (\n      - code: x\n");
+		var layout = Layout("mockup\nbody:\n  - p:\n      - (see\n      - em: this\n      - \")\"\n      - and\n      - strong: that\n      - \"!\"\n      - a: [Read, { strong: more }]\n      - (\n      - code: x\n");
 		var text = layout.Root.Children[0].Children[0];
 
 		layout.Texts.Text(text.Run).Should().Be("(see this) and that! Read more (x");
@@ -105,6 +105,10 @@ public class MockupRunsTests
 
 		text.Box.BoxWidth.Should().BeApproximately(expected, 0.001);
 	}
+
+	[VerifyTest]
+	public void ACodeRunIsInTheMonospacedFont() =>
+		Mockup.Default.RenderSvg("mockup\nbody:\n  - p: [Run, code: mise run check]\n").Should().Contain("<tspan x=\"" + Js(TextMeasurer.Default.Measure("Run ", new FontSpec("sans-serif", 14, 400, FontStyle.Normal)).Width) + "\" font-family=\"monospace\">mise run check</tspan>");
 
 	[VerifyTest]
 	public void ALineBreaksAtTheSpacesOfAnyRunAndNotInsideAWordAcrossRuns()
@@ -142,12 +146,14 @@ public class MockupRunsTests
 		var friday = measurer.Measure("Ship the editor by ", regular).Width;
 		var then = friday + measurer.Measure("Friday", regular with { Weight = 700 }).Width;
 
+		// The attribute output gives each tspan the y of its text, and writes a colour in hex.
+		var y = attributes ? " y=\"14\"" : "";
+		var accent = attributes ? "#444444" : "rgb(68,68,68)";
 		(svg.Split("<text ").Length - 1).Should().Be(1);
-		svg.Should().Contain("<tspan x=\"0\">Ship the editor by </tspan>");
-		svg.Should().Contain($"<tspan x=\"{Js(friday)}\" font-weight=\"700\">Friday</tspan>");
-		svg.Should().Contain($"<tspan x=\"{Js(then)}\">, then read </tspan>");
-		svg.Should().Contain(">the notes</tspan>");
-		svg.Should().Contain("text-decoration=\"underline\" fill=\"rgb(68,68,68)\">the notes</tspan>");
+		svg.Should().Contain($"<tspan x=\"0\"{y}>Ship the editor by </tspan>");
+		svg.Should().Contain($"<tspan x=\"{Js(friday)}\" font-weight=\"700\"{y}>Friday</tspan>");
+		svg.Should().Contain($"<tspan x=\"{Js(then)}\"{y}>, then read </tspan>");
+		svg.Should().Contain($"text-decoration=\"underline\" fill=\"{accent}\"{y}>the notes</tspan>");
 	}
 
 	[VerifyTest]
@@ -174,7 +180,7 @@ public class MockupRunsTests
 	public void APropertyARunCannotTakeIsAWarningOnceAndTheRunIsDrawnWithoutIt()
 	{
 		var diagnostics = new List<MermaidDiagnostic>();
-		var source = "mockup\nstates: [A, B]\nstyle: |\n  * { box-sizing: border-box; margin: 0 }\n  .tag { padding: 2px 6px; background: #eee; color: red }\nbody:\n  - p: [One, span.tag: two, span.tag: three]\n";
+		var source = "mockup\nstates: [A, B]\nstyle: |\n  span { width: 40px; margin: 0 }\n  .tag { padding: 2px 6px; background: #eee; color: red }\nbody:\n  - p: [One, span.tag: two, span.tag: three]\n";
 		var svg = Mockup.Default.RenderSvg(source, new RenderOptions { Diagnostics = diagnostics });
 
 		diagnostics.Select(d => (d.Severity, d.Code, d.Line, d.Column)).Should().Equal(

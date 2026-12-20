@@ -80,11 +80,14 @@ public class MockupParserTests
 	[Row("h6")]
 	public void ASemanticTagIsABox(string tag)
 	{
-		var document = Parse($"mockup\nbody:\n  - {tag}.x: Text\n  - {tag}:\n      - p: Child\n");
+		var heading = tag is "h4" or "h5" or "h6";
+		var document = Parse($"mockup\nbody:\n  - {tag}.x: Text\n  - {tag}:\n      - {(heading ? "em" : "p")}: Child\n");
 
 		document.Body[0].Tag.Should().Be(tag);
 		document.Body[0].Text.Should().Be("Text");
-		document.Body[1].Children.Should().HaveCount(1);
+
+		// A heading's list is the runs of its text, and another tag's list of elements is its children.
+		(heading ? NotNull(document.Body[1].Runs).Count : document.Body[1].Children.Count).Should().Be(1);
 	}
 
 	[VerifyTest]
@@ -155,7 +158,7 @@ public class MockupParserTests
 	}
 
 	[VerifyTest]
-	[Row("mockup\nbody:\n  - detials: x\n", 3, 5, "UnknownTag", "'detials' is not a tag. The tags are div, p, h1, h2, h3, h4, h5, h6, button, input, select, textarea, img, icon, hr, table, tr, th, td, header, nav, main, section, aside, footer, article, label, span, a, strong, em, small, ul, ol and li.")]
+	[Row("mockup\nbody:\n  - detials: x\n", 3, 5, "UnknownTag", "'detials' is not a tag. The tags are div, p, h1, h2, h3, h4, h5, h6, button, input, select, textarea, img, icon, hr, table, tr, th, td, header, nav, main, section, aside, footer, article, label, span, a, strong, em, small, code, ul, ol and li.")]
 	[Row("mockup\nbody:\n  - p: x\nfoo: 1\n", 4, 1, "UnknownKey", "'foo' is not a key of a mockup. The keys are body, style, preset, canvas, states, data, components and use.")]
 	[Row("mockup\nbody:\n  - p: { bold: yes }\n", 3, 10, "UnknownAttribute", null)]
 	[Row("mockup\nbody:\n  - p#a: x\n  - p#a: y\n", 4, 6, "DuplicateId", "The id 'a' is used twice. An id names one element, so use a class for several.")]
