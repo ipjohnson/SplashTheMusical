@@ -447,6 +447,7 @@ internal sealed partial class AnimationReader
 					if (CheckPresetOption(root, key, node))
 					{
 						parts.Role = ReadRole(node, "the preset point");
+						parts.RoleNode = node;
 					}
 
 					break;
@@ -513,6 +514,7 @@ internal sealed partial class AnimationReader
 		// A point, or an auto that is a point, such as a journey's, joins the block's highlights.
 		if (parts.Preset is { } auto && auto.Value is { Kind: MermaidValueKind.String, String: "auto" or "point" } && PointHighlights(auto, parts) is { } picked)
 		{
+			parts.PointHighlights = picked.Value.Items.Count;
 			if (parts.Highlights is { } own)
 			{
 				var joined = own with { Value = MermaidValue.FromItems([.. picked.Value.Items, .. own.Value.Items]) };
