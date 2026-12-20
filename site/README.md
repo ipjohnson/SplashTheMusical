@@ -44,7 +44,8 @@ and `scripts/playground.mjs` publishes it and copies its `_framework` folder to 
 folder is missing. The project needs no workload.
 
 `public/playground/worker.js` loads STM in a worker, so a long render does not block the page, and the page stops a
-render that takes over 10 seconds and starts the worker again. `Playground.vue` in the theme is the page.
+render that takes over 10 seconds and starts the worker again. The publish script versions the worker and its .NET
+loader together, and VitePress embeds that worker's URL in `Playground.vue`.
 
 The examples are the files of `theme/examples`, which `theme/playground-examples.js` imports as raw text and names in
 order. Its `examples` are the row of buttons above the editor, and its `presets` are the rows under it that

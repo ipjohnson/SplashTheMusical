@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { isMockupSource } from '../../site/.vitepress/theme/playground-source.js'
+import { versionedPlaygroundAssets } from '../../site/scripts/playground-assets.mjs'
 
 const read = file => JSON.parse(fs.readFileSync(new URL(file, import.meta.url), 'utf8'))
 
@@ -26,4 +27,20 @@ test('Mermaid source that mentions mockup still uses the comparison', () => {
 	assert.equal(isMockupSource('---\ntitle: mockup\n---\nflowchart LR\n  mockup --> diagram'), false)
 	assert.equal(isMockupSource('mockupExample\nbody: []'), false)
 	assert.equal(isMockupSource('%% mockup'), false)
+})
+
+test('the playground worker and loader URLs change with either asset', () => {
+	const worker = fs.readFileSync(new URL('../../site/public/playground/worker.js', import.meta.url), 'utf8')
+	const loader = Buffer.from('boot configuration for build one')
+	const first = versionedPlaygroundAssets(worker, loader)
+	assert.deepEqual(versionedPlaygroundAssets(worker, loader), first)
+	assert.ok(first.workerSource.includes(`import { dotnet } from './${first.loaderName}'`))
+
+	for (const changed of [
+		versionedPlaygroundAssets(worker + '\n// changed', loader),
+		versionedPlaygroundAssets(worker, Buffer.from('boot configuration for build two')),
+	]) {
+		assert.notEqual(changed.workerName, first.workerName)
+		assert.notEqual(changed.loaderName, first.loaderName)
+	}
 })
