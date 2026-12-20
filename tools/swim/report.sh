@@ -67,13 +67,17 @@ status=0
 swim check --config "$config" > "$run/swim.txt" 2>&1 || status=$?
 sed -i.bak -e "s|$repo/||g" "$run/swim.txt" && rm -f "$run/swim.txt.bak"
 
-# A problem is a line `file:line:column: rule: message`. Warnings and blank lines are not problems.
+# A problem is a line `file:line: rule: message`. Warnings and blank lines are not problems.
 grep -v -e ': warning: ' -e '^$' "$run/swim.txt" > "$run/problems.txt" || true
 problems="$(wc -l < "$run/problems.txt" | tr -d ' ')"
 warnings="$(grep -c -e ': warning: ' "$run/swim.txt" || true)"
 
 if [[ $problems -ne 0 || $status -ne 0 ]]; then
 	warn "swim check exited with $status and reported $problems problems and $warnings warnings."
+	if grep -q -e ': csharp: ' "$run/problems.txt"; then
+		say "A \`csharp\` problem means a unit does not compile, and swim checks nothing else until it does."
+		say ""
+	fi
 	say "| Rule | Problems |"
 	say "|---|---:|"
 	awk -F': ' 'NF >= 3 { print $2 } NF < 3 { print "(other)" }' "$run/problems.txt" | sort | uniq -c | sort -rn |
