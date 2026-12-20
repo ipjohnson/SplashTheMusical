@@ -12,7 +12,7 @@ presets `wireframe`, `clean` and `none`, in every look and in both SVG outputs. 
 yet is a problem with the code `NotBuilt`, so a source never draws without it. Of what decision 26 added, the familiar
 CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids. `ul`,
 `ol`, `li`, `code`, the approximated properties and runs of text are not built, and the code still refuses them with
-the problems it gave before. `stm render` reads a file named `.mockup`. `Mermaid.Write` writes a mockup back in
+the problems it gave before. The warnings and limits of [Problems](#problems) are built, apart from `Approximated`. `stm render` reads a file named `.mockup`. `Mermaid.Write` writes a mockup back in
 [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints. The type is marked
 experimental, and its syntax and API may change.
 
@@ -1040,7 +1040,7 @@ A problem has a line, a column, a code and a message that says what to write, as
 plans.mockup:14:7: error: 'float: right' is not supported. A box is a flex container: use flex-direction: row and justify-content.
 plans.mockup:22:9: error: 'detials' is not a tag. The tags are div, p, h1 to h6, header, nav, main, section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, code, button, input, select, textarea, img, icon, hr, table, tr, th and td.
 plans.mockup:9:23: warning: 'box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2)' is drawn without its blur, as 0 4px rgba(0, 0, 0, 0.2).
-plans.mockup:31:11: warning: the text 'Delete version 1' is 148 px wide in a box of 96 px, and is cut.
+plans.mockup:31:11: warning: The text 'Delete version 1' is 148 px wide in a box of 96 px, and is cut. Give its box more room, or the text fewer words.
 ```
 
 - **Errors** refuse the render: YAML the reader refuses, an unknown key, tag, attribute, selector, property or
@@ -1049,7 +1049,17 @@ plans.mockup:31:11: warning: the text 'Delete version 1' is 148 px wide in a box
   component, prop, slot or library.
 - **Warnings** come with the picture, in `RenderOptions.Diagnostics`: a text cut by its box, a box drawn outside the
   canvas, a rule that matches no element, an icon the host does not have, and text with a contrast under 4.5 to 1 on
-  its background.
+  its background. Each is given once for an element, however many states draw it. Their codes are these:
+  - `TextCut`: a text wider or taller than its element's content box, or placed past it, with both sizes in the
+    message. It says whether the box cuts the text or the text runs past it. A text an ellipsis ends, a field's value
+    or placeholder, an img's alt and the lines a textarea does not show are cut too.
+  - `OffCanvas`: a box that reaches past an edge of the canvas, with how far. What is inside it is not reported
+    again, and nor is a box inside one that clips, unless it is positioned.
+  - `UnmatchedRule`: a selector of the source's `style` that matches no element in any state, at the selector. A
+    selector that names the class `dark` matches in the other look, and is not reported.
+  - `LowContrast`: a text whose colour has a contrast under 4.5 to 1 with the backgrounds under it, painted over white
+    in the order of the tree. A placeholder and an alt are drawn dimmed on purpose and are not held to it.
+  - `UnknownIcon`: an icon the host does not have.
 - **The warning `Approximated`** is a property drawn as near as the subset can, from the table of
   [Approximated properties](#approximated-properties): a `box-shadow` drawn without its blur, without its second
   shadow or not at all for `inset`, a `text-shadow` dropped, a gradient drawn as its first colour, a `url()`
@@ -1058,7 +1068,9 @@ plans.mockup:31:11: warning: the text 'Delete version 1' is 148 px wide in a box
   the font smoothing properties dropped, a rule of `:hover`, `:focus`, `:focus-visible`, `:active` or `:visited` that
   matches nothing, and a property a run cannot take. Its message gives the declaration and what was drawn.
 - **Limits** are `ResourceLimits`', with the element count against `MaxElements` after every repeat has run, once
-  for each state the render draws.
+  for each state the render draws. The parse counts the elements too, so a source past the limit is refused before it
+  is laid out. The parse checks `RenderDeadline` and the call's token before each element, the layout before each
+  element of each state, and the drawing before each box and text.
 
 ## What an agent is given
 

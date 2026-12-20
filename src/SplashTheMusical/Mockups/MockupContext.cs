@@ -44,6 +44,9 @@ internal sealed class MockupRenderContext(Checkpoint checkpoint, ITextMeasurer t
 	/// <summary>The host's icons, which an <c>icon</c> names.</summary>
 	public IIconProvider Icons { get; init; } = NoIcons.Instance;
 
+	/// <summary>The limits of the render, whose <see cref="ResourceLimits.MaxElements"/> each state's elements are held to.</summary>
+	public ResourceLimits Limits { get; init; } = ResourceLimits.Default;
+
 	/// <summary>Takes a warning that comes with the picture.</summary>
 	public Action<MermaidDiagnostic> Report { get; init; } = static _ => { };
 

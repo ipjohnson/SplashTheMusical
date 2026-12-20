@@ -115,7 +115,7 @@ internal static class MockupWriter
 	}
 
 	/// <summary><c>tag#id.class.class</c>, with the tag left out of a <c>div</c> that has classes and no id.</summary>
-	private static void WriteKey(StringBuilder output, MockupElement element)
+	internal static void WriteKey(StringBuilder output, MockupElement element)
 	{
 		if (element.Tag != "div" || element.Id is not null || element.Classes.Count == 0)
 		{
