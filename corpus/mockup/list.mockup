@@ -1,0 +1,42 @@
+mockup
+canvas: { width: 420 }
+style: |
+  :root { padding: 12px; gap: 10px }
+  li.big { font-size: 18px }
+  li.done { color: var(--muted) }
+  .plain { list-style: none; padding-left: 0 }
+  .steps { list-style-type: decimal; gap: 4px }
+  .wide { padding-left: 32px }
+  li.row { gap: 6px }
+body:
+  - h4: Release checklist
+  - ul:
+      - li: Write the change log
+      - li: Tag the release, push the tag and wait for the publish job to finish before the announcement
+      - li:
+          - p: Announce it
+          - ul:
+              - li: On the forum
+              - li.done: In the chat
+      - li.big: A larger item
+  - ol.wide:
+      - li: One
+      - li: { text: Not shown, style: "display: none" }
+      - li: Two
+      - li: Three
+      - li: Four
+      - li: Five
+      - li: Six
+      - li: Seven
+      - li: Eight
+      - li: Nine
+      - li: Ten
+      - li: Eleven
+  - ul.steps:
+      - li: A ul numbered by its rule
+      - li.row:
+          - strong: Bold
+          - span: beside a span
+  - ul.plain:
+      - li: An item with no marker
+      - li: { text: A marker of its own, style: "list-style-type: disc" }
