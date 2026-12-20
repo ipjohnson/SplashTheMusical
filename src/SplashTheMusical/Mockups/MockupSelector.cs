@@ -79,6 +79,33 @@ internal sealed class MockupSelector
 {
 	private const string Supported = "A selector is a tag, a .class, an #id, [type=...], [checked], :root, :first-child, :last-child, :nth-child(odd), :nth-child(even) or :not(), joined by a space or '>'.";
 
+	/// <summary>The forms of a selector <see cref="TryParse"/> takes, each with an example. <see cref="MockupReference"/> prints it.</summary>
+	internal static readonly (string Form, string Example)[] Forms = BuildForms();
+
+	private static (string Form, string Example)[] BuildForms() =>
+	[
+		("A tag, a .class and an #id, and any compound of them", "td  .card  #main  button.primary"),
+		("A descendant, and a child with '>'", ".board .card  .toolbar > button"),
+		("A list of selectors, separated by commas", ".card, .panel"),
+		(":root, the canvas, which carries the class of the state", ":root.state-empty .note"),
+		(":first-child, :last-child, :nth-child(odd) and :nth-child(even)", "tr:nth-child(even) td"),
+		(":not() of one compound selector", ".item:not(.selected)"),
+		($"An input's {AttributeSelectors("and")}", "input[type=checkbox][checked]"),
+	];
+
+	/// <summary><c>[type=text], [type=checkbox], [type=radio] and [checked]</c>, joined by <paramref name="conjunction"/>.</summary>
+	private static string AttributeSelectors(string conjunction)
+	{
+		var forms = new string[MockupElement.InputTypes.Length + 1];
+		for (var i = 0; i < MockupElement.InputTypes.Length; i++)
+		{
+			forms[i] = $"[type={MockupElement.InputTypes[i]}]";
+		}
+
+		forms[^1] = "[checked]";
+		return MockupProblems.List(forms, conjunction);
+	}
+
 	public List<MockupCompound> Compounds { get; } = [];
 
 	/// <summary>The ids, then the classes and pseudo-classes, then the tags, each in eight bits.</summary>
@@ -318,13 +345,13 @@ internal sealed class MockupSelector
 			return true;
 		}
 
-		if (name is "type" && value is "text" or "checkbox" or "radio")
+		if (name is "type" && Array.IndexOf(MockupElement.InputTypes, value.ToString()) >= 0)
 		{
 			compound.Attributes.Add(("type", value.ToString()));
 			return true;
 		}
 
-		error = $"'[{inner}]' is not supported. An attribute selector is [type=text], [type=checkbox], [type=radio] or [checked].";
+		error = $"'[{inner}]' is not supported. An attribute selector is {AttributeSelectors("or")}.";
 		return false;
 	}
 

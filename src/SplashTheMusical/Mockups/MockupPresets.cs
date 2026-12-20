@@ -130,6 +130,23 @@ internal static class MockupPresets
 		.badge.info { background: var(--info); color: var(--on-accent) }
 		""";
 
+	/// <summary>
+	/// The classes <c>wireframe</c> and <c>clean</c> each give, in groups, with what each group is. <see cref="MockupReference"/>
+	/// prints it.
+	/// </summary>
+	internal static readonly (string[] Classes, string Are)[] ClassGroups = BuildClassGroups();
+
+	private static (string[] Classes, string Are)[] BuildClassGroups() =>
+	[
+		(["row", "grow", "spacer"], "A row with a gap and its items centred, a box that takes the free space, and an empty one"),
+		(["window", "panel", "card", "dialog"], "Surfaces with a border or a shadow"),
+		(["overlay"], "A dimmed layer over the whole canvas, which centres what it holds, such as a .dialog"),
+		(["toolbar", "sidebar", "tabs", "tab", "list", "item"], "Navigation and lists. A .toolbar, a .tabs and an .item are rows"),
+		(["chip", "badge", "avatar"], "Small parts"),
+		(["selected", "disabled", "primary", "danger", "muted"], "States of a part"),
+		(["ok", "warn", "fail", "info"], "The colours of the four roles. On a .badge, its fill"),
+	];
+
 	private static readonly string[] AllNames = BuildAllNames();
 
 	private static string[] BuildAllNames() => [Default, Clean, "none"];
@@ -182,6 +199,18 @@ internal static class MockupPresets
 	];
 
 	public static ReadOnlySpan<string> Names => AllNames;
+
+	/// <summary>The custom properties every preset gives the canvas, in the order of its palette.</summary>
+	public static string[] VariableNames()
+	{
+		var names = new string[Greys.Length];
+		for (var i = 0; i < names.Length; i++)
+		{
+			names[i] = Greys[i].Name;
+		}
+
+		return names;
+	}
 
 	public static bool Has(string name) => Array.IndexOf(AllNames, name) >= 0;
 

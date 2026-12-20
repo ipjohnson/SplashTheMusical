@@ -27,13 +27,13 @@ internal static class MockupProblems
 	public static MermaidDiagnostic Warning(string code, string message, int line, int column) =>
 		new(DiagnosticSeverity.Warning, message, line, column) { Code = code };
 
-	/// <summary><c>a, b and c</c>.</summary>
-	public static string List(ReadOnlySpan<string> names)
+	/// <summary><c>a, b and c</c>, or with <paramref name="conjunction"/> <c>or</c>, <c>a, b or c</c>.</summary>
+	public static string List(ReadOnlySpan<string> names, string conjunction = "and")
 	{
 		var builder = new System.Text.StringBuilder();
 		for (var i = 0; i < names.Length; i++)
 		{
-			builder.Append(i == 0 ? "" : i == names.Length - 1 ? " and " : ", ").Append(names[i]);
+			builder.Append(i == 0 ? "" : i == names.Length - 1 ? $" {conjunction} " : ", ").Append(names[i]);
 		}
 
 		return builder.ToString();

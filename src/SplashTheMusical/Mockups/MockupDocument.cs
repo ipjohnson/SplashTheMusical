@@ -82,6 +82,11 @@ internal sealed class MockupElement
 	/// <summary>The text a control shows dimmed when it has no value.</summary>
 	public string? Placeholder { get; set; }
 
+	/// <summary>The values of an input's <c>type</c>, which the selector <c>[type=...]</c> takes too.</summary>
+	public static readonly string[] InputTypes = BuildInputTypes();
+
+	private static string[] BuildInputTypes() => ["text", "checkbox", "radio"];
+
 	/// <summary>An input's <c>type</c> as written: <c>text</c>, <c>checkbox</c> or <c>radio</c>, or <c>null</c> for <c>text</c>.</summary>
 	public string? Type { get; set; }
 
