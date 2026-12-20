@@ -1649,7 +1649,7 @@ internal sealed class AnimationScope
 			var names = new List<string>();
 			foreach (var element in _elements)
 			{
-				if (element.SourceId is { } exact && _exact?.Contains(exact) == true)
+				if (element.SourceId is { } exact && _exact is not null && _exact.Contains(exact))
 				{
 					continue;
 				}
@@ -1680,7 +1680,7 @@ internal sealed class AnimationScope
 			var names = new List<string>(_bySourceId.Count);
 			foreach (var (id, element) in _bySourceId)
 			{
-				if (!Screen || (WhereOf(element) is null && _exact?.Contains(id) != true))
+				if (!Screen || (WhereOf(element) is null && (_exact is null || !_exact.Contains(id))))
 				{
 					names.Add(id);
 				}
