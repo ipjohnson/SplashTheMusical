@@ -6,12 +6,17 @@ using SplashTheMusical.Themes;
 namespace SplashTheMusical.Mockups;
 
 /// <summary>One drawing of the canvas: its boxes and texts in one state, and how far right of the first it is drawn.</summary>
-internal sealed record MockupFrame(MockupNode Root, MockupTexts Texts, MockupState? State, double X);
+internal sealed record MockupFrame(MockupNode Root, MockupTexts Texts, MockupState? State, double X)
+{
+	/// <summary>What the animation ids of the frame's boxes start with, as <see cref="MockupDocument.PrefixOf"/> gives it.</summary>
+	public string Prefix { get; init; } = "";
+}
 
 /// <summary>
-/// A laid out mockup: one frame for the state the render names or for a source without states, and else a frame for
-/// each state, side by side with its name under it. Every frame has the same canvas. The front matter's title is over
-/// the frames, in a band of <see cref="MockupLayoutStep.TitleHeight"/> above the viewBox's 0.
+/// A laid out mockup: one frame for the state the render names or for a source without states, a frame for each state
+/// an animation the render plays shows, drawn over each other, and else a frame for each state, side by side with its
+/// name under it. Every frame has the same canvas. The front matter's title is over the frames, in a band of
+/// <see cref="MockupLayoutStep.TitleHeight"/> above the viewBox's 0.
 /// </summary>
 internal sealed class MockupLayout(List<MockupFrame> frames, double canvasWidth, double canvasHeight, double width, double height) : DiagramLayout(width, height)
 {
@@ -26,8 +31,14 @@ internal sealed class MockupLayout(List<MockupFrame> frames, double canvasWidth,
 
 	public MockupNode Root => Frames[0].Root;
 
+	/// <summary>Whether the frames are the states an animation shows, drawn over each other without their names.</summary>
+	public bool Stacked { get; init; }
+
+	/// <summary>Of <see cref="Stacked"/> frames, the one the animation shows at its end, which a still output draws alone.</summary>
+	public MockupFrame? Final { get; init; }
+
 	/// <summary>
-	/// The box of each element of the first frame by its animation id, in the root's coordinates, which an animation's
+	/// The box of each element of every frame by its animation id, in the root's coordinates, which an animation's
 	/// callouts and close focus read, or <c>null</c> until one reads it.
 	/// </summary>
 	public Dictionary<string, Rendering.Shapes.ShapeBounds>? Places { get; set; }
@@ -60,6 +71,9 @@ internal static class MockupLayoutStep
 					0));
 		}
 
+		// An animation the render plays shows its states over each other, unless the render names one.
+		var stacked = chosen is null && context.Shown is { Count: > 0 } && document.States.Count > 0;
+
 		// Every state is laid out, also for a render of one, because the canvas is as tall as the tallest of them.
 		var cascade = new MockupCascade(document, context.Report);
 		var all = new List<MockupFrame>();
@@ -87,12 +101,17 @@ internal static class MockupLayoutStep
 				continue;
 			}
 
+			if (stacked && (frame.State is null || !context.Shown!.Contains(frame.State.Name)))
+			{
+				continue;
+			}
+
 			if (frame.Root.Box.BoxHeight != canvasHeight)
 			{
 				PwtLayout.Run(frame.Root.Box, document.CanvasWidth, canvasHeight, true, frame.Texts);
 			}
 
-			frames.Add(frame with { X = frames.Count * (document.CanvasWidth + FrameGap) });
+			frames.Add(frame with { X = stacked ? 0 : frames.Count * (document.CanvasWidth + FrameGap) });
 		}
 
 		foreach (var (declaration, tag) in cascade.RunApproximations)
@@ -106,14 +125,17 @@ internal static class MockupLayoutStep
 		}
 
 		context.Checkpoint.Check();
-		var width = (frames.Count * document.CanvasWidth) + ((frames.Count - 1) * FrameGap);
-		var height = canvasHeight + (frames.Count > 1 ? LabelHeight : 0);
+		var row = stacked ? 1 : frames.Count;
+		var width = (row * document.CanvasWidth) + ((row - 1) * FrameGap);
+		var height = canvasHeight + (row > 1 ? LabelHeight : 0);
 		var title = string.IsNullOrWhiteSpace(document.Title) ? null : document.Title.Trim();
 		var top = title is null ? 0 : TitleHeight;
 		var layout = new MockupLayout(frames, document.CanvasWidth, canvasHeight, width, height + top)
 		{
 			ViewBox = new SvgViewBox(0, -top, width, height + top),
 			Title = title,
+			Stacked = stacked,
+			Final = stacked ? frames.Find(f => f.State?.Name == context.Final) ?? frames[0] : null,
 		};
 		MockupWarnings.Report(layout, cascade, context);
 		return layout;
@@ -131,7 +153,7 @@ internal static class MockupLayoutStep
 		Build(root, texts, context, ref elements);
 		CheckTables(root);
 		PwtLayout.Run(root.Box, document.CanvasWidth, document.CanvasHeight ?? 0, document.CanvasHeight is not null, texts);
-		return new MockupFrame(root, texts, state, 0);
+		return new MockupFrame(root, texts, state, 0) { Prefix = document.PrefixOf(state) };
 	}
 
 	/// <summary>Whether the look is a dark one: the theme says so with <c>darkMode</c>, or its background is dark.</summary>

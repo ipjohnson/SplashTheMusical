@@ -56,6 +56,24 @@ public abstract class DiagramModuleBase : IDiagramModule, IDiagramStyleRules
 	/// </summary>
 	internal virtual IReadOnlyList<string>? FlowPath(MermaidDocument document, AnimationScope scope) => null;
 
+	/// <summary>
+	/// Whether the module's layout reads <see cref="DiagramRenderContext.Played"/>, as a mockup draws the states the
+	/// animation shows. Other modules lay a diagram out the same whether it plays or not.
+	/// </summary>
+	internal virtual bool LaysOutPlayed => false;
+
+	/// <summary>
+	/// Whether the layered render of <paramref name="animation"/> draws more than the still attribute output, which then
+	/// takes a render of its own, as a mockup's layers draw each state the animation shows and the still only the last.
+	/// </summary>
+	internal virtual bool LayersDrawMore(MermaidDocument document, DiagramAnimation animation) => false;
+
+	/// <summary>
+	/// <paramref name="lowered"/>, with its states lowered to <paramref name="states"/>, lowered further to what the
+	/// players draw of the module's own animation, such as a mockup's frames.
+	/// </summary>
+	internal virtual DiagramAnimation LowerPlayed(MermaidDocument document, DiagramAnimation lowered, AnimationStates? states) => lowered;
+
 	/// <summary>What the stylesheet output needs of <paramref name="element"/>, as <paramref name="layout"/> draws it.</summary>
 	internal virtual AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => new(null, null, null, 0);
 

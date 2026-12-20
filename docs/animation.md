@@ -554,6 +554,11 @@ animation:
 | `fill` | `{ at, value }`, or a list of them. `value` is `6/8`, filled slots and slots from 1 to 64, or `6`, of the meter's slots or of 8 |
 | `clear` | Targets, as `show` takes them |
 
+A step's key `state`, such as `state: Dialog`, is a mockup's action, which
+[docs/mockup.md](mockup.md#animation) designs. It names one of the mockup's `states` and crossfades the screen to it.
+It is not one of the state actions `mark`, `badge`, `count` and `fill`, which set how a target stands, and another
+type's step that names it is `PropertyNotApplicable`.
+
 A state holds from just after its step's begin, so the frame at the end of the step before shows the state before it.
 The roles are drawn as follows:
 

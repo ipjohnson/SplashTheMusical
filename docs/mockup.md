@@ -9,10 +9,9 @@ A prototype of the first part is built, and the rest is not. `Mockup.Default` re
 `textarea`, `img`, `icon`, `hr`, `table`, `tr`, `th` and `td` with flex layout, table layout, positioned boxes, text
 and paint, in the presets `wireframe`, `clean` and `none`, in every look and in both SVG outputs. An element's `in` and
 `RenderOptions.State` are built. Of [Animation](#animation), the targets, the actions `show`, `hide`, `highlight`,
-`focus`, `callout`, `badge`, `mark` and `clear`, the presets `build`, `point` and `tour` of a source's boxes, and the
-time a step takes to read are built, in both outputs. The action `state`, a tour of the states, `walk`, `type` and
-`press` are not. A part of this design that is not built
-yet is a problem with the code `NotBuilt`, so a source never draws without it. Of what decision 26 added, the familiar
+`focus`, `callout`, `badge`, `mark`, `clear` and `state`, the presets `build`, `point` and `tour`, and the time a
+step takes to read are built, in both outputs. `walk`, `type` and `press` are not. A part of this design that is not
+built yet is a problem with the code `NotBuilt`, so a source never draws without it. Of what decision 26 added, the familiar
 CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids. The
 [approximated properties](#approximated-properties) are built too, with `transform`'s `translate()` and a shadow's
 spread. `code` and runs of text are not built, and the code still refuses them with the problems it gave before. The
@@ -807,6 +806,17 @@ keeps the state of the step before it, and the first step starts in the default 
 - **A render that does not play draws no step.** With `AnimationOptions.Enabled` false, the render draws what a
   source without the block draws: the state `RenderOptions.State` names, or every state in a row. It does not draw
   the animation's final state, as a Mermaid type does.
+- **A render that plays draws the states it shows over each other.** Without `RenderOptions.State`, the stylesheet
+  output and the layers draw the default state and each state a step names, each at the canvas's place and without
+  its name. The still attribute output draws only the state the animation ends in, as it draws the final state of a
+  state action. A render that names a state draws that state alone.
+- **The frame of a state is a layer.** The canvas's own drawing in the state `Dialog` has the animation id
+  `state:dialog`, `state:` and the state's class without `state-`, and the manifest names it `Dialog`. A box of a
+  state other than the default has the frame's id and `/` before its own, such as `state:dialog/confirm` or
+  `state:dialog/button@3.2`. A box of the default state keeps its own id. A step's `state` gives the two frames
+  `opacity` tracks, and the renderer and the players multiply a frame's opacity into the opacity of each box of its
+  state and of each overlay on one, because a player does not nest one layer in another. The crossfade takes
+  0.3 s, or the step when it is shorter, as [Pace](#pace) times the state after a press.
 
 **The actions a mockup takes** are `state`, `show`, `hide`, `highlight`, `focus`, `callout`, `badge`, `mark`,
 `clear`, `type` and `press`. An action that needs a link, such as `travel` and `flow`, is `PropertyNotApplicable`.
@@ -839,17 +849,18 @@ inside it is a layer and a group of its own. A `show` or a `hide` of a box takes
 `hide` of the block names itself, so `show: profile` fades the form in with its fields, and a later `show: Save` still
 shows the button in its own step. A focus lights a box with every box inside it.
 
-A target is found in the step's state. Until the action `state` is built, every step is in the default state, the first
-of `states`. One that its `in` keeps out of that state is `UnknownTarget`, with the
-states that draw it in the message. One that a rule hides there is known only at the render, where the host's
-presets are, so its action draws nothing and is a warning with the picture.
+A target is found in the step's state, which is the default state, the first of `states`, until a step names another.
+One that its `in` keeps out of that state is `UnknownTarget`, with the states that draw it in the message. One that a
+rule hides there is known only at the render, where the host's presets are, so its action draws nothing and is the
+warning `HiddenTarget` with the picture. A track the block writes itself names a box of another state by its whole
+id, as `stm animate --expand` writes it.
 
 **The presets.**
 
 | Preset | On a mockup |
 |---|---|
 | `walk` | The screen filled in by a person, as [A walk](#a-walk) gives |
-| `tour` | One step for each state, in the order of `states`, with the state's name as the caption. On a source with one state, one step for each child of the canvas, with a `focus` on it. With `only`, one step for each box it names, in document order |
+| `tour` | One step for each state, in the order of `states`, with the state's name as the caption. Each step takes the time to read its state's text. On a source with one state, one step for each child of the canvas, with a `focus` on it. With `only`, one step for each box it names in the default state, in document order |
 | `build` | Starts empty and shows each child of the canvas in order, then each of their children in order, each with what it holds |
 | `point` | A standing highlight on what `only` names |
 | `auto` | `walk` when the walk would type at least one value, and otherwise `tour`. Until `walk` is built, `tour` |
@@ -1266,8 +1277,8 @@ plans.mockup:31:11: warning TextCut: The text 'Delete version 1' is 148 px wide 
   inside a line of runs, an id used twice, a prop that is missing, and a name that names no state, set, field,
   component, prop, slot or library.
 - **Warnings** come with the picture, in `RenderOptions.Diagnostics`: a text cut by its box, a box drawn outside the
-  canvas, a rule that matches no element, an icon the host does not have, and text with a contrast under 4.5 to 1 on
-  its background. Each is given once for an element, however many states draw it. Their codes are these:
+  canvas, a rule that matches no element, an icon the host does not have, text with a contrast under 4.5 to 1 on its
+  background, and a box an animation names that a rule hides. Each is given once for an element, however many states draw it. Their codes are these:
   - `TextCut`: a text wider or taller than its element's content box, or placed past it, with both sizes in the
     message. It says whether the box cuts the text or the text runs past it. A text an ellipsis ends, a field's value
     or placeholder, an img's alt and the lines a textarea does not show are cut too.
@@ -1278,6 +1289,8 @@ plans.mockup:31:11: warning TextCut: The text 'Delete version 1' is 148 px wide 
   - `LowContrast`: a text whose colour has a contrast under 4.5 to 1 with the backgrounds under it, painted over white
     in the order of the tree. A placeholder and an alt are drawn dimmed on purpose and are not held to it.
   - `UnknownIcon`: an icon the host does not have.
+  - `HiddenTarget`: a box an animation names that a rule hides in the step's state, so its action draws nothing. A
+    box inside a box the animation names is not reported.
 - **The warning `Approximated`** is a property drawn as near as the subset can, from the table of
   [Approximated properties](#approximated-properties): a `box-shadow` drawn without its blur, without its second
   shadow or not at all for `inset`, a `text-shadow` dropped, a gradient drawn as its first colour, a `url()`

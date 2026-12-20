@@ -24,7 +24,7 @@ internal sealed partial class AnimationReader
 		"trace",
 	];
 
-	private static readonly string[] StepKeys = [.. ActionNames, "label", "duration"];
+	private static readonly string[] StepKeys = [.. ActionNames, "label", "duration", "state"];
 	private static readonly string[] NoteActionKeys = BuildNoteActionKeys();
 	private static string[] BuildNoteActionKeys() => ["span", "text", "as"];
 	private static readonly string[] BadgeActionKeys = BuildBadgeActionKeys();
@@ -55,6 +55,9 @@ internal sealed partial class AnimationReader
 	private static string[] BuildMoveKeys() => ["cards", "to"];
 	private static readonly string[] SetActionKeys = BuildSetActionKeys();
 	private static string[] BuildSetActionKeys() => ["bar", "value"];
+	/// <summary>How long a screen's state takes to fade into the next, or the step when it is shorter.</summary>
+	private static readonly TimeSpan StateFade = TimeSpan.FromSeconds(0.3);
+
 	/// <summary>The time a screen's step takes to read for each word of its targets' text, about 240 words a minute.</summary>
 	private static readonly TimeSpan ReadingPerWord = TimeSpan.FromSeconds(0.25);
 
@@ -345,7 +348,7 @@ internal sealed partial class AnimationReader
 		var shared = all.Count;
 		if (ending.Steps is { } own)
 		{
-			all.AddRange(ReadSteps(own));
+			all.AddRange(ReadSteps(own, StateAfter(all)));
 		}
 
 		return Generate(all, shared);
@@ -795,6 +798,14 @@ internal sealed partial class AnimationReader
 				}
 
 				break;
+			case "tour" when _screenStates.Count > 1 && only is null:
+				// A screen with several states shows each in turn, and each step is captioned with its state's name.
+				for (var state = 0; state < _screenStates.Count; state++)
+				{
+					steps.Add(new StepDraft(node, null, null, [], state));
+				}
+
+				break;
 			case "tour" when _scope.Screen && only is not null:
 				// A screen's tour with only focuses each box it names, in document order.
 				foreach (var element in Keeping(_scope.Elements))
@@ -863,7 +874,7 @@ internal sealed partial class AnimationReader
 		}
 
 		// The last step's focus ends with it, so the final state is the whole diagram undimmed.
-		if (kind == "tour" && steps.Count > 0)
+		if (kind == "tour" && steps.Count > 0 && steps[^1].Actions.Count > 0)
 		{
 			steps[^1].Actions[0].State!.EndsWithStep = true;
 		}
@@ -1634,7 +1645,8 @@ internal sealed partial class AnimationReader
 		return null;
 	}
 
-	private List<StepDraft> ReadSteps(Node list)
+	/// <param name="screen">The state of a screen the steps start in, the state after the steps before them.</param>
+	private List<StepDraft> ReadSteps(Node list, int screen = 0)
 	{
 		var steps = new List<StepDraft>();
 		if (list.Value.Kind != MermaidValueKind.Sequence)
@@ -1657,8 +1669,31 @@ internal sealed partial class AnimationReader
 			string? label = null;
 			var actions = new List<ActionDraft>();
 			var acts = false;
+
+			// A screen's step finds its targets in its state, which its state key names wherever the key stands.
+			int? named = null;
 			foreach (var (key, node) in Entries(item))
 			{
+				if (key == "state")
+				{
+					named = ReadScreenState(node);
+					acts |= named is not null;
+				}
+			}
+
+			screen = named ?? screen;
+			if (_screenStates.Count > 0)
+			{
+				_scope = _screenStates[screen].Scope;
+			}
+
+			foreach (var (key, node) in Entries(item))
+			{
+				if (key == "state")
+				{
+					continue;
+				}
+
 				var action = Array.IndexOf(ActionNames, key);
 				if (action >= 0)
 				{
@@ -1782,16 +1817,104 @@ internal sealed partial class AnimationReader
 				}
 			}
 
+			if (_screenStates.Count > 0)
+			{
+				if (screen > 0)
+				{
+					NameExactly(actions);
+				}
+
+				_scope = _screenStates[0].Scope;
+			}
+
 			if (!acts)
 			{
 				Report(AnimationProblemCode.InvalidValue, item, $"the step does nothing: write {ActionList} and its targets");
 				continue;
 			}
 
-			steps.Add(new StepDraft(item, duration, label, actions));
+			steps.Add(new StepDraft(item, duration, label, actions, named));
 		}
 
 		return steps;
+	}
+
+	/// <summary>
+	/// The index of the state of <c>states</c> a screen's step names with <c>state</c>, or <c>null</c> after reporting why
+	/// it names none.
+	/// </summary>
+	private int? ReadScreenState(Node node)
+	{
+		if (!_scope.Screen)
+		{
+			Report(AnimationProblemCode.PropertyNotApplicable, node, $"state names one of a mockup's states, and a {_scope.TypeName} has none: write {ActionList}", onKey: true);
+			return null;
+		}
+
+		var names = new List<string>(_screenStates.Count);
+		foreach (var screen in _screenStates)
+		{
+			names.Add(screen.Name);
+		}
+
+		if (Scalar(node.Value) is not { } name)
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"{Describe(node.Value)} is not a state: write the name of one of the {_scope.TypeName}'s states, as state: {(names.Count > 0 ? names[0] : "Dialog")}");
+			return null;
+		}
+
+		var index = names.IndexOf(name.Trim());
+		if (index >= 0)
+		{
+			return index;
+		}
+
+		Report(
+			AnimationProblemCode.UnknownTarget,
+			node,
+			names.Count == 0
+				? $"'{name}' is not a state: the {_scope.TypeName} has none. List its states in the key states, as states: [List, Dialog]"
+				: $"'{name}' is not a state of the {_scope.TypeName}: write {Joined(names, "or")}",
+			Suggestions.Closest(name, names));
+		return null;
+	}
+
+	/// <summary>
+	/// Names each target of <paramref name="actions"/>, which a step of a state other than the default found in that
+	/// state, by the animation ids of its elements, which the tracks it expands to are read by in the default state.
+	/// </summary>
+	private static void NameExactly(List<ActionDraft> actions)
+	{
+		foreach (var action in actions)
+		{
+			var exact = new List<TargetDraft>(action.Targets.Count);
+			foreach (var target in action.Targets)
+			{
+				foreach (var element in target.Elements)
+				{
+					var id = element.Element.Id;
+					if (!exact.Exists(t => t.Target == id))
+					{
+						exact.Add(new TargetDraft(id, [element with { SourceId = id }]));
+					}
+				}
+			}
+
+			action.Targets.Clear();
+			action.Targets.AddRange(exact);
+		}
+	}
+
+	/// <summary>The state of a screen after <paramref name="steps"/>, which start in the default state.</summary>
+	private static int StateAfter(List<StepDraft> steps)
+	{
+		var state = 0;
+		foreach (var step in steps)
+		{
+			state = step.State ?? state;
+		}
+
+		return state;
 	}
 
 	/// <summary>
@@ -3179,6 +3302,15 @@ internal sealed partial class AnimationReader
 			}
 		}
 
+		// A step that names a state shows the whole state.
+		if (step.State is { } named && _screenStates.Count > 0)
+		{
+			foreach (var element in _screenStates[named].Scope.Elements)
+			{
+				Read(element);
+			}
+		}
+
 		var time = TimeSpan.FromTicks(ReadingPerWord.Ticks * words);
 		return time < ReadingLeast ? ReadingLeast : time > ReadingMost ? ReadingMost : time;
 
@@ -3194,6 +3326,45 @@ internal sealed partial class AnimationReader
 			}
 
 			return count;
+		}
+	}
+
+	/// <summary>
+	/// Adds to <paramref name="builders"/> the opacity of the frame of each state a screen's <paramref name="steps"/>
+	/// change: a step that names a state other than the one before fades its frame in from the step's begin over
+	/// <see cref="StateFade"/>, or the step when it is shorter, and the frame of the state before out. The renderer and
+	/// the players give each box of a state its frame's opacity, as docs/mockup.md says.
+	/// </summary>
+	private void Crossfade(List<StepDraft> steps, TimeSpan[] begins, TimeSpan[] durations, List<TrackBuilder> builders)
+	{
+		var frames = new TrackBuilder?[_screenStates.Count];
+		var state = 0;
+		for (var i = 0; i < steps.Count; i++)
+		{
+			if (steps[i].State is not { } next || next == state)
+			{
+				continue;
+			}
+
+			var begin = begins[i];
+			var end = Add(begin, Min(StateFade, durations[i]));
+			foreach (var (fading, from) in (ReadOnlySpan<(int, double)>)[(state, 1), (next, 0)])
+			{
+				var frame = _screenStates[fading].Frame.Element;
+				var builder = frames[fading] ??= new TrackBuilder(frame.Id, AnimationProperty.Opacity, steps[i].Node, [frame]);
+				builder.Key(begin, MermaidValue.FromNumber(from), null);
+				builder.Key(end, MermaidValue.FromNumber(1 - from), "linear");
+			}
+
+			state = next;
+		}
+
+		foreach (var frame in frames)
+		{
+			if (frame is not null)
+			{
+				builders.Add(frame);
+			}
 		}
 	}
 
@@ -3787,6 +3958,11 @@ internal sealed partial class AnimationReader
 			}
 
 			marks.Add(Mark(step, i + 1, Add(begin, duration)));
+		}
+
+		if (_screenStates.Count > 1)
+		{
+			Crossfade(steps, begins, durations, builders);
 		}
 
 		var generated = new List<GeneratedTrack>();
@@ -4657,7 +4833,7 @@ internal sealed partial class AnimationReader
 	}
 
 	/// <summary>
-	/// The label of a step without one: the text at the end of the first route of its actions, or else the label of the
+	/// The label of a step without one: the name of the state a screen's step names, or the text at the end of the first route of its actions, or else the label of the
 	/// first target of its first action, and "Step n" for <c>hide</c>, <c>flow</c>, <c>clear</c> and <c>focus: all</c>.
 	/// A <c>callout</c>, a <c>group</c> or a <c>because</c> gives its text or label, and a <c>because</c> without one
 	/// "cause → effect". An edge or a message without a label, and the route of a <c>cascade</c> or a <c>retry</c>, is
@@ -4666,6 +4842,11 @@ internal sealed partial class AnimationReader
 	/// </summary>
 	private string DefaultLabel(StepDraft step, int number)
 	{
+		if (step.State is { } state && _screenStates.Count > 0)
+		{
+			return _screenStates[state].Name;
+		}
+
 		foreach (var action in step.Actions)
 		{
 			foreach (var routed in action.Targets)
@@ -4910,7 +5091,8 @@ internal sealed partial class AnimationReader
 		public int PointHighlights { get; set; }
 	}
 
-	private sealed record StepDraft(Node Node, TimeSpan? Duration, string? Label, List<ActionDraft> Actions);
+	/// <param name="State">The index of the state a screen's step names with <c>state</c>, or <c>null</c> when it keeps the state before it.</param>
+	private sealed record StepDraft(Node Node, TimeSpan? Duration, string? Label, List<ActionDraft> Actions, int? State = null);
 
 	/// <summary>
 	/// An action of a step, with at least one target, the state a <c>mark</c>, <c>badge</c>, <c>count</c> or <c>fill</c>

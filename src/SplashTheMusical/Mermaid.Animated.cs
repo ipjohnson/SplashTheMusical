@@ -37,12 +37,14 @@ public sealed partial class Mermaid
 			return new RenderedSvg(RenderSvg(document, options, limits, checkpoint), null);
 		}
 
-		// The layered render is the still attribute output without compact output, which draws every state and every
-		// message overlay. When the options ask for that output and the animation has neither, it is also the SVG, so
-		// one render gives both. The edge animations of mermaid.js's own syntax add neither.
+		// The layered render is the still attribute output without compact output, which draws every state, every
+		// message overlay and every state of a mockup the animation shows. When the options ask for that output and the
+		// animation has none of them, it is also the SVG, so one render gives both. The edge animations of mermaid.js's
+		// own syntax add none.
 		var shared = (options?.Output ?? _options.Output).PresentationAttributes
 			&& !LookFor(options).Options.CompactOutput
-			&& (model is null || (!AnimationStates.HasStates(model) && !AnimationMessages.HasMessages(model)));
+			&& (model is null || (!AnimationStates.HasStates(model) && !AnimationMessages.HasMessages(model)
+				&& !(ModuleFor(document) is DiagramModuleBase drawn && drawn.LayersDrawMore(document, model))));
 		var svg = shared ? null : RenderSvg(document, options, limits, checkpoint);
 		var layerOptions = options;
 		if (!shared && options is { Diagnostics: not null })

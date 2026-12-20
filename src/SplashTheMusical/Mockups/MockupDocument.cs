@@ -24,12 +24,22 @@ internal sealed class MockupDocument : MermaidDocument
 	public double CanvasWidth { get; set; } = DefaultCanvasWidth;
 
 	public double? CanvasHeight { get; set; }
+
+	/// <summary>
+	/// What the animation id of a box of <paramref name="state"/> starts with: nothing in the default state, and else its
+	/// frame's id and <c>/</c>, such as <c>state:dialog/confirm</c>. Neither an id nor a tag holds a <c>/</c>.
+	/// </summary>
+	public string PrefixOf(MockupState? state) =>
+		state is null || States.Count == 0 || States[0].Equals(state) ? "" : state.FrameId + "/";
 }
 
 /// <summary>A state of the screen: its name as written, and the class the canvas has in it, <c>state-</c> and <see cref="Slug"/>.</summary>
 internal sealed record MockupState(string Name, string Slug)
 {
 	public string Class => "state-" + Slug;
+
+	/// <summary>The animation id of the state's frame, its canvas's own drawing, such as <c>state:dialog</c>.</summary>
+	public string FrameId => "state:" + Slug;
 
 	/// <summary>The name in lower case with each run of characters that are not letters or digits as one <c>-</c>.</summary>
 	public static string SlugOf(string name)

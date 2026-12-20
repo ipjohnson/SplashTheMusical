@@ -58,6 +58,18 @@ internal sealed class MockupRenderContext(Checkpoint checkpoint, ITextMeasurer t
 
 	/// <summary>Marks each box's drawing for an animation, or <c>null</c> for a render that plays none.</summary>
 	public IMockupMarks? Marks { get; init; }
+
+	/// <summary>
+	/// The names of the states the animation the render plays shows, which the layout draws over each other, or
+	/// <c>null</c> for a render that plays none.
+	/// </summary>
+	public IReadOnlySet<string>? Shown { get; init; }
+
+	/// <summary>The name of the state of <see cref="Shown"/> the animation shows at its end, or <c>null</c>.</summary>
+	public string? Final { get; init; }
+
+	/// <summary>Whether the renderer draws only the final state of stacked frames, as an output that does not play does.</summary>
+	public bool FinalOnly { get; init; }
 }
 
 /// <summary>
@@ -67,14 +79,17 @@ internal sealed class MockupRenderContext(Checkpoint checkpoint, ITextMeasurer t
 /// </summary>
 internal interface IMockupMarks
 {
-	/// <summary>Starts the marks of the box of <paramref name="node"/>, and returns whether it started a group.</summary>
-	bool Begin(MockupNode node);
+	/// <summary>
+	/// Starts the marks of the box of <paramref name="node"/> in <paramref name="frame"/>, or of the frame's own drawing
+	/// for its root, and returns whether it started a group.
+	/// </summary>
+	bool Begin(MockupNode node, MockupFrame frame);
 
 	/// <summary>Ends the marks <see cref="Begin"/> started.</summary>
 	void End(bool grouped);
 
-	/// <summary>Writes the rings and badges of the state actions after the frames of <paramref name="layout"/>.</summary>
-	void Finish(MockupLayout layout);
+	/// <summary>Writes the rings and badges of the state actions after <paramref name="frames"/>, the frames drawn of <paramref name="layout"/>.</summary>
+	void Finish(MockupLayout layout, IReadOnlyList<MockupFrame> frames);
 }
 
 /// <summary>

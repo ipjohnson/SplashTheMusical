@@ -429,8 +429,13 @@
             { "type": "array", "items": { "$ref": "#/$defs/tryAction" }, "minItems": 1 }
           ]
         },
+        "state": {
+          "description": "A mockup's action: the name of one of its states, which the step crossfades the screen to from its begin. A step without it keeps the state of the step before it, and the first step starts in the default state, the first of states. The step finds its targets in that state. It is not one of the state actions mark, badge, count and fill.",
+          "type": "string",
+          "minLength": 1
+        },
         "label": {
-          "description": "The step's caption.",
+          "description": "The step's caption. Without it, a step that names a state is captioned with the state's name.",
           "type": "string"
         },
         "duration": {
@@ -440,6 +445,7 @@
       },
       "additionalProperties": false,
       "anyOf": [
+        { "required": ["state"] },
         { "required": ["show"] },
         { "required": ["hide"] },
         { "required": ["highlight"] },
