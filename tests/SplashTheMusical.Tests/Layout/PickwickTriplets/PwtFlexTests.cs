@@ -308,6 +308,67 @@ public class PwtFlexTests
 		(PwtIntrinsic.MaxWidth(column, content), PwtIntrinsic.MinWidth(column, content)).Should().Be((70, 50));
 	}
 
+	[VerifyTest]
+	public void AFieldsetsLegendStandsOnItsTopBorderAndItsContentStartsBelowTheLegend()
+	{
+		var legend = new PwtBox { Legend = true, Content = 0 };
+		var item = Sized(null, 20);
+		var fieldset = Framed(2, legend, item);
+		var root = Run(new PwtBox { Children = [fieldset] }, 300, new Content(30, 50, 20));
+
+		Place(legend).Should().Be((12, 0, 50, 20));
+		fieldset.TopSpace.Should().Be(18);
+		Place(item).Should().Be((12, 25, 276, 20));
+		Place(fieldset).Should().Be((0, 0, 300, 55));
+		root.BoxHeight.Should().Be(55);
+	}
+
+	[VerifyTest]
+	public void ALegendShorterThanTheBorderIsCentredOnItAndItsTopMarginIsNotUsed()
+	{
+		var thick = new PwtBox { Legend = true, Content = 0, MarginTop = 6, MarginBottom = 2 };
+		var thickItem = Sized(null, 20);
+		var spaced = new PwtBox { Legend = true, Content = 0, MarginTop = 6, MarginBottom = 10 };
+		var spacedItem = Sized(null, 20);
+		var first = Framed(40, thick, thickItem);
+		var second = Framed(2, spaced, spacedItem);
+		Run(new PwtBox { Children = [first, second] }, 300, new Content(30, 50, 20));
+
+		(thick.Y, first.TopSpace, thickItem.Y).Should().Be((10, 0, 45));
+		(spaced.Y, second.TopSpace, spacedItem.Y).Should().Be((0, 28, 35));
+	}
+
+	[VerifyTest]
+	public void AFieldsetIsAsWideAsItsLegendAndTheLegendWrapsInANarrowOne()
+	{
+		var legend = new PwtBox { Legend = true, Content = 0 };
+		var fieldset = Framed(2, legend, Sized(20, 10));
+		var narrowLegend = new PwtBox { Legend = true, Content = 0 };
+		var narrow = Framed(2, narrowLegend, Sized(null, 10));
+		narrow.WidthUnit = PwtUnit.Px;
+		narrow.WidthValue = 40;
+		var content = new Content(30, 50, 20);
+		Run(new PwtBox { Row = true, AlignItems = PwtAlign.Start, Children = [fieldset, narrow] }, 300, content);
+
+		(PwtIntrinsic.MinWidth(fieldset, content), PwtIntrinsic.MaxWidth(fieldset, content)).Should().Be((54, 74));
+		fieldset.BoxWidth.Should().Be(74);
+		(narrowLegend.BoxWidth, narrowLegend.BoxHeight).Should().Be((30, 40));
+	}
+
+	/// <summary>A fieldset with a border of 2 but at the top, and a padding of 5 at the top, 10 at the sides and 8 at the bottom.</summary>
+	private static PwtBox Framed(double top, params PwtBox[] children) => new()
+	{
+		BorderTop = top,
+		BorderRight = 2,
+		BorderBottom = 2,
+		BorderLeft = 2,
+		PaddingTop = 5,
+		PaddingRight = 10,
+		PaddingBottom = 8,
+		PaddingLeft = 10,
+		Children = children,
+	};
+
 	private static PwtBox Sized(double? width, double height)
 	{
 		var box = new PwtBox { HeightUnit = PwtUnit.Px, HeightValue = height };

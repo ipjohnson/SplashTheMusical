@@ -344,7 +344,8 @@ animation:
 A chart's entries are named by their label or their number: an XY chart's bars by category or `bar:4`, counted through
 its bar plots, and its line plots by title or `line:1`, a pie's slices by label or `slice:2`, a radar's curves by name,
 label or `curve:1`, and a quadrant chart's points by text or `point:3`. `highlights: [biggest]` and `[lowest]` let the
-data pick, and `animation: auto` rings the biggest bar, slice, widest curve or the point nearest the top right. `build`
+data pick, and `animation: auto` rings the biggest bar, the widest curve or the point nearest the top right, and pulls
+the biggest slice out without a ring. `build`
 grows an XY chart's bars from their baseline, and `set` grows or shrinks one to a value, which shows beside it.
 
 ```yaml

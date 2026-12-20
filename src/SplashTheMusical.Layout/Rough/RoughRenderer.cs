@@ -46,10 +46,10 @@ internal static class RoughRenderer
 
 	/// <summary><c>curve</c> of one list of points.</summary>
 	public static RoughOpSet Curve(IReadOnlyList<RoughPoint> points, RoughOptions o) =>
-		points.Count == 0 ? Path([]) : Curve([points], o);
+		points.Count == 0 ? Path([]) : Curves([points], o);
 
 	/// <summary><c>curve</c> of several lists of points, whose curves after the first continue without a move.</summary>
-	public static RoughOpSet Curve(IReadOnlyList<IReadOnlyList<RoughPoint>> pointsList, RoughOptions o)
+	public static RoughOpSet Curves(IReadOnlyList<IReadOnlyList<RoughPoint>> pointsList, RoughOptions o)
 	{
 		if (pointsList.Count == 0)
 		{

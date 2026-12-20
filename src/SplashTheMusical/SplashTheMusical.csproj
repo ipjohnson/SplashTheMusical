@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Description>Parse, generate and render Mermaid diagrams in .NET.</Description>
+    <!-- The layout project compiles its own copy of InauguralSwim.Annotations, which its InternalsVisibleTo shows here. -->
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <Using Remove="System.Linq" />

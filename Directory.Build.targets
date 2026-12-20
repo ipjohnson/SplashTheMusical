@@ -1,0 +1,17 @@
+<Project>
+  <!-- The package's source file lies in the NuGet cache, outside .editorconfig, so dotnet format would hold it to its
+       default rules. A global analyzer config marks it as generated code, which dotnet format leaves alone. -->
+  <Target Name="MarkInauguralSwimAnnotationsGenerated" BeforeTargets="CoreCompile;GenerateMSBuildEditorConfigFileShouldRun">
+    <ItemGroup>
+      <_InauguralSwimAnnotations Include="@(Compile)" Condition="'%(Compile.NuGetPackageId)' == 'InauguralSwim.Annotations'" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_InauguralSwimAnnotationsConfig>$(IntermediateOutputPath)inauguralswim-annotations.globalconfig</_InauguralSwimAnnotationsConfig>
+    </PropertyGroup>
+    <WriteLinesToFile Condition="'@(_InauguralSwimAnnotations)' != ''" File="$(_InauguralSwimAnnotationsConfig)" Lines="is_global = true;@(_InauguralSwimAnnotations->'[%(FullPath)]'->Replace('\', '/'));generated_code = true" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <EditorConfigFiles Include="$(_InauguralSwimAnnotationsConfig)" Condition="'@(_InauguralSwimAnnotations)' != ''" />
+      <FileWrites Include="$(_InauguralSwimAnnotationsConfig)" Condition="'@(_InauguralSwimAnnotations)' != ''" />
+    </ItemGroup>
+  </Target>
+</Project>

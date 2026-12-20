@@ -29,17 +29,25 @@ internal static class PwtIntrinsic
 		return box.MaxContent;
 	}
 
+	/// <summary>
+	/// The width of what the box holds, and at least its legend's with its frame, or its caption's min-content width,
+	/// which is outside its frame.
+	/// </summary>
 	private static double Measure(PwtBox box, IPwtContent content, bool max)
 	{
-		if (box.Table)
+		var width = box.Table ? PwtTable.Intrinsic(box, content, max) : box.Grid ? PwtGrid.Intrinsic(box, content, max) : MeasureFlex(box, content, max);
+		if (box.Head() is not { } head)
 		{
-			return PwtTable.Intrinsic(box, content, max);
+			return width;
 		}
 
-		if (box.Grid)
-		{
-			return PwtGrid.Intrinsic(box, content, max);
-		}
+		return head.Caption
+			? Math.Max(width, Contribution(head, content, false))
+			: Math.Max(width, Contribution(head, content, max) + box.FrameWidth);
+	}
+
+	private static double MeasureFlex(PwtBox box, IPwtContent content, bool max)
+	{
 
 		var inner = 0.0;
 		if (box.Content >= 0)

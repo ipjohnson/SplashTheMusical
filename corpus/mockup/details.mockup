@@ -1,0 +1,15 @@
+mockup
+canvas: { width: 360 }
+style: |
+  :root { padding: 16px; gap: 12px }
+  details { gap: 4px }
+body:
+  - details:
+      - summary: Shipping
+      - p: Ships in two days.
+  - details:
+      open: true
+      children:
+        - summary: Advanced
+        - label: Region
+        - p: Europe

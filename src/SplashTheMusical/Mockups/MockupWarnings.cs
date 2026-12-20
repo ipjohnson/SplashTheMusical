@@ -123,7 +123,7 @@ internal sealed class MockupWarnings
 				outside = true;
 			}
 
-			if (element.HoldsNothing && node.Shown >= 0)
+			if (element.DrawsPart && node.Shown >= 0)
 			{
 				CheckField(node, element, background);
 			}
@@ -213,7 +213,7 @@ internal sealed class MockupWarnings
 
 		var outer = parent.Box;
 		var contentLeft = parentX + outer.BorderLeft + outer.PaddingLeft;
-		var contentTop = parentY + outer.BorderTop + outer.PaddingTop;
+		var contentTop = parentY + outer.ContentTop;
 		var contentWidth = Math.Max(0, outer.BoxWidth - outer.FrameWidth);
 		var contentHeight = Math.Max(0, outer.BoxHeight - outer.FrameHeight);
 		var height = lines.Count == 0 ? 0 : lines[^1].Top + lines[^1].Height;
@@ -288,7 +288,7 @@ internal sealed class MockupWarnings
 		}
 
 		// A placeholder and an alt are drawn dimmed on purpose, so only a value is held to the contrast.
-		if (element.Tag != "img" && !string.IsNullOrEmpty(element.Value))
+		if (element.Tag != "img" && element.ShowsValue)
 		{
 			CheckContrast(element, text, node.Style.Color, background);
 		}

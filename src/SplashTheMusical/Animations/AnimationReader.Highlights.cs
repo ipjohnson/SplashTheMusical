@@ -22,6 +22,8 @@ internal sealed partial class AnimationReader
 	/// <summary>How far a <c>node</c> highlight pulls an element with a direction out at the middle of each cycle.</summary>
 	internal const double HighlightPull = 10;
 
+	private const string PullOnlyRole = "a pie's slice is pulled out rather than ringed, so 'as' shows nothing on it: remove as";
+
 	/// <summary>The role a <c>node</c> or <c>path</c> highlight without <c>as</c> takes, the look's colour of <c>active</c>.</summary>
 	internal const AnimationRole HighlightAccent = AnimationRole.Info;
 
@@ -55,15 +57,29 @@ internal sealed partial class AnimationReader
 		var lit = new List<GeneratedTrack>();
 		var taken = new HashSet<(string, AnimationProperty)>();
 		string? caption = null;
+		var pointRoleShown = false;
+		var pointRoleUnshown = false;
 		for (var i = 0; i < highlights.Value.Items.Count; i++)
 		{
 			_checkpoint.Check();
 			var before = lit.Count;
-			var read = ReadHighlight(Item(highlights, i), intro, end, cycles, lit, taken);
+			var fromPoint = i < parts.PointHighlights;
+			var read = ReadHighlight(Item(highlights, i), intro, end, cycles, lit, taken, fromPoint, out var roleShown);
 			if (lit.Count > before && caption is null && !string.IsNullOrWhiteSpace(read))
 			{
 				caption = read;
 			}
+
+			if (fromPoint && roleShown is { } shown)
+			{
+				pointRoleShown |= shown;
+				pointRoleUnshown |= !shown;
+			}
+		}
+
+		if (parts.RoleNode is { } roleNode && pointRoleUnshown && !pointRoleShown)
+		{
+			Report(AnimationProblemCode.OptionNotApplicable, roleNode, PullOnlyRole, onKey: true);
 		}
 
 		if (lit.Count == 0)
@@ -95,10 +111,13 @@ internal sealed partial class AnimationReader
 	/// <summary>
 	/// Adds the tracks of one highlight to <paramref name="lit"/>, and returns its caption: the labels of the elements a
 	/// <c>node</c>, <c>biggest</c> or <c>lowest</c> picks, or "from → to" with the labels of the ends of a <c>path</c> or
-	/// a <c>flow</c>.
+	/// a <c>flow</c>. <paramref name="roleShown"/> is whether its <c>as</c> lights anything, or <c>null</c> when it has
+	/// none or picks nothing. A highlight the point wrote leaves the report of an <c>as</c> that lights nothing to its
+	/// caller, because the block's <c>as</c> is the one to remove.
 	/// </summary>
-	private string? ReadHighlight(Node item, TimeSpan intro, TimeSpan end, int cycles, List<GeneratedTrack> lit, HashSet<(string, AnimationProperty)> taken)
+	private string? ReadHighlight(Node item, TimeSpan intro, TimeSpan end, int cycles, List<GeneratedTrack> lit, HashSet<(string, AnimationProperty)> taken, bool fromPoint, out bool? roleShown)
 	{
+		roleShown = null;
 		// A highlight the data picks is written alone, such as - lowest, or with as, such as { lowest: true, as: fail }.
 		if (item.Value is { Kind: MermaidValueKind.String, String: "biggest" or "lowest" } picked)
 		{
@@ -114,6 +133,7 @@ internal sealed partial class AnimationReader
 		string? kind = null;
 		Node target = default;
 		AnimationRole? role = null;
+		Node roleNode = default;
 		foreach (var (key, node) in Entries(item))
 		{
 			switch (key)
@@ -126,6 +146,7 @@ internal sealed partial class AnimationReader
 					break;
 				case "as":
 					role = ReadRole(node, "a highlight");
+					roleNode = node;
 					break;
 				case "biggest" or "lowest" when kind is null && Ranked(key).Count > 0:
 					(kind, target) = (key, node);
@@ -162,6 +183,8 @@ internal sealed partial class AnimationReader
 
 		var loop = end - intro;
 		var ringed = new List<ScopeElement>();
+		var pullsOnly = false;
+		var lights = false;
 		string? way = null;
 		switch (kind)
 		{
@@ -173,7 +196,9 @@ internal sealed partial class AnimationReader
 				if (kind != "node")
 				{
 					ringed.AddRange(Ranked(kind));
-					LightPath(RankedTargets(kind, links: true));
+					var links = RankedTargets(kind, links: true);
+					lights |= links.Count > 0;
+					LightPath(links);
 				}
 
 				foreach (var draft in drafts)
@@ -199,9 +224,24 @@ internal sealed partial class AnimationReader
 						ringed.AddRange(nodes.Elements);
 					}
 
-					if (nodes.Elements.Exists(e => Takes(e.Element.Kind, AnimationProperty.Role)))
+					// A pie's slice pulls out and takes no role, because its ring would cross the rest of the chart.
+					var lightable = new List<ScopeElement>();
+					foreach (var e in nodes.Elements)
 					{
-						Lit(nodes, AnimationProperty.Role, target, taken, lit, b => b.Key(TimeSpan.Zero, RoleValue(role ?? HighlightAccent), null));
+						if (e.PullOnly)
+						{
+							pullsOnly = true;
+						}
+						else
+						{
+							lightable.Add(e);
+						}
+					}
+
+					if (lightable.Exists(e => Takes(e.Element.Kind, AnimationProperty.Role)))
+					{
+						lights = true;
+						Lit(nodes with { Elements = lightable }, AnimationProperty.Role, target, taken, lit, b => b.Key(TimeSpan.Zero, RoleValue(role ?? HighlightAccent), null));
 					}
 
 					// A participant's boxes are one layer of the manifest, which scales about one centre where the stylesheet
@@ -280,6 +320,15 @@ internal sealed partial class AnimationReader
 		if (way is not null)
 		{
 			return way;
+		}
+
+		if (role is not null && (lights || pullsOnly))
+		{
+			roleShown = lights;
+			if (!lights && !fromPoint)
+			{
+				Report(AnimationProblemCode.PropertyNotApplicable, roleNode, PullOnlyRole, onKey: true);
+			}
 		}
 
 		var labels = new List<string>();

@@ -44,10 +44,14 @@ internal ref struct MockupRenderer
 		_texts = layout.Texts;
 	}
 
-	/// <summary>The text a control or an img shows: a field's value or else its placeholder, and an img's alt.</summary>
+	/// <summary>
+	/// The text a control or an img shows: a field's value or else its placeholder, the text of a select's selected
+	/// option or else of its first, and an img's alt.
+	/// </summary>
 	public static string? ShownText(MockupElement element) => element.Tag switch
 	{
 		"input" when element.IsToggle => null,
+		"select" when element.Children.Count > 0 => (element.Children.Find(static option => option.Selected) ?? element.Children[0]).Text,
 		"input" when element.Type == "password" && !string.IsNullOrEmpty(element.Value) => new string('\u2022', element.Value.Length),
 		"input" or "select" or "textarea" => string.IsNullOrEmpty(element.Value) ? element.Placeholder : element.Value,
 		"img" => element.Alt,
@@ -178,8 +182,16 @@ internal ref struct MockupRenderer
 
 		if (!style.VisibilityHidden)
 		{
-			DrawSurface(style, x, y, box.BoxWidth, box.BoxHeight);
-			if (node.Element is { HoldsNothing: true } element)
+			if (node.Tag is "table" or "fieldset" && box.Head() is { } head)
+			{
+				DrawHeadedSurface(style, box, head, x, y);
+			}
+			else
+			{
+				DrawSurface(style, x, y, box.BoxWidth, box.BoxHeight);
+			}
+
+			if (node.Element is { DrawsPart: true } element)
 			{
 				DrawPart(node, element, x, y);
 			}
@@ -187,6 +199,11 @@ internal ref struct MockupRenderer
 			if (node.Marker >= 0)
 			{
 				DrawMarker(node, x, y);
+			}
+
+			if (node.Tag == "summary")
+			{
+				DrawDisclosure(node, x, y);
 			}
 		}
 
@@ -222,8 +239,28 @@ internal ref struct MockupRenderer
 
 	private static double Translate(MockupLength length, double size) => length.Unit == PwtUnit.Percent ? length.Value * size / 100 : length.Value;
 
-	/// <summary>The shadow, the background and the border of a box.</summary>
-	private void DrawSurface(MockupStyle style, double x, double y, double width, double height)
+	/// <summary>
+	/// The surface of a table under its caption, or of a fieldset with its border moved down to the middle of its legend
+	/// and broken behind the legend's border box, as Chromium paints them.
+	/// </summary>
+	private void DrawHeadedSurface(MockupStyle style, PwtBox box, PwtBox head, double x, double y)
+	{
+		if (head.Caption)
+		{
+			DrawSurface(style, x, y + box.TopSpace, box.BoxWidth, box.BoxHeight - box.TopSpace);
+			return;
+		}
+
+		var down = Math.Max(0, (head.BoxHeight - box.BorderTop) / 2);
+		var gap = new MockupGap(x + head.X, x + head.X + head.BoxWidth, y + Math.Max(head.BoxHeight, box.BorderTop));
+		DrawSurface(style, x, y + down, box.BoxWidth, box.BoxHeight - down, gap);
+	}
+
+	/// <summary>
+	/// The shadow, the background and the border of a box. A <paramref name="gap"/> is a part of the top border that is
+	/// not drawn, from its left to its right and from above the box down to its bottom.
+	/// </summary>
+	private void DrawSurface(MockupStyle style, double x, double y, double width, double height, MockupGap? gap = null)
 	{
 		var outer = new MockupRoundedBox(x, y, width, height, MockupCorners.Of(style, width, height));
 		if (style.HasShadow && style.Resolve(style.ShadowColor) is { A: > 0 } shadow && width + (2 * style.ShadowSpread) > 0 && height + (2 * style.ShadowSpread) > 0)
@@ -246,6 +283,31 @@ internal ref struct MockupRenderer
 			_svg.EndElement();
 		}
 
+		if (gap is not { } cut || style.BorderUsed(0) <= 0)
+		{
+			DrawBorder(style, outer);
+			return;
+		}
+
+		// Everything around the box but the gap, reaching past the box for the strokes of the handDrawn look.
+		const double Reach = 8;
+		var (left, top, right, bottom) = (x - Reach, y - Reach, x + width + Reach, y + height + Reach);
+		var id = $"{_context.SvgId}-clip-{_clips++}";
+		_svg.StartElement("clipPath");
+		_svg.WriteAttribute("id", id);
+		_svg.StartElement("path");
+		_svg.WriteAttribute("d", new MockupPolygon([left, top, cut.Left, top, cut.Left, cut.Bottom, cut.Right, cut.Bottom, cut.Right, top, right, top, right, bottom, left, bottom], 16));
+		_svg.EndElement();
+		_svg.EndElement();
+		_svg.StartElement("g");
+		_svg.WriteAttribute("clip-path", $"url(#{id})");
+		DrawBorder(style, outer);
+		_svg.EndElement();
+	}
+
+	/// <summary>The border of a box whose outline is <paramref name="outer"/>.</summary>
+	private void DrawBorder(MockupStyle style, MockupRoundedBox outer)
+	{
 		var top = style.BorderUsed(0);
 		var uniform = top > 0;
 		for (var side = 1; side < 4; side++)
@@ -784,7 +846,56 @@ internal ref struct MockupRenderer
 			case "icon":
 				DrawIcon(element, style, left, top, width, height);
 				break;
+			case "progress":
+				DrawProgress(element, style, x, y, box);
+				break;
 		}
+	}
+
+	/// <summary>
+	/// The filled part of a progress bar: its content box from the left to its value over its max, in the text's colour,
+	/// inside the content box's rounded corners.
+	/// </summary>
+	private void DrawProgress(MockupElement element, MockupStyle style, double x, double y, PwtBox box)
+	{
+		var content = new MockupRoundedBox(x, y, box.BoxWidth, box.BoxHeight, MockupCorners.Of(style, box.BoxWidth, box.BoxHeight))
+			.Inset(box.BorderTop + box.PaddingTop, box.BorderRight + box.PaddingRight, box.BorderBottom + box.PaddingBottom, box.BorderLeft + box.PaddingLeft);
+		var filled = content.Width * element.Filled;
+		if (filled <= 0 || content.Height <= 0)
+		{
+			return;
+		}
+
+		var id = $"{_context.SvgId}-clip-{_clips++}";
+		_svg.StartElement("clipPath");
+		_svg.WriteAttribute("id", id);
+		WriteShape(content);
+		_svg.EndElement();
+		_svg.EndElement();
+		WriteRect(content.X, content.Y, filled, content.Height, 0, 0);
+		WriteFill("fill", style.Color);
+		_svg.WriteAttribute("clip-path", $"url(#{id})");
+		_svg.EndElement();
+	}
+
+	/// <summary>
+	/// A summary's disclosure triangle, half its font size wide and tall, pointing right when its details is closed and
+	/// down when it is open. It ends 0.3 of the font size before the content box and is centred on the first line.
+	/// </summary>
+	private readonly void DrawDisclosure(MockupNode node, double x, double y)
+	{
+		var style = node.Style;
+		var box = node.Box;
+		var size = style.FontSize / 2;
+		var left = x + box.BorderLeft + box.PaddingLeft - (style.FontSize * 0.3) - size;
+		var top = y + box.ContentTop + ((_texts.LineHeight(style) - size) / 2);
+		var d = node.Parent?.Element is { Open: true }
+			? $"M{left} {top} L{left + size} {top} L{left + (size / 2)} {top + size} Z"
+			: $"M{left} {top} L{left + size} {top + (size / 2)} L{left} {top + size} Z";
+		_svg.StartElement("path");
+		_svg.WriteAttribute("d", d);
+		WriteFill("fill", style.Color);
+		_svg.EndElement();
 	}
 
 	/// <summary>A field's one line of text in a box <paramref name="room"/> wide, cut with an ellipsis when it is wider.</summary>
@@ -965,7 +1076,7 @@ internal ref struct MockupRenderer
 	/// <summary>A field's text colour: the style's, at half its opacity for a placeholder.</summary>
 	private static MockupColor TextColor(MockupElement element, MockupStyle style)
 	{
-		if (string.IsNullOrEmpty(element.Value))
+		if (!element.ShowsValue)
 		{
 			return style.Color with { A = style.Color.A * PlaceholderOpacity };
 		}
@@ -1057,3 +1168,6 @@ internal ref struct MockupRenderer
 
 	private static int Channel(double value) => (int)Math.Round(Math.Clamp(value, 0, 255));
 }
+
+/// <summary>The part of a fieldset's top border its legend breaks: from <see cref="Left"/> to <see cref="Right"/>, down to <see cref="Bottom"/>.</summary>
+internal readonly record struct MockupGap(double Left, double Right, double Bottom);

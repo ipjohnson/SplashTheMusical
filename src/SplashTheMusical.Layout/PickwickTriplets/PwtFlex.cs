@@ -41,6 +41,15 @@ internal static class PwtFlex
 			return;
 		}
 
+		if (box.Head() is { } legend)
+		{
+			PlaceLegend(box, legend, width, content);
+		}
+		else
+		{
+			box.TopSpace = 0;
+		}
+
 		if (box.Grid)
 		{
 			PwtGrid.Place(box, width, height, definite, content);
@@ -261,7 +270,7 @@ internal static class PwtFlex
 
 		// Sections 9.5 and 9.6: place each item along its line and across it.
 		var left = box.BorderLeft + box.PaddingLeft;
-		var top = box.BorderTop + box.PaddingTop;
+		var top = box.ContentTop;
 		var lineStart = 0.0;
 		var first = 0;
 		while (first < count)
@@ -362,6 +371,37 @@ internal static class PwtFlex
 					line.Children[j].Y += line.Y;
 				}
 			}
+		}
+	}
+
+	/// <summary>
+	/// Places the legend of <paramref name="box"/>, whose border box is <paramref name="width"/> wide, on its top border
+	/// as <see cref="PwtBox.Legend"/> says, and gives the box the <see cref="PwtBox.TopSpace"/> the legend takes.
+	/// </summary>
+	private static void PlaceLegend(PwtBox box, PwtBox legend, double width, IPwtContent content)
+	{
+		var innerWidth = Math.Max(0, width - box.FrameWidth);
+		var legendWidth = legend.WidthUnit == PwtUnit.Auto
+			? Math.Min(PwtIntrinsic.MaxWidth(legend, content), Math.Max(PwtIntrinsic.MinWidth(legend, content), innerWidth - legend.MarginLeft - legend.MarginRight))
+			: Length(legend.WidthUnit, legend.WidthValue, innerWidth, true, 0);
+		PlaceHead(legend, ClampWidth(legend, legendWidth, innerWidth), content);
+		var legendHeight = legend.BoxHeight;
+		legend.X = box.BorderLeft + box.PaddingLeft + legend.MarginLeft;
+		legend.Y = legendHeight < box.BorderTop ? (box.BorderTop - legendHeight) / 2 : 0;
+		box.TopSpace = Math.Max(0, legendHeight + legend.MarginBottom - box.BorderTop);
+	}
+
+	/// <summary>
+	/// Places a caption or a legend <paramref name="width"/> wide, as tall as its height in pixels or else its content,
+	/// held between its least and greatest height.
+	/// </summary>
+	internal static void PlaceHead(PwtBox head, double width, IPwtContent content)
+	{
+		Place(head, width, 0, false, content);
+		var height = ClampHeight(head, head.HeightUnit == PwtUnit.Px ? head.HeightValue : head.BoxHeight, 0, false);
+		if (height != head.BoxHeight)
+		{
+			Place(head, width, height, true, content);
 		}
 	}
 
