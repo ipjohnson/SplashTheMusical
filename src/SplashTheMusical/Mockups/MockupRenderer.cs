@@ -48,6 +48,7 @@ internal ref struct MockupRenderer
 	public static string? ShownText(MockupElement element) => element.Tag switch
 	{
 		"input" when element.IsToggle => null,
+		"input" when element.Type == "password" && !string.IsNullOrEmpty(element.Value) => new string('\u2022', element.Value.Length),
 		"input" or "select" or "textarea" => string.IsNullOrEmpty(element.Value) ? element.Placeholder : element.Value,
 		"img" => element.Alt,
 		_ => null,

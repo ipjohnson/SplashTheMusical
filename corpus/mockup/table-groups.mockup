@@ -1,0 +1,27 @@
+mockup
+canvas: { width: 460 }
+style: |
+  :root { padding: 16px }
+  table { width: 100% }
+  tfoot td { font-weight: bold; border-bottom: none }
+body:
+  - table:
+      - thead:
+          - tr:
+              - th: Plan
+              - th: Owner
+              - th: Due
+      - tbody:
+          - tr:
+              - td: Ship the editor
+              - td: Ada
+              - td: Jan 12
+          - tr:
+              - td: Write the guide
+              - td: Grace
+              - td: Jan 20
+      - tfoot:
+          - tr:
+              - td: Two plans
+              - td: ""
+              - td: ""

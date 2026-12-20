@@ -32,7 +32,7 @@ public class MockupStyleTests
 	[Row("*")]
 	[Row("a + b")]
 	[Row("a ~ b")]
-	[Row("[type=email]")]
+	[Row("[type=color]")]
 	[Row("[value=x]")]
 	[Row("[checked=true]")]
 	[Row("[type=text")]
@@ -169,6 +169,25 @@ public class MockupStyleTests
 
 		(problem.Line, problem.Column, problem.Code).Should().Be((3, 7, "InvalidValue"));
 		problem.Message.Should().Contain("'--brand' is not set");
+	}
+
+	[VerifyTest]
+	public void TheHabitTagsHaveHtmlsDefaultStyles()
+	{
+		var styles = Styles(
+			":root { font-size: 16px }",
+			"  - b: bold\n  - i: italic\n  - u: under\n  - s: struck\n  - mark: marked\n  - kbd: key\n  - code: mono\n  - blockquote: quote\n  - figure: fig\n  - figcaption: caption\n  - form: form\n");
+
+		styles["bold"].FontWeight.Should().Be(700);
+		styles["italic"].Italic.Should().BeTrue();
+		styles["under"].Decoration.Should().Be(MockupDecoration.Underline);
+		styles["struck"].Decoration.Should().Be(MockupDecoration.LineThrough);
+		(styles["marked"].Background, styles["marked"].Color).Should().Be((new MockupColor(255, 255, 0, 1), new MockupColor(0, 0, 0, 1)));
+		styles["key"].FontFamily.Should().Be(styles["mono"].FontFamily);
+		styles["key"].FontFamily.Should().NotBe(styles["form"].FontFamily);
+		styles["quote"].Margin.Should().Equal([16.0, 40, 16, 40]);
+		styles["fig"].Margin.Should().Equal([16.0, 40, 16, 40]);
+		styles["caption"].Margin.Should().Equal([0.0, 0, 0, 0]);
 	}
 
 	[VerifyTest]

@@ -21,6 +21,7 @@ internal ref struct MockupParser
 	[
 		"div", "p", "h1", "h2", "h3", "h4", "h5", "h6", "header", "nav", "main", "section", "aside", "footer", "article", "ul", "ol", "li",
 		"label", "span", "a", "strong", "em", "small", "button", "input", "select", "textarea", "img", "icon", "hr", "table", "tr", "th", "td",
+		"b", "i", "u", "s", "mark", "kbd", "code", "blockquote", "figure", "figcaption", "form", "thead", "tbody", "tfoot",
 	];
 
 	private static readonly string[] Attributes = BuildAttributes();
@@ -264,30 +265,56 @@ internal ref struct MockupParser
 	}
 
 	/// <summary>
-	/// Refuses a <c>tr</c> outside a <c>table</c>, a cell outside a <c>tr</c>, and anything else under either, as an HTML
-	/// parser would move it out of the table. Refuses an <c>li</c> outside a <c>ul</c> or an <c>ol</c>, and anything
-	/// else under a list.
+	/// Refuses a <c>tr</c> outside a <c>table</c> or a row group, a row group outside a <c>table</c>, a cell outside a
+	/// <c>tr</c>, and anything else under any of them, as an HTML parser would move it out of the table. A <c>thead</c>
+	/// comes before every row and other group of its table, and a <c>tfoot</c> after them, because a browser draws them
+	/// there whatever their order. Refuses an <c>li</c> outside a <c>ul</c> or an <c>ol</c>, and anything else under a
+	/// list.
 	/// </summary>
 	private void CheckParents(List<MockupElement> elements, MockupElement? parent)
 	{
+		var rowsSeen = false;
+		var footSeen = false;
 		foreach (var element in elements)
 		{
 			var tag = element.Tag;
-			if (tag == "tr" && parent?.Tag != "table")
+			if (tag == "tr" && parent?.Tag is not ("table" or "thead" or "tbody" or "tfoot"))
 			{
 				Fail(MockupProblems.InvalidElement, $"A 'tr' is a row of a table, and its parent is {Parent(parent)}. Put it under a table, such as '- table:' with '- tr:' under it.", element.Line, element.Column);
+			}
+			else if (IsRowGroup(tag) && parent?.Tag != "table")
+			{
+				Fail(MockupProblems.InvalidElement, $"A '{tag}' groups the rows of a table, and its parent is {Parent(parent)}. Put it under a table, such as '- table:' with '- {tag}:' under it.", element.Line, element.Column);
 			}
 			else if (tag is "th" or "td" && parent?.Tag != "tr")
 			{
 				Fail(MockupProblems.InvalidElement, $"A '{tag}' is a cell of a row, and its parent is {Parent(parent)}. Put it under a row, such as '- tr:' with '- {tag}: Plan' under it.", element.Line, element.Column);
 			}
-			else if (parent?.Tag == "table" && tag != "tr")
+			else if (parent?.Tag == "table" && tag != "tr" && !IsRowGroup(tag))
 			{
-				Fail(MockupProblems.InvalidElement, $"A table holds only 'tr' rows, and '{tag}' is not one. Put it in a cell, such as '- tr:' with '- td:' under it and the '{tag}' under that.", element.Line, element.Column);
+				Fail(MockupProblems.InvalidElement, $"A table holds only 'tr' rows and the groups 'thead', 'tbody' and 'tfoot', and '{tag}' is not one. Put it in a cell, such as '- tr:' with '- td:' under it and the '{tag}' under that.", element.Line, element.Column);
+			}
+			else if (IsRowGroup(parent?.Tag) && tag != "tr")
+			{
+				Fail(MockupProblems.InvalidElement, $"A '{parent!.Tag}' holds only 'tr' rows, and '{tag}' is not one. Put it in a cell, such as '- tr:' with '- td:' under it and the '{tag}' under that.", element.Line, element.Column);
 			}
 			else if (parent?.Tag == "tr" && tag is not ("th" or "td"))
 			{
 				Fail(MockupProblems.InvalidElement, $"A row holds only 'th' and 'td' cells, and '{tag}' is not one. Put it in a cell, such as '- td:' with the '{tag}' under it.", element.Line, element.Column);
+			}
+			else if (parent?.Tag == "table" && tag == "thead" && rowsSeen)
+			{
+				Fail(MockupProblems.InvalidElement, "A 'thead' is drawn at the top of its table, so it comes first. Move it above the table's rows and groups.", element.Line, element.Column);
+			}
+			else if (parent?.Tag == "table" && footSeen)
+			{
+				Fail(MockupProblems.InvalidElement, "A 'tfoot' is drawn at the bottom of its table, so it comes last. Move it below the table's rows and groups.", element.Line, element.Column);
+			}
+
+			if (parent?.Tag == "table")
+			{
+				rowsSeen = true;
+				footSeen |= tag == "tfoot";
 			}
 
 			if (tag == "li" && parent?.Tag is not ("ul" or "ol"))
@@ -299,7 +326,7 @@ internal ref struct MockupParser
 				Fail(MockupProblems.InvalidElement, $"A list holds only 'li' items, and '{tag}' is not one. Put it in an item, such as '- li:' with the '{tag}' under it.", element.Line, element.Column);
 			}
 
-			if (tag is "table" or "tr" && element.Text is not null)
+			if ((tag is "table" or "tr" || IsRowGroup(tag)) && element.Text is not null)
 			{
 				Fail(MockupProblems.InvalidElement, $"A '{tag}' holds no text. Put the text in a cell, such as '- td: {element.Text}'.", element.Line, element.Column);
 			}
@@ -311,6 +338,8 @@ internal ref struct MockupParser
 			CheckParents(element.Children, element);
 		}
 	}
+
+	private static bool IsRowGroup(string? tag) => tag is "thead" or "tbody" or "tfoot";
 
 	private static string Parent(MockupElement? parent) => parent is null ? "the canvas" : $"'{parent.Tag}'";
 
@@ -507,13 +536,13 @@ internal ref struct MockupParser
 				case "type":
 					if (Text(value, name, valueSpan) is { } type)
 					{
-						if (type is "text" or "checkbox" or "radio")
+						if (MockupElement.IsInputType(type))
 						{
 							element.Type = type;
 						}
 						else
 						{
-							Fail(MockupProblems.InvalidValue, $"'{type}' is not an input's type. The types are text, checkbox and radio.", valueSpan.Line, valueSpan.Column);
+							Fail(MockupProblems.InvalidValue, $"'{type}' is not an input's type. The types are {MockupProblems.List(MockupElement.InputTypes)}.", valueSpan.Line, valueSpan.Column);
 						}
 					}
 
