@@ -314,9 +314,9 @@ internal static class MockupProperties
 				return true;
 			case "font-family":
 				var family = value.Trim().Trim('"', '\'');
-				expected = family is "sans-serif" or "monospace" || FontTables.FindFamily(family) >= 0
+				expected = FontTables.FindFamily(family) >= 0
 					? null
-					: "A font family is one STM measures: sans-serif, monospace, Liberation Sans, Arial, Arimo or Helvetica.";
+					: "A font family is one STM measures: sans-serif, Liberation Sans, Arial, Arimo, Helvetica, monospace, Liberation Mono or Cousine.";
 				style.FontFamily = expected is null ? family : style.FontFamily;
 				return true;
 			case "font-size":

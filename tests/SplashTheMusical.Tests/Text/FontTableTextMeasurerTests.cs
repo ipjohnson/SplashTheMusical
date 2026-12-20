@@ -31,7 +31,12 @@ public class FontTableTextMeasurerTests
 		var problems = new List<string>();
 		for (var index = 0; index < FontTables.FamilyCount * 4; index++)
 		{
-			var font = Regular with { Weight = (index & 1) == 1 ? 700 : 400, Style = (index & 2) == 2 ? FontStyle.Italic : FontStyle.Normal };
+			var font = Regular with
+			{
+				Family = index < 4 ? MermaidFamily : "monospace",
+				Weight = (index & 1) == 1 ? 700 : 400,
+				Style = (index & 2) == 2 ? FontStyle.Italic : FontStyle.Normal,
+			};
 			var face = FontTables.Face(index);
 			var scale = font.Size / face.UnitsPerEm;
 			for (var left = ' '; left <= '~'; left++)
@@ -120,6 +125,24 @@ public class FontTableTextMeasurerTests
 
 		Math.Abs(Width("Hello", font) - Width("Hello", Regular)).Should().BeLessThanOrEqualTo(1e-9);
 	}
+
+	[VerifyTest]
+	[Row("monospace", 400)]
+	[Row("'Fira Code', monospace", 400)]
+	[Row("Liberation Mono", 700)]
+	[Row("cousine", 400)]
+	public void MeasuresMonospaceWithLiberationMonosOneAdvance(string family, int weight)
+	{
+		// Every printable character of Liberation Mono advances 1229 of its 2048 units.
+		const string Text = "iiiWWW mise run check";
+		var font = new FontSpec(family, 10, weight);
+
+		Math.Abs(Width(Text, font) - (Text.Length * 1229.0 / 2048 * 10)).Should().BeLessThanOrEqualTo(1e-9);
+	}
+
+	[VerifyTest]
+	public void MeasuresCourierAsSansSerifAsTheOracleDrawsIt() =>
+		Width("Hello", Regular with { Family = "courier" }).Should().Be(Width("Hello", Regular));
 
 	[VerifyTest]
 	public void GivesTheLineBoxOfTheFont()

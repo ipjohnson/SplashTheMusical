@@ -274,6 +274,20 @@ public class MockupStyleTests
 	}
 
 	[VerifyTest]
+	[Row("sans-serif", "sans-serif")]
+	[Row("Arimo", "Arimo")]
+	[Row("monospace", "monospace")]
+	[Row("\"Liberation Mono\"", "Liberation Mono")]
+	[Row("Cousine", "Cousine")]
+	public void AFamilyStmMeasuresIsTheTextsFamily(string value, string family)
+	{
+		var style = new MockupStyle();
+
+		MockupProperties.Apply(style, "font-family", value).Should().BeNull();
+		style.FontFamily.Should().Be(family);
+	}
+
+	[VerifyTest]
 	public void AttributeSelectorsMatchAnInputsTypeAndWhetherItIsChecked()
 	{
 		var styles = Styles(

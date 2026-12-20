@@ -10,7 +10,8 @@
 // <corpus>/<case>.chromium.png, Chromium's picture of the page at one pixel per CSS pixel, which MockupPictureTests
 // scores STM's raster against. With <screenshots> it writes <case>.png there, Chromium's picture on the left and STM's
 // SVG drawn in Chromium on the right.
-// Every page is drawn in the bundled Liberation Sans, and a run never reaches the network.
+// Every page is drawn in the bundled Liberation Sans, and its --mono in the bundled Liberation Mono, which STM measures
+// monospace with. A run never reaches the network.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -24,13 +25,23 @@ if (!pages || !corpus) {
 	process.exit(2)
 }
 
-const faces = fontFaces.map(face => ({ ...face, data: fs.readFileSync(path.join(root, 'fonts', face.file)).toString('base64') }))
+// l4-page.mjs's faces key every L4 raster, so the monospaced ones are listed here and not there.
+const monoFaces = [
+	{ file: 'LiberationMono-Regular.ttf', weight: '400', style: 'normal' },
+	{ file: 'LiberationMono-Bold.ttf', weight: '700', style: 'normal' },
+	{ file: 'LiberationMono-Italic.ttf', weight: '400', style: 'italic' },
+	{ file: 'LiberationMono-BoldItalic.ttf', weight: '700', style: 'italic' },
+]
+const faces = [
+	...fontFaces.map(face => ({ ...face, family: 'Liberation Sans' })),
+	...monoFaces.map(face => ({ ...face, family: 'Liberation Mono' })),
+].map(face => ({ ...face, data: fs.readFileSync(path.join(root, 'fonts', face.file)).toString('base64') }))
 
 async function addFonts(page) {
 	await page.evaluate(async faces => {
 		for (const face of faces) {
 			const bytes = Uint8Array.from(atob(face.data), c => c.charCodeAt(0))
-			const font = new FontFace('Liberation Sans', bytes.buffer, { weight: face.weight, style: face.style })
+			const font = new FontFace(face.family, bytes.buffer, { weight: face.weight, style: face.style })
 			await font.load()
 			document.fonts.add(font)
 		}

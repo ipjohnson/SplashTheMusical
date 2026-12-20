@@ -57,12 +57,13 @@ The cases are copied unchanged except for line ends, trailing spaces and indenta
 
 ## Liberation fonts
 
-`tools/oracle/fonts` holds the four Liberation Sans 2.1.5 faces from
+`tools/oracle/fonts` holds the four Liberation Sans 2.1.5 faces and the four Liberation Mono 2.1.5 faces from
 [liberationfonts/liberation-fonts](https://github.com/liberationfonts/liberation-fonts). They are under the SIL Open
 Font License 1.1, whose full text is in `tools/oracle/fonts/LICENSE`. The advance widths and kerning in
 `src/SplashTheMusical/Text/Generated/FontTables.g.cs` are generated from them. The documentation site serves the four
-faces with that license file, for its playground page. The `stm` command embeds the regular and bold faces unchanged, to
-draw the text of the PNGs it writes. The command is not a package, so no package STM publishes carries the fonts.
+Liberation Sans faces with that license file, for its playground page. The `stm` command embeds the regular and bold
+Liberation Sans faces unchanged, to draw the text of the PNGs it writes. The command is not a package, so no package
+STM publishes carries the fonts.
 
 ```
 Digitized data copyright (c) 2010 Google Corporation
