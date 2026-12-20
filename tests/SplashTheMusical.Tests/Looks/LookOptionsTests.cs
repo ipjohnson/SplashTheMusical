@@ -45,7 +45,7 @@ public class LookOptionsTests
 
 	/// <summary>The cases of the types <see cref="LookOptions.SeparateEdgeLabels"/> reaches.</summary>
 	public static IEnumerable<(string, string)> Cases() =>
-		LookCases.All.Where(c => SeparatedTypes.Contains(Mermaid.Default.Parse(c.Source).DiagramType));
+		LookCases.All.Where(c => SeparatedTypes.Contains(Mockup.Default.Parse(c.Source).DiagramType));
 
 	[VerifyTest]
 	[RowSource(nameof(Cases))]
@@ -141,11 +141,11 @@ public class LookOptionsTests
 	[VerifyTest]
 	public void TheSameDiagramGivesTheSameSvg()
 	{
-		var mermaid = new Mermaid(new MermaidOptions { Look = TestLook.LookName }, looks: [TestLook.Instance]);
+		var mermaid = new Mermaid(new MermaidOptions { Look = TestLook.LookName }, [Mockup.Module], looks: [TestLook.Instance]);
 
 		foreach (var (_, source) in LookCases.All)
 		{
-			mermaid.RenderSvg(source).Should().Be(new Mermaid(new MermaidOptions { Look = TestLook.LookName }, looks: [TestLook.Instance]).RenderSvg(source));
+			mermaid.RenderSvg(source).Should().Be(new Mermaid(new MermaidOptions { Look = TestLook.LookName }, [Mockup.Module], looks: [TestLook.Instance]).RenderSvg(source));
 		}
 	}
 
@@ -221,11 +221,11 @@ public class LookOptionsTests
 	[VerifyTest]
 	public void WithTheOptionsOffTheOutputIsTheMermaidJsLooks()
 	{
-		var mermaid = new Mermaid(new MermaidOptions { Look = "off" }, looks: [new OptionsLook("off", new LookOptions())]);
+		var mermaid = new Mermaid(new MermaidOptions { Look = "off" }, [Mockup.Module], looks: [new OptionsLook("off", new LookOptions())]);
 
 		foreach (var (_, source) in LookCases.All)
 		{
-			mermaid.RenderSvg(source).Should().Be(Mermaid.Default.RenderSvg(source));
+			mermaid.RenderSvg(source).Should().Be(Mockup.Default.RenderSvg(source));
 		}
 	}
 

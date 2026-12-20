@@ -433,10 +433,103 @@ public class DreadLayoutTests
 		labelled.Should().Be(3);
 	}
 
+	[VerifyTest]
+	[Row("LR", true)]
+	[Row("RL", true)]
+	[Row("TD", false)]
+	[Row("BT", false)]
+	public void ARequestAndReplySpreadAroundAlignedLabels(string direction, bool horizontal)
+	{
+		var graph = Recorded($$"""
+			flowchart {{direction}}
+			  A[Browser] -->|POST /login| B[API gateway]
+			  B -.->|200 OK| A
+			""");
+		var request = graph.Edges[0];
+		var reply = graph.Edges[1];
+		request.Points.Should().HaveCount(6);
+		reply.Points.Should().HaveCount(6);
+		var a = request.Labels[0];
+		var b = reply.Labels[0];
+		(horizontal ? a.X : a.Y).Should().Be(horizontal ? b.X : b.Y);
+		var spread = horizontal ? b.Y - a.Y : b.X - a.X;
+		spread.Should().BeGreaterThan(horizontal ? (a.Height + b.Height) / 2 : (a.Width + b.Width) / 2);
+		var start = request.Points[0];
+		var end = reply.Points[^1];
+		(horizontal ? end.Y - start.Y : end.X - start.X).Should().Be(12);
+	}
+
+	[VerifyTest]
+	[Row("LR")]
+	[Row("RL")]
+	public void AWiderReplyGetsRoomForBothTurnsWithoutWideningTheNextGap(string direction)
+	{
+		var recorder = new Recorder();
+		var source = $$"""
+			---
+			animation: auto
+			config:
+			  theme: default
+			  layout: dread
+			---
+			flowchart {{direction}}
+			  Client[Browser] -->|request| API[API gateway]
+			  API -->|query| DB[(Database)]
+			  DB -.->|rows| API
+			  API -.->|response| Client
+			""";
+		new Mermaid(layoutEngines: [recorder]).RenderSvg(source, new RenderOptions { Limits = ResourceLimits.Unlimited });
+		var graph = Single(recorder.Graphs);
+		var request = graph.Edges[0];
+		var query = graph.Edges[1];
+		var reply = graph.Edges[3];
+		foreach (var edge in graph.Edges)
+		{
+			edge.Points.Should().HaveCount(6);
+			Math.Abs(edge.Points[^1].X - edge.Points[^2].X).Should().BeGreaterThanOrEqualTo(edge.TargetMarker + 4);
+		}
+
+		reply.Labels[0].X.Should().Be(request.Labels[0].X);
+		query.Labels[0].X.Should().Be(graph.Edges[2].Labels[0].X);
+		// The first gap needs a 19px marker run and 14px beside the label on each side.
+		// The second already fits with the standard rank spacing and label room.
+		Math.Abs(request.Points[^1].X - request.Points[0].X).Should().Be(reply.Labels[0].Width + 66);
+		Math.Abs(query.Points[^1].X - query.Points[0].X).Should().Be(graph.RankSpacing + query.Labels[0].Width + query.TargetMarker + 8);
+	}
+
+	[VerifyTest]
+	[Row("LR", true)]
+	[Row("RL", true)]
+	[Row("TD", false)]
+	[Row("BT", false)]
+	public void ABypassKeepsBothAnswersBesideTheDecision(string direction, bool horizontal)
+	{
+		var graph = Recorded($$"""
+			flowchart {{direction}}
+			  Cart[Cart] --> Check{Signed in?}
+			  Check -->|yes| Pay[Payment]
+			  Check -->|no| Login[Sign in]
+			  Login --> Pay
+			  Pay --> Done([Order placed])
+			""");
+		var direct = graph.Edges[1];
+		var branch = graph.Edges[2];
+		var join = graph.Edges[3];
+		direct.Points.Should().HaveCount(6);
+		branch.Points.Should().HaveCount(4);
+		join.Points.Should().HaveCount(4);
+		var yes = direct.Labels[0];
+		var no = branch.Labels[0];
+		(horizontal ? yes.X : yes.Y).Should().Be(horizontal ? no.X : no.Y);
+		var a = direct.Points[^1];
+		var b = join.Points[^1];
+		Math.Abs(horizontal ? a.Y - b.Y : a.X - b.X).Should().Be(16);
+	}
+
 	private static LayoutGraph Recorded(string body)
 	{
 		var recorder = new Recorder();
-		new Mermaid(layoutEngines: [recorder]).RenderSvg(WithLayout("dread", body));
+		new Mermaid(layoutEngines: [recorder]).RenderSvg(WithLayout("dread", body), new RenderOptions { Limits = ResourceLimits.Unlimited });
 		return Single(recorder.Graphs);
 	}
 

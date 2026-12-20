@@ -1,0 +1,29 @@
+mockup
+preset: none
+canvas: { width: 420 }
+style: |
+  :root { padding: 10px; gap: 16px; line-height: 1.4 }
+  .tracks { display: grid; grid-template-columns: 100px 1fr 2fr; column-gap: 10px; row-gap: 6px }
+  .form { display: grid; grid-template-columns: 25% 1fr; gap: 8px 12px; align-items: center }
+  .least { display: grid; grid-template-columns: repeat(3, 1fr); width: 240px; gap: 4px }
+  .cell { padding: 4px; background: #eeeeee }
+  .centre { margin: 0 auto; padding: 4px; background: #dddddd }
+  .field { height: 40px; border: 1px solid #999999 }
+  .end { align-self: flex-end }
+body:
+  - .tracks:
+      - .cell: fixed
+      - .cell: one fr
+      - .cell: two fr
+      - .cell: a
+      - .centre: centred
+  - .form:
+      - label: Name
+      - .field:
+      - label: A longer label that wraps in its track
+      - .field:
+      - .cell.end: end
+  - .least:
+      - .cell: Supercalifragilistic
+      - .cell: b
+      - .cell: c

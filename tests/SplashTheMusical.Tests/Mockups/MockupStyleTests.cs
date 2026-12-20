@@ -234,7 +234,7 @@ public class MockupStyleTests
 	}
 
 	[VerifyTest]
-	[Row("width", "2em")]
+	[Row("width", "2vw")]
 	[Row("width", "calc(100% - 2px)")]
 	[Row("padding", "-1px")]
 	[Row("color", "hsl(0, 100%, 50%)")]
@@ -244,14 +244,27 @@ public class MockupStyleTests
 	[Row("border-radius", "1px 2px 3px 4px 5px")]
 	[Row("border-radius", "-4px")]
 	[Row("border-top-left-radius", "4px 8px")]
-	[Row("letter-spacing", "0.1em")]
+	[Row("letter-spacing", "0.1ch")]
 	[Row("box-shadow", "0 2px 4px #000000")]
 	[Row("justify-content", "stretch")]
 	[Row("opacity", "2")]
-	[Row("line-height", "1.5em")]
+	[Row("line-height", "1.5ex")]
 	[Row("flex", "1 1")]
-	[Row("top", "1em")]
+	[Row("top", "1vh")]
 	[Row("z-index", "1.5")]
+	[Row("display", "inline")]
+	[Row("margin", "auto auto auto auto auto")]
+	[Row("padding", "auto")]
+	[Row("padding-left", "auto")]
+	[Row("grid-template-columns", "repeat(auto-fit, 100px)")]
+	[Row("grid-template-columns", "auto 1fr")]
+	[Row("grid-template-columns", "minmax(100px, 1fr)")]
+	[Row("grid-template-columns", "repeat(0, 1fr)")]
+	[Row("grid-template-columns", "-1fr")]
+	[Row("grid-column", "2 / 4")]
+	[Row("grid-column", "span 0")]
+	[Row("grid-area", "main")]
+	[Row("justify-items", "center")]
 	public void AValueOutsideAPropertysGrammarIsRefused(string property, string value)
 	{
 		var problem = MockupProperties.Apply(new MockupStyle(), property, value);
@@ -371,6 +384,61 @@ public class MockupStyleTests
 			var styles = Styles("", "  - .list:\n      - .item: one\n      - .item: two\n", preset);
 			(styles["one"].BorderStyle[2], styles["two"].BorderStyle[2]).Should().Be((MockupBorderStyle.Solid, MockupBorderStyle.None));
 		}
+	}
+
+	[VerifyTest]
+	public void AnEmIsTheElementsFontSizeAndARemTheCanvass()
+	{
+		var styles = Styles(
+			":root { font-size: 10px }\n.a { font-size: 2em; padding: 1.5rem 1em; margin-left: 0.5em }\n.b { font-size: 1.5rem; letter-spacing: 0.5em; line-height: 2em; width: 3em }\n.c { padding: 1em; font-size: 20px }",
+			"  - .a:\n      - p.b: inner\n  - p.c: late\n");
+
+		var (a, inner, late) = (styles[".a"], styles["inner"], styles["late"]);
+		(a.FontSize, a.Padding[0], a.Padding[1], a.Margin[3]).Should().Be((20, 15, 20, 10));
+		(inner.FontSize, inner.LetterSpacing, inner.LineHeight, inner.Width.Value).Should().Be((15, 7.5, 30, 45));
+		late.Padding[0].Should().Be(20);
+	}
+
+	[VerifyTest]
+	[Row("wireframe", 21)]
+	[Row("clean", 21)]
+	[Row("none", 24)]
+	public void ARemIsOfThePresetsFontSize(string preset, double padding)
+	{
+		Styles(".box { padding: 1.5rem }", "  - .box: x\n", preset)["x"].Padding[0].Should().Be(padding);
+	}
+
+	[VerifyTest]
+	public void DisplayTakesTheValuesAnHtmlAuthorWrites()
+	{
+		var styles = Styles(
+			".a { display: block }\n.b { display: inline-flex }\n.c { display: inline-block; flex-direction: column }\n.d { display: flex }\n.e { display: grid }",
+			"  - p.a: block\n  - p.b: inline\n  - p.c: column\n  - p.d: flex\n  - p.e: grid\n  - p: plain\n");
+
+		new[] { "block", "inline", "column", "flex", "grid", "plain" }.Select(key => (styles[key].Display, styles[key].Inline, styles[key].DirectionSet)).Should().Equal(
+			[(MockupDisplay.Block, false, false), (MockupDisplay.InlineFlex, true, false), (MockupDisplay.InlineBlock, true, true), (MockupDisplay.Flex, false, false), (MockupDisplay.Grid, false, false), (MockupDisplay.Default, false, false)]);
+	}
+
+	[VerifyTest]
+	public void AGridTakesTracksAndAnItemTakesASpan()
+	{
+		var styles = Styles(
+			".g { display: grid; grid-template-columns: 100px repeat(2, 1fr 2.5fr) 10% 1em }\n.s { grid-column: span 2 }\n.all { grid-column: 1 / -1 }\n.auto { grid-column: span 3; grid-column: auto }",
+			"  - .g:\n      - p.s: two\n      - p.all: every\n      - p.auto: one\n");
+
+		styles[".g"].GridColumns.Select(t => $"{t.Value}{t.Unit}").Should().Equal(["100Px", "1Fr", "2.5Fr", "1Fr", "2.5Fr", "10Percent", "16Px"]);
+		(styles["two"].GridColumnSpan, styles["every"].GridColumnSpan, styles["one"].GridColumnSpan).Should().Be((2, 0, 1));
+	}
+
+	[VerifyTest]
+	public void AMarginOfAutoIsMarkedAndALaterLengthClearsIt()
+	{
+		var styles = Styles(".a { margin: 0 auto }\n.b { margin: auto; margin-top: 4px }\n.c { margin-left: auto }", "  - p.a: a\n  - p.b: b\n  - p.c: c\n");
+
+		styles["a"].MarginAuto.Should().Equal([false, true, false, true]);
+		styles["b"].MarginAuto.Should().Equal([false, true, true, true]);
+		(styles["b"].Margin[0], styles["b"].Margin[1]).Should().Be((4, 0));
+		styles["c"].MarginAuto.Should().Equal([false, false, false, true]);
 	}
 
 	/// <summary>The computed style of each element of <paramref name="body"/> by its text, and of each element without text by its key.</summary>

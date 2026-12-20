@@ -37,14 +37,15 @@ VitePress drops a word after a space, so the page shows the block as plain C#. W
 
 ## Playground
 
-`playground.md` is a page where a visitor types a source and STM and mermaid.js each draw it. STM runs in the browser:
+`playground.md` compares Mermaid diagrams in STM and mermaid.js and previews STM mockups. STM runs in the browser:
 `wasm/SplashTheMusical.Playground.csproj` is a `browser-wasm` project that exports `Playground.Render` to JavaScript,
 and `scripts/playground.mjs` publishes it and copies its `_framework` folder to `public/playground`, which git ignores.
 `mise run site-build` and the site workflow run the script before each build, and `mise run site-dev` runs it when the
 folder is missing. The project needs no workload.
 
 `public/playground/worker.js` loads STM in a worker, so a long render does not block the page, and the page stops a
-render that takes over 10 seconds and starts the worker again. `Playground.vue` in the theme is the page.
+render that takes over 10 seconds and starts the worker again. The publish script versions the worker and its .NET
+loader together, and VitePress embeds that worker's URL in `Playground.vue`.
 
 The examples are the files of `theme/examples`, which `theme/playground-examples.js` imports as raw text and names in
 order. Its `examples` are the row of buttons above the editor, and its `presets` are the rows under it that
