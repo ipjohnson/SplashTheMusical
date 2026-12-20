@@ -1,35 +1,34 @@
 # The DeathRattleDazzle layout
 
-DeathRattleDazzle is STM's own layout engine for graph diagrams. It draws every edge as an orthogonal trace, with a
-port of its own on each node it joins, and frames every group. Its code is
-`src/SplashTheMusical.Layout/DeathRattleDazzle`, in the namespace `SplashTheMusical.Layout.DeathRattleDazzle`, and its
-entry point is `DreadLayout.Run`. Its types use the prefix `Dread`, such as `DreadInput`, `DreadResult`, `DreadOptions` and `DreadScratch`. Lowercase `dread` is only
+DeathRattleDazzle is STM's own layout engine for graph diagrams. It draws every edge as an orthogonal trace, with a port
+of its own on each node it joins, and frames every group. Its code is `src/SplashTheMusical.Layout/DeathRattleDazzle`,
+in the namespace `SplashTheMusical.Layout.DeathRattleDazzle`, and its entry point is `DreadLayout.Run`. Its types use
+the prefix `Dread`, such as `DreadInput`, `DreadResult`, `DreadOptions` and `DreadScratch`. Lowercase `dread` is only
 the name a diagram's config uses to pick it, `GraphLayoutChoice.Dread` in the core.
 
 DeathRattleDazzle does not reproduce mermaid.js, dagre or ELK, and STM claims no parity for it. A diagram laid out with
 it does not match mermaid.js, has no ledger entries and has no L4 rows. The conformance harness sets the internal
 `MermaidOptions.DagreForElk`, so L3, L4 and `corpus/l4` measure STM's ports of mermaid.js and not this engine.
 
-The engine is the research of ipjohnson/SplashTheMusical#824 written as production code. That issue holds the
-research, the survey of real flowcharts that shaped the engine, the measures a drawing is judged by, and the owner's
-picks between drawings.
+The engine is the research of ipjohnson/SplashTheMusical#824 written as production code. That issue holds the research,
+the survey of real flowcharts that shaped the engine, the measures a drawing is judged by, and the owner's picks between
+drawings.
 
 ## What it draws
 
-Nodes sit in ranks that follow the diagram's direction, `TB`, `BT`, `LR` or `RL`. Every segment of a trace is
-horizontal or vertical. An edge leaves and enters a node at a port of its own on the node's side, and the ports of a
-side follow the order of what they lead to. In the layered path a node grows across its rank to hold its ports. Where
-a trace has to move across between two ranks, it takes a track of the channel between them that no overlapping jog
-shares.
+Nodes sit in ranks that follow the diagram's direction, `TB`, `BT`, `LR` or `RL`. Every segment of a trace is horizontal
+or vertical. An edge leaves and enters a node at a port of its own on the node's side, and the ports of a side follow
+the order of what they lead to. In the layered path a node grows across its rank to hold its ports. Where a trace has to
+move across between two ranks, it takes a track of the channel between them that no overlapping jog shares.
 
-Every group gets a frame, at every depth, with its padding and its title. A group that holds no node gets a frame of
-its title's size, or one that holds the frames of its groups. A trace keeps out of the frame of a group that holds
-neither of its ends wherever an order of the ranks allows it.
+Every group gets a frame, at every depth, with its padding and its title. A group that holds no node gets a frame of its
+title's size, or one that holds the frames of its groups. A trace keeps out of the frame of a group that holds neither
+of its ends wherever an order of the ranks allows it.
 
 An edge's centre label sits on its trace just before its target. A label at an edge's head or tail sits beside the
 trace's last or first segment. Each label keeps clear of the marker STM draws at its end of the trace. A self loop is
-drawn beside its node, an edge between two nodes of one rank runs across inside the rank gap, and an edge that ends on
-a group ends on the border of the group's frame.
+drawn beside its node, an edge between two nodes of one rank runs across inside the rank gap, and an edge that ends on a
+group ends on the border of the group's frame.
 
 The work of each search stage is counted in steps and never in time, so a graph gives the same drawing on any machine.
 The TypeScript, Dart and Java that InauguralSwim writes from the folder give the same coordinates as .NET. STM draws
@@ -48,11 +47,11 @@ flowchart LR
   a --> b --> c
 ```
 
-`layout: dread` lays out flowchart, state, class, ER and requirement diagrams with DeathRattleDazzle, and the
-agentflow, use case and mindmap diagrams that draw through the same `GraphDrawing.Draw`. No engine needs to be
-registered. A host makes it the default of every diagram by putting `layout: dread` in `MermaidOptions.SiteConfig`,
-and stops a diagram changing it with `LockedKeys`, as the site's [layout engines guide](../site/guide/layout-engines.md)
-shows for an engine of the host's own.
+`layout: dread` lays out flowchart, state, class, ER and requirement diagrams with DeathRattleDazzle, and the agentflow,
+use case and mindmap diagrams that draw through the same `GraphDrawing.Draw`. No engine needs to be registered. A host
+makes it the default of every diagram by putting `layout: dread` in `MermaidOptions.SiteConfig`, and stops a diagram
+changing it with `LockedKeys`, as the site's [layout engines guide](../site/guide/layout-engines.md) shows for an engine
+of the host's own.
 
 `elk` is the default `layout` of these types. Without an `IElkLayoutEngine`, `elk` and `elk.box` are laid out with
 DeathRattleDazzle too, and with no warning. The owner decided this on 2026-12-17: "I think dread is good enough to be
@@ -74,10 +73,10 @@ line style share a line over the ranks they both pass. STM passes 0, and no conf
 
 ## How it works and where each part comes from
 
-`DreadLayout.Run` asks `DreadForest.Classify` what the graph is. A graph whose every component is a rooted tree, with
-no group and nothing else the tree path does not keep, goes to the tree path, `DreadTree`. Every other graph goes to
-the layered path, `DreadLayered`. Each source file starts with what it does, why, and which work each part comes from,
-or that it is our own. "Our own" means the research of #824 or the production work after it.
+`DreadLayout.Run` asks `DreadForest.Classify` what the graph is. A graph whose every component is a rooted tree, with no
+group and nothing else the tree path does not keep, goes to the tree path, `DreadTree`. Every other graph goes to the
+layered path, `DreadLayered`. Each source file starts with what it does, why, and which work each part comes from, or
+that it is our own. "Our own" means the research of #824 or the production work after it.
 
 ### The tree path
 
@@ -112,6 +111,18 @@ nodes that must share a rank. `DreadLayered` runs its stages in this order.
 | Routes | `DreadRoutes`, `DreadLoops` | Turns the coordinates to the page and writes each route, label and frame, and draws self loops, edges inside a rank and loops on a frame | Our own |
 | Slide rules | `DreadSlides` | Slides one inner segment of a finished trace sideways when that shortens it or takes out a bend, and keeps the slide only when it stays clear and crosses no more traces | Our own |
 
+### After the engine
+
+`DreadLayoutEngine` writes the engine's result into the `LayoutGraph`, and then `DreadRefinement` in
+`src/SplashTheMusical/Diagrams` finishes the routes on a graph of 2 to 256 edges where at least one edge has a centre
+label and no other. It lines up the labels that end in one rank where their runs are clear. On a graph with no group it
+also slides an inner run of a trace off another edge's label. On a graph of up to 8 nodes and 10 edges with no group, it
+spreads two labelled edges that run opposite ways between the same two nodes, and the branches of a fork, onto lanes of
+their own. The engine keeps room for those lanes when `DreadOptions.ReservePairSpace` is set, which `DreadLayoutEngine`
+sets for such a graph. Each move is kept only when it leaves every label, node and other line clear. This pass is our
+own. It lives in the core and not in the engine's folder, so InauguralSwim does not transpile it, and `DreadLayout.Run`
+alone gives the engine's drawing without it.
+
 `DreadSort` sorts as .NET's introsort does, which is [Musser][musser]'s algorithm. `DreadCheck`, `DreadOptions`,
 `DreadScratch`, `DreadInput` and `DreadResult` are our own design.
 
@@ -120,14 +131,20 @@ nodes that must share a rank. `DreadLayered` runs its stages in this order.
 Each work was checked against the publication: its publisher's record, and its text where it could be reached.
 
 - [Reingold and Tilford, Tidier drawings of trees, IEEE Transactions on Software Engineering 7(2), 1981][rt]
-- [Sugiyama, Tagawa and Toda, Methods for visual understanding of hierarchical system structures, IEEE Transactions on Systems, Man, and Cybernetics 11(2), 1981][stt]
-- [Gansner, Koutsofios, North and Vo, A technique for drawing directed graphs, IEEE Transactions on Software Engineering 19(3), 1993][gknv]
+- [Sugiyama, Tagawa and Toda, Methods for visual understanding of hierarchical system structures, IEEE Transactions on
+  Systems, Man, and Cybernetics 11(2), 1981][stt]
+- [Gansner, Koutsofios, North and Vo, A technique for drawing directed graphs, IEEE Transactions on Software Engineering
+  19(3), 1993][gknv]
 - [Sander, Layout of compound directed graphs, Technical Report A/03/96, Universität des Saarlandes, 1996][sander]
 - [Barth, Jünger and Mutzel, Simple and efficient bilayer cross counting, Graph Drawing 2002, LNCS 2528][bjm]
-- [Hashimoto and Stevens, Wire routing by optimizing channel assignment within large apertures, 8th Design Automation Workshop, 1971][hs]
-- [Even, Itai and Shamir, On the complexity of timetable and multicommodity flow problems, SIAM Journal on Computing 5(4), 1976][eis]
-- [Greig, Porteous and Seheult, Exact maximum a posteriori estimation for binary images, Journal of the Royal Statistical Society Series B 51(2), 1989][gps]
-- [Edmonds and Karp, Theoretical improvements in algorithmic efficiency for network flow problems, Journal of the ACM 19(2), 1972][ek]
+- [Hashimoto and Stevens, Wire routing by optimizing channel assignment within large apertures, 8th Design Automation
+  Workshop, 1971][hs]
+- [Even, Itai and Shamir, On the complexity of timetable and multicommodity flow problems, SIAM Journal on Computing
+  5(4), 1976][eis]
+- [Greig, Porteous and Seheult, Exact maximum a posteriori estimation for binary images, Journal of the Royal
+  Statistical Society Series B 51(2), 1989][gps]
+- [Edmonds and Karp, Theoretical improvements in algorithmic efficiency for network flow problems, Journal of the ACM
+  19(2), 1972][ek]
 - [Musser, Introspective sorting and selection algorithms, Software: Practice and Experience 27(8), 1997][musser]
 
 [rt]: https://doi.org/10.1109/TSE.1981.234519
@@ -149,9 +166,9 @@ engine with its own. The owner allowed one comparison in the research: the time 
 package take, and nothing they draw. A change to the engine keeps this rule. Its sources are the works cited in the
 headers, which were checked against the publications themselves.
 
-`DreadSort` is the one part of the folder taken from code outside STM. It ports the introsort of `ArraySortHelper<T>` from dotnet/runtime under
-the MIT license, as `THIRD-PARTY-NOTICES.md` lists, because the research code sorts with .NET's unstable sort and only
-.NET's own steps give its order where keys are equal.
+`DreadSort` is the one part of the folder taken from code outside STM. It ports the introsort of `ArraySortHelper<T>`
+from dotnet/runtime under the MIT license, as `THIRD-PARTY-NOTICES.md` lists, because the research code sorts with
+.NET's unstable sort and only .NET's own steps give its order where keys are equal.
 
 ## What it does not do
 
@@ -162,21 +179,21 @@ Each item below was checked against the code. The headers of the files it names 
 - **Few edges come out straight.** `DreadCross` lines an item up with the median of what it joins only as far as its
   neighbours leave room, so most edges of the layered path have a bend.
 - **Ranks are the longest path from a source.** `DreadRanks` does not minimise the length of the edges, and a long edge
-  gets a dummy item in every rank it passes. Dense diagrams make many items, take longer, and are drawn with many crossings.
-  A graph over `DreadOptions.MostItems` items is refused and laid out with the dagre port.
-- **A group's end points share its last rank.** `DreadRanks` moves the nodes of an outermost group that no edge
-  leaves to the group's last rank, which can make edges long.
+  gets a dummy item in every rank it passes. Dense diagrams make many items, take longer, and are drawn with many
+  crossings. A graph over `DreadOptions.MostItems` items is refused and laid out with the dagre port.
+- **A group's end points share its last rank.** `DreadRanks` moves the nodes of an outermost group that no edge leaves
+  to the group's last rank, which can make edges long.
 - **Labels in a top-to-bottom graph have little room.** A centre label sits on its trace just before its target. That
-  fits a left-to-right graph, but a wide label in a top-to-bottom graph can touch another trace or label. The labels of
-  a self loop are given room. The labels of an edge inside a rank, of a loop on a frame and of a route cut at a frame
-  are not.
+  fits a left-to-right graph, but a wide label in a top-to-bottom graph can touch another trace or label.
+  `DreadRefinement` moves some labels clear on small graphs, but keeps no room for them. The labels of a self loop are
+  given room. The labels of an edge inside a rank, of a loop on a frame and of a route cut at a frame are not.
 - **Two traces can share a line**, more often with compaction on.
 - **A group's own direction is not honoured.** Every group is laid out in the graph's direction.
 - **Some frames cannot be kept clear.** When no order of the ranks keeps every trace out of the frames of groups that
   hold neither of its ends, such as three groups on the same ranks with an edge between each pair, `DreadSides` keeps
   the passes few.
-- **The two paths are separate.** A graph is drawn by the tree path or by the layered path, so an edit that adds a
-  cycle or a group to a tree changes the whole picture.
+- **The two paths are separate.** A graph is drawn by the tree path or by the layered path, so an edit that adds a cycle
+  or a group to a tree changes the whole picture.
 - **Compaction has no config key.** STM passes 0. At a higher value a merged line keeps its detours, because
   `DreadSlides` leaves a trace that shares a line alone.
 
@@ -190,6 +207,7 @@ Each item below was checked against the code. The headers of the files it names 
 | Its list | `tests/SplashTheMusical.Conformance/Fixtures/death-rattle-dazzle-gate.txt` | The known failures of the softer faults: a label that hits something, a label on a marker, two traces on one line and an end off its border. A line is the case, the fault, the cause and the issue, and the test fails once a listed case passes |
 | The pictures | `mise run death-rattle-dazzle-svg` | Writes the corpus cases' SVGs to `.artifacts/death-rattle-dazzle/svg` through `STM_DREAD_SVG_DIR` |
 | The seam | `DreadLayoutTests` and `ElkLayoutEngineTests` in `tests/SplashTheMusical.Tests/Diagrams` | `layout: dread` reaches the engine in each type, `elk` without an `IElkLayoutEngine` draws the same bytes as `dread`, a host's engine named `dread` comes first, a cancelled token stops the layout, and a graph over the bound goes to dagre with its warning |
+| The refinement | `DreadRefinementTests` in `tests/SplashTheMusical.Tests/Diagrams` | `DreadRefinement` lines labels up only when the whole row is clear, slides a run only into a free lane, keeps a head label with its marker, spreads pairs only on small graphs without frames, and puts both routes and labels back when a lane is blocked |
 | The transpile | `mise run swim-death-rattle-dazzle`, which runs `tools/swim/run.sh`, and the CI job of the same name | InauguralSwim writes the folder in TypeScript, Dart and Java, and each target runs the probe of `tests/SplashTheMusical.Tests/Transpile/DeathRattleDazzle` and must print the lines of `dread` in `layout-probe.txt`, which `LayoutProbeTests` holds to .NET. `tools/swim/death-rattle-dazzle.swim.json` names the units |
 | The benchmarks | `StmBenchmarks` and `DreadLayoutBenchmarks` in `tests/SplashTheMusical.Benchmarks` | The stage `render-dread` renders the small, medium and large flowcharts of `corpus/benchmarks/cases.txt` with `layout: dread` under `mise run bench`, and `docs/benchmarks/own-budget.txt` holds a line for each. `mise run bench-dread` times `DreadLayout.Run` alone, which no budget holds. `DreadAllocationTests` holds the bytes a second render allocates |
 

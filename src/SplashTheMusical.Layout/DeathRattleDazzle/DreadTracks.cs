@@ -14,8 +14,8 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// assignment of Hashimoto and Stevens, "Wire routing by optimizing channel assignment within large apertures",
 /// Proceedings of the 8th Design Automation Workshop, 1971, which puts wire segments, taken as intervals, in the fewest
 /// channels with no two overlapping in one, and which later work calls the left-edge algorithm. The room for frames is
-/// our own. A channel keeps the research code's size while every frame beside it
-/// keeps no more than half the rank gap less <see cref="FrameGap"/> beyond its nodes, as the research code's 16 does.
+/// our own. A channel keeps the research code's size while every frame beside it keeps no more than half the rank gap
+/// less <see cref="FrameGap"/> beyond its nodes, as the research code's 16 does.
 /// </para>
 /// <para>
 /// A channel also keeps room before its tracks for the labels at the tails of the edges that leave its rank, and its
