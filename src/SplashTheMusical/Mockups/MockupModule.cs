@@ -54,6 +54,7 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 		new(context.Checkpoint, context.TextMeasurer, context.SvgId, context.State, context.Config.ThemeVariables)
 		{
 			Icons = context.Icons,
+			Limits = context.Limits,
 			Report = context.Report,
 			LookVariables = sketch ? null : MockupLook.Variables(context),
 			Sketch = sketch ? MockupSketch.For(context) : null,

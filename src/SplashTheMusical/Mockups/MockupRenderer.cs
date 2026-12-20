@@ -25,7 +25,7 @@ internal ref struct MockupRenderer
 	private const double PlaceholderOpacity = 0.5;
 
 	/// <summary>The width at the right of a select that its chevron is centred in.</summary>
-	private const double Chevron = 28;
+	internal const double Chevron = 28;
 
 	private readonly MockupLayout _layout;
 	private readonly SvgWriter _svg;
