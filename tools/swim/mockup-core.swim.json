@@ -133,6 +133,7 @@
         "../../src/SplashTheMusical/MermaidOptions.cs",
         "../../src/SplashTheMusical/MermaidStyleCache.cs",
         "../../src/SplashTheMusical/Mockups/Mockup.cs",
+        "../../src/SplashTheMusical/Mockups/MockupAnimation.cs",
         "../../src/SplashTheMusical/Mockups/MockupLook.cs",
         "../../src/SplashTheMusical/Mockups/MockupModule.cs",
         "../../src/SplashTheMusical/Mockups/MockupSketch.cs",

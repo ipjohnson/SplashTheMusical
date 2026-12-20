@@ -70,6 +70,19 @@ internal ref struct MockupRenderer
 		{
 			renderer.DrawFrame(frame);
 		}
+
+		context.Marks?.Finish(layout);
+	}
+
+	/// <summary>
+	/// Where the border box of <paramref name="node"/> is drawn, from the place of its parent's: its place in the
+	/// parent, its shift and its <c>transform</c>'s translate.
+	/// </summary>
+	public static (double X, double Y) Origin(MockupNode node, double originX, double originY)
+	{
+		var box = node.Box;
+		var style = node.Style;
+		return (originX + box.X + box.ShiftX + Translate(style.TranslateX, box.BoxWidth), originY + box.Y + box.ShiftY + Translate(style.TranslateY, box.BoxHeight));
 	}
 
 	/// <summary>The front matter's title, centred over the frames in the canvas's font and text colour.</summary>
@@ -161,8 +174,7 @@ internal ref struct MockupRenderer
 			return;
 		}
 
-		var x = originX + box.X + box.ShiftX + Translate(style.TranslateX, box.BoxWidth);
-		var y = originY + box.Y + box.ShiftY + Translate(style.TranslateY, box.BoxHeight);
+		var (x, y) = Origin(node, originX, originY);
 		if (node.Run >= 0)
 		{
 			if (!style.VisibilityHidden)
@@ -180,6 +192,11 @@ internal ref struct MockupRenderer
 			_svg.WriteAttribute("opacity", style.Opacity);
 		}
 
+		// An animation fades and focuses the box's own drawing, with its text, and each box inside it on its own.
+		var marks = _context.Marks;
+		var marked = marks is not null && node.Element is not null;
+		var grouped = marked && marks!.Begin(node);
+		var holdsBoxes = marked && node.Children.Exists(static child => child.Run < 0);
 		if (!style.VisibilityHidden)
 		{
 			if (node.Tag is "table" or "fieldset" && box.Head() is { } head)
@@ -207,6 +224,12 @@ internal ref struct MockupRenderer
 			}
 		}
 
+		if (marked && holdsBoxes)
+		{
+			marks!.End(grouped);
+			marked = false;
+		}
+
 		var clipped = style.OverflowHidden && node.Children.Count > 0;
 		if (clipped)
 		{
@@ -229,6 +252,11 @@ internal ref struct MockupRenderer
 		if (clipped)
 		{
 			_svg.EndElement();
+		}
+
+		if (marked)
+		{
+			marks!.End(grouped);
 		}
 
 		if (faded)

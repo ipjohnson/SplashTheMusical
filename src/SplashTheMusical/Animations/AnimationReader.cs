@@ -1082,6 +1082,7 @@ internal sealed partial class AnimationReader
 	{
 		var what = element.Element.Kind switch
 		{
+			_ when _scope.Screen => _scope.Describe(element),
 			AnimationElementKind.Node => $"node '{element.Element.Id}'",
 			AnimationElementKind.Group => $"subgraph '{element.Element.Id}'",
 			AnimationElementKind.Edge => $"edge '{element.Element.Id}'",

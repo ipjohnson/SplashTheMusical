@@ -55,6 +55,26 @@ internal sealed class MockupRenderContext(Checkpoint checkpoint, ITextMeasurer t
 
 	/// <summary>Sketches the outlines of the <c>handDrawn</c> look, or <c>null</c> in any other look.</summary>
 	public IMockupSketch? Sketch { get; init; }
+
+	/// <summary>Marks each box's drawing for an animation, or <c>null</c> for a render that plays none.</summary>
+	public IMockupMarks? Marks { get; init; }
+}
+
+/// <summary>
+/// What an animated render marks in the drawing: the layer and the group around each box's own drawing, which an
+/// animation's tracks fade and focus, and the rings and badges of its state actions. <see cref="MockupModule"/> gives one
+/// when the render plays an animation or records its layers.
+/// </summary>
+internal interface IMockupMarks
+{
+	/// <summary>Starts the marks of the box of <paramref name="node"/>, and returns whether it started a group.</summary>
+	bool Begin(MockupNode node);
+
+	/// <summary>Ends the marks <see cref="Begin"/> started.</summary>
+	void End(bool grouped);
+
+	/// <summary>Writes the rings and badges of the state actions after the frames of <paramref name="layout"/>.</summary>
+	void Finish(MockupLayout layout);
 }
 
 /// <summary>

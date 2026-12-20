@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Rendering;
 
@@ -13,6 +14,20 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 	internal static MockupModule Instance { get; } = new();
 
 	public override string DiagramType => MockupDocument.Type;
+
+	internal override bool Animated => true;
+
+	internal override AnimationScope AnimationScope(MermaidDocument document) => MockupAnimation.Scope((MockupDocument)document);
+
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => MockupAnimation.Order(scope, from);
+
+	/// <remarks><c>walk</c> plays a form filled in, which is not built yet, so a mockup tours its boxes.</remarks>
+	internal override string Auto(MermaidDocument document, AnimationScope scope) => "tour";
+
+	/// <remarks>A box takes its paint from its computed style, which no track changes, so none has one here.</remarks>
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
+
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => MockupAnimation.Place((MockupLayout)layout, element);
 
 	public override bool Detect(ReadOnlySpan<char> text) =>
 		text.StartsWith(MockupDocument.Type, StringComparison.Ordinal)
@@ -43,14 +58,17 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
-		MockupRenderer.Draw(layout, svg, RenderContext(context, sketch: true));
+		var marks = context.Animation is not null || context.States is not null || svg.RecordsLayers
+			? new MockupMarks(svg, context.Animation, context.States)
+			: null;
+		MockupRenderer.Draw(layout, svg, RenderContext(context, sketch: true, marks));
 	}
 
 	/// <summary>
 	/// The part of the core's context that the type's layout step and renderer read. The layout step reads the look's
 	/// custom properties, and the renderer, with <paramref name="sketch"/>, the strokes of the <c>handDrawn</c> look.
 	/// </summary>
-	internal static MockupRenderContext RenderContext(DiagramRenderContext context, bool sketch = false) =>
+	internal static MockupRenderContext RenderContext(DiagramRenderContext context, bool sketch = false, IMockupMarks? marks = null) =>
 		new(context.Checkpoint, context.TextMeasurer, context.SvgId, context.State, context.Config.ThemeVariables)
 		{
 			Icons = context.Icons,
@@ -58,5 +76,6 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 			Report = context.Report,
 			LookVariables = sketch ? null : MockupLook.Variables(context),
 			Sketch = sketch ? MockupSketch.For(context) : null,
+			Marks = marks,
 		};
 }
