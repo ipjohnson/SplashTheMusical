@@ -44,22 +44,41 @@ internal sealed class MockupNode
 /// <summary>
 /// CSS's cascade over a mockup's tree: for each element the declarations of the rules that match it, in the order of
 /// specificity and then of the tags' defaults, the preset and the source, then the element's own <c>style</c>.
-/// Inherited properties and custom properties come from the parent.
+/// Inherited properties and custom properties come from the parent. A declaration drawn as near as the subset can,
+/// and a selector of a moment such as <c>:hover</c>, is the warning <c>Approximated</c> once, however many elements
+/// and frames it reaches.
 /// </summary>
 internal sealed class MockupCascade
 {
 	private readonly List<(MockupSelector Selector, MockupRule Rule, int Order)> _rules = [];
 	private readonly List<(int Specificity, int Order, MockupRule Rule)> _matches = [];
+	private readonly HashSet<MockupDeclaration> _approximated = [];
+	private readonly Action<MermaidDiagnostic> _report;
 	private readonly int _sourceStart;
 	private readonly bool[] _sourceMatched;
 
-	public MockupCascade(MockupDocument document)
+	public MockupCascade(MockupDocument document, Action<MermaidDiagnostic>? report = null)
 	{
+		_report = report ?? (static _ => { });
 		Add(MockupPresets.TagRules);
 		Add(MockupPresets.Rules(document.Preset));
 		_sourceStart = _rules.Count;
 		Add(document.Rules);
 		_sourceMatched = new bool[_rules.Count - _sourceStart];
+		foreach (var rule in document.Rules)
+		{
+			foreach (var selector in rule.Selectors)
+			{
+				if (selector.Moment is { } moment)
+				{
+					_report(MockupProblems.Warning(
+						MockupProblems.Approximated,
+						$"'{selector.Text}' matches no element, because a picture shows no :{moment}.",
+						selector.Line,
+						selector.Column));
+				}
+			}
+		}
 	}
 
 	/// <summary>The selectors of the source's <c>style</c> that matched no element of any tree this cascade built.</summary>
@@ -68,7 +87,8 @@ internal sealed class MockupCascade
 		var unmatched = new List<MockupSelector>();
 		for (var i = 0; i < _sourceMatched.Length; i++)
 		{
-			if (!_sourceMatched[i])
+			// A selector of a moment is the warning Approximated instead.
+			if (!_sourceMatched[i] && _rules[_sourceStart + i].Selector.Moment is null)
 			{
 				unmatched.Add(_rules[_sourceStart + i].Selector);
 			}
@@ -193,9 +213,13 @@ internal sealed class MockupCascade
 
 						style.Variables[declaration.Property] = value;
 					}
-					else if (MockupProperties.Apply(style, declaration.Property, value) is { } problem)
+					else if (MockupProperties.Apply(style, declaration.Property, value, out var approximated) is { } problem)
 					{
 						throw new MermaidParseException(MockupProblems.Error(problem.Code, problem.Message, declaration.Line, declaration.Column));
+					}
+					else if (approximated is not null && _approximated.Add(declaration))
+					{
+						_report(MockupProblems.Warning(MockupProblems.Approximated, approximated, declaration.Line, declaration.Column));
 					}
 				}
 			}

@@ -28,9 +28,12 @@ internal sealed class MockupCompound
 	/// <summary>Whether <c>&gt;</c> joins this compound to the one on its left. A space joins them without it.</summary>
 	public bool Child { get; set; }
 
+	/// <summary>The pseudo-class of a moment a picture does not show, such as <c>hover</c>, which no element is in.</summary>
+	public string? Moment { get; set; }
+
 	public bool Matches(MockupNode node)
 	{
-		if ((Tag is not null && Tag != node.Tag) || (Id is not null && Id != node.Id) || (Root && node.Parent is not null))
+		if (Moment is not null || (Tag is not null && Tag != node.Tag) || (Id is not null && Id != node.Id) || (Root && node.Parent is not null))
 		{
 			return false;
 		}
@@ -80,6 +83,9 @@ internal sealed class MockupSelector
 	private const string Supported = "A selector is a tag, a .class, an #id, [type=...], [checked], :root, :first-child, :last-child, :nth-child(odd), :nth-child(even) or :not(), joined by a space or '>'.";
 
 	public List<MockupCompound> Compounds { get; } = [];
+
+	/// <summary>The pseudo-class of a moment, such as <c>hover</c>, of a compound outside <c>:not()</c>, so the selector matches no element.</summary>
+	public string? Moment { get; private set; }
 
 	/// <summary>The ids, then the classes and pseudo-classes, then the tags, each in eight bits.</summary>
 	public int Specificity { get; private set; }
@@ -161,6 +167,7 @@ internal sealed class MockupSelector
 
 			selector.Compounds.Add(compound);
 			selector.Specificity += specificity;
+			selector.Moment ??= compound.Moment;
 			child = false;
 		}
 
@@ -265,6 +272,10 @@ internal sealed class MockupSelector
 				else if (name is "last-child")
 				{
 					compound.LastChild = true;
+				}
+				else if (name is "hover" or "focus" or "focus-visible" or "active" or "visited")
+				{
+					compound.Moment = name.ToString();
 				}
 				else if (name is "scope")
 				{

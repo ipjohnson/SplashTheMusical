@@ -55,7 +55,7 @@ internal static class MockupLayoutStep
 		}
 
 		// Every state is laid out, also for a render of one, because the canvas is as tall as the tallest of them.
-		var cascade = new MockupCascade(document);
+		var cascade = new MockupCascade(document, context.Report);
 		var all = new List<MockupFrame>();
 		if (document.States.Count == 0)
 		{

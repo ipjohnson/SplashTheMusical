@@ -10,12 +10,12 @@ A prototype of the first part is built, and the rest is not. `Mockup.Default` re
 and paint, in the presets `wireframe`, `clean` and `none`, in every look and in both SVG outputs. An element's `in` and
 `RenderOptions.State` are built, and the animation's `state` action is not. A part of this design that is not built
 yet is a problem with the code `NotBuilt`, so a source never draws without it. Of what decision 26 added, the familiar
-CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids.
-`code`, the approximated properties and runs of text are not built, and the code still refuses them with the problems
-it gave before. The warnings and limits of [Problems](#problems) are built, apart from `Approximated`. `stm render`
-reads a file named `.mockup`. `Mermaid.Write` writes a mockup back in
-[the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints. The type is marked
-experimental, and its syntax and API may change.
+CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids. The
+[approximated properties](#approximated-properties) are built too, with `transform`'s `translate()` and a shadow's
+spread. `code` and runs of text are not built, and the code still refuses them with the problems it gave before. The
+warnings and limits of [Problems](#problems) are built. `stm render` reads a file named `.mockup`. `Mermaid.Write`
+writes a mockup back in [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints. The
+type is marked experimental, and its syntax and API may change.
 
 What is built is held to Chromium. Each case of `corpus/mockup` is laid out by Chromium as an HTML page of the same
 tree and styles, and a test fails when one of STM's boxes is off. [corpus/mockup/README.md](../corpus/mockup/README.md)
@@ -600,7 +600,7 @@ property and an unknown value stay errors.
 | A `box-shadow` of several shadows | The first, approximated as above |
 | A `box-shadow` with `inset` | Nothing |
 | `text-shadow` | Nothing |
-| `linear-gradient()`, `radial-gradient()` or `conic-gradient()` in `background` or `background-image` | The gradient's first colour |
+| `linear-gradient()`, `radial-gradient()` or `conic-gradient()`, or its `repeating-` form, in `background` or `background-image` | The gradient's first colour |
 | `url()` in `background` or `background-image` | Nothing, because STM fetches no image |
 | `transform` with `rotate()`, `scale()`, `skew()` or `matrix()` | The box as if the function were not there, with any `translate()` of the same value kept |
 | `filter`, `backdrop-filter` | Nothing, because flutter_svg draws no `filter` |
@@ -611,7 +611,9 @@ property and an unknown value stay errors.
 | A property other than a run's six on a [run](#text-inside-a-line) | The run without it |
 
 `outline` and a `translate()` are not in the table, because they are drawn as CSS draws them, as the table of
-properties gives.
+properties gives. A value of `none` or `auto` of a property the table drops, such as `transition: none`, drops nothing
+and is no warning. The cascade gives the warnings with the render, in `RenderOptions.Diagnostics`, and a parse gives
+none.
 
 ### Custom properties
 
