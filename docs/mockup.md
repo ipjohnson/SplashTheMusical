@@ -13,6 +13,8 @@ yet is a problem with the code `NotBuilt`, so a source never draws without it. O
 CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids. The
 [approximated properties](#approximated-properties) are built too, with `transform`'s `translate()` and a shadow's
 spread. Runs of text are built, with `code` measured in Liberation Mono, the font STM measures `monospace` with. The
+attribute output names one family on every text, so it draws a code run in that family at the place measured in
+Liberation Mono, with a gap after it, until ipjohnson/SplashTheMusical#957 gives it a monospaced family. The
 warnings and limits of [Problems](#problems) are built. `stm render` reads a file named `.mockup`. `Mermaid.Write`
 writes a mockup back in [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints. The
 type is marked experimental, and its syntax and API may change.

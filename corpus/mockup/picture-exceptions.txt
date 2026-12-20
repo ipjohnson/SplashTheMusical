@@ -24,3 +24,7 @@ sizes	text lighter than Chromium's on macOS	#888
 space	text lighter than Chromium's on macOS	#888
 table-groups	bold header and footer text lighter than Chromium's on macOS	#888
 text-breaks	text lighter than Chromium's on macOS	#888
+#
+# The attribute output names one family on every text, so its code runs are drawn in Liberation Sans at the places
+# STM measured them in Liberation Mono, where Chromium draws them in Liberation Mono.
+inline-code	code runs drawn in Liberation Sans with a gap after each	#957
