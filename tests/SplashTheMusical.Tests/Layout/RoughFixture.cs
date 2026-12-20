@@ -240,7 +240,7 @@ internal static class RoughFixture
 				"linearPath" => RoughGenerator.LinearPath(Points[0], o),
 				"polygon" => RoughGenerator.Polygon(Points[0], o),
 				"curve" => RoughGenerator.Curve(Points.Count == 0 ? [] : Points[0], o),
-				"curves" => RoughGenerator.Curve([.. Points.Select(p => (IReadOnlyList<RoughPoint>)p)], o),
+				"curves" => RoughGenerator.Curves([.. Points.Select(p => (IReadOnlyList<RoughPoint>)p)], o),
 				"path" => RoughGenerator.Path(D, o),
 				_ => throw new FormatException(Method),
 			};
