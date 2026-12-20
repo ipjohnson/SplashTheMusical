@@ -27,15 +27,21 @@ internal static class PwtTable
 	private const int AutoColumn = 2;
 
 	/// <summary>
-	/// Places the rows and cells of <paramref name="table"/>, whose border box is at least <paramref name="width"/>
-	/// wide and, with <paramref name="definite"/>, at least <paramref name="height"/> tall. A table is never narrower
-	/// than its columns' least widths or shorter than its rows.
+	/// Places the caption, rows and cells of <paramref name="table"/>, whose border box is at least
+	/// <paramref name="width"/> wide and, with <paramref name="definite"/>, at least <paramref name="height"/> tall. A
+	/// table is never narrower than its columns' least widths or its caption's, or shorter than its caption and rows.
 	/// </summary>
 	public static void Place(PwtBox table, double width, double height, bool definite, IPwtContent content)
 	{
 		var grid = PwtTableGrid.Of(table);
 		var n = grid.Columns;
+		var caption = table.Head();
 		var given = Math.Max(0, width - table.FrameWidth);
+		if (caption is not null)
+		{
+			given = Math.Max(given, PwtIntrinsic.MinWidth(caption, content) + caption.MarginLeft + caption.MarginRight - table.FrameWidth);
+		}
+
 		double[] sizes;
 		if (IsFixed(table))
 		{
@@ -62,6 +68,14 @@ internal static class PwtTable
 
 		var innerWidth = Math.Max(given, x[n]);
 		table.BoxWidth = innerWidth + table.FrameWidth;
+		table.TopSpace = 0;
+		if (caption is not null)
+		{
+			PwtFlex.PlaceHead(caption, Math.Max(0, table.BoxWidth - caption.MarginLeft - caption.MarginRight), content);
+			caption.X = caption.MarginLeft;
+			caption.Y = caption.MarginTop;
+			table.TopSpace = caption.MarginTop + caption.BoxHeight + caption.MarginBottom;
+		}
 
 		var rows = grid.Rows.Length;
 		var cells = grid.Cells.Length;
@@ -102,7 +116,7 @@ internal static class PwtTable
 
 		table.BoxHeight = total + table.FrameHeight;
 
-		var y = table.BorderTop + table.PaddingTop;
+		var y = table.ContentTop;
 		var rowTop = new double[rows];
 		for (var r = 0; r < rows; r++)
 		{
@@ -146,7 +160,7 @@ internal static class PwtTable
 	private static void PlaceRowGroups(PwtBox table, PwtTableGrid grid, double[] rowTop, double innerWidth)
 	{
 		var r = 0;
-		var y = table.BorderTop + table.PaddingTop;
+		var y = table.ContentTop;
 		for (var i = 0; i < table.Children.Length; i++)
 		{
 			var child = table.Children[i];
