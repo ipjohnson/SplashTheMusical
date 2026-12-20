@@ -36,6 +36,9 @@ internal sealed class MockupNode
 	/// and not laid out, because the box's size is its own.
 	/// </summary>
 	public int Shown { get; set; } = -1;
+
+	/// <summary>The index in <see cref="MockupTexts"/> of an <c>li</c>'s marker, or -1. It is drawn and not laid out.</summary>
+	public int Marker { get; set; } = -1;
 }
 
 /// <summary>

@@ -48,7 +48,7 @@ internal static class MockupPage
 
 	private const string Reset = """
 		:where(html, body, div, p, h1, h2, h3, h4, h5, h6, button, hr, input, select, textarea, img, icon, header, nav, main,
-			section, aside, footer, article, label, span, a, strong, em, small, table, tr, th, td) {
+			section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, table, tr, th, td) {
 			display: flex; flex-direction: column; box-sizing: border-box; margin: 0; padding: 0;
 			border: medium none currentColor; border-radius: 0; background: transparent; overflow: visible;
 			color: inherit; font: inherit; text-align: inherit; text-transform: inherit; letter-spacing: inherit;
@@ -58,6 +58,11 @@ internal static class MockupPage
 		:where(tr) { display: table-row }
 		:where(th, td) { display: table-cell; vertical-align: middle }
 		::placeholder { color: currentColor; opacity: 0.5 }
+		ul, ol { counter-reset: mockup-item }
+		li { counter-increment: mockup-item }
+		li[data-marker]::before { position: absolute; align-self: flex-start; transform: translateX(-100%); white-space: pre }
+		li[data-marker=disc]::before { content: "• " }
+		li[data-marker=decimal]::before { content: counter(mockup-item) ". " }
 		:where([data-lines]) { display: block }
 		mockup-text { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 		""";
@@ -82,6 +87,7 @@ internal static class MockupPage
 				wrapper.appendChild(node);
 			}
 		}
+		for (const item of root.querySelectorAll('li')) item.dataset.marker = getComputedStyle(item).listStyleType;
 		}
 		""";
 

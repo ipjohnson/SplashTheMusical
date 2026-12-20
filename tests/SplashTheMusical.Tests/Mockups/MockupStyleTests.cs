@@ -403,6 +403,29 @@ public class MockupStyleTests
 	}
 
 	[VerifyTest]
+	public void AListsMarkerTypeInheritsToItsItemsAndAnItemsRuleWins()
+	{
+		var styles = Styles(
+			"""
+			.plain { list-style: none }
+			li.own { list-style-type: decimal }
+			""",
+			"""
+			  - ul.dots:
+			      - li: dot
+			      - li.own: own
+			  - ol.numbers:
+			      - li: number
+			  - ul.plain:
+			      - li: plain
+			""");
+
+		(styles[".dots"].Padding[3], styles[".numbers"].Padding[3], styles[".dots"].Padding[1]).Should().Be((24, 24, 0));
+		(styles["dot"].ListStyle, styles["own"].ListStyle, styles["number"].ListStyle, styles["plain"].ListStyle)
+			.Should().Be((MockupListStyle.Disc, MockupListStyle.Decimal, MockupListStyle.Decimal, MockupListStyle.None));
+	}
+
+	[VerifyTest]
 	public void TheTagsDefaultsSizeEveryControlImgAndIcon()
 	{
 		var styles = Styles(

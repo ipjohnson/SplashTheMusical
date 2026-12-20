@@ -15,6 +15,8 @@ input	0.9401	0.3834
 justify	0.9993	0.9682
 letter-spacing	0.9559	0.7974
 line-height-normal	0.9357	0.6359
+list-clean	0.9821	0.8855
+list	0.9584	0.5558
 margin-auto	0.9808	0.8975
 nested	0.9631	0.8525
 overlay@list	0.9564	0.8551
@@ -31,7 +33,7 @@ radius	0.9915	0.9012
 row-grow	0.9345	0.5026
 row-shrink	0.9617	0.8058
 select	0.8632	0.3609
-semantic	0.9746	0.7821
+semantic	0.9751	0.7821
 sizes	0.9387	0.6119
 space	0.9329	0.7275
 states@empty	0.9802	0.9380
