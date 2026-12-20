@@ -170,7 +170,8 @@ internal static class PieLayoutStep
 			});
 		}
 
-		var drawnAt = new int?[sections.Count];
+		var drawnAt = new int[sections.Count];
+		Array.Fill(drawnAt, -1);
 		for (var i = 0; i < slices.Count; i++)
 		{
 			drawnAt[slices[i].Section] = i;
@@ -187,7 +188,7 @@ internal static class PieLayoutStep
 			var maxY = Math.Max(top + LegendRectSize, top + LegendRectSize - LegendSpacing + textBox.Descent);
 			var maxX = Math.Max(left + LegendRectSize, left + LegendRectSize + LegendSpacing + textBox.Width);
 			var transform = spaced ? "translate(" + N(x) + ", " + N(y) + ")" : "translate(" + N(x) + "," + N(y) + ")";
-			legend.Add(new PieLegendDrawing(sections[i].Label, texts[i], Color(sections[i].Label), transform, new PieBox(left, minY, maxX - left, maxY - minY)) { Slice = drawnAt[i] });
+			legend.Add(new PieLegendDrawing(sections[i].Label, texts[i], Color(sections[i].Label), transform, new PieBox(left, minY, maxX - left, maxY - minY)) { Slice = drawnAt[i] < 0 ? null : drawnAt[i] });
 		}
 
 		var title = document.DiagramTitle ?? "";

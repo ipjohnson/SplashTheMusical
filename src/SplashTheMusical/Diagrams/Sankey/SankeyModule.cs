@@ -40,6 +40,10 @@ public sealed class SankeyModule : DiagramModule<SankeyDocument, SankeyLayout>
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("sankey", StringComparison.Ordinal);
 
+	protected override SankeyDocument? AsDocument(MermaidDocument document) => document as SankeyDocument;
+
+	protected override SankeyLayout? AsLayout(DiagramLayout layout) => layout as SankeyLayout;
+
 	public override SankeyDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

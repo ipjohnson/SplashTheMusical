@@ -39,7 +39,7 @@ internal sealed class TreemapConfig
 	public static TreemapConfig Of(MermaidStyles styles)
 	{
 		ArgumentNullException.ThrowIfNull(styles);
-		return styles.LayoutValue(styles, static s => From(ConfigMerge.Apply(s.Key.Site, s.Key.DocumentConfig, s.Key.DiagramType)["treemap"]));
+		return styles.LayoutValue(styles, static s => From(ConfigMerge.Apply(s.Key.Site, s.Key.DocumentConfig, s.Key.DiagramType)["treemap"]), static value => value as TreemapConfig);
 	}
 
 	/// <summary>The keys of a <c>treemap</c> mapping, with defaultConfig.ts's values where it has none.</summary>

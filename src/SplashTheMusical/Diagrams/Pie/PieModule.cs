@@ -52,6 +52,10 @@ public sealed class PieModule : DiagramModule<PieDocument, PieLayout>
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("pie", StringComparison.Ordinal);
 
+	protected override PieDocument? AsDocument(MermaidDocument document) => document as PieDocument;
+
+	protected override PieLayout? AsLayout(DiagramLayout layout) => layout as PieLayout;
+
 	public override PieDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

@@ -104,18 +104,19 @@ public sealed class MermaidStyles
 	/// <summary>
 	/// A value the type's layout derives from the config alone, which <paramref name="create"/> makes from
 	/// <paramref name="state"/> on first use. A layout keeps one kind of value here and passes state that depends only on
-	/// the config.
+	/// the config. <paramref name="read"/> gives the kept value as a <typeparamref name="T"/>, or <c>null</c> when it is
+	/// of another class.
 	/// </summary>
-	internal T LayoutValue<TState, T>(TState state, Func<TState, T> create)
+	internal T LayoutValue<TState, T>(TState state, Func<TState, T> create, Func<object, T?> read)
 		where T : class
 	{
-		if (Volatile.Read(ref _layoutValue) is T value)
+		if (Volatile.Read(ref _layoutValue) is { } kept && read(kept) is { } value)
 		{
 			return value;
 		}
 
 		Interlocked.CompareExchange(ref _layoutValue, create(state), null);
-		return (T)_layoutValue;
+		return read(_layoutValue!) ?? throw new InvalidOperationException("The styles keep a layout value of another class.");
 	}
 
 	/// <summary>

@@ -119,7 +119,7 @@ internal static class AgentflowLayoutStep
 		var width = bounds.Width + (padding * 2);
 		var height = bounds.Height + (padding * 2);
 		var viewBox = new SvgViewBox(bounds.MinX - padding, bounds.MinY - padding, width, height);
-		var style = context.Styles.LayoutValue((Config: config, Measure: measure), static s => Style(s.Config, s.Measure));
+		var style = context.Styles.LayoutValue((Config: config, Measure: measure), static s => Style(s.Config, s.Measure), static value => value as FlowchartStyle);
 		return new AgentflowLayout(
 			width,
 			!(agentflow.UseMaxWidth ?? true) ? height : null,

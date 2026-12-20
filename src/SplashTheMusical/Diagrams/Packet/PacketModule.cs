@@ -38,6 +38,10 @@ public sealed class PacketModule : DiagramModule<PacketDocument, PacketLayout>
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("packet", StringComparison.Ordinal);
 
+	protected override PacketDocument? AsDocument(MermaidDocument document) => document as PacketDocument;
+
+	protected override PacketLayout? AsLayout(DiagramLayout layout) => layout as PacketLayout;
+
 	public override PacketDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

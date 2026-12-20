@@ -44,6 +44,10 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 		text.StartsWith(MockupDocument.Type, StringComparison.Ordinal)
 		&& (text.Length == MockupDocument.Type.Length || char.IsWhiteSpace(text[MockupDocument.Type.Length]));
 
+	protected override MockupDocument? AsDocument(MermaidDocument document) => document as MockupDocument;
+
+	protected override MockupLayout? AsLayout(DiagramLayout layout) => layout as MockupLayout;
+
 	public override MockupDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
