@@ -324,6 +324,9 @@ public static partial class StmCommand
 			case AnimationColumn column:
 				json.WriteStringValue(column.Column);
 				break;
+			case AnimationText text:
+				json.WriteStringValue(text.Text);
+				break;
 			case AnimationDate date:
 				// The time is the chart's wall-clock time read as UTC, as JavaScript's Date holds a local date.
 				if (date.Time >= -62_135_596_800_000 && date.Time <= 253_402_300_799_999)

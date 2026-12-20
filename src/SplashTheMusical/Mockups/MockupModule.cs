@@ -21,8 +21,12 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 
 	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => MockupAnimation.Order(scope, from);
 
-	/// <remarks><c>walk</c> plays a form filled in, which is not built yet, so a mockup tours its boxes.</remarks>
-	internal override string Auto(MermaidDocument document, AnimationScope scope) => "tour";
+	/// <remarks>A screen with a value to type is walked, as a person fills it in, and any other is toured.</remarks>
+	internal override string Auto(MermaidDocument document, AnimationScope scope) =>
+		document is MockupDocument mockup && MockupWalk.Types(mockup) ? "walk" : "tour";
+
+	internal override ScreenWalk? Walk(MermaidDocument document, AnimationScope scope, ResourceLimits limits) =>
+		MockupWalk.Of((MockupDocument)document, scope, limits);
 
 	/// <remarks>A box takes its paint from its computed style, which no track changes, so none has one here.</remarks>
 	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
@@ -90,10 +94,11 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
+		var finalOnly = context.Animation is null && !svg.RecordsLayers;
 		var marks = context.Animation is not null || context.States is not null || svg.RecordsLayers
-			? new MockupMarks(svg, context.Animation, context.States)
+			? new MockupMarks(svg, context.Animation, context.States, context.Played, all: !finalOnly)
 			: null;
-		MockupRenderer.Draw(layout, svg, RenderContext(context, sketch: true, marks, finalOnly: context.Animation is null && !svg.RecordsLayers));
+		MockupRenderer.Draw(layout, svg, RenderContext(context, sketch: true, marks, finalOnly: finalOnly));
 	}
 
 	/// <summary>

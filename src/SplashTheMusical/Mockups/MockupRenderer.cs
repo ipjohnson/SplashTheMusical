@@ -27,6 +27,12 @@ internal ref struct MockupRenderer
 	/// <summary>The width at the right of a select that its chevron is centred in.</summary>
 	internal const double Chevron = 28;
 
+	/// <summary>How far outside a control's box a walk draws its focus ring.</summary>
+	private const double RingGap = 2;
+
+	/// <summary>The outline of the pointer a walk moves, with its tip at the origin.</summary>
+	private const string PointerPath = "M0 0 L0 17 L4.2 13 L7.2 19.6 L9.9 18.4 L7 11.9 L12.6 11.9 Z";
+
 	private readonly MockupLayout _layout;
 	private readonly SvgWriter _svg;
 	private readonly MockupRenderContext _context;
@@ -76,6 +82,10 @@ internal ref struct MockupRenderer
 		}
 
 		context.Marks?.Finish(layout, frames);
+		if (context.Marks?.PointerId is { } pointer)
+		{
+			renderer.DrawPointer(pointer);
+		}
 	}
 
 	/// <summary>
@@ -203,11 +213,18 @@ internal ref struct MockupRenderer
 		var marked = marks is not null && (node.Element is not null || (node.Parent is null && _layout.Stacked));
 		var grouped = marked && marks!.Begin(node, _frame);
 		var holdsBoxes = marked && node.Children.Exists(static child => child.Run < 0);
+
+		// A walk draws what a control it types in or presses shows, in layers of its own after the control.
+		var taken = marks is not null && node.Element is { Tag: "input" or "select" or "textarea" } && marks.TakesText(node, _frame);
 		if (!style.VisibilityHidden)
 		{
 			if (node.Tag is "table" or "fieldset" && box.Head() is { } head)
 			{
 				DrawHeadedSurface(style, box, head, x, y);
+			}
+			else if (taken && node.Element!.IsToggle)
+			{
+				DrawToggleSurface(style, x, y, box.BoxWidth, box.BoxHeight, on: false);
 			}
 			else
 			{
@@ -216,7 +233,7 @@ internal ref struct MockupRenderer
 
 			if (node.Element is { DrawsPart: true } element)
 			{
-				DrawPart(node, element, x, y);
+				DrawPart(node, element, x, y, taken);
 			}
 
 			if (node.Marker >= 0)
@@ -265,11 +282,189 @@ internal ref struct MockupRenderer
 			marks!.End(grouped);
 		}
 
+		if (marks is not null && node.Element is { } control && !style.VisibilityHidden && control.Tag is "input" or "select" or "textarea" or "button" or "a")
+		{
+			DrawWalk(node, control, x, y);
+		}
+
 		if (faded)
 		{
 			_svg.EndElement();
 		}
 	}
+
+	/// <summary>The layers a walk draws on a control: each text it shows, each place of its caret, and its focus ring.</summary>
+	private void DrawWalk(MockupNode node, MockupElement element, double x, double y)
+	{
+		var marks = _context.Marks!;
+		foreach (var layer in marks.Walk(node, _frame))
+		{
+			var grouped = marks.BeginLayer(layer.Id);
+			switch (layer.Kind)
+			{
+				case MockupWalkKind.Text:
+					DrawShown(node, element, x, y, layer.Text);
+					break;
+				case MockupWalkKind.Caret:
+					DrawCaret(node, element, x, y, layer.Text);
+					break;
+				default:
+					DrawRing(node, x, y);
+					break;
+			}
+
+			marks.End(grouped);
+		}
+	}
+
+	/// <summary>
+	/// One text a walk shows in a control: the placeholder for an empty text, the characters typed so far, as dots in a
+	/// password, or a select's option, each placed as the control's own text is. A toggle's text draws it checked.
+	/// </summary>
+	private void DrawShown(MockupNode node, MockupElement element, double x, double y, string text)
+	{
+		var box = node.Box;
+		var style = node.Style;
+		if (element.IsToggle)
+		{
+			if (text.Length > 0)
+			{
+				DrawToggleSurface(style, x, y, box.BoxWidth, box.BoxHeight, on: true);
+				DrawMark(element.Type == "radio", Variable(style, "--on-accent", style.Color), x, y, box.BoxWidth, box.BoxHeight);
+			}
+
+			return;
+		}
+
+		var placeholder = text.Length == 0;
+		var shown = placeholder ? element.Placeholder ?? "" : element.Type == "password" ? new string('\u2022', text.Length) : text;
+		if (shown.Length == 0)
+		{
+			return;
+		}
+
+		var color = placeholder ? style.Color with { A = style.Color.A * PlaceholderOpacity } : style.Color;
+
+		// The run's text is the shown text with its white space collapsed, as a control's own text is.
+		var run = _texts.Add(shown, style);
+		shown = _texts.Text(run);
+		var left = x + box.BorderLeft + box.PaddingLeft;
+		var top = y + box.BorderTop + box.PaddingTop;
+		var width = Math.Max(0, box.BoxWidth - box.FrameWidth);
+		var height = Math.Max(0, box.BoxHeight - box.FrameHeight);
+		if (element.Tag == "textarea")
+		{
+			var lineHeight = _texts.LineHeight(run);
+			var lines = _texts.Lines(run, width);
+			for (var i = 0; i < lines.Count && (i == 0 || (i + 1) * lineHeight <= height + 0.01); i++)
+			{
+				WriteText(run, shown.AsSpan(lines[i].Start, lines[i].Length), Anchor(style, left, width), top + (i * lineHeight) + _texts.Baseline(run), style.TextAlign, style.Decoration, color);
+			}
+
+			return;
+		}
+
+		var room = element.Tag == "select" ? Math.Max(0, width - Math.Max(0, Chevron - box.PaddingRight)) : width;
+		var lineTop = top + ((height - _texts.LineHeight(run)) / 2);
+		WriteText(run, Fit(run, 0, shown.Length, room), Anchor(style, left, room), lineTop + _texts.Baseline(run), style.TextAlign, style.Decoration, color);
+	}
+
+	/// <summary>A walk's caret in a field or a textarea, after <paramref name="before"/>, in the text's colour.</summary>
+	private void DrawCaret(MockupNode node, MockupElement element, double x, double y, string before)
+	{
+		var box = node.Box;
+		var style = node.Style;
+		var left = x + box.BorderLeft + box.PaddingLeft;
+		var top = y + box.BorderTop + box.PaddingTop;
+		var width = Math.Max(0, box.BoxWidth - box.FrameWidth);
+		var height = Math.Max(0, box.BoxHeight - box.FrameHeight);
+		var shown = element.Type == "password" ? new string('\u2022', before.Length) : before;
+		var lineHeight = _texts.LineHeight(style);
+
+		// A space typed last moves the caret, though the text drawn has none at its end.
+		double caretX;
+		double caretTop;
+		if (element.Tag == "textarea")
+		{
+			var lines = shown.Length > 0 ? _texts.Lines(_texts.Add(shown, style), width) : [];
+			var last = lines.Count > 0 ? lines[^1].Width : 0;
+			caretX = Anchor(style, left, width) + (style.TextAlign switch { MockupTextAlign.Center => last / 2, MockupTextAlign.Right => 0, _ => last });
+			caretTop = top + (Math.Max(0, lines.Count - 1) * lineHeight);
+		}
+		else
+		{
+			var textWidth = shown.Length > 0 ? _texts.Width(_texts.Add(shown, style), shown) : 0;
+			caretX = style.TextAlign switch
+			{
+				MockupTextAlign.Center => left + ((width + textWidth) / 2),
+				MockupTextAlign.Right => left + width,
+				_ => left + textWidth,
+			};
+			caretTop = top + ((height - lineHeight) / 2);
+		}
+
+		caretX = Math.Min(caretX, left + width);
+		_svg.StartElement("line");
+		_svg.WriteAttribute("x1", caretX);
+		_svg.WriteAttribute("y1", caretTop + (lineHeight * 0.15));
+		_svg.WriteAttribute("x2", caretX);
+		_svg.WriteAttribute("y2", caretTop + (lineHeight * 0.85));
+		WriteFill("stroke", style.Color);
+		_svg.WriteAttribute("stroke-width", 1.5);
+		_svg.EndElement();
+	}
+
+	/// <summary>A walk's focus ring, <see cref="RingGap"/> outside the control's box, in the accent's colour.</summary>
+	private readonly void DrawRing(MockupNode node, double x, double y)
+	{
+		var box = node.Box;
+		var style = node.Style;
+		var (rx, ry) = MockupCorners.Of(style, box.BoxWidth, box.BoxHeight).Radius(0);
+		WriteRect(x - RingGap, y - RingGap, box.BoxWidth + (2 * RingGap), box.BoxHeight + (2 * RingGap), rx > 0 ? rx + RingGap : 0, ry > 0 ? ry + RingGap : 0);
+		_svg.WriteAttribute("fill", "none");
+		WriteFill("stroke", Variable(style, "--accent", style.Color));
+		_svg.WriteAttribute("stroke-width", 2);
+		_svg.EndElement();
+	}
+
+	/// <summary>
+	/// A toggle a walk presses, drawn off in the preset's <c>--bg</c> and <c>--muted</c>, or on in its <c>--accent</c>,
+	/// as the presets draw an unchecked and a checked box. A style without them keeps its own colours.
+	/// </summary>
+	private void DrawToggleSurface(MockupStyle style, double x, double y, double width, double height, bool on)
+	{
+		var background = style.Background;
+		var borders = (style.BorderColor[0], style.BorderColor[1], style.BorderColor[2], style.BorderColor[3]);
+		style.Background = Variable(style, on ? "--accent" : "--bg", background);
+		var border = Variable(style, on ? "--accent" : "--muted", style.BorderColor[0]);
+		for (var side = 0; side < 4; side++)
+		{
+			style.BorderColor[side] = border;
+		}
+
+		DrawSurface(style, x, y, width, height);
+		style.Background = background;
+		(style.BorderColor[0], style.BorderColor[1], style.BorderColor[2], style.BorderColor[3]) = borders;
+	}
+
+	/// <summary>The pointer a walk moves, drawn with its tip at the origin above everything else, which its translate moves.</summary>
+	private readonly void DrawPointer(string id)
+	{
+		var marks = _context.Marks!;
+		var grouped = marks.BeginLayer(id);
+		_svg.StartElement("path");
+		_svg.WriteAttribute("d", PointerPath);
+		_svg.WriteAttribute("fill", "rgb(17,17,17)");
+		_svg.WriteAttribute("stroke", "rgb(255,255,255)");
+		_svg.WriteAttribute("stroke-width", 1.2);
+		_svg.WriteAttribute("stroke-linejoin", "round");
+		_svg.EndElement();
+		marks.End(grouped);
+	}
+
+	/// <summary>The colour of the custom property <paramref name="name"/> of the style, or <paramref name="fallback"/>.</summary>
+	private static MockupColor Variable(MockupStyle style, string name, MockupColor fallback) =>
+		style.Variables.TryGetValue(name, out var value) && MockupProperties.TryColor(value, out var color) ? color : fallback;
 
 	private static double Translate(MockupLength length, double size) => length.Unit == PwtUnit.Percent ? length.Value * size / 100 : length.Value;
 
@@ -896,7 +1091,8 @@ internal ref struct MockupRenderer
 	/// What a control, an img or an icon draws inside its box: a field's value or its dimmed placeholder, the mark of a
 	/// check box or a radio that is on, a select's chevron, an img's crossed lines and alt, or the icon.
 	/// </summary>
-	private void DrawPart(MockupNode node, MockupElement element, double x, double y)
+	/// <param name="taken">Whether a walk draws what the control shows, which the part then leaves out.</param>
+	private void DrawPart(MockupNode node, MockupElement element, double x, double y, bool taken = false)
 	{
 		var box = node.Box;
 		var style = node.Style;
@@ -907,7 +1103,7 @@ internal ref struct MockupRenderer
 		switch (element.Tag)
 		{
 			case "input" when element.IsToggle:
-				if (element.Checked)
+				if (element.Checked && !taken)
 				{
 					DrawMark(element.Type == "radio", style.Color, x, y, box.BoxWidth, box.BoxHeight);
 				}
@@ -922,14 +1118,14 @@ internal ref struct MockupRenderer
 					DrawChevron(style.Color, right - (Chevron / 2), y + (box.BoxHeight / 2));
 				}
 
-				if (node.Shown >= 0)
+				if (node.Shown >= 0 && !taken)
 				{
 					var lineTop = top + ((height - _texts.LineHeight(node.Shown)) / 2);
 					DrawLine(node, element, left, lineTop, room);
 				}
 
 				break;
-			case "textarea" when node.Shown >= 0:
+			case "textarea" when node.Shown >= 0 && !taken:
 				var lineHeight = _texts.LineHeight(node.Shown);
 				var lines = _texts.Lines(node.Shown, width);
 				var text = _texts.Text(node.Shown).AsSpan();

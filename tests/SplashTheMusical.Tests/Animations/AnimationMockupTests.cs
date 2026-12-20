@@ -117,10 +117,10 @@ public class AnimationMockupTests
 	public void AnActionThatNeedsALinkOrThatAMockupDoesNotTakeIsNotApplicable()
 	{
 		foreach (var (step, message) in (ReadOnlySpan<(string, string)>)[
-			("travel: Cancel", "travel runs along links, and a mockup has none: write show, hide, highlight, focus, callout, badge, mark or clear"),
-			("flow: Cancel", "flow runs along links, and a mockup has none: write show, hide, highlight, focus, callout, badge, mark or clear"),
-			("count: { at: Cancel, from: 0, to: 3 }", "a mockup does not take count: write show, hide, highlight, focus, callout, badge, mark or clear"),
-			("expand: profile", "a mockup does not take expand: write show, hide, highlight, focus, callout, badge, mark or clear")])
+			("travel: Cancel", "travel runs along links, and a mockup has none: write show, hide, highlight, focus, callout, badge, mark, clear, type or press"),
+			("flow: Cancel", "flow runs along links, and a mockup has none: write show, hide, highlight, focus, callout, badge, mark, clear, type or press"),
+			("count: { at: Cancel, from: 0, to: 3 }", "a mockup does not take count: write show, hide, highlight, focus, callout, badge, mark, clear, type or press"),
+			("expand: profile", "a mockup does not take expand: write show, hide, highlight, focus, callout, badge, mark, clear, type or press")])
 		{
 			var problem = Animate($"steps:\n  - {step}", Settings, Mockup.Default).Problems.Single();
 			problem.Code.Should().Be(AnimationProblemCode.PropertyNotApplicable, step);
@@ -172,7 +172,7 @@ public class AnimationMockupTests
 		Steps(tour, "0-1.2 Profile settings", "1.2-2.95 Display name");
 		tour.Tracks.Select(t => t.Property).Should().Equal([AnimationProperty.Focus, AnimationProperty.Focus]);
 		tour.Tracks[1].Elements.Select(e => e.Id).Should().Equal(["profile", "label@2.1", "input@2.2", "label@2.3", "input@2.4", "div@2.5", "button@2.5.1", "button@2.5.2"]);
-		Animate("auto", Settings, Mockup.Default).Steps.Select(s => s.Label).Should().Equal(tour.Steps.Select(s => s.Label));
+		Animate("auto", Settings.Replace("value: ", "placeholder: ", StringComparison.Ordinal), Mockup.Default).Steps.Select(s => s.Label).Should().Equal(tour.Steps.Select(s => s.Label));
 
 		var only = Animate("preset: tour\nonly: [Cancel, Save changes]", Settings, Mockup.Default);
 		Steps(only, "0-1.2 Cancel", "1.2-2.4 Save changes");
@@ -193,11 +193,10 @@ public class AnimationMockupTests
 	}
 
 	[VerifyTest]
-	[Row("walk", "walk on a mockup fills its form in, which is not built yet: write tour, build or point")]
-	[Row("flow", "flow runs along links, and a mockup has none: write tour, build or point")]
-	public void WalkAndFlowAreNotApplicable(string preset, string message)
+	public void FlowIsNotApplicable()
 	{
-		var animation = Animate(preset, Settings, Mockup.Default);
+		const string message = "flow runs along links, and a mockup has none: write walk, tour, build or point";
+		var animation = Animate("flow", Settings, Mockup.Default);
 
 		var problem = animation.Problems.Single();
 		problem.Code.Should().Be(AnimationProblemCode.OptionNotApplicable);

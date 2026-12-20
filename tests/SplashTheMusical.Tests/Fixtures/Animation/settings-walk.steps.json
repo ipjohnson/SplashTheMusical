@@ -1,0 +1,6 @@
+[
+  { "begin": 0, "end": 4.366, "label": "Type Alex Morgan in Display name", "from": null, "to": null },
+  { "begin": 4.366, "end": 8.486, "label": "Type alex@example.com in Email address", "from": null, "to": null },
+  { "begin": 8.486, "end": 9.387, "label": "Press Save changes", "from": null, "to": null },
+  { "begin": 9.387, "end": 12.637, "label": "Saved", "from": null, "to": null }
+]

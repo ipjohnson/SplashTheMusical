@@ -90,7 +90,41 @@ internal interface IMockupMarks
 
 	/// <summary>Writes the rings and badges of the state actions after <paramref name="frames"/>, the frames drawn of <paramref name="layout"/>.</summary>
 	void Finish(MockupLayout layout, IReadOnlyList<MockupFrame> frames);
+
+	/// <summary>
+	/// Whether a walk draws what the control of <paramref name="node"/> shows, its text, its option or its check mark, so
+	/// the control's own drawing leaves it out.
+	/// </summary>
+	bool TakesText(MockupNode node, MockupFrame frame);
+
+	/// <summary>The layers a walk draws on the control of <paramref name="node"/>, in the order they are drawn, or none.</summary>
+	IReadOnlyList<MockupWalkLayer> Walk(MockupNode node, MockupFrame frame);
+
+	/// <summary>Starts a layer of its own with the id, with its group of the animation, and returns whether it started a group.</summary>
+	bool BeginLayer(string id);
+
+	/// <summary>The id of the layer of the pointer a walk moves, which is drawn above the canvas, or <c>null</c> when none is drawn.</summary>
+	string? PointerId { get; }
 }
+
+/// <summary>What a walk draws on a control.</summary>
+internal enum MockupWalkKind
+{
+	/// <summary>One text the control shows: the characters typed so far, its placeholder, its option or a check mark.</summary>
+	Text,
+
+	/// <summary>The caret after some of the characters.</summary>
+	Caret,
+
+	/// <summary>The focus ring around the control.</summary>
+	Ring,
+}
+
+/// <summary>
+/// One layer a walk draws on a control: its id, what it is, and the text a <see cref="MockupWalkKind.Text"/> shows,
+/// empty for the placeholder, or the characters before a <see cref="MockupWalkKind.Caret"/>.
+/// </summary>
+internal readonly record struct MockupWalkLayer(string Id, MockupWalkKind Kind, string Text);
 
 /// <summary>
 /// The strokes of the <c>handDrawn</c> look: the path data of a rough outline or line, which the renderer paints as it

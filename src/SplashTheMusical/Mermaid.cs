@@ -413,7 +413,7 @@ public sealed partial class Mermaid : IMermaid
 		Checkpoint checkpoint)
 	{
 		var scope = ScopeOf(module, document);
-		var order = OrderOf(module, document, scope);
+		var order = OrderOf(module, document, scope, limits);
 		return PreambleParser.ReadAnimation(source, limits, checkpoint) is var (value, span, spans)
 			? AnimationReader.Read(value, span, spans, scope, order, limits, checkpoint)
 			: AnimationReader.Read(block, default, null, scope, order, limits, checkpoint);
@@ -426,8 +426,8 @@ public sealed partial class Mermaid : IMermaid
 		return scope;
 	}
 
-	private static DiagramOrder? OrderOf(IDiagramModule module, MermaidDocument document, AnimationScope scope) =>
-		module is DiagramModuleBase { Animated: true } ordered ? new DiagramOrder(ordered, document, scope) : null;
+	private static DiagramOrder? OrderOf(IDiagramModule module, MermaidDocument document, AnimationScope scope, ResourceLimits? limits = null) =>
+		module is DiagramModuleBase { Animated: true } ordered ? new DiagramOrder(ordered, document, scope, limits) : null;
 
 	/// <summary>
 	/// The source with the preset, the steps or the highlights of its front matter's <c>animation</c> block replaced by the tracks and
@@ -450,7 +450,7 @@ public sealed partial class Mermaid : IMermaid
 
 		var module = ModuleFor(document);
 		var scope = ScopeOf(module, document);
-		return AnimationReader.Expand(block, scope, OrderOf(module, document, scope), limits, checkpoint) is { } expanded
+		return AnimationReader.Expand(block, scope, OrderOf(module, document, scope, limits), limits, checkpoint) is { } expanded
 			? PreambleParser.ReplaceAnimation(source, expanded, limits, checkpoint)
 			: source.ToString();
 	}

@@ -863,10 +863,10 @@ id, as `stm animate --expand` writes it.
 | `tour` | One step for each state, in the order of `states`, with the state's name as the caption. Each step takes the time to read its state's text. On a source with one state, one step for each child of the canvas, with a `focus` on it. With `only`, one step for each box it names in the default state, in document order |
 | `build` | Starts empty and shows each child of the canvas in order, then each of their children in order, each with what it holds |
 | `point` | A standing highlight on what `only` names |
-| `auto` | `walk` when the walk would type at least one value, and otherwise `tour`. Until `walk` is built, `tour` |
+| `auto` | `walk` when the walk would type at least one value, and otherwise `tour` |
 | `flow` | `OptionNotApplicable` |
 
-`walk` is `OptionNotApplicable` until it is built. A step action outside the list above is `PropertyNotApplicable`.
+A step action outside the list above is `PropertyNotApplicable`.
 
 **A step's label** is its `label`, and otherwise its state's name, and otherwise the label of its action, such as
 "Type Alex Morgan in Display name" and "Press Save changes", and otherwise its first target's text.
@@ -880,7 +880,8 @@ browser's Tab key would: the `input`, `select`, `textarea`, `button` and `a` ele
 out one with the class `disabled`.
 
 - **An `input` or a `textarea`** with a `value`, or with `value: auto` or `fill: auto`, is a `type` of that value.
-  One with no value is left out, so a field the author leaves empty stays empty.
+  One with no value is left out, so a field the author leaves empty stays empty. Until
+  [values STM makes up](#values-stm-makes-up) are built, only a written value counts.
 - **A checkbox or a radio** that is `checked` is a `press`. A `select` with a `value` is a `press`.
 - **One button is pressed, and it ends the walk.** It is the first `button` or `a` with the class `primary`, or
   else the last `button` in document order. It is pressed after every other control the walk visits, wherever it
@@ -891,10 +892,16 @@ out one with the class `disabled`.
   shows the state Saved, so the walk shows what the press led to. A block has a preset or steps and not both, so
   `then` is how a walk goes on.
 - **The options.** `path` and `only` name the controls to visit, by id or label, as `path: [Display name, Save
-  changes]`, and `path` gives their order. `from` names the control the walk starts at. `pointer: false` moves the
+  changes]`, and `path` gives their order and presses each button and link it names where it stands. `from` names the
+  control the walk starts at. `pointer: false` moves the
   focus with the Tab key and presses with Enter, with no pointer drawn. `pace` multiplies every time of
   [Pace](#pace): `pace: 2` takes twice as long, and `pace: 0.5` half as long. It is 1 when left out. `reveal` is
   `OptionNotApplicable`, and `then`, `pointer` and `pace` are `OptionNotApplicable` on another preset or type.
+
+**Where the controls are.** Fitts's law reads the distance to a control and its width, and the pointer moves to its
+centre, so a walk lays the source out when it is read: in STM's default text measure, with every state stacked as an
+animated render draws them. A host that measures text otherwise, or a look that changes the font, draws the controls a
+little elsewhere, and the pointer still moves to where that layout put them.
 
 The settings form of decision 27 walks in three steps: "Type Alex Morgan in Display name", "Type alex@example.com in
 Email address" and "Press Save changes".
@@ -911,7 +918,7 @@ taken from common measures of reading, pointing and typing, and `pace` multiplie
 | Settling | 0.15 s between the pointer's arrival and the click |
 | The click | The focus ring fades in over 0.12 s. A button's pressed look holds for 0.12 s |
 | Before typing | 0.3 s after the click |
-| Typing | A mean of 0.18 s between characters, about 65 words a minute. Each gap is between 0.1 s and 0.3 s, chosen by the walk's seed, and a space or a punctuation mark adds 0.12 s |
+| Typing | A mean of 0.18 s between characters, about 65 words a minute. Each gap is between 0.1 s and 0.26 s, chosen in pairs by the walk's seed, 1, as one gap 0.18 s plus a share of 0.08 s and the next 0.18 s less it, so a text keeps the mean. A space or a punctuation mark adds 0.12 s to the gap after it |
 | After typing | 0.3 s before the pointer moves on |
 | A select | 0.4 s between the click and its value |
 | Tab, with `pointer: false` | 0.35 s for each control the focus moves through |
@@ -929,11 +936,25 @@ taken from common measures of reading, pointing and typing, and `pace` multiplie
   typed, and blinks at 0.5 s on and 0.5 s off once the typing stops.
 
 **How it is drawn.** Each part is a track the players already have, so the manifest's track kinds do not change.
-Each prefix of a typed text is a layer of its own, shown by `opacity` tracks, as a `count` shows each of its values.
-The caret is an `opacity` track. The pointer is a layer moved by `translate` tracks and shown by `opacity` tracks.
-The ids of these layers, `<element id>~text-<n>`, `<element id>~caret-0` and `pointer`, are new kinds of id, so the
-id's description in `docs/animation/manifest.schema.json` changes, and the pull request that adds them says why. A
-long text makes many layers, and `MaxAnimationKeyframes` bounds them, as it bounds every animation.
+
+- **What a control shows** is the state property `text`, which `AnimationStates` lowers as it lowers a `count`: each
+  text is a layer `<element id>~text-<n>`, `n` counting the texts from 0 in the order they show, stepped in and out by
+  `opacity`. The empty text is the placeholder, a checked toggle's text is `on`, and a select's is its option. While a
+  control has a `text` track its own drawing leaves its text, its option or its check mark out. A pressed toggle is
+  drawn off in the preset's `--bg` and `--muted`, and on in its `--accent` and `--on-accent`.
+- **The caret** is the state property `caret`, a number of characters. Each number is a layer
+  `<element id>~caret-<n>`, a line after the first `n` characters of the text the control shows at the end, so the
+  caret moves by `opacity` alone. A blink steps it to `none` and back.
+- **The focus ring** is a layer `<element id>~ring-0` of each control, 2 units outside its box in the `--accent`
+  colour, which an `opacity` track fades in over 0.12 s and out when the focus leaves.
+- **The pointer** is a layer `pointer`, an arrow with its tip at the origin, moved by a `translate` track to the centre
+  of each control and shown by an `opacity` track.
+- **A pressed button** is a `scale` of 0.96 for 0.12 s.
+
+The ids `<element id>~text-<n>`, `<element id>~caret-<n>`, `<element id>~ring-0` and `pointer` are new kinds of id, so
+the id's description in `docs/animation/manifest.schema.json` names them. The scope finds the ring and the pointer by
+their exact ids alone, so `stm animate --expand` writes them and reads them back. A long text makes many layers, and
+`MaxAnimationKeyframes` bounds them, as it bounds every animation.
 
 ## Data
 

@@ -63,7 +63,8 @@ internal static class MockupAnimation
 	/// <summary>
 	/// The boxes each state draws, in document order, and with several states a frame for each. A source without
 	/// <c>states</c> has one state. A box its <c>in</c> keeps out of a state is not in it, and neither is a closed dialog
-	/// nor what a closed details holds but its summary, which nothing draws.
+	/// nor what a closed details holds but its summary, which nothing draws. Its layers are the pointer a walk moves and
+	/// the focus ring of each control, which a track names by their ids.
 	/// </summary>
 	public static AnimationScope Scope(MockupDocument document)
 	{
@@ -71,9 +72,13 @@ internal static class MockupAnimation
 		var where = new Dictionary<string, string>(StringComparer.Ordinal);
 		var captions = new Dictionary<string, string>(StringComparer.Ordinal);
 		var branches = new Dictionary<string, IReadOnlyList<ScopeBranch>>(StringComparer.Ordinal);
+		var layers = new List<ScopeElement>
+		{
+			new(new AnimationElement(MockupWalk.PointerId, AnimationElementKind.Node), MockupWalk.PointerId, "Pointer", null, null, []),
+		};
 		if (document.States.Count == 0)
 		{
-			return AnimationScope.Boxes(MockupDocument.Type, Elements(document, null, where, captions, branches), branches, new ScreenWords(where, captions));
+			return AnimationScope.Boxes(MockupDocument.Type, Elements(document, null, where, captions, branches, layers), branches, new ScreenWords(where, captions)).WithLayers(layers);
 		}
 
 		var drafts = new List<ScreenStateDraft>(document.States.Count);
@@ -81,22 +86,24 @@ internal static class MockupAnimation
 		{
 			var id = state.FrameId;
 			var frame = new ScopeElement(new AnimationElement(id, AnimationElementKind.Group), id, state.Name, null, null, []);
-			drafts.Add(new ScreenStateDraft(state.Name, frame, Elements(document, state, where, captions, branches)));
+			drafts.Add(new ScreenStateDraft(state.Name, frame, Elements(document, state, where, captions, branches, layers)));
 		}
 
-		return AnimationScope.Screens(MockupDocument.Type, drafts, branches, new ScreenWords(where, captions));
+		return AnimationScope.Screens(MockupDocument.Type, drafts, branches, new ScreenWords(where, captions)).WithLayers(layers);
 	}
 
 	/// <summary>
 	/// The boxes of <paramref name="state"/>, each named by its own id, with where a message points at each box without
-	/// one, the caption of each box without a text, and the boxes inside each, added by their animation ids.
+	/// one, the caption of each box without a text, the boxes inside each, added by their animation ids, and the focus
+	/// ring of each control, added to <paramref name="layers"/>.
 	/// </summary>
 	private static List<ScopeElement> Elements(
 		MockupDocument document,
 		MockupState? state,
 		Dictionary<string, string> where,
 		Dictionary<string, string> captions,
-		Dictionary<string, IReadOnlyList<ScopeBranch>> branches)
+		Dictionary<string, IReadOnlyList<ScopeBranch>> branches,
+		List<ScopeElement> layers)
 	{
 		var slug = state?.Slug;
 		var prefix = document.PrefixOf(state);
@@ -119,6 +126,12 @@ internal static class MockupAnimation
 			if (item.Caption is { } caption)
 			{
 				captions[id] = caption;
+			}
+
+			if (MockupWalk.IsControl(element.Tag))
+			{
+				var ring = MockupWalk.RingId(id);
+				layers.Add(new ScopeElement(new AnimationElement(ring, AnimationElementKind.Node), ring, item.Label.Length > 0 ? item.Label : item.Caption ?? id, null, null, []));
 			}
 		}
 
@@ -504,10 +517,115 @@ internal static class MockupAnimation
 
 /// <summary>
 /// The marks of an animated render: the layer and the group of the stylesheet's animation around each box's own drawing
-/// and each frame's canvas, and after the frames the rings and badges of the state actions on each box drawn.
+/// and each frame's canvas, and after the frames the rings and badges of the state actions on each box drawn. A walk's
+/// layers are each text and caret its <c>text</c> and <c>caret</c> tracks give a control, the focus ring of each control
+/// a track fades, and the pointer.
 /// </summary>
-internal sealed class MockupMarks(SvgWriter svg, AnimationStylesheet? animation, StateDrawing? states) : IMockupMarks
+/// <param name="played">The animation the render plays, whose tracks name the rings and the pointer, or <c>null</c>.</param>
+/// <param name="all">
+/// Whether every layer is drawn, for an output that plays the animation. Otherwise only those that show at the end of
+/// the cycle are, as a still output draws the final state.
+/// </param>
+internal sealed class MockupMarks(SvgWriter svg, AnimationStylesheet? animation, StateDrawing? states, DiagramAnimation? played = null, bool all = true) : IMockupMarks
 {
+	private Dictionary<string, double>? _ends;
+
+	/// <summary>The opacity at the end of the cycle of each element an opacity track of the played animation fades, the last track's.</summary>
+	private Dictionary<string, double> Ends
+	{
+		get
+		{
+			if (_ends is null)
+			{
+				_ends = new Dictionary<string, double>(StringComparer.Ordinal);
+				foreach (var track in played?.Tracks ?? [])
+				{
+					if (track.Property == AnimationProperty.Opacity && track.Keyframes.Count > 0 && track.Keyframes[^1].Value is AnimationNumber end)
+					{
+						foreach (var element in track.Elements)
+						{
+							_ends[element.Id] = end.Value;
+						}
+					}
+				}
+			}
+
+			return _ends;
+		}
+	}
+
+	/// <summary>Whether the layer with the id is drawn: a track fades it, and the output plays or it shows at the end.</summary>
+	private bool Draws(string id) => Ends.TryGetValue(id, out var end) && (all || end > 0);
+
+	public string? PointerId => Draws(MockupWalk.PointerId) ? MockupWalk.PointerId : null;
+
+	public bool TakesText(MockupNode node, MockupFrame frame)
+	{
+		if (states is null)
+		{
+			return false;
+		}
+
+		foreach (var overlay in states.InElementOverlays(MockupAnimation.IdOf(node, frame.Prefix)))
+		{
+			if (overlay.Kind == StateOverlayKind.Text)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	public IReadOnlyList<MockupWalkLayer> Walk(MockupNode node, MockupFrame frame)
+	{
+		var id = MockupAnimation.IdOf(node, frame.Prefix);
+		var layers = new List<MockupWalkLayer>();
+		if (states is not null)
+		{
+			// A caret stands after characters of the text the control shows at the end, or of the last it shows.
+			var overlays = states.InElementOverlays(id);
+			string? end = null;
+			foreach (var overlay in overlays)
+			{
+				if (overlay.Kind == StateOverlayKind.Text && (end is null || overlay.ShownAtEnd))
+				{
+					end = overlay.Text;
+				}
+			}
+
+			foreach (var kind in (ReadOnlySpan<StateOverlayKind>)[StateOverlayKind.Text, StateOverlayKind.Caret])
+			{
+				foreach (var overlay in overlays)
+				{
+					if (overlay.Kind != kind || !states.Shows(overlay))
+					{
+						continue;
+					}
+
+					var text = kind == StateOverlayKind.Text
+						? overlay.Text
+						: (end ?? "")[..Math.Min(overlay.Characters, (end ?? "").Length)];
+					layers.Add(new MockupWalkLayer(overlay.Id, kind == StateOverlayKind.Text ? MockupWalkKind.Text : MockupWalkKind.Caret, text));
+				}
+			}
+		}
+
+		var ring = MockupWalk.RingId(id);
+		if (Draws(ring))
+		{
+			layers.Add(new MockupWalkLayer(ring, MockupWalkKind.Ring, ""));
+		}
+
+		return layers;
+	}
+
+	public bool BeginLayer(string id)
+	{
+		svg.BeginLayer(id);
+		return AnimationStylesheet.StartGroup(svg, animation?.ClassOf(id));
+	}
+
 	public bool Begin(MockupNode node, MockupFrame frame)
 	{
 		var id = node.Element is null ? frame.State?.FrameId ?? "" : MockupAnimation.IdOf(node, frame.Prefix);

@@ -690,6 +690,14 @@ internal sealed partial class LayeredDocument
 			}
 		}
 
+		foreach (var layer in scope.Layers)
+		{
+			if (wanted.Remove(layer.Element.Id))
+			{
+				names.Add((layer.Element.Id, layer.Label));
+			}
+		}
+
 		// A state or message overlay is named as the element it is drawn on.
 		foreach (var overlay in states?.Overlays ?? [])
 		{

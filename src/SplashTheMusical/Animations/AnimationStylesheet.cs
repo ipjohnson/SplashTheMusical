@@ -317,6 +317,11 @@ internal sealed class AnimationStylesheet
 			elements.Add(follower.Element);
 		}
 
+		foreach (var layer in scope.Layers)
+		{
+			elements.Add(layer.Element);
+		}
+
 		foreach (var overlay in states?.Overlays ?? [])
 		{
 			elements.Add(new AnimationElement(overlay.Id, AnimationElementKind.Overlay));
@@ -769,6 +774,20 @@ internal sealed class AnimationStylesheet
 			String(json, element.Element.Id);
 			json.Append(':');
 			String(json, Label(element, scope));
+		}
+
+		foreach (var layer in scope.Layers)
+		{
+			if (!named.Remove(layer.Element.Id))
+			{
+				continue;
+			}
+
+			json.Append(first ? "" : ",");
+			first = false;
+			String(json, layer.Element.Id);
+			json.Append(':');
+			String(json, layer.Label);
 		}
 
 		foreach (var overlay in states?.Overlays ?? [])

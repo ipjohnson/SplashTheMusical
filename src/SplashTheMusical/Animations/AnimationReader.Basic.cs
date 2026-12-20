@@ -22,6 +22,7 @@ internal sealed partial class AnimationReader
 		"move", "expand",
 		"set",
 		"trace",
+		"type", "press",
 	];
 
 	private static readonly string[] StepKeys = [.. ActionNames, "label", "duration", "state"];
@@ -70,7 +71,10 @@ internal sealed partial class AnimationReader
 	/// <summary>The actions a screen's step takes, as docs/mockup.md lists them.</summary>
 	private static readonly ActionKind[] ScreenActions = BuildScreenActions();
 	private static ActionKind[] BuildScreenActions() =>
-		[ActionKind.Show, ActionKind.Hide, ActionKind.Highlight, ActionKind.Focus, ActionKind.Callout, ActionKind.Badge, ActionKind.Mark, ActionKind.Clear];
+		[ActionKind.Show, ActionKind.Hide, ActionKind.Highlight, ActionKind.Focus, ActionKind.Callout, ActionKind.Badge, ActionKind.Mark, ActionKind.Clear, ActionKind.Type, ActionKind.Press];
+
+	/// <summary>The screen's actions as a sentence lists them.</summary>
+	private const string ScreenActionList = "show, hide, highlight, focus, callout, badge, mark, clear, type or press";
 
 	private const string ActionList = "show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, ping, stream, draw, erase, run, try, play, note, sweep, move, expand, set or trace";
 
@@ -163,6 +167,8 @@ internal sealed partial class AnimationReader
 		Expand,
 		Set,
 		Trace,
+		Type,
+		Press,
 	}
 
 	/// <summary>
@@ -373,12 +379,9 @@ internal sealed partial class AnimationReader
 		}
 
 		options ??= [];
-		if (_scope.Screen && name is "walk" or "flow")
+		if (_scope.Screen && name == "flow")
 		{
-			var message = name == "walk"
-				? $"walk on a {_scope.TypeName} fills its form in, which is not built yet: write tour, build or point"
-				: $"flow runs along links, and a {_scope.TypeName} has none: write tour, build or point";
-			Report(AnimationProblemCode.OptionNotApplicable, node, message);
+			Report(AnimationProblemCode.OptionNotApplicable, node, $"flow runs along links, and a {_scope.TypeName} has none: write walk, tour, build or point");
 			return new Expansion([], [], TimeSpan.Zero);
 		}
 
@@ -469,9 +472,10 @@ internal sealed partial class AnimationReader
 			return $"{named} {name} nothing to play on this {_scope.TypeName}: change {them}, or remove {them}";
 		}
 
-		var kind = name == "walk" ? WalkKind() : name;
+		var kind = name == "walk" ? (_scope.Screen ? "walk" : WalkKind()) : name;
 		var reason = kind switch
 		{
+			"walk" => "which has no control with a value to type or press",
 			WalkRun => "which has no transitions",
 			WalkSweep => "which has no tasks",
 			WalkPlay when _scope.Sequence => "which has no messages",
@@ -518,6 +522,11 @@ internal sealed partial class AnimationReader
 	/// </summary>
 	private List<StepDraft> PresetSteps(Node node, string name, Dictionary<string, Node> options)
 	{
+		if (name == "walk" && _scope.Screen)
+		{
+			return WalkSteps(node, options);
+		}
+
 		var kind = name == "walk" ? WalkKind() : name;
 		var only = options.TryGetValue("only", out var onlyNode) ? ReadOnly(onlyNode) : null;
 		var path = options.TryGetValue("path", out var pathNode) ? ReadPath(pathNode) : null;
@@ -1704,7 +1713,25 @@ internal sealed partial class AnimationReader
 						var why = kind is ActionKind.Travel or ActionKind.Flow or ActionKind.Ping or ActionKind.Stream or ActionKind.Draw or ActionKind.Erase or ActionKind.Play or ActionKind.Cut or ActionKind.Cascade or ActionKind.Retry or ActionKind.Trace
 							? $"{key} runs along links, and a {_scope.TypeName} has none"
 							: $"a {_scope.TypeName} does not take {key}";
-						Report(AnimationProblemCode.PropertyNotApplicable, node, $"{why}: write show, hide, highlight, focus, callout, badge, mark or clear", onKey: true);
+						Report(AnimationProblemCode.PropertyNotApplicable, node, $"{why}: write {ScreenActionList}", onKey: true);
+						continue;
+					}
+
+					if (kind is ActionKind.Type or ActionKind.Press)
+					{
+						if (!_scope.Screen)
+						{
+							Report(AnimationProblemCode.PropertyNotApplicable, node, $"{key} fills a mockup's form in, and a {_scope.TypeName} has none: write {ActionList}", onKey: true);
+						}
+						else if (kind == ActionKind.Type)
+						{
+							ReadType(node, actions);
+						}
+						else
+						{
+							ReadPress(node, actions);
+						}
+
 						continue;
 					}
 
@@ -3347,7 +3374,7 @@ internal sealed partial class AnimationReader
 			}
 
 			var begin = begins[i];
-			var end = Add(begin, Min(StateFade, durations[i]));
+			var end = Add(begin, Min(Scale(StateFade, _pace), durations[i]));
 			foreach (var (fading, from) in (ReadOnlySpan<(int, double)>)[(state, 1), (next, 0)])
 			{
 				var frame = _screenStates[fading].Frame.Element;
@@ -3452,10 +3479,12 @@ internal sealed partial class AnimationReader
 		var durations = new TimeSpan[steps.Count];
 		var bases = new TimeSpan[steps.Count];
 		var total = TimeSpan.Zero;
+		var walk = _scope.Screen && steps.Exists(Walks) ? PlanWalk(steps) : null;
 		for (var i = 0; i < steps.Count; i++)
 		{
-			// A step without its own duration takes as long as its slowest message, and a screen's the time to read it.
-			var own = steps[i].Duration ?? (_scope.Screen && _stepDuration is null ? Reading(steps[i]) : stepDuration);
+			// A step without its own duration takes as long as its slowest message, and a screen's the time to read it. A
+			// step that types or presses takes the sum of its parts, whatever stepDuration says.
+			var own = steps[i].Duration ?? (walk?.Steps[i] is not null ? walk.Natural[i] : _scope.Screen && _stepDuration is null ? Reading(steps[i]) : stepDuration);
 			bases[i] = own;
 			durations[i] = steps[i].Duration ?? Scale(own, Slowest(steps[i].Actions));
 			begins[i] = total;
@@ -3587,6 +3616,12 @@ internal sealed partial class AnimationReader
 			}
 			foreach (var action in step.Actions)
 			{
+				// A type or a press is drawn by the walk's tracks, after the steps.
+				if (action.Kind is ActionKind.Type or ActionKind.Press)
+				{
+					continue;
+				}
+
 				if (action.Kind == ActionKind.Cascade)
 				{
 					Cascade(action, begin, duration);
@@ -3963,6 +3998,11 @@ internal sealed partial class AnimationReader
 		if (_screenStates.Count > 1)
 		{
 			Crossfade(steps, begins, durations, builders);
+		}
+
+		if (walk is not null)
+		{
+			WalkTracks(steps, begins, durations, walk, builders);
 		}
 
 		var generated = new List<GeneratedTrack>();
@@ -4845,6 +4885,11 @@ internal sealed partial class AnimationReader
 		if (step.State is { } state && _screenStates.Count > 0)
 		{
 			return _screenStates[state].Name;
+		}
+
+		if (WalkLabel(step) is { } walked)
+		{
+			return walked;
 		}
 
 		foreach (var action in step.Actions)

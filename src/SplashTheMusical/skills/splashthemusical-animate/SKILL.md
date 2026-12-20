@@ -57,6 +57,22 @@ A preset takes `path: A -> B -> C` to run only along that route, and `stepDurati
 `reveal: false` to keep the whole diagram on screen and only run a dot along each link or message. Only
 `point` takes `as`, and `point` takes no `from`.
 
+On a `mockup`, STM's own screen type, `walk` plays the screen filled in by a person: each field with a `value` typed a
+character at a time, each checked toggle and each select with a value pressed, in the order of the Tab key, and last
+the first `.primary` button pressed, or else the last button, so a form presses Save and not Cancel. The pointer moves
+to each control and every part takes the time a person takes, so never shorten it with `stepDuration`, which a walk
+does not read. `auto` walks a screen with a value to type, and tours any other. `walk` takes:
+
+- `then: Saved`, a state of `states` that a step after the press crossfades to.
+- `pointer: false`, which moves the focus with the Tab key and draws no pointer.
+- `pace: 2`, a factor on every time, for a slower walk, or `pace: 0.5` for a quicker one.
+- `path`, `only` and `from`, which name the controls by id or label. `reveal` does not apply.
+
+In steps, `type: { at: Display name, text: Alex Morgan }` types in a field or a textarea, `type: Display name` types its
+`value`, and `press: Save changes` presses a button, a link, a checkbox, a radio or a select. Nothing runs, so follow a
+press with a step that has `state: Saved` to show what it leads to. A step's caption defaults to "Type Alex Morgan in
+Display name" or "Press Save changes".
+
 A step names one or more actions, which run together. Pick each by what it should say:
 
 | Action | Says | Form |
@@ -88,6 +104,8 @@ A step names one or more actions, which run together. Pick each by what it shoul
 | `count` | A number changes, such as a latency. | `{ at, from, to, unit, as }` |
 | `fill` | A queue or pool fills or drains. | `{ at, value: 6/8 }` |
 | `clear` | Take the mark, badge, count and meter away. | Targets |
+| `type` | On a mockup, a person types in a field, a character at a time, with the pointer, the focus ring and a caret. | A field, or `{ at, text }` |
+| `press` | On a mockup, a person presses a button, a link, a checkbox, a radio or a select. | Targets |
 | `hang` | A node stops answering. | Nodes |
 | `fail` | A node fails. | Nodes, or `{ API: timeout }` with the reason |
 | `cut` | A link breaks. | Links |

@@ -57,6 +57,12 @@ public abstract class DiagramModuleBase : IDiagramModule, IDiagramStyleRules
 	internal virtual IReadOnlyList<string>? FlowPath(MermaidDocument document, AnimationScope scope) => null;
 
 	/// <summary>
+	/// The controls of a screen that <c>walk</c>, <c>type</c> and <c>press</c> visit, with where each is drawn, or
+	/// <c>null</c> for a type that has none, as a mockup has them.
+	/// </summary>
+	internal virtual ScreenWalk? Walk(MermaidDocument document, AnimationScope scope, ResourceLimits limits) => null;
+
+	/// <summary>
 	/// Whether the module's layout reads <see cref="DiagramRenderContext.Played"/>, as a mockup draws the states the
 	/// animation shows. Other modules lay a diagram out the same whether it plays or not.
 	/// </summary>

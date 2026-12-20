@@ -1,0 +1,20 @@
+---
+title: Profile settings
+animation:
+  preset: walk
+  then: Saved
+---
+mockup
+states: [Editing, Saved]
+body:
+  - header:
+      - h1: Profile settings
+  - form#profile.card:
+      - label: Display name
+      - input: { value: Alex Morgan }
+      - label: Email address
+      - input: { type: email, value: alex@example.com }
+      - .row:
+          - button: Cancel
+          - button.primary: Save changes
+  - p: { text: Your profile is saved, in: Saved }
