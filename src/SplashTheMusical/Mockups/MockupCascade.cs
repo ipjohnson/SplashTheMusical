@@ -37,6 +37,12 @@ internal sealed class MockupNode
 	/// </summary>
 	public int Shown { get; set; } = -1;
 
+	/// <summary>Whether the node is an inline element of a line, a run, which is never a box.</summary>
+	public bool IsRun { get; init; }
+
+	/// <summary>The inline elements among the runs of an element or of a run, each with its computed style.</summary>
+	public List<MockupNode> Inlines { get; } = [];
+
 	/// <summary>The index in <see cref="MockupTexts"/> of an <c>li</c>'s marker, or -1. It is drawn and not laid out.</summary>
 	public int Marker { get; set; } = -1;
 }
@@ -56,6 +62,10 @@ internal sealed class MockupCascade
 	private readonly Action<MermaidDiagnostic> _report;
 	private readonly int _sourceStart;
 	private readonly bool[] _sourceMatched;
+	private readonly HashSet<MockupDeclaration> _seen = [];
+
+	/// <summary>The declarations that give a run a property it is drawn without, each once.</summary>
+	public List<(MockupDeclaration Declaration, string Tag)> RunApproximations { get; } = [];
 
 	public MockupCascade(MockupDocument document, Action<MermaidDiagnostic>? report = null)
 	{
@@ -158,9 +168,61 @@ internal sealed class MockupCascade
 			}
 
 			parent.Children.Add(node);
+			if (element.Runs is { } runs)
+			{
+				AddRuns(node, runs);
+			}
+
 			AddChildren(node, element.Children, state);
 		}
 	}
+
+	/// <summary>A node for each inline element among the runs, matched by the rules as an element is.</summary>
+	private void AddRuns(MockupNode parent, List<MockupRun> runs)
+	{
+		var count = 0;
+		foreach (var run in runs)
+		{
+			count += run.Element is null ? 0 : 1;
+		}
+
+		foreach (var run in runs)
+		{
+			if (run.Element is not { } element)
+			{
+				continue;
+			}
+
+			var node = new MockupNode
+			{
+				Element = element,
+				Parent = parent,
+				Classes = element.Classes,
+				Index = parent.Inlines.Count,
+				Siblings = count,
+				Style = parent.Style.Inherit(),
+				IsRun = true,
+			};
+			Compute(node, []);
+			parent.Inlines.Add(node);
+			if (element.Runs is { } inner)
+			{
+				AddRuns(node, inner);
+			}
+		}
+	}
+
+	/// <summary>
+	/// Whether a run is drawn as a declaration of <paramref name="property"/> says: it is one of a run's six, or CSS
+	/// draws nothing of it on an inline box, or its value draws nothing.
+	/// </summary>
+	private static bool RunTakes(string property, string value) =>
+		property is "color" or "font-family" or "font-size" or "font-weight" or "font-style" or "text-decoration" or "line-height"
+			or "box-sizing" or "width" or "height" or "min-width" or "min-height" or "max-width" or "max-height"
+			or "flex" or "flex-grow" or "flex-shrink" or "flex-basis" or "flex-direction" or "flex-wrap" or "justify-content"
+			or "align-items" or "align-self" or "gap" or "row-gap" or "column-gap" or "overflow" or "table-layout"
+			or "text-align" or "text-overflow" or "list-style" or "list-style-type" or "z-index"
+		|| value.Trim() is "0" or "0px" or "none" or "normal" or "auto" or "static" or "visible" or "transparent";
 
 	private void Compute(MockupNode node, List<MockupDeclaration> own)
 	{
@@ -220,6 +282,10 @@ internal sealed class MockupCascade
 					else if (approximated is not null && _approximated.Add(declaration))
 					{
 						_report(MockupProblems.Warning(MockupProblems.Approximated, approximated, declaration.Line, declaration.Column));
+					}
+					else if (node.IsRun && !RunTakes(declaration.Property, value) && _seen.Add(declaration))
+					{
+						RunApproximations.Add((declaration, node.Tag!));
 					}
 				}
 			}
