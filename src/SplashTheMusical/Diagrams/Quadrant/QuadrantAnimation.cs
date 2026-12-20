@@ -1,4 +1,5 @@
 using System.Globalization;
+using InauguralSwim;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -53,7 +54,7 @@ internal static class QuadrantAnimation
 				return [];
 			}
 
-			double Distance((ScopeElement, double X, double Y) p) => Math.Pow(p.X - cornerX, 2) + Math.Pow(p.Y - cornerY, 2);
+			double Distance((ScopeElement, double X, double Y) p) => JsMath.Pow(p.X - cornerX, 2) + JsMath.Pow(p.Y - cornerY, 2);
 			var least = Distance(places[0]);
 			for (var i = 1; i < places.Count; i++)
 			{

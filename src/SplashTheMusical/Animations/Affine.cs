@@ -1,4 +1,5 @@
 using System.Globalization;
+using InauguralSwim;
 
 namespace SplashTheMusical.Animations;
 
@@ -122,8 +123,8 @@ internal readonly record struct Affine(double A, double B, double C, double D, d
 				Kind.Scale when count == 2 => Scale(numbers[0], numbers[1]),
 				Kind.Rotate when count == 1 => Rotation(numbers[0]),
 				Kind.Rotate when count == 3 => Translate(numbers[1], numbers[2]).Then(Rotation(numbers[0])).Then(Translate(-numbers[1], -numbers[2])),
-				Kind.SkewX when count == 1 => new Affine(1, 0, Math.Tan(numbers[0] * Math.PI / 180), 1, 0, 0),
-				Kind.SkewY when count == 1 => new Affine(1, Math.Tan(numbers[0] * Math.PI / 180), 0, 1, 0, 0),
+				Kind.SkewX when count == 1 => new Affine(1, 0, JsMath.Tan(numbers[0] * Math.PI / 180), 1, 0, 0),
+				Kind.SkewY when count == 1 => new Affine(1, JsMath.Tan(numbers[0] * Math.PI / 180), 0, 1, 0, 0),
 				_ => null,
 			};
 			if (next is not { } transform)
@@ -149,7 +150,7 @@ internal readonly record struct Affine(double A, double B, double C, double D, d
 	private static Affine Rotation(double degrees)
 	{
 		var radians = degrees * Math.PI / 180;
-		var (sin, cos) = Math.SinCos(radians);
+		var (sin, cos) = (JsMath.Sin(radians), JsMath.Cos(radians));
 		return new(cos, sin, -sin, cos, 0, 0);
 	}
 

@@ -81,10 +81,10 @@ These come from sections 3 and 6 of the plan. The build and the tests enforce wh
   `PrivateAssets="all"`, whose `[DotNetOnly]` keeps .NET-only overloads out of InauguralSwim's targets and which the
   package does not depend on. `ServicesTests` fails on any other `PackageReference` in
   `src/SplashTheMusical/SplashTheMusical.csproj`.
-- The layout project does not reference the core. Its one `PackageReference` is the source-only
-  `InauguralSwim.Portable` with `PrivateAssets="all"`, whose `JsMath` gives V8's `Math` results and which the package
-  does not depend on. The core, the tests and the benchmarks reach `JsMath` through `InternalsVisibleTo`, so no other
-  project references it.
+- The layout project does not reference the core. Its `PackageReference`s are the source-only
+  `InauguralSwim.Annotations` and `InauguralSwim.Portable`, each with `PrivateAssets="all"`, which its package does not
+  depend on. Portable's `JsMath` gives V8's `Math` results. The core, the tests and the benchmarks reach `JsMath`
+  through `InternalsVisibleTo`, so no other project references Portable.
 - Every project under `src` sets `IsAotCompatible` to `true` through `Directory.Build.props`. Trim, AOT and
   single-file warnings are errors.
 - No regex. Parsers lex spans in one pass and do not split the source into line strings.

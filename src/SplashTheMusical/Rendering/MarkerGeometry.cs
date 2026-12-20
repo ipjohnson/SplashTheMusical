@@ -1,4 +1,5 @@
 using System.Globalization;
+using InauguralSwim;
 
 namespace SplashTheMusical.Rendering;
 
@@ -201,8 +202,8 @@ internal readonly record struct MarkerEnds(double StartX, double StartY, double 
 		}
 
 		var phi = rotation * Math.PI / 180;
-		var cos = Math.Cos(phi);
-		var sin = Math.Sin(phi);
+		var cos = JsMath.Cos(phi);
+		var sin = JsMath.Sin(phi);
 		var dx = (x1 - x2) / 2;
 		var dy = (y1 - y2) / 2;
 		var x1p = (cos * dx) + (sin * dy);
@@ -219,19 +220,19 @@ internal readonly record struct MarkerEnds(double StartX, double StartY, double 
 		var coefficient = Math.Sqrt(Math.Max(0, numerator / denominator)) * (large == sweep ? -1 : 1);
 		var cxp = coefficient * rx * y1p / ry;
 		var cyp = -coefficient * ry * x1p / rx;
-		var start = Math.Atan2((y1p - cyp) / ry, (x1p - cxp) / rx);
-		var end = Math.Atan2((-y1p - cyp) / ry, (-x1p - cxp) / rx);
+		var start = JsMath.Atan2((y1p - cyp) / ry, (x1p - cxp) / rx);
+		var end = JsMath.Atan2((-y1p - cyp) / ry, (-x1p - cxp) / rx);
 		var direction = sweep ? 1 : -1;
 		var (sx, sy) = Tangent(start);
 		var (ex, ey) = Tangent(end);
 		return (sx, sy, ex, ey);
 
 		(double X, double Y) Tangent(double angle) =>
-			(direction * ((-rx * cos * Math.Sin(angle)) - (ry * sin * Math.Cos(angle))),
-				direction * ((-rx * sin * Math.Sin(angle)) + (ry * cos * Math.Cos(angle))));
+			(direction * ((-rx * cos * JsMath.Sin(angle)) - (ry * sin * JsMath.Cos(angle))),
+				direction * ((-rx * sin * JsMath.Sin(angle)) + (ry * cos * JsMath.Cos(angle))));
 	}
 
-	private static double Degrees(double x, double y) => x == 0 && y == 0 ? 0 : Math.Atan2(y, x) * 180 / Math.PI;
+	private static double Degrees(double x, double y) => x == 0 && y == 0 ? 0 : JsMath.Atan2(y, x) * 180 / Math.PI;
 
 	private struct Builder
 	{

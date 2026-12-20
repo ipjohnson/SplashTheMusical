@@ -1,4 +1,5 @@
 using System.Globalization;
+using InauguralSwim;
 
 namespace SplashTheMusical.Animations;
 
@@ -571,7 +572,7 @@ internal sealed class AnimationStates
 				case AnimationCount from when nextValue is AnimationCount to:
 					var decimals = Math.Max(Decimals(from.Value), Decimals(to.Value));
 					var span = next!.Value.At - key.At;
-					var rolls = Rolls(Math.Abs(to.Value - from.Value) * Math.Pow(10, decimals), span);
+					var rolls = Rolls(Math.Abs(to.Value - from.Value) * JsMath.Pow(10, decimals), span);
 					changes.Add((key.At, Text(from, from.Value, decimals)));
 					for (var j = 1; j < rolls; j++)
 					{

@@ -1,3 +1,5 @@
+using InauguralSwim;
+
 namespace SplashTheMusical.Rendering.Shapes;
 
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/{drawRect,squareRect,roundedRect,datastore,
@@ -152,7 +154,7 @@ internal static partial class ShapeDrawings
 		var paddingY = node.IsNeo ? 24 : nodePadding;
 		var label = Measure(node, node.Width);
 		var h = label.Height + paddingY;
-		var inscribedDiameter = h * Math.Cos(Math.PI / (2 * (arcPointCount - 1)));
+		var inscribedDiameter = h * JsMath.Cos(Math.PI / (2 * (arcPointCount - 1)));
 		var capWidthAtLabel = Math.Sqrt(Math.Max(0, inscribedDiameter * inscribedDiameter - label.Height * label.Height));
 		var w = Math.Max(
 			Math.Max(label.Width + h / 4 + paddingX, 1.5 * h + (h - inscribedDiameter)),
@@ -384,7 +386,7 @@ internal static partial class ShapeDrawings
 		const int count = 20;
 		var midX = (x1 + x2) / 2;
 		var midY = (y1 + y2) / 2;
-		var angle = Math.Atan2(y2 - y1, x2 - x1);
+		var angle = JsMath.Atan2(y2 - y1, x2 - x1);
 		var transformedX = (x2 - x1) / 2 / rx;
 		var transformedY = (y2 - y1) / 2 / ry;
 		var distance = Math.Sqrt(transformedX * transformedX + transformedY * transformedY);
@@ -394,10 +396,10 @@ internal static partial class ShapeDrawings
 		}
 
 		var scaledCenterDistance = Math.Sqrt(1 - distance * distance);
-		var centerX = midX + scaledCenterDistance * ry * Math.Sin(angle) * (clockwise ? -1 : 1);
-		var centerY = midY - scaledCenterDistance * rx * Math.Cos(angle) * (clockwise ? -1 : 1);
-		var startAngle = Math.Atan2((y1 - centerY) / ry, (x1 - centerX) / rx);
-		var endAngle = Math.Atan2((y2 - centerY) / ry, (x2 - centerX) / rx);
+		var centerX = midX + scaledCenterDistance * ry * JsMath.Sin(angle) * (clockwise ? -1 : 1);
+		var centerY = midY - scaledCenterDistance * rx * JsMath.Cos(angle) * (clockwise ? -1 : 1);
+		var startAngle = JsMath.Atan2((y1 - centerY) / ry, (x1 - centerX) / rx);
+		var endAngle = JsMath.Atan2((y2 - centerY) / ry, (x2 - centerX) / rx);
 		var range = endAngle - startAngle;
 		if (clockwise && range < 0)
 		{
@@ -413,7 +415,7 @@ internal static partial class ShapeDrawings
 		for (var i = 0; i < count; i++)
 		{
 			var a = startAngle + (double)i / (count - 1) * range;
-			points.Add(new ShapePoint(centerX + rx * Math.Cos(a), centerY + ry * Math.Sin(a)));
+			points.Add(new ShapePoint(centerX + rx * JsMath.Cos(a), centerY + ry * JsMath.Sin(a)));
 		}
 
 		return points;
@@ -424,6 +426,6 @@ internal static partial class ShapeDrawings
 	{
 		var major = Math.Max(rx, ry);
 		var minor = Math.Min(rx, ry);
-		return minor * (1 - Math.Sqrt(1 - Math.Pow(chord / major / 2, 2)));
+		return minor * (1 - Math.Sqrt(1 - JsMath.Pow(chord / major / 2, 2)));
 	}
 }

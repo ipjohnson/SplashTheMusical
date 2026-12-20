@@ -1,4 +1,5 @@
 using System.Text;
+using InauguralSwim;
 using SplashTheMusical.Layout.PickwickTriplets;
 
 namespace SplashTheMusical.Mockups;
@@ -339,7 +340,7 @@ internal sealed class MockupWarnings
 	private static double Linear(double channel)
 	{
 		var c = Math.Clamp(channel, 0, 255) / 255;
-		return c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+		return c <= 0.04045 ? c / 12.92 : JsMath.Pow((c + 0.055) / 1.055, 2.4);
 	}
 
 	private static string Rgb(MockupColor color) =>

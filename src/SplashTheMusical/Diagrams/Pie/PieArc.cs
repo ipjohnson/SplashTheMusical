@@ -136,7 +136,7 @@ internal static class PieArc
 			maxY = Math.Max(maxY, y);
 		}
 
-		void AddAt(double radius, double angle) => Add(radius * Math.Sin(angle), -radius * Math.Cos(angle));
+		void AddAt(double radius, double angle) => Add(radius * JsMath.Sin(angle), -radius * JsMath.Cos(angle));
 
 		AddAt(r1, start);
 		AddAt(r1, end);

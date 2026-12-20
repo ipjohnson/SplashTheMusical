@@ -1,3 +1,4 @@
+using InauguralSwim;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -48,7 +49,7 @@ internal readonly record struct GitBox(double X, double Y, double Width, double 
 	public GitBox Rotated(double degrees, double cx, double cy, double tx = 0, double ty = 0)
 	{
 		var radians = degrees * Math.PI / 180;
-		var (sin, cos) = Math.SinCos(radians);
+		var (sin, cos) = (JsMath.Sin(radians), JsMath.Cos(radians));
 		var left = double.PositiveInfinity;
 		var top = double.PositiveInfinity;
 		var right = double.NegativeInfinity;

@@ -6,6 +6,7 @@
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/usecaseBusiness.ts
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/usecaseJsonTable.ts
 using System.Globalization;
+using InauguralSwim;
 using SplashTheMusical.Diagrams.Flowchart;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -186,8 +187,8 @@ internal static class UsecaseShapes
 		const double Ratio = 0.6;
 		var centerOffset = radius * Ratio;
 		var halfChord = radius * Math.Sqrt(1 - (Ratio * Ratio));
-		var directionX = Math.Cos(Angle);
-		var directionY = -Math.Sin(Angle);
+		var directionX = JsMath.Cos(Angle);
+		var directionY = -JsMath.Sin(Angle);
 		var centerX = centerOffset * -directionY;
 		var markerCenterY = centerY + (centerOffset * directionX);
 		var deltaX = halfChord * directionX;

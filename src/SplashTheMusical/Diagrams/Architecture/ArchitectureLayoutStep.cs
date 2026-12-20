@@ -768,7 +768,7 @@ internal static class ArchitectureLayoutStep
 	private static ArchitectureBox Rotate(ArchitectureBox box, double degrees, double cx, double cy)
 	{
 		var radians = degrees * Math.PI / 180;
-		var (cos, sin) = (Math.Cos(radians), Math.Sin(radians));
+		var (cos, sin) = (JsMath.Cos(radians), JsMath.Sin(radians));
 		var x1 = double.PositiveInfinity;
 		var y1 = double.PositiveInfinity;
 		var x2 = double.NegativeInfinity;

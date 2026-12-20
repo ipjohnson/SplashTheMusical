@@ -1,3 +1,5 @@
+using InauguralSwim;
+
 namespace SplashTheMusical.Animations;
 
 /// <summary>
@@ -4135,7 +4137,7 @@ internal sealed partial class AnimationReader
 			var units = times + 1.0;
 			for (var k = 0; k + 1 < times; k++)
 			{
-				units += state.Backoff ? Math.Pow(2, k) : 1;
+				units += state.Backoff ? JsMath.Pow(2, k) : 1;
 			}
 
 			TimeSpan At(double unit) => Add(begin, TimeSpan.FromTicks((long)(duration.Ticks * unit / units)));
@@ -4183,7 +4185,7 @@ internal sealed partial class AnimationReader
 					break;
 				}
 
-				unit += state.Backoff ? Math.Pow(2, k) : 1;
+				unit += state.Backoff ? JsMath.Pow(2, k) : 1;
 				roles.ForEach(r => r.Set(At(unit), None, null));
 			}
 

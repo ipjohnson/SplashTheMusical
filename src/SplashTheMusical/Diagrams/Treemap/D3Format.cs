@@ -397,7 +397,7 @@ internal sealed class D3Format
 	private static (string Digits, int Exponent) Rounded(double x, int count)
 	{
 		var (numerator, denominator) = Exact(x);
-		var e = (int)Math.Floor(Math.Log10(x));
+		var e = (int)Math.Floor(JsMath.Log10(x));
 		var low = BigInteger.Pow(10, count - 1);
 		var high = low * 10;
 		for (var attempt = 0; attempt < 4; attempt++)
