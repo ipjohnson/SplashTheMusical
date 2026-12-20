@@ -147,7 +147,15 @@ internal sealed class MockupStyle
 
 	public double ShadowY { get; set; }
 
+	/// <summary>How far the shadow's outline grows past the box's, or shrinks when it is below 0.</summary>
+	public double ShadowSpread { get; set; }
+
 	public MockupColor ShadowColor { get; set; }
+
+	/// <summary>The <c>translate()</c> of <c>transform</c>, which moves the box where it is drawn and moves no other box. A percentage is of the box's own size.</summary>
+	public MockupLength TranslateX { get; set; } = new(PwtUnit.Px, 0);
+
+	public MockupLength TranslateY { get; set; } = new(PwtUnit.Px, 0);
 
 	public bool Ellipsis { get; set; }
 

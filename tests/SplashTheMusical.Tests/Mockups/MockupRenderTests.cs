@@ -287,6 +287,69 @@ public class MockupRenderTests
 	}
 
 	[VerifyTest]
+	[Row(false)]
+	[Row(true)]
+	public void ABlurredShadowAndAGradientDrawAsNearAsTheSubsetCanWithAWarningOnceEach(bool attributes)
+	{
+		const string source = """
+			mockup
+			preset: none
+			canvas: { width: 200 }
+			states: [A, B]
+			style: |
+			  .card { width: 100px; height: 40px; box-shadow: 4px 6px 12px 2px #ff0000; background: linear-gradient(135deg, #00ff00 0%, #0000ff 100%) }
+			  .card:hover { background: #ffffff }
+			body:
+			  - .card:
+			  - .card:
+			""";
+		var diagnostics = new List<MermaidDiagnostic>();
+
+		var svg = Mockup.Default.RenderSvg(source, new RenderOptions { Diagnostics = diagnostics, State = "A", Output = attributes ? SvgOutput.Attributes : SvgOutput.Stylesheet });
+
+		diagnostics.Select(d => (d.Severity, d.Code, d.Line, d.Column, d.Message)).Should().Equal(
+		[
+			(DiagnosticSeverity.Warning, "Approximated", 7, 3, "'.card:hover' matches no element, because a picture shows no :hover."),
+			(DiagnosticSeverity.Warning, "Approximated", 6, 39, "'box-shadow: 4px 6px 12px 2px #ff0000' is drawn without its blur, as 4px 6px 2px #ff0000."),
+			(DiagnosticSeverity.Warning, "Approximated", 6, 77, "'background: linear-gradient(135deg, #00ff00 0%, #0000ff 100%)' is drawn as its first colour, #00ff00."),
+		]);
+		string Fill(string hex, string rgb) => attributes ? hex : rgb;
+		svg.Should().Contain($"<rect x=\"2\" y=\"4\" width=\"104\" height=\"44\" fill=\"{Fill("#ff0000", "rgb(255,0,0)")}\"");
+		svg.Should().Contain($"<rect x=\"0\" y=\"0\" width=\"100\" height=\"40\" fill=\"{Fill("#00ff00", "rgb(0,255,0)")}\"");
+		svg.Should().NotContain($"width=\"100\" height=\"40\" fill=\"{Fill("#ffffff", "rgb(255,255,255)")}\"");
+	}
+
+	[VerifyTest]
+	public void ARemPaddingAndABlurredRemShadowDrawWithOneWarningAndNoError()
+	{
+		var diagnostics = new List<MermaidDiagnostic>();
+
+		var svg = Mockup.Default.RenderSvg(
+			"mockup\npreset: none\ncanvas: { width: 200 }\nstyle: |\n  .card { width: 100px; height: 40px; padding: 1.5rem; box-shadow: 0 0.25rem 1rem rgba(0,0,0,.1) }\nbody:\n  - .card:\n",
+			new RenderOptions { Diagnostics = diagnostics });
+
+		var warning = Single(diagnostics);
+		(warning.Severity, warning.Code, warning.Line, warning.Column).Should().Be((DiagnosticSeverity.Warning, "Approximated", 5, 56));
+		warning.Message.Should().Be("'box-shadow: 0 0.25rem 1rem rgba(0,0,0,.1)' is drawn without its blur, as 0 0.25rem rgba(0,0,0,.1).");
+		svg.Should().Contain("<rect x=\"0\" y=\"4\" width=\"100\" height=\"48\" fill=\"rgb(0,0,0)\" fill-opacity=\"0.1\"");
+	}
+
+	[VerifyTest]
+	public void ATransformDrawsItsTranslateAndDropsItsRotateWithAWarning()
+	{
+		var diagnostics = new List<MermaidDiagnostic>();
+
+		var svg = Mockup.Default.RenderSvg(
+			"mockup\npreset: none\ncanvas: { width: 200 }\nbody:\n  - div: { style: \"width: 40px; height: 20px; background: #ff0000; transform: translate(50%, -10px) rotate(10deg)\" }\n",
+			new RenderOptions { Diagnostics = diagnostics });
+
+		var warning = Single(diagnostics);
+		(warning.Severity, warning.Code, warning.Line).Should().Be((DiagnosticSeverity.Warning, "Approximated", 5));
+		warning.Message.Should().Be("'transform: translate(50%, -10px) rotate(10deg)' is drawn without rotate(10deg), as translate(50%, -10px).");
+		svg.Should().Contain("<rect x=\"20\" y=\"-10\" width=\"40\" height=\"20\" fill=\"rgb(255,0,0)\"");
+	}
+
+	[VerifyTest]
 	public void ATableDrawsAHeaderRowBordersAsWrittenAndTextWrappedInItsCells()
 	{
 		const string source = """
