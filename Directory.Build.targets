@@ -1,17 +1,21 @@
 <Project>
-  <!-- The package's source file lies in the NuGet cache, outside .editorconfig, so dotnet format would hold it to its
-       default rules. A global analyzer config marks it as generated code, which dotnet format leaves alone. -->
-  <Target Name="MarkInauguralSwimAnnotationsGenerated" BeforeTargets="CoreCompile;GenerateMSBuildEditorConfigFileShouldRun">
+  <!-- The source files of the InauguralSwim packages lie in the NuGet cache, outside .editorconfig, so dotnet format would
+       hold them to its default rules. A global analyzer config marks them as generated code, which dotnet format leaves
+       alone. -->
+  <Target Name="MarkInauguralSwimSourcesGenerated" BeforeTargets="CoreCompile;GenerateMSBuildEditorConfigFileShouldRun">
     <ItemGroup>
-      <_InauguralSwimAnnotations Include="@(Compile)" Condition="'%(Compile.NuGetPackageId)' == 'InauguralSwim.Annotations'" />
+      <_InauguralSwimSources Include="@(Compile)" Condition="$([System.String]::Copy('%(Compile.NuGetPackageId)').StartsWith('InauguralSwim.'))" />
+      <_InauguralSwimSections Include="@(_InauguralSwimSources->'[%(FullPath)]'->Replace('\', '/'))" />
+      <_InauguralSwimLines Include="is_global = true" Condition="'@(_InauguralSwimSources)' != ''" />
+      <_InauguralSwimLines Include="%(_InauguralSwimSections.Identity);generated_code = true" Condition="'@(_InauguralSwimSections)' != ''" />
     </ItemGroup>
     <PropertyGroup>
-      <_InauguralSwimAnnotationsConfig>$(IntermediateOutputPath)inauguralswim-annotations.globalconfig</_InauguralSwimAnnotationsConfig>
+      <_InauguralSwimSourcesConfig>$(IntermediateOutputPath)inauguralswim-sources.globalconfig</_InauguralSwimSourcesConfig>
     </PropertyGroup>
-    <WriteLinesToFile Condition="'@(_InauguralSwimAnnotations)' != ''" File="$(_InauguralSwimAnnotationsConfig)" Lines="is_global = true;@(_InauguralSwimAnnotations->'[%(FullPath)]'->Replace('\', '/'));generated_code = true" Overwrite="true" WriteOnlyWhenDifferent="true" />
-    <ItemGroup>
-      <EditorConfigFiles Include="$(_InauguralSwimAnnotationsConfig)" Condition="'@(_InauguralSwimAnnotations)' != ''" />
-      <FileWrites Include="$(_InauguralSwimAnnotationsConfig)" Condition="'@(_InauguralSwimAnnotations)' != ''" />
+    <WriteLinesToFile Condition="'@(_InauguralSwimSources)' != ''" File="$(_InauguralSwimSourcesConfig)" Lines="@(_InauguralSwimLines)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup Condition="'@(_InauguralSwimSources)' != ''">
+      <EditorConfigFiles Include="$(_InauguralSwimSourcesConfig)" />
+      <FileWrites Include="$(_InauguralSwimSourcesConfig)" />
     </ItemGroup>
   </Target>
 </Project>
