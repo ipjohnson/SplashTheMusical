@@ -985,6 +985,12 @@ on each of the three flowcharts:
 - A second render with `layout: dread` through one `Mermaid` allocates no more than the same render through a host
   engine that keeps its buffers for its whole life.
 
+The tests run under the JIT. Under native AOT the first two rules do not hold. `DreadCross.Slide` sorts what each item's
+segments ask for with `Array.Sort`, and native AOT's `Array.Sort` allocates 48 bytes on every call, where the JIT's
+allocates none. So a layout with a used `DreadScratch` allocates nothing on `flowchart-small`, 1,152 bytes on
+`flowchart-medium` and 8,064 bytes on `flowchart-large`, counted with `GC.GetAllocatedBytesForCurrentThread` in a
+native AOT build on 2026-12-20. Every other stage sorts with `DreadSort` and allocates nothing.
+
 ## Tests
 
 `StyleCacheTests` in `tests/SplashTheMusical.Tests` covers the cache: one resolution per type, shared entries for front
