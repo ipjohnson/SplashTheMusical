@@ -43,6 +43,12 @@ namespace SplashTheMusical.Conformance.Mockups;
 /// tools/oracle/mockup.mjs lists the block's text as its element's.
 /// </para>
 /// <para>
+/// A text of runs is a <c>mockup-line</c> block inside its element, which holds the text and the runs as HTML's inline
+/// elements, because each element child of a flex container would be a flex item of its own. The block is the text's
+/// anonymous item, as STM lays it out. tools/oracle/mockup.mjs lists what the block holds as its element's. A selector
+/// such as <c>p &gt; strong</c> does not match the run on the page, so a case selects a run without <c>&gt;</c>.
+/// </para>
+/// <para>
 /// A box that no rule gives a <c>display</c> puts its inline boxes in lines, as an HTML block does, where the reset's
 /// flex column would make each an item. So such a box that holds an inline box is <c>display: block</c> on the page,
 /// with the attribute <c>data-lines</c>, and STM's cascade says which boxes those are.
@@ -90,6 +96,8 @@ internal static class MockupPage
 		li[data-marker=decimal]::before { content: counter(mockup-item) ". " }
 		:where([data-lines]) { display: block }
 		mockup-text { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+		mockup-line { display: block }
+		mockup-line * { display: inline !important }
 		""";
 
 	private const string Script = """
@@ -106,6 +114,10 @@ internal static class MockupPage
 			const style = getComputedStyle(element);
 			if (style.textOverflow !== 'ellipsis' || style.overflowX === 'visible' || style.whiteSpace !== 'nowrap') continue;
 			for (const node of [...element.childNodes]) {
+				if (node.nodeName === 'MOCKUP-LINE') {
+					node.style.cssText = 'max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis';
+					continue;
+				}
 				if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue;
 				const wrapper = document.createElement('mockup-text');
 				node.replaceWith(wrapper);
@@ -212,6 +224,7 @@ internal static class MockupPage
 		Attribute(html, "placeholder", element.Placeholder);
 		Attribute(html, "name", element.Name);
 		Attribute(html, "alt", element.Alt);
+		Attribute(html, "href", element.Href);
 		if (element.Checked)
 		{
 			html.Append(" checked");
@@ -239,12 +252,61 @@ internal static class MockupPage
 		}
 
 		html.Append(WebUtility.HtmlEncode(element.Text ?? ""));
+		if (element.Runs is { } runs)
+		{
+			html.Append("<mockup-line>");
+			AppendRuns(html, runs);
+			html.Append("</mockup-line>");
+		}
+
 		foreach (var child in element.Children)
 		{
 			Append(html, child, lines);
 		}
 
 		html.Append("</").Append(element.Tag).Append('>');
+	}
+
+	/// <summary>The runs of a line as HTML's inline elements, with a space between two runs where STM joins them with one.</summary>
+	private static void AppendRuns(StringBuilder html, List<MockupRun> runs)
+	{
+		MockupRun? previous = null;
+		foreach (var run in runs)
+		{
+			if (MockupRun.First(run) == '\0')
+			{
+				continue;
+			}
+
+			if (previous is not null && MockupRun.Spaced(previous, run))
+			{
+				html.Append(' ');
+			}
+
+			if (run.Element is not { } element)
+			{
+				html.Append(WebUtility.HtmlEncode(run.Text));
+			}
+			else
+			{
+				html.Append('<').Append(element.Tag);
+				if (element.Classes.Count > 0)
+				{
+					html.Append(" class=\"").AppendJoin(' ', element.Classes).Append('"');
+				}
+
+				Attribute(html, "href", element.Href);
+				html.Append('>').Append(WebUtility.HtmlEncode(element.Text ?? ""));
+				if (element.Runs is { } inner)
+				{
+					AppendRuns(html, inner);
+				}
+
+				html.Append("</").Append(element.Tag).Append('>');
+			}
+
+			previous = run;
+		}
 	}
 
 	private static void Attribute(StringBuilder html, string name, string? value)

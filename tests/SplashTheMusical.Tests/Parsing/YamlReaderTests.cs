@@ -69,6 +69,14 @@ public class YamlReaderTests
 	public void ReadsAFlowSequence() => Json("[a, 'b', 1.5, [c], {d: e}]").Should().Be("""["a","b",1.5,["c"],{"d":"e"}]""");
 
 	[VerifyTest]
+	[Row("[a: 1]", """[{"a":1}]""")]
+	[Row("[Run, code: mise run check, before you push.]", """["Run",{"code":"mise run check"},"before you push."]""")]
+	[Row("[x, \"q r\": s, 1: y, k:, m: [n]]", """["x",{"q r":"s"},{"1":"y"},{"k":null},{"m":["n"]}]""")]
+	[Row("[a : b]", """[{"a":"b"}]""")]
+	[Row("[a:b]", """["a:b"]""")]
+	public void ReadsASinglePairMappingInAFlowSequence(string yaml, string json) => Json(yaml).Should().Be(json);
+
+	[VerifyTest]
 	public void AFlowCollectionMaySpanLinesWithCommentsAndATrailingComma() =>
 		Json("a: [\n  x, # first\n  y,\n]\nb: { k: v,\n  n }").Should().Be("""{"a":["x","y"],"b":{"k":"v","n":null}}""");
 
@@ -196,7 +204,7 @@ public class YamlReaderTests
 	[Row("a: 1\n---\nb: 2", "Document markers are not supported.", 2, 1)]
 	[Row("a: 1\n...", "Document markers are not supported.", 2, 1)]
 	[Row("[a\n b]", "Plain scalars that continue on the next line are not supported.", 2, 2)]
-	[Row("[a: 1]", "Single-pair mappings inside a flow sequence are not supported.", 1, 3)]
+	[Row("[[a]: 1]", "Complex mapping keys are not supported.", 1, 5)]
 	[Row("a: |2\n  x", "Indentation indicators on block scalars are not supported.", 1, 5)]
 	[Row("a: >-1\n  x", "Indentation indicators on block scalars are not supported.", 1, 6)]
 	public void AnUnsupportedConstructIsAnError(string yaml, string message, int line, int column) =>

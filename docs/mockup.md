@@ -462,8 +462,13 @@ link.
 
 The block list above needs no quotes but for a run that starts with a comma. The same list in the flow style,
 `- li: [Run, code: mise run check, before you push.]`, holds a single-pair mapping inside a flow sequence, which
-`YamlReader` refuses today. js-yaml reads it, so the step that builds runs adds it to `YamlReader`. Until then,
-`{ code: mise run check }` in braces is the flow form.
+`YamlReader` reads as js-yaml does.
+
+`MockupTexts` measures a text of runs as segments, each in its run's font, and breaks it at the spaces of the whole
+line, so a line ends inside any run and a word that spans two runs stays whole. A line's height is CSS's line box:
+the most that the element's own font and each run on the line, with the runs around it, need over and under the
+baseline, each with its own `line-height`. Chromium's page writes the runs as inline elements in a block of their own
+inside the element, which is the line's anonymous flex item.
 
 ### The canonical form
 

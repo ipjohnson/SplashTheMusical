@@ -95,16 +95,17 @@ public class MockupParserTests
 	[Row("dialog")]
 	public void ASemanticTagIsABox(string tag)
 	{
-		// A list holds items and no text, and an item is a box as div is.
+		// A list holds items and no text, and an item is a box as div is. A heading's list is the runs of its text.
 		var list = tag is "ul" or "ol";
+		var heading = tag is "h4" or "h5" or "h6";
 		var document = list
 			? Parse($"mockup\nbody:\n  - {tag}.x:\n      - li: Text\n  - {tag}:\n      - li:\n          - p: Child\n")
-			: Parse($"mockup\nbody:\n  - {tag}.x: Text\n  - {tag}:\n      - p: Child\n");
+			: Parse($"mockup\nbody:\n  - {tag}.x: Text\n  - {tag}:\n      - {(heading ? "em" : "p")}: Child\n");
 
 		document.Body[0].Tag.Should().Be(tag);
 		var (text, parent) = list ? (document.Body[0].Children[0], document.Body[1].Children[0]) : (document.Body[0], document.Body[1]);
 		text.Text.Should().Be("Text");
-		parent.Children.Should().HaveCount(1);
+		(heading ? NotNull(parent.Runs).Count : parent.Children.Count).Should().Be(1);
 	}
 
 	[VerifyTest]

@@ -89,6 +89,16 @@ internal static class MockupLayoutStep
 			frames.Add(frame with { X = frames.Count * (document.CanvasWidth + FrameGap) });
 		}
 
+		foreach (var (declaration, tag) in cascade.RunApproximations)
+		{
+			context.Report(new MermaidDiagnostic(
+				DiagnosticSeverity.Warning,
+				$"'{declaration.Property}: {declaration.Value}' is drawn without it on the run '{tag}'. A run is not a box, and takes only color, font-family, font-size, font-weight, font-style and text-decoration.",
+				declaration.Line,
+				declaration.Column)
+			{ Code = MockupProblems.Approximated });
+		}
+
 		context.Checkpoint.Check();
 		var width = (frames.Count * document.CanvasWidth) + ((frames.Count - 1) * FrameGap);
 		var height = canvasHeight + (frames.Count > 1 ? LabelHeight : 0);
@@ -210,6 +220,15 @@ internal static class MockupLayoutStep
 			// A text is a box of its own inside its element, as a browser wraps a flex container's text in an anonymous item.
 			node.Children.Add(new MockupNode { Parent = node, Style = style, Run = texts.Add(text, style) });
 		}
+		else if (node.Element?.Runs is { } runs)
+		{
+			var pieces = new List<MockupPiece>();
+			Pieces(node, runs, pieces);
+			if (pieces.Count > 0)
+			{
+				node.Children.Add(new MockupNode { Parent = node, Style = style, Run = texts.Add(pieces, style) });
+			}
+		}
 
 		var children = new PwtBox[node.Children.Count];
 		var items = 0;
@@ -255,6 +274,45 @@ internal static class MockupLayoutStep
 		MockupListStyle.Decimal => number.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".",
 		_ => null,
 	};
+
+	/// <summary>
+	/// The pieces of a line of runs, each in the style of the element or the run that holds it, with a space between two
+	/// runs where <see cref="MockupRun.Spaced"/> puts one. A space is in the style of what holds both runs.
+	/// </summary>
+	private static void Pieces(MockupNode holder, List<MockupRun> runs, List<MockupPiece> into)
+	{
+		var owner = holder.IsRun ? holder : null;
+		var inline = 0;
+		MockupRun? previous = null;
+		foreach (var run in runs)
+		{
+			var node = run.Element is null ? null : holder.Inlines[inline++];
+			if (MockupRun.First(run) == '\0')
+			{
+				continue;
+			}
+
+			if (previous is not null && MockupRun.Spaced(previous, run))
+			{
+				into.Add(new MockupPiece(" ", holder.Style, owner));
+			}
+
+			if (node is null)
+			{
+				into.Add(new MockupPiece(run.Text!, holder.Style, owner));
+			}
+			else if (node.Element!.Runs is { } inner)
+			{
+				Pieces(node, inner, into);
+			}
+			else
+			{
+				into.Add(new MockupPiece(node.Element.Text ?? "", node.Style, node));
+			}
+
+			previous = run;
+		}
+	}
 
 	/// <summary>
 	/// Refuses what a table's layout does not take, once the cascade has given every element its style: a frame on a

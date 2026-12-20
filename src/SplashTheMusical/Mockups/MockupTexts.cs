@@ -3,12 +3,28 @@ using SplashTheMusical.Text;
 
 namespace SplashTheMusical.Mockups;
 
-/// <summary>One line of a text: its place in the text, and its width.</summary>
-internal readonly record struct MockupLine(int Start, int Length, double Width);
+/// <summary>
+/// One line of a text: its place in the text, its width, how far its top is under the text's top, its height, and
+/// how far under its top its baseline is.
+/// </summary>
+internal readonly record struct MockupLine(int Start, int Length, double Width, double Top, double Height, double Baseline);
 
 /// <summary>
-/// The texts of a drawing, which <see cref="PwtLayout"/> measures by index. A text breaks at its spaces, and a word
-/// wider than its box stays whole.
+/// A part of a text in one style: the element's own text, with <see cref="Owner"/> <c>null</c>, or the text of the run
+/// <see cref="Owner"/>. <see cref="Above"/> and <see cref="Below"/> are what the part and the runs around it need of a
+/// line's height over and under its baseline, as CSS's inline boxes do.
+/// </summary>
+internal sealed record MockupSegment(int Start, int Length, MockupStyle Style, FontSpec Font, MockupNode? Owner, double Above, double Below)
+{
+	public int End => Start + Length;
+}
+
+/// <summary>The part of a segment on one line, with its place from the line's start and its width.</summary>
+internal readonly record struct MockupFragment(MockupSegment Segment, int Start, int Length, double X, double Width);
+
+/// <summary>
+/// The texts of a drawing, which <see cref="PwtLayout"/> measures by index. A text is one or more segments, each in its
+/// own font. It breaks at its spaces, in any segment, and a word wider than its box stays whole.
 /// </summary>
 internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 {
@@ -20,43 +36,104 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 
 	public const string Ellipsis = "…";
 
-	private readonly List<Run> _runs = [];
+	private readonly List<Entry> _entries = [];
 
 	/// <summary>Adds a text in a style's font, with its runs of white space as one space each, and gives its index.</summary>
-	public int Add(string text, MockupStyle style)
+	public int Add(string text, MockupStyle style) => Add([new MockupPiece(text, style, null)], style);
+
+	/// <summary>
+	/// Adds a text of pieces in their own styles, which is one text in <paramref name="style"/>, the element's, and gives
+	/// its index. A run of white space is one space across pieces too, and the text has none at either end.
+	/// </summary>
+	public int Add(List<MockupPiece> pieces, MockupStyle style)
 	{
-		var collapsed = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-		var font = Font(style);
-		_runs.Add(new Run(style.Uppercase ? collapsed.ToUpperInvariant() : collapsed, font, LineHeight(style, font), style.NoWrap, style.LetterSpacing));
-		return _runs.Count - 1;
-	}
-
-	/// <summary>The height of a line of text in a style.</summary>
-	public double LineHeight(MockupStyle style) => LineHeight(style, Font(style));
-
-	private static FontSpec Font(MockupStyle style) =>
-		new(style.FontFamily, style.FontSize, style.FontWeight, style.Italic ? FontStyle.Italic : FontStyle.Normal);
-
-	private double LineHeight(MockupStyle style, FontSpec font)
-	{
-		if (style.LineHeight != 0)
+		var font = FontOf(style);
+		var (strutAbove, strutBelow) = InlineBox(font, LineHeightOf(style, font));
+		var text = new System.Text.StringBuilder();
+		var segments = new List<MockupSegment>();
+		var space = true;
+		foreach (var piece in pieces)
 		{
-			return style.LineHeightIsFactor ? style.LineHeight * style.FontSize : style.LineHeight;
+			var start = text.Length;
+			foreach (var c in piece.Text)
+			{
+				if (char.IsWhiteSpace(c))
+				{
+					if (!space)
+					{
+						text.Append(' ');
+						space = true;
+					}
+				}
+				else
+				{
+					text.Append(c);
+					space = false;
+				}
+			}
+
+			if (text.Length == start)
+			{
+				continue;
+			}
+
+			if (segments.Count > 0 && segments[^1] is { } last && ReferenceEquals(last.Owner, piece.Owner) && ReferenceEquals(last.Style, piece.Style))
+			{
+				segments[^1] = last with { Length = text.Length - last.Start };
+				continue;
+			}
+
+			var (above, below) = (strutAbove, strutBelow);
+			for (var owner = piece.Owner; owner is { IsRun: true }; owner = owner.Parent)
+			{
+				var ownerFont = FontOf(owner.Style);
+				var (a, b) = InlineBox(ownerFont, LineHeightOf(owner.Style, ownerFont));
+				(above, below) = (Math.Max(above, a), Math.Max(below, b));
+			}
+
+			segments.Add(new MockupSegment(start, text.Length - start, piece.Style, FontOf(piece.Style), piece.Owner, above, below));
 		}
 
-		// line-height: normal, as Chromium has it: the ascent, the descent and the line gap, each in whole pixels.
-		var metrics = measurer.Measure("x", font);
-		return Whole(metrics.Ascent) + Whole(metrics.Descent) + Whole(LineGap * style.FontSize);
+		if (text.Length > 0 && text[^1] == ' ')
+		{
+			text.Length--;
+			var last = segments[^1];
+			if (last.Length == 1)
+			{
+				segments.RemoveAt(segments.Count - 1);
+			}
+			else
+			{
+				segments[^1] = last with { Length = last.Length - 1 };
+			}
+		}
+
+		_entries.Add(new Entry(style.Uppercase ? text.ToString().ToUpperInvariant() : text.ToString(), [.. segments], font, LineHeightOf(style, font), strutAbove, style.NoWrap, style.LetterSpacing));
+		return _entries.Count - 1;
 	}
 
-	public string Text(int index) => _runs[index].Text;
+	public string Text(int index) => _entries[index].Text;
 
-	public FontSpec Font(int index) => _runs[index].Font;
+	/// <summary>The font of the element that holds the text, which a text without runs is drawn in.</summary>
+	public FontSpec Font(int index) => _entries[index].Font;
 
-	public double LineHeight(int index) => _runs[index].LineHeight;
+	/// <summary>The line height of the element that holds the text, which every line of a text without runs has.</summary>
+	public double LineHeight(int index) => _entries[index].LineHeight;
 
-	/// <summary>The space after each character of a run, its <c>letter-spacing</c>.</summary>
-	public double LetterSpacing(int index) => _runs[index].LetterSpacing;
+	/// <summary>The height of a line of text in a style.</summary>
+	public double LineHeight(MockupStyle style) => LineHeightOf(style, FontOf(style));
+
+	/// <summary>The space after each character of a text, its element's <c>letter-spacing</c>.</summary>
+	public double LetterSpacing(int index) => _entries[index].LetterSpacing;
+
+	public IReadOnlyList<MockupSegment> Segments(int index) => _entries[index].Segments;
+
+	/// <summary>Whether the text is of more than one style, so it is drawn a part at a time.</summary>
+	public bool HasRuns(int index)
+	{
+		var segments = _entries[index].Segments;
+		return segments.Length > 1 || (segments.Length == 1 && segments[0].Owner is not null);
+	}
 
 	/// <summary>
 	/// Where a line's glyphs stand in its height, as Chromium places them: the font's ascent and descent are whole
@@ -65,43 +142,50 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 	/// </summary>
 	public (double Top, double Ascent, double Height) LineBox(int index)
 	{
-		var run = _runs[index];
-		var metrics = measurer.Measure("x", run.Font);
-		var ascent = Whole(metrics.Ascent);
-		var descent = Whole(metrics.Descent);
-		return (Math.Floor((run.LineHeight - ascent - descent) / 2), ascent, ascent + descent);
+		var entry = _entries[index];
+		var (ascent, height) = Glyphs(entry.Font);
+		return (entry.StrutAbove - ascent, ascent, height);
 	}
 
-	/// <summary>How far under the top of a line its baseline is.</summary>
-	public double Baseline(int index)
+	/// <summary>How far under the top of a line of the element's font its baseline is.</summary>
+	public double Baseline(int index) => _entries[index].StrutAbove;
+
+	/// <summary>A font's ascent and the height of its glyphs, its ascent and descent, each in whole pixels as Chromium has them.</summary>
+	public (double Ascent, double Height) Glyphs(FontSpec font)
 	{
-		var (top, ascent, _) = LineBox(index);
-		return top + ascent;
+		var metrics = measurer.Measure("x", font);
+		var ascent = Whole(metrics.Ascent);
+		return (ascent, ascent + Whole(metrics.Descent));
 	}
 
-	/// <summary>The width of a text in a run's font, with the run's <c>letter-spacing</c> after each character, the last too, as Chromium spaces it.</summary>
+	/// <summary>The width of a text in the element's font, with its <c>letter-spacing</c> after each character, the last too, as Chromium spaces it.</summary>
 	public double Width(int index, ReadOnlySpan<char> text)
 	{
-		var run = _runs[index];
-		var width = measurer.Measure(text, run.Font).Width;
-		return run.LetterSpacing == 0 ? width : width + (run.LetterSpacing * Characters(text));
+		var entry = _entries[index];
+		var width = measurer.Measure(text, entry.Font).Width;
+		return entry.LetterSpacing == 0 ? width : width + (entry.LetterSpacing * Characters(text));
 	}
 
+	/// <summary>The width of the characters from <paramref name="start"/> to <paramref name="end"/>, each part in its segment's font.</summary>
+	public double Width(int index, int start, int end) => RangeWidth(_entries[index], start, end);
+
 	/// <summary>
-	/// How many characters of a line an ellipsis keeps in <paramref name="room"/>, or -1 when the whole line fits. A space
-	/// before the ellipsis stays, as Chromium keeps it.
+	/// How many characters of the text from <paramref name="start"/> an ellipsis keeps in <paramref name="room"/>, or -1
+	/// when all <paramref name="length"/> fit. The ellipsis is in the element's font. A space before it stays, as
+	/// Chromium keeps it.
 	/// </summary>
-	public int Kept(int index, ReadOnlySpan<char> text, double room)
+	public int Kept(int index, int start, int length, double room)
 	{
-		if (Width(index, text) <= room + 0.01)
+		var entry = _entries[index];
+		if (RangeWidth(entry, start, start + length) <= room + 0.01)
 		{
 			return -1;
 		}
 
 		var ellipsis = Width(index, Ellipsis);
-		for (var keep = text.Length - 1; keep > 0; keep--)
+		for (var keep = length - 1; keep > 0; keep--)
 		{
-			if (!char.IsHighSurrogate(text[keep - 1]) && Width(index, text[..keep]) + ellipsis <= room)
+			if (!char.IsHighSurrogate(entry.Text[start + keep - 1]) && RangeWidth(entry, start, start + keep) + ellipsis <= room)
 			{
 				return keep;
 			}
@@ -124,45 +208,49 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 
 	public double MinWidth(int content)
 	{
-		var run = _runs[content];
-		if (run.NoWrap)
+		var entry = _entries[content];
+		if (entry.NoWrap)
 		{
 			return MaxWidth(content);
 		}
 
 		var widest = 0.0;
-		var text = run.Text.AsSpan();
+		var text = entry.Text.AsSpan();
 		var at = 0;
 		while (at < text.Length)
 		{
 			var (end, next) = NextBreak(text, at);
-			widest = Math.Max(widest, Width(content, text[at..end]));
+			widest = Math.Max(widest, RangeWidth(entry, at, end));
 			at = next;
 		}
 
 		return widest;
 	}
 
-	public double MaxWidth(int content) => Width(content, _runs[content].Text);
+	public double MaxWidth(int content) => RangeWidth(_entries[content], 0, _entries[content].Text.Length);
 
-	public double Height(int content, double width) => Lines(content, width).Count * _runs[content].LineHeight;
+	public double Height(int content, double width)
+	{
+		var lines = Lines(content, width);
+		return lines.Count == 0 ? 0 : lines[^1].Top + lines[^1].Height;
+	}
 
 	/// <summary>The lines of a text in a box <paramref name="width"/> wide.</summary>
 	public IReadOnlyList<MockupLine> Lines(int index, double width)
 	{
-		var run = _runs[index];
-		if (run.Lines is not null && run.LinesWidth == width)
+		var entry = _entries[index];
+		if (entry.Lines is not null && entry.LinesWidth == width)
 		{
-			return run.Lines;
+			return entry.Lines;
 		}
 
-		var text = run.Text.AsSpan();
+		var text = entry.Text.AsSpan();
 		var lines = new List<MockupLine>();
-		if (run.NoWrap || text.Length == 0)
+		if (entry.NoWrap || text.Length == 0)
 		{
 			if (text.Length > 0)
 			{
-				lines.Add(new(0, text.Length, Width(index, text)));
+				AddLine(entry, lines, 0, text.Length, RangeWidth(entry, 0, text.Length));
 			}
 		}
 		else
@@ -174,12 +262,12 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 			while (at < text.Length)
 			{
 				var (pieceEnd, next) = NextBreak(text, at);
-				var candidate = Width(index, text[start..pieceEnd]);
+				var candidate = RangeWidth(entry, start, pieceEnd);
 				if (end >= 0 && candidate > width + 0.01)
 				{
-					lines.Add(new(start, end - start, lineWidth));
+					AddLine(entry, lines, start, end, lineWidth);
 					start = at;
-					candidate = Width(index, text[start..pieceEnd]);
+					candidate = RangeWidth(entry, start, pieceEnd);
 				}
 
 				end = pieceEnd;
@@ -187,12 +275,95 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 				at = next;
 			}
 
-			lines.Add(new(start, end - start, lineWidth));
+			AddLine(entry, lines, start, end, lineWidth);
 		}
 
-		run.Lines = lines;
-		run.LinesWidth = width;
+		entry.Lines = lines;
+		entry.LinesWidth = width;
 		return lines;
+	}
+
+	/// <summary>The parts of each segment on a line, in the order of the text, with their places from the line's start.</summary>
+	public void Fragments(int index, MockupLine line, List<MockupFragment> into)
+	{
+		var entry = _entries[index];
+		var end = line.Start + line.Length;
+		foreach (var segment in entry.Segments)
+		{
+			var from = Math.Max(line.Start, segment.Start);
+			var to = Math.Min(end, segment.End);
+			if (to > from)
+			{
+				into.Add(new MockupFragment(segment, from, to - from, RangeWidth(entry, line.Start, from), RangeWidth(entry, from, to)));
+			}
+		}
+	}
+
+	/// <summary>
+	/// Adds the line from <paramref name="start"/> to <paramref name="end"/>, as tall as CSS's line box: the most that the
+	/// element's own font, its strut, and each segment on the line with the runs around it need over and under the
+	/// baseline.
+	/// </summary>
+	private static void AddLine(Entry entry, List<MockupLine> lines, int start, int end, double width)
+	{
+		var above = entry.StrutAbove;
+		var below = entry.LineHeight - entry.StrutAbove;
+		foreach (var segment in entry.Segments)
+		{
+			if (segment.Start < end && segment.End > start)
+			{
+				above = Math.Max(above, segment.Above);
+				below = Math.Max(below, segment.Below);
+			}
+		}
+
+		var top = lines.Count == 0 ? 0 : lines[^1].Top + lines[^1].Height;
+		lines.Add(new MockupLine(start, end - start, width, top, above + below, above));
+	}
+
+	private double RangeWidth(Entry entry, int start, int end)
+	{
+		if (end <= start)
+		{
+			return 0;
+		}
+
+		var text = entry.Text.AsSpan();
+		var width = 0.0;
+		foreach (var segment in entry.Segments)
+		{
+			var from = Math.Max(start, segment.Start);
+			var to = Math.Min(end, segment.End);
+			if (to > from)
+			{
+				width += measurer.Measure(text[from..to], segment.Font).Width;
+			}
+		}
+
+		return entry.LetterSpacing == 0 ? width : width + (entry.LetterSpacing * Characters(text[start..end]));
+	}
+
+	private static FontSpec FontOf(MockupStyle style) =>
+		new(style.FontFamily, style.FontSize, style.FontWeight, style.Italic ? FontStyle.Italic : FontStyle.Normal);
+
+	/// <summary>A style's line height in pixels. <c>normal</c> is Chromium's: the ascent, the descent and the line gap, each in whole pixels.</summary>
+	private double LineHeightOf(MockupStyle style, FontSpec font)
+	{
+		if (style.LineHeight == 0)
+		{
+			var metrics = measurer.Measure("x", font);
+			return Whole(metrics.Ascent) + Whole(metrics.Descent) + Whole(LineGap * font.Size);
+		}
+
+		return style.LineHeightIsFactor ? style.LineHeight * font.Size : style.LineHeight;
+	}
+
+	/// <summary>What an inline box of a font and a line height needs over and under the baseline, with the half of its leading above rounded down.</summary>
+	private (double Above, double Below) InlineBox(FontSpec font, double lineHeight)
+	{
+		var (ascent, height) = Glyphs(font);
+		var above = Math.Floor((lineHeight - height) / 2) + ascent;
+		return (above, lineHeight - above);
 	}
 
 	/// <summary>
@@ -221,9 +392,9 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 			{
 				'-' => i > from && char.IsLetterOrDigit(text[i - 1]) && char.IsLetter(next),
 				'?' or '!' => char.IsLetterOrDigit(next),
-				'\u2013' => true,
-				'\u2014' => next != '\u2014',
-				_ => next == '\u2014',
+				'–' => true,
+				'—' => next != '—',
+				_ => next == '—',
 			};
 			if (breaks)
 			{
@@ -236,13 +407,18 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 
 	private static double Whole(double value) => Math.Round(value, MidpointRounding.AwayFromZero);
 
-	private sealed class Run(string text, FontSpec font, double lineHeight, bool noWrap, double letterSpacing)
+	private sealed class Entry(string text, MockupSegment[] segments, FontSpec font, double lineHeight, double strutAbove, bool noWrap, double letterSpacing)
 	{
 		public string Text { get; } = text;
+
+		public MockupSegment[] Segments { get; } = segments;
 
 		public FontSpec Font { get; } = font;
 
 		public double LineHeight { get; } = lineHeight;
+
+		/// <summary>How far over the baseline a line of the element's font reaches, which is where its baseline is.</summary>
+		public double StrutAbove { get; } = strutAbove;
 
 		public bool NoWrap { get; } = noWrap;
 
@@ -253,3 +429,6 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 		public double LinesWidth { get; set; }
 	}
 }
+
+/// <summary>A text of a line in the style it is drawn in, and the run it is the text of, or <c>null</c> for the element's own.</summary>
+internal readonly record struct MockupPiece(string Text, MockupStyle Style, MockupNode? Owner);

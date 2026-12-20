@@ -62,6 +62,9 @@ internal sealed class MockupElement
 
 	public string? Text { get; set; }
 
+	/// <summary>The element's text as runs, when a line of it holds a bold word, a link or code, or <c>null</c>.</summary>
+	public List<MockupRun>? Runs { get; set; }
+
 	public List<MockupElement> Children { get; init; } = [];
 
 	/// <summary>The declarations of the element's <c>style</c> attribute.</summary>
@@ -110,6 +113,9 @@ internal sealed class MockupElement
 	/// <summary>The words an img's placeholder shows.</summary>
 	public string? Alt { get; set; }
 
+	/// <summary>Where an <c>a</c> links to. It is kept and written back, and draws nothing.</summary>
+	public string? Href { get; set; }
+
 	/// <summary>Whether the element is an input of type <c>checkbox</c> or <c>radio</c>.</summary>
 	public bool IsToggle => Tag == "input" && Type is "checkbox" or "radio";
 
@@ -152,6 +158,74 @@ internal sealed class MockupElement
 	public int Line { get; init; }
 
 	public int Column { get; init; }
+}
+
+/// <summary>
+/// One run of a line of text: a text in the style of the element or the run that holds it, or an inline element, a
+/// <c>span</c>, <c>strong</c>, <c>em</c>, <c>a</c>, <c>small</c> or <c>code</c>, with its own text or runs.
+/// </summary>
+internal sealed record MockupRun(string? Text, MockupElement? Element)
+{
+	/// <summary>The tags a run may have.</summary>
+	public static bool IsRunTag(string tag) => tag is "span" or "strong" or "em" or "a" or "small" or "code";
+
+	/// <summary>
+	/// Whether one space joins two runs that follow each other, because YAML drops the spaces at either end of a plain
+	/// scalar: not before a run that starts with <c>.</c>, <c>,</c>, <c>;</c>, <c>:</c>, <c>!</c>, <c>?</c> or <c>)</c>,
+	/// and not after one that ends with <c>(</c>.
+	/// </summary>
+	public static bool Spaced(MockupRun previous, MockupRun next) =>
+		Last(previous) != '(' && First(next) is not ('.' or ',' or ';' or ':' or '!' or '?' or ')');
+
+	/// <summary>The first character of a run's text that is not white space, or <c>'\0'</c> for a run with none.</summary>
+	public static char First(MockupRun run)
+	{
+		if (run.Element is not { } element)
+		{
+			var text = (run.Text ?? "").AsSpan().TrimStart();
+			return text.IsEmpty ? '\0' : text[0];
+		}
+
+		if (element.Runs is { } runs)
+		{
+			foreach (var inner in runs)
+			{
+				if (First(inner) is not '\0' and var first)
+				{
+					return first;
+				}
+			}
+
+			return '\0';
+		}
+
+		return First(new MockupRun(element.Text, null));
+	}
+
+	/// <summary>The last character of a run's text that is not white space, or <c>'\0'</c> for a run with none.</summary>
+	public static char Last(MockupRun run)
+	{
+		if (run.Element is not { } element)
+		{
+			var text = (run.Text ?? "").AsSpan().TrimEnd();
+			return text.IsEmpty ? '\0' : text[^1];
+		}
+
+		if (element.Runs is { } runs)
+		{
+			for (var i = runs.Count - 1; i >= 0; i--)
+			{
+				if (Last(runs[i]) is not '\0' and var last)
+				{
+					return last;
+				}
+			}
+
+			return '\0';
+		}
+
+		return Last(new MockupRun(element.Text, null));
+	}
 }
 
 /// <summary>One <c>property: value</c> of a rule or of a <c>style</c> attribute, as written, with its place in the source.</summary>

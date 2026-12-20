@@ -1,0 +1,22 @@
+mockup
+body:
+  - p:
+      - Ship the editor by
+      - strong: Friday
+      - ", then read"
+      - a: { text: the release notes and the plan, href: /notes }
+      - before the review on Monday.
+  - p.muted:
+      - An
+      - em: italic word,
+      - a
+      - a:
+          - link with a
+          - strong: bold part
+      - and a
+      - span.big: larger word
+      - in one paragraph.
+style: |
+  :root { padding: 16px; gap: 12px }
+  .big { font-size: 20px }
+canvas: { width: 280 }
