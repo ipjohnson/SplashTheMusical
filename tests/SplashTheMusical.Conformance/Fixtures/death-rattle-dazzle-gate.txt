@@ -2,3 +2,106 @@
 # each with its cause and its issue. A line is the case, a tab, the fault, a tab, the cause, a tab and the issue as
 # #<number>. The fault is one of: label hits, labels on markers, traces on one line, ends off border. DreadCorpusTests
 # fails on a case with such a fault this file does not list, and on an entry whose case no longer has its fault.
+#
+er/parser-subgraph-011	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/docs-flowchart-101	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/e2e-flowchart-nightly-check-dagre-3-dagre-a-link-with-correct-arrowhead-to-a-subgraph	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/e2e-flowchart-nightly-check-dagre-55-dagre-handle-nested-subgraphs-with-outgoing-links-2	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/e2e-flowchart-nightly-check-dagre-57-dagre-handle-nested-subgraphs-with-outgoing-links-2	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/e2e-flowchart-nightly-check-dagre-66-dagre-more-nested-subgraph-cases-tb	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/e2e-flowchart-nightly-check-dagre-67-dagre-more-nested-subgraph-cases-rl	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/e2e-flowchart-nightly-check-dagre-68-dagre-more-nested-subgraph-cases-bt	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/e2e-flowchart-nightly-check-dagre-69-dagre-more-nested-subgraph-cases-lr	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/e2e-flowchart-nightly-check-dagre-dagre-should-keep-the-entry-node-on-top-of-a-recursive-flow-nested-in-a-subgraph-with-dagre-keepentrynodeontop-true-7827	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/e2e-flowchart-nightly-check-elk-container-algorithms-elk-subgraph-with-box-algorithm	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/e2e-flowchart-visual-check-3-a-link-with-correct-arrowhead-to-a-subgraph	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/e2e-flowchart-visual-check-3258-should-render-subgraphs-with-main-graph-nodespacing-and-rankspacing	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/e2e-flowchart-visual-check-55-handle-nested-subgraphs-with-outgoing-links-2	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/e2e-flowchart-visual-check-57-handle-nested-subgraphs-with-outgoing-links-2	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/e2e-flowchart-visual-check-66-more-nested-subgraph-cases-tb	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/e2e-flowchart-visual-check-67-more-nested-subgraph-cases-rl	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/e2e-flowchart-visual-check-68-more-nested-subgraph-cases-bt	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/e2e-flowchart-visual-check-69-more-nested-subgraph-cases-lr	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/e2e-flowchart-visual-check-should-render-a-collapsed-subgraph-alongside-an-expanded-one	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/ms-azure-samples-azure-container-apps-ai-mcp-1	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/ms-azure-samples-durable-task-extension-for-agent-framework-1	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+flowchart/ms-azure-samples-legacy-modernization-agents-1	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/docs-stateDiagram-012	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/docs-stateDiagram-013	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/docs-stateDiagram-018	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/e2e-state-diagram-pr-check-should-render-forks-in-composit-states	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/e2e-state-diagram-pr-check-should-render-multiple-composit-states	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/e2e-state-diagram-v2-nightly-check-composite-states-neo-look-neo-dark-theme	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/e2e-state-diagram-v2-nightly-check-composite-states-neo-look-neo-theme	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/e2e-state-diagram-v2-nightly-check-composite-states-neo-look-redux-dark-theme	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/e2e-state-diagram-v2-nightly-check-composite-states-neo-look-redux-theme	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/e2e-state-diagram-v2-nightly-check-elk-elk-composite-entry-default-centering	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/e2e-state-diagram-v2-nightly-check-should-render-edge-labels-correctly	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/e2e-state-diagram-v2-nightly-check-should-render-edge-labels-correctly-with-multiple-states	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/e2e-state-diagram-v2-nightly-check-v2-should-render-multiple-composite-states	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/e2e-state-diagram-v2-pr-check-should-render-edge-labels-correctly-with-multiple-transitions	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/fuzz-5eed1d5daeac0e9f	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/gh-basiltt-xstate-statemachine-rs-1	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/gh-richfrem-project-sanctuary-1	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/mermaider-i81-nested-a	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/mermaider-i81-nested-b	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/mermaider-spec-state-composite-state	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/mermaider-state-composite	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/parser-statediagram-015	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/parser-statediagram-016	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/parser-statediagram-019	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/parser-statediagram-colorindex-010	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/parser-statediagram-v2-015	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/parser-statediagram-v2-016	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+state/parser-statediagram-v2-019	labels on markers	the centre label of an edge that ends on a group sits on a segment too short for the label, its marker and the label lift	#916
+#
+flowchart/ms-azure-samples-durable-task-extension-for-agent-framework-1	label hits	the centre label of an edge that ends on a group is placed on its longest segment without regard to what lies there	#917
+flowchart/ms-microsoft-fluidframework-1	label hits	the centre label of an edge that ends on a group is placed on its longest segment without regard to what lies there	#917
+flowchart/ms-microsoft-github-copilot-modernization-2	label hits	the centre label of an edge that ends on a group is placed on its longest segment without regard to what lies there	#917
+flowchart/ms-microsoft-scope-8	label hits	the centre label of an edge that ends on a group is placed on its longest segment without regard to what lies there	#917
+state/docs-stateDiagram-003	label hits	the centre label of an edge that ends on a group is placed on its longest segment without regard to what lies there	#917
+state/docs-stateDiagram-004	label hits	the centre label of an edge that ends on a group is placed on its longest segment without regard to what lies there	#917
+state/e2e-state-diagram-v2-nightly-check-should-render-edge-labels-correctly	label hits	the centre label of an edge that ends on a group is placed on its longest segment without regard to what lies there	#917
+state/e2e-state-diagram-v2-pr-check-should-render-edge-labels-correctly-with-multiple-transitions	label hits	the centre label of an edge that ends on a group is placed on its longest segment without regard to what lies there	#917
+state/parser-statediagram-015	label hits	the centre label of an edge that ends on a group is placed on its longest segment without regard to what lies there	#917
+state/parser-statediagram-016	label hits	the centre label of an edge that ends on a group is placed on its longest segment without regard to what lies there	#917
+state/parser-statediagram-v2-015	label hits	the centre label of an edge that ends on a group is placed on its longest segment without regard to what lies there	#917
+state/parser-statediagram-v2-016	label hits	the centre label of an edge that ends on a group is placed on its longest segment without regard to what lies there	#917
+#
+er/mermaider-db-erd-05-building-blocks	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+er/mermaider-db-erd-25-release-notes	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+flowchart/gh-sdinahet-loto-api-1	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+flowchart/ms-azure-ai-landing-zones-2	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+flowchart/ms-azure-kars-1	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+flowchart/ms-dotnet-skills-1	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+flowchart/ms-microsoft-building-ai-agents-from-zero-to-production-1	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+flowchart/ms-microsoft-building-ai-agents-from-zero-to-production-2	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+flowchart/ms-microsoft-building-ai-agents-from-zero-to-production-5	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+flowchart/ms-microsoft-hve-core-5	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+flowchart/ms-microsoft-hve-core-7	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+flowchart/ms-microsoft-intelligent-terminal-3	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+flowchart/ms-microsoft-vscode-3	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+state/gh-calamrc-water-pump-project-1	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+state/gh-dhuynh95-duck-talk-1	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+state/gh-djeada-linux-notes-1	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+state/gh-funzin-imgconverter-1	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+state/gh-kevintngo-statechart-art-2	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+state/gh-lienjack-learn-agent-1	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+state/gh-paralin-modlock-1	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+state/gh-scorpio69t-technical-design-doc-1	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+state/ms-azure-azure-iot-sdk-1	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+state/ms-dotnet-msbuild-1	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+state/ms-microsoft-agent-host-protocol-2	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+state/ms-microsoft-agent-host-protocol-3	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+state/ms-microsoft-agent-host-protocol-4	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+state/ms-microsoft-agenticai-design-patterns-1	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+state/ms-microsoft-huabu-2	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+state/ms-microsoft-kognition-1	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+state/ms-microsoft-mssql-rs-1	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+state/ms-microsoft-nvx-1	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+state/ms-microsoft-scope-6	label hits	a centre label on a vertical segment is wider than the room beside the segment	#918
+#
+state/gh-deepankar-aicloud-aisdlc-v1-1	ends off border	KeepEndsOnBoxes leaves an end up to 0.5 px beyond the drawn box	#919
+state/gh-mohanbing-st-doc-ext-1	ends off border	KeepEndsOnBoxes leaves an end up to 0.5 px beyond the drawn box	#919
+#
+flowchart/ms-microsoft-aici-3	traces on one line	KeepEndsOnBoxes slides one end and turns another onto one line beside the drawn box	#920
