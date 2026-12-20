@@ -101,17 +101,19 @@ public class KanbanParserTests
 	}
 
 	[VerifyTest]
-	[Row("kanban\n  a\n b\n  c\n", "Items without section detected, found section (\"b\")")]
-	[Row("kanban\n  ::icon(x)\n  a\n", "Cannot set properties of undefined (setting 'icon')")]
-	[Row("kanban\n  :::x\n  a\n", "Cannot set properties of undefined (setting 'cssClasses')")]
-	[Row("kanban\n  a@{ shape: kanbanItem }\n", "No such shape: kanbanItem. Shape names should be lowercase.")]
-	[Row("kanban\n  a@{\n}\n", "Cannot read properties of undefined (reading 'shape')")]
-	[Row("kanban\n  a@{\n    null\n  }\n", "Cannot read properties of null (reading 'shape')")]
-	public void FailsWithTheMessageOfTheDb(string source, string message)
+	[Row("kanban\n  a\n b\n  c\n", "Items without section detected, found section (\"b\")", 4, 3)]
+	[Row("kanban\n  ::icon(x)\n  a\n", "Cannot set properties of undefined (setting 'icon')", 2, 10)]
+	[Row("kanban\n  :::x\n  a\n", "Cannot set properties of undefined (setting 'cssClasses')", 2, 6)]
+	[Row("kanban\n  a@{ shape: kanbanItem }\n", "No such shape: kanbanItem. Shape names should be lowercase.", 2, 3)]
+	[Row("kanban\n  a@{\n}\n", "Cannot read properties of undefined (reading 'shape')", 2, 3)]
+	[Row("kanban\n  a@{\n    null\n  }\n", "Cannot read properties of null (reading 'shape')", 2, 3)]
+	public void FailsWithTheMessageOfTheDbAtTheStatementsFirstToken(string source, string message, int line, int column)
 	{
 		Mermaid.Default.TryParse(source, out _, out var diagnostics).Should().BeFalse();
 
-		diagnostics.Single().Message.Should().Be(message);
+		var diagnostic = Single(diagnostics);
+		diagnostic.Message.Should().Be(message);
+		(diagnostic.Line, diagnostic.Column).Should().Be((line, column));
 	}
 
 	[VerifyTest]
