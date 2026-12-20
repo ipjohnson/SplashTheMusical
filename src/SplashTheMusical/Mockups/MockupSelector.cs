@@ -84,6 +84,13 @@ internal sealed class MockupSelector
 	/// <summary>The ids, then the classes and pseudo-classes, then the tags, each in eight bits.</summary>
 	public int Specificity { get; private set; }
 
+	/// <summary>The selector as written, and its place in the text it was read from.</summary>
+	public string Text { get; set; } = "";
+
+	public int Line { get; set; }
+
+	public int Column { get; set; }
+
 	public bool Matches(MockupNode node) => Matches(Compounds.Count - 1, node);
 
 	private bool Matches(int index, MockupNode node)

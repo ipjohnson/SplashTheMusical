@@ -56,6 +56,8 @@ internal sealed class MockupCascade
 {
 	private readonly List<(MockupSelector Selector, MockupRule Rule, int Order)> _rules = [];
 	private readonly List<(int Specificity, int Order, MockupRule Rule)> _matches = [];
+	private readonly int _sourceStart;
+	private readonly bool[] _sourceMatched;
 	private readonly HashSet<MockupDeclaration> _seen = [];
 
 	/// <summary>The declarations that give a run a property it is drawn without, each once.</summary>
@@ -65,7 +67,24 @@ internal sealed class MockupCascade
 	{
 		Add(MockupPresets.TagRules);
 		Add(MockupPresets.Rules(document.Preset));
+		_sourceStart = _rules.Count;
 		Add(document.Rules);
+		_sourceMatched = new bool[_rules.Count - _sourceStart];
+	}
+
+	/// <summary>The selectors of the source's <c>style</c> that matched no element of any tree this cascade built.</summary>
+	public List<MockupSelector> Unmatched()
+	{
+		var unmatched = new List<MockupSelector>();
+		for (var i = 0; i < _sourceMatched.Length; i++)
+		{
+			if (!_sourceMatched[i])
+			{
+				unmatched.Add(_rules[_sourceStart + i].Selector);
+			}
+		}
+
+		return unmatched;
 	}
 
 	/// <summary>
@@ -192,6 +211,11 @@ internal sealed class MockupCascade
 		{
 			if (selector.Matches(node))
 			{
+				if (order >= _sourceStart)
+				{
+					_sourceMatched[order - _sourceStart] = true;
+				}
+
 				_matches.Add((selector.Specificity, order, rule));
 			}
 		}

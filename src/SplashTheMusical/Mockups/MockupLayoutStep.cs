@@ -104,19 +104,25 @@ internal static class MockupLayoutStep
 		var height = canvasHeight + (frames.Count > 1 ? LabelHeight : 0);
 		var title = string.IsNullOrWhiteSpace(document.Title) ? null : document.Title.Trim();
 		var top = title is null ? 0 : TitleHeight;
-		return new MockupLayout(frames, document.CanvasWidth, canvasHeight, width, height + top)
+		var layout = new MockupLayout(frames, document.CanvasWidth, canvasHeight, width, height + top)
 		{
 			ViewBox = new SvgViewBox(0, -top, width, height + top),
 			Title = title,
 		};
+		MockupWarnings.Report(layout, cascade, context);
+		return layout;
 	}
 
-	/// <summary>The canvas in one state, as tall as its own content unless the source gives the canvas a height.</summary>
+	/// <summary>
+	/// The canvas in one state, as tall as its own content unless the source gives the canvas a height. Its elements are
+	/// held to <see cref="ResourceLimits.MaxElements"/>.
+	/// </summary>
 	public static MockupFrame Frame(MockupDocument document, MockupCascade cascade, MockupState? state, MockupRenderContext context)
 	{
 		var root = cascade.Root(document, IsDark(context.ThemeVariables), state, context.LookVariables);
 		var texts = new MockupTexts(context.TextMeasurer);
-		Build(root, texts, context);
+		var elements = 0;
+		Build(root, texts, context, ref elements);
 		CheckTables(root);
 		PwtLayout.Run(root.Box, document.CanvasWidth, document.CanvasHeight ?? 0, document.CanvasHeight is not null, texts);
 		return new MockupFrame(root, texts, state, 0);
@@ -144,9 +150,14 @@ internal static class MockupLayoutStep
 	/// <summary>Whether an element's text ends in an ellipsis where its box cuts it.</summary>
 	public static bool Cuts(MockupStyle style) => style.Ellipsis && style.OverflowHidden && style.NoWrap;
 
-	private static void Build(MockupNode node, MockupTexts texts, MockupRenderContext context)
+	private static void Build(MockupNode node, MockupTexts texts, MockupRenderContext context, ref int elements)
 	{
 		context.Checkpoint.Check();
+		if (node.Element is { } counted && ++elements > context.Limits.MaxElements)
+		{
+			throw new MermaidResourceLimitException(nameof(ResourceLimits.MaxElements), elements, context.Limits.MaxElements, counted.Line, counted.Column);
+		}
+
 		var style = node.Style;
 		var box = node.Box;
 		box.Hidden = style.DisplayNone;
@@ -244,7 +255,7 @@ internal static class MockupLayoutStep
 			}
 			else
 			{
-				Build(child, texts, context);
+				Build(child, texts, context, ref elements);
 			}
 
 			children[i] = child.Box;

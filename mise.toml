@@ -524,6 +524,11 @@ description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle/c
 env = { STM_WRITE_DREAD = "1" }
 run = 'dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.Layout.DeathRattleDazzle.DreadFixtureTests."'
 
+[tasks.death-rattle-dazzle-svg]
+description = "Write the SVG STM draws with layout: dread for each flowchart, state, class, ER and requirement corpus case to .artifacts/death-rattle-dazzle/svg, for a person to look through"
+env = { STM_DREAD_SVG_DIR = "{{config_root}}/.artifacts/death-rattle-dazzle/svg" }
+run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.DreadCorpusTests.WritesTheSvgsWhenAsked" --output Detailed'
+
 [tasks.swim-pickwick-triplets]
 description = "Fetch InauguralSwim at the commit of tools/swim/commit.txt and run swim check on src/SplashTheMusical.Layout/PickwickTriplets alone, failing on any problem"
 run = "bash tools/swim/check.sh PickwickTriplets"
@@ -535,6 +540,10 @@ run = "bash tools/swim/check.sh Mockup"
 [tasks.swim-mockup-core]
 description = "Fetch InauguralSwim at the commit of tools/swim/commit.txt and run swim check on tools/swim/mockup-core.swim.json, the mockup type with the core code it reaches, printing what swim refuses there and failing only when a unit does not compile"
 run = "bash tools/swim/check.sh MockupCore refusals"
+
+[tasks.swim-stm]
+description = "Fetch InauguralSwim at the head of its main and run swim check on tools/swim/stm.swim.json, the layout project and the core. Writes the problems by rule and by folder to .artifacts/swim-stm/report.md and exits 0 whatever it finds. With no problem it also runs swim build, tsc and dart analyze and reports them"
+run = "bash tools/swim/report.sh"
 
 [tasks.mockup-oracle]
 description = "Write Chromium's boxes and picture of every case of corpus/mockup, from the HTML page STM writes of each, and Chromium's picture beside STM's as PNGs in .artifacts/mockup/screenshots. Runs mockup-pictures after"
