@@ -240,7 +240,7 @@ internal static class SwimlaneOrdering
 		}
 
 		int Score(List<string> order) =>
-			CrossingsBetween(upper, order, edgesIn) + (next is not null ?CrossingsBetween(order, next, edgesOut) : 0);
+			CrossingsBetween(upper, order, edgesIn) + (next is not null ? CrossingsBetween(order, next, edgesOut) : 0);
 
 		var laneOf = new Dictionary<string, string?>(StringComparer.Ordinal);
 		foreach (var id in current)
