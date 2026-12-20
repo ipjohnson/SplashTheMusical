@@ -37,6 +37,7 @@ internal static class PieAnimation
 			var element = new ScopeElement(new AnimationElement(SliceId(elements.Count), AnimationElementKind.Node), null, label.Trim(), null, null, [])
 			{
 				Pull = (bisector.X, bisector.Y),
+				PullOnly = true,
 			};
 			elements.Add((SlicePrefix, element));
 			values.Add((element, value));

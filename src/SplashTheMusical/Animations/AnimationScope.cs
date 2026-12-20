@@ -31,6 +31,12 @@ internal sealed record ScopeElement(
 	/// scales.
 	/// </summary>
 	public (double X, double Y)? Pull { get; init; }
+
+	/// <summary>
+	/// Whether a highlight only pulls the element out and lights no role on it, as on a pie's slice, whose ring around its
+	/// bounding box would cross the rest of the chart. A <c>mark</c> step still rings it.
+	/// </summary>
+	public bool PullOnly { get; init; }
 }
 
 /// <summary>

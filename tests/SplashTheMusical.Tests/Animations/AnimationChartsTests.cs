@@ -33,22 +33,35 @@ public class AnimationChartsTests
 
 		var auto = Animate("preset: auto", Corpus(Pie));
 		auto.Problems.Should().BeEmpty($"{string.Join('\n', auto.Problems)}");
-		auto.Tracks.Select(t => (t.Elements.Single().Id, t.Property)).Should().Equal([("slice:1", AnimationProperty.Role), ("slice:1", AnimationProperty.Translate)]);
+		auto.Tracks.Select(t => (t.Elements.Single().Id, t.Property)).Should().Equal([("slice:1", AnimationProperty.Translate)]);
 
 		// Dogs takes 386 of 486 from 12 o'clock clockwise, so its middle is at 143 degrees and it pulls out down and right.
-		var pulled = (AnimationPoint)auto.Tracks[1].Keyframes[1].Value;
+		var pulled = (AnimationPoint)auto.Tracks[0].Keyframes[1].Value;
 		pulled.X.Should().BeGreaterThan(0);
 		pulled.Y.Should().BeGreaterThan(0);
 		Math.Sqrt((pulled.X * pulled.X) + (pulled.Y * pulled.Y)).Should().BeInRange(9.99, 10.01);
-		((AnimationPoint)auto.Tracks[1].Keyframes[^1].Value).Should().Be(new AnimationPoint(0, 0));
+		((AnimationPoint)auto.Tracks[0].Keyframes[^1].Value).Should().Be(new AnimationPoint(0, 0));
 
 		var lowest = Animate("highlights:\n  - lowest", Corpus(Pie));
-		lowest.Tracks.Where(t => t.Property == AnimationProperty.Role).Select(t => t.Elements.Single().Id).Should().Equal(["slice:3"]);
+		lowest.Problems.Should().BeEmpty($"{string.Join('\n', lowest.Problems)}");
+		lowest.Tracks.Select(t => (t.Elements.Single().Id, t.Property)).Should().Equal([("slice:3", AnimationProperty.Translate)]);
 
 		var unknown = Animate("steps:\n  - show: Cast", Corpus(Pie)).Problems.Single();
 		unknown.Code.Should().Be(AnimationProblemCode.UnknownTarget);
 		unknown.Message.Should().StartWith("'Cast' names no slice of the pie chart: write a slice's label, slice:<n>");
 		unknown.Suggestion.Should().Be("Cats");
+	}
+
+	[VerifyTest]
+	public void APiesPointPullsTheSliceOutAndDrawsNoRingWhereAMarkStepRingsIt()
+	{
+		const string source = "pie title Where a render's time goes\n  \"Parse\" : 8\n  \"Layout\" : 55\n  \"Render\" : 27\n  \"Write\" : 10\n";
+		var point = SvgDocuments.Checked(Mermaid.Default.RenderSvg($"---\nanimation: point\n---\n{source}"));
+		point.Should().Contain("translate");
+		point.Should().NotContain("stm-state-mark");
+
+		var marked = SvgDocuments.Checked(Mermaid.Default.RenderSvg($"---\nanimation:\n  steps:\n    - mark: {{ Layout: warn }}\n---\n{source}"));
+		marked.Should().Contain("stm-state-mark");
 	}
 
 	[VerifyTest]

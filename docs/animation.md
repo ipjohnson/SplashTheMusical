@@ -216,7 +216,7 @@ animation:
 | `only` | Targets the preset is limited to. `point` rings or lights them. | The whole diagram |
 | `from` | The node natural order starts from. Not of `point`. | The diagram's roots |
 | `reveal` | Whether `walk` shows each link and the node it reaches as its dot arrives. With `false` the whole diagram is on screen from the start and each step only travels its link, and on a sequence or ZenUML diagram a dot runs along each message in place of drawing it. It applies to `walk` on a type with links and on a sequence or ZenUML diagram, and reports `OptionNotApplicable` elsewhere. | `true` |
-| `as` | The role of what `point` lights: `ok`, `fail`, `warn` or `info`. Only of `point`. | The pick's role, else `info` |
+| `as` | The role of what `point` lights: `ok`, `fail`, `warn` or `info`. Only of `point`. A point lights no role on a pie's slice, so on a point that lights only slices it is an `OptionNotApplicable` problem. | The pick's role, else `info` |
 | `stepDuration` | The time of one step. | `1s` |
 | `loop` | Whether the cycle repeats, from the end of the intro. | `true` |
 | `hold` | The time the final state stays before a loop repeats. | One step |
@@ -299,7 +299,7 @@ animation:
 |---|---|
 | `only` | Each target that names a node, a subgraph or a participant is ringed and breathes, as the [highlight](#highlights) `node` draws it. Each that names a link, or is a route, is lit with a sheen, as the highlight `path` draws it. A target that names both kinds, such as a class, takes both |
 | `path` | The route's links are lit with a sheen running along them, as the highlight `path` draws it. A list of names lights a route per hop it links |
-| `as` | The role of each, `ok`, `fail`, `warn` or `info`. On a type with data it replaces the role of the pick, such as a journey's `fail` |
+| `as` | The role of each, `ok`, `fail`, `warn` or `info`. On a type with data it replaces the role of the pick, such as a journey's `fail`. A point lights no role on a pie's slice, so `as` on a point that lights only slices is an `OptionNotApplicable` problem |
 
 `only` and `path` replace the pick on a type with data, and a block may give both. The highlights are the ones of
 [highlights](#highlights), so they loop over `AnimationReader.HighlightLoop` without a hold, and the one step of the
@@ -982,7 +982,7 @@ animation:
 
 | Highlight | Target | What the viewer sees |
 |---|---|---|
-| `node` | Nodes, subgraphs or participants | A ring in the role's colour, else `info`'s, the look's colour of `active`, and the node breathing to a scale of 1.05 and back each cycle. A subgraph takes no ring. A participant takes no breath, because its boxes are one layer of the manifest, which scales about one centre where the stylesheet scales each box about its own |
+| `node` | Nodes, subgraphs or participants | A ring in the role's colour, else `info`'s, the look's colour of `active`, and the node breathing to a scale of 1.05 and back each cycle. A subgraph takes no ring. A participant takes no breath, because its boxes are one layer of the manifest, which scales about one centre where the stylesheet scales each box about its own. A pie's slice takes no ring and pulls out, as below |
 | `path` | A [route](#targets) or links | The links lit in the role's colour, else `info`'s, and a sheen running along the route each cycle, its hops one after another |
 | `flow` | A route or links | Dashes marching along the links in the direction of travel, backwards on a reply hop, and the role's colour on the links when it has `as` |
 
@@ -994,7 +994,9 @@ a Venn diagram's sets, a packet's fields and a sankey diagram's flows have data 
 [treemaps, Venn diagrams, packets and sankeys](#treemaps-venn-diagrams-packets-and-sankeys) says. A type without data,
 such as a flowchart or a sequence diagram, draws neither, and each is a `PropertyNotApplicable` problem there. An element with a
 direction to pull out along, a pie's slice or a quadrant chart's point, breathes by moving `AnimationReader.HighlightPull`, 10 units, out along it
-and back each cycle, a `translate` track in place of the `scale`.
+and back each cycle, a `translate` track in place of the `scale`. A pie's slice has `ScopeElement.PullOnly`, so a
+highlight lights no role on it and draws no ring and no glyph, because a ring around a big slice's box would cross the
+rest of the chart. `as` on a highlight that lights only slices is a `PropertyNotApplicable` problem.
 
 Each highlight moves in whole cycles over the loop, from the intro's end to the end of the last step, so the loop
 restarts on the value it ends on. A breath or a sheen takes about `AnimationReader.HighlightCycle`, 2 s, rounded so the
@@ -1391,8 +1393,8 @@ A category that two bar plots share names two bars, which is an `UnknownTarget` 
 names one of them by number. A slice of under 1% of the sum, which mermaid.js does not draw, and a curve without a
 value for every axis are no element. A radar ranks its curves by the sum of the products of the radii on neighbouring
 axes, which is the curve's area over the sine of the angle between two axes, rounded to 9 places so curves of the same
-area tie. A highlight of a slice pulls it out along the middle of its arc rather than scaling it, and the ring a mark
-draws around a slice covers the slice pulled out. A highlight moves a quadrant chart's point towards the top right corner and
+area tie. A highlight of a slice pulls it out along the middle of its arc rather than scaling it, and draws no ring. A `mark`
+step rings a slice, and its ring covers the slice pulled out. A highlight moves a quadrant chart's point towards the top right corner and
 back in the same way, because the stylesheet would scale the point's text about the text's own centre and the layered
 output about the circle's. A point's circle and its text are two parts of its layer, so a `highlight` step's pulse
 scales the circle about its own centre in both outputs.

@@ -4577,6 +4577,12 @@ internal sealed partial class AnimationReader
 
 		/// <summary>The role of what a point lights, its <c>as</c>, or <c>null</c> for the role of the type's pick.</summary>
 		public AnimationRole? Role { get; set; }
+
+		/// <summary>Where the block writes <c>as</c>, when <see cref="Role"/> comes from it.</summary>
+		public Node? RoleNode { get; set; }
+
+		/// <summary>How many of the first highlights the point or auto wrote, which take the block's <c>as</c>.</summary>
+		public int PointHighlights { get; set; }
 	}
 
 	private sealed record StepDraft(Node Node, TimeSpan? Duration, string? Label, List<ActionDraft> Actions);
