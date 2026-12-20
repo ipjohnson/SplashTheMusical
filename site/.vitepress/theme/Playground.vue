@@ -96,7 +96,7 @@ function startWorker() {
 	frameRequest = undefined
 	let resolve
 	started = new Promise(r => (resolve = r))
-	worker = new Worker(withBase('/playground/worker.js'), { type: 'module' })
+	worker = new Worker(withBase(__PLAYGROUND_WORKER__), { type: 'module' })
 	const failed = message => {
 		Object.assign(stm, { state: 'failed', message })
 		resolve()
