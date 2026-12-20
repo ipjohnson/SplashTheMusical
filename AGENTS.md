@@ -98,7 +98,7 @@ These come from sections 3 and 6 of the plan. The build and the tests enforce wh
 - STM has no ELK engine of its own. The layered engine, ReindeerRenderingKernel (RRK), lives in
   ipjohnson/ReindeerRenderingKernal under ELK's licence, as the owner decided on 2026-12-14. STM reaches ELK only through
   `IElkLayoutEngine` in `src/SplashTheMusical.Layout/Elk`, which a host gives a `Mermaid` or registers in its container.
-  Without one, the layouts `elk` and `elk.box` are laid out with dagre with a warning. A session in this repository
+  Without one, the layouts `elk` and `elk.box` are laid out with DeathRattleDazzle. A session in this repository
   does not read RRK's source or ELK's source, and no file in it is under ELK's licence. Every package STM publishes is MIT,
   apart from the icons `SplashTheMusical.IconPacks` holds, which keep their licences, as ipjohnson/SplashTheMusical#873
   records.
