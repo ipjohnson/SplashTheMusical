@@ -223,6 +223,91 @@ public class PwtFlexTests
 		second.Y.Should().Be(20);
 	}
 
+	[VerifyTest]
+	public void AnAutoMarginAlongARowTakesTheFreeSpaceBeforeJustifyContent()
+	{
+		PwtBox[] items = [Sized(50, 10), Sized(50, 10), Sized(50, 10)];
+		items[1].MarginLeftAuto = true;
+		Run(new PwtBox { Row = true, Justify = PwtJustify.Center, Children = items }, 300);
+
+		(items[0].X, items[1].X, items[2].X).Should().Be((0, 200, 250));
+
+		var centred = Sized(50, 10);
+		(centred.MarginLeftAuto, centred.MarginRightAuto) = (true, true);
+		Run(new PwtBox { Row = true, Justify = PwtJustify.End, Children = [centred] }, 200);
+
+		centred.X.Should().Be(75);
+	}
+
+	[VerifyTest]
+	public void AnAutoMarginAcrossAColumnKeepsTheItemFromStretching()
+	{
+		var item = new PwtBox { Content = 0 };
+		(item.MarginLeftAuto, item.MarginRightAuto) = (true, true);
+		var start = new PwtBox { Content = 0, MarginRightAuto = true };
+		Run(new PwtBox { Children = [item, start] }, 200, new Content(least: 10, most: 60, height: 10));
+
+		(item.X, item.BoxWidth, start.X, start.BoxWidth).Should().Be((70, 60, 0, 60));
+	}
+
+	[VerifyTest]
+	public void AnAutoMarginDownAColumnPushesTheItemToItsEnd()
+	{
+		var first = Sized(null, 20);
+		var last = Sized(null, 20);
+		last.MarginTopAuto = true;
+		var column = new PwtBox { HeightUnit = PwtUnit.Px, HeightValue = 100, Children = [first, last] };
+		Run(new PwtBox { Children = [column] }, 100);
+
+		last.Y.Should().Be(80);
+	}
+
+	[VerifyTest]
+	public void AColumnWithInlineLinesPutsEachRunOfInlineItemsInARowThatWraps()
+	{
+		var before = Sized(null, 10);
+		PwtBox[] inline = [Sized(40, 10), Sized(40, 12), Sized(40, 10)];
+		foreach (var item in inline)
+		{
+			item.Inline = true;
+		}
+
+		var after = Sized(null, 10);
+		var root = Run(new PwtBox { InlineLines = true, Children = [before, .. inline, after] }, 100);
+
+		Place(before).Should().Be((0, 0, 100, 10));
+		inline.Select(Place).Should().Equal([(0, 10, 40, 10), (40, 10, 40, 12), (0, 22, 40, 10)]);
+		Place(after).Should().Be((0, 32, 100, 10));
+		root.BoxHeight.Should().Be(42);
+	}
+
+	[VerifyTest]
+	public void AnInlineItemIsStretchedOnlyInAColumnWithoutInlineLines()
+	{
+		var content = new Content(least: 20, most: 30, height: 10);
+		var lined = new PwtBox { Content = 0, Inline = true };
+		Run(new PwtBox { InlineLines = true, Children = [lined] }, 100, content);
+		var item = new PwtBox { Content = 0, Inline = true };
+		Run(new PwtBox { Children = [item] }, 100, content);
+
+		(lined.BoxWidth, item.BoxWidth).Should().Be((30, 100));
+	}
+
+	[VerifyTest]
+	public void ARunOfInlineItemsIsAsWideAsAllOfThemAtTheColumnsWidest()
+	{
+		PwtBox[] inline = [Sized(40, 10), Sized(30, 10)];
+		foreach (var item in inline)
+		{
+			item.Inline = true;
+		}
+
+		var column = new PwtBox { InlineLines = true, Children = [Sized(50, 10), .. inline] };
+		var content = new Content(0, 0, 0);
+
+		(PwtIntrinsic.MaxWidth(column, content), PwtIntrinsic.MinWidth(column, content)).Should().Be((70, 50));
+	}
+
 	private static PwtBox Sized(double? width, double height)
 	{
 		var box = new PwtBox { HeightUnit = PwtUnit.Px, HeightValue = height };

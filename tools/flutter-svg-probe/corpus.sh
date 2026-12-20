@@ -10,7 +10,7 @@
 # .artifacts/flutter-probe/corpus/svg as <type>__<case>.svg and draws the folder. The PNGs go to png-folder,
 # .artifacts/flutter-probe/corpus/png by default. --write-list rewrites cases/<type>.txt with the first 20 accepted
 # cases of the type, by name, that have an attribute output: for each type named, or for every type of the folder
-# after removing the files of cases/.
+# after removing the files of cases/. A mockup case, which has no facts, is accepted when STM drew it.
 set -euo pipefail
 
 probe="$(cd "$(dirname "$0")" && pwd)"
@@ -38,7 +38,7 @@ if [ "${1:-}" = "--write-list" ]; then
 	files=0
 	for type in "${types[@]}"; do
 		list="$(find "$svgs/$type" -maxdepth 1 -name '*.svg' -exec basename {} .svg \; | LC_ALL=C sort | while read -r name; do
-			if grep -qx "accept	yes" "$corpus/$type/$name.facts.txt" 2>/dev/null; then
+			if grep -qx "accept	yes" "$corpus/$type/$name.facts.txt" 2>/dev/null || [ -f "$corpus/$type/$name.mockup" ]; then
 				echo "$type/$name"
 			fi
 		done | head -n 20 || true)"

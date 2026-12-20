@@ -114,7 +114,7 @@ internal static class MockupLayoutStep
 	/// <summary>The canvas in one state, as tall as its own content unless the source gives the canvas a height.</summary>
 	public static MockupFrame Frame(MockupDocument document, MockupCascade cascade, MockupState? state, MockupRenderContext context)
 	{
-		var root = cascade.Root(document, IsDark(context.ThemeVariables), state);
+		var root = cascade.Root(document, IsDark(context.ThemeVariables), state, context.LookVariables);
 		var texts = new MockupTexts(context.TextMeasurer);
 		Build(root, texts, context);
 		CheckTables(root);
@@ -150,7 +150,18 @@ internal static class MockupLayoutStep
 		var style = node.Style;
 		var box = node.Box;
 		box.Hidden = style.DisplayNone;
-		box.Row = style.Row;
+		box.Row = style.DirectionSet ? style.Row : style.Inline;
+		box.Inline = style.Inline;
+		box.InlineLines = style.Display is MockupDisplay.Default or MockupDisplay.Block;
+		box.Grid = style.Display == MockupDisplay.Grid && node.Tag is not ("table" or "tr");
+		box.GridColumnUnits = new PwtUnit[style.GridColumns.Length];
+		box.GridColumnValues = new double[style.GridColumns.Length];
+		for (var i = 0; i < style.GridColumns.Length; i++)
+		{
+			(box.GridColumnUnits[i], box.GridColumnValues[i]) = (style.GridColumns[i].Unit, style.GridColumns[i].Value);
+		}
+
+		box.GridColumnSpan = style.GridColumnSpan;
 		box.Wrap = style.Wrap;
 		box.Clips = style.OverflowHidden;
 		box.Table = node.Tag == "table";
@@ -178,6 +189,11 @@ internal static class MockupLayoutStep
 		(box.LeftUnit, box.LeftValue) = (style.Offsets[3].Unit, style.Offsets[3].Value);
 		(box.PaddingTop, box.PaddingRight, box.PaddingBottom, box.PaddingLeft) = (style.Padding[0], style.Padding[1], style.Padding[2], style.Padding[3]);
 		(box.MarginTop, box.MarginRight, box.MarginBottom, box.MarginLeft) = (style.Margin[0], style.Margin[1], style.Margin[2], style.Margin[3]);
+		(box.MarginTopAuto, box.MarginRightAuto, box.MarginBottomAuto, box.MarginLeftAuto) = (style.MarginAuto[0], style.MarginAuto[1], style.MarginAuto[2], style.MarginAuto[3]);
+		if (!box.Hidden && style.Position == PwtPosition.Absolute && Array.IndexOf(style.MarginAuto, true) >= 0)
+		{
+			throw Problem(MockupProblems.InvalidValue, node, "A box with 'position: absolute' takes no auto margin. Place it with its offsets, such as 'top: 0; right: 0'.");
+		}
 		(box.BorderTop, box.BorderRight, box.BorderBottom, box.BorderLeft) = (style.BorderUsed(0), style.BorderUsed(1), style.BorderUsed(2), style.BorderUsed(3));
 
 		if (node.Element is { } element && MockupRenderer.ShownText(element) is { Length: > 0 } shown)
@@ -302,7 +318,7 @@ internal static class MockupLayoutStep
 			var style = row.Style;
 			for (var side = 0; side < 4; side++)
 			{
-				if (style.BorderUsed(side) > 0 || style.Padding[side] != 0 || style.Margin[side] != 0)
+				if (style.BorderUsed(side) > 0 || style.Padding[side] != 0 || style.Margin[side] != 0 || style.MarginAuto[side])
 				{
 					throw Problem(MockupProblems.InvalidValue, row, "A row draws no border and has no padding or margin. Put them on its cells, such as 'td { border-bottom: 1px solid #ccc }'.");
 				}
@@ -319,7 +335,7 @@ internal static class MockupLayoutStep
 
 				for (var side = 0; side < 4; side++)
 				{
-					if (cell.Style.Margin[side] != 0)
+					if (cell.Style.Margin[side] != 0 || cell.Style.MarginAuto[side])
 					{
 						throw Problem(MockupProblems.InvalidValue, cell, "A cell has no margin, because the cells of a table touch. Space what it holds with its padding.");
 					}

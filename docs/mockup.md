@@ -7,11 +7,12 @@ A prototype of the first part is built, and the rest is not. `Mockup.Default` re
 `canvas` and `states`, and draws the tags `div`, `p`, `h1` to `h6`, `button`, `input`, `select`, `textarea`, `img`,
 `icon`, `hr`, `table`, `tr`, `th`, `td`, `header`, `nav`, `main`, `section`, `aside`, `footer`, `article`, `label`,
 `span`, `a`, `strong`, `em` and `small` with flex layout, table layout, positioned boxes, text and paint, in the
-presets `wireframe`, `clean` and `none`. An element's `in` and `RenderOptions.State` are built, and the animation's
-`state` action is not. A part of this design that is not built yet is a problem with the code `NotBuilt`, so a
-source never draws without it. Of what decision 26 added, `ul`, `ol`, `li`, `code`, the familiar CSS, the
-approximated properties and runs of text are not built, and the code still refuses them with the problems it gave
-before. `stm render` reads a file named `.mockup`. `Mermaid.Write` writes a mockup back in
+presets `wireframe`, `clean` and `none`, in every look and in both SVG outputs. An element's `in` and
+`RenderOptions.State` are built, and the animation's `state` action is not. A part of this design that is not built
+yet is a problem with the code `NotBuilt`, so a source never draws without it. Of what decision 26 added, the familiar
+CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids. `ul`,
+`ol`, `li`, `code`, the approximated properties and runs of text are not built, and the code still refuses them with
+the problems it gave before. `stm render` reads a file named `.mockup`. `Mermaid.Write` writes a mockup back in
 [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints. The type is marked
 experimental, and its syntax and API may change.
 
@@ -249,7 +250,8 @@ that module, and a host builds its own the same way.
   core excluded, and `mise run swim-mockup-core` prints what swim refuses there. CI does not run it. The parser takes a
   `MockupParseContext` and the layout step and renderer a `MockupRenderContext`, which `MockupModule` makes from the
   core's contexts. So the unit leaves out `Mockup.cs`, `MockupModule.cs`, the contexts and the modules, which name
-  every diagram type.
+  every diagram type. It leaves out `MockupLook.cs` and `MockupSketch.cs` too, which read the look and draw through
+  roughjs, and which the renderer reaches through `MockupRenderContext.LookVariables` and the interface `IMockupSketch`.
 
 ## The body
 
@@ -562,8 +564,8 @@ labels and fields, and nothing more of CSS's grid.
   list beside others.
 - **Widths.** The fixed tracks take their width and the gaps take theirs. The `fr` tracks share the rest in
   proportion. An `fr` track is never narrower than the narrowest its items can be, as CSS's `1fr` is
-  `minmax(auto, 1fr)`. The engine's design says how an item that spans several `fr` tracks sets their minimum, held
-  to Chromium.
+  `minmax(auto, 1fr)`. An item that spans several tracks, one of them `fr`, adds only its own `width` or `min-width`
+  to their minimum, because CSS gives such an item an automatic minimum width of 0, and Chromium sizes it so.
 - **Placement.** The children fill the cells in order, row by row. `grid-column: span n` gives an item n columns, and
   `grid-column: 1 / -1` gives it every column. An item that does not fit in the rest of its row starts the next row,
   and the cells it leaves are empty, as CSS's placement leaves them.
@@ -622,9 +624,27 @@ look:
 
 A colour written as a literal is drawn as written in every look.
 
-Until a look gives its colours, each of STM's presets gives these a light and a dark value of its own. `wireframe` and
-`none` give greys, and `clean` gives a blue accent and a radius of 8 px. A source's `:root` rule wins over them in
-both looks.
+Each of STM's presets gives these a light and a dark value of its own. `wireframe` and `none` give greys, and `clean`
+gives a blue accent and a radius of 8 px. A dark look, one whose theme sets `darkMode` or has a dark `background`,
+takes the dark values and puts the class `dark` on the canvas.
+
+A look whose theme is not one of mermaid's gives its own values over the preset's. That is each of STM's looks, each
+colour scheme, and a host's look with a theme of its own, such as one a `LookDesign` makes. `MockupLook` reads them
+from the look's theme variables, its roles and its options:
+
+| Property | From the look |
+|---|---|
+| `--bg`, `--surface` | `background`, and the node fill `mainBkg` |
+| `--text`, `--muted` | `textColor`, and the text mixed 60% into the background, each moved until it has a contrast of 4.5 to 1 on both fills |
+| `--border` | The node outline `nodeBorder` |
+| `--accent`, `--on-accent` | The colour of the role `info` and the text on it, as the animation's roles take them from the look |
+| `--ok`, `--warn`, `--fail`, `--info` | The colours of the four roles |
+| `--radius` | `LookOptions.CornerRadius` |
+| `--font` | The first family of the config's `fontFamily` that STM measures |
+
+A value the look does not give, such as `--mono`, stays the preset's. mermaid's own themes, such as `default`, `dark`
+and `forest`, give no accent and no roles, so in the mermaid.js look a mockup keeps the preset's colours, in its light
+or dark values. A source's `:root` rule wins over the preset and the look.
 
 ### Tables
 
@@ -674,7 +694,10 @@ Every class of a preset is written in the subset, so a host's preset draws all o
 `position: absolute` with its four offsets at 0, a translucent `background`, and `justify-content: center` with
 `align-items: center`. The dialog is a second element inside it, because a box paints only its own area.
 
-The hand-drawn look is not a preset. It is the host's look, as for every type, and it applies to any preset.
+The hand-drawn look is not a preset. It is the host's look, as for every type, and it applies to any preset. With
+`look: handDrawn` in the config each border, each line of a side and an img's diagonals are a rough stroke of STM's
+port of roughjs, with the render's `handDrawnSeed` and in the detail `LookOptions.HandDrawnDetail` asks. A box's fill,
+its shadow and its text are drawn as in any other look, and no box moves.
 
 ## States
 
@@ -1074,7 +1097,8 @@ The engine's code is named PickwickTriplets. It is the folder `src/SplashTheMusi
 `DeathRattleDazzle`, and its classes start with `Pwt`, such as `PwtBox`, `PwtFlex` and `PwtTable`, as that engine's
 start with `Dread`. A source still writes `mockup`.
 
-- **It implements CSS's flex layout algorithm and the table rules above**, and nothing else of CSS layout.
+- **It implements CSS's flex layout algorithm, the table rules and the simple grids above**, and nothing else of CSS
+  layout.
 - **Its oracle is Chromium.** Each corpus case is the same tree and styles as an HTML page, and the comparison is of
   boxes within a tolerance and of rasters, as L3 and L4 are for the Mermaid types.
 - **The pages use the oracle's bundled font**, Liberation Sans in `tools/oracle/fonts`, whose widths STM's table has

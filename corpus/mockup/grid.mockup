@@ -1,0 +1,20 @@
+mockup
+preset: none
+canvas: { width: 420 }
+style: |
+  :root { padding: 10px; gap: 12px; line-height: 1.4 }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px }
+  .card { padding: 8px; background: #eeeeee; border: 1px solid #999999 }
+  .wide { grid-column: span 2 }
+  .all { grid-column: 1 / -1 }
+body:
+  - .grid:
+      - .card: One
+      - .card: Two with a longer text that wraps in its column
+      - .card: Three
+      - .card.wide: Four spans two columns
+      - .card: Five
+      - .card.all: Six spans every column
+      - .card: Seven
+      - .card.wide: Eight starts the next row
+      - .card.wide: Nine

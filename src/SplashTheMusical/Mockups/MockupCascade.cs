@@ -67,11 +67,21 @@ internal sealed class MockupCascade
 
 	/// <summary>
 	/// The canvas with every element under it, each with its computed style, in <paramref name="state"/>. The canvas
-	/// has the state's class, and an element whose <c>in</c> leaves the state out is not displayed.
+	/// has the state's class, and the class <c>dark</c> in a dark look, and an element whose <c>in</c> leaves the state
+	/// out is not displayed. The canvas's custom properties are the preset's, with <paramref name="look"/>'s over them.
 	/// </summary>
-	public MockupNode Root(MockupDocument document, bool dark, MockupState? state = null)
+	public MockupNode Root(MockupDocument document, bool dark, MockupState? state = null, IReadOnlyDictionary<string, string>? look = null)
 	{
-		var style = new MockupStyle { Variables = MockupPresets.Variables(document.Preset, dark) };
+		var variables = MockupPresets.Variables(document.Preset, dark);
+		if (look is not null)
+		{
+			foreach (var (name, value) in look)
+			{
+				variables[name] = value;
+			}
+		}
+
+		var style = new MockupStyle { Variables = variables };
 		List<string> classes = dark ? ["dark"] : [];
 		if (state is not null)
 		{
@@ -186,14 +196,23 @@ internal sealed class MockupCascade
 		_matches.Sort(static (a, b) => a.Specificity != b.Specificity ? a.Specificity.CompareTo(b.Specificity) : a.Order.CompareTo(b.Order));
 		var style = node.Style;
 		var copied = false;
-		for (var pass = 0; pass < 2; pass++)
+
+		// The custom properties first, then font-size, which an em of every other property is of.
+		for (var pass = 0; pass < 3; pass++)
 		{
+			if (pass == 2 && node.Parent is null)
+			{
+				// A rem in the canvas's own font-size is of the initial 16px, and in every other property of the canvas's font size.
+				style.RootFontSize = style.FontSize;
+			}
+
 			var custom = pass == 0;
 			for (var i = 0; i <= _matches.Count; i++)
 			{
 				foreach (var declaration in i < _matches.Count ? _matches[i].Rule.Declarations : own)
 				{
-					if (declaration.Property.StartsWith("--", StringComparison.Ordinal) != custom)
+					if (declaration.Property.StartsWith("--", StringComparison.Ordinal) != custom
+						|| (!custom && (declaration.Property == "font-size") != (pass == 1)))
 					{
 						continue;
 					}

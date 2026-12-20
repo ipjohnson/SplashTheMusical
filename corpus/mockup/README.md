@@ -30,6 +30,10 @@ is listed.
 `MockupWriterTests` in `tests/SplashTheMusical.Tests/Mockups` writes each source back in its canonical form, and fails
 when the written text gives another document or another SVG in any state.
 
+`mise run stm-attribute-svg` writes STM's attribute output of each case to `.artifacts/stm/attribute-svg/mockup` with
+`MockupSvgs`, and the flutter probe draws the cases `tools/flutter-svg-probe/cases/mockup.txt` names.
+`hand-drawn.mockup` is drawn in the `handDrawn` look, which moves no box, so the probe draws its rough strokes.
+
 `mise run mockup-oracle` writes three files of each case to `.artifacts/mockup/pages`: the page as `MockupPage`
 builds it, STM's SVG, and STM's boxes in the same format. It then runs `tools/oracle/mockup.mjs`, which rewrites the
 `.chromium.txt` and `.chromium.png` files and writes Chromium's picture beside STM's SVG drawn in Chromium to

@@ -5,11 +5,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { versionedPlaygroundAssets } from './playground-assets.mjs'
 
 const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const root = path.dirname(site)
 const published = path.join(root, '.artifacts', 'playground')
-const target = path.join(site, 'public', 'playground', '_framework')
+const playground = path.join(site, 'public', 'playground')
+const target = path.join(playground, '_framework')
 
 execFileSync(
 	'dotnet',
@@ -25,7 +27,16 @@ for (const file of fs.readdirSync(path.join(published, 'wwwroot', '_framework'))
 	fs.copyFileSync(path.join(published, 'wwwroot', '_framework', file), path.join(target, file))
 	bytes += fs.statSync(path.join(target, file)).size
 }
-const fonts = path.join(site, 'public', 'playground', 'fonts')
+
+// Give the worker and its loader new URLs whenever the worker or the .NET build changes.
+const loader = fs.readFileSync(path.join(target, 'dotnet.js'))
+const worker = fs.readFileSync(path.join(playground, 'worker.js'), 'utf8')
+const { loaderName, workerName, workerSource } = versionedPlaygroundAssets(worker, loader)
+fs.writeFileSync(path.join(target, loaderName), loader)
+fs.writeFileSync(path.join(target, workerName), workerSource)
+fs.writeFileSync(path.join(target, 'worker-name.txt'), workerName)
+
+const fonts = path.join(playground, 'fonts')
 fs.rmSync(fonts, { recursive: true, force: true })
 fs.mkdirSync(fonts, { recursive: true })
 for (const file of fs.readdirSync(path.join(root, 'tools', 'oracle', 'fonts'))) {

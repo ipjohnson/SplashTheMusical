@@ -1,0 +1,29 @@
+mockup
+preset: none
+canvas: { width: 360 }
+style: |
+  :root { padding: 10px; gap: 10px; line-height: 1.4 }
+  nav { display: block; padding: 4px; background: #eeeeee }
+  nav a { display: inline-block; padding: 4px 10px; color: #000000; text-decoration: none }
+  .tags span { display: inline-flex; padding: 2px 6px; margin-right: 4px; background: #dddddd }
+  .flex { display: flex; background: #eeeeee }
+  .flex span { display: inline-flex; padding: 2px 6px; background: #cccccc }
+  .block { display: block; padding: 6px; background: #f0f0f0 }
+body:
+  - nav:
+      - a: Home
+      - a: Plans
+      - a: Reports
+      - a: Settings
+      - a: Members
+      - a: Billing
+  - .tags:
+      - span: one
+      - span: two
+      - span: three
+      - p: A box after the line
+  - .flex:
+      - span: An inline box in a flex column is stretched
+  - .block:
+      - p: A block stacks its children
+      - p: as a column does

@@ -67,16 +67,14 @@ internal sealed class AnimationRoles
 
 	/// <param name="themeVariables">The theme variables of the render's config.</param>
 	/// <param name="look">The render's look, whose roles give the base colours when it is a <see cref="StmLook"/> or a <see cref="ColorSchemeLook"/>.</param>
-	public static AnimationRoles From(MermaidValue? themeVariables, IDiagramLook? look)
+	public static AnimationRoles From(MermaidValue? themeVariables, IDiagramLook? look) => From(themeVariables, Of(look));
+
+	/// <param name="themeVariables">The theme variables of the render's config.</param>
+	/// <param name="own">The look's base colours of the roles, as <see cref="Of"/> gives them, or <c>null</c> for the defaults.</param>
+	public static AnimationRoles From(MermaidValue? themeVariables, RoleColors? own)
 	{
 		var background = Opaque(Variable(themeVariables, "background"), SchemeColor.White);
 		var dark = background.Luminance < 0.18;
-		RoleColors? own = look switch
-		{
-			StmLook stm => stm.Roles,
-			ColorSchemeLook scheme => scheme.Roles,
-			_ => null,
-		};
 		var colors = own ?? (dark ? Brighter(Light) : Light);
 		var text = Opaque(Variable(themeVariables, "primaryTextColor") ?? Variable(themeVariables, "textColor"), dark ? SchemeColor.White : SchemeColor.Black);
 		var line = Opaque(Variable(themeVariables, "lineColor"), text);
@@ -92,6 +90,14 @@ internal sealed class AnimationRoles
 		var outline = Opaque(Variable(themeVariables, "nodeBorder") ?? Variable(themeVariables, "primaryBorderColor"), line);
 		return new AnimationRoles(background, roles, neutral, SchemeColor.Readable(line, [background], GraphicContrast).Hex, new RolePaint(fill.Hex, outline.Hex));
 	}
+
+	/// <summary>The base colours of the roles a <see cref="StmLook"/> or a <see cref="ColorSchemeLook"/> gives, or <c>null</c> for another look.</summary>
+	public static RoleColors? Of(IDiagramLook? look) => look switch
+	{
+		StmLook stm => stm.Roles,
+		ColorSchemeLook scheme => scheme.Roles,
+		_ => null,
+	};
 
 	/// <summary>The base colour of <c>warn</c>, which no look's class gives.</summary>
 	public static string Warn(bool dark) => dark ? Khroma.Lighten(Light.Warn, 18) : Light.Warn;

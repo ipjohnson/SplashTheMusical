@@ -558,7 +558,7 @@ internal static class DreadSlides
 	}
 
 	/// <summary>Whether the segment from a to b passes inside the box of centre x, y, grown by <paramref name="grow"/>.</summary>
-	private static bool HitsBox(double ax, double ay, double bx, double by, double x, double y, double width, double height, double grow) =>
+	internal static bool HitsBox(double ax, double ay, double bx, double by, double x, double y, double width, double height, double grow) =>
 		Math.Max(ax, bx) > x - width / 2 - grow + Eps && Math.Min(ax, bx) < x + width / 2 + grow - Eps
 		&& Math.Max(ay, by) > y - height / 2 - grow + Eps && Math.Min(ay, by) < y + height / 2 + grow - Eps;
 

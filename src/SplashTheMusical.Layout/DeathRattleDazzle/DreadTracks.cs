@@ -62,6 +62,14 @@ internal static class DreadTracks
 	/// <summary>The least room between a frame and a track, or the frame of a group of the next rank. It is our own.</summary>
 	private const double FrameGap = 4;
 
+	// Shared with the final routing pass. On each side of a centred label, leave room
+	// for the turn and for a straight run long enough to hold either edge's marker.
+	public const double PairHalfBreadth = 14;
+	public const double PairMinSpare = 32;
+	public const double PairTurn = 22;
+	public const double PairLabelGap = 14;
+	public const double PairMarkerGap = 4;
+
 	public static void Run(DreadInput input, DreadScratch scratch, DreadOptions options)
 	{
 		var n = input.NodeCount;
@@ -127,6 +135,11 @@ internal static class DreadTracks
 				var depth = Math.Max(scratch.SegmentLabelDepth[s], scratch.SegmentNearToDepth[s]);
 				labelZone = Math.Max(labelZone, depth > 0 ? depth + scratch.SegmentToMarker[s] + LabelRoom : 0);
 				reach = Math.Max(reach, depth > 0 ? depth + scratch.SegmentToMarker[s] + 2 * LabelLift + scratch.SegmentFromMarker[s] : 0);
+				if (options.ReservePairSpace && scratch.SegmentLabelDepth[s] > 0 && scratch.EdgeTurned[scratch.SegmentEdge[s]])
+				{
+					reach = Math.Max(reach, PairReach(input, scratch, s));
+				}
+
 				var tail = scratch.SegmentNearFromDepth[s];
 				tailZone = Math.Max(tailZone, tail > 0 ? tail + scratch.SegmentFromMarker[s] + LabelLift + LabelRoom : 0);
 			}
@@ -146,6 +159,49 @@ internal static class DreadTracks
 		}
 
 		EndRoom(input, scratch);
+	}
+
+	// Cycle breaking puts a reply beside its request. The ordinary label zone only counts
+	// the marker at the far end, so it can be too short when the reply has the wider label.
+	// Use the existing incidence lists to check that this pair alone occupies both faces.
+	private static double PairReach(DreadInput input, DreadScratch scratch, int reply)
+	{
+		var from = scratch.SegmentFrom[reply];
+		var to = scratch.SegmentTo[reply];
+		var first = scratch.ItemOutStart[from];
+		if (scratch.ItemKind[from] != DreadItemKind.Node || scratch.ItemKind[to] != DreadItemKind.Node
+			|| scratch.ItemOutStart[from + 1] - first != 2 || scratch.ItemInStart[to + 1] - scratch.ItemInStart[to] != 2
+			|| Math.Abs(DreadCross.Centre(scratch, from) - DreadCross.Centre(scratch, to)) >= 0.01)
+		{
+			return 0;
+		}
+
+		var request = scratch.ItemOut[first] == reply ? scratch.ItemOut[first + 1] : scratch.ItemOut[first];
+		if (scratch.SegmentTo[request] != to || scratch.EdgeTurned[scratch.SegmentEdge[request]] || scratch.SegmentLabelDepth[request] <= 0)
+		{
+			return 0;
+		}
+
+		var horizontal = input.Direction == DreadDirection.LeftToRight || input.Direction == DreadDirection.RightToLeft;
+		var breadth = horizontal ? input.NodeHeight : input.NodeWidth;
+		if (Math.Min(breadth[scratch.ItemNode[from]], breadth[scratch.ItemNode[to]]) < 2 * PairHalfBreadth)
+		{
+			return 0;
+		}
+
+		var marker = Math.Max(Math.Max(scratch.SegmentFromMarker[request], scratch.SegmentToMarker[request]),
+			Math.Max(scratch.SegmentFromMarker[reply], scratch.SegmentToMarker[reply]));
+		var run = marker + PairMarkerGap;
+		if (run > PairTurn)
+		{
+			return 0;
+		}
+
+		// A deeper neighbour in either rank already contributes space between these two faces.
+		var inset = (scratch.LevelDepth[scratch.ItemRank[from]] - Depth(input, scratch.ItemNode[from])
+			+ scratch.LevelDepth[scratch.ItemRank[to]] - Depth(input, scratch.ItemNode[to])) / 2;
+		var label = Math.Max(scratch.SegmentLabelDepth[request], scratch.SegmentLabelDepth[reply]);
+		return label + 2 * Math.Max(PairMinSpare, run + PairLabelGap) - inset;
 	}
 
 	/// <summary>
