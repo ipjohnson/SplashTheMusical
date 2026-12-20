@@ -38,7 +38,7 @@ internal readonly record struct SchemeColor(byte R, byte G, byte B)
 
 	/// <summary>A colour khroma wrote, such as the result of <see cref="Khroma.Lighten"/>.</summary>
 	public static SchemeColor FromKhroma(string color) =>
-		Khroma.TryRgba(color, out var r, out var g, out var b, out _) ? From(r, g, b) : throw new FormatException($"Unsupported color format: \"{color}\"");
+		Khroma.TryRgba(color, out var r, out var g, out var b, out _) ? From(r, g, b) : throw new MermaidFormatException($"Unsupported color format: \"{color}\"");
 
 	/// <summary>
 	/// <c>color-mix(in srgb, <paramref name="color"/> <paramref name="weight"/>, <paramref name="other"/>)</c>, rounded

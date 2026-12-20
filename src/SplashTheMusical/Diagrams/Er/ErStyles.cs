@@ -55,7 +55,7 @@ internal static class ErStyles
 		{
 			return Option("tertiaryColor") is { } tertiary ? Themes.Khroma.Fade(tertiary, 0.5) : null;
 		}
-		catch (FormatException)
+		catch (MermaidFormatException)
 		{
 			return null;
 		}

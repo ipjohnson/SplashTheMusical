@@ -57,7 +57,7 @@ internal sealed class TreemapValueFormat
 		{
 			return new TreemapValueFormat(D3Format.Create(text, maxLength), null, maxLength);
 		}
-		catch (FormatException)
+		catch (MermaidFormatException)
 		{
 			return new TreemapValueFormat(D3Format.Create(",", maxLength), null, maxLength);
 		}
@@ -83,7 +83,7 @@ internal sealed class TreemapValueFormat
 			{
 				_lazyFormat = D3Format.Create(_lazy, _maxLength);
 			}
-			catch (FormatException e)
+			catch (MermaidFormatException e)
 			{
 				throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, e.Message, 0, 0));
 			}

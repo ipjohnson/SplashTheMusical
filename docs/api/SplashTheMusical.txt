@@ -98,6 +98,8 @@ public abstract class MermaidDocument
   public string? AccessibilityTitle { get; set; }
   public string? DisplayMode { get; set; }
   public string? Title { get; set; }
+public sealed class MermaidFormatException : Exception
+  public MermaidFormatException(string message)
 public sealed record MermaidOptions : IEquatable<MermaidOptions>
   public AnimationOptions Animation { get; init; }
   public IDiagramLook? DiagramLook { get; init; }

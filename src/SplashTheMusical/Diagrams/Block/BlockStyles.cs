@@ -124,7 +124,7 @@ internal static class BlockStyles
 		{
 			return CssDeclaration.FromTheme(property, Khroma.Fade(color, alpha));
 		}
-		catch (FormatException)
+		catch (MermaidFormatException)
 		{
 			return null;
 		}

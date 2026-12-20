@@ -22,7 +22,7 @@ public sealed class MermaidThemes : IThemeProvider
 	}
 
 	/// <inheritdoc/>
-	/// <exception cref="FormatException">A colour the theme passes to khroma does not parse.</exception>
+	/// <exception cref="MermaidFormatException">A colour the theme passes to khroma does not parse.</exception>
 	public MermaidValue GetThemeVariables(string name, MermaidValue? overrides)
 	{
 		ArgumentNullException.ThrowIfNull(name);

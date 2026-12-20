@@ -195,7 +195,7 @@ internal static class Khroma
 			return channels;
 		}
 
-		throw new FormatException($"Unsupported color format: \"{color}\"");
+		throw new MermaidFormatException($"Unsupported color format: \"{color}\"");
 	}
 
 	// ^#((?:[a-f0-9]{2}){2,4}|[a-f0-9]{3})$ with the i flag.

@@ -59,7 +59,7 @@ internal static class VennLayoutStep
 		{
 			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, e.Message, 0, 0));
 		}
-		catch (FormatException e)
+		catch (MermaidFormatException e)
 		{
 			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, e.Message, 0, 0));
 		}

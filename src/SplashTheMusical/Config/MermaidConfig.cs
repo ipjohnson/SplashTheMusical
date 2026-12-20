@@ -19,7 +19,7 @@ public sealed partial class MermaidConfig
 	/// as <c>treemap</c>, are dropped. <see cref="ThemeVariables"/> holds the variables the theme computes, as mermaid.js
 	/// computes them.
 	/// </remarks>
-	/// <exception cref="FormatException">A theme variable that the theme passes to a colour function is not a colour.</exception>
+	/// <exception cref="MermaidFormatException">A theme variable that the theme passes to a colour function is not a colour.</exception>
 	public static MermaidConfig Resolve(MermaidValue? siteConfig, MermaidDocument document, string diagramType) =>
 		Resolve(siteConfig, document, diagramType, MermaidThemes.Default);
 

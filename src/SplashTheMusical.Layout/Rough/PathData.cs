@@ -18,13 +18,13 @@ internal static class PathData
 	private const string Commands = "aAcChHlLmMqQsStTvVzZ";
 
 	/// <summary>
-	/// <c>parsePath</c>. It throws <see cref="FormatException"/> where path-data-parser throws, where it reads a property
+	/// <c>parsePath</c>. It throws <see cref="RoughPathException"/> where path-data-parser throws, where it reads a property
 	/// of the missing token of a text it cannot tokenize, and where it loops for ever on a number after <c>Z</c>.
 	/// </summary>
 	public static List<PathSegment> Parse(string d)
 	{
 		var segments = new List<PathSegment>();
-		var tokens = Tokenize(d) ?? throw new FormatException("roughjs cannot read the path data: it holds a character path-data-parser does not tokenize.");
+		var tokens = Tokenize(d) ?? throw new RoughPathException("roughjs cannot read the path data: it holds a character path-data-parser does not tokenize.");
 		var mode = '\0';
 		var index = 0;
 		var token = tokens[index];
@@ -49,7 +49,7 @@ internal static class PathData
 				paramsCount = ParamsCount(mode);
 				if (paramsCount == 0)
 				{
-					throw new FormatException($"path-data-parser never ends on the number after '{mode}'.");
+					throw new RoughPathException($"path-data-parser never ends on the number after '{mode}'.");
 				}
 			}
 			else
@@ -61,7 +61,7 @@ internal static class PathData
 
 			if (index + paramsCount >= tokens.Count)
 			{
-				throw new FormatException("Path data ended short");
+				throw new RoughPathException("Path data ended short");
 			}
 
 			var data = new double[paramsCount];
@@ -70,7 +70,7 @@ internal static class PathData
 				var numberToken = tokens[index + i];
 				if (!numberToken.IsNumber)
 				{
-					throw new FormatException($"Param not a number: {mode},{numberToken.Text}");
+					throw new RoughPathException($"Param not a number: {mode},{numberToken.Text}");
 				}
 
 				data[i] = numberToken.Number;

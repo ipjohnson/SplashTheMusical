@@ -71,7 +71,7 @@ public class RoughPathTests
 
 	[VerifyTest]
 	public void ANumberAfterACloseIsRefused() =>
-		Throws<FormatException>(() => RoughGenerator.Path("M 0 0 L 10 10 Z 5 5", new RoughOptions { Seed = 1 }));
+		Throws<RoughPathException>(() => RoughGenerator.Path("M 0 0 L 10 10 Z 5 5", new RoughOptions { Seed = 1 }));
 
 	[VerifyTest]
 	public void ACurveThatNeverGetsFlatIsRefused() =>
