@@ -12,7 +12,7 @@ and paint, in the presets `wireframe`, `clean` and `none`, in every look and in 
 yet is a problem with the code `NotBuilt`, so a source never draws without it. Of what decision 26 added, the familiar
 CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids. The
 [approximated properties](#approximated-properties) are built too, with `transform`'s `translate()` and a shadow's
-spread. `code` and runs of text are not built, and the code still refuses them with the problems it gave before. The
+spread. Runs of text are built, with `code` measured in Liberation Mono, the font STM measures `monospace` with. The
 warnings and limits of [Problems](#problems) are built. `stm render` reads a file named `.mockup`. `Mermaid.Write`
 writes a mockup back in [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints. The
 type is marked experimental, and its syntax and API may change.

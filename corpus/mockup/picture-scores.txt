@@ -7,12 +7,12 @@ ellipsis	0.9380	0.7034
 em-rem	0.9444	0.7797
 grid-tracks	0.9636	0.6860
 grid	0.9612	0.8189
-habit-tags	0.9650	0.4130
+habit-tags	0.9550	0.4130
 hand-drawn	0.8871	0.2060
 hidden	0.9932	0.9270
 icon	0.9297	0.5290
 img	0.8608	0.3050
-inline-code	0.9713	0.9242
+inline-code	0.8523	0.4054
 inline-runs	0.9258	0.7392
 input-types	0.9632	0.4018
 input	0.9401	0.3834

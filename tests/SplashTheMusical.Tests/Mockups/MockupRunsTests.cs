@@ -107,8 +107,18 @@ public class MockupRunsTests
 	}
 
 	[VerifyTest]
-	public void ACodeRunIsInTheMonospacedFont() =>
-		Mockup.Default.RenderSvg("mockup\nbody:\n  - p: [Run, code: mise run check]\n").Should().Contain("<tspan x=\"" + Js(TextMeasurer.Default.Measure("Run ", new FontSpec("sans-serif", 14, 400, FontStyle.Normal)).Width) + "\" font-family=\"monospace\">mise run check</tspan>");
+	public void ACodeRunIsInTheMonospacedFontAndTheTextAfterItStartsWhereItEnds()
+	{
+		var sans = new FontSpec("sans-serif", 14, 400, FontStyle.Normal);
+		var code = TextMeasurer.Default.Measure("mise run check", sans with { Family = "monospace" }).Width;
+		var start = TextMeasurer.Default.Measure("Run ", sans).Width;
+
+		var svg = Mockup.Default.RenderSvg("mockup\nbody:\n  - p: [Run, code: mise run check, before you push.]\n");
+
+		code.Should().BeApproximately("mise run check".Length * 1229.0 / 2048 * 14, 1e-9);
+		svg.Should().Contain($"<tspan x=\"{Js(start)}\" font-family=\"monospace\">mise run check</tspan>");
+		svg.Should().Contain($"<tspan x=\"{Js(start + code)}\"> before you push.</tspan>");
+	}
 
 	[VerifyTest]
 	public void ALineBreaksAtTheSpacesOfAnyRunAndNotInsideAWordAcrossRuns()
