@@ -145,6 +145,9 @@ internal static class MockupWriter
 		count += element.Placeholder is null ? 0 : 1;
 		count += element.Type is null ? 0 : 1;
 		count += element.Checked ? 1 : 0;
+		count += element.Selected ? 1 : 0;
+		count += element.Max is null ? 0 : 1;
+		count += element.Open ? 1 : 0;
 		count += element.Name is null ? 0 : 1;
 		count += element.Alt is null ? 0 : 1;
 		return count;
@@ -186,6 +189,9 @@ internal static class MockupWriter
 		WriteAttribute(output, "placeholder", element.Placeholder, flow, indent, ref first);
 		WriteAttribute(output, "type", element.Type, flow, indent, ref first);
 		WriteAttribute(output, "checked", element.Checked ? "true" : null, flow, indent, ref first);
+		WriteAttribute(output, "selected", element.Selected ? "true" : null, flow, indent, ref first);
+		WriteAttribute(output, "max", element.Max, flow, indent, ref first);
+		WriteAttribute(output, "open", element.Open ? "true" : null, flow, indent, ref first);
 		WriteAttribute(output, "name", element.Name, flow, indent, ref first);
 		WriteAttribute(output, "alt", element.Alt, flow, indent, ref first);
 	}

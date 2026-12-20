@@ -323,8 +323,11 @@ An element has text or children, never both. A text with a bold word in it is a 
 | `each`, `if` | Any | A repeat and a condition, as [Data](#data) gives |
 | `slot` | A child of a component's use | The name of the slot the child goes to, as [Components](#components) gives |
 | `colspan` | `th`, `td` | The number of columns the cell spans |
-| `value`, `placeholder` | `input`, `select`, `textarea` | The text the control shows, and the text it shows dimmed when it has no value. `value: auto` is a value STM makes up, as [Values STM makes up](#values-stm-makes-up) gives |
+| `value`, `placeholder` | `input`, `select`, `textarea` | The text the control shows, and the text it shows dimmed when it has no value. `value: auto` is a value STM makes up, as [Values STM makes up](#values-stm-makes-up) gives. A select with `option` children takes neither, and shows its selected option |
 | `type`, `checked` | `input` | `text`, the default, `email`, `tel`, `number`, `date`, `password`, `search`, `url`, `checkbox` or `radio`, and whether a checkbox or a radio is on. `email`, `tel`, `number`, `date`, `search` and `url` draw as `text`, and the first four tell `value: auto` what to make up. `password` draws its value as one dot for each character |
+| `selected` | `option` | `true` on the option its select shows. Without it the select shows its first option. Two selected options of one select are a problem |
+| `value`, `max` | `progress` | How far the bar is filled: `value` over `max`, held between 0 and 1. Each is a number, `value` from 0 and `max` above 0. `max` is 1 when left out, as in HTML, and a bar without `value` is empty |
+| `open` | `details`, `dialog` | `true` or `false`. An open details shows its children, and a closed one only its `summary`. A dialog is drawn only when it is open |
 | `name` | `icon` | The icon's name, as the host's `IIconProvider` knows it. A scalar value is the name too: `- icon: search` |
 | `alt` | `img` | The words the placeholder shows |
 | `href` | `a` | Where the link goes. It is kept and written back, and draws nothing, because a mockup follows no link |
@@ -344,14 +347,21 @@ HTML's semantic tags are tags here because an agent writes them by habit, as dec
 | `label`, `span`, `a`, `strong`, `b`, `em`, `i`, `u`, `s`, `mark`, `small`, `code`, `kbd` | A box that holds text or children, as `div`. Inside a line of runs, a run and not a box | Its text in HTML's default style: bold for `strong` and `b`, italic for `em` and `i`, underlined for `u`, struck through for `s`, black on yellow for `mark`, 12 px for `small`, `--mono` for `code` and `kbd`, and underlined in `--accent` for `a` |
 | `blockquote`, `figure` | A box, as `div` | Nothing of its own, with HTML's margin of `1em 40px` |
 | `figcaption`, `form` | A box, as `div` | Nothing of its own. A `form` submits nothing |
+| `fieldset` | A box, as `div` | HTML's frame: a border of 2 px in `--border`, the margin `0 2px` and the padding `0.35em 0.75em 0.625em`. Its legend stands on its top border, as [A fieldset's legend](#a-fieldsets-legend) gives |
+| `legend` | The title of a fieldset, a box that holds text or children. Only as the first child of a `fieldset` | HTML's padding of `0 2px`, on the fieldset's top border, which is broken behind it |
+| `details` | A box, as `div`, whose first child is a `summary`. A details without one is a problem | Its summary, and its other children only when it has `open: true`. A closed details draws them in no state, whatever its rules say |
+| `summary` | The line a details always shows, a box that holds text or children. Only as the first child of a `details` | A triangle before its first line, in its text colour and half its font size wide and tall, that points right when its details is closed and down when it is open. It ends 0.3 em before the content box, in the left padding of 1 em the summary has |
+| `dialog` | A box, as `div`, where it stands in the tree. Only with `open: true` is it drawn | The preset's `.dialog`. Put it in an `.overlay` to draw it over the screen |
 | `ul`, `ol` | A list, a box as `div` whose children are `li`. It holds no text | Its items, with a left padding of 24 px in which their markers stand |
 | `li` | An item of a list, a box that holds text or children, as `div`. Only in a `ul` or an `ol` | A bullet before its first line, or in an `ol` its number and a full stop, in the padding of its list. `list-style-type` sets the marker. The marker and a space after it end at the top left of the item's content box, in the item's font and colour and never underlined. An item that is not displayed takes no number |
 | `button` | A box that holds text or children | The preset's button |
-| `input`, `select`, `textarea` | A control. It holds neither | The preset's field, check box, radio or select, with its `value` or `placeholder` |
+| `input`, `select`, `textarea` | A control. It holds no text. A select may hold `option` children and the others hold none | The preset's field, check box, radio or select, with its `value` or `placeholder`, or a select's selected option |
+| `option` | A choice of a select, which holds its text alone. Only in a `select` | Nothing of its own. Its text is the value the select shows when it is the selected option, or the first |
+| `progress` | A progress bar. It holds neither | A track in `--border`, filled from the left to `value` over `max` in its text colour, `--accent` |
 | `img` | A placeholder. It holds neither | A box with crossed lines and its `alt`. STM never fetches an image |
 | `icon` | An icon. It holds neither | The host's icon of that name, in the text's colour |
 | `hr` | A rule. It holds neither | A line across its parent |
-| `table`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td` | The parts of a [table](#tables) | Row groups, rows and cells |
+| `table`, `caption`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td` | The parts of a [table](#tables) | A caption, row groups, rows and cells. A caption's text is centred |
 | `slot` | A place for the children of a use. Only in a component's `body`, as [Components](#components) gives | What the use gives it |
 
 **Controls, images and icons.** Each has a size of its own, which the tags' defaults under every preset give and a
@@ -362,6 +372,7 @@ rule may change. Neither its value nor its alt sizes it.
 | `input`, `select` | 200 by 32 px | The value, or the placeholder at half the text's opacity, on one line in the middle, cut with an ellipsis. A select has a chevron at its right. An input of type `password` shows a dot for each character of its value. The other text types show their value as written |
 | `input` of type `checkbox` or `radio` | 16 by 16 px, with `flex: none` | A check mark, or a dot, in the text's colour when it is checked |
 | `textarea` | 300 by 80 px | The value or the placeholder, wrapped from the top, as many lines as fit |
+| `progress` | 160 by 16 px, with a radius of 8 px | Its content box filled from the left to `value` over `max` in the text's colour, inside the content box's corners |
 | `img` | 160 by 120 px | Its two diagonals and its alt in the middle, in the text's colour |
 | `icon` | 20 by 20 px, with `flex: none` | The icon, fitted to the content box, in the text's colour |
 
@@ -387,6 +398,21 @@ The first and the third, left unquoted, are a problem that names the text and gi
 A value that starts with `[` or `{` and closes at its end is the list or the mapping it looks like. The other two are
 not problems: YAML reads ` #` and what follows as a comment, which a source may write after any value, and an
 element with nothing after its key is empty.
+
+### A fieldset's legend
+
+A fieldset's first child may be a `legend`, which stands on the fieldset's top border as a browser draws it. The
+corpus holds STM's boxes to Chromium's.
+
+- **Its place.** The legend is as wide as its content, up to the width of the fieldset's content box, and stands at
+  the start of that box. Its top edge is the fieldset's top edge, and a legend shorter than the top border is centred
+  on the border. Its top margin is not used, as in Chromium.
+- **The content.** What follows the legend starts below the legend and its bottom margin, or below the top border
+  when that is taller, and then below the fieldset's top padding. The legend is not one of the fieldset's items, so
+  `gap` and `flex-direction` place the others alone.
+- **The border.** The fieldset's background and border start halfway down the legend, and the top border is not
+  drawn behind the legend's border box. A fieldset is never narrower than its legend with its frame.
+- **Problems.** A `legend` that is not the first child of a `fieldset`.
 
 ### Text inside a line
 
@@ -660,6 +686,9 @@ or dark values. A source's `:root` rule wins over the preset and the look.
 ### Tables
 
 A `table` holds `tr` rows, and a `tr` holds `th` and `td` cells. A cell holds text or children, as a `div` does.
+A table's first child may be a `caption`, a box that holds text or children. It stands above the table's border, as
+wide as the table's border box, and its margins count. The table's background and border are drawn under the rows
+only, and the table is never narrower than the caption's min-content width, as in Chromium.
 A table may group its rows in a `thead`, `tbody` and `tfoot`, which hold `tr` rows only. A group is as wide as the
 table's content box and as tall as its rows, and draws no border, padding or margin. A `thead` comes before the
 table's other rows and groups and a `tfoot` after them, because a browser draws them there whatever their order.
@@ -677,7 +706,7 @@ table's other rows and groups and a `tfoot` after them, because a browser draws 
 - **Defaults.** A `th` is bold under every preset. `wireframe` and `clean` give each cell a padding and a bottom
   border, and a `th` the surface's background or the muted colour.
 - **Problems.** A percentage width beside a column with no width, a percentage width on a cell that spans columns,
-  a table inside a cell of an automatic column, a frame on a row group, and a `tr`, `th`, `td` or row group outside its parent, or a `thead` or `tfoot` out of its place. A column is automatic
+  a table inside a cell of an automatic column, a frame on a row group, and a `tr`, `th`, `td` or row group outside its parent, a `caption` that is not the table's first child, or a `thead` or `tfoot` out of its place. A column is automatic
   when the table's layout is automatic and no cell gives the column a width. The parser finds a tag outside its
   parent. The others depend on the cascade, so the render finds them, as it finds a `var()` that is not set.
 
@@ -706,7 +735,7 @@ source changes its preset without changing its tree.
 
 Every class of a preset is written in the subset, so a host's preset draws all of them. `.overlay` is
 `position: absolute` with its four offsets at 0, a translucent `background`, and `justify-content: center` with
-`align-items: center`. The dialog is a second element inside it, because a box paints only its own area.
+`align-items: center`. The dialog is a second element inside it, because a box paints only its own area. The tag `dialog` has the look of `.dialog` too.
 
 The hand-drawn look is not a preset. It is the host's look, as for every type, and it applies to any preset. With
 `look: handDrawn` in the config each border, each line of a side and an img's diagonals are a rough stroke of STM's
@@ -1257,8 +1286,8 @@ The engine's code is named PickwickTriplets. It is the folder `src/SplashTheMusi
 `DeathRattleDazzle`, and its classes start with `Pwt`, such as `PwtBox`, `PwtFlex` and `PwtTable`, as that engine's
 start with `Dread`. A source still writes `mockup`.
 
-- **It implements CSS's flex layout algorithm, the table rules and the simple grids above**, and nothing else of CSS
-  layout.
+- **It implements CSS's flex layout algorithm, the table rules, the simple grids and the legend of a fieldset
+  above**, and nothing else of CSS layout.
 - **Its oracle is Chromium.** Each corpus case is the same tree and styles as an HTML page, and the comparison is of
   boxes within a tolerance and of rasters, as L3 and L4 are for the Mermaid types.
 - **The pages use the oracle's bundled font**, Liberation Sans in `tools/oracle/fonts`, whose widths STM's table has

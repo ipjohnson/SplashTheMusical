@@ -26,17 +26,27 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 	public int Add(string text, MockupStyle style)
 	{
 		var collapsed = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-		var font = new FontSpec(style.FontFamily, style.FontSize, style.FontWeight, style.Italic ? FontStyle.Italic : FontStyle.Normal);
-		var lineHeight = style.LineHeightIsFactor ? style.LineHeight * style.FontSize : style.LineHeight;
-		if (style.LineHeight == 0)
+		var font = Font(style);
+		_runs.Add(new Run(style.Uppercase ? collapsed.ToUpperInvariant() : collapsed, font, LineHeight(style, font), style.NoWrap, style.LetterSpacing));
+		return _runs.Count - 1;
+	}
+
+	/// <summary>The height of a line of text in a style.</summary>
+	public double LineHeight(MockupStyle style) => LineHeight(style, Font(style));
+
+	private static FontSpec Font(MockupStyle style) =>
+		new(style.FontFamily, style.FontSize, style.FontWeight, style.Italic ? FontStyle.Italic : FontStyle.Normal);
+
+	private double LineHeight(MockupStyle style, FontSpec font)
+	{
+		if (style.LineHeight != 0)
 		{
-			// line-height: normal, as Chromium has it: the ascent, the descent and the line gap, each in whole pixels.
-			var metrics = measurer.Measure("x", font);
-			lineHeight = Whole(metrics.Ascent) + Whole(metrics.Descent) + Whole(LineGap * style.FontSize);
+			return style.LineHeightIsFactor ? style.LineHeight * style.FontSize : style.LineHeight;
 		}
 
-		_runs.Add(new Run(style.Uppercase ? collapsed.ToUpperInvariant() : collapsed, font, lineHeight, style.NoWrap, style.LetterSpacing));
-		return _runs.Count - 1;
+		// line-height: normal, as Chromium has it: the ascent, the descent and the line gap, each in whole pixels.
+		var metrics = measurer.Measure("x", font);
+		return Whole(metrics.Ascent) + Whole(metrics.Descent) + Whole(LineGap * style.FontSize);
 	}
 
 	public string Text(int index) => _runs[index].Text;

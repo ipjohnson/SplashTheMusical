@@ -37,6 +37,26 @@ internal sealed class PwtBox
 	/// </summary>
 	public bool RowGroup { get; set; }
 
+	/// <summary>
+	/// A table's caption, which stands above the table's border as wide as the table's border box, and is not one of
+	/// its rows. Its margins count, and the table is never narrower than the caption's min-content width.
+	/// </summary>
+	public bool Caption { get; set; }
+
+	/// <summary>
+	/// A fieldset's legend, which stands on its parent's top border and is not one of its parent's items. It is as wide
+	/// as its content up to the width of its parent's content box, at the start of that box. The content starts below
+	/// the legend's border box and its bottom margin, or below the border when that is taller, and a legend shorter than
+	/// the border is centred on it. Its top margin is not used, as in Chromium.
+	/// </summary>
+	public bool Legend { get; set; }
+
+	/// <summary>
+	/// The height a caption or a legend adds at the top of the box past its top border, which the layout gives. The
+	/// box's padding and content start below it.
+	/// </summary>
+	public double TopSpace { get; internal set; }
+
 	/// <summary><c>table-layout: fixed</c>, which a table follows only when its width is not <c>auto</c>, as Chromium does.</summary>
 	public bool FixedLayout { get; set; }
 
@@ -167,8 +187,11 @@ internal sealed class PwtBox
 
 	public double LeftValue { get; set; }
 
-	/// <summary>Whether the box is one of its parent's flex items: it is shown and not absolute.</summary>
-	public bool InFlow => !Hidden && Position != PwtPosition.Absolute;
+	/// <summary>Whether the box is one of its parent's flex items: it is shown, not absolute, and not a caption or a legend.</summary>
+	public bool InFlow => !Hidden && Position != PwtPosition.Absolute && !Caption && !Legend;
+
+	/// <summary>Whether the box is its parent's caption or legend: shown and not absolute.</summary>
+	public bool Heads => !Hidden && Position != PwtPosition.Absolute && (Caption || Legend);
 
 	public double X { get; set; }
 
@@ -200,5 +223,23 @@ internal sealed class PwtBox
 
 	public double FrameWidth => PaddingLeft + PaddingRight + BorderLeft + BorderRight;
 
-	public double FrameHeight => PaddingTop + PaddingBottom + BorderTop + BorderBottom;
+	/// <summary>The padding and border above and below the content, with <see cref="TopSpace"/>.</summary>
+	public double FrameHeight => TopSpace + PaddingTop + PaddingBottom + BorderTop + BorderBottom;
+
+	/// <summary>How far under the top of the border box the content box starts.</summary>
+	public double ContentTop => TopSpace + BorderTop + PaddingTop;
+
+	/// <summary>The first child that is the box's caption or legend, or <c>null</c>.</summary>
+	public PwtBox? Head()
+	{
+		for (var i = 0; i < Children.Length; i++)
+		{
+			if (Children[i].Heads)
+			{
+				return Children[i];
+			}
+		}
+
+		return null;
+	}
 }

@@ -157,8 +157,19 @@ internal sealed class MockupCascade
 				node.Style.DisplayNone = true;
 			}
 
+			// A dialog without open is not drawn, and a details without open shows its summary alone, whatever the rules say.
+			if ((element.Tag == "dialog" && !element.Open) || (parent.Tag == "details" && !parent.Element!.Open && i > 0))
+			{
+				node.Style.DisplayNone = true;
+			}
+
 			parent.Children.Add(node);
-			AddChildren(node, element.Children, state);
+
+			// A select's options are what it shows and not boxes.
+			if (element.Tag != "select")
+			{
+				AddChildren(node, element.Children, state);
+			}
 		}
 	}
 

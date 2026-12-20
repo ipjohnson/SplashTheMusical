@@ -167,6 +167,8 @@ internal static class MockupLayoutStep
 		box.Clips = style.OverflowHidden;
 		box.Table = node.Tag == "table";
 		box.RowGroup = node.Tag is "thead" or "tbody" or "tfoot";
+		box.Caption = node.Tag == "caption";
+		box.Legend = node.Tag == "legend";
 		box.FixedLayout = style.FixedLayout;
 		box.ColumnSpan = node.Element?.ColumnSpan ?? 1;
 		box.VerticalAlign = style.VerticalAlign;

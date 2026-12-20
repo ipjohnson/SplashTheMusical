@@ -39,6 +39,11 @@ internal static class MockupPresets
 		img { width: 160px; height: 120px; min-width: 0; min-height: 0 }
 		icon { width: 20px; height: 20px; flex: none }
 		th { font-weight: bold }
+		fieldset { margin: 0 2px; padding: 0.35em 0.75em 0.625em; border: 2px solid var(--border) }
+		legend { padding: 0 2px }
+		caption { text-align: center }
+		summary { padding-left: 1em }
+		progress { width: 160px; height: 16px; min-width: 0; min-height: 0; border-radius: 8px; background: var(--border); color: var(--accent) }
 		""";
 
 	internal const string WireframeText = """
@@ -59,7 +64,7 @@ internal static class MockupPresets
 		.window { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); overflow: hidden }
 		.panel { padding: 12px; gap: 8px; border: 1px solid var(--border); border-radius: var(--radius) }
 		.card { padding: 12px; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius) }
-		.dialog { padding: 16px; gap: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 4px rgba(0, 0, 0, 0.15) }
+		.dialog, dialog { padding: 16px; gap: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 4px rgba(0, 0, 0, 0.15) }
 		.overlay { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0, 0, 0, 0.35); justify-content: center; align-items: center }
 		.toolbar { flex-direction: row; align-items: center; gap: 8px; padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--border) }
 		.sidebar { padding: 12px; gap: 4px; background: var(--surface); border-right: 1px solid var(--border) }
@@ -106,7 +111,7 @@ internal static class MockupPresets
 		.window { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); box-shadow: 0 2px rgba(0, 0, 0, 0.08); overflow: hidden }
 		.panel { padding: 16px; gap: 12px; background: var(--surface); border-radius: var(--radius) }
 		.card { padding: 16px; gap: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 1px rgba(0, 0, 0, 0.08) }
-		.dialog { padding: 24px; gap: 16px; background: var(--bg); border-radius: 12px; box-shadow: 0 8px rgba(0, 0, 0, 0.2) }
+		.dialog, dialog { padding: 24px; gap: 16px; background: var(--bg); border-radius: 12px; box-shadow: 0 8px rgba(0, 0, 0, 0.2) }
 		.overlay { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(15, 20, 30, 0.45); justify-content: center; align-items: center }
 		.toolbar { flex-direction: row; align-items: center; gap: 12px; padding: 12px 16px; background: var(--bg); border-bottom: 1px solid var(--border) }
 		.sidebar { padding: 16px 12px; gap: 4px; background: var(--surface); border-right: 1px solid var(--border) }
