@@ -10,7 +10,8 @@ mermaid.js gives elkjs, as `ElkNode`, `ElkEdge` and `ElkLabel`, and writes elkjs
 the `Mermaid` constructor or registers one in its container before `AddSplashTheMusical`. Without one, `elk` and
 `elk.box` are laid out with STM's own engine DeathRattleDazzle, the layout `dread`, and no warning. The owner decided
 this on 2026-12-17: "I think dread is good enough to be used when layout: elk if the user wants very close to elk they
-can use RRK". DeathRattleDazzle does not reproduce ELK's layouts. The conformance harness sets the internal
+can use RRK". DeathRattleDazzle does not reproduce ELK's layouts, and
+[death-rattle-dazzle-layout.md](death-rattle-dazzle-layout.md) describes it. The conformance harness sets the internal
 `MermaidOptions.DagreForElk`, so it keeps laying out `elk` without an engine with the dagre port, because L3 and L4
 measure STM's ports of mermaid.js against the oracle.
 

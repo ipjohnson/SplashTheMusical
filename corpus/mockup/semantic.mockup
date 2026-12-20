@@ -6,28 +6,41 @@ style: |
   section { flex: 1; gap: 8px }
   article { gap: 4px; padding: 8px; border: 1px solid var(--border) }
   footer { padding: 8px 12px; border-top: 1px solid var(--border) }
+  nav ul { flex-direction: row; gap: 12px; padding-left: 0; list-style: none }
 body:
   - header.toolbar:
       - h3: Release notes
       - .spacer:
-      - nav.row:
-          - a: Docs
-          - a: Issues
+      - nav:
+          - ul:
+              - li:
+                  - a: Docs
+              - li:
+                  - a: Issues
   - main:
       - aside:
           - h6: Versions
-          - label: 0.4.0-alpha
-          - label: 0.3.0-alpha
+          - ul:
+              - li: 0.4.0-alpha
+              - li: 0.3.0-alpha
+          - label: Older versions are on the archive page.
       - section:
           - h4: What is new
           - article:
               - h5: Mockups
               - p: A picture of a screen, written in YAML.
+              - ul:
+                  - li: Semantic tags draw as boxes.
+                  - li: Lists draw their markers.
               - small: Experimental
           - article:
               - h5: layout dread
               - strong: Orthogonal edges for five graph types.
               - em: Self loops have no route yet.
+              - ol:
+                  - li: Flowchart and state
+                  - li: Class and entity relationship
+                  - li: Requirement
               - span: Part of 824.
   - footer:
       - small.muted: Published 17 December

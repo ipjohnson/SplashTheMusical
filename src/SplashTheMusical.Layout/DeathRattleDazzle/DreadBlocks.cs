@@ -11,9 +11,9 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// It is the part of <c>LayeredLayout.Layout</c> in the research code of ipjohnson/SplashTheMusical#824 from the comment
 /// that begins "Each rank is a list of blocks", with the start order: a top list by the key of each block, a band's key
 /// being the least key of its nodes, and a band's list by item key, each with ties broken by the block's number. A band
-/// that moves as one block follows the idea of compound graph layout, such as Sander, "Layout of compound directed
-/// graphs", 1996, and not that paper's method. The research code cites the paper from memory, and the citation should
-/// be checked before it is relied on. The lists and the start order are the research code's own. A band as a block of
+/// moves as one block so a frame can be drawn around its nodes, which is the aim of compound graph layout in Sander,
+/// "Layout of compound directed graphs", Technical Report A/03/96, Universität des Saarlandes, 1996. The blocks, the
+/// lists and the start order are the research code's own, and not taken from that report. A band as a block of
 /// its parent band's list, at every depth, is our own, and gives the research code's lists when no group is nested.
 /// When frames are kept clear, <see cref="DreadGroupOrder"/> gives the bands their keys before the lists are sorted, and
 /// <see cref="DreadSides"/> moves each item to its gap after.

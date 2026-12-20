@@ -42,6 +42,9 @@ internal sealed class MockupNode
 
 	/// <summary>The inline elements among the runs of an element or of a run, each with its computed style.</summary>
 	public List<MockupNode> Inlines { get; } = [];
+
+	/// <summary>The index in <see cref="MockupTexts"/> of an <c>li</c>'s marker, or -1. It is drawn and not laid out.</summary>
+	public int Marker { get; set; } = -1;
 }
 
 /// <summary>

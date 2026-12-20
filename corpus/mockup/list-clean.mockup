@@ -1,0 +1,15 @@
+mockup
+preset: clean
+canvas: { width: 360 }
+style: |
+  :root { padding: 16px; gap: 12px }
+body:
+  - .card:
+      - h4: Before you merge
+      - ul:
+          - li: Run the tests
+          - li: Read the diff once more
+  - ol:
+      - li: Open the pull request
+      - li: Wait for the checks
+      - li.muted: Merge it

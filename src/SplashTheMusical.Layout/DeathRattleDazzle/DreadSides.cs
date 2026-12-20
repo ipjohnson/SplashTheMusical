@@ -12,10 +12,11 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// others, can only cross a band together. This stage is our own. A segment passes a band when its two ends lie on its
 /// two sides, so the passes are a sum over the bands, and the items' sides of one band are a cut: the items on its near
 /// side against those on its far side, where each segment that the cut separates, and that has a reason to keep to one
-/// side, costs one pass. A minimum cut gives the sides of one band at the least cost, as in Greig, Porteous and Seheult,
-/// "Exact maximum a posteriori estimation for binary images", 1989, and the cut is found with the augmenting paths of
-/// Edmonds and Karp, "Theoretical improvements in algorithmic efficiency for network flow problems", 1972. Both
-/// citations are from memory, as the research code's are, and should be checked before they are relied on.
+/// side, costs one pass. A minimum cut gives the sides of one band at the least cost, as a maximum flow gives the exact
+/// best binary image in Greig, Porteous and Seheult, "Exact maximum a posteriori estimation for binary images", Journal
+/// of the Royal Statistical Society Series B 51(2), 1989. The cut is found with the shortest augmenting paths of
+/// Edmonds and Karp, "Theoretical improvements in algorithmic efficiency for network flow problems", Journal of the ACM
+/// 19(2), 1972, each found breadth first.
 /// </para>
 /// <para>
 /// The bands are cut from first to last, and an item on the near side of one band stays on the near side of every band

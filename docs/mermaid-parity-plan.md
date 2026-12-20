@@ -218,6 +218,7 @@ The defaults below were read at `mermaid@12.3.0`. [upstream-map.md](upstream-map
 | Engine | Default for | Approach |
 |---|---|---|
 | `elk` | flowchart, class, state, ER, requirement, agentflow, usecase. The top-level `layout` default is `elk` | STM has no ELK engine of its own since 2026-12-14, when the owner decided to delete its port of ELK and ship 0.3.0-alpha with dagre for these types. A host gives an `IElkLayoutEngine`, such as ReindeerRenderingKernel's from ipjohnson/ReindeerRenderingKernal, and gets ELK's layouts. Without one, `elk` is laid out with STM's own engine DeathRattleDazzle since 2026-12-17. [elk-layout.md](elk-layout.md) describes the seam and the glue. Open decision 8 records the decisions |
+| `dread` | No type by name. It lays out `elk` when the host gives no `IElkLayoutEngine`, and a diagram that sets `layout: dread` gets it | STM's own engine DeathRattleDazzle, from the research of #824, with orthogonal traces. It reproduces no engine of mermaid.js and claims no parity. [death-rattle-dazzle-layout.md](death-rattle-dazzle-layout.md) describes it |
 | `dagre` | No type at default config. A diagram that sets `layout: dagre` gets it, and the `tiny` build falls back to it for `elk` | Port dagre to C#. Geometry parity depends on the same ranking, ordering and coordinate assignment |
 | `swimlane` | swimlane | Port mermaid's own lane layout and orthogonal router |
 | `cose-bilkent` | mindmap | Port with a fixed seed. Parity is topology, not position |

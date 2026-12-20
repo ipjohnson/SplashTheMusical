@@ -182,6 +182,11 @@ internal ref struct MockupRenderer
 			{
 				DrawPart(node, element, x, y);
 			}
+
+			if (node.Marker >= 0)
+			{
+				DrawMarker(node, x, y);
+			}
 		}
 
 		var clipped = style.OverflowHidden && node.Children.Count > 0;
@@ -492,7 +497,7 @@ internal ref struct MockupRenderer
 				MockupTextAlign.Right => x + width,
 				_ => x,
 			};
-			WriteText(run, shortened ?? content, left, y + line.Top + line.Baseline, align, style, color);
+			WriteText(run, shortened ?? content, left, y + line.Top + line.Baseline, align, style.Decoration, color);
 		}
 	}
 
@@ -606,8 +611,22 @@ internal ref struct MockupRenderer
 		}
 	}
 
+	/// <summary>
+	/// An item's marker on its first line, with its end and the space after it at the start of the item's content box,
+	/// in the item's font and colour. It is never underlined, as a browser draws no line under an absolute box's text.
+	/// </summary>
+	private readonly void DrawMarker(MockupNode node, double x, double y)
+	{
+		var run = node.Marker;
+		var box = node.Box;
+		var marker = _texts.Text(run);
+		var width = _texts.Width(run, marker + " ");
+		var top = y + box.BorderTop + box.PaddingTop;
+		WriteText(run, marker, x + box.BorderLeft + box.PaddingLeft - width, top + _texts.Baseline(run), MockupTextAlign.Left, MockupDecoration.None, node.Style.Color);
+	}
+
 	/// <summary>One line of text in the font of <paramref name="run"/>, anchored at <paramref name="x"/> as <paramref name="align"/> says.</summary>
-	private readonly void WriteText(int run, ReadOnlySpan<char> text, double x, double baseline, MockupTextAlign align, MockupStyle style, MockupColor color)
+	private readonly void WriteText(int run, ReadOnlySpan<char> text, double x, double baseline, MockupTextAlign align, MockupDecoration decoration, MockupColor color)
 	{
 		var font = _texts.Font(run);
 		var spacing = _texts.LetterSpacing(run);
@@ -639,9 +658,9 @@ internal ref struct MockupRenderer
 			_svg.WriteAttribute("font-style", "italic");
 		}
 
-		if (style.Decoration != MockupDecoration.None)
+		if (decoration != MockupDecoration.None)
 		{
-			_svg.WriteAttribute("text-decoration", style.Decoration == MockupDecoration.Underline ? "underline" : "line-through");
+			_svg.WriteAttribute("text-decoration", decoration == MockupDecoration.Underline ? "underline" : "line-through");
 		}
 
 		WriteFill("fill", color);
@@ -741,7 +760,7 @@ internal ref struct MockupRenderer
 				var color = TextColor(element, style);
 				for (var i = 0; i < lines.Count && (i == 0 || (i + 1) * lineHeight <= height + 0.01); i++)
 				{
-					WriteText(node.Shown, text.Slice(lines[i].Start, lines[i].Length), Anchor(style, left, width), top + (i * lineHeight) + _texts.Baseline(node.Shown), style.TextAlign, style, color);
+					WriteText(node.Shown, text.Slice(lines[i].Start, lines[i].Length), Anchor(style, left, width), top + (i * lineHeight) + _texts.Baseline(node.Shown), style.TextAlign, style.Decoration, color);
 				}
 
 				break;
@@ -765,7 +784,7 @@ internal ref struct MockupRenderer
 		var run = node.Shown;
 		var text = _texts.Text(run);
 		var shown = Fit(run, 0, text.Length, room);
-		WriteText(run, shown, Anchor(node.Style, left, room), lineTop + _texts.Baseline(run), node.Style.TextAlign, node.Style, TextColor(element, node.Style));
+		WriteText(run, shown, Anchor(node.Style, left, room), lineTop + _texts.Baseline(run), node.Style.TextAlign, node.Style.Decoration, TextColor(element, node.Style));
 	}
 
 	/// <summary>An img's alt in the middle of its box, on its background so that the crossed lines do not run through it.</summary>
@@ -785,7 +804,7 @@ internal ref struct MockupRenderer
 			_svg.EndElement();
 		}
 
-		WriteText(run, shown, left + (width / 2), lineTop + _texts.Baseline(run), MockupTextAlign.Center, style, style.Color);
+		WriteText(run, shown, left + (width / 2), lineTop + _texts.Baseline(run), MockupTextAlign.Center, style.Decoration, style.Color);
 	}
 
 	/// <summary>The two diagonals of an img's box inside its border, in the text's colour.</summary>

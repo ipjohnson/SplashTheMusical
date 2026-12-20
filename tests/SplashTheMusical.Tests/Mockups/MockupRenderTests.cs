@@ -490,8 +490,52 @@ public class MockupRenderTests
 	}
 
 	[VerifyTest]
+	[Row(false)]
+	[Row(true)]
+	public void AnItemDrawsItsMarkerOnItsFirstLineInThePaddingOfItsList(bool attributes)
+	{
+		const string Source = """
+			mockup
+			preset: none
+			canvas: { width: 300 }
+			style: |
+			  ol { padding-left: 30px }
+			  .under { text-decoration: underline }
+			body:
+			  - ol:
+			      - li: One
+			      - li: { text: Hidden, style: "display: none" }
+			      - li.under: Two
+			  - ul:
+			      - li: Dot
+			      - li: { text: Plain, style: "list-style-type: none" }
+			""";
+		var svg = Mockup.Default.RenderSvg(Source, new RenderOptions { Output = attributes ? SvgOutput.Attributes : SvgOutput.Stylesheet });
+		var font = new FontSpec("sans-serif", 16);
+
+		var one = TextElement(svg, "1.");
+		(Attribute(one, "x"), Attribute(one, "y")).Should().Be((Number(30 - TextMeasurer.Default.Measure("1. ", font).Width), Attribute(TextElement(svg, "One"), "y")));
+		var two = TextElement(svg, "2.");
+		Attribute(two, "y").Should().Be(Attribute(TextElement(svg, "Two"), "y"));
+		two.Should().NotContain("text-decoration");
+		TextElement(svg, "Two").Should().Contain("text-decoration=\"underline\"");
+		svg.Should().NotContain(">3.</text>");
+		Attribute(TextElement(svg, "\u2022"), "x").Should().Be(Number(24 - TextMeasurer.Default.Measure("\u2022 ", font).Width));
+		(svg.Split(">\u2022</text>").Length - 1).Should().Be(1);
+	}
+
+	[VerifyTest]
 	public void TheSameSourceGivesTheSameSvg() =>
 		Mockup.Default.RenderSvg(Screen).Should().Be(Mockup.Default.RenderSvg(Screen));
+
+	/// <summary>The value of the attribute <paramref name="name"/> in an element's text.</summary>
+	private static string Attribute(string element, string name)
+	{
+		var start = element.IndexOf($" {name}=\"", StringComparison.Ordinal) + name.Length + 3;
+		return element[start..element.IndexOf('"', start)];
+	}
+
+	private static string Number(double value) => JsNumber.ToString(value);
 
 	/// <summary>The <c>text</c> element whose content is <paramref name="content"/>, from its start to its end.</summary>
 	private static string TextElement(string svg, string content)

@@ -52,6 +52,14 @@ internal enum MockupDecoration
 	LineThrough,
 }
 
+/// <summary>The marker an <c>li</c> draws, its <c>list-style-type</c>.</summary>
+internal enum MockupListStyle
+{
+	Disc,
+	Decimal,
+	None,
+}
+
 /// <summary>
 /// The computed style of one element: the value of every property of the subset. Sides are in CSS's order, top, right,
 /// bottom and left.
@@ -192,6 +200,8 @@ internal sealed class MockupStyle
 	/// <summary>The space in pixels after each character, 0 for <c>normal</c>.</summary>
 	public double LetterSpacing { get; set; }
 
+	public MockupListStyle ListStyle { get; set; }
+
 	/// <summary>The custom properties, which a style shares with its parent's until it sets one.</summary>
 	public Dictionary<string, string> Variables { get; set; } = [];
 
@@ -218,6 +228,7 @@ internal sealed class MockupStyle
 		Uppercase = Uppercase,
 		Decoration = Decoration,
 		LetterSpacing = LetterSpacing,
+		ListStyle = ListStyle,
 		Variables = Variables,
 	};
 }
