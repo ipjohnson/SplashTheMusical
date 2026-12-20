@@ -12,11 +12,11 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// ends lie on the same side of it. The side of an end that lies in the band's list is its variable, the side of an end
 /// inside another band of the list is fixed by the bands' order, and the side of an end outside the list is the side
 /// of the list's band in the list where the two part, which is again a variable or fixed. So each ask is a clause of
-/// two variables, and the whole is 2-satisfiability, which is solved in polynomial time, as in Even, Itai and Shamir,
-/// "On the complexity of timetable and multicommodity flow problems", 1976. The variables are set in order, each to the
-/// side of its key first, and a choice whose consequences contradict one already made is taken back and the other side
-/// set, which for clauses of two variables never needs to go further back. The citation is from memory, as the
-/// research code's are, and should be checked before it is relied on.
+/// two variables, and the whole is 2-satisfiability. The variables are set in order, each to the side of its key first,
+/// and a choice whose consequences contradict one already made is taken back and the other side set, which for clauses
+/// of two variables never needs to go further back. That limited backtracking is from Even, Itai and Shamir, "On the
+/// complexity of timetable and multicommodity flow problems", SIAM Journal on Computing 5(4), 1976, which gives it for
+/// timetables of teachers with two choices and notes at the end of its section 2 that it applies to 2-satisfiability.
 /// </para>
 /// <para>
 /// The consequences of a choice are found by following the clauses, and the steps of one layout stop at

@@ -18,7 +18,7 @@ flowchart LR
 | `layout` | Engine |
 |---|---|
 | `elk`, the default | The `IElkLayoutEngine` the host gives the `Mermaid` constructor or registers before `AddSplashTheMusical`, such as ReindeerRenderingKernel's, which reproduces the layouts of the ELK layered algorithm mermaid.js uses. Without one, `elk` is laid out with STM's own engine DeathRattleDazzle, which draws orthogonal edges and does not reproduce ELK's layouts |
-| `dread` | DeathRattleDazzle, STM's own layered engine |
+| `dread` | DeathRattleDazzle, STM's own engine, which draws every edge as an orthogonal trace with a port of its own and frames every group. It does not reproduce mermaid.js, dagre or ELK. [Its document](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/death-rattle-dazzle-layout.md) says what it draws and what it does not do |
 | `dagre` | A port of dagre-d3-es, the dagre mermaid.js uses |
 | `swimlane`, `cose-bilkent` and the other ELK algorithms, such as `elk.force` | The dagre port, with a warning that STM lays the name out with dagre |
 | a name nobody registers | The dagre port, with the warning mermaid.js logs |
