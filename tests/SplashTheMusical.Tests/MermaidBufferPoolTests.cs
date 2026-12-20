@@ -89,7 +89,7 @@ public class MermaidBufferPoolTests
 		var source = DreadLayoutTests.WithLayout("dread", Flowchart);
 		var first = mermaid.RenderSvg(source);
 		var scratch = pool.Rent();
-		var buffers = NotNull(scratch.Dagre.Engine<DreadLayoutEngine.DreadBuffers>(() => throw new InvalidOperationException("The render kept no engine buffers.")));
+		var buffers = NotNull(scratch.Dagre.Engine(() => throw new InvalidOperationException("The render kept no engine buffers.")) as DreadLayoutEngine.DreadBuffers);
 		var size = buffers.Size;
 		pool.Return(scratch);
 
@@ -98,7 +98,7 @@ public class MermaidBufferPoolTests
 		again.Should().Be(first);
 		var next = pool.Rent();
 		next.Should().BeSameAs(scratch);
-		next.Dagre.Engine<DreadLayoutEngine.DreadBuffers>(() => throw new InvalidOperationException("The render kept no engine buffers.")).Should().BeSameAs(buffers);
+		(next.Dagre.Engine(() => throw new InvalidOperationException("The render kept no engine buffers.")) as DreadLayoutEngine.DreadBuffers).Should().BeSameAs(buffers);
 		buffers.HoldsNoGraph.Should().BeTrue();
 		size.Should().BeGreaterThan(0);
 		buffers.Size.Should().Be(size);
