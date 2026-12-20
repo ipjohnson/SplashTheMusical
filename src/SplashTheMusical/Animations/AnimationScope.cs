@@ -37,6 +37,18 @@ internal sealed record ScopeElement(
 	/// bounding box would cross the rest of the chart. A <c>mark</c> step still rings it.
 	/// </summary>
 	public bool PullOnly { get; init; }
+
+	/// <summary>
+	/// How a message points at an element the source gives no id, such as <c>the button at line 12</c>, or <c>null</c>
+	/// when its <see cref="SourceId"/> is the source's own.
+	/// </summary>
+	public string? Where { get; init; }
+
+	/// <summary>
+	/// The text a step's label takes from the element when its <see cref="Label"/> is blank, such as the first text
+	/// inside a mockup's box, or <c>null</c>.
+	/// </summary>
+	public string? Caption { get; init; }
 }
 
 /// <summary>
@@ -142,6 +154,13 @@ internal sealed class AnimationScope
 
 	/// <summary>Whether the diagram is a sequence diagram, whose natural order is its messages in source order.</summary>
 	public bool Sequence { get; private init; }
+
+	/// <summary>
+	/// Whether the diagram is a screen of boxes inside boxes, a mockup: a plain name is an element's id or its text, a
+	/// <c>tour</c> focuses each box of the canvas in turn, a <c>show</c> or a <c>hide</c> takes what its box holds, and a
+	/// step without a duration takes the time to read what it lights.
+	/// </summary>
+	public bool Screen { get; private init; }
 
 	/// <summary>Whether the diagram is a state diagram, whose links are transitions that <c>run</c> and <c>try</c> follow.</summary>
 	public bool StateMachine { get; private init; }
@@ -644,6 +663,27 @@ internal sealed class AnimationScope
 	}
 
 	/// <summary>
+	/// The scope of a screen, a mockup: its elements in document order, each a node named by its id or its text, and
+	/// <paramref name="branches"/>, the elements inside each box, which a focus lights with it.
+	/// </summary>
+	public static AnimationScope Boxes(string typeName, IEnumerable<ScopeElement> elements, IReadOnlyDictionary<string, IReadOnlyList<ScopeBranch>> branches)
+	{
+		var scope = new AnimationScope(typeName)
+		{
+			Screen = true,
+			_words = new ScopeWords("element", "link", "element"),
+			_hint = "write an element's id, its text or class:<name>",
+			Branches = branches,
+		};
+		foreach (var element in elements)
+		{
+			scope.Add(element);
+		}
+
+		return scope;
+	}
+
+	/// <summary>
 	/// The scope of a diagram whose nodes land one after another, such as a git graph's commits: its nodes in the order
 	/// they land, each <c>commit:&lt;n&gt;</c> from 1, its groups and its links, and the members of each group.
 	/// </summary>
@@ -773,7 +813,9 @@ internal sealed class AnimationScope
 			}
 
 			suggestion = Suggestions.Closest(name, ClassNames) is { } closest ? "class:" + closest : null;
-			return $"no element of the {TypeName} has the class '{name}': write class: and a class that classDef or ::: gives";
+			return Screen
+				? $"no element of the {TypeName} has the class '{name}': write class: and a class an element's key gives, such as button.primary"
+				: $"no element of the {TypeName} has the class '{name}': write class: and a class that classDef or ::: gives";
 		}
 
 		if (target.StartsWith("msg:", StringComparison.Ordinal))
@@ -1447,12 +1489,34 @@ internal sealed class AnimationScope
 	private List<ScopeElement> Links(ScopeElement from, ScopeElement to) =>
 		_elements.FindAll(e => IsLink(e) && e.From == from.SourceId && e.To == to.SourceId);
 
-	private string Ambiguous(string name, List<ScopeElement> labelled) =>
-		$"'{name}' is the label of {List(labelled.ConvertAll(NameOf))}: write one of these instead";
+	private string Ambiguous(string name, List<ScopeElement> labelled) => Screen
+		? $"'{name}' is the text of {List(labelled.ConvertAll(Describe))}: give the one you mean an id, such as button#save, and write the id"
+		: $"'{name}' is the label of {List(labelled.ConvertAll(NameOf))}: write one of these instead";
+
+	/// <summary>How a message names an element of a screen: its id in quotes, or where it is when the source gives no id.</summary>
+	public string Describe(ScopeElement element) => element.Where ?? $"'{element.SourceId ?? element.Element.Id}'";
 
 	/// <summary>What the diagram has that a name can name, for a message.</summary>
 	private string Has()
 	{
+		if (Screen)
+		{
+			var names = new List<string>();
+			foreach (var element in _elements)
+			{
+				if (element.Where is null && element.SourceId is { } id)
+				{
+					names.Add(id);
+				}
+				else if (element.Label.Trim() is { Length: > 0 } text)
+				{
+					names.Add(text);
+				}
+			}
+
+			return names.Count == 0 ? $"The {TypeName} has no element with an id or a text" : $"Its ids and texts are {List(names)}";
+		}
+
 		var ends = _elements.FindAll(IsEnd).ConvertAll(e => Display(Key(e)));
 		return ends.Count == 0 ? $"The {TypeName} has no {EndWord}s" : $"Its {EndWord}s are {List(ends)}";
 	}
@@ -1462,7 +1526,16 @@ internal sealed class AnimationScope
 	{
 		get
 		{
-			var names = new List<string>(_bySourceId.Keys);
+			// A screen's ids that the source does not give are no suggestion.
+			var names = new List<string>(_bySourceId.Count);
+			foreach (var (id, element) in _bySourceId)
+			{
+				if (!Screen || element.Where is null)
+				{
+					names.Add(id);
+				}
+			}
+
 			foreach (var element in _elements)
 			{
 				var label = element.Label.Trim();

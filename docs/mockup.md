@@ -8,7 +8,10 @@ A prototype of the first part is built, and the rest is not. `Mockup.Default` re
 `footer`, `article`, `ul`, `ol`, `li`, `label`, `span`, `a`, `strong`, `em`, `small`, `button`, `input`, `select`,
 `textarea`, `img`, `icon`, `hr`, `table`, `tr`, `th` and `td` with flex layout, table layout, positioned boxes, text
 and paint, in the presets `wireframe`, `clean` and `none`, in every look and in both SVG outputs. An element's `in` and
-`RenderOptions.State` are built, and the animation's `state` action is not. A part of this design that is not built
+`RenderOptions.State` are built. Of [Animation](#animation), the targets, the actions `show`, `hide`, `highlight`,
+`focus`, `callout`, `badge`, `mark` and `clear`, the presets `build`, `point` and `tour` of a source's boxes, and the
+time a step takes to read are built, in both outputs. The action `state`, a tour of the states, `walk`, `type` and
+`press` are not. A part of this design that is not built
 yet is a problem with the code `NotBuilt`, so a source never draws without it. Of what decision 26 added, the familiar
 CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids. The
 [approximated properties](#approximated-properties) are built too, with `transform`'s `translate()` and a shadow's
@@ -262,7 +265,8 @@ that module, and a host builds its own the same way.
   core excluded, and `mise run swim-mockup-core` prints what swim refuses there. CI does not run it. The parser takes a
   `MockupParseContext` and the layout step and renderer a `MockupRenderContext`, which `MockupModule` makes from the
   core's contexts. So the unit leaves out `Mockup.cs`, `MockupModule.cs`, the contexts and the modules, which name
-  every diagram type. It leaves out `MockupLook.cs` and `MockupSketch.cs` too, which read the look and draw through
+  every diagram type. It leaves out `MockupAnimation.cs`, which builds the animation's scope from the core's
+  `AnimationScope`, and which the renderer reaches through the interface `IMockupMarks`. It leaves out `MockupLook.cs` and `MockupSketch.cs` too, which read the look and draw through
   roughjs, and which the renderer reaches through `MockupRenderContext.LookVariables` and the interface `IMockupSketch`.
 
 ## The body
@@ -824,7 +828,19 @@ control, its text is its label's text, so `Display name` names the field under t
 element with the class. A name that names nothing, or the text of several elements, is `UnknownTarget`, as on every
 type.
 
-A target is found in the step's state. One that its `in` keeps out of that state is `UnknownTarget`, with the
+A box without an id is named in the manifest by its tag, `@` and its place in the tree from 1, such as `button@2.1`
+for the first child of the canvas's second box. An id is a CSS identifier, so it never holds an `@`. A target can
+name that form too, and a problem's message names such a box by its tag and line instead. A box's own text is its
+text or its runs. A box without one takes the first text inside it as its caption, so a tour's step on a `header`
+reads its heading. A label whose text a control takes keeps it only as its caption, so the text names the control.
+
+**What a box holds.** An animation fades and focuses a box's own drawing: its surface, its part and its text. Each box
+inside it is a layer and a group of its own. A `show` or a `hide` of a box takes each box inside it that no `show` or
+`hide` of the block names itself, so `show: profile` fades the form in with its fields, and a later `show: Save` still
+shows the button in its own step. A focus lights a box with every box inside it.
+
+A target is found in the step's state. Until the action `state` is built, every step is in the default state, the first
+of `states`. One that its `in` keeps out of that state is `UnknownTarget`, with the
 states that draw it in the message. One that a rule hides there is known only at the render, where the host's
 presets are, so its action draws nothing and is a warning with the picture.
 
@@ -833,11 +849,13 @@ presets are, so its action draws nothing and is a warning with the picture.
 | Preset | On a mockup |
 |---|---|
 | `walk` | The screen filled in by a person, as [A walk](#a-walk) gives |
-| `tour` | One step for each state, in the order of `states`, with the state's name as the caption. On a source with one state, one step for each child of the canvas, with a `focus` on it |
-| `build` | Starts empty and shows each child of the canvas in order, then each of their children |
+| `tour` | One step for each state, in the order of `states`, with the state's name as the caption. On a source with one state, one step for each child of the canvas, with a `focus` on it. With `only`, one step for each box it names, in document order |
+| `build` | Starts empty and shows each child of the canvas in order, then each of their children in order, each with what it holds |
 | `point` | A standing highlight on what `only` names |
-| `auto` | `walk` when the walk would type at least one value, and otherwise `tour` |
+| `auto` | `walk` when the walk would type at least one value, and otherwise `tour`. Until `walk` is built, `tour` |
 | `flow` | `OptionNotApplicable` |
+
+`walk` is `OptionNotApplicable` until it is built. A step action outside the list above is `PropertyNotApplicable`.
 
 **A step's label** is its `label`, and otherwise its state's name, and otherwise the label of its action, such as
 "Type Alex Morgan in Display name" and "Press Save changes", and otherwise its first target's text.

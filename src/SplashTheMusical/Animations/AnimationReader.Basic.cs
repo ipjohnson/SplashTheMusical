@@ -53,6 +53,20 @@ internal sealed partial class AnimationReader
 	private static string[] BuildMoveKeys() => ["cards", "to"];
 	private static readonly string[] SetActionKeys = BuildSetActionKeys();
 	private static string[] BuildSetActionKeys() => ["bar", "value"];
+	/// <summary>The time a screen's step takes to read for each word of its targets' text, about 240 words a minute.</summary>
+	private static readonly TimeSpan ReadingPerWord = TimeSpan.FromSeconds(0.25);
+
+	/// <summary>The least time a screen's step takes to read, so a highlight holds long enough to see.</summary>
+	private static readonly TimeSpan ReadingLeast = TimeSpan.FromSeconds(1.2);
+
+	/// <summary>The most time a screen's step takes to read.</summary>
+	private static readonly TimeSpan ReadingMost = TimeSpan.FromSeconds(5);
+
+	/// <summary>The actions a screen's step takes, as docs/mockup.md lists them.</summary>
+	private static readonly ActionKind[] ScreenActions = BuildScreenActions();
+	private static ActionKind[] BuildScreenActions() =>
+		[ActionKind.Show, ActionKind.Hide, ActionKind.Highlight, ActionKind.Focus, ActionKind.Callout, ActionKind.Badge, ActionKind.Mark, ActionKind.Clear];
+
 	private const string ActionList = "show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, ping, stream, draw, erase, run, try, play, note, sweep, move, expand, set or trace";
 
 	/// <summary>How much longer than a step a <c>speed: slow</c> message takes.</summary>
@@ -345,6 +359,15 @@ internal sealed partial class AnimationReader
 		}
 
 		options ??= [];
+		if (_scope.Screen && name is "walk" or "flow")
+		{
+			var message = name == "walk"
+				? $"walk on a {_scope.TypeName} fills its form in, which is not built yet: write tour, build or point"
+				: $"flow runs along links, and a {_scope.TypeName} has none: write tour, build or point";
+			Report(AnimationProblemCode.OptionNotApplicable, node, message);
+			return new Expansion([], [], TimeSpan.Zero);
+		}
+
 		if (name == "auto")
 		{
 			// A point that comes here has nothing to pick, and the problems of a preset auto does not play are not the block's.
@@ -369,7 +392,9 @@ internal sealed partial class AnimationReader
 			Report(
 				AnimationProblemCode.OptionNotApplicable,
 				node,
-				$"the {_scope.TypeName} has nothing for the preset 'point' to pick, so it animates nothing: name a target with only, such as only: [API], or a route with path, such as path: Client -> API");
+				_scope.Screen
+					? $"the {_scope.TypeName} has nothing for the preset 'point' to pick, so it animates nothing: name the boxes to light with only, such as only: [Save changes]"
+					: $"the {_scope.TypeName} has nothing for the preset 'point' to pick, so it animates nothing: name a target with only, such as only: [API], or a route with path, such as path: Client -> API");
 			return new Expansion([], [], TimeSpan.Zero);
 		}
 
@@ -541,12 +566,13 @@ internal sealed partial class AnimationReader
 			}
 		}
 
-		// A tour's step dims everything but its part and raises the part.
+		// A tour's step dims everything but its part and raises the part. A screen's box is focused alone.
 		void TourStep(List<TargetDraft> part)
 		{
 			if (part.Count > 0)
 			{
-				steps.Add(new StepDraft(node, null, null, [new ActionDraft(ActionKind.Focus, node, part, new StateDraft()), new ActionDraft(ActionKind.Highlight, node, part)]));
+				var focus = new ActionDraft(ActionKind.Focus, node, part, new StateDraft());
+				steps.Add(new StepDraft(node, null, null, _scope.Screen ? [focus] : [focus, new ActionDraft(ActionKind.Highlight, node, part)]));
 			}
 		}
 
@@ -755,6 +781,14 @@ internal sealed partial class AnimationReader
 				foreach (var hop in path.Hops)
 				{
 					TourStep(Hop(hop));
+				}
+
+				break;
+			case "tour" when _scope.Screen && only is not null:
+				// A screen's tour with only focuses each box it names, in document order.
+				foreach (var element in Keeping(_scope.Elements))
+				{
+					TourStep(Targets([element]));
 				}
 
 				break;
@@ -1001,6 +1035,29 @@ internal sealed partial class AnimationReader
 	private List<List<ScopeElement>> TourParts(AnimationOrder order)
 	{
 		var parts = new List<List<ScopeElement>>();
+		if (_scope.Screen)
+		{
+			// Each box of the canvas, which its focus lights with what it holds.
+			var inside = new HashSet<string>(StringComparer.Ordinal);
+			foreach (var branches in _scope.Branches.Values)
+			{
+				foreach (var branch in branches)
+				{
+					inside.Add(branch.Child.Element.Id);
+				}
+			}
+
+			foreach (var element in _scope.Elements)
+			{
+				if (!inside.Contains(element.Element.Id))
+				{
+					parts.Add([element]);
+				}
+			}
+
+			return parts;
+		}
+
 		if (_scope.Board is { } board)
 		{
 			foreach (var column in board.Columns)
@@ -1596,6 +1653,15 @@ internal sealed partial class AnimationReader
 				{
 					acts = true;
 					var kind = (ActionKind)action;
+					if (_scope.Screen && Array.IndexOf(ScreenActions, kind) < 0)
+					{
+						var why = kind is ActionKind.Travel or ActionKind.Flow or ActionKind.Ping or ActionKind.Stream or ActionKind.Draw or ActionKind.Erase or ActionKind.Play or ActionKind.Cut or ActionKind.Cascade or ActionKind.Retry or ActionKind.Trace
+							? $"{key} runs along links, and a {_scope.TypeName} has none"
+							: $"a {_scope.TypeName} does not take {key}";
+						Report(AnimationProblemCode.PropertyNotApplicable, node, $"{why}: write show, hide, highlight, focus, callout, badge, mark or clear", onKey: true);
+						continue;
+					}
+
 					if (kind is ActionKind.Mark or ActionKind.Badge or ActionKind.Count or ActionKind.Fill)
 					{
 						ReadState(kind, key, node, actions);
@@ -3069,6 +3135,124 @@ internal sealed partial class AnimationReader
 	}
 
 	/// <summary>
+	/// The time to read what a screen's step lights: <see cref="ReadingPerWord"/> for each word of its targets' text, and
+	/// of what a focused box holds, between <see cref="ReadingLeast"/> and <see cref="ReadingMost"/>.
+	/// </summary>
+	private TimeSpan Reading(StepDraft step)
+	{
+		var seen = new HashSet<string>(StringComparer.Ordinal);
+		var words = 0;
+		void Read(ScopeElement element)
+		{
+			if (seen.Add(element.Element.Id))
+			{
+				words += Words(element.Label);
+			}
+		}
+
+		foreach (var action in step.Actions)
+		{
+			foreach (var target in action.Targets)
+			{
+				foreach (var element in target.Elements)
+				{
+					Read(element);
+					if (action.Kind == ActionKind.Focus)
+					{
+						foreach (var level in _scope.Levels(element))
+						{
+							level.ForEach(Read);
+						}
+					}
+				}
+			}
+		}
+
+		var time = TimeSpan.FromTicks(ReadingPerWord.Ticks * words);
+		return time < ReadingLeast ? ReadingLeast : time > ReadingMost ? ReadingMost : time;
+
+		static int Words(string text)
+		{
+			var count = 0;
+			var inWord = false;
+			foreach (var c in text)
+			{
+				var letter = !char.IsWhiteSpace(c);
+				count += letter && !inWord ? 1 : 0;
+				inWord = letter;
+			}
+
+			return count;
+		}
+	}
+
+	/// <summary>
+	/// Adds to each <c>show</c> and <c>hide</c> of a screen's <paramref name="steps"/> what its boxes hold, each element
+	/// inside them that no <c>show</c> or <c>hide</c> names itself, so a box fades with its content and a step that shows
+	/// a box's content later still does.
+	/// </summary>
+	private void ShowInside(List<StepDraft> steps)
+	{
+		var named = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var step in steps)
+		{
+			foreach (var action in step.Actions)
+			{
+				if (action.Kind is ActionKind.Show or ActionKind.Hide)
+				{
+					foreach (var target in action.Targets)
+					{
+						foreach (var element in target.Elements)
+						{
+							named.Add(element.Element.Id);
+						}
+					}
+				}
+			}
+		}
+
+		foreach (var step in steps)
+		{
+			foreach (var action in step.Actions)
+			{
+				if (action.Kind is not (ActionKind.Show or ActionKind.Hide))
+				{
+					continue;
+				}
+
+				var inside = new List<ScopeElement>();
+				var taken = new HashSet<string>(StringComparer.Ordinal);
+				foreach (var target in action.Targets)
+				{
+					foreach (var element in target.Elements)
+					{
+						taken.Add(element.Element.Id);
+					}
+				}
+
+				foreach (var target in action.Targets)
+				{
+					foreach (var element in target.Elements)
+					{
+						foreach (var level in _scope.Levels(element, named))
+						{
+							foreach (var held in level)
+							{
+								if (!named.Contains(held.Element.Id) && taken.Add(held.Element.Id))
+								{
+									inside.Add(held);
+								}
+							}
+						}
+					}
+				}
+
+				action.Targets.AddRange(Targets(inside));
+			}
+		}
+	}
+
+	/// <summary>
 	/// The tracks and marks of <paramref name="steps"/>, which follow one another from 0. A step's tracks follow its
 	/// actions in source order, and each action's tracks follow its targets. The opacity, scale and dash of one target
 	/// are one track, at the place of its first action. Each step ends with a mark. The first <paramref name="shared"/>
@@ -3077,15 +3261,21 @@ internal sealed partial class AnimationReader
 	private Expansion Generate(List<StepDraft> steps, int? shared = null)
 	{
 		var stepDuration = _stepDuration ?? TimeSpan.FromSeconds(1);
+		if (_scope.Screen)
+		{
+			ShowInside(steps);
+		}
+
 		var begins = new TimeSpan[steps.Count];
 		var durations = new TimeSpan[steps.Count];
 		var bases = new TimeSpan[steps.Count];
 		var total = TimeSpan.Zero;
 		for (var i = 0; i < steps.Count; i++)
 		{
-			// A step without its own duration takes as long as its slowest message.
-			bases[i] = steps[i].Duration ?? stepDuration;
-			durations[i] = steps[i].Duration ?? Scale(stepDuration, Slowest(steps[i].Actions));
+			// A step without its own duration takes as long as its slowest message, and a screen's the time to read it.
+			var own = steps[i].Duration ?? (_scope.Screen && _stepDuration is null ? Reading(steps[i]) : stepDuration);
+			bases[i] = own;
+			durations[i] = steps[i].Duration ?? Scale(own, Slowest(steps[i].Actions));
 			begins[i] = total;
 			total = Add(total, durations[i]);
 		}
@@ -4384,7 +4574,7 @@ internal sealed partial class AnimationReader
 		var ends = target.Ends;
 		var label = (element.Label.Length == 0 || step.Actions[0].Kind is ActionKind.Cascade or ActionKind.Retry) && ends.From is { } from && ends.To is { } to
 			? $"{NodeLabel(from)} → {NodeLabel(to)}"
-			: element.Label;
+			: string.IsNullOrWhiteSpace(element.Label) ? element.Caption ?? "" : element.Label;
 		return string.IsNullOrWhiteSpace(label) ? StepLabel(number) : label;
 	}
 

@@ -26,6 +26,12 @@ internal sealed class MockupLayout(List<MockupFrame> frames, double canvasWidth,
 
 	public MockupNode Root => Frames[0].Root;
 
+	/// <summary>
+	/// The box of each element of the first frame by its animation id, in the root's coordinates, which an animation's
+	/// callouts and close focus read, or <c>null</c> until one reads it.
+	/// </summary>
+	public Dictionary<string, Rendering.Shapes.ShapeBounds>? Places { get; set; }
+
 	public MockupTexts Texts => Frames[0].Texts;
 }
 
