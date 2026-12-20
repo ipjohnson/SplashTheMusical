@@ -1,5 +1,6 @@
 // Upstream: packages/mermaid/src/diagrams/gantt/ganttRenderer.js
 using System.Globalization;
+using InauguralSwim;
 using SplashTheMusical.Config;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Parsing;

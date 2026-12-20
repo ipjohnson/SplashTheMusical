@@ -1,5 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/radar/renderer.ts
-using SplashTheMusical.Layout.Paths;
+using InauguralSwim;
 using SplashTheMusical.Rendering.Shapes;
 
 namespace SplashTheMusical.Diagrams.Radar;

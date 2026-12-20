@@ -1,4 +1,4 @@
-using SplashTheMusical.Layout.Paths;
+using InauguralSwim;
 
 namespace SplashTheMusical.Layout.Fcose;
 

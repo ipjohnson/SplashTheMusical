@@ -3,6 +3,7 @@
 using System.Globalization;
 using System.Numerics;
 using System.Text;
+using InauguralSwim;
 using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Diagrams.Treemap;

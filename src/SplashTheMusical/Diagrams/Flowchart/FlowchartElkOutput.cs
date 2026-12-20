@@ -2,6 +2,7 @@
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/elk/geometry.ts
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/elk/lineHops.ts
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/common/index.ts
+using InauguralSwim;
 using SplashTheMusical.Config;
 using SplashTheMusical.Layout.Elk;
 using SplashTheMusical.Layout.Markers;

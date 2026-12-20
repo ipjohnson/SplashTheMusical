@@ -189,10 +189,11 @@ THIS SOFTWARE.
 
 ## fdlibm
 
-`src/SplashTheMusical.Layout/Paths/JsMath.cs` ports fdlibm's `acos`, `atan`, `atan2`, `sin`, `cos`, `log`, `pow`,
+`src/SplashTheMusical.Layout` compiles `JsMath` from the source files of the package InauguralSwim.Portable, which
+the InauguralSwim section lists. Its `JsMath.cs` ports fdlibm's `acos`, `atan`, `atan2`, `sin`, `cos`, `log`, `pow`,
 their kernels, `__ieee754_rem_pio2` and `__kernel_rem_pio2` with its tables of 2/pi and pi/2, and
-`JsMathAsinTanLog2.cs` ports `asin`, `tan` with `__kernel_tan`, and FreeBSD msun's `log2` with `k_log1p`, as V8's
-`src/base/ieee754.cc` has them. `src/SplashTheMusical.Layout/Paths/JsMathChromium.cs` calls that `__kernel_rem_pio2`.
+`JsMathAsinTanLog2.cs` ports `asin`, `tan` with `__kernel_tan`, `log10`, and FreeBSD msun's `log2` with `k_log1p`, as
+V8's `src/base/ieee754.cc` has them. Its `JsMathChromium.cs` calls that `__kernel_rem_pio2`.
 
 ```
 Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
@@ -1292,6 +1293,8 @@ builds its command and runs `swim check`, in the way of that repository's `tests
 target and compares the lines with .NET's, following that repository's `tests/rrk/run.sh`. The mains of
 `tools/swim/death-rattle-dazzle` follow its `tests/rrk/main`. `src/SplashTheMusical` compiles the source file of its
 package InauguralSwim.Annotations, the internal attribute classes of `[DotNetOnly]` and the other escape hatches.
+`src/SplashTheMusical.Layout` compiles the source files of its package InauguralSwim.Portable, the internal class
+`JsMath`.
 
 ```
 MIT License

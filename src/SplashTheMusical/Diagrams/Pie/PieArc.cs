@@ -1,6 +1,7 @@
 // Upstream: d3-shape 3.2.1 src/arc.js, src/pie.js
 // Upstream: d3-path 3.1.1 src/path.js
 using System.Text;
+using InauguralSwim;
 using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Diagrams.Pie;

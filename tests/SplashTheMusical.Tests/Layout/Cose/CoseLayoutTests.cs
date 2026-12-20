@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.Globalization;
 using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Cose;
-using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Tests.Layout.Cose;
 
