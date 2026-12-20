@@ -1,5 +1,5 @@
 // Upstream: d3-scale 4.0.3 src/linear.js, src/continuous.js, src/band.js and d3-array 3.2.5 src/ticks.js
-using SplashTheMusical.Layout.Paths;
+using InauguralSwim;
 
 namespace SplashTheMusical.Diagrams.XyChart;
 

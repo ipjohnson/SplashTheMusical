@@ -1,5 +1,6 @@
 // Upstream: packages/mermaid/src/diagrams/sankey/sankeyRenderer.ts
 using System.Text;
+using InauguralSwim;
 using SplashTheMusical.Config;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Layout.Sankey;

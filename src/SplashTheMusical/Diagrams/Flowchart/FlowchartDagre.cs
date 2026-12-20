@@ -2,6 +2,7 @@
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/dagre/mermaid-graphlib.js
 using System.Runtime.InteropServices;
 using System.Text;
+using InauguralSwim;
 using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Layout.Markers;

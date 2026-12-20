@@ -1,4 +1,4 @@
-using SplashTheMusical.Layout.Paths;
+using InauguralSwim;
 using static SplashTheMusical.Layout.Swimlane.SwimlaneGeometry;
 
 namespace SplashTheMusical.Layout.Swimlane;

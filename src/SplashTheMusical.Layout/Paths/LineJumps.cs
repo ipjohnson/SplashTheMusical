@@ -1,6 +1,7 @@
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/lineJump.ts
 using System.Runtime.InteropServices;
 using System.Text;
+using InauguralSwim;
 using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Layout.Markers;
 

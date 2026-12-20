@@ -1,4 +1,3 @@
-using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Tests.Layout.Paths;
 

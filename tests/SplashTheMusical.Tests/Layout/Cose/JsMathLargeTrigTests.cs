@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Numerics;
-using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Tests.Layout.Cose;
 
