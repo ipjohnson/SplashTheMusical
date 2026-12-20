@@ -4,15 +4,16 @@ Dec 16, 2026 · with facts from the code at `c8117380`. This is a design. It out
 the renderer and the rollout each get a design of their own.
 
 A prototype of the first part is built, and the rest is not. `Mockup.Default` reads `body`, `style`, `preset`,
-`canvas` and `states`, and draws the tags `div`, `p`, `h1` to `h6`, `button`, `input`, `select`, `textarea`, `img`,
-`icon`, `hr`, `table`, `tr`, `th`, `td`, `header`, `nav`, `main`, `section`, `aside`, `footer`, `article`, `label`,
-`span`, `a`, `strong`, `em` and `small` with flex layout, table layout, positioned boxes, text and paint, in the
-presets `wireframe`, `clean` and `none`, in every look and in both SVG outputs. An element's `in` and
+`canvas` and `states`, and draws the tags `div`, `p`, `h1` to `h6`, `header`, `nav`, `main`, `section`, `aside`,
+`footer`, `article`, `ul`, `ol`, `li`, `label`, `span`, `a`, `strong`, `em`, `small`, `button`, `input`, `select`,
+`textarea`, `img`, `icon`, `hr`, `table`, `tr`, `th` and `td` with flex layout, table layout, positioned boxes, text
+and paint, in the presets `wireframe`, `clean` and `none`, in every look and in both SVG outputs. An element's `in` and
 `RenderOptions.State` are built, and the animation's `state` action is not. A part of this design that is not built
 yet is a problem with the code `NotBuilt`, so a source never draws without it. Of what decision 26 added, the familiar
-CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids. `ul`,
-`ol`, `li`, `code`, the approximated properties and runs of text are not built, and the code still refuses them with
-the problems it gave before. The warnings and limits of [Problems](#problems) are built, apart from `Approximated`. `stm render` reads a file named `.mockup`. `Mermaid.Write` writes a mockup back in
+CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids.
+`code`, the approximated properties and runs of text are not built, and the code still refuses them with the problems
+it gave before. The warnings and limits of [Problems](#problems) are built, apart from `Approximated`. `stm render`
+reads a file named `.mockup`. `Mermaid.Write` writes a mockup back in
 [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints. The type is marked
 experimental, and its syntax and API may change.
 
@@ -330,8 +331,8 @@ HTML's semantic tags are tags here because an agent writes them by habit, as dec
 | `p`, `h1` to `h6` | A box that holds text, as runs or as one scalar | The text, wrapped to the box's width. A heading is bold, at 28, 22, 17, 15, 14 and 12 px from `h1` to `h6` |
 | `header`, `nav`, `main`, `section`, `aside`, `footer`, `article` | A box, as `div` | Nothing of its own |
 | `label`, `span`, `a`, `strong`, `em`, `small`, `code` | A box that holds text or children, as `div`. Inside a line of runs, a run and not a box | Its text in HTML's default style: bold for `strong`, italic for `em`, 12 px for `small`, `--mono` for `code`, and underlined in `--accent` for `a` |
-| `ul`, `ol` | A list, a box as `div` whose children are `li` | Its items, with a left padding of 24 px in which their markers stand |
-| `li` | An item of a list, a box that holds text or children, as `div`. Only in a `ul` or an `ol` | A bullet before its first line, or in an `ol` its number and a full stop, in the padding of its list. `list-style-type` sets the marker |
+| `ul`, `ol` | A list, a box as `div` whose children are `li`. It holds no text | Its items, with a left padding of 24 px in which their markers stand |
+| `li` | An item of a list, a box that holds text or children, as `div`. Only in a `ul` or an `ol` | A bullet before its first line, or in an `ol` its number and a full stop, in the padding of its list. `list-style-type` sets the marker. The marker and a space after it end at the top left of the item's content box, in the item's font and colour and never underlined. An item that is not displayed takes no number |
 | `button` | A box that holds text or children | The preset's button |
 | `input`, `select`, `textarea` | A control. It holds neither | The preset's field, check box, radio or select, with its `value` or `placeholder` |
 | `img` | A placeholder. It holds neither | A box with crossed lines and its `alt`. STM never fetches an image |

@@ -9,11 +9,11 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// <remarks>
 /// <para>
 /// It is the part of <c>LayeredLayout.Layout</c> in the research code of ipjohnson/SplashTheMusical#824 that follows the
-/// ranks, up to the border items. A dummy in every rank an edge passes is from Sugiyama, Tagawa and Toda, "Methods for
-/// visual understanding of hierarchical system structures", 1981. The border items follow the idea of compound graph
-/// layout, such as Sander, "Layout of compound directed graphs", 1996, and not that paper's method. The research code
-/// cites both from memory, and the citations should be checked before they are relied on. Compaction is the research
-/// code's own.
+/// ranks, up to the border items. A dummy in every rank an edge passes is the virtual node of section 3 of Gansner,
+/// Koutsofios, North and Vo, "A technique for drawing directed graphs", IEEE Transactions on Software Engineering 19(3),
+/// 1993, which makes every edge join neighbouring ranks. The border items are the research code's way to keep a group's
+/// frame clear, the aim of Sander, "Layout of compound directed graphs", Technical Report A/03/96, Universität des
+/// Saarlandes, 1996, and are not taken from that report. Compaction is the research code's own.
 /// </para>
 /// <para>
 /// The rest is our own. A dummy lies in the deepest band of its edge's head that spans its rank, below the band that

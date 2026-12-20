@@ -13,11 +13,11 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// siblings, and its parent sits in line with it. The gaps and the pitch are the <see cref="DreadInput"/>'s.
 /// </para>
 /// <para>
-/// The placement follows Reingold and Tilford, "Tidier drawings of trees", 1981, in its contour form: each subtree
-/// keeps the leftmost and rightmost extent of every level, and siblings are pushed apart until no level overlaps. Node
-/// sizes vary, so a contour holds extents and not positions. The ports, the tracks, the labels and the sibling and
-/// parent rules are our own. The citation is from memory, as the research code's are, and should be checked before it
-/// is relied on.
+/// The placement follows Reingold and Tilford, "Tidier drawings of trees", IEEE Transactions on Software Engineering
+/// 7(2), 1981, in its contour form: each subtree keeps the leftmost and rightmost extent of every level, and siblings
+/// are pushed apart until no level overlaps. That paper places binary trees of points, centres a parent over its
+/// children, and sketches the extension to trees of any degree. Node sizes vary here, so a contour holds extents and
+/// not positions, which is our own. The ports, the tracks, the labels and the sibling and parent rules are our own too.
 /// </para>
 /// <para>
 /// The research code recurses and keeps a list per contour. Here the recursions are loops over a stack, and the

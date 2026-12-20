@@ -15,8 +15,9 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// <c>CompareTo</c>, as the research code's comparison does.
 /// </para>
 /// <para>
-/// Introsort is Musser, "Introspective sorting and selection algorithms", 1997. The citation is from memory, as the
-/// research code's are, and should be checked before it is relied on.
+/// Introsort is Musser, "Introspective sorting and selection algorithms", Software: Practice and Experience 27(8), 1997:
+/// median of three quicksort that turns to heap sort past a depth of twice the logarithm, with insertion sort for small
+/// runs. .NET sorts each small run as it reaches it, where Musser leaves them to one pass at the end.
 /// </para>
 /// </remarks>
 internal static class DreadSort

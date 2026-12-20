@@ -8,9 +8,10 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// <remarks>
 /// <para>
 /// It is the start of <c>LayeredLayout.Layout</c> in the research code of ipjohnson/SplashTheMusical#824, which makes a
-/// band of each outermost group alone. Border items are known from compound graph layout, such as Sander, "Layout of
-/// compound directed graphs", 1996. The research code follows the idea and not that paper's method, and cites the paper
-/// from memory, so the citation should be checked before it is relied on.
+/// band of each outermost group alone. A frame drawn around the nodes of each group, on one partition of the whole graph
+/// into layers, is what Sander, "Layout of compound directed graphs", Technical Report A/03/96, Universität des
+/// Saarlandes, 1996, sets out to give, as its abstract says. The border items are the research code's way to keep such a
+/// frame clear, and are not taken from that report.
 /// </para>
 /// <para>
 /// A band at every depth is our own. A nested band is one block of the list of its parent's band in each rank, as an

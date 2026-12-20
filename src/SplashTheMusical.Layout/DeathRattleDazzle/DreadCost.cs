@@ -9,12 +9,13 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// <para>
 /// It is the cost of <c>LayeredLayout.Layout</c> in the research code of ipjohnson/SplashTheMusical#824, and its terms
 /// and weights are the research code's own, but for the charge of <see cref="Foreign"/> for a segment that passes a band
-/// that holds neither end of its edge, which is our own and counts only when frames are kept clear. Counting crossings between neighbouring ranks is the measure of the layered
-/// method of Sugiyama, Tagawa and Toda, "Methods for visual understanding of hierarchical system structures", 1981. A
-/// channel of more than 48 segments is counted as the inversions of its far ends once the segments are ordered by their
-/// near ends, with a binary indexed tree, after Barth, Jünger and Mutzel, "Simple and efficient bilayer cross
-/// counting", 2002. The research code cites both from memory, and the citations should be checked before they are
-/// relied on.
+/// that holds neither end of its edge, which is our own and counts only when frames are kept clear. Lowering the
+/// crossings between neighbouring ranks is the aim of the layered method of Sugiyama, Tagawa and Toda, "Methods for
+/// visual understanding of hierarchical system structures", IEEE Transactions on Systems, Man, and Cybernetics 11(2),
+/// 1981. A channel of more than 48 segments is counted as the inversions of its far ends once the segments are ordered
+/// by their near ends, as Barth, Jünger and Mutzel show in "Simple and efficient bilayer cross counting",
+/// Graph Drawing 2002, LNCS 2528. They count the inversions with an accumulator tree, and this code with a binary
+/// indexed tree, which counts the same.
 /// </para>
 /// <para>
 /// The research code orders a long channel's segments with <c>Array.Sort</c> of a long that packs both ends. Here they

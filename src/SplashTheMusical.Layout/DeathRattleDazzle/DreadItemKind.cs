@@ -2,9 +2,9 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 
 /// <summary>
 /// What an item of a rank is, as <see cref="DreadScratch.ItemKind"/> holds it. The first four kinds are the research code's,
-/// from ipjohnson/SplashTheMusical#824. A dummy is the item an edge gets in a rank it passes, after Sugiyama, Tagawa and
-/// Toda, 1981. A border item is one side of a group's band in a rank, an idea known from compound graph layout such as
-/// Sander, 1996. The research code cites both from memory, and the citations should be checked before they are relied on.
+/// from ipjohnson/SplashTheMusical#824. A dummy is the item an edge gets in a rank it passes, the virtual node of section
+/// 3 of Gansner, Koutsofios, North and Vo, 1993. A border item is one side of a group's band in a rank, the research
+/// code's way to keep a group's frame clear, which <see cref="DreadBands"/> says more of.
 /// </summary>
 internal static class DreadItemKind
 {

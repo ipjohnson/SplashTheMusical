@@ -78,13 +78,20 @@ public class MockupParserTests
 	[Row("h4")]
 	[Row("h5")]
 	[Row("h6")]
+	[Row("ul")]
+	[Row("ol")]
 	public void ASemanticTagIsABox(string tag)
 	{
-		var document = Parse($"mockup\nbody:\n  - {tag}.x: Text\n  - {tag}:\n      - p: Child\n");
+		// A list holds items and no text, and an item is a box as div is.
+		var list = tag is "ul" or "ol";
+		var document = list
+			? Parse($"mockup\nbody:\n  - {tag}.x:\n      - li: Text\n  - {tag}:\n      - li:\n          - p: Child\n")
+			: Parse($"mockup\nbody:\n  - {tag}.x: Text\n  - {tag}:\n      - p: Child\n");
 
 		document.Body[0].Tag.Should().Be(tag);
-		document.Body[0].Text.Should().Be("Text");
-		document.Body[1].Children.Should().HaveCount(1);
+		var (text, parent) = list ? (document.Body[0].Children[0], document.Body[1].Children[0]) : (document.Body[0], document.Body[1]);
+		text.Text.Should().Be("Text");
+		parent.Children.Should().HaveCount(1);
 	}
 
 	[VerifyTest]
@@ -155,7 +162,7 @@ public class MockupParserTests
 	}
 
 	[VerifyTest]
-	[Row("mockup\nbody:\n  - detials: x\n", 3, 5, "UnknownTag", "'detials' is not a tag. The tags are div, p, h1, h2, h3, h4, h5, h6, button, input, select, textarea, img, icon, hr, table, tr, th, td, header, nav, main, section, aside, footer, article, label, span, a, strong, em, small, ul, ol and li.")]
+	[Row("mockup\nbody:\n  - detials: x\n", 3, 5, "UnknownTag", "'detials' is not a tag. The tags are div, p, h1, h2, h3, h4, h5, h6, header, nav, main, section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, button, input, select, textarea, img, icon, hr, table, tr, th and td.")]
 	[Row("mockup\nbody:\n  - p: x\nfoo: 1\n", 4, 1, "UnknownKey", "'foo' is not a key of a mockup. The keys are body, style, preset, canvas, states, data, components and use.")]
 	[Row("mockup\nbody:\n  - p: { bold: yes }\n", 3, 10, "UnknownAttribute", null)]
 	[Row("mockup\nbody:\n  - p#a: x\n  - p#a: y\n", 4, 6, "DuplicateId", "The id 'a' is used twice. An id names one element, so use a class for several.")]
@@ -185,7 +192,11 @@ public class MockupParserTests
 	[Row("mockup\nbody:\n  - icon:\n", 3, 5, "InvalidElement", "An icon needs its name, such as '- icon: search' or '- icon: { name: search }'.")]
 	[Row("mockup\nbody:\n  - icon: { class: big }\n", 3, 5, "InvalidElement", null)]
 	[Row("mockup\nstyle: |\n  input[type=email] { color: red }\nbody:\n  - p: x\n", 3, 3, "UnknownSelector", "'[type=email]' is not supported. An attribute selector is [type=text], [type=checkbox], [type=radio] or [checked].")]
-	[Row("mockup\nbody:\n  - li: x\n", 3, 5, "NotBuilt", "The tag 'li' is not built yet. This version draws div, p, h1, h2, h3, h4, h5, h6, button, input, select, textarea, img, icon, hr, table, tr, th, td, header, nav, main, section, aside, footer, article, label, span, a, strong, em and small.")]
+	[Row("mockup\nbody:\n  - li: x\n", 3, 5, "InvalidElement", "An 'li' is an item of a list, and its parent is the canvas. Put it under a list, such as '- ul:' with '- li: x' under it.")]
+	[Row("mockup\nbody:\n  - div:\n      - li:\n          - p: x\n", 4, 9, "InvalidElement", "An 'li' is an item of a list, and its parent is 'div'. Put it under a list, such as '- ul:' with '- li: Plan' under it.")]
+	[Row("mockup\nbody:\n  - ol:\n      - p: x\n", 4, 9, "InvalidElement", "A list holds only 'li' items, and 'p' is not one. Put it in an item, such as '- li:' with the 'p' under it.")]
+	[Row("mockup\nbody:\n  - ul: Plans\n", 3, 5, "InvalidElement", "A 'ul' holds no text. Put the text in an item, such as '- li: Plans'.")]
+	[Row("mockup\nstyle: |\n  ul { list-style: square }\nbody:\n  - p: x\n", 3, 8, "InvalidValue", "'list-style: square' is not supported. list-style is disc, decimal or none.")]
 	[Row("mockup\nbody:\n  - PlanCard: x\n", 3, 5, "NotBuilt", "'PlanCard' is a component's name, and components are not built yet.")]
 	[Row("mockup\ncomponents: {}\nbody:\n  - p: x\n", 2, 1, "NotBuilt", null)]
 	[Row("mockup\nstates: [A, B]\nbody:\n  - p: { text: x, in: C }\n", 4, 23, "UnknownState", "'C' is not a state. The states are A and B.")]
