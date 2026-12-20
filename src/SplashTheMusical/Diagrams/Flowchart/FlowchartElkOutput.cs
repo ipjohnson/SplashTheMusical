@@ -1120,7 +1120,7 @@ internal sealed partial class FlowchartElk
 		if (points.Count > 1)
 		{
 			var (last, before) = (points[^1], points[^2]);
-			if (Math.Sqrt(Math.Pow(last.X - before.X, 2) + Math.Pow(last.Y - before.Y, 2)) < 2)
+			if (Math.Sqrt(JsMath.Pow(last.X - before.X, 2) + JsMath.Pow(last.Y - before.Y, 2)) < 2)
 			{
 				points.RemoveAt(points.Count - 1);
 			}

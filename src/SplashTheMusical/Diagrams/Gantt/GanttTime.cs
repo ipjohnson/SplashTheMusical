@@ -383,13 +383,13 @@ internal sealed class GanttTimeInterval
 		var e5 = Math.Sqrt(10);
 		var e2 = Math.Sqrt(2);
 		var step = (stop - start) / Math.Max(0, count);
-		var power = Math.Floor(Math.Log10(step));
-		var error = step / Math.Pow(10, power);
+		var power = Math.Floor(JsMath.Log10(step));
+		var error = step / JsMath.Pow(10, power);
 		var factor = error >= e10 ? 10 : error >= e5 ? 5 : error >= e2 ? 2 : 1;
 		double i1, i2, inc;
 		if (power < 0)
 		{
-			inc = Math.Pow(10, -power) / factor;
+			inc = JsMath.Pow(10, -power) / factor;
 			i1 = JsMath.Round(start * inc);
 			i2 = JsMath.Round(stop * inc);
 			if (i1 / inc < start)
@@ -406,7 +406,7 @@ internal sealed class GanttTimeInterval
 		}
 		else
 		{
-			inc = Math.Pow(10, power) * factor;
+			inc = JsMath.Pow(10, power) * factor;
 			i1 = JsMath.Round(start / inc);
 			i2 = JsMath.Round(stop / inc);
 			if (i1 * inc < start)

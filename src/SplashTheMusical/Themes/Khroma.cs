@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Collections.Frozen;
 using System.Globalization;
+using InauguralSwim;
 
 namespace SplashTheMusical.Themes;
 
@@ -164,7 +165,7 @@ internal static class Khroma
 	private static double ToLinear(double c)
 	{
 		var n = c / 255;
-		return c > .03928 ? Math.Pow((n + .055) / 1.055, 2.4) : n / 12.92;
+		return c > .03928 ? JsMath.Pow((n + .055) / 1.055, 2.4) : n / 12.92;
 	}
 
 	private static double Clamp(Channel channel, double value) => channel switch

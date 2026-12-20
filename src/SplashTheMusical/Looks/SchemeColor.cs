@@ -1,4 +1,5 @@
 using System.Globalization;
+using InauguralSwim;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Themes;
 
@@ -103,6 +104,6 @@ internal readonly record struct SchemeColor(byte R, byte G, byte B)
 	private static double Linear(byte channel)
 	{
 		var c = channel / 255.0;
-		return c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+		return c <= 0.04045 ? c / 12.92 : JsMath.Pow((c + 0.055) / 1.055, 2.4);
 	}
 }
