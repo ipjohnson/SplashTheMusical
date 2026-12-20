@@ -1,4 +1,5 @@
 using System.Globalization;
+using InauguralSwim;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Rendering.Shapes;
 
@@ -21,7 +22,7 @@ internal static class PieAnimation
 	public static PieBisector Bisector(PieAngles angles)
 	{
 		var middle = (angles.StartAngle + angles.EndAngle) / 2;
-		return new PieBisector(Math.Round(Math.Sin(middle), 6), Math.Round(-Math.Cos(middle), 6));
+		return new PieBisector(Math.Round(JsMath.Sin(middle), 6), Math.Round(-JsMath.Cos(middle), 6));
 	}
 
 	/// <summary>The slices the chart draws, in order, each pulling out along its bisector.</summary>

@@ -1660,14 +1660,14 @@ internal sealed class FlowchartDagre
 
 		var center = PointAlong(points, 25 + markerSize);
 		var d = 10 + (markerSize * 0.5);
-		var angle = Math.Atan2(points[0].Y - center.Y, points[0].X - center.X);
+		var angle = JsMath.Atan2(points[0].Y - center.Y, points[0].X - center.X);
 		var turn = position switch
 		{
 			"start_left" => angle + Math.PI,
 			"end_right" => angle - Math.PI,
 			_ => angle,
 		};
-		return new PathPoint((Math.Sin(turn) * d) + ((points[0].X + center.X) / 2), (-Math.Cos(turn) * d) + ((points[0].Y + center.Y) / 2));
+		return new PathPoint((JsMath.Sin(turn) * d) + ((points[0].X + center.X) / 2), (-JsMath.Cos(turn) * d) + ((points[0].Y + center.Y) / 2));
 	}
 
 
@@ -1965,7 +1965,7 @@ internal sealed class FlowchartDagre
 		return points.Count > 0 ? points[^1] : default;
 	}
 
-	private static double Distance(PathPoint a, PathPoint b) => Math.Sqrt(Math.Pow(b.X - a.X, 2) + Math.Pow(b.Y - a.Y, 2));
+	private static double Distance(PathPoint a, PathPoint b) => Math.Sqrt(JsMath.Pow(b.X - a.X, 2) + JsMath.Pow(b.Y - a.Y, 2));
 
 	private static double Round5(double value) => JsRound(value * 100000) / 100000;
 

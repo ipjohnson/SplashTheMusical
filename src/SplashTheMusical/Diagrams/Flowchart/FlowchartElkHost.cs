@@ -1,3 +1,4 @@
+using InauguralSwim;
 using SplashTheMusical.Layout.Elk;
 using SplashTheMusical.Layout.Markers;
 using SplashTheMusical.Parsing;
@@ -193,7 +194,7 @@ internal sealed partial class FlowchartElk
 		for (var i = 0; i < points.Length; i++)
 		{
 			var angle = 2 * Math.PI * i / points.Length;
-			var point = geometry.IntersectFrom(new ShapePoint(0, 0), new ShapePoint(reach * Math.Cos(angle), reach * Math.Sin(angle)));
+			var point = geometry.IntersectFrom(new ShapePoint(0, 0), new ShapePoint(reach * JsMath.Cos(angle), reach * JsMath.Sin(angle)));
 			if (!double.IsFinite(point.X) || !double.IsFinite(point.Y))
 			{
 				return null;

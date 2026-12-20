@@ -1,4 +1,5 @@
 using System.Globalization;
+using InauguralSwim;
 using SplashTheMusical.Layout.Rough;
 
 namespace SplashTheMusical.Rendering.Shapes;
@@ -120,8 +121,8 @@ internal static class PathBounds
 		}
 
 		var phi = rotation * Math.PI / 180;
-		var cos = Math.Cos(phi);
-		var sin = Math.Sin(phi);
+		var cos = JsMath.Cos(phi);
+		var sin = JsMath.Sin(phi);
 		var dx = (x1 - x2) / 2;
 		var dy = (y1 - y2) / 2;
 		var x1p = cos * dx + sin * dy;
@@ -140,8 +141,8 @@ internal static class PathBounds
 		var cyp = -coefficient * ry * x1p / rx;
 		var cx = cos * cxp - sin * cyp + (x1 + x2) / 2;
 		var cy = sin * cxp + cos * cyp + (y1 + y2) / 2;
-		var start = Math.Atan2((y1p - cyp) / ry, (x1p - cxp) / rx);
-		var end = Math.Atan2((-y1p - cyp) / ry, (-x1p - cxp) / rx);
+		var start = JsMath.Atan2((y1p - cyp) / ry, (x1p - cxp) / rx);
+		var end = JsMath.Atan2((-y1p - cyp) / ry, (-x1p - cxp) / rx);
 		var delta = end - start;
 		if (sweep && delta < 0)
 		{
@@ -155,8 +156,8 @@ internal static class PathBounds
 		// The angles where dx/dt and dy/dt of the rotated ellipse are 0, each with its opposite.
 		Span<double> extremes =
 		[
-			Math.Atan2(-ry * sin, rx * cos),
-			Math.Atan2(ry * cos, rx * sin),
+			JsMath.Atan2(-ry * sin, rx * cos),
+			JsMath.Atan2(ry * cos, rx * sin),
 		];
 		foreach (var extreme in extremes)
 		{
@@ -166,8 +167,8 @@ internal static class PathBounds
 				var along = delta >= 0 ? Wrap(angle - start) : Wrap(start - angle);
 				if (along <= Math.Abs(delta))
 				{
-					var px = cx + rx * cos * Math.Cos(angle) - ry * sin * Math.Sin(angle);
-					var py = cy + rx * sin * Math.Cos(angle) + ry * cos * Math.Sin(angle);
+					var px = cx + rx * cos * JsMath.Cos(angle) - ry * sin * JsMath.Sin(angle);
+					var py = cy + rx * sin * JsMath.Cos(angle) + ry * cos * JsMath.Sin(angle);
 					bounds = bounds.Add(px, py);
 				}
 			}

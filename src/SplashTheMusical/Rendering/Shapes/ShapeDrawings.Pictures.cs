@@ -1,3 +1,5 @@
+using InauguralSwim;
+
 namespace SplashTheMusical.Rendering.Shapes;
 
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/{curlyBraceLeft,curlyBraceRight,curlyBraces,
@@ -211,13 +213,13 @@ internal static partial class ShapeDrawings
 		for (var i = 0; i <= segments; i++)
 		{
 			var theta = Math.PI - i * Math.PI / segments;
-			outline.Add(new ShapePoint(w / 2 * Math.Cos(theta), topY - rimRy * Math.Sin(theta)));
+			outline.Add(new ShapePoint(w / 2 * JsMath.Cos(theta), topY - rimRy * JsMath.Sin(theta)));
 		}
 
 		for (var i = segments; i >= 0; i--)
 		{
 			var theta = Math.PI - i * Math.PI / segments;
-			outline.Add(new ShapePoint(bottomW / 2 * Math.Cos(theta), bottomY + rimRy * Math.Sin(theta)));
+			outline.Add(new ShapePoint(bottomW / 2 * JsMath.Cos(theta), bottomY + rimRy * JsMath.Sin(theta)));
 		}
 
 		return Finish(group, label, CenteredLabel(label, 0, bodyCenterY), ShapeIntersect.Polygon(outline));
@@ -279,7 +281,7 @@ internal static partial class ShapeDrawings
 			? Group(LabelContainer, RoughPath(ShapePaths.RoundedRect(-w / 2, bodyTop, w, bodyHeight, bodyRadius)), Circle(0, top + headRadius, headRadius, rough: true))
 			: Group(LabelContainer, Rect(-w / 2, bodyTop, w, bodyHeight, null, bodyRadius), Circle(0, top + headRadius, headRadius));
 		var headCenterY = top + headRadius;
-		var phi = Math.Asin(Math.Min(1, (bodyTop - headCenterY) / headRadius)) * 180 / Math.PI;
+		var phi = JsMath.Asin(Math.Min(1, (bodyTop - headCenterY) / headRadius)) * 180 / Math.PI;
 		List<ShapePoint> outline = [.. ShapePaths.CirclePoints(0, -headCenterY, headRadius, 24, 180 + phi, -phi)];
 		outline.AddRange(ShapePaths.CirclePoints(-(-w / 2 + bodyRadius), -(bodyTop + bodyRadius), bodyRadius, 12, 90, 0));
 		outline.AddRange(ShapePaths.CirclePoints(-(-w / 2 + bodyRadius), -(totalHeight / 2 - bodyRadius), bodyRadius, 12, 360, 270));

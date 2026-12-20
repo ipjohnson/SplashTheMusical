@@ -360,7 +360,7 @@ internal static class WardleyLayoutStep
 			var distance = Math.Sqrt((dx * dx) + (dy * dy));
 			var labelX = midX + (dy / distance * Offset);
 			var labelY = midY + (-dx / distance * Offset);
-			var angle = Math.Atan2(dy, dx) * 180 / Math.PI;
+			var angle = JsMath.Atan2(dy, dx) * 180 / Math.PI;
 			if (angle > 90 || angle < -90)
 			{
 				angle += 180;
@@ -409,8 +409,8 @@ internal static class WardleyLayoutStep
 		if (node.SourceStrategy.GetValueOrDefault() == WardleyStrategy.Market)
 		{
 			var triangleRadius = nodeRadius * 1.2;
-			var across = triangleRadius * Math.Cos(Math.PI / 6);
-			var down = triangleRadius * Math.Sin(Math.PI / 6);
+			var across = triangleRadius * JsMath.Cos(Math.PI / 6);
+			var down = triangleRadius * JsMath.Sin(Math.PI / 6);
 			(double X, double Y) top = (x, y - triangleRadius), left = (x - across, y + down), right = (x + across, y + down);
 			group.Children.Add(new WardleyLine("wardley-market-line", top.X, top.Y, left.X, left.Y, theme.ComponentStroke, 1));
 			group.Children.Add(new WardleyLine("wardley-market-line", left.X, left.Y, right.X, right.Y, theme.ComponentStroke, 1));

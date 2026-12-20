@@ -1,4 +1,5 @@
 using System.Text;
+using InauguralSwim;
 
 namespace SplashTheMusical.Rendering.Shapes;
 
@@ -36,7 +37,7 @@ internal static class ShapePaths
 		{
 			var t = (double)i / steps;
 			var x = x1 + t * deltaX;
-			points.Add(new ShapePoint(x, midY + amplitude * Math.Sin(frequency * (x - x1))));
+			points.Add(new ShapePoint(x, midY + amplitude * JsMath.Sin(frequency * (x - x1))));
 		}
 
 		return points;
@@ -55,8 +56,8 @@ internal static class ShapePaths
 		for (var i = 0; i < count; i++)
 		{
 			var angle = start + i * step;
-			var x = centerX + radius * Math.Cos(angle);
-			var y = centerY + radius * Math.Sin(angle);
+			var x = centerX + radius * JsMath.Cos(angle);
+			var y = centerY + radius * JsMath.Sin(angle);
 			points.Add(negate ? new ShapePoint(-x, -y) : new ShapePoint(x, y));
 		}
 
