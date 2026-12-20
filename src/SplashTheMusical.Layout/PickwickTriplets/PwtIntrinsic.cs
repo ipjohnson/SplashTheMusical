@@ -36,6 +36,11 @@ internal static class PwtIntrinsic
 			return PwtTable.Intrinsic(box, content, max);
 		}
 
+		if (box.Grid)
+		{
+			return PwtGrid.Intrinsic(box, content, max);
+		}
+
 		var inner = 0.0;
 		if (box.Content >= 0)
 		{
@@ -44,7 +49,9 @@ internal static class PwtIntrinsic
 
 		// The items of a row stand side by side, unless the row wraps and is as narrow as it gets.
 		var sums = box.Row && (max || !box.Wrap);
+		var lines = box.InlineLines && !box.Row;
 		var count = 0;
+		var line = 0.0;
 		for (var i = 0; i < box.Children.Length; i++)
 		{
 			var child = box.Children[i];
@@ -54,6 +61,15 @@ internal static class PwtIntrinsic
 			}
 
 			var width = Contribution(child, content, max);
+			if (lines && child.Inline)
+			{
+				// A run of inline items is a line that wraps, as wide as all of them at its widest.
+				line = max ? line + width : Math.Max(line, width);
+				inner = Math.Max(inner, line);
+				continue;
+			}
+
+			line = 0;
 			inner = sums ? inner + width : Math.Max(inner, width);
 			count++;
 		}

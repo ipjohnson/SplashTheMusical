@@ -40,6 +40,31 @@ internal sealed class PwtBox
 	/// <summary>Where a cell's content stands in its row. A browser's own stylesheet gives a cell <c>middle</c>.</summary>
 	public PwtVerticalAlign VerticalAlign { get; set; } = PwtVerticalAlign.Middle;
 
+	/// <summary>
+	/// <c>display: grid</c>, which <see cref="PwtGrid"/> places. <see cref="GridColumnUnits"/> and
+	/// <see cref="GridColumnValues"/> are its column tracks, each a length, a percentage or a number of <c>fr</c>.
+	/// </summary>
+	public bool Grid { get; set; }
+
+	public PwtUnit[] GridColumnUnits { get; set; } = [];
+
+	public double[] GridColumnValues { get; set; } = [];
+
+	/// <summary>How many columns of its grid an item spans, with 0 for every column, as <c>grid-column: 1 / -1</c>.</summary>
+	public int GridColumnSpan { get; set; } = 1;
+
+	/// <summary><c>display: inline-flex</c> or <c>inline-block</c>.</summary>
+	public bool Inline { get; set; }
+
+	/// <summary>
+	/// A column that puts its inline items in lines, as an HTML block does: each run of inline items beside each other
+	/// is a row that wraps, placed at the column's start and not stretched. Without it an inline item is an item as any.
+	/// </summary>
+	public bool InlineLines { get; set; }
+
+	/// <summary>An anonymous row the engine makes for a run of inline items, which no element has.</summary>
+	internal bool Anonymous { get; set; }
+
 	/// <summary><c>overflow: hidden</c>, which lets the box shrink below its content as a flex item.</summary>
 	public bool Clips { get; set; }
 
@@ -108,6 +133,15 @@ internal sealed class PwtBox
 	public double MarginBottom { get; set; }
 
 	public double MarginLeft { get; set; }
+
+	/// <summary>A margin of <c>auto</c>, which takes free space. Its value is 0 until the layout gives it some.</summary>
+	public bool MarginTopAuto { get; set; }
+
+	public bool MarginRightAuto { get; set; }
+
+	public bool MarginBottomAuto { get; set; }
+
+	public bool MarginLeftAuto { get; set; }
 
 	public PwtPosition Position { get; set; }
 

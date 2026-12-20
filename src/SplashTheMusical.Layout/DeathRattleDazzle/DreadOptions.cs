@@ -90,6 +90,9 @@ internal sealed class DreadOptions
 	/// <summary>Whether the slide rules of <see cref="DreadSlides"/> run on the finished routes of the layered path.</summary>
 	public bool Slides { get; set; } = true;
 
+	/// <summary>Reserve room for the caller to bend opposing labelled edges around their labels.</summary>
+	public bool ReservePairSpace { get; set; }
+
 	/// <summary>
 	/// Whether the layered path keeps each trace out of the frame of every group that holds neither of its ends: by
 	/// <see cref="DreadGroupOrder"/> and <see cref="DreadSides"/> before the order search, by the charge of

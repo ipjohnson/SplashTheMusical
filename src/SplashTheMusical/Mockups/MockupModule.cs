@@ -43,14 +43,19 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
-		MockupRenderer.Draw(layout, svg, RenderContext(context));
+		MockupRenderer.Draw(layout, svg, RenderContext(context, sketch: true));
 	}
 
-	/// <summary>The part of the core's context that the type's layout step and renderer read.</summary>
-	internal static MockupRenderContext RenderContext(DiagramRenderContext context) =>
+	/// <summary>
+	/// The part of the core's context that the type's layout step and renderer read. The layout step reads the look's
+	/// custom properties, and the renderer, with <paramref name="sketch"/>, the strokes of the <c>handDrawn</c> look.
+	/// </summary>
+	internal static MockupRenderContext RenderContext(DiagramRenderContext context, bool sketch = false) =>
 		new(context.Checkpoint, context.TextMeasurer, context.SvgId, context.State, context.Config.ThemeVariables)
 		{
 			Icons = context.Icons,
 			Report = context.Report,
+			LookVariables = sketch ? null : MockupLook.Variables(context),
+			Sketch = sketch ? MockupSketch.For(context) : null,
 		};
 }

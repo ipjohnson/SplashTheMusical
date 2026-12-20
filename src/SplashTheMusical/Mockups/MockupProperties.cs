@@ -64,14 +64,15 @@ internal static class MockupProperties
 			: (MockupProblems.InvalidValue, $"'{property}: {value}' is not supported. {expected}");
 	}
 
+	/// <summary>What a grid outside the subset's shape is told to write.</summary>
+	private const string GridForm = "A grid's columns are lengths, percentages and fr, such as 'repeat(3, 1fr)' or '200px 1fr', and an item spans them with 'grid-column: span 2'. Its rows are as tall as their content.";
+
 	private static string Hint(string property) => property switch
 	{
-		"grid-template-columns" or "grid-template-rows" or "grid-area" or "grid-column" or "grid-row" or "grid" =>
-			"A box is a flex container: use display: flex, or a table.",
 		"float" or "clear" => "A box is a flex container: use flex-direction: row and justify-content.",
 		"transition" or "animation" or "transform" => "A mockup moves only through its front matter's animation block.",
 		"border-collapse" or "border-spacing" => "A cell's borders are drawn as written with no space between cells, so a ruled table is a bottom border on each cell, such as 'td { border-bottom: 1px solid #ccc }'.",
-		_ => "The properties are those of docs/mockup.md: flex, size, space, position, paint, text and table.",
+		_ => "The properties are those of docs/mockup.md: flex, grid, size, space, position, paint, text and table.",
 	};
 
 	/// <summary>
@@ -86,8 +87,29 @@ internal static class MockupProperties
 		switch (property)
 		{
 			case "display":
-				expected = one is "flex" or "none" ? null : one == "grid" ? Hint("grid") : "display is flex or none.";
-				style.DisplayNone = one == "none";
+				MockupDisplay? display = one switch
+				{
+					"flex" => MockupDisplay.Flex,
+					"block" => MockupDisplay.Block,
+					"inline-flex" => MockupDisplay.InlineFlex,
+					"inline-block" => MockupDisplay.InlineBlock,
+					"grid" => MockupDisplay.Grid,
+					"none" => MockupDisplay.None,
+					_ => null,
+				};
+				expected = display is null ? "display is flex, block, inline-flex, inline-block, grid or none." : null;
+				style.Display = display ?? style.Display;
+				return true;
+			case "grid-template-columns":
+				expected = SetTracks(style, parts) ? null : GridForm;
+				return true;
+			case "grid-column":
+				expected = SetSpan(style, parts) ? null : GridForm;
+				return true;
+			case "grid-template-rows" or "grid-template-areas" or "grid-template" or "grid" or "grid-area" or "grid-row"
+				or "grid-row-start" or "grid-row-end" or "grid-column-start" or "grid-column-end" or "grid-auto-flow"
+				or "grid-auto-rows" or "grid-auto-columns" or "justify-items" or "justify-self" or "place-items" or "place-self":
+				expected = GridForm;
 				return true;
 			case "position":
 				PwtPosition? position = one switch
@@ -103,7 +125,7 @@ internal static class MockupProperties
 			case "top" or "right" or "bottom" or "left":
 				var offset = MockupLength.Auto;
 				var negative = one.StartsWith('-');
-				expected = one == "auto" || Size(negative ? one[1..] : one, "", out offset) ? null : $"{property} is a length in pixels, a percentage or auto.";
+				expected = one == "auto" || Size(negative ? one[1..] : one, style, "", out offset) ? null : $"{property} is a length, a percentage or auto.";
 				if (negative)
 				{
 					offset = offset with { Value = -offset.Value };
@@ -119,6 +141,7 @@ internal static class MockupProperties
 			case "flex-direction":
 				expected = one is "row" or "column" ? null : "flex-direction is column or row.";
 				style.Row = one == "row";
+				style.DirectionSet = expected is null;
 				return true;
 			case "flex-wrap":
 				expected = one is "wrap" or "nowrap" ? null : "flex-wrap is nowrap or wrap.";
@@ -160,19 +183,19 @@ internal static class MockupProperties
 
 				return true;
 			case "gap":
-				if (parts.Length is 1 or 2 && Pixels(parts[0], out var rowGap) && Pixels(parts[^1], out var columnGap) && rowGap >= 0 && columnGap >= 0)
+				if (parts.Length is 1 or 2 && Pixels(parts[0], style, out var rowGap) && Pixels(parts[^1], style, out var columnGap) && rowGap >= 0 && columnGap >= 0)
 				{
 					style.RowGap = rowGap;
 					style.ColumnGap = columnGap;
 				}
 				else
 				{
-					expected = "gap is one or two lengths in pixels, such as 8px.";
+					expected = "gap is one or two lengths, such as 8px or 1rem.";
 				}
 
 				return true;
 			case "row-gap" or "column-gap":
-				if (Pixels(one, out var gap) && gap >= 0)
+				if (Pixels(one, style, out var gap) && gap >= 0)
 				{
 					if (property == "row-gap")
 					{
@@ -185,7 +208,7 @@ internal static class MockupProperties
 				}
 				else
 				{
-					expected = $"{property} is a length in pixels, such as 8px.";
+					expected = $"{property} is a length, such as 8px or 1rem.";
 				}
 
 				return true;
@@ -211,11 +234,11 @@ internal static class MockupProperties
 
 				return true;
 			case "flex-basis":
-				expected = Size(one, "auto", out var basis) ? null : "flex-basis is a length in pixels, a percentage or auto.";
+				expected = Size(one, style, "auto", out var basis) ? null : "flex-basis is a length, a percentage or auto.";
 				style.Basis = basis;
 				return true;
 			case "width" or "height" or "min-width" or "min-height":
-				expected = Size(one, "auto", out var size) ? null : $"{property} is a length in pixels, a percentage or auto. em, rem, viewport units and calc() are not supported.";
+				expected = Size(one, style, "auto", out var size) ? null : $"{property} is a length, a percentage or auto. Viewport units and calc() are not supported.";
 				switch (property)
 				{
 					case "width":
@@ -234,7 +257,7 @@ internal static class MockupProperties
 
 				return true;
 			case "max-width" or "max-height":
-				expected = Size(one, "none", out var most) ? null : $"{property} is a length in pixels, a percentage or none.";
+				expected = Size(one, style, "none", out var most) ? null : $"{property} is a length, a percentage or none.";
 				if (property == "max-width")
 				{
 					style.MaxWidth = most;
@@ -246,9 +269,11 @@ internal static class MockupProperties
 
 				return true;
 			case "padding" or "margin":
-				expected = Box(parts, property == "margin", property == "padding" ? style.Padding : style.Margin)
+				expected = Box(parts, style, property == "margin")
 					? null
-					: $"{property} is one to four lengths in pixels, such as 8px 12px.";
+					: property == "margin"
+						? "margin is one to four lengths or auto, such as 8px 12px or 0 auto."
+						: "padding is one to four lengths, such as 8px 12px or 1.5rem.";
 				return true;
 			case "overflow":
 				expected = one is "visible" or "hidden" ? null : "overflow is visible or hidden.";
@@ -267,16 +292,16 @@ internal static class MockupProperties
 				style.Opacity = expected is null ? opacity : style.Opacity;
 				return true;
 			case "border-radius":
-				expected = SetRadii(style, parts) ? null : "border-radius is one to four lengths in pixels or percentages, such as 8px or 8px 8px 0 0.";
+				expected = SetRadii(style, parts) ? null : "border-radius is one to four lengths or percentages, such as 8px or 8px 8px 0 0.";
 				return true;
 			case "border-top-left-radius" or "border-top-right-radius" or "border-bottom-right-radius" or "border-bottom-left-radius":
-				if (Size(one, "", out var corner))
+				if (Size(one, style, "", out var corner))
 				{
 					style.Radii[Array.IndexOf(Corners, property)] = corner;
 				}
 				else
 				{
-					expected = $"{property} is a length in pixels or a percentage, such as 8px.";
+					expected = $"{property} is a length or a percentage, such as 8px.";
 				}
 
 				return true;
@@ -295,7 +320,7 @@ internal static class MockupProperties
 				style.FontFamily = expected is null ? family : style.FontFamily;
 				return true;
 			case "font-size":
-				expected = Pixels(one, out var fontSize) && fontSize > 0 ? null : "font-size is a length in pixels, such as 14px.";
+				expected = Pixels(one, style, out var fontSize, true) && fontSize > 0 ? null : "font-size is a length, such as 14px or 1.25em.";
 				style.FontSize = expected is null ? fontSize : style.FontSize;
 				return true;
 			case "font-weight":
@@ -323,14 +348,14 @@ internal static class MockupProperties
 					style.LineHeight = lines;
 					style.LineHeightIsFactor = true;
 				}
-				else if (one != "0" && Pixels(one, out var height) && height > 0)
+				else if (one != "0" && Pixels(one, style, out var height) && height > 0)
 				{
 					style.LineHeight = height;
 					style.LineHeightIsFactor = false;
 				}
 				else
 				{
-					expected = "line-height is normal, a number such as 1.4, or a length in pixels.";
+					expected = "line-height is normal, a number such as 1.4, or a length such as 20px.";
 				}
 
 				return true;
@@ -358,13 +383,13 @@ internal static class MockupProperties
 				{
 					style.LetterSpacing = 0;
 				}
-				else if (Pixels(one, out var spacing))
+				else if (Pixels(one, style, out var spacing))
 				{
 					style.LetterSpacing = spacing;
 				}
 				else
 				{
-					expected = "letter-spacing is normal or a length in pixels, such as 0.5px.";
+					expected = "letter-spacing is normal or a length, such as 0.5px or 0.05em.";
 				}
 
 				return true;
@@ -419,13 +444,22 @@ internal static class MockupProperties
 			return false;
 		}
 
-		if (Pixels(one, out var pixels) && (margin || pixels >= 0))
+		if (margin && one == "auto")
+		{
+			style.Margin[side] = 0;
+			style.MarginAuto[side] = true;
+		}
+		else if (Pixels(one, style, out var pixels) && (margin || pixels >= 0))
 		{
 			(margin ? style.Margin : style.Padding)[side] = pixels;
+			if (margin)
+			{
+				style.MarginAuto[side] = false;
+			}
 		}
 		else
 		{
-			expected = $"{property} is a length in pixels, such as 8px.";
+			expected = margin ? $"{property} is a length or auto, such as 8px." : $"{property} is a length, such as 8px or 1rem.";
 		}
 
 		return true;
@@ -509,10 +543,10 @@ internal static class MockupProperties
 
 	private static string BorderExpected(string property, string part) => part switch
 	{
-		"width" => $"{property} is a length in pixels, such as 1px.",
+		"width" => $"{property} is a length, such as 1px.",
 		"style" => $"{property} is solid, dashed, dotted or none.",
 		"color" => $"{property} is a colour: hex, rgb(), rgba(), a CSS colour name, transparent or currentColor.",
-		_ => $"{property} is a width in pixels, a style of solid, dashed, dotted or none, and a colour, such as 1px solid #ccc.",
+		_ => $"{property} is a width, a style of solid, dashed, dotted or none, and a colour, such as 1px solid #ccc.",
 	};
 
 	private static bool SetBorderPart(MockupStyle style, string part, string value, int first, int last)
@@ -527,7 +561,7 @@ internal static class MockupProperties
 			"dotted" => MockupBorderStyle.Dotted,
 			_ => null,
 		};
-		if (part == "width" ? !(Pixels(value, out width) && width >= 0) : part == "style" ? line is null : !Color(value, out color))
+		if (part == "width" ? !(Pixels(value, style, out width) && width >= 0) : part == "style" ? line is null : !Color(value, out color))
 		{
 			return false;
 		}
@@ -571,7 +605,7 @@ internal static class MockupProperties
 			return true;
 		}
 
-		if (parts.Length == 3 && Number(parts[0], out grow) && grow >= 0 && Number(parts[1], out var shrink) && shrink >= 0 && Size(parts[2], "auto", out var basis))
+		if (parts.Length == 3 && Number(parts[0], out grow) && grow >= 0 && Number(parts[1], out var shrink) && shrink >= 0 && Size(parts[2], style, "auto", out var basis))
 		{
 			(style.Grow, style.Shrink, style.Basis) = (grow, shrink, basis);
 			return true;
@@ -588,7 +622,7 @@ internal static class MockupProperties
 			return true;
 		}
 
-		if (parts.Length != 3 || !Pixels(parts[0], out var x) || !Pixels(parts[1], out var y) || !Color(parts[2], out var color))
+		if (parts.Length != 3 || !Pixels(parts[0], style, out var x) || !Pixels(parts[1], style, out var y) || !Color(parts[2], out var color))
 		{
 			return false;
 		}
@@ -611,7 +645,7 @@ internal static class MockupProperties
 		Span<MockupLength> values = stackalloc MockupLength[4];
 		for (var i = 0; i < parts.Length; i++)
 		{
-			if (!Size(parts[i], "", out values[i]))
+			if (!Size(parts[i], style, "", out values[i]))
 			{
 				return false;
 			}
@@ -624,8 +658,11 @@ internal static class MockupProperties
 		return true;
 	}
 
-	/// <summary>One to four lengths for the four sides, in CSS's order.</summary>
-	private static bool Box(string[] parts, bool negative, double[] sides)
+	/// <summary>
+	/// One to four lengths for the four sides of the padding or the margin, in CSS's order. A margin may be negative
+	/// and <c>auto</c>.
+	/// </summary>
+	private static bool Box(string[] parts, MockupStyle style, bool margin)
 	{
 		if (parts.Length is 0 or > 4)
 		{
@@ -633,23 +670,131 @@ internal static class MockupProperties
 		}
 
 		Span<double> values = stackalloc double[4];
+		Span<bool> autos = stackalloc bool[4];
 		for (var i = 0; i < parts.Length; i++)
 		{
-			if (!Pixels(parts[i], out values[i]) || (!negative && values[i] < 0))
+			autos[i] = margin && parts[i] == "auto";
+			if (!autos[i] && (!Pixels(parts[i], style, out values[i]) || (!margin && values[i] < 0)))
 			{
 				return false;
 			}
 		}
 
-		sides[0] = values[0];
-		sides[1] = parts.Length > 1 ? values[1] : values[0];
-		sides[2] = parts.Length > 2 ? values[2] : values[0];
-		sides[3] = parts.Length > 3 ? values[3] : sides[1];
+		var sides = margin ? style.Margin : style.Padding;
+		for (var side = 0; side < 4; side++)
+		{
+			// A side left out takes the value of the one opposite it, as top does for bottom and right for left.
+			var from = side < parts.Length ? side : side == 3 && parts.Length > 1 ? 1 : side - 2 >= 0 && side - 2 < parts.Length ? side - 2 : 0;
+			sides[side] = values[from];
+			if (margin)
+			{
+				style.MarginAuto[side] = autos[from];
+			}
+		}
+
 		return true;
 	}
 
-	/// <summary>A length in pixels, a percentage, or the keyword that means none of either.</summary>
-	private static bool Size(string text, string keyword, out MockupLength length)
+	/// <summary><c>grid-template-columns</c>: a list of tracks, each a length, a percentage or a number of <c>fr</c>, and <c>repeat(n, tracks)</c> among them.</summary>
+	private static bool SetTracks(MockupStyle style, string[] parts)
+	{
+		if (parts.Length == 1 && parts[0] == "none")
+		{
+			style.GridColumns = [];
+			return true;
+		}
+
+		var tracks = new List<MockupLength>();
+		foreach (var part in parts)
+		{
+			if (part.StartsWith("repeat(", StringComparison.Ordinal) && part.EndsWith(')'))
+			{
+				var inner = part[7..^1];
+				var comma = inner.IndexOf(',', StringComparison.Ordinal);
+				if (comma < 0
+					|| !int.TryParse(inner.AsSpan(0, comma).Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var times)
+					|| times < 1)
+				{
+					return false;
+				}
+
+				var repeated = Split(inner[(comma + 1)..]);
+				if (repeated.Length == 0)
+				{
+					return false;
+				}
+
+				for (var n = 0; n < times; n++)
+				{
+					foreach (var one in repeated)
+					{
+						if (!Track(one, style, out var track))
+						{
+							return false;
+						}
+
+						tracks.Add(track);
+					}
+				}
+			}
+			else if (Track(part, style, out var track))
+			{
+				tracks.Add(track);
+			}
+			else
+			{
+				return false;
+			}
+		}
+
+		if (tracks.Count == 0)
+		{
+			return false;
+		}
+
+		style.GridColumns = [.. tracks];
+		return true;
+	}
+
+	/// <summary>A grid track: a length, a percentage or a number of <c>fr</c>.</summary>
+	private static bool Track(string text, MockupStyle style, out MockupLength track)
+	{
+		if (text.EndsWith("fr", StringComparison.Ordinal) && Number(text.AsSpan()[..^2], out var fraction) && fraction >= 0)
+		{
+			track = new(PwtUnit.Fr, fraction);
+			return true;
+		}
+
+		return Size(text, style, "", out track);
+	}
+
+	/// <summary><c>grid-column</c>: <c>auto</c>, <c>span n</c>, or <c>1 / -1</c> for every column.</summary>
+	private static bool SetSpan(MockupStyle style, string[] parts)
+	{
+		var joined = string.Concat(parts);
+		if (joined == "auto")
+		{
+			style.GridColumnSpan = 1;
+			return true;
+		}
+
+		if (joined == "1/-1")
+		{
+			style.GridColumnSpan = 0;
+			return true;
+		}
+
+		if (parts.Length == 2 && parts[0] == "span" && int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var span) && span >= 1)
+		{
+			style.GridColumnSpan = span;
+			return true;
+		}
+
+		return false;
+	}
+
+	/// <summary>A length, a percentage, or the keyword that means none of either.</summary>
+	private static bool Size(string text, MockupStyle style, string keyword, out MockupLength length)
 	{
 		length = MockupLength.Auto;
 		if (text == keyword && keyword.Length > 0)
@@ -663,7 +808,7 @@ internal static class MockupProperties
 			return true;
 		}
 
-		if (Pixels(text, out var pixels) && pixels >= 0)
+		if (Pixels(text, style, out var pixels) && pixels >= 0)
 		{
 			length = new(PwtUnit.Px, pixels);
 			return true;
@@ -672,11 +817,42 @@ internal static class MockupProperties
 		return false;
 	}
 
-	/// <summary>A length in <c>px</c>, or <c>0</c>.</summary>
-	private static bool Pixels(string text, out double pixels)
+	/// <summary>
+	/// A length in pixels: <c>0</c>, or a number of <c>px</c>, <c>em</c> or <c>rem</c>. An <c>em</c> is the element's
+	/// font size, or with <paramref name="ofParent"/>, for <c>font-size</c> itself, the parent's. A <c>rem</c> is the
+	/// canvas's.
+	/// </summary>
+	private static bool Pixels(string text, MockupStyle style, out double pixels, bool ofParent = false)
 	{
 		pixels = 0;
-		return text == "0" || (text.EndsWith("px", StringComparison.Ordinal) && Number(text.AsSpan()[..^2], out pixels));
+		if (text == "0")
+		{
+			return true;
+		}
+
+		if (text.EndsWith("rem", StringComparison.Ordinal))
+		{
+			if (!Number(text.AsSpan()[..^3], out var rem))
+			{
+				return false;
+			}
+
+			pixels = rem * style.RootFontSize;
+			return true;
+		}
+
+		if (text.EndsWith("em", StringComparison.Ordinal))
+		{
+			if (!Number(text.AsSpan()[..^2], out var em))
+			{
+				return false;
+			}
+
+			pixels = em * (ofParent ? style.ParentFontSize : style.FontSize);
+			return true;
+		}
+
+		return text.EndsWith("px", StringComparison.Ordinal) && Number(text.AsSpan()[..^2], out pixels);
 	}
 
 	private static bool Number(ReadOnlySpan<char> text, out double number) =>

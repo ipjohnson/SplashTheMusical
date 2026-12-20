@@ -6,8 +6,10 @@ namespace SplashTheMusical.Layout.PickwickTriplets;
 /// </summary>
 /// <remarks>
 /// Of <c>align-content</c> it does the default alone, which shares a wrapped container's spare cross size between its
-/// lines. It does not do baselines, <c>order</c>, auto margins or a reversed direction, which the mockup's subset
-/// leaves out.
+/// lines. Auto margins take a line's free space before <c>justify-content</c>, and across a line an item with one is
+/// not stretched, as sections 8.1 and 9.6 have them. It does not do baselines, <c>order</c> or a reversed direction,
+/// which the mockup's subset leaves out. A column with <see cref="PwtBox.InlineLines"/> puts each run of inline items
+/// in an anonymous row that wraps, as an HTML block puts inline boxes in lines.
 /// </remarks>
 internal static class PwtFlex
 {
@@ -39,6 +41,12 @@ internal static class PwtFlex
 			return;
 		}
 
+		if (box.Grid)
+		{
+			PwtGrid.Place(box, width, height, definite, content);
+			return;
+		}
+
 		var innerWidth = Math.Max(0, width - box.FrameWidth);
 		var innerHeight = definite ? Math.Max(0, height - box.FrameHeight) : 0;
 
@@ -66,6 +74,12 @@ internal static class PwtFlex
 			{
 				items[count++] = box.Children[i];
 			}
+		}
+
+		if (box.InlineLines && !box.Row)
+		{
+			items = Lines(items);
+			count = items.Length;
 		}
 
 		var row = box.Row;
@@ -106,7 +120,7 @@ internal static class PwtFlex
 				else if (autoCross[i])
 				{
 					var available = Math.Max(0, innerWidth - item.MarginLeft - item.MarginRight);
-					itemWidth = !wraps && Align(box, item) == PwtAlign.Stretch
+					itemWidth = !wraps && Align(box, item) == PwtAlign.Stretch && !CrossAuto(item, row)
 						? available
 						: Math.Min(PwtIntrinsic.MaxWidth(item, content), Math.Max(PwtIntrinsic.MinWidth(item, content), available));
 				}
@@ -214,7 +228,7 @@ internal static class PwtFlex
 		for (var i = 0; i < count; i++)
 		{
 			var item = items[i];
-			if (autoCross[i] && Align(box, item) == PwtAlign.Stretch)
+			if (autoCross[i] && Align(box, item) == PwtAlign.Stretch && !CrossAuto(item, row))
 			{
 				var stretched = Math.Max(0, lineCross[lineOf[i]] - CrossMargins(item, row));
 				cross[i] = row ? ClampHeight(item, stretched, innerHeight, definite) : ClampWidth(item, stretched, innerWidth);
@@ -265,7 +279,19 @@ internal static class PwtFlex
 			var free = innerMain - used;
 			var offset = 0.0;
 			var between = 0.0;
-			if (box.Justify == PwtJustify.Center)
+			var autos = 0;
+			for (var i = first; i < last; i++)
+			{
+				autos += (MainStartAuto(items[i], row) ? 1 : 0) + (MainEndAuto(items[i], row) ? 1 : 0);
+			}
+
+			// Section 9.5: the auto margins take the free space, so justify-content has none.
+			var perAuto = autos > 0 && free > 0 ? free / autos : 0;
+			if (autos > 0)
+			{
+				offset = 0;
+			}
+			else if (box.Justify == PwtJustify.Center)
 			{
 				offset = free / 2;
 			}
@@ -296,6 +322,14 @@ internal static class PwtFlex
 				var align = Align(box, item);
 				var spare = line - cross[i] - CrossMargins(item, row);
 				var across = lineStart + (align == PwtAlign.Center ? spare / 2 : align == PwtAlign.End ? spare : 0);
+				var crossStart = row ? item.MarginTopAuto : item.MarginLeftAuto;
+				var crossEnd = row ? item.MarginBottomAuto : item.MarginRightAuto;
+				if (crossStart || crossEnd)
+				{
+					across = lineStart + (spare <= 0 ? 0 : crossStart && crossEnd ? spare / 2 : crossStart ? spare : 0);
+				}
+
+				position += MainStartAuto(item, row) ? perAuto : 0;
 				if (row)
 				{
 					item.X = left + position + item.MarginLeft;
@@ -309,13 +343,67 @@ internal static class PwtFlex
 					Place(item, cross[i], target[i], true, content);
 				}
 
-				position += target[i] + MainMargins(item, row) + mainGap + between;
+				position += target[i] + MainMargins(item, row) + mainGap + between + (MainEndAuto(item, row) ? perAuto : 0);
 			}
 
 			lineStart += line + crossGap;
 			first = last;
 		}
+
+		// The items of an anonymous line were placed in it, and their place is from the box.
+		for (var i = 0; i < count; i++)
+		{
+			if (items[i].Anonymous)
+			{
+				var line = items[i];
+				for (var j = 0; j < line.Children.Length; j++)
+				{
+					line.Children[j].X += line.X;
+					line.Children[j].Y += line.Y;
+				}
+			}
+		}
 	}
+
+	/// <summary>
+	/// The items of a column with each run of inline items in an anonymous row that wraps. The row is stretched across
+	/// the column, and its items stand at its start.
+	/// </summary>
+	private static PwtBox[] Lines(PwtBox[] items)
+	{
+		var lines = new List<PwtBox>();
+		var i = 0;
+		while (i < items.Length)
+		{
+			if (!items[i].Inline)
+			{
+				lines.Add(items[i]);
+				i++;
+				continue;
+			}
+
+			var end = i;
+			while (end < items.Length && items[end].Inline)
+			{
+				end++;
+			}
+
+			var run = new PwtBox[end - i];
+			Array.Copy(items, i, run, 0, run.Length);
+			lines.Add(new PwtBox { Anonymous = true, Row = true, Wrap = true, AlignItems = PwtAlign.Start, AlignSelf = PwtAlign.Stretch, Children = run });
+			i = end;
+		}
+
+		return lines.ToArray();
+	}
+
+	/// <summary>Whether an item has an auto margin across its line, which keeps it from being stretched.</summary>
+	private static bool CrossAuto(PwtBox item, bool row) =>
+		row ? item.MarginTopAuto || item.MarginBottomAuto : item.MarginLeftAuto || item.MarginRightAuto;
+
+	private static bool MainStartAuto(PwtBox item, bool row) => row ? item.MarginLeftAuto : item.MarginTopAuto;
+
+	private static bool MainEndAuto(PwtBox item, bool row) => row ? item.MarginRightAuto : item.MarginBottomAuto;
 
 	/// <summary>
 	/// Section 9.7 for the items from <paramref name="start"/> to <paramref name="end"/>, one line: each grows or

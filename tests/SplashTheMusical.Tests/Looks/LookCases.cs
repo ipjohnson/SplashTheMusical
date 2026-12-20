@@ -44,6 +44,7 @@ public static partial class LookCases
 		AddGit(cases);
 		AddRailroad(cases);
 		AddEventModeling(cases);
+		AddMockup(cases);
 		return [.. cases];
 	}
 
@@ -100,4 +101,6 @@ public static partial class LookCases
 	static partial void AddRailroad(List<(string Name, string Source)> cases);
 
 	static partial void AddEventModeling(List<(string Name, string Source)> cases);
+
+	static partial void AddMockup(List<(string Name, string Source)> cases);
 }
