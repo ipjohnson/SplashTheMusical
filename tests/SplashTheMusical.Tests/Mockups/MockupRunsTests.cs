@@ -248,6 +248,17 @@ public class MockupRunsTests
 			"");
 	}
 
+	[VerifyTest]
+	public void TheChildrenOfAParagraphAreWrittenUnderTheKeyChildren()
+	{
+		var document = MockupParserTests.Parse("mockup\nbody:\n  - h2:\n      children:\n        - span: One\n        - icon: search\n");
+		var written = Mockup.Default.Write(document);
+
+		LineAssert.Equal(written.Split('\n'), "mockup", "body:", "  - h2:", "      children:", "        - span: One", "        - icon: search", "");
+		var again = MockupParserTests.Parse(written).Body[0];
+		(again.Runs, again.Children.Count).Should().Be((null, 2));
+	}
+
 	private static string Js(double value) => JsNumber.ToString(value);
 
 	private static MockupLayout Layout(string source)

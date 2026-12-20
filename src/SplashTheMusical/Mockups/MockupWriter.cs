@@ -114,7 +114,8 @@ internal static class MockupWriter
 			return;
 		}
 
-		if (attributes > 0)
+		// The list under a p's or a heading's key is runs, so its children take the key children.
+		if (attributes > 0 || TakesRuns(element.Tag))
 		{
 			WriteAttributes(output, element, document, flow: false, inner);
 			output.Append(inner).Append("children:\n");
@@ -215,7 +216,7 @@ internal static class MockupWriter
 	/// <summary>Whether the parser reads a list written under an element's key as these runs: always for a <c>p</c> and a heading, and else when a run is a text.</summary>
 	private static bool ReadsAsRuns(string tag, List<MockupRun> runs)
 	{
-		if (tag is "p" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6")
+		if (TakesRuns(tag))
 		{
 			return true;
 		}
@@ -230,6 +231,9 @@ internal static class MockupWriter
 
 		return false;
 	}
+
+	/// <summary>Whether the parser reads the list under the tag's key as runs whatever it holds.</summary>
+	private static bool TakesRuns(string tag) => tag is "p" or "h1" or "h2" or "h3" or "h4" or "h5" or "h6";
 
 	/// <summary>
 	/// Runs as a block list at <paramref name="indent"/>, one on each line: a text, or a run's key with its text, its
