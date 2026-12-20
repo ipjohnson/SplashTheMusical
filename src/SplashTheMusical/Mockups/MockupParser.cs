@@ -10,28 +10,122 @@ namespace SplashTheMusical.Mockups;
 /// </summary>
 internal ref struct MockupParser
 {
+	/// <summary>
+	/// The keys of the body the parser reads, each with an example in YAML and what it holds. <see cref="MockupReference"/>
+	/// prints it.
+	/// </summary>
+	internal static readonly (string Key, string Example, string Holds)[] BodyKeyTable = BuildBodyKeyTable();
+
+	private static (string Key, string Example, string Holds)[] BuildBodyKeyTable() =>
+	[
+		("body", "body:\n  - h2: Plans\n  - p.note: No plans yet.", "The element tree, a list. Needed"),
+		("style", "style: |\n  .note { color: var(--muted) }", "CSS text, in a '|' block"),
+		("preset", "preset: clean", $"{MockupProblems.List(MockupPresets.Names, "or")}. {MockupPresets.Default} when left out"),
+		("canvas", "canvas: { width: 480 }", "In px. 800 wide, and as tall as the content, when left out"),
+		("states", "states: [Empty, List]", "The screen's states. The first is the default"),
+	];
+
 	private static readonly string[] BodyKeys = BuildBodyKeys();
 
-	private static string[] BuildBodyKeys() => ["body", "style", "preset", "canvas", "states", "data", "components", "use"];
+	private static string[] BuildBodyKeys()
+	{
+		var keys = new string[BodyKeyTable.Length];
+		for (var i = 0; i < keys.Length; i++)
+		{
+			keys[i] = BodyKeyTable[i].Key;
+		}
 
-	private static readonly string[] Tags = BuildTags();
+		return keys;
+	}
+
+	/// <summary>The tags, in groups that behave alike, with what each group is. <see cref="MockupReference"/> prints it.</summary>
+	internal static readonly (string[] Tags, string Is)[] TagGroups = BuildTagGroups();
 
 	// Each is a box whose look is its rule in MockupPresets.TagsText.
-	private static string[] BuildTags() =>
+	private static (string[] Tags, string Is)[] BuildTagGroups() =>
 	[
-		"div", "p", "h1", "h2", "h3", "h4", "h5", "h6", "header", "nav", "main", "section", "aside", "footer", "article", "ul", "ol", "li",
-		"label", "span", "a", "strong", "em", "small", "button", "input", "select", "textarea", "img", "icon", "hr", "table", "tr", "th", "td",
-		"b", "i", "u", "s", "mark", "kbd", "code", "blockquote", "figure", "figcaption", "form", "thead", "tbody", "tfoot",
-		"fieldset", "legend", "option", "caption", "progress", "details", "summary", "dialog",
+		(["div"], "A box. It holds text or children"),
+		(["p", "h1", "h2", "h3", "h4", "h5", "h6"], "A box of text, wrapped to its width. A heading is bold"),
+		(["header", "nav", "main", "section", "aside", "footer", "article"], "A box, as div"),
+		(["ul", "ol"], "A list. It holds only li, and draws their markers in its left padding"),
+		(["li"], "An item of a list, only in a ul or an ol. It holds text or children"),
+		(["label", "span", "a", "strong", "em", "small"], "A box, as div, in HTML's style: a is a link, strong bold, em italic"),
+		(["button"], "A box that holds text or children, as a row with its content centred"),
+		(["input", "select", "textarea"], "A control. It shows its value or its placeholder, and holds nothing"),
+		(["img"], "A placeholder with crossed lines and its alt. STM never fetches an image"),
+		(["icon"], "An icon by name, in the text's colour, as '- icon: material-symbols:search'"),
+		(["hr"], "A line across its parent"),
+		(["table", "tr", "th", "td"], "A table holds tr, a tr holds th and td, and a cell holds text or children"),
+		(["b", "i", "u", "s", "mark", "kbd", "code"], "A box, as span: b bold, i italic, u underlined, s struck, mark marked, kbd and code --mono"),
+		(["blockquote", "figure"], "A box, as div, with a margin of 1em 40px"),
+		(["figcaption", "form"], "A box, as div. A form submits nothing"),
+		(["thead", "tbody", "tfoot"], "A group of a table's rows. It holds only tr. A thead comes first and a tfoot last"),
+		(["fieldset"], "A box with a border, whose first child may be its legend"),
+		(["legend"], "The title of a fieldset, its first child, drawn on its top border"),
+		(["option"], "A choice of a select, which holds only options. It holds its text alone"),
+		(["caption"], "The title of a table, its first child, drawn above its rows"),
+		(["progress"], "A bar filled to its value over its max, as '- progress: { value: 3, max: 10 }'"),
+		(["details"], "A box whose first child is its summary. It shows the rest when it is open"),
+		(["summary"], "The line a details shows when it is closed, its first child"),
+		(["dialog"], "A box drawn only when it is open"),
+	];
+
+	private static readonly string[] Tags = Flatten(TagGroups);
+
+	/// <summary>
+	/// The attributes the parser reads, each with the tags it is for, which are every tag when none are named, and what it
+	/// is. <see cref="MockupReference"/> prints it.
+	/// </summary>
+	internal static readonly (string Name, string[] On, string Is)[] AttributeTable = BuildAttributeTable();
+
+	private static (string Name, string[] On, string Is)[] BuildAttributeTable() =>
+	[
+		("text", [], "The text, when the element also needs another attribute"),
+		("children", [], "The children, when the element also needs another attribute"),
+		("style", [], "Declarations for this element alone, as \"width: 120px; color: red\""),
+		("class", [], "More classes, separated by spaces"),
+		("in", [], "The states it is drawn in, a name or a list, as 'in: [List, Dialog]'"),
+		("colspan", ["th", "td"], "The number of columns the cell spans"),
+		("value", ["input", "select", "textarea", "progress"], "The text the control shows, or a progress bar's number"),
+		("placeholder", ["input", "select", "textarea"], "The text it shows dimmed when it has no value"),
+		("type", ["input"], MockupProblems.List(MockupElement.InputTypes, "or")),
+		("checked", ["input"], "true or false, on a checkbox or a radio"),
+		("selected", ["option"], "true or false. The option its select shows"),
+		("max", ["progress"], "A number above 0, 1 by default"),
+		("open", ["details", "dialog"], "true or false"),
+		("name", ["icon"], "The icon's name. '- icon: material-symbols:search' gives it too"),
+		("alt", ["img"], "The words the placeholder shows"),
+		("href", ["a"], "Where the link goes. It is kept, and draws nothing"),
 	];
 
 	private static readonly string[] Attributes = BuildAttributes();
 
-	private static string[] BuildAttributes() =>
-	[
-		"text", "children", "style", "class", "in", "each", "if", "slot", "colspan", "value", "placeholder", "type", "checked", "selected", "max", "open",
-		"name", "alt", "href",
-	];
+	private static string[] BuildAttributes()
+	{
+		var names = new string[AttributeTable.Length];
+		for (var i = 0; i < names.Length; i++)
+		{
+			names[i] = AttributeTable[i].Name;
+		}
+
+		return names;
+	}
+
+	/// <summary>The attributes of docs/mockup.md that are not built, which are a problem that says so.</summary>
+	private static readonly string[] NotBuiltAttributes = BuildNotBuiltAttributes();
+
+	private static string[] BuildNotBuiltAttributes() => ["each", "if", "slot"];
+
+	private static string[] Flatten((string[] Tags, string Is)[] groups)
+	{
+		var all = new List<string>();
+		foreach (var (tags, _) in groups)
+		{
+			all.AddRange(tags);
+		}
+
+		return [.. all];
+	}
 
 	/// <summary>The most columns a cell spans, as HTML's <c>colspan</c> has it.</summary>
 	private const int MaxColumnSpan = 1000;
@@ -131,7 +225,7 @@ internal ref struct MockupParser
 					ReadStates(entry, valueSpan, document);
 					break;
 				case "data" or "components" or "use":
-					Fail(MockupProblems.NotBuilt, $"'{key}' is not built yet. This version reads body, style, preset, canvas and states.", keySpan.Line, keySpan.Column);
+					Fail(MockupProblems.NotBuilt, $"'{key}' is not built yet. This version reads {MockupProblems.List(BodyKeys)}.", keySpan.Line, keySpan.Column);
 					break;
 				default:
 					Fail(MockupProblems.UnknownKey, $"'{key}' is not a key of a mockup. The keys are {MockupProblems.List(BodyKeys)}.", keySpan.Line, keySpan.Column);
@@ -717,6 +811,32 @@ internal ref struct MockupParser
 			var value = pair.Value;
 			var keySpan = _spans.Key(attributes, i);
 			var valueSpan = _spans.Value(attributes, i);
+			var row = Array.IndexOf(Attributes, name);
+			if (row < 0)
+			{
+				if (Array.IndexOf(NotBuiltAttributes, name) >= 0)
+				{
+					Fail(MockupProblems.NotBuilt, $"The attribute '{name}' is not built yet. This version reads {MockupProblems.List(Attributes)}.", keySpan.Line, keySpan.Column);
+				}
+				else if (name == "rowspan")
+				{
+					Fail(MockupProblems.UnknownAttribute, "'rowspan' is not supported. A cell spans one row, so write a cell in each row it would span, and leave the ones under the first empty.", keySpan.Line, keySpan.Column);
+				}
+				else
+				{
+					Fail(MockupProblems.UnknownAttribute, $"'{name}' is not an attribute. The attributes are {MockupProblems.List(Attributes)}.", keySpan.Line, keySpan.Column);
+				}
+
+				continue;
+			}
+
+			var owners = AttributeTable[row].On;
+			if (owners.Length > 0 && Array.IndexOf(owners, element.Tag) < 0)
+			{
+				Fail(MockupProblems.InvalidElement, $"'{name}' is an attribute of {MockupProblems.List(owners)}, and not of '{element.Tag}'.", keySpan.Line, keySpan.Column);
+				continue;
+			}
+
 			switch (name)
 			{
 				case "text" or "children" when element.HoldsNothing:
@@ -724,18 +844,6 @@ internal ref struct MockupParser
 					break;
 				case "text" when element.Tag == "select":
 					Fail(MockupProblems.InvalidElement, SelectText, keySpan.Line, keySpan.Column);
-					break;
-				case "value" when element.Tag is not ("input" or "select" or "textarea" or "progress"):
-				case "placeholder" when element.Tag is not ("input" or "select" or "textarea"):
-				case "type" or "checked" when element.Tag != "input":
-				case "selected" when element.Tag != "option":
-				case "max" when element.Tag != "progress":
-				case "open" when element.Tag is not ("details" or "dialog"):
-				case "name" when element.Tag != "icon":
-				case "alt" when element.Tag != "img":
-				case "href" when element.Tag != "a":
-				case "colspan" when element.Tag is not ("th" or "td"):
-					Fail(MockupProblems.InvalidElement, $"'{name}' is an attribute of {AttributeOwners(name)}, and not of '{element.Tag}'.", keySpan.Line, keySpan.Column);
 					break;
 				case "value" when element.Tag == "progress":
 					element.Value = Number(value, name, valueSpan, "A progress bar's 'value' is a number from 0, such as 'value: 0.4'.", above: false);
@@ -798,9 +906,6 @@ internal ref struct MockupParser
 					}
 
 					break;
-				case "rowspan":
-					Fail(MockupProblems.UnknownAttribute, "'rowspan' is not supported. A cell spans one row, so write a cell in each row it would span, and leave the ones under the first empty.", keySpan.Line, keySpan.Column);
-					break;
 				case "text" when value.Kind == MermaidValueKind.Sequence:
 					element.Runs = [];
 					ReadRuns(value, valueSpan, element.Runs);
@@ -841,17 +946,6 @@ internal ref struct MockupParser
 
 							element.Classes.Add(one.ToString());
 						}
-					}
-
-					break;
-				default:
-					if (Array.IndexOf(Attributes, name) >= 0)
-					{
-						Fail(MockupProblems.NotBuilt, $"The attribute '{name}' is not built yet. This version reads text, children, style, class, in, colspan, value, placeholder, type, checked, selected, max, open, name, alt and href.", keySpan.Line, keySpan.Column);
-					}
-					else
-					{
-						Fail(MockupProblems.UnknownAttribute, $"'{name}' is not an attribute. The attributes are {MockupProblems.List(Attributes)}.", keySpan.Line, keySpan.Column);
 					}
 
 					break;
@@ -906,20 +1000,6 @@ internal ref struct MockupParser
 
 		return text;
 	}
-
-	private static string AttributeOwners(string attribute) => attribute switch
-	{
-		"value" => "input, select, textarea and progress",
-		"placeholder" => "input, select and textarea",
-		"type" or "checked" => "input",
-		"selected" => "option",
-		"max" => "progress",
-		"open" => "details and dialog",
-		"name" => "icon",
-		"colspan" => "th and td",
-		"href" => "a",
-		_ => "img",
-	};
 
 	/// <summary>The element a key <c>tag#id.class.class</c> names, with no value yet.</summary>
 	private MockupElement? ReadKey(string key, YamlSpan span, bool inLine = false)

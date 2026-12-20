@@ -14,8 +14,9 @@ CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`
 [approximated properties](#approximated-properties) are built too, with `transform`'s `translate()` and a shadow's
 spread. `code` and runs of text are not built, and the code still refuses them with the problems it gave before. The
 warnings and limits of [Problems](#problems) are built. `stm render` reads a file named `.mockup`. `Mermaid.Write`
-writes a mockup back in [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints. The
-type is marked experimental, and its syntax and API may change.
+writes a mockup back in [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints.
+`stm mockup --reference` and `stm mockup --check` of [What an agent is given](#what-an-agent-is-given) are built, and
+the listing of a library's components is not. The type is marked experimental, and its syntax and API may change.
 
 What is built is held to Chromium. Each case of `corpus/mockup` is laid out by Chromium as an HTML page of the same
 tree and styles, and a test fails when one of STM's boxes is off. [corpus/mockup/README.md](../corpus/mockup/README.md)
@@ -1236,10 +1237,10 @@ Three inputs differ from a render by STM. Each row is to be confirmed by the ada
 A problem has a line, a column, a code and a message that says what to write, as the animation's problems do:
 
 ```text
-plans.mockup:14:7: error: 'float: right' is not supported. A box is a flex container: use flex-direction: row and justify-content.
-plans.mockup:22:9: error: 'detials' is not a tag. The tags are div, p, h1 to h6, header, nav, main, section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, code, button, input, select, textarea, img, icon, hr, table, tr, th and td.
-plans.mockup:9:23: warning: 'box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2)' is drawn without its blur, as 0 4px rgba(0, 0, 0, 0.2).
-plans.mockup:31:11: warning: The text 'Delete version 1' is 148 px wide in a box of 96 px, and is cut. Give its box more room, or the text fewer words.
+plans.mockup:14:7: error UnknownProperty: 'float' is not supported. A box is a flex container: use flex-direction: row and justify-content.
+plans.mockup:22:9: error UnknownTag: 'detials' is not a tag. The tags are div, p, h1 to h6, header, nav, main, section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, code, button, input, select, textarea, img, icon, hr, table, tr, th and td.
+plans.mockup:9:23: warning Approximated: 'box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2)' is drawn without its blur, as 0 4px rgba(0, 0, 0, 0.2).
+plans.mockup:31:11: warning TextCut: The text 'Delete version 1' is 148 px wide in a box of 96 px, and is cut. Give its box more room, or the text fewer words.
 ```
 
 - **Errors** refuse the render: YAML the reader refuses, an unknown key, tag, attribute, selector, property or
@@ -1277,16 +1278,23 @@ An agent has seen Mermaid where it learned to write, and it has not seen this la
 mockup comes from STM, in three forms:
 
 - **A reference of one page.** `stm mockup --reference` prints the tags, the attributes, the selectors, the
-  properties with their values and the preset's classes. It is written from the tables the parser reads, so it
-  cannot allow what the parser refuses. A host puts it in the agent's instructions.
+  properties with their values and the preset's classes, and `Mockup.Reference` is the same text for a host. It is
+  written from the tables the parser reads: `MockupParser.TagGroups`, `AttributeTable` and `BodyKeyTable`,
+  `MockupSelector.Forms`, `MockupProperties.Table`, which refuses every property outside it, and
+  `MockupPresets.ClassGroups`. `MockupReferenceTests` probes the parser with the tags, attributes, selectors,
+  properties and keywords an agent writes by habit, and fails when what the parser takes and what the page prints
+  differ. The page lists only what is built. A host puts it in the agent's instructions.
   It also says what an agent cannot see in a table of properties, which four agents in a trial each asked for:
   the default font size, line height and colour of each tag, the default size of an icon and of a control, what an
   absolutely positioned box is placed against, whether a text wraps and what an ellipsis needs, and one worked
-  example of an icon beside a label. It lists the [approximated properties](#approximated-properties) with what each
-  draws.
+  example of an icon beside a label. `MockupReferenceTests` holds those defaults to the cascade and draws the example
+  with no warning. The page lists the [approximated properties](#approximated-properties) with what each draws.
 - **The project's components.** `stm` lists a library's components and their props, as [Libraries](#libraries)
   gives.
-- **Problems that say what to write.** `stm mockup --check` prints each problem as `stm animate --check` does. An
+- **Problems that say what to write.** `stm mockup --check` prints each problem as `stm animate --check` does, as
+  `<file>:<line>:<column>: <severity> <code>: <message>`, with the warnings of a render of every state after the
+  problems of the parse. It exits with 1 when one is an error, and `--json` prints them as a JSON array of their
+  code, severity, message, line and column. A source past `MaxElements` is the error `LimitExceeded`. An
   agent that writes from habit outside the subset, such as `float: right` or
   `repeat(auto-fill, minmax(200px, 1fr))`, is told the supported form and corrects it in its next turn. The habits
   decision 26 names draw without a correction.

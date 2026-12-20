@@ -82,6 +82,38 @@ internal sealed class MockupSelector
 {
 	private const string Supported = "A selector is a tag, a .class, an #id, [type=...], [checked], :root, :first-child, :last-child, :nth-child(odd), :nth-child(even) or :not(), joined by a space or '>'.";
 
+	/// <summary>The pseudo-classes of a moment a picture does not show, whose selectors match no element.</summary>
+	internal static readonly string[] Moments = BuildMoments();
+
+	private static string[] BuildMoments() => ["hover", "focus", "focus-visible", "active", "visited"];
+
+	/// <summary>The forms of a selector <see cref="TryParse"/> takes, each with an example. <see cref="MockupReference"/> prints it.</summary>
+	internal static readonly (string Form, string Example)[] Forms = BuildForms();
+
+	private static (string Form, string Example)[] BuildForms() =>
+	[
+		("A tag, a .class and an #id, and any compound of them", "td  .card  #main  button.primary"),
+		("A descendant, and a child with '>'", ".board .card  .toolbar > button"),
+		("A list of selectors, separated by commas", ".card, .panel"),
+		(":root, the canvas, which carries the class of the state", ":root.state-empty .note"),
+		(":first-child, :last-child, :nth-child(odd) and :nth-child(even)", "tr:nth-child(even) td"),
+		(":not() of one compound selector", ".item:not(.selected)"),
+		("An input's [type=...], of the types the attribute type takes, and [checked]", "input[type=checkbox][checked]"),
+		($"{MomentList()}: they match nothing", "button:hover"),
+	];
+
+	/// <summary><c>:hover, :focus, :focus-visible, :active and :visited</c>.</summary>
+	private static string MomentList()
+	{
+		var names = new string[Moments.Length];
+		for (var i = 0; i < names.Length; i++)
+		{
+			names[i] = ":" + Moments[i];
+		}
+
+		return MockupProblems.List(names);
+	}
+
 	public List<MockupCompound> Compounds { get; } = [];
 
 	/// <summary>The pseudo-class of a moment, such as <c>hover</c>, of a compound outside <c>:not()</c>, so the selector matches no element.</summary>
@@ -273,7 +305,7 @@ internal sealed class MockupSelector
 				{
 					compound.LastChild = true;
 				}
-				else if (name is "hover" or "focus" or "focus-visible" or "active" or "visited")
+				else if (Array.IndexOf(Moments, name.ToString()) >= 0)
 				{
 					compound.Moment = name.ToString();
 				}

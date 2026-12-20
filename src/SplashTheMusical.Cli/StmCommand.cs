@@ -20,6 +20,8 @@ public static partial class StmCommand
 		       stm animate --expand [input]
 		       stm animate --resolve [input]
 		       stm animate --check [input] [--json]
+		       stm mockup --reference
+		       stm mockup --check [input] [--json]
 		       stm version
 
 		render  parses the diagram and writes its SVG, or its PNG
@@ -32,6 +34,9 @@ public static partial class StmCommand
 		        absolute times and the elements each target names
 		        --check prints each problem of the block as a compiler does, and exits with 1 on an error. --json
 		        prints the problems as a JSON array instead
+		mockup  --reference prints the format of a .mockup file on one page, for an agent's instructions
+		        --check prints each problem of a .mockup file, its render's warnings too, as a compiler does, and
+		        exits with 1 on an error. --json prints the problems as a JSON array instead
 		version prints the STM version and the mermaid.js version it was verified against
 
 		input is a .mmd file or a .mockup file, or stdin when it is missing or -. Output goes to stdout unless -o names a
@@ -95,6 +100,24 @@ public static partial class StmCommand
 				return Animate(animate, stdin, stdout, stderr);
 			}
 			catch (Exception e) when (e is IOException or UnauthorizedAccessException or MermaidResourceLimitException)
+			{
+				stderr.Write($"stm: {e.Message}\n");
+				return 1;
+			}
+		}
+
+		if (command == "mockup")
+		{
+			if (MockupOptions.Parse(args, out var mockupError) is not { } mockup)
+			{
+				return UsageError(stderr, mockupError);
+			}
+
+			try
+			{
+				return MockupCommand(mockup, stdin, stdout, stderr);
+			}
+			catch (Exception e) when (e is IOException or UnauthorizedAccessException)
 			{
 				stderr.Write($"stm: {e.Message}\n");
 				return 1;

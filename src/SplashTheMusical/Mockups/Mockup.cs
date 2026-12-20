@@ -24,4 +24,11 @@ public static class Mockup
 
 	/// <summary>An instance with the default options that reads mockups besides every type <see cref="Mermaid.Default"/> reads.</summary>
 	public static Mermaid Default { get; } = new(modules: [MockupModule.Instance]);
+
+	/// <summary>
+	/// The format on one page, for an agent's instructions: the file, the forms of an element, every tag, attribute,
+	/// selector and property the parser takes with their values, the presets' classes, the defaults, and a worked example.
+	/// It is the text <c>stm mockup --reference</c> prints, with a line break after each line.
+	/// </summary>
+	public static string Reference => MockupReference.Text;
 }
