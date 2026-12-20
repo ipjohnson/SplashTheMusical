@@ -22,4 +22,5 @@ line-height-normal	text lighter than Chromium's on macOS, and italic text drawn 
 row-grow	text lighter than Chromium's on macOS	#888
 sizes	text lighter than Chromium's on macOS	#888
 space	text lighter than Chromium's on macOS	#888
+table-groups	bold header and footer text lighter than Chromium's on macOS	#888
 text-breaks	text lighter than Chromium's on macOS	#888

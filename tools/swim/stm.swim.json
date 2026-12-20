@@ -7,7 +7,8 @@
     {
       "name": "splashthemusical",
       "uses": ["layout"],
-      "folders": ["../../src/SplashTheMusical"]
+      "folders": ["../../src/SplashTheMusical"],
+      "exclude": ["../../src/SplashTheMusical/Services.cs"]
     }
   ],
   "targets": {

@@ -30,6 +30,31 @@ public class PwtTableTests
 	}
 
 	[VerifyTest]
+	public void ARowGroupHoldsItsRowsAndSharesTheTablesColumns()
+	{
+		var head = Cell(100, 20);
+		var body = Cell(null, 30);
+		var bare = Cell(null, 15);
+		var foot = Cell(null, 10);
+		var empty = Group();
+		var thead = Group(Tr(head, Cell(null, 20)));
+		var tbody = Group(Tr(body, Cell(null, 30)), Tr(Cell(null, 5), Cell(null, 5)));
+		var tfoot = Group(Tr(foot, Cell(null, 10)));
+		var table = FixedTable(300, thead, empty, tbody, Tr(bare, Cell(null, 15)), tfoot);
+		Run(new PwtBox { Children = [table] }, 500);
+
+		Place(table).Should().Be((0, 0, 300, 80));
+		Place(thead).Should().Be((0, 0, 300, 20));
+		Place(empty).Should().Be((0, 20, 300, 0));
+		Place(tbody).Should().Be((0, 20, 300, 35));
+		Place(tbody.Children[1]).Should().Be((0, 30, 300, 5));
+		Place(table.Children[3]).Should().Be((0, 55, 300, 15));
+		Place(tfoot).Should().Be((0, 70, 300, 10));
+		Place(tfoot.Children[0]).Should().Be((0, 0, 300, 10));
+		(head.BoxWidth, body.BoxWidth, bare.BoxWidth, foot.BoxWidth).Should().Be((100, 100, 100, 100));
+	}
+
+	[VerifyTest]
 	public void AFixedTableWithoutAnAutomaticColumnWidensItsColumnsInProportion()
 	{
 		var narrow = Cell(50, 10);
@@ -267,6 +292,8 @@ public class PwtTableTests
 		new() { Table = true, FixedLayout = true, WidthUnit = PwtUnit.Px, WidthValue = width, Children = rows };
 
 	private static PwtBox Tr(params PwtBox[] cells) => new() { Children = cells };
+
+	private static PwtBox Group(params PwtBox[] rows) => new() { RowGroup = true, Children = rows };
 
 	/// <summary>An empty cell of a given width, if any, and height.</summary>
 	private static PwtBox Cell(double? width, double height)

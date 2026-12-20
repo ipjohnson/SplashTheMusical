@@ -324,7 +324,7 @@ An element has text or children, never both. A text with a bold word in it is a 
 | `slot` | A child of a component's use | The name of the slot the child goes to, as [Components](#components) gives |
 | `colspan` | `th`, `td` | The number of columns the cell spans |
 | `value`, `placeholder` | `input`, `select`, `textarea` | The text the control shows, and the text it shows dimmed when it has no value. `value: auto` is a value STM makes up, as [Values STM makes up](#values-stm-makes-up) gives |
-| `type`, `checked` | `input` | `text`, the default, `email`, `tel`, `number`, `date`, `password`, `checkbox` or `radio`, and whether a checkbox or a radio is on. `email`, `tel`, `number` and `date` draw as `text` and tell `value: auto` what to make up. `password` draws its value as one dot for each character |
+| `type`, `checked` | `input` | `text`, the default, `email`, `tel`, `number`, `date`, `password`, `search`, `url`, `checkbox` or `radio`, and whether a checkbox or a radio is on. `email`, `tel`, `number`, `date`, `search` and `url` draw as `text`, and the first four tell `value: auto` what to make up. `password` draws its value as one dot for each character |
 | `name` | `icon` | The icon's name, as the host's `IIconProvider` knows it. A scalar value is the name too: `- icon: search` |
 | `alt` | `img` | The words the placeholder shows |
 | `href` | `a` | Where the link goes. It is kept and written back, and draws nothing, because a mockup follows no link |
@@ -341,7 +341,9 @@ HTML's semantic tags are tags here because an agent writes them by habit, as dec
 | `div` | A box. It holds text or children | Nothing of its own |
 | `p`, `h1` to `h6` | A box that holds text, as runs or as one scalar | The text, wrapped to the box's width. A heading is bold, at 28, 22, 17, 15, 14 and 12 px from `h1` to `h6` |
 | `header`, `nav`, `main`, `section`, `aside`, `footer`, `article` | A box, as `div` | Nothing of its own |
-| `label`, `span`, `a`, `strong`, `em`, `small`, `code` | A box that holds text or children, as `div`. Inside a line of runs, a run and not a box | Its text in HTML's default style: bold for `strong`, italic for `em`, 12 px for `small`, and underlined in `--accent` for `a`. `code` is in the element's font, because STM measures no monospaced font, and a viewer's wider one would overlap the text after it |
+| `label`, `span`, `a`, `strong`, `b`, `em`, `i`, `u`, `s`, `mark`, `small`, `code`, `kbd` | A box that holds text or children, as `div`. Inside a line of runs, a run and not a box | Its text in HTML's default style: bold for `strong` and `b`, italic for `em` and `i`, underlined for `u`, struck through for `s`, black on yellow for `mark`, 12 px for `small`, `--mono` for `code` and `kbd`, and underlined in `--accent` for `a` |
+| `blockquote`, `figure` | A box, as `div` | Nothing of its own, with HTML's margin of `1em 40px` |
+| `figcaption`, `form` | A box, as `div` | Nothing of its own. A `form` submits nothing |
 | `ul`, `ol` | A list, a box as `div` whose children are `li`. It holds no text | Its items, with a left padding of 24 px in which their markers stand |
 | `li` | An item of a list, a box that holds text or children, as `div`. Only in a `ul` or an `ol` | A bullet before its first line, or in an `ol` its number and a full stop, in the padding of its list. `list-style-type` sets the marker. The marker and a space after it end at the top left of the item's content box, in the item's font and colour and never underlined. An item that is not displayed takes no number |
 | `button` | A box that holds text or children | The preset's button |
@@ -349,7 +351,7 @@ HTML's semantic tags are tags here because an agent writes them by habit, as dec
 | `img` | A placeholder. It holds neither | A box with crossed lines and its `alt`. STM never fetches an image |
 | `icon` | An icon. It holds neither | The host's icon of that name, in the text's colour |
 | `hr` | A rule. It holds neither | A line across its parent |
-| `table`, `tr`, `th`, `td` | The parts of a [table](#tables) | Rows and cells |
+| `table`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td` | The parts of a [table](#tables) | Row groups, rows and cells |
 | `slot` | A place for the children of a use. Only in a component's `body`, as [Components](#components) gives | What the use gives it |
 
 **Controls, images and icons.** Each has a size of its own, which the tags' defaults under every preset give and a
@@ -357,7 +359,7 @@ rule may change. Neither its value nor its alt sizes it.
 
 | Element | Width and height | Drawn inside the box |
 |---|---|---|
-| `input`, `select` | 200 by 32 px | The value, or the placeholder at half the text's opacity, on one line in the middle, cut with an ellipsis. A select has a chevron at its right |
+| `input`, `select` | 200 by 32 px | The value, or the placeholder at half the text's opacity, on one line in the middle, cut with an ellipsis. A select has a chevron at its right. An input of type `password` shows a dot for each character of its value. The other text types show their value as written |
 | `input` of type `checkbox` or `radio` | 16 by 16 px, with `flex: none` | A check mark, or a dot, in the text's colour when it is checked |
 | `textarea` | 300 by 80 px | The value or the placeholder, wrapped from the top, as many lines as fit |
 | `img` | 160 by 120 px | Its two diagonals and its alt in the middle, in the text's colour |
@@ -476,7 +478,7 @@ cascade and inheritance are CSS's.
 | `:scope` | In a component's `style`, the root of the component. It compounds, so `:scope.selected` is the root of a use with that class |
 | `:first-child`, `:last-child`, `:nth-child(odd)`, `:nth-child(even)` | `tr:nth-child(even) td` |
 | `:not()` of a compound selector | `.item:not(.selected)` |
-| An input's type, and whether it is checked | `input[type=checkbox]`, `input[type=radio][checked]`, `input:not([type=radio])` |
+| An input's type, and whether it is checked | `input[type=checkbox]`, `input[type=password]`, `input[type=radio][checked]`, `input:not([type=radio])` |
 | A list | `.a, .b` |
 
 A selector with `:hover`, `:focus`, `:focus-visible`, `:active` or `:visited` names a moment a picture does not show.
@@ -663,6 +665,9 @@ or dark values. A source's `:root` rule wins over the preset and the look.
 ### Tables
 
 A `table` holds `tr` rows, and a `tr` holds `th` and `td` cells. A cell holds text or children, as a `div` does.
+A table may group its rows in a `thead`, `tbody` and `tfoot`, which hold `tr` rows only. A group is as wide as the
+table's content box and as tall as its rows, and draws no border, padding or margin. A `thead` comes before the
+table's other rows and groups and a `tfoot` after them, because a browser draws them there whatever their order.
 
 - **Column widths.** With `table-layout: fixed`, a column is as wide as the `width` of its cell in the first row,
   and the columns without one share the rest. As in Chromium, a table follows `fixed` only when it has a `width`.
@@ -677,7 +682,7 @@ A `table` holds `tr` rows, and a `tr` holds `th` and `td` cells. A cell holds te
 - **Defaults.** A `th` is bold under every preset. `wireframe` and `clean` give each cell a padding and a bottom
   border, and a `th` the surface's background or the muted colour.
 - **Problems.** A percentage width beside a column with no width, a percentage width on a cell that spans columns,
-  a table inside a cell of an automatic column, and a `tr`, `th` or `td` outside its parent. A column is automatic
+  a table inside a cell of an automatic column, a frame on a row group, and a `tr`, `th`, `td` or row group outside its parent, or a `thead` or `tfoot` out of its place. A column is automatic
   when the table's layout is automatic and no cell gives the column a width. The parser finds a tag outside its
   parent. The others depend on the cascade, so the render finds them, as it finds a `var()` that is not set.
 
