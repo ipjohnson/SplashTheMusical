@@ -21,17 +21,8 @@ public interface IElkLayoutEngine
 /// <summary>A graph an <see cref="IElkLayoutEngine"/> does not lay out, such as one whose edge ends on a node it lacks.</summary>
 public sealed class ElkLayoutException : Exception
 {
-	public ElkLayoutException()
-	{
-	}
-
 	public ElkLayoutException(string message)
 		: base(message)
-	{
-	}
-
-	public ElkLayoutException(string message, Exception innerException)
-		: base(message, innerException)
 	{
 	}
 }
