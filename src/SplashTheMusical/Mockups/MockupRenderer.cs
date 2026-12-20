@@ -33,6 +33,7 @@ internal ref struct MockupRenderer
 	private readonly List<(MockupNode Node, double X, double Y)> _positioned = [];
 	private readonly HashSet<MockupElement> _unknownIcons = new(ReferenceEqualityComparer.Instance);
 	private MockupTexts _texts;
+	private MockupFrame _frame;
 	private int _clips;
 	private int _icons;
 
@@ -42,6 +43,7 @@ internal ref struct MockupRenderer
 		_svg = svg;
 		_context = context;
 		_texts = layout.Texts;
+		_frame = layout.Frames[0];
 	}
 
 	/// <summary>
@@ -66,12 +68,14 @@ internal ref struct MockupRenderer
 			renderer.DrawTitle(title);
 		}
 
-		foreach (var frame in layout.Frames)
+		// An output that does not play an animation draws the state it ends in.
+		IReadOnlyList<MockupFrame> frames = context.FinalOnly && layout.Final is { } final ? [final] : layout.Frames;
+		foreach (var frame in frames)
 		{
 			renderer.DrawFrame(frame);
 		}
 
-		context.Marks?.Finish(layout);
+		context.Marks?.Finish(layout, frames);
 	}
 
 	/// <summary>
@@ -107,7 +111,8 @@ internal ref struct MockupRenderer
 	private void DrawFrame(MockupFrame frame)
 	{
 		_texts = frame.Texts;
-		var several = _layout.Frames.Count > 1;
+		_frame = frame;
+		var several = _layout.Frames.Count > 1 && !_layout.Stacked;
 		if (several)
 		{
 			_svg.StartElement("g");
@@ -192,10 +197,11 @@ internal ref struct MockupRenderer
 			_svg.WriteAttribute("opacity", style.Opacity);
 		}
 
-		// An animation fades and focuses the box's own drawing, with its text, and each box inside it on its own.
+		// An animation fades and focuses the box's own drawing, with its text, and each box inside it on its own. A frame
+		// of the states it shows fades the canvas's own drawing.
 		var marks = _context.Marks;
-		var marked = marks is not null && node.Element is not null;
-		var grouped = marked && marks!.Begin(node);
+		var marked = marks is not null && (node.Element is not null || (node.Parent is null && _layout.Stacked));
+		var grouped = marked && marks!.Begin(node, _frame);
 		var holdsBoxes = marked && node.Children.Exists(static child => child.Run < 0);
 		if (!style.VisibilityHidden)
 		{

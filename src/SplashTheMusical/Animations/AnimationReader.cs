@@ -61,7 +61,13 @@ internal sealed partial class AnimationReader
 	private static string[] BuildEaseNames() => ["linear", "ease", "ease-in", "ease-out", "ease-in-out"];
 
 	private readonly YamlSpans? _spans;
-	private readonly AnimationScope _scope;
+
+	// The scope the targets are found in: the diagram's, or on a screen with several states the scope of the state the
+	// step being read is in, which is the default state's outside a step.
+	private AnimationScope _scope;
+
+	/// <summary>The states of a screen with several, the default first, or none.</summary>
+	private readonly IReadOnlyList<ScreenState> _screenStates;
 	private readonly DiagramOrder? _order;
 	private readonly ResourceLimits _limits;
 	private readonly Checkpoint _checkpoint;
@@ -98,7 +104,8 @@ internal sealed partial class AnimationReader
 	private AnimationReader(YamlSpans? spans, AnimationScope scope, DiagramOrder? order, ResourceLimits limits, Checkpoint checkpoint)
 	{
 		_spans = spans;
-		_scope = scope;
+		_screenStates = scope.States;
+		_scope = _screenStates.Count > 0 ? _screenStates[0].Scope : scope;
 		_order = order;
 		_limits = limits;
 		_checkpoint = checkpoint;

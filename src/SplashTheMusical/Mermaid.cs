@@ -536,6 +536,7 @@ public sealed partial class Mermaid : IMermaid
 			Look = look.Options,
 			MathRandomSeed = options?.MathRandomSeed ?? 0,
 			State = options?.State,
+			Played = animationOptions.Enabled && module is DiagramModuleBase { Animated: true, LaysOutPlayed: true } ? capture?.Source ?? chosen : null,
 		};
 		var layout = module.LayoutDocument(document, context);
 		checkpoint.Check();
@@ -560,6 +561,11 @@ public sealed partial class Mermaid : IMermaid
 		var plays = capture is null ? !svgOutput.PresentationAttributes && model is not null : capture.Model is not null && animated is not null;
 		var states = model is not null && AnimationStates.HasStates(model) ? AnimationStates.Lower(model, ScopeOf(module, document)) : null;
 		var lowered = states?.Lowered ?? model;
+		if (lowered is not null && animated is not null)
+		{
+			lowered = animated.LowerPlayed(document, lowered, states);
+		}
+
 		AnimationTarget Target(AnimationElement element) => element.Kind == AnimationElementKind.Overlay ? default : animated!.Target(layout, context, element);
 		var messages = plays && lowered is not null && AnimationMessages.HasMessages(lowered)
 			? AnimationMessages.Lower(lowered, Target, (module as DiagramModuleBase)?.Sweep(layout, context), (module as DiagramModuleBase)?.Board(layout, context), (module as DiagramModuleBase)?.Bars(layout))

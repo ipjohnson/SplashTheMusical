@@ -21,6 +21,7 @@ internal static class MockupProblems
 	public const string OffCanvas = "OffCanvas";
 	public const string UnmatchedRule = "UnmatchedRule";
 	public const string LowContrast = "LowContrast";
+	public const string HiddenTarget = "HiddenTarget";
 
 	public static MermaidDiagnostic Error(string code, string message, int line, int column) =>
 		new(DiagnosticSeverity.Error, message, line, column) { Code = code };

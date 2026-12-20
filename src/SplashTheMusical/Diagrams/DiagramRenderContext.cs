@@ -185,7 +185,23 @@ public sealed class DiagramRenderContext
 		{
 			if (value is not null)
 			{
-				_drawings = new StatedDrawings(value);
+				_drawings = new StatedDrawings(value) { Played = _drawings?.Played };
+			}
+		}
+	}
+
+	/// <summary>
+	/// The animation the render plays, given before the layout to a module whose layout reads it, as
+	/// <see cref="DiagramModuleBase.LaysOutPlayed"/> says, or <c>null</c>. It is kept in the object of the drawings.
+	/// </summary>
+	internal Animations.DiagramAnimation? Played
+	{
+		get => _drawings?.Played;
+		init
+		{
+			if (value is not null)
+			{
+				(_drawings ??= new()).Played = value;
 			}
 		}
 	}
@@ -243,6 +259,8 @@ internal class AnimationDrawings
 	public Animations.MessageDrawing? Messages { get; set; }
 
 	public IReadOnlySet<string>? Scaled { get; set; }
+
+	public Animations.DiagramAnimation? Played { get; set; }
 }
 
 /// <summary>The drawings of a render that names a state of a mockup, with the state's name.</summary>

@@ -80,6 +80,18 @@ internal record ScopeWords(string End, string Link, string Kinds);
 internal sealed record ScreenWords(IReadOnlyDictionary<string, string> Where, IReadOnlyDictionary<string, string> Captions)
 	: ScopeWords("element", "link", "element");
 
+/// <summary>
+/// A state of a screen with several: its name, the element of its canvas's own drawing, which a step's <c>state</c>
+/// fades in, and the scope a step in the state finds its targets in.
+/// </summary>
+internal sealed record ScreenState(string Name, ScopeElement Frame, AnimationScope Scope);
+
+/// <summary>
+/// What <see cref="AnimationScope.Screens"/> builds a <see cref="ScreenState"/> from: the boxes the state draws, each with
+/// the id a target names it by as its <see cref="ScopeElement.SourceId"/>.
+/// </summary>
+internal sealed record ScreenStateDraft(string Name, ScopeElement Frame, IReadOnlyList<ScopeElement> Elements);
+
 /// <summary>A child of a tree's node, with the edge that joins them, or <c>null</c> where the tree draws none.</summary>
 internal sealed record ScopeBranch(ScopeElement? Link, ScopeElement Child);
 
@@ -137,6 +149,11 @@ internal sealed class AnimationScope
 	// The nodes that land one after another, in order: a git graph's commits.
 	private readonly List<ScopeElement> _landing = [];
 	private ScopeWords? _words;
+
+	// The name of the state of a screen this scope finds a step's targets in, and the ids it finds only when a target
+	// names them exactly, which are another state's boxes and each state's frame.
+	private string? _stateName;
+	private HashSet<string>? _exact;
 	private int _messages;
 	private int _notes;
 	private int _activations;
@@ -176,6 +193,26 @@ internal sealed class AnimationScope
 	/// <summary>The text a step's label takes from <paramref name="element"/> when its label is blank, or <c>null</c>.</summary>
 	public string? CaptionOf(ScopeElement element) =>
 		_words is ScreenWords screen && screen.Captions.TryGetValue(element.Element.Id, out var caption) ? caption : null;
+
+	/// <summary>
+	/// The states of a screen with several, in the order of its <c>states</c>, the default first, or none. Then
+	/// <see cref="Elements"/> holds every state's boxes and frames, and a step finds its targets in its state's scope.
+	/// </summary>
+	public IReadOnlyList<ScreenState> States { get; private set; } = [];
+
+	/// <summary>The state with the frame of <paramref name="element"/>, or <c>null</c>.</summary>
+	public ScreenState? StateOfFrame(AnimationElement element)
+	{
+		foreach (var state in States)
+		{
+			if (state.Frame.Element == element)
+			{
+				return state;
+			}
+		}
+
+		return null;
+	}
 
 	/// <summary>Whether the diagram is a state diagram, whose links are transitions that <c>run</c> and <c>try</c> follow.</summary>
 	public bool StateMachine { get; private init; }
@@ -703,6 +740,90 @@ internal sealed class AnimationScope
 	}
 
 	/// <summary>
+	/// The scope of a screen with several states: every state's boxes, then each state's frame, with a
+	/// <see cref="ScreenState"/> for each. A target names a box of the default state by its own id, and every other
+	/// element by its element id. A state's scope finds a name among that state's boxes, and those other elements only
+	/// by their element id. <paramref name="branches"/> and <paramref name="words"/> hold every state's boxes.
+	/// </summary>
+	public static AnimationScope Screens(string typeName, IReadOnlyList<ScreenStateDraft> states, IReadOnlyDictionary<string, IReadOnlyList<ScopeBranch>> branches, ScreenWords words)
+	{
+		const string Hint = "write an element's id, its text or class:<name>";
+		var all = new AnimationScope(typeName) { _words = words, _hint = Hint, Branches = branches };
+		var exact = new HashSet<string>(StringComparer.Ordinal);
+		for (var i = 0; i < states.Count; i++)
+		{
+			foreach (var element in states[i].Elements)
+			{
+				all.Add(i == 0 ? element : element with { SourceId = element.Element.Id });
+				if (i > 0)
+				{
+					exact.Add(element.Element.Id);
+				}
+			}
+		}
+
+		foreach (var state in states)
+		{
+			all.Add(state.Frame);
+			exact.Add(state.Frame.Element.Id);
+		}
+
+		var list = new List<ScreenState>(states.Count);
+		foreach (var state in states)
+		{
+			var scope = new AnimationScope(typeName) { _words = words, _hint = Hint, Branches = branches, _stateName = state.Name, _exact = exact };
+			foreach (var element in state.Elements)
+			{
+				scope.Add(element);
+			}
+
+			foreach (var id in exact)
+			{
+				if (all._bySourceId.TryGetValue(id, out var element))
+				{
+					scope._bySourceId.TryAdd(id, element);
+				}
+			}
+
+			list.Add(new ScreenState(state.Name, state.Frame, scope));
+		}
+
+		all._exact = exact;
+		all.States = list;
+		foreach (var state in list)
+		{
+			state.Scope.States = list;
+		}
+
+		return all;
+	}
+
+	/// <summary>
+	/// The names of the states other than this scope's that draw a box <paramref name="name"/> names by its id or its
+	/// text, in the order of the states.
+	/// </summary>
+	private List<string> StatesDrawing(string name)
+	{
+		var drawing = new List<string>();
+		foreach (var state in States)
+		{
+			var other = state.Scope;
+			if (state.Name == _stateName)
+			{
+				continue;
+			}
+
+			var found = other._bySourceId.TryGetValue(name, out var element) && !_exact!.Contains(element.SourceId ?? "");
+			if (found || other._elements.Exists(e => Labelled(e, name)))
+			{
+				drawing.Add(state.Name);
+			}
+		}
+
+		return drawing;
+	}
+
+	/// <summary>
 	/// The scope of a diagram whose nodes land one after another, such as a git graph's commits: its nodes in the order
 	/// they land, each <c>commit:&lt;n&gt;</c> from 1, its groups and its links, and the members of each group.
 	/// </summary>
@@ -963,6 +1084,11 @@ internal sealed class AnimationScope
 		if (labelled.Count > 1)
 		{
 			return Ambiguous(plain, labelled);
+		}
+
+		if (_stateName is not null && StatesDrawing(plain) is { Count: > 0 } drawing)
+		{
+			return $"'{plain}' is not drawn in the state {_stateName}: its in draws it in {List(drawing)}. Write state: {drawing[0]} on this step or a step before it";
 		}
 
 		suggestion = Suggestions.Closest(plain, Names);
@@ -1523,6 +1649,11 @@ internal sealed class AnimationScope
 			var names = new List<string>();
 			foreach (var element in _elements)
 			{
+				if (element.SourceId is { } exact && _exact?.Contains(exact) == true)
+				{
+					continue;
+				}
+
 				if (WhereOf(element) is null && element.SourceId is { } id)
 				{
 					names.Add(id);
@@ -1545,11 +1676,11 @@ internal sealed class AnimationScope
 	{
 		get
 		{
-			// A screen's ids that the source does not give are no suggestion.
+			// A screen's ids that the source does not give, and the ids of another state's boxes, are no suggestion.
 			var names = new List<string>(_bySourceId.Count);
 			foreach (var (id, element) in _bySourceId)
 			{
-				if (!Screen || WhereOf(element) is null)
+				if (!Screen || (WhereOf(element) is null && _exact?.Contains(id) != true))
 				{
 					names.Add(id);
 				}

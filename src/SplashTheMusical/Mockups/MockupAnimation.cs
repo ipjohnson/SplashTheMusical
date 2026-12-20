@@ -18,10 +18,11 @@ internal static class MockupAnimation
 	private static bool IsControl(string tag) => tag is "input" or "select" or "textarea";
 
 	/// <summary>
-	/// The animation id of the box of <paramref name="node"/>: its id, or its tag, <c>@</c> and its place among its
-	/// parent's elements from 1, for it and each box above it. An id is a CSS identifier, so it holds no <c>@</c>.
+	/// The animation id of the box of <paramref name="node"/> in a frame whose ids start with <paramref name="prefix"/>:
+	/// the prefix and its id, or its tag, <c>@</c> and its place among its parent's elements from 1, for it and each box
+	/// above it. An id is a CSS identifier, so it holds no <c>@</c>.
 	/// </summary>
-	public static string IdOf(MockupNode node)
+	public static string IdOf(MockupNode node, string prefix = "")
 	{
 		if (node.Element is not { } element)
 		{
@@ -30,7 +31,7 @@ internal static class MockupAnimation
 
 		if (element.Id is { } id)
 		{
-			return id;
+			return prefix + id;
 		}
 
 		var places = new List<int>();
@@ -40,7 +41,7 @@ internal static class MockupAnimation
 		}
 
 		places.Reverse();
-		return PlacedId(element.Tag, places);
+		return prefix + PlacedId(element.Tag, places);
 	}
 
 	private static string PlacedId(string tag, List<int> places)
@@ -60,50 +61,81 @@ internal static class MockupAnimation
 	}
 
 	/// <summary>
-	/// The boxes of the default state in document order: the first state of <c>states</c>, or the one state of a source
-	/// without it. A box its <c>in</c> keeps out of that state is not in it, and neither is a closed dialog nor what a
-	/// closed details holds but its summary, which nothing draws.
+	/// The boxes each state draws, in document order, and with several states a frame for each. A source without
+	/// <c>states</c> has one state. A box its <c>in</c> keeps out of a state is not in it, and neither is a closed dialog
+	/// nor what a closed details holds but its summary, which nothing draws.
 	/// </summary>
 	public static AnimationScope Scope(MockupDocument document)
 	{
 		ArgumentNullException.ThrowIfNull(document);
-		var slug = document.States.Count > 0 ? document.States[0].Slug : null;
+		var where = new Dictionary<string, string>(StringComparer.Ordinal);
+		var captions = new Dictionary<string, string>(StringComparer.Ordinal);
+		var branches = new Dictionary<string, IReadOnlyList<ScopeBranch>>(StringComparer.Ordinal);
+		if (document.States.Count == 0)
+		{
+			return AnimationScope.Boxes(MockupDocument.Type, Elements(document, null, where, captions, branches), branches, new ScreenWords(where, captions));
+		}
+
+		var drafts = new List<ScreenStateDraft>(document.States.Count);
+		foreach (var state in document.States)
+		{
+			var id = state.FrameId;
+			var frame = new ScopeElement(new AnimationElement(id, AnimationElementKind.Group), id, state.Name, null, null, []);
+			drafts.Add(new ScreenStateDraft(state.Name, frame, Elements(document, state, where, captions, branches)));
+		}
+
+		return AnimationScope.Screens(MockupDocument.Type, drafts, branches, new ScreenWords(where, captions));
+	}
+
+	/// <summary>
+	/// The boxes of <paramref name="state"/>, each named by its own id, with where a message points at each box without
+	/// one, the caption of each box without a text, and the boxes inside each, added by their animation ids.
+	/// </summary>
+	private static List<ScopeElement> Elements(
+		MockupDocument document,
+		MockupState? state,
+		Dictionary<string, string> where,
+		Dictionary<string, string> captions,
+		Dictionary<string, IReadOnlyList<ScopeBranch>> branches)
+	{
+		var slug = state?.Slug;
+		var prefix = document.PrefixOf(state);
 		var items = new List<Box>();
 		Walk(document.Body, -1, null, []);
 		Label(items);
 		Caption(items);
 
 		var elements = new List<ScopeElement>(items.Count);
-		var where = new Dictionary<string, string>(StringComparer.Ordinal);
-		var captions = new Dictionary<string, string>(StringComparer.Ordinal);
 		foreach (var item in items)
 		{
 			var element = item.Element;
-			elements.Add(new ScopeElement(new AnimationElement(item.Id, AnimationElementKind.Node), item.Id, item.Label, null, null, element.Classes));
+			var id = prefix + item.Id;
+			elements.Add(new ScopeElement(new AnimationElement(id, AnimationElementKind.Node), item.Id, item.Label, null, null, element.Classes));
 			if (element.Id is null)
 			{
-				where[item.Id] = $"the {element.Tag} at line {element.Line.ToString(CultureInfo.InvariantCulture)}";
+				where[id] = $"the {element.Tag} at line {element.Line.ToString(CultureInfo.InvariantCulture)}";
 			}
 
 			if (item.Caption is { } caption)
 			{
-				captions[item.Id] = caption;
+				captions[id] = caption;
 			}
 		}
 
-		var branches = new Dictionary<string, IReadOnlyList<ScopeBranch>>(StringComparer.Ordinal);
+		// What a box holds is named by its animation id, as the default state's scope names another state's boxes.
 		for (var i = 0; i < items.Count; i++)
 		{
 			var list = new List<ScopeBranch>(items[i].Children.Count);
 			foreach (var child in items[i].Children)
 			{
-				list.Add(new ScopeBranch(null, elements[child]));
+				var held = elements[child];
+				list.Add(new ScopeBranch(null, prefix.Length == 0 ? held : held with { SourceId = held.Element.Id }));
 			}
 
-			branches[items[i].Id] = list;
+			branches[elements[i].Element.Id] = list;
 		}
 
-		return AnimationScope.Boxes(MockupDocument.Type, elements, branches, new ScreenWords(where, captions));
+		return elements;
 
 		void Walk(List<MockupElement> children, int parent, MockupElement? parentElement, List<int> places)
 		{
@@ -302,6 +334,12 @@ internal static class MockupAnimation
 	/// </summary>
 	public static AnimationOrder Order(AnimationScope scope, string? from)
 	{
+		ArgumentNullException.ThrowIfNull(scope);
+		if (scope.States.Count > 0)
+		{
+			scope = scope.States[0].Scope;
+		}
+
 		var tops = new List<ScopeElement>();
 		if (from is not null && scope.Find(from) is { } named)
 		{
@@ -357,7 +395,11 @@ internal static class MockupAnimation
 		if (layout.Places is null)
 		{
 			var places = new Dictionary<string, ShapeBounds>(StringComparer.Ordinal);
-			Placed(layout.Root, 0, 0, places);
+			foreach (var frame in layout.Frames)
+			{
+				Placed(frame.Root, frame.X, 0, frame.Prefix, places);
+			}
+
 			layout.Places = places;
 		}
 
@@ -365,7 +407,7 @@ internal static class MockupAnimation
 	}
 
 	/// <summary>Records the box of <paramref name="node"/> and of each box inside it, where the renderer draws them.</summary>
-	private static void Placed(MockupNode node, double originX, double originY, Dictionary<string, ShapeBounds> places)
+	private static void Placed(MockupNode node, double originX, double originY, string prefix, Dictionary<string, ShapeBounds> places)
 	{
 		var box = node.Box;
 		if (box.Hidden || node.Run >= 0)
@@ -376,12 +418,69 @@ internal static class MockupAnimation
 		var (x, y) = node.Element is null ? (originX, originY) : MockupRenderer.Origin(node, originX, originY);
 		if (node.Element is not null)
 		{
-			places.TryAdd(IdOf(node), new ShapeBounds(x, y, x + box.BoxWidth, y + box.BoxHeight));
+			places.TryAdd(IdOf(node, prefix), new ShapeBounds(x, y, x + box.BoxWidth, y + box.BoxHeight));
 		}
 
 		foreach (var child in node.Children)
 		{
-			Placed(child, x, y, places);
+			Placed(child, x, y, prefix, places);
+		}
+	}
+
+	/// <summary>
+	/// Reports each box a track of <paramref name="played"/> names that a rule hides in its frame, with the warning
+	/// <c>HiddenTarget</c>, because its action draws nothing. A box inside a box a track names is not reported, since a
+	/// show takes what its box holds.
+	/// </summary>
+	public static void ReportHidden(MockupLayout layout, DiagramAnimation played, Action<MermaidDiagnostic> report)
+	{
+		ArgumentNullException.ThrowIfNull(layout);
+		ArgumentNullException.ThrowIfNull(played);
+		ArgumentNullException.ThrowIfNull(report);
+		var named = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var track in played.Tracks)
+		{
+			foreach (var element in track.Elements)
+			{
+				named.Add(element.Id);
+			}
+		}
+
+		var reported = new HashSet<MockupElement>(ReferenceEqualityComparer.Instance);
+		foreach (var frame in layout.Frames)
+		{
+			Walk(frame.Root, frame, hidden: false, parentNamed: false);
+		}
+
+		void Walk(MockupNode node, MockupFrame frame, bool hidden, bool parentNamed)
+		{
+			if (node.Run >= 0)
+			{
+				return;
+			}
+
+			hidden |= node.Box.Hidden;
+			var isNamed = false;
+			if (node.Element is { } element)
+			{
+				isNamed = named.Contains(IdOf(node, frame.Prefix));
+				if (isNamed && hidden && !parentNamed && reported.Add(element))
+				{
+					var text = OwnText(element);
+					var what = element.Id is { } id ? $"'{id}'" : text.Length > 0 ? $"the {element.Tag} '{text}'" : $"the {element.Tag} at line {element.Line.ToString(CultureInfo.InvariantCulture)}";
+					var where = frame.State is { } state ? $" in the state {state.Name}" : "";
+					report(MockupProblems.Warning(
+						MockupProblems.HiddenTarget,
+						$"The animation names {what}, which a rule hides{where}, so its action draws nothing. Show it there, or name a box that is drawn.",
+						element.Line,
+						element.Column));
+				}
+			}
+
+			foreach (var child in node.Children)
+			{
+				Walk(child, frame, hidden, isNamed);
+			}
 		}
 	}
 
@@ -404,14 +503,14 @@ internal static class MockupAnimation
 }
 
 /// <summary>
-/// The marks of an animated render: the layer and the group of the stylesheet's animation around each box's own drawing,
-/// and after the frames the rings and badges of the state actions on each box of the first frame.
+/// The marks of an animated render: the layer and the group of the stylesheet's animation around each box's own drawing
+/// and each frame's canvas, and after the frames the rings and badges of the state actions on each box drawn.
 /// </summary>
 internal sealed class MockupMarks(SvgWriter svg, AnimationStylesheet? animation, StateDrawing? states) : IMockupMarks
 {
-	public bool Begin(MockupNode node)
+	public bool Begin(MockupNode node, MockupFrame frame)
 	{
-		var id = MockupAnimation.IdOf(node);
+		var id = node.Element is null ? frame.State?.FrameId ?? "" : MockupAnimation.IdOf(node, frame.Prefix);
 		svg.BeginLayer(id);
 		return AnimationStylesheet.StartGroup(svg, animation?.ClassOf(id));
 	}
@@ -422,7 +521,7 @@ internal sealed class MockupMarks(SvgWriter svg, AnimationStylesheet? animation,
 		svg.EndLayer();
 	}
 
-	public void Finish(MockupLayout layout)
+	public void Finish(MockupLayout layout, IReadOnlyList<MockupFrame> frames)
 	{
 		if (states is null)
 		{
@@ -430,13 +529,17 @@ internal sealed class MockupMarks(SvgWriter svg, AnimationStylesheet? animation,
 		}
 
 		var started = false;
-		Write(layout.Root);
+		foreach (var frame in frames)
+		{
+			Write(frame.Root, frame.Prefix);
+		}
+
 		if (started)
 		{
 			svg.EndElement();
 		}
 
-		void Write(MockupNode node)
+		void Write(MockupNode node, string prefix)
 		{
 			if (node.Box.Hidden || node.Run >= 0)
 			{
@@ -445,7 +548,7 @@ internal sealed class MockupMarks(SvgWriter svg, AnimationStylesheet? animation,
 
 			if (node.Element is not null)
 			{
-				var id = MockupAnimation.IdOf(node);
+				var id = MockupAnimation.IdOf(node, prefix);
 				if (states.Draws(id) && MockupAnimation.Place(layout, new AnimationElement(id, AnimationElementKind.Node)) is { } place)
 				{
 					if (!started)
@@ -462,7 +565,7 @@ internal sealed class MockupMarks(SvgWriter svg, AnimationStylesheet? animation,
 
 			foreach (var child in node.Children)
 			{
-				Write(child);
+				Write(child, prefix);
 			}
 		}
 	}
