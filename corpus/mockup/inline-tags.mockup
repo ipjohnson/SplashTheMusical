@@ -1,0 +1,21 @@
+mockup
+body:
+  - p:
+      - Press
+      - kbd: Ctrl+S
+      - to save a draft. The
+      - b: bold
+      - ","
+      - i: italic,
+      - u: underlined
+      - and
+      - s: struck
+      - words wrap with a
+      - mark: marked phrase across lines
+      - in one paragraph.
+      - br:
+      - A break starts this line.
+  - p.muted: [First line, br:, br:, Third line after an empty one]
+style: |
+  :root { padding: 16px; gap: 12px }
+canvas: { width: 280 }

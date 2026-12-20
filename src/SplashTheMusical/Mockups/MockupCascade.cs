@@ -213,11 +213,12 @@ internal sealed class MockupCascade
 	}
 
 	/// <summary>
-	/// Whether a run is drawn as a declaration of <paramref name="property"/> says: it is one of a run's six, or CSS
+	/// Whether a run is drawn as a declaration of <paramref name="property"/> says: it is one of a run's seven, or CSS
 	/// draws nothing of it on an inline box, or its value draws nothing.
 	/// </summary>
 	private static bool RunTakes(string property, string value) =>
-		property is "color" or "font-family" or "font-size" or "font-weight" or "font-style" or "text-decoration" or "line-height"
+		property is "color" or "font-family" or "font-size" or "font-weight" or "font-style" or "text-decoration" or "background"
+			or "background-color" or "line-height"
 			or "box-sizing" or "width" or "height" or "min-width" or "min-height" or "max-width" or "max-height"
 			or "flex" or "flex-grow" or "flex-shrink" or "flex-basis" or "flex-direction" or "flex-wrap" or "justify-content"
 			or "align-items" or "align-self" or "gap" or "row-gap" or "column-gap" or "overflow" or "table-layout"

@@ -18,6 +18,7 @@ hand-drawn	the page draws no rough strokes of the handDrawn look	#847
 ellipsis	text lighter than Chromium's on macOS	#888
 em-rem	text lighter than Chromium's on macOS	#888
 inline-runs	text lighter than Chromium's on macOS, and italic text drawn upright	#888
+inline-tags	text lighter than Chromium's on macOS, and italic text drawn upright	#888
 line-height-normal	text lighter than Chromium's on macOS, and italic text drawn upright	#888
 row-grow	text lighter than Chromium's on macOS	#888
 sizes	text lighter than Chromium's on macOS	#888

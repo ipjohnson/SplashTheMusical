@@ -238,12 +238,19 @@ internal static class MockupPage
 		html.Append("</").Append(element.Tag).Append('>');
 	}
 
-	/// <summary>The runs of a line as HTML's inline elements, with a space between two runs where STM joins them with one.</summary>
+	/// <summary>The runs of a line as HTML's inline elements, with a space between two runs where STM joins them with one, and a <c>br</c> as HTML's.</summary>
 	private static void AppendRuns(StringBuilder html, List<MockupRun> runs)
 	{
 		MockupRun? previous = null;
 		foreach (var run in runs)
 		{
+			if (run.IsBreak)
+			{
+				html.Append("<br>");
+				previous = null;
+				continue;
+			}
+
 			if (MockupRun.First(run) == '\0')
 			{
 				continue;

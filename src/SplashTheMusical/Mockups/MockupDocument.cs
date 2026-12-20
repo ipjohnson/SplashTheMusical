@@ -119,13 +119,17 @@ internal sealed class MockupElement
 }
 
 /// <summary>
-/// One run of a line of text: a text in the style of the element or the run that holds it, or an inline element, a
-/// <c>span</c>, <c>strong</c>, <c>em</c>, <c>a</c>, <c>small</c> or <c>code</c>, with its own text or runs.
+/// One run of a line of text: a text in the style of the element or the run that holds it, an inline element with its
+/// own text or runs, or a <c>br</c>, which ends the line.
 /// </summary>
 internal sealed record MockupRun(string? Text, MockupElement? Element)
 {
-	/// <summary>The tags a run may have.</summary>
-	public static bool IsRunTag(string tag) => tag is "span" or "strong" or "em" or "a" or "small" or "code";
+	/// <summary>The tags a run may have, but <c>br</c>, which is a line break and not a run of text.</summary>
+	public static bool IsRunTag(string tag) =>
+		tag is "span" or "strong" or "b" or "em" or "i" or "u" or "s" or "mark" or "a" or "small" or "code" or "kbd";
+
+	/// <summary>Whether the run is a <c>br</c>, which ends its line.</summary>
+	public bool IsBreak => Element?.Tag == "br";
 
 	/// <summary>
 	/// Whether one space joins two runs that follow each other, because YAML drops the spaces at either end of a plain

@@ -43,7 +43,9 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 
 	/// <summary>
 	/// Adds a text of pieces in their own styles, which is one text in <paramref name="style"/>, the element's, and gives
-	/// its index. A run of white space is one space across pieces too, and the text has none at either end.
+	/// its index. A run of white space is one space across pieces too, and the text has none at either end. A break is a
+	/// <c>\n</c> in the text, in no segment, with no space on either side. A break at the end ends the last line and
+	/// starts none, as a <c>br</c> does in CSS.
 	/// </summary>
 	public int Add(List<MockupPiece> pieces, MockupStyle style)
 	{
@@ -54,6 +56,14 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 		var space = true;
 		foreach (var piece in pieces)
 		{
+			if (piece.Break)
+			{
+				TrimSpace(text, segments);
+				text.Append('\n');
+				space = true;
+				continue;
+			}
+
 			var start = text.Length;
 			foreach (var c in piece.Text)
 			{
@@ -77,7 +87,7 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 				continue;
 			}
 
-			if (segments.Count > 0 && segments[^1] is { } last && ReferenceEquals(last.Owner, piece.Owner) && ReferenceEquals(last.Style, piece.Style))
+			if (segments.Count > 0 && segments[^1] is { } last && last.End == start && ReferenceEquals(last.Owner, piece.Owner) && ReferenceEquals(last.Style, piece.Style))
 			{
 				segments[^1] = last with { Length = text.Length - last.Start };
 				continue;
@@ -94,22 +104,34 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 			segments.Add(new MockupSegment(start, text.Length - start, piece.Style, FontOf(piece.Style), piece.Owner, above, below));
 		}
 
-		if (text.Length > 0 && text[^1] == ' ')
+		TrimSpace(text, segments);
+		if (text.Length > 0 && text[^1] == '\n')
 		{
 			text.Length--;
-			var last = segments[^1];
-			if (last.Length == 1)
-			{
-				segments.RemoveAt(segments.Count - 1);
-			}
-			else
-			{
-				segments[^1] = last with { Length = last.Length - 1 };
-			}
 		}
 
 		_entries.Add(new Entry(style.Uppercase ? text.ToString().ToUpperInvariant() : text.ToString(), [.. segments], font, LineHeightOf(style, font), strutAbove, style.NoWrap, style.LetterSpacing));
 		return _entries.Count - 1;
+	}
+
+	/// <summary>Takes a space off the end of the text and of its last segment, which holds it.</summary>
+	private static void TrimSpace(System.Text.StringBuilder text, List<MockupSegment> segments)
+	{
+		if (text.Length == 0 || text[^1] != ' ')
+		{
+			return;
+		}
+
+		text.Length--;
+		var last = segments[^1];
+		if (last.Length == 1)
+		{
+			segments.RemoveAt(segments.Count - 1);
+		}
+		else
+		{
+			segments[^1] = last with { Length = last.Length - 1 };
+		}
 	}
 
 	public string Text(int index) => _entries[index].Text;
@@ -125,11 +147,12 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 
 	public IReadOnlyList<MockupSegment> Segments(int index) => _entries[index].Segments;
 
-	/// <summary>Whether the text is of more than one style, so it is drawn a part at a time.</summary>
+	/// <summary>Whether the text is of more than one style or has a break, so it is drawn a part at a time.</summary>
 	public bool HasRuns(int index)
 	{
-		var segments = _entries[index].Segments;
-		return segments.Length > 1 || (segments.Length == 1 && segments[0].Owner is not null);
+		var entry = _entries[index];
+		var segments = entry.Segments;
+		return segments.Length > 1 || (segments.Length == 1 && segments[0].Owner is not null) || entry.Text.Contains('\n');
 	}
 
 	/// <summary>
@@ -224,7 +247,32 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 		return widest;
 	}
 
-	public double MaxWidth(int content) => RangeWidth(_entries[content], 0, _entries[content].Text.Length);
+	/// <summary>The width of the widest line between two breaks.</summary>
+	public double MaxWidth(int content)
+	{
+		var entry = _entries[content];
+		var text = entry.Text.AsSpan();
+		var widest = 0.0;
+		var start = 0;
+		while (true)
+		{
+			var end = HardEnd(text, start);
+			widest = Math.Max(widest, RangeWidth(entry, start, end));
+			if (end == text.Length)
+			{
+				return widest;
+			}
+
+			start = end + 1;
+		}
+	}
+
+	/// <summary>Where the line that starts at <paramref name="start"/> ends at the latest: at the next break, or at the text's end.</summary>
+	private static int HardEnd(ReadOnlySpan<char> text, int start)
+	{
+		var at = text[start..].IndexOf('\n');
+		return at < 0 ? text.Length : start + at;
+	}
 
 	public double Height(int content, double width)
 	{
@@ -243,41 +291,58 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 
 		var text = entry.Text.AsSpan();
 		var lines = new List<MockupLine>();
-		if (entry.NoWrap || text.Length == 0)
+		var from = 0;
+		while (text.Length > 0)
 		{
-			if (text.Length > 0)
+			var to = HardEnd(text, from);
+			Wrap(entry, lines, from, to, width);
+			if (to == text.Length)
 			{
-				AddLine(entry, lines, 0, text.Length, RangeWidth(entry, 0, text.Length));
-			}
-		}
-		else
-		{
-			var start = 0;
-			var end = -1;
-			var lineWidth = 0.0;
-			var at = 0;
-			while (at < text.Length)
-			{
-				var (pieceEnd, next) = NextBreak(text, at);
-				var candidate = RangeWidth(entry, start, pieceEnd);
-				if (end >= 0 && candidate > width + 0.01)
-				{
-					AddLine(entry, lines, start, end, lineWidth);
-					start = at;
-					candidate = RangeWidth(entry, start, pieceEnd);
-				}
-
-				end = pieceEnd;
-				lineWidth = candidate;
-				at = next;
+				break;
 			}
 
-			AddLine(entry, lines, start, end, lineWidth);
+			from = to + 1;
 		}
 
 		entry.Lines = lines;
 		entry.LinesWidth = width;
 		return lines;
+	}
+
+	/// <summary>
+	/// The lines of the text from <paramref name="from"/> to <paramref name="to"/>, which no break is between. An empty
+	/// one, between two breaks, is a line as tall as the element's strut.
+	/// </summary>
+	private void Wrap(Entry entry, List<MockupLine> lines, int from, int to, double width)
+	{
+		if (entry.NoWrap || to == from)
+		{
+			AddLine(entry, lines, from, to, RangeWidth(entry, from, to));
+			return;
+		}
+
+		var text = entry.Text.AsSpan(0, to);
+		var start = from;
+		var end = -1;
+		var lineWidth = 0.0;
+		var at = from;
+		while (at < to)
+		{
+			var (pieceEnd, next) = NextBreak(text, at);
+			var candidate = RangeWidth(entry, start, pieceEnd);
+			if (end >= 0 && candidate > width + 0.01)
+			{
+				AddLine(entry, lines, start, end, lineWidth);
+				start = at;
+				candidate = RangeWidth(entry, start, pieceEnd);
+			}
+
+			end = pieceEnd;
+			lineWidth = candidate;
+			at = next;
+		}
+
+		AddLine(entry, lines, start, end, lineWidth);
 	}
 
 	/// <summary>The parts of each segment on a line, in the order of the text, with their places from the line's start.</summary>
@@ -340,7 +405,7 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 		return entry.LetterSpacing == 0 ? width : width + (entry.LetterSpacing * Characters(text[start..end]));
 	}
 
-	private static FontSpec FontOf(MockupStyle style) =>
+	public static FontSpec FontOf(MockupStyle style) =>
 		new(style.FontFamily, style.FontSize, style.FontWeight, style.Italic ? FontStyle.Italic : FontStyle.Normal);
 
 	/// <summary>A style's line height in pixels. <c>normal</c> is Chromium's: the ascent, the descent and the line gap, each in whole pixels.</summary>
@@ -367,7 +432,8 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 	/// The first place at or after <paramref name="from"/> where a line may end: the end of the piece before it, and
 	/// where the next piece starts, which is past a space. A line may end at a space, after a hyphen between a letter
 	/// and a letter, after <c>?</c> and <c>!</c> before a letter or a digit, after an en dash, and on either side of an
-	/// em dash, as Chromium breaks the text of the corpus. The rest of Unicode's line breaking is not here.
+	/// em dash, as Chromium breaks the text of the corpus. The rest of Unicode's line breaking is not here. A line
+	/// ends at a break too, which <see cref="Lines"/> makes it end at.
 	/// </summary>
 	private static (int End, int Next) NextBreak(ReadOnlySpan<char> text, int from)
 	{
@@ -375,12 +441,12 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 		{
 			var c = text[i];
 			var next = text[i + 1];
-			if (c == ' ')
+			if (c is ' ' or '\n')
 			{
 				return (i, i + 1);
 			}
 
-			if (next == ' ')
+			if (next is ' ' or '\n')
 			{
 				continue;
 			}
@@ -427,5 +493,8 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 	}
 }
 
-/// <summary>A text of a line in the style it is drawn in, and the run it is the text of, or <c>null</c> for the element's own.</summary>
-internal readonly record struct MockupPiece(string Text, MockupStyle Style, MockupNode? Owner);
+/// <summary>
+/// A text of a line in the style it is drawn in, and the run it is the text of, or <c>null</c> for the element's own.
+/// A piece that is a break, a <c>br</c>, has no text and ends the line.
+/// </summary>
+internal readonly record struct MockupPiece(string Text, MockupStyle Style, MockupNode? Owner, bool Break = false);
