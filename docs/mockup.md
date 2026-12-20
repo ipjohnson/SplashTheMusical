@@ -44,9 +44,11 @@ as SVG, in both SVG outputs and in every look.
 - **States are named, and a host shows them as tabs.** A state is a class on the root, so the stylesheet says what
   each state shows.
 - **Animation is the front matter's `animation:` block, as every type has.** One new action, `state`, flips to a
-  state. `focus`, `callout` and `highlight` point at elements.
+  state. `focus`, `callout` and `highlight` point at elements. `walk` goes through the screen's controls in the order
+  a person would use them, moving a pointer, typing each value and pressing the primary button at a person's pace.
 - **Data fills a repeat.** A `data` block holds rows, an element repeats over them, and `$field` puts a value in a
-  text.
+  text. `value: auto` and a set given as a number of rows make up plausible values, and a host gives its own sets
+  by name.
 - **Components carry a project's own names.** A source or a library defines `PlanCard` once, with props and slots,
   and the tree uses it as a tag. A host gives a project's libraries by name. STM has a built-in set with the
   names of Material Design 3, which a project reskins or replaces.
@@ -90,6 +92,13 @@ as SVG, in both SVG outputs and in every look.
   that cannot, such as a Markdown file on GitHub, draws every state in a row with its name under it.
 - A source with an `animation:` block plays as a tour through its states, with a caption for each step and a
   highlight on what the step is about.
+- A form with `animation: walk` plays as a person filling it in: the pointer moves to each field, the value is typed
+  one character at a time, and the primary button is pressed. A viewer can follow it, because each step takes the
+  time a person would take.
+- An author writes `value: auto` and gets a plausible value for the field, and writes `data: { people: 5 }` and gets
+  five plausible rows. The same source always gets the same values.
+- A host or a script renders one source with different data, such as a test user's details, by giving data sets by
+  name, and does not edit the source.
 - A bold word, a link or a piece of code inside a sentence is drawn in the sentence's line.
 - A property, a tag or a selector outside the subset is reported with its line and column and with what is
   supported in its place. A shadow's blur or a gradient is drawn as near as the subset can, and the warning says
@@ -130,6 +139,7 @@ say so. The others are this document's, and a review of it can change any of the
 | 24 | Built-in components | A library of about twenty, with Material Design 3's names and parts, drawn by STM's own presets | The owner's, Dec 17, 02:42, chosen from three on a card as "Material names, STM looks" |
 | 25 | A mockup in mermaid.js | A mermaid.js host that registers STM's npm package draws a mockup in a `mermaid` fence. STM's own entry points still refuse one there, and the `.mockup` file type and the `mockup` fence stay | The owner's, Dec 17: "When the mockup engine is complete, will I be able to emit just that as a library so it can be pulled into mermaid.js and a user that wanted to could use it?", and then "Can you write up an issue for this and queue it." The package is ipjohnson/SplashTheMusical#851 |
 | 26 | What an agent writes by habit | Four kinds of it are part of the language: HTML's semantic tags, familiar CSS (`display: block` and `inline-flex`, `em` and `rem`, `margin: auto` and simple grids), looks-only properties drawn as near as the subset can with a warning, and runs of text inside a line | The owner's, Dec 17, "All four" on a card. A trial of that day wrote two screens from this design, and each drew on the first try, but its agents wrote these four from habit and the subset refused them. `margin: auto` closes the open question of auto margins |
+| 27 | Filling a screen in | `walk` plays the controls in the order a person uses them and types their values, at a person's pace. `value: auto` and a set given as a number of rows make up values, and a host gives data sets by name | The owner's, Dec 20, 2026. Shown that `walk` refused a settings form, 12:26: "It seems like there is a clear flow. Let's chat about how we can make things easy to automate and fill data, or even have it pick values and populate for you", then "All four, folded into the plan" on a card, and after it: "make sure that we have a plan for text entry, navigation and highlighting at human pace not agent speed". The parts of [A walk](#a-walk), [Pace](#pace) and [Values STM makes up](#values-stm-makes-up) are this document's. Decision 7 stands: typing and pressing are drawn, and nothing behaves |
 
 ## An example
 
@@ -262,7 +272,8 @@ that module, and a host builds its own the same way.
 | `preset` | The name of the [preset](#presets). `wireframe` when left out | No |
 | `canvas` | `width` in pixels, 800 when left out, and `height`, which is the content's height when left out | No |
 | `states` | The names of the [states](#states), in tab order. The first is the default | No |
-| `data` | Named data sets, each a list of mappings, as [Data](#data) gives | No |
+| `data` | Named data sets, each a list of mappings, a mapping or a number of rows to make up, as [Data](#data) gives | No |
+| `fill` | `auto`, which gives every `input`, `select` and `textarea` with no `value` a value STM makes up, or `{ seed: 3 }`, which does the same with another set of values, as [Values STM makes up](#values-stm-makes-up) gives | No |
 | `components` | The source's own components, as [Components](#components) gives | No |
 | `use` | The names of the component libraries the source uses, as [Libraries](#libraries) gives | No |
 
@@ -311,8 +322,8 @@ An element has text or children, never both. A text with a bold word in it is a 
 | `each`, `if` | Any | A repeat and a condition, as [Data](#data) gives |
 | `slot` | A child of a component's use | The name of the slot the child goes to, as [Components](#components) gives |
 | `colspan` | `th`, `td` | The number of columns the cell spans |
-| `value`, `placeholder` | `input`, `select`, `textarea` | The text the control shows, and the text it shows dimmed when it has no value |
-| `type`, `checked` | `input` | `text`, the default, `checkbox` or `radio`, and whether a checkbox or a radio is on |
+| `value`, `placeholder` | `input`, `select`, `textarea` | The text the control shows, and the text it shows dimmed when it has no value. `value: auto` is a value STM makes up, as [Values STM makes up](#values-stm-makes-up) gives |
+| `type`, `checked` | `input` | `text`, the default, `email`, `tel`, `number`, `date`, `password`, `checkbox` or `radio`, and whether a checkbox or a radio is on. `email`, `tel`, `number` and `date` draw as `text` and tell `value: auto` what to make up. `password` draws its value as one dot for each character |
 | `name` | `icon` | The icon's name, as the host's `IIconProvider` knows it. A scalar value is the name too: `- icon: search` |
 | `alt` | `img` | The words the placeholder shows |
 | `href` | `a` | Where the link goes. It is kept and written back, and draws nothing, because a mockup follows no link |
@@ -738,13 +749,25 @@ keeps the state of the step before it, and the first step starts in the default 
   source without the block draws: the state `RenderOptions.State` names, or every state in a row. It does not draw
   the animation's final state, as a Mermaid type does.
 
-**The actions a mockup takes** are `state`, `show`, `hide`, `highlight`, `focus`, `callout`, `badge`, `mark` and
-`clear`. An action that needs a link, such as `travel` and `flow`, is `PropertyNotApplicable`. `show` and `hide`
-fade an element where it stands and move nothing. `in` and `display: none` lay the state out without the element.
+**The actions a mockup takes** are `state`, `show`, `hide`, `highlight`, `focus`, `callout`, `badge`, `mark`,
+`clear`, `type` and `press`. An action that needs a link, such as `travel` and `flow`, is `PropertyNotApplicable`.
+`show` and `hide` fade an element where it stands and move nothing. `in` and `display: none` lay the state out
+without the element.
 
-**Targets.** A plain name is the element with that id, and otherwise the one element whose text it is.
-`class:<name>` is every element with the class. A name that names nothing, or the text of several elements, is
-`UnknownTarget`, as on every type.
+| Action | Takes | What plays |
+|---|---|---|
+| `type` | `{ at, text }`, where `at` is an `input` or a `textarea`, and `text` is the value, `auto` or left out for the control's `value` | The pointer moves to the control and clicks it. The control takes the focus ring and a caret, its placeholder goes, and the text appears one character at a time, as [Pace](#pace) times it. A `password` shows a dot for each character |
+| `press` | A target, which is a `button`, an `a`, a checkbox, a radio or a `select` | The pointer moves to the target and clicks it. A button or a link shows its pressed look for the click. A checkbox or a radio turns on. A `select` shows its `value` after the click, and its list of options is not drawn |
+
+`type` and `press` are drawn and run nothing, as decision 7 has it. A press that should lead to another state is
+followed by a step with `state:`, so the author says what the press does. `fill` is not taken for typing, because
+[docs/animation.md](animation.md) gives it to the meter.
+
+**Targets.** A plain name is the element with that id, and otherwise the one element whose text it is. For a
+control, its text is its label's text, so `Display name` names the field under that label. A control's label is a
+`label` that holds it, or else the `label` just before it among its parent's children. `class:<name>` is every
+element with the class. A name that names nothing, or the text of several elements, is `UnknownTarget`, as on every
+type.
 
 A target is found in the step's state. One that its `in` keeps out of that state is `UnknownTarget`, with the
 states that draw it in the message. One that a rule hides there is known only at the render, where the host's
@@ -754,31 +777,153 @@ presets are, so its action draws nothing and is a warning with the picture.
 
 | Preset | On a mockup |
 |---|---|
+| `walk` | The screen filled in by a person, as [A walk](#a-walk) gives |
 | `tour` | One step for each state, in the order of `states`, with the state's name as the caption. On a source with one state, one step for each child of the canvas, with a `focus` on it |
 | `build` | Starts empty and shows each child of the canvas in order, then each of their children |
 | `point` | A standing highlight on what `only` names |
-| `auto` | `tour` |
-| `walk`, `flow` | `OptionNotApplicable` |
+| `auto` | `walk` when the walk would type at least one value, and otherwise `tour` |
+| `flow` | `OptionNotApplicable` |
 
-**A step's label** is its `label`, and otherwise its state's name, and otherwise its first target's text.
+**A step's label** is its `label`, and otherwise its state's name, and otherwise the label of its action, such as
+"Type Alex Morgan in Display name" and "Press Save changes", and otherwise its first target's text.
 
 A source with states and no `animation:` block does not move. The reader flips its tabs.
 
+### A walk
+
+`walk` answers "what does a person do on this screen?". It visits the controls of the default state in the order a
+browser's Tab key would: the `input`, `select`, `textarea`, `button` and `a` elements in document order, leaving
+out one with the class `disabled`.
+
+- **An `input` or a `textarea`** with a `value`, or with `value: auto` or `fill: auto`, is a `type` of that value.
+  One with no value is left out, so a field the author leaves empty stays empty.
+- **A checkbox or a radio** that is `checked` is a `press`. A `select` with a `value` is a `press`.
+- **One button is pressed, and it ends the walk.** It is the first `button` or `a` with the class `primary`, or
+  else the last `button` in document order. It is pressed after every other control the walk visits, wherever it
+  stands. The other buttons and links are left out, so the walk presses Save and not Cancel.
+- **The walk starts by reading.** The first step begins with the time a person takes to read the text before the
+  first control, as [Pace](#pace) gives, before the pointer moves.
+- **A source with states** walks its default state. The option `then: Saved` adds a step after the press that
+  shows the state Saved, so the walk shows what the press led to. A block has a preset or steps and not both, so
+  `then` is how a walk goes on.
+- **The options.** `path` and `only` name the controls to visit, by id or label, as `path: [Display name, Save
+  changes]`, and `path` gives their order. `from` names the control the walk starts at. `pointer: false` moves the
+  focus with the Tab key and presses with Enter, with no pointer drawn. `pace` multiplies every time of
+  [Pace](#pace): `pace: 2` takes twice as long, and `pace: 0.5` half as long. It is 1 when left out. `reveal` is
+  `OptionNotApplicable`, and `then`, `pointer` and `pace` are `OptionNotApplicable` on another preset or type.
+
+The settings form of decision 27 walks in three steps: "Type Alex Morgan in Display name", "Type alex@example.com in
+Email address" and "Press Save changes".
+
+### Pace
+
+A walk is drawn at the speed a person works, so a viewer can follow each step. The times below are this document's,
+taken from common measures of reading, pointing and typing, and `pace` multiplies all of them.
+
+| Part | Time |
+|---|---|
+| Reading | 0.25 s for each word of the headings, paragraphs and labels before the first control, about 240 words a minute. At least 0.8 s and at most 4 s |
+| Moving the pointer | By Fitts's law, 0.25 s + 0.15 s × log2(1 + d / w), where d is the distance to the target's centre and w is the target's width. At least 0.3 s and at most 1.2 s, eased in and out |
+| Settling | 0.15 s between the pointer's arrival and the click |
+| The click | The focus ring fades in over 0.12 s. A button's pressed look holds for 0.12 s |
+| Before typing | 0.3 s after the click |
+| Typing | A mean of 0.18 s between characters, about 65 words a minute. Each gap is between 0.1 s and 0.3 s, chosen by the walk's seed, and a space or a punctuation mark adds 0.12 s |
+| After typing | 0.3 s before the pointer moves on |
+| A select | 0.4 s between the click and its value |
+| Tab, with `pointer: false` | 0.35 s for each control the focus moves through |
+| After the press | 0.3 s, and then the state `then` names crossfades in over 0.3 s |
+
+- **A step's duration is the sum of its parts.** A step of the walk does not take `stepDuration`. A step with
+  `duration` is stretched or squeezed to it, with every part in the same proportion.
+- **A highlight holds long enough to see.** On a mockup, a step of `tour`, `build` or the author's own steps that
+  names no `duration` and no `stepDuration` takes the time to read what it lights: 0.25 s for each word of its
+  targets' text, at least 1.2 s and at most 5 s. A focus, a callout or a highlight holds for its step and fades
+  over 0.15 s.
+- **The pointer** is drawn above the canvas. It fades in at the canvas's bottom right corner at the walk's start and
+  fades out after the press. With `pointer: false` it is not drawn.
+- **The caret** is drawn at the end of the typed text while the control has the focus. It stays on while the text is
+  typed, and blinks at 0.5 s on and 0.5 s off once the typing stops.
+
+**How it is drawn.** Each part is a track the players already have, so the manifest's track kinds do not change.
+Each prefix of a typed text is a layer of its own, shown by `opacity` tracks, as a `count` shows each of its values.
+The caret is an `opacity` track. The pointer is a layer moved by `translate` tracks and shown by `opacity` tracks.
+The ids of these layers, `<element id>~text-<n>`, `<element id>~caret-0` and `pointer`, are new kinds of id, so the
+id's description in `docs/animation/manifest.schema.json` changes, and the pull request that adds them says why. A
+long text makes many layers, and `MaxAnimationKeyframes` bounds them, as it bounds every animation.
+
 ## Data
 
-`data` holds named sets, each a list of mappings. The values are scalars, shown as written.
+`data` holds named sets. A set is a list of mappings, a mapping, or a number of rows for STM to make up. The values
+are scalars, shown as written.
+
+```yaml
+data:
+  plans:                           # rows as written
+    - { name: Ship the editor, steps: 12 of 14, status: ok }
+  user: { name: Alex Morgan, email: alex@example.com }   # one record
+  people: 5                        # five rows made up
+```
 
 | Attribute | Meaning |
 |---|---|
 | `each: plans` | Draws the element once for each row of the set `plans`, in order. A set with no rows draws nothing |
-| `$field` | In a text or in the value of any attribute, such as `class`, `style` or an icon's `name`, the row's value of that field. `${field}` is the same where a letter follows, and `$$` is a dollar sign. A `$` that no letter, `_` or `{` follows is a dollar sign too, so `$40` is text |
+| `$field` | In a text or in the value of any attribute, such as `class`, `style`, `value` or an icon's `name`, the row's value of that field. `${field}` is the same where a letter follows, and `$$` is a dollar sign. A `$` that no letter, `_` or `{` follows is a dollar sign too, so `$40` is text |
+| `$set.field` | Anywhere, the value of `field` in the set `set`, which is a mapping. `value: $user.email` fills a field from the record `user` |
 | `if: field` | Draws the element only when the row's field has a value other than nothing, `false` or `""`. `if: "!field"` is the opposite |
 
-- A `$field` outside a repeat, or one the row lacks, is a problem that lists the fields.
+- A `$field` outside a repeat, or one the row lacks, is a problem that lists the fields. A `$set.field` whose set is
+  not a mapping, or lacks the field, is a problem that lists them too.
 - A repeat inside a repeat reads the inner row first and then the outer one.
 - A value is never formatted. A number that should read `1,204` or `42%` is written that way in the data. Formatting
   is left out until InauguralSwim's subset lowers it.
 - `class: $status` gives each row a class from its data, which the stylesheet then styles, as `.warn` in the example.
+- **A host gives sets by name.** `RenderOptions.Data` holds sets by name as YAML text, which JSON is too, and
+  `stm render screen.mockup --data user=user.json` gives one from a file. A set the host gives replaces the
+  source's set of that name, and is checked as the source's would be. A name the source does not define is a
+  warning that lists its sets. A host that keeps drawings keys them by the sets it gave too. So a script renders one
+  screen for each test user without editing the source.
+
+### Values STM makes up
+
+`value: auto`, `fill: auto` and a set given as a number of rows ask STM for plausible values. STM picks each from
+read-only tables in the core by the kind of the field.
+
+**The kind of a field** comes from the first of these that names one: the `input`'s `type`, then the words of its
+id and classes, then its label's text, then its placeholder. In a set of made-up rows, a field's kind comes from
+its name, as `$email` gives an email. The words are matched in English, as `email`, `e-mail` and `Email address`.
+
+| Kind | Words | Made up as |
+|---|---|---|
+| Name | `name`, `full name`, `display name` | Alex Morgan |
+| First name, last name | `first`, `given`, `last`, `family`, `surname` | Alex, Morgan |
+| User name | `user`, `username`, `handle` | alexm |
+| Email | `type: email`, `email`, `e-mail` | alex.morgan@example.com |
+| Phone | `type: tel`, `phone`, `mobile` | +1 555 0142, from the numbers 555 0100 to 0199 kept for fiction |
+| Company | `company`, `organisation`, `organization`, `team` | Northwind Labs |
+| Address, city, country | `address`, `street`, `city`, `country` | 12 Elm Street, Portland, Canada |
+| Web address | `url`, `website`, `link` | https://example.com/alex |
+| Date | `type: date`, `date`, `due`, `birthday` | Mar 14, 2027 |
+| Number | `type: number`, `count`, `quantity`, `age` | 42 |
+| Amount | `price`, `amount`, `total`, `cost` | $1,204.00 |
+| Status | `status`, `state` | Active, Pending or Paused |
+| Password | `type: password`, `password` | Ten characters, drawn as dots |
+| Title, text | `title`, `subject`, `description`, `notes`, `message` | A short sentence of plain words |
+| Anything else | | The label's text and a number, as Field 1 |
+
+- **One person for each form and each row.** The made-up values of one row, or of the controls of a source outside
+  any repeat, belong to one made-up person, so Alex Morgan's email is alex.morgan@example.com.
+- **The same source gets the same values.** Each value is chosen by the field's kind, the person's number and the
+  seed, which is 1 unless `fill` gives another. Nothing is random, so a test and the Chromium oracle see the same
+  picture. A made-up value is written in one fixed form, which is not a formatting of a number or a date.
+- **The values are plainly made up.** Emails and web addresses are at `example.com`, phone numbers are the ones kept
+  for fiction, and the tables hold no real person's name with their details.
+- **A made-up row** has an `id` from 1, and every field the repeat's `$field` names. `data: { people: 5 }` with
+  `- tr: { each: people, children: [ { td: $name }, { td: $email }, { td: $status } ] }` draws five rows of names,
+  emails and statuses.
+- **The tables are small.** About fifty first names, fifty last names and twenty each of the other lists, as static
+  read-only data. A field of no kind gets the label's text and a number, with no problem, because a made-up value
+  never stops a drawing.
+- `stm parse` writes `auto` and a number of rows back as written, and does not write the values it made up.
 
 ## Components
 
@@ -1127,7 +1272,7 @@ These are goals. Nothing is measured, because nothing is built.
 - **A box inside a line.** A run of text is never a box, so a badge or a button in the middle of a sentence is not
   drawn there. A `.row` of the text and the badge is.
 - **Behaviour.** No taps, no navigation, no forms that submit and no data actions. A screen that must behave is the
-  running app.
+  running app. A walk's `type` and `press` are drawn as a person would do them, and run nothing.
 - **Scripts, external images, external fonts, and links that are followed.** An `a` is drawn, and its `href` goes
   nowhere.
 - **Media queries, pseudo-elements and `!important`.** `transition` and `animation` are dropped with a warning.
