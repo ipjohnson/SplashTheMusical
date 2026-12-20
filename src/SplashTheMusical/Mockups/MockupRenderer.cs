@@ -8,7 +8,8 @@ namespace SplashTheMusical.Mockups;
 
 /// <summary>
 /// Draws a laid out mockup: for each box its shadow, its background, its border, its text and then its children. No
-/// CSS of the source reaches the SVG as text. Each box is drawn with the values its style computed to.
+/// CSS of the source reaches the SVG as text. Each box is drawn with the values its style computed to. In the
+/// <c>handDrawn</c> look each border and line is a rough stroke of <see cref="MockupRenderContext.Sketch"/>.
 /// </summary>
 internal ref struct MockupRenderer
 {
@@ -242,7 +243,14 @@ internal ref struct MockupRenderer
 		{
 			// A stroke is centred on its outline, so the outline is half the border's width inside the box.
 			var half = top / 2;
-			WriteShape(outer.Inset(half, half, half, half));
+			var middle = outer.Inset(half, half, half, half);
+			if (_context.Sketch is { } sketch)
+			{
+				WriteSketch(sketch.Outline(new MockupOutline(middle)), style, 0);
+				return;
+			}
+
+			WriteShape(middle);
 			_svg.WriteAttribute("fill", "none");
 			WriteStroke(style, 0);
 			_svg.EndElement();
@@ -290,7 +298,7 @@ internal ref struct MockupRenderer
 	/// The border of a rounded box whose sides differ: the ring between the box's outline and the inside of its border.
 	/// A ring of one style and colour is one path. Otherwise each side paints the part of the ring that the lines from
 	/// its outer corners through the border's inner corners cut out, as Chromium joins two sides. A dashed or dotted
-	/// side of such a border is a line along the side between its corners.
+	/// side of such a border, and every side in the <c>handDrawn</c> look, is a line along the side between its corners.
 	/// </summary>
 	private void DrawRoundedSides(MockupStyle style, MockupRoundedBox outer)
 	{
@@ -312,7 +320,8 @@ internal ref struct MockupRenderer
 			return;
 		}
 
-		if (oneLine && style.BorderStyle[first] == MockupBorderStyle.Solid)
+		var sketched = _context.Sketch is not null;
+		if (oneLine && style.BorderStyle[first] == MockupBorderStyle.Solid && !sketched)
 		{
 			WriteRing(ring, style.Resolve(style.BorderColor[first]));
 			_svg.EndElement();
@@ -327,7 +336,7 @@ internal ref struct MockupRenderer
 				continue;
 			}
 
-			if (style.BorderStyle[side] != MockupBorderStyle.Solid)
+			if (style.BorderStyle[side] != MockupBorderStyle.Solid || sketched)
 			{
 				var (x, y, width, height) = (outer.X, outer.Y, outer.Width, outer.Height);
 				var half = used / 2;
@@ -431,6 +440,12 @@ internal ref struct MockupRenderer
 
 	private readonly void WriteLine(MockupStyle style, int side, double x1, double y1, double x2, double y2)
 	{
+		if (_context.Sketch is { } sketch)
+		{
+			WriteSketch(sketch.Line(x1, y1, x2, y2), style, side);
+			return;
+		}
+
 		_svg.StartElement("line");
 		_svg.WriteAttribute("x1", x1);
 		_svg.WriteAttribute("y1", y1);
@@ -669,6 +684,21 @@ internal ref struct MockupRenderer
 
 		foreach (var (x1, x2) in ((double, double)[])[(left, right), (right, left)])
 		{
+			if (_context.Sketch is { } sketch)
+			{
+				foreach (var d in sketch.Line(x1, top, x2, bottom))
+				{
+					_svg.StartElement("path");
+					_svg.WriteAttribute("d", d);
+					_svg.WriteAttribute("fill", "none");
+					WriteFill("stroke", style.Color);
+					_svg.WriteAttribute("stroke-width", 1);
+					_svg.EndElement();
+				}
+
+				continue;
+			}
+
 			_svg.StartElement("line");
 			_svg.WriteAttribute("x1", x1);
 			_svg.WriteAttribute("y1", top);
@@ -837,6 +867,19 @@ internal ref struct MockupRenderer
 		}
 	}
 
+	/// <summary>The paths of a rough stroke, each painted as the side <paramref name="side"/> of the border.</summary>
+	private readonly void WriteSketch(IReadOnlyList<string> paths, MockupStyle style, int side)
+	{
+		foreach (var d in paths)
+		{
+			_svg.StartElement("path");
+			_svg.WriteAttribute("d", d);
+			_svg.WriteAttribute("fill", "none");
+			WriteStroke(style, side);
+			_svg.EndElement();
+		}
+	}
+
 	private readonly void WriteStroke(MockupStyle style, int side)
 	{
 		var width = style.BorderUsed(side);
@@ -863,7 +906,7 @@ internal ref struct MockupRenderer
 		_svg.WriteAttribute(name, $"rgb({Channel(color.R)},{Channel(color.G)},{Channel(color.B)})");
 		if (color.A < 1)
 		{
-			_svg.WriteAttribute("fill-opacity", color.A);
+			_svg.WriteAttribute(name == "stroke" ? "stroke-opacity" : "fill-opacity", color.A);
 		}
 	}
 

@@ -4,6 +4,7 @@ import { defineConfig } from 'vitepress'
 const repository = 'https://github.com/ipjohnson/SplashTheMusical'
 // The mermaid.js the playground page draws with, which package.json pins to the oracle's.
 const mermaid = JSON.parse(fs.readFileSync(new URL('../node_modules/mermaid/package.json', import.meta.url), 'utf8'))
+const workerName = fs.readFileSync(new URL('../public/playground/_framework/worker-name.txt', import.meta.url), 'utf8')
 
 const base = process.env.SITE_BASE ?? '/SplashTheMusical/'
 
@@ -18,7 +19,12 @@ export default defineConfig({
 	cleanUrls: true,
 	lastUpdated: false,
 	srcExclude: ['README.md'],
-	vite: { define: { __MERMAID_VERSION__: JSON.stringify(mermaid.version) } },
+	vite: {
+		define: {
+			__MERMAID_VERSION__: JSON.stringify(mermaid.version),
+			__PLAYGROUND_WORKER__: JSON.stringify(`/playground/_framework/${workerName}`),
+		},
+	},
 	themeConfig: {
 		nav: [
 			{ text: 'Guide', link: '/guide/getting-started' },

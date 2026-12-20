@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Playground
-description: Draw a Mermaid diagram with STM in your browser, beside mermaid.js.
+description: Compare Mermaid diagrams or preview an STM mockup in your browser.
 ---
 
 <ClientOnly>

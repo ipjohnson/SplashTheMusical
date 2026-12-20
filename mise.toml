@@ -410,7 +410,7 @@ run = [
 description = "Serve the documentation site at http://localhost:5173/SplashTheMusical/. Runs mise run parity when .artifacts/parity is missing"
 run = [
   "test -d site/node_modules || npm ci --prefix site --no-audit --no-fund",
-  "test -d site/public/playground/_framework || npm run playground --prefix site",
+  "test -f site/public/playground/_framework/worker-name.txt || npm run playground --prefix site",
   "test -f .artifacts/parity/README.md || mise run parity",
   "npm run dev --prefix site",
 ]

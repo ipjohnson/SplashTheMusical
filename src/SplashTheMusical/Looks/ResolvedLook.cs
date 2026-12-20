@@ -1,3 +1,4 @@
+using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Themes;
@@ -23,6 +24,7 @@ internal sealed class ResolvedLook
 		ConfigDefaults = look.ConfigDefaults;
 		Rules = look is StmLook stm ? stm.Rules : look as ILookRules;
 		Options = look.Options ?? LookOptions.Default;
+		Roles = AnimationRoles.Of(look);
 		var classes = look.Classes ?? [];
 		_classes = new StyleClass[classes.Count];
 		for (var i = 0; i < _classes.Length; i++)
@@ -52,11 +54,14 @@ internal sealed class ResolvedLook
 
 	public LookOptions Options { get; }
 
+	/// <summary>The look's base colours of the roles, or <c>null</c> for the defaults.</summary>
+	public RoleColors? Roles { get; }
+
 	/// <summary>The instance's site config with the look's config defaults under it.</summary>
 	public ConfigSite Site { get; }
 
 	/// <summary>A site config of one call with the look's config defaults under it.</summary>
-	public ConfigSite SiteOf(MermaidValue? siteConfig) => new(ConfigMerge.UnderSite(ConfigDefaults, siteConfig), Themes, Rules, Options.Sheen is not null);
+	public ConfigSite SiteOf(MermaidValue? siteConfig) => new(ConfigMerge.UnderSite(ConfigDefaults, siteConfig), Themes, Rules, Options.Sheen is not null, Roles);
 
 	/// <summary>The diagram's classes, after the look's classes the diagram does not define.</summary>
 	public IReadOnlyList<StyleClass> Classes(IReadOnlyList<StyleClass> diagram)

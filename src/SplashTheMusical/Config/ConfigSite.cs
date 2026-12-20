@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Themes;
@@ -14,12 +15,13 @@ internal sealed class ConfigSite
 	private ConfigMerge.Initialized? _initialized;
 	private ConditionalWeakTable<MermaidValue, ThemeStyles>? _themeStyles;
 
-	public ConfigSite(MermaidValue? options, IThemeProvider themes, ILookRules? lookRules = null, bool lookSheen = false)
+	public ConfigSite(MermaidValue? options, IThemeProvider themes, ILookRules? lookRules = null, bool lookSheen = false, RoleColors? lookRoles = null)
 	{
 		Options = options;
 		Themes = themes;
 		LookRules = lookRules;
 		LookSheen = lookSheen;
+		LookRoles = lookRoles;
 		Hash = ConfigHash.Of(options);
 	}
 
@@ -33,6 +35,9 @@ internal sealed class ConfigSite
 
 	/// <summary>Whether the look has a <see cref="LookOptions.Sheen"/>, whose rule <see cref="MermaidStylesheet.LookSheen"/> follows the look's rules.</summary>
 	public bool LookSheen { get; }
+
+	/// <summary>The look's base colours of the roles, which a mockup's custom properties take, or <c>null</c> for the defaults.</summary>
+	public RoleColors? LookRoles { get; }
 
 	/// <summary>The hash of <see cref="Options"/> by value.</summary>
 	public int Hash { get; }
@@ -79,7 +84,7 @@ internal sealed class ConfigSite
 	public bool SameAs(ConfigSite other) =>
 		ReferenceEquals(this, other)
 		|| (Hash == other.Hash && ReferenceEquals(Themes, other.Themes) && ReferenceEquals(LookRules, other.LookRules) && LookSheen == other.LookSheen
-			&& Equals(Options, other.Options));
+			&& LookRoles == other.LookRoles && Equals(Options, other.Options));
 }
 
 /// <summary>A hash of a <see cref="MermaidValue"/> by its whole contents, which equal values share.</summary>

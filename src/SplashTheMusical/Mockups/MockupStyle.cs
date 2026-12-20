@@ -30,6 +30,21 @@ internal enum MockupTextAlign
 	Right,
 }
 
+/// <summary>
+/// CSS's <c>display</c> of the subset. <see cref="Default"/> is a box no rule gives a <c>display</c>, a flex column as
+/// every box is, which puts inline boxes in lines as <see cref="Block"/> does.
+/// </summary>
+internal enum MockupDisplay
+{
+	Default,
+	Flex,
+	Block,
+	InlineFlex,
+	InlineBlock,
+	Grid,
+	None,
+}
+
 internal enum MockupDecoration
 {
 	None,
@@ -43,9 +58,27 @@ internal enum MockupDecoration
 /// </summary>
 internal sealed class MockupStyle
 {
-	public bool DisplayNone { get; set; }
+	public MockupDisplay Display { get; set; }
 
+	public bool DisplayNone
+	{
+		get => Display == MockupDisplay.None;
+		set => Display = value ? MockupDisplay.None : Display == MockupDisplay.None ? MockupDisplay.Default : Display;
+	}
+
+	/// <summary>An inline box: <c>display: inline-flex</c> or <c>inline-block</c>.</summary>
+	public bool Inline => Display is MockupDisplay.InlineFlex or MockupDisplay.InlineBlock;
+
+	/// <summary><c>flex-direction: row</c>. It counts only where <see cref="DirectionSet"/> says a rule set it, and an inline box is a row otherwise.</summary>
 	public bool Row { get; set; }
+
+	public bool DirectionSet { get; set; }
+
+	/// <summary>The column tracks of a grid, each a length, a percentage or a number of <c>fr</c>.</summary>
+	public MockupLength[] GridColumns { get; set; } = [];
+
+	/// <summary>How many columns of its grid the box spans, with 0 for every column.</summary>
+	public int GridColumnSpan { get; set; } = 1;
 
 	public bool Wrap { get; set; }
 
@@ -89,6 +122,9 @@ internal sealed class MockupStyle
 
 	public double[] Margin { get; } = new double[4];
 
+	/// <summary>The sides whose margin is <c>auto</c>, whose value in <see cref="Margin"/> is then 0.</summary>
+	public bool[] MarginAuto { get; } = new bool[4];
+
 	/// <summary>The widths as written. <see cref="BorderUsed"/> is what a side draws.</summary>
 	public double[] BorderWidth { get; } = [3, 3, 3, 3];
 
@@ -130,6 +166,12 @@ internal sealed class MockupStyle
 
 	public double FontSize { get; set; } = 16;
 
+	/// <summary>The parent's font size, which an <c>em</c> in <c>font-size</c> is of.</summary>
+	public double ParentFontSize { get; set; } = 16;
+
+	/// <summary>The canvas's font size, which a <c>rem</c> is of.</summary>
+	public double RootFontSize { get; set; } = 16;
+
 	public int FontWeight { get; set; } = 400;
 
 	public bool Italic { get; set; }
@@ -165,6 +207,8 @@ internal sealed class MockupStyle
 		Color = Color,
 		FontFamily = FontFamily,
 		FontSize = FontSize,
+		ParentFontSize = FontSize,
+		RootFontSize = RootFontSize,
 		FontWeight = FontWeight,
 		Italic = Italic,
 		LineHeight = LineHeight,
