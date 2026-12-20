@@ -234,13 +234,13 @@ public sealed class MermaidStyleKey
 	internal ConfigSite Site { get; }
 
 	public override bool Equals(object? obj) =>
-		ReferenceEquals(this, obj)
-		|| (obj is MermaidStyleKey other
-			&& _hash == other._hash
-			&& string.Equals(DiagramType, other.DiagramType, StringComparison.Ordinal)
-			&& ReferenceEquals(Module, other.Module)
-			&& Site.SameAs(other.Site)
-			&& (ReferenceEquals(DocumentConfig, other.DocumentConfig) || DocumentConfig.Equals(other.DocumentConfig)));
+		obj is MermaidStyleKey other
+		&& (ReferenceEquals(this, other)
+			|| (_hash == other._hash
+				&& string.Equals(DiagramType, other.DiagramType, StringComparison.Ordinal)
+				&& ReferenceEquals(Module, other.Module)
+				&& Site.SameAs(other.Site)
+				&& (ReferenceEquals(DocumentConfig, other.DocumentConfig) || DocumentConfig.Equals(other.DocumentConfig))));
 
 	public override int GetHashCode() => _hash;
 }

@@ -52,6 +52,18 @@ public class SvgValuesTests
 		SvgValues.IsAllowedPaint(value).Should().Be(allowed);
 
 	[VerifyTest]
+	[ScheduleGroup("Alone", Exclusive = true, MaxParallel = 1)]
+	public void TheCaseInsensitiveLookupsAllocateNothing()
+	{
+		Allocations.Measure(() => Found = SvgValues.IsAllowedPaint("OkLch(50% 0.1 120)")).Should().Be(0);
+		Allocations.Measure(() => Found = CssText.IsOneOfIgnoreCase("Drop-Shadow".AsSpan(), Names)).Should().Be(0);
+	}
+
+	private static readonly string[] Names = ["rgb", "drop-shadow"];
+
+	private static bool Found { get; set; }
+
+	[VerifyTest]
 	[Row("rgb(1, 2, 3)", true)]
 	[Row("HSLA(1, 2%, 3%, 0.5)", true)]
 	[Row("Drop-Shadow(1px 1px 2px #000)", true)]

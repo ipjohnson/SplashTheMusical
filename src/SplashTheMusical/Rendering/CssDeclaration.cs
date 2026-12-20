@@ -313,7 +313,9 @@ internal sealed class CssDeclaration
 	private static readonly SearchValues<char> StringForbidden = SearchValues.Create(";{}()[]\\<>&!@/*`=\r\f");
 
 	/// <summary>The functions a value may call, compared without case by <see cref="CssText.IsOneOfIgnoreCase"/>.</summary>
-	private static readonly string[] Functions = ["rgb", "rgba", "hsl", "hsla", "drop-shadow", "blur"];
+	private static readonly string[] Functions = BuildFunctions();
+
+	private static string[] BuildFunctions() => ["rgb", "rgba", "hsl", "hsla", "drop-shadow", "blur"];
 
 	private static bool IsNames(ReadOnlySpan<char> text)
 	{

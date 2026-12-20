@@ -33,7 +33,8 @@ internal sealed class YamlSpans
 		var index = IndexOf(collection, hash);
 		if (index >= 0)
 		{
-			_children[index] = _children[index] with { Spans = [.. spans] };
+			var child = _children[index];
+			_children[index] = new Child(child.Collection, [.. spans], child.Previous);
 			return;
 		}
 
