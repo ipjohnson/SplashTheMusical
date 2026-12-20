@@ -398,6 +398,17 @@ internal static class MockupProperties
 				expected = decoration is null ? "text-decoration is none, underline or line-through." : null;
 				style.Decoration = decoration ?? style.Decoration;
 				return true;
+			case "list-style" or "list-style-type":
+				MockupListStyle? listStyle = one switch
+				{
+					"disc" => MockupListStyle.Disc,
+					"decimal" => MockupListStyle.Decimal,
+					"none" => MockupListStyle.None,
+					_ => null,
+				};
+				expected = listStyle is null ? $"{property} is disc, decimal or none." : null;
+				style.ListStyle = listStyle ?? style.ListStyle;
+				return true;
 		}
 
 		return SetBorder(style, property, parts, out expected) || SetSide(style, property, one, out expected);

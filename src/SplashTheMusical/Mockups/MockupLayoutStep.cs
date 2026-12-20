@@ -182,9 +182,20 @@ internal static class MockupLayoutStep
 		}
 
 		var children = new PwtBox[node.Children.Count];
+		var items = 0;
 		for (var i = 0; i < children.Length; i++)
 		{
 			var child = node.Children[i];
+			if (child.Tag == "li" && !child.Style.DisplayNone)
+			{
+				// An item that is not displayed takes no number, as CSS counts the items of an ol.
+				items++;
+				if (Marker(child.Style.ListStyle, items) is { } marker)
+				{
+					child.Marker = texts.Add(marker, child.Style);
+				}
+			}
+
 			if (child.Run >= 0)
 			{
 				child.Box.Content = child.Run;
@@ -206,6 +217,14 @@ internal static class MockupLayoutStep
 
 		box.Children = children;
 	}
+
+	/// <summary>The marker of the <paramref name="number"/>th shown item of a list, without the space after it, or <c>null</c>.</summary>
+	public static string? Marker(MockupListStyle style, int number) => style switch
+	{
+		MockupListStyle.Disc => "\u2022",
+		MockupListStyle.Decimal => number.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".",
+		_ => null,
+	};
 
 	/// <summary>
 	/// Refuses what a table's layout does not take, once the cascade has given every element its style: a frame on a
