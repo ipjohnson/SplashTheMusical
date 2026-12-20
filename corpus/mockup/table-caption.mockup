@@ -1,0 +1,20 @@
+mockup
+canvas: { width: 460 }
+style: |
+  :root { padding: 16px }
+  table { width: 100% }
+  caption { padding-bottom: 8px }
+body:
+  - table:
+      - caption: Plans this quarter
+      - thead:
+          - tr:
+              - th: Plan
+              - th: Owner
+      - tbody:
+          - tr:
+              - td: Ship the editor
+              - td: Ada
+          - tr:
+              - td: Write the guide
+              - td: Grace

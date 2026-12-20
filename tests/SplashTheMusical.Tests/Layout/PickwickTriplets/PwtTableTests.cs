@@ -286,6 +286,40 @@ public class PwtTableTests
 		(table.BoxWidth, cell.BoxWidth, other.X).Should().Be((70, 70, 70));
 	}
 
+	[VerifyTest]
+	public void ACaptionStandsAboveTheTablesBorderAsWideAsTheTable()
+	{
+		var caption = Text(0, null);
+		caption.Caption = true;
+		(caption.MarginTop, caption.MarginBottom, caption.MarginLeft, caption.MarginRight) = (5, 5, 7, 7);
+		var cell = Cell(null, 10);
+		var table = Table(caption, Tr(cell));
+		(table.BorderTop, table.BorderRight, table.BorderBottom, table.BorderLeft) = (3, 3, 3, 3);
+		(table.PaddingTop, table.PaddingRight, table.PaddingBottom, table.PaddingLeft) = (5, 5, 5, 5);
+		Run(new PwtBox { Children = [table] }, 200, new Texts((30, 60)));
+
+		Place(caption).Should().Be((7, 5, 186, 10));
+		table.TopSpace.Should().Be(20);
+		Place(table.Children[1]).Should().Be((8, 28, 184, 10));
+		Place(table).Should().Be((0, 0, 200, 46));
+	}
+
+	[VerifyTest]
+	public void ATableIsNeverNarrowerThanItsCaptionsLeastWidth()
+	{
+		var caption = Text(0, null);
+		caption.Caption = true;
+		var cell = Cell(23, 10);
+		var table = Table(caption, Tr(cell));
+		var texts = new Texts((45, 100));
+		Run(new PwtBox { Row = true, AlignItems = PwtAlign.Start, Children = [table] }, 300, texts);
+
+		(PwtIntrinsic.MinWidth(table, texts), PwtIntrinsic.MaxWidth(table, texts)).Should().Be((45, 45));
+		Place(caption).Should().Be((0, 0, 45, 30));
+		Place(cell).Should().Be((0, 0, 45, 10));
+		table.BoxHeight.Should().Be(40);
+	}
+
 	private static PwtBox Table(params PwtBox[] rows) => new() { Table = true, Children = rows };
 
 	private static PwtBox FixedTable(double width, params PwtBox[] rows) =>

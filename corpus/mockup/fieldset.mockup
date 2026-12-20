@@ -1,0 +1,17 @@
+mockup
+canvas: { width: 420 }
+style: |
+  :root { padding: 16px; gap: 12px }
+  fieldset { gap: 6px }
+body:
+  - form:
+      - fieldset:
+          - legend: Account
+          - label: Email
+          - input: { type: email, placeholder: you@example.com }
+          - label: Password
+          - input: { type: password, value: hunter2 }
+  - fieldset:
+      - legend: Notifications
+      - p: Email me when a plan I follow changes its owner or its due date.
+  - button.primary: Save

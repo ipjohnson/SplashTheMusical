@@ -1,0 +1,14 @@
+mockup
+canvas: { width: 420 }
+style: |
+  :root { padding: 16px; gap: 8px }
+body:
+  - label: Plan
+  - select:
+      - option: Free
+      - option: { text: Team, selected: true }
+      - option: Enterprise
+  - label: Billing
+  - select:
+      - option: Monthly
+      - option: Yearly

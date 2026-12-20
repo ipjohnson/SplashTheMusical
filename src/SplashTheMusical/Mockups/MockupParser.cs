@@ -22,13 +22,15 @@ internal ref struct MockupParser
 		"div", "p", "h1", "h2", "h3", "h4", "h5", "h6", "header", "nav", "main", "section", "aside", "footer", "article", "ul", "ol", "li",
 		"label", "span", "a", "strong", "em", "small", "button", "input", "select", "textarea", "img", "icon", "hr", "table", "tr", "th", "td",
 		"b", "i", "u", "s", "mark", "kbd", "code", "blockquote", "figure", "figcaption", "form", "thead", "tbody", "tfoot",
+		"fieldset", "legend", "option", "caption", "progress", "details", "summary", "dialog",
 	];
 
 	private static readonly string[] Attributes = BuildAttributes();
 
 	private static string[] BuildAttributes() =>
 	[
-		"text", "children", "style", "class", "in", "each", "if", "slot", "colspan", "value", "placeholder", "type", "checked", "name", "alt", "href",
+		"text", "children", "style", "class", "in", "each", "if", "slot", "colspan", "value", "placeholder", "type", "checked", "selected", "max", "open",
+		"name", "alt", "href",
 	];
 
 	/// <summary>The most columns a cell spans, as HTML's <c>colspan</c> has it.</summary>
@@ -269,15 +271,47 @@ internal ref struct MockupParser
 	/// <c>tr</c>, and anything else under any of them, as an HTML parser would move it out of the table. A <c>thead</c>
 	/// comes before every row and other group of its table, and a <c>tfoot</c> after them, because a browser draws them
 	/// there whatever their order. Refuses an <c>li</c> outside a <c>ul</c> or an <c>ol</c>, and anything else under a
-	/// list.
+	/// list. A <c>caption</c>, a <c>legend</c> and a <c>summary</c> are the first child of a <c>table</c>, a
+	/// <c>fieldset</c> and a <c>details</c>, and a details has its summary. An <c>option</c> is a child of a
+	/// <c>select</c> and holds text alone, and a select holds only options.
 	/// </summary>
 	private void CheckParents(List<MockupElement> elements, MockupElement? parent)
 	{
 		var rowsSeen = false;
 		var footSeen = false;
-		foreach (var element in elements)
+		for (var index = 0; index < elements.Count; index++)
 		{
+			var element = elements[index];
 			var tag = element.Tag;
+			if (FirstChildOf(tag) is { } owner && (parent?.Tag != owner || index != 0))
+			{
+				Fail(MockupProblems.InvalidElement, $"{FirstChildReason(tag)}, so it is the first child of a {owner}, and its parent is {Parent(parent)}. Put it first under a {owner}, such as '- {owner}:' with '- {tag}: {element.Text ?? FirstChildExample(tag)}' under it.", element.Line, element.Column);
+			}
+
+			if (tag == "details" && (element.Children.Count == 0 || element.Children[0].Tag != "summary"))
+			{
+				Fail(MockupProblems.InvalidElement, "A details needs a 'summary' as its first child, the line it shows when it is closed, such as '- summary: Advanced'. What it shows when it is open comes after.", element.Line, element.Column);
+			}
+
+			if (tag == "option" && parent?.Tag != "select")
+			{
+				Fail(MockupProblems.InvalidElement, $"An 'option' is a choice of a select, and its parent is {Parent(parent)}. Put it under a select, such as '- select:' with '- option: {element.Text ?? "Monthly"}' under it.", element.Line, element.Column);
+			}
+			else if (parent?.Tag == "select" && tag != "option")
+			{
+				Fail(MockupProblems.InvalidElement, $"A select holds only 'option' children, and '{tag}' is not one. Put it beside the select.", element.Line, element.Column);
+			}
+
+			if (tag == "option" && element.Children.Count > 0)
+			{
+				Fail(MockupProblems.InvalidElement, "An 'option' holds its text alone, which is the value its select shows, such as '- option: Monthly'.", element.Line, element.Column);
+			}
+
+			if (tag == "select" && element.Children.Count > 0)
+			{
+				CheckOptions(element);
+			}
+
 			if (tag == "tr" && parent?.Tag is not ("table" or "thead" or "tbody" or "tfoot"))
 			{
 				Fail(MockupProblems.InvalidElement, $"A 'tr' is a row of a table, and its parent is {Parent(parent)}. Put it under a table, such as '- table:' with '- tr:' under it.", element.Line, element.Column);
@@ -290,9 +324,9 @@ internal ref struct MockupParser
 			{
 				Fail(MockupProblems.InvalidElement, $"A '{tag}' is a cell of a row, and its parent is {Parent(parent)}. Put it under a row, such as '- tr:' with '- {tag}: Plan' under it.", element.Line, element.Column);
 			}
-			else if (parent?.Tag == "table" && tag != "tr" && !IsRowGroup(tag))
+			else if (parent?.Tag == "table" && tag != "tr" && tag != "caption" && !IsRowGroup(tag))
 			{
-				Fail(MockupProblems.InvalidElement, $"A table holds only 'tr' rows and the groups 'thead', 'tbody' and 'tfoot', and '{tag}' is not one. Put it in a cell, such as '- tr:' with '- td:' under it and the '{tag}' under that.", element.Line, element.Column);
+				Fail(MockupProblems.InvalidElement, $"A table holds only a 'caption', 'tr' rows and the groups 'thead', 'tbody' and 'tfoot', and '{tag}' is not one. Put it in a cell, such as '- tr:' with '- td:' under it and the '{tag}' under that.", element.Line, element.Column);
 			}
 			else if (IsRowGroup(parent?.Tag) && tag != "tr")
 			{
@@ -311,7 +345,7 @@ internal ref struct MockupParser
 				Fail(MockupProblems.InvalidElement, "A 'tfoot' is drawn at the bottom of its table, so it comes last. Move it below the table's rows and groups.", element.Line, element.Column);
 			}
 
-			if (parent?.Tag == "table")
+			if (parent?.Tag == "table" && tag != "caption")
 			{
 				rowsSeen = true;
 				footSeen |= tag == "tfoot";
@@ -336,6 +370,50 @@ internal ref struct MockupParser
 			}
 
 			CheckParents(element.Children, element);
+		}
+	}
+
+	/// <summary>The tag whose first child <paramref name="tag"/> is, or <c>null</c> for a tag that may stand anywhere.</summary>
+	private static string? FirstChildOf(string tag) => tag switch
+	{
+		"caption" => "table",
+		"legend" => "fieldset",
+		"summary" => "details",
+		_ => null,
+	};
+
+	private static string FirstChildReason(string tag) => tag switch
+	{
+		"caption" => "A 'caption' is the title of a table, drawn above its rows",
+		"legend" => "A 'legend' is the title of a fieldset, drawn on its top border",
+		_ => "A 'summary' is the line a details shows when it is closed",
+	};
+
+	private static string FirstChildExample(string tag) => tag switch
+	{
+		"caption" => "Plans",
+		"legend" => "Account",
+		_ => "Advanced",
+	};
+
+	/// <summary>Refuses a select whose options leave what it shows in doubt: one with a value or a placeholder too, or with two selected options.</summary>
+	private void CheckOptions(MockupElement select)
+	{
+		if (select.Value is not null || select.Placeholder is not null)
+		{
+			var attribute = select.Value is not null ? "value" : "placeholder";
+			Fail(MockupProblems.InvalidElement, $"A select with options shows the selected one, and this one has a {attribute} too. Pick one: drop the {attribute} and write 'selected: true' on the option to show, or drop the options.", select.Line, select.Column);
+		}
+
+		var selected = false;
+		foreach (var option in select.Children)
+		{
+			if (option.Selected && selected)
+			{
+				Fail(MockupProblems.InvalidElement, "A select shows one option, and a second one is selected. Write 'selected: true' on one option only.", option.Line, option.Column);
+			}
+
+			selected |= option.Selected;
 		}
 	}
 
@@ -464,6 +542,9 @@ internal ref struct MockupParser
 				break;
 			case MermaidValueKind.String when element.Tag == "icon":
 				element.Name = value.String;
+				break;
+			case MermaidValueKind.String when element.Tag == "select":
+				Fail(MockupProblems.InvalidElement, SelectText, valueSpan.Line, valueSpan.Column);
 				break;
 			case MermaidValueKind.String when element.HoldsNothing:
 			case MermaidValueKind.Sequence when element.HoldsNothing:
@@ -615,10 +696,13 @@ internal ref struct MockupParser
 	}
 
 	/// <summary>The problem of a text or children given to an element that holds neither, with what to write instead.</summary>
+	private const string SelectText = "'select' holds no text. It shows its value, such as '- select: { value: Monthly }', or its options, such as '- select:' with '- option: Monthly' under it.";
+
 	private static string HoldsNothing(string tag) => tag switch
 	{
 		"input" or "select" or "textarea" => $"'{tag}' holds no text and no children. It shows its value or its placeholder, such as '- {tag}: {{ placeholder: Name }}'.",
 		"img" => "'img' holds no text and no children. It shows its alt, such as '- img: { alt: Logo }'.",
+		"progress" => "'progress' holds no text and no children. It is filled to its value over its max, such as '- progress: { value: 3, max: 10 }'.",
 		_ => $"'{tag}' holds no text and no children.",
 	};
 
@@ -638,13 +722,32 @@ internal ref struct MockupParser
 				case "text" or "children" when element.HoldsNothing:
 					Fail(MockupProblems.InvalidElement, HoldsNothing(element.Tag), keySpan.Line, keySpan.Column);
 					break;
-				case "value" or "placeholder" when element.Tag is not ("input" or "select" or "textarea"):
+				case "text" when element.Tag == "select":
+					Fail(MockupProblems.InvalidElement, SelectText, keySpan.Line, keySpan.Column);
+					break;
+				case "value" when element.Tag is not ("input" or "select" or "textarea" or "progress"):
+				case "placeholder" when element.Tag is not ("input" or "select" or "textarea"):
 				case "type" or "checked" when element.Tag != "input":
+				case "selected" when element.Tag != "option":
+				case "max" when element.Tag != "progress":
+				case "open" when element.Tag is not ("details" or "dialog"):
 				case "name" when element.Tag != "icon":
 				case "alt" when element.Tag != "img":
 				case "href" when element.Tag != "a":
 				case "colspan" when element.Tag is not ("th" or "td"):
 					Fail(MockupProblems.InvalidElement, $"'{name}' is an attribute of {AttributeOwners(name)}, and not of '{element.Tag}'.", keySpan.Line, keySpan.Column);
+					break;
+				case "value" when element.Tag == "progress":
+					element.Value = Number(value, name, valueSpan, "A progress bar's 'value' is a number from 0, such as 'value: 0.4'.", above: false);
+					break;
+				case "max":
+					element.Max = Number(value, name, valueSpan, "A progress bar's 'max' is a number above 0, such as 'max: 10'.", above: true);
+					break;
+				case "selected":
+					element.Selected = Flag(value, name, valueSpan);
+					break;
+				case "open":
+					element.Open = Flag(value, name, valueSpan);
 					break;
 				case "value":
 					element.Value = Text(value, name, valueSpan);
@@ -678,19 +781,8 @@ internal ref struct MockupParser
 
 					break;
 				case "checked":
-					if (Text(value, name, valueSpan) is { } on)
-					{
-						if (on is "true" or "false")
-						{
-							element.Checked = on == "true";
-							toggled = keySpan;
-						}
-						else
-						{
-							Fail(MockupProblems.InvalidValue, "'checked' is true or false.", valueSpan.Line, valueSpan.Column);
-						}
-					}
-
+					element.Checked = Flag(value, name, valueSpan);
+					toggled = keySpan;
 					break;
 				case "colspan":
 					if (Text(value, name, valueSpan) is { } span)
@@ -755,7 +847,7 @@ internal ref struct MockupParser
 				default:
 					if (Array.IndexOf(Attributes, name) >= 0)
 					{
-						Fail(MockupProblems.NotBuilt, $"The attribute '{name}' is not built yet. This version reads text, children, style, class, in, colspan, value, placeholder, type, checked, name, alt and href.", keySpan.Line, keySpan.Column);
+						Fail(MockupProblems.NotBuilt, $"The attribute '{name}' is not built yet. This version reads text, children, style, class, in, colspan, value, placeholder, type, checked, selected, max, open, name, alt and href.", keySpan.Line, keySpan.Column);
 					}
 					else
 					{
@@ -782,10 +874,47 @@ internal ref struct MockupParser
 		}
 	}
 
+	/// <summary>A boolean attribute's value, <c>true</c> or <c>false</c>, with a problem for anything else.</summary>
+	private bool Flag(MermaidValue value, string name, YamlSpan span)
+	{
+		if (Text(value, name, span) is not { } text)
+		{
+			return false;
+		}
+
+		if (text is not ("true" or "false"))
+		{
+			Fail(MockupProblems.InvalidValue, $"'{name}' is true or false.", span.Line, span.Column);
+		}
+
+		return text == "true";
+	}
+
+	/// <summary>A number as written, from 0 or above 0, or <c>null</c> with <paramref name="problem"/>.</summary>
+	private string? Number(MermaidValue value, string name, YamlSpan span, string problem, bool above)
+	{
+		if (Text(value, name, span) is not { } text)
+		{
+			return null;
+		}
+
+		if (!MockupElement.TryNumber(text, out var number) || (above && number <= 0))
+		{
+			Fail(MockupProblems.InvalidValue, problem, span.Line, span.Column);
+			return null;
+		}
+
+		return text;
+	}
+
 	private static string AttributeOwners(string attribute) => attribute switch
 	{
-		"value" or "placeholder" => "input, select and textarea",
+		"value" => "input, select, textarea and progress",
+		"placeholder" => "input, select and textarea",
 		"type" or "checked" => "input",
+		"selected" => "option",
+		"max" => "progress",
+		"open" => "details and dialog",
 		"name" => "icon",
 		"colspan" => "th and td",
 		"href" => "a",

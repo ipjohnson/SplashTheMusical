@@ -142,6 +142,9 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 	/// <summary>The line height of the element that holds the text, which every line of a text without runs has.</summary>
 	public double LineHeight(int index) => _entries[index].LineHeight;
 
+	/// <summary>The height of a line of text in a style.</summary>
+	public double LineHeight(MockupStyle style) => LineHeightOf(style, FontOf(style));
+
 	/// <summary>The space after each character of a text, its element's <c>letter-spacing</c>.</summary>
 	public double LetterSpacing(int index) => _entries[index].LetterSpacing;
 

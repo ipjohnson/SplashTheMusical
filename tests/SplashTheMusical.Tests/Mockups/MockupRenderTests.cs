@@ -587,6 +587,104 @@ public class MockupRenderTests
 		(svg.Split(">\u2022</text>").Length - 1).Should().Be(1);
 	}
 
+	private const string Widgets = """
+		mockup
+		canvas: { width: 480 }
+		style: |
+		  :root { padding: 16px; gap: 12px }
+		body:
+		  - form:
+		      - fieldset:
+		          - legend: Account
+		          - label: Plan
+		          - select:
+		              - option: Free
+		              - option: { text: Team, selected: true }
+		  - table:
+		      - caption: Plans
+		      - tr:
+		          - td: Ship the editor
+		  - progress: { value: 3, max: 10 }
+		  - details:
+		      - summary: Shipping
+		      - p: Ships in two days
+		  - details:
+		      open: true
+		      children:
+		        - summary: Advanced
+		        - p: Europe
+		  - dialog:
+		      open: true
+		      children:
+		        - p: Saved
+		""";
+
+	[VerifyTest]
+	[Row(false)]
+	[Row(true)]
+	public void TheWidgetTagsDrawWithNoProblem(bool attributes)
+	{
+		var diagnostics = new List<MermaidDiagnostic>();
+		var svg = Mockup.Default.RenderSvg(Widgets, new RenderOptions { Diagnostics = diagnostics, Output = attributes ? SvgOutput.Attributes : SvgOutput.Stylesheet });
+
+		diagnostics.Should().BeEmpty($"{string.Join('\n', diagnostics)}");
+		foreach (var text in (string[])[">Account<", ">Team<", ">Plans<", ">Shipping<", ">Advanced<", ">Europe<", ">Saved<"])
+		{
+			svg.Should().Contain(text);
+		}
+
+		svg.Should().NotContain(">Ships in two days<");
+		svg.Should().NotContain(">Free<");
+		TextElement(svg, "Team").Should().NotContain("fill-opacity");
+	}
+
+	[VerifyTest]
+	public void AFieldsetsBorderStartsHalfwayDownItsLegendAndIsBrokenBehindIt()
+	{
+		var source = "mockup\npreset: none\ncanvas: { width: 300 }\nstyle: |\n  fieldset { margin: 0; padding: 10px; border: 4px solid #000000 }\n  legend { font-size: 20px; line-height: 30px; padding: 0 }\nbody:\n  - fieldset:\n      - legend: Plans\n      - p: x\n";
+		var layout = Layout(source);
+		var fieldset = layout.Root.Children[0].Box;
+		var legend = layout.Root.Children[0].Children[0].Box;
+		var svg = Mockup.Default.RenderSvg(source);
+
+		(legend.X, legend.Y, legend.BoxHeight, fieldset.TopSpace).Should().Be((14, 0, 30, 26));
+		svg.Should().Contain($"<rect x=\"2\" y=\"15\" width=\"296\" height=\"{Number(fieldset.BoxHeight - 13 - 4)}\"");
+		svg.Should().Contain($"<path d=\"M-8 5 L14 5 L14 30 L{Number(14 + legend.BoxWidth)} 30 L{Number(14 + legend.BoxWidth)} 5 L308 5");
+		svg.Should().Contain("clip-path=\"url(#mermaid-clip-0)\"");
+	}
+
+	[VerifyTest]
+	public void ATablesBorderIsUnderItsCaption()
+	{
+		var source = "mockup\npreset: none\ncanvas: { width: 300 }\nstyle: |\n  table { width: 100%; border: 2px solid #000000 }\n  caption { height: 20px }\n  td { height: 30px }\nbody:\n  - table:\n      - caption: Plans\n      - tr:\n          - td: x\n";
+		var layout = Layout(source);
+		var table = layout.Root.Children[0].Box;
+
+		(table.TopSpace, table.BoxHeight).Should().Be((20, 54));
+		Mockup.Default.RenderSvg(source).Should().Contain("<rect x=\"1\" y=\"21\" width=\"298\" height=\"32\"");
+	}
+
+	[VerifyTest]
+	[Row("{ value: 0.25 }", 40)]
+	[Row("{ value: 3, max: 2 }", 160)]
+	public void AProgressBarIsFilledToItsValueOverItsMax(string attributes, double filled)
+	{
+		var svg = Mockup.Default.RenderSvg($"mockup\npreset: none\nbody:\n  - progress: {attributes}\n");
+
+		svg.Should().Contain($"<rect x=\"0\" y=\"0\" width=\"{Number(filled)}\" height=\"16\" fill=\"rgb(68,68,68)\" clip-path=\"url(#mermaid-clip-0)\"");
+		Mockup.Default.RenderSvg("mockup\npreset: none\nbody:\n  - progress:\n").Should().NotContain("clip-path");
+	}
+
+	[VerifyTest]
+	public void ASummarysTrianglePointsRightWhenClosedAndDownWhenOpen()
+	{
+		var closed = Mockup.Default.RenderSvg("mockup\npreset: none\nstyle: |\n  summary { font-size: 20px; line-height: 30px; padding-left: 20px }\nbody:\n  - details:\n      - summary: More\n");
+		var open = Mockup.Default.RenderSvg("mockup\npreset: none\nstyle: |\n  summary { font-size: 20px; line-height: 30px; padding-left: 20px }\nbody:\n  - details:\n      open: true\n      children:\n        - summary: More\n");
+
+		closed.Should().Contain("<path d=\"M4 10 L14 15 L4 20 Z\"");
+		open.Should().Contain("<path d=\"M4 10 L14 10 L9 20 Z\"");
+	}
+
 	[VerifyTest]
 	public void TheSameSourceGivesTheSameSvg() =>
 		Mockup.Default.RenderSvg(Screen).Should().Be(Mockup.Default.RenderSvg(Screen));
