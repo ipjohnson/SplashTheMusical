@@ -28,9 +28,12 @@ internal sealed class MockupCompound
 	/// <summary>Whether <c>&gt;</c> joins this compound to the one on its left. A space joins them without it.</summary>
 	public bool Child { get; set; }
 
+	/// <summary>The pseudo-class of a moment a picture does not show, such as <c>hover</c>, which no element is in.</summary>
+	public string? Moment { get; set; }
+
 	public bool Matches(MockupNode node)
 	{
-		if ((Tag is not null && Tag != node.Tag) || (Id is not null && Id != node.Id) || (Root && node.Parent is not null))
+		if (Moment is not null || (Tag is not null && Tag != node.Tag) || (Id is not null && Id != node.Id) || (Root && node.Parent is not null))
 		{
 			return false;
 		}
@@ -79,6 +82,11 @@ internal sealed class MockupSelector
 {
 	private const string Supported = "A selector is a tag, a .class, an #id, [type=...], [checked], :root, :first-child, :last-child, :nth-child(odd), :nth-child(even) or :not(), joined by a space or '>'.";
 
+	/// <summary>The pseudo-classes of a moment a picture does not show, whose selectors match no element.</summary>
+	internal static readonly string[] Moments = BuildMoments();
+
+	private static string[] BuildMoments() => ["hover", "focus", "focus-visible", "active", "visited"];
+
 	/// <summary>The forms of a selector <see cref="TryParse"/> takes, each with an example. <see cref="MockupReference"/> prints it.</summary>
 	internal static readonly (string Form, string Example)[] Forms = BuildForms();
 
@@ -90,23 +98,26 @@ internal sealed class MockupSelector
 		(":root, the canvas, which carries the class of the state", ":root.state-empty .note"),
 		(":first-child, :last-child, :nth-child(odd) and :nth-child(even)", "tr:nth-child(even) td"),
 		(":not() of one compound selector", ".item:not(.selected)"),
-		($"An input's {AttributeSelectors("and")}", "input[type=checkbox][checked]"),
+		("An input's [type=...], of the types the attribute type takes, and [checked]", "input[type=checkbox][checked]"),
+		($"{MomentList()}: they match nothing", "button:hover"),
 	];
 
-	/// <summary><c>[type=text], [type=checkbox], [type=radio] and [checked]</c>, joined by <paramref name="conjunction"/>.</summary>
-	private static string AttributeSelectors(string conjunction)
+	/// <summary><c>:hover, :focus, :focus-visible, :active and :visited</c>.</summary>
+	private static string MomentList()
 	{
-		var forms = new string[MockupElement.InputTypes.Length + 1];
-		for (var i = 0; i < MockupElement.InputTypes.Length; i++)
+		var names = new string[Moments.Length];
+		for (var i = 0; i < names.Length; i++)
 		{
-			forms[i] = $"[type={MockupElement.InputTypes[i]}]";
+			names[i] = ":" + Moments[i];
 		}
 
-		forms[^1] = "[checked]";
-		return MockupProblems.List(forms, conjunction);
+		return MockupProblems.List(names);
 	}
 
 	public List<MockupCompound> Compounds { get; } = [];
+
+	/// <summary>The pseudo-class of a moment, such as <c>hover</c>, of a compound outside <c>:not()</c>, so the selector matches no element.</summary>
+	public string? Moment { get; private set; }
 
 	/// <summary>The ids, then the classes and pseudo-classes, then the tags, each in eight bits.</summary>
 	public int Specificity { get; private set; }
@@ -188,6 +199,7 @@ internal sealed class MockupSelector
 
 			selector.Compounds.Add(compound);
 			selector.Specificity += specificity;
+			selector.Moment ??= compound.Moment;
 			child = false;
 		}
 
@@ -293,6 +305,10 @@ internal sealed class MockupSelector
 				{
 					compound.LastChild = true;
 				}
+				else if (Array.IndexOf(Moments, name.ToString()) >= 0)
+				{
+					compound.Moment = name.ToString();
+				}
 				else if (name is "scope")
 				{
 					error = "':scope' is the root of a component, and components are not built yet.";
@@ -345,13 +361,13 @@ internal sealed class MockupSelector
 			return true;
 		}
 
-		if (name is "type" && Array.IndexOf(MockupElement.InputTypes, value.ToString()) >= 0)
+		if (name is "type" && MockupElement.IsInputType(value.ToString()))
 		{
 			compound.Attributes.Add(("type", value.ToString()));
 			return true;
 		}
 
-		error = $"'[{inner}]' is not supported. An attribute selector is {AttributeSelectors("or")}.";
+		error = $"'[{inner}]' is not supported. An attribute selector is [checked] or [type=...] with an input's type, such as [type=checkbox].";
 		return false;
 	}
 

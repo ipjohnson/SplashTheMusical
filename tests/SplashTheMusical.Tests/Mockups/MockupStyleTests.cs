@@ -20,6 +20,7 @@ public class MockupStyleTests
 	[Row("input[type=checkbox]", 0x000101)]
 	[Row("input[type=\"radio\"][checked]", 0x000201)]
 	[Row(":not([type=text])", 0x000100)]
+	[Row("a:hover", 0x000101)]
 	public void ASelectorHasCsssSpecificity(string text, int specificity)
 	{
 		MockupSelector.TryParse(text, out var selector, out var error).Should().BeTrue(error);
@@ -31,12 +32,11 @@ public class MockupStyleTests
 	[Row("*")]
 	[Row("a + b")]
 	[Row("a ~ b")]
-	[Row("[type=email]")]
+	[Row("[type=color]")]
 	[Row("[value=x]")]
 	[Row("[checked=true]")]
 	[Row("[type=text")]
 	[Row("p::before")]
-	[Row("a:hover")]
 	[Row("li:nth-child(3)")]
 	[Row(":not(.a .b)")]
 	[Row("> p")]
@@ -172,6 +172,25 @@ public class MockupStyleTests
 	}
 
 	[VerifyTest]
+	public void TheHabitTagsHaveHtmlsDefaultStyles()
+	{
+		var styles = Styles(
+			":root { font-size: 16px }",
+			"  - b: bold\n  - i: italic\n  - u: under\n  - s: struck\n  - mark: marked\n  - kbd: key\n  - code: mono\n  - blockquote: quote\n  - figure: fig\n  - figcaption: caption\n  - form: form\n");
+
+		styles["bold"].FontWeight.Should().Be(700);
+		styles["italic"].Italic.Should().BeTrue();
+		styles["under"].Decoration.Should().Be(MockupDecoration.Underline);
+		styles["struck"].Decoration.Should().Be(MockupDecoration.LineThrough);
+		(styles["marked"].Background, styles["marked"].Color).Should().Be((new MockupColor(255, 255, 0, 1), new MockupColor(0, 0, 0, 1)));
+		styles["key"].FontFamily.Should().Be(styles["mono"].FontFamily);
+		styles["key"].FontFamily.Should().NotBe(styles["form"].FontFamily);
+		styles["quote"].Margin.Should().Equal([16.0, 40, 16, 40]);
+		styles["fig"].Margin.Should().Equal([16.0, 40, 16, 40]);
+		styles["caption"].Margin.Should().Equal([0.0, 0, 0, 0]);
+	}
+
+	[VerifyTest]
 	public void ShorthandsSetTheirSides()
 	{
 		var styles = Styles(
@@ -245,7 +264,20 @@ public class MockupStyleTests
 	[Row("border-radius", "-4px")]
 	[Row("border-top-left-radius", "4px 8px")]
 	[Row("letter-spacing", "0.1ch")]
-	[Row("box-shadow", "0 2px 4px #000000")]
+	[Row("box-shadow", "0 2px -4px #000000")]
+	[Row("box-shadow", "2px #000000")]
+	[Row("box-shadow", "0 1px 2px 3px 4px #000000")]
+	[Row("box-shadow", "0 2px #000000 #ffffff")]
+	[Row("box-shadow", "0 2px #000000, wide")]
+	[Row("background", "linear-gradient(to right)")]
+	[Row("background", "#ffffff url(hero.png)")]
+	[Row("background", "image(#ffffff)")]
+	[Row("background-image", "#ffffff")]
+	[Row("transform", "perspective(100px)")]
+	[Row("transform", "translate(1vw)")]
+	[Row("transform", "translate(10px, 5%) translateX(10%)")]
+	[Row("transform", "rotate(45deg")]
+	[Row("cursor", "")]
 	[Row("justify-content", "stretch")]
 	[Row("opacity", "2")]
 	[Row("line-height", "1.5ex")]
@@ -271,6 +303,112 @@ public class MockupStyleTests
 
 		NotNull(problem);
 		problem.Value.Code.Should().Be("InvalidValue");
+	}
+
+	[VerifyTest]
+	[Row("box-shadow", "0 4px 12px rgba(0, 0, 0, 0.2)", "is drawn without its blur, as 0 4px rgba(0, 0, 0, 0.2).")]
+	[Row("box-shadow", "#000000 0 2px 6px", "is drawn without its blur, as #000000 0 2px.")]
+	[Row("box-shadow", "0 0.25rem 1rem rgba(0,0,0,.1)", "is drawn without its blur, as 0 0.25rem rgba(0,0,0,.1).")]
+	[Row("transform", "translateY(-0.25rem) rotate(2deg)", "is drawn without rotate(2deg), as translateY(-0.25rem).")]
+	[Row("box-shadow", "0 1px 3px 0 #000000, 0 1px 2px -1px #000000", "is drawn as its first shadow without its blur, as 0 1px 0 #000000.")]
+	[Row("box-shadow", "0 1px #000000, 0 2px #000000", "is drawn as its first shadow, 0 1px #000000.")]
+	[Row("box-shadow", "inset 0 1px 2px #000000", "is not drawn, because a mockup draws no inset shadow.")]
+	[Row("text-shadow", "0 1px 2px #000000", "is not drawn, because a text has no shadow in a mockup.")]
+	[Row("background", "linear-gradient(to right, #ff0000 0%, #0000ff 100%)", "is drawn as its first colour, #ff0000.")]
+	[Row("background", "conic-gradient(from 90deg, rgba(0, 0, 255, 0.5), #ff0000)", "is drawn as its first colour, rgba(0, 0, 255, 0.5).")]
+	[Row("background-image", "radial-gradient(circle at center, #00ff00, #000000)", "is drawn as its first colour, #00ff00.")]
+	[Row("background", "repeating-linear-gradient(45deg, #ff0000 0 4px, #ffffff 4px 8px)", "is drawn as its first colour, #ff0000.")]
+	[Row("background", "url(hero.png)", "is not drawn, because STM fetches no image.")]
+	[Row("background-image", "url(\"hero.png\")", "is not drawn, because STM fetches no image.")]
+	[Row("transform", "rotate(45deg)", "is drawn without rotate(45deg).")]
+	[Row("transform", "translate(-50%, -50%) scale(1.1) skewX(5deg)", "is drawn without scale(1.1) and skewX(5deg), as translate(-50%, -50%).")]
+	[Row("filter", "blur(4px)", "is not drawn, because flutter_svg draws no filter.")]
+	[Row("backdrop-filter", "blur(8px) saturate(1.5)", "is not drawn, because flutter_svg draws no filter.")]
+	[Row("cursor", "pointer", "is not drawn, because a picture has no pointer.")]
+	[Row("pointer-events", "all", "is not drawn, because a picture has no pointer.")]
+	[Row("user-select", "text", "is not drawn, because a picture has no pointer.")]
+	[Row("transition", "background 0.2s ease, color 0.2s", "is not drawn. A mockup moves only through its front matter's animation block.")]
+	[Row("transition-duration", "200ms", "is not drawn. A mockup moves only through its front matter's animation block.")]
+	[Row("animation", "spin 1s linear infinite", "is not drawn. A mockup moves only through its front matter's animation block.")]
+	[Row("will-change", "transform", "is not drawn. A mockup moves only through its front matter's animation block.")]
+	[Row("-webkit-font-smoothing", "antialiased", "is not drawn, because the viewer draws the text its own way.")]
+	[Row("-moz-osx-font-smoothing", "grayscale", "is not drawn, because the viewer draws the text its own way.")]
+	[Row("text-rendering", "optimizeLegibility", "is not drawn, because the viewer draws the text its own way.")]
+	public void APropertyThatChangesNoBoxIsApproximatedWithWhatIsDrawn(string property, string value, string drawn)
+	{
+		var problem = MockupProperties.Apply(new MockupStyle(), property, value, out var approximated);
+
+		problem.Should().BeNull();
+		approximated.Should().Be($"'{property}: {value}' {drawn}");
+	}
+
+	[VerifyTest]
+	[Row("box-shadow", "0 2px #000000")]
+	[Row("box-shadow", "0 0 0 2px #000000")]
+	[Row("box-shadow", "none")]
+	[Row("background", "none")]
+	[Row("background-image", "none")]
+	[Row("transform", "none")]
+	[Row("transform", "translateY(-4px)")]
+	[Row("filter", "none")]
+	[Row("transition", "none")]
+	[Row("cursor", "auto")]
+	public void APropertyDrawnAsWrittenIsNoWarning(string property, string value)
+	{
+		var problem = MockupProperties.Apply(new MockupStyle(), property, value, out var approximated);
+
+		problem.Should().BeNull();
+		approximated.Should().BeNull();
+	}
+
+	[VerifyTest]
+	[Row("float", "left")]
+	[Row("clear", "both")]
+	[Row("columns", "2")]
+	[Row("column-count", "2")]
+	[Row("shape-outside", "circle(50%)")]
+	[Row("colour", "red")]
+	public void ALayoutPropertyOutsideTheSubsetAndAnUnknownPropertyStayErrors(string property, string value)
+	{
+		var problem = MockupProperties.Apply(new MockupStyle(), property, value, out var approximated);
+
+		NotNull(problem);
+		(problem.Value.Code, approximated).Should().Be(("UnknownProperty", (string?)null));
+	}
+
+	[VerifyTest]
+	public void AnApproximatedPropertyKeepsWhatTheSubsetDraws()
+	{
+		var styles = Styles(
+			"""
+			.a { box-shadow: 2px 4px 12px -1px #ff0000, 0 8px #000000; background: linear-gradient(90deg, #00ff00, #0000ff); transform: translateX(-50%) rotate(3deg) translateY(6px) }
+			.b { box-shadow: inset 0 1px #000000; background-color: #0000ff; background-image: url(a.png) }
+			.c { background: #ff0000; background-image: conic-gradient(#00ff00, #0000ff); transform: translate(4px) }
+			.d { background: #ff0000; background: url(a.png) }
+			.e { font-size: 20px; box-shadow: 0 0.25rem 1rem 0.5em #000000; transform: translate(1rem, -0.5em) }
+			""",
+			"  - .a: one\n  - .b: two\n  - .c: three\n  - .d: four\n  - .e: five\n");
+
+		var (a, b, c, d, e) = (styles["one"], styles["two"], styles["three"], styles["four"], styles["five"]);
+		(a.HasShadow, a.ShadowX, a.ShadowY, a.ShadowSpread, a.ShadowColor).Should().Be((true, 2, 4, -1, new MockupColor(255, 0, 0, 1)));
+		a.Background.Should().Be(new MockupColor(0, 255, 0, 1));
+		(a.TranslateX, a.TranslateY).Should().Be((new MockupLength(PwtUnit.Percent, -50), new MockupLength(PwtUnit.Px, 6)));
+		(b.HasShadow, b.Background).Should().Be((false, new MockupColor(0, 0, 255, 1)));
+		(c.Background, c.TranslateX, c.TranslateY).Should().Be((new MockupColor(0, 255, 0, 1), new MockupLength(PwtUnit.Px, 4), new MockupLength(PwtUnit.Px, 0)));
+		d.Background.Should().Be(MockupColor.Transparent);
+		(e.HasShadow, e.ShadowX, e.ShadowY, e.ShadowSpread).Should().Be((true, 0, 4, 10));
+		(e.TranslateX, e.TranslateY).Should().Be((new MockupLength(PwtUnit.Px, 16), new MockupLength(PwtUnit.Px, -10)));
+	}
+
+	[VerifyTest]
+	public void ARuleOfAMomentMatchesNoElementAndNotOfOneMatchesEvery()
+	{
+		var styles = Styles(
+			"p { width: 1px }\np:hover, .a:focus-visible { width: 2px }\np:not(:active) { height: 3px }\n.list:visited > p { min-width: 4px }",
+			"  - .list:\n      - p.a: one\n");
+
+		var one = styles["one"];
+		(one.Width.Value, one.Height.Value, one.MinWidth.Unit).Should().Be((1, 3, PwtUnit.Auto));
 	}
 
 	[VerifyTest]

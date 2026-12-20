@@ -49,6 +49,19 @@ internal readonly record struct MockupCorners(double TopLeftX, double TopLeftY, 
 		Math.Max(0, BottomLeftX - left),
 		Math.Max(0, BottomLeftY - bottom));
 
+	/// <summary>The corners of a shadow grown by <paramref name="spread"/>: a rounded corner grows with it, and a square one stays square.</summary>
+	public MockupCorners Spread(double spread) => new(
+		Grow(TopLeftX, TopLeftY, spread),
+		Grow(TopLeftY, TopLeftX, spread),
+		Grow(TopRightX, TopRightY, spread),
+		Grow(TopRightY, TopRightX, spread),
+		Grow(BottomRightX, BottomRightY, spread),
+		Grow(BottomRightY, BottomRightX, spread),
+		Grow(BottomLeftX, BottomLeftY, spread),
+		Grow(BottomLeftY, BottomLeftX, spread));
+
+	private static double Grow(double radius, double other, double spread) => radius > 0 && other > 0 ? Math.Max(0, radius + spread) : 0;
+
 	/// <summary>The radii of a corner, 0 to 3 from the top left, with both 0 when either is.</summary>
 	public (double X, double Y) Radius(int corner)
 	{

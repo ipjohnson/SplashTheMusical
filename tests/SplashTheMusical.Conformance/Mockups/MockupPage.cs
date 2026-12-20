@@ -20,7 +20,8 @@ namespace SplashTheMusical.Conformance.Mockups;
 /// <para>
 /// A table, a row and a cell are the browser's <c>display: table</c>, <c>table-row</c> and <c>table-cell</c>, with no
 /// space between cells and a cell's content in the middle. The page's script takes out the <c>tbody</c> the HTML
-/// parser puts around the rows, so a row's parent is its table, as in the mockup.
+/// parser puts around the rows, so a row's parent is its table, as in the mockup. A <c>tbody</c> of the mockup has the
+/// attribute <c>data-group</c>, which keeps it.
 /// </para>
 /// <para>
 /// A page is the mockup in one state: the canvas has the state's class, and a rule hides each element whose
@@ -48,13 +49,17 @@ internal static class MockupPage
 
 	private const string Reset = """
 		:where(html, body, div, p, h1, h2, h3, h4, h5, h6, button, hr, input, select, textarea, img, icon, header, nav, main,
-			section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, table, tr, th, td) {
+			section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, b, i, u, s, mark, kbd, code, blockquote,
+			figure, figcaption, form, table, thead, tbody, tfoot, tr, th, td) {
 			display: flex; flex-direction: column; box-sizing: border-box; margin: 0; padding: 0;
 			border: medium none currentColor; border-radius: 0; background: transparent; overflow: visible;
 			color: inherit; font: inherit; text-align: inherit; text-transform: inherit; letter-spacing: inherit;
 			appearance: none; resize: none;
 		}
 		:where(table) { display: table; border-collapse: separate; border-spacing: 0 }
+		:where(thead) { display: table-header-group }
+		:where(tbody) { display: table-row-group }
+		:where(tfoot) { display: table-footer-group }
 		:where(tr) { display: table-row }
 		:where(th, td) { display: table-cell; vertical-align: middle }
 		::placeholder { color: currentColor; opacity: 0.5 }
@@ -72,7 +77,7 @@ internal static class MockupPage
 		const sheet = new CSSStyleSheet();
 		sheet.replaceSync([...document.querySelectorAll('style')].map(s => s.textContent).join('\n'));
 		document.adoptedStyleSheets = [sheet];
-		for (const section of [...document.querySelectorAll('tbody')]) section.replaceWith(...section.childNodes);
+		for (const section of [...document.querySelectorAll('tbody:not([data-group])')]) section.replaceWith(...section.childNodes);
 		const root = document.documentElement;
 		for (const child of [...document.body.children]) if (child.tagName !== 'SCRIPT') root.appendChild(child);
 		document.head.remove();
@@ -163,6 +168,11 @@ internal static class MockupPage
 		if (element.In is { } shown)
 		{
 			html.Append(" data-in=\"").AppendJoin(' ', shown).Append('"');
+		}
+
+		if (element.Tag == "tbody")
+		{
+			html.Append(" data-group");
 		}
 
 		if (lines.Contains(element))

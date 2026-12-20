@@ -1,0 +1,14 @@
+# The cases every change to layout: dread shows with mise run death-rattle-dazzle-sheet: a corpus case, a tab and
+# what it is there to show. DreadMeasureTests holds each line to a corpus case of the five types.
+flowchart/gh-agent-logic-agent-design-language-1	A small tree, left to right, that forks at its end: the tree path.
+flowchart/gh-c-arena-tunkunia-1	A small graph with two edges back up the chain: cycles on the layered path.
+flowchart/ms-azure-azure-dev-1	Three groups, with edges between them.
+flowchart/ms-azure-samples-durable-task-extension-for-agent-framework-1	Groups inside a group, with edges that cross their frames.
+flowchart/ms-microsoft-building-ai-agents-from-zero-to-production-1	Long labels on the edges of a top-to-bottom graph, where labels have the least room.
+flowchart/gh-fa101-task-api-1	Requests down a chain and responses back up it, each labelled: the pairs of opposite edges #906 spread.
+flowchart/gh-pycodebr-pycode-skills-1	A diamond, a cylinder and stadiums, which the engine routes to as boxes.
+flowchart/ms-azure-logicappsux-1	A medium graph, with long edges that run beside each other.
+flowchart/ms-microsoft-agentplatformadvisor-1	A large graph, over 50 nodes, with long parallel edges.
+flowchart/ms-azure-samples-chat-with-your-data-solution-accelerator-3	The case the research of #824 drew at each compaction: two groups and many edges between them.
+state/e2e-state-diagram-nightly-check-dark-theme	A state diagram with composite states, drawn as nested frames.
+er/e2e-er-diagram-nightly-check-should-render-entities-with-aliases	An ER diagram with relationship labels between entities.

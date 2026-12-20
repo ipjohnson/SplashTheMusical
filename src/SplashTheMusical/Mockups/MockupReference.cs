@@ -111,7 +111,7 @@ internal static class MockupReference
 
 		Lines(page, "  ", """
 			A rule is selectors and declarations in braces, with /* comments */. The cascade and specificity are CSS's,
-			and the source's rules come after the preset's. There is no *, +, ~, :hover, @media or !important.
+			and the source's rules come after the preset's. There is no *, +, ~, @media or !important.
 			""");
 
 		Heading(page, "PROPERTIES");
@@ -119,7 +119,9 @@ internal static class MockupReference
 			Every box is a flex column, sized by its border box, and margins do not collapse. <length> is 0 or a number
 			of px, em or rem, and 1rem is 14px in wireframe and clean. <%> is a percentage. <n> is a number.
 			<color> is hex, rgb(), rgba(), a CSS colour name, transparent or currentColor. <style> is solid, dashed,
-			dotted or none. {1,4} is one to four of the value before it. A value may be var(--name).
+			dotted or none. {1,4} is one to four of the value before it. <any> is any value. A value may be var(--name).
+			A blur is dropped, an inset shadow is not drawn, and only the first of several shadows is. Each value drawn as near
+			as the subset can, and each property not drawn, comes with the warning Approximated.
 			""");
 		var group = "";
 		var entries = new List<string>();

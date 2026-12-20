@@ -55,7 +55,7 @@ internal static class MockupLayoutStep
 		}
 
 		// Every state is laid out, also for a render of one, because the canvas is as tall as the tallest of them.
-		var cascade = new MockupCascade(document);
+		var cascade = new MockupCascade(document, context.Report);
 		var all = new List<MockupFrame>();
 		if (document.States.Count == 0)
 		{
@@ -154,7 +154,7 @@ internal static class MockupLayoutStep
 		box.Row = style.DirectionSet ? style.Row : style.Inline;
 		box.Inline = style.Inline;
 		box.InlineLines = style.Display is MockupDisplay.Default or MockupDisplay.Block;
-		box.Grid = style.Display == MockupDisplay.Grid && node.Tag is not ("table" or "tr");
+		box.Grid = style.Display == MockupDisplay.Grid && node.Tag is not ("table" or "tr" or "thead" or "tbody" or "tfoot");
 		box.GridColumnUnits = new PwtUnit[style.GridColumns.Length];
 		box.GridColumnValues = new double[style.GridColumns.Length];
 		for (var i = 0; i < style.GridColumns.Length; i++)
@@ -166,6 +166,7 @@ internal static class MockupLayoutStep
 		box.Wrap = style.Wrap;
 		box.Clips = style.OverflowHidden;
 		box.Table = node.Tag == "table";
+		box.RowGroup = node.Tag is "thead" or "tbody" or "tfoot";
 		box.FixedLayout = style.FixedLayout;
 		box.ColumnSpan = node.Element?.ColumnSpan ?? 1;
 		box.VerticalAlign = style.VerticalAlign;
@@ -280,12 +281,8 @@ internal static class MockupLayoutStep
 	{
 		var columns = 0;
 		var rows = new List<List<(MockupNode Cell, int Start, int Span)>>();
-		foreach (var row in table.Children)
+		foreach (var row in Rows(table))
 		{
-			if (!row.Box.InFlow)
-			{
-				continue;
-			}
 
 			var style = row.Style;
 			for (var side = 0; side < 4; side++)
@@ -379,6 +376,46 @@ internal static class MockupLayoutStep
 				}
 			}
 		}
+	}
+
+	/// <summary>
+	/// The rows of a table that take part in its layout, a row group's in its place, after refusing a frame on a group as
+	/// on a row.
+	/// </summary>
+	private static List<MockupNode> Rows(MockupNode table)
+	{
+		var rows = new List<MockupNode>();
+		foreach (var child in table.Children)
+		{
+			if (!child.Box.InFlow)
+			{
+				continue;
+			}
+
+			if (!child.Box.RowGroup)
+			{
+				rows.Add(child);
+				continue;
+			}
+
+			for (var side = 0; side < 4; side++)
+			{
+				if (child.Style.BorderUsed(side) > 0 || child.Style.Padding[side] != 0 || child.Style.Margin[side] != 0 || child.Style.MarginAuto[side])
+				{
+					throw Problem(MockupProblems.InvalidValue, child, $"A '{child.Tag}' draws no border and has no padding or margin. Put them on its cells, such as '{child.Tag} th {{ border-bottom: 1px solid #ccc }}'.");
+				}
+			}
+
+			foreach (var row in child.Children)
+			{
+				if (row.Box.InFlow)
+				{
+					rows.Add(row);
+				}
+			}
+		}
+
+		return rows;
 	}
 
 	/// <summary>The first shown table under <paramref name="node"/>.</summary>

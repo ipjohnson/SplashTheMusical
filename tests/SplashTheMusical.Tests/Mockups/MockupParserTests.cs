@@ -80,6 +80,17 @@ public class MockupParserTests
 	[Row("h6")]
 	[Row("ul")]
 	[Row("ol")]
+	[Row("b")]
+	[Row("i")]
+	[Row("u")]
+	[Row("s")]
+	[Row("mark")]
+	[Row("kbd")]
+	[Row("code")]
+	[Row("blockquote")]
+	[Row("figure")]
+	[Row("figcaption")]
+	[Row("form")]
 	public void ASemanticTagIsABox(string tag)
 	{
 		// A list holds items and no text, and an item is a box as div is.
@@ -92,6 +103,32 @@ public class MockupParserTests
 		var (text, parent) = list ? (document.Body[0].Children[0], document.Body[1].Children[0]) : (document.Body[0], document.Body[1]);
 		text.Text.Should().Be("Text");
 		parent.Children.Should().HaveCount(1);
+	}
+
+	[VerifyTest]
+	[Row("password")]
+	[Row("email")]
+	[Row("search")]
+	[Row("url")]
+	[Row("tel")]
+	[Row("number")]
+	[Row("date")]
+	public void ATextInputTypeIsAField(string type)
+	{
+		var document = Parse($"mockup\nstyle: |\n  input[type={type}] {{ width: 240px }}\nbody:\n  - input: {{ type: {type}, value: x }}\n");
+
+		document.Body[0].Type.Should().Be(type);
+		document.Body[0].IsToggle.Should().BeFalse();
+		MockupRenderer.ShownText(document.Body[0]).Should().Be(type == "password" ? "\u2022" : "x");
+	}
+
+	[VerifyTest]
+	public void APasswordShowsItsPlaceholderUnmasked()
+	{
+		var document = Parse("mockup\nbody:\n  - input: { type: password, placeholder: Password }\n  - input: { type: password, value: hunter2 }\n");
+
+		MockupRenderer.ShownText(document.Body[0]).Should().Be("Password");
+		MockupRenderer.ShownText(document.Body[1]).Should().Be("\u2022\u2022\u2022\u2022\u2022\u2022\u2022");
 	}
 
 	[VerifyTest]
@@ -162,7 +199,7 @@ public class MockupParserTests
 	}
 
 	[VerifyTest]
-	[Row("mockup\nbody:\n  - detials: x\n", 3, 5, "UnknownTag", "'detials' is not a tag. The tags are div, p, h1, h2, h3, h4, h5, h6, header, nav, main, section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, button, input, select, textarea, img, icon, hr, table, tr, th and td.")]
+	[Row("mockup\nbody:\n  - detials: x\n", 3, 5, "UnknownTag", "'detials' is not a tag. The tags are div, p, h1, h2, h3, h4, h5, h6, header, nav, main, section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, button, input, select, textarea, img, icon, hr, table, tr, th, td, b, i, u, s, mark, kbd, code, blockquote, figure, figcaption, form, thead, tbody and tfoot.")]
 	[Row("mockup\nbody:\n  - p: x\nfoo: 1\n", 4, 1, "UnknownKey", "'foo' is not a key of a mockup. The keys are body, style, preset, canvas and states.")]
 	[Row("mockup\nbody:\n  - p: { bold: yes }\n", 3, 10, "UnknownAttribute", null)]
 	[Row("mockup\nbody:\n  - p#a: x\n  - p#a: y\n", 4, 6, "DuplicateId", "The id 'a' is used twice. An id names one element, so use a class for several.")]
@@ -171,9 +208,15 @@ public class MockupParserTests
 	[Row("mockup\nbody:\n  - td: x\n", 3, 5, "InvalidElement", "A 'td' is a cell of a row, and its parent is the canvas. Put it under a row, such as '- tr:' with '- td: Plan' under it.")]
 	[Row("mockup\nbody:\n  - table:\n      - th: x\n", 4, 9, "InvalidElement", "A 'th' is a cell of a row, and its parent is 'table'. Put it under a row, such as '- tr:' with '- th: Plan' under it.")]
 	[Row("mockup\nbody:\n  - div:\n      - tr:\n", 4, 9, "InvalidElement", "A 'tr' is a row of a table, and its parent is 'div'. Put it under a table, such as '- table:' with '- tr:' under it.")]
-	[Row("mockup\nbody:\n  - table:\n      - div: x\n", 4, 9, "InvalidElement", "A table holds only 'tr' rows, and 'div' is not one. Put it in a cell, such as '- tr:' with '- td:' under it and the 'div' under that.")]
+	[Row("mockup\nbody:\n  - table:\n      - div: x\n", 4, 9, "InvalidElement", "A table holds only 'tr' rows and the groups 'thead', 'tbody' and 'tfoot', and 'div' is not one. Put it in a cell, such as '- tr:' with '- td:' under it and the 'div' under that.")]
 	[Row("mockup\nbody:\n  - table:\n      - tr:\n          - p: x\n", 5, 13, "InvalidElement", "A row holds only 'th' and 'td' cells, and 'p' is not one. Put it in a cell, such as '- td:' with the 'p' under it.")]
 	[Row("mockup\nbody:\n  - table: Plans\n", 3, 5, "InvalidElement", "A 'table' holds no text. Put the text in a cell, such as '- td: Plans'.")]
+	[Row("mockup\nbody:\n  - thead:\n      - tr:\n          - th: x\n", 3, 5, "InvalidElement", "A 'thead' groups the rows of a table, and its parent is the canvas. Put it under a table, such as '- table:' with '- thead:' under it.")]
+	[Row("mockup\nbody:\n  - table:\n      - tbody:\n          - td: x\n", 5, 13, "InvalidElement", "A 'td' is a cell of a row, and its parent is 'tbody'. Put it under a row, such as '- tr:' with '- td: Plan' under it.")]
+	[Row("mockup\nbody:\n  - table:\n      - tbody:\n          - div: x\n", 5, 13, "InvalidElement", "A 'tbody' holds only 'tr' rows, and 'div' is not one. Put it in a cell, such as '- tr:' with '- td:' under it and the 'div' under that.")]
+	[Row("mockup\nbody:\n  - table:\n      - tr:\n          - td: x\n      - thead:\n          - tr:\n              - th: x\n", 6, 9, "InvalidElement", "A 'thead' is drawn at the top of its table, so it comes first. Move it above the table's rows and groups.")]
+	[Row("mockup\nbody:\n  - table:\n      - tfoot:\n          - tr:\n              - td: x\n      - tr:\n          - td: x\n", 7, 9, "InvalidElement", "A 'tfoot' is drawn at the bottom of its table, so it comes last. Move it below the table's rows and groups.")]
+	[Row("mockup\nbody:\n  - table:\n      - tbody: x\n", 4, 9, "InvalidElement", "A 'tbody' holds no text. Put the text in a cell, such as '- td: x'.")]
 	[Row("mockup\nbody:\n  - table:\n      - tr:\n          - td: { text: x, rowspan: 2 }\n", 5, 28, "UnknownAttribute", "'rowspan' is not supported. A cell spans one row, so write a cell in each row it would span, and leave the ones under the first empty.")]
 	[Row("mockup\nbody:\n  - table:\n      - tr:\n          - td: { text: x, colspan: 0 }\n", 5, 37, "InvalidValue", "'colspan' is a whole number of columns from 1 to 1000, such as 'colspan: 2'.")]
 	[Row("mockup\nbody:\n  - p: { text: x, colspan: 2 }\n", 3, 19, "InvalidElement", "'colspan' is an attribute of th and td, and not of 'p'.")]
@@ -185,13 +228,13 @@ public class MockupParserTests
 	[Row("mockup\nbody:\n  - select: { type: radio }\n", 3, 15, "InvalidElement", "'type' is an attribute of input, and not of 'select'.")]
 	[Row("mockup\nbody:\n  - img: { name: x }\n", 3, 12, "InvalidElement", "'name' is an attribute of icon, and not of 'img'.")]
 	[Row("mockup\nbody:\n  - icon: { alt: x }\n", 3, 13, "InvalidElement", "'alt' is an attribute of img, and not of 'icon'.")]
-	[Row("mockup\nbody:\n  - input: { type: email }\n", 3, 20, "InvalidValue", "'email' is not an input's type. The types are text, checkbox and radio.")]
+	[Row("mockup\nbody:\n  - input: { type: color }\n", 3, 20, "InvalidValue", "'color' is not an input's type. The types are text, password, email, search, url, tel, number, date, checkbox and radio.")]
 	[Row("mockup\nbody:\n  - input: { type: checkbox, checked: yes }\n", 3, 39, "InvalidValue", "'checked' is true or false.")]
 	[Row("mockup\nbody:\n  - input: { checked: true }\n", 3, 14, "InvalidElement", "'checked' is for an input of type checkbox or radio, such as '- input: { type: checkbox, checked: true }'.")]
 	[Row("mockup\nbody:\n  - input: { type: radio, placeholder: Daily }\n", 3, 27, "InvalidElement", "An input of type radio shows no text. Put its label in an element beside it, such as '- p: Remember me'.")]
 	[Row("mockup\nbody:\n  - icon:\n", 3, 5, "InvalidElement", "An icon needs its name, such as '- icon: search' or '- icon: { name: search }'.")]
 	[Row("mockup\nbody:\n  - icon: { class: big }\n", 3, 5, "InvalidElement", null)]
-	[Row("mockup\nstyle: |\n  input[type=email] { color: red }\nbody:\n  - p: x\n", 3, 3, "UnknownSelector", "'[type=email]' is not supported. An attribute selector is [type=text], [type=checkbox], [type=radio] or [checked].")]
+	[Row("mockup\nstyle: |\n  input[type=color] { color: red }\nbody:\n  - p: x\n", 3, 3, "UnknownSelector", "'[type=color]' is not supported. An attribute selector is [checked] or [type=...] with an input's type, such as [type=checkbox].")]
 	[Row("mockup\nbody:\n  - li: x\n", 3, 5, "InvalidElement", "An 'li' is an item of a list, and its parent is the canvas. Put it under a list, such as '- ul:' with '- li: x' under it.")]
 	[Row("mockup\nbody:\n  - div:\n      - li:\n          - p: x\n", 4, 9, "InvalidElement", "An 'li' is an item of a list, and its parent is 'div'. Put it under a list, such as '- ul:' with '- li: Plan' under it.")]
 	[Row("mockup\nbody:\n  - ol:\n      - p: x\n", 4, 9, "InvalidElement", "A list holds only 'li' items, and 'p' is not one. Put it in an item, such as '- li:' with the 'p' under it.")]
@@ -210,7 +253,8 @@ public class MockupParserTests
 	[Row("mockup\nstyle: |\n  .a { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) }\nbody:\n  - p: x\n", 3, 8, "InvalidValue", "'grid-template-columns: repeat(auto-fill, minmax(200px, 1fr))' is not supported. A grid's columns are lengths, percentages and fr, such as 'repeat(3, 1fr)' or '200px 1fr', and an item spans them with 'grid-column: span 2'. Its rows are as tall as their content.")]
 	[Row("mockup\nstyle: |\n  .a { grid-template-rows: 1fr 1fr }\nbody:\n  - p: x\n", 3, 8, "InvalidValue", "'grid-template-rows: 1fr 1fr' is not supported. A grid's columns are lengths, percentages and fr, such as 'repeat(3, 1fr)' or '200px 1fr', and an item spans them with 'grid-column: span 2'. Its rows are as tall as their content.")]
 	[Row("mockup\nstyle: |\n  .a { display: inline-grid }\nbody:\n  - p: x\n", 3, 8, "InvalidValue", "'display: inline-grid' is not supported. display is flex, block, inline-flex, inline-block, grid or none.")]
-	[Row("mockup\nstyle: |\n  .a { color: red }\n  .b:hover { color: red }\nbody:\n  - p: x\n", 4, 3, "UnknownSelector", null)]
+	[Row("mockup\nstyle: |\n  .a { color: red }\n  .b:focus-within { color: red }\nbody:\n  - p: x\n", 4, 3, "UnknownSelector", null)]
+	[Row("mockup\nstyle: |\n  .a { box-shadow: 0 2px 8px #000000; float: left }\nbody:\n  - p: x\n", 3, 39, "UnknownProperty", "'float' is not supported. A box is a flex container: use flex-direction: row and justify-content.")]
 	[Row("mockup\nstyle: \".a { float: left }\"\nbody:\n  - p: x\n", 2, 14, "UnknownProperty", "'float' is not supported. A box is a flex container: use flex-direction: row and justify-content.")]
 	[Row("mockup\nstyle: |\n  @media print { .a { color: red } }\nbody:\n  - p: x\n", 3, 3, "UnknownSelector", null)]
 	[Row("mockup\nstyle: |\n  .a { color: red !important }\nbody:\n  - p: x\n", 3, 15, "InvalidValue", null)]

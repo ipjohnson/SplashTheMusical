@@ -48,6 +48,7 @@ internal ref struct MockupRenderer
 	public static string? ShownText(MockupElement element) => element.Tag switch
 	{
 		"input" when element.IsToggle => null,
+		"input" when element.Type == "password" && !string.IsNullOrEmpty(element.Value) => new string('\u2022', element.Value.Length),
 		"input" or "select" or "textarea" => string.IsNullOrEmpty(element.Value) ? element.Placeholder : element.Value,
 		"img" => element.Alt,
 		_ => null,
@@ -156,8 +157,8 @@ internal ref struct MockupRenderer
 			return;
 		}
 
-		var x = originX + box.X + box.ShiftX;
-		var y = originY + box.Y + box.ShiftY;
+		var x = originX + box.X + box.ShiftX + Translate(style.TranslateX, box.BoxWidth);
+		var y = originY + box.Y + box.ShiftY + Translate(style.TranslateY, box.BoxHeight);
 		if (node.Run >= 0)
 		{
 			if (!style.VisibilityHidden)
@@ -219,13 +220,21 @@ internal ref struct MockupRenderer
 		}
 	}
 
+	private static double Translate(MockupLength length, double size) => length.Unit == PwtUnit.Percent ? length.Value * size / 100 : length.Value;
+
 	/// <summary>The shadow, the background and the border of a box.</summary>
 	private void DrawSurface(MockupStyle style, double x, double y, double width, double height)
 	{
 		var outer = new MockupRoundedBox(x, y, width, height, MockupCorners.Of(style, width, height));
-		if (style.HasShadow && style.Resolve(style.ShadowColor) is { A: > 0 } shadow)
+		if (style.HasShadow && style.Resolve(style.ShadowColor) is { A: > 0 } shadow && width + (2 * style.ShadowSpread) > 0 && height + (2 * style.ShadowSpread) > 0)
 		{
-			WriteShape(outer with { X = x + style.ShadowX, Y = y + style.ShadowY });
+			var spread = style.ShadowSpread;
+			WriteShape(new MockupRoundedBox(
+				x + style.ShadowX - spread,
+				y + style.ShadowY - spread,
+				width + (2 * spread),
+				height + (2 * spread),
+				outer.Corners.Spread(spread)));
 			WriteFill("fill", shadow);
 			_svg.EndElement();
 		}

@@ -116,7 +116,7 @@ public class MockupReferenceTests
 			"focus", "focus-visible", "active", "visited", "scope", "first-of-type", "last-of-type", "nth-of-type(2)", "only-child", "empty",
 			"checked", "disabled", "is(.a)", "where(.a)", "has(.a)", ":before", "placeholder",
 		];
-		string[] attributes = ["[type=text]", "[type=checkbox]", "[type=radio]", "[checked]", "[type=email]", "[disabled]", "[href]", "[type]", "[value=x]"];
+		string[] attributes = ["[type=text]", "[type=checkbox]", "[type=radio]", "[checked]", "[type=email]", "[type=date]", "[type=color]", "[type=file]", "[disabled]", "[href]", "[type]", "[value=x]"];
 		var problems = new List<string>();
 		foreach (var name in pseudo)
 		{
@@ -127,9 +127,13 @@ public class MockupReferenceTests
 			}
 		}
 
+		// The page prints [type=...] once, and the attribute type's row names the types.
+		var types = Rows("ATTRIBUTES").Single(row => row.Left == "type").Right.Replace(" or ", ", ", StringComparison.Ordinal).Split(", ");
 		foreach (var attribute in attributes)
 		{
-			var printed = section.Contains(attribute, StringComparison.Ordinal);
+			var printed = attribute.StartsWith("[type=", StringComparison.Ordinal)
+				? section.Contains("[type=...]", StringComparison.Ordinal) && types.Contains(attribute[6..^1])
+				: section.Contains(attribute, StringComparison.Ordinal);
 			if (MockupSelector.TryParse("input" + attribute, out _, out _) != printed)
 			{
 				problems.Add($"{attribute} is {(printed ? "printed and refused" : "taken and not printed")}");
@@ -336,7 +340,7 @@ public class MockupReferenceTests
 		var lines = Mockup.Reference.TrimEnd('\n').Split('\n');
 
 		lines.Where(line => line.Length > MockupReference.Width).Should().BeEmpty();
-		lines.Length.Should().BeLessThanOrEqualTo(170);
+		lines.Length.Should().BeLessThanOrEqualTo(185);
 		Mockup.Reference.Should().EndWith("\n");
 	}
 
@@ -365,7 +369,7 @@ public class MockupReferenceTests
 	private static string Within(string tag, string element) => tag switch
 	{
 		"li" => $"mockup\nbody:\n  - ul:\n      {element}\n",
-		"tr" => $"mockup\nbody:\n  - table:\n      {element}\n",
+		"tr" or "thead" or "tbody" or "tfoot" => $"mockup\nbody:\n  - table:\n      {element}\n",
 		"th" or "td" => $"mockup\nbody:\n  - table:\n      - tr:\n          {element}\n",
 		_ => $"mockup\nbody:\n  {element}\n",
 	};
@@ -400,6 +404,7 @@ public class MockupReferenceTests
 			if (heading == "ATTRIBUTES")
 			{
 				left = text.Split(' ')[0];
+				right = text[(text.LastIndexOf("  ", StringComparison.Ordinal) + 2)..].Trim();
 			}
 
 			return (left, right);
@@ -428,7 +433,8 @@ public class MockupReferenceTests
 			.Replace("<%>", "50%", StringComparison.Ordinal)
 			.Replace("<n>", "1", StringComparison.Ordinal)
 			.Replace("<color>", "#ccc", StringComparison.Ordinal)
-			.Replace("<style>", "solid", StringComparison.Ordinal);
+			.Replace("<style>", "solid", StringComparison.Ordinal)
+			.Replace("<any>", "none", StringComparison.Ordinal);
 		var repeat = value.IndexOf('{', StringComparison.Ordinal);
 		if (repeat < 0)
 		{

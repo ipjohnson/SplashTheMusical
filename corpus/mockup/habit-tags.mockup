@@ -1,0 +1,25 @@
+mockup
+canvas: { width: 480 }
+style: |
+  :root { padding: 16px; gap: 8px }
+body:
+  - h2: Release notes
+  - b: Bold with b
+  - i: Italic with i
+  - u: Underlined with u
+  - s: Struck out with s
+  - mark: Marked with mark
+  - .row:
+      - p: Press
+      - kbd: Ctrl
+      - p: and
+      - kbd: K
+  - code: stm render plans.mockup
+  - blockquote: A quote is indented on both sides, as HTML indents it.
+  - figure:
+      - img: { alt: Chart }
+      - figcaption: The figure's caption
+  - form:
+      - label: Email
+      - input: { type: email, placeholder: you@example.com }
+      - button.primary: Subscribe

@@ -31,6 +31,12 @@ internal sealed class PwtBox
 	/// </summary>
 	public bool Table { get; set; }
 
+	/// <summary>
+	/// A child of a table that groups rows, as <c>thead</c>, <c>tbody</c> and <c>tfoot</c> do. Its shown children that
+	/// are not absolute are rows of the table, and it is as wide as the table's content box and as tall as its rows.
+	/// </summary>
+	public bool RowGroup { get; set; }
+
 	/// <summary><c>table-layout: fixed</c>, which a table follows only when its width is not <c>auto</c>, as Chromium does.</summary>
 	public bool FixedLayout { get; set; }
 
