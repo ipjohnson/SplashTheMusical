@@ -1172,7 +1172,7 @@ internal ref struct AgentflowParser
 		{
 			for (var i = flow.Nodes.Count - 1; i >= 0; i--)
 			{
-				if (Lookup(flow.Nodes[i], ref _global))
+				if (LookupFlag(flow.Nodes[i], ref _global))
 				{
 					flow.Nodes.RemoveAt(i);
 				}
@@ -1292,10 +1292,10 @@ internal ref struct AgentflowParser
 		return _ids[index];
 	}
 
-	private readonly int Lookup(ReadOnlySpan<char> id, ref readonly PooledList<int> table) =>
+	private readonly int LookupIndex(ReadOnlySpan<char> id, ref readonly PooledList<int> table) =>
 		_ids.TryGetIndex(id, out var index) ? table[index] : -1;
 
-	private readonly bool Lookup(ReadOnlySpan<char> id, ref readonly PooledList<bool> table) =>
+	private readonly bool LookupFlag(ReadOnlySpan<char> id, ref readonly PooledList<bool> table) =>
 		_ids.TryGetIndex(id, out var index) && table[index];
 
 	/// <summary>
@@ -1304,7 +1304,7 @@ internal ref struct AgentflowParser
 	/// </summary>
 	private int AddVertex(string id)
 	{
-		if (IsBlank(id) || id == "connectors" || Lookup(id, ref _edgeOf) >= 0)
+		if (IsBlank(id) || id == "connectors" || LookupIndex(id, ref _edgeOf) >= 0)
 		{
 			return -1;
 		}
@@ -1407,14 +1407,14 @@ internal ref struct AgentflowParser
 		value = WithoutPrototypeKeys(value);
 		var truthy = value.Kind is MermaidValueKind.Mapping or MermaidValueKind.Sequence || PreambleParser.IsTruthy(value);
 		var authored = value.Kind == MermaidValueKind.Mapping && value["shape"] is { Kind: MermaidValueKind.String } shapeText ? shapeText.String : null;
-		var flow = Lookup(id, ref _flowOf);
+		var flow = LookupIndex(id, ref _flowOf);
 		if (flow >= 0 && truthy)
 		{
 			_flows[flow].Metadata = Merge(_flows[flow].Metadata, value);
 			return true;
 		}
 
-		var existing = Lookup(id, ref _nodeOf);
+		var existing = LookupIndex(id, ref _nodeOf);
 		if (existing >= 0 && _nodes[existing].IsConnector && truthy)
 		{
 			_nodes[existing].Metadata = Merge(_nodes[existing].Metadata, value);
@@ -1426,7 +1426,7 @@ internal ref struct AgentflowParser
 			return true;
 		}
 
-		var edge = Lookup(id, ref _edgeOf);
+		var edge = LookupIndex(id, ref _edgeOf);
 		if (edge >= 0)
 		{
 			var target = _edges[edge];
@@ -1700,7 +1700,7 @@ internal ref struct AgentflowParser
 		var endIndex = IdIndex(end);
 		string edgeId;
 		var userDefined = false;
-		if (!string.IsNullOrEmpty(id) && Lookup(id, ref _edgeOf) < 0)
+		if (!string.IsNullOrEmpty(id) && LookupIndex(id, ref _edgeOf) < 0)
 		{
 			edgeId = Intern(id);
 			userDefined = true;
@@ -1907,17 +1907,17 @@ internal ref struct AgentflowParser
 		foreach (var range in ids.AsSpan().Split(','))
 		{
 			var id = ids.AsSpan()[range];
-			if (Lookup(id, ref _nodeOf) is var node and >= 0)
+			if (LookupIndex(id, ref _nodeOf) is var node and >= 0)
 			{
 				_nodes[node].Classes.Add(className);
 			}
 
-			if (Lookup(id, ref _edgeOf) is var edge and >= 0)
+			if (LookupIndex(id, ref _edgeOf) is var edge and >= 0)
 			{
 				_edges[edge].Classes.Add(className);
 			}
 
-			if (Lookup(id, ref _flowOf) is var flow and >= 0)
+			if (LookupIndex(id, ref _flowOf) is var flow and >= 0)
 			{
 				_flows[flow].Classes.Add(className);
 			}
@@ -1928,7 +1928,7 @@ internal ref struct AgentflowParser
 	{
 		foreach (var range in ids.Split(','))
 		{
-			if (Lookup(ids[range], ref _nodeOf) is var node and >= 0)
+			if (LookupIndex(ids[range], ref _nodeOf) is var node and >= 0)
 			{
 				_nodes[node].Link = link;
 				_nodes[node].LinkTarget = target;
@@ -2035,7 +2035,7 @@ internal ref struct AgentflowParser
 	{
 		foreach (var tooltip in _tooltips.AsSpan())
 		{
-			if (Lookup(tooltip.Key, ref _nodeOf) is var node and >= 0)
+			if (LookupIndex(tooltip.Key, ref _nodeOf) is var node and >= 0)
 			{
 				_nodes[node].Tooltip = tooltip.Value;
 			}

@@ -117,7 +117,7 @@ public sealed class IconPack
 			}
 		}
 
-		return new IconPack(name, icons);
+		return new IconPack(name, new List<KeyValuePair<string, MermaidIcon>>(icons));
 	}
 
 	private static MermaidIcon? Resolve(string name, IconifySet set, Dictionary<string, MermaidIcon> icons, int depth)

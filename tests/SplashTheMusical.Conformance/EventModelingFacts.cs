@@ -28,7 +28,7 @@ internal static class EventModelingFacts
 				"frame",
 				Number(i),
 				frame.Name,
-				EventModelingLexer.Name(frame.EntityType),
+				EventModelingLexer.EntityTypeName(frame.EntityType),
 				frame.EntityIdentifier,
 				Number(state.BoxLanes[i]),
 				frame.DataInline is { } inline ? EventModelingLayoutStep.Encoded(inline) : ""));

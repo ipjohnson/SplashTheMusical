@@ -53,11 +53,11 @@ internal sealed record XyChartShape(
 	IReadOnlyList<XyChartPath> Paths,
 	IReadOnlyList<XyChartDataLabel> DataLabels)
 {
-	public static XyChartShape Of(IReadOnlyList<string> groups, IReadOnlyList<XyChartRect> rects) => new(groups, rects, [], [], []);
+	public static XyChartShape OfRects(IReadOnlyList<string> groups, IReadOnlyList<XyChartRect> rects) => new(groups, rects, [], [], []);
 
-	public static XyChartShape Of(IReadOnlyList<string> groups, IReadOnlyList<XyChartText> texts) => new(groups, [], texts, [], []);
+	public static XyChartShape OfTexts(IReadOnlyList<string> groups, IReadOnlyList<XyChartText> texts) => new(groups, [], texts, [], []);
 
-	public static XyChartShape Of(IReadOnlyList<string> groups, IReadOnlyList<XyChartPath> paths) => new(groups, [], [], paths, []);
+	public static XyChartShape OfPaths(IReadOnlyList<string> groups, IReadOnlyList<XyChartPath> paths) => new(groups, [], [], paths, []);
 
 	public bool IsEmpty => Rects.Count == 0 && Texts.Count == 0 && Paths.Count == 0;
 
@@ -529,7 +529,7 @@ internal static class XyChartLayoutStep
 			var shapes = new List<XyChartShape>();
 			if (_show)
 			{
-				shapes.Add(XyChartShape.Of(
+				shapes.Add(XyChartShape.OfTexts(
 					["chart-title"],
 					[new XyChartText(chart.Title, _rect.X + (_rect.Width / 2), _rect.Y + (_rect.Height / 2), color, chart.TitleFontSize, 0, "middle", "center")]));
 			}
@@ -622,7 +622,7 @@ internal static class XyChartLayoutStep
 				texts.Add(new XyChartText(plot.Data.Title, startX + markerSize + MarkerSpacing, startY + (i * rowHeight) + (markerSize / 2), textColor, fontSize, 0, "middle", "left"));
 			}
 
-			return [XyChartShape.Of(["legend", "markers"], bars), XyChartShape.Of(["legend", "markers"], lines), XyChartShape.Of(["legend", "label"], texts)];
+			return [XyChartShape.OfRects(["legend", "markers"], bars), XyChartShape.OfPaths(["legend", "markers"], lines), XyChartShape.OfTexts(["legend", "label"], texts)];
 		}
 	}
 
@@ -709,7 +709,7 @@ internal static class XyChartLayoutStep
 			}
 
 			var d = CurveWriter.ToString(Curve.Linear, [.. points]);
-			shapes.Add(XyChartShape.Of(["plot", $"line-plot-{index}"], [new XyChartPath(d, null, plot.Color, 2, points)]));
+			shapes.Add(XyChartShape.OfPaths(["plot", $"line-plot-{index}"], [new XyChartPath(d, null, plot.Color, 2, points)]));
 			if (plot.Data.PointLabels is { Count: > 0 } pointLabels)
 			{
 				var texts = new List<XyChartText>();
@@ -729,7 +729,7 @@ internal static class XyChartLayoutStep
 
 				if (texts.Count > 0)
 				{
-					shapes.Add(XyChartShape.Of(["plot", $"line-plot-{index}", "labels"], texts));
+					shapes.Add(XyChartShape.OfTexts(["plot", $"line-plot-{index}", "labels"], texts));
 				}
 			}
 
@@ -743,7 +743,7 @@ internal static class XyChartLayoutStep
 			var rects = finalData.ConvertAll(data => chart.Horizontal
 				? new XyChartRect(_rect.X, data.X - half, data.Y - _rect.X, barWidth, plot.Color, plot.Color, 0)
 				: new XyChartRect(data.X - half, data.Y, barWidth, _rect.Y + _rect.Height - data.Y, plot.Color, plot.Color, 0));
-			return XyChartShape.Of(["plot", $"bar-plot-{index}"], rects);
+			return XyChartShape.OfRects(["plot", $"bar-plot-{index}"], rects);
 		}
 	}
 
