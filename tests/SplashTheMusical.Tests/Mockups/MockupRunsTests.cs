@@ -107,8 +107,14 @@ public class MockupRunsTests
 	}
 
 	[VerifyTest]
-	public void ACodeRunIsInTheMonospacedFont() =>
-		Mockup.Default.RenderSvg("mockup\nbody:\n  - p: [Run, code: mise run check]\n").Should().Contain("<tspan x=\"" + Js(TextMeasurer.Default.Measure("Run ", new FontSpec("sans-serif", 14, 400, FontStyle.Normal)).Width) + "\" font-family=\"monospace\">mise run check</tspan>");
+	public void ACodeRunIsInTheElementsFont()
+	{
+		// STM measures no monospaced font, so a code run in one would overlap the text after it in a viewer.
+		var svg = Mockup.Default.RenderSvg("mockup\nbody:\n  - p: [Run, code: mise run check]\n");
+
+		svg.Should().Contain("<tspan x=\"" + Js(TextMeasurer.Default.Measure("Run ", new FontSpec("sans-serif", 14, 400, FontStyle.Normal)).Width) + "\">mise run check</tspan>");
+		svg.Should().NotContain("monospace");
+	}
 
 	[VerifyTest]
 	public void ALineBreaksAtTheSpacesOfAnyRunAndNotInsideAWordAcrossRuns()

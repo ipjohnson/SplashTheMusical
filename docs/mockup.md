@@ -329,7 +329,7 @@ HTML's semantic tags are tags here because an agent writes them by habit, as dec
 | `div` | A box. It holds text or children | Nothing of its own |
 | `p`, `h1` to `h6` | A box that holds text, as runs or as one scalar | The text, wrapped to the box's width. A heading is bold, at 28, 22, 17, 15, 14 and 12 px from `h1` to `h6` |
 | `header`, `nav`, `main`, `section`, `aside`, `footer`, `article` | A box, as `div` | Nothing of its own |
-| `label`, `span`, `a`, `strong`, `em`, `small`, `code` | A box that holds text or children, as `div`. Inside a line of runs, a run and not a box | Its text in HTML's default style: bold for `strong`, italic for `em`, 12 px for `small`, `--mono` for `code`, and underlined in `--accent` for `a` |
+| `label`, `span`, `a`, `strong`, `em`, `small`, `code` | A box that holds text or children, as `div`. Inside a line of runs, a run and not a box | Its text in HTML's default style: bold for `strong`, italic for `em`, 12 px for `small`, and underlined in `--accent` for `a`. `code` is in the element's font, because STM measures no monospaced font, and a viewer's wider one would overlap the text after it |
 | `ul`, `ol` | A list, a box as `div` whose children are `li` | Its items, with a left padding of 24 px in which their markers stand |
 | `li` | An item of a list, a box that holds text or children, as `div`. Only in a `ul` or an `ol` | A bullet before its first line, or in an `ol` its number and a full stop, in the padding of its list. `list-style-type` sets the marker |
 | `button` | A box that holds text or children | The preset's button |
