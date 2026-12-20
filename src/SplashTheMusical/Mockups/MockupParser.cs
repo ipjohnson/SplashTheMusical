@@ -16,20 +16,11 @@ internal ref struct MockupParser
 
 	private static readonly string[] Tags = BuildTags();
 
+	// Each is a box whose look is its rule in MockupPresets.TagsText.
 	private static string[] BuildTags() =>
 	[
-		"div", "p", "h1", "h2", "h3", "h4", "h5", "h6", "button", "input", "select", "textarea", "img", "icon", "hr", "table", "tr", "th", "td",
-		"header", "nav", "main", "section", "aside", "footer", "article", "label", "span", "a", "strong", "em", "small", "ul", "ol", "li",
-		"b", "i", "u", "s", "mark", "kbd", "code", "blockquote", "figure", "figcaption", "form", "thead", "tbody", "tfoot",
-	];
-
-	// The tags this version draws. Each is a box whose look is its rule in MockupPresets.TagsText.
-	private static readonly string[] Built = BuildBuilt();
-
-	private static string[] BuildBuilt() =>
-	[
-		"div", "p", "h1", "h2", "h3", "h4", "h5", "h6", "button", "input", "select", "textarea", "img", "icon", "hr", "table", "tr", "th", "td",
-		"header", "nav", "main", "section", "aside", "footer", "article", "label", "span", "a", "strong", "em", "small",
+		"div", "p", "h1", "h2", "h3", "h4", "h5", "h6", "header", "nav", "main", "section", "aside", "footer", "article", "ul", "ol", "li",
+		"label", "span", "a", "strong", "em", "small", "button", "input", "select", "textarea", "img", "icon", "hr", "table", "tr", "th", "td",
 		"b", "i", "u", "s", "mark", "kbd", "code", "blockquote", "figure", "figcaption", "form", "thead", "tbody", "tfoot",
 	];
 
@@ -151,7 +142,7 @@ internal ref struct MockupParser
 			Fail(MockupProblems.Yaml, "A mockup needs the key 'body' with its elements.", line + 1, 1);
 		}
 
-		CheckTables(document.Body, null);
+		CheckParents(document.Body, null);
 		ResolveStates(document);
 		foreach (var diagnostic in _context.Diagnostics)
 		{
@@ -277,9 +268,10 @@ internal ref struct MockupParser
 	/// Refuses a <c>tr</c> outside a <c>table</c> or a row group, a row group outside a <c>table</c>, a cell outside a
 	/// <c>tr</c>, and anything else under any of them, as an HTML parser would move it out of the table. A <c>thead</c>
 	/// comes before every row and other group of its table, and a <c>tfoot</c> after them, because a browser draws them
-	/// there whatever their order.
+	/// there whatever their order. Refuses an <c>li</c> outside a <c>ul</c> or an <c>ol</c>, and anything else under a
+	/// list.
 	/// </summary>
-	private void CheckTables(List<MockupElement> elements, MockupElement? parent)
+	private void CheckParents(List<MockupElement> elements, MockupElement? parent)
 	{
 		var rowsSeen = false;
 		var footSeen = false;
@@ -325,12 +317,25 @@ internal ref struct MockupParser
 				footSeen |= tag == "tfoot";
 			}
 
+			if (tag == "li" && parent?.Tag is not ("ul" or "ol"))
+			{
+				Fail(MockupProblems.InvalidElement, $"An 'li' is an item of a list, and its parent is {Parent(parent)}. Put it under a list, such as '- ul:' with '- li: {element.Text ?? "Plan"}' under it.", element.Line, element.Column);
+			}
+			else if (parent?.Tag is "ul" or "ol" && tag != "li")
+			{
+				Fail(MockupProblems.InvalidElement, $"A list holds only 'li' items, and '{tag}' is not one. Put it in an item, such as '- li:' with the '{tag}' under it.", element.Line, element.Column);
+			}
+
 			if ((tag is "table" or "tr" || IsRowGroup(tag)) && element.Text is not null)
 			{
 				Fail(MockupProblems.InvalidElement, $"A '{tag}' holds no text. Put the text in a cell, such as '- td: {element.Text}'.", element.Line, element.Column);
 			}
+			else if (tag is "ul" or "ol" && element.Text is not null)
+			{
+				Fail(MockupProblems.InvalidElement, $"A '{tag}' holds no text. Put the text in an item, such as '- li: {element.Text}'.", element.Line, element.Column);
+			}
 
-			CheckTables(element.Children, element);
+			CheckParents(element.Children, element);
 		}
 	}
 
@@ -673,11 +678,6 @@ internal ref struct MockupParser
 			return tag == "slot"
 				? NoElement(MockupProblems.InvalidElement, "'slot' is only for a component's body.", span.Line, span.Column)
 				: NoElement(MockupProblems.UnknownTag, $"'{tag}' is not a tag. The tags are {MockupProblems.List(Tags)}.", span.Line, span.Column);
-		}
-
-		if (Array.IndexOf(Built, tag) < 0)
-		{
-			return NoElement(MockupProblems.NotBuilt, $"The tag '{tag}' is not built yet. This version draws {MockupProblems.List(Built)}.", span.Line, span.Column);
 		}
 
 		var element = new MockupElement { Tag = tag, Line = span.Line, Column = span.Column };

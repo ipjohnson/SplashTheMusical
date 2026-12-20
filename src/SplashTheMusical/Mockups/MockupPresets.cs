@@ -28,6 +28,9 @@ internal static class MockupPresets
 		blockquote, figure { margin: 1em 40px }
 		small { font-size: 12px }
 		a { color: var(--accent); text-decoration: underline }
+		ul, ol { padding-left: 24px }
+		ul { list-style-type: disc }
+		ol { list-style-type: decimal }
 		button { flex-direction: row; align-items: center; justify-content: center }
 		hr { border-top: 1px solid var(--border) }
 		input, select { width: 200px; height: 32px; min-width: 0; min-height: 0 }

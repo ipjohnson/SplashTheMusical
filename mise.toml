@@ -464,7 +464,7 @@ arg "[committed]" help="The committed numbers" default="docs/benchmarks/stm.md"
 run = 'dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- compare "${usage_committed}" "${usage_run}"'
 
 [tasks.bench-budget]
-description = "Fail when STM's parse or render time or allocation is over the Mermaider baseline on a case of a measured type, or over its row of docs/benchmarks/over-budget.txt, or a render-attributes row is over its factor of render, or the render of a case Mermaider draws unlike STM is over its lines of docs/benchmarks/own-budget.txt. A row under its line prints the line to set and passes"
+description = "Fail when STM's parse or render time or allocation is over the Mermaider baseline on a case of a measured type, or over its row of docs/benchmarks/over-budget.txt, or a render-attributes row is over its factor of render, or the render of a case Mermaider draws unlike STM, or a flowchart's render with layout: dread, is over its lines of docs/benchmarks/own-budget.txt. A row under its line prints the line to set and passes"
 usage = '''
 arg "[run]" help="The result file of a run" default="docs/benchmarks/stm.md"
 arg "[baseline]" help="The Mermaider baseline" default="docs/benchmarks/mermaider-baseline.md"
@@ -486,6 +486,10 @@ run = "dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- merm
 [tasks.bench-dagre]
 description = "Run the dagre port on generated graphs of 2 to 5, 10, 100 and 1,000 nodes, with new and with reused buffers, under JIT and native AOT, and rewrite docs/benchmarks/dagre.md"
 run = "dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- dagre"
+
+[tasks.bench-dread]
+description = "Run DeathRattleDazzle alone on the inputs a render with layout: dread gives it for the benchmark set's flowcharts, with new and with reused buffers, under JIT and native AOT, and write .artifacts/bench/dread.md"
+run = "dotnet run --project tests/SplashTheMusical.Benchmarks -c Release -- dread"
 
 [tasks.bench-select]
 description = "Pick the benchmark set from the corpus and rewrite corpus/benchmarks/cases.txt"
@@ -519,6 +523,11 @@ run = "bash tools/swim/run.sh"
 description = "Rewrite tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle/coordinates.txt, a hash of every coordinate DreadLayout.Run gives the graphs of graphs.txt beside it, which DreadFixtureTests checks"
 env = { STM_WRITE_DREAD = "1" }
 run = 'dotnet run --project tests/SplashTheMusical.Tests -- --filter "FullyQualifiedName~SplashTheMusical.Tests.Layout.DeathRattleDazzle.DreadFixtureTests."'
+
+[tasks.death-rattle-dazzle-svg]
+description = "Write the SVG STM draws with layout: dread for each flowchart, state, class, ER and requirement corpus case to .artifacts/death-rattle-dazzle/svg, for a person to look through"
+env = { STM_DREAD_SVG_DIR = "{{config_root}}/.artifacts/death-rattle-dazzle/svg" }
+run = 'dotnet run --project tests/SplashTheMusical.Conformance -- --filter "FullyQualifiedName=SplashTheMusical.Conformance.DreadCorpusTests.WritesTheSvgsWhenAsked" --output Detailed'
 
 [tasks.swim-pickwick-triplets]
 description = "Fetch InauguralSwim at the commit of tools/swim/commit.txt and run swim check on src/SplashTheMusical.Layout/PickwickTriplets alone, failing on any problem"

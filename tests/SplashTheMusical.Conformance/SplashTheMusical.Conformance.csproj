@@ -29,5 +29,7 @@
     <Compile Include="../SplashTheMusical.Tests/Looks/SchemeCases.cs" Link="Looks/SchemeCases.cs" />
     <!-- The mermaid.js look with compact output, which StmSvgs writes for mise run same-picture-compact. -->
     <Compile Include="../SplashTheMusical.Tests/Looks/CompactLook.cs" Link="Looks/CompactLook.cs" />
+    <!-- The gate of the DeathRattleDazzle engine and its judge of foreign frames, which DreadCorpusTests holds the corpus to. -->
+    <Compile Include="../SplashTheMusical.Tests/Layout/DeathRattleDazzle/DreadGate.cs;../SplashTheMusical.Tests/Layout/DeathRattleDazzle/DreadFrameOracle.cs" Link="DeathRattleDazzle/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

@@ -328,7 +328,7 @@ public class DreadLayoutTests
 		var source = WithLayout("dread", body);
 		mermaid.RenderSvg(source);
 		var scratch = mermaid.BufferPool.Rent();
-		NotNull(scratch.Dagre.Engine<DreadLayoutEngine.DreadBuffers>(() => throw new InvalidOperationException("The render kept no engine buffers."))).Options.MostItems = 1;
+		NotNull(scratch.Dagre.Engine(() => throw new InvalidOperationException("The render kept no engine buffers.")) as DreadLayoutEngine.DreadBuffers).Options.MostItems = 1;
 		mermaid.BufferPool.Return(scratch);
 		var diagnostics = new List<MermaidDiagnostic>();
 

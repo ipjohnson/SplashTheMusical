@@ -6,6 +6,12 @@
 # under or a byte under, passes, and `budget` prints the line to set. A case of the rule without a time and a bytes line,
 # or an open line, for each job fails, and so does a line of a case the rule does not cover.
 #
+# The render-dread rows are held here too: STM's render of a flowchart of the set with layout: dread, DreadRender in
+# tests/SplashTheMusical.Benchmarks, which the paired program's render-dread stage times against STM's render of the same
+# source with the default layout, Mermaid.Default. Every flowchart of the set needs a time and a bytes line, or an open
+# line, for each job, and no other case may have one. Their lines follow the rules below with that reference in place
+# of the classic look.
+#
 # One row per line, tab-separated: the job (JIT or AOT), the case of corpus/benchmarks/cases.txt, the stage (render),
 # `time` or `bytes`, the limit, and why it is listed. The limit of a time row is the median ratio of STM's render of the
 # case to STM's render of the same source in the classic look, ClassicLook.Mermaid, in alternating rounds of one
@@ -13,8 +19,9 @@
 # exactly. The JIT process of such a row runs with DOTNET_TieredPGO=0, PairedRuns.WithoutDynamicPgo, because with
 # dynamic PGO some processes allocate more than others on the same call, and a JIT line is that process's numbers.
 #
-# A row whose numbers differ between runs of the same code by more than its lines allow is not held yet. Its line is the
-# job, the case, the stage (render), `open`, the issue as #<number>, and why, in place of its time and bytes lines.
+# A row whose numbers differ between runs of the same code by more than its lines allow is not held yet, and neither is
+# a new row before CI has measured it. Its line is the job, the case, the stage (render or render-dread), `open`, the
+# issue as #<number>, and why, in place of its time and bytes lines.
 # `budget` measures the row and prints its bytes and ratio, and does not fail on them. An open line without an issue,
 # and a row with an open line and another line, are refused.
 #
@@ -26,6 +33,9 @@
 # docs/benchmarks/mermaider-baseline.md --paired --jobs <job>` prints for it on CI's budget job, run with
 # STM_BENCH_PARAMETERS set to the case's render, such as state-medium/render, and says why the numbers moved.
 JIT	class-large	render	open	#892	look handDrawn. Mermaider draws plain shapes. Its ratio differs between runs since DeathRattleDazzle became the default layout.
+JIT	flowchart-large	render-dread	open	#824	layout: dread, a new row. Set its time and bytes lines from what CI's budget job prints for it.
+JIT	flowchart-medium	render-dread	open	#824	layout: dread, a new row. Set its time and bytes lines from what CI's budget job prints for it.
+JIT	flowchart-small	render-dread	open	#824	layout: dread, a new row. Set its time and bytes lines from what CI's budget job prints for it.
 JIT	requirement-small	render	bytes	211488	look handDrawn. Mermaider draws plain shapes.
 JIT	requirement-small	render	time	12.922	look handDrawn. Mermaider draws plain shapes.
 JIT	state-medium	render	bytes	134416	look handDrawn. Mermaider draws plain shapes.
@@ -35,6 +45,9 @@ JIT	venn-large	render	bytes	326880	look handDrawn. Mermaider draws plain shapes.
 JIT	venn-large	render	time	3.766	look handDrawn. Mermaider draws plain shapes.
 AOT	class-large	render	bytes	4160496	look handDrawn. Mermaider draws plain shapes.
 AOT	class-large	render	time	48.396	look handDrawn. Mermaider draws plain shapes. The ratio to the classic render varies between runs (#892).
+AOT	flowchart-large	render-dread	open	#824	layout: dread, a new row. Set its time and bytes lines from what CI's budget job prints for it.
+AOT	flowchart-medium	render-dread	open	#824	layout: dread, a new row. Set its time and bytes lines from what CI's budget job prints for it.
+AOT	flowchart-small	render-dread	open	#824	layout: dread, a new row. Set its time and bytes lines from what CI's budget job prints for it.
 AOT	requirement-small	render	bytes	211344	look handDrawn. Mermaider draws plain shapes.
 AOT	requirement-small	render	time	14.275	look handDrawn. Mermaider draws plain shapes.
 AOT	state-medium	render	bytes	134288	look handDrawn. Mermaider draws plain shapes.
