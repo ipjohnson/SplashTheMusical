@@ -1,0 +1,116 @@
+flowchart LR
+  user([Shopper]) --> cdn[CDN]
+  admin([Operator]) --> console[Admin console]
+  cdn --> web
+  cdn --> mobileApi
+
+  subgraph edge[Edge]
+    subgraph frontends[Front ends]
+      web[Web storefront]
+      mobileApi[Mobile API]
+      console
+    end
+    gateway[API gateway]
+    auth[Auth service]
+  end
+
+  web --> gateway
+  mobileApi --> gateway
+  console --> gateway
+  gateway --> auth
+
+  subgraph commerce[Commerce]
+    subgraph catalogue[Catalogue]
+      products[Product service]
+      search[Search service]
+      pricing[Pricing service]
+      productDb[(Product DB)]
+      searchIndex[(Search index)]
+    end
+    subgraph ordering[Ordering]
+      cart[Cart service]
+      checkout[Checkout service]
+      orders[Order service]
+      orderDb[(Order DB)]
+      cartCache[(Cart cache)]
+    end
+    subgraph payments[Payments]
+      payment[Payment service]
+      fraud[Fraud check]
+      ledger[(Ledger)]
+    end
+  end
+
+  gateway --> products
+  gateway --> search
+  gateway --> cart
+  gateway --> checkout
+  gateway --> orders
+  products --> productDb
+  products --> pricing
+  search --> searchIndex
+  products -->|reindex| searchIndex
+  cart --> cartCache
+  cart --> pricing
+  checkout --> cart
+  checkout --> orders
+  checkout --> payment
+  orders --> orderDb
+  payment --> fraud
+  payment --> ledger
+
+  subgraph fulfilment[Fulfilment]
+    subgraph warehouse[Warehouse]
+      inventory[Inventory service]
+      picking[Picking]
+      packing[Packing]
+      stockDb[(Stock DB)]
+    end
+    subgraph delivery[Delivery]
+      shipping[Shipping service]
+      carriers[Carrier adapters]
+      tracking[Tracking]
+    end
+  end
+
+  orders --> inventory
+  inventory --> stockDb
+  inventory --> picking
+  picking --> packing
+  packing --> shipping
+  shipping --> carriers
+  carriers --> tracking
+  products --> inventory
+
+  subgraph platform[Platform]
+    subgraph messaging[Messaging]
+      bus{{Event bus}}
+      dlq[(Dead letters)]
+    end
+    subgraph observe[Observability]
+      logs[Logs]
+      metrics[Metrics]
+      alerts[Alerting]
+    end
+    subgraph notify[Notifications]
+      email[Email]
+      sms[SMS]
+      push[Push]
+    end
+  end
+
+  orders -->|order placed| bus
+  payment -->|paid| bus
+  shipping -->|shipped| bus
+  tracking -->|delivered| bus
+  bus --> email
+  bus --> sms
+  bus --> push
+  bus --> dlq
+  bus --> metrics
+  gateway --> logs
+  orders --> logs
+  payment --> logs
+  metrics --> alerts
+  logs --> alerts
+  alerts --> admin

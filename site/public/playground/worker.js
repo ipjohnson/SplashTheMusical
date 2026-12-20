@@ -21,6 +21,14 @@ onmessage = async ({ data }) => {
 			: { kind: 'frames', id: data.id, ok: false, message: manifest })
 		return
 	}
+	if (data.kind === 'collapse') {
+		const started = performance.now()
+		const [status, milliseconds, svg, index] = stm.RenderCollapsed(data.source, data.collapsed.join('\n'), data.svgId)
+		postMessage(status === 'ok'
+			? { kind: 'collapse', id: data.id, ok: true, render: Number(milliseconds), total: performance.now() - started, svg, index: JSON.parse(index) }
+			: { kind: 'collapse', id: data.id, ok: false, message: milliseconds })
+		return
+	}
 	const started = performance.now()
 	const [status, type, parse, render, svg, ...diagnostics] = stm.Render(data.source, data.theme, data.svgId)
 	postMessage({

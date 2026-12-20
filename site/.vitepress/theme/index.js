@@ -4,6 +4,7 @@ import CompareType from './CompareType.vue'
 import CompareCase from './CompareCase.vue'
 import Playground from './Playground.vue'
 import AnimatedDiagram from './AnimatedDiagram.vue'
+import CollapseViewer from './CollapseViewer.vue'
 import './compare.css'
 import './playground.css'
 import './animation.css'
@@ -16,5 +17,6 @@ export default {
 		app.component('CompareCase', CompareCase)
 		app.component('Playground', Playground)
 		app.component('AnimatedDiagram', AnimatedDiagram)
+		app.component('CollapseViewer', CollapseViewer)
 	},
 }
