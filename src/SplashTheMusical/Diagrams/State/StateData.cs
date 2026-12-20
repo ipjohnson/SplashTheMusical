@@ -43,8 +43,11 @@ internal sealed class StateData
 
 	public List<StateDataEdge> Edges { get; } = [];
 
-	/// <summary><c>getClasses</c>: the <c>classDef</c> classes of the top-level document, in the order they are first defined.</summary>
-	public IEnumerable<StateStyleClass> Classes => new List<StateStyleClass>(_classes.Values);
+	/// <summary>How many <c>classDef</c> classes the top-level document has.</summary>
+	public int ClassCount => _classes.Count;
+
+	/// <summary><c>getClasses</c>: the <c>classDef</c> class at <paramref name="index"/>, in the order they are first defined.</summary>
+	public StateStyleClass ClassAt(int index) => _classes.GetAt(index).Value;
 
 	/// <summary><c>getDir</c> of the root document: the last direction statement at the top level, or <c>TB</c>.</summary>
 	public string RootDirection { get; private set; } = "TB";

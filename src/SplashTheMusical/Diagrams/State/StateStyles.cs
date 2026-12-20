@@ -114,8 +114,9 @@ internal static class StateStyles
 	{
 		ArgumentNullException.ThrowIfNull(data);
 		var classes = new List<StyleClass>();
-		foreach (var c in data.Classes)
+		for (var i = 0; i < data.ClassCount; i++)
 		{
+			var c = data.ClassAt(i);
 			classes.Add(new StyleClass(c.Id, c.Styles, c.TextStyles));
 		}
 
