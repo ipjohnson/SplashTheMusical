@@ -3,6 +3,7 @@ import { ref, shallowRef, reactive, computed, onMounted, onBeforeUnmount, watch 
 import { withBase } from 'vitepress'
 import { repository, sourceUrl } from './data.js'
 import { examples } from './playground-examples.js'
+import { isMockupSource } from './playground-source.js'
 import PlaygroundSvg from './PlaygroundSvg.vue'
 import PlaygroundPresets from './PlaygroundPresets.vue'
 import AnimationBar from './AnimationBar.vue'
@@ -21,6 +22,8 @@ const deadline = 10_000
 const source = ref(examples[0].source)
 const theme = ref('default')
 const view = ref('split')
+const mockup = computed(() => isMockupSource(source.value))
+const previewView = computed(() => mockup.value ? 'stm' : view.value)
 const opacity = ref(50)
 const difference = ref(false)
 const example = ref(examples[0].file)
@@ -179,7 +182,7 @@ const drawMermaid = latestOnly(async request => {
 function draw() {
 	const request = { source: source.value, theme: theme.value }
 	drawStm(request)
-	drawMermaid(request)
+	if (!mockup.value) drawMermaid(request)
 }
 
 // The page's address holds the source, so a link to it opens the same diagram.
@@ -344,8 +347,8 @@ onBeforeUnmount(() => {
 			<div>
 				<h1><span>Playground</span></h1>
 				<p>
-					STM runs in this page as WebAssembly, beside mermaid.js. Edit the source and both draw it. Nothing you
-					type leaves your browser.
+					Compare Mermaid diagrams in STM and mermaid.js, or draw an STM mockup.
+					Nothing you type leaves your browser.
 				</p>
 			</div>
 			<ul class="pg-status">
@@ -355,7 +358,7 @@ onBeforeUnmount(() => {
 					<template v-else-if="stm.state === 'failed'">STM did not start</template>
 					<template v-else>STM started in {{ milliseconds(stm.loaded) }}</template>
 				</li>
-				<li :class="mjs.state">
+			<li v-if="!mockup" :class="mjs.state">
 					<i class="pg-dot mjs"></i>
 					<template v-if="mjs.state === 'loading'">Loading mermaid.js</template>
 					<template v-else-if="mjs.state === 'failed'">mermaid.js did not load</template>
@@ -380,11 +383,12 @@ onBeforeUnmount(() => {
 						<option v-for="name in themes" :key="name">{{ name }}</option>
 					</select>
 				</label>
-				<div class="pg-segments" role="group" aria-label="View">
+				<div v-if="!mockup" class="pg-segments" role="group" aria-label="View">
 					<button v-for="item in views" :key="item.id" :class="{ active: item.id === view }" @click="view = item.id">
 						{{ item.text }}
 					</button>
 				</div>
+				<span v-else class="pg-fact">Mockups render in STM.</span>
 			</div>
 		</div>
 
@@ -409,7 +413,7 @@ onBeforeUnmount(() => {
 						spellcheck="false"
 						autocapitalize="off"
 						autocomplete="off"
-						aria-label="Mermaid source"
+						aria-label="Diagram source"
 						@input="edited"
 						@scroll="gutter.scrollTop = $event.target.scrollTop"
 						@keydown.tab.exact.prevent="indent"
@@ -427,8 +431,8 @@ onBeforeUnmount(() => {
 				<p v-else-if="stm.result?.ok" class="pg-accepted">STM accepts this source.</p>
 			</section>
 
-			<div :class="['pg-stage', view, { dark }]">
-				<section v-if="view !== 'overlay'" class="pg-card">
+			<div :class="['pg-stage', previewView, { dark }]">
+				<section v-if="previewView !== 'overlay'" class="pg-card">
 					<header>
 						<i class="pg-dot stm"></i>
 						<span>STM</span>
@@ -461,7 +465,7 @@ onBeforeUnmount(() => {
 					<AnimationBar :svg="stmSvg" />
 				</section>
 
-				<section v-if="view === 'split'" class="pg-card">
+				<section v-if="previewView === 'split'" class="pg-card">
 					<header>
 						<i class="pg-dot mjs"></i>
 						<span>mermaid.js</span>
@@ -485,7 +489,7 @@ onBeforeUnmount(() => {
 					</div>
 				</section>
 
-				<section v-if="view === 'overlay'" class="pg-card">
+				<section v-if="previewView === 'overlay'" class="pg-card">
 					<header>
 						<i class="pg-dot mjs"></i>
 						<span>mermaid.js</span>
@@ -515,8 +519,8 @@ onBeforeUnmount(() => {
 				</section>
 
 				<footer class="pg-foot">
-					<span v-if="canvas && !nothingDrawn" :class="['pg-match', { same: canvas.same }]">{{ canvas.text }}</span>
-					<span v-if="view === 'overlay' && difference" class="pg-legend">Black where the two drawings agree, colour where they differ.</span>
+					<span v-if="!mockup && canvas && !nothingDrawn" :class="['pg-match', { same: canvas.same }]">{{ canvas.text }}</span>
+					<span v-if="previewView === 'overlay' && difference" class="pg-legend">Black where the two drawings agree, colour where they differ.</span>
 					<span class="pg-grow"></span>
 					<template v-if="stm.result?.ok && !nothingDrawn">
 						<button class="pg-report" @click="copySvg">{{ copied === 'svg' ? 'Copied' : "Copy STM's SVG" }}</button>
@@ -530,7 +534,7 @@ onBeforeUnmount(() => {
 							@click="downloadApng"
 						>Download animated PNG</button>
 					</template>
-					<a class="pg-report" :href="report" target="_blank" rel="noopener">Report a difference</a>
+					<a v-if="!mockup" class="pg-report" :href="report" target="_blank" rel="noopener">Report a difference</a>
 				</footer>
 			</div>
 		</div>
