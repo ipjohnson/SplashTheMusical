@@ -74,14 +74,21 @@ internal static class MockupAnimation
 		Caption(items);
 
 		var elements = new List<ScopeElement>(items.Count);
+		var where = new Dictionary<string, string>(StringComparer.Ordinal);
+		var captions = new Dictionary<string, string>(StringComparer.Ordinal);
 		foreach (var item in items)
 		{
 			var element = item.Element;
-			elements.Add(new ScopeElement(new AnimationElement(item.Id, AnimationElementKind.Node), item.Id, item.Label, null, null, element.Classes)
+			elements.Add(new ScopeElement(new AnimationElement(item.Id, AnimationElementKind.Node), item.Id, item.Label, null, null, element.Classes));
+			if (element.Id is null)
 			{
-				Where = element.Id is null ? $"the {element.Tag} at line {element.Line.ToString(CultureInfo.InvariantCulture)}" : null,
-				Caption = item.Caption,
-			});
+				where[item.Id] = $"the {element.Tag} at line {element.Line.ToString(CultureInfo.InvariantCulture)}";
+			}
+
+			if (item.Caption is { } caption)
+			{
+				captions[item.Id] = caption;
+			}
 		}
 
 		var branches = new Dictionary<string, IReadOnlyList<ScopeBranch>>(StringComparer.Ordinal);
@@ -96,7 +103,7 @@ internal static class MockupAnimation
 			branches[items[i].Id] = list;
 		}
 
-		return AnimationScope.Boxes(MockupDocument.Type, elements, branches);
+		return AnimationScope.Boxes(MockupDocument.Type, elements, branches, new ScreenWords(where, captions));
 
 		void Walk(List<MockupElement> children, int parent, MockupElement? parentElement, List<int> places)
 		{

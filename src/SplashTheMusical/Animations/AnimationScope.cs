@@ -37,18 +37,6 @@ internal sealed record ScopeElement(
 	/// bounding box would cross the rest of the chart. A <c>mark</c> step still rings it.
 	/// </summary>
 	public bool PullOnly { get; init; }
-
-	/// <summary>
-	/// How a message points at an element the source gives no id, such as <c>the button at line 12</c>, or <c>null</c>
-	/// when its <see cref="SourceId"/> is the source's own.
-	/// </summary>
-	public string? Where { get; init; }
-
-	/// <summary>
-	/// The text a step's label takes from the element when its <see cref="Label"/> is blank, such as the first text
-	/// inside a mockup's box, or <c>null</c>.
-	/// </summary>
-	public string? Caption { get; init; }
 }
 
 /// <summary>
@@ -71,7 +59,19 @@ internal sealed record ScopeHop(ScopeElement From, ScopeElement To, IReadOnlyLis
 /// <param name="End">What a route's name names, such as <c>node</c>.</param>
 /// <param name="Link">What a hop names, such as <c>edge</c>.</param>
 /// <param name="Kinds">Every kind a plain name names, such as <c>node, subgraph or edge</c>.</param>
-internal sealed record ScopeWords(string End, string Link, string Kinds);
+internal record ScopeWords(string End, string Link, string Kinds);
+
+/// <summary>
+/// The words of a screen, a mockup, whose boxes a plain name names by id or text, with what a message and a step's label
+/// read of a box apart from its <see cref="ScopeElement"/>, by its element id, so no other type's elements are larger.
+/// </summary>
+/// <param name="Where">
+/// How a message points at each box the source gives no id, such as <c>the button at line 12</c>. A box that is not in it
+/// has its source's own id.
+/// </param>
+/// <param name="Captions">The text a step's label takes from a box whose label is blank, such as the first text inside it.</param>
+internal sealed record ScreenWords(IReadOnlyDictionary<string, string> Where, IReadOnlyDictionary<string, string> Captions)
+	: ScopeWords("element", "link", "element");
 
 /// <summary>A child of a tree's node, with the edge that joins them, or <c>null</c> where the tree draws none.</summary>
 internal sealed record ScopeBranch(ScopeElement? Link, ScopeElement Child);
@@ -160,7 +160,15 @@ internal sealed class AnimationScope
 	/// <c>tour</c> focuses each box of the canvas in turn, a <c>show</c> or a <c>hide</c> takes what its box holds, and a
 	/// step without a duration takes the time to read what it lights.
 	/// </summary>
-	public bool Screen { get; private init; }
+	public bool Screen => _words is ScreenWords;
+
+	/// <summary>Where a message points at <paramref name="element"/> of a screen the source gives no id, or <c>null</c>.</summary>
+	public string? WhereOf(ScopeElement element) =>
+		_words is ScreenWords screen && screen.Where.TryGetValue(element.Element.Id, out var where) ? where : null;
+
+	/// <summary>The text a step's label takes from <paramref name="element"/> when its label is blank, or <c>null</c>.</summary>
+	public string? CaptionOf(ScopeElement element) =>
+		_words is ScreenWords screen && screen.Captions.TryGetValue(element.Element.Id, out var caption) ? caption : null;
 
 	/// <summary>Whether the diagram is a state diagram, whose links are transitions that <c>run</c> and <c>try</c> follow.</summary>
 	public bool StateMachine { get; private init; }
@@ -666,12 +674,11 @@ internal sealed class AnimationScope
 	/// The scope of a screen, a mockup: its elements in document order, each a node named by its id or its text, and
 	/// <paramref name="branches"/>, the elements inside each box, which a focus lights with it.
 	/// </summary>
-	public static AnimationScope Boxes(string typeName, IEnumerable<ScopeElement> elements, IReadOnlyDictionary<string, IReadOnlyList<ScopeBranch>> branches)
+	public static AnimationScope Boxes(string typeName, IEnumerable<ScopeElement> elements, IReadOnlyDictionary<string, IReadOnlyList<ScopeBranch>> branches, ScreenWords words)
 	{
 		var scope = new AnimationScope(typeName)
 		{
-			Screen = true,
-			_words = new ScopeWords("element", "link", "element"),
+			_words = words,
 			_hint = "write an element's id, its text or class:<name>",
 			Branches = branches,
 		};
@@ -1494,7 +1501,7 @@ internal sealed class AnimationScope
 		: $"'{name}' is the label of {List(labelled.ConvertAll(NameOf))}: write one of these instead";
 
 	/// <summary>How a message names an element of a screen: its id in quotes, or where it is when the source gives no id.</summary>
-	public string Describe(ScopeElement element) => element.Where ?? $"'{element.SourceId ?? element.Element.Id}'";
+	public string Describe(ScopeElement element) => WhereOf(element) ?? $"'{element.SourceId ?? element.Element.Id}'";
 
 	/// <summary>What the diagram has that a name can name, for a message.</summary>
 	private string Has()
@@ -1504,7 +1511,7 @@ internal sealed class AnimationScope
 			var names = new List<string>();
 			foreach (var element in _elements)
 			{
-				if (element.Where is null && element.SourceId is { } id)
+				if (WhereOf(element) is null && element.SourceId is { } id)
 				{
 					names.Add(id);
 				}
@@ -1530,7 +1537,7 @@ internal sealed class AnimationScope
 			var names = new List<string>(_bySourceId.Count);
 			foreach (var (id, element) in _bySourceId)
 			{
-				if (!Screen || element.Where is null)
+				if (!Screen || WhereOf(element) is null)
 				{
 					names.Add(id);
 				}

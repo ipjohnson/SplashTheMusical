@@ -4574,7 +4574,7 @@ internal sealed partial class AnimationReader
 		var ends = target.Ends;
 		var label = (element.Label.Length == 0 || step.Actions[0].Kind is ActionKind.Cascade or ActionKind.Retry) && ends.From is { } from && ends.To is { } to
 			? $"{NodeLabel(from)} → {NodeLabel(to)}"
-			: string.IsNullOrWhiteSpace(element.Label) ? element.Caption ?? "" : element.Label;
+			: string.IsNullOrWhiteSpace(element.Label) ? _scope.CaptionOf(element) ?? "" : element.Label;
 		return string.IsNullOrWhiteSpace(label) ? StepLabel(number) : label;
 	}
 
