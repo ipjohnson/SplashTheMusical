@@ -532,6 +532,10 @@ run = "bash tools/swim/check.sh Mockup"
 description = "Fetch InauguralSwim at the commit of tools/swim/commit.txt and run swim check on tools/swim/mockup-core.swim.json, the mockup type with the core code it reaches, printing what swim refuses there and failing only when a unit does not compile"
 run = "bash tools/swim/check.sh MockupCore refusals"
 
+[tasks.swim-stm]
+description = "Fetch InauguralSwim at the head of its main and run swim check on tools/swim/stm.swim.json, the layout project and the core. Writes the problems by rule and by folder to .artifacts/swim-stm/report.md and exits 0 whatever it finds. With no problem it also runs swim build, tsc and dart analyze and reports them"
+run = "bash tools/swim/report.sh"
+
 [tasks.mockup-oracle]
 description = "Write Chromium's boxes and picture of every case of corpus/mockup, from the HTML page STM writes of each, and Chromium's picture beside STM's as PNGs in .artifacts/mockup/screenshots. Runs mockup-pictures after"
 env = { STM_MOCKUP_PAGES = ".artifacts/mockup/pages" }

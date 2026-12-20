@@ -228,3 +228,10 @@ The `swim-mockup` job runs `tools/swim/check.sh Mockup`, which builds InauguralS
 `tools/swim/mockup.swim.json`. It runs on Linux after the gate, and no job needs it, so it is on no other job's path.
 On a developer's Mac on 2026-12-17, with NuGet's cache warm, the script took 9 seconds, the fetch and build of swim
 included. A build of swim with a cold cache restores its packages first, and the section above gives it 1.2 minutes.
+
+## The swim-stm job
+
+The `swim-stm` job runs `tools/swim/report.sh`, which builds InauguralSwim at the head of its main and runs `swim check`
+on `tools/swim/stm.swim.json`, the layout project and the core. It reports what swim refuses and exits 0, so it fails no
+pull request. It runs on Linux after the gate, and no job needs it, so it is on no other job's path. Once `swim check`
+reports no problem, it also runs `swim build`, tsc and `dart analyze`, which add time.
