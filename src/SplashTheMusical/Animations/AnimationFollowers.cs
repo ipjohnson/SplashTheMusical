@@ -1,0 +1,95 @@
+namespace SplashTheMusical.Animations;
+
+/// <summary>
+/// The tracks of the scope's <see cref="ScopeFollower"/>s, made from their leaders' tracks after the layout, so both
+/// players draw a follower as an element of its own: each <c>opacity</c> track of a leader, with the focus's dims merged
+/// into it, and each <c>translate</c> track as a move of at most <see cref="Nudge"/> towards the chart.
+/// </summary>
+internal static class AnimationFollowers
+{
+	/// <summary>How far a follower moves towards the chart while its leader is moved out by a highlight's pull or more.</summary>
+	public const double Nudge = 4;
+
+	/// <summary>
+	/// <paramref name="animation"/> with a track per follower after each of its leader's opacity and translate tracks.
+	/// A leader moved <c>d</c> out moves its follower <see cref="Nudge"/> times <c>d</c> over
+	/// <see cref="AnimationReader.HighlightPull"/>, at most <see cref="Nudge"/>, along <paramref name="toward"/>.
+	/// </summary>
+	/// <param name="toward">The unit direction from the followers towards the chart, such as left for a legend on its right.</param>
+	public static DiagramAnimation Lower(DiagramAnimation animation, IReadOnlyList<ScopeFollower> followers, (double X, double Y) toward)
+	{
+		ArgumentNullException.ThrowIfNull(animation);
+		ArgumentNullException.ThrowIfNull(followers);
+		if (followers.Count == 0)
+		{
+			return animation;
+		}
+
+		var tracks = new List<AnimationTrack>(animation.Tracks.Count);
+		var added = false;
+		foreach (var track in animation.Tracks)
+		{
+			tracks.Add(track);
+			if (track.Property is not (AnimationProperty.Opacity or AnimationProperty.Translate))
+			{
+				continue;
+			}
+
+			var elements = new List<AnimationElement>();
+			foreach (var element in track.Elements)
+			{
+				foreach (var follower in followers)
+				{
+					if (follower.Leader.Element == element)
+					{
+						elements.Add(follower.Element);
+					}
+				}
+			}
+
+			if (elements.Count == 0)
+			{
+				continue;
+			}
+
+			// A translate track moves one element, because each element moves along a direction of its own.
+			var keyframes = track.Keyframes;
+			if (track.Property == AnimationProperty.Translate)
+			{
+				var nudged = new AnimationKeyframe[keyframes.Count];
+				for (var i = 0; i < keyframes.Count; i++)
+				{
+					nudged[i] = keyframes[i] with { Value = Nudged(keyframes[i].Value, toward) };
+				}
+
+				keyframes = nudged;
+			}
+
+			tracks.Add(track with
+			{
+				Id = null,
+				Target = elements.Count == 1 ? elements[0].Id : track.Target,
+				Elements = elements,
+				Reversed = [],
+				Keyframes = keyframes,
+			});
+			added = true;
+		}
+
+		return added ? animation with { Tracks = tracks } : animation;
+	}
+
+	private static AnimationValue Nudged(AnimationValue value, (double X, double Y) toward)
+	{
+		if (value is not AnimationPoint point)
+		{
+			return value;
+		}
+
+		var moved = Math.Sqrt((point.X * point.X) + (point.Y * point.Y));
+		var nudge = Math.Round(Nudge * Math.Min(moved / AnimationReader.HighlightPull, 1), 3);
+
+		// Adding 0 writes -0 as 0.
+		return new AnimationPoint(Math.Round(toward.X * nudge, 3) + 0, Math.Round(toward.Y * nudge, 3) + 0);
+	}
+}

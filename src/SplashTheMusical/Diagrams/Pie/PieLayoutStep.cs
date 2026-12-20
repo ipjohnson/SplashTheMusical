@@ -106,6 +106,7 @@ internal static class PieLayoutStep
 		var legendPosition = pieConfig.LegendPosition;
 		Func<int, (double X, double Y)> legendAt;
 		var spaced = false;
+		var legendNudge = (X: -1.0, Y: 0.0);
 		switch (legendPosition)
 		{
 			case "center":
@@ -115,18 +116,21 @@ internal static class PieLayoutStep
 				chartAndLegendHeight += totalLegendHeight;
 				legendAt = i => ((-longestTextWidth / 2) - (LegendRectSize + LegendSpacing), (i * legendHeight) - radius);
 				spaced = true;
+				legendNudge = (0, 1);
 				pieOffset = (0, totalLegendHeight + legendHeight);
 				pieTransform = "translate(0, " + N(pieOffset.Y) + ")";
 				break;
 			case "bottom":
 				chartAndLegendHeight += totalLegendHeight;
 				legendAt = i => ((-longestTextWidth / 2) - (LegendRectSize + LegendSpacing), (i * legendHeight) - (-radius - legendHeight));
+				legendNudge = (0, -1);
 				break;
 			case "left":
 				chartAndLegendWidth += LegendRectSize + LegendSpacing + longestTextWidth;
 				legendAt = i => (-radius - (LegendRectSize + LegendSpacing), (i * legendHeight) - (legendHeight * sections.Count / 2));
 				pieOffset = (longestTextWidth + LegendRectSize + LegendSpacing, 0);
 				pieTransform = "translate(" + N(pieOffset.X) + ", 0)";
+				legendNudge = (1, 0);
 				break;
 			default:
 				chartAndLegendWidth += LegendRectSize + LegendSpacing + longestTextWidth;
@@ -166,6 +170,12 @@ internal static class PieLayoutStep
 			});
 		}
 
+		var drawnAt = new int?[sections.Count];
+		for (var i = 0; i < slices.Count; i++)
+		{
+			drawnAt[slices[i].Section] = i;
+		}
+
 		var legend = new List<PieLegendDrawing>(sections.Count);
 		for (var i = 0; i < sections.Count; i++)
 		{
@@ -177,7 +187,7 @@ internal static class PieLayoutStep
 			var maxY = Math.Max(top + LegendRectSize, top + LegendRectSize - LegendSpacing + textBox.Descent);
 			var maxX = Math.Max(left + LegendRectSize, left + LegendRectSize + LegendSpacing + textBox.Width);
 			var transform = spaced ? "translate(" + N(x) + ", " + N(y) + ")" : "translate(" + N(x) + "," + N(y) + ")";
-			legend.Add(new PieLegendDrawing(sections[i].Label, texts[i], Color(sections[i].Label), transform, new PieBox(left, minY, maxX - left, maxY - minY)));
+			legend.Add(new PieLegendDrawing(sections[i].Label, texts[i], Color(sections[i].Label), transform, new PieBox(left, minY, maxX - left, maxY - minY)) { Slice = drawnAt[i] });
 		}
 
 		var title = document.DiagramTitle ?? "";
@@ -198,6 +208,7 @@ internal static class PieLayoutStep
 			OuterCircleRadius = radius + (outerStrokeWidth / 2),
 			Slices = slicesDrawn,
 			Legend = legend,
+			LegendNudge = legendNudge,
 			Title = title,
 			TitleBox = titleBox,
 		};

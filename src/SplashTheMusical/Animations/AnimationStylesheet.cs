@@ -312,6 +312,11 @@ internal sealed class AnimationStylesheet
 			elements.Add(element.Element);
 		}
 
+		foreach (var follower in scope.Followers)
+		{
+			elements.Add(follower.Element);
+		}
+
 		foreach (var overlay in states?.Overlays ?? [])
 		{
 			elements.Add(new AnimationElement(overlay.Id, AnimationElementKind.Overlay));

@@ -33,11 +33,18 @@ internal sealed record ScopeElement(
 	public (double X, double Y)? Pull { get; init; }
 
 	/// <summary>
-	/// Whether a highlight only pulls the element out and lights no role on it, as on a pie's slice, whose ring around its
-	/// bounding box would cross the rest of the chart. A <c>mark</c> step still rings it.
+	/// Whether every action shows the element by moving it along <see cref="Pull"/> and lights no role on it, as on a pie's
+	/// slice, whose ring around its bounding box would cross the rest of the chart: a <c>show</c> slides it in, a
+	/// <c>highlight</c> pulses it out, and a <c>mark</c> pulls it out for its step.
 	/// </summary>
 	public bool PullOnly { get; init; }
 }
+
+/// <summary>
+/// An element no target names that plays its leader's tracks, as a pie's legend entry plays its slice's: it fades with
+/// the leader, and moves <see cref="AnimationFollowers.Nudge"/> towards the chart while the leader is moved out.
+/// </summary>
+internal sealed record ScopeFollower(AnimationElement Element, ScopeElement Leader);
 
 /// <summary>
 /// One hop of a route: the links from <paramref name="From"/> to <paramref name="To"/>, or, as a
@@ -243,6 +250,9 @@ internal sealed class AnimationScope
 	/// focus lights one and dims other elements, a <see cref="StateOverlayKind.Region"/> overlay fills its region.
 	/// </summary>
 	public IReadOnlyList<ScopeElement> Regions { get; private init; } = [];
+
+	/// <summary>The elements that play another element's tracks, such as a pie's legend entries, in the order they are drawn.</summary>
+	public IReadOnlyList<ScopeFollower> Followers { get; private init; } = [];
 
 	/// <summary>The value each bar of an XY chart shows, by its element's id, which <c>set</c> grows it from, or none.</summary>
 	public IReadOnlyDictionary<string, double> Values { get; private init; } = new Dictionary<string, double>(StringComparer.Ordinal);
@@ -571,10 +581,12 @@ internal sealed class AnimationScope
 		IReadOnlyList<ScopeElement>? biggest = null,
 		IReadOnlyList<ScopeElement>? regions = null,
 		IReadOnlyDictionary<string, double>? values = null,
-		bool arrives = false)
+		bool arrives = false,
+		IReadOnlyList<ScopeFollower>? followers = null)
 	{
 		var scope = new AnimationScope(typeName)
 		{
+			Followers = followers ?? [],
 			NotesBelow = notesBelow,
 			Arrives = arrives,
 			Plan = plan,

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Xml.Linq;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Benchmarks;
@@ -26,7 +27,8 @@ public class AnimationChartsTests
 	{
 		var named = Animate("steps:\n  - show: Cats\n  - show: slice:3", Corpus(Pie));
 		named.Problems.Should().BeEmpty($"{string.Join('\n', named.Problems)}");
-		named.Tracks.Select(t => t.Elements.Single().Id).Should().Equal(["slice:2", "slice:3"]);
+		named.Tracks.Select(t => (t.Elements.Single().Id, t.Property)).Should().Equal([
+			("slice:2", AnimationProperty.Opacity), ("slice:2", AnimationProperty.Translate), ("slice:3", AnimationProperty.Opacity), ("slice:3", AnimationProperty.Translate)]);
 
 		var build = Animate("build", Corpus(Pie));
 		Steps(build, "0-1 Dogs", "1-2 Cats", "2-3 Rats");
@@ -53,15 +55,137 @@ public class AnimationChartsTests
 	}
 
 	[VerifyTest]
-	public void APiesPointPullsTheSliceOutAndDrawsNoRingWhereAMarkStepRingsIt()
+	public void APiesBuildStartsEmptyAndSlidesEachSliceInWhileItsLegendEntryFadesInBesideIt()
 	{
-		const string source = "pie title Where a render's time goes\n  \"Parse\" : 8\n  \"Layout\" : 55\n  \"Render\" : 27\n  \"Write\" : 10\n";
-		var point = SvgDocuments.Checked(Mermaid.Default.RenderSvg($"---\nanimation: point\n---\n{source}"));
-		point.Should().Contain("translate");
-		point.Should().NotContain("stm-state-mark");
+		var build = Animate("build", Corpus(Pie));
+		build.Problems.Should().BeEmpty($"{string.Join('\n', build.Problems)}");
+		build.Tracks.Select(t => (t.Elements.Single().Id, t.Property)).Should().Equal([
+			("slice:1", AnimationProperty.Opacity), ("slice:1", AnimationProperty.Translate),
+			("slice:2", AnimationProperty.Opacity), ("slice:2", AnimationProperty.Translate),
+			("slice:3", AnimationProperty.Opacity), ("slice:3", AnimationProperty.Translate)]);
 
-		var marked = SvgDocuments.Checked(Mermaid.Default.RenderSvg($"---\nanimation:\n  steps:\n    - mark: {{ Layout: warn }}\n---\n{source}"));
-		marked.Should().Contain("stm-state-mark");
+		// Dogs slides in from 40 out along the middle of its arc, down and right, as it fades in.
+		var fade = build.Tracks[0];
+		var slide = build.Tracks[1];
+		slide.Keyframes.Select(k => k.At).Should().Equal(fade.Keyframes.Select(k => k.At));
+		var outside = (AnimationPoint)slide.Keyframes[0].Value;
+		outside.X.Should().BeGreaterThan(0);
+		outside.Y.Should().BeGreaterThan(0);
+		Distance(outside).Should().Be(40);
+		slide.Keyframes[^1].Value.Should().Be(new AnimationPoint(0, 0));
+
+		var animated = Render("animation: build", Pie);
+		var start = Hidden(XDocument.Parse(SvgDocuments.Checked(animated.FrameAt(TimeSpan.Zero))));
+		start.Should().Contain("Dogs");
+		start.Should().Contain("Cats");
+		start.Should().Contain("Rats");
+		Hidden(XDocument.Parse(SvgDocuments.Checked(animated.FrameAt(Seconds(3))))).Should().BeEmpty();
+		Keys(animated, "slice:2~legend", "opacity").Should().Equal(Keys(animated, "slice:2", "opacity"));
+		Keys(animated, "slice:2~legend", "translate").Should().Equal(["1=[-4,0]", "1.5=[0,0]"]);
+	}
+
+	[VerifyTest]
+	public void APiesTourPullsEachSliceOutForItsStepAndNudgesItsLitLegendEntryTowardsThePie()
+	{
+		var tour = Animate("tour", Corpus(Pie));
+		tour.Problems.Should().BeEmpty($"{string.Join('\n', tour.Problems)}");
+		tour.Tracks.Where(t => t.Property is AnimationProperty.Scale or AnimationProperty.Role).Should().BeEmpty();
+		Pulls(tour, "slice:1").Should().Equal(["0=0", "0.25=15", "0.5=10", "1=10", "1.25=0"]);
+		Pulls(tour, "slice:2").Should().Equal(["1=0", "1.25=15", "1.5=10", "2=10", "2.25=0"]);
+		Pulls(tour, "slice:3").Should().Equal(["2=0", "2.25=15", "2.5=10"]);
+
+		var animated = Render("animation: tour", Pie);
+		Keys(animated, "slice:1~legend", "translate").Should().Equal(["0=[0,0]", "0.25=[-4,0]", "0.5=[-4,0]", "1=[-4,0]", "1.25=[0,0]"]);
+
+		// In the first step Dogs' entry stays lit and the other entries dim with their slices.
+		Keys(animated, "slice:1~legend", "opacity")[0].Should().Be("0=1");
+		Keys(animated, "slice:2~legend", "opacity")[0].Should().Be("0=0.25");
+		Keys(animated, "slice:3~legend", "opacity").Should().Equal(Keys(animated, "slice:3", "opacity"));
+	}
+
+	[VerifyTest]
+	public void APiesPointMovesTheBiggestSliceAndItsLegendEntryOutAndBackTogetherAndDrawsNoBox()
+	{
+		var animated = Render("animation: point", Pie);
+		var slice = Keys(animated, "slice:1", "translate");
+		var legend = Keys(animated, "slice:1~legend", "translate");
+		legend.Select(k => k[..k.IndexOf('=')]).Should().Equal(slice.Select(k => k[..k.IndexOf('=')]));
+		legend.Should().Equal(["0=[0,0]", "1=[-4,0]", "2=[0,0]", "3=[-4,0]", "4=[0,0]"]);
+		animated.Layers.Select(l => l.Id).Distinct().Order(StringComparer.Ordinal).Should().Equal(["slice:1", "slice:1~legend", "static:0", "static:1", "static:2"]);
+
+		var still = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Framed("animation: point", Pie)));
+		still.Should().NotContain("stm-state");
+	}
+
+	[VerifyTest]
+	public void AHighlightStepPulsesASliceOutAndAMarkStepPullsItOutForItsStepWithTheirLegendEntriesAndNoRing()
+	{
+		const string written = "steps:\n  - highlight: Dogs\n  - mark: { Cats: fail }\n  - show: Rats";
+		const string block = "animation:\n  steps:\n    - highlight: Dogs\n    - mark: { Cats: fail }\n    - show: Rats";
+		var steps = Animate(written, Corpus(Pie));
+		steps.Problems.Should().BeEmpty($"{string.Join('\n', steps.Problems)}");
+		steps.Tracks.Where(t => t.Property is AnimationProperty.Scale or AnimationProperty.Role).Should().BeEmpty();
+		Pulls(steps, "slice:1").Should().Equal(["0=0", "0.25=15", "0.5=10", "1=10", "1.25=0"]);
+		Pulls(steps, "slice:2").Should().Equal(["1=0", "1.5=10", "2=10", "2.25=0"]);
+
+		var animated = Render(block, Pie);
+		Keys(animated, "slice:1~legend", "translate").Should().Equal(["0=[0,0]", "0.25=[-4,0]", "0.5=[-4,0]", "1=[-4,0]", "1.25=[0,0]"]);
+		Keys(animated, "slice:2~legend", "translate").Should().Equal(["1=[0,0]", "1.5=[-4,0]", "2=[-4,0]", "2.25=[0,0]"]);
+
+		var still = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Framed(block, Pie)));
+		still.Should().NotContain("stm-state");
+	}
+
+	[VerifyTest]
+	public void HangAndFailPullASliceOutWithoutARingAndKeepTheirCountAndBadge()
+	{
+		const string written = "steps:\n  - hang: Dogs\n  - fail: Dogs\n  - show: Rats";
+		const string block = "animation:\n  steps:\n    - hang: Dogs\n    - fail: Dogs\n    - show: Rats";
+		var steps = Animate(written, Corpus(Pie));
+		steps.Problems.Should().BeEmpty($"{string.Join('\n', steps.Problems)}");
+		steps.Tracks.Where(t => t.Property == AnimationProperty.Role).Should().BeEmpty();
+		steps.Tracks.Where(t => t.Target == "slice:1").Select(t => t.Property).Should().Equal([AnimationProperty.Translate, AnimationProperty.Count, AnimationProperty.Badge]);
+
+		// The slice is out from the middle of the hang until the step after the fail, which does not pull it.
+		var pulls = Pulls(steps, "slice:1");
+		pulls[0].Should().Be("0=0");
+		pulls[1].Should().Be("0.5=10");
+		pulls[^2].Should().Be("2=10");
+		pulls[^1].Should().Be("2.25=0");
+
+		var animated = Render(block, Pie);
+		Keys(animated, "slice:1~legend", "translate")[^1].Should().Be("2.25=[0,0]");
+		Keys(animated, "slice:1~legend", "translate")[1].Should().Be("0.5=[-4,0]");
+
+		var still = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Framed(block, Pie)));
+		still.Should().NotContain("stm-state-mark");
+		still.Should().Contain("stm-state-count");
+		still.Should().Contain("stm-state-badge");
+	}
+
+	[VerifyTest]
+	public void TheStylesheetMovesEachLegendEntryInAGroupOfItsOwn()
+	{
+		var svg = SvgDocuments.Checked(Mermaid.Default.RenderSvg(Framed("animation: tour", Pie)));
+		var groups = XDocument.Parse(svg).Descendants()
+			.Where(e => e.Name.LocalName == "g" && (string?)e.Attribute("class") == "legend")
+			.Select(e => (string?)e.Parent!.Attribute("class"))
+			.ToList();
+		groups.Should().HaveCount(3);
+		groups.Where(c => c is null || !c.StartsWith("stm-anim stm-anim-", StringComparison.Ordinal)).Should().BeEmpty();
+		groups.Distinct().Should().HaveCount(3);
+		svg.Should().Contain("translate:-4px 0px");
+	}
+
+	[VerifyTest]
+	[Row("right", "[-4,0]")]
+	[Row("left", "[4,0]")]
+	[Row("top", "[0,4]")]
+	[Row("bottom", "[0,-4]")]
+	public void ALegendEntryMovesTowardsThePie(string position, string nudge)
+	{
+		var animated = Render($"config:\n  pie:\n    legendPosition: {position}\nanimation: point", Pie);
+		Keys(animated, "slice:1~legend", "translate")[1].Should().Be($"1={nudge}");
 	}
 
 	[VerifyTest]
@@ -71,7 +195,8 @@ public class AnimationChartsTests
 		var slice = string.Concat(animated.Layers.Where(l => l.Id == "slice:2").Select(l => l.Svg));
 		slice.Should().Contain("<path");
 		slice.Should().Contain("17%");
-		Hidden(XDocument.Parse(SvgDocuments.Checked(animated.FrameAt(TimeSpan.Zero)))).Should().Equal(["17%"]);
+		Hidden(XDocument.Parse(SvgDocuments.Checked(animated.FrameAt(TimeSpan.Zero)))).Should().Equal(["17%", "Cats"]);
+		string.Concat(animated.Layers.Where(l => l.Id == "slice:2~legend").Select(l => l.Svg)).Should().Contain("Cats");
 	}
 
 	[VerifyTest]
@@ -256,6 +381,27 @@ public class AnimationChartsTests
 		var dash = double.Parse(((string)path.Attribute("stroke-dasharray")!).Split(',', ' ')[0], System.Globalization.CultureInfo.InvariantCulture);
 		return dash / Math.Abs(to - from);
 	}
+
+	/// <summary>The keys of the manifest's track of the property on the layer, each its time and its value's JSON.</summary>
+	private static List<string> Keys(AnimatedSvg animated, string layer, string property)
+	{
+		using var manifest = JsonDocument.Parse(animated.Manifest);
+		var track = manifest.RootElement.GetProperty("tracks").EnumerateArray()
+			.Single(t => t.GetProperty("layer").GetString() == layer && t.GetProperty("property").GetString() == property);
+		return [.. track.GetProperty("keys").EnumerateArray()
+			.Select(k => k.GetProperty("t").GetDouble().ToString(System.Globalization.CultureInfo.InvariantCulture) + "=" + Compact(k.GetProperty("v")))];
+
+		static string Compact(JsonElement value) => value.ValueKind == JsonValueKind.Array
+			? "[" + string.Join(',', value.EnumerateArray().Select(Compact)) + "]"
+			: value.GetRawText();
+	}
+
+	/// <summary>The keys of the slice's translate track, each its time and how far out it is, to a tenth.</summary>
+	private static List<string> Pulls(DiagramAnimation animation, string slice) => [.. animation.Tracks
+		.Single(t => t.Property == AnimationProperty.Translate && t.Elements.Single().Id == slice).Keyframes
+		.Select(k => k.At.TotalSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture) + "=" + Distance((AnimationPoint)k.Value).ToString(System.Globalization.CultureInfo.InvariantCulture))];
+
+	private static double Distance(AnimationPoint point) => Math.Round(Math.Sqrt((point.X * point.X) + (point.Y * point.Y)), 1);
 
 	/// <summary>The texts of a frame inside a group of opacity 0, in document order.</summary>
 	private static List<string> Hidden(XDocument frame) => [.. frame.DescendantNodes().OfType<XText>()

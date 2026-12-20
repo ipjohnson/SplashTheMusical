@@ -124,7 +124,12 @@ public class AnimationTourTests
 	public void APiesTourLightsEachSliceInTurn()
 	{
 		var source = Source("tour", Pie);
-		Steps(Mermaid.Default.Parse(source).Animation!, "0-1 Dogs", "1-2 Cats", "2-3 Rats");
+		var animation = Mermaid.Default.Parse(source).Animation!;
+		Steps(animation, "0-1 Dogs", "1-2 Cats", "2-3 Rats");
+
+		// Each slice's highlight pulls it out rather than scaling it.
+		animation.Tracks.Where(t => t.Property != AnimationProperty.Focus).Select(t => (t.Target, t.Property)).Should().Equal([
+			("slice:1", AnimationProperty.Translate), ("slice:2", AnimationProperty.Translate), ("slice:3", AnimationProperty.Translate)]);
 
 		var lit = LitAtEachStepsEnd(source, new SplashTheMusical.Diagrams.Pie.PieModule());
 
