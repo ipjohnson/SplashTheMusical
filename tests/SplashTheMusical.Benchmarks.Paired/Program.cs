@@ -5,8 +5,10 @@ using SplashTheMusical.Benchmarks.Paired;
 
 // Prints one tab-separated line per case/stage: the parameter, the rounds, the calls per round and side, STM's and the
 // reference's median ns per call, the median ratio of STM's time to the reference's, and the bytes one call of each
-// allocates. The reference is Mermaider's call, except for render-attributes, whose reference is STM's own render, and
-// render-classic, whose STM side is render and whose reference is STM's render of the same source in the classic look.
+// allocates. The reference is Mermaider's call, except for render-attributes, whose reference is STM's own render,
+// render-classic, whose STM side is render and whose reference is STM's render of the same source in the classic look,
+// and render-dread, whose STM side is the render with layout: dread and whose reference is STM's render with the
+// default layout.
 // With --bytes-only the program warms up and skips the rounds, so the rounds, calls and times are 0.
 var warmup = TimeSpan.FromMilliseconds(500);
 var rounds = 300;
@@ -67,8 +69,12 @@ foreach (var (parameter, file) in pairs)
 			stm = () => Mermaid.Default.RenderSvg(source);
 			mermaider = () => ClassicLook.Mermaid.RenderSvg(source);
 			break;
+		case DreadPair.Stage:
+			stm = () => DreadPair.Mermaid.RenderSvg(source);
+			mermaider = () => Mermaid.Default.RenderSvg(source);
+			break;
 		default:
-			Console.Error.WriteLine($"Unknown stage in {parameter}. Use parse, render, render-attributes or {ClassicLook.Stage}.");
+			Console.Error.WriteLine($"Unknown stage in {parameter}. Use parse, render, render-attributes, {ClassicLook.Stage} or {DreadPair.Stage}.");
 			return 2;
 	}
 
@@ -91,7 +97,8 @@ static int Usage()
 		usage: SplashTheMusical.Benchmarks.Paired [--warmup-ms 500] [--rounds 300] [--round-ms 5] [--bytes-only] <case/stage> <source file> ...
 		Times STM and Mermaider on each source in alternating rounds of one process, and counts the bytes one call of each
 		allocates. The stage is parse, render, render-attributes, which times STM's attribute output against its render, or
-		render-classic, which times STM's render against its render of the same source in the classic look. With
+		render-classic, which times STM's render against its render of the same source in the classic look, or
+		render-dread, which times STM's render with layout: dread against its render with the default layout. With
 		--bytes-only it warms up, counts the bytes and times nothing.
 		""");
 	return 2;

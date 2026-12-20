@@ -15,6 +15,7 @@ return args switch
 	["dagre-layout", var nodes] => DagreLayoutOnce(int.Parse(nodes, System.Globalization.CultureInfo.InvariantCulture)),
 	["dagre-phases", .. var files] when files.Length > 0 => DagrePhases.Print(files, Console.Out),
 	["sugiyama", .. var rest] => SugiyamaRun(Option(rest, "--out") ?? ".artifacts/bench/sugiyama.md", Jobs(rest)),
+	["dread", .. var rest] => DreadRun(Option(rest, "--out") ?? ".artifacts/bench/dread.md", Jobs(rest)),
 	["render-types", var id, var stage] => RenderSplit.Types(Console.Out, id, stage),
 	["render-split", .. var rest] => RenderSplit.Print(Console.Out, rest.FirstOrDefault()),
 	["svg-sizes"] => SvgSizes.Print(Console.Out),
@@ -27,6 +28,14 @@ static int SugiyamaRun(string output, string[] jobs)
 {
 	var path = Repository.Resolve(output);
 	SugiyamaBenchmarks.Write(path, jobs);
+	Console.WriteLine($"Wrote {path}");
+	return 0;
+}
+
+static int DreadRun(string output, string[] jobs)
+{
+	var path = Repository.Resolve(output);
+	DreadLayoutBenchmarks.Write(path, jobs);
 	Console.WriteLine($"Wrote {path}");
 	return 0;
 }
@@ -61,9 +70,9 @@ static int Usage()
 		                                            exit 1 when the run's parse or render rows are slower or allocate more than
 		                                            Mermaider's, or than their row of docs/benchmarks/over-budget.txt, or a
 		                                            render-attributes row is over its factor of render's time or render's bytes,
-		                                            or the render of a case Mermaider draws unlike STM is over its lines of
-		                                            docs/benchmarks/own-budget.txt or has none; a row under its line prints
-		                                            the line to set and passes;
+		                                            or the render of a case Mermaider draws unlike STM, or a flowchart's
+		                                            render-dread, is over its lines of docs/benchmarks/own-budget.txt or has
+		                                            none; a row under its line prints the line to set and passes;
 		                                            --paired times and counts every row against Mermaider in alternating rounds
 		                                            of one process and judges it by the median ratio and exact bytes instead of
 		                                            by the files
@@ -77,6 +86,9 @@ static int Usage()
 		  dagre-phases <dagre file>...              print the bytes each dagre phase allocates on each recorded layout of the files
 		  sugiyama [--jobs JIT,AOT] [--out file]    render the benchmark set's flowcharts with elk and with the layout sugiyama
 		                                            and write the result file, .artifacts/bench/sugiyama.md by default
+		  dread [--jobs JIT,AOT] [--out file]       run DreadLayout.Run alone on the benchmark set's flowcharts, with new and
+		                                            with reused buffers, and write the result file, .artifacts/bench/dread.md
+		                                            by default
 		  render-split [case]                     print the bytes and time of each case's parse, layout with a pooled scratch,
 		                                            drawing in each output into a buffer with room, and render to a string and to a buffer
 		  svg-sizes                                 print the characters of each case's SVG in each output with compact output off
