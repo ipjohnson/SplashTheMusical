@@ -311,13 +311,13 @@ internal sealed class MockupSelector
 			return true;
 		}
 
-		if (name is "type" && value is "text" or "checkbox" or "radio")
+		if (name is "type" && MockupElement.IsInputType(value.ToString()))
 		{
 			compound.Attributes.Add(("type", value.ToString()));
 			return true;
 		}
 
-		error = $"'[{inner}]' is not supported. An attribute selector is [type=text], [type=checkbox], [type=radio] or [checked].";
+		error = $"'[{inner}]' is not supported. An attribute selector is [checked] or [type=...] with an input's type, such as [type=checkbox].";
 		return false;
 	}
 
