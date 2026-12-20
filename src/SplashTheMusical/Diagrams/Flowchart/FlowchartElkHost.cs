@@ -71,9 +71,14 @@ internal sealed partial class FlowchartElk
 		{
 			call(deadline?.Token ?? checkpoint.CancellationToken);
 		}
-		catch (OperationCanceledException) when (deadline is { IsCancellationRequested: true } && !checkpoint.CancellationToken.IsCancellationRequested)
+		catch (OperationCanceledException)
 		{
-			checkpoint.ThrowDeadline();
+			if (deadline is { IsCancellationRequested: true } && !checkpoint.CancellationToken.IsCancellationRequested)
+			{
+				checkpoint.ThrowDeadline();
+			}
+
+			throw;
 		}
 	}
 

@@ -142,7 +142,7 @@ internal abstract class Theme
 		return MermaidValue.FromEntries(merged);
 	}
 
-	protected IEnumerable<string> Names => _variables.Keys;
+	protected IEnumerable<string> Names => new List<string>(_variables.Keys);
 
 	protected MermaidValue? Get(string name) => _variables.TryGetValue(name, out var value) ? value : null;
 

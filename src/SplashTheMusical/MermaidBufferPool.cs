@@ -1,3 +1,4 @@
+using InauguralSwim;
 using SplashTheMusical.Rendering;
 
 namespace SplashTheMusical;
@@ -34,12 +35,18 @@ public sealed class MermaidBufferPool
 	/// <param name="maxRetainedBytes">The most a set may hold when it comes back before it is cut back to a new one's size.</param>
 	public MermaidBufferPool(int? maxRetained = null, long maxRetainedBytes = DefaultMaxRetainedBytes)
 	{
-		var retained = maxRetained ?? Environment.ProcessorCount;
+		var retained = maxRetained ?? ProcessorCount();
 		ArgumentOutOfRangeException.ThrowIfNegative(retained, nameof(maxRetained));
 		ArgumentOutOfRangeException.ThrowIfNegative(maxRetainedBytes);
 		_retained = new RenderScratch?[retained];
 		MaxRetainedBytes = maxRetainedBytes;
 	}
+
+	// A JavaScript or Dart host renders one diagram at a time on its thread, so it keeps one set.
+	[Bind("ts", "1")]
+	[Bind("dart", "1")]
+	[Bind("java", "Runtime.getRuntime().availableProcessors()")]
+	private static int ProcessorCount() => Environment.ProcessorCount;
 
 	/// <summary>A pool that keeps nothing: every render makes its buffers and leaves them to the garbage collector.</summary>
 	public static MermaidBufferPool None { get; } = new(0, 0);

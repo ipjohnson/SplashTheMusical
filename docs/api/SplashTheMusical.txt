@@ -46,7 +46,6 @@ public interface IMermaidRenderer
   public MermaidStyles ResolveStyles(string diagramType, RenderOptions? options = null)
   public RenderedSvg Render(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public string RenderSvg(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
-  public void RenderSvg(MermaidDocument document, IBufferWriter<byte> utf8Destination, RenderOptions? options = null, CancellationToken cancellationToken = default)
 public interface IMermaidStyleCache
   public MermaidStyles GetOrAdd(MermaidStyleKey key, Func<MermaidStyleKey, MermaidStyles> create)
 public interface IMermaidWriter
@@ -115,6 +114,8 @@ public class MermaidParseException : Exception
   public IReadOnlyList<MermaidDiagnostic> Diagnostics { get; }
   public MermaidParseException(IReadOnlyList<MermaidDiagnostic> diagnostics)
   public MermaidParseException(MermaidDiagnostic diagnostic)
+public static class MermaidRendererExtensions
+  public static void RenderSvg(IMermaidRenderer renderer, MermaidDocument document, IBufferWriter<byte> utf8Destination, RenderOptions? options = null, CancellationToken cancellationToken = default)
 public sealed class MermaidResourceLimitException : MermaidParseException
   public MermaidResourceLimitException(string limitName, long observedValue, long limitValue, int line = 0, int column = 0)
   public long LimitValue { get; }

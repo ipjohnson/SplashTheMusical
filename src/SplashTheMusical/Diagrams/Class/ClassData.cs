@@ -195,9 +195,9 @@ internal sealed class ClassData
 
 		if (definition.Members is { } members)
 		{
-			foreach (var member in members)
+			for (var i = 0; i < members.Count; i++)
 			{
-				if (!AddMember(definition.Name, member, ClassMemberPosition.Of(definition.MemberPositions, member)))
+				if (!AddMember(definition.Name, members[i], ClassMemberPosition.Of(definition.MemberPositions, i)))
 				{
 					return false;
 				}
