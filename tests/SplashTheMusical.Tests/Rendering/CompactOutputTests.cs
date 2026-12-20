@@ -14,10 +14,11 @@ namespace SplashTheMusical.Tests.Rendering;
 /// </summary>
 public class CompactOutputTests
 {
-	private static readonly Mermaid Compact = new(new MermaidOptions { Look = CompactLook.LookName }, looks: [CompactLook.Instance]);
+	private static readonly Mermaid Compact = new(new MermaidOptions { Look = CompactLook.LookName }, [Mockup.Module], looks: [CompactLook.Instance]);
 
 	private static readonly Mermaid CompactAttributes = new(
 		new MermaidOptions { Look = CompactLook.LookName, Output = SvgOutput.Attributes },
+		[Mockup.Module],
 		looks: [CompactLook.Instance]);
 
 	private const string Flowchart = "flowchart LR\n  A[Start] --> B{Ready?}\n  B -->|yes| C([Done])\n  B -.-> D[(Store)]\n";
@@ -181,7 +182,7 @@ public class CompactOutputTests
 	{
 		foreach (var (name, source) in LookCases.All.Append(("flowchart", Flowchart)).Append(("neo", "---\nconfig:\n  look: neo\n---\n" + Flowchart)))
 		{
-			var plainSvg = Mermaid.Default.RenderSvg(source);
+			var plainSvg = Mockup.Default.RenderSvg(source);
 			var plainIds = Values(plainSvg, " id=\"", '"').ToHashSet(StringComparer.Ordinal);
 			foreach (var svg in new[] { Compact.RenderSvg(source), CompactAttributes.RenderSvg(source) })
 			{

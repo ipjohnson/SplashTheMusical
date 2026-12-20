@@ -1,0 +1,28 @@
+mockup
+preset: none
+canvas: { width: 400 }
+style: |
+  :root { padding: 10px; gap: 10px; line-height: 1.4 }
+  .row { flex-direction: row; gap: 8px; padding: 6px; background: #eeeeee }
+  .item { padding: 4px 8px; background: #cccccc }
+  .push { margin-left: auto }
+  .both { margin: 0 auto }
+  .tall { height: 60px }
+  .low { margin-top: auto }
+  .narrow { max-width: 200px; margin: 0 auto; padding: 8px; background: #dddddd }
+  .column { height: 90px; background: #eeeeee }
+  .bottom { margin-top: auto; margin-left: auto }
+body:
+  - .row:
+      - .item: Logo
+      - .item.push: Sign in
+      - .item: Help
+  - .row:
+      - .item.both: Centred
+  - .row.tall:
+      - .item: Top
+      - .item.low: Bottom
+  - .narrow: A box with a max-width and margin 0 auto is centred in its column
+  - .column:
+      - .item: First
+      - .item.bottom: Pushed to the bottom right

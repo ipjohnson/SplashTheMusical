@@ -48,12 +48,13 @@ public class LookSvgsTests
 	/// <summary>Each of <see cref="StmLook.All"/> with <see cref="LookOptions.CompactOutput"/> off, by the name of the look.</summary>
 	private static readonly Dictionary<string, PlainLook> PlainLooks = StmLook.All.ToDictionary(l => l.Name, l => new PlainLook(l), StringComparer.Ordinal);
 
-	private static readonly Mermaid MermaidJsLook = new(new MermaidOptions { DagreForElk = true });
+	private static readonly Mermaid MermaidJsLook = new(new MermaidOptions { DagreForElk = true }, [Mockup.Module]);
 
-	private static readonly Mermaid Stylesheet = new(new MermaidOptions { DagreForElk = true, Limits = ResourceLimits.Unlimited }, looks: [TestLook.Instance, TwoColours, .. PlainLooks.Values]);
+	private static readonly Mermaid Stylesheet = new(new MermaidOptions { DagreForElk = true, Limits = ResourceLimits.Unlimited }, [Mockup.Module], looks: [TestLook.Instance, TwoColours, .. PlainLooks.Values]);
 
 	private static readonly Mermaid Attributes = new(
 		new MermaidOptions { DagreForElk = true, Limits = ResourceLimits.Unlimited, Output = SvgOutput.Attributes },
+		[Mockup.Module],
 		looks: [TestLook.Instance, TwoColours, .. PlainLooks.Values]);
 
 	[VerifyTest]
@@ -68,8 +69,10 @@ public class LookSvgsTests
 			// A treemap, a radar chart and a timeline paint the colour scale and a venn diagram its sets with venn1 to venn8,
 			// which the base theme derives from the primary colour, not the colour itself. A kanban board lightens the colour
 			// scale for its columns and outlines its cards with nodeBorder, which the base theme takes from the primary border
-			// colour. A Wardley map paints with its wardley variables, and its labels take the primary text colour.
-			var colour = name.EndsWith("/treemap", StringComparison.Ordinal) || name.EndsWith("/radar", StringComparison.Ordinal)
+			// colour. A Wardley map paints with its wardley variables, and its labels take the primary text colour. A
+			// mockup's chip and img take the look's node fill, which it writes as rgb().
+			var colour = name.EndsWith("/mockup", StringComparison.Ordinal) ? LookCases.MockupPrimaryColor
+				: name.EndsWith("/treemap", StringComparison.Ordinal) || name.EndsWith("/radar", StringComparison.Ordinal)
 				|| name.EndsWith("/timeline", StringComparison.Ordinal)
 				? Stylesheet.ResolveStyles("treemap", options).Config.ThemeVariables!["cScale0"]!.String
 				: name.EndsWith("/venn", StringComparison.Ordinal)

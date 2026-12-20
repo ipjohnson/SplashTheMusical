@@ -21,14 +21,14 @@ public static partial class Playground
 		var watch = Stopwatch.StartNew();
 		try
 		{
-			var document = Mermaid.Default.Parse(source);
+			var document = Mockup.Default.Parse(source);
 			result[1] = document.DiagramType;
 			result[2] = Milliseconds(watch);
 
 			var warnings = new List<MermaidDiagnostic>();
 			var options = Options(theme, svgId, warnings);
 			watch.Restart();
-			result[4] = Mermaid.Default.RenderSvg(document, options);
+			result[4] = Mockup.Default.RenderSvg(document, options);
 			result[3] = Milliseconds(watch);
 			result.AddRange(warnings.Select(Entry));
 		}
@@ -56,7 +56,7 @@ public static partial class Playground
 	{
 		try
 		{
-			var rendered = Mermaid.Default.Render(source, Options(theme, svgId, null));
+			var rendered = Mockup.Default.Render(source, Options(theme, svgId, null));
 			if (!rendered.IsAnimated)
 			{
 				return ["error", "The diagram does not animate."];

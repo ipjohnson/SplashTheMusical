@@ -1,0 +1,20 @@
+mockup
+preset: clean
+canvas: { width: 480 }
+style: |
+  .settings { padding: 24px; gap: 16px; }
+  .field { gap: 4px; }
+  .actions { flex-direction: row; justify-content: flex-end; gap: 8px; }
+body:
+  - main.settings:
+      - h2: Account settings
+      - p: Update your profile and contact details.
+      - div.field:
+          - label: Display name
+          - input: { value: Alex Morgan }
+      - div.field:
+          - label: Email address
+          - input: { value: alex@example.com }
+      - div.actions:
+          - button: Cancel
+          - button.primary: Save changes
