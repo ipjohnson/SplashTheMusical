@@ -333,7 +333,7 @@ internal ref struct ClassParser
 			statements.Add(new ClassMemberStatement(from)
 			{
 				Member = member,
-				MemberPosition = member.Contains('<', StringComparison.Ordinal) ? Position(member, label.Start) : null,
+				MemberPosition = member.Contains('<', StringComparison.Ordinal) ? Position(member, 0, label.Start) : null,
 			});
 			return true;
 		}
@@ -531,7 +531,7 @@ internal ref struct ClassParser
 					members.Add(text);
 					if (text.Contains('<', StringComparison.Ordinal))
 					{
-						(definition.MemberPositions ??= []).Add(Position(text, token.Start));
+						(definition.MemberPositions ??= []).Add(Position(text, members.Count - 1, token.Start));
 					}
 				}
 			}
@@ -761,7 +761,7 @@ internal ref struct ClassParser
 	/// for in the source from its line in the prepared text, which is never after its line in the source, and after the
 	/// member found before it. A member not found there is placed at its line and column in the prepared text.
 	/// </summary>
-	private ClassMemberPosition Position(string member, int offset)
+	private ClassMemberPosition Position(string member, int index, int offset)
 	{
 		_cursor.Advance(Math.Min(offset, _text.Length) - _cursor.Position);
 		if (_bodyLine == 0)
@@ -788,11 +788,11 @@ internal ref struct ClassParser
 		var at = _sourceCursor.Remaining.IndexOf(member, StringComparison.Ordinal);
 		if (at < 0)
 		{
-			return new ClassMemberPosition(member, line, _cursor.Column);
+			return new ClassMemberPosition(member, index, line, _cursor.Column);
 		}
 
 		_sourceCursor.Advance(at);
-		var position = new ClassMemberPosition(member, _sourceCursor.Line, _sourceCursor.Column);
+		var position = new ClassMemberPosition(member, index, _sourceCursor.Line, _sourceCursor.Column);
 		_sourceCursor.Advance(member.Length);
 		return position;
 	}

@@ -287,7 +287,7 @@ internal sealed class AnimationScope
 	public IReadOnlyList<ScopeElement> Elements => _elements;
 
 	/// <summary>The source ids a target can name, for a suggestion.</summary>
-	public IEnumerable<string> SourceIds => _bySourceId.Keys;
+	public IEnumerable<string> SourceIds => new List<string>(_bySourceId.Keys);
 
 	/// <summary>The class names some element has, for a suggestion.</summary>
 	public IReadOnlyList<string> ClassNames

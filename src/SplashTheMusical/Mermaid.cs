@@ -2,6 +2,7 @@ using System.Buffers;
 using System.Collections.Frozen;
 using System.Collections.ObjectModel;
 using System.Text;
+using InauguralSwim;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Agentflow;
@@ -275,6 +276,9 @@ public sealed partial class Mermaid : IMermaid
 		return svg;
 	}
 
+	/// <summary>Writes the SVG of <paramref name="document"/> to <paramref name="utf8Destination"/> as UTF-8.</summary>
+	/// <inheritdoc cref="RenderSvg(MermaidDocument, RenderOptions?, CancellationToken)"/>
+	[DotNetOnly]
 	public void RenderSvg(
 		MermaidDocument document,
 		IBufferWriter<byte> utf8Destination,
@@ -896,6 +900,7 @@ public sealed partial class Mermaid : IMermaid
 
 	// Writes the render's buffer to an IBufferWriter each time it is full and at the end, and counts the bytes. A
 	// RenderScratch keeps one for the next render.
+	[DotNetOnly]
 	private sealed class BufferWriterSink : BufferSink
 	{
 		private IBufferWriter<byte>? _destination;

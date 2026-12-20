@@ -306,7 +306,14 @@ public interface IMermaidParser
 public interface IMermaidRenderer
 {
     string RenderSvg(MermaidDocument document, RenderOptions? options = null);
-    void RenderSvg(MermaidDocument document, IBufferWriter<byte> utf8Destination, RenderOptions? options = null);
+}
+
+// .NET only, [DotNetOnly], because InauguralSwim's targets have no IBufferWriter<T> and a member of an interface is
+// in every target.
+public static class MermaidRendererExtensions
+{
+    public static void RenderSvg(this IMermaidRenderer renderer, MermaidDocument document,
+        IBufferWriter<byte> utf8Destination, RenderOptions? options = null);
 }
 
 public interface IMermaidWriter

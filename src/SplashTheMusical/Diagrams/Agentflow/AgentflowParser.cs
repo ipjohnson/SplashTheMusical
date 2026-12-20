@@ -1689,7 +1689,7 @@ internal ref struct AgentflowParser
 			{
 				var start = _statementIds[s];
 				var end = _statementIds[e];
-				AddSingleLink(start, end, link, ReferenceEquals(start, lastStart) && ReferenceEquals(end, firstEnd) ? id : null);
+				AddSingleLink(start, end, link, start == lastStart && end == firstEnd ? id : null);
 			}
 		}
 	}

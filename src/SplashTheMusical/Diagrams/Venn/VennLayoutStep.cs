@@ -55,7 +55,11 @@ internal static class VennLayoutStep
 		{
 			return new Step(document, context).Run();
 		}
-		catch (Exception e) when (e is VennException or FormatException)
+		catch (VennException e)
+		{
+			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, e.Message, 0, 0));
+		}
+		catch (FormatException e)
 		{
 			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, e.Message, 0, 0));
 		}

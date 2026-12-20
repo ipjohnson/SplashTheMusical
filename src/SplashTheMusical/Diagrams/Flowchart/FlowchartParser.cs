@@ -1595,7 +1595,7 @@ internal ref struct FlowchartParser
 		if (data["icon"] is { } icon && PreambleParser.IsTruthy(icon))
 		{
 			node.Icon = DataString(icon);
-			if (!hasLabel && ReferenceEquals(node.Label, id))
+			if (!hasLabel && node.Label == id)
 			{
 				node.Label = "";
 			}
@@ -1614,7 +1614,7 @@ internal ref struct FlowchartParser
 		if (data["img"] is { } image && PreambleParser.IsTruthy(image))
 		{
 			node.Image = DataString(image);
-			if (!hasLabel && ReferenceEquals(node.Label, id))
+			if (!hasLabel && node.Label == id)
 			{
 				node.Label = "";
 			}
@@ -1664,7 +1664,7 @@ internal ref struct FlowchartParser
 			{
 				var start = _statementIds[s];
 				var end = _statementIds[e];
-				AddSingleLink(start, end, link, ReferenceEquals(start, lastStart) && ReferenceEquals(end, firstEnd) ? id : null);
+				AddSingleLink(start, end, link, start == lastStart && end == firstEnd ? id : null);
 			}
 		}
 

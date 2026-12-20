@@ -120,17 +120,19 @@ public sealed class ClassDefinition : ClassStatement
 	internal List<ClassMemberPosition>? MemberPositions { get; set; }
 }
 
-/// <summary>The 1-based line and column in the source of a member's text, which is the same string object as the member.</summary>
-internal readonly record struct ClassMemberPosition(string Member, int Line, int Column)
+/// <summary>
+/// The 1-based line and column in the source of a member's text, and the member's index in its class body's members.
+/// </summary>
+internal readonly record struct ClassMemberPosition(string Member, int Index, int Line, int Column)
 {
-	/// <summary>The line and column of <paramref name="member"/> in <paramref name="positions"/>, or 0 and 0.</summary>
-	public static (int Line, int Column) Of(List<ClassMemberPosition>? positions, string member)
+	/// <summary>The line and column of the member at <paramref name="index"/> in <paramref name="positions"/>, or 0 and 0.</summary>
+	public static (int Line, int Column) Of(List<ClassMemberPosition>? positions, int index)
 	{
 		if (positions is not null)
 		{
 			foreach (var position in positions)
 			{
-				if (ReferenceEquals(position.Member, member))
+				if (position.Index == index)
 				{
 					return (position.Line, position.Column);
 				}
@@ -142,7 +144,7 @@ internal readonly record struct ClassMemberPosition(string Member, int Line, int
 
 	/// <summary>The line and column of <paramref name="member"/> at <paramref name="position"/>, or 0 and 0.</summary>
 	public static (int Line, int Column) Of(ClassMemberPosition? position, string member) =>
-		position is { } p && ReferenceEquals(p.Member, member) ? (p.Line, p.Column) : (0, 0);
+		position is { } p && string.Equals(p.Member, member, StringComparison.Ordinal) ? (p.Line, p.Column) : (0, 0);
 }
 
 /// <summary><c>name</c> on its own, which adds nothing, or <c>name : member</c>, which adds the class and the member.</summary>
