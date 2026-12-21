@@ -61,10 +61,14 @@ internal sealed class FlowNode
 	public string? ContainerType { get; init; }
 
 	/// <summary>
-	/// The place the diagram declared the node in among its nodes, or -1 when the diagram's type does not give it. A
-	/// collapsed subgraph's node has the place of the first node the subgraph hides, so it is ordered as the open subgraph is.
+	/// The place the diagram declared the node in among its nodes, or -1 when the diagram's type does not give it or the
+	/// place is over <see cref="short.MaxValue"/>. A collapsed subgraph's node has the place of the first node the
+	/// subgraph hides, so it is ordered as the open subgraph is. A short keeps the node of every diagram its size.
 	/// </summary>
-	public int Declared { get; init; } = -1;
+	public short Declared { get; init; } = -1;
+
+	/// <summary><paramref name="place"/> as <see cref="Declared"/> holds it.</summary>
+	public static short DeclaredAt(int place) => place <= short.MaxValue ? (short)place : (short)-1;
 
 	/// <summary>
 	/// <c>metadata.algorithm</c> of a subgraph's <c>@{ }</c> block, such as <c>elk.box</c>, as
@@ -412,12 +416,13 @@ internal static class FlowchartData
 			}
 		}
 
-		// The place of the first node each collapsed subgraph hides.
-		var firstHidden = new Dictionary<string, int>(StringComparer.Ordinal);
-		for (var i = 0; i < document.Nodes.Count; i++)
+		// The place of the first node each collapsed subgraph hides, made only for a diagram with one.
+		Dictionary<string, int>? firstHidden = null;
+		for (var i = 0; i < document.Nodes.Count && collapsedAncestor.Count > 0; i++)
 		{
 			if (collapsedAncestor.TryGetValue(document.Nodes[i].Id, out var ancestor))
 			{
+				firstHidden ??= new Dictionary<string, int>(StringComparer.Ordinal);
 				_ = firstHidden.TryAdd(ancestor, i);
 			}
 		}
@@ -450,7 +455,7 @@ internal static class FlowchartData
 				IsSubgraph = true,
 				DomId = subgraph.Id,
 				ContainerAlgorithm = collapsed ? (byte)0 : FlowchartElk.ContainerAlgorithmOf(MetadataString(subgraph.Metadata, "algorithm")),
-				Declared = collapsed && firstHidden.TryGetValue(subgraph.Id, out var first) ? first : -1,
+				Declared = collapsed && firstHidden is not null && firstHidden.TryGetValue(subgraph.Id, out var first) ? FlowNode.DeclaredAt(first) : (short)-1,
 			});
 		}
 
@@ -482,7 +487,7 @@ internal static class FlowchartData
 				Classes = "default " + string.Join(' ', vertex.Classes),
 				CssStyles = vertex.Styles,
 				CssCompiledStyles = CompiledStyles(classes, ["default", "node", .. vertex.Classes]),
-				Declared = i,
+				Declared = FlowNode.DeclaredAt(i),
 				Shape = FlowchartShapes.Drawn(vertex),
 				Vertex = vertex,
 				IsGroup = groups.Contains(vertex.Id),
