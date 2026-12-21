@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>stm-diagram sample</title>
+		<style>
+			body { margin: 0 auto; max-width: 72rem; padding: 1rem 1.5rem 4rem; font: 15px/1.45 system-ui, sans-serif; color: #1d1d1f; }
+			h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+			h2 { font-size: 1.15rem; margin-top: 2.5rem; }
+			.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 1rem; }
+			figure { margin: 0; border: 1px solid #d6d6db; border-radius: 6px; overflow: hidden; background: #fff; }
+			figcaption { display: flex; gap: 0.4rem; align-items: center; padding: 0.35rem 0.5rem; border-top: 1px solid #e6e6ea; font-size: 0.8rem; background: #f7f7f9; }
+			figcaption .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+			figcaption button { font: inherit; padding: 0.1rem 0.45rem; }
+			stm-diagram { height: 18rem; }
+			.wide stm-diagram { height: 26rem; }
+			.camera { font-family: monospace; }
+		</style>
+	</head>
+	<body>
+		<h1><code>&lt;stm-diagram&gt;</code></h1>
+		<p>
+			Each diagram is drawn by the npm package <code>splash-the-musical</code> in a Worker, with no .NET and no server.
+			Drag to pan. Pinch, or hold ctrl or cmd and use the wheel, to zoom about the pointer. Double-click zooms in.
+			A plain wheel scrolls this page until you click a diagram, and pans it after that. A focused diagram takes
+			<kbd>+</kbd>, <kbd>-</kbd>, <kbd>0</kbd> and the arrow keys.
+		</p>
+		<h2>An icon from the host</h2>
+		<p>The page's own worker module gives <code>createMermaid</code> an <code>IIconProvider</code> of an Iconify set it bundles.</p>
+		<div id="icons" class="wide"></div>
+		<h2>An animated diagram</h2>
+		<p>It shows its still, the final state, until the element plays animations.</p>
+		<div id="animation" class="wide"></div>
+		<h2>A corpus case of each type</h2>
+		<div id="corpus" class="grid"></div>
+		<script type="module" src="./main.js"></script>
+	</body>
+</html>

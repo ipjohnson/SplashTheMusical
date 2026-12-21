@@ -44,6 +44,39 @@ The web viewer draws the stylesheet output, and the Flutter viewer draws the att
 as [the Dart player](animation.md#the-dart-player) says. `flutter_svg` draws no CSS, which is why the two outputs
 differ.
 
+## The web viewer
+
+`<stm-diagram>` takes its source from its `source` property, else its `source` attribute, else its text content less
+the indent its lines share. A `StmRenderer` posts the source to a `Worker`, which parses it with `tryParse` and renders
+it with `renderDocument` of `splash-the-musical`, and posts back the SVG and the diagnostics. The element parses the SVG
+with `DOMParser` and draws it into its shadow root unchanged, inside a nested `svg` placed and sized at the diagram's
+`viewBox`, so a point of the `viewBox` has the same coordinates in the one group whose `transform` is the camera. So a pan or a zoom changes one attribute and needs
+no render. It fires `stm-render` with the SVG and the warnings, and `stm-render-error` with the message and the
+diagnostics of a source that does not draw.
+
+The Worker runs `serveRenders` of the subpath `splash-the-musical-viewer/worker` with a `Mermaid`. The package's own
+worker module gives it the core's types and the mockup type. An `IIconProvider` cannot cross `postMessage`, so a host
+that has icons writes a worker module that calls `serveRenders` with `createMermaid({ icons })`, and gives each element
+a `StmRenderer` of that `Worker`. The sample page does so with an Iconify set it bundles.
+
+The element renders with `AnimationOptions.Autoplay` off, so an animated diagram shows its still, its final state,
+until the element drives the stylesheet output's animations with `PlayerTiming`.
+
+`element.controller` is an `StmDiagramController` with `camera`, `fit()`, `actualSize()`, `zoomTo(id)`,
+`zoomBy(factor, point)`, `panBy(dx, dy)` and `idAt(point)`. Every camera it sets comes from the kernel's `Camera`. A pan
+and a resize go through `Camera.Clamp`. A zoom is held only by the scale limits of `Camera.ZoomAbout`, so the point
+under the pointer stays under it. `fit`, `actualSize`, `zoomTo` and a double-click move over a `CameraTransition`, and at
+once under reduced motion. `zoomTo` and `idAt` ask a `HitIndex` of each element with an `id`, whose boxes the element
+measures with `getBBox` and the screen matrices once per drawing. The element fits on its first drawing and on each
+resize until the camera moves, and `fit()` starts that again.
+
+`viewers/web/build.sh` builds the package over the tarball of `mise run transpiled` and the sample page, a host of
+both tarballs that draws the first corpus case of each folder, a diagram with the host's icons and an animated diagram.
+`mise run viewer-web` runs it, has `WebViewerSvgsTests` write .NET's SVG of each diagram of the page, and runs the
+Chromium test `viewers/web/sample/element.test.mjs`. That test holds the SVG each element receives, and the SVG it
+draws as the browser serializes it, to .NET's, and drives the wheel, the keys, the controller, a resize and the
+sources. `mise run viewer-web-sample` serves the page.
+
 ## The kernel
 
 `src/SplashTheMusical.Viewer` holds what both viewers share. It keeps the core's rules from AGENTS.md: no LINQ, no
@@ -160,3 +193,5 @@ the viewers already play as they play an `animation:` block.
   tests and give the same results.
 - **The viewers:** each package's own tests hold its player to `FrameAt(t)` and `FrameAtStep(n)`, as
   [testing](animation.md#testing) says.
+- **The web viewer's drawing:** the Chromium test of `mise run viewer-web` holds the SVG `<stm-diagram>` draws to .NET's
+  for the diagrams of its sample page, as [the web viewer](#the-web-viewer) says.
