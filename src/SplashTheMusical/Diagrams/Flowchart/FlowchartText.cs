@@ -37,7 +37,7 @@ internal static class FlowchartText
 	/// Whether to leave out step 3, as <c>Diagram.fromText</c> does for a db with <c>preserveCommentsWhenParsing</c>,
 	/// such as agentflow's. Step 6 then folds only <c>/}[^\S\n]*\n/g</c>, as <c>agentflowParser.ts</c> does.
 	/// </param>
-	public static void Prepare(ReadOnlySpan<char> body, ref PooledList<char> output, bool foldSpaceAfterBraces = true, bool keepComments = false)
+	public static void Prepare(ReadOnlySpan<char> body, ref PooledChars output, bool foldSpaceAfterBraces = true, bool keepComments = false)
 	{
 		// Steps 1 to 4 change only text with one of these characters, or with space at the start.
 		if (!foldSpaceAfterBraces && !body.ContainsAny(Rewritten) && (body.IsEmpty || !PreambleParser.IsSpace(body[0])))
@@ -47,8 +47,8 @@ internal static class FlowchartText
 			return;
 		}
 
-		var first = new PooledList<char>(body.Length + 1);
-		var second = new PooledList<char>(body.Length + 1);
+		var first = new PooledChars(body.Length + 1);
+		var second = new PooledChars(body.Length + 1);
 		try
 		{
 			FoldLineBreaks(body, ref first);
@@ -91,7 +91,7 @@ internal static class FlowchartText
 	/// Writes <paramref name="text"/> with mermaid.js's entity placeholders turned back into <c>#name;</c> and
 	/// <c>#123;</c>, as the source wrote them.
 	/// </summary>
-	public static void Restore(ReadOnlySpan<char> text, ref PooledList<char> output)
+	public static void Restore(ReadOnlySpan<char> text, ref PooledChars output)
 	{
 		int at;
 		while ((at = text.IndexOfAny(Ligature, '¶')) >= 0)
@@ -126,7 +126,7 @@ internal static class FlowchartText
 	/// <summary>JavaScript's <c>\w</c>.</summary>
 	public static bool IsWordChar(char c) => char.IsAsciiLetterOrDigit(c) || c == '_';
 
-	private static void FoldLineBreaks(ReadOnlySpan<char> text, ref PooledList<char> output)
+	private static void FoldLineBreaks(ReadOnlySpan<char> text, ref PooledChars output)
 	{
 		int at;
 		while ((at = text.IndexOf('\r')) >= 0)
@@ -144,7 +144,7 @@ internal static class FlowchartText
 	}
 
 	/// <summary><c>/&lt;(\w+)([^&gt;]*)&gt;/g</c>, with <c>/="([^"]*)"/g</c> replaced by <c>='$1'</c> in the attributes.</summary>
-	private static void QuoteTagAttributes(ReadOnlySpan<char> text, ref PooledList<char> output)
+	private static void QuoteTagAttributes(ReadOnlySpan<char> text, ref PooledChars output)
 	{
 		var at = 0;
 		while (at < text.Length)
@@ -200,7 +200,7 @@ internal static class FlowchartText
 		output.AddRange(text[at..]);
 	}
 
-	private static void RemoveDirectives(ReadOnlySpan<char> text, ref PooledList<char> output)
+	private static void RemoveDirectives(ReadOnlySpan<char> text, ref PooledChars output)
 	{
 		int at;
 		while ((at = text.IndexOf("%%{", StringComparison.Ordinal)) >= 0)
@@ -223,7 +223,7 @@ internal static class FlowchartText
 	/// <c>/^\s*%%(?!{)[^\n]+\n?/gm</c> taken out, then the space at the start. A match takes the blank lines before the
 	/// comment with it, because <c>\s*</c> crosses line breaks.
 	/// </summary>
-	private static void CleanupComments(ReadOnlySpan<char> text, ref PooledList<char> output)
+	private static void CleanupComments(ReadOnlySpan<char> text, ref PooledChars output)
 	{
 		var lineStart = 0;
 		while (lineStart < text.Length)
@@ -265,7 +265,7 @@ internal static class FlowchartText
 	/// The rewrites run line by line, because JavaScript's <c>.</c> stops at a line feed and at U+2028 and U+2029.
 	/// <c>\r</c> is already folded into <c>\n</c>.
 	/// </summary>
-	private static void EncodeEntities(ReadOnlySpan<char> text, ref PooledList<char> output)
+	private static void EncodeEntities(ReadOnlySpan<char> text, ref PooledChars output)
 	{
 		// Both rewrites need a '#' on the line, so a line without one is copied as it is.
 		if (!text.Contains('#'))
@@ -274,7 +274,7 @@ internal static class FlowchartText
 			return;
 		}
 
-		var line = new PooledList<char>(0);
+		var line = new PooledChars(0);
 		try
 		{
 			while (true)
@@ -314,7 +314,7 @@ internal static class FlowchartText
 	/// <paramref name="keyword"/> and ends at the line's last <c>;</c>, when a <c>#</c> before that <c>;</c> follows a
 	/// <c>:</c> after the keyword with no space between them.
 	/// </summary>
-	private static void DropSemicolon(ref PooledList<char> line, string keyword)
+	private static void DropSemicolon(ref PooledChars line, string keyword)
 	{
 		var text = line.AsSpan();
 		var start = text.IndexOf(keyword, StringComparison.Ordinal);
@@ -345,7 +345,7 @@ internal static class FlowchartText
 	}
 
 	/// <summary><c>/#\w+;/g</c>, each replaced by its placeholder.</summary>
-	private static void ReplaceEntities(ReadOnlySpan<char> text, ref PooledList<char> output)
+	private static void ReplaceEntities(ReadOnlySpan<char> text, ref PooledChars output)
 	{
 		int at;
 		while ((at = text.IndexOf('#')) >= 0)
@@ -392,7 +392,7 @@ internal static class FlowchartText
 	}
 
 	/// <summary><c>/}\s*\n/g</c> replaced by <c>}\n</c>: the space after a <c>}</c>, up to its last line break, folds to one line break.</summary>
-	private static void FoldSpaceAfterBraces(ReadOnlySpan<char> text, ref PooledList<char> output, bool horizontalOnly)
+	private static void FoldSpaceAfterBraces(ReadOnlySpan<char> text, ref PooledChars output, bool horizontalOnly)
 	{
 		int at;
 		while ((at = text.IndexOf('}')) >= 0)

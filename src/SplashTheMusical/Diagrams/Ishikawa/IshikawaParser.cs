@@ -39,7 +39,7 @@ internal ref struct IshikawaParser
 
 	// The open nodes from the root to the last node, with their levels: the only nodes addNode's stack holds.
 	private PooledList<OpenNode> _open;
-	private PooledList<char> _scratch;
+	private PooledChars _scratch;
 	private int? _baseLevel;
 	private int _nodeCount;
 
@@ -56,7 +56,7 @@ internal ref struct IshikawaParser
 	public static IshikawaDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<IshikawaToken>(32);
 		try
 		{

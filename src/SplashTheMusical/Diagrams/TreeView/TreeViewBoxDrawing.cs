@@ -32,7 +32,7 @@ internal static class TreeViewBoxDrawing
 	/// <c>true</c>. Returns <c>false</c> and writes nothing when the text has no box-drawing rows. Returns <c>true</c>
 	/// with the message <c>preprocessBoxDrawing</c> throws in <paramref name="error"/> on a line it refuses.
 	/// </summary>
-	public static bool Convert(ReadOnlySpan<char> text, ref PooledList<char> output, ref PooledList<int> lines, out string? error)
+	public static bool Convert(ReadOnlySpan<char> text, ref PooledChars output, ref PooledInts lines, out string? error)
 	{
 		error = null;
 		var keywordLine = -1;
@@ -171,13 +171,13 @@ internal static class TreeViewBoxDrawing
 		return found;
 	}
 
-	private static void Emit(ReadOnlySpan<char> line, int number, ref PooledList<char> output, ref PooledList<int> lines, ref bool first)
+	private static void Emit(ReadOnlySpan<char> line, int number, ref PooledChars output, ref PooledInts lines, ref bool first)
 	{
 		StartLine(number, ref output, ref lines, ref first);
 		output.AddRange(line);
 	}
 
-	private static void StartLine(int number, ref PooledList<char> output, ref PooledList<int> lines, ref bool first)
+	private static void StartLine(int number, ref PooledChars output, ref PooledInts lines, ref bool first)
 	{
 		if (!first)
 		{

@@ -41,8 +41,8 @@ internal ref struct TreeViewParser
 	private int _nodeCount;
 
 	private PooledList<OpenNode> _open;
-	private PooledList<char> _value;
-	private PooledList<char> _restored;
+	private PooledChars _value;
+	private PooledChars _restored;
 
 	private TreeViewParser(ReadOnlySpan<char> text, ReadOnlySpan<TreeViewToken> tokens, DiagramParseContext context, TreeViewDocument document)
 	{
@@ -59,9 +59,9 @@ internal ref struct TreeViewParser
 	public static TreeViewDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var prepared = new PooledList<char>(body.Length + 16);
-		var converted = new PooledList<char>(0);
-		var lines = new PooledList<int>(0);
+		var prepared = new PooledChars(body.Length + 16);
+		var converted = new PooledChars(0);
+		var lines = new PooledInts(0);
 		var tokens = new PooledList<TreeViewToken>(32);
 		try
 		{

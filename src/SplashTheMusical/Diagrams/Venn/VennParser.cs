@@ -49,13 +49,13 @@ internal ref struct VennParser
 
 	private PooledStringTable _strings;
 	private PooledList<bool> _known;
-	private PooledList<int> _ids;
+	private PooledInts _ids;
 	private PooledList<VennSubset> _subsets;
 	private PooledList<VennText> _texts;
 	private PooledList<VennStyle> _styles;
 	private PooledList<VennStyleProperty> _properties;
-	private PooledList<char> _value;
-	private PooledList<char> _restored;
+	private PooledChars _value;
+	private PooledChars _restored;
 	private List<string>? _currentSets;
 
 	private VennParser(ReadOnlySpan<char> text, DiagramParseContext context, VennDocument document)
@@ -70,7 +70,7 @@ internal ref struct VennParser
 	public static VennDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		try
 		{
 			FlowchartText.Prepare(body, ref text, foldSpaceAfterBraces: false);

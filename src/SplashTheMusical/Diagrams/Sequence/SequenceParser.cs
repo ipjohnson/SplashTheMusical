@@ -54,11 +54,11 @@ internal ref struct SequenceParser
 	private PooledStringTable _ids;
 	private PooledList<SequenceStatement> _statements;
 	private PooledList<SequenceBlockSection> _sections;
-	private PooledList<char> _scratch;
+	private PooledChars _scratch;
 
 	// The db's state for its checks, by id: the box of each actor, or NotAnActor, and its activation count.
-	private PooledList<int> _actorBox;
-	private PooledList<int> _activations;
+	private PooledInts _actorBox;
+	private PooledInts _activations;
 	private PooledList<string?> _boxTitles;
 	private int _currentBox;
 	private int _lastCreated;
@@ -81,7 +81,7 @@ internal ref struct SequenceParser
 	public static SequenceDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<SequenceToken>(64);
 		try
 		{
@@ -796,7 +796,7 @@ internal ref struct SequenceParser
 	/// </summary>
 	private void CheckMetadata(ReadOnlySpan<char> metadata)
 	{
-		var yaml = new PooledList<char>(metadata.Length + 4);
+		var yaml = new PooledChars(metadata.Length + 4);
 		try
 		{
 			if (metadata.Contains('\n'))

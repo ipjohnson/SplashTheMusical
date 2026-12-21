@@ -108,14 +108,14 @@ internal ref struct MindmapLexer
 	private static readonly SearchValues<char> DescriptionEnds = SearchValues.Create(")](}");
 
 	private readonly ReadOnlySpan<char> _text;
-	private PooledList<byte> _conditions;
+	private PooledBytes _conditions;
 	private int _at;
 	private bool _done;
 
 	private MindmapLexer(ReadOnlySpan<char> text)
 	{
 		_text = text;
-		_conditions = new PooledList<byte>(4);
+		_conditions = new PooledBytes(4);
 		_conditions.Add(Initial);
 	}
 

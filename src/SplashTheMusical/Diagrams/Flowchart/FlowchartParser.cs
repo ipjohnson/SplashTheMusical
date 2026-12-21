@@ -44,15 +44,15 @@ internal ref struct FlowchartParser
 	// Every id the parse meets, with what it names: a node, the first edge with that id, a subgraph, the subgraph that
 	// holds it, and the stamp of the last subgraph member list it was seen in.
 	private PooledStringTable _ids;
-	private PooledList<int> _nodeOf;
-	private PooledList<int> _edgeOf;
-	private PooledList<int> _subgraphOf;
-	private PooledList<int> _memberOf;
-	private PooledList<int> _seenIn;
-	private PooledList<int> _firstEdgeFrom;
-	private PooledList<int> _nextEdgeFrom;
-	private PooledList<int> _edgeStartIds;
-	private PooledList<int> _edgeEndIds;
+	private PooledInts _nodeOf;
+	private PooledInts _edgeOf;
+	private PooledInts _subgraphOf;
+	private PooledInts _memberOf;
+	private PooledInts _seenIn;
+	private PooledInts _firstEdgeFrom;
+	private PooledInts _nextEdgeFrom;
+	private PooledInts _edgeStartIds;
+	private PooledInts _edgeEndIds;
 
 	private PooledList<FlowchartNode> _nodes;
 	private PooledList<FlowchartEdge> _edges;
@@ -63,14 +63,14 @@ internal ref struct FlowchartParser
 
 	// The member lists of the open subgraphs, one frame per subgraph, and each frame's last direction statement.
 	private PooledList<string> _members;
-	private PooledList<int> _frames;
+	private PooledInts _frames;
 	private PooledList<string?> _frameDirections;
 
 	// The node ids of the vertex statement being read, and where each of its node groups starts.
 	private PooledList<string> _statementIds;
-	private PooledList<int> _groups;
+	private PooledInts _groups;
 
-	private PooledList<char> _scratch;
+	private PooledChars _scratch;
 	private int _subgraphCount;
 	private int _stamp;
 
@@ -87,7 +87,7 @@ internal ref struct FlowchartParser
 	public static FlowchartDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<FlowchartToken>(64);
 		try
 		{
@@ -837,7 +837,7 @@ internal ref struct FlowchartParser
 		}
 
 		_at++;
-		var positions = new PooledList<int>(4);
+		var positions = new PooledInts(4);
 		var styles = new PooledList<string>(4);
 		try
 		{
@@ -1272,7 +1272,7 @@ internal ref struct FlowchartParser
 	}
 
 
-	private readonly int Lookup(ReadOnlySpan<char> id, ref readonly PooledList<int> table) =>
+	private readonly int Lookup(ReadOnlySpan<char> id, ref readonly PooledInts table) =>
 		_ids.TryGetIndex(id, out var index) ? table[index] : -1;
 
 	/// <summary><c>addVertex</c> of a node the statement names without a label: the node, unless the id names an edge.</summary>
@@ -1360,7 +1360,7 @@ internal ref struct FlowchartParser
 
 		// The YAML reads the text with mermaid.js's entity placeholders in it, so the # of an entity is not a comment.
 		var data = _scratch.AsSpan();
-		var yaml = new PooledList<char>(data.Length + 4);
+		var yaml = new PooledChars(data.Length + 4);
 		MermaidValue? value;
 		try
 		{
@@ -1845,8 +1845,8 @@ internal ref struct FlowchartParser
 	private void SplitClassStyles(ReadOnlySpan<string> styles, ref PooledList<string> pieces)
 	{
 		const string Mark = "§§§";
-		var joined = new PooledList<char>(64);
-		var escaped = new PooledList<char>(64);
+		var joined = new PooledChars(64);
+		var escaped = new PooledChars(64);
 		try
 		{
 			for (var i = 0; i < styles.Length; i++)
@@ -2129,7 +2129,7 @@ internal ref struct FlowchartParser
 			return text.ToString();
 		}
 
-		var restored = new PooledList<char>(text.Length);
+		var restored = new PooledChars(text.Length);
 		try
 		{
 			FlowchartText.Restore(text, ref restored);

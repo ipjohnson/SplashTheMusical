@@ -508,7 +508,7 @@ internal sealed class SequenceDb
 			return text;
 		}
 
-		var output = new PooledList<char>(text.Length);
+		var output = new PooledChars(text.Length);
 		try
 		{
 			FlowchartText.Restore(text, ref output);

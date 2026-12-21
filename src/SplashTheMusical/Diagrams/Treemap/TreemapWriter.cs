@@ -155,7 +155,7 @@ internal static class TreemapWriter
 	/// <summary>Refuses a value that the statement would not read back as itself.</summary>
 	private static void CheckLine(string statement, string value, TreemapTokenKind kind)
 	{
-		var read = new PooledList<char>(statement.Length);
+		var read = new PooledChars(statement.Length);
 		try
 		{
 			var length = kind switch
@@ -194,8 +194,8 @@ internal static class TreemapWriter
 	/// <summary>Whether mermaid.js's rewrites of <paramref name="text"/> give it back.</summary>
 	private static bool Survives(string text)
 	{
-		var prepared = new PooledList<char>(text.Length + 1);
-		var restored = new PooledList<char>(text.Length + 1);
+		var prepared = new PooledChars(text.Length + 1);
+		var restored = new PooledChars(text.Length + 1);
 		try
 		{
 			FlowchartText.Prepare(text, ref prepared, foldSpaceAfterBraces: false);

@@ -570,8 +570,8 @@ internal static class RailroadWriter
 			return false;
 		}
 
-		var value = new PooledList<char>(line.Length);
-		var read = new PooledList<char>(line.Length);
+		var value = new PooledChars(line.Length);
+		var read = new PooledChars(line.Length);
 		try
 		{
 			CommonTerminals.TitleValue(line, ref value);
@@ -593,7 +593,7 @@ internal static class RailroadWriter
 	/// <summary>Refuses an accessibility value that the statement would not read back as itself.</summary>
 	private static void CheckLine(string statement, string value, RailroadTokenKind kind)
 	{
-		var read = new PooledList<char>(statement.Length);
+		var read = new PooledChars(statement.Length);
 		try
 		{
 			var length = kind == RailroadTokenKind.AccTitle ? CommonTerminals.AccTitle(statement) : CommonTerminals.AccDescr(statement);
@@ -641,7 +641,7 @@ internal static class RailroadWriter
 	{
 		ArgumentNullException.ThrowIfNull(text);
 		var written = "? " + text + " ?";
-		var prepared = new PooledList<char>(written.Length + 1);
+		var prepared = new PooledChars(written.Length + 1);
 		try
 		{
 			FlowchartText.Prepare(written, ref prepared, foldSpaceAfterBraces: false);

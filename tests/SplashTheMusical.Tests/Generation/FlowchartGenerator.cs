@@ -135,8 +135,8 @@ public static class FlowchartGenerator
 	/// </summary>
 	private static string Prepared(string text)
 	{
-		var prepared = new PooledList<char>(text.Length + 8);
-		var restored = new PooledList<char>(text.Length + 8);
+		var prepared = new PooledChars(text.Length + 8);
+		var restored = new PooledChars(text.Length + 8);
 		try
 		{
 			FlowchartText.Prepare(text, ref prepared);

@@ -88,7 +88,7 @@ internal struct UsecaseModelBuilder : IDisposable
 	private PooledList<Declaration> _declarations;
 	private PooledList<Assignment> _assignments;
 	private PooledList<NoteDraft> _notes;
-	private PooledList<int> _stylables;
+	private PooledInts _stylables;
 	private UsecaseDirection? _direction;
 	private int _position;
 	private string? _problem;
@@ -939,7 +939,7 @@ internal struct UsecaseModelBuilder : IDisposable
 	/// </summary>
 	private struct IdMap : IDisposable
 	{
-		private PooledList<char> _chars;
+		private PooledChars _chars;
 		private PooledList<(int Start, int Length)> _keys;
 		private int[]? _buckets;
 		private int _mask;

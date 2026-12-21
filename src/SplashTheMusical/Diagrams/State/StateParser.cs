@@ -40,7 +40,7 @@ internal ref struct StateParser
 
 	private PooledStringTable _ids;
 	private PooledList<StateStatement> _statements;
-	private PooledList<char> _scratch;
+	private PooledChars _scratch;
 
 	private StateParser(ReadOnlySpan<char> text, ReadOnlySpan<StateToken> tokens, DiagramParseContext context, StateDocument document)
 	{
@@ -54,7 +54,7 @@ internal ref struct StateParser
 	public static StateDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<StateToken>(64);
 		try
 		{

@@ -36,8 +36,8 @@ internal ref struct CynefinParser
 	private string? _error;
 	private int _errorAt;
 
-	private PooledList<char> _value;
-	private PooledList<char> _restored;
+	private PooledChars _value;
+	private PooledChars _restored;
 
 	private CynefinParser(ReadOnlySpan<char> text, ReadOnlySpan<CynefinToken> tokens, DiagramParseContext context, CynefinDocument document)
 	{
@@ -51,7 +51,7 @@ internal ref struct CynefinParser
 	public static CynefinDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<CynefinToken>(32);
 		try
 		{

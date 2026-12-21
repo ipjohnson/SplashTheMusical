@@ -532,7 +532,7 @@ internal static class SequenceWriter
 
 	private static string Restore(ReadOnlySpan<char> text)
 	{
-		var output = new PooledList<char>(text.Length);
+		var output = new PooledChars(text.Length);
 		try
 		{
 			FlowchartText.Restore(text, ref output);

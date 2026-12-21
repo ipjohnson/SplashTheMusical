@@ -58,7 +58,7 @@ internal ref struct ZenUmlParser
 {
 	private readonly ReadOnlySpan<char> _text;
 	private readonly ReadOnlySpan<ZenUmlToken> _all;
-	private PooledList<int> _visible;
+	private PooledInts _visible;
 	private readonly ZenUmlDocument _document;
 	private ResourceGuard _guard;
 	private SourceCursor _cursor;
@@ -67,14 +67,14 @@ internal ref struct ZenUmlParser
 	private int? _emptyName;
 
 	/// <summary>The positions in <see cref="_visible"/> of the <c>{</c> tokens that no <c>}</c> closes, in order.</summary>
-	private PooledList<int> _unclosed;
+	private PooledInts _unclosed;
 
 	/// <summary>ANTLR's <c>lastErrorIndex</c> and <c>lastErrorStates</c>, which a matched token clears.</summary>
 	private int _errorAt;
 	private Decision _errorDecisions;
 
 	private PooledStringTable _names;
-	private PooledList<char> _scratch;
+	private PooledChars _scratch;
 	private PooledList<ZenUmlStatement> _statements;
 	private PooledList<ZenUmlBranch> _branches;
 	private PooledList<ZenUmlParticipant> _participants;
@@ -87,8 +87,8 @@ internal ref struct ZenUmlParser
 		_document = document;
 		_guard = ResourceGuard.Start(text, context);
 		_cursor = new SourceCursor(text);
-		_visible = new PooledList<int>(all.Length);
-		_unclosed = new PooledList<int>(4);
+		_visible = new PooledInts(all.Length);
+		_unclosed = new PooledInts(4);
 		_errorAt = -1;
 		for (var i = 0; i < all.Length; i++)
 		{
@@ -112,7 +112,7 @@ internal ref struct ZenUmlParser
 	public static ZenUmlDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<ZenUmlToken>(64);
 		try
 		{
@@ -1447,7 +1447,7 @@ internal ref struct ZenUmlParser
 			return Intern(text);
 		}
 
-		var formatted = new PooledList<char>(text.Length);
+		var formatted = new PooledChars(text.Length);
 		try
 		{
 			ZenUmlText.Format(text, ref formatted);
@@ -1463,7 +1463,7 @@ internal ref struct ZenUmlParser
 	{
 		if (FlowchartText.HasPlaceholder(text))
 		{
-			var restored = new PooledList<char>(text.Length);
+			var restored = new PooledChars(text.Length);
 			try
 			{
 				FlowchartText.Restore(text, ref restored);
@@ -1486,7 +1486,7 @@ internal ref struct ZenUmlParser
 			return text.ToString();
 		}
 
-		var restored = new PooledList<char>(text.Length);
+		var restored = new PooledChars(text.Length);
 		try
 		{
 			FlowchartText.Restore(text, ref restored);
