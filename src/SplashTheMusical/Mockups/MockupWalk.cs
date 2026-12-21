@@ -101,7 +101,7 @@ internal static class MockupWalk
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		var slug = document.States.Count > 0 ? document.States[0].Slug : null;
-		return Any(document.Body, null);
+		return Any(document.Drawn, null);
 
 		bool Any(List<MockupElement> children, MockupElement? parent)
 		{

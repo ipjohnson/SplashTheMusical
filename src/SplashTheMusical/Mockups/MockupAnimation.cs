@@ -108,7 +108,7 @@ internal static class MockupAnimation
 		var slug = state?.Slug;
 		var prefix = document.PrefixOf(state);
 		var items = new List<Box>();
-		Walk(document.Body, -1, null, []);
+		Walk(document.Drawn, -1, null, []);
 		Label(items);
 		Caption(items);
 

@@ -162,7 +162,7 @@ internal static class MockupPage
 		html.Append("</style></head><body>");
 		var lines = new HashSet<MockupElement>(ReferenceEqualityComparer.Instance);
 		Lines(new MockupCascade(document).Root(document, dark, state), lines);
-		foreach (var element in document.Body)
+		foreach (var element in document.Drawn)
 		{
 			Append(html, element, lines);
 		}

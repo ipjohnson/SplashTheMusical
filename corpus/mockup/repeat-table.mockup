@@ -1,0 +1,26 @@
+mockup
+canvas: { width: 520 }
+data:
+  plans:
+    - { name: Ship the editor, steps: 12 of 14, status: ok, price: $40 }
+    - { name: Delete version 1, steps: 3 of 20, status: warn, price: $0 }
+    - { name: Write the guide, steps: 7 of 9, status: ok, price: $12 }
+style: |
+  :root { padding: 16px }
+  table { width: 100% }
+  .num { text-align: right }
+  .warn td { color: #b3261e; font-weight: bold }
+  .ok td:first-child { color: #1b6e3a }
+body:
+  - table:
+      - tr:
+          - th: Plan
+          - th.num: Steps
+          - th.num: Price
+      - tr:
+          each: plans
+          class: $status
+          children:
+            - td: $name
+            - td.num: $steps
+            - td.num: $price a month

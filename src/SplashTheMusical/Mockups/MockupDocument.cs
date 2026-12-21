@@ -1,3 +1,5 @@
+using SplashTheMusical.Parsing;
+
 namespace SplashTheMusical.Mockups;
 
 /// <summary>A parsed mockup: the element tree of <c>body</c>, the rules of <c>style</c>, the preset's name and the canvas.</summary>
@@ -9,7 +11,23 @@ internal sealed class MockupDocument : MermaidDocument
 
 	public override string DiagramType => Type;
 
+	/// <summary>The element tree of <c>body</c> as written, with each repeat once and each <c>$field</c> as it is.</summary>
 	public List<MockupElement> Body { get; init; } = [];
+
+	/// <summary>
+	/// The elements drawn: <see cref="Body"/> with each repeat drawn once for each row of its set and each field
+	/// replaced by its row's value. A source without a repeat or a <c>$</c> draws <see cref="Body"/> itself.
+	/// </summary>
+	internal List<MockupElement> Drawn
+	{
+		get => _drawn ?? Body;
+		set => _drawn = value;
+	}
+
+	private List<MockupElement>? _drawn;
+
+	/// <summary>The named sets of <c>data</c>, in the order the source writes them.</summary>
+	public List<MockupDataSet> Data { get; init; } = [];
 
 	public List<MockupRule> Rules { get; init; } = [];
 
@@ -85,6 +103,22 @@ internal sealed class MockupElement
 
 	/// <summary>The slugs of the states <c>in</c> names, the only ones the element is drawn in, or <c>null</c> for every state.</summary>
 	public List<string>? In { get; set; }
+
+	/// <summary>The name of the set <c>each</c> draws the element for, once for each row, or <c>null</c>.</summary>
+	public string? Each { get; set; }
+
+	/// <summary>The field <c>if</c> names as written, with a <c>!</c> before it for the opposite, or <c>null</c>.</summary>
+	public string? If { get; set; }
+
+	/// <summary>
+	/// The attributes whose value holds a <c>$</c>, as written, which are read for each row when a repeat draws the
+	/// element, because their value is known only then. Each is left out of the property it sets. <c>null</c> for none.
+	/// </summary>
+	public List<MockupRawAttribute>? Raw { get; set; }
+
+	internal YamlSpan EachAt { get; set; }
+
+	internal YamlSpan IfAt { get; set; }
 
 	/// <summary>A cell's <c>colspan</c> as written, or <c>null</c> for one column.</summary>
 	public int? ColumnSpan { get; set; }
@@ -168,6 +202,50 @@ internal sealed class MockupElement
 	public int Line { get; init; }
 
 	public int Column { get; init; }
+}
+
+/// <summary>An attribute whose value holds a <c>$</c>, kept as written with the places of its key and its value.</summary>
+internal sealed class MockupRawAttribute(string name, string text)
+{
+	public string Name { get; } = name;
+
+	public string Text { get; } = text;
+
+	internal YamlSpan KeyAt { get; init; }
+
+	internal YamlSpan ValueAt { get; init; }
+}
+
+/// <summary>A named set of <c>data</c>: its rows in order.</summary>
+internal sealed class MockupDataSet(string name)
+{
+	public string Name { get; } = name;
+
+	public List<MockupRow> Rows { get; init; } = [];
+}
+
+/// <summary>A row of a set: its fields in the order the source writes them, each a text or <c>null</c> for nothing.</summary>
+internal sealed class MockupRow
+{
+	public List<string> Fields { get; init; } = [];
+
+	public List<string?> Values { get; init; } = [];
+
+	/// <summary>Whether the row has <paramref name="field"/>, with its value.</summary>
+	public bool TryGet(ReadOnlySpan<char> field, out string? value)
+	{
+		for (var i = 0; i < Fields.Count; i++)
+		{
+			if (field.SequenceEqual(Fields[i]))
+			{
+				value = Values[i];
+				return true;
+			}
+		}
+
+		value = null;
+		return false;
+	}
 }
 
 /// <summary>
