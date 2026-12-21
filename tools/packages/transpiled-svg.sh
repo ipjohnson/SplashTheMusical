@@ -18,7 +18,7 @@ out="$repo/.artifacts/transpiled-svg"
 rm -rf "$out"
 mkdir -p "$out"
 
-tarballs=("$packages"/npm/splash-the-musical-*.tgz)
+tarballs=("$packages"/npm/splash-the-musical-[0-9]*.tgz)
 if [[ ${#tarballs[@]} -ne 1 || ! -f "${tarballs[0]}" || ! -f "$packages/pub/pubspec.yaml" ]]; then
 	echo "This needs one tarball in .artifacts/transpiled/npm and the pub package in .artifacts/transpiled/pub, which tools/packages/transpiled.sh writes." >&2
 	exit 1
