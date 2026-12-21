@@ -892,11 +892,22 @@ internal ref partial struct MockupParser
 				&& Array.IndexOf(ReadForEachRow, name) >= 0
 				&& (name != "value" || element.Tag == "progress"))
 			{
-				(element.Raw ??= []).Add(new MockupRawAttribute(name, value.String) { KeyAt = keySpan, ValueAt = valueSpan });
+				var raw = new MockupRawAttribute(name, value.String) { KeyAt = keySpan, ValueAt = valueSpan };
+				element.Raw ??= [];
+				element.Raw.Add(raw);
 				continue;
 			}
 
-			ReadAttribute(element, elementKey, name, value, keySpan, valueSpan, ref shown, ref toggled);
+			var read = ReadAttribute(element, elementKey, name, value, keySpan, valueSpan);
+			if (read == AttributeRead.Shown)
+			{
+				shown ??= keySpan;
+			}
+			else if (read == AttributeRead.Toggled)
+			{
+				toggled = keySpan;
+			}
+
 		}
 
 		if ((element.Text is not null || element.Runs is not null) && element.Children.Count > 0)
@@ -925,9 +936,18 @@ internal ref partial struct MockupParser
 		}
 	}
 
-	/// <summary>One attribute that the element's tag takes, read into the element.</summary>
-	private void ReadAttribute(MockupElement element, string elementKey, string name, MermaidValue value, YamlSpan keySpan, YamlSpan valueSpan, ref YamlSpan? shown, ref YamlSpan? toggled)
+	/// <summary>What <see cref="ReadAttribute"/> read: a text that an input shows, the state of a toggle, or another attribute.</summary>
+	private enum AttributeRead
 	{
+		Other,
+		Shown,
+		Toggled,
+	}
+
+	/// <summary>One attribute that the element's tag takes, read into the element.</summary>
+	private AttributeRead ReadAttribute(MockupElement element, string elementKey, string name, MermaidValue value, YamlSpan keySpan, YamlSpan valueSpan)
+	{
+		var read = AttributeRead.Other;
 		switch (name)
 		{
 			case "text" or "children" when element.HoldsNothing:
@@ -950,11 +970,11 @@ internal ref partial struct MockupParser
 				break;
 			case "value":
 				element.Value = Text(value, name, valueSpan);
-				shown ??= keySpan;
+				read = AttributeRead.Shown;
 				break;
 			case "placeholder":
 				element.Placeholder = Text(value, name, valueSpan);
-				shown ??= keySpan;
+				read = AttributeRead.Shown;
 				break;
 			case "name":
 				element.Name = Text(value, name, valueSpan);
@@ -981,7 +1001,7 @@ internal ref partial struct MockupParser
 				break;
 			case "checked":
 				element.Checked = Flag(value, name, valueSpan);
-				toggled = keySpan;
+				read = AttributeRead.Toggled;
 				break;
 			case "colspan":
 				if (Text(value, name, valueSpan) is { } span)
@@ -1065,6 +1085,8 @@ internal ref partial struct MockupParser
 
 				break;
 		}
+
+		return read;
 	}
 
 	/// <summary>A boolean attribute's value, <c>true</c> or <c>false</c>, with a problem for anything else.</summary>

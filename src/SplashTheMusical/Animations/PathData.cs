@@ -268,7 +268,7 @@ internal static class PathData
 			case "polygon":
 			case "polyline":
 				{
-					var points = attribute("points").AsSpan();
+					var points = (attribute("points") ?? "").AsSpan();
 					var output = new StringBuilder();
 					var at = 0;
 					var first = true;

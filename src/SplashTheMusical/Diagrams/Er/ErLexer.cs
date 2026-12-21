@@ -91,7 +91,7 @@ internal ref struct ErLexer
 	private static readonly SearchValues<char> LineEnds = SearchValues.Create(['\n', '\r', (char)0x2028, (char)0x2029]);
 
 	private readonly ReadOnlySpan<char> _text;
-	private PooledList<byte> _conditions;
+	private PooledBytes _conditions;
 	private int _at;
 	private bool _done;
 
@@ -103,7 +103,7 @@ internal ref struct ErLexer
 	private ErLexer(ReadOnlySpan<char> text)
 	{
 		_text = text;
-		_conditions = new PooledList<byte>(8);
+		_conditions = new PooledBytes(8);
 		_conditions.Add(Initial);
 		_directionLineEnd = -1;
 	}

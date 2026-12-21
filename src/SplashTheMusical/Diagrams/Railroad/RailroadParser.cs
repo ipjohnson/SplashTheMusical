@@ -62,9 +62,9 @@ internal ref struct RailroadParser
 	private string? _error;
 	private int _errorAt;
 
-	private PooledList<char> _value;
-	private PooledList<char> _converted;
-	private PooledList<char> _restored;
+	private PooledChars _value;
+	private PooledChars _converted;
+	private PooledChars _restored;
 	private PooledList<RailroadExpression> _stack;
 
 	private RailroadParser(ReadOnlySpan<char> text, ReadOnlySpan<RailroadToken> tokens, DiagramParseContext context, RailroadDocument document)
@@ -79,7 +79,7 @@ internal ref struct RailroadParser
 	public static RailroadDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context, RailroadNotation notation)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<RailroadToken>(32);
 		try
 		{

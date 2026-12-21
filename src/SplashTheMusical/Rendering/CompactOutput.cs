@@ -74,8 +74,14 @@ internal sealed class CompactOutput
 	/// <summary>The document as the writer writes it, before the ranges are left out.</summary>
 	public PooledBufferWriter Held { get; } = new();
 
+	private PooledBufferWriter? _output;
+
 	/// <summary>The render's output, which <see cref="Finish"/> writes the document to.</summary>
-	public PooledBufferWriter Output { get; set; } = null!;
+	public PooledBufferWriter Output
+	{
+		get => _output!;
+		set => _output = value;
+	}
 
 	/// <summary>
 	/// In the attribute output, the number of the clip each marker's shapes are drawn in, by the marker's id. Every end of
@@ -100,7 +106,7 @@ internal sealed class CompactOutput
 	public void Release()
 	{
 		Begin();
-		Output = null!;
+		_output = null;
 	}
 
 	/// <summary>

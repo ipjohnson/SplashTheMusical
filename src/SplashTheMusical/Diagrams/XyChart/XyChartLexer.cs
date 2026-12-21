@@ -106,7 +106,7 @@ internal ref struct XyChartLexer
 		"`)                                    { this.pushState(md_string); }\n<md_string>(?:(?!`\").)+                  { return MD_STR; }\n<md_string>(?:`";
 
 	private readonly ReadOnlySpan<char> _text;
-	private PooledList<byte> _conditions;
+	private PooledBytes _conditions;
 	private int _at;
 	private int _tokenStart;
 	private bool _done;
@@ -114,7 +114,7 @@ internal ref struct XyChartLexer
 	private XyChartLexer(ReadOnlySpan<char> text)
 	{
 		_text = text;
-		_conditions = new PooledList<byte>(8);
+		_conditions = new PooledBytes(8);
 		_conditions.Add(Initial);
 	}
 

@@ -122,14 +122,14 @@ internal ref struct BlockLexer
 	private static string[] BuildDirections() => ["right", "left", "x", "y", "up", "down"];
 
 	private readonly ReadOnlySpan<char> _text;
-	private PooledList<byte> _conditions;
+	private PooledBytes _conditions;
 	private int _at;
 	private bool _done;
 
 	private BlockLexer(ReadOnlySpan<char> text)
 	{
 		_text = text;
-		_conditions = new PooledList<byte>(8);
+		_conditions = new PooledBytes(8);
 		_conditions.Add(Initial);
 	}
 

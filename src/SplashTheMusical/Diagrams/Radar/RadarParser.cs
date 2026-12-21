@@ -47,8 +47,8 @@ internal ref struct RadarParser
 	private PooledList<RadarCurve> _curves;
 	private PooledList<RadarEntry> _entries;
 	private PooledStringTable _names;
-	private PooledList<char> _value;
-	private PooledList<char> _restored;
+	private PooledChars _value;
+	private PooledChars _restored;
 
 	private RadarParser(ReadOnlySpan<char> text, ReadOnlySpan<RadarToken> tokens, DiagramParseContext context, RadarDocument document)
 	{
@@ -62,7 +62,7 @@ internal ref struct RadarParser
 	public static RadarDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<RadarToken>(32);
 		try
 		{

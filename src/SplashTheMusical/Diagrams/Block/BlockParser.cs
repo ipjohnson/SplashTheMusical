@@ -48,7 +48,7 @@ internal ref struct BlockParser
 	private PooledList<BlockNode> _nodes;
 	private PooledList<BlockLink> _links;
 	private PooledList<string> _list;
-	private PooledList<char> _scratch;
+	private PooledChars _scratch;
 
 	private BlockParser(ReadOnlySpan<char> text, ReadOnlySpan<BlockToken> tokens, DiagramParseContext context)
 	{
@@ -61,7 +61,7 @@ internal ref struct BlockParser
 	public static BlockDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<BlockToken>(64);
 		try
 		{

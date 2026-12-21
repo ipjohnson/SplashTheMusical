@@ -54,7 +54,6 @@ internal static class GanttLayoutStep
 	{
 		private readonly GanttDocument _document;
 		private readonly GanttDb _db;
-		private readonly MermaidConfig _config;
 		private readonly GanttDiagramConfig _conf;
 		private readonly DiagramRenderContext _context;
 		private readonly double _now;
@@ -79,7 +78,6 @@ internal static class GanttLayoutStep
 		{
 			_document = document;
 			_db = db;
-			_config = config;
 			_conf = config.Gantt;
 			_context = context;
 			_now = now;

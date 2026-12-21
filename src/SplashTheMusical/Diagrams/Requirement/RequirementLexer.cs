@@ -120,7 +120,7 @@ internal ref struct RequirementLexer
 	private static readonly SearchValues<char> TitleEnds = SearchValues.Create("#\n;");
 
 	private readonly ReadOnlySpan<char> _text;
-	private PooledList<byte> _conditions;
+	private PooledBytes _conditions;
 	private int _at;
 	private bool _done;
 
@@ -132,7 +132,7 @@ internal ref struct RequirementLexer
 	private RequirementLexer(ReadOnlySpan<char> text)
 	{
 		_text = text;
-		_conditions = new PooledList<byte>(8);
+		_conditions = new PooledBytes(8);
 		_conditions.Add(Initial);
 		_directionLineEnd = -1;
 	}

@@ -177,7 +177,7 @@ internal static class RadarWriter
 	/// <summary>Refuses a value that the statement would not read back as itself.</summary>
 	private static void CheckLine(string statement, string value, RadarTokenKind kind)
 	{
-		var read = new PooledList<char>(statement.Length);
+		var read = new PooledChars(statement.Length);
 		try
 		{
 			var length = kind switch

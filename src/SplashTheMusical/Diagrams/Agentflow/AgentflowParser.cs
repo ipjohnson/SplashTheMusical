@@ -47,15 +47,15 @@ internal ref struct AgentflowParser
 	// Every id the parse meets, with what it names: a node, the first edge with that id, a flow, the flow that holds it,
 	// the stamp of the last member list it was seen in, and whether a global block holds it.
 	private PooledStringTable _ids;
-	private PooledList<int> _nodeOf;
-	private PooledList<int> _edgeOf;
-	private PooledList<int> _flowOf;
-	private PooledList<int> _memberOf;
-	private PooledList<int> _seenIn;
+	private PooledInts _nodeOf;
+	private PooledInts _edgeOf;
+	private PooledInts _flowOf;
+	private PooledInts _memberOf;
+	private PooledInts _seenIn;
 	private PooledList<bool> _global;
-	private PooledList<int> _firstEdgeFrom;
-	private PooledList<int> _nextEdgeFrom;
-	private PooledList<int> _edgeEndIds;
+	private PooledInts _firstEdgeFrom;
+	private PooledInts _nextEdgeFrom;
+	private PooledInts _edgeEndIds;
 
 	private PooledList<AgentflowNode> _nodes;
 	private PooledList<AgentflowEdge> _edges;
@@ -66,14 +66,14 @@ internal ref struct AgentflowParser
 
 	// The member lists of the open blocks, one frame per flow or global block, and each frame's last direction.
 	private PooledList<string> _members;
-	private PooledList<int> _frames;
+	private PooledInts _frames;
 	private PooledList<string?> _frameDirections;
 
 	// The node ids of the vertex statement being read, and where each of its node groups starts.
 	private PooledList<string> _statementIds;
-	private PooledList<int> _groups;
+	private PooledInts _groups;
 
-	private PooledList<char> _scratch;
+	private PooledChars _scratch;
 	private int _flowCount;
 	private int _stamp;
 
@@ -90,7 +90,7 @@ internal ref struct AgentflowParser
 	public static AgentflowDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<AgentflowToken>(64);
 		try
 		{
@@ -872,7 +872,7 @@ internal ref struct AgentflowParser
 		}
 
 		_at++;
-		var positions = new PooledList<int>(4);
+		var positions = new PooledInts(4);
 		var styles = new PooledList<string>(4);
 		try
 		{
@@ -1292,7 +1292,7 @@ internal ref struct AgentflowParser
 		return _ids[index];
 	}
 
-	private readonly int LookupIndex(ReadOnlySpan<char> id, ref readonly PooledList<int> table) =>
+	private readonly int LookupIndex(ReadOnlySpan<char> id, ref readonly PooledInts table) =>
 		_ids.TryGetIndex(id, out var index) ? table[index] : -1;
 
 	private readonly bool LookupFlag(ReadOnlySpan<char> id, ref readonly PooledList<bool> table) =>
@@ -1498,7 +1498,7 @@ internal ref struct AgentflowParser
 	private bool LoadMetadata(bool multiline, out MermaidValue value)
 	{
 		var data = _scratch.AsSpan();
-		var yaml = new PooledList<char>(data.Length + 4);
+		var yaml = new PooledChars(data.Length + 4);
 		try
 		{
 			if (multiline)
@@ -1848,8 +1848,8 @@ internal ref struct AgentflowParser
 	private void SplitClassStyles(ReadOnlySpan<string> styles, ref PooledList<string> pieces)
 	{
 		const string Mark = "§§§";
-		var joined = new PooledList<char>(64);
-		var escaped = new PooledList<char>(64);
+		var joined = new PooledChars(64);
+		var escaped = new PooledChars(64);
 		try
 		{
 			for (var i = 0; i < styles.Length; i++)
@@ -2068,7 +2068,7 @@ internal ref struct AgentflowParser
 			return text.ToString();
 		}
 
-		var restored = new PooledList<char>(text.Length);
+		var restored = new PooledChars(text.Length);
 		try
 		{
 			FlowchartText.Restore(text, ref restored);

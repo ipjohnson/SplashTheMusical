@@ -5,10 +5,10 @@ namespace SplashTheMusical.Diagrams.ZenUml;
 /// <summary>The text functions of <c>@zenuml/core</c>.</summary>
 internal static class ZenUmlText
 {
-	/// <summary><see cref="Format(ReadOnlySpan{char}, ref PooledList{char})"/> as a string.</summary>
+	/// <summary><see cref="Format(ReadOnlySpan{char}, ref PooledChars)"/> as a string.</summary>
 	public static string Format(ReadOnlySpan<char> text)
 	{
-		var output = new PooledList<char>(text.Length);
+		var output = new PooledChars(text.Length);
 		try
 		{
 			Format(text, ref output);
@@ -25,10 +25,10 @@ internal static class ZenUmlText
 	/// becomes one space, the space around <c>,</c>, <c>;</c> and <c>.</c>, around <c>(</c> and before <c>)</c> goes,
 	/// then the space at the end, then the quotes around the whole text.
 	/// </summary>
-	public static void Format(ReadOnlySpan<char> text, ref PooledList<char> output)
+	public static void Format(ReadOnlySpan<char> text, ref PooledChars output)
 	{
 		var start = output.Count;
-		var collapsed = new PooledList<char>(text.Length);
+		var collapsed = new PooledChars(text.Length);
 		try
 		{
 			foreach (var c in text)
@@ -44,7 +44,7 @@ internal static class ZenUmlText
 			}
 
 			var spaced = collapsed.AsSpan();
-			var punctuated = new PooledList<char>(spaced.Length);
+			var punctuated = new PooledChars(spaced.Length);
 			try
 			{
 				for (var i = 0; i < spaced.Length; i++)

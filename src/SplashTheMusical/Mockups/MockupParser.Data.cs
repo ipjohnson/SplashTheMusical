@@ -196,7 +196,7 @@ internal ref partial struct MockupParser
 			{
 				if (Shown(element))
 				{
-					into.Add(Copy(document, element));
+					into.Add(CopyOf(document, element));
 				}
 
 				continue;
@@ -216,7 +216,7 @@ internal ref partial struct MockupParser
 				_rows.Add((set, row));
 				if (Shown(element))
 				{
-					into.Add(Copy(document, element));
+					into.Add(CopyOf(document, element));
 				}
 
 				_rows.RemoveAt(_rows.Count - 1);
@@ -250,7 +250,7 @@ internal ref partial struct MockupParser
 	}
 
 	/// <summary>A copy of the element for the rows being drawn, with its fields replaced and its children drawn.</summary>
-	private MockupElement Copy(MockupDocument document, MockupElement element)
+	private MockupElement CopyOf(MockupDocument document, MockupElement element)
 	{
 		_context.Checkpoint.Check();
 		Count(element);
@@ -290,7 +290,15 @@ internal ref partial struct MockupParser
 			{
 				if (Fill(attribute.Text, attribute.ValueAt.Line, attribute.ValueAt.Column) is { } text)
 				{
-					ReadAttribute(copy, element.Tag, attribute.Name, MermaidValue.FromString(text), attribute.KeyAt, attribute.ValueAt, ref shown, ref toggled);
+					var read = ReadAttribute(copy, element.Tag, attribute.Name, MermaidValue.FromString(text), attribute.KeyAt, attribute.ValueAt);
+					if (read == AttributeRead.Shown)
+					{
+						shown ??= attribute.KeyAt;
+					}
+					else if (read == AttributeRead.Toggled)
+					{
+						toggled = attribute.KeyAt;
+					}
 				}
 			}
 

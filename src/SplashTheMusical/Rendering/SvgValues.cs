@@ -116,7 +116,7 @@ internal static class SvgValues
 
 	private static readonly SearchValues<char> HexDigits = SearchValues.Create("0123456789abcdefABCDEF");
 
-	private static readonly SearchValues<char> Base64 = SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/");
+	private static readonly SearchValues<char> Base64Characters = SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/");
 
 	/// <summary>Whether the value of the attribute <paramref name="name"/> fits its grammar. Attributes without one take any value.</summary>
 	public static bool IsAllowedValue(string name, ReadOnlySpan<char> value) => IsAllowedValue(GrammarOf(name), value);
@@ -239,7 +239,7 @@ internal static class SvgValues
 
 		var payload = value.AsSpan(isPng ? Png.Length : Svg.Length);
 		var data = payload.TrimEnd('=');
-		if (payload.IsEmpty || payload.Length % 4 != 0 || payload.Length - data.Length > 2 || data.ContainsAnyExcept(Base64))
+		if (payload.IsEmpty || payload.Length % 4 != 0 || payload.Length - data.Length > 2 || data.ContainsAnyExcept(Base64Characters))
 		{
 			return null;
 		}

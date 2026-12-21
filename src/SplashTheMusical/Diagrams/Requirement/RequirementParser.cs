@@ -49,7 +49,7 @@ internal ref struct RequirementParser
 	private PooledStringTable _ids;
 	private PooledList<RequirementStatement> _statements;
 	private PooledList<string> _list;
-	private PooledList<char> _scratch;
+	private PooledChars _scratch;
 
 	private RequirementParser(ReadOnlySpan<char> text, ReadOnlySpan<RequirementToken> tokens, DiagramParseContext context, RequirementDocument document)
 	{
@@ -63,7 +63,7 @@ internal ref struct RequirementParser
 	public static RequirementDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<RequirementToken>(64);
 		try
 		{

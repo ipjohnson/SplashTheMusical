@@ -14,7 +14,7 @@ public sealed class AnimatedSvg
 {
 	private readonly LayeredDocument _document;
 	private readonly ResourceLimits _limits;
-	private readonly IReadOnlyList<AnimatedSvg?> _others = [];
+	private readonly IReadOnlyList<AnimatedSvg?> _others;
 
 	/// <param name="others">
 	/// Of an animation with endings, the render of each ending this one does not play, by its place among the endings, or

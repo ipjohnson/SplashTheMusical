@@ -84,8 +84,8 @@ internal static class SankeyWriter
 	/// <summary>Fails when the text mermaid.js hands the lexer is not <paramref name="text"/> without its last line break.</summary>
 	private static void CheckPrepared(string text)
 	{
-		var prepared = new PooledList<char>(text.Length + 16);
-		var parsed = new PooledList<char>(text.Length + 16);
+		var prepared = new PooledChars(text.Length + 16);
+		var parsed = new PooledChars(text.Length + 16);
 		try
 		{
 			FlowchartText.Prepare(text, ref prepared, foldSpaceAfterBraces: false);

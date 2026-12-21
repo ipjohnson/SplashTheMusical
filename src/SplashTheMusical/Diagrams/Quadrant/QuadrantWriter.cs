@@ -231,8 +231,8 @@ internal static class QuadrantWriter
 	/// </summary>
 	private static void CheckPrepared(string text)
 	{
-		var prepared = new PooledList<char>(text.Length + 16);
-		var restored = new PooledList<char>(text.Length + 16);
+		var prepared = new PooledChars(text.Length + 16);
+		var restored = new PooledChars(text.Length + 16);
 		try
 		{
 			FlowchartText.Prepare(text, ref prepared, foldSpaceAfterBraces: false);
