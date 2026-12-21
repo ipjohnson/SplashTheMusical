@@ -21,11 +21,13 @@ node's files and folders, standard input and output, and PNGs. The library it dr
 in it. This package carries no font, so it stays MIT. `--font` gives the font files to draw in, once per face, and
 without it the text is drawn in the system's fonts, so its width can differ from the width STM measured.
 
-## What it does not do yet
+## Icons
 
-- Icons. .NET's `stm` draws the icon packs of `SplashTheMusical.IconPacks`, which stay .NET-only, so the SVG of a
-  diagram that names an icon differs from .NET's, as #932 tracks.
+It draws the icons that .NET's `stm` draws, from the npm package `splash-the-musical-icons`, which holds the packs of
+.NET's `SplashTheMusical.IconPacks`: Material Symbols' most popular icons, the cloud logos of SVG Logos, and Font
+Awesome's common solid and brand icons. A diagram that names one gives the same SVG as .NET's `stm`, and a name that
+.NET's `stm` does not know is unknown here too.
 
 ## Licence
 
-MIT.
+MIT. The icons of `splash-the-musical-icons` keep their own licences, which its README gives.

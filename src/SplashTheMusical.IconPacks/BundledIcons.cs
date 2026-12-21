@@ -72,13 +72,19 @@ internal sealed class BundlePacks
 	public MermaidIcon? GetIcon(string name) =>
 		Split(name) is var (prefix, icon) && IconBundleData.PackOf(prefix) is var pack and >= 0 ? _packs[pack].Value.GetIcon(icon) : null;
 
-	/// <summary>The pack's icons: its deflate stream inflated and read as an Iconify JSON icon set.</summary>
-	internal static IconPack Decode(int pack)
+	/// <summary>The pack's icons: its Iconify JSON icon set read.</summary>
+	internal static IconPack Decode(int pack) => IconPack.FromIconifyJson(Json(pack));
+
+	/// <summary>
+	/// The pack's Iconify JSON as UTF-8, its deflate stream inflated. The npm package <c>splash-the-musical-icons</c>
+	/// holds these bytes.
+	/// </summary>
+	internal static byte[] Json(int pack)
 	{
 		using var deflate = new DeflateStream(new MemoryStream(IconBundleData.Data(pack).ToArray(), false), CompressionMode.Decompress);
 		using var json = new MemoryStream();
 		deflate.CopyTo(json);
-		return IconPack.FromIconifyJson(json.GetBuffer().AsSpan(0, (int)json.Length));
+		return json.ToArray();
 	}
 
 	/// <summary>

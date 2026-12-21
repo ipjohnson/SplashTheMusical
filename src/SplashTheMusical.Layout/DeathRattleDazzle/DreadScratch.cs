@@ -38,6 +38,15 @@ internal sealed class DreadScratch
 	/// <summary>The host's check of the layout that runs, which <see cref="Begin"/> sets.</summary>
 	public DreadCheck Check { get; private set; }
 
+	/// <summary>The holds of the layout under way, which <see cref="DreadLayout.Run"/> sets, or null for none.</summary>
+	public DreadHolds? Holds { get; set; }
+
+	/// <summary>The place across its rank each item is held to, from 0 to 1, or NaN for none, when <see cref="HeldWeight"/> is over 0.</summary>
+	public double[] ItemHeld { get; set; } = [];
+
+	/// <summary>The cost of one place between an item and the place it is held to, or 0 when no item is held.</summary>
+	public double HeldWeight { get; set; }
+
 	/// <summary>The forest test's buffers and its last finding.</summary>
 	public DreadForest Forest { get; } = new();
 
@@ -56,7 +65,7 @@ internal sealed class DreadScratch
 			size += SegmentFromMarker.Length + SegmentToMarker.Length;
 			size += GroupHolds.Length + GroupEnd.Length + GroupFrameNode.Length + GroupDropped.Length + GroupWork.Length;
 			size += GroupNode.Length + WorkRep.Length + EndWidth.Length + EndHeight.Length + EndRow.Length + EndTallest.Length;
-			size += EndNextX.Length + EndNextY.Length;
+			size += EndNextX.Length + EndNextY.Length + ItemHeld.Length;
 			size += NodeBand.Length + BandGroup.Length + BandFirst.Length + BandLast.Length + BandKey.Length;
 			size += BandParent.Length + GroupBand.Length + GroupChain.Length + EmptyWidth.Length + EmptyHeight.Length;
 			size += EmptyRow.Length + EmptyTallest.Length + EmptyNextX.Length + EmptyNextY.Length;

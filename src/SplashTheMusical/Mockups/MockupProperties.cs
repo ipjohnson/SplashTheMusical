@@ -72,7 +72,7 @@ internal static class MockupProperties
 		("Text", ["font-style"], "normal | italic", ""),
 		("Text", ["line-height"], "normal | <n> | <length>", "<n> times the font size"),
 		("Text", ["text-align"], "left | center | right", ""),
-		("Text", ["white-space"], "normal | nowrap", ""),
+		("Text", ["white-space"], "normal | nowrap | pre", ""),
 		("Text", ["text-overflow"], "clip | ellipsis", ""),
 		("Text", ["text-transform"], "none | uppercase", ""),
 		("Text", ["text-decoration"], "none | underline | line-through", ""),
@@ -517,8 +517,9 @@ internal static class MockupProperties
 				style.TextAlign = textAlign ?? style.TextAlign;
 				return true;
 			case "white-space":
-				expected = one is "normal" or "nowrap" ? null : "white-space is normal or nowrap.";
-				style.NoWrap = one == "nowrap";
+				expected = one is "normal" or "nowrap" or "pre" ? null : "white-space is normal, nowrap or pre.";
+				style.NoWrap = one is "nowrap" or "pre";
+				style.KeepsSpaces = one == "pre";
 				return true;
 			case "text-overflow":
 				expected = one is "clip" or "ellipsis" ? null : "text-overflow is clip or ellipsis.";

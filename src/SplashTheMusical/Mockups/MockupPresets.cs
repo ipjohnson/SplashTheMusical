@@ -24,7 +24,8 @@ internal static class MockupPresets
 		u { text-decoration: underline }
 		s { text-decoration: line-through }
 		mark { background: #ffff00; color: #000000 }
-		code, kbd { font-family: var(--mono) }
+		code, kbd, pre { font-family: var(--mono) }
+		pre { white-space: pre }
 		blockquote, figure { margin: 1em 40px }
 		small { font-size: 12px }
 		a { color: var(--accent); text-decoration: underline }

@@ -578,7 +578,7 @@ description = "Install InauguralSwim.Tool at the version of .config/dotnet-tools
 run = "bash tools/swim/check.sh MockupCore refusals"
 
 [tasks.transpiled]
-description = "Write the npm package splash-the-musical and the pub package splash_the_musical from the core, the layout project and the stm command with InauguralSwim.Tool, and check them with tsc, dart analyze, npm pack and dart pub publish --dry-run. Writes .artifacts/transpiled, with the tarball in npm and the pub package in pub"
+description = "Write the npm package splash-the-musical and the pub package splash_the_musical from the core, the layout project and the stm command with InauguralSwim.Tool, the npm package splash-the-musical-icons from the packs of SplashTheMusical.IconPacks, and the npm package splash-the-musical-cli, and check them with tsc, dart analyze, npm pack and dart pub publish --dry-run. Writes .artifacts/transpiled, with the tarballs in npm and the pub package in pub"
 run = "bash tools/packages/transpiled.sh"
 
 [tasks.transpiled-svg]

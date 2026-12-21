@@ -1,20 +1,21 @@
 #!/usr/bin/env node
 // The stm command of the npm package splash-the-musical-cli: the node host of the command of
 // src/SplashTheMusical.Commands, which InauguralSwim transpiles into splash-the-musical/commands, so .NET's stm and this
-// one run the same code. The host gives that command node's files, folders, stdin, stdout and stderr, and draws PNGs
-// with @resvg/resvg-js.
+// one run the same code. The host gives that command node's files, folders, stdin, stdout and stderr, the icons of
+// splash-the-musical-icons, and draws PNGs with @resvg/resvg-js.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 import type { IIconProvider } from 'splash-the-musical';
 import { StmCommand, type IStmHost } from 'splash-the-musical/commands';
+import { BundledIcons } from 'splash-the-musical-icons';
 
 /** The most pixels a PNG has, RasterImage.MaxPixels of .NET's SplashTheMusical.Raster. */
 const maxPixels = 2 ** 26;
 
 class NodeHost implements IStmHost {
 	readonly version: string = version();
-	readonly icons: IIconProvider | null = null;
+	readonly icons: IIconProvider | null = BundledIcons.default_;
 
 	readStdin(): string {
 		return withoutBom(readFileSync(0, 'utf8'));

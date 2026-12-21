@@ -191,6 +191,23 @@ public sealed class DiagramRenderContext
 	}
 
 	/// <summary>
+	/// <see cref="RenderOptions.CollapsedGroups"/>, which a flowchart's layout reads. It is kept in the object of the
+	/// drawings, as <see cref="State"/> is, so no other render allocates a byte more for it. A render that names a
+	/// state of a mockup keeps the state, since no diagram has both.
+	/// </summary>
+	internal IReadOnlyCollection<string>? CollapsedGroups
+	{
+		get => (_drawings as CollapsedDrawings)?.Groups;
+		init
+		{
+			if (value is not null && _drawings is not StatedDrawings)
+			{
+				_drawings = new CollapsedDrawings(value) { Played = _drawings?.Played };
+			}
+		}
+	}
+
+	/// <summary>
 	/// The animation the render plays, given before the layout to a module whose layout reads it, as
 	/// <see cref="DiagramModuleBase.LaysOutPlayed"/> says, or <c>null</c>. It is kept in the object of the drawings.
 	/// </summary>
@@ -261,6 +278,12 @@ internal class AnimationDrawings
 	public IReadOnlySet<string>? Scaled { get; set; }
 
 	public Animations.DiagramAnimation? Played { get; set; }
+}
+
+/// <summary>The drawings of a render whose host names the collapsed groups, with their ids.</summary>
+internal sealed class CollapsedDrawings(IReadOnlyCollection<string> groups) : AnimationDrawings
+{
+	public IReadOnlyCollection<string> Groups { get; } = groups;
 }
 
 /// <summary>The drawings of a render that names a state of a mockup, with the state's name.</summary>

@@ -49,36 +49,56 @@ differ.
 `src/SplashTheMusical.Viewer` holds what both viewers share. It keeps the core's rules from AGENTS.md: no LINQ, no
 regex, no reflection, no `dynamic`, no runtime code generation and no global mutable state. Its project sets
 `IsAotCompatible` as every project under `src` does. `tools/packages/transpiled.mjs` lists it as the unit `viewer`, so
-`mise run transpiled` writes it into both packages, and the probes of `tools/packages/probe` hold its TypeScript and
-Dart to .NET's results.
+`mise run transpiled` writes it into both packages, and their entries `tools/packages/ts/index.ts` and
+`tools/packages/dart/splash_the_musical.dart` export its public types. It is not a NuGet package, because the viewers
+reach it through npm and pub.
+
+The viewer probe holds the TypeScript and the Dart to .NET's results. `tools/packages/probe/viewer.txt` lists camera,
+player and hit cases, one per line. `ViewerProbe` in `tests/SplashTheMusical.Tests/Viewer` runs them in .NET, and
+`viewer.mjs` and `viewer.dart` beside the file run them through the packages. `mise run transpiled-svg` fails on a line
+that differs from .NET's.
 
 The kernel has no clock and no input of its own. A viewer passes it the time of each frame and each pointer event, and
 reads back what to draw. So a .NET test drives the same calls as a frame loop and gets the same answers.
 
 ### The camera
 
-The camera maps the diagram's coordinates onto the viewer's box with a scale and an offset. It does these things:
+`Camera` maps the diagram's coordinates onto the viewer's box with a scale and an offset: the point `p` of the
+diagram's `viewBox` is drawn at the pixel `Scale · p + (OffsetX, OffsetY)`. It is a value, and each call gives a new
+one. It does these things:
 
-- Pan moves the offset by a distance in the viewer's pixels.
-- Zoom about a point changes the scale and keeps that point of the diagram under the same pixel of the viewer.
-- Fit to bounds sets the scale and offset that show a box of the diagram, the whole diagram or one element, inside the
-  viewer with a padding on each side.
-- Zoom limits keep the scale between a least and a greatest value. A zoom past a limit stops at it.
-- An animated move goes from one camera to another over a duration with an easing. The viewer asks for the camera at
-  each frame's time.
+- `Pan` moves the offset by a distance in the viewer's pixels.
+- `ZoomAbout` multiplies the scale and keeps the point of the diagram under the same pixel of the viewer. `ScaleAbout`
+  sets the scale about a pixel, as 100% does about the middle of the box.
+- `Fit` sets the scale and offset that show a box of the diagram, the whole diagram or one element, centred in the
+  viewer with a padding on each side. It goes under the least scale when the box needs it to show whole.
+- `CameraLimits` keeps the scale between a least and a greatest value. A zoom past a limit stops at it, and a scale
+  already past one moves only toward the limits. `Clamp` also keeps the viewer's box within a margin around the
+  diagram, or a diagram smaller than the box within the box and its margin.
+- `CameraTransition` goes from one camera to another over a duration with a `CameraEasing`. The viewer asks for the
+  camera at each frame's time. `Camera.Lerp` moves the scale and the offsets on their own, so a point that both cameras
+  draw at the same pixel stays there.
 
 ### The hit index
 
-The hit index answers which element id is under a point of the diagram. A viewer builds it once per drawing from the ids
-and boxes of the drawing's elements, and asks it on a click or a hover.
+`HitIndex` answers which element id is under a point of the diagram, and which ids are in a box. A viewer builds it
+once per drawing from `HitTarget`s, the ids and boxes of the drawing's elements in drawing order, and asks it on a
+click or a hover. The topmost part under a point is the last drawn. `Bounds` gives the box of every part of an id,
+which the viewer fits to zoom to an element. Neither `RenderedSvg` nor `AnimatedSvg` gives an element's bounds, so
+the viewer measures them in what it draws.
 
 ### The player's timing
 
-The player's timing is the state of an `animation:` block's playback: the time in the cycle, whether it plays, and the
-current step. It reads the steps, `autoplay`, `loop`, `hold`, `intro` and the endings from the manifest or from the
-`metadata` element, and does what [playing, pausing and stepping](animation.md#playing-pausing-and-stepping) says:
-play, pause, seek, next and previous step, autoplay on load, the loop with its hold and its intro, the switch of
-ending, and reduced motion.
+`PlayerTiming` is the state of an `animation:` block's playback: the time in the cycle, whether it plays, and the
+current step. It plays a `PlayerTimeline`, the steps, `autoplay`, `loop`, `hold`, `intro` and the endings, which a
+host reads from the manifest or from the `metadata` element, or gets from a render with `PlayerTimeline.FromAnimation`.
+It does what [playing, pausing and stepping](animation.md#playing-pausing-and-stepping) says, as the site's
+`controller.js` does: play, pause, seek, next and previous step, autoplay on load, the loop with its hold and its
+intro, and reduced motion. `ChooseEnding` plays another ending's timeline. Paused at the end of the cycle it shows the
+new ending's end, and otherwise a time among the shared steps stays and a later one goes to their end.
+
+Each call that depends on time takes the viewer's clock in seconds, and `Tick` gives the time of the cycle to draw at a
+frame.
 
 A viewer passes the kernel each frame's time and draws the time the kernel gives back. The web viewer sets that time
 on the stylesheet output's animations. The Flutter viewer drives the layers of the attribute output with it. Both are

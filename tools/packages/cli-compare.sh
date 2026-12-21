@@ -16,7 +16,11 @@
 # corpus/mockup, is run as mockup --check, mockup --check --json, and render --state of each state its states: line
 # names.
 #
-# The npm command is installed from its tarball and the library's, as npm would install them. Each command runs in a
+# The corpus cases of icon_cases name icons of the packs of SplashTheMusical.IconPacks, which the npm stm draws from
+# splash-the-musical-icons, and the check `icons` of `cli` names one of each prefix in each form and names that neither
+# command knows.
+#
+# The npm command is installed from its tarball, the library's and the icons', as npm would install them. Each command runs in a
 # folder of its own, with its input named by the same absolute path, so the two write the same messages. Everything goes
 # to .artifacts/cli-compare: report.md, the folders of each case under cases, and with PNGs sheets/<type>__<case>.png.
 #
@@ -24,8 +28,8 @@
 # file lists is the same, so a fix removes its line. A PNG score fails nothing.
 #
 #   tools/packages/cli-compare.sh                         the first .mmd or .mockup case of each folder of corpus/,
-#                                                         every animated case and mockup case, and the cases
-#                                                         cli-compare-differences.txt lists
+#                                                         every animated case and mockup case, the cases of
+#                                                         icon_cases and the ones cli-compare-differences.txt lists
 #   tools/packages/cli-compare.sh flowchart/basic,...     the cases named, such as animate:corpus/flowchart/docs-flowchart-088
 #                                                         or mockup:align
 #   tools/packages/cli-compare.sh --no-png [cases]        without the PNGs, so without Chromium, as CI runs it
@@ -48,9 +52,10 @@ rm -rf "$out"
 mkdir -p "$out/cases"
 
 library=("$packages"/splash-the-musical-[0-9]*.tgz)
+icons=("$packages"/splash-the-musical-icons-*.tgz)
 cli=("$packages"/splash-the-musical-cli-*.tgz)
-if [[ ! -f "${library[0]}" || ! -f "${cli[0]}" ]]; then
-	echo "This needs the tarballs of splash-the-musical and splash-the-musical-cli in .artifacts/transpiled/npm, which tools/packages/transpiled.sh writes." >&2
+if [[ ! -f "${library[0]}" || ! -f "${icons[0]}" || ! -f "${cli[0]}" ]]; then
+	echo "This needs the tarballs of splash-the-musical, splash-the-musical-icons and splash-the-musical-cli in .artifacts/transpiled/npm, which tools/packages/transpiled.sh writes." >&2
 	exit 1
 fi
 
@@ -72,13 +77,19 @@ folder_of() {
 	echo "$out/cases/${name//:/__}"
 }
 
-has_case() {
-	local name
-	for name in ${cases[@]+"${cases[@]}"}; do
-		[[ "$name" == "$1" ]] && return 0
-	done
-	return 1
-}
+# Corpus cases that name icons: logos in an architecture diagram, a tree view and a mockup, Font Awesome's fa, fas and fab
+# in flowchart labels, and fa in icon shapes.
+icon_cases=(
+	architecture/docs-architecture-006
+	architecture/stm-architecture-everything
+	flowchart/docs-flowchart-069
+	flowchart/docs-flowchart-115
+	flowchart/e2e-flowchart-pr-check-5-icon-shape-bundled
+	flowchart/e2e-flowchart-visual-check-should-render-multiple-aws-icons-with-rect-elements-in-a-flowchart
+	flowchart/mermaider-spec-flowchart-fontawesome-labels
+	treeView/docs-treeView-002
+	mockup/icon
+)
 
 cases=()
 if [[ -n "${1:-}" ]]; then
@@ -88,6 +99,7 @@ else
 		first="$(find "$folder" -maxdepth 1 \( -name '*.mmd' -o -name '*.mockup' \) | sort | sed -n 1p)"
 		[[ -n "$first" ]] && cases+=("$(basename "$folder")/$(basename "${first%.*}")")
 	done
+	cases+=("${icon_cases[@]}")
 	while read -r file; do
 		file="${file#"$repo"/}"
 		cases+=("animate:${file%.*}")
@@ -103,8 +115,11 @@ else
 	done
 	# The known differences too, so a fix of one shows.
 	while IFS=$'\t' read -r name _; do
-		[[ -n "$name" && "$name" != \#* && "$name" != cli ]] && ! has_case "$name" && cases+=("$name")
+		[[ -n "$name" && "$name" != \#* && "$name" != cli ]] && cases+=("$name")
 	done < "$known"
+	unique=()
+	while IFS= read -r name; do unique+=("$name"); done < <(printf '%s\n' "${cases[@]}" | awk '!seen[$0]++')
+	cases=("${unique[@]}")
 fi
 for name in "${cases[@]}"; do
 	if [[ ! -f "$(source_of "$name")" ]]; then
@@ -116,10 +131,10 @@ for name in "${cases[@]}"; do
 done
 echo "${#cases[@]} cases"
 
-echo "npm stm: $(basename "${cli[0]}") over $(basename "${library[0]}")"
+echo "npm stm: $(basename "${cli[0]}") over $(basename "${library[0]}") and $(basename "${icons[0]}")"
 mkdir -p "$out/node"
-printf '{ "name": "cli-compare", "private": true, "dependencies": { "splash-the-musical": "file:%s", "splash-the-musical-cli": "file:%s" }, "overrides": { "splash-the-musical": "$splash-the-musical" } }\n' \
-	"${library[0]}" "${cli[0]}" > "$out/node/package.json"
+printf '{ "name": "cli-compare", "private": true, "dependencies": { "splash-the-musical": "file:%s", "splash-the-musical-icons": "file:%s", "splash-the-musical-cli": "file:%s" }, "overrides": { "splash-the-musical": "$splash-the-musical", "splash-the-musical-icons": "$splash-the-musical-icons" } }\n' \
+	"${library[0]}" "${icons[0]}" "${cli[0]}" > "$out/node/package.json"
 (cd "$out/node" && npm install --no-audit --no-fund --loglevel=error) > "$out/npm-install.txt" 2>&1 || {
 	cat "$out/npm-install.txt" >&2
 	echo "npm install of the tarballs failed." >&2
@@ -174,6 +189,16 @@ mkdir -p "$cli_folder"
 sample="$repo/corpus/flowchart/docs-flowchart-001.mmd"
 printf '{\n  // A comment, which stm takes.\n  "theme": "forest",\n  "fontFamily": "monospace",\n}\n' > "$cli_folder/config.json"
 printf '[1, 2]\n' > "$cli_folder/array.json"
+{
+	echo 'flowchart LR'
+	n=0
+	for icon in material-symbols:inbox material-symbols:inbox-outline logos:aws-lambda fa:car fas:bell fab:github \
+		@iconify:logos:kubernetes fab-github mermaid-architecture:database \
+		material-symbols:no-such-icon material-symbols-inbox fa:fa-car other:car car logos: @logos:aws a:logos:aws:x; do
+		n=$((n + 1))
+		echo "  i$n@{ icon: \"$icon\", label: \"$icon\" }"
+	done
+} > "$cli_folder/icons.mmd"
 run "$cli_folder" help -- help
 run "$cli_folder" help-option -- --help
 run "$cli_folder" version -- version
@@ -204,6 +229,7 @@ run "$cli_folder" stdin-dash "$sample" -- format -
 run "$cli_folder" not-mermaid -- parse "$cli_folder/config.json"
 run "$cli_folder" no-endings -- render "$sample" --ending first
 run "$cli_folder" state-not-mockup -- render "$sample" --state first
+run "$cli_folder" icons -- render "$cli_folder/icons.mmd"
 flow="$repo/tests/SplashTheMusical.Tests/Fixtures/Animation/request-flow.mmd"
 stated="$repo/corpus/mockup/$(cd "$repo/corpus/mockup" && grep -l '^states:' -- *.mockup | sort | sed -n 1p)"
 # The block of AnimationEndingTests, with two endings.
@@ -338,7 +364,7 @@ fi
 {
 	echo "# The npm stm against .NET's stm"
 	echo
-	echo "$(basename "${cli[0]}") over $(basename "${library[0]}"), against src/SplashTheMusical.Cli, on ${#cases[@]} cases and the checks of the command line, \`cli\`."
+	echo "$(basename "${cli[0]}") over $(basename "${library[0]}") and $(basename "${icons[0]}"), against src/SplashTheMusical.Cli, on ${#cases[@]} cases and the checks of the command line, \`cli\`."
 	echo "Written by tools/packages/cli-compare.sh."
 	echo
 	echo "stdout, stderr, the exit code and the files written are the same in $((${#same[@]})) of $((${#cases[@]} + 1)), and differ in ${#differ[@]}."
