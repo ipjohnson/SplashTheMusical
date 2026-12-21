@@ -38,7 +38,7 @@ internal sealed partial class FlowchartElk
 		}
 
 		var graph = Input(nodes, edges, direction, context.Config, "elk.layered");
-		var (host, groups) = HostGraph(graph, direction, nodeSpacing, rankSpacing);
+		var (host, groups) = HostGraph(graph, direction, nodeSpacing, rankSpacing, context.Config.Dread);
 		var (nodeCount, groupCount) = (host.Nodes.Count, host.Groups.Count);
 		ResourceGuard.NodesAfterLayout(nodeCount + groupCount + 1, context.Limits);
 		Call(engine, host, context);
@@ -86,9 +86,9 @@ internal sealed partial class FlowchartElk
 	}
 
 	/// <summary>The graph as a host engine gets it, and the id of each group by its index.</summary>
-	private static (LayoutGraph Graph, Dictionary<string, int> Groups) HostGraph(ElkGraph graph, string direction, double nodeSpacing, double rankSpacing)
+	private static (LayoutGraph Graph, Dictionary<string, int> Groups) HostGraph(ElkGraph graph, string direction, double nodeSpacing, double rankSpacing, Config.DreadConfig dread)
 	{
-		var host = new LayoutGraph { Direction = HostDirection(direction), NodeSpacing = nodeSpacing, RankSpacing = rankSpacing };
+		var host = new LayoutGraph { Direction = HostDirection(direction), NodeSpacing = nodeSpacing, RankSpacing = rankSpacing, Dread = dread };
 		var nodes = new Dictionary<string, int>(StringComparer.Ordinal);
 		var groups = new Dictionary<string, int>(StringComparer.Ordinal);
 		AddHostChildren(graph, graph.Root, -1, host, nodes, groups);

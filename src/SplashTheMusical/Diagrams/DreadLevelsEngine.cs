@@ -51,11 +51,11 @@ internal sealed class DreadLevelsEngine : ILayoutEngine
 
 	private const double FixedHeight = 60;
 
-	/// <summary>The room a group's box keeps clear around its frame in the level that holds it.</summary>
-	private const double Margin = 16;
+	/// <summary>The room a group's box keeps clear around its frame in the level that holds it, unless the config's <c>dread.levels.margin</c> gives it.</summary>
+	private const double DefaultMargin = 16;
 
-	/// <summary>The room between a frame's border and the stubs on that side, beyond the group's padding.</summary>
-	private const double Strip = 12;
+	/// <summary>The room between a frame's border and the stubs on that side, beyond the group's padding, unless the config's <c>dread.levels.strip</c> gives it.</summary>
+	private const double DefaultStrip = 12;
 
 	/// <summary>The cost, in crossings, of one place between an item and the place its level's first layout gave it.</summary>
 	private const double HeldWeight = 1000;
@@ -189,6 +189,13 @@ internal sealed class DreadLevelsEngine : ILayoutEngine
 		private readonly DreadScratch _scratch = new();
 		private readonly DreadOptions _options = new();
 		private int _undeclared;
+
+		private double Margin { get; } = Room(graph.Dread?.Levels.Margin, DefaultMargin);
+
+		private double Strip { get; } = Room(graph.Dread?.Levels.Strip, DefaultStrip);
+
+		/// <summary><paramref name="value"/> when it is a size, or <paramref name="otherwise"/>.</summary>
+		private static double Room(double? value, double otherwise) => value is { } room && room >= 0 && double.IsFinite(room) ? room : otherwise;
 
 		public Level Top => _levels[-1];
 
@@ -544,7 +551,7 @@ internal sealed class DreadLevelsEngine : ILayoutEngine
 		{
 			var horizontal = Horizontal(level.Direction);
 			var at = new Dictionary<int, int>();
-			var sub = new LayoutGraph { Direction = level.Direction, NodeSpacing = graph.NodeSpacing, RankSpacing = graph.RankSpacing };
+			var sub = new LayoutGraph { Direction = level.Direction, NodeSpacing = graph.NodeSpacing, RankSpacing = graph.RankSpacing, Dread = graph.Dread };
 			var groups = false;
 			foreach (var item in level.Items)
 			{

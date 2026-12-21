@@ -659,6 +659,14 @@ public sealed class CynefinDiagramConfig
   public string? Layout { get; init; }
   public string? Look { get; init; }
   public string? Theme { get; init; }
+public sealed class DreadConfig
+  public DreadConfig()
+  public DreadLevelsConfig Levels { get; init; }
+  public double? Compaction { get; init; }
+public sealed class DreadLevelsConfig
+  public DreadLevelsConfig()
+  public double? Margin { get; init; }
+  public double? Strip { get; init; }
 public sealed class ElkConfig
   public ElkConfig()
   public MermaidValue? LineHops { get; init; }
@@ -817,6 +825,7 @@ public sealed class MermaidConfig
   public C4DiagramConfig C4 { get; init; }
   public ClassDiagramConfig Class { get; init; }
   public CynefinDiagramConfig Cynefin { get; init; }
+  public DreadConfig Dread { get; }
   public ElkConfig Elk { get; init; }
   public ErDiagramConfig Er { get; init; }
   public EventModelingDiagramConfig Eventmodeling { get; init; }

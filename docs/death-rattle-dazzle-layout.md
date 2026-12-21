@@ -72,7 +72,32 @@ dagre port with a warning that names the bound. A render keeps the engine's buff
 `MermaidBufferPool` reuses them.
 
 The engine has a compaction factor, `DreadInput.Compaction`, from 0 to 1, which lets edges that leave one node with one
-line style share a line over the ranks they both pass. STM passes 0, and no config key sets it yet.
+line style share a line over the ranks they both pass. It is 0 unless the config's `dread` block sets it.
+
+### Settings
+
+The config's `dread` block holds the settings of `dread` and `dread.levels`. It is STM's own: config.schema.yaml does
+not have it, and mermaid.js drops it. A host's site config, the front matter and a directive set it,
+`MermaidOptions.LockedKeys` keeps a diagram from changing it, and of what a diagram writes only the block's numbers are
+kept. `DreadConfig` in `src/SplashTheMusical/Config` reads it, and `MermaidConfig.Dread` holds it.
+
+```yaml
+---
+config:
+  layout: dread.levels
+  dread:
+    compaction: 0.5
+    levels:
+      margin: 16
+      strip: 12
+---
+```
+
+| Key | What it sets | Without it |
+|---|---|---|
+| `dread.compaction` | How readily edges that leave one node share a line, from 0 to 1. A value outside is held to the nearer end | 0 |
+| `dread.levels.margin` | The room a group's box keeps clear around its frame in the level that holds it | 16 |
+| `dread.levels.strip` | The room between a frame's border and the stubs on that side, beyond the group's padding | 12 |
 
 ## The levels layout
 
@@ -115,7 +140,8 @@ What it does not do, each checked against the code:
   frames.
 - **A label has no room on a line that carries more than one edge.** The labels of the line's edges stand along it.
 - **Groups that no edge joins stand in one rank.** Nothing packs them.
-- **Drawings are wide.** A group's box keeps 16 clear around its frame, and a side with stubs 12 more inside it.
+- **Drawings are wide.** A group's box keeps 16 clear around its frame, and a side with stubs 12 more inside it, unless
+  `dread.levels.margin` and `dread.levels.strip` set them.
 - **A group's own direction is honoured only when no edge crosses its frame.**
 - **An edge between a node and a group that holds it is a straight line between their centres.**
 - **`DreadRefinement` does not run**, and the bytes a render allocates are not held to a budget.
@@ -245,8 +271,7 @@ Each item below was checked against the code. The headers of the files it names 
   the passes few.
 - **The two paths are separate.** A graph is drawn by the tree path or by the layered path, so an edit that adds a cycle
   or a group to a tree changes the whole picture.
-- **Compaction has no config key.** STM passes 0. At a higher value a merged line keeps its detours, because
-  `DreadSlides` leaves a trace that shares a line alone.
+- **A merged line keeps its detours.** At a compaction over 0, `DreadSlides` leaves a trace that shares a line alone.
 
 ## Tests and tasks
 
@@ -256,6 +281,7 @@ Each item below was checked against the code. The headers of the files it names 
 | The fixture | `tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle`, held by `DreadFixtureTests` | `graphs.txt` holds the flowcharts of `corpus/flowchart` with STM's measured sizes, and `coordinates.txt` a hash of every coordinate `DreadLayout.Run` gives each at compaction 0, 0.5 and 1. When it was written, every hash was the research code's. A change that moves a drawing rewrites it with `mise run death-rattle-dazzle-fixture` and says why |
 | The seam | `DreadLayoutTests` and `ElkLayoutEngineTests` in `tests/SplashTheMusical.Tests/Diagrams` | `layout: dread` reaches the engine in each type, `elk` without an `IElkLayoutEngine` draws the same bytes as `dread`, a host's engine named `dread` comes first, a cancelled token stops the layout, and a graph over the bound goes to dagre with its warning |
 | The refinement | `DreadRefinementTests` in `tests/SplashTheMusical.Tests/Diagrams` | `DreadRefinement` lines labels up only when the whole row is clear, slides a run only into a free lane, keeps a head label with its marker, spreads pairs only on small graphs without frames, and puts both routes and labels back when a lane is blocked |
+| The settings | `DreadConfigTests` in `tests/SplashTheMusical.Tests/Diagrams` | The front matter and the site config set the `dread` block, a locked key keeps the site's, a value of another type reads as null, compaction lets edges that leave one node share a line, and the margin and the strip of the levels layout widen the drawing |
 | The levels | `DreadPinsTests` in `tests/SplashTheMusical.Tests/Layout/DeathRattleDazzle` and `DreadLevelsTests` in `tests/SplashTheMusical.Tests/Diagrams` | A pinned node has its rank to itself, legs meet it a pitch apart, a given port is where the route meets its node and a held place orders a rank. With `layout: dread.levels`, every route is square and ends on its nodes in the four directions, nothing overlaps, every member is inside its frame, and a collapsed subgraph leaves the order of its level as it was |
 | The transpile | `mise run swim-death-rattle-dazzle`, which runs `tools/swim/run.sh`, and the CI job of the same name | InauguralSwim writes the folder in TypeScript, Dart and Java, and each target runs the probe of `tests/SplashTheMusical.Tests/Transpile/DeathRattleDazzle` and must print the lines of `dread` in `layout-probe.txt`, which `LayoutProbeTests` holds to .NET. `tools/swim/death-rattle-dazzle.swim.json` names the units |
 

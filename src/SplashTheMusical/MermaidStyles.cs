@@ -45,7 +45,7 @@ public sealed class MermaidStyles
 	/// </summary>
 	/// <exception cref="MermaidParseException">A theme variable is a colour mermaid.js cannot read.</exception>
 	internal static MermaidStyles Resolve(MermaidStyleKey key) =>
-		new(key, MermaidConfig.FromValue(ConfigMerge.Apply(key.Site, key.DocumentConfig, key.DiagramType)));
+		new(key, MermaidConfig.FromMerged(ConfigMerge.Apply(key.Site, key.DocumentConfig, key.DiagramType)));
 
 	/// <summary>Styles that hold a config a caller resolved itself, with a key no render matches.</summary>
 	internal static MermaidStyles ForConfig(MermaidConfig config) => new(Unkeyed, config);

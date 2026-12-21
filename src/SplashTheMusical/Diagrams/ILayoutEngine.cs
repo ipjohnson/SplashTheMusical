@@ -61,6 +61,9 @@ public sealed class LayoutGraph
 	/// </summary>
 	public List<LayoutNodePair> SameRank { get; init; } = [];
 
+	/// <summary>The config's <c>dread</c> block, which STM's own layouts read, or null for none.</summary>
+	internal Config.DreadConfig? Dread { get; init; }
+
 	/// <summary>The width of the laid out graph, which the engine sets.</summary>
 	public double Width { get; set; }
 

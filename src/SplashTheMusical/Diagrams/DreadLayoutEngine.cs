@@ -65,6 +65,13 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 		return new MermaidDiagnostic(DiagnosticSeverity.Warning, $"The layout {GraphLayoutChoice.Dread} would make {count} {exception.What}, over its bound of {bound}, so the diagram is laid out with dagre.", 0, 0);
 	}
 
+	/// <summary>The compaction of the graph's <c>dread</c> block, held to 0 to 1, or 0 without one.</summary>
+	private static double Compaction(LayoutGraph graph)
+	{
+		var compaction = graph.Dread?.Compaction ?? 0;
+		return compaction >= 0 ? Math.Min(compaction, 1) : 0;
+	}
+
 	internal static DreadInput Input(LayoutGraph graph, out int[] slots)
 	{
 		var outlinePoints = 0;
@@ -78,6 +85,7 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 			Direction = (DreadDirection)graph.Direction,
 			NodeGap = graph.NodeSpacing,
 			RankGap = graph.RankSpacing,
+			Compaction = Compaction(graph),
 		};
 		// A node or an edge whose declared place STM does not give comes after every declared one, in the order of its index.
 		var undeclared = 0;

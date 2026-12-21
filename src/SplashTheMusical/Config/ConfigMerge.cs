@@ -333,7 +333,8 @@ internal static class ConfigMerge
 	/// <summary>
 	/// <c>sanitizeDirective</c> in <c>packages/mermaid/src/utils/sanitizeDirective.ts</c>. It drops keys that are not
 	/// config key names, look like prototype keys or hold null, checks the values of the dictionary keys, balances the
-	/// braces of CSS keys and empties a theme variable with characters outside its safe set.
+	/// braces of CSS keys and empties a theme variable with characters outside its safe set. It keeps the numbers of
+	/// STM's own <c>dread</c> block, which mermaid.js drops.
 	/// </summary>
 	public static MermaidValue SanitizeDirective(MermaidValue value)
 	{
@@ -356,6 +357,13 @@ internal static class ConfigMerge
 		var entries = new OrderedDictionary<string, MermaidValue>(value.Entries.Count, StringComparer.Ordinal);
 		foreach (var (key, item) in value.Entries)
 		{
+			// The dread block is STM's own, which mermaid.js's key names do not have. Its numbers are kept and nothing else.
+			if (key == DreadConfig.Key && item.Kind == MermaidValueKind.Mapping)
+			{
+				entries[key] = DreadConfig.Sanitize(item);
+				continue;
+			}
+
 			if (IsPrototypeKey(key) || !ConfigKeys.Contains(key) || item.Kind == MermaidValueKind.Null)
 			{
 				continue;
