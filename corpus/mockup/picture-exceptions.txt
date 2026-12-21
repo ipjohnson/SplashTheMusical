@@ -22,6 +22,7 @@ fieldset	text lighter than Chromium's on macOS	#888
 inline-runs	text lighter than Chromium's on macOS, and italic text drawn upright	#888
 inline-tags	text lighter than Chromium's on macOS, and italic text drawn upright	#888
 line-height-normal	text lighter than Chromium's on macOS, and italic text drawn upright	#888
+made-up-rows	text lighter than Chromium's on macOS, and italic text drawn upright	#888
 repeat-table	bold row text lighter than Chromium's on macOS	#888
 row-grow	text lighter than Chromium's on macOS	#888
 sizes	text lighter than Chromium's on macOS	#888

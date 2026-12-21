@@ -1,0 +1,21 @@
+mockup
+canvas: { width: 560 }
+data:
+  people: 5
+style: |
+  :root { padding: 16px }
+  table { width: 100% }
+  .Pending td { font-style: italic }
+body:
+  - table:
+      - tr:
+          - th: Name
+          - th: Email
+          - th: Status
+      - tr:
+          each: people
+          class: $status
+          children:
+            - td: $name
+            - td: $email
+            - td: $status

@@ -1,0 +1,24 @@
+mockup
+canvas: { width: 420 }
+fill: auto
+style: |
+  :root { padding: 16px; gap: 10px }
+  .field { gap: 4px }
+body:
+  - h3: Your details
+  - .field:
+      - label: Full name
+      - input:
+  - .field:
+      - label: Email
+      - input: { type: email }
+  - .field:
+      - label: Phone
+      - input: { type: tel }
+  - .field:
+      - label: Company
+      - input:
+  - .field:
+      - label: Password
+      - input: { type: password }
+  - button.primary: Save
