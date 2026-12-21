@@ -248,7 +248,7 @@ fi
 {
 	echo "# The npm stm against .NET's stm"
 	echo
-	echo "$(basename "${cli[0]}") over $(basename "${library[0]}"), against src/SplashTheMusical.Cli, on ${#cases[@]} corpus cases and the checks of the command line, \`cli\`."
+	echo "$(basename "${cli[0]}") over $(basename "${library[0]}") and $(basename "${icons[0]}"), against src/SplashTheMusical.Cli, on ${#cases[@]} corpus cases and the checks of the command line, \`cli\`."
 	echo "Written by tools/packages/cli-compare.sh."
 	echo
 	echo "stdout, stderr, the exit code and the files written are the same in $((${#same[@]})) of $((${#cases[@]} + 1)), and differ in ${#differ[@]}."
