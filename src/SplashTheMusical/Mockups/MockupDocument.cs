@@ -29,6 +29,21 @@ internal sealed class MockupDocument : MermaidDocument
 	/// <summary>The named sets of <c>data</c>, in the order the source writes them.</summary>
 	public List<MockupDataSet> Data { get; init; } = [];
 
+	/// <summary>
+	/// The seed of <c>fill</c>, 1 for <c>fill: auto</c>, or <c>null</c> without the key, when no control is filled for it
+	/// and the values STM makes up take the seed 1.
+	/// </summary>
+	public int? FillSeed { get; set; }
+
+	/// <summary>The seed every value STM makes up is chosen with: <see cref="FillSeed"/>, or 1.</summary>
+	public int Seed => FillSeed ?? 1;
+
+	/// <summary>
+	/// The source the document was parsed from, kept when it has data, so that a render given other sets draws the tree
+	/// again and places a problem of it in the source. <c>null</c> for a document without data.
+	/// </summary>
+	internal string? Source { get; set; }
+
 	public List<MockupRule> Rules { get; init; } = [];
 
 	/// <summary>The text of <c>style</c> as written, which <see cref="Rules"/> were read from.</summary>
@@ -216,24 +231,49 @@ internal sealed class MockupRawAttribute(string name, string text)
 	internal YamlSpan ValueAt { get; init; }
 }
 
-/// <summary>A named set of <c>data</c>: its rows in order.</summary>
+/// <summary>
+/// A named set of <c>data</c>: its rows in order, one record that <c>$set.field</c> reads, or a number of rows STM makes
+/// up.
+/// </summary>
 internal sealed class MockupDataSet(string name)
 {
 	public string Name { get; } = name;
 
 	public List<MockupRow> Rows { get; init; } = [];
+
+	/// <summary>The record of a set written as a mapping, or <c>null</c> for a set of rows.</summary>
+	public MockupRow? Record { get; set; }
+
+	/// <summary>The number of rows of a set written as a number, which STM makes up, or <c>null</c>.</summary>
+	public int? Count { get; set; }
 }
 
-/// <summary>A row of a set: its fields in the order the source writes them, each a text or <c>null</c> for nothing.</summary>
+/// <summary>
+/// A row of a set: its fields in the order the source writes them, each a text or <c>null</c> for nothing. A row STM
+/// makes up has no fields written and every field: its <c>id</c> is its <see cref="Number"/>, and any other field a
+/// value of the field's kind.
+/// </summary>
 internal sealed class MockupRow
 {
 	public List<string> Fields { get; init; } = [];
 
 	public List<string?> Values { get; init; } = [];
 
+	/// <summary>The row's place in its set, from 1, which is the number of its made-up person.</summary>
+	public int Number { get; init; } = 1;
+
+	/// <summary>The seed of a row STM makes up, or <c>null</c> for a row the source or the host writes.</summary>
+	public int? Seed { get; init; }
+
 	/// <summary>Whether the row has <paramref name="field"/>, with its value.</summary>
 	public bool TryGet(ReadOnlySpan<char> field, out string? value)
 	{
+		if (Seed is { } seed)
+		{
+			value = field.SequenceEqual("id") ? Number.ToString(System.Globalization.CultureInfo.InvariantCulture) : MockupMadeUp.Field(field, Number, seed);
+			return true;
+		}
+
 		for (var i = 0; i < Fields.Count; i++)
 		{
 			if (field.SequenceEqual(Fields[i]))

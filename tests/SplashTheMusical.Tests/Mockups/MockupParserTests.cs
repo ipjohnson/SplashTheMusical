@@ -248,7 +248,7 @@ public class MockupParserTests
 
 	[VerifyTest]
 	[Row("mockup\nbody:\n  - detials: x\n", 3, 5, "UnknownTag", "'detials' is not a tag. The tags are div, p, h1, h2, h3, h4, h5, h6, header, nav, main, section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, button, input, select, textarea, img, icon, hr, table, tr, th, td, b, i, u, s, mark, kbd, code, blockquote, figure, figcaption, form, thead, tbody, tfoot, fieldset, legend, option, caption, progress, details, summary and dialog.")]
-	[Row("mockup\nbody:\n  - p: x\nfoo: 1\n", 4, 1, "UnknownKey", "'foo' is not a key of a mockup. The keys are body, style, preset, canvas, states and data.")]
+	[Row("mockup\nbody:\n  - p: x\nfoo: 1\n", 4, 1, "UnknownKey", "'foo' is not a key of a mockup. The keys are body, style, preset, canvas, states, data and fill.")]
 	[Row("mockup\nbody:\n  - p: { bold: yes }\n", 3, 10, "UnknownAttribute", null)]
 	[Row("mockup\nbody:\n  - p#a: x\n  - p#a: y\n", 4, 6, "DuplicateId", "The id 'a' is used twice. An id names one element, so use a class for several.")]
 	[Row("mockup\nbody:\n  - div.a#b: x\n", 3, 10, "InvalidElement", null)]

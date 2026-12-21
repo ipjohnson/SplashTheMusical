@@ -185,6 +185,7 @@ public sealed record RenderOptions : IEquatable<RenderOptions>
   public DateTimeOffset? Now { get; init; }
   public ICollection<MermaidDiagnostic>? Diagnostics { get; init; }
   public IDiagramLook? DiagramLook { get; init; }
+  public IReadOnlyDictionary<string, string>? Data { get; init; }
   public MermaidStyles? Styles { get; init; }
   public MermaidValue? SiteConfig { get; init; }
   public RenderOptions()

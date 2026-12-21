@@ -124,6 +124,14 @@ public sealed record RenderOptions
 	public string? State { get; init; }
 
 	/// <summary>
+	/// A mockup's data sets by name, each as YAML text, which JSON is too. A set given here replaces the source's set of
+	/// that name, and is checked as the source's would be. A name the source does not define is a warning that lists its
+	/// sets. Default: none. No other diagram type reads it.
+	/// </summary>
+	/// <exception cref="MermaidParseException">A render of a mockup with a set that has a problem.</exception>
+	public IReadOnlyDictionary<string, string>? Data { get; init; }
+
+	/// <summary>
 	/// The time the diagram is drawn at, as mermaid.js reads <c>new Date()</c>: where a gantt chart draws its today
 	/// marker, and the day a gantt date without one resolves against. Its wall-clock time in its offset is the local time
 	/// mermaid.js reads. Default: the <see cref="ResourceLimits.TimeProvider"/>'s current time in UTC.

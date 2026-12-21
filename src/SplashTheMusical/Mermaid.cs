@@ -268,6 +268,7 @@ public sealed partial class Mermaid : IMermaid
 	/// <remarks>A render that throws keeps its scratch from the pool, as <see cref="MermaidBufferPool"/> says.</remarks>
 	private string RenderSvg(MermaidDocument document, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint)
 	{
+		document = WithData(document, ref options, limits, checkpoint);
 		var scratch = _bufferPool.Rent();
 		Draw(document, scratch.Output, options, limits, checkpoint, scratch);
 		var svg = Encoding.UTF8.GetString(scratch.Output.WrittenSpan);
@@ -287,12 +288,14 @@ public sealed partial class Mermaid : IMermaid
 	{
 		ArgumentNullException.ThrowIfNull(utf8Destination);
 		var limits = options?.Limits ?? _options.Limits;
+		var checkpoint = Checkpoint.Start(limits, cancellationToken);
+		document = WithData(document, ref options, limits, checkpoint);
 		var scratch = _bufferPool.Rent();
 		var sink = scratch.Sink as BufferWriterSink ?? new BufferWriterSink();
 		scratch.Sink = sink;
 		sink.Start(utf8Destination);
 		scratch.Output.Sink = sink;
-		Draw(document, scratch.Output, options, limits, Checkpoint.Start(limits, cancellationToken), scratch);
+		Draw(document, scratch.Output, options, limits, checkpoint, scratch);
 		scratch.Output.Flush();
 		scratch.Output.Sink = null;
 		ResourceGuard.OutputLength(sink.Written, limits);

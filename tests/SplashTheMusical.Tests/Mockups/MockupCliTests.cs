@@ -261,6 +261,55 @@ public class MockupCliTests
 		[.. stdout.TrimEnd('\n').Split('\n').Select(line => line[line.IndexOf(file, StringComparison.Ordinal)..])];
 
 	/// <summary>Runs <c>stm</c> with <paramref name="args"/> and the path of a file of <paramref name="source"/> after them.</summary>
+	private const string Signed = "mockup\ndata:\n  user: { name: Pat Doe, email: pat@example.com }\nbody:\n  - p: $user.name\n  - input: { value: $user.email }\n";
+
+	[VerifyTest]
+	public void RenderWithDataDrawsTheSetFromTheFileWithoutAnEditToTheSource()
+	{
+		var folder = Directory.CreateTempSubdirectory("stm-mockup-").FullName;
+		try
+		{
+			var input = Path.Combine(folder, "signed.mockup");
+			File.WriteAllText(input, Signed);
+			File.WriteAllText(Path.Combine(folder, "user.json"), "{ \"name\": \"Ana Ruiz\", \"email\": \"ana@example.com\" }\n");
+
+			var (code, stdout, stderr) = Run(["render", input, "--data", $"user={Path.Combine(folder, "user.json")}", "--data", $"team={Path.Combine(folder, "user.json")}"]);
+
+			code.Should().Be(0);
+			stdout.Should().Contain(">Ana Ruiz</text>");
+			stdout.Should().Contain(">ana@example.com</text>");
+			stdout.Should().NotContain("Pat Doe");
+			stderr.Should().Be("warning UnknownSet: The host gives the set 'team', and the source has no set of that name, so it draws nothing. The sets are user.\n");
+			File.ReadAllText(input).Should().Be(Signed);
+		}
+		finally
+		{
+			Directory.Delete(folder, recursive: true);
+		}
+	}
+
+	[VerifyTest]
+	[Row("user", "--data needs a set's name and a file, such as --data user=user.json, not 'user'")]
+	[Row("=user.json", "--data needs a set's name and a file, such as --data user=user.json, not '=user.json'")]
+	[Row("user=", "--data needs a set's name and a file, such as --data user=user.json, not 'user='")]
+	public void RenderRefusesDataThatIsNotANameAndAFile(string given, string error)
+	{
+		var (code, _, stderr) = Run("signed.mockup", Signed, "render", "--data", given);
+
+		code.Should().Be(2);
+		stderr.Should().StartWith($"stm: {error}\n");
+	}
+
+	[VerifyTest]
+	public void RenderRefusesASetGivenTwiceAndDataForAFileThatIsNotAMockup()
+	{
+		Run("signed.mockup", Signed, "render", "--data", "user=a.json", "--data", "user=b.json").Stderr.Should().StartWith("stm: --data gives the set 'user' twice\n");
+		var (code, _, stderr) = Run("flow.mmd", "flowchart LR\n  a --> b\n", "render", "--data", "user=a.json");
+
+		code.Should().Be(1);
+		stderr.Should().Contain("is not a .mockup file, so --data does not apply");
+	}
+
 	private static (int Code, string Stdout, string Stderr) Run(string file, string source, params string[] args)
 	{
 		var folder = Directory.CreateTempSubdirectory("stm-mockup-").FullName;

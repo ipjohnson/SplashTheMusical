@@ -11,7 +11,7 @@ namespace SplashTheMusical.Cli;
 public static partial class StmCommand
 {
 	public const string Usage = """
-		usage: stm render [input] [-o output] [--look name] [--theme name] [--config file] [--attributes] [--ending name] [--state name]
+		usage: stm render [input] [-o output] [--look name] [--theme name] [--config file] [--attributes] [--ending name] [--state name] [--data name=file]
 		       stm render [input] -o file.png [--png] [--scale n] [--look name] [--theme name] [--config file] [--ending name]
 		       stm render --animated [input] -o folder [--look name] [--theme name] [--config file] [--ending name]
 		       stm render --bundle [input] [-o output] [--look name] [--theme name] [--config file] [--ending name]
@@ -59,6 +59,8 @@ public static partial class StmCommand
 		the folder ending-<n>, n counting the endings from 0.
 		--ending names the ending of the animation block that plays, instead of the first.
 		--state names the state of a .mockup file that render draws. Without it, render draws every state in a row.
+		--data gives the data set name of a .mockup file from a YAML or JSON file, in place of the source's set of that
+		name. It may be given once for each set.
 		""";
 
 	private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
@@ -209,15 +211,27 @@ public static partial class StmCommand
 			return 1;
 		}
 
-		if (options.State is not null && !mockup)
+		if ((options.State is not null || options.Data.Count > 0) && !mockup)
 		{
-			stderr.Write($"stm: {options.Input ?? "<stdin>"} is not a .mockup file, so --state does not apply\n");
+			stderr.Write($"stm: {options.Input ?? "<stdin>"} is not a .mockup file, so {(options.State is not null ? "--state" : "--data")} does not apply\n");
 			return 1;
 		}
 
 		if (command == "render")
 		{
-			var rendered = mermaid.Render(document!, options.State is null ? null : new RenderOptions { State = options.State });
+			var data = new Dictionary<string, string>(StringComparer.Ordinal);
+			foreach (var (name, file) in options.Data)
+			{
+				data[name] = File.ReadAllText(file, Utf8);
+			}
+
+			var renderOptions = new RenderOptions { State = options.State, Data = data.Count == 0 ? null : data, Diagnostics = data.Count == 0 ? null : new List<MermaidDiagnostic>() };
+			var rendered = mermaid.Render(document!, renderOptions);
+			foreach (var diagnostic in renderOptions.Diagnostics ?? [])
+			{
+				stderr.Write(diagnostic + "\n");
+			}
+
 			if (options.Animated || options.Bundle)
 			{
 				return WriteAnimated(rendered, options, stdout, stderr);
@@ -384,11 +398,12 @@ public static partial class StmCommand
 		return 2;
 	}
 
-	private sealed record Options(string? Input, string? Output, string? Look, string? Theme, string? Config, bool Attributes, bool Animated, bool Bundle, string? Ending, bool Png, double? Scale, string? State)
+	private sealed record Options(string? Input, string? Output, string? Look, string? Theme, string? Config, bool Attributes, bool Animated, bool Bundle, string? Ending, bool Png, double? Scale, string? State, IReadOnlyList<(string Name, string File)> Data)
 	{
 		public static Options? Parse(string command, IReadOnlyList<string> args, out string? error)
 		{
 			string? input = null, output = null, look = null, theme = null, config = null, ending = null, scaleText = null, state = null;
+			var data = new List<(string Name, string File)>();
 			bool attributes = false, animated = false, bundle = false, png = false;
 			error = null;
 			for (var i = 1; i < args.Count && error is null; i++)
@@ -413,6 +428,29 @@ public static partial class StmCommand
 						break;
 					case "--state" when command == "render":
 						error = Next(args, ref i, ref state);
+						break;
+					case "--data" when command == "render":
+						string? given = null;
+						error = Next(args, ref i, ref given);
+						if (error is not null)
+						{
+							break;
+						}
+
+						var equals = given!.IndexOf('=', StringComparison.Ordinal);
+						if (equals <= 0 || equals == given.Length - 1)
+						{
+							error = $"--data needs a set's name and a file, such as --data user=user.json, not '{given}'";
+						}
+						else if (data.Exists(d => d.Name == given[..equals]))
+						{
+							error = $"--data gives the set '{given[..equals]}' twice";
+						}
+						else
+						{
+							data.Add((given[..equals], given[(equals + 1)..]));
+						}
+
 						break;
 					case "--attributes" when command == "render":
 						error = attributes ? $"{arg} is given twice" : null;
@@ -466,7 +504,7 @@ public static partial class StmCommand
 				}
 			}
 
-			return error is null ? new Options(input, output, look, theme, config, attributes, animated, bundle, ending, png, scale, state) : null;
+			return error is null ? new Options(input, output, look, theme, config, attributes, animated, bundle, ending, png, scale, state, data) : null;
 		}
 
 		// The value after the option at i, or the error when it is missing or the option was given before.

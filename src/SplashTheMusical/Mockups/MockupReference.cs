@@ -171,9 +171,9 @@ internal static class MockupReference
 			'states: [Empty, List]' names the screen's states, and each puts its class on the canvas: Empty gives
 			.state-empty, so '.state-empty table { display: none }' hides the table in it. 'in: List' on an element draws
 			it only in List. stm render draws every state in a row, each with its name under it.
-			'data' holds sets of rows. 'each: plans' draws an element for each row, and $name in its text or any attribute,
-			as 'class: $status', is the row's value. ${name} is the same before a letter. $$, and a $ before no letter, is a
-			dollar sign. 'if: late' draws it when the row's late is not empty or false, and 'if: "!late"' when it is.
+			'data' holds rows, a record as 'user: { name: Alex }', or a number of rows made up, each with an id. 'each: plans'
+			draws an element for each row, and $name in its text or any attribute, as 'class: $status', is its value, $user.name
+			a record's. ${name} is $name before a letter, $$ is $. 'if: late' draws it when late is set, 'if: "!late"' when not.
 			""");
 
 		Heading(page, "EXAMPLE  an icon beside a label");

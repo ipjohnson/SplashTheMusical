@@ -47,6 +47,58 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 	internal override DiagramAnimation LowerPlayed(MermaidDocument document, DiagramAnimation lowered, AnimationStates? states) =>
 		document is MockupDocument { States: { Count: > 1 } } mockup ? ScreenStateLowering.Lower(lowered, MockupAnimation.Scope(mockup), states?.Overlays) : lowered;
 
+	/// <remarks>A set the host gives replaces the source's set of that name, and the tree is drawn again with it.</remarks>
+	internal override MermaidDocument WithData(
+		MermaidDocument document,
+		IReadOnlyDictionary<string, string> data,
+		ResourceLimits limits,
+		Checkpoint checkpoint,
+		Action<MermaidDiagnostic> report)
+	{
+		ArgumentNullException.ThrowIfNull(data);
+		if (document is not MockupDocument mockup)
+		{
+			return document;
+		}
+
+		var names = new List<string>(data.Keys);
+		names.Sort(StringComparer.Ordinal);
+		var diagnostics = new List<MermaidDiagnostic>();
+		var context = new MockupParseContext(0, limits, checkpoint, diagnostics);
+		List<MockupDataSet>? sets = null;
+		foreach (var name in names)
+		{
+			var index = mockup.Data.FindIndex(set => set.Name == name);
+			if (index < 0)
+			{
+				string[] defined = [.. mockup.Data.ConvertAll(static set => set.Name)];
+				report(MockupProblems.Warning(
+					MockupProblems.UnknownSet,
+					defined.Length == 0
+						? $"The host gives the set '{name}', and the source has no 'data', so the set draws nothing."
+						: $"The host gives the set '{name}', and the source has no set of that name, so it draws nothing. The sets are {MockupProblems.List(defined)}.",
+					0,
+					0));
+				continue;
+			}
+
+			if (MockupParser.ReadGiven(name, data[name] ?? "", context) is { } given)
+			{
+				sets ??= [.. mockup.Data];
+				sets[index] = given;
+			}
+		}
+
+		if (diagnostics.Count > 0)
+		{
+			throw new MermaidParseException(diagnostics);
+		}
+
+		return sets is null ? document : MockupParser.Redraw(mockup, sets, context) ?? throw new MermaidParseException(diagnostics);
+	}
+
+	internal override string? SourceOf(MermaidDocument document) => (document as MockupDocument)?.Source;
+
 	public override bool Detect(ReadOnlySpan<char> text) =>
 		text.StartsWith(MockupDocument.Type, StringComparison.Ordinal)
 		&& (text.Length == MockupDocument.Type.Length || char.IsWhiteSpace(text[MockupDocument.Type.Length]));
