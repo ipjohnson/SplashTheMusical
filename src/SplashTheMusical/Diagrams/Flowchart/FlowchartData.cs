@@ -287,7 +287,14 @@ internal static class FlowchartData
 	/// <param name="defaultCurve"><c>flowchart.curve</c>.</param>
 	/// <param name="stepDuration"><c>flowchart.stepDuration</c>, which <c>getStepDuration</c> reads as 1 when it is not a positive number.</param>
 	/// <param name="stepNumbers"><c>flowchart.stepNumbers</c>.</param>
-	public static (List<FlowNode> Nodes, List<FlowEdge> Edges) Get(FlowchartDocument document, double padding, string? defaultCurve, double? stepDuration = null, bool stepNumbers = false)
+	/// <param name="closed">The ids of the subgraphs drawn collapsed, as <see cref="FlowchartCollapse.Closed"/> gives them, or null for those the source collapses.</param>
+	public static (List<FlowNode> Nodes, List<FlowEdge> Edges) Get(
+		FlowchartDocument document,
+		double padding,
+		string? defaultCurve,
+		double? stepDuration = null,
+		bool stepNumbers = false,
+		HashSet<string>? closed = null)
 	{
 		var subgraphs = document.Subgraphs;
 		var lookup = new Dictionary<string, FlowchartSubgraph>(StringComparer.Ordinal);
@@ -308,9 +315,10 @@ internal static class FlowchartData
 			}
 		}
 
-		bool IsCollapsed(string id) =>
-			lookup.TryGetValue(id, out var s) && s.Metadata is { Kind: MermaidValueKind.Mapping } metadata
-			&& metadata.Entries.TryGetValue("view", out var view) && view is { Kind: MermaidValueKind.String, String: "collapsed" };
+		bool IsCollapsed(string id) => closed is not null
+			? closed.Contains(id)
+			: lookup.TryGetValue(id, out var s) && s.Metadata is { Kind: MermaidValueKind.Mapping } metadata
+				&& metadata.Entries.TryGetValue("view", out var view) && view is { Kind: MermaidValueKind.String, String: "collapsed" };
 
 		string? OutermostCollapsed(string id)
 		{

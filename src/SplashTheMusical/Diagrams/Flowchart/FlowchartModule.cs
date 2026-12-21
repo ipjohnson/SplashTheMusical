@@ -315,7 +315,8 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		{
 			HandDrawn = HandDrawn.For(config, context),
 		};
-		var (nodes, edges) = FlowchartData.Get(document, measure.Padding, flowchart.Curve, flowchart.StepDuration, flowchart.StepNumbers ?? false);
+		var closed = FlowchartCollapse.Closed(document, config.Dread.Collapse, context.CollapsedGroups);
+		var (nodes, edges) = FlowchartData.Get(document, measure.Padding, flowchart.Curve, flowchart.StepDuration, flowchart.StepNumbers ?? false, closed);
 		var direction = Direction(document.Direction);
 		if (flowchart.InheritDir ?? false)
 		{

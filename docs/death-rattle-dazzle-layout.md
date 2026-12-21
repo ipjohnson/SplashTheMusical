@@ -87,9 +87,13 @@ config:
   layout: dread.levels
   dread:
     compaction: 0.5
+    joinTargets: true
     levels:
       margin: 16
       strip: 12
+    collapse:
+      depth: 2
+      over: 40
 ---
 ```
 
@@ -98,6 +102,37 @@ config:
 | `dread.compaction` | How readily edges that leave one node share a line, from 0 to 1. A value outside is held to the nearer end | 0 |
 | `dread.levels.margin` | The room a group's box keeps clear around its frame in the level that holds it | 16 |
 | `dread.levels.strip` | The room between a frame's border and the stubs on that side, beyond the group's padding | 12 |
+| `dread.joinTargets` | Whether the edges that enter one node come together on one line, with `layout: dread` | false |
+| `dread.collapse.depth` | The depth from which a flowchart's subgraphs are drawn collapsed, where a subgraph no subgraph holds is at depth 1 | 1 when `over` is set, and none without it |
+| `dread.collapse.over` | The number of nodes a flowchart must have more than for `dread.collapse` to collapse anything | 0 |
+
+### Joined targets
+
+With `dread.joinTargets`, `DreadJoins` in `src/SplashTheMusical/Diagrams` runs after the engine and `DreadRefinement`.
+The edges that enter one node from one side, with one line style and no label, come together on one line before the
+node and enter it at one port. Every edge on such a line has the same target, so the line hides no edge's end. Each
+edge keeps its route up to its last turn. The shared line takes the place of the turn nearest the node, or a place
+between it and the node, where no part of the new routes lies on another edge's line, and edges with no such place
+stay as they are. The pass is our own.
+
+- **It frees no room.** The ports and tracks the edges had stay empty, so the drawing keeps its size.
+- **An edge with a label keeps its own line.**
+- **`dread.levels` does not run it.**
+
+### Collapsed groups
+
+A flowchart draws a subgraph collapsed, as one node, where the source says `view: collapsed`, as mermaid.js reads it.
+Three more things are STM's own, and `FlowchartCollapse` in `src/SplashTheMusical/Diagrams/Flowchart` decides between
+them. They work with every layout, and `dread.levels` keeps the order of a level whichever of its groups are collapsed.
+
+- **The config's `dread.collapse` block** collapses the subgraphs from a depth on, in a diagram of more than a number of
+  nodes. Without the block nothing is collapsed that the source does not collapse.
+- **`view: expanded`** on a subgraph keeps it open under the block.
+- **`RenderOptions.CollapsedGroups`** names the collapsed subgraphs for a host that lets a person collapse and expand
+  them. It replaces the source's and the block's choice, so an empty collection draws every subgraph open.
+
+`Mermaid.Groups` gives a host a diagram's subgraphs before it renders: each one's id, title, parent, depth and number
+of nodes, and whether a render with the same options draws it collapsed. A diagram of another type has no such group.
 
 ## The levels layout
 
@@ -281,6 +316,8 @@ Each item below was checked against the code. The headers of the files it names 
 | The fixture | `tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle`, held by `DreadFixtureTests` | `graphs.txt` holds the flowcharts of `corpus/flowchart` with STM's measured sizes, and `coordinates.txt` a hash of every coordinate `DreadLayout.Run` gives each at compaction 0, 0.5 and 1. When it was written, every hash was the research code's. A change that moves a drawing rewrites it with `mise run death-rattle-dazzle-fixture` and says why |
 | The seam | `DreadLayoutTests` and `ElkLayoutEngineTests` in `tests/SplashTheMusical.Tests/Diagrams` | `layout: dread` reaches the engine in each type, `elk` without an `IElkLayoutEngine` draws the same bytes as `dread`, a host's engine named `dread` comes first, a cancelled token stops the layout, and a graph over the bound goes to dagre with its warning |
 | The refinement | `DreadRefinementTests` in `tests/SplashTheMusical.Tests/Diagrams` | `DreadRefinement` lines labels up only when the whole row is clear, slides a run only into a free lane, keeps a head label with its marker, spreads pairs only on small graphs without frames, and puts both routes and labels back when a lane is blocked |
+| The collapse | `DreadCollapseTests` in `tests/SplashTheMusical.Tests/Diagrams` | The source collapses a subgraph, a host's groups replace the source's, the block collapses from a depth and only over a number of nodes, `view: expanded` keeps a subgraph open, and `Mermaid.Groups` gives each subgraph and whether a render collapses it |
+| The joins | `DreadJoinsTests` in `tests/SplashTheMusical.Tests/Diagrams` | With `dread.joinTargets` the plain edges into one node share their last line in the four directions, an edge with a label keeps its own, every route stays square and keeps its start, and no node moves |
 | The settings | `DreadConfigTests` in `tests/SplashTheMusical.Tests/Diagrams` | The front matter and the site config set the `dread` block, a locked key keeps the site's, a value of another type reads as null, compaction lets edges that leave one node share a line, and the margin and the strip of the levels layout widen the drawing |
 | The levels | `DreadPinsTests` in `tests/SplashTheMusical.Tests/Layout/DeathRattleDazzle` and `DreadLevelsTests` in `tests/SplashTheMusical.Tests/Diagrams` | A pinned node has its rank to itself, legs meet it a pitch apart, a given port is where the route meets its node and a held place orders a rank. With `layout: dread.levels`, every route is square and ends on its nodes in the four directions, nothing overlaps, every member is inside its frame, and a collapsed subgraph leaves the order of its level as it was |
 | The transpile | `mise run swim-death-rattle-dazzle`, which runs `tools/swim/run.sh`, and the CI job of the same name | InauguralSwim writes the folder in TypeScript, Dart and Java, and each target runs the probe of `tests/SplashTheMusical.Tests/Transpile/DeathRattleDazzle` and must print the lines of `dread` in `layout-probe.txt`, which `LayoutProbeTests` holds to .NET. `tools/swim/death-rattle-dazzle.swim.json` names the units |

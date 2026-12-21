@@ -54,6 +54,10 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 		cancellationToken.ThrowIfCancellationRequested();
 		Write(graph, result, slots);
 		refinement.Apply();
+		if (graph.Dread?.JoinTargets ?? false)
+		{
+			DreadJoins.Apply(graph, check);
+		}
 	}
 
 	/// <summary>The warning of a graph the engine refused as too large, which is then laid out with dagre.</summary>

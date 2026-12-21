@@ -14,6 +14,10 @@ public sealed class DreadConfig
 
 	private const string LevelsKey = "levels";
 
+	private const string JoinTargetsKey = "joinTargets";
+
+	private const string CollapseKey = "collapse";
+
 	/// <summary>
 	/// The block as a diagram may set it: its numbers under the keys the block has, and nothing else, so no text of a
 	/// diagram's reaches the config through it.
@@ -26,9 +30,19 @@ public sealed class DreadConfig
 			entries[CompactionKey] = compaction;
 		}
 
+		if (block[JoinTargetsKey] is { Kind: MermaidValueKind.Boolean } joinTargets)
+		{
+			entries[JoinTargetsKey] = joinTargets;
+		}
+
 		if (block[LevelsKey] is { Kind: MermaidValueKind.Mapping } levels)
 		{
 			entries[LevelsKey] = DreadLevelsConfig.Sanitize(levels);
+		}
+
+		if (block[CollapseKey] is { Kind: MermaidValueKind.Mapping } collapse)
+		{
+			entries[CollapseKey] = DreadCollapseConfig.Sanitize(collapse);
 		}
 
 		return MermaidValue.FromEntries(entries);
@@ -43,8 +57,17 @@ public sealed class DreadConfig
 	/// </summary>
 	public double? Compaction { get; init; }
 
+	/// <summary>
+	/// Whether the edges that enter one node from one side, with one line style and no label, come together on one line
+	/// before the node and enter it at one port, with the layout <c>dread</c>. Null is false.
+	/// </summary>
+	public bool? JoinTargets { get; init; }
+
 	/// <summary>The settings of the layout <c>dread.levels</c>.</summary>
 	public DreadLevelsConfig Levels { get; init; } = DreadLevelsConfig.Default;
+
+	/// <summary>Which groups a diagram draws collapsed without its author or its host naming them.</summary>
+	public DreadCollapseConfig Collapse { get; init; } = DreadCollapseConfig.Default;
 
 	/// <summary>
 	/// The config a mapping holds. A key that is missing, or whose value does not have the property's type, gives a null
@@ -60,7 +83,9 @@ public sealed class DreadConfig
 		return new()
 		{
 			Compaction = ConfigValues.ReadNumber(value[CompactionKey]),
+			JoinTargets = ConfigValues.ReadBoolean(value[JoinTargetsKey]),
 			Levels = DreadLevelsConfig.FromValue(value[LevelsKey]),
+			Collapse = DreadCollapseConfig.FromValue(value[CollapseKey]),
 		};
 	}
 }
@@ -114,6 +139,64 @@ public sealed class DreadLevelsConfig
 		{
 			Margin = ConfigValues.ReadNumber(value[MarginKey]),
 			Strip = ConfigValues.ReadNumber(value[StripKey]),
+		};
+	}
+}
+
+/// <summary>
+/// The <c>collapse</c> block of <see cref="DreadConfig"/>: which groups a flowchart draws collapsed by itself. Without
+/// the block a group is collapsed only where the source says <c>view: collapsed</c> or the host names it in
+/// <see cref="RenderOptions.CollapsedGroups"/>. A group the source gives <c>view: expanded</c> stays open, and a host's
+/// groups replace every other choice.
+/// </summary>
+public sealed class DreadCollapseConfig
+{
+	internal static DreadCollapseConfig Default { get; } = new();
+
+	private const string DepthKey = "depth";
+
+	private const string OverKey = "over";
+
+	/// <summary>
+	/// The depth from which groups are collapsed, where a group no group holds is at depth 1. Null is 1 when
+	/// <see cref="Over"/> is set, and no depth without it. A value under 1 is 1.
+	/// </summary>
+	public double? Depth { get; init; }
+
+	/// <summary>The number of nodes a diagram must have more than for its groups to collapse. Null is 0.</summary>
+	public double? Over { get; init; }
+
+	/// <summary>Whether the block collapses anything: it names a depth or a number of nodes.</summary>
+	internal bool Set => Depth is not null || Over is not null;
+
+	/// <summary>The block as a diagram may set it: its numbers under the keys the block has.</summary>
+	internal static MermaidValue Sanitize(MermaidValue block)
+	{
+		var entries = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal);
+		if (block[DepthKey] is { Kind: MermaidValueKind.Number } depth)
+		{
+			entries[DepthKey] = depth;
+		}
+
+		if (block[OverKey] is { Kind: MermaidValueKind.Number } over)
+		{
+			entries[OverKey] = over;
+		}
+
+		return MermaidValue.FromEntries(entries);
+	}
+
+	internal static DreadCollapseConfig FromValue(MermaidValue? value)
+	{
+		if (value is not { Kind: MermaidValueKind.Mapping })
+		{
+			return Default;
+		}
+
+		return new()
+		{
+			Depth = ConfigValues.ReadNumber(value[DepthKey]),
+			Over = ConfigValues.ReadNumber(value[OverKey]),
 		};
 	}
 }
