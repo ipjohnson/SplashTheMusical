@@ -35,6 +35,7 @@ position-negative	0.9994	0.9883
 position-nested	0.9992	0.9694
 position-opacity	0.9944	0.9440
 position	0.9815	0.9126
+pre	0.8847	0.1880
 preset-clean@screen	0.9902	0.9179
 preset-clean@dialog	0.9919	0.8872
 preset-parts	0.9653	0.7792

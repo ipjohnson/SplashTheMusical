@@ -191,6 +191,36 @@ public class MockupStyleTests
 	}
 
 	[VerifyTest]
+	public void APreIsInTheMonospacedFontAndKeepsItsSpacesAndLineBreaks()
+	{
+		var styles = Styles(":root { font-size: 16px }", "  - pre: code\n  - code: mono\n  - div: box\n");
+
+		styles["code"].FontFamily.Should().Be(styles["mono"].FontFamily);
+		(styles["code"].NoWrap, styles["code"].KeepsSpaces).Should().Be((true, true));
+		(styles["box"].NoWrap, styles["box"].KeepsSpaces).Should().Be((false, false));
+	}
+
+	[VerifyTest]
+	[Row("normal", false, false)]
+	[Row("nowrap", true, false)]
+	[Row("pre", true, true)]
+	public void WhiteSpaceSetsWhetherATextWrapsAndKeepsItsSpaces(string value, bool noWrap, bool keeps)
+	{
+		var style = new MockupStyle { NoWrap = true, KeepsSpaces = true };
+
+		MockupProperties.Apply(style, "white-space", value).Should().BeNull();
+		(style.NoWrap, style.KeepsSpaces).Should().Be((noWrap, keeps));
+		style.Inherit().KeepsSpaces.Should().Be(keeps);
+	}
+
+	[VerifyTest]
+	[Row("pre-wrap")]
+	[Row("pre-line")]
+	[Row("break-spaces")]
+	public void AWhiteSpaceOutsideTheSubsetIsAProblemThatListsTheValues(string value) =>
+		MockupProperties.Apply(new MockupStyle(), "white-space", value)?.Message.Should().Contain("white-space is normal, nowrap or pre.");
+
+	[VerifyTest]
 	public void TheWidgetTagsHaveHtmlsDefaultStyles()
 	{
 		var styles = Styles(

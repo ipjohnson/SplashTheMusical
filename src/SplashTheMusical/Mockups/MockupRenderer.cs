@@ -941,7 +941,8 @@ internal ref struct MockupRenderer
 	/// A text of runs: a <c>text</c> for each line, in the element's font at the line's start, with a <c>tspan</c> at its
 	/// own <c>x</c> for each part of a run on the line, so a viewer with another font moves no part. A part writes only
 	/// what differs from the element's font, colour and decoration. An ellipsis is in the element's style. A line that a
-	/// break leaves empty draws nothing.
+	/// break leaves empty draws nothing. A text that keeps its spaces draws no space, and the part after a run of them
+	/// stands at its own <c>x</c>.
 	/// </summary>
 	private readonly void DrawRuns(MockupNode node, double x, double y)
 	{
@@ -953,6 +954,7 @@ internal ref struct MockupRenderer
 		var cuts = MockupLayoutStep.Cuts(style);
 		var spacing = texts.LetterSpacing(run);
 		var font = texts.Font(run);
+		var keeps = texts.KeepsSpaces(run);
 		var fragments = new List<MockupFragment>();
 		var backgrounds = new List<(MockupNode Run, int Depth, double Left, double Right)>();
 		foreach (var line in texts.Lines(run, width))
@@ -989,19 +991,36 @@ internal ref struct MockupRenderer
 				}
 
 				var segment = fragment.Segment;
-				_svg.StartElement("tspan");
-				_svg.WriteAttribute("x", left + fragment.X);
-				WriteFont(segment.Font, segment.Style, (font, style));
-				if (spacing == 0)
+				if (!keeps)
 				{
-					_svg.WriteText(text.Slice(fragment.Start, length));
-				}
-				else
-				{
-					WriteSpaced(text.Slice(fragment.Start, length), spacing);
+					WritePart(text.Slice(fragment.Start, length), left + fragment.X, segment, (font, style), spacing);
+					continue;
 				}
 
-				_svg.EndElement();
+				// A viewer drops the spaces at a text's start and collapses a run of them, so each part between two spaces or more has its own x.
+				var stop = fragment.Start + length;
+				var at = fragment.Start;
+				while (true)
+				{
+					while (at < stop && text[at] == ' ')
+					{
+						at++;
+					}
+
+					if (at == stop)
+					{
+						break;
+					}
+
+					var partEnd = at;
+					while (partEnd < stop && (text[partEnd] != ' ' || (partEnd + 1 < stop && text[partEnd + 1] != ' ')))
+					{
+						partEnd++;
+					}
+
+					WritePart(text[at..partEnd], left + texts.Width(run, line.Start, at), segment, (font, style), spacing);
+					at = partEnd;
+				}
 			}
 
 			if (kept >= 0)
@@ -1014,6 +1033,24 @@ internal ref struct MockupRenderer
 
 			_svg.EndElement();
 		}
+	}
+
+	/// <summary>A part of a line of runs at its own <paramref name="x"/>, with what of its segment's font differs from the text's.</summary>
+	private readonly void WritePart(ReadOnlySpan<char> part, double x, MockupSegment segment, (FontSpec Font, MockupStyle Style) outer, double spacing)
+	{
+		_svg.StartElement("tspan");
+		_svg.WriteAttribute("x", x);
+		WriteFont(segment.Font, segment.Style, outer);
+		if (spacing == 0)
+		{
+			_svg.WriteText(part);
+		}
+		else
+		{
+			WriteSpaced(part, spacing);
+		}
+
+		_svg.EndElement();
 	}
 
 	/// <summary>

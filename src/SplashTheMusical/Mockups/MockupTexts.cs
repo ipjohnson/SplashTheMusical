@@ -38,14 +38,16 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 
 	private readonly List<Entry> _entries = [];
 
-	/// <summary>Adds a text in a style's font, with its runs of white space as one space each, and gives its index.</summary>
+	/// <summary>Adds a text in a style's font, with its runs of white space as one space each unless the style keeps them, and gives its index.</summary>
 	public int Add(string text, MockupStyle style) => Add([new MockupPiece(text, style, null)], style);
 
 	/// <summary>
 	/// Adds a text of pieces in their own styles, which is one text in <paramref name="style"/>, the element's, and gives
 	/// its index. A run of white space is one space across pieces too, and the text has none at either end. A break is a
 	/// <c>\n</c> in the text, in no segment, with no space on either side. A break at the end ends the last line and
-	/// starts none, as a <c>br</c> does in CSS.
+	/// starts none, as a <c>br</c> does in CSS. A style that keeps spaces, <c>white-space: pre</c>, keeps each space
+	/// and each line break of the pieces. Such a line break is a break inside its piece's segment. A tab is spaces to
+	/// the next column of 8, which is CSS's <c>tab-size</c> in a monospaced font.
 	/// </summary>
 	public int Add(List<MockupPiece> pieces, MockupStyle style)
 	{
@@ -53,12 +55,17 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 		var (strutAbove, strutBelow) = InlineBox(font, LineHeightOf(style, font));
 		var text = new System.Text.StringBuilder();
 		var segments = new List<MockupSegment>();
+		var keeps = style.KeepsSpaces;
 		var space = true;
 		foreach (var piece in pieces)
 		{
 			if (piece.Break)
 			{
-				TrimSpace(text, segments);
+				if (!keeps)
+				{
+					TrimSpace(text, segments);
+				}
+
 				text.Append('\n');
 				space = true;
 				continue;
@@ -67,7 +74,11 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 			var start = text.Length;
 			foreach (var c in piece.Text)
 			{
-				if (char.IsWhiteSpace(c))
+				if (keeps)
+				{
+					Keep(text, c);
+				}
+				else if (char.IsWhiteSpace(c))
 				{
 					if (!space)
 					{
@@ -104,14 +115,38 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 			segments.Add(new MockupSegment(start, text.Length - start, piece.Style, FontOf(piece.Style), piece.Owner, above, below));
 		}
 
-		TrimSpace(text, segments);
+		if (!keeps)
+		{
+			TrimSpace(text, segments);
+		}
+
 		if (text.Length > 0 && text[^1] == '\n')
 		{
 			text.Length--;
+			Shorten(segments, text.Length);
 		}
 
-		_entries.Add(new Entry(style.Uppercase ? text.ToString().ToUpperInvariant() : text.ToString(), [.. segments], font, LineHeightOf(style, font), strutAbove, style.NoWrap, style.LetterSpacing));
+		_entries.Add(new Entry(style.Uppercase ? text.ToString().ToUpperInvariant() : text.ToString(), [.. segments], font, LineHeightOf(style, font), strutAbove, style.NoWrap, keeps, style.LetterSpacing));
 		return _entries.Count - 1;
+	}
+
+	/// <summary>Adds a character of a text that keeps its spaces: a tab as spaces to the next column of 8, and no carriage return.</summary>
+	private static void Keep(System.Text.StringBuilder text, char c)
+	{
+		if (c == '\t')
+		{
+			var column = 0;
+			while (column < text.Length && text[text.Length - 1 - column] != '\n')
+			{
+				column++;
+			}
+
+			text.Append(' ', 8 - (column % 8));
+		}
+		else if (c != '\r')
+		{
+			text.Append(c);
+		}
 	}
 
 	/// <summary>Takes a space off the end of the text and of its last segment, which holds it.</summary>
@@ -123,14 +158,25 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 		}
 
 		text.Length--;
+		Shorten(segments, text.Length);
+	}
+
+	/// <summary>Ends the last segment at <paramref name="end"/>, the text's new end, when it reached past it.</summary>
+	private static void Shorten(List<MockupSegment> segments, int end)
+	{
+		if (segments.Count == 0 || segments[^1].End <= end)
+		{
+			return;
+		}
+
 		var last = segments[^1];
-		if (last.Length == 1)
+		if (last.Start >= end)
 		{
 			segments.RemoveAt(segments.Count - 1);
 		}
 		else
 		{
-			segments[^1] = last with { Length = last.Length - 1 };
+			segments[^1] = last with { Length = end - last.Start };
 		}
 	}
 
@@ -150,13 +196,19 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 
 	public IReadOnlyList<MockupSegment> Segments(int index) => _entries[index].Segments;
 
-	/// <summary>Whether the text is of more than one style or has a break, so it is drawn a part at a time.</summary>
+	/// <summary>
+	/// Whether the text is of more than one style, has a break or keeps its spaces, so it is drawn a part at a time and
+	/// a viewer collapses none of its spaces.
+	/// </summary>
 	public bool HasRuns(int index)
 	{
 		var entry = _entries[index];
 		var segments = entry.Segments;
-		return segments.Length > 1 || (segments.Length == 1 && segments[0].Owner is not null) || entry.Text.Contains('\n');
+		return segments.Length > 1 || (segments.Length == 1 && segments[0].Owner is not null) || entry.KeepsSpaces || entry.Text.Contains('\n');
 	}
+
+	/// <summary>Whether the text keeps its spaces, as <c>white-space: pre</c> does.</summary>
+	public bool KeepsSpaces(int index) => _entries[index].KeepsSpaces;
 
 	/// <summary>
 	/// Where a line's glyphs stand in its height, as Chromium places them: the font's ascent and descent are whole
@@ -473,7 +525,7 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 
 	private static double Whole(double value) => Math.Round(value, MidpointRounding.AwayFromZero);
 
-	private sealed class Entry(string text, MockupSegment[] segments, FontSpec font, double lineHeight, double strutAbove, bool noWrap, double letterSpacing)
+	private sealed class Entry(string text, MockupSegment[] segments, FontSpec font, double lineHeight, double strutAbove, bool noWrap, bool keepsSpaces, double letterSpacing)
 	{
 		public string Text { get; } = text;
 
@@ -487,6 +539,8 @@ internal sealed class MockupTexts(ITextMeasurer measurer) : IPwtContent
 		public double StrutAbove { get; } = strutAbove;
 
 		public bool NoWrap { get; } = noWrap;
+
+		public bool KeepsSpaces { get; } = keepsSpaces;
 
 		public double LetterSpacing { get; } = letterSpacing;
 

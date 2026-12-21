@@ -204,6 +204,9 @@ internal sealed class MockupStyle
 
 	public bool NoWrap { get; set; }
 
+	/// <summary>Whether a text keeps its spaces, tabs and line breaks, as <c>white-space: pre</c> does, which sets <see cref="NoWrap"/> too.</summary>
+	public bool KeepsSpaces { get; set; }
+
 	public bool Uppercase { get; set; }
 
 	public MockupDecoration Decoration { get; set; }
@@ -236,6 +239,7 @@ internal sealed class MockupStyle
 		LineHeightIsFactor = LineHeightIsFactor,
 		TextAlign = TextAlign,
 		NoWrap = NoWrap,
+		KeepsSpaces = KeepsSpaces,
 		Uppercase = Uppercase,
 		Decoration = Decoration,
 		LetterSpacing = LetterSpacing,
