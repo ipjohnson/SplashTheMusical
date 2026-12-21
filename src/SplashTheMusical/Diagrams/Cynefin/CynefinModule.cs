@@ -36,6 +36,10 @@ public sealed class CynefinModule : DiagramModule<CynefinDocument, CynefinLayout
 		text.StartsWith("cynefin-beta", StringComparison.Ordinal)
 		&& (text.Length == "cynefin-beta".Length || text["cynefin-beta".Length] == ':' || Parsing.PreambleParser.IsSpace(text["cynefin-beta".Length]));
 
+	protected override CynefinDocument? AsDocument(MermaidDocument document) => document as CynefinDocument;
+
+	protected override CynefinLayout? AsLayout(DiagramLayout layout) => layout as CynefinLayout;
+
 	public override CynefinDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

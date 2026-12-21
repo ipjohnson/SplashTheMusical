@@ -42,6 +42,10 @@ public sealed class AgentflowModule : DiagramModule<AgentflowDocument, Agentflow
 		text.StartsWith("agentflow-beta", StringComparison.Ordinal)
 		&& (text.Length == "agentflow-beta".Length || !FlowchartText.IsWordChar(text["agentflow-beta".Length]));
 
+	protected override AgentflowDocument? AsDocument(MermaidDocument document) => document as AgentflowDocument;
+
+	protected override AgentflowLayout? AsLayout(DiagramLayout layout) => layout as AgentflowLayout;
+
 	public override AgentflowDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

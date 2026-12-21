@@ -36,6 +36,10 @@ public sealed class EventModelingModule : DiagramModule<EventModelingDocument, E
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("eventmodeling", StringComparison.Ordinal);
 
+	protected override EventModelingDocument? AsDocument(MermaidDocument document) => document as EventModelingDocument;
+
+	protected override EventModelingLayout? AsLayout(DiagramLayout layout) => layout as EventModelingLayout;
+
 	public override EventModelingDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

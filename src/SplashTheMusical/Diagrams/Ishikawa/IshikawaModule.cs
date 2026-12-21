@@ -35,6 +35,10 @@ public sealed class IshikawaModule : DiagramModule<IshikawaDocument, IshikawaLay
 
 	public override bool Detect(ReadOnlySpan<char> text) => IshikawaLexer.KeywordLength(text) > 0;
 
+	protected override IshikawaDocument? AsDocument(MermaidDocument document) => document as IshikawaDocument;
+
+	protected override IshikawaLayout? AsLayout(DiagramLayout layout) => layout as IshikawaLayout;
+
 	public override IshikawaDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

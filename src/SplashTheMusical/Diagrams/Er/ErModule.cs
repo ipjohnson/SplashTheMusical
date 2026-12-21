@@ -50,6 +50,10 @@ public sealed class ErModule : DiagramModule<ErDocument, ErLayout>
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("erDiagram", StringComparison.Ordinal);
 
+	protected override ErDocument? AsDocument(MermaidDocument document) => document as ErDocument;
+
+	protected override ErLayout? AsLayout(DiagramLayout layout) => layout as ErLayout;
+
 	public override ErDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

@@ -50,6 +50,10 @@ public sealed class QuadrantModule : DiagramModule<QuadrantDocument, QuadrantLay
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("quadrantChart", StringComparison.Ordinal);
 
+	protected override QuadrantDocument? AsDocument(MermaidDocument document) => document as QuadrantDocument;
+
+	protected override QuadrantLayout? AsLayout(DiagramLayout layout) => layout as QuadrantLayout;
+
 	public override QuadrantDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

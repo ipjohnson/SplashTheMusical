@@ -61,7 +61,7 @@ internal sealed class AttributeStyles
 	private readonly string?[] _values = new string?[PropertyCount];
 	private readonly string?[] _outputs = new string?[PropertyCount];
 	private readonly Dictionary<string, string> _strings = new(StringComparer.Ordinal);
-	private readonly Dictionary<double, string> _numbers = [];
+	private readonly Dictionary<NumberKey, string> _numbers = [];
 	private readonly Dictionary<string, Paint> _paints = new(StringComparer.Ordinal);
 	private readonly Dictionary<(string Value, string Suffix, string? After), string> _references = [];
 	private readonly Dictionary<(string Value, double FontSize), (double[]? Dashes, string? Raw)> _dashes = [];
@@ -488,14 +488,20 @@ internal sealed class AttributeStyles
 	/// <summary><see cref="CssText.Number"/>, kept for the next element that writes the same number.</summary>
 	private string Number(double value)
 	{
-		if (!_numbers.TryGetValue(value, out var text))
+		if (!_numbers.TryGetValue(new NumberKey(value), out var text))
 		{
 			text = CssText.Number(value);
-			_numbers[value] = text;
+			_numbers[new NumberKey(value)] = text;
 		}
 
 		return text;
 	}
+
+	/// <summary>
+	/// A number as a key of <see cref="_numbers"/>. It compares with <see cref="double.Equals(double)"/>, where NaN equals
+	/// NaN and 0 equals -0, as a dictionary of doubles does in .NET and not in every target.
+	/// </summary>
+	private readonly record struct NumberKey(double Value);
 
 	/// <summary><see cref="Paint.Parse"/>, kept for the next element with the same value when it does not name the current colour.</summary>
 	private Paint ParsePaint(string value, Rgba color)

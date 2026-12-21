@@ -53,6 +53,10 @@ public sealed class VennModule : DiagramModule<VennDocument, VennLayout>
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("venn-beta", StringComparison.Ordinal);
 
+	protected override VennDocument? AsDocument(MermaidDocument document) => document as VennDocument;
+
+	protected override VennLayout? AsLayout(DiagramLayout layout) => layout as VennLayout;
+
 	public override VennDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

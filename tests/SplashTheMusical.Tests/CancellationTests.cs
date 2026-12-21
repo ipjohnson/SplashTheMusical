@@ -404,6 +404,10 @@ public partial class CancellationTests
 
 		public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("recorded", StringComparison.Ordinal);
 
+		protected override RecordedDocument? AsDocument(MermaidDocument document) => document as RecordedDocument;
+
+		protected override DiagramLayout? AsLayout(DiagramLayout layout) => layout;
+
 		public override RecordedDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 		{
 			ParseToken = context.CancellationToken;

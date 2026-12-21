@@ -1,3 +1,4 @@
+using System.Text;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Icons;
@@ -76,6 +77,18 @@ public class StyleCacheTests
 
 		cache.Asked.Should().Be(asked);
 		svg.Should().Be(expected);
+	}
+
+	[VerifyTest]
+	public void StylesKeepTheFirstLayoutValueAndRefuseOneOfAnotherClass()
+	{
+		var styles = new Mermaid(styleCache: new MermaidStyleCache()).ResolveStyles("pie");
+
+		var kept = styles.LayoutValue("first", static s => new StringBuilder(s), static value => value as StringBuilder);
+
+		styles.LayoutValue("second", static s => new StringBuilder(s), static value => value as StringBuilder).Should().BeSameAs(kept);
+		kept.ToString().Should().Be("first");
+		Throws<InvalidOperationException>(() => styles.LayoutValue(0, static _ => new int[1], static value => value as int[]));
 	}
 
 	[VerifyTest]

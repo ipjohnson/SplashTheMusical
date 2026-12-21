@@ -59,6 +59,10 @@ public sealed class C4Module : DiagramModule<C4Document, C4Layout>
 		return false;
 	}
 
+	protected override C4Document? AsDocument(MermaidDocument document) => document as C4Document;
+
+	protected override C4Layout? AsLayout(DiagramLayout layout) => layout as C4Layout;
+
 	public override C4Document? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

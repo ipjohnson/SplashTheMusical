@@ -73,6 +73,10 @@ public sealed class RailroadModule : DiagramModule<RailroadDocument, RailroadLay
 	public override bool Detect(ReadOnlySpan<char> text) =>
 		text.TrimStart().StartsWith(RailroadLexer.Header(_notation), StringComparison.OrdinalIgnoreCase);
 
+	protected override RailroadDocument? AsDocument(MermaidDocument document) => document as RailroadDocument;
+
+	protected override RailroadLayout? AsLayout(DiagramLayout layout) => layout as RailroadLayout;
+
 	public override RailroadDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

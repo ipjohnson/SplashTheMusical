@@ -64,6 +64,8 @@ public class PieRenderTests
 		layout.Legend.Select(e => e.Text).Should().Equal(["Big", "Tiny"]);
 		layout.Legend[0].Transform.Should().Be("translate(216,-22)");
 		layout.Legend[1].Transform.Should().Be("translate(216,0)");
+		layout.Legend[0].Slice.Should().Be(0);
+		layout.Legend[1].Slice.Should().BeNull();
 	}
 
 	[VerifyTest]

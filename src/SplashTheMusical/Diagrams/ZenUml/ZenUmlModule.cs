@@ -35,6 +35,10 @@ public sealed class ZenUmlModule : DiagramModule<ZenUmlDocument, ZenUmlLayout>
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("zenuml", StringComparison.Ordinal);
 
+	protected override ZenUmlDocument? AsDocument(MermaidDocument document) => document as ZenUmlDocument;
+
+	protected override ZenUmlLayout? AsLayout(DiagramLayout layout) => layout as ZenUmlLayout;
+
 	public override ZenUmlDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

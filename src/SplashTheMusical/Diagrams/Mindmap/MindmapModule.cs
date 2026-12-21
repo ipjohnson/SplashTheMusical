@@ -42,6 +42,10 @@ public sealed class MindmapModule : DiagramModule<MindmapDocument, MindmapLayout
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("mindmap", StringComparison.Ordinal);
 
+	protected override MindmapDocument? AsDocument(MermaidDocument document) => document as MindmapDocument;
+
+	protected override MindmapLayout? AsLayout(DiagramLayout layout) => layout as MindmapLayout;
+
 	public override MindmapDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

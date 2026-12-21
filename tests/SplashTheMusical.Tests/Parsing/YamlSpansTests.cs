@@ -33,6 +33,30 @@ public class YamlSpansTests
 	}
 
 	[VerifyTest]
+	public void KeepsTheSpansOfEachOfTwoEqualCollections()
+	{
+		var spans = new YamlSpans();
+		var root = YamlReader.Read("a: [1, 2]\nb:   [1,   2]\n", [], spans: spans)!;
+		var (a, b) = (root["a"]!, root["b"]!);
+
+		a.Equals(b).Should().BeTrue();
+		spans.Item(a, 1).Should().Be(new YamlSpan(1, 8, 1));
+		spans.Item(b, 1).Should().Be(new YamlSpan(2, 12, 1));
+	}
+
+	[VerifyTest]
+	public void GivesTheEmptySpanForACollectionItDidNotRead()
+	{
+		var spans = new YamlSpans();
+		YamlReader.Read("a: [1, 2]\n", [], spans: spans);
+		var equal = YamlReader.Read("[1, 2]\n", [])!;
+
+		spans.Item(equal, 0).Should().Be(default(YamlSpan));
+		spans.Key(equal, 0).Should().Be(default(YamlSpan));
+		spans.Value(equal, 0).Should().Be(default(YamlSpan));
+	}
+
+	[VerifyTest]
 	public void ShiftsTheColumnsOfUnindentedYaml()
 	{
 		var spans = new YamlSpans(columnShift: 2);

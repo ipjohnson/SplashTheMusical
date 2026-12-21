@@ -21,6 +21,12 @@ internal sealed record AnimationPlan(
 internal sealed record SweepBar(double X, double Y, double Width, double Height, double Start, double End, bool Grows, string? Fill);
 
 /// <summary>
+/// A bar's start or end as an element of a set. It compares with <see cref="double.Equals(double)"/>, where NaN equals
+/// NaN and 0 equals -0, as a set of doubles does in .NET and not in every target.
+/// </summary>
+internal readonly record struct SweepDate(double Value);
+
+/// <summary>
 /// A gantt chart as its layout draws it: where a time is along the axis, how far the playhead runs down, and each
 /// task's bar by its element's id.
 /// </summary>
@@ -147,15 +153,15 @@ internal static class AnimationSweeps
 		}
 
 		var dates = new List<double>();
-		var seen = new HashSet<double>();
+		var seen = new HashSet<SweepDate>();
 		foreach (var bar in bars)
 		{
-			if (seen.Add(bar.Start))
+			if (seen.Add(new SweepDate(bar.Start)))
 			{
 				dates.Add(bar.Start);
 			}
 
-			if (seen.Add(bar.End))
+			if (seen.Add(new SweepDate(bar.End)))
 			{
 				dates.Add(bar.End);
 			}

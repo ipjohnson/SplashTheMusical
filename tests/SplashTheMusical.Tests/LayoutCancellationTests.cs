@@ -359,6 +359,10 @@ public class LayoutCancellationTests
 
 		public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("slow", StringComparison.Ordinal);
 
+		protected override SlowDocument? AsDocument(MermaidDocument document) => document as SlowDocument;
+
+		protected override DiagramLayout? AsLayout(DiagramLayout layout) => layout;
+
 		public override SlowDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 		{
 			clock.Now += each.Ticks;
