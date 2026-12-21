@@ -58,6 +58,12 @@ List<String> _cameraCase(List<String> segments) {
       case 'clamp':
         c = c.clamp(diagram, viewport, limits);
         outputs.add(_camera(c));
+      case 'hold':
+        c = c.holding(ViewerPoint(_d(t[1]), _d(t[2])), ViewerPoint(_d(t[3]), _d(t[4])));
+        outputs.add(_camera(c));
+      case 'reveal':
+        c = c.reveal(ViewerRect(_d(t[1]), _d(t[2]), _d(t[3]), _d(t[4])), viewport, _d(t[5]), limits);
+        outputs.add(_camera(c));
       case 'screen':
         outputs.add(_point(c.toScreen(_d(t[1]), _d(t[2]))));
       case 'point':
@@ -142,6 +148,77 @@ List<String> _hitsCase(List<String> segments) {
   return outputs;
 }
 
+List<String> _collapseCase(List<String> head, List<String> segments) {
+  final groups = <CollapseGroup>[];
+  for (final each in head[1].split(',')) {
+    final colon = each.indexOf(':');
+    final parent = each.substring(colon + 1);
+    groups.add(CollapseGroup(each.substring(0, colon), parent == '-' ? null : parent));
+  }
+  var state = CollapseState(groups, <String>[]);
+  final outputs = <String>[];
+  for (final segment in segments.skip(1)) {
+    final t = segment.split(' ');
+    switch (t[0]) {
+      case 'closed':
+        state = CollapseState(groups, t[1].split(','));
+      case 'open':
+        state = state.open(t[1]);
+      case 'close':
+        state = state.close(t[1]);
+      case 'toggle':
+        state = state.toggle(t[1]);
+      case 'openall':
+        state = state.openAll();
+      case 'closeall':
+        state = state.closeAll();
+      case 'shown':
+        outputs.add(_flag(state.isShown(t[1])));
+        continue;
+      case 'hidden':
+        outputs.add(state.hiddenBy(t[1]) ?? '-');
+        continue;
+      default:
+        throw FormatException('A collapse case has no segment ${t[0]}.');
+    }
+    outputs.add(state.closed.isEmpty ? '-' : state.closed.join(','));
+  }
+  return outputs;
+}
+
+const _motions = {
+  CollapseMotionKind.Move: 'move',
+  CollapseMotionKind.Grow: 'grow',
+  CollapseMotionKind.Appear: 'appear',
+  CollapseMotionKind.Leave: 'leave',
+  CollapseMotionKind.Shrink: 'shrink',
+};
+
+List<String> _motionCase(List<String> head, List<String> segments) {
+  final before = <CollapsePart>[];
+  final after = <CollapsePart>[];
+  final outputs = <String>[];
+  for (final segment in segments.skip(1)) {
+    final t = segment.split(' ');
+    switch (t[0]) {
+      case 'before' || 'after':
+        final title = t.length > 7 ? ViewerPoint(_d(t[7]), _d(t[8])) : null;
+        (t[0] == 'before' ? before : after).add(CollapsePart(t[1], t[2] == 'g', ViewerRect(_d(t[3]), _d(t[4]), _d(t[5]), _d(t[6])), title));
+      case 'plan':
+        final plan = CollapseTransition.plan(before, after, head[1] == '-' ? null : head[1]);
+        final opened = plan.opened;
+        final parts = <String>['${_point(plan.heldFrom)} ${_point(plan.heldTo)}', opened == null ? '-' : _rect(opened)];
+        for (final m in plan.motions) {
+          parts.add('${_motions[m.kind]} ${m.id} ${_rect(m.from)} ${_rect(m.to)} ${_n(m.begin)} ${_n(m.end)}');
+        }
+        outputs.add(parts.join(', '));
+      default:
+        throw FormatException('A motion case has no segment ${t[0]}.');
+    }
+  }
+  return outputs;
+}
+
 void main(List<String> arguments) {
   final output = StringBuffer();
   for (final line in File(arguments[0]).readAsLinesSync()) {
@@ -154,7 +231,9 @@ void main(List<String> arguments) {
       'camera' => _cameraCase(segments),
       'player' => _playerCase(head, segments),
       'hits' => _hitsCase(segments),
-      _ => throw FormatException('A case is camera, player or hits, and this one is ${head[0]}.'),
+      'collapse' => _collapseCase(head, segments),
+      'motion' => _motionCase(head, segments),
+      _ => throw FormatException('A case is camera, player, hits, collapse or motion, and this one is ${head[0]}.'),
     };
     output.writeln('${segments[0]} | ${outputs.join(' | ')}');
   }
