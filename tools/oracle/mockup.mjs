@@ -6,8 +6,9 @@
 // <pages> holds <case>.html, and <case>.svg, STM's drawing, when screenshots are wanted. For each page it writes
 // <corpus>/<case>.chromium.txt: a line for each element in document order with its path, its tag and its border box,
 // and a line `#text` for each line box of a text. A run of a line is listed as an element, with the box of its parts,
-// and a br is not listed. An element with display: none is `none`, and nothing under it is listed. Nothing inside an
-// input, a select, a textarea, an img or an icon is listed either. It also writes
+// and a br is not listed. A line break that white-space: pre keeps has a box of no width, which is not listed. An
+// element with display: none is `none`, and nothing under it is listed. Nothing inside an input, a select, a textarea,
+// an img or an icon is listed either. It also writes
 // <corpus>/<case>.chromium.png, Chromium's picture of the page at one pixel per CSS pixel, which MockupPictureTests
 // scores STM's raster against. With <screenshots> it writes <case>.png there, Chromium's picture on the left and STM's
 // SVG drawn in Chromium on the right.
@@ -71,7 +72,7 @@ function boxes() {
 			if (!node || node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue
 			const range = document.createRange()
 			range.selectNodeContents(node)
-			for (const rect of range.getClientRects()) line(path, '#text', rect)
+			for (const rect of range.getClientRects()) if (rect.width > 0) line(path, '#text', rect)
 		}
 		let index = 0
 		for (const child of children) {

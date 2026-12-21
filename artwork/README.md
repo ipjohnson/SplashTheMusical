@@ -2,7 +2,7 @@
 
 Generated with the built-in image generation tool. All six original PNG concepts are preserved here, with their exact prompts below.
 
-The **classic poster** is used in the root README. The **purple NuGet icon** is the packages' icon. The packages carry `06-nuget-purple-256.png`, the same picture at 256 by 256 pixels, because nuget.org shows an icon at 128 by 128 pixels and the full-size PNG made up most of each package.
+The **classic poster** is used in the root README as `01-poster-classic-480.png`, a 480 by 480 pixel copy. The README links it by its absolute raw.githubusercontent.com URL in Markdown, because nuget.org shows the packed README and renders neither an HTML `<img>` nor a relative image path. The **purple NuGet icon** is the packages' icon. The packages carry `06-nuget-purple-256.png`, the same picture at 256 by 256 pixels, because nuget.org shows an icon at 128 by 128 pixels and the full-size PNG made up most of each package.
 
 Select any preview to open the full-size PNG.
 

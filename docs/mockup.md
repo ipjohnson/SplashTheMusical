@@ -16,9 +16,9 @@ of rows, a set that is one record with `$set.field`, `each`, `if`, `$field`, a s
 built yet is a problem with the code `NotBuilt`, so a source never draws without it. Of what decision 26 added, the familiar
 CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids. The
 [approximated properties](#approximated-properties) are built too, with `transform`'s `translate()` and a shadow's
-spread. Runs of text inside a line and `code` are built too, with `code` measured in Liberation Mono, the font STM
-measures `monospace` with. The attribute output names one family on every text, so it draws a code run in that family
-at the place measured in Liberation Mono, with a gap after it, until ipjohnson/SplashTheMusical#957 gives it a
+spread. Runs of text inside a line, `code` and `pre` are built too, with `code` and `pre` measured in Liberation Mono,
+the font STM measures `monospace` with. The attribute output names one family on every text, so it draws a code run
+or a pre in that family at the places measured in Liberation Mono, until ipjohnson/SplashTheMusical#957 gives it a
 monospaced family. The
 warnings and limits of [Problems](#problems) are built. `stm render` reads a file named `.mockup`. `Mermaid.Write`
 writes a mockup back in [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints.
@@ -352,6 +352,7 @@ HTML's semantic tags are tags here because an agent writes them by habit, as dec
 |---|---|---|
 | `div` | A box. It holds text or children | Nothing of its own |
 | `p`, `h1` to `h6` | A box that holds text, as runs or as one scalar | The text, wrapped to the box's width. A heading is bold, at 28, 22, 17, 15, 14 and 12 px from `h1` to `h6` |
+| `pre` | A box that holds text or children, as `div`. Its text is written as a `\|` block scalar | Its text in `--mono` with `white-space: pre`: each line where it is written, with its spaces kept, and no line wrapped. A `code` under it inherits both |
 | `header`, `nav`, `main`, `section`, `aside`, `footer`, `article` | A box, as `div` | Nothing of its own |
 | `label`, `span`, `a`, `strong`, `b`, `em`, `i`, `u`, `s`, `mark`, `small`, `code`, `kbd` | A box that holds text or children, as `div`. Inside a line of runs, a run and not a box | Its text in HTML's default style: bold for `strong` and `b`, italic for `em` and `i`, underlined for `u`, struck through for `s`, black on yellow for `mark`, 12 px for `small`, `--mono` for `code` and `kbd`, and underlined in `--accent` for `a` |
 | `blockquote`, `figure` | A box, as `div` | Nothing of its own, with HTML's margin of `1em 40px` |
@@ -491,6 +492,34 @@ the most that the element's own font and each run on the line, with the runs aro
 baseline, each with its own `line-height`. Chromium's page writes the runs as inline elements in a block of their own
 inside the element, which is the line's anonymous flex item.
 
+### Kept spaces
+
+`white-space: pre`, which a `pre` has, keeps a text's spaces and line breaks, and wraps no line. A `|` block scalar
+gives a text its lines as written, with the indentation past the block's first line kept:
+
+```yaml
+- pre: |
+    def deploy(plan):
+        if plan.ready:
+            ship(plan)   # now
+
+        return plan
+```
+
+- **Each line break is a line.** One at the end of the text starts no line, as in CSS, so the line break a `|` block
+  ends with draws nothing. Two in a row make an empty line, as tall as the element's line.
+- **Each space is kept**, at either end of a line too, and takes its width. A tab is spaces up to the next column of 8,
+  which is CSS's `tab-size` in a monospaced font. A carriage return is dropped.
+- **No line wraps.** The text's box is as wide as its widest line, and a line wider than its parent overflows it, as
+  `nowrap` does. An ellipsis cuts a line as it cuts a `nowrap` text.
+- **A text of runs keeps its spaces too.** The element's `white-space` holds for the whole line, as the other text
+  properties do, and a `br` keeps the spaces on either side.
+- **It is drawn without a space in any `text`.** Each part of a line that a run of two spaces or more, or the line's
+  start, comes before is a `tspan` at its own `x`, so no viewer collapses the spaces.
+
+`MockupTexts` keeps the spaces when it adds the text, and a kept line break is a break inside its part's segment.
+Chromium gives each kept line break a box of no width, which the oracle does not list.
+
 ### The canonical form
 
 `Mermaid.Write` and `stm parse` write a mockup as one canonical source, and `MockupWriter` is its code:
@@ -500,7 +529,8 @@ inside the element, which is the line's anonymous flex item.
 - `style` is a `|` block scalar, with `|-` or `|+` where the text ends in no line break or in more than one. A text
   that a block scalar would not give back, such as one whose first line starts with a space, is double-quoted.
 - An element without children is one line: `- hr:`, `- p: Text`, `- icon: search`, or its attributes in the flow
-  style, as `- input: { placeholder: Name }`. An element with children has its attributes on the lines under its key,
+  style, as `- input: { placeholder: Name }`. A text with a line break that is its element's one attribute is a `|`
+  block scalar under its key, as `style` is, so a `pre` is written as its lines. An element with children has its attributes on the lines under its key,
   then `children:`. Its classes are all in the key, and the attributes follow the order of the table of attributes.
 - A text of runs is a list in the block style, one run on each line, with a run written as a text or an element
   without children is.
@@ -555,7 +585,7 @@ alone makes a box a row.
 | Position | `position`, `top`, `right`, `bottom`, `left`, `inset`, `z-index`, `transform` | `position` is `static`, `relative` or `absolute`. An offset is a length or a percentage, and `inset` takes one to four of them for the sides, as `padding` does. `transform` is `none`, or `translate()`, `translateX()` and `translateY()` of lengths and percentages of the box's own size, which move the box where it is drawn and move no other box. Every other transform function is approximated |
 | Clip and hide | `overflow`, `visibility` | `visible` or `hidden` |
 | Paint | `background`, `background-color`, `opacity`, `border` with its sides and its `-width`, `-style` and `-color`, `border-radius` and the four corners' `border-top-left-radius` to `border-bottom-left-radius`, `box-shadow`, `outline` with its `-width`, `-style` and `-color`, `outline-offset` | A colour. A border's style is `solid`, `dashed`, `dotted` or `none`. A radius is a length or a percentage, and `border-radius` takes one to four of them for the corners from the top left, as `padding` takes its sides. A percentage is of the width across and of the height down. A shadow is an x offset, a y offset, an optional spread that grows the outline, and a colour. A blur, `inset` and a second shadow are approximated. An outline is a border's value, drawn outside the border box at `outline-offset` with the box's radii, and it moves no box |
-| Text | `color`, `font-family`, `font-size`, `font-weight`, `font-style`, `line-height`, `text-align`, `white-space`, `text-overflow`, `text-transform`, `text-decoration`, `letter-spacing` | `white-space` is `normal` or `nowrap`. `text-overflow` is `clip` or `ellipsis`. `text-transform` is `none` or `uppercase`. `text-decoration` is `none`, `underline` or `line-through`. `letter-spacing` is `normal` or a length, which may be below 0 |
+| Text | `color`, `font-family`, `font-size`, `font-weight`, `font-style`, `line-height`, `text-align`, `white-space`, `text-overflow`, `text-transform`, `text-decoration`, `letter-spacing` | `white-space` is `normal`, `nowrap` or `pre`, as [Kept spaces](#kept-spaces) gives. `text-overflow` is `clip` or `ellipsis`. `text-transform` is `none` or `uppercase`. `text-decoration` is `none`, `underline` or `line-through`. `letter-spacing` is `normal` or a length, which may be below 0 |
 | List | `list-style`, `list-style-type` | `disc`, the default of a `ul`, `decimal`, the default of an `ol`, or `none`. It is read on the `li` and inherits from its list, as CSS's does |
 | Table | `table-layout`, `vertical-align` | `auto` or `fixed`, and `top`, `middle` or `bottom` on a cell |
 
@@ -574,7 +604,7 @@ alone makes a box a row.
   outline under the box. A blur is dropped with a warning, as [Approximated properties](#approximated-properties)
   lists.
 - **An ellipsis needs three properties** on the element that holds the text: `text-overflow: ellipsis`,
-  `overflow: hidden` and `white-space: nowrap`. The text is then at most as wide as the element's content box, and an
+  `overflow: hidden` and `white-space: nowrap` or `pre`. The text is then at most as wide as the element's content box, and an
   ellipsis ends it there. A browser draws no ellipsis on the text of a flex container, so the corpus's page wraps such
   a text in a block, which cuts it as STM does. An element as wide as its text, such as one in a column with
   `align-items: center` and no `width`, cuts nothing.

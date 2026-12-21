@@ -39,7 +39,7 @@ internal static class MockupReference
 		Colour    Text is var(--text) on the canvas's var(--bg). a is var(--accent) and underlined, .muted var(--muted).
 		Wrapping  A box in a column is stretched across it, and a text wraps at its box's width. An item of a row is as
 		          wide as its content, and shrinks to its longest word before the row overflows. white-space: nowrap
-		          keeps a text on one line, as a button's is in wireframe and clean.
+		          keeps a text on one line, as a button's is in wireframe and clean, and white-space: pre keeps its spaces.
 		Ellipsis  Needs text-overflow: ellipsis, overflow: hidden and white-space: nowrap, all on the element that holds
 		          the text, and a box narrower than the text: a width, a max-width, flex: 1 in a row, or a column.
 		Controls  input and select are 200 x 32px, textarea 300 x 80px, a checkbox or a radio 16 x 16px, and img

@@ -33,7 +33,7 @@ internal static class MockupWriter
 		if (document.StyleText.Length > 0)
 		{
 			output.Append("style:");
-			WriteBlockText(output, document.StyleText);
+			WriteBlockText(output, document.StyleText, Indent);
 		}
 
 		if (document.Preset != MockupPresets.Default)
@@ -160,8 +160,8 @@ internal static class MockupWriter
 	}
 
 	/// <summary>
-	/// An element as an entry of a list at <paramref name="indent"/>: its key alone, its key and its text, its key and its
-	/// attributes in the flow style, or, when it has children, its key with its attributes and children on the lines below.
+	/// An element as an entry of a list at <paramref name="indent"/>: its key alone, its key and its text, which is a block
+	/// scalar when it has a line break, its key and its attributes in the flow style, or, when it has children, its key with its attributes and children on the lines below.
 	/// </summary>
 	private static void WriteElement(StringBuilder output, MockupElement element, MockupDocument document, string indent)
 	{
@@ -181,6 +181,10 @@ internal static class MockupWriter
 			if (attributes == 0)
 			{
 				output.Append('\n');
+			}
+			else if (attributes == 1 && element.Text is { } lines && lines.Contains('\n'))
+			{
+				WriteBlockText(output, lines, indent + Indent + Indent);
 			}
 			else if (attributes == 1 && (element.Text ?? (element.Tag == "icon" ? element.Name : null)) is { } scalar)
 			{
@@ -493,10 +497,11 @@ internal static class MockupWriter
 	}
 
 	/// <summary>
-	/// A text after <c>key:</c> as a literal block scalar, with the chomping indicator that keeps its line breaks at the
-	/// end, or double-quoted when a block scalar would not read back as the same text.
+	/// A text after <c>key:</c> as a literal block scalar with its lines at <paramref name="indent"/>, with the chomping
+	/// indicator that keeps its line breaks at the end, or double-quoted when a block scalar would not read back as the
+	/// same text.
 	/// </summary>
-	private static void WriteBlockText(StringBuilder output, string text)
+	private static void WriteBlockText(StringBuilder output, string text, string indent)
 	{
 		var end = text.Length;
 		while (end > 0 && text[end - 1] == '\n')
@@ -520,7 +525,7 @@ internal static class MockupWriter
 			var line = body[range];
 			if (line.Length > 0)
 			{
-				output.Append(Indent).Append(line);
+				output.Append(indent).Append(line);
 			}
 
 			output.Append('\n');
