@@ -44,6 +44,7 @@ Build output goes to `.artifacts/`.
 | The mockup diagram type, STM's own, in `src/SplashTheMusical/Mockups` | [docs/mockup.md](docs/mockup.md) |
 | Looks, colour schemes and the attribute output for flutter_svg | [docs/looks-and-svg-writers.md](docs/looks-and-svg-writers.md) |
 | The `animation:` block, layers, manifest and stylesheet animation | [docs/animation.md](docs/animation.md) |
+| The web viewer `<stm-diagram>`, the Flutter viewer `StmDiagram` and their shared kernel `src/SplashTheMusical.Viewer` | [docs/viewers.md](docs/viewers.md) |
 | Buffers, caches, allocations and the benchmark budgets | [docs/render-performance.md](docs/render-performance.md) |
 | The ELK seam `IElkLayoutEngine` and mermaid's ELK glue | [docs/elk-layout.md](docs/elk-layout.md) |
 | STM's own layout engine DeathRattleDazzle, `layout: dread`: what it draws, where each stage comes from and what it does not do | [docs/death-rattle-dazzle-layout.md](docs/death-rattle-dazzle-layout.md) |

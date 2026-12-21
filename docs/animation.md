@@ -35,8 +35,8 @@ of ipjohnson/SplashTheMusical#518, and so do its
 reversing it costs.
 
 An agent or a person writes one Mermaid source with an `animation:` block. A browser plays it as SVG with CSS
-animation. AgentDriver plays it in Flutter, where `flutter_svg` draws no CSS and no animation. mermaid.js draws the same
-source as the finished, still diagram.
+animation. STM's Flutter viewer plays it in Flutter, where `flutter_svg` draws no CSS and no animation, and AgentDriver
+uses that viewer. mermaid.js draws the same source as the finished, still diagram.
 
 AgentDriver's first use is a request-flow diagram in a chat, which the person starts, pauses and steps through with a
 caption for each step. So steps are part of the model, and every output can be paused, sought and stepped by its host.
@@ -69,8 +69,8 @@ caption for each step. So steps are part of the model, and every output can be p
 - The stylesheet output plays the animation with scoped CSS, and carries its steps in the SVG, so a browser host needs
   no second document.
 - The attribute output gives a Flutter host a base SVG, layers of the animated elements and a JSON manifest with the
-  steps. AgentDriver's Dart player animates them through a controller the host drives. A host without the player
-  draws the final state.
+  steps. The Dart player of STM's Flutter viewer animates them through a controller the host drives. A host without
+  the player draws the final state.
 - A mistake in the block is a typed problem with its code, its place in the frontmatter and a suggestion. It drops
   only the part it is in.
 - mermaid.js, GitHub and every other Mermaid renderer ignore the block and draw the final state.
@@ -93,7 +93,7 @@ caption for each step. So steps are part of the model, and every output can be p
 | Which properties can be animated | Only those CSS and a Flutter `CustomPainter` both draw the same way |
 | How the browser plays it | Scoped `@keyframes` in the stylesheet output, with the steps in a `metadata` element |
 | How Flutter plays it | Static SVG layers and a JSON manifest, played by a Dart player through a controller the host drives |
-| Where the Dart player lives | In AgentDriver. STM gives it the layers, the manifest, `FrameAt` and `FrameAtStep`, and holds no Flutter code |
+| Where the Dart player lives | In STM, in the Flutter viewer's pub package `splash_the_musical_viewer`, which [viewers.md](viewers.md) describes. AgentDriver builds its control bars against its controller |
 | How problems are reported | `DiagramAnimation.Problems` on the parsed document, each typed, and a copy in `RenderOptions.Diagnostics` |
 | What holds the two players to each other | `FrameAt(t)`, STM's still frame of the diagram at time `t`, and `FrameAtStep(n)` |
 | What mermaid.js draws | The final state |
@@ -1988,9 +1988,11 @@ the final state.
 
 ### The Dart player
 
-The player is AgentDriver's, not a package of this repository. This section records the player the manifest is
-designed for. It draws the diagram and nothing else. The buttons and the caption are the host's, in the host's own
-look.
+The player is STM's. It is part of the Flutter viewer, the pub package `splash_the_musical_viewer` under
+`viewers/flutter`, which [viewers.md](viewers.md) describes. The owner chose on 2026-12-21 that the viewer and its
+player live in STM and that AgentDriver uses them. Its timing is the player's timing of `src/SplashTheMusical.Viewer`,
+which the web viewer shares. It draws the diagram and nothing else. The buttons and the caption are the host's, in the
+host's own look.
 
 The host drives it through a controller, which it passes in or reads from the player:
 
@@ -2017,12 +2019,12 @@ stepping](#playing-pausing-and-stepping) sets out.
 - With `MediaQuery.disableAnimations` set, the controller steps with no motion, as [playing, pausing and
   stepping](#playing-pausing-and-stepping) says.
 
-AgentDriver builds its Flutter and React control bars against the controller. Its spike read the geometry from the attribute SVG's `data-id`, `data-from` and `data-to`. The
-manifest replaces that.
+AgentDriver builds its Flutter and React control bars against the controller. Its spike read the geometry from the
+attribute SVG's `data-id`, `data-from` and `data-to`. The manifest replaces that.
 
 ## Contract
 
-AgentDriver builds its browser and Flutter viewers against these files, before STM implements them:
+STM's viewers and AgentDriver's control bars build against these files, before STM implements them:
 
 | File | What it fixes |
 |---|---|
@@ -2066,9 +2068,9 @@ the root's `viewBox` is moved to the part of the diagram the view's transform ma
   difference in one edge dilutes in the whole raster, so a frame also fails when the windows where either raster
   differs from its own frame at the cycle's end score under 0.96, and when the travel dots Chromium shows and those of
   the still differ in number or by more than a pixel. It has no exceptions file.
-- **Flutter:** AgentDriver holds its player to the same stills in its own tests. A paused player sought to `t` draws
-  `FrameAt(t)`, and next and previous land exactly on each step's end and draw `FrameAtStep(n)`. They run again with
-  `disableAnimations` set. STM's CI runs no Flutter player.
+- **Flutter:** the tests of `splash_the_musical_viewer` hold its player to the same stills. A paused player sought to
+  `t` draws `FrameAt(t)`, and next and previous land exactly on each step's end and draw `FrameAtStep(n)`. They run
+  again with `disableAnimations` set.
 - **STM:** unit tests hold the expansion of each preset on each type, its steps and their labels, the resolution of
   relative times and marks, and each problem code. `AnimationBasicTests` holds the presets, the actions, the labels,
   the mixing and the fixtures' steps and tracks, and `StmAnimateTests` the command. `FrameAt` of the cycle's end is the still attribute output, byte
@@ -2211,8 +2213,8 @@ Each step says what a person sees when it is done.
 | The model | STM parses the `animation:` block into `DiagramAnimation` with its steps, labels and problems, `stm animate --expand`, `--resolve` and `--check` print it, and `AnimationOptions` drops or refuses. | m |
 | The stylesheet output | Every preset, step and track plays in a browser on a flowchart and a sequence diagram, starts paused at the final state, and carries its steps in `metadata`. | m |
 | `FrameAt` and the layered output | A host gets the base SVG, the layers and the manifest with its steps, and `FrameAt(t)` and `FrameAtStep(n)` give the stills. | m |
-| The Dart player, in AgentDriver | AgentDriver plays the manifest of a flowchart and a sequence diagram through the controller. | AgentDriver's |
-| Host controls | A host pauses, resumes, steps forward and back, and shows each step's caption, in the browser, with and without reduced motion. AgentDriver does the same in Flutter. | s |
-| The checks | CI fails when the browser draws a sampled time or a step other than `FrameAt(t)` or `FrameAtStep(n)`. AgentDriver holds its Flutter player the same way. | s |
-| Play on load and loop | A diagram moves as soon as it is shown, holds its final state for a rest and plays again from the end of its intro, in the site's controller and in AgentDriver's player from the manifest. | s |
+| The Dart player, in STM's Flutter viewer | `StmDiagram` plays the manifest of a flowchart and a sequence diagram through the controller, and AgentDriver uses it. | m |
+| Host controls | A host pauses, resumes, steps forward and back, and shows each step's caption, in the browser, with and without reduced motion. AgentDriver does the same in Flutter through the viewer's controller. | s |
+| The checks | CI fails when the browser draws a sampled time or a step other than `FrameAt(t)` or `FrameAtStep(n)`. The Flutter viewer's tests hold its player the same way. | s |
+| Play on load and loop | A diagram moves as soon as it is shown, holds its final state for a rest and plays again from the end of its intro, in the site's controller and in the Flutter viewer's player from the manifest. | s |
 | Other types | Each type STM draws gets its natural order, its targets and its step labels. | s each |
