@@ -34,7 +34,13 @@ public sealed partial class Mermaid
 		ResourceLimits limits,
 		Checkpoint checkpoint)
 	{
-		var drawn = module.WithData(document, data, limits, checkpoint, diagnostic => diagnostics?.Add(diagnostic));
+		var drawn = module.WithData(document, data, limits, checkpoint, diagnostic =>
+		{
+			if (diagnostics is not null)
+			{
+				diagnostics.Add(diagnostic);
+			}
+		});
 		if (!ReferenceEquals(drawn, document) && drawn.FrontMatterAnimation is { } block)
 		{
 			drawn.Animation = ReadAnimation(module.SourceOf(drawn), block, drawn, module, limits, checkpoint);

@@ -189,7 +189,7 @@ internal static class MockupMadeUp
 			}
 			else
 			{
-				if (char.IsUpper(c) && char.IsLower(previous))
+				if (char.IsAsciiLetterUpper(c) && char.IsAsciiLetterLower(previous))
 				{
 					words.Append(' ');
 				}
@@ -257,7 +257,7 @@ internal static class MockupMadeUp
 			MockupKind.LastName => last,
 			MockupKind.UserName => UserName(first, last),
 			MockupKind.Email => $"{first.ToLowerInvariant()}.{last.ToLowerInvariant()}@example.com",
-			MockupKind.Phone => $"+1 555 01{Index(person, seed, 37, 53, 11, 100).ToString("00", CultureInfo.InvariantCulture)}",
+			MockupKind.Phone => $"+1 555 01{Index(person, seed, 37, 53, 11, 100).ToString("D2", CultureInfo.InvariantCulture)}",
 			MockupKind.Company => Companies[Index(person, seed, 7, 11, step, Companies.Length)],
 			MockupKind.Address => $"{(1 + Index(person, seed, 29, 7, 11, 198)).ToString(CultureInfo.InvariantCulture)} {Streets[Index(person, seed, 7, 11, step, Streets.Length)]}",
 			MockupKind.City => Cities[Index(person, seed, 7, 11, step, Cities.Length)],

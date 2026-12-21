@@ -61,7 +61,12 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 			return document;
 		}
 
-		var names = new List<string>(data.Keys);
+		var names = new List<string>(data.Count);
+		foreach (var (name, _) in data)
+		{
+			names.Add(name);
+		}
+
 		names.Sort(StringComparer.Ordinal);
 		var diagnostics = new List<MermaidDiagnostic>();
 		var context = new MockupParseContext(0, limits, checkpoint, diagnostics);
