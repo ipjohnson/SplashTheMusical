@@ -117,7 +117,16 @@ internal sealed partial class FlowchartElk
 				return null;
 			}
 
-			return new ElkOptions(new List<KeyValuePair<string, string?>>(options));
+			foreach (var (_, value) in options)
+			{
+				if (value is null)
+				{
+					return new ElkOptions(new List<KeyValuePair<string, string?>>(options));
+				}
+			}
+
+			// No value is undefined, so the dictionary is the options ELK sees.
+			return options!;
 		}
 
 		var engine = new Dictionary<string, string>(StringComparer.Ordinal);
