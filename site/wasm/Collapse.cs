@@ -42,7 +42,9 @@ public static partial class Playground
 				"compact" or "derived" => Engine(Compact(rewritten, null, 0)).RenderSvg(rewritten, Options(svgId, "dread", CompactSpacing)),
 				"stable-soft" => Engine(Compact(rewritten, Hints(source, document, tree, rewritten), 0.3)).RenderSvg(rewritten, Options(svgId, "dread", CompactSpacing)),
 				"stable-strong" => Engine(Compact(rewritten, Hints(source, document, tree, rewritten), 3)).RenderSvg(rewritten, Options(svgId, "dread", CompactSpacing)),
-				"areas" => Areas(source).RenderSvg(rewritten, Options(svgId, "dread", CompactSpacing)),
+				"areas" => Areas(source, AreaPorts.Rough).RenderSvg(rewritten, Options(svgId, "dread", CompactSpacing, straight: true)),
+				"areas-bundled" => Areas(source, AreaPorts.Bundled).RenderSvg(rewritten, Options(svgId, "dread", CompactSpacing, straight: true)),
+				"areas-lines" => Areas(source, AreaPorts.PerLine).RenderSvg(rewritten, Options(svgId, "dread", CompactSpacing, straight: true)),
 				_ when variant.StartsWith("dread:", StringComparison.Ordinal) => Flags(rewritten, variant, out var spacing).RenderSvg(rewritten, Options(svgId, "dread", spacing)),
 				_ => throw new ArgumentException($"No variant {variant}."),
 			};
@@ -64,11 +66,12 @@ public static partial class Playground
 	// What the areas variant keeps of each source's levels between clicks.
 	private static readonly Dictionary<string, AreasState> AreaStates = new(StringComparer.Ordinal);
 
-	private static Mermaid Areas(string source)
+	private static Mermaid Areas(string source, AreaPorts ports)
 	{
-		if (!AreaStates.TryGetValue(source, out var state))
+		var key = $"{ports}\n{source}";
+		if (!AreaStates.TryGetValue(key, out var state))
 		{
-			AreaStates[source] = state = new AreasState();
+			AreaStates[key] = state = new AreasState();
 		}
 
 		var engine = new AreasEngine(state, declared => new DreadVariant
@@ -77,7 +80,7 @@ public static partial class Playground
 			TurnLatest = true,
 			TightAlign = true,
 			NoSinkMove = true,
-		}, CompactSpacing);
+		}, CompactSpacing, ports);
 		return new Mermaid(layoutEngines: [engine]);
 	}
 
@@ -104,16 +107,22 @@ public static partial class Playground
 
 	private static Mermaid Engine(DreadVariant variant) => new(layoutEngines: [new DreadVariantEngine(variant)]);
 
-	private static RenderOptions Options(string svgId, string layout, int spacing)
+	private static RenderOptions Options(string svgId, string layout, int spacing, bool straight = false)
 	{
 		var config = new OrderedDictionary<string, MermaidValue> { ["layout"] = MermaidValue.FromString(layout) };
 		if (spacing > 0)
 		{
-			config["flowchart"] = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>
+			var flowchart = new OrderedDictionary<string, MermaidValue>
 			{
 				["nodeSpacing"] = MermaidValue.FromNumber(spacing),
 				["rankSpacing"] = MermaidValue.FromNumber(spacing),
-			});
+			};
+			if (straight)
+			{
+				flowchart["curve"] = MermaidValue.FromString("linear");
+			}
+
+			config["flowchart"] = MermaidValue.FromEntries(flowchart);
 		}
 
 		return new RenderOptions { SvgId = svgId, SiteConfig = MermaidValue.FromEntries(config) };

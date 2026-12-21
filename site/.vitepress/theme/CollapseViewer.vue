@@ -23,7 +23,9 @@ const variants = [
 	['stable-strong', '3. Stable, strong hints'],
 	['derived', '4. Derived from the full drawing'],
 	['dagre', '5. Dagre'],
-	['areas', '6. Areas: each group laid out alone, opening pushes the rest'],
+	['areas', '6. Areas: each group laid out alone, rough lines'],
+	['areas-bundled', '6a. Areas, lines bundled per pair of groups'],
+	['areas-lines', '6b. Areas, one line per pair of items'],
 	['dread:tight', '2a. Dread, tight alignment only'],
 	['dread:latest,declared', '2b. Dread, cycle fix only'],
 	['dread:nosink', '2c. Dread, no end-node move only'],
@@ -70,11 +72,11 @@ function startWorker() {
 	worker.onerror = event => Object.assign(state, { status: 'failed', message: event.message || 'The worker did not start.' })
 }
 
-async function layout(set) {
+async function layout(set, using = variant.value) {
 	await started
 	return new Promise(resolve => {
 		pending = { id: ++requests, resolve }
-		worker.postMessage({ kind: 'collapse', id: requests, source: source.value, collapsed: [...set], svgId, variant: variant.value })
+		worker.postMessage({ kind: 'collapse', id: requests, source: source.value, collapsed: [...set], svgId, variant: using })
 	})
 }
 
@@ -290,7 +292,11 @@ async function draw(set, anchor, reason) {
 	Object.assign(state, { status: 'ready', render: result.render, total: result.total })
 }
 
-watch(variant, () => draw(collapsed.value, undefined, `switch to ${variant.value}`))
+// A switch waits for the drawing under way, so the page has drawn its first state before the variant draws anything.
+watch(variant, async () => {
+	while (state.status === 'loading' || state.status === 'busy') await new Promise(r => setTimeout(r, 50))
+	draw(collapsed.value, undefined, `switch to ${variant.value}`)
+})
 
 // Opens group id and closes the groups directly inside it, so a click shows one level.
 function openOne(set, id, keep) {
@@ -358,7 +364,8 @@ async function search() {
 
 // Draws the source once to learn its groups, then shows them all collapsed.
 async function startCollapsed() {
-	const result = await layout(new Set())
+	// Dagre keeps nothing between layouts, so learning the groups leaves the areas variants' levels untouched.
+	const result = await layout(new Set(), 'dagre')
 	if (!result.ok) return draw(new Set())
 	await draw(new Set(result.index.filter(entry => entry.kind === 'subgraph').map(entry => entry.id)))
 }
