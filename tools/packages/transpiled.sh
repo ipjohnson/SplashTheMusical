@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Writes the npm package splash-the-musical and the pub package splash_the_musical, the core and the layout project in
-# TypeScript and Dart, at the Version of Directory.Build.props. tools/packages/transpiled-svg.sh holds them to .NET's SVGs.
+# TypeScript and Dart, and the npm package splash-the-musical-cli, the stm command over the first, at the Version of
+# Directory.Build.props. tools/packages/transpiled-svg.sh holds the libraries to .NET's SVGs, and
+# tools/packages/cli-compare.sh the command to .NET's stm.
 #
 # swim, InauguralSwim.Tool as tools/swim/swim.sh installs it, writes both packages from the units that
 # tools/packages/transpiled.mjs writes to swim.json. transpiled.mjs then adds the entry files of tools/packages/ts and
@@ -56,6 +58,29 @@ echo "tsc: no error"
 tarball="$out/npm/$(tail -n 1 "$out/npm-pack.txt")"
 echo "npm pack: $(basename "$tarball"), $(du -k "$tarball" | cut -f1) KB"
 
+echo "npm CLI"
+rm -rf "$out/cli"
+mkdir -p "$out/cli"
+cp -R "$here/cli/src" "$here/cli/tsconfig.json" "$here/cli/README.md" "$out/cli/"
+cp "$repo/LICENSE" "$out/cli/LICENSE"
+node "$here/transpiled.mjs" cli "$out" "$version" "file:$tarball"
+(cd "$out/cli" && npm install --no-audit --no-fund --loglevel=error) > "$out/cli-npm-install.txt" 2>&1 || {
+	cat "$out/cli-npm-install.txt" >&2
+	echo "npm install in .artifacts/transpiled/cli failed." >&2
+	exit 1
+}
+if ! (cd "$out/cli" && npx --no-install tsc -p .) > "$out/cli-tsc.txt" 2>&1; then
+	cat "$out/cli-tsc.txt" >&2
+	echo "tsc: $(grep -c 'error TS' "$out/cli-tsc.txt" || true) errors in .artifacts/transpiled/cli." >&2
+	exit 1
+fi
+echo "tsc: no error"
+# The tarball depends on the library at its version, as npm publishes them together.
+node "$here/transpiled.mjs" cli "$out" "$version" "$version"
+(cd "$out/cli" && npm pack --pack-destination "$out/npm" --loglevel=error) > "$out/cli-npm-pack.txt"
+cli_tarball="$out/npm/$(tail -n 1 "$out/cli-npm-pack.txt")"
+echo "npm pack: $(basename "$cli_tarball"), $(du -k "$cli_tarball" | cut -f1) KB"
+
 echo "Dart"
 (cd "$out/dart" && dart pub get) > "$out/pub-get.txt" 2>&1 || {
 	cat "$out/pub-get.txt" >&2
@@ -80,5 +105,5 @@ fi
 echo "dart pub publish --dry-run: no warning"
 cp -R "$copy" "$out/pub"
 rm -rf "$out/pub/.dart_tool" "$out/pub/pubspec.lock"
-echo "Wrote .artifacts/transpiled/npm/$(basename "$tarball") and .artifacts/transpiled/pub of $version."
+echo "Wrote .artifacts/transpiled/npm/$(basename "$tarball"), $(basename "$cli_tarball") and .artifacts/transpiled/pub of $version."
 

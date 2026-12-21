@@ -28,8 +28,10 @@ flowchart TD
 `);
 ```
 
-`renderSvg`, `render`, `parse`, `tryParse`, `write` and `expandAnimation` take a string and optional options, and use
-`Mermaid.default_` unless they are given another `Mermaid`. A source that does not parse throws
+`renderSvg`, `render`, `renderDocument`, `parse`, `tryParse`, `write` and `expandAnimation` take a string, or a parsed
+document, and optional options, and use `Mermaid.default_` unless they are given another `Mermaid`. `createMermaid`
+builds one from the parts it is given, such as `MermaidOptions`, an `IIconProvider` or `Mockup.module`, and
+`mermaidValue` turns what `JSON.parse` gives into the `MermaidValue` of a site config. A source that does not parse throws
 `MermaidParseException`. The package also exports the public types of the .NET API, such as `RenderOptions`,
 `MermaidDocument` and the documents of each diagram type.
 

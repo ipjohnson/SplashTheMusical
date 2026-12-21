@@ -4,11 +4,91 @@
 //
 // The generated Mermaid takes a source as a Uint16Array with an offset and a length, names each overload by its
 // parameters and takes no default argument. These functions take a string and leave out what has a default.
-import { Mermaid, MermaidDocument, MermaidDiagnostic, ParseOptions, RenderOptions, RenderedSvg, WriteOptions } from './core.ts';
+import {
+	Mermaid,
+	MermaidDocument,
+	MermaidDiagnostic,
+	MermaidOptions,
+	MermaidValue,
+	ParseOptions,
+	RenderOptions,
+	RenderedSvg,
+	WriteOptions,
+	type IDiagramLook,
+	type IDiagramModule,
+	type IIconProvider,
+	type ILayoutEngine,
+	type IMermaidStyleCache,
+	type ITextMeasurer,
+	type IThemeProvider,
+	type MermaidBufferPool,
+} from './core.ts';
+import { type IElkLayoutEngine } from './layout.ts';
 import { CancellationToken } from './runtime/cancellation_token.ts';
 import { chars } from './runtime/string_chars.ts';
 
 export * from './public.ts';
+
+/** What createMermaid takes. Each part left out is the one Mermaid.default_ has. */
+export interface MermaidParts {
+	options?: MermaidOptions;
+	/** Diagram types beside the core's, such as Mockup.module. */
+	modules?: IDiagramModule[];
+	textMeasurer?: ITextMeasurer;
+	icons?: IIconProvider;
+	layoutEngines?: ILayoutEngine[];
+	themes?: IThemeProvider;
+	styleCache?: IMermaidStyleCache;
+	bufferPool?: MermaidBufferPool;
+	looks?: IDiagramLook[];
+	elkEngine?: IElkLayoutEngine;
+}
+
+/** A Mermaid of the parts given, for the functions below that take one. */
+export function createMermaid(parts: MermaidParts = {}): Mermaid {
+	return new Mermaid(
+		parts.options ?? null,
+		parts.modules ?? null,
+		parts.textMeasurer ?? null,
+		parts.icons ?? null,
+		parts.layoutEngines ?? null,
+		parts.themes ?? null,
+		parts.styleCache ?? null,
+		parts.bufferPool ?? null,
+		parts.looks ?? null,
+		parts.elkEngine ?? null,
+	);
+}
+
+/**
+ * The MermaidValue of a value JSON.parse gives, such as a site config for MermaidOptions.siteConfig. It throws a
+ * TypeError on a value JSON has no form of, such as a function or undefined.
+ */
+export function mermaidValue(value: unknown): MermaidValue {
+	if (value === null) {
+		return MermaidValue.null_;
+	}
+	switch (typeof value) {
+		case 'boolean':
+			return MermaidValue.fromBoolean(value);
+		case 'number':
+			return MermaidValue.fromNumber(value);
+		case 'string':
+			return MermaidValue.fromString(value);
+		case 'object': {
+			if (Array.isArray(value)) {
+				return MermaidValue.fromItems(value.map(mermaidValue));
+			}
+			const entries = new Map<string, MermaidValue>();
+			for (const [key, item] of Object.entries(value)) {
+				entries.set(key, mermaidValue(item));
+			}
+			return MermaidValue.fromEntries(entries);
+		}
+		default:
+			throw new TypeError(`JSON has no ${typeof value}.`);
+	}
+}
 
 /** The SVG of a diagram. A source that does not parse throws MermaidParseException. */
 export function renderSvg(source: string, options?: RenderOptions, mermaid: Mermaid = Mermaid.default_): string {
@@ -20,6 +100,11 @@ export function renderSvg(source: string, options?: RenderOptions, mermaid: Merm
 export function render(source: string, options?: RenderOptions, mermaid: Mermaid = Mermaid.default_): RenderedSvg {
 	const text = chars(source);
 	return mermaid.renderCharSpanRenderOptionsCancellationToken(text, 0, text.length, options ?? null, CancellationToken.none);
+}
+
+/** The SVG of a parsed document with what it rendered besides. */
+export function renderDocument(document: MermaidDocument, options?: RenderOptions, mermaid: Mermaid = Mermaid.default_): RenderedSvg {
+	return mermaid.renderMermaidDocumentRenderOptionsCancellationToken(document, options ?? null, CancellationToken.none);
 }
 
 /** The document of a diagram. A source that does not parse throws MermaidParseException. */

@@ -586,6 +586,12 @@ description = "Install the packages of mise run transpiled as they would be publ
 depends = ["transpiled"]
 run = "bash tools/packages/transpiled-svg.sh"
 
+[tasks.cli-compare]
+description = "Draw corpus cases with .NET's stm and with the npm stm of mise run transpiled, and compare their SVGs byte for byte and their PNGs by L4's similarity. Writes .artifacts/cli-compare/report.md and the side-by-side sheets"
+usage = 'arg "[cases]" help="Comma-separated case names, such as flowchart/basic,state/notes. The first case of each corpus folder when left out" default=""'
+depends = ["transpiled"]
+run = 'bash tools/packages/cli-compare.sh "${usage_cases}"'
+
 [tasks.swim-stm]
 description = "Fetch InauguralSwim at the head of its main and run swim check on tools/swim/stm.swim.json, the layout project and the core. Writes the problems by rule and by folder to .artifacts/swim-stm/report.md and exits 0 whatever it finds. With no problem it also runs swim build, tsc and dart analyze and reports them"
 run = "bash tools/swim/report.sh"

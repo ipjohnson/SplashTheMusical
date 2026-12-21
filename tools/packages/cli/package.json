@@ -1,0 +1,22 @@
+{
+  "name": "splash-the-musical-cli",
+  "version": "0.0.0",
+  "description": "The stm command of SplashTheMusical in node: Mermaid diagrams to SVG and PNG, as .NET's stm draws them.",
+  "keywords": ["mermaid", "diagram", "svg", "png", "cli"],
+  "license": "MIT",
+  "homepage": "https://github.com/ipjohnson/SplashTheMusical",
+  "repository": { "type": "git", "url": "git+https://github.com/ipjohnson/SplashTheMusical.git" },
+  "bugs": { "url": "https://github.com/ipjohnson/SplashTheMusical/issues" },
+  "type": "module",
+  "bin": { "stm": "dist/stm.js" },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": { "build": "tsc" },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "splash-the-musical": "0.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "7.0.2"
+  }
+}
