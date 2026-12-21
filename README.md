@@ -1,4 +1,4 @@
-<img src="artwork/01-poster-classic.png" alt="Splash The Musical: a mermaid holding C# above the New York skyline. An AgentDriver original." width="480" />
+![Splash The Musical: a mermaid holding C# above the New York skyline. An AgentDriver original.](https://raw.githubusercontent.com/ipjohnson/SplashTheMusical/main/artwork/01-poster-classic-480.png)
 
 [![Main](https://github.com/ipjohnson/SplashTheMusical/actions/workflows/main.yml/badge.svg)](https://github.com/ipjohnson/SplashTheMusical/actions/workflows/main.yml)
 [![NuGet](https://img.shields.io/nuget/vpre/SplashTheMusical)](https://www.nuget.org/packages/SplashTheMusical)
@@ -32,9 +32,9 @@ dotnet add package SplashTheMusical --prerelease
 | Package | What it holds | Licence |
 |---|---|---|
 | `SplashTheMusical` | The core: parsers, writers, config, themes and renderers. It references `SplashTheMusical.Layout`, so a host gets it by installing the core. | MIT |
-| `SplashTheMusical.Layout` | The graph layout engines, such as the dagre port and STM's own engine DeathRattleDazzle, the layout `dread`, which [docs/death-rattle-dazzle-layout.md](docs/death-rattle-dazzle-layout.md) describes, and `IElkLayoutEngine`, through which STM lays out `elk`. | MIT |
+| `SplashTheMusical.Layout` | The graph layout engines, such as the dagre port and STM's own engine DeathRattleDazzle, the layout `dread`, which [docs/death-rattle-dazzle-layout.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/death-rattle-dazzle-layout.md) describes, and `IElkLayoutEngine`, through which STM lays out `elk`. | MIT |
 | `SplashTheMusical.Layout.Sugiyama` | The layout `sugiyama`, which a host registers itself. | MIT |
-| `SplashTheMusical.Raster` | `RasterImage.Png`, which draws a render of the attribute output as a PNG with SkiaSharp, with no browser. [docs/raster.md](docs/raster.md) describes it. | MIT |
+| `SplashTheMusical.Raster` | `RasterImage.Png`, which draws a render of the attribute output as a PNG with SkiaSharp, with no browser. [docs/raster.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/raster.md) describes it. | MIT |
 
 ## Render
 
@@ -54,7 +54,7 @@ A host that uses dependency injection registers `IMermaid` with `services.AddSpl
 ## Write a PNG
 
 The package `SplashTheMusical.Raster` draws a render of the attribute output as a PNG, with no browser.
-[docs/raster.md](docs/raster.md) describes it. The `stm` command writes one when `-o` ends in `.png`, with the text in
+[docs/raster.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/raster.md) describes it. The `stm` command writes one when `-o` ends in `.png`, with the text in
 the Liberation Sans it carries:
 
 ```bash
@@ -105,10 +105,10 @@ side by side. Both are rebuilt from the corpus on every push to main.
 
 ## More
 
-- [The parity plan](docs/mermaid-parity-plan.md), STM's design
-- [Adding a diagram type](docs/adding-a-diagram-type.md)
-- [Moving to another mermaid version](docs/upstream-updates.md)
-- [The artwork collection](artwork/README.md), with all six logo concepts and the selected NuGet icon
+- [The parity plan](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/mermaid-parity-plan.md), STM's design
+- [Adding a diagram type](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/adding-a-diagram-type.md)
+- [Moving to another mermaid version](https://github.com/ipjohnson/SplashTheMusical/blob/main/docs/upstream-updates.md)
+- [The artwork collection](https://github.com/ipjohnson/SplashTheMusical/blob/main/artwork/README.md), with all six logo concepts and the selected NuGet icon
 
 STM is MIT licensed. Code derived from other projects is listed in
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+[THIRD-PARTY-NOTICES.md](https://github.com/ipjohnson/SplashTheMusical/blob/main/THIRD-PARTY-NOTICES.md).

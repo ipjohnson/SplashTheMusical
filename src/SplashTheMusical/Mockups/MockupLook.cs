@@ -82,7 +82,7 @@ internal static class MockupLook
 		foreach (var part in families.Split(',', ';'))
 		{
 			var family = part.Trim().Trim('"', '\'').Trim();
-			if (family.Equals("monospace", StringComparison.OrdinalIgnoreCase) || (family.Length > 0 && FontTables.FindFamily(family) >= 0))
+			if (family.Length > 0 && FontTables.FindFamily(family) >= 0)
 			{
 				return family;
 			}

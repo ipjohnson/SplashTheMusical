@@ -65,7 +65,8 @@ Build output goes to `.artifacts/`.
 | `src/SplashTheMusical.IconPacks` | Icons cut from Material Symbols, SVG Logos and Font Awesome by `mise run icons`, as `BundledIcons`. A package of its own that references the core, and the `stm` command includes it. |
 | `src/SplashTheMusical.Raster` | Draws an SVG of the attribute output as a PNG with SkiaSharp, a package of its own that references the core. |
 | `src/SplashTheMusical.Viewer` | The viewer kernel: the camera, the hit index and the animation player's timing that `<stm-diagram>` and `StmDiagram` share, transpiled into the npm and pub packages as the unit `viewer`. It references the core and is not a NuGet package. |
-| `src/SplashTheMusical.Cli` | The `stm` command, published with native AOT. |
+| `src/SplashTheMusical.Commands` | The `stm` command: its usage, options, messages and exit codes over `IStmHost`. InauguralSwim transpiles it, and the npm package `splash-the-musical-cli` runs it over a node host. Not packed to NuGet. |
+| `src/SplashTheMusical.Cli` | .NET's host of the `stm` command, with animate and mockup, published with native AOT. |
 | `samples/SplashTheMusical.Sample` | A host that registers STM with `Services.AddSplashTheMusical` and the layout `sugiyama`. CI publishes it with native AOT and runs it. |
 | `site/wasm` | STM for the browser, which the site's playground page runs in a worker. |
 | `tests/SplashTheMusical.Tests` | Unit tests. |
@@ -91,9 +92,9 @@ These come from sections 3 and 6 of the plan. The build and the tests enforce wh
   single-file warnings are errors.
 - No regex. Parsers lex spans in one pass and do not split the source into line strings.
 - No reflection, no `dynamic`, no `Activator` and no runtime code generation.
-- No LINQ in the core, the layout project, Sugiyama or the viewer kernel, because InauguralSwim transpiles them and
-  refuses it. Each removes the implicit `System.Linq` using, and no source of theirs names `System.Linq`.
-  `LinqSubsetTests` fails on one that does.
+- No LINQ in the core, the layout project, Sugiyama, `SplashTheMusical.Commands` or the viewer kernel, because
+  InauguralSwim transpiles them and refuses it. Each removes the implicit `System.Linq` using, and no source of theirs
+  names `System.Linq`. `LinqSubsetTests` fails on one that does.
 - No global mutable state. Lookup tables are static read-only data, and diagram modules are listed explicitly.
   A cache object that holds only results of pure functions of immutable inputs, and publishes each entry atomically,
   is one of the two allowed forms of shared mutable state, as `MermaidStyleCache` and `ConfigSite` are. The other is a

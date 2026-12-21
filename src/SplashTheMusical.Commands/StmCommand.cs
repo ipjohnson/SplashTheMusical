@@ -1,0 +1,564 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using SplashTheMusical.Diagrams;
+using SplashTheMusical.Themes;
+
+namespace SplashTheMusical.Commands;
+
+/// <summary>
+/// The <c>stm</c> command, which InauguralSwim transpiles, so .NET's <c>stm</c> and the npm <c>stm</c> run the same
+/// code over an <see cref="IStmHost"/> each. Arguments are parsed by hand.
+/// </summary>
+public static class StmCommand
+{
+	public const string Usage = """
+		usage: stm render [input] [-o output] [--look name] [--theme name] [--config file] [--attributes] [--ending name] [--state name]
+		       stm render [input] -o file.png [--png] [--scale n] [--font file]... [--look name] [--theme name] [--config file] [--ending name]
+		       stm render --animated [input] -o folder [--look name] [--theme name] [--config file] [--ending name]
+		       stm render --bundle [input] [-o output] [--look name] [--theme name] [--config file] [--ending name]
+		       stm parse [input]
+		       stm format [input] [-o output]
+		       stm animate --expand [input]
+		       stm animate --resolve [input]
+		       stm animate --check [input] [--json]
+		       stm mockup --reference
+		       stm mockup --check [input] [--json]
+		       stm version
+
+		render  parses the diagram and writes its SVG, or its PNG
+		parse   prints the diagnostics of the diagram, and exits with 1 when it does not parse. Of a .mockup file it
+		        prints the source in its canonical form, and the diagnostics to stderr
+		format  parses the diagram and writes it back as Mermaid text
+		animate reads the animation block of the front matter:
+		        --expand prints the source with its preset, steps or highlights replaced by the tracks and marks they expand to
+		        --resolve prints the resolved animation as JSON: its steps with their labels, and its tracks with
+		        absolute times and the elements each target names
+		        --check prints each problem of the block as a compiler does, and exits with 1 on an error. --json
+		        prints the problems as a JSON array instead
+		mockup  --reference prints the format of a .mockup file on one page, for an agent's instructions
+		        --check prints each problem of a .mockup file, its render's warnings too, as a compiler does, and
+		        exits with 1 on an error. --json prints the problems as a JSON array instead
+		version prints the STM version and the mermaid.js version it was verified against
+
+		input is a .mmd file or a .mockup file, or stdin when it is missing or -. Output goes to stdout unless -o names a
+		file.
+		--look names a look: mermaid, the default, or calm, calm-dark, paper, paper-dark, soft, soft-dark,
+		lift, studio, midnight or neon.
+		--theme names a mermaid theme, such as dark. --config names a JSON file with mermaid's site config, as
+		mermaid.initialize takes it. --theme overrides its theme. --attributes writes the styles as presentation
+		attributes instead of a stylesheet, for viewers without CSS, such as flutter_svg. animate --expand and
+		--resolve print the block's problems to stderr.
+		render writes a PNG instead of the SVG when -o ends in .png or --png is given. It draws the attribute output.
+		--scale gives the pixels per unit of the SVG, 2 by default. --font names a font file to draw the text in, once
+		for each face. Without it, .NET's stm draws the text in Liberation Sans, which it carries and which STM
+		measures text with, and the npm stm draws it in the system's fonts.
+		render --animated writes the animation of the diagram's animation block and of a flowchart's mermaid.js edge
+		animations for a player without CSS, in the
+		attribute output, cut in the still's order: base.svg, layer-<n>.svg for each later run of one animated element or
+		of untouched elements, and manifest.json with the steps and the tracks, all in the folder -o names. --bundle
+		writes the manifest with each SVG's text inlined, as one JSON document. Both exit with 1 when the diagram does
+		not animate. Of an animation with endings, --animated also writes the files of each ending it does not play to
+		the folder ending-<n>, n counting the endings from 0.
+		--ending names the ending of the animation block that plays, instead of the first.
+		--state names the state of a .mockup file that render draws. Without it, render draws every state in a row.
+		""";
+
+	/// <summary>The pixels per unit of a PNG without <c>--scale</c>.</summary>
+	public const double DefaultScale = 2;
+
+	/// <summary>The usage with each line ending in <c>"\n"</c>, as <c>stm help</c> prints it.</summary>
+	public static string UsageText => Usage.Replace("\r\n", "\n", StringComparison.Ordinal) + "\n";
+
+	/// <returns>0 on success, 1 when the diagram or a file is refused, and 2 on a usage error.</returns>
+	public static int Run(IReadOnlyList<string> args, IStmHost host)
+	{
+		if (args.Count == 0)
+		{
+			return UsageError(host, null);
+		}
+
+		var command = args[0];
+		if (command is "-h" or "--help" or "help")
+		{
+			host.WriteStdout(UsageText);
+			return 0;
+		}
+
+		if (command == "version")
+		{
+			if (args.Count > 1)
+			{
+				return UsageError(host, "version takes no arguments");
+			}
+
+			host.WriteStdout("stm " + host.Version + "\nmermaid.js " + MermaidCompatibility.MermaidJsVersion + "\n");
+			return 0;
+		}
+
+		if (command is "animate" or "mockup")
+		{
+			return host.RunCommand(args);
+		}
+
+		if (command is not ("render" or "parse" or "format"))
+		{
+			return UsageError(host, $"unknown command '{command}'");
+		}
+
+		var error = new string?[1];
+		if (StmOptions.Parse(command, args, error) is not { } options)
+		{
+			return UsageError(host, error[0]);
+		}
+
+		try
+		{
+			return Execute(command, options, host);
+		}
+		catch (MermaidParseException e)
+		{
+			host.WriteStderr("stm: " + e.Message + "\n");
+			return 1;
+		}
+		catch (DiagramNotDrawnException e)
+		{
+			host.WriteStderr("stm: " + e.Message + "\n");
+			return 1;
+		}
+		catch (JsonException e)
+		{
+			host.WriteStderr("stm: " + host.JsonMessage(e) + "\n");
+			return 1;
+		}
+	}
+
+	/// <summary>Prints the message and the usage to stderr.</summary>
+	/// <returns>2, the exit code of a usage error.</returns>
+	public static int UsageError(IStmHost host, string? message)
+	{
+		if (message is not null)
+		{
+			host.WriteStderr("stm: " + message + "\n");
+		}
+
+		host.WriteStderr(UsageText);
+		return 2;
+	}
+
+	private static int Execute(string command, StmOptions options, IStmHost host)
+	{
+		MermaidValue? site = null;
+		if (options.Config is not null || options.Theme is not null)
+		{
+			if (SiteConfig(options.Config, options.Theme, host) is not { } config)
+			{
+				return 1;
+			}
+
+			site = config;
+		}
+
+		if (options.Look is { } look && !IsCoreLook(look))
+		{
+			host.WriteStderr($"stm: no look is named '{look}'\n");
+			return 1;
+		}
+
+		var source = options.Input is null or "-" ? host.ReadStdin() : host.ReadText(options.Input);
+		// A mockup is not a Mermaid diagram, so only a file of its own type is read as one.
+		var mockup = options.Input is { } path && path.EndsWith(".mockup", StringComparison.OrdinalIgnoreCase);
+		var mermaid = new Mermaid(
+			new MermaidOptions
+			{
+				SiteConfig = site,
+				Look = options.Look,
+				Output = options.Attributes || options.Animated || options.Bundle || options.Png ? SvgOutput.Attributes : SvgOutput.Stylesheet,
+				Animation = new AnimationOptions { Ending = options.Ending },
+			},
+#pragma warning disable STM0001 // swim compiles the unit without the project's NoWarn.
+			modules: mockup ? [Mockup.Module] : null,
+#pragma warning restore STM0001
+			icons: host.Icons);
+		var parsed = mermaid.TryParse(source, out var document, out var diagnostics);
+		var toStdout = command == "parse" && !mockup;
+		foreach (var diagnostic in diagnostics)
+		{
+			if (toStdout)
+			{
+				host.WriteStdout(diagnostic.ToString() + "\n");
+			}
+			else
+			{
+				host.WriteStderr(diagnostic.ToString() + "\n");
+			}
+		}
+
+		if (!parsed || document is null)
+		{
+			return 1;
+		}
+
+		if (command == "parse")
+		{
+			if (mockup)
+			{
+				host.WriteStdout(mermaid.Write(document));
+			}
+
+			return 0;
+		}
+
+		var name = options.Input ?? "<stdin>";
+		if (options.Ending is { } ending && !HasEnding(document, ending))
+		{
+			host.WriteStderr(EndingError(document, name, ending));
+			return 1;
+		}
+
+		if (options.State is not null && !mockup)
+		{
+			host.WriteStderr($"stm: {name} is not a .mockup file, so --state does not apply\n");
+			return 1;
+		}
+
+		if (command == "render")
+		{
+			var rendered = mermaid.Render(document, options.State is null ? null : new RenderOptions { State = options.State });
+			if (options.Animated || options.Bundle)
+			{
+				return host.WriteAnimated(rendered, name, options.Output, options.Bundle);
+			}
+
+			if (options.Png)
+			{
+				if (host.WritePng(options.Output!, rendered.Svg, options.Scale ?? DefaultScale, options.Fonts) is { } refused)
+				{
+					host.WriteStderr("stm: " + refused + "\n");
+					return 1;
+				}
+
+				return 0;
+			}
+
+			Write(host, rendered.Svg + "\n", options.Output);
+			return 0;
+		}
+
+		Write(host, mermaid.Write(document), options.Output);
+		return 0;
+	}
+
+	/// <summary>Writes <paramref name="text"/> to stdout when <paramref name="output"/> is null or <c>-</c>, and to the file it names otherwise.</summary>
+	public static void Write(IStmHost host, string text, string? output)
+	{
+		if (output is null or "-")
+		{
+			host.WriteStdout(text);
+		}
+		else
+		{
+			host.WriteText(output, text);
+		}
+	}
+
+	private static bool IsCoreLook(string name)
+	{
+		foreach (var look in Mermaid.CoreLooks)
+		{
+			if (look.Name == name)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static bool HasEnding(MermaidDocument document, string ending)
+	{
+		if (document.Animation is not { } animation)
+		{
+			return false;
+		}
+
+		foreach (var each in animation.Endings)
+		{
+			if (each.Name == ending)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static string EndingError(MermaidDocument document, string name, string ending)
+	{
+		if (document.Animation is not { } animation || animation.Endings.Count == 0)
+		{
+			return $"stm: {name} has no endings, so --ending does not apply\n";
+		}
+
+		var names = new StringBuilder();
+		foreach (var each in animation.Endings)
+		{
+			if (names.Length > 0)
+			{
+				names.Append(", ");
+			}
+
+			names.Append('\'').Append(each.Name).Append('\'');
+		}
+
+		return $"stm: {name} has no ending named '{ending}': its endings are {names.ToString()}\n";
+	}
+
+	/// <summary>
+	/// The JSON object of the config file, with <c>theme</c> set to <paramref name="theme"/> when it is given, or null
+	/// when either is refused, after the reason is printed. JSON that does not parse throws <see cref="JsonException"/>.
+	/// </summary>
+	private static MermaidValue? SiteConfig(string? path, string? theme, IStmHost host)
+	{
+		var entries = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal);
+		if (path is not null)
+		{
+			var bytes = host.ReadBytes(path);
+			using var json = JsonDocument.Parse(bytes, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+			if (json.RootElement.ValueKind != JsonValueKind.Object)
+			{
+				host.WriteStderr($"stm: {path} is not a JSON object\n");
+				return null;
+			}
+
+			foreach (var property in json.RootElement.EnumerateObject())
+			{
+				entries[property.Name] = Value(property.Value);
+			}
+		}
+
+		if (theme is not null)
+		{
+			if (!MermaidThemes.Default.HasTheme(theme))
+			{
+				host.WriteStderr($"stm: no theme is named '{theme}'\n");
+				return null;
+			}
+
+			entries["theme"] = MermaidValue.FromString(theme);
+		}
+
+		return MermaidValue.FromEntries(entries);
+	}
+
+	private static MermaidValue Value(JsonElement element)
+	{
+		switch (element.ValueKind)
+		{
+			case JsonValueKind.Object:
+				var entries = new OrderedDictionary<string, MermaidValue>(StringComparer.Ordinal);
+				foreach (var property in element.EnumerateObject())
+				{
+					entries[property.Name] = Value(property.Value);
+				}
+
+				return MermaidValue.FromEntries(entries);
+			case JsonValueKind.Array:
+				var items = new List<MermaidValue>();
+				foreach (var item in element.EnumerateArray())
+				{
+					items.Add(Value(item));
+				}
+
+				return MermaidValue.FromItems(items);
+			case JsonValueKind.String:
+				return MermaidValue.FromString(element.GetString()!);
+			case JsonValueKind.Number:
+				return MermaidValue.FromNumber(element.GetDouble());
+			case JsonValueKind.True:
+				return MermaidValue.True;
+			case JsonValueKind.False:
+				return MermaidValue.False;
+			default:
+				return MermaidValue.Null;
+		}
+	}
+
+	/// <summary>The options of render, parse and format.</summary>
+	private sealed class StmOptions
+	{
+		public string? Input { get; private set; }
+
+		public string? Output { get; private set; }
+
+		public string? Look { get; private set; }
+
+		public string? Theme { get; private set; }
+
+		public string? Config { get; private set; }
+
+		public string? Ending { get; private set; }
+
+		public string? State { get; private set; }
+
+		public bool Attributes { get; private set; }
+
+		public bool Animated { get; private set; }
+
+		public bool Bundle { get; private set; }
+
+		public bool Png { get; private set; }
+
+		public double? Scale { get; private set; }
+
+		public List<string> Fonts { get; } = [];
+
+		/// <summary>The options of <paramref name="args"/>, or null with the usage error in <paramref name="error"/>'s one element.</summary>
+		public static StmOptions? Parse(string command, IReadOnlyList<string> args, string?[] error)
+		{
+			var options = new StmOptions();
+			string? scaleText = null;
+			var render = command == "render";
+			var value = new string?[1];
+			string? problem = null;
+			for (var i = 1; i < args.Count && problem is null; i++)
+			{
+				var arg = args[i];
+				if (arg is "-o" or "--output" && command != "parse")
+				{
+					problem = Next(args, i, options.Output, value);
+					options.Output = value[0];
+					i++;
+				}
+				else if (render && arg is "--look" or "--theme" or "--config" or "--ending" or "--state" or "--scale")
+				{
+					var current = arg switch
+					{
+						"--look" => options.Look,
+						"--theme" => options.Theme,
+						"--config" => options.Config,
+						"--ending" => options.Ending,
+						"--state" => options.State,
+						_ => scaleText,
+					};
+					problem = Next(args, i, current, value);
+					i++;
+					switch (arg)
+					{
+						case "--look":
+							options.Look = value[0];
+							break;
+						case "--theme":
+							options.Theme = value[0];
+							break;
+						case "--config":
+							options.Config = value[0];
+							break;
+						case "--ending":
+							options.Ending = value[0];
+							break;
+						case "--state":
+							options.State = value[0];
+							break;
+						default:
+							scaleText = value[0];
+							break;
+					}
+				}
+				else if (render && arg == "--font")
+				{
+					problem = Next(args, i, null, value);
+					i++;
+					if (value[0] is { } font)
+					{
+						options.Fonts.Add(font);
+					}
+				}
+				else if (render && arg is "--attributes" or "--animated" or "--bundle" or "--png")
+				{
+					var given = arg switch
+					{
+						"--attributes" => options.Attributes,
+						"--animated" => options.Animated,
+						"--bundle" => options.Bundle,
+						_ => options.Png,
+					};
+					problem = given ? $"{arg} is given twice" : null;
+					switch (arg)
+					{
+						case "--attributes":
+							options.Attributes = true;
+							break;
+						case "--animated":
+							options.Animated = true;
+							break;
+						case "--bundle":
+							options.Bundle = true;
+							break;
+						default:
+							options.Png = true;
+							break;
+					}
+				}
+				else if (arg.Length > 1 && arg[0] == '-')
+				{
+					problem = $"{command} has no option {arg}";
+				}
+				else
+				{
+					problem = options.Input is null ? null : $"{command} takes one input";
+					options.Input = arg;
+				}
+			}
+
+			var output = options.Output;
+			if (problem is null && options.Animated && !options.Bundle && output is null or "-")
+			{
+				problem = "--animated needs -o with the folder it writes the SVGs and the manifest to";
+			}
+
+			var png = options.Png || output is not null && output.EndsWith(".png", StringComparison.OrdinalIgnoreCase);
+			options.Png = png;
+			problem ??= png && (options.Animated || options.Bundle) ? "a PNG is one picture, so it is not written with --animated or --bundle"
+				: png && output is null or "-" ? "--png needs -o with the file it writes the PNG to"
+				: scaleText is not null && !png ? "--scale applies only to a PNG: give --png or an -o that ends in .png"
+				: options.Fonts.Count > 0 && !png ? "--font applies only to a PNG: give --png or an -o that ends in .png"
+				: null;
+			if (problem is null && scaleText is not null)
+			{
+				if (double.TryParse(scaleText, NumberStyles.Float, CultureInfo.InvariantCulture, out var scale) && scale > 0 && double.IsFinite(scale))
+				{
+					options.Scale = scale;
+				}
+				else
+				{
+					problem = $"--scale needs a positive number, not '{scaleText}'";
+				}
+			}
+
+			error[0] = problem;
+			return problem is null ? options : null;
+		}
+
+		/// <summary>
+		/// The value after the option at <paramref name="i"/> in <paramref name="value"/>'s one element, or the error when
+		/// it is missing or the option was given before, as <paramref name="current"/> shows.
+		/// </summary>
+		private static string? Next(IReadOnlyList<string> args, int i, string? current, string?[] value)
+		{
+			value[0] = current;
+			if (i + 1 >= args.Count)
+			{
+				return $"{args[i]} needs a value";
+			}
+
+			if (current is not null)
+			{
+				return $"{args[i]} is given twice";
+			}
+
+			value[0] = args[i + 1];
+			return null;
+		}
+	}
+}
