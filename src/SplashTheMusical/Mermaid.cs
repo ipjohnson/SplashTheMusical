@@ -540,6 +540,7 @@ public sealed partial class Mermaid : IMermaid
 			Look = look.Options,
 			MathRandomSeed = options?.MathRandomSeed ?? 0,
 			State = options?.State,
+			CollapsedGroups = options?.CollapsedGroups,
 			Played = animationOptions.Enabled && module is DiagramModuleBase { Animated: true, LaysOutPlayed: true } ? capture?.Source ?? chosen : null,
 		};
 		var layout = module.LayoutDocument(document, context);
@@ -853,6 +854,25 @@ public sealed partial class Mermaid : IMermaid
 		_modules.TryGetValue(diagramType, out var module)
 			? module
 			: throw new NotSupportedException($"No diagram module handles the {diagramType} diagram.");
+
+	/// <summary>
+	/// The groups of the diagram in <paramref name="source"/> that a host can collapse and expand, in the order of the
+	/// source, each with whether a render with <paramref name="options"/> draws it collapsed. A flowchart's subgraphs are
+	/// such groups, and a diagram of another type has none.
+	/// </summary>
+	/// <exception cref="MermaidParseException">The source does not parse.</exception>
+	public IReadOnlyList<DiagramGroup> Groups(string source, RenderOptions? options = null)
+	{
+		ArgumentNullException.ThrowIfNull(source);
+		if (Parse(source) is not FlowchartDocument document)
+		{
+			return [];
+		}
+
+		var site = options?.SiteConfig is { } given ? WithLockedKeys(given, _options.LockedKeys) : _siteConfig;
+		var config = MermaidConfig.Resolve(site, document, document.DiagramType);
+		return FlowchartCollapse.Groups(document, config.Dread.Collapse, options?.CollapsedGroups);
+	}
 
 	/// <summary>The site config with <c>secure</c> set to <paramref name="lockedKeys"/>, when that is not <c>null</c>.</summary>
 	private static MermaidValue? WithLockedKeys(MermaidValue? siteConfig, IReadOnlyList<string>? lockedKeys)

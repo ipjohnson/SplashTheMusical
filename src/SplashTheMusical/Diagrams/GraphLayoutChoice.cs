@@ -39,6 +39,9 @@ internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, stri
 	/// <summary>The layout of STM's own engine DeathRattleDazzle, which <see cref="DreadLayoutEngine"/> runs.</summary>
 	public const string Dread = "dread";
 
+	/// <summary>The layout that runs DeathRattleDazzle on each level of the diagram's groups alone, which <see cref="DreadLevelsEngine"/> runs.</summary>
+	public const string DreadLevels = "dread.levels";
+
 	/// <summary>The layouts mermaid.js registers besides <c>dagre</c>, <c>elk</c> and <c>elk.box</c>, which STM lays out with dagre.</summary>
 	private static readonly string[] OtherRegistered = BuildOtherRegistered();
 
@@ -64,8 +67,9 @@ internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, stri
 
 	/// <summary>
 	/// The host's engine that answers to <paramref name="layout"/>, or <see cref="DreadLayoutEngine"/> for <c>dread</c>
-	/// without one and for <c>elk</c> and <c>elk.box</c> without an <see cref="IElkLayoutEngine"/>, or null. The graph
-	/// diagrams lay out with it when there is one, before the built-in engines.
+	/// without one and for <c>elk</c> and <c>elk.box</c> without an <see cref="IElkLayoutEngine"/>, or
+	/// <see cref="DreadLevelsEngine"/> for <c>dread.levels</c> without one, or null. The graph diagrams lay out with it
+	/// when there is one, before the built-in engines.
 	/// </summary>
 	public static ILayoutEngine? HostEngine(string? layout, DiagramRenderContext context)
 	{
@@ -76,7 +80,9 @@ internal readonly record struct GraphLayoutChoice(GraphLayoutEngine Engine, stri
 		}
 
 		return context.LayoutEngine(layout)
-			?? (layout == Dread || (layout is Elk or ElkBox && context.ElkEngine is null && !context.DagreForElk) ? DreadLayoutEngine.Instance : null);
+			?? (layout == DreadLevels ? DreadLevelsEngine.Instance
+				: layout == Dread || (layout is Elk or ElkBox && context.ElkEngine is null && !context.DagreForElk) ? DreadLayoutEngine.Instance
+				: null);
 	}
 
 	/// <summary>

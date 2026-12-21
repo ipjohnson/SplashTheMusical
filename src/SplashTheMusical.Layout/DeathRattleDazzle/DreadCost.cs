@@ -43,7 +43,7 @@ internal static class DreadCost
 		DreadBlocks.Flatten(scratch);
 		var ranks = scratch.RankCount;
 		scratch.ChannelCost = DreadScratch.Doubles(scratch.ChannelCost, ranks);
-		var cost = Bands(scratch);
+		var cost = Bands(scratch) + AllHeld(scratch);
 		for (var r = 0; r < ranks; r++)
 		{
 			scratch.Check.Tick();
@@ -353,6 +353,59 @@ internal static class DreadCost
 			}
 		}
 
-		return 0.02 * sum;
+		return 0.02 * sum + Held(scratch, of, count, r);
+	}
+
+	/// <summary>
+	/// What the first <paramref name="count"/> items of <paramref name="of"/>, which are of rank <paramref name="r"/>,
+	/// cost for the places they sit from the places they are held to: <see cref="DreadScratch.HeldWeight"/> for each
+	/// place. An item held to no place costs nothing. This is our own.
+	/// </summary>
+	public static double Held(DreadScratch scratch, int[] of, int count, int r)
+	{
+		if (scratch.HeldWeight <= 0)
+		{
+			return 0;
+		}
+
+		var span = scratch.RankStart[r + 1] - scratch.RankStart[r] - 1;
+		var sum = 0.0;
+		for (var i = 0; i < count; i++)
+		{
+			var held = scratch.ItemHeld[of[i]];
+			if (!double.IsNaN(held))
+			{
+				sum += Math.Abs(scratch.ItemPlace[of[i]] - held * span);
+			}
+		}
+
+		return scratch.HeldWeight * sum;
+	}
+
+	/// <summary><see cref="Held"/> of every rank.</summary>
+	private static double AllHeld(DreadScratch scratch)
+	{
+		if (scratch.HeldWeight <= 0)
+		{
+			return 0;
+		}
+
+		var sum = 0.0;
+		for (var r = 0; r < scratch.RankCount; r++)
+		{
+			scratch.Check.Tick();
+			var span = scratch.RankStart[r + 1] - scratch.RankStart[r] - 1;
+			for (var x = scratch.RankStart[r]; x < scratch.RankStart[r + 1]; x++)
+			{
+				var item = scratch.RankItems[x];
+				var held = scratch.ItemHeld[item];
+				if (!double.IsNaN(held))
+				{
+					sum += Math.Abs(scratch.ItemPlace[item] - held * span);
+				}
+			}
+		}
+
+		return scratch.HeldWeight * sum;
 	}
 }

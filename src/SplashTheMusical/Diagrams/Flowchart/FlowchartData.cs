@@ -61,6 +61,16 @@ internal sealed class FlowNode
 	public string? ContainerType { get; init; }
 
 	/// <summary>
+	/// The place the diagram declared the node in among its nodes, or -1 when the diagram's type does not give it or the
+	/// place is over <see cref="short.MaxValue"/>. A collapsed subgraph's node has the place of the first node the
+	/// subgraph hides, so it is ordered as the open subgraph is. A short keeps the node of every diagram its size.
+	/// </summary>
+	public short Declared { get; init; } = -1;
+
+	/// <summary><paramref name="place"/> as <see cref="Declared"/> holds it.</summary>
+	public static short DeclaredAt(int place) => place <= short.MaxValue ? (short)place : (short)-1;
+
+	/// <summary>
 	/// <c>metadata.algorithm</c> of a subgraph's <c>@{ }</c> block, such as <c>elk.box</c>, as
 	/// <see cref="FlowchartElk.ContainerAlgorithmOf"/> numbers it, or 0 for none that <c>resolveContainerAlgorithm</c>
 	/// knows. A byte keeps the node of every diagram its size.
@@ -277,7 +287,14 @@ internal static class FlowchartData
 	/// <param name="defaultCurve"><c>flowchart.curve</c>.</param>
 	/// <param name="stepDuration"><c>flowchart.stepDuration</c>, which <c>getStepDuration</c> reads as 1 when it is not a positive number.</param>
 	/// <param name="stepNumbers"><c>flowchart.stepNumbers</c>.</param>
-	public static (List<FlowNode> Nodes, List<FlowEdge> Edges) Get(FlowchartDocument document, double padding, string? defaultCurve, double? stepDuration = null, bool stepNumbers = false)
+	/// <param name="closed">The ids of the subgraphs drawn collapsed, as <see cref="FlowchartCollapse.Closed"/> gives them, or null for those the source collapses.</param>
+	public static (List<FlowNode> Nodes, List<FlowEdge> Edges) Get(
+		FlowchartDocument document,
+		double padding,
+		string? defaultCurve,
+		double? stepDuration = null,
+		bool stepNumbers = false,
+		HashSet<string>? closed = null)
 	{
 		var subgraphs = document.Subgraphs;
 		var lookup = new Dictionary<string, FlowchartSubgraph>(StringComparer.Ordinal);
@@ -298,9 +315,10 @@ internal static class FlowchartData
 			}
 		}
 
-		bool IsCollapsed(string id) =>
-			lookup.TryGetValue(id, out var s) && s.Metadata is { Kind: MermaidValueKind.Mapping } metadata
-			&& metadata.Entries.TryGetValue("view", out var view) && view is { Kind: MermaidValueKind.String, String: "collapsed" };
+		bool IsCollapsed(string id) => closed is not null
+			? closed.Contains(id)
+			: lookup.TryGetValue(id, out var s) && s.Metadata is { Kind: MermaidValueKind.Mapping } metadata
+				&& metadata.Entries.TryGetValue("view", out var view) && view is { Kind: MermaidValueKind.String, String: "collapsed" };
 
 		string? OutermostCollapsed(string id)
 		{
@@ -406,6 +424,17 @@ internal static class FlowchartData
 			}
 		}
 
+		// The place of the first node each collapsed subgraph hides, made only for a diagram with one.
+		Dictionary<string, int>? firstHidden = null;
+		for (var i = 0; i < document.Nodes.Count && collapsedAncestor.Count > 0; i++)
+		{
+			if (collapsedAncestor.TryGetValue(document.Nodes[i].Id, out var ancestor))
+			{
+				firstHidden ??= new Dictionary<string, int>(StringComparer.Ordinal);
+				_ = firstHidden.TryAdd(ancestor, i);
+			}
+		}
+
 		var nodes = new List<FlowNode>();
 		var ids = new HashSet<string>(StringComparer.Ordinal);
 		for (var i = subgraphs.Count - 1; i >= 0; i--)
@@ -434,6 +463,7 @@ internal static class FlowchartData
 				IsSubgraph = true,
 				DomId = subgraph.Id,
 				ContainerAlgorithm = collapsed ? (byte)0 : FlowchartElk.ContainerAlgorithmOf(MetadataString(subgraph.Metadata, "algorithm")),
+				Declared = collapsed && firstHidden is not null && firstHidden.TryGetValue(subgraph.Id, out var first) ? FlowNode.DeclaredAt(first) : (short)-1,
 			});
 		}
 
@@ -465,6 +495,7 @@ internal static class FlowchartData
 				Classes = "default " + string.Join(' ', vertex.Classes),
 				CssStyles = vertex.Styles,
 				CssCompiledStyles = CompiledStyles(classes, ["default", "node", .. vertex.Classes]),
+				Declared = FlowNode.DeclaredAt(i),
 				Shape = FlowchartShapes.Drawn(vertex),
 				Vertex = vertex,
 				IsGroup = groups.Contains(vertex.Id),
