@@ -21,7 +21,7 @@ typedef StmErrorBuilder = Widget Function(BuildContext context, StmRenderError e
 /// with no gesture. The camera is one Transform over the drawing, so a pan or a zoom renders nothing again.
 ///
 /// The attribute output names one font family, SvgOutput.fontFamily of the render, Liberation Sans by default, which
-/// the app registers, as the package's README shows.
+/// the app registers, as docs/viewers.md of the repository shows.
 class StmDiagram extends StatefulWidget {
   const StmDiagram({
     super.key,

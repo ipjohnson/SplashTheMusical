@@ -148,8 +148,9 @@ nothing again.
 - **The renderer.** `StmRenderer` keeps one isolate, spawned on its first render, which builds its `Mermaid` once with
   `createMermaid` of `tools/packages/dart/splash_the_musical.dart`, with the mockup type beside the host's modules. Each
   render there writes the attribute output and measures it. On the web, which has no isolates, it renders in a later
-  event of the page's thread. The example does not build for the web yet: dart2js refuses integer
-  literals of `splash_the_musical` that JavaScript cannot hold, as ipjohnson/SplashTheMusical#939 records. Several widgets may share one renderer, and a widget given none makes its own.
+  event of the page's thread. The example does not build for the web yet: dart2js refuses integer literals of
+  `splash_the_musical` that JavaScript cannot hold, as ipjohnson/SplashTheMusical#939 records. Several widgets may
+  share one renderer, and a widget given none makes its own.
 - **What it gives back.** `StmDrawing` holds the SVG, its `viewBox`, a `HitIndex` and the render's diagnostics. A
   source that does not render fails with `StmRenderException`, which carries `MermaidParseException`'s diagnostics.
 - **Bounds.** The render isolate measures the attribute output, because neither `RenderedSvg` nor `AnimatedSvg` gives
