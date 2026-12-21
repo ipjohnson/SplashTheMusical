@@ -217,17 +217,27 @@ the records commit.
 
 ## The swim-death-rattle-dazzle job
 
-The `swim-death-rattle-dazzle` job runs `tools/swim/run.sh`, which builds InauguralSwim, transpiles DeathRattleDazzle
-and its probe, and runs the probe with node, dart and java. It runs on Linux after the gate, and no job needs it, so it
-is on no other job's path. On a developer's Mac on 2026-12-17 the script took 3.2 minutes: 1.2 to build swim, 1 for
-`swim check`, 0.6 for `swim build`, and 0.4 for tsc and the three targets.
+The `swim-death-rattle-dazzle` job runs `tools/swim/run.sh`, which installs InauguralSwim.Tool, transpiles
+DeathRattleDazzle and its probe, and runs the probe with node, dart and java. It runs on Linux after the gate, and no job
+needs it, so it is on no other job's path. On a developer's Mac on 2026-12-17 the script took 3.2 minutes: 1.2 to build
+swim, 1 for `swim check`, 0.6 for `swim build`, and 0.4 for tsc and the three targets. Since 2026-12-21 it restores the
+tool from NuGet in place of the build of swim.
 
 ## The swim-mockup job
 
-The `swim-mockup` job runs `tools/swim/check.sh Mockup`, which builds InauguralSwim and runs `swim check` on
+The `swim-mockup` job runs `tools/swim/check.sh Mockup`, which installs InauguralSwim.Tool and runs `swim check` on
 `tools/swim/mockup.swim.json`. It runs on Linux after the gate, and no job needs it, so it is on no other job's path.
 On a developer's Mac on 2026-12-17, with NuGet's cache warm, the script took 9 seconds, the fetch and build of swim
-included. A build of swim with a cold cache restores its packages first, and the section above gives it 1.2 minutes.
+included.
+
+## The transpiled-packages and transpiled-svg jobs
+
+The `transpiled-packages` job runs `tools/packages/transpiled.sh`, which writes the npm and pub packages with
+`swim build` and checks them with tsc, `dart analyze`, `npm pack` and `dart pub publish --dry-run`. The
+`transpiled-svg` job downloads the packages it uploads and runs `tools/packages/transpiled-svg.sh`, which builds the
+tests to write .NET's lines and renders the app probe through each package in both outputs. Both run on Linux, and no
+other job needs them, so they are on no other job's path. On a developer's Mac on 2026-12-21, with NuGet's and npm's
+caches warm and the tests built, the two scripts together took 1.6 minutes.
 
 ## The swim-stm job
 

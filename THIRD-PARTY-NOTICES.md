@@ -1287,14 +1287,15 @@ SOFTWARE.
 
 ## InauguralSwim
 
-`tools/swim/check.sh` fetches [ipjohnson/InauguralSwim](https://github.com/ipjohnson/InauguralSwim) at a pinned commit,
-builds its command and runs `swim check`, in the way of that repository's `tests/stm/run.sh`, which it follows.
+`tools/swim/check.sh` runs `swim check` of [ipjohnson/InauguralSwim](https://github.com/ipjohnson/InauguralSwim)'s
+package InauguralSwim.Tool, in the way of that repository's `tests/stm/run.sh`, which it follows.
 `tools/swim/run.sh` builds DeathRattleDazzle's probe with `swim build`, type-checks its TypeScript, runs it on each
 target and compares the lines with .NET's, following that repository's `tests/rrk/run.sh`. The mains of
 `tools/swim/death-rattle-dazzle` follow its `tests/rrk/main`. `src/SplashTheMusical` compiles the source file of its
 package InauguralSwim.Annotations, the internal attribute classes of `[DotNetOnly]` and the other escape hatches.
 `src/SplashTheMusical.Layout` compiles the source files of its package InauguralSwim.Portable, the internal class
-`JsMath`.
+`JsMath`. The npm package splash-the-musical and the pub package splash_the_musical, which `tools/packages/transpiled.sh`
+writes with `swim build`, hold the files of InauguralSwim's runtime that the transpiled code uses.
 
 ```
 MIT License
