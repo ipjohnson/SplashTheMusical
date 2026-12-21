@@ -42,6 +42,7 @@ public static partial class Playground
 				"compact" or "derived" => Engine(Compact(rewritten, null, 0)).RenderSvg(rewritten, Options(svgId, "dread", CompactSpacing)),
 				"stable-soft" => Engine(Compact(rewritten, Hints(source, document, tree, rewritten), 0.3)).RenderSvg(rewritten, Options(svgId, "dread", CompactSpacing)),
 				"stable-strong" => Engine(Compact(rewritten, Hints(source, document, tree, rewritten), 3)).RenderSvg(rewritten, Options(svgId, "dread", CompactSpacing)),
+				"areas" => Areas(source).RenderSvg(rewritten, Options(svgId, "dread", CompactSpacing)),
 				_ when variant.StartsWith("dread:", StringComparison.Ordinal) => Flags(rewritten, variant, out var spacing).RenderSvg(rewritten, Options(svgId, "dread", spacing)),
 				_ => throw new ArgumentException($"No variant {variant}."),
 			};
@@ -59,6 +60,26 @@ public static partial class Playground
 	}
 
 	private const int CompactSpacing = 25;
+
+	// What the areas variant keeps of each source's levels between clicks.
+	private static readonly Dictionary<string, AreasState> AreaStates = new(StringComparer.Ordinal);
+
+	private static Mermaid Areas(string source)
+	{
+		if (!AreaStates.TryGetValue(source, out var state))
+		{
+			AreaStates[source] = state = new AreasState();
+		}
+
+		var engine = new AreasEngine(state, declared => new DreadVariant
+		{
+			Declared = declared,
+			TurnLatest = true,
+			TightAlign = true,
+			NoSinkMove = true,
+		}, CompactSpacing);
+		return new Mermaid(layoutEngines: [engine]);
+	}
 
 	// A dread variant of named changes, such as dread:tight,latest,declared,nosink,c1,s25, to see what each buys.
 	private static Mermaid Flags(FlowchartDocument document, string variant, out int spacing)

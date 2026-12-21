@@ -23,6 +23,7 @@ const variants = [
 	['stable-strong', '3. Stable, strong hints'],
 	['derived', '4. Derived from the full drawing'],
 	['dagre', '5. Dagre'],
+	['areas', '6. Areas: each group laid out alone, opening pushes the rest'],
 	['dread:tight', '2a. Dread, tight alignment only'],
 	['dread:latest,declared', '2b. Dread, cycle fix only'],
 	['dread:nosink', '2c. Dread, no end-node move only'],
