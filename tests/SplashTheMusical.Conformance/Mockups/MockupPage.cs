@@ -38,7 +38,7 @@ namespace SplashTheMusical.Conformance.Mockups;
 /// <para>
 /// Chromium draws no ellipsis on the text of a flex container, because the text is an anonymous flex item as wide as
 /// itself. So the script wraps the text of an element that cuts it with an ellipsis, one with <c>text-overflow:
-/// ellipsis</c>, <c>overflow: hidden</c> and <c>white-space: nowrap</c>, in a <c>mockup-text</c> block. The block is at
+/// ellipsis</c>, <c>overflow: hidden</c> and <c>white-space: nowrap</c> or <c>pre</c>, in a <c>mockup-text</c> block. The block is at
 /// most as wide as the element's content box, and cuts its text there with an ellipsis, as STM draws it.
 /// tools/oracle/mockup.mjs lists the block's text as its element's.
 /// </para>
@@ -63,7 +63,7 @@ internal static class MockupPage
 	public const string Mono = "\"Liberation Mono\"";
 
 	private const string Reset = """
-		:where(html, body, div, p, h1, h2, h3, h4, h5, h6, button, hr, input, select, textarea, img, icon, header, nav, main,
+		:where(html, body, div, p, pre, h1, h2, h3, h4, h5, h6, button, hr, input, select, textarea, img, icon, header, nav, main,
 			section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, b, i, u, s, mark, kbd, code, blockquote,
 			figure, figcaption, form, table, caption, thead, tbody, tfoot, tr, th, td, fieldset, legend, progress, details, summary, dialog) {
 			display: flex; flex-direction: column; box-sizing: border-box; margin: 0; padding: 0;
@@ -115,7 +115,7 @@ internal static class MockupPage
 		document.body.remove();
 		for (const element of root.querySelectorAll('*')) {
 			const style = getComputedStyle(element);
-			if (style.textOverflow !== 'ellipsis' || style.overflowX === 'visible' || style.whiteSpace !== 'nowrap') continue;
+			if (style.textOverflow !== 'ellipsis' || style.overflowX === 'visible' || !['nowrap', 'pre'].includes(style.whiteSpace)) continue;
 			for (const node of [...element.childNodes]) {
 				if (node.nodeName === 'MOCKUP-LINE') {
 					node.style.cssText = 'max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis';
@@ -252,6 +252,12 @@ internal static class MockupPage
 			case "select":
 				html.Append("<option>").Append(WebUtility.HtmlEncode(MockupRenderer.ShownText(element) ?? "")).Append("</option></select>");
 				return;
+		}
+
+		// The HTML parser drops a line break right after <pre>, so one that the text starts with is written twice.
+		if (element.Tag == "pre" && element.Text is ['\n', ..])
+		{
+			html.Append('\n');
 		}
 
 		html.Append(WebUtility.HtmlEncode(element.Text ?? ""));

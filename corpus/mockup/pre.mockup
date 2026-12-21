@@ -1,0 +1,18 @@
+mockup
+body:
+  - h3: Deploy
+  - pre: |
+      def deploy(plan):
+          if plan.ready:
+              ship(plan)   # now
+
+          return plan
+  - pre:
+      - code: |
+          name      status
+          editor    ok
+          viewer    late
+style: |
+  :root { padding: 16px; gap: 12px }
+  pre { padding: 8px 12px; border: 1px solid var(--border); background: var(--surface) }
+canvas: { width: 360 }

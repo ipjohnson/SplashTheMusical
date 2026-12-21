@@ -50,6 +50,7 @@ internal static class DreadRanks
 		scratch.BandLast = DreadScratch.Ints(scratch.BandLast, bands);
 		scratch.BandKey = DreadScratch.Doubles(scratch.BandKey, bands);
 
+		var pins = scratch.Holds is null ? null : scratch.Holds.NodePin;
 		var rank = scratch.NodeRank;
 		var tailStart = scratch.TailStart;
 		var tailEdges = scratch.TailEdges;
@@ -124,7 +125,7 @@ internal static class DreadRanks
 		for (var v = 0; v < n; v++)
 		{
 			scratch.Check.Tick();
-			if (cls[v] != v || indeg[v] != 0)
+			if (cls[v] != v || indeg[v] != 0 || (pins is not null && pins[v] == DreadHolds.PinFirst))
 			{
 				continue;
 			}
@@ -171,6 +172,11 @@ internal static class DreadRanks
 			}
 		}
 
+		if (pins is not null)
+		{
+			Pin(pins, rank, n);
+		}
+
 		var lowest = int.MaxValue;
 		var highest = int.MinValue;
 		for (var v = 0; v < n; v++)
@@ -203,6 +209,58 @@ internal static class DreadRanks
 				first[b] = Math.Min(first[b], rank[v]);
 				last[b] = Math.Max(last[b], rank[v]);
 				key[b] = Math.Min(key[b], scratch.NodeKey[v]);
+			}
+		}
+	}
+
+	/// <summary>
+	/// Gives the nodes pinned first the first rank to themselves, and the nodes pinned last a rank of their own after
+	/// every other node. Every other node moves a rank on when one of them shares the first rank with a pinned node.
+	/// </summary>
+	private static void Pin(int[] pins, int[] rank, int n)
+	{
+		var least = int.MaxValue;
+		for (var v = 0; v < n; v++)
+		{
+			least = Math.Min(least, rank[v]);
+		}
+
+		var first = false;
+		var shared = false;
+		for (var v = 0; v < n; v++)
+		{
+			if (pins[v] == DreadHolds.PinFirst)
+			{
+				first = true;
+				rank[v] = least;
+			}
+			else if (pins[v] != DreadHolds.PinLast && rank[v] == least)
+			{
+				shared = true;
+			}
+		}
+
+		var after = least;
+		for (var v = 0; v < n; v++)
+		{
+			if (pins[v] == DreadHolds.PinLast)
+			{
+				continue;
+			}
+
+			if (first && shared && pins[v] != DreadHolds.PinFirst)
+			{
+				rank[v]++;
+			}
+
+			after = Math.Max(after, rank[v] + 1);
+		}
+
+		for (var v = 0; v < n; v++)
+		{
+			if (pins[v] == DreadHolds.PinLast)
+			{
+				rank[v] = after;
 			}
 		}
 	}

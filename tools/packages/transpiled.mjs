@@ -73,6 +73,7 @@ function writeConfig() {
 			// The stm command, which the npm package splash-the-musical-cli runs over its node host as
 			// splash-the-musical/commands.
 			{ name: 'commands', uses: ['layout', 'core'], folders: [join(repo, 'src/SplashTheMusical.Commands')] },
+			{ name: 'viewer', uses: ['core'], folders: [join(repo, 'src/SplashTheMusical.Viewer')] },
 		],
 		targets: {
 			ts: { out: join(out, 'ts'), name: 'splash-the-musical', version },

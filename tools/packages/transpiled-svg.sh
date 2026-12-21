@@ -6,7 +6,11 @@
 # renderSvg, in the stylesheet output and in the attribute output, from an npm project that installs the tarball and a
 # Dart program that depends on the pub package by its path. Each target's lines must be the lines that
 # AppProbeTests.WritesTheFilesWhenAsked writes from .NET. It fails on a line that differs, and prints each with both
-# values. Everything goes to .artifacts/transpiled-svg.
+# values.
+#
+# The viewer probe runs the cases of tools/packages/probe/viewer.txt through each package's viewer kernel, with
+# viewer.mjs and viewer.dart beside it, and holds their lines to those ViewerProbeTests.WritesTheFileWhenAsked writes
+# from .NET in the same way. Everything goes to .artifacts/transpiled-svg.
 #
 #   tools/packages/transpiled-svg.sh
 set -euo pipefail
@@ -29,31 +33,34 @@ echo "pub: $(sed -n -e 's/^version: //p' "$packages/pub/pubspec.yaml")"
 
 echo ".NET"
 (cd "$repo" && STM_APP_PROBE_DIR="$out" dotnet run --project tests/SplashTheMusical.Tests -- \
-	--filter "FullyQualifiedName=SplashTheMusical.Tests.Transpile.AppProbeTests.WritesTheFilesWhenAsked") > "$out/dotnet-run.txt" 2>&1 || {
+	--filter "FullyQualifiedName=SplashTheMusical.Tests.Transpile.AppProbeTests.WritesTheFilesWhenAsked|FullyQualifiedName=SplashTheMusical.Tests.Viewer.ViewerProbeTests.WritesTheFileWhenAsked") > "$out/dotnet-run.txt" 2>&1 || {
 	cat "$out/dotnet-run.txt" >&2
 	echo "The .NET run of the probe failed." >&2
 	exit 1
 }
-echo ".NET: $(wc -l < "$out/dotnet.txt" | tr -d ' ') lines"
+echo ".NET: $(wc -l < "$out/dotnet.txt" | tr -d ' ') lines, and $(wc -l < "$out/dotnet-viewer.txt" | tr -d ' ') of the viewer probe"
 
 mkdir -p "$out/node"
-cp "$here/probe/main.mjs" "$out/node/main.mjs"
+cp "$here/probe/main.mjs" "$here/probe/viewer.mjs" "$out/node/"
 printf '{ "name": "probe", "private": true, "type": "module", "dependencies": { "splash-the-musical": "file:%s" } }\n' "$tarball" > "$out/node/package.json"
 (cd "$out/node" && npm install --no-audit --no-fund --loglevel=error > /dev/null)
 node "$out/node/main.mjs" "$out/sources.txt" > "$out/node.txt"
 node "$out/node/main.mjs" "$out/sources.txt" attributes > "$out/node-attributes.txt"
+node "$out/node/viewer.mjs" "$here/probe/viewer.txt" > "$out/node-viewer.txt"
 
 mkdir -p "$out/dart/bin"
-cp "$here/probe/main.dart" "$out/dart/bin/main.dart"
+cp "$here/probe/main.dart" "$here/probe/viewer.dart" "$out/dart/bin/"
 printf 'name: probe\npublish_to: none\nenvironment:\n  sdk: ^3.0.0\ndependencies:\n  splash_the_musical:\n    path: %s\n' "$packages/pub" > "$out/dart/pubspec.yaml"
-(cd "$out/dart" && dart pub get > /dev/null && dart compile exe -o probe bin/main.dart > /dev/null)
+(cd "$out/dart" && dart pub get > /dev/null && dart compile exe -o probe bin/main.dart > /dev/null && dart compile exe -o viewer bin/viewer.dart > /dev/null)
 "$out/dart/probe" "$out/sources.txt" > "$out/dart.txt"
 "$out/dart/probe" "$out/sources.txt" attributes > "$out/dart-attributes.txt"
+"$out/dart/viewer" "$here/probe/viewer.txt" > "$out/dart-viewer.txt"
 
 failed=()
-for target in node dart node-attributes dart-attributes; do
+for target in node dart node-attributes dart-attributes node-viewer dart-viewer; do
 	case "$target" in
 		*-attributes) expected="$out/dotnet-attributes.txt" ;;
+		*-viewer) expected="$out/dotnet-viewer.txt" ;;
 		*) expected="$out/dotnet.txt" ;;
 	esac
 	if cmp -s "$expected" "$out/$target.txt"; then
@@ -76,4 +83,4 @@ if [[ ${#failed[@]} -gt 0 ]]; then
 	echo "Failed: ${failed[*]}." >&2
 	exit 1
 fi
-echo "Passed: both packages draw .NET's SVGs in both outputs."
+echo "Passed: both packages draw .NET's SVGs in both outputs, and their viewer kernels give .NET's lines."
