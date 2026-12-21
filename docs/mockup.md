@@ -7,8 +7,8 @@ A prototype of the first part is built, and the rest is not. `Mockup.Default` re
 `canvas` and `states`, and draws the tags `div`, `p`, `h1` to `h6`, `header`, `nav`, `main`, `section`, `aside`,
 `footer`, `article`, `ul`, `ol`, `li`, `label`, `span`, `a`, `strong`, `em`, `small`, `button`, `input`, `select`,
 `textarea`, `img`, `icon`, `hr`, `table`, `tr`, `th` and `td` with flex layout, table layout, positioned boxes, text
-and paint, in the presets `wireframe`, `clean` and `none`, in every look and in both SVG outputs. An element's `in` and
-`RenderOptions.State` are built. Of [Animation](#animation), the targets, the actions `show`, `hide`, `highlight`,
+and paint, in the presets `wireframe`, `clean` and `none`, in every look and in both SVG outputs. An element's `in`,
+`RenderOptions.State`, `RenderedSvg.States` and `stm render --state` are built. Of [Animation](#animation), the targets, the actions `show`, `hide`, `highlight`,
 `focus`, `callout`, `badge`, `mark`, `clear` and `state`, the presets `build`, `point` and `tour`, and the time a
 step takes to read are built, in both outputs. `walk`, `type` and `press` are not. A part of this design that is not
 built yet is a problem with the code `NotBuilt`, so a source never draws without it. Of what decision 26 added, the familiar
@@ -572,6 +572,16 @@ alone makes a box a row.
   ellipsis ends it there. A browser draws no ellipsis on the text of a flex container, so the corpus's page wraps such
   a text in a block, which cuts it as STM does. An element as wide as its text, such as one in a column with
   `align-items: center` and no `width`, cuts nothing.
+- **A positioned box is painted as CSS stacks it.** The canvas, a positioned box with a `z-index` and a box with an
+  `opacity` under 1 each root a stacking context, which holds the positioned boxes inside it. A context paints its own
+  box, then the boxes it holds whose `z-index` is under 0, then its flow, then the others, each in the order of its
+  `z-index` and of the tree among equals. A box whose `z-index` is `auto` holds none, so the boxes positioned inside
+  it are painted by the context it is in. A box with an `opacity` is painted in the order of the tree among its
+  siblings, where CSS paints it after them as a positioned box with `z-index: 0`, which shows only where it overlaps
+  one of them.
+- **A positioned box is clipped as its containing block's content is.** A relative box is clipped by each box above
+  it with `overflow: hidden`. An absolute box is clipped by its containing block when that clips, and by each box
+  that clips its containing block, and not by a box that clips between them, as Chromium paints it.
 - **A line wider than its box starts at the box's start**, whatever its `text-align`, as CSS places it.
 - **A rounded border whose sides differ** is the ring between the box's outline and the inside of its border. Each
   side paints its part of the ring, cut along the line from the box's corner through the border's inner corner, as a
@@ -779,7 +789,8 @@ its shadow and its text are drawn as in any other look, and no box moves.
   warning of a box drawn outside the canvas.
 - **A render draws one state or all of them.** `RenderOptions.State` names the state a render draws, as
   `AnimationOptions.Ending` names an ending. Without it, a render draws every state side by side in the order of
-  `states`, each with its name under it. The result lists the states' names in that order.
+  `states`, each with its name under it. The result's `RenderedSvg.States` lists the states' names in that order, and
+  is empty for a source without `states`. `stm render plans.mockup --state Dialog` draws the state Dialog.
 - **A host that can flip shows a tab for each state**, from that list, and opens on the first. It renders each
   state by its name.
 - **A host that cannot flip**, such as a Markdown file on GitHub, shows the render without `State`.
@@ -1304,7 +1315,8 @@ plans.mockup:31:11: warning TextCut: The text 'Delete version 1' is 148 px wide 
     message. It says whether the box cuts the text or the text runs past it. A text an ellipsis ends, a field's value
     or placeholder, an img's alt and the lines a textarea does not show are cut too.
   - `OffCanvas`: a box that reaches past an edge of the canvas, with how far. What is inside it is not reported
-    again, and nor is a box inside one that clips, unless it is positioned.
+    again, and nor is a box inside one that clips, unless it is a positioned box the box that clips does not hold, as
+    [Properties](#properties) says.
   - `UnmatchedRule`: a selector of the source's `style` that matches no element in any state, at the selector. A
     selector that names the class `dark` matches in the other look, and is not reported.
   - `LowContrast`: a text whose colour has a contrast under 4.5 to 1 with the backgrounds under it, painted over white
@@ -1320,7 +1332,7 @@ plans.mockup:31:11: warning TextCut: The text 'Delete version 1' is 148 px wide 
   the font smoothing properties dropped, a rule of `:hover`, `:focus`, `:focus-visible`, `:active` or `:visited` that
   matches nothing, and a property a run cannot take. Its message gives the declaration and what was drawn.
 - **Limits** are `ResourceLimits`', with the element count against `MaxElements` after every repeat has run, once
-  for each state the render draws. The parse counts the elements too, so a source past the limit is refused before it
+  for each state the render draws, so the states of a render of every state are held to it together. The parse counts the elements too, so a source past the limit is refused before it
   is laid out. The parse checks `RenderDeadline` and the call's token before each element, the layout before each
   element of each state, and the drawing before each box and text.
 

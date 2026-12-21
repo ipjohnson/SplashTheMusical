@@ -29,6 +29,11 @@ margin-auto	0.9808	0.8975
 nested	0.9631	0.8525
 overlay@list	0.9564	0.8551
 overlay@dialog	0.9612	0.8244
+position-clip@closed	0.9883	0.9311
+position-clip@open	0.9935	0.9483
+position-negative	0.9994	0.9883
+position-nested	0.9992	0.9694
+position-opacity	0.9944	0.9440
 position	0.9815	0.9126
 preset-clean@screen	0.9902	0.9179
 preset-clean@dialog	0.9919	0.8872

@@ -49,6 +49,20 @@ public class MockupLimitTests
 	}
 
 	[VerifyTest]
+	public void TheStatesARenderDrawsAreHeldToMaxElementsTogether()
+	{
+		const string threeStates = "mockup\nstates: [Empty, List, Dialog]\nbody:\n  - h1: Plans\n  - p: Text\n  - button: Open\n";
+		var document = Mockup.Default.Parse(threeStates, new ParseOptions { Limits = FiveElements });
+
+		var thrown = Throws<MermaidResourceLimitException>(() => Mockup.Default.RenderSvg(document, new RenderOptions { Limits = FiveElements }));
+
+		(thrown.LimitName, thrown.ObservedValue, thrown.LimitValue).Should().Be((nameof(ResourceLimits.MaxElements), 6L, 5L));
+		(thrown.Diagnostics[0].Line, thrown.Diagnostics[0].Column).Should().Be((6, 5));
+		Mockup.Default.RenderSvg(document, new RenderOptions { Limits = FiveElements, State = "Dialog" }).Should().Contain(">Open</text>");
+		Mockup.Default.RenderSvg(document, new RenderOptions { Limits = FiveElements with { MaxElements = 9 } }).Should().Contain(">Dialog</text>");
+	}
+
+	[VerifyTest]
 	public void ATokenCancelledPartWayThroughTheParseStopsItAtTheNextElement()
 	{
 		using var source = new CancellationTokenSource();

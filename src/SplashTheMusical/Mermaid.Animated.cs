@@ -26,6 +26,12 @@ public sealed partial class Mermaid
 	private RenderedSvg Render(MermaidDocument document, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint)
 	{
 		ArgumentNullException.ThrowIfNull(document);
+		var (svg, animation) = RenderAnimated(document, options, limits, checkpoint);
+		return new RenderedSvg(svg, animation, ModuleFor(document) is DiagramModuleBase module ? module.States(document) : null);
+	}
+
+	private (string Svg, AnimatedSvg? Animation) RenderAnimated(MermaidDocument document, RenderOptions? options, ResourceLimits limits, Checkpoint checkpoint)
+	{
 		var animationOptions = options?.Animation ?? _options.Animation;
 
 		// Draw reports an ending the options name that the animation lacks.
@@ -34,7 +40,7 @@ public sealed partial class Mermaid
 		var edges = animationOptions.Enabled && ModuleFor(document) is DiagramModuleBase edgeModule && edgeModule.MayAnimateEdges(document);
 		if (model is null && !edges)
 		{
-			return new RenderedSvg(RenderSvg(document, options, limits, checkpoint), null);
+			return (RenderSvg(document, options, limits, checkpoint), null);
 		}
 
 		// The layered render is the still attribute output without compact output, which draws every state, every
@@ -55,7 +61,7 @@ public sealed partial class Mermaid
 		var (still, layered, @base, layers, total) = RenderLayers(document, layerOptions, limits, checkpoint, model, options?.Diagnostics);
 		if (layered is null)
 		{
-			return new RenderedSvg(svg ?? still, null);
+			return (svg ?? still, null);
 		}
 
 		var playing = layered.Model;
@@ -63,7 +69,7 @@ public sealed partial class Mermaid
 		{
 			var single = layered.Manifest(null, null);
 			ResourceGuard.OutputLength(total + single.Length, limits);
-			return new RenderedSvg(svg ?? still, new AnimatedSvg(layered, still, @base, layers, single, limits));
+			return (svg ?? still, new AnimatedSvg(layered, still, @base, layers, single, limits));
 		}
 
 		// Each ending the render does not play is a render of its own, whose diagnostics the first already gave.
@@ -96,7 +102,7 @@ public sealed partial class Mermaid
 
 		var manifest = layered.Manifest(null, null, others);
 		ResourceGuard.OutputLength(total + manifest.Length, limits);
-		return new RenderedSvg(svg ?? still, new AnimatedSvg(layered, still, @base, layers, manifest, limits, others));
+		return (svg ?? still, new AnimatedSvg(layered, still, @base, layers, manifest, limits, others));
 	}
 
 	/// <summary>

@@ -36,6 +36,9 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 	/// <remarks>The layout draws the states the animation shows over each other.</remarks>
 	internal override bool LaysOutPlayed => true;
 
+	internal override IReadOnlyList<string>? States(MermaidDocument document) =>
+		document is MockupDocument { States.Count: > 0 } mockup ? mockup.States.ConvertAll(static state => state.Name) : null;
+
 	/// <remarks>The layers draw each state the animation shows, and the still only the state it ends in.</remarks>
 	internal override bool LayersDrawMore(MermaidDocument document, DiagramAnimation animation) =>
 		document is MockupDocument { States: { Count: > 1 } } mockup && ScreenStateLowering.Shown(animation, MockupAnimation.Scope(mockup)).Shown.Count > 1;

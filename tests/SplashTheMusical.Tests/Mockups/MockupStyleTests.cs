@@ -265,7 +265,7 @@ public class MockupStyleTests
 			"  - .a: one\n  - .b: two\n  - p: three\n");
 
 		var (a, b) = (styles["one"], styles["two"]);
-		(a.Position, a.ZIndex, b.Position, b.ZIndex, styles["three"].Position).Should().Be((PwtPosition.Absolute, 3, PwtPosition.Relative, 0, PwtPosition.Static));
+		(a.Position, a.ZIndex, b.Position, b.ZIndex, styles["three"].Position).Should().Be((PwtPosition.Absolute, (int?)3, PwtPosition.Relative, (int?)null, PwtPosition.Static));
 		a.Offsets.Should().Equal([new MockupLength(PwtUnit.Px, 4), new MockupLength(PwtUnit.Percent, 10), new MockupLength(PwtUnit.Px, -6), MockupLength.Auto]);
 		b.Offsets[3].Should().Be(new MockupLength(PwtUnit.Px, 0));
 	}

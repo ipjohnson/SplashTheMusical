@@ -22,6 +22,52 @@ public class MockupCliTests
 		stdout.Should().Contain(">New plan<");
 	}
 
+	private const string Stated = "mockup\nstates: [Empty, List, Dialog]\nbody:\n  - h1: Plans\n  - p: { text: Nothing yet, in: Empty }\n  - p: { text: Two plans, in: List }\n  - p: { text: New plan, in: Dialog }\n";
+
+	[VerifyTest]
+	public void RenderWithAStateDrawsThatStateAlone()
+	{
+		var (code, stdout, stderr) = Run("plans.mockup", Stated, "render", "--state", "Dialog");
+
+		code.Should().Be(0);
+		stderr.Should().BeEmpty();
+		stdout.Should().Contain(">New plan<");
+		stdout.Should().NotContain(">Nothing yet<");
+		stdout.Should().NotContain(">Two plans<");
+		stdout.Should().NotContain(">Dialog</text>");
+	}
+
+	[VerifyTest]
+	public void RenderWithoutAStateDrawsEveryStateInARow()
+	{
+		var (code, stdout, _) = Run("plans.mockup", Stated, "render");
+
+		code.Should().Be(0);
+		foreach (var text in (string[])[">Nothing yet<", ">Two plans<", ">New plan<", ">Empty</text>", ">List</text>", ">Dialog</text>"])
+		{
+			stdout.Should().Contain(text);
+		}
+	}
+
+	[VerifyTest]
+	public void RenderRefusesAStateTheMockupDoesNotHave()
+	{
+		var (code, stdout, stderr) = Run("plans.mockup", Stated, "render", "--state", "Saved");
+
+		code.Should().Be(1);
+		stdout.Should().BeEmpty();
+		stderr.Should().Be("stm: error UnknownState: 'Saved' is not a state. The states are Empty, List and Dialog.\n");
+	}
+
+	[VerifyTest]
+	public void RenderRefusesAStateForAMermaidFile()
+	{
+		var (code, _, stderr) = Run("flow.mmd", "flowchart LR\n  a --> b\n", "render", "--state", "Dialog");
+
+		code.Should().Be(1);
+		stderr.Should().Contain("is not a .mockup file, so --state does not apply");
+	}
+
 	[VerifyTest]
 	public void RenderRefusesAMockupInAMermaidFile()
 	{

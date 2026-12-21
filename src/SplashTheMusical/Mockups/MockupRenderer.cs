@@ -36,7 +36,6 @@ internal ref struct MockupRenderer
 	private readonly MockupLayout _layout;
 	private readonly SvgWriter _svg;
 	private readonly MockupRenderContext _context;
-	private readonly List<(MockupNode Node, double X, double Y)> _positioned = [];
 	private readonly HashSet<MockupElement> _unknownIcons = new(ReferenceEqualityComparer.Instance);
 	private MockupTexts _texts;
 	private MockupFrame _frame;
@@ -115,8 +114,8 @@ internal ref struct MockupRenderer
 	}
 
 	/// <summary>
-	/// Draws one state: the boxes that are not positioned in the order of the tree, then the positioned ones over them
-	/// in the order of their <c>z-index</c>, and under the canvas the state's name when the drawing holds several.
+	/// Draws one state, with the canvas as the root of its stacking contexts, and under the canvas the state's name when
+	/// the drawing holds several.
 	/// </summary>
 	private void DrawFrame(MockupFrame frame)
 	{
@@ -132,25 +131,7 @@ internal ref struct MockupRenderer
 			}
 		}
 
-		_positioned.Clear();
-		DrawBox(frame.Root, 0, 0);
-		for (var next = 0; next < _positioned.Count; next++)
-		{
-			// The lowest z-index that is left, and the earliest of the tree among equals. A box drawn here may add more.
-			var lowest = next;
-			for (var i = next + 1; i < _positioned.Count; i++)
-			{
-				if (_positioned[i].Node.Style.ZIndex < _positioned[lowest].Node.Style.ZIndex)
-				{
-					lowest = i;
-				}
-			}
-
-			var (node, x, y) = _positioned[lowest];
-			_positioned.RemoveAt(lowest);
-			_positioned.Insert(next, (node, x, y));
-			DrawBox(node, x, y, positioned: true);
-		}
+		DrawBox(frame.Root, 0, 0, null, null);
 
 		if (several && frame.State is { } state)
 		{
@@ -173,19 +154,138 @@ internal ref struct MockupRenderer
 		}
 	}
 
-	private void DrawBox(MockupNode node, double originX, double originY, bool positioned = false)
+	/// <summary>Whether a box is positioned, and so is painted by the stacking context it is in and not in the order of the tree.</summary>
+	private static bool IsPositioned(MockupNode node) => node.Parent is not null && node.Run < 0 && node.Style.Position != PwtPosition.Static;
+
+	/// <summary>
+	/// Whether a box is the root of a stacking context, which holds the positioned boxes inside it: the canvas, a
+	/// positioned box with a <c>z-index</c>, and a box with an <c>opacity</c> under 1.
+	/// </summary>
+	private static bool FormsContext(MockupNode node) =>
+		node.Parent is null || (IsPositioned(node) && node.Style.ZIndex is not null) || node.Style.Opacity < 1;
+
+	/// <summary>
+	/// The clips that hold what is inside a box: <paramref name="clips"/>, the box's own, and over them the box's padding
+	/// box when it has <c>overflow: hidden</c>.
+	/// </summary>
+	private static MockupClip? Inner(MockupNode node, double x, double y, MockupClip? clips)
+	{
+		var style = node.Style;
+		var box = node.Box;
+		if (!style.OverflowHidden || node.Children.Count == 0)
+		{
+			return clips;
+		}
+
+		var corners = MockupCorners.Of(style, box.BoxWidth, box.BoxHeight);
+		return new MockupClip(new MockupRoundedBox(x, y, box.BoxWidth, box.BoxHeight, corners).Inset(box.BorderTop, box.BorderRight, box.BorderBottom, box.BorderLeft), clips);
+	}
+
+	/// <summary>
+	/// Adds the positioned boxes under <paramref name="parent"/> that the stacking context it is in or roots paints, in
+	/// the order of the tree, without going into a box that roots a context of its own. A relative box is clipped as its
+	/// parent's content is, and an absolute one as the content of its containing block, the nearest positioned box above
+	/// it or the canvas, is: <paramref name="block"/>.
+	/// </summary>
+	private static void Collect(MockupNode parent, double x, double y, MockupClip? clips, MockupClip? block, List<MockupLayer> into)
+	{
+		foreach (var child in parent.Children)
+		{
+			if (child.Box.Hidden || child.Run >= 0)
+			{
+				continue;
+			}
+
+			var (childX, childY) = Origin(child, x, y);
+			if (IsPositioned(child))
+			{
+				var own = child.Style.Position == PwtPosition.Absolute ? block : clips;
+				into.Add(new MockupLayer(child, x, y, own));
+				if (!FormsContext(child))
+				{
+					var inner = Inner(child, childX, childY, own);
+					Collect(child, childX, childY, inner, inner, into);
+				}
+			}
+			else if (!FormsContext(child))
+			{
+				Collect(child, childX, childY, Inner(child, childX, childY, clips), block, into);
+			}
+		}
+	}
+
+	/// <summary>
+	/// Draws the boxes a stacking context holds whose <c>z-index</c> is under 0, or else the others, in the order of their
+	/// <c>z-index</c> and of the tree among equals. Each is drawn inside the clips it has besides <paramref name="applied"/>,
+	/// those the context is drawn inside.
+	/// </summary>
+	private void DrawLayers(List<MockupLayer> layers, bool negative, MockupClip? applied)
+	{
+		foreach (var layer in layers)
+		{
+			if ((layer.Z < 0) != negative)
+			{
+				continue;
+			}
+
+			var clips = new List<MockupClip>();
+			for (var clip = layer.Clips; clip is not null && !Applies(applied, clip); clip = clip.Next)
+			{
+				clips.Add(clip);
+			}
+
+			for (var i = clips.Count - 1; i >= 0; i--)
+			{
+				StartClip(clips[i].Shape);
+			}
+
+			DrawBox(layer.Node, layer.X, layer.Y, layer.Clips, null);
+			for (var i = 0; i < clips.Count; i++)
+			{
+				_svg.EndElement();
+			}
+		}
+
+		static bool Applies(MockupClip? applied, MockupClip clip)
+		{
+			for (var each = applied; each is not null; each = each.Next)
+			{
+				if (ReferenceEquals(each, clip))
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+	}
+
+	/// <summary>Writes a clip path of <paramref name="shape"/> and starts the group it clips.</summary>
+	private void StartClip(MockupRoundedBox shape)
+	{
+		var id = $"{_context.SvgId}-clip-{_clips++}";
+		_svg.StartElement("clipPath");
+		_svg.WriteAttribute("id", id);
+		WriteShape(shape);
+		_svg.EndElement();
+		_svg.EndElement();
+		_svg.StartElement("g");
+		_svg.WriteAttribute("clip-path", $"url(#{id})");
+	}
+
+	/// <summary>
+	/// Draws a box and the boxes in the flow inside it. <paramref name="clips"/> are the clips the box is drawn inside,
+	/// and <paramref name="block"/> those of the content of its containing block. A box that roots a stacking context
+	/// draws the positioned boxes it holds: those with a negative <c>z-index</c> after its own drawing and under its
+	/// flow, and the others over its flow.
+	/// </summary>
+	private void DrawBox(MockupNode node, double originX, double originY, MockupClip? clips, MockupClip? block)
 	{
 		_context.Checkpoint.Check();
 		var box = node.Box;
 		var style = node.Style;
 		if (box.Hidden)
 		{
-			return;
-		}
-
-		if (!positioned && node.Run < 0 && node.Parent is not null && style.Position != PwtPosition.Static)
-		{
-			_positioned.Add((node, originX, originY));
 			return;
 		}
 
@@ -198,6 +298,20 @@ internal ref struct MockupRenderer
 			}
 
 			return;
+		}
+
+		var inner = Inner(node, x, y, clips);
+		if (node.Parent is null || IsPositioned(node))
+		{
+			block = inner;
+		}
+
+		List<MockupLayer>? layers = null;
+		if (FormsContext(node))
+		{
+			layers = [];
+			Collect(node, x, y, inner, block, layers);
+			Order(layers);
 		}
 
 		var faded = style.Opacity < 1;
@@ -253,28 +367,33 @@ internal ref struct MockupRenderer
 			marked = false;
 		}
 
-		var clipped = style.OverflowHidden && node.Children.Count > 0;
+		if (layers is { Count: > 0 })
+		{
+			DrawLayers(layers, negative: true, clips);
+		}
+
+		var clipped = inner != clips;
 		if (clipped)
 		{
-			var id = $"{_context.SvgId}-clip-{_clips++}";
-			_svg.StartElement("clipPath");
-			_svg.WriteAttribute("id", id);
-			var corners = MockupCorners.Of(style, box.BoxWidth, box.BoxHeight);
-			WriteShape(new MockupRoundedBox(x, y, box.BoxWidth, box.BoxHeight, corners).Inset(box.BorderTop, box.BorderRight, box.BorderBottom, box.BorderLeft));
-			_svg.EndElement();
-			_svg.EndElement();
-			_svg.StartElement("g");
-			_svg.WriteAttribute("clip-path", $"url(#{id})");
+			StartClip(inner!.Shape);
 		}
 
 		foreach (var child in node.Children)
 		{
-			DrawBox(child, x, y);
+			if (!IsPositioned(child))
+			{
+				DrawBox(child, x, y, inner, block);
+			}
 		}
 
 		if (clipped)
 		{
 			_svg.EndElement();
+		}
+
+		if (layers is { Count: > 0 })
+		{
+			DrawLayers(layers, negative: false, clips);
 		}
 
 		if (marked)
@@ -290,6 +409,23 @@ internal ref struct MockupRenderer
 		if (faded)
 		{
 			_svg.EndElement();
+		}
+	}
+
+	/// <summary>Sorts the boxes of a stacking context by their <c>z-index</c>, and keeps the order of the tree among equals.</summary>
+	private static void Order(List<MockupLayer> layers)
+	{
+		for (var i = 1; i < layers.Count; i++)
+		{
+			var layer = layers[i];
+			var at = i;
+			while (at > 0 && layers[at - 1].Z > layer.Z)
+			{
+				layers[at] = layers[at - 1];
+				at--;
+			}
+
+			layers[at] = layer;
 		}
 	}
 
@@ -1472,3 +1608,29 @@ internal ref struct MockupRenderer
 
 /// <summary>The part of a fieldset's top border its legend breaks: from <see cref="Left"/> to <see cref="Right"/>, down to <see cref="Bottom"/>.</summary>
 internal readonly record struct MockupGap(double Left, double Right, double Bottom);
+
+/// <summary>A clip a box is drawn inside: the padding box of a box with <c>overflow: hidden</c>, inside the clips of that box.</summary>
+internal sealed class MockupClip(MockupRoundedBox shape, MockupClip? next)
+{
+	public MockupRoundedBox Shape { get; } = shape;
+
+	public MockupClip? Next { get; } = next;
+}
+
+/// <summary>
+/// A positioned box a stacking context paints: the box, where its parent's border box is drawn, and the clips it is
+/// drawn inside.
+/// </summary>
+internal sealed class MockupLayer(MockupNode node, double x, double y, MockupClip? clips)
+{
+	public MockupNode Node { get; } = node;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public MockupClip? Clips { get; } = clips;
+
+	/// <summary>The box's <c>z-index</c>, with <c>auto</c> as 0.</summary>
+	public int Z => Node.Style.ZIndex ?? 0;
+}

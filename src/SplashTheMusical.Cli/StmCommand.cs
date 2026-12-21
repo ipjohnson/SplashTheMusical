@@ -11,7 +11,7 @@ namespace SplashTheMusical.Cli;
 public static partial class StmCommand
 {
 	public const string Usage = """
-		usage: stm render [input] [-o output] [--look name] [--theme name] [--config file] [--attributes] [--ending name]
+		usage: stm render [input] [-o output] [--look name] [--theme name] [--config file] [--attributes] [--ending name] [--state name]
 		       stm render [input] -o file.png [--png] [--scale n] [--look name] [--theme name] [--config file] [--ending name]
 		       stm render --animated [input] -o folder [--look name] [--theme name] [--config file] [--ending name]
 		       stm render --bundle [input] [-o output] [--look name] [--theme name] [--config file] [--ending name]
@@ -58,6 +58,7 @@ public static partial class StmCommand
 		not animate. Of an animation with endings, --animated also writes the files of each ending it does not play to
 		the folder ending-<n>, n counting the endings from 0.
 		--ending names the ending of the animation block that plays, instead of the first.
+		--state names the state of a .mockup file that render draws. Without it, render draws every state in a row.
 		""";
 
 	private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
@@ -208,9 +209,15 @@ public static partial class StmCommand
 			return 1;
 		}
 
+		if (options.State is not null && !mockup)
+		{
+			stderr.Write($"stm: {options.Input ?? "<stdin>"} is not a .mockup file, so --state does not apply\n");
+			return 1;
+		}
+
 		if (command == "render")
 		{
-			var rendered = mermaid.Render(document!);
+			var rendered = mermaid.Render(document!, options.State is null ? null : new RenderOptions { State = options.State });
 			if (options.Animated || options.Bundle)
 			{
 				return WriteAnimated(rendered, options, stdout, stderr);
@@ -377,11 +384,11 @@ public static partial class StmCommand
 		return 2;
 	}
 
-	private sealed record Options(string? Input, string? Output, string? Look, string? Theme, string? Config, bool Attributes, bool Animated, bool Bundle, string? Ending, bool Png, double? Scale)
+	private sealed record Options(string? Input, string? Output, string? Look, string? Theme, string? Config, bool Attributes, bool Animated, bool Bundle, string? Ending, bool Png, double? Scale, string? State)
 	{
 		public static Options? Parse(string command, IReadOnlyList<string> args, out string? error)
 		{
-			string? input = null, output = null, look = null, theme = null, config = null, ending = null, scaleText = null;
+			string? input = null, output = null, look = null, theme = null, config = null, ending = null, scaleText = null, state = null;
 			bool attributes = false, animated = false, bundle = false, png = false;
 			error = null;
 			for (var i = 1; i < args.Count && error is null; i++)
@@ -403,6 +410,9 @@ public static partial class StmCommand
 						break;
 					case "--ending" when command == "render":
 						error = Next(args, ref i, ref ending);
+						break;
+					case "--state" when command == "render":
+						error = Next(args, ref i, ref state);
 						break;
 					case "--attributes" when command == "render":
 						error = attributes ? $"{arg} is given twice" : null;
@@ -456,7 +466,7 @@ public static partial class StmCommand
 				}
 			}
 
-			return error is null ? new Options(input, output, look, theme, config, attributes, animated, bundle, ending, png, scale) : null;
+			return error is null ? new Options(input, output, look, theme, config, attributes, animated, bundle, ending, png, scale, state) : null;
 		}
 
 		// The value after the option at i, or the error when it is missing or the option was given before.

@@ -115,6 +115,33 @@ public class MockupWarningTests
 	}
 
 	[VerifyTest]
+	public void APositionedBoxIsReportedUnlessABoxThatClipsItHoldsIt()
+	{
+		const string source = """
+			mockup
+			preset: none
+			canvas: { width: 200, height: 100 }
+			style: |
+			  .clip { overflow: hidden; height: 40px }
+			  .held { position: relative; overflow: hidden; height: 40px }
+			  .escapes, .clipped, .moved { position: absolute; left: 180px; width: 40px; height: 10px }
+			  .moved { position: relative; left: 190px }
+			body:
+			  - .clip:
+			      - .escapes:
+			      - .moved:
+			  - .held:
+			      - .clipped:
+			""";
+
+		var (_, diagnostics) = Render(Stm, source);
+
+		var warning = Single(diagnostics);
+		(warning.Code, warning.Line, warning.Column).Should().Be(("OffCanvas", 11, 9));
+		warning.Message.Should().StartWith("'.escapes' is drawn outside the canvas");
+	}
+
+	[VerifyTest]
 	public void ASelectorThatMatchesNoElementIsAWarningAtTheSelector()
 	{
 		const string source = """
