@@ -1,8 +1,10 @@
 <script setup>
-import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { withBase } from 'vitepress'
 import { loadFont } from './fonts.js'
 import shop from './collapse/shop.mmd?raw'
+import { derive } from './collapse/derive.js'
+import { drawingMetrics, moveMetrics } from './collapse/metrics.js'
 
 // A prototype: STM lays the flowchart out again in the worker on each collapse or expand, and the page moves each
 // element from where the last drawing had it to where the new one has it. The camera is the svg's viewBox alone.
@@ -14,6 +16,23 @@ const editing = ref(shop)
 const collapsed = ref(new Set())
 const state = reactive({ status: 'loading', message: '', render: 0, total: 0 })
 const query = ref('')
+const variants = [
+	['baseline', '1. Baseline: dread'],
+	['compact', '2. Dread compact'],
+	['stable-soft', '3. Stable, soft hints'],
+	['stable-strong', '3. Stable, strong hints'],
+	['derived', '4. Derived from the full drawing'],
+	['dagre', '5. Dagre'],
+	['dread:tight', '2a. Dread, tight alignment only'],
+	['dread:latest,declared', '2b. Dread, cycle fix only'],
+	['dread:nosink', '2c. Dread, no end-node move only'],
+	['dread:c1', '2d. Dread, compaction 1 only'],
+	['dread:s25', '2e. Dread, spacing 25 only'],
+	['dread:tight,latest,declared', '2f. Dread, tight alignment and cycle fix'],
+	['dread:tight,latest,declared,nosink,s25', '2g. Dread compact without compaction'],
+]
+const variant = ref('compact')
+const metrics = ref(null)
 const moves = ref([])
 const last = computed(() => moves.value.at(-1))
 const host = ref()
@@ -54,7 +73,7 @@ async function layout(set) {
 	await started
 	return new Promise(resolve => {
 		pending = { id: ++requests, resolve }
-		worker.postMessage({ kind: 'collapse', id: requests, source: source.value, collapsed: [...set], svgId })
+		worker.postMessage({ kind: 'collapse', id: requests, source: source.value, collapsed: [...set], svgId, variant: variant.value })
 	})
 }
 
@@ -136,7 +155,7 @@ function fit() {
 }
 
 // Draws the set and moves each element from its old place. anchor is the id whose place on screen stays put.
-async function draw(set, anchor) {
+async function draw(set, anchor, reason) {
 	state.status = 'busy'
 	const result = await layout(set)
 	if (!result.ok) {
@@ -161,8 +180,11 @@ async function draw(set, anchor) {
 	svg = next
 	index.value = result.index
 	collapsed.value = new Set(set)
+	if (variant.value === 'derived') content = derive(next, result.index, set)
 	setCamera(camera ?? fitBox(content))
 	const after = measure(next)
+	metrics.value = drawingMetrics(next, after, content)
+	globalThis.__collapseMetrics = metrics.value
 
 	// The shift that keeps the anchor where it was on screen, applied to the camera and to every start position.
 	let shift = { x: 0, y: 0 }
@@ -174,8 +196,6 @@ async function draw(set, anchor) {
 	}
 
 	const easing = 'cubic-bezier(.4,0,.2,1)'
-	const distances = []
-	const moved = []
 	for (const [id, now] of after) {
 		// A group that opened, or a member of one, fades in from the place of the collapsed node it came out of.
 		const then = before.get(id)?.kind === now.kind ? before.get(id) : undefined
@@ -184,11 +204,6 @@ async function draw(set, anchor) {
 		if (origin) {
 			const dx = origin.cx + shift.x - now.cx
 			const dy = origin.cy + shift.y - now.cy
-			if (then) {
-				const distance = Math.hypot(dx, dy)
-				distances.push(distance)
-				moved.push({ id, distance, dx, dy })
-			}
 			const frames = [
 				{ transform: `translate(${local.e + dx}px, ${local.f + dy}px)` },
 				{ transform: `translate(${local.e}px, ${local.f}px)` },
@@ -261,34 +276,30 @@ async function draw(set, anchor) {
 		setTimeout(() => ghosts.remove(), duration * 1.5)
 	}
 
-	if (distances.length) {
-		// The median shift is a move of the whole drawing, which the camera could absorb. What is left is the change of shape.
-		const median = values => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
-		const mx = median(moved.map(m => m.dx))
-		const my = median(moved.map(m => m.dy))
-		const residual = moved.map(m => ({ id: m.id, distance: Math.hypot(m.dx - mx, m.dy - my) }))
-		const record = {
-			shift: Math.hypot(mx, my),
-			residualMean: residual.reduce((a, b) => a + b.distance, 0) / residual.length,
-			residualMax: Math.max(...residual.map(r => r.distance)),
-			residualWorst: residual.sort((a, b) => b.distance - a.distance).slice(0, 5).map(({ id, distance }) => ({ id, distance })),
-			action: anchor ? `${set.has(anchor) ? 'collapse' : 'expand'} ${anchor}` : 'all',
-			count: distances.length,
-			mean: distances.reduce((a, b) => a + b, 0) / distances.length,
-			max: Math.max(...distances),
-			worst: moved.sort((a, b) => b.distance - a.distance).slice(0, 5).map(({ id, distance }) => ({ id, distance })),
-		}
-		moves.value = [...moves.value, record]
+	const moved = oldSvg ? moveMetrics(before, after, shift) : null
+	if (moved) {
+		const action = reason ?? (anchor ? `${set.has(anchor) ? 'collapse' : 'expand'} ${anchor}` : 'all')
+		moves.value = [...moves.value, { variant: variant.value, action, ...moved }]
 		globalThis.__collapseMoves = moves.value
 	}
 	Object.assign(state, { status: 'ready', render: result.render, total: result.total })
+}
+
+watch(variant, () => draw(collapsed.value, undefined, `switch to ${variant.value}`))
+
+// Opens group id and closes the groups directly inside it, so a click shows one level.
+function openOne(set, id, keep) {
+	set.delete(id)
+	for (const entry of index.value) {
+		if (entry.kind === 'subgraph' && entry.parent === id && entry.id !== keep) set.add(entry.id)
+	}
 }
 
 function toggle(id) {
 	const entry = byId.value.get(id)
 	if (entry?.kind !== 'subgraph' || state.status === 'busy') return
 	const set = new Set(collapsed.value)
-	if (set.has(id)) set.delete(id)
+	if (set.has(id)) openOne(set, id)
 	else set.add(id)
 	return draw(set, id)
 }
@@ -317,10 +328,13 @@ async function search() {
 	state.message = ''
 	const set = new Set(collapsed.value)
 	let opened = false
-	for (let parent = hit.parent; parent; parent = byId.value.get(parent)?.parent) {
-		opened = set.delete(parent) || opened
+	const path = []
+	for (let parent = hit.parent; parent; parent = byId.value.get(parent)?.parent) path.unshift(parent)
+	for (let i = 0; i < path.length; i++) {
+		if (!set.has(path[i])) continue
+		openOne(set, path[i], path[i + 1] ?? hit.id)
+		opened = true
 	}
-	if (hit.kind === 'subgraph' && set.delete(hit.id)) opened = true
 	if (opened) await draw(set)
 	await Promise.all(svg.getAnimations({ subtree: true }).map(animation => animation.finished.catch(() => {})))
 	const found = measure(svg).get(hit.id)
@@ -334,11 +348,18 @@ async function search() {
 	ring.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 1600, delay: duration }).finished.then(() => ring.remove())
 }
 
+// Draws the source once to learn its groups, then shows them all collapsed.
+async function startCollapsed() {
+	const result = await layout(new Set())
+	if (!result.ok) return draw(new Set())
+	await draw(new Set(result.index.filter(entry => entry.kind === 'subgraph').map(entry => entry.id)))
+}
+
 function reload() {
 	source.value = editing.value
 	camera = undefined
 	moves.value = []
-	draw(new Set())
+	startCollapsed()
 }
 
 // Drag pans and the wheel zooms about the pointer. A press that moves less than four pixels is a click.
@@ -394,7 +415,7 @@ onMounted(() => {
 	resize = new ResizeObserver(() => camera && setCamera({ ...camera, height: camera.width * aspect() }))
 	resize.observe(host.value)
 	startWorker()
-	draw(new Set())
+	startCollapsed()
 })
 
 onBeforeUnmount(() => {
@@ -406,6 +427,9 @@ onBeforeUnmount(() => {
 <template>
 	<div class="cv">
 		<div class="cv-bar">
+			<select v-model="variant" class="cv-variant">
+				<option v-for="[value, name] in variants" :key="value" :value="value">{{ name }}</option>
+			</select>
 			<button @click="fit">Fit</button>
 			<button @click="collapseAll">Collapse all</button>
 			<button @click="expandAll">Expand all</button>
@@ -431,13 +455,19 @@ onBeforeUnmount(() => {
 			@pointerup="pointerUp"
 		></div>
 		<p v-if="state.message && state.status === 'ready'" class="cv-note">{{ state.message }}</p>
-		<p v-if="last" class="cv-note">
-			Last change ({{ last.action }}): {{ last.count }} elements in both drawings moved {{ last.mean.toFixed(0) }} px on
-			average and {{ last.max.toFixed(0) }} px at most, measured with the clicked group held in place. Less the
-			median shift of {{ last.shift.toFixed(0) }} px, they moved {{ last.residualMean.toFixed(0) }} px on average and
-			{{ last.residualMax.toFixed(0) }} px at most. Most:
-			<span v-for="w in last.residualWorst" :key="w.id">{{ w.id }} {{ w.distance.toFixed(0) }} px; </span>
-		</p>
+		<div v-if="metrics" class="cv-metrics">
+			<span><b>Drawing</b> {{ metrics.width.toFixed(0) }} × {{ metrics.height.toFixed(0) }}</span>
+			<span><b>Area per node</b> {{ (metrics.areaPerNode / 1000).toFixed(1) }}k</span>
+			<span><b>Empty in frames</b> {{ (metrics.emptyInFrames * 100).toFixed(0) }}%</span>
+			<span><b>Crossings</b> {{ metrics.crossings }}</span>
+			<span><b>Edge length</b> {{ (metrics.edgeLength / 1000).toFixed(1) }}k</span>
+			<template v-if="last">
+				<span><b>Last change</b> {{ last.action }}</span>
+				<span><b>Move less median shift</b> mean {{ last.mean.toFixed(0) }}, largest {{ last.max.toFixed(0) }} ({{ last.worst[0]?.id }})</span>
+				<span><b>Median shift</b> {{ last.shift.toFixed(0) }}</span>
+				<span><b>Pairs flipped</b> {{ (last.flipped * 100).toFixed(1) }}% (left-right {{ (last.flippedX * 100).toFixed(1) }}%, top-bottom {{ (last.flippedY * 100).toFixed(1) }}%)</span>
+			</template>
+		</div>
 		<details class="cv-source">
 			<summary>Source</summary>
 			<textarea v-model="editing" rows="16" spellcheck="false"></textarea>
@@ -455,5 +485,8 @@ onBeforeUnmount(() => {
 .cv-status { color: var(--vp-c-text-2); font-size: 13px; }
 .cv-view { height: 72vh; border: 1px solid var(--vp-c-divider); border-radius: 8px; background: #fff; overflow: hidden; touch-action: none; cursor: grab; user-select: none; }
 .cv-note { font-size: 13px; color: var(--vp-c-text-2); }
+.cv-metrics { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--vp-c-text-2); margin: 8px 0; }
+.cv-metrics b { color: var(--vp-c-text-1); font-weight: 600; }
+.cv-variant { border: 1px solid var(--vp-c-divider); border-radius: 6px; padding: 4px 8px; background: var(--vp-c-bg-soft); }
 .cv-source textarea { width: 100%; font-family: var(--vp-font-family-mono); font-size: 12px; border: 1px solid var(--vp-c-divider); border-radius: 6px; padding: 8px; }
 </style>

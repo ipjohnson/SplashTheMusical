@@ -620,6 +620,12 @@ internal sealed class DreadScratch
 	/// <summary>The cost of the order the search and the swap rule kept, which only the order stage reads.</summary>
 	public double OrderCost { get; set; }
 
+	/// <summary>Spike: each item's reference place across its rank, from 0 to 1, or NaN.</summary>
+	public double[] ItemHint { get; set; } = [];
+
+	/// <summary>Spike: the cost of one place away from an item's reference place.</summary>
+	public double HintWeight { get; set; }
+
 	/// <summary>The swaps the order search of the last layout scored.</summary>
 	public long Steps { get; set; }
 

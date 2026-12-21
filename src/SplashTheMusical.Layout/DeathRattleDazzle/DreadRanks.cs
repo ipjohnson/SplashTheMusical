@@ -87,6 +87,19 @@ internal static class DreadRanks
 			}
 		}
 
+		// Spike: a reference rank is a least rank, so the longest path keeps each node at or after it.
+		var hinted = input.NodeRankHint is { } hints;
+		if (hinted)
+		{
+			for (var v = 0; v < n; v++)
+			{
+				if (input.NodeRankHint![v] >= 0)
+				{
+					rank[cls[v]] = Math.Max(rank[cls[v]], input.NodeRankHint[v]);
+				}
+			}
+		}
+
 		// The longest path from a source, with the sources queued in declared order. A class is queued as its first node,
 		// and leaves by the edges of each of its nodes.
 		Array.Copy(indeg, waiting, n);
@@ -121,7 +134,7 @@ internal static class DreadRanks
 		}
 
 		Spread(scratch, n);
-		for (var v = 0; v < n; v++)
+		for (var v = 0; v < n && !hinted; v++)
 		{
 			scratch.Check.Tick();
 			if (cls[v] != v || indeg[v] != 0)
@@ -151,7 +164,7 @@ internal static class DreadRanks
 		// the outermost groups, do.
 		var sinkRank = scratch.BandSinkRank;
 		Array.Fill(sinkRank, int.MinValue, 0, bands);
-		for (var v = 0; v < n; v++)
+		for (var v = 0; v < n && !input.NoSinkMove && !hinted; v++)
 		{
 			scratch.Check.Tick();
 			var b = DreadBands.Outermost(scratch, scratch.NodeBand[v]);
@@ -161,7 +174,7 @@ internal static class DreadRanks
 			}
 		}
 
-		for (var v = 0; v < n; v++)
+		for (var v = 0; v < n && !input.NoSinkMove && !hinted; v++)
 		{
 			scratch.Check.Tick();
 			var b = DreadBands.Outermost(scratch, scratch.NodeBand[v]);
@@ -169,6 +182,11 @@ internal static class DreadRanks
 			{
 				rank[v] = sinkRank[b];
 			}
+		}
+
+		if (hinted)
+		{
+			Close(scratch, n);
 		}
 
 		var lowest = int.MaxValue;
@@ -222,6 +240,28 @@ internal static class DreadRanks
 		{
 			scratch.Check.Tick();
 			rank[v] = rank[cls[v]];
+		}
+	}
+
+	/// <summary>Spike: takes out the ranks no node has, keeping the order of the others.</summary>
+	private static void Close(DreadScratch scratch, int n)
+	{
+		var rank = scratch.NodeRank;
+		var used = new SortedSet<int>();
+		for (var v = 0; v < n; v++)
+		{
+			used.Add(rank[v]);
+		}
+
+		var dense = new Dictionary<int, int>();
+		foreach (var r in used)
+		{
+			dense[r] = dense.Count;
+		}
+
+		for (var v = 0; v < n; v++)
+		{
+			rank[v] = dense[rank[v]];
 		}
 	}
 

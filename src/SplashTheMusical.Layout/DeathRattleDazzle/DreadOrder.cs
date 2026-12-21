@@ -39,6 +39,7 @@ internal static class DreadOrder
 		options.Validate();
 		scratch.SideWorkLimit = options.SideWorkLimit;
 		DreadBlocks.Run(scratch);
+		Hints(input, scratch);
 		scratch.Steps = 0;
 		scratch.Trades = 0;
 		scratch.Compared = 0;
@@ -77,6 +78,24 @@ internal static class DreadOrder
 		if (options.SwapRule)
 		{
 			DreadSwapRule.Run(input, scratch, options);
+		}
+	}
+
+	/// <summary>Spike: gives each node's item its reference place from the input's hints.</summary>
+	private static void Hints(DreadInput input, DreadScratch scratch)
+	{
+		scratch.HintWeight = input.NodePlaceHint is null ? 0 : input.HintWeight;
+		if (input.NodePlaceHint is not { } hints)
+		{
+			scratch.ItemHint = [];
+			return;
+		}
+
+		scratch.ItemHint = new double[scratch.ItemCount];
+		Array.Fill(scratch.ItemHint, double.NaN);
+		for (var v = 0; v < input.NodeCount && v < hints.Length; v++)
+		{
+			scratch.ItemHint[scratch.NodeItem[v]] = hints[v];
 		}
 	}
 

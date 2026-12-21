@@ -113,6 +113,24 @@ internal sealed class DreadInput
 	/// </summary>
 	public double Compaction { get; set; }
 
+	/// <summary>Spike: leave out the move of an outermost band's end points to its last rank.</summary>
+	public bool NoSinkMove { get; set; }
+
+	/// <summary>Spike: break each cycle at the edge declared last, in place of the depth-first walk's choice.</summary>
+	public bool TurnLatest { get; set; }
+
+	/// <summary>Spike: when a border lines up, move each later item of its rank only as far as its gap needs.</summary>
+	public bool TightAlign { get; set; }
+
+	/// <summary>Spike: each node's rank in a reference drawing, or -1, or null for no hints.</summary>
+	public int[]? NodeRankHint { get; set; }
+
+	/// <summary>Spike: each node's place across its rank in a reference drawing, from 0 to 1, or NaN.</summary>
+	public double[]? NodePlaceHint { get; set; }
+
+	/// <summary>Spike: the cost of one place away from a node's reference place, against one crossing.</summary>
+	public double HintWeight { get; set; }
+
 	public int NodeCount { get; }
 
 	public int EdgeCount { get; }

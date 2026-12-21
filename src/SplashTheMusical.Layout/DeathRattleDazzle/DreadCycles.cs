@@ -143,6 +143,11 @@ internal static class DreadCycles
 			}
 		}
 
+		if (input.TurnLatest)
+		{
+			TurnLatest(input, scratch);
+		}
+
 		for (var e = 0; e < m; e++)
 		{
 			scratch.Check.Tick();
@@ -155,6 +160,67 @@ internal static class DreadCycles
 			{
 				scratch.EdgeTail[e] = turned[e] ? input.EdgeTarget[e] : input.EdgeSource[e];
 				scratch.EdgeHead[e] = turned[e] ? input.EdgeSource[e] : input.EdgeTarget[e];
+			}
+		}
+	}
+
+	/// <summary>
+	/// Spike: takes the edges in declared order and turns each one whose head already reaches its tail, so each cycle is
+	/// broken at the edge written last.
+	/// </summary>
+	private static void TurnLatest(DreadInput input, DreadScratch scratch)
+	{
+		var n = input.NodeCount;
+		var cls = scratch.NodeClass;
+		var next = new List<int>[n];
+		for (var v = 0; v < n; v++)
+		{
+			next[v] = [];
+		}
+
+		var seen = new bool[n];
+		var queue = new int[n];
+		for (var e = 0; e < input.EdgeCount; e++)
+		{
+			scratch.EdgeTurned[e] = false;
+			if (scratch.EdgeSkipped[e])
+			{
+				continue;
+			}
+
+			var from = cls[input.EdgeSource[e]];
+			var to = cls[input.EdgeTarget[e]];
+			Array.Clear(seen);
+			var count = 0;
+			queue[count++] = to;
+			seen[to] = true;
+			var reaches = false;
+			for (var i = 0; i < count && !reaches; i++)
+			{
+				foreach (var w in next[queue[i]])
+				{
+					if (w == from)
+					{
+						reaches = true;
+						break;
+					}
+
+					if (!seen[w])
+					{
+						seen[w] = true;
+						queue[count++] = w;
+					}
+				}
+			}
+
+			scratch.EdgeTurned[e] = reaches;
+			if (reaches)
+			{
+				next[to].Add(from);
+			}
+			else
+			{
+				next[from].Add(to);
 			}
 		}
 	}

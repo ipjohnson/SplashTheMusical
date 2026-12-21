@@ -5,6 +5,7 @@ using System.Runtime.Versioning;
 using System.Text;
 using System.Text.Json;
 using SplashTheMusical;
+using SplashTheMusical.Diagrams;
 using SplashTheMusical.Diagrams.Flowchart;
 
 /// <summary>The collapse prototype on <c>prototype/collapse.md</c>.</summary>
@@ -18,7 +19,7 @@ public static partial class Playground
 	/// subgraph of the source. Of an error, the second entry is the message.
 	/// </summary>
 	[JSExport]
-	public static string[] RenderCollapsed(string source, string collapsed, string svgId)
+	public static string[] RenderCollapsed(string source, string collapsed, string svgId, string variant)
 	{
 		try
 		{
@@ -30,16 +31,20 @@ public static partial class Playground
 
 			var ids = new HashSet<string>(collapsed.Split('\n', StringSplitOptions.RemoveEmptyEntries), StringComparer.Ordinal);
 			var tree = new SubgraphTree(document, ids);
-			var rewritten = tree.Rewrite();
-			var options = new RenderOptions
+
+			// The derived variant draws the whole graph, and the page derives each state from it.
+			var drawn = variant == "derived" ? new SubgraphTree(document, []) : tree;
+			var rewritten = drawn.Rewrite();
+			var svg = variant switch
 			{
-				SvgId = svgId,
-				SiteConfig = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>
-				{
-					["layout"] = MermaidValue.FromString("dread"),
-				}),
+				"baseline" => Mermaid.Default.RenderSvg(rewritten, Options(svgId, "dread", 0)),
+				"dagre" => Mermaid.Default.RenderSvg(rewritten, Options(svgId, "dagre", 0)),
+				"compact" or "derived" => Engine(Compact(rewritten, null, 0)).RenderSvg(rewritten, Options(svgId, "dread", CompactSpacing)),
+				"stable-soft" => Engine(Compact(rewritten, Hints(source, document, tree, rewritten), 0.3)).RenderSvg(rewritten, Options(svgId, "dread", CompactSpacing)),
+				"stable-strong" => Engine(Compact(rewritten, Hints(source, document, tree, rewritten), 3)).RenderSvg(rewritten, Options(svgId, "dread", CompactSpacing)),
+				_ when variant.StartsWith("dread:", StringComparison.Ordinal) => Flags(rewritten, variant, out var spacing).RenderSvg(rewritten, Options(svgId, "dread", spacing)),
+				_ => throw new ArgumentException($"No variant {variant}."),
 			};
-			var svg = Mermaid.Default.RenderSvg(rewritten, options);
 			var milliseconds = watch.Elapsed.TotalMilliseconds.ToString("0.0", CultureInfo.InvariantCulture);
 			return ["ok", milliseconds, svg, tree.Index()];
 		}
@@ -51,6 +56,114 @@ public static partial class Playground
 		{
 			return ["error", $"{e.GetType().Name}: {e.Message}"];
 		}
+	}
+
+	private const int CompactSpacing = 25;
+
+	// A dread variant of named changes, such as dread:tight,latest,declared,nosink,c1,s25, to see what each buys.
+	private static Mermaid Flags(FlowchartDocument document, string variant, out int spacing)
+	{
+		var flags = new HashSet<string>(variant["dread:".Length..].Split(',', StringSplitOptions.RemoveEmptyEntries), StringComparer.Ordinal);
+		spacing = flags.Contains("s25") ? CompactSpacing : 0;
+		var declared = new Dictionary<string, int>(StringComparer.Ordinal);
+		foreach (var node in document.Nodes)
+		{
+			declared.TryAdd(node.Id, declared.Count);
+		}
+
+		return Engine(new DreadVariant
+		{
+			Declared = flags.Contains("declared") ? declared : null,
+			TurnLatest = flags.Contains("latest"),
+			TightAlign = flags.Contains("tight"),
+			NoSinkMove = flags.Contains("nosink"),
+			Compaction = flags.Contains("c1") ? 1 : 0,
+		});
+	}
+
+	private static Mermaid Engine(DreadVariant variant) => new(layoutEngines: [new DreadVariantEngine(variant)]);
+
+	private static RenderOptions Options(string svgId, string layout, int spacing)
+	{
+		var config = new OrderedDictionary<string, MermaidValue> { ["layout"] = MermaidValue.FromString(layout) };
+		if (spacing > 0)
+		{
+			config["flowchart"] = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue>
+			{
+				["nodeSpacing"] = MermaidValue.FromNumber(spacing),
+				["rankSpacing"] = MermaidValue.FromNumber(spacing),
+			});
+		}
+
+		return new RenderOptions { SvgId = svgId, SiteConfig = MermaidValue.FromEntries(config) };
+	}
+
+	// Dread tuned for space: the author's order, each cycle broken at the edge written last, borders lined up without
+	// pushing what has room, no move of a group's end nodes to its last rank, and edges that share lines.
+	private static DreadVariant Compact(FlowchartDocument document, Dictionary<string, (int Rank, double Place)>? hints, double weight)
+	{
+		var declared = new Dictionary<string, int>(StringComparer.Ordinal);
+		foreach (var node in document.Nodes)
+		{
+			declared.TryAdd(node.Id, declared.Count);
+		}
+
+		return new DreadVariant
+		{
+			Declared = declared,
+			TurnLatest = true,
+			TightAlign = true,
+			NoSinkMove = true,
+			Compaction = 1,
+			Hints = hints,
+			HintWeight = weight,
+		};
+	}
+
+	// The reference drawing of each source: the compact layout of the whole graph, its nodes' ranks and places.
+	private static readonly Dictionary<string, Dictionary<string, (int Rank, double Place)>> References = new(StringComparer.Ordinal);
+
+	private static Dictionary<string, (int Rank, double Place)> Hints(string source, FlowchartDocument document, SubgraphTree tree, FlowchartDocument rewritten)
+	{
+		if (!References.TryGetValue(source, out var reference))
+		{
+			var full = new SubgraphTree(document, []).Rewrite();
+			var variant = Compact(full, null, 0);
+			Engine(variant).RenderSvg(full, Options("reference", "dread", CompactSpacing));
+			reference = new Dictionary<string, (int Rank, double Place)>(variant.Captured, StringComparer.Ordinal);
+			References[source] = reference;
+		}
+
+		// A collapsed group takes the least rank and the mean place of the nodes it holds.
+		var hints = new Dictionary<string, (int Rank, double Place)>(StringComparer.Ordinal);
+		foreach (var node in rewritten.Nodes)
+		{
+			if (reference.TryGetValue(node.Id, out var hint))
+			{
+				hints[node.Id] = hint;
+				continue;
+			}
+
+			var rank = int.MaxValue;
+			var place = 0.0;
+			var count = 0;
+			foreach (var member in tree.Members(node.Id))
+			{
+				if (reference.TryGetValue(member, out var m))
+				{
+					rank = Math.Min(rank, m.Rank);
+					place += m.Place;
+					count++;
+				}
+			}
+
+			if (count > 0)
+			{
+				hints[node.Id] = (rank, place / count);
+			}
+		}
+
+		return hints;
 	}
 
 	private sealed class SubgraphTree
@@ -277,6 +390,18 @@ public static partial class Playground
 			return node;
 		}
 
+		// The nodes of the source that the collapsed group id holds at any depth.
+		public IEnumerable<string> Members(string id)
+		{
+			foreach (var node in _document.Nodes)
+			{
+				if (_hiddenBy.GetValueOrDefault(node.Id) == id)
+				{
+					yield return node.Id;
+				}
+			}
+		}
+
 		public string Index()
 		{
 			using var stream = new MemoryStream();
@@ -307,6 +432,17 @@ public static partial class Playground
 					json.WriteString("kind", "node");
 					json.WriteString("label", node.Label);
 					WriteParent(json, node.Id);
+					json.WriteEndObject();
+				}
+
+				foreach (var edge in _document.Edges)
+				{
+					json.WriteStartObject();
+					json.WriteString("id", edge.Id);
+					json.WriteString("kind", "edge");
+					json.WriteString("start", edge.Start);
+					json.WriteString("end", edge.End);
+					json.WriteString("label", edge.Label);
 					json.WriteEndObject();
 				}
 

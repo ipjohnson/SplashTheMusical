@@ -62,8 +62,8 @@ internal static class DreadCross
 		var rounds = Math.Max(50, 2 * scratch.BandCount + 2);
 		for (var round = 0; round < rounds; round++)
 		{
-			var moved = Align(scratch, scratch.BorderTop);
-			moved = Align(scratch, scratch.BorderBottom) || moved;
+			var moved = Align(input, scratch, scratch.BorderTop);
+			moved = Align(input, scratch, scratch.BorderBottom) || moved;
 			if (!moved)
 			{
 				break;
@@ -122,7 +122,7 @@ internal static class DreadCross
 	/// Pushes each band's border of <paramref name="border"/>, and everything after it in its rank, on to the furthest
 	/// place that border has in any of the band's ranks, and gives whether it moved anything.
 	/// </summary>
-	private static bool Align(DreadScratch scratch, int[] border)
+	private static bool Align(DreadInput input, DreadScratch scratch, int[] border)
 	{
 		var moved = false;
 		var bands = scratch.BandCount;
@@ -144,6 +144,26 @@ internal static class DreadCross
 				if (delta > 1e-9)
 				{
 					moved = true;
+					if (input.TightAlign)
+					{
+						// Spike: each later item moves only as far as its gap to the one before needs.
+						start[item] = line;
+						for (var x = scratch.RankStart[r] + scratch.ItemPlace[item] + 1; x < scratch.RankStart[r + 1]; x++)
+						{
+							var before = scratch.RankItems[x - 1];
+							var at = scratch.RankItems[x];
+							var least = End(scratch, before) + Gap(input, scratch, before, at);
+							if (start[at] >= least)
+							{
+								break;
+							}
+
+							start[at] = least;
+						}
+
+						continue;
+					}
+
 					for (var x = scratch.RankStart[r] + scratch.ItemPlace[item]; x < scratch.RankStart[r + 1]; x++)
 					{
 						start[scratch.RankItems[x]] += delta;

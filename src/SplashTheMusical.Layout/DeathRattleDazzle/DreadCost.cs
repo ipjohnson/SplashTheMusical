@@ -43,7 +43,7 @@ internal static class DreadCost
 		DreadBlocks.Flatten(scratch);
 		var ranks = scratch.RankCount;
 		scratch.ChannelCost = DreadScratch.Doubles(scratch.ChannelCost, ranks);
-		var cost = Bands(scratch);
+		var cost = Bands(scratch) + AllHinted(scratch);
 		for (var r = 0; r < ranks; r++)
 		{
 			scratch.Check.Tick();
@@ -353,6 +353,55 @@ internal static class DreadCost
 			}
 		}
 
-		return 0.02 * sum;
+		return 0.02 * sum + Hinted(scratch, of, count, r);
+	}
+
+	/// <summary>Spike: how far the first <paramref name="count"/> items of <paramref name="of"/> sit from their reference places.</summary>
+	public static double Hinted(DreadScratch scratch, int[] of, int count, int r)
+	{
+		if (scratch.HintWeight <= 0 || scratch.ItemHint.Length == 0)
+		{
+			return 0;
+		}
+
+		var span = scratch.RankStart[r + 1] - scratch.RankStart[r] - 1;
+		var sum = 0.0;
+		for (var i = 0; i < count; i++)
+		{
+			var hint = scratch.ItemHint[of[i]];
+			if (!double.IsNaN(hint))
+			{
+				sum += Math.Abs(scratch.ItemPlace[of[i]] - hint * span);
+			}
+		}
+
+		return scratch.HintWeight * sum;
+	}
+
+	/// <summary>Spike: <see cref="Hinted"/> over every rank.</summary>
+	public static double AllHinted(DreadScratch scratch)
+	{
+		if (scratch.HintWeight <= 0 || scratch.ItemHint.Length == 0)
+		{
+			return 0;
+		}
+
+		var sum = 0.0;
+		for (var r = 0; r < scratch.RankCount; r++)
+		{
+			var first = scratch.RankStart[r];
+			var span = scratch.RankStart[r + 1] - first - 1;
+			for (var x = first; x < scratch.RankStart[r + 1]; x++)
+			{
+				var item = scratch.RankItems[x];
+				var hint = scratch.ItemHint[item];
+				if (!double.IsNaN(hint))
+				{
+					sum += Math.Abs(scratch.ItemPlace[item] - hint * span);
+				}
+			}
+		}
+
+		return scratch.HintWeight * sum;
 	}
 }
