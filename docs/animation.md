@@ -216,6 +216,9 @@ animation:
 | `only` | Targets the preset is limited to. `point` rings or lights them. | The whole diagram |
 | `from` | The node natural order starts from. Not of `point`. | The diagram's roots |
 | `reveal` | Whether `walk` shows each link and the node it reaches as its dot arrives. With `false` the whole diagram is on screen from the start and each step only travels its link, and on a sequence or ZenUML diagram a dot runs along each message in place of drawing it. It applies to `walk` on a type with links and on a sequence or ZenUML diagram, and reports `OptionNotApplicable` elsewhere. | `true` |
+| `then` | On a mockup's `walk`, a state of its `states` that a step after the press crossfades to, as [docs/mockup.md](mockup.md#a-walk) gives. `OptionNotApplicable` on another preset or type. | No step |
+| `pointer` | On a mockup's `walk`, whether a pointer moves to each control. `false` moves the focus with the Tab key and presses with Enter. `OptionNotApplicable` on another preset or type. | `true` |
+| `pace` | On a mockup's `walk`, a factor above 0 on every time of the walk, as [docs/mockup.md](mockup.md#pace) times it. `OptionNotApplicable` on another preset or type. | `1` |
 | `as` | The role of what `point` lights: `ok`, `fail`, `warn` or `info`. Only of `point`. A point lights no role on a pie's slice, so on a point that lights only slices it is an `OptionNotApplicable` problem. | The pick's role, else `info` |
 | `stepDuration` | The time of one step. | `1s` |
 | `loop` | Whether the cycle repeats, from the end of the intro. | `true` |
@@ -558,6 +561,13 @@ A step's key `state`, such as `state: Dialog`, is a mockup's action, which
 [docs/mockup.md](mockup.md#animation) designs. It names one of the mockup's `states` and crossfades the screen to it.
 It is not one of the state actions `mark`, `badge`, `count` and `fill`, which set how a target stands, and another
 type's step that names it is `PropertyNotApplicable`.
+
+The actions `type` and `press` are a mockup's too, and another type's step that names one is `PropertyNotApplicable`.
+`type: { at: Display name, text: Alex Morgan }` types in a field or a textarea, and `press: Save changes` presses a
+button, a link, a checkbox, a radio or a select. A step of them takes the sum of the times a person takes, as
+[docs/mockup.md](mockup.md#pace) gives them, and not `stepDuration`. They expand to the tracks `text` and `caret` of the
+control, the `opacity` of its focus ring's layer `<id>~ring-0`, the `translate` and `opacity` of the layer `pointer`,
+and a pressed button's `scale`.
 
 A state holds from just after its step's begin, so the frame at the end of the step before shows the state before it.
 The roles are drawn as follows:
@@ -1178,13 +1188,15 @@ animation:
 | `sweep` | A date in the chart's `dateFormat` or ISO 8601, a task, whose end it names, `start` or `end`, on a gantt chart's tasks | Lowered after the layout to `opacity`, `translate` and `dash` of overlays and the tasks' `opacity` | The same, on their layers |
 | `move` | A column's id or label, on a kanban board's cards | Lowered after the layout to the cards' `translate` and the `opacity` of overlays | The same, on their layers |
 | `value` | A number, on an XY chart's bars | Lowered after the layout to `opacity` and `dash` of overlays and the bars' `opacity` | The same, on their layers |
+| `text` | A text, `""` for the placeholder, or `none`, on a mockup's input, textarea, select, checkbox or radio | `opacity` of each text's overlay, which the mockup draws in the control | `Opacity` on each text's layer |
+| `caret` | A whole number of characters, or `none`, on a mockup's input or textarea | `opacity` of the caret's overlay after each number of characters | `Opacity` on each caret's layer |
 
 A property is added only when both players can draw it, and `FrameAt` with it.
 
 A track's `target` is one target or a list of them, such as `[Billing, Ledger]`, which names the elements of each.
 A `because` track's target is two nodes or participants, `Cron -> Orders DB`, which no link has to join.
 
-`role`, `badge`, `count`, `meter`, `focus`, `callout`, `group`, `because`, `cut`, `ghost`, `replicas` and `note` hold each key's value from just after its time until the next key, and before the
+`role`, `badge`, `count`, `meter`, `focus`, `callout`, `group`, `because`, `cut`, `ghost`, `replicas`, `note`, `text` and `caret` hold each key's value from just after its time until the next key, and before the
 first key the first key's value. Between two counts a count rolls through the values between, and between two meters of
 the same slots a meter fills or drains, as [state actions](#state-actions) says. A text cannot be interpolated, so
 `AnimationStates` lowers each state track before a render: every state an element takes is an overlay the renderer
@@ -1193,7 +1205,9 @@ or back, in the millisecond after each change. Both outputs and `FrameAt` read t
 property of their own for a state. A flowchart writes a root's overlays in a `g.stm-states` after its nodes, and each
 role line after its edge's path. A sequence diagram writes each role line after its message, and the overlays of the
 participants' top boxes after the bottom ones. The root's size and view box grow by `StateDrawing.Margin`, so a badge
-above the top node is inside them.
+above the top node is inside them. A mockup draws each `text` overlay, such as `name~text-3`, and each `caret` overlay,
+such as `name~caret-4`, in its control after the control's own drawing, which leaves its own text out. They grow
+nothing.
 
 ### Times
 
@@ -1724,7 +1738,7 @@ path and `offset-distance` animated from 0% to 100%.
   them on a `g` around each part it draws: a node, a subgraph, an edge's path and its label, a message's text and
   line, and a participant's drawing at the top and the bottom. A participant's lifeline gets `stm-anim-N-fade`, which
   only its opacity animates, so a `scale` does not stretch it. Each state overlay gets the next classes after the
-  scope's elements and its followers, such as a pie's legend entries, on a `g` around it, and the `metadata` names it as the manifest does.
+  scope's elements, its followers, such as a pie's legend entries, and its layers, such as a mockup's pointer, on a `g` around it, and the `metadata` names it as the manifest does.
 - `opacity`, `translate` and `scale` animate that group. `translate` and `scale` are CSS's own properties, with
   `transform-box: fill-box` and `transform-origin: 50% 50%`, so they compose with the `transform` attribute of what is
   inside and scale it about its centre. `fill`, `stroke`, `stroke-width` and `dash` animate the shapes inside: a node's
@@ -1928,7 +1942,8 @@ the final state.
   without a fade and plays on. `intro` is 0 or the end of a step before the last.
 - `steps` is `DiagramAnimation.Steps`. `names` gives the label of each id a step's `from` or `to` names and of each
   animated layer's id, a pie's legend entry the label of its slice, so a host can write a caption such as "Step 2 of 6: Client → Auth API · POST /login". A
-  state overlay's id has the label of the element it is drawn on. A `static:<n>` id has no name.
+  state overlay's id has the label of the element it is drawn on, a mockup's focus ring `<id>~ring-0` its control's
+  label, and its `pointer` the name `Pointer`. A `static:<n>` id has no name.
 - `svg` names the base SVG, `base.svg`, and a layer's `svg` its file, `layer-<index>.svg`. In the bundle
   `AnimatedSvg.WriteBundle` writes, `svgText` holds each SVG's text in their place.
 - `fontFamily` is `SvgOutput.FontFamily` of the render, `Liberation Sans` by default: the one family every `text` of

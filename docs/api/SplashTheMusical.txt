@@ -379,6 +379,7 @@ public enum AnimationProperty : int
   Badge = 9
   Because = 15
   Callout = 13
+  Caret = 24
   Count = 10
   Cut = 16
   Dash = 6
@@ -396,6 +397,7 @@ public enum AnimationProperty : int
   Stroke = 4
   StrokeWidth = 5
   Sweep = 20
+  Text = 23
   Translate = 1
   Travel = 7
   Value = 22
@@ -418,6 +420,9 @@ public enum AnimationStreamRate : int
   Busy = 2
   Steady = 1
   Trickle = 0
+public sealed record AnimationText : AnimationValue, IEquatable<AnimationText>
+  public AnimationText(string Text)
+  public string Text { get; init; }
 public sealed record AnimationToken : IEquatable<AnimationToken>
   public AnimationRole? Role { get; init; }
   public AnimationToken(string Text, AnimationRole? Role)

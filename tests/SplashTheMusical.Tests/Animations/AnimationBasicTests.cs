@@ -1003,6 +1003,8 @@ public class AnimationBasicTests
 		AnimationMeter meter => $"{meter.Value}/{meter.Slots}",
 		AnimationOn => "on",
 		AnimationFocus focus => focus.Close ? "close" : "on",
+		AnimationText text => $"'{text.Text}'",
+		AnimationPoint point => $"[{S(point.X)} {S(point.Y)}]",
 		_ => value.ToString(),
 	};
 

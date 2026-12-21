@@ -92,6 +92,93 @@ internal sealed record ScreenState(string Name, ScopeElement Frame, AnimationSco
 /// </summary>
 internal sealed record ScreenStateDraft(string Name, ScopeElement Frame, IReadOnlyList<ScopeElement> Elements);
 
+/// <summary>What a control of a screen is to a walk.</summary>
+internal enum ScreenControlKind
+{
+	/// <summary>An input that takes text, such as <c>text</c>, <c>email</c> or <c>password</c>.</summary>
+	Field,
+
+	/// <summary>A textarea.</summary>
+	Area,
+
+	/// <summary>A checkbox or a radio.</summary>
+	Toggle,
+
+	Select,
+
+	Button,
+
+	/// <summary>An <c>a</c>.</summary>
+	Link,
+}
+
+/// <summary>
+/// A control of a screen, which a walk can visit, in the order of the Tab key: its box, what it is, the text a field
+/// types or a select shows, <c>on</c> for a checked toggle, or <c>null</c> without one, and where its box is drawn.
+/// </summary>
+/// <param name="State">The index of the state of <c>states</c> it is drawn in, or 0 for a screen without states.</param>
+/// <param name="X">The x of its box's centre, in the canvas's coordinates.</param>
+/// <param name="Y">The y of its box's centre.</param>
+/// <param name="Width">The width of its box, which Fitts's law reads.</param>
+/// <param name="Words">The words of the text drawn before it in its state, in document order.</param>
+internal sealed record ScreenControl(
+	ScopeElement Element,
+	ScreenControlKind Kind,
+	string? Value,
+	int State,
+	double X,
+	double Y,
+	double Width,
+	int Words)
+{
+	/// <summary>Whether it types dots, as a <c>password</c> does.</summary>
+	public bool Password { get; init; }
+
+	/// <summary>Whether it has the class <c>primary</c>, which a walk presses last.</summary>
+	public bool Primary { get; init; }
+
+	/// <summary>Whether it has the class <c>disabled</c>, which the Tab key and a walk pass by.</summary>
+	public bool Disabled { get; init; }
+
+	/// <summary>Whether a field or a select shows a placeholder while it holds no value.</summary>
+	public bool Placeholder { get; init; }
+}
+
+/// <summary>
+/// The controls of a screen a walk visits, in the order of the Tab key in each state, from a layout of the screen in
+/// STM's default text measure, and the canvas's bottom right corner, where the pointer comes in.
+/// </summary>
+internal sealed record ScreenWalk(IReadOnlyList<ScreenControl> Controls, double CornerX, double CornerY)
+{
+	/// <summary>The place of <paramref name="control"/> in <see cref="Controls"/>, or -1.</summary>
+	public int IndexOf(ScreenControl control)
+	{
+		for (var i = 0; i < Controls.Count; i++)
+		{
+			if (Controls[i] == control)
+			{
+				return i;
+			}
+		}
+
+		return -1;
+	}
+
+	/// <summary>The control of <paramref name="element"/>, or <c>null</c> for an element that is no control.</summary>
+	public ScreenControl? Of(AnimationElement element)
+	{
+		foreach (var control in Controls)
+		{
+			if (control.Element.Element == element)
+			{
+				return control;
+			}
+		}
+
+		return null;
+	}
+}
+
 /// <summary>A child of a tree's node, with the edge that joins them, or <c>null</c> where the tree draws none.</summary>
 internal sealed record ScopeBranch(ScopeElement? Link, ScopeElement Child);
 
@@ -317,6 +404,39 @@ internal sealed class AnimationScope
 
 	/// <summary>The elements that play another element's tracks, such as a pie's legend entries, in the order they are drawn.</summary>
 	public IReadOnlyList<ScopeFollower> Followers { get; private init; } = [];
+
+	/// <summary>
+	/// The layers a module draws only for an animation whose tracks name them, such as a mockup's pointer and the focus
+	/// ring of each control. A target names one by its exact id alone, and no part, order, focus or suggestion of the
+	/// scope holds one.
+	/// </summary>
+	public IReadOnlyList<ScopeElement> Layers { get; private set; } = [];
+
+	private Dictionary<string, ScopeElement>? _layers;
+
+	/// <summary>Gives the scope, and the scope of each of its states, <paramref name="layers"/> as its <see cref="Layers"/>.</summary>
+	public AnimationScope WithLayers(IReadOnlyList<ScopeElement> layers)
+	{
+		ArgumentNullException.ThrowIfNull(layers);
+		var byId = new Dictionary<string, ScopeElement>(layers.Count, StringComparer.Ordinal);
+		foreach (var layer in layers)
+		{
+			byId.TryAdd(layer.Element.Id, layer);
+		}
+
+		Layers = layers;
+		_layers = byId;
+		foreach (var state in States)
+		{
+			state.Scope.Layers = layers;
+			state.Scope._layers = byId;
+		}
+
+		return this;
+	}
+
+	/// <summary>The layer of <see cref="Layers"/> with the id, or <c>null</c>.</summary>
+	public ScopeElement? Layer(string id) => _layers is not null && _layers.TryGetValue(id, out var layer) ? layer : null;
 
 	/// <summary>The value each bar of an XY chart shows, by its element's id, which <c>set</c> grows it from, or none.</summary>
 	public IReadOnlyDictionary<string, double> Values { get; private init; } = new Dictionary<string, double>(StringComparer.Ordinal);
@@ -1065,6 +1185,12 @@ internal sealed class AnimationScope
 		if (_bySourceId.TryGetValue(plain, out var element))
 		{
 			elements.Add(element);
+			return null;
+		}
+
+		if (Layer(plain) is { } layer)
+		{
+			elements.Add(layer);
 			return null;
 		}
 

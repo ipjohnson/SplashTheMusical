@@ -52,6 +52,12 @@ internal enum StateOverlayKind
 	/// The fill of a region a focus lights, such as a Venn diagram's overlap, which shows while a focus lights its element.
 	/// </summary>
 	Region,
+
+	/// <summary>One <c>text</c> a mockup's control shows, which the mockup's renderer draws in the control.</summary>
+	Text,
+
+	/// <summary>The <c>caret</c> of a mockup's control after a number of characters, which the mockup's renderer draws.</summary>
+	Caret,
 }
 
 /// <summary>
@@ -73,6 +79,12 @@ internal sealed class StateOverlay(string id, AnimationElement owner, StateOverl
 
 	/// <summary>Whether the renderer draws it on its element, not beside the diagram as a callout, group, reason or note.</summary>
 	public bool OnElement => Kind is not (StateOverlayKind.Callout or StateOverlayKind.Group or StateOverlayKind.Because or StateOverlayKind.Note);
+
+	/// <summary>Whether the module's own renderer draws it inside its element, as a mockup draws a control's text and caret.</summary>
+	public bool InElement => Kind is StateOverlayKind.Text or StateOverlayKind.Caret;
+
+	/// <summary>A caret's number of characters before it.</summary>
+	public int Characters { get; init; }
 
 	/// <summary>The role whose colours it takes, or <c>null</c> for the theme's.</summary>
 	public AnimationRole? Role { get; init; }
@@ -97,8 +109,8 @@ internal sealed class StateOverlay(string id, AnimationElement owner, StateOverl
 }
 
 /// <summary>
-/// The tracks of <c>role</c>, <c>badge</c>, <c>count</c>, <c>meter</c>, <c>cut</c>, <c>ghost</c> and <c>replicas</c>
-/// lowered to what both players draw: a <see cref="StateOverlay"/> per state an element shows, drawn by the renderer
+/// The tracks of <c>role</c>, <c>badge</c>, <c>count</c>, <c>meter</c>, <c>cut</c>, <c>ghost</c>, <c>replicas</c>,
+/// <c>text</c> and <c>caret</c> lowered to what both players draw: a <see cref="StateOverlay"/> per state an element shows, drawn by the renderer
 /// after the element, or before it for a replica, and an <c>opacity</c> track that steps it in and out. A state holds
 /// from just after its key's time, so the frame at a step's end shows the step's states. Between two counts a count
 /// rolls through the values between in up to <see cref="MaxRolls"/> steps, between two meters of the same slots a meter
@@ -122,7 +134,7 @@ internal sealed class AnimationStates
 	private static readonly AnimationProperty[] StateProperties =
 	[
 		AnimationProperty.Role, AnimationProperty.Badge, AnimationProperty.Count, AnimationProperty.Meter, AnimationProperty.Callout,
-		AnimationProperty.Cut, AnimationProperty.Ghost, AnimationProperty.Replicas,
+		AnimationProperty.Cut, AnimationProperty.Ghost, AnimationProperty.Replicas, AnimationProperty.Text, AnimationProperty.Caret,
 	];
 
 	private readonly Dictionary<string, List<StateOverlay>> _byOwner;
@@ -186,7 +198,7 @@ internal sealed class AnimationStates
 		{
 			for (var i = 0; i < Overlays.Count; i++)
 			{
-				if (Overlays[i].OnElement && Overlays[i].Kind != StateOverlayKind.Region)
+				if (Overlays[i].OnElement && Overlays[i].Kind != StateOverlayKind.Region && !Overlays[i].InElement)
 				{
 					return true;
 				}
@@ -223,7 +235,7 @@ internal sealed class AnimationStates
 
 	public static bool IsState(AnimationProperty property) => property is AnimationProperty.Role or AnimationProperty.Badge or AnimationProperty.Count
 		or AnimationProperty.Meter or AnimationProperty.Focus or AnimationProperty.Callout or AnimationProperty.Group or AnimationProperty.Because or AnimationProperty.Note
-		or AnimationProperty.Cut or AnimationProperty.Ghost or AnimationProperty.Replicas;
+		or AnimationProperty.Cut or AnimationProperty.Ghost or AnimationProperty.Replicas or AnimationProperty.Text or AnimationProperty.Caret;
 
 	/// <summary>
 	/// The lowering of <paramref name="animation"/>'s state tracks. A focus dims the elements of <paramref name="scope"/>
@@ -675,6 +687,20 @@ internal sealed class AnimationStates
 				foreach (var note in Distinct(values, static value => value as AnimationNote))
 				{
 					Add(new StateOverlay(Name("callout"), owner, StateOverlayKind.Callout) { Role = note.Role, Text = note.Text }, v => v == note);
+				}
+
+				break;
+			case AnimationProperty.Text:
+				foreach (var text in Distinct(values, static value => value as AnimationText))
+				{
+					Add(new StateOverlay(Name("text"), owner, StateOverlayKind.Text) { Text = text.Text }, v => v == text);
+				}
+
+				break;
+			case AnimationProperty.Caret:
+				foreach (var caret in Distinct(values, static value => value as AnimationNumber))
+				{
+					Add(new StateOverlay(Name("caret"), owner, StateOverlayKind.Caret) { Characters = (int)caret.Value }, v => v == caret);
 				}
 
 				break;

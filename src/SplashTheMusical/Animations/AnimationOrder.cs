@@ -28,9 +28,11 @@ internal enum PointPickKind
 	Lit,
 }
 
-/// <summary>The natural order, the auto, the point and the flow route of one document, as its module gives them.</summary>
-internal sealed class DiagramOrder(DiagramModuleBase module, MermaidDocument document, AnimationScope scope)
+/// <summary>The natural order, the auto, the point, the flow route and the walk of one document, as its module gives them.</summary>
+internal sealed class DiagramOrder(DiagramModuleBase module, MermaidDocument document, AnimationScope scope, ResourceLimits? limits = null)
 {
+	private ScreenWalk? _walk;
+
 	public AnimationOrder Natural(string? from) => module.NaturalOrder(document, scope, from);
 
 	public string Auto() => module.Auto(document, scope);
@@ -38,6 +40,9 @@ internal sealed class DiagramOrder(DiagramModuleBase module, MermaidDocument doc
 	public PointPick? Point() => module.Point(document, scope);
 
 	public IReadOnlyList<string>? FlowPath() => module.FlowPath(document, scope);
+
+	/// <summary>The controls a screen's walk visits, which the module lays out once for the document.</summary>
+	public ScreenWalk? Walk() => _walk ??= module.Walk(document, scope, limits ?? ResourceLimits.Default);
 }
 
 /// <summary>
