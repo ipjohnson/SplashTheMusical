@@ -17,13 +17,13 @@ internal sealed partial class AnimationReader
 	private const string EaseForms = "write linear, ease, ease-in, ease-out, ease-in-out or cubic-bezier(x1, y1, x2, y2) with x1 and x2 from 0 to 1";
 
 	private static readonly string[] BlockKeys = BuildBlockKeys();
-	private static string[] BuildBlockKeys() => ["preset", "path", "only", "from", "reveal", "as", "stepDuration", "loop", "hold", "intro", "duration", "tokens", "steps", "tracks", "marks", "endings", "highlights"];
+	private static string[] BuildBlockKeys() => ["preset", "path", "only", "from", "reveal", "as", "then", "pointer", "pace", "stepDuration", "loop", "hold", "intro", "duration", "tokens", "steps", "tracks", "marks", "endings", "highlights"];
 	private static readonly string[] PropertyNames = BuildPropertyNames();
 
 	private static string[] BuildPropertyNames() =>
 	[
 		"opacity", "translate", "scale", "fill", "stroke", "stroke-width", "dash", "travel", "role", "badge", "count", "meter",
-		"focus", "callout", "group", "because", "cut", "ghost", "replicas", "note", "sweep", "move", "value",
+		"focus", "callout", "group", "because", "cut", "ghost", "replicas", "note", "sweep", "move", "value", "text", "caret",
 	];
 	private static readonly string[] RoleNames = BuildRoleNames();
 	private static string[] BuildRoleNames() => ["ok", "fail", "warn", "info"];
@@ -61,7 +61,13 @@ internal sealed partial class AnimationReader
 	private static string[] BuildEaseNames() => ["linear", "ease", "ease-in", "ease-out", "ease-in-out"];
 
 	private readonly YamlSpans? _spans;
-	private readonly AnimationScope _scope;
+
+	// The scope the targets are found in: the diagram's, or on a screen with several states the scope of the state the
+	// step being read is in, which is the default state's outside a step.
+	private AnimationScope _scope;
+
+	/// <summary>The states of a screen with several, the default first, or none.</summary>
+	private readonly IReadOnlyList<ScreenState> _screenStates;
 	private readonly DiagramOrder? _order;
 	private readonly ResourceLimits _limits;
 	private readonly Checkpoint _checkpoint;
@@ -98,7 +104,8 @@ internal sealed partial class AnimationReader
 	private AnimationReader(YamlSpans? spans, AnimationScope scope, DiagramOrder? order, ResourceLimits limits, Checkpoint checkpoint)
 	{
 		_spans = spans;
-		_scope = scope;
+		_screenStates = scope.States;
+		_scope = _screenStates.Count > 0 ? _screenStates[0].Scope : scope;
 		_order = order;
 		_limits = limits;
 		_checkpoint = checkpoint;
@@ -423,6 +430,9 @@ internal sealed partial class AnimationReader
 				case "path":
 				case "only":
 				case "from":
+				case "then":
+				case "pointer":
+				case "pace":
 					if (CheckPresetOption(root, key, node))
 					{
 						parts.Options[key] = node;
@@ -447,6 +457,7 @@ internal sealed partial class AnimationReader
 					if (CheckPresetOption(root, key, node))
 					{
 						parts.Role = ReadRole(node, "the preset point");
+						parts.RoleNode = node;
 					}
 
 					break;
@@ -513,6 +524,7 @@ internal sealed partial class AnimationReader
 		// A point, or an auto that is a point, such as a journey's, joins the block's highlights.
 		if (parts.Preset is { } auto && auto.Value is { Kind: MermaidValueKind.String, String: "auto" or "point" } && PointHighlights(auto, parts) is { } picked)
 		{
+			parts.PointHighlights = picked.Value.Items.Count;
 			if (parts.Highlights is { } own)
 			{
 				var joined = own with { Value = MermaidValue.FromItems([.. picked.Value.Items, .. own.Value.Items]) };
@@ -783,6 +795,12 @@ internal sealed partial class AnimationReader
 		else if (key == "as" && !(preset.Value.Value is { Kind: MermaidValueKind.String, String: "point" } || (preset.Value.Value is { Kind: MermaidValueKind.String, String: "auto" } && _order.Auto() == "point")))
 		{
 			message = "'as' applies only to the preset point: write preset: point, or remove as";
+		}
+		else if (IsWalkOption(key) && !WalksScreen(root))
+		{
+			message = _scope.Screen
+				? $"'{key}' applies only to the preset walk: write preset: walk, or remove {key}"
+				: $"'{key}' applies only to the preset walk on a mockup: remove {key}";
 		}
 		else if (key == "from" && preset.Value.Value is { Kind: MermaidValueKind.String, String: "point" })
 		{
@@ -1063,7 +1081,7 @@ internal sealed partial class AnimationReader
 		AnimationProperty.Note => kind is AnimationElementKind.Message or AnimationElementKind.Node,
 		AnimationProperty.Sweep => kind is AnimationElementKind.Node,
 		AnimationProperty.Move => kind is AnimationElementKind.Node,
-		AnimationProperty.Value => kind is AnimationElementKind.Node,
+		AnimationProperty.Value or AnimationProperty.Text or AnimationProperty.Caret => kind is AnimationElementKind.Node,
 		_ => kind is not AnimationElementKind.Overlay,
 	};
 
@@ -1073,13 +1091,15 @@ internal sealed partial class AnimationReader
 	/// </summary>
 	/// <param name="action">The action of a step that animates the property, or <c>null</c> for a track.</param>
 	private bool TakesHere(AnimationElementKind kind, AnimationProperty property, ActionKind? action = null) =>
-		Takes(kind, property) || (_scope.Lands && kind == AnimationElementKind.Node && action is ActionKind.Play);
+		(Takes(kind, property) && (_scope.Screen || property is not (AnimationProperty.Text or AnimationProperty.Caret)))
+		|| (_scope.Lands && kind == AnimationElementKind.Node && action is ActionKind.Play);
 
 	/// <param name="name">The property, or the action of a step that animates it, such as <c>flow</c>.</param>
 	private string NotApplicable(AnimationProperty property, string name, ScopeElement element)
 	{
 		var what = element.Element.Kind switch
 		{
+			_ when _scope.Screen => _scope.Describe(element),
 			AnimationElementKind.Node => $"node '{element.Element.Id}'",
 			AnimationElementKind.Group => $"subgraph '{element.Element.Id}'",
 			AnimationElementKind.Edge => $"edge '{element.Element.Id}'",
@@ -1103,6 +1123,7 @@ internal sealed partial class AnimationReader
 			AnimationProperty.Sweep => $"{name} grows a gantt chart's tasks: target its tasks, such as nodes",
 			AnimationProperty.Move => $"{name} moves a kanban board's cards: target a card",
 			AnimationProperty.Value => $"{name} grows an XY chart's bars: target a bar, such as bar:1",
+			AnimationProperty.Text or AnimationProperty.Caret => $"{name} is drawn in a mockup's control: target an input, a textarea, a select, a checkbox or a radio",
 			_ when _scope.Lands && name == "play" => $"{name} lands commits and draws arrows: target a commit, a range such as {AnimationScope.CommitPrefix}1..{AnimationScope.CommitPrefix}3, or an arrow such as A-->B",
 			_ => $"{name} runs along edges and messages: target an edge, such as A-->B",
 		};
@@ -1317,6 +1338,32 @@ internal sealed partial class AnimationReader
 				return ReadColumn(node) is { } column ? new AnimationColumn(column.Element.Id) : null;
 			case AnimationProperty.Value:
 				return ReadBarValue(node) is { } bar ? new AnimationNumber(bar) : null;
+			case AnimationProperty.Text:
+				if (IsNone(value))
+				{
+					return AnimationNone.Instance;
+				}
+
+				if (Scalar(value) is { } text)
+				{
+					return new AnimationText(text);
+				}
+
+				Report(AnimationProblemCode.InvalidValue, node, $"{Describe(value)} is not a text: write what the control shows, such as Alex, \"\" for its placeholder, or none");
+				return null;
+			case AnimationProperty.Caret:
+				if (IsNone(value))
+				{
+					return AnimationNone.Instance;
+				}
+
+				if (Number(value) is { } characters && characters >= 0 && characters == Math.Floor(characters) && characters <= int.MaxValue)
+				{
+					return new AnimationNumber(characters);
+				}
+
+				Report(AnimationProblemCode.InvalidValue, node, $"{Describe(value)} is not a caret: write the number of characters before it, such as 4, or none");
+				return null;
 			default:
 				return ReadDash(node);
 		}
@@ -2800,6 +2847,8 @@ internal sealed partial class AnimationReader
 		AnimationProperty.Sweep => "2024-01-06",
 		AnimationProperty.Move => "Review",
 		AnimationProperty.Value => "75",
+		AnimationProperty.Text => "Alex",
+		AnimationProperty.Caret => "4",
 		_ => "1",
 	};
 

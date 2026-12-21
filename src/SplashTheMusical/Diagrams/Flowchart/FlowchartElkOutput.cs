@@ -2,6 +2,7 @@
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/elk/geometry.ts
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/elk/lineHops.ts
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/common/index.ts
+using InauguralSwim;
 using SplashTheMusical.Config;
 using SplashTheMusical.Layout.Elk;
 using SplashTheMusical.Layout.Markers;
@@ -520,8 +521,10 @@ internal sealed partial class FlowchartElk
 				// elk.box and elk.rectpacking route no edge: a straight line between the node centres.
 				var from = Centre(startNode);
 				var to = Centre(endNode);
-				(startNode.X, startNode.Y) = (from.X, from.Y);
-				(endNode.X, endNode.Y) = (to.X, to.Y);
+				startNode.X = from.X;
+				startNode.Y = from.Y;
+				endNode.X = to.X;
+				endNode.Y = to.Y;
 				var straight = SanitizeElkEdgePoints([from, to], startNode, endNode);
 				layoutEdge.Points = straight;
 				layoutEdge.Curve = "linear";
@@ -1119,7 +1122,7 @@ internal sealed partial class FlowchartElk
 		if (points.Count > 1)
 		{
 			var (last, before) = (points[^1], points[^2]);
-			if (Math.Sqrt(Math.Pow(last.X - before.X, 2) + Math.Pow(last.Y - before.Y, 2)) < 2)
+			if (Math.Sqrt(JsMath.Pow(last.X - before.X, 2) + JsMath.Pow(last.Y - before.Y, 2)) < 2)
 			{
 				points.RemoveAt(points.Count - 1);
 			}

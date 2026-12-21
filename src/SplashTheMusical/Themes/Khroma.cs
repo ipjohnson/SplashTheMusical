@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Collections.Frozen;
 using System.Globalization;
+using InauguralSwim;
 
 namespace SplashTheMusical.Themes;
 
@@ -164,7 +165,7 @@ internal static class Khroma
 	private static double ToLinear(double c)
 	{
 		var n = c / 255;
-		return c > .03928 ? Math.Pow((n + .055) / 1.055, 2.4) : n / 12.92;
+		return c > .03928 ? JsMath.Pow((n + .055) / 1.055, 2.4) : n / 12.92;
 	}
 
 	private static double Clamp(Channel channel, double value) => channel switch
@@ -194,7 +195,7 @@ internal static class Khroma
 			return channels;
 		}
 
-		throw new FormatException($"Unsupported color format: \"{color}\"");
+		throw new MermaidFormatException($"Unsupported color format: \"{color}\"");
 	}
 
 	// ^#((?:[a-f0-9]{2}){2,4}|[a-f0-9]{3})$ with the i flag.

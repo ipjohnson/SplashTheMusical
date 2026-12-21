@@ -1,6 +1,7 @@
 // Upstream: packages/mermaid/src/diagrams/user-journey/journeyRenderer.ts
 // Upstream: packages/mermaid/src/diagrams/user-journey/svgDraw.js
 using System.Text;
+using InauguralSwim;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Gantt;
 using SplashTheMusical.Diagrams.XyChart;

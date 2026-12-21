@@ -48,6 +48,27 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 	public AnimationRoles Roles => roles;
 
 	/// <summary>
+	/// The overlays of the element with the id that its module's renderer draws inside it, a mockup control's texts and
+	/// carets, in the order the lowering made them, drawn in this output or not.
+	/// </summary>
+	public List<StateOverlay> InElementOverlays(string ownerId)
+	{
+		var inside = new List<StateOverlay>();
+		foreach (var overlay in states.Of(ownerId))
+		{
+			if (overlay.InElement)
+			{
+				inside.Add(overlay);
+			}
+		}
+
+		return inside;
+	}
+
+	/// <summary>Whether this output draws <paramref name="overlay"/>: every overlay when it plays, and otherwise those that show at the end.</summary>
+	public bool Shows(StateOverlay overlay) => all || overlay.ShownAtEnd;
+
+	/// <summary>
 	/// Whether the element with the id has an overlay to draw after it. A region a focus lights is drawn before the element,
 	/// by <see cref="WriteRegion"/>, so it counts for neither.
 	/// </summary>
@@ -60,7 +81,7 @@ internal sealed class StateDrawing(AnimationStates states, AnimationRoles roles,
 	{
 		foreach (var overlay in states.Of(ownerId))
 		{
-			if (overlay.OnElement && overlay.Kind != StateOverlayKind.Region && (overlay.Kind == StateOverlayKind.Replica) == behind && (all || overlay.ShownAtEnd))
+			if (overlay.OnElement && overlay.Kind != StateOverlayKind.Region && !overlay.InElement && (overlay.Kind == StateOverlayKind.Replica) == behind && (all || overlay.ShownAtEnd))
 			{
 				return true;
 			}

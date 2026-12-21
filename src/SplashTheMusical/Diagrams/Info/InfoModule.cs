@@ -17,6 +17,10 @@ public sealed class InfoModule : DiagramModule<InfoDocument, InfoLayout>
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("info", StringComparison.Ordinal);
 
+	protected override InfoDocument? AsDocument(MermaidDocument document) => document as InfoDocument;
+
+	protected override InfoLayout? AsLayout(DiagramLayout layout) => layout as InfoLayout;
+
 	public override InfoDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

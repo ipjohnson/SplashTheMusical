@@ -23,7 +23,7 @@ A `.chromium.txt` has a line for each element in document order: its path from t
 as `x y width height` from the canvas's corner. The canvas is `/ html`. A line `#text` follows an element for each
 line of its text, with the box of that line's glyphs. A text of runs is listed as the page holds it: a `#text` for each
 line of each part of the element's own text, then each run as an element with the box of its parts on every line, and
-its own parts and runs under it. A line that an ellipsis cuts has a second `#text`, the box of
+its own parts and runs under it. A `br` is not listed. A line that an ellipsis cuts has a second `#text`, the box of
 the part kept before the ellipsis. An element with `display: none` is `none`, and nothing under it
 is listed.
 

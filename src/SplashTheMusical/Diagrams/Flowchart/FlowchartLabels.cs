@@ -236,8 +236,7 @@ internal static class FlowchartLabels
 	/// <summary><c>addSubGraph</c>'s title: the text after <see cref="Sanitized"/>, trimmed.</summary>
 	public static string SubgraphTitle(string title)
 	{
-		var sanitized = Sanitized(title);
-		return ReferenceEquals(sanitized, title) ? title : sanitized.Trim();
+		return title.Contains('<', StringComparison.Ordinal) ? Sanitized(title).Trim() : title;
 	}
 
 	/// <summary>

@@ -132,7 +132,7 @@ internal sealed class MockupCascade
 
 		var root = new MockupNode { Style = style, Classes = classes };
 		Compute(root, []);
-		AddChildren(root, document.Body, state);
+		AddChildren(root, document.Drawn, state);
 		return root;
 	}
 
@@ -167,13 +167,23 @@ internal sealed class MockupCascade
 				node.Style.DisplayNone = true;
 			}
 
+			// A dialog without open is not drawn, and a details without open shows its summary alone, whatever the rules say.
+			if ((element.Tag == "dialog" && !element.Open) || (parent.Tag == "details" && !parent.Element!.Open && i > 0))
+			{
+				node.Style.DisplayNone = true;
+			}
+
 			parent.Children.Add(node);
 			if (element.Runs is { } runs)
 			{
 				AddRuns(node, runs);
 			}
 
-			AddChildren(node, element.Children, state);
+			// A select's options are what it shows and not boxes.
+			if (element.Tag != "select")
+			{
+				AddChildren(node, element.Children, state);
+			}
 		}
 	}
 
@@ -213,11 +223,12 @@ internal sealed class MockupCascade
 	}
 
 	/// <summary>
-	/// Whether a run is drawn as a declaration of <paramref name="property"/> says: it is one of a run's six, or CSS
+	/// Whether a run is drawn as a declaration of <paramref name="property"/> says: it is one of a run's seven, or CSS
 	/// draws nothing of it on an inline box, or its value draws nothing.
 	/// </summary>
 	private static bool RunTakes(string property, string value) =>
-		property is "color" or "font-family" or "font-size" or "font-weight" or "font-style" or "text-decoration" or "line-height"
+		property is "color" or "font-family" or "font-size" or "font-weight" or "font-style" or "text-decoration" or "background"
+			or "background-color" or "line-height"
 			or "box-sizing" or "width" or "height" or "min-width" or "min-height" or "max-width" or "max-height"
 			or "flex" or "flex-grow" or "flex-shrink" or "flex-basis" or "flex-direction" or "flex-wrap" or "justify-content"
 			or "align-items" or "align-self" or "gap" or "row-gap" or "column-gap" or "overflow" or "table-layout"

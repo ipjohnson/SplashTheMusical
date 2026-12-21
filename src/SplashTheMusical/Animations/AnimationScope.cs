@@ -31,7 +31,20 @@ internal sealed record ScopeElement(
 	/// scales.
 	/// </summary>
 	public (double X, double Y)? Pull { get; init; }
+
+	/// <summary>
+	/// Whether every action shows the element by moving it along <see cref="Pull"/> and lights no role on it, as on a pie's
+	/// slice, whose ring around its bounding box would cross the rest of the chart: a <c>show</c> slides it in, a
+	/// <c>highlight</c> pulses it out, and a <c>mark</c> pulls it out for its step.
+	/// </summary>
+	public bool PullOnly { get; init; }
 }
+
+/// <summary>
+/// An element no target names that plays its leader's tracks, as a pie's legend entry plays its slice's: it fades with
+/// the leader, and moves <see cref="AnimationFollowers.Nudge"/> towards the chart while the leader is moved out.
+/// </summary>
+internal sealed record ScopeFollower(AnimationElement Element, ScopeElement Leader);
 
 /// <summary>
 /// One hop of a route: the links from <paramref name="From"/> to <paramref name="To"/>, or, as a
@@ -53,7 +66,118 @@ internal sealed record ScopeHop(ScopeElement From, ScopeElement To, IReadOnlyLis
 /// <param name="End">What a route's name names, such as <c>node</c>.</param>
 /// <param name="Link">What a hop names, such as <c>edge</c>.</param>
 /// <param name="Kinds">Every kind a plain name names, such as <c>node, subgraph or edge</c>.</param>
-internal sealed record ScopeWords(string End, string Link, string Kinds);
+internal record ScopeWords(string End, string Link, string Kinds);
+
+/// <summary>
+/// The words of a screen, a mockup, whose boxes a plain name names by id or text, with what a message and a step's label
+/// read of a box apart from its <see cref="ScopeElement"/>, by its element id, so no other type's elements are larger.
+/// </summary>
+/// <param name="Where">
+/// How a message points at each box the source gives no id, such as <c>the button at line 12</c>. A box that is not in it
+/// has its source's own id.
+/// </param>
+/// <param name="Captions">The text a step's label takes from a box whose label is blank, such as the first text inside it.</param>
+internal sealed record ScreenWords(IReadOnlyDictionary<string, string> Where, IReadOnlyDictionary<string, string> Captions)
+	: ScopeWords("element", "link", "element");
+
+/// <summary>
+/// A state of a screen with several: its name, the element of its canvas's own drawing, which a step's <c>state</c>
+/// fades in, and the scope a step in the state finds its targets in.
+/// </summary>
+internal sealed record ScreenState(string Name, ScopeElement Frame, AnimationScope Scope);
+
+/// <summary>
+/// What <see cref="AnimationScope.Screens"/> builds a <see cref="ScreenState"/> from: the boxes the state draws, each with
+/// the id a target names it by as its <see cref="ScopeElement.SourceId"/>.
+/// </summary>
+internal sealed record ScreenStateDraft(string Name, ScopeElement Frame, IReadOnlyList<ScopeElement> Elements);
+
+/// <summary>What a control of a screen is to a walk.</summary>
+internal enum ScreenControlKind
+{
+	/// <summary>An input that takes text, such as <c>text</c>, <c>email</c> or <c>password</c>.</summary>
+	Field,
+
+	/// <summary>A textarea.</summary>
+	Area,
+
+	/// <summary>A checkbox or a radio.</summary>
+	Toggle,
+
+	Select,
+
+	Button,
+
+	/// <summary>An <c>a</c>.</summary>
+	Link,
+}
+
+/// <summary>
+/// A control of a screen, which a walk can visit, in the order of the Tab key: its box, what it is, the text a field
+/// types or a select shows, <c>on</c> for a checked toggle, or <c>null</c> without one, and where its box is drawn.
+/// </summary>
+/// <param name="State">The index of the state of <c>states</c> it is drawn in, or 0 for a screen without states.</param>
+/// <param name="X">The x of its box's centre, in the canvas's coordinates.</param>
+/// <param name="Y">The y of its box's centre.</param>
+/// <param name="Width">The width of its box, which Fitts's law reads.</param>
+/// <param name="Words">The words of the text drawn before it in its state, in document order.</param>
+internal sealed record ScreenControl(
+	ScopeElement Element,
+	ScreenControlKind Kind,
+	string? Value,
+	int State,
+	double X,
+	double Y,
+	double Width,
+	int Words)
+{
+	/// <summary>Whether it types dots, as a <c>password</c> does.</summary>
+	public bool Password { get; init; }
+
+	/// <summary>Whether it has the class <c>primary</c>, which a walk presses last.</summary>
+	public bool Primary { get; init; }
+
+	/// <summary>Whether it has the class <c>disabled</c>, which the Tab key and a walk pass by.</summary>
+	public bool Disabled { get; init; }
+
+	/// <summary>Whether a field or a select shows a placeholder while it holds no value.</summary>
+	public bool Placeholder { get; init; }
+}
+
+/// <summary>
+/// The controls of a screen a walk visits, in the order of the Tab key in each state, from a layout of the screen in
+/// STM's default text measure, and the canvas's bottom right corner, where the pointer comes in.
+/// </summary>
+internal sealed record ScreenWalk(IReadOnlyList<ScreenControl> Controls, double CornerX, double CornerY)
+{
+	/// <summary>The place of <paramref name="control"/> in <see cref="Controls"/>, or -1.</summary>
+	public int IndexOf(ScreenControl control)
+	{
+		for (var i = 0; i < Controls.Count; i++)
+		{
+			if (Controls[i] == control)
+			{
+				return i;
+			}
+		}
+
+		return -1;
+	}
+
+	/// <summary>The control of <paramref name="element"/>, or <c>null</c> for an element that is no control.</summary>
+	public ScreenControl? Of(AnimationElement element)
+	{
+		foreach (var control in Controls)
+		{
+			if (control.Element.Element == element)
+			{
+				return control;
+			}
+		}
+
+		return null;
+	}
+}
 
 /// <summary>A child of a tree's node, with the edge that joins them, or <c>null</c> where the tree draws none.</summary>
 internal sealed record ScopeBranch(ScopeElement? Link, ScopeElement Child);
@@ -112,6 +236,11 @@ internal sealed class AnimationScope
 	// The nodes that land one after another, in order: a git graph's commits.
 	private readonly List<ScopeElement> _landing = [];
 	private ScopeWords? _words;
+
+	// The name of the state of a screen this scope finds a step's targets in, and the ids it finds only when a target
+	// names them exactly, which are another state's boxes and each state's frame.
+	private string? _stateName;
+	private HashSet<string>? _exact;
 	private int _messages;
 	private int _notes;
 	private int _activations;
@@ -136,6 +265,41 @@ internal sealed class AnimationScope
 
 	/// <summary>Whether the diagram is a sequence diagram, whose natural order is its messages in source order.</summary>
 	public bool Sequence { get; private init; }
+
+	/// <summary>
+	/// Whether the diagram is a screen of boxes inside boxes, a mockup: a plain name is an element's id or its text, a
+	/// <c>tour</c> focuses each box of the canvas in turn, a <c>show</c> or a <c>hide</c> takes what its box holds, and a
+	/// step without a duration takes the time to read what it lights.
+	/// </summary>
+	public bool Screen => _words is ScreenWords;
+
+	/// <summary>Where a message points at <paramref name="element"/> of a screen the source gives no id, or <c>null</c>.</summary>
+	public string? WhereOf(ScopeElement element) =>
+		_words is ScreenWords screen && screen.Where.TryGetValue(element.Element.Id, out var where) ? where : null;
+
+	/// <summary>The text a step's label takes from <paramref name="element"/> when its label is blank, or <c>null</c>.</summary>
+	public string? CaptionOf(ScopeElement element) =>
+		_words is ScreenWords screen && screen.Captions.TryGetValue(element.Element.Id, out var caption) ? caption : null;
+
+	/// <summary>
+	/// The states of a screen with several, in the order of its <c>states</c>, the default first, or none. Then
+	/// <see cref="Elements"/> holds every state's boxes and frames, and a step finds its targets in its state's scope.
+	/// </summary>
+	public IReadOnlyList<ScreenState> States { get; private set; } = [];
+
+	/// <summary>The state with the frame of <paramref name="element"/>, or <c>null</c>.</summary>
+	public ScreenState? StateOfFrame(AnimationElement element)
+	{
+		foreach (var state in States)
+		{
+			if (state.Frame.Element == element)
+			{
+				return state;
+			}
+		}
+
+		return null;
+	}
 
 	/// <summary>Whether the diagram is a state diagram, whose links are transitions that <c>run</c> and <c>try</c> follow.</summary>
 	public bool StateMachine { get; private init; }
@@ -238,13 +402,49 @@ internal sealed class AnimationScope
 	/// </summary>
 	public IReadOnlyList<ScopeElement> Regions { get; private init; } = [];
 
+	/// <summary>The elements that play another element's tracks, such as a pie's legend entries, in the order they are drawn.</summary>
+	public IReadOnlyList<ScopeFollower> Followers { get; private init; } = [];
+
+	/// <summary>
+	/// The layers a module draws only for an animation whose tracks name them, such as a mockup's pointer and the focus
+	/// ring of each control. A target names one by its exact id alone, and no part, order, focus or suggestion of the
+	/// scope holds one.
+	/// </summary>
+	public IReadOnlyList<ScopeElement> Layers { get; private set; } = [];
+
+	private Dictionary<string, ScopeElement>? _layers;
+
+	/// <summary>Gives the scope, and the scope of each of its states, <paramref name="layers"/> as its <see cref="Layers"/>.</summary>
+	public AnimationScope WithLayers(IReadOnlyList<ScopeElement> layers)
+	{
+		ArgumentNullException.ThrowIfNull(layers);
+		var byId = new Dictionary<string, ScopeElement>(layers.Count, StringComparer.Ordinal);
+		foreach (var layer in layers)
+		{
+			byId.TryAdd(layer.Element.Id, layer);
+		}
+
+		Layers = layers;
+		_layers = byId;
+		foreach (var state in States)
+		{
+			state.Scope.Layers = layers;
+			state.Scope._layers = byId;
+		}
+
+		return this;
+	}
+
+	/// <summary>The layer of <see cref="Layers"/> with the id, or <c>null</c>.</summary>
+	public ScopeElement? Layer(string id) => _layers is not null && _layers.TryGetValue(id, out var layer) ? layer : null;
+
 	/// <summary>The value each bar of an XY chart shows, by its element's id, which <c>set</c> grows it from, or none.</summary>
 	public IReadOnlyDictionary<string, double> Values { get; private init; } = new Dictionary<string, double>(StringComparer.Ordinal);
 
 	public IReadOnlyList<ScopeElement> Elements => _elements;
 
 	/// <summary>The source ids a target can name, for a suggestion.</summary>
-	public IEnumerable<string> SourceIds => _bySourceId.Keys;
+	public IEnumerable<string> SourceIds => new List<string>(_bySourceId.Keys);
 
 	/// <summary>The class names some element has, for a suggestion.</summary>
 	public IReadOnlyList<string> ClassNames
@@ -565,10 +765,12 @@ internal sealed class AnimationScope
 		IReadOnlyList<ScopeElement>? biggest = null,
 		IReadOnlyList<ScopeElement>? regions = null,
 		IReadOnlyDictionary<string, double>? values = null,
-		bool arrives = false)
+		bool arrives = false,
+		IReadOnlyList<ScopeFollower>? followers = null)
 	{
 		var scope = new AnimationScope(typeName)
 		{
+			Followers = followers ?? [],
 			NotesBelow = notesBelow,
 			Arrives = arrives,
 			Plan = plan,
@@ -635,6 +837,110 @@ internal sealed class AnimationScope
 		}
 
 		return scope;
+	}
+
+	/// <summary>
+	/// The scope of a screen, a mockup: its elements in document order, each a node named by its id or its text, and
+	/// <paramref name="branches"/>, the elements inside each box, which a focus lights with it.
+	/// </summary>
+	public static AnimationScope Boxes(string typeName, IEnumerable<ScopeElement> elements, IReadOnlyDictionary<string, IReadOnlyList<ScopeBranch>> branches, ScreenWords words)
+	{
+		var scope = new AnimationScope(typeName)
+		{
+			_words = words,
+			_hint = "write an element's id, its text or class:<name>",
+			Branches = branches,
+		};
+		foreach (var element in elements)
+		{
+			scope.Add(element);
+		}
+
+		return scope;
+	}
+
+	/// <summary>
+	/// The scope of a screen with several states: every state's boxes, then each state's frame, with a
+	/// <see cref="ScreenState"/> for each. A target names a box of the default state by its own id, and every other
+	/// element by its element id. A state's scope finds a name among that state's boxes, and those other elements only
+	/// by their element id. <paramref name="branches"/> and <paramref name="words"/> hold every state's boxes.
+	/// </summary>
+	public static AnimationScope Screens(string typeName, IReadOnlyList<ScreenStateDraft> states, IReadOnlyDictionary<string, IReadOnlyList<ScopeBranch>> branches, ScreenWords words)
+	{
+		const string Hint = "write an element's id, its text or class:<name>";
+		var all = new AnimationScope(typeName) { _words = words, _hint = Hint, Branches = branches };
+		var exact = new HashSet<string>(StringComparer.Ordinal);
+		for (var i = 0; i < states.Count; i++)
+		{
+			foreach (var element in states[i].Elements)
+			{
+				all.Add(i == 0 ? element : element with { SourceId = element.Element.Id });
+				if (i > 0)
+				{
+					exact.Add(element.Element.Id);
+				}
+			}
+		}
+
+		foreach (var state in states)
+		{
+			all.Add(state.Frame);
+			exact.Add(state.Frame.Element.Id);
+		}
+
+		var list = new List<ScreenState>(states.Count);
+		foreach (var state in states)
+		{
+			var scope = new AnimationScope(typeName) { _words = words, _hint = Hint, Branches = branches, _stateName = state.Name, _exact = exact };
+			foreach (var element in state.Elements)
+			{
+				scope.Add(element);
+			}
+
+			foreach (var id in exact)
+			{
+				if (all._bySourceId.TryGetValue(id, out var element))
+				{
+					scope._bySourceId.TryAdd(id, element);
+				}
+			}
+
+			list.Add(new ScreenState(state.Name, state.Frame, scope));
+		}
+
+		all._exact = exact;
+		all.States = list;
+		foreach (var state in list)
+		{
+			state.Scope.States = list;
+		}
+
+		return all;
+	}
+
+	/// <summary>
+	/// The names of the states other than this scope's that draw a box <paramref name="name"/> names by its id or its
+	/// text, in the order of the states.
+	/// </summary>
+	private List<string> StatesDrawing(string name)
+	{
+		var drawing = new List<string>();
+		foreach (var state in States)
+		{
+			var other = state.Scope;
+			if (state.Name == _stateName)
+			{
+				continue;
+			}
+
+			var found = other._bySourceId.TryGetValue(name, out var element) && !_exact!.Contains(element.SourceId ?? "");
+			if (found || other._elements.Exists(e => Labelled(e, name)))
+			{
+				drawing.Add(state.Name);
+			}
+		}
+
+		return drawing;
 	}
 
 	/// <summary>
@@ -767,7 +1073,9 @@ internal sealed class AnimationScope
 			}
 
 			suggestion = Suggestions.Closest(name, ClassNames) is { } closest ? "class:" + closest : null;
-			return $"no element of the {TypeName} has the class '{name}': write class: and a class that classDef or ::: gives";
+			return Screen
+				? $"no element of the {TypeName} has the class '{name}': write class: and a class an element's key gives, such as button.primary"
+				: $"no element of the {TypeName} has the class '{name}': write class: and a class that classDef or ::: gives";
 		}
 
 		if (target.StartsWith("msg:", StringComparison.Ordinal))
@@ -880,6 +1188,12 @@ internal sealed class AnimationScope
 			return null;
 		}
 
+		if (Layer(plain) is { } layer)
+		{
+			elements.Add(layer);
+			return null;
+		}
+
 		if (StateMachine && plain == StartOrEnd)
 		{
 			_ = End(plain, out var message, out _);
@@ -896,6 +1210,11 @@ internal sealed class AnimationScope
 		if (labelled.Count > 1)
 		{
 			return Ambiguous(plain, labelled);
+		}
+
+		if (_stateName is not null && StatesDrawing(plain) is { Count: > 0 } drawing)
+		{
+			return $"'{plain}' is not drawn in the state {_stateName}: its in draws it in {List(drawing)}. Write state: {drawing[0]} on this step or a step before it";
 		}
 
 		suggestion = Suggestions.Closest(plain, Names);
@@ -1441,12 +1760,39 @@ internal sealed class AnimationScope
 	private List<ScopeElement> Links(ScopeElement from, ScopeElement to) =>
 		_elements.FindAll(e => IsLink(e) && e.From == from.SourceId && e.To == to.SourceId);
 
-	private string Ambiguous(string name, List<ScopeElement> labelled) =>
-		$"'{name}' is the label of {List(labelled.ConvertAll(NameOf))}: write one of these instead";
+	private string Ambiguous(string name, List<ScopeElement> labelled) => Screen
+		? $"'{name}' is the text of {List(labelled.ConvertAll(Describe))}: give the one you mean an id, such as button#save, and write the id"
+		: $"'{name}' is the label of {List(labelled.ConvertAll(NameOf))}: write one of these instead";
+
+	/// <summary>How a message names an element of a screen: its id in quotes, or where it is when the source gives no id.</summary>
+	public string Describe(ScopeElement element) => WhereOf(element) ?? $"'{element.SourceId ?? element.Element.Id}'";
 
 	/// <summary>What the diagram has that a name can name, for a message.</summary>
 	private string Has()
 	{
+		if (Screen)
+		{
+			var names = new List<string>();
+			foreach (var element in _elements)
+			{
+				if (element.SourceId is { } exact && _exact is not null && _exact.Contains(exact))
+				{
+					continue;
+				}
+
+				if (WhereOf(element) is null && element.SourceId is { } id)
+				{
+					names.Add(id);
+				}
+				else if (element.Label.Trim() is { Length: > 0 } text)
+				{
+					names.Add(text);
+				}
+			}
+
+			return names.Count == 0 ? $"The {TypeName} has no element with an id or a text" : $"Its ids and texts are {List(names)}";
+		}
+
 		var ends = _elements.FindAll(IsEnd).ConvertAll(e => Display(Key(e)));
 		return ends.Count == 0 ? $"The {TypeName} has no {EndWord}s" : $"Its {EndWord}s are {List(ends)}";
 	}
@@ -1456,7 +1802,16 @@ internal sealed class AnimationScope
 	{
 		get
 		{
-			var names = new List<string>(_bySourceId.Keys);
+			// A screen's ids that the source does not give, and the ids of another state's boxes, are no suggestion.
+			var names = new List<string>(_bySourceId.Count);
+			foreach (var (id, element) in _bySourceId)
+			{
+				if (!Screen || (WhereOf(element) is null && (_exact is null || !_exact.Contains(id))))
+				{
+					names.Add(id);
+				}
+			}
+
 			foreach (var element in _elements)
 			{
 				var label = element.Label.Trim();

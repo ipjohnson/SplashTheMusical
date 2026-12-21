@@ -53,6 +53,10 @@ public sealed class JourneyModule : DiagramModule<JourneyDocument, JourneyLayout
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("journey", StringComparison.Ordinal);
 
+	protected override JourneyDocument? AsDocument(MermaidDocument document) => document as JourneyDocument;
+
+	protected override JourneyLayout? AsLayout(DiagramLayout layout) => layout as JourneyLayout;
+
 	public override JourneyDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

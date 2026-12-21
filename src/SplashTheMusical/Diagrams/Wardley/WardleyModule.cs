@@ -38,6 +38,10 @@ public sealed class WardleyModule : DiagramModule<WardleyDocument, WardleyLayout
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("wardley-beta", StringComparison.OrdinalIgnoreCase);
 
+	protected override WardleyDocument? AsDocument(MermaidDocument document) => document as WardleyDocument;
+
+	protected override WardleyLayout? AsLayout(DiagramLayout layout) => layout as WardleyLayout;
+
 	public override WardleyDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

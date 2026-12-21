@@ -43,7 +43,7 @@ internal ref struct KanbanParser
 
 	private PooledStringTable _strings;
 	private PooledList<KanbanNode> _nodes;
-	private PooledList<char> _scratch;
+	private PooledChars _scratch;
 
 	private KanbanParser(ReadOnlySpan<char> text, ReadOnlySpan<KanbanToken> tokens, DiagramParseContext context)
 	{
@@ -57,7 +57,7 @@ internal ref struct KanbanParser
 	public static KanbanDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<KanbanToken>(64);
 		try
 		{
@@ -287,7 +287,7 @@ internal ref struct KanbanParser
 
 		// The YAML reads the text with mermaid.js's entity placeholders in it, so the # of an entity is not a comment.
 		var data = _scratch.AsSpan();
-		var yaml = new PooledList<char>(data.Length + 4);
+		var yaml = new PooledChars(data.Length + 4);
 		MermaidValue? value;
 		try
 		{
@@ -418,7 +418,7 @@ internal ref struct KanbanParser
 
 	private static string Restored(ReadOnlySpan<char> text)
 	{
-		var restored = new PooledList<char>(text.Length);
+		var restored = new PooledChars(text.Length);
 		try
 		{
 			FlowchartText.Restore(text, ref restored);
@@ -446,7 +446,16 @@ internal ref struct KanbanParser
 	{
 		if (_expected is null && _dbError is null)
 		{
-			_errorAt = _tokens.IndexOf(at) is var index and >= 0 ? index : _at;
+			_errorAt = _at;
+			for (var i = 0; i < _tokens.Length; i++)
+			{
+				if (_tokens[i] == at)
+				{
+					_errorAt = i;
+					break;
+				}
+			}
+
 			_dbError = message;
 		}
 

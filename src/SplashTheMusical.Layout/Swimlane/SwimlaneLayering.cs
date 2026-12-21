@@ -1,5 +1,5 @@
+using InauguralSwim;
 using SplashTheMusical.Layout.Dagre;
-using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Layout.Swimlane;
 
@@ -335,7 +335,8 @@ internal static class SwimlaneLayering
 	public static (List<List<string>> Layers, Dictionary<string, int> RankOf) LaneAwareCompact(PhaseGraph gAcyclic, string direction)
 	{
 		var g = PhaseGraph.Normalize(gAcyclic);
-		var order = (direction == "LR" ? GenerationOrder(g) : TopologicalOrder(g)) ?? SortedOrdinal(g.Nodes);
+		var ranked = direction == "LR" ? GenerationOrder(g) : TopologicalOrder(g);
+		var order = ranked ?? SortedOrdinal(g.Nodes);
 		var topLaneOf = SwimlaneLanes.Resolver(g);
 		string LaneOf(string id) => topLaneOf(id) ?? id;
 
@@ -374,7 +375,8 @@ internal static class SwimlaneLayering
 		var g = PhaseGraph.Normalize(gAcyclic);
 		var rankOf = new Dictionary<string, int>(LongestPath(g, optimizeRanksByCrossings), StringComparer.Ordinal);
 		var (preds, succs) = Neighbours(g);
-		var order = TopologicalOrder(g) ?? [.. g.Nodes];
+		var topological = TopologicalOrder(g);
+		var order = topological ?? [.. g.Nodes];
 		var revOrder = new List<string>(order);
 		revOrder.Reverse();
 
@@ -487,7 +489,8 @@ internal static class SwimlaneLayering
 	private static Dictionary<string, int> LongestPath(PhaseGraph gAcyclic, bool optimizeRanksByCrossings)
 	{
 		var g = PhaseGraph.Normalize(gAcyclic);
-		var order = TopologicalOrder(g) ?? SortedOrdinal(g.Nodes);
+		var topological = TopologicalOrder(g);
+		var order = topological ?? SortedOrdinal(g.Nodes);
 		var topLaneOf = SwimlaneLanes.Resolver(g);
 		var rankOf = new Dictionary<string, int>(StringComparer.Ordinal);
 		foreach (var v in order)

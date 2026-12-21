@@ -1,3 +1,4 @@
+using InauguralSwim;
 using SplashTheMusical.Layout.Elk;
 using SplashTheMusical.Layout.Markers;
 using SplashTheMusical.Parsing;
@@ -70,9 +71,14 @@ internal sealed partial class FlowchartElk
 		{
 			call(deadline?.Token ?? checkpoint.CancellationToken);
 		}
-		catch (OperationCanceledException) when (deadline is { IsCancellationRequested: true } && !checkpoint.CancellationToken.IsCancellationRequested)
+		catch (OperationCanceledException)
 		{
-			checkpoint.ThrowDeadline();
+			if (deadline is { IsCancellationRequested: true } && !checkpoint.CancellationToken.IsCancellationRequested)
+			{
+				checkpoint.ThrowDeadline();
+			}
+
+			throw;
 		}
 	}
 
@@ -83,6 +89,17 @@ internal sealed partial class FlowchartElk
 		var nodes = new Dictionary<string, int>(StringComparer.Ordinal);
 		var groups = new Dictionary<string, int>(StringComparer.Ordinal);
 		AddHostChildren(graph, graph.Root, -1, host, nodes, groups);
+
+		// The diagram's nodes are in the order the author wrote them. A node whose id an earlier node has stays undeclared.
+		for (var i = 0; i < graph.LayoutNodes.Count; i++)
+		{
+			var node = graph.LayoutNodes[i];
+			if (!node.IsGroup && nodes.TryGetValue(node.Id, out var index) && host.Nodes[index].Declared < 0)
+			{
+				host.Nodes[index].Declared = i;
+			}
+		}
+
 		foreach (var edge in graph.Edges)
 		{
 			// The input step reverses some edges for ELK. The host gets each edge as the diagram gives it.
@@ -106,6 +123,7 @@ internal sealed partial class FlowchartElk
 				SourceMarker = MarkerLengths.Of(edge.Edge.ArrowTypeStart),
 				TargetMarker = MarkerLengths.Of(edge.Edge.ArrowTypeEnd),
 				Labels = labels,
+				Declared = edge.Declared,
 			});
 		}
 
@@ -193,7 +211,7 @@ internal sealed partial class FlowchartElk
 		for (var i = 0; i < points.Length; i++)
 		{
 			var angle = 2 * Math.PI * i / points.Length;
-			var point = geometry.IntersectFrom(new ShapePoint(0, 0), new ShapePoint(reach * Math.Cos(angle), reach * Math.Sin(angle)));
+			var point = geometry.IntersectFrom(new ShapePoint(0, 0), new ShapePoint(reach * JsMath.Cos(angle), reach * JsMath.Sin(angle)));
 			if (!double.IsFinite(point.X) || !double.IsFinite(point.Y))
 			{
 				return null;

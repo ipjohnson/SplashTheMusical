@@ -1,7 +1,7 @@
 // Upstream: d3-time 3.1.1 src/interval.js, src/millisecond.js, src/second.js, src/minute.js, src/hour.js, src/day.js, src/week.js, src/month.js, src/year.js, src/ticks.js
 // Upstream: d3-array 3.2.5 src/ticks.js
 // Upstream: d3-scale 4.0.3 src/continuous.js, src/time.js
-using SplashTheMusical.Layout.Paths;
+using InauguralSwim;
 
 namespace SplashTheMusical.Diagrams.Gantt;
 
@@ -383,13 +383,13 @@ internal sealed class GanttTimeInterval
 		var e5 = Math.Sqrt(10);
 		var e2 = Math.Sqrt(2);
 		var step = (stop - start) / Math.Max(0, count);
-		var power = Math.Floor(Math.Log10(step));
-		var error = step / Math.Pow(10, power);
+		var power = Math.Floor(JsMath.Log10(step));
+		var error = step / JsMath.Pow(10, power);
 		var factor = error >= e10 ? 10 : error >= e5 ? 5 : error >= e2 ? 2 : 1;
 		double i1, i2, inc;
 		if (power < 0)
 		{
-			inc = Math.Pow(10, -power) / factor;
+			inc = JsMath.Pow(10, -power) / factor;
 			i1 = JsMath.Round(start * inc);
 			i2 = JsMath.Round(stop * inc);
 			if (i1 / inc < start)
@@ -406,7 +406,7 @@ internal sealed class GanttTimeInterval
 		}
 		else
 		{
-			inc = Math.Pow(10, power) * factor;
+			inc = JsMath.Pow(10, power) * factor;
 			i1 = JsMath.Round(start / inc);
 			i2 = JsMath.Round(stop / inc);
 			if (i1 * inc < start)

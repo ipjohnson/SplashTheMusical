@@ -43,11 +43,18 @@ public sealed class PieModule : DiagramModule<PieDocument, PieLayout>
 
 	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => PieAnimation.Place((PieLayout)layout, element);
 
+	/// <remarks>A legend entry moves sideways towards the pie, or up or down to it from a legend above or below.</remarks>
+	internal override (double X, double Y)? FollowerNudge(DiagramLayout layout) => ((PieLayout)layout).LegendNudge;
+
 	internal override IReadOnlyList<CssRule> StyleRules(Config.MermaidConfig config) => PieStyles.Rules(config);
 
 	public override string DiagramType => "pie";
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("pie", StringComparison.Ordinal);
+
+	protected override PieDocument? AsDocument(MermaidDocument document) => document as PieDocument;
+
+	protected override PieLayout? AsLayout(DiagramLayout layout) => layout as PieLayout;
 
 	public override PieDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{

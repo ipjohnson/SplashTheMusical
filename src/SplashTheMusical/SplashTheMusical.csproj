@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Description>Parse, generate and render Mermaid diagrams in .NET.</Description>
+    <!-- The layout project compiles its own copy of InauguralSwim.Annotations, which its InternalsVisibleTo shows here. -->
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <Using Remove="System.Linq" />
@@ -20,21 +22,6 @@
     <!-- [DotNetOnly] keeps the IBufferWriter<byte> overloads out of InauguralSwim's targets. Nothing of it ships. -->
     <PackageReference Include="InauguralSwim.Annotations" PrivateAssets="all" />
   </ItemGroup>
-  <!-- The package's source file lies in the NuGet cache, outside .editorconfig, so dotnet format would hold it to its
-       default rules. A global analyzer config marks it as generated code, which dotnet format leaves alone. -->
-  <Target Name="MarkInauguralSwimAnnotationsGenerated" BeforeTargets="CoreCompile;GenerateMSBuildEditorConfigFileShouldRun">
-    <ItemGroup>
-      <_InauguralSwimAnnotations Include="@(Compile)" Condition="'%(Compile.NuGetPackageId)' == 'InauguralSwim.Annotations'" />
-    </ItemGroup>
-    <PropertyGroup>
-      <_InauguralSwimAnnotationsConfig>$(IntermediateOutputPath)inauguralswim-annotations.globalconfig</_InauguralSwimAnnotationsConfig>
-    </PropertyGroup>
-    <WriteLinesToFile File="$(_InauguralSwimAnnotationsConfig)" Lines="is_global = true;@(_InauguralSwimAnnotations->'[%(FullPath)]'->Replace('\', '/'));generated_code = true" Overwrite="true" WriteOnlyWhenDifferent="true" />
-    <ItemGroup>
-      <EditorConfigFiles Include="$(_InauguralSwimAnnotationsConfig)" />
-      <FileWrites Include="$(_InauguralSwimAnnotationsConfig)" />
-    </ItemGroup>
-  </Target>
   <ItemGroup>
     <!-- The flowchart renderer lays out with the dagre port and draws edges with its curves and markers. -->
     <ProjectReference Include="../SplashTheMusical.Layout/SplashTheMusical.Layout.csproj" />

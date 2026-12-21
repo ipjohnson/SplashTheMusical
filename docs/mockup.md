@@ -7,17 +7,23 @@ A prototype of the first part is built, and the rest is not. `Mockup.Default` re
 `canvas` and `states`, and draws the tags `div`, `p`, `h1` to `h6`, `header`, `nav`, `main`, `section`, `aside`,
 `footer`, `article`, `ul`, `ol`, `li`, `label`, `span`, `a`, `strong`, `em`, `small`, `button`, `input`, `select`,
 `textarea`, `img`, `icon`, `hr`, `table`, `tr`, `th` and `td` with flex layout, table layout, positioned boxes, text
-and paint, in the presets `wireframe`, `clean` and `none`, in every look and in both SVG outputs. An element's `in` and
-`RenderOptions.State` are built, and the animation's `state` action is not. A part of this design that is not built
-yet is a problem with the code `NotBuilt`, so a source never draws without it. Of what decision 26 added, the familiar
+and paint, in the presets `wireframe`, `clean` and `none`, in every look and in both SVG outputs. An element's `in`,
+`RenderOptions.State`, `RenderedSvg.States` and `stm render --state` are built. Of [Animation](#animation), the targets, the actions `show`, `hide`, `highlight`,
+`focus`, `callout`, `badge`, `mark`, `clear` and `state`, the presets `build`, `point` and `tour`, and the time a
+step takes to read are built, in both outputs, and so are `walk`, `type` and `press`. Of [Data](#data), `data` as
+lists of rows, `each`, `if` and `$field` are built. A set that is a mapping, `$set.field`, a set given as a number of
+rows, `value: auto`, `fill` and the sets a host gives are not. A part of this design that is not
+built yet is a problem with the code `NotBuilt`, so a source never draws without it. Of what decision 26 added, the familiar
 CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids. The
 [approximated properties](#approximated-properties) are built too, with `transform`'s `translate()` and a shadow's
-spread. Runs of text are built, with `code` measured in Liberation Mono, the font STM measures `monospace` with. The
-attribute output names one family on every text, so it draws a code run in that family at the place measured in
-Liberation Mono, with a gap after it, until ipjohnson/SplashTheMusical#957 gives it a monospaced family. The
+spread. Runs of text inside a line and `code` are built too, with `code` measured in Liberation Mono, the font STM
+measures `monospace` with. The attribute output names one family on every text, so it draws a code run in that family
+at the place measured in Liberation Mono, with a gap after it, until ipjohnson/SplashTheMusical#957 gives it a
+monospaced family. The
 warnings and limits of [Problems](#problems) are built. `stm render` reads a file named `.mockup`. `Mermaid.Write`
-writes a mockup back in [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints. The
-type is marked experimental, and its syntax and API may change.
+writes a mockup back in [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints.
+`stm mockup --reference` and `stm mockup --check` of [What an agent is given](#what-an-agent-is-given) are built, and
+the listing of a library's components is not. The type is marked experimental, and its syntax and API may change.
 
 What is built is held to Chromium. Each case of `corpus/mockup` is laid out by Chromium as an HTML page of the same
 tree and styles, and a test fails when one of STM's boxes is off. [corpus/mockup/README.md](../corpus/mockup/README.md)
@@ -263,7 +269,8 @@ that module, and a host builds its own the same way.
   core excluded, and `mise run swim-mockup-core` prints what swim refuses there. CI does not run it. The parser takes a
   `MockupParseContext` and the layout step and renderer a `MockupRenderContext`, which `MockupModule` makes from the
   core's contexts. So the unit leaves out `Mockup.cs`, `MockupModule.cs`, the contexts and the modules, which name
-  every diagram type. It leaves out `MockupLook.cs` and `MockupSketch.cs` too, which read the look and draw through
+  every diagram type. It leaves out `MockupAnimation.cs`, which builds the animation's scope from the core's
+  `AnimationScope`, and which the renderer reaches through the interface `IMockupMarks`. It leaves out `MockupLook.cs` and `MockupSketch.cs` too, which read the look and draw through
   roughjs, and which the renderer reaches through `MockupRenderContext.LookVariables` and the interface `IMockupSketch`.
 
 ## The body
@@ -325,8 +332,11 @@ An element has text or children, never both. A text with a bold word in it is a 
 | `each`, `if` | Any | A repeat and a condition, as [Data](#data) gives |
 | `slot` | A child of a component's use | The name of the slot the child goes to, as [Components](#components) gives |
 | `colspan` | `th`, `td` | The number of columns the cell spans |
-| `value`, `placeholder` | `input`, `select`, `textarea` | The text the control shows, and the text it shows dimmed when it has no value. `value: auto` is a value STM makes up, as [Values STM makes up](#values-stm-makes-up) gives |
+| `value`, `placeholder` | `input`, `select`, `textarea` | The text the control shows, and the text it shows dimmed when it has no value. `value: auto` is a value STM makes up, as [Values STM makes up](#values-stm-makes-up) gives. A select with `option` children takes neither, and shows its selected option |
 | `type`, `checked` | `input` | `text`, the default, `email`, `tel`, `number`, `date`, `password`, `search`, `url`, `checkbox` or `radio`, and whether a checkbox or a radio is on. `email`, `tel`, `number`, `date`, `search` and `url` draw as `text`, and the first four tell `value: auto` what to make up. `password` draws its value as one dot for each character |
+| `selected` | `option` | `true` on the option its select shows. Without it the select shows its first option. Two selected options of one select are a problem |
+| `value`, `max` | `progress` | How far the bar is filled: `value` over `max`, held between 0 and 1. Each is a number, `value` from 0 and `max` above 0. `max` is 1 when left out, as in HTML, and a bar without `value` is empty |
+| `open` | `details`, `dialog` | `true` or `false`. An open details shows its children, and a closed one only its `summary`. A dialog is drawn only when it is open |
 | `name` | `icon` | The icon's name, as the host's `IIconProvider` knows it. A scalar value is the name too: `- icon: search` |
 | `alt` | `img` | The words the placeholder shows |
 | `href` | `a` | Where the link goes. It is kept and written back, and draws nothing, because a mockup follows no link |
@@ -346,14 +356,22 @@ HTML's semantic tags are tags here because an agent writes them by habit, as dec
 | `label`, `span`, `a`, `strong`, `b`, `em`, `i`, `u`, `s`, `mark`, `small`, `code`, `kbd` | A box that holds text or children, as `div`. Inside a line of runs, a run and not a box | Its text in HTML's default style: bold for `strong` and `b`, italic for `em` and `i`, underlined for `u`, struck through for `s`, black on yellow for `mark`, 12 px for `small`, `--mono` for `code` and `kbd`, and underlined in `--accent` for `a` |
 | `blockquote`, `figure` | A box, as `div` | Nothing of its own, with HTML's margin of `1em 40px` |
 | `figcaption`, `form` | A box, as `div` | Nothing of its own. A `form` submits nothing |
+| `fieldset` | A box, as `div` | HTML's frame: a border of 2 px in `--border`, the margin `0 2px` and the padding `0.35em 0.75em 0.625em`. Its legend stands on its top border, as [A fieldset's legend](#a-fieldsets-legend) gives |
+| `legend` | The title of a fieldset, a box that holds text or children. Only as the first child of a `fieldset` | HTML's padding of `0 2px`, on the fieldset's top border, which is broken behind it |
+| `details` | A box, as `div`, whose first child is a `summary`. A details without one is a problem | Its summary, and its other children only when it has `open: true`. A closed details draws them in no state, whatever its rules say |
+| `summary` | The line a details always shows, a box that holds text or children. Only as the first child of a `details` | A triangle before its first line, in its text colour and half its font size wide and tall, that points right when its details is closed and down when it is open. It ends 0.3 em before the content box, in the left padding of 1 em the summary has |
+| `dialog` | A box, as `div`, where it stands in the tree. Only with `open: true` is it drawn | The preset's `.dialog`. Put it in an `.overlay` to draw it over the screen |
 | `ul`, `ol` | A list, a box as `div` whose children are `li`. It holds no text | Its items, with a left padding of 24 px in which their markers stand |
 | `li` | An item of a list, a box that holds text or children, as `div`. Only in a `ul` or an `ol` | A bullet before its first line, or in an `ol` its number and a full stop, in the padding of its list. `list-style-type` sets the marker. The marker and a space after it end at the top left of the item's content box, in the item's font and colour and never underlined. An item that is not displayed takes no number |
 | `button` | A box that holds text or children | The preset's button |
-| `input`, `select`, `textarea` | A control. It holds neither | The preset's field, check box, radio or select, with its `value` or `placeholder` |
+| `input`, `select`, `textarea` | A control. It holds no text. A select may hold `option` children and the others hold none | The preset's field, check box, radio or select, with its `value` or `placeholder`, or a select's selected option |
+| `option` | A choice of a select, which holds its text alone. Only in a `select` | Nothing of its own. Its text is the value the select shows when it is the selected option, or the first |
+| `progress` | A progress bar. It holds neither | A track in `--border`, filled from the left to `value` over `max` in its text colour, `--accent` |
 | `img` | A placeholder. It holds neither | A box with crossed lines and its `alt`. STM never fetches an image |
 | `icon` | An icon. It holds neither | The host's icon of that name, in the text's colour |
 | `hr` | A rule. It holds neither | A line across its parent |
-| `table`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td` | The parts of a [table](#tables) | Row groups, rows and cells |
+| `br` | A line break. It holds neither. Only inside a line of runs, as [Text inside a line](#text-inside-a-line) gives | The end of its line |
+| `table`, `caption`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td` | The parts of a [table](#tables) | A caption, row groups, rows and cells. A caption's text is centred |
 | `slot` | A place for the children of a use. Only in a component's `body`, as [Components](#components) gives | What the use gives it |
 
 **Controls, images and icons.** Each has a size of its own, which the tags' defaults under every preset give and a
@@ -364,6 +382,7 @@ rule may change. Neither its value nor its alt sizes it.
 | `input`, `select` | 200 by 32 px | The value, or the placeholder at half the text's opacity, on one line in the middle, cut with an ellipsis. A select has a chevron at its right. An input of type `password` shows a dot for each character of its value. The other text types show their value as written |
 | `input` of type `checkbox` or `radio` | 16 by 16 px, with `flex: none` | A check mark, or a dot, in the text's colour when it is checked |
 | `textarea` | 300 by 80 px | The value or the placeholder, wrapped from the top, as many lines as fit |
+| `progress` | 160 by 16 px, with a radius of 8 px | Its content box filled from the left to `value` over `max` in the text's colour, inside the content box's corners |
 | `img` | 160 by 120 px | Its two diagonals and its alt in the middle, in the text's colour |
 | `icon` | 20 by 20 px, with `flex: none` | The icon, fitted to the content box, in the text's colour |
 
@@ -390,10 +409,25 @@ A value that starts with `[` or `{` and closes at its end is the list or the map
 not problems: YAML reads ` #` and what follows as a comment, which a source may write after any value, and an
 element with nothing after its key is empty.
 
+### A fieldset's legend
+
+A fieldset's first child may be a `legend`, which stands on the fieldset's top border as a browser draws it. The
+corpus holds STM's boxes to Chromium's.
+
+- **Its place.** The legend is as wide as its content, up to the width of the fieldset's content box, and stands at
+  the start of that box. Its top edge is the fieldset's top edge, and a legend shorter than the top border is centred
+  on the border. Its top margin is not used, as in Chromium.
+- **The content.** What follows the legend starts below the legend and its bottom margin, or below the top border
+  when that is taller, and then below the fieldset's top padding. The legend is not one of the fieldset's items, so
+  `gap` and `flex-direction` place the others alone.
+- **The border.** The fieldset's background and border start halfway down the legend, and the top border is not
+  drawn behind the legend's border box. A fieldset is never narrower than its legend with its frame.
+- **Problems.** A `legend` that is not the first child of a `fieldset`.
+
 ### Text inside a line
 
-A text with a bold word, an italic word, a link, code or small text in it is a list of runs. A scalar of the list is
-a run of the element's own text. An element of the list is a run in its tag's style.
+A text with a bold word, an italic word, a link, code, a key or small text in it is a list of runs. A scalar of the
+list is a run of the element's own text. An element of the list is a run in its tag's style, and a `br` ends the line.
 
 ```yaml
 - p:
@@ -406,24 +440,32 @@ a run of the element's own text. An element of the list is a run in its tag's st
     - Run
     - code: mise run check
     - before you push.
+- p: [Press, kbd: Ctrl+S, to save., br:, mark: Unsaved, changes are lost.]
 ```
 
 The first draws "Ship the editor by **Friday**, then read the notes." as one wrapped paragraph, with "the notes" as a
-link.
+link. The last draws "Press Ctrl+S to save." on one line and "Unsaved changes are lost." on the next, with "Unsaved"
+on yellow.
 
 - **When a list is runs.** The list of a `p` or a heading is always runs. The list of any other element is runs when
   one of its items is a scalar, and its children otherwise. So an `li` of a scalar and a `code` is one line, and a
   `.row` of two `span` elements is still a row of two boxes.
 - **A run is never a box.** It has no size, no padding, no border, no margin and no background. A line breaks inside
   a run at a space, and between two runs where a space joins them.
-- **A run's key** is `span`, `strong`, `em`, `a`, `small` or `code`, with any number of classes, as
-  `strong.warn: late`. A run has no id, because an animation's target is a box. Another tag in a line is a problem
-  that says a box is not drawn inside a line, and to give it a line of its own or to make the parent a `.row`.
+- **A run's key** is `span`, `strong`, `b`, `em`, `i`, `u`, `s`, `mark`, `a`, `small`, `code` or `kbd`, with any
+  number of classes, as `strong.warn: late`. Each has the style the tags' defaults give it as a box. A run has no id,
+  because an animation's target is a box. Another tag in a line is a problem that says a box is not drawn inside a
+  line, and to give it a line of its own or to make the parent a `.row`.
+- **A `br`** is a run with no value, `- br:`. The line ends there and the next run starts a line, with no space
+  on either side. Two make an empty line between them, as tall as the element's line. A `br` at the end starts no
+  line. A `br` takes no text, and a `br` outside a list of runs is a problem that gives the list it goes in.
 - **A run's value** is its text, or a list of runs for a run inside a run, as `- a: [Read, { strong: more }]`. An
   `a` also takes the mapping of `text` and `href`. A run takes no other attribute. `$field` reads a row or a prop in
   a run's text, as in any text.
-- **A run takes six properties**, from the cascade and from the element and the run around it: `color`,
-  `font-family`, `font-size`, `font-weight`, `font-style` and `text-decoration`. A rule that gives a run another
+- **A run takes seven properties**, from the cascade and from the element and the run around it: `color`,
+  `font-family`, `font-size`, `font-weight`, `font-style`, `text-decoration` and `background`. A run's background
+  is not inherited. It is drawn behind the run's glyphs on each line, as wide as they are and as tall as its font's
+  ascent and descent, as CSS paints an inline box, so a `mark` is black on yellow behind its words alone. A rule that gives a run another
   property, such as a preset's `.badge` with its padding, is drawn without it, with the warning `Approximated`. The
   element's `line-height`, `text-align`, `white-space`, `text-overflow`, `text-transform` and `letter-spacing` hold
   for the whole line.
@@ -434,14 +476,17 @@ link.
 - **A line is as tall as CSS's line box.** A run with a larger `font-size` makes its line taller, as Chromium does,
   and the corpus holds it to Chromium's.
 - **It is drawn as one `text` for each line**, with a `tspan` for each part of a run on that line, so both SVG outputs
-  and flutter_svg draw it. An `a` is underlined for each part.
+  and flutter_svg draw it. An `a` is underlined for each part. A run's background is a `rect` for each line, drawn
+  before the line's `text`.
 
 The block list above needs no quotes but for a run that starts with a comma. The same list in the flow style,
 `- li: [Run, code: mise run check, before you push.]`, holds a single-pair mapping inside a flow sequence, which
 `YamlReader` reads as js-yaml does.
 
 `MockupTexts` measures a text of runs as segments, each in its run's font, and breaks it at the spaces of the whole
-line, so a line ends inside any run and a word that spans two runs stays whole. A line's height is CSS's line box:
+line, so a line ends inside any run and a word that spans two runs stays whole. A `br` is a line break in the text,
+in no segment, and the text wraps between two of them as it wraps a text without one, so `white-space: nowrap` keeps
+its breaks. A line's height is CSS's line box:
 the most that the element's own font and each run on the line, with the runs around it, need over and under the
 baseline, each with its own `line-height`. Chromium's page writes the runs as inline elements in a block of their own
 inside the element, which is the line's anonymous flex item.
@@ -533,6 +578,16 @@ alone makes a box a row.
   ellipsis ends it there. A browser draws no ellipsis on the text of a flex container, so the corpus's page wraps such
   a text in a block, which cuts it as STM does. An element as wide as its text, such as one in a column with
   `align-items: center` and no `width`, cuts nothing.
+- **A positioned box is painted as CSS stacks it.** The canvas, a positioned box with a `z-index` and a box with an
+  `opacity` under 1 each root a stacking context, which holds the positioned boxes inside it. A context paints its own
+  box, then the boxes it holds whose `z-index` is under 0, then its flow, then the others, each in the order of its
+  `z-index` and of the tree among equals. A box whose `z-index` is `auto` holds none, so the boxes positioned inside
+  it are painted by the context it is in. A box with an `opacity` is painted in the order of the tree among its
+  siblings, where CSS paints it after them as a positioned box with `z-index: 0`, which shows only where it overlaps
+  one of them.
+- **A positioned box is clipped as its containing block's content is.** A relative box is clipped by each box above
+  it with `overflow: hidden`. An absolute box is clipped by its containing block when that clips, and by each box
+  that clips its containing block, and not by a box that clips between them, as Chromium paints it.
 - **A line wider than its box starts at the box's start**, whatever its `text-align`, as CSS places it.
 - **A rounded border whose sides differ** is the ring between the box's outline and the inside of its border. Each
   side paints its part of the ring, cut along the line from the box's corner through the border's inner corner, as a
@@ -618,7 +673,7 @@ property and an unknown value stay errors.
 | `transition`, `animation`, `will-change` and their longhands | Nothing. A mockup moves only through its front matter's `animation:` block |
 | `-webkit-font-smoothing`, `-moz-osx-font-smoothing`, `text-rendering` | Nothing, because the viewer draws the text its own way |
 | A selector with `:hover`, `:focus`, `:focus-visible`, `:active` or `:visited` | Nothing. The rule matches no element |
-| A property other than a run's six on a [run](#text-inside-a-line) | The run without it |
+| A property other than a run's seven on a [run](#text-inside-a-line) | The run without it |
 
 `outline` and a `translate()` are not in the table, because they are drawn as CSS draws them, as the table of
 properties gives. A value of `none` or `auto` of a property the table drops, such as `transition: none`, drops nothing
@@ -668,6 +723,9 @@ or dark values. A source's `:root` rule wins over the preset and the look.
 ### Tables
 
 A `table` holds `tr` rows, and a `tr` holds `th` and `td` cells. A cell holds text or children, as a `div` does.
+A table's first child may be a `caption`, a box that holds text or children. It stands above the table's border, as
+wide as the table's border box, and its margins count. The table's background and border are drawn under the rows
+only, and the table is never narrower than the caption's min-content width, as in Chromium.
 A table may group its rows in a `thead`, `tbody` and `tfoot`, which hold `tr` rows only. A group is as wide as the
 table's content box and as tall as its rows, and draws no border, padding or margin. A `thead` comes before the
 table's other rows and groups and a `tfoot` after them, because a browser draws them there whatever their order.
@@ -685,7 +743,7 @@ table's other rows and groups and a `tfoot` after them, because a browser draws 
 - **Defaults.** A `th` is bold under every preset. `wireframe` and `clean` give each cell a padding and a bottom
   border, and a `th` the surface's background or the muted colour.
 - **Problems.** A percentage width beside a column with no width, a percentage width on a cell that spans columns,
-  a table inside a cell of an automatic column, a frame on a row group, and a `tr`, `th`, `td` or row group outside its parent, or a `thead` or `tfoot` out of its place. A column is automatic
+  a table inside a cell of an automatic column, a frame on a row group, and a `tr`, `th`, `td` or row group outside its parent, a `caption` that is not the table's first child, or a `thead` or `tfoot` out of its place. A column is automatic
   when the table's layout is automatic and no cell gives the column a width. The parser finds a tag outside its
   parent. The others depend on the cascade, so the render finds them, as it finds a `var()` that is not set.
 
@@ -714,7 +772,7 @@ source changes its preset without changing its tree.
 
 Every class of a preset is written in the subset, so a host's preset draws all of them. `.overlay` is
 `position: absolute` with its four offsets at 0, a translucent `background`, and `justify-content: center` with
-`align-items: center`. The dialog is a second element inside it, because a box paints only its own area.
+`align-items: center`. The dialog is a second element inside it, because a box paints only its own area. The tag `dialog` has the look of `.dialog` too.
 
 The hand-drawn look is not a preset. It is the host's look, as for every type, and it applies to any preset. With
 `look: handDrawn` in the config each border, each line of a side and an img's diagonals are a rough stroke of STM's
@@ -737,7 +795,8 @@ its shadow and its text are drawn as in any other look, and no box moves.
   warning of a box drawn outside the canvas.
 - **A render draws one state or all of them.** `RenderOptions.State` names the state a render draws, as
   `AnimationOptions.Ending` names an ending. Without it, a render draws every state side by side in the order of
-  `states`, each with its name under it. The result lists the states' names in that order.
+  `states`, each with its name under it. The result's `RenderedSvg.States` lists the states' names in that order, and
+  is empty for a source without `states`. `stm render plans.mockup --state Dialog` draws the state Dialog.
 - **A host that can flip shows a tab for each state**, from that list, and opens on the first. It renders each
   state by its name.
 - **A host that cannot flip**, such as a Markdown file on GitHub, shows the render without `State`.
@@ -764,6 +823,17 @@ keeps the state of the step before it, and the first step starts in the default 
 - **A render that does not play draws no step.** With `AnimationOptions.Enabled` false, the render draws what a
   source without the block draws: the state `RenderOptions.State` names, or every state in a row. It does not draw
   the animation's final state, as a Mermaid type does.
+- **A render that plays draws the states it shows over each other.** Without `RenderOptions.State`, the stylesheet
+  output and the layers draw the default state and each state a step names, each at the canvas's place and without
+  its name. The still attribute output draws only the state the animation ends in, as it draws the final state of a
+  state action. A render that names a state draws that state alone.
+- **The frame of a state is a layer.** The canvas's own drawing in the state `Dialog` has the animation id
+  `state:dialog`, `state:` and the state's class without `state-`, and the manifest names it `Dialog`. A box of a
+  state other than the default has the frame's id and `/` before its own, such as `state:dialog/confirm` or
+  `state:dialog/button@3.2`. A box of the default state keeps its own id. A step's `state` gives the two frames
+  `opacity` tracks, and the renderer and the players multiply a frame's opacity into the opacity of each box of its
+  state and of each overlay on one, because a player does not nest one layer in another. The crossfade takes
+  0.3 s, or the step when it is shorter, as [Pace](#pace) times the state after a press.
 
 **The actions a mockup takes** are `state`, `show`, `hide`, `highlight`, `focus`, `callout`, `badge`, `mark`,
 `clear`, `type` and `press`. An action that needs a link, such as `travel` and `flow`, is `PropertyNotApplicable`.
@@ -785,20 +855,35 @@ control, its text is its label's text, so `Display name` names the field under t
 element with the class. A name that names nothing, or the text of several elements, is `UnknownTarget`, as on every
 type.
 
-A target is found in the step's state. One that its `in` keeps out of that state is `UnknownTarget`, with the
-states that draw it in the message. One that a rule hides there is known only at the render, where the host's
-presets are, so its action draws nothing and is a warning with the picture.
+A box without an id is named in the manifest by its tag, `@` and its place in the tree from 1, such as `button@2.1`
+for the first child of the canvas's second box. An id is a CSS identifier, so it never holds an `@`. A target can
+name that form too, and a problem's message names such a box by its tag and line instead. A box's own text is its
+text or its runs. A box without one takes the first text inside it as its caption, so a tour's step on a `header`
+reads its heading. A label whose text a control takes keeps it only as its caption, so the text names the control.
+
+**What a box holds.** An animation fades and focuses a box's own drawing: its surface, its part and its text. Each box
+inside it is a layer and a group of its own. A `show` or a `hide` of a box takes each box inside it that no `show` or
+`hide` of the block names itself, so `show: profile` fades the form in with its fields, and a later `show: Save` still
+shows the button in its own step. A focus lights a box with every box inside it.
+
+A target is found in the step's state, which is the default state, the first of `states`, until a step names another.
+One that its `in` keeps out of that state is `UnknownTarget`, with the states that draw it in the message. One that a
+rule hides there is known only at the render, where the host's presets are, so its action draws nothing and is the
+warning `HiddenTarget` with the picture. A track the block writes itself names a box of another state by its whole
+id, as `stm animate --expand` writes it.
 
 **The presets.**
 
 | Preset | On a mockup |
 |---|---|
 | `walk` | The screen filled in by a person, as [A walk](#a-walk) gives |
-| `tour` | One step for each state, in the order of `states`, with the state's name as the caption. On a source with one state, one step for each child of the canvas, with a `focus` on it |
-| `build` | Starts empty and shows each child of the canvas in order, then each of their children |
+| `tour` | One step for each state, in the order of `states`, with the state's name as the caption. Each step takes the time to read its state's text. On a source with one state, one step for each child of the canvas, with a `focus` on it. With `only`, one step for each box it names in the default state, in document order |
+| `build` | Starts empty and shows each child of the canvas in order, then each of their children in order, each with what it holds |
 | `point` | A standing highlight on what `only` names |
 | `auto` | `walk` when the walk would type at least one value, and otherwise `tour` |
 | `flow` | `OptionNotApplicable` |
+
+A step action outside the list above is `PropertyNotApplicable`.
 
 **A step's label** is its `label`, and otherwise its state's name, and otherwise the label of its action, such as
 "Type Alex Morgan in Display name" and "Press Save changes", and otherwise its first target's text.
@@ -812,7 +897,8 @@ browser's Tab key would: the `input`, `select`, `textarea`, `button` and `a` ele
 out one with the class `disabled`.
 
 - **An `input` or a `textarea`** with a `value`, or with `value: auto` or `fill: auto`, is a `type` of that value.
-  One with no value is left out, so a field the author leaves empty stays empty.
+  One with no value is left out, so a field the author leaves empty stays empty. Until
+  [values STM makes up](#values-stm-makes-up) are built, only a written value counts.
 - **A checkbox or a radio** that is `checked` is a `press`. A `select` with a `value` is a `press`.
 - **One button is pressed, and it ends the walk.** It is the first `button` or `a` with the class `primary`, or
   else the last `button` in document order. It is pressed after every other control the walk visits, wherever it
@@ -823,10 +909,16 @@ out one with the class `disabled`.
   shows the state Saved, so the walk shows what the press led to. A block has a preset or steps and not both, so
   `then` is how a walk goes on.
 - **The options.** `path` and `only` name the controls to visit, by id or label, as `path: [Display name, Save
-  changes]`, and `path` gives their order. `from` names the control the walk starts at. `pointer: false` moves the
+  changes]`, and `path` gives their order and presses each button and link it names where it stands. `from` names the
+  control the walk starts at. `pointer: false` moves the
   focus with the Tab key and presses with Enter, with no pointer drawn. `pace` multiplies every time of
   [Pace](#pace): `pace: 2` takes twice as long, and `pace: 0.5` half as long. It is 1 when left out. `reveal` is
   `OptionNotApplicable`, and `then`, `pointer` and `pace` are `OptionNotApplicable` on another preset or type.
+
+**Where the controls are.** Fitts's law reads the distance to a control and its width, and the pointer moves to its
+centre, so a walk lays the source out when it is read: in STM's default text measure, with every state stacked as an
+animated render draws them. A host that measures text otherwise, or a look that changes the font, draws the controls a
+little elsewhere, and the pointer still moves to where that layout put them.
 
 The settings form of decision 27 walks in three steps: "Type Alex Morgan in Display name", "Type alex@example.com in
 Email address" and "Press Save changes".
@@ -843,7 +935,7 @@ taken from common measures of reading, pointing and typing, and `pace` multiplie
 | Settling | 0.15 s between the pointer's arrival and the click |
 | The click | The focus ring fades in over 0.12 s. A button's pressed look holds for 0.12 s |
 | Before typing | 0.3 s after the click |
-| Typing | A mean of 0.18 s between characters, about 65 words a minute. Each gap is between 0.1 s and 0.3 s, chosen by the walk's seed, and a space or a punctuation mark adds 0.12 s |
+| Typing | A mean of 0.18 s between characters, about 65 words a minute. Each gap is between 0.1 s and 0.26 s, chosen in pairs by the walk's seed, 1, as one gap 0.18 s plus a share of 0.08 s and the next 0.18 s less it, so a text keeps the mean. A space or a punctuation mark adds 0.12 s to the gap after it |
 | After typing | 0.3 s before the pointer moves on |
 | A select | 0.4 s between the click and its value |
 | Tab, with `pointer: false` | 0.35 s for each control the focus moves through |
@@ -861,11 +953,25 @@ taken from common measures of reading, pointing and typing, and `pace` multiplie
   typed, and blinks at 0.5 s on and 0.5 s off once the typing stops.
 
 **How it is drawn.** Each part is a track the players already have, so the manifest's track kinds do not change.
-Each prefix of a typed text is a layer of its own, shown by `opacity` tracks, as a `count` shows each of its values.
-The caret is an `opacity` track. The pointer is a layer moved by `translate` tracks and shown by `opacity` tracks.
-The ids of these layers, `<element id>~text-<n>`, `<element id>~caret-0` and `pointer`, are new kinds of id, so the
-id's description in `docs/animation/manifest.schema.json` changes, and the pull request that adds them says why. A
-long text makes many layers, and `MaxAnimationKeyframes` bounds them, as it bounds every animation.
+
+- **What a control shows** is the state property `text`, which `AnimationStates` lowers as it lowers a `count`: each
+  text is a layer `<element id>~text-<n>`, `n` counting the texts from 0 in the order they show, stepped in and out by
+  `opacity`. The empty text is the placeholder, a checked toggle's text is `on`, and a select's is its option. While a
+  control has a `text` track its own drawing leaves its text, its option or its check mark out. A pressed toggle is
+  drawn off in the preset's `--bg` and `--muted`, and on in its `--accent` and `--on-accent`.
+- **The caret** is the state property `caret`, a number of characters. Each number is a layer
+  `<element id>~caret-<n>`, a line after the first `n` characters of the text the control shows at the end, so the
+  caret moves by `opacity` alone. A blink steps it to `none` and back.
+- **The focus ring** is a layer `<element id>~ring-0` of each control, 2 units outside its box in the `--accent`
+  colour, which an `opacity` track fades in over 0.12 s and out when the focus leaves.
+- **The pointer** is a layer `pointer`, an arrow with its tip at the origin, moved by a `translate` track to the centre
+  of each control and shown by an `opacity` track.
+- **A pressed button** is a `scale` of 0.96 for 0.12 s.
+
+The ids `<element id>~text-<n>`, `<element id>~caret-<n>`, `<element id>~ring-0` and `pointer` are new kinds of id, so
+the id's description in `docs/animation/manifest.schema.json` names them. The scope finds the ring and the pointer by
+their exact ids alone, so `stm animate --expand` writes them and reads them back. A long text makes many layers, and
+`MaxAnimationKeyframes` bounds them, as it bounds every animation.
 
 ## Data
 
@@ -889,7 +995,13 @@ data:
 
 - A `$field` outside a repeat, or one the row lacks, is a problem that lists the fields. A `$set.field` whose set is
   not a mapping, or lacks the field, is a problem that lists them too.
+- A field's name is letters, digits and `_`, and starts with a letter or `_`. A row's field of another name is a
+  problem, because no `$` could read it.
 - A repeat inside a repeat reads the inner row first and then the outer one.
+- A row's value is put in as written, and a `$` in it is not read again, so a price of `$40` in the data draws `$40`.
+- An attribute whose value holds a `$`, such as `checked: $done` or `colspan: $span`, is checked for each row as a
+  written value is, and a value a row makes wrong is a problem at the attribute.
+- The drawn copies are checked as the tree is, so an `if` that leaves a details without its summary is a problem.
 - A value is never formatted. A number that should read `1,204` or `42%` is written that way in the data. Formatting
   is left out until InauguralSwim's subset lowers it.
 - `class: $status` gives each row a class from its data, which the stylesheet then styles, as `.warn` in the example.
@@ -1198,10 +1310,10 @@ Three inputs differ from a render by STM. Each row is to be confirmed by the ada
 A problem has a line, a column, a code and a message that says what to write, as the animation's problems do:
 
 ```text
-plans.mockup:14:7: error: 'float: right' is not supported. A box is a flex container: use flex-direction: row and justify-content.
-plans.mockup:22:9: error: 'detials' is not a tag. The tags are div, p, h1 to h6, header, nav, main, section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, code, button, input, select, textarea, img, icon, hr, table, tr, th and td.
-plans.mockup:9:23: warning: 'box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2)' is drawn without its blur, as 0 4px rgba(0, 0, 0, 0.2).
-plans.mockup:31:11: warning: The text 'Delete version 1' is 148 px wide in a box of 96 px, and is cut. Give its box more room, or the text fewer words.
+plans.mockup:14:7: error UnknownProperty: 'float' is not supported. A box is a flex container: use flex-direction: row and justify-content.
+plans.mockup:22:9: error UnknownTag: 'detials' is not a tag. The tags are div, p, h1 to h6, header, nav, main, section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, code, button, input, select, textarea, img, icon, hr, table, tr, th and td.
+plans.mockup:9:23: warning Approximated: 'box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2)' is drawn without its blur, as 0 4px rgba(0, 0, 0, 0.2).
+plans.mockup:31:11: warning TextCut: The text 'Delete version 1' is 148 px wide in a box of 96 px, and is cut. Give its box more room, or the text fewer words.
 ```
 
 - **Errors** refuse the render: YAML the reader refuses, an unknown key, tag, attribute, selector, property or
@@ -1209,18 +1321,21 @@ plans.mockup:31:11: warning: The text 'Delete version 1' is 148 px wide in a box
   inside a line of runs, an id used twice, a prop that is missing, and a name that names no state, set, field,
   component, prop, slot or library.
 - **Warnings** come with the picture, in `RenderOptions.Diagnostics`: a text cut by its box, a box drawn outside the
-  canvas, a rule that matches no element, an icon the host does not have, and text with a contrast under 4.5 to 1 on
-  its background. Each is given once for an element, however many states draw it. Their codes are these:
+  canvas, a rule that matches no element, an icon the host does not have, text with a contrast under 4.5 to 1 on its
+  background, and a box an animation names that a rule hides. Each is given once for an element, however many states draw it. Their codes are these:
   - `TextCut`: a text wider or taller than its element's content box, or placed past it, with both sizes in the
     message. It says whether the box cuts the text or the text runs past it. A text an ellipsis ends, a field's value
     or placeholder, an img's alt and the lines a textarea does not show are cut too.
   - `OffCanvas`: a box that reaches past an edge of the canvas, with how far. What is inside it is not reported
-    again, and nor is a box inside one that clips, unless it is positioned.
+    again, and nor is a box inside one that clips, unless it is a positioned box the box that clips does not hold, as
+    [Properties](#properties) says.
   - `UnmatchedRule`: a selector of the source's `style` that matches no element in any state, at the selector. A
     selector that names the class `dark` matches in the other look, and is not reported.
   - `LowContrast`: a text whose colour has a contrast under 4.5 to 1 with the backgrounds under it, painted over white
     in the order of the tree. A placeholder and an alt are drawn dimmed on purpose and are not held to it.
   - `UnknownIcon`: an icon the host does not have.
+  - `HiddenTarget`: a box an animation names that a rule hides in the step's state, so its action draws nothing. A
+    box inside a box the animation names is not reported.
 - **The warning `Approximated`** is a property drawn as near as the subset can, from the table of
   [Approximated properties](#approximated-properties): a `box-shadow` drawn without its blur, without its second
   shadow or not at all for `inset`, a `text-shadow` dropped, a gradient drawn as its first colour, a `url()`
@@ -1229,7 +1344,7 @@ plans.mockup:31:11: warning: The text 'Delete version 1' is 148 px wide in a box
   the font smoothing properties dropped, a rule of `:hover`, `:focus`, `:focus-visible`, `:active` or `:visited` that
   matches nothing, and a property a run cannot take. Its message gives the declaration and what was drawn.
 - **Limits** are `ResourceLimits`', with the element count against `MaxElements` after every repeat has run, once
-  for each state the render draws. The parse counts the elements too, so a source past the limit is refused before it
+  for each state the render draws, so the states of a render of every state are held to it together. The parse counts the elements too, so a source past the limit is refused before it
   is laid out. The parse checks `RenderDeadline` and the call's token before each element, the layout before each
   element of each state, and the drawing before each box and text.
 
@@ -1239,16 +1354,23 @@ An agent has seen Mermaid where it learned to write, and it has not seen this la
 mockup comes from STM, in three forms:
 
 - **A reference of one page.** `stm mockup --reference` prints the tags, the attributes, the selectors, the
-  properties with their values and the preset's classes. It is written from the tables the parser reads, so it
-  cannot allow what the parser refuses. A host puts it in the agent's instructions.
+  properties with their values and the preset's classes, and `Mockup.Reference` is the same text for a host. It is
+  written from the tables the parser reads: `MockupParser.TagGroups`, `AttributeTable` and `BodyKeyTable`,
+  `MockupSelector.Forms`, `MockupProperties.Table`, which refuses every property outside it, and
+  `MockupPresets.ClassGroups`. `MockupReferenceTests` probes the parser with the tags, attributes, selectors,
+  properties and keywords an agent writes by habit, and fails when what the parser takes and what the page prints
+  differ. The page lists only what is built. A host puts it in the agent's instructions.
   It also says what an agent cannot see in a table of properties, which four agents in a trial each asked for:
   the default font size, line height and colour of each tag, the default size of an icon and of a control, what an
   absolutely positioned box is placed against, whether a text wraps and what an ellipsis needs, and one worked
-  example of an icon beside a label. It lists the [approximated properties](#approximated-properties) with what each
-  draws.
+  example of an icon beside a label. `MockupReferenceTests` holds those defaults to the cascade and draws the example
+  with no warning. The page lists the [approximated properties](#approximated-properties) with what each draws.
 - **The project's components.** `stm` lists a library's components and their props, as [Libraries](#libraries)
   gives.
-- **Problems that say what to write.** `stm mockup --check` prints each problem as `stm animate --check` does. An
+- **Problems that say what to write.** `stm mockup --check` prints each problem as `stm animate --check` does, as
+  `<file>:<line>:<column>: <severity> <code>: <message>`, with the warnings of a render of every state after the
+  problems of the parse. It exits with 1 when one is an error, and `--json` prints them as a JSON array of their
+  code, severity, message, line and column. A source past `MaxElements` is the error `LimitExceeded`. An
   agent that writes from habit outside the subset, such as `float: right` or
   `repeat(auto-fill, minmax(200px, 1fr))`, is told the supported form and corrects it in its next turn. The habits
   decision 26 names draw without a correction.
@@ -1265,8 +1387,8 @@ The engine's code is named PickwickTriplets. It is the folder `src/SplashTheMusi
 `DeathRattleDazzle`, and its classes start with `Pwt`, such as `PwtBox`, `PwtFlex` and `PwtTable`, as that engine's
 start with `Dread`. A source still writes `mockup`.
 
-- **It implements CSS's flex layout algorithm, the table rules and the simple grids above**, and nothing else of CSS
-  layout.
+- **It implements CSS's flex layout algorithm, the table rules, the simple grids and the legend of a fieldset
+  above**, and nothing else of CSS layout.
 - **Its oracle is Chromium.** Each corpus case is the same tree and styles as an HTML page, and the comparison is of
   boxes within a tolerance and of rasters, as L3 and L4 are for the Mermaid types.
 - **The pages use the oracle's bundled fonts**, Liberation Sans in `tools/oracle/fonts` for `--font` and Liberation

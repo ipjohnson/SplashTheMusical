@@ -226,11 +226,10 @@ internal static class SwimlaneOrdering
 			}
 		}
 
-		List<PhaseEdge>? edgesOut = null;
+		var edgesOut = new List<PhaseEdge>();
 		if (next is not null)
 		{
 			var nextSet = new HashSet<string>(next, StringComparer.Ordinal);
-			edgesOut = [];
 			foreach (var e in edges)
 			{
 				if (layerSet.Contains(e.Src) && nextSet.Contains(e.Dst))
@@ -241,7 +240,7 @@ internal static class SwimlaneOrdering
 		}
 
 		int Score(List<string> order) =>
-			CrossingsBetween(upper, order, edgesIn) + (edgesOut is not null && next is not null ? CrossingsBetween(order, next, edgesOut) : 0);
+			CrossingsBetween(upper, order, edgesIn) + (next is not null ? CrossingsBetween(order, next, edgesOut) : 0);
 
 		var laneOf = new Dictionary<string, string?>(StringComparer.Ordinal);
 		foreach (var id in current)

@@ -51,6 +51,10 @@ public sealed class ClassModule : DiagramModule<ClassDocument, ClassLayout>
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("classDiagram", StringComparison.Ordinal);
 
+	protected override ClassDocument? AsDocument(MermaidDocument document) => document as ClassDocument;
+
+	protected override ClassLayout? AsLayout(DiagramLayout layout) => layout as ClassLayout;
+
 	public override ClassDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

@@ -145,7 +145,7 @@ internal sealed class GitData
 	public static string GeneratedId(int seq)
 	{
 		Span<char> digits = stackalloc char[7];
-		var state = (uint)seq * 2654435761u ^ 0x9e3779b9u;
+		var state = unchecked((uint)seq * 2654435761u) ^ 0x9e3779b9u;
 		for (var i = 0; i < digits.Length; i++)
 		{
 			state ^= state << 13;

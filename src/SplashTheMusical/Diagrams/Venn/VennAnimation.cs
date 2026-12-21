@@ -134,10 +134,10 @@ internal static class VennAnimation
 
 			if (!area.Written)
 			{
-				var union = unions.Find(u => Within(area.Sets, u.Sets));
-				if (union.Position is not null)
+				var union = unions.FindIndex(u => Within(area.Sets, u.Sets));
+				if (union >= 0)
 				{
-					union.Position.Add(element);
+					unions[union].Position.Add(element);
 					continue;
 				}
 			}

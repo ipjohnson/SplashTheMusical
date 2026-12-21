@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Mockups;
 using SplashTheMusical.Text;
@@ -168,6 +169,33 @@ public class MockupRenderTests
 	}
 
 	[VerifyTest]
+	public void TheResultListsTheStatesInTheirOrderForAHostsTabs()
+	{
+		const string source = "mockup\nstates: [Empty, List, Dialog]\nbody:\n  - p: { text: Nothing yet, in: Empty }\n  - p: { text: Two plans, in: List }\n  - p: { text: New plan, in: Dialog }\n";
+
+		var all = Mockup.Default.Render(source);
+		var dialog = Mockup.Default.Render(source, new RenderOptions { State = all.States[2] });
+
+		all.States.Should().Equal(["Empty", "List", "Dialog"]);
+		dialog.States.Should().Equal(["Empty", "List", "Dialog"]);
+		dialog.Svg.Should().Contain(">New plan<");
+		dialog.Svg.Should().NotContain(">Two plans<");
+		Mockup.Default.Render(Screen).States.Should().BeEmpty();
+		Mockup.Default.Render("flowchart LR\n  a --> b\n").States.Should().BeEmpty();
+	}
+
+	[VerifyTest]
+	public void AnAnimatedRenderListsTheStatesToo()
+	{
+		const string source = "---\nanimation:\n  preset: tour\n---\nmockup\nstates: [List, Dialog]\nbody:\n  - p: { text: Two plans, in: List }\n  - p: { text: New plan, in: Dialog }\n";
+
+		var rendered = Mockup.Default.Render(source);
+
+		rendered.IsAnimated.Should().BeTrue();
+		rendered.States.Should().Equal(["List", "Dialog"]);
+	}
+
+	[VerifyTest]
 	public void AStateThatTheSourceDoesNotHaveIsAProblemThatListsTheStates()
 	{
 		var problem = Throws<MermaidParseException>(() => Mockup.Default.RenderSvg(Stateful, new RenderOptions { State = "Wide" })).Diagnostics[0];
@@ -197,6 +225,106 @@ public class MockupRenderTests
 		var order = new[] { "fourth", "second", "third", "first" }.Select(text => svg.IndexOf($">{text}<", StringComparison.Ordinal)).ToArray();
 		order.Should().Equal(order.Order().ToArray());
 		order[0].Should().BeGreaterThan(0);
+	}
+
+	[VerifyTest]
+	[Row(false)]
+	[Row(true)]
+	public void APositionedBoxIsClippedByTheBoxesThatClipItsContainingBlock(bool attributes)
+	{
+		var svg = Svg("""
+			mockup
+			preset: none
+			canvas: { width: 300 }
+			style: |
+			  .clip { overflow: hidden; height: 40px; width: 100px }
+			  .frame { position: relative }
+			  .tag { position: absolute; top: 30px; left: 80px; width: 60px; height: 30px; z-index: 1 }
+			body:
+			  - .clip.frame:
+			      - p: flow
+			      - .tag: held
+			  - .frame:
+			      - .clip:
+			          - .tag: escapes
+			""", attributes);
+
+		var held = Ancestors(svg, "held");
+		var clip = held.Single(g => g.Attribute("clip-path") is not null);
+		var id = clip.Attribute("clip-path")!.Value["url(#".Length..^1];
+		var shape = svg.Descendants(Svg("clipPath")).Single(c => c.Attribute("id")!.Value == id).Elements().Single();
+		(shape.Attribute("width")!.Value, shape.Attribute("height")!.Value).Should().Be(("100", "40"));
+		Ancestors(svg, "escapes").FindAll(g => g.Attribute("clip-path") != null).Should().BeEmpty();
+	}
+
+	[VerifyTest]
+	public void APositionedBoxTakesTheOpacityOfTheBoxThatHoldsIt()
+	{
+		var svg = Svg("""
+			mockup
+			preset: none
+			style: |
+			  .faded { opacity: 0.4; height: 40px }
+			  .tag { position: absolute; top: 10px; left: 10px }
+			body:
+			  - .faded:
+			      - .tag: badge
+			  - p: after
+			""", attributes: true);
+
+		Ancestors(svg, "badge").Should().Contain(g => g.Attribute("opacity") != null && g.Attribute("opacity")!.Value == "0.4");
+		Ancestors(svg, "after").FindAll(g => g.Attribute("opacity") != null).Should().BeEmpty();
+	}
+
+	[VerifyTest]
+	public void APositionedBoxWithAZIndexHoldsThePositionedBoxesInsideIt()
+	{
+		var svg = Mockup.Default.RenderSvg("""
+			mockup
+			preset: none
+			style: |
+			  .low { position: relative; z-index: 1; height: 40px }
+			  .inner { position: absolute; z-index: 9 }
+			  .high { position: relative; z-index: 2 }
+			  .plain { position: relative; height: 40px }
+			  .loose { position: absolute; z-index: 3 }
+			body:
+			  - .low:
+			      - .inner: inner
+			  - .plain:
+			      - .loose: loose
+			  - .high: high
+			""");
+
+		var order = new[] { "inner", "high", "loose" }.Select(text => svg.IndexOf($">{text}<", StringComparison.Ordinal)).ToArray();
+		order[0].Should().BeGreaterThan(0);
+		order.Should().Equal(order.Order().ToArray());
+	}
+
+	[VerifyTest]
+	public void ABoxWithANegativeZIndexIsDrawnUnderTheBoxesThatAreNotPositioned()
+	{
+		var svg = Mockup.Default.RenderSvg("""
+			mockup
+			preset: none
+			style: |
+			  .card { position: relative; z-index: 0; background: #eeeeee; height: 60px }
+			  .under { position: absolute; z-index: -1; top: 4px }
+			  .later { position: absolute; z-index: -2; top: 8px }
+			  .over { position: absolute; top: 12px }
+			body:
+			  - .card:
+			      - .under: under
+			      - .later: later
+			      - p: flow
+			      - .over: over
+			""");
+
+		var card = svg.IndexOf("fill=\"rgb(238,238,238)\"", StringComparison.Ordinal);
+		var order = new[] { "later", "under", "flow", "over" }.Select(text => svg.IndexOf($">{text}<", StringComparison.Ordinal)).ToArray();
+		card.Should().BeGreaterThan(0);
+		order[0].Should().BeGreaterThan(card);
+		order.Should().Equal(order.Order().ToArray());
 	}
 
 	private const string Controls = """
@@ -587,6 +715,104 @@ public class MockupRenderTests
 		(svg.Split(">\u2022</text>").Length - 1).Should().Be(1);
 	}
 
+	private const string Widgets = """
+		mockup
+		canvas: { width: 480 }
+		style: |
+		  :root { padding: 16px; gap: 12px }
+		body:
+		  - form:
+		      - fieldset:
+		          - legend: Account
+		          - label: Plan
+		          - select:
+		              - option: Free
+		              - option: { text: Team, selected: true }
+		  - table:
+		      - caption: Plans
+		      - tr:
+		          - td: Ship the editor
+		  - progress: { value: 3, max: 10 }
+		  - details:
+		      - summary: Shipping
+		      - p: Ships in two days
+		  - details:
+		      open: true
+		      children:
+		        - summary: Advanced
+		        - p: Europe
+		  - dialog:
+		      open: true
+		      children:
+		        - p: Saved
+		""";
+
+	[VerifyTest]
+	[Row(false)]
+	[Row(true)]
+	public void TheWidgetTagsDrawWithNoProblem(bool attributes)
+	{
+		var diagnostics = new List<MermaidDiagnostic>();
+		var svg = Mockup.Default.RenderSvg(Widgets, new RenderOptions { Diagnostics = diagnostics, Output = attributes ? SvgOutput.Attributes : SvgOutput.Stylesheet });
+
+		diagnostics.Should().BeEmpty($"{string.Join('\n', diagnostics)}");
+		foreach (var text in (string[])[">Account<", ">Team<", ">Plans<", ">Shipping<", ">Advanced<", ">Europe<", ">Saved<"])
+		{
+			svg.Should().Contain(text);
+		}
+
+		svg.Should().NotContain(">Ships in two days<");
+		svg.Should().NotContain(">Free<");
+		TextElement(svg, "Team").Should().NotContain("fill-opacity");
+	}
+
+	[VerifyTest]
+	public void AFieldsetsBorderStartsHalfwayDownItsLegendAndIsBrokenBehindIt()
+	{
+		var source = "mockup\npreset: none\ncanvas: { width: 300 }\nstyle: |\n  fieldset { margin: 0; padding: 10px; border: 4px solid #000000 }\n  legend { font-size: 20px; line-height: 30px; padding: 0 }\nbody:\n  - fieldset:\n      - legend: Plans\n      - p: x\n";
+		var layout = Layout(source);
+		var fieldset = layout.Root.Children[0].Box;
+		var legend = layout.Root.Children[0].Children[0].Box;
+		var svg = Mockup.Default.RenderSvg(source);
+
+		(legend.X, legend.Y, legend.BoxHeight, fieldset.TopSpace).Should().Be((14, 0, 30, 26));
+		svg.Should().Contain($"<rect x=\"2\" y=\"15\" width=\"296\" height=\"{Number(fieldset.BoxHeight - 13 - 4)}\"");
+		svg.Should().Contain($"<path d=\"M-8 5 L14 5 L14 30 L{Number(14 + legend.BoxWidth)} 30 L{Number(14 + legend.BoxWidth)} 5 L308 5");
+		svg.Should().Contain("clip-path=\"url(#mermaid-clip-0)\"");
+	}
+
+	[VerifyTest]
+	public void ATablesBorderIsUnderItsCaption()
+	{
+		var source = "mockup\npreset: none\ncanvas: { width: 300 }\nstyle: |\n  table { width: 100%; border: 2px solid #000000 }\n  caption { height: 20px }\n  td { height: 30px }\nbody:\n  - table:\n      - caption: Plans\n      - tr:\n          - td: x\n";
+		var layout = Layout(source);
+		var table = layout.Root.Children[0].Box;
+
+		(table.TopSpace, table.BoxHeight).Should().Be((20, 54));
+		Mockup.Default.RenderSvg(source).Should().Contain("<rect x=\"1\" y=\"21\" width=\"298\" height=\"32\"");
+	}
+
+	[VerifyTest]
+	[Row("{ value: 0.25 }", 40)]
+	[Row("{ value: 3, max: 2 }", 160)]
+	public void AProgressBarIsFilledToItsValueOverItsMax(string attributes, double filled)
+	{
+		var svg = Mockup.Default.RenderSvg($"mockup\npreset: none\nbody:\n  - progress: {attributes}\n");
+
+		svg.Should().Contain($"<rect x=\"0\" y=\"0\" width=\"{Number(filled)}\" height=\"16\" fill=\"rgb(68,68,68)\" clip-path=\"url(#mermaid-clip-0)\"");
+		Mockup.Default.RenderSvg("mockup\npreset: none\nbody:\n  - progress:\n").Should().NotContain("clip-path");
+	}
+
+	[VerifyTest]
+	public void ASummarysTrianglePointsRightWhenClosedAndDownWhenOpen()
+	{
+		var closed = Mockup.Default.RenderSvg("mockup\npreset: none\nstyle: |\n  summary { font-size: 20px; line-height: 30px; padding-left: 20px }\nbody:\n  - details:\n      - summary: More\n");
+		var open = Mockup.Default.RenderSvg("mockup\npreset: none\nstyle: |\n  summary { font-size: 20px; line-height: 30px; padding-left: 20px }\nbody:\n  - details:\n      open: true\n      children:\n        - summary: More\n");
+
+		closed.Should().Contain("<path d=\"M4 10 L14 15 L4 20 Z\"");
+		open.Should().Contain("<path d=\"M4 10 L14 10 L9 20 Z\"");
+	}
+
 	[VerifyTest]
 	public void TheSameSourceGivesTheSameSvg() =>
 		Mockup.Default.RenderSvg(Screen).Should().Be(Mockup.Default.RenderSvg(Screen));
@@ -601,6 +827,15 @@ public class MockupRenderTests
 	private static string Number(double value) => JsNumber.ToString(value);
 
 	/// <summary>The <c>text</c> element whose content is <paramref name="content"/>, from its start to its end.</summary>
+	private static XName Svg(string name) => XName.Get(name, "http://www.w3.org/2000/svg");
+
+	private static XDocument Svg(string source, bool attributes) =>
+		XDocument.Parse(Mockup.Default.RenderSvg(source, new RenderOptions { Output = attributes ? SvgOutput.Attributes : SvgOutput.Stylesheet }));
+
+	/// <summary>The groups around the text element of <paramref name="content"/>.</summary>
+	private static List<XElement> Ancestors(XDocument svg, string content) =>
+		[.. svg.Descendants(Svg("text")).Single(t => t.Value == content).Ancestors(Svg("g"))];
+
 	private static string TextElement(string svg, string content)
 	{
 		var end = svg.IndexOf($">{content}</text>", StringComparison.Ordinal);

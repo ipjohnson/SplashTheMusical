@@ -1,5 +1,4 @@
 using System.Globalization;
-using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Tests.Layout.Paths;
 

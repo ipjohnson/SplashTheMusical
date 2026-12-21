@@ -1,3 +1,4 @@
+using InauguralSwim;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Themes;
 
@@ -120,7 +121,7 @@ internal static class FlowchartStepBadges
 		static double Linear(double value)
 		{
 			var srgb = value / 255;
-			return srgb <= 0.03928 ? srgb / 12.92 : Math.Pow((srgb + 0.055) / 1.055, 2.4);
+			return srgb <= 0.03928 ? srgb / 12.92 : JsMath.Pow((srgb + 0.055) / 1.055, 2.4);
 		}
 	}
 

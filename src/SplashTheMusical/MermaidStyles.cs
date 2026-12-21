@@ -104,18 +104,19 @@ public sealed class MermaidStyles
 	/// <summary>
 	/// A value the type's layout derives from the config alone, which <paramref name="create"/> makes from
 	/// <paramref name="state"/> on first use. A layout keeps one kind of value here and passes state that depends only on
-	/// the config.
+	/// the config. <paramref name="read"/> gives the kept value as a <typeparamref name="T"/>, or <c>null</c> when it is
+	/// of another class.
 	/// </summary>
-	internal T LayoutValue<TState, T>(TState state, Func<TState, T> create)
+	internal T LayoutValue<TState, T>(TState state, Func<TState, T> create, Func<object, T?> read)
 		where T : class
 	{
-		if (Volatile.Read(ref _layoutValue) is T value)
+		if (Volatile.Read(ref _layoutValue) is { } kept && read(kept) is { } value)
 		{
 			return value;
 		}
 
 		Interlocked.CompareExchange(ref _layoutValue, create(state), null);
-		return (T)_layoutValue;
+		return read(_layoutValue!) ?? throw new InvalidOperationException("The styles keep a layout value of another class.");
 	}
 
 	/// <summary>
@@ -177,7 +178,7 @@ public sealed class MermaidStyles
 /// document's own front matter and directives. Two keys are equal when the inputs are equal by value, so two documents
 /// whose front matter differs only in its title share one entry.
 /// </summary>
-public sealed class MermaidStyleKey : IEquatable<MermaidStyleKey>
+public sealed class MermaidStyleKey
 {
 	private readonly int _hash;
 
@@ -233,16 +234,14 @@ public sealed class MermaidStyleKey : IEquatable<MermaidStyleKey>
 
 	internal ConfigSite Site { get; }
 
-	public bool Equals(MermaidStyleKey? other) =>
-		ReferenceEquals(this, other)
-		|| (other is not null
-			&& _hash == other._hash
-			&& string.Equals(DiagramType, other.DiagramType, StringComparison.Ordinal)
-			&& ReferenceEquals(Module, other.Module)
-			&& Site.SameAs(other.Site)
-			&& (ReferenceEquals(DocumentConfig, other.DocumentConfig) || DocumentConfig.Equals(other.DocumentConfig)));
-
-	public override bool Equals(object? obj) => obj is MermaidStyleKey other && Equals(other);
+	public override bool Equals(object? obj) =>
+		obj is MermaidStyleKey other
+		&& (ReferenceEquals(this, other)
+			|| (_hash == other._hash
+				&& string.Equals(DiagramType, other.DiagramType, StringComparison.Ordinal)
+				&& ReferenceEquals(Module, other.Module)
+				&& Site.SameAs(other.Site)
+				&& (ReferenceEquals(DocumentConfig, other.DocumentConfig) || DocumentConfig.Equals(other.DocumentConfig))));
 
 	public override int GetHashCode() => _hash;
 }

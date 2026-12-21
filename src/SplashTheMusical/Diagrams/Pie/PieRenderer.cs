@@ -16,8 +16,8 @@ namespace SplashTheMusical.Diagrams.Pie;
 internal static class PieRenderer
 {
 	/// <param name="animation">
-	/// The animation of the stylesheet output, whose classes go on a group around each slice's arc and its percentage, or
-	/// <c>null</c>.
+	/// The animation of the stylesheet output, whose classes go on a group around each slice's arc and its percentage, and
+	/// around each legend entry of a slice, or <c>null</c>.
 	/// </param>
 	/// <param name="states">The states' overlays, drawn on the slices after the chart, or <c>null</c>.</param>
 	public static void Render(PieLayout layout, SvgWriter svg, AnimationStylesheet? animation = null, StateDrawing? states = null)
@@ -91,6 +91,13 @@ internal static class PieRenderer
 
 		foreach (var entry in layout.Legend)
 		{
+			var follower = entry.Slice is { } slice ? PieAnimation.LegendId(slice) : null;
+			if (follower is not null)
+			{
+				svg.BeginLayer(follower);
+			}
+
+			var followed = AnimationStylesheet.StartGroup(svg, follower is null ? null : animation?.ClassOf(follower));
 			svg.StartElement("g");
 			svg.WriteAttribute("class", "legend");
 			svg.WriteAttribute("transform", entry.Transform);
@@ -110,6 +117,11 @@ internal static class PieRenderer
 			svg.WriteText(entry.Text);
 			svg.EndElement();
 			svg.EndElement();
+			AnimationStylesheet.EndGroup(svg, followed);
+			if (follower is not null)
+			{
+				svg.EndLayer();
+			}
 		}
 
 		svg.EndElement();

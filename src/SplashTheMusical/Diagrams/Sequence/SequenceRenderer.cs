@@ -1065,6 +1065,4 @@ internal static class SequenceRenderer
 	}
 
 	private static SvgTranslate Translate(double x, double y) => new(x, y);
-
-	private static string N(double value) => JsNumber.ToString(value);
 }

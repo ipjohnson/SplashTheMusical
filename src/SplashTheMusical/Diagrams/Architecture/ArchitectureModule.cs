@@ -36,6 +36,10 @@ public sealed class ArchitectureModule : DiagramModule<ArchitectureDocument, Arc
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("architecture", StringComparison.Ordinal);
 
+	protected override ArchitectureDocument? AsDocument(MermaidDocument document) => document as ArchitectureDocument;
+
+	protected override ArchitectureLayout? AsLayout(DiagramLayout layout) => layout as ArchitectureLayout;
+
 	public override ArchitectureDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

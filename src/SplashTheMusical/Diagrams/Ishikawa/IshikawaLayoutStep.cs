@@ -1,9 +1,9 @@
 // Upstream: packages/mermaid/src/diagrams/ishikawa/ishikawaRenderer.ts
 using System.Globalization;
 using System.Text;
+using InauguralSwim;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Flowchart;
-using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Text;
 

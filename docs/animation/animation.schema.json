@@ -9,7 +9,7 @@
   ],
   "$defs": {
     "presetName": {
-      "description": "A preset is a whole story, named by what the viewer learns. walk plays one hop per step in the order things happen: a dot along each link in source order with the link and the node it reaches appearing as it arrives, each message or numbered relation drawn in turn, a run of each state transition, a gantt chart's sweep, each git commit landing, or each period or task arriving. build shows each element in natural order. tour lights each part in turn and dims the rest. point rings or lights what only and path name, or else what the type's data picks, without steps. flow marches dashes along every edge. auto plays the story that fits the diagram's type.",
+      "description": "A preset is a whole story, named by what the viewer learns. walk plays one hop per step in the order things happen: a dot along each link in source order with the link and the node it reaches appearing as it arrives, each message or numbered relation drawn in turn, a run of each state transition, a gantt chart's sweep, each git commit landing, or each period or task arriving, and on a mockup the screen filled in by a person: each field with a value typed and each checked toggle and select with a value pressed, in the order of the Tab key, then the primary button pressed, at a person's pace. build shows each element in natural order. tour lights each part in turn and dims the rest. point rings or lights what only and path name, or else what the type's data picks, without steps. flow marches dashes along every edge. auto plays the story that fits the diagram's type, and on a mockup walk when the walk types a value and tour otherwise.",
       "enum": ["walk", "build", "tour", "point", "flow", "auto"]
     },
     "block": {
@@ -38,6 +38,21 @@
         "reveal": {
           "description": "Whether walk shows each link and the node it reaches as its dot arrives. false keeps the whole diagram on screen and only travels each link, and on a sequence or ZenUML diagram runs a dot along each message in place of drawing it. true when missing.",
           "type": "boolean"
+        },
+        "then": {
+          "description": "On a mockup's walk: the name of one of its states, which a step after the press crossfades the screen to, with the state's name as its caption. Only walk, or an auto that plays it, takes then.",
+          "type": "string",
+          "minLength": 1
+        },
+        "pointer": {
+          "description": "On a mockup's walk: whether a pointer moves to each control and clicks it. false moves the focus with the Tab key, 0.35 s for each control it moves through, presses with Enter, and draws no pointer. true when missing. Only walk, or an auto that plays it, takes pointer.",
+          "type": "boolean"
+        },
+        "pace": {
+          "description": "On a mockup's walk: a factor on every time of the walk, so 2 takes twice as long and 0.5 half as long. 1 when missing. Only walk, or an auto that plays it, takes pace.",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
         },
         "as": {
           "description": "The role of what point rings or lights. On a type with data it replaces the role of the pick. Only point, or an auto that plays it, takes as.",
@@ -123,6 +138,9 @@
         "only": ["preset"],
         "from": ["preset"],
         "reveal": ["preset"],
+        "then": ["preset"],
+        "pointer": ["preset"],
+        "pace": ["preset"],
         "as": ["preset"]
       }
     },
@@ -279,6 +297,18 @@
             { "type": "array", "items": { "$ref": "#/$defs/setAction" }, "minItems": 1 }
           ]
         },
+        "type": {
+          "description": "On a mockup, a person types in a field or a textarea: the pointer moves to it and clicks, the focus ring fades in, and the text appears a character at a time with a caret after it, at a mean of 0.18 s between characters. A password shows dots. A control, as text the control's value, or { at, text }, or a list of them.",
+          "oneOf": [
+            { "$ref": "#/$defs/target" },
+            { "$ref": "#/$defs/typeAction" },
+            { "type": "array", "items": { "oneOf": [{ "$ref": "#/$defs/target" }, { "$ref": "#/$defs/typeAction" }] }, "minItems": 1 }
+          ]
+        },
+        "press": {
+          "description": "On a mockup, a person presses a button, a link, a checkbox, a radio or a select: the pointer moves to it and clicks. A button or a link shows its pressed look, a checkbox or a radio turns on, and a select shows its value. Nothing runs, so a step with state: says what the press leads to.",
+          "$ref": "#/$defs/targets"
+        },
         "trace": {
           "description": "Lights every link on a way from one node to another, such as Gas -> Industry: a highlight of each link whose start the first node reaches and whose end reaches the second, along links in their direction, and a focus on them until the step ends.",
           "type": "string"
@@ -429,8 +459,13 @@
             { "type": "array", "items": { "$ref": "#/$defs/tryAction" }, "minItems": 1 }
           ]
         },
+        "state": {
+          "description": "A mockup's action: the name of one of its states, which the step crossfades the screen to from its begin. A step without it keeps the state of the step before it, and the first step starts in the default state, the first of states. The step finds its targets in that state. It is not one of the state actions mark, badge, count and fill.",
+          "type": "string",
+          "minLength": 1
+        },
         "label": {
-          "description": "The step's caption.",
+          "description": "The step's caption. Without it, a step that names a state is captioned with the state's name.",
           "type": "string"
         },
         "duration": {
@@ -440,6 +475,7 @@
       },
       "additionalProperties": false,
       "anyOf": [
+        { "required": ["state"] },
         { "required": ["show"] },
         { "required": ["hide"] },
         { "required": ["highlight"] },
@@ -475,8 +511,19 @@
         { "required": ["move"] },
         { "required": ["expand"] },
         { "required": ["set"] },
-        { "required": ["trace"] }
+        { "required": ["trace"] },
+        { "required": ["type"] },
+        { "required": ["press"] }
       ]
+    },
+    "typeAction": {
+      "type": "object",
+      "properties": {
+        "at": { "description": "The field or textarea, by id or label.", "$ref": "#/$defs/target" },
+        "text": { "description": "What it types. The control's value when missing.", "type": ["string", "number"] }
+      },
+      "required": ["at"],
+      "additionalProperties": false
     },
     "setAction": {
       "type": "object",
@@ -666,7 +713,9 @@
         "note": { "$ref": "#/$defs/noteKeys" },
         "sweep": { "$ref": "#/$defs/sweepKeys" },
         "move": { "$ref": "#/$defs/moveKeys" },
-        "value": { "$ref": "#/$defs/valueKeys" }
+        "value": { "$ref": "#/$defs/valueKeys" },
+        "text": { "$ref": "#/$defs/textKeys" },
+        "caret": { "$ref": "#/$defs/caretKeys" }
       },
       "required": ["target"],
       "additionalProperties": false,
@@ -693,8 +742,37 @@
         { "required": ["note"] },
         { "required": ["sweep"] },
         { "required": ["move"] },
-        { "required": ["value"] }
+        { "required": ["value"] },
+        { "required": ["text"] },
+        { "required": ["caret"] }
       ]
+    },
+    "textKeys": {
+      "description": "On a mockup's input, textarea, select, checkbox or radio: what it shows from just after each key, such as the characters typed so far, a select's option, or on for a checked toggle. An empty text shows the placeholder and none shows nothing. The control's own text is left out while a track gives it one.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": { "type": ["string", "number"] }
+        }
+      }
+    },
+    "caretKeys": {
+      "description": "On a mockup's input or textarea: the caret after that many characters of the text the control's text track shows at the end, from just after each key, or none.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/keyframe",
+        "properties": {
+          "value": {
+            "oneOf": [
+              { "type": "integer", "minimum": 0 },
+              { "const": "none" }
+            ]
+          }
+        }
+      }
     },
     "valueKeys": {
       "description": "On an XY chart's bars: the value each shows, which it grows or shrinks to from its baseline between two keys with the later key's ease.",

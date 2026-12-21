@@ -2,6 +2,7 @@ using System.Buffers;
 using System.Collections.Frozen;
 using System.Collections.ObjectModel;
 using System.Text;
+using InauguralSwim;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams.Agentflow;
@@ -275,6 +276,9 @@ public sealed partial class Mermaid : IMermaid
 		return svg;
 	}
 
+	/// <summary>Writes the SVG of <paramref name="document"/> to <paramref name="utf8Destination"/> as UTF-8.</summary>
+	/// <inheritdoc cref="RenderSvg(MermaidDocument, RenderOptions?, CancellationToken)"/>
+	[DotNetOnly]
 	public void RenderSvg(
 		MermaidDocument document,
 		IBufferWriter<byte> utf8Destination,
@@ -409,7 +413,7 @@ public sealed partial class Mermaid : IMermaid
 		Checkpoint checkpoint)
 	{
 		var scope = ScopeOf(module, document);
-		var order = OrderOf(module, document, scope);
+		var order = OrderOf(module, document, scope, limits);
 		return PreambleParser.ReadAnimation(source, limits, checkpoint) is var (value, span, spans)
 			? AnimationReader.Read(value, span, spans, scope, order, limits, checkpoint)
 			: AnimationReader.Read(block, default, null, scope, order, limits, checkpoint);
@@ -422,8 +426,8 @@ public sealed partial class Mermaid : IMermaid
 		return scope;
 	}
 
-	private static DiagramOrder? OrderOf(IDiagramModule module, MermaidDocument document, AnimationScope scope) =>
-		module is DiagramModuleBase { Animated: true } ordered ? new DiagramOrder(ordered, document, scope) : null;
+	private static DiagramOrder? OrderOf(IDiagramModule module, MermaidDocument document, AnimationScope scope, ResourceLimits? limits = null) =>
+		module is DiagramModuleBase { Animated: true } ordered ? new DiagramOrder(ordered, document, scope, limits) : null;
 
 	/// <summary>
 	/// The source with the preset, the steps or the highlights of its front matter's <c>animation</c> block replaced by the tracks and
@@ -446,7 +450,7 @@ public sealed partial class Mermaid : IMermaid
 
 		var module = ModuleFor(document);
 		var scope = ScopeOf(module, document);
-		return AnimationReader.Expand(block, scope, OrderOf(module, document, scope), limits, checkpoint) is { } expanded
+		return AnimationReader.Expand(block, scope, OrderOf(module, document, scope, limits), limits, checkpoint) is { } expanded
 			? PreambleParser.ReplaceAnimation(source, expanded, limits, checkpoint)
 			: source.ToString();
 	}
@@ -536,6 +540,7 @@ public sealed partial class Mermaid : IMermaid
 			Look = look.Options,
 			MathRandomSeed = options?.MathRandomSeed ?? 0,
 			State = options?.State,
+			Played = animationOptions.Enabled && module is DiagramModuleBase { Animated: true, LaysOutPlayed: true } ? capture?.Source ?? chosen : null,
 		};
 		var layout = module.LayoutDocument(document, context);
 		checkpoint.Check();
@@ -560,11 +565,21 @@ public sealed partial class Mermaid : IMermaid
 		var plays = capture is null ? !svgOutput.PresentationAttributes && model is not null : capture.Model is not null && animated is not null;
 		var states = model is not null && AnimationStates.HasStates(model) ? AnimationStates.Lower(model, ScopeOf(module, document)) : null;
 		var lowered = states?.Lowered ?? model;
+		if (lowered is not null && animated is not null)
+		{
+			lowered = animated.LowerPlayed(document, lowered, states);
+		}
+
 		AnimationTarget Target(AnimationElement element) => element.Kind == AnimationElementKind.Overlay ? default : animated!.Target(layout, context, element);
 		var messages = plays && lowered is not null && AnimationMessages.HasMessages(lowered)
 			? AnimationMessages.Lower(lowered, Target, (module as DiagramModuleBase)?.Sweep(layout, context), (module as DiagramModuleBase)?.Board(layout, context), (module as DiagramModuleBase)?.Bars(layout))
 			: null;
 		lowered = messages?.Lowered ?? lowered;
+		if (plays && lowered is not null && animated is not null && animated.FollowerNudge(layout) is { } toward)
+		{
+			lowered = AnimationFollowers.Lower(lowered, ScopeOf(module, document).Followers, toward);
+		}
+
 		LayerRecording? layers = null;
 		if (capture is not null)
 		{
@@ -891,6 +906,7 @@ public sealed partial class Mermaid : IMermaid
 
 	// Writes the render's buffer to an IBufferWriter each time it is full and at the end, and counts the bytes. A
 	// RenderScratch keeps one for the next render.
+	[DotNetOnly]
 	private sealed class BufferWriterSink : BufferSink
 	{
 		private IBufferWriter<byte>? _destination;

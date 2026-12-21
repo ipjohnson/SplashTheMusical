@@ -51,7 +51,7 @@ public class D3FormatTests
 				_ = D3Format.Create(specifier);
 				message = "ok";
 			}
-			catch (FormatException e)
+			catch (MermaidFormatException e)
 			{
 				message = e.Message;
 			}

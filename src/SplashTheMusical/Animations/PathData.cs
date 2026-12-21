@@ -1,4 +1,5 @@
 using System.Text;
+using InauguralSwim;
 
 namespace SplashTheMusical.Animations;
 
@@ -217,7 +218,7 @@ internal static class PathData
 					}
 
 					var scale = Math.Sqrt(Math.Abs(transform.Determinant));
-					var rotation = n[2] + (Math.Atan2(transform.B, transform.A) * 180 / Math.PI);
+					var rotation = n[2] + (JsMath.Atan2(transform.B, transform.A) * 180 / Math.PI);
 					var sweep = transform.Determinant < 0 ? 1 - n[4] : n[4];
 					(x, y) = (n[5] + baseX, n[6] + baseY);
 					output.Append('A');
@@ -267,7 +268,7 @@ internal static class PathData
 			case "polygon":
 			case "polyline":
 				{
-					var points = attribute("points").AsSpan();
+					var points = (attribute("points") ?? "").AsSpan();
 					var output = new StringBuilder();
 					var at = 0;
 					var first = true;

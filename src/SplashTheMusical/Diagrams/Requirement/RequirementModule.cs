@@ -43,6 +43,10 @@ public sealed class RequirementModule : DiagramModule<RequirementDocument, Requi
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("requirement", StringComparison.Ordinal);
 
+	protected override RequirementDocument? AsDocument(MermaidDocument document) => document as RequirementDocument;
+
+	protected override RequirementLayout? AsLayout(DiagramLayout layout) => layout as RequirementLayout;
+
 	public override RequirementDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

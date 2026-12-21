@@ -1,3 +1,5 @@
+using SplashTheMusical.Parsing;
+
 namespace SplashTheMusical.Mockups;
 
 /// <summary>A parsed mockup: the element tree of <c>body</c>, the rules of <c>style</c>, the preset's name and the canvas.</summary>
@@ -9,7 +11,23 @@ internal sealed class MockupDocument : MermaidDocument
 
 	public override string DiagramType => Type;
 
+	/// <summary>The element tree of <c>body</c> as written, with each repeat once and each <c>$field</c> as it is.</summary>
 	public List<MockupElement> Body { get; init; } = [];
+
+	/// <summary>
+	/// The elements drawn: <see cref="Body"/> with each repeat drawn once for each row of its set and each field
+	/// replaced by its row's value. A source without a repeat or a <c>$</c> draws <see cref="Body"/> itself.
+	/// </summary>
+	internal List<MockupElement> Drawn
+	{
+		get => _drawn ?? Body;
+		set => _drawn = value;
+	}
+
+	private List<MockupElement>? _drawn;
+
+	/// <summary>The named sets of <c>data</c>, in the order the source writes them.</summary>
+	public List<MockupDataSet> Data { get; init; } = [];
 
 	public List<MockupRule> Rules { get; init; } = [];
 
@@ -24,12 +42,22 @@ internal sealed class MockupDocument : MermaidDocument
 	public double CanvasWidth { get; set; } = DefaultCanvasWidth;
 
 	public double? CanvasHeight { get; set; }
+
+	/// <summary>
+	/// What the animation id of a box of <paramref name="state"/> starts with: nothing in the default state, and else its
+	/// frame's id and <c>/</c>, such as <c>state:dialog/confirm</c>. Neither an id nor a tag holds a <c>/</c>.
+	/// </summary>
+	public string PrefixOf(MockupState? state) =>
+		state is null || States.Count == 0 || States[0].Equals(state) ? "" : state.FrameId + "/";
 }
 
 /// <summary>A state of the screen: its name as written, and the class the canvas has in it, <c>state-</c> and <see cref="Slug"/>.</summary>
 internal sealed record MockupState(string Name, string Slug)
 {
 	public string Class => "state-" + Slug;
+
+	/// <summary>The animation id of the state's frame, its canvas's own drawing, such as <c>state:dialog</c>.</summary>
+	public string FrameId => "state:" + Slug;
 
 	/// <summary>The name in lower case with each run of characters that are not letters or digits as one <c>-</c>.</summary>
 	public static string SlugOf(string name)
@@ -76,6 +104,22 @@ internal sealed class MockupElement
 	/// <summary>The slugs of the states <c>in</c> names, the only ones the element is drawn in, or <c>null</c> for every state.</summary>
 	public List<string>? In { get; set; }
 
+	/// <summary>The name of the set <c>each</c> draws the element for, once for each row, or <c>null</c>.</summary>
+	public string? Each { get; set; }
+
+	/// <summary>The field <c>if</c> names as written, with a <c>!</c> before it for the opposite, or <c>null</c>.</summary>
+	public string? If { get; set; }
+
+	/// <summary>
+	/// The attributes whose value holds a <c>$</c>, as written, which are read for each row when a repeat draws the
+	/// element, because their value is known only then. Each is left out of the property it sets. <c>null</c> for none.
+	/// </summary>
+	public List<MockupRawAttribute>? Raw { get; set; }
+
+	internal YamlSpan EachAt { get; set; }
+
+	internal YamlSpan IfAt { get; set; }
+
 	/// <summary>A cell's <c>colspan</c> as written, or <c>null</c> for one column.</summary>
 	public int? ColumnSpan { get; set; }
 
@@ -98,6 +142,15 @@ internal sealed class MockupElement
 	/// <summary>Whether a check box or a radio is on.</summary>
 	public bool Checked { get; set; }
 
+	/// <summary>Whether an option is the one its select shows.</summary>
+	public bool Selected { get; set; }
+
+	/// <summary>A progress bar's <c>max</c> as written, a number above 0, or <c>null</c> for 1.</summary>
+	public string? Max { get; set; }
+
+	/// <summary>Whether a details shows what it holds, and whether a dialog is drawn.</summary>
+	public bool Open { get; set; }
+
 	/// <summary>An icon's name, as the host's icon provider knows it.</summary>
 	public string? Name { get; set; }
 
@@ -110,22 +163,103 @@ internal sealed class MockupElement
 	/// <summary>Whether the element is an input of type <c>checkbox</c> or <c>radio</c>.</summary>
 	public bool IsToggle => Tag == "input" && Type is "checkbox" or "radio";
 
-	/// <summary>Whether the element holds neither text nor children: a control, an img, an icon or an hr.</summary>
-	public bool HoldsNothing => Tag is "input" or "select" or "textarea" or "img" or "icon" or "hr";
+	/// <summary>
+	/// Whether the element draws a part of its own inside its box and holds no text: a control, a progress bar, an img,
+	/// an icon or an hr. A select holds its options, and the others hold nothing.
+	/// </summary>
+	public bool DrawsPart => Tag is "input" or "select" or "textarea" or "progress" or "img" or "icon" or "hr";
+
+	/// <summary>Whether a control shows a value, its own or a select's option, and not its placeholder.</summary>
+	public bool ShowsValue => !string.IsNullOrEmpty(Value) || (Tag == "select" && Children.Count > 0);
+
+	/// <summary>Whether the element holds neither text nor children.</summary>
+	public bool HoldsNothing => DrawsPart && Tag != "select";
+
+	/// <summary>The part of a progress bar that is filled, its value over its max between 0 and 1, or 0 without a value.</summary>
+	public double Filled
+	{
+		get
+		{
+			if (!TryNumber(Value, out var value))
+			{
+				return 0;
+			}
+
+			var max = TryNumber(Max, out var written) ? written : 1;
+			return Math.Clamp(value / max, 0, 1);
+		}
+	}
+
+	/// <summary>A number as a progress bar's <c>value</c> and <c>max</c> take it: digits with at most one decimal point.</summary>
+	public static bool TryNumber(string? text, out double number)
+	{
+		number = 0;
+		return text is { Length: > 0 }
+			&& double.TryParse(text, System.Globalization.NumberStyles.AllowDecimalPoint, System.Globalization.CultureInfo.InvariantCulture, out number)
+			&& double.IsFinite(number);
+	}
 
 	public int Line { get; init; }
 
 	public int Column { get; init; }
 }
 
+/// <summary>An attribute whose value holds a <c>$</c>, kept as written with the places of its key and its value.</summary>
+internal sealed class MockupRawAttribute(string name, string text)
+{
+	public string Name { get; } = name;
+
+	public string Text { get; } = text;
+
+	internal YamlSpan KeyAt { get; init; }
+
+	internal YamlSpan ValueAt { get; init; }
+}
+
+/// <summary>A named set of <c>data</c>: its rows in order.</summary>
+internal sealed class MockupDataSet(string name)
+{
+	public string Name { get; } = name;
+
+	public List<MockupRow> Rows { get; init; } = [];
+}
+
+/// <summary>A row of a set: its fields in the order the source writes them, each a text or <c>null</c> for nothing.</summary>
+internal sealed class MockupRow
+{
+	public List<string> Fields { get; init; } = [];
+
+	public List<string?> Values { get; init; } = [];
+
+	/// <summary>Whether the row has <paramref name="field"/>, with its value.</summary>
+	public bool TryGet(ReadOnlySpan<char> field, out string? value)
+	{
+		for (var i = 0; i < Fields.Count; i++)
+		{
+			if (field.SequenceEqual(Fields[i]))
+			{
+				value = Values[i];
+				return true;
+			}
+		}
+
+		value = null;
+		return false;
+	}
+}
+
 /// <summary>
-/// One run of a line of text: a text in the style of the element or the run that holds it, or an inline element, a
-/// <c>span</c>, <c>strong</c>, <c>em</c>, <c>a</c>, <c>small</c> or <c>code</c>, with its own text or runs.
+/// One run of a line of text: a text in the style of the element or the run that holds it, an inline element with its
+/// own text or runs, or a <c>br</c>, which ends the line.
 /// </summary>
 internal sealed record MockupRun(string? Text, MockupElement? Element)
 {
-	/// <summary>The tags a run may have.</summary>
-	public static bool IsRunTag(string tag) => tag is "span" or "strong" or "em" or "a" or "small" or "code";
+	/// <summary>The tags a run may have, but <c>br</c>, which is a line break and not a run of text.</summary>
+	public static bool IsRunTag(string tag) =>
+		tag is "span" or "strong" or "b" or "em" or "i" or "u" or "s" or "mark" or "a" or "small" or "code" or "kbd";
+
+	/// <summary>Whether the run is a <c>br</c>, which ends its line.</summary>
+	public bool IsBreak => Element?.Tag == "br";
 
 	/// <summary>
 	/// Whether one space joins two runs that follow each other, because YAML drops the spaces at either end of a plain

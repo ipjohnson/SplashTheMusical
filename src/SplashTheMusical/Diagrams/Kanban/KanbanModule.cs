@@ -40,6 +40,10 @@ public sealed class KanbanModule : DiagramModule<KanbanDocument, KanbanLayout>
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("kanban", StringComparison.Ordinal);
 
+	protected override KanbanDocument? AsDocument(MermaidDocument document) => document as KanbanDocument;
+
+	protected override KanbanLayout? AsLayout(DiagramLayout layout) => layout as KanbanLayout;
+
 	public override KanbanDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

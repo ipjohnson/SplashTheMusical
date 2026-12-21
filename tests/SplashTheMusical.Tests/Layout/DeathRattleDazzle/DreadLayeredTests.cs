@@ -17,18 +17,38 @@ public class DreadLayeredTests
 	/// <summary>
 	/// The graphs whose research text <see cref="DreadLayeredResearch"/> holds, but for those with a group inside a group
 	/// or a group that holds no node, which the path frames where the research code does not, and those with a self loop,
-	/// which the path draws beside its node where the research code leaves it out.
+	/// which the path draws beside its node where the research code leaves it out, and those of <see cref="PiledShifts"/>.
 	/// </summary>
 	public static IEnumerable<string> Cases()
 	{
 		foreach (var name in DreadLayeredResearch.Names)
 		{
 			var input = DreadOrderTests.Parse(DreadLayeredSpecs.Of(name)).Input;
-			if (!DreadOrderTests.Nested(input) && !HasEmptyGroup(input) && !HasSelfLoop(input))
+			if (!DreadOrderTests.Nested(input) && !HasEmptyGroup(input) && !HasSelfLoop(input) && !PiledShifts.Contains(name))
 			{
 				yield return name;
 			}
 		}
+	}
+
+	/// <summary>
+	/// The graphs where the research code's band alignment moves an item that had room by its border's shift, which
+	/// <see cref="DreadCross"/> moves only as far as its gap needs, so the drawing is not the research code's.
+	/// </summary>
+	public static IReadOnlyList<string> PiledShifts { get; } = ["random 37"];
+
+	public static IEnumerable<string> PiledShiftCases() => PiledShifts;
+
+	[VerifyTest]
+	[RowSource(nameof(PiledShiftCases))]
+	public void AGraphOfPiledShiftsIsNotTheResearchCodesDrawing(string name)
+	{
+		var (input, options) = DreadOrderTests.Parse(DreadLayeredSpecs.Of(name));
+		var scratch = new DreadScratch();
+
+		var text = Describe(name, input, DreadLayered.Run(input, scratch, options), scratch);
+
+		text.Should().NotBe(DreadLayeredResearch.Of(name), "a graph the path draws as the research code does leaves the list");
 	}
 
 	/// <summary>Whether an edge of <paramref name="input"/> leaves and enters one node.</summary>

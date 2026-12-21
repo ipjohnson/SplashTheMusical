@@ -1,4 +1,5 @@
 using System.Globalization;
+using InauguralSwim;
 using SplashTheMusical.Rendering;
 using SplashTheMusical.Themes;
 
@@ -37,7 +38,7 @@ internal readonly record struct SchemeColor(byte R, byte G, byte B)
 
 	/// <summary>A colour khroma wrote, such as the result of <see cref="Khroma.Lighten"/>.</summary>
 	public static SchemeColor FromKhroma(string color) =>
-		Khroma.TryRgba(color, out var r, out var g, out var b, out _) ? From(r, g, b) : throw new FormatException($"Unsupported color format: \"{color}\"");
+		Khroma.TryRgba(color, out var r, out var g, out var b, out _) ? From(r, g, b) : throw new MermaidFormatException($"Unsupported color format: \"{color}\"");
 
 	/// <summary>
 	/// <c>color-mix(in srgb, <paramref name="color"/> <paramref name="weight"/>, <paramref name="other"/>)</c>, rounded
@@ -103,6 +104,6 @@ internal readonly record struct SchemeColor(byte R, byte G, byte B)
 	private static double Linear(byte channel)
 	{
 		var c = channel / 255.0;
-		return c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+		return c <= 0.04045 ? c / 12.92 : JsMath.Pow((c + 0.055) / 1.055, 2.4);
 	}
 }

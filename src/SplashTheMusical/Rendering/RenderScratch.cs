@@ -1,4 +1,5 @@
 using System.Text;
+using InauguralSwim;
 using SplashTheMusical.Layout.Dagre;
 
 namespace SplashTheMusical.Rendering;
@@ -32,9 +33,15 @@ internal sealed class RenderScratch : SvgScratch
 	/// <summary>About how many bytes the scratch keeps between calls, which <see cref="MermaidBufferPool"/> limits.</summary>
 	public long RetainedBytes =>
 		Output.Capacity
-		+ ((long)Path.Capacity * sizeof(char))
+		+ BuilderBytes(Path)
 		+ (Dagre.Size * DagreSlotBytes)
 		+ SvgRetainedBytes;
+
+	// No target's builder tells the room it has allocated, so the targets count none.
+	[Bind("ts", "0n")]
+	[Bind("dart", "0")]
+	[Bind("java", "0")]
+	private static long BuilderBytes(StringBuilder builder) => (long)builder.Capacity * sizeof(char);
 
 	/// <summary>Lets go of what the call wrote and of every reference into its diagram, and keeps the buffers.</summary>
 	public void Release()

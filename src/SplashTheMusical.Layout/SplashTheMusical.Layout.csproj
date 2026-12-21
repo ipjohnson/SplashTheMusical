@@ -6,6 +6,14 @@
     <Using Remove="System.Linq" />
   </ItemGroup>
   <ItemGroup>
+    <!-- JsMath. The core, the tests and the benchmarks reach it through InternalsVisibleTo, so no other project
+         references the package, which would give them a second InauguralSwim.JsMath. A source that names JsMath has its
+         own using InauguralSwim, because swim compiles a unit without the project's usings. Nothing of it ships. -->
+    <PackageReference Include="InauguralSwim.Portable" PrivateAssets="all" />
+    <!-- [DotNetOnly] keeps ElkLayoutException's .NET constructors out of InauguralSwim's targets. Nothing of it ships. -->
+    <PackageReference Include="InauguralSwim.Annotations" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="SplashTheMusical" />
     <InternalsVisibleTo Include="SplashTheMusical.Tests" />
     <InternalsVisibleTo Include="SplashTheMusical.Conformance" />

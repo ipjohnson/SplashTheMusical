@@ -1593,9 +1593,9 @@ public sealed class SvgWriter
 
 		/// <summary>The recorded markers' own styles, which go back to <see cref="Elements"/> with the markers.</summary>
 		public readonly List<ComputedStyle> MarkerStyles = [];
-		public TextPlacement Text = null!;
-		public PooledBufferWriter Document = null!;
-		public PooledBufferWriter Target = null!;
+		private TextPlacement? _text;
+		private PooledBufferWriter? _document;
+		private PooledBufferWriter? _target;
 		public PooledBufferWriter? RecordingTarget;
 		public int RecordingDepth = -1;
 		public CssElement[] Nodes = new CssElement[16];
@@ -1610,6 +1610,27 @@ public sealed class SvgWriter
 
 		private readonly List<RecordedMarker> _recorded = [];
 		private int _recordedUsed;
+
+		/// <summary>The text placement of the render, which <see cref="Release"/> lets go of.</summary>
+		public TextPlacement Text
+		{
+			get => _text!;
+			set => _text = value;
+		}
+
+		/// <summary>The document of the render, which <see cref="Release"/> lets go of.</summary>
+		public PooledBufferWriter Document
+		{
+			get => _document!;
+			set => _document = value;
+		}
+
+		/// <summary>Where the output writes now, which <see cref="Release"/> lets go of.</summary>
+		public PooledBufferWriter Target
+		{
+			get => _target!;
+			set => _target = value;
+		}
 
 		public AttributeOutput() => Resolved = new(Elements);
 
@@ -1678,9 +1699,9 @@ public sealed class SvgWriter
 		/// <summary>Lets go of the document, its markers and its elements' places, and keeps the buffers.</summary>
 		public void Release()
 		{
-			Document = null!;
-			Target = null!;
-			Text = null!;
+			_document = null;
+			_target = null;
+			_text = null;
 			RecordingTarget = null;
 			Layers = null;
 			ClearMarkers();

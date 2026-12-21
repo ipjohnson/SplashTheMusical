@@ -2,6 +2,7 @@
 // Upstream: packages/mermaid/src/rendering-util/layout-algorithms/dagre/mermaid-graphlib.js
 using System.Runtime.InteropServices;
 using System.Text;
+using InauguralSwim;
 using SplashTheMusical.Layout;
 using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Layout.Markers;
@@ -1659,14 +1660,14 @@ internal sealed class FlowchartDagre
 
 		var center = PointAlong(points, 25 + markerSize);
 		var d = 10 + (markerSize * 0.5);
-		var angle = Math.Atan2(points[0].Y - center.Y, points[0].X - center.X);
+		var angle = JsMath.Atan2(points[0].Y - center.Y, points[0].X - center.X);
 		var turn = position switch
 		{
 			"start_left" => angle + Math.PI,
 			"end_right" => angle - Math.PI,
 			_ => angle,
 		};
-		return new PathPoint((Math.Sin(turn) * d) + ((points[0].X + center.X) / 2), (-Math.Cos(turn) * d) + ((points[0].Y + center.Y) / 2));
+		return new PathPoint((JsMath.Sin(turn) * d) + ((points[0].X + center.X) / 2), (-JsMath.Cos(turn) * d) + ((points[0].Y + center.Y) / 2));
 	}
 
 
@@ -1682,14 +1683,13 @@ internal sealed class FlowchartDagre
 			return markerId;
 		}
 
-		var id = string.Create(color.Length, color, (span, text) =>
+		var chars = new char[color.Length];
+		for (var i = 0; i < color.Length; i++)
 		{
-			for (var i = 0; i < text.Length; i++)
-			{
-				span[i] = char.IsAsciiLetterOrDigit(text[i]) ? text[i] : '_';
-			}
-		});
-		var marker = new ColoredMarker(markerId, markerId + "_" + id, paint, EdgeMarkers.FindArrowType(arrowType) is { Fill: true });
+			chars[i] = char.IsAsciiLetterOrDigit(color[i]) ? color[i] : '_';
+		}
+
+		var marker = new ColoredMarker(markerId, markerId + "_" + new string(chars), paint, EdgeMarkers.FindArrowType(arrowType) is { Fill: true });
 		colored.Add(marker);
 		return marker.Id;
 	}
@@ -1964,7 +1964,7 @@ internal sealed class FlowchartDagre
 		return points.Count > 0 ? points[^1] : default;
 	}
 
-	private static double Distance(PathPoint a, PathPoint b) => Math.Sqrt(Math.Pow(b.X - a.X, 2) + Math.Pow(b.Y - a.Y, 2));
+	private static double Distance(PathPoint a, PathPoint b) => Math.Sqrt(JsMath.Pow(b.X - a.X, 2) + JsMath.Pow(b.Y - a.Y, 2));
 
 	private static double Round5(double value) => JsRound(value * 100000) / 100000;
 

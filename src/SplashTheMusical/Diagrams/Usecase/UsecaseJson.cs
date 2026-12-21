@@ -45,36 +45,37 @@ internal static class UsecaseJson
 	{
 		switch (value)
 		{
-			case List<object?> array when array.Count == 0:
+			case JsonArray array when array.Items.Count == 0:
 				rows.Add(new Row(path, "[]"));
 				return;
-			case List<object?> array when array.TrueForAll(item => item is not List<object?> and not List<KeyValuePair<string, object?>>):
-				for (var i = 0; i < array.Count; i++)
+			case JsonArray array when array.Items.TrueForAll(item => item is not JsonArray and not JsonObject):
+				for (var i = 0; i < array.Items.Count; i++)
 				{
-					rows.Add(new Row(i == 0 ? path : "", Display(array[i])));
+					rows.Add(new Row(i == 0 ? path : "", Display(array.Items[i])));
 				}
 
 				return;
-			case List<object?> array:
-				for (var i = 0; i < array.Count; i++)
+			case JsonArray array:
+				for (var i = 0; i < array.Items.Count; i++)
 				{
-					Visit(array[i], string.Create(CultureInfo.InvariantCulture, $"{path}[{i}]"), rows);
+					Visit(array.Items[i], string.Create(CultureInfo.InvariantCulture, $"{path}[{i}]"), rows);
 				}
 
 				return;
-			case List<KeyValuePair<string, object?>> members when members.Count == 0:
+			case JsonObject json when json.Members.Count == 0:
 				rows.Add(new Row(path, "{}"));
 				return;
-			case List<KeyValuePair<string, object?>> members:
+			case JsonObject json:
 				// A key that repeats keeps its first place and takes its last value.
+				var members = json.Members;
 				var visited = new HashSet<string>(StringComparer.Ordinal);
 				foreach (var pair in members)
 				{
 					var key = pair.Key;
 					if (visited.Add(key))
 					{
-						var member = members.FindLast(m => m.Key == key).Value;
-						Visit(member, path.Length > 0 ? $"{path}.{key}" : key, rows);
+						var last = members.FindLastIndex(m => m.Key == key);
+						Visit(last == -1 ? null : members[last].Value, path.Length > 0 ? $"{path}.{key}" : key, rows);
 					}
 				}
 
@@ -94,9 +95,21 @@ internal static class UsecaseJson
 		_ => (string)value,
 	};
 
+	/// <summary>A JSON array, its values in order.</summary>
+	private sealed class JsonArray
+	{
+		public List<object?> Items { get; } = [];
+	}
+
+	/// <summary>A JSON object, its members in the order the text gives them, a key that repeats included.</summary>
+	private sealed class JsonObject
+	{
+		public List<KeyValuePair<string, object?>> Members { get; } = [];
+	}
+
 	/// <summary>
-	/// ECMAScript's JSON grammar, as <c>PropertyOrderCollector</c> walks it: an object is a
-	/// <see cref="List{T}"/> of members and an array a <see cref="List{T}"/> of values.
+	/// ECMAScript's JSON grammar, as <c>PropertyOrderCollector</c> walks it: an object is a <see cref="JsonObject"/>
+	/// and an array a <see cref="JsonArray"/>.
 	/// </summary>
 	private ref struct Reader(ReadOnlySpan<char> text, ResourceGuard guard, bool build)
 	{
@@ -166,8 +179,9 @@ internal static class UsecaseJson
 		private bool ReadObject(out object? value)
 		{
 			At++;
-			var members = _build ? new List<KeyValuePair<string, object?>>() : null;
-			value = members;
+			var json = _build ? new JsonObject() : null;
+			var members = json?.Members;
+			value = json;
 			SkipSpace();
 			if (At < _text.Length && _text[At] == '}')
 			{
@@ -218,8 +232,9 @@ internal static class UsecaseJson
 		private bool ReadArray(out object? value)
 		{
 			At++;
-			var items = _build ? new List<object?>() : null;
-			value = items;
+			var array = _build ? new JsonArray() : null;
+			var items = array?.Items;
+			value = array;
 			SkipSpace();
 			if (At < _text.Length && _text[At] == ']')
 			{

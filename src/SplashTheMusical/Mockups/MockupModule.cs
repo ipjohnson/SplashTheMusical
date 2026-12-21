@@ -1,4 +1,5 @@
 using System.Text;
+using SplashTheMusical.Animations;
 using SplashTheMusical.Diagrams;
 using SplashTheMusical.Rendering;
 
@@ -14,9 +15,45 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 
 	public override string DiagramType => MockupDocument.Type;
 
+	internal override bool Animated => true;
+
+	internal override AnimationScope AnimationScope(MermaidDocument document) => MockupAnimation.Scope((MockupDocument)document);
+
+	internal override AnimationOrder NaturalOrder(MermaidDocument document, AnimationScope scope, string? from) => MockupAnimation.Order(scope, from);
+
+	/// <remarks>A screen with a value to type is walked, as a person fills it in, and any other is toured.</remarks>
+	internal override string Auto(MermaidDocument document, AnimationScope scope) =>
+		document is MockupDocument mockup && MockupWalk.Types(mockup) ? "walk" : "tour";
+
+	internal override ScreenWalk? Walk(MermaidDocument document, AnimationScope scope, ResourceLimits limits) =>
+		MockupWalk.Of((MockupDocument)document, scope, limits);
+
+	/// <remarks>A box takes its paint from its computed style, which no track changes, so none has one here.</remarks>
+	internal override AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => default;
+
+	internal override AttentionPlace? Place(DiagramLayout layout, AnimationElement element) => MockupAnimation.Place((MockupLayout)layout, element);
+
+	/// <remarks>The layout draws the states the animation shows over each other.</remarks>
+	internal override bool LaysOutPlayed => true;
+
+	internal override IReadOnlyList<string>? States(MermaidDocument document) =>
+		document is MockupDocument { States: { Count: > 0 } } mockup ? mockup.States.ConvertAll(static state => state.Name) : null;
+
+	/// <remarks>The layers draw each state the animation shows, and the still only the state it ends in.</remarks>
+	internal override bool LayersDrawMore(MermaidDocument document, DiagramAnimation animation) =>
+		document is MockupDocument { States: { Count: > 1 } } mockup && ScreenStateLowering.Shown(animation, MockupAnimation.Scope(mockup)).Shown.Count > 1;
+
+	/// <remarks>Each box of a state takes the opacity of its state's frame, which a step's state fades.</remarks>
+	internal override DiagramAnimation LowerPlayed(MermaidDocument document, DiagramAnimation lowered, AnimationStates? states) =>
+		document is MockupDocument { States: { Count: > 1 } } mockup ? ScreenStateLowering.Lower(lowered, MockupAnimation.Scope(mockup), states?.Overlays) : lowered;
+
 	public override bool Detect(ReadOnlySpan<char> text) =>
 		text.StartsWith(MockupDocument.Type, StringComparison.Ordinal)
 		&& (text.Length == MockupDocument.Type.Length || char.IsWhiteSpace(text[MockupDocument.Type.Length]));
+
+	protected override MockupDocument? AsDocument(MermaidDocument document) => document as MockupDocument;
+
+	protected override MockupLayout? AsLayout(DiagramLayout layout) => layout as MockupLayout;
 
 	public override MockupDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
@@ -35,7 +72,28 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
-		return MockupLayoutStep.Run(document, RenderContext(context));
+		var played = context.Played;
+		IReadOnlySet<string>? shown = null;
+		string? final = null;
+		if (played is not null && context.State is null && document.States.Count > 0)
+		{
+			var (states, last) = ScreenStateLowering.Shown(played, MockupAnimation.Scope(document));
+			var names = new HashSet<string>(StringComparer.Ordinal);
+			foreach (var state in states)
+			{
+				names.Add(state.Name);
+			}
+
+			(shown, final) = (names, last?.Name);
+		}
+
+		var layout = MockupLayoutStep.Run(document, RenderContext(context, shown: shown, final: final));
+		if (played is not null)
+		{
+			MockupAnimation.ReportHidden(layout, played, context.Report);
+		}
+
+		return layout;
 	}
 
 	public override void Render(MockupDocument document, MockupLayout layout, SvgWriter svg, DiagramRenderContext context)
@@ -43,14 +101,24 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 		ArgumentNullException.ThrowIfNull(layout);
 		ArgumentNullException.ThrowIfNull(svg);
 		ArgumentNullException.ThrowIfNull(context);
-		MockupRenderer.Draw(layout, svg, RenderContext(context, sketch: true));
+		var finalOnly = context.Animation is null && !svg.RecordsLayers;
+		var marks = context.Animation is not null || context.States is not null || svg.RecordsLayers
+			? new MockupMarks(svg, context.Animation, context.States, context.Played, all: !finalOnly)
+			: null;
+		MockupRenderer.Draw(layout, svg, RenderContext(context, sketch: true, marks, finalOnly: finalOnly));
 	}
 
 	/// <summary>
 	/// The part of the core's context that the type's layout step and renderer read. The layout step reads the look's
 	/// custom properties, and the renderer, with <paramref name="sketch"/>, the strokes of the <c>handDrawn</c> look.
 	/// </summary>
-	internal static MockupRenderContext RenderContext(DiagramRenderContext context, bool sketch = false) =>
+	internal static MockupRenderContext RenderContext(
+		DiagramRenderContext context,
+		bool sketch = false,
+		IMockupMarks? marks = null,
+		IReadOnlySet<string>? shown = null,
+		string? final = null,
+		bool finalOnly = false) =>
 		new(context.Checkpoint, context.TextMeasurer, context.SvgId, context.State, context.Config.ThemeVariables)
 		{
 			Icons = context.Icons,
@@ -58,5 +126,9 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 			Report = context.Report,
 			LookVariables = sketch ? null : MockupLook.Variables(context),
 			Sketch = sketch ? MockupSketch.For(context) : null,
+			Marks = marks,
+			Shown = shown,
+			Final = final,
+			FinalOnly = finalOnly,
 		};
 }

@@ -55,8 +55,8 @@ internal ref struct EventModelingParser
 	// The name token of the first frame whose name an earlier frame has, or a token of length 0.
 	private EventModelingToken _duplicate;
 
-	private PooledList<char> _value;
-	private PooledList<char> _restored;
+	private PooledChars _value;
+	private PooledChars _restored;
 	private PooledStringTable _ids;
 	private PooledStringTable _frames;
 
@@ -72,7 +72,7 @@ internal ref struct EventModelingParser
 	public static EventModelingDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<EventModelingToken>(32);
 		try
 		{

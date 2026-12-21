@@ -80,6 +80,22 @@ public class UsecaseParserTests
 	}
 
 	[VerifyTest]
+	public void JsonRowsFlattenArraysObjectsAndRepeatedKeys() =>
+		UsecaseJson.Rows("""{"k": [], "s": [1, "x", true, null], "n": [[1], {"m": false}], "d": {"r": 1, "e": {}, "r": [2]}, "z": null}""")
+			.Should().Equal([
+				new UsecaseJson.Row("k", "[]"),
+				new UsecaseJson.Row("s", "1"),
+				new UsecaseJson.Row("", "x"),
+				new UsecaseJson.Row("", "true"),
+				new UsecaseJson.Row("", "null"),
+				new UsecaseJson.Row("n[0]", "1"),
+				new UsecaseJson.Row("n[1].m", "false"),
+				new UsecaseJson.Row("d.r", "2"),
+				new UsecaseJson.Row("d.e", "{}"),
+				new UsecaseJson.Row("z", "null"),
+			]);
+
+	[VerifyTest]
 	[Row("usecase-beta\nactor A\nA --> B\n", true)]
 	[Row("usecase-beta\nactor A:::c1, B\n", true)]
 	[Row("usecase-beta\nactor A:::c1, \"B\"\n", false)]

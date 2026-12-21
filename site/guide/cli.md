@@ -10,6 +10,7 @@ $ stm parse diagram.mmd
 $ stm format diagram.mmd
 $ stm animate --check diagram.mmd
 $ stm render --animated diagram.mmd -o diagram
+$ stm mockup --check plans.mockup
 ```
 
 ## Build it
@@ -86,3 +87,17 @@ describes. It takes one mode:
 A block's preset is one of the five stories `walk`, `build`, `tour`, `point` and `flow`, or `auto`, which picks one
 by the diagram's type. `--expand` prints the tracks a preset becomes on the diagram, and `--check` reports another word
 as an error that names the presets.
+
+## mockup
+
+`stm mockup` is for a `.mockup` file, a picture of a screen in STM's own format. It takes one mode:
+
+| Mode | What it prints |
+|---|---|
+| `--reference` | The format on one page: the file, the forms of an element, every tag, attribute, selector and property the parser takes with their values, the presets' classes, the defaults and a worked example. A host puts it in an agent's instructions. `Mockup.Reference` is the same text |
+| `--check` | Each problem of the file as a compiler prints it, `<file>:<line>:<column>: <severity> <code>: <message>`, with the warnings of a render of every state after the problems of the parse. It exits with 1 on an error. `--json` prints the problems as a JSON array of their `code`, `severity`, `message`, `line` and `column` instead |
+
+```console
+$ stm mockup --check plans.mockup
+plans.mockup:3:8: error UnknownProperty: 'float' is not supported. A box is a flex container: use flex-direction: row and justify-content.
+```

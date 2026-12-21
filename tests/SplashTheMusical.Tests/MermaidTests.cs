@@ -197,6 +197,16 @@ public class MermaidTests
 	}
 
 	[VerifyTest]
+	public void AThemeRefusesAColourKhromaCannotRead()
+	{
+		var overrides = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue> { ["primaryColor"] = MermaidValue.FromString("411d4e") });
+
+		Action variables = () => MermaidThemes.Default.GetThemeVariables("base", overrides);
+
+		variables.Should().Throw<MermaidFormatException>().Which.Message.Should().Be("Unsupported color format: \"411d4e\"");
+	}
+
+	[VerifyTest]
 	public void RenderRefusesAFlowchartMermaidJssDagreCannotRank()
 	{
 		// mermaid.js 12.3.0 with layout: dagre throws in dagre's ranking, because the edge ends at subgraph B.
@@ -344,6 +354,10 @@ public class MermaidTests
 		public override string DiagramType => type;
 
 		public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("box", StringComparison.Ordinal);
+
+		protected override BoxDocument? AsDocument(MermaidDocument document) => document as BoxDocument;
+
+		protected override DiagramLayout? AsLayout(DiagramLayout layout) => layout;
 
 		public override BoxDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 		{

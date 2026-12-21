@@ -1,4 +1,5 @@
 // Upstream: packages/mermaid/src/diagrams/venn/vennRenderer.ts
+using InauguralSwim;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Layout.Rough;
 using SplashTheMusical.Layout.Venn;
@@ -54,7 +55,15 @@ internal static class VennLayoutStep
 		{
 			return new Step(document, context).Run();
 		}
-		catch (Exception e) when (e is VennException or FormatException)
+		catch (VennException e)
+		{
+			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, e.Message, 0, 0));
+		}
+		catch (MermaidFormatException e)
+		{
+			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, e.Message, 0, 0));
+		}
+		catch (RoughPathException e)
 		{
 			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, e.Message, 0, 0));
 		}

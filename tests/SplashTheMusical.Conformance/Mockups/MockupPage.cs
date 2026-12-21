@@ -15,7 +15,13 @@ namespace SplashTheMusical.Conformance.Mockups;
 /// the browser's own margins, borders and fonts. It is in <c>:where()</c>, so it has no specificity and every rule of a
 /// preset or a source wins over it. A control is the browser's own, with <c>appearance: none</c>, and an icon is an
 /// element the browser does not know, an empty box. tools/oracle/mockup.mjs lists nothing inside a control, an img or an
-/// icon, because a mockup's has nothing inside.
+/// icon, because a mockup's has nothing inside. A select holds one option, the text the mockup's select shows.
+/// </para>
+/// <para>
+/// A dialog is a box in the flow, as the mockup draws it, and a closed one is not displayed. A details lays out its
+/// children as its own items, with <c>display: contents</c> on its <c>::details-content</c>, and a closed one displays
+/// only its summary. A summary's disclosure triangle is a <c>::before</c> of CSS borders, out of the flow, where STM
+/// draws its triangle. A progress bar's track is transparent and its value is in its text colour, as STM fills it.
 /// </para>
 /// <para>
 /// A table, a row and a cell are the browser's <c>display: table</c>, <c>table-row</c> and <c>table-cell</c>, with no
@@ -59,19 +65,33 @@ internal static class MockupPage
 	private const string Reset = """
 		:where(html, body, div, p, h1, h2, h3, h4, h5, h6, button, hr, input, select, textarea, img, icon, header, nav, main,
 			section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, b, i, u, s, mark, kbd, code, blockquote,
-			figure, figcaption, form, table, thead, tbody, tfoot, tr, th, td) {
+			figure, figcaption, form, table, caption, thead, tbody, tfoot, tr, th, td, fieldset, legend, progress, details, summary, dialog) {
 			display: flex; flex-direction: column; box-sizing: border-box; margin: 0; padding: 0;
 			border: medium none currentColor; border-radius: 0; background: transparent; overflow: visible;
 			color: inherit; font: inherit; text-align: inherit; text-transform: inherit; letter-spacing: inherit;
 			appearance: none; resize: none;
 		}
 		:where(table) { display: table; border-collapse: separate; border-spacing: 0 }
+		:where(caption) { display: table-caption }
 		:where(thead) { display: table-header-group }
 		:where(tbody) { display: table-row-group }
 		:where(tfoot) { display: table-footer-group }
 		:where(tr) { display: table-row }
 		:where(th, td) { display: table-cell; vertical-align: middle }
 		::placeholder { color: currentColor; opacity: 0.5 }
+		:where(dialog) { position: static; inset: auto; width: auto; height: auto; max-width: none; max-height: none }
+		dialog:not([open]) { display: none !important }
+		details::details-content { display: contents }
+		details:not([open]) > :not(summary:first-child) { display: none !important }
+		summary::before {
+			content: ""; position: absolute; align-self: flex-start; box-sizing: border-box; width: 0.5em; height: 0.5em;
+			margin-top: calc((1lh - 0.5em) / 2); transform: translateX(calc(-100% - 0.3em)); border-style: solid;
+			border-width: 0.25em 0 0.25em 0.5em; border-color: transparent transparent transparent currentColor;
+		}
+		details[open] > summary::before { border-width: 0.5em 0.25em 0 0.25em; border-color: currentColor transparent transparent transparent }
+		:where(progress) { overflow: hidden }
+		progress::-webkit-progress-bar { background: transparent }
+		progress::-webkit-progress-value { background: currentColor }
 		ul, ol { counter-reset: mockup-item }
 		li { counter-increment: mockup-item }
 		li[data-marker]::before { position: absolute; align-self: flex-start; transform: translateX(-100%); white-space: pre }
@@ -145,7 +165,7 @@ internal static class MockupPage
 		html.Append("</style></head><body>");
 		var lines = new HashSet<MockupElement>(ReferenceEqualityComparer.Instance);
 		Lines(new MockupCascade(document).Root(document, dark, state), lines);
-		foreach (var element in document.Body)
+		foreach (var element in document.Drawn)
 		{
 			Append(html, element, lines);
 		}
@@ -202,7 +222,8 @@ internal static class MockupPage
 
 		Attribute(html, "colspan", element.ColumnSpan?.ToString(System.Globalization.CultureInfo.InvariantCulture));
 		Attribute(html, "type", element.Type);
-		Attribute(html, "value", element.Tag == "input" ? element.Value : null);
+		Attribute(html, "value", element.Tag is "input" or "progress" ? element.Value : null);
+		Attribute(html, "max", element.Max);
 		Attribute(html, "placeholder", element.Placeholder);
 		Attribute(html, "name", element.Name);
 		Attribute(html, "alt", element.Alt);
@@ -212,10 +233,18 @@ internal static class MockupPage
 			html.Append(" checked");
 		}
 
+		if (element.Open)
+		{
+			html.Append(" open");
+		}
+
 		html.Append('>');
 		switch (element.Tag)
 		{
 			case "hr" or "input" or "img":
+				return;
+			case "progress":
+				html.Append("</progress>");
 				return;
 			case "textarea":
 				html.Append(WebUtility.HtmlEncode(element.Value ?? "")).Append("</textarea>");
@@ -241,12 +270,19 @@ internal static class MockupPage
 		html.Append("</").Append(element.Tag).Append('>');
 	}
 
-	/// <summary>The runs of a line as HTML's inline elements, with a space between two runs where STM joins them with one.</summary>
+	/// <summary>The runs of a line as HTML's inline elements, with a space between two runs where STM joins them with one, and a <c>br</c> as HTML's.</summary>
 	private static void AppendRuns(StringBuilder html, List<MockupRun> runs)
 	{
 		MockupRun? previous = null;
 		foreach (var run in runs)
 		{
+			if (run.IsBreak)
+			{
+				html.Append("<br>");
+				previous = null;
+				continue;
+			}
+
 			if (MockupRun.First(run) == '\0')
 			{
 				continue;

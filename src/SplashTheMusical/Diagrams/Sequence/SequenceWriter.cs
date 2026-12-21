@@ -268,17 +268,24 @@ internal static class SequenceWriter
 
 	private static void WriteBlock(SequenceBlock block, StringBuilder output, int depth)
 	{
-		var (keyword, separator) = block.Kind switch
+		var keyword = block.Kind switch
 		{
-			SequenceBlockKind.Loop => ("loop", null),
-			SequenceBlockKind.Rect => ("rect", null),
-			SequenceBlockKind.Opt => ("opt", null),
-			SequenceBlockKind.Alt => ("alt", "else"),
-			SequenceBlockKind.Par => ("par", "and"),
-			SequenceBlockKind.ParOver => ("par_over", "and"),
-			SequenceBlockKind.Critical => ("critical", "option"),
-			SequenceBlockKind.Break => ("break", (string?)null),
+			SequenceBlockKind.Loop => "loop",
+			SequenceBlockKind.Rect => "rect",
+			SequenceBlockKind.Opt => "opt",
+			SequenceBlockKind.Alt => "alt",
+			SequenceBlockKind.Par => "par",
+			SequenceBlockKind.ParOver => "par_over",
+			SequenceBlockKind.Critical => "critical",
+			SequenceBlockKind.Break => "break",
 			_ => throw new ArgumentOutOfRangeException(nameof(block), block.Kind, null),
+		};
+		var separator = block.Kind switch
+		{
+			SequenceBlockKind.Alt => "else",
+			SequenceBlockKind.Par or SequenceBlockKind.ParOver => "and",
+			SequenceBlockKind.Critical => "option",
+			_ => null,
 		};
 		if (separator is null && block.Sections.Count > 0)
 		{
@@ -532,7 +539,7 @@ internal static class SequenceWriter
 
 	private static string Restore(ReadOnlySpan<char> text)
 	{
-		var output = new PooledList<char>(text.Length);
+		var output = new PooledChars(text.Length);
 		try
 		{
 			FlowchartText.Restore(text, ref output);

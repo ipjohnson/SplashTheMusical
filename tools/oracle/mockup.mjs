@@ -5,8 +5,9 @@
 //
 // <pages> holds <case>.html, and <case>.svg, STM's drawing, when screenshots are wanted. For each page it writes
 // <corpus>/<case>.chromium.txt: a line for each element in document order with its path, its tag and its border box,
-// and a line `#text` for each line box of a text. A run of a line is listed as an element, with the box of its parts. An element with display: none is `none`, and nothing under it is
-// listed. Nothing inside an input, a select, a textarea, an img or an icon is listed either. It also writes
+// and a line `#text` for each line box of a text. A run of a line is listed as an element, with the box of its parts,
+// and a br is not listed. An element with display: none is `none`, and nothing under it is listed. Nothing inside an
+// input, a select, a textarea, an img or an icon is listed either. It also writes
 // <corpus>/<case>.chromium.png, Chromium's picture of the page at one pixel per CSS pixel, which MockupPictureTests
 // scores STM's raster against. With <screenshots> it writes <case>.png there, Chromium's picture on the left and STM's
 // SVG drawn in Chromium on the right.
@@ -74,7 +75,8 @@ function boxes() {
 		}
 		let index = 0
 		for (const child of children) {
-			if (child.nodeType === Node.ELEMENT_NODE && child.tagName !== 'MOCKUP-TEXT') walk(child, `${path === '/' ? '' : path}/${index++}`)
+			// A br's break shows in the lines around it, so it is not listed.
+			if (child.nodeType === Node.ELEMENT_NODE && !['MOCKUP-TEXT', 'BR'].includes(child.tagName)) walk(child, `${path === '/' ? '' : path}/${index++}`)
 		}
 	}
 	walk(document.documentElement, '/')

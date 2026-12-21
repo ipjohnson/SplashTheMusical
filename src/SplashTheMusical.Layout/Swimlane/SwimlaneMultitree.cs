@@ -1,5 +1,5 @@
+using InauguralSwim;
 using SplashTheMusical.Layout.Dagre;
-using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Layout.Swimlane;
 
@@ -288,7 +288,8 @@ internal static class SwimlaneMultitree
 			JsSort.Sort(list, (a, b) => Compare(a, b));
 		}
 
-		var topoOrder = SwimlaneLayering.TopologicalOrder(g) ?? SwimlaneLayering.SortedLocale(g.Nodes);
+		var topological = SwimlaneLayering.TopologicalOrder(g);
+		var topoOrder = topological ?? SwimlaneLayering.SortedLocale(g.Nodes);
 		var topoIndex = new Dictionary<string, int>(StringComparer.Ordinal);
 		for (var i = 0; i < topoOrder.Count; i++)
 		{

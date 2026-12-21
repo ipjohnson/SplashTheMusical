@@ -81,7 +81,10 @@ These come from sections 3 and 6 of the plan. The build and the tests enforce wh
   `PrivateAssets="all"`, whose `[DotNetOnly]` keeps .NET-only overloads out of InauguralSwim's targets and which the
   package does not depend on. `ServicesTests` fails on any other `PackageReference` in
   `src/SplashTheMusical/SplashTheMusical.csproj`.
-- The layout project does not reference the core.
+- The layout project does not reference the core. Its `PackageReference`s are the source-only
+  `InauguralSwim.Annotations` and `InauguralSwim.Portable`, each with `PrivateAssets="all"`, which its package does not
+  depend on. Portable's `JsMath` gives V8's `Math` results. The core, the tests and the benchmarks reach `JsMath`
+  through `InternalsVisibleTo`, so no other project references Portable.
 - Every project under `src` sets `IsAotCompatible` to `true` through `Directory.Build.props`. Trim, AOT and
   single-file warnings are errors.
 - No regex. Parsers lex spans in one pass and do not split the source into line strings.
@@ -110,7 +113,8 @@ These come from sections 3 and 6 of the plan. The build and the tests enforce wh
   property outside its allowlist and a value outside its grammar.
 - The core reads XML only with `SvgMarkup`, and uses neither `System.Xml` nor `Uri`. STM never fetches an image.
 - A port of a JavaScript library keeps the JavaScript's order of operations, and reproduces its sorts, key order and
-  `Math` with `JsSort`, `JsObject` and `JsMath`. A fixture its `mise` task writes from the pinned library holds it.
+  `Math` with `JsSort`, `JsObject` and InauguralSwim.Portable's `JsMath`. A fixture its `mise` task writes from the
+  pinned library holds it.
 - A file a `mise` task writes, such as `src/SplashTheMusical/Config/Generated`, `docs/api/SplashTheMusical.txt`,
   `corpus/l4` and the test fixtures, changes only by running that task.
 - main owns `corpus/l4`. CI's `l4` job fails a pull request only when an L4 case is worse than its committed outcome,

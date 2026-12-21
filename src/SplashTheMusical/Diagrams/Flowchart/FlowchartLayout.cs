@@ -314,7 +314,7 @@ internal sealed record PictureLabelBackground(string? Faded, string Paint)
 		{
 			faded = Themes.Khroma.Fade(edgeLabelBackground, 0.5);
 		}
-		catch (FormatException)
+		catch (MermaidFormatException)
 		{
 			faded = null;
 		}

@@ -224,6 +224,54 @@ public class HandDrawnRenderTests
 		VerifyEquivalent(order, ["b", "d", "a", "c", "e"]);
 	}
 
+	[VerifyTest]
+	public void ApplyDrawsTheRoughElementsInTheirRoughOrderAtTheirPlaces()
+	{
+		var rect = new ShapeElement { Kind = ShapeElementKind.Rect, Rough = true, RoughOrder = 1, X = -10, Y = -5, Width = 20, Height = 10 };
+		var line = new ShapeElement { Kind = ShapeElementKind.Line, Rough = true, X = 0, Y = 0, Width = 5, Height = 5 };
+		var text = new ShapeElement { Kind = ShapeElementKind.Text };
+		var group = new ShapeElement { Kind = ShapeElementKind.Group, Rough = true, Children = [line, text] };
+
+		var applied = UnseededHand().Apply(Geometry(rect, group), [], []);
+
+		var expected = UnseededHand();
+		var lineDrawn = HandDrawn.Draw(line, expected.Options(null, [], []));
+		var rectDrawn = HandDrawn.Draw(rect, expected.Options(null, [], []));
+		Paths(NotNull(applied.Elements[0].Drawable)).Should().Be(Paths(rectDrawn));
+		var children = NotNull(applied.Elements[1].Children);
+		applied.Elements[1].Drawable.Should().BeNull();
+		Paths(NotNull(children[0].Drawable)).Should().Be(Paths(lineDrawn));
+		children[1].Should().BeSameAs(text);
+	}
+
+	[VerifyTest]
+	public void ApplyGivesAnElementHeldTwiceTheDrawableDrawnForItLast()
+	{
+		var line = new ShapeElement { Kind = ShapeElementKind.Line, Rough = true, X = 0, Y = 0, Width = 5, Height = 5 };
+
+		var applied = UnseededHand().Apply(Geometry(line, line), [], []);
+
+		var expected = UnseededHand();
+		var first = HandDrawn.Draw(line, expected.Options(null, [], []));
+		var last = HandDrawn.Draw(line, expected.Options(null, [], []));
+		Paths(first).Should().NotBe(Paths(last));
+		applied.Elements[0].Drawable.Should().BeSameAs(applied.Elements[1].Drawable);
+		Paths(NotNull(applied.Elements[0].Drawable)).Should().Be(Paths(last));
+	}
+
+	/// <summary>A <see cref="HandDrawn"/> with <c>handDrawnSeed</c> 0, whose every call draws from the render's <c>Math.random</c>.</summary>
+	private static HandDrawn UnseededHand()
+	{
+		var config = new MermaidConfig { Look = "handDrawn" };
+		return NotNull(HandDrawn.For(config, new DiagramRenderContext(config, "id", TextMeasurer.Default, IconRegistry.Default, [], ResourceLimits.Default)));
+	}
+
+	private static ShapeGeometry Geometry(params ShapeElement[] elements) =>
+		new() { Width = 20, Height = 10, Elements = elements, Intersect = ShapeIntersect.Rect };
+
+	private static string Paths(SplashTheMusical.Layout.Rough.RoughDrawable drawable) =>
+		string.Join('\n', drawable.Sets.Select(set => SplashTheMusical.Layout.Rough.RoughSvg.OpsToPath(set)));
+
 	private static string HandDrawnSource(string diagram) => "---\nconfig:\n  look: handDrawn\n---\n" + diagram;
 
 	/// <summary>The <c>d</c> of the first path that follows <paramref name="prefix"/>.</summary>

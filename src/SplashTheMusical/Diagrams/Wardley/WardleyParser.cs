@@ -49,8 +49,8 @@ internal ref struct WardleyParser
 	private string? _error;
 	private int _errorAt;
 
-	private PooledList<char> _value;
-	private PooledList<char> _restored;
+	private PooledChars _value;
+	private PooledChars _restored;
 
 	private WardleyParser(ReadOnlySpan<char> text, ReadOnlySpan<WardleyToken> tokens, DiagramParseContext context, WardleyDocument document)
 	{
@@ -64,7 +64,7 @@ internal ref struct WardleyParser
 	public static WardleyDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<WardleyToken>(64);
 		try
 		{

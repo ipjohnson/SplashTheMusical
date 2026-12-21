@@ -74,6 +74,7 @@ public class AnimationPresetNamesTests
 
 	[VerifyTest]
 	[Row("flow", Pets, "flow has nothing to play on this pie chart, which has no links: write build, tour or point")]
+	[Row("walk", Pets, "walk has nothing to play on this pie chart, which has no links: write build, tour or point")]
 	[Row("walk", "kanban/docs-kanban-003", "walk has nothing to play on this kanban board, which has no links: write build, tour or point")]
 	[Row("flow", "gantt/docs-gantt-001", "flow has nothing to play on this gantt chart, which has no links: write walk, build or tour")]
 	public void APresetWithNothingToPlayIsAProblemThatNamesThePresetsThatDo(string preset, string diagram, string message)

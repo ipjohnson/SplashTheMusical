@@ -151,8 +151,11 @@ These come from section 6 of the plan. The flowchart parser is the reference.
   one after it only where the grammar needs two, as flowchart's `((` and `{{` do. It may move back over tokens it has
   only looked at, as flowchart's `&` chain does, but never after it has built model state. A compound token such as a
   flowchart edge gets a dedicated scanner instead of tried rules.
-- **The model is the only allocation.** Scratch space is pooled, through `PooledList` and `ArrayPool`. Ids are interned
-  through `IdTable`, so each distinct id allocates one string. A label becomes a string once, when it is stored.
+- **The model is the only allocation.** Scratch space is pooled, through `PooledList` and `ArrayPool`. A list of
+  `char`, `int` or `byte` is a `PooledChars`, `PooledInts` or `PooledBytes`, not a `PooledList<T>`, because
+  InauguralSwim writes the `T[]` of a generic type as a plain array and a `char[]`, `int[]` or `byte[]` as a typed
+  array. Ids are interned through `IdTable`, so each distinct id allocates one string. A label becomes a string once,
+  when it is stored.
   `FlowchartAllocationTests` proves it with `tests/SplashTheMusical.Tests/Allocations.cs`: parsing allocates exactly
   the bytes building the same model does.
 - **No exceptions on the parse path.** Errors are diagnostics with a line and a column. `ResourceGuard` checks the

@@ -11,7 +11,7 @@ namespace SplashTheMusical.Parsing;
 internal struct PooledStringTable : IDisposable
 {
 	private PooledList<string> _strings;
-	private PooledList<int> _hashes;
+	private PooledInts _hashes;
 
 	// Each slot holds a string's index plus one, or 0 when it is empty. The table uses the first _mask + 1 slots.
 	private int[]? _slots;

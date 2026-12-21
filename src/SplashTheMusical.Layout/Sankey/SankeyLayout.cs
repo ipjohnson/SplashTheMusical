@@ -1,5 +1,5 @@
+using InauguralSwim;
 using SplashTheMusical.Layout.Dagre;
-using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Layout.Sankey;
 
@@ -52,7 +52,7 @@ internal static class SankeyLayout
 		foreach (var node in graph.Nodes)
 		{
 			check.Tick();
-			node.Value = Math.Max(SumValues(node.SourceLinks), SumValues(node.TargetLinks));
+			node.Value = Math.Max(SumLinkValues(node.SourceLinks), SumLinkValues(node.TargetLinks));
 		}
 	}
 
@@ -215,7 +215,7 @@ internal static class SankeyLayout
 		var ky = double.NaN;
 		foreach (var column in columns)
 		{
-			var k = (options.Y1 - options.Y0 - ((column.Count - 1) * py)) / SumValues(column);
+			var k = (options.Y1 - options.Y0 - ((column.Count - 1) * py)) / SumNodeValues(column);
 			if (!double.IsNaN(k) && (double.IsNaN(ky) || ky > k))
 			{
 				ky = k;
@@ -476,7 +476,7 @@ internal static class SankeyLayout
 	private static double Or(double a, double b) => a != 0 && !double.IsNaN(a) ? a : b;
 
 	/// <summary>d3-array's <c>sum</c> of the links' values, which skips NaN.</summary>
-	private static double SumValues(List<SankeyLink> links)
+	private static double SumLinkValues(List<SankeyLink> links)
 	{
 		var sum = 0.0;
 		foreach (var link in links)
@@ -492,7 +492,7 @@ internal static class SankeyLayout
 	}
 
 	/// <summary>d3-array's <c>sum</c> of the nodes' values, which skips NaN.</summary>
-	private static double SumValues(List<SankeyNode> nodes)
+	private static double SumNodeValues(List<SankeyNode> nodes)
 	{
 		var sum = 0.0;
 		foreach (var node in nodes)

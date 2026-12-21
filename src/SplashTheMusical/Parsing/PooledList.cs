@@ -49,18 +49,14 @@ internal struct PooledList<T> : IDisposable
 			Grow(_count + items.Length);
 		}
 
-		items.CopyTo(_items.AsSpan(_count));
+		items.CopyTo(_items!.AsSpan(_count));
 		_count += items.Length;
 	}
 
 	/// <summary>Removes the items from <paramref name="count"/> on.</summary>
 	public void Truncate(int count)
 	{
-		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
-		{
-			AsSpan()[count..].Clear();
-		}
-
+		AsSpan()[count..].Clear();
 		_count = count;
 	}
 

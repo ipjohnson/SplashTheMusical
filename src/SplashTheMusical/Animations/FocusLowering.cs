@@ -116,7 +116,8 @@ internal static class FocusLowering
 		foreach (var scoped in scope.Elements)
 		{
 			var element = scoped.Element;
-			if (element.Kind is AnimationElementKind.Note or AnimationElementKind.Activation)
+			// A screen's frame is its canvas, which a focus does not dim.
+			if (element.Kind is AnimationElementKind.Note or AnimationElementKind.Activation || scope.StateOfFrame(element) is not null)
 			{
 				continue;
 			}
@@ -261,17 +262,90 @@ internal static class FocusLowering
 		return keys;
 	}
 
-	private static List<AnimationTrack> Merge(List<AnimationTrack> tracks, AnimationElement element, List<(TimeSpan At, double Factor)> dims)
+	private static List<AnimationTrack> Merge(List<AnimationTrack> tracks, AnimationElement element, List<(TimeSpan At, double Factor)> dims) =>
+		MergeAll(tracks, [(element, dims)]);
+
+	/// <summary>
+	/// <paramref name="tracks"/> with the opacity of each element of <paramref name="merges"/> multiplied by its factor:
+	/// one opacity track per element, after the others in the order of <paramref name="merges"/>, which replaces the
+	/// element in its own opacity tracks. An element without one is opaque before the factor.
+	/// </summary>
+	internal static List<AnimationTrack> MergeAll(List<AnimationTrack> tracks, IReadOnlyList<(AnimationElement Element, List<(TimeSpan At, double Factor)> Factor)> merges)
 	{
-		var own = new List<AnimationTrack>();
+		var index = new Dictionary<AnimationElement, int>(merges.Count);
+		for (var i = 0; i < merges.Count; i++)
+		{
+			index.TryAdd(merges[i].Element, i);
+		}
+
+		var own = new List<AnimationTrack>?[merges.Count];
+		var merged = new List<AnimationTrack>(tracks.Count + merges.Count);
 		foreach (var track in tracks)
 		{
-			if (track.Property == AnimationProperty.Opacity && track.Keyframes.Count > 0 && Holds(track.Elements, element))
+			if (track.Property != AnimationProperty.Opacity || track.Keyframes.Count == 0)
 			{
-				own.Add(track);
+				merged.Add(track);
+				continue;
+			}
+
+			List<AnimationElement>? others = null;
+			for (var e = 0; e < track.Elements.Count; e++)
+			{
+				var element = track.Elements[e];
+				if (index.TryGetValue(element, out var slot))
+				{
+					(own[slot] ??= []).Add(track);
+					if (others is null)
+					{
+						others = new List<AnimationElement>(track.Elements.Count);
+						for (var before = 0; before < e; before++)
+						{
+							others.Add(track.Elements[before]);
+						}
+					}
+				}
+				else
+				{
+					others?.Add(element);
+				}
+			}
+
+			if (others is null)
+			{
+				merged.Add(track);
+			}
+			else if (others.Count > 0)
+			{
+				merged.Add(track with { Elements = others });
 			}
 		}
 
+		for (var i = 0; i < merges.Count; i++)
+		{
+			var (element, dims) = merges[i];
+			if (index[element] != i)
+			{
+				continue;
+			}
+
+			var keys = MergedKeys(own[i] ?? [], dims);
+			merged.Add(new AnimationTrack
+			{
+				Target = element.Id,
+				Elements = [element],
+				Property = AnimationProperty.Opacity,
+				Keyframes = keys,
+				Begin = keys[0].At,
+				End = keys[^1].At,
+			});
+		}
+
+		return merged;
+	}
+
+	/// <summary>The keys of the opacity <paramref name="own"/> gives multiplied by <paramref name="dims"/>, at the times of both.</summary>
+	private static List<AnimationKeyframe> MergedKeys(List<AnimationTrack> own, List<(TimeSpan At, double Factor)> dims)
+	{
 		var times = new List<TimeSpan>();
 		var seen = new HashSet<TimeSpan>();
 		foreach (var track in own)
@@ -294,7 +368,7 @@ internal static class FocusLowering
 		}
 
 		times.Sort();
-		var keys = new List<AnimationKeyframe>();
+		var keys = new List<AnimationKeyframe>(times.Count);
 		for (var i = 0; i < times.Count; i++)
 		{
 			var time = times[i];
@@ -303,38 +377,7 @@ internal static class FocusLowering
 			keys.Add(new AnimationKeyframe(time, new AnimationNumber(value), ease));
 		}
 
-		var merged = new List<AnimationTrack>(tracks.Count + 1);
-		foreach (var track in tracks)
-		{
-			if (!own.Contains(track))
-			{
-				merged.Add(track);
-			}
-			else if (track.Elements.Count > 1)
-			{
-				var others = new List<AnimationElement>(track.Elements.Count - 1);
-				foreach (var other in track.Elements)
-				{
-					if (other != element)
-					{
-						others.Add(other);
-					}
-				}
-
-				merged.Add(track with { Elements = others });
-			}
-		}
-
-		merged.Add(new AnimationTrack
-		{
-			Target = element.Id,
-			Elements = [element],
-			Property = AnimationProperty.Opacity,
-			Keyframes = keys,
-			Begin = keys[0].At,
-			End = keys[^1].At,
-		});
-		return merged;
+		return keys;
 	}
 
 	/// <summary>

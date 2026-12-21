@@ -1,3 +1,4 @@
+using InauguralSwim;
 using SplashTheMusical.Layout.Cose;
 using SplashTheMusical.Layout.Paths;
 

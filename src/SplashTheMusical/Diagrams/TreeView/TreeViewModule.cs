@@ -38,6 +38,10 @@ public sealed class TreeViewModule : DiagramModule<TreeViewDocument, TreeViewLay
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("treeView-beta", StringComparison.Ordinal);
 
+	protected override TreeViewDocument? AsDocument(MermaidDocument document) => document as TreeViewDocument;
+
+	protected override TreeViewLayout? AsLayout(DiagramLayout layout) => layout as TreeViewLayout;
+
 	public override TreeViewDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

@@ -12,6 +12,8 @@ internal static class MockupProblems
 	public const string UnknownPreset = "UnknownPreset";
 	public const string UnknownState = "UnknownState";
 	public const string UnknownIcon = "UnknownIcon";
+	public const string UnknownSet = "UnknownSet";
+	public const string UnknownField = "UnknownField";
 	public const string InvalidValue = "InvalidValue";
 	public const string InvalidElement = "InvalidElement";
 	public const string DuplicateId = "DuplicateId";
@@ -21,6 +23,7 @@ internal static class MockupProblems
 	public const string OffCanvas = "OffCanvas";
 	public const string UnmatchedRule = "UnmatchedRule";
 	public const string LowContrast = "LowContrast";
+	public const string HiddenTarget = "HiddenTarget";
 
 	public static MermaidDiagnostic Error(string code, string message, int line, int column) =>
 		new(DiagnosticSeverity.Error, message, line, column) { Code = code };
@@ -28,13 +31,13 @@ internal static class MockupProblems
 	public static MermaidDiagnostic Warning(string code, string message, int line, int column) =>
 		new(DiagnosticSeverity.Warning, message, line, column) { Code = code };
 
-	/// <summary><c>a, b and c</c>.</summary>
-	public static string List(ReadOnlySpan<string> names)
+	/// <summary><c>a, b and c</c>, or with <paramref name="conjunction"/> <c>or</c>, <c>a, b or c</c>.</summary>
+	public static string List(ReadOnlySpan<string> names, string conjunction = "and")
 	{
 		var builder = new System.Text.StringBuilder();
 		for (var i = 0; i < names.Length; i++)
 		{
-			builder.Append(i == 0 ? "" : i == names.Length - 1 ? " and " : ", ").Append(names[i]);
+			builder.Append(i == 0 ? "" : i == names.Length - 1 ? $" {conjunction} " : ", ").Append(names[i]);
 		}
 
 		return builder.ToString();

@@ -56,6 +56,33 @@ public abstract class DiagramModuleBase : IDiagramModule, IDiagramStyleRules
 	/// </summary>
 	internal virtual IReadOnlyList<string>? FlowPath(MermaidDocument document, AnimationScope scope) => null;
 
+	/// <summary>
+	/// The controls of a screen that <c>walk</c>, <c>type</c> and <c>press</c> visit, with where each is drawn, or
+	/// <c>null</c> for a type that has none, as a mockup has them.
+	/// </summary>
+	internal virtual ScreenWalk? Walk(MermaidDocument document, AnimationScope scope, ResourceLimits limits) => null;
+
+	/// <summary>
+	/// Whether the module's layout reads <see cref="DiagramRenderContext.Played"/>, as a mockup draws the states the
+	/// animation shows. Other modules lay a diagram out the same whether it plays or not.
+	/// </summary>
+	internal virtual bool LaysOutPlayed => false;
+
+	/// <summary>The names of the states a host shows as tabs, as a mockup has them, or <c>null</c> for a type that has none.</summary>
+	internal virtual IReadOnlyList<string>? States(MermaidDocument document) => null;
+
+	/// <summary>
+	/// Whether the layered render of <paramref name="animation"/> draws more than the still attribute output, which then
+	/// takes a render of its own, as a mockup's layers draw each state the animation shows and the still only the last.
+	/// </summary>
+	internal virtual bool LayersDrawMore(MermaidDocument document, DiagramAnimation animation) => false;
+
+	/// <summary>
+	/// <paramref name="lowered"/>, with its states lowered to <paramref name="states"/>, lowered further to what the
+	/// players draw of the module's own animation, such as a mockup's frames.
+	/// </summary>
+	internal virtual DiagramAnimation LowerPlayed(MermaidDocument document, DiagramAnimation lowered, AnimationStates? states) => lowered;
+
 	/// <summary>What the stylesheet output needs of <paramref name="element"/>, as <paramref name="layout"/> draws it.</summary>
 	internal virtual AnimationTarget Target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) => new(null, null, null, 0);
 
@@ -73,6 +100,12 @@ public abstract class DiagramModuleBase : IDiagramModule, IDiagramStyleRules
 
 	/// <summary>Each bar <paramref name="layout"/> draws by its element's id, which a <c>grow</c> grows, or <c>null</c>.</summary>
 	internal virtual IReadOnlyDictionary<string, BarGeometry>? Bars(DiagramLayout layout) => null;
+
+	/// <summary>
+	/// The unit direction from the scope's <see cref="AnimationScope.Followers"/> towards the chart, as <paramref name="layout"/>
+	/// places them, which a follower moves along while its leader is moved out, or <c>null</c> when it has none.
+	/// </summary>
+	internal virtual (double X, double Y)? FollowerNudge(DiagramLayout layout) => null;
 
 	/// <summary>
 	/// Whether the source of <paramref name="document"/> may animate an edge without an <c>animation</c> block, as

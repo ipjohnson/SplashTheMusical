@@ -1,0 +1,21 @@
+<Project>
+  <!-- The source files of the InauguralSwim packages lie in the NuGet cache, outside .editorconfig, so dotnet format would
+       hold them to its default rules. A global analyzer config marks them as generated code, which dotnet format leaves
+       alone. -->
+  <Target Name="MarkInauguralSwimSourcesGenerated" BeforeTargets="CoreCompile;GenerateMSBuildEditorConfigFileShouldRun">
+    <ItemGroup>
+      <_InauguralSwimSources Include="@(Compile)" Condition="$([System.String]::Copy('%(Compile.NuGetPackageId)').StartsWith('InauguralSwim.'))" />
+      <_InauguralSwimSections Include="@(_InauguralSwimSources->'[%(FullPath)]'->Replace('\', '/'))" />
+      <_InauguralSwimLines Include="is_global = true" Condition="'@(_InauguralSwimSources)' != ''" />
+      <_InauguralSwimLines Include="%(_InauguralSwimSections.Identity);generated_code = true" Condition="'@(_InauguralSwimSections)' != ''" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_InauguralSwimSourcesConfig>$(IntermediateOutputPath)inauguralswim-sources.globalconfig</_InauguralSwimSourcesConfig>
+    </PropertyGroup>
+    <WriteLinesToFile Condition="'@(_InauguralSwimSources)' != ''" File="$(_InauguralSwimSourcesConfig)" Lines="@(_InauguralSwimLines)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup Condition="'@(_InauguralSwimSources)' != ''">
+      <EditorConfigFiles Include="$(_InauguralSwimSourcesConfig)" />
+      <FileWrites Include="$(_InauguralSwimSourcesConfig)" />
+    </ItemGroup>
+  </Target>
+</Project>

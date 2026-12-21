@@ -9,10 +9,13 @@ namespace SplashTheMusical;
 /// </summary>
 public readonly struct RenderedSvg
 {
-	internal RenderedSvg(string svg, AnimatedSvg? animation)
+	private readonly IReadOnlyList<string>? _states;
+
+	internal RenderedSvg(string svg, AnimatedSvg? animation, IReadOnlyList<string>? states = null)
 	{
 		Svg = svg;
 		Animation = animation;
+		_states = states;
 	}
 
 	/// <summary>
@@ -27,6 +30,13 @@ public readonly struct RenderedSvg
 	/// off, or its animation was dropped or lasts no time.
 	/// </summary>
 	public AnimatedSvg? Animation { get; }
+
+	/// <summary>
+	/// The names of a mockup's <c>states</c> in their order, from which a host builds its tabs and renders each state
+	/// with <see cref="RenderOptions.State"/>. Empty for a mockup without states and for every other diagram type.
+	/// </summary>
+	[Experimental("STM0001")]
+	public IReadOnlyList<string> States => _states ?? [];
 
 	/// <summary>Whether the diagram animates, so <see cref="Animation"/> is set.</summary>
 	[MemberNotNullWhen(true, nameof(Animation))]

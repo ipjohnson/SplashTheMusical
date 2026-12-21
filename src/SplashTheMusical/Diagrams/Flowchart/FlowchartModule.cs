@@ -79,6 +79,10 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		text.StartsWith(FlowchartDocument.SwimlaneKeyword, StringComparison.Ordinal)
 		&& (text.Length == FlowchartDocument.SwimlaneKeyword.Length || !(char.IsAsciiLetterOrDigit(text[FlowchartDocument.SwimlaneKeyword.Length]) || text[FlowchartDocument.SwimlaneKeyword.Length] == '_'));
 
+	protected override FlowchartDocument? AsDocument(MermaidDocument document) => document as FlowchartDocument;
+
+	protected override FlowchartLayout? AsLayout(DiagramLayout layout) => layout as FlowchartLayout;
+
 	public override FlowchartDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);
@@ -237,7 +241,7 @@ public sealed class FlowchartModule : DiagramModule<FlowchartDocument, Flowchart
 		var width = bounds.Width + (padding * 2);
 		var height = bounds.Height + (padding * 2);
 		var viewBox = new SvgViewBox(bounds.MinX - padding, bounds.MinY - padding, width, height);
-		var style = context.Styles.LayoutValue((Type: DiagramType, Config: config, Measure: measure), static s => Style(s.Type, s.Config, s.Measure));
+		var style = context.Styles.LayoutValue((Type: DiagramType, Config: config, Measure: measure), static s => Style(s.Type, s.Config, s.Measure), static value => value as FlowchartStyle);
 		return new FlowchartLayout(
 			width,
 			(flowchart.UseMaxWidth ?? false) ? null : height,

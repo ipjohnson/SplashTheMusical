@@ -52,7 +52,7 @@ internal ref struct XyChartParser
 	private PooledList<XyChartStatement> _statements;
 	private PooledList<string> _texts;
 	private PooledList<XyChartPoint> _points;
-	private PooledList<char> _scratch;
+	private PooledChars _scratch;
 
 	private XyChartParser(ReadOnlySpan<char> text, ReadOnlySpan<XyChartToken> tokens, DiagramParseContext context, XyChartDocument document)
 	{
@@ -66,7 +66,7 @@ internal ref struct XyChartParser
 	public static XyChartDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<XyChartToken>(64);
 		try
 		{

@@ -1,3 +1,4 @@
+using InauguralSwim;
 using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Layout.Paths;
 
@@ -732,9 +733,11 @@ internal static class SwimlaneRouter
 				return false;
 			}
 
-			return (_portGroups.GetValueOrDefault((nodeId, side, true)) ?? []).Exists(entry => EdgeHasLabelNode(entry.EdgeIdx))
-				|| (_portGroups.GetValueOrDefault((nodeId, side, false)) ?? []).Exists(entry => EdgeHasLabelNode(entry.EdgeIdx));
+			return GroupHasLabelNode(_portGroups.GetValueOrDefault((nodeId, side, true)))
+				|| GroupHasLabelNode(_portGroups.GetValueOrDefault((nodeId, side, false)));
 		}
+
+		private bool GroupHasLabelNode(List<PortEntry>? group) => group is not null && group.Exists(entry => EdgeHasLabelNode(entry.EdgeIdx));
 
 		private int FaceTotal(string? nodeId, SwimlaneSide side)
 		{

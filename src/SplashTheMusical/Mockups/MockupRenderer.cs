@@ -27,12 +27,18 @@ internal ref struct MockupRenderer
 	/// <summary>The width at the right of a select that its chevron is centred in.</summary>
 	internal const double Chevron = 28;
 
+	/// <summary>How far outside a control's box a walk draws its focus ring.</summary>
+	private const double RingGap = 2;
+
+	/// <summary>The outline of the pointer a walk moves, with its tip at the origin.</summary>
+	private const string PointerPath = "M0 0 L0 17 L4.2 13 L7.2 19.6 L9.9 18.4 L7 11.9 L12.6 11.9 Z";
+
 	private readonly MockupLayout _layout;
 	private readonly SvgWriter _svg;
 	private readonly MockupRenderContext _context;
-	private readonly List<(MockupNode Node, double X, double Y)> _positioned = [];
 	private readonly HashSet<MockupElement> _unknownIcons = new(ReferenceEqualityComparer.Instance);
 	private MockupTexts _texts;
+	private MockupFrame _frame;
 	private int _clips;
 	private int _icons;
 
@@ -42,12 +48,17 @@ internal ref struct MockupRenderer
 		_svg = svg;
 		_context = context;
 		_texts = layout.Texts;
+		_frame = layout.Frames[0];
 	}
 
-	/// <summary>The text a control or an img shows: a field's value or else its placeholder, and an img's alt.</summary>
+	/// <summary>
+	/// The text a control or an img shows: a field's value or else its placeholder, the text of a select's selected
+	/// option or else of its first, and an img's alt.
+	/// </summary>
 	public static string? ShownText(MockupElement element) => element.Tag switch
 	{
 		"input" when element.IsToggle => null,
+		"select" when element.Children.Count > 0 => (element.Children.Find(static option => option.Selected) ?? element.Children[0]).Text,
 		"input" when element.Type == "password" && !string.IsNullOrEmpty(element.Value) => new string('\u2022', element.Value.Length),
 		"input" or "select" or "textarea" => string.IsNullOrEmpty(element.Value) ? element.Placeholder : element.Value,
 		"img" => element.Alt,
@@ -62,10 +73,29 @@ internal ref struct MockupRenderer
 			renderer.DrawTitle(title);
 		}
 
-		foreach (var frame in layout.Frames)
+		// An output that does not play an animation draws the state it ends in.
+		IReadOnlyList<MockupFrame> frames = context.FinalOnly && layout.Final is { } final ? [final] : layout.Frames;
+		foreach (var frame in frames)
 		{
 			renderer.DrawFrame(frame);
 		}
+
+		context.Marks?.Finish(layout, frames);
+		if (context.Marks?.PointerId is { } pointer)
+		{
+			renderer.DrawPointer(pointer);
+		}
+	}
+
+	/// <summary>
+	/// Where the border box of <paramref name="node"/> is drawn, from the place of its parent's: its place in the
+	/// parent, its shift and its <c>transform</c>'s translate.
+	/// </summary>
+	public static (double X, double Y) Origin(MockupNode node, double originX, double originY)
+	{
+		var box = node.Box;
+		var style = node.Style;
+		return (originX + box.X + box.ShiftX + Translate(style.TranslateX, box.BoxWidth), originY + box.Y + box.ShiftY + Translate(style.TranslateY, box.BoxHeight));
 	}
 
 	/// <summary>The front matter's title, centred over the frames in the canvas's font and text colour.</summary>
@@ -84,13 +114,14 @@ internal ref struct MockupRenderer
 	}
 
 	/// <summary>
-	/// Draws one state: the boxes that are not positioned in the order of the tree, then the positioned ones over them
-	/// in the order of their <c>z-index</c>, and under the canvas the state's name when the drawing holds several.
+	/// Draws one state, with the canvas as the root of its stacking contexts, and under the canvas the state's name when
+	/// the drawing holds several.
 	/// </summary>
 	private void DrawFrame(MockupFrame frame)
 	{
 		_texts = frame.Texts;
-		var several = _layout.Frames.Count > 1;
+		_frame = frame;
+		var several = _layout.Frames.Count > 1 && !_layout.Stacked;
 		if (several)
 		{
 			_svg.StartElement("g");
@@ -100,25 +131,7 @@ internal ref struct MockupRenderer
 			}
 		}
 
-		_positioned.Clear();
-		DrawBox(frame.Root, 0, 0);
-		for (var next = 0; next < _positioned.Count; next++)
-		{
-			// The lowest z-index that is left, and the earliest of the tree among equals. A box drawn here may add more.
-			var lowest = next;
-			for (var i = next + 1; i < _positioned.Count; i++)
-			{
-				if (_positioned[i].Node.Style.ZIndex < _positioned[lowest].Node.Style.ZIndex)
-				{
-					lowest = i;
-				}
-			}
-
-			var (node, x, y) = _positioned[lowest];
-			_positioned.RemoveAt(lowest);
-			_positioned.Insert(next, (node, x, y));
-			DrawBox(node, x, y, positioned: true);
-		}
+		DrawBox(frame.Root, 0, 0, null, null);
 
 		if (several && frame.State is { } state)
 		{
@@ -141,7 +154,132 @@ internal ref struct MockupRenderer
 		}
 	}
 
-	private void DrawBox(MockupNode node, double originX, double originY, bool positioned = false)
+	/// <summary>Whether a box is positioned, and so is painted by the stacking context it is in and not in the order of the tree.</summary>
+	private static bool IsPositioned(MockupNode node) => node.Parent is not null && node.Run < 0 && node.Style.Position != PwtPosition.Static;
+
+	/// <summary>
+	/// Whether a box is the root of a stacking context, which holds the positioned boxes inside it: the canvas, a
+	/// positioned box with a <c>z-index</c>, and a box with an <c>opacity</c> under 1.
+	/// </summary>
+	private static bool FormsContext(MockupNode node) =>
+		node.Parent is null || (IsPositioned(node) && node.Style.ZIndex is not null) || node.Style.Opacity < 1;
+
+	/// <summary>
+	/// The clips that hold what is inside a box: <paramref name="clips"/>, the box's own, and over them the box's padding
+	/// box when it has <c>overflow: hidden</c>.
+	/// </summary>
+	private static MockupClip? Inner(MockupNode node, double x, double y, MockupClip? clips)
+	{
+		var style = node.Style;
+		var box = node.Box;
+		if (!style.OverflowHidden || node.Children.Count == 0)
+		{
+			return clips;
+		}
+
+		var corners = MockupCorners.Of(style, box.BoxWidth, box.BoxHeight);
+		return new MockupClip(new MockupRoundedBox(x, y, box.BoxWidth, box.BoxHeight, corners).Inset(box.BorderTop, box.BorderRight, box.BorderBottom, box.BorderLeft), clips);
+	}
+
+	/// <summary>
+	/// Adds the positioned boxes under <paramref name="parent"/> that the stacking context it is in or roots paints, in
+	/// the order of the tree, without going into a box that roots a context of its own. A relative box is clipped as its
+	/// parent's content is, and an absolute one as the content of its containing block, the nearest positioned box above
+	/// it or the canvas, is: <paramref name="block"/>.
+	/// </summary>
+	private static void Collect(MockupNode parent, double x, double y, MockupClip? clips, MockupClip? block, List<MockupLayer> into)
+	{
+		foreach (var child in parent.Children)
+		{
+			if (child.Box.Hidden || child.Run >= 0)
+			{
+				continue;
+			}
+
+			var (childX, childY) = Origin(child, x, y);
+			if (IsPositioned(child))
+			{
+				var own = child.Style.Position == PwtPosition.Absolute ? block : clips;
+				into.Add(new MockupLayer(child, x, y, own));
+				if (!FormsContext(child))
+				{
+					var inner = Inner(child, childX, childY, own);
+					Collect(child, childX, childY, inner, inner, into);
+				}
+			}
+			else if (!FormsContext(child))
+			{
+				Collect(child, childX, childY, Inner(child, childX, childY, clips), block, into);
+			}
+		}
+	}
+
+	/// <summary>
+	/// Draws the boxes a stacking context holds whose <c>z-index</c> is under 0, or else the others, in the order of their
+	/// <c>z-index</c> and of the tree among equals. Each is drawn inside the clips it has besides <paramref name="applied"/>,
+	/// those the context is drawn inside.
+	/// </summary>
+	private void DrawLayers(List<MockupLayer> layers, bool negative, MockupClip? applied)
+	{
+		foreach (var layer in layers)
+		{
+			if ((layer.Z < 0) != negative)
+			{
+				continue;
+			}
+
+			var clips = new List<MockupClip>();
+			for (var clip = layer.Clips; clip is not null && !Applies(applied, clip); clip = clip.Next)
+			{
+				clips.Add(clip);
+			}
+
+			for (var i = clips.Count - 1; i >= 0; i--)
+			{
+				StartClip(clips[i].Shape);
+			}
+
+			DrawBox(layer.Node, layer.X, layer.Y, layer.Clips, null);
+			for (var i = 0; i < clips.Count; i++)
+			{
+				_svg.EndElement();
+			}
+		}
+
+		static bool Applies(MockupClip? applied, MockupClip clip)
+		{
+			for (var each = applied; each is not null; each = each.Next)
+			{
+				if (ReferenceEquals(each, clip))
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+	}
+
+	/// <summary>Writes a clip path of <paramref name="shape"/> and starts the group it clips.</summary>
+	private void StartClip(MockupRoundedBox shape)
+	{
+		var id = $"{_context.SvgId}-clip-{_clips++}";
+		_svg.StartElement("clipPath");
+		_svg.WriteAttribute("id", id);
+		WriteShape(shape);
+		_svg.EndElement();
+		_svg.EndElement();
+		_svg.StartElement("g");
+		_svg.WriteAttribute("clip-path", $"url(#{id})");
+	}
+
+	/// <summary>
+	/// Draws a box and the boxes in the flow inside it. <paramref name="clips"/> are the clips the box is drawn inside,
+	/// and <paramref name="block"/> those of the content of its containing block. A box that roots a stacking context
+	/// draws the positioned boxes it holds: those with a negative <c>z-index</c> after its own drawing and under its
+	/// flow, and the others over its flow.
+	/// </summary>
+	private void DrawBox(MockupNode node, double originX, double originY, MockupClip? clips, MockupClip? block)
 	{
 		_context.Checkpoint.Check();
 		var box = node.Box;
@@ -151,14 +289,7 @@ internal ref struct MockupRenderer
 			return;
 		}
 
-		if (!positioned && node.Run < 0 && node.Parent is not null && style.Position != PwtPosition.Static)
-		{
-			_positioned.Add((node, originX, originY));
-			return;
-		}
-
-		var x = originX + box.X + box.ShiftX + Translate(style.TranslateX, box.BoxWidth);
-		var y = originY + box.Y + box.ShiftY + Translate(style.TranslateY, box.BoxHeight);
+		var (x, y) = Origin(node, originX, originY);
 		if (node.Run >= 0)
 		{
 			if (!style.VisibilityHidden)
@@ -169,6 +300,20 @@ internal ref struct MockupRenderer
 			return;
 		}
 
+		var inner = Inner(node, x, y, clips);
+		if (node.Parent is null || IsPositioned(node))
+		{
+			block = inner;
+		}
+
+		List<MockupLayer>? layers = null;
+		if (FormsContext(node))
+		{
+			layers = [];
+			Collect(node, x, y, inner, block, layers);
+			Order(layers);
+		}
+
 		var faded = style.Opacity < 1;
 		if (faded)
 		{
@@ -176,42 +321,89 @@ internal ref struct MockupRenderer
 			_svg.WriteAttribute("opacity", style.Opacity);
 		}
 
+		// An animation fades and focuses the box's own drawing, with its text, and each box inside it on its own. A frame
+		// of the states it shows fades the canvas's own drawing.
+		var marks = _context.Marks;
+		var marked = marks is not null && (node.Element is not null || (node.Parent is null && _layout.Stacked));
+		var grouped = marked && marks!.Begin(node, _frame);
+		var holdsBoxes = marked && node.Children.Exists(static child => child.Run < 0);
+
+		// A walk draws what a control it types in or presses shows, in layers of its own after the control.
+		var taken = marks is not null && node.Element is { Tag: "input" or "select" or "textarea" } && marks.TakesText(node, _frame);
 		if (!style.VisibilityHidden)
 		{
-			DrawSurface(style, x, y, box.BoxWidth, box.BoxHeight);
-			if (node.Element is { HoldsNothing: true } element)
+			if (node.Tag is "table" or "fieldset" && box.Head() is { } head)
 			{
-				DrawPart(node, element, x, y);
+				DrawHeadedSurface(style, box, head, x, y);
+			}
+			else if (taken && node.Element!.IsToggle)
+			{
+				DrawToggleSurface(style, x, y, box.BoxWidth, box.BoxHeight, on: false);
+			}
+			else
+			{
+				DrawSurface(style, x, y, box.BoxWidth, box.BoxHeight);
+			}
+
+			if (node.Element is { DrawsPart: true } element)
+			{
+				DrawPart(node, element, x, y, taken);
 			}
 
 			if (node.Marker >= 0)
 			{
 				DrawMarker(node, x, y);
 			}
+
+			if (node.Tag == "summary")
+			{
+				DrawDisclosure(node, x, y);
+			}
 		}
 
-		var clipped = style.OverflowHidden && node.Children.Count > 0;
+		if (marked && holdsBoxes)
+		{
+			marks!.End(grouped);
+			marked = false;
+		}
+
+		if (layers is { Count: > 0 })
+		{
+			DrawLayers(layers, negative: true, clips);
+		}
+
+		var clipped = inner != clips;
 		if (clipped)
 		{
-			var id = $"{_context.SvgId}-clip-{_clips++}";
-			_svg.StartElement("clipPath");
-			_svg.WriteAttribute("id", id);
-			var corners = MockupCorners.Of(style, box.BoxWidth, box.BoxHeight);
-			WriteShape(new MockupRoundedBox(x, y, box.BoxWidth, box.BoxHeight, corners).Inset(box.BorderTop, box.BorderRight, box.BorderBottom, box.BorderLeft));
-			_svg.EndElement();
-			_svg.EndElement();
-			_svg.StartElement("g");
-			_svg.WriteAttribute("clip-path", $"url(#{id})");
+			StartClip(inner!.Shape);
 		}
 
 		foreach (var child in node.Children)
 		{
-			DrawBox(child, x, y);
+			if (!IsPositioned(child))
+			{
+				DrawBox(child, x, y, inner, block);
+			}
 		}
 
 		if (clipped)
 		{
 			_svg.EndElement();
+		}
+
+		if (layers is { Count: > 0 })
+		{
+			DrawLayers(layers, negative: false, clips);
+		}
+
+		if (marked)
+		{
+			marks!.End(grouped);
+		}
+
+		if (marks is not null && node.Element is { } control && !style.VisibilityHidden && control.Tag is "input" or "select" or "textarea" or "button" or "a")
+		{
+			DrawWalk(node, control, x, y);
 		}
 
 		if (faded)
@@ -220,10 +412,220 @@ internal ref struct MockupRenderer
 		}
 	}
 
+	/// <summary>Sorts the boxes of a stacking context by their <c>z-index</c>, and keeps the order of the tree among equals.</summary>
+	private static void Order(List<MockupLayer> layers)
+	{
+		for (var i = 1; i < layers.Count; i++)
+		{
+			var layer = layers[i];
+			var at = i;
+			while (at > 0 && layers[at - 1].Z > layer.Z)
+			{
+				layers[at] = layers[at - 1];
+				at--;
+			}
+
+			layers[at] = layer;
+		}
+	}
+
+	/// <summary>The layers a walk draws on a control: each text it shows, each place of its caret, and its focus ring.</summary>
+	private void DrawWalk(MockupNode node, MockupElement element, double x, double y)
+	{
+		var marks = _context.Marks!;
+		foreach (var layer in marks.Walk(node, _frame))
+		{
+			var grouped = marks.BeginLayer(layer.Id);
+			switch (layer.Kind)
+			{
+				case MockupWalkKind.Text:
+					DrawShown(node, element, x, y, layer.Text);
+					break;
+				case MockupWalkKind.Caret:
+					DrawCaret(node, element, x, y, layer.Text);
+					break;
+				default:
+					DrawRing(node, x, y);
+					break;
+			}
+
+			marks.End(grouped);
+		}
+	}
+
+	/// <summary>
+	/// One text a walk shows in a control: the placeholder for an empty text, the characters typed so far, as dots in a
+	/// password, or a select's option, each placed as the control's own text is. A toggle's text draws it checked.
+	/// </summary>
+	private void DrawShown(MockupNode node, MockupElement element, double x, double y, string text)
+	{
+		var box = node.Box;
+		var style = node.Style;
+		if (element.IsToggle)
+		{
+			if (text.Length > 0)
+			{
+				DrawToggleSurface(style, x, y, box.BoxWidth, box.BoxHeight, on: true);
+				DrawMark(element.Type == "radio", Variable(style, "--on-accent", style.Color), x, y, box.BoxWidth, box.BoxHeight);
+			}
+
+			return;
+		}
+
+		var placeholder = text.Length == 0;
+		var shown = placeholder ? element.Placeholder ?? "" : element.Type == "password" ? new string('\u2022', text.Length) : text;
+		if (shown.Length == 0)
+		{
+			return;
+		}
+
+		var color = placeholder ? style.Color with { A = style.Color.A * PlaceholderOpacity } : style.Color;
+
+		// The run's text is the shown text with its white space collapsed, as a control's own text is.
+		var run = _texts.Add(shown, style);
+		shown = _texts.Text(run);
+		var left = x + box.BorderLeft + box.PaddingLeft;
+		var top = y + box.BorderTop + box.PaddingTop;
+		var width = Math.Max(0, box.BoxWidth - box.FrameWidth);
+		var height = Math.Max(0, box.BoxHeight - box.FrameHeight);
+		if (element.Tag == "textarea")
+		{
+			var lineHeight = _texts.LineHeight(run);
+			var lines = _texts.Lines(run, width);
+			for (var i = 0; i < lines.Count && (i == 0 || (i + 1) * lineHeight <= height + 0.01); i++)
+			{
+				WriteText(run, shown.AsSpan(lines[i].Start, lines[i].Length), Anchor(style, left, width), top + (i * lineHeight) + _texts.Baseline(run), style.TextAlign, style.Decoration, color);
+			}
+
+			return;
+		}
+
+		var room = element.Tag == "select" ? Math.Max(0, width - Math.Max(0, Chevron - box.PaddingRight)) : width;
+		var lineTop = top + ((height - _texts.LineHeight(run)) / 2);
+		WriteText(run, Fit(run, 0, shown.Length, room), Anchor(style, left, room), lineTop + _texts.Baseline(run), style.TextAlign, style.Decoration, color);
+	}
+
+	/// <summary>A walk's caret in a field or a textarea, after <paramref name="before"/>, in the text's colour.</summary>
+	private void DrawCaret(MockupNode node, MockupElement element, double x, double y, string before)
+	{
+		var box = node.Box;
+		var style = node.Style;
+		var left = x + box.BorderLeft + box.PaddingLeft;
+		var top = y + box.BorderTop + box.PaddingTop;
+		var width = Math.Max(0, box.BoxWidth - box.FrameWidth);
+		var height = Math.Max(0, box.BoxHeight - box.FrameHeight);
+		var shown = element.Type == "password" ? new string('\u2022', before.Length) : before;
+		var lineHeight = _texts.LineHeight(style);
+
+		// A space typed last moves the caret, though the text drawn has none at its end.
+		double caretX;
+		double caretTop;
+		if (element.Tag == "textarea")
+		{
+			var lines = shown.Length > 0 ? _texts.Lines(_texts.Add(shown, style), width) : [];
+			var last = lines.Count > 0 ? lines[^1].Width : 0;
+			caretX = Anchor(style, left, width) + (style.TextAlign switch { MockupTextAlign.Center => last / 2, MockupTextAlign.Right => 0, _ => last });
+			caretTop = top + (Math.Max(0, lines.Count - 1) * lineHeight);
+		}
+		else
+		{
+			var textWidth = shown.Length > 0 ? _texts.Width(_texts.Add(shown, style), shown) : 0;
+			caretX = style.TextAlign switch
+			{
+				MockupTextAlign.Center => left + ((width + textWidth) / 2),
+				MockupTextAlign.Right => left + width,
+				_ => left + textWidth,
+			};
+			caretTop = top + ((height - lineHeight) / 2);
+		}
+
+		caretX = Math.Min(caretX, left + width);
+		_svg.StartElement("line");
+		_svg.WriteAttribute("x1", caretX);
+		_svg.WriteAttribute("y1", caretTop + (lineHeight * 0.15));
+		_svg.WriteAttribute("x2", caretX);
+		_svg.WriteAttribute("y2", caretTop + (lineHeight * 0.85));
+		WriteFill("stroke", style.Color);
+		_svg.WriteAttribute("stroke-width", 1.5);
+		_svg.EndElement();
+	}
+
+	/// <summary>A walk's focus ring, <see cref="RingGap"/> outside the control's box, in the accent's colour.</summary>
+	private readonly void DrawRing(MockupNode node, double x, double y)
+	{
+		var box = node.Box;
+		var style = node.Style;
+		var (rx, ry) = MockupCorners.Of(style, box.BoxWidth, box.BoxHeight).Radius(0);
+		WriteRect(x - RingGap, y - RingGap, box.BoxWidth + (2 * RingGap), box.BoxHeight + (2 * RingGap), rx > 0 ? rx + RingGap : 0, ry > 0 ? ry + RingGap : 0);
+		_svg.WriteAttribute("fill", "none");
+		WriteFill("stroke", Variable(style, "--accent", style.Color));
+		_svg.WriteAttribute("stroke-width", 2);
+		_svg.EndElement();
+	}
+
+	/// <summary>
+	/// A toggle a walk presses, drawn off in the preset's <c>--bg</c> and <c>--muted</c>, or on in its <c>--accent</c>,
+	/// as the presets draw an unchecked and a checked box. A style without them keeps its own colours.
+	/// </summary>
+	private void DrawToggleSurface(MockupStyle style, double x, double y, double width, double height, bool on)
+	{
+		var background = style.Background;
+		var borders = (style.BorderColor[0], style.BorderColor[1], style.BorderColor[2], style.BorderColor[3]);
+		style.Background = Variable(style, on ? "--accent" : "--bg", background);
+		var border = Variable(style, on ? "--accent" : "--muted", style.BorderColor[0]);
+		for (var side = 0; side < 4; side++)
+		{
+			style.BorderColor[side] = border;
+		}
+
+		DrawSurface(style, x, y, width, height);
+		style.Background = background;
+		(style.BorderColor[0], style.BorderColor[1], style.BorderColor[2], style.BorderColor[3]) = borders;
+	}
+
+	/// <summary>The pointer a walk moves, drawn with its tip at the origin above everything else, which its translate moves.</summary>
+	private readonly void DrawPointer(string id)
+	{
+		var marks = _context.Marks!;
+		var grouped = marks.BeginLayer(id);
+		_svg.StartElement("path");
+		_svg.WriteAttribute("d", PointerPath);
+		_svg.WriteAttribute("fill", "rgb(17,17,17)");
+		_svg.WriteAttribute("stroke", "rgb(255,255,255)");
+		_svg.WriteAttribute("stroke-width", 1.2);
+		_svg.WriteAttribute("stroke-linejoin", "round");
+		_svg.EndElement();
+		marks.End(grouped);
+	}
+
+	/// <summary>The colour of the custom property <paramref name="name"/> of the style, or <paramref name="fallback"/>.</summary>
+	private static MockupColor Variable(MockupStyle style, string name, MockupColor fallback) =>
+		style.Variables.TryGetValue(name, out var value) && MockupProperties.TryColor(value, out var color) ? color : fallback;
+
 	private static double Translate(MockupLength length, double size) => length.Unit == PwtUnit.Percent ? length.Value * size / 100 : length.Value;
 
-	/// <summary>The shadow, the background and the border of a box.</summary>
-	private void DrawSurface(MockupStyle style, double x, double y, double width, double height)
+	/// <summary>
+	/// The surface of a table under its caption, or of a fieldset with its border moved down to the middle of its legend
+	/// and broken behind the legend's border box, as Chromium paints them.
+	/// </summary>
+	private void DrawHeadedSurface(MockupStyle style, PwtBox box, PwtBox head, double x, double y)
+	{
+		if (head.Caption)
+		{
+			DrawSurface(style, x, y + box.TopSpace, box.BoxWidth, box.BoxHeight - box.TopSpace);
+			return;
+		}
+
+		var down = Math.Max(0, (head.BoxHeight - box.BorderTop) / 2);
+		var gap = new MockupGap(x + head.X, x + head.X + head.BoxWidth, y + Math.Max(head.BoxHeight, box.BorderTop));
+		DrawSurface(style, x, y + down, box.BoxWidth, box.BoxHeight - down, gap);
+	}
+
+	/// <summary>
+	/// The shadow, the background and the border of a box. A <paramref name="gap"/> is a part of the top border that is
+	/// not drawn, from its left to its right and from above the box down to its bottom.
+	/// </summary>
+	private void DrawSurface(MockupStyle style, double x, double y, double width, double height, MockupGap? gap = null)
 	{
 		var outer = new MockupRoundedBox(x, y, width, height, MockupCorners.Of(style, width, height));
 		if (style.HasShadow && style.Resolve(style.ShadowColor) is { A: > 0 } shadow && width + (2 * style.ShadowSpread) > 0 && height + (2 * style.ShadowSpread) > 0)
@@ -246,6 +648,31 @@ internal ref struct MockupRenderer
 			_svg.EndElement();
 		}
 
+		if (gap is not { } cut || style.BorderUsed(0) <= 0)
+		{
+			DrawBorder(style, outer);
+			return;
+		}
+
+		// Everything around the box but the gap, reaching past the box for the strokes of the handDrawn look.
+		const double Reach = 8;
+		var (left, top, right, bottom) = (x - Reach, y - Reach, x + width + Reach, y + height + Reach);
+		var id = $"{_context.SvgId}-clip-{_clips++}";
+		_svg.StartElement("clipPath");
+		_svg.WriteAttribute("id", id);
+		_svg.StartElement("path");
+		_svg.WriteAttribute("d", new MockupPolygon([left, top, cut.Left, top, cut.Left, cut.Bottom, cut.Right, cut.Bottom, cut.Right, top, right, top, right, bottom, left, bottom], 16));
+		_svg.EndElement();
+		_svg.EndElement();
+		_svg.StartElement("g");
+		_svg.WriteAttribute("clip-path", $"url(#{id})");
+		DrawBorder(style, outer);
+		_svg.EndElement();
+	}
+
+	/// <summary>The border of a box whose outline is <paramref name="outer"/>.</summary>
+	private void DrawBorder(MockupStyle style, MockupRoundedBox outer)
+	{
 		var top = style.BorderUsed(0);
 		var uniform = top > 0;
 		for (var side = 1; side < 4; side++)
@@ -513,7 +940,8 @@ internal ref struct MockupRenderer
 	/// <summary>
 	/// A text of runs: a <c>text</c> for each line, in the element's font at the line's start, with a <c>tspan</c> at its
 	/// own <c>x</c> for each part of a run on the line, so a viewer with another font moves no part. A part writes only
-	/// what differs from the element's font, colour and decoration. An ellipsis is in the element's style.
+	/// what differs from the element's font, colour and decoration. An ellipsis is in the element's style. A line that a
+	/// break leaves empty draws nothing.
 	/// </summary>
 	private readonly void DrawRuns(MockupNode node, double x, double y)
 	{
@@ -526,8 +954,16 @@ internal ref struct MockupRenderer
 		var spacing = texts.LetterSpacing(run);
 		var font = texts.Font(run);
 		var fragments = new List<MockupFragment>();
+		var backgrounds = new List<(MockupNode Run, int Depth, double Left, double Right)>();
 		foreach (var line in texts.Lines(run, width))
 		{
+			fragments.Clear();
+			texts.Fragments(run, line, fragments);
+			if (fragments.Count == 0)
+			{
+				continue;
+			}
+
 			var kept = cuts && line.Width > width + 0.01 ? texts.Kept(run, line.Start, line.Length, width) : -1;
 			var end = kept >= 0 ? line.Start + kept : line.Start + line.Length;
 
@@ -539,12 +975,11 @@ internal ref struct MockupRenderer
 				MockupTextAlign.Right => spare,
 				_ => 0,
 			};
+			DrawRunBackgrounds(run, fragments, backgrounds, end, left, y + line.Top + line.Baseline);
 			_svg.StartElement("text");
 			_svg.WriteAttribute("x", left);
 			_svg.WriteAttribute("y", y + line.Top + line.Baseline);
 			WriteFont(font, style, null);
-			fragments.Clear();
-			texts.Fragments(run, line, fragments);
 			foreach (var fragment in fragments)
 			{
 				var length = Math.Min(fragment.Length, end - fragment.Start);
@@ -577,6 +1012,69 @@ internal ref struct MockupRenderer
 				_svg.EndElement();
 			}
 
+			_svg.EndElement();
+		}
+	}
+
+	/// <summary>
+	/// The background of each run on a line that has one, behind the glyphs of its parts before <paramref name="end"/>: as
+	/// wide as they are, and as tall as the run's font's ascent and descent over and under the line's baseline, as
+	/// Chromium paints an inline box. A run's background is drawn before the runs inside it.
+	/// </summary>
+	private readonly void DrawRunBackgrounds(int run, List<MockupFragment> fragments, List<(MockupNode Run, int Depth, double Left, double Right)> backgrounds, int end, double left, double baseline)
+	{
+		backgrounds.Clear();
+		foreach (var fragment in fragments)
+		{
+			var length = Math.Min(fragment.Length, end - fragment.Start);
+			if (length <= 0)
+			{
+				continue;
+			}
+
+			var right = fragment.X + (length == fragment.Length ? fragment.Width : _texts.Width(run, fragment.Start, fragment.Start + length));
+			var depth = 0;
+			for (var owner = fragment.Segment.Owner; owner is { IsRun: true }; owner = owner.Parent)
+			{
+				depth++;
+			}
+
+			for (var owner = fragment.Segment.Owner; owner is { IsRun: true }; owner = owner.Parent, depth--)
+			{
+				if (owner.Style.Background.A <= 0 && !owner.Style.Background.Current)
+				{
+					continue;
+				}
+
+				var found = false;
+				for (var i = 0; i < backgrounds.Count; i++)
+				{
+					if (ReferenceEquals(backgrounds[i].Run, owner))
+					{
+						backgrounds[i] = backgrounds[i] with { Left = Math.Min(backgrounds[i].Left, fragment.X), Right = Math.Max(backgrounds[i].Right, right) };
+						found = true;
+						break;
+					}
+				}
+
+				if (!found)
+				{
+					var at = backgrounds.Count;
+					while (at > 0 && backgrounds[at - 1].Depth > depth)
+					{
+						at--;
+					}
+
+					backgrounds.Insert(at, (owner, depth, fragment.X, right));
+				}
+			}
+		}
+
+		foreach (var (owner, _, from, to) in backgrounds)
+		{
+			var (ascent, height) = _texts.Glyphs(MockupTexts.FontOf(owner.Style));
+			WriteRect(left + from, baseline - ascent, to - from, height, 0, 0);
+			WriteFill("fill", owner.Style.Resolve(owner.Style.Background));
 			_svg.EndElement();
 		}
 	}
@@ -729,7 +1227,8 @@ internal ref struct MockupRenderer
 	/// What a control, an img or an icon draws inside its box: a field's value or its dimmed placeholder, the mark of a
 	/// check box or a radio that is on, a select's chevron, an img's crossed lines and alt, or the icon.
 	/// </summary>
-	private void DrawPart(MockupNode node, MockupElement element, double x, double y)
+	/// <param name="taken">Whether a walk draws what the control shows, which the part then leaves out.</param>
+	private void DrawPart(MockupNode node, MockupElement element, double x, double y, bool taken = false)
 	{
 		var box = node.Box;
 		var style = node.Style;
@@ -740,7 +1239,7 @@ internal ref struct MockupRenderer
 		switch (element.Tag)
 		{
 			case "input" when element.IsToggle:
-				if (element.Checked)
+				if (element.Checked && !taken)
 				{
 					DrawMark(element.Type == "radio", style.Color, x, y, box.BoxWidth, box.BoxHeight);
 				}
@@ -755,14 +1254,14 @@ internal ref struct MockupRenderer
 					DrawChevron(style.Color, right - (Chevron / 2), y + (box.BoxHeight / 2));
 				}
 
-				if (node.Shown >= 0)
+				if (node.Shown >= 0 && !taken)
 				{
 					var lineTop = top + ((height - _texts.LineHeight(node.Shown)) / 2);
 					DrawLine(node, element, left, lineTop, room);
 				}
 
 				break;
-			case "textarea" when node.Shown >= 0:
+			case "textarea" when node.Shown >= 0 && !taken:
 				var lineHeight = _texts.LineHeight(node.Shown);
 				var lines = _texts.Lines(node.Shown, width);
 				var text = _texts.Text(node.Shown).AsSpan();
@@ -784,7 +1283,56 @@ internal ref struct MockupRenderer
 			case "icon":
 				DrawIcon(element, style, left, top, width, height);
 				break;
+			case "progress":
+				DrawProgress(element, style, x, y, box);
+				break;
 		}
+	}
+
+	/// <summary>
+	/// The filled part of a progress bar: its content box from the left to its value over its max, in the text's colour,
+	/// inside the content box's rounded corners.
+	/// </summary>
+	private void DrawProgress(MockupElement element, MockupStyle style, double x, double y, PwtBox box)
+	{
+		var content = new MockupRoundedBox(x, y, box.BoxWidth, box.BoxHeight, MockupCorners.Of(style, box.BoxWidth, box.BoxHeight))
+			.Inset(box.BorderTop + box.PaddingTop, box.BorderRight + box.PaddingRight, box.BorderBottom + box.PaddingBottom, box.BorderLeft + box.PaddingLeft);
+		var filled = content.Width * element.Filled;
+		if (filled <= 0 || content.Height <= 0)
+		{
+			return;
+		}
+
+		var id = $"{_context.SvgId}-clip-{_clips++}";
+		_svg.StartElement("clipPath");
+		_svg.WriteAttribute("id", id);
+		WriteShape(content);
+		_svg.EndElement();
+		_svg.EndElement();
+		WriteRect(content.X, content.Y, filled, content.Height, 0, 0);
+		WriteFill("fill", style.Color);
+		_svg.WriteAttribute("clip-path", $"url(#{id})");
+		_svg.EndElement();
+	}
+
+	/// <summary>
+	/// A summary's disclosure triangle, half its font size wide and tall, pointing right when its details is closed and
+	/// down when it is open. It ends 0.3 of the font size before the content box and is centred on the first line.
+	/// </summary>
+	private readonly void DrawDisclosure(MockupNode node, double x, double y)
+	{
+		var style = node.Style;
+		var box = node.Box;
+		var size = style.FontSize / 2;
+		var left = x + box.BorderLeft + box.PaddingLeft - (style.FontSize * 0.3) - size;
+		var top = y + box.ContentTop + ((_texts.LineHeight(style) - size) / 2);
+		var d = node.Parent?.Element is { Open: true }
+			? $"M{left} {top} L{left + size} {top} L{left + (size / 2)} {top + size} Z"
+			: $"M{left} {top} L{left + size} {top + (size / 2)} L{left} {top + size} Z";
+		_svg.StartElement("path");
+		_svg.WriteAttribute("d", d);
+		WriteFill("fill", style.Color);
+		_svg.EndElement();
 	}
 
 	/// <summary>A field's one line of text in a box <paramref name="room"/> wide, cut with an ellipsis when it is wider.</summary>
@@ -965,7 +1513,7 @@ internal ref struct MockupRenderer
 	/// <summary>A field's text colour: the style's, at half its opacity for a placeholder.</summary>
 	private static MockupColor TextColor(MockupElement element, MockupStyle style)
 	{
-		if (string.IsNullOrEmpty(element.Value))
+		if (!element.ShowsValue)
 		{
 			return style.Color with { A = style.Color.A * PlaceholderOpacity };
 		}
@@ -1056,4 +1604,33 @@ internal ref struct MockupRenderer
 	}
 
 	private static int Channel(double value) => (int)Math.Round(Math.Clamp(value, 0, 255));
+}
+
+/// <summary>The part of a fieldset's top border its legend breaks: from <see cref="Left"/> to <see cref="Right"/>, down to <see cref="Bottom"/>.</summary>
+internal readonly record struct MockupGap(double Left, double Right, double Bottom);
+
+/// <summary>A clip a box is drawn inside: the padding box of a box with <c>overflow: hidden</c>, inside the clips of that box.</summary>
+internal sealed class MockupClip(MockupRoundedBox shape, MockupClip? next)
+{
+	public MockupRoundedBox Shape { get; } = shape;
+
+	public MockupClip? Next { get; } = next;
+}
+
+/// <summary>
+/// A positioned box a stacking context paints: the box, where its parent's border box is drawn, and the clips it is
+/// drawn inside.
+/// </summary>
+internal sealed class MockupLayer(MockupNode node, double x, double y, MockupClip? clips)
+{
+	public MockupNode Node { get; } = node;
+
+	public double X { get; } = x;
+
+	public double Y { get; } = y;
+
+	public MockupClip? Clips { get; } = clips;
+
+	/// <summary>The box's <c>z-index</c>, with <c>auto</c> as 0.</summary>
+	public int Z => Node.Style.ZIndex ?? 0;
 }

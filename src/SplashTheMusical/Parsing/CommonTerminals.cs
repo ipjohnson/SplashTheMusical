@@ -132,24 +132,24 @@ internal static class CommonTerminals
 	}
 
 	/// <summary><c>CommonValueConverter</c> of a <c>title</c> token: the text after <c>title</c>, as <see cref="LineValue"/>.</summary>
-	public static void TitleValue(ReadOnlySpan<char> token, ref PooledList<char> output) =>
+	public static void TitleValue(ReadOnlySpan<char> token, ref PooledChars output) =>
 		LineValue(token[(token.IndexOf("title") + "title".Length)..], ref output);
 
 	/// <summary><c>CommonValueConverter</c> of an <c>accTitle</c> token: the text after the colon, as <see cref="LineValue"/>.</summary>
-	public static void AccTitleValue(ReadOnlySpan<char> token, ref PooledList<char> output) =>
+	public static void AccTitleValue(ReadOnlySpan<char> token, ref PooledChars output) =>
 		LineValue(token[(token.IndexOf(':') + 1)..], ref output);
 
 	/// <summary>
 	/// <c>CommonValueConverter</c> of a one-line value: trimmed, with each run of two or more spaces and tabs folded to
 	/// one space.
 	/// </summary>
-	private static void LineValue(ReadOnlySpan<char> value, ref PooledList<char> output) => Fold(Trim(value), ref output);
+	private static void LineValue(ReadOnlySpan<char> value, ref PooledChars output) => Fold(Trim(value), ref output);
 
 	/// <summary>
 	/// <c>CommonValueConverter</c> of an <c>accDescr</c> token: a one-line value as <see cref="LineValue"/>, and a
 	/// <c>{ }</c> block with each line trimmed, its runs of spaces and tabs folded and its blank lines dropped.
 	/// </summary>
-	public static void AccDescrValue(ReadOnlySpan<char> token, ref PooledList<char> output)
+	public static void AccDescrValue(ReadOnlySpan<char> token, ref PooledChars output)
 	{
 		var open = token.IndexOf('{');
 		var colon = token.IndexOf(':');
@@ -189,7 +189,7 @@ internal static class CommonTerminals
 	/// langium's <c>convertString</c>: the text between the quotes, with <c>\b</c>, <c>\f</c>, <c>\n</c>, <c>\r</c>,
 	/// <c>\t</c>, <c>\v</c> and <c>\0</c> read as their characters and any other escaped character as itself.
 	/// </summary>
-	public static void StringValue(ReadOnlySpan<char> token, ref PooledList<char> output)
+	public static void StringValue(ReadOnlySpan<char> token, ref PooledChars output)
 	{
 		var inner = token[1..^1];
 		for (var at = 0; at < inner.Length; at++)
@@ -236,7 +236,7 @@ internal static class CommonTerminals
 	}
 
 	/// <summary><c>/[\t ]{2,}/gm</c> replaced by one space.</summary>
-	private static void Fold(ReadOnlySpan<char> text, ref PooledList<char> output)
+	private static void Fold(ReadOnlySpan<char> text, ref PooledChars output)
 	{
 		for (var i = 0; i < text.Length; i++)
 		{

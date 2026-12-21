@@ -46,7 +46,6 @@ public interface IMermaidRenderer
   public MermaidStyles ResolveStyles(string diagramType, RenderOptions? options = null)
   public RenderedSvg Render(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public string RenderSvg(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default)
-  public void RenderSvg(MermaidDocument document, IBufferWriter<byte> utf8Destination, RenderOptions? options = null, CancellationToken cancellationToken = default)
 public interface IMermaidStyleCache
   public MermaidStyles GetOrAdd(MermaidStyleKey key, Func<MermaidStyleKey, MermaidStyles> create)
 public interface IMermaidWriter
@@ -99,6 +98,8 @@ public abstract class MermaidDocument
   public string? AccessibilityTitle { get; set; }
   public string? DisplayMode { get; set; }
   public string? Title { get; set; }
+public sealed class MermaidFormatException : Exception
+  public MermaidFormatException(string message)
 public sealed record MermaidOptions : IEquatable<MermaidOptions>
   public AnimationOptions Animation { get; init; }
   public IDiagramLook? DiagramLook { get; init; }
@@ -115,6 +116,8 @@ public class MermaidParseException : Exception
   public IReadOnlyList<MermaidDiagnostic> Diagnostics { get; }
   public MermaidParseException(IReadOnlyList<MermaidDiagnostic> diagnostics)
   public MermaidParseException(MermaidDiagnostic diagnostic)
+public static class MermaidRendererExtensions
+  public static void RenderSvg(IMermaidRenderer renderer, MermaidDocument document, IBufferWriter<byte> utf8Destination, RenderOptions? options = null, CancellationToken cancellationToken = default)
 public sealed class MermaidResourceLimitException : MermaidParseException
   public MermaidResourceLimitException(string limitName, long observedValue, long limitValue, int line = 0, int column = 0)
   public long LimitValue { get; }
@@ -128,11 +131,10 @@ public sealed class MermaidStyleCache : IMermaidStyleCache
   public int Count { get; }
   public static IMermaidStyleCache None { get; }
   public void Clear()
-public sealed class MermaidStyleKey : IEquatable<MermaidStyleKey>
+public sealed class MermaidStyleKey
   public IThemeProvider Themes { get; }
   public MermaidValue DocumentConfig { get; }
   public MermaidValue? SiteConfig { get; }
-  public bool Equals(MermaidStyleKey? other)
   public bool HasCallConfig { get; }
   public override bool Equals(object? obj)
   public override int GetHashCode()
@@ -174,6 +176,7 @@ public static class Mockup
   public const string DiagnosticId = "STM0001"
   public static IDiagramModule Module { get; }
   public static Mermaid Default { get; }
+  public static string Reference { get; }
 public sealed record ParseOptions : IEquatable<ParseOptions>
   public ParseOptions()
   public ResourceLimits? Limits { get; init; }
@@ -194,6 +197,7 @@ public sealed record RenderOptions : IEquatable<RenderOptions>
   public string? SvgId { get; init; }
 public readonly struct RenderedSvg
   public AnimatedSvg? Animation { get; }
+  public IReadOnlyList<string> States { get; }
   public bool IsAnimated { get; }
   public string Svg { get; }
 public sealed record ResourceLimits : IEquatable<ResourceLimits>
@@ -376,6 +380,7 @@ public enum AnimationProperty : int
   Badge = 9
   Because = 15
   Callout = 13
+  Caret = 24
   Count = 10
   Cut = 16
   Dash = 6
@@ -393,6 +398,7 @@ public enum AnimationProperty : int
   Stroke = 4
   StrokeWidth = 5
   Sweep = 20
+  Text = 23
   Translate = 1
   Travel = 7
   Value = 22
@@ -415,6 +421,9 @@ public enum AnimationStreamRate : int
   Busy = 2
   Steady = 1
   Trickle = 0
+public sealed record AnimationText : AnimationValue, IEquatable<AnimationText>
+  public AnimationText(string Text)
+  public string Text { get; init; }
 public sealed record AnimationToken : IEquatable<AnimationToken>
   public AnimationRole? Role { get; init; }
   public AnimationToken(string Text, AnimationRole? Role)
@@ -1227,6 +1236,8 @@ public class DiagramLayout
   public double? Height { get; }
 public abstract class DiagramModule<TDocument, TLayout> : DiagramModuleBase
   protected DiagramModule()
+  protected abstract TDocument? AsDocument(MermaidDocument document)
+  protected abstract TLayout? AsLayout(DiagramLayout layout)
   public abstract TDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public abstract TLayout Layout(TDocument document, DiagramRenderContext context)
   public abstract void Render(TDocument document, TLayout layout, SvgWriter svg, DiagramRenderContext context)
@@ -1409,6 +1420,8 @@ public enum AgentflowLabelType : int
   Text = 0
 public sealed class AgentflowLayout : DiagramLayout
 public sealed class AgentflowModule : DiagramModule<AgentflowDocument, AgentflowLayout>
+  protected override AgentflowDocument? AsDocument(MermaidDocument document)
+  protected override AgentflowLayout? AsLayout(DiagramLayout layout)
   public AgentflowModule()
   public override AgentflowDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override AgentflowLayout Layout(AgentflowDocument document, DiagramRenderContext context)
@@ -1489,6 +1502,8 @@ public sealed class ArchitectureJunction
   public string? Parent { get; set; }
 public sealed class ArchitectureLayout : DiagramLayout
 public sealed class ArchitectureModule : DiagramModule<ArchitectureDocument, ArchitectureLayout>
+  protected override ArchitectureDocument? AsDocument(MermaidDocument document)
+  protected override ArchitectureLayout? AsLayout(DiagramLayout layout)
   public ArchitectureModule()
   public override ArchitectureDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override ArchitectureLayout Layout(ArchitectureDocument document, DiagramRenderContext context)
@@ -1548,6 +1563,8 @@ public sealed class BlockLink
   public BlockStroke Stroke { get; set; }
   public string? Label { get; set; }
 public sealed class BlockModule : DiagramModule<BlockDocument, BlockLayout>
+  protected override BlockDocument? AsDocument(MermaidDocument document)
+  protected override BlockLayout? AsLayout(DiagramLayout layout)
   public BlockModule()
   public override BlockDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override BlockLayout Layout(BlockDocument document, DiagramRenderContext context)
@@ -1656,6 +1673,8 @@ public enum C4ElementKind : int
   SystemQueueExt = 7
 public sealed class C4Layout : DiagramLayout
 public sealed class C4Module : DiagramModule<C4Document, C4Layout>
+  protected override C4Document? AsDocument(MermaidDocument document)
+  protected override C4Layout? AsLayout(DiagramLayout layout)
   public C4Module()
   public override C4Document? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override C4Layout Layout(C4Document document, DiagramRenderContext context)
@@ -1736,6 +1755,8 @@ public sealed class ClassMemberStatement : ClassStatement
   public string ClassName { get; }
   public string? Member { get; set; }
 public sealed class ClassModule : DiagramModule<ClassDocument, ClassLayout>
+  protected override ClassDocument? AsDocument(MermaidDocument document)
+  protected override ClassLayout? AsLayout(DiagramLayout layout)
   public ClassModule()
   public override ClassDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override ClassLayout Layout(ClassDocument document, DiagramRenderContext context)
@@ -1804,6 +1825,8 @@ public sealed class CynefinDomainBlock
   public required CynefinDomain Domain { get; set; }
 public sealed class CynefinLayout : DiagramLayout
 public sealed class CynefinModule : DiagramModule<CynefinDocument, CynefinLayout>
+  protected override CynefinDocument? AsDocument(MermaidDocument document)
+  protected override CynefinLayout? AsLayout(DiagramLayout layout)
   public CynefinModule()
   public override CynefinDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override CynefinLayout Layout(CynefinDocument document, DiagramRenderContext context)
@@ -1865,6 +1888,8 @@ public sealed class ErEntity : ErStatement
   public string? Alias { get; set; }
 public sealed class ErLayout : DiagramLayout
 public sealed class ErModule : DiagramModule<ErDocument, ErLayout>
+  protected override ErDocument? AsDocument(MermaidDocument document)
+  protected override ErLayout? AsLayout(DiagramLayout layout)
   public ErModule()
   public override ErDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override ErLayout Layout(ErDocument document, DiagramRenderContext context)
@@ -1958,6 +1983,8 @@ public sealed class EventModelingGwtStatement
   public required string Entity { get; set; }
 public sealed class EventModelingLayout : DiagramLayout
 public sealed class EventModelingModule : DiagramModule<EventModelingDocument, EventModelingLayout>
+  protected override EventModelingDocument? AsDocument(MermaidDocument document)
+  protected override EventModelingLayout? AsLayout(DiagramLayout layout)
   public EventModelingModule()
   public override EventModelingDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override EventModelingLayout Layout(EventModelingDocument document, DiagramRenderContext context)
@@ -2037,6 +2064,8 @@ public enum FlowchartLabelType : int
   Text = 0
 public sealed class FlowchartLayout : DiagramLayout
 public sealed class FlowchartModule : DiagramModule<FlowchartDocument, FlowchartLayout>
+  protected override FlowchartDocument? AsDocument(MermaidDocument document)
+  protected override FlowchartLayout? AsLayout(DiagramLayout layout)
   public FlowchartModule(string diagramType = "flowchart-v2")
   public const string FlowchartElk = "flowchart-elk"
   public const string FlowchartV2 = "flowchart-v2"
@@ -2114,6 +2143,8 @@ public sealed class GanttDocument : MermaidDocument
   public string? TodayMarker { get; set; }
 public sealed class GanttLayout : DiagramLayout
 public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
+  protected override GanttDocument? AsDocument(MermaidDocument document)
+  protected override GanttLayout? AsLayout(DiagramLayout layout)
   public GanttModule()
   public override GanttDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override GanttLayout Layout(GanttDocument document, DiagramRenderContext context)
@@ -2180,6 +2211,8 @@ public sealed class GitMerge : GitStatement
   public string Branch { get; }
   public string? Id { get; set; }
 public sealed class GitModule : DiagramModule<GitDocument, GitLayout>
+  protected override GitDocument? AsDocument(MermaidDocument document)
+  protected override GitLayout? AsLayout(DiagramLayout layout)
   public GitModule()
   public override GitDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override GitLayout Layout(GitDocument document, DiagramRenderContext context)
@@ -2203,6 +2236,8 @@ public sealed class InfoLayout : DiagramLayout
   public double Y { get; }
   public string Text { get; }
 public sealed class InfoModule : DiagramModule<InfoDocument, InfoLayout>
+  protected override InfoDocument? AsDocument(MermaidDocument document)
+  protected override InfoLayout? AsLayout(DiagramLayout layout)
   public InfoModule()
   public override InfoDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override InfoLayout Layout(InfoDocument document, DiagramRenderContext context)
@@ -2224,6 +2259,8 @@ public sealed class IshikawaDocument : MermaidDocument
   public override string DiagramType { get; }
 public sealed class IshikawaLayout : DiagramLayout
 public sealed class IshikawaModule : DiagramModule<IshikawaDocument, IshikawaLayout>
+  protected override IshikawaDocument? AsDocument(MermaidDocument document)
+  protected override IshikawaLayout? AsLayout(DiagramLayout layout)
   public IshikawaModule()
   public override IshikawaDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override IshikawaLayout Layout(IshikawaDocument document, DiagramRenderContext context)
@@ -2249,6 +2286,8 @@ public sealed class JourneyDocument : MermaidDocument
   public string? DiagramTitle { get; set; }
 public sealed class JourneyLayout : DiagramLayout
 public sealed class JourneyModule : DiagramModule<JourneyDocument, JourneyLayout>
+  protected override JourneyDocument? AsDocument(MermaidDocument document)
+  protected override JourneyLayout? AsLayout(DiagramLayout layout)
   public JourneyModule()
   public override JourneyDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override JourneyLayout Layout(JourneyDocument document, DiagramRenderContext context)
@@ -2286,6 +2325,8 @@ public sealed class KanbanMetadata
   public string? Priority { get; init; }
   public string? Ticket { get; init; }
 public sealed class KanbanModule : DiagramModule<KanbanDocument, KanbanLayout>
+  protected override KanbanDocument? AsDocument(MermaidDocument document)
+  protected override KanbanLayout? AsLayout(DiagramLayout layout)
   public KanbanModule()
   public override KanbanDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override KanbanLayout Layout(KanbanDocument document, DiagramRenderContext context)
@@ -2323,6 +2364,8 @@ public sealed class MindmapDocument : MermaidDocument
   public override string DiagramType { get; }
 public sealed class MindmapLayout : DiagramLayout
 public sealed class MindmapModule : DiagramModule<MindmapDocument, MindmapLayout>
+  protected override MindmapDocument? AsDocument(MermaidDocument document)
+  protected override MindmapLayout? AsLayout(DiagramLayout layout)
   public MindmapModule()
   public override MindmapDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override MindmapLayout Layout(MindmapDocument document, DiagramRenderContext context)
@@ -2368,6 +2411,8 @@ public sealed class PacketDocument : MermaidDocument
   public string? DiagramTitle { get; set; }
 public sealed class PacketLayout : DiagramLayout
 public sealed class PacketModule : DiagramModule<PacketDocument, PacketLayout>
+  protected override PacketDocument? AsDocument(MermaidDocument document)
+  protected override PacketLayout? AsLayout(DiagramLayout layout)
   public PacketModule()
   public override PacketDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override PacketLayout Layout(PacketDocument document, DiagramRenderContext context)
@@ -2390,6 +2435,8 @@ public sealed class PieDocument : MermaidDocument
   public string? DiagramTitle { get; set; }
 public sealed class PieLayout : DiagramLayout
 public sealed class PieModule : DiagramModule<PieDocument, PieLayout>
+  protected override PieDocument? AsDocument(MermaidDocument document)
+  protected override PieLayout? AsLayout(DiagramLayout layout)
   public PieModule()
   public override PieDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override PieLayout Layout(PieDocument document, DiagramRenderContext context)
@@ -2435,6 +2482,8 @@ public sealed class QuadrantLabel : QuadrantStatement
   public string Text { get; }
 public sealed class QuadrantLayout : DiagramLayout
 public sealed class QuadrantModule : DiagramModule<QuadrantDocument, QuadrantLayout>
+  protected override QuadrantDocument? AsDocument(MermaidDocument document)
+  protected override QuadrantLayout? AsLayout(DiagramLayout layout)
   public QuadrantModule()
   public override QuadrantDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override QuadrantLayout Layout(QuadrantDocument document, DiagramRenderContext context)
@@ -2489,6 +2538,8 @@ public enum RadarGraticule : int
   Polygon = 1
 public sealed class RadarLayout : DiagramLayout
 public sealed class RadarModule : DiagramModule<RadarDocument, RadarLayout>
+  protected override RadarDocument? AsDocument(MermaidDocument document)
+  protected override RadarLayout? AsLayout(DiagramLayout layout)
   public RadarModule()
   public override RadarDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override RadarLayout Layout(RadarDocument document, DiagramRenderContext context)
@@ -2534,6 +2585,8 @@ public sealed class RailroadLookahead : RailroadExpression
   public bool Negative { get; set; }
   public required RailroadExpression Element { get; set; }
 public sealed class RailroadModule : DiagramModule<RailroadDocument, RailroadLayout>
+  protected override RailroadDocument? AsDocument(MermaidDocument document)
+  protected override RailroadLayout? AsLayout(DiagramLayout layout)
   public RailroadModule(RailroadNotation notation = 0)
   public override RailroadDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override RailroadLayout Layout(RailroadDocument document, DiagramRenderContext context)
@@ -2618,6 +2671,8 @@ public enum RequirementKind : int
   Requirement = 0
 public sealed class RequirementLayout : DiagramLayout
 public sealed class RequirementModule : DiagramModule<RequirementDocument, RequirementLayout>
+  protected override RequirementDocument? AsDocument(MermaidDocument document)
+  protected override RequirementLayout? AsLayout(DiagramLayout layout)
   public RequirementModule()
   public override RequirementDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override RequirementLayout Layout(RequirementDocument document, DiagramRenderContext context)
@@ -2671,6 +2726,8 @@ public readonly record struct SankeyLink : IEquatable<SankeyLink>
   public string Source { get; init; }
   public string Target { get; init; }
 public sealed class SankeyModule : DiagramModule<SankeyDocument, SankeyLayout>
+  protected override SankeyDocument? AsDocument(MermaidDocument document)
+  protected override SankeyLayout? AsLayout(DiagramLayout layout)
   public SankeyModule()
   public override SankeyDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override SankeyLayout Layout(SankeyDocument document, DiagramRenderContext context)
@@ -2787,6 +2844,8 @@ public enum SequenceMessageModifier : int
   Deactivate = 2
   None = 0
 public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLayout>
+  protected override SequenceDocument? AsDocument(MermaidDocument document)
+  protected override SequenceLayout? AsLayout(DiagramLayout layout)
   public SequenceModule()
   public override SequenceDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override SequenceLayout Layout(SequenceDocument document, DiagramRenderContext context)
@@ -2881,6 +2940,8 @@ public enum StateKind : int
   Join = 2
 public sealed class StateLayout : DiagramLayout
 public sealed class StateModule : DiagramModule<StateDocument, StateLayout>
+  protected override StateDocument? AsDocument(MermaidDocument document)
+  protected override StateLayout? AsLayout(DiagramLayout layout)
   public StateModule()
   public override StateDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override StateLayout Layout(StateDocument document, DiagramRenderContext context)
@@ -2935,6 +2996,8 @@ public sealed class TimelineDocument : MermaidDocument
   public string? DiagramTitle { get; set; }
 public sealed class TimelineLayout : DiagramLayout
 public sealed class TimelineModule : DiagramModule<TimelineDocument, TimelineLayout>
+  protected override TimelineDocument? AsDocument(MermaidDocument document)
+  protected override TimelineLayout? AsLayout(DiagramLayout layout)
   public TimelineModule()
   public override TimelineDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override TimelineLayout Layout(TimelineDocument document, DiagramRenderContext context)
@@ -2966,6 +3029,8 @@ public sealed class TreeViewDocument : MermaidDocument
   public string? DiagramTitle { get; set; }
 public sealed class TreeViewLayout : DiagramLayout
 public sealed class TreeViewModule : DiagramModule<TreeViewDocument, TreeViewLayout>
+  protected override TreeViewDocument? AsDocument(MermaidDocument document)
+  protected override TreeViewLayout? AsLayout(DiagramLayout layout)
   public TreeViewModule()
   public override TreeViewDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override TreeViewLayout Layout(TreeViewDocument document, DiagramRenderContext context)
@@ -3005,6 +3070,8 @@ public sealed class TreemapDocument : MermaidDocument
   public string? DiagramTitle { get; set; }
 public sealed class TreemapLayout : DiagramLayout
 public sealed class TreemapModule : DiagramModule<TreemapDocument, TreemapLayout>
+  protected override TreemapDocument? AsDocument(MermaidDocument document)
+  protected override TreemapLayout? AsLayout(DiagramLayout layout)
   public TreemapModule()
   public override TreemapDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override TreemapLayout Layout(TreemapDocument document, DiagramRenderContext context)
@@ -3076,6 +3143,8 @@ public sealed class UsecaseMetadataStatement : UsecaseStatement
   public UsecaseText? Name { get; set; }
   public string? Id { get; set; }
 public sealed class UsecaseModule : DiagramModule<UsecaseDocument, UsecaseLayout>
+  protected override UsecaseDocument? AsDocument(MermaidDocument document)
+  protected override UsecaseLayout? AsLayout(DiagramLayout layout)
   public UsecaseModule()
   public override UsecaseDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override UsecaseLayout Layout(UsecaseDocument document, DiagramRenderContext context)
@@ -3145,6 +3214,8 @@ public sealed class VennDocument : MermaidDocument
   public string? DiagramTitle { get; set; }
 public sealed class VennLayout : DiagramLayout
 public sealed class VennModule : DiagramModule<VennDocument, VennLayout>
+  protected override VennDocument? AsDocument(MermaidDocument document)
+  protected override VennLayout? AsLayout(DiagramLayout layout)
   public VennModule()
   public override VennDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override VennLayout Layout(VennDocument document, DiagramRenderContext context)
@@ -3248,6 +3319,8 @@ public sealed class WardleyLink
   public string? ArrowLabel { get; set; }
   public string? Label { get; set; }
 public sealed class WardleyModule : DiagramModule<WardleyDocument, WardleyLayout>
+  protected override WardleyDocument? AsDocument(MermaidDocument document)
+  protected override WardleyLayout? AsLayout(DiagramLayout layout)
   public WardleyModule()
   public override WardleyDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override WardleyLayout Layout(WardleyDocument document, DiagramRenderContext context)
@@ -3320,6 +3393,8 @@ public sealed class XyChartDocument : MermaidDocument
   public string? DiagramTitle { get; set; }
 public sealed class XyChartLayout : DiagramLayout
 public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout>
+  protected override XyChartDocument? AsDocument(MermaidDocument document)
+  protected override XyChartLayout? AsLayout(DiagramLayout layout)
   public XyChartModule()
   public override XyChartDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override XyChartLayout Layout(XyChartDocument document, DiagramRenderContext context)
@@ -3424,6 +3499,8 @@ public sealed class ZenUmlMessage : ZenUmlStatement
   public string? To { get; init; }
   public string? ToEmoji { get; init; }
 public sealed class ZenUmlModule : DiagramModule<ZenUmlDocument, ZenUmlLayout>
+  protected override ZenUmlDocument? AsDocument(MermaidDocument document)
+  protected override ZenUmlLayout? AsLayout(DiagramLayout layout)
   public ZenUmlModule()
   public override ZenUmlDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
   public override ZenUmlLayout Layout(ZenUmlDocument document, DiagramRenderContext context)

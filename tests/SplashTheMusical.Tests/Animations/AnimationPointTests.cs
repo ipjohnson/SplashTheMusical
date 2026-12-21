@@ -118,17 +118,27 @@ public class AnimationPointTests
 
 		animation.Problems.Should().BeEmpty($"{string.Join('\n', animation.Problems)}");
 		Steps(animation, "0-4 Dogs");
-		animation.Tracks.Select(t => (t.Target, t.Property)).Should().Equal([("slice:1", AnimationProperty.Role), ("slice:1", AnimationProperty.Translate)]);
-		animation.Tracks[0].Keyframes.Single().Value.Should().Be(new AnimationRoleValue(AnimationRole.Info));
+		animation.Tracks.Select(t => (t.Target, t.Property)).Should().Equal([("slice:1", AnimationProperty.Translate)]);
 	}
 
 	[VerifyTest]
-	public void OnAPieAsReplacesThePicksRoleAndOnlyReplacesThePick()
+	public void OnAPieAsDoesNotApplyBecauseTheSliceIsPulledOutAndOnlyReplacesThePick()
 	{
 		var role = Animate("preset: point\nas: ok", Pets);
-		role.Problems.Should().BeEmpty($"{string.Join('\n', role.Problems)}");
-		role.Tracks.Select(t => t.Target).Distinct().Should().Equal(["slice:1"]);
-		role.Tracks[0].Keyframes.Single().Value.Should().Be(new AnimationRoleValue(AnimationRole.Ok));
+		var problem = role.Problems.Single();
+		problem.Code.Should().Be(AnimationProblemCode.OptionNotApplicable);
+		problem.Message.Should().Be("a pie's slice is pulled out rather than ringed, so 'as' shows nothing on it: remove as");
+		role.Tracks.Select(t => (t.Target, t.Property)).Should().Equal([("slice:1", AnimationProperty.Translate)]);
+
+		var highlight = Animate("highlights:\n  - node: Rats\n    as: fail", Pets);
+		var own = highlight.Problems.Single();
+		own.Code.Should().Be(AnimationProblemCode.PropertyNotApplicable);
+		own.Message.Should().Be("a pie's slice is pulled out rather than ringed, so 'as' shows nothing on it: remove as");
+		highlight.Tracks.Select(t => (t.Target, t.Property)).Should().Equal([("slice:3", AnimationProperty.Translate)]);
+
+		var marked = Animate("steps:\n  - mark: { Rats: fail }", Pets);
+		marked.Problems.Should().BeEmpty($"{string.Join('\n', marked.Problems)}");
+		marked.Tracks.Select(t => (t.Target, t.Property)).Should().Equal([("slice:3", AnimationProperty.Translate)]);
 
 		var named = Animate("preset: point\nonly: Rats", Pets);
 		named.Problems.Should().BeEmpty($"{string.Join('\n', named.Problems)}");

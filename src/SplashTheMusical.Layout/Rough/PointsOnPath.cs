@@ -22,12 +22,12 @@ internal static class PointsOnPath
 			switch (key)
 			{
 				case 'M':
-					AppendPendingPoints();
+					currentPoints = AppendPendingPoints(sets, currentPoints, pendingCurve, tolerance);
 					start = new(data[0], data[1]);
 					currentPoints.Add(start);
 					break;
 				case 'L':
-					AppendPendingCurve();
+					AppendPendingCurve(currentPoints, pendingCurve, tolerance);
 					currentPoints.Add(new(data[0], data[1]));
 					break;
 				case 'C':
@@ -41,13 +41,13 @@ internal static class PointsOnPath
 					pendingCurve.Add(new(data[4], data[5]));
 					break;
 				case 'Z':
-					AppendPendingCurve();
+					AppendPendingCurve(currentPoints, pendingCurve, tolerance);
 					currentPoints.Add(start);
 					break;
 			}
 		}
 
-		AppendPendingPoints();
+		AppendPendingPoints(sets, currentPoints, pendingCurve, tolerance);
 		if (distance == 0 || double.IsNaN(distance))
 		{
 			return sets;
@@ -64,25 +64,28 @@ internal static class PointsOnPath
 		}
 
 		return output;
+	}
 
-		void AppendPendingCurve()
+	private static void AppendPendingCurve(List<RoughPoint> currentPoints, List<RoughPoint> pendingCurve, double tolerance)
+	{
+		if (pendingCurve.Count >= 4)
 		{
-			if (pendingCurve.Count >= 4)
-			{
-				currentPoints.AddRange(PointsOnCurve.PointsOnBezierCurves(pendingCurve, tolerance));
-			}
-
-			pendingCurve.Clear();
+			currentPoints.AddRange(PointsOnCurve.PointsOnBezierCurves(pendingCurve, tolerance));
 		}
 
-		void AppendPendingPoints()
+		pendingCurve.Clear();
+	}
+
+	/// <summary>Adds the subpath to <paramref name="sets"/> when it has points, and returns the list for the next one.</summary>
+	private static List<RoughPoint> AppendPendingPoints(List<List<RoughPoint>> sets, List<RoughPoint> currentPoints, List<RoughPoint> pendingCurve, double tolerance)
+	{
+		AppendPendingCurve(currentPoints, pendingCurve, tolerance);
+		if (currentPoints.Count == 0)
 		{
-			AppendPendingCurve();
-			if (currentPoints.Count > 0)
-			{
-				sets.Add(currentPoints);
-				currentPoints = [];
-			}
+			return currentPoints;
 		}
+
+		sets.Add(currentPoints);
+		return [];
 	}
 }

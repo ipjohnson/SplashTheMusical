@@ -123,8 +123,11 @@ internal sealed class MockupStyle
 	/// <summary>The offsets <c>top</c>, <c>right</c>, <c>bottom</c> and <c>left</c>, each <c>auto</c> until a rule sets it.</summary>
 	public MockupLength[] Offsets { get; } = new MockupLength[4];
 
-	/// <summary>The <c>z-index</c>, with <c>auto</c> as 0: a positioned box is painted over the boxes that are not, in this order.</summary>
-	public int ZIndex { get; set; }
+	/// <summary>
+	/// The <c>z-index</c>, or <c>null</c> for <c>auto</c>. A positioned box with one roots a stacking context, and its
+	/// stacking context paints it in this order, with <c>auto</c> as 0.
+	/// </summary>
+	public int? ZIndex { get; set; }
 
 	public double[] Padding { get; } = new double[4];
 

@@ -1,3 +1,4 @@
+using InauguralSwim;
 using SplashTheMusical.Animations;
 using SplashTheMusical.Looks;
 using SplashTheMusical.Rendering;
@@ -319,7 +320,7 @@ internal static class FlowchartEffects
 		// Each layer grows the outline by a stroke of its own colour. The layers overlap most under the shape, so the
 		// opacity falls off towards the outer edge.
 		var layers = blur <= 0 ? 1 : Math.Clamp((int)Math.Round(blur / 2), 3, 6);
-		var each = 1 - Math.Pow(1 - opacity, 1.0 / layers);
+		var each = 1 - JsMath.Pow(1 - opacity, 1.0 / layers);
 		svg.BeginEffect(apart);
 		svg.StartElement("g");
 		svg.WriteAttribute("class", className);

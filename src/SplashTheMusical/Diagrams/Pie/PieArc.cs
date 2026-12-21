@@ -1,6 +1,7 @@
 // Upstream: d3-shape 3.2.1 src/arc.js, src/pie.js
 // Upstream: d3-path 3.1.1 src/path.js
 using System.Text;
+using InauguralSwim;
 using SplashTheMusical.Layout.Paths;
 
 namespace SplashTheMusical.Diagrams.Pie;
@@ -135,7 +136,7 @@ internal static class PieArc
 			maxY = Math.Max(maxY, y);
 		}
 
-		void AddAt(double radius, double angle) => Add(radius * Math.Sin(angle), -radius * Math.Cos(angle));
+		void AddAt(double radius, double angle) => Add(radius * JsMath.Sin(angle), -radius * JsMath.Cos(angle));
 
 		AddAt(r1, start);
 		AddAt(r1, end);

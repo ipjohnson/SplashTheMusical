@@ -35,6 +35,10 @@ public sealed class GitModule : DiagramModule<GitDocument, GitLayout>
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("gitGraph", StringComparison.Ordinal);
 
+	protected override GitDocument? AsDocument(MermaidDocument document) => document as GitDocument;
+
+	protected override GitLayout? AsLayout(DiagramLayout layout) => layout as GitLayout;
+
 	public override GitDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

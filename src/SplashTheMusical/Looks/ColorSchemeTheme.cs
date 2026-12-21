@@ -18,7 +18,7 @@ internal sealed class ColorSchemeTheme(string themeName, SchemePalette palette) 
 	}
 
 	/// <inheritdoc/>
-	/// <exception cref="FormatException">A colour of <paramref name="overrides"/> the theme reads is not a colour.</exception>
+	/// <exception cref="MermaidFormatException">A colour of <paramref name="overrides"/> the theme reads is not a colour.</exception>
 	public MermaidValue GetThemeVariables(string name, MermaidValue? overrides)
 	{
 		if (!HasTheme(name))

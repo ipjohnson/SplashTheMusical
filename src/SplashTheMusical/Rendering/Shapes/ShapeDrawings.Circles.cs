@@ -1,3 +1,5 @@
+using InauguralSwim;
+
 namespace SplashTheMusical.Rendering.Shapes;
 
 // Upstream: packages/mermaid/src/rendering-util/rendering-elements/shapes/{circle,doubleCircle,filledCircle,stateStart,
@@ -100,8 +102,8 @@ internal static partial class ShapeDrawings
 	{
 		var radius = Math.Max(30, node.Width ?? 0);
 		var half = radius * 2 / 2;
-		var x45 = Math.Cos(Math.PI / 4);
-		var y45 = Math.Sin(Math.PI / 4);
+		var x45 = JsMath.Cos(Math.PI / 4);
+		var y45 = JsMath.Sin(Math.PI / 4);
 		var lines = $"M {N(-half * x45)},{N(half * y45)} L {N(half * x45)},{N(-half * y45)}"
 			+ $"\n                   M {N(half * x45)},{N(half * y45)} L {N(-half * x45)},{N(-half * y45)}";
 		var group = Group("outer-path", Circle(0, 0, radius, rough: true), RoughPath(lines));

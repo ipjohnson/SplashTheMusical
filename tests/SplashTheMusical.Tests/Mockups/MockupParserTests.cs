@@ -91,6 +91,8 @@ public class MockupParserTests
 	[Row("figure")]
 	[Row("figcaption")]
 	[Row("form")]
+	[Row("fieldset")]
+	[Row("dialog")]
 	public void ASemanticTagIsABox(string tag)
 	{
 		// A list holds items and no text, and an item is a box as div is. A heading's list is the runs of its text.
@@ -104,6 +106,51 @@ public class MockupParserTests
 		var (text, parent) = list ? (document.Body[0].Children[0], document.Body[1].Children[0]) : (document.Body[0], document.Body[1]);
 		text.Text.Should().Be("Text");
 		(heading ? NotNull(parent.Runs).Count : parent.Children.Count).Should().Be(1);
+	}
+
+	[VerifyTest]
+	public void ReadsTheWidgetTagsWithTheirAttributes()
+	{
+		var document = Parse("""
+			mockup
+			body:
+			  - fieldset:
+			      - legend: Account
+			      - select:
+			          - option: Free
+			          - option: { text: Team, selected: true }
+			  - table:
+			      - caption: Plans
+			      - tr:
+			          - td: x
+			  - progress: { value: 7, max: 10 }
+			  - progress:
+			  - details:
+			      open: true
+			      children:
+			        - summary: Advanced
+			        - p: More
+			  - dialog: { open: true, text: Saved }
+			  - dialog: { open: false, text: Closed }
+			""");
+
+		var select = document.Body[0].Children[1];
+		select.Children.Select(o => (o.Tag, o.Text, o.Selected)).Should().Equal([("option", "Free", false), ("option", "Team", true)]);
+		MockupRenderer.ShownText(select).Should().Be("Team");
+		document.Body[1].Children[0].Text.Should().Be("Plans");
+		(document.Body[2].Value, document.Body[2].Max, document.Body[2].Filled).Should().Be(("7", "10", 0.7));
+		document.Body[3].Filled.Should().Be(0);
+		(document.Body[4].Open, document.Body[4].Children.Count).Should().Be((true, 2));
+		(document.Body[5].Open, document.Body[6].Open).Should().Be((true, false));
+	}
+
+	[VerifyTest]
+	public void ASelectWithoutASelectedOptionShowsItsFirstAndABarIsFilledUpToItsMax()
+	{
+		var document = Parse("mockup\nbody:\n  - select:\n      - option: Monthly\n      - option: Yearly\n  - progress: { value: 2 }\n  - progress: { value: 0.25 }\n");
+
+		MockupRenderer.ShownText(document.Body[0]).Should().Be("Monthly");
+		(document.Body[1].Filled, document.Body[2].Filled).Should().Be((1, 0.25));
 	}
 
 	[VerifyTest]
@@ -200,8 +247,8 @@ public class MockupParserTests
 	}
 
 	[VerifyTest]
-	[Row("mockup\nbody:\n  - detials: x\n", 3, 5, "UnknownTag", "'detials' is not a tag. The tags are div, p, h1, h2, h3, h4, h5, h6, header, nav, main, section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, button, input, select, textarea, img, icon, hr, table, tr, th, td, b, i, u, s, mark, kbd, code, blockquote, figure, figcaption, form, thead, tbody and tfoot.")]
-	[Row("mockup\nbody:\n  - p: x\nfoo: 1\n", 4, 1, "UnknownKey", "'foo' is not a key of a mockup. The keys are body, style, preset, canvas, states, data, components and use.")]
+	[Row("mockup\nbody:\n  - detials: x\n", 3, 5, "UnknownTag", "'detials' is not a tag. The tags are div, p, h1, h2, h3, h4, h5, h6, header, nav, main, section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, button, input, select, textarea, img, icon, hr, table, tr, th, td, b, i, u, s, mark, kbd, code, blockquote, figure, figcaption, form, thead, tbody, tfoot, fieldset, legend, option, caption, progress, details, summary and dialog.")]
+	[Row("mockup\nbody:\n  - p: x\nfoo: 1\n", 4, 1, "UnknownKey", "'foo' is not a key of a mockup. The keys are body, style, preset, canvas, states and data.")]
 	[Row("mockup\nbody:\n  - p: { bold: yes }\n", 3, 10, "UnknownAttribute", null)]
 	[Row("mockup\nbody:\n  - p#a: x\n  - p#a: y\n", 4, 6, "DuplicateId", "The id 'a' is used twice. An id names one element, so use a class for several.")]
 	[Row("mockup\nbody:\n  - div.a#b: x\n", 3, 10, "InvalidElement", null)]
@@ -209,7 +256,7 @@ public class MockupParserTests
 	[Row("mockup\nbody:\n  - td: x\n", 3, 5, "InvalidElement", "A 'td' is a cell of a row, and its parent is the canvas. Put it under a row, such as '- tr:' with '- td: Plan' under it.")]
 	[Row("mockup\nbody:\n  - table:\n      - th: x\n", 4, 9, "InvalidElement", "A 'th' is a cell of a row, and its parent is 'table'. Put it under a row, such as '- tr:' with '- th: Plan' under it.")]
 	[Row("mockup\nbody:\n  - div:\n      - tr:\n", 4, 9, "InvalidElement", "A 'tr' is a row of a table, and its parent is 'div'. Put it under a table, such as '- table:' with '- tr:' under it.")]
-	[Row("mockup\nbody:\n  - table:\n      - div: x\n", 4, 9, "InvalidElement", "A table holds only 'tr' rows and the groups 'thead', 'tbody' and 'tfoot', and 'div' is not one. Put it in a cell, such as '- tr:' with '- td:' under it and the 'div' under that.")]
+	[Row("mockup\nbody:\n  - table:\n      - div: x\n", 4, 9, "InvalidElement", "A table holds only a 'caption', 'tr' rows and the groups 'thead', 'tbody' and 'tfoot', and 'div' is not one. Put it in a cell, such as '- tr:' with '- td:' under it and the 'div' under that.")]
 	[Row("mockup\nbody:\n  - table:\n      - tr:\n          - p: x\n", 5, 13, "InvalidElement", "A row holds only 'th' and 'td' cells, and 'p' is not one. Put it in a cell, such as '- td:' with the 'p' under it.")]
 	[Row("mockup\nbody:\n  - table: Plans\n", 3, 5, "InvalidElement", "A 'table' holds no text. Put the text in a cell, such as '- td: Plans'.")]
 	[Row("mockup\nbody:\n  - thead:\n      - tr:\n          - th: x\n", 3, 5, "InvalidElement", "A 'thead' groups the rows of a table, and its parent is the canvas. Put it under a table, such as '- table:' with '- thead:' under it.")]
@@ -224,8 +271,8 @@ public class MockupParserTests
 	[Row("mockup\nstyle: |\n  table { border-collapse: collapse }\nbody:\n  - p: x\n", 3, 11, "UnknownProperty", "'border-collapse' is not supported. A cell's borders are drawn as written with no space between cells, so a ruled table is a bottom border on each cell, such as 'td { border-bottom: 1px solid #ccc }'.")]
 	[Row("mockup\nbody:\n  - input: Name\n", 3, 12, "InvalidElement", "'input' holds no text and no children. It shows its value or its placeholder, such as '- input: { placeholder: Name }'.")]
 	[Row("mockup\nbody:\n  - img:\n      - p: x\n", 4, 7, "InvalidElement", "'img' holds no text and no children. It shows its alt, such as '- img: { alt: Logo }'.")]
-	[Row("mockup\nbody:\n  - select: { text: x }\n", 3, 15, "InvalidElement", "'select' holds no text and no children. It shows its value or its placeholder, such as '- select: { placeholder: Name }'.")]
-	[Row("mockup\nbody:\n  - p: { value: x }\n", 3, 10, "InvalidElement", "'value' is an attribute of input, select and textarea, and not of 'p'.")]
+	[Row("mockup\nbody:\n  - select: { text: x }\n", 3, 15, "InvalidElement", "'select' holds no text. It shows its value, such as '- select: { value: Monthly }', or its options, such as '- select:' with '- option: Monthly' under it.")]
+	[Row("mockup\nbody:\n  - p: { value: x }\n", 3, 10, "InvalidElement", "'value' is an attribute of input, select, textarea and progress, and not of 'p'.")]
 	[Row("mockup\nbody:\n  - select: { type: radio }\n", 3, 15, "InvalidElement", "'type' is an attribute of input, and not of 'select'.")]
 	[Row("mockup\nbody:\n  - img: { name: x }\n", 3, 12, "InvalidElement", "'name' is an attribute of icon, and not of 'img'.")]
 	[Row("mockup\nbody:\n  - icon: { alt: x }\n", 3, 13, "InvalidElement", "'alt' is an attribute of img, and not of 'icon'.")]
@@ -274,6 +321,27 @@ public class MockupParserTests
 	[Row("mockup\nbody:\n  - p: \"Hi\" she said\n", 3, 8, "Yaml", "The text '\"Hi\" she said' starts with a quote, which YAML reads as the start of a quoted text, so it needs quotes. Write '\"Hi\" she said'.")]
 	[Row("mockup\nbody:\n  - p: { text: x\n", 3, 0, "Yaml", "The flow collection has no closing '}'.")]
 	[Row("mockup\n", 2, 1, "Yaml", "A mockup needs the key 'body' with its elements.")]
+	[Row("mockup\nbody:\n  - select:\n      - option: a\n      - p: b\n", 5, 9, "InvalidElement", "A select holds only 'option' children, and 'p' is not one. Put it beside the select.")]
+	[Row("mockup\nbody:\n  - option: Monthly\n", 3, 5, "InvalidElement", "An 'option' is a choice of a select, and its parent is the canvas. Put it under a select, such as '- select:' with '- option: Monthly' under it.")]
+	[Row("mockup\nbody:\n  - select:\n      - option:\n          - p: x\n", 4, 9, "InvalidElement", "An 'option' holds its text alone, which is the value its select shows, such as '- option: Monthly'.")]
+	[Row("mockup\nbody:\n  - select:\n      value: Free\n      children:\n        - option: Free\n", 3, 5, "InvalidElement", "A select with options shows the selected one, and this one has a value too. Pick one: drop the value and write 'selected: true' on the option to show, or drop the options.")]
+	[Row("mockup\nbody:\n  - select:\n      - option: { text: a, selected: true }\n      - option: { text: b, selected: true }\n", 5, 9, "InvalidElement", "A select shows one option, and a second one is selected. Write 'selected: true' on one option only.")]
+	[Row("mockup\nbody:\n  - select: Monthly\n", 3, 13, "InvalidElement", "'select' holds no text. It shows its value, such as '- select: { value: Monthly }', or its options, such as '- select:' with '- option: Monthly' under it.")]
+	[Row("mockup\nbody:\n  - p: { text: x, selected: true }\n", 3, 19, "InvalidElement", "'selected' is an attribute of option, and not of 'p'.")]
+	[Row("mockup\nbody:\n  - select:\n      - option: { text: a, selected: yes }\n", 4, 38, "InvalidValue", "'selected' is true or false.")]
+	[Row("mockup\nbody:\n  - fieldset:\n      - p: x\n      - legend: Account\n", 5, 9, "InvalidElement", "A 'legend' is the title of a fieldset, drawn on its top border, so it is the first child of a fieldset, and its parent is 'fieldset'. Put it first under a fieldset, such as '- fieldset:' with '- legend: Account' under it.")]
+	[Row("mockup\nbody:\n  - legend: Account\n", 3, 5, "InvalidElement", "A 'legend' is the title of a fieldset, drawn on its top border, so it is the first child of a fieldset, and its parent is the canvas. Put it first under a fieldset, such as '- fieldset:' with '- legend: Account' under it.")]
+	[Row("mockup\nbody:\n  - table:\n      - tr:\n          - td: x\n      - caption: Plans\n", 6, 9, "InvalidElement", "A 'caption' is the title of a table, drawn above its rows, so it is the first child of a table, and its parent is 'table'. Put it first under a table, such as '- table:' with '- caption: Plans' under it.")]
+	[Row("mockup\nbody:\n  - div:\n      - summary: More\n", 4, 9, "InvalidElement", "A 'summary' is the line a details shows when it is closed, so it is the first child of a details, and its parent is 'div'. Put it first under a details, such as '- details:' with '- summary: More' under it.")]
+	[Row("mockup\nbody:\n  - details:\n      - p: x\n", 3, 5, "InvalidElement", "A details needs a 'summary' as its first child, the line it shows when it is closed, such as '- summary: Advanced'. What it shows when it is open comes after.")]
+	[Row("mockup\nbody:\n  - details: More\n", 3, 5, "InvalidElement", "A details needs a 'summary' as its first child, the line it shows when it is closed, such as '- summary: Advanced'. What it shows when it is open comes after.")]
+	[Row("mockup\nbody:\n  - p: { text: x, open: true }\n", 3, 19, "InvalidElement", "'open' is an attribute of details and dialog, and not of 'p'.")]
+	[Row("mockup\nbody:\n  - dialog: { open: 1 }\n", 3, 21, "InvalidValue", "'open' is true or false.")]
+	[Row("mockup\nbody:\n  - progress: { value: half }\n", 3, 24, "InvalidValue", "A progress bar's 'value' is a number from 0, such as 'value: 0.4'.")]
+	[Row("mockup\nbody:\n  - progress: { value: 1, max: 0 }\n", 3, 32, "InvalidValue", "A progress bar's 'max' is a number above 0, such as 'max: 10'.")]
+	[Row("mockup\nbody:\n  - progress: Loading\n", 3, 15, "InvalidElement", "'progress' holds no text and no children. It is filled to its value over its max, such as '- progress: { value: 3, max: 10 }'.")]
+	[Row("mockup\nbody:\n  - input: { max: 3 }\n", 3, 14, "InvalidElement", "'max' is an attribute of progress, and not of 'input'.")]
+	[Row("mockup\nbody:\n  - progress: { placeholder: x }\n", 3, 17, "InvalidElement", "'placeholder' is an attribute of input, select and textarea, and not of 'progress'.")]
 	public void AProblemHasItsPlaceItsCodeAndWhatToWrite(string source, int line, int column, string code, string? message)
 	{
 		Mockup.Default.TryParse(source, out _, out var diagnostics).Should().BeFalse();

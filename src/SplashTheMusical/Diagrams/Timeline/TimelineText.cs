@@ -1,7 +1,7 @@
 // Upstream: packages/mermaid/src/diagrams/timeline/svgDraw.js
 using System.Text;
+using InauguralSwim;
 using SplashTheMusical.Diagrams.XyChart;
-using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Parsing;
 using SplashTheMusical.Text;
 

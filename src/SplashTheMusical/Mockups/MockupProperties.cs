@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Globalization;
 using SplashTheMusical.Layout.PickwickTriplets;
 using SplashTheMusical.Text;
@@ -14,6 +15,104 @@ internal static class MockupProperties
 	private static readonly string[] NotBuilt = BuildNotBuilt();
 
 	private static string[] BuildNotBuilt() => [];
+
+	/// <summary>
+	/// The properties of the subset in their groups, each with its values and a note. A value is a choice of forms
+	/// separated by <c> | </c>, each a keyword, a literal or a placeholder such as <c>&lt;length&gt;</c>, and <c>{1,4}</c>
+	/// after a form repeats it one to four times. <see cref="Apply"/> refuses every property outside it, and
+	/// <see cref="MockupReference"/> prints it.
+	/// </summary>
+	internal static readonly (string Group, string[] Names, string Values, string Note)[] Table = BuildTable();
+
+	private static (string Group, string[] Names, string Values, string Note)[] BuildTable() =>
+	[
+		("Flex container", ["display"], "flex | block | inline-flex | inline-block | grid | none", "block is a column"),
+		("Flex container", ["flex-direction"], "column | row", ""),
+		("Flex container", ["flex-wrap"], "nowrap | wrap", ""),
+		("Flex container", ["justify-content"], "flex-start | center | flex-end | space-between | space-around | space-evenly", ""),
+		("Flex container", ["align-items"], "stretch | flex-start | center | flex-end", ""),
+		("Flex container", ["gap"], "<length>{1,2}", ""),
+		("Flex container", ["row-gap", "column-gap"], "<length>", ""),
+		("Flex item", ["flex"], "<n> | none | auto | <n> <n> <length>", ""),
+		("Flex item", ["flex-grow", "flex-shrink"], "<n>", ""),
+		("Flex item", ["flex-basis"], "<length> | <%> | auto", ""),
+		("Flex item", ["align-self"], "auto | stretch | flex-start | center | flex-end", ""),
+		("Grid", ["grid-template-columns"], "200px 1fr | repeat(3, 1fr) | none", "tracks of <length>, <%> and fr"),
+		("Grid", ["grid-column"], "span <n> | 1 / -1 | auto", "1 / -1 is every column"),
+		("Size", ["width", "height", "min-width", "min-height"], "<length> | <%> | auto", ""),
+		("Size", ["max-width", "max-height"], "<length> | <%> | none", ""),
+		("Space", ["padding"], "<length>{1,4}", ""),
+		("Space", ["padding-top", "padding-right", "padding-bottom", "padding-left"], "<length>", ""),
+		("Space", ["margin"], "<length>{1,4} | 0 auto", "auto takes the free space"),
+		("Space", ["margin-top", "margin-right", "margin-bottom", "margin-left"], "<length> | auto", ""),
+		("Position", ["position"], "static | relative | absolute", ""),
+		("Position", ["top", "right", "bottom", "left"], "<length> | <%> | auto", "may be below 0"),
+		("Position", ["z-index"], "<n> | auto", ""),
+		("Position", ["transform"], "none | translate(<length>, <%>) | translateX(<length>)", "rotate() is dropped"),
+		("Clip and hide", ["overflow", "visibility"], "visible | hidden", ""),
+		("Paint", ["background"], "<color> | none | linear-gradient(#fff, red) | url(a)", "a gradient as its first colour"),
+		("Paint", ["background-color"], "<color>", ""),
+		("Paint", ["background-image"], "none | linear-gradient(#fff, red) | url(a)", "url() is not drawn"),
+		("Paint", ["opacity"], "<n>", "from 0 to 1"),
+		("Paint", ["border", "border-top", "border-right", "border-bottom", "border-left"], "<length> <style> <color> | none", ""),
+		("Paint", ["border-width"], "<length>{1,4}", ""),
+		("Paint", ["border-style"], "<style>{1,4}", ""),
+		("Paint", ["border-color"], "<color>{1,4}", ""),
+		("Paint", ["border-top-width", "border-right-width", "border-bottom-width", "border-left-width"], "<length>", ""),
+		("Paint", ["border-top-style", "border-right-style", "border-bottom-style", "border-left-style"], "<style>", ""),
+		("Paint", ["border-top-color", "border-right-color", "border-bottom-color", "border-left-color"], "<color>", ""),
+		("Paint", ["border-radius"], "<length>{1,4} | <%>{1,4}", "the corners from the top left"),
+		("Paint", ["border-top-left-radius", "border-top-right-radius"], "<length> | <%>", ""),
+		("Paint", ["border-bottom-right-radius", "border-bottom-left-radius"], "<length> | <%>", ""),
+		("Paint", ["box-shadow"], "<length> <length> <color> | <length> <length> <length> <length> <color> | none", ""),
+		("Text", ["color"], "<color>", "not currentColor"),
+		("Text", ["font-family"], "sans-serif | monospace | Liberation Sans | Arial | Arimo | Helvetica", "one family"),
+		("Text", ["font-size"], "<length>", ""),
+		("Text", ["font-weight"], "normal | bold | 400 | 700", "or another of 100 to 900"),
+		("Text", ["font-style"], "normal | italic", ""),
+		("Text", ["line-height"], "normal | <n> | <length>", "<n> times the font size"),
+		("Text", ["text-align"], "left | center | right", ""),
+		("Text", ["white-space"], "normal | nowrap", ""),
+		("Text", ["text-overflow"], "clip | ellipsis", ""),
+		("Text", ["text-transform"], "none | uppercase", ""),
+		("Text", ["text-decoration"], "none | underline | line-through", ""),
+		("Text", ["letter-spacing"], "normal | <length>", ""),
+		("List", ["list-style", "list-style-type"], "disc | decimal | none", "on a ul, an ol or an li"),
+		("Table", ["table-layout"], "auto | fixed", "fixed needs the table's width"),
+		("Table", ["vertical-align"], "top | middle | bottom", "on a cell"),
+		("Not drawn", ["text-shadow", "filter", "backdrop-filter", "cursor", "pointer-events", "user-select"], "<any>", ""),
+		("Not drawn", ["-webkit-font-smoothing", "-moz-osx-font-smoothing", "text-rendering"], "<any>", ""),
+		("Not drawn", ["transition", "transition-property", "transition-duration", "transition-delay", "will-change"], "<any>", ""),
+		("Not drawn", ["transition-timing-function", "transition-behavior", "animation", "animation-name"], "<any>", ""),
+		("Not drawn", ["animation-duration", "animation-timing-function", "animation-delay", "animation-direction"], "<any>", ""),
+		("Not drawn", ["animation-iteration-count", "animation-fill-mode", "animation-play-state", "animation-composition"], "<any>", ""),
+	];
+
+	private static readonly FrozenSet<string> Taken = BuildTaken();
+
+	private static FrozenSet<string> BuildTaken()
+	{
+		var names = new List<string>();
+		foreach (var row in Table)
+		{
+			foreach (var name in row.Names)
+			{
+				names.Add(name);
+			}
+		}
+
+		return FrozenSet.Create(StringComparer.Ordinal, [.. names]);
+	}
+
+	/// <summary>The properties of CSS's grid outside the subset's shape, which are told the shape.</summary>
+	private static readonly string[] GridOutside = BuildGridOutside();
+
+	private static string[] BuildGridOutside() =>
+	[
+		"grid-template-rows", "grid-template-areas", "grid-template", "grid", "grid-area", "grid-row", "grid-row-start", "grid-row-end",
+		"grid-column-start", "grid-column-end", "grid-auto-flow", "grid-auto-rows", "grid-auto-columns", "justify-items", "justify-self",
+		"place-items", "place-self",
+	];
 
 	private static readonly string[] Sides = BuildSides();
 
@@ -80,8 +179,12 @@ internal static class MockupProperties
 			return (MockupProblems.NotBuilt, $"'{property}' is not built yet.");
 		}
 
-		var known = Set(style, property, value ?? "", value is null, out var expected, out var drawn);
-		if (!known)
+		if (Array.IndexOf(GridOutside, property) >= 0)
+		{
+			return (MockupProblems.InvalidValue, value is null ? $"'{property}' is not supported. {GridForm}" : $"'{property}: {value}' is not supported. {GridForm}");
+		}
+
+		if (!Taken.Contains(property) || !Set(style, property, value ?? "", value is null, out var expected, out var drawn))
 		{
 			return (MockupProblems.UnknownProperty, $"'{property}' is not supported. {Hint(property)}");
 		}
@@ -102,7 +205,7 @@ internal static class MockupProperties
 	{
 		"float" or "clear" => "A box is a flex container: use flex-direction: row and justify-content.",
 		"border-collapse" or "border-spacing" => "A cell's borders are drawn as written with no space between cells, so a ruled table is a bottom border on each cell, such as 'td { border-bottom: 1px solid #ccc }'.",
-		_ => "The properties are those of docs/mockup.md: flex, grid, size, space, position, paint, text and table.",
+		_ => "The properties are those 'stm mockup --reference' lists: flex, grid, size, space, position, paint, text, list and table.",
 	};
 
 	/// <summary>
@@ -145,11 +248,6 @@ internal static class MockupProperties
 			case "grid-column":
 				expected = SetSpan(style, parts) ? null : GridForm;
 				return true;
-			case "grid-template-rows" or "grid-template-areas" or "grid-template" or "grid" or "grid-area" or "grid-row"
-				or "grid-row-start" or "grid-row-end" or "grid-column-start" or "grid-column-end" or "grid-auto-flow"
-				or "grid-auto-rows" or "grid-auto-columns" or "justify-items" or "justify-self" or "place-items" or "place-self":
-				expected = GridForm;
-				return true;
 			case "position":
 				PwtPosition? position = one switch
 				{
@@ -168,8 +266,9 @@ internal static class MockupProperties
 				return true;
 			case "z-index":
 				var z = 0;
-				expected = one == "auto" || int.TryParse(one, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out z) ? null : "z-index is a whole number or auto.";
-				style.ZIndex = z;
+				var auto = one == "auto";
+				expected = auto || int.TryParse(one, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out z) ? null : "z-index is a whole number or auto.";
+				style.ZIndex = auto || expected is not null ? null : z;
 				return true;
 			case "flex-direction":
 				expected = one is "row" or "column" ? null : "flex-direction is column or row.";

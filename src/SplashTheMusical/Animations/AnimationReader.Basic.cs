@@ -1,3 +1,5 @@
+using InauguralSwim;
+
 namespace SplashTheMusical.Animations;
 
 /// <summary>
@@ -20,9 +22,10 @@ internal sealed partial class AnimationReader
 		"move", "expand",
 		"set",
 		"trace",
+		"type", "press",
 	];
 
-	private static readonly string[] StepKeys = [.. ActionNames, "label", "duration"];
+	private static readonly string[] StepKeys = [.. ActionNames, "label", "duration", "state"];
 	private static readonly string[] NoteActionKeys = BuildNoteActionKeys();
 	private static string[] BuildNoteActionKeys() => ["span", "text", "as"];
 	private static readonly string[] BadgeActionKeys = BuildBadgeActionKeys();
@@ -53,6 +56,26 @@ internal sealed partial class AnimationReader
 	private static string[] BuildMoveKeys() => ["cards", "to"];
 	private static readonly string[] SetActionKeys = BuildSetActionKeys();
 	private static string[] BuildSetActionKeys() => ["bar", "value"];
+	/// <summary>How long a screen's state takes to fade into the next, or the step when it is shorter.</summary>
+	private static readonly TimeSpan StateFade = TimeSpan.FromSeconds(0.3);
+
+	/// <summary>The time a screen's step takes to read for each word of its targets' text, about 240 words a minute.</summary>
+	private static readonly TimeSpan ReadingPerWord = TimeSpan.FromSeconds(0.25);
+
+	/// <summary>The least time a screen's step takes to read, so a highlight holds long enough to see.</summary>
+	private static readonly TimeSpan ReadingLeast = TimeSpan.FromSeconds(1.2);
+
+	/// <summary>The most time a screen's step takes to read.</summary>
+	private static readonly TimeSpan ReadingMost = TimeSpan.FromSeconds(5);
+
+	/// <summary>The actions a screen's step takes, as docs/mockup.md lists them.</summary>
+	private static readonly ActionKind[] ScreenActions = BuildScreenActions();
+	private static ActionKind[] BuildScreenActions() =>
+		[ActionKind.Show, ActionKind.Hide, ActionKind.Highlight, ActionKind.Focus, ActionKind.Callout, ActionKind.Badge, ActionKind.Mark, ActionKind.Clear, ActionKind.Type, ActionKind.Press];
+
+	/// <summary>The screen's actions as a sentence lists them.</summary>
+	private const string ScreenActionList = "show, hide, highlight, focus, callout, badge, mark, clear, type or press";
+
 	private const string ActionList = "show, hide, highlight, travel, flow, mark, badge, count, fill, clear, focus, callout, group, because, hang, fail, cut, restore, cascade, retry, scale, recover, ghost, ping, stream, draw, erase, run, try, play, note, sweep, move, expand, set or trace";
 
 	/// <summary>How much longer than a step a <c>speed: slow</c> message takes.</summary>
@@ -97,6 +120,15 @@ internal sealed partial class AnimationReader
 	/// <summary>The scale a <c>highlight</c> keeps a node at until the next step begins.</summary>
 	private const double PulseHeld = 1.06;
 
+	/// <summary>
+	/// How far a <c>highlight</c> pulls a pie's slice out at a quarter of the step, before it settles at
+	/// <see cref="HighlightPull"/> until the next step begins.
+	/// </summary>
+	internal const double PulsePull = 15;
+
+	/// <summary>How far out along its direction a <c>show</c> slides a pie's slice in from, and a <c>hide</c> slides it out to.</summary>
+	internal const double ShowSlide = 40;
+
 	private enum ActionKind
 	{
 		Show,
@@ -135,6 +167,8 @@ internal sealed partial class AnimationReader
 		Expand,
 		Set,
 		Trace,
+		Type,
+		Press,
 	}
 
 	/// <summary>
@@ -320,7 +354,7 @@ internal sealed partial class AnimationReader
 		var shared = all.Count;
 		if (ending.Steps is { } own)
 		{
-			all.AddRange(ReadSteps(own));
+			all.AddRange(ReadSteps(own, StateAfter(all)));
 		}
 
 		return Generate(all, shared);
@@ -345,6 +379,12 @@ internal sealed partial class AnimationReader
 		}
 
 		options ??= [];
+		if (_scope.Screen && name == "flow")
+		{
+			Report(AnimationProblemCode.OptionNotApplicable, node, $"flow runs along links, and a {_scope.TypeName} has none: write walk, tour, build or point");
+			return new Expansion([], [], TimeSpan.Zero);
+		}
+
 		if (name == "auto")
 		{
 			// A point that comes here has nothing to pick, and the problems of a preset auto does not play are not the block's.
@@ -369,7 +409,9 @@ internal sealed partial class AnimationReader
 			Report(
 				AnimationProblemCode.OptionNotApplicable,
 				node,
-				$"the {_scope.TypeName} has nothing for the preset 'point' to pick, so it animates nothing: name a target with only, such as only: [API], or a route with path, such as path: Client -> API");
+				_scope.Screen
+					? $"the {_scope.TypeName} has nothing for the preset 'point' to pick, so it animates nothing: name the boxes to light with only, such as only: [Save changes]"
+					: $"the {_scope.TypeName} has nothing for the preset 'point' to pick, so it animates nothing: name a target with only, such as only: [API], or a route with path, such as path: Client -> API");
 			return new Expansion([], [], TimeSpan.Zero);
 		}
 
@@ -430,9 +472,10 @@ internal sealed partial class AnimationReader
 			return $"{named} {name} nothing to play on this {_scope.TypeName}: change {them}, or remove {them}";
 		}
 
-		var kind = name == "walk" ? WalkKind() : name;
+		var kind = name == "walk" ? (_scope.Screen ? "walk" : WalkKind()) : name;
 		var reason = kind switch
 		{
+			"walk" => "which has no control with a value to type or press",
 			WalkRun => "which has no transitions",
 			WalkSweep => "which has no tasks",
 			WalkPlay when _scope.Sequence => "which has no messages",
@@ -479,6 +522,11 @@ internal sealed partial class AnimationReader
 	/// </summary>
 	private List<StepDraft> PresetSteps(Node node, string name, Dictionary<string, Node> options)
 	{
+		if (name == "walk" && _scope.Screen)
+		{
+			return WalkSteps(node, options);
+		}
+
 		var kind = name == "walk" ? WalkKind() : name;
 		var only = options.TryGetValue("only", out var onlyNode) ? ReadOnly(onlyNode) : null;
 		var path = options.TryGetValue("path", out var pathNode) ? ReadPath(pathNode) : null;
@@ -541,12 +589,13 @@ internal sealed partial class AnimationReader
 			}
 		}
 
-		// A tour's step dims everything but its part and raises the part.
+		// A tour's step dims everything but its part and raises the part. A screen's box is focused alone.
 		void TourStep(List<TargetDraft> part)
 		{
 			if (part.Count > 0)
 			{
-				steps.Add(new StepDraft(node, null, null, [new ActionDraft(ActionKind.Focus, node, part, new StateDraft()), new ActionDraft(ActionKind.Highlight, node, part)]));
+				var focus = new ActionDraft(ActionKind.Focus, node, part, new StateDraft());
+				steps.Add(new StepDraft(node, null, null, _scope.Screen ? [focus] : [focus, new ActionDraft(ActionKind.Highlight, node, part)]));
 			}
 		}
 
@@ -758,6 +807,22 @@ internal sealed partial class AnimationReader
 				}
 
 				break;
+			case "tour" when _screenStates.Count > 1 && only is null:
+				// A screen with several states shows each in turn, and each step is captioned with its state's name.
+				for (var state = 0; state < _screenStates.Count; state++)
+				{
+					steps.Add(new StepDraft(node, null, null, [], state));
+				}
+
+				break;
+			case "tour" when _scope.Screen && only is not null:
+				// A screen's tour with only focuses each box it names, in document order.
+				foreach (var element in Keeping(_scope.Elements))
+				{
+					TourStep(Targets([element]));
+				}
+
+				break;
 			case "tour":
 				foreach (var part in TourParts(order))
 				{
@@ -818,7 +883,7 @@ internal sealed partial class AnimationReader
 		}
 
 		// The last step's focus ends with it, so the final state is the whole diagram undimmed.
-		if (kind == "tour" && steps.Count > 0)
+		if (kind == "tour" && steps.Count > 0 && steps[^1].Actions.Count > 0)
 		{
 			steps[^1].Actions[0].State!.EndsWithStep = true;
 		}
@@ -1001,6 +1066,29 @@ internal sealed partial class AnimationReader
 	private List<List<ScopeElement>> TourParts(AnimationOrder order)
 	{
 		var parts = new List<List<ScopeElement>>();
+		if (_scope.Screen)
+		{
+			// Each box of the canvas, which its focus lights with what it holds.
+			var inside = new HashSet<string>(StringComparer.Ordinal);
+			foreach (var branches in _scope.Branches.Values)
+			{
+				foreach (var branch in branches)
+				{
+					inside.Add(branch.Child.Element.Id);
+				}
+			}
+
+			foreach (var element in _scope.Elements)
+			{
+				if (!inside.Contains(element.Element.Id))
+				{
+					parts.Add([element]);
+				}
+			}
+
+			return parts;
+		}
+
 		if (_scope.Board is { } board)
 		{
 			foreach (var column in board.Columns)
@@ -1566,7 +1654,8 @@ internal sealed partial class AnimationReader
 		return null;
 	}
 
-	private List<StepDraft> ReadSteps(Node list)
+	/// <param name="screen">The state of a screen the steps start in, the state after the steps before them.</param>
+	private List<StepDraft> ReadSteps(Node list, int screen = 0)
 	{
 		var steps = new List<StepDraft>();
 		if (list.Value.Kind != MermaidValueKind.Sequence)
@@ -1589,13 +1678,63 @@ internal sealed partial class AnimationReader
 			string? label = null;
 			var actions = new List<ActionDraft>();
 			var acts = false;
+
+			// A screen's step finds its targets in its state, which its state key names wherever the key stands.
+			int? named = null;
 			foreach (var (key, node) in Entries(item))
 			{
+				if (key == "state")
+				{
+					named = ReadScreenState(node);
+					acts |= named is not null;
+				}
+			}
+
+			screen = named ?? screen;
+			if (_screenStates.Count > 0)
+			{
+				_scope = _screenStates[screen].Scope;
+			}
+
+			foreach (var (key, node) in Entries(item))
+			{
+				if (key == "state")
+				{
+					continue;
+				}
+
 				var action = Array.IndexOf(ActionNames, key);
 				if (action >= 0)
 				{
 					acts = true;
 					var kind = (ActionKind)action;
+					if (_scope.Screen && Array.IndexOf(ScreenActions, kind) < 0)
+					{
+						var why = kind is ActionKind.Travel or ActionKind.Flow or ActionKind.Ping or ActionKind.Stream or ActionKind.Draw or ActionKind.Erase or ActionKind.Play or ActionKind.Cut or ActionKind.Cascade or ActionKind.Retry or ActionKind.Trace
+							? $"{key} runs along links, and a {_scope.TypeName} has none"
+							: $"a {_scope.TypeName} does not take {key}";
+						Report(AnimationProblemCode.PropertyNotApplicable, node, $"{why}: write {ScreenActionList}", onKey: true);
+						continue;
+					}
+
+					if (kind is ActionKind.Type or ActionKind.Press)
+					{
+						if (!_scope.Screen)
+						{
+							Report(AnimationProblemCode.PropertyNotApplicable, node, $"{key} fills a mockup's form in, and a {_scope.TypeName} has none: write {ActionList}", onKey: true);
+						}
+						else if (kind == ActionKind.Type)
+						{
+							ReadType(node, actions);
+						}
+						else
+						{
+							ReadPress(node, actions);
+						}
+
+						continue;
+					}
+
 					if (kind is ActionKind.Mark or ActionKind.Badge or ActionKind.Count or ActionKind.Fill)
 					{
 						ReadState(kind, key, node, actions);
@@ -1705,16 +1844,104 @@ internal sealed partial class AnimationReader
 				}
 			}
 
+			if (_screenStates.Count > 0)
+			{
+				if (screen > 0)
+				{
+					NameExactly(actions);
+				}
+
+				_scope = _screenStates[0].Scope;
+			}
+
 			if (!acts)
 			{
 				Report(AnimationProblemCode.InvalidValue, item, $"the step does nothing: write {ActionList} and its targets");
 				continue;
 			}
 
-			steps.Add(new StepDraft(item, duration, label, actions));
+			steps.Add(new StepDraft(item, duration, label, actions, named));
 		}
 
 		return steps;
+	}
+
+	/// <summary>
+	/// The index of the state of <c>states</c> a screen's step names with <c>state</c>, or <c>null</c> after reporting why
+	/// it names none.
+	/// </summary>
+	private int? ReadScreenState(Node node)
+	{
+		if (!_scope.Screen)
+		{
+			Report(AnimationProblemCode.PropertyNotApplicable, node, $"state names one of a mockup's states, and a {_scope.TypeName} has none: write {ActionList}", onKey: true);
+			return null;
+		}
+
+		var names = new List<string>(_screenStates.Count);
+		foreach (var screen in _screenStates)
+		{
+			names.Add(screen.Name);
+		}
+
+		if (Scalar(node.Value) is not { } name)
+		{
+			Report(AnimationProblemCode.InvalidValue, node, $"{Describe(node.Value)} is not a state: write the name of one of the {_scope.TypeName}'s states, as state: {(names.Count > 0 ? names[0] : "Dialog")}");
+			return null;
+		}
+
+		var index = names.IndexOf(name.Trim());
+		if (index >= 0)
+		{
+			return index;
+		}
+
+		Report(
+			AnimationProblemCode.UnknownTarget,
+			node,
+			names.Count == 0
+				? $"'{name}' is not a state: the {_scope.TypeName} has none. List its states in the key states, as states: [List, Dialog]"
+				: $"'{name}' is not a state of the {_scope.TypeName}: write {Joined(names, "or")}",
+			Suggestions.Closest(name, names));
+		return null;
+	}
+
+	/// <summary>
+	/// Names each target of <paramref name="actions"/>, which a step of a state other than the default found in that
+	/// state, by the animation ids of its elements, which the tracks it expands to are read by in the default state.
+	/// </summary>
+	private static void NameExactly(List<ActionDraft> actions)
+	{
+		foreach (var action in actions)
+		{
+			var exact = new List<TargetDraft>(action.Targets.Count);
+			foreach (var target in action.Targets)
+			{
+				foreach (var element in target.Elements)
+				{
+					var id = element.Element.Id;
+					if (!exact.Exists(t => t.Target == id))
+					{
+						exact.Add(new TargetDraft(id, [element with { SourceId = id }]));
+					}
+				}
+			}
+
+			action.Targets.Clear();
+			action.Targets.AddRange(exact);
+		}
+	}
+
+	/// <summary>The state of a screen after <paramref name="steps"/>, which start in the default state.</summary>
+	private static int StateAfter(List<StepDraft> steps)
+	{
+		var state = 0;
+		foreach (var step in steps)
+		{
+			state = step.State ?? state;
+		}
+
+		return state;
 	}
 
 	/// <summary>
@@ -2158,7 +2385,8 @@ internal sealed partial class AnimationReader
 		HashSet<string> Reach(string start, Func<ScopeElement, string> from, Func<ScopeElement, string> to)
 		{
 			var seen = new HashSet<string>(StringComparer.Ordinal) { start };
-			var queue = new Queue<string>([start]);
+			var queue = new Queue<string>();
+			queue.Enqueue(start);
 			while (queue.TryDequeue(out var id))
 			{
 				foreach (var link in links)
@@ -2579,7 +2807,8 @@ internal sealed partial class AnimationReader
 			else
 			{
 				var link = target.Elements[0];
-				(from, to) = (link.From is { } f ? _scope.Find(f) : null, link.To is { } t ? _scope.Find(t) : null);
+				from = link.From is { } f ? _scope.Find(f) : null;
+				to = link.To is { } t ? _scope.Find(t) : null;
 				if (target.Reply)
 				{
 					(from, to) = (to, from);
@@ -3069,6 +3298,174 @@ internal sealed partial class AnimationReader
 	}
 
 	/// <summary>
+	/// The time to read what a screen's step lights: <see cref="ReadingPerWord"/> for each word of its targets' text, and
+	/// of what a focused box holds, between <see cref="ReadingLeast"/> and <see cref="ReadingMost"/>.
+	/// </summary>
+	private TimeSpan Reading(StepDraft step)
+	{
+		var seen = new HashSet<string>(StringComparer.Ordinal);
+		var words = 0;
+		void Read(ScopeElement element)
+		{
+			if (seen.Add(element.Element.Id))
+			{
+				words += Words(element.Label);
+			}
+		}
+
+		foreach (var action in step.Actions)
+		{
+			foreach (var target in action.Targets)
+			{
+				foreach (var element in target.Elements)
+				{
+					Read(element);
+					if (action.Kind == ActionKind.Focus)
+					{
+						foreach (var level in _scope.Levels(element))
+						{
+							level.ForEach(Read);
+						}
+					}
+				}
+			}
+		}
+
+		// A step that names a state shows the whole state.
+		if (step.State is { } named && _screenStates.Count > 0)
+		{
+			foreach (var element in _screenStates[named].Scope.Elements)
+			{
+				Read(element);
+			}
+		}
+
+		var time = TimeSpan.FromTicks(ReadingPerWord.Ticks * words);
+		return time < ReadingLeast ? ReadingLeast : time > ReadingMost ? ReadingMost : time;
+
+		static int Words(string text)
+		{
+			var count = 0;
+			var inWord = false;
+			foreach (var c in text)
+			{
+				var letter = !char.IsWhiteSpace(c);
+				count += letter && !inWord ? 1 : 0;
+				inWord = letter;
+			}
+
+			return count;
+		}
+	}
+
+	/// <summary>
+	/// Adds to <paramref name="builders"/> the opacity of the frame of each state a screen's <paramref name="steps"/>
+	/// change: a step that names a state other than the one before fades its frame in from the step's begin over
+	/// <see cref="StateFade"/>, or the step when it is shorter, and the frame of the state before out. The renderer and
+	/// the players give each box of a state its frame's opacity, as docs/mockup.md says.
+	/// </summary>
+	private void Crossfade(List<StepDraft> steps, TimeSpan[] begins, TimeSpan[] durations, List<TrackBuilder> builders)
+	{
+		var frames = new TrackBuilder?[_screenStates.Count];
+		var state = 0;
+		for (var i = 0; i < steps.Count; i++)
+		{
+			if (steps[i].State is not { } next || next == state)
+			{
+				continue;
+			}
+
+			var begin = begins[i];
+			var end = Add(begin, Min(Scale(StateFade, _pace), durations[i]));
+			for (var pass = 0; pass < 2; pass++)
+			{
+				var fading = pass == 0 ? state : next;
+				var from = pass == 0 ? 1.0 : 0.0;
+				var frame = _screenStates[fading].Frame.Element;
+				var builder = frames[fading] ??= new TrackBuilder(frame.Id, AnimationProperty.Opacity, steps[i].Node, [frame]);
+				builder.Key(begin, MermaidValue.FromNumber(from), null);
+				builder.Key(end, MermaidValue.FromNumber(1 - from), "linear");
+			}
+
+			state = next;
+		}
+
+		foreach (var frame in frames)
+		{
+			if (frame is not null)
+			{
+				builders.Add(frame);
+			}
+		}
+	}
+
+	/// <summary>
+	/// Adds to each <c>show</c> and <c>hide</c> of a screen's <paramref name="steps"/> what its boxes hold, each element
+	/// inside them that no <c>show</c> or <c>hide</c> names itself, so a box fades with its content and a step that shows
+	/// a box's content later still does.
+	/// </summary>
+	private void ShowInside(List<StepDraft> steps)
+	{
+		var named = new HashSet<string>(StringComparer.Ordinal);
+		foreach (var step in steps)
+		{
+			foreach (var action in step.Actions)
+			{
+				if (action.Kind is ActionKind.Show or ActionKind.Hide)
+				{
+					foreach (var target in action.Targets)
+					{
+						foreach (var element in target.Elements)
+						{
+							named.Add(element.Element.Id);
+						}
+					}
+				}
+			}
+		}
+
+		foreach (var step in steps)
+		{
+			foreach (var action in step.Actions)
+			{
+				if (action.Kind is not (ActionKind.Show or ActionKind.Hide))
+				{
+					continue;
+				}
+
+				var inside = new List<ScopeElement>();
+				var taken = new HashSet<string>(StringComparer.Ordinal);
+				foreach (var target in action.Targets)
+				{
+					foreach (var element in target.Elements)
+					{
+						taken.Add(element.Element.Id);
+					}
+				}
+
+				foreach (var target in action.Targets)
+				{
+					foreach (var element in target.Elements)
+					{
+						foreach (var level in _scope.Levels(element, named))
+						{
+							foreach (var held in level)
+							{
+								if (!named.Contains(held.Element.Id) && taken.Add(held.Element.Id))
+								{
+									inside.Add(held);
+								}
+							}
+						}
+					}
+				}
+
+				action.Targets.AddRange(Targets(inside));
+			}
+		}
+	}
+
+	/// <summary>
 	/// The tracks and marks of <paramref name="steps"/>, which follow one another from 0. A step's tracks follow its
 	/// actions in source order, and each action's tracks follow its targets. The opacity, scale and dash of one target
 	/// are one track, at the place of its first action. Each step ends with a mark. The first <paramref name="shared"/>
@@ -3077,15 +3474,23 @@ internal sealed partial class AnimationReader
 	private Expansion Generate(List<StepDraft> steps, int? shared = null)
 	{
 		var stepDuration = _stepDuration ?? TimeSpan.FromSeconds(1);
+		if (_scope.Screen)
+		{
+			ShowInside(steps);
+		}
+
 		var begins = new TimeSpan[steps.Count];
 		var durations = new TimeSpan[steps.Count];
 		var bases = new TimeSpan[steps.Count];
 		var total = TimeSpan.Zero;
+		var walk = _scope.Screen && steps.Exists(Walks) ? PlanWalk(steps) : null;
 		for (var i = 0; i < steps.Count; i++)
 		{
-			// A step without its own duration takes as long as its slowest message.
-			bases[i] = steps[i].Duration ?? stepDuration;
-			durations[i] = steps[i].Duration ?? Scale(stepDuration, Slowest(steps[i].Actions));
+			// A step without its own duration takes as long as its slowest message, and a screen's the time to read it. A
+			// step that types or presses takes the sum of its parts, whatever stepDuration says.
+			var own = steps[i].Duration ?? (walk?.Steps[i] is not null ? walk.Natural[i] : _scope.Screen && _stepDuration is null ? Reading(steps[i]) : stepDuration);
+			bases[i] = own;
+			durations[i] = steps[i].Duration ?? Scale(own, Slowest(steps[i].Actions));
 			begins[i] = total;
 			total = Add(total, durations[i]);
 		}
@@ -3097,12 +3502,31 @@ internal sealed partial class AnimationReader
 		// A recover pulses its node too, so a highlight of the step before holds into it.
 		var highlighted = new HashSet<string>[steps.Count];
 		var pulsed = new HashSet<string>[steps.Count];
+
+		// The pie's slices a highlight, a mark, a hang or a fail pulls out in each step, so one pulled in the step before
+		// stays out.
+		var pulled = new HashSet<string>[steps.Count];
 		for (var i = 0; i < steps.Count; i++)
 		{
 			highlighted[i] = new HashSet<string>(StringComparer.Ordinal);
 			pulsed[i] = new HashSet<string>(StringComparer.Ordinal);
+			pulled[i] = new HashSet<string>(StringComparer.Ordinal);
 			foreach (var action in steps[i].Actions)
 			{
+				if (action.Kind is ActionKind.Highlight or ActionKind.Hang or ActionKind.Fail || (action.Kind == ActionKind.Mark && !action.State!.Clear))
+				{
+					foreach (var target in action.Targets)
+					{
+						foreach (var element in target.Elements)
+						{
+							if (element.PullOnly)
+							{
+								pulled[i].Add(TargetOf(element));
+							}
+						}
+					}
+				}
+
 				// A node a play lands is hidden until it lands.
 				if (action.Kind == ActionKind.Play && _scope.Lands)
 				{
@@ -3196,6 +3620,12 @@ internal sealed partial class AnimationReader
 			}
 			foreach (var action in step.Actions)
 			{
+				// A type or a press is drawn by the walk's tracks, after the steps.
+				if (action.Kind is ActionKind.Type or ActionKind.Press)
+				{
+					continue;
+				}
+
 				if (action.Kind == ActionKind.Cascade)
 				{
 					Cascade(action, begin, duration);
@@ -3329,7 +3759,11 @@ internal sealed partial class AnimationReader
 							foreach (var node in Each(target))
 							{
 								var waited = Math.Round(TimeSpan.FromTicks((long)(duration.Ticks * HangShare)).TotalMilliseconds);
-								State(node, AnimationProperty.Role, action.Node, begin).Set(begin, RoleValue(AnimationRole.Warn), null);
+								if (!PullsOut(node, action.Node, i))
+								{
+									State(node, AnimationProperty.Role, action.Node, begin).Set(begin, RoleValue(AnimationRole.Warn), null);
+								}
+
 								var wait = State(node, AnimationProperty.Count, action.Node, begin);
 								wait.Set(begin, CountValue(0, "ms", AnimationRole.Warn), null);
 								wait.Key(Add(begin, TimeSpan.FromTicks((long)(duration.Ticks * HangShare))), CountValue(waited, "ms", AnimationRole.Warn), "linear");
@@ -3342,7 +3776,7 @@ internal sealed partial class AnimationReader
 						case ActionKind.Fail:
 							foreach (var node in Each(target))
 							{
-								Fail(node, action.Node, begin, half, action.State!.Text);
+								Fail(node, action.Node, begin, half, action.State!.Text, pulled: PullsOut(node, action.Node, i));
 							}
 
 							break;
@@ -3421,11 +3855,20 @@ internal sealed partial class AnimationReader
 								var fade = Merged(target, AnimationProperty.Opacity, action.Node);
 								fade.Key(begin, MermaidValue.FromNumber(show ? 0 : 1), null);
 								fade.Key(half, MermaidValue.FromNumber(show ? 1 : 0), "ease-out");
+								foreach (var slid in target.Elements)
+								{
+									Slide(slid, action.Node, begin, half, show);
+								}
 							}
 
 							break;
 						case ActionKind.Highlight:
-							if (target.Elements.Exists(e => e.Element.Kind is not (AnimationElementKind.Edge or AnimationElementKind.Message)))
+							foreach (var slice in target.Elements)
+							{
+								PullOut(slice, action.Node, i, pulse: true);
+							}
+
+							if (target.Elements.Exists(e => e.Element.Kind is not (AnimationElementKind.Edge or AnimationElementKind.Message) && !e.PullOnly))
 							{
 								var pulse = Merged(target, AnimationProperty.Scale, action.Node);
 								if (pulse.LastKey != begin || pulse.Keys.Count == 0)
@@ -3456,8 +3899,22 @@ internal sealed partial class AnimationReader
 							break;
 						case ActionKind.Mark:
 							var role = action.State!.Clear ? None : MermaidValue.FromString(RoleNames[(int)action.State.Role!.Value]);
+							foreach (var slice in target.Elements)
+							{
+								if (!action.State.Clear)
+								{
+									PullOut(slice, action.Node, i, pulse: false);
+								}
+							}
+
 							foreach (var marked in landed.Count > 0 && target.Elements.Exists(e => landed.ContainsKey(TargetOf(e))) ? Each(target) : [target])
 							{
+								// A pie's slice is pulled out for the step rather than ringed.
+								if (marked.Elements.TrueForAll(e => e.PullOnly))
+								{
+									continue;
+								}
+
 								var at = landed.GetValueOrDefault(marked.Target, begin);
 								State(marked, AnimationProperty.Role, action.Node, at).Set(at, role, null);
 							}
@@ -3540,6 +3997,16 @@ internal sealed partial class AnimationReader
 			}
 
 			marks.Add(Mark(step, i + 1, Add(begin, duration)));
+		}
+
+		if (_screenStates.Count > 1)
+		{
+			Crossfade(steps, begins, durations, builders);
+		}
+
+		if (walk is not null)
+		{
+			WalkTracks(steps, begins, durations, walk, builders);
 		}
 
 		var generated = new List<GeneratedTrack>();
@@ -3754,6 +4221,75 @@ internal sealed partial class AnimationReader
 			return remembered;
 		}
 
+		// A pie's slice slides in from outside along its direction as it shows, and out as it hides.
+		void Slide(ScopeElement slice, Node origin, TimeSpan begin, TimeSpan half, bool show)
+		{
+			if (!slice.PullOnly || slice.Pull is not { } way)
+			{
+				return;
+			}
+
+			var slide = Merged(new TargetDraft(TargetOf(slice), [slice]), AnimationProperty.Translate, origin);
+			var outside = Out(way, ShowSlide);
+			slide.Set(begin, show ? outside : slide.ValueAt(begin) ?? Out(way, 0), null);
+			slide.Set(half, show ? Out(way, 0) : outside, "ease-out");
+		}
+
+		// A highlight pulls a pie's slice out past HighlightPull and settles it there, and a mark pulls it out to it. Either
+		// holds it until the next step begins, and it moves back over a quarter of that step unless that step pulls it too.
+		void PullOut(ScopeElement slice, Node origin, int i, bool pulse)
+		{
+			if (!slice.PullOnly || slice.Pull is not { } way)
+			{
+				return;
+			}
+
+			var id = TargetOf(slice);
+			var begin = begins[i];
+			var half = Add(begin, Half(durations[i]));
+			var pull = Merged(new TargetDraft(id, [slice]), AnimationProperty.Translate, origin);
+			if (i == 0 || !pulled[i - 1].Contains(id))
+			{
+				pull.Set(begin, pull.ValueAt(begin) ?? Out(way, 0), null);
+			}
+
+			if (pulse)
+			{
+				pull.Set(Add(begin, Quarter(durations[i])), Out(way, PulsePull), "ease-out");
+				pull.Set(half, Out(way, HighlightPull), "ease-in-out");
+			}
+			else
+			{
+				pull.Set(half, Out(way, HighlightPull), "ease-out");
+			}
+
+			if (i + 1 < steps.Count)
+			{
+				pull.Set(begins[i + 1], Out(way, HighlightPull), null);
+				if (!pulled[i + 1].Contains(id))
+				{
+					pull.Set(Add(begins[i + 1], Quarter(durations[i + 1])), Out(way, 0), "ease-in-out");
+				}
+			}
+		}
+
+		// Pulls out a target of only pie slices, as a mark does, in place of the role a failure gives it, and returns whether
+		// it did.
+		bool PullsOut(TargetDraft node, Node origin, int i)
+		{
+			if (node.Elements.Count == 0 || !node.Elements.TrueForAll(e => e.PullOnly))
+			{
+				return false;
+			}
+
+			foreach (var slice in node.Elements)
+			{
+				PullOut(slice, origin, i, pulse: false);
+			}
+
+			return true;
+		}
+
 		TrackBuilder Merged(TargetDraft target, AnimationProperty property, Node origin)
 		{
 			if (!merged.TryGetValue((target.Target, property), out var builder))
@@ -3799,10 +4335,15 @@ internal sealed partial class AnimationReader
 			fade.Set(half, MermaidValue.FromNumber(to), "ease-out");
 		}
 
-		void Fail(TargetDraft node, Node origin, TimeSpan begin, TimeSpan half, string? reason, bool cuts = true)
+		// A pie's slice that fails is pulled out for the step rather than ringed, and keeps its reason's badge.
+		void Fail(TargetDraft node, Node origin, TimeSpan begin, TimeSpan half, string? reason, bool cuts = true, bool pulled = false)
 		{
 			var failure = FailureOf(node.Target);
-			State(node, AnimationProperty.Role, origin, begin).Set(begin, RoleValue(AnimationRole.Fail), null);
+			if (!pulled)
+			{
+				State(node, AnimationProperty.Role, origin, begin).Set(begin, RoleValue(AnimationRole.Fail), null);
+			}
+
 			if ((reason ?? (failure.Hung ? "timeout" : null)) is { } text)
 			{
 				State(node, AnimationProperty.Badge, origin, begin).Set(begin, BadgeValue(text, AnimationRole.Fail), null);
@@ -3945,7 +4486,7 @@ internal sealed partial class AnimationReader
 			var units = times + 1.0;
 			for (var k = 0; k + 1 < times; k++)
 			{
-				units += state.Backoff ? Math.Pow(2, k) : 1;
+				units += state.Backoff ? JsMath.Pow(2, k) : 1;
 			}
 
 			TimeSpan At(double unit) => Add(begin, TimeSpan.FromTicks((long)(duration.Ticks * unit / units)));
@@ -3993,7 +4534,7 @@ internal sealed partial class AnimationReader
 					break;
 				}
 
-				unit += state.Backoff ? Math.Pow(2, k) : 1;
+				unit += state.Backoff ? JsMath.Pow(2, k) : 1;
 				roles.ForEach(r => r.Set(At(unit), None, null));
 			}
 
@@ -4116,6 +4657,10 @@ internal sealed partial class AnimationReader
 	private List<TargetDraft> Each(TargetDraft target) => Targets(target.Elements);
 
 	private static MermaidValue RoleValue(AnimationRole role) => MermaidValue.FromString(RoleNames[(int)role]);
+
+	/// <summary>The point <paramref name="distance"/> out along <paramref name="way"/>, as a translate's value.</summary>
+	private static MermaidValue Out((double X, double Y) way, double distance) =>
+		Point(Math.Round(way.X * distance, 3) + 0, Math.Round(way.Y * distance, 3) + 0);
 
 	/// <summary>
 	/// The end of the leading steps that only <c>show</c> and have no label, which play once before the loop repeats the
@@ -4332,7 +4877,7 @@ internal sealed partial class AnimationReader
 	}
 
 	/// <summary>
-	/// The label of a step without one: the text at the end of the first route of its actions, or else the label of the
+	/// The label of a step without one: the name of the state a screen's step names, or the text at the end of the first route of its actions, or else the label of the
 	/// first target of its first action, and "Step n" for <c>hide</c>, <c>flow</c>, <c>clear</c> and <c>focus: all</c>.
 	/// A <c>callout</c>, a <c>group</c> or a <c>because</c> gives its text or label, and a <c>because</c> without one
 	/// "cause → effect". An edge or a message without a label, and the route of a <c>cascade</c> or a <c>retry</c>, is
@@ -4341,6 +4886,16 @@ internal sealed partial class AnimationReader
 	/// </summary>
 	private string DefaultLabel(StepDraft step, int number)
 	{
+		if (step.State is { } state && _screenStates.Count > 0)
+		{
+			return _screenStates[state].Name;
+		}
+
+		if (WalkLabel(step) is { } walked)
+		{
+			return walked;
+		}
+
 		foreach (var action in step.Actions)
 		{
 			foreach (var routed in action.Targets)
@@ -4384,7 +4939,7 @@ internal sealed partial class AnimationReader
 		var ends = target.Ends;
 		var label = (element.Label.Length == 0 || step.Actions[0].Kind is ActionKind.Cascade or ActionKind.Retry) && ends.From is { } from && ends.To is { } to
 			? $"{NodeLabel(from)} → {NodeLabel(to)}"
-			: element.Label;
+			: string.IsNullOrWhiteSpace(element.Label) ? _scope.CaptionOf(element) ?? "" : element.Label;
 		return string.IsNullOrWhiteSpace(label) ? StepLabel(number) : label;
 	}
 
@@ -4577,9 +5132,16 @@ internal sealed partial class AnimationReader
 
 		/// <summary>The role of what a point lights, its <c>as</c>, or <c>null</c> for the role of the type's pick.</summary>
 		public AnimationRole? Role { get; set; }
+
+		/// <summary>Where the block writes <c>as</c>, when <see cref="Role"/> comes from it.</summary>
+		public Node? RoleNode { get; set; }
+
+		/// <summary>How many of the first highlights the point or auto wrote, which take the block's <c>as</c>.</summary>
+		public int PointHighlights { get; set; }
 	}
 
-	private sealed record StepDraft(Node Node, TimeSpan? Duration, string? Label, List<ActionDraft> Actions);
+	/// <param name="State">The index of the state a screen's step names with <c>state</c>, or <c>null</c> when it keeps the state before it.</param>
+	private sealed record StepDraft(Node Node, TimeSpan? Duration, string? Label, List<ActionDraft> Actions, int? State = null);
 
 	/// <summary>
 	/// An action of a step, with at least one target, the state a <c>mark</c>, <c>badge</c>, <c>count</c> or <c>fill</c>

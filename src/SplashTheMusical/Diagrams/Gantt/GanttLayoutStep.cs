@@ -1,5 +1,6 @@
 // Upstream: packages/mermaid/src/diagrams/gantt/ganttRenderer.js
 using System.Globalization;
+using InauguralSwim;
 using SplashTheMusical.Config;
 using SplashTheMusical.Layout.Paths;
 using SplashTheMusical.Parsing;
@@ -53,7 +54,6 @@ internal static class GanttLayoutStep
 	{
 		private readonly GanttDocument _document;
 		private readonly GanttDb _db;
-		private readonly MermaidConfig _config;
 		private readonly GanttDiagramConfig _conf;
 		private readonly DiagramRenderContext _context;
 		private readonly double _now;
@@ -78,7 +78,6 @@ internal static class GanttLayoutStep
 		{
 			_document = document;
 			_db = db;
-			_config = config;
 			_conf = config.Gantt;
 			_context = context;
 			_now = now;

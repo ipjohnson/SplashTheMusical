@@ -38,6 +38,10 @@ public sealed class RadarModule : DiagramModule<RadarDocument, RadarLayout>
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("radar-beta", StringComparison.Ordinal);
 
+	protected override RadarDocument? AsDocument(MermaidDocument document) => document as RadarDocument;
+
+	protected override RadarLayout? AsLayout(DiagramLayout layout) => layout as RadarLayout;
+
 	public override RadarDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

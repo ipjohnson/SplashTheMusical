@@ -1,5 +1,5 @@
 // Upstream: d3-scale 4.0.3 src/linear.js, src/continuous.js, src/band.js and d3-array 3.2.5 src/ticks.js
-using SplashTheMusical.Layout.Paths;
+using InauguralSwim;
 
 namespace SplashTheMusical.Diagrams.XyChart;
 
@@ -68,13 +68,13 @@ internal readonly struct XyChartLinearScale(double d0, double d1, double r0, dou
 	private static (double I1, double I2, double Inc) TickSpec(double start, double stop, double count)
 	{
 		var step = (stop - start) / Math.Max(0, count);
-		var power = Math.Floor(Math.Log10(step));
-		var error = step / Math.Pow(10, power);
+		var power = Math.Floor(JsMath.Log10(step));
+		var error = step / JsMath.Pow(10, power);
 		var factor = error >= E10 ? 10 : error >= E5 ? 5 : error >= E2 ? 2 : 1;
 		double i1, i2, inc;
 		if (power < 0)
 		{
-			inc = Math.Pow(10, -power) / factor;
+			inc = JsMath.Pow(10, -power) / factor;
 			i1 = JsMath.Round(start * inc);
 			i2 = JsMath.Round(stop * inc);
 			if (i1 / inc < start)
@@ -91,7 +91,7 @@ internal readonly struct XyChartLinearScale(double d0, double d1, double r0, dou
 		}
 		else
 		{
-			inc = Math.Pow(10, power) * factor;
+			inc = JsMath.Pow(10, power) * factor;
 			i1 = JsMath.Round(start / inc);
 			i2 = JsMath.Round(stop / inc);
 			if (i1 * inc < start)

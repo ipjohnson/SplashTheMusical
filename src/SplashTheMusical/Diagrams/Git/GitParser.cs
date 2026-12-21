@@ -46,8 +46,8 @@ internal ref struct GitParser
 
 	private GitDb _db;
 	private PooledStringTable _names;
-	private PooledList<char> _value;
-	private PooledList<char> _restored;
+	private PooledChars _value;
+	private PooledChars _restored;
 
 	private GitParser(ReadOnlySpan<char> text, ReadOnlySpan<GitToken> tokens, DiagramParseContext context, GitDocument document)
 	{
@@ -62,7 +62,7 @@ internal ref struct GitParser
 	public static GitDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<GitToken>(32);
 		try
 		{

@@ -1,4 +1,5 @@
 using System.Text;
+using InauguralSwim;
 using SplashTheMusical.Layout.PickwickTriplets;
 
 namespace SplashTheMusical.Mockups;
@@ -43,7 +44,7 @@ internal sealed class MockupWarnings
 		foreach (var frame in layout.Frames)
 		{
 			warnings._texts = frame.Texts;
-			warnings.Visit(frame.Root, 0, 0, clipped: false, outside: false, Paper);
+			warnings.Visit(frame.Root, 0, 0, clipped: false, blockClipped: false, outside: false, Paper);
 		}
 
 		foreach (var selector in cascade.Unmatched())
@@ -77,9 +78,10 @@ internal sealed class MockupWarnings
 
 	/// <summary>
 	/// Checks a box and what is under it. A box inside one that clips cannot be drawn outside the canvas, and nor can
-	/// what is under a box already reported, except a positioned box, which is drawn over the tree and not clipped.
+	/// what is under a box already reported, except a positioned box. An absolute box is clipped as the content of its
+	/// containing block is, which <paramref name="blockClipped"/> says.
 	/// </summary>
-	private void Visit(MockupNode node, double originX, double originY, bool clipped, bool outside, MockupColor background)
+	private void Visit(MockupNode node, double originX, double originY, bool clipped, bool blockClipped, bool outside, MockupColor background)
 	{
 		var box = node.Box;
 		if (box.Hidden)
@@ -101,9 +103,10 @@ internal sealed class MockupWarnings
 		}
 
 		var shown = !style.VisibilityHidden;
-		if (node.Parent is not null && style.Position != PwtPosition.Static)
+		var positioned = node.Parent is not null && style.Position != PwtPosition.Static;
+		if (positioned)
 		{
-			clipped = false;
+			clipped = style.Position == PwtPosition.Absolute ? blockClipped : clipped;
 			outside = false;
 		}
 
@@ -123,16 +126,21 @@ internal sealed class MockupWarnings
 				outside = true;
 			}
 
-			if (element.HoldsNothing && node.Shown >= 0)
+			if (element.DrawsPart && node.Shown >= 0)
 			{
 				CheckField(node, element, background);
 			}
 		}
 
 		clipped |= style.OverflowHidden;
+		if (positioned || node.Parent is null)
+		{
+			blockClipped = clipped;
+		}
+
 		foreach (var child in node.Children)
 		{
-			Visit(child, x, y, clipped, outside, background);
+			Visit(child, x, y, clipped, blockClipped, outside, background);
 		}
 	}
 
@@ -172,9 +180,10 @@ internal sealed class MockupWarnings
 			var canvas = x + width > canvasWidth + Tolerance
 				? $", or give the canvas room for it, such as 'canvas: {{ width: {Pixels(Math.Ceiling(x + width))} }}'"
 				: "";
+			var crossed = edges.ToArray();
 			_context.Report(MockupProblems.Warning(
 				MockupProblems.OffCanvas,
-				$"'{Key(element)}' is drawn outside the canvas of {Pixels(canvasWidth)} by {Pixels(canvasHeight)} px: it {MockupProblems.List(edges.ToArray())}. Make it smaller or move it{canvas}.",
+				$"'{Key(element)}' is drawn outside the canvas of {Pixels(canvasWidth)} by {Pixels(canvasHeight)} px: it {MockupProblems.List(crossed)}. Make it smaller or move it{canvas}.",
 				element.Line,
 				element.Column));
 		}
@@ -213,7 +222,7 @@ internal sealed class MockupWarnings
 
 		var outer = parent.Box;
 		var contentLeft = parentX + outer.BorderLeft + outer.PaddingLeft;
-		var contentTop = parentY + outer.BorderTop + outer.PaddingTop;
+		var contentTop = parentY + outer.ContentTop;
 		var contentWidth = Math.Max(0, outer.BoxWidth - outer.FrameWidth);
 		var contentHeight = Math.Max(0, outer.BoxHeight - outer.FrameHeight);
 		var height = lines.Count == 0 ? 0 : lines[^1].Top + lines[^1].Height;
@@ -288,7 +297,7 @@ internal sealed class MockupWarnings
 		}
 
 		// A placeholder and an alt are drawn dimmed on purpose, so only a value is held to the contrast.
-		if (element.Tag != "img" && !string.IsNullOrEmpty(element.Value))
+		if (element.Tag != "img" && element.ShowsValue)
 		{
 			CheckContrast(element, text, node.Style.Color, background);
 		}
@@ -339,7 +348,7 @@ internal sealed class MockupWarnings
 	private static double Linear(double channel)
 	{
 		var c = Math.Clamp(channel, 0, 255) / 255;
-		return c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+		return c <= 0.04045 ? c / 12.92 : JsMath.Pow((c + 0.055) / 1.055, 2.4);
 	}
 
 	private static string Rgb(MockupColor color) =>

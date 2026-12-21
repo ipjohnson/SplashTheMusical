@@ -190,10 +190,11 @@ THIS SOFTWARE.
 
 ## fdlibm
 
-`src/SplashTheMusical.Layout/Paths/JsMath.cs` ports fdlibm's `acos`, `atan`, `atan2`, `sin`, `cos`, `log`, `pow`,
+`src/SplashTheMusical.Layout` compiles `JsMath` from the source files of the package InauguralSwim.Portable, which
+the InauguralSwim section lists. Its `JsMath.cs` ports fdlibm's `acos`, `atan`, `atan2`, `sin`, `cos`, `log`, `pow`,
 their kernels, `__ieee754_rem_pio2` and `__kernel_rem_pio2` with its tables of 2/pi and pi/2, and
-`JsMathAsinTanLog2.cs` ports `asin`, `tan` with `__kernel_tan`, and FreeBSD msun's `log2` with `k_log1p`, as V8's
-`src/base/ieee754.cc` has them. `src/SplashTheMusical.Layout/Paths/JsMathChromium.cs` calls that `__kernel_rem_pio2`.
+`JsMathAsinTanLog2.cs` ports `asin`, `tan` with `__kernel_tan`, `log10`, and FreeBSD msun's `log2` with `k_log1p`, as
+V8's `src/base/ieee754.cc` has them. Its `JsMathChromium.cs` calls that `__kernel_rem_pio2`.
 
 ```
 Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
@@ -1287,12 +1288,15 @@ SOFTWARE.
 
 ## InauguralSwim
 
-`tools/swim/check.sh` fetches [ipjohnson/InauguralSwim](https://github.com/ipjohnson/InauguralSwim) at a pinned commit,
-builds its command and runs `swim check`, in the way of that repository's `tests/stm/run.sh`, which it follows.
+`tools/swim/check.sh` runs `swim check` of [ipjohnson/InauguralSwim](https://github.com/ipjohnson/InauguralSwim)'s
+package InauguralSwim.Tool, in the way of that repository's `tests/stm/run.sh`, which it follows.
 `tools/swim/run.sh` builds DeathRattleDazzle's probe with `swim build`, type-checks its TypeScript, runs it on each
 target and compares the lines with .NET's, following that repository's `tests/rrk/run.sh`. The mains of
 `tools/swim/death-rattle-dazzle` follow its `tests/rrk/main`. `src/SplashTheMusical` compiles the source file of its
 package InauguralSwim.Annotations, the internal attribute classes of `[DotNetOnly]` and the other escape hatches.
+`src/SplashTheMusical.Layout` compiles the source files of its package InauguralSwim.Portable, the internal class
+`JsMath`. The npm package splash-the-musical and the pub package splash_the_musical, which `tools/packages/transpiled.sh`
+writes with `swim build`, hold the files of InauguralSwim's runtime that the transpiled code uses.
 
 ```
 MIT License

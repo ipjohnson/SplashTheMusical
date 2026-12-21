@@ -31,7 +31,7 @@ internal static class EventModelingAnimation
 	}
 
 	/// <summary>The id of each lane drawing, as <see cref="LaneIds(List{EventModelingLane})"/> gives the lanes'.</summary>
-	public static List<string> LaneIds(IReadOnlyList<EventModelingLaneDrawing> lanes)
+	public static List<string> DrawingLaneIds(IReadOnlyList<EventModelingLaneDrawing> lanes)
 	{
 		var taken = new HashSet<string>(StringComparer.Ordinal);
 		var ids = new List<string>(lanes.Count);
@@ -180,7 +180,7 @@ internal static class EventModelingAnimation
 				var bounds = Bounds(box);
 				return new AttentionPlace(bounds, bounds);
 			case AnimationElementKind.Group:
-				var ids = LaneIds(layout.Lanes);
+				var ids = DrawingLaneIds(layout.Lanes);
 				var index = ids.IndexOf(element.Id);
 				if (index < 0)
 				{

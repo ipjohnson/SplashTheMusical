@@ -88,6 +88,10 @@ public class CoreModuleRenderTests
 
 		public override bool Detect(ReadOnlySpan<char> text) => _box.Detect(text);
 
+		protected override MermaidTests.BoxDocument? AsDocument(MermaidDocument document) => document as MermaidTests.BoxDocument;
+
+		protected override DiagramLayout? AsLayout(DiagramLayout layout) => layout;
+
 		public override MermaidTests.BoxDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context) => _box.Parse(source, context);
 
 		public override void Write(MermaidTests.BoxDocument document, StringBuilder output) => _box.Write(document, output);

@@ -1,5 +1,3 @@
-using System.Buffers;
-
 namespace SplashTheMusical;
 
 /// <summary>Draws a document as SVG.</summary>
@@ -34,14 +32,6 @@ public interface IMermaidRenderer
 	/// </remarks>
 	/// <inheritdoc cref="RenderSvg(MermaidDocument, RenderOptions?, CancellationToken)"/>
 	RenderedSvg Render(MermaidDocument document, RenderOptions? options = null, CancellationToken cancellationToken = default);
-
-	/// <summary>Writes the SVG of <paramref name="document"/> to <paramref name="utf8Destination"/> as UTF-8.</summary>
-	/// <inheritdoc cref="RenderSvg(MermaidDocument, RenderOptions?, CancellationToken)"/>
-	void RenderSvg(
-		MermaidDocument document,
-		IBufferWriter<byte> utf8Destination,
-		RenderOptions? options = null,
-		CancellationToken cancellationToken = default);
 
 	/// <summary>
 	/// The styles a render of <paramref name="document"/> with <paramref name="options"/> uses, from the style cache or

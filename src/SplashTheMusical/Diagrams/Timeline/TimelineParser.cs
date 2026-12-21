@@ -43,7 +43,7 @@ internal ref struct TimelineParser
 	private PooledList<TimelineSection> _sections;
 	private PooledList<TimelinePeriod> _periods;
 	private PooledList<string> _events;
-	private PooledList<char> _scratch;
+	private PooledChars _scratch;
 	private TimelineSection? _section;
 	private TimelinePeriod? _period;
 
@@ -64,7 +64,7 @@ internal ref struct TimelineParser
 	public static TimelineDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<TimelineToken>(64);
 		try
 		{

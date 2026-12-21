@@ -40,6 +40,10 @@ public sealed class UsecaseModule : DiagramModule<UsecaseDocument, UsecaseLayout
 		text.StartsWith("usecase-beta", StringComparison.Ordinal)
 		&& (text.Length == "usecase-beta".Length || char.IsWhiteSpace(text["usecase-beta".Length]));
 
+	protected override UsecaseDocument? AsDocument(MermaidDocument document) => document as UsecaseDocument;
+
+	protected override UsecaseLayout? AsLayout(DiagramLayout layout) => layout as UsecaseLayout;
+
 	public override UsecaseDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

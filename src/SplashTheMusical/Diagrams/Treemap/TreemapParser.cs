@@ -46,8 +46,8 @@ internal ref struct TreemapParser
 	private PooledList<TreemapClassDef> _classDefs;
 	private PooledList<TreemapNode> _pending;
 	private PooledList<OpenSection> _open;
-	private PooledList<char> _value;
-	private PooledList<char> _restored;
+	private PooledChars _value;
+	private PooledChars _restored;
 
 	private TreemapParser(ReadOnlySpan<char> text, ReadOnlySpan<TreemapToken> tokens, DiagramParseContext context, TreemapDocument document)
 	{
@@ -64,7 +64,7 @@ internal ref struct TreemapParser
 	public static TreemapDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<TreemapToken>(32);
 		try
 		{

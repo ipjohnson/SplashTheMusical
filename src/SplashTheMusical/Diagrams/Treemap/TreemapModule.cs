@@ -39,6 +39,10 @@ public sealed class TreemapModule : DiagramModule<TreemapDocument, TreemapLayout
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("treemap", StringComparison.Ordinal);
 
+	protected override TreemapDocument? AsDocument(MermaidDocument document) => document as TreemapDocument;
+
+	protected override TreemapLayout? AsLayout(DiagramLayout layout) => layout as TreemapLayout;
+
 	public override TreemapDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

@@ -272,7 +272,7 @@ internal static class ArchitectureConstraints
 			}
 		}
 
-		return flattened.Values;
+		return new List<List<string>>(flattened.Values);
 	}
 
 	// getRelativeConstraints: the align statements' neighbours, then each grid neighbour of a breadth-first walk of each

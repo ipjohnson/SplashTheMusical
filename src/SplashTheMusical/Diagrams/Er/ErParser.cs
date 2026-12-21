@@ -46,7 +46,7 @@ internal ref struct ErParser
 
 	private PooledStringTable _ids;
 	private PooledList<ErStatement> _statements;
-	private PooledList<char> _scratch;
+	private PooledChars _scratch;
 
 	private ErParser(ReadOnlySpan<char> text, ReadOnlySpan<ErToken> tokens, DiagramParseContext context, ErDocument document)
 	{
@@ -60,7 +60,7 @@ internal ref struct ErParser
 	public static ErDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<ErToken>(64);
 		try
 		{
@@ -587,7 +587,7 @@ internal ref struct ErParser
 			return text;
 		}
 
-		var output = new PooledList<char>(text.Length);
+		var output = new PooledChars(text.Length);
 		try
 		{
 			FlowchartText.Restore(text, ref output);

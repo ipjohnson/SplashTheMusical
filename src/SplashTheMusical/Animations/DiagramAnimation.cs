@@ -221,6 +221,19 @@ public enum AnimationProperty
 	/// its baseline, eased between two keys, with the number beyond its end once it holds still.
 	/// </summary>
 	Value,
+
+	/// <summary>
+	/// <c>text</c>, an <see cref="AnimationText"/> or <see cref="AnimationNone"/>: what a mockup's control shows, such as
+	/// the characters typed in a field so far, the option a select shows, or <c>on</c> for a checked box. An empty text
+	/// shows the control's placeholder, and <see cref="AnimationNone"/> shows nothing.
+	/// </summary>
+	Text,
+
+	/// <summary>
+	/// <c>caret</c>, an <see cref="AnimationNumber"/> of 0 or more, or <see cref="AnimationNone"/>: a mockup's text caret
+	/// after that many characters of the text the control's <c>text</c> shows at the end.
+	/// </summary>
+	Caret,
 }
 
 /// <summary>The role a <c>mark</c> gives an element, and the colours of a badge or a count.</summary>
@@ -261,8 +274,8 @@ public enum AnimationElementKind
 
 	/// <summary>
 	/// What a <c>role</c>, <c>badge</c>, <c>count</c>, <c>meter</c>, <c>callout</c>, <c>group</c>, <c>because</c>,
-	/// <c>cut</c>, <c>ghost</c> or <c>replicas</c> draws on or beside other elements, by an id such as
-	/// <c>API~badge-0</c>, or what a travel's token, trail, stream or drawing draws along a link, such as
+	/// <c>cut</c>, <c>ghost</c>, <c>replicas</c>, <c>text</c> or <c>caret</c> draws on or beside other elements, by an
+	/// id such as <c>API~badge-0</c>, or what a travel's token, trail, stream or drawing draws along a link, such as
 	/// <c>e1~token-0</c>. No target names it: it is a layer of the outputs, which its opacity, translate and dash tracks
 	/// animate.
 	/// </summary>
@@ -282,8 +295,8 @@ public readonly record struct AnimationKeyframe(TimeSpan At, AnimationValue Valu
 /// A keyframe's value: an <see cref="AnimationNumber"/>, <see cref="AnimationPoint"/>, <see cref="AnimationColor"/>,
 /// <see cref="AnimationDash"/>, <see cref="AnimationRoleValue"/>, <see cref="AnimationBadge"/>,
 /// <see cref="AnimationCount"/>, <see cref="AnimationMeter"/>, <see cref="AnimationFocus"/>,
-/// <see cref="AnimationNote"/>, <see cref="AnimationDate"/>, <see cref="AnimationColumn"/>, <see cref="AnimationOn"/>
-/// or <see cref="AnimationNone"/>.
+/// <see cref="AnimationNote"/>, <see cref="AnimationDate"/>, <see cref="AnimationColumn"/>, <see cref="AnimationText"/>,
+/// <see cref="AnimationOn"/> or <see cref="AnimationNone"/>.
 /// </summary>
 public abstract record AnimationValue
 {
@@ -340,7 +353,7 @@ public sealed record AnimationDash(IReadOnlyList<double> Pattern, double Offset)
 
 /// <summary>
 /// The value <c>none</c> of <c>role</c>, <c>badge</c>, <c>count</c>, <c>meter</c>, <c>focus</c>, <c>callout</c>,
-/// <c>group</c>, <c>because</c>, <c>cut</c>, <c>ghost</c> and <c>replicas</c>: nothing is drawn. A key holds its
+/// <c>group</c>, <c>because</c>, <c>cut</c>, <c>ghost</c>, <c>replicas</c>, <c>text</c> and <c>caret</c>: nothing is drawn. A key holds its
 /// value from just after its time, so <c>none</c> clears what the key before it drew.
 /// </summary>
 public sealed record AnimationNone : AnimationValue
@@ -400,6 +413,9 @@ public sealed record AnimationDate(double Time) : AnimationValue;
 
 /// <summary>The value of <c>move</c>: the id of the kanban column a card stands in.</summary>
 public sealed record AnimationColumn(string Column) : AnimationValue;
+
+/// <summary>The value of <c>text</c>: what a mockup's control shows, or an empty text for its placeholder.</summary>
+public sealed record AnimationText(string Text) : AnimationValue;
 
 /// <summary>A cubic Bézier easing from (0, 0) to (1, 1), as CSS's <c>cubic-bezier</c> takes it.</summary>
 public readonly record struct AnimationEase(double X1, double Y1, double X2, double Y2)

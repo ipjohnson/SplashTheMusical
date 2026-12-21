@@ -191,7 +191,8 @@ internal sealed partial class LayeredDocument
 			var painter = layer.Geometry is { } geometry
 				? parts.Find(p => p.Layer == layer && p.Units.Exists(u => u.Element.Start <= geometry.TagStart && geometry.TagStart < u.Element.End))
 				: null;
-			(painter ?? parts.Find(p => p.Layer == layer))!.Painter = true;
+			painter ??= parts.Find(p => p.Layer == layer);
+			painter!.Painter = true;
 		}
 
 		return parts;
@@ -679,6 +680,23 @@ internal sealed partial class LayeredDocument
 				? $"{Label(element.From)} → {Label(element.To)}"
 				: element.Label;
 			names.Add((id, label));
+		}
+
+		// A follower, such as a pie's legend entry, is named as its leader.
+		foreach (var follower in scope.Followers)
+		{
+			if (wanted.Remove(follower.Element.Id))
+			{
+				names.Add((follower.Element.Id, follower.Leader.Label));
+			}
+		}
+
+		foreach (var layer in scope.Layers)
+		{
+			if (wanted.Remove(layer.Element.Id))
+			{
+				names.Add((layer.Element.Id, layer.Label));
+			}
 		}
 
 		// A state or message overlay is named as the element it is drawn on.

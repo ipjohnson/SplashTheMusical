@@ -1,41 +1,47 @@
 namespace SplashTheMusical.Layout.DeathRattleDazzle;
 
 /// <summary>
-/// The layered path's cycle stage: a depth-first walk in declared order turns each edge that closes a cycle, so the
-/// ranks that follow see a graph with no cycle.
+/// The layered path's cycle stage: it takes the edges in declared order and turns each one whose head already reaches its
+/// tail over the edges taken before it, so each cycle is broken at the edge the author declared last, and the ranks that
+/// follow see a graph with no cycle.
 /// </summary>
 /// <remarks>
 /// <para>
-/// It is the part of <c>LayeredLayout.Layout</c> in the research code of ipjohnson/SplashTheMusical#824 that follows the
-/// outermost groups. Turning the back edges of a depth-first search, with the edges searched in the order of the
-/// graph's input, is the cycle removal of section 2.1 of Gansner, Koutsofios, North and Vo, "A technique for drawing
-/// directed graphs", IEEE Transactions on Software Engineering 19(3), 1993. The research code walks in declared order
-/// because 85% of real edges already run from an earlier-declared node to a later one.
+/// The research code of ipjohnson/SplashTheMusical#824 turns the back edges of a depth-first walk in declared order,
+/// which is the cycle removal of section 2.1 of Gansner, Koutsofios, North and Vo, "A technique for drawing directed
+/// graphs", IEEE Transactions on Software Engineering 19(3), 1993. That walk turns the edge that closes a cycle in the
+/// order it reaches the nodes, which can be an edge the author wrote early, such as one into a logging node, and so
+/// stretch the groups the cycle passes. The rule here keeps every edge the author wrote before a cycle closed, and turns
+/// the one that closed it, such as a feedback edge, which is our own. Taking the edges in order and keeping each one that
+/// closes no cycle is the greedy way to a large acyclic set of edges. A turned edge runs along a path that is already
+/// there, so it closes no cycle either.
 /// </para>
 /// <para>
-/// The research code walks with recursion. This walk keeps a stack of the nodes on its path and the next edge of each,
-/// which follows the edges in the same order and so turns the same ones, with no depth limit of the call stack.
+/// A path between two nodes of one strong component stays inside that component, so an edge between two components never
+/// closes a cycle, and the search for a path follows only edges inside the component of the edge's ends. The components
+/// are found with the walk of Tarjan, "Depth-first search and linear graph algorithms", SIAM Journal on Computing 1(2),
+/// 1972, with a stack of the nodes on its path in place of recursion. A graph with no cycle has a component of each node
+/// and searches nothing.
 /// </para>
 /// <para>
-/// The research code sorts the nodes by key with <c>List.Sort</c>, which is not stable. Here two nodes of one key are in
-/// the order of their index. The order is the same wherever no two keys are equal, which holds for the research code's
-/// data, whose declared order is an offset in the source.
+/// The nodes are sorted by their declared order, and the edges by theirs, with a merge that keeps two of one key in the
+/// order of their index. A node or an edge the author did not declare sorts after every declared one.
 /// </para>
 /// <para>
 /// The research code leaves a self loop out of the layered path, and has no edge that ends on a group. Both are
 /// <see cref="DreadScratch.EdgeSkipped"/>, which the ranks and the order read as an edge that is not there.
 /// </para>
 /// <para>
-/// Nodes that must share a rank are one class, the union of the same-rank pairs, and the walk takes a class as one
+/// Nodes that must share a rank are one class, the union of the same-rank pairs, and the stage takes a class as one
 /// node, so a cycle through two nodes of a class is turned as any other. An edge between two nodes of one class is
 /// skipped, and <see cref="DreadRoutes"/> draws it inside the rank. A class stands for its first node by key. Merging
 /// the nodes of a constraint into one is a common way to keep it, and this use of it is our own. A graph with no pair has
-/// a class of each node and is walked as before.
+/// a class of each node.
 /// </para>
 /// </remarks>
 internal static class DreadCycles
 {
-	/// <summary>The key of a node the author did not declare, before its index is added, which sorts after every declared one.</summary>
+	/// <summary>The key of a node or an edge the author did not declare, before its index is added, which sorts after every declared one.</summary>
 	private const double Undeclared = 1e9;
 
 	public static void Run(DreadInput input, DreadScratch scratch)
@@ -44,7 +50,9 @@ internal static class DreadCycles
 		var m = input.EdgeCount;
 		scratch.NodeKey = DreadScratch.Doubles(scratch.NodeKey, n);
 		scratch.NodeOrder = DreadScratch.Ints(scratch.NodeOrder, n);
-		scratch.SortSpare = DreadScratch.Ints(scratch.SortSpare, n);
+		scratch.SortSpare = DreadScratch.Ints(scratch.SortSpare, Math.Max(n, m));
+		scratch.EdgeKey = DreadScratch.Doubles(scratch.EdgeKey, m);
+		scratch.EdgeOrder = DreadScratch.Ints(scratch.EdgeOrder, m);
 		scratch.EdgeSkipped = DreadScratch.Bools(scratch.EdgeSkipped, m);
 		scratch.EdgeTurned = DreadScratch.Bools(scratch.EdgeTurned, m);
 		scratch.EdgeTail = DreadScratch.Ints(scratch.EdgeTail, m);
@@ -54,6 +62,12 @@ internal static class DreadCycles
 		scratch.VisitState = DreadScratch.Ints(scratch.VisitState, n);
 		scratch.VisitNext = DreadScratch.Ints(scratch.VisitNext, n);
 		scratch.VisitStack = DreadScratch.Ints(scratch.VisitStack, n);
+		scratch.NodeLow = DreadScratch.Ints(scratch.NodeLow, n);
+		scratch.NodeComponent = DreadScratch.Ints(scratch.NodeComponent, n);
+		scratch.ComponentStack = DreadScratch.Ints(scratch.ComponentStack, n);
+		scratch.ReachHead = DreadScratch.Ints(scratch.ReachHead, n);
+		scratch.ReachNext = DreadScratch.Ints(scratch.ReachNext, m);
+		scratch.ReachSeen = DreadScratch.Ints(scratch.ReachSeen, n);
 		scratch.NodeClass = DreadScratch.Ints(scratch.NodeClass, n);
 		scratch.ClassNext = DreadScratch.Ints(scratch.ClassNext, n);
 
@@ -103,45 +117,8 @@ internal static class DreadCycles
 			}
 		}
 
-		var state = scratch.VisitState;
-		var stack = scratch.VisitStack;
-		Array.Clear(state, 0, n);
-		Array.Copy(outStart, next, n);
-		for (var i = 0; i < n; i++)
-		{
-			var root = cls[order[i]];
-			if (state[root] != 0)
-			{
-				continue;
-			}
-
-			var depth = 0;
-			stack[depth++] = root;
-			state[root] = 1;
-			while (depth > 0)
-			{
-				scratch.Check.Tick();
-				var v = stack[depth - 1];
-				if (next[v] == outStart[v + 1])
-				{
-					state[v] = 2;
-					depth--;
-					continue;
-				}
-
-				var e = outEdges[next[v]++];
-				var w = cls[input.EdgeTarget[e]];
-				if (state[w] == 1)
-				{
-					turned[e] = true;
-				}
-				else if (state[w] == 0)
-				{
-					state[w] = 1;
-					stack[depth++] = w;
-				}
-			}
-		}
+		Components(input, scratch);
+		TurnLatest(input, scratch);
 
 		for (var e = 0; e < m; e++)
 		{
@@ -156,6 +133,162 @@ internal static class DreadCycles
 				scratch.EdgeTail[e] = turned[e] ? input.EdgeTarget[e] : input.EdgeSource[e];
 				scratch.EdgeHead[e] = turned[e] ? input.EdgeSource[e] : input.EdgeTarget[e];
 			}
+		}
+	}
+
+	/// <summary>
+	/// Gives each class its strong component in <see cref="DreadScratch.NodeComponent"/>, as the class that closed it, with
+	/// the walk of Tarjan over <see cref="DreadScratch.OutEdges"/>. A node that stands for no class is left out.
+	/// </summary>
+	private static void Components(DreadInput input, DreadScratch scratch)
+	{
+		var n = input.NodeCount;
+		var cls = scratch.NodeClass;
+		var outStart = scratch.OutStart;
+		var outEdges = scratch.OutEdges;
+		var reached = scratch.VisitState;
+		var next = scratch.VisitNext;
+		var path = scratch.VisitStack;
+		var low = scratch.NodeLow;
+		var component = scratch.NodeComponent;
+		var open = scratch.ComponentStack;
+		Array.Fill(reached, -1, 0, n);
+		Array.Fill(component, -1, 0, n);
+		Array.Copy(outStart, next, n);
+		var count = 0;
+		var opened = 0;
+		for (var i = 0; i < n; i++)
+		{
+			var root = cls[scratch.NodeOrder[i]];
+			if (reached[root] >= 0)
+			{
+				continue;
+			}
+
+			var depth = 0;
+			reached[root] = count;
+			low[root] = count++;
+			open[opened++] = root;
+			path[depth++] = root;
+			while (depth > 0)
+			{
+				scratch.Check.Tick();
+				var v = path[depth - 1];
+				if (next[v] < outStart[v + 1])
+				{
+					var w = cls[input.EdgeTarget[outEdges[next[v]++]]];
+					if (reached[w] < 0)
+					{
+						reached[w] = count;
+						low[w] = count++;
+						open[opened++] = w;
+						path[depth++] = w;
+					}
+					else if (component[w] < 0)
+					{
+						low[v] = Math.Min(low[v], reached[w]);
+					}
+
+					continue;
+				}
+
+				depth--;
+				if (low[v] == reached[v])
+				{
+					while (true)
+					{
+						scratch.Check.Tick();
+						var u = open[--opened];
+						component[u] = v;
+						if (u == v)
+						{
+							break;
+						}
+					}
+				}
+
+				if (depth > 0)
+				{
+					var parent = path[depth - 1];
+					low[parent] = Math.Min(low[parent], low[v]);
+				}
+			}
+		}
+	}
+
+	/// <summary>
+	/// Takes the edges that are not skipped in declared order, and turns each one whose head already reaches its tail over
+	/// the edges taken before it inside their strong component.
+	/// </summary>
+	private static void TurnLatest(DreadInput input, DreadScratch scratch)
+	{
+		var n = input.NodeCount;
+		var m = input.EdgeCount;
+		var cls = scratch.NodeClass;
+		var component = scratch.NodeComponent;
+		var turned = scratch.EdgeTurned;
+		var head = scratch.ReachHead;
+		var after = scratch.ReachNext;
+		var seen = scratch.ReachSeen;
+		var queue = scratch.VisitStack;
+		var edgeKey = scratch.EdgeKey;
+		var edges = scratch.EdgeOrder;
+		for (var e = 0; e < m; e++)
+		{
+			edgeKey[e] = input.EdgeDeclared[e] < 0 ? Undeclared + e : input.EdgeDeclared[e];
+			edges[e] = e;
+		}
+
+		SortByKey(edges, scratch.SortSpare, edgeKey, m);
+		Array.Fill(head, -1, 0, n);
+		Array.Clear(seen, 0, n);
+		var search = 0;
+		for (var i = 0; i < m; i++)
+		{
+			scratch.Check.Tick();
+			var e = edges[i];
+			if (scratch.EdgeSkipped[e])
+			{
+				continue;
+			}
+
+			var from = cls[input.EdgeSource[e]];
+			var to = cls[input.EdgeTarget[e]];
+			var inside = component[from];
+			if (component[to] != inside)
+			{
+				continue;
+			}
+
+			search++;
+			var count = 0;
+			queue[count++] = to;
+			seen[to] = search;
+			var reaches = false;
+			for (var at = 0; at < count && !reaches; at++)
+			{
+				for (var x = head[queue[at]]; x >= 0; x = after[x])
+				{
+					scratch.Check.Tick();
+					var w = turned[x] ? cls[input.EdgeSource[x]] : cls[input.EdgeTarget[x]];
+					if (w == from)
+					{
+						reaches = true;
+						break;
+					}
+
+					if (seen[w] != search && component[w] == inside)
+					{
+						seen[w] = search;
+						queue[count++] = w;
+					}
+				}
+			}
+
+			turned[e] = reaches;
+			var tail = reaches ? to : from;
+			after[e] = head[tail];
+			head[tail] = e;
 		}
 	}
 

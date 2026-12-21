@@ -54,8 +54,8 @@ internal ref struct ArchitectureParser
 	private PooledList<ArchitectureEdge> _edges;
 	private PooledList<ArchitectureAlignment> _alignments;
 	private PooledList<string> _members;
-	private PooledList<char> _value;
-	private PooledList<char> _restored;
+	private PooledChars _value;
+	private PooledChars _restored;
 
 	private ArchitectureParser(ReadOnlySpan<char> text, ReadOnlySpan<ArchitectureToken> tokens, DiagramParseContext context, ArchitectureDocument document)
 	{
@@ -69,7 +69,7 @@ internal ref struct ArchitectureParser
 	public static ArchitectureDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<ArchitectureToken>(64);
 		try
 		{
@@ -485,7 +485,7 @@ internal ref struct ArchitectureParser
 	/// it starts and ends with the same quote, without them, with <c>\"</c> and <c>\'</c> read as the quote and trimmed
 	/// again.
 	/// </summary>
-	internal static void ReadTitle(ReadOnlySpan<char> token, ref PooledList<char> output)
+	internal static void ReadTitle(ReadOnlySpan<char> token, ref PooledChars output)
 	{
 		var title = Trim(token[1..^1]);
 		if (title.IsEmpty || title[0] is not ('"' or '\'') || title[^1] != title[0])
@@ -540,8 +540,8 @@ internal ref struct ArchitectureParser
 	private readonly string? DbError()
 	{
 		var count = _ids.Count;
-		var registered = new PooledList<byte>(count);
-		var parents = new PooledList<int>(count);
+		var registered = new PooledBytes(count);
+		var parents = new PooledInts(count);
 		var seen = new PooledList<bool>(count);
 		try
 		{
@@ -587,7 +587,11 @@ internal ref struct ArchitectureParser
 			foreach (var alignment in _alignments.AsSpan())
 			{
 				var direction = alignment.Direction == ArchitectureAlignmentDirection.Row ? "row" : "column";
-				seen.AsSpan().Clear();
+				for (var flag = 0; flag < seen.Count; flag++)
+				{
+					seen[flag] = false;
+				}
+
 				foreach (var member in alignment.Members)
 				{
 					var index = IndexOf(member);

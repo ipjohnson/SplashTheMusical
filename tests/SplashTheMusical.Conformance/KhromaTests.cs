@@ -22,7 +22,7 @@ public class KhromaTests
 			{
 				actual = Call(function, color, arguments);
 			}
-			catch (Exception e) when (e is FormatException or InvalidOperationException)
+			catch (Exception e) when (e is MermaidFormatException or InvalidOperationException)
 			{
 				actual = "error: " + e.Message;
 			}

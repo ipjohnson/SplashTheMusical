@@ -12,7 +12,9 @@ namespace SplashTheMusical.Diagrams;
 /// <remarks>
 /// <para>
 /// It maps a <see cref="LayoutGraph"/> to a <see cref="DreadInput"/>, runs <see cref="DreadLayout.Run"/> and writes the
-/// <see cref="DreadResult"/> back. Each node's index is its declared order, each edge's line style is its
+/// <see cref="DreadResult"/> back. Each node's and each edge's declared order is the place the diagram declared it in,
+/// which <see cref="LayoutNode.Declared"/> and <see cref="LayoutEdge.Declared"/> give, or its index after every declared
+/// one in a graph a host built. Each edge's line style is its
 /// <see cref="LayoutEdge.Line"/>, and compaction is 0. Each edge end's marker length is <see cref="LayoutEdge.SourceMarker"/>
 /// or <see cref="LayoutEdge.TargetMarker"/>, so the engine keeps the edge's labels clear of the markers STM draws. A
 /// render keeps the engine's buffers in the slot <see cref="DagreScratch.Engine"/> of the render's pooled
@@ -77,10 +79,18 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 			NodeGap = graph.NodeSpacing,
 			RankGap = graph.RankSpacing,
 		};
+		// A node or an edge whose declared place STM does not give comes after every declared one, in the order of its index.
+		var undeclared = 0;
+		foreach (var node in graph.Nodes)
+		{
+			undeclared = Math.Max(undeclared, node.Declared + 1);
+		}
+
 		var point = 0;
 		for (var v = 0; v < graph.Nodes.Count; v++)
 		{
 			var node = graph.Nodes[v];
+			input.NodeDeclared[v] = node.Declared >= 0 ? node.Declared : undeclared + v;
 			input.NodeWidth[v] = node.Width;
 			input.NodeHeight[v] = node.Height;
 			input.NodeGroup[v] = node.Group;
@@ -106,11 +116,18 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 		// The slot of each label in the order of the edges, or -1 for a label whose slot an earlier label of its edge has.
 		slots = new int[labels];
 		var label = 0;
+		var undeclaredEdge = 0;
+		foreach (var edge in graph.Edges)
+		{
+			undeclaredEdge = Math.Max(undeclaredEdge, edge.Declared + 1);
+		}
+
 		for (var e = 0; e < graph.Edges.Count; e++)
 		{
 			var edge = graph.Edges[e];
 			input.EdgeSource[e] = edge.Source;
 			input.EdgeTarget[e] = edge.Target;
+			input.EdgeDeclared[e] = edge.Declared >= 0 ? edge.Declared : undeclaredEdge + e;
 			input.EdgeSourceGroup[e] = edge.Source >= 0 ? -1 : edge.SourceGroup;
 			input.EdgeTargetGroup[e] = edge.Target >= 0 ? -1 : edge.TargetGroup;
 			input.EdgeMinLength[e] = Math.Max(0, (int)Math.Round(edge.MinLength));

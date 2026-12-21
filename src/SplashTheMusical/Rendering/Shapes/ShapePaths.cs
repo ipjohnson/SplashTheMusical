@@ -1,4 +1,5 @@
 using System.Text;
+using InauguralSwim;
 
 namespace SplashTheMusical.Rendering.Shapes;
 
@@ -36,7 +37,7 @@ internal static class ShapePaths
 		{
 			var t = (double)i / steps;
 			var x = x1 + t * deltaX;
-			points.Add(new ShapePoint(x, midY + amplitude * Math.Sin(frequency * (x - x1))));
+			points.Add(new ShapePoint(x, midY + amplitude * JsMath.Sin(frequency * (x - x1))));
 		}
 
 		return points;
@@ -55,8 +56,8 @@ internal static class ShapePaths
 		for (var i = 0; i < count; i++)
 		{
 			var angle = start + i * step;
-			var x = centerX + radius * Math.Cos(angle);
-			var y = centerY + radius * Math.Sin(angle);
+			var x = centerX + radius * JsMath.Cos(angle);
+			var y = centerY + radius * JsMath.Sin(angle);
 			points.Add(negate ? new ShapePoint(-x, -y) : new ShapePoint(x, y));
 		}
 
@@ -68,13 +69,13 @@ internal static class ShapePaths
 		Join(
 			"M", x + radius, y,
 			"H", x + width - radius,
-			"A", radius, radius, 0, 0, 1, x + width, y + radius,
+			"A", radius, radius, 0.0, 0.0, 1.0, x + width, y + radius,
 			"V", y + height - radius,
-			"A", radius, radius, 0, 0, 1, x + width - radius, y + height,
+			"A", radius, radius, 0.0, 0.0, 1.0, x + width - radius, y + height,
 			"H", x + radius,
-			"A", radius, radius, 0, 0, 1, x, y + height - radius,
+			"A", radius, radius, 0.0, 0.0, 1.0, x, y + height - radius,
 			"V", y + radius,
-			"A", radius, radius, 0, 0, 1, x + radius, y,
+			"A", radius, radius, 0.0, 0.0, 1.0, x + radius, y,
 			"Z");
 
 	/// <summary>A JavaScript array of strings and numbers joined with spaces, as the path builders write them.</summary>
@@ -91,7 +92,6 @@ internal static class ShapePaths
 			text.Append(part switch
 			{
 				double number => N(number),
-				int number => N(number),
 				_ => (string)part,
 			});
 		}

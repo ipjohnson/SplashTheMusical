@@ -96,6 +96,10 @@ internal static class ElkDrawing
 
 		public override bool Detect(ReadOnlySpan<char> text) => inner.Detect(text);
 
+		protected override TDocument? AsDocument(MermaidDocument document) => document as TDocument;
+
+		protected override TLayout? AsLayout(DiagramLayout layout) => layout as TLayout;
+
 		public override TDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context) => inner.Parse(source, context);
 
 		public override void Write(TDocument document, StringBuilder output) => inner.Write(document, output);
