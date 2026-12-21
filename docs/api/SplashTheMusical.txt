@@ -129,11 +129,10 @@ public sealed class MermaidStyleCache : IMermaidStyleCache
   public int Count { get; }
   public static IMermaidStyleCache None { get; }
   public void Clear()
-public sealed class MermaidStyleKey : IEquatable<MermaidStyleKey>
+public sealed class MermaidStyleKey
   public IThemeProvider Themes { get; }
   public MermaidValue DocumentConfig { get; }
   public MermaidValue? SiteConfig { get; }
-  public bool Equals(MermaidStyleKey? other)
   public bool HasCallConfig { get; }
   public override bool Equals(object? obj)
   public override int GetHashCode()

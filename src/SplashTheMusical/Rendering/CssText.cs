@@ -103,6 +103,23 @@ internal static class CssText
 		return true;
 	}
 
+	/// <summary>
+	/// Whether <paramref name="text"/> is one of <paramref name="names"/> under <see cref="StringComparison.OrdinalIgnoreCase"/>,
+	/// a lookup in a short list that allocates nothing.
+	/// </summary>
+	public static bool IsOneOfIgnoreCase(ReadOnlySpan<char> text, string[] names)
+	{
+		foreach (var name in names)
+		{
+			if (text.Equals(name, StringComparison.OrdinalIgnoreCase))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	public static bool IsNameChar(char c) => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' || (c > '\u007f' && !char.IsWhiteSpace(c) && !char.IsControl(c));
 
 	/// <summary>A number as Chromium serializes one in a declaration: six significant digits, no trailing zeros.</summary>

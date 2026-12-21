@@ -240,7 +240,7 @@ internal sealed class HandDrawn
 			return geometry;
 		}
 
-		var drawn = new Dictionary<ShapeElement, RoughDrawable>(ReferenceEqualityComparer.Instance);
+		var drawn = new RoughDrawable[rough.Count];
 		var order = new List<(int RoughOrder, int Index)>(rough.Count);
 		for (var i = 0; i < rough.Count; i++)
 		{
@@ -251,10 +251,20 @@ internal sealed class HandDrawn
 		foreach (var (_, index) in order)
 		{
 			var element = rough[index];
-			drawn[element] = Draw(element, Options(element.RoughCall, compiledStyles, styles));
+			var drawable = Draw(element, Options(element.RoughCall, compiledStyles, styles));
+
+			// An element the geometry holds twice takes the drawable drawn for it last at both places.
+			for (var i = 0; i < rough.Count; i++)
+			{
+				if (ReferenceEquals(rough[i], element))
+				{
+					drawn[i] = drawable;
+				}
+			}
 		}
 
-		var elements = Replace(geometry.Elements, drawn);
+		var next = 0;
+		var elements = Replace(geometry.Elements, drawn, ref next);
 		var bounds = ShapeDrawings.BoundsOf(elements, geometry.Label, geometry.LabelTranslate);
 		return new ShapeGeometry
 		{
@@ -269,11 +279,13 @@ internal sealed class HandDrawn
 		};
 	}
 
+	private static bool IsRough(ShapeElement element) => element.Rough && element.Drawable is null && element.Kind != ShapeElementKind.Group;
+
 	private static void Collect(IReadOnlyList<ShapeElement> elements, List<ShapeElement> rough)
 	{
 		foreach (var element in elements)
 		{
-			if (element.Rough && element.Drawable is null && element.Kind != ShapeElementKind.Group)
+			if (IsRough(element))
 			{
 				rough.Add(element);
 			}
@@ -285,20 +297,24 @@ internal sealed class HandDrawn
 		}
 	}
 
-	private static ShapeElement[] Replace(IReadOnlyList<ShapeElement> elements, Dictionary<ShapeElement, RoughDrawable> drawn)
+	/// <summary>
+	/// The elements with the drawables of <paramref name="drawn"/>, which <see cref="Collect"/> gave in the order this
+	/// walk meets the rough elements. <paramref name="next"/> is the index of the next one.
+	/// </summary>
+	private static ShapeElement[] Replace(IReadOnlyList<ShapeElement> elements, RoughDrawable[] drawn, ref int next)
 	{
 		var result = new ShapeElement[elements.Count];
 		for (var i = 0; i < elements.Count; i++)
 		{
 			var element = elements[i];
-			if (drawn.TryGetValue(element, out var drawable))
+			if (IsRough(element))
 			{
-				element = element with { Drawable = drawable };
+				element = element with { Drawable = drawn[next++] };
 			}
 
 			if (element.Children is { } children)
 			{
-				element = element with { Children = Replace(children, drawn) };
+				element = element with { Children = Replace(children, drawn, ref next) };
 			}
 
 			result[i] = element;

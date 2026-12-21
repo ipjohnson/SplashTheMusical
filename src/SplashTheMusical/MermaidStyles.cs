@@ -178,7 +178,7 @@ public sealed class MermaidStyles
 /// document's own front matter and directives. Two keys are equal when the inputs are equal by value, so two documents
 /// whose front matter differs only in its title share one entry.
 /// </summary>
-public sealed class MermaidStyleKey : IEquatable<MermaidStyleKey>
+public sealed class MermaidStyleKey
 {
 	private readonly int _hash;
 
@@ -234,16 +234,14 @@ public sealed class MermaidStyleKey : IEquatable<MermaidStyleKey>
 
 	internal ConfigSite Site { get; }
 
-	public bool Equals(MermaidStyleKey? other) =>
-		ReferenceEquals(this, other)
-		|| (other is not null
-			&& _hash == other._hash
-			&& string.Equals(DiagramType, other.DiagramType, StringComparison.Ordinal)
-			&& ReferenceEquals(Module, other.Module)
-			&& Site.SameAs(other.Site)
-			&& (ReferenceEquals(DocumentConfig, other.DocumentConfig) || DocumentConfig.Equals(other.DocumentConfig)));
-
-	public override bool Equals(object? obj) => obj is MermaidStyleKey other && Equals(other);
+	public override bool Equals(object? obj) =>
+		obj is MermaidStyleKey other
+		&& (ReferenceEquals(this, other)
+			|| (_hash == other._hash
+				&& string.Equals(DiagramType, other.DiagramType, StringComparison.Ordinal)
+				&& ReferenceEquals(Module, other.Module)
+				&& Site.SameAs(other.Site)
+				&& (ReferenceEquals(DocumentConfig, other.DocumentConfig) || DocumentConfig.Equals(other.DocumentConfig))));
 
 	public override int GetHashCode() => _hash;
 }
