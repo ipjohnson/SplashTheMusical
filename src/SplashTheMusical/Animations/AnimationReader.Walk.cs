@@ -1,3 +1,5 @@
+using InauguralSwim;
+
 namespace SplashTheMusical.Animations;
 
 /// <summary>
@@ -131,7 +133,7 @@ internal sealed partial class AnimationReader
 		if (options.TryGetValue("only", out var onlyNode))
 		{
 			var kept = WalkControls(onlyNode, "only", walk);
-			visited = visited.FindAll(kept.Contains);
+			visited = visited.FindAll(x => kept.Contains(x));
 		}
 
 		if (options.TryGetValue("from", out var fromNode) && WalkControls(fromNode, "from", walk) is [var start, ..])
@@ -161,7 +163,8 @@ internal sealed partial class AnimationReader
 			}
 
 			var type = control.Kind is ScreenControlKind.Field or ScreenControlKind.Area;
-			var action = new ActionDraft(type ? ActionKind.Type : ActionKind.Press, node, Targets([control.Element]), new StateDraft { Text = control.Value });
+			var controlState = new StateDraft { Text = control.Value };
+			var action = new ActionDraft(type ? ActionKind.Type : ActionKind.Press, node, Targets([control.Element]), controlState);
 			steps.Add(new StepDraft(node, null, null, [action]));
 		}
 
@@ -280,7 +283,7 @@ internal sealed partial class AnimationReader
 			foreach (var target in ReadTargets(control, "type", null))
 			{
 				var element = target.Elements[0];
-				var found = _order?.Walk()?.Of(element.Element);
+				var found = ControlOf(element.Element);
 				if (found is not { Kind: ScreenControlKind.Field or ScreenControlKind.Area })
 				{
 					Report(AnimationProblemCode.PropertyNotApplicable, control, $"type writes in an input or a textarea, and {_scope.Describe(element)} is not one: {(found is null ? "name a field" : "write press")}");
@@ -304,7 +307,7 @@ internal sealed partial class AnimationReader
 		foreach (var target in ReadTargets(node, "press", null))
 		{
 			var element = target.Elements[0];
-			var found = _order?.Walk()?.Of(element.Element);
+			var found = ControlOf(element.Element);
 			if (found is null || found.Kind is ScreenControlKind.Field or ScreenControlKind.Area)
 			{
 				Report(AnimationProblemCode.PropertyNotApplicable, node, $"press clicks a button, a link, a checkbox, a radio or a select, and {_scope.Describe(element)} is not one: {(found is null ? "name a control" : "write type")}");
@@ -319,6 +322,13 @@ internal sealed partial class AnimationReader
 			};
 			actions.Add(new ActionDraft(ActionKind.Press, node, [target], new StateDraft { Text = shows }));
 		}
+	}
+
+	/// <summary>The control of <paramref name="element"/> in the screen's walk, or <c>null</c> when it is no control or the diagram has no walk.</summary>
+	private ScreenControl? ControlOf(AnimationElement element)
+	{
+		var walk = _order?.Walk();
+		return walk is null ? null : walk.Of(element);
 	}
 
 	/// <summary>Whether a step types or presses, so a walk times it.</summary>
@@ -340,7 +350,7 @@ internal sealed partial class AnimationReader
 		}
 
 		var text = action.State?.Text ?? "";
-		if (_order?.Walk()?.Of(element.Element) is { Password: true })
+		if (ControlOf(element.Element) is { Password: true })
 		{
 			text = new string('•', text.Length);
 		}
@@ -402,7 +412,7 @@ internal sealed partial class AnimationReader
 					if (_pointer)
 					{
 						var distance = Math.Sqrt(((control.X - x) * (control.X - x)) + ((control.Y - y) * (control.Y - y)));
-						var move = FittsStart + (FittsSlope * Math.Log2(1 + (distance / Math.Max(1, control.Width))));
+						var move = FittsStart + (FittsSlope * JsMath.Log2(1 + (distance / Math.Max(1, control.Width))));
 						t += Paced(Math.Clamp(Math.Round(move, 3), MoveLeast, MoveMost));
 						act.Arrive = t;
 						t += Paced(Settle);
