@@ -1,10 +1,10 @@
 // Writes the diagrams of the sample page: the first case of each folder of corpus, as tools/packages/cli-compare.sh
-// picks them, the animated diagrams, the mockups and the diagrams with icons. cases.json holds each with its source for
+// picks them, the animated diagrams, the mockups, the diagrams with icons and the collapsible flowcharts. cases.json holds each with its source for
 // the page, and cases.txt holds .NET's renderer and the path of each for WebViewerSvgsTests, which writes .NET's SVGs.
 //
 //   node viewers/web/sample/cases.mjs <repo> <out>
-import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 
 const [repo, out] = process.argv.slice(2);
 if (!repo || !out) {
@@ -27,6 +27,22 @@ add('icons', icons, 'added', 'icons', 'icons: a set the page adds');
 add('icons', icons, 'loaded', 'icons', 'icons: a loader the page gives');
 add('icons', icons, 'url', 'icons', 'icons: the icons attribute');
 add('icons', icons, 'worker', 'icons', "icons: the page's own worker");
+
+add('collapse', 'viewers/web/sample/shop.mmd', 'default', 'collapsible');
+// A flowchart of 8 groups and 104 nodes, which the Chromium test times a click on.
+const large = ['flowchart LR'];
+for (let g = 0; g < 8; g++) {
+	large.push(`  subgraph g${g} [Group ${g + 1}]`);
+	for (let n = 0; n < 13; n++) {
+		large.push(n === 0 ? `    n${g}_0[Node ${g + 1}.1]` : `    n${g}_${Math.floor((n - 1) / 3)} --> n${g}_${n}[Node ${g + 1}.${n + 1}]`);
+	}
+	large.push('  end');
+	if (g > 0) large.push(`  n${g - 1}_12 --> n${g}_0`, `  n${g - 1}_5 --> n${g}_3`);
+}
+for (let g = 1; g < 8; g++) large.push(`  g${g}@{ view: collapsed }`);
+mkdirSync(join(out, 'generated'), { recursive: true });
+writeFileSync(join(out, 'generated', 'large.mmd'), large.join('\n') + '\n');
+add('collapse', relative(repo, join(out, 'generated', 'large.mmd')), 'default', 'collapsible', 'collapse: 104 nodes in 8 groups');
 
 const corpus = join(repo, 'corpus');
 for (const folder of readdirSync(corpus).sort()) {

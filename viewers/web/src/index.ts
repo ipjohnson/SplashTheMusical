@@ -6,6 +6,7 @@ export {
 	StmDiagramElement,
 	dedent,
 	defineStmDiagram,
+	type StmGroupsChangeEventDetail,
 	type StmPoint,
 	type StmRenderErrorEventDetail,
 	type StmRenderEventDetail,

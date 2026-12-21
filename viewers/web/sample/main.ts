@@ -7,7 +7,7 @@ import sampleIcons from './icons.json';
 
 interface SampleCase {
 	id: string;
-	group: 'animation' | 'mockup' | 'icons' | 'corpus';
+	group: 'animation' | 'mockup' | 'icons' | 'collapse' | 'corpus';
 	renderer: 'default' | 'added' | 'loaded' | 'url' | 'worker';
 	path: string;
 	source: string;
@@ -41,6 +41,10 @@ for (const sample of cases as SampleCase[]) {
 		diagram.setAttribute('icons', './icon-sets/{prefix}.json');
 	}
 
+	if (sample.group === 'collapse') {
+		diagram.collapsible = true;
+	}
+
 	diagram.source = sample.source;
 	const caption = document.createElement('figcaption');
 	const name = document.createElement('span');
@@ -62,7 +66,7 @@ for (const sample of cases as SampleCase[]) {
 	diagram.addEventListener('stm-render', (event) => {
 		show();
 		const detail = (event as CustomEvent<StmRenderEventDetail>).detail;
-		bars.replaceChildren(...[animationBar(diagram), stateTabs(diagram, detail)].filter((bar) => bar !== null));
+		bars.replaceChildren(...[animationBar(diagram), stateTabs(diagram, detail), groupsBar(diagram, detail)].filter((bar) => bar !== null));
 	});
 	diagram.addEventListener('pointerup', show);
 	diagram.addEventListener('wheel', () => requestAnimationFrame(show));
@@ -159,6 +163,22 @@ function stateTabs(diagram: StmDiagramElement, detail: StmRenderEventDetail): HT
 	const all = button('All', () => (diagram.allStates = !diagram.allStates));
 	all.setAttribute('aria-pressed', String(detail.state === null));
 	bar.append(all);
+	return bar;
+}
+
+// Open all and close all, and how many groups are closed. A click on a group's title in the diagram does the rest.
+function groupsBar(diagram: StmDiagramElement, detail: StmRenderEventDetail): HTMLElement | null {
+	if (detail.groups.length === 0) {
+		return null;
+	}
+
+	const bar = document.createElement('div');
+	bar.className = 'bar groups';
+	const count = document.createElement('span');
+	count.className = 'caption';
+	const closed = detail.groups.filter((group) => group.collapsed).length;
+	count.textContent = `${closed} of ${detail.groups.length} groups closed. Click a group's title to open or close it.`;
+	bar.append(button('Open all', () => diagram.controller.openAllGroups()), button('Close all', () => diagram.controller.closeAllGroups()), count);
 	return bar;
 }
 

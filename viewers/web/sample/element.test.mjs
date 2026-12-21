@@ -5,7 +5,8 @@
 // It holds the SVG each element receives from its Worker, and the SVG it draws in its shadow root, to .NET's. Then it
 // drives the input and the controller: a plain wheel scrolls the page until the diagram is clicked, ctrl and the wheel
 // zoom about the pointer, the keys, the controller's calls, the events and the sources of an attribute and of text.
-// Then the animation's playback, a mockup's states and the ways a host gives a renderer icons.
+// Then the animation's playback, a mockup's states, the ways a host gives a renderer icons, and the groups of a
+// collapsible flowchart, with the time a click takes.
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -24,6 +25,8 @@ const flowCase = 'site/public/animation/flow.mmd';
 const requestFlowCase = 'tests/SplashTheMusical.Tests/Fixtures/Animation/request-flow.mmd';
 const endingsCase = 'site/public/animation/flowchart-endings.mmd';
 const statesCase = 'corpus/mockup/states.mockup';
+const shopCase = 'viewers/web/sample/shop.mmd';
+const largeCase = 'collapse: 104 nodes in 8 groups';
 
 let browser;
 let server;
@@ -93,8 +96,10 @@ test("each element draws .NET's SVG", async () => {
 		}
 
 		const parsed = await page.evaluate((text) => new XMLSerializer().serializeToString(new DOMParser().parseFromString(text, 'image/svg+xml').documentElement), dotnet);
-		if (result.drawn !== parsed) {
-			problems.push(`${sample.id}: the SVG in the shadow root differs from .NET's as the browser reads it ${difference(parsed, result.drawn ?? '')}`);
+		// The element makes each group's title a button, which .NET's SVG does not have.
+		const drawn = (result.drawn ?? '').replace(/ data-stm-group="[^"]*" role="button" tabindex="0" aria-expanded="(?:true|false)" aria-label="[^"]*"/g, '');
+		if (drawn !== parsed) {
+			problems.push(`${sample.id}: the SVG in the shadow root differs from .NET's as the browser reads it ${difference(parsed, drawn)}`);
 			continue;
 		}
 
@@ -620,6 +625,180 @@ test('the icons attribute fetches a set once for each prefix a diagram names', a
 	page.off('request', listen);
 	assert.deepEqual(requests.sort(), ['/icon-sets/absent.json?icons=thing', '/icon-sets/sample.json?icons=cube']);
 	assert.ok(svg.includes('M12 2l9 5v10l-9 5-9-5V7z'));
+});
+
+test('a click on a group title opens the group in place, and a second click closes it and puts the camera back', async () => {
+	const diagram = await element(shopCase);
+	await diagram.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+	const open = await diagram.evaluate((e) => ({ groups: e.controller.groups.map((g) => [g.id, g.collapsed]), closed: [...e.controller.closedGroups] }));
+	// The source closes Ordering and Platform with view: collapsed.
+	assert.deepEqual(open.closed, ['ordering', 'platform']);
+	assert.equal(open.groups.length, 6);
+
+	const title = (id) =>
+		diagram.evaluate((e, group) => {
+			const node = e.shadowRoot.querySelector(`[data-stm-group="${group}"]`);
+			const box = node.getBoundingClientRect();
+			return { x: box.left + box.width / 2, y: box.top + box.height / 2, expanded: node.getAttribute('aria-expanded'), role: node.getAttribute('role') };
+		}, id);
+	const changed = () => diagram.evaluate((e) => new Promise((resolve) => e.addEventListener('stm-groupschange', (event) => resolve(event.detail), { once: true })));
+	const settle = () => new Promise((resolve) => setTimeout(resolve, 450));
+
+	const before = await title('ordering');
+	assert.equal(before.expanded, 'false');
+	assert.equal(before.role, 'button');
+	const camera = (await state(diagram)).camera;
+	let next = changed();
+	await page.mouse.click(before.x, before.y);
+	const opened = await next;
+	assert.equal(opened.group, 'ordering');
+	assert.deepEqual(opened.closed, ['platform']);
+	await settle();
+	const after = await title('ordering');
+	assert.equal(after.expanded, 'true');
+	// The title of the opened group is where the closed group's label was, unless the camera had to bring it into view.
+	const moved = await diagram.evaluate((e) => e.controller.camera.scale);
+	if (moved === camera.scale) {
+		const frame = await diagram.evaluate((e) => {
+			const host = e.getBoundingClientRect();
+			const box = e.shadowRoot.querySelector('g.cluster[data-id="ordering"] > rect').getBoundingClientRect();
+			return { left: box.left - host.left, top: box.top - host.top, right: host.right - box.right, bottom: host.bottom - box.bottom };
+		});
+		assert.ok(Math.min(frame.left, frame.top, frame.right, frame.bottom) >= 23, `the opened group is in view with its padding: ${JSON.stringify(frame)}`);
+	}
+
+	next = changed();
+	await page.mouse.click(after.x, after.y);
+	const closed = await next;
+	assert.deepEqual(closed.closed, ['ordering', 'platform']);
+	await settle();
+	const back = await title('ordering');
+	assert.ok(Math.abs(back.x - before.x) <= 1 && Math.abs(back.y - before.y) <= 1, `the title went from ${JSON.stringify(before)} to ${JSON.stringify(back)}`);
+	const restored = (await state(diagram)).camera;
+	assert.ok(Math.abs(restored.scale - camera.scale) < 1e-9, `the scale went from ${camera.scale} to ${restored.scale}`);
+});
+
+test('the title of an opened group stays under the pointer when the group fits', async () => {
+	const diagram = await element(shopCase);
+	const result = await diagram.evaluate(async (e) => {
+		const c = e.controller;
+		const changed = () => new Promise((resolve) => e.addEventListener('stm-groupschange', (event) => resolve(event.detail), { once: true }));
+		const centre = (id) => {
+			const host = e.getBoundingClientRect();
+			const box = e.shadowRoot.querySelector(`[data-stm-group="${id}"]`).getBoundingClientRect();
+			return { x: box.left + box.width / 2 - host.left, y: box.top + box.height / 2 - host.top };
+		};
+		// Zoomed out far enough, every group fits in the viewer, so the camera has no reason to move.
+		let next = changed();
+		c.closeAllGroups();
+		await next;
+		await new Promise((resolve) => setTimeout(resolve, 450));
+		c.zoomBy(0.4);
+		const before = centre('commerce');
+		const scale = c.camera.scale;
+		next = changed();
+		c.toggleGroup('commerce');
+		const detail = await next;
+		await new Promise((resolve) => setTimeout(resolve, 450));
+		const after = centre('commerce');
+		return { before, after, scale, scaleAfter: c.camera.scale, closed: detail.closed, shown: c.groups.filter((g) => g.parent === 'commerce').map((g) => [g.id, g.collapsed]) };
+	});
+	assert.equal(result.scaleAfter, result.scale);
+	assert.ok(Math.abs(result.after.x - result.before.x) <= 1 && Math.abs(result.after.y - result.before.y) <= 1, `the title went from ${JSON.stringify(result.before)} to ${JSON.stringify(result.after)}`);
+	// The groups inside the opened group keep their state, so after close all it opens to one level.
+	assert.deepEqual(result.shown, [['catalogue', true], ['ordering', true]]);
+});
+
+test('the same closed groups give the same drawing in either order, and Enter on a title toggles its group', async () => {
+	const diagram = await element(shopCase);
+	const result = await diagram.evaluate(async (e) => {
+		const c = e.controller;
+		const drawn = () => new Promise((resolve) => e.addEventListener('stm-render', (event) => resolve(event.detail.svg), { once: true }));
+		const set = async (change) => {
+			const next = drawn();
+			return change() ? next : e.svg;
+		};
+		await set(() => c.closeAllGroups());
+		await set(() => c.openGroup('edge'));
+		const one = await set(() => c.openGroup('fulfilment'));
+		await set(() => c.closeAllGroups());
+		await set(() => c.openGroup('fulfilment'));
+		const other = await set(() => c.openGroup('edge'));
+		// Opening a group inside a closed group opens the groups that hold it.
+		await set(() => c.openGroup('ordering'));
+		const nested = [...c.closedGroups];
+		const unchanged = c.openGroup('ordering');
+		return { same: one === other, closed: nested, unchanged };
+	});
+	assert.equal(result.same, true);
+	assert.deepEqual(result.closed, ['catalogue', 'platform']);
+	assert.equal(result.unchanged, false);
+
+	const toggled = await diagram.evaluate(async (e) => {
+		const changed = new Promise((resolve) => e.addEventListener('stm-groupschange', (event) => resolve(event.detail), { once: true }));
+		e.shadowRoot.querySelector('[data-stm-group="platform"]').focus();
+		return { changed, focusedBefore: e.shadowRoot.activeElement?.getAttribute('data-stm-group') };
+	});
+	assert.equal(toggled.focusedBefore, 'platform');
+	const next = diagram.evaluate((e) => new Promise((resolve) => e.addEventListener('stm-groupschange', (event) => resolve(event.detail), { once: true })));
+	await page.keyboard.press('Enter');
+	const detail = await next;
+	assert.equal(detail.group, 'platform');
+	assert.ok(!detail.closed.includes('platform'));
+	const focused = await diagram.evaluate((e) => [e.shadowRoot.activeElement?.getAttribute('data-stm-group'), e.shadowRoot.activeElement?.getAttribute('aria-expanded')]);
+	assert.deepEqual(focused, ['platform', 'true']);
+});
+
+test('on 104 nodes in 8 groups, the first motion of a click comes within 100 ms and the motion lasts at most 300 ms', async () => {
+	const diagram = await element(largeCase);
+	await diagram.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+	const sizes = await diagram.evaluate((e) => ({ groups: e.controller.groups.length, nodes: e.controller.groups.reduce((sum, g) => sum + g.nodes, 0) }));
+	assert.ok(sizes.groups >= 8 && sizes.nodes >= 100, JSON.stringify(sizes));
+	const timings = [];
+	for (const id of ['g3', 'g5', 'g3', 'g0']) {
+		const at = await diagram.evaluate((e, group) => {
+			const box = e.shadowRoot.querySelector(`[data-stm-group="${group}"]`).getBoundingClientRect();
+			return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+		}, id);
+		const next = diagram.evaluate(
+			(e) =>
+				new Promise((resolve) =>
+					e.addEventListener(
+						'stm-groupschange',
+						(event) => {
+							const drawn = e.shadowRoot.querySelector('.canvas > g > svg > svg');
+							const ends = drawn.getAnimations({ subtree: true }).filter((a) => !(a instanceof CSSAnimation)).map((a) => a.effect.getComputedTiming().endTime);
+							resolve({ group: event.detail.group, latency: event.detail.latency, duration: event.detail.duration, moving: ends.length, longest: Math.max(0, ...ends) });
+						},
+						{ once: true },
+					),
+				),
+		);
+		await page.mouse.click(at.x, at.y);
+		timings.push(await next);
+		await new Promise((resolve) => setTimeout(resolve, 450));
+	}
+
+	console.log(timings.map((t) => `${t.group}: first motion after ${t.latency.toFixed(1)} ms, ${t.moving} motions over ${t.longest} ms`).join('\n'));
+	for (const t of timings) {
+		assert.ok(t.moving > 0, `${t.group} moved nothing`);
+		assert.ok(t.latency <= 100, `the first motion of ${t.group} came after ${t.latency} ms`);
+		assert.ok(t.duration <= 300 && t.longest <= 300, `the motion of ${t.group} lasts ${t.longest} ms`);
+	}
+});
+
+test('with reduced motion a group opens with no motion', async () => {
+	const diagram = await element(largeCase);
+	await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+	const detail = await diagram.evaluate(async (e) => {
+		const changed = new Promise((resolve) => e.addEventListener('stm-groupschange', (event) => resolve(event.detail), { once: true }));
+		e.controller.toggleGroup('g6');
+		const result = await changed;
+		const drawn = e.shadowRoot.querySelector('.canvas > g > svg > svg');
+		return { duration: result.duration, moving: drawn.getAnimations({ subtree: true }).filter((a) => !(a instanceof CSSAnimation)).length, ghosts: drawn.querySelectorAll('.stm-ghosts').length };
+	});
+	await page.emulateMediaFeatures([]);
+	assert.deepEqual(detail, { duration: 0, moving: 0, ghosts: 0 });
 });
 
 function element(id) {

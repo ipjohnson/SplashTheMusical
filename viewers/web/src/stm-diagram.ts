@@ -1,6 +1,20 @@
 // The custom element <stm-diagram>. It handles input, frame ticks and drawing. Every camera, hit-test and playback
 // answer comes from the viewer kernel of splash-the-musical/viewer, as docs/viewers.md says.
-import { Camera, CameraEasing, CameraLimits, CameraTransition, HitIndex, HitTarget, PlayerTiming, ViewerRect, ViewerSize } from 'splash-the-musical/viewer';
+import {
+	Camera,
+	CameraEasing,
+	CameraLimits,
+	CameraTransition,
+	CollapseGroup,
+	CollapseState,
+	CollapseTransition,
+	HitIndex,
+	HitTarget,
+	PlayerTiming,
+	ViewerRect,
+	ViewerSize,
+} from 'splash-the-musical/viewer';
+import { CollapseMotions, boxIn, measureDrawing, playCollapse, type DrawnParts } from './collapse.ts';
 import { StmPlayer, readAnimationMetadata, timelineOf, type StmAnimationEnding, type StmAnimationState, type StmAnimationStep } from './player.ts';
 import type { RenderDone, RenderFailed, RenderReply, StmDiagnostic, StmGroup, StmRenderOptions } from './protocol.ts';
 import { StmRenderer } from './renderer.ts';
@@ -16,6 +30,12 @@ const ShiftArrowPan = 160;
 /** How fast ctrl or cmd and the wheel zoom: the factor is e to the minus this times the wheel's pixels. */
 const WheelZoomRate = 0.002;
 const LinePixels = 16;
+/** The pixels free on each side of a group that the camera brings into view when it opens. */
+const RevealPadding = 24;
+/** The pixels a pointer may move between its press and its release and still click. */
+const ClickSlop = 4;
+/** The pixels around a group's title that take a click. */
+const TitlePadding = 6;
 /** The milliseconds a first drawing waits for the icons its loaders fetch before it draws without them. */
 const IconWait = 300;
 
@@ -27,6 +47,8 @@ const style = `
 :host([hidden]) { display: none; }
 :host(:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
 :host(.stm-dragging) { cursor: grabbing; }
+:host(.stm-over-group) { cursor: pointer; }
+[data-stm-group]:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
 .canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .error { position: absolute; left: 0.5rem; right: 0.5rem; bottom: 0.5rem; margin: 0; padding: 0.5rem; font: 0.8rem/1.3 monospace; white-space: pre-wrap; background: #fff4f4; color: #8a1111; border: 1px solid #e0b4b4; }
 .error[hidden] { display: none; }
@@ -43,6 +65,20 @@ export interface StmRenderEventDetail {
 	state: string | null;
 	/** A collapsible flowchart's subgraphs, and empty otherwise. */
 	groups: StmGroup[];
+}
+
+/** The detail of the event stm-groupschange, which the element fires when it has drawn a change of its closed groups. */
+export interface StmGroupsChangeEventDetail {
+	/** The flowchart's subgraphs, each with whether the drawing shows it collapsed. */
+	groups: StmGroup[];
+	/** The ids of the closed groups. */
+	closed: string[];
+	/** The id of the group that was opened or closed, or null when several changed at once. */
+	group: string | null;
+	/** The milliseconds from the click or the call to the first frame of the motion. */
+	latency: number;
+	/** The milliseconds the motion lasts, 0 with reduced motion. */
+	duration: number;
 }
 
 /** The detail of the event stm-render-error, which the element fires when a source does not draw. */
@@ -197,25 +233,73 @@ export class StmDiagramController {
 	setReducedMotion(value: boolean | null): void {
 		this.#element.setReducedMotion(value);
 	}
+
+	/** The subgraphs of a collapsible flowchart, each with whether the drawing shows it collapsed, and empty otherwise. */
+	get groups(): readonly StmGroup[] {
+		return this.#element.rendered()?.groups ?? [];
+	}
+
+	/** The ids of the closed groups, in the order of groups. It changes with stm-groupschange. */
+	get closedGroups(): readonly string[] {
+		return this.#element.collapseState()?.closed ?? [];
+	}
+
+	/** Opens a closed group and closes an open one, as a click on its title does. It answers false when nothing changed. */
+	toggleGroup(id: string): boolean {
+		return this.#element.changeGroups((state) => state.toggle(id), id);
+	}
+
+	/** Opens a group and each group that holds it. The groups inside it keep their state. */
+	openGroup(id: string): boolean {
+		return this.#element.changeGroups((state) => state.open(id), id);
+	}
+
+	/** Closes a group. The groups inside it keep their state. */
+	closeGroup(id: string): boolean {
+		return this.#element.changeGroups((state) => state.close(id), id);
+	}
+
+	/** Opens every group. */
+	openAllGroups(): boolean {
+		return this.#element.changeGroups((state) => state.openAll(), null);
+	}
+
+	/** Closes every group, so the drawing shows the groups at the top and each opens to the groups inside it. */
+	closeAllGroups(): boolean {
+		return this.#element.changeGroups((state) => state.closeAll(), null);
+	}
 }
 
 type CameraMove = (diagram: ViewerRect, viewport: ViewerSize, limits: CameraLimits, camera: Camera) => Camera;
 
-/** Whether a move counts as the reader's, so the element stops fitting on resize, and whether it animates and clamps. */
+/**
+ * Whether a move counts as the reader's, so the element stops fitting on resize, and whether it animates and clamps.
+ * A move of the element's own, such as bringing an opened group into view, does not count as a move since then.
+ */
 interface CameraMoveOptions {
 	moved: boolean;
 	animate?: boolean;
 	clamp?: boolean;
+	own?: boolean;
+}
+
+// A place of the drawing that opens or closes a group when it is clicked: an open group's title or a closed group's node.
+interface GroupToggle {
+	id: string;
+	box: ViewerRect;
+	element: SVGGraphicsElement;
 }
 
 /**
  * Draws a Mermaid or mockup source, from its source property, its source attribute or its text content, in that
  * order. It renders in the Worker of its renderer, StmRenderer.default unless it is given another, and fires stm-render
  * or stm-render-error after each drawing. It plays the drawing's animation, and fires stm-stepchange,
- * stm-playstatechange and stm-animationchange, each with the controller's animation as its detail.
+ * stm-playstatechange and stm-animationchange, each with the controller's animation as its detail. With the attribute
+ * collapsible, a click or Enter on a group's title opens or closes the group in place, and the element fires
+ * stm-groupschange.
  */
 export class StmDiagramElement extends HTMLElement {
-	static readonly observedAttributes = ['source', 'state', 'all-states', 'ending', 'autoplay', 'icons'];
+	static readonly observedAttributes = ['source', 'state', 'all-states', 'ending', 'autoplay', 'icons', 'collapsible'];
 
 	readonly controller = new StmDiagramController(this);
 	readonly #root: ShadowRoot;
@@ -241,6 +325,20 @@ export class StmDiagramElement extends HTMLElement {
 	#intersection: IntersectionObserver | null = null;
 	#visible = false;
 	#autoplayPending = false;
+	#collapse: CollapseState | null = null;
+	// The closed groups the reader or the host chose, or null for the ones the source closes.
+	#closed: string[] | null = null;
+	#renderedSource: string | null = null;
+	// The change of the closed groups that the next drawing shows, with the clock of the click.
+	#pendingToggle: { group: string | null; at: number; focus: boolean } | null = null;
+	#toggles: GroupToggle[] = [];
+	#motions: CollapseMotions | null = null;
+	// The camera before an opened group was brought into view, by the group's id, as the pixel of its title and the
+	// scale, and the count of camera moves then, so closing the group puts the camera back unless it moved since.
+	readonly #flown = new Map<string, { scale: number; x: number; y: number; moves: number }>();
+	#moves = 0;
+	#down: { id: number; x: number; y: number } | null = null;
+	#toggledAt = 0;
 	#camera = Camera.identity;
 	#transition: CameraTransition | null = null;
 	#transitionDone: (() => void)[] = [];
@@ -360,6 +458,18 @@ export class StmDiagramElement extends HTMLElement {
 		this.#autoplayProperty = value;
 	}
 
+	/**
+	 * Whether a flowchart's groups open and close on a click, the attribute collapsible. Such a flowchart is drawn with
+	 * the layout dread.levels unless its source names a layout, so a group opens in place.
+	 */
+	get collapsible(): boolean {
+		return this.hasAttribute('collapsible');
+	}
+
+	set collapsible(value: boolean) {
+		this.toggleAttribute('collapsible', value);
+	}
+
 	/** The SVG of the last drawing, as the Worker wrote it, or null before the first. */
 	get svg(): string | null {
 		return this.#lastSvg;
@@ -466,6 +576,35 @@ export class StmDiagramElement extends HTMLElement {
 		return result;
 	}
 
+	/** The groups of the drawing and which are closed, or null for a drawing without groups. */
+	collapseState(): CollapseState | null {
+		return this.#collapse;
+	}
+
+	/**
+	 * Draws the groups as the change leaves them, with the motion of docs/viewers.md's "Collapse and expand". group is
+	 * the id whose title stays where it is. It answers false, and draws nothing, when the change leaves the closed
+	 * groups as they are or the drawing has no groups.
+	 */
+	changeGroups(change: (state: CollapseState) => CollapseState, group: string | null, focus = false): boolean {
+		const state = this.#collapse;
+		if (state === null) {
+			return false;
+		}
+
+		const next = change(state);
+		const closed = [...next.closed];
+		if (closed.join('\n') === state.closed.join('\n')) {
+			return false;
+		}
+
+		this.#collapse = next;
+		this.#closed = closed;
+		this.#pendingToggle = { group, at: performance.now(), focus };
+		this.#queueRender();
+		return true;
+	}
+
 	/** Steps with or without motion in place of the reader's setting, or follows the setting again with null. */
 	setReducedMotion(value: boolean | null): void {
 		this.#reducedOverride = value;
@@ -499,7 +638,11 @@ export class StmDiagramElement extends HTMLElement {
 	 * when the camera is there.
 	 */
 	moveCamera(move: CameraMove, how: CameraMoveOptions): Promise<void> {
-		const { moved, animate = false, clamp = false } = how;
+		const { moved, animate = false, clamp = false, own = false } = how;
+		if (!own) {
+			this.#moves++;
+		}
+
 		const diagram = this.#diagram;
 		if (diagram === null || !(this.#viewport.width > 0) || !(this.#viewport.height > 0)) {
 			if (!moved) {
@@ -634,6 +777,13 @@ export class StmDiagramElement extends HTMLElement {
 			options.ending = ending;
 		}
 
+		if (this.collapsible) {
+			options.collapsible = true;
+			if (this.#closed !== null) {
+				options.collapsedGroups = this.#closed;
+			}
+		}
+
 		return options;
 	}
 
@@ -663,9 +813,9 @@ export class StmDiagramElement extends HTMLElement {
 	#resized(viewport: ViewerSize): void {
 		this.#viewport = viewport;
 		if (this.#moved) {
-			void this.moveCamera((_, __, ___, c) => c, { moved: true, clamp: true });
+			void this.moveCamera((_, __, ___, c) => c, { moved: true, clamp: true, own: true });
 		} else {
-			void this.controller.fit();
+			void this.moveCamera((d, v, l) => Camera.fit(d, v, FitPadding, l), { moved: false, animate: true, own: true });
 		}
 	}
 
@@ -683,6 +833,14 @@ export class StmDiagramElement extends HTMLElement {
 
 	async #render(): Promise<void> {
 		const source = this.source;
+		if (source !== this.#renderedSource) {
+			// Another source starts with the groups its own text closes.
+			this.#renderedSource = source;
+			this.#closed = null;
+			this.#pendingToggle = null;
+			this.#flown.clear();
+		}
+
 		const options = this.#options();
 		const key = JSON.stringify([source, options]);
 		if (key === this.#rendered || !this.isConnected) {
@@ -749,6 +907,12 @@ export class StmDiagramElement extends HTMLElement {
 			return;
 		}
 
+		const toggle = this.#pendingToggle;
+		this.#pendingToggle = null;
+		this.#motions?.cancel();
+		this.#motions = null;
+		const last = this.#drawn;
+		const before = toggle !== null && last !== null && source === this.#drawnSource && reply.groups.length > 0 ? measureDrawing(last) : null;
 		const drawn = document.importNode(svg, true);
 		this.#frame.replaceChildren(drawn);
 		const box = drawn.viewBox.baseVal;
@@ -775,10 +939,22 @@ export class StmDiagramElement extends HTMLElement {
 			this.setAttribute('aria-label', label);
 		}
 
-		if (this.#moved) {
-			void this.moveCamera((_, __, ___, c) => c, { moved: true, clamp: true });
+		const groups = reply.groups;
+		this.#collapse =
+			groups.length === 0
+				? null
+				: new CollapseState(
+						groups.map((g) => new CollapseGroup(g.id, g.parent)),
+						groups.filter((g) => g.collapsed).map((g) => g.id),
+					);
+		const parts = groups.length === 0 ? null : measureDrawing(drawn);
+		this.#setToggles(parts, reply);
+		if (toggle !== null && before !== null && parts !== null) {
+			this.#playCollapse(before, parts, drawn, toggle, reply);
+		} else if (this.#moved) {
+			void this.moveCamera((_, __, ___, c) => c, { moved: true, clamp: true, own: true });
 		} else {
-			void this.moveCamera((d, v, l) => Camera.fit(d, v, FitPadding, l), { moved: false });
+			void this.moveCamera((d, v, l) => Camera.fit(d, v, FitPadding, l), { moved: false, own: true });
 		}
 
 		const detail: StmRenderEventDetail = {
@@ -793,6 +969,108 @@ export class StmDiagramElement extends HTMLElement {
 		this.#showPlayer(now());
 		this.dispatchEvent(new CustomEvent('stm-render', { detail, bubbles: true, composed: true }));
 		this.#startAutoplay();
+	}
+
+	// The places that open and close a group: each open group's title and each closed group's node, which a keyboard
+	// reaches as buttons.
+	#setToggles(parts: DrawnParts | null, reply: RenderDone): void {
+		this.#toggles = [];
+		this.classList.remove('stm-over-group');
+		const root = this.#drawn?.getScreenCTM()?.inverse();
+		if (parts === null || root === undefined) {
+			return;
+		}
+
+		for (const group of reply.groups) {
+			const part = parts.parts.get(group.id);
+			if (part === undefined) {
+				continue;
+			}
+
+			const element = part.label ?? part.element;
+			const bounds = part.part.bounds;
+			const label = part.label === null ? null : boxIn(part.label, root);
+			const box = !part.part.isGroup
+				? bounds
+				: label !== null && label.width > 0
+					? new ViewerRect(label.x - TitlePadding, label.y - TitlePadding, label.width + 2 * TitlePadding, label.height + 2 * TitlePadding)
+					: new ViewerRect(bounds.x, bounds.y, bounds.width, 4 * TitlePadding);
+			element.setAttribute('data-stm-group', group.id);
+			element.setAttribute('role', 'button');
+			element.setAttribute('tabindex', '0');
+			element.setAttribute('aria-expanded', String(part.part.isGroup));
+			element.setAttribute('aria-label', group.title || group.id);
+			this.#toggles.push({ id: group.id, box, element });
+		}
+	}
+
+	// The group whose title or closed node is under a pixel of the element, the smallest when several are.
+	#groupAt(point: StmPoint): string | null {
+		if (this.#toggles.length === 0) {
+			return null;
+		}
+
+		const p = this.cameraNow().toDiagram(point.x, point.y);
+		let found: GroupToggle | null = null;
+		for (const toggle of this.#toggles) {
+			if (toggle.box.contains(p.x, p.y) && (found === null || toggle.box.width * toggle.box.height < found.box.width * found.box.height)) {
+				found = toggle;
+			}
+		}
+
+		return found?.id ?? null;
+	}
+
+	// Plays the motion from the last drawing to this one: the camera holds the clicked title where it was, the parts
+	// move as the kernel plans, and the camera brings an opened group into view by the least move, or goes back to
+	// where it was before it did so when the group closes again.
+	#playCollapse(before: DrawnParts, after: DrawnParts, drawn: SVGSVGElement, toggle: { group: string | null; at: number; focus: boolean }, reply: RenderDone): void {
+		const partsOf = (measured: DrawnParts) => [...measured.parts.values()].map((p) => p.part);
+		const plan = CollapseTransition.plan(partsOf(before), partsOf(after), toggle.group);
+		this.#finishTransition();
+		const camera = toggle.group === null ? this.#camera : this.#camera.holding(plan.heldFrom, plan.heldTo);
+		this.#moved = true;
+		this.#setCamera(camera);
+		if (!this.#reduced()) {
+			this.#motions = playCollapse(before, after, drawn, plan);
+		}
+
+		let target = camera;
+		const group = toggle.group;
+		if (group === null) {
+			target = Camera.fit(this.#diagram!, this.#viewport, FitPadding, this.#limits);
+			this.#flown.clear();
+		} else if (plan.opened !== null) {
+			target = camera.reveal(plan.opened, this.#viewport, RevealPadding, this.#limits);
+			if (target !== camera) {
+				const at = camera.toScreen(plan.heldTo.x, plan.heldTo.y);
+				this.#flown.set(group, { scale: camera.scale, x: at.x, y: at.y, moves: this.#moves });
+			}
+		} else {
+			const flown = this.#flown.get(group);
+			if (flown !== undefined && flown.moves === this.#moves) {
+				target = new Camera(flown.scale, flown.x - plan.heldTo.x * flown.scale, flown.y - plan.heldTo.y * flown.scale);
+			}
+
+			this.#flown.delete(group);
+		}
+
+		if (target !== camera) {
+			void this.moveCamera(() => target, { moved: true, animate: true, own: true });
+		}
+
+		if (toggle.focus && group !== null) {
+			this.#toggles.find((t) => t.id === group)?.element.focus({ preventScroll: true });
+		}
+
+		const detail: StmGroupsChangeEventDetail = {
+			groups: reply.groups,
+			closed: reply.groups.filter((g) => g.collapsed).map((g) => g.id),
+			group,
+			latency: performance.now() - toggle.at,
+			duration: this.#motions?.duration ?? 0,
+		};
+		this.dispatchEvent(new CustomEvent('stm-groupschange', { detail, bubbles: true, composed: true }));
 	}
 
 	// Gives the drawing its player. Another ending of the same source goes on from where the last drawing was, as the
@@ -843,20 +1121,33 @@ export class StmDiagramElement extends HTMLElement {
 			return;
 		}
 
-		this.focus({ preventScroll: true });
+		if (!this.#root.activeElement?.hasAttribute('data-stm-group')) {
+			this.focus({ preventScroll: true });
+		}
+
 		this.#finishTransition();
 		this.setPointerCapture(event.pointerId);
-		this.#pointers.set(event.pointerId, this.#local(event));
+		const point = this.#local(event);
+		this.#down = this.#pointers.size === 0 ? { id: event.pointerId, x: point.x, y: point.y } : null;
+		this.#pointers.set(event.pointerId, point);
 		this.classList.add('stm-dragging');
 	}
 
 	#pointerMove(event: PointerEvent): void {
 		const last = this.#pointers.get(event.pointerId);
 		if (last === undefined) {
+			if (this.#toggles.length > 0) {
+				this.classList.toggle('stm-over-group', this.#groupAt(this.#local(event)) !== null);
+			}
+
 			return;
 		}
 
 		const point = this.#local(event);
+		if (this.#down !== null && Math.hypot(point.x - this.#down.x, point.y - this.#down.y) > ClickSlop) {
+			this.#down = null;
+		}
+
 		if (this.#pointers.size === 1) {
 			this.#pointers.set(event.pointerId, point);
 			void this.moveCamera((_, __, ___, c) => c.pan(point.x - last.x, point.y - last.y), { moved: true, clamp: true });
@@ -886,11 +1177,26 @@ export class StmDiagramElement extends HTMLElement {
 		if (this.#pointers.size === 0) {
 			this.classList.remove('stm-dragging');
 		}
+
+		// A press and a release in one place on a group's title opens or closes the group.
+		const down = this.#down;
+		this.#down = null;
+		if (down !== null && down.id === event.pointerId && event.type === 'pointerup') {
+			const group = this.#groupAt(this.#local(event));
+			if (group !== null && this.changeGroups((state) => state.toggle(group), group)) {
+				this.#toggledAt = performance.now();
+			}
+		}
 	}
 
 	#doubleClick(event: MouseEvent): void {
 		event.preventDefault();
 		const p = this.#local(event);
+		// The second click of a double click on a group's title is a click on the title, not a zoom.
+		if (this.#groupAt(p) !== null || performance.now() - this.#toggledAt < 500) {
+			return;
+		}
+
 		void this.moveCamera((_, __, l, c) => c.zoomAbout(DoubleClickZoom, p.x, p.y, l), { moved: true, animate: true });
 	}
 
@@ -910,6 +1216,13 @@ export class StmDiagramElement extends HTMLElement {
 
 	#key(event: KeyboardEvent): void {
 		if (event.altKey || event.ctrlKey || event.metaKey) {
+			return;
+		}
+
+		const focused = this.#root.activeElement?.getAttribute('data-stm-group') ?? null;
+		if (focused !== null && (event.key === 'Enter' || event.key === ' ')) {
+			event.preventDefault();
+			this.changeGroups((state) => state.toggle(focused), focused, true);
 			return;
 		}
 
@@ -1054,31 +1367,7 @@ function measure(svg: SVGSVGElement): HitIndex {
 			continue;
 		}
 
-		const toScreen = element.getScreenCTM();
-		if (toScreen === null) {
-			continue;
-		}
-
-		let box: DOMRect;
-		try {
-			box = element.getBBox();
-		} catch {
-			continue;
-		}
-
-		const toDiagram = root.multiply(toScreen);
-		let bounds: ViewerRect | null = null;
-		for (const [x, y] of [
-			[box.x, box.y],
-			[box.x + box.width, box.y],
-			[box.x, box.y + box.height],
-			[box.x + box.width, box.y + box.height],
-		] as const) {
-			const corner = new DOMPoint(x, y).matrixTransform(toDiagram);
-			const point = new ViewerRect(corner.x, corner.y, 0, 0);
-			bounds = bounds === null ? point : bounds.union(point);
-		}
-
+		const bounds = boxIn(element, root);
 		if (bounds !== null) {
 			targets.push(new HitTarget(element.id, bounds));
 		}
