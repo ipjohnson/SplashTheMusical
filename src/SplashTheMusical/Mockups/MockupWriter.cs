@@ -6,7 +6,7 @@ namespace SplashTheMusical.Mockups;
 
 /// <summary>
 /// Writes a mockup as one canonical source, the inverse of <see cref="MockupParser"/>. The keyword line comes first,
-/// then <c>body</c>, <c>style</c>, <c>preset</c>, <c>canvas</c> and <c>states</c> in the order of docs/mockup.md's
+/// then <c>body</c>, <c>style</c>, <c>preset</c>, <c>canvas</c>, <c>states</c> and <c>data</c> in the order of docs/mockup.md's
 /// table of the body, each left out where it holds its default. An element without children is one line. A text is
 /// plain where <c>YamlReader</c> reads it back as the same text, and double-quoted otherwise.
 /// </summary>
@@ -64,6 +64,62 @@ internal static class MockupWriter
 			}
 
 			output.Append("]\n");
+		}
+
+		if (document.Data.Count > 0)
+		{
+			output.Append("data:\n");
+			foreach (var set in document.Data)
+			{
+				WriteSet(output, set);
+			}
+		}
+	}
+
+	/// <summary>
+	/// A set under <c>data</c>: its name, and each row in the flow style, or in the block style when a field holds
+	/// nothing, which a flow mapping cannot write.
+	/// </summary>
+	private static void WriteSet(StringBuilder output, MockupDataSet set)
+	{
+		output.Append(Indent);
+		WriteText(output, set.Name, flow: false);
+		output.Append(':');
+		if (set.Rows.Count == 0)
+		{
+			output.Append(" []\n");
+			return;
+		}
+
+		output.Append('\n');
+		foreach (var row in set.Rows)
+		{
+			output.Append(Indent).Append(Indent).Append("- ");
+			if (row.Values.Contains(null))
+			{
+				for (var i = 0; i < row.Fields.Count; i++)
+				{
+					output.Append(i == 0 ? "" : Indent + Indent + Indent).Append(row.Fields[i]).Append(':');
+					if (row.Values[i] is { } value)
+					{
+						output.Append(' ');
+						WriteText(output, value, flow: false);
+					}
+
+					output.Append('\n');
+				}
+
+				continue;
+			}
+
+			output.Append('{');
+			for (var i = 0; i < row.Fields.Count; i++)
+			{
+				output.Append(i == 0 ? " " : ", ").Append(row.Fields[i]).Append(": ");
+				WriteText(output, row.Values[i]!, flow: true);
+			}
+
+			output.Append(row.Fields.Count == 0 ? "}\n" : " }\n");
 		}
 	}
 
@@ -165,6 +221,9 @@ internal static class MockupWriter
 		count += element.Name is null ? 0 : 1;
 		count += element.Alt is null ? 0 : 1;
 		count += element.Href is null ? 0 : 1;
+		count += element.Each is null ? 0 : 1;
+		count += element.If is null ? 0 : 1;
+		count += element.Raw?.Count ?? 0;
 		return count;
 	}
 
@@ -183,7 +242,9 @@ internal static class MockupWriter
 		}
 
 		WriteAttribute(output, "text", element.Text, flow, indent, ref first);
-		WriteAttribute(output, "style", element.StyleText, flow, indent, ref first);
+		WriteAttribute(output, "style", RawOr(element, "style", element.StyleText), flow, indent, ref first);
+		WriteAttribute(output, "class", RawOr(element, "class", null), flow, indent, ref first);
+		WriteAttribute(output, "in", RawOr(element, "in", null), flow, indent, ref first);
 		if (element.In is { } states)
 		{
 			Key(output, "in", flow, indent, ref first);
@@ -206,17 +267,36 @@ internal static class MockupWriter
 			output.Append(flow ? "" : "\n");
 		}
 
-		WriteAttribute(output, "colspan", element.ColumnSpan?.ToString(CultureInfo.InvariantCulture), flow, indent, ref first);
-		WriteAttribute(output, "value", element.Value, flow, indent, ref first);
+		WriteAttribute(output, "each", element.Each, flow, indent, ref first);
+		WriteAttribute(output, "if", element.If, flow, indent, ref first);
+		WriteAttribute(output, "colspan", RawOr(element, "colspan", element.ColumnSpan?.ToString(CultureInfo.InvariantCulture)), flow, indent, ref first);
+		WriteAttribute(output, "value", RawOr(element, "value", element.Value), flow, indent, ref first);
 		WriteAttribute(output, "placeholder", element.Placeholder, flow, indent, ref first);
-		WriteAttribute(output, "type", element.Type, flow, indent, ref first);
-		WriteAttribute(output, "checked", element.Checked ? "true" : null, flow, indent, ref first);
-		WriteAttribute(output, "selected", element.Selected ? "true" : null, flow, indent, ref first);
-		WriteAttribute(output, "max", element.Max, flow, indent, ref first);
-		WriteAttribute(output, "open", element.Open ? "true" : null, flow, indent, ref first);
+		WriteAttribute(output, "type", RawOr(element, "type", element.Type), flow, indent, ref first);
+		WriteAttribute(output, "checked", RawOr(element, "checked", element.Checked ? "true" : null), flow, indent, ref first);
+		WriteAttribute(output, "selected", RawOr(element, "selected", element.Selected ? "true" : null), flow, indent, ref first);
+		WriteAttribute(output, "max", RawOr(element, "max", element.Max), flow, indent, ref first);
+		WriteAttribute(output, "open", RawOr(element, "open", element.Open ? "true" : null), flow, indent, ref first);
 		WriteAttribute(output, "name", element.Name, flow, indent, ref first);
 		WriteAttribute(output, "alt", element.Alt, flow, indent, ref first);
 		WriteAttribute(output, "href", element.Href, flow, indent, ref first);
+	}
+
+	/// <summary>The attribute's text as written when it is read for each row, or else <paramref name="value"/>.</summary>
+	private static string? RawOr(MockupElement element, string name, string? value)
+	{
+		if (element.Raw is { } raw)
+		{
+			foreach (var attribute in raw)
+			{
+				if (attribute.Name == name)
+				{
+					return attribute.Text;
+				}
+			}
+		}
+
+		return value;
 	}
 
 	/// <summary>Whether the parser reads a list written under an element's key as these runs: always for a <c>p</c> and a heading, and else when a run is a text.</summary>

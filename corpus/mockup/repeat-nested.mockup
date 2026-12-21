@@ -1,0 +1,23 @@
+mockup
+canvas: { width: 420 }
+data:
+  teams:
+    - { name: Editor, lead: Ada, late: yes }
+    - { name: Docs, lead: Grace, late: "" }
+  people:
+    - { name: Lin }
+    - { name: Sam }
+style: |
+  :root { padding: 16px; gap: 12px }
+  .team { gap: 4px; padding: 8px; border: 1px solid var(--border) }
+  .head { flex-direction: row; gap: 8px; align-items: center }
+  .late { color: #b3261e }
+body:
+  - .team:
+      each: teams
+      children:
+        - .head:
+            - h3: ${name} team
+            - span.late: { if: late, text: Late }
+        - ul:
+            - li: { each: people, text: $name with $lead }

@@ -19,7 +19,16 @@ internal sealed class MockupParseContext(int bodyStart, ResourceLimits limits, C
 	/// <summary>Every diagnostic of the parse, also those found before the mockup's body.</summary>
 	public List<MermaidDiagnostic> Diagnostics { get; } = diagnostics;
 
-	public void Add(MermaidDiagnostic diagnostic) => Diagnostics.Add(diagnostic);
+	private readonly HashSet<MermaidDiagnostic> _added = [];
+
+	/// <summary>Adds a problem, once: each copy of a repeat reads the same element, and its problem is given once.</summary>
+	public void Add(MermaidDiagnostic diagnostic)
+	{
+		if (_added.Add(diagnostic))
+		{
+			Diagnostics.Add(diagnostic);
+		}
+	}
 }
 
 /// <summary>

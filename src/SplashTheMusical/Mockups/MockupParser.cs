@@ -8,7 +8,7 @@ namespace SplashTheMusical.Mockups;
 /// Reads the body of a mockup, the YAML mapping under the keyword line, as docs/mockup.md gives it. It has no upstream
 /// grammar, because mermaid.js has no such type.
 /// </summary>
-internal ref struct MockupParser
+internal ref partial struct MockupParser
 {
 	/// <summary>
 	/// The keys of the body the parser reads, each with an example in YAML and what it holds. <see cref="MockupReference"/>
@@ -23,6 +23,7 @@ internal ref struct MockupParser
 		("preset", "preset: clean", $"{MockupProblems.List(MockupPresets.Names, "or")}. {MockupPresets.Default} when left out"),
 		("canvas", "canvas: { width: 480 }", "In px. 800 wide, and as tall as the content, when left out"),
 		("states", "states: [Empty, List]", "The screen's states. The first is the default"),
+		("data", "data: { plans: [{ name: Ship, status: ok }] }", "Named sets of rows, which 'each' draws an element for"),
 	];
 
 	private static readonly string[] BodyKeys = BuildBodyKeys();
@@ -85,6 +86,8 @@ internal ref struct MockupParser
 		("style", [], "Declarations for this element alone, as \"width: 120px; color: red\""),
 		("class", [], "More classes, separated by spaces"),
 		("in", [], "The states it is drawn in, a name or a list, as 'in: [List, Dialog]'"),
+		("each", [], "Draws it once for each row of a set of data, as 'each: plans'"),
+		("if", [], "Draws it only when the row's field has a value, as 'if: late'"),
 		("colspan", ["th", "td"], "The number of columns the cell spans"),
 		("value", ["input", "select", "textarea", "progress"], "The text the control shows, or a progress bar's number"),
 		("placeholder", ["input", "select", "textarea"], "The text it shows dimmed when it has no value"),
@@ -114,7 +117,16 @@ internal ref struct MockupParser
 	/// <summary>The attributes of docs/mockup.md that are not built, which are a problem that says so.</summary>
 	private static readonly string[] NotBuiltAttributes = BuildNotBuiltAttributes();
 
-	private static string[] BuildNotBuiltAttributes() => ["each", "if", "slot"];
+	private static string[] BuildNotBuiltAttributes() => ["slot"];
+
+	/// <summary>
+	/// The attributes whose value the parser checks or reads into more than a text, of which <c>value</c> only on a
+	/// progress bar. One whose value holds a <c>$</c> is kept as written in <see cref="MockupElement.Raw"/>, and read for
+	/// each row when a repeat draws it.
+	/// </summary>
+	private static readonly string[] ReadForEachRow = BuildReadForEachRow();
+
+	private static string[] BuildReadForEachRow() => ["style", "class", "in", "colspan", "value", "type", "checked", "selected", "max", "open"];
 
 	private static string[] Flatten((string[] Tags, string Is)[] groups)
 	{
@@ -137,6 +149,15 @@ internal ref struct MockupParser
 	private readonly List<(MockupElement Element, List<(string Name, int Line, int Column)> Names)> _ins = [];
 	private int _elements;
 	private bool _failed;
+
+	/// <summary>The rows the element being drawn reads, the outermost repeat's first.</summary>
+	private readonly List<(MockupDataSet Set, MockupRow Row)> _rows = [];
+
+	/// <summary>When it is not <c>null</c>, a problem is given once for each place, as each copy of a repeat is checked.</summary>
+	private HashSet<(int Line, int Column)>? _onePerPlace;
+
+	/// <summary>The elements and runs of the drawn tree so far, which are held to <see cref="ResourceLimits.MaxElements"/>.</summary>
+	private int _drawn;
 
 	private MockupParser(ReadOnlySpan<char> source, MockupParseContext context)
 	{
@@ -224,7 +245,10 @@ internal ref struct MockupParser
 				case "states":
 					ReadStates(entry, valueSpan, document);
 					break;
-				case "data" or "components" or "use":
+				case "data":
+					ReadData(entry, valueSpan, document);
+					break;
+				case "components" or "use":
 					Fail(MockupProblems.NotBuilt, $"'{key}' is not built yet. This version reads {MockupProblems.List(BodyKeys)}.", keySpan.Line, keySpan.Column);
 					break;
 				default:
@@ -238,8 +262,26 @@ internal ref struct MockupParser
 			Fail(MockupProblems.Yaml, "A mockup needs the key 'body' with its elements.", line + 1, 1);
 		}
 
+		CheckRepeatIds(document.Body, false);
+		var found = _context.Diagnostics.Count;
 		CheckParents(document.Body, null);
+		var placed = _context.Diagnostics.Count == found;
 		ResolveStates(document);
+		var resolved = _ins.Count;
+		Draw(document);
+		if (!ReferenceEquals(document.Drawn, document.Body))
+		{
+			// The drawn tree shows what the written one cannot, such as an 'if' that leaves a details without its summary.
+			if (placed)
+			{
+				_onePerPlace = [];
+				CheckParents(document.Drawn, null);
+				_onePerPlace = null;
+			}
+
+			ResolveIns(document, resolved);
+		}
+
 		foreach (var diagnostic in _context.Diagnostics)
 		{
 			if (diagnostic.Severity == DiagnosticSeverity.Error)
@@ -312,12 +354,29 @@ internal ref struct MockupParser
 	/// </summary>
 	private void ResolveStates(MockupDocument document)
 	{
+		var states = ResolveIns(document, 0);
+		foreach (var rule in document.Rules)
+		{
+			foreach (var selector in rule.Selectors)
+			{
+				foreach (var compound in selector.Compounds)
+				{
+					CheckStateClasses(compound, document, rule, states);
+				}
+			}
+		}
+	}
+
+	/// <summary>Gives each element of <see cref="_ins"/> from <paramref name="from"/> on the states it names, and returns the sentence that lists the states.</summary>
+	private string ResolveIns(MockupDocument document, int from)
+	{
 		string[] names = [.. document.States.ConvertAll(s => s.Name)];
 		var states = names.Length == 0
 			? "The source has no states. List them in 'states', such as 'states: [Empty, List]'."
 			: $"The states are {MockupProblems.List(names)}.";
-		foreach (var (element, written) in _ins)
+		for (var i = from; i < _ins.Count; i++)
 		{
+			var (element, written) = _ins[i];
 			element.In = [];
 			foreach (var (name, line, column) in written)
 			{
@@ -332,16 +391,7 @@ internal ref struct MockupParser
 			}
 		}
 
-		foreach (var rule in document.Rules)
-		{
-			foreach (var selector in rule.Selectors)
-			{
-				foreach (var compound in selector.Compounds)
-				{
-					CheckStateClasses(compound, document, rule, states);
-				}
-			}
-		}
+		return states;
 	}
 
 	private void CheckStateClasses(MockupCompound compound, MockupDocument document, MockupRule rule, string states)
@@ -837,119 +887,16 @@ internal ref struct MockupParser
 				continue;
 			}
 
-			switch (name)
+			if (value.Kind == MermaidValueKind.String
+				&& value.String.Contains('$', StringComparison.Ordinal)
+				&& Array.IndexOf(ReadForEachRow, name) >= 0
+				&& (name != "value" || element.Tag == "progress"))
 			{
-				case "text" or "children" when element.HoldsNothing:
-					Fail(MockupProblems.InvalidElement, HoldsNothing(element.Tag), keySpan.Line, keySpan.Column);
-					break;
-				case "text" when element.Tag == "select":
-					Fail(MockupProblems.InvalidElement, SelectText, keySpan.Line, keySpan.Column);
-					break;
-				case "value" when element.Tag == "progress":
-					element.Value = Number(value, name, valueSpan, "A progress bar's 'value' is a number from 0, such as 'value: 0.4'.", above: false);
-					break;
-				case "max":
-					element.Max = Number(value, name, valueSpan, "A progress bar's 'max' is a number above 0, such as 'max: 10'.", above: true);
-					break;
-				case "selected":
-					element.Selected = Flag(value, name, valueSpan);
-					break;
-				case "open":
-					element.Open = Flag(value, name, valueSpan);
-					break;
-				case "value":
-					element.Value = Text(value, name, valueSpan);
-					shown ??= keySpan;
-					break;
-				case "placeholder":
-					element.Placeholder = Text(value, name, valueSpan);
-					shown ??= keySpan;
-					break;
-				case "name":
-					element.Name = Text(value, name, valueSpan);
-					break;
-				case "alt":
-					element.Alt = Text(value, name, valueSpan);
-					break;
-				case "href":
-					element.Href = Text(value, name, valueSpan);
-					break;
-				case "type":
-					if (Text(value, name, valueSpan) is { } type)
-					{
-						if (MockupElement.IsInputType(type))
-						{
-							element.Type = type;
-						}
-						else
-						{
-							Fail(MockupProblems.InvalidValue, $"'{type}' is not an input's type. The types are {MockupProblems.List(MockupElement.InputTypes)}.", valueSpan.Line, valueSpan.Column);
-						}
-					}
-
-					break;
-				case "checked":
-					element.Checked = Flag(value, name, valueSpan);
-					toggled = keySpan;
-					break;
-				case "colspan":
-					if (Text(value, name, valueSpan) is { } span)
-					{
-						if (int.TryParse(span, NumberStyles.None, CultureInfo.InvariantCulture, out var columns) && columns is >= 1 and <= MaxColumnSpan)
-						{
-							element.ColumnSpan = columns;
-						}
-						else
-						{
-							Fail(MockupProblems.InvalidValue, $"'colspan' is a whole number of columns from 1 to {MaxColumnSpan}, such as 'colspan: 2'.", valueSpan.Line, valueSpan.Column);
-						}
-					}
-
-					break;
-				case "text" when value.Kind == MermaidValueKind.Sequence:
-					element.Runs = [];
-					ReadRuns(value, valueSpan, element.Runs);
-					break;
-				case "text":
-					element.Text = Text(value, name, valueSpan);
-					break;
-				case "children":
-					ReadChildren(value, valueSpan, element.Children, elementKey);
-					break;
-				case "style":
-					if (Text(value, name, valueSpan) is { } css)
-					{
-						element.StyleText = css;
-						MockupCssReader.ReadDeclarations(css, TextPlace(valueSpan), element.Style, _context.Add);
-					}
-
-					break;
-				case "in":
-					ReadIn(element, value, valueSpan);
-					break;
-				case "class":
-					if (Text(value, name, valueSpan) is { } classes)
-					{
-						foreach (var range in classes.AsSpan().Split(' '))
-						{
-							var one = classes.AsSpan()[range];
-							if (one.Length == 0)
-							{
-								continue;
-							}
-
-							if (!CssText.IsIdentifier(one))
-							{
-								Fail(MockupProblems.InvalidValue, $"'{one}' is not a class name.", valueSpan.Line, valueSpan.Column);
-								continue;
-							}
-
-							element.Classes.Add(one.ToString());
-						}
-					}
-
-					break;
+				(element.Raw ??= []).Add(new MockupRawAttribute(name, value.String) { KeyAt = keySpan, ValueAt = valueSpan });
+				continue;
 			}
+
+			ReadAttribute(element, elementKey, name, value, keySpan, valueSpan, ref shown, ref toggled);
 		}
 
 		if ((element.Text is not null || element.Runs is not null) && element.Children.Count > 0)
@@ -957,6 +904,16 @@ internal ref struct MockupParser
 			Fail(MockupProblems.InvalidElement, $"'{elementKey}' has text and children. An element has one or the other, so put the text in a child such as 'p'.", element.Line, element.Column);
 		}
 
+		// An attribute read for each row may make the element a toggle or not, so each copy is checked when it is drawn.
+		if (element.Raw is null)
+		{
+			CheckToggle(element, shown, toggled);
+		}
+	}
+
+	/// <summary>Refuses a text on a checkbox or a radio, at <paramref name="shown"/>, and <c>checked</c> on another input, at <paramref name="toggled"/>.</summary>
+	private void CheckToggle(MockupElement element, YamlSpan? shown, YamlSpan? toggled)
+	{
 		if (element.IsToggle && shown is { } text)
 		{
 			Fail(MockupProblems.InvalidElement, $"An input of type {element.Type} shows no text. Put its label in an element beside it, such as '- p: Remember me'.", text.Line, text.Column);
@@ -965,6 +922,148 @@ internal ref struct MockupParser
 		if (toggled is { } place && !element.IsToggle)
 		{
 			Fail(MockupProblems.InvalidElement, "'checked' is for an input of type checkbox or radio, such as '- input: { type: checkbox, checked: true }'.", place.Line, place.Column);
+		}
+	}
+
+	/// <summary>One attribute that the element's tag takes, read into the element.</summary>
+	private void ReadAttribute(MockupElement element, string elementKey, string name, MermaidValue value, YamlSpan keySpan, YamlSpan valueSpan, ref YamlSpan? shown, ref YamlSpan? toggled)
+	{
+		switch (name)
+		{
+			case "text" or "children" when element.HoldsNothing:
+				Fail(MockupProblems.InvalidElement, HoldsNothing(element.Tag), keySpan.Line, keySpan.Column);
+				break;
+			case "text" when element.Tag == "select":
+				Fail(MockupProblems.InvalidElement, SelectText, keySpan.Line, keySpan.Column);
+				break;
+			case "value" when element.Tag == "progress":
+				element.Value = Number(value, name, valueSpan, "A progress bar's 'value' is a number from 0, such as 'value: 0.4'.", above: false);
+				break;
+			case "max":
+				element.Max = Number(value, name, valueSpan, "A progress bar's 'max' is a number above 0, such as 'max: 10'.", above: true);
+				break;
+			case "selected":
+				element.Selected = Flag(value, name, valueSpan);
+				break;
+			case "open":
+				element.Open = Flag(value, name, valueSpan);
+				break;
+			case "value":
+				element.Value = Text(value, name, valueSpan);
+				shown ??= keySpan;
+				break;
+			case "placeholder":
+				element.Placeholder = Text(value, name, valueSpan);
+				shown ??= keySpan;
+				break;
+			case "name":
+				element.Name = Text(value, name, valueSpan);
+				break;
+			case "alt":
+				element.Alt = Text(value, name, valueSpan);
+				break;
+			case "href":
+				element.Href = Text(value, name, valueSpan);
+				break;
+			case "type":
+				if (Text(value, name, valueSpan) is { } type)
+				{
+					if (MockupElement.IsInputType(type))
+					{
+						element.Type = type;
+					}
+					else
+					{
+						Fail(MockupProblems.InvalidValue, $"'{type}' is not an input's type. The types are {MockupProblems.List(MockupElement.InputTypes)}.", valueSpan.Line, valueSpan.Column);
+					}
+				}
+
+				break;
+			case "checked":
+				element.Checked = Flag(value, name, valueSpan);
+				toggled = keySpan;
+				break;
+			case "colspan":
+				if (Text(value, name, valueSpan) is { } span)
+				{
+					if (int.TryParse(span, NumberStyles.None, CultureInfo.InvariantCulture, out var columns) && columns is >= 1 and <= MaxColumnSpan)
+					{
+						element.ColumnSpan = columns;
+					}
+					else
+					{
+						Fail(MockupProblems.InvalidValue, $"'colspan' is a whole number of columns from 1 to {MaxColumnSpan}, such as 'colspan: 2'.", valueSpan.Line, valueSpan.Column);
+					}
+				}
+
+				break;
+			case "text" when value.Kind == MermaidValueKind.Sequence:
+				element.Runs = [];
+				ReadRuns(value, valueSpan, element.Runs);
+				break;
+			case "text":
+				element.Text = Text(value, name, valueSpan);
+				break;
+			case "children":
+				ReadChildren(value, valueSpan, element.Children, elementKey);
+				break;
+			case "style":
+				if (Text(value, name, valueSpan) is { } css)
+				{
+					element.StyleText = css;
+					MockupCssReader.ReadDeclarations(css, TextPlace(valueSpan), element.Style, _context.Add);
+				}
+
+				break;
+			case "in":
+				ReadIn(element, value, valueSpan);
+				break;
+			case "each":
+				if (Text(value, name, valueSpan) is { } set)
+				{
+					element.Each = set.Trim();
+					element.EachAt = valueSpan;
+				}
+
+				break;
+			case "if":
+				if (Text(value, name, valueSpan) is { } field)
+				{
+					field = field.Trim();
+					if (IsField(field.AsSpan(field.StartsWith('!') ? 1 : 0)))
+					{
+						element.If = field;
+						element.IfAt = valueSpan;
+					}
+					else
+					{
+						Fail(MockupProblems.InvalidValue, "'if' names a field of the row, such as 'if: late', or the field with '!' before it to draw the element when the field has no value, as 'if: \"!late\"'.", valueSpan.Line, valueSpan.Column);
+					}
+				}
+
+				break;
+			case "class":
+				if (Text(value, name, valueSpan) is { } classes)
+				{
+					foreach (var range in classes.AsSpan().Split(' '))
+					{
+						var one = classes.AsSpan()[range];
+						if (one.Length == 0)
+						{
+							continue;
+						}
+
+						if (!CssText.IsIdentifier(one))
+						{
+							Fail(MockupProblems.InvalidValue, $"'{one}' is not a class name.", valueSpan.Line, valueSpan.Column);
+							continue;
+						}
+
+						element.Classes.Add(one.ToString());
+					}
+				}
+
+				break;
 		}
 	}
 
@@ -1294,6 +1393,11 @@ internal ref struct MockupParser
 	private MockupDocument? Fail(string code, string message, int line, int column)
 	{
 		_failed = true;
+		if (_onePerPlace is not null && !_onePerPlace.Add((line, column)))
+		{
+			return null;
+		}
+
 		_context.Add(MockupProblems.Error(code, message, line, column));
 		return null;
 	}
