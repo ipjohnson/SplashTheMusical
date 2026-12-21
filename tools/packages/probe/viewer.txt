@@ -1,0 +1,40 @@
+# The cases of the viewer probe. tools/packages/transpiled-svg.sh runs them through the viewer kernel in .NET, with
+# ViewerProbeTests, and in the npm and pub packages, with viewer.mjs and viewer.dart beside this file, and fails on a
+# line of output that differs from .NET's. Each line is a case: its segments are split by "; ", and its first segment
+# names its kind. ViewerProbe.cs in tests/SplashTheMusical.Tests/Viewer says what each segment does and prints.
+
+# The camera over request-flow's viewBox in an 800 by 600 viewer.
+camera; diagram 0 -49.294921875 1026.96875 150.44362075975835; viewport 800 600; fit 20; screen 0 -49.294921875; screen 1026.96875 101.14869888475836; visible
+camera; diagram 0 -49.294921875 1026.96875 150.44362075975835; viewport 800 600; fit 20; point 250 130; zoom 1.5 250 130; screen 336.89965870307164 32.82593856655290; zoom 1.1 250 130; zoom 0.7 612 411; point 612 411
+camera; diagram 0 0 1000 500; viewport 800 600; fit 0; zoom 100 400 300; zoom 1.25 400 300; zoom 0.0001 10 10; zoom 0.5 10 10; scale 1 400 300; scale 99 400 300
+camera; diagram 10 10 100 1000; viewport 800 600; fit 50; screen 10 10; screen 110 1010
+camera; viewport 800 600; fitbox 0 0 80000 10 0; zoom 1.25 0 0; zoom 0.5 0 0; fitbox 0 0 2 2 0; fitbox 0 0 400 0 0; fitbox 5 5 0 0 0; fitbox 0 0 100 100 400
+camera; diagram 0 0 2000 1500; viewport 800 600; pan 500 500; clamp; pan -5000 -5000; clamp; pan 3000 3000; pan -300 -200; clamp
+camera; diagram 10 10 100 100; viewport 800 600; pan -500 0; clamp; pan 5000 5000; clamp; zoom 20 0 0; clamp; zoom 0.001 0 0; clamp
+camera; diagram 0 0 1000 500; viewport 800 600; limits 0.5 2 10; fit 0; zoom 0.5 0 0; clamp; pan -1000 -1000; clamp; zoom 9 300 300; clamp
+camera; pan 5 -7; zoom 2 0 0; pan 10 20; screen 1 1; point 17 15; visible
+camera; viewport 800 600; fit 0; move 3 100 -50 10 0.25 linear; at 9; at 10.125; done 10.2; at 10.25; done 10.25; move 0.5 -20 40 20 0.3 easeinout; at 20.05; at 20.15; at 20.2999; at 21; move 2 0 0 30 0.25 easeout; at 30.1; move 1 1 1 40 0 linear; at 40
+camera; ease linear 0.3; ease easeout 0.3; ease easeinout 0.3; ease easeinout 0.7; ease easeout -1; ease easeinout 2
+
+# The player over request-flow's timeline, which plays on load, loops with a hold of 0.8 and has an intro of 0.8.
+player 6 1 1 0.8 0.8 0,0.8,1.6,2.4,3.2,4,4.8,6; new 100 0 -; tick 101; tick 102.5; tick 106; tick 106.799; tick 106.8; tick 106.9; tick 112; tick 112.8; tick 120.3
+player 6 1 1 0.8 0.8 0,0.8,1.6,2.4,3.2,4,4.8,6; new 100 0 -; pause 101; prev 101; next 101; play 101; next 101; tick 111; play 111; tick 112; toggle 112.5; toggle 113
+player 6 1 1 0.8 0.8 0,0.8,1.6,2.4,3.2,4,4.8,6; new 100 0 0; tick 160; play 160; tick 163; seek -4; seek 99; seek 3.3; step 3; step 9; next 160; prev 160
+# The same with autoplay off, without loop and with no intro: paused at the final state, and play stops at the end.
+player 6 0 0 0.8 0 0,0.8,1.6,2.4,3.2,4,4.8,6; new 100 0 -; next 100; prev 100; prev 100; prev 100; play 100; tick 101; pause 101; tick 106; play 106; tick 111; tick 120
+player 6 0 0 0.8 0 0,0.8,1.6,2.4,3.2,4,4.8,6; new 100 0 -; step 5; play 100; tick 100.1; tick 101.2; play 101.2; next 102
+# A loop with a hold of 2 and a pause in the hold, and a long frame across the end, the hold and the repeat.
+player 6 0 1 2 0 0,0.8,1.6,2.4,3.2,4,4.8,6; new 100 0 -; play 100; tick 106; tick 107; pause 107; tick 167; play 167; tick 190
+player 6 1 1 0.8 0.8 0,0.8,1.6,2.4,3.2,4,4.8,6; new 100 0 -; tick 107.8; tick 99
+# Reduced motion: from step end to step end, holding the last step for its duration and the hold, and back after the intro.
+player 6 1 1 0.8 0.8 0,0.8,1.6,2.4,3.2,4,4.8,6; new 100 1 -; tick 100.8; tick 101.6; tick 103.2; tick 104.8; tick 106; tick 106.799; tick 106.8; tick 107.6; pause 107.7; play 107.7; tick 108.5
+player 6 0 1 1 0 0,0.8,1.6,2.4,3.2,4,4.8,6; new 100 1 -; step 2; play 100; pause 100; prev 100; play 100; tick 103.6; tick 104.6; tick 200
+player 6 0 0 0.8 0 0,0.8,1.6,2.4,3.2,4,4.8,6; new 100 0 -; play 100; reduced 1 101; play 101; tick 101.8; reduced 0 102; play 102; tick 103
+# request-sequence's timeline, with no intro and a hold of 1.
+player 6 1 1 1 0 0,1,2,3,4,5,6; new 0 0 -; tick 2.5; tick 6; tick 6.999; tick 7; tick 8.5; next 8.5; play 8.5; tick 12
+# The timeline is held to the cycle: a hold that is not positive and an intro outside the cycle are none.
+player 2 1 1 -1 9 0,1,2; new 0 0 -; tick 2; tick 2.5; tick 3
+player 6 1 1 0 5.99995 0,6,6; new 0 1 -; tick 60
+
+# The hit index over a group, two nodes and an edge of two parts.
+hits; target group 0 0 300 200; target A 20 20 80 40; target e1 100 30 60 20; target B 160 20 80 40; target e1 110 0 40 16; at 50 40; at 100 40; at 130 10; at 150 150; at -1 40; at 300 200; in 90 10 80 20; in 120 2 5 5; in 400 400 10 10; bounds e1; bounds A; bounds missing

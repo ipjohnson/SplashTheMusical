@@ -1,6 +1,7 @@
 // The root of the npm package splash-the-musical, written by hand. tools/packages/transpiled.sh copies it to src/index.ts
 // beside the units InauguralSwim writes, and writes src/public.ts, which exports the public types of
-// docs/api/SplashTheMusical.txt from the unit core.
+// docs/api/SplashTheMusical.txt from the unit core. It exports the public types of the unit viewer, the viewer kernel
+// of src/SplashTheMusical.Viewer, itself.
 //
 // The generated Mermaid takes a source as a Uint16Array with an offset and a length, names each overload by its
 // parameters and takes no default argument. These functions take a string and leave out what has a default.
@@ -28,6 +29,21 @@ import { CancellationToken } from './runtime/cancellation_token.ts';
 import { chars } from './runtime/string_chars.ts';
 
 export * from './public.ts';
+export {
+	Camera,
+	CameraEasing,
+	CameraLimits,
+	CameraTransition,
+	HitIndex,
+	HitTarget,
+	PlayerEnding,
+	PlayerStep,
+	PlayerTimeline,
+	PlayerTiming,
+	ViewerPoint,
+	ViewerRect,
+	ViewerSize,
+} from './viewer.ts';
 
 /** What createMermaid takes. Each part left out is the one Mermaid.default_ has. */
 export interface MermaidParts {

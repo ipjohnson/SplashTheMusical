@@ -14,6 +14,15 @@ public class AssemblyReferenceTests
 	public void LayoutReferencesOnlyTheRuntime() =>
 		ReferencedAssemblies("SplashTheMusical.Layout").Where(name => !IsRuntimeAssembly(name)).Should().BeEmpty();
 
+	/// <summary>The viewer kernel reads a render's animation from the core, and InauguralSwim writes both.</summary>
+	[VerifyTest]
+	public void ViewerReferencesOnlyTheRuntimeAndTheCore() =>
+		ReferencedAssemblies("SplashTheMusical.Viewer").Where(name => !(IsRuntimeAssembly(name) || name == "SplashTheMusical")).Should().BeEmpty();
+
+	[VerifyTest]
+	public void ViewerDoesNotReferenceRegularExpressions() =>
+		ReferencedAssemblies("SplashTheMusical.Viewer").Should().NotContain("System.Text.RegularExpressions");
+
 	[VerifyTest]
 	public void CoreDoesNotReferenceRegularExpressions() =>
 		ReferencedAssemblies("SplashTheMusical").Should().NotContain("System.Text.RegularExpressions");
