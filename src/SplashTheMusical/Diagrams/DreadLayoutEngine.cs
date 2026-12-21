@@ -62,7 +62,7 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 		cancellationToken.ThrowIfCancellationRequested();
 		Write(graph, result, slots);
 		refinement.Apply();
-		if (graph.Dread?.JoinTargets ?? false)
+		if (dread?.JoinTargets ?? false)
 		{
 			DreadJoins.Apply(graph, check);
 		}
