@@ -691,14 +691,14 @@ internal sealed class AnimationStates
 
 				break;
 			case AnimationProperty.Text:
-				foreach (var text in Distinct<AnimationText>(values))
+				foreach (var text in Distinct(values, static value => value as AnimationText))
 				{
 					Add(new StateOverlay(Name("text"), owner, StateOverlayKind.Text) { Text = text.Text }, v => v == text);
 				}
 
 				break;
 			case AnimationProperty.Caret:
-				foreach (var caret in Distinct<AnimationNumber>(values))
+				foreach (var caret in Distinct(values, static value => value as AnimationNumber))
 				{
 					Add(new StateOverlay(Name("caret"), owner, StateOverlayKind.Caret) { Characters = (int)caret.Value }, v => v == caret);
 				}
