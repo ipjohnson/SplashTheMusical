@@ -8,6 +8,9 @@ namespace SplashTheMusical.Tests.Icons;
 
 public class BundledIconsTests
 {
+	/// <summary>The folder <see cref="WritesThePacksWhenAsked"/> writes the packs to.</summary>
+	private const string PacksFolderVariable = "STM_ICON_PACKS_DIR";
+
 	private const string Architecture = """
 		architecture-beta
 		  service fn(logos:aws-lambda)[Function]
@@ -162,6 +165,52 @@ public class BundledIconsTests
 		}
 	}
 
+	/// <summary>
+	/// Writes the packs of the npm package <c>splash-the-musical-icons</c> to the folder <c>STM_ICON_PACKS_DIR</c> names,
+	/// as <c>tools/packages/transpiled.sh</c> asks, and does nothing without it.
+	/// </summary>
+	[VerifyTest]
+	[AllowNoChecks]
+	public void WritesThePacksWhenAsked()
+	{
+		if (Environment.GetEnvironmentVariable(PacksFolderVariable) is { Length: > 0 } folder)
+		{
+			WritePacks(Path.GetFullPath(folder, Repository.Root()));
+		}
+	}
+
+	[VerifyTest]
+	public void TheWrittenPacksHoldTheBundlesIconsUnderItsPrefixes()
+	{
+		var folder = Path.Combine(Path.GetTempPath(), $"stm-icon-packs-{Guid.NewGuid():N}");
+		try
+		{
+			WritePacks(folder);
+
+			var index = File.ReadAllText(Path.Combine(folder, "packs.json"));
+			index.Should().Be("""{"material-symbols":"material-symbols.json","logos":"logos.json","fa":"fa.json","fas":"fa.json","fab":"fab.json"}""" + "\n");
+			var problems = new List<string>();
+			foreach (var prefix in BundledIcons.Prefixes)
+			{
+				var pack = IconBundleData.PackOf(prefix);
+				var written = IconPack.FromIconifyJson(File.ReadAllBytes(Path.Combine(folder, PackFile(pack))));
+				var decoded = BundlePacks.Decode(pack);
+				if (!written.Names.ToHashSet().SetEquals(decoded.Names))
+				{
+					problems.Add($"{PackFile(pack)} does not hold the names of the pack of {prefix}");
+				}
+			}
+
+			problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+			Directory.GetFiles(folder).Select(file => Path.GetFileName(file)).Order(StringComparer.Ordinal).ToList()
+				.Should().Equal(["fa.json", "fab.json", "logos.json", "material-symbols.json", "packs.json"]);
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
 	[VerifyTest]
 	public void AddBundledIconsRefusesAProviderRegisteredByType()
 	{
@@ -169,6 +218,42 @@ public class BundledIconsTests
 		services.AddSingleton<IIconProvider, TypedProvider>();
 
 		Throws<InvalidOperationException>(() => services.AddBundledIcons());
+	}
+
+	/// <summary>
+	/// Writes each pack's Iconify JSON as <c>&lt;its first prefix&gt;.json</c>, and <c>packs.json</c>, which names the
+	/// file of each prefix in the order of <see cref="BundledIcons.Prefixes"/>.
+	/// </summary>
+	private static void WritePacks(string folder)
+	{
+		Directory.CreateDirectory(folder);
+		var index = new List<string>();
+		foreach (var prefix in BundledIcons.Prefixes)
+		{
+			var pack = IconBundleData.PackOf(prefix);
+			if (PackFile(pack) == $"{prefix}.json")
+			{
+				File.WriteAllBytes(Path.Combine(folder, PackFile(pack)), BundlePacks.Json(pack));
+			}
+
+			index.Add($"\"{prefix}\":\"{PackFile(pack)}\"");
+		}
+
+		File.WriteAllText(Path.Combine(folder, "packs.json"), "{" + string.Join(',', index) + "}\n");
+	}
+
+	/// <summary>The file of a pack, named by its first prefix.</summary>
+	private static string PackFile(int pack)
+	{
+		foreach (var prefix in BundledIcons.Prefixes)
+		{
+			if (IconBundleData.PackOf(prefix) == pack)
+			{
+				return $"{prefix}.json";
+			}
+		}
+
+		throw new ArgumentOutOfRangeException(nameof(pack));
 	}
 
 	private static List<string> Decoded(BundlePacks packs)

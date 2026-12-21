@@ -13,7 +13,8 @@
   "scripts": { "build": "tsc" },
   "dependencies": {
     "@resvg/resvg-js": "2.6.2",
-    "splash-the-musical": "0.0.0"
+    "splash-the-musical": "0.0.0",
+    "splash-the-musical-icons": "0.0.0"
   },
   "devDependencies": {
     "@types/node": "22.20.8",

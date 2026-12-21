@@ -3,7 +3,8 @@
 `stm` renders, checks and formats Mermaid files from a shell. It is a native AOT build of `src/SplashTheMusical.Cli`, so
 it starts at once and needs no .NET runtime. The command itself is `src/SplashTheMusical.Commands`, which InauguralSwim
 transpiles too, so the npm package `splash-the-musical-cli` runs the same `render`, `parse`, `format`, `version` and
-`help` in node, with the same output, messages and exit codes.
+`help` in node, with the same output, messages and exit codes. It draws the icons of .NET's `stm` from the npm package
+`splash-the-musical-icons`, which holds the packs of `SplashTheMusical.IconPacks`.
 
 ```console
 $ stm render diagram.mmd -o diagram.svg --theme dark

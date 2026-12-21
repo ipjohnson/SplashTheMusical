@@ -2,8 +2,12 @@
 //
 //   node tools/packages/transpiled.mjs config <out> <version>   writes <out>/swim.json
 //   node tools/packages/transpiled.mjs finish <out> <version>   completes the packages swim build wrote in <out>/ts and <out>/dart
-//   node tools/packages/transpiled.mjs cli <out> <version> <spec>   writes <out>/cli/package.json at the version, depending on
-//                                                                   splash-the-musical by the spec, such as file:<tarball>
+//   node tools/packages/transpiled.mjs icons <out> <version> <spec>   writes <out>/icons/package.json at the version,
+//                                                                     depending on splash-the-musical by the spec, such as
+//                                                                     file:<tarball>
+//   node tools/packages/transpiled.mjs cli <out> <version> <spec> <icons spec>   writes <out>/cli/package.json at the
+//                                                                                version, depending on splash-the-musical
+//                                                                                and splash-the-musical-icons by the specs
 //
 // finish copies the entry files of tools/packages/ts and tools/packages/dart into the packages, writes the export lists
 // of the public types, adds what InauguralSwim's manifests leave out, and copies the licence, the notices and the READMEs.
@@ -26,8 +30,8 @@ const DotNetOnly = new Map([
 ]);
 
 const [command, outArg, version] = process.argv.slice(2);
-if (!outArg || !version || !['config', 'finish', 'cli'].includes(command)) {
-	console.error('usage: node tools/packages/transpiled.mjs config|finish|cli <out> <version> [spec]');
+if (!outArg || !version || !['config', 'finish', 'icons', 'cli'].includes(command)) {
+	console.error('usage: node tools/packages/transpiled.mjs config|finish|icons|cli <out> <version> [spec] [icons spec]');
 	process.exit(2);
 }
 const out = resolve(outArg);
@@ -37,15 +41,23 @@ if (command === 'config') {
 } else if (command === 'finish') {
 	finish();
 } else {
-	writeCliManifest(process.argv[5] ?? version);
+	const dependencies = { 'splash-the-musical': process.argv[5] ?? version };
+	if (command === 'cli') {
+		dependencies['splash-the-musical-icons'] = process.argv[6] ?? version;
+	}
+	writeManifest(command, dependencies);
 }
 
-// The CLI's package.json at the version, with the library's dependency at the spec given.
-function writeCliManifest(spec) {
-	const manifest = JSON.parse(readFileSync(join(here, 'cli/package.json'), 'utf8'));
+// The package.json of tools/packages/<folder> at the version, with the dependencies at the specs given. A spec of a file
+// gets an override of splash-the-musical, so a tarball that depends on it at the version takes the same file.
+function writeManifest(folder, dependencies) {
+	const manifest = JSON.parse(readFileSync(join(here, folder, 'package.json'), 'utf8'));
 	manifest.version = version;
-	manifest.dependencies['splash-the-musical'] = spec;
-	writeFileSync(join(out, 'cli/package.json'), JSON.stringify(manifest, null, 2) + '\n');
+	Object.assign(manifest.dependencies, dependencies);
+	if (Object.values(dependencies).some((spec) => spec.startsWith('file:'))) {
+		manifest.overrides = { 'splash-the-musical': '$splash-the-musical' };
+	}
+	writeFileSync(join(out, folder, 'package.json'), JSON.stringify(manifest, null, 2) + '\n');
 }
 
 function writeConfig() {

@@ -11,7 +11,8 @@ common icon draws it. The package holds four Iconify icon packs, cut down from t
 | `fab` | Font Awesome Free Brands, Fonticons | CC-BY-4.0 | 34 common brands, such as `github` and `aws` |
 
 `icons.txt` in the repository's `src/SplashTheMusical.IconPacks/Generated` lists every name. The package is AOT
-compatible, depends on `SplashTheMusical` alone, and works in the browser.
+compatible, depends on `SplashTheMusical` alone, and works in the browser. The npm package `splash-the-musical-icons`
+holds the same packs for node.
 
 ## Use it
 
