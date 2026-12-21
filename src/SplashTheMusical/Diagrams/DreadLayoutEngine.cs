@@ -1,4 +1,5 @@
 using System.Globalization;
+using SplashTheMusical.Config;
 using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Layout.DeathRattleDazzle;
 
@@ -38,15 +39,22 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 
 	public string Name => GraphLayoutChoice.Dread;
 
-	public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default) => Layout(graph, null, cancellationToken);
+	public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default) => Layout(graph, null, null, cancellationToken);
 
 	/// <summary>Lays out <paramref name="graph"/> with the engine buffers <paramref name="pool"/> keeps, or with new ones without it.</summary>
-	public void Layout(LayoutGraph graph, DagreScratch? pool, CancellationToken cancellationToken)
+	public void Layout(LayoutGraph graph, DagreScratch? pool, CancellationToken cancellationToken) => Layout(graph, pool, null, cancellationToken);
+
+	/// <summary>
+	/// Lays out <paramref name="graph"/> with the engine buffers <paramref name="pool"/> keeps, or with new ones without
+	/// it, and with the settings of the config's <paramref name="dread"/> block, or with none of them without it.
+	/// </summary>
+	public void Layout(LayoutGraph graph, DagreScratch? pool, DreadConfig? dread, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(graph);
 		cancellationToken.ThrowIfCancellationRequested();
 		var buffers = pool?.Engine(static () => new DreadBuffers()) as DreadBuffers ?? new DreadBuffers();
 		var input = Input(graph, out var slots);
+		input.Compaction = Compaction(dread);
 		var check = cancellationToken.CanBeCanceled ? new DreadCheck(cancellationToken.ThrowIfCancellationRequested) : null;
 		var refinement = new DreadRefinement(graph, check);
 		buffers.Options.ReservePairSpace = refinement.CanSpreadPairs;
@@ -54,6 +62,10 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 		cancellationToken.ThrowIfCancellationRequested();
 		Write(graph, result, slots);
 		refinement.Apply();
+		if (dread?.JoinTargets ?? false)
+		{
+			DreadJoins.Apply(graph, check);
+		}
 	}
 
 	/// <summary>The warning of a graph the engine refused as too large, which is then laid out with dagre.</summary>
@@ -63,6 +75,13 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 		var count = exception.Count.ToString(CultureInfo.InvariantCulture);
 		var bound = exception.Bound.ToString(CultureInfo.InvariantCulture);
 		return new MermaidDiagnostic(DiagnosticSeverity.Warning, $"The layout {GraphLayoutChoice.Dread} would make {count} {exception.What}, over its bound of {bound}, so the diagram is laid out with dagre.", 0, 0);
+	}
+
+	/// <summary>The compaction of the config's <c>dread</c> block, held to 0 to 1, or 0 without one.</summary>
+	internal static double Compaction(DreadConfig? dread)
+	{
+		var compaction = dread?.Compaction ?? 0;
+		return compaction >= 0 ? Math.Min(compaction, 1) : 0;
 	}
 
 	internal static DreadInput Input(LayoutGraph graph, out int[] slots)
@@ -178,7 +197,7 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 
 	private static IReadOnlyList<LayoutPoint>? Outline(LayoutNode node) => node.Outline is { Count: >= 3 } outline ? outline : null;
 
-	private static void Write(LayoutGraph graph, DreadResult result, int[] slots)
+	internal static void Write(LayoutGraph graph, DreadResult result, int[] slots)
 	{
 		var right = result.Width;
 		var bottom = result.Height;

@@ -132,6 +132,15 @@ public sealed record RenderOptions
 	public IReadOnlyDictionary<string, string>? Data { get; init; }
 
 	/// <summary>
+	/// The ids of the groups a flowchart draws collapsed, as a host that lets a person collapse and expand groups gives
+	/// them. They replace what the source says with <c>view: collapsed</c> and what the config's <c>dread.collapse</c>
+	/// block collapses, so an empty collection draws every group open. An id that names no group is left out.
+	/// <see cref="Mermaid.Groups(string, RenderOptions?)"/> gives a diagram's groups and which of them a render draws
+	/// collapsed. Default: none, and the source and the config decide. No other diagram type reads it.
+	/// </summary>
+	public IReadOnlyCollection<string>? CollapsedGroups { get; init; }
+
+	/// <summary>
 	/// The time the diagram is drawn at, as mermaid.js reads <c>new Date()</c>: where a gantt chart draws its today
 	/// marker, and the day a gantt date without one resolves against. Its wall-clock time in its offset is the local time
 	/// mermaid.js reads. Default: the <see cref="ResourceLimits.TimeProvider"/>'s current time in UTC.

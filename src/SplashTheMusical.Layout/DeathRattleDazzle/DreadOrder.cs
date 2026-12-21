@@ -30,6 +30,30 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 internal static class DreadOrder
 {
 	/// <summary>
+	/// Gives each node's item the place <see cref="DreadHolds.NodePlace"/> holds it to in
+	/// <see cref="DreadScratch.ItemHeld"/>, and every other item none, which <see cref="DreadCost.Held"/> reads.
+	/// </summary>
+	private static void Held(DreadInput input, DreadScratch scratch)
+	{
+		var holds = scratch.Holds;
+		if (holds is null || holds.NodePlace is null || holds.PlaceWeight <= 0)
+		{
+			scratch.HeldWeight = 0;
+			return;
+		}
+
+		scratch.HeldWeight = holds.PlaceWeight;
+
+		scratch.ItemHeld = DreadScratch.Doubles(scratch.ItemHeld, scratch.ItemCount);
+		Array.Fill(scratch.ItemHeld, double.NaN, 0, scratch.ItemCount);
+		for (var v = 0; v < input.NodeCount; v++)
+		{
+			scratch.Check.Tick();
+			scratch.ItemHeld[scratch.NodeItem[v]] = holds.NodePlace[v];
+		}
+	}
+
+	/// <summary>
 	/// Orders the ranks the item stage left in <paramref name="scratch"/>, within the limits of
 	/// <paramref name="options"/>. Throws <see cref="ArgumentException"/> when <see cref="DreadOptions.Validate"/>
 	/// refuses the options.
@@ -38,6 +62,7 @@ internal static class DreadOrder
 	{
 		options.Validate();
 		scratch.SideWorkLimit = options.SideWorkLimit;
+		Held(input, scratch);
 		DreadBlocks.Run(scratch);
 		scratch.Steps = 0;
 		scratch.Trades = 0;

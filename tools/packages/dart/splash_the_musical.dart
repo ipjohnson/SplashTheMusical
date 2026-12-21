@@ -1,6 +1,7 @@
 // The library package:splash_the_musical/splash_the_musical.dart, written by hand. tools/packages/transpiled.sh copies it
 // to lib/ beside the units InauguralSwim writes, and writes lib/src/public.dart, which exports the public types of
-// docs/api/SplashTheMusical.txt from the unit core.
+// docs/api/SplashTheMusical.txt from the unit core. It exports the public types of the unit viewer, the viewer kernel
+// of src/SplashTheMusical.Viewer, itself.
 //
 // The generated Mermaid takes a source as a Uint16List with an offset and a length, names each overload by its
 // parameters and takes no default argument. These functions take a String and leave out what has a default.
@@ -11,6 +12,21 @@ import 'src/runtime/cancellation_token.dart';
 import 'src/runtime/string_chars.dart';
 
 export 'src/public.dart';
+export 'viewer.dart'
+	show
+		Camera,
+		CameraEasing,
+		CameraLimits,
+		CameraTransition,
+		HitIndex,
+		HitTarget,
+		PlayerEnding,
+		PlayerStep,
+		PlayerTimeline,
+		PlayerTiming,
+		ViewerPoint,
+		ViewerRect,
+		ViewerSize;
 
 /// The SVG of a diagram. A source that does not parse throws MermaidParseException.
 String renderSvg(String source, {RenderOptions? options, Mermaid? mermaid}) {

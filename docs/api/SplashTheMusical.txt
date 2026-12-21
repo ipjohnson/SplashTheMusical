@@ -35,6 +35,14 @@ public enum DiagnosticSeverity : int
   Error = 0
   Info = 2
   Warning = 1
+public sealed record DiagramGroup : IEquatable<DiagramGroup>
+  public DiagramGroup(string Id, string Title, string? Parent, int Depth, int Nodes, bool Collapsed)
+  public bool Collapsed { get; init; }
+  public int Depth { get; init; }
+  public int Nodes { get; init; }
+  public string Id { get; init; }
+  public string Title { get; init; }
+  public string? Parent { get; init; }
 public interface IMermaid : IMermaidParser, IMermaidRenderer, IMermaidWriter
   public RenderedSvg Render(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
   public string RenderSvg(ReadOnlySpan<char> source, RenderOptions? options = null, CancellationToken cancellationToken = default)
@@ -51,6 +59,7 @@ public interface IMermaidStyleCache
 public interface IMermaidWriter
   public string Write(MermaidDocument document, WriteOptions? options = null)
 public sealed class Mermaid : IMermaid
+  public IReadOnlyList<DiagramGroup> Groups(string source, RenderOptions? options = null)
   public Mermaid(MermaidOptions? options = null, IEnumerable<IDiagramModule>? modules = null, ITextMeasurer? textMeasurer = null, IIconProvider? icons = null, IEnumerable<ILayoutEngine>? layoutEngines = null, IThemeProvider? themes = null, IMermaidStyleCache? styleCache = null, MermaidBufferPool? bufferPool = null, IEnumerable<IDiagramLook>? looks = null, IElkLayoutEngine? elkEngine = null)
   public MermaidDocument Parse(ReadOnlySpan<char> source, ParseOptions? options = null, CancellationToken cancellationToken = default)
   public MermaidStyles ResolveStyles(MermaidDocument document, RenderOptions? options = null)
@@ -185,6 +194,7 @@ public sealed record RenderOptions : IEquatable<RenderOptions>
   public DateTimeOffset? Now { get; init; }
   public ICollection<MermaidDiagnostic>? Diagnostics { get; init; }
   public IDiagramLook? DiagramLook { get; init; }
+  public IReadOnlyCollection<string>? CollapsedGroups { get; init; }
   public IReadOnlyDictionary<string, string>? Data { get; init; }
   public MermaidStyles? Styles { get; init; }
   public MermaidValue? SiteConfig { get; init; }
@@ -660,6 +670,20 @@ public sealed class CynefinDiagramConfig
   public string? Layout { get; init; }
   public string? Look { get; init; }
   public string? Theme { get; init; }
+public sealed class DreadCollapseConfig
+  public DreadCollapseConfig()
+  public double? Depth { get; init; }
+  public double? Over { get; init; }
+public sealed class DreadConfig
+  public DreadCollapseConfig Collapse { get; init; }
+  public DreadConfig()
+  public DreadLevelsConfig Levels { get; init; }
+  public bool? JoinTargets { get; init; }
+  public double? Compaction { get; init; }
+public sealed class DreadLevelsConfig
+  public DreadLevelsConfig()
+  public double? Margin { get; init; }
+  public double? Strip { get; init; }
 public sealed class ElkConfig
   public ElkConfig()
   public MermaidValue? LineHops { get; init; }
@@ -818,6 +842,7 @@ public sealed class MermaidConfig
   public C4DiagramConfig C4 { get; init; }
   public ClassDiagramConfig Class { get; init; }
   public CynefinDiagramConfig Cynefin { get; init; }
+  public DreadConfig Dread { get; }
   public ElkConfig Elk { get; init; }
   public ErDiagramConfig Er { get; init; }
   public EventModelingDiagramConfig Eventmodeling { get; init; }
