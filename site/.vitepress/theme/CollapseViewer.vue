@@ -32,7 +32,7 @@ const variants = [
 	['dread:tight,latest,declared', '2f. Dread, tight alignment and cycle fix'],
 	['dread:tight,latest,declared,nosink,s25', '2g. Dread compact without compaction'],
 ]
-const variant = ref('compact')
+const variant = ref('areas')
 const metrics = ref(null)
 const moves = ref([])
 const last = computed(() => moves.value.at(-1))
