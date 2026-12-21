@@ -74,17 +74,27 @@ internal static class MockupLayoutStep
 		// An animation the render plays shows its states over each other, unless the render names one.
 		var stacked = chosen is null && context.Shown is { Count: > 0 } && document.States.Count > 0;
 
-		// Every state is laid out, also for a render of one, because the canvas is as tall as the tallest of them.
+		// Every state is laid out, also for a render of one, because the canvas is as tall as the tallest of them. The
+		// elements of the states the render draws are held to MaxElements together, and each other state's on its own.
 		var cascade = new MockupCascade(document, context.Report);
 		var all = new List<MockupFrame>();
+		var drawn = 0;
 		if (document.States.Count == 0)
 		{
-			all.Add(Frame(document, cascade, null, context));
+			all.Add(Frame(document, cascade, null, context, ref drawn));
 		}
 
 		foreach (var state in document.States)
 		{
-			all.Add(Frame(document, cascade, state, context));
+			var draws = chosen is null ? !stacked || context.Shown!.Contains(state.Name) : state.Equals(chosen);
+			if (draws)
+			{
+				all.Add(Frame(document, cascade, state, context, ref drawn));
+			}
+			else
+			{
+				all.Add(Frame(document, cascade, state, context));
+			}
 		}
 
 		var canvasHeight = 0.0;
@@ -147,9 +157,15 @@ internal static class MockupLayoutStep
 	/// </summary>
 	public static MockupFrame Frame(MockupDocument document, MockupCascade cascade, MockupState? state, MockupRenderContext context)
 	{
+		var elements = 0;
+		return Frame(document, cascade, state, context, ref elements);
+	}
+
+	/// <summary>The canvas in one state, whose elements <paramref name="elements"/> counts on from the states counted before it.</summary>
+	private static MockupFrame Frame(MockupDocument document, MockupCascade cascade, MockupState? state, MockupRenderContext context, ref int elements)
+	{
 		var root = cascade.Root(document, IsDark(context.ThemeVariables), state, context.LookVariables);
 		var texts = new MockupTexts(context.TextMeasurer);
-		var elements = 0;
 		Build(root, texts, context, ref elements);
 		CheckTables(root);
 		PwtLayout.Run(root.Box, document.CanvasWidth, document.CanvasHeight ?? 0, document.CanvasHeight is not null, texts);

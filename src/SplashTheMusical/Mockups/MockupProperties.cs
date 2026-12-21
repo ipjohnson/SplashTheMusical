@@ -266,8 +266,9 @@ internal static class MockupProperties
 				return true;
 			case "z-index":
 				var z = 0;
-				expected = one == "auto" || int.TryParse(one, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out z) ? null : "z-index is a whole number or auto.";
-				style.ZIndex = z;
+				var auto = one == "auto";
+				expected = auto || int.TryParse(one, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out z) ? null : "z-index is a whole number or auto.";
+				style.ZIndex = auto || expected is not null ? null : z;
 				return true;
 			case "flex-direction":
 				expected = one is "row" or "column" ? null : "flex-direction is column or row.";

@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using SplashTheMusical.Icons;
 using SplashTheMusical.Mockups;
 using SplashTheMusical.Text;
@@ -168,6 +169,33 @@ public class MockupRenderTests
 	}
 
 	[VerifyTest]
+	public void TheResultListsTheStatesInTheirOrderForAHostsTabs()
+	{
+		const string source = "mockup\nstates: [Empty, List, Dialog]\nbody:\n  - p: { text: Nothing yet, in: Empty }\n  - p: { text: Two plans, in: List }\n  - p: { text: New plan, in: Dialog }\n";
+
+		var all = Mockup.Default.Render(source);
+		var dialog = Mockup.Default.Render(source, new RenderOptions { State = all.States[2] });
+
+		all.States.Should().Equal(["Empty", "List", "Dialog"]);
+		dialog.States.Should().Equal(["Empty", "List", "Dialog"]);
+		dialog.Svg.Should().Contain(">New plan<");
+		dialog.Svg.Should().NotContain(">Two plans<");
+		Mockup.Default.Render(Screen).States.Should().BeEmpty();
+		Mockup.Default.Render("flowchart LR\n  a --> b\n").States.Should().BeEmpty();
+	}
+
+	[VerifyTest]
+	public void AnAnimatedRenderListsTheStatesToo()
+	{
+		const string source = "---\nanimation:\n  preset: tour\n---\nmockup\nstates: [List, Dialog]\nbody:\n  - p: { text: Two plans, in: List }\n  - p: { text: New plan, in: Dialog }\n";
+
+		var rendered = Mockup.Default.Render(source);
+
+		rendered.IsAnimated.Should().BeTrue();
+		rendered.States.Should().Equal(["List", "Dialog"]);
+	}
+
+	[VerifyTest]
 	public void AStateThatTheSourceDoesNotHaveIsAProblemThatListsTheStates()
 	{
 		var problem = Throws<MermaidParseException>(() => Mockup.Default.RenderSvg(Stateful, new RenderOptions { State = "Wide" })).Diagnostics[0];
@@ -197,6 +225,106 @@ public class MockupRenderTests
 		var order = new[] { "fourth", "second", "third", "first" }.Select(text => svg.IndexOf($">{text}<", StringComparison.Ordinal)).ToArray();
 		order.Should().Equal(order.Order().ToArray());
 		order[0].Should().BeGreaterThan(0);
+	}
+
+	[VerifyTest]
+	[Row(false)]
+	[Row(true)]
+	public void APositionedBoxIsClippedByTheBoxesThatClipItsContainingBlock(bool attributes)
+	{
+		var svg = Svg("""
+			mockup
+			preset: none
+			canvas: { width: 300 }
+			style: |
+			  .clip { overflow: hidden; height: 40px; width: 100px }
+			  .frame { position: relative }
+			  .tag { position: absolute; top: 30px; left: 80px; width: 60px; height: 30px; z-index: 1 }
+			body:
+			  - .clip.frame:
+			      - p: flow
+			      - .tag: held
+			  - .frame:
+			      - .clip:
+			          - .tag: escapes
+			""", attributes);
+
+		var held = Ancestors(svg, "held");
+		var clip = held.Single(g => g.Attribute("clip-path") is not null);
+		var id = clip.Attribute("clip-path")!.Value["url(#".Length..^1];
+		var shape = svg.Descendants(Svg("clipPath")).Single(c => c.Attribute("id")!.Value == id).Elements().Single();
+		(shape.Attribute("width")!.Value, shape.Attribute("height")!.Value).Should().Be(("100", "40"));
+		Ancestors(svg, "escapes").FindAll(g => g.Attribute("clip-path") != null).Should().BeEmpty();
+	}
+
+	[VerifyTest]
+	public void APositionedBoxTakesTheOpacityOfTheBoxThatHoldsIt()
+	{
+		var svg = Svg("""
+			mockup
+			preset: none
+			style: |
+			  .faded { opacity: 0.4; height: 40px }
+			  .tag { position: absolute; top: 10px; left: 10px }
+			body:
+			  - .faded:
+			      - .tag: badge
+			  - p: after
+			""", attributes: true);
+
+		Ancestors(svg, "badge").Should().Contain(g => g.Attribute("opacity") != null && g.Attribute("opacity")!.Value == "0.4");
+		Ancestors(svg, "after").FindAll(g => g.Attribute("opacity") != null).Should().BeEmpty();
+	}
+
+	[VerifyTest]
+	public void APositionedBoxWithAZIndexHoldsThePositionedBoxesInsideIt()
+	{
+		var svg = Mockup.Default.RenderSvg("""
+			mockup
+			preset: none
+			style: |
+			  .low { position: relative; z-index: 1; height: 40px }
+			  .inner { position: absolute; z-index: 9 }
+			  .high { position: relative; z-index: 2 }
+			  .plain { position: relative; height: 40px }
+			  .loose { position: absolute; z-index: 3 }
+			body:
+			  - .low:
+			      - .inner: inner
+			  - .plain:
+			      - .loose: loose
+			  - .high: high
+			""");
+
+		var order = new[] { "inner", "high", "loose" }.Select(text => svg.IndexOf($">{text}<", StringComparison.Ordinal)).ToArray();
+		order[0].Should().BeGreaterThan(0);
+		order.Should().Equal(order.Order().ToArray());
+	}
+
+	[VerifyTest]
+	public void ABoxWithANegativeZIndexIsDrawnUnderTheBoxesThatAreNotPositioned()
+	{
+		var svg = Mockup.Default.RenderSvg("""
+			mockup
+			preset: none
+			style: |
+			  .card { position: relative; z-index: 0; background: #eeeeee; height: 60px }
+			  .under { position: absolute; z-index: -1; top: 4px }
+			  .later { position: absolute; z-index: -2; top: 8px }
+			  .over { position: absolute; top: 12px }
+			body:
+			  - .card:
+			      - .under: under
+			      - .later: later
+			      - p: flow
+			      - .over: over
+			""");
+
+		var card = svg.IndexOf("fill=\"rgb(238,238,238)\"", StringComparison.Ordinal);
+		var order = new[] { "later", "under", "flow", "over" }.Select(text => svg.IndexOf($">{text}<", StringComparison.Ordinal)).ToArray();
+		card.Should().BeGreaterThan(0);
+		order[0].Should().BeGreaterThan(card);
+		order.Should().Equal(order.Order().ToArray());
 	}
 
 	private const string Controls = """
@@ -699,6 +827,15 @@ public class MockupRenderTests
 	private static string Number(double value) => JsNumber.ToString(value);
 
 	/// <summary>The <c>text</c> element whose content is <paramref name="content"/>, from its start to its end.</summary>
+	private static XName Svg(string name) => XName.Get(name, "http://www.w3.org/2000/svg");
+
+	private static XDocument Svg(string source, bool attributes) =>
+		XDocument.Parse(Mockup.Default.RenderSvg(source, new RenderOptions { Output = attributes ? SvgOutput.Attributes : SvgOutput.Stylesheet }));
+
+	/// <summary>The groups around the text element of <paramref name="content"/>.</summary>
+	private static List<XElement> Ancestors(XDocument svg, string content) =>
+		[.. svg.Descendants(Svg("text")).Single(t => t.Value == content).Ancestors(Svg("g"))];
+
 	private static string TextElement(string svg, string content)
 	{
 		var end = svg.IndexOf($">{content}</text>", StringComparison.Ordinal);

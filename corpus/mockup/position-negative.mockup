@@ -1,0 +1,20 @@
+mockup
+preset: none
+canvas: { width: 400 }
+style: |
+  :root { padding: 16px; gap: 16px; line-height: 1.4 }
+  .stage { position: relative; height: 100px; padding: 12px; border: 2px solid #333333 }
+  .context { z-index: 0 }
+  .opaque { background: #eeeeee }
+  .back { position: absolute; z-index: -1; top: 20px; left: 40px; width: 200px; height: 60px; background: #ffcc00 }
+  .card { width: 160px; height: 40px; padding: 8px; background: #3366cc; color: #ffffff }
+  .front { position: absolute; top: 50px; left: 140px; width: 120px; height: 40px; background: #cc3333 }
+body:
+  - .stage.context:
+      - .back:
+      - .card: In the flow
+      - .front:
+  - .stage.opaque:
+      - .back:
+      - .card: Over the root
+      - .front:

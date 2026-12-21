@@ -197,6 +197,7 @@ public sealed record RenderOptions : IEquatable<RenderOptions>
   public string? SvgId { get; init; }
 public readonly struct RenderedSvg
   public AnimatedSvg? Animation { get; }
+  public IReadOnlyList<string> States { get; }
   public bool IsAnimated { get; }
   public string Svg { get; }
 public sealed record ResourceLimits : IEquatable<ResourceLimits>

@@ -68,6 +68,9 @@ public abstract class DiagramModuleBase : IDiagramModule, IDiagramStyleRules
 	/// </summary>
 	internal virtual bool LaysOutPlayed => false;
 
+	/// <summary>The names of the states a host shows as tabs, as a mockup has them, or <c>null</c> for a type that has none.</summary>
+	internal virtual IReadOnlyList<string>? States(MermaidDocument document) => null;
+
 	/// <summary>
 	/// Whether the layered render of <paramref name="animation"/> draws more than the still attribute output, which then
 	/// takes a render of its own, as a mockup's layers draw each state the animation shows and the still only the last.

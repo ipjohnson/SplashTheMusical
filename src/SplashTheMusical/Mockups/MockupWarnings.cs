@@ -44,7 +44,7 @@ internal sealed class MockupWarnings
 		foreach (var frame in layout.Frames)
 		{
 			warnings._texts = frame.Texts;
-			warnings.Visit(frame.Root, 0, 0, clipped: false, outside: false, Paper);
+			warnings.Visit(frame.Root, 0, 0, clipped: false, blockClipped: false, outside: false, Paper);
 		}
 
 		foreach (var selector in cascade.Unmatched())
@@ -78,9 +78,10 @@ internal sealed class MockupWarnings
 
 	/// <summary>
 	/// Checks a box and what is under it. A box inside one that clips cannot be drawn outside the canvas, and nor can
-	/// what is under a box already reported, except a positioned box, which is drawn over the tree and not clipped.
+	/// what is under a box already reported, except a positioned box. An absolute box is clipped as the content of its
+	/// containing block is, which <paramref name="blockClipped"/> says.
 	/// </summary>
-	private void Visit(MockupNode node, double originX, double originY, bool clipped, bool outside, MockupColor background)
+	private void Visit(MockupNode node, double originX, double originY, bool clipped, bool blockClipped, bool outside, MockupColor background)
 	{
 		var box = node.Box;
 		if (box.Hidden)
@@ -102,9 +103,10 @@ internal sealed class MockupWarnings
 		}
 
 		var shown = !style.VisibilityHidden;
-		if (node.Parent is not null && style.Position != PwtPosition.Static)
+		var positioned = node.Parent is not null && style.Position != PwtPosition.Static;
+		if (positioned)
 		{
-			clipped = false;
+			clipped = style.Position == PwtPosition.Absolute ? blockClipped : clipped;
 			outside = false;
 		}
 
@@ -131,9 +133,14 @@ internal sealed class MockupWarnings
 		}
 
 		clipped |= style.OverflowHidden;
+		if (positioned || node.Parent is null)
+		{
+			blockClipped = clipped;
+		}
+
 		foreach (var child in node.Children)
 		{
-			Visit(child, x, y, clipped, outside, background);
+			Visit(child, x, y, clipped, blockClipped, outside, background);
 		}
 	}
 

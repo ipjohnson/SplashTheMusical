@@ -1,0 +1,17 @@
+mockup
+preset: none
+canvas: { width: 400 }
+style: |
+  :root { padding: 16px; gap: 16px; line-height: 1.4 }
+  .card { position: relative; height: 80px; padding: 12px; background: #3366cc; color: #ffffff }
+  .faded { opacity: 0.4 }
+  .tag { position: absolute; top: 8px; right: 8px; padding: 4px 8px; background: #cc3333; color: #ffffff }
+  .inner { opacity: 0.5; padding: 8px; background: #ffcc00; color: #000000 }
+body:
+  - .card.faded:
+      - p: A faded card
+      - .tag: New
+  - .card:
+      - .inner:
+          - p: A faded box
+          - .tag: Held

@@ -1,0 +1,21 @@
+mockup
+preset: none
+canvas: { width: 400 }
+states: [Closed, Open]
+style: |
+  :root { padding: 16px; line-height: 1.4 }
+  .window { position: relative; height: 160px; border: 2px solid #555555; border-radius: 12px; overflow: hidden; background: #ffffff }
+  .bar { padding: 8px; background: #dddddd }
+  .note { padding: 8px }
+  .badge { position: absolute; top: -8px; right: -8px; width: 32px; height: 32px; border-radius: 16px; background: #cc3333 }
+  .overlay { position: absolute; top: 40px; right: 0; bottom: -40px; left: 0; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.4) }
+  .sheet { width: 200px; padding: 12px; border: 1px solid #333333; background: #ffffff }
+body:
+  - .window:
+      - .bar: Settings
+      - p.note: Notifications are on.
+      - .badge:
+      - .overlay:
+          in: Open
+          children:
+            - .sheet: Turn them off?
