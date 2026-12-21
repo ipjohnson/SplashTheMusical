@@ -103,7 +103,14 @@ public class WebViewerSvgsTests
 
 		try
 		{
-			return (mermaid.Render(document, ViewerOptions).Svg, "");
+			var rendered = mermaid.Render(document, ViewerOptions);
+			// The element flips between a mockup's states, so it opens on the first.
+			if (rendered.States.Count > 0 && !rendered.IsAnimated)
+			{
+				rendered = mermaid.Render(document, ViewerOptions with { State = rendered.States[0] });
+			}
+
+			return (rendered.Svg, "");
 		}
 		catch (MermaidParseException e)
 		{

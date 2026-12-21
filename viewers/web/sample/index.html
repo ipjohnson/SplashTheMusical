@@ -15,7 +15,16 @@
 			figcaption button { font: inherit; padding: 0.1rem 0.45rem; }
 			stm-diagram { height: 18rem; }
 			.wide stm-diagram { height: 26rem; }
+			.wide.short stm-diagram { height: 20rem; }
+			.wide figure + figure { margin-top: 1rem; }
+			.grid.two { grid-template-columns: repeat(auto-fill, minmax(30rem, 1fr)); }
 			.camera { font-family: monospace; }
+			.bar { display: flex; gap: 0.4rem; align-items: center; padding: 0.35rem 0.5rem; border-top: 1px solid #e6e6ea; font-size: 0.8rem; }
+			.bar button, .bar select { font: inherit; padding: 0.1rem 0.45rem; }
+			.bar .play { min-width: 3.6rem; }
+			.bar input[type='range'] { flex: 0 1 12rem; }
+			.bar .caption { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+			.bar [aria-selected='true'], .bar [aria-pressed='true'] { font-weight: 600; background: #e3e9ff; }
 		</style>
 	</head>
 	<body>
@@ -26,12 +35,21 @@
 			A plain wheel scrolls this page until you click a diagram, and pans it after that. A focused diagram takes
 			<kbd>+</kbd>, <kbd>-</kbd>, <kbd>0</kbd> and the arrow keys.
 		</p>
-		<h2>An icon from the host</h2>
-		<p>The page's own worker module gives <code>createMermaid</code> an <code>IIconProvider</code> of an Iconify set it bundles.</p>
-		<div id="icons" class="wide"></div>
-		<h2>An animated diagram</h2>
-		<p>It shows its still, the final state, until the element plays animations.</p>
+		<h2>Animation</h2>
+		<p>
+			A diagram with an <code>animation:</code> block plays when it comes into view. The bar under each is the page's
+			own, built on <code>element.controller</code> and the event <code>stm-animationchange</code>.
+		</p>
 		<div id="animation" class="wide"></div>
+		<h2>Mockups</h2>
+		<p>A mockup with states opens on its first, and a tab sets the element's <code>state</code>. A walk plays as an animation.</p>
+		<div id="mockup" class="grid two"></div>
+		<h2>Icons</h2>
+		<p>
+			The same diagram four times, each given the page's Iconify set another way: <code>icons.add</code>, a loader
+			given to <code>icons.use</code>, the <code>icons</code> attribute with a URL, and a worker module of the page's own.
+		</p>
+		<div id="icons" class="wide short"></div>
 		<h2>A corpus case of each type</h2>
 		<div id="corpus" class="grid"></div>
 		<script type="module" src="./main.js"></script>

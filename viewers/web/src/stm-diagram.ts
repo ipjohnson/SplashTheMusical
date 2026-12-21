@@ -1,7 +1,8 @@
-// The custom element <stm-diagram>. It handles input, frame ticks and drawing. Every camera and hit-test answer comes
-// from the viewer kernel of splash-the-musical/viewer, as docs/viewers.md says.
-import { Camera, CameraEasing, CameraLimits, CameraTransition, HitIndex, HitTarget, ViewerRect, ViewerSize } from 'splash-the-musical/viewer';
-import type { RenderDone, RenderFailed, StmDiagnostic } from './protocol.ts';
+// The custom element <stm-diagram>. It handles input, frame ticks and drawing. Every camera, hit-test and playback
+// answer comes from the viewer kernel of splash-the-musical/viewer, as docs/viewers.md says.
+import { Camera, CameraEasing, CameraLimits, CameraTransition, HitIndex, HitTarget, PlayerTiming, ViewerRect, ViewerSize } from 'splash-the-musical/viewer';
+import { StmPlayer, readAnimationMetadata, timelineOf, type StmAnimationEnding, type StmAnimationState, type StmAnimationStep } from './player.ts';
+import type { RenderDone, RenderFailed, RenderReply, StmDiagnostic, StmGroup, StmRenderOptions } from './protocol.ts';
 import { StmRenderer } from './renderer.ts';
 
 /** The pixels free on each side of a fitted diagram or element. */
@@ -15,6 +16,8 @@ const ShiftArrowPan = 160;
 /** How fast ctrl or cmd and the wheel zoom: the factor is e to the minus this times the wheel's pixels. */
 const WheelZoomRate = 0.002;
 const LinePixels = 16;
+/** The milliseconds a first drawing waits for the icons its loaders fetch before it draws without them. */
+const IconWait = 300;
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
 const measured = 'defs, marker, clipPath, mask, pattern, symbol, style, title, desc, metadata';
@@ -34,7 +37,12 @@ export interface StmRenderEventDetail {
 	svg: string;
 	diagnostics: StmDiagnostic[];
 	animated: boolean;
+	/** The names of a mockup's states, and empty for every other diagram. */
 	states: string[];
+	/** The state drawn, or null when the drawing shows every state or the diagram has none. */
+	state: string | null;
+	/** A collapsible flowchart's subgraphs, and empty otherwise. */
+	groups: StmGroup[];
 }
 
 /** The detail of the event stm-render-error, which the element fires when a source does not draw. */
@@ -106,6 +114,89 @@ export class StmDiagramController {
 		const p = this.#element.cameraNow().toDiagram(point.x, point.y);
 		return this.#element.hitIndex()?.at(p.x, p.y) ?? null;
 	}
+
+	/** The names of a mockup's states, and empty for every other diagram and before the first drawing. */
+	get states(): readonly string[] {
+		return this.#element.rendered()?.states ?? [];
+	}
+
+	/** The state drawn, or null when the drawing shows every state or the diagram has none. */
+	get state(): string | null {
+		return this.#element.rendered()?.state ?? null;
+	}
+
+	/** What a control bar shows of the drawing's animation, or null when it has none. It changes with stm-animationchange. */
+	get animation(): StmAnimationState | null {
+		return this.#element.animationState();
+	}
+
+	/** The steps of the drawing's animation, and empty when it has none. */
+	get steps(): readonly StmAnimationStep[] {
+		return this.#element.player()?.metadata.steps ?? [];
+	}
+
+	/** The label of each id a step's from or to names. */
+	get names(): Readonly<Record<string, string>> {
+		return this.#element.player()?.metadata.names ?? {};
+	}
+
+	/** Every ending of the drawing's animation in source order, and empty for an animation without endings. */
+	get endings(): readonly StmAnimationEnding[] {
+		return this.#element.player()?.metadata.endings ?? [];
+	}
+
+	/** The length of the animation's cycle in seconds, or 0 without one. */
+	get duration(): number {
+		return this.#element.player()?.metadata.duration ?? 0;
+	}
+
+	/** The time of the cycle shown now, in seconds. */
+	get time(): number {
+		return this.#element.player()?.timing.tick(now()) ?? 0;
+	}
+
+	/** Plays from the current time, or from the start when the cycle is at its end. */
+	play(): void {
+		this.#element.drive((timing, t) => timing.play(t));
+	}
+
+	/** Stops where the cycle is. */
+	pause(): void {
+		this.#element.drive((timing, t) => timing.pause(t));
+	}
+
+	/** Plays when paused and pauses when playing. */
+	toggle(): void {
+		this.#element.drive((timing, t) => timing.toggle(t));
+	}
+
+	/** Shows the frame at a time of the cycle in seconds, held to the cycle, paused. */
+	seek(time: number): void {
+		this.#element.drive((timing) => timing.seek(time));
+	}
+
+	/** Seeks to the end of a step, by its index from 0, and pauses. */
+	goToStep(index: number): void {
+		this.#element.drive((timing) => timing.goToStep(index));
+	}
+
+	/** Seeks to the first step end after the current time and pauses. It answers false when no step ends after it. */
+	nextStep(): boolean {
+		return this.#element.drive((timing, t) => timing.nextStep(t)) ?? false;
+	}
+
+	/** Seeks to the last step end before the current time and pauses. It answers false when no step ends before it. */
+	previousStep(): boolean {
+		return this.#element.drive((timing, t) => timing.previousStep(t)) ?? false;
+	}
+
+	/**
+	 * Steps with or without motion from now on, in place of the reader's prefers-reduced-motion setting. null follows
+	 * the setting again. A diagram that plays is paused.
+	 */
+	setReducedMotion(value: boolean | null): void {
+		this.#element.setReducedMotion(value);
+	}
 }
 
 type CameraMove = (diagram: ViewerRect, viewport: ViewerSize, limits: CameraLimits, camera: Camera) => Camera;
@@ -120,10 +211,11 @@ interface CameraMoveOptions {
 /**
  * Draws a Mermaid or mockup source, from its source property, its source attribute or its text content, in that
  * order. It renders in the Worker of its renderer, StmRenderer.default unless it is given another, and fires stm-render
- * or stm-render-error after each source.
+ * or stm-render-error after each drawing. It plays the drawing's animation, and fires stm-stepchange,
+ * stm-playstatechange and stm-animationchange, each with the controller's animation as its detail.
  */
 export class StmDiagramElement extends HTMLElement {
-	static readonly observedAttributes = ['source'];
+	static readonly observedAttributes = ['source', 'state', 'all-states', 'ending', 'autoplay', 'icons'];
 
 	readonly controller = new StmDiagramController(this);
 	readonly #root: ShadowRoot;
@@ -133,7 +225,22 @@ export class StmDiagramElement extends HTMLElement {
 	readonly #limits = CameraLimits.default_;
 	readonly #pointers = new Map<number, StmPoint>();
 	#sourceProperty: string | null = null;
+	#stateProperty: string | null | undefined = undefined;
+	#endingProperty: string | null | undefined = undefined;
+	#autoplayProperty: boolean | null = null;
 	#renderer: StmRenderer | null = null;
+	#watched: StmRenderer | null = null;
+	#reply: RenderDone | null = null;
+	// The source and the options besides the ending of the last drawing, which an ending's drawing shares.
+	#drawnSource: string | null = null;
+	#drawnBase: string | null = null;
+	#player: StmPlayer | null = null;
+	#animationState: StmAnimationState | null = null;
+	#reducedOverride: boolean | null = null;
+	#media: MediaQueryList | null = null;
+	#intersection: IntersectionObserver | null = null;
+	#visible = false;
+	#autoplayPending = false;
 	#camera = Camera.identity;
 	#transition: CameraTransition | null = null;
 	#transitionDone: (() => void)[] = [];
@@ -201,7 +308,56 @@ export class StmDiagramElement extends HTMLElement {
 	set renderer(value: StmRenderer | null) {
 		this.#renderer = value;
 		this.#rendered = null;
+		this.#watchIcons();
 		this.#queueRender();
+	}
+
+	/**
+	 * The state of a mockup to draw: the property when set, else the state attribute. Without either, a mockup with
+	 * states draws its first.
+	 */
+	get state(): string | null {
+		return this.#stateProperty !== undefined ? this.#stateProperty : this.getAttribute('state');
+	}
+
+	set state(value: string | null | undefined) {
+		this.#stateProperty = value;
+		this.#queueRender();
+	}
+
+	/** Whether a mockup with states draws all of them side by side, the attribute all-states. */
+	get allStates(): boolean {
+		return this.hasAttribute('all-states');
+	}
+
+	set allStates(value: boolean) {
+		this.toggleAttribute('all-states', value);
+	}
+
+	/**
+	 * The ending of an animation with endings to play: the property when set, else the ending attribute, else its
+	 * first. A change keeps the playback where it is among the steps every ending shares.
+	 */
+	get ending(): string | null {
+		return this.#endingProperty !== undefined ? this.#endingProperty : this.getAttribute('ending');
+	}
+
+	set ending(value: string | null | undefined) {
+		this.#endingProperty = value;
+		this.#queueRender();
+	}
+
+	/**
+	 * Whether an animated diagram plays from its start when it first comes into view, which it does unless the property
+	 * is false or the autoplay attribute is false or off. Otherwise it starts paused at its final state.
+	 */
+	get autoplay(): boolean {
+		const attribute = this.getAttribute('autoplay')?.trim().toLowerCase();
+		return this.#autoplayProperty ?? (attribute !== 'false' && attribute !== 'off');
+	}
+
+	set autoplay(value: boolean | null) {
+		this.#autoplayProperty = value;
 	}
 
 	/** The SVG of the last drawing, as the Worker wrote it, or null before the first. */
@@ -227,19 +383,93 @@ export class StmDiagramElement extends HTMLElement {
 		this.#resize.observe(this);
 		this.#text = new MutationObserver(() => this.#queueRender());
 		this.#text.observe(this, { childList: true, characterData: true, subtree: true });
+		if (typeof IntersectionObserver === 'function') {
+			this.#intersection = new IntersectionObserver((entries) => {
+				this.#visible = entries[entries.length - 1]?.isIntersecting ?? false;
+				this.#startAutoplay();
+			});
+			this.#intersection.observe(this);
+		} else {
+			this.#visible = true;
+		}
+
+		if (typeof matchMedia === 'function') {
+			this.#media = matchMedia('(prefers-reduced-motion: reduce)');
+			this.#media.addEventListener('change', this.#onMedia);
+		}
+
+		this.#watchIcons();
 		this.#queueRender();
+		if (this.#player?.timing.isPlaying) {
+			this.#requestFrame();
+		}
 	}
 
 	disconnectedCallback(): void {
 		this.#resize?.disconnect();
 		this.#text?.disconnect();
+		this.#intersection?.disconnect();
+		this.#media?.removeEventListener('change', this.#onMedia);
+		this.#watched?.icons.removeEventListener('change', this.#onIcons);
 		this.#resize = null;
 		this.#text = null;
+		this.#intersection = null;
+		this.#media = null;
+		this.#watched = null;
+		this.#visible = false;
 		this.#finishTransition();
+		cancelAnimationFrame(this.#frameRequest);
+		this.#frameRequest = 0;
 	}
 
-	attributeChangedCallback(): void {
-		this.#queueRender();
+	attributeChangedCallback(name: string): void {
+		if (name === 'icons') {
+			this.#watchIcons();
+		} else if (name !== 'autoplay') {
+			this.#queueRender();
+		}
+	}
+
+	/** The reply of the last drawing, or null before the first. */
+	rendered(): RenderDone | null {
+		return this.#reply;
+	}
+
+	/** The player of the drawing's animation, or null when it has none. */
+	player(): StmPlayer | null {
+		return this.#player;
+	}
+
+	/** What a control bar shows of the drawing's animation, or null when it has none. */
+	animationState(): StmAnimationState | null {
+		return this.#animationState;
+	}
+
+	/**
+	 * Calls the action with the timing of the drawing's animation and the clock, shows the frame it leaves and fires the
+	 * events of what changed. Without an animation it answers undefined.
+	 */
+	drive<T>(action: (timing: PlayerTiming, now: number) => T): T | undefined {
+		const player = this.#player;
+		if (player === null) {
+			return undefined;
+		}
+
+		this.#autoplayPending = false;
+		const t = now();
+		const result = action(player.timing, t);
+		this.#showPlayer(t);
+		if (player.timing.isPlaying) {
+			this.#requestFrame();
+		}
+
+		return result;
+	}
+
+	/** Steps with or without motion in place of the reader's setting, or follows the setting again with null. */
+	setReducedMotion(value: boolean | null): void {
+		this.#reducedOverride = value;
+		this.#onMedia();
 	}
 
 	/** The camera at this frame, mid-transition included. */
@@ -284,7 +514,7 @@ export class StmDiagramElement extends HTMLElement {
 		const to = clamp ? next.clamp(diagram, this.#viewport, this.#limits) : next;
 		this.#moved = moved;
 		this.#finishTransition();
-		if (!animate || reducedMotion()) {
+		if (!animate || this.#reduced()) {
 			this.#setCamera(to);
 			return Promise.resolve();
 		}
@@ -292,28 +522,123 @@ export class StmDiagramElement extends HTMLElement {
 		this.#transition = new CameraTransition(from, to, now(), CameraTransition.DefaultDuration, CameraEasing.EaseOut);
 		return new Promise((resolve) => {
 			this.#transitionDone.push(resolve);
-			this.#frameRequest = requestAnimationFrame(() => this.#tick());
+			this.#requestFrame();
 		});
 	}
 
-	#tick(): void {
+	#requestFrame(): void {
+		if (this.#frameRequest === 0 && this.isConnected) {
+			this.#frameRequest = requestAnimationFrame(() => {
+				this.#frameRequest = 0;
+				this.#step();
+			});
+		}
+	}
+
+	// One frame of the camera's transition and of the animation, and the next while either moves.
+	#step(): void {
+		const t = now();
 		const transition = this.#transition;
-		if (transition === null) {
+		if (transition !== null) {
+			this.#apply(transition.at(t));
+			if (transition.isDone(t)) {
+				this.#finishTransition();
+			}
+		}
+
+		this.#showPlayer(t);
+		if (this.#transition !== null || this.#player?.timing.isPlaying) {
+			this.#requestFrame();
+		}
+	}
+
+	// Shows the frame the kernel gives for the clock, and fires the events of what changed since the last.
+	#showPlayer(t: number): void {
+		const player = this.#player;
+		const next = player === null ? null : (player.show(player.timing.tick(t)), player.state());
+		const last = this.#animationState;
+		if (next === last || (next !== null && last !== null && sameState(next, last))) {
 			return;
 		}
 
-		const t = now();
-		this.#apply(transition.at(t));
-		if (transition.isDone(t)) {
-			this.#finishTransition();
-		} else {
-			this.#frameRequest = requestAnimationFrame(() => this.#tick());
+		this.#animationState = next;
+		const fire = (type: string) => this.dispatchEvent(new CustomEvent<StmAnimationState | null>(type, { detail: next, bubbles: true, composed: true }));
+		if (next?.step !== last?.step) {
+			fire('stm-stepchange');
 		}
+
+		if ((next?.playing ?? false) !== (last?.playing ?? false)) {
+			fire('stm-playstatechange');
+		}
+
+		fire('stm-animationchange');
+	}
+
+	// Plays a fresh drawing's animation once the element is in view.
+	#startAutoplay(): void {
+		if (this.#autoplayPending && this.#visible && this.#player !== null) {
+			this.drive((timing, t) => timing.play(t));
+		}
+	}
+
+	#reduced(): boolean {
+		return this.#reducedOverride ?? this.#media?.matches ?? false;
+	}
+
+	readonly #onMedia = (): void => {
+		const pending = this.#autoplayPending;
+		this.drive((timing, t) => timing.setReducedMotion(this.#reduced(), t));
+		this.#autoplayPending = pending;
+	};
+
+	readonly #onIcons = (): void => {
+		if ((this.#reply?.missingIcons.length ?? 0) > 0) {
+			this.#rendered = null;
+			this.#queueRender();
+		}
+	};
+
+	// Follows the icons of the renderer in use, and gives them the URL of the icons attribute.
+	#watchIcons(): void {
+		if (!this.isConnected) {
+			return;
+		}
+
+		const renderer = this.renderer;
+		if (this.#watched !== renderer) {
+			this.#watched?.icons.removeEventListener('change', this.#onIcons);
+			this.#watched = renderer;
+			renderer.icons.addEventListener('change', this.#onIcons);
+		}
+
+		const url = this.getAttribute('icons');
+		if (url) {
+			renderer.icons.useUrl(url);
+		}
+	}
+
+	// What the element asks of its renderer besides the source.
+	#options(): StmRenderOptions {
+		const options: StmRenderOptions = {};
+		const state = this.state;
+		if (state !== null && state !== '') {
+			options.state = state;
+		}
+
+		if (this.allStates) {
+			options.allStates = true;
+		}
+
+		const ending = this.ending;
+		if (ending !== null && ending !== '') {
+			options.ending = ending;
+		}
+
+		return options;
 	}
 
 	#finishTransition(): void {
 		if (this.#transition !== null) {
-			cancelAnimationFrame(this.#frameRequest);
 			this.#camera = this.#transition.to;
 			this.#apply(this.#camera);
 			this.#transition = null;
@@ -358,27 +683,65 @@ export class StmDiagramElement extends HTMLElement {
 
 	async #render(): Promise<void> {
 		const source = this.source;
-		if (source === this.#rendered || !this.isConnected) {
+		const options = this.#options();
+		const key = JSON.stringify([source, options]);
+		if (key === this.#rendered || !this.isConnected) {
 			return;
 		}
 
-		this.#rendered = source;
+		this.#rendered = key;
 		const seq = ++this.#renderSeq;
 		this.setAttribute('aria-busy', 'true');
-		const reply = await this.renderer.render(source);
+		const renderer = this.renderer;
+		const base = JSON.stringify([source, { ...options, ending: undefined }]);
+		let reply = await renderer.render(source, options);
 		if (seq !== this.#renderSeq) {
 			return;
 		}
 
+		// A drawing that names icons the Worker lacks waits a moment for the renderer's loaders, and is drawn again when
+		// they bring one.
+		const loading = reply.ok && reply.missingIcons.length > 0 ? renderer.icons.resolve(reply.missingIcons) : null;
+		if (loading !== null) {
+			const arrived = await Promise.race([loading, new Promise<null>((resolve) => setTimeout(() => resolve(null), IconWait))]);
+			if (seq !== this.#renderSeq) {
+				return;
+			}
+
+			if (arrived === null) {
+				this.#show(reply, source, base);
+				this.setAttribute('aria-busy', 'true');
+			}
+
+			const more = await loading;
+			if (seq !== this.#renderSeq) {
+				return;
+			}
+
+			if (more) {
+				reply = await renderer.render(source, options);
+				if (seq !== this.#renderSeq) {
+					return;
+				}
+			} else if (arrived === null) {
+				this.removeAttribute('aria-busy');
+				return;
+			}
+		}
+
+		this.#show(reply, source, base);
+	}
+
+	#show(reply: RenderReply, source: string, base: string): void {
 		this.removeAttribute('aria-busy');
 		if (reply.ok) {
-			this.#draw(reply);
+			this.#draw(reply, source, base);
 		} else {
 			this.#failed(reply);
 		}
 	}
 
-	#draw(reply: RenderDone): void {
+	#draw(reply: RenderDone, source: string, base: string): void {
 		const parsed = new DOMParser().parseFromString(reply.svg, 'image/svg+xml');
 		const svg = parsed.documentElement;
 		if (!(svg instanceof SVGSVGElement) || parsed.getElementsByTagName('parsererror').length > 0) {
@@ -401,8 +764,10 @@ export class StmDiagramElement extends HTMLElement {
 
 		this.#drawn = drawn;
 		this.#lastSvg = reply.svg;
+		this.#reply = reply;
 		this.#diagram = diagram;
 		this.#hits = null;
+		this.#attachPlayer(drawn, source, base);
 		this.#error.hidden = true;
 		this.#error.textContent = '';
 		const label = drawn.querySelector(':scope > title')?.textContent;
@@ -416,8 +781,54 @@ export class StmDiagramElement extends HTMLElement {
 			void this.moveCamera((d, v, l) => Camera.fit(d, v, FitPadding, l), { moved: false });
 		}
 
-		const detail: StmRenderEventDetail = { svg: reply.svg, diagnostics: reply.diagnostics, animated: reply.animated, states: reply.states };
+		const detail: StmRenderEventDetail = {
+			svg: reply.svg,
+			diagnostics: reply.diagnostics,
+			animated: reply.animated,
+			states: reply.states,
+			state: reply.state,
+			groups: reply.groups,
+		};
+		// The animation's state is set before stm-render, so a host builds its controls from the controller in that event.
+		this.#showPlayer(now());
 		this.dispatchEvent(new CustomEvent('stm-render', { detail, bubbles: true, composed: true }));
+		this.#startAutoplay();
+	}
+
+	// Gives the drawing its player. Another ending of the same source goes on from where the last drawing was, as the
+	// kernel's ChooseEnding says, and a new source plays from its start once it is in view.
+	#attachPlayer(drawn: SVGSVGElement, source: string, base: string): void {
+		const last = this.#player;
+		const fresh = source !== this.#drawnSource;
+		const sameBase = base === this.#drawnBase;
+		this.#drawnSource = source;
+		this.#drawnBase = base;
+		this.#player = null;
+		const metadata = readAnimationMetadata(drawn);
+		if (metadata === null) {
+			this.#autoplayPending = false;
+			return;
+		}
+
+		try {
+			const timeline = timelineOf(metadata, false);
+			const t = now();
+			let timing: PlayerTiming;
+			if (last !== null && sameBase) {
+				timing = last.timing;
+				timing.chooseEnding(timeline, t);
+			} else {
+				timing = new PlayerTiming(timeline, t, this.#reduced(), false);
+			}
+
+			this.#player = new StmPlayer(drawn, metadata, timing);
+			if (fresh) {
+				this.#autoplayPending = this.autoplay;
+			}
+		} catch {
+			// A timeline the kernel refuses plays nothing, and the drawing shows its final state.
+			this.#autoplayPending = false;
+		}
 	}
 
 	#failed(reply: RenderFailed): void {
@@ -600,8 +1011,17 @@ function now(): number {
 	return performance.now() / 1000;
 }
 
-function reducedMotion(): boolean {
-	return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function sameState(a: StmAnimationState, b: StmAnimationState): boolean {
+	return (
+		a.step === b.step &&
+		a.stepCount === b.stepCount &&
+		a.playing === b.playing &&
+		a.reducedMotion === b.reducedMotion &&
+		a.canGoPrevious === b.canGoPrevious &&
+		a.canGoNext === b.canGoNext &&
+		a.caption === b.caption &&
+		a.ending === b.ending
+	);
 }
 
 /**

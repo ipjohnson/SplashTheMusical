@@ -10,7 +10,18 @@ export {
 	type StmRenderErrorEventDetail,
 	type StmRenderEventDetail,
 } from './stm-diagram.ts';
-export { StmRenderer } from './renderer.ts';
-export type { RenderDone, RenderFailed, RenderReply, RenderRequest, StmDiagnostic } from './protocol.ts';
+export { StmRenderer, stmIcons } from './renderer.ts';
+export { StmIcons, type StmIconLoader, type StmIconSet, type StmIconsErrorDetail } from './icons.ts';
+export { stepCaption, type StmAnimationEnding, type StmAnimationMetadata, type StmAnimationState, type StmAnimationStep } from './player.ts';
+export type {
+	RenderDone,
+	RenderFailed,
+	RenderReply,
+	RenderRequest,
+	StmDiagnostic,
+	StmGroup,
+	StmMissingIcon,
+	StmRenderOptions,
+} from './protocol.ts';
 
 defineStmDiagram();

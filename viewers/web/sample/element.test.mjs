@@ -5,6 +5,7 @@
 // It holds the SVG each element receives from its Worker, and the SVG it draws in its shadow root, to .NET's. Then it
 // drives the input and the controller: a plain wheel scrolls the page until the diagram is clicked, ctrl and the wheel
 // zoom about the pointer, the keys, the controller's calls, the events and the sources of an attribute and of text.
+// Then the animation's playback, a mockup's states and the ways a host gives a renderer icons.
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -18,9 +19,17 @@ const cases = JSON.parse(readFileSync(join(here, 'cases.json'), 'utf8'));
 const expected = join(here, 'dotnet');
 const renderTimeout = Number(process.env.STM_VIEWER_TEST_TIMEOUT) || 180_000;
 
+const iconsCase = 'icons: a set the page adds';
+const flowCase = 'site/public/animation/flow.mmd';
+const requestFlowCase = 'tests/SplashTheMusical.Tests/Fixtures/Animation/request-flow.mmd';
+const endingsCase = 'site/public/animation/flowchart-endings.mmd';
+const statesCase = 'corpus/mockup/states.mockup';
+
 let browser;
 let server;
 let page;
+// Each element's drawing when the page had drawn them all, by the case's id.
+let results;
 
 before(async () => {
 	assert.ok(existsSync(expected), `${expected} is missing. WebViewerSvgsTests writes it, as test.sh runs it.`);
@@ -30,14 +39,14 @@ before(async () => {
 	page = await browser.newPage();
 	page.on('pageerror', (error) => console.error(`page error: ${error.message}`));
 	await page.setViewport({ width: 1280, height: 900 });
-	// Records each element's first drawing or failure, with the SVG it drew as the browser serializes it, before the
-	// page's module runs.
+	// Records each element's last drawing or failure, with the SVG it drew as the browser serializes it, before the
+	// page's module runs. A diagram whose icons take long to load draws twice.
 	await page.evaluateOnNewDocument(() => {
 		window.stmResults = {};
 		const record = (event, ok) => {
 			const element = event.target;
-			const path = element.dataset.path;
-			if (!path || path in window.stmResults) return;
+			const path = element.dataset.case;
+			if (!path) return;
 			const drawn = element.shadowRoot.querySelector('.canvas > g > svg > svg');
 			window.stmResults[path] = ok
 				? { ok, svg: event.detail.svg, drawn: drawn ? new XMLSerializer().serializeToString(drawn) : null }
@@ -47,7 +56,12 @@ before(async () => {
 		document.addEventListener('stm-render-error', (event) => record(event, false));
 	});
 	await page.goto(`${served.origin}/`);
-	await page.waitForFunction((count) => Object.keys(window.stmResults).length >= count, { timeout: renderTimeout, polling: 250 }, cases.length);
+	await page.waitForFunction(
+		(count) => Object.keys(window.stmResults).length >= count && document.querySelector('stm-diagram[aria-busy]') === null,
+		{ timeout: renderTimeout, polling: 250 },
+		cases.length,
+	);
+	results = await page.evaluate(() => window.stmResults);
 });
 
 after(async () => {
@@ -56,32 +70,31 @@ after(async () => {
 });
 
 test("each element draws .NET's SVG", async () => {
-	const results = await page.evaluate(() => window.stmResults);
 	const problems = [];
 	let compared = 0;
 	for (const sample of cases) {
-		const result = results[sample.path];
+		const result = results[sample.id];
 		const svgFile = join(expected, sample.path + '.svg');
 		const errorFile = join(expected, sample.path + '.error');
 		if (existsSync(errorFile)) {
-			if (result.ok) problems.push(`${sample.path}: .NET does not draw it (${readFileSync(errorFile, 'utf8').split('\n')[0]}), and the element drew it.`);
+			if (result.ok) problems.push(`${sample.id}: .NET does not draw it (${readFileSync(errorFile, 'utf8').split('\n')[0]}), and the element drew it.`);
 			continue;
 		}
 
 		const dotnet = readFileSync(svgFile, 'utf8');
 		if (!result.ok) {
-			problems.push(`${sample.path}: .NET draws it, and the element fired stm-render-error: ${result.message}`);
+			problems.push(`${sample.id}: .NET draws it, and the element fired stm-render-error: ${result.message}`);
 			continue;
 		}
 
 		if (result.svg !== dotnet) {
-			problems.push(`${sample.path}: the Worker's SVG differs from .NET's ${difference(dotnet, result.svg)}`);
+			problems.push(`${sample.id}: the Worker's SVG differs from .NET's ${difference(dotnet, result.svg)}`);
 			continue;
 		}
 
 		const parsed = await page.evaluate((text) => new XMLSerializer().serializeToString(new DOMParser().parseFromString(text, 'image/svg+xml').documentElement), dotnet);
 		if (result.drawn !== parsed) {
-			problems.push(`${sample.path}: the SVG in the shadow root differs from .NET's as the browser reads it ${difference(parsed, result.drawn ?? '')}`);
+			problems.push(`${sample.id}: the SVG in the shadow root differs from .NET's as the browser reads it ${difference(parsed, result.drawn ?? '')}`);
 			continue;
 		}
 
@@ -94,8 +107,7 @@ test("each element draws .NET's SVG", async () => {
 });
 
 test('a plain wheel over an unfocused diagram scrolls the page, and after a click ctrl and the wheel zoom about the pointer', async () => {
-	const path = cases.find((c) => c.group === 'corpus' && c.path.includes('/flowchart/')).path;
-	const diagram = await page.$(`stm-diagram[data-path="${path}"]`);
+	const diagram = await element(cases.find((c) => c.group === 'corpus' && c.path.includes('/flowchart/')).id);
 	await diagram.evaluate((element) => {
 		element.scrollIntoView({ block: 'center' });
 		document.activeElement?.blur();
@@ -140,7 +152,7 @@ test('a plain wheel over an unfocused diagram scrolls the page, and after a clic
 });
 
 test('the keys zoom about the middle and 0 fits the diagram', async () => {
-	const diagram = await page.$('stm-diagram[data-path="viewers/web/sample/icons.mmd"]');
+	const diagram = await element(iconsCase);
 	await diagram.evaluate((element) => element.controller.fit());
 	await diagram.focus();
 	const fitted = await state(diagram);
@@ -162,7 +174,7 @@ test('the keys zoom about the middle and 0 fits the diagram', async () => {
 });
 
 test('the controller fits, sets 100%, zooms to an id and moves with a transition', async () => {
-	const diagram = await page.$('stm-diagram[data-path="viewers/web/sample/icons.mmd"]');
+	const diagram = await element(iconsCase);
 	const result = await diagram.evaluate(async (element) => {
 		const c = element.controller;
 		await c.fit();
@@ -215,7 +227,7 @@ test('the controller fits, sets 100%, zooms to an id and moves with a transition
 });
 
 test('a drag pans, a pinch zooms about the point between the fingers and a double-click zooms in about the pointer', async () => {
-	const diagram = await page.$('stm-diagram[data-path="viewers/web/sample/icons.mmd"]');
+	const diagram = await element(iconsCase);
 	await diagram.evaluate((element) => {
 		element.scrollIntoView({ block: 'center' });
 		return element.controller.actualSize();
@@ -264,7 +276,7 @@ test('a drag pans, a pinch zooms about the point between the fingers and a doubl
 });
 
 test('the element fits again on a resize until the camera moves', async () => {
-	const diagram = await page.$('stm-diagram[data-path="site/public/animation/flow.mmd"]');
+	const diagram = await element(flowCase);
 	const fitted = await diagram.evaluate(async (element) => {
 		await element.controller.fit();
 		return element.controller.camera;
@@ -321,6 +333,298 @@ test('the source attribute and the text content draw as the property does', asyn
 	assert.equal(svgs[1], svgs[0]);
 	assert.equal(svgs[2], svgs[0]);
 });
+
+test('an animated diagram plays when it comes into view, and pauses, seeks and steps through the controller', async () => {
+	// A diagram below the fold shows its final state until it is scrolled into view.
+	const source = cases.find((c) => c.id === requestFlowCase).source;
+	const diagram = await page.evaluateHandle(async (text) => {
+		const e = document.createElement('stm-diagram');
+		e.style.marginTop = '300vh';
+		e.source = text;
+		const drawn = new Promise((resolve) => e.addEventListener('stm-render', resolve, { once: true }));
+		document.body.append(e);
+		await drawn;
+		await new Promise((resolve) => setTimeout(resolve, 100));
+		return e;
+	}, source);
+	const start = await diagram.evaluate((e) => ({ ...e.controller.animation, time: e.controller.time, duration: e.controller.duration, steps: e.controller.steps.map((s) => s.label) }));
+	assert.equal(start.playing, false);
+	assert.equal(start.time, start.duration);
+	assert.equal(start.stepCount, 7);
+	assert.equal(start.step, 6);
+
+	const events = await diagram.evaluate(
+		(e) =>
+			new Promise((resolve) => {
+				const seen = [];
+				for (const type of ['stm-playstatechange', 'stm-stepchange', 'stm-animationchange']) {
+					e.addEventListener(type, (event) => seen.push([type, event.detail.playing, event.detail.step]));
+				}
+
+				e.addEventListener('stm-playstatechange', () => setTimeout(() => resolve(seen), 50), { once: true });
+				e.scrollIntoView({ block: 'center' });
+			}),
+	);
+	assert.deepEqual(events[0], ['stm-stepchange', true, 0]);
+	assert.deepEqual(events[1], ['stm-playstatechange', true, 0]);
+
+	const played = await diagram.evaluate(async (e) => {
+		const c = e.controller;
+		const first = c.time;
+		await new Promise((resolve) => setTimeout(resolve, 200));
+		const later = c.time;
+		c.pause();
+		const paused = c.time;
+		await new Promise((resolve) => setTimeout(resolve, 100));
+		return { first, later, paused, after: c.time, playing: c.animation.playing };
+	});
+	assert.ok(played.later > played.first, `the time went from ${played.first} to ${played.later}`);
+	assert.equal(played.playing, false);
+	assert.equal(played.after, played.paused);
+
+	// Next and previous show each step's end in order, and the drawing is the frame at that time.
+	const walked = await diagram.evaluate((e) => {
+		const c = e.controller;
+		const drawn = e.shadowRoot.querySelector('.canvas > g > svg > svg');
+		const opacity = (id) => {
+			let value = 1;
+			for (let node = drawn.querySelector(`[data-id="${id}"]`); node && node !== drawn; node = node.parentElement) {
+				value *= Number(getComputedStyle(node).opacity);
+			}
+
+			return value;
+		};
+		const frames = () => drawn.getAnimations({ subtree: true }).filter((a) => a.animationName?.startsWith(`${drawn.id}-stm-anim-`));
+		const at = () => ({
+			step: c.animation.step,
+			caption: c.animation.caption,
+			time: c.time,
+			client: opacity('Client'),
+			api: opacity('API'),
+			onTime: frames().every((a) => Math.abs(a.currentTime - (c.time * 1000 + a.effect.getTiming().delay)) < 1e-6 && a.playState === 'paused'),
+			animations: frames().length,
+		});
+		c.seek(0);
+		const zero = at();
+		const forward = [];
+		while (c.nextStep()) forward.push(at());
+		const backward = [];
+		while (c.previousStep()) backward.push(at());
+		c.goToStep(3);
+		const fourth = at();
+		c.seek(1e9);
+		return { zero, forward, backward, fourth, end: at(), ends: c.steps.map((s) => s.end), next: c.nextStep(), canGoNext: c.animation.canGoNext };
+	});
+	assert.equal(walked.zero.time, 0);
+	assert.ok(walked.zero.client < 1e-6, `Client's opacity at 0 is ${walked.zero.client}`);
+	assert.deepEqual(walked.forward.map((f) => f.step), [0, 1, 2, 3, 4, 5, 6]);
+	assert.deepEqual(walked.forward.map((f) => f.time), walked.ends);
+	assert.ok(walked.forward.every((f) => f.onTime && f.animations > 0), 'each animation of the drawing is paused at the time shown');
+	assert.ok(walked.forward[0].client > 1 - 1e-6 && walked.forward[0].api < 1e-6, `after step 1, Client's opacity is ${walked.forward[0].client} and API's ${walked.forward[0].api}`);
+	assert.ok(walked.forward[1].api > 1 - 1e-6, `after step 2, API's opacity is ${walked.forward[1].api}`);
+	assert.equal(walked.forward[1].caption, 'Step 2 of 7: Browser → API gateway · The browser posts the login form');
+	assert.deepEqual(walked.backward.map((f) => f.step), [5, 4, 3, 2, 1, 0]);
+	assert.equal(walked.fourth.time, walked.ends[3]);
+	assert.equal(walked.end.time, walked.ends[6]);
+	assert.equal(walked.next, false);
+	assert.equal(walked.canGoNext, false);
+	await diagram.evaluate((e) => e.remove());
+});
+
+test('with reduced motion, play jumps from step end to step end', async () => {
+	const diagram = await element(requestFlowCase);
+	const times = await diagram.evaluate(async (e) => {
+		const c = e.controller;
+		e.scrollIntoView({ block: 'center' });
+		c.seek(0);
+		c.setReducedMotion(true);
+		const ends = new Set(c.steps.map((s) => s.end));
+		const seen = [];
+		c.play();
+		const until = performance.now() + 2200;
+		while (performance.now() < until) {
+			seen.push(c.time);
+			await new Promise((resolve) => requestAnimationFrame(resolve));
+		}
+
+		c.pause();
+		const reduced = c.animation.reducedMotion;
+		c.setReducedMotion(null);
+		return { offEnds: seen.filter((t) => !ends.has(t)), distinct: [...new Set(seen)], reduced, after: c.animation.reducedMotion };
+	});
+	assert.deepEqual(times.offEnds, []);
+	assert.ok(times.distinct.length >= 2, `it showed the step ends ${times.distinct}`);
+	assert.equal(times.reduced, true);
+	assert.equal(times.after, false);
+});
+
+test('the autoplay attribute set to false starts a diagram paused at its final state', async () => {
+	const source = cases.find((c) => c.id === flowCase).source;
+	const result = await page.evaluate(async (text) => {
+		const e = document.createElement('stm-diagram');
+		e.setAttribute('autoplay', 'false');
+		e.source = text;
+		const drawn = new Promise((resolve) => e.addEventListener('stm-render', resolve, { once: true }));
+		document.body.prepend(e);
+		await drawn;
+		await new Promise((resolve) => setTimeout(resolve, 200));
+		const state = { playing: e.controller.animation.playing, time: e.controller.time, duration: e.controller.duration };
+		e.remove();
+		return state;
+	}, source);
+	assert.equal(result.playing, false);
+	assert.equal(result.time, result.duration);
+});
+
+test('another ending draws its steps and keeps the playback among the steps every ending shares', async () => {
+	const diagram = await element(endingsCase);
+	const result = await diagram.evaluate(async (e) => {
+		const c = e.controller;
+		const drawn = () => new Promise((resolve) => e.addEventListener('stm-render', resolve, { once: true }));
+		const endings = c.endings.map((x) => x.name);
+		const first = { ending: c.animation.ending, steps: c.steps.map((s) => s.label) };
+		c.goToStep(0);
+		const next = drawn();
+		e.ending = endings[1];
+		await next;
+		const second = { ending: c.animation.ending, steps: c.steps.map((s) => s.label), time: c.time, playing: c.animation.playing };
+		c.seek(1e9);
+		const back = drawn();
+		e.ending = null;
+		await back;
+		return { endings, first, second, shared: c.endings[1].begin, last: { ending: c.animation.ending, time: c.time, duration: c.duration } };
+	});
+	assert.deepEqual(result.endings, ['Happy path', 'API 1 times out']);
+	assert.equal(result.first.ending, 'Happy path');
+	assert.equal(result.second.ending, 'API 1 times out');
+	assert.notDeepEqual(result.second.steps, result.first.steps);
+	assert.equal(result.second.time, result.shared);
+	assert.equal(result.second.playing, false);
+	assert.equal(result.last.ending, 'Happy path');
+	assert.equal(result.last.time, result.last.duration);
+});
+
+test('a mockup with states opens on its first, and the state attribute and all-states flip it', async () => {
+	const diagram = await element(statesCase);
+	const first = results[statesCase];
+	assert.ok(first.ok);
+	const result = await diagram.evaluate(async (e) => {
+		const c = e.controller;
+		const drawn = () => new Promise((resolve) => e.addEventListener('stm-render', (event) => resolve(event.detail), { once: true }));
+		const open = { states: [...c.states], state: c.state };
+		let next = drawn();
+		e.setAttribute('state', 'List');
+		const list = await next;
+		next = drawn();
+		e.allStates = true;
+		e.removeAttribute('state');
+		const all = await next;
+		next = drawn();
+		e.allStates = false;
+		const again = await next;
+		const failed = new Promise((resolve) => e.addEventListener('stm-render-error', (event) => resolve(event.detail.message), { once: true }));
+		e.state = 'Nope';
+		const message = await failed;
+		next = drawn();
+		e.state = undefined;
+		await next;
+		return { open, list: { state: list.state, svg: list.svg }, all: { state: all.state, svg: all.svg }, again: again.svg, message, width: c.diagramBounds.width };
+	});
+	assert.deepEqual(result.open, { states: ['Empty', 'List', 'In Review'], state: 'Empty' });
+	assert.equal(result.list.state, 'List');
+	assert.notEqual(result.list.svg, first.svg);
+	assert.ok(result.list.svg.includes('Two plans') && !first.svg.includes('Two plans'));
+	assert.equal(result.all.state, null);
+	assert.ok(result.all.svg.includes('In Review') && result.all.svg.includes('No plans yet'));
+	assert.equal(result.again, first.svg);
+	assert.ok(result.message.includes('Nope'), result.message);
+	assert.equal(result.width, 360);
+});
+
+test('a loader is asked once for the icons a diagram lacks, and a set added later draws the rest', async () => {
+	const source = "flowchart LR\n  A@{ icon: 'sample:star', label: 'Star' } --> B@{ icon: 'sample:nope', label: 'None' }\n  B --> C@{ icon: 'late:dot', label: 'Late' }\n";
+	const set = JSON.parse(readFileSync(join(here, 'icons.json'), 'utf8'));
+	const result = await page.evaluate(
+		async (text, icons) => {
+			const { StmRenderer } = window.stmViewer;
+			const renderer = new StmRenderer(new Worker(new URL('./worker.js', location.href), { type: 'module' }));
+			const asked = [];
+			renderer.icons.use((prefix, names) => {
+				asked.push([prefix, [...names].sort()]);
+				return prefix === 'sample' ? icons : null;
+			});
+			const make = () => {
+				const e = document.createElement('stm-diagram');
+				e.renderer = renderer;
+				e.source = text;
+				return e;
+			};
+			const drawn = (e) => new Promise((resolve) => e.addEventListener('stm-render', (event) => resolve(event.detail), { once: true }));
+			const one = make();
+			let next = drawn(one);
+			document.body.prepend(one);
+			const first = await next;
+			const two = make();
+			next = drawn(two);
+			document.body.prepend(two);
+			const second = await next;
+			const askedBefore = asked.length;
+			// A set added after the drawing draws the diagrams that lacked an icon again.
+			const again = Promise.all([drawn(one), drawn(two)]);
+			await renderer.icons.add({ prefix: 'late', width: 24, height: 24, icons: { dot: { body: '<circle cx="12" cy="12" r="7.5"/>' } } });
+			const [third] = await again;
+			one.remove();
+			two.remove();
+			renderer.terminate();
+			return { asked, askedBefore, first: first.svg, second: second.svg, third: third.svg, warnings: third.diagnostics.length };
+		},
+		source,
+		set,
+	);
+	assert.deepEqual(result.asked.slice(0, 2), [
+		['late', ['dot']],
+		['sample', ['nope', 'star']],
+	].sort((a, b) => (result.asked[0][0] === a[0] ? -1 : 1)));
+	assert.equal(result.askedBefore, 2, 'the second diagram asks no loader for names that were asked for');
+	assert.ok(result.first.includes('M12 2l2.9 6.6'), 'the first drawing has the icon the loader gave');
+	assert.equal(result.second, result.first);
+	assert.ok(!result.first.includes('r="7.5"') && result.third.includes('r="7.5"'), 'the set added later is drawn');
+	assert.ok(result.asked.length > result.askedBefore, 'a new set or loader lets the names no loader had be asked for again');
+});
+
+test('the icons attribute fetches a set once for each prefix a diagram names', async () => {
+	const requests = [];
+	const listen = (request) => {
+		if (request.url().includes('/icon-sets/')) requests.push(new URL(request.url()).pathname + new URL(request.url()).search);
+	};
+	page.on('request', listen);
+	const svg = await page.evaluate(async () => {
+		const { StmRenderer } = window.stmViewer;
+		const renderer = new StmRenderer(new Worker(new URL('./worker.js', location.href), { type: 'module' }));
+		const draw = async (text) => {
+			const e = document.createElement('stm-diagram');
+			e.renderer = renderer;
+			e.setAttribute('icons', './icon-sets/{prefix}.json?icons={names}');
+			e.source = text;
+			const drawn = new Promise((resolve) => e.addEventListener('stm-render', (event) => resolve(event.detail.svg), { once: true }));
+			document.body.prepend(e);
+			const result = await drawn;
+			e.remove();
+			return result;
+		};
+		const first = await draw("flowchart LR\n  A@{ icon: 'sample:cube', label: 'Cube' } --> B@{ icon: 'absent:thing', label: 'None' }\n");
+		await draw("flowchart LR\n  A@{ icon: 'sample:cube', label: 'Cube' } --> B@{ icon: 'absent:thing', label: 'None' }\n");
+		renderer.terminate();
+		return first;
+	});
+	page.off('request', listen);
+	assert.deepEqual(requests.sort(), ['/icon-sets/absent.json?icons=thing', '/icon-sets/sample.json?icons=cube']);
+	assert.ok(svg.includes('M12 2l9 5v10l-9 5-9-5V7z'));
+});
+
+function element(id) {
+	return page.$(`stm-diagram[data-case="${id}"]`);
+}
 
 async function state(diagram) {
 	return diagram.evaluate((element) => {

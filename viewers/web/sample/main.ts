@@ -1,51 +1,168 @@
-// The sample page: a <stm-diagram> for each diagram of cases.json, which cases.mjs writes at build time.
-import { StmRenderer, type StmRenderErrorEventDetail } from 'splash-the-musical-viewer';
+// The sample page: a <stm-diagram> for each diagram of cases.json, which cases.mjs writes at build time, each with the
+// controls a host builds on the element's controller and events.
+import * as viewer from 'splash-the-musical-viewer';
+import { StmRenderer, type StmAnimationState, type StmDiagramElement, type StmIconSet, type StmRenderErrorEventDetail, type StmRenderEventDetail } from 'splash-the-musical-viewer';
 import cases from './cases.json';
+import sampleIcons from './icons.json';
 
 interface SampleCase {
-	group: 'corpus' | 'icons' | 'animation';
-	renderer: 'default' | 'icons';
+	id: string;
+	group: 'animation' | 'mockup' | 'icons' | 'corpus';
+	renderer: 'default' | 'added' | 'loaded' | 'url' | 'worker';
 	path: string;
 	source: string;
 }
 
-const icons = new StmRenderer(new Worker(new URL('./icons-worker.js', import.meta.url), { type: 'module' }));
+// The Chromium test reaches the package through the page.
+Object.assign(window, { stmViewer: viewer });
+
+// Each way a host gives its diagrams icons has a renderer of its own here, so one does not serve another's diagram.
+const packageWorker = () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+const added = new StmRenderer(packageWorker());
+void added.icons.add(sampleIcons as StmIconSet);
+const loaded = new StmRenderer(packageWorker());
+loaded.icons.use((prefix) => (prefix === sampleIcons.prefix ? (sampleIcons as StmIconSet) : null));
+const renderers = {
+	added,
+	loaded,
+	url: new StmRenderer(packageWorker()),
+	worker: new StmRenderer(new Worker(new URL('./icons-worker.js', import.meta.url), { type: 'module' })),
+};
 
 for (const sample of cases as SampleCase[]) {
 	const figure = document.createElement('figure');
 	const diagram = document.createElement('stm-diagram');
-	diagram.dataset['path'] = sample.path;
-	if (sample.renderer === 'icons') {
-		diagram.renderer = icons;
+	diagram.dataset['case'] = sample.id;
+	if (sample.renderer !== 'default') {
+		diagram.renderer = renderers[sample.renderer];
+	}
+
+	if (sample.renderer === 'url') {
+		diagram.setAttribute('icons', './icon-sets/{prefix}.json');
 	}
 
 	diagram.source = sample.source;
 	const caption = document.createElement('figcaption');
 	const name = document.createElement('span');
 	name.className = 'name';
-	name.textContent = sample.path;
+	name.textContent = sample.id;
 	name.title = sample.path;
 	const camera = document.createElement('span');
 	camera.className = 'camera';
 	caption.append(name, camera, button('Fit', () => diagram.controller.fit()), button('100%', () => diagram.controller.actualSize()));
-	figure.append(diagram, caption);
+	const bars = document.createElement('div');
+	bars.className = 'bars';
+	figure.append(diagram, bars, caption);
 	document.getElementById(sample.group)!.append(figure);
 
 	const show = () => {
 		const c = diagram.controller.camera;
 		camera.textContent = `${Math.round(c.scale * 100)}%`;
 	};
-	diagram.addEventListener('stm-render', show);
+	diagram.addEventListener('stm-render', (event) => {
+		show();
+		const detail = (event as CustomEvent<StmRenderEventDetail>).detail;
+		bars.replaceChildren(...[animationBar(diagram), stateTabs(diagram, detail)].filter((bar) => bar !== null));
+	});
 	diagram.addEventListener('pointerup', show);
 	diagram.addEventListener('wheel', () => requestAnimationFrame(show));
 	diagram.addEventListener('keyup', show);
 	diagram.addEventListener('stm-render-error', (event) => {
 		camera.textContent = 'error';
-		console.warn(sample.path, (event as CustomEvent<StmRenderErrorEventDetail>).detail.message);
+		console.warn(sample.id, (event as CustomEvent<StmRenderErrorEventDetail>).detail.message);
 	});
 }
 
-function button(label: string, action: () => Promise<unknown>): HTMLButtonElement {
+// Play and pause, previous and next step, a scrubber, the step's caption and the endings, from the controller alone.
+function animationBar(diagram: StmDiagramElement): HTMLElement | null {
+	const controller = diagram.controller;
+	if (controller.animation === null) {
+		return null;
+	}
+
+	const bar = document.createElement('div');
+	bar.className = 'bar animation';
+	const previous = button('◀', () => controller.previousStep());
+	previous.title = 'Previous step';
+	const play = button('Play', () => controller.toggle());
+	play.className = 'play';
+	const next = button('▶', () => controller.nextStep());
+	next.title = 'Next step';
+	const scrub = document.createElement('input');
+	scrub.type = 'range';
+	scrub.min = '0';
+	scrub.max = String(controller.duration);
+	scrub.step = 'any';
+	scrub.setAttribute('aria-label', 'Time');
+	scrub.addEventListener('input', () => controller.seek(Number(scrub.value)));
+	const text = document.createElement('span');
+	text.className = 'caption';
+	bar.append(previous, play, next, scrub);
+	if (controller.endings.length > 0) {
+		const endings = document.createElement('select');
+		endings.setAttribute('aria-label', 'Ending');
+		for (const ending of controller.endings) {
+			endings.append(new Option(ending.name, ending.name, false, ending.name === controller.animation.ending));
+		}
+
+		endings.addEventListener('change', () => (diagram.ending = endings.value));
+		bar.append(endings);
+	}
+
+	bar.append(text);
+	const update = (state: StmAnimationState | null) => {
+		if (state === null) {
+			return;
+		}
+
+		play.textContent = state.playing ? 'Pause' : 'Play';
+		previous.disabled = !state.canGoPrevious;
+		next.disabled = !state.canGoNext;
+		text.textContent = state.caption;
+	};
+	const onChange = (event: Event) => update((event as CustomEvent<StmAnimationState | null>).detail);
+	diagram.addEventListener('stm-animationchange', onChange);
+	// The scrubber follows the time while the bar is on the page, and the listeners go with the bar.
+	const follow = () => {
+		if (!bar.isConnected) {
+			diagram.removeEventListener('stm-animationchange', onChange);
+			return;
+		}
+
+		if (document.activeElement !== scrub) {
+			scrub.value = String(controller.time);
+		}
+
+		requestAnimationFrame(follow);
+	};
+	requestAnimationFrame(follow);
+	update(controller.animation);
+	return bar;
+}
+
+// A tab for each state of a mockup, which sets the element's state.
+function stateTabs(diagram: StmDiagramElement, detail: StmRenderEventDetail): HTMLElement | null {
+	if (detail.states.length === 0 || detail.animated) {
+		return null;
+	}
+
+	const bar = document.createElement('div');
+	bar.className = 'bar states';
+	bar.setAttribute('role', 'tablist');
+	for (const state of detail.states) {
+		const tab = button(state, () => (diagram.state = state));
+		tab.setAttribute('role', 'tab');
+		tab.setAttribute('aria-selected', String(state === detail.state));
+		bar.append(tab);
+	}
+
+	const all = button('All', () => (diagram.allStates = !diagram.allStates));
+	all.setAttribute('aria-pressed', String(detail.state === null));
+	bar.append(all);
+	return bar;
+}
+
+function button(label: string, action: () => unknown): HTMLButtonElement {
 	const b = document.createElement('button');
 	b.type = 'button';
 	b.textContent = label;

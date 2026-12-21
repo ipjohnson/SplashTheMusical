@@ -59,6 +59,8 @@ node "$here/manifest.mjs" "$here/sample/package.json" "$out/sample/package.json"
 	exit 1
 }
 node "$here/sample/cases.mjs" "$repo" "$out/sample"
+mkdir -p "$out/sample/site/icon-sets"
+cp "$here/sample/icons.json" "$out/sample/site/icon-sets/sample.json"
 (cd "$out/sample" && npx --no-install esbuild main.ts icons-worker.ts worker=splash-the-musical-viewer/default-worker \
 	--bundle --format=esm --target=es2022 --entry-names=[name] --outdir=site --log-level=warning)
 cp "$out/sample/index.html" "$out/sample/site/"
