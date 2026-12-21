@@ -446,7 +446,16 @@ internal ref struct KanbanParser
 	{
 		if (_expected is null && _dbError is null)
 		{
-			_errorAt = _tokens.IndexOf(at) is var index and >= 0 ? index : _at;
+			_errorAt = _at;
+			for (var i = 0; i < _tokens.Length; i++)
+			{
+				if (_tokens[i] == at)
+				{
+					_errorAt = i;
+					break;
+				}
+			}
+
 			_dbError = message;
 		}
 

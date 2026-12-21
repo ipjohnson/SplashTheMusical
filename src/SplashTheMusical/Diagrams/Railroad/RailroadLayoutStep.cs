@@ -223,7 +223,7 @@ internal static class RailroadLayoutStep
 			RailroadRepetition repetition => Repetition(repetition.Element, repetition.Min),
 			RailroadExclusion exclusion => Sequence([exclusion.Element, NewTerminal("-"), exclusion.Except]),
 			RailroadLookahead lookahead => Expression(NewSpecial(RailroadText.LookaheadText(lookahead))),
-			_ => throw new InvalidOperationException($"Unknown node type: {expression.GetType().Name}"),
+			_ => throw new InvalidOperationException("Unknown railroad expression type"),
 		};
 
 		private static RailroadTerminal NewTerminal(string value) => new() { Value = value };

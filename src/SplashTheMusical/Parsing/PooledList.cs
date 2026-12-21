@@ -56,11 +56,7 @@ internal struct PooledList<T> : IDisposable
 	/// <summary>Removes the items from <paramref name="count"/> on.</summary>
 	public void Truncate(int count)
 	{
-		if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
-		{
-			AsSpan()[count..].Clear();
-		}
-
+		AsSpan()[count..].Clear();
 		_count = count;
 	}
 

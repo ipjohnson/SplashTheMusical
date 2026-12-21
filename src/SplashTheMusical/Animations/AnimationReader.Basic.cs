@@ -2358,7 +2358,8 @@ internal sealed partial class AnimationReader
 		HashSet<string> Reach(string start, Func<ScopeElement, string> from, Func<ScopeElement, string> to)
 		{
 			var seen = new HashSet<string>(StringComparer.Ordinal) { start };
-			var queue = new Queue<string>([start]);
+			var queue = new Queue<string>();
+			queue.Enqueue(start);
 			while (queue.TryDequeue(out var id))
 			{
 				foreach (var link in links)

@@ -173,9 +173,10 @@ internal sealed class MockupWarnings
 			var canvas = x + width > canvasWidth + Tolerance
 				? $", or give the canvas room for it, such as 'canvas: {{ width: {Pixels(Math.Ceiling(x + width))} }}'"
 				: "";
+			var crossed = edges.ToArray();
 			_context.Report(MockupProblems.Warning(
 				MockupProblems.OffCanvas,
-				$"'{Key(element)}' is drawn outside the canvas of {Pixels(canvasWidth)} by {Pixels(canvasHeight)} px: it {MockupProblems.List(edges.ToArray())}. Make it smaller or move it{canvas}.",
+				$"'{Key(element)}' is drawn outside the canvas of {Pixels(canvasWidth)} by {Pixels(canvasHeight)} px: it {MockupProblems.List(crossed)}. Make it smaller or move it{canvas}.",
 				element.Line,
 				element.Column));
 		}

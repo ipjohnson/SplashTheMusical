@@ -1683,14 +1683,13 @@ internal sealed class FlowchartDagre
 			return markerId;
 		}
 
-		var id = string.Create(color.Length, color, (span, text) =>
+		var chars = new char[color.Length];
+		for (var i = 0; i < color.Length; i++)
 		{
-			for (var i = 0; i < text.Length; i++)
-			{
-				span[i] = char.IsAsciiLetterOrDigit(text[i]) ? text[i] : '_';
-			}
-		});
-		var marker = new ColoredMarker(markerId, markerId + "_" + id, paint, EdgeMarkers.FindArrowType(arrowType) is { Fill: true });
+			chars[i] = char.IsAsciiLetterOrDigit(color[i]) ? color[i] : '_';
+		}
+
+		var marker = new ColoredMarker(markerId, markerId + "_" + new string(chars), paint, EdgeMarkers.FindArrowType(arrowType) is { Fill: true });
 		colored.Add(marker);
 		return marker.Id;
 	}
