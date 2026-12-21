@@ -51,6 +51,9 @@ internal sealed class ElkGraphEdge
 
 	/// <summary><c>layoutReversed</c>: <c>reverseSubgraphFeedbackEdges</c> swapped the ends, which the output step swaps back.</summary>
 	public bool LayoutReversed { get; set; }
+
+	/// <summary>The edge's place in the diagram's edges, which is the order the author wrote it in.</summary>
+	public int Declared { get; init; }
 }
 
 /// <param name="Terminal">The terminal label's key, <c>startLeft</c>, <c>startRight</c>, <c>endLeft</c> or <c>endRight</c>, or null for the centre label.</param>
@@ -616,7 +619,7 @@ internal sealed partial class FlowchartElk
 	{
 		foreach (var edge in edges)
 		{
-			var elkEdge = new ElkGraphEdge { Edge = edge, Source = edge.Start, Target = edge.End };
+			var elkEdge = new ElkGraphEdge { Edge = edge, Source = edge.Start, Target = edge.End, Declared = graph.Edges.Count };
 			elkEdge.Labels.Add(new ElkGraphLabel(texts[edge], edge.Width, edge.Height, CenterLabelOptions));
 			if (algorithm == "elk.layered")
 			{

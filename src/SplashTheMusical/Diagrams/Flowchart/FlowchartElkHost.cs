@@ -88,22 +88,18 @@ internal sealed partial class FlowchartElk
 		var host = new LayoutGraph { Direction = HostDirection(direction), NodeSpacing = nodeSpacing, RankSpacing = rankSpacing };
 		var nodes = new Dictionary<string, int>(StringComparer.Ordinal);
 		var groups = new Dictionary<string, int>(StringComparer.Ordinal);
-		var declared = new Dictionary<FlowNode, int>(ReferenceEqualityComparer.Instance);
-		foreach (var node in graph.LayoutNodes)
+		AddHostChildren(graph, graph.Root, -1, host, nodes, groups);
+
+		// The diagram's nodes are in the order the author wrote them. A node whose id an earlier node has stays undeclared.
+		for (var i = 0; i < graph.LayoutNodes.Count; i++)
 		{
-			if (!node.IsGroup)
+			var node = graph.LayoutNodes[i];
+			if (!node.IsGroup && nodes.TryGetValue(node.Id, out var index) && host.Nodes[index].Declared < 0)
 			{
-				declared.TryAdd(node, declared.Count);
+				host.Nodes[index].Declared = i;
 			}
 		}
 
-		var edgesDeclared = new Dictionary<FlowEdge, int>(ReferenceEqualityComparer.Instance);
-		foreach (var edge in graph.LayoutEdges)
-		{
-			edgesDeclared.TryAdd(edge, edgesDeclared.Count);
-		}
-
-		AddHostChildren(graph, graph.Root, -1, host, nodes, groups, declared);
 		foreach (var edge in graph.Edges)
 		{
 			// The input step reverses some edges for ELK. The host gets each edge as the diagram gives it.
@@ -127,7 +123,7 @@ internal sealed partial class FlowchartElk
 				SourceMarker = MarkerLengths.Of(edge.Edge.ArrowTypeStart),
 				TargetMarker = MarkerLengths.Of(edge.Edge.ArrowTypeEnd),
 				Labels = labels,
-				Declared = edgesDeclared.GetValueOrDefault(edge.Edge, -1),
+				Declared = edge.Declared,
 			});
 		}
 
@@ -144,8 +140,7 @@ internal sealed partial class FlowchartElk
 		_ => LayoutLine.Solid,
 	};
 
-	/// <param name="declared">The place of each node that is not a group among the diagram's nodes, which is the order the author declared it in.</param>
-	private static void AddHostChildren(ElkGraph graph, ElkGraphNode parent, int group, LayoutGraph host, Dictionary<string, int> nodes, Dictionary<string, int> groups, Dictionary<FlowNode, int> declared)
+	private static void AddHostChildren(ElkGraph graph, ElkGraphNode parent, int group, LayoutGraph host, Dictionary<string, int> nodes, Dictionary<string, int> groups)
 	{
 		var firstRank = -1;
 		foreach (var child in parent.Children ?? [])
@@ -174,12 +169,12 @@ internal sealed partial class FlowchartElk
 					host.Groups[group].Groups.Add(index);
 				}
 
-				AddHostChildren(graph, child, index, host, nodes, groups, declared);
+				AddHostChildren(graph, child, index, host, nodes, groups);
 			}
 			else
 			{
 				var index = host.Nodes.Count;
-				host.Nodes.Add(new LayoutNode { Id = graph.EngineId(child), Width = child.Width ?? 0, Height = child.Height ?? 0, Group = group, Outline = Outline(node), Declared = declared.GetValueOrDefault(node, -1) });
+				host.Nodes.Add(new LayoutNode { Id = graph.EngineId(child), Width = child.Width ?? 0, Height = child.Height ?? 0, Group = group, Outline = Outline(node) });
 				if (!groups.ContainsKey(child.Id))
 				{
 					nodes.TryAdd(child.Id, index);

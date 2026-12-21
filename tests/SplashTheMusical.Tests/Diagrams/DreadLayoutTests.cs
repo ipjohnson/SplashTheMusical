@@ -679,8 +679,8 @@ public class DreadLayoutTests
 		new Mermaid(layoutEngines: [recorder]).RenderSvg(WithLayout("dread", Feedback));
 
 		var graph = Single(recorder.Graphs);
-		var nodes = graph.Nodes.ToDictionary(n => n.Id, n => n.Declared);
-		VerifyEquivalent(nodes, new Dictionary<string, int> { ["start"] = 0, ["work"] = 1, ["check"] = 2 });
+		graph.Nodes.Min(n => n.Declared).Should().BeGreaterThanOrEqualTo(0);
+		VerifyEquivalent(graph.Nodes.OrderBy(n => n.Declared).Select(n => n.Id).ToList(), new List<string> { "start", "work", "check" });
 		var edges = graph.Edges.ToDictionary(e => $"{graph.Nodes[e.Source].Id}>{graph.Nodes[e.Target].Id}", e => e.Declared);
 		VerifyEquivalent(edges, new Dictionary<string, int> { ["start>work"] = 0, ["work>check"] = 1, ["check>start"] = 2 });
 		graph.Nodes[0].Id.Should().NotBe("start");

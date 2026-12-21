@@ -88,7 +88,7 @@ public sealed class LayoutNode
 	public IReadOnlyList<LayoutPoint>? Outline { get; init; }
 
 	/// <summary>The place the author declared the node in among the diagram's nodes, or -1 when STM does not give it.</summary>
-	internal int Declared { get; init; } = -1;
+	internal int Declared { get; set; } = -1;
 
 	public double X { get; set; }
 
