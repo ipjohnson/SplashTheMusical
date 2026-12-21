@@ -521,8 +521,10 @@ internal sealed partial class FlowchartElk
 				// elk.box and elk.rectpacking route no edge: a straight line between the node centres.
 				var from = Centre(startNode);
 				var to = Centre(endNode);
-				(startNode.X, startNode.Y) = (from.X, from.Y);
-				(endNode.X, endNode.Y) = (to.X, to.Y);
+				startNode.X = from.X;
+				startNode.Y = from.Y;
+				endNode.X = to.X;
+				endNode.Y = to.Y;
 				var straight = SanitizeElkEdgePoints([from, to], startNode, endNode);
 				layoutEdge.Points = straight;
 				layoutEdge.Curve = "linear";

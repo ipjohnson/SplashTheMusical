@@ -191,7 +191,8 @@ internal sealed partial class LayeredDocument
 			var painter = layer.Geometry is { } geometry
 				? parts.Find(p => p.Layer == layer && p.Units.Exists(u => u.Element.Start <= geometry.TagStart && geometry.TagStart < u.Element.End))
 				: null;
-			(painter ?? parts.Find(p => p.Layer == layer))!.Painter = true;
+			painter ??= parts.Find(p => p.Layer == layer);
+			painter!.Painter = true;
 		}
 
 		return parts;

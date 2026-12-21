@@ -88,7 +88,9 @@ internal ref struct MockupCssReader
 				if (MockupSelector.TryParse(one.Trim(), out var selector, out var error))
 				{
 					selector.Text = one.Trim().ToString();
-					(selector.Line, selector.Column) = _place.At(_text, offset + start + lead);
+					var (line, column) = _place.At(_text, offset + start + lead);
+					selector.Line = line;
+					selector.Column = column;
 					into.Add(selector);
 				}
 				else

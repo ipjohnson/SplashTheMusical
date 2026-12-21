@@ -38,7 +38,7 @@ internal sealed class RenderScratch : SvgScratch
 		+ SvgRetainedBytes;
 
 	// No target's builder tells the room it has allocated, so the targets count none.
-	[Bind("ts", "0")]
+	[Bind("ts", "0n")]
 	[Bind("dart", "0")]
 	[Bind("java", "0")]
 	private static long BuilderBytes(StringBuilder builder) => (long)builder.Capacity * sizeof(char);
