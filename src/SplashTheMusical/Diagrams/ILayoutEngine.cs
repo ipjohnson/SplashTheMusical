@@ -87,8 +87,14 @@ public sealed class LayoutNode
 	/// </summary>
 	public IReadOnlyList<LayoutPoint>? Outline { get; init; }
 
-	/// <summary>The place the author declared the node in among the diagram's nodes, or -1 when STM does not give it.</summary>
+	/// <summary>
+	/// The place the author declared the node in among the diagram's nodes, or -1 when STM does not give it. A node that
+	/// stands for a collapsed group has the place of the first node the group holds.
+	/// </summary>
 	internal int Declared { get; set; } = -1;
+
+	/// <summary>Whether the node stands for a collapsed group, such as a flowchart subgraph with <c>view: collapsed</c>.</summary>
+	internal bool ClosedGroup { get; init; }
 
 	public double X { get; set; }
 

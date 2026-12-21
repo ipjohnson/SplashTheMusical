@@ -61,6 +61,12 @@ internal sealed class FlowNode
 	public string? ContainerType { get; init; }
 
 	/// <summary>
+	/// The place the diagram declared the node in among its nodes, or -1 when the diagram's type does not give it. A
+	/// collapsed subgraph's node has the place of the first node the subgraph hides, so it is ordered as the open subgraph is.
+	/// </summary>
+	public int Declared { get; init; } = -1;
+
+	/// <summary>
 	/// <c>metadata.algorithm</c> of a subgraph's <c>@{ }</c> block, such as <c>elk.box</c>, as
 	/// <see cref="FlowchartElk.ContainerAlgorithmOf"/> numbers it, or 0 for none that <c>resolveContainerAlgorithm</c>
 	/// knows. A byte keeps the node of every diagram its size.
@@ -406,6 +412,16 @@ internal static class FlowchartData
 			}
 		}
 
+		// The place of the first node each collapsed subgraph hides.
+		var firstHidden = new Dictionary<string, int>(StringComparer.Ordinal);
+		for (var i = 0; i < document.Nodes.Count; i++)
+		{
+			if (collapsedAncestor.TryGetValue(document.Nodes[i].Id, out var ancestor))
+			{
+				_ = firstHidden.TryAdd(ancestor, i);
+			}
+		}
+
 		var nodes = new List<FlowNode>();
 		var ids = new HashSet<string>(StringComparer.Ordinal);
 		for (var i = subgraphs.Count - 1; i >= 0; i--)
@@ -434,6 +450,7 @@ internal static class FlowchartData
 				IsSubgraph = true,
 				DomId = subgraph.Id,
 				ContainerAlgorithm = collapsed ? (byte)0 : FlowchartElk.ContainerAlgorithmOf(MetadataString(subgraph.Metadata, "algorithm")),
+				Declared = collapsed && firstHidden.TryGetValue(subgraph.Id, out var first) ? first : -1,
 			});
 		}
 
@@ -465,6 +482,7 @@ internal static class FlowchartData
 				Classes = "default " + string.Join(' ', vertex.Classes),
 				CssStyles = vertex.Styles,
 				CssCompiledStyles = CompiledStyles(classes, ["default", "node", .. vertex.Classes]),
+				Declared = i,
 				Shape = FlowchartShapes.Drawn(vertex),
 				Vertex = vertex,
 				IsGroup = groups.Contains(vertex.Id),

@@ -74,6 +74,52 @@ dagre port with a warning that names the bound. A render keeps the engine's buff
 The engine has a compaction factor, `DreadInput.Compaction`, from 0 to 1, which lets edges that leave one node with one
 line style share a line over the ranks they both pass. STM passes 0, and no config key sets it yet.
 
+## The levels layout
+
+`layout: dread.levels` lays a diagram out one level of its groups at a time, for a host that lets a person collapse and
+expand groups. A level is the direct members of one group, or of the top of the diagram. `DreadLevelsEngine` in
+`src/SplashTheMusical/Diagrams` runs `DreadLayout.Run` on each level as a graph with no group, the levels inside a level
+first, and joins the results. ipjohnson/SplashTheMusical#991 has what it is for and what it leaves out.
+
+```yaml
+---
+config:
+  layout: dread.levels
+---
+flowchart LR
+  subgraph shop [Shop]
+    orders --> db
+  end
+  gateway --> orders
+  shop@{ view: collapsed }
+```
+
+What it draws differs from `dread` in four ways:
+
+- **A group is one box in the level that holds it.** Two groups never share a rank, so a group can grow where it is.
+- **The edges between two items of a level, where one is a group, are one line.** The line meets the group's frame at a
+  stub, a node of no depth pinned to the first or last rank of the level inside, and the legs to the group's members
+  come together there a pitch apart. A node that stands for a collapsed group counts as a group here.
+- **The level that holds a group orders the stubs on each side of its frame**, by where its lines meet the group's box.
+- **A level's order does not depend on what is open.** Each level is laid out twice. The first layout gives every group
+  one size and no edge a label, so it is the same in every state, and the second is held to its order. The order given
+  to the engine is the declared order, and a collapsed flowchart subgraph has the place of the first node it hides.
+
+It asks four things of the layered path, each an input of `DreadInput` that does nothing unless it is set: `NodePin`,
+`NodePortsGiven` with `EdgeSourcePort` and `EdgeTargetPort`, `NodePlace` with `PlaceWeight`, and `Layered`. All of it is
+our own.
+
+What it does not do, each checked against the code:
+
+- **Two groups that are both open are joined by one line.** The edges between them cannot be told apart between the
+  frames.
+- **A label has no room on a line that carries more than one edge.** The labels of the line's edges stand along it.
+- **Groups that no edge joins stand in one rank.** Nothing packs them.
+- **Drawings are wide.** A group's box keeps 16 clear around its frame, and a side with stubs 12 more inside it.
+- **A group's own direction is honoured only when no edge crosses its frame.**
+- **An edge between a node and a group that holds it is a straight line between their centres.**
+- **`DreadRefinement` does not run**, and the bytes a render allocates are not held to a budget.
+
 ## How it works and where each part comes from
 
 `DreadLayout.Run` asks `DreadForest.Classify` what the graph is. A graph whose every component is a rooted tree, with no
@@ -210,6 +256,7 @@ Each item below was checked against the code. The headers of the files it names 
 | The fixture | `tests/SplashTheMusical.Tests/Fixtures/DeathRattleDazzle`, held by `DreadFixtureTests` | `graphs.txt` holds the flowcharts of `corpus/flowchart` with STM's measured sizes, and `coordinates.txt` a hash of every coordinate `DreadLayout.Run` gives each at compaction 0, 0.5 and 1. When it was written, every hash was the research code's. A change that moves a drawing rewrites it with `mise run death-rattle-dazzle-fixture` and says why |
 | The seam | `DreadLayoutTests` and `ElkLayoutEngineTests` in `tests/SplashTheMusical.Tests/Diagrams` | `layout: dread` reaches the engine in each type, `elk` without an `IElkLayoutEngine` draws the same bytes as `dread`, a host's engine named `dread` comes first, a cancelled token stops the layout, and a graph over the bound goes to dagre with its warning |
 | The refinement | `DreadRefinementTests` in `tests/SplashTheMusical.Tests/Diagrams` | `DreadRefinement` lines labels up only when the whole row is clear, slides a run only into a free lane, keeps a head label with its marker, spreads pairs only on small graphs without frames, and puts both routes and labels back when a lane is blocked |
+| The levels | `DreadPinsTests` in `tests/SplashTheMusical.Tests/Layout/DeathRattleDazzle` and `DreadLevelsTests` in `tests/SplashTheMusical.Tests/Diagrams` | A pinned node has its rank to itself, legs meet it a pitch apart, a given port is where the route meets its node and a held place orders a rank. With `layout: dread.levels`, every route is square and ends on its nodes in the four directions, nothing overlaps, every member is inside its frame, and a collapsed subgraph leaves the order of its level as it was |
 | The transpile | `mise run swim-death-rattle-dazzle`, which runs `tools/swim/run.sh`, and the CI job of the same name | InauguralSwim writes the folder in TypeScript, Dart and Java, and each target runs the probe of `tests/SplashTheMusical.Tests/Transpile/DeathRattleDazzle` and must print the lines of `dread` in `layout-probe.txt`, which `LayoutProbeTests` holds to .NET. `tools/swim/death-rattle-dazzle.swim.json` names the units |
 
 | The scores | `mise run death-rattle-dazzle-scores`, which runs `DreadMeasureTests` in `tests/SplashTheMusical.Conformance/DeathRattleDazzle` through `tools/death-rattle-dazzle/measure.sh` | The gate and the scores of the research code's `Scorer.cs`, which `DreadScore` measures and `DreadScoreTests` holds on drawings made by hand, of what STM draws with `layout: dread` on the corpus's cases of the five types and on the research data set when it is readable. It writes them by size class to `.artifacts/death-rattle-dazzle/scores.md` for a labelled commit, build or this checkout, and `--difference` writes the difference of two labelled runs. `--engine` scores the engine's result before `DreadRefinement` |

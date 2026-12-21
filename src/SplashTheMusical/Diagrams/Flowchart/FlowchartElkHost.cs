@@ -11,6 +11,9 @@ internal sealed partial class FlowchartElk
 	/// <summary>How many points of its outline a node that is not a box gives a host engine.</summary>
 	private const int OutlinePoints = 24;
 
+	/// <summary>The shape of the node that stands for a collapsed flowchart subgraph or agentflow flow.</summary>
+	private const string CollapsedGroupShape = "collapsedGroup";
+
 	/// <summary>
 	/// Lays out the nodes and edges with a host's engine and draws the result: the graph <see cref="Input"/> builds for
 	/// ELK layered, as a <see cref="LayoutGraph"/>, laid out by <paramref name="engine"/> and drawn by
@@ -90,13 +93,14 @@ internal sealed partial class FlowchartElk
 		var groups = new Dictionary<string, int>(StringComparer.Ordinal);
 		AddHostChildren(graph, graph.Root, -1, host, nodes, groups);
 
-		// The diagram's nodes are in the order the author wrote them. A node whose id an earlier node has stays undeclared.
+		// The diagram's nodes are in the order the author wrote them, and a flowchart gives each node's place itself. A
+		// node whose id an earlier node has stays undeclared.
 		for (var i = 0; i < graph.LayoutNodes.Count; i++)
 		{
 			var node = graph.LayoutNodes[i];
 			if (!node.IsGroup && nodes.TryGetValue(node.Id, out var index) && host.Nodes[index].Declared < 0)
 			{
-				host.Nodes[index].Declared = i;
+				host.Nodes[index].Declared = node.Declared >= 0 ? node.Declared : i;
 			}
 		}
 
@@ -174,7 +178,15 @@ internal sealed partial class FlowchartElk
 			else
 			{
 				var index = host.Nodes.Count;
-				host.Nodes.Add(new LayoutNode { Id = graph.EngineId(child), Width = child.Width ?? 0, Height = child.Height ?? 0, Group = group, Outline = Outline(node) });
+				host.Nodes.Add(new LayoutNode
+				{
+					Id = graph.EngineId(child),
+					Width = child.Width ?? 0,
+					Height = child.Height ?? 0,
+					Group = group,
+					Outline = Outline(node),
+					ClosedGroup = node.Shape == CollapsedGroupShape,
+				});
 				if (!groups.ContainsKey(child.Id))
 				{
 					nodes.TryAdd(child.Id, index);

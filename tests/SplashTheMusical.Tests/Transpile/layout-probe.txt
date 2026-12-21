@@ -404,3 +404,31 @@ dread frames-cut group 0 -20 0 1099 502
 dread frames-cut group 1 -16 287 1091 134
 dread frames-cut group 2 1 64 903 193
 dread frames-cut group 3 815 102 47 21
+dread pins-tb size 165.5 416
+dread pins-tb node 0 120.5 0 0 0
+dread pins-tb node 1 120.5 70 90 40
+dread pins-tb node 2 80 230 160 100
+dread pins-tb node 3 116.5 348 70 36
+dread pins-tb node 4 85 416 12 0
+dread pins-tb node 5 47.5 0 0 0
+dread pins-tb edge 0 owner 0 120.5,0 120.5,50
+dread pins-tb edge 1 owner 5 47.5,0 47.5,127 110,127 110,180
+dread pins-tb edge 2 owner 1 120.5,90 120.5,115 40,115 40,180
+dread pins-tb label 2 0 40 160
+dread pins-tb edge 3 owner 2 100,280 100,305 116.5,305 116.5,330
+dread pins-tb edge 4 owner 3 116.5,366 116.5,391 91,391 91,416
+dread pins-tb edge 5 owner 2 70,280 70,391 79,391 79,416
+dread pins-lr size 520 160
+dread pins-lr node 0 0 104 0 0
+dread pins-lr node 1 95 104 90 40
+dread pins-lr node 2 300 80 100 160
+dread pins-lr node 3 435 108 70 36
+dread pins-lr node 4 520 85 0 12
+dread pins-lr node 5 0 56 0 0
+dread pins-lr edge 0 owner 0 0,104 50,104
+dread pins-lr edge 1 owner 5 0,56 177,56 177,110 250,110
+dread pins-lr edge 2 owner 1 140,104 165,104 165,40 250,40
+dread pins-lr label 2 0 220 40
+dread pins-lr edge 3 owner 2 350,100 375,100 375,108 400,108
+dread pins-lr edge 4 owner 3 470,108 495,108 495,91 520,91
+dread pins-lr edge 5 owner 2 350,70 495,70 495,79 520,79

@@ -109,6 +109,10 @@ internal static class DreadCross
 	/// <summary>Where <paramref name="item"/> ends across its rank.</summary>
 	public static double End(DreadScratch scratch, int item) => scratch.ItemStart[item] + scratch.ItemBreadth[item];
 
+	/// <summary>Whether <paramref name="item"/> is a node of <see cref="DreadInput.NodePin"/>, which stands a pitch from the next.</summary>
+	private static bool Pinned(DreadInput input, DreadScratch scratch, int item) =>
+		input.NodePin is not null && scratch.ItemKind[item] == DreadItemKind.Node && input.NodePin[scratch.ItemNode[item]] != 0;
+
 	/// <summary>The least room between <paramref name="a"/> and <paramref name="b"/>, which follows it in its rank.</summary>
 	private static double Gap(DreadInput input, DreadScratch scratch, int a, int b)
 	{
@@ -120,6 +124,7 @@ internal static class DreadCross
 			: kindA == DreadItemKind.Bottom ? BandGap
 			: kindA == DreadItemKind.Dummy && kindB == DreadItemKind.Dummy ? input.Pitch
 			: kindA == DreadItemKind.Dummy || kindB == DreadItemKind.Dummy ? DummyGap
+			: Pinned(input, scratch, a) && Pinned(input, scratch, b) ? input.Pitch
 			: input.NodeGap;
 	}
 

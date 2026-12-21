@@ -113,8 +113,12 @@ internal static class DreadPorts
 			// The research code's Math.Clamp to the pitch and 20, written so that a pitch over 20 keeps the ports a pitch
 			// apart where the clamp throws. A frame node spreads them over its breadth.
 			var breadth = scratch.ItemBreadth[i];
-			var fixedSize = scratch.NodeFixed[scratch.ItemNode[i]];
-			var step = fixedSize ? breadth / Math.Max(k, 1) : k > 1 ? Math.Max(pitch, Math.Min((breadth - NodeMargin) / (k - 1), WidestStep)) : 0;
+			var given = input.NodePortsGiven is not null && input.NodePortsGiven[scratch.ItemNode[i]];
+			var fixedSize = scratch.NodeFixed[scratch.ItemNode[i]] || given;
+
+			// A pinned node takes its ports a pitch apart with no room beyond them.
+			var tight = input.NodePin is not null && input.NodePin[scratch.ItemNode[i]] != 0;
+			var step = tight ? pitch : fixedSize ? breadth / Math.Max(k, 1) : k > 1 ? Math.Max(pitch, Math.Min((breadth - NodeMargin) / (k - 1), WidestStep)) : 0;
 			var tails = false;
 			for (var x = 0; x < k; x++)
 			{
@@ -172,8 +176,49 @@ internal static class DreadPorts
 				}
 			}
 
-			var held = fixedSize ? breadth : Math.Max(breadth, Math.Max(spread, at) + NodeMargin);
+			if (given)
+			{
+				Given(input, scratch, outStart[i], k, portOut, fromPort, true);
+				Given(input, scratch, inStart[i], entering, portIn, toPort, false);
+			}
+
+			var held = tight ? Math.Max(breadth, Math.Max(spread, at)) : fixedSize ? breadth : Math.Max(breadth, Math.Max(spread, at) + NodeMargin);
 			scratch.ItemBreadth[i] = held + room;
+		}
+	}
+
+	/// <summary>
+	/// Gives the <paramref name="count"/> segments of one side of a node of <see cref="DreadInput.NodePortsGiven"/>, from
+	/// <paramref name="start"/> in <paramref name="ports"/>, the places the input names for the ends of their edges
+	/// there, and puts the segments in the order of their places. A segment whose edge names no place keeps the place it
+	/// has. A turned edge leaves by its target, so its end at a side it leaves is its target's.
+	/// </summary>
+	private static void Given(DreadInput input, DreadScratch scratch, int start, int count, int[] ports, double[] place, bool leaving)
+	{
+		for (var x = 0; x < count; x++)
+		{
+			scratch.Check.Tick();
+			var s = ports[start + x];
+			var e = scratch.SegmentEdge[s];
+			var given = leaving != scratch.EdgeTurned[e] ? input.EdgeSourcePort : input.EdgeTargetPort;
+			if (given is not null && !double.IsNaN(given[e]))
+			{
+				place[s] = given[e];
+			}
+		}
+
+		for (var x = 1; x < count; x++)
+		{
+			var s = ports[start + x];
+			var y = x - 1;
+			while (y >= 0 && place[ports[start + y]] > place[s])
+			{
+				scratch.Check.Tick();
+				ports[start + y + 1] = ports[start + y];
+				y--;
+			}
+
+			ports[start + y + 1] = s;
 		}
 	}
 

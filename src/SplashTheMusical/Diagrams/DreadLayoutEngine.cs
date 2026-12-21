@@ -178,7 +178,7 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 
 	private static IReadOnlyList<LayoutPoint>? Outline(LayoutNode node) => node.Outline is { Count: >= 3 } outline ? outline : null;
 
-	private static void Write(LayoutGraph graph, DreadResult result, int[] slots)
+	internal static void Write(LayoutGraph graph, DreadResult result, int[] slots)
 	{
 		var right = result.Width;
 		var bottom = result.Height;

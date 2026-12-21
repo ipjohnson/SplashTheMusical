@@ -41,7 +41,7 @@ internal static class DreadLayout
 		options.Validate();
 		scratch.Begin(check);
 		scratch.Check.Now();
-		if (scratch.Forest.Classify(input) == DreadForestKind.Rooted)
+		if (!input.Layered && scratch.Forest.Classify(input) == DreadForestKind.Rooted)
 		{
 			scratch.Check.Now();
 			var result = scratch.Start(input);
