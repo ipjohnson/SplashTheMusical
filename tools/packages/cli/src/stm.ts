@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // The stm command of the npm package splash-the-musical-cli: the node host of the command of
 // src/SplashTheMusical.Commands, which InauguralSwim transpiles into splash-the-musical/commands, so .NET's stm and this
-// one run the same code. The host gives that command node's files, stdin, stdout and stderr, and draws PNGs with
-// @resvg/resvg-js.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+// one run the same code. The host gives that command node's files, folders, stdin, stdout and stderr, and draws PNGs
+// with @resvg/resvg-js.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
-import type { IIconProvider, RenderedSvg } from 'splash-the-musical';
+import type { IIconProvider } from 'splash-the-musical';
 import { StmCommand, type IStmHost } from 'splash-the-musical/commands';
 
 /** The most pixels a PNG has, RasterImage.MaxPixels of .NET's SplashTheMusical.Raster. */
@@ -30,6 +30,10 @@ class NodeHost implements IStmHost {
 
 	writeText(path: string, text: string): void {
 		writeFileSync(path, text);
+	}
+
+	createFolder(path: string): void {
+		mkdirSync(path, { recursive: true });
 	}
 
 	writeStdout(text: string): void {
@@ -65,16 +69,6 @@ class NodeHost implements IStmHost {
 		writeFileSync(path, resvg.render().asPng());
 		return null;
 	}
-
-	writeAnimated(_rendered: RenderedSvg, _name: string, _output: string | null, bundle: boolean): number {
-		process.stderr.write(`stm: render ${bundle ? '--bundle' : '--animated'} is not in the npm stm yet. .NET's stm writes it.\n`);
-		return 1;
-	}
-
-	runCommand(args: string[]): number {
-		process.stderr.write(`stm: ${args[0]} is not in the npm stm yet. .NET's stm runs it.\n`);
-		return 1;
-	}
 }
 
 process.exitCode = run(process.argv.slice(2));
@@ -107,6 +101,8 @@ function fileError(e: unknown): string | null {
 			return existsSync(dirname(full)) ? `Could not find file '${full}'.` : `Could not find a part of the path '${full}'.`;
 		case 'ENOTDIR':
 			return `Could not find a part of the path '${full}'.`;
+		case 'EEXIST':
+			return `The file '${full}' already exists.`;
 		case 'EACCES':
 		case 'EPERM':
 		case 'EISDIR':

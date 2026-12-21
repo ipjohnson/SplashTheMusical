@@ -96,24 +96,29 @@ public static class StmCommand
 			return 0;
 		}
 
-		if (command is "animate" or "mockup")
-		{
-			return host.RunCommand(args);
-		}
-
-		if (command is not ("render" or "parse" or "format"))
+		if (command is not ("render" or "parse" or "format" or "animate" or "mockup"))
 		{
 			return UsageError(host, $"unknown command '{command}'");
 		}
 
-		var error = new string?[1];
-		if (StmOptions.Parse(command, args, error) is not { } options)
-		{
-			return UsageError(host, error[0]);
-		}
-
 		try
 		{
+			if (command == "animate")
+			{
+				return AnimateCommand.Run(args, host);
+			}
+
+			if (command == "mockup")
+			{
+				return MockupCommand.Run(args, host);
+			}
+
+			var error = new string?[1];
+			if (StmOptions.Parse(command, args, error) is not { } options)
+			{
+				return UsageError(host, error[0]);
+			}
+
 			return Execute(command, options, host);
 		}
 		catch (MermaidParseException e)
@@ -227,7 +232,7 @@ public static class StmCommand
 			var rendered = mermaid.Render(document, options.State is null ? null : new RenderOptions { State = options.State });
 			if (options.Animated || options.Bundle)
 			{
-				return host.WriteAnimated(rendered, name, options.Output, options.Bundle);
+				return WriteAnimated(host, rendered, name, options.Output, options.Bundle);
 			}
 
 			if (options.Png)
@@ -261,6 +266,53 @@ public static class StmCommand
 			host.WriteText(output, text);
 		}
 	}
+
+	/// <summary>
+	/// The bundle to the output, or base.svg, the layers and manifest.json to the folder the output names, which is made
+	/// when it is missing, and the files of each ending that does not play to the folder <c>ending-&lt;n&gt;</c> in it.
+	/// </summary>
+	private static int WriteAnimated(IStmHost host, RenderedSvg rendered, string name, string? output, bool bundle)
+	{
+		if (!rendered.IsAnimated)
+		{
+			host.WriteStderr($"stm: {name} does not animate: it has no animation block or edge animation, or nothing in them plays\n");
+			return 1;
+		}
+
+		var animated = rendered.Animation;
+		if (bundle)
+		{
+			Write(host, animated.WriteBundle() + "\n", output);
+			return 0;
+		}
+
+		WriteFiles(host, output!, animated);
+		for (var i = 0; i < animated.Endings.Count; i++)
+		{
+			if (animated.Endings[i].Svg is { } other && other != animated)
+			{
+				WriteFiles(host, PathIn(output!, "ending-" + i.ToString(CultureInfo.InvariantCulture)), other);
+			}
+		}
+
+		return 0;
+	}
+
+	private static void WriteFiles(IStmHost host, string folder, AnimatedSvg animated)
+	{
+		host.CreateFolder(folder);
+		host.WriteText(PathIn(folder, "base.svg"), animated.Base + "\n");
+		foreach (var layer in animated.Layers)
+		{
+			host.WriteText(PathIn(folder, layer.FileName), layer.Svg + "\n");
+		}
+
+		host.WriteText(PathIn(folder, "manifest.json"), animated.Manifest + "\n");
+	}
+
+	/// <summary>The path of <paramref name="name"/> in <paramref name="folder"/>, as .NET's <c>Path.Combine</c> joins them on Unix.</summary>
+	private static string PathIn(string folder, string name) =>
+		folder.Length == 0 || folder[folder.Length - 1] == '/' ? folder + name : folder + "/" + name;
 
 	private static bool IsCoreLook(string name)
 	{

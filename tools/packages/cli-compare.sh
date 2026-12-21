@@ -9,6 +9,13 @@
 # not compared byte for byte. The oracle's Chromium page scores the PNGs and writes them side by side. The checks of
 # the command line, such as help, version, the usage errors and a missing file, are run once, as the case `cli`.
 #
+# An animated case, `animate:<file>` with the file's path from the repository without its extension, is run as animate
+# --expand, --resolve, --check and --check --json, render --animated -o animated and render --bundle. The animated cases
+# are the corpus cases that name an animation, such as a flowchart's edge animation, and the files with an animation:
+# block of tests/SplashTheMusical.Tests/Fixtures/Animation and of the site's examples. A mockup case, `mockup:<case>` of
+# corpus/mockup, is run as mockup --check, mockup --check --json, and render --state of each state its states: line
+# names.
+#
 # The npm command is installed from its tarball and the library's, as npm would install them. Each command runs in a
 # folder of its own, with its input named by the same absolute path, so the two write the same messages. Everything goes
 # to .artifacts/cli-compare: report.md, the folders of each case under cases, and with PNGs sheets/<type>__<case>.png.
@@ -17,8 +24,10 @@
 # file lists is the same, so a fix removes its line. A PNG score fails nothing.
 #
 #   tools/packages/cli-compare.sh                         the first .mmd or .mockup case of each folder of corpus/,
-#                                                         and the cases cli-compare-differences.txt lists
-#   tools/packages/cli-compare.sh flowchart/basic,...     the cases named
+#                                                         every animated case and mockup case, and the cases
+#                                                         cli-compare-differences.txt lists
+#   tools/packages/cli-compare.sh flowchart/basic,...     the cases named, such as animate:corpus/flowchart/docs-flowchart-088
+#                                                         or mockup:align
 #   tools/packages/cli-compare.sh --no-png [cases]        without the PNGs, so without Chromium, as CI runs it
 set -euo pipefail
 
@@ -45,9 +54,30 @@ if [[ ! -f "${library[0]}" || ! -f "${cli[0]}" ]]; then
 	exit 1
 fi
 
-# The file of a case, its .mmd or its .mockup.
+# The file of a case, its .mmd or its .mockup: of corpus/ for a corpus case or mockup:<case>, and of the repository for
+# animate:<file>.
 source_of() {
-	if [[ -f "$repo/corpus/$1.mmd" ]]; then echo "$repo/corpus/$1.mmd"; else echo "$repo/corpus/$1.mockup"; fi
+	local base
+	case "$1" in
+		animate:*) base="$repo/${1#animate:}" ;;
+		mockup:*) base="$repo/corpus/mockup/${1#mockup:}" ;;
+		*) base="$repo/corpus/$1" ;;
+	esac
+	if [[ -f "$base.mmd" ]]; then echo "$base.mmd"; else echo "$base.mockup"; fi
+}
+
+# The folder of a case's files in .artifacts/cli-compare/cases.
+folder_of() {
+	local name="${1//\//__}"
+	echo "$out/cases/${name//:/__}"
+}
+
+has_case() {
+	local name
+	for name in ${cases[@]+"${cases[@]}"}; do
+		[[ "$name" == "$1" ]] && return 0
+	done
+	return 1
 }
 
 cases=()
@@ -58,14 +88,29 @@ else
 		first="$(find "$folder" -maxdepth 1 \( -name '*.mmd' -o -name '*.mockup' \) | sort | sed -n 1p)"
 		[[ -n "$first" ]] && cases+=("$(basename "$folder")/$(basename "${first%.*}")")
 	done
+	while read -r file; do
+		file="${file#"$repo"/}"
+		cases+=("animate:${file%.*}")
+	done < <(
+		{
+			grep -rliE 'animat' "$repo/corpus" --include='*.mmd'
+			grep -lE '^animation:' "$repo"/tests/SplashTheMusical.Tests/Fixtures/Animation/*.mmd "$repo"/tests/SplashTheMusical.Tests/Fixtures/Animation/*.mockup \
+				"$repo"/site/.vitepress/theme/examples/*.mmd "$repo"/site/.vitepress/theme/examples/*.mockup
+		} | sort
+	)
+	for file in "$repo"/corpus/mockup/*.mockup; do
+		cases+=("mockup:$(basename "${file%.*}")")
+	done
 	# The known differences too, so a fix of one shows.
 	while IFS=$'\t' read -r name _; do
-		[[ -n "$name" && "$name" != \#* && "$name" != cli ]] && cases+=("$name")
+		[[ -n "$name" && "$name" != \#* && "$name" != cli ]] && ! has_case "$name" && cases+=("$name")
 	done < "$known"
 fi
 for name in "${cases[@]}"; do
 	if [[ ! -f "$(source_of "$name")" ]]; then
-		echo "corpus/$name.mmd and corpus/$name.mockup do not exist." >&2
+		file="$(source_of "$name")"
+		file="${file%.*}"
+		echo "${file#"$repo"/}.mmd and ${file#"$repo"/}.mockup do not exist." >&2
 		exit 1
 	fi
 done
@@ -159,11 +204,77 @@ run "$cli_folder" stdin-dash "$sample" -- format -
 run "$cli_folder" not-mermaid -- parse "$cli_folder/config.json"
 run "$cli_folder" no-endings -- render "$sample" --ending first
 run "$cli_folder" state-not-mockup -- render "$sample" --state first
+flow="$repo/tests/SplashTheMusical.Tests/Fixtures/Animation/request-flow.mmd"
+stated="$repo/corpus/mockup/$(cd "$repo/corpus/mockup" && grep -l '^states:' -- *.mockup | sort | sed -n 1p)"
+# The block of AnimationEndingTests, with two endings.
+printf '%s\n' '---' 'animation:' '  steps:' '    - label: A request reaches API 1' '      travel: Client -> Balancer -> API 1 "GET /orders"' \
+	'  endings:' '    - name: Happy path' '      as: ok' '      steps:' '        - travel: API 1 -> DB "query"' \
+	'        - travel: DB -> API 1 -> Balancer -> Client "200 OK"' '    - name: API 1 times out' '      as: fail' '      steps:' \
+	'        - highlight: API 1' '          label: API 1 hangs' '        - mark: { API 1: fail }' '          badge: { at: API 1, text: timeout, as: fail }' \
+	'---' 'flowchart LR' '  Client --> Balancer --> a1[API 1]' '  a1 --> DB' '  DB --> a1' '  a1 --> Balancer' '  Balancer --> Client' > "$cli_folder/endings.mmd"
+run "$cli_folder" animate-none -- animate
+run "$cli_folder" animate-two-modes -- animate --expand --check
+run "$cli_folder" animate-json-of-expand -- animate --expand --json
+run "$cli_folder" animate-json-twice -- animate --check --json --json
+run "$cli_folder" animate-option -- animate --check --plain
+run "$cli_folder" animate-two-inputs -- animate --check a.mmd b.mmd
+run "$cli_folder" animate-no-file -- animate --check "$cli_folder/missing.mmd"
+run "$cli_folder" animate-stdin "$flow" -- animate --resolve
+run "$cli_folder" animate-stdin-dash "$flow" -- animate --check -
+run "$cli_folder" animate-no-block -- animate --resolve "$sample"
+run "$cli_folder" animate-not-mermaid -- animate --check "$cli_folder/config.json"
+run "$cli_folder" animate-endings -- animate --resolve "$cli_folder/endings.mmd"
+run "$cli_folder" mockup-reference -- mockup --reference
+run "$cli_folder" mockup-none -- mockup
+run "$cli_folder" mockup-two-modes -- mockup --reference --check
+run "$cli_folder" mockup-reference-input -- mockup --reference "$stated"
+run "$cli_folder" mockup-json-of-reference -- mockup --reference --json
+run "$cli_folder" mockup-option -- mockup --check --plain
+run "$cli_folder" mockup-no-file -- mockup --check "$cli_folder/missing.mockup"
+run "$cli_folder" mockup-stdin "$stated" -- mockup --check
+run "$cli_folder" mockup-not-mockup -- mockup --check "$sample"
+run "$cli_folder" state-unknown -- render "$stated" --state Nowhere
+run "$cli_folder" animated-still -- render --animated "$sample" -o still
+run "$cli_folder" bundle-still -- render --bundle "$sample"
+run "$cli_folder" bundle-file -- render --bundle "$flow" -o bundle.json
+run "$cli_folder" bundle-stdin "$flow" -- render --bundle -
+run "$cli_folder" animated-slash -- render --animated "$flow" -o slash/
+run "$cli_folder" animated-nested -- render --animated "$flow" -o nested/a/b
+run "$cli_folder" animated-onto-file -- render --animated "$flow" -o "$cli_folder/config.json"
+run "$cli_folder" animated-endings -- render --animated "$cli_folder/endings.mmd" -o endings
+run "$cli_folder" animated-ending -- render --animated "$cli_folder/endings.mmd" -o ending --ending "API 1 times out"
+run "$cli_folder" bundle-ending -- render --bundle "$cli_folder/endings.mmd" --ending "Happy path"
+run "$cli_folder" no-ending -- render --bundle "$cli_folder/endings.mmd" --ending Sad
 
-for name in "${cases[@]}"; do
-	echo "$name"
+# run_case <name>: the checks of one case, in its folder.
+run_case() {
+	local name="$1" source folder states state i
 	source="$(source_of "$name")"
-	folder="$out/cases/${name/\//__}"
+	folder="$(folder_of "$name")"
+	case "$name" in
+		animate:*)
+			run "$folder" animate-expand -- animate --expand "$source"
+			run "$folder" animate-resolve -- animate --resolve "$source"
+			run "$folder" animate-check -- animate --check "$source"
+			run "$folder" animate-check-json -- animate --check "$source" --json
+			run "$folder" render-animated -- render --animated "$source" -o animated
+			run "$folder" render-bundle -- render --bundle "$source"
+			return
+			;;
+		mockup:*)
+			run "$folder" mockup-check -- mockup --check "$source"
+			run "$folder" mockup-check-json -- mockup --check --json "$source"
+			states="$(sed -n -e 's/^states: *\[\(.*\)\] *$/\1/p' "$source" | head -n 1)"
+			i=0
+			while IFS= read -r state; do
+				state="$(sed -e 's/^ *//' -e 's/ *$//' <<< "$state")"
+				[[ -z "$state" ]] && continue
+				run "$folder" "render-state-$i" -- render "$source" --state "$state"
+				i=$((i + 1))
+			done < <(tr ',' '\n' <<< "$states")
+			return
+			;;
+	esac
 	run "$folder" render -- render "$source"
 	run "$folder" render-attributes -- render "$source" --attributes -o render.svg
 	run "$folder" parse -- parse "$source"
@@ -172,7 +283,21 @@ for name in "${cases[@]}"; do
 	if [[ "$png" == true ]]; then
 		run "$folder" render-png -- render "$source" -o render.png --font "$fonts/LiberationSans-Regular.ttf" --font "$fonts/LiberationSans-Bold.ttf"
 	fi
+}
+
+# The cases run side by side, a case to a processor, since each writes only to its own folder.
+parallel="$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)"
+running=0
+for name in "${cases[@]}"; do
+	echo "$name"
+	run_case "$name" &
+	running=$((running + 1))
+	if [[ $running -ge $parallel ]]; then
+		wait
+		running=0
+	fi
 done
+wait
 
 # Each line of the known differences is a case, a tab, its cause, a tab and its issue, such as #932.
 known_cause() { awk -F'\t' -v name="$1" '!/^#/ && $1 == name { print $2 " (" $3 ")"; exit }' "$known"; }
@@ -183,7 +308,7 @@ listed=()
 unlisted=()
 fixed=()
 for name in cli "${cases[@]}"; do
-	folder="$out/cases/${name/\//__}"
+	folder="$(folder_of "$name")"
 	files="$(differences "$folder" | tr '\n' ' ')"
 	cause="$(known_cause "$name")"
 	if [[ -z "$files" ]]; then
@@ -200,7 +325,7 @@ if [[ "$png" == true ]]; then
 	echo "PNG"
 	mkdir -p "$out/png"
 	for name in "${cases[@]}"; do
-		file="${name/\//__}"
+		file="$(basename "$(folder_of "$name")")"
 		for side in dotnet node; do
 			[[ -f "$out/cases/$file/$side/render.png" ]] && cp "$out/cases/$file/$side/render.png" "$out/png/$file.$side.png"
 		done
@@ -213,7 +338,7 @@ fi
 {
 	echo "# The npm stm against .NET's stm"
 	echo
-	echo "$(basename "${cli[0]}") over $(basename "${library[0]}"), against src/SplashTheMusical.Cli, on ${#cases[@]} corpus cases and the checks of the command line, \`cli\`."
+	echo "$(basename "${cli[0]}") over $(basename "${library[0]}"), against src/SplashTheMusical.Cli, on ${#cases[@]} cases and the checks of the command line, \`cli\`."
 	echo "Written by tools/packages/cli-compare.sh."
 	echo
 	echo "stdout, stderr, the exit code and the files written are the same in $((${#same[@]})) of $((${#cases[@]} + 1)), and differ in ${#differ[@]}."
@@ -239,7 +364,7 @@ cat "$out/report.md"
 
 status=0
 for name in ${unlisted[@]+"${unlisted[@]}"}; do
-	echo "$name differs between .NET's stm and the npm stm, and tools/packages/cli-compare-differences.txt does not list it. Its files are in .artifacts/cli-compare/cases/${name/\//__}." >&2
+	echo "$name differs between .NET's stm and the npm stm, and tools/packages/cli-compare-differences.txt does not list it. Its files are in ${out#"$repo"/}/cases/$(basename "$(folder_of "$name")")." >&2
 	status=1
 done
 for name in ${fixed[@]+"${fixed[@]}"}; do

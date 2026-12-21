@@ -948,14 +948,15 @@ jobs:
 
   # mise run transpiled-svg: installs the packages of transpiled-packages as they would be published, renders the app
   # probe through each package's renderSvg in the stylesheet output and the attribute output, and fails on any SVG that
-  # differs from .NET's. Then mise run cli-compare --no-png runs .NET's stm and the npm stm on corpus cases and the
+  # differs from .NET's. Then mise run cli-compare --no-png runs .NET's stm and the npm stm on corpus cases, the animated
+  # cases with animate, render --animated and --bundle, the mockup cases with mockup --check and render --state, and the
   # checks of the command line, and fails on a stdout, stderr, exit code or file that differs and that
   # tools/packages/cli-compare-differences.txt does not list.
   transpiled-svg:
     name: transpiled-svg
     needs: transpiled-packages
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
