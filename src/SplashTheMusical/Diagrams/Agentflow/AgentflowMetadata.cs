@@ -10,7 +10,7 @@ internal static class AgentflowMetadata
 	/// quoted scalars, flow collections and block scalars, with a comma before a line-trailing comment counted as
 	/// trailing. Writes the text and a line break to <paramref name="output"/>, and returns whether a comma went.
 	/// </summary>
-	public static bool StripLineTrailingCommas(ReadOnlySpan<char> body, ref PooledList<char> output)
+	public static bool StripLineTrailingCommas(ReadOnlySpan<char> body, ref PooledChars output)
 	{
 		var inSingle = false;
 		var inDouble = false;

@@ -40,9 +40,9 @@ internal struct GitDb : IDisposable
 	public const int None = int.MinValue;
 
 	private PooledStringTable _branches;
-	private PooledList<int> _heads;
+	private PooledInts _heads;
 	private PooledStringTable _ids;
-	private PooledList<int> _latest;
+	private PooledInts _latest;
 	private PooledList<GitDbCommit> _commits;
 	private int _current;
 

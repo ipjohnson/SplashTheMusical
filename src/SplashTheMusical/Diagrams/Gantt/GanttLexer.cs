@@ -111,14 +111,14 @@ internal ref struct GanttLexer
 	private static string[] BuildDays() => ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 
 	private readonly ReadOnlySpan<char> _text;
-	private PooledList<byte> _conditions;
+	private PooledBytes _conditions;
 	private int _at;
 	private bool _done;
 
 	private GanttLexer(ReadOnlySpan<char> text)
 	{
 		_text = text;
-		_conditions = new PooledList<byte>(4);
+		_conditions = new PooledBytes(4);
 		_conditions.Add(Initial);
 	}
 

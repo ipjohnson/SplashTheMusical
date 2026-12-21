@@ -48,7 +48,7 @@ internal ref struct QuadrantParser
 	private PooledStringTable _strings;
 	private PooledList<QuadrantStatement> _statements;
 	private PooledList<string> _styles;
-	private PooledList<char> _scratch;
+	private PooledChars _scratch;
 
 	private QuadrantParser(ReadOnlySpan<char> text, ReadOnlySpan<QuadrantToken> tokens, DiagramParseContext context, QuadrantDocument document)
 	{
@@ -62,7 +62,7 @@ internal ref struct QuadrantParser
 	public static QuadrantDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<QuadrantToken>(64);
 		try
 		{
@@ -430,7 +430,7 @@ internal ref struct QuadrantParser
 			return text.ToString();
 		}
 
-		var restored = new PooledList<char>(text.Length);
+		var restored = new PooledChars(text.Length);
 		try
 		{
 			FlowchartText.Restore(text, ref restored);

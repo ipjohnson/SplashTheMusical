@@ -32,8 +32,8 @@ internal ref struct PieParser
 	private int _errorAt;
 
 	private PooledList<PieSection> _sections;
-	private PooledList<char> _value;
-	private PooledList<char> _restored;
+	private PooledChars _value;
+	private PooledChars _restored;
 
 	private PieParser(ReadOnlySpan<char> text, ReadOnlySpan<PieToken> tokens, DiagramParseContext context, PieDocument document)
 	{
@@ -47,7 +47,7 @@ internal ref struct PieParser
 	public static PieDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<PieToken>(32);
 		try
 		{

@@ -37,7 +37,7 @@ internal ref struct JourneyParser
 	private PooledStringTable _strings;
 	private PooledList<JourneyStatement> _statements;
 	private PooledList<string> _people;
-	private PooledList<char> _scratch;
+	private PooledChars _scratch;
 
 	// The token of the last statement of each, whose text the document gets once the parse succeeds.
 	private JourneyToken _title;
@@ -56,7 +56,7 @@ internal ref struct JourneyParser
 	public static JourneyDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<JourneyToken>(64);
 		try
 		{

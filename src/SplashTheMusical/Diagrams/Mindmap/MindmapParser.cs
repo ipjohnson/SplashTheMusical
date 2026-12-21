@@ -38,8 +38,8 @@ internal ref struct MindmapParser
 	private PooledList<Pending> _nodes;
 
 	// The node indexes from the root to the last node: the only nodes addNode's getParent can return.
-	private PooledList<int> _path;
-	private PooledList<char> _scratch;
+	private PooledInts _path;
+	private PooledChars _scratch;
 	private int _baseLevel;
 
 	private MindmapParser(ReadOnlySpan<char> text, ReadOnlySpan<MindmapToken> tokens, DiagramParseContext context)
@@ -65,7 +65,7 @@ internal ref struct MindmapParser
 	public static MindmapDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<MindmapToken>(64);
 		try
 		{

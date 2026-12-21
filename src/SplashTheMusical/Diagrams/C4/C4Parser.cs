@@ -45,7 +45,7 @@ internal ref struct C4Parser
 	private PooledStringTable _strings;
 	private PooledList<C4Statement> _statements;
 	private PooledList<C4Argument> _arguments;
-	private PooledList<char> _scratch;
+	private PooledChars _scratch;
 
 	private C4Parser(ReadOnlySpan<char> text, ReadOnlySpan<C4Token> tokens, DiagramParseContext context, C4Document document)
 	{
@@ -59,7 +59,7 @@ internal ref struct C4Parser
 	public static C4Document? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<C4Token>(64);
 		try
 		{

@@ -45,8 +45,8 @@ internal ref struct ClassParser
 	private int _errorAt;
 
 	private PooledStringTable _ids;
-	private PooledList<char> _scratch;
-	private PooledList<char> _name;
+	private PooledChars _scratch;
+	private PooledChars _name;
 
 	private ClassParser(ReadOnlySpan<char> source, ReadOnlySpan<char> text, ReadOnlySpan<ClassToken> tokens, DiagramParseContext context, ClassDocument document)
 	{
@@ -62,7 +62,7 @@ internal ref struct ClassParser
 	public static ClassDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<ClassToken>(64);
 		try
 		{

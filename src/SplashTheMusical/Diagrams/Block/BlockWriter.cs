@@ -384,8 +384,8 @@ internal static class BlockWriter
 	/// <summary>Whether mermaid.js's rewrites of <paramref name="line"/> give <paramref name="expected"/> back.</summary>
 	private static bool Survives(string line, string expected)
 	{
-		var prepared = new PooledList<char>(line.Length + 1);
-		var restored = new PooledList<char>(line.Length + 1);
+		var prepared = new PooledChars(line.Length + 1);
+		var restored = new PooledChars(line.Length + 1);
 		try
 		{
 			FlowchartText.Prepare(line, ref prepared, foldSpaceAfterBraces: false);

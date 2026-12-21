@@ -45,7 +45,7 @@ internal ref struct GanttParser
 	private PooledList<GanttStatement> _statements;
 	private PooledList<string> _excludes;
 	private PooledList<string> _includes;
-	private PooledList<char> _scratch;
+	private PooledChars _scratch;
 
 	// The token of the last statement of each setting, whose text the document gets once the parse succeeds.
 	private GanttToken _title;
@@ -68,7 +68,7 @@ internal ref struct GanttParser
 	public static GanttDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<GanttToken>(64);
 		try
 		{

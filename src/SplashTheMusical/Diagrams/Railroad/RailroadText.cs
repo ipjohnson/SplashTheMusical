@@ -18,7 +18,7 @@ internal static class RailroadText
 	/// The value of the quoted <paramref name="quoted"/> in <paramref name="notation"/>: <see cref="Unescape"/>, or in
 	/// ABNF the text between the first and the last character.
 	/// </summary>
-	public static void Unquote(ReadOnlySpan<char> quoted, RailroadNotation notation, ref PooledList<char> output)
+	public static void Unquote(ReadOnlySpan<char> quoted, RailroadNotation notation, ref PooledChars output)
 	{
 		if (notation != RailroadNotation.Abnf)
 		{
@@ -53,7 +53,7 @@ internal static class RailroadText
 	/// <c>decodeEscapedString</c>: the text between the first and the last character, with <c>\n</c>, <c>\r</c> and
 	/// <c>\t</c> read as their characters, any other escaped character as itself, and a last <c>\</c> kept.
 	/// </summary>
-	public static void Unescape(ReadOnlySpan<char> quoted, ref PooledList<char> output)
+	public static void Unescape(ReadOnlySpan<char> quoted, ref PooledChars output)
 	{
 		var content = quoted.Length < 2 ? [] : quoted[1..^1];
 		for (var at = 0; at < content.Length; at++)

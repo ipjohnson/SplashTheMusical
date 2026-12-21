@@ -130,7 +130,7 @@ internal ref struct C4Lexer
 
 	private readonly ReadOnlySpan<char> _text;
 	private readonly bool _hasDirection;
-	private PooledList<byte> _conditions;
+	private PooledBytes _conditions;
 	private int _at;
 	private bool _done;
 
@@ -143,7 +143,7 @@ internal ref struct C4Lexer
 	{
 		_text = text;
 		_hasDirection = text.Contains("direction", StringComparison.Ordinal);
-		_conditions = new PooledList<byte>(8);
+		_conditions = new PooledBytes(8);
 		_conditions.Add(Initial);
 		_directionLineEnd = -1;
 	}

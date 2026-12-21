@@ -38,7 +38,7 @@ internal ref struct SankeyParser
 
 	private PooledStringTable _names;
 	private PooledList<SankeyLink> _links;
-	private PooledList<char> _scratch;
+	private PooledChars _scratch;
 
 	private SankeyParser(ReadOnlySpan<char> text, ReadOnlySpan<SankeyToken> tokens, DiagramParseContext context, SankeyDocument document)
 	{
@@ -52,8 +52,8 @@ internal ref struct SankeyParser
 	public static SankeyDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var prepared = new PooledList<char>(body.Length + 16);
-		var text = new PooledList<char>(body.Length + 16);
+		var prepared = new PooledChars(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<SankeyToken>(64);
 		try
 		{
@@ -90,7 +90,7 @@ internal ref struct SankeyParser
 	/// <c>prepareTextForParsing</c>: <c>/^[^\S\n\r]+|[^\S\n\r]+$/g</c> taken out, <c>/([\n\r])+/g</c> replaced by
 	/// <c>\n</c>, and <c>trim()</c>. The first step only takes space the last one takes too.
 	/// </summary>
-	internal static void PrepareForParsing(ReadOnlySpan<char> text, ref PooledList<char> output)
+	internal static void PrepareForParsing(ReadOnlySpan<char> text, ref PooledChars output)
 	{
 		var start = 0;
 		while (start < text.Length && PreambleParser.IsSpace(text[start]))

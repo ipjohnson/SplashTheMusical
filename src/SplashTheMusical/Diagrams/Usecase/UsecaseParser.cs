@@ -71,7 +71,7 @@ internal ref struct UsecaseParser
 	private PooledList<UsecaseNode> _actors;
 	private PooledList<UsecaseProperty> _properties;
 	private PooledList<string> _names;
-	private PooledList<char> _scratch;
+	private PooledChars _scratch;
 
 	private UsecaseParser(ReadOnlySpan<char> text, ReadOnlySpan<UsecaseToken> tokens, DiagramParseContext context, UsecaseDocument document)
 	{
@@ -85,7 +85,7 @@ internal ref struct UsecaseParser
 	public static UsecaseDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<UsecaseToken>(64);
 		try
 		{

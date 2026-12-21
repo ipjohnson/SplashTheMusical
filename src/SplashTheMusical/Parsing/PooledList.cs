@@ -49,7 +49,7 @@ internal struct PooledList<T> : IDisposable
 			Grow(_count + items.Length);
 		}
 
-		items.CopyTo(_items.AsSpan(_count));
+		items.CopyTo(_items!.AsSpan(_count));
 		_count += items.Length;
 	}
 

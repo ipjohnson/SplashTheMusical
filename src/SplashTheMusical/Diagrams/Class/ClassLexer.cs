@@ -106,7 +106,7 @@ internal ref struct ClassLexer
 
 	private readonly ReadOnlySpan<char> _text;
 	private readonly Span<int> _directions;
-	private PooledList<byte> _conditions;
+	private PooledBytes _conditions;
 	private int _at;
 	private bool _done;
 	private int _directionLineStart;
@@ -116,7 +116,7 @@ internal ref struct ClassLexer
 	{
 		_text = text;
 		_directions = directions;
-		_conditions = new PooledList<byte>(8);
+		_conditions = new PooledBytes(8);
 		_conditions.Add(Initial);
 	}
 

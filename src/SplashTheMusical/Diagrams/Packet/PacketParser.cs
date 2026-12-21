@@ -33,8 +33,8 @@ internal ref struct PacketParser
 	private int _errorAt;
 
 	private PooledList<PacketBlock> _blocks;
-	private PooledList<char> _value;
-	private PooledList<char> _restored;
+	private PooledChars _value;
+	private PooledChars _restored;
 
 	private PacketParser(ReadOnlySpan<char> text, ReadOnlySpan<PacketToken> tokens, DiagramParseContext context, PacketDocument document)
 	{
@@ -48,7 +48,7 @@ internal ref struct PacketParser
 	public static PacketDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		var body = source[context.BodyStart..];
-		var text = new PooledList<char>(body.Length + 16);
+		var text = new PooledChars(body.Length + 16);
 		var tokens = new PooledList<PacketToken>(32);
 		try
 		{
