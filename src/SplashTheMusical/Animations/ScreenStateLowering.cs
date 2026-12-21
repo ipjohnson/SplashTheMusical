@@ -74,7 +74,7 @@ internal static class ScreenStateLowering
 		}
 
 		var final = scope.States[0];
-		var latest = TimeSpan.MinValue;
+		TimeSpan? latest = null;
 		var faded = new HashSet<ScreenState>();
 		foreach (var track in animation.Tracks)
 		{
@@ -85,7 +85,7 @@ internal static class ScreenStateLowering
 
 			faded.Add(state);
 			var last = track.Keyframes[^1];
-			if (last.At >= latest && last.Value is AnimationNumber { Value: > 0.5 })
+			if ((latest is null || last.At >= latest.Value) && last.Value is AnimationNumber { Value: > 0.5 })
 			{
 				(final, latest) = (state, last.At);
 			}
