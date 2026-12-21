@@ -13,7 +13,11 @@
 # the checkout, because pub leaves out what .gitignore names. It fails on a refusal of swim, an error of tsc or dart
 # analyze, and a problem of either registry's validation.
 #
-# The packages go to .artifacts/transpiled/npm, the tarball, and .artifacts/transpiled/pub, the folder dart pub publish
+# splash-the-musical-icons holds the Iconify JSON that BundledIconsTests.WritesThePacksWhenAsked inflates from
+# IconBundle.g.cs, beside tools/packages/icons/src, which looks a name up as BundledIcons does, and
+# tools/packages/icons/check.mjs checks it.
+#
+# The packages go to .artifacts/transpiled/npm, the tarballs, and .artifacts/transpiled/pub, the folder dart pub publish
 # sends. The sources they are built from are in .artifacts/transpiled/ts and .artifacts/transpiled/dart.
 #
 #   tools/packages/transpiled.sh
@@ -59,12 +63,47 @@ echo "tsc: no error"
 tarball="$out/npm/$(tail -n 1 "$out/npm-pack.txt")"
 echo "npm pack: $(basename "$tarball"), $(du -k "$tarball" | cut -f1) KB"
 
+echo "npm icons"
+rm -rf "$out/icons"
+mkdir -p "$out/icons"
+cp -R "$here/icons/src" "$here/icons/tsconfig.json" "$here/icons/README.md" "$out/icons/"
+cp "$repo/LICENSE" "$repo/THIRD-PARTY-NOTICES.md" "$out/icons/"
+# .NET writes the packs from IconBundle.g.cs, so the npm package holds the bytes SplashTheMusical.IconPacks does.
+(cd "$repo" && STM_ICON_PACKS_DIR="$out/icons/packs" dotnet run --project tests/SplashTheMusical.Tests -- \
+	--filter "FullyQualifiedName=SplashTheMusical.Tests.Icons.BundledIconsTests.WritesThePacksWhenAsked") > "$out/icons-packs.txt" 2>&1 || {
+	cat "$out/icons-packs.txt" >&2
+	echo "The .NET run that writes the icon packs failed." >&2
+	exit 1
+}
+if [[ ! -f "$out/icons/packs/packs.json" ]]; then
+	cat "$out/icons-packs.txt" >&2
+	echo "The .NET run wrote no .artifacts/transpiled/icons/packs/packs.json." >&2
+	exit 1
+fi
+node "$here/transpiled.mjs" icons "$out" "$version" "file:$tarball"
+(cd "$out/icons" && npm install --no-audit --no-fund --loglevel=error) > "$out/icons-npm-install.txt" 2>&1 || {
+	cat "$out/icons-npm-install.txt" >&2
+	echo "npm install in .artifacts/transpiled/icons failed." >&2
+	exit 1
+}
+if ! (cd "$out/icons" && npx --no-install tsc -p .) > "$out/icons-tsc.txt" 2>&1; then
+	cat "$out/icons-tsc.txt" >&2
+	echo "tsc: $(grep -c 'error TS' "$out/icons-tsc.txt" || true) errors in .artifacts/transpiled/icons." >&2
+	exit 1
+fi
+echo "tsc: no error"
+node "$here/icons/check.mjs" "$out/icons"
+node "$here/transpiled.mjs" icons "$out" "$version" "$version"
+(cd "$out/icons" && npm pack --pack-destination "$out/npm" --loglevel=error) > "$out/icons-npm-pack.txt"
+icons_tarball="$out/npm/$(tail -n 1 "$out/icons-npm-pack.txt")"
+echo "npm pack: $(basename "$icons_tarball"), $(du -k "$icons_tarball" | cut -f1) KB"
+
 echo "npm CLI"
 rm -rf "$out/cli"
 mkdir -p "$out/cli"
 cp -R "$here/cli/src" "$here/cli/tsconfig.json" "$here/cli/README.md" "$out/cli/"
 cp "$repo/LICENSE" "$out/cli/LICENSE"
-node "$here/transpiled.mjs" cli "$out" "$version" "file:$tarball"
+node "$here/transpiled.mjs" cli "$out" "$version" "file:$tarball" "file:$icons_tarball"
 (cd "$out/cli" && npm install --no-audit --no-fund --loglevel=error) > "$out/cli-npm-install.txt" 2>&1 || {
 	cat "$out/cli-npm-install.txt" >&2
 	echo "npm install in .artifacts/transpiled/cli failed." >&2
@@ -76,8 +115,8 @@ if ! (cd "$out/cli" && npx --no-install tsc -p .) > "$out/cli-tsc.txt" 2>&1; the
 	exit 1
 fi
 echo "tsc: no error"
-# The tarball depends on the library at its version, as npm publishes them together.
-node "$here/transpiled.mjs" cli "$out" "$version" "$version"
+# The tarball depends on the library and the icons at their version, as npm publishes them together.
+node "$here/transpiled.mjs" cli "$out" "$version" "$version" "$version"
 (cd "$out/cli" && npm pack --pack-destination "$out/npm" --loglevel=error) > "$out/cli-npm-pack.txt"
 cli_tarball="$out/npm/$(tail -n 1 "$out/cli-npm-pack.txt")"
 echo "npm pack: $(basename "$cli_tarball"), $(du -k "$cli_tarball" | cut -f1) KB"
@@ -106,5 +145,5 @@ fi
 echo "dart pub publish --dry-run: no warning"
 cp -R "$copy" "$out/pub"
 rm -rf "$out/pub/.dart_tool" "$out/pub/pubspec.lock"
-echo "Wrote .artifacts/transpiled/npm/$(basename "$tarball"), $(basename "$cli_tarball") and .artifacts/transpiled/pub of $version."
+echo "Wrote .artifacts/transpiled/npm/$(basename "$tarball"), $(basename "$icons_tarball"), $(basename "$cli_tarball") and .artifacts/transpiled/pub of $version."
 

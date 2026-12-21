@@ -62,7 +62,7 @@ Build output goes to `.artifacts/`.
 | `src/SplashTheMusical` | Core: model, parsers, writers, config, themes, renderers, and `Services`, which registers STM in DI. |
 | `src/SplashTheMusical.Layout` | Graph layout engines, `IElkLayoutEngine` with its ELK graph in `Elk`, and the box layout `PickwickTriplets`. No reference to the core and no knowledge of Mermaid. |
 | `src/SplashTheMusical.Layout.Sugiyama` | The layout `sugiyama`: Mermaider's `Sugiyama` package as an `ILayoutEngine`, a package of its own that references the core. |
-| `src/SplashTheMusical.IconPacks` | Icons cut from Material Symbols, SVG Logos and Font Awesome by `mise run icons`, as `BundledIcons`. A package of its own that references the core, and the `stm` command includes it. |
+| `src/SplashTheMusical.IconPacks` | Icons cut from Material Symbols, SVG Logos and Font Awesome by `mise run icons`, as `BundledIcons`. A package of its own that references the core, and the `stm` command includes it. `tools/packages/transpiled.sh` writes its packs into the npm package `splash-the-musical-icons`, which the npm `stm` draws them from. |
 | `src/SplashTheMusical.Raster` | Draws an SVG of the attribute output as a PNG with SkiaSharp, a package of its own that references the core. |
 | `src/SplashTheMusical.Viewer` | The viewer kernel: the camera, the hit index and the animation player's timing that `<stm-diagram>` and `StmDiagram` share, transpiled into the npm and pub packages as the unit `viewer`. It references the core and is not a NuGet package. |
 | `src/SplashTheMusical.Commands` | The `stm` command: its usage, options, messages and exit codes over `IStmHost`. InauguralSwim transpiles it, and the npm package `splash-the-musical-cli` runs it over a node host. Not packed to NuGet. |
@@ -107,8 +107,9 @@ These come from sections 3 and 6 of the plan. The build and the tests enforce wh
   `IElkLayoutEngine` in `src/SplashTheMusical.Layout/Elk`, which a host gives a `Mermaid` or registers in its container.
   Without one, the layouts `elk` and `elk.box` are laid out with DeathRattleDazzle. A session in this repository
   does not read RRK's source or ELK's source, and no file in it is under ELK's licence. Every package STM publishes is MIT,
-  apart from the icons `SplashTheMusical.IconPacks` holds, which keep their licences, as ipjohnson/SplashTheMusical#873
-  records.
+  apart from the icons that `SplashTheMusical.IconPacks` and the npm package `splash-the-musical-icons` hold, which keep
+  their licences, as ipjohnson/SplashTheMusical#873 records. `tools/packages/transpiled.sh` has .NET write the npm
+  package's packs from `IconBundle.g.cs` at build time, so the icons are committed once.
 - Renderers write SVG only through `SvgWriter`, which throws on an element or attribute outside `SvgValues`. A renderer
   that needs a new one adds it to `SvgValues.Elements` or `SvgValues.Attributes`. A value of numbers is an interpolated
   string or an `ISvgValue`, not a string of `JsNumber.ToString`. A test that writes a document goes through

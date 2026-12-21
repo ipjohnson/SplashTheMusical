@@ -1359,7 +1359,8 @@ SOFTWARE.
 `src/SplashTheMusical.IconPacks/Generated/IconBundle.g.cs` holds icons of four Iconify icon sets, which `mise run icons`
 cuts down to the icons `tools/icons/bundle.json` selects and stores compressed. The icons themselves are not changed.
 `src/SplashTheMusical.IconPacks/Generated/icons.txt` lists each one. The sets are the ones the npm packages of
-`tools/icons/package.json` hold.
+`tools/icons/package.json` hold. The npm package `splash-the-musical-icons` holds the same icons as Iconify JSON files in
+its `packs` folder, which `tools/packages/transpiled.sh` writes from `IconBundle.g.cs`.
 
 - **Material Symbols**, by Google, from [google/material-design-icons](https://github.com/google/material-design-icons),
   as `@iconify-json/material-symbols` 1.2.103 packs them. They are under the Apache License 2.0, whose text is in the

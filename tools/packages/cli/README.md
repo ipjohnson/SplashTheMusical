@@ -22,11 +22,16 @@ without it the text is drawn in the system's fonts, so its width can differ from
 
 ## What it does not do yet
 
-- `render --animated`, `render --bundle`, `animate` and `mockup`, which .NET's `stm` has. `stm help` lists them, and
-  this `stm` exits with 1 on them.
-- Icons. .NET's `stm` draws the icon packs of `SplashTheMusical.IconPacks`, which stay .NET-only, so the SVG of a
-  diagram that names an icon differs from .NET's, as #932 tracks.
+`render --animated`, `render --bundle`, `animate` and `mockup`, which .NET's `stm` has. `stm help` lists them, and this
+`stm` exits with 1 on them.
+
+## Icons
+
+It draws the icons that .NET's `stm` draws, from the npm package `splash-the-musical-icons`, which holds the packs of
+.NET's `SplashTheMusical.IconPacks`: Material Symbols' most popular icons, the cloud logos of SVG Logos, and Font
+Awesome's common solid and brand icons. A diagram that names one gives the same SVG as .NET's `stm`, and a name that
+.NET's `stm` does not know is unknown here too.
 
 ## Licence
 
-MIT.
+MIT. The icons of `splash-the-musical-icons` keep their own licences, which its README gives.
