@@ -58,6 +58,7 @@ function writeConfig() {
 				folders: [join(repo, 'src/SplashTheMusical')],
 				exclude: ['**/Platform/**', '**/SplashTheMusical/Services.cs'],
 			},
+			{ name: 'viewer', uses: ['core'], folders: [join(repo, 'src/SplashTheMusical.Viewer')] },
 		],
 		targets: {
 			ts: { out: join(out, 'ts'), name: 'splash-the-musical', version },

@@ -1,0 +1,162 @@
+// Runs the cases of the file the first argument names, viewer.txt beside this file, through the viewer kernel of the
+// package, and prints a line for each, as ViewerProbe.Lines in tests/SplashTheMusical.Tests/Viewer does in .NET, whose
+// remarks say what each segment does and prints.
+import 'dart:io';
+
+import 'package:splash_the_musical/splash_the_musical.dart';
+
+const _easings = {'linear': CameraEasing.Linear, 'easeout': CameraEasing.EaseOut, 'easeinout': CameraEasing.EaseInOut};
+
+int _easing(String name) => _easings[name] ?? (throw FormatException('There is no easing $name.'));
+
+double _d(String text) => double.parse(text);
+
+// A number as JavaScript's String writes it: Dart writes a whole double with ".0" and negative zero as "-0.0".
+String _n(double value) => value.isFinite && value == value.truncateToDouble() && value.abs() < 1e21 ? value.toInt().toString() : value.toString();
+
+String _flag(bool value) => value ? '1' : '0';
+
+String _camera(Camera c) => '${_n(c.scale)} ${_n(c.offsetX)} ${_n(c.offsetY)}';
+
+String _point(ViewerPoint p) => '${_n(p.x)} ${_n(p.y)}';
+
+String _rect(ViewerRect r) => '${_n(r.x)} ${_n(r.y)} ${_n(r.width)} ${_n(r.height)}';
+
+List<String> _cameraCase(List<String> segments) {
+  final outputs = <String>[];
+  var c = Camera.identity;
+  var diagram = ViewerRect(0, 0, 0, 0);
+  var viewport = ViewerSize(0, 0);
+  var limits = CameraLimits.default_;
+  CameraTransition? move;
+  for (final segment in segments.skip(1)) {
+    final t = segment.split(' ');
+    switch (t[0]) {
+      case 'diagram':
+        diagram = ViewerRect(_d(t[1]), _d(t[2]), _d(t[3]), _d(t[4]));
+      case 'viewport':
+        viewport = ViewerSize(_d(t[1]), _d(t[2]));
+      case 'limits':
+        limits = CameraLimits(_d(t[1]), _d(t[2]), _d(t[3]));
+      case 'move':
+        move = CameraTransition(c, Camera(_d(t[1]), _d(t[2]), _d(t[3])), _d(t[4]), _d(t[5]), _easing(t[6]));
+      case 'fit':
+        c = Camera.fit(diagram, viewport, _d(t[1]), limits);
+        outputs.add(_camera(c));
+      case 'fitbox':
+        c = Camera.fit(ViewerRect(_d(t[1]), _d(t[2]), _d(t[3]), _d(t[4])), viewport, _d(t[5]), limits);
+        outputs.add(_camera(c));
+      case 'zoom':
+        c = c.zoomAbout(_d(t[1]), _d(t[2]), _d(t[3]), limits);
+        outputs.add(_camera(c));
+      case 'scale':
+        c = c.scaleAbout(_d(t[1]), _d(t[2]), _d(t[3]), limits);
+        outputs.add(_camera(c));
+      case 'pan':
+        c = c.pan(_d(t[1]), _d(t[2]));
+        outputs.add(_camera(c));
+      case 'clamp':
+        c = c.clamp(diagram, viewport, limits);
+        outputs.add(_camera(c));
+      case 'screen':
+        outputs.add(_point(c.toScreen(_d(t[1]), _d(t[2]))));
+      case 'point':
+        outputs.add(_point(c.toDiagram(_d(t[1]), _d(t[2]))));
+      case 'visible':
+        outputs.add(_rect(c.visible(viewport)));
+      case 'at':
+        outputs.add(_camera(move!.at(_d(t[1]))));
+      case 'done':
+        outputs.add(_flag(move!.isDone(_d(t[1]))));
+      case 'ease':
+        outputs.add(_n(CameraTransition.ease(_easing(t[1]), _d(t[2]))));
+      default:
+        throw FormatException('A camera case has no segment ${t[0]}.');
+    }
+  }
+  return outputs;
+}
+
+List<String> _playerCase(List<String> head, List<String> segments) {
+  final boundaries = head[6].split(',');
+  final steps = <PlayerStep>[];
+  for (var i = 1; i < boundaries.length; i++) {
+    steps.add(PlayerStep(_d(boundaries[i - 1]), _d(boundaries[i])));
+  }
+  final timeline = PlayerTimeline(_d(head[1]), head[2] == '1', head[3] == '1', _d(head[4]), _d(head[5]), steps, <PlayerEnding>[], -1);
+  final outputs = <String>[];
+  PlayerTiming? player;
+  for (final segment in segments.skip(1)) {
+    final t = segment.split(' ');
+    var answer = '';
+    switch (t[0]) {
+      case 'new':
+        player = PlayerTiming(timeline, _d(t[1]), t[2] == '1', t[3] == '-' ? null : t[3] == '1');
+      case 'play':
+        player!.play(_d(t[1]));
+      case 'pause':
+        player!.pause(_d(t[1]));
+      case 'toggle':
+        player!.toggle(_d(t[1]));
+      case 'tick':
+        player!.tick(_d(t[1]));
+      case 'seek':
+        player!.seek(_d(t[1]));
+      case 'step':
+        player!.goToStep(int.parse(t[1]));
+      case 'reduced':
+        player!.setReducedMotion(t[1] == '1', _d(t[2]));
+      case 'next':
+        answer = '${_flag(player!.nextStep(_d(t[1])))} ';
+      case 'prev':
+        answer = '${_flag(player!.previousStep(_d(t[1])))} ';
+      default:
+        throw FormatException('A player case has no segment ${t[0]}.');
+    }
+    final p = player!;
+    outputs.add('$answer${_n(p.time)} ${p.currentStep} ${_flag(p.isPlaying)} ${_flag(p.canGoPrevious)} ${_flag(p.canGoNext)}');
+  }
+  return outputs;
+}
+
+List<String> _hitsCase(List<String> segments) {
+  final outputs = <String>[];
+  final targets = <HitTarget>[];
+  for (final segment in segments.skip(1)) {
+    final t = segment.split(' ');
+    switch (t[0]) {
+      case 'target':
+        targets.add(HitTarget(t[1], ViewerRect(_d(t[2]), _d(t[3]), _d(t[4]), _d(t[5]))));
+      case 'at':
+        outputs.add(HitIndex(targets).at(_d(t[1]), _d(t[2])) ?? '-');
+      case 'in':
+        final ids = HitIndex(targets).within(ViewerRect(_d(t[1]), _d(t[2]), _d(t[3]), _d(t[4])));
+        outputs.add(ids.isEmpty ? '-' : ids.join(','));
+      case 'bounds':
+        final bounds = HitIndex(targets).bounds(t[1]);
+        outputs.add(bounds == null ? '-' : _rect(bounds));
+      default:
+        throw FormatException('A hits case has no segment ${t[0]}.');
+    }
+  }
+  return outputs;
+}
+
+void main(List<String> arguments) {
+  final output = StringBuffer();
+  for (final line in File(arguments[0]).readAsLinesSync()) {
+    if (line.isEmpty || line.startsWith('#')) {
+      continue;
+    }
+    final segments = line.split('; ');
+    final head = segments[0].split(' ');
+    final outputs = switch (head[0]) {
+      'camera' => _cameraCase(segments),
+      'player' => _playerCase(head, segments),
+      'hits' => _hitsCase(segments),
+      _ => throw FormatException('A case is camera, player or hits, and this one is ${head[0]}.'),
+    };
+    output.writeln('${segments[0]} | ${outputs.join(' | ')}');
+  }
+  stdout.write(output);
+}

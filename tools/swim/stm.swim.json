@@ -9,6 +9,11 @@
       "uses": ["layout"],
       "folders": ["../../src/SplashTheMusical"],
       "exclude": ["../../src/SplashTheMusical/Services.cs"]
+    },
+    {
+      "name": "viewer",
+      "uses": ["splashthemusical"],
+      "folders": ["../../src/SplashTheMusical.Viewer"]
     }
   ],
   "targets": {
