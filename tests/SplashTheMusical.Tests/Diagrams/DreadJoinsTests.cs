@@ -1,3 +1,4 @@
+using SplashTheMusical.Config;
 using SplashTheMusical.Diagrams;
 
 namespace SplashTheMusical.Tests.Diagrams;
@@ -121,15 +122,30 @@ public class DreadJoinsTests
 		return ends;
 	}
 
-	private static LayoutGraph Lay(string direction, bool join)
+	[VerifyTest]
+	public void TheKeyReachesThePassThroughTheCore()
+	{
+		var plain = Mermaid.Default.RenderSvg(Source("LR", false));
+		var joined = Mermaid.Default.RenderSvg(Source("LR", true));
+
+		joined.Should().NotBe(plain);
+	}
+
+	private static string Source(string direction, bool join)
 	{
 		var block = join ? "  dread:\n    joinTargets: true\n" : "";
-		var recorder = new Recorder();
-		new Mermaid(layoutEngines: [recorder]).RenderSvg($"---\nconfig:\n  layout: dread\n{block}---\nflowchart {direction}\n{FanIn}", new RenderOptions { Limits = ResourceLimits.Unlimited });
+		return $"---\nconfig:\n  layout: dread\n{block}---\nflowchart {direction}\n{FanIn}";
+	}
+
+	/// <summary>Lays the diagram out with the engine, given the block as the core gives it the config's.</summary>
+	private static LayoutGraph Lay(string direction, bool join)
+	{
+		var recorder = new Recorder(join ? new DreadConfig { JoinTargets = true } : null);
+		new Mermaid(layoutEngines: [recorder]).RenderSvg(Source(direction, false), new RenderOptions { Limits = ResourceLimits.Unlimited });
 		return Single(recorder.Graphs);
 	}
 
-	private sealed class Recorder : ILayoutEngine
+	private sealed class Recorder(DreadConfig? dread) : ILayoutEngine
 	{
 		public List<LayoutGraph> Graphs { get; } = [];
 
@@ -138,7 +154,7 @@ public class DreadJoinsTests
 		public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default)
 		{
 			Graphs.Add(graph);
-			DreadLayoutEngine.Instance.Layout(graph, cancellationToken);
+			DreadLayoutEngine.Instance.Layout(graph, null, dread, cancellationToken);
 		}
 	}
 }

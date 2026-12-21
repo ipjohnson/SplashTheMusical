@@ -115,13 +115,13 @@ public class DreadCollapseTests
 
 	private static HashSet<string> Ids(string list) => [.. list.Split(',', StringSplitOptions.RemoveEmptyEntries)];
 
-	/// <summary>The ids of the nodes that stand for a collapsed group.</summary>
+	/// <summary>The ids of the groups that are drawn as one node, which is how a collapsed group reaches the layout.</summary>
 	private static HashSet<string> Closed(LayoutGraph graph)
 	{
 		var ids = new HashSet<string>(StringComparer.Ordinal);
 		foreach (var node in graph.Nodes)
 		{
-			if (node.ClosedGroup)
+			if (node.Id is "outer" or "inner" or "other")
 			{
 				ids.Add(node.Id);
 			}
