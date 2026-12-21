@@ -351,7 +351,7 @@ internal sealed class AnimationStates
 			AnimationProperty.Note => ("note", StateOverlayKind.Note),
 			_ => ("because", StateOverlayKind.Because),
 		};
-		foreach (var note in Distinct<AnimationNote>(values))
+		foreach (var note in Distinct(values, static value => value as AnimationNote))
 		{
 			var key = owner.Id + "~" + what;
 			var number = numbers.GetValueOrDefault(key);
@@ -410,15 +410,15 @@ internal sealed class AnimationStates
 		return values;
 	}
 
-	/// <summary>The values of <paramref name="values"/> of the type <typeparamref name="T"/>, each once, in the order they first come.</summary>
-	private static List<T> Distinct<T>(List<AnimationValue> values)
+	/// <summary>The values of <paramref name="values"/> that <paramref name="pick"/> gives as a <typeparamref name="T"/>, each once, in the order they first come.</summary>
+	private static List<T> Distinct<T>(List<AnimationValue> values, Func<AnimationValue, T?> pick)
 		where T : AnimationValue
 	{
 		var seen = new HashSet<T>();
 		var distinct = new List<T>();
 		foreach (var value in values)
 		{
-			if (value is T typed && seen.Add(typed))
+			if (pick(value) is { } typed && seen.Add(typed))
 			{
 				distinct.Add(typed);
 			}
@@ -657,7 +657,7 @@ internal sealed class AnimationStates
 		switch (property)
 		{
 			case AnimationProperty.Role:
-				foreach (var role in Distinct<AnimationRoleValue>(values))
+				foreach (var role in Distinct(values, static value => value as AnimationRoleValue))
 				{
 					Add(new StateOverlay(Name(link ? "link" : "mark"), owner, link ? StateOverlayKind.Link : StateOverlayKind.Ring) { Role = role.Role }, v => v == role);
 				}
@@ -665,14 +665,14 @@ internal sealed class AnimationStates
 				break;
 			case AnimationProperty.Badge or AnimationProperty.Count:
 				var kind = property == AnimationProperty.Badge ? StateOverlayKind.Badge : StateOverlayKind.Count;
-				foreach (var badge in Distinct<AnimationBadge>(values))
+				foreach (var badge in Distinct(values, static value => value as AnimationBadge))
 				{
 					Add(new StateOverlay(Name(property == AnimationProperty.Badge ? "badge" : "count"), owner, kind) { Role = badge.Role, Text = badge.Text }, v => v == badge);
 				}
 
 				break;
 			case AnimationProperty.Callout:
-				foreach (var note in Distinct<AnimationNote>(values))
+				foreach (var note in Distinct(values, static value => value as AnimationNote))
 				{
 					Add(new StateOverlay(Name("callout"), owner, StateOverlayKind.Callout) { Role = note.Role, Text = note.Text }, v => v == note);
 				}

@@ -30,6 +30,10 @@ public sealed class SequenceModule : DiagramModule<SequenceDocument, SequenceLay
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("sequenceDiagram", StringComparison.Ordinal);
 
+	protected override SequenceDocument? AsDocument(MermaidDocument document) => document as SequenceDocument;
+
+	protected override SequenceLayout? AsLayout(DiagramLayout layout) => layout as SequenceLayout;
+
 	public override SequenceDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

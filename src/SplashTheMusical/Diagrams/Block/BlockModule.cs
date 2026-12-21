@@ -32,6 +32,10 @@ public sealed class BlockModule : DiagramModule<BlockDocument, BlockLayout>
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("block", StringComparison.Ordinal);
 
+	protected override BlockDocument? AsDocument(MermaidDocument document) => document as BlockDocument;
+
+	protected override BlockLayout? AsLayout(DiagramLayout layout) => layout as BlockLayout;
+
 	public override BlockDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

@@ -67,6 +67,10 @@ public sealed class XyChartModule : DiagramModule<XyChartDocument, XyChartLayout
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("xychart", StringComparison.Ordinal);
 
+	protected override XyChartDocument? AsDocument(MermaidDocument document) => document as XyChartDocument;
+
+	protected override XyChartLayout? AsLayout(DiagramLayout layout) => layout as XyChartLayout;
+
 	public override XyChartDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

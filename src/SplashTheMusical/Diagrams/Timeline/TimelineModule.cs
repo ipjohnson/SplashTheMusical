@@ -35,6 +35,10 @@ public sealed class TimelineModule : DiagramModule<TimelineDocument, TimelineLay
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("timeline", StringComparison.Ordinal);
 
+	protected override TimelineDocument? AsDocument(MermaidDocument document) => document as TimelineDocument;
+
+	protected override TimelineLayout? AsLayout(DiagramLayout layout) => layout as TimelineLayout;
+
 	public override TimelineDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

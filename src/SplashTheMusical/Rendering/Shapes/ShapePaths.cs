@@ -69,13 +69,13 @@ internal static class ShapePaths
 		Join(
 			"M", x + radius, y,
 			"H", x + width - radius,
-			"A", radius, radius, 0, 0, 1, x + width, y + radius,
+			"A", radius, radius, 0.0, 0.0, 1.0, x + width, y + radius,
 			"V", y + height - radius,
-			"A", radius, radius, 0, 0, 1, x + width - radius, y + height,
+			"A", radius, radius, 0.0, 0.0, 1.0, x + width - radius, y + height,
 			"H", x + radius,
-			"A", radius, radius, 0, 0, 1, x, y + height - radius,
+			"A", radius, radius, 0.0, 0.0, 1.0, x, y + height - radius,
 			"V", y + radius,
-			"A", radius, radius, 0, 0, 1, x + radius, y,
+			"A", radius, radius, 0.0, 0.0, 1.0, x + radius, y,
 			"Z");
 
 	/// <summary>A JavaScript array of strings and numbers joined with spaces, as the path builders write them.</summary>
@@ -92,7 +92,6 @@ internal static class ShapePaths
 			text.Append(part switch
 			{
 				double number => N(number),
-				int number => N(number),
 				_ => (string)part,
 			});
 		}

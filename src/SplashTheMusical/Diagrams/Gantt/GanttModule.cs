@@ -91,6 +91,10 @@ public sealed class GanttModule : DiagramModule<GanttDocument, GanttLayout>
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("gantt", StringComparison.Ordinal);
 
+	protected override GanttDocument? AsDocument(MermaidDocument document) => document as GanttDocument;
+
+	protected override GanttLayout? AsLayout(DiagramLayout layout) => layout as GanttLayout;
+
 	public override GanttDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

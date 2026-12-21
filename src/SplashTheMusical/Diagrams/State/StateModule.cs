@@ -32,6 +32,10 @@ public sealed class StateModule : DiagramModule<StateDocument, StateLayout>
 
 	public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("stateDiagram", StringComparison.Ordinal);
 
+	protected override StateDocument? AsDocument(MermaidDocument document) => document as StateDocument;
+
+	protected override StateLayout? AsLayout(DiagramLayout layout) => layout as StateLayout;
+
 	public override StateDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 	{
 		ArgumentNullException.ThrowIfNull(context);

@@ -345,6 +345,10 @@ public class MermaidTests
 
 		public override bool Detect(ReadOnlySpan<char> text) => text.StartsWith("box", StringComparison.Ordinal);
 
+		protected override BoxDocument? AsDocument(MermaidDocument document) => document as BoxDocument;
+
+		protected override DiagramLayout? AsLayout(DiagramLayout layout) => layout;
+
 		public override BoxDocument? Parse(ReadOnlySpan<char> source, DiagramParseContext context)
 		{
 			var body = source[context.BodyStart..];
