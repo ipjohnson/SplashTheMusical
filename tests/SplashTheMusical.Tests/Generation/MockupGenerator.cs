@@ -56,7 +56,10 @@ internal static class MockupGenerator
 		"gap: 4px", "width: 50%; height: 20px", "color: var(--accent)", "padding: 4px 8px;\n  margin: 0", "", "flex:1",
 	];
 
-	private static readonly Gen<string> Text = Gen.Frequency((2, GenText.Label), (1, Gen.OneOf(Quoted)));
+	// A dollar sign is written $$, because $ and a letter read a field of a repeat's row.
+	private static readonly Gen<string> Text = Gen.Frequency((2, GenText.Label), (1, Gen.OneOf(Quoted))).Select(Dollars);
+
+	private static string Dollars(string text) => text.Replace("$", "$$", StringComparison.Ordinal);
 
 	private static Gen<MockupElement> Element(int depth) =>
 		from leaf in Gen.Frequency((3, Gen.Const(false)), (1, Gen.Const(true)))
@@ -71,7 +74,7 @@ internal static class MockupGenerator
 		from placeholder in Text.OrNull()
 		from type in Gen.OneOf("text", "checkbox", "radio").OrNull()
 		from isOn in Gen.Bool
-		from name in Gen.Frequency((2, GenText.Label), (1, Gen.OneOf("mdi:magnify", "search", "mermaid-architecture:cloud")))
+		from name in Gen.Frequency((2, GenText.Label), (1, Gen.OneOf("mdi:magnify", "search", "mermaid-architecture:cloud"))).Select(Dollars)
 		select Build(tag, id, classes, style, states, text, children, value, placeholder, type, isOn, name);
 
 	private static MockupElement Build(

@@ -132,7 +132,7 @@ internal sealed class MockupCascade
 
 		var root = new MockupNode { Style = style, Classes = classes };
 		Compute(root, []);
-		AddChildren(root, document.Body, state);
+		AddChildren(root, document.Drawn, state);
 		return root;
 	}
 

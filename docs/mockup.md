@@ -10,11 +10,13 @@ A prototype of the first part is built, and the rest is not. `Mockup.Default` re
 and paint, in the presets `wireframe`, `clean` and `none`, in every look and in both SVG outputs. An element's `in`,
 `RenderOptions.State`, `RenderedSvg.States` and `stm render --state` are built. Of [Animation](#animation), the targets, the actions `show`, `hide`, `highlight`,
 `focus`, `callout`, `badge`, `mark`, `clear` and `state`, the presets `build`, `point` and `tour`, and the time a
-step takes to read are built, in both outputs. `walk`, `type` and `press` are not. A part of this design that is not
+step takes to read are built, in both outputs, and so are `walk`, `type` and `press`. Of [Data](#data), `data` as
+lists of rows, `each`, `if` and `$field` are built. A set that is a mapping, `$set.field`, a set given as a number of
+rows, `value: auto`, `fill` and the sets a host gives are not. A part of this design that is not
 built yet is a problem with the code `NotBuilt`, so a source never draws without it. Of what decision 26 added, the familiar
 CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids. The
 [approximated properties](#approximated-properties) are built too, with `transform`'s `translate()` and a shadow's
-spread. `code` and runs of text are not built, and the code still refuses them with the problems it gave before. The
+spread. Runs of text inside a line and `code` are built too. The
 warnings and limits of [Problems](#problems) are built. `stm render` reads a file named `.mockup`. `Mermaid.Write`
 writes a mockup back in [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints.
 `stm mockup --reference` and `stm mockup --check` of [What an agent is given](#what-an-agent-is-given) are built, and
@@ -989,7 +991,13 @@ data:
 
 - A `$field` outside a repeat, or one the row lacks, is a problem that lists the fields. A `$set.field` whose set is
   not a mapping, or lacks the field, is a problem that lists them too.
+- A field's name is letters, digits and `_`, and starts with a letter or `_`. A row's field of another name is a
+  problem, because no `$` could read it.
 - A repeat inside a repeat reads the inner row first and then the outer one.
+- A row's value is put in as written, and a `$` in it is not read again, so a price of `$40` in the data draws `$40`.
+- An attribute whose value holds a `$`, such as `checked: $done` or `colspan: $span`, is checked for each row as a
+  written value is, and a value a row makes wrong is a problem at the attribute.
+- The drawn copies are checked as the tree is, so an `if` that leaves a details without its summary is a problem.
 - A value is never formatted. A number that should read `1,204` or `42%` is written that way in the data. Formatting
   is left out until InauguralSwim's subset lowers it.
 - `class: $status` gives each row a class from its data, which the stylesheet then styles, as `.warn` in the example.
