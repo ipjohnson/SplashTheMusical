@@ -7,8 +7,8 @@
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
     <!-- The attributes of InauguralSwim's escape hatches, a source file that compiles into src/SplashTheMusical as internal
          classes. A development dependency, which the core's package does not depend on. -->
-    <PackageVersion Include="InauguralSwim.Portable" Version="0.4.0-alpha" />
-    <PackageVersion Include="InauguralSwim.Annotations" Version="0.4.0-alpha" />
+    <PackageVersion Include="InauguralSwim.Portable" Version="0.5.0-alpha" />
+    <PackageVersion Include="InauguralSwim.Annotations" Version="0.5.0-alpha" />
     <!-- The container of the tests and the sample -->
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
     <!-- Mermaider's layout engine: the package src/SplashTheMusical.Layout.Sugiyama adapts, which mise run baseline also

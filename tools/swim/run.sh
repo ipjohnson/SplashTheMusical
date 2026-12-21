@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Transpiles DeathRattleDazzle with InauguralSwim and holds its TypeScript, Dart and Java to .NET's coordinates.
 #
-# It runs tools/swim/check.sh, which fetches and builds swim and fails when swim check prints a problem of
+# It runs tools/swim/check.sh, which installs swim and fails when swim check prints a problem of
 # tools/swim/death-rattle-dazzle.swim.json. That file's units are the engine's folder and its probe's,
 # tests/SplashTheMusical.Tests/Transpile/DeathRattleDazzle. It then writes the three targets with swim build,
 # type-checks the TypeScript with tsc, which npm installs at the version of the package's package.json, under the
@@ -15,7 +15,7 @@
 # The way it builds, type-checks, runs and compares the targets follows tests/rrk/run.sh of InauguralSwim, which
 # THIRD-PARTY-NOTICES.md lists.
 #
-#   tools/swim/run.sh                         InauguralSwim at the pin of tools/swim/commit.txt
+#   tools/swim/run.sh                         the InauguralSwim.Tool of .config/dotnet-tools.json
 #   SWIM_ROOT=<folder> tools/swim/run.sh      the checkout of InauguralSwim in that folder, as it is
 set -euo pipefail
 
@@ -31,17 +31,13 @@ case "${STM_REQUIRE_TARGETS:-}" in
 	*) require=false ;;
 esac
 
-# check.sh empties the run's folder, fetches and builds swim, and runs swim check.
+# check.sh empties the run's folder, installs swim, and runs swim check.
 bash "$here/check.sh" DeathRattleDazzle
-if [[ -n "${SWIM_ROOT:-}" ]]; then
-	root="$(cd "$SWIM_ROOT" && pwd)"
-else
-	root="$repo/.artifacts/inauguralswim"
-fi
-cli="$root/src/InauguralSwim.Cli"
+source "$here/swim.sh"
+swim_setup "$run/setup.txt" > /dev/null
 
 echo "swim build"
-if ! (cd "$root" && dotnet run --no-build --project "$cli" -c Release -- build --config "$config") > "$run/build-files.txt" 2> "$run/refused.txt"; then
+if ! swim build --config "$config" > "$run/build-files.txt" 2> "$run/refused.txt"; then
 	sed -e "s|$repo/||g" "$run/refused.txt" >&2
 	echo "swim build failed. Its problems are above." >&2
 	exit 1

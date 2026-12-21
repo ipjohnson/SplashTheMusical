@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "isRoot": true,
+  "tools": {
+    "inauguralswim.tool": {
+      "version": "0.5.0-alpha",
+      "commands": ["swim"],
+      "rollForward": false
+    }
+  }
+}
