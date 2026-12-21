@@ -3375,8 +3375,10 @@ internal sealed partial class AnimationReader
 
 			var begin = begins[i];
 			var end = Add(begin, Min(Scale(StateFade, _pace), durations[i]));
-			foreach (var (fading, from) in (ReadOnlySpan<(int, double)>)[(state, 1), (next, 0)])
+			for (var pass = 0; pass < 2; pass++)
 			{
+				var fading = pass == 0 ? state : next;
+				var from = pass == 0 ? 1.0 : 0.0;
 				var frame = _screenStates[fading].Frame.Element;
 				var builder = frames[fading] ??= new TrackBuilder(frame.Id, AnimationProperty.Opacity, steps[i].Node, [frame]);
 				builder.Key(begin, MermaidValue.FromNumber(from), null);

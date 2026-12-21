@@ -38,11 +38,11 @@ internal sealed class MockupModule : DiagramModule<MockupDocument, MockupLayout>
 
 	/// <remarks>The layers draw each state the animation shows, and the still only the state it ends in.</remarks>
 	internal override bool LayersDrawMore(MermaidDocument document, DiagramAnimation animation) =>
-		document is MockupDocument { States.Count: > 1 } mockup && ScreenStateLowering.Shown(animation, MockupAnimation.Scope(mockup)).Shown.Count > 1;
+		document is MockupDocument { States: { Count: > 1 } } mockup && ScreenStateLowering.Shown(animation, MockupAnimation.Scope(mockup)).Shown.Count > 1;
 
 	/// <remarks>Each box of a state takes the opacity of its state's frame, which a step's state fades.</remarks>
 	internal override DiagramAnimation LowerPlayed(MermaidDocument document, DiagramAnimation lowered, AnimationStates? states) =>
-		document is MockupDocument { States.Count: > 1 } mockup ? ScreenStateLowering.Lower(lowered, MockupAnimation.Scope(mockup), states?.Overlays) : lowered;
+		document is MockupDocument { States: { Count: > 1 } } mockup ? ScreenStateLowering.Lower(lowered, MockupAnimation.Scope(mockup), states?.Overlays) : lowered;
 
 	public override bool Detect(ReadOnlySpan<char> text) =>
 		text.StartsWith(MockupDocument.Type, StringComparison.Ordinal)
