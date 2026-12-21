@@ -14,7 +14,8 @@ public static class FontTableWriter
 {
 	/// <summary>
 	/// The families the default measurer ships. Liberation Sans is the font tools/oracle bundles. Its widths match Arial's,
-	/// and Arial is in mermaid's default font list. The first family is the generic sans-serif one.
+	/// and Arial is in mermaid's default font list. The first family is the generic sans-serif one. Liberation Mono, of the
+	/// same release, measures the generic monospace family.
 	/// </summary>
 	public static readonly IReadOnlyList<FontFamily> Families =
 	[
@@ -26,6 +27,16 @@ public static class FontTableWriter
 				"tools/oracle/fonts/LiberationSans-Bold.ttf",
 				"tools/oracle/fonts/LiberationSans-Italic.ttf",
 				"tools/oracle/fonts/LiberationSans-BoldItalic.ttf",
+			]
+		),
+		new(
+			"Liberation Mono",
+			["Cousine", "monospace"],
+			[
+				"tools/oracle/fonts/LiberationMono-Regular.ttf",
+				"tools/oracle/fonts/LiberationMono-Bold.ttf",
+				"tools/oracle/fonts/LiberationMono-Italic.ttf",
+				"tools/oracle/fonts/LiberationMono-BoldItalic.ttf",
 			]
 		),
 	];
