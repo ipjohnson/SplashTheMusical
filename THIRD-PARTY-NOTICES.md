@@ -62,8 +62,10 @@ The cases are copied unchanged except for line ends, trailing spaces and indenta
 Font License 1.1, whose full text is in `tools/oracle/fonts/LICENSE`. The advance widths and kerning in
 `src/SplashTheMusical/Text/Generated/FontTables.g.cs` are generated from them. The documentation site serves the four
 Liberation Sans faces with that license file, for its playground page. The `stm` command embeds the regular and bold
-Liberation Sans faces unchanged, to draw the text of the PNGs it writes. The command is not a package, so no package
-STM publishes carries the fonts.
+Liberation Sans faces unchanged, to draw the text of the PNGs it writes. The tests of the Flutter viewer
+`viewers/flutter` read the four Liberation Sans faces, and `viewers/flutter/tool/prepare-example.sh` copies them with
+that license file into its example app, which commits neither. The command is not a package, and the viewer package
+holds no font, so no package STM publishes carries the fonts.
 
 ```
 Digitized data copyright (c) 2010 Google Corporation

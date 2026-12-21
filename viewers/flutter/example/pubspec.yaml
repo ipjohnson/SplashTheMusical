@@ -1,0 +1,39 @@
+name: splash_the_musical_viewer_example
+description: Draws corpus cases of every diagram type STM draws, a diagram with icons and an animated diagram's still with StmDiagram.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  splash_the_musical:
+    path: ../../../.artifacts/transpiled/pub
+  splash_the_musical_viewer:
+    path: ../
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  # assets/generated and fonts are copied by ../tool/prepare-example.sh and not committed.
+  assets:
+    - assets/icons/
+    - assets/samples/
+    - assets/generated/
+    - assets/generated/cases/
+  fonts:
+    - family: Liberation Sans
+      fonts:
+        - asset: fonts/LiberationSans-Regular.ttf
+        - asset: fonts/LiberationSans-Bold.ttf
+          weight: 700
+        - asset: fonts/LiberationSans-Italic.ttf
+          style: italic
+        - asset: fonts/LiberationSans-BoldItalic.ttf
+          weight: 700
+          style: italic

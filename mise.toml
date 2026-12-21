@@ -586,6 +586,14 @@ description = "Install the packages of mise run transpiled as they would be publ
 depends = ["transpiled"]
 run = "bash tools/packages/transpiled-svg.sh"
 
+[tasks.flutter-viewer]
+description = "Check the Flutter viewer viewers/flutter and its example over the pub package of mise run transpiled: dart format, flutter analyze and the tests. Needs the Flutter SDK on PATH. The golden tests run on Linux only"
+run = "bash viewers/flutter/tool/check.sh"
+
+[tasks.flutter-viewer-goldens]
+description = "Rewrite the goldens of viewers/flutter/test/goldens in a Linux x64 Docker container with the Flutter of CI's flutter-viewer job. Needs Docker and the pub package of mise run transpiled"
+run = "bash viewers/flutter/tool/goldens.sh"
+
 [tasks.cli-compare]
 description = "Run .NET's stm and the npm stm of mise run transpiled on corpus cases and the checks of the command line, compare stdout, stderr, exit codes and files byte for byte and the PNGs by L4's similarity, and fail on a difference that tools/packages/cli-compare-differences.txt does not list. Writes .artifacts/cli-compare/report.md and the side-by-side sheets"
 usage = '''

@@ -8,6 +8,7 @@
 library;
 
 import 'core.dart';
+import 'layout.dart' show IElkLayoutEngine;
 import 'src/runtime/cancellation_token.dart';
 import 'src/runtime/string_chars.dart';
 
@@ -27,6 +28,23 @@ export 'viewer.dart'
 		ViewerPoint,
 		ViewerRect,
 		ViewerSize;
+
+/// A Mermaid of the parts given, for the functions below that take one. Each part left out is the one
+/// Mermaid.default_ has. modules are diagram types beside the core's, such as Mockup.module.
+Mermaid createMermaid({
+	MermaidOptions? options,
+	List<IDiagramModule>? modules,
+	ITextMeasurer? textMeasurer,
+	IIconProvider? icons,
+	List<ILayoutEngine>? layoutEngines,
+	IThemeProvider? themes,
+	IMermaidStyleCache? styleCache,
+	MermaidBufferPool? bufferPool,
+	List<IDiagramLook>? looks,
+	IElkLayoutEngine? elkEngine,
+}) {
+	return Mermaid(options, modules, textMeasurer, icons, layoutEngines, themes, styleCache, bufferPool, looks, elkEngine);
+}
 
 /// The SVG of a diagram. A source that does not parse throws MermaidParseException.
 String renderSvg(String source, {RenderOptions? options, Mermaid? mermaid}) {
