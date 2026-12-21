@@ -9,9 +9,10 @@ npx splash-the-musical-cli@alpha render diagram.mmd -o diagram.png --font Libera
 ```
 
 It runs the command of .NET's `stm`, which InauguralSwim transpiles from C# into `splash-the-musical/commands`, so
-`render`, `parse`, `format`, `version` and `help` take the same options and give the same output, messages and exit
-codes. This package is the host that gives that command node's files, standard input and output, and PNGs. The library
-it draws with is the npm package `splash-the-musical`.
+`render` with `--animated` and `--bundle`, `parse`, `format`, `animate`, `mockup`, `version` and `help` take the same
+options and give the same output, messages, exit codes and files. This package is the host that gives that command
+node's files and folders, standard input and output, and PNGs. The library it draws with is the npm package
+`splash-the-musical`.
 
 ## PNG
 
@@ -19,11 +20,6 @@ it draws with is the npm package `splash-the-musical`.
 `--scale` pixels per unit, 2 by default, on white. STM measures text in Liberation Sans, and .NET's `stm` draws its PNG
 in it. This package carries no font, so it stays MIT. `--font` gives the font files to draw in, once per face, and
 without it the text is drawn in the system's fonts, so its width can differ from the width STM measured.
-
-## What it does not do yet
-
-`render --animated`, `render --bundle`, `animate` and `mockup`, which .NET's `stm` has. `stm help` lists them, and this
-`stm` exits with 1 on them.
 
 ## Icons
 
