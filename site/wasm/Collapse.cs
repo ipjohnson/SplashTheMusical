@@ -34,6 +34,27 @@ public static partial class Playground
 
 			// The derived variant draws the whole graph, and the page derives each state from it.
 			var drawn = variant == "derived" ? new SubgraphTree(document, []) : tree;
+
+			// Spike knobs after a tilde, such as areas-bundled~w300 for a search window of 300.
+			GridRouter.Window = 0;
+			GridRouter.BundleEstimate = 1;
+			if (variant.IndexOf('~') is var tilde and >= 0)
+			{
+				foreach (var knob in variant[(tilde + 1)..].Split(',', StringSplitOptions.RemoveEmptyEntries))
+				{
+					var value = double.Parse(knob[1..], CultureInfo.InvariantCulture);
+					if (knob[0] == 'w')
+					{
+						GridRouter.Window = value;
+					}
+					else if (knob[0] == 'e')
+					{
+						GridRouter.BundleEstimate = value;
+					}
+				}
+
+				variant = variant[..tilde];
+			}
 			var rewritten = drawn.Rewrite();
 			var svg = variant switch
 			{
@@ -49,7 +70,17 @@ public static partial class Playground
 				_ => throw new ArgumentException($"No variant {variant}."),
 			};
 			var milliseconds = watch.Elapsed.TotalMilliseconds.ToString("0.0", CultureInfo.InvariantCulture);
-			return ["ok", milliseconds, svg, tree.Index()];
+			var timing = new StringBuilder("{");
+			if (variant.StartsWith("areas", StringComparison.Ordinal) && AreaStates.TryGetValue($"{PortsOf(variant)}\n{source}", out var areas))
+			{
+				foreach (var (name, value) in areas.Timing)
+				{
+					timing.Append(CultureInfo.InvariantCulture, $"\"{name}\":{value:0.0},");
+				}
+			}
+
+			timing.Append(CultureInfo.InvariantCulture, $"\"total\":{milliseconds}}}");
+			return ["ok", milliseconds, svg, tree.Index(), timing.ToString()];
 		}
 		catch (MermaidParseException e)
 		{
@@ -65,6 +96,13 @@ public static partial class Playground
 
 	// What the areas variant keeps of each source's levels between clicks.
 	private static readonly Dictionary<string, AreasState> AreaStates = new(StringComparer.Ordinal);
+
+	private static AreaPorts PortsOf(string variant) => variant switch
+	{
+		"areas-bundled" => AreaPorts.Bundled,
+		"areas-lines" => AreaPorts.PerLine,
+		_ => AreaPorts.Rough,
+	};
 
 	private static Mermaid Areas(string source, AreaPorts ports)
 	{

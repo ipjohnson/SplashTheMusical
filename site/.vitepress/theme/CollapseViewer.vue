@@ -190,7 +190,7 @@ async function draw(set, anchor, reason) {
 	const drawn = performance.now()
 	metrics.value = drawingMetrics(next, after, content)
 	// STM's layout and render in the worker, the worker's round trip, and the click until the drawing is in the page.
-	Object.assign(metrics.value, { stm: result.render, worker: result.total, onScreen: drawn - clicked })
+	Object.assign(metrics.value, { stm: result.render, worker: result.total, onScreen: drawn - clicked, phases: result.timing })
 	globalThis.__collapseMetrics = metrics.value
 
 	// The shift that keeps the anchor where it was on screen, applied to the camera and to every start position.
@@ -308,6 +308,8 @@ function openOne(set, id, keep) {
 
 // The measuring script toggles a group by id, past the hit test.
 globalThis.__collapseToggle = id => toggle(id)
+// The measuring script picks a variant the switch does not list, such as one with knobs after a tilde.
+globalThis.__collapseVariant = value => (variant.value = value)
 
 function toggle(id) {
 	const entry = byId.value.get(id)

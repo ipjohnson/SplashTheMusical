@@ -7,6 +7,9 @@ namespace SplashTheMusical.Diagrams;
 internal sealed class AreasState
 {
 	public Dictionary<string, AreaLevel> Levels { get; } = new(StringComparer.Ordinal);
+
+	/// <summary>Spike: the last layout's phases in milliseconds and the router's work, for the prototype's timing.</summary>
+	public Dictionary<string, double> Timing { get; } = new(StringComparer.Ordinal);
 }
 
 /// <summary>One level: the members of one group, or the top of the diagram, as dread placed them and as pushed since.</summary>
@@ -72,19 +75,27 @@ internal sealed class AreasEngine(AreasState state, Func<Dictionary<string, int>
 
 	public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default)
 	{
+		var watch = System.Diagnostics.Stopwatch.StartNew();
+		state.Timing.Clear();
 		var run = new Run(graph, state, variant, spacing, ports);
 		run.Prepare();
 		run.Lay(Top);
 		var (width, height) = run.Extent(Top);
 		run.Place(Top, 0, 0);
+		state.Timing["lay"] = watch.Elapsed.TotalMilliseconds;
+		watch.Restart();
 		if (ports == AreaPorts.Rough)
 		{
 			run.Route();
 		}
 		else
 		{
+			GridRouter.Popped = 0;
 			run.RouteAll(ports == AreaPorts.Bundled);
+			state.Timing["popped"] = GridRouter.Popped;
 		}
+
+		state.Timing["route"] = watch.Elapsed.TotalMilliseconds;
 
 		graph.Width = width;
 		graph.Height = height;
@@ -857,59 +868,12 @@ internal sealed class AreasEngine(AreasState state, Func<Dictionary<string, int>
 				ys.UnionWith([f.Top - Lane, f.Top + Lane, f.Bottom - Lane, f.Bottom + Lane]);
 			}
 
-			var gx = new List<double>(xs);
-			var gy = new List<double>(ys);
-			var cols = gx.Count;
-			var rows = gy.Count;
-
-			// Per grid step, to the right from (i, j) and down from (i, j): the node it passes through, or -2 for none, and the frame borders it crosses.
-			var rightWall = new int[cols * rows];
-			var downWall = new int[cols * rows];
-			var rightCross = new int[cols * rows];
-			var downCross = new int[cols * rows];
-			for (var j = 0; j < rows; j++)
-			{
-				for (var i = 0; i < cols; i++)
-				{
-					var at = (j * cols) + i;
-					rightWall[at] = -2;
-					downWall[at] = -2;
-					if (i + 1 < cols)
-					{
-						rightWall[at] = Hit(boxes, Wall, gx[i], gy[j], gx[i + 1], gy[j]);
-						foreach (var f in frames)
-						{
-							if (gy[j] > f.Top && gy[j] < f.Bottom && ((gx[i] < f.Left && gx[i + 1] > f.Left) || (gx[i] < f.Right && gx[i + 1] > f.Right)))
-							{
-								rightCross[at]++;
-							}
-						}
-					}
-
-					if (j + 1 < rows)
-					{
-						downWall[at] = Hit(boxes, Wall, gx[i], gy[j], gx[i], gy[j + 1]);
-						foreach (var f in frames)
-						{
-							if (gx[i] > f.Left && gx[i] < f.Right && ((gy[j] < f.Top && gy[j + 1] > f.Top) || (gy[j] < f.Bottom && gy[j + 1] > f.Bottom)))
-							{
-								downCross[at]++;
-							}
-						}
-					}
-				}
-			}
-
-			// Which line uses each grid step: its bundle key, so a line of the same bundle may share it.
-			var rightUse = new Dictionary<int, string>();
-			var downUse = new Dictionary<int, string>();
-			var order = new List<int>();
+			var gridWatch = System.Diagnostics.Stopwatch.StartNew();
+			var router = new GridRouter(new List<double>(xs), new List<double>(ys), boxes, frames, Wall);
+			state.Timing["grid"] = router.Cells;
+			state.Timing["walls"] = gridWatch.Elapsed.TotalMilliseconds;
+			var bundles = new Dictionary<string, int>(StringComparer.Ordinal);
 			for (var e = 0; e < graph.Edges.Count; e++)
-			{
-				order.Add(e);
-			}
-
-			foreach (var e in order)
 			{
 				var edge = graph.Edges[e];
 				edge.Points.Clear();
@@ -919,6 +883,12 @@ internal sealed class AreasEngine(AreasState state, Func<Dictionary<string, int>
 				}
 
 				var bundleKey = $"{plan.A}>{plan.B}";
+				if (!bundles.TryGetValue(bundleKey, out var bundleId))
+				{
+					bundles[bundleKey] = bundleId = bundles.Count + 1;
+				}
+
+				var owner = bundle ? bundleId : 100000 + e;
 				List<LayoutPoint>? route = null;
 				var isDirect = plan.Line.StartsWith("edge:", StringComparison.Ordinal);
 				if (isDirect)
@@ -934,22 +904,8 @@ internal sealed class AreasEngine(AreasState state, Func<Dictionary<string, int>
 
 				var s = graph.Nodes[edge.Source];
 				var t = graph.Nodes[edge.Target];
-				if (route is null)
-				{
-					var si = gx.IndexOf(s.X);
-					var sj = gy.IndexOf(s.Y);
-					var ti = gx.IndexOf(t.X);
-					var tj = gy.IndexOf(t.Y);
-					route = si < 0 || sj < 0 || ti < 0 || tj < 0
-						? [new LayoutPoint(s.X, s.Y), new LayoutPoint(t.X, t.Y)]
-						: Grid(gx, gy, si, sj, ti, tj, edge.Source, edge.Target, rightWall, downWall, rightCross, downCross, rightUse, downUse, bundle ? bundleKey : null, Turn, Cross);
-				}
-
-				// Mark what this line uses.
-				for (var k = 0; k + 1 < route.Count; k++)
-				{
-					Mark(gx, gy, route[k], route[k + 1], rightUse, downUse, bundle ? bundleKey : $"{e}");
-				}
+				route ??= router.Route(s.X, s.Y, t.X, t.Y, edge.Source, edge.Target, owner, bundle, Turn, Cross);
+				router.Mark(route, owner);
 
 				var sourceBox = boxes[edge.Source];
 				var targetBox = boxes[edge.Target];
@@ -1065,6 +1021,9 @@ internal sealed class AreasEngine(AreasState state, Func<Dictionary<string, int>
 			}
 		}
 
+		/// <summary>Spike: the states the grid searches took off their queues in this layout.</summary>
+		public static long Popped { get; set; }
+
 		private static List<LayoutPoint> Grid(
 			List<double> gx, List<double> gy, int si, int sj, int ti, int tj, int source, int target,
 			int[] rightWall, int[] downWall, int[] rightCross, int[] downCross,
@@ -1088,6 +1047,7 @@ internal sealed class AreasEngine(AreasState state, Func<Dictionary<string, int>
 					continue;
 				}
 
+				Popped++;
 				var cell = current / 3;
 				var dir = current % 3;
 				var i = cell % cols;
@@ -1538,6 +1498,334 @@ internal sealed class AreasEngine(AreasState state, Func<Dictionary<string, int>
 			}
 
 			return ((points[best].X + points[best + 1].X) / 2, (points[best].Y + points[best + 1].Y) / 2);
+		}
+	}
+}
+
+/// <summary>
+/// Spike: an orthogonal router on a grid of lines beside every box. Steps through a node other than a line's ends are
+/// walls, a step across a frame's border costs extra, and a step another line already uses costs extra, or less for a
+/// line of the same bundle. It searches with A*, and keeps its buffers between lines.
+/// </summary>
+internal sealed class GridRouter
+{
+	private const double Eps = 0.5;
+	private const int None = -2;
+	private const int Many = -3;
+
+	private readonly List<double> _gx;
+	private readonly List<double> _gy;
+	private readonly Dictionary<long, int> _xIndex = [];
+	private readonly Dictionary<long, int> _yIndex = [];
+	private readonly int _cols;
+	private readonly int _rows;
+	private readonly int[] _rightWall;
+	private readonly int[] _downWall;
+	private readonly int[] _rightCross;
+	private readonly int[] _downCross;
+	private readonly int[] _rightUse;
+	private readonly int[] _downUse;
+	private readonly double[] _best;
+	private readonly int[] _back;
+	private readonly int[] _seen;
+	private readonly PriorityQueue<int, double> _queue = new();
+	private int _generation;
+
+	public GridRouter(List<double> gx, List<double> gy, List<(double Left, double Top, double Right, double Bottom)> boxes, List<(double Left, double Top, double Right, double Bottom)> frames, double wall)
+	{
+		_gx = gx;
+		_gy = gy;
+		_cols = gx.Count;
+		_rows = gy.Count;
+		for (var i = 0; i < _cols; i++)
+		{
+			_xIndex.TryAdd(Key(gx[i]), i);
+		}
+
+		for (var j = 0; j < _rows; j++)
+		{
+			_yIndex.TryAdd(Key(gy[j]), j);
+		}
+
+		var cells = _cols * _rows;
+		_rightWall = new int[cells];
+		_downWall = new int[cells];
+		_rightCross = new int[cells];
+		_downCross = new int[cells];
+		_rightUse = new int[cells];
+		_downUse = new int[cells];
+		_best = new double[cells * 3];
+		_back = new int[cells * 3];
+		_seen = new int[cells * 3];
+		Array.Fill(_rightWall, None);
+		Array.Fill(_downWall, None);
+
+		// Each box marks the steps that pass through it, found by searching the sorted lines, not by testing every step.
+		for (var k = 0; k < boxes.Count; k++)
+		{
+			var left = boxes[k].Left - wall;
+			var top = boxes[k].Top - wall;
+			var right = boxes[k].Right + wall;
+			var bottom = boxes[k].Bottom + wall;
+			var i0 = First(gx, left);
+			var i1 = Last(gx, right);
+			var j0 = First(gy, top);
+			var j1 = Last(gy, bottom);
+			for (var j = j0; j <= j1; j++)
+			{
+				for (var i = Math.Max(0, i0 - 1); i <= i1 && i + 1 < _cols; i++)
+				{
+					if (gx[i + 1] > left && gx[i] < right)
+					{
+						Wall(_rightWall, (j * _cols) + i, k);
+					}
+				}
+			}
+
+			for (var i = i0; i <= i1; i++)
+			{
+				for (var j = Math.Max(0, j0 - 1); j <= j1 && j + 1 < _rows; j++)
+				{
+					if (gy[j + 1] > top && gy[j] < bottom)
+					{
+						Wall(_downWall, (j * _cols) + i, k);
+					}
+				}
+			}
+		}
+
+		foreach (var (left, top, right, bottom) in frames)
+		{
+			var j0 = First(gy, top);
+			var j1 = Last(gy, bottom);
+			foreach (var x in (double[])[left, right])
+			{
+				var i = First(gx, x) - 1;
+				for (var j = j0; i >= 0 && i + 1 < _cols && j <= j1; j++)
+				{
+					_rightCross[(j * _cols) + i]++;
+				}
+			}
+
+			var i0 = First(gx, left);
+			var i1 = Last(gx, right);
+			foreach (var y in (double[])[top, bottom])
+			{
+				var j = First(gy, y) - 1;
+				for (var i = i0; j >= 0 && j + 1 < _rows && i <= i1; i++)
+				{
+					_downCross[(j * _cols) + i]++;
+				}
+			}
+		}
+	}
+
+	/// <summary>The states the searches took off their queues since it was last set to 0.</summary>
+	public static long Popped { get; set; }
+
+	/// <summary>Spike: the scale of the distance estimate for a bundled line. 0.3 never overestimates, and 1 searches less.</summary>
+	public static double BundleEstimate { get; set; } = 1.0;
+
+	public int Cells => _cols * _rows;
+
+	private static long Key(double value) => (long)Math.Round(value * 1000);
+
+	private static void Wall(int[] walls, int at, int k) => walls[at] = walls[at] == None ? k : Many;
+
+	/// <summary>The index of the first line after <paramref name="value"/>.</summary>
+	private static int First(List<double> lines, double value)
+	{
+		int low = 0, high = lines.Count;
+		while (low < high)
+		{
+			var mid = (low + high) / 2;
+			if (lines[mid] > value)
+			{
+				high = mid;
+			}
+			else
+			{
+				low = mid + 1;
+			}
+		}
+
+		return low;
+	}
+
+	/// <summary>The index of the last line before <paramref name="value"/>.</summary>
+	private static int Last(List<double> lines, double value)
+	{
+		int low = -1, high = lines.Count - 1;
+		while (low < high)
+		{
+			var mid = (low + high + 1) / 2;
+			if (lines[mid] < value)
+			{
+				low = mid;
+			}
+			else
+			{
+				high = mid - 1;
+			}
+		}
+
+		return low;
+	}
+
+	/// <summary>Spike: how far beyond the box of a line's two ends the search may go, or 0 for no limit.</summary>
+	public static double Window { get; set; }
+
+	public List<LayoutPoint> Route(double sx, double sy, double tx, double ty, int source, int target, int owner, bool bundle, double turn, double cross)
+	{
+		if (Window > 0)
+		{
+			var near = Search(sx, sy, tx, ty, source, target, owner, bundle, turn, cross, Window);
+			if (near is not null)
+			{
+				return near;
+			}
+		}
+
+		return Search(sx, sy, tx, ty, source, target, owner, bundle, turn, cross, 0) ?? [new LayoutPoint(sx, sy), new LayoutPoint(tx, ty)];
+	}
+
+	private List<LayoutPoint>? Search(double sx, double sy, double tx, double ty, int source, int target, int owner, bool bundle, double turn, double cross, double window)
+	{
+		var minX = window > 0 ? Math.Min(sx, tx) - window : double.MinValue;
+		var maxX = window > 0 ? Math.Max(sx, tx) + window : double.MaxValue;
+		var minY = window > 0 ? Math.Min(sy, ty) - window : double.MinValue;
+		var maxY = window > 0 ? Math.Max(sy, ty) + window : double.MaxValue;
+		if (!_xIndex.TryGetValue(Key(sx), out var si) || !_yIndex.TryGetValue(Key(sy), out var sj) || !_xIndex.TryGetValue(Key(tx), out var ti) || !_yIndex.TryGetValue(Key(ty), out var tj))
+		{
+			return [new LayoutPoint(sx, sy), new LayoutPoint(tx, ty)];
+		}
+
+		_generation++;
+		_queue.Clear();
+
+		// The estimate is the distance left, scaled down for a bundle, whose shared lanes cost 0.3 of their length.
+		var factor = bundle ? BundleEstimate : 1.0;
+		var goalX = _gx[ti];
+		var goalY = _gy[tj];
+		var first = ((sj * _cols) + si) * 3;
+		_best[first] = 0;
+		_back[first] = -1;
+		_seen[first] = _generation;
+		_queue.Enqueue(first, factor * (Math.Abs(_gx[si] - goalX) + Math.Abs(_gy[sj] - goalY)));
+		var found = -1;
+		while (_queue.TryDequeue(out var current, out var priority))
+		{
+			var cost = _best[current];
+			var cell = current / 3;
+			var dir = current % 3;
+			var i = cell % _cols;
+			var j = cell / _cols;
+			if (priority > cost + (factor * (Math.Abs(_gx[i] - goalX) + Math.Abs(_gy[j] - goalY))) + 1e-6)
+			{
+				continue;
+			}
+
+			Popped++;
+			if (i == ti && j == tj)
+			{
+				found = current;
+				break;
+			}
+
+			for (var d = 0; d < 4; d++)
+			{
+				var ni = i + (d == 0 ? 1 : d == 1 ? -1 : 0);
+				var nj = j + (d == 2 ? 1 : d == 3 ? -1 : 0);
+				if (ni < 0 || nj < 0 || ni >= _cols || nj >= _rows || _gx[ni] < minX || _gx[ni] > maxX || _gy[nj] < minY || _gy[nj] > maxY)
+				{
+					continue;
+				}
+
+				var horizontal = d < 2;
+				var slot = horizontal ? (j * _cols) + Math.Min(i, ni) : (Math.Min(j, nj) * _cols) + i;
+				var wall = horizontal ? _rightWall[slot] : _downWall[slot];
+				if (wall == Many || (wall >= 0 && wall != source && wall != target))
+				{
+					continue;
+				}
+
+				var length = horizontal ? Math.Abs(_gx[ni] - _gx[i]) : Math.Abs(_gy[nj] - _gy[j]);
+				var nd = horizontal ? 1 : 2;
+				var step = length + (dir != 0 && dir != nd ? turn : 0) + (cross * (horizontal ? _rightCross[slot] : _downCross[slot]));
+				var user = horizontal ? _rightUse[slot] : _downUse[slot];
+				if (user != 0)
+				{
+					step += bundle && user == owner ? -0.7 * length : length + 40;
+				}
+
+				var next = (((nj * _cols) + ni) * 3) + nd;
+				var total = cost + step;
+				if (_seen[next] != _generation || total < _best[next] - 1e-9)
+				{
+					_seen[next] = _generation;
+					_best[next] = total;
+					_back[next] = current;
+					_queue.Enqueue(next, total + (factor * (Math.Abs(_gx[ni] - goalX) + Math.Abs(_gy[nj] - goalY))));
+				}
+			}
+		}
+
+		if (found < 0)
+		{
+			return null;
+		}
+
+		var path = new List<LayoutPoint>();
+		for (var at = found; at >= 0; at = _back[at])
+		{
+			var c = at / 3;
+			path.Add(new LayoutPoint(_gx[c % _cols], _gy[c / _cols]));
+		}
+
+		path.Reverse();
+		var result = new List<LayoutPoint>();
+		foreach (var p in path)
+		{
+			if (result.Count >= 2)
+			{
+				var a = result[^2];
+				var b = result[^1];
+				if ((Math.Abs(a.X - b.X) < Eps && Math.Abs(b.X - p.X) < Eps) || (Math.Abs(a.Y - b.Y) < Eps && Math.Abs(b.Y - p.Y) < Eps))
+				{
+					result[^1] = p;
+					continue;
+				}
+			}
+
+			result.Add(p);
+		}
+
+		return result;
+	}
+
+	/// <summary>Marks the grid steps a route runs along as used by <paramref name="owner"/>.</summary>
+	public void Mark(List<LayoutPoint> route, int owner)
+	{
+		for (var k = 0; k + 1 < route.Count; k++)
+		{
+			var a = route[k];
+			var b = route[k + 1];
+			if (Math.Abs(a.Y - b.Y) < Eps && _yIndex.TryGetValue(Key(a.Y), out var j) && _xIndex.TryGetValue(Key(Math.Min(a.X, b.X)), out var i0) && _xIndex.TryGetValue(Key(Math.Max(a.X, b.X)), out var i1))
+			{
+				for (var i = i0; i < i1; i++)
+				{
+					var at = (j * _cols) + i;
+					_rightUse[at] = _rightUse[at] == 0 ? owner : _rightUse[at];
+				}
+			}
+			else if (Math.Abs(a.X - b.X) < Eps && _xIndex.TryGetValue(Key(a.X), out var x) && _yIndex.TryGetValue(Key(Math.Min(a.Y, b.Y)), out var j0) && _yIndex.TryGetValue(Key(Math.Max(a.Y, b.Y)), out var j1))
+			{
+				for (var jj = j0; jj < j1; jj++)
+				{
+					var at = (jj * _cols) + x;
+					_downUse[at] = _downUse[at] == 0 ? owner : _downUse[at];
+				}
+			}
 		}
 	}
 }
