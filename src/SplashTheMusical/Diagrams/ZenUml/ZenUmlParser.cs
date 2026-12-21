@@ -974,7 +974,16 @@ internal ref struct ZenUmlParser
 		{
 			(from, fromEmoji) = TakeEndpoint(length);
 			var arrow = Take().Kind;
-			(to, toEmoji) = Endpoint(0) is > 0 and var second ? TakeEndpoint(second) : (null, null);
+			if (Endpoint(0) is > 0 and var second)
+			{
+				(to, toEmoji) = TakeEndpoint(second);
+			}
+			else
+			{
+				to = null;
+				toEmoji = null;
+			}
+
 			if (arrow == Kind.Minus || to is null || Peek != Kind.Colon)
 			{
 				return new ZenUmlAsyncMessage { Comment = comment, From = from, FromEmoji = fromEmoji, To = to, ToEmoji = toEmoji, Reply = reply };

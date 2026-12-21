@@ -714,11 +714,11 @@ internal struct UsecaseModelBuilder : IDisposable
 				_ => "LR",
 			},
 		};
-		var symbols = _symbols.AsSpan();
-		var ids = new string[symbols.Length];
-		var classes = new List<string>?[symbols.Length];
-		var styles = new List<string>?[symbols.Length];
-		for (var id = 0; id < symbols.Length; id++)
+		var symbolCount = _symbols.Count;
+		var ids = new string[symbolCount];
+		var classes = new List<string>?[symbolCount];
+		var styles = new List<string>?[symbolCount];
+		for (var id = 0; id < symbolCount; id++)
 		{
 			ids[id] = _ids[id].ToString();
 		}
@@ -736,7 +736,7 @@ internal struct UsecaseModelBuilder : IDisposable
 			}
 		}
 
-		var members = new List<string>?[symbols.Length];
+		var members = new List<string>?[symbolCount];
 		foreach (var declaration in _declarations.AsSpan())
 		{
 			switch (declaration.Kind)
@@ -795,15 +795,15 @@ internal struct UsecaseModelBuilder : IDisposable
 		}
 
 		var order = new List<int>();
-		for (var id = 0; id < symbols.Length; id++)
+		for (var id = 0; id < symbolCount; id++)
 		{
 			order.Add(id);
 		}
 
-		var firsts = new int[symbols.Length];
-		for (var id = 0; id < symbols.Length; id++)
+		var firsts = new int[symbolCount];
+		for (var id = 0; id < symbolCount; id++)
 		{
-			firsts[id] = symbols[id].First;
+			firsts[id] = _symbols[id].First;
 		}
 
 		order.Sort((a, b) =>
@@ -813,7 +813,7 @@ internal struct UsecaseModelBuilder : IDisposable
 		});
 		foreach (var id in order)
 		{
-			var symbol = symbols[id];
+			var symbol = _symbols[id];
 			var label = new UsecaseText(symbol.LabelText, symbol.LabelMarkdown);
 			var parent = symbol.Parent >= 0 ? ids[symbol.Parent] : null;
 			switch (symbol.Kind)
@@ -849,7 +849,7 @@ internal struct UsecaseModelBuilder : IDisposable
 
 		foreach (var id in order)
 		{
-			if (symbols[id].Kind == SymbolKind.Json)
+			if (_symbols[id].Kind == SymbolKind.Json)
 			{
 				var json = JsonDraftOf(id);
 				db.JsonNodes.Add(new UsecaseDbJson(ids[id], UsecaseJson.Rows(json.Statement.Json), Classes(id), Styles(id)));

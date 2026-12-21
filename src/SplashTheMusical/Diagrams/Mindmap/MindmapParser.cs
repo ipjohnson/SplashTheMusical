@@ -288,17 +288,17 @@ internal ref struct MindmapParser
 	/// <summary>The nodes as a tree, each list of children made at its final size, or <c>null</c> when there are none.</summary>
 	private readonly MindmapNode? Tree()
 	{
-		var nodes = _nodes.AsSpan();
-		if (nodes.IsEmpty)
+		if (_nodes.Count == 0)
 		{
 			return null;
 		}
 
-		var made = new PooledList<MindmapNode>(nodes.Length);
+		var made = new PooledList<MindmapNode>(_nodes.Count);
 		try
 		{
-			foreach (ref readonly var pending in nodes)
+			for (var i = 0; i < _nodes.Count; i++)
 			{
+				ref readonly var pending = ref _nodes[i];
 				var node = new MindmapNode(pending.Label, pending.Shape, pending.Id)
 				{
 					Level = pending.Level,

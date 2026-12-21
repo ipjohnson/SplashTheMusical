@@ -2807,7 +2807,8 @@ internal sealed partial class AnimationReader
 			else
 			{
 				var link = target.Elements[0];
-				(from, to) = (link.From is { } f ? _scope.Find(f) : null, link.To is { } t ? _scope.Find(t) : null);
+				from = link.From is { } f ? _scope.Find(f) : null;
+				to = link.To is { } t ? _scope.Find(t) : null;
 				if (target.Reply)
 				{
 					(from, to) = (to, from);

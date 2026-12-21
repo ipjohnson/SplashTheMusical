@@ -587,7 +587,11 @@ internal ref struct ArchitectureParser
 			foreach (var alignment in _alignments.AsSpan())
 			{
 				var direction = alignment.Direction == ArchitectureAlignmentDirection.Row ? "row" : "column";
-				seen.AsSpan().Clear();
+				for (var flag = 0; flag < seen.Count; flag++)
+				{
+					seen[flag] = false;
+				}
+
 				foreach (var member in alignment.Members)
 				{
 					var index = IndexOf(member);
