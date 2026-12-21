@@ -26,6 +26,7 @@ const variants = [
 	['areas', '6. Areas: each group laid out alone, rough lines'],
 	['areas-bundled', '6a. Areas, lines bundled per pair of groups'],
 	['areas-lines', '6b. Areas, one line per pair of items'],
+	['areas-trunks', '6c. Areas, lines trunked into each target'],
 	['dread:tight', '2a. Dread, tight alignment only'],
 	['dread:latest,declared', '2b. Dread, cycle fix only'],
 	['dread:nosink', '2c. Dread, no end-node move only'],

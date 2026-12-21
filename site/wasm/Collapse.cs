@@ -66,6 +66,7 @@ public static partial class Playground
 				"areas" => Areas(source, AreaPorts.Rough).RenderSvg(rewritten, Options(svgId, "dread", CompactSpacing, straight: true)),
 				"areas-bundled" => Areas(source, AreaPorts.Bundled).RenderSvg(rewritten, Options(svgId, "dread", CompactSpacing, straight: true)),
 				"areas-lines" => Areas(source, AreaPorts.PerLine).RenderSvg(rewritten, Options(svgId, "dread", CompactSpacing, straight: true)),
+				"areas-trunks" => Areas(source, AreaPorts.Trunks).RenderSvg(rewritten, Options(svgId, "dread", CompactSpacing, straight: true)),
 				_ when variant.StartsWith("dread:", StringComparison.Ordinal) => Flags(rewritten, variant, out var spacing).RenderSvg(rewritten, Options(svgId, "dread", spacing)),
 				_ => throw new ArgumentException($"No variant {variant}."),
 			};
@@ -101,6 +102,7 @@ public static partial class Playground
 	{
 		"areas-bundled" => AreaPorts.Bundled,
 		"areas-lines" => AreaPorts.PerLine,
+		"areas-trunks" => AreaPorts.Trunks,
 		_ => AreaPorts.Rough,
 	};
 

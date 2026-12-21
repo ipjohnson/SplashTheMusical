@@ -38,6 +38,9 @@ internal enum AreaPorts
 
 	/// <summary>One port and one line per pair of items one level inside the two areas, and dread's leg inside.</summary>
 	PerLine,
+
+	/// <summary>Lines into the same area or node, at the level that holds both ends, share one trunk as they near it.</summary>
+	Trunks,
 }
 
 internal sealed class AreaItem
@@ -91,7 +94,7 @@ internal sealed class AreasEngine(AreasState state, Func<Dictionary<string, int>
 		else
 		{
 			GridRouter.Popped = 0;
-			run.RouteAll(ports == AreaPorts.Bundled);
+			run.RouteAll(ports is AreaPorts.Bundled or AreaPorts.Trunks, ports == AreaPorts.Trunks);
 			state.Timing["popped"] = GridRouter.Popped;
 		}
 
@@ -836,7 +839,7 @@ internal sealed class AreasEngine(AreasState state, Func<Dictionary<string, int>
 		/// pair of areas when <paramref name="bundle"/> is set, costs less. An edge between two items of one level whose
 		/// dread route still holds keeps it.
 		/// </summary>
-		public void RouteAll(bool bundle)
+		public void RouteAll(bool bundle, bool byTarget = false)
 		{
 			const double Lane = 12;
 			const double Wall = 6;
@@ -882,7 +885,7 @@ internal sealed class AreasEngine(AreasState state, Func<Dictionary<string, int>
 					continue;
 				}
 
-				var bundleKey = $"{plan.A}>{plan.B}";
+				var bundleKey = byTarget ? $"to:{plan.B}" : $"{plan.A}>{plan.B}";
 				if (!bundles.TryGetValue(bundleKey, out var bundleId))
 				{
 					bundles[bundleKey] = bundleId = bundles.Count + 1;
@@ -904,6 +907,26 @@ internal sealed class AreasEngine(AreasState state, Func<Dictionary<string, int>
 
 				var s = graph.Nodes[edge.Source];
 				var t = graph.Nodes[edge.Target];
+				if (route is null && byTarget)
+				{
+					// Every line into the same target meets at one point outside the side it comes from, and one line goes in.
+					var into = _groupIndex.ContainsKey(plan.B) && _members[plan.B].Count > 0 ? Frame(plan.B) : boxes[_nodeIndex[plan.B]];
+					var (mx, my, side) = s.X < into.Left ? (into.Left - Lane, router.NearestY(Centre(into).Y, into.Top, into.Bottom), "l")
+						: s.X > into.Right ? (into.Right + Lane, router.NearestY(Centre(into).Y, into.Top, into.Bottom), "r")
+						: s.Y < into.Top ? (router.NearestX(Centre(into).X, into.Left, into.Right), into.Top - Lane, "t")
+						: (router.NearestX(Centre(into).X, into.Left, into.Right), into.Bottom + Lane, "b");
+					var mergeKey = $"to:{plan.B}:{side}";
+					if (!bundles.TryGetValue(mergeKey, out var mergeId))
+					{
+						bundles[mergeKey] = mergeId = bundles.Count + 1;
+					}
+
+					var toMerge = router.Route(s.X, s.Y, mx, my, edge.Source, -1, mergeId, true, Turn, Cross);
+					var fromMerge = router.Route(mx, my, t.X, t.Y, -1, edge.Target, mergeId, true, Turn, Cross);
+					route = [.. toMerge, .. fromMerge.GetRange(1, fromMerge.Count - 1)];
+					owner = mergeId;
+				}
+
 				route ??= router.Route(s.X, s.Y, t.X, t.Y, edge.Source, edge.Target, owner, bundle, Turn, Cross);
 				router.Mark(route, owner);
 
@@ -1627,6 +1650,28 @@ internal sealed class GridRouter
 	public static double BundleEstimate { get; set; } = 1.0;
 
 	public int Cells => _cols * _rows;
+
+	/// <summary>The grid line across nearest <paramref name="y"/> that lies between <paramref name="low"/> and <paramref name="high"/>.</summary>
+	public double NearestY(double y, double low, double high) => Nearest(_gy, y, low, high);
+
+	/// <summary>The grid line along nearest <paramref name="x"/> that lies between <paramref name="low"/> and <paramref name="high"/>.</summary>
+	public double NearestX(double x, double low, double high) => Nearest(_gx, x, low, high);
+
+	private static double Nearest(List<double> lines, double value, double low, double high)
+	{
+		var best = value;
+		var distance = double.MaxValue;
+		foreach (var line in lines)
+		{
+			if (line > low && line < high && Math.Abs(line - value) < distance)
+			{
+				distance = Math.Abs(line - value);
+				best = line;
+			}
+		}
+
+		return best;
+	}
 
 	private static long Key(double value) => (long)Math.Round(value * 1000);
 
