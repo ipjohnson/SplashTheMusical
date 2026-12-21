@@ -19,11 +19,21 @@ public sealed partial class Mermaid
 
 		var diagnostics = options.Diagnostics;
 		options = options with { Data = null };
-		if (ModuleFor(document) is not DiagramModuleBase module)
-		{
-			return document;
-		}
+		return ModuleFor(document) is DiagramModuleBase module ? WithData(document, data, module, diagnostics, limits, checkpoint) : document;
+	}
 
+	/// <remarks>
+	/// Apart from <see cref="WithData(MermaidDocument, ref RenderOptions?, ResourceLimits, Checkpoint)"/>, because the
+	/// report's lambda captures <paramref name="diagnostics"/>, and a render without sets allocates nothing for it.
+	/// </remarks>
+	private static MermaidDocument WithData(
+		MermaidDocument document,
+		IReadOnlyDictionary<string, string> data,
+		DiagramModuleBase module,
+		ICollection<MermaidDiagnostic>? diagnostics,
+		ResourceLimits limits,
+		Checkpoint checkpoint)
+	{
 		var drawn = module.WithData(document, data, limits, checkpoint, diagnostic => diagnostics?.Add(diagnostic));
 		if (!ReferenceEquals(drawn, document) && drawn.FrontMatterAnimation is { } block)
 		{
