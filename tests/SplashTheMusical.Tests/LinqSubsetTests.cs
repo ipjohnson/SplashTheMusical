@@ -1,14 +1,16 @@
 namespace SplashTheMusical.Tests;
 
 /// <summary>
-/// InauguralSwim refuses LINQ, and it transpiles the layout project, the core and Sugiyama. Each of the three removes
-/// the implicit <c>System.Linq</c> using, and no source of theirs names the namespace, so a call of an extension of
-/// <c>Enumerable</c> does not compile in them. The raster package keeps the same rule, as the core does.
+/// InauguralSwim refuses LINQ, and it transpiles the layout project, the core, Sugiyama and the stm command of
+/// SplashTheMusical.Commands. Each of the four removes the implicit <c>System.Linq</c> using, and no source of theirs
+/// names the namespace, so a call of an extension of <c>Enumerable</c> does not compile in them. The raster package
+/// keeps the same rule, as the core does.
 /// </summary>
 public class LinqSubsetTests
 {
 	public static IEnumerable<string> Projects() =>
-		["SplashTheMusical.Layout", "SplashTheMusical", "SplashTheMusical.Layout.Sugiyama", "SplashTheMusical.Raster"];
+		["SplashTheMusical.Layout", "SplashTheMusical", "SplashTheMusical.Layout.Sugiyama", "SplashTheMusical.Raster",
+			"SplashTheMusical.Commands"];
 
 	[VerifyTest]
 	[RowSource(nameof(Projects))]

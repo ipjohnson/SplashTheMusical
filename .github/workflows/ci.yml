@@ -948,7 +948,9 @@ jobs:
 
   # mise run transpiled-svg: installs the packages of transpiled-packages as they would be published, renders the app
   # probe through each package's renderSvg in the stylesheet output and the attribute output, and fails on any SVG that
-  # differs from .NET's.
+  # differs from .NET's. Then mise run cli-compare --no-png runs .NET's stm and the npm stm on corpus cases and the
+  # checks of the command line, and fails on a stdout, stderr, exit code or file that differs and that
+  # tools/packages/cli-compare-differences.txt does not list.
   transpiled-svg:
     name: transpiled-svg
     needs: transpiled-packages
@@ -980,6 +982,9 @@ jobs:
       - name: Hold each package's SVGs to .NET's
         run: bash tools/packages/transpiled-svg.sh
 
+      - name: Hold the npm stm to .NET's stm
+        run: bash tools/packages/cli-compare.sh --no-png
+
       - name: Upload the lines
         if: always()
         continue-on-error: true
@@ -987,6 +992,18 @@ jobs:
         with:
           name: transpiled-svg
           path: .artifacts/transpiled-svg/*.txt
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload the outputs of both stm commands
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cli-compare
+          path: |
+            .artifacts/cli-compare/report.md
+            .artifacts/cli-compare/cases
           if-no-files-found: ignore
           retention-days: 7
 

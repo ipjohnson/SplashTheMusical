@@ -11,6 +11,8 @@
     <InternalsVisibleTo Include="SplashTheMusical.Tests" />
     <InternalsVisibleTo Include="SplashTheMusical.Conformance" />
     <InternalsVisibleTo Include="SplashTheMusical.Upstream" />
+    <!-- The stm command catches DiagramNotDrawnException, which InauguralSwim catches only by its class. -->
+    <InternalsVisibleTo Include="SplashTheMusical.Commands" />
     <!-- The PNG package reads the SVG with SvgMarkup and its colours with Khroma. -->
     <InternalsVisibleTo Include="SplashTheMusical.Raster" />
     <!-- The write-svg stages measure SvgWriter on a laid-out diagram, through its internal constructor. -->

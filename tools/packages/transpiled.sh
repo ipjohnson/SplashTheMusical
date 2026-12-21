@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Writes the npm package splash-the-musical and the pub package splash_the_musical, the core and the layout project in
-# TypeScript and Dart, and the npm package splash-the-musical-cli, the stm command over the first, at the Version of
-# Directory.Build.props. tools/packages/transpiled-svg.sh holds the libraries to .NET's SVGs, and
+# Writes the npm package splash-the-musical and the pub package splash_the_musical, the core, the layout project and the
+# stm command of src/SplashTheMusical.Commands in TypeScript and Dart, and the npm package splash-the-musical-cli, the
+# node host of that command, at the Version of Directory.Build.props. tools/packages/transpiled-svg.sh holds the libraries to .NET's SVGs, and
 # tools/packages/cli-compare.sh the command to .NET's stm.
 #
 # swim, InauguralSwim.Tool as tools/swim/swim.sh installs it, writes both packages from the units that

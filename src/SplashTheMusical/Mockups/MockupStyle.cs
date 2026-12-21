@@ -120,8 +120,11 @@ internal sealed class MockupStyle
 
 	public PwtPosition Position { get; set; }
 
-	/// <summary>The offsets <c>top</c>, <c>right</c>, <c>bottom</c> and <c>left</c>, each <c>auto</c> until a rule sets it.</summary>
-	public MockupLength[] Offsets { get; } = new MockupLength[4];
+	/// <summary>
+	/// The offsets <c>top</c>, <c>right</c>, <c>bottom</c> and <c>left</c>, each <c>auto</c> until a rule sets it. Each
+	/// zero is written out, because InauguralSwim's TypeScript and Dart fill a new array of a readonly struct with nulls.
+	/// </summary>
+	public MockupLength[] Offsets { get; } = [default, default, default, default];
 
 	/// <summary>
 	/// The <c>z-index</c>, or <c>null</c> for <c>auto</c>. A positioned box with one roots a stacking context, and its

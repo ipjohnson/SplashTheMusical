@@ -1,0 +1,6 @@
+# The cases where .NET's stm and the npm stm give a different stdout, stderr, exit code or file, which
+# tools/packages/cli-compare.sh fails on unless this file lists them. Each line is a case, as cli-compare names it, a
+# tab, its cause and a tab, and its issue. cli-compare fails when a case listed here is the same in both, so a fix
+# removes its line.
+architecture/docs-architecture-006	The npm stm has no icon packs yet, so its SVG draws no icon where .NET's draws one of SplashTheMusical.IconPacks.	#932
+flowchart/docs-flowchart-069	The npm stm has no icon packs yet, so its SVG draws no icon where .NET's draws one of SplashTheMusical.IconPacks.	#932

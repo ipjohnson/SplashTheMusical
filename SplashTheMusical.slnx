@@ -13,6 +13,7 @@
     <Project Path="src/SplashTheMusical.Layout/SplashTheMusical.Layout.csproj" />
     <Project Path="src/SplashTheMusical.IconPacks/SplashTheMusical.IconPacks.csproj" />
     <Project Path="src/SplashTheMusical.Raster/SplashTheMusical.Raster.csproj" />
+    <Project Path="src/SplashTheMusical.Commands/SplashTheMusical.Commands.csproj" />
     <Project Path="src/SplashTheMusical.Cli/SplashTheMusical.Cli.csproj" />
   </Folder>
   <Folder Name="/samples/">
