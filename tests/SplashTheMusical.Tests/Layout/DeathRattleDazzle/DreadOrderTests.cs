@@ -392,8 +392,60 @@ public class DreadOrderTests
 			}
 		}
 
+		DeclareBackEdgesLast(input);
 		input.Validate();
 		return (input, options);
+	}
+
+	/// <summary>
+	/// Declares last the edges the research code's cycle stage turns: the back edges of a depth-first walk from the nodes
+	/// in declared order, with each node's edges in the order of their index. The other edges make no cycle, and each back
+	/// edge's head reaches its tail through the walk's tree, so <see cref="DreadCycles"/> turns those edges and no other,
+	/// and the research texts hold the stages after it. The specs have no pair of nodes that share a rank.
+	/// </summary>
+	internal static void DeclareBackEdgesLast(DreadInput input)
+	{
+		var n = input.NodeCount;
+		var m = input.EdgeCount;
+		var order = Enumerable.Range(0, n).OrderBy(v => input.NodeDeclared[v] < 0 ? 1e9 + v : input.NodeDeclared[v]).ThenBy(v => v).ToArray();
+		var state = new int[n];
+		var back = new bool[m];
+		void Walk(int v)
+		{
+			state[v] = 1;
+			for (var e = 0; e < m; e++)
+			{
+				var w = input.EdgeTarget[e];
+				if (input.EdgeSource[e] != v || w < 0 || w == v)
+				{
+					continue;
+				}
+
+				if (state[w] == 1)
+				{
+					back[e] = true;
+				}
+				else if (state[w] == 0)
+				{
+					Walk(w);
+				}
+			}
+
+			state[v] = 2;
+		}
+
+		foreach (var v in order)
+		{
+			if (state[v] == 0)
+			{
+				Walk(v);
+			}
+		}
+
+		for (var e = 0; e < m; e++)
+		{
+			input.EdgeDeclared[e] = back[e] ? m + e : e;
+		}
 	}
 
 	/// <summary>

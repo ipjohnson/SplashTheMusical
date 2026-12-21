@@ -87,6 +87,9 @@ public sealed class LayoutNode
 	/// </summary>
 	public IReadOnlyList<LayoutPoint>? Outline { get; init; }
 
+	/// <summary>The place the author declared the node in among the diagram's nodes, or -1 when STM does not give it.</summary>
+	internal int Declared { get; set; } = -1;
+
 	public double X { get; set; }
 
 	public double Y { get; set; }
@@ -161,6 +164,9 @@ public sealed class LayoutEdge
 
 	/// <summary>The edge's line style as STM draws it, which <see cref="LayoutLine"/> names.</summary>
 	internal int Line { get; init; }
+
+	/// <summary>The place the author declared the edge in among the diagram's edges, or -1 when STM does not give it.</summary>
+	internal int Declared { get; init; } = -1;
 
 	/// <summary>How far along the route, back from the source, the marker STM draws at the source reaches, or 0.</summary>
 	internal double SourceMarker { get; init; }

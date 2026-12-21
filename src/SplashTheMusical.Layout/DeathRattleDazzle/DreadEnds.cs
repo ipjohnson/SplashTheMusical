@@ -280,6 +280,7 @@ internal static class DreadEnds
 		for (var e = 0; e < m; e++)
 		{
 			scratch.Check.Tick();
+			work.EdgeDeclared[e] = input.EdgeDeclared[e];
 			work.EdgeLine[e] = input.EdgeLine[e];
 			work.EdgeMinLength[e] = input.EdgeMinLength[e];
 			work.EdgeInvisible[e] = input.EdgeInvisible[e];

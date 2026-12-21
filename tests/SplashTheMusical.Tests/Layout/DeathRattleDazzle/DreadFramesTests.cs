@@ -290,10 +290,10 @@ public class DreadFramesTests
 	/// in a foreign group, and the cuts for a graph no order clears, which pass fewer frames than the research code.
 	/// </summary>
 	[VerifyTest]
-	[Row(1645, "clauses")]
-	[Row(1360, "orders")]
+	[Row(40, "clauses")]
+	[Row(25, "orders")]
 	[Row(1046, "parting")]
-	[Row(514, "cut")]
+	[Row(12, "cut")]
 	public void EachWayOfClearingFramesTakesItsGraph(int seed, string way)
 	{
 		var input = Seeded(seed);
@@ -341,7 +341,7 @@ public class DreadFramesTests
 	[VerifyTest]
 	public void SidesWhoseWorkRunsOutKeepTheSidesOfTheirKeys()
 	{
-		var input = Seeded(1645);
+		var input = Seeded(40);
 		var scratch = new DreadScratch();
 
 		var gate = DreadGate.Measure(input, DreadLayout.Run(input, scratch, new DreadOptions { SideWorkLimit = 0 }));

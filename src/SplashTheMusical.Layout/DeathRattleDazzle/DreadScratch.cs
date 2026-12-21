@@ -76,6 +76,8 @@ internal sealed class DreadScratch
 			size += SegmentFrom.Length + SegmentTo.Length + SegmentEdge.Length + SegmentLabelBreadth.Length + SegmentLabelDepth.Length;
 			size += EdgeJoined.Length + ChainStart.Length + Chain.Length + BorderTop.Length + BorderBottom.Length;
 			size += SortSpare.Length + OutStart.Length + OutEdges.Length + VisitState.Length + VisitNext.Length + VisitStack.Length;
+			size += EdgeKey.Length + EdgeOrder.Length + NodeLow.Length + NodeComponent.Length + ComponentStack.Length;
+			size += ReachHead.Length + ReachNext.Length + ReachSeen.Length;
 			size += InDegree.Length + Waiting.Length + Queue.Length + BandSinkRank.Length;
 			size += EdgeShare.Length + EdgeSharedRun.Length + ShareStart.Length + Passing.Length + TrunkSegment.Length;
 			size += ListStart.Length + ListRank.Length + Blocks.Length + TopList.Length + InnerList.Length;
@@ -532,23 +534,47 @@ internal sealed class DreadScratch
 	/// <summary>The border item at the end of band <c>b</c> in rank <c>r</c>, at <c>r * BandCount + b</c>, or -1.</summary>
 	public int[] BorderBottom { get; set; } = [];
 
-	/// <summary>The second half of the merge that sorts <see cref="NodeOrder"/>.</summary>
+	/// <summary>The second half of the merges that sort <see cref="NodeOrder"/> and <see cref="EdgeOrder"/>.</summary>
 	public int[] SortSpare { get; set; } = [];
 
-	/// <summary>The first of each node's edges by source in <see cref="OutEdges"/>, for the walk that finds cycles.</summary>
+	/// <summary>The key each edge is taken in by the cycle stage, its declared order, or a value after every declared one.</summary>
+	public double[] EdgeKey { get; set; } = [];
+
+	/// <summary>The edges by <see cref="EdgeKey"/>, and by index where two keys are equal.</summary>
+	public int[] EdgeOrder { get; set; } = [];
+
+	/// <summary>The first of each class's edges by source in <see cref="OutEdges"/>, for the walk that finds its strong components.</summary>
 	public int[] OutStart { get; set; } = [];
 
-	/// <summary>The edges that are not skipped, by their source and then by index.</summary>
+	/// <summary>The edges that are not skipped, by the class of their source and then by index.</summary>
 	public int[] OutEdges { get; set; } = [];
 
-	/// <summary>Each node's state in the walk: 0 not reached, 1 on the walk's path, 2 done.</summary>
+	/// <summary>The place each class is reached in by the walk that finds the strong components, or -1 before it is.</summary>
 	public int[] VisitState { get; set; } = [];
 
-	/// <summary>The next of each node's edges in <see cref="OutEdges"/> that the walk follows.</summary>
+	/// <summary>The next of each class's edges in <see cref="OutEdges"/> that the walk follows.</summary>
 	public int[] VisitNext { get; set; } = [];
 
-	/// <summary>The nodes on the walk's path, from the first.</summary>
+	/// <summary>The classes on the walk's path, from the first, and then the queue of the search for a path.</summary>
 	public int[] VisitStack { get; set; } = [];
+
+	/// <summary>The least <see cref="VisitState"/> each class's walk reaches, which finds the strong components.</summary>
+	public int[] NodeLow { get; set; } = [];
+
+	/// <summary>The class that stands for each class's strong component, or -1 while the walk has not closed it.</summary>
+	public int[] NodeComponent { get; set; } = [];
+
+	/// <summary>The classes the walk reached whose strong component is not closed yet.</summary>
+	public int[] ComponentStack { get; set; } = [];
+
+	/// <summary>The last edge taken so far that leaves each class inside its strong component, or -1.</summary>
+	public int[] ReachHead { get; set; } = [];
+
+	/// <summary>The edge taken before each edge that leaves the same class inside its strong component, or -1.</summary>
+	public int[] ReachNext { get; set; } = [];
+
+	/// <summary>The number of the last search for a path that reached each class, or 0.</summary>
+	public int[] ReachSeen { get; set; } = [];
 
 	/// <summary>The edges that enter each node in the ranks.</summary>
 	public int[] InDegree { get; set; } = [];

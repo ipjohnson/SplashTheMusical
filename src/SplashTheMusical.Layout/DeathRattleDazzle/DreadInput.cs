@@ -15,6 +15,7 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// <see cref="NodeDeclared"/> is the order the author wrote each node in, which the research code uses to pick roots
 /// and to break every tie. It is an array of its own, and not the node's index, so a test can give the research code's
 /// offsets. A negative value is a node the author did not declare, which sorts after every declared one.
+/// <see cref="EdgeDeclared"/> is the same for edges, and the cycle stage turns the edge declared last of each cycle.
 /// </para>
 /// <para>
 /// The research code reads no node's id, label, shape or end marker, and so this model holds none of them. A node's
@@ -40,7 +41,7 @@ internal sealed class DreadInput
 	/// A graph of <paramref name="nodes"/> nodes, <paramref name="edges"/> edges, <paramref name="groups"/> groups,
 	/// <paramref name="sameRank"/> pairs of nodes that share a rank and <paramref name="outlinePoints"/> points of node
 	/// outlines. Each node is in no group, has no outline and is declared in its index's place, each edge has no end, a
-	/// least length of 1 and no label, and each group is at the top with no direction of its own.
+	/// least length of 1, no label and is declared in its index's place, and each group is at the top with no direction of its own.
 	/// </summary>
 	public DreadInput(int nodes, int edges, int groups, int sameRank, int outlinePoints)
 	{
@@ -69,6 +70,7 @@ internal sealed class DreadInput
 
 		EdgeSource = new int[edges];
 		EdgeTarget = new int[edges];
+		EdgeDeclared = new int[edges];
 		EdgeSourceGroup = new int[edges];
 		EdgeTargetGroup = new int[edges];
 		EdgeLine = new int[edges];
@@ -84,6 +86,10 @@ internal sealed class DreadInput
 		Array.Fill(EdgeSourceGroup, -1);
 		Array.Fill(EdgeTargetGroup, -1);
 		Array.Fill(EdgeMinLength, 1);
+		for (var e = 0; e < edges; e++)
+		{
+			EdgeDeclared[e] = e;
+		}
 
 		GroupParent = new int[groups];
 		GroupPadding = new double[groups];
@@ -149,6 +155,9 @@ internal sealed class DreadInput
 
 	/// <summary>The node each edge enters, or -1 when it enters the group of <see cref="EdgeTargetGroup"/>.</summary>
 	public int[] EdgeTarget { get; }
+
+	/// <summary>The order the author declared each edge in, or a negative value for an edge the author did not declare.</summary>
+	public int[] EdgeDeclared { get; }
 
 	/// <summary>The group whose border each edge leaves, or -1 when it leaves the node of <see cref="EdgeSource"/>.</summary>
 	public int[] EdgeSourceGroup { get; }

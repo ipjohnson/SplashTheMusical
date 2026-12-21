@@ -22,8 +22,13 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 /// its port stage sorted them in place.
 /// </para>
 /// <para>
+/// When a border moves to line up, the research code moves every later item of its rank by the same shift, even an item
+/// that already had room, and over the rounds the shifts pile up, so a frame ran far past its last node. Here each later
+/// item moves only as far as its gap to the item before it needs, which is our own.
+/// </para>
+/// <para>
 /// The research code aligns the bands in 50 rounds. Here the rounds stop at the first that moves nothing, because each
-/// round after it would read what it read and move nothing either, so the coordinates are the research code's. Nested
+/// round after it would read what it read and move nothing either. Nested
 /// bands may need more than 50 rounds, because a push of an outer border passes on to the borders inside it, so the
 /// most rounds is the larger of 50 and two for each band, which is our own.
 /// </para>
@@ -62,8 +67,8 @@ internal static class DreadCross
 		var rounds = Math.Max(50, 2 * scratch.BandCount + 2);
 		for (var round = 0; round < rounds; round++)
 		{
-			var moved = Align(scratch, scratch.BorderTop);
-			moved = Align(scratch, scratch.BorderBottom) || moved;
+			var moved = Align(input, scratch, scratch.BorderTop);
+			moved = Align(input, scratch, scratch.BorderBottom) || moved;
 			if (!moved)
 			{
 				break;
@@ -119,10 +124,11 @@ internal static class DreadCross
 	}
 
 	/// <summary>
-	/// Pushes each band's border of <paramref name="border"/>, and everything after it in its rank, on to the furthest
-	/// place that border has in any of the band's ranks, and gives whether it moved anything.
+	/// Pushes each band's border of <paramref name="border"/> on to the furthest place that border has in any of the
+	/// band's ranks, and each item after it in its rank only as far as its gap to the item before it needs, and gives
+	/// whether it moved anything.
 	/// </summary>
-	private static bool Align(DreadScratch scratch, int[] border)
+	private static bool Align(DreadInput input, DreadScratch scratch, int[] border)
 	{
 		var moved = false;
 		var bands = scratch.BandCount;
@@ -144,9 +150,19 @@ internal static class DreadCross
 				if (delta > 1e-9)
 				{
 					moved = true;
-					for (var x = scratch.RankStart[r] + scratch.ItemPlace[item]; x < scratch.RankStart[r + 1]; x++)
+					start[item] = line;
+					for (var x = scratch.RankStart[r] + scratch.ItemPlace[item] + 1; x < scratch.RankStart[r + 1]; x++)
 					{
-						start[scratch.RankItems[x]] += delta;
+						scratch.Check.Tick();
+						var before = scratch.RankItems[x - 1];
+						var at = scratch.RankItems[x];
+						var least = End(scratch, before) + Gap(input, scratch, before, at);
+						if (start[at] >= least)
+						{
+							break;
+						}
+
+						start[at] = least;
 					}
 				}
 			}
