@@ -122,7 +122,8 @@ the renderer draws it. Parse, render and generate therefore share one model and 
 src/
   SplashTheMusical/                    core: model, parsers, writers, config, themes, renderers
   SplashTheMusical.Layout/             graph layout engines, with no knowledge of Mermaid
-  SplashTheMusical.Cli/                `stm` command, published with native AOT
+  SplashTheMusical.Commands/           the `stm` command, which InauguralSwim transpiles, over a host per language
+  SplashTheMusical.Cli/                .NET's host of the `stm` command, published with native AOT
 tools/
   oracle/                              Node: pinned mermaid.js, facts, boxes and raster extraction
   SplashTheMusical.Upstream/           C#: corpus extraction, generated tables, upstream delta report

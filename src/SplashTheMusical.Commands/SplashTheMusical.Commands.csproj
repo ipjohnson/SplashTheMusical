@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The stm command, which InauguralSwim transpiles and each language's stm runs over a host of its own.</Description>
+    <IsPackable>false</IsPackable>
+    <!-- stm renders a .mockup file with Mockup, which is experimental. -->
+    <NoWarn>$(NoWarn);STM0001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Linq" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SplashTheMusical/SplashTheMusical.csproj" />
+    <ProjectReference Include="../SplashTheMusical.Layout/SplashTheMusical.Layout.csproj" />
+  </ItemGroup>
+</Project>

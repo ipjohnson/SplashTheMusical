@@ -1,7 +1,9 @@
 # The `stm` command
 
 `stm` renders, checks and formats Mermaid files from a shell. It is a native AOT build of `src/SplashTheMusical.Cli`, so
-it starts at once and needs no .NET runtime.
+it starts at once and needs no .NET runtime. The command itself is `src/SplashTheMusical.Commands`, which InauguralSwim
+transpiles too, so the npm package `splash-the-musical-cli` runs the same `render`, `parse`, `format`, `version` and
+`help` in node, with the same output, messages and exit codes.
 
 ```console
 $ stm render diagram.mmd -o diagram.svg --theme dark
@@ -45,6 +47,7 @@ on a usage error, after which it prints its usage. `stm help` prints the usage.
 | `--ending <name>` | Plays the named ending of the animation block instead of the first |
 | `--png` | Writes a PNG to the file `-o` names. An `-o` that ends in `.png` writes one without it |
 | `--scale <n>` | The pixels of the PNG per unit of the SVG, 2 by default |
+| `--font <file>` | A font file to draw the PNG's text in, given once for each face. Without it, `stm` draws in the Liberation Sans it carries |
 
 `--animated` and `--bundle` write the attribute output, and exit with 1 when the diagram does not animate.
 
@@ -55,7 +58,8 @@ writes its PNG. `stm` draws it with the package `SplashTheMusical.Raster`, which
 output, whether `--attributes` is given or not, and sets the text in Liberation Sans, the font STM measures every label
 with, so each line sits where the SVG puts it. `stm` carries the font's regular and bold faces. The PNG is the SVG's
 viewBox times `--scale`. `stm` exits with 1 when the PNG would have more than 64 megapixels, and a smaller scale then
-fits. A PNG is not written with `--animated` or `--bundle`.
+fits. A PNG is not written with `--animated` or `--bundle`. `--font` draws the text in the font files it names instead,
+and the npm `stm`, which carries no font, draws in the system's fonts without it.
 
 `dotnet publish` puts SkiaSharp's native library, `libSkiaSharp`, beside `stm`, and `stm` needs it to write a PNG.
 

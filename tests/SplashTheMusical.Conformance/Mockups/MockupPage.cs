@@ -59,6 +59,9 @@ internal static class MockupPage
 	/// <summary>The font of the page, the oracle's bundled one, which STM measures <c>sans-serif</c> with.</summary>
 	public const string Font = "\"Liberation Sans\"";
 
+	/// <summary>The monospaced font of the page, the oracle's bundled one, which STM measures <c>monospace</c> with.</summary>
+	public const string Mono = "\"Liberation Mono\"";
+
 	private const string Reset = """
 		:where(html, body, div, p, h1, h2, h3, h4, h5, h6, button, hr, input, select, textarea, img, icon, header, nav, main,
 			section, aside, footer, article, ul, ol, li, label, span, a, strong, em, small, b, i, u, s, mark, kbd, code, blockquote,
@@ -139,7 +142,7 @@ internal static class MockupPage
 		html.Append("><head><meta charset=\"utf-8\">\n<style>\n:root {");
 		foreach (var (name, value) in MockupPresets.Variables(document.Preset, dark))
 		{
-			html.Append(' ').Append(name).Append(": ").Append(name is "--font" or "--mono" ? Font : value).Append(';');
+			html.Append(' ').Append(name).Append(": ").Append(name switch { "--font" => Font, "--mono" => Mono, _ => value }).Append(';');
 		}
 
 		// The canvas holds the absolute boxes that no positioned box is above.

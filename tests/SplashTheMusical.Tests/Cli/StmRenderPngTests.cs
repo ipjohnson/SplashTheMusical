@@ -1,4 +1,5 @@
 using SkiaSharp;
+using SplashTheMusical.Benchmarks;
 using SplashTheMusical.Cli;
 using SplashTheMusical.Mockups;
 using SplashTheMusical.Raster;
@@ -7,8 +8,8 @@ using SplashTheMusical.Tests.Raster;
 namespace SplashTheMusical.Tests.Cli;
 
 /// <summary>
-/// <c>stm render</c> writes a PNG of the attribute output in the Liberation Sans it embeds, so its bytes are the bytes
-/// <see cref="RasterImage.Png"/> draws with the font files of tools/oracle/fonts.
+/// <c>stm render</c> writes a PNG of the attribute output in the Liberation Sans it embeds, or in the font files
+/// <c>--font</c> names, so its bytes are the bytes <see cref="RasterImage.Png"/> draws with those files.
 /// </summary>
 public class StmRenderPngTests
 {
@@ -67,6 +68,40 @@ public class StmRenderPngTests
 	}
 
 	[VerifyTest]
+	public void TheFontOptionDrawsTheTextInTheFontFilesGiven()
+	{
+		var fonts = Path.Combine(Repository.Root(), "tools", "oracle", "fonts");
+		var svg = Mermaid.Default.RenderSvg(Flowchart, new RenderOptions { Output = SvgOutput.Attributes });
+
+		var (code, _, stderr, bold) = Render("order.mmd", Flowchart, "order.png", "--font", Path.Combine(fonts, "LiberationSans-Bold.ttf"));
+		var (_, _, _, both) = Render("order.mmd", Flowchart, "order.png",
+			"--font", Path.Combine(fonts, "LiberationSans-Regular.ttf"), "--font", Path.Combine(fonts, "LiberationSans-Bold.ttf"));
+
+		code.Should().Be(0);
+		stderr.Should().BeEmpty();
+		VerifyEquivalent(NotNull(bold), RasterImage.Png(svg, new RasterOptions { Scale = 2, Fonts = [RasterImageTests.LiberationSans()[1]] }));
+		VerifyEquivalent(NotNull(both), Expected(svg, 2));
+		bold.AsSpan().SequenceEqual(both).Should().BeFalse("the regular text is drawn in the bold face when it is the only font");
+	}
+
+	[VerifyTest]
+	public void AFontFileThatIsMissingOrNotAFontIsRefusedAndNoFileIsWritten()
+	{
+		var missing = Path.Combine(Path.GetTempPath(), "stm-no-such-font.ttf");
+
+		var (code, stdout, stderr, png) = Render("order.mmd", Flowchart, "order.png", "--font", missing);
+		var (notFontCode, _, notFont, notFontPng) = Render("order.mmd", Flowchart, "order.png", "--font", Path.Combine(Repository.Root(), "README.md"));
+
+		code.Should().Be(1);
+		stdout.Should().BeEmpty();
+		stderr.Should().Be($"stm: Could not find file '{missing}'.\n");
+		png.Should().BeNull();
+		notFontCode.Should().Be(1);
+		notFont.Should().Be("stm: RasterOptions.Fonts[0] is not a font file SkiaSharp reads.\n");
+		notFontPng.Should().BeNull();
+	}
+
+	[VerifyTest]
 	public void APngOverTheMostPixelsIsRefusedAndNoFileIsWritten()
 	{
 		var (code, stdout, stderr, png) = Render("order.mmd", Flowchart, "order.png", "--scale", "500");
@@ -102,6 +137,10 @@ public class StmRenderPngTests
 	[Row(new[] { "render", "-o", "a.png", "--scale", "NaN" }, "stm: --scale needs a positive number, not 'NaN'\n")]
 	[Row(new[] { "render", "-o", "a.png", "--scale", "Infinity" }, "stm: --scale needs a positive number, not 'Infinity'\n")]
 	[Row(new[] { "render", "-o", "a.png", "--scale", "1,5" }, "stm: --scale needs a positive number, not '1,5'\n")]
+	[Row(new[] { "render", "--font", "a.ttf" }, "stm: --font applies only to a PNG: give --png or an -o that ends in .png\n")]
+	[Row(new[] { "render", "-o", "a.svg", "--font", "a.ttf" }, "stm: --font applies only to a PNG: give --png or an -o that ends in .png\n")]
+	[Row(new[] { "render", "-o", "a.png", "--font" }, "stm: --font needs a value\n")]
+	[Row(new[] { "parse", "--font", "a.ttf" }, "stm: parse has no option --font\n")]
 	[Row(new[] { "render", "--animated", "-o", "a.png" }, "stm: a PNG is one picture, so it is not written with --animated or --bundle\n")]
 	[Row(new[] { "render", "--bundle", "--png", "-o", "a" }, "stm: a PNG is one picture, so it is not written with --animated or --bundle\n")]
 	[Row(new[] { "parse", "--png" }, "stm: parse has no option --png\n")]
@@ -123,6 +162,7 @@ public class StmRenderPngTests
 	{
 		StmCommand.Usage.Should().Contain("--png");
 		StmCommand.Usage.Should().Contain("--scale n");
+		StmCommand.Usage.Should().Contain("[--font file]...");
 	}
 
 	private static byte[] Expected(string svg, double scale) =>

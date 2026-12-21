@@ -16,7 +16,10 @@ of rows, a set that is one record with `$set.field`, `each`, `if`, `$field`, a s
 built yet is a problem with the code `NotBuilt`, so a source never draws without it. Of what decision 26 added, the familiar
 CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids. The
 [approximated properties](#approximated-properties) are built too, with `transform`'s `translate()` and a shadow's
-spread. Runs of text inside a line and `code` are built too. The
+spread. Runs of text inside a line and `code` are built too, with `code` measured in Liberation Mono, the font STM
+measures `monospace` with. The attribute output names one family on every text, so it draws a code run in that family
+at the place measured in Liberation Mono, with a gap after it, until ipjohnson/SplashTheMusical#957 gives it a
+monospaced family. The
 warnings and limits of [Problems](#problems) are built. `stm render` reads a file named `.mockup`. `Mermaid.Write`
 writes a mockup back in [the canonical form](#the-canonical-form), which `stm parse` of a `.mockup` file prints.
 `stm mockup --reference` and `stm mockup --check` of [What an agent is given](#what-an-agent-is-given) are built, and
@@ -564,8 +567,9 @@ alone makes a box a row.
 - **Colours** are hex, `rgb()` and `rgba()` with commas or with spaces and a `/` before the alpha, as
   `rgb(0 0 0 / 0.1)`, `hsl()` and `hsla()` in the same two forms, the CSS colour names, `transparent` and
   `currentColor`.
-- **A font family** is one the host's `ITextMeasurer` has a table for, or `sans-serif` or `monospace`. Text is
-  measured from the table, so a family without one is a problem that lists the families.
+- **A font family** is one the host's `ITextMeasurer` has a table for. STM's own tables are Liberation Sans, which
+  measures `sans-serif`, Arial, Arimo and Helvetica, and Liberation Mono, which measures `monospace` and Cousine. Text
+  is measured from the table, so a family without one is a problem that lists the families.
 - **A shadow has no blur**, because flutter_svg draws no `filter`. It is drawn as a look's shadow is, as a copy of the
   outline under the box. A blur is dropped with a warning, as [Approximated properties](#approximated-properties)
   lists.
@@ -1401,8 +1405,8 @@ start with `Dread`. A source still writes `mockup`.
   above**, and nothing else of CSS layout.
 - **Its oracle is Chromium.** Each corpus case is the same tree and styles as an HTML page, and the comparison is of
   boxes within a tolerance and of rasters, as L3 and L4 are for the Mermaid types.
-- **The pages use the oracle's bundled font**, Liberation Sans in `tools/oracle/fonts`, whose widths STM's table has
-  from the same files. So text width is not a source of difference, as the plan's Font control section says of the
+- **The pages use the oracle's bundled fonts**, Liberation Sans in `tools/oracle/fonts` for `--font` and Liberation
+  Mono for `--mono`, whose widths STM's tables have from the same files. So text width is not a source of difference, as the plan's Font control section says of the
   Mermaid types.
 - **It measures text through a callback**, because the layout project does not reference the core, where
   `ITextMeasurer` is. Line breaking is shared code, new with this type.

@@ -141,6 +141,10 @@ Two runs on the same machine write byte-identical files. `mise run oracle-test` 
 Font License 1.1, in `fonts/LICENSE`. Its widths match Arial's, and Arial is in mermaid's default font list. STM's width
 table for the harness is generated from the same files, so text width is not a source of difference in box comparisons.
 
+`fonts/` also holds Liberation Mono 2.1.5 in the same four faces, under the same license. STM measures `monospace` with
+it. Only the mockup oracle, `mockup.mjs`, loads it, for a mockup's `--mono`. The pages of mermaid's diagrams and of L4
+do not, and draw every element in Liberation Sans as below.
+
 The page loads the four faces before mermaid loads, so the first case is measured in them too. A page style sets
 `font-family: "Liberation Sans" !important` on every element. That covers mermaid's per-diagram font settings and
 generic families such as `sans-serif`. A canvas ignores CSS, so the faces are also registered as `Helvetica` and
