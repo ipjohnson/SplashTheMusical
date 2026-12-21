@@ -60,8 +60,11 @@ ReindeerRenderingKernel's, `elk` goes to that engine and `dread` still goes to D
 [elk-layout.md](elk-layout.md#how-a-module-chooses-the-dagre-port-or-the-engine) has the whole table.
 
 `GraphLayoutChoice.HostEngine` picks it, and `DreadLayoutEngine` in `src/SplashTheMusical/Diagrams` runs it behind the
-seam a host's `ILayoutEngine` uses. It maps the `LayoutGraph` to a `DreadInput`, with each node's index as its declared
-order and each edge's line style from `LayoutEdge.Line`, and writes the `DreadResult` back. A host's `ILayoutEngine`
+seam a host's `ILayoutEngine` uses. It maps the `LayoutGraph` to a `DreadInput`, with each node's and each edge's
+declared order from the internal `LayoutNode.Declared` and `LayoutEdge.Declared` and each edge's line style from
+`LayoutEdge.Line`, and writes the `DreadResult` back. `FlowchartElk.HostGraph` sets the declared order to the place of
+each node and edge in the diagram's lists, which is the order the author wrote them in, and not the graph's index, which
+lists a group's members together. A graph a host builds has no declared order, and each node and edge takes its index. A host's `ILayoutEngine`
 named `dread` comes first and replaces it. The render's token reaches the engine through a `DreadCheck`, so a cancelled
 token or a passed `RenderDeadline` stops the layout part way. A graph whose layered path would make more items than
 `DreadOptions.MostItems` throws `DreadTooLargeException` before it allocates them, and the diagram is laid out with the
@@ -97,7 +100,7 @@ nodes that must share a rank. `DreadLayered` runs its stages in this order.
 | Stage | File | What it does | Source |
 |---|---|---|---|
 | Bands | `DreadBands` | Makes a band for every group that holds a node, inside the band of its parent, and sizes the frame of each group that holds none | A frame around each group's nodes on one layering of the whole graph is the aim of [Sander][sander], as its abstract says. The bands, and their border items, are our own and not taken from that report |
-| Cycles | `DreadCycles` | Walks the graph depth first in declared order and turns each edge that closes a cycle | Section 2.1 of [Gansner, Koutsofios, North and Vo][gknv], which searches edges in the order of the graph's input |
+| Cycles | `DreadCycles` | Takes the edges in declared order and turns each one whose head already reaches its tail, so each cycle is broken at the edge the author wrote last, such as a feedback edge | Our own. Section 2.1 of [Gansner, Koutsofios, North and Vo][gknv] turns the back edges of a depth-first search instead, as the research code did. The search for a path stays inside the edge's strong component, which the walk of [Tarjan][tarjan] finds |
 | Ranks | `DreadRanks` | Gives each node the least rank its incoming edges allow, then moves each source next to its nearest target and the end points of an outermost group to its last rank | The initial ranking `init_rank` of section 2.3 of [Gansner et al.][gknv], with an edge's least length as their δ. The two moves are our own |
 | Items | `DreadItems`, `DreadEnds` | Makes an item for each node, a dummy item in every rank an edge passes, a border item at each side of a band in every rank, and a work graph for edges that end on a group | The dummies are the virtual nodes of section 3 of [Gansner et al.][gknv]. Border items, compaction and the work graph are our own |
 | Group order | `DreadGroupOrder`, `DreadSides`, `DreadClauses` | Orders the groups before the items, and puts each item on the side of each band where the fewest segments pass a frame that holds neither of their ends | Our own. A minimum cut gives a band's sides at least cost, as a maximum flow gives the best binary image in [Greig, Porteous and Seheult][gps], and the cut uses the shortest augmenting paths of [Edmonds and Karp][ek]. Whether every frame can be kept clear is 2-satisfiability, solved with the limited backtracking of [Even, Itai and Shamir][eis] |
@@ -106,7 +109,7 @@ nodes that must share a rank. `DreadLayered` runs its stages in this order.
 | Swap rule | `DreadSwapRule` | Trades two edges that share an end and cross further on, up to the crossing | Our own |
 | Same rank | `DreadSameRank` | Puts the two nodes of each pair that must share a rank in their order | Our own |
 | Ports | `DreadPorts` | Gives each edge a port of its own on its node's side, in the order of what it leads to, and widens the node to hold them | Our own, from the owner's pick |
-| Cross coordinates | `DreadCross` | Stacks each rank, aligns each band across its ranks, and slides each item toward the median of what it joins | The heuristic `medianpos` of section 4.1 of [Gansner et al.][gknv]. The band alignment and the order of the slides are our own |
+| Cross coordinates | `DreadCross` | Stacks each rank, aligns each band's borders across its ranks, moving each later item of a rank only as far as its gap needs, and slides each item toward the median of what it joins | The heuristic `medianpos` of section 4.1 of [Gansner et al.][gknv]. The band alignment and the order of the slides are our own |
 | Tracks | `DreadTracks` | Gives each jog between two ranks a track no overlapping jog shares, in an order that keeps traces from crossing in the channel | The channel assignment of [Hashimoto and Stevens][hs], which later work calls the left-edge algorithm. The order of the jogs is our own |
 | Routes | `DreadRoutes`, `DreadLoops` | Turns the coordinates to the page and writes each route, label and frame, and draws self loops, edges inside a rank and loops on a frame | Our own |
 | Slide rules | `DreadSlides` | Slides one inner segment of a finished trace sideways when that shortens it or takes out a bend, and keeps the slide only when it stays clear and crosses no more traces | Our own |
@@ -133,6 +136,7 @@ Each work was checked against the publication: its publisher's record, and its t
 - [Reingold and Tilford, Tidier drawings of trees, IEEE Transactions on Software Engineering 7(2), 1981][rt]
 - [Sugiyama, Tagawa and Toda, Methods for visual understanding of hierarchical system structures, IEEE Transactions on
   Systems, Man, and Cybernetics 11(2), 1981][stt]
+- [Tarjan, Depth-first search and linear graph algorithms, SIAM Journal on Computing 1(2), 1972][tarjan]
 - [Gansner, Koutsofios, North and Vo, A technique for drawing directed graphs, IEEE Transactions on Software Engineering
   19(3), 1993][gknv]
 - [Sander, Layout of compound directed graphs, Technical Report A/03/96, Universität des Saarlandes, 1996][sander]
@@ -149,6 +153,7 @@ Each work was checked against the publication: its publisher's record, and its t
 
 [rt]: https://doi.org/10.1109/TSE.1981.234519
 [stt]: https://doi.org/10.1109/TSMC.1981.4308636
+[tarjan]: https://doi.org/10.1137/0201010
 [gknv]: https://doi.org/10.1109/32.221135
 [sander]: https://publikationen.sulb.uni-saarland.de/handle/20.500.11880/25862
 [bjm]: https://doi.org/10.1007/3-540-36151-0_13

@@ -329,78 +329,78 @@ dread frames-groups edge 3 owner 0 202,30 202,55 74,55 74,80
 dread frames-groups group 0 144 -24 114 150
 dread frames-groups group 1 288 -24 114 150
 dread frames-groups group 2 0 -24 114 150
-dread frames-orders size 812 668
-dread frames-orders node 0 15.5 570 31 52
-dread frames-orders node 1 306 304 102 40
-dread frames-orders node 2 757 433 43 54
-dread frames-orders node 3 757 570 53 52
-dread frames-orders node 4 476 106 85 22
-dread frames-orders node 5 182.5 77.5 21 79
-dread frames-orders node 6 476 341.5 114 43
-dread frames-orders edge 0 owner 2 735.5,433 681,433 681,328 533,328
-dread frames-orders edge 1 owner 1 255,316 147,316 147,570 31,570
-dread frames-orders label 1 0 76.5 570
-dread frames-orders edge 2 owner 1 255,292 230,292 230,71.5 193,71.5
-dread frames-orders edge 3 owner 1 255,304 218,304 218,83.5 193,83.5
-dread frames-orders edge 4 owner 1 357,292 693,292 693,414 735.5,414
-dread frames-orders edge 5 owner 3 730.5,588 147,588 147,586.5 31,586.5
-dread frames-orders edge 6 owner 6 533,341.5 669,341.5 669,452 735.5,452
-dread frames-orders label 6 0 576.5 341.5
-dread frames-orders edge 7 owner 3 730.5,576 382,576 382,316 357,316
-dread frames-orders edge 8 owner 3 730.5,564 645,564 645,355 533,355
-dread frames-orders edge 9 owner 3 730.5,552 657,552 657,106 518.5,106
-dread frames-orders edge 10 owner 5 172,77.5 135,77.5 135,553.5 31,553.5
-dread frames-orders edge 11 owner 6 419,341.5 394,341.5 394,304 357,304
-dread frames-orders group 0 -28 246 840 422
-dread frames-orders group 1 -16 506 815.5 106
-dread frames-orders group 2 718 284 78 54
-dread frames-orders group 3 726 314 62 16
-dread frames-orders group 4 719.5 368 75 108
-dread frames-orders group 5 156 0 378.5 133
-dread frames-parting size 662 546
-dread frames-parting node 0 205 283 54 68
-dread frames-parting node 1 555.5 418.75 88 41
-dread frames-parting node 2 555.5 223.25 149 61.5
-dread frames-parting node 3 326.5 387.5 33 49
-dread frames-parting node 4 205 172.5 86 73
-dread frames-parting node 5 32.5 65.5 65 55
-dread frames-parting edge 0 owner 5 65,59 114,59 114,172.5 162,172.5
-dread frames-parting edge 1 owner 2 481,215 285,215 285,162.5 248,162.5
-dread frames-parting edge 2 owner 3 343,397.5 368,397.5 368,412.75 511.5,412.75
-dread frames-parting edge 3 owner 2 481,200.5 368,200.5 368,108 126,108 126,46 65,46
-dread frames-parting label 3 0 437 200.5
-dread frames-parting edge 4 owner 5 65,72 102,72 102,283 178,283
-dread frames-parting edge 5 owner 4 248,182.5 273,182.5 273,387.5 310,387.5
-dread frames-parting edge 6 owner 0 232,283 368,283 368,230.5 481,230.5
-dread frames-parting label 6 0 449 230.5
-dread frames-parting edge 7 owner 3 343,377.5 380,377.5 380,246 481,246
-dread frames-parting edge 8 owner 5 65,85 90,85 90,440 368,440 368,424.75 511.5,424.75
-dread frames-parting group 0 130 0 532 546
-dread frames-parting group 1 146 64 500 269
-dread frames-parting group 2 -16 0 97 109
-dread frames-cut size 1079 813
-dread frames-cut node 0 295.5 611.5 65 35
-dread frames-cut node 1 1004.5 498 109 60
-dread frames-cut node 2 553.5 791.5 155 43
-dread frames-cut node 3 553.5 714.5 94 31
+dread frames-orders size 654 529
+dread frames-orders node 0 57 128 31 52
+dread frames-orders node 1 435 307 102 64
+dread frames-orders node 2 300.5 307 43 54
+dread frames-orders node 3 599 134 53 40
+dread frames-orders node 4 435 445 85 22
+dread frames-orders node 5 300.5 473.5 21 79
+dread frames-orders node 6 57 252.25 114 53.5
+dread frames-orders edge 0 owner 2 279,297 254,297 254,257.5 114,257.5
+dread frames-orders edge 1 owner 1 384,283 359,283 359,113.75 72.5,113.75
+dread frames-orders label 1 0 159.5 113.75
+dread frames-orders edge 2 owner 1 384,319 347,319 347,467.5 311,467.5
+dread frames-orders edge 3 owner 1 384,331 359,331 359,479.5 311,479.5
+dread frames-orders edge 4 owner 1 384,307 322,307
+dread frames-orders edge 5 owner 3 572.5,122 511,122 511,137.75 254,137.75 254,130.25 72.5,130.25
+dread frames-orders edge 6 owner 6 114,271 242,271 242,317 279,317
+dread frames-orders label 6 0 157.5 271
+dread frames-orders edge 7 owner 3 572.5,134 523,134 523,307 486,307
+dread frames-orders edge 8 owner 3 572.5,122 511,122 511,137.75 254,137.75 254,233.5 114,233.5
+dread frames-orders edge 9 owner 3 572.5,146 535,146 535,445 477.5,445
+dread frames-orders edge 10 owner 5 290,473.5 230,473.5 230,142.25 72.5,142.25
+dread frames-orders edge 11 owner 6 114,245.5 218,245.5 218,221.5 347,221.5 347,295 384,295
+dread frames-orders group 0 -16 0 670 366
+dread frames-orders group 1 25.5 64 616 106
+dread frames-orders group 2 560 200 78 54
+dread frames-orders group 3 568 230 62 16
+dread frames-orders group 4 263 242 75 108
+dread frames-orders group 5 274 396 219.5 133
+dread frames-parting size 801 491
+dread frames-parting node 0 741 425 54 68
+dread frames-parting node 1 741 209.25 88 41
+dread frames-parting node 2 74.5 370.5 149 40
+dread frames-parting node 3 578.5 235.5 33 49
+dread frames-parting node 4 457 364.5 86 73
+dread frames-parting node 5 307.5 65.5 65 55
+dread frames-parting edge 0 owner 5 340,65.5 377,65.5 377,358.5 414,358.5
+dread frames-parting edge 1 owner 2 149,370.5 414,370.5
+dread frames-parting edge 2 owner 3 595,235.5 620,235.5 620,215.25 697,215.25
+dread frames-parting edge 3 owner 2 149,358.5 174,358.5 174,65.5 275,65.5
+dread frames-parting label 3 0 231 65.5
+dread frames-parting edge 4 owner 5 340,85 365,85 365,429 525,429 525,417.25 714,417.25
+dread frames-parting edge 5 owner 4 500,364.5 525,364.5 525,229.5 562,229.5
+dread frames-parting edge 6 owner 0 714,432.75 620,432.75 620,453 174,453 174,382.5 149,382.5
+dread frames-parting label 6 0 665 432.75
+dread frames-parting edge 7 owner 3 562,241.5 537,241.5 537,453 174,453 174,382.5 149,382.5
+dread frames-parting edge 8 owner 5 340,46 389,46 389,183 620,183 620,203.25 697,203.25
+dread frames-parting group 0 -32 139 833 352
+dread frames-parting group 1 -16 290 800 185
+dread frames-parting group 2 259 0 97 109
+dread frames-cut size 1079 646
+dread frames-cut node 0 295.5 468.5 65 35
+dread frames-cut node 1 1004.5 355 109 60
+dread frames-cut node 2 553.5 624.5 155 43
+dread frames-cut node 3 553.5 547.5 94 31
 dread frames-cut node 4 838.5 202 99 78
-dread frames-cut node 5 62 508 124 80
+dread frames-cut node 5 62 365 124 80
 dread frames-cut node 6 62 140 90 76
-dread frames-cut edge 0 owner 1 950,476 925,476 925,196 888,196
-dread frames-cut edge 1 owner 3 506.5,707 451,707 451,542 238,542 238,515.25 124,515.25
-dread frames-cut edge 2 owner 4 789,182 238,182 238,488.75 124,488.75
-dread frames-cut label 2 0 168.5 488.75
-dread frames-cut edge 3 owner 0 263,611.5 226,611.5 226,527.25 124,527.25
-dread frames-cut edge 4 owner 3 506.5,722 439,722 439,605 328,605
-dread frames-cut label 4 0 371 605
-dread frames-cut edge 5 owner 4 789,202 740,202 740,778.25 631,778.25
-dread frames-cut label 5 0 673 778.25
-dread frames-cut edge 6 owner 1 950,x407f955555555555 238,x407f955555555555 238,503.25 124,503.25
-dread frames-cut edge 7 owner 1 950,520 764,520 764,804.75 631,804.75
-dread frames-cut edge 8 owner 4 888,208 913,208 913,x407eaaaaaaaaaaab 950,x407eaaaaaaaaaaab
-dread frames-cut edge 9 owner 4 789,222 752,222 752,792.75 631,792.75
-dread frames-cut edge 10 owner 2 476,791.5 427,791.5 427,618 328,618
-dread frames-cut group 0 -20 0 1099 669
-dread frames-cut group 1 -16 430 1091 134
+dread frames-cut edge 0 owner 1 950,333 925,333 925,196 888,196
+dread frames-cut edge 1 owner 3 506.5,540 451,540 451,399 238,399 238,372.25 124,372.25
+dread frames-cut edge 2 owner 4 789,182 238,182 238,345.75 124,345.75
+dread frames-cut label 2 0 168.5 345.75
+dread frames-cut edge 3 owner 0 263,468.5 226,468.5 226,384.25 124,384.25
+dread frames-cut edge 4 owner 3 506.5,555 439,555 439,462 328,462
+dread frames-cut label 4 0 371 462
+dread frames-cut edge 5 owner 4 789,202 740,202 740,611.25 631,611.25
+dread frames-cut label 5 0 673 611.25
+dread frames-cut edge 6 owner 1 950,x4076a55555555555 238,x4076a55555555555 238,360.25 124,360.25
+dread frames-cut edge 7 owner 1 950,377 764,377 764,637.75 631,637.75
+dread frames-cut edge 8 owner 4 888,208 913,208 913,x4075baaaaaaaaaab 950,x4075baaaaaaaaaab
+dread frames-cut edge 9 owner 4 789,222 752,222 752,625.75 631,625.75
+dread frames-cut edge 10 owner 2 476,624.5 427,624.5 427,475 328,475
+dread frames-cut group 0 -20 0 1099 502
+dread frames-cut group 1 -16 287 1091 134
 dread frames-cut group 2 1 64 903 193
 dread frames-cut group 3 815 102 47 21

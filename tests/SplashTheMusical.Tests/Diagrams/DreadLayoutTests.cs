@@ -89,6 +89,139 @@ public class DreadLayoutTests
 		  test_entity - satisfies -> test_req
 		""";
 
+	/// <summary>A cycle whose members sit in a group, so the graph's index lists the group's members before the first node.</summary>
+	private const string Feedback = """
+		flowchart LR
+		  start[Start] --> work
+		  subgraph G
+		    work[Work] --> check[Check]
+		  end
+		  check --> start
+		""";
+
+	/// <summary>The example of the collapse prototype: nested groups and a feedback edge from alerts to the operator.</summary>
+	private const string Shop = """
+		flowchart LR
+		  user([Shopper]) --> cdn[CDN]
+		  admin([Operator]) --> console[Admin console]
+		  cdn --> web
+		  cdn --> mobileApi
+
+		  subgraph edge[Edge]
+		    subgraph frontends[Front ends]
+		      web[Web storefront]
+		      mobileApi[Mobile API]
+		      console
+		    end
+		    gateway[API gateway]
+		    auth[Auth service]
+		  end
+
+		  web --> gateway
+		  mobileApi --> gateway
+		  console --> gateway
+		  gateway --> auth
+
+		  subgraph commerce[Commerce]
+		    subgraph catalogue[Catalogue]
+		      products[Product service]
+		      search[Search service]
+		      pricing[Pricing service]
+		      productDb[(Product DB)]
+		      searchIndex[(Search index)]
+		    end
+		    subgraph ordering[Ordering]
+		      cart[Cart service]
+		      checkout[Checkout service]
+		      orders[Order service]
+		      orderDb[(Order DB)]
+		      cartCache[(Cart cache)]
+		    end
+		    subgraph payments[Payments]
+		      payment[Payment service]
+		      fraud[Fraud check]
+		      ledger[(Ledger)]
+		    end
+		  end
+
+		  gateway --> products
+		  gateway --> search
+		  gateway --> cart
+		  gateway --> checkout
+		  gateway --> orders
+		  products --> productDb
+		  products --> pricing
+		  search --> searchIndex
+		  products -->|reindex| searchIndex
+		  cart --> cartCache
+		  cart --> pricing
+		  checkout --> cart
+		  checkout --> orders
+		  checkout --> payment
+		  orders --> orderDb
+		  payment --> fraud
+		  payment --> ledger
+
+		  subgraph fulfilment[Fulfilment]
+		    subgraph warehouse[Warehouse]
+		      inventory[Inventory service]
+		      picking[Picking]
+		      packing[Packing]
+		      stockDb[(Stock DB)]
+		    end
+		    subgraph delivery[Delivery]
+		      shipping[Shipping service]
+		      carriers[Carrier adapters]
+		      tracking[Tracking]
+		    end
+		  end
+
+		  orders --> inventory
+		  inventory --> stockDb
+		  inventory --> picking
+		  picking --> packing
+		  packing --> shipping
+		  shipping --> carriers
+		  carriers --> tracking
+		  products --> inventory
+
+		  subgraph platform[Platform]
+		    subgraph messaging[Messaging]
+		      bus{{Event bus}}
+		      dlq[(Dead letters)]
+		    end
+		    subgraph observe[Observability]
+		      logs[Logs]
+		      metrics[Metrics]
+		      alerts[Alerting]
+		    end
+		    subgraph notify[Notifications]
+		      email[Email]
+		      sms[SMS]
+		      push[Push]
+		    end
+		  end
+
+		  orders -->|order placed| bus
+		  payment -->|paid| bus
+		  shipping -->|shipped| bus
+		  tracking -->|delivered| bus
+		  bus --> email
+		  bus --> sms
+		  bus --> push
+		  bus --> dlq
+		  bus --> metrics
+		  gateway --> logs
+		  orders --> logs
+		  payment --> logs
+		  metrics --> alerts
+		  logs --> alerts
+		  alerts --> admin
+		""";
+
+	/// <summary>The most a frame may run past its last member across the ranks, beyond its padding and border gap.</summary>
+	private const double FrameSlack = 60;
+
 	public static IEnumerable<string> Diagrams() => [Flowchart, State, Class, Er, Requirement];
 
 	[VerifyTest]
@@ -537,6 +670,92 @@ public class DreadLayoutTests
 	private const double Corner = 6;
 
 	private static bool Straight(double ax, double ay, double bx, double by) => Math.Abs(ax - bx) < 0.01 || Math.Abs(ay - by) < 0.01;
+
+	[VerifyTest]
+	public void TheEngineGetsTheOrderTheAuthorWroteTheNodesAndEdgesIn()
+	{
+		var recorder = new Recorder();
+
+		new Mermaid(layoutEngines: [recorder]).RenderSvg(WithLayout("dread", Feedback));
+
+		var graph = Single(recorder.Graphs);
+		var nodes = graph.Nodes.ToDictionary(n => n.Id, n => n.Declared);
+		VerifyEquivalent(nodes, new Dictionary<string, int> { ["start"] = 0, ["work"] = 1, ["check"] = 2 });
+		var edges = graph.Edges.ToDictionary(e => $"{graph.Nodes[e.Source].Id}>{graph.Nodes[e.Target].Id}", e => e.Declared);
+		VerifyEquivalent(edges, new Dictionary<string, int> { ["start>work"] = 0, ["work>check"] = 1, ["check>start"] = 2 });
+		graph.Nodes[0].Id.Should().NotBe("start");
+	}
+
+	[VerifyTest]
+	public void TheEdgeWrittenLastOfACycleRunsBackAndTheFirstNodeStartsTheFlow()
+	{
+		var recorder = new Recorder();
+
+		new Mermaid(layoutEngines: [recorder]).RenderSvg(WithLayout("dread", Feedback));
+
+		var graph = Single(recorder.Graphs);
+		var x = graph.Nodes.ToDictionary(n => n.Id, n => n.X);
+		x["start"].Should().BeLessThan(x["work"]);
+		x["work"].Should().BeLessThan(x["check"]);
+	}
+
+	[VerifyTest]
+	public void AHostsGraphWithNoDeclaredOrderIsTakenInTheOrderOfItsIndex()
+	{
+		var graph = new LayoutGraph { Direction = LayoutDirection.LeftToRight };
+		foreach (var id in new[] { "a", "b", "c" })
+		{
+			graph.Nodes.Add(new LayoutNode { Id = id, Width = 60, Height = 30 });
+		}
+
+		graph.Edges.Add(new LayoutEdge { Id = "e0", Source = 0, Target = 1 });
+		graph.Edges.Add(new LayoutEdge { Id = "e1", Source = 1, Target = 2 });
+		graph.Edges.Add(new LayoutEdge { Id = "e2", Source = 2, Target = 0 });
+
+		var input = DreadLayoutEngine.Input(graph, out _);
+		DreadLayoutEngine.Instance.Layout(graph);
+
+		VerifyEquivalent(input.NodeDeclared, new[] { 0, 1, 2 });
+		VerifyEquivalent(input.EdgeDeclared, new[] { 0, 1, 2 });
+		graph.Nodes[0].X.Should().BeLessThan(graph.Nodes[1].X);
+		graph.Nodes[1].X.Should().BeLessThan(graph.Nodes[2].X);
+	}
+
+	[VerifyTest]
+	public void TheShopExamplesFramesEndNearTheirLastMember()
+	{
+		var recorder = new Recorder();
+
+		new Mermaid(layoutEngines: [recorder]).RenderSvg(WithLayout("dread", Shop));
+
+		var graph = Single(recorder.Graphs);
+		graph.Height.Should().BeLessThan(2600);
+		var x = graph.Nodes.ToDictionary(n => n.Id, n => n.X);
+		x["admin"].Should().BeLessThan(x["alerts"]);
+		var problems = new List<string>();
+		for (var g = 0; g < graph.Groups.Count; g++)
+		{
+			var group = graph.Groups[g];
+			var last = double.NegativeInfinity;
+			foreach (var v in group.Nodes)
+			{
+				last = Math.Max(last, graph.Nodes[v].Y + (graph.Nodes[v].Height / 2));
+			}
+
+			foreach (var inner in group.Groups)
+			{
+				last = Math.Max(last, graph.Groups[inner].Y + (graph.Groups[inner].Height / 2));
+			}
+
+			var past = group.Y + (group.Height / 2) - last;
+			if (past > FrameSlack)
+			{
+				problems.Add($"{group.Id} ends {past} past its last member");
+			}
+		}
+
+		problems.Should().BeEmpty($"{string.Join('\n', problems)}");
+	}
 
 	/// <summary>A seeded graph of <paramref name="nodes"/> boxes and <paramref name="edges"/> edges between boxes drawn at random.</summary>
 	private static LayoutGraph Dense(int nodes, int edges)
