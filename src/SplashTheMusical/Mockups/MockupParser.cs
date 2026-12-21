@@ -46,7 +46,7 @@ internal ref partial struct MockupParser
 	private static (string[] Tags, string Is)[] BuildTagGroups() =>
 	[
 		(["div"], "A box. It holds text or children"),
-		(["p", "h1", "h2", "h3", "h4", "h5", "h6"], "A box of text, wrapped to its width. A heading is bold"),
+		(["p", "h1", "h2", "h3", "h4", "h5", "h6", "pre"], "A box of text, wrapped to its width. A heading is bold. pre keeps its lines, in --mono"),
 		(["header", "nav", "main", "section", "aside", "footer", "article"], "A box, as div"),
 		(["ul", "ol"], "A list. It holds only li, and draws their markers in its left padding"),
 		(["li"], "An item of a list, only in a ul or an ol. It holds text or children"),

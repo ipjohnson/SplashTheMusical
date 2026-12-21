@@ -145,7 +145,6 @@ public class MockupWriterTests
 	[Row("\"x\"", false)]
 	[Row(" lead", false)]
 	[Row("trail ", false)]
-	[Row("a\nb", false)]
 	[Row("a\tb", false)]
 	[Row("-", false)]
 	[Row("1.50", true)]
@@ -165,6 +164,30 @@ public class MockupWriterTests
 		written.Should().Be(plain ? $"mockup\nbody:\n  - p: {text}\n" : $"mockup\nbody:\n  - p: \"{Escaped(text)}\"\n");
 		var again = (MockupDocument)Mockup.Default.Parse(written);
 		again.Body[0].Text.Should().Be(text);
+	}
+
+	[VerifyTest]
+	[Row("a\nb", "  - pre: |-\n      a\n      b\n")]
+	[Row("def f():\n    return 1\n\nf()\n", "  - pre: |\n      def f():\n          return 1\n\n      f()\n")]
+	[Row("a\n\n", "  - pre: |+\n      a\n\n")]
+	[Row("  indented\nb", "  - pre: \"  indented\\nb\"\n")]
+	[Row("a\n  \nb", "  - pre: \"a\\n  \\nb\"\n")]
+	public void WritesATextOfLinesAsABlockScalarWhereItReadsBack(string text, string element)
+	{
+		var written = Mockup.Default.Write(new MockupDocument { Body = [new MockupElement { Tag = "pre", Text = text }] });
+
+		written.Should().Be($"mockup\nbody:\n{element}");
+		((MockupDocument)Mockup.Default.Parse(written)).Body[0].Text.Should().Be(text);
+	}
+
+	[VerifyTest]
+	public void WritesTheTextOfANestedElementAsABlockScalarAtItsDepth()
+	{
+		const string Source = "mockup\nbody:\n  - pre:\n      - code: |\n          name    status\n            editor  ok\n";
+
+		var written = Mockup.Default.Write(Mockup.Default.Parse(Source));
+
+		written.Should().Be(Source);
 	}
 
 	[VerifyTest]
