@@ -213,57 +213,6 @@ internal sealed class DreadInput
 	/// <summary>The second node of each pair that shares a rank.</summary>
 	public int[] SameRankSecond { get; }
 
-	/// <summary>The value of <see cref="NodePin"/> for a node of the first rank.</summary>
-	public const int PinFirst = 1;
-
-	/// <summary>The value of <see cref="NodePin"/> for a node of the last rank.</summary>
-	public const int PinLast = 2;
-
-	/// <summary>
-	/// The value of <see cref="NodePlace"/>, <see cref="EdgeSourcePort"/> and <see cref="EdgeTargetPort"/> for a place
-	/// the engine picks, which is not a number.
-	/// </summary>
-	public const double Free = double.NaN;
-
-	/// <summary>Whether the graph is laid out with the layered path even when it is a forest of rooted trees.</summary>
-	public bool Layered { get; set; }
-
-	/// <summary>
-	/// <see cref="PinFirst"/> for each node that is held in the first rank, <see cref="PinLast"/> for each that is held in
-	/// the last, and 0 for the others, or null when no node is pinned. The pinned nodes of a side have their rank to
-	/// themselves, stand a <see cref="Pitch"/> apart, and take ports a pitch apart with no room beyond them, so a pinned
-	/// node is where the lines of one connection cross the frame around the graph. No edge enters a node pinned first
-	/// and none leaves a node pinned last. The layered path alone reads it, so a caller sets <see cref="Layered"/> too.
-	/// The work graph of <see cref="DreadEnds"/> does not carry the pins, the given ports or the held places, so a graph
-	/// with an edge that ends on a group is laid out without them.
-	/// </summary>
-	public int[]? NodePin { get; set; }
-
-	/// <summary>
-	/// Whether each node keeps its size and takes the places of <see cref="EdgeSourcePort"/> and
-	/// <see cref="EdgeTargetPort"/> for the ends of its edges, or null when no node does.
-	/// </summary>
-	public bool[]? NodePortsGiven { get; set; }
-
-	/// <summary>
-	/// Where each edge leaves its source across the rank, from the node's centre, or <see cref="Free"/> for a place the engine picks,
-	/// or null. It is read only for a source of <see cref="NodePortsGiven"/>.
-	/// </summary>
-	public double[]? EdgeSourcePort { get; set; }
-
-	/// <summary>Where each edge enters its target across the rank, from the node's centre, as <see cref="EdgeSourcePort"/> is.</summary>
-	public double[]? EdgeTargetPort { get; set; }
-
-	/// <summary>
-	/// The place across its rank each node is held to, from 0 for the first of the rank to 1 for the last, or
-	/// <see cref="Free"/> for a node the order search places freely, or null. Each place a node sits from its held place costs
-	/// <see cref="PlaceWeight"/> crossings.
-	/// </summary>
-	public double[]? NodePlace { get; set; }
-
-	/// <summary>The cost, in crossings, of one place between a node and the place <see cref="NodePlace"/> holds it to.</summary>
-	public double PlaceWeight { get; set; }
-
 	/// <summary>
 	/// Throws <see cref="ArgumentException"/>, naming the first fault, when the graph is not one the engine takes: an
 	/// index out of range, an edge end that is neither one node nor one group, a group before the group that holds it,
@@ -379,41 +328,6 @@ internal sealed class DreadInput
 			if (!IsNode(SameRankFirst[p]) || !IsNode(SameRankSecond[p]))
 			{
 				throw new ArgumentException($"Same-rank pair {p} names a node that is not a node.");
-			}
-		}
-
-		if ((NodePin is not null && NodePin.Length != NodeCount) || (NodePortsGiven is not null && NodePortsGiven.Length != NodeCount)
-			|| (NodePlace is not null && NodePlace.Length != NodeCount))
-		{
-			throw new ArgumentException("The pins, the given ports or the held places are not one for each node.");
-		}
-
-		if ((EdgeSourcePort is not null && EdgeSourcePort.Length != EdgeCount) || (EdgeTargetPort is not null && EdgeTargetPort.Length != EdgeCount))
-		{
-			throw new ArgumentException("The given ports are not one for each edge.");
-		}
-
-		if (!(PlaceWeight >= 0) || !double.IsFinite(PlaceWeight))
-		{
-			throw new ArgumentException("The weight of a held place is negative or not finite.");
-		}
-
-		if (NodePin is not null)
-		{
-			for (var v = 0; v < NodeCount; v++)
-			{
-				if (NodePin[v] < 0 || NodePin[v] > PinLast)
-				{
-					throw new ArgumentException($"Node {v} has a pin that is not 0, PinFirst or PinLast.");
-				}
-			}
-
-			for (var e = 0; e < EdgeCount; e++)
-			{
-				if ((EdgeTarget[e] >= 0 && NodePin[EdgeTarget[e]] == PinFirst) || (EdgeSource[e] >= 0 && NodePin[EdgeSource[e]] == PinLast))
-				{
-					throw new ArgumentException($"Edge {e} enters a node pinned first or leaves a node pinned last.");
-				}
 			}
 		}
 	}

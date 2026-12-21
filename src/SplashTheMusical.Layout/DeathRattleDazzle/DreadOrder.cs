@@ -30,24 +30,26 @@ namespace SplashTheMusical.Layout.DeathRattleDazzle;
 internal static class DreadOrder
 {
 	/// <summary>
-	/// Gives each node's item the place <see cref="DreadInput.NodePlace"/> holds it to in
+	/// Gives each node's item the place <see cref="DreadHolds.NodePlace"/> holds it to in
 	/// <see cref="DreadScratch.ItemHeld"/>, and every other item none, which <see cref="DreadCost.Held"/> reads.
 	/// </summary>
 	private static void Held(DreadInput input, DreadScratch scratch)
 	{
-		scratch.HeldWeight = input.NodePlace is null ? 0 : input.PlaceWeight;
-		if (input.NodePlace is null || scratch.HeldWeight <= 0)
+		var holds = scratch.Holds;
+		if (holds is null || holds.NodePlace is null || holds.PlaceWeight <= 0)
 		{
 			scratch.HeldWeight = 0;
 			return;
 		}
+
+		scratch.HeldWeight = holds.PlaceWeight;
 
 		scratch.ItemHeld = DreadScratch.Doubles(scratch.ItemHeld, scratch.ItemCount);
 		Array.Fill(scratch.ItemHeld, double.NaN, 0, scratch.ItemCount);
 		for (var v = 0; v < input.NodeCount; v++)
 		{
 			scratch.Check.Tick();
-			scratch.ItemHeld[scratch.NodeItem[v]] = input.NodePlace[v];
+			scratch.ItemHeld[scratch.NodeItem[v]] = holds.NodePlace[v];
 		}
 	}
 

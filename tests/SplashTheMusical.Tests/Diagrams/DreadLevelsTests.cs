@@ -127,12 +127,13 @@ public class DreadLevelsTests
 	public void ACollapsedGroupKeepsTheOrderOfItsLevel(string direction, string collapsed)
 	{
 		var open = Lay(Flowchart(direction));
-		var closed = Lay(Flowchart(direction) + $"  {collapsed}@{{ view: collapsed }}\n");
+		var closed = Lay(Flowchart(direction) + $"  {collapsed}@{{ view: collapsed }}\n", collapsed);
 		var before = Boxes(open);
 		var after = Boxes(closed);
 		var problems = new List<string>();
 
-		closed.Nodes.Find(node => node.Id == collapsed)!.ClosedGroup.Should().BeTrue();
+		closed.Nodes.Exists(node => node.Id == collapsed).Should().BeTrue();
+		closed.Groups.Exists(group => group.Id == collapsed).Should().BeFalse();
 		var level = Level(open, collapsed);
 		foreach (var a in level)
 		{
@@ -163,7 +164,7 @@ public class DreadLevelsTests
 	[VerifyTest]
 	public void ACollapsedGroupsEdgesAreSquareToo()
 	{
-		var graph = Lay(Flowchart("LR") + "  shop@{ view: collapsed }\n  fronts@{ view: collapsed }\n");
+		var graph = Lay(Flowchart("LR") + "  shop@{ view: collapsed }\n  fronts@{ view: collapsed }\n", "shop", "fronts");
 		var problems = new List<string>();
 
 		Square(graph, problems);
@@ -212,9 +213,10 @@ public class DreadLevelsTests
 
 	private static string Flowchart(string direction) => $"---\nconfig:\n  layout: dread.levels\n---\nflowchart {direction}\n{Nested}\n";
 
-	private static LayoutGraph Lay(string source)
+	/// <summary>Lays <paramref name="source"/> out, with the nodes of the ids of <paramref name="collapsed"/> as collapsed groups, as the core tells the engine.</summary>
+	private static LayoutGraph Lay(string source, params string[] collapsed)
 	{
-		var recorder = new Recorder();
+		var recorder = new Recorder(collapsed);
 		new Mermaid(layoutEngines: [recorder]).RenderSvg(source, new RenderOptions { Limits = ResourceLimits.Unlimited });
 		return Single(recorder.Graphs);
 	}
@@ -304,7 +306,7 @@ public class DreadLevelsTests
 	private static bool On(LayoutPoint point, (double X, double Y, double Width, double Height) box) =>
 		Math.Abs(point.X - box.X) <= (box.Width / 2) + 1 && Math.Abs(point.Y - box.Y) <= (box.Height / 2) + 1;
 
-	private sealed class Recorder : ILayoutEngine
+	private sealed class Recorder(string[] collapsed) : ILayoutEngine
 	{
 		public List<LayoutGraph> Graphs { get; } = [];
 
@@ -313,7 +315,16 @@ public class DreadLevelsTests
 		public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default)
 		{
 			Graphs.Add(graph);
-			DreadLevelsEngine.Instance.Layout(graph, cancellationToken);
+			var closed = new List<int>();
+			for (var v = 0; v < graph.Nodes.Count; v++)
+			{
+				if (Array.IndexOf(collapsed, graph.Nodes[v].Id) >= 0)
+				{
+					closed.Add(v);
+				}
+			}
+
+			DreadLevelsEngine.Instance.Layout(graph, null, closed, cancellationToken);
 		}
 	}
 }

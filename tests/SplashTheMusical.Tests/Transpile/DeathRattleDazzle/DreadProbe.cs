@@ -18,7 +18,8 @@ namespace SplashTheMusical.Tests.Transpile.DeathRattleDazzle;
 /// Four graphs take the stages that keep traces out of foreign frames: one whose groups must change their order, one
 /// whose sides take a second order of the groups, one whose compaction parts an edge from a shared dummy, and one that
 /// no order keeps clear, which the cuts place. One graph, top to bottom and left to right, takes what the levels layout
-/// asks of the layered path: nodes pinned to the first and the last rank, a node with given ports, and held places.
+/// asks of the layered path with <see cref="DreadHolds"/>: nodes pinned to the first and the last rank, a node with given
+/// ports, and held places.
 /// </remarks>
 internal static class DreadProbe
 {
@@ -41,8 +42,8 @@ internal static class DreadProbe
 		Add(lines, "frames-orders", DreadLayout.Run(Orders(), scratch, options));
 		Add(lines, "frames-parting", DreadLayout.Run(Parting(), scratch, options));
 		Add(lines, "frames-cut", DreadLayout.Run(Cut(), scratch, options));
-		Add(lines, "pins-tb", DreadLayout.Run(Pins(DreadDirection.TopToBottom), scratch, options));
-		Add(lines, "pins-lr", DreadLayout.Run(Pins(DreadDirection.LeftToRight), scratch, options));
+		Add(lines, "pins-tb", DreadLayout.Run(Pins(DreadDirection.TopToBottom), scratch, options, null, Holds()));
+		Add(lines, "pins-lr", DreadLayout.Run(Pins(DreadDirection.LeftToRight), scratch, options, null, Holds()));
 		return lines;
 	}
 
@@ -321,13 +322,12 @@ internal static class DreadProbe
 	}
 	/// <summary>
 	/// One level of the levels layout: nodes 0 and 5 are pinned first and held in the order 5 then 0, node 4 is pinned last
-	/// and two legs meet it, and node 2 keeps its size and names the place of each of its four ends.
+	/// and two legs meet it, and node 2 keeps its size and names the place of each of its four ends, by <see cref="Holds"/>.
 	/// </summary>
 	private static DreadInput Pins(DreadDirection direction)
 	{
 		var input = new DreadInput(6, 6, 0, 0, 0);
 		input.Direction = direction;
-		input.Layered = true;
 		var horizontal = direction == DreadDirection.LeftToRight || direction == DreadDirection.RightToLeft;
 		Node(input, 0, 0, 0);
 		Node(input, 1, 90, 40);
@@ -342,33 +342,40 @@ internal static class DreadProbe
 		Edge(input, 4, 3, 4);
 		Edge(input, 5, 2, 4);
 		Label(input, 2, 40, 20);
+		return input;
+	}
+
+	/// <summary>The holds of <see cref="Pins"/>.</summary>
+	private static DreadHolds Holds()
+	{
+		var holds = new DreadHolds();
 		var pins = new int[6];
-		pins[0] = DreadInput.PinFirst;
-		pins[5] = DreadInput.PinFirst;
-		pins[4] = DreadInput.PinLast;
-		input.NodePin = pins;
+		pins[0] = DreadHolds.PinFirst;
+		pins[5] = DreadHolds.PinFirst;
+		pins[4] = DreadHolds.PinLast;
+		holds.NodePin = pins;
 		var given = new bool[6];
 		given[2] = true;
-		input.NodePortsGiven = given;
+		holds.NodePortsGiven = given;
 		var sources = new double[6];
 		var targets = new double[6];
 		targets[1] = 30;
 		targets[2] = -40;
 		sources[3] = 20;
 		sources[5] = -10;
-		input.EdgeSourcePort = sources;
-		input.EdgeTargetPort = targets;
+		holds.EdgeSourcePort = sources;
+		holds.EdgeTargetPort = targets;
 		var places = new double[6];
 		for (var v = 0; v < 6; v++)
 		{
-			places[v] = DreadInput.Free;
+			places[v] = DreadHolds.Free;
 		}
 
 		places[5] = 0;
 		places[0] = 1;
-		input.NodePlace = places;
-		input.PlaceWeight = 1000;
-		return input;
+		holds.NodePlace = places;
+		holds.PlaceWeight = 1000;
+		return holds;
 	}
 
 	private static void Node(DreadInput input, int v, double width, double height)
