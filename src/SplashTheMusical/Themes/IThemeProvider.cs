@@ -16,5 +16,8 @@ public interface IThemeProvider
 	/// <c>themeVariables</c> of the config, as mermaid's <c>getThemeVariables</c> does.
 	/// </summary>
 	/// <exception cref="ArgumentException">No theme answers to <paramref name="name"/>.</exception>
+	/// <exception cref="MermaidFormatException">
+	/// A colour the theme reads is not a colour. A render reports its message as an error, as mermaid.js fails.
+	/// </exception>
 	MermaidValue GetThemeVariables(string name, MermaidValue? overrides);
 }

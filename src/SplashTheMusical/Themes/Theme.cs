@@ -20,7 +20,7 @@ internal abstract class Theme
 	/// <c>themeVariables</c> of the config, or <c>null</c> when no theme has the name. Variables that hold
 	/// <c>undefined</c> are left out.
 	/// </summary>
-	/// <exception cref="FormatException">A colour the theme passes to khroma does not parse.</exception>
+	/// <exception cref="MermaidFormatException">A colour the theme passes to khroma does not parse.</exception>
 	/// <exception cref="InvalidOperationException">The overrides are <see cref="MermaidValue.Null"/>.</exception>
 	public static MermaidValue? Variables(string name, MermaidValue? overrides)
 	{
@@ -265,7 +265,7 @@ internal abstract class Theme
 	protected static MermaidValue Rgba(double r, double g, double b, double a) => Str(Khroma.Rgba(r, g, b, a));
 
 	private static string Color(MermaidValue? color) =>
-		color is { Kind: MermaidValueKind.String } ? color.String : throw new FormatException("Unsupported color format: \"" + Describe(color) + "\"");
+		color is { Kind: MermaidValueKind.String } ? color.String : throw new MermaidFormatException("Unsupported color format: \"" + Describe(color) + "\"");
 
 	private static string Describe(MermaidValue? value) => value switch
 	{

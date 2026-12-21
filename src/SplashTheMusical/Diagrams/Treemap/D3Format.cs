@@ -86,11 +86,11 @@ internal sealed class D3Format
 
 	/// <summary><c>d3.format(specifier)</c>.</summary>
 	/// <param name="maxLength">The longest text the format may pad to. A wider <c>width</c> throws when a value is formatted.</param>
-	/// <exception cref="FormatException">The specifier does not match d3's, with d3's message <c>invalid format: </c>.</exception>
+	/// <exception cref="MermaidFormatException">The specifier does not match d3's, with d3's message <c>invalid format: </c>.</exception>
 	public static D3Format Create(string specifier, long maxLength = int.MaxValue)
 	{
 		ArgumentNullException.ThrowIfNull(specifier);
-		return new D3Format(Specifier.Parse(specifier) ?? throw new FormatException("invalid format: " + specifier), Math.Min(maxLength, int.MaxValue));
+		return new D3Format(Specifier.Parse(specifier) ?? throw new MermaidFormatException("invalid format: " + specifier), Math.Min(maxLength, int.MaxValue));
 	}
 
 	/// <summary>Formats <paramref name="value"/> as the function <c>d3.format</c> returns does.</summary>

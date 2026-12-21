@@ -502,7 +502,7 @@ internal static class FlowchartStyles
 		{
 			return CssDeclaration.FromTheme("background-color", Khroma.Fade(color, 0.5));
 		}
-		catch (FormatException)
+		catch (MermaidFormatException)
 		{
 			return null;
 		}

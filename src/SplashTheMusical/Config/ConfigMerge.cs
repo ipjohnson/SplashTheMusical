@@ -35,7 +35,7 @@ internal static class ConfigMerge
 	/// directives give <paramref name="preamble"/>. <paramref name="siteOptions"/> is what the host hands to
 	/// <c>initialize</c>. <paramref name="themes"/> holds the themes a <c>theme</c> can name, mermaid's when it is null.
 	/// </summary>
-	/// <exception cref="FormatException">A theme variable that the theme passes to a colour function is not a colour.</exception>
+	/// <exception cref="MermaidFormatException">A theme variable that the theme passes to a colour function is not a colour.</exception>
 	public static MermaidValue Apply(MermaidValue? siteOptions, MermaidValue preamble, string diagramType, IThemeProvider? themes = null) =>
 		Apply(new ConfigSite(siteOptions, themes ?? MermaidThemes.Default), preamble, diagramType);
 
@@ -54,7 +54,7 @@ internal static class ConfigMerge
 	}
 
 	/// <summary>The site config <c>initialize</c> sets: the default config with the host's options over it.</summary>
-	/// <exception cref="FormatException">A theme variable that the theme passes to a colour function is not a colour.</exception>
+	/// <exception cref="MermaidFormatException">A theme variable that the theme passes to a colour function is not a colour.</exception>
 	public static MermaidValue Site(MermaidValue? siteOptions, IThemeProvider? themes = null) =>
 		new ConfigSite(siteOptions, themes ?? MermaidThemes.Default).Initialized.Site;
 
@@ -136,13 +136,13 @@ internal static class ConfigMerge
 		public MermaidValue? Theme { get; } = siteWithoutVariables["theme"];
 
 		/// <summary>The site config with its theme's variables.</summary>
-		/// <exception cref="FormatException">A theme variable that the theme passes to a colour function is not a colour.</exception>
+		/// <exception cref="MermaidFormatException">A theme variable that the theme passes to a colour function is not a colour.</exception>
 		public MermaidValue Site => SiteVariables().Site is { } variables
 			? With(siteWithoutVariables, "themeVariables", variables)
 			: Without(siteWithoutVariables, "themeVariables");
 
 		/// <summary>The theme variables of <see cref="SiteCopy"/>, which the site's theme computes on first use.</summary>
-		/// <exception cref="FormatException">A theme variable that the theme passes to a colour function is not a colour.</exception>
+		/// <exception cref="MermaidFormatException">A theme variable that the theme passes to a colour function is not a colour.</exception>
 		public MermaidValue? CopiedVariables => SiteVariables().Copied;
 
 		private Variables SiteVariables()
@@ -198,7 +198,7 @@ internal static class ConfigMerge
 		{
 			variables = themes.GetThemeVariables(theme.String, overrides);
 		}
-		catch (FormatException e)
+		catch (MermaidFormatException e)
 		{
 			// khroma throws on a colour it cannot read, such as "411d4e" without its #, and mermaid.js then draws nothing.
 			throw new MermaidParseException(new MermaidDiagnostic(DiagnosticSeverity.Error, e.Message, 0, 0));

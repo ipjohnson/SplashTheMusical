@@ -29,7 +29,7 @@ internal static class RoughFixture
 					c.Draw(options);
 					problems.Add($"{c.Name}: roughjs throws '{error}', the port draws");
 				}
-				catch (FormatException)
+				catch (RoughPathException)
 				{
 				}
 

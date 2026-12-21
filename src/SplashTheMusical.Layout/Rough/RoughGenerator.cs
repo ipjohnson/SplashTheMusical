@@ -118,7 +118,7 @@ internal static class RoughGenerator
 	/// <summary>
 	/// <c>path</c> of an SVG path's <c>d</c>. A solid fill follows the path's own segments when it has one subpath, and
 	/// fills the flattened points of each subpath otherwise. With <see cref="RoughOptions.Simplification"/> under 1 the
-	/// outline is a linear path through each subpath's simplified points. It throws <see cref="FormatException"/> on a
+	/// outline is a linear path through each subpath's simplified points. It throws <see cref="RoughPathException"/> on a
 	/// <c>d</c> roughjs cannot read.
 	/// </summary>
 	public static RoughDrawable Path(string? d, RoughOptions o)

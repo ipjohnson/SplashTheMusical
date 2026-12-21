@@ -197,6 +197,16 @@ public class MermaidTests
 	}
 
 	[VerifyTest]
+	public void AThemeRefusesAColourKhromaCannotRead()
+	{
+		var overrides = MermaidValue.FromEntries(new OrderedDictionary<string, MermaidValue> { ["primaryColor"] = MermaidValue.FromString("411d4e") });
+
+		Action variables = () => MermaidThemes.Default.GetThemeVariables("base", overrides);
+
+		variables.Should().Throw<MermaidFormatException>().Which.Message.Should().Be("Unsupported color format: \"411d4e\"");
+	}
+
+	[VerifyTest]
 	public void RenderRefusesAFlowchartMermaidJssDagreCannotRank()
 	{
 		// mermaid.js 12.3.0 with layout: dagre throws in dagre's ranking, because the edge ends at subgraph B.
