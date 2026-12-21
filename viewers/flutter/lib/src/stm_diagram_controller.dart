@@ -75,6 +75,15 @@ class StmDiagramController {
   final _time = ValueNotifier<double>(0);
   final _currentStep = ValueNotifier<int>(-1);
   final _isPlaying = ValueNotifier<bool>(false);
+  GroupState? _groupState;
+  final _collapsed = ValueNotifier<List<String>>(const []);
+  void Function(GroupState from, GroupState to, String? anchor)? _onGroups;
+  StmTransition? _motion;
+  double _motionStart = 0;
+  final _motionFrame = ValueNotifier<AnimationFrame?>(null);
+  final _motionTime = ValueNotifier<double>(0);
+  String? _revealAfterMotion;
+  String? _anchor;
 
   /// The controller of the nearest StmDiagram above the context.
   static StmDiagramController? of(BuildContext context) =>
@@ -211,7 +220,87 @@ class StmDiagramController {
   /// Shows the end of the previous step, paused.
   void previousStep() => _player((timing, now) => timing.previousStep(now));
 
+  /// The diagram's groups that open and close, a flowchart's subgraphs. Empty for a diagram with none.
+  List<DiagramGroup> get groups => _groupState?.groups ?? const [];
+
+  /// The ids of the closed groups, in ordinal order.
+  ValueListenable<List<String>> get collapsedGroups => _collapsed;
+
+  /// Whether the id names a group that is closed.
+  bool isGroupClosed(String id) => _groupState?.isClosed(id) ?? false;
+
+  /// Opens the group if it is closed and closes it if it is open, in place: the group's title stays where it is, and
+  /// the camera moves only when the opened group does not fit, by the least that fits it. False when the id names no
+  /// group that is shown.
+  bool toggleGroup(String id) {
+    final state = _groupState;
+    if (state == null || !state.isShown(id)) {
+      return false;
+    }
+    _changeGroups(state, state.toggle(id), id);
+    return true;
+  }
+
+  /// Closes exactly the groups named, with no group held in place.
+  void setCollapsedGroups(Iterable<String> ids) {
+    final state = _groupState;
+    if (state == null) {
+      return;
+    }
+    _changeGroups(state, state.with_(ids.toList()), null);
+  }
+
+  void _changeGroups(GroupState from, GroupState to, String? anchor) {
+    if (from.sameAs(to)) {
+      return;
+    }
+    _groupState = to;
+    _anchor = anchor;
+    _collapsed.value = List.unmodifiable(to.collapsed);
+    _onGroups?.call(from, to, anchor);
+  }
+
   double get _now => _clock.elapsedMicroseconds / Duration.microsecondsPerSecond;
+
+  void _showMotion() {
+    final motion = _motion;
+    if (motion == null) {
+      _motionFrame.value = null;
+      return;
+    }
+    final t = _now - _motionStart;
+    if (t >= motion.motion.duration) {
+      _endMotion();
+      return;
+    }
+    _motionTime.value = t;
+    _motionFrame.value = motion.motion.stateAt(t);
+  }
+
+  void _endMotion() {
+    _motion = null;
+    _motionFrame.value = null;
+    _showPlayer();
+    final id = _revealAfterMotion;
+    _revealAfterMotion = null;
+    if (id != null) {
+      _reveal(id);
+    }
+  }
+
+  /// Moves the camera by the least pan that shows the element, when it does not show already.
+  void _reveal(String id) {
+    final bounds = _drawing?.hits.bounds(id);
+    final viewport = _viewport;
+    if (bounds == null || viewport == null) {
+      return;
+    }
+    final to = _base(true).reveal(bounds, viewport, padding);
+    if (to != _base(true)) {
+      _moved = true;
+      _go(_clamp(to), true);
+    }
+  }
 
   void _player(void Function(PlayerTiming timing, double now) call) {
     final timing = _timing;
@@ -223,6 +312,14 @@ class StmDiagramController {
   }
 
   void _showPlayer() {
+    if (_motion != null) {
+      _showMotion();
+      final ticker = _playerTicker;
+      if (ticker != null && !ticker.isActive) {
+        ticker.start();
+      }
+      return;
+    }
     final timing = _timing;
     final animation = _animation;
     if (timing == null || animation == null) {
@@ -250,12 +347,12 @@ class StmDiagramController {
     }
   }
 
-  void _setAnimation(StmAnimation? animation) {
+  void _setAnimation(StmAnimation? animation, {bool atEnd = false}) {
     if (identical(animation, _animation)) {
       return;
     }
     _animation = animation;
-    _timing = animation == null ? null : PlayerTiming(animation.timeline, _now, !_animations, null);
+    _timing = animation == null ? null : PlayerTiming(animation.timeline, _now, !_animations, atEnd ? false : null);
     _frame.value = null;
     _showPlayer();
   }
@@ -324,6 +421,8 @@ class StmDiagramController {
     _transition = null;
     _playerTicker?.dispose();
     _playerTicker = null;
+    _motion = null;
+    _onGroups = null;
   }
 
   /// Releases the listenables. A controller the host made is the host's to dispose, after its widget is gone.
@@ -335,6 +434,9 @@ class StmDiagramController {
     _time.dispose();
     _currentStep.dispose();
     _isPlaying.dispose();
+    _collapsed.dispose();
+    _motionFrame.dispose();
+    _motionTime.dispose();
   }
 }
 
@@ -364,6 +466,18 @@ extension StmDiagramControllerBinding on StmDiagramController {
 
   /// The state of the animation's layers at [time], null for a still drawing.
   ValueListenable<AnimationFrame?> get frame => _frame;
+
+  /// The state of the layers of a group's motion, null while no group moves.
+  ValueListenable<AnimationFrame?> get motionFrame => _motionFrame;
+
+  /// The seconds since the group's motion started.
+  ValueListenable<double> get motionTime => _motionTime;
+
+  /// The motion that plays, null while no group moves.
+  StmTransition? get motion => _motion;
+
+  /// Where the widget asks for a new drawing when the closed groups change.
+  set onGroups(void Function(GroupState from, GroupState to, String? anchor)? value) => _onGroups = value;
 
   /// The camera of this frame. It is [camera]'s value apart from the frame of a resize, whose camera [camera] gets
   /// after the frame.
@@ -402,7 +516,13 @@ extension StmDiagramControllerBinding on StmDiagramController {
 
   void _setDrawing(StmDrawing drawing) {
     final first = _drawing == null;
+    final transition = drawing.transition;
+    if (transition != null && !first) {
+      _setGroupDrawing(drawing, transition);
+      return;
+    }
     _drawing = drawing;
+    _setGroups(drawing);
     _setAnimation(drawing.animation);
     final viewport = _viewport;
     if (viewport == null || viewport.width <= 0 || viewport.height <= 0) {
@@ -415,6 +535,49 @@ extension StmDiagramControllerBinding on StmDiagramController {
       _go(_clamp(_base(false)), false);
     }
   }
+}
+
+extension on StmDiagramController {
+  /// The group state of a drawing of a new source or look: the closed groups it was rendered with, or the source's.
+  void _setGroups(StmDrawing drawing) {
+    if (drawing.groups.isEmpty) {
+      _groupState = null;
+      _collapsed.value = const [];
+      return;
+    }
+    final state = GroupState.ofIReadOnlyList(drawing.groups);
+    final asked = drawing.collapsed;
+    _groupState = asked == null ? state : state.with_(asked);
+    _collapsed.value = List.unmodifiable(_groupState!.collapsed);
+  }
+
+  /// A drawing after a group opened or closed: the camera follows the clicked title, the motion plays from the drawing
+  /// before, and the camera reveals the group after it when it does not fit.
+  void _setGroupDrawing(StmDrawing drawing, StmTransition transition) {
+    _drawing = drawing;
+    _commit();
+    _ticker?.stop();
+    _transition = null;
+    final camera = _camera.value;
+    _camera.value = Camera(
+      camera.scale,
+      camera.offsetX - camera.scale * transition.shiftX,
+      camera.offsetY - camera.scale * transition.shiftY,
+    );
+    _moved = true;
+    _setAnimation(drawing.animation, atEnd: true);
+    final anchor = _anchorOf(drawing);
+    if (_animations && transition.motion.duration > 0) {
+      _motion = transition;
+      _motionStart = _now;
+      _revealAfterMotion = anchor;
+      _showPlayer();
+    } else if (anchor != null) {
+      _reveal(anchor);
+    }
+  }
+
+  String? _anchorOf(StmDrawing drawing) => _anchor;
 }
 
 /// Gives the widgets under a StmDiagram its controller.

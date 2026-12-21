@@ -107,18 +107,33 @@ final class StmAnimationPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final state = frame.value;
-    final own = (state == null ? still : pictures.base).size;
-    if (own.width > 0 && own.height > 0 && own != size) {
-      canvas.scale(size.width / own.width, size.height / own.height);
-    }
     if (state == null) {
+      final own = still.size;
+      if (own.width > 0 && own.height > 0 && own != size) {
+        canvas.scale(size.width / own.width, size.height / own.height);
+      }
       canvas.drawPicture(still.picture);
       return;
+    }
+    paintFrame(canvas, size, pictures, state, viewBox);
+  }
+
+  /// Draws the base and the layers at the state, in a box of the size over the viewBox.
+  static void paintFrame(
+    Canvas canvas,
+    Size size,
+    StmAnimationPictures pictures,
+    AnimationFrame state,
+    ViewerRect viewBox,
+  ) {
+    final own = pictures.base.size;
+    if (own.width > 0 && own.height > 0 && own != size) {
+      canvas.scale(size.width / own.width, size.height / own.height);
     }
     canvas.save();
     final view = state.view;
     if (view != null) {
-      _inRoot(canvas, () {
+      _inRoot(canvas, viewBox, () {
         canvas.translate(view.x, view.y);
         canvas.scale(view.scale);
       });
@@ -133,7 +148,7 @@ final class StmAnimationPainter extends CustomPainter {
       canvas.save();
       final transform = layer.transform;
       if (transform != null) {
-        _inRoot(canvas, () => canvas.transform(_matrix(transform)));
+        _inRoot(canvas, viewBox, () => canvas.transform(_matrix(transform)));
       }
       if (layer.opacity < 1) {
         canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, layer.opacity));
@@ -145,11 +160,11 @@ final class StmAnimationPainter extends CustomPainter {
         if (paint == null) {
           canvas.drawPicture(shape.shape.picture);
         } else {
-          _inShape(canvas, shape, () => _drawShape(canvas, shape, paint));
+          _inShape(canvas, viewBox, shape, () => _drawShape(canvas, shape, paint));
         }
         canvas.drawPicture(shape.markers.picture);
         if (layer.marks.isNotEmpty) {
-          _inShape(canvas, shape, () => _drawMarks(canvas, shape, layer.marks));
+          _inShape(canvas, viewBox, shape, () => _drawMarks(canvas, shape, layer.marks));
         }
         canvas.drawPicture(shape.after.picture);
       } else {
@@ -164,13 +179,13 @@ final class StmAnimationPainter extends CustomPainter {
   }
 
   /// Runs [apply] on the canvas in the root's coordinates, whose viewBox corner the pictures draw at the origin.
-  void _inRoot(Canvas canvas, void Function() apply) {
+  static void _inRoot(Canvas canvas, ViewerRect viewBox, void Function() apply) {
     canvas.translate(-viewBox.x, -viewBox.y);
     apply();
     canvas.translate(viewBox.x, viewBox.y);
   }
 
-  void _inShape(Canvas canvas, StmShapePictures shape, void Function() draw) {
+  static void _inShape(Canvas canvas, ViewerRect viewBox, StmShapePictures shape, void Function() draw) {
     canvas.save();
     canvas.translate(-viewBox.x, -viewBox.y);
     canvas.transform(shape.toRoot);

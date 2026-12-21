@@ -12,12 +12,27 @@ final class _EventRenderer implements StmRenderer {
   var _disposed = false;
 
   @override
-  Future<StmDrawing> render(String source, {String? look}) async {
+  Future<StmDrawing> render(String source, {String? look, List<String>? collapsed}) async {
     await Future<void>.delayed(Duration.zero);
     if (_disposed) {
       throw StateError('The StmRenderer is disposed.');
     }
-    return (_rendering ??= StmRendering(_parts)).render(source, look: look);
+    return (_rendering ??= StmRendering(_parts)).render(source, look: look, collapsed: collapsed);
+  }
+
+  @override
+  Future<StmDrawing> transition(
+    String source, {
+    String? look,
+    required List<String> from,
+    required List<String> to,
+    String? anchor,
+  }) async {
+    await Future<void>.delayed(Duration.zero);
+    if (_disposed) {
+      throw StateError('The StmRenderer is disposed.');
+    }
+    return (_rendering ??= StmRendering(_parts)).transition(source, look: look, from: from, to: to, anchor: anchor);
   }
 
   @override

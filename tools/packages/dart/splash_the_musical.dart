@@ -20,6 +20,7 @@ export 'viewer.dart'
 		CameraEasing,
 		CameraLimits,
 		CameraTransition,
+		GroupState,
 		HitIndex,
 		HitTarget,
 		PlayerEnding,

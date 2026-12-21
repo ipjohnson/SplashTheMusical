@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -37,6 +38,7 @@ class StmDiagram extends StatefulWidget {
     this.errorBuilder,
     this.focusNode,
     this.autofocus = false,
+    this.collapsible = true,
   });
 
   /// The Mermaid or mockup source.
@@ -72,6 +74,10 @@ class StmDiagram extends StatefulWidget {
   final FocusNode? focusNode;
   final bool autofocus;
 
+  /// Whether a tap on a group, a flowchart's subgraph, opens or closes it in place. [onTap] gets the group's id either
+  /// way.
+  final bool collapsible;
+
   @override
   State<StmDiagram> createState() => StmDiagramState();
 }
@@ -83,6 +89,9 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
   PictureInfo? _picture;
   StmAnimationPictures? _layers;
   StmDrawing? _drawing;
+  StmAnimationPictures? _motionLayers;
+  PictureInfo? _fading;
+  ViewerRect? _fadingBox;
   var _request = 0;
   var _lastFocal = Offset.zero;
   var _lastScale = 1.0;
@@ -102,6 +111,7 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
       _ownController = StmDiagramController();
     }
     controller.attach(this);
+    controller.onGroups = _changeGroups;
     if (widget.renderer == null) {
       _ownRenderer = StmRenderer(icons: widget.icons, textMeasurer: widget.textMeasurer);
     }
@@ -126,6 +136,7 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
         _ownController = StmDiagramController();
       }
       controller.attach(this);
+      controller.onGroups = _changeGroups;
       controller.animations = !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
       final drawing = _drawing;
       if (drawing != null) {
@@ -156,6 +167,7 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
     _ownFocus?.dispose();
     _picture?.picture.dispose();
     _layers?.dispose();
+    _dropMotion();
     super.dispose();
   }
 
@@ -165,7 +177,9 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
     final renderer = _renderer;
     controller.renderStatus = StmRenderPending(source);
     try {
-      final drawing = await renderer.render(source, look: widget.look);
+      // A new look of the same source keeps the groups the reader opened and closed.
+      final kept = _drawing?.source == source && controller.groups.isNotEmpty ? controller.collapsedGroups.value : null;
+      final drawing = await renderer.render(source, look: widget.look, collapsed: kept);
       if (!mounted || request != _request) {
         return;
       }
@@ -191,10 +205,81 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
         return;
       }
       setState(() {
+        _dropMotion();
         _picture?.picture.dispose();
         _layers?.dispose();
         _picture = picture;
         _layers = layers;
+        _drawing = drawing;
+      });
+      controller.renderStatus = StmRenderDone(drawing);
+    } on StmRenderException catch (e) {
+      if (!mounted || request != _request) {
+        return;
+      }
+      setState(() => controller.renderStatus = StmRenderError(source, e));
+    } on StateError {
+      // The renderer was disposed while it rendered, which only a newer render or the widget's dispose does.
+    }
+  }
+
+  void _dropMotion() {
+    _motionLayers?.dispose();
+    _motionLayers = null;
+    _fading?.picture.dispose();
+    _fading = null;
+    _fadingBox = null;
+  }
+
+  /// Renders the drawing with the groups [to] closes and the motion from the one with the groups [from] closes, and
+  /// gives it to the controller, which plays the motion.
+  Future<void> _changeGroups(GroupState from, GroupState to, String? anchor) async {
+    final request = ++_request;
+    final source = widget.source;
+    final renderer = _renderer;
+    try {
+      final drawing = await renderer.transition(
+        source,
+        look: widget.look,
+        from: List.of(from.collapsed),
+        to: List.of(to.collapsed),
+        anchor: anchor,
+      );
+      if (!mounted || request != _request) {
+        return;
+      }
+      final picture = await vg.loadPicture(SvgStringLoader(drawing.svg), null);
+      StmAnimationPictures? layers;
+      StmAnimationPictures? motion;
+      try {
+        if (drawing.animation case final animation?) {
+          layers = await StmAnimationPictures.load(animation);
+        }
+        if (drawing.transition case final transition?) {
+          motion = await StmAnimationPictures.load(transition.motion);
+        }
+      } on Object {
+        picture.picture.dispose();
+        layers?.dispose();
+        rethrow;
+      }
+      if (!mounted || request != _request) {
+        picture.picture.dispose();
+        layers?.dispose();
+        motion?.dispose();
+        return;
+      }
+      setState(() {
+        _dropMotion();
+        _fading = motion == null ? null : _picture;
+        _fadingBox = motion == null ? null : _drawing?.viewBox;
+        if (motion == null) {
+          _picture?.picture.dispose();
+        }
+        _layers?.dispose();
+        _picture = picture;
+        _layers = layers;
+        _motionLayers = motion;
         _drawing = drawing;
       });
       controller.renderStatus = StmRenderDone(drawing);
@@ -224,7 +309,11 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
 
   void _onTapUp(TapUpDetails details) {
     _focus.requestFocus();
-    widget.onTap?.call(controller.elementAt(details.localPosition));
+    final id = controller.elementAt(details.localPosition);
+    widget.onTap?.call(id);
+    if (widget.collapsible && id != null) {
+      controller.toggleGroup(id);
+    }
   }
 
   void _onDoubleTap() {
@@ -345,9 +434,27 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
     );
   }
 
-  /// The still, or the animation's layers at the controller's frame once it has one.
+  /// The still, or the animation's layers at the controller's frame once it has one, or a group's motion while it plays.
   Widget _drawn(StmDiagramController controller, PictureInfo picture, StmDrawing drawing) {
     final layers = _layers;
+    final motion = _motionLayers;
+    final transition = drawing.transition;
+    if (motion != null && transition != null) {
+      return CustomPaint(
+        painter: _MotionPainter(
+          still: layers == null || drawing.animation == null
+              ? _PicturePainter(picture)
+              : StmAnimationPainter(layers, picture, controller.frame, drawing.viewBox),
+          motion: motion,
+          frame: controller.motionFrame,
+          time: controller.motionTime,
+          transition: transition,
+          viewBox: drawing.viewBox,
+          fading: _fading,
+          fadingBox: _fadingBox,
+        ),
+      );
+    }
     if (layers == null || drawing.animation == null) {
       return CustomPaint(painter: _PicturePainter(picture));
     }
@@ -395,6 +502,55 @@ final class _PicturePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_PicturePainter oldDelegate) => oldDelegate.picture != picture;
+}
+
+/// A group's motion while it plays, over the drawing before as it fades out, and the drawing after once it ends.
+final class _MotionPainter extends CustomPainter {
+  _MotionPainter({
+    required this.still,
+    required this.motion,
+    required this.frame,
+    required this.time,
+    required this.transition,
+    required this.viewBox,
+    required this.fading,
+    required this.fadingBox,
+  }) : super(repaint: frame);
+
+  final CustomPainter still;
+  final StmAnimationPictures motion;
+  final ValueListenable<AnimationFrame?> frame;
+  final ValueListenable<double> time;
+  final StmTransition transition;
+  final ViewerRect viewBox;
+  final PictureInfo? fading;
+  final ViewerRect? fadingBox;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final state = frame.value;
+    if (state == null) {
+      still.paint(canvas, size);
+      return;
+    }
+    final before = fading;
+    final box = fadingBox;
+    if (before != null && box != null && transition.fadeOut > 0) {
+      final opacity = (1 - time.value / transition.fadeOut).clamp(0.0, 1.0);
+      if (opacity > 0) {
+        canvas.save();
+        canvas.translate(box.x + transition.shiftX - viewBox.x, box.y + transition.shiftY - viewBox.y);
+        canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, opacity));
+        canvas.drawPicture(before.picture);
+        canvas.restore();
+        canvas.restore();
+      }
+    }
+    StmAnimationPainter.paintFrame(canvas, size, motion, state, viewBox);
+  }
+
+  @override
+  bool shouldRepaint(_MotionPainter oldDelegate) => true;
 }
 
 class _ErrorLine extends StatelessWidget {

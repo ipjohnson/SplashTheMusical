@@ -101,6 +101,26 @@ public sealed record Camera(double Scale, double OffsetX, double OffsetY)
 	}
 
 	/// <summary>
+	/// The camera moved by the least pan that shows the box inside <paramref name="padding"/> pixels of each side of a
+	/// viewer's box of the size, at the same scale: this camera when it shows the box already. On an axis where the box
+	/// is wider than the viewer's box less the padding, its start, the left or the top, goes to the padding.
+	/// </summary>
+	public Camera Reveal(ViewerRect bounds, ViewerSize viewport, double padding) =>
+		Pan(RevealAxis(bounds.X, bounds.Width, OffsetX, viewport.Width, padding), RevealAxis(bounds.Y, bounds.Height, OffsetY, viewport.Height, padding));
+
+	private double RevealAxis(double start, double length, double offset, double size, double padding)
+	{
+		var low = start * Scale + offset;
+		var high = (start + Math.Max(length, 0)) * Scale + offset;
+		if (high - low > size - 2 * padding || low < padding)
+		{
+			return padding - low;
+		}
+
+		return high > size - padding ? size - padding - high : 0;
+	}
+
+	/// <summary>
 	/// Holds the camera to the limits over a diagram whose box is <paramref name="diagram"/>. The scale goes between
 	/// <see cref="CameraLimits.MinScale"/>, or the scale that fits the whole diagram when that is less, and
 	/// <see cref="CameraLimits.MaxScale"/>, about the middle of the viewer's box. Then, on each axis, a diagram larger

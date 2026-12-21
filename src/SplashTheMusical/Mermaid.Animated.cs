@@ -145,7 +145,7 @@ public sealed partial class Mermaid
 			var svg = layered.PartSvg(part);
 			total += svg.Length;
 			ResourceGuard.OutputLength(total, limits);
-			layers.Add(new AnimatedLayer(part.Id, part.FileName, svg) { Shape = layered.Shape(part) });
+			layers.Add(new AnimatedLayer(part.Id, part.FileName, svg) { Shape = layered.Shape(part), Box = layered.Box(part) });
 		}
 
 		return (still, layered, @base, layers, total);
