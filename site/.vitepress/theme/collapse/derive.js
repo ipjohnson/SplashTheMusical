@@ -59,12 +59,14 @@ export function derive(svg, index, collapsed) {
 		if (!frame) continue
 		const b = boxOf(svg, frame.querySelector(':scope > rect') ?? frame)
 		const width = Math.max(140, 8 * entry.label.length + 30)
-		const group = el('g', { class: 'node stmCollapsed', 'data-id': entry.id, transform: `translate(${b.x + width / 2},${b.y + 24})` })
+		const group = el('g', { class: 'node stmDerived', 'data-id': entry.id, transform: `translate(${b.x + width / 2},${b.y + 24})` })
 		group.appendChild(el('rect', { x: -width / 2, y: -24, width, height: 48, rx: 4, fill: '#fff4d6', stroke: '#b7791f', 'stroke-width': 2, 'stroke-dasharray': '6 3' }))
-		const title = el('text', { x: 0, y: -4, 'text-anchor': 'middle', 'font-size': 14, fill: '#28253d' })
+		const plain = 'stroke:none;stroke-width:0;fill:#28253d'
+		const title = el('text', { x: 0, y: -4, 'text-anchor': 'middle', 'font-size': 14, style: plain })
 		title.textContent = entry.label
-		const count = el('text', { x: 0, y: 14, 'text-anchor': 'middle', 'font-size': 13, fill: '#28253d' })
+		const count = el('text', { x: 0, y: 14, 'text-anchor': 'middle', 'font-size': 13, style: plain })
 		count.textContent = `(${entry.leaves} ${entry.leaves === 1 ? 'node' : 'nodes'})`
+		// Not the class stmCollapsed, whose important stroke would reach the text.
 		group.append(title, count)
 		boxes.set(entry.id, group)
 	}

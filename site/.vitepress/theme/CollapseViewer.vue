@@ -157,6 +157,7 @@ function fit() {
 // Draws the set and moves each element from its old place. anchor is the id whose place on screen stays put.
 async function draw(set, anchor, reason) {
 	state.status = 'busy'
+	const clicked = performance.now()
 	const result = await layout(set)
 	if (!result.ok) {
 		Object.assign(state, { status: 'error', message: result.message })
@@ -183,7 +184,10 @@ async function draw(set, anchor, reason) {
 	if (variant.value === 'derived') content = derive(next, result.index, set)
 	setCamera(camera ?? fitBox(content))
 	const after = measure(next)
+	const drawn = performance.now()
 	metrics.value = drawingMetrics(next, after, content)
+	// STM's layout and render in the worker, the worker's round trip, and the click until the drawing is in the page.
+	Object.assign(metrics.value, { stm: result.render, worker: result.total, onScreen: drawn - clicked })
 	globalThis.__collapseMetrics = metrics.value
 
 	// The shift that keeps the anchor where it was on screen, applied to the camera and to every start position.
@@ -279,7 +283,7 @@ async function draw(set, anchor, reason) {
 	const moved = oldSvg ? moveMetrics(before, after, shift) : null
 	if (moved) {
 		const action = reason ?? (anchor ? `${set.has(anchor) ? 'collapse' : 'expand'} ${anchor}` : 'all')
-		moves.value = [...moves.value, { variant: variant.value, action, ...moved }]
+		moves.value = [...moves.value, { variant: variant.value, action, ...moved, stm: result.render, worker: result.total, onScreen: drawn - clicked }]
 		globalThis.__collapseMoves = moves.value
 	}
 	Object.assign(state, { status: 'ready', render: result.render, total: result.total })
@@ -294,6 +298,9 @@ function openOne(set, id, keep) {
 		if (entry.kind === 'subgraph' && entry.parent === id && entry.id !== keep) set.add(entry.id)
 	}
 }
+
+// The measuring script toggles a group by id, past the hit test.
+globalThis.__collapseToggle = id => toggle(id)
 
 function toggle(id) {
 	const entry = byId.value.get(id)
@@ -385,7 +392,7 @@ function pointerUp(event) {
 	drag = undefined
 	if (!press || press.moved) return
 	const hit = root.elementsFromPoint(event.clientX, event.clientY)
-		.map(element => element.closest?.('[data-id]'))
+		.map(element => element.closest?.('g.node[data-id], g.cluster[data-id]'))
 		.find(Boolean)
 	if (hit) toggle(hit.getAttribute('data-id'))
 }
@@ -409,7 +416,7 @@ onMounted(() => {
 	root = host.value.attachShadow({ mode: 'open' })
 	const style = document.createElement('style')
 	style.textContent = ':host{display:block}*{font-family:"Liberation Sans",Arial,sans-serif !important}'
-		+ '.cluster,.node.stmCollapsed{cursor:pointer}.cluster:hover>rect{stroke-width:2px}.node.stmCollapsed:hover{filter:brightness(.95)}'
+		+ '.cluster,.node.stmCollapsed,.node.stmDerived{cursor:pointer}.cluster:hover>rect{stroke-width:2px}.node.stmCollapsed:hover{filter:brightness(.95)}'
 	root.appendChild(style)
 	host.value.addEventListener('wheel', wheel, { passive: false })
 	resize = new ResizeObserver(() => camera && setCamera({ ...camera, height: camera.width * aspect() }))
@@ -461,6 +468,7 @@ onBeforeUnmount(() => {
 			<span><b>Empty in frames</b> {{ (metrics.emptyInFrames * 100).toFixed(0) }}%</span>
 			<span><b>Crossings</b> {{ metrics.crossings }}</span>
 			<span><b>Edge length</b> {{ (metrics.edgeLength / 1000).toFixed(1) }}k</span>
+			<span><b>Time</b> STM {{ metrics.stm.toFixed(0) }} ms, worker {{ metrics.worker.toFixed(0) }} ms, click to drawn {{ metrics.onScreen.toFixed(0) }} ms</span>
 			<template v-if="last">
 				<span><b>Last change</b> {{ last.action }}</span>
 				<span><b>Move less median shift</b> mean {{ last.mean.toFixed(0) }}, largest {{ last.max.toFixed(0) }} ({{ last.worst[0]?.id }})</span>
