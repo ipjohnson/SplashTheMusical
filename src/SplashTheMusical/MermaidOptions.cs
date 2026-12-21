@@ -124,6 +124,14 @@ public sealed record RenderOptions
 	public string? State { get; init; }
 
 	/// <summary>
+	/// A mockup's data sets by name, each as YAML text, which JSON is too. A set given here replaces the source's set of
+	/// that name, and is checked as the source's would be. A name the source does not define is a warning that lists its
+	/// sets. Default: none. No other diagram type reads it.
+	/// </summary>
+	/// <exception cref="MermaidParseException">A render of a mockup with a set that has a problem.</exception>
+	public IReadOnlyDictionary<string, string>? Data { get; init; }
+
+	/// <summary>
 	/// The ids of the groups a flowchart draws collapsed, as a host that lets a person collapse and expand groups gives
 	/// them. They replace what the source says with <c>view: collapsed</c> and what the config's <c>dread.collapse</c>
 	/// block collapses, so an empty collection draws every group open. An id that names no group is left out.

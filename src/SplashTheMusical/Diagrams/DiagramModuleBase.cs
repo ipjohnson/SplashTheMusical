@@ -131,4 +131,20 @@ public abstract class DiagramModuleBase : IDiagramModule, IDiagramStyleRules
 	/// it when nothing is dropped.
 	/// </summary>
 	internal virtual MermaidDocument Strip(MermaidDocument document, StrictStyler styler) => document;
+
+	/// <summary>
+	/// The document drawn with the data sets a host gives by name, for <see cref="RenderOptions.Data"/>, with each
+	/// warning given to <paramref name="report"/>. It never changes <paramref name="document"/>, and returns it for a type
+	/// that reads no data.
+	/// </summary>
+	/// <exception cref="MermaidParseException">A set the host gives has a problem, or the document drawn with it does.</exception>
+	internal virtual MermaidDocument WithData(
+		MermaidDocument document,
+		IReadOnlyDictionary<string, string> data,
+		ResourceLimits limits,
+		Checkpoint checkpoint,
+		Action<MermaidDiagnostic> report) => document;
+
+	/// <summary>The source a document was parsed from, where the problems of its animation block are placed, or <c>null</c>.</summary>
+	internal virtual string? SourceOf(MermaidDocument document) => null;
 }

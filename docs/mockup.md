@@ -10,9 +10,9 @@ A prototype of the first part is built, and the rest is not. `Mockup.Default` re
 and paint, in the presets `wireframe`, `clean` and `none`, in every look and in both SVG outputs. An element's `in`,
 `RenderOptions.State`, `RenderedSvg.States` and `stm render --state` are built. Of [Animation](#animation), the targets, the actions `show`, `hide`, `highlight`,
 `focus`, `callout`, `badge`, `mark`, `clear` and `state`, the presets `build`, `point` and `tour`, and the time a
-step takes to read are built, in both outputs, and so are `walk`, `type` and `press`. Of [Data](#data), `data` as
-lists of rows, `each`, `if` and `$field` are built. A set that is a mapping, `$set.field`, a set given as a number of
-rows, `value: auto`, `fill` and the sets a host gives are not. A part of this design that is not
+step takes to read are built, in both outputs, and so are `walk`, `type` and `press`. [Data](#data) is built: lists
+of rows, a set that is one record with `$set.field`, `each`, `if`, `$field`, a set given as a number of rows,
+`value: auto`, `fill`, `RenderOptions.Data` and `stm render --data`. A part of this design that is not
 built yet is a problem with the code `NotBuilt`, so a source never draws without it. Of what decision 26 added, the familiar
 CSS is built: `display: block`, `inline-flex` and `inline-block`, `em` and `rem`, auto margins and simple grids. The
 [approximated properties](#approximated-properties) are built too, with `transform`'s `translate()` and a shadow's
@@ -1024,7 +1024,9 @@ data:
 | `if: field` | Draws the element only when the row's field has a value other than nothing, `false` or `""`. `if: "!field"` is the opposite |
 
 - A `$field` outside a repeat, or one the row lacks, is a problem that lists the fields. A `$set.field` whose set is
-  not a mapping, or lacks the field, is a problem that lists them too.
+  not a mapping, or lacks the field, is a problem that lists them too. `${set.field}` is the same where a letter
+  follows. `$set.field` reads the set even where a row has a field of the set's name.
+- `each` on a set that is one record is a problem, because a record has no rows.
 - A field's name is letters, digits and `_`, and starts with a letter or `_`. A row's field of another name is a
   problem, because no `$` could read it.
 - A repeat inside a repeat reads the inner row first and then the outer one.
@@ -1039,7 +1041,10 @@ data:
   `stm render screen.mockup --data user=user.json` gives one from a file. A set the host gives replaces the
   source's set of that name, and is checked as the source's would be. A name the source does not define is a
   warning that lists its sets. A host that keeps drawings keys them by the sets it gave too. So a script renders one
-  screen for each test user without editing the source.
+  screen for each test user without editing the source. A problem in a set the host gives is placed in that set's
+  text, and its message starts with `In the set 'user' the host gives:`. It refuses the render with
+  `MermaidParseException`, as a state the source lacks does. The tree is drawn again with the host's sets, and the
+  animation block is read again, so a walk types the host's values.
 
 ### Values STM makes up
 
@@ -1049,6 +1054,10 @@ read-only tables in the core by the kind of the field.
 **The kind of a field** comes from the first of these that names one: the `input`'s `type`, then the words of its
 id and classes, then its label's text, then its placeholder. In a set of made-up rows, a field's kind comes from
 its name, as `$email` gives an email. The words are matched in English, as `email`, `e-mail` and `Email address`.
+A word ends at a character that is not a letter or a digit and before a capital letter after a small one, so
+`first_name` and `firstName` both name a first name. The kinds are tried in the order of the table, so `Email
+address` is an email and `Company name` a company. A control's label is the nearest `label` before it among its
+siblings, with no other control between them, or else the `label` it is inside.
 
 | Kind | Words | Made up as |
 |---|---|---|
@@ -1059,29 +1068,34 @@ its name, as `$email` gives an email. The words are matched in English, as `emai
 | Phone | `type: tel`, `phone`, `mobile` | +1 555 0142, from the numbers 555 0100 to 0199 kept for fiction |
 | Company | `company`, `organisation`, `organization`, `team` | Northwind Labs |
 | Address, city, country | `address`, `street`, `city`, `country` | 12 Elm Street, Portland, Canada |
-| Web address | `url`, `website`, `link` | https://example.com/alex |
+| Web address | `type: url`, `url`, `website`, `link` | https://example.com/alexm |
 | Date | `type: date`, `date`, `due`, `birthday` | Mar 14, 2027 |
 | Number | `type: number`, `count`, `quantity`, `age` | 42 |
 | Amount | `price`, `amount`, `total`, `cost` | $1,204.00 |
 | Status | `status`, `state` | Active, Pending or Paused |
 | Password | `type: password`, `password` | Ten characters, drawn as dots |
 | Title, text | `title`, `subject`, `description`, `notes`, `message` | A short sentence of plain words |
-| Anything else | | The label's text and a number, as Field 1 |
+| Anything else | | The label's text, or the placeholder, and the person's number, as Favourite colour 1. A control with neither is Field 1. A made-up row's field is its name, as Steps 3 |
 
 - **One person for each form and each row.** The made-up values of one row, or of the controls of a source outside
   any repeat, belong to one made-up person, so Alex Morgan's email is alex.morgan@example.com.
 - **The same source gets the same values.** Each value is chosen by the field's kind, the person's number and the
-  seed, which is 1 unless `fill` gives another. Nothing is random, so a test and the Chromium oracle see the same
+  seed, which is 1 unless `fill` gives another. A seed is a whole number from 1 to 1,000,000, and it changes every
+  made-up value of the source, also those of `value: auto` and of made-up rows. The person outside any repeat is
+  number 1, and a row's is its place in its set, from 1. Nothing is random, so a test and the Chromium oracle see the same
   picture. A made-up value is written in one fixed form, which is not a formatting of a number or a date.
 - **The values are plainly made up.** Emails and web addresses are at `example.com`, phone numbers are the ones kept
   for fiction, and the tables hold no real person's name with their details.
 - **A made-up row** has an `id` from 1, and every field the repeat's `$field` names. `data: { people: 5 }` with
   `- tr: { each: people, children: [ { td: $name }, { td: $email }, { td: $status } ] }` draws five rows of names,
   emails and statuses.
-- **The tables are small.** About fifty first names, fifty last names and twenty each of the other lists, as static
-  read-only data. A field of no kind gets the label's text and a number, with no problem, because a made-up value
+- **The tables are small.** Fifty first names, fifty last names, twenty of each other list and the three statuses,
+  as static read-only data in `MockupMadeUp`. A field of no kind gets the label's text and a number, with no problem, because a made-up value
   never stops a drawing.
 - `stm parse` writes `auto` and a number of rows back as written, and does not write the values it made up.
+  `fill: { seed: 1 }` is written as `fill: auto`.
+- `fill` gives a value to an `input`, a `select` and a `textarea` with no `value`, and not to a check box, a radio or
+  a select with options. `value: auto` on any of them is a value STM makes up without `fill`.
 
 ## Components
 

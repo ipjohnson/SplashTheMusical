@@ -13,7 +13,7 @@ namespace SplashTheMusical.Commands;
 public static class StmCommand
 {
 	public const string Usage = """
-		usage: stm render [input] [-o output] [--look name] [--theme name] [--config file] [--attributes] [--ending name] [--state name]
+		usage: stm render [input] [-o output] [--look name] [--theme name] [--config file] [--attributes] [--ending name] [--state name] [--data name=file]
 		       stm render [input] -o file.png [--png] [--scale n] [--font file]... [--look name] [--theme name] [--config file] [--ending name]
 		       stm render --animated [input] -o folder [--look name] [--theme name] [--config file] [--ending name]
 		       stm render --bundle [input] [-o output] [--look name] [--theme name] [--config file] [--ending name]
@@ -62,6 +62,8 @@ public static class StmCommand
 		the folder ending-<n>, n counting the endings from 0.
 		--ending names the ending of the animation block that plays, instead of the first.
 		--state names the state of a .mockup file that render draws. Without it, render draws every state in a row.
+		--data gives the data set name of a .mockup file from a YAML or JSON file, in place of the source's set of that
+		name. It may be given once for each set.
 		""";
 
 	/// <summary>The pixels per unit of a PNG without <c>--scale</c>.</summary>
@@ -216,15 +218,27 @@ public static class StmCommand
 			return 1;
 		}
 
-		if (options.State is not null && !mockup)
+		if ((options.State is not null || options.DataNames.Count > 0) && !mockup)
 		{
-			host.WriteStderr($"stm: {name} is not a .mockup file, so --state does not apply\n");
+			host.WriteStderr($"stm: {name} is not a .mockup file, so {(options.State is not null ? "--state" : "--data")} does not apply\n");
 			return 1;
 		}
 
 		if (command == "render")
 		{
-			var rendered = mermaid.Render(document, options.State is null ? null : new RenderOptions { State = options.State });
+			var data = new Dictionary<string, string>(StringComparer.Ordinal);
+			for (var i = 0; i < options.DataNames.Count; i++)
+			{
+				data[options.DataNames[i]] = host.ReadText(options.DataFiles[i]);
+			}
+
+			var warnings = new List<MermaidDiagnostic>();
+			var rendered = mermaid.Render(document, new RenderOptions { State = options.State, Data = data.Count == 0 ? null : data, Diagnostics = data.Count == 0 ? null : warnings });
+			foreach (var warning in warnings)
+			{
+				host.WriteStderr(warning.ToString() + "\n");
+			}
+
 			if (options.Animated || options.Bundle)
 			{
 				return host.WriteAnimated(rendered, name, options.Output, options.Bundle);
@@ -413,6 +427,11 @@ public static class StmCommand
 
 		public List<string> Fonts { get; } = [];
 
+		/// <summary>The names of the sets <c>--data</c> gives, each with its file at the same place of <see cref="DataFiles"/>.</summary>
+		public List<string> DataNames { get; } = [];
+
+		public List<string> DataFiles { get; } = [];
+
 		/// <summary>The options of <paramref name="args"/>, or null with the usage error in <paramref name="error"/>'s one element.</summary>
 		public static StmOptions? Parse(string command, IReadOnlyList<string> args, string?[] error)
 		{
@@ -472,6 +491,28 @@ public static class StmCommand
 					if (value[0] is { } font)
 					{
 						options.Fonts.Add(font);
+					}
+				}
+				else if (render && arg == "--data")
+				{
+					problem = Next(args, i, null, value);
+					i++;
+					if (value[0] is { } given)
+					{
+						var equals = given.IndexOf('=', StringComparison.Ordinal);
+						if (equals <= 0 || equals == given.Length - 1)
+						{
+							problem = $"--data needs a set's name and a file, such as --data user=user.json, not '{given}'";
+						}
+						else if (options.DataNames.Contains(given.Substring(0, equals)))
+						{
+							problem = $"--data gives the set '{given.Substring(0, equals)}' twice";
+						}
+						else
+						{
+							options.DataNames.Add(given.Substring(0, equals));
+							options.DataFiles.Add(given.Substring(equals + 1));
+						}
 					}
 				}
 				else if (render && arg is "--attributes" or "--animated" or "--bundle" or "--png")
