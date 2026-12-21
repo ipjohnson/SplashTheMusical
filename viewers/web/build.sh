@@ -5,9 +5,10 @@
 # The package's source goes to .artifacts/viewer-web/package with its dependency on splash-the-musical as a file: path
 # to the tarball, as tools/packages/transpiled-svg.sh installs it, and tsc compiles it. npm pack writes its tarball to
 # .artifacts/viewer-web/npm with the dependency at the library's version, as npm would publish the two together. The
-# sample is the npm project .artifacts/viewer-web/sample, which installs both tarballs. sample/cases.mjs writes its
-# diagrams from corpus, and esbuild bundles the page, the package's worker and the page's own worker into
-# .artifacts/viewer-web/sample/site, which sample/serve.mjs serves.
+# sample is the npm project .artifacts/viewer-web/sample, which installs both tarballs and that of
+# splash-the-musical-icons. sample/cases.mjs writes its diagrams from corpus, and esbuild bundles the page, the
+# package's worker and the page's own worker into .artifacts/viewer-web/sample/site, with what they share and each icon
+# pack in a chunk of its own, which sample/serve.mjs serves.
 #
 #   viewers/web/build.sh
 set -euo pipefail
@@ -22,6 +23,12 @@ if [[ ${#tarballs[@]} -ne 1 || ! -f "${tarballs[0]}" ]]; then
 	exit 1
 fi
 tarball="${tarballs[0]}"
+icons_tarballs=("$repo"/.artifacts/transpiled/npm/splash-the-musical-icons-[0-9]*.tgz)
+if [[ ${#icons_tarballs[@]} -ne 1 || ! -f "${icons_tarballs[0]}" ]]; then
+	echo "This needs one tarball of splash-the-musical-icons in .artifacts/transpiled/npm, which tools/packages/transpiled.sh writes." >&2
+	exit 1
+fi
+icons_tarball="${icons_tarballs[0]}"
 version="$(tar -xOzf "$tarball" package/package.json | node -e 'let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => console.log(JSON.parse(s).version))')"
 echo "splash-the-musical: $(basename "$tarball")"
 
@@ -52,7 +59,7 @@ echo "sample"
 cp "$here/sample/index.html" "$here/sample/main.ts" "$here/sample/icons.ts" "$here/sample/icons-worker.ts" "$here/sample/icons.json" \
 	"$here/sample/serve.mjs" "$here/sample/element.test.mjs" "$out/sample/"
 node "$here/manifest.mjs" "$here/sample/package.json" "$out/sample/package.json" - \
-	"splash-the-musical=file:$tarball" "splash-the-musical-viewer=file:$viewer"
+	"splash-the-musical=file:$tarball" "splash-the-musical-icons=file:$icons_tarball" "splash-the-musical-viewer=file:$viewer"
 (cd "$out/sample" && npm install --no-audit --no-fund --loglevel=error) > "$out/sample-npm-install.txt" 2>&1 || {
 	cat "$out/sample-npm-install.txt" >&2
 	echo "npm install in .artifacts/viewer-web/sample failed." >&2
@@ -62,7 +69,7 @@ node "$here/sample/cases.mjs" "$repo" "$out/sample"
 mkdir -p "$out/sample/site/icon-sets"
 cp "$here/sample/icons.json" "$out/sample/site/icon-sets/sample.json"
 (cd "$out/sample" && npx --no-install esbuild main.ts icons-worker.ts worker=splash-the-musical-viewer/default-worker \
-	--bundle --format=esm --target=es2022 --entry-names=[name] --outdir=site --log-level=warning)
+	--bundle --splitting --format=esm --target=es2022 --entry-names=[name] --chunk-names=chunks/[name]-[hash] --outdir=site --log-level=warning)
 cp "$out/sample/index.html" "$out/sample/site/"
-echo "esbuild: $(cd "$out/sample/site" && for f in *.js; do printf '%s %s KB, ' "$f" "$(du -k "$f" | cut -f1)"; done | sed -e 's/, $//')"
+echo "esbuild: $(cd "$out/sample/site" && for f in *.js; do printf '%s %s KB, ' "$f" "$(du -k "$f" | cut -f1)"; done | sed -e 's/, $//'), and $(find "$out/sample/site/chunks" -name '*.js' | wc -l | tr -d ' ') chunks of $(du -sk "$out/sample/site/chunks" | cut -f1) KB"
 echo "Wrote .artifacts/viewer-web/npm/$(basename "$viewer") and the sample page in .artifacts/viewer-web/sample/site."

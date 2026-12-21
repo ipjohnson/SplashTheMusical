@@ -1,4 +1,5 @@
 using SplashTheMusical.Benchmarks;
+using SplashTheMusical.IconPacks;
 using SplashTheMusical.Icons;
 
 namespace SplashTheMusical.Tests.Viewer;
@@ -25,6 +26,9 @@ public class WebViewerSvgsTests
 	private static readonly Mermaid IconsRenderer = new(
 		modules: [Mockup.Module],
 		icons: IconRegistry.Default.With(IconPack.FromIconifyJson(File.ReadAllText(Path.Combine(Repository.Root(), "viewers/web/sample/icons.json")))));
+
+	/// <summary>The renderer of the page's diagram that draws the packs of <c>splash-the-musical-icons</c>.</summary>
+	private static readonly Mermaid BundledRenderer = new(modules: [Mockup.Module], icons: BundledIcons.Default);
 
 	private static readonly RenderOptions ViewerOptions = new() { Animation = AnimationOptions.Default with { Autoplay = false } };
 
@@ -57,6 +61,7 @@ public class WebViewerSvgsTests
 			{
 				"default" or "collapsible" => DefaultRenderer,
 				"icons" => IconsRenderer,
+				"bundled" => BundledRenderer,
 				var other => throw new FormatException($"There is no renderer {other}."),
 			};
 			var options = line[..tab] == "collapsible" ? CollapsibleOptions : ViewerOptions;

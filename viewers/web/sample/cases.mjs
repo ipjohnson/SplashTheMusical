@@ -27,6 +27,7 @@ add('icons', icons, 'added', 'icons', 'icons: a set the page adds');
 add('icons', icons, 'loaded', 'icons', 'icons: a loader the page gives');
 add('icons', icons, 'url', 'icons', 'icons: the icons attribute');
 add('icons', icons, 'worker', 'icons', "icons: the page's own worker");
+add('icons', 'viewers/web/sample/bundled-icons.mmd', 'bundled', 'bundled', 'icons: the bundled packs');
 
 add('collapse', 'viewers/web/sample/shop.mmd', 'default', 'collapsible');
 // A flowchart of 8 groups and 104 nodes, which the Chromium test times a click on.

@@ -2,13 +2,14 @@
 // controls a host builds on the element's controller and events.
 import * as viewer from 'splash-the-musical-viewer';
 import { StmRenderer, type StmAnimationState, type StmDiagramElement, type StmIconSet, type StmRenderErrorEventDetail, type StmRenderEventDetail } from 'splash-the-musical-viewer';
+import { bundledIcons } from 'splash-the-musical-icons/browser';
 import cases from './cases.json';
 import sampleIcons from './icons.json';
 
 interface SampleCase {
 	id: string;
 	group: 'animation' | 'mockup' | 'icons' | 'collapse' | 'corpus';
-	renderer: 'default' | 'added' | 'loaded' | 'url' | 'worker';
+	renderer: 'default' | 'added' | 'loaded' | 'url' | 'worker' | 'bundled';
 	path: string;
 	source: string;
 }
@@ -22,9 +23,13 @@ const added = new StmRenderer(packageWorker());
 void added.icons.add(sampleIcons as StmIconSet);
 const loaded = new StmRenderer(packageWorker());
 loaded.icons.use((prefix) => (prefix === sampleIcons.prefix ? (sampleIcons as StmIconSet) : null));
+// The packs of splash-the-musical-icons, each loaded on the first use of one of its prefixes.
+const bundled = new StmRenderer(packageWorker());
+bundled.icons.use(bundledIcons);
 const renderers = {
 	added,
 	loaded,
+	bundled,
 	url: new StmRenderer(packageWorker()),
 	worker: new StmRenderer(new Worker(new URL('./icons-worker.js', import.meta.url), { type: 'module' })),
 };

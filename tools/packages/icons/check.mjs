@@ -1,7 +1,7 @@
 // Checks the npm package splash-the-musical-icons that tools/packages/transpiled.sh builds in <folder>, as
 // BundledIconsTests checks .NET's BundledIcons: its prefixes, every name of src/SplashTheMusical.IconPacks/Generated/icons.txt,
-// the names outside the bundle, the wrapped provider answering first, and each pack read on the first lookup of one of
-// its prefixes. It prints each problem and exits with 1 on any.
+// the names outside the bundle, the wrapped provider answering first, each pack read on the first lookup of one of
+// its prefixes, and the packs its browser entry gives. It prints each problem and exits with 1 on any.
 //
 //   node tools/packages/icons/check.mjs <folder>
 import { createRequire, syncBuiltinESMExports } from 'node:module';
@@ -87,6 +87,18 @@ const wrapped = new BundledIcons(host);
 check(wrapped.fallback === host, 'fallback is not the provider given.');
 check(wrapped.getIcon('logos:aws-lambda')?.body === '<rect width="7" height="7"/>', "The host's logos:aws-lambda does not win.");
 check(wrapped.getIcon('logos:kubernetes') !== null, 'logos:kubernetes is not an icon over a host pack of logos.');
+
+// The browser entry gives each pack as the file's JSON, by the prefixes of packs.json, and reads nothing on import.
+const browser = await import(pathToFileURL(join(folder, 'dist/browser.js')).href);
+const packFiles = JSON.parse(readFileSync(join(folder, 'packs/packs.json'), 'utf8'));
+check(browser.bundledPrefixes.join(' ') === Object.keys(packFiles).join(' '), `The browser entry's prefixes are ${browser.bundledPrefixes.join(' ')}, not those of packs.json.`);
+for (const [prefix, file] of Object.entries(packFiles)) {
+	const set = await browser.bundledIcons(prefix);
+	const expected = JSON.parse(readFileSync(join(folder, 'packs', file), 'utf8'));
+	check(set !== null && JSON.stringify(set) === JSON.stringify(expected), `The browser entry's pack of ${prefix} is not packs/${file}.`);
+}
+check((await browser.bundledIcons('other')) === null, 'The browser entry has a pack of other.');
+check((await browser.bundledIcons('fa')) === (await browser.bundledIcons('fas')), 'The browser entry loads the pack of fa and fas twice.');
 
 if (problems.length > 0) {
 	console.error(problems.join('\n'));
