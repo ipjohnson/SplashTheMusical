@@ -61,9 +61,6 @@ public sealed class LayoutGraph
 	/// </summary>
 	public List<LayoutNodePair> SameRank { get; init; } = [];
 
-	/// <summary>The config's <c>dread</c> block, which STM's own layouts read, or null for none.</summary>
-	internal Config.DreadConfig? Dread { get; init; }
-
 	/// <summary>The width of the laid out graph, which the engine sets.</summary>
 	public double Width { get; set; }
 
@@ -95,9 +92,6 @@ public sealed class LayoutNode
 	/// stands for a collapsed group has the place of the first node the group holds.
 	/// </summary>
 	internal int Declared { get; set; } = -1;
-
-	/// <summary>Whether the node stands for a collapsed group, such as a flowchart subgraph with <c>view: collapsed</c>.</summary>
-	internal bool ClosedGroup { get; init; }
 
 	public double X { get; set; }
 

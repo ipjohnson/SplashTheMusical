@@ -38,19 +38,32 @@ internal sealed partial class FlowchartElk
 		}
 
 		var graph = Input(nodes, edges, direction, context.Config, "elk.layered");
-		var (host, groups) = HostGraph(graph, direction, nodeSpacing, rankSpacing, context.Config.Dread);
+		// The levels layout is told which nodes stand for a collapsed group. No other engine is, so no other makes the list.
+		var closed = engine is DreadLevelsEngine ? new List<int>() : null;
+		var (host, groups) = HostGraph(graph, direction, nodeSpacing, rankSpacing, closed);
 		var (nodeCount, groupCount) = (host.Nodes.Count, host.Groups.Count);
 		ResourceGuard.NodesAfterLayout(nodeCount + groupCount + 1, context.Limits);
-		Call(engine, host, context);
+		Call(engine, host, context, closed);
 		return DrawPlaced(graph, HostResult(engine.Name, graph, host, groups, nodeCount, groupCount), painter);
 	}
 
 	/// <summary>The engine's call, with the render's token cancelled at its deadline too, and the render's checks before and after it.</summary>
-	private static void Call(ILayoutEngine engine, LayoutGraph graph, DiagramRenderContext context)
+	private static void Call(ILayoutEngine engine, LayoutGraph graph, DiagramRenderContext context, List<int>? closed)
 	{
 		var checkpoint = context.Checkpoint;
 		checkpoint.Check();
-		if (engine is DreadLayoutEngine dread)
+
+		// A call that reads the config's dread block, or the collapsed nodes, is a method of its own, so the call of a
+		// render without them captures what it did and allocates no byte more.
+		if (engine is DreadLevelsEngine)
+		{
+			CallLevels((DreadLevelsEngine)engine, graph, context.Config.Dread, closed, checkpoint);
+		}
+		else if (engine is DreadLayoutEngine && !ReferenceEquals(context.Config.Dread, Config.DreadConfig.Default))
+		{
+			CallDread((DreadLayoutEngine)engine, graph, context.Scratch?.Dagre, context.Config.Dread, checkpoint);
+		}
+		else if (engine is DreadLayoutEngine dread)
 		{
 			var pool = context.Scratch?.Dagre;
 			CallWithDeadline(checkpoint, token => dread.Layout(graph, pool, token));
@@ -62,6 +75,12 @@ internal sealed partial class FlowchartElk
 
 		checkpoint.Check();
 	}
+
+	private static void CallDread(DreadLayoutEngine engine, LayoutGraph graph, Layout.Dagre.DagreScratch? pool, Config.DreadConfig dread, Checkpoint checkpoint) =>
+		CallWithDeadline(checkpoint, token => engine.Layout(graph, pool, dread, token));
+
+	private static void CallLevels(DreadLevelsEngine engine, LayoutGraph graph, Config.DreadConfig dread, List<int>? closed, Checkpoint checkpoint) =>
+		CallWithDeadline(checkpoint, token => engine.Layout(graph, dread, closed, token));
 
 	/// <summary>
 	/// Calls <paramref name="call"/> with the render's token, cancelled at the render's deadline too. A cancellation by the
@@ -86,12 +105,13 @@ internal sealed partial class FlowchartElk
 	}
 
 	/// <summary>The graph as a host engine gets it, and the id of each group by its index.</summary>
-	private static (LayoutGraph Graph, Dictionary<string, int> Groups) HostGraph(ElkGraph graph, string direction, double nodeSpacing, double rankSpacing, Config.DreadConfig dread)
+	/// <param name="closed">Takes the index of each node that stands for a collapsed group, or null when the engine does not read them.</param>
+	private static (LayoutGraph Graph, Dictionary<string, int> Groups) HostGraph(ElkGraph graph, string direction, double nodeSpacing, double rankSpacing, List<int>? closed)
 	{
-		var host = new LayoutGraph { Direction = HostDirection(direction), NodeSpacing = nodeSpacing, RankSpacing = rankSpacing, Dread = dread };
+		var host = new LayoutGraph { Direction = HostDirection(direction), NodeSpacing = nodeSpacing, RankSpacing = rankSpacing };
 		var nodes = new Dictionary<string, int>(StringComparer.Ordinal);
 		var groups = new Dictionary<string, int>(StringComparer.Ordinal);
-		AddHostChildren(graph, graph.Root, -1, host, nodes, groups);
+		AddHostChildren(graph, graph.Root, -1, host, nodes, groups, closed);
 
 		// The diagram's nodes are in the order the author wrote them, and a flowchart gives each node's place itself. A
 		// node whose id an earlier node has stays undeclared.
@@ -144,7 +164,7 @@ internal sealed partial class FlowchartElk
 		_ => LayoutLine.Solid,
 	};
 
-	private static void AddHostChildren(ElkGraph graph, ElkGraphNode parent, int group, LayoutGraph host, Dictionary<string, int> nodes, Dictionary<string, int> groups)
+	private static void AddHostChildren(ElkGraph graph, ElkGraphNode parent, int group, LayoutGraph host, Dictionary<string, int> nodes, Dictionary<string, int> groups, List<int>? closed)
 	{
 		var firstRank = -1;
 		foreach (var child in parent.Children ?? [])
@@ -173,20 +193,17 @@ internal sealed partial class FlowchartElk
 					host.Groups[group].Groups.Add(index);
 				}
 
-				AddHostChildren(graph, child, index, host, nodes, groups);
+				AddHostChildren(graph, child, index, host, nodes, groups, closed);
 			}
 			else
 			{
 				var index = host.Nodes.Count;
-				host.Nodes.Add(new LayoutNode
+				host.Nodes.Add(new LayoutNode { Id = graph.EngineId(child), Width = child.Width ?? 0, Height = child.Height ?? 0, Group = group, Outline = Outline(node) });
+				if (closed is not null && node.Shape == CollapsedGroupShape)
 				{
-					Id = graph.EngineId(child),
-					Width = child.Width ?? 0,
-					Height = child.Height ?? 0,
-					Group = group,
-					Outline = Outline(node),
-					ClosedGroup = node.Shape == CollapsedGroupShape,
-				});
+					closed.Add(index);
+				}
+
 				if (!groups.ContainsKey(child.Id))
 				{
 					nodes.TryAdd(child.Id, index);

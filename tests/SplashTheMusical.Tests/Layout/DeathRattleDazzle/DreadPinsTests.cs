@@ -3,9 +3,9 @@ using SplashTheMusical.Layout.DeathRattleDazzle;
 namespace SplashTheMusical.Tests.Layout.DeathRattleDazzle;
 
 /// <summary>
-/// What the levels layout asks of the layered path: <see cref="DreadInput.NodePin"/>, <see cref="DreadInput.NodePortsGiven"/>
-/// with the places of <see cref="DreadInput.EdgeSourcePort"/> and <see cref="DreadInput.EdgeTargetPort"/>,
-/// <see cref="DreadInput.NodePlace"/> and <see cref="DreadInput.Layered"/>.
+/// <see cref="DreadHolds"/>, what the levels layout asks of the layered path: <see cref="DreadHolds.NodePin"/>,
+/// <see cref="DreadHolds.NodePortsGiven"/> with the places of <see cref="DreadHolds.EdgeSourcePort"/> and
+/// <see cref="DreadHolds.EdgeTargetPort"/>, and <see cref="DreadHolds.NodePlace"/>.
 /// </summary>
 public class DreadPinsTests
 {
@@ -20,10 +20,9 @@ public class DreadPinsTests
 		input.NodeHeight[3] = 0;
 		input.NodeWidth[4] = 0;
 		input.NodeHeight[4] = 0;
-		input.NodePin = [0, 0, 0, DreadInput.PinFirst, DreadInput.PinLast];
-		input.Layered = true;
+		var holds = new DreadHolds { NodePin = [0, 0, 0, DreadHolds.PinFirst, DreadHolds.PinLast] };
 
-		var result = DreadLayout.Run(input, new DreadScratch(), new DreadOptions());
+		var result = DreadLayout.Run(input, new DreadScratch(), new DreadOptions(), null, holds);
 		var gate = DreadGate.Measure(input, result);
 
 		for (var v = 0; v < 3; v++)
@@ -43,11 +42,10 @@ public class DreadPinsTests
 		var input = Graph(3, [(2, 0), (1, 0)]);
 		input.NodeWidth[2] = 0;
 		input.NodeHeight[2] = 0;
-		input.NodePin = [0, 0, DreadInput.PinFirst];
-		input.Layered = true;
+		var holds = new DreadHolds { NodePin = [0, 0, DreadHolds.PinFirst] };
 		var scratch = new DreadScratch();
 
-		DreadLayout.Run(input, scratch, new DreadOptions());
+		DreadLayout.Run(input, scratch, new DreadOptions(), null, holds);
 
 		scratch.NodeRank[2].Should().Be(0);
 		scratch.NodeRank[1].Should().Be(1);
@@ -61,10 +59,9 @@ public class DreadPinsTests
 		var input = Graph(4, [(0, 3), (1, 3), (2, 3)]);
 		input.NodeWidth[3] = 2 * input.Pitch;
 		input.NodeHeight[3] = 0;
-		input.NodePin = [0, 0, 0, DreadInput.PinLast];
-		input.Layered = true;
+		var holds = new DreadHolds { NodePin = [0, 0, 0, DreadHolds.PinLast] };
 
-		var result = DreadLayout.Run(input, new DreadScratch(), new DreadOptions());
+		var result = DreadLayout.Run(input, new DreadScratch(), new DreadOptions(), null, holds);
 
 		var ends = new List<double>();
 		for (var e = 0; e < 3; e++)
@@ -87,10 +84,9 @@ public class DreadPinsTests
 		input.NodeHeight[1] = 0;
 		input.NodeWidth[2] = 0;
 		input.NodeHeight[2] = 0;
-		input.NodePin = [0, DreadInput.PinFirst, DreadInput.PinFirst];
-		input.Layered = true;
+		var holds = new DreadHolds { NodePin = [0, DreadHolds.PinFirst, DreadHolds.PinFirst] };
 
-		var result = DreadLayout.Run(input, new DreadScratch(), new DreadOptions());
+		var result = DreadLayout.Run(input, new DreadScratch(), new DreadOptions(), null, holds);
 
 		Math.Abs(result.NodeX[1] - result.NodeX[2]).Should().BeApproximately(input.Pitch, Eps);
 	}
@@ -103,12 +99,9 @@ public class DreadPinsTests
 		input.Direction = DreadDirection.LeftToRight;
 		input.NodeWidth[1] = 100;
 		input.NodeHeight[1] = 300;
-		input.NodePortsGiven = [false, true, false];
-		input.EdgeTargetPort = [60, DreadInput.Free];
-		input.EdgeSourcePort = [DreadInput.Free, -90];
-		input.Layered = true;
+		var holds = new DreadHolds { NodePortsGiven = [false, true, false], EdgeTargetPort = [60, DreadHolds.Free], EdgeSourcePort = [DreadHolds.Free, -90] };
 
-		var result = DreadLayout.Run(input, new DreadScratch(), new DreadOptions());
+		var result = DreadLayout.Run(input, new DreadScratch(), new DreadOptions(), null, holds);
 		var gate = DreadGate.Measure(input, result);
 
 		result.NodeWidth[1].Should().BeApproximately(100, Eps);
@@ -125,30 +118,26 @@ public class DreadPinsTests
 	{
 		// a -> b and a -> c: b is declared first and stands first, until the places hold c before it.
 		var free = Graph(3, [(0, 1), (0, 2)]);
-		free.Layered = true;
 		var held = Graph(3, [(0, 1), (0, 2)]);
-		held.Layered = true;
-		held.NodePlace = [DreadInput.Free, 1, 0];
-		held.PlaceWeight = 1000;
+		var holds = new DreadHolds { NodePlace = [DreadHolds.Free, 1, 0], PlaceWeight = 1000 };
 
-		var before = DreadLayout.Run(free, new DreadScratch(), new DreadOptions());
+		var before = DreadLayout.Run(free, new DreadScratch(), new DreadOptions(), null, new DreadHolds());
 		var (b, c) = (before.NodeX[1], before.NodeX[2]);
-		var after = DreadLayout.Run(held, new DreadScratch(), new DreadOptions());
+		var after = DreadLayout.Run(held, new DreadScratch(), new DreadOptions(), null, holds);
 
 		b.Should().BeLessThan(c);
 		after.NodeX[2].Should().BeLessThan(after.NodeX[1]);
 	}
 
 	[VerifyTest]
-	public void LayeredDrawsATreeWithTheLayeredPath()
+	public void HoldsDrawATreeWithTheLayeredPath()
 	{
 		var tree = new DreadScratch();
 		var layered = new DreadScratch();
 		var input = Graph(2, [(0, 1)]);
 
 		DreadLayout.Run(input, tree, new DreadOptions());
-		input.Layered = true;
-		DreadLayout.Run(input, layered, new DreadOptions());
+		DreadLayout.Run(input, layered, new DreadOptions(), null, new DreadHolds());
 
 		tree.RankCount.Should().Be(0);
 		layered.RankCount.Should().Be(2);
@@ -158,27 +147,35 @@ public class DreadPinsTests
 	public void APinOutsideItsValuesThrows()
 	{
 		var input = Graph(2, [(0, 1)]);
-		input.NodePin = [0, 3];
+		var holds = new DreadHolds { NodePin = [0, 3] };
 
-		Throws<ArgumentException>(input.Validate).Message.Should().Be("Node 1 has a pin that is not 0, PinFirst or PinLast.");
+		Throws<ArgumentException>(() => holds.Validate(input)).Message.Should().Be("Node 1 has a pin that is not 0, PinFirst or PinLast.");
 	}
 
 	[VerifyTest]
 	public void AnEdgeIntoANodePinnedFirstThrows()
 	{
 		var input = Graph(2, [(0, 1)]);
-		input.NodePin = [0, DreadInput.PinFirst];
+		var holds = new DreadHolds { NodePin = [0, DreadHolds.PinFirst] };
 
-		Throws<ArgumentException>(input.Validate).Message.Should().Be("Edge 0 enters a node pinned first or leaves a node pinned last.");
+		Throws<ArgumentException>(() => holds.Validate(input)).Message.Should().Be("Edge 0 enters a node pinned first or leaves a node pinned last.");
 	}
 
 	[VerifyTest]
 	public void PinsThatAreNotOneForEachNodeThrow()
 	{
 		var input = Graph(2, [(0, 1)]);
-		input.NodePin = [0];
+		var holds = new DreadHolds { NodePin = [0] };
 
-		Throws<ArgumentException>(input.Validate).Message.Should().Be("The pins, the given ports or the held places are not one for each node.");
+		Throws<ArgumentException>(() => holds.Validate(input)).Message.Should().Be("The pins, the given ports or the held places are not one for each node.");
+	}
+
+	[VerifyTest]
+	public void HoldsOfAGraphWithAGroupThrow()
+	{
+		var input = new DreadInput(1, 0, 1, 0, 0);
+
+		Throws<ArgumentException>(() => new DreadHolds().Validate(input)).Message.Should().Be("A graph with holds has a group.");
 	}
 
 	private static DreadInput Graph(int nodes, (int From, int To)[] edges)

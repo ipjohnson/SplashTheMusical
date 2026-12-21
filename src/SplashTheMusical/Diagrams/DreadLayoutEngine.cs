@@ -1,4 +1,5 @@
 using System.Globalization;
+using SplashTheMusical.Config;
 using SplashTheMusical.Layout.Dagre;
 using SplashTheMusical.Layout.DeathRattleDazzle;
 
@@ -38,15 +39,22 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 
 	public string Name => GraphLayoutChoice.Dread;
 
-	public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default) => Layout(graph, null, cancellationToken);
+	public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default) => Layout(graph, null, null, cancellationToken);
 
 	/// <summary>Lays out <paramref name="graph"/> with the engine buffers <paramref name="pool"/> keeps, or with new ones without it.</summary>
-	public void Layout(LayoutGraph graph, DagreScratch? pool, CancellationToken cancellationToken)
+	public void Layout(LayoutGraph graph, DagreScratch? pool, CancellationToken cancellationToken) => Layout(graph, pool, null, cancellationToken);
+
+	/// <summary>
+	/// Lays out <paramref name="graph"/> with the engine buffers <paramref name="pool"/> keeps, or with new ones without
+	/// it, and with the settings of the config's <paramref name="dread"/> block, or with none of them without it.
+	/// </summary>
+	public void Layout(LayoutGraph graph, DagreScratch? pool, DreadConfig? dread, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(graph);
 		cancellationToken.ThrowIfCancellationRequested();
 		var buffers = pool?.Engine(static () => new DreadBuffers()) as DreadBuffers ?? new DreadBuffers();
 		var input = Input(graph, out var slots);
+		input.Compaction = Compaction(dread);
 		var check = cancellationToken.CanBeCanceled ? new DreadCheck(cancellationToken.ThrowIfCancellationRequested) : null;
 		var refinement = new DreadRefinement(graph, check);
 		buffers.Options.ReservePairSpace = refinement.CanSpreadPairs;
@@ -65,10 +73,10 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 		return new MermaidDiagnostic(DiagnosticSeverity.Warning, $"The layout {GraphLayoutChoice.Dread} would make {count} {exception.What}, over its bound of {bound}, so the diagram is laid out with dagre.", 0, 0);
 	}
 
-	/// <summary>The compaction of the graph's <c>dread</c> block, held to 0 to 1, or 0 without one.</summary>
-	private static double Compaction(LayoutGraph graph)
+	/// <summary>The compaction of the config's <c>dread</c> block, held to 0 to 1, or 0 without one.</summary>
+	internal static double Compaction(DreadConfig? dread)
 	{
-		var compaction = graph.Dread?.Compaction ?? 0;
+		var compaction = dread?.Compaction ?? 0;
 		return compaction >= 0 ? Math.Min(compaction, 1) : 0;
 	}
 
@@ -85,7 +93,6 @@ internal sealed class DreadLayoutEngine : ILayoutEngine
 			Direction = (DreadDirection)graph.Direction,
 			NodeGap = graph.NodeSpacing,
 			RankGap = graph.RankSpacing,
-			Compaction = Compaction(graph),
 		};
 		// A node or an edge whose declared place STM does not give comes after every declared one, in the order of its index.
 		var undeclared = 0;

@@ -38,6 +38,9 @@ internal sealed class DreadScratch
 	/// <summary>The host's check of the layout that runs, which <see cref="Begin"/> sets.</summary>
 	public DreadCheck Check { get; private set; }
 
+	/// <summary>The holds of the layout under way, which <see cref="DreadLayout.Run"/> sets, or null for none.</summary>
+	public DreadHolds? Holds { get; set; }
+
 	/// <summary>The place across its rank each item is held to, from 0 to 1, or NaN for none, when <see cref="HeldWeight"/> is over 0.</summary>
 	public double[] ItemHeld { get; set; } = [];
 

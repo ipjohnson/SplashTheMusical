@@ -130,8 +130,9 @@ What it draws differs from `dread` in four ways:
   one size and no edge a label, so it is the same in every state, and the second is held to its order. The order given
   to the engine is the declared order, and a collapsed flowchart subgraph has the place of the first node it hides.
 
-It asks four things of the layered path, each an input of `DreadInput` that does nothing unless it is set: `NodePin`,
-`NodePortsGiven` with `EdgeSourcePort` and `EdgeTargetPort`, `NodePlace` with `PlaceWeight`, and `Layered`. All of it is
+It asks three things of the layered path, which `DreadHolds` carries: `NodePin`, `NodePortsGiven` with `EdgeSourcePort`
+and `EdgeTargetPort`, and `NodePlace` with `PlaceWeight`. A layout with holds takes the layered path. The holds are an
+object of their own that `DreadLayout.Run` is given, so a layout without them allocates nothing for them. All of it is
 our own.
 
 What it does not do, each checked against the code:

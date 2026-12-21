@@ -1,3 +1,4 @@
+using SplashTheMusical.Config;
 using SplashTheMusical.Layout.DeathRattleDazzle;
 
 namespace SplashTheMusical.Diagrams;
@@ -16,7 +17,7 @@ namespace SplashTheMusical.Diagrams;
 /// <para>
 /// The edges between two items of a level, where one of them is a group or a node that stands for a collapsed group,
 /// are one line of that level. Inside each group such an edge leaves or enters, the level has a stub: a node of no
-/// depth pinned to the level's first or last rank, with <see cref="DreadInput.NodePin"/>, where the edges of that
+/// depth pinned to the level's first or last rank, with <see cref="DreadHolds.NodePin"/>, where the edges of that
 /// connection cross the group's frame. A leg runs between the stub and each item of the level the edges go on to. An
 /// edge's route is its legs and its line, joined through the stubs. The legs that meet one stub come together at the
 /// stub, a pitch apart, and go on as one line.
@@ -24,10 +25,10 @@ namespace SplashTheMusical.Diagrams;
 /// <para>
 /// A level is laid out twice. The first layout gives every group one size and no edge a label, so it is the same
 /// whichever groups are open or collapsed. It gives the place across its rank that each item keeps, which the second
-/// layout holds it to with <see cref="DreadInput.NodePlace"/>, and for each group it gives the side and the order in
+/// layout holds it to with <see cref="DreadHolds.NodePlace"/>, and for each group it gives the side and the order in
 /// which the level's lines meet the group's box, which the level inside holds its stubs to. The second layout has the
 /// sizes and the labels, and each line meets a group's box where the stub inside it stands, through
-/// <see cref="DreadInput.EdgeSourcePort"/> and <see cref="DreadInput.EdgeTargetPort"/>, so the two parts of a route
+/// <see cref="DreadHolds.EdgeSourcePort"/> and <see cref="DreadHolds.EdgeTargetPort"/>, so the two parts of a route
 /// meet on the frame.
 /// </para>
 /// <para>
@@ -68,12 +69,28 @@ internal sealed class DreadLevelsEngine : ILayoutEngine
 
 	public string Name => GraphLayoutChoice.DreadLevels;
 
-	public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default)
+	public void Layout(LayoutGraph graph, CancellationToken cancellationToken = default) => Layout(graph, null, null, cancellationToken);
+
+	/// <summary>
+	/// Lays out <paramref name="graph"/> with the settings of the config's <paramref name="dread"/> block, or with none
+	/// of them without it. <paramref name="closedGroups"/> holds the index of each node that stands for a collapsed
+	/// group, which is laid out as a group is, or null for none.
+	/// </summary>
+	public void Layout(LayoutGraph graph, DreadConfig? dread, IReadOnlyList<int>? closedGroups, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(graph);
 		cancellationToken.ThrowIfCancellationRequested();
 		var check = cancellationToken.CanBeCanceled ? new DreadCheck(cancellationToken.ThrowIfCancellationRequested) : null;
-		var run = new Run(graph, check);
+		var closed = new bool[graph.Nodes.Count];
+		if (closedGroups is not null)
+		{
+			foreach (var v in closedGroups)
+			{
+				closed[v] = true;
+			}
+		}
+
+		var run = new Run(graph, check, dread, closed);
 		run.Plan();
 		run.Lay(-1);
 		run.Place(-1, 0, 0);
@@ -94,7 +111,7 @@ internal sealed class DreadLevelsEngine : ILayoutEngine
 		/// <summary>The item at the other end of the stub's connection, in the level where the two ends meet.</summary>
 		public required int Far { get; init; }
 
-		/// <summary><see cref="DreadInput.PinFirst"/> or <see cref="DreadInput.PinLast"/>.</summary>
+		/// <summary><see cref="DreadHolds.PinFirst"/> or <see cref="DreadHolds.PinLast"/>.</summary>
 		public int Pin { get; set; }
 
 		/// <summary>The legs that meet the stub.</summary>
@@ -181,7 +198,7 @@ internal sealed class DreadLevelsEngine : ILayoutEngine
 	/// <summary>One part of an edge's way: a line of a level, the stub it enters the level by and the stub it leaves by.</summary>
 	private readonly record struct Hop(Level Level, Line Line, Stub? Enter, Stub? Exit);
 
-	private sealed class Run(LayoutGraph graph, DreadCheck? check)
+	private sealed class Run(LayoutGraph graph, DreadCheck? check, DreadConfig? dread, bool[] closed)
 	{
 		private readonly int _n = graph.Nodes.Count;
 		private readonly Dictionary<int, Level> _levels = [];
@@ -190,9 +207,9 @@ internal sealed class DreadLevelsEngine : ILayoutEngine
 		private readonly DreadOptions _options = new();
 		private int _undeclared;
 
-		private double Margin { get; } = Room(graph.Dread?.Levels.Margin, DefaultMargin);
+		private double Margin { get; } = Room(dread?.Levels.Margin, DefaultMargin);
 
-		private double Strip { get; } = Room(graph.Dread?.Levels.Strip, DefaultStrip);
+		private double Strip { get; } = Room(dread?.Levels.Strip, DefaultStrip);
 
 		/// <summary><paramref name="value"/> when it is a size, or <paramref name="otherwise"/>.</summary>
 		private static double Room(double? value, double otherwise) => value is { } room && room >= 0 && double.IsFinite(room) ? room : otherwise;
@@ -243,7 +260,7 @@ internal sealed class DreadLevelsEngine : ILayoutEngine
 		}
 
 		/// <summary>Whether item <paramref name="item"/> is a group, or a node that stands for a collapsed one.</summary>
-		private bool IsGroup(int item) => item >= _n || graph.Nodes[item].ClosedGroup;
+		private bool IsGroup(int item) => item >= _n || closed[item];
 
 		/// <summary>Makes the levels, and gives each edge its way: the lines of the levels it passes.</summary>
 		public void Plan()
@@ -391,7 +408,7 @@ internal sealed class DreadLevelsEngine : ILayoutEngine
 			{
 				index = level.Stubs.Count;
 				level.StubOf[name] = index;
-				level.Stubs.Add(new Stub { Key = key, Out = leaving, Far = far, Pin = leaving ? DreadInput.PinLast : DreadInput.PinFirst });
+				level.Stubs.Add(new Stub { Key = key, Out = leaving, Far = far, Pin = leaving ? DreadHolds.PinLast : DreadHolds.PinFirst });
 			}
 
 			return level.Stubs[index];
@@ -495,8 +512,8 @@ internal sealed class DreadLevelsEngine : ILayoutEngine
 			var last = false;
 			foreach (var stub in level.Stubs)
 			{
-				first = first || stub.Pin == DreadInput.PinFirst;
-				last = last || stub.Pin == DreadInput.PinLast;
+				first = first || stub.Pin == DreadHolds.PinFirst;
+				last = last || stub.Pin == DreadHolds.PinLast;
 			}
 
 			var before = (Backward(level.Direction) ? last : first) ? Strip : 0;
@@ -534,7 +551,7 @@ internal sealed class DreadLevelsEngine : ILayoutEngine
 				along = -along;
 			}
 
-			inner.Stubs[index].Pin = along < 0 ? DreadInput.PinFirst : DreadInput.PinLast;
+			inner.Stubs[index].Pin = along < 0 ? DreadHolds.PinFirst : DreadHolds.PinLast;
 			inner.Stubs[index].Across = Horizontal(level.Direction) ? point.Y : point.X;
 		}
 
@@ -551,7 +568,7 @@ internal sealed class DreadLevelsEngine : ILayoutEngine
 		{
 			var horizontal = Horizontal(level.Direction);
 			var at = new Dictionary<int, int>();
-			var sub = new LayoutGraph { Direction = level.Direction, NodeSpacing = graph.NodeSpacing, RankSpacing = graph.RankSpacing, Dread = graph.Dread };
+			var sub = new LayoutGraph { Direction = level.Direction, NodeSpacing = graph.NodeSpacing, RankSpacing = graph.RankSpacing };
 			var groups = false;
 			foreach (var item in level.Items)
 			{
@@ -560,7 +577,7 @@ internal sealed class DreadLevelsEngine : ILayoutEngine
 				if (item < _n)
 				{
 					var node = graph.Nodes[item];
-					sub.Nodes.Add(first && node.ClosedGroup
+					sub.Nodes.Add(first && closed[item]
 						? new LayoutNode { Id = node.Id, Width = FixedWidth, Height = FixedHeight, Declared = sub.Nodes.Count }
 						: new LayoutNode { Id = node.Id, Width = node.Width, Height = node.Height, Outline = node.Outline, Declared = sub.Nodes.Count });
 				}
@@ -588,13 +605,13 @@ internal sealed class DreadLevelsEngine : ILayoutEngine
 				: a.Across != b.Across ? a.Across.CompareTo(b.Across)
 				: a.Order != b.Order ? a.Order.CompareTo(b.Order)
 				: a.Stub.CompareTo(b.Stub));
-			var sides = new int[DreadInput.PinLast + 1];
+			var sides = new int[DreadHolds.PinLast + 1];
 			foreach (var stub in stubs)
 			{
 				sides[stub.Pin]++;
 			}
 
-			var placed = new int[DreadInput.PinLast + 1];
+			var placed = new int[DreadHolds.PinLast + 1];
 			var places = new Dictionary<int, double>();
 			foreach (var (pin, _, _, s) in stubs)
 			{
@@ -620,8 +637,8 @@ internal sealed class DreadLevelsEngine : ILayoutEngine
 				edgeAt[index] = sub.Edges.Count;
 
 				// A leg runs from a stub of the first rank, or to one of the last, whichever way its edges run.
-				line.Flipped = (line.B >= StubBase && level.Stubs[line.B - StubBase].Pin == DreadInput.PinFirst)
-					|| (line.A >= StubBase && level.Stubs[line.A - StubBase].Pin == DreadInput.PinLast);
+				line.Flipped = (line.B >= StubBase && level.Stubs[line.B - StubBase].Pin == DreadHolds.PinFirst)
+					|| (line.A >= StubBase && level.Stubs[line.A - StubBase].Pin == DreadHolds.PinLast);
 				var one = graph.Edges[line.Edges[0]];
 				var invisible = true;
 				foreach (var e in line.Edges)
@@ -657,8 +674,12 @@ internal sealed class DreadLevelsEngine : ILayoutEngine
 			}
 
 			var input = DreadLayoutEngine.Input(sub, out var slots);
-			input.Layered = groups || level.Stubs.Count > 0;
-			if (level.Stubs.Count > 0)
+			input.Compaction = DreadLayoutEngine.Compaction(dread);
+
+			// A level with a group or a stub takes the layered path, whatever is open, so its holds are made even when
+			// they hold nothing. A level of nodes alone may be a tree, and is drawn as one.
+			var holds = groups || level.Stubs.Count > 0 ? new DreadHolds() : null;
+			if (holds is not null && level.Stubs.Count > 0)
 			{
 				var pins = new int[sub.Nodes.Count];
 				for (var s = 0; s < level.Stubs.Count; s++)
@@ -666,15 +687,15 @@ internal sealed class DreadLevelsEngine : ILayoutEngine
 					pins[at[StubBase + s]] = level.Stubs[s].Pin;
 				}
 
-				input.NodePin = pins;
+				holds.NodePin = pins;
 			}
 
-			if (first ? places.Count > 0 : level.Kept.Count > 0)
+			if (holds is not null && (first ? places.Count > 0 : level.Kept.Count > 0))
 			{
 				// The first layout holds each side's stubs to their order and orders the rest around them. The second
 				// holds every item to the place the first gave it.
 				var held = new double[sub.Nodes.Count];
-				Array.Fill(held, DreadInput.Free);
+				Array.Fill(held, DreadHolds.Free);
 				if (first)
 				{
 					foreach (var (index, place) in places)
@@ -690,17 +711,17 @@ internal sealed class DreadLevelsEngine : ILayoutEngine
 					}
 				}
 
-				input.NodePlace = held;
-				input.PlaceWeight = HeldWeight;
+				holds.NodePlace = held;
+				holds.PlaceWeight = HeldWeight;
 			}
 
-			if (!first)
+			if (!first && holds is not null)
 			{
 				var given = new bool[sub.Nodes.Count];
 				var sources = new double[sub.Edges.Count];
 				var targets = new double[sub.Edges.Count];
-				Array.Fill(sources, DreadInput.Free);
-				Array.Fill(targets, DreadInput.Free);
+				Array.Fill(sources, DreadHolds.Free);
+				Array.Fill(targets, DreadHolds.Free);
 				for (var l = 0; l < level.Lines.Count; l++)
 				{
 					var line = level.Lines[l];
@@ -728,17 +749,17 @@ internal sealed class DreadLevelsEngine : ILayoutEngine
 					}
 				}
 
-				input.NodePortsGiven = given;
-				input.EdgeSourcePort = sources;
-				input.EdgeTargetPort = targets;
+				holds.NodePortsGiven = given;
+				holds.EdgeSourcePort = sources;
+				holds.EdgeTargetPort = targets;
 			}
 
-			var result = DreadLayout.Run(input, _scratch, _options, check);
+			var result = DreadLayout.Run(input, _scratch, _options, check, holds);
 			if (first)
 			{
 				// The tree path has no ranks, and a level it draws has no group and no stub, so nothing of it changes.
 				level.Kept.Clear();
-				if (input.Layered)
+				if (holds is not null)
 				{
 					foreach (var (code, index) in at)
 					{
@@ -818,7 +839,7 @@ internal sealed class DreadLevelsEngine : ILayoutEngine
 		{
 			var group = graph.Groups[level.Group];
 			var at = new LayoutPoint(level.OriginX + stub.X, level.OriginY + stub.Y);
-			var first = (stub.Pin == DreadInput.PinFirst) != Backward(level.Direction);
+			var first = (stub.Pin == DreadHolds.PinFirst) != Backward(level.Direction);
 			return Horizontal(level.Direction)
 				? (at, new LayoutPoint(first ? group.X - (group.Width / 2) - Margin : group.X + (group.Width / 2) + Margin, at.Y))
 				: (at, new LayoutPoint(at.X, first ? group.Y - (group.Height / 2) - Margin : group.Y + (group.Height / 2) + Margin));

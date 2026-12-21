@@ -35,13 +35,27 @@ internal static class DreadLayout
 	/// <see cref="DreadOptions.Validate"/> refuses the options, and <see cref="DreadTooLargeException"/> when the layered
 	/// path would make more items, or the graph has more groups, than <see cref="DreadOptions.MostItems"/>.
 	/// </summary>
-	public static DreadResult Run(DreadInput input, DreadScratch scratch, DreadOptions options, DreadCheck? check = null)
+	public static DreadResult Run(DreadInput input, DreadScratch scratch, DreadOptions options, DreadCheck? check = null) =>
+		Run(input, scratch, options, check, null);
+
+	/// <summary>
+	/// <see cref="Run(DreadInput, DreadScratch, DreadOptions, DreadCheck?)"/> with the holds of a caller that lays out
+	/// one level at a time, which take the layered path, or with none. Throws <see cref="ArgumentException"/> too when
+	/// <see cref="DreadHolds.Validate"/> refuses the holds for the graph.
+	/// </summary>
+	public static DreadResult Run(DreadInput input, DreadScratch scratch, DreadOptions options, DreadCheck? check, DreadHolds? holds)
 	{
 		input.Validate();
 		options.Validate();
+		if (holds is not null)
+		{
+			holds.Validate(input);
+		}
+
 		scratch.Begin(check);
+		scratch.Holds = holds;
 		scratch.Check.Now();
-		if (!input.Layered && scratch.Forest.Classify(input) == DreadForestKind.Rooted)
+		if (holds is null && scratch.Forest.Classify(input) == DreadForestKind.Rooted)
 		{
 			scratch.Check.Now();
 			var result = scratch.Start(input);
