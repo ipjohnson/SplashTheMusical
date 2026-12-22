@@ -1008,6 +1008,55 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # mise run viewer-web: builds the npm package splash-the-musical-viewer of viewers/web over the tarball of
+  # transpiled-packages, and its sample page. Then WebViewerSvgsTests writes .NET's SVG of each diagram of the page, and
+  # the Chromium test holds what <stm-diagram> draws to them and drives its input and its controller.
+  viewer-web:
+    name: viewer-web
+    needs: transpiled-packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.23"
+
+      - name: Download the packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: transpiled-packages
+          path: .artifacts/transpiled
+
+      # Ubuntu's AppArmor refuses the user namespaces of Chromium's sandbox.
+      - name: Let Chromium start its sandbox
+        run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
+
+      - name: Build the viewer and its sample, and test them in Chromium
+        run: bash viewers/web/test.sh
+
+      - name: Upload the package, the sample page and the logs
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: viewer-web
+          path: |
+            .artifacts/viewer-web/npm
+            .artifacts/viewer-web/sample/site
+            .artifacts/viewer-web/sample/dotnet
+            .artifacts/viewer-web/*.txt
+            .artifacts/viewer-web/sample/*.txt
+          if-no-files-found: ignore
+          retention-days: 7
+
   # mise run swim-stm: swim check at the head of InauguralSwim's main on tools/swim/stm.swim.json, the layout project and
   # the core. It reports what swim refuses in the step summary and uploads the list, and it does not fail on what it
   # finds. Once swim check reports no problem, it also builds the TypeScript and Dart and reports tsc and dart analyze.

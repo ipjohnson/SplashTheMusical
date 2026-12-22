@@ -595,6 +595,18 @@ flag "--no-png" help="Leave out the PNGs, and with them Chromium, as CI runs it"
 depends = ["transpiled"]
 run = 'bash tools/packages/cli-compare.sh $([ "${usage_no_png:-false}" = "true" ] && echo --no-png) "${usage_cases}"'
 
+[tasks.viewer-web]
+description = "Build the npm package splash-the-musical-viewer of viewers/web over the package of mise run transpiled, and its sample page, then hold the SVG <stm-diagram> draws in Chromium to .NET's and drive its input and controller. Writes .artifacts/viewer-web"
+depends = ["transpiled"]
+run = "bash viewers/web/test.sh"
+
+[tasks.viewer-web-sample]
+description = "Serve the sample page of <stm-diagram> at http://127.0.0.1:8080/. Builds it with viewers/web/build.sh when .artifacts/viewer-web has none, which needs mise run transpiled first"
+run = [
+  "test -d .artifacts/viewer-web/sample/site || bash viewers/web/build.sh",
+  "node viewers/web/sample/serve.mjs .artifacts/viewer-web/sample/site 8080",
+]
+
 [tasks.swim-stm]
 description = "Fetch InauguralSwim at the head of its main and run swim check on tools/swim/stm.swim.json, the layout project and the core. Writes the problems by rule and by folder to .artifacts/swim-stm/report.md and exits 0 whatever it finds. With no problem it also runs swim build, tsc and dart analyze and reports them"
 run = "bash tools/swim/report.sh"

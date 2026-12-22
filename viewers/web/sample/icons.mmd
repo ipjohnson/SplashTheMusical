@@ -1,0 +1,4 @@
+flowchart LR
+  Order[Order placed] --> Starred@{ icon: 'sample:star', label: 'Starred' }
+  Starred --> Packed@{ icon: 'sample:cube', label: 'Packed' }
+  Packed --> Shipped[Shipped]

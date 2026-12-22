@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>stm-diagram sample</title>
+		<style>
+			body { margin: 0 auto; max-width: 72rem; padding: 1rem 1.5rem 4rem; font: 15px/1.45 system-ui, sans-serif; color: #1d1d1f; }
+			h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+			h2 { font-size: 1.15rem; margin-top: 2.5rem; }
+			.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 1rem; }
+			figure { margin: 0; border: 1px solid #d6d6db; border-radius: 6px; overflow: hidden; background: #fff; }
+			figcaption { display: flex; gap: 0.4rem; align-items: center; padding: 0.35rem 0.5rem; border-top: 1px solid #e6e6ea; font-size: 0.8rem; background: #f7f7f9; }
+			figcaption .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+			figcaption button { font: inherit; padding: 0.1rem 0.45rem; }
+			stm-diagram { height: 18rem; }
+			.wide stm-diagram { height: 26rem; }
+			.wide.short stm-diagram { height: 20rem; }
+			.wide figure + figure { margin-top: 1rem; }
+			.grid.two { grid-template-columns: repeat(auto-fill, minmax(30rem, 1fr)); }
+			.camera { font-family: monospace; }
+			.bar { display: flex; gap: 0.4rem; align-items: center; padding: 0.35rem 0.5rem; border-top: 1px solid #e6e6ea; font-size: 0.8rem; }
+			.bar button, .bar select { font: inherit; padding: 0.1rem 0.45rem; }
+			.bar .play { min-width: 3.6rem; }
+			.bar input[type='range'] { flex: 0 1 12rem; }
+			.bar .caption { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+			.bar [aria-selected='true'], .bar [aria-pressed='true'] { font-weight: 600; background: #e3e9ff; }
+		</style>
+	</head>
+	<body>
+		<h1><code>&lt;stm-diagram&gt;</code></h1>
+		<p>
+			Each diagram is drawn by the npm package <code>splash-the-musical</code> in a Worker, with no .NET and no server.
+			Drag to pan. Pinch, or hold ctrl or cmd and use the wheel, to zoom about the pointer. Double-click zooms in.
+			A plain wheel scrolls this page until you click a diagram, and pans it after that. A focused diagram takes
+			<kbd>+</kbd>, <kbd>-</kbd>, <kbd>0</kbd> and the arrow keys.
+		</p>
+		<h2>Animation</h2>
+		<p>
+			A diagram with an <code>animation:</code> block plays when it comes into view. The bar under each is the page's
+			own, built on <code>element.controller</code> and the event <code>stm-animationchange</code>.
+		</p>
+		<div id="animation" class="wide"></div>
+		<h2>Mockups</h2>
+		<p>A mockup with states opens on its first, and a tab sets the element's <code>state</code>. A walk plays as an animation.</p>
+		<div id="mockup" class="grid two"></div>
+		<h2>Icons</h2>
+		<p>
+			The same diagram four times, each given the page's Iconify set another way: <code>icons.add</code>, a loader
+			given to <code>icons.use</code>, the <code>icons</code> attribute with a URL, and a worker module of the page's own.
+			The last diagram draws the packs of <code>splash-the-musical-icons</code>, which <code>icons.use(bundledIcons)</code>
+			loads by prefix.
+		</p>
+		<div id="icons" class="wide short"></div>
+		<h2>Collapse and expand</h2>
+		<p>
+			With the attribute <code>collapsible</code>, a click or Enter on a group's title opens or closes the group in
+			place. The title stays under the pointer, and the camera moves only when the opened group does not fit.
+		</p>
+		<div id="collapse" class="wide"></div>
+		<h2>A corpus case of each type</h2>
+		<div id="corpus" class="grid"></div>
+		<script type="module" src="./main.js"></script>
+	</body>
+</html>

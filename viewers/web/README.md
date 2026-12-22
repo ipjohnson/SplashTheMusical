@@ -1,0 +1,214 @@
+# splash-the-musical-viewer
+
+The custom element `<stm-diagram>`, which draws a Mermaid or mockup source in a web page with
+[SplashTheMusical](https://github.com/ipjohnson/SplashTheMusical) (STM). The reader pans, zooms and fits it. It plays
+an `animation:` block, flips a mockup's states, draws the host's icons and opens and closes a flowchart's groups. The
+npm package `splash-the-musical` parses, lays out and renders the source in a `Worker`, so the page needs no .NET and no
+server, and its main thread stays free while a large diagram renders. It is an alpha, and it is not published yet.
+
+## Use
+
+```ts
+import 'splash-the-musical-viewer';
+```
+
+```html
+<stm-diagram>
+  flowchart LR
+    A[Order placed] --> B{In stock?}
+    B -->|yes| C[Ship]
+</stm-diagram>
+```
+
+The element takes its source from its `source` property, else its `source` attribute, else its text content less the
+indent its lines share. It draws the stylesheet output's SVG into its shadow root, and fits it on its first drawing and
+on each resize until the reader moves the camera. It draws the diagram and nothing else: buttons, captions and tabs
+are the host's, built on `element.controller` and the events.
+
+| Attribute | Property | What it does |
+|---|---|---|
+| `source` | `source` | The source to draw |
+| `autoplay` | `autoplay` | `false` or `off` starts an animated diagram paused at its final state. Without it the diagram plays when it first comes into view |
+| `ending` | `ending` | The ending of an animation with endings to play, its first when left out |
+| `state` | `state` | The state of a mockup to draw, its first when left out |
+| `all-states` | `allStates` | Draws every state of a mockup side by side |
+| `icons` | | A URL of Iconify JSON icon sets, which the element fetches for the icons a diagram names |
+| `collapsible` | `collapsible` | Lets the reader open and close a flowchart's groups |
+| | `renderer` | The `StmRenderer` to draw with, `StmRenderer.default` when left out |
+
+The package is ES modules with bare imports of `splash-the-musical`, for a bundler such as Vite, esbuild or webpack.
+`StmRenderer.default` starts `new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })`, which Vite and
+webpack bundle as a worker. With esbuild, bundle `splash-the-musical-viewer/default-worker` as `worker.js` beside the
+page's bundle, as `build.sh` does for the sample page.
+
+## Animation
+
+A diagram with an `animation:` block plays from its start when it first comes into view, and loops as its source says.
+With `autoplay="false"` it starts paused at its final state. The controller drives it:
+
+```ts
+const diagram = document.querySelector('stm-diagram')!;
+const { controller } = diagram;
+playButton.onclick = () => controller.toggle();
+nextButton.onclick = () => controller.nextStep();
+diagram.addEventListener('stm-animationchange', () => {
+  const state = controller.animation; // null for a diagram without an animation
+  playButton.textContent = state?.playing ? 'Pause' : 'Play';
+  caption.textContent = state?.caption ?? '';
+});
+```
+
+Under the reader's reduced motion setting, Play jumps from step end to step end with no motion. The timing is the
+viewer kernel's `PlayerTiming`, which the Flutter viewer shares.
+
+## Mockups
+
+A mockup with `states` draws its first state. Set `state` to draw another, and read `controller.states` for the tabs:
+
+```ts
+for (const name of diagram.controller.states) {
+  tabs.append(tab(name, () => (diagram.state = name)));
+}
+```
+
+A mockup with an animation, such as a walk, plays as any animation does.
+
+## Icons
+
+A diagram names an icon as `prefix:name`, such as `logos:aws-lambda`. Mermaid's architecture icons are built in. Every
+other icon comes from the host, as Iconify JSON icon sets, in one of these ways:
+
+```ts
+import { stmIcons } from 'splash-the-musical-viewer';
+import brand from './brand-icons.json';
+
+// A set the page has, such as the icons.json of an @iconify-json package.
+stmIcons.add(brand);
+
+// A loader, asked once per prefix for the names a diagram lacks. The host writes the fetch.
+stmIcons.use((prefix, names) => fetch(`/icons/${prefix}.json?icons=${names.join(',')}`).then((r) => r.json()));
+```
+
+```ts
+// The packs of splash-the-musical-icons: Material Symbols, SVG Logos and Font Awesome, each loaded on first use.
+import { bundledIcons } from 'splash-the-musical-icons/browser';
+
+stmIcons.use(bundledIcons);
+```
+
+```html
+<!-- With no script: the element fetches this URL for each prefix a diagram names. -->
+<stm-diagram icons="/icons/{prefix}.json?icons={names}">...</stm-diagram>
+```
+
+- Sets given to `add` are looked up first, then the Worker's own icons, then what the loaders gave, each loader in the
+  order of `use`.
+- A loader answers a set, or null when it has none of the names. A URL without `{prefix}` is one set, fetched once.
+- A first drawing waits 300 ms for its icons. After that it draws mermaid's unknown icon and draws again when they
+  arrive. A name no loader has draws the unknown icon, and the `stm-render` event carries the warning.
+- A set or a loader added later draws each diagram that lacked an icon again.
+- `stmIcons` is the icons of `StmRenderer.default`. Each `StmRenderer` has its own as `renderer.icons`.
+- The element makes no request unless the page sets `icons`. `add` and `use` make none.
+
+A host that wants its own `IIconProvider`, layout engines or diagram types writes a worker module:
+
+```ts
+// my-worker.ts
+import { Mockup } from 'splash-the-musical';
+import { serveRenders } from 'splash-the-musical-viewer/worker';
+import { myIconRegistry } from './my-icons.ts';
+
+serveRenders({ icons: myIconRegistry, modules: [Mockup.module] });
+```
+
+```ts
+import { StmRenderer } from 'splash-the-musical-viewer';
+
+const renderer = new StmRenderer(new Worker(new URL('./my-worker.js', import.meta.url), { type: 'module' }));
+document.querySelector('stm-diagram')!.renderer = renderer;
+```
+
+One renderer serves any number of elements.
+
+## Collapse and expand
+
+```html
+<stm-diagram collapsible>
+  flowchart LR
+    subgraph shop [Shop]
+      orders --> db
+    end
+    gateway --> orders
+    shop@{ view: collapsed }
+</stm-diagram>
+```
+
+With `collapsible`, a click or Enter on a group's title opens the group in place, and a click on an open group's title
+closes it. The title stays under the pointer, the motion lasts 300 ms, and the camera moves only when the opened group
+does not fit. `view: collapsed` in the source starts a group closed. The flowchart is drawn with the layout
+`dread.levels` unless its source names one, which is wider than the default layout. Only a flowchart's subgraphs
+collapse.
+
+## Input
+
+| Input | What it does |
+|---|---|
+| Drag | Pans |
+| Pinch | Zooms about the point between the fingers |
+| Ctrl or cmd and the wheel | Zooms about the pointer |
+| Double-click | Zooms in about the pointer |
+| A plain wheel | Scrolls the page until the reader clicks or focuses the diagram, and pans it after that |
+| `+` and `-` | Zoom in and out about the middle, when the diagram is focused |
+| `0` | Fits the diagram, when it is focused |
+| The arrow keys | Pan, and pan further with shift, when the diagram is focused |
+
+## The controller
+
+`element.controller` is an `StmDiagramController`:
+
+| Member | What it does |
+|---|---|
+| `camera` | The `Camera` drawn now: the point `p` of the diagram's `viewBox` is at the pixel `scale · p + (offsetX, offsetY)` of the element's box |
+| `diagramBounds` | The diagram's `viewBox` as a `ViewerRect`, or null before the first drawing |
+| `fit()` | Fits the whole diagram, and fits again on each resize until the camera moves |
+| `actualSize()` | Sets the scale to 1 about the middle of the element |
+| `zoomTo(id)` | Fits the element of the drawing with that SVG `id`, and answers false when there is none |
+| `zoomBy(factor, point?)` | Multiplies the scale about a pixel of the element's box, its middle when no point is given |
+| `panBy(dx, dy)` | Moves the drawing by a distance in pixels |
+| `idAt(point)` | The id of the topmost element of the drawing under a pixel of the element's box, or null |
+| `animation` | What a control bar shows: `step`, `stepCount`, `playing`, `reducedMotion`, `canGoPrevious`, `canGoNext`, `caption` and `ending`, or null without an animation |
+| `steps`, `names`, `endings`, `duration`, `time` | The animation's steps, the labels of the ids they name, its endings, and the cycle's length and time in seconds |
+| `play()`, `pause()`, `toggle()` | Play from the current time, or from the start at the end, and stop |
+| `seek(time)`, `goToStep(index)` | Show the frame at a time, or at a step's end, paused |
+| `nextStep()`, `previousStep()` | Seek to the next or the previous step's end, and answer false when there is none |
+| `setReducedMotion(value)` | Step with or without motion, or follow the reader's setting with null |
+| `states`, `state` | A mockup's states, and the one drawn |
+| `groups`, `closedGroups` | A collapsible flowchart's subgraphs, and the ids of the closed ones |
+| `toggleGroup(id)`, `openGroup(id)`, `closeGroup(id)` | Open or close a group. `openGroup` also opens the groups that hold it |
+| `openAllGroups()`, `closeAllGroups()` | Open or close every group. After close all, each group opens to the groups inside it |
+
+`fit`, `actualSize` and `zoomTo` move over `CameraTransition.DefaultDuration`, or at once when the reader asks for
+reduced motion, and their promises settle when the camera is there. The camera, its limits and the hit index are the
+viewer kernel of `splash-the-musical/viewer`, which the Flutter viewer shares.
+
+## Events
+
+| Event | Detail |
+|---|---|
+| `stm-render` | `svg`, the SVG as the Worker wrote it, `diagnostics`, the warnings of the source, `animated`, `states`, a mockup's states, `state`, the one drawn, and `groups` |
+| `stm-render-error` | `message` and `diagnostics`, the problems of a source that does not draw. The element keeps its last drawing and shows the message in its `error` part |
+
+| `stm-stepchange`, `stm-playstatechange`, `stm-animationchange` | The controller's `animation`, when the step, the playing flag or any member of it changes |
+| `stm-groupschange` | `groups`, `closed`, `group`, the id that was opened or closed, and `latency` and `duration`, the milliseconds to the first motion and of the motion |
+
+Each diagnostic has a `severity` of `error`, `warning` or `info`, a `message`, a 1-based `line` and `column`, 0 when
+unknown, and a `code` or null.
+
+## Styling
+
+The element is a block 24rem high unless the page sets its height. Its parts are `canvas`, the SVG that fills it,
+`camera`, the group the camera transforms, and `error`.
+
+## Licence
+
+MIT.
