@@ -260,12 +260,12 @@ strings and only static read-only tables.
 
 | Kind | Name | What it is |
 |---|---|---|
-| `FrontMatterKey` | `front-matter-key` | A key of the front matter at any depth, those of the `animation:` block included |
+| `FrontMatterKey` | `front-matter-key` | A key of the front matter at any depth, and a key of the `animation:` block that its reader does not know |
 | `FrontMatterValue` | `front-matter-value` | A plain, quoted or block scalar of the front matter |
 | `Directive` | `directive` | A `%%{ }%%` directive, whole, to its `}%%` on any line, or to the end of its line without one |
-| `Comment` | `comment` | A `%%` comment, a YAML `#` comment or a CSS `/* */` comment |
+| `Comment` | `comment` | A `%%` comment, a YAML `#` comment, a CSS `/* */` comment, and a comment of a type's own, such as ZenUML's `//` or EBNF's `(* *)` |
 | `DiagramType` | `diagram-type` | The keyword of the type line, such as `flowchart` or `mockup` |
-| `Keyword` | `keyword` | A word the type gives a meaning, such as `subgraph`, `LR`, a mockup's body key, a tag or a CSS pseudo-class |
+| `Keyword` | `keyword` | A word the type gives a meaning, such as `subgraph`, `LR`, a mockup's body key, a tag or a CSS pseudo-class, and a key or a value the `animation:` block gives a meaning, such as `steps` or `walk` |
 | `Id` | `id` | The id of a node, an edge or an element, such as a mockup's `#main` |
 | `ClassName` | `class-name` | The name after `:::`, a `classDef`'s name, or a mockup's `.card` |
 | `Property` | `property` | The name of a style declaration, a shape block's key or a mockup's attribute |
@@ -280,9 +280,14 @@ What it reads, in order:
 - **The front matter**, when the source starts with a `---` line. It ends at the first `---` line with the same
   indent, as `PreambleParser.MatchFrontMatter` has it, or at the end of the source while the closing line is not
   typed yet. Its YAML is read a line at a time: dashes, keys, plain, quoted and block scalars, flow collections over
-  any number of lines, and comments.
+  any number of lines, and comments. Inside the `animation:` block, a key of `SourceTables.AnimationKeys` and a value
+  of `SourceTables.AnimationValues` are keywords. They are the key lists and the presets, roles, easings, ends, rates
+  and focus values of `AnimationReader`, so a key that the reader does not know, such as a misspelt `stpes`, stays a
+  front matter key.
 - **The directives and comments** before the type line, and after it wherever the type reads them.
-- **The type line's keyword**, which chooses the type's table in `SourceTables`, matched as a whole word.
+- **The type line's keyword**, which chooses the type's table in `SourceTables`. A table's type matches when the word
+  starts with it, in any case where `DiagramDetector` takes any case, so `stateDiagram-v2` and `RAILROAD-BETA` find
+  their tables as the detector finds their types.
 - **The body**, as the table's `SourceBody` says. `Lines` reads the table's keywords, operators and punctuation, and
   strings, numbers, comments and directives. `Flowchart` and `Mockup` are readers of their own.
 
@@ -305,9 +310,29 @@ letter or holds a hyphen, is a selector too. Every other key is a property. A pl
 quoted one a string. A `style` block is CSS: in a selector, a tag and a pseudo-class are keywords, a combinator an
 operator, and an attribute's name a property. Inside a rule, each declaration is read as a flowchart's are.
 
-**Any other type** has the table `SourceTables.Fallback`, which gives its strings, numbers, comments and directives and
-nothing else. A type gets its words from a table of its own in `SourceTables.All`: its type keywords, the reader of
-its body, and the keywords, operators and punctuation that `Lines` reads.
+**Block and agentflow** diagrams are read as a flowchart is, because their lexers take a flowchart's links, shapes,
+`:::`, `@{ }` and style statements. Their tables give their own keywords, such as `columns`, `space`, `flow` and
+`connector`.
+
+**Every other type** STM parses has a table in `SourceTables.All` that `Lines` reads, with its lists taken from the
+type's lexer, which the comment above each table names:
+
+- `Keywords`, and `IgnoreCase` where the lexer takes a keyword in any case, as the jison lexers of sequence, state,
+  ER, requirement, journey, timeline and quadrant diagrams do.
+- `TextKeywords`, whose argument is the rest of the line as text and strings, such as `title`, `section` and
+  `accTitle`. After `accDescr`, a `{ }` block over several lines is text, as in a flowchart.
+- `ColonText`, where a `:` starts a label to the end of its line, as a sequence diagram's message does. A type whose
+  colon carries data, such as a pie's value or a gantt task's tags, has none.
+- `Operators`, longest first, such as a sequence diagram's arrows and half arrows, a class diagram's `<|--`, an ER
+  diagram's cardinalities and Wardley's `+<>`.
+- `Punctuation`, `Quotes`, `LineComments` and `BlockComments`, such as Journey's `#`, ABNF's `;` and EBNF's `(* *)`.
+- `WordsAreIds`, where a bare word is a node, a participant or an entity. In a type whose words are text, such as a
+  mindmap, a gantt task or an Ishikawa cause, a word has no span.
+
+A run of digits that no letter follows is a number, so `0-15` and `2024-01-01` are numbers and `3d` is not.
+
+A type that no table names has `SourceTables.Fallback`, which gives its strings, numbers, comments and directives and
+nothing else.
 
 ## Layout and rendering off the UI thread
 
@@ -471,9 +496,11 @@ The Flutter viewer plays the same plan with pictures, in `viewers/flutter/lib/sr
 
 - **The kernel:** .NET unit tests hold the camera, the hit index, the player's timing, the collapse state and the plan
   of a collapse's motion, including each limit and each call at the edges of a cycle.
-- **The source classifier:** .NET tests hold the spans of a flowchart, a mockup, a source with front matter, an
-  `animation:` block and a directive, and a type without a table, and hold the spans of every corpus case in order
-  and apart.
+- **The source classifier:** .NET tests hold the spans of a flowchart, a mockup, a source of every other type, a
+  source with front matter, an `animation:` block and a directive, and a type without a table. For every corpus case
+  they hold the spans in order, apart and inside the source. Where `DiagramDetector` finds a type, they hold that
+  the type span starts at its keyword and that a table is chosen. They hold the animation tables to `AnimationReader`'s
+  lists.
 - **The transpiled kernel:** the TypeScript and Dart probes of `tools/packages/probe` drive the same calls as the .NET
   tests and give the same results.
 - **The viewers:** each package's own tests hold its player to `FrameAt(t)` and `FrameAtStep(n)`, as
