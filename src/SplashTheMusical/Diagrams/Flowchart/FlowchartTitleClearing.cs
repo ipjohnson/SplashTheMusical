@@ -10,7 +10,7 @@ namespace SplashTheMusical.Diagrams.Flowchart;
 /// </summary>
 /// <remarks>
 /// It follows <c>clearTitles</c> of mermaid 13's <c>packages/core/src/layout/layered/titles.ts</c>, MIT, which does the
-/// same for its <c>layered</c> engine.
+/// same for its <c>layered</c> engine. A drawing whose routes reach no title allocates nothing.
 /// </remarks>
 internal static class FlowchartTitleClearing
 {
@@ -30,8 +30,8 @@ internal static class FlowchartTitleClearing
 			}
 		}
 
-		List<List<ShapePoint>>? routes = null;
-		var spans = new List<(double Low, double High)>();
+		List<ShapePoint>? points = null;
+		List<(double Low, double High)>? spans = null;
 		foreach (var cluster in drawing.Clusters)
 		{
 			var label = cluster.Label;
@@ -40,13 +40,28 @@ internal static class FlowchartTitleClearing
 				continue;
 			}
 
-			routes ??= Routes(drawing);
 			var half = label.Width / 2;
 			var top = cluster.LabelY;
 			var bottom = cluster.LabelY + label.Height;
-			spans.Clear();
-			foreach (var points in routes)
+			var title = new ShapeBounds(cluster.LabelX - Gap, top, cluster.LabelX + label.Width + Gap, bottom);
+			if (!Reaches(drawing, title))
 			{
+				continue;
+			}
+
+			points ??= [];
+			spans ??= [];
+			spans.Clear();
+			var band = new ShapeBounds(cluster.X, top, cluster.X + cluster.Width, bottom);
+			foreach (var edge in drawing.Edges)
+			{
+				if (!Overlaps(edge.PathBounds, band))
+				{
+					continue;
+				}
+
+				points.Clear();
+				FlowchartLabelSeparation.AddPathPoints(edge.PathData, points);
 				for (var i = 1; i < points.Count; i++)
 				{
 					var a = points[i - 1];
@@ -66,29 +81,52 @@ internal static class FlowchartTitleClearing
 
 			var middle = cluster.X + (cluster.Width / 2);
 			var room = (cluster.Width / 2) - Inset - half;
-			double? best = null;
+			var found = false;
+			var best = 0.0;
 			foreach (var (low, high) in spans)
 			{
-				foreach (var c in (ReadOnlySpan<double>)[low, high])
-				{
-					if (Math.Abs(c - middle) > room || Hit(spans, c, 0))
-					{
-						continue;
-					}
-
-					if (best is not { } b || Math.Abs(c - centre) < Math.Abs(b - centre) || (Math.Abs(c - centre) == Math.Abs(b - centre) && c < b))
-					{
-						best = c;
-					}
-				}
+				Consider(low);
+				Consider(high);
 			}
 
-			if (best is { } place)
+			if (found)
 			{
-				cluster.LabelX = place - half;
+				cluster.LabelX = best - half;
+			}
+
+			void Consider(double c)
+			{
+				if (Math.Abs(c - middle) > room || Hit(spans, c, 0))
+				{
+					return;
+				}
+
+				var distance = Math.Abs(c - centre);
+				var bestDistance = Math.Abs(best - centre);
+				if (!found || distance < bestDistance || (distance == bestDistance && c < best))
+				{
+					best = c;
+					found = true;
+				}
 			}
 		}
 	}
+
+	/// <summary>Whether the bounds of a route of <paramref name="drawing"/> reach <paramref name="title"/>.</summary>
+	private static bool Reaches(FlowchartDrawing drawing, ShapeBounds title)
+	{
+		foreach (var edge in drawing.Edges)
+		{
+			if (Overlaps(edge.PathBounds, title))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static bool Overlaps(ShapeBounds a, ShapeBounds b) => a.MinX < b.MaxX && a.MaxX > b.MinX && a.MinY < b.MaxY && a.MaxY > b.MinY;
 
 	/// <summary>Whether a title centred at <paramref name="c"/> lies inside a span by more than <paramref name="d"/>.</summary>
 	private static bool Hit(List<(double Low, double High)> spans, double c, double d)
@@ -102,16 +140,5 @@ internal static class FlowchartTitleClearing
 		}
 
 		return false;
-	}
-
-	private static List<List<ShapePoint>> Routes(FlowchartDrawing drawing)
-	{
-		var routes = new List<List<ShapePoint>>(drawing.Edges.Count);
-		foreach (var edge in drawing.Edges)
-		{
-			routes.Add(FlowchartLabelSeparation.PathPoints(edge.PathData));
-		}
-
-		return routes;
 	}
 }
