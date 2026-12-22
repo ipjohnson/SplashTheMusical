@@ -1,0 +1,88 @@
+// Written by InauguralSwim from C#. Do not edit.
+// ignore_for_file: non_constant_identifier_names, unused_local_variable, unnecessary_this, constant_identifier_names, unnecessary_non_null_assertion, unnecessary_cast, dead_null_aware_expression, unnecessary_null_comparison, invalid_null_aware_operator, equal_elements_in_set
+part of '../../core.dart';
+
+final class TimelineModule extends DiagramModule<TimelineDocument, TimelineLayout> {
+	static final TimelineModule instance = TimelineModule();
+
+	@override
+	bool get animated {
+		return true;
+	}
+
+	@override
+	AnimationScope animationScope(MermaidDocument document) {
+		return TimelineAnimation.scope(document as TimelineDocument);
+	}
+
+	@override
+	AnimationOrder naturalOrder(MermaidDocument document, AnimationScope scope, String? from) {
+		return TimelineAnimation.order(document as TimelineDocument, scope);
+	}
+
+	@override
+	String auto(MermaidDocument document, AnimationScope scope) {
+		return "walk";
+	}
+
+	@override
+	AnimationTarget target(DiagramLayout layout, DiagramRenderContext context, AnimationElement element) {
+		return AnimationTarget();
+	}
+
+	@override
+	AttentionPlace? place(DiagramLayout layout, AnimationElement element) {
+		return TimelineAnimation.place(layout as TimelineLayout, element);
+	}
+
+	@override
+	List<CssRule> styleRules(MermaidConfig config) {
+		return TimelineStyles.rules(config);
+	}
+
+	@override
+	String get diagramType {
+		return "timeline";
+	}
+
+	@override
+	bool detect(Uint16List text_a, int text_o, int text_n) {
+		return CharSpan.startsWithCharSpanCharSpan(text_a, text_o, text_n, chars("timeline"), 0, 8);
+	}
+
+	@override
+	TimelineDocument? asDocument(MermaidDocument document) {
+		return document is TimelineDocument ? document as TimelineDocument : null;
+	}
+
+	@override
+	TimelineLayout? asLayout(DiagramLayout layout) {
+		return layout is TimelineLayout ? layout as TimelineLayout : null;
+	}
+
+	@override
+	TimelineDocument? parse(Uint16List source_a, int source_o, int source_n, DiagramParseContext context) {
+		if (context == null) {
+			throw ArgumentError("ArgumentNullException: context");
+		}
+		return TimelineParser.parse(source_a, source_o, source_n, context);
+	}
+
+	@override
+	void write(TimelineDocument document, StringBuffer output) {
+		TimelineWriter.write(document, output);
+	}
+
+	@override
+	TimelineLayout layout(TimelineDocument document, DiagramRenderContext context) {
+		return TimelineLayoutStep.run(document, context);
+	}
+
+	@override
+	void render(TimelineDocument document, TimelineLayout layout, SvgWriter svg, DiagramRenderContext context) {
+		if (context == null) {
+			throw ArgumentError("ArgumentNullException: context");
+		}
+		TimelineRenderer.render(layout, svg, context.svgId, context.animation, context.states);
+	}
+}

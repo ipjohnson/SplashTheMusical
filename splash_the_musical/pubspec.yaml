@@ -1,0 +1,10 @@
+# Written by tools/packages/transpiled.sh from the pubspec InauguralSwim writes. Do not edit.
+name: splash_the_musical
+version: 0.5.0
+description: Parses, writes and renders Mermaid diagrams as SVG, transpiled by InauguralSwim from the .NET library SplashTheMusical.
+homepage: https://github.com/ipjohnson/SplashTheMusical
+repository: https://github.com/ipjohnson/SplashTheMusical
+issue_tracker: https://github.com/ipjohnson/SplashTheMusical/issues
+topics: [mermaid, diagram, svg, flowchart]
+environment:
+  sdk: ^3.0.0

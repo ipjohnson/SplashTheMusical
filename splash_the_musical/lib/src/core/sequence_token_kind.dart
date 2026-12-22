@@ -1,0 +1,62 @@
+// Written by InauguralSwim from C#. Do not edit.
+// ignore_for_file: non_constant_identifier_names, unused_local_variable, unnecessary_this, constant_identifier_names, unnecessary_non_null_assertion, unnecessary_cast, dead_null_aware_expression, unnecessary_null_comparison, invalid_null_aware_operator, equal_elements_in_set
+part of '../../core.dart';
+
+abstract final class SequenceTokenKind {
+	static const int End = 0;
+	static const int Error = 1;
+	static const int Skip = 2;
+	static const int AccDescrMultilineStart = 3;
+	static const int Newline = 4;
+	static const int Invalid = 5;
+	static const int Sd = 6;
+	static const int Participant = 7;
+	static const int ParticipantActor = 8;
+	static const int Create = 9;
+	static const int Destroy = 10;
+	static const int Box = 11;
+	static const int As = 12;
+	static const int Loop = 13;
+	static const int Rect = 14;
+	static const int Opt = 15;
+	static const int Alt = 16;
+	static const int Else = 17;
+	static const int Par = 18;
+	static const int ParOver = 19;
+	static const int And = 20;
+	static const int Critical = 21;
+	static const int Option = 22;
+	static const int Break = 23;
+	static const int EndKeyword = 24;
+	static const int RestOfLine = 25;
+	static const int LeftOf = 26;
+	static const int RightOf = 27;
+	static const int Links = 28;
+	static const int Link = 29;
+	static const int Properties = 30;
+	static const int Details = 31;
+	static const int Over = 32;
+	static const int Note = 33;
+	static const int Activate = 34;
+	static const int Deactivate = 35;
+	static const int Title = 36;
+	static const int LegacyTitle = 37;
+	static const int AccTitle = 38;
+	static const int AccTitleValue = 39;
+	static const int AccDescr = 40;
+	static const int AccDescrValue = 41;
+	static const int AccDescrMultilineValue = 42;
+	static const int Autonumber = 43;
+	static const int Off = 44;
+	static const int Comma = 45;
+	static const int Actor = 46;
+	static const int Num = 47;
+	static const int ConfigStart = 48;
+	static const int ConfigContent = 49;
+	static const int ConfigEnd = 50;
+	static const int Arrow = 51;
+	static const int Txt = 52;
+	static const int Plus = 53;
+	static const int Minus = 54;
+	static const int Central = 55;
+}

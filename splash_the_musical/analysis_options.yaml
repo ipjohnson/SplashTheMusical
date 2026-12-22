@@ -1,0 +1,6 @@
+# Written by InauguralSwim from swim.json. Do not edit.
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true

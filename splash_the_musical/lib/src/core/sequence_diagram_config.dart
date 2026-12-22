@@ -1,0 +1,128 @@
+// Written by InauguralSwim from C#. Do not edit.
+// ignore_for_file: non_constant_identifier_names, unused_local_variable, unnecessary_this, constant_identifier_names, unnecessary_non_null_assertion, unnecessary_cast, dead_null_aware_expression, unnecessary_null_comparison, invalid_null_aware_operator, equal_elements_in_set
+part of '../../core.dart';
+
+final class SequenceDiagramConfig {
+	double? useWidth = null;
+	bool? useMaxWidth = true;
+	String? theme = "redux-color";
+	String? look = "neo";
+	String? layout = null;
+	bool? arrowMarkerAbsolute = null;
+	bool? hideUnusedParticipants = false;
+	double? activationWidth = 10.0;
+	double? diagramMarginX = 50.0;
+	double? diagramMarginY = 10.0;
+	double? actorMargin = 50.0;
+	double? width = 150.0;
+	double? height = 65.0;
+	double? boxMargin = 10.0;
+	double? boxTextMargin = 5.0;
+	double? noteMargin = 10.0;
+	double? messageMargin = 35.0;
+	String? messageAlign = "center";
+	bool? mirrorActors = true;
+	bool? forceMenus = false;
+	double? bottomMarginAdj = 1.0;
+	bool? rightAngles = false;
+	bool? showSequenceNumbers = false;
+	MermaidValue? actorFontSize = MermaidValue.fromNumber(14.0);
+	String? actorFontFamily = "\"Open Sans\", sans-serif";
+	MermaidValue? actorFontWeight = MermaidValue.fromNumber(400.0);
+	MermaidValue? noteFontSize = MermaidValue.fromNumber(14.0);
+	String? noteFontFamily = "\"trebuchet ms\", verdana, arial, sans-serif";
+	MermaidValue? noteFontWeight = MermaidValue.fromNumber(400.0);
+	String? noteAlign = "center";
+	MermaidValue? messageFontSize = MermaidValue.fromNumber(16.0);
+	String? messageFontFamily = "\"trebuchet ms\", verdana, arial, sans-serif";
+	MermaidValue? messageFontWeight = MermaidValue.fromNumber(400.0);
+	bool? wrap = false;
+	double? wrapPadding = 10.0;
+	double? labelBoxWidth = 50.0;
+	double? labelBoxHeight = 20.0;
+
+	MermaidValue toValue() {
+		Map<String, MermaidValue> entries = <String, MermaidValue>{};
+		ConfigValues.addOrderedDictionaryStringNullableDouble(entries, "useWidth", this.useWidth);
+		ConfigValues.addOrderedDictionaryStringNullableBool(entries, "useMaxWidth", this.useMaxWidth);
+		ConfigValues.addOrderedDictionaryStringString(entries, "theme", this.theme);
+		ConfigValues.addOrderedDictionaryStringString(entries, "look", this.look);
+		ConfigValues.addOrderedDictionaryStringString(entries, "layout", this.layout);
+		ConfigValues.addOrderedDictionaryStringNullableBool(entries, "arrowMarkerAbsolute", this.arrowMarkerAbsolute);
+		ConfigValues.addOrderedDictionaryStringNullableBool(entries, "hideUnusedParticipants", this.hideUnusedParticipants);
+		ConfigValues.addOrderedDictionaryStringNullableDouble(entries, "activationWidth", this.activationWidth);
+		ConfigValues.addOrderedDictionaryStringNullableDouble(entries, "diagramMarginX", this.diagramMarginX);
+		ConfigValues.addOrderedDictionaryStringNullableDouble(entries, "diagramMarginY", this.diagramMarginY);
+		ConfigValues.addOrderedDictionaryStringNullableDouble(entries, "actorMargin", this.actorMargin);
+		ConfigValues.addOrderedDictionaryStringNullableDouble(entries, "width", this.width);
+		ConfigValues.addOrderedDictionaryStringNullableDouble(entries, "height", this.height);
+		ConfigValues.addOrderedDictionaryStringNullableDouble(entries, "boxMargin", this.boxMargin);
+		ConfigValues.addOrderedDictionaryStringNullableDouble(entries, "boxTextMargin", this.boxTextMargin);
+		ConfigValues.addOrderedDictionaryStringNullableDouble(entries, "noteMargin", this.noteMargin);
+		ConfigValues.addOrderedDictionaryStringNullableDouble(entries, "messageMargin", this.messageMargin);
+		ConfigValues.addOrderedDictionaryStringString(entries, "messageAlign", this.messageAlign);
+		ConfigValues.addOrderedDictionaryStringNullableBool(entries, "mirrorActors", this.mirrorActors);
+		ConfigValues.addOrderedDictionaryStringNullableBool(entries, "forceMenus", this.forceMenus);
+		ConfigValues.addOrderedDictionaryStringNullableDouble(entries, "bottomMarginAdj", this.bottomMarginAdj);
+		ConfigValues.addOrderedDictionaryStringNullableBool(entries, "rightAngles", this.rightAngles);
+		ConfigValues.addOrderedDictionaryStringNullableBool(entries, "showSequenceNumbers", this.showSequenceNumbers);
+		ConfigValues.addOrderedDictionaryStringMermaidValue(entries, "actorFontSize", this.actorFontSize);
+		ConfigValues.addOrderedDictionaryStringString(entries, "actorFontFamily", this.actorFontFamily);
+		ConfigValues.addOrderedDictionaryStringMermaidValue(entries, "actorFontWeight", this.actorFontWeight);
+		ConfigValues.addOrderedDictionaryStringMermaidValue(entries, "noteFontSize", this.noteFontSize);
+		ConfigValues.addOrderedDictionaryStringString(entries, "noteFontFamily", this.noteFontFamily);
+		ConfigValues.addOrderedDictionaryStringMermaidValue(entries, "noteFontWeight", this.noteFontWeight);
+		ConfigValues.addOrderedDictionaryStringString(entries, "noteAlign", this.noteAlign);
+		ConfigValues.addOrderedDictionaryStringMermaidValue(entries, "messageFontSize", this.messageFontSize);
+		ConfigValues.addOrderedDictionaryStringString(entries, "messageFontFamily", this.messageFontFamily);
+		ConfigValues.addOrderedDictionaryStringMermaidValue(entries, "messageFontWeight", this.messageFontWeight);
+		ConfigValues.addOrderedDictionaryStringNullableBool(entries, "wrap", this.wrap);
+		ConfigValues.addOrderedDictionaryStringNullableDouble(entries, "wrapPadding", this.wrapPadding);
+		ConfigValues.addOrderedDictionaryStringNullableDouble(entries, "labelBoxWidth", this.labelBoxWidth);
+		ConfigValues.addOrderedDictionaryStringNullableDouble(entries, "labelBoxHeight", this.labelBoxHeight);
+		return MermaidValue.fromEntries(entries);
+	}
+
+	static SequenceDiagramConfig fromValue(MermaidValue? value) {
+		MermaidValue mapping = value ?? MermaidValue.null_;
+		SequenceDiagramConfig t6009_new = SequenceDiagramConfig();
+		t6009_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t6009_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t6009_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t6009_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t6009_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t6009_new.arrowMarkerAbsolute = ConfigValues.readBoolean(mapping.getItem("arrowMarkerAbsolute"));
+		t6009_new.hideUnusedParticipants = ConfigValues.readBoolean(mapping.getItem("hideUnusedParticipants"));
+		t6009_new.activationWidth = ConfigValues.readNumber(mapping.getItem("activationWidth"));
+		t6009_new.diagramMarginX = ConfigValues.readNumber(mapping.getItem("diagramMarginX"));
+		t6009_new.diagramMarginY = ConfigValues.readNumber(mapping.getItem("diagramMarginY"));
+		t6009_new.actorMargin = ConfigValues.readNumber(mapping.getItem("actorMargin"));
+		t6009_new.width = ConfigValues.readNumber(mapping.getItem("width"));
+		t6009_new.height = ConfigValues.readNumber(mapping.getItem("height"));
+		t6009_new.boxMargin = ConfigValues.readNumber(mapping.getItem("boxMargin"));
+		t6009_new.boxTextMargin = ConfigValues.readNumber(mapping.getItem("boxTextMargin"));
+		t6009_new.noteMargin = ConfigValues.readNumber(mapping.getItem("noteMargin"));
+		t6009_new.messageMargin = ConfigValues.readNumber(mapping.getItem("messageMargin"));
+		t6009_new.messageAlign = ConfigValues.readString(mapping.getItem("messageAlign"));
+		t6009_new.mirrorActors = ConfigValues.readBoolean(mapping.getItem("mirrorActors"));
+		t6009_new.forceMenus = ConfigValues.readBoolean(mapping.getItem("forceMenus"));
+		t6009_new.bottomMarginAdj = ConfigValues.readNumber(mapping.getItem("bottomMarginAdj"));
+		t6009_new.rightAngles = ConfigValues.readBoolean(mapping.getItem("rightAngles"));
+		t6009_new.showSequenceNumbers = ConfigValues.readBoolean(mapping.getItem("showSequenceNumbers"));
+		t6009_new.actorFontSize = ConfigValues.readValue(mapping.getItem("actorFontSize"));
+		t6009_new.actorFontFamily = ConfigValues.readString(mapping.getItem("actorFontFamily"));
+		t6009_new.actorFontWeight = ConfigValues.readValue(mapping.getItem("actorFontWeight"));
+		t6009_new.noteFontSize = ConfigValues.readValue(mapping.getItem("noteFontSize"));
+		t6009_new.noteFontFamily = ConfigValues.readString(mapping.getItem("noteFontFamily"));
+		t6009_new.noteFontWeight = ConfigValues.readValue(mapping.getItem("noteFontWeight"));
+		t6009_new.noteAlign = ConfigValues.readString(mapping.getItem("noteAlign"));
+		t6009_new.messageFontSize = ConfigValues.readValue(mapping.getItem("messageFontSize"));
+		t6009_new.messageFontFamily = ConfigValues.readString(mapping.getItem("messageFontFamily"));
+		t6009_new.messageFontWeight = ConfigValues.readValue(mapping.getItem("messageFontWeight"));
+		t6009_new.wrap = ConfigValues.readBoolean(mapping.getItem("wrap"));
+		t6009_new.wrapPadding = ConfigValues.readNumber(mapping.getItem("wrapPadding"));
+		t6009_new.labelBoxWidth = ConfigValues.readNumber(mapping.getItem("labelBoxWidth"));
+		t6009_new.labelBoxHeight = ConfigValues.readNumber(mapping.getItem("labelBoxHeight"));
+		return t6009_new;
+	}
+}

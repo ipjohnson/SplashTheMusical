@@ -1,0 +1,35 @@
+// Written by InauguralSwim from C#. Do not edit.
+// ignore_for_file: non_constant_identifier_names, unused_local_variable, unnecessary_this, constant_identifier_names, unnecessary_non_null_assertion, unnecessary_cast, dead_null_aware_expression, unnecessary_null_comparison, invalid_null_aware_operator, equal_elements_in_set
+part of '../../core.dart';
+
+final class BlockDiagramConfig {
+	double? useWidth = null;
+	bool? useMaxWidth = true;
+	String? theme = null;
+	String? look = null;
+	String? layout = null;
+	double? padding = 8.0;
+
+	MermaidValue toValue() {
+		Map<String, MermaidValue> entries = <String, MermaidValue>{};
+		ConfigValues.addOrderedDictionaryStringNullableDouble(entries, "useWidth", this.useWidth);
+		ConfigValues.addOrderedDictionaryStringNullableBool(entries, "useMaxWidth", this.useMaxWidth);
+		ConfigValues.addOrderedDictionaryStringString(entries, "theme", this.theme);
+		ConfigValues.addOrderedDictionaryStringString(entries, "look", this.look);
+		ConfigValues.addOrderedDictionaryStringString(entries, "layout", this.layout);
+		ConfigValues.addOrderedDictionaryStringNullableDouble(entries, "padding", this.padding);
+		return MermaidValue.fromEntries(entries);
+	}
+
+	static BlockDiagramConfig fromValue(MermaidValue? value) {
+		MermaidValue mapping = value ?? MermaidValue.null_;
+		BlockDiagramConfig t5986_new = BlockDiagramConfig();
+		t5986_new.useWidth = ConfigValues.readNumber(mapping.getItem("useWidth"));
+		t5986_new.useMaxWidth = ConfigValues.readBoolean(mapping.getItem("useMaxWidth"));
+		t5986_new.theme = ConfigValues.readString(mapping.getItem("theme"));
+		t5986_new.look = ConfigValues.readString(mapping.getItem("look"));
+		t5986_new.layout = ConfigValues.readString(mapping.getItem("layout"));
+		t5986_new.padding = ConfigValues.readNumber(mapping.getItem("padding"));
+		return t5986_new;
+	}
+}

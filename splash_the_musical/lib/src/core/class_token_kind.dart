@@ -1,0 +1,65 @@
+// Written by InauguralSwim from C#. Do not edit.
+// ignore_for_file: non_constant_identifier_names, unused_local_variable, unnecessary_this, constant_identifier_names, unnecessary_non_null_assertion, unnecessary_cast, dead_null_aware_expression, unnecessary_null_comparison, invalid_null_aware_operator, equal_elements_in_set
+part of '../../core.dart';
+
+abstract final class ClassTokenKind {
+	static const int End = 0;
+	static const int Error = 1;
+	static const int Eof = 2;
+	static const int Newline = 3;
+	static const int ClassDiagram = 4;
+	static const int Direction = 5;
+	static const int AccTitle = 6;
+	static const int AccTitleValue = 7;
+	static const int AccDescr = 8;
+	static const int AccDescrValue = 9;
+	static const int AccDescrMultilineValue = 10;
+	static const int EdgeState = 11;
+	static const int CallbackName = 12;
+	static const int CallbackArgs = 13;
+	static const int Str = 14;
+	static const int Style = 15;
+	static const int ClassDef = 16;
+	static const int Namespace = 17;
+	static const int StructStart = 18;
+	static const int StructStop = 19;
+	static const int EofInStruct = 20;
+	static const int Class = 21;
+	static const int OpenInStruct = 22;
+	static const int Member = 23;
+	static const int CssClass = 24;
+	static const int Callback = 25;
+	static const int Link = 26;
+	static const int Click = 27;
+	static const int NoteFor = 28;
+	static const int Note = 29;
+	static const int AnnotationStart = 30;
+	static const int AnnotationEnd = 31;
+	static const int Href = 32;
+	static const int GenericType = 33;
+	static const int BquoteStr = 34;
+	static const int LinkTarget = 35;
+	static const int Extension = 36;
+	static const int Dependency = 37;
+	static const int Composition = 38;
+	static const int Aggregation = 39;
+	static const int Lollipop = 40;
+	static const int Line = 41;
+	static const int DottedLine = 42;
+	static const int Label = 43;
+	static const int StyleSeparator = 44;
+	static const int Minus = 45;
+	static const int Dot = 46;
+	static const int Plus = 47;
+	static const int Colon = 48;
+	static const int Comma = 49;
+	static const int Brkt = 50;
+	static const int Pct = 51;
+	static const int Equals = 52;
+	static const int Alpha = 53;
+	static const int Sqs = 54;
+	static const int Sqe = 55;
+	static const int Punctuation = 56;
+	static const int UnicodeText = 57;
+	static const int Space = 58;
+}
