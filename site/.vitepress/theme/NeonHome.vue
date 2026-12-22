@@ -8,7 +8,7 @@ import skyline from './skyline.webp'
 import checkout from './diagrams/checkout.mmd?raw'
 import teamInvites from './diagrams/team-invites.mockup?raw'
 import releasePipeline from './diagrams/release-pipeline.mmd?raw'
-import signIn from '../../public/animation/sequence-steps.mmd?raw'
+import sequence from './examples/sequence.mmd?raw'
 import accountSettings from './examples/account-settings.mockup?raw'
 
 // Each live drawing's element after its latest stm-render, and a count of its renders, which remounts its bar.
@@ -42,7 +42,7 @@ const selected = ref('Neon')
 const examples = [
 	{ name: 'Flowchart', source: releasePipeline },
 	{ name: 'Animated', source: checkout },
-	{ name: 'Sequence', source: signIn },
+	{ name: 'Sequence', source: sequence },
 	{ name: 'Mockup', source: accountSettings },
 ]
 const typed = ref(releasePipeline)
