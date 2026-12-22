@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:splash_the_musical/splash_the_musical.dart';
 
+import 'stm_animation_painter.dart';
 import 'stm_diagram_controller.dart';
 import 'stm_drawing.dart';
 import 'stm_renderer.dart';
@@ -80,6 +81,7 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
   StmRenderer? _ownRenderer;
   FocusNode? _ownFocus;
   PictureInfo? _picture;
+  StmAnimationPictures? _layers;
   StmDrawing? _drawing;
   var _request = 0;
   var _lastFocal = Offset.zero;
@@ -153,6 +155,7 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
     _ownRenderer?.dispose();
     _ownFocus?.dispose();
     _picture?.picture.dispose();
+    _layers?.dispose();
     super.dispose();
   }
 
@@ -167,18 +170,31 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
         return;
       }
       final PictureInfo picture;
+      StmAnimationPictures? layers;
       try {
         picture = await vg.loadPicture(SvgStringLoader(drawing.svg), null);
       } on Object catch (e) {
         throw StmRenderException('flutter_svg could not draw the SVG: $e', const []);
       }
+      final animation = drawing.animation;
+      if (animation != null) {
+        try {
+          layers = await StmAnimationPictures.load(animation);
+        } on Object catch (e) {
+          picture.picture.dispose();
+          throw StmRenderException('flutter_svg could not draw the animation\'s layers: $e', const []);
+        }
+      }
       if (!mounted || request != _request) {
         picture.picture.dispose();
+        layers?.dispose();
         return;
       }
       setState(() {
         _picture?.picture.dispose();
+        _layers?.dispose();
         _picture = picture;
+        _layers = layers;
         _drawing = drawing;
       });
       controller.renderStatus = StmRenderDone(drawing);
@@ -317,7 +333,7 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
           child: ListenableBuilder(
             listenable: controller.camera,
             builder: (context, child) => Transform(transform: _matrix(controller.shown, drawing.viewBox), child: child),
-            child: RepaintBoundary(child: CustomPaint(painter: _PicturePainter(picture))),
+            child: RepaintBoundary(child: _drawn(controller, picture, drawing)),
           ),
         )
       else if (status is StmRenderError)
@@ -327,6 +343,15 @@ class StmDiagramState extends State<StmDiagram> with TickerProviderStateMixin {
       size: size,
       child: ClipRect(child: Stack(children: children)),
     );
+  }
+
+  /// The still, or the animation's layers at the controller's frame once it has one.
+  Widget _drawn(StmDiagramController controller, PictureInfo picture, StmDrawing drawing) {
+    final layers = _layers;
+    if (layers == null || drawing.animation == null) {
+      return CustomPaint(painter: _PicturePainter(picture));
+    }
+    return CustomPaint(painter: StmAnimationPainter(layers, picture, controller.frame, drawing.viewBox));
   }
 
   /// The camera as a matrix over the drawing, whose box starts at the viewBox's corner: the point p is drawn at

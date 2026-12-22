@@ -22,11 +22,11 @@ final class Sample {
   final String group;
   final String source;
 
-  /// The diagram with icons, the animated flowchart's still and the corpus cases that tool/prepare-example.sh copied.
+  /// The diagram with icons, the animated flowchart and the corpus cases that tool/prepare-example.sh copied.
   static Future<List<Sample>> load(AssetBundle bundle) async {
     final samples = [
       Sample('Icons from assets/icons/demo.json', 'Samples', await bundle.loadString('assets/samples/icons.mmd')),
-      Sample('Animated flowchart (the still)', 'Samples', await bundle.loadString('assets/generated/animated.mmd')),
+      Sample('Animated flowchart', 'Samples', await bundle.loadString('assets/generated/animated.mmd')),
     ];
     final manifest = await AssetManifest.loadFromAssetBundle(bundle);
     final cases = manifest.listAssets().where((path) => path.startsWith('assets/generated/cases/')).toList()..sort();
@@ -116,6 +116,7 @@ class _ExamplePageState extends State<ExamplePage> {
             onTap: (id) => setState(() => _tapped = id),
           ),
         ),
+        _PlayerBar(controller: _controller),
         const Divider(height: 1),
         _StatusLine(controller: _controller, tapped: _tapped),
       ],
@@ -208,6 +209,72 @@ class _Toolbar extends StatelessWidget {
   }
 }
 
+/// The host's control bar of an animated diagram: previous, play or pause, next, and the step's caption.
+class _PlayerBar extends StatelessWidget {
+  const _PlayerBar({required this.controller});
+
+  final StmDiagramController controller;
+
+  String _caption(int index) {
+    final steps = controller.steps;
+    if (index < 0 || index >= steps.length) {
+      return '';
+    }
+    final step = steps[index];
+    final names = controller.names;
+    final route = step.from != null && step.to != null
+        ? '${names[step.from] ?? step.from} → ${names[step.to] ?? step.to}'
+        : null;
+    final parts = [?route, if (step.label.isNotEmpty) step.label];
+    return 'Step ${index + 1} of ${steps.length}${parts.isEmpty ? '' : ': ${parts.join(' · ')}'}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<StmRenderStatus?>(
+      valueListenable: controller.status,
+      builder: (context, status, _) {
+        if (!controller.isAnimated) {
+          return const SizedBox.shrink();
+        }
+        return Column(
+          children: [
+            const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Previous step',
+                    icon: const Icon(Icons.skip_previous),
+                    onPressed: controller.previousStep,
+                  ),
+                  ValueListenableBuilder<bool>(
+                    valueListenable: controller.isPlaying,
+                    builder: (context, playing, _) => IconButton(
+                      tooltip: playing ? 'Pause' : 'Play',
+                      icon: Icon(playing ? Icons.pause : Icons.play_arrow),
+                      onPressed: controller.toggle,
+                    ),
+                  ),
+                  IconButton(tooltip: 'Next step', icon: const Icon(Icons.skip_next), onPressed: controller.nextStep),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: ValueListenableBuilder<int>(
+                      valueListenable: controller.currentStep,
+                      builder: (context, step, _) => Text(_caption(step), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 class _StatusLine extends StatelessWidget {
   const _StatusLine({required this.controller, required this.tapped});
 
@@ -223,7 +290,7 @@ class _StatusLine extends StatelessWidget {
           null || StmRenderPending() => 'Rendering',
           StmRenderDone(:final drawing) =>
             '${drawing.hits.targets.length} parts'
-                '${drawing.isAnimated ? ', animated: the still until playback comes' : ''}'
+                '${drawing.isAnimated ? ', animated' : ''}'
                 '${drawing.diagnostics.isEmpty ? '' : ', ${drawing.diagnostics.length} diagnostics: ${drawing.diagnostics.first.message}'}'
                 '${tapped == null ? '' : '. Tapped $tapped'}',
           StmRenderError(:final message, :final diagnostics) =>

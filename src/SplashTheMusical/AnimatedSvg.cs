@@ -133,6 +133,12 @@ public sealed class AnimatedSvg
 	}
 
 	/// <summary>
+	/// The state of each layer at <paramref name="time"/> of the cycle, the values <see cref="FrameAt"/> writes into the
+	/// still, for a player that draws the base and the layers itself.
+	/// </summary>
+	public AnimationFrame StateAt(TimeSpan time) => _document.StateAt(time);
+
+	/// <summary>
 	/// <see cref="FrameAt"/> at the end of the step <paramref name="step"/>, from 0: the still a viewer sees at that step,
 	/// with the step's highlights.
 	/// </summary>
@@ -160,4 +166,11 @@ public sealed record AnimatedEnding(string Name, AnimationRole? Role, TimeSpan B
 /// </param>
 /// <param name="FileName">The name the manifest gives the file, <c>layer-&lt;index&gt;.svg</c>.</param>
 /// <param name="Svg">The SVG: the root of the still output with only the run's elements, inside their groups.</param>
-public sealed record AnimatedLayer(string Id, string FileName, string Svg);
+public sealed record AnimatedLayer(string Id, string FileName, string Svg)
+{
+	/// <summary>
+	/// The element's shape cut out of <see cref="Svg"/>, on the one layer of an element that a track paints, dashes or
+	/// travels that holds its shape, or <c>null</c>.
+	/// </summary>
+	public AnimatedShape? Shape { get; init; }
+}
