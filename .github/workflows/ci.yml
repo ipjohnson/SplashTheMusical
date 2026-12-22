@@ -1036,6 +1036,10 @@ jobs:
       - name: Check the viewer and its example
         run: bash viewers/flutter/tool/check.sh
 
+      # The tree release.yml commits to the branch dart, resolved and drawn by an app through a local git repository.
+      - name: Resolve and draw the Dart packages by git
+        run: bash tools/packages/dart-git-check.sh
+
       - name: Upload the images of a failed golden
         if: failure()
         continue-on-error: true

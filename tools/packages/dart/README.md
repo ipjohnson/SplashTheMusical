@@ -9,8 +9,16 @@ the same version draws. It is an alpha.
 
 ## Install
 
-```bash
-dart pub add splash_the_musical
+The package is not on pub.dev. Each release of SplashTheMusical adds a commit to its branch `dart` with the tag
+`dart-v<version>`, and an app depends on the package by git:
+
+```yaml
+dependencies:
+  splash_the_musical:
+    git:
+      url: https://github.com/ipjohnson/SplashTheMusical
+      ref: dart-v<version>
+      path: splash_the_musical
 ```
 
 The package needs Dart 3.0 or later and has no dependency.

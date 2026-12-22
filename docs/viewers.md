@@ -25,6 +25,7 @@ document is the design of ipjohnson/SplashTheMusical#938 and #939, under #942.
 | Where layout and rendering run | Off the UI thread: in a `Worker` on the web and in an isolate in Flutter |
 | Where icons come from | The host, through an `IIconProvider`. The core fetches nothing. The web viewer fetches only a URL the host writes in its `icons` attribute, as the owner chose on 2026-12-21: "we can support icon as welll as host function" |
 | Who owns the Dart player | STM, in `splash_the_musical_viewer`. AgentDriver builds its control bars against its controller |
+| How a Flutter app gets the Dart packages | By git, at the tag `dart-v<version>` of the branch `dart`, as [depending on the viewer](#depending-on-the-viewer) says. pub.dev is not used |
 | How fast a click moves | The first frame of motion within 100 ms of the click, and a transition of at most 300 ms |
 
 ## The packages
@@ -270,9 +271,9 @@ The controller of each viewer gives a host the calls with no gesture:
 
 ## The Flutter viewer
 
-`viewers/flutter` is the pub package `splash_the_musical_viewer`. It depends on `splash_the_musical` by `path:`, the
-pub package `mise run transpiled` writes to `.artifacts/transpiled/pub`, and on `flutter_svg`, `path_parsing` and
-`xml`. Nothing is published yet, so it sets `publish_to: none`.
+`viewers/flutter` is the pub package `splash_the_musical_viewer`. In the checkout it depends on `splash_the_musical`
+by `path:`, the pub package `mise run transpiled` writes to `.artifacts/transpiled/pub`, and on `flutter_svg`,
+`path_parsing` and `xml`. It sets `publish_to: none`.
 
 `StmDiagram` takes a source and an optional `StmDiagramController`. A host that passes none reads the widget's own from
 `StmDiagramState.controller`. The widget renders the source with a `StmRenderer`, loads the SVG with `vg.loadPicture`
@@ -324,6 +325,34 @@ package's tests. CI's `flutter-viewer` job runs it after `transpiled-packages`, 
 The golden tests of `test/golden_test.dart` hold a set of cases to the drawings of `test/goldens`, which are CI's: Linux x64
 with the Flutter the job pins. Another system draws glyphs with its own rasterizer, so the golden tests run on Linux
 only, and `mise run flutter-viewer-goldens` rewrites the goldens in a Linux x64 Docker container with that Flutter.
+
+### Depending on the viewer
+
+The Dart packages are not on pub.dev, because the owner cannot publish there. Each release adds a commit to the branch
+`dart` of this repository with the tag `dart-v<version>`, and a Flutter app depends on the viewer by git:
+
+```yaml
+dependencies:
+  splash_the_musical_viewer:
+    git:
+      url: https://github.com/ipjohnson/SplashTheMusical
+      ref: dart-v<version>
+      path: splash_the_musical_viewer
+```
+
+The branch holds the folders `splash_the_musical`, `splash_the_musical_icons` and `splash_the_musical_viewer` at its
+root. The icons and the viewer depend on `splash_the_musical` by git at the same url, tag and its path, so pub resolves
+all three from the one tag and the app needs no checkout of SplashTheMusical. An app that wants the icon packs names
+`splash_the_musical_icons` the same way with its path.
+
+`tools/packages/dart-git.sh`, `mise run dart-git`, writes that tree from the pub packages of `mise run transpiled` and
+`viewers/flutter`, at the Version of `Directory.Build.props`. The viewer's folder holds its `lib`, its pubspec, its
+README, the licence and the notices, and leaves out the example, the tests and `tool`. After the push to nuget.org,
+the job `dart` of `release.yml` commits the tree to `dart` with `tools/packages/dart-git-commit.sh` and pushes the
+branch and the tag together. It fails, and moves nothing, when the tag exists, and it never force-pushes. CI's
+`flutter-viewer` job runs `tools/packages/dart-git-check.sh`, `mise run dart-git-check`: it commits the tree to a
+throwaway git repository as the release does, and an app outside the checkout resolves the packages from it by a
+`file://` url with `flutter pub get` and draws a flowchart and an icon with `StmDiagram` in `flutter test`.
 
 ## Budgets
 
